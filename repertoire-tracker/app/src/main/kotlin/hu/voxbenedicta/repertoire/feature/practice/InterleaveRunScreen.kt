@@ -1,0 +1,317 @@
+package hu.voxbenedicta.repertoire.feature.practice
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Timelapse
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import hu.voxbenedicta.repertoire.AppContainer
+import hu.voxbenedicta.repertoire.LocalAppContainer
+import hu.voxbenedicta.repertoire.R
+import hu.voxbenedicta.repertoire.domain.model.BarState
+import hu.voxbenedicta.repertoire.domain.model.PieceProgress
+import hu.voxbenedicta.repertoire.domain.practice.BlockKind
+import hu.voxbenedicta.repertoire.domain.practice.InterleavingPlanner
+import hu.voxbenedicta.repertoire.domain.practice.PracticeBlock
+import hu.voxbenedicta.repertoire.domain.practice.SwitchMode
+import hu.voxbenedicta.repertoire.domain.progress.ProgressCommand
+import hu.voxbenedicta.repertoire.navigation.Navigator
+import hu.voxbenedicta.repertoire.ui.barmap.BarMap
+import hu.voxbenedicta.repertoire.ui.barmap.RevealRequest
+import hu.voxbenedicta.repertoire.ui.components.DetailTopBar
+import hu.voxbenedicta.repertoire.ui.components.EmptyState
+import hu.voxbenedicta.repertoire.ui.components.GhostButton
+import hu.voxbenedicta.repertoire.ui.components.GlowButton
+import hu.voxbenedicta.repertoire.ui.components.IconCircleButton
+import hu.voxbenedicta.repertoire.ui.components.LayeredCard
+import hu.voxbenedicta.repertoire.ui.components.Pill
+import hu.voxbenedicta.repertoire.ui.components.ProgressRing
+import hu.voxbenedicta.repertoire.ui.components.RtChip
+import hu.voxbenedicta.repertoire.ui.theme.EyebrowStyle
+import hu.voxbenedicta.repertoire.ui.theme.Rt
+import hu.voxbenedicta.repertoire.util.formatClock
+import hu.voxbenedicta.repertoire.util.rememberHaptics
+import hu.voxbenedicta.repertoire.util.rtViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+
+class InterleaveRunViewModel(private val container: AppContainer) : ViewModel() {
+    private val _selection = MutableStateFlow<Set<Int>>(emptySet())
+    val selection: StateFlow<Set<Int>> = _selection.asStateFlow()
+    private val _reviewed = MutableStateFlow<Int?>(null)
+    /** Sequence number of the review block that has been checked off. */
+    val reviewed: StateFlow<Int?> = _reviewed.asStateFlow()
+    private var lastBlockSeq = -1
+
+    fun onBlock(block: PracticeBlock) {
+        if (block.sequence != lastBlockSeq) {
+            lastBlockSeq = block.sequence
+            _selection.value = block.bars.toSet()
+        }
+    }
+
+    fun setSelection(s: Set<Int>) {
+        _selection.value = s
+    }
+
+    private fun progressOf(id: Long): PieceProgress? = container.overview.value.pieces.firstOrNull { it.id == id }?.progress
+
+    fun raise(pieceId: Long, state: BarState) {
+        val bars = _selection.value
+        if (bars.isEmpty()) return
+        viewModelScope.launch { container.applyProgress(pieceId, ProgressCommand.RaiseBarsTo(bars, state)) }
+    }
+
+    fun reviewOk(block: PracticeBlock, stabilize: Boolean) {
+        _reviewed.value = block.sequence
+        if (stabilize) raise(block.pieceId, BarState.STABLE)
+    }
+
+    fun next() {
+        val s = container.sessions.active.value?.interleaving ?: return
+        viewModelScope.launch {
+            container.sessions.updateInterleaving(InterleavingPlanner.advance(s, ::progressOf), newBlock = true)
+        }
+    }
+
+    /** "Stay": another block on the same piece. */
+    fun stay() {
+        val s = container.sessions.active.value?.interleaving ?: return
+        val slot = s.current?.slotIndex ?: return
+        viewModelScope.launch {
+            val next = InterleavingPlanner.jumpTo(s, slot, ::progressOf)
+            container.sessions.updateInterleaving(next, newBlock = true)
+        }
+    }
+
+    fun jumpTo(slot: Int) {
+        val s = container.sessions.active.value?.interleaving ?: return
+        viewModelScope.launch { container.sessions.updateInterleaving(InterleavingPlanner.jumpTo(s, slot, ::progressOf), newBlock = true) }
+    }
+
+    fun pause() = viewModelScope.launch { container.sessions.pause() }
+    fun resume() = viewModelScope.launch { container.sessions.resume() }
+    fun finish(onDone: () -> Unit) = viewModelScope.launch {
+        container.finishSession()
+        withContext(Dispatchers.Main.immediate) { onDone() }
+    }
+}
+
+@Composable
+fun InterleaveRunScreen(navigator: Navigator) {
+    val c = Rt.colors
+    val container = LocalAppContainer.current
+    val vm = rtViewModel { InterleaveRunViewModel(it) }
+    val session by container.sessions.active.collectAsStateWithLifecycle()
+    val overview by container.overview.collectAsStateWithLifecycle()
+    val settings by container.settings.settings.collectAsStateWithLifecycle()
+    val selection by vm.selection.collectAsStateWithLifecycle()
+    val reviewed by vm.reviewed.collectAsStateWithLifecycle()
+    val haptics = rememberHaptics()
+
+    val s = session
+    val plan = s?.interleaving
+    val block = plan?.current
+    Column(Modifier.fillMaxSize()) {
+        DetailTopBar(
+            title = stringResource(R.string.interleave_title),
+            subtitle = if (block != null) stringResource(R.string.round_block, block.round + 1, plan.completedBlocks + 1) else null,
+            onBack = { navigator.back() },
+        ) {
+            if (s != null) {
+                IconCircleButton(
+                    if (s.running) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    stringResource(if (s.running) R.string.action_pause else R.string.action_resume),
+                    { if (s.running) vm.pause() else vm.resume() }, tint = c.teal,
+                )
+                IconCircleButton(Icons.Rounded.Stop, stringResource(R.string.action_finish), { vm.finish { navigator.back() } })
+            }
+        }
+        if (s == null || plan == null || block == null) {
+            EmptyState(
+                icon = Icons.Rounded.Replay,
+                title = stringResource(R.string.interleave_nothing_title),
+                text = stringResource(R.string.interleave_nothing_text),
+                modifier = Modifier.padding(16.dp),
+            ) {
+                if (s != null) GlowButton(stringResource(R.string.action_finish), onClick = { vm.finish { navigator.back() } })
+            }
+            return@Column
+        }
+        LaunchedEffect(block.sequence) { vm.onBlock(block) }
+        val piece = overview.pieces.firstOrNull { it.id == block.pieceId }
+        var now by remember { mutableLongStateOf(container.time.elapsed()) }
+        LaunchedEffect(s.running) {
+            while (s.running) {
+                now = container.time.elapsed(); delay(250)
+            }
+            now = container.time.elapsed()
+        }
+        val blockMs = s.blockMs(now)
+        val config = plan.config
+        val blockTarget = config.minutesPerBlock * 60_000L
+        val learnedInBlock = piece?.let { p -> block.bars.count { it < p.totalBars && p.progress.bars[it] >= BarState.LEARNED.level } } ?: 0
+        val complete = when {
+            block.kind == BlockKind.REVIEW -> reviewed == block.sequence
+            config.switchMode == SwitchMode.TIME -> blockMs >= blockTarget
+            else -> learnedInBlock >= block.barCount
+        }
+        var announced by remember { mutableStateOf(-1) }
+        LaunchedEffect(complete, block.sequence) {
+            if (complete && announced != block.sequence) {
+                announced = block.sequence
+                haptics.confirm()
+            }
+        }
+        val upcoming = InterleavingPlanner.upcomingPieces(plan, config.slots.size)
+        val nextPiece = overview.pieces.firstOrNull { it.id == upcoming.firstOrNull() }
+        val accent = if (block.kind == BlockKind.REVIEW) c.teal else c.violet
+
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            LayeredCard(Modifier.fillMaxWidth(), accent = accent) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val ringProgress = if (config.switchMode == SwitchMode.TIME) blockMs.toFloat() / blockTarget else learnedInBlock.toFloat() / block.barCount
+                    ProgressRing(ringProgress, size = 84.dp, stroke = 7.dp, color = accent) {
+                        Text(
+                            if (config.switchMode == SwitchMode.TIME) formatClock((blockTarget - blockMs).coerceAtLeast(0)) else "$learnedInBlock/${block.barCount}",
+                            style = MaterialTheme.typography.titleSmall, color = c.textPrimary,
+                        )
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Pill(
+                            stringResource(if (block.kind == BlockKind.REVIEW) R.string.block_review else R.string.block_learn), accent,
+                            icon = if (block.kind == BlockKind.REVIEW) Icons.Rounded.Replay else Icons.Rounded.Timelapse,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(piece?.composer ?: "", style = MaterialTheme.typography.labelMedium, color = c.textSecondary, maxLines = 1)
+                        Text(piece?.fullTitle ?: "", style = MaterialTheme.typography.titleMedium, color = c.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            stringResource(R.string.block_bars, block.firstBar + 1, block.lastBar + 1),
+                            style = MaterialTheme.typography.titleSmall, color = accent,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.session_total_time, formatClock(s.totalMs(now))), style = MaterialTheme.typography.labelMedium, color = c.textTertiary)
+            }
+
+            AnimatedVisibility(complete, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+                LayeredCard(Modifier.fillMaxWidth(), accent = c.gold) {
+                    Text(stringResource(R.string.block_done).uppercase(), style = EyebrowStyle, color = c.gold)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        if (nextPiece != null) stringResource(R.string.block_next_suggestion, nextPiece.title) else stringResource(R.string.block_next_generic),
+                        style = MaterialTheme.typography.titleMedium, color = c.textPrimary,
+                    )
+                    Text(stringResource(R.string.block_choice_note), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        GlowButton(stringResource(R.string.action_switch), onClick = vm::next, icon = Icons.AutoMirrored.Rounded.ArrowForward, modifier = Modifier.weight(1f), compact = true)
+                        GhostButton(stringResource(R.string.action_stay), onClick = vm::stay, modifier = Modifier.weight(1f), compact = true)
+                    }
+                }
+            }
+
+            if (piece != null) {
+                LayeredCard(Modifier.fillMaxWidth().height(320.dp), contentPadding = PaddingValues(0.dp), elevation = 4.dp) {
+                    BarMap(
+                        progress = piece.progress,
+                        selection = selection,
+                        onSelectionChange = vm::setSelection,
+                        modifier = Modifier.fillMaxSize(),
+                        layout = settings.mapLayout,
+                        tileSize = settings.tileSize.dp.dp,
+                        showBridges = settings.bridgingEnabled,
+                        showIcons = settings.stateIconsEnabled,
+                        highlight = block.bars,
+                        reveal = remember(block.sequence) { RevealRequest(block.firstBar) },
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (block.kind == BlockKind.LEARN) {
+                        GhostButton(stringResource(R.string.state_learning), onClick = { haptics.tick(); vm.raise(piece.id, BarState.LEARNING) }, icon = Icons.Rounded.Timelapse, color = c.stateLearning, modifier = Modifier.weight(1f))
+                        GlowButton(stringResource(R.string.state_learned), onClick = { haptics.confirm(); vm.raise(piece.id, BarState.LEARNED) }, icon = Icons.Rounded.Check, modifier = Modifier.weight(1f))
+                    } else {
+                        GhostButton(stringResource(R.string.review_ok), onClick = { vm.reviewOk(block, false) }, icon = Icons.Rounded.Check, modifier = Modifier.weight(1f))
+                        GlowButton(stringResource(R.string.review_stable), onClick = { haptics.confirm(); vm.reviewOk(block, true) }, icon = Icons.Rounded.Shield, color = c.stateStable, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+
+            Text(stringResource(R.string.up_next).uppercase(), style = EyebrowStyle, color = c.textTertiary)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                itemsIndexed(config.slots) { index, slot ->
+                    val p = overview.pieces.firstOrNull { it.id == slot.pieceId }
+                    RtChip(
+                        label = p?.title ?: "?",
+                        selected = index == block.slotIndex,
+                        onClick = { vm.jumpTo(index) },
+                        color = c.violet,
+                    )
+                }
+            }
+            Text(stringResource(R.string.jump_hint), style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
+            Spacer(Modifier.height(8.dp))
+        }
+        Row(
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            GhostButton(stringResource(R.string.action_finish), onClick = { vm.finish { navigator.back() } }, icon = Icons.Rounded.Stop, modifier = Modifier.weight(1f))
+            GlowButton(stringResource(R.string.action_next_block), onClick = vm::next, icon = Icons.AutoMirrored.Rounded.ArrowForward, color = c.violet, modifier = Modifier.weight(1.3f))
+        }
+    }
+}
