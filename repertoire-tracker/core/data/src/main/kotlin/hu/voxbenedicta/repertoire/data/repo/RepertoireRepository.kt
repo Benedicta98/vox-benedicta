@@ -9,7 +9,7 @@ import hu.voxbenedicta.repertoire.data.db.toEntity
 import hu.voxbenedicta.repertoire.data.settings.SettingsRepository
 import hu.voxbenedicta.repertoire.data.util.TimeSource
 import hu.voxbenedicta.repertoire.domain.milestone.Achievement
-import hu.voxbenedicta.repertoire.domain.milestone.AchievementEvaluator
+import hu.voxbenedicta.repertoire.domain.milestone.Markers
 import hu.voxbenedicta.repertoire.domain.milestone.PieceMilestones
 import hu.voxbenedicta.repertoire.domain.model.Piece
 import hu.voxbenedicta.repertoire.domain.model.PieceCategory
@@ -47,6 +47,8 @@ data class PieceDraft(
     val notes: String = "",
     val category: PieceCategory = PieceCategory.ACTIVE,
     val startEpochDay: Long,
+    val favorite: Boolean = false,
+    val era: hu.voxbenedicta.repertoire.domain.engage.Era? = null,
 )
 
 /** Everything needed to revert one change batch. */
@@ -81,6 +83,8 @@ class RepertoireRepository(
     private val pieceDao = db.pieceDao()
     private val eventDao = db.eventDao()
     private val achievementDao = db.achievementDao()
+    private val engageDao = db.engageDao()
+    private val achievementService = AchievementService(db, time)
     private val mutex = Mutex()
 
     private val undoStack = ArrayDeque<UndoToken>()
@@ -125,6 +129,8 @@ class RepertoireRepository(
                 updatedAt = now,
                 sortOrder = pieceDao.maxSortOrder() + 1,
                 progress = PieceProgress.empty(bars),
+                favorite = draft.favorite,
+                era = draft.era,
             )
             pieceDao.insert(piece.toEntity())
         } else {
@@ -144,6 +150,8 @@ class RepertoireRepository(
                 updatedAt = now,
                 completedAt = if (stillComplete) existing.completedAt ?: now else existing.completedAt,
                 progress = resized,
+                favorite = draft.favorite,
+                era = draft.era,
             )
             pieceDao.update(updated.toEntity())
             if (bars != existing.totalBars) dropUndo(existing.id)
@@ -156,6 +164,8 @@ class RepertoireRepository(
     suspend fun setCategory(id: Long, category: PieceCategory) = pieceDao.setCategory(id, category.name, time.now())
 
     suspend fun touch(id: Long) = pieceDao.touch(id, time.now())
+
+    suspend fun setFavorite(id: Long, favorite: Boolean) = engageDao.setFavorite(id, favorite, time.now())
 
     /** Deletes the piece with all its history. Returns the cover path so the caller can remove the file. */
     suspend fun deletePiece(id: Long): String? = mutex.withLock {
@@ -215,15 +225,21 @@ class RepertoireRepository(
                 },
             )
 
-            // Achievements
+            // Achievements: piece milestones, return markers, then the full rule set.
             val unlockedKeys = achievementDao.getAll().map { it.key }.toSet()
             val newMilestones = PieceMilestones.reached(stats)
                 .filter { PieceMilestones.key(pieceId, it) !in unlockedKeys }
-            val totals = RepertoireTotals.of(all.map { if (it.id == pieceId) finalPiece else it })
-            val newAchievements = AchievementEvaluator.satisfied(totals, levelAfter.level, current.bridgingEnabled)
-                .filter { it.storageKey !in unlockedKeys }
-                .sortedBy { it.ordinal }
+            val progressed = change.deltas.any { it.newMax > it.prevMax }
+            val markers = if (progressed) {
+                achievementService.returnMarkers(piece, now, sessionId ?: -1L, progressed = true, keys = unlockedKeys)
+            } else {
+                emptyList()
+            }
+            val keysWithMarkers = unlockedKeys + markers
+            val allAfter = all.map { if (it.id == pieceId) finalPiece else it }
+            val newAchievements = achievementService.newlySatisfied(allAfter, levelAfter.level, keysWithMarkers, current.bridgingEnabled, now)
             val toInsert = newMilestones.map { AchievementEntity(PieceMilestones.key(pieceId, it), now, batchId, pieceId) } +
+                markers.map { AchievementEntity(it, now, batchId, if (it.startsWith(Markers.RETURN)) null else pieceId) } +
                 newAchievements.map { AchievementEntity(it.storageKey, now, batchId, null) }
             if (toInsert.isNotEmpty()) achievementDao.insertAll(toInsert)
 
@@ -259,8 +275,8 @@ class RepertoireRepository(
                     if (key !in unlocked) missing += AchievementEntity(key, p.completedAt ?: p.lastPracticedAt ?: now, null, p.id)
                 }
             }
-            for (a in AchievementEvaluator.satisfied(RepertoireTotals.of(all), level, current.bridgingEnabled)) {
-                if (a.storageKey !in unlocked) missing += AchievementEntity(a.storageKey, now, null, null)
+            for (a in achievementService.newlySatisfied(all, level, unlocked, current.bridgingEnabled, now)) {
+                missing += AchievementEntity(a.storageKey, now, null, null)
             }
             if (missing.isNotEmpty()) achievementDao.insertAll(missing)
             missing.size

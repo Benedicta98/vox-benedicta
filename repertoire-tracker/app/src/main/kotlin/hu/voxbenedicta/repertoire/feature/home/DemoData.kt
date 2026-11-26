@@ -1,5 +1,11 @@
 package hu.voxbenedicta.repertoire.feature.home
 
+import hu.voxbenedicta.repertoire.domain.backup.ExperienceBackup
+import hu.voxbenedicta.repertoire.domain.backup.JournalBackup
+import hu.voxbenedicta.repertoire.domain.backup.ReflectionBackup
+import hu.voxbenedicta.repertoire.domain.engage.ExperienceKind
+import hu.voxbenedicta.repertoire.domain.engage.ReflectionTag
+import hu.voxbenedicta.repertoire.domain.engage.SessionOrigin
 import hu.voxbenedicta.repertoire.domain.backup.BackupFile
 import hu.voxbenedicta.repertoire.domain.backup.EventBackup
 import hu.voxbenedicta.repertoire.domain.backup.PieceBackup
@@ -116,6 +122,8 @@ object DemoData {
                 archived = false, createdAt = LocalDate.ofEpochDay(todayDay - s.startDaysAgo).atStartOfDay(zone).toInstant().toEpochMilli(),
                 updatedAt = lastPracticed ?: 0, lastPracticedAt = lastPracticed, completedAt = completedAt, sortOrder = idx,
                 bars = barString, barMax = barString, transitions = String(tr), transitionMax = String(tr),
+                favorite = id == 2L || id == 5L,
+                era = hu.voxbenedicta.repertoire.domain.engage.Era.suggestFor(s.composer)?.name,
             )
         }
 
@@ -134,12 +142,50 @@ object DemoData {
             }
             val total = parts.sumOf { it.seconds }
             val start = LocalDate.ofEpochDay(day).atTime(16, 30).atZone(zone).toInstant().toEpochMilli()
+            val origin = when {
+                sid % 5 == 0L -> SessionOrigin.DISCOVERY
+                sid % 4 == 0L -> SessionOrigin.RECOMMENDATION
+                sid % 9 == 0L -> SessionOrigin.SURPRISE
+                else -> SessionOrigin.SELF
+            }
             sessions += SessionBackup(
                 id = sid++, startedAt = start, endedAt = start + total * 1000, epochDay = day,
                 mode = if (parts.size > 1) SessionMode.INTERLEAVING.name else SessionMode.FOCUS.name,
-                totalSeconds = total, pieces = parts,
+                totalSeconds = total, pieces = parts, origin = origin.name,
             )
         }
+
+        // A few optional reflections, a journal and shared experiences (bilingual sample text).
+        val hu = java.util.Locale.getDefault().language == "hu"
+        fun t(en: String, huText: String) = if (hu) huText else en
+        val tagSets = listOf(
+            setOf(ReflectionTag.ENJOYABLE, ReflectionTag.IMMERSED), setOf(ReflectionTag.CURIOUS), setOf(ReflectionTag.SATISFIED),
+            setOf(ReflectionTag.TIRING), setOf(ReflectionTag.ENJOYABLE), setOf(ReflectionTag.IMMERSED, ReflectionTag.SATISFIED),
+        )
+        val notes = listOf(
+            t("The pedal entry finally sings.", "A pedálbelépés végre énekel."),
+            t("Tried a new fingering in the fugue subject.", "Új ujjrendet próbáltam a fúgatémában."),
+            "", "", t("Slow practice felt like meditation.", "A lassú gyakorlás olyan volt, mint egy meditáció."), "",
+        )
+        val reflections = sessions.takeLast(12).filterIndexed { i, _ -> i % 2 == 0 }.mapIndexed { i, sess ->
+            val pid = sess.pieces.firstOrNull()?.pieceId
+            ReflectionBackup(
+                id = i + 1L, sessionId = sess.id, pieceId = pid, timestamp = (sess.endedAt ?: sess.startedAt) + 60_000, epochDay = sess.epochDay,
+                tags = ReflectionTag.encode(tagSets[i % tagSets.size]), discovered = notes[i % notes.size], memorable = i == 4,
+            )
+        }
+        val journals = listOf(
+            JournalBackup(
+                2, why = t("For the Easter service — and because it moves me.", "A húsvéti istentiszteletre — és mert megérint."),
+                love = t("The chorale melody rising out of the storm.", "Ahogy a korálmelódia kiemelkedik a viharból."),
+                experience = t("Like walking through a cathedral at night.", "Mintha éjjel egy katedrálisban sétálnék."),
+                updatedAt = LocalDate.ofEpochDay(todayDay - 20).atTime(20, 0).atZone(zone).toInstant().toEpochMilli(),
+            ),
+        )
+        val experiences = listOf(
+            ExperienceBackup(1, ExperienceKind.PERFORMANCE.name, todayDay - 40, t("Advent concert", "Adventi koncert"), t("Parish choir", "Templomi kórus"), t("Widor's Toccata as the postlude.", "Widor Toccatája volt a kivonulás."), 5L, 0),
+            ExperienceBackup(2, ExperienceKind.LESSON.name, todayDay - 9, t("Lesson on the Franck chorale", "Óra a Franck-korálról"), t("My organ teacher", "Az orgonatanárom"), t("Registration ideas for the middle section.", "Regisztrálási ötletek a középrészhez."), 2L, 0),
+        )
 
         return BackupFile(
             exportedAt = System.currentTimeMillis(),
@@ -147,6 +193,9 @@ object DemoData {
             pieces = pieces,
             events = events.sortedBy { it.timestamp },
             sessions = sessions,
+            journals = journals,
+            reflections = reflections,
+            experiences = experiences,
         )
     }
 }

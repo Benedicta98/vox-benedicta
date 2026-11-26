@@ -1,33 +1,87 @@
 package hu.voxbenedicta.repertoire.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AllInclusive
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Celebration
 import androidx.compose.material.icons.rounded.Diamond
 import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Gesture
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Handshake
 import androidx.compose.material.icons.rounded.Hub
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.LocalLibrary
 import androidx.compose.material.icons.rounded.MilitaryTech
 import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.QuestionMark
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.SelfImprovement
+import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Stars
+import androidx.compose.material.icons.rounded.TheaterComedy
+import androidx.compose.material.icons.rounded.Timeline
+import androidx.compose.material.icons.rounded.TrackChanges
+import androidx.compose.material.icons.rounded.Waves
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.WorkspacePremium
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import hu.voxbenedicta.repertoire.R
+import hu.voxbenedicta.repertoire.domain.engage.Rarity
 import hu.voxbenedicta.repertoire.domain.milestone.Achievement
+import hu.voxbenedicta.repertoire.domain.milestone.AchievementCategory
 import hu.voxbenedicta.repertoire.domain.milestone.AchievementMetric
 import hu.voxbenedicta.repertoire.domain.xp.LevelTier
+import hu.voxbenedicta.repertoire.ui.components.hexPath
+import hu.voxbenedicta.repertoire.ui.theme.Rt
 import hu.voxbenedicta.repertoire.ui.theme.RtColors
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
 
+/** A distinct emblem for every achievement. */
 val Achievement.icon: ImageVector
     get() = when (this) {
+        Achievement.CELLS_MASTER -> Icons.Rounded.Gesture
+        Achievement.BRIDGES_50 -> Icons.Rounded.Link
+        Achievement.BRIDGES_250 -> Icons.Rounded.Hub
+        Achievement.CONTINUITY -> Icons.Rounded.AllInclusive
+        Achievement.STABLE_TECHNIQUE -> Icons.Rounded.Shield
+        Achievement.PRECISE_MOTION -> Icons.Rounded.TrackChanges
         Achievement.FIRST_BAR -> Icons.Rounded.MusicNote
         Achievement.BARS_100 -> Icons.Rounded.Bolt
         Achievement.BARS_250 -> Icons.Rounded.Flag
@@ -35,29 +89,75 @@ val Achievement.icon: ImageVector
         Achievement.BARS_1000 -> Icons.Rounded.Stars
         Achievement.BARS_2500 -> Icons.Rounded.Diamond
         Achievement.BARS_5000 -> Icons.Rounded.AutoAwesome
-        Achievement.FIRST_PIECE -> Icons.Rounded.EmojiEvents
         Achievement.PIECES_5 -> Icons.Rounded.LibraryMusic
+        Achievement.LIBRARY_10 -> Icons.Rounded.LocalLibrary
         Achievement.PIECES_10 -> Icons.Rounded.WorkspacePremium
-        Achievement.PIECES_25 -> Icons.Rounded.Diamond
+        Achievement.PIECES_25 -> Icons.Rounded.AutoStories
+        Achievement.DEEP_FOCUS -> Icons.Rounded.SelfImprovement
+        Achievement.IMMERSION -> Icons.Rounded.Waves
+        Achievement.CURIOUS_EXPLORER -> Icons.Rounded.Explore
+        Achievement.FREE_PLAY -> Icons.Rounded.Palette
+        Achievement.VARIETY_MASTER -> Icons.Rounded.Spa
+        Achievement.NEW_CHAPTER -> Icons.Rounded.WbSunny
+        Achievement.REDISCOVERY -> Icons.Rounded.Timeline
+        Achievement.OLD_FRIEND -> Icons.Rounded.Handshake
+        Achievement.RENEWED_REPERTOIRE -> Icons.Rounded.Celebration
+        Achievement.FIRST_PIECE -> Icons.Rounded.EmojiEvents
         Achievement.FIRST_STABLE_PIECE -> Icons.Rounded.Shield
         Achievement.FIRST_PERFORMANCE_PIECE -> Icons.Rounded.Star
-        Achievement.BRIDGES_50 -> Icons.Rounded.Link
-        Achievement.BRIDGES_250 -> Icons.Rounded.Hub
+        Achievement.FIRST_CONCERT -> Icons.Rounded.TheaterComedy
+        Achievement.CONNECTION -> Icons.Rounded.Groups
         Achievement.LEVEL_10, Achievement.LEVEL_25, Achievement.LEVEL_50 -> Icons.Rounded.AutoAwesome
     }
 
-fun Achievement.color(c: RtColors): Color = when (metric) {
-    AchievementMetric.LEARNED_BARS -> c.gold
-    AchievementMetric.COMPLETED_PIECES -> c.teal
-    AchievementMetric.STABLE_PIECES -> c.stateStable
-    AchievementMetric.PERFORMANCE_PIECES -> c.statePerformance
-    AchievementMetric.STABLE_TRANSITIONS -> c.bridgeStable
-    AchievementMetric.LEVEL -> c.violet
+/** Colour of the achievement's category. */
+fun AchievementCategory.color(c: RtColors): Color = when (this) {
+    AchievementCategory.TECHNIQUE -> c.bridgeStable
+    AchievementCategory.REPERTOIRE -> c.gold
+    AchievementCategory.FOCUS -> c.stateLearning
+    AchievementCategory.RETURN -> c.stateStable
+    AchievementCategory.ARTISTIC -> c.statePerformance
+    AchievementCategory.JOURNEY -> c.violet
 }
+
+fun Achievement.color(c: RtColors): Color = category.color(c)
+
+fun Rarity.color(c: RtColors): Color = when (this) {
+    Rarity.COMMON -> c.textSecondary
+    Rarity.RARE -> c.stateLearning
+    Rarity.EPIC -> c.statePerformance
+    Rarity.LEGENDARY -> c.gold
+}
+
+@get:StringRes
+val Rarity.labelRes: Int
+    get() = when (this) {
+        Rarity.COMMON -> R.string.rarity_common
+        Rarity.RARE -> R.string.rarity_rare
+        Rarity.EPIC -> R.string.rarity_epic
+        Rarity.LEGENDARY -> R.string.rarity_legendary
+    }
+
+@get:StringRes
+val AchievementCategory.labelRes: Int
+    get() = when (this) {
+        AchievementCategory.TECHNIQUE -> R.string.achcat_technique
+        AchievementCategory.REPERTOIRE -> R.string.achcat_repertoire
+        AchievementCategory.FOCUS -> R.string.achcat_focus
+        AchievementCategory.RETURN -> R.string.achcat_return
+        AchievementCategory.ARTISTIC -> R.string.achcat_artistic
+        AchievementCategory.JOURNEY -> R.string.achcat_journey
+    }
 
 @get:StringRes
 val Achievement.titleRes: Int
     get() = when (this) {
+        Achievement.CELLS_MASTER -> R.string.ach_cells_master
+        Achievement.BRIDGES_50 -> R.string.ach_bridges_50
+        Achievement.BRIDGES_250 -> R.string.ach_bridges_250
+        Achievement.CONTINUITY -> R.string.ach_continuity
+        Achievement.STABLE_TECHNIQUE -> R.string.ach_stable_technique
+        Achievement.PRECISE_MOTION -> R.string.ach_precise_motion
         Achievement.FIRST_BAR -> R.string.ach_first_bar
         Achievement.BARS_100 -> R.string.ach_bars_100
         Achievement.BARS_250 -> R.string.ach_bars_250
@@ -65,14 +165,24 @@ val Achievement.titleRes: Int
         Achievement.BARS_1000 -> R.string.ach_bars_1000
         Achievement.BARS_2500 -> R.string.ach_bars_2500
         Achievement.BARS_5000 -> R.string.ach_bars_5000
-        Achievement.FIRST_PIECE -> R.string.ach_first_piece
         Achievement.PIECES_5 -> R.string.ach_pieces_5
+        Achievement.LIBRARY_10 -> R.string.ach_library_10
         Achievement.PIECES_10 -> R.string.ach_pieces_10
         Achievement.PIECES_25 -> R.string.ach_pieces_25
+        Achievement.DEEP_FOCUS -> R.string.ach_deep_focus
+        Achievement.IMMERSION -> R.string.ach_immersion
+        Achievement.CURIOUS_EXPLORER -> R.string.ach_curious_explorer
+        Achievement.FREE_PLAY -> R.string.ach_free_play
+        Achievement.VARIETY_MASTER -> R.string.ach_variety_master
+        Achievement.NEW_CHAPTER -> R.string.ach_new_chapter
+        Achievement.REDISCOVERY -> R.string.ach_rediscovery
+        Achievement.OLD_FRIEND -> R.string.ach_old_friend
+        Achievement.RENEWED_REPERTOIRE -> R.string.ach_renewed_repertoire
+        Achievement.FIRST_PIECE -> R.string.ach_first_piece
         Achievement.FIRST_STABLE_PIECE -> R.string.ach_first_stable_piece
         Achievement.FIRST_PERFORMANCE_PIECE -> R.string.ach_first_performance_piece
-        Achievement.BRIDGES_50 -> R.string.ach_bridges_50
-        Achievement.BRIDGES_250 -> R.string.ach_bridges_250
+        Achievement.FIRST_CONCERT -> R.string.ach_first_concert
+        Achievement.CONNECTION -> R.string.ach_connection
         Achievement.LEVEL_10 -> R.string.ach_level_10
         Achievement.LEVEL_25 -> R.string.ach_level_25
         Achievement.LEVEL_50 -> R.string.ach_level_50
@@ -88,6 +198,22 @@ fun Achievement.description(): String = when (metric) {
     AchievementMetric.PERFORMANCE_PIECES -> stringResource(R.string.ach_desc_performance_piece)
     AchievementMetric.STABLE_TRANSITIONS -> stringResource(R.string.ach_desc_bridges, target)
     AchievementMetric.LEVEL -> stringResource(R.string.ach_desc_level, target)
+    AchievementMetric.STARTED_BARS -> stringResource(R.string.ach_desc_started_bars, target)
+    AchievementMetric.STABLE_BARS -> stringResource(R.string.ach_desc_stable_bars, target)
+    AchievementMetric.PERFORMANCE_BARS -> stringResource(R.string.ach_desc_performance_bars, target)
+    AchievementMetric.FULLY_BRIDGED_PIECES -> stringResource(R.string.ach_desc_continuity)
+    AchievementMetric.DOCUMENTED_PIECES -> stringResource(R.string.ach_desc_library, target)
+    AchievementMetric.DISCOVERY_SESSIONS -> stringResource(R.string.ach_desc_discovery, target)
+    AchievementMetric.DEEP_FOCUS_SESSIONS -> stringResource(R.string.ach_desc_deep_focus)
+    AchievementMetric.IMMERSION_SESSIONS -> stringResource(R.string.ach_desc_immersion)
+    AchievementMetric.FREE_PLAY_SESSIONS -> stringResource(R.string.ach_desc_free_play)
+    AchievementMetric.VARIETY_WEEK -> stringResource(R.string.ach_desc_variety, target)
+    AchievementMetric.REDISCOVERED_PIECES ->
+        if (target == 1) stringResource(R.string.ach_desc_rediscovery) else stringResource(R.string.ach_desc_renewed, target)
+    AchievementMetric.RETURNS -> stringResource(R.string.ach_desc_new_chapter)
+    AchievementMetric.OLD_FRIENDS -> stringResource(R.string.ach_desc_old_friend)
+    AchievementMetric.PERFORMANCES -> stringResource(R.string.ach_desc_first_concert)
+    AchievementMetric.CONNECTIONS -> stringResource(R.string.ach_desc_connection)
 }
 
 @get:StringRes
@@ -102,3 +228,93 @@ val LevelTier.titleRes: Int
         LevelTier.ARCHIVIST -> R.string.tier_archivist
         LevelTier.LEGEND_KEEPER -> R.string.tier_legend_keeper
     }
+
+/** Medallion outline per category: the shape tells the family at a glance. */
+private fun medallionPath(category: AchievementCategory, center: Offset, r: Float): Path = when (category) {
+    AchievementCategory.TECHNIQUE -> hexPath(center, r)
+    AchievementCategory.REPERTOIRE -> Path().apply { addOval(androidx.compose.ui.geometry.Rect(center, r)) }
+    AchievementCategory.FOCUS -> Path().apply {
+        moveTo(center.x, center.y - r); lineTo(center.x + r, center.y); lineTo(center.x, center.y + r); lineTo(center.x - r, center.y); close()
+    }
+    AchievementCategory.RETURN -> Path().apply {
+        // Shield
+        moveTo(center.x - r * 0.85f, center.y - r * 0.8f)
+        lineTo(center.x + r * 0.85f, center.y - r * 0.8f)
+        lineTo(center.x + r * 0.85f, center.y + r * 0.1f)
+        quadraticTo(center.x + r * 0.7f, center.y + r * 0.75f, center.x, center.y + r)
+        quadraticTo(center.x - r * 0.7f, center.y + r * 0.75f, center.x - r * 0.85f, center.y + r * 0.1f)
+        close()
+    }
+    AchievementCategory.ARTISTIC -> Path().apply {
+        // Eight-pointed star
+        for (i in 0 until 16) {
+            val a = -PI / 2 + i * PI / 8
+            val rr = if (i % 2 == 0) r else r * 0.78f
+            val p = Offset(center.x + (rr * cos(a)).toFloat(), center.y + (rr * sin(a)).toFloat())
+            if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y)
+        }
+        close()
+    }
+    AchievementCategory.JOURNEY -> Path().apply {
+        // Rounded square rotated (crest)
+        addRoundRect(androidx.compose.ui.geometry.RoundRect(center.x - r * 0.82f, center.y - r * 0.82f, center.x + r * 0.82f, center.y + r * 0.82f, r * 0.3f, r * 0.3f))
+    }
+}
+
+/**
+ * Premium achievement medallion: category-shaped badge with a rarity rim, a metallic
+ * gradient and a slow sheen (only when animations are on). Locked badges are dim;
+ * hidden ones show a question mark until discovered.
+ */
+@Composable
+fun AchievementMedallion(
+    achievement: Achievement,
+    unlocked: Boolean,
+    modifier: Modifier = Modifier,
+    size: Dp = 64.dp,
+    concealed: Boolean = false,
+) {
+    val c = Rt.colors
+    val base = achievement.color(c)
+    val rim = achievement.rarity.color(c)
+    val animate = Rt.prefs.animations && unlocked
+    val sheen = if (animate) {
+        rememberInfiniteTransition(label = "sheen").animateFloat(
+            0f, 1f, infiniteRepeatable(tween(3600, easing = LinearEasing), RepeatMode.Restart), label = "sheenT",
+        ).value
+    } else {
+        0.3f
+    }
+    Box(modifier.size(size), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val r = min(this.size.width, this.size.height) / 2f * 0.92f
+            val center = Offset(this.size.width / 2, this.size.height / 2)
+            val outer = medallionPath(achievement.category, center, r)
+            val inner = medallionPath(achievement.category, center, r * 0.84f)
+            if (unlocked) {
+                drawCircle(Brush.radialGradient(listOf(base.copy(alpha = 0.45f * c.glow), Color.Transparent), center, r * 1.35f), r * 1.35f, center)
+                drawPath(outer, Brush.linearGradient(listOf(lerp(rim, Color.White, 0.35f), rim, lerp(rim, Color.Black, 0.3f)), Offset(0f, 0f), Offset(this.size.width, this.size.height)))
+                drawPath(inner, Brush.linearGradient(listOf(lerp(base, Color.White, 0.25f), base, lerp(base, Color.Black, 0.45f)), Offset(0f, 0f), Offset(this.size.width, this.size.height)))
+                clipPath(inner) {
+                    val x = -this.size.width + sheen * this.size.width * 3
+                    drawRect(
+                        Brush.linearGradient(
+                            listOf(Color.Transparent, Color.White.copy(alpha = 0.28f), Color.Transparent),
+                            Offset(x, 0f), Offset(x + this.size.width * 0.6f, this.size.height),
+                        ),
+                    )
+                }
+            } else {
+                drawPath(outer, c.surfaceHighest)
+                drawPath(outer, c.outlineStrong, style = Stroke(width = 1.5.dp.toPx()))
+                drawPath(inner, c.surfaceRaised)
+            }
+        }
+        Icon(
+            if (concealed) Icons.Rounded.QuestionMark else achievement.icon,
+            null,
+            tint = if (unlocked) Color.White else c.textTertiary,
+            modifier = Modifier.size(size * 0.42f),
+        )
+    }
+}

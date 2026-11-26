@@ -1,5 +1,15 @@
 package hu.voxbenedicta.repertoire.domain.backup
 
+import hu.voxbenedicta.repertoire.domain.engage.Era
+import hu.voxbenedicta.repertoire.domain.engage.ExperienceKind
+import hu.voxbenedicta.repertoire.domain.engage.FeedbackAction
+import hu.voxbenedicta.repertoire.domain.engage.MusicalExperience
+import hu.voxbenedicta.repertoire.domain.engage.PieceJournal
+import hu.voxbenedicta.repertoire.domain.engage.RecFeedback
+import hu.voxbenedicta.repertoire.domain.engage.RecType
+import hu.voxbenedicta.repertoire.domain.engage.Reflection
+import hu.voxbenedicta.repertoire.domain.engage.ReflectionTag
+import hu.voxbenedicta.repertoire.domain.engage.SessionOrigin
 import hu.voxbenedicta.repertoire.domain.model.BarState
 import hu.voxbenedicta.repertoire.domain.model.Piece
 import hu.voxbenedicta.repertoire.domain.model.PieceCategory
@@ -27,12 +37,60 @@ data class BackupFile(
     val sessions: List<SessionBackup> = emptyList(),
     val achievements: List<AchievementBackup> = emptyList(),
     val settings: AppSettings? = null,
+    // ---- version 2 ----
+    val journals: List<JournalBackup> = emptyList(),
+    val reflections: List<ReflectionBackup> = emptyList(),
+    val experiences: List<ExperienceBackup> = emptyList(),
+    val feedback: List<FeedbackBackup> = emptyList(),
 ) {
     companion object {
         const val FORMAT = "repertoire-tracker-backup"
-        const val CURRENT_VERSION = 1
+        /** 2: journals, reflections, experiences, suggestion feedback, favourites, eras, session origin. */
+        const val CURRENT_VERSION = 2
     }
 }
+
+@Serializable
+data class JournalBackup(
+    val pieceId: Long,
+    val why: String = "",
+    val love: String = "",
+    val experience: String = "",
+    val updatedAt: Long = 0,
+)
+
+@Serializable
+data class ReflectionBackup(
+    val id: Long,
+    val sessionId: Long? = null,
+    val pieceId: Long? = null,
+    val timestamp: Long,
+    val epochDay: Long,
+    val tags: String = "",
+    val discovered: String = "",
+    val feeling: String = "",
+    val memorable: Boolean = false,
+)
+
+@Serializable
+data class ExperienceBackup(
+    val id: Long,
+    val kind: String,
+    val epochDay: Long,
+    val title: String,
+    val people: String = "",
+    val note: String = "",
+    val pieceId: Long? = null,
+    val createdAt: Long = 0,
+)
+
+@Serializable
+data class FeedbackBackup(
+    val type: String,
+    val pieceId: Long? = null,
+    val action: String,
+    val timestamp: Long,
+)
 
 @Serializable
 data class PieceBackup(
@@ -58,6 +116,8 @@ data class PieceBackup(
     val transitionMax: String = "",
     /** Cover image as base64 JPEG (optional). */
     val coverJpegBase64: String? = null,
+    val favorite: Boolean = false,
+    val era: String? = null,
 )
 
 @Serializable
@@ -85,6 +145,7 @@ data class SessionBackup(
     val totalSeconds: Long,
     val note: String = "",
     val pieces: List<SessionPieceBackup> = emptyList(),
+    val origin: String = "SELF",
 )
 
 @Serializable
@@ -138,6 +199,9 @@ object BackupCodec {
         for (s in file.sessions) for (sp in s.pieces) {
             if (sp.pieceId !in ids) throw BackupFormatException("Session refers to unknown piece ${sp.pieceId}")
         }
+        for (j in file.journals) {
+            if (j.pieceId !in ids) throw BackupFormatException("Journal refers to unknown piece ${j.pieceId}")
+        }
     }
 
     // ---- Mapping helpers -------------------------------------------------------------
@@ -164,6 +228,8 @@ object BackupCodec {
         transitions = piece.progress.transitions.encode(),
         transitionMax = piece.progress.transitionMax.encode(),
         coverJpegBase64 = coverBase64,
+        favorite = piece.favorite,
+        era = piece.era?.name,
     )
 
     fun fromBackup(p: PieceBackup, coverPath: String?): Piece = Piece(
@@ -185,6 +251,8 @@ object BackupCodec {
         completedAt = p.completedAt,
         sortOrder = p.sortOrder,
         progress = PieceProgress.decode(p.totalBars, p.bars, p.barMax, p.transitions, p.transitionMax),
+        favorite = p.favorite,
+        era = Era.parse(p.era),
     )
 
     fun toBackup(e: ProgressEvent) = EventBackup(
@@ -209,6 +277,7 @@ object BackupCodec {
     fun toBackup(s: PracticeSession) = SessionBackup(
         s.id, s.startedAt, s.endedAt, s.epochDay, s.mode.name, s.totalSeconds, s.note,
         s.pieces.map { SessionPieceBackup(it.pieceId, it.seconds) },
+        s.origin.name,
     )
 
     fun fromBackup(s: SessionBackup) = PracticeSession(
@@ -220,9 +289,52 @@ object BackupCodec {
         totalSeconds = s.totalSeconds.coerceAtLeast(0),
         note = s.note,
         pieces = s.pieces.map { SessionPieceTime(it.pieceId, it.seconds.coerceAtLeast(0)) },
+        origin = SessionOrigin.parse(s.origin),
     )
 
     fun toBackup(a: UnlockedAchievement) = AchievementBackup(a.key, a.unlockedAt, a.pieceId)
 
     fun fromBackup(a: AchievementBackup) = UnlockedAchievement(a.key, a.unlockedAt, null, a.pieceId)
+
+    fun toBackup(j: PieceJournal) = JournalBackup(j.pieceId, j.why, j.love, j.experience, j.updatedAt)
+
+    fun fromBackup(j: JournalBackup) = PieceJournal(j.pieceId, j.why, j.love, j.experience, j.updatedAt)
+
+    fun toBackup(r: Reflection) = ReflectionBackup(
+        r.id, r.sessionId, r.pieceId, r.timestamp, r.epochDay, ReflectionTag.encode(r.tags), r.discovered, r.feeling, r.memorable,
+    )
+
+    /** Unknown pieces or sessions become "none" rather than failing the whole restore. */
+    fun fromBackup(r: ReflectionBackup, pieceIds: Set<Long>, sessionIds: Set<Long>) = Reflection(
+        id = r.id,
+        sessionId = r.sessionId?.takeIf { it in sessionIds },
+        pieceId = r.pieceId?.takeIf { it in pieceIds },
+        timestamp = r.timestamp,
+        epochDay = r.epochDay,
+        tags = ReflectionTag.parseSet(r.tags),
+        discovered = r.discovered,
+        feeling = r.feeling,
+        memorable = r.memorable,
+    )
+
+    fun toBackup(e: MusicalExperience) = ExperienceBackup(e.id, e.kind.name, e.epochDay, e.title, e.people, e.note, e.pieceId, e.createdAt)
+
+    fun fromBackup(e: ExperienceBackup, pieceIds: Set<Long>) = MusicalExperience(
+        id = e.id,
+        kind = ExperienceKind.parse(e.kind),
+        epochDay = e.epochDay,
+        title = e.title,
+        people = e.people,
+        note = e.note,
+        pieceId = e.pieceId?.takeIf { it in pieceIds },
+        createdAt = e.createdAt,
+    )
+
+    fun toBackup(f: RecFeedback) = FeedbackBackup(f.type.name, f.pieceId, f.action.name, f.timestamp)
+
+    fun fromBackup(f: FeedbackBackup, pieceIds: Set<Long>): RecFeedback? {
+        val type = RecType.entries.firstOrNull { it.name == f.type } ?: return null
+        val action = FeedbackAction.entries.firstOrNull { it.name == f.action } ?: return null
+        return RecFeedback(0, type, f.pieceId?.takeIf { it in pieceIds }, action, f.timestamp)
+    }
 }

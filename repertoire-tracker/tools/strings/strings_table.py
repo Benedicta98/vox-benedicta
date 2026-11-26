@@ -188,11 +188,6 @@ S = {
 "choose_piece": ("Choose a piece", "Válassz művet"),
 "delete_session_title": ("Delete session?", "Törlöd az alkalmat?"),
 "delete_session_text": ("The logged time is removed. Your bar progress stays untouched.", "A rögzített idő törlődik. Az ütemek haladása érintetlen marad."),
-"summary_title": ("Session complete", "Alkalom befejezve"),
-"summary_time": ("Practice time", "Gyakorlási idő"),
-"summary_learned": ("New learned", "Új megtanult"),
-"summary_stable": ("Newly stable", "Új stabil"),
-"summary_note": ("Every documented bar is progress that stays with you.", "Minden dokumentált ütem veled maradó haladás."),
 # Interleave setup
 "interleave_setup": ("New round", "Új kör"),
 "interleave_explain": ("Pick the pieces and how many bars to learn per block. After each block the app suggests the next piece — switching is always your choice.", "Válaszd ki a műveket és hogy blokkonként hány ütemet tanulsz. Minden blokk után az alkalmazás javasolja a következő művet — a váltásról mindig te döntesz."),
@@ -388,3 +383,9 @@ P = {
 "editor_shrink_warning": ({"one": "%d bar with progress lies beyond the new length and will be removed.", "other": "%d bars with progress lie beyond the new length and will be removed."}, {"one": "%d ütem, amelyen már van haladás, kívül esik az új hosszon, és törlődik.", "other": "%d ütem, amelyen már van haladás, kívül esik az új hosszon, és törlődik."}),
 "transitions_selected": ({"one": "%1$d transition: %2$s", "other": "%1$d transitions: %2$s"}, {"one": "%1$d átmenet: %2$s", "other": "%1$d átmenet: %2$s"}),
 }
+
+# ---- 2.0 ----
+from strings_v2 import S2, P2, OVERRIDES
+S.update(S2)
+S.update(OVERRIDES)
+P.update(P2)

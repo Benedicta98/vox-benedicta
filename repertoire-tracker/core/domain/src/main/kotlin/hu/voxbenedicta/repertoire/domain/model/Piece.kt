@@ -81,6 +81,10 @@ data class Piece(
     val completedAt: Long? = null,
     val sortOrder: Int = 0,
     val progress: PieceProgress = PieceProgress.empty(totalBars),
+    /** The user's own favourite mark (feeds the recommendations, never required). */
+    val favorite: Boolean = false,
+    /** Musical era, for the era collections (optional). */
+    val era: hu.voxbenedicta.repertoire.domain.engage.Era? = null,
 ) {
     init {
         require(progress.totalBars == totalBars) { "Progress size must match totalBars" }
@@ -127,6 +131,8 @@ data class PracticeSession(
     val totalSeconds: Long,
     val note: String = "",
     val pieces: List<SessionPieceTime> = emptyList(),
+    /** How the session was started (for the optional engagement analytics). */
+    val origin: hu.voxbenedicta.repertoire.domain.engage.SessionOrigin = hu.voxbenedicta.repertoire.domain.engage.SessionOrigin.SELF,
 )
 
 data class UnlockedAchievement(

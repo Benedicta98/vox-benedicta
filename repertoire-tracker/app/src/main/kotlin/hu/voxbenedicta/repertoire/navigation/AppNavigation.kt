@@ -1,5 +1,6 @@
 package hu.voxbenedicta.repertoire.navigation
 
+import androidx.compose.ui.unit.isSpecified
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -80,7 +81,16 @@ import hu.voxbenedicta.repertoire.feature.piece.PieceScreen
 import hu.voxbenedicta.repertoire.feature.practice.InterleaveRunScreen
 import hu.voxbenedicta.repertoire.feature.practice.InterleaveSetupScreen
 import hu.voxbenedicta.repertoire.feature.practice.PracticeScreen
-import hu.voxbenedicta.repertoire.feature.practice.SessionSummaryDialog
+import hu.voxbenedicta.repertoire.domain.engage.SessionOrigin
+import hu.voxbenedicta.repertoire.feature.engage.AnalyticsScreen
+import hu.voxbenedicta.repertoire.feature.engage.CollectionScreen
+import hu.voxbenedicta.repertoire.feature.engage.DiscoveryScreen
+import hu.voxbenedicta.repertoire.feature.engage.ExperiencesScreen
+import hu.voxbenedicta.repertoire.feature.engage.FlowScreen
+import hu.voxbenedicta.repertoire.feature.engage.JournalScreen
+import hu.voxbenedicta.repertoire.feature.engage.MemoriesScreen
+import hu.voxbenedicta.repertoire.feature.engage.SessionRewardScreen
+import hu.voxbenedicta.repertoire.feature.engage.WorldScreen
 import hu.voxbenedicta.repertoire.feature.repertoire.PieceEditorScreen
 import hu.voxbenedicta.repertoire.feature.repertoire.RepertoireScreen
 import hu.voxbenedicta.repertoire.feature.settings.SettingsScreen
@@ -105,8 +115,19 @@ object Routes {
     const val INTERLEAVE_SETUP = "interleave/setup"
     const val INTERLEAVE_RUN = "interleave/run"
     const val SETTINGS = "settings"
+    const val FLOW = "flow/{id}?from={from}&to={to}&origin={origin}"
+    const val REWARD = "reward"
+    const val DISCOVERY = "discovery?surprise={surprise}"
+    const val WORLD = "world"
+    const val JOURNAL = "journal/{id}"
+    const val EXPERIENCES = "experiences"
+    const val COLLECTION = "collection"
+    const val MEMORIES = "memories"
+    const val ANALYTICS = "analytics"
 
     fun piece(id: Long, practice: Boolean = false) = "piece/$id?practice=$practice"
+    fun flow(id: Long, range: IntRange?, origin: SessionOrigin) =
+        "flow/$id?from=${range?.first ?: -1}&to=${range?.last ?: -1}&origin=${origin.name}"
     fun editor(id: Long? = null) = if (id == null) "editor" else "editor?id=$id"
 }
 
@@ -128,6 +149,20 @@ class Navigator(private val nav: NavHostController) {
         popUpTo(Routes.INTERLEAVE_SETUP) { inclusive = true }
     }
     fun settings() = nav.navigate(Routes.SETTINGS)
+    fun flow(pieceId: Long, range: IntRange? = null, origin: SessionOrigin = SessionOrigin.SELF) = nav.navigate(Routes.flow(pieceId, range, origin))
+    fun reward() = nav.navigate(Routes.REWARD) { launchSingleTop = true }
+    fun discovery(surprise: Boolean = false) = nav.navigate("discovery?surprise=$surprise")
+    fun world() = nav.navigate(Routes.WORLD)
+    fun journal(pieceId: Long) = nav.navigate("journal/$pieceId")
+    fun experiences() = nav.navigate(Routes.EXPERIENCES)
+    fun collection() = nav.navigate(Routes.COLLECTION)
+    fun memories() = nav.navigate(Routes.MEMORIES)
+    fun analytics() = nav.navigate(Routes.ANALYTICS)
+    /** Leaves the reward screen (and a finished Flow screen) for [route]. */
+    fun afterReward(route: String = Routes.HOME) = nav.navigate(route) {
+        popUpTo(nav.graph.findStartDestination().id) { saveState = route != Routes.HOME }
+        launchSingleTop = true
+    }
     fun topLevel(route: String) = nav.navigate(route) {
         popUpTo(nav.graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
@@ -145,8 +180,12 @@ fun AppRoot() {
     val route = entry?.destination?.route
     val isTopLevel = TopLevel.entries.any { it.route == route }
     val currentPieceArg = entry?.arguments?.getLong("id")
-    val showSessionBar = session != null && route != Routes.INTERLEAVE_RUN &&
+    val showSessionBar = session != null && route != Routes.INTERLEAVE_RUN && route != Routes.FLOW &&
         !(route == Routes.PIECE && currentPieceArg == session?.currentPieceId)
+    val report by container.pendingReport.collectAsStateWithLifecycle()
+    LaunchedEffect(report) {
+        if (report != null && nav.currentDestination?.route != Routes.REWARD) navigator.reward()
+    }
 
     GameBackground {
         BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -166,6 +205,8 @@ fun AppRoot() {
                                         onOpen = {
                                             if (s.mode == SessionMode.INTERLEAVING && s.interleaving != null) {
                                                 nav.navigate(Routes.INTERLEAVE_RUN)
+                                            } else if (s.mode == SessionMode.FLOW) {
+                                                navigator.flow(s.currentPieceId, s.focusRange, s.origin)
                                             } else {
                                                 navigator.openPiece(s.currentPieceId)
                                             }
@@ -212,10 +253,40 @@ fun AppRoot() {
                         composable(Routes.INTERLEAVE_SETUP) { InterleaveSetupScreen(navigator) }
                         composable(Routes.INTERLEAVE_RUN) { InterleaveRunScreen(navigator) }
                         composable(Routes.SETTINGS) { SettingsScreen(navigator) }
+                        composable(
+                            Routes.FLOW,
+                            arguments = listOf(
+                                navArgument("id") { type = NavType.LongType },
+                                navArgument("from") { type = NavType.IntType; defaultValue = -1 },
+                                navArgument("to") { type = NavType.IntType; defaultValue = -1 },
+                                navArgument("origin") { type = NavType.StringType; defaultValue = SessionOrigin.SELF.name },
+                            ),
+                        ) { e ->
+                            val a = e.arguments
+                            val from = a?.getInt("from") ?: -1
+                            val to = a?.getInt("to") ?: -1
+                            FlowScreen(
+                                pieceId = a?.getLong("id") ?: 0L,
+                                initialRange = if (from >= 0 && to >= from) from..to else null,
+                                origin = SessionOrigin.parse(a?.getString("origin")),
+                                navigator = navigator,
+                            )
+                        }
+                        composable(Routes.REWARD) { SessionRewardScreen(navigator) }
+                        composable(Routes.DISCOVERY, arguments = listOf(navArgument("surprise") { type = NavType.BoolType; defaultValue = false })) { e ->
+                            DiscoveryScreen(navigator, surpriseOnOpen = e.arguments?.getBoolean("surprise") ?: false)
+                        }
+                        composable(Routes.WORLD) { WorldScreen(navigator) }
+                        composable(Routes.JOURNAL, arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
+                            JournalScreen(e.arguments?.getLong("id") ?: 0L, navigator)
+                        }
+                        composable(Routes.EXPERIENCES) { ExperiencesScreen(navigator) }
+                        composable(Routes.COLLECTION) { CollectionScreen(navigator) }
+                        composable(Routes.MEMORIES) { MemoriesScreen(navigator) }
+                        composable(Routes.ANALYTICS) { AnalyticsScreen(navigator) }
                     }
                 }
             }
-            SessionSummaryDialog()
             CelebrationHost(container.celebrations.events)
         }
     }
@@ -240,8 +311,9 @@ private fun BottomBar(route: String?, navigator: Navigator) {
                 .padding(horizontal = 4.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceAround,
         ) {
+            val labelStyle = sharedLabelStyle(TopLevel.entries.map { stringResource(it.label) })
             TopLevel.entries.forEach { item ->
-                NavItem(item, selected = route == item.route, onClick = { navigator.topLevel(item.route) }, modifier = Modifier.weight(1f))
+                NavItem(item, selected = route == item.route, onClick = { navigator.topLevel(item.route) }, modifier = Modifier.weight(1f), labelStyle = labelStyle)
             }
         }
     }
@@ -268,7 +340,7 @@ private fun SideRail(route: String?, navigator: Navigator) {
 }
 
 @Composable
-private fun NavItem(item: TopLevel, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun NavItem(item: TopLevel, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, labelStyle: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.labelSmall) {
     val c = Rt.colors
     Column(
         modifier
@@ -293,9 +365,34 @@ private fun NavItem(item: TopLevel, selected: Boolean, onClick: () -> Unit, modi
             Icon(item.icon, null, tint = if (selected) c.gold else c.textTertiary, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.height(3.dp))
-        Text(
-            stringResource(item.label), style = MaterialTheme.typography.labelSmall,
-            color = if (selected) c.textPrimary else c.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        hu.voxbenedicta.repertoire.ui.components.FitText(
+            stringResource(item.label), labelStyle, if (selected) c.textPrimary else c.textTertiary,
+            maxLines = 1, minScale = 0.55f, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
+    }
+}
+
+/**
+ * One shared label size for the bottom bar: with long Hungarian labels and large text all
+ * labels shrink together instead of some being cut.
+ */
+@Composable
+private fun sharedLabelStyle(labels: List<String>): androidx.compose.ui.text.TextStyle {
+    val base = MaterialTheme.typography.labelSmall
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val width = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    // Bar: 12dp side padding + 4dp inner padding; each item has 4dp horizontal padding.
+    val itemPx = with(density) { ((width.toDp() - 32.dp) / labels.size.coerceAtLeast(1) - 8.dp).toPx() }
+    return remember(labels, itemPx, base) {
+        val scale = labels.minOf { l ->
+            val w = measurer.measure(l, base, softWrap = false, maxLines = 1).size.width.coerceAtLeast(1)
+            (itemPx / w).coerceAtMost(1f)
+        }.coerceAtLeast(0.55f)
+        if (scale >= 1f) base else base.copy(
+            fontSize = base.fontSize * scale,
+            lineHeight = if (base.lineHeight.isSpecified) base.lineHeight * scale else base.lineHeight,
+            letterSpacing = if (base.letterSpacing.isSpecified) base.letterSpacing * scale else base.letterSpacing,
         )
     }
 }

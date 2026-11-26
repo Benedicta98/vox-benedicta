@@ -1,5 +1,6 @@
 package hu.voxbenedicta.repertoire.feature.practice
 
+import hu.voxbenedicta.repertoire.feature.engage.PracticeModesCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -95,6 +96,21 @@ fun PracticeScreen(navigator: Navigator) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item { ScreenTitle(stringResource(R.string.nav_practice), eyebrow = stringResource(R.string.practice_eyebrow)) }
+        if (session == null) {
+            item {
+                PracticeModesCard(
+                    onFlow = {
+                        val target = overview.pieces.filter { !it.archived && !it.stats.isFullyLearned }.maxByOrNull { it.lastPracticedAt ?: 0 }
+                            ?: overview.pieces.firstOrNull { !it.archived }
+                        if (target != null) navigator.flow(target.id)
+                    },
+                    onDiscovery = { navigator.discovery() },
+                    onSurprise = { navigator.discovery(surprise = true) },
+                    enabled = overview.pieces.any { !it.archived },
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+        }
 
         session?.let { s ->
             item {
@@ -250,6 +266,7 @@ private fun SessionRow(s: PracticeSession, names: Map<Long, String>, onDelete: (
                                 SessionMode.FOCUS -> R.string.session_focus
                                 SessionMode.INTERLEAVING -> R.string.session_interleaving
                                 SessionMode.MANUAL -> R.string.session_manual
+                                SessionMode.FLOW -> R.string.session_flow
                             },
                         ),
                         style = MaterialTheme.typography.labelSmall, color = if (s.mode == SessionMode.INTERLEAVING) c.violet else c.teal,

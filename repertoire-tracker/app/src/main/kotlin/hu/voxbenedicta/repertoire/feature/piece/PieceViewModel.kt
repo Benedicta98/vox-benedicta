@@ -121,7 +121,7 @@ class PieceViewModel(private val container: AppContainer, val pieceId: Long) : V
 
     // ---- Timer -----------------------------------------------------------------------
 
-    fun startTimer() = viewModelScope.launch { container.sessions.start(pieceId) }
+    fun startTimer() = viewModelScope.launch { container.startPractice(pieceId) }
     fun pauseTimer() = viewModelScope.launch { container.sessions.pause() }
     fun resumeTimer() = viewModelScope.launch {
         val s = container.sessions.active.value
@@ -135,7 +135,7 @@ class PieceViewModel(private val container: AppContainer, val pieceId: Long) : V
         viewModelScope.launch {
             val s = container.sessions.active.value
             if (s == null) {
-                container.sessions.start(pieceId)
+                container.startPractice(pieceId)
             } else if (s.currentPieceId != pieceId) {
                 container.sessions.switchPiece(pieceId)
                 container.sessions.resume()

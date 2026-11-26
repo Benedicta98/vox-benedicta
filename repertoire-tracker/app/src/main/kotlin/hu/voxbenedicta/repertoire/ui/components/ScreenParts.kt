@@ -47,8 +47,8 @@ fun ScreenTitle(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            if (eyebrow != null) Text(eyebrow.uppercase(), style = EyebrowStyle, color = c.gold, maxLines = 1)
-            Text(title, style = MaterialTheme.typography.headlineLarge, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (eyebrow != null) FitText(eyebrow.uppercase(), EyebrowStyle, c.gold, maxLines = 2, minScale = 0.85f)
+            FitText(title, MaterialTheme.typography.headlineLarge, c.textPrimary, maxLines = 1, minScale = 0.6f)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = actions)
     }
@@ -75,9 +75,9 @@ fun DetailTopBar(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             if (subtitle != null) {
-                Text(subtitle.uppercase(), style = EyebrowStyle, color = c.gold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                FitText(subtitle.uppercase(), EyebrowStyle, c.gold, maxLines = 1, minScale = 0.8f)
             }
-            Text(title, style = MaterialTheme.typography.titleLarge, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            FitText(title, MaterialTheme.typography.titleLarge, c.textPrimary, maxLines = 2, minScale = 0.8f)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = actions)
     }

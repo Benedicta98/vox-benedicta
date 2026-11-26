@@ -64,6 +64,7 @@ import hu.voxbenedicta.repertoire.ui.icon
 import hu.voxbenedicta.repertoire.ui.theme.EyebrowStyle
 import hu.voxbenedicta.repertoire.ui.theme.Rt
 import hu.voxbenedicta.repertoire.ui.titleRes
+import hu.voxbenedicta.repertoire.ui.labelRes
 import hu.voxbenedicta.repertoire.util.rememberHaptics
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharedFlow
@@ -113,9 +114,15 @@ fun BoxScope.CelebrationHost(events: SharedFlow<Celebration>) {
     }
 
     val current = queue.firstOrNull()
+    val sounds = hu.voxbenedicta.repertoire.ui.theme.Rt.prefs.sounds
     if (current != null) {
         LaunchedEffect(current.id) {
             haptics.confirm()
+            if (sounds) {
+                hu.voxbenedicta.repertoire.util.SoundFx.play(
+                    if (current is Celebration.LevelUp) hu.voxbenedicta.repertoire.util.SoundFx.Kind.LEVEL_UP else hu.voxbenedicta.repertoire.util.SoundFx.Kind.MILESTONE,
+                )
+            }
             delay(if (current is Celebration.LevelUp) 4200 else 3400)
             queue.remove(current)
         }
@@ -194,16 +201,8 @@ private fun CelebrationOverlay(e: Celebration, onDismiss: () -> Unit) {
                 }
                 is Celebration.AchievementUnlocked -> {
                     Text(stringResource(R.string.achievement_unlocked).uppercase(), style = EyebrowStyle, color = accent)
-                    Box(
-                        Modifier
-                            .size(120.dp)
-                            .clip(CircleShape)
-                            .background(Brush.radialGradient(listOf(accent.copy(alpha = 0.45f), c.surfaceHighest)))
-                            .border(3.dp, accent, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(e.achievement.icon, null, tint = Color.White, modifier = Modifier.size(56.dp))
-                    }
+                    hu.voxbenedicta.repertoire.ui.AchievementMedallion(e.achievement, unlocked = true, size = 132.dp)
+                    Text(stringResource(e.achievement.rarity.labelRes).uppercase(), style = EyebrowStyle, color = e.achievement.rarity.color(c))
                     Text(stringResource(e.achievement.titleRes), style = MaterialTheme.typography.headlineMedium, color = c.textPrimary, textAlign = TextAlign.Center)
                     Text(e.achievement.description(), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, textAlign = TextAlign.Center)
                 }

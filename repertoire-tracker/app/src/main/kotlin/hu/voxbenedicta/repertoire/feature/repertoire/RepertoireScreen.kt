@@ -1,5 +1,7 @@
 package hu.voxbenedicta.repertoire.feature.repertoire
 
+import androidx.compose.ui.platform.testTag
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -115,6 +117,7 @@ fun RepertoireScreen(navigator: Navigator) {
                     title = stringResource(R.string.nav_repertoire),
                     eyebrow = overview.pieces.count { !it.archived }.let { n -> pluralStringResource(R.plurals.pieces_count, n, n) },
                 ) {
+                    IconCircleButton(Icons.Rounded.Public, stringResource(R.string.world_title), { navigator.world() }, modifier = androidx.compose.ui.Modifier.testTag("open_world"))
                     IconCircleButton(Icons.Rounded.Search, stringResource(R.string.action_search), { searching = !searching })
                     Box {
                         IconCircleButton(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.action_sort), { sortMenu = true })

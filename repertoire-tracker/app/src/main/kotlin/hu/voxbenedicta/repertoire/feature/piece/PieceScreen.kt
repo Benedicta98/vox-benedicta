@@ -29,6 +29,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.SelfImprovement
+import androidx.compose.material.icons.rounded.Share
+import hu.voxbenedicta.repertoire.domain.engage.SessionOrigin
+import androidx.compose.ui.platform.testTag
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.Archive
 import androidx.compose.material.icons.rounded.Close
@@ -95,6 +102,8 @@ import hu.voxbenedicta.repertoire.ui.barmap.SelectionTarget
 import hu.voxbenedicta.repertoire.ui.components.DetailTopBar
 import hu.voxbenedicta.repertoire.ui.components.GhostButton
 import hu.voxbenedicta.repertoire.ui.components.IconCircleButton
+import hu.voxbenedicta.repertoire.ui.components.GlowButton
+import kotlinx.coroutines.launch
 import hu.voxbenedicta.repertoire.ui.components.LayeredCard
 import hu.voxbenedicta.repertoire.ui.components.PercentText
 import hu.voxbenedicta.repertoire.ui.components.Pill
@@ -126,6 +135,7 @@ fun PieceScreen(pieceId: Long, startPractice: Boolean, navigator: Navigator) {
     val estimates by vm.estimates.collectAsStateWithLifecycle()
     val session by container.sessions.active.collectAsStateWithLifecycle()
     val settings by container.settings.settings.collectAsStateWithLifecycle()
+    val context = androidx.compose.ui.platform.LocalContext.current
     var autoStarted by rememberSaveable { mutableStateOf(false) }
     var showRange by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -156,8 +166,17 @@ fun PieceScreen(pieceId: Long, startPractice: Boolean, navigator: Navigator) {
                 subtitle = p.composer,
                 onBack = { navigator.back() },
             ) {
+                IconCircleButton(
+                    if (p.favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                    stringResource(if (p.favorite) R.string.favorite_remove else R.string.favorite_add),
+                    { container.appScope.launch { container.repertoire.setFavorite(p.id, !p.favorite) } },
+                    tint = if (p.favorite) Rt.colors.statePerformance else Rt.colors.textPrimary,
+                    modifier = Modifier.testTag("favorite"),
+                )
                 PieceMenu(
                     piece = p,
+                    onJournal = { navigator.journal(p.id) },
+                    onShare = { hu.voxbenedicta.repertoire.util.ShareCard.share(context, p) },
                     onEdit = { navigator.editPiece(p.id) },
                     onCategory = vm::setCategory,
                     onArchive = { vm.setArchived(!p.archived) },
@@ -187,13 +206,18 @@ fun PieceScreen(pieceId: Long, startPractice: Boolean, navigator: Navigator) {
                             TimerCard(s, onPause = vm::pauseTimer, onResume = vm::resumeTimer, onStop = vm::stopTimer)
                             EstimateCard(estimates?.learn, estimates?.stabilize, estimates?.practiceSeconds ?: 0, Modifier.fillMaxWidth())
                         } else {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-                                GhostButton(
-                                    stringResource(R.string.action_timer_short), onClick = { vm.startTimer() },
-                                    icon = Icons.Rounded.Timer, compact = true, modifier = Modifier.padding(top = 4.dp),
+                            hu.voxbenedicta.repertoire.ui.components.AdaptiveRow(Modifier.fillMaxWidth(), spacing = 8.dp) {
+                                GlowButton(
+                                    stringResource(R.string.action_flow), icon = Icons.Rounded.SelfImprovement, compact = true, color = Rt.colors.teal,
+                                    onClick = {
+                                        val sel = ui.selection.sorted()
+                                        navigator.flow(p.id, if (sel.isNotEmpty() && sel.size <= 8) sel.first()..sel.last() else null, SessionOrigin.SELF)
+                                    },
+                                    modifier = Modifier.testTag("start_flow"),
                                 )
-                                EstimateCard(estimates?.learn, estimates?.stabilize, estimates?.practiceSeconds ?: 0, Modifier.weight(1f))
+                                GhostButton(stringResource(R.string.action_timer_short), onClick = { vm.startTimer() }, icon = Icons.Rounded.Timer, compact = true)
                             }
+                            EstimateCard(estimates?.learn, estimates?.stabilize, estimates?.practiceSeconds ?: 0, Modifier.fillMaxWidth())
                         }
                         Legend(bridging)
                     }
@@ -244,6 +268,8 @@ fun PieceScreen(pieceId: Long, startPractice: Boolean, navigator: Navigator) {
 
 @Composable
 private fun PieceMenu(
+    onJournal: () -> Unit,
+    onShare: () -> Unit,
     piece: Piece,
     onEdit: () -> Unit,
     onCategory: (PieceCategory) -> Unit,
@@ -255,6 +281,8 @@ private fun PieceMenu(
     Box {
         IconCircleButton(Icons.Rounded.MoreVert, stringResource(R.string.more_options), { open = true })
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(text = { Text(stringResource(R.string.journal_title)) }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.MenuBook, null) }, onClick = { open = false; onJournal() })
+            DropdownMenuItem(text = { Text(stringResource(R.string.share_card)) }, leadingIcon = { Icon(Icons.Rounded.Share, null) }, onClick = { open = false; onShare() })
             DropdownMenuItem(text = { Text(stringResource(R.string.action_edit)) }, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, onClick = { open = false; onEdit() })
             DropdownMenuItem(text = { Text(stringResource(R.string.action_change_category)) }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Label, null) }, onClick = { open = false; categories = true })
             DropdownMenuItem(

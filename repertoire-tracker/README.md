@@ -1,31 +1,121 @@
-# Repertoire Tracker 1.0
+# Repertoire Tracker 2.0
 
 Natív Android-alkalmazás hangszeres zenészeknek: a repertoár tanulását **ütemről ütemre**
 követi, és egy videojáték fejlődési rendszerének élményével teszi láthatóvá a haladást.
+A 2.0 egy pszichológiai (önmeghatározás-elmélet) és játéktervezési alapokra épülő
+**motivációs motorral** bővül: személyre szabott, offline ajánlásokkal, felfedező és
+Flow-gyakorlással, gyakorlás utáni jutalomképernyővel és egy folyamatosan épülő zenei világgal.
 
-> **A haladást mérjük, nem a szorgalmat.** Nincs elveszíthető streak, nincs XP-büntetés,
-> nincs kötelező napi cél és nincs negatív visszajelzés egy kihagyott nap miatt.
+> **Ne a képernyő előtt tartsd a zenészt. Hozd meg a kedvét a zenéléshez.**
+> Nincs elveszíthető streak, XP-vesztés, kötelező napi teljesítmény, végtelen görgetés,
+> lejáró jutalom, szerencsejáték-szerű jutalmazás és manipulatív értesítés.
 
-| Kezdőlap | Ütemtérkép | Statisztika | Trófeák |
+| Dinamikus kezdőlap | Flow-gyakorlás | Jutalomképernyő | Zenei felfedezés |
 |---|---|---|---|
-| ![](docs/screenshots/home.jpg) | ![](docs/screenshots/piece.jpg) | ![](docs/screenshots/stats.jpg) | ![](docs/screenshots/trophies.jpg) |
+| ![](docs/screenshots/home.jpg) | ![](docs/screenshots/flow.jpg) | ![](docs/screenshots/reward.jpg) | ![](docs/screenshots/discovery.jpg) |
 
-| Repertoár | Szintlépés | Világos téma | Magyar, 360 dp, 115% betű |
+| Zenei világ | Gyűjtemény | Kitüntetések 2.0 | Gyakorlási élmény |
 |---|---|---|---|
-| ![](docs/screenshots/repertoire.jpg) | ![](docs/screenshots/level_up.jpg) | ![](docs/screenshots/home_light.jpg) | ![](docs/screenshots/hu_home.jpg) |
+| ![](docs/screenshots/world.jpg) | ![](docs/screenshots/collection.jpg) | ![](docs/screenshots/trophies.jpg) | ![](docs/screenshots/analytics.jpg) |
+
+| Ütemtérkép | Az eddigi út | Világos téma | Magyar, 360 dp, 130% betű |
+|---|---|---|---|
+| ![](docs/screenshots/piece.jpg) | ![](docs/screenshots/memories.jpg) | ![](docs/screenshots/home_light.jpg) | ![](docs/screenshots/hu_home.jpg) |
 
 ## Telepítés
 
-A telepíthető APK: [`dist/RepertoireTracker-1.0.0.apk`](dist/RepertoireTracker-1.0.0.apk)
+A telepíthető APK: [`dist/RepertoireTracker-2.0.0.apk`](dist/RepertoireTracker-2.0.0.apk)
 (Android 8.0+, kb. 2 MB). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen
 forrásból” történő telepítést. Regisztráció, internet és fizetős szolgáltatás nem kell.
+Az 1.0 fölé telepítve frissítésként települ: az adatbázis biztonságos migrációval (1 → 2)
+megőrzi az összes művet, előzményt, időt és trófeát.
 
 Az első indításkor a **„Minta repertoár betöltése”** gomb egy orgonarepertoárt tölt be
 (Bach, Franck, Duruflé, Vierne, Widor) kb. 4 hónapnyi előzménnyel, hogy minden képernyő
 kipróbálható legyen. A saját adatok bevitele előtt a Beállítások → Adatok → „Minden adat
 törlése” gombbal eltávolítható (előtte automatikus pillanatkép készül).
 
-## Funkciók
+## Újdonságok a 2.0-ban – motivációs motor
+
+**Pozitív kör** – kíváncsiság → megnyitás → személyre szabott lehetőség → valódi gyakorlás →
+gyors rögzítés → azonnali (Flow-módban a végén megjelenő) jutalom → felhalmozott eredmények →
+új mérföldkövek → önkéntes visszatérés. Az app sehol nem az alkalmazásban töltött időre optimalizál.
+
+**Dinamikus kezdőlap** – minden nap más kérdés („Ma melyik zenei világot szeretnéd
+felfedezni?”), opcionális energia- és időválasztás, majd valódi adatokra épülő ajánlókártyák:
+*Folytatás, Új felfedezés, Gyors sikerélmény, Közeli mérföldkő, Kedvenc zenemű,
+Stabilizálható szakasz, Újrafelfedezés* (pl. „Már csak 2 ütem választ el az 50%-os
+mérföldkőtől”). Minden kártya elutasítható; az „i” gomb megmutatja, miért jelent meg.
+
+**Ajánlómotor (offline)** – a kedvenc szerzők, a gyakran választott és aktív művek, a
+haladás, a saját tanulási sebesség, a közeli mérföldkövek, az energia és a rendelkezésre álló
+idő, a korábbi elfogadások/elutasítások és a gyakorlás után jelzett élvezet alapján pontoz.
+Elsődleges szempontok: érdeklődés, élvezet, saját célok (a mű kategóriája), elérhető
+sikerélmény, változatosság – nem a gyakorlás mennyisége. A tényezők súlya megtekinthető, a
+személyre szabás kikapcsolható, a tanultak visszaállíthatók. Külső AI-szolgáltatás nincs.
+
+**Zenei felfedezés** – rövid, könnyen elkezdhető lehetőségek: hathangos mozgássejt, egy új
+ütem, két ütem összekapcsolása, rövid motívum, megtanult részlet szabad eljátszása, átmenet
+stabilizálása, egy pihenő mű rövid meglátogatása. Indítás, csere vagy „most nem”.
+**„Lepj meg egy zenei lehetőséggel!”** – egyetlen érdekes, megvalósítható ötlet az aktív repertoárból.
+
+**Flow-gyakorlás** – minimális képernyő: mű, ütemtartomány, nagy koppintható ütemek
+hidakkal, gyors „Megtanult / Stabil / Előadásra kész” jelölés, szünet, bármikori befejezés.
+Az óra alapból a felhalmozott időt mutatja (választható: hátralévő idő vagy rejtett mérés).
+Gyakorlás közben nincs felugró jutalom vagy szintlépés-animáció – minden a végén jelenik meg.
+Az app nem állítja, hogy felismeri a pszichológiai flow-állapotot.
+
+**Jutalomképernyő** – minden gyakorlás után RPG-stílusú összegzés animált számlálókkal:
+új megtanult és stabilizált ütemek, stabil átmenetek, érintett művek előtte → utána
+haladása, XP és szintsáv, mérföldkövek, feloldott kitüntetések, gyakorlási idő. Rövid vagy
+eredmény nélküli alkalom után sincs negatív értékelés. Négy egyenrangú választás:
+**Folytatás, Másik zenemű, Pihenés, Befejezés**.
+
+**Zenei napló** – művenként: „Miért szeretném megtanulni?”, „Mit szeretek benne?”, „Milyen
+élmény játszani?”; gyakorlás után opcionális címkék (élvezetes volt, elmélyültem, kíváncsi
+lettem, elégedett vagyok, fárasztó volt, semleges) és jegyzetek („Mit fedeztem fel ma?”),
+emlékezetesnek jelölés. Semmit nem pontoz és nem minősít.
+
+**Kapcsolódás** – opcionálisan dokumentálható zenei élmények tanárokkal, zenésztársakkal,
+közönséggel (tanóra, közös zenélés, koncert, közönségélmény), művekhez kapcsolva; személyes
+**eredménykártya** képként megosztható. Nincs kötelező közösségi funkció vagy verseny.
+
+**Kitüntetések 2.0** – 34 kitüntetés hat kategóriában (technikai fejlődés, repertoárépítés,
+fókusz és élmény, visszatérés, művészi mérföldkövek, az út), négy ritkasággal, kategóriánként
+egyedi formájú, fényes érmékkel. Rejtett kitüntetések (pl. *Zenei elmerülés, Szabad játék,
+Új fejezet, Régi barát*) természetes, változatos zenélés közben oldódnak fel; egyik sem függ
+szerencsétől, alkalmazásmegnyitástól vagy képernyőidőtől. Az 1.0 kitüntetései megmaradnak.
+
+**Pozitív várakozás** – a következő rang, a következő feloldható keret/téma és a legközelebbi
+kitüntetések haladása – időkorlát és lejárat nélkül.
+
+**Fejlődő zenei világ** – minden mű egy csillagkép: a dokumentált ütemek csillagokat
+gyújtanak, a stabil átmenetek hidakká válnak, a befejezett művek emlékművet kapnak.
+
+**Gyűjtemény** – zeneműkártyák (ritkaságuk a valódi haladással nő), szerzői és korszak-
+gyűjtemények (a korszakot az app a szerző alapján javasolja), emlékezetes gyakorlások,
+koncertélmények, valamint a haladással feloldható kártyakeretek és világtémák. Nincs
+fizetős jutalom, loot box vagy véletlenszerű nyeremény.
+
+**Az eddigi út** – időnként visszatekintés: mikor kezdtél el egy művet és mennyit ismertél
+akkor, az első teljes műved napja, egykor nehéz, ma stabil szakaszok, a havi növekedés, és
+előtte–utána ütemtérkép-összehasonlítás (az eseménynaplóból visszajátszva).
+
+**Gyakorlási élmény (opcionális elemzés)** – önként indított alkalmak, gyakoriság,
+megtanult/stabilizált ütemek hetente, felfedezett művek, visszatérések, az alkalmak indulása
+(saját választás, javaslat, felfedezés, meghívás), a jelzett élmények eloszlása és a szabad
+műválasztás mintázata – minden adat helyben marad.
+
+**Meghívások** – opcionális, ritka és szelíd értesítések (alapból kikapcsolva): heti
+legfeljebb 1–7, választott időpontban, csendes időszakkal, típusonként kapcsolható; nem
+érkezik olyan napon, amikor már gyakoroltál, és sosem sürget.
+
+**Megjelenés 2.0** – világtémák (Éjfél, Sarki fény, Ametiszt, Parázs, Erdő), kártyakeretek,
+prémium érmék, opcionális hanghatások; minden animáció és hang kikapcsolható. A magyar
+feliratok sosem törnek szó közben és nem csonkulnak: szükség esetén kissé kisebbek lesznek,
+a gombok és csempék pedig egymás alá rendeződnek.
+
+## Funkciók (1.0-tól)
 
 **Repertoár** – szerző, cím, tétel, ütemszám, céltempó, nehézség (1–5), borítókép,
 megjegyzések, kategória (aktívan tanult / stabilizálás alatt / koncertre kész / fenntartott /
@@ -82,9 +172,12 @@ részecskeeffektek külön kapcsolhatók, tableten oldalsó navigáció.
 ```
 repertoire-tracker/
 ├── core/domain   tiszta Kotlin: állapotok, haladásmotor, XP/szint, mérföldkövek,
-│                 statisztika, becslés, interleaving-tervező, JSON-mentés, CSV
-├── core/data     Android library: Room (entitások, DAO-k), repository-k visszavonással,
-│                 gyakorlási időmérő, beállítások, mentés/visszaállítás, borítóképek
+│                 statisztika, becslés, interleaving-tervező, JSON-mentés, CSV;
+│                 engage/: ajánlómotor, felfedezés, kitüntetések 2.0, jutalomösszegzés,
+│                 fejlődési emlékek, gyűjtemény, várakozás, élményelemzés
+├── core/data     Android library: Room (entitások, DAO-k, 1 → 2 migráció), repository-k
+│                 visszavonással, napló/élmények/visszajelzések, gyakorlási időmérő,
+│                 beállítások, mentés/visszaállítás (2. formátum), borítóképek
 └── app           Jetpack Compose UI: téma, ütemtérkép (Canvas), képernyők, grafikonok,
                   ünneplések, navigáció, kézi DI (AppContainer)
 ```
@@ -101,15 +194,20 @@ repertoire-tracker/
 ./gradlew :core:domain:test :core:data:testDebugUnitTest :app:testDebugUnitTest
 ```
 
-- **domain** (40 teszt): haladásmotor, XP (nincs ismételt jutalom, többszintű ugrás,
-  egyedi értékek), szintgörbe, mérföldkövek, statisztika, becslés, interleaving,
-  JSON-mentés kódolása/validálása, CSV-escaping.
-- **data** (17 Robolectric-teszt): XP és visszavonás az adatbázison keresztül,
-  kitüntetések, időmérő (időarányosítás, szünet, helyreállítás), mentés–visszaállítás
-  oda-vissza, automatikus mentés, CSV-export.
-- **app** (19 teszt): végponttól végpontig tartó UI-folyamatok (ütemek megjelölése a
-  panelről → XP → visszavonás; gyakorlás indítása és befejezése; teljes interleaving-kör),
-  valamint képernyőkép-tesztek minden fő képernyőre (angol, magyar, sötét, világos).
+- **domain** (59 teszt): haladásmotor, XP (nincs ismételt jutalom), szintgörbe,
+  mérföldkövek, statisztika, becslés, interleaving, mentés/CSV; 2.0: ajánlómotor (pontos
+  tartományok, elutasítás/elfogadás tanulása, kikapcsolható személyre szabás, időhöz igazítás,
+  energia), felfedezés és „lepj meg”, kitüntetések 2.0 (régi kulcsok változatlanok, rejtett
+  kitüntetések), jutalomösszegzés előtte/utána, eseménynapló-visszajátszás és emlékek,
+  gyűjtemény és feloldások, elemzés, csendes időszak, 1-es és 2-es mentésformátum.
+- **data** (25 Robolectric-teszt): az 1.0-s táblákon túl valódi **1 → 2 migrációs teszt**
+  (az 1.0 sémaexportjából épített adatbázis adatai megmaradnak, és a Room sémaellenőrzése
+  átmegy), napló, visszajelzések, élmények → kitüntetések, visszatérési jelölők
+  visszavonással, felfedező alkalmak → jutalomösszegzés, mentés–visszaállítás a 2.0 adatokkal.
+- **app** (50 teszt): UI-folyamatok (ajánlás → Flow → jutalomképernyő → opcionális
+  visszajelzés; elutasított ajánlás; „lepj meg” → Flow; kedvenc jelölése; az 1.0 folyamatai),
+  a meghívások ritkasági szabályai, valamint képernyőkép-tesztek minden képernyőre angolul,
+  világos témában és magyarul 360 dp-n 130%-os betűmérettel.
   Képek rögzítése: `./gradlew :app:recordRoborazziDebug` → `app/build/screenshots/`.
 
 ## Build

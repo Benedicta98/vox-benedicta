@@ -68,7 +68,7 @@ fun GlowButton(
             Icon(icon, null, tint = c.onAccent, modifier = Modifier.size(if (compact) 18.dp else 20.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge, color = c.onAccent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        FitText(text, MaterialTheme.typography.labelLarge, c.onAccent, maxLines = 2, minScale = 0.8f, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -101,7 +101,7 @@ fun GhostButton(
             Icon(icon, null, tint = color, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        FitText(text, MaterialTheme.typography.labelLarge, color, maxLines = 2, minScale = 0.8f, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

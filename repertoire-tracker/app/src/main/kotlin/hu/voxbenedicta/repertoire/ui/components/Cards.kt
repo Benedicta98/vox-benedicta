@@ -139,12 +139,9 @@ fun StatTile(
                 Icon(icon, null, tint = accent, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
             }
-            Text(value, style = androidx.compose.material3.MaterialTheme.typography.titleLarge, color = c.textPrimary, maxLines = 1)
+            FitText(value, androidx.compose.material3.MaterialTheme.typography.titleLarge, c.textPrimary, maxLines = 1, minScale = 0.6f)
         }
-        Text(
-            label, style = androidx.compose.material3.MaterialTheme.typography.labelMedium, color = c.textSecondary,
-            maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
+        FitText(label, androidx.compose.material3.MaterialTheme.typography.labelMedium, c.textSecondary, maxLines = 2)
         if (sub != null) {
             Text(sub, style = androidx.compose.material3.MaterialTheme.typography.bodySmall, color = c.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

@@ -6,6 +6,7 @@ import hu.voxbenedicta.repertoire.data.db.PracticeSessionEntity
 import hu.voxbenedicta.repertoire.data.db.SessionPieceEntity
 import hu.voxbenedicta.repertoire.data.settings.SettingsRepository
 import hu.voxbenedicta.repertoire.data.util.TimeSource
+import hu.voxbenedicta.repertoire.domain.engage.SessionOrigin
 import hu.voxbenedicta.repertoire.domain.model.BarState
 import hu.voxbenedicta.repertoire.domain.model.SessionMode
 import hu.voxbenedicta.repertoire.domain.model.TransitionState
@@ -40,6 +41,10 @@ data class ActiveSession(
     val interleaving: InterleavingState? = null,
     /** Total session milliseconds at the moment the current interleaving block began. */
     val blockStartTotalMs: Long = 0,
+    /** How the session was started (analytics only). */
+    val origin: SessionOrigin = SessionOrigin.SELF,
+    /** Optional focus range of a Flow / Discovery session (0-based bars). */
+    val focusRange: IntRange? = null,
 ) {
     fun runningMs(nowElapsed: Long): Long =
         if (segmentStartElapsed == null) 0 else (nowElapsed - segmentStartElapsed).coerceAtLeast(0)
@@ -70,6 +75,8 @@ data class SessionSummary(
     val newStableTransitions: Int,
     val xpGained: Int,
     val saved: Boolean,
+    val origin: SessionOrigin = SessionOrigin.SELF,
+    val startedAt: Long = 0,
 )
 
 class PracticeSessionManager(
@@ -109,11 +116,19 @@ class PracticeSessionManager(
             accumulatedMs = pieces.associate { it.pieceId to it.seconds * 1000 },
             segmentStartElapsed = null,
             interleaving = if (entity.mode == SessionMode.INTERLEAVING.name) interleaving else null,
+            origin = SessionOrigin.parse(entity.origin),
+            focusRange = settings.getString(KEY_RANGE)?.let { parseRange(it) },
         )
     }
 
     /** Starts a new session, or switches the running one to [pieceId]. */
-    suspend fun start(pieceId: Long, mode: SessionMode = SessionMode.FOCUS, interleaving: InterleavingState? = null): ActiveSession =
+    suspend fun start(
+        pieceId: Long,
+        mode: SessionMode = SessionMode.FOCUS,
+        interleaving: InterleavingState? = null,
+        origin: SessionOrigin = SessionOrigin.SELF,
+        focusRange: IntRange? = null,
+    ): ActiveSession =
         mutex.withLock {
             val existing = _active.value
             if (existing != null) {
@@ -126,6 +141,7 @@ class PracticeSessionManager(
                     interleaving = interleaving ?: existing.interleaving,
                     mode = if (interleaving != null) SessionMode.INTERLEAVING else existing.mode,
                     blockStartTotalMs = if (interleaving != null) existing.totalMs(now) else existing.blockStartTotalMs,
+                    focusRange = focusRange ?: existing.focusRange.takeIf { existing.currentPieceId == pieceId },
                 )
                 setState(updated)
                 persist(updated)
@@ -135,13 +151,13 @@ class PracticeSessionManager(
             val id = sessionDao.insert(
                 PracticeSessionEntity(
                     startedAt = nowWall, endedAt = null, epochDay = time.dayOf(nowWall).toEpochDay(),
-                    mode = mode.name, totalSeconds = 0, note = "", active = true,
+                    mode = mode.name, totalSeconds = 0, note = "", active = true, origin = origin.name,
                 ),
             )
             val session = ActiveSession(
                 sessionId = id, mode = mode, startedAt = nowWall, running = true, currentPieceId = pieceId,
                 accumulatedMs = mapOf(pieceId to 0L), segmentStartElapsed = time.elapsed(),
-                interleaving = interleaving,
+                interleaving = interleaving, origin = origin, focusRange = focusRange,
             )
             setState(session)
             persist(session)
@@ -229,6 +245,7 @@ class PracticeSessionManager(
             }
         }
         settings.putString(KEY_INTERLEAVING, null)
+        settings.putString(KEY_RANGE, null)
         _active.value = null
         SessionSummary(
             sessionId = s.sessionId,
@@ -241,6 +258,8 @@ class PracticeSessionManager(
             newStableTransitions = events.count { it.target == 1 && it.prevMax < TransitionState.STABLE.level && it.newMax >= TransitionState.STABLE.level },
             xpGained = rules.xpFor(deltas),
             saved = keep,
+            origin = s.origin,
+            startedAt = s.startedAt,
         )
     }
 
@@ -251,6 +270,7 @@ class PracticeSessionManager(
         _active.value = s
         settings.putLong(KEY_CURRENT_PIECE, s.currentPieceId)
         settings.putString(KEY_INTERLEAVING, s.interleaving?.let { json.encodeToString(InterleavingState.serializer(), it) })
+        settings.putString(KEY_RANGE, s.focusRange?.let { "${it.first}-${it.last}" })
         if (s.running) ensureHeartbeat() else heartbeat?.cancel()
     }
 
@@ -279,5 +299,13 @@ class PracticeSessionManager(
         const val HEARTBEAT_MS = 30_000L
         private const val KEY_CURRENT_PIECE = "session.currentPiece"
         private const val KEY_INTERLEAVING = "session.interleaving"
+        private const val KEY_RANGE = "session.focusRange"
+
+        private fun parseRange(text: String): IntRange? {
+            val parts = text.split('-')
+            val a = parts.getOrNull(0)?.toIntOrNull() ?: return null
+            val b = parts.getOrNull(1)?.toIntOrNull() ?: return null
+            return if (b >= a) a..b else null
+        }
     }
 }

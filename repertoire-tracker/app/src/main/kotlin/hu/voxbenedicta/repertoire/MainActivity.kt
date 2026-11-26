@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val container = (application as RepertoireApp).container
+        handleInvitation(intent)
         setContent {
             val settings by container.settings.settings.collectAsStateWithLifecycle()
             val dark = isAppDark(settings.themeMode)
@@ -42,6 +43,20 @@ class MainActivity : ComponentActivity() {
                     AppRoot()
                 }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        handleInvitation(intent)
+    }
+
+    /** A session started within 30 minutes of opening an invitation is attributed to it (analytics only). */
+    private fun handleInvitation(intent: android.content.Intent?) {
+        if (intent?.getBooleanExtra(hu.voxbenedicta.repertoire.notify.Invitations.EXTRA_FROM_NOTIFICATION, false) == true) {
+            val container = (application as RepertoireApp).container
+            container.notificationOriginUntil = container.time.now() + 30 * 60_000L
+            intent.removeExtra(hu.voxbenedicta.repertoire.notify.Invitations.EXTRA_FROM_NOTIFICATION)
         }
     }
 }

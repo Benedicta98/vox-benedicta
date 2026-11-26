@@ -9,7 +9,25 @@ import hu.voxbenedicta.repertoire.data.repo.ActivityRepository
 import hu.voxbenedicta.repertoire.data.repo.ChangeResult
 import hu.voxbenedicta.repertoire.data.repo.RepertoireRepository
 import hu.voxbenedicta.repertoire.data.session.PracticeSessionManager
-import hu.voxbenedicta.repertoire.data.session.SessionSummary
+import hu.voxbenedicta.repertoire.data.repo.EngagementRepository
+import hu.voxbenedicta.repertoire.domain.engage.Anticipation
+import hu.voxbenedicta.repertoire.domain.engage.AnticipationEngine
+import hu.voxbenedicta.repertoire.domain.engage.Energy
+import hu.voxbenedicta.repertoire.domain.engage.Memory
+import hu.voxbenedicta.repertoire.domain.engage.ProgressMemory
+import hu.voxbenedicta.repertoire.domain.engage.RecFeedback
+import hu.voxbenedicta.repertoire.domain.engage.RecInput
+import hu.voxbenedicta.repertoire.domain.engage.Recommendation
+import hu.voxbenedicta.repertoire.domain.engage.Recommender
+import hu.voxbenedicta.repertoire.domain.engage.Reflection
+import hu.voxbenedicta.repertoire.domain.engage.ReflectionTag
+import hu.voxbenedicta.repertoire.domain.engage.SessionOrigin
+import hu.voxbenedicta.repertoire.domain.engage.SessionReport
+import hu.voxbenedicta.repertoire.domain.milestone.AchievementFacts
+import hu.voxbenedicta.repertoire.domain.model.SessionMode
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import hu.voxbenedicta.repertoire.data.settings.SettingsRepository
 import hu.voxbenedicta.repertoire.data.util.SystemTimeSource
 import hu.voxbenedicta.repertoire.data.util.TimeSource
@@ -70,6 +88,14 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
         File(context.filesDir, "backups"), BuildConfig.VERSION_NAME,
     )
     val celebrations = CelebrationCenter()
+    val engage = EngagementRepository(db, settings, time)
+
+    /** Today's optional context for the suggestions (energy, time) and set-aside cards. */
+    val dayContext = MutableStateFlow(DayContext())
+
+    /** Sessions started shortly after opening a notification are attributed to it (analytics only). */
+    @Volatile
+    var notificationOriginUntil: Long = 0
 
     private val dateTicker: Flow<LocalDate> = flow {
         while (true) {
@@ -100,14 +126,87 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
         )
     }.stateIn(appScope, SharingStarted.Eagerly, Overview())
 
-    /** Summary of the last finished session, shown as a dialog by the app shell. */
-    val lastSummary = MutableStateFlow<SessionSummary?>(null)
+    /** The reward of the last finished session; the app shell shows the reward screen. */
+    val pendingReport = MutableStateFlow<SessionReport?>(null)
 
-    suspend fun finishSession(discard: Boolean = false): SessionSummary? {
-        val summary = sessions.stop(discard)
-        if (summary != null && summary.saved) lastSummary.value = summary
-        return summary
+    /** Starts (or switches) practice. Flow mode defers every celebration to the reward screen. */
+    suspend fun startPractice(pieceId: Long, mode: SessionMode = SessionMode.FOCUS, origin: SessionOrigin = SessionOrigin.SELF, range: IntRange? = null) {
+        val o = if (origin == SessionOrigin.SELF && time.now() < notificationOriginUntil) SessionOrigin.NOTIFICATION else origin
+        sessions.start(pieceId, mode, origin = o, focusRange = range)
     }
+
+    suspend fun finishSession(discard: Boolean = false): SessionReport? {
+        val summary = sessions.stop(discard) ?: return null
+        celebrations.deferred = false
+        if (!summary.saved) return null
+        val newAchievements = engage.evaluateAfterSession(summary)
+        val report = engage.buildReport(summary, summary.mode, newAchievements)
+        pendingReport.value = report
+        return report
+    }
+
+    // ---- 2.0 motivation engine state ------------------------------------------------------
+
+    private data class EngageInputs(
+        val ov: Overview,
+        val feedback: List<RecFeedback>,
+        val sessionCounts: Map<Long, Int>,
+        val reflections: List<Reflection>,
+        val ctx: DayContext,
+    )
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val engageState: StateFlow<EngageState> = combine(overview, engage.feedback, engage.sessionCounts, engage.reflections, dayContext) { ov, fb, sc, refl, ctx ->
+        EngageInputs(ov, fb, sc, refl, ctx)
+    }.mapLatest { inp -> computeEngage(inp) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(appScope, SharingStarted.Eagerly, EngageState())
+
+    private suspend fun computeEngage(inp: EngageInputs): EngageState {
+        val ov = inp.ov
+        if (!ov.loaded) return EngageState()
+        val s = ov.settings
+        val now = time.now()
+        val today = ov.todayDate.toEpochDay()
+        val facts = engage.facts(ov.pieces, ov.level.level, ov.unlockedKeys)
+        val enjoyment = HashMap<Long, Int>()
+        for (r in inp.reflections) {
+            val pid = r.pieceId ?: continue
+            val v = (if (r.tags.any { it.positive == true }) 1 else 0) - (if (ReflectionTag.TIRING in r.tags) 1 else 0)
+            if (v != 0) enjoyment.merge(pid, v, Int::plus)
+        }
+        val todaySeconds = ov.activity.filter { it.epochDay == today }.associate { it.pieceId to it.practiceSeconds }
+        val input = RecInput(
+            todayEpochDay = today,
+            nowMillis = now,
+            pieces = ov.pieces,
+            dayOf = { time.dayOf(it).toEpochDay() },
+            sessionsByPiece = inp.sessionCounts,
+            activity = ov.activity,
+            enjoyment = enjoyment,
+            feedback = inp.feedback,
+            todaySecondsByPiece = todaySeconds,
+            energy = inp.ctx.energy,
+            minutes = inp.ctx.minutes,
+            personalized = s.personalizedRecs,
+            bridgingEnabled = s.bridgingEnabled,
+        )
+        val hourBlock = time.dayOf(now).let { java.time.Instant.ofEpochMilli(now).atZone(time.zone()).hour / 3 }
+        val recs = Recommender.recommend(input, limit = 5, seed = today * 8 + hourBlock, exclude = inp.ctx.setAside(today))
+        val anticipation = AnticipationEngine.compute(ov.level, facts, ov.unlockedKeys, ov.pieces, s.bridgingEnabled)
+        return EngageState(true, recs, facts, anticipation, input)
+    }
+
+    /** Progress memories are rebuilt from the full history, so only when the day or the totals change. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val memories: StateFlow<List<Memory>> = overview
+        .map { Triple(it.loaded, it.totals.learnedBars + it.totals.stableBars * 7 + it.pieces.size * 31, it.todayDate) }
+        .distinctUntilChanged()
+        .mapLatest { (loaded, _, today) ->
+            if (!loaded) emptyList() else ProgressMemory.memories(overview.value.pieces, engage.allEvents(), today.toEpochDay())
+        }
+        .flowOn(Dispatchers.Default)
+        .stateIn(appScope, SharingStarted.Eagerly, emptyList())
 
     /** Applies a bar-map command, attaching the running practice session and celebrating. */
     suspend fun applyProgress(pieceId: Long, command: ProgressCommand): ChangeResult? {
@@ -116,5 +215,24 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
         return result
     }
 }
+
+/** Optional context the musician gives for today's suggestions. Resets every day. */
+data class DayContext(
+    val energy: Energy? = null,
+    val minutes: Int? = null,
+    val epochDay: Long = 0,
+    /** Suggestion keys set aside today. */
+    val setAsideKeys: Set<String> = emptySet(),
+) {
+    fun setAside(today: Long): Set<String> = if (epochDay == today) setAsideKeys else emptySet()
+}
+
+data class EngageState(
+    val loaded: Boolean = false,
+    val recommendations: List<Recommendation> = emptyList(),
+    val facts: AchievementFacts = AchievementFacts(RepertoireTotals.of(emptyList()), 1),
+    val anticipation: Anticipation? = null,
+    val input: RecInput? = null,
+)
 
 val LocalAppContainer = staticCompositionLocalOf<AppContainer> { error("AppContainer not provided") }

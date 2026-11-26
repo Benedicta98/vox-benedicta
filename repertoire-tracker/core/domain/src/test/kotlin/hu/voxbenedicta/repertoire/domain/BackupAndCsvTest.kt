@@ -109,8 +109,9 @@ class BackupAndCsvTest {
     fun practiceAndProgressLogs() {
         val sessions = listOf(PracticeSession(1, 0, 60_000, 0, SessionMode.FOCUS, 60, pieces = listOf(SessionPieceTime(7, 60))))
         val log = Csv.parse(CsvExporter.practiceLog(sessions, mapOf(7L to "Duruflé"), ZoneOffset.UTC))
-        assertEquals("Duruflé", log[1][6])
-        assertEquals("1.00", log[1][7])
+        assertEquals("SELF", log[1][5])
+        assertEquals("Duruflé", log[1][7])
+        assertEquals("1.00", log[1][8])
         val events = listOf(ProgressEvent(0, 7, "b", 0, 0, ProgressTarget.BAR, 4, 0, 2, 0, 2))
         val plog = Csv.parse(CsvExporter.progressLog(events, mapOf(7L to "D"), ZoneOffset.UTC))
         assertEquals(listOf("1970-01-01 00:00", "7", "D", "BAR", "5", "NOT_STARTED", "LEARNED", "true"), plog[1])

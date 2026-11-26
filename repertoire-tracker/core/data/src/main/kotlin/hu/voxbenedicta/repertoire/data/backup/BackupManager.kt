@@ -49,6 +49,7 @@ class BackupManager(
         val events = db.eventDao().getAll().map { it.toDomain() }
         val sessions = db.sessionDao().getAllFinished().map { it.toDomain() }
         val achievements = db.achievementDao().getAll().map { it.toDomain() }
+        val engage = db.engageDao()
         BackupFile(
             exportedAt = time.now(),
             appVersion = appVersion,
@@ -57,6 +58,10 @@ class BackupManager(
             sessions = sessions.map { BackupCodec.toBackup(it) },
             achievements = achievements.map { BackupCodec.toBackup(it) },
             settings = settings.current,
+            journals = engage.getJournals().map { BackupCodec.toBackup(it.toDomain()) },
+            reflections = engage.getReflections().map { BackupCodec.toBackup(it.toDomain()) },
+            experiences = engage.getExperiences().map { BackupCodec.toBackup(it.toDomain()) },
+            feedback = engage.getFeedback().mapNotNull { it.toDomain() }.map { BackupCodec.toBackup(it) },
         )
     }
 
@@ -79,6 +84,11 @@ class BackupManager(
         val oldCovers = db.pieceDao().getAll().mapNotNull { it.coverPath }
         withContext(Dispatchers.IO) {
             db.withTransaction {
+                val engage = db.engageDao()
+                engage.deleteAllFeedback()
+                engage.deleteAllExperiences()
+                engage.deleteAllReflections()
+                engage.deleteAllJournals()
                 db.achievementDao().deleteAll()
                 db.sessionDao().deleteAll()
                 db.eventDao().deleteAll()
@@ -90,7 +100,7 @@ class BackupManager(
                 val sessions = file.sessions.map { BackupCodec.fromBackup(it) }
                 db.sessionDao().insertAll(
                     sessions.map {
-                        PracticeSessionEntity(it.id, it.startedAt, it.endedAt, it.epochDay, it.mode.name, it.totalSeconds, it.note, active = false)
+                        PracticeSessionEntity(it.id, it.startedAt, it.endedAt, it.epochDay, it.mode.name, it.totalSeconds, it.note, active = false, origin = it.origin.name)
                     },
                 )
                 db.sessionDao().upsertPieces(
@@ -99,6 +109,12 @@ class BackupManager(
                 db.achievementDao().insertAll(
                     file.achievements.map { AchievementEntity(it.key, it.unlockedAt, null, it.pieceId) },
                 )
+                val pieceIds = pieces.map { it.id }.toSet()
+                val sessionIds = sessions.map { it.id }.toSet()
+                engage.insertJournals(file.journals.map { BackupCodec.fromBackup(it).toEntity() })
+                engage.insertReflections(file.reflections.map { BackupCodec.fromBackup(it, pieceIds, sessionIds).toEntity() })
+                engage.insertExperiences(file.experiences.map { BackupCodec.fromBackup(it, pieceIds).toEntity() })
+                engage.insertFeedbacks(file.feedback.mapNotNull { BackupCodec.fromBackup(it, pieceIds)?.toEntity() })
             }
             oldCovers.forEach { covers.delete(it) }
             covers.prune(db.pieceDao().getAll().mapNotNull { it.coverPath }.toSet())
@@ -168,6 +184,19 @@ class BackupManager(
         val names = pieceNames()
         val events = db.eventDao().getAll().map { it.toDomain() }
         out.writeUtf8(CsvExporter.progressLog(events, names, time.zone()))
+    }
+
+    suspend fun exportJournalCsv(out: OutputStream) = withContext(Dispatchers.IO) {
+        val engage = db.engageDao()
+        out.writeUtf8(
+            CsvExporter.journal(
+                engage.getJournals().map { it.toDomain() },
+                engage.getReflections().map { it.toDomain() },
+                engage.getExperiences().map { it.toDomain() },
+                pieceNames(),
+                time.zone(),
+            ),
+        )
     }
 
     private suspend fun pieceNames(): Map<Long, String> =

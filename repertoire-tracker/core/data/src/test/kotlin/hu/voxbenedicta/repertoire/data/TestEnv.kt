@@ -24,6 +24,7 @@ class TestEnv(name: String = "settings-test") {
     val settings = SettingsRepository(prefs)
     val repertoire = RepertoireRepository(db, settings, time)
     val activity = ActivityRepository(db, time)
+    val engage = hu.voxbenedicta.repertoire.data.repo.EngagementRepository(db, settings, time)
     val scope = CoroutineScope(SupervisorJob())
     val sessions = PracticeSessionManager(db, settings, time, scope)
     val covers = CoverImageStore(context)

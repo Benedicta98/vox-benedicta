@@ -12,8 +12,12 @@ import androidx.room.RoomDatabase
         PracticeSessionEntity::class,
         SessionPieceEntity::class,
         AchievementEntity::class,
+        PieceJournalEntity::class,
+        ReflectionEntity::class,
+        ExperienceEntity::class,
+        RecFeedbackEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -21,6 +25,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun eventDao(): ProgressEventDao
     abstract fun sessionDao(): SessionDao
     abstract fun achievementDao(): AchievementDao
+    abstract fun engageDao(): EngageDao
 
     companion object {
         const val NAME = "repertoire.db"
@@ -28,6 +33,7 @@ abstract class AppDatabase : RoomDatabase() {
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, NAME)
                 .setJournalMode(JournalMode.WRITE_AHEAD_LOGGING)
+                .addMigrations(*Migrations.ALL)
                 .build()
 
         fun inMemory(context: Context): AppDatabase =

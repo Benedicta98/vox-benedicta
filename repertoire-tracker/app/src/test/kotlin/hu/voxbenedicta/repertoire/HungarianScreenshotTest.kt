@@ -34,7 +34,7 @@ class HungarianScreenshotTest {
     private val container: AppContainer
         get() = ApplicationProvider.getApplicationContext<RepertoireApp>().container
 
-    private val s = AppSettings(animationsEnabled = false, particlesEnabled = false, textScale = 1.15f)
+    private val s = AppSettings(animationsEnabled = false, particlesEnabled = false, textScale = 1.3f)
 
     private fun shot(name: String, content: @androidx.compose.runtime.Composable (Navigator) -> Unit) {
         container.settings.replace(s)
@@ -58,4 +58,54 @@ class HungarianScreenshotTest {
     @Test fun piece() = shot("piece") { PieceScreen(3L, false, it) }
 
     @Test fun stats() = shot("stats") { StatsScreen(it) }
+
+    @Test fun flow() = shot("flow") { hu.voxbenedicta.repertoire.feature.engage.FlowScreen(2, 70..73, hu.voxbenedicta.repertoire.domain.engage.SessionOrigin.SELF, it) }
+
+    @Test fun discovery() = shot("discovery") { hu.voxbenedicta.repertoire.feature.engage.DiscoveryScreen(it, surpriseOnOpen = true) }
+
+    @Test fun world() = shot("world") { hu.voxbenedicta.repertoire.feature.engage.WorldScreen(it) }
+
+    @Test fun collection() = shot("collection") { hu.voxbenedicta.repertoire.feature.engage.CollectionScreen(it) }
+
+    @Test fun analytics() = shot("analytics") { hu.voxbenedicta.repertoire.feature.engage.AnalyticsScreen(it) }
+
+    @Test fun trophies() = shot("trophies") { hu.voxbenedicta.repertoire.feature.trophies.TrophiesScreen(it) }
+
+    @Test fun journal() = shot("journal") { hu.voxbenedicta.repertoire.feature.engage.JournalScreen(2, it) }
+
+    @Test fun settings() = shot("settings") { hu.voxbenedicta.repertoire.feature.settings.SettingsScreen(it) }
+
+    @Test fun reward() {
+        container.settings.replace(s)
+        runBlocking {
+            container.backups.restore(DemoData.build(container.time.today(), container.time.zone()), restoreSettings = false)
+            container.startPractice(2, hu.voxbenedicta.repertoire.domain.model.SessionMode.FLOW, hu.voxbenedicta.repertoire.domain.engage.SessionOrigin.DISCOVERY, 70..73)
+            container.applyProgress(2, hu.voxbenedicta.repertoire.domain.progress.ProgressCommand.RaiseBarsTo((70..73).toList(), hu.voxbenedicta.repertoire.domain.model.BarState.LEARNED))
+            container.finishSession()
+        }
+        rule.waitUntil(10_000) { container.pendingReport.value != null }
+        rule.setContent {
+            RepertoireTheme(s) {
+                CompositionLocalProvider(LocalAppContainer provides container) {
+                    val nav = rememberNavController()
+                    hu.voxbenedicta.repertoire.ui.components.GameBackground { hu.voxbenedicta.repertoire.feature.engage.SessionRewardScreen(Navigator(nav)) }
+                }
+            }
+        }
+        rule.mainClock.advanceTimeBy(2500)
+        rule.waitForIdle()
+        rule.onRoot().captureRoboImage("build/screenshots/hu_reward.png")
+    }
+
+    @Test fun fullApp() {
+        container.settings.replace(s)
+        runBlocking { container.backups.restore(DemoData.build(container.time.today(), container.time.zone()), restoreSettings = false) }
+        rule.waitUntil(10_000) { container.overview.value.pieces.size == 6 }
+        rule.setContent {
+            RepertoireTheme(s) { CompositionLocalProvider(LocalAppContainer provides container) { hu.voxbenedicta.repertoire.navigation.AppRoot() } }
+        }
+        rule.mainClock.advanceTimeBy(2500)
+        rule.waitForIdle()
+        rule.onRoot().captureRoboImage("build/screenshots/hu_app.png")
+    }
 }

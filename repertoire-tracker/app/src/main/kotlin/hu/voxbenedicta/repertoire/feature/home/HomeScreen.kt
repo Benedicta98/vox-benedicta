@@ -48,6 +48,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.voxbenedicta.repertoire.LocalAppContainer
+import hu.voxbenedicta.repertoire.DayContext
+import hu.voxbenedicta.repertoire.domain.engage.ProgressMemory
+import hu.voxbenedicta.repertoire.feature.engage.MemoryCard
 import hu.voxbenedicta.repertoire.Overview
 import hu.voxbenedicta.repertoire.R
 import hu.voxbenedicta.repertoire.domain.milestone.AchievementEvaluator
@@ -86,6 +89,9 @@ import kotlinx.coroutines.launch
 fun HomeScreen(navigator: Navigator) {
     val container = LocalAppContainer.current
     val overview by container.overview.collectAsStateWithLifecycle()
+    val engage by container.engageState.collectAsStateWithLifecycle()
+    val memories by container.memories.collectAsStateWithLifecycle()
+    val dayCtx by container.dayContext.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var showLevelInfo by remember { mutableStateOf(false) }
 
@@ -137,9 +143,21 @@ fun HomeScreen(navigator: Navigator) {
                 }
             }
         } else {
-            item { TodayRow(overview, Modifier.padding(horizontal = 16.dp)) }
-            item { RepertoireProgressCard(overview, Modifier.padding(horizontal = 16.dp)) }
-            if (lastPracticed != null) {
+            val today = overview.todayDate.toEpochDay()
+            val ctx = if (dayCtx.epochDay == today) dayCtx else DayContext(epochDay = today)
+            item {
+                DayPrompt(
+                    today, ctx,
+                    onEnergy = { e -> container.dayContext.value = ctx.copy(energy = e) },
+                    onMinutes = { m -> container.dayContext.value = ctx.copy(minutes = m) },
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                )
+            }
+            if (engage.recommendations.isNotEmpty()) {
+                item {
+                    RecommendationRow(engage.recommendations, overview.pieces.associateBy { it.id }, overview.settings.showRecReasons, container, navigator)
+                }
+            } else if (lastPracticed != null) {
                 item {
                     ContinueCard(
                         lastPracticed, overview,
@@ -149,6 +167,23 @@ fun HomeScreen(navigator: Navigator) {
                     )
                 }
             }
+            item { SurpriseRow(navigator, Modifier.padding(horizontal = 16.dp)) }
+            if (overview.settings.memoriesEnabled) {
+                ProgressMemory.pickForToday(memories, today)?.let { m ->
+                    item(key = "memory") {
+                        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            MemoryCard(m, overview.pieces.associateBy { it.id }, onOpenPiece = { navigator.openPiece(it) })
+                            TextButton(onClick = navigator::memories) { Text(stringResource(R.string.memories_all)) }
+                        }
+                    }
+                }
+            }
+            engage.anticipation?.let { a ->
+                item { AnticipationCard(a, Modifier.padding(horizontal = 16.dp), onTrophies = { navigator.topLevel(hu.voxbenedicta.repertoire.navigation.Routes.TROPHIES) }) }
+            }
+            item { WorldPreviewCard(overview.pieces, Modifier.padding(horizontal = 16.dp), onOpen = navigator::world) }
+            item { TodayRow(overview, Modifier.padding(horizontal = 16.dp)) }
+            item { RepertoireProgressCard(overview, Modifier.padding(horizontal = 16.dp)) }
             if (active.isNotEmpty()) {
                 item {
                     SectionHeader(
@@ -172,13 +207,6 @@ fun HomeScreen(navigator: Navigator) {
                         }
                     }
                 }
-            }
-            item {
-                NextMilestones(
-                    overview, active,
-                    onOpenPiece = { navigator.openPiece(it) },
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
             }
         }
     }

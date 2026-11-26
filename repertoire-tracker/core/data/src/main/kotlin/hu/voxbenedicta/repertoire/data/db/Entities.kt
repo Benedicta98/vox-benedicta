@@ -33,6 +33,10 @@ data class PieceEntity(
     val barMax: String,
     val transitions: String,
     val transitionMax: String,
+    /** Added in schema 2. */
+    @ColumnInfo(defaultValue = "0") val favorite: Boolean = false,
+    /** Added in schema 2: musical era name, or empty. */
+    @ColumnInfo(defaultValue = "") val era: String = "",
 )
 
 @Entity(
@@ -67,6 +71,8 @@ data class PracticeSessionEntity(
     val totalSeconds: Long,
     val note: String,
     val active: Boolean,
+    /** Added in schema 2: how the session was started (SessionOrigin). */
+    @ColumnInfo(defaultValue = "SELF") val origin: String = "SELF",
 )
 
 @Entity(
@@ -90,6 +96,71 @@ data class AchievementEntity(
     val unlockedAt: Long,
     val batchId: String?,
     val pieceId: Long?,
+)
+
+/** Schema 2: the personal journal of a piece. */
+@Entity(
+    tableName = "piece_journals",
+    foreignKeys = [
+        ForeignKey(entity = PieceEntity::class, parentColumns = ["id"], childColumns = ["pieceId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class PieceJournalEntity(
+    @PrimaryKey val pieceId: Long,
+    val why: String,
+    val love: String,
+    val experience: String,
+    val updatedAt: Long,
+)
+
+/** Schema 2: optional reflections after practice. */
+@Entity(
+    tableName = "reflections",
+    foreignKeys = [
+        ForeignKey(entity = PieceEntity::class, parentColumns = ["id"], childColumns = ["pieceId"], onDelete = ForeignKey.SET_NULL),
+        ForeignKey(entity = PracticeSessionEntity::class, parentColumns = ["id"], childColumns = ["sessionId"], onDelete = ForeignKey.SET_NULL),
+    ],
+    indices = [Index("pieceId"), Index("sessionId"), Index("epochDay")],
+)
+data class ReflectionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val sessionId: Long?,
+    val pieceId: Long?,
+    val timestamp: Long,
+    val epochDay: Long,
+    val tags: String,
+    val discovered: String,
+    val feeling: String,
+    val memorable: Boolean,
+)
+
+/** Schema 2: lessons, ensemble playing, performances, audience moments. */
+@Entity(
+    tableName = "experiences",
+    foreignKeys = [
+        ForeignKey(entity = PieceEntity::class, parentColumns = ["id"], childColumns = ["pieceId"], onDelete = ForeignKey.SET_NULL),
+    ],
+    indices = [Index("pieceId"), Index("epochDay")],
+)
+data class ExperienceEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val kind: String,
+    val epochDay: Long,
+    val title: String,
+    val people: String,
+    val note: String,
+    val pieceId: Long?,
+    val createdAt: Long,
+)
+
+/** Schema 2: accepted / set-aside suggestions (the recommender's only learning signal). */
+@Entity(tableName = "rec_feedback", indices = [Index("timestamp")])
+data class RecFeedbackEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val type: String,
+    val pieceId: Long?,
+    val action: String,
+    val timestamp: Long,
 )
 
 data class SessionWithPieces(

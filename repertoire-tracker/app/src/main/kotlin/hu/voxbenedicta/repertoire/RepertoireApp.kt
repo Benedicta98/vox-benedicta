@@ -14,6 +14,7 @@ class RepertoireApp : Application() {
         super.onCreate()
         container = AppContainer(this)
         container.appScope.launch { container.sessions.restore() }
+        container.appScope.launch { runCatching { hu.voxbenedicta.repertoire.notify.Invitations.reschedule(this@RepertoireApp, container) } }
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStop(owner: LifecycleOwner) {
                 // Automatic local snapshot whenever the app goes to the background (max. every 12 h).

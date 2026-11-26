@@ -321,7 +321,9 @@ fun ColumnChart(
             val k = series.size.coerceAtLeast(1)
             val barW = min(24.dp.toPx(), (band * 0.7f - gap * (k - 1)) / k).coerceAtLeast(2f)
             val groupW = barW * k + gap * (k - 1)
-            val labelEvery = max(1, ceil(n / 7f).toInt())
+            // Thin the x labels until they never overlap (long Hungarian dates, large text).
+            val widest = xLabels.maxOfOrNull { measurer.measure(it, axisStyle).size.width } ?: 0
+            val labelEvery = max(max(1, ceil(n / 7f).toInt()), ceil((widest + 8.dp.toPx()) / band.coerceAtLeast(1f)).toInt())
             for (i in 0 until n) {
                 val gx = leftPad + band * i + (band - groupW) / 2
                 if (idx == i) {

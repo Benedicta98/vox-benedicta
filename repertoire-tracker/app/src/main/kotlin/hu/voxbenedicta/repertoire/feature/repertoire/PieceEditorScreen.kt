@@ -27,6 +27,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import hu.voxbenedicta.repertoire.feature.engage.labelRes
 import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Check
@@ -109,6 +112,9 @@ data class EditorForm(
     val startEpochDay: Long = LocalDate.now().toEpochDay(),
     val originalBars: Int? = null,
     val learnedBeyond: Int = 0,
+    val favorite: Boolean = false,
+    /** Null = not chosen; the composer-based suggestion is shown and used. */
+    val era: hu.voxbenedicta.repertoire.domain.engage.Era? = null,
 ) {
     val barsValue: Int? get() = totalBars.toIntOrNull()
     val barsValid: Boolean get() = barsValue != null && barsValue!! in 1..Piece.MAX_BARS
@@ -133,6 +139,7 @@ class PieceEditorViewModel(private val container: AppContainer, private val piec
                     totalBars = p.totalBars.toString(), targetTempo = p.targetTempo?.toString() ?: "",
                     difficulty = p.difficulty, coverPath = p.coverPath, notes = p.notes, category = p.category,
                     startEpochDay = p.startEpochDay, originalBars = p.totalBars,
+                    favorite = p.favorite, era = p.era,
                 )
             }
         }
@@ -170,6 +177,7 @@ class PieceEditorViewModel(private val container: AppContainer, private val piec
                     totalBars = f.barsValue!!, targetTempo = f.targetTempo.toIntOrNull()?.takeIf { it in 1..400 },
                     difficulty = f.difficulty, coverPath = f.coverPath, notes = f.notes.trim(),
                     category = f.category, startEpochDay = f.startEpochDay,
+                    favorite = f.favorite, era = f.era ?: hu.voxbenedicta.repertoire.domain.engage.Era.suggestFor(f.composer),
                 ),
             )
             // Clean up replaced / abandoned cover files.
@@ -298,6 +306,25 @@ fun PieceEditorScreen(pieceId: Long?, navigator: Navigator) {
                         RtChip(stringResource(cat.labelRes), f.category == cat, { vm.update { it.copy(category = cat) } }, color = cat.color(), icon = cat.icon)
                     }
                 }
+                Spacer(Modifier.height(14.dp))
+                Text(stringResource(R.string.field_era), style = MaterialTheme.typography.labelMedium, color = c.textSecondary)
+                Spacer(Modifier.height(6.dp))
+                val suggested = hu.voxbenedicta.repertoire.domain.engage.Era.suggestFor(f.composer)
+                val shownEra = f.era ?: suggested
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    hu.voxbenedicta.repertoire.domain.engage.Era.entries.forEach { e ->
+                        RtChip(stringResource(e.labelRes), shownEra == e, { vm.update { it.copy(era = e) } }, color = c.violet)
+                    }
+                }
+                if (f.era == null && suggested != null) {
+                    Text(stringResource(R.string.era_suggested), style = MaterialTheme.typography.labelSmall, color = c.textTertiary)
+                }
+                Spacer(Modifier.height(14.dp))
+                RtChip(
+                    stringResource(if (f.favorite) R.string.favorite_on else R.string.favorite_add), f.favorite,
+                    { vm.update { it.copy(favorite = !it.favorite) } }, color = c.statePerformance,
+                    icon = if (f.favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                )
                 Spacer(Modifier.height(14.dp))
                 Text(stringResource(R.string.field_start_date), style = MaterialTheme.typography.labelMedium, color = c.textSecondary)
                 Spacer(Modifier.height(6.dp))

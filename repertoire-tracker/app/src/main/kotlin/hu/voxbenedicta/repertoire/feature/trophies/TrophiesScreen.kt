@@ -87,6 +87,11 @@ import hu.voxbenedicta.repertoire.ui.theme.Rt
 import hu.voxbenedicta.repertoire.ui.theme.hsv
 import hu.voxbenedicta.repertoire.ui.theme.pieceHue
 import hu.voxbenedicta.repertoire.ui.titleRes
+import hu.voxbenedicta.repertoire.ui.AchievementMedallion
+import hu.voxbenedicta.repertoire.ui.labelRes
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.material.icons.rounded.Collections
+import androidx.compose.material.icons.rounded.Groups
 import hu.voxbenedicta.repertoire.util.formatDate
 import hu.voxbenedicta.repertoire.util.formatDateMillis
 import hu.voxbenedicta.repertoire.util.formatDuration
@@ -102,10 +107,12 @@ fun Piece.trophyTier(): TrophyTier? = when {
     else -> TrophyTier.LEARNED
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun TrophiesScreen(navigator: Navigator) {
     val container = LocalAppContainer.current
     val overview by container.overview.collectAsStateWithLifecycle()
+    val engage by container.engageState.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(0) }
     var opened by remember { mutableStateOf<Piece?>(null) }
     val c = Rt.colors
@@ -132,9 +139,11 @@ fun TrophiesScreen(navigator: Navigator) {
             )
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 RtChip(stringResource(R.string.tab_gallery), tab == 0, { tab = 0 }, icon = Icons.Rounded.EmojiEvents)
                 RtChip(stringResource(R.string.tab_achievements), tab == 1, { tab = 1 }, color = c.violet)
+                RtChip(stringResource(R.string.collection_title), false, { navigator.collection() }, color = c.teal, icon = Icons.Rounded.Collections)
+                RtChip(stringResource(R.string.experiences_title), false, { navigator.experiences() }, color = c.statePerformance, icon = Icons.Rounded.Groups)
             }
         }
         if (tab == 0) {
@@ -151,9 +160,22 @@ fun TrophiesScreen(navigator: Navigator) {
                 items(onTheWay, key = { "w${it.id}" }) { p -> LockedCard(p, onClick = { navigator.openPiece(p.id) }) }
             }
         } else {
-            val progress = AchievementEvaluator.progress(overview.totals, overview.level.level, overview.unlockedKeys, overview.settings.bridgingEnabled)
+            val progress = AchievementEvaluator.progress(engage.facts, overview.unlockedKeys, overview.settings.bridgingEnabled)
             val unlockedAt = overview.unlocked.associate { it.key to it.unlockedAt }
-            items(progress, key = { it.achievement.key }) { a -> AchievementBadge(a, unlockedAt[a.achievement.storageKey]) }
+            val hiddenLeft = progress.count { it.concealed }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Text(
+                    pluralStringResource(R.plurals.achievements_summary, progress.count { it.unlocked }, progress.count { it.unlocked }, progress.size) +
+                        if (hiddenLeft > 0) " · " + pluralStringResource(R.plurals.achievements_hidden_left, hiddenLeft, hiddenLeft) else "",
+                    style = MaterialTheme.typography.bodySmall, color = c.textSecondary, modifier = Modifier.padding(start = 4.dp),
+                )
+            }
+            progress.groupBy { it.achievement.category }.forEach { (cat, list) ->
+                item(span = { GridItemSpan(maxLineSpan) }, key = "cat-${cat.name}") {
+                    Text(stringResource(cat.labelRes).uppercase(), style = EyebrowStyle, color = cat.color(c), modifier = Modifier.padding(top = 8.dp, start = 4.dp))
+                }
+                items(list, key = { it.achievement.key }) { a -> AchievementBadge(a, unlockedAt[a.achievement.storageKey]) }
+            }
             item(span = { GridItemSpan(maxLineSpan) }) {
                 PieceMilestoneSummary(overview)
             }
@@ -186,7 +208,7 @@ private fun TrophyCard(p: Piece, onClick: () -> Unit, modifier: Modifier = Modif
     val cover = rememberCoverBitmap(p.coverPath, 480)
     Box(
         modifier
-            .aspectRatio(0.70f)
+            .aspectRatio(if (large) 0.70f else 0.64f)
             .shadow(14.dp, shape, ambientColor = frame[1], spotColor = frame[1].copy(alpha = 0.6f))
             .clip(shape)
             .background(Brush.linearGradient(frame))
@@ -225,7 +247,7 @@ private fun TrophyCard(p: Piece, onClick: () -> Unit, modifier: Modifier = Modif
             Spacer(Modifier.weight(0.4f))
             Box(
                 Modifier
-                    .size(if (large) 120.dp else 68.dp)
+                    .size(if (large) 120.dp else 58.dp)
                     .clip(CircleShape)
                     .background(Brush.radialGradient(listOf(hsv(hue, 0.5f, 0.55f), hsv(hue, 0.6f, 0.2f))))
                     .border(2.dp, Brush.linearGradient(frame), CircleShape),
@@ -242,24 +264,24 @@ private fun TrophyCard(p: Piece, onClick: () -> Unit, modifier: Modifier = Modif
                 }
             }
             Spacer(Modifier.weight(0.4f))
-            Text(
-                p.composer.uppercase(), style = EyebrowStyle.copy(fontSize = if (large) 12.sp else 9.sp), color = frame[0].copy(alpha = 0.9f),
-                maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+            hu.voxbenedicta.repertoire.ui.components.FitText(
+                p.composer.uppercase(), EyebrowStyle.copy(fontSize = if (large) 12.sp else 9.sp), frame[0].copy(alpha = 0.9f),
+                maxLines = 1, minScale = 0.6f, textAlign = TextAlign.Center,
             )
-            Text(
-                p.title, style = (if (large) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleSmall).copy(fontFamily = Cinzel),
-                color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+            hu.voxbenedicta.repertoire.ui.components.FitText(
+                p.title, (if (large) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleSmall).copy(fontFamily = Cinzel),
+                Color.White, maxLines = 2, minScale = 0.65f, textAlign = TextAlign.Center,
             )
             if (p.movement.isNotBlank()) {
-                Text(p.movement, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                hu.voxbenedicta.repertoire.ui.components.FitText(p.movement, MaterialTheme.typography.labelSmall, Color.White.copy(alpha = 0.7f), maxLines = 1, minScale = 0.7f, textAlign = TextAlign.Center)
             }
             Spacer(Modifier.weight(0.3f))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(pluralStringResource(R.plurals.bars_total, p.totalBars, p.totalBars), style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.75f))
-                p.completedAt?.let {
-                    Text("  ·  ", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.5f))
-                    Text(formatDateMillis(it), style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.75f), maxLines = 1)
-                }
+            hu.voxbenedicta.repertoire.ui.components.FitText(
+                pluralStringResource(R.plurals.bars_total, p.totalBars, p.totalBars), MaterialTheme.typography.labelSmall,
+                Color.White.copy(alpha = 0.75f), maxLines = 1, minScale = 0.7f, textAlign = TextAlign.Center,
+            )
+            p.completedAt?.let {
+                hu.voxbenedicta.repertoire.ui.components.FitText(formatDateMillis(it), MaterialTheme.typography.labelSmall, Color.White.copy(alpha = 0.6f), maxLines = 1, minScale = 0.7f, textAlign = TextAlign.Center)
             }
         }
     }
@@ -270,7 +292,7 @@ private fun LockedCard(p: Piece, onClick: () -> Unit) {
     val c = Rt.colors
     Box(
         Modifier
-            .aspectRatio(0.95f)
+            .aspectRatio(0.82f)
             .clip(RoundedCornerShape(20.dp))
             .background(c.surfaceRaised)
             .border(1.dp, c.outline, RoundedCornerShape(20.dp))
@@ -283,8 +305,8 @@ private fun LockedCard(p: Piece, onClick: () -> Unit) {
             }
             Spacer(Modifier.height(10.dp))
             Text("${p.stats.learnedPercent}%", style = MaterialTheme.typography.titleMedium, color = c.textSecondary)
-            Text(p.composer, style = MaterialTheme.typography.labelSmall, color = c.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(p.title, style = MaterialTheme.typography.labelMedium, color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            hu.voxbenedicta.repertoire.ui.components.FitText(p.composer, MaterialTheme.typography.labelSmall, c.textTertiary, maxLines = 1, minScale = 0.7f, textAlign = TextAlign.Center)
+            hu.voxbenedicta.repertoire.ui.components.FitText(p.title, MaterialTheme.typography.labelMedium, c.textSecondary, maxLines = 2, minScale = 0.7f, textAlign = TextAlign.Center)
         }
     }
 }
@@ -378,31 +400,33 @@ private fun AchievementBadge(a: AchievementProgress, unlockedAt: Long?) {
             .padding(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (a.unlocked) {
-            Box(
-                Modifier
-                    .size(56.dp)
-                    .shadow(10.dp, CircleShape, ambientColor = color, spotColor = color)
-                    .clip(CircleShape)
-                    .background(Brush.radialGradient(listOf(color, color.copy(alpha = 0.55f))))
-                    .border(2.dp, Color.White.copy(alpha = 0.5f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) { Icon(a.achievement.icon, null, tint = Color.White, modifier = Modifier.size(28.dp)) }
+        if (a.unlocked || a.concealed) {
+            AchievementMedallion(a.achievement, unlocked = a.unlocked, size = 60.dp, concealed = a.concealed)
         } else {
-            ProgressRing(a.fraction, size = 56.dp, stroke = 4.dp, color = color.copy(alpha = 0.7f)) {
-                Icon(a.achievement.icon, null, tint = c.textTertiary, modifier = Modifier.size(24.dp).alpha(0.7f))
+            ProgressRing(a.fraction, size = 60.dp, stroke = 4.dp, color = color.copy(alpha = 0.7f)) {
+                AchievementMedallion(a.achievement, unlocked = false, size = 44.dp)
             }
         }
         Spacer(Modifier.height(6.dp))
-        Text(
-            stringResource(a.achievement.titleRes), style = MaterialTheme.typography.labelMedium,
-            color = if (a.unlocked) c.textPrimary else c.textSecondary, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        hu.voxbenedicta.repertoire.ui.components.FitText(
+            if (a.concealed) stringResource(R.string.ach_hidden_title) else stringResource(a.achievement.titleRes),
+            MaterialTheme.typography.labelMedium, if (a.unlocked) c.textPrimary else c.textSecondary,
+            maxLines = 2, textAlign = TextAlign.Center,
         )
         Text(
-            if (a.unlocked && unlockedAt != null) formatDateMillis(unlockedAt) else "${a.current.coerceAtMost(a.achievement.target)}/${a.achievement.target}",
-            style = MaterialTheme.typography.labelSmall, color = c.textTertiary, textAlign = TextAlign.Center,
+            stringResource(a.achievement.rarity.labelRes), style = MaterialTheme.typography.labelSmall,
+            color = a.achievement.rarity.color(c), textAlign = TextAlign.Center,
         )
-        Text(a.achievement.description(), style = MaterialTheme.typography.labelSmall, color = c.textTertiary, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (!a.concealed) {
+            Text(
+                if (a.unlocked && unlockedAt != null) formatDateMillis(unlockedAt) else "${a.current.coerceAtMost(a.achievement.target)}/${a.achievement.target}",
+                style = MaterialTheme.typography.labelSmall, color = c.textTertiary, textAlign = TextAlign.Center,
+            )
+        }
+        Text(
+            if (a.concealed) stringResource(R.string.ach_hidden_text) else a.achievement.description(),
+            style = MaterialTheme.typography.labelSmall, color = c.textTertiary, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

@@ -1,5 +1,6 @@
 package hu.voxbenedicta.repertoire.feature.stats
 
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -116,6 +117,14 @@ fun StatsScreen(navigator: Navigator) {
                 stringResource(R.string.nav_stats), eyebrow = stringResource(R.string.stats_eyebrow),
                 contentPadding = PaddingValues(start = 4.dp, top = 12.dp, bottom = 4.dp),
             )
+        }
+        item {
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                hu.voxbenedicta.repertoire.ui.components.GhostButton(stringResource(R.string.memories_title), onClick = { navigator.memories() }, icon = androidx.compose.material.icons.Icons.Rounded.History, compact = true)
+                if (overview.settings.analyticsEnabled) {
+                    hu.voxbenedicta.repertoire.ui.components.GhostButton(stringResource(R.string.analytics_title), onClick = { navigator.analytics() }, icon = androidx.compose.material.icons.Icons.Rounded.Insights, compact = true)
+                }
+            }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

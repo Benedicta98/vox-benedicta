@@ -31,7 +31,15 @@ class CelebrationCenter {
     private val _events = MutableSharedFlow<Celebration>(extraBufferCapacity = 64)
     val events: SharedFlow<Celebration> = _events.asSharedFlow()
 
+    /**
+     * Flow mode: nothing pops up while the musician plays — the session reward screen
+     * shows everything at the end.
+     */
+    @Volatile
+    var deferred: Boolean = false
+
     fun onChange(result: ChangeResult) {
+        if (deferred) return
         if (result.xpGained > 0) _events.tryEmit(Celebration.XpGain(ids.incrementAndGet(), result.xpGained))
         // When several thresholds are crossed at once only the highest one gets the spotlight.
         result.newPieceMilestones.maxOrNull()?.let {

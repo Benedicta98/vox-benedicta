@@ -73,6 +73,7 @@ data class UiPrefs(
     val bridging: Boolean = true,
     val stateIcons: Boolean = true,
     val leftHanded: Boolean = false,
+    val sounds: Boolean = false,
 )
 
 val LocalUiPrefs = staticCompositionLocalOf { UiPrefs() }
@@ -122,7 +123,8 @@ fun RepertoireTheme(
     settings: AppSettings = AppSettings(),
     content: @Composable () -> Unit,
 ) {
-    val colors = if (isAppDark(settings.themeMode)) DarkRtColors else LightRtColors
+    val theme = hu.voxbenedicta.repertoire.domain.engage.Unlockable.parse(hu.voxbenedicta.repertoire.domain.engage.UnlockKind.THEME, settings.themeKey)
+    val colors = (if (isAppDark(settings.themeMode)) DarkRtColors else LightRtColors).withWorldTheme(theme)
     val density = LocalDensity.current
     val scaled = Density(density.density, density.fontScale * settings.textScale)
     val prefs = UiPrefs(
@@ -132,6 +134,7 @@ fun RepertoireTheme(
         bridging = settings.bridgingEnabled,
         stateIcons = settings.stateIconsEnabled,
         leftHanded = settings.leftHanded,
+        sounds = settings.soundsEnabled,
     )
     CompositionLocalProvider(
         LocalRtColors provides colors,

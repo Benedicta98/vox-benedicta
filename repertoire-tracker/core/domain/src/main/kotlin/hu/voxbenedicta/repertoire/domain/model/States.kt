@@ -56,7 +56,10 @@ enum class ProgressTarget(val code: Int) {
 enum class SessionMode {
     FOCUS,
     INTERLEAVING,
-    MANUAL;
+    MANUAL,
+
+    /** Minimal, uninterrupted practice; rewards are shown only at the end. */
+    FLOW;
 
     companion object {
         fun parse(value: String?): SessionMode = entries.firstOrNull { it.name == value } ?: FOCUS

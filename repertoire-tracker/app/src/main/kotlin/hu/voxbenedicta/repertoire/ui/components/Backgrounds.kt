@@ -39,7 +39,7 @@ fun GameBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.
                 val g = c.glow
                 drawRect(
                     Brush.radialGradient(
-                        listOf(c.violetDeep.copy(alpha = 0.16f * g), Color.Transparent),
+                        listOf(c.worldAccent.copy(alpha = 0.16f * g), Color.Transparent),
                         center = Offset(size.width * 0.95f, size.height * 0.08f),
                         radius = size.width * 0.9f,
                     ),
