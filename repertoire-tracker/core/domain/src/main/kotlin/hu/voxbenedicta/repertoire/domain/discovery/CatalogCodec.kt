@@ -12,8 +12,6 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 
 /** The bundled catalog file (assets/catalog/works.json). */
@@ -178,10 +176,4 @@ object CatalogCodec {
         name?.trim()?.let { n -> enumValues<E>().firstOrNull { it.name.equals(n, ignoreCase = true) } }
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, fallback: E): E = enumOrNull<E>(name) ?: fallback
-
-    @Suppress("unused")
-    private fun JsonElement.objOrNull(): JsonObject? = runCatching { jsonObject }.getOrNull()
-
-    @Suppress("unused")
-    private fun JsonElement.arrOrNull(): JsonArray? = runCatching { jsonArray }.getOrNull()
 }
