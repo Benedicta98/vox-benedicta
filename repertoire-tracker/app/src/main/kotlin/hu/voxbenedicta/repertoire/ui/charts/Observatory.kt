@@ -222,7 +222,7 @@ fun StarCalendar(
         Canvas(
             Modifier
                 .fillMaxWidth()
-                .height(7 * 22.dp + 18.dp)
+                .height(22.dp * 7 + 18.dp)
                 .semantics { contentDescription = description }
                 .pointerInput(firstDay, weeks) {
                     detectTapGestures { pos ->
