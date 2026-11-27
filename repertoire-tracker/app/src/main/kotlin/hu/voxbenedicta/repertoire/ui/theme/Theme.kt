@@ -71,6 +71,15 @@ val MonumentalStyle = TextStyle(fontFamily = Cinzel, fontWeight = FontWeight.Ext
 /** 3.0: engraved numerals (levels, XP, stats). */
 val NumeralStyle = TextStyle(fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 26.sp, letterSpacing = 0.5.sp)
 
+/** 3.0: label of gilded primary buttons (Cinzel's small capitals). */
+val ButtonStyle = TextStyle(fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 19.sp, letterSpacing = 0.7.sp, lineHeightStyle = tight)
+
+/** 3.0: title of detail screens. */
+val DetailTitleStyle = TextStyle(fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 25.sp, letterSpacing = 0.4.sp)
+
+/** 3.0: engraved small-caps eyebrow above section and screen titles. */
+val EngravedEyebrowStyle = TextStyle(fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 12.sp, lineHeight = 15.sp, letterSpacing = 2.sp, lineHeightStyle = tight)
+
 @Immutable
 data class UiPrefs(
     val animations: Boolean = true,

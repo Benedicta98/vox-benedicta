@@ -70,6 +70,31 @@ class CrestShape(private val point: Dp = 12.dp) : Shape {
     }
 }
 
+/**
+ * Engraved-metal fill for monumental text: light catches the top of the letters and the
+ * bottom sinks into the metal. Dark enough in light mode to keep titles readable.
+ */
+@Composable
+@ReadOnlyComposable
+fun engravedBrush(): Brush = engravedBrush(LocalWorld.current, Rt.colors.isDark)
+
+fun engravedBrush(world: WorldStyle, dark: Boolean): Brush = if (dark) {
+    Brush.verticalGradient(
+        0f to androidx.compose.ui.graphics.lerp(world.metal[0], Color.White, 0.25f),
+        0.5f to world.metal[1],
+        1f to androidx.compose.ui.graphics.lerp(world.metal[1], world.metal[2], 0.5f),
+    )
+} else {
+    Brush.verticalGradient(
+        0f to androidx.compose.ui.graphics.lerp(world.metal[2], Color.Black, 0.32f),
+        1f to androidx.compose.ui.graphics.lerp(world.metal[3], Color.Black, 0.35f),
+    )
+}
+
+/** The world's metal as one colour (icons, hairlines, eyebrows), readable in both modes. */
+fun metalColor(world: WorldStyle, dark: Boolean): Color =
+    if (dark) world.metal[1] else androidx.compose.ui.graphics.lerp(world.metal[2], Color.Black, 0.35f)
+
 /** The world's metal as a brush (gilded borders, titles, emblems). */
 @Composable
 @ReadOnlyComposable
@@ -203,22 +228,27 @@ fun Modifier.ornateFrame(
     val r = corner.toPx().coerceAtMost(min(size.width, size.height) / 2.2f)
     val outer = relicPath(size, r, inset = 0.6.dp.toPx())
     val innerInset = 4.dp.toPx()
-    val inner = Path().apply {
-        addPath(relicPath(Size(size.width - innerInset, size.height - innerInset), r * 0.8f, inset = innerInset))
-    }
+    // Symmetric inset: relicPath insets the left/top by [inset] and the right/bottom too.
+    val inner = relicPath(size, r * 0.8f, inset = innerInset)
     val metal = metalBrush(world, dark, Offset.Zero, Offset(size.width, size.height))
     val glowCol = (accent ?: world.dark.gold).copy(alpha = (if (dark) 0.22f else 0.12f) * emphasis)
     val ornamentSize = 11.dp.toPx()
     val ornamentColor = (if (dark) world.metal[1] else world.metalLight[1]).copy(alpha = 0.85f * emphasis.coerceAtMost(1f))
+    val accentGlow = accent?.let {
+        Brush.radialGradient(listOf(it.copy(alpha = (if (dark) 0.14f else 0.07f) * emphasis), Color.Transparent), Offset(size.width * 0.18f, 0f), size.width * 0.85f)
+    }
+    // A faint sheen along the top edge: light catching the rim of the frame.
+    val rim = Brush.horizontalGradient(
+        listOf(Color.Transparent, (if (dark) world.metal[0] else world.metal[1]).copy(alpha = if (dark) 0.5f else 0.35f), Color.Transparent),
+        startX = size.width * 0.1f, endX = size.width * 0.9f,
+    )
     onDrawWithContent {
+        // The accent light sits behind the content, never over the text.
+        if (accentGlow != null) drawRect(accentGlow)
         drawContent()
-        if (accent != null) {
-            drawRect(
-                Brush.radialGradient(listOf(accent.copy(alpha = (if (dark) 0.14f else 0.07f) * emphasis), Color.Transparent), Offset(size.width * 0.18f, 0f), size.width * 0.85f),
-            )
-        }
         drawPath(outer, metal, alpha = (0.75f * emphasis).coerceAtMost(1f), style = Stroke(1.3.dp.toPx()))
         drawPath(inner, metal, alpha = 0.28f * emphasis.coerceAtMost(1f), style = Stroke(0.8.dp.toPx()))
+        if (emphasis >= 0.6f) drawLine(rim, Offset(r, 0.9.dp.toPx()), Offset(size.width - r, 0.9.dp.toPx()), strokeWidth = 1.dp.toPx() * emphasis.coerceAtMost(1f))
         if (ornaments && size.width > ornamentSize * 6 && size.height > ornamentSize * 3.2f) {
             cornerOrnament(world.ornament, Offset(0f, 0f), 1f, 1f, ornamentSize, ornamentColor, glowCol)
             cornerOrnament(world.ornament, Offset(size.width, 0f), -1f, 1f, ornamentSize, ornamentColor, glowCol)
