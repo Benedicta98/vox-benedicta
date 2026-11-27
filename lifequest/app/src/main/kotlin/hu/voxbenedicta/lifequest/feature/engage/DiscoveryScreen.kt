@@ -128,7 +128,8 @@ fun DiscoveryScreen(navigator: Navigator, surpriseOnOpen: Boolean = false) {
         if (ideas.isEmpty() && surprise == null) {
             item { Text(stringResource(R.string.discovery_all_done), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, modifier = Modifier.padding(horizontal = 20.dp)) }
         }
-        items(ideas, key = { it.key }) { idea ->
+        // The surprise is never shown twice.
+        items(ideas.filter { it.key != surprise?.key }, key = { it.key }) { idea ->
             val q = state.questById[idea.questId] ?: return@items
             IdeaCard(
                 idea, q, state, highlight = false,
