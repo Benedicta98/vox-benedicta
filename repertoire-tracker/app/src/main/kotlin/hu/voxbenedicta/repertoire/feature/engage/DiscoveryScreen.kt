@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -93,6 +95,7 @@ fun DiscoveryScreen(navigator: Navigator, surpriseOnOpen: Boolean = false) {
         }
         if (overview.pieces.none { !it.archived }) {
             item { EmptyState(Icons.Rounded.Explore, stringResource(R.string.discovery_empty_title), stringResource(R.string.discovery_empty_text), Modifier.padding(horizontal = 16.dp)) }
+            item { MusicDiscoveryLink(onClick = { navigator.musicDiscovery() }, modifier = Modifier.padding(horizontal = 16.dp)) }
             return@LazyColumn
         }
         item {
@@ -125,6 +128,7 @@ fun DiscoveryScreen(navigator: Navigator, surpriseOnOpen: Boolean = false) {
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
+        item { MusicDiscoveryLink(onClick = { navigator.musicDiscovery() }, modifier = Modifier.padding(horizontal = 16.dp)) }
         if (hiddenKinds.isNotEmpty() || excluded.isNotEmpty()) {
             item {
                 Text(
@@ -132,6 +136,23 @@ fun DiscoveryScreen(navigator: Navigator, surpriseOnOpen: Boolean = false) {
                     modifier = Modifier.padding(horizontal = 20.dp).clickable { hiddenKinds = emptyList(); excluded = emptyList() },
                 )
             }
+        }
+    }
+}
+
+/** Practice ideas stay within the repertoire; new music is found in Music Discovery. */
+@Composable
+private fun MusicDiscoveryLink(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = Rt.colors
+    LayeredCard(modifier.fillMaxWidth().testTag("ideas_music_discovery"), accent = c.teal, onClick = onClick, elevation = 4.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.material3.Icon(hu.voxbenedicta.repertoire.ui.cosmos.RtIcons.Compass, null, tint = c.teal, modifier = Modifier.size(34.dp))
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                hu.voxbenedicta.repertoire.ui.charts.EngravedHeading(stringResource(R.string.ideas_music_title), style = MaterialTheme.typography.titleMedium.copy(fontFamily = hu.voxbenedicta.repertoire.ui.theme.Cinzel))
+                Text(stringResource(R.string.ideas_music_text), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+            }
+            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = c.textSecondary)
         }
     }
 }
