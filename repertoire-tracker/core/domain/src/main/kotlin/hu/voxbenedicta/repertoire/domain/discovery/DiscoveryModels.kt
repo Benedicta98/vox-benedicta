@@ -61,8 +61,21 @@ enum class DifficultySource {
  * Difficulty on the IMSLP organ scale: 1 = RCM preparatory, 2–11 = RCM grades 1–10,
  * 12 = ARCT, 15 = the hardest organ works ever written.
  */
-data class Difficulty(val level: Float, val source: DifficultySource, val votes: Int = 0) {
+data class Difficulty(
+    val level: Float,
+    val source: DifficultySource,
+    val votes: Int = 0,
+    /** ± uncertainty of an estimate on the same scale (0 = not given). */
+    val spread: Float = 0f,
+) {
     val isEstimate: Boolean get() = source != DifficultySource.IMSLP_COMMUNITY
+
+    /** Rounded level, 1–15. */
+    val rounded: Int get() = kotlin.math.round(level).toInt().coerceIn(1, 15)
+
+    /** The plausible range of an estimate (the level itself when not an estimate). */
+    val range: ClosedFloatingPointRange<Float>
+        get() = (level - spread).coerceIn(1f, 15f)..(level + spread).coerceIn(1f, 15f)
 
     /** The app's 1–5 star scale (used when a work is added to the repertoire). */
     val stars: Int get() = ceil(level / 3f).toInt().coerceIn(1, 5)
@@ -127,6 +140,14 @@ data class CatalogWork(
     val transcription: TranscriptionAssessment? = null,
     val tags: List<String> = emptyList(),
     val source: WorkSource = WorkSource.CATALOG,
+    /** Number of movements / sections, when known. */
+    val movements: Int? = null,
+    /** Year of first publication, when known (used for the US public-domain indication). */
+    val firstPublished: Int? = null,
+    /** Licences of the scores on the IMSLP page (e.g. "Public Domain", "Creative Commons Attribution 4.0"). */
+    val scoreLicenses: List<String> = emptyList(),
+    /** True when popularity was guessed from IMSLP signals (live works) rather than curated. */
+    val popularityEstimated: Boolean = false,
 ) {
     /** "César Franck" from "Franck, César". */
     val composerDisplay: String
@@ -153,7 +174,22 @@ data class CopyrightInfo(
     val canada: CopyrightStatus,
     val us: CopyrightStatus,
     val composerDied: Int?,
+    /** What the musician should still keep in mind (always at least [CopyrightCaveat.EDITIONS_MAY_DIFFER]). */
+    val caveats: List<CopyrightCaveat> = emptyList(),
 )
+
+enum class CopyrightCaveat {
+    /** A modern edition (typesetting, editorial work) can be protected even if the music is not. */
+    EDITIONS_MAY_DIFFER,
+    /** Arrangements/transcriptions have their own arranger's rights. */
+    ARRANGEMENT_HAS_OWN_RIGHTS,
+    /** EU: a work first published after the composer's death may carry a 25-year publisher right. */
+    POSTHUMOUS_PUBLICATION_RIGHT,
+    /** The composer's dates are unknown, so no indication is possible. */
+    DATES_UNKNOWN,
+    /** Some countries have longer terms (e.g. France's war extensions, Spain). */
+    LONGER_TERMS_IN_SOME_COUNTRIES,
+}
 
 // ---- Learning ----------------------------------------------------------------------------
 
@@ -168,6 +204,8 @@ data class DiscoveryFeedback(
     val instrumentation: Instrumentation,
     val action: DiscoveryAction,
     val timestamp: Long,
+    /** Popularity of the work at the time (lets the taste learn the appetite for rarities). */
+    val popularity: Popularity? = null,
 )
 
 /** What the musician seems to love — learned, transparent and resettable. */
@@ -183,6 +221,12 @@ data class TasteProfile(
     val transcriptionOpenness: Double = 0.5,
     /** 0–1: appetite for rarely played works. */
     val rarityAppetite: Double = 0.5,
+    /** Composer keys / "era:X" / "genre:X" / "instr:X" with a positive signal from the musician's own feedback. */
+    val likedKeys: Set<String> = emptySet(),
+    /** Composer keys (lower-case surnames) already in the repertoire. */
+    val repertoireComposers: Set<String> = emptySet(),
+    /** How many signals the profile is built on (0 = nothing learned yet). */
+    val signals: Int = 0,
 )
 
 enum class LevelSource { DEFAULT, REPERTOIRE, USER }

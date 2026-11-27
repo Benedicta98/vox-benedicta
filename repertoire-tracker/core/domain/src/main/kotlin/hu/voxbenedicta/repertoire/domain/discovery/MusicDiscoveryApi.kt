@@ -49,6 +49,9 @@ interface MusicDiscoveryApi {
 
     /** Forgets everything learned from feedback. */
     suspend fun resetTaste()
+
+    /** Attribution line of the bundled catalog (IMSLP, CC BY-SA 4.0; estimates marked). */
+    val attribution: Flow<String> get() = flowOf(CatalogCodec.DEFAULT_ATTRIBUTION)
 }
 
 enum class OnlineStatus { NOT_REQUESTED, DISABLED, OK, OFFLINE, RATE_LIMITED, ERROR }
