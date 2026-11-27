@@ -138,7 +138,8 @@ class Engage2FlowTest {
         settle { container.engageState.value.recommendations.isNotEmpty() && rule.onAllNodesWithTag("rec_row").fetchSemanticsNodes().isNotEmpty() }
         val first = container.engageState.value.recommendations.first()
         rule.onNode(hasContentDescription("Not now") and hasAnyAncestor(hasTestTag("rec_${first.type.name}"))).performClick()
-        settle { container.engageState.value.recommendations.none { it.key == first.key } }
+        // Set aside at once; the feedback is written in the background.
+        settle { container.engageState.value.recommendations.none { it.key == first.key } && runBlocking { container.repo.feedback.first() }.isNotEmpty() }
         val fb = runBlocking { container.repo.feedback.first() }
         assertEquals(FeedbackAction.DISMISSED, fb.last().action)
         assertEquals(first.type, fb.last().type)
