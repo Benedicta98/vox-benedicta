@@ -120,9 +120,8 @@ class UniverseRender(val layout: UniverseLayout) {
             val c = layout.constellations[s.constellation]
             val o = Offset(s.x, s.y)
             val st = s.state
-            val target = if (c.archived) per[s.constellation] else global
             per[s.constellation].stars[st * 3 + s.index % 3] += o
-            if (!c.archived) target.stars[st * 3 + s.index % 3] += o
+            if (!c.archived) global.stars[st * 3 + s.index % 3] += o
             if (s.major && st >= 1) {
                 per[s.constellation].majors[st] += o
                 if (!c.archived) global.majors[st] += o
@@ -154,6 +153,8 @@ class UniverseFrame(
     val zoomBoost: Float,
     /** 0–1 how bright the whole sky is (0.55 in Calm previews). */
     val brightness: Float = 1f,
+    /** Draw the galaxy core and its spiral dust (off for single-constellation views). */
+    val galaxy: Boolean = true,
 )
 
 private const val TAU = (2 * PI).toFloat()
@@ -175,24 +176,7 @@ fun DrawScope.drawUniverse(r: UniverseRender, f: UniverseFrame, p: UniversePalet
     }) {
         val bright = f.brightness * (if (introing) (0.25f + 0.75f * f.intro) else 1f)
         // ---- galaxy core & arms ----
-        val coreR = layout.radius * 0.32f
-        val breath = if (f.motion) 0.92f + 0.08f * sin(t * 0.35f) else 1f
-        drawCircle(
-            Brush.radialGradient(listOf(p.coreLight.copy(alpha = 0.34f * layout.core * breath * bright), p.coreLight.copy(alpha = 0.08f * layout.core * bright), Color.Transparent), Offset.Zero, coreR),
-            coreR, Offset.Zero,
-        )
-        drawCircle(
-            Brush.radialGradient(listOf(Color.White.copy(alpha = 0.55f * layout.core * bright), Color.Transparent), Offset.Zero, coreR * 0.22f),
-            coreR * 0.22f, Offset.Zero,
-        )
-        for (tone in 0..2) {
-            if (r.dust[tone].isEmpty()) continue
-            drawPoints(r.dust[tone], PointMode.Points, p.dust[tone].copy(alpha = (0.55f - tone * 0.1f) * bright), strokeWidth = 1.15f * dp, cap = StrokeCap.Round)
-        }
-        if (r.dustBig.isNotEmpty()) {
-            drawPoints(r.dustBig, PointMode.Points, p.dust[1].copy(alpha = 0.14f * bright), strokeWidth = 5f * dp, cap = StrokeCap.Round)
-            drawPoints(r.dustBig, PointMode.Points, Color.White.copy(alpha = 0.8f * bright), strokeWidth = 1.7f * dp, cap = StrokeCap.Round)
-        }
+        if (f.galaxy) galaxy(r, f, p, bright)
 
         // ---- per-constellation nebulae, auras, comets ----
         val n = layout.constellations.size
@@ -247,6 +231,30 @@ fun DrawScope.drawUniverse(r: UniverseRender, f: UniverseFrame, p: UniversePalet
             }
         }
     }
+}
+
+private fun DrawScope.galaxy(r: UniverseRender, f: UniverseFrame, p: UniversePalette, bright: Float) {
+    val t = f.time
+    val dp = f.density / f.camera.scale
+    val coreR = r.layout.radius * 0.32f
+    val breath = if (f.motion) 0.92f + 0.08f * sin(t * 0.35f) else 1f
+    drawCircle(
+        Brush.radialGradient(listOf(p.coreLight.copy(alpha = 0.34f * r.layout.core * breath * bright), p.coreLight.copy(alpha = 0.08f * r.layout.core * bright), Color.Transparent), Offset.Zero, coreR),
+        coreR, Offset.Zero,
+    )
+    drawCircle(
+        Brush.radialGradient(listOf(Color.White.copy(alpha = 0.55f * r.layout.core * bright), Color.Transparent), Offset.Zero, coreR * 0.22f),
+        coreR * 0.22f, Offset.Zero,
+    )
+    for (tone in 0..2) {
+        if (r.dust[tone].isEmpty()) continue
+        drawPoints(r.dust[tone], PointMode.Points, p.dust[tone].copy(alpha = (0.55f - tone * 0.1f) * bright), strokeWidth = 1.15f * dp, cap = StrokeCap.Round)
+    }
+    if (r.dustBig.isNotEmpty()) {
+        drawPoints(r.dustBig, PointMode.Points, p.dust[1].copy(alpha = 0.14f * bright), strokeWidth = 5f * dp, cap = StrokeCap.Round)
+        drawPoints(r.dustBig, PointMode.Points, Color.White.copy(alpha = 0.8f * bright), strokeWidth = 1.7f * dp, cap = StrokeCap.Round)
+    }
+
 }
 
 /** How lit constellation number [order] of [count] is at opening progress [intro]. */
