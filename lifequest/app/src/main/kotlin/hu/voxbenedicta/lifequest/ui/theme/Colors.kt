@@ -45,6 +45,30 @@ data class RtColors(
     val glow: Float,
 )
 
+/** A collected world theme gently tints the surfaces (never the meaning colors). */
+fun RtColors.withWorldTheme(theme: hu.voxbenedicta.lifequest.domain.engage.Unlockable): RtColors {
+    val tint = worldThemeTint(theme) ?: return this
+    val a = if (isDark) 0.16f else 0.07f
+    fun mix(c: Color, f: Float) = androidx.compose.ui.graphics.lerp(c, tint, f)
+    return copy(
+        background = mix(background, a * 0.6f),
+        backgroundDeep = mix(backgroundDeep, a * 0.5f),
+        surface = mix(surface, a * 0.6f),
+        surfaceRaised = mix(surfaceRaised, a * 0.7f),
+        surfaceHighest = mix(surfaceHighest, a * 0.8f),
+        outline = mix(outline, a * 1.4f),
+        outlineStrong = mix(outlineStrong, a * 1.4f),
+    )
+}
+
+fun worldThemeTint(theme: hu.voxbenedicta.lifequest.domain.engage.Unlockable): Color? = when (theme) {
+    hu.voxbenedicta.lifequest.domain.engage.Unlockable.THEME_AURORA -> Color(0xFF14B8A6)
+    hu.voxbenedicta.lifequest.domain.engage.Unlockable.THEME_AMETHYST -> Color(0xFF8B5CF6)
+    hu.voxbenedicta.lifequest.domain.engage.Unlockable.THEME_EMBER -> Color(0xFFF97316)
+    hu.voxbenedicta.lifequest.domain.engage.Unlockable.THEME_FOREST -> Color(0xFF22C55E)
+    else -> null
+}
+
 val DarkRtColors = RtColors(
     isDark = true,
     background = Color(0xFF080C16),

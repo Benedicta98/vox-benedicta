@@ -1,5 +1,15 @@
 package hu.voxbenedicta.lifequest.data.db
 
+import hu.voxbenedicta.lifequest.domain.engage.ExperienceKind
+import hu.voxbenedicta.lifequest.domain.engage.FeedbackAction
+import hu.voxbenedicta.lifequest.domain.engage.JournalTarget
+import hu.voxbenedicta.lifequest.domain.engage.LifeExperience
+import hu.voxbenedicta.lifequest.domain.engage.PersonalJournal
+import hu.voxbenedicta.lifequest.domain.engage.RecFeedback
+import hu.voxbenedicta.lifequest.domain.engage.RecType
+import hu.voxbenedicta.lifequest.domain.engage.Reflection
+import hu.voxbenedicta.lifequest.domain.engage.ReflectionTag
+import hu.voxbenedicta.lifequest.domain.engage.SessionOrigin
 import hu.voxbenedicta.lifequest.domain.model.ActivityLog
 import hu.voxbenedicta.lifequest.domain.model.BranchTemplate
 import hu.voxbenedicta.lifequest.domain.model.CustomAchievement
@@ -48,14 +58,14 @@ fun QuestEntity.toDomain() = Quest(
     frequency = freqFrom(frequencyJson), deadlineEpochDay = deadlineEpochDay, difficulty = difficulty, archived = archived,
     sortOrder = sortOrder, createdAt = createdAt, updatedAt = updatedAt, timeOfDay = parseEnum(timeOfDay, TimeOfDay.ANY),
     reminderMinuteOfDay = reminderMinuteOfDay, triggerText = triggerText, anchorQuestId = anchorQuestId,
-    rewardText = rewardText, note = note, stage = parseEnum(stage, HabitStage.NEW),
+    rewardText = rewardText, note = note, stage = parseEnum(stage, HabitStage.NEW), favorite = favorite,
 )
 
 fun Quest.toEntity() = QuestEntity(
     id, title, description, kind.name, branchId, subskillId, projectId, iconKey, xpReward, estimatedMinutes, unit.name, customUnit,
     dbJson.encodeToString(Tiers.serializer(), tiers), xpPerUnit, dbJson.encodeToString(Frequency.serializer(), frequency),
     deadlineEpochDay, difficulty, archived, sortOrder, createdAt, updatedAt, timeOfDay.name, reminderMinuteOfDay, triggerText,
-    anchorQuestId, rewardText, note, stage.name,
+    anchorQuestId, rewardText, note, stage.name, favorite,
 )
 
 fun ProjectEntity.toDomain() = Project(
@@ -72,11 +82,11 @@ fun ProjectMilestone.toEntity() = MilestoneEntity(id, projectId, title, done, do
 fun LogEntity.toDomain() = ActivityLog(
     id, timestamp, epochDay, parseEnum(source, LogSource.QUEST), title, questId, projectId, branchId, subskillId,
     tier?.let { t -> Tier.entries.firstOrNull { it.name == t } }, amount, parseEnum(unit, QuantityUnit.NONE), durationSeconds, xp,
-    partsFrom(breakdownJson), note, externalId, comeback,
+    partsFrom(breakdownJson), note, externalId, comeback, SessionOrigin.parse(origin),
 )
 fun ActivityLog.toEntity() = LogEntity(
     id, timestamp, epochDay, source.name, title, questId, projectId, branchId, subskillId, tier?.name, amount, unit.name,
-    durationSeconds, xp.coerceAtLeast(0), partsTo(breakdown), note, externalId, comeback,
+    durationSeconds, xp.coerceAtLeast(0), partsTo(breakdown), note, externalId, comeback, origin.name,
 )
 
 fun UnlockedEntity.toDomain() = UnlockedAchievement(key, unlockedAt)
@@ -86,3 +96,15 @@ fun CustomAchievementEntity.toDomain() = CustomAchievement(
 fun CustomAchievement.toEntity() = CustomAchievementEntity(id, title, description, iconKey, rarity.name, metric.name, target, refId, manualDoneAt, createdAt)
 fun ProfileEntity.toDomain() = Profile(name, avatarPath, avatarHue, createdAt)
 fun DayStateEntity.toDomain() = DayState(epochDay, parseEnum(state, DailyState.NORMAL), customText)
+
+fun JournalEntity.toDomain() = PersonalJournal(parseEnum(targetType, JournalTarget.QUEST), targetId, why, love, experience, updatedAt)
+fun PersonalJournal.toEntity() = JournalEntity(target.name, targetId, why, love, experience, updatedAt)
+
+fun ReflectionEntity.toDomain() = Reflection(id, timestamp, epochDay, questId, projectId, sessionStartedAt, ReflectionTag.parseSet(tags), discovered, feeling, memorable)
+fun Reflection.toEntity() = ReflectionEntity(id, timestamp, epochDay, questId, projectId, sessionStartedAt, ReflectionTag.encode(tags), discovered, feeling, memorable)
+
+fun ExperienceEntity.toDomain() = LifeExperience(id, ExperienceKind.parse(kind), epochDay, title, people, note, branchId, projectId, createdAt)
+fun LifeExperience.toEntity() = ExperienceEntity(id, kind.name, epochDay, title, people, note, branchId, projectId, createdAt)
+
+fun RecFeedbackEntity.toDomain() = RecFeedback(id, parseEnum(type, RecType.CONTINUE), questId, parseEnum(action, FeedbackAction.DISMISSED), timestamp)
+fun RecFeedback.toEntity() = RecFeedbackEntity(id, type.name, questId, action.name, timestamp)

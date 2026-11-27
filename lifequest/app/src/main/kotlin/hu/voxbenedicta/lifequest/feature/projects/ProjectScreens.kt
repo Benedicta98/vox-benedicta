@@ -151,6 +151,7 @@ fun ProjectDetailScreen(projectId: Long, navigator: Navigator) {
                     }
                 }
             }
+            item(key = "journal") { hu.voxbenedicta.lifequest.feature.engage.PersonalJournalCard(hu.voxbenedicta.lifequest.domain.engage.JournalTarget.PROJECT, p.id) }
             item { Text(stringResource(R.string.milestones).uppercase(), style = EyebrowStyle, color = c.gold) }
             items(milestones, key = { "m${it.id}" }) { m ->
                 Row(

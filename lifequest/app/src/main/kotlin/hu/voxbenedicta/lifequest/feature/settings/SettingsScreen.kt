@@ -23,6 +23,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Insights
+import androidx.compose.material.icons.rounded.CollectionsBookmark
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.DeleteForever
@@ -48,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.voxbenedicta.lifequest.BuildConfig
@@ -60,6 +63,7 @@ import hu.voxbenedicta.lifequest.domain.integration.RepertoireImport
 import hu.voxbenedicta.lifequest.domain.settings.AppLanguage
 import hu.voxbenedicta.lifequest.domain.settings.AppSettings
 import hu.voxbenedicta.lifequest.domain.settings.NotificationSettings
+import hu.voxbenedicta.lifequest.feature.engage.labelRes
 import hu.voxbenedicta.lifequest.domain.settings.ThemeMode
 import hu.voxbenedicta.lifequest.domain.xp.XpRules
 import hu.voxbenedicta.lifequest.feature.home.DemoData
@@ -110,6 +114,10 @@ fun SettingsScreen(navigator: Navigator) {
     val csvQuests = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) scope.launch { runCatching { context.contentResolver.openOutputStream(uri)?.use { container.backups.exportQuestCsv(it) } }.onSuccess { toast(R.string.export_done) }.onFailure { toast(R.string.export_failed) } }
     }
+    val csvJournal = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) scope.launch { runCatching { context.contentResolver.openOutputStream(uri)?.use { container.backups.exportJournalCsv(it) } }.onSuccess { toast(R.string.export_done) }.onFailure { toast(R.string.export_failed) } }
+    }
+    var confirmResetLearning by remember { mutableStateOf(false) }
     val csvProjects = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) scope.launch { runCatching { context.contentResolver.openOutputStream(uri)?.use { container.backups.exportProjectCsv(it) } }.onSuccess { toast(R.string.export_done) }.onFailure { toast(R.string.export_failed) } }
     }
@@ -129,7 +137,7 @@ fun SettingsScreen(navigator: Navigator) {
 
     Column(Modifier.fillMaxSize()) {
         DetailTopBar(stringResource(R.string.settings), onBack = { navigator.back() })
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.weight(1f).testTag("settings_list").verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Section(stringResource(R.string.settings_appearance), c.gold) {
                 Label(stringResource(R.string.setting_theme))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -158,6 +166,29 @@ fun SettingsScreen(navigator: Navigator) {
                 Toggle(stringResource(R.string.setting_left_handed), stringResource(R.string.setting_left_handed_sub), settings.leftHanded) { v -> update { it.copy(leftHanded = v) } }
             }
 
+            Section(stringResource(R.string.settings_engine), c.violet, Modifier.testTag("settings_engine")) {
+                Text(stringResource(R.string.settings_engine_sub), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                Toggle(stringResource(R.string.setting_personalized), stringResource(R.string.setting_personalized_sub), settings.personalizedRecs) { v -> update { it.copy(personalizedRecs = v) } }
+                Toggle(stringResource(R.string.setting_reasons), stringResource(R.string.setting_reasons_sub), settings.showRecReasons) { v -> update { it.copy(showRecReasons = v) } }
+                GhostButton(stringResource(R.string.setting_reset_learning), onClick = { confirmResetLearning = true }, icon = Icons.Rounded.RestartAlt, compact = true)
+                Label(stringResource(R.string.setting_flow_clock))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    hu.voxbenedicta.lifequest.domain.settings.FlowTimerMode.entries.forEach { m ->
+                        RtChip(stringResource(m.labelRes), settings.flowTimerMode == m, { update { it.copy(flowTimerMode = m) } })
+                    }
+                }
+                if (settings.flowTimerMode == hu.voxbenedicta.lifequest.domain.settings.FlowTimerMode.REMAINING) {
+                    Stepper(stringResource(R.string.setting_flow_minutes), settings.flowMinutes, 5..120, step = 5) { v -> update { it.copy(flowMinutes = v) } }
+                }
+                Toggle(stringResource(R.string.setting_reflection), stringResource(R.string.setting_reflection_sub), settings.reflectionPrompt) { v -> update { it.copy(reflectionPrompt = v) } }
+                Toggle(stringResource(R.string.setting_memories), stringResource(R.string.setting_memories_sub), settings.memoriesEnabled) { v -> update { it.copy(memoriesEnabled = v) } }
+                Toggle(stringResource(R.string.setting_analytics), stringResource(R.string.setting_analytics_sub), settings.analyticsEnabled) { v -> update { it.copy(analyticsEnabled = v) } }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GhostButton(stringResource(R.string.analytics_title), onClick = navigator::analytics, icon = Icons.Rounded.Insights, compact = true)
+                    GhostButton(stringResource(R.string.collection_title), onClick = navigator::collection, icon = Icons.Rounded.CollectionsBookmark, compact = true)
+                }
+            }
+
             Section(stringResource(R.string.settings_notifications), c.teal) {
                 Text(stringResource(R.string.settings_notifications_sub), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                 val n = settings.notifications
@@ -169,6 +200,18 @@ fun SettingsScreen(navigator: Navigator) {
                 Toggle(stringResource(R.string.notif_daily), stringResource(R.string.notif_daily_sub), n.dailyNudge, enabled = n.enabled) { v -> setN { it.copy(dailyNudge = v) } }
                 Toggle(stringResource(R.string.notif_active), stringResource(R.string.notif_active_sub), n.activeQuestNudge, enabled = n.enabled) { v -> setN { it.copy(activeQuestNudge = v) } }
                 Toggle(stringResource(R.string.notif_milestone), stringResource(R.string.notif_milestone_sub), n.milestoneNudge, enabled = n.enabled) { v -> setN { it.copy(milestoneNudge = v) } }
+                Toggle(stringResource(R.string.notif_discovery), stringResource(R.string.notif_discovery_sub), n.discoveryNudge, enabled = n.enabled) { v -> setN { it.copy(discoveryNudge = v) } }
+                Label(stringResource(R.string.notif_per_week))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NotificationSettings.FREQUENCIES.forEach { f -> RtChip(stringResource(R.string.notif_per_week_n, f), n.maxPerWeek == f, { setN { it.copy(maxPerWeek = f) } }) }
+                }
+                Label(stringResource(R.string.notif_quiet))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(20 * 60 to 7 * 60, 21 * 60 to 8 * 60, 22 * 60 to 8 * 60, 23 * 60 to 9 * 60).forEach { (a, b) ->
+                        RtChip("%02d:00–%02d:00".format(a / 60, b / 60), n.quietStart == a && n.quietEnd == b, { setN { it.copy(quietStart = a, quietEnd = b) } })
+                    }
+                }
+                Text(stringResource(R.string.notif_rules), style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
                 Label(stringResource(R.string.notif_time))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(9, 12, 15, 18, 20).forEach { h -> RtChip("%02d:00".format(h), n.dailyNudgeMinute == h * 60, { setN { it.copy(dailyNudgeMinute = h * 60) } }) }
@@ -203,6 +246,7 @@ fun SettingsScreen(navigator: Navigator) {
                     GhostButton(stringResource(R.string.csv_log), onClick = { csvLog.launch("lifequest-journal-$stamp.csv") }, icon = Icons.Rounded.TableChart, compact = true)
                     GhostButton(stringResource(R.string.csv_quests), onClick = { csvQuests.launch("lifequest-quests-$stamp.csv") }, icon = Icons.Rounded.TableChart, compact = true)
                     GhostButton(stringResource(R.string.csv_projects), onClick = { csvProjects.launch("lifequest-projects-$stamp.csv") }, icon = Icons.Rounded.TableChart, compact = true)
+                    GhostButton(stringResource(R.string.csv_my_journal), onClick = { csvJournal.launch("lifequest-my-journal-$stamp.csv") }, icon = Icons.Rounded.TableChart, compact = true)
                 }
                 Toggle(stringResource(R.string.setting_auto_backup), stringResource(R.string.setting_auto_backup_sub), settings.autoBackupEnabled) { v -> update { it.copy(autoBackupEnabled = v) } }
                 GhostButton(stringResource(R.string.action_backup_now), icon = Icons.Rounded.Backup, compact = true, onClick = {
@@ -281,6 +325,20 @@ fun SettingsScreen(navigator: Navigator) {
                 }) { Text(stringResource(R.string.action_restore), color = c.danger) }
             },
             dismissButton = { TextButton(onClick = { confirmRestore = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+    if (confirmResetLearning) {
+        AlertDialog(
+            onDismissRequest = { confirmResetLearning = false },
+            title = { Text(stringResource(R.string.reset_learning_title)) },
+            text = { Text(stringResource(R.string.reset_learning_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmResetLearning = false
+                    scope.launch { container.repo.resetLearning(); toast(R.string.reset_learning_done) }
+                }) { Text(stringResource(R.string.action_reset)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmResetLearning = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     if (confirmReset) {

@@ -2,6 +2,7 @@ package hu.voxbenedicta.lifequest.data.session
 
 import hu.voxbenedicta.lifequest.data.settings.SettingsRepository
 import hu.voxbenedicta.lifequest.data.util.TimeSource
+import hu.voxbenedicta.lifequest.domain.engage.SessionOrigin
 import hu.voxbenedicta.lifequest.domain.model.Tier
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,6 +30,8 @@ data class FocusSession(
     val tiers: Map<Long, Tier> = emptyMap(),
     val amounts: Map<Long, Double> = emptyMap(),
     val startedAt: Long = 0,
+    /** 2.0: how the session was started (analytics and discovery achievements only). */
+    val origin: SessionOrigin = SessionOrigin.SELF,
 ) {
     val isInterleaving: Boolean get() = interleave.isNotEmpty()
     val currentStep: InterleaveStep? get() = interleave.getOrNull(stepIndex)
@@ -66,7 +69,7 @@ class FocusSessionManager(private val settings: SettingsRepository, private val 
         settings.putString(KEY, s?.let { json.encodeToString(FocusSession.serializer(), it) })
     }
 
-    fun startFocus(questId: Long, tier: Tier) {
+    fun startFocus(questId: Long, tier: Tier, origin: SessionOrigin = SessionOrigin.SELF) {
         val now = time.elapsed()
         val existing = _state.value
         if (existing != null) {
@@ -74,17 +77,17 @@ class FocusSessionManager(private val settings: SettingsRepository, private val 
             set(f.copy(currentQuestId = questId, running = true, segmentStart = now, tiers = f.tiers + (questId to (f.tiers[questId] ?: tier))))
             return
         }
-        set(FocusSession(currentQuestId = questId, running = true, segmentStart = now, tiers = mapOf(questId to tier), startedAt = time.now()))
+        set(FocusSession(currentQuestId = questId, running = true, segmentStart = now, tiers = mapOf(questId to tier), startedAt = time.now(), origin = origin))
     }
 
-    fun startInterleave(steps: List<InterleaveStep>, defaultTier: Tier = Tier.NORMAL) {
+    fun startInterleave(steps: List<InterleaveStep>, defaultTier: Tier = Tier.NORMAL, origin: SessionOrigin = SessionOrigin.SELF) {
         val clean = steps.filter { it.minutes > 0 }
         if (clean.isEmpty()) return
         val now = time.elapsed()
         set(
             FocusSession(
                 interleave = clean, stepIndex = 0, currentQuestId = clean.first().questId, running = true, segmentStart = now,
-                tiers = clean.mapNotNull { it.questId }.distinct().associateWith { defaultTier }, startedAt = time.now(),
+                tiers = clean.mapNotNull { it.questId }.distinct().associateWith { defaultTier }, startedAt = time.now(), origin = origin,
             ),
         )
     }

@@ -135,9 +135,9 @@ fun WhatNowSheet(state: LifeState, onDismiss: () -> Unit, navigator: Navigator) 
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         GhostButton(stringResource(R.string.action_focus), onClick = {
-                            container.focus.startFocus(r.quest.id, r.tier); onDismiss(); navigator.focus()
+                            container.startFocus(r.quest.id, r.tier, hu.voxbenedicta.lifequest.domain.engage.SessionOrigin.RECOMMENDATION); onDismiss(); navigator.focus()
                         }, icon = Icons.Rounded.PlayArrow, compact = true, modifier = Modifier.weight(1f))
-                        GlowButton(stringResource(R.string.action_done), onClick = { completer.complete(r.quest.id, r.tier); onDismiss() }, compact = true, modifier = Modifier.weight(1f))
+                        GlowButton(stringResource(R.string.action_done), onClick = { completer.complete(r.quest.id, r.tier, origin = hu.voxbenedicta.lifequest.domain.engage.SessionOrigin.RECOMMENDATION); onDismiss() }, compact = true, modifier = Modifier.weight(1f))
                     }
                 }
             }

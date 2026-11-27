@@ -12,6 +12,14 @@ import hu.voxbenedicta.lifequest.data.util.TimeSource
 import hu.voxbenedicta.lifequest.domain.achievement.AchievementEvaluator
 import hu.voxbenedicta.lifequest.domain.achievement.LifeProgress
 import hu.voxbenedicta.lifequest.domain.defaults.DefaultContent
+import hu.voxbenedicta.lifequest.domain.engage.FeedbackAction
+import hu.voxbenedicta.lifequest.domain.engage.JournalTarget
+import hu.voxbenedicta.lifequest.domain.engage.LifeExperience
+import hu.voxbenedicta.lifequest.domain.engage.PersonalJournal
+import hu.voxbenedicta.lifequest.domain.engage.RecFeedback
+import hu.voxbenedicta.lifequest.domain.engage.RecType
+import hu.voxbenedicta.lifequest.domain.engage.Reflection
+import hu.voxbenedicta.lifequest.domain.engage.SessionOrigin
 import hu.voxbenedicta.lifequest.domain.habit.Comeback
 import hu.voxbenedicta.lifequest.domain.habit.HabitChains
 import hu.voxbenedicta.lifequest.domain.habit.HabitMilestones
@@ -89,6 +97,7 @@ class LifeRepository(
     private val projectDao = db.projects()
     private val logDao = db.logs()
     private val meta = db.meta()
+    private val engage = db.engage()
 
     val branches: Flow<List<SkillBranch>> = branchDao.observe().map { l -> l.map { it.toDomain() } }
     val subskills: Flow<List<SubSkill>> = branchDao.observeSub().map { l -> l.map { it.toDomain() } }
@@ -100,6 +109,19 @@ class LifeRepository(
     val customAchievements: Flow<List<CustomAchievement>> = meta.observeCustom().map { l -> l.map { it.toDomain() } }
     val profile: Flow<Profile?> = meta.observeProfile().map { it?.toDomain() }
     val dayStates: Flow<List<DayState>> = meta.observeDayStates().map { l -> l.map { it.toDomain() } }
+    val experiences: Flow<List<LifeExperience>> = engage.observeExperiences().map { l -> l.map { it.toDomain() } }
+    val reflections: Flow<List<Reflection>> = engage.observeReflections().map { l -> l.map { it.toDomain() } }
+    val journals: Flow<List<PersonalJournal>> = engage.observeJournals().map { l -> l.map { it.toDomain() } }
+    val feedback: Flow<List<RecFeedback>> = engage.observeFeedback().map { l -> l.map { it.toDomain() } }
+
+    /** Everything derived from the documented history (logs + experiences). */
+    private suspend fun progressOf(logs: List<ActivityLog>, quests: List<Quest>? = null, projects: List<Project>? = null): LifeProgress =
+        LifeProgress.compute(
+            logs, quests ?: questDao.all().map { it.toDomain() }, projects ?: projectDao.all().map { it.toDomain() },
+            engage.experiences().map { it.toDomain() },
+        )
+
+    private suspend fun progressNow(): LifeProgress = progressOf(logDao.all().map { it.toDomain() })
 
     // ---- Setup -----------------------------------------------------------------------
 
@@ -173,6 +195,7 @@ class LifeRepository(
 
     suspend fun deleteQuest(id: Long) = mutex.withLock {
         db.withTransaction {
+            engage.deleteJournal(JournalTarget.QUEST.name, id)
             logDao.detachQuest(id)
             questDao.detachAnchor(id)
             questDao.delete(id)
@@ -194,6 +217,7 @@ class LifeRepository(
         note: String = "",
         source: LogSource = LogSource.QUEST,
         force: Boolean = false,
+        origin: SessionOrigin = SessionOrigin.SELF,
     ): LogOutcome = mutex.withLock {
         db.withTransaction {
             val quest = questDao.get(questId)?.toDomain() ?: return@withTransaction LogOutcome.Blocked
@@ -212,14 +236,14 @@ class LifeRepository(
                 projectId = quest.projectId, branchId = quest.branchId, subskillId = quest.subskillId, tier = tier,
                 amount = actualAmount, unit = quest.unit, durationSeconds = durationSeconds.coerceAtLeast(0),
                 xp = xp.total, breakdown = xp.parts, note = note,
-                comeback = Comeback.isComeback(stats.lastEpochDay, today.toEpochDay()),
+                comeback = Comeback.isComeback(stats.lastEpochDay, today.toEpochDay()), origin = origin,
             )
             LogOutcome.Logged(insertAndEvaluate(log, logs, priorCount = stats.total))
         }
     }
 
     /** Documents a free activity in a few seconds (no quest needed). */
-    suspend fun quickLog(title: String, branchId: Long?, subskillId: Long?, minutes: Int, note: String = ""): CompletionResult = mutex.withLock {
+    suspend fun quickLog(title: String, branchId: Long?, subskillId: Long?, minutes: Int, note: String = "", origin: SessionOrigin = SessionOrigin.SELF): CompletionResult = mutex.withLock {
         db.withTransaction {
             val today = time.today()
             val logs = logDao.all().map { it.toDomain() }
@@ -229,7 +253,7 @@ class LifeRepository(
                 timestamp = time.now(), epochDay = today.toEpochDay(), source = LogSource.QUICK, title = title.trim(),
                 branchId = branchId, subskillId = subskillId, amount = minutes.toDouble(), unit = QuantityUnit.MINUTES,
                 durationSeconds = minutes * 60L, xp = xp.total, breakdown = xp.parts, note = note,
-                comeback = Comeback.isComeback(lastBranchDay, today.toEpochDay()),
+                comeback = Comeback.isComeback(lastBranchDay, today.toEpochDay()), origin = origin,
             )
             insertAndEvaluate(log, logs, priorCount = -1)
         }
@@ -238,11 +262,11 @@ class LifeRepository(
     private suspend fun insertAndEvaluate(log: ActivityLog, before: List<ActivityLog>, priorCount: Int): CompletionResult {
         val quests = questDao.all().map { it.toDomain() }
         val projects = projectDao.all().map { it.toDomain() }
-        val progressBefore = LifeProgress.compute(before, quests, projects)
+        val progressBefore = progressOf(before, quests, projects)
         val id = logDao.insert(log.toEntity())
         val saved = log.copy(id = id)
         val after = before + saved
-        val progressAfter = LifeProgress.compute(after, quests, projects)
+        val progressAfter = progressOf(after, quests, projects)
         val newKeys = unlockNew(progressAfter, id)
         val branch = log.branchId?.let { branchDao.get(it)?.toDomain() }
         val count = if (priorCount >= 0) priorCount + 1 else 0
@@ -293,6 +317,8 @@ class LifeRepository(
 
     suspend fun deleteProject(id: Long) = mutex.withLock {
         db.withTransaction {
+            engage.deleteJournal(JournalTarget.PROJECT.name, id)
+            questDao.all().filter { it.projectId == id }.forEach { engage.deleteJournal(JournalTarget.QUEST.name, it.id) }
             logDao.detachProject(id)
             questDao.all().filter { it.projectId == id }.forEach { logDao.detachQuest(it.id) }
             questDao.deleteForProject(id)
@@ -332,7 +358,7 @@ class LifeRepository(
             val key = "pc:$projectId"
             if (logDao.byExternal(key) != null) {
                 // Re-completion pays nothing, but achievements may still need a refresh.
-                unlockNew(LifeProgress.compute(logDao.all().map { it.toDomain() }, questDao.all().map { it.toDomain() }, projectDao.all().map { it.toDomain() }), null)
+                unlockNew(progressNow(), null)
                 return@withTransaction null
             }
             oneTimeAward(key, LogSource.PROJECT_COMPLETE, p.title, p.copy(status = status), XpCalculator.forProjectComplete(settings.current.xpRules))
@@ -380,7 +406,7 @@ class LifeRepository(
             }
             if (logs.isNotEmpty()) {
                 logDao.insertAll(logs)
-                unlockNew(LifeProgress.compute(logDao.all().map { it.toDomain() }, questDao.all().map { it.toDomain() }, projectDao.all().map { it.toDomain() }), null)
+                unlockNew(progressNow(), null)
             }
             ImportResult(imported, skipped, xpSum)
         }
@@ -405,7 +431,7 @@ class LifeRepository(
     suspend fun reconcileAchievements(): List<String> = mutex.withLock { reconcileLocked() }
 
     private suspend fun reconcileLocked(): List<String> = db.withTransaction {
-        unlockNew(LifeProgress.compute(logDao.all().map { it.toDomain() }, questDao.all().map { it.toDomain() }, projectDao.all().map { it.toDomain() }), null)
+        unlockNew(progressNow(), null)
     }
 
     suspend fun saveProfile(p: Profile) = meta.upsertProfile(ProfileEntity(1, p.name.trim(), p.avatarPath, p.avatarHue, p.createdAt.takeIf { it > 0 } ?: time.now()))
@@ -417,4 +443,62 @@ class LifeRepository(
     }
 
     suspend fun logCount(): Int = logDao.count()
+    suspend fun allLogs(): List<ActivityLog> = logDao.all().map { it.toDomain() }
+    suspend fun allProjects(): List<Project> = projectDao.all().map { it.toDomain() }
+
+    // ---- 2.0: favourites, journals, reflections, experiences, suggestion feedback -------
+
+    suspend fun setFavorite(questId: Long, favorite: Boolean) = engage.setFavorite(questId, favorite, time.now())
+
+    fun journal(target: JournalTarget, id: Long): Flow<PersonalJournal?> = engage.observeJournal(target.name, id).map { it?.toDomain() }
+
+    /** Saves the personal journal; an all-empty journal is removed. */
+    suspend fun saveJournal(j: PersonalJournal) {
+        if (j.isEmpty) engage.deleteJournal(j.target.name, j.targetId)
+        else engage.upsertJournal(j.copy(updatedAt = time.now()).toEntity())
+    }
+
+    /** Saves a reflection (one per focus session: a second save updates it). Empty ones are not kept. */
+    suspend fun saveReflection(r: Reflection): Long? = mutex.withLock {
+        val existing = if (r.id != 0L) r.id else r.sessionStartedAt.takeIf { it != 0L }?.let { engage.reflectionForSession(it)?.id }
+        if (r.isEmpty) {
+            existing?.let { engage.deleteReflection(it) }
+            return@withLock null
+        }
+        val now = time.now()
+        val base = r.copy(timestamp = r.timestamp.takeIf { it > 0 } ?: now, epochDay = r.epochDay.takeIf { it > 0 } ?: time.today().toEpochDay())
+        if (existing != null) { engage.updateReflection(base.copy(id = existing).toEntity()); existing } else engage.insertReflection(base.copy(id = 0).toEntity())
+    }
+
+    suspend fun deleteReflection(id: Long) = engage.deleteReflection(id)
+
+    /**
+     * Documents a shared moment or celebration. Connection achievements it completes are
+     * linked to it (as source −id), so deleting a mistaken entry locks them again.
+     */
+    suspend fun saveExperience(e: LifeExperience): List<String> = mutex.withLock {
+        db.withTransaction {
+            val clean = e.copy(title = e.title.trim(), people = e.people.trim(), note = e.note.trim())
+            val id = if (clean.id == 0L) engage.insertExperience(clean.copy(createdAt = time.now()).toEntity()) else { engage.updateExperience(clean.toEntity()); clean.id }
+            unlockNew(progressNow(), -id)
+        }
+    }
+
+    suspend fun deleteExperience(id: Long) = mutex.withLock {
+        db.withTransaction {
+            meta.deleteUnlockedForLog(-id)
+            engage.deleteExperience(id)
+            unlockNew(progressNow(), null)
+        }
+    }
+
+    /** Remembers that a suggestion was picked or set aside (kept 180 days). */
+    suspend fun recordFeedback(type: RecType, questId: Long?, action: FeedbackAction) {
+        val now = time.now()
+        engage.insertFeedback(RecFeedback(type = type, questId = questId, action = action, timestamp = now).toEntity())
+        engage.pruneFeedback(now - 180L * 86_400_000)
+    }
+
+    /** "Reset what the suggestions learned." */
+    suspend fun resetLearning() = engage.deleteAllFeedback()
 }

@@ -96,6 +96,8 @@ data class Quest(
     val rewardText: String = "",
     val note: String = "",
     val stage: HabitStage = HabitStage.NEW,
+    /** The user's own favourite mark (feeds the suggestions, never required). */
+    val favorite: Boolean = false,
 ) {
     val isHabit: Boolean get() = kind == QuestKind.HABIT
 }
@@ -149,6 +151,8 @@ data class ActivityLog(
     /** Set for activity credited from another app (e.g. "rt:<batch>"); unique, prevents double counting. */
     val externalId: String? = null,
     val comeback: Boolean = false,
+    /** How the activity was started (analytics and discovery achievements only). */
+    val origin: hu.voxbenedicta.lifequest.domain.engage.SessionOrigin = hu.voxbenedicta.lifequest.domain.engage.SessionOrigin.SELF,
 )
 
 @Serializable

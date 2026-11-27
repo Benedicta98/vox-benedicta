@@ -8,6 +8,7 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Update
+import androidx.room.Upsert
 import android.content.Context
 import kotlinx.coroutines.flow.Flow
 
@@ -121,12 +122,52 @@ interface MetaDao {
     @Query("DELETE FROM day_states") suspend fun deleteAllDayStates()
 }
 
+/** Schema 2: journals, reflections, experiences and suggestion feedback. */
+@Dao
+interface EngageDao {
+    @Query("SELECT * FROM journals WHERE targetType = :type AND targetId = :id") fun observeJournal(type: String, id: Long): Flow<JournalEntity?>
+    @Query("SELECT * FROM journals") fun observeJournals(): Flow<List<JournalEntity>>
+    @Query("SELECT * FROM journals") suspend fun journals(): List<JournalEntity>
+    @Upsert suspend fun upsertJournal(e: JournalEntity)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertAllJournals(e: List<JournalEntity>)
+    @Query("DELETE FROM journals WHERE targetType = :type AND targetId = :id") suspend fun deleteJournal(type: String, id: Long)
+    @Query("DELETE FROM journals") suspend fun deleteAllJournals()
+
+    @Insert suspend fun insertReflection(e: ReflectionEntity): Long
+    @Update suspend fun updateReflection(e: ReflectionEntity)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertAllReflections(e: List<ReflectionEntity>)
+    @Query("SELECT * FROM reflections ORDER BY timestamp DESC, id DESC") fun observeReflections(): Flow<List<ReflectionEntity>>
+    @Query("SELECT * FROM reflections ORDER BY timestamp, id") suspend fun reflections(): List<ReflectionEntity>
+    @Query("SELECT * FROM reflections WHERE sessionStartedAt = :startedAt AND sessionStartedAt != 0 ORDER BY id DESC LIMIT 1") suspend fun reflectionForSession(startedAt: Long): ReflectionEntity?
+    @Query("DELETE FROM reflections WHERE id = :id") suspend fun deleteReflection(id: Long)
+    @Query("DELETE FROM reflections") suspend fun deleteAllReflections()
+
+    @Insert suspend fun insertExperience(e: ExperienceEntity): Long
+    @Update suspend fun updateExperience(e: ExperienceEntity)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertAllExperiences(e: List<ExperienceEntity>)
+    @Query("SELECT * FROM experiences ORDER BY epochDay DESC, id DESC") fun observeExperiences(): Flow<List<ExperienceEntity>>
+    @Query("SELECT * FROM experiences ORDER BY epochDay, id") suspend fun experiences(): List<ExperienceEntity>
+    @Query("DELETE FROM experiences WHERE id = :id") suspend fun deleteExperience(id: Long)
+    @Query("DELETE FROM experiences") suspend fun deleteAllExperiences()
+
+    @Insert suspend fun insertFeedback(e: RecFeedbackEntity): Long
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertAllFeedback(e: List<RecFeedbackEntity>)
+    @Query("SELECT * FROM rec_feedback ORDER BY timestamp, id") fun observeFeedback(): Flow<List<RecFeedbackEntity>>
+    @Query("SELECT * FROM rec_feedback ORDER BY timestamp, id") suspend fun feedback(): List<RecFeedbackEntity>
+    @Query("DELETE FROM rec_feedback WHERE timestamp < :before") suspend fun pruneFeedback(before: Long)
+    @Query("DELETE FROM rec_feedback") suspend fun deleteAllFeedback()
+
+    @Query("UPDATE quests SET favorite = :favorite, updatedAt = :now WHERE id = :id") suspend fun setFavorite(id: Long, favorite: Boolean, now: Long)
+    @Query("UPDATE activity_logs SET origin = :origin WHERE id = :id") suspend fun setOrigin(id: Long, origin: String)
+}
+
 @Database(
     entities = [
         BranchEntity::class, SubSkillEntity::class, QuestEntity::class, ProjectEntity::class, MilestoneEntity::class,
         LogEntity::class, UnlockedEntity::class, CustomAchievementEntity::class, ProfileEntity::class, DayStateEntity::class,
+        JournalEntity::class, ReflectionEntity::class, ExperienceEntity::class, RecFeedbackEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class LifeDatabase : RoomDatabase() {
@@ -135,11 +176,13 @@ abstract class LifeDatabase : RoomDatabase() {
     abstract fun projects(): ProjectDao
     abstract fun logs(): LogDao
     abstract fun meta(): MetaDao
+    abstract fun engage(): EngageDao
 
     companion object {
         const val NAME = "lifequest.db"
         fun create(context: Context): LifeDatabase =
             Room.databaseBuilder(context.applicationContext, LifeDatabase::class.java, NAME)
+                .addMigrations(*Migrations.ALL)
                 .setJournalMode(JournalMode.WRITE_AHEAD_LOGGING).build()
 
         fun inMemory(context: Context): LifeDatabase =

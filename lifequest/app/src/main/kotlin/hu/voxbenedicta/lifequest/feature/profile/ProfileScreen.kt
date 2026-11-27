@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -96,7 +97,12 @@ fun ProfileScreen(navigator: Navigator) {
     val formed = state.quests.count { it.isHabit && it.stage >= HabitStage.STRENGTHENED }
 
     Column(Modifier.fillMaxSize()) {
-        DetailTopBar(stringResource(R.string.profile), onBack = { navigator.back() }, subtitle = stringResource(R.string.character_sheet))
+        DetailTopBar(stringResource(R.string.profile), onBack = { navigator.back() }, subtitle = stringResource(R.string.character_sheet)) {
+            hu.voxbenedicta.lifequest.ui.components.IconCircleButton(
+                androidx.compose.material.icons.Icons.Rounded.Share, stringResource(R.string.share_card),
+                { runCatching { hu.voxbenedicta.lifequest.util.ShareCard.share(context, state) } },
+            )
+        }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 LayeredCard(Modifier.fillMaxWidth(), accent = c.gold) {

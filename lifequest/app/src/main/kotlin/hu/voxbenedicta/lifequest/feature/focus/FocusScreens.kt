@@ -28,6 +28,24 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
+import hu.voxbenedicta.lifequest.domain.settings.FlowTimerMode
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -106,8 +124,21 @@ fun FocusScreen(navigator: Navigator) {
         now = container.time.elapsed()
     }
 
+    val settings = state.settings
+    var minimal by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
-        DetailTopBar(stringResource(if (session?.isInterleaving == true) R.string.interleave_title else R.string.focus_title), onBack = { navigator.back() })
+        DetailTopBar(
+            stringResource(if (session?.isInterleaving == true) R.string.interleave_title else R.string.flow_title), onBack = { navigator.back() },
+            subtitle = if (session != null && !session.isInterleaving) stringResource(R.string.flow_subtitle) else null,
+        ) {
+            if (session != null && !session.isInterleaving) {
+                TimerModeMenu(settings.flowTimerMode, settings.flowMinutes) { m, min -> container.settings.update { it.copy(flowTimerMode = m, flowMinutes = min) } }
+                IconCircleButton(
+                    if (minimal) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
+                    stringResource(if (minimal) R.string.flow_show_controls else R.string.flow_minimal), { minimal = !minimal }, size = 40.dp, filled = false,
+                )
+            }
+        }
         if (session == null) {
             if (summary == null) EmptyState(Icons.Rounded.PlayArrow, stringResource(R.string.focus_none_title), stringResource(R.string.focus_none_text), Modifier.padding(16.dp))
         } else {
@@ -122,15 +153,19 @@ fun FocusScreen(navigator: Navigator) {
             LaunchedEffect(timeUp, session.stepIndex) { if (timeUp && announced != session.stepIndex) { announced = session.stepIndex; haptics.confirm() } }
 
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                val ringFraction = if (session.isInterleaving && stepTarget > 0) stepElapsed.toFloat() / stepTarget else ((session.totalMs(now) / 1000) % 60) / 60f
-                ProgressRing(ringFraction, size = 220.dp, stroke = 12.dp, color = col) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            if (session.isInterleaving && stepTarget > 0) formatClock((stepTarget - stepElapsed).coerceAtLeast(0)) else formatClock(quest?.let { session.questTotalMs(it.id, now) } ?: session.totalMs(now)),
-                            style = MaterialTheme.typography.displayMedium, color = c.textPrimary,
-                        )
-                        Text(stringResource(R.string.session_total, formatClock(session.totalMs(now))), style = MaterialTheme.typography.labelMedium, color = c.textTertiary)
+                if (session.isInterleaving) {
+                    val ringFraction = if (stepTarget > 0) stepElapsed.toFloat() / stepTarget else ((session.totalMs(now) / 1000) % 60) / 60f
+                    ProgressRing(ringFraction, size = 220.dp, stroke = 12.dp, color = col) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                if (stepTarget > 0) formatClock((stepTarget - stepElapsed).coerceAtLeast(0)) else formatClock(quest?.let { session.questTotalMs(it.id, now) } ?: session.totalMs(now)),
+                                style = MaterialTheme.typography.displayMedium, color = c.textPrimary,
+                            )
+                            Text(stringResource(R.string.session_total, formatClock(session.totalMs(now))), style = MaterialTheme.typography.labelMedium, color = c.textTertiary)
+                        }
                     }
+                } else {
+                    FlowClock(settings.flowTimerMode, settings.flowMinutes, session.totalMs(now), session.running, col)
                 }
                 if (quest != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -142,6 +177,7 @@ fun FocusScreen(navigator: Navigator) {
                         }
                     }
                     val tier = session.tiers[quest.id] ?: Tier.NORMAL
+                    if (!minimal) {
                     Text(stringResource(R.string.size_now), style = MaterialTheme.typography.labelLarge, color = c.textSecondary)
                     Segmented(Tier.entries, tier, label = { "${stringResource(it.labelRes)}\n${tierText(quest, it)}" }, onSelect = { container.focus.setTier(quest.id, it) }, modifier = Modifier.fillMaxWidth())
                     if (quest.unit != QuantityUnit.NONE) {
@@ -155,6 +191,8 @@ fun FocusScreen(navigator: Navigator) {
                             }
                         }
                     }
+                    }
+                    if (!session.isInterleaving) Text(stringResource(R.string.flow_note), style = MaterialTheme.typography.labelSmall, color = c.textTertiary, textAlign = TextAlign.Center)
                 } else if (session.isInterleaving) {
                     HexBadge(Icons.Rounded.Coffee, c.teal, size = 64.dp)
                     Text(stringResource(R.string.focus_break), style = MaterialTheme.typography.titleLarge, color = c.textPrimary)
@@ -188,7 +226,7 @@ fun FocusScreen(navigator: Navigator) {
                 IconCircleButton(if (session.running) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, stringResource(if (session.running) R.string.action_pause else R.string.action_resume),
                     { if (session.running) container.focus.pause() else container.focus.resume() }, size = 56.dp, tint = c.teal)
                 if (session.isInterleaving) IconCircleButton(Icons.AutoMirrored.Rounded.ArrowForward, stringResource(R.string.action_switch), { container.focus.next() }, size = 56.dp)
-                GlowButton(stringResource(R.string.action_finish_log), onClick = { summary = container.focus.finish() }, icon = Icons.Rounded.Stop, modifier = Modifier.weight(1f))
+                GlowButton(stringResource(R.string.action_finish_log), onClick = { summary = container.focus.finish() }, icon = Icons.Rounded.Stop, modifier = Modifier.weight(1f).testTag("flow_finish"))
             }
         }
     }
@@ -215,17 +253,78 @@ fun FocusScreen(navigator: Navigator) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    val toLog = questTimes.keys.toList()
+                TextButton(modifier = Modifier.testTag("flow_log"), onClick = {
+                    val chosen = questTimes.keys.associateWith { tiers[it] ?: Tier.NORMAL }
                     summary = null
-                    scope.launch {
-                        for (qid in toLog) container.complete(qid, tiers[qid] ?: Tier.NORMAL, fin.amounts[qid]?.takeIf { it > 0 }, (fin.questMs[qid] ?: 0) / 1000, LogSource.FOCUS, force = true)
-                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) { navigator.back() }
+                    // App scope: logging must finish even if this screen goes away.
+                    container.appScope.launch {
+                        val report = container.finishFocus(fin, chosen)
+                        // Navigation must happen on the main thread; the reward screen opens from the app shell.
+                        if (report == null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) { navigator.back() }
                     }
                 }) { Text(stringResource(R.string.action_log)) }
             },
             dismissButton = { TextButton(onClick = { summary = null; navigator.back() }) { Text(stringResource(R.string.action_discard)) } },
         )
+    }
+}
+
+/** The Flow clock: accumulated time by default, a chosen time frame, or no numbers at all. */
+@Composable
+private fun FlowClock(mode: FlowTimerMode, minutes: Int, totalMs: Long, running: Boolean, color: Color) {
+    val c = Rt.colors
+    val pulse = if (Rt.prefs.animations && running) {
+        rememberInfiniteTransition(label = "breath").animateFloat(0.55f, 1f, infiniteRepeatable(tween(4000), RepeatMode.Reverse), label = "breathT").value
+    } else {
+        0.8f
+    }
+    Box(Modifier.fillMaxWidth().height(220.dp).testTag("flow_clock"), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(210.dp)) {
+            val r = size.minDimension / 2
+            drawCircle(Brush.radialGradient(listOf(color.copy(alpha = 0.24f * pulse * c.glow + 0.04f), Color.Transparent), center, r), r, center)
+            drawCircle(color.copy(alpha = 0.35f * pulse), r * 0.86f, center, style = Stroke(1.5.dp.toPx()))
+            if (mode == FlowTimerMode.REMAINING) {
+                val frac = (totalMs / (minutes * 60_000f)).coerceIn(0f, 1f)
+                drawArc(color, -90f, 360f * frac, false, androidx.compose.ui.geometry.Offset(center.x - r * 0.86f, center.y - r * 0.86f), androidx.compose.ui.geometry.Size(r * 1.72f, r * 1.72f), style = Stroke(5.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            when (mode) {
+                FlowTimerMode.ELAPSED -> {
+                    Text(formatClock(totalMs), style = MaterialTheme.typography.displayMedium, color = c.textPrimary)
+                    Text(stringResource(R.string.flow_elapsed_label), style = MaterialTheme.typography.labelMedium, color = c.textSecondary, textAlign = TextAlign.Center)
+                }
+                FlowTimerMode.REMAINING -> {
+                    val left = (minutes * 60_000L - totalMs).coerceAtLeast(0)
+                    Text(formatClock(left), style = MaterialTheme.typography.displayMedium, color = c.textPrimary)
+                    Text(
+                        stringResource(if (left == 0L) R.string.flow_time_up else R.string.flow_remaining_label),
+                        style = MaterialTheme.typography.labelMedium, color = c.textSecondary, textAlign = TextAlign.Center, modifier = Modifier.width(170.dp),
+                    )
+                }
+                FlowTimerMode.HIDDEN -> Text(stringResource(R.string.flow_hidden_label), style = MaterialTheme.typography.titleMedium, color = c.textSecondary, textAlign = TextAlign.Center, modifier = Modifier.width(160.dp))
+            }
+            if (!running) Text(stringResource(R.string.flow_paused), style = MaterialTheme.typography.labelSmall, color = c.gold)
+        }
+    }
+}
+
+@Composable
+private fun TimerModeMenu(mode: FlowTimerMode, minutes: Int, onChange: (FlowTimerMode, Int) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconCircleButton(Icons.Rounded.Schedule, stringResource(R.string.flow_clock_mode), { open = true }, size = 40.dp, filled = false)
+        DropdownMenu(open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(text = { Text(stringResource(R.string.flow_mode_elapsed)) }, onClick = { open = false; onChange(FlowTimerMode.ELAPSED, minutes) }, trailingIcon = { if (mode == FlowTimerMode.ELAPSED) Icon(Icons.Rounded.Check, null) })
+            listOf(10, 25, 45, 60).forEach { m ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.flow_mode_remaining, m)) },
+                    onClick = { open = false; onChange(FlowTimerMode.REMAINING, m) },
+                    trailingIcon = { if (mode == FlowTimerMode.REMAINING && minutes == m) Icon(Icons.Rounded.Check, null) },
+                )
+            }
+            DropdownMenuItem(text = { Text(stringResource(R.string.flow_mode_hidden)) }, onClick = { open = false; onChange(FlowTimerMode.HIDDEN, minutes) }, trailingIcon = { if (mode == FlowTimerMode.HIDDEN) Icon(Icons.Rounded.Check, null) })
+        }
     }
 }
 

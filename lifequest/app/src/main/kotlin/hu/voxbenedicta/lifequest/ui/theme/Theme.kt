@@ -121,7 +121,8 @@ fun LifeQuestTheme(
     settings: AppSettings = AppSettings(),
     content: @Composable () -> Unit,
 ) {
-    val colors = if (isAppDark(settings.themeMode)) DarkRtColors else LightRtColors
+    val theme = hu.voxbenedicta.lifequest.domain.engage.Unlockable.parse(hu.voxbenedicta.lifequest.domain.engage.UnlockKind.THEME, settings.themeKey)
+    val colors = (if (isAppDark(settings.themeMode)) DarkRtColors else LightRtColors).withWorldTheme(theme)
     val density = LocalDensity.current
     val scaled = Density(density.density, density.fontScale * settings.textScale)
     val prefs = UiPrefs(

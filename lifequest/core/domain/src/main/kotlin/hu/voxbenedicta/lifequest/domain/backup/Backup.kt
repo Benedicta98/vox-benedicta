@@ -29,12 +29,28 @@ data class BackupFile(
     val customAchievements: List<CustomAchB> = emptyList(),
     val dayStates: List<DayStateB> = emptyList(),
     val settings: AppSettings? = null,
+    // ---- version 2 ----
+    val journals: List<JournalB> = emptyList(),
+    val reflections: List<ReflectionB> = emptyList(),
+    val experiences: List<ExperienceB> = emptyList(),
+    val feedback: List<FeedbackB> = emptyList(),
 ) {
     companion object {
         const val FORMAT = "lifequest-backup"
-        const val VERSION = 1
+        const val VERSION = 2
     }
 }
+
+@Serializable data class JournalB(val targetType: String, val targetId: Long, val why: String = "", val love: String = "", val experience: String = "", val updatedAt: Long = 0)
+@Serializable data class ReflectionB(
+    val id: Long, val timestamp: Long, val epochDay: Long, val questId: Long? = null, val projectId: Long? = null, val sessionStartedAt: Long = 0,
+    val tags: String = "", val discovered: String = "", val feeling: String = "", val memorable: Boolean = false,
+)
+@Serializable data class ExperienceB(
+    val id: Long, val kind: String, val epochDay: Long, val title: String, val people: String = "", val note: String = "",
+    val branchId: Long? = null, val projectId: Long? = null, val createdAt: Long = 0,
+)
+@Serializable data class FeedbackB(val id: Long, val type: String, val questId: Long? = null, val action: String, val timestamp: Long)
 
 @Serializable data class ProfileB(val name: String = "", val avatarBase64: String? = null, val avatarHue: Float = 42f, val createdAt: Long = 0)
 @Serializable data class BranchB(val id: Long, val name: String, val description: String = "", val iconKey: String, val hue: Float, val template: String? = null, val sortOrder: Int = 0, val archived: Boolean = false, val createdAt: Long = 0)
@@ -46,6 +62,7 @@ data class BackupFile(
     val frequency: Frequency = Frequency(), val deadlineEpochDay: Long? = null, val difficulty: Int = 2, val archived: Boolean = false,
     val sortOrder: Int = 0, val createdAt: Long = 0, val updatedAt: Long = 0, val timeOfDay: String = "ANY", val reminderMinuteOfDay: Int? = null,
     val triggerText: String = "", val anchorQuestId: Long? = null, val rewardText: String = "", val note: String = "", val stage: String = "NEW",
+    val favorite: Boolean = false,
 )
 @Serializable data class ProjectB(
     val id: Long, val title: String, val description: String = "", val branchId: Long? = null, val iconKey: String = "flag",
@@ -57,7 +74,7 @@ data class BackupFile(
     val id: Long, val timestamp: Long, val epochDay: Long, val source: String, val title: String, val questId: Long? = null,
     val projectId: Long? = null, val branchId: Long? = null, val subskillId: Long? = null, val tier: String? = null, val amount: Double? = null,
     val unit: String = "NONE", val durationSeconds: Long = 0, val xp: Int, val breakdown: List<XpPart> = emptyList(), val note: String = "",
-    val externalId: String? = null, val comeback: Boolean = false,
+    val externalId: String? = null, val comeback: Boolean = false, val origin: String = "SELF",
 )
 @Serializable data class UnlockedB(val key: String, val unlockedAt: Long)
 @Serializable data class CustomAchB(val id: Long, val title: String, val description: String = "", val iconKey: String = "trophy", val rarity: String = "RARE", val metric: String, val target: Int, val refId: Long? = null, val manualDoneAt: Long? = null, val createdAt: Long = 0)
@@ -107,5 +124,9 @@ object BackupCodec {
             if (l.externalId != null && !ext.add(l.externalId)) throw BackupFormatException("Duplicate external activity ${l.externalId}")
             if (l.questId != null && l.questId !in quests) throw BackupFormatException("Log ${l.id} refers to a missing quest")
         }
+        unique(f.reflections, { it.id }, "reflection")
+        unique(f.experiences, { it.id }, "experience")
+        val journalKeys = HashSet<String>()
+        for (j in f.journals) if (!journalKeys.add("${j.targetType}:${j.targetId}")) throw BackupFormatException("Duplicate journal ${j.targetType}:${j.targetId}")
     }
 }

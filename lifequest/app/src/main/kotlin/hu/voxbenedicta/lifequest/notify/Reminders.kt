@@ -37,6 +37,8 @@ object Reminders {
     private const val KIND_HABIT = "habit"
     private const val KIND_DAILY = "daily"
     private const val DAILY_REQUEST = 1_000_000
+    private const val KEY_SENT = "notif.sent"
+    const val EXTRA_FROM_NOTIFICATION = "from_notification"
 
     fun channels(context: Context) {
         if (Build.VERSION.SDK_INT < 26) return
@@ -64,7 +66,7 @@ object Reminders {
                 schedule(am, pending(context, q.id.toInt(), KIND_HABIT, q.id), q.reminderMinuteOfDay!!)
             }
         }
-        if (n.dailyNudge || n.activeQuestNudge || n.milestoneNudge) schedule(am, pending(context, DAILY_REQUEST, KIND_DAILY, 0), n.dailyNudgeMinute)
+        if (n.anyInvitation) schedule(am, pending(context, DAILY_REQUEST, KIND_DAILY, 0), n.dailyNudgeMinute)
     }
 
     private fun schedule(am: AlarmManager, pi: PendingIntent, minuteOfDay: Int) {
@@ -87,29 +89,41 @@ object Reminders {
         val c = app.container
         val n = c.settings.current.notifications
         val ctx = LocaleHelper.wrap(context)
+        val nowTime = java.time.LocalTime.now()
+        val minute = nowTime.hour * 60 + nowTime.minute
         runBlocking {
             val state = c.state.first { it.loaded }
             when (intent.getStringExtra(EXTRA_KIND)) {
                 KIND_HABIT -> {
                     val q = c.repo.quest(intent.getLongExtra(EXTRA_QUEST, 0)) ?: return@runBlocking
-                    if (n.enabled && n.habitReminders && !q.archived && state.completions(q.id).today == 0) {
+                    if (InvitationRules.habitAllowed(minute, n) && !q.archived && state.completions(q.id).today == 0) {
                         post(context, q.id.toInt(), CH_HABITS, q.title, ctx.getString(R.string.notif_habit_text, q.triggerText.ifBlank { ctx.getString(R.string.notif_habit_default) }))
                     }
                 }
-                KIND_DAILY -> if (n.enabled) {
+                KIND_DAILY -> if (InvitationRules.allowed(InvitationRules.decode(c.settings.getString(KEY_SENT)), System.currentTimeMillis(), minute, n)) {
                     val nearMilestone = state.quests.filter { it.isHabit && !it.archived }.firstOrNull { q ->
                         val count = state.completions(q.id).total
                         val next = HabitMilestones.next(count)
                         next != null && next - count == 1 && count > 0
                     }
                     val activeProject = state.projects.firstOrNull { it.status == ProjectStatus.ACTIVE }
-                    val (title, text) = when {
-                        n.milestoneNudge && nearMilestone != null -> ctx.getString(R.string.notif_milestone_title) to ctx.getString(R.string.notif_milestone_text, nearMilestone.title)
-                        n.activeQuestNudge && activeProject != null -> ctx.getString(R.string.notif_active_title) to ctx.getString(R.string.notif_active_text, activeProject.title)
-                        n.dailyNudge -> ctx.getString(R.string.notif_daily_title) to ctx.getString(R.string.notif_daily_text)
-                        else -> null to null
+                    val idea = if (n.discoveryNudge) hu.voxbenedicta.lifequest.domain.engage.LifeDiscovery.surprise(
+                        state.quests, state.completions, state.branches, state.projects, state.lastBranchDay, state.today, System.currentTimeMillis(),
+                    ) else null
+                    val ideaQuest = idea?.let { state.questById[it.questId] }
+                    // Rotate the kinds of invitation so they stay varied and surprising.
+                    val options = listOfNotNull(
+                        if (n.milestoneNudge && nearMilestone != null) ctx.getString(R.string.notif_milestone_title) to ctx.getString(R.string.notif_milestone_text, nearMilestone.title) else null,
+                        if (n.activeQuestNudge && activeProject != null) ctx.getString(R.string.notif_active_title) to ctx.getString(R.string.notif_active_text, activeProject.title) else null,
+                        if (ideaQuest != null) ctx.getString(R.string.notif_discovery_title) to ctx.getString(R.string.notif_discovery_text, ideaQuest.title) else null,
+                        if (n.dailyNudge) ctx.getString(R.string.notif_daily_title) to ctx.getString(R.string.notif_daily_text) else null,
+                    )
+                    val pick = options.getOrNull(Math.floorMod(state.today.toEpochDay(), options.size.coerceAtLeast(1).toLong()).toInt())
+                    if (pick != null && state.todayLogs.isEmpty()) {
+                        post(context, DAILY_REQUEST, CH_NUDGES, pick.first, pick.second)
+                        val now = System.currentTimeMillis()
+                        c.settings.putString(KEY_SENT, InvitationRules.encode(InvitationRules.decode(c.settings.getString(KEY_SENT)) + now, now))
                     }
-                    if (title != null && text != null && state.todayLogs.isEmpty()) post(context, DAILY_REQUEST, CH_NUDGES, title, text)
                 }
             }
             reschedule(context, c)
@@ -118,7 +132,10 @@ object Reminders {
 
     private fun post(context: Context, id: Int, channel: String, title: String, text: String) {
         if (!canPost(context)) return
-        val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val open = PendingIntent.getActivity(
+            context, 0, Intent(context, MainActivity::class.java).putExtra(EXTRA_FROM_NOTIFICATION, true),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
         val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)

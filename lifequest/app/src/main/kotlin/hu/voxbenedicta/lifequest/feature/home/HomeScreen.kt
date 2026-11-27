@@ -31,6 +31,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CollectionsBookmark
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -59,6 +62,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -113,6 +117,14 @@ fun HomeScreen(navigator: Navigator) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var showWhatNow by rememberSaveable { mutableStateOf(false) }
     var showQuickLog by rememberSaveable { mutableStateOf(false) }
+    val engage by container.engageState.collectAsStateWithLifecycle()
+    val dayCtx by container.dayContext.collectAsStateWithLifecycle()
+    val memories by container.memories.collectAsStateWithLifecycle()
+    val completer = hu.voxbenedicta.lifequest.navigation.LocalCompleter.current
+    val todayDay = state.today.toEpochDay()
+    val memory = remember(memories, todayDay, state.settings.memoriesEnabled) {
+        if (state.settings.memoriesEnabled) hu.voxbenedicta.lifequest.domain.engage.LifeMemories.pickForToday(memories, todayDay) else null
+    }
 
     val available = remember(state) {
         state.quests.filter { q -> !q.archived && (q.projectId == null || state.projects.any { p -> p.id == q.projectId && p.status == ProjectStatus.ACTIVE }) }
@@ -122,15 +134,26 @@ fun HomeScreen(navigator: Navigator) {
             .map { it.first }
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("home_list"), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { CharacterHeader(state, onProfile = navigator::profile, onSettings = navigator::settings) }
+        if (state.loaded && state.quests.isNotEmpty()) {
+            item { DayPrompt(todayDay, dayCtx.minutes.takeIf { dayCtx.epochDay == todayDay }, onMinutes = container::setMinutes, modifier = Modifier.padding(horizontal = 16.dp)) }
+        }
         item { DayStateRow(state.dayState?.state, onSelect = { s -> scope.launch { container.repo.setDayState(s) } }, modifier = Modifier.padding(horizontal = 16.dp)) }
+        if (engage.recommendations.isNotEmpty()) {
+            item { SectionHeader(stringResource(R.string.for_you_title), eyebrow = stringResource(R.string.for_you_eyebrow), modifier = Modifier.padding(horizontal = 20.dp)) }
+            item { RecommendationRow(engage.recommendations, state, state.settings.showRecReasons, container, completer, navigator) }
+        }
         item {
             hu.voxbenedicta.lifequest.ui.components.AdaptiveRow(Modifier.padding(horizontal = 16.dp).fillMaxWidth(), spacing = 10.dp) {
                 GlowButton(stringResource(R.string.what_now), onClick = { showWhatNow = true }, icon = Icons.Rounded.TipsAndUpdates)
                 GhostButton(stringResource(R.string.quick_log), onClick = { showQuickLog = true }, icon = Icons.Rounded.Bolt)
             }
         }
+        if (state.loaded && state.quests.isNotEmpty()) {
+            item { SurpriseRow(navigator, Modifier.padding(horizontal = 16.dp)) }
+        }
+        memory?.let { m -> item(key = "memory") { MemoryCard(m, state, Modifier.padding(horizontal = 16.dp), onOpen = navigator::memories) } }
         if (state.loaded && state.quests.isEmpty() && state.logs.isEmpty()) {
             item {
                 EmptyState(Icons.Rounded.Explore, stringResource(R.string.home_empty_title), stringResource(R.string.home_empty_text), Modifier.padding(horizontal = 16.dp)) {
@@ -148,6 +171,9 @@ fun HomeScreen(navigator: Navigator) {
         }
         item { AdventureMap(state, onBranch = navigator::branch, modifier = Modifier.padding(horizontal = 16.dp)) }
         item { TodayRow(state, Modifier.padding(horizontal = 16.dp)) }
+        engage.anticipation?.takeIf { state.logs.isNotEmpty() }?.let { a ->
+            item(key = "anticipation") { AnticipationCard(a, state, Modifier.padding(horizontal = 16.dp).testTag("anticipation_card"), onTrophies = { navigator.topLevel(hu.voxbenedicta.lifequest.navigation.Routes.TROPHIES) }) }
+        }
         if (available.isNotEmpty()) {
             item {
                 SectionHeader(stringResource(R.string.available_quests), eyebrow = stringResource(R.string.available_eyebrow), modifier = Modifier.padding(horizontal = 20.dp)) {
@@ -176,6 +202,17 @@ fun HomeScreen(navigator: Navigator) {
                             }
                         }
                     }
+                }
+            }
+        }
+        if (state.logs.isNotEmpty()) {
+            item(key = "world") { WorldPreviewCard(state, Modifier.padding(horizontal = 16.dp), onOpen = navigator::world) }
+            item(key = "links") {
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GhostButton(stringResource(R.string.collection_title), onClick = navigator::collection, icon = androidx.compose.material.icons.Icons.Rounded.CollectionsBookmark, compact = true)
+                    GhostButton(stringResource(R.string.my_journal_title), onClick = navigator::myJournal, icon = Icons.AutoMirrored.Rounded.MenuBook, compact = true)
+                    GhostButton(stringResource(R.string.experiences_title), onClick = navigator::experiences, icon = Icons.Rounded.Groups, compact = true)
                 }
             }
         }

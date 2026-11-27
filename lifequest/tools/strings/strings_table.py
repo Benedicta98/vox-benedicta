@@ -248,3 +248,9 @@ A = {
     ["Újra úton vagy!", "Folytatódik a kaland.", "A következő fejezet elkezdődött.", "Újabb lépés megtéve.", "Üdv újra a küldetésben!"],
 ),
 }
+
+# ---- 2.0: motivation engine ----
+from strings_v2 import S2, P2, OVERRIDES  # noqa: E402
+S.update(S2)
+S.update(OVERRIDES)
+P.update(P2)

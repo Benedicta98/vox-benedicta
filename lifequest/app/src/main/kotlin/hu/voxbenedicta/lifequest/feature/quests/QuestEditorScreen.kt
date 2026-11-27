@@ -318,8 +318,8 @@ fun QuestEditorScreen(questId: Long?, initialKind: QuestKind?, projectId: Long?,
 }
 
 @Composable
-fun Section(title: String, accent: androidx.compose.ui.graphics.Color, content: @Composable () -> Unit) {
-    LayeredCard(Modifier.fillMaxWidth(), accent = accent, elevation = 4.dp) {
+fun Section(title: String, accent: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    LayeredCard(modifier.fillMaxWidth(), accent = accent, elevation = 4.dp) {
         Text(title.uppercase(), style = EyebrowStyle, color = accent)
         Spacer(Modifier.height(8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }

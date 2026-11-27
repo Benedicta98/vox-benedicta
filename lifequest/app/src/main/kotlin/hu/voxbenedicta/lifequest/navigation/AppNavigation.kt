@@ -83,6 +83,15 @@ import hu.voxbenedicta.lifequest.LocalAppContainer
 import hu.voxbenedicta.lifequest.R
 import hu.voxbenedicta.lifequest.data.repo.LogOutcome
 import hu.voxbenedicta.lifequest.domain.model.LogSource
+import hu.voxbenedicta.lifequest.domain.engage.SessionOrigin
+import hu.voxbenedicta.lifequest.feature.engage.AnalyticsScreen
+import hu.voxbenedicta.lifequest.feature.engage.CollectionScreen
+import hu.voxbenedicta.lifequest.feature.engage.DiscoveryScreen
+import hu.voxbenedicta.lifequest.feature.engage.ExperiencesScreen
+import hu.voxbenedicta.lifequest.feature.engage.MemoriesScreen
+import hu.voxbenedicta.lifequest.feature.engage.MyJournalScreen
+import hu.voxbenedicta.lifequest.feature.engage.SessionRewardScreen
+import hu.voxbenedicta.lifequest.feature.engage.WorldScreen
 import hu.voxbenedicta.lifequest.domain.model.QuestKind
 import hu.voxbenedicta.lifequest.domain.model.Tier
 import hu.voxbenedicta.lifequest.domain.quest.DuplicateGuard
@@ -126,6 +135,15 @@ object Routes {
     const val PROFILE = "profile"
     const val SETTINGS = "settings"
     const val JOURNAL = "journal"
+    // 2.0
+    const val REWARD = "reward"
+    const val DISCOVERY = "discovery?surprise={surprise}"
+    const val WORLD = "world"
+    const val MY_JOURNAL = "myjournal"
+    const val EXPERIENCES = "experiences"
+    const val COLLECTION = "collection"
+    const val MEMORIES = "memories"
+    const val ANALYTICS = "analytics"
 }
 
 enum class TopLevel(val route: String, @param:StringRes val label: Int, val icon: ImageVector) {
@@ -149,6 +167,27 @@ class Navigator(private val nav: NavHostController) {
     fun profile() = nav.navigate(Routes.PROFILE)
     fun settings() = nav.navigate(Routes.SETTINGS)
     fun journal() = nav.navigate(Routes.JOURNAL)
+    /** Starts Flow mode (the focus timer) for a quest and opens it. */
+    fun flow(container: AppContainer, questId: Long, tier: Tier, origin: SessionOrigin = SessionOrigin.SELF) {
+        container.startFocus(questId, tier, origin)
+        focus()
+    }
+    fun reward() = nav.navigate(Routes.REWARD) {
+        popUpTo(Routes.FOCUS) { inclusive = true }
+        launchSingleTop = true
+    }
+    fun discovery(surprise: Boolean = false) = nav.navigate("discovery?surprise=$surprise")
+    fun world() = nav.navigate(Routes.WORLD)
+    fun myJournal() = nav.navigate(Routes.MY_JOURNAL)
+    fun experiences() = nav.navigate(Routes.EXPERIENCES)
+    fun collection() = nav.navigate(Routes.COLLECTION)
+    fun memories() = nav.navigate(Routes.MEMORIES)
+    fun analytics() = nav.navigate(Routes.ANALYTICS)
+    /** Leaves the reward screen for [route]. */
+    fun afterReward(route: String = Routes.HOME) = nav.navigate(route) {
+        popUpTo(nav.graph.findStartDestination().id) { saveState = route != Routes.HOME }
+        launchSingleTop = true
+    }
     fun topLevel(route: String) = nav.navigate(route) {
         popUpTo(nav.graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
@@ -161,16 +200,16 @@ class Navigator(private val nav: NavHostController) {
  * confirmation dialog for the whole app.
  */
 class Completer(private val container: AppContainer, private val scope: CoroutineScope) {
-    data class Pending(val questId: Long, val tier: Tier, val amount: Double?, val seconds: Long, val source: LogSource, val verdict: DuplicateGuard.Verdict)
+    data class Pending(val questId: Long, val tier: Tier, val amount: Double?, val seconds: Long, val source: LogSource, val verdict: DuplicateGuard.Verdict, val origin: SessionOrigin = SessionOrigin.SELF)
 
     var pending by mutableStateOf<Pending?>(null)
         private set
     var blocked by mutableStateOf(false)
 
-    fun complete(questId: Long, tier: Tier, amount: Double? = null, seconds: Long = 0, source: LogSource = LogSource.QUEST) {
+    fun complete(questId: Long, tier: Tier, amount: Double? = null, seconds: Long = 0, source: LogSource = LogSource.QUEST, origin: SessionOrigin = SessionOrigin.SELF) {
         scope.launch {
-            when (val o = container.complete(questId, tier, amount, seconds, source)) {
-                is LogOutcome.NeedsConfirmation -> pending = Pending(questId, tier, amount, seconds, source, o.verdict)
+            when (val o = container.complete(questId, tier, amount, seconds, source, origin = origin)) {
+                is LogOutcome.NeedsConfirmation -> pending = Pending(questId, tier, amount, seconds, source, o.verdict, origin)
                 LogOutcome.Blocked -> blocked = true
                 is LogOutcome.Logged -> {}
             }
@@ -180,7 +219,7 @@ class Completer(private val container: AppContainer, private val scope: Coroutin
     fun confirm() {
         val p = pending ?: return
         pending = null
-        scope.launch { container.complete(p.questId, p.tier, p.amount, p.seconds, p.source, force = true) }
+        scope.launch { container.complete(p.questId, p.tier, p.amount, p.seconds, p.source, force = true, origin = p.origin) }
     }
 
     fun dismiss() { pending = null; blocked = false }
@@ -199,6 +238,10 @@ fun AppRoot() {
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
     val isTop = TopLevel.entries.any { it.route == route }
+    val report by container.pendingReport.collectAsStateWithLifecycle()
+    LaunchedEffect(report) {
+        if (report != null && nav.currentDestination?.route != Routes.REWARD) navigator.reward()
+    }
 
     CompositionLocalProvider(LocalCompleter provides completer) {
         GameBackground {
@@ -212,7 +255,7 @@ fun AppRoot() {
                         contentWindowInsets = WindowInsets(0, 0, 0, 0),
                         bottomBar = {
                             Column {
-                                AnimatedVisibility(focus != null && route != Routes.FOCUS, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+                                AnimatedVisibility(focus != null && route != Routes.FOCUS && route != Routes.REWARD, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
                                     FocusBar(onOpen = navigator::focus, modifier = if (isTop && !wide) Modifier else Modifier.navigationBarsPadding())
                                 }
                                 if (isTop && !wide) BottomBar(route, navigator)
@@ -263,6 +306,16 @@ fun AppRoot() {
                             composable(Routes.PROFILE) { ProfileScreen(navigator) }
                             composable(Routes.SETTINGS) { SettingsScreen(navigator) }
                             composable(Routes.JOURNAL) { JournalScreen(navigator) }
+                            composable(Routes.REWARD) { SessionRewardScreen(navigator) }
+                            composable(Routes.DISCOVERY, listOf(navArgument("surprise") { type = NavType.BoolType; defaultValue = false })) {
+                                DiscoveryScreen(navigator, surpriseOnOpen = it.arguments?.getBoolean("surprise") ?: false)
+                            }
+                            composable(Routes.WORLD) { WorldScreen(navigator) }
+                            composable(Routes.MY_JOURNAL) { MyJournalScreen(navigator) }
+                            composable(Routes.EXPERIENCES) { ExperiencesScreen(navigator) }
+                            composable(Routes.COLLECTION) { CollectionScreen(navigator) }
+                            composable(Routes.MEMORIES) { MemoriesScreen(navigator) }
+                            composable(Routes.ANALYTICS) { AnalyticsScreen(navigator) }
                         }
                     }
                 }
@@ -402,7 +455,7 @@ private fun FocusBar(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     }
     val quest = session.currentQuestId?.let { state.questById[it] }
     Row(
-        modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(20.dp))
+        modifier.fillMaxWidth().testTag("focus_bar").padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(20.dp))
             .background(Brush.horizontalGradient(listOf(c.teal.copy(alpha = 0.22f), c.surfaceHighest)))
             .border(1.dp, c.teal.copy(alpha = 0.5f), RoundedCornerShape(20.dp)).clickable(onClick = onOpen).padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

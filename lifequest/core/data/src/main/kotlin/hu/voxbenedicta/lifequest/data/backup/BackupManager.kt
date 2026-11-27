@@ -16,6 +16,15 @@ import hu.voxbenedicta.lifequest.domain.backup.BackupFile
 import hu.voxbenedicta.lifequest.domain.backup.BranchB
 import hu.voxbenedicta.lifequest.domain.backup.CustomAchB
 import hu.voxbenedicta.lifequest.domain.backup.DayStateB
+import hu.voxbenedicta.lifequest.domain.backup.ExperienceB
+import hu.voxbenedicta.lifequest.domain.backup.FeedbackB
+import hu.voxbenedicta.lifequest.domain.backup.JournalB
+import hu.voxbenedicta.lifequest.domain.backup.ReflectionB
+import hu.voxbenedicta.lifequest.data.db.ExperienceEntity
+import hu.voxbenedicta.lifequest.data.db.JournalEntity
+import hu.voxbenedicta.lifequest.data.db.RecFeedbackEntity
+import hu.voxbenedicta.lifequest.data.db.ReflectionEntity
+import hu.voxbenedicta.lifequest.domain.engage.SessionOrigin
 import hu.voxbenedicta.lifequest.domain.backup.LogB
 import hu.voxbenedicta.lifequest.domain.backup.MilestoneB
 import hu.voxbenedicta.lifequest.domain.backup.ProfileB
@@ -79,6 +88,7 @@ class BackupManager(
                     q.id, q.title, q.description, q.kind.name, q.branchId, q.subskillId, q.projectId, q.iconKey, q.xpReward, q.estimatedMinutes,
                     q.unit.name, q.customUnit, q.tiers, q.xpPerUnit, q.frequency, q.deadlineEpochDay, q.difficulty, q.archived, q.sortOrder,
                     q.createdAt, q.updatedAt, q.timeOfDay.name, q.reminderMinuteOfDay, q.triggerText, q.anchorQuestId, q.rewardText, q.note, q.stage.name,
+                    q.favorite,
                 )
             },
             projects = db.projects().all().map { p ->
@@ -91,13 +101,17 @@ class BackupManager(
             logs = db.logs().all().map { it.toDomain() }.map { l ->
                 LogB(
                     l.id, l.timestamp, l.epochDay, l.source.name, l.title, l.questId, l.projectId, l.branchId, l.subskillId, l.tier?.name,
-                    l.amount, l.unit.name, l.durationSeconds, l.xp, l.breakdown, l.note, l.externalId, l.comeback,
+                    l.amount, l.unit.name, l.durationSeconds, l.xp, l.breakdown, l.note, l.externalId, l.comeback, l.origin.name,
                 )
             },
             achievements = db.meta().unlocked().map { UnlockedB(it.key, it.unlockedAt) },
             customAchievements = db.meta().custom().map { CustomAchB(it.id, it.title, it.description, it.iconKey, it.rarity, it.metric, it.target, it.refId, it.manualDoneAt, it.createdAt) },
             dayStates = db.meta().dayStates().map { DayStateB(it.epochDay, it.state, it.customText) },
             settings = settings.current,
+            journals = db.engage().journals().map { JournalB(it.targetType, it.targetId, it.why, it.love, it.experience, it.updatedAt) },
+            reflections = db.engage().reflections().map { ReflectionB(it.id, it.timestamp, it.epochDay, it.questId, it.projectId, it.sessionStartedAt, it.tags, it.discovered, it.feeling, it.memorable) },
+            experiences = db.engage().experiences().map { ExperienceB(it.id, it.kind, it.epochDay, it.title, it.people, it.note, it.branchId, it.projectId, it.createdAt) },
+            feedback = db.engage().feedback().map { FeedbackB(it.id, it.type, it.questId, it.action, it.timestamp) },
         )
     }
 
@@ -118,6 +132,7 @@ class BackupManager(
         withContext(Dispatchers.IO) {
             db.withTransaction {
                 db.meta().deleteAllUnlocked(); db.meta().deleteAllCustom(); db.meta().deleteAllDayStates()
+                db.engage().deleteAllJournals(); db.engage().deleteAllReflections(); db.engage().deleteAllExperiences(); db.engage().deleteAllFeedback()
                 db.logs().deleteAll(); db.quests().deleteAll(); db.projects().deleteAll(); db.branches().deleteAll()
 
                 db.branches().insertAll(f.branches.map {
@@ -136,14 +151,14 @@ class BackupManager(
                         q.id, q.title, q.description, parseEnum(q.kind, QuestKind.REPEATING), q.branchId, q.subskillId, q.projectId, q.iconKey, q.xpReward,
                         q.estimatedMinutes, parseEnum(q.unit, QuantityUnit.NONE), q.customUnit, q.tiers, q.xpPerUnit, q.frequency, q.deadlineEpochDay,
                         q.difficulty, q.archived, q.sortOrder, q.createdAt, q.updatedAt, parseEnum(q.timeOfDay, TimeOfDay.ANY), q.reminderMinuteOfDay,
-                        q.triggerText, q.anchorQuestId, q.rewardText, q.note, parseEnum(q.stage, HabitStage.NEW),
+                        q.triggerText, q.anchorQuestId, q.rewardText, q.note, parseEnum(q.stage, HabitStage.NEW), q.favorite,
                     ).toEntity()
                 })
                 db.logs().insertAll(f.logs.map { l ->
                     ActivityLog(
                         l.id, l.timestamp, l.epochDay, parseEnum(l.source, LogSource.QUEST), l.title, l.questId, l.projectId, l.branchId, l.subskillId,
                         l.tier?.let { t -> Tier.entries.firstOrNull { it.name == t } }, l.amount, parseEnum(l.unit, QuantityUnit.NONE), l.durationSeconds,
-                        l.xp, l.breakdown, l.note, l.externalId, l.comeback,
+                        l.xp, l.breakdown, l.note, l.externalId, l.comeback, SessionOrigin.parse(l.origin),
                     ).toEntity()
                 })
                 db.meta().insertUnlocked(f.achievements.map { UnlockedEntity(it.key, it.unlockedAt, null) })
@@ -151,6 +166,10 @@ class BackupManager(
                     CustomAchievement(it.id, it.title, it.description, it.iconKey, parseEnum(it.rarity, Rarity.RARE), parseEnum(it.metric, CustomMetric.MANUAL), it.target, it.refId, it.manualDoneAt, it.createdAt).toEntity()
                 })
                 db.meta().insertAllDayStates(f.dayStates.map { DayStateEntity(it.epochDay, it.state, it.customText) })
+                db.engage().insertAllJournals(f.journals.map { JournalEntity(it.targetType, it.targetId, it.why, it.love, it.experience, it.updatedAt) })
+                db.engage().insertAllReflections(f.reflections.map { ReflectionEntity(it.id, it.timestamp, it.epochDay, it.questId, it.projectId, it.sessionStartedAt, it.tags, it.discovered, it.feeling, it.memorable) })
+                db.engage().insertAllExperiences(f.experiences.map { ExperienceEntity(it.id, it.kind, it.epochDay, it.title, it.people, it.note, it.branchId, it.projectId, it.createdAt) })
+                db.engage().insertAllFeedback(f.feedback.map { RecFeedbackEntity(it.id, it.type, it.questId, it.action, it.timestamp) })
                 val p = f.profile
                 db.meta().upsertProfile(ProfileEntity(1, p?.name ?: "", images.writeBase64(p?.avatarBase64), p?.avatarHue ?: 42f, p?.createdAt ?: time.now()))
             }
@@ -214,6 +233,15 @@ class BackupManager(
             p.id to ProjectLogic.progress(p, quests.filter { it.projectId == p.id }, milestones.filter { it.projectId == p.id }, comp, logs.filter { it.projectId == p.id }).percent
         }
         out.bufferedWriter(Charsets.UTF_8).use { it.write(CsvExporter.projects(projects, percent, names)) }
+    }
+
+    suspend fun exportJournalCsv(out: OutputStream) = withContext(Dispatchers.IO) {
+        val quests = db.quests().all().associate { it.id to it.title }
+        val projects = db.projects().all().associate { it.id to it.title }
+        val e = db.engage()
+        out.bufferedWriter(Charsets.UTF_8).use {
+            it.write(CsvExporter.journal(e.journals().map { j -> j.toDomain() }, e.reflections().map { r -> r.toDomain() }, e.experiences().map { x -> x.toDomain() }, quests, projects, time.zone()))
+        }
     }
 
     companion object {

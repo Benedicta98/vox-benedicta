@@ -75,9 +75,10 @@ fun DetailTopBar(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             if (subtitle != null) {
-                FitText(subtitle.uppercase(), EyebrowStyle, c.gold, maxLines = 1, minScale = 0.8f)
+                FitText(subtitle.uppercase(), EyebrowStyle, c.gold, maxLines = 1, minScale = 0.7f)
             }
-            FitText(title, MaterialTheme.typography.titleLarge, c.textPrimary, maxLines = 2, minScale = 0.8f)
+            // Long single words (e.g. Hungarian compounds) shrink rather than break mid-word.
+            FitText(title, MaterialTheme.typography.titleLarge, c.textPrimary, maxLines = 2, minScale = 0.6f)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = actions)
     }

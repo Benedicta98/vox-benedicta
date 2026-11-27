@@ -1,5 +1,6 @@
 package hu.voxbenedicta.lifequest.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -61,6 +62,8 @@ data class QuestEntity(
     val rewardText: String,
     val note: String,
     val stage: String,
+    /** Schema 2: the user's own favourite mark. */
+    @ColumnInfo(defaultValue = "0") val favorite: Boolean = false,
 )
 
 @Entity(tableName = "projects")
@@ -120,6 +123,8 @@ data class LogEntity(
     val note: String,
     val externalId: String?,
     val comeback: Boolean,
+    /** Schema 2: how the activity was started (SessionOrigin name). */
+    @ColumnInfo(defaultValue = "'SELF'") val origin: String = "SELF",
 )
 
 @Entity(tableName = "unlocked_achievements", indices = [Index("sourceLogId")])
@@ -158,4 +163,54 @@ data class DayStateEntity(
     @PrimaryKey val epochDay: Long,
     val state: String,
     val customText: String,
+)
+
+/** Schema 2: the personal "why" journal of a quest or project. No foreign keys: kept simple and safe. */
+@Entity(tableName = "journals", primaryKeys = ["targetType", "targetId"])
+data class JournalEntity(
+    val targetType: String,
+    val targetId: Long,
+    val why: String,
+    val love: String,
+    val experience: String,
+    val updatedAt: Long,
+)
+
+/** Schema 2: optional reflections after an activity. */
+@Entity(tableName = "reflections", indices = [Index("epochDay"), Index("questId")])
+data class ReflectionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val timestamp: Long,
+    val epochDay: Long,
+    val questId: Long?,
+    val projectId: Long?,
+    val sessionStartedAt: Long,
+    val tags: String,
+    val discovered: String,
+    val feeling: String,
+    val memorable: Boolean,
+)
+
+/** Schema 2: shared moments and life celebrations. */
+@Entity(tableName = "experiences", indices = [Index("epochDay")])
+data class ExperienceEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val kind: String,
+    val epochDay: Long,
+    val title: String,
+    val people: String,
+    val note: String,
+    val branchId: Long?,
+    val projectId: Long?,
+    val createdAt: Long,
+)
+
+/** Schema 2: accepted / set-aside suggestions (the recommender's only learning signal). */
+@Entity(tableName = "rec_feedback", indices = [Index("timestamp")])
+data class RecFeedbackEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val type: String,
+    val questId: Long?,
+    val action: String,
+    val timestamp: Long,
 )

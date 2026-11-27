@@ -5,6 +5,9 @@ import hu.voxbenedicta.lifequest.domain.backup.BackupFile
 import hu.voxbenedicta.lifequest.domain.backup.BranchB
 import hu.voxbenedicta.lifequest.domain.backup.CustomAchB
 import hu.voxbenedicta.lifequest.domain.backup.DayStateB
+import hu.voxbenedicta.lifequest.domain.backup.ExperienceB
+import hu.voxbenedicta.lifequest.domain.backup.JournalB
+import hu.voxbenedicta.lifequest.domain.backup.ReflectionB
 import hu.voxbenedicta.lifequest.domain.backup.LogB
 import hu.voxbenedicta.lifequest.domain.backup.MilestoneB
 import hu.voxbenedicta.lifequest.domain.backup.ProfileB
@@ -129,6 +132,8 @@ object DemoData {
         val logs = ArrayList<LogB>()
         var lid = 0L
         val lastDay = HashMap<Long, Long>()
+        // A separate generator, so the sample history itself stays the same as in 1.0.
+        val originRnd = Random(seed + 1)
         fun log(questId: Long, day: Long, hour: Int, tier: Tier, amount: Double? = null) {
             val qq = byId.getValue(questId)
             val a = amount ?: qq.tiers.of(tier).amount
@@ -139,6 +144,7 @@ object DemoData {
                 ++lid, millis(day, hour, rnd.nextInt(60)), day, "QUEST", qq.title, qq.id, qq.projectId, qq.branchId, qq.subskillId,
                 tier.name, a, qq.unit.name, ((qq.estimatedMinutes ?: 10) * 60L * when (tier) { Tier.MINI -> 1; Tier.NORMAL -> 3; Tier.EXTENDED -> 6 } / 3),
                 xp.total, xp.parts, comeback = comeback,
+                origin = when (originRnd.nextInt(12)) { 0 -> "DISCOVERY"; 1 -> "RECOMMENDATION"; 2 -> "SURPRISE"; else -> "SELF" },
             )
         }
         fun pickTier(): Tier = when (rnd.nextInt(10)) { in 0..2 -> Tier.MINI; in 3..7 -> Tier.NORMAL; else -> Tier.EXTENDED }
@@ -181,6 +187,7 @@ object DemoData {
                     qq.id, qq.title, qq.description, qq.kind.name, qq.branchId, qq.subskillId, qq.projectId, qq.iconKey, qq.xpReward, qq.estimatedMinutes,
                     qq.unit.name, qq.customUnit, qq.tiers, qq.xpPerUnit, qq.frequency, qq.deadlineEpochDay, qq.difficulty, qq.archived, qq.sortOrder,
                     qq.createdAt, qq.updatedAt, qq.timeOfDay.name, qq.reminderMinuteOfDay, qq.triggerText, qq.anchorQuestId, qq.rewardText, qq.note, qq.stage.name,
+                    favorite = qq.id == organ || qq.id == read,
                 )
             },
             projects = projects,
@@ -188,6 +195,15 @@ object DemoData {
             logs = logs,
             customAchievements = listOf(CustomAchB(1, text(R.string.demo_ca_title), text(R.string.demo_ca_desc), "book", "RARE", "QUEST_COMPLETIONS", 30, refId = read)),
             dayStates = listOf(DayStateB(todayDay, "NORMAL")),
+            journals = listOf(JournalB("QUEST", organ, why = text(R.string.demo_j_why), love = text(R.string.demo_j_love), updatedAt = millis(todayDay - 30, 20))),
+            reflections = listOf(
+                ReflectionB(1, millis(todayDay - 3, 14), todayDay - 3, questId = organ, tags = "ENJOYABLE,IMMERSED", discovered = text(R.string.demo_r_discovered), memorable = true),
+                ReflectionB(2, millis(todayDay - 1, 22), todayDay - 1, questId = read, tags = "CURIOUS", feeling = text(R.string.demo_r_feeling)),
+            ),
+            experiences = listOf(
+                ExperienceB(1, "TOGETHER", todayDay - 9, text(R.string.demo_e_hike), people = text(R.string.demo_e_people), branchId = b(BranchTemplate.PHYSICAL), createdAt = millis(todayDay - 9, 20)),
+                ExperienceB(2, "CELEBRATION", todayDay - 18, text(R.string.demo_e_concert), branchId = b(BranchTemplate.MUSIC), projectId = chorale, createdAt = millis(todayDay - 18, 22)),
+            ),
         )
     }
 }

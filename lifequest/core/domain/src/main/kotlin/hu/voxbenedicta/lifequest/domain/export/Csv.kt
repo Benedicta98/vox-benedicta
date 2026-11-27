@@ -81,12 +81,12 @@ object CsvExporter {
 
     fun activityLog(logs: List<ActivityLog>, branches: Map<Long, String>, zone: ZoneId = ZoneId.systemDefault()): String =
         Csv.document(
-            listOf("time", "date", "title", "source", "branch", "tier", "amount", "unit", "minutes", "xp", "xp_breakdown", "note", "external_id"),
+            listOf("time", "date", "title", "source", "branch", "tier", "amount", "unit", "minutes", "xp", "xp_breakdown", "note", "external_id", "origin"),
             logs.sortedBy { it.timestamp }.map { l ->
                 listOf(
                     Instant.ofEpochMilli(l.timestamp).atZone(zone).format(dt), LocalDate.ofEpochDay(l.epochDay).toString(),
                     l.title, l.source.name, l.branchId?.let { branches[it] }, l.tier?.name, l.amount, l.unit.name,
-                    l.durationSeconds / 60, l.xp, l.breakdown.joinToString(" + ") { "${it.kind}:${it.xp}" }, l.note, l.externalId,
+                    l.durationSeconds / 60, l.xp, l.breakdown.joinToString(" + ") { "${it.kind}:${it.xp}" }, l.note, l.externalId, l.origin.name,
                 )
             },
         )
@@ -117,4 +117,33 @@ object CsvExporter {
         )
 
     fun branchNames(branches: List<SkillBranch>) = branches.associate { it.id to it.name }
+
+    /** The personal journal, reflections and experiences in one sheet. */
+    fun journal(
+        journals: List<hu.voxbenedicta.lifequest.domain.engage.PersonalJournal>,
+        reflections: List<hu.voxbenedicta.lifequest.domain.engage.Reflection>,
+        experiences: List<hu.voxbenedicta.lifequest.domain.engage.LifeExperience>,
+        questNames: Map<Long, String>,
+        projectNames: Map<Long, String>,
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): String {
+        val header = listOf("type", "date", "target", "name", "kind_or_tags", "title_or_question", "text", "people", "memorable")
+        val rows = ArrayList<List<Any?>>()
+        fun time(ms: Long) = if (ms > 0) Instant.ofEpochMilli(ms).atZone(zone).format(dt) else null
+        for (j in journals) {
+            val name = if (j.target == hu.voxbenedicta.lifequest.domain.engage.JournalTarget.QUEST) questNames[j.targetId] else projectNames[j.targetId]
+            val target = "${j.target.name.lowercase()}:${j.targetId}"
+            if (j.why.isNotBlank()) rows += listOf("journal", time(j.updatedAt), target, name, null, "why", j.why, null, null)
+            if (j.love.isNotBlank()) rows += listOf("journal", time(j.updatedAt), target, name, null, "love", j.love, null, null)
+            if (j.experience.isNotBlank()) rows += listOf("journal", time(j.updatedAt), target, name, null, "experience", j.experience, null, null)
+        }
+        for (r in reflections.sortedBy { it.timestamp }) {
+            val text = listOf(r.discovered, r.feeling).filter { it.isNotBlank() }.joinToString(" | ")
+            rows += listOf("reflection", time(r.timestamp), r.questId?.let { "quest:$it" }, r.questId?.let { questNames[it] }, r.tags.joinToString(";") { it.name }, null, text, null, r.memorable)
+        }
+        for (e in experiences.sortedBy { it.epochDay }) {
+            rows += listOf("experience", LocalDate.ofEpochDay(e.epochDay).toString(), e.projectId?.let { "project:$it" }, e.projectId?.let { projectNames[it] }, e.kind.name, e.title, e.note, e.people, null)
+        }
+        return Csv.document(header, rows)
+    }
 }

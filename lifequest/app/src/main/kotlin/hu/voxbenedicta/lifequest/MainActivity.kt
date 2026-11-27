@@ -25,6 +25,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val container = (application as LifeQuestApp).container
+        noteNotificationOpen(intent)
         setContent {
             val settings by container.settings.settings.collectAsStateWithLifecycle()
             val dark = isAppDark(settings.themeMode)
@@ -35,6 +36,20 @@ class MainActivity : ComponentActivity() {
             LifeQuestTheme(settings) {
                 CompositionLocalProvider(LocalAppContainer provides container) { AppRoot() }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        noteNotificationOpen(intent)
+    }
+
+    /** Activities started within 30 minutes of opening an invitation are attributed to it (analytics only). */
+    private fun noteNotificationOpen(intent: android.content.Intent?) {
+        if (intent?.getBooleanExtra(hu.voxbenedicta.lifequest.notify.Reminders.EXTRA_FROM_NOTIFICATION, false) == true) {
+            val c = (application as LifeQuestApp).container
+            c.notificationOriginUntil = c.time.now() + 30 * 60_000L
+            intent.removeExtra(hu.voxbenedicta.lifequest.notify.Reminders.EXTRA_FROM_NOTIFICATION)
         }
     }
 }

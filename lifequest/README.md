@@ -1,4 +1,4 @@
-# LifeQuest 1.0
+# LifeQuest 2.0
 
 Gamifikált életvezetési és szokásépítő Android-alkalmazás: a mindennapi fejlődést egy
 nyitott világú szerepjáték karakterfejlődéseként jeleníti meg – képességfákkal,
@@ -21,10 +21,21 @@ küldetésekkel, szokás-mérföldkövekkel és trófeákkal.
 |---|---|
 | ![](docs/screenshots/home_light.jpg) | ![](docs/screenshots/hu_home.jpg) |
 
+**2.0 – motivációs motor**
+
+| Neked ajánlva | Flow mód | Jutalom | Felfedezés |
+|---|---|---|---|
+| ![](docs/screenshots/v2_for_you.jpg) | ![](docs/screenshots/v2_flow.jpg) | ![](docs/screenshots/v2_reward.jpg) | ![](docs/screenshots/v2_discovery.jpg) |
+
+| A világod | Gyűjtemény | Trófeák 2.0 | Saját napló (HU) |
+|---|---|---|---|
+| ![](docs/screenshots/v2_world.jpg) | ![](docs/screenshots/v2_collection.jpg) | ![](docs/screenshots/v2_trophies.jpg) | ![](docs/screenshots/v2_hu_journal.jpg) |
+
 ## Telepítés
 
-A telepíthető APK: [`dist/LifeQuest-1.0.0.apk`](dist/LifeQuest-1.0.0.apk) (Android 8.0+,
-kb. 2 MB). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen forrásból” történő
+A telepíthető APK: [`dist/LifeQuest-2.0.0.apk`](dist/LifeQuest-2.0.0.apk) (Android 8.0+,
+kb. 2 MB). Az 1.0 fölé telepíthető: minden küldetés, előzmény és trófea megmarad
+(biztonságos adatbázis-migráció 1 → 2). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen forrásból” történő
 telepítést. Fiók, internet és előfizetés nem kell; minden adat a készüléken marad.
 
 Az első indításkor a nyolc alap képességág már megvan. A **„Mintavilág betöltése”** gomb
@@ -33,7 +44,61 @@ fő küldetés, kitüntetések), hogy minden képernyő azonnal kipróbálható 
 előtt a Beállítások → Adatok → „Minden adat törlése” gombbal eltávolítható (előtte
 automatikus pillanatkép készül, ami ugyanott visszaállítható).
 
-## Funkciók
+## Újdonságok a 2.0-ban – motivációs motor
+
+A cél: ne a képernyő előtt tartson, hanem kedvet adjon a valódi tevékenységhez. Az autonómia
+(minden választható és kikapcsolható), a kompetencia (látható, valódi fejlődés), a
+kapcsolódás (közös élmények, saját „miért”) és a játékosság (felfedezés, meglepetés) a vezérelv.
+
+- **Dinamikus kezdőlap** – minden nap más, valódi kérdés („Mire vagy ma kíváncsi?”), opcionális
+  időkeret és a meglévő napi állapot (energia), majd egy véges kártyasor **„Neked ajánlva”**:
+  Folytatás, Új felfedezés, Gyors sikerélmény, Közeli mérföldkő, Kedvenc, Fő küldetés lépése,
+  Újra felfedezhető. Minden kártya indítható (Flow mód) vagy azonnal kipipálható, és „Most nem”
+  gombbal félretehető.
+- **Offline, átlátható ajánlómotor** – érdeklődés, visszajelzett öröm, saját célok (ritmus,
+  fő küldetés, napszak), elérhető siker és változatosság alapján pontoz; a „Miért ez?” lap
+  megmutatja az okokat és a tényezők súlyát. A személyre szabás kikapcsolható, a tanultak
+  törölhetők. Sosem az alkalmazás használatának mennyiségét optimalizálja.
+- **Felfedezés mód** és **„Lepj meg!”** – rövid ötletek a saját küldetésekből (mini változat,
+  valami új, csendes szeglet, fő küldetés lépése, öt perc, következő a szokásláncban, régi
+  ismerős); cserélhetők, félretehetők.
+- **Flow mód** (a fókuszmód utódja) – eltelt idő, választott időkeret vagy rejtett óra;
+  minimális nézet; munka közben semmi sem ugrik fel. Az alkalmazás nem állítja, hogy
+  „flow-t érzékel”.
+- **Jutalomképernyő** minden Flow-alkalom végén – XP, szint, fejlődő életterületek előtte/utána,
+  szokás-mérföldkövek, új kitüntetések; rövid alkalmat sem minősít. Opcionális, nem értékelt
+  visszatekintés (címkék, „Mit fedeztél fel?”, „Milyen érzés volt?”). Négy egyenrangú
+  választás: **Folytatás, Másik küldetés, Pihenés, Befejezés**.
+- **Várakozás (anticipation)** – következő rang, közeli szokás-mérföldkő, szintlépéshez közeli
+  terület, feloldható keret/téma, közeli kitüntetések. Nincs visszaszámlálás, semmi sem jár le.
+- **Achievement Engine 2.0** – 32 beépített kitüntetés hat kategóriában (Szokások, Világ,
+  Fókusz, Visszatérés, Kapcsolódás, Utazás), kategóriánként egyedi érem-formával és ritkasági
+  kerettel; rejtett kitüntetések („Megállt az idő”, „Új fejezet”, „Újrafelfedezés”,
+  „Összekapcsolt rituálé”, „Kapcsolódás”), amelyek természetes, változatos élet közben
+  bukkannak fel. Az 1.0-s kulcsok változatlanok, a feloldott trófeák megmaradnak.
+- **Fejlődő világ** – minden életterület egy csillagkép: a küldetések csillagai a teljesítésektől
+  fényesednek, a szint tágítja a fényt, a befejezett fő küldetések emlékművet emelnek.
+- **Gyűjtemény** – küldetéskártyák, amelyek csak valódi teljesítéstől lesznek ritkábbak
+  (1/10/50/250/1000 alkalom), terület-gyűjtemények, befejezett fő küldetések, valamint
+  szinttel/kitüntetéssel feloldható keretek és világtémák. Nincs véletlen, vásárlás, lejárat.
+- **Emlékek** – időnként visszatekintés valós előzményekből: egy szokás útja, „ezen a napon”,
+  első fő küldetés, egy hónap fejlődése, egy terület előtte/utána, újra felvett szokás.
+- **Saját napló** – küldetésenként és fő küldetésenként: miért fontos, mit szeretek benne,
+  milyen élményt ad; visszatekintések; **Közös élmények** (együtt, mentor/óra, közösség, ünnep).
+- **Élmény-elemzés** (helyi, kikapcsolható) – honnan indulnak a tevékenységek, milyen érzés
+  volt, területenkénti választások. Képernyőidőt, megnyitásokat, értesítés-kattintást nem mér.
+- **Értesítések** – alapból kikapcsolva; heti keret (1–7), egyenletes elosztás, csendes órák,
+  felfedezési ötlet típus; csak ha aznap még nincs rögzítés.
+- **Karakterkártya megosztása** képként (csak saját fejlődés, összehasonlítás nélkül).
+- **Prémium vizuálok** – érem-fényjáték, csillagképek, jutalom-animációk, világtémák; minden
+  animáció és hang kikapcsolható.
+
+Szándékosan **nincs**: végtelen görgetés, büntető sorozat, XP-vesztés, kötelező napi feladat,
+FOMO, lejáró jutalom, szerencsejáték-szerű jutalom, mesterségesen késleltetett jutalom,
+manipulatív értesítés, képernyőidő-maximalizálás. Minden új adat bekerül a JSON-mentésbe
+(v2, az 1.0-s mentések továbbra is beolvashatók) és CSV-be exportálható („Saját napló”).
+
+## Funkciók (1.0-tól)
 
 **Karakter** – név/becenév, avatar (saját fotó vagy szín), globális szint, rangok
 (Kezdő kalandor → Felfedező → Útkereső → … → Legendás kalandor a 100. szinten),
@@ -143,16 +208,21 @@ lifequest/
 ./gradlew :core:domain:test :core:data:testDebugUnitTest :app:testDebugUnitTest
 ```
 
-- **domain** (27 teszt): XP-számítás (méretek, mennyiség, korlát, nehézség), szintgörbék
+- **domain** (46 teszt; a 2.0 motor: ajánlás, felfedezés, Achievement 2.0 metrikák,
+  jutalomösszegzés, emlékek, gyűjtemény, várakozás, analitika, csendes órák, mentés v2): XP-számítás (méretek, mennyiség, korlát, nehézség), szintgörbék
   és rangok, szokás-ütemezés és -mérföldkövek, szokásláncok és körfigyelés,
   duplikáció-védelem, projekt-haladás, kitüntetések, ajánló, statisztika, mentés és
   Repertoire Tracker-import.
-- **data** (13 Robolectric-teszt): alapadatok, XP-routing az ághoz/részterülethez/szokáshoz,
+- **data** (19 Robolectric-teszt; köztük valódi 1.0-s adatbázis migrálása a 2.0-s sémára,
+  indítási forrás, élmények → kitüntetés és visszavonás, napló, reflexiók, visszajelzés,
+  mentés–visszaállítás az új adatokkal): alapadatok, XP-routing az ághoz/részterülethez/szokáshoz,
   szokás-mérföldkövek, dupla rögzítés kezelése, részleges teljesítés, küldetés módosítása
   az előzmények megőrzésével, visszavonás, törlés XP-vesztés nélkül, visszatérés, egyszeri
   projektjutalmak, import-duplikáció, mentés–visszaállítás oda-vissza, újraindítás utáni
   adatmegmaradás, fókuszidő elszámolása.
-- **app** (35 teszt): UI-folyamatok (méretgomb → XP → szelíd rákérdezés ismétlésnél;
+- **app** (79 teszt; 2.0: Flow-alkalom → jutalomképernyő → reflexió, Folytatás/Pihenés,
+  ajánlás félretétele és tanulás, „Lepj meg!”, rejtett kitüntetések, napló és kedvenc,
+  értesítési szabályok, karakterkártya, valamint 32 új képernyőkép angolul és magyarul): UI-folyamatok (méretgomb → XP → szelíd rákérdezés ismétlésnél;
   gyorsrögzítés; visszavonás; „Mit csináljak most?”; új szokás a szerkesztőben), valamint
   képernyőkép-tesztek minden képernyőre: angol, világos téma, és magyar 360 dp széles
   kijelzőn 130%-os betűmérettel. Képek: `./gradlew :app:recordRoborazziDebug` →

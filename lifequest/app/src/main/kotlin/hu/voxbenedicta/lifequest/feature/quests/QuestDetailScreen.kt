@@ -64,6 +64,9 @@ import hu.voxbenedicta.lifequest.domain.model.Tier
 import hu.voxbenedicta.lifequest.navigation.Navigator
 import hu.voxbenedicta.lifequest.ui.components.BranchChip
 import hu.voxbenedicta.lifequest.ui.components.DetailTopBar
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.ui.platform.testTag
 import hu.voxbenedicta.lifequest.ui.components.GhostButton
 import hu.voxbenedicta.lifequest.ui.components.HexBadge
 import hu.voxbenedicta.lifequest.ui.components.IconCircleButton
@@ -100,6 +103,13 @@ fun QuestDetailScreen(questId: Long, navigator: Navigator) {
 
     Column(Modifier.fillMaxSize()) {
         DetailTopBar(quest.title, onBack = { navigator.back() }, subtitle = stringResource(quest.kind.labelRes)) {
+            IconCircleButton(
+                if (quest.favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                stringResource(if (quest.favorite) R.string.favorite_remove else R.string.favorite_add),
+                { scope.launch { container.repo.setFavorite(quest.id, !quest.favorite) } },
+                tint = if (quest.favorite) c.statePerformance else c.textPrimary,
+                modifier = Modifier.testTag("favorite_toggle"),
+            )
             IconCircleButton(Icons.Rounded.Edit, stringResource(R.string.action_edit), { navigator.editQuest(quest.id) })
             Box {
                 IconCircleButton(Icons.Rounded.MoreVert, stringResource(R.string.more_options), { menu = true })
@@ -150,9 +160,10 @@ fun QuestDetailScreen(questId: Long, navigator: Navigator) {
                     Spacer(Modifier.height(8.dp))
                     Text(stringResource(R.string.tier_hint), style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
                     Spacer(Modifier.height(8.dp))
-                    GhostButton(stringResource(R.string.action_focus), onClick = { container.focus.startFocus(quest.id, Tier.NORMAL); navigator.focus() }, icon = Icons.Rounded.PlayArrow, modifier = Modifier.fillMaxWidth())
+                    GhostButton(stringResource(R.string.action_focus), onClick = { container.startFocus(quest.id, Tier.NORMAL); navigator.focus() }, icon = Icons.Rounded.PlayArrow, modifier = Modifier.fillMaxWidth())
                 }
             }
+            item(key = "journal") { hu.voxbenedicta.lifequest.feature.engage.PersonalJournalCard(hu.voxbenedicta.lifequest.domain.engage.JournalTarget.QUEST, quest.id) }
             if (quest.isHabit) {
                 item { HabitMap(stats.total, col) }
                 item { StageCard(quest, onStage = { st -> scope.launch { container.repo.saveQuest(quest.copy(stage = st)) } }) }

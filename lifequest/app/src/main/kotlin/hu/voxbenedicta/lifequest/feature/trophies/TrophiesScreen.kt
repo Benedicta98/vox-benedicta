@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -65,6 +66,10 @@ import hu.voxbenedicta.lifequest.domain.model.ProjectStatus
 import hu.voxbenedicta.lifequest.domain.model.Rarity
 import hu.voxbenedicta.lifequest.navigation.Navigator
 import hu.voxbenedicta.lifequest.ui.achievementView
+import hu.voxbenedicta.lifequest.ui.AchievementMedallion
+import hu.voxbenedicta.lifequest.ui.color
+import hu.voxbenedicta.lifequest.domain.achievement.AchievementCategory
+import androidx.compose.material.icons.rounded.CollectionsBookmark
 import hu.voxbenedicta.lifequest.ui.components.EmptyState
 import hu.voxbenedicta.lifequest.ui.components.GhostButton
 import hu.voxbenedicta.lifequest.ui.components.HexBadge
@@ -94,17 +99,27 @@ fun TrophiesScreen(navigator: Navigator) {
     var tab by rememberSaveable { mutableStateOf(0) }
     var editing by remember { mutableStateOf<CustomAchievement?>(null) }
     var opened by remember { mutableStateOf<AchievementStatus?>(null) }
-    val statuses = remember(state) { AchievementEvaluator.statuses(state.progress, state.custom, state.unlockedKeys).sortedWith(compareBy({ !it.unlocked }, { -it.fraction })) }
+    var category by rememberSaveable { mutableStateOf<String?>(null) }
+    val all = remember(state) { AchievementEvaluator.statuses(state.progress, state.custom, state.unlockedKeys).sortedWith(compareBy({ !it.unlocked }, { it.builtIn?.hidden == true }, { -it.fraction })) }
+    val statuses = all.filter { s ->
+        when (category) {
+            null -> true
+            CUSTOM -> s.custom != null
+            else -> s.builtIn?.category?.name == category
+        }
+    }
     val unlockedAt = state.unlocked.associate { it.key to it.unlockedAt }
     val completed = state.projects.filter { it.status == ProjectStatus.COMPLETED }
 
     LazyVerticalGrid(
-        GridCells.Adaptive(if (tab == 0) 104.dp else 160.dp), Modifier.fillMaxSize(),
+        GridCells.Adaptive(if (tab == 0) 104.dp else 160.dp), Modifier.fillMaxSize().testTag("trophy_grid"),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            ScreenTitle(stringResource(R.string.nav_trophies), eyebrow = stringResource(R.string.trophies_eyebrow, statuses.count { it.unlocked }, statuses.size), contentPadding = PaddingValues(start = 4.dp, top = 12.dp, bottom = 4.dp))
+            ScreenTitle(stringResource(R.string.nav_trophies), eyebrow = stringResource(R.string.trophies_eyebrow, all.count { it.unlocked }, all.size), contentPadding = PaddingValues(start = 4.dp, top = 12.dp, bottom = 4.dp)) {
+                GhostButton(stringResource(R.string.collection_title), onClick = navigator::collection, icon = Icons.Rounded.CollectionsBookmark, compact = true)
+            }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Segmented(listOf(0, 1), tab, label = { stringResource(if (it == 0) R.string.tab_achievements else R.string.tab_gallery) }, onSelect = { tab = it })
@@ -112,6 +127,16 @@ fun TrophiesScreen(navigator: Navigator) {
         if (tab == 0) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(stringResource(R.string.achievements_note), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+            }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RtChip(stringResource(R.string.achcat_all), category == null, { category = null })
+                    AchievementCategory.entries.forEach { cat ->
+                        RtChip(stringResource(cat.labelRes), category == cat.name, { category = if (category == cat.name) null else cat.name }, color = cat.color(c))
+                    }
+                    if (state.custom.isNotEmpty()) RtChip(stringResource(R.string.achcat_custom), category == CUSTOM, { category = if (category == CUSTOM) null else CUSTOM }, color = c.violet)
+                }
             }
             items(statuses, key = { it.key }) { s -> Badge(s, unlockedAt[s.key], state, onClick = { opened = s }) }
             item(span = { GridItemSpan(maxLineSpan) }) {
@@ -127,13 +152,14 @@ fun TrophiesScreen(navigator: Navigator) {
         val v = achievementView(s.key, state.custom)
         if (v != null) AlertDialog(
             onDismissRequest = { opened = null },
-            icon = { HexBadge(v.icon, c.rarityColor(v.rarity), size = 64.dp, dim = !s.unlocked) },
-            title = { Text(v.title, textAlign = TextAlign.Center) },
+            icon = { Medallion(s, v, 72.dp) },
+            title = { Text(if (s.concealed) stringResource(R.string.ach_hidden_title) else v.title, textAlign = TextAlign.Center) },
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                     Text("${"◆".repeat(v.rarity.pips)}  ${stringResource(v.rarity.labelRes)}", color = c.rarityColor(v.rarity))
-                    Text(v.description, textAlign = TextAlign.Center)
-                    Text(if (s.unlocked) stringResource(R.string.unlocked_on, formatDateMillis(unlockedAt[s.key] ?: 0)) else stringResource(R.string.progress_of, s.current.coerceAtMost(s.target), s.target), color = c.textSecondary)
+                    s.builtIn?.let { Text(stringResource(it.category.labelRes), color = it.category.color(c), style = MaterialTheme.typography.labelLarge) }
+                    Text(if (s.concealed) stringResource(R.string.ach_hidden_text) else v.description, textAlign = TextAlign.Center)
+                    if (!s.concealed) Text(if (s.unlocked) stringResource(R.string.unlocked_on, formatDateMillis(unlockedAt[s.key] ?: 0)) else stringResource(R.string.progress_of, s.current.coerceAtMost(s.target), s.target), color = c.textSecondary)
                 }
             },
             confirmButton = {
@@ -153,6 +179,18 @@ fun TrophiesScreen(navigator: Navigator) {
 @Composable
 private fun Row2(content: @Composable () -> Unit) = androidx.compose.foundation.layout.Row { content() }
 
+private const val CUSTOM = "CUSTOM"
+
+/** Hidden achievements stay a pleasant mystery until they are reached. */
+private val AchievementStatus.concealed: Boolean get() = !unlocked && builtIn?.hidden == true
+
+@Composable
+private fun Medallion(s: AchievementStatus, v: hu.voxbenedicta.lifequest.ui.AchievementView, size: androidx.compose.ui.unit.Dp) {
+    val a = s.builtIn
+    if (a != null) AchievementMedallion(a, unlocked = s.unlocked, size = size, concealed = s.concealed)
+    else AchievementMedallion(AchievementCategory.JOURNEY, v.icon, v.rarity, unlocked = s.unlocked, size = size)
+}
+
 @Composable
 private fun Badge(s: AchievementStatus, unlockedAt: Long?, state: LifeState, onClick: () -> Unit) {
     val c = Rt.colors
@@ -163,18 +201,24 @@ private fun Badge(s: AchievementStatus, unlockedAt: Long?, state: LifeState, onC
             .border(1.dp, if (s.unlocked) col.copy(alpha = 0.6f) else c.outline, RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (s.unlocked) {
-            Box(Modifier.size(56.dp).shadow(10.dp, CircleShape, ambientColor = col, spotColor = col).clip(CircleShape)
-                .background(Brush.radialGradient(listOf(col, col.copy(alpha = 0.55f)))).border(2.dp, Color.White.copy(alpha = 0.5f), CircleShape), contentAlignment = Alignment.Center) {
-                Icon(v.icon, null, tint = Color.White, modifier = Modifier.size(28.dp))
+        Medallion(s, v, 58.dp)
+        if (!s.unlocked && !s.concealed) {
+            Spacer(Modifier.height(4.dp))
+            Box(Modifier.fillMaxWidth(0.8f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(c.stateNotStarted)) {
+                Box(Modifier.fillMaxWidth(s.fraction).height(4.dp).clip(RoundedCornerShape(2.dp)).background(col.copy(alpha = 0.8f)))
             }
-        } else {
-            ProgressRing(s.fraction, size = 56.dp, stroke = 4.dp, color = col.copy(alpha = 0.7f)) { Icon(v.icon, null, tint = c.textTertiary, modifier = Modifier.size(24.dp).alpha(0.7f)) }
         }
         Spacer(Modifier.height(6.dp))
-        hu.voxbenedicta.lifequest.ui.components.FitText(v.title, MaterialTheme.typography.labelMedium, if (s.unlocked) c.textPrimary else c.textSecondary, maxLines = 2, textAlign = TextAlign.Center)
+        hu.voxbenedicta.lifequest.ui.components.FitText(if (s.concealed) stringResource(R.string.ach_hidden_title) else v.title, MaterialTheme.typography.labelMedium, if (s.unlocked) c.textPrimary else c.textSecondary, maxLines = 2, textAlign = TextAlign.Center)
         Text("◆".repeat(v.rarity.pips), style = MaterialTheme.typography.labelSmall, color = col)
-        Text(if (s.unlocked && unlockedAt != null) formatDateMillis(unlockedAt) else "${s.current.coerceAtMost(s.target)}/${s.target}", style = MaterialTheme.typography.labelSmall, color = c.textTertiary)
+        Text(
+            when {
+                s.unlocked && unlockedAt != null -> formatDateMillis(unlockedAt)
+                s.concealed -> "?"
+                else -> "${s.current.coerceAtMost(s.target)}/${s.target}"
+            },
+            style = MaterialTheme.typography.labelSmall, color = c.textTertiary,
+        )
     }
 }
 
