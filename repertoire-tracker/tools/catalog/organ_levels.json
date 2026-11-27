@@ -1,0 +1,2186 @@
+{
+"Association Hymn Book (YMCA)": {
+"levels": [
+1,
+3,
+3,
+3,
+4
+],
+"median": 3,
+"composer": "YMCA",
+"period": "Early 20th century"
+},
+"Songs and Arias, BWV 439-518 (Bach, Johann Sebastian)": {
+"levels": [
+1
+],
+"median": 1,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"4 Canons on Frère Jacques (Innominate)": {
+"levels": [
+1
+],
+"median": 1,
+"composer": "Innominate",
+"period": "Modern"
+},
+"Wo Gott zum Haus nicht gibt sein Gunst (Othmayr, Caspar)": {
+"levels": [
+1
+],
+"median": 1,
+"composer": "Othmayr, Caspar",
+"period": "Renaissance"
+},
+"Short Invention in E minor (Innominate)": {
+"levels": [
+2
+],
+"median": 2,
+"composer": "Innominate",
+"period": "Modern"
+},
+"12 Marches héroiques 'Heldenmusik', TWV 50:31-42 (Telemann, Georg Philipp)": {
+"levels": [
+2
+],
+"median": 2,
+"composer": "Telemann, Georg Philipp",
+"period": "Baroque"
+},
+"Prelude and Fugue in G minor, BWV 558 (Bach, Johann Sebastian)": {
+"levels": [
+2,
+5,
+5
+],
+"median": 5,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Pièces d'orgue (Couperin, François)": {
+"levels": [
+2,
+3
+],
+"median": 2.5,
+"composer": "Couperin, François",
+"period": "Baroque"
+},
+"Es ist ein' Ros' entsprungen (Nolda, Andreas)": {
+"levels": [
+2
+],
+"median": 2,
+"composer": "Nolda, Andreas",
+"period": "Baroque"
+},
+"Es spricht der Unweisen Mund wohl (Sweelinck, Jan Pieterszoon)": {
+"levels": [
+2
+],
+"median": 2,
+"composer": "Sweelinck, Jan Pieterszoon",
+"period": "Renaissance"
+},
+"Wir danken dir, Herr Jesu Christ, BuxWV 224 (Buxtehude, Dietrich)": {
+"levels": [
+2
+],
+"median": 2,
+"composer": "Buxtehude, Dietrich",
+"period": "Baroque"
+},
+"De 150 Psalmen Davids (Hurlebusch, Conrad Friedrich)": {
+"levels": [
+2
+],
+"median": 2,
+"composer": "Hurlebusch, Conrad Friedrich",
+"period": "Baroque"
+},
+"Es ist ein Ros entsprungen (Praetorius, Michael)": {
+"levels": [
+2
+],
+"median": 2,
+"composer": "Praetorius, Michael",
+"period": "Renaissance"
+},
+"Erbarm dich mein, o Herre Gott, BWV 721 (Bach, Johann Sebastian)": {
+"levels": [
+2
+],
+"median": 2,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"In dulci jubilo (Bach, Johann Michael)": {
+"levels": [
+2
+],
+"median": 2,
+"composer": "Bach, Johann Michael",
+"period": "Baroque"
+},
+"Prelude and Fugue in A minor, BWV 559 (Bach, Johann Sebastian)": {
+"levels": [
+2,
+4
+],
+"median": 3.0,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Was mein Gott will, gescheh allzeit (Nolda, Andreas)": {
+"levels": [
+2
+],
+"median": 2,
+"composer": "Nolda, Andreas",
+"period": "Renaissance"
+},
+"Pedal-Exercitium, BWV 598 (Bach, Johann Sebastian)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"2 Chorals, JA 67-68 (Alain, Jehan)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Alain, Jehan",
+"period": "Early 20th century"
+},
+"11 Chorale Preludes, Op.122 (Brahms, Johannes)": {
+"levels": [
+3,
+5
+],
+"median": 4.0,
+"composer": "Brahms, Johannes",
+"period": "Romantic"
+},
+"30 Kleine Choralvorspiele, Op.135a (Reger, Max)": {
+"levels": [
+3,
+3,
+4
+],
+"median": 3,
+"composer": "Reger, Max",
+"period": "Romantic"
+},
+"Herr Gott, dich loben alle wir, Krebs-WV 522 (Krebs, Johann Ludwig)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Krebs, Johann Ludwig",
+"period": "Baroque"
+},
+"Livre de musique pour l'orgue (Gigault, Nicolas)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Gigault, Nicolas",
+"period": "Baroque"
+},
+"Es ist ein Ros entsprungen (Innominate)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Innominate",
+"period": "Modern"
+},
+"Das Orgel-Büchlein, BWV 599-644 (Bach, Johann Sebastian)": {
+"levels": [
+3,
+3,
+4,
+4,
+4,
+4,
+4,
+4,
+4,
+5,
+5,
+5,
+5,
+5,
+5,
+5,
+5,
+5,
+5,
+5,
+6,
+6,
+6,
+6,
+6,
+6,
+6,
+6,
+6,
+6,
+7,
+7,
+7,
+7,
+7,
+7,
+7,
+7,
+7,
+7,
+7,
+7,
+8,
+8,
+8,
+8,
+8,
+8,
+9,
+9
+],
+"median": 6.0,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Neumeister Chorales, BWV 1090-1120 (Bach, Johann Sebastian)": {
+"levels": [
+3,
+3,
+3,
+3,
+4,
+4,
+4,
+4,
+4,
+4,
+4,
+4,
+4,
+4,
+4,
+4,
+4,
+4,
+4,
+4,
+4,
+4,
+4,
+4,
+5,
+5,
+5,
+5,
+5,
+5,
+5,
+5,
+5,
+5,
+5,
+6
+],
+"median": 4.0,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"In dulci jubilo, BuxWV 197 (Buxtehude, Dietrich)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Buxtehude, Dietrich",
+"period": "Baroque"
+},
+"Entrée (Chérion, Auguste)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Chérion, Auguste",
+"period": "Romantic"
+},
+"Toccata di durezze e legature, F 3.08 (Frescobaldi, Girolamo)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Frescobaldi, Girolamo",
+"period": "Baroque"
+},
+"Gloria (Kindermann, Johann Erasmus)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Kindermann, Johann Erasmus",
+"period": "Baroque"
+},
+"Livre d'orgue No.2 (Lebègue, Nicolas)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Lebègue, Nicolas",
+"period": "Baroque"
+},
+"Pièces d'orgue (Marchand, Louis)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Marchand, Louis",
+"period": "Baroque"
+},
+"Fantasia in G minor, P.128 (Pachelbel, Johann)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Pachelbel, Johann",
+"period": "Baroque"
+},
+"Wie nach einem Wasserquelle (Sweelinck, Jan Pieterszoon)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Sweelinck, Jan Pieterszoon",
+"period": "Renaissance"
+},
+"2 Communions for Organ on Traditional Melodies (Titcomb, Everett)": {
+"levels": [
+3,
+4
+],
+"median": 3.5,
+"composer": "Titcomb, Everett",
+"period": "Early 20th century"
+},
+"Chorale Preludes, BWV 714-765 (Bach, Johann Sebastian)": {
+"levels": [
+3,
+6,
+6
+],
+"median": 6,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Fuga super 'Allein Gott in der Höh sei Ehr', BWV 716 (Bach, Johann Sebastian)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Fugue for Organ, WoO 31 (Beethoven, Ludwig van)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Beethoven, Ludwig van",
+"period": "Classical"
+},
+"Missa de Beata Virgine (Cavazzoni, Girolamo)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Cavazzoni, Girolamo",
+"period": "Renaissance"
+},
+"Marche solennelle No.2 (Grigi, Raoul)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Grigi, Raoul",
+"period": "Romantic"
+},
+"Harmonische Seelenlust (Kauffmann, Georg Friedrich)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Kauffmann, Georg Friedrich",
+"period": "Baroque"
+},
+"Fugue in F minor, Krebs-WV 429 (Krebs, Johann Ludwig)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Krebs, Johann Ludwig",
+"period": "Baroque"
+},
+"Fantasia in A minor, P.126 (Pachelbel, Johann)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Pachelbel, Johann",
+"period": "Baroque"
+},
+"Agnus Dei (Redford, John)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Redford, John",
+"period": "Renaissance"
+},
+"Es ist ein Ros entsprungen (Sattler, Carl)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Sattler, Carl",
+"period": "Romantic"
+},
+"Malle Sijmen, SwWV 323 (Sweelinck, Jan Pieterszoon)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Sweelinck, Jan Pieterszoon",
+"period": "Renaissance"
+},
+"Toccata, SwWV 284 (Sweelinck, Jan Pieterszoon)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Sweelinck, Jan Pieterszoon",
+"period": "Renaissance"
+},
+"Fugierende und verändernde Choräle, TWV 31:1–48 (Telemann, Georg Philipp)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Telemann, Georg Philipp",
+"period": "Baroque"
+},
+"24 Pièces en style libre, Op.31 (Vierne, Louis)": {
+"levels": [
+3,
+3
+],
+"median": 3.0,
+"composer": "Vierne, Louis",
+"period": "Romantic"
+},
+"Ein feste Burg ist unser Gott, BWV 302 (Bach, Johann Sebastian)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Ein feste Burg ist unser Gott, BWV 303 (Bach, Johann Sebastian)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Herzlich tut mich verlangen, BWV 727 (Bach, Johann Sebastian)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Voluntary No.6 in C major (Boyce, William)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Boyce, William",
+"period": "Baroque"
+},
+"Nun komm, der Heiden Heiland, BuxWV 211 (Buxtehude, Dietrich)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Buxtehude, Dietrich",
+"period": "Baroque"
+},
+"Annuale, Op.8 (Fasolo, Giovanni Battista)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Fasolo, Giovanni Battista",
+"period": "Baroque"
+},
+"Inno degli Apostoli, F 3.20 (Frescobaldi, Girolamo)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Frescobaldi, Girolamo",
+"period": "Baroque"
+},
+"Joy to the World (Mason, Lowell)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Mason, Lowell",
+"period": "Romantic"
+},
+"Er weckt mich alle Morgen (Nolda, Andreas)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Nolda, Andreas",
+"period": "Baroque"
+},
+"Mit süßem Jubelschall / Nun singet und seid froh (Sattler, Carl)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Sattler, Carl",
+"period": "Romantic"
+},
+"Meine Seele erhebt den Herren (Walther, Johann Gottfried)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Walther, Johann Gottfried",
+"period": "Baroque"
+},
+"O Filii et Filiæ (Archimbaud, Louis)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Archimbaud, Louis",
+"period": "Baroque"
+},
+"Prelude and Fugue in F major, BWV 556 (Bach, Johann Sebastian)": {
+"levels": [
+3,
+4,
+4
+],
+"median": 4,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Pange Lingua á 3 Partido de Mano Derecha (Espelt, Francesc)": {
+"levels": [
+3
+],
+"median": 3,
+"composer": "Espelt, Francesc",
+"period": "Baroque"
+},
+"In dulci jubilo (Buttstett, Johann Heinrich)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Buttstett, Johann Heinrich",
+"period": "Baroque"
+},
+"371 Vierstimmige Choralgesänge (Bach, Johann Sebastian)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Livre de Noëls, Op.2 (Daquin, Louis-Claude)": {
+"levels": [
+4,
+4,
+5
+],
+"median": 4,
+"composer": "Daquin, Louis-Claude",
+"period": "Baroque"
+},
+"Voluntary in G major (Heron, Henry)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Heron, Henry",
+"period": "Baroque"
+},
+"Tiento de falsas 4° tono (Aguilera de Heredia, Sebastián)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Aguilera de Heredia, Sebastián",
+"period": "Renaissance"
+},
+"Allein Gott in der Höh sei Ehr (Böhm, Georg)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Böhm, Georg",
+"period": "Baroque"
+},
+"Fugue in D major, BWV 580 (Bach, Johann Sebastian)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude and Fugue in B-flat major, BWV 560 (Bach, Johann Sebastian)": {
+"levels": [
+4,
+4
+],
+"median": 4.0,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Wachet auf, ruft uns die Stimme, BWV 645 (Bach, Johann Sebastian)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Marchons Marchons Gaïement (Dandrieu, Pierre)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Dandrieu, Pierre",
+"period": "Baroque"
+},
+"Andantino in G minor, CFF 54 (Franck, César)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Franck, César",
+"period": "Romantic"
+},
+"Stille Nacht, heilige Nacht, H.145 (Gruber, Franz Xaver)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Gruber, Franz Xaver",
+"period": "Romantic"
+},
+"Hercules, HWV 60 (Handel, George Frideric)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Handel, George Frideric",
+"period": "Baroque"
+},
+"Es ist ein Ros entsprungen (Liardon, Gaël)": {
+"levels": [
+4,
+4
+],
+"median": 4.0,
+"composer": "Liardon, Gaël",
+"period": "Modern"
+},
+"Magnificat Primi Toni (Praetorius, Jacob)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Praetorius, Jacob",
+"period": "Baroque"
+},
+"Advent to Whitsuntide (Sowerby, Leo)": {
+"levels": [
+4,
+5
+],
+"median": 4.5,
+"composer": "Sowerby, Leo",
+"period": "Early 20th century"
+},
+"Ach Gott und Herr (Walther, Johann Gottfried)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Walther, Johann Gottfried",
+"period": "Baroque"
+},
+"Erbarm’ dich mein, o Herre Gott (Walther, Johann Gottfried)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Walther, Johann Gottfried",
+"period": "Baroque"
+},
+"Gesammelte Werke (Zachow, Friedrich Wilhelm)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Zachow, Friedrich Wilhelm",
+"period": "Baroque"
+},
+"Carillon ou Cloches (Dandrieu, Pierre)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Dandrieu, Pierre",
+"period": "Baroque"
+},
+"Kyrie (Lwówczyk, Marcin)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Lwówczyk, Marcin",
+"period": "Renaissance"
+},
+"Communion (Rosoor, Louis)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Rosoor, Louis",
+"period": "Romantic"
+},
+"Violin Concerto in G major (Sachsen-Weimar, Johann Ernst von)": {
+"levels": [
+4,
+7,
+8,
+8
+],
+"median": 7.5,
+"composer": "Sachsen-Weimar, Johann Ernst von",
+"period": "Baroque"
+},
+"Mass in B minor, BWV 232 (Bach, Johann Sebastian)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude and Fugue in G major, BWV 557 (Bach, Johann Sebastian)": {
+"levels": [
+4,
+4,
+4
+],
+"median": 4,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Poème de l'amour et de la mer, Op.19 (Chausson, Ernest)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Chausson, Ernest",
+"period": "Romantic"
+},
+"Veni creator spiritus, Op.8 No.9 (Fasolo, Giovanni Battista)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Fasolo, Giovanni Battista",
+"period": "Baroque"
+},
+"Prelude in C major, Krebs-WV 401 (Krebs, Johann Ludwig)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Krebs, Johann Ludwig",
+"period": "Classical"
+},
+"Ave Maria (Die Glocken von Rom), S.182 (Liszt, Franz)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Liszt, Franz",
+"period": "Romantic"
+},
+"3 Preludes and Fugues, Op.37 (Mendelssohn, Felix)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Mendelssohn, Felix",
+"period": "Romantic"
+},
+"Chaconne in F minor, P.43 (Pachelbel, Johann)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Pachelbel, Johann",
+"period": "Baroque"
+},
+"Kyrie, Gott Vater in Ewigkeit, P.233 (Pachelbel, Johann)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Pachelbel, Johann",
+"period": "Baroque"
+},
+"Vom Himmel hoch, da komm' ich her, P.52 (Pachelbel, Johann)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Pachelbel, Johann",
+"period": "Baroque"
+},
+"6 Trios, Op.47 (Reger, Max)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Reger, Max",
+"period": "Romantic"
+},
+"Ein feste Burg ist unser Gott (Schmoll, Johann Friedrich)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Schmoll, Johann Friedrich",
+"period": "Classical"
+},
+"In dulci jubilo, R.143 (Simpson, Daniel Léo)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Simpson, Daniel Léo",
+"period": "Classical"
+},
+"Cornet Voluntary (Travers, John)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Travers, John",
+"period": "Baroque"
+},
+"Christus der ist mein Leben (II) (Walther, Johann Gottfried)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Walther, Johann Gottfried",
+"period": "Baroque"
+},
+"In dulci jubilo (Walther, Johann Gottfried)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Walther, Johann Gottfried",
+"period": "Baroque"
+},
+"Prelude and Fugue in C major, BWV 553 (Bach, Johann Sebastian)": {
+"levels": [
+4,
+5,
+5
+],
+"median": 5,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Magnificat sexti toni (Cavazzoni, Girolamo)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Cavazzoni, Girolamo",
+"period": "Renaissance"
+},
+"Mais ou san est allé Nau (Dandrieu, Pierre)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Dandrieu, Pierre",
+"period": "Baroque"
+},
+"Or nous dites Marie (Dandrieu, Pierre)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Dandrieu, Pierre",
+"period": "Baroque"
+},
+"Puer nobis nascitur (Dandrieu, Pierre)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Dandrieu, Pierre",
+"period": "Baroque"
+},
+"Stabat mater (Dandrieu, Pierre)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Dandrieu, Pierre",
+"period": "Baroque"
+},
+"Voici le jour Selemnel (Dandrieu, Pierre)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Dandrieu, Pierre",
+"period": "Baroque"
+},
+"Organ Trio in C minor (Krebs, Johann Ludwig)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Krebs, Johann Ludwig",
+"period": "Baroque"
+},
+"Eine feste Burg ist unser Gott, P.106 (Pachelbel, Johann)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Pachelbel, Johann",
+"period": "Baroque"
+},
+"Nun komm der Heiden Heiland (Sweelinck, Jan Pieterszoon)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Sweelinck, Jan Pieterszoon",
+"period": "Renaissance"
+},
+"Ach Gott, erhör mein Seufzen und Wehklagen (Walther, Johann Gottfried)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Walther, Johann Gottfried",
+"period": "Baroque"
+},
+"Magnificat primi toni (Cavazzoni, Girolamo)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Cavazzoni, Girolamo",
+"period": "Renaissance"
+},
+"2 Kleine Stücke (Scherrer, Heinrich)": {
+"levels": [
+4
+],
+"median": 4,
+"composer": "Scherrer, Heinrich",
+"period": "Romantic"
+},
+"Prelude and Fugue in D minor, BWV 539 (Bach, Johann Sebastian)": {
+"levels": [
+5,
+7
+],
+"median": 6.0,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"6 Fugues, HWV 605-610 (Handel, George Frideric)": {
+"levels": [
+5,
+5,
+5,
+5,
+5,
+6
+],
+"median": 5.0,
+"composer": "Handel, George Frideric",
+"period": "Baroque"
+},
+"Fugue in G major (Homilius, Gottfried August)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Homilius, Gottfried August",
+"period": "Baroque"
+},
+"Fantasia à 4, FVB 84 (Philips, Peter)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Philips, Peter",
+"period": "Renaissance"
+},
+"Christe, der du bist Tag und Licht (Böhm, Georg)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Böhm, Georg",
+"period": "Baroque"
+},
+"Alla breve in D major, BWV 589 (Bach, Johann Sebastian)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Herr Jesu Christ, ich weiss gar wohl, BuxWV 193 (Buxtehude, Dietrich)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Buxtehude, Dietrich",
+"period": "Baroque"
+},
+"Ut, re, mi, fa, sol, la, FVB 101 (Byrd, William)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Byrd, William",
+"period": "Renaissance"
+},
+"Toccata avanti la Messa della Domenica, F 12.01 (Frescobaldi, Girolamo)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Frescobaldi, Girolamo",
+"period": "Baroque"
+},
+"Festival March (Gray, Alan)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Gray, Alan",
+"period": "Romantic"
+},
+"A Joyous March (Sowerby, Leo)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Sowerby, Leo",
+"period": "Early 20th century"
+},
+"Variations on 'Ons is gheboren een kindekijn', SwWV 315 (Sweelinck, Jan Pieterszoon)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Sweelinck, Jan Pieterszoon",
+"period": "Renaissance"
+},
+"18 Chorale Preludes, BWV 651-668 (Bach, Johann Sebastian)": {
+"levels": [
+5,
+6,
+7,
+7,
+7,
+8,
+8,
+8,
+9,
+9,
+10
+],
+"median": 8,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Duetto No.2 in F major, BWV 803 (Bach, Johann Sebastian)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Fantasia and Imitation in B minor, BWV 563 (Bach, Johann Sebastian)": {
+"levels": [
+5,
+7,
+7
+],
+"median": 7,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Fantasia in G major, BWV 572 (Bach, Johann Sebastian)": {
+"levels": [
+5,
+6,
+7,
+8
+],
+"median": 6.5,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Liebster Jesu, wir sind hier, BWV 731 (Bach, Johann Sebastian)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Organ Concerto in A minor, BWV 593 (Bach, Johann Sebastian)": {
+"levels": [
+5,
+11,
+12,
+12
+],
+"median": 11.5,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude and Fugue in A major, BWV 536 (Bach, Johann Sebastian)": {
+"levels": [
+5,
+7,
+7
+],
+"median": 7,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude and Fugue in E minor, BWV 555 (Bach, Johann Sebastian)": {
+"levels": [
+5,
+5,
+5
+],
+"median": 5,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Süsser Trost, mein Jesus kömmt, BWV 151 (Bach, Johann Sebastian)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Toccata and Fugue in F major, BWV 540 (Bach, Johann Sebastian)": {
+"levels": [
+5,
+8
+],
+"median": 6.5,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Ein feste Burg ist unser Gott, BuxWV 184 (Buxtehude, Dietrich)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Buxtehude, Dietrich",
+"period": "Baroque"
+},
+"Les nations (Couperin, François)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Couperin, François",
+"period": "Baroque"
+},
+"Liberty March (Frysinger, Frank)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Frysinger, Frank",
+"period": "Early 20th century"
+},
+"Toccata del secondo tono, Ch.236 (Gabrieli, Giovanni)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Gabrieli, Giovanni",
+"period": "Renaissance"
+},
+"Hymn of the American Navy (Gaul, Harvey B.)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Gaul, Harvey B.",
+"period": "Early 20th century"
+},
+"Ein feste Burg ist unser Gott (Hanff, Johann Nicolaus)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Hanff, Johann Nicolaus",
+"period": "Baroque"
+},
+"Harmonia organica (Kindermann, Johann Erasmus)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Kindermann, Johann Erasmus",
+"period": "Baroque"
+},
+"Livre d'orgue No.3 (Lebègue, Nicolas)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Lebègue, Nicolas",
+"period": "Baroque"
+},
+"Evangelisches Choral- und Orgelbuch (Marx, Adolf Bernhard)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Marx, Adolf Bernhard",
+"period": "Romantic"
+},
+"Allein Gott in der Höh' sei Ehr', P.10 (Pachelbel, Johann)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Pachelbel, Johann",
+"period": "Baroque"
+},
+"Toccata in E minor, P.462 (Pachelbel, Johann)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Pachelbel, Johann",
+"period": "Baroque"
+},
+"Missa Papae Marcelli, PdPWV Mis013 (Palestrina, Giovanni Pierluigi da)": {
+"levels": [
+5,
+6
+],
+"median": 5.5,
+"composer": "Palestrina, Giovanni Pierluigi da",
+"period": "Renaissance"
+},
+"Trio Sonata for Organ in B-flat major (Stölzel, Gottfried Heinrich)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Stölzel, Gottfried Heinrich",
+"period": "Baroque"
+},
+"Concerto in G major (Walther, Johann Gottfried)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Walther, Johann Gottfried",
+"period": "Baroque"
+},
+"Ein feste Burg ist unser Gott (Walther, Johann Gottfried)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Walther, Johann Gottfried",
+"period": "Baroque"
+},
+"Herr Gott, nun schleuß den Himmel auf (Walther, Johann Gottfried)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Walther, Johann Gottfried",
+"period": "Baroque"
+},
+"Prelude and Fugue in D minor, BWV 554 (Bach, Johann Sebastian)": {
+"levels": [
+5,
+6,
+6
+],
+"median": 6,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Ein feste Burg ist unser Gott (Flor, Christian)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Flor, Christian",
+"period": "Baroque"
+},
+"Chaconne in C major, P.38 (Pachelbel, Johann)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Pachelbel, Johann",
+"period": "Baroque"
+},
+"Mach’s mit mir, Gott, nach deiner Güt (Walther, Johann Gottfried)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Walther, Johann Gottfried",
+"period": "Baroque"
+},
+"Alla marcia (Allen, Nathan Hale)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Allen, Nathan Hale",
+"period": "Romantic"
+},
+"Ausgewählte Werke (Kerll, Johann Caspar)": {
+"levels": [
+5
+],
+"median": 5,
+"composer": "Kerll, Johann Caspar",
+"period": "Baroque"
+},
+"Prelude and Fugue in G major, BWV 550 (Bach, Johann Sebastian)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"6 Choräle von verschiedener Art, BWV 645-650 (Bach, Johann Sebastian)": {
+"levels": [
+6,
+6,
+7
+],
+"median": 6,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Fantasia in C major, BWV 570 (Bach, Johann Sebastian)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude and Fugue in C major, BWV 531 (Bach, Johann Sebastian)": {
+"levels": [
+6,
+8,
+9
+],
+"median": 8,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Trio Sonata, FaWV N:c2 (Fasch, Johann Friedrich)": {
+"levels": [
+6,
+6,
+7,
+7,
+7
+],
+"median": 7,
+"composer": "Fasch, Johann Friedrich",
+"period": "Baroque"
+},
+"Christe, aller Welt Trost, BWV 670 (Bach, Johann Sebastian)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Duetto No.1 in E minor, BWV 802 (Bach, Johann Sebastian)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Kleines harmonisches Labyrinth, BWV 591 (Bach, Johann Sebastian)": {
+"levels": [
+6,
+6,
+7,
+7
+],
+"median": 6.5,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Pastorale in F major, BWV 590 (Bach, Johann Sebastian)": {
+"levels": [
+6,
+6,
+7,
+8,
+8
+],
+"median": 7,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude and Fugue in C major, BWV 547 (Bach, Johann Sebastian)": {
+"levels": [
+6,
+8,
+8
+],
+"median": 8,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude in G major, BWV 568 (Bach, Johann Sebastian)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Trio in D minor, BWV 583 (Bach, Johann Sebastian)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Trio in G major, BWV 586 (Bach, Johann Sebastian)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Trio in G minor, BWV 584 (Bach, Johann Sebastian)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Ein' feste Burg ist unser Gott (Binder, Christlieb Siegmund)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Binder, Christlieb Siegmund",
+"period": "Classical"
+},
+"Complete Keyboard Works (Gibbons, Orlando)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Gibbons, Orlando",
+"period": "Baroque"
+},
+"Fantasia in C major, HWV 490 (Handel, George Frideric)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Handel, George Frideric",
+"period": "Baroque"
+},
+"The President's Funeral March (Heinrich, Anthony Philip)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Heinrich, Anthony Philip",
+"period": "Romantic"
+},
+"Wo soll ich fliehen hin, Krebs-WV 555 (Krebs, Johann Ludwig)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Krebs, Johann Ludwig",
+"period": "Baroque"
+},
+"Les vêpres du commun des saints (La Tombelle, Fernand de)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "La Tombelle, Fernand de",
+"period": "Romantic"
+},
+"Organ Sonata de primo tono (Lidon, José)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Lidon, José",
+"period": "Classical"
+},
+"6 Organ Sonatas, Op.65 (Mendelssohn, Felix)": {
+"levels": [
+6,
+7
+],
+"median": 6.5,
+"composer": "Mendelssohn, Felix",
+"period": "Romantic"
+},
+"Les vêpres du commun des Saints (Ropartz, Guy)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Ropartz, Guy",
+"period": "Early 20th century"
+},
+"Urbs Hierusalem beata (Titelouze, Jean)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Titelouze, Jean",
+"period": "Baroque"
+},
+"Canzona in D minor, BWV 588 (Bach, Johann Sebastian)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude and Fugue in E minor, BWV 533 (Bach, Johann Sebastian)": {
+"levels": [
+6,
+7,
+7
+],
+"median": 7,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Trio Sonatas for Organ, BWV 525-530 (Bach, Johann Sebastian)": {
+"levels": [
+6,
+7,
+7,
+8,
+9,
+9,
+9,
+9,
+9,
+9,
+9,
+9,
+10,
+10,
+10,
+10,
+10,
+10,
+10,
+10,
+10,
+10,
+10,
+10
+],
+"median": 9.5,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Fantasie II (Philips, Peter)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Philips, Peter",
+"period": "Renaissance"
+},
+"Fantasie IV (Philips, Peter)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Philips, Peter",
+"period": "Renaissance"
+},
+"Ad cœnam agni providi (Titelouze, Jean)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Titelouze, Jean",
+"period": "Baroque"
+},
+"Magnificat Secundi Toni (Titelouze, Jean)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Titelouze, Jean",
+"period": "Baroque"
+},
+"Toccata and Fugue in D minor, BWV 565 (Bach, Johann Sebastian)": {
+"levels": [
+6,
+7,
+7
+],
+"median": 7,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Organ Symphony No.3, Op.13 No.3 (Widor, Charles-Marie)": {
+"levels": [
+6
+],
+"median": 6,
+"composer": "Widor, Charles-Marie",
+"period": "Romantic"
+},
+"Organ Masses in F major and C major (Muffat, Gottlieb)": {
+"levels": [
+6,
+7
+],
+"median": 6.5,
+"composer": "Muffat, Gottlieb",
+"period": "Baroque"
+},
+"Organ Concerto in E-flat major, BWV 597 (Bach, Johann Sebastian)": {
+"levels": [
+7,
+7,
+7
+],
+"median": 7,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Fugue in G major, BWV 577 (Bach, Johann Sebastian)": {
+"levels": [
+7
+],
+"median": 7,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Wo soll ich fliehen hin, BWV 646 (Bach, Johann Sebastian)": {
+"levels": [
+7
+],
+"median": 7,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Allein Gott in der Höh sei Ehr (Vetter, Nicolaus)": {
+"levels": [
+7
+],
+"median": 7,
+"composer": "Vetter, Nicolaus",
+"period": "Baroque"
+},
+"Prelude and Fugue in A minor, BWV 551 (Bach, Johann Sebastian)": {
+"levels": [
+7,
+7,
+7
+],
+"median": 7,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Fantasia and Fugue in A minor, BWV 561 (Bach, Johann Sebastian)": {
+"levels": [
+7,
+9,
+9
+],
+"median": 9,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Fantasia and Fugue in C minor, BWV 537 (Bach, Johann Sebastian)": {
+"levels": [
+7,
+8,
+8
+],
+"median": 8,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Fantasia and Fugue in C minor, BWV 562 (Bach, Johann Sebastian)": {
+"levels": [
+7,
+8,
+8
+],
+"median": 8,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Fughetta super 'Dies sind die heilgen zehn Gebot', BWV 679 (Bach, Johann Sebastian)": {
+"levels": [
+7
+],
+"median": 7,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Fugue in G major, BWV 576 (Bach, Johann Sebastian)": {
+"levels": [
+7
+],
+"median": 7,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Fugue on a Theme by Corelli, BWV 579 (Bach, Johann Sebastian)": {
+"levels": [
+7
+],
+"median": 7,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"In dulci jubilo, BWV 729 (Bach, Johann Sebastian)": {
+"levels": [
+7
+],
+"median": 7,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Organ Concerto in D minor, BWV 596 (Bach, Johann Sebastian)": {
+"levels": [
+7,
+10,
+14,
+14
+],
+"median": 12.0,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude and Fugue in C minor, BWV 546 (Bach, Johann Sebastian)": {
+"levels": [
+7,
+8,
+8
+],
+"median": 8,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude and Fugue in F minor, BWV 534 (Bach, Johann Sebastian)": {
+"levels": [
+7,
+7,
+7
+],
+"median": 7,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Toccata and Fugue in D minor, BWV 538 (Bach, Johann Sebastian)": {
+"levels": [
+7,
+9
+],
+"median": 8.0,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Hexachordum Apollinis (Pachelbel, Johann)": {
+"levels": [
+7
+],
+"median": 7,
+"composer": "Pachelbel, Johann",
+"period": "Baroque"
+},
+"Fantasia and Fugue in G minor, BWV 542 (Bach, Johann Sebastian)": {
+"levels": [
+8,
+10,
+10
+],
+"median": 10,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Fantasia in G major, BWV 571 (Bach, Johann Sebastian)": {
+"levels": [
+8
+],
+"median": 8,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Fantasia in C major, BWV 573 (Bach, Johann Sebastian)": {
+"levels": [
+8
+],
+"median": 8,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Meine Seele erhebt den Herren, BWV 648 (Bach, Johann Sebastian)": {
+"levels": [
+8
+],
+"median": 8,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude and Fugue in C minor, BWV 549 (Bach, Johann Sebastian)": {
+"levels": [
+8,
+9
+],
+"median": 8.5,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude and Fugue in G major, BWV 541 (Bach, Johann Sebastian)": {
+"levels": [
+8,
+10,
+10
+],
+"median": 10,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude in A minor, BWV 569 (Bach, Johann Sebastian)": {
+"levels": [
+8
+],
+"median": 8,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude and Fugue in A minor, BWV 543 (Bach, Johann Sebastian)": {
+"levels": [
+9,
+11,
+11
+],
+"median": 11,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude and Fugue in C major, BWV 545 (Bach, Johann Sebastian)": {
+"levels": [
+9,
+9,
+9
+],
+"median": 9,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude and Fugue in D major, BWV 532 (Bach, Johann Sebastian)": {
+"levels": [
+9,
+14,
+14
+],
+"median": 14,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Allein Gott in der Höh sei Ehr, BWV 676 (Bach, Johann Sebastian)": {
+"levels": [
+9
+],
+"median": 9,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Fugue in G minor, BWV 578 (Bach, Johann Sebastian)": {
+"levels": [
+9
+],
+"median": 9,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Organ Concerto in C major, BWV 594 (Bach, Johann Sebastian)": {
+"levels": [
+9,
+13,
+13,
+13
+],
+"median": 13.0,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude and Fugue in B minor, BWV 544 (Bach, Johann Sebastian)": {
+"levels": [
+9,
+10,
+10
+],
+"median": 10,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude and Fugue in E-flat major, BWV 552 (Bach, Johann Sebastian)": {
+"levels": [
+9,
+12,
+12
+],
+"median": 12,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Toccata, Adagio and Fugue in C major, BWV 564 (Bach, Johann Sebastian)": {
+"levels": [
+9,
+13,
+13,
+13
+],
+"median": 13.0,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Allein Gott in der Höh sei Ehr, BWV 675 (Bach, Johann Sebastian)": {
+"levels": [
+9
+],
+"median": 9,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Organ Concerto in C major, BWV 595 (Bach, Johann Sebastian)": {
+"levels": [
+10
+],
+"median": 10,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Allein Gott in der Höh sei Ehr, BWV 663 (Bach, Johann Sebastian)": {
+"levels": [
+10
+],
+"median": 10,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Fugue in C minor, BWV 575 (Bach, Johann Sebastian)": {
+"levels": [
+10
+],
+"median": 10,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Fugue on a Theme by Giovanni Legrenzi, BWV 574a (Bach, Johann Sebastian)": {
+"levels": [
+10
+],
+"median": 10,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Toccata and Fugue in E major, BWV 566 (Bach, Johann Sebastian)": {
+"levels": [
+11
+],
+"median": 11,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Fugue on a Theme by Giovanni Legrenzi, BWV 574 (Bach, Johann Sebastian)": {
+"levels": [
+11
+],
+"median": 11,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude and Fugue in E minor, BWV 548 (Bach, Johann Sebastian)": {
+"levels": [
+11,
+11,
+13
+],
+"median": 11,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Allein Gott in der Höh sei Ehr, BWV 662 (Bach, Johann Sebastian)": {
+"levels": [
+11
+],
+"median": 11,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Toccata and Fugue in C major, BWV 566a (Bach, Johann Sebastian)": {
+"levels": [
+11
+],
+"median": 11,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Vater unser im Himmelreich, BWV 682 (Bach, Johann Sebastian)": {
+"levels": [
+11
+],
+"median": 11,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Trio super 'Allein Gott in der Höh sei Ehr', BWV 664 (Bach, Johann Sebastian)": {
+"levels": [
+11
+],
+"median": 11,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Vater unser im Himmelreich, BWV 683 (Bach, Johann Sebastian)": {
+"levels": [
+11
+],
+"median": 11,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Sei gegrüsset, Jesu gütig, BWV 768 (Bach, Johann Sebastian)": {
+"levels": [
+12
+],
+"median": 12,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Passacaglia in C minor, BWV 582 (Bach, Johann Sebastian)": {
+"levels": [
+12
+],
+"median": 12,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Prelude and Fugue in G minor, BWV 535 (Bach, Johann Sebastian)": {
+"levels": [
+12
+],
+"median": 12,
+"composer": "Bach, Johann Sebastian",
+"period": "Baroque"
+},
+"Piano Sonata No.1, Op.2 No.1 (Beethoven, Ludwig van)": {
+"levels": [
+2
+],
+"median": 2,
+"composer": "Beethoven, Ludwig van",
+"period": "Classical"
+},
+"Organ Symphony No.1, KSS 39 (Sorabji, Kaikhosru Shapurji)": {
+"levels": [
+14
+],
+"median": 14,
+"composer": "Sorabji, Kaikhosru Shapurji",
+"period": "Early 20th century"
+}
+}
