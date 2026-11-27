@@ -124,6 +124,23 @@ import hu.voxbenedicta.repertoire.util.formatDuration
 import hu.voxbenedicta.repertoire.util.rememberHaptics
 import hu.voxbenedicta.repertoire.util.rtViewModel
 import kotlinx.coroutines.delay
+import hu.voxbenedicta.repertoire.domain.engage.Collections
+import hu.voxbenedicta.repertoire.domain.engage.Rarity
+import hu.voxbenedicta.repertoire.feature.engage.labelRes as eraLabelRes
+import hu.voxbenedicta.repertoire.ui.brush
+import hu.voxbenedicta.repertoire.ui.cards.CardSize
+import hu.voxbenedicta.repertoire.ui.cards.LegendaryCard
+import hu.voxbenedicta.repertoire.ui.cards.cardSpec
+import hu.voxbenedicta.repertoire.ui.charts.GemRating
+import hu.voxbenedicta.repertoire.ui.charts.metalTone
+import hu.voxbenedicta.repertoire.ui.charts.starPoint
+import hu.voxbenedicta.repertoire.ui.color
+import hu.voxbenedicta.repertoire.ui.cosmos.LocalWorld
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
+import hu.voxbenedicta.repertoire.ui.cosmos.TrackParallax
+import hu.voxbenedicta.repertoire.ui.labelRes as rarityLabelRes
+import hu.voxbenedicta.repertoire.ui.nextRarityRequirement
+import hu.voxbenedicta.repertoire.ui.theme.NumeralStyle
 
 @Composable
 fun PieceScreen(pieceId: Long, startPractice: Boolean, navigator: Navigator) {
@@ -135,6 +152,7 @@ fun PieceScreen(pieceId: Long, startPractice: Boolean, navigator: Navigator) {
     val estimates by vm.estimates.collectAsStateWithLifecycle()
     val session by container.sessions.active.collectAsStateWithLifecycle()
     val settings by container.settings.settings.collectAsStateWithLifecycle()
+    val performed by container.engage.performedPieces.collectAsStateWithLifecycle(emptySet())
     val context = androidx.compose.ui.platform.LocalContext.current
     var autoStarted by rememberSaveable { mutableStateOf(false) }
     var showRange by remember { mutableStateOf(false) }
@@ -158,6 +176,8 @@ fun PieceScreen(pieceId: Long, startPractice: Boolean, navigator: Navigator) {
         if (target == SelectionTarget.TRANSITIONS) ProgressEngine.transitionsForSelection(ui.selection, p.totalBars) else emptySet()
     }
     val scroll = rememberScrollState()
+    TrackParallax(scroll)
+    val rarity = Collections.cardRarity(p, performed = p.id in performed, bridging = bridging)
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -200,7 +220,19 @@ fun PieceScreen(pieceId: Long, startPractice: Boolean, navigator: Navigator) {
                 contentDescription = stringResource(R.string.bar_map_description, p.stats.learned, p.totalBars),
                 header = {
                     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PieceHero(p, bridging)
+                        PieceHero(
+                            p, bridging, rarity,
+                            onCard = { navigator.card(p.id) },
+                            onUniverse = { navigator.universe(p.id) },
+                            onScore = p.sourceUrl?.let { url ->
+                                {
+                                    runCatching {
+                                        context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+                                    }
+                                    Unit
+                                }
+                            },
+                        )
                         val s = session
                         if (s != null && s.currentPieceId == p.id) {
                             TimerCard(s, onPause = vm::pauseTimer, onResume = vm::resumeTimer, onStop = vm::stopTimer)
@@ -305,11 +337,18 @@ private fun PieceMenu(
 }
 
 @Composable
-private fun PieceHero(p: Piece, bridging: Boolean) {
+private fun PieceHero(
+    p: Piece,
+    bridging: Boolean,
+    rarity: Rarity?,
+    onCard: () -> Unit,
+    onUniverse: () -> Unit,
+    onScore: (() -> Unit)?,
+) {
     val c = Rt.colors
     val s = p.stats
     val cover = rememberCoverBitmap(p.coverPath)
-    LayeredCard(Modifier.fillMaxWidth(), accent = c.gold, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+    LayeredCard(Modifier.fillMaxWidth(), accent = rarity?.color(c) ?: c.gold, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
         Box {
             if (cover != null) {
                 Image(cover, null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize().alpha(0.28f))
@@ -318,6 +357,8 @@ private fun PieceHero(p: Piece, bridging: Boolean) {
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(18.dp)) {
                 val narrow = maxWidth < 330.dp
                 Column {
+                CardCrest(p, rarity, bridging, onCard)
+                Spacer(Modifier.height(16.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TripleRing(s.learnedFraction, s.stableFraction, s.performanceFraction, size = if (narrow) 100.dp else 124.dp) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -342,7 +383,6 @@ private fun PieceHero(p: Piece, bridging: Boolean) {
                     Pill(pluralStringResource(R.plurals.bars_total, p.totalBars, p.totalBars), c.textSecondary)
                     if (p.movement.isNotBlank()) Pill(p.movement, c.gold)
                     p.targetTempo?.let { Pill(stringResource(R.string.tempo_value, it), c.teal) }
-                    p.difficulty?.let { Pill("★".repeat(it), c.violet) }
                     if (p.archived) Pill(stringResource(R.string.archived), c.textTertiary)
                 }
                 if (p.notes.isNotBlank()) {
@@ -351,6 +391,48 @@ private fun PieceHero(p: Piece, bridging: Boolean) {
                 }
                 Spacer(Modifier.height(14.dp))
                 MilestoneTrack(p)
+                Spacer(Modifier.height(12.dp))
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GhostButton(stringResource(R.string.piece_view_card), onClick = onCard, icon = RtIcons.Cards, compact = true, modifier = Modifier.testTag("piece_card"))
+                    GhostButton(stringResource(R.string.piece_in_universe), onClick = onUniverse, icon = RtIcons.Universe, compact = true)
+                    if (onScore != null) {
+                        GhostButton(stringResource(R.string.piece_open_score), onClick = onScore, icon = RtIcons.Quill, compact = true, color = c.gold, modifier = Modifier.testTag("piece_score"))
+                    }
+                }
+                }
+            }
+        }
+    }
+}
+
+/** The piece's art card with its rarity, era, difficulty and the honest next step. */
+@Composable
+private fun CardCrest(p: Piece, rarity: Rarity?, bridging: Boolean, onCard: () -> Unit) {
+    val c = Rt.colors
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        LegendaryCard(p.cardSpec(), rarity, size = CardSize.MINI, onClick = onCard)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            val era = p.era ?: hu.voxbenedicta.repertoire.domain.engage.Era.suggestFor(p.composer)
+            Text(
+                (if (era != null) stringResource(era.eraLabelRes) + " · " else "") + stringResource(R.string.piece_art_card),
+                style = EyebrowStyle, color = c.gold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                if (rarity != null) stringResource(rarity.rarityLabelRes) else stringResource(R.string.rarity_none),
+                style = MaterialTheme.typography.headlineMedium.copy(brush = rarity?.brush(c) ?: androidx.compose.ui.graphics.SolidColor(c.textSecondary)),
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                stringResource(nextRarityRequirement(rarity, bridging)),
+                style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis,
+            )
+            p.difficulty?.let { d ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.field_difficulty), style = MaterialTheme.typography.labelSmall, color = c.textTertiary)
+                    Spacer(Modifier.width(6.dp))
+                    GemRating(d, gemSize = 11.dp)
                 }
             }
         }
@@ -381,20 +463,28 @@ private fun MilestoneTrack(p: Piece) {
     Column(Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.milestones).uppercase(), style = EyebrowStyle, color = c.teal)
         Spacer(Modifier.height(6.dp))
+        val metal = metalTone(LocalWorld.current, c)
         Box(Modifier.fillMaxWidth().height(44.dp)) {
             Canvas(Modifier.fillMaxSize()) {
                 val y = size.height * 0.35f
                 val x0 = 14.dp.toPx()
                 val x1 = size.width - 14.dp.toPx()
-                drawLine(c.surfaceHighest, Offset(x0, y), Offset(x1, y), strokeWidth = 4.dp.toPx(), cap = StrokeCap.Round)
+                // The unwalked road is a fine engraved line; the walked one a beam of light.
+                drawLine(metal.copy(alpha = 0.3f), Offset(x0, y), Offset(x1, y), strokeWidth = 1.dp.toPx(), cap = StrokeCap.Round)
                 val fx = x0 + (x1 - x0) * s.learnedFraction
-                drawLine(Brush.horizontalGradient(listOf(c.teal, c.gold), startX = x0, endX = x1), Offset(x0, y), Offset(fx, y), strokeWidth = 4.dp.toPx(), cap = StrokeCap.Round)
+                if (fx > x0) {
+                    drawLine(c.gold.copy(alpha = 0.28f * c.glow + 0.05f), Offset(x0, y), Offset(fx, y), strokeWidth = 7.dp.toPx(), cap = StrokeCap.Round)
+                    drawLine(Brush.horizontalGradient(listOf(c.teal, c.gold), startX = x0, endX = x1), Offset(x0, y), Offset(fx, y), strokeWidth = 2.5.dp.toPx(), cap = StrokeCap.Round)
+                }
                 PieceMilestones.THRESHOLDS.forEach { t ->
                     val x = x0 + (x1 - x0) * t / 100f
                     val done = t in reached
-                    if (done) drawCircle(c.gold.copy(alpha = 0.3f * c.glow), radius = 12.dp.toPx(), center = Offset(x, y))
-                    drawCircle(if (done) c.gold else c.surfaceHighest, radius = 7.dp.toPx(), center = Offset(x, y))
-                    drawCircle(if (done) Color.White.copy(alpha = 0.8f) else c.outlineStrong, radius = 7.dp.toPx(), center = Offset(x, y), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
+                    if (done) {
+                        starPoint(Offset(x, y), 4.5.dp.toPx(), c.gold, halo = 0.45f * c.glow + 0.1f)
+                    } else {
+                        drawCircle(c.surface, radius = 5.dp.toPx(), center = Offset(x, y))
+                        drawCircle(metal.copy(alpha = 0.55f), radius = 5.dp.toPx(), center = Offset(x, y), style = androidx.compose.ui.graphics.drawscope.Stroke(1.2.dp.toPx()))
+                    }
                 }
             }
             Row(Modifier.fillMaxWidth().align(Alignment.BottomCenter)) {
@@ -502,7 +592,7 @@ private fun TimerCard(session: ActiveSession, onPause: () -> Unit, onResume: () 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.timer_on_piece).uppercase(), style = EyebrowStyle, color = c.teal)
-                Text(formatClock(session.pieceMs(session.currentPieceId, now)), style = MaterialTheme.typography.displaySmall, color = c.textPrimary)
+                Text(formatClock(session.pieceMs(session.currentPieceId, now)), style = NumeralStyle.copy(fontSize = androidx.compose.ui.unit.TextUnit(32f, androidx.compose.ui.unit.TextUnitType.Sp)), color = c.textPrimary)
                 Text(stringResource(R.string.timer_session_total, formatClock(session.totalMs(now))), style = MaterialTheme.typography.labelSmall, color = c.textTertiary)
             }
             if (session.running) {
@@ -536,6 +626,7 @@ private fun ActionPanel(
     modifier: Modifier = Modifier,
 ) {
     val c = Rt.colors
+    val metal = metalTone(LocalWorld.current, c)
     val shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     Column(
         modifier
@@ -543,7 +634,8 @@ private fun ActionPanel(
             .widthIn(max = 720.dp)
             .clip(shape)
             .background(Brush.verticalGradient(listOf(c.surfaceHighest, c.surface)))
-            .border(1.dp, c.outlineStrong.copy(alpha = 0.8f), shape)
+            .background(Brush.radialGradient(listOf(c.gold.copy(alpha = 0.10f * c.glow), Color.Transparent), center = Offset(360f, 0f), radius = 900f))
+            .border(1.dp, Brush.verticalGradient(listOf(metal.copy(alpha = 0.9f), metal.copy(alpha = 0.15f))), shape)
             .navigationBarsPadding()
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -661,8 +753,8 @@ private fun StateButton(
             Modifier
                 .size(44.dp)
                 .clip(CircleShape)
-                .background(Brush.verticalGradient(listOf(androidx.compose.ui.graphics.lerp(color, Color.White, 0.2f), color)))
-                .border(1.dp, Color.White.copy(alpha = 0.25f), CircleShape),
+                .background(Brush.verticalGradient(listOf(androidx.compose.ui.graphics.lerp(color, Color.White, 0.3f), color, androidx.compose.ui.graphics.lerp(color, Color.Black, 0.2f))))
+                .border(1.5.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.7f), metalTone(LocalWorld.current, c).copy(alpha = 0.6f))), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(icon, null, tint = onColor, modifier = Modifier.size(22.dp))
@@ -675,16 +767,17 @@ private fun StateButton(
 @Composable
 private fun QuickButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = Rt.colors
+    val shape = hu.voxbenedicta.repertoire.ui.cosmos.CrestShape(8.dp)
     Box(
         modifier
             .height(42.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(c.surfaceRaised)
-            .border(1.dp, c.outlineStrong, RoundedCornerShape(14.dp))
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(c.surfaceHighest, c.surfaceRaised)))
+            .border(1.dp, Brush.verticalGradient(listOf(metalTone(LocalWorld.current, c).copy(alpha = 0.8f), c.outline)), shape)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = MaterialTheme.typography.titleSmall, color = c.gold)
+        Text(text, style = NumeralStyle.copy(fontSize = androidx.compose.ui.unit.TextUnit(15f, androidx.compose.ui.unit.TextUnitType.Sp)), color = c.gold)
     }
 }
 
