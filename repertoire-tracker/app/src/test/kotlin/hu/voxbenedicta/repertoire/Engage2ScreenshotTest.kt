@@ -99,5 +99,5 @@ class Engage2ScreenshotTest {
     @Test fun trophies() = show("11_achievements") { TrophiesScreen(it) }
     @Test fun practice() = show("12_practice") { PracticeScreen(it) }
     @Test fun settings() = show("13_settings") { SettingsScreen(it) }
-    @Test fun worldThemed() = show("14_home_aurora", noAnim.copy(themeKey = "aurora")) { HomeScreen(it) }
+    @Test fun worldThemed() = show("14_home_aurora", noAnim.copy(themeKey = "cosmic_symphony")) { HomeScreen(it) }
 }

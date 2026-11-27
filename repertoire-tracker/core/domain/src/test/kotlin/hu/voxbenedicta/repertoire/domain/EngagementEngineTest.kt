@@ -238,6 +238,36 @@ class EngagementEngineTest {
         assertEquals(listOf(Achievement.FIRST_BAR), r.achievements)
         assertTrue(r.hasProgress)
         assertEquals(LevelSystem.levelFor(XpRules().totalXp(listOf(p))).level, r.levelAfter.level)
+        // 3.0: stars that ignite, and the map as it was before.
+        assertEquals(listOf(2, 3), d.newlyLearnedBars)
+        assertEquals(1, d.progressBefore!!.bars[2])
+        assertEquals(0, d.progressBefore!!.bars[3])
+        assertEquals(2, d.progressBefore!!.bars[4])
+        assertEquals(1, d.progressBefore!!.transitions[0])
+        assertEquals(Rarity.COMMON, d.rarityBefore)
+        assertEquals(Rarity.COMMON, d.rarityAfter)
+        assertFalse(d.rarityRaised)
+    }
+
+    @Test
+    fun cardTransformationIsDetectedWhenThePieceIsCompleted() {
+        val p = piece(1, "2222")
+        val r = SessionReporter.build(9, SessionMode.FLOW, SessionOrigin.SELF, 600, mapOf(1L to 600L), listOf(ev(1, 3, 1, 2, 1, 2)), listOf(p), XpRules(), emptyList(), true)
+        val d = r.pieces.single()
+        assertEquals(Rarity.COMMON, d.rarityBefore)
+        assertEquals(Rarity.RARE, d.rarityAfter)
+        assertTrue(d.rarityRaised)
+    }
+
+    @Test
+    fun mythicNeedsPerformanceReadinessPlusBridgesOrAStage() {
+        val ready = piece(1, "4444", transitions = "222")
+        val readyUnbridged = piece(2, "4444", transitions = "200")
+        assertEquals(Rarity.MYTHIC, Collections.cardRarity(ready))
+        assertEquals(Rarity.LEGENDARY, Collections.cardRarity(readyUnbridged))
+        assertEquals(Rarity.MYTHIC, Collections.cardRarity(readyUnbridged, performed = true))
+        assertEquals(Rarity.LEGENDARY, Collections.cardRarity(ready, bridging = false))
+        assertEquals(Rarity.EPIC, Collections.cardRarity(piece(3, "3333", transitions = "222"), performed = true))
     }
 
     @Test
@@ -309,11 +339,18 @@ class EngagementEngineTest {
 
     @Test
     fun unlockablesNeedRealProgressAndFallBackSafely() {
-        assertFalse(Unlockable.THEME_AURORA.isUnlocked(9, emptySet()))
-        assertTrue(Unlockable.THEME_AURORA.isUnlocked(10, emptySet()))
-        assertFalse(Unlockable.THEME_AMETHYST.isUnlocked(99, emptySet()))
-        assertTrue(Unlockable.THEME_AMETHYST.isUnlocked(1, setOf(Achievement.FIRST_STABLE_PIECE.storageKey)))
-        assertEquals(Unlockable.THEME_MIDNIGHT, Unlockable.effective(UnlockKind.THEME, "ember", 3, emptySet()))
+        assertFalse(Unlockable.THEME_COSMIC_SYMPHONY.isUnlocked(9, emptySet()))
+        assertTrue(Unlockable.THEME_COSMIC_SYMPHONY.isUnlocked(10, emptySet()))
+        assertFalse(Unlockable.THEME_ARCANE_MANUSCRIPT.isUnlocked(99, emptySet()))
+        assertTrue(Unlockable.THEME_ARCANE_MANUSCRIPT.isUnlocked(1, setOf(Achievement.FIRST_STABLE_PIECE.storageKey)))
+        assertEquals(Unlockable.THEME_CELESTIAL_ARCHIVE, Unlockable.effective(UnlockKind.THEME, "golden_cathedral", 3, emptySet()))
+        // 2.0 keys map to the 3.0 worlds with the same (or an easier) condition.
+        assertEquals(Unlockable.THEME_CELESTIAL_ARCHIVE, Unlockable.parse(UnlockKind.THEME, "midnight"))
+        assertEquals(Unlockable.THEME_COSMIC_SYMPHONY, Unlockable.parse(UnlockKind.THEME, "aurora"))
+        assertEquals(Unlockable.THEME_ARCANE_MANUSCRIPT, Unlockable.parse(UnlockKind.THEME, "amethyst"))
+        assertEquals(Unlockable.THEME_GOLDEN_CATHEDRAL, Unlockable.effective(UnlockKind.THEME, "ember", 20, emptySet()))
+        assertEquals(Unlockable.THEME_ENCHANTED_FOREST, Unlockable.effective(UnlockKind.THEME, "forest", 35, emptySet()))
+        assertEquals(7, Unlockable.entries.count { it.kind == UnlockKind.THEME })
         assertEquals(Unlockable.FRAME_GOLD, Unlockable.effective(UnlockKind.FRAME, "gold", 20, emptySet()))
         val pieces = listOf(piece(1, "2".repeat(9) + "0".repeat(11)))
         val level = LevelSystem.levelFor(800)

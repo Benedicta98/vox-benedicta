@@ -50,7 +50,6 @@ import hu.voxbenedicta.repertoire.domain.engage.Recommendation
 import hu.voxbenedicta.repertoire.domain.engage.ReflectionTag
 import hu.voxbenedicta.repertoire.domain.engage.Unlockable
 import hu.voxbenedicta.repertoire.ui.theme.RtColors
-import hu.voxbenedicta.repertoire.ui.theme.worldThemeTint
 
 /** "Bars 12–15" / "Bar 7" (1-based). */
 @Composable
@@ -296,11 +295,13 @@ val Unlockable.labelRes: Int
         Unlockable.FRAME_SILVER -> R.string.frame_silver
         Unlockable.FRAME_GOLD -> R.string.frame_gold
         Unlockable.FRAME_CELESTIAL -> R.string.frame_celestial
-        Unlockable.THEME_MIDNIGHT -> R.string.theme_midnight
-        Unlockable.THEME_AURORA -> R.string.theme_aurora
-        Unlockable.THEME_AMETHYST -> R.string.theme_amethyst
-        Unlockable.THEME_EMBER -> R.string.theme_ember
-        Unlockable.THEME_FOREST -> R.string.theme_forest
+        Unlockable.THEME_CELESTIAL_ARCHIVE -> R.string.theme_celestial_archive
+        Unlockable.THEME_MIDNIGHT_OBSERVATORY -> R.string.theme_midnight_observatory
+        Unlockable.THEME_ENCHANTED_FOREST -> R.string.theme_enchanted_forest
+        Unlockable.THEME_COSMIC_SYMPHONY -> R.string.theme_cosmic_symphony
+        Unlockable.THEME_ARCANE_MANUSCRIPT -> R.string.theme_arcane_manuscript
+        Unlockable.THEME_GOLDEN_CATHEDRAL -> R.string.theme_golden_cathedral
+        Unlockable.THEME_SACRED_RESONANCE -> R.string.theme_sacred_resonance
     }
 
 fun Unlockable.previewColors(c: RtColors): List<Color> = when (this) {
@@ -309,8 +310,7 @@ fun Unlockable.previewColors(c: RtColors): List<Color> = when (this) {
     Unlockable.FRAME_SILVER -> listOf(Color(0xFFF1F5F9), Color(0xFF94A3B8))
     Unlockable.FRAME_GOLD -> listOf(Color(0xFFFDE68A), Color(0xFFC08A1E))
     Unlockable.FRAME_CELESTIAL -> listOf(Color(0xFF7DD3FC), Color(0xFFA78BFA), Color(0xFFF0ABFC))
-    Unlockable.THEME_MIDNIGHT -> listOf(Color(0xFF151F33), Color(0xFF7C5CFF))
-    else -> listOf(Color(0xFF151F33), worldThemeTint(this) ?: c.violet)
+    else -> hu.voxbenedicta.repertoire.ui.cosmos.Worlds.of(this).let { w -> listOf(w.sky.first(), w.nebula[1], w.metal[1]) }
 }
 
 /** Border of a collectible card in the chosen frame. */

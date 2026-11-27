@@ -78,6 +78,10 @@ data class Overview(
 class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val db: AppDatabase = AppDatabase.create(context)
+
+    /** Music Discovery (IMSLP catalog + recommender). */
+    val musicDiscovery: hu.voxbenedicta.repertoire.domain.discovery.MusicDiscoveryApi =
+        hu.voxbenedicta.repertoire.domain.discovery.UnavailableMusicDiscovery
     val settings = SettingsRepository(context)
     val repertoire = RepertoireRepository(db, settings, time)
     val activity = ActivityRepository(db, time)

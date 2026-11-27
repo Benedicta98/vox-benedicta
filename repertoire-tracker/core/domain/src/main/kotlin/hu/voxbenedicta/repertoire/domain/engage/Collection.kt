@@ -20,9 +20,16 @@ data class EraCollection(val era: Era, val pieces: List<Piece>, val completed: I
 /** Gallery content derived from documented activity only — nothing random, nothing bought. */
 object Collections {
 
-    fun cardRarity(p: Piece): Rarity? {
+    /**
+     * Rarity follows the piece's documented state only. Mythic = performance-ready and, on
+     * top of that, every transition stable (when bridges are tracked) or a documented
+     * performance of the piece.
+     */
+    fun cardRarity(p: Piece, performed: Boolean = false, bridging: Boolean = true): Rarity? {
         val s = p.stats
+        val fullyBridged = s.totalTransitions > 0 && s.stableTransitions == s.totalTransitions
         return when {
+            s.isPerformanceReady && ((bridging && fullyBridged) || performed) -> Rarity.MYTHIC
             s.isPerformanceReady -> Rarity.LEGENDARY
             s.isFullyStable -> Rarity.EPIC
             s.isFullyLearned -> Rarity.RARE
@@ -31,8 +38,8 @@ object Collections {
         }
     }
 
-    fun pieceCards(pieces: List<Piece>): List<PieceCardItem> = pieces
-        .mapNotNull { p -> cardRarity(p)?.let { PieceCardItem(p, it) } }
+    fun pieceCards(pieces: List<Piece>, performed: Set<Long> = emptySet(), bridging: Boolean = true): List<PieceCardItem> = pieces
+        .mapNotNull { p -> cardRarity(p, p.id in performed, bridging)?.let { PieceCardItem(p, it) } }
         .sortedWith(compareByDescending<PieceCardItem> { it.rarity.ordinal }.thenByDescending { it.piece.stats.learned })
 
     fun composers(pieces: List<Piece>): List<ComposerCollection> = pieces
@@ -41,6 +48,7 @@ object Collections {
         .map { (name, list) ->
             val done = list.count { it.stats.isFullyLearned }
             val rarity = when {
+                done >= 10 -> Rarity.MYTHIC
                 done >= 5 -> Rarity.LEGENDARY
                 done >= 3 -> Rarity.EPIC
                 done >= 1 -> Rarity.RARE
@@ -74,18 +82,32 @@ enum class Unlockable(
     FRAME_SILVER(UnlockKind.FRAME, "silver", requiredLevel = 10),
     FRAME_GOLD(UnlockKind.FRAME, "gold", requiredLevel = 20),
     FRAME_CELESTIAL(UnlockKind.FRAME, "celestial", requiredAchievement = Achievement.FIRST_PERFORMANCE_PIECE),
-    THEME_MIDNIGHT(UnlockKind.THEME, "midnight"),
-    THEME_AURORA(UnlockKind.THEME, "aurora", requiredLevel = 10),
-    THEME_AMETHYST(UnlockKind.THEME, "amethyst", requiredAchievement = Achievement.FIRST_STABLE_PIECE),
-    THEME_EMBER(UnlockKind.THEME, "ember", requiredLevel = 20),
-    THEME_FOREST(UnlockKind.THEME, "forest", requiredLevel = 35);
+    // 3.0: complete visual worlds (background, atmosphere, ornaments, icons, motion).
+    THEME_CELESTIAL_ARCHIVE(UnlockKind.THEME, "celestial_archive"),
+    THEME_MIDNIGHT_OBSERVATORY(UnlockKind.THEME, "midnight_observatory"),
+    THEME_ENCHANTED_FOREST(UnlockKind.THEME, "enchanted_forest", requiredLevel = 5),
+    THEME_COSMIC_SYMPHONY(UnlockKind.THEME, "cosmic_symphony", requiredLevel = 10),
+    THEME_ARCANE_MANUSCRIPT(UnlockKind.THEME, "arcane_manuscript", requiredAchievement = Achievement.FIRST_STABLE_PIECE),
+    THEME_GOLDEN_CATHEDRAL(UnlockKind.THEME, "golden_cathedral", requiredLevel = 20),
+    THEME_SACRED_RESONANCE(UnlockKind.THEME, "sacred_resonance", requiredAchievement = Achievement.FIRST_PERFORMANCE_PIECE);
 
     fun isUnlocked(level: Int, unlockedKeys: Set<String>): Boolean =
         level >= requiredLevel && (requiredAchievement == null || requiredAchievement.storageKey in unlockedKeys)
 
     companion object {
-        fun parse(kind: UnlockKind, key: String?): Unlockable =
-            entries.firstOrNull { it.kind == kind && it.key == key } ?: entries.first { it.kind == kind }
+        /** 2.0 theme keys and the 3.0 worlds that replace them (same unlock conditions or easier). */
+        val LEGACY_THEME_KEYS = mapOf(
+            "midnight" to "celestial_archive",
+            "aurora" to "cosmic_symphony",
+            "amethyst" to "arcane_manuscript",
+            "ember" to "golden_cathedral",
+            "forest" to "enchanted_forest",
+        )
+
+        fun parse(kind: UnlockKind, key: String?): Unlockable {
+            val k = if (kind == UnlockKind.THEME) LEGACY_THEME_KEYS[key] ?: key else key
+            return entries.firstOrNull { it.kind == kind && it.key == k } ?: entries.first { it.kind == kind }
+        }
 
         /** The current selection, falling back to the default if it is (no longer) unlocked. */
         fun effective(kind: UnlockKind, key: String?, level: Int, unlockedKeys: Set<String>): Unlockable {

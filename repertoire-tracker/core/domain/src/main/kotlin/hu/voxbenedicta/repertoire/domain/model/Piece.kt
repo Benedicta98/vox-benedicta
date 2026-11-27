@@ -85,6 +85,8 @@ data class Piece(
     val favorite: Boolean = false,
     /** Musical era, for the era collections (optional). */
     val era: hu.voxbenedicta.repertoire.domain.engage.Era? = null,
+    /** 3.0: where the score lives (e.g. the IMSLP work page), if known. */
+    val sourceUrl: String? = null,
 ) {
     init {
         require(progress.totalBars == totalBars) { "Progress size must match totalBars" }

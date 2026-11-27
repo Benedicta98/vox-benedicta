@@ -45,6 +45,8 @@ class EngagementRepository(
 
     val reflections: Flow<List<Reflection>> = dao.observeReflections().map { l -> l.map { it.toDomain() } }.flowOn(Dispatchers.Default)
     val experiences: Flow<List<MusicalExperience>> = dao.observeExperiences().map { l -> l.map { it.toDomain() } }.flowOn(Dispatchers.Default)
+    /** Pieces with a documented performance (feeds the Mythic card rarity). */
+    val performedPieces: Flow<Set<Long>> = dao.observePerformedPieceIds().map { it.toSet() }
     val feedback: Flow<List<RecFeedback>> = dao.observeFeedback().map { l -> l.mapNotNull { it.toDomain() } }.flowOn(Dispatchers.Default)
     val sessionCounts: Flow<Map<Long, Int>> = dao.observeSessionCounts().map { l -> l.associate { it.pieceId to it.n } }
 
@@ -162,6 +164,8 @@ class EngagementRepository(
             rules = settings.current.xpRules,
             unlockedInSession = unlocked + extra,
             saved = summary.saved,
+            performedPieces = db.engageDao().performedPieceIds().toSet(),
+            bridging = settings.current.bridgingEnabled,
         )
     }
 }

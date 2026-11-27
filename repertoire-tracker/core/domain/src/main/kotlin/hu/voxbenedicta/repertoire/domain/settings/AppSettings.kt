@@ -12,6 +12,9 @@ enum class MapLayout { ROWS, SNAKE }
 
 enum class TileSize(val dp: Int) { SMALL(26), MEDIUM(34), LARGE(46) }
 
+/** Intensity of the visual effects (backgrounds, particles, light, card shimmer). */
+enum class VisualQuality { CINEMATIC, BALANCED, CALM }
+
 /** What the Flow mode clock shows: accumulated time by default, never a demand. */
 enum class FlowTimerMode { ELAPSED, REMAINING, HIDDEN }
 
@@ -87,7 +90,19 @@ data class AppSettings(
     val memoriesEnabled: Boolean = true,
     val notifications: NotificationSettings = NotificationSettings(),
     val frameKey: String = "classic",
-    val themeKey: String = "midnight",
+    val themeKey: String = "celestial_archive",
+    // ---- 3.0: visual experience ----
+    /** How much of the spectacle is drawn: everything, a lighter version, or calm and static. */
+    val visualQuality: VisualQuality = VisualQuality.CINEMATIC,
+    /** Depth layers move gently with scrolling. */
+    val parallaxEnabled: Boolean = true,
+    /** Switch to the calm visuals automatically while the system battery saver is on. */
+    val reduceOnBatterySaver: Boolean = true,
+    // ---- 3.0: Music Discovery ----
+    /** Allow live searches on IMSLP (only search terms and work titles are sent to imslp.org). */
+    val onlineCatalog: Boolean = true,
+    /** The musician's own technical level on the 1–15 IMSLP organ scale; null = learned from the repertoire. */
+    val discoveryLevel: Int? = null,
 ) {
     companion object {
         val TEXT_SCALES = listOf(1f, 1.15f, 1.3f)

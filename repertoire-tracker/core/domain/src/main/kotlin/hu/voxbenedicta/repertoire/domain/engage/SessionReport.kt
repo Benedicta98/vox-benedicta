@@ -27,7 +27,16 @@ data class PieceSessionDelta(
     val newStable: Int,
     val newPerformance: Int,
     val newStableTransitions: Int,
-)
+    /** 3.0: card rarity before and after the session (null = not started yet). */
+    val rarityBefore: Rarity? = null,
+    val rarityAfter: Rarity? = null,
+    /** Bars that became learned for the first time in this session (stars that ignite). */
+    val newlyLearnedBars: List<Int> = emptyList(),
+    /** The piece's bar and transition map as it was before the session (before/after view). */
+    val progressBefore: hu.voxbenedicta.repertoire.domain.model.PieceProgress? = null,
+) {
+    val rarityRaised: Boolean get() = rarityAfter != null && (rarityBefore == null || rarityAfter > rarityBefore)
+}
 
 /** The end-of-practice summary ("session reward"). Never judges a short session. */
 data class SessionReport(
@@ -70,6 +79,8 @@ object SessionReporter {
         rules: XpRules,
         unlockedInSession: List<UnlockedAchievement>,
         saved: Boolean,
+        performedPieces: Set<Long> = emptySet(),
+        bridging: Boolean = true,
     ): SessionReport {
         val byId = piecesNow.associateBy { it.id }
         val bars = events.filter { it.target == ProgressTarget.BAR }
@@ -84,6 +95,8 @@ object SessionReporter {
             val pt = trs.filter { it.pieceId == id }
             val learnedNow = p.stats.learned
             val stableNow = p.stats.stable
+            val before = progressBefore(p.progress, pb, pt)
+            val performed = id in performedPieces
             PieceSessionDelta(
                 pieceId = id,
                 seconds = pieceSeconds[id] ?: 0,
@@ -96,6 +109,10 @@ object SessionReporter {
                 newStable = firstReached(pb, BarState.STABLE.level),
                 newPerformance = firstReached(pb, BarState.PERFORMANCE_READY.level),
                 newStableTransitions = firstReached(pt, TransitionState.STABLE.level),
+                rarityBefore = Collections.cardRarity(p.copy(progress = before), performed, bridging),
+                rarityAfter = Collections.cardRarity(p, performed, bridging),
+                newlyLearnedBars = pb.filter { it.firstReached(BarState.LEARNED.level) }.map { it.index }.distinct().sorted(),
+                progressBefore = before,
             )
         }.sortedByDescending { it.seconds + 600L * (it.newLearned + it.newStable) }
 
@@ -120,6 +137,25 @@ object SessionReporter {
             milestones = milestones,
             achievements = achievements.sortedBy { it.ordinal },
             saved = saved,
+        )
+    }
+
+    /** Rebuilds the map before the session: every touched bar / transition gets its first event's start state. */
+    fun progressBefore(
+        now: hu.voxbenedicta.repertoire.domain.model.PieceProgress,
+        barEvents: List<ProgressEvent>,
+        transitionEvents: List<ProgressEvent>,
+    ): hu.voxbenedicta.repertoire.domain.model.PieceProgress {
+        fun firsts(list: List<ProgressEvent>, size: Int) = list.sortedWith(compareBy({ it.timestamp }, { it.id }))
+            .filter { it.index in 0 until size }.groupBy { it.index }.mapValues { it.value.first() }
+        val fb = firsts(barEvents, now.totalBars)
+        val ft = firsts(transitionEvents, now.totalTransitions)
+        if (fb.isEmpty() && ft.isEmpty()) return now
+        return hu.voxbenedicta.repertoire.domain.model.PieceProgress(
+            bars = now.bars.with(fb.mapValues { it.value.fromLevel }),
+            barMax = now.barMax.with(fb.mapValues { it.value.prevMax }),
+            transitions = now.transitions.with(ft.mapValues { it.value.fromLevel }),
+            transitionMax = now.transitionMax.with(ft.mapValues { it.value.prevMax }),
         )
     }
 }

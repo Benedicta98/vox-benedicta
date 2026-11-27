@@ -124,6 +124,11 @@ object Routes {
     const val COLLECTION = "collection"
     const val MEMORIES = "memories"
     const val ANALYTICS = "analytics"
+    // 3.0
+    const val MUSIC_DISCOVERY = "music_discovery?shelf={shelf}"
+    const val UNIVERSE = "universe?focus={focus}"
+    const val CARD = "card/{id}"
+    const val WORLDS = "worlds"
 
     fun piece(id: Long, practice: Boolean = false) = "piece/$id?practice=$practice"
     fun flow(id: Long, range: IntRange?, origin: SessionOrigin) =
@@ -158,6 +163,14 @@ class Navigator(private val nav: NavHostController) {
     fun collection() = nav.navigate(Routes.COLLECTION)
     fun memories() = nav.navigate(Routes.MEMORIES)
     fun analytics() = nav.navigate(Routes.ANALYTICS)
+    /** Music Discovery (IMSLP); [shelf] = DiscoveryShelf name or null. */
+    fun musicDiscovery(shelf: String? = null) = nav.navigate("music_discovery?shelf=${shelf ?: ""}")
+    /** Full-screen star universe; [focusPieceId] flies to that constellation. */
+    fun universe(focusPieceId: Long? = null) = nav.navigate("universe?focus=${focusPieceId ?: -1}")
+    /** A piece's legendary art card, full screen. */
+    fun card(pieceId: Long) = nav.navigate("card/$pieceId")
+    /** The seven worlds gallery (themes). */
+    fun worlds() = nav.navigate(Routes.WORLDS)
     /** Leaves the reward screen (and a finished Flow screen) for [route]. */
     fun afterReward(route: String = Routes.HOME) = nav.navigate(route) {
         popUpTo(nav.graph.findStartDestination().id) { saveState = route != Routes.HOME }
@@ -284,6 +297,16 @@ fun AppRoot() {
                         composable(Routes.COLLECTION) { CollectionScreen(navigator) }
                         composable(Routes.MEMORIES) { MemoriesScreen(navigator) }
                         composable(Routes.ANALYTICS) { AnalyticsScreen(navigator) }
+                        composable(Routes.UNIVERSE, arguments = listOf(navArgument("focus") { type = NavType.LongType; defaultValue = -1L })) { e ->
+                            hu.voxbenedicta.repertoire.feature.universe.UniverseExplorerScreen(navigator, e.arguments?.getLong("focus")?.takeIf { it >= 0 })
+                        }
+                        composable(Routes.CARD, arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
+                            hu.voxbenedicta.repertoire.feature.cards.CardDetailScreen(navigator, e.arguments?.getLong("id") ?: -1L)
+                        }
+                        composable(Routes.WORLDS) { hu.voxbenedicta.repertoire.feature.worlds.WorldGalleryScreen(navigator) }
+                        composable(Routes.MUSIC_DISCOVERY, arguments = listOf(navArgument("shelf") { type = NavType.StringType; defaultValue = "" })) { e ->
+                            hu.voxbenedicta.repertoire.feature.musicdiscovery.MusicDiscoveryScreen(navigator, e.arguments?.getString("shelf")?.takeIf { it.isNotBlank() })
+                        }
                     }
                 }
             }

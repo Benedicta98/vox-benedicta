@@ -47,33 +47,9 @@ data class RtColors(
     val worldAccent: Color = violetDeep,
 )
 
-/**
- * Applies an unlocked world theme: a gentle tint of the backdrop and surfaces. Accents
- * keep their meaning (gold = XP, green = stable …), so state colours never change.
- */
-fun RtColors.withWorldTheme(theme: hu.voxbenedicta.repertoire.domain.engage.Unlockable): RtColors {
-    val tint = worldThemeTint(theme) ?: return this
-    val a = if (isDark) 0.16f else 0.07f
-    fun mix(c: Color, f: Float) = androidx.compose.ui.graphics.lerp(c, tint, f)
-    return copy(
-        background = mix(background, a * 0.6f),
-        backgroundDeep = mix(backgroundDeep, a * 0.5f),
-        surface = mix(surface, a * 0.6f),
-        surfaceRaised = mix(surfaceRaised, a * 0.7f),
-        surfaceHighest = mix(surfaceHighest, a * 0.8f),
-        outline = mix(outline, a * 1.4f),
-        outlineStrong = mix(outlineStrong, a * 1.4f),
-        worldAccent = tint,
-    )
-}
-
-fun worldThemeTint(theme: hu.voxbenedicta.repertoire.domain.engage.Unlockable): Color? = when (theme) {
-    hu.voxbenedicta.repertoire.domain.engage.Unlockable.THEME_AURORA -> Color(0xFF14B8A6)
-    hu.voxbenedicta.repertoire.domain.engage.Unlockable.THEME_AMETHYST -> Color(0xFF8B5CF6)
-    hu.voxbenedicta.repertoire.domain.engage.Unlockable.THEME_EMBER -> Color(0xFFF97316)
-    hu.voxbenedicta.repertoire.domain.engage.Unlockable.THEME_FOREST -> Color(0xFF22C55E)
-    else -> null
-}
+/** The accent light of a world theme (3.0 worlds define complete palettes in ui.cosmos.Worlds). */
+fun worldThemeTint(theme: hu.voxbenedicta.repertoire.domain.engage.Unlockable): Color =
+    hu.voxbenedicta.repertoire.ui.cosmos.Worlds.of(theme).dark.worldAccent
 
 val DarkRtColors = RtColors(
     isDark = true,

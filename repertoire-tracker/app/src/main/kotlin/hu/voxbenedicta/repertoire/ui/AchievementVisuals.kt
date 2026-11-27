@@ -127,6 +127,7 @@ fun Rarity.color(c: RtColors): Color = when (this) {
     Rarity.RARE -> c.stateLearning
     Rarity.EPIC -> c.statePerformance
     Rarity.LEGENDARY -> c.gold
+    Rarity.MYTHIC -> androidx.compose.ui.graphics.Color(0xFFF0ABFC)
 }
 
 @get:StringRes
@@ -136,6 +137,7 @@ val Rarity.labelRes: Int
         Rarity.RARE -> R.string.rarity_rare
         Rarity.EPIC -> R.string.rarity_epic
         Rarity.LEGENDARY -> R.string.rarity_legendary
+        Rarity.MYTHIC -> R.string.rarity_mythic
     }
 
 @get:StringRes

@@ -61,7 +61,7 @@ android {
         unitTests.all {
             it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
             it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
-            it.maxHeapSize = "3g"
+            it.maxHeapSize = (project.findProperty("rt.testHeap") as String?) ?: "3g"
         }
     }
 

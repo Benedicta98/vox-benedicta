@@ -389,3 +389,7 @@ from strings_v2 import S2, P2, OVERRIDES
 S.update(S2)
 S.update(OVERRIDES)
 P.update(P2)
+
+# ---- 3.0 (one file per development area, so parallel work never collides) ----
+for _m in ("strings_v3_core", "strings_v3_design", "strings_v3_universe", "strings_v3_cards", "strings_v3_reward", "strings_v3_discovery", "strings_v3_screens"):
+    S.update(__import__(_m).S3)

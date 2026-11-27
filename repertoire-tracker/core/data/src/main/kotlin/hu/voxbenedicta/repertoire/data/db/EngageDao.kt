@@ -154,6 +154,13 @@ interface EngageDao {
     @Query("UPDATE practice_sessions SET origin = :origin WHERE id = :sessionId")
     suspend fun setSessionOrigin(sessionId: Long, origin: String)
 
+    /** Pieces with a documented performance (one of the ways to a Mythic card). */
+    @Query("SELECT DISTINCT pieceId FROM experiences WHERE kind = 'PERFORMANCE' AND pieceId IS NOT NULL")
+    suspend fun performedPieceIds(): List<Long>
+
+    @Query("SELECT DISTINCT pieceId FROM experiences WHERE kind = 'PERFORMANCE' AND pieceId IS NOT NULL")
+    fun observePerformedPieceIds(): Flow<List<Long>>
+
     @Query("UPDATE pieces SET favorite = :favorite, updatedAt = :now WHERE id = :id")
     suspend fun setFavorite(id: Long, favorite: Boolean, now: Long)
 }

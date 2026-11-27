@@ -161,4 +161,5 @@ enum class Era {
 }
 
 /** Rarity used by achievements, collection cards and unlockables. */
-enum class Rarity { COMMON, RARE, EPIC, LEGENDARY }
+/** Visual rarity — always earned by real musical progress, never by chance. */
+enum class Rarity { COMMON, RARE, EPIC, LEGENDARY, MYTHIC }
