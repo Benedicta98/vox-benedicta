@@ -16,8 +16,9 @@ import androidx.room.RoomDatabase
         ReflectionEntity::class,
         ExperienceEntity::class,
         RecFeedbackEntity::class,
+        DiscoveryFeedbackEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -26,6 +27,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun sessionDao(): SessionDao
     abstract fun achievementDao(): AchievementDao
     abstract fun engageDao(): EngageDao
+    abstract fun discoveryDao(): DiscoveryDao
 
     companion object {
         const val NAME = "repertoire.db"

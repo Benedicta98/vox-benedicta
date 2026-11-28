@@ -41,6 +41,7 @@ fun PieceEntity.toDomain(): Piece = Piece(
     progress = PieceProgress.decode(totalBars, bars, barMax, transitions, transitionMax),
     favorite = favorite,
     era = Era.parse(era),
+    sourceUrl = sourceUrl?.takeIf { it.isNotBlank() },
 )
 
 fun Piece.toEntity(): PieceEntity = PieceEntity(
@@ -67,6 +68,7 @@ fun Piece.toEntity(): PieceEntity = PieceEntity(
     transitionMax = progress.transitionMax.encode(),
     favorite = favorite,
     era = era?.name.orEmpty(),
+    sourceUrl = sourceUrl?.takeIf { it.isNotBlank() },
 )
 
 fun ProgressEventEntity.toDomain() = ProgressEvent(
@@ -115,3 +117,31 @@ fun RecFeedbackEntity.toDomain(): RecFeedback? {
 }
 
 fun RecFeedback.toEntity() = RecFeedbackEntity(id, type.name, pieceId, action.name, timestamp)
+
+fun DiscoveryFeedbackEntity.toDomain(): hu.voxbenedicta.repertoire.domain.discovery.DiscoveryFeedback? {
+    val a = hu.voxbenedicta.repertoire.domain.discovery.DiscoveryAction.entries.firstOrNull { it.name == action } ?: return null
+    return hu.voxbenedicta.repertoire.domain.discovery.DiscoveryFeedback(
+        id = id,
+        workKey = workKey,
+        composer = composer,
+        era = Era.parse(era),
+        genres = genres.split(',').mapNotNull { g -> hu.voxbenedicta.repertoire.domain.discovery.Genre.entries.firstOrNull { it.name == g.trim() } }.toSet(),
+        instrumentation = hu.voxbenedicta.repertoire.domain.discovery.Instrumentation.entries.firstOrNull { it.name == instrumentation }
+            ?: hu.voxbenedicta.repertoire.domain.discovery.Instrumentation.OTHER,
+        action = a,
+        timestamp = timestamp,
+        popularity = hu.voxbenedicta.repertoire.domain.discovery.Popularity.entries.firstOrNull { it.name == popularity },
+    )
+}
+
+fun hu.voxbenedicta.repertoire.domain.discovery.DiscoveryFeedback.toEntity() = DiscoveryFeedbackEntity(
+    id = id,
+    workKey = workKey,
+    composer = composer,
+    era = era?.name.orEmpty(),
+    genres = genres.joinToString(",") { it.name },
+    instrumentation = instrumentation.name,
+    popularity = popularity?.name.orEmpty(),
+    action = action.name,
+    timestamp = timestamp,
+)

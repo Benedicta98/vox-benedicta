@@ -37,6 +37,8 @@ data class PieceEntity(
     @ColumnInfo(defaultValue = "0") val favorite: Boolean = false,
     /** Added in schema 2: musical era name, or empty. */
     @ColumnInfo(defaultValue = "") val era: String = "",
+    /** Added in schema 3: where the score lives (e.g. the IMSLP work page). */
+    val sourceUrl: String? = null,
 )
 
 @Entity(
@@ -159,6 +161,24 @@ data class RecFeedbackEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val type: String,
     val pieceId: Long?,
+    val action: String,
+    val timestamp: Long,
+)
+
+/** Schema 3: what the musician did in Music Discovery (the taste learns from it; resettable). */
+@Entity(tableName = "discovery_feedback", indices = [Index("timestamp"), Index("workKey")])
+data class DiscoveryFeedbackEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** IMSLP page title of the work. */
+    val workKey: String,
+    val composer: String,
+    /** Era name or empty. */
+    val era: String,
+    /** Genre names, comma separated. */
+    val genres: String,
+    val instrumentation: String,
+    /** Popularity name or empty. */
+    val popularity: String,
     val action: String,
     val timestamp: Long,
 )
