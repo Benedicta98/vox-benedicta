@@ -222,7 +222,7 @@ fun PieceEditorScreen(pieceId: Long?, navigator: Navigator) {
         ) {
             if (!f.loaded) return@Column
             LayeredCard(Modifier.fillMaxWidth(), accent = c.gold) {
-                Text(stringResource(R.string.editor_section_piece).uppercase(), style = EyebrowStyle, color = c.gold)
+                hu.voxbenedicta.repertoire.ui.charts.EngravedHeading(stringResource(R.string.editor_section_piece), divider = true, style = MaterialTheme.typography.titleMedium.copy(fontFamily = hu.voxbenedicta.repertoire.ui.theme.Cinzel))
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(
                     f.composer, { v -> vm.update { it.copy(composer = v) } },
@@ -277,19 +277,11 @@ fun PieceEditorScreen(pieceId: Long?, navigator: Navigator) {
                 Spacer(Modifier.height(12.dp))
                 Text(stringResource(R.string.field_difficulty), style = MaterialTheme.typography.labelMedium, color = c.textSecondary)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    (1..5).forEach { n ->
-                        val on = (f.difficulty ?: 0) >= n
-                        Icon(
-                            if (on) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                            stringResource(R.string.difficulty_n, n),
-                            tint = if (on) c.violet else c.textTertiary,
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(50))
-                                .clickable(role = Role.Button) { vm.update { it.copy(difficulty = if (it.difficulty == n) null else n) } }
-                                .padding(6.dp),
-                        )
-                    }
+                    val gemLabels = (1..5).map { stringResource(R.string.difficulty_n, it) }
+                    hu.voxbenedicta.repertoire.ui.charts.GemRating(
+                        f.difficulty, gemSize = 15.dp, color = c.violet, describe = { n -> gemLabels[n - 1] },
+                        onSelect = { n -> vm.update { it.copy(difficulty = if (it.difficulty == n) null else n) } },
+                    )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         if (f.difficulty == null) stringResource(R.string.optional) else "${f.difficulty}/5",
@@ -299,7 +291,7 @@ fun PieceEditorScreen(pieceId: Long?, navigator: Navigator) {
             }
 
             LayeredCard(Modifier.fillMaxWidth(), accent = c.teal) {
-                Text(stringResource(R.string.field_category).uppercase(), style = EyebrowStyle, color = c.teal)
+                hu.voxbenedicta.repertoire.ui.charts.EngravedHeading(stringResource(R.string.field_category), divider = true, style = MaterialTheme.typography.titleMedium.copy(fontFamily = hu.voxbenedicta.repertoire.ui.theme.Cinzel))
                 Spacer(Modifier.height(10.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     PieceCategory.entries.forEach { cat ->
@@ -332,7 +324,7 @@ fun PieceEditorScreen(pieceId: Long?, navigator: Navigator) {
             }
 
             LayeredCard(Modifier.fillMaxWidth(), accent = c.violet) {
-                Text(stringResource(R.string.field_cover).uppercase(), style = EyebrowStyle, color = c.violet)
+                hu.voxbenedicta.repertoire.ui.charts.EngravedHeading(stringResource(R.string.field_cover), divider = true, style = MaterialTheme.typography.titleMedium.copy(fontFamily = hu.voxbenedicta.repertoire.ui.theme.Cinzel))
                 Spacer(Modifier.height(10.dp))
                 val bmp = rememberCoverBitmap(f.coverPath)
                 Row(verticalAlignment = Alignment.CenterVertically) {

@@ -114,6 +114,12 @@ fun JournalScreen(pieceId: Long, navigator: Navigator) {
         item { DetailTopBar(p.fullTitle, onBack = { navigator.back() }, subtitle = stringResource(R.string.journal_title), modifier = Modifier.bleedHorizontal(16.dp)) }
         item {
             LayeredCard(Modifier.fillMaxWidth(), accent = c.gold) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(hu.voxbenedicta.repertoire.ui.cosmos.RtIcons.Quill, null, tint = c.gold, modifier = Modifier.size(26.dp))
+                    Spacer(Modifier.width(10.dp))
+                    hu.voxbenedicta.repertoire.ui.charts.EngravedHeading(stringResource(R.string.journal_title), Modifier.weight(1f))
+                }
+                hu.voxbenedicta.repertoire.ui.cosmos.OrnateDivider(Modifier.padding(vertical = 8.dp))
                 Text(stringResource(R.string.journal_intro), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(why.orEmpty(), { why = it.take(1000); saved = false }, label = { Text(stringResource(R.string.journal_why)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
@@ -138,7 +144,7 @@ fun JournalScreen(pieceId: Long, navigator: Navigator) {
         }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.journal_notes).uppercase(), style = EyebrowStyle, color = c.teal, modifier = Modifier.weight(1f))
+                hu.voxbenedicta.repertoire.ui.charts.EngravedHeading(stringResource(R.string.journal_notes), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.copy(fontFamily = hu.voxbenedicta.repertoire.ui.theme.Cinzel))
                 GhostButton(stringResource(R.string.journal_add_note), onClick = { noteOpen = true }, icon = Icons.Rounded.Add, compact = true)
             }
         }
@@ -146,7 +152,7 @@ fun JournalScreen(pieceId: Long, navigator: Navigator) {
         items(notes, key = { "r${it.id}" }) { r -> ReflectionRow(r, onDelete = { scope.launch { container.engage.deleteReflection(r.id) } }) }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.journal_experiences).uppercase(), style = EyebrowStyle, color = c.violet, modifier = Modifier.weight(1f))
+                hu.voxbenedicta.repertoire.ui.charts.EngravedHeading(stringResource(R.string.journal_experiences), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.copy(fontFamily = hu.voxbenedicta.repertoire.ui.theme.Cinzel))
                 GhostButton(stringResource(R.string.experience_add), onClick = { editing = newExperience(container, pieceId) }, icon = Icons.Rounded.Add, compact = true)
             }
         }
@@ -172,7 +178,9 @@ fun ReflectionRow(r: Reflection, onDelete: (() -> Unit)?) {
     val c = Rt.colors
     LayeredCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp), elevation = 2.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(formatDateMillis(r.timestamp), style = MaterialTheme.typography.labelMedium, color = c.textSecondary, modifier = Modifier.weight(1f))
+            Icon(hu.voxbenedicta.repertoire.ui.cosmos.RtIcons.Quill, null, tint = c.gold.copy(alpha = 0.8f), modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(formatDateMillis(r.timestamp), style = MaterialTheme.typography.labelMedium.copy(fontFamily = hu.voxbenedicta.repertoire.ui.theme.Cinzel), color = c.textSecondary, modifier = Modifier.weight(1f))
             if (r.memorable) Icon(Icons.Rounded.Star, stringResource(R.string.reflection_memorable), tint = c.gold, modifier = Modifier.size(18.dp))
             if (onDelete != null) IconCircleButton(Icons.Rounded.Delete, stringResource(R.string.action_delete), onDelete, size = 32.dp, filled = false, tint = c.textTertiary)
         }
