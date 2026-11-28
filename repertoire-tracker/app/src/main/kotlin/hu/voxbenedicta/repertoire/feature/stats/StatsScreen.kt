@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -69,6 +70,12 @@ import hu.voxbenedicta.repertoire.util.format1
 import hu.voxbenedicta.repertoire.util.formatDayShort
 import hu.voxbenedicta.repertoire.util.formatDuration
 import hu.voxbenedicta.repertoire.util.formatMonth
+import hu.voxbenedicta.repertoire.util.formatDate
+import hu.voxbenedicta.repertoire.ui.charts.AstrolabeDial
+import hu.voxbenedicta.repertoire.ui.charts.StarCalendar
+import hu.voxbenedicta.repertoire.ui.charts.engravedBrush
+import hu.voxbenedicta.repertoire.ui.theme.Cinzel
+import hu.voxbenedicta.repertoire.ui.theme.NumeralStyle
 
 private fun bucketCount(p: StatsPeriod) = when (p) {
     StatsPeriod.DAY -> 14
@@ -106,9 +113,16 @@ fun StatsScreen(navigator: Navigator) {
     val learnedName = stringResource(R.string.state_learned)
     val stableName = stringResource(R.string.state_stable)
     val perfName = stringResource(R.string.state_performance)
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    hu.voxbenedicta.repertoire.ui.cosmos.TrackParallax(listState)
+    val secondsByDay = remember(overview.activity) {
+        overview.activity.groupBy { it.epochDay }.mapValues { (_, l) -> l.sumOf { it.practiceSeconds } }
+    }
+    val noPractice = stringResource(R.string.stats_sky_none)
 
     LazyColumn(
         Modifier.fillMaxSize(),
+        state = listState,
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -139,6 +153,7 @@ fun StatsScreen(navigator: Navigator) {
             }
             return@LazyColumn
         }
+        item { RepertoireDial(overview.totals) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -155,6 +170,21 @@ fun StatsScreen(navigator: Navigator) {
                         sub = stringResource(R.string.unit_bars_per_hour),
                     )
                 }
+            }
+        }
+
+        // The practice sky: one star per day.
+        item {
+            LayeredCard(Modifier.fillMaxWidth(), elevation = 6.dp) {
+                Text(stringResource(R.string.stats_sky_title), style = MaterialTheme.typography.titleMedium.copy(fontFamily = Cinzel, brush = engravedBrush()))
+                Text(stringResource(R.string.stats_sky_sub), style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
+                Spacer(Modifier.height(10.dp))
+                StarCalendar(
+                    secondsByDay, today.toEpochDay(), Modifier.fillMaxWidth().testTag("star_calendar"),
+                    description = stringResource(R.string.stats_sky_title),
+                    dayLabel = { day, secs -> formatDate(day) + " · " + if (secs > 0) formatDuration(secs) else noPractice },
+                    legendLess = stringResource(R.string.legend_less), legendMore = stringResource(R.string.legend_more),
+                )
             }
         }
 
@@ -283,7 +313,7 @@ private fun ChartCard(
     LayeredCard(Modifier.fillMaxWidth(), elevation = 6.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, color = c.textPrimary)
+                Text(title, style = MaterialTheme.typography.titleMedium.copy(fontFamily = Cinzel, brush = engravedBrush()))
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
             }
             IconCircleButton(
@@ -298,6 +328,45 @@ private fun ChartCard(
             Spacer(Modifier.height(10.dp))
         }
         if (showTable) table() else chart()
+    }
+}
+
+/** The whole repertoire as an astrolabe: learned, stable and stage-ready rings. */
+@Composable
+private fun RepertoireDial(t: hu.voxbenedicta.repertoire.domain.progress.RepertoireTotals) {
+    val c = Rt.colors
+    LayeredCard(Modifier.fillMaxWidth(), accent = c.gold, elevation = 8.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AstrolabeDial(
+                listOf(t.learnedFraction to c.stateLearned, t.stableFraction to c.stateStable, t.performanceFraction to c.statePerformance),
+                dialSize = 142.dp, modifier = Modifier.testTag("astrolabe"),
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("${(t.learnedFraction * 100).toInt()}%", style = NumeralStyle, color = c.textPrimary)
+                    Text(stringResource(R.string.state_learned), style = MaterialTheme.typography.labelSmall, color = c.textTertiary, maxLines = 1)
+                }
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.stats_dial_title), style = MaterialTheme.typography.titleMedium.copy(fontFamily = Cinzel, brush = engravedBrush()))
+                DialLine(stringResource(R.string.state_learned), t.learnedFraction, c.stateLearned)
+                DialLine(stringResource(R.string.state_stable), t.stableFraction, c.stateStable)
+                DialLine(stringResource(R.string.state_performance), t.performanceFraction, c.statePerformance)
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(stringResource(R.string.stats_dial_text), style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
+    }
+}
+
+@Composable
+private fun DialLine(label: String, fraction: Float, color: androidx.compose.ui.graphics.Color) {
+    val c = Rt.colors
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(color))
+        Spacer(Modifier.width(6.dp))
+        Text(label, style = MaterialTheme.typography.labelMedium, color = c.textSecondary, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text("${(fraction * 100).toInt()}%", style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
     }
 }
 

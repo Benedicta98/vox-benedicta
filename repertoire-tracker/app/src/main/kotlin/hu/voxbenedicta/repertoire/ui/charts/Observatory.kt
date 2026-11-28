@@ -200,7 +200,7 @@ fun StarCalendar(
     modifier: Modifier = Modifier,
     weeks: Int = 16,
     description: String = "",
-    dayLabel: (Long, Long) -> String,
+    dayLabel: @Composable (Long, Long) -> String,
     legendLess: String,
     legendMore: String,
 ) {
