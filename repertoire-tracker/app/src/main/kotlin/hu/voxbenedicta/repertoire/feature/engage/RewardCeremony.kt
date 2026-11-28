@@ -186,30 +186,50 @@ internal fun RewardCeremony(
         advance()
     }
 
-    Box(
-        Modifier
-            .fillMaxSize()
-            .testTag("reward_ceremony")
-            .clickable(remember { MutableInteractionSource() }, indication = null) { advance() },
+    CeremonyFrame(
+        dim = { dim.value }, index = index, count = beats.size, hint = { span(progress.value, 0.8f, 1f) },
+        onTap = ::advance, onSkip = onFinished,
     ) {
-        // The world dims around a calm centre.
-        Canvas(Modifier.fillMaxSize()) {
-            val a = dim.value
-            drawRect(c.backgroundDeep.copy(alpha = 0.84f * a))
-            drawRect(Brush.radialGradient(listOf(Color.Transparent, c.backgroundDeep.copy(alpha = 0.6f * a)), Offset(size.width / 2, size.height * 0.42f), size.maxDimension * 0.75f))
-        }
         Crossfade(targetState = index, animationSpec = tween(420), label = "beat") { i ->
             val beat = beats.getOrNull(i)
             if (beat != null) {
                 CeremonyBeatContent(beat, r, pieces, bridging, if (i == index) progress.value else 1f, Modifier.fillMaxSize().testTag("beat_${beat.key}"))
             }
         }
+    }
+}
+
+/** The dimmed stage, the stage pips, "Skip" and the tap hint around a beat. */
+@Composable
+private fun CeremonyFrame(
+    dim: () -> Float,
+    index: Int,
+    count: Int,
+    hint: () -> Float,
+    onTap: () -> Unit,
+    onSkip: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val c = Rt.colors
+    Box(
+        Modifier
+            .fillMaxSize()
+            .testTag("reward_ceremony")
+            .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onTap),
+    ) {
+        // The world dims around a calm centre.
+        Canvas(Modifier.fillMaxSize()) {
+            val a = dim()
+            drawRect(c.backgroundDeep.copy(alpha = 0.84f * a))
+            drawRect(Brush.radialGradient(listOf(Color.Transparent, c.backgroundDeep.copy(alpha = 0.6f * a)), Offset(size.width / 2, size.height * 0.42f), size.maxDimension * 0.75f))
+        }
+        content()
         Row(
             Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 8.dp, top = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            StagePips(beats.size, index, Modifier.weight(1f))
-            TextButton(onClick = onFinished, modifier = Modifier.testTag("ceremony_skip")) {
+            StagePips(count, index, Modifier.weight(1f))
+            TextButton(onClick = onSkip, modifier = Modifier.testTag("ceremony_skip")) {
                 Text(stringResource(R.string.reward_skip).uppercase(), style = EyebrowStyle, color = c.textSecondary)
             }
         }
@@ -217,8 +237,16 @@ internal fun RewardCeremony(
             stringResource(R.string.tap_to_continue),
             style = MaterialTheme.typography.labelMedium, color = c.textTertiary,
             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 22.dp)
-                .graphicsLayer { alpha = span(progress.value, 0.8f, 1f) * 0.85f },
+                .graphicsLayer { alpha = hint() * 0.85f },
         )
+    }
+}
+
+/** One frozen frame of the ceremony (stage [index] at progress [t]) — previews and tests. */
+@Composable
+internal fun CeremonyStill(r: SessionReport, pieces: Map<Long, Piece>, bridging: Boolean, beats: List<RewardBeat>, index: Int, t: Float) {
+    CeremonyFrame(dim = { 1f }, index = index, count = beats.size, hint = { span(t, 0.8f, 1f) }, onTap = {}, onSkip = {}) {
+        CeremonyBeatContent(beats[index], r, pieces, bridging, t, Modifier.fillMaxSize())
     }
 }
 

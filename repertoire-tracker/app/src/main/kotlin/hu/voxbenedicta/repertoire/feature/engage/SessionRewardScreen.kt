@@ -386,7 +386,7 @@ private fun RewardTiles(r: SessionReport) {
 @Composable
 private fun ConstellationPanel(p: Piece, d: PieceSessionDelta, bridging: Boolean) {
     val c = Rt.colors
-    LayeredCard(Modifier.fillMaxWidth(), accent = c.gold, contentPadding = PaddingValues(16.dp)) {
+    LayeredCard(Modifier.fillMaxWidth().testTag("summary_constellation"), accent = c.gold, contentPadding = PaddingValues(16.dp)) {
         Text(stringResource(R.string.reward_constellation).uppercase(), style = EyebrowStyle, color = c.gold)
         Text(p.fullTitle, style = MaterialTheme.typography.titleMedium.copy(fontFamily = Cinzel), color = c.textPrimary)
         Text(p.composer, style = MaterialTheme.typography.labelMedium, color = c.textSecondary)
