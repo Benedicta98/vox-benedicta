@@ -150,22 +150,23 @@ fun MusicDiscoveryScreen(
         searching = false
     }
 
-    fun open(rec: WorkRecommendation) {
-        detail = rec
-        scope.launch {
-            api.record(rec.work, DiscoveryAction.VIEWED)
-            var current = rec
-            if (rec.work.source == WorkSource.IMSLP_LIVE) {
-                loadingDetails = true
-                val full = runCatching { api.details(rec.work) }.getOrNull()
-                if (full != null) current = current.copy(work = full)
-                loadingDetails = false
-            }
-            if (current.reasons.isEmpty()) {
-                runCatching { api.explain(current.work) }.getOrNull()?.let { current = current.copy(reasons = it.reasons, factors = it.factors) }
-            }
-            if (detail?.work?.key == rec.work.key) detail = current
+    fun open(rec: WorkRecommendation) { detail = rec }
+
+    // Whenever a work opens: learn from the view, complete live results and explain the choice.
+    val openKey = detail?.work?.key
+    LaunchedEffect(openKey) {
+        val rec = detail ?: return@LaunchedEffect
+        api.record(rec.work, DiscoveryAction.VIEWED)
+        var current = rec
+        if (rec.work.source == WorkSource.IMSLP_LIVE) {
+            loadingDetails = true
+            runCatching { api.details(rec.work) }.getOrNull()?.let { current = current.copy(work = it) }
+            loadingDetails = false
         }
+        if (current.reasons.isEmpty()) {
+            runCatching { api.explain(current.work) }.getOrNull()?.let { current = current.copy(reasons = it.reasons, factors = it.factors) }
+        }
+        if (detail?.work?.key == openKey) detail = current
     }
 
     val day = overview.todayDate.toEpochDay()
@@ -424,5 +425,10 @@ private fun ShelfSection(
     }
 }
 
-/** Composer key "Franck, César" → "César Franck". */
-fun displayComposer(name: String): String = CatalogWork(key = name, title = "", composer = name, difficulty = hu.voxbenedicta.repertoire.domain.discovery.Difficulty(1f, hu.voxbenedicta.repertoire.domain.discovery.DifficultySource.AUTO_ESTIMATE)).composerDisplay
+/** Composer key "Bach, Johann Sebastian" → "J. S. Bach" (compact, for charts). */
+fun shortComposer(name: String): String {
+    val parts = name.split(", ", limit = 2)
+    if (parts.size < 2) return name
+    val initials = parts[1].split(' ', '-').filter { it.isNotBlank() }.joinToString(" ") { it.first().uppercase() + "." }
+    return "$initials ${parts[0]}"
+}

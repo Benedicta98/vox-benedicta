@@ -87,7 +87,7 @@ fun CompassPanel(taste: TasteProfile, onSetLevel: (Float?) -> Unit, onReset: () 
             }
             if (taste.composers.isNotEmpty()) {
                 Spacer(Modifier.height(10.dp))
-                StarBars(stringResource(R.string.md_compass_composers), taste.composers.entries.sortedByDescending { it.value }.take(5).map { displayComposer(it.key) to it.value }, c.gold)
+                StarBars(stringResource(R.string.md_compass_composers), taste.composers.entries.sortedByDescending { it.value }.take(5).map { shortComposer(it.key) to it.value }, c.gold)
             }
             if (taste.genres.isNotEmpty()) {
                 Spacer(Modifier.height(10.dp))
@@ -169,8 +169,8 @@ private fun StarBars(title: String, rows: List<Pair<String, Double>>, color: Col
                 drawCircle(color, size.width * (0.14f + 0.2f * k))
             })
             Spacer(Modifier.width(8.dp))
-            Text(name, style = MaterialTheme.typography.labelLarge, color = c.textPrimary, modifier = Modifier.weight(0.5f), maxLines = 1)
-            Box(Modifier.weight(0.5f).height(6.dp).clip(RoundedCornerShape(50)).background(c.outline.copy(alpha = 0.5f))) {
+            Text(name, style = MaterialTheme.typography.labelLarge, color = c.textPrimary, modifier = Modifier.weight(0.55f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Box(Modifier.weight(0.45f).height(6.dp).clip(RoundedCornerShape(50)).background(c.outline.copy(alpha = 0.5f))) {
                 Box(Modifier.fillMaxWidth(k.coerceAtLeast(0.04f)).height(6.dp).background(Brush.horizontalGradient(listOf(color.copy(alpha = 0.55f), color))))
             }
         }

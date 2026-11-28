@@ -138,7 +138,11 @@ fun OriginBadge(work: CatalogWork, modifier: Modifier = Modifier) {
     val c = Rt.colors
     val tr = work.transcription
     if (work.isOrganOriginal || tr == null) {
-        Pill(stringResource(if (work.isOrganOriginal) R.string.md_original_organ else work.instrumentation.label), c.gold, modifier)
+        val label = when {
+            work.instrumentation == hu.voxbenedicta.repertoire.domain.discovery.Instrumentation.ORGAN -> R.string.md_original_organ
+            else -> work.instrumentation.label
+        }
+        Pill(stringResource(label), c.gold, modifier)
     } else {
         Pill("${stringResource(work.instrumentation.label)} · ${stringResource(tr.feasibility.shortLabel)}", tr.feasibility.color(), modifier)
     }
@@ -189,7 +193,7 @@ fun DiscoveryWorkCard(
     val work = rec.work
     val era = eraColor(work.era)
     val fontScale = LocalDensity.current.fontScale
-    val height = (232f + 92f * fontScale).dp
+    val height = (186f + 88f * fontScale).dp
     Column(
         modifier
             .width(width)
@@ -207,7 +211,7 @@ fun DiscoveryWorkCard(
                 when {
                     inRepertoire -> SealBadge(Icons.Rounded.Check, c.teal)
                     state == DiscoveryAction.LIKED -> SealBadge(Icons.Rounded.Favorite, Color(0xFFF4A3C8))
-                    else -> ArtTag(stringResource(work.popularity.label), work.popularity.color())
+                    else -> ArtTag(stringResource(work.popularity.label), work.popularity.artColor())
                 }
             }
             if (work.source == WorkSource.IMSLP_LIVE) {

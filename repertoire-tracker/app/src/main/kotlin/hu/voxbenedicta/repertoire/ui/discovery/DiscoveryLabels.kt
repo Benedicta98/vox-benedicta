@@ -314,6 +314,16 @@ fun Popularity.color(): Color {
     )
 }
 
+/** Popularity colour on the (always dark) era paintings. */
+@Composable
+@ReadOnlyComposable
+fun Popularity.artColor(): Color = when (this) {
+    Popularity.STAPLE -> Rt.world.dark.gold
+    Popularity.KNOWN -> Rt.world.dark.teal
+    Popularity.RARE -> Rt.world.dark.violet
+    Popularity.FORGOTTEN -> Color(0xFFF4A3C8)
+}
+
 @Composable
 @ReadOnlyComposable
 fun Feasibility.color(): Color = Rt.colors.tone(
