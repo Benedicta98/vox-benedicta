@@ -376,7 +376,12 @@ fun MedallionIcon(icon: ImageVector, color: Color, modifier: Modifier = Modifier
             .drawWithCache {
                 val r = this.size.minDimension / 2
                 val ctr = Offset(this.size.width / 2, this.size.height / 2)
-                val body = Brush.radialGradient(listOf(lerp(color, c.surface, 0.55f), lerp(color, c.backgroundDeep, 0.82f)), Offset(ctr.x - r * 0.3f, ctr.y - r * 0.35f), r * 1.4f)
+                // Dark mode: a jewel glowing from within. Light mode: a deep enamel, so the light icon stays legible.
+                val body = if (c.isDark) {
+                    Brush.radialGradient(listOf(lerp(color, c.surface, 0.55f), lerp(color, c.backgroundDeep, 0.82f)), Offset(ctr.x - r * 0.3f, ctr.y - r * 0.35f), r * 1.4f)
+                } else {
+                    Brush.radialGradient(listOf(lerp(color, Color.Black, 0.05f), lerp(color, Color.Black, 0.4f)), Offset(ctr.x - r * 0.3f, ctr.y - r * 0.35f), r * 1.4f)
+                }
                 val ring = Brush.sweepGradient(
                     if (c.isDark) listOf(world.metal[0], world.metal[1], world.metal[2], world.metal[1], world.metal[0]) else
                         listOf(world.metal[2], world.metal[3], world.metal[2]),
@@ -391,7 +396,7 @@ fun MedallionIcon(icon: ImageVector, color: Color, modifier: Modifier = Modifier
             },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription, tint = lerp(color, Color.White, if (c.isDark) 0.35f else 0.6f), modifier = Modifier.size(size * 0.46f))
+        Icon(icon, contentDescription, tint = lerp(color, Color.White, if (c.isDark) 0.35f else 0.85f), modifier = Modifier.size(size * 0.46f))
     }
 }
 
