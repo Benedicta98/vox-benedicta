@@ -39,7 +39,7 @@ class HungarianScreenshotTest {
     private fun shot(name: String, content: @androidx.compose.runtime.Composable (Navigator) -> Unit) {
         container.settings.replace(s)
         runBlocking { container.backups.restore(DemoData.build(container.time.today(), container.time.zone()), restoreSettings = false) }
-        rule.waitUntil(10_000) { container.overview.value.pieces.size == 6 }
+        rule.waitUntil(10_000) { container.overview.value.pieces.size == DemoData.PIECE_COUNT }
         rule.setContent {
             RepertoireTheme(s) {
                 CompositionLocalProvider(LocalAppContainer provides container) {
@@ -100,7 +100,7 @@ class HungarianScreenshotTest {
     @Test fun fullApp() {
         container.settings.replace(s)
         runBlocking { container.backups.restore(DemoData.build(container.time.today(), container.time.zone()), restoreSettings = false) }
-        rule.waitUntil(10_000) { container.overview.value.pieces.size == 6 }
+        rule.waitUntil(10_000) { container.overview.value.pieces.size == DemoData.PIECE_COUNT }
         rule.setContent {
             RepertoireTheme(s) { CompositionLocalProvider(LocalAppContainer provides container) { hu.voxbenedicta.repertoire.navigation.AppRoot() } }
         }

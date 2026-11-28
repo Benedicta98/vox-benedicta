@@ -7,6 +7,7 @@ S3 = {
 "universe_bridges": ("%1$d%% bridges", "%1$d%% híd"),
 "universe_card": ("Art card", "Műalkotás-kártya"),
 "universe_close": ("Close", "Bezárás"),
+"universe_back": ("Back", "Vissza"),
 "universe_practice": ("Practice", "Gyakorlás"),
 "universe_show": ("Show in the universe", "Mutasd az univerzumban"),
 "universe_search": ("Find a constellation", "Csillagkép keresése"),

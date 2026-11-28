@@ -50,7 +50,7 @@ class FlowTest {
             container.backups.restore(DemoData.build(container.time.today(), container.time.zone()), restoreSettings = false)
             container.repertoire.reconcileAchievements()
         }
-        rule.waitUntil(10_000) { container.overview.value.pieces.size == 6 }
+        rule.waitUntil(10_000) { container.overview.value.pieces.size == DemoData.PIECE_COUNT }
         rule.setContent {
             RepertoireTheme(settings) {
                 CompositionLocalProvider(LocalAppContainer provides container) { AppRoot() }

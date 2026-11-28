@@ -54,7 +54,7 @@ class ScreenshotTest {
             container.backups.restore(DemoData.build(container.time.today(), container.time.zone()), restoreSettings = false)
             container.repertoire.reconcileAchievements()
         }
-        rule.waitUntil(10_000) { container.overview.value.pieces.size == 6 && container.overview.value.unlocked.isNotEmpty() }
+        rule.waitUntil(10_000) { container.overview.value.pieces.size == DemoData.PIECE_COUNT && container.overview.value.unlocked.isNotEmpty() }
     }
 
     private fun show(name: String, settings: AppSettings = AppSettings(), content: @Composable (Navigator) -> Unit) {
