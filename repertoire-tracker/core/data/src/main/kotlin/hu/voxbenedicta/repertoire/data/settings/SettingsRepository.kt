@@ -41,7 +41,20 @@ class SettingsRepository(private val prefs: SharedPreferences) {
     private inline fun <reified E : Enum<E>> enumOf(key: String, default: E): E =
         prefs.getString(key, null)?.let { name -> enumValues<E>().firstOrNull { it.name == name } } ?: default
 
+    /**
+     * Everything (including every setting added after 1.0: worlds, frames, sounds, visual
+     * quality, notifications, discovery…) is stored as one JSON value; the individual 1.0 keys
+     * are still written so older readers (and `readLanguage`) keep working.
+     */
     private fun read(): AppSettings {
+        val legacy = readLegacy()
+        val stored = prefs.getString(K_JSON, null) ?: return legacy
+        return runCatching { json.decodeFromString(AppSettings.serializer(), stored) }
+            .map { it.copy(xpRules = it.xpRules.sanitized(), textScale = it.textScale.coerceIn(0.85f, 1.5f), language = legacy.language) }
+            .getOrElse { legacy }
+    }
+
+    private fun readLegacy(): AppSettings {
         val d = AppSettings()
         val xp = XpRules(
             learningStarted = prefs.getInt(K_XP_START, XpRules.DEFAULT_LEARNING_STARTED),
@@ -69,6 +82,7 @@ class SettingsRepository(private val prefs: SharedPreferences) {
     }
 
     private fun write(s: AppSettings) = prefs.edit {
+        putString(K_JSON, json.encodeToString(AppSettings.serializer(), s))
         putString(K_THEME, s.themeMode.name)
         putString(K_LANGUAGE, s.language.name)
         putBoolean(K_ANIMATIONS, s.animationsEnabled)
@@ -91,6 +105,8 @@ class SettingsRepository(private val prefs: SharedPreferences) {
 
     companion object {
         const val PREFS_NAME = "settings"
+        private const val K_JSON = "settings.json"
+        private val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
         private const val K_THEME = "theme"
         const val K_LANGUAGE = "language"
         private const val K_ANIMATIONS = "animations"

@@ -16,7 +16,22 @@ object Migrations {
         }
     }
 
-    val ALL = arrayOf(MIGRATION_1_2)
+    /** 2 → 3: score links on pieces, Music Discovery feedback. */
+    val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `pieces` ADD COLUMN `sourceUrl` TEXT")
+            SCHEMA_3_TABLES.forEach { db.execSQL(it) }
+        }
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+
+    /** Copied from schemas/…/3.json. */
+    private val SCHEMA_3_TABLES = listOf(
+        "CREATE TABLE IF NOT EXISTS `discovery_feedback` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `workKey` TEXT NOT NULL, `composer` TEXT NOT NULL, `era` TEXT NOT NULL, `genres` TEXT NOT NULL, `instrumentation` TEXT NOT NULL, `popularity` TEXT NOT NULL, `action` TEXT NOT NULL, `timestamp` INTEGER NOT NULL)",
+        "CREATE INDEX IF NOT EXISTS `index_discovery_feedback_timestamp` ON `discovery_feedback` (`timestamp`)",
+        "CREATE INDEX IF NOT EXISTS `index_discovery_feedback_workKey` ON `discovery_feedback` (`workKey`)",
+    )
 
     /** Copied from schemas/…/2.json (Room validates the result against it). */
     private val SCHEMA_2_TABLES = listOf<String>(

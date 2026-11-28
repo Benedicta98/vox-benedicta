@@ -49,6 +49,8 @@ data class PieceDraft(
     val startEpochDay: Long,
     val favorite: Boolean = false,
     val era: hu.voxbenedicta.repertoire.domain.engage.Era? = null,
+    /** Score link (e.g. IMSLP work page). Null on edit keeps the existing link. */
+    val sourceUrl: String? = null,
 )
 
 /** Everything needed to revert one change batch. */
@@ -131,6 +133,7 @@ class RepertoireRepository(
                 progress = PieceProgress.empty(bars),
                 favorite = draft.favorite,
                 era = draft.era,
+                sourceUrl = draft.sourceUrl,
             )
             pieceDao.insert(piece.toEntity())
         } else {
@@ -152,6 +155,7 @@ class RepertoireRepository(
                 progress = resized,
                 favorite = draft.favorite,
                 era = draft.era,
+                sourceUrl = draft.sourceUrl ?: existing.sourceUrl,
             )
             pieceDao.update(updated.toEntity())
             if (bars != existing.totalBars) dropUndo(existing.id)
