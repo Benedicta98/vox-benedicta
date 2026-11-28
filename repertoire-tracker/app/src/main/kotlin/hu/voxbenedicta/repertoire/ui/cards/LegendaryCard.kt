@@ -8,6 +8,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -289,7 +291,10 @@ internal fun CardFace(
 /** The texts on the plaque (real text, so they are accessible and searchable). */
 @Composable
 private fun CardTexts(spec: CardSpec, rarity: Rarity?, kind: CardSize, wDp: Dp, morph: CardMorph?) {
-    val k = (wDp.value / 240f).coerceAtLeast(0.72f)
+    // Text follows the card's size; the system font scale is honoured but damped, so the
+    // plaque never overflows the engraved progress line.
+    val fs = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val k = (wDp.value / 240f).coerceAtLeast(0.6f) / kotlin.math.sqrt(fs)
     val full = kind == CardSize.LARGE || kind == CardSize.HERO
     val labelRarity by remember(morph, rarity) {
         derivedStateOf { if (morph != null && (morph.progress.value < Ceremony.REVEAL_END)) morph.from else rarity }
@@ -298,25 +303,27 @@ private fun CardTexts(spec: CardSpec, rarity: Rarity?, kind: CardSize, wDp: Dp, 
     val top = wDp * CardLayout.plaqueTop(kind)
     val side = wDp * CardLayout.SIDE
     val rowY = wDp * CardLayout.ROW_Y
+    val areaH = wDp * (CardLayout.PROGRESS_Y - CardLayout.plaqueTop(kind) - 0.018f)
     Column(
-        Modifier.fillMaxWidth().padding(start = side * 0.85f, end = side * 0.85f, top = top),
+        Modifier.fillMaxWidth().padding(start = side * 0.85f, end = side * 0.85f, top = top).height(areaH).clipToBounds(),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
         FitText(
             spec.composer.uppercase(),
-            TextStyle(fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = (9.5f * k).sp, letterSpacing = (1.2f * k).sp),
+            TextStyle(fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = (9.5f * k).sp, lineHeight = (11.5f * k).sp, letterSpacing = (1.2f * k).sp),
             st.label, maxLines = 1, minScale = 0.7f, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(2.dp * k))
         FitText(
             spec.title,
-            TextStyle(fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = (16.5f * k).sp, lineHeight = (19.5f * k).sp),
-            CardInk.title, maxLines = 2, minScale = 0.62f, textAlign = TextAlign.Center,
+            TextStyle(fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = (16.5f * k).sp, lineHeight = (18.5f * k).sp),
+            CardInk.title, maxLines = if (wDp < 150.dp) 1 else 2, minScale = 0.6f, textAlign = TextAlign.Center,
         )
         if (full && spec.subtitle.isNotBlank()) {
             FitText(
                 spec.subtitle,
-                TextStyle(fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = (11f * k).sp),
+                TextStyle(fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = (11f * k).sp, lineHeight = (13f * k).sp),
                 CardInk.body, maxLines = 1, minScale = 0.7f, textAlign = TextAlign.Center,
             )
         }
