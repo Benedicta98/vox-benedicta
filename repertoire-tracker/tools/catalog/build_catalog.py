@@ -115,7 +115,8 @@ def has_organ_arrangement(cats, wikitext):
     if any(c.lower().startswith("for organ (arr)") for c in cats):
         return True
     files = wikitext.split("*****WORK INFO*****")[0]
-    return bool(re.search(r"^=+\s*For [^=\n]*\bOrgan\b", files, flags=re.M | re.I))
+    # Only arrangements for organ alone ("For Organ (Arranger)"), not "For Voice and Organ" etc.
+    return bool(re.search(r"^=+\s*For Organ\b(?!\s*(?:and|&|,))", files, flags=re.M | re.I))
 
 
 def main():
@@ -132,7 +133,7 @@ def main():
             dropped.append((w["key"], f"duplicate of {k}"))
             continue
         seen.add(k)
-        works.append(dict(w, key=k))
+        works.append(dict(w, key=k, orig=w["key"]))
 
     titles = [w["key"] for w in works]
     texts = api.contents(titles)
@@ -150,7 +151,7 @@ def main():
         info = work_info(text)
         ci = cinfo.get(composer, {})
         era = w.get("era") or era_of(info.get("Piece Style"), ci.get("period"))
-        lv = levels.get(key)
+        lv = levels.get(key) or levels.get(w["orig"])
         if lv:
             difficulty = {"level": float(lv["median"]), "source": "IMSLP_COMMUNITY", "votes": len(lv["levels"])}
         else:

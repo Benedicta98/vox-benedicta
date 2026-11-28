@@ -235,7 +235,7 @@ WORKS = [
       "collection, manualiter, beginner friendly"),
     O("Suite No.3 for Organ, Op.54 (Vierne, Louis)", K, "SUITE CHARACTER_PIECE", 10, 30, None,
       "collection, carillon de westminster"),
-    O("L'Orgue mystique, Opp.55-57 (Tournemire, Charles)", R, "MASS", 9, 600, None,
+    O("L'Orgue mystique, Opp.55-57 (Tournemire, Charles)", R, "MASS", 9, None, None,
       "collection, gregorian, liturgical year"),
     O("Triple Choral, Op.41 (Tournemire, Charles)", F, "CHORALE_FANTASIA", 11, 15, 300, "mystical"),
     O("Variations de Concert, Op.1 (Bonnet, Joseph)", F, "VARIATIONS", 12, 9, 250, "virtuosic, pedal solo"),
@@ -244,7 +244,8 @@ WORKS = [
       "swedish, folk melody, meditative"),
     O("Litanies, JA 119 (Alain, Jehan)", K, "CONCERT_PIECE", 10, 5, 150, "ostinato, virtuosic"),
     O("Le jardin suspendu, JA 71 (Alain, Jehan)", R, "CHARACTER_PIECE CHACONNE", 6, 6, 70, "meditative, mystical"),
-    O("Prière (Ropartz, Guy)", F, "CHARACTER_PIECE", 4, 5, 70, "meditative, breton"),
+    O("Les vêpres du commun des Saints (Ropartz, Guy)", F, "HYMN", 6, 30, None,
+      "collection, vespers, liturgical, breton"),
     O("Commotio, Op.58 (Nielsen, Carl)", R, "FANTASIA FUGUE", 12, 22, 600, "danish, monumental"),
     O("29 Smaa præludier, Op.51 (Nielsen, Carl)", F, "PRELUDE", 3, 25, None,
       "collection, danish, beginner friendly"),
@@ -460,5 +461,15 @@ WORKS = [
       "SINGING_MELODY KEYBOARD_ORIGINAL", "MELODY_ON_SOLO_STOP MANUALS_ONLY", 3, 36,
       "bach-gounod, weddings, marian"),
     X("Panis angelicus (Franck, César)", "VOICE_AND_KEYBOARD", S, "MOTET SONG", 4, "HIGH",
-      "ORGAN_OBBLIGATO SINGING_MELODY", "MELODY_ON_SOLO_STOP CANON_ON_TWO_MANUALS", 4, 52, "communion, canon"),
+      "ORGAN_OBBLIGATO SINGING_MELODY", "MELODY_ON_SOLO_STOP CANON_ON_TWO_MANUALS", 4, 52, "panis angelicus, communion, canon"),
 ]
+
+# Curator overrides of the era IMSLP's "Piece Style" implies (IMSLP labels these 1930s works
+# "Modern", which the build maps to CONTEMPORARY; the composer died in 1940).
+ERA_OVERRIDES = {
+    "Litanies, JA 119 (Alain, Jehan)": "MODERN",
+    "Le jardin suspendu, JA 71 (Alain, Jehan)": "MODERN",
+}
+for _w in WORKS:
+    if _w["key"] in ERA_OVERRIDES:
+        _w["era"] = ERA_OVERRIDES[_w["key"]]

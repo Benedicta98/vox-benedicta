@@ -1,0 +1,7565 @@
+{
+ "version": 1,
+ "generated": "2026-11-28",
+ "attribution": "Work metadata from IMSLP (imslp.org), licensed CC BY-SA 4.0. Difficulty levels marked IMSLP_COMMUNITY come from the IMSLP Difficulty Project. All other difficulty, popularity, length and transcription values are curated estimates.",
+ "works": [
+  {
+   "key": "Diferencias sobre 'El Canto del Caballero' (Cabezón, Antonio de)",
+   "title": "Diferencias sobre 'El Canto del Caballero'",
+   "composer": "Cabezón, Antonio de",
+   "born": 1510,
+   "died": 1566,
+   "nationality": "Spanish",
+   "era": "RENAISSANCE",
+   "year": "1570",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "keyboard; organ",
+   "genres": [
+    "VARIATIONS"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 96,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "spanish",
+    "manualiter",
+    "song variations"
+   ]
+  },
+  {
+   "key": "Magnificat primi toni (Cavazzoni, Girolamo)",
+   "title": "Magnificat primi toni",
+   "composer": "Cavazzoni, Girolamo",
+   "born": null,
+   "died": null,
+   "nationality": "Italian",
+   "era": "RENAISSANCE",
+   "year": "1543",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "Organ",
+   "genres": [
+    "HYMN"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 5,
+   "barsEstimate": 80,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "alternatim",
+    "liturgical",
+    "manualiter"
+   ]
+  },
+  {
+   "key": "Toccata quarta (Merulo, Claudio)",
+   "title": "Toccata quarta",
+   "composer": "Merulo, Claudio",
+   "born": 1533,
+   "died": 1604,
+   "nationality": "Italian",
+   "era": "RENAISSANCE",
+   "year": "1604",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "TOCCATA"
+   ],
+   "difficulty": {
+    "level": 8.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 6,
+   "barsEstimate": 90,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "venetian",
+    "ornamented",
+    "manualiter"
+   ]
+  },
+  {
+   "key": "Intonazione del primo tono (Gabrieli, Andrea)",
+   "title": "Intonazione del primo tono",
+   "composer": "Gabrieli, Andrea",
+   "born": null,
+   "died": 1585,
+   "nationality": "Italian",
+   "era": "RENAISSANCE",
+   "year": "1593",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 1,
+   "barsEstimate": 14,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "venetian",
+    "short",
+    "beginner friendly"
+   ]
+  },
+  {
+   "key": "Toccata del secondo tono, Ch.236 (Gabrieli, Giovanni)",
+   "title": "Toccata del secondo tono, Ch.236",
+   "composer": "Gabrieli, Giovanni",
+   "born": null,
+   "died": 1612,
+   "nationality": "Italian",
+   "era": "RENAISSANCE",
+   "year": "1593",
+   "opus": "Ch.236",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "Organ",
+   "genres": [
+    "TOCCATA"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 45,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "venetian",
+    "manualiter"
+   ]
+  },
+  {
+   "key": "6 Variations on 'Mein junges Leben hat ein End', SwWV 324 (Sweelinck, Jan Pieterszoon)",
+   "title": "6 Variations on 'Mein junges Leben hat ein End', SwWV 324",
+   "composer": "Sweelinck, Jan Pieterszoon",
+   "born": 1562,
+   "died": 1621,
+   "nationality": "Dutch",
+   "era": "BAROQUE",
+   "year": null,
+   "opus": "SwWV 324",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "keyboard, harpsichord",
+   "genres": [
+    "VARIATIONS"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 8,
+   "barsEstimate": 102,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "song variations",
+    "manualiter",
+    "dutch"
+   ]
+  },
+  {
+   "key": "Fantasia cromatica, SwWV 258 (Sweelinck, Jan Pieterszoon)",
+   "title": "Fantasia cromatica, SwWV 258",
+   "composer": "Sweelinck, Jan Pieterszoon",
+   "born": 1562,
+   "died": 1621,
+   "nationality": "Dutch",
+   "era": "RENAISSANCE",
+   "year": null,
+   "opus": "SwWV 258",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ (or harpsichord)",
+   "genres": [
+    "FANTASIA"
+   ],
+   "difficulty": {
+    "level": 9.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 9,
+   "barsEstimate": 197,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "chromatic",
+    "dutch"
+   ]
+  },
+  {
+   "key": "Malle Sijmen, SwWV 323 (Sweelinck, Jan Pieterszoon)",
+   "title": "Malle Sijmen, SwWV 323",
+   "composer": "Sweelinck, Jan Pieterszoon",
+   "born": 1562,
+   "died": 1621,
+   "nationality": "Dutch",
+   "era": "RENAISSANCE",
+   "year": null,
+   "opus": "SwWV 323",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ (or harpsichord)",
+   "genres": [
+    "VARIATIONS"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 64,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "dance song",
+    "manualiter",
+    "beginner friendly"
+   ]
+  },
+  {
+   "key": "Warum betrübst du dich, mein Herz, SSWV 106 (Scheidt, Samuel)",
+   "title": "Warum betrübst du dich, mein Herz, SSWV 106",
+   "composer": "Scheidt, Samuel",
+   "born": 1587,
+   "died": 1654,
+   "nationality": "German",
+   "era": "RENAISSANCE",
+   "year": "1624",
+   "opus": "SSWV 106",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "VARIATIONS",
+    "CHORALE_PRELUDE"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 12,
+   "barsEstimate": null,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "chorale variations",
+    "tabulatura nova"
+   ]
+  },
+  {
+   "key": "Ad cœnam agni providi (Titelouze, Jean)",
+   "title": "Ad cœnam agni providi",
+   "composer": "Titelouze, Jean",
+   "born": null,
+   "died": 1633,
+   "nationality": "French",
+   "era": "BAROQUE",
+   "year": "1623",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "HYMN"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 6,
+   "barsEstimate": 90,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "easter",
+    "alternatim",
+    "liturgical"
+   ]
+  },
+  {
+   "key": "Toccata di durezze e legature, F 3.08 (Frescobaldi, Girolamo)",
+   "title": "Toccata di durezze e legature, F 3.08",
+   "composer": "Frescobaldi, Girolamo",
+   "born": 1583,
+   "died": 1643,
+   "nationality": "Italian",
+   "era": "BAROQUE",
+   "year": "1627",
+   "opus": "F 3.08",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "TOCCATA"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 40,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "elevation",
+    "meditative",
+    "dissonance"
+   ]
+  },
+  {
+   "key": "Tiento de falsas 4° tono (Aguilera de Heredia, Sebastián)",
+   "title": "Tiento de falsas 4° tono",
+   "composer": "Aguilera de Heredia, Sebastián",
+   "born": 1561,
+   "died": 1627,
+   "nationality": "Spanish",
+   "era": "RENAISSANCE",
+   "year": null,
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "FANTASIA"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 70,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "spanish",
+    "elevation",
+    "dissonance"
+   ]
+  },
+  {
+   "key": "Tiento de medio registro de tiple de décimo tono, FO 36 (Corrêa de Araujo, Francisco)",
+   "title": "Tiento de medio registro de tiple de décimo tono, FO 36",
+   "composer": "Corrêa de Araujo, Francisco",
+   "born": 1584,
+   "died": 1654,
+   "nationality": "Spanish",
+   "era": "RENAISSANCE",
+   "year": "1626",
+   "opus": "FO 36",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "FANTASIA"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 6,
+   "barsEstimate": 150,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "spanish",
+    "divided keyboard",
+    "solo treble"
+   ]
+  },
+  {
+   "key": "Corrente italiana (Cabanilles, Juan)",
+   "title": "Corrente italiana",
+   "composer": "Cabanilles, Juan",
+   "born": 1644,
+   "died": 1712,
+   "nationality": "Spanish",
+   "era": "BAROQUE",
+   "year": null,
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ (or harpsichord)",
+   "genres": [
+    "DANCE"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 96,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "spanish",
+    "dance",
+    "manualiter"
+   ]
+  },
+  {
+   "key": "Prelude in C major, BuxWV 137 (Buxtehude, Dietrich)",
+   "title": "Prelude in C major, BuxWV 137",
+   "composer": "Buxtehude, Dietrich",
+   "born": null,
+   "died": 1707,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1875–76",
+   "opus": "BuxWV 137",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE_FUGUE",
+    "CHACONNE"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 6,
+   "barsEstimate": 125,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "pedal solo",
+    "festive",
+    "stylus phantasticus"
+   ]
+  },
+  {
+   "key": "Prelude in G minor, BuxWV 149 (Buxtehude, Dietrich)",
+   "title": "Prelude in G minor, BuxWV 149",
+   "composer": "Buxtehude, Dietrich",
+   "born": null,
+   "died": 1707,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1875–76",
+   "opus": "BuxWV 149",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE_FUGUE"
+   ],
+   "difficulty": {
+    "level": 8.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 8,
+   "barsEstimate": 140,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "stylus phantasticus",
+    "dramatic"
+   ]
+  },
+  {
+   "key": "Passacaglia in D minor, BuxWV 161 (Buxtehude, Dietrich)",
+   "title": "Passacaglia in D minor, BuxWV 161",
+   "composer": "Buxtehude, Dietrich",
+   "born": null,
+   "died": 1707,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1875–76",
+   "opus": "BuxWV 161",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PASSACAGLIA"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 7,
+   "barsEstimate": 116,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "ostinato",
+    "pedal theme"
+   ]
+  },
+  {
+   "key": "Chaconne in E minor, BuxWV 160 (Buxtehude, Dietrich)",
+   "title": "Chaconne in E minor, BuxWV 160",
+   "composer": "Buxtehude, Dietrich",
+   "born": null,
+   "died": 1707,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1875–76",
+   "opus": "BuxWV 160",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHACONNE"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 7,
+   "barsEstimate": 132,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "ostinato",
+    "expressive"
+   ]
+  },
+  {
+   "key": "Wie schön leuchtet der Morgenstern, BuxWV 223 (Buxtehude, Dietrich)",
+   "title": "Wie schön leuchtet der Morgenstern, BuxWV 223",
+   "composer": "Buxtehude, Dietrich",
+   "born": null,
+   "died": 1707,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1795",
+   "opus": "BuxWV 223",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHORALE_FANTASIA"
+   ],
+   "difficulty": {
+    "level": 9.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 10,
+   "barsEstimate": 260,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "epiphany",
+    "chorale fantasia"
+   ]
+  },
+  {
+   "key": "Nun komm, der Heiden Heiland, BuxWV 211 (Buxtehude, Dietrich)",
+   "title": "Nun komm, der Heiden Heiland, BuxWV 211",
+   "composer": "Buxtehude, Dietrich",
+   "born": null,
+   "died": 1707,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1875–76",
+   "opus": "BuxWV 211",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHORALE_PRELUDE"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 2,
+   "barsEstimate": 21,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "advent",
+    "ornamented melody",
+    "beginner friendly"
+   ]
+  },
+  {
+   "key": "Praeludium in E minor 'Big' (Bruhns, Nicolaus)",
+   "title": "Praeludium in E minor 'Big'",
+   "composer": "Bruhns, Nicolaus",
+   "born": 1665,
+   "died": 1697,
+   "nationality": "Danish",
+   "era": "BAROQUE",
+   "year": null,
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE_FUGUE"
+   ],
+   "difficulty": {
+    "level": 10.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 10,
+   "barsEstimate": 220,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "stylus phantasticus",
+    "double pedal"
+   ]
+  },
+  {
+   "key": "Nun komm, der Heiden Heiland (Bruhns, Nicolaus)",
+   "title": "Nun komm, der Heiden Heiland",
+   "composer": "Bruhns, Nicolaus",
+   "born": 1665,
+   "died": 1697,
+   "nationality": "Danish",
+   "era": "BAROQUE",
+   "year": null,
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHORALE_FANTASIA"
+   ],
+   "difficulty": {
+    "level": 10.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 9,
+   "barsEstimate": 190,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "advent",
+    "chorale fantasia"
+   ]
+  },
+  {
+   "key": "Christe, der du bist Tag und Licht (Böhm, Georg)",
+   "title": "Christe, der du bist Tag und Licht",
+   "composer": "Böhm, Georg",
+   "born": 1661,
+   "died": 1733,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": null,
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "VARIATIONS",
+    "CHORALE_PRELUDE"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 10,
+   "barsEstimate": null,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "partita",
+    "evening",
+    "manualiter"
+   ]
+  },
+  {
+   "key": "Preambulum and Fugue in E major (Lübeck, Vincent)",
+   "title": "Preambulum and Fugue in E major",
+   "composer": "Lübeck, Vincent",
+   "born": 1654,
+   "died": 1740,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": null,
+   "opus": "LübWV 7",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE_FUGUE"
+   ],
+   "difficulty": {
+    "level": 10.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 7,
+   "barsEstimate": 170,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "stylus phantasticus"
+   ]
+  },
+  {
+   "key": "Praeludium in G minor (Tunder, Franz)",
+   "title": "Praeludium in G minor",
+   "composer": "Tunder, Franz",
+   "born": 1614,
+   "died": 1667,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": null,
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE_FUGUE"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 80,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "stylus phantasticus",
+    "lübeck"
+   ]
+  },
+  {
+   "key": "An Wasserflüssen Babylon (Reincken, Johann Adam)",
+   "title": "An Wasserflüssen Babylon",
+   "composer": "Reincken, Johann Adam",
+   "born": null,
+   "died": 1722,
+   "nationality": "Dutch",
+   "era": "BAROQUE",
+   "year": "1663–66",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHORALE_FANTASIA"
+   ],
+   "difficulty": {
+    "level": 13.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 20,
+   "barsEstimate": 327,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "monumental",
+    "chorale fantasia",
+    "bach's model"
+   ]
+  },
+  {
+   "key": "Chaconne in F minor, P.43 (Pachelbel, Johann)",
+   "title": "Chaconne in F minor, P.43",
+   "composer": "Pachelbel, Johann",
+   "born": 1653,
+   "died": 1706,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1901",
+   "opus": "P.43; T.206",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "keyboard (organ)",
+   "genres": [
+    "CHACONNE"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 9,
+   "barsEstimate": 176,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "ostinato",
+    "expressive"
+   ]
+  },
+  {
+   "key": "Vom Himmel hoch, da komm' ich her, P.52 (Pachelbel, Johann)",
+   "title": "Vom Himmel hoch, da komm' ich her, P.52",
+   "composer": "Pachelbel, Johann",
+   "born": 1653,
+   "died": 1706,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1693",
+   "opus": "P.52 ; T.6",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHORALE_PRELUDE"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 2,
+   "barsEstimate": 45,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "christmas"
+   ]
+  },
+  {
+   "key": "Magnificat Fugue, P.257 (Pachelbel, Johann)",
+   "title": "Magnificat Fugue, P.257",
+   "composer": "Pachelbel, Johann",
+   "born": 1653,
+   "died": 1706,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1901",
+   "opus": "P.257 ; T.101",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "FUGUE"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 1,
+   "barsEstimate": 30,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "manualiter",
+    "short",
+    "beginner friendly",
+    "liturgical"
+   ]
+  },
+  {
+   "key": "Apparatus Musico-Organisticus (Muffat, Georg)",
+   "title": "Apparatus Musico-Organisticus",
+   "composer": "Muffat, Georg",
+   "born": 1653,
+   "died": 1704,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1690",
+   "opus": "RISM A/I: M 8127",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "TOCCATA",
+    "CHACONNE",
+    "PASSACAGLIA"
+   ],
+   "difficulty": {
+    "level": 8.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 60,
+   "barsEstimate": null,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "toccatas",
+    "south german"
+   ]
+  },
+  {
+   "key": "Capriccio sopra il cucu (Kerll, Johann Caspar)",
+   "title": "Capriccio sopra il cucu",
+   "composer": "Kerll, Johann Caspar",
+   "born": 1627,
+   "died": 1693,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1895",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "keyboard",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 100,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "cuckoo",
+    "playful",
+    "manualiter"
+   ]
+  },
+  {
+   "key": "Toccata con lo scherzo del cuccò (Pasquini, Bernardo)",
+   "title": "Toccata con lo scherzo del cuccò",
+   "composer": "Pasquini, Bernardo",
+   "born": 1637,
+   "died": 1710,
+   "nationality": "Italian",
+   "era": "BAROQUE",
+   "year": null,
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "keyboard instrument (harpsichord, organ)",
+   "genres": [
+    "TOCCATA"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 90,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "cuckoo",
+    "playful",
+    "manualiter"
+   ]
+  },
+  {
+   "key": "Vom Himmel hoch, LV 41 (Zachow, Friedrich Wilhelm)",
+   "title": "Vom Himmel hoch, LV 41",
+   "composer": "Zachow, Friedrich Wilhelm",
+   "born": 1663,
+   "died": 1712,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": null,
+   "opus": "LV 41",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "Organ",
+   "genres": [
+    "CHORALE_PRELUDE"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 2,
+   "barsEstimate": 40,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "christmas",
+    "handel's teacher"
+   ]
+  },
+  {
+   "key": "Concerto in G major (Walther, Johann Gottfried)",
+   "title": "Concerto in G major",
+   "composer": "Walther, Johann Gottfried",
+   "born": 1684,
+   "died": 1748,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1740",
+   "opus": "Beckmann 2 (Sämtliche Orgelwerke…",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CONCERTO"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 7,
+   "barsEstimate": 150,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "italian concerto",
+    "arrangement"
+   ]
+  },
+  {
+   "key": "Fantasia à gusto italiano, Krebs-WV 422 (Krebs, Johann Ludwig)",
+   "title": "Fantasia à gusto italiano, Krebs-WV 422",
+   "composer": "Krebs, Johann Ludwig",
+   "born": 1713,
+   "died": 1780,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": null,
+   "opus": "Krebs-WV 422",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "FANTASIA"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 5,
+   "barsEstimate": 100,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "italian style",
+    "singing melody",
+    "bach's pupil"
+   ]
+  },
+  {
+   "key": "Pastorale (Zipoli, Domenico)",
+   "title": "Pastorale",
+   "composer": "Zipoli, Domenico",
+   "born": 1688,
+   "died": 1726,
+   "nationality": "Italian",
+   "era": "BAROQUE",
+   "year": "1716",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PASTORALE"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 6,
+   "barsEstimate": 90,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "christmas",
+    "pastoral",
+    "manualiter"
+   ]
+  },
+  {
+   "key": "6 Fugues, HWV 605-610 (Handel, George Frideric)",
+   "title": "6 Fugues, HWV 605-610",
+   "composer": "Handel, George Frideric",
+   "born": 1685,
+   "died": 1759,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1716",
+   "opus": "HWV 605-610",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "keyboard (probably harpsichord; see below, Comments)",
+   "genres": [
+    "FUGUE"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 6
+   },
+   "durationMinutes": 18,
+   "barsEstimate": null,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "manualiter"
+   ]
+  },
+  {
+   "key": "Toccata and Fugue in D minor, BWV 565 (Bach, Johann Sebastian)",
+   "title": "Toccata and Fugue in D minor, BWV 565",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1708",
+   "opus": "BWV 565 ; BC J 37",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "TOCCATA",
+    "FUGUE"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 3
+   },
+   "durationMinutes": 9,
+   "barsEstimate": 143,
+   "popularity": "STAPLE",
+   "transcription": null,
+   "tags": [
+    "festive",
+    "virtuosic",
+    "pedal solo"
+   ]
+  },
+  {
+   "key": "Passacaglia in C minor, BWV 582 (Bach, Johann Sebastian)",
+   "title": "Passacaglia in C minor, BWV 582",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1708–12?",
+   "opus": "BWV 582 ; BC J 79",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PASSACAGLIA",
+    "FUGUE"
+   ],
+   "difficulty": {
+    "level": 12.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 13,
+   "barsEstimate": 292,
+   "popularity": "STAPLE",
+   "transcription": null,
+   "tags": [
+    "monumental",
+    "ostinato",
+    "pedal theme"
+   ]
+  },
+  {
+   "key": "Prelude and Fugue in A minor, BWV 543 (Bach, Johann Sebastian)",
+   "title": "Prelude and Fugue in A minor, BWV 543",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1715?",
+   "opus": "BWV 543, 543a ; BC J 42",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE_FUGUE"
+   ],
+   "difficulty": {
+    "level": 11.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 3
+   },
+   "durationMinutes": 10,
+   "barsEstimate": 204,
+   "popularity": "STAPLE",
+   "transcription": null,
+   "tags": [
+    "virtuosic",
+    "pedal solo"
+   ]
+  },
+  {
+   "key": "Fantasia and Fugue in G minor, BWV 542 (Bach, Johann Sebastian)",
+   "title": "Fantasia and Fugue in G minor, BWV 542",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1720–25?",
+   "opus": "BWV 542 ; BC J 42, 57, 67",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "FANTASIA",
+    "FUGUE"
+   ],
+   "difficulty": {
+    "level": 10.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 3
+   },
+   "durationMinutes": 12,
+   "barsEstimate": 191,
+   "popularity": "STAPLE",
+   "transcription": null,
+   "tags": [
+    "dramatic",
+    "chromatic"
+   ]
+  },
+  {
+   "key": "Prelude and Fugue in D major, BWV 532 (Bach, Johann Sebastian)",
+   "title": "Prelude and Fugue in D major, BWV 532",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1708–12",
+   "opus": "BWV 532",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE_FUGUE"
+   ],
+   "difficulty": {
+    "level": 14.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 3
+   },
+   "durationMinutes": 10,
+   "barsEstimate": 233,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "virtuosic",
+    "pedal solo",
+    "festive"
+   ]
+  },
+  {
+   "key": "Fugue in G minor, BWV 578 (Bach, Johann Sebastian)",
+   "title": "Fugue in G minor, BWV 578",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1707?",
+   "opus": "BWV 578 ; BC J 66",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "FUGUE"
+   ],
+   "difficulty": {
+    "level": 9.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 68,
+   "popularity": "STAPLE",
+   "transcription": null,
+   "tags": [
+    "little fugue",
+    "singing subject"
+   ]
+  },
+  {
+   "key": "Prelude and Fugue in C major, BWV 545 (Bach, Johann Sebastian)",
+   "title": "Prelude and Fugue in C major, BWV 545",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1812",
+   "opus": "BWV 545 ; BC J 51",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE_FUGUE"
+   ],
+   "difficulty": {
+    "level": 9.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 3
+   },
+   "durationMinutes": 6,
+   "barsEstimate": 153,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "festive",
+    "bright"
+   ]
+  },
+  {
+   "key": "Prelude and Fugue in E-flat major, BWV 552 (Bach, Johann Sebastian)",
+   "title": "Prelude and Fugue in E-flat major, BWV 552",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1739",
+   "opus": "BWV 552 ; BC J 16",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE_FUGUE"
+   ],
+   "difficulty": {
+    "level": 12.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 3
+   },
+   "durationMinutes": 16,
+   "barsEstimate": 322,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "st anne",
+    "monumental",
+    "plenum"
+   ]
+  },
+  {
+   "key": "Prelude and Fugue in B minor, BWV 544 (Bach, Johann Sebastian)",
+   "title": "Prelude and Fugue in B minor, BWV 544",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1727–31",
+   "opus": "BWV 544 ; BC J 27",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE_FUGUE"
+   ],
+   "difficulty": {
+    "level": 10.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 3
+   },
+   "durationMinutes": 12,
+   "barsEstimate": 173,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "lament",
+    "expressive"
+   ]
+  },
+  {
+   "key": "Toccata and Fugue in F major, BWV 540 (Bach, Johann Sebastian)",
+   "title": "Toccata and Fugue in F major, BWV 540",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1829",
+   "opus": "BWV 540 ; BC J 39, 55, 73",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "TOCCATA",
+    "FUGUE"
+   ],
+   "difficulty": {
+    "level": 6.5,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 2
+   },
+   "durationMinutes": 14,
+   "barsEstimate": 608,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "pedal solo",
+    "virtuosic",
+    "canon"
+   ]
+  },
+  {
+   "key": "Toccata, Adagio and Fugue in C major, BWV 564 (Bach, Johann Sebastian)",
+   "title": "Toccata, Adagio and Fugue in C major, BWV 564",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1712?",
+   "opus": "BWV 564 ; BC J 36",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "TOCCATA",
+    "FUGUE"
+   ],
+   "difficulty": {
+    "level": 13.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 4
+   },
+   "durationMinutes": 15,
+   "barsEstimate": 244,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "italian concerto style",
+    "pedal solo"
+   ]
+  },
+  {
+   "key": "Fantasia in G major, BWV 572 (Bach, Johann Sebastian)",
+   "title": "Fantasia in G major, BWV 572",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1712?",
+   "opus": "BWV 572 ; BC J 82",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "FANTASIA"
+   ],
+   "difficulty": {
+    "level": 6.5,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 4
+   },
+   "durationMinutes": 9,
+   "barsEstimate": 202,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "french style",
+    "five voices"
+   ]
+  },
+  {
+   "key": "Pastorale in F major, BWV 590 (Bach, Johann Sebastian)",
+   "title": "Pastorale in F major, BWV 590",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1720?",
+   "opus": "BWV 590 ; BC J 81",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PASTORALE"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 5
+   },
+   "durationMinutes": 13,
+   "barsEstimate": 263,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "christmas",
+    "pastoral"
+   ]
+  },
+  {
+   "key": "Organ Sonata No.1 in E-flat major, BWV 525 (Bach, Johann Sebastian)",
+   "title": "Organ Sonata No.1 in E-flat major, BWV 525",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1730?",
+   "opus": "BWV 525 ; BC J 1",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ (clavier and pedal)",
+   "genres": [
+    "TRIO_SONATA"
+   ],
+   "difficulty": {
+    "level": 9.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 12,
+   "barsEstimate": 200,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "trio",
+    "three voices"
+   ]
+  },
+  {
+   "key": "Das Orgel-Büchlein, BWV 599-644 (Bach, Johann Sebastian)",
+   "title": "Das Orgel-Büchlein, BWV 599-644",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1708–17",
+   "opus": "BWV 599–644 ; BC K 28-73",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHORALE_PRELUDE"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 50
+   },
+   "durationMinutes": 80,
+   "barsEstimate": null,
+   "popularity": "STAPLE",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "liturgical year",
+    "teaching"
+   ]
+  },
+  {
+   "key": "Ich ruf zu dir, Herr Jesu Christ, BWV 639 (Bach, Johann Sebastian)",
+   "title": "Ich ruf zu dir, Herr Jesu Christ, BWV 639",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1708–17",
+   "opus": "BWV 639 ; BC K 68",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHORALE_PRELUDE"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 18,
+   "popularity": "STAPLE",
+   "transcription": null,
+   "tags": [
+    "meditative",
+    "trio",
+    "orgelbüchlein"
+   ]
+  },
+  {
+   "key": "O Mensch, bewein dein Sünde groß, BWV 622 (Bach, Johann Sebastian)",
+   "title": "O Mensch, bewein dein Sünde groß, BWV 622",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1708–17",
+   "opus": "BWV 622 ; BC K 51",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHORALE_PRELUDE"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 5,
+   "barsEstimate": 24,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "lent",
+    "passion",
+    "ornamented melody",
+    "orgelbüchlein"
+   ]
+  },
+  {
+   "key": "Nun komm, der Heiden Heiland, BWV 659 (Bach, Johann Sebastian)",
+   "title": "Nun komm, der Heiden Heiland, BWV 659",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1748",
+   "opus": "BWV 659, 659a ; BC K 82",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHORALE_PRELUDE"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 5,
+   "barsEstimate": 42,
+   "popularity": "STAPLE",
+   "transcription": null,
+   "tags": [
+    "advent",
+    "ornamented melody",
+    "leipzig chorales"
+   ]
+  },
+  {
+   "key": "Wachet auf, ruft uns die Stimme, BWV 645 (Bach, Johann Sebastian)",
+   "title": "Wachet auf, ruft uns die Stimme, BWV 645",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1747–48",
+   "opus": "BWV 645 ; Op.5 No.1 ; BC K 22",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ (2 manuals and pedal)",
+   "genres": [
+    "CHORALE_PRELUDE"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 74,
+   "popularity": "STAPLE",
+   "transcription": null,
+   "tags": [
+    "advent",
+    "schübler",
+    "trio"
+   ]
+  },
+  {
+   "key": "Herzlich tut mich verlangen, BWV 727 (Bach, Johann Sebastian)",
+   "title": "Herzlich tut mich verlangen, BWV 727",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1740",
+   "opus": "BWV 727 ; BC K 109",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHORALE_PRELUDE"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 2,
+   "barsEstimate": 13,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "passion",
+    "beginner friendly",
+    "meditative"
+   ]
+  },
+  {
+   "key": "Neumeister Chorales, BWV 1090-1120 (Bach, Johann Sebastian)",
+   "title": "Neumeister Chorales, BWV 1090-1120",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1790",
+   "opus": "BWV 1090-1120 ; BC K 161-194",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHORALE_PRELUDE"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 36
+   },
+   "durationMinutes": 60,
+   "barsEstimate": null,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "rediscovered 1985",
+    "manualiter"
+   ]
+  },
+  {
+   "key": "Prelude and Fugue in G minor, BWV 558 (Bach, Johann Sebastian)",
+   "title": "Prelude and Fugue in G minor, BWV 558",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1852",
+   "opus": "BWV 558 ; BC J 33",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE_FUGUE"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 3
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 70,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "teaching",
+    "eight short preludes"
+   ]
+  },
+  {
+   "key": "Pedal-Exercitium, BWV 598 (Bach, Johann Sebastian)",
+   "title": "Pedal-Exercitium, BWV 598",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1730",
+   "opus": "BWV 598 ; BC Q 2 ; BWV App C, S.705",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "ETUDE"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 1,
+   "barsEstimate": 33,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "pedal solo",
+    "study"
+   ]
+  },
+  {
+   "key": "Voluntary in A major on the 100th Psalm, Z.721 (Purcell, Henry)",
+   "title": "Voluntary in A major on the 100th Psalm, Z.721",
+   "composer": "Purcell, Henry",
+   "born": 1659,
+   "died": 1695,
+   "nationality": "English",
+   "era": "BAROQUE",
+   "year": null,
+   "opus": "Z.721",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHORALE_PRELUDE"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 60,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "double voluntary",
+    "english"
+   ]
+  },
+  {
+   "key": "Voluntary in D minor, Op.6 No.5 (Stanley, John)",
+   "title": "Voluntary in D minor, Op.6 No.5",
+   "composer": "Stanley, John",
+   "born": 1712,
+   "died": 1786,
+   "nationality": "English",
+   "era": "BAROQUE",
+   "year": "1752",
+   "opus": "Op.6 No.5",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ (or harpsichord)",
+   "genres": [
+    "FANTASIA"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 70,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "trumpet voluntary",
+    "festive",
+    "english",
+    "manualiter"
+   ]
+  },
+  {
+   "key": "Voluntary No.6 in C major (Boyce, William)",
+   "title": "Voluntary No.6 in C major",
+   "composer": "Boyce, William",
+   "born": 1711,
+   "died": 1779,
+   "nationality": "English",
+   "era": "BAROQUE",
+   "year": "1779",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ (or harpsichord)",
+   "genres": [
+    "FANTASIA"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 60,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "english",
+    "manualiter",
+    "beginner friendly"
+   ]
+  },
+  {
+   "key": "Veni Creator (Grigny, Nicolas de)",
+   "title": "Veni Creator",
+   "composer": "Grigny, Nicolas de",
+   "born": null,
+   "died": 1703,
+   "nationality": "French",
+   "era": "BAROQUE",
+   "year": "1699",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "HYMN"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 15,
+   "barsEstimate": null,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "pentecost",
+    "french classical",
+    "alternatim"
+   ]
+  },
+  {
+   "key": "Pièces d'orgue (Couperin, François)",
+   "title": "Pièces d'orgue",
+   "composer": "Couperin, François",
+   "born": 1668,
+   "died": 1733,
+   "nationality": "French",
+   "era": "BAROQUE",
+   "year": "1690",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "MASS"
+   ],
+   "difficulty": {
+    "level": 2.5,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 2
+   },
+   "durationMinutes": 70,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "organ masses",
+    "french classical"
+   ]
+  },
+  {
+   "key": "Livre d'orgue (Clérambault, Louis-Nicolas)",
+   "title": "Livre d'orgue",
+   "composer": "Clérambault, Louis-Nicolas",
+   "born": 1676,
+   "died": 1749,
+   "nationality": "French",
+   "era": "BAROQUE",
+   "year": "1710",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "SUITE"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 25,
+   "barsEstimate": null,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "french classical"
+   ]
+  },
+  {
+   "key": "Livre de noëls (Dandrieu, Jean-François)",
+   "title": "Livre de noëls",
+   "composer": "Dandrieu, Jean-François",
+   "born": 1682,
+   "died": 1738,
+   "nationality": "French",
+   "era": "BAROQUE",
+   "year": "1759",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ, harpsichord",
+   "genres": [
+    "NOEL",
+    "VARIATIONS"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 40,
+   "barsEstimate": null,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "christmas"
+   ]
+  },
+  {
+   "key": "Livre de Noëls, Op.2 (Daquin, Louis-Claude)",
+   "title": "Livre de Noëls, Op.2",
+   "composer": "Daquin, Louis-Claude",
+   "born": 1694,
+   "died": 1772,
+   "nationality": "French",
+   "era": "BAROQUE",
+   "year": "1757",
+   "opus": "Op.2",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ; harpsichord, (violin, flute, oboe, etc.)",
+   "genres": [
+    "NOEL",
+    "VARIATIONS"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 3
+   },
+   "durationMinutes": 50,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "christmas"
+   ]
+  },
+  {
+   "key": "Carillon ou Cloches (Dandrieu, Pierre)",
+   "title": "Carillon ou Cloches",
+   "composer": "Dandrieu, Pierre",
+   "born": null,
+   "died": 1733,
+   "nationality": "French",
+   "era": "BAROQUE",
+   "year": "1714–33",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ or harpsichord",
+   "genres": [
+    "CHARACTER_PIECE",
+    "NOEL"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 60,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "bells",
+    "christmas"
+   ]
+  },
+  {
+   "key": "Toccata in C major, MAB 3.6 (Černohorský, Bohuslav Matěj)",
+   "title": "Toccata in C major, MAB 3.6",
+   "composer": "Černohorský, Bohuslav Matěj",
+   "born": 1684,
+   "died": 1742,
+   "nationality": "Czech",
+   "era": "BAROQUE",
+   "year": null,
+   "opus": "MAB 3.6",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "Organ",
+   "genres": [
+    "TOCCATA"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 5,
+   "barsEstimate": 110,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "bohemian"
+   ]
+  },
+  {
+   "key": "Preludio per organo in D major, H.107 (Bach, Carl Philipp Emanuel)",
+   "title": "Preludio per organo in D major, H.107",
+   "composer": "Bach, Carl Philipp Emanuel",
+   "born": 1714,
+   "died": 1788,
+   "nationality": "German",
+   "era": "CLASSICAL",
+   "year": "1756",
+   "opus": "Wq.70/7 - H.107",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 60,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "galant",
+    "manualiter"
+   ]
+  },
+  {
+   "key": "Fugue for Organ, WoO 31 (Beethoven, Ludwig van)",
+   "title": "Fugue for Organ, WoO 31",
+   "composer": "Beethoven, Ludwig van",
+   "born": 1770,
+   "died": 1827,
+   "nationality": "German",
+   "era": "CLASSICAL",
+   "year": "1783",
+   "opus": "WoO 31",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "FUGUE"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 58,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "beethoven aged 13",
+    "beginner friendly"
+   ]
+  },
+  {
+   "key": "Adagio in A minor (Rinck, Christian Heinrich)",
+   "title": "Adagio in A minor",
+   "composer": "Rinck, Christian Heinrich",
+   "born": 1770,
+   "died": 1846,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": "1842",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "keyboard",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 40,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "meditative",
+    "beginner friendly"
+   ]
+  },
+  {
+   "key": "Organ Sonata No.6, MWV W 61 (Mendelssohn, Felix)",
+   "title": "Organ Sonata No.6, MWV W 61",
+   "composer": "Mendelssohn, Felix",
+   "born": 1809,
+   "died": 1847,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": "1845",
+   "opus": "Op.65 No.6 ; W",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "SONATA",
+    "VARIATIONS"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 17,
+   "barsEstimate": 330,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "vater unser",
+    "chorale variations"
+   ]
+  },
+  {
+   "key": "Organ Sonata No.3, MWV W 58 (Mendelssohn, Felix)",
+   "title": "Organ Sonata No.3, MWV W 58",
+   "composer": "Mendelssohn, Felix",
+   "born": 1809,
+   "died": 1847,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": "1845",
+   "opus": "Op.56, No.3 ; W",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "SONATA",
+    "FUGUE"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 9,
+   "barsEstimate": 200,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "festive",
+    "double fugue"
+   ]
+  },
+  {
+   "key": "3 Preludes and Fugues, Op.37 (Mendelssohn, Felix)",
+   "title": "3 Preludes and Fugues, Op.37",
+   "composer": "Mendelssohn, Felix",
+   "born": 1809,
+   "died": 1847,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": "1833–37",
+   "opus": "Op.37",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE_FUGUE"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 25,
+   "barsEstimate": null,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "collection"
+   ]
+  },
+  {
+   "key": "Prelude in F major, H.242 (Hensel, Fanny)",
+   "title": "Prelude in F major, H.242",
+   "composer": "Hensel, Fanny",
+   "born": 1805,
+   "died": 1847,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": "1829",
+   "opus": "H.242",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 40,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "wedding",
+    "women composers"
+   ]
+  },
+  {
+   "key": "6 Fugues on B.A.C.H., Op.60 (Schumann, Robert)",
+   "title": "6 Fugues on B.A.C.H., Op.60",
+   "composer": "Schumann, Robert",
+   "born": 1810,
+   "died": 1856,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": "1845",
+   "opus": "Op.60",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ (or pedal piano)",
+   "genres": [
+    "FUGUE"
+   ],
+   "difficulty": {
+    "level": 8.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 35,
+   "barsEstimate": null,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "b-a-c-h"
+   ]
+  },
+  {
+   "key": "Präludium und Fuge über den Namen BACH, S.260 (Liszt, Franz)",
+   "title": "Präludium und Fuge über den Namen BACH, S.260",
+   "composer": "Liszt, Franz",
+   "born": 1811,
+   "died": 1886,
+   "nationality": "Hungarian",
+   "era": "ROMANTIC",
+   "year": "1855–56",
+   "opus": "S.260/1 ; LW.E3/1 (1st version)…",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE_FUGUE"
+   ],
+   "difficulty": {
+    "level": 12.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 12,
+   "barsEstimate": 250,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "b-a-c-h",
+    "virtuosic",
+    "chromatic"
+   ]
+  },
+  {
+   "key": "Fantasie und Fuge über den Choral Ad nos, ad salutarem undam, S.259 (Liszt, Franz)",
+   "title": "Fantasie und Fuge über den Choral Ad nos, ad salutarem undam, S.259",
+   "composer": "Liszt, Franz",
+   "born": 1811,
+   "died": 1886,
+   "nationality": "Hungarian",
+   "era": "ROMANTIC",
+   "year": "1850",
+   "opus": "S.259 ; LW.E1",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ or pedal-piano",
+   "genres": [
+    "FANTASIA",
+    "FUGUE"
+   ],
+   "difficulty": {
+    "level": 14.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 30,
+   "barsEstimate": 750,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "monumental",
+    "virtuosic",
+    "meyerbeer"
+   ]
+  },
+  {
+   "key": "Ora pro nobis, S.262 (Liszt, Franz)",
+   "title": "Ora pro nobis, S.262",
+   "composer": "Liszt, Franz",
+   "born": 1811,
+   "died": 1886,
+   "nationality": "Hungarian",
+   "era": "ROMANTIC",
+   "year": "1864",
+   "opus": "S.262 ; LW.E20",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "Organ",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 45,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "meditative",
+    "litany"
+   ]
+  },
+  {
+   "key": "11 Chorale Preludes, Op.122 (Brahms, Johannes)",
+   "title": "11 Chorale Preludes, Op.122",
+   "composer": "Brahms, Johannes",
+   "born": 1833,
+   "died": 1897,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": "1896",
+   "opus": "Op.122 (posth.)",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHORALE_PRELUDE"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 2
+   },
+   "durationMinutes": 35,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "farewell",
+    "meditative"
+   ]
+  },
+  {
+   "key": "Prelude and Fugue, WoO 10 (Brahms, Johannes)",
+   "title": "Prelude and Fugue, WoO 10",
+   "composer": "Brahms, Johannes",
+   "born": 1833,
+   "died": 1897,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": "1857",
+   "opus": "WoO 10",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE_FUGUE"
+   ],
+   "difficulty": {
+    "level": 8.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 7,
+   "barsEstimate": 140,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "g minor",
+    "young brahms"
+   ]
+  },
+  {
+   "key": "3 Chorals for Organ (Franck, César)",
+   "title": "3 Chorals for Organ",
+   "composer": "Franck, César",
+   "born": 1822,
+   "died": 1890,
+   "nationality": "Belgian",
+   "era": "ROMANTIC",
+   "year": "1890",
+   "opus": "CFF 105-107 ; FWV 38-40",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHORALE_FANTASIA"
+   ],
+   "difficulty": {
+    "level": 11.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 40,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "symphonic"
+   ]
+  },
+  {
+   "key": "Prélude, fugue et variation, Op.18 (Franck, César)",
+   "title": "Prélude, fugue et variation, Op.18",
+   "composer": "Franck, César",
+   "born": 1822,
+   "died": 1890,
+   "nationality": "Belgian",
+   "era": "ROMANTIC",
+   "year": "1860–62",
+   "opus": "CFF 30; FWV 30; Op.18",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE_FUGUE",
+    "VARIATIONS"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 10,
+   "barsEstimate": 230,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "lyrical",
+    "oboe solo"
+   ]
+  },
+  {
+   "key": "3 Pièces pour grand orgue (Franck, César)",
+   "title": "3 Pièces pour grand orgue",
+   "composer": "Franck, César",
+   "born": 1822,
+   "died": 1890,
+   "nationality": "Belgian",
+   "era": "ROMANTIC",
+   "year": "1878",
+   "opus": "CFF 102-104; FWV 35-37",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CONCERT_PIECE"
+   ],
+   "difficulty": {
+    "level": 9.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 8,
+   "barsEstimate": 200,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "dramatic",
+    "symphonic"
+   ]
+  },
+  {
+   "key": "Pastorale, Op.19 (Franck, César)",
+   "title": "Pastorale, Op.19",
+   "composer": "Franck, César",
+   "born": 1822,
+   "died": 1890,
+   "nationality": "Belgian",
+   "era": "ROMANTIC",
+   "year": "1860–62",
+   "opus": "CFF 99; FWV 31; Op.19",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PASTORALE"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 8,
+   "barsEstimate": 200,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "pastoral",
+    "symphonic"
+   ]
+  },
+  {
+   "key": "Andantino in G minor, CFF 54 (Franck, César)",
+   "title": "Andantino in G minor, CFF 54",
+   "composer": "Franck, César",
+   "born": 1822,
+   "died": 1890,
+   "nationality": "Belgian",
+   "era": "ROMANTIC",
+   "year": "1856",
+   "opus": "CFF 54; FWV 25",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 60,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "lyrical",
+    "beginner friendly"
+   ]
+  },
+  {
+   "key": "Fanfare (Lemmens, Jacques-Nicolas)",
+   "title": "Fanfare",
+   "composer": "Lemmens, Jacques-Nicolas",
+   "born": 1823,
+   "died": 1881,
+   "nationality": "Belgian",
+   "era": "ROMANTIC",
+   "year": "1862",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CONCERT_PIECE"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 2,
+   "barsEstimate": 70,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "festive",
+    "postlude"
+   ]
+  },
+  {
+   "key": "Sortie in E-flat major (Lefébure-Wély, Louis James Alfred)",
+   "title": "Sortie in E-flat major",
+   "composer": "Lefébure-Wély, Louis James Alfred",
+   "born": 1817,
+   "died": 1869,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": null,
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CONCERT_PIECE"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 120,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "festive",
+    "postlude",
+    "salon style"
+   ]
+  },
+  {
+   "key": "Recueil de noëls, Op.15 (Boëly, Alexandre-Pierre-François)",
+   "title": "Recueil de noëls, Op.15",
+   "composer": "Boëly, Alexandre-Pierre-François",
+   "born": 1785,
+   "died": 1858,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1847",
+   "opus": "Op.15",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "NOEL"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 30,
+   "barsEstimate": null,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "christmas"
+   ]
+  },
+  {
+   "key": "Organ Sonata in D minor (Töpfer, Johann Gottlob)",
+   "title": "Organ Sonata in D minor",
+   "composer": "Töpfer, Johann Gottlob",
+   "born": 1791,
+   "died": 1870,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": null,
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "SONATA"
+   ],
+   "difficulty": {
+    "level": 10.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 20,
+   "barsEstimate": 450,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "symphonic",
+    "liszt circle"
+   ]
+  },
+  {
+   "key": "Theme and Variations (Thiele, Ludwig)",
+   "title": "Theme and Variations",
+   "composer": "Thiele, Ludwig",
+   "born": 1816,
+   "died": 1848,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": "1865",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "Organ",
+   "genres": [
+    "VARIATIONS"
+   ],
+   "difficulty": {
+    "level": 12.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 12,
+   "barsEstimate": 300,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "virtuosic",
+    "pedal solo"
+   ]
+  },
+  {
+   "key": "Organ Sonata in C minor (Reubke, Julius)",
+   "title": "Organ Sonata in C minor",
+   "composer": "Reubke, Julius",
+   "born": 1834,
+   "died": 1858,
+   "nationality": "German composers",
+   "era": "ROMANTIC",
+   "year": "1857",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "SONATA"
+   ],
+   "difficulty": {
+    "level": 13.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 25,
+   "barsEstimate": 610,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "psalm 94",
+    "liszt pupil",
+    "virtuosic"
+   ]
+  },
+  {
+   "key": "Christmas Pastorale, Op.56 (Merkel, Gustav Adolf)",
+   "title": "Christmas Pastorale, Op.56",
+   "composer": "Merkel, Gustav Adolf",
+   "born": 1827,
+   "died": 1885,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": "1872",
+   "opus": "Op.56",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "Organ",
+   "genres": [
+    "PASTORALE"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 5,
+   "barsEstimate": 90,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "christmas",
+    "pastoral"
+   ]
+  },
+  {
+   "key": "Organ Sonata No.4, Op.98 (Rheinberger, Josef Gabriel)",
+   "title": "Organ Sonata No.4, Op.98",
+   "composer": "Rheinberger, Josef Gabriel",
+   "born": 1839,
+   "died": 1901,
+   "nationality": "Liechtensteinian",
+   "era": "ROMANTIC",
+   "year": "1876",
+   "opus": "Op.98",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "SONATA"
+   ],
+   "difficulty": {
+    "level": 8.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 20,
+   "barsEstimate": 400,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "tonus peregrinus"
+   ]
+  },
+  {
+   "key": "Organ Sonata No.11, Op.148 (Rheinberger, Josef Gabriel)",
+   "title": "Organ Sonata No.11, Op.148",
+   "composer": "Rheinberger, Josef Gabriel",
+   "born": 1839,
+   "died": 1901,
+   "nationality": "Liechtensteinian",
+   "era": "ROMANTIC",
+   "year": "1887",
+   "opus": "Op.148",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "SONATA"
+   ],
+   "difficulty": {
+    "level": 8.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 22,
+   "barsEstimate": 420,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "cantilena",
+    "lyrical"
+   ]
+  },
+  {
+   "key": "Fest-Hymnus, Op.20 (Piutti, Carl)",
+   "title": "Fest-Hymnus, Op.20",
+   "composer": "Piutti, Carl",
+   "born": 1846,
+   "died": 1902,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": null,
+   "opus": "Op.20",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "Organ",
+   "genres": [
+    "CONCERT_PIECE",
+    "HYMN"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 6,
+   "barsEstimate": 120,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "festive",
+    "postlude"
+   ]
+  },
+  {
+   "key": "Phantasie über die Melodie \"Nun danket alle Gott\", Op.46 (Herzogenberg, Heinrich von)",
+   "title": "Phantasie über die Melodie \"Nun danket alle Gott\", Op.46",
+   "composer": "Herzogenberg, Heinrich von",
+   "born": 1843,
+   "died": 1900,
+   "nationality": "Austrian",
+   "era": "ROMANTIC",
+   "year": "1884",
+   "opus": "Op.46",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHORALE_FANTASIA"
+   ],
+   "difficulty": {
+    "level": 10.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 12,
+   "barsEstimate": 250,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "thanksgiving",
+    "brahms circle"
+   ]
+  },
+  {
+   "key": "3 Pieces for Organ, Op.22 (Gade, Niels)",
+   "title": "3 Pieces for Organ, Op.22",
+   "composer": "Gade, Niels",
+   "born": 1817,
+   "died": 1890,
+   "nationality": "Danish",
+   "era": "ROMANTIC",
+   "year": "1851",
+   "opus": "Op.22",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 12,
+   "barsEstimate": null,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "danish"
+   ]
+  },
+  {
+   "key": "Organ Sonata No.1, Op.42 (Guilmant, Alexandre)",
+   "title": "Organ Sonata No.1, Op.42",
+   "composer": "Guilmant, Alexandre",
+   "born": 1837,
+   "died": 1911,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1874",
+   "opus": "Op.42",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "SONATA"
+   ],
+   "difficulty": {
+    "level": 9.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 22,
+   "barsEstimate": 500,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "symphonic",
+    "festive finale"
+   ]
+  },
+  {
+   "key": "Organ Symphony No.5, Op.42 No.1 (Widor, Charles-Marie)",
+   "title": "Organ Symphony No.5, Op.42 No.1",
+   "composer": "Widor, Charles-Marie",
+   "born": 1844,
+   "died": 1937,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1878–79",
+   "opus": "Op.42 No.1",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "SYMPHONY",
+    "TOCCATA"
+   ],
+   "difficulty": {
+    "level": 12.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 36,
+   "barsEstimate": 800,
+   "popularity": "STAPLE",
+   "transcription": null,
+   "tags": [
+    "toccata",
+    "weddings",
+    "virtuosic"
+   ]
+  },
+  {
+   "key": "Organ Symphony No.6, Op.42 No.2 (Widor, Charles-Marie)",
+   "title": "Organ Symphony No.6, Op.42 No.2",
+   "composer": "Widor, Charles-Marie",
+   "born": 1844,
+   "died": 1937,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1876–78",
+   "opus": "Op.42 No.2",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "SYMPHONY"
+   ],
+   "difficulty": {
+    "level": 12.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 30,
+   "barsEstimate": 750,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "symphonic",
+    "virtuosic"
+   ]
+  },
+  {
+   "key": "Organ Symphony No.9 'Gothique', Op.70 (Widor, Charles-Marie)",
+   "title": "Organ Symphony No.9 'Gothique', Op.70",
+   "composer": "Widor, Charles-Marie",
+   "born": 1844,
+   "died": 1937,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1894–95",
+   "opus": "Op.70",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "SYMPHONY"
+   ],
+   "difficulty": {
+    "level": 11.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 25,
+   "barsEstimate": 520,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "christmas",
+    "gregorian",
+    "puer natus est"
+   ]
+  },
+  {
+   "key": "Toccata in B minor (Gigout, Eugène)",
+   "title": "Toccata in B minor",
+   "composer": "Gigout, Eugène",
+   "born": 1844,
+   "died": 1925,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1890",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "TOCCATA"
+   ],
+   "difficulty": {
+    "level": 8.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 160,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "festive",
+    "postlude"
+   ]
+  },
+  {
+   "key": "3 Rhapsodies, Op.7 (Saint-Saëns, Camille)",
+   "title": "3 Rhapsodies, Op.7",
+   "composer": "Saint-Saëns, Camille",
+   "born": 1835,
+   "died": 1921,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1866",
+   "opus": "Op.7",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "RHAPSODY"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 18,
+   "barsEstimate": null,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "breton songs"
+   ]
+  },
+  {
+   "key": "3 Preludes and Fugues, Op.99 (Saint-Saëns, Camille)",
+   "title": "3 Preludes and Fugues, Op.99",
+   "composer": "Saint-Saëns, Camille",
+   "born": 1835,
+   "died": 1921,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1894",
+   "opus": "Op.99",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE_FUGUE"
+   ],
+   "difficulty": {
+    "level": 9.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 20,
+   "barsEstimate": null,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "collection"
+   ]
+  },
+  {
+   "key": "12 Pièces pour orgue (Dubois, Théodore)",
+   "title": "12 Pièces pour orgue",
+   "composer": "Dubois, Théodore",
+   "born": 1837,
+   "died": 1924,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1886",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ (or pedal piano)",
+   "genres": [
+    "CHARACTER_PIECE",
+    "TOCCATA"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 45,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "toccata",
+    "in paradisum"
+   ]
+  },
+  {
+   "key": "9 Offertoires pour l'Avent et la veille de Noël (Chauvet, Alexis)",
+   "title": "9 Offertoires pour l'Avent et la veille de Noël",
+   "composer": "Chauvet, Alexis",
+   "born": 1837,
+   "died": 1871,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": null,
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ or harmonium",
+   "genres": [
+    "CHARACTER_PIECE",
+    "NOEL"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 30,
+   "barsEstimate": null,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "advent",
+    "christmas"
+   ]
+  },
+  {
+   "key": "Toccata in D minor (Mailly, Alphonse)",
+   "title": "Toccata in D minor",
+   "composer": "Mailly, Alphonse",
+   "born": 1833,
+   "died": 1918,
+   "nationality": "Belgian",
+   "era": "ROMANTIC",
+   "year": null,
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "Organ",
+   "genres": [
+    "TOCCATA"
+   ],
+   "difficulty": {
+    "level": 8.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 5,
+   "barsEstimate": 170,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "belgian",
+    "postlude"
+   ]
+  },
+  {
+   "key": "Suite gothique, Op.25 (Boëllmann, Léon)",
+   "title": "Suite gothique, Op.25",
+   "composer": "Boëllmann, Léon",
+   "born": 1862,
+   "died": 1897,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1895",
+   "opus": "Op.25",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "SUITE",
+    "TOCCATA"
+   ],
+   "difficulty": {
+    "level": 8.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 15,
+   "barsEstimate": 350,
+   "popularity": "STAPLE",
+   "transcription": null,
+   "tags": [
+    "toccata",
+    "prière à notre-dame"
+   ]
+  },
+  {
+   "key": "Holsworthy Church Bells (Wesley, Samuel Sebastian)",
+   "title": "Holsworthy Church Bells",
+   "composer": "Wesley, Samuel Sebastian",
+   "born": 1810,
+   "died": 1876,
+   "nationality": "English",
+   "era": "ROMANTIC",
+   "year": null,
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 60,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "bells",
+    "english"
+   ]
+  },
+  {
+   "key": "6 Pedal Fugues and 8 Other Movements (Stirling, Elizabeth)",
+   "title": "6 Pedal Fugues and 8 Other Movements",
+   "composer": "Stirling, Elizabeth",
+   "born": 1819,
+   "died": 1895,
+   "nationality": "English",
+   "era": "ROMANTIC",
+   "year": "1857",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "FUGUE"
+   ],
+   "difficulty": {
+    "level": 8.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 40,
+   "barsEstimate": null,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "women composers",
+    "pedal"
+   ]
+  },
+  {
+   "key": "Organ Sonata, Op.28 (Elgar, Edward)",
+   "title": "Organ Sonata, Op.28",
+   "composer": "Elgar, Edward",
+   "born": 1857,
+   "died": 1934,
+   "nationality": "English",
+   "era": "ROMANTIC",
+   "year": "1895",
+   "opus": "Op.28",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "SONATA"
+   ],
+   "difficulty": {
+    "level": 11.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 26,
+   "barsEstimate": 600,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "symphonic",
+    "english"
+   ]
+  },
+  {
+   "key": "3 Chorale Fantasias (Parry, Charles Hubert Hastings)",
+   "title": "3 Chorale Fantasias",
+   "composer": "Parry, Charles Hubert Hastings",
+   "born": 1848,
+   "died": 1918,
+   "nationality": "English",
+   "era": "ROMANTIC",
+   "year": "1915",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHORALE_FANTASIA"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 15,
+   "barsEstimate": null,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "english hymns"
+   ]
+  },
+  {
+   "key": "Scherzo in G minor, Op.49 No.2 (Bossi, Marco Enrico)",
+   "title": "Scherzo in G minor, Op.49 No.2",
+   "composer": "Bossi, Marco Enrico",
+   "born": 1861,
+   "died": 1925,
+   "nationality": "Italian",
+   "era": "ROMANTIC",
+   "year": null,
+   "opus": "Op.49",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "Organ",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 9.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 5,
+   "barsEstimate": 200,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "playful",
+    "italian"
+   ]
+  },
+  {
+   "key": "Short Chorale Preludes (Smyth, Ethel)",
+   "title": "Short Chorale Preludes",
+   "composer": "Smyth, Ethel",
+   "born": 1858,
+   "died": 1944,
+   "nationality": "English",
+   "era": "ROMANTIC",
+   "year": "1882–84",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHORALE_PRELUDE"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 15,
+   "barsEstimate": null,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "women composers"
+   ]
+  },
+  {
+   "key": "Prelude on an Old Folk Tune (Beach, Amy Marcy)",
+   "title": "Prelude on an Old Folk Tune",
+   "composer": "Beach, Amy Marcy",
+   "born": 1867,
+   "died": 1944,
+   "nationality": "American",
+   "era": "MODERN",
+   "year": "1943",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "Organ",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 70,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "women composers",
+    "folk melody",
+    "american"
+   ]
+  },
+  {
+   "key": "A Song of Sunshine (Hollins, Alfred)",
+   "title": "A Song of Sunshine",
+   "composer": "Hollins, Alfred",
+   "born": 1865,
+   "died": 1942,
+   "nationality": "English",
+   "era": "MODERN",
+   "year": "1913",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 90,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "salon style",
+    "blind organist"
+   ]
+  },
+  {
+   "key": "Andantino in D-flat major, WoO 1 (Lemare, Edwin Henry)",
+   "title": "Andantino in D-flat major, WoO 1",
+   "composer": "Lemare, Edwin Henry",
+   "born": 1865,
+   "died": 1934,
+   "nationality": "English",
+   "era": "ROMANTIC",
+   "year": "1888",
+   "opus": "WoO 1",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 70,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "moonlight and roses",
+    "lyrical"
+   ]
+  },
+  {
+   "key": "Messe des pauvres (Satie, Erik)",
+   "title": "Messe des pauvres",
+   "composer": "Satie, Erik",
+   "born": 1866,
+   "died": 1925,
+   "nationality": "French",
+   "era": "MODERN",
+   "year": "1893–95",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "mixed chorus (SATB), organ",
+   "genres": [
+    "MASS"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 25,
+   "barsEstimate": null,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "mystical",
+    "sparse",
+    "collection"
+   ]
+  },
+  {
+   "key": "30 Kleine Choralvorspiele, Op.135a (Reger, Max)",
+   "title": "30 Kleine Choralvorspiele, Op.135a",
+   "composer": "Reger, Max",
+   "born": 1873,
+   "died": 1916,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": "1914",
+   "opus": "Op.135a",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHORALE_PRELUDE"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 3
+   },
+   "durationMinutes": 40,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "beginner friendly",
+    "liturgical"
+   ]
+  },
+  {
+   "key": "Fantasie und Fuge über B-A-C-H, Op.46 (Reger, Max)",
+   "title": "Fantasie und Fuge über B-A-C-H, Op.46",
+   "composer": "Reger, Max",
+   "born": 1873,
+   "died": 1916,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": "1900",
+   "opus": "Op.46",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "FANTASIA",
+    "FUGUE"
+   ],
+   "difficulty": {
+    "level": 14.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 20,
+   "barsEstimate": 300,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "b-a-c-h",
+    "virtuosic",
+    "monumental"
+   ]
+  },
+  {
+   "key": "12 Stücke, Op.59 (Reger, Max)",
+   "title": "12 Stücke, Op.59",
+   "composer": "Reger, Max",
+   "born": 1873,
+   "died": 1916,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": "1901",
+   "opus": "Op.59",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHARACTER_PIECE",
+    "TOCCATA"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 60,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "benedictus",
+    "toccata"
+   ]
+  },
+  {
+   "key": "Choral-Improvisationen für Orgel, Op.65 (Karg-Elert, Sigfrid)",
+   "title": "Choral-Improvisationen für Orgel, Op.65",
+   "composer": "Karg-Elert, Sigfrid",
+   "born": 1877,
+   "died": 1933,
+   "nationality": "German",
+   "era": "MODERN",
+   "year": "1906–08",
+   "opus": "Op.65",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ (no.66 with optional 2 trumpets in B, 2 trombones, timpani)",
+   "genres": [
+    "CHORALE_PRELUDE"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 120,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "nun danket",
+    "liturgical year"
+   ]
+  },
+  {
+   "key": "7 Pastels from the Lake of Constance, Op.96 (Karg-Elert, Sigfrid)",
+   "title": "7 Pastels from the Lake of Constance, Op.96",
+   "composer": "Karg-Elert, Sigfrid",
+   "born": 1877,
+   "died": 1933,
+   "nationality": "German",
+   "era": "MODERN",
+   "year": "1923",
+   "opus": "Op.96",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 9.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 40,
+   "barsEstimate": null,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "impressionist",
+    "colours"
+   ]
+  },
+  {
+   "key": "Cathedral Windows, Op.106 (Karg-Elert, Sigfrid)",
+   "title": "Cathedral Windows, Op.106",
+   "composer": "Karg-Elert, Sigfrid",
+   "born": 1877,
+   "died": 1933,
+   "nationality": "German",
+   "era": "MODERN",
+   "year": "1923",
+   "opus": "Op.106",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 8.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 25,
+   "barsEstimate": null,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "gregorian",
+    "impressionist"
+   ]
+  },
+  {
+   "key": "Organ Symphony No.1, Op.14 (Vierne, Louis)",
+   "title": "Organ Symphony No.1, Op.14",
+   "composer": "Vierne, Louis",
+   "born": 1870,
+   "died": 1937,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1895",
+   "opus": "Op.14",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "SYMPHONY"
+   ],
+   "difficulty": {
+    "level": 12.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 35,
+   "barsEstimate": 900,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "final",
+    "symphonic"
+   ]
+  },
+  {
+   "key": "24 Pièces en style libre, Op.31 (Vierne, Louis)",
+   "title": "24 Pièces en style libre, Op.31",
+   "composer": "Vierne, Louis",
+   "born": 1870,
+   "died": 1937,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1913",
+   "opus": "Op.31",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ (or harmonium)",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 2
+   },
+   "durationMinutes": 70,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "manualiter",
+    "beginner friendly"
+   ]
+  },
+  {
+   "key": "Suite No.3 for Organ, Op.54 (Vierne, Louis)",
+   "title": "Suite No.3 for Organ, Op.54",
+   "composer": "Vierne, Louis",
+   "born": 1870,
+   "died": 1937,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1927",
+   "opus": "Op.54",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "SUITE",
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 10.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 30,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "carillon de westminster"
+   ]
+  },
+  {
+   "key": "L'Orgue mystique, Opp.55-57 (Tournemire, Charles)",
+   "title": "L'Orgue mystique, Opp.55-57",
+   "composer": "Tournemire, Charles",
+   "born": 1870,
+   "died": null,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1927–32",
+   "opus": "Opp.55, 56, 57",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "Organ",
+   "genres": [
+    "MASS"
+   ],
+   "difficulty": {
+    "level": 9.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": null,
+   "barsEstimate": null,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "gregorian",
+    "liturgical year"
+   ]
+  },
+  {
+   "key": "Triple Choral, Op.41 (Tournemire, Charles)",
+   "title": "Triple Choral, Op.41",
+   "composer": "Tournemire, Charles",
+   "born": 1870,
+   "died": null,
+   "nationality": "French",
+   "era": "MODERN",
+   "year": "1912–86",
+   "opus": "Op.41",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "Organ",
+   "genres": [
+    "CHORALE_FANTASIA"
+   ],
+   "difficulty": {
+    "level": 11.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 15,
+   "barsEstimate": 300,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "mystical"
+   ]
+  },
+  {
+   "key": "Variations de Concert, Op.1 (Bonnet, Joseph)",
+   "title": "Variations de Concert, Op.1",
+   "composer": "Bonnet, Joseph",
+   "born": 1884,
+   "died": 1944,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1908",
+   "opus": "Op.1",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "VARIATIONS"
+   ],
+   "difficulty": {
+    "level": 12.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 9,
+   "barsEstimate": 250,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "virtuosic",
+    "pedal solo"
+   ]
+  },
+  {
+   "key": "2 Pieces, Op.53 (Jongen, Joseph)",
+   "title": "2 Pieces, Op.53",
+   "composer": "Jongen, Joseph",
+   "born": 1873,
+   "died": 1953,
+   "nationality": "Belgian",
+   "era": "MODERN",
+   "year": "1917",
+   "opus": "Op.53",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "Organ solo",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 10,
+   "barsEstimate": null,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "chant de mai",
+    "belgian"
+   ]
+  },
+  {
+   "key": "Gammal fäbodpsalm från Dalarna (Lindberg, Oskar)",
+   "title": "Gammal fäbodpsalm från Dalarna",
+   "composer": "Lindberg, Oskar",
+   "born": 1887,
+   "died": 1955,
+   "nationality": "Swedish",
+   "era": "MODERN",
+   "year": "1944",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHARACTER_PIECE",
+    "HYMN"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 30,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "swedish",
+    "folk melody",
+    "meditative"
+   ]
+  },
+  {
+   "key": "Litanies, JA 119 (Alain, Jehan)",
+   "title": "Litanies, JA 119",
+   "composer": "Alain, Jehan",
+   "born": 1911,
+   "died": 1940,
+   "nationality": "French",
+   "era": "MODERN",
+   "year": "1937",
+   "opus": "JA 119",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CONCERT_PIECE"
+   ],
+   "difficulty": {
+    "level": 10.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 5,
+   "barsEstimate": 150,
+   "popularity": "KNOWN",
+   "transcription": null,
+   "tags": [
+    "ostinato",
+    "virtuosic"
+   ]
+  },
+  {
+   "key": "Le jardin suspendu, JA 71 (Alain, Jehan)",
+   "title": "Le jardin suspendu, JA 71",
+   "composer": "Alain, Jehan",
+   "born": 1911,
+   "died": 1940,
+   "nationality": "French",
+   "era": "MODERN",
+   "year": "1934",
+   "opus": "JA 71",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHARACTER_PIECE",
+    "CHACONNE"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 6,
+   "barsEstimate": 70,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "meditative",
+    "mystical"
+   ]
+  },
+  {
+   "key": "Les vêpres du commun des Saints (Ropartz, Guy)",
+   "title": "Les vêpres du commun des Saints",
+   "composer": "Ropartz, Guy",
+   "born": 1864,
+   "died": 1955,
+   "nationality": "French",
+   "era": "MODERN",
+   "year": "1898",
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "Organ",
+   "genres": [
+    "HYMN"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 30,
+   "barsEstimate": null,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "vespers",
+    "liturgical",
+    "breton"
+   ]
+  },
+  {
+   "key": "Commotio, Op.58 (Nielsen, Carl)",
+   "title": "Commotio, Op.58",
+   "composer": "Nielsen, Carl",
+   "born": 1865,
+   "died": 1931,
+   "nationality": "Danish",
+   "era": "MODERN",
+   "year": "1931",
+   "opus": "Op.58 ; CNW 99",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "FANTASIA",
+    "FUGUE"
+   ],
+   "difficulty": {
+    "level": 12.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 22,
+   "barsEstimate": 600,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "danish",
+    "monumental"
+   ]
+  },
+  {
+   "key": "29 Smaa præludier, Op.51 (Nielsen, Carl)",
+   "title": "29 Smaa præludier, Op.51",
+   "composer": "Nielsen, Carl",
+   "born": 1865,
+   "died": 1931,
+   "nationality": "Danish",
+   "era": "MODERN",
+   "year": "1929",
+   "opus": "Op.51 ; CNW 96",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ (or harmonium)",
+   "genres": [
+    "PRELUDE"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 25,
+   "barsEstimate": null,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "danish",
+    "beginner friendly"
+   ]
+  },
+  {
+   "key": "Prélude et fugue, Op.98 (Glazunov, Aleksandr)",
+   "title": "Prélude et fugue, Op.98",
+   "composer": "Glazunov, Aleksandr",
+   "born": 1865,
+   "died": 1936,
+   "nationality": "Russian",
+   "era": "ROMANTIC",
+   "year": "1914",
+   "opus": "Op.98",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "PRELUDE_FUGUE"
+   ],
+   "difficulty": {
+    "level": 9.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 9,
+   "barsEstimate": 200,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "russian"
+   ]
+  },
+  {
+   "key": "9 Organ Symphonies, Op.45 (Nowowiejski, Feliks)",
+   "title": "9 Organ Symphonies, Op.45",
+   "composer": "Nowowiejski, Feliks",
+   "born": 1877,
+   "died": 1946,
+   "nationality": "Polish",
+   "era": "MODERN",
+   "year": "1969",
+   "opus": "Op.45",
+   "instrumentation": "ORGAN",
+   "instrumentationText": "Organ",
+   "genres": [
+    "SYMPHONY"
+   ],
+   "difficulty": {
+    "level": 11.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 200,
+   "barsEstimate": null,
+   "popularity": "FORGOTTEN",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "polish"
+   ]
+  },
+  {
+   "key": "5 Short Pieces (Whitlock, Percy William)",
+   "title": "5 Short Pieces",
+   "composer": "Whitlock, Percy William",
+   "born": 1903,
+   "died": 1946,
+   "nationality": "English",
+   "era": "MODERN",
+   "year": null,
+   "opus": null,
+   "instrumentation": "ORGAN",
+   "instrumentationText": "organ",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 20,
+   "barsEstimate": null,
+   "popularity": "RARE",
+   "transcription": null,
+   "tags": [
+    "collection",
+    "english"
+   ]
+  },
+  {
+   "key": "6 Studien in kanonischer Form, Op.56 (Schumann, Robert)",
+   "title": "6 Studien in kanonischer Form, Op.56",
+   "composer": "Schumann, Robert",
+   "born": 1810,
+   "died": 1856,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": "1845",
+   "opus": "Op.56",
+   "instrumentation": "PEDAL_PIANO",
+   "instrumentationText": "organ (or pedal piano)",
+   "genres": [
+    "CANON",
+    "ETUDE"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 25,
+   "barsEstimate": null,
+   "popularity": "RARE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "PEDAL_PIANO_ORIGINAL",
+     "TRIO_TEXTURE"
+    ],
+    "approaches": [
+     "AS_WRITTEN",
+     "TWO_MANUALS_AND_PEDAL"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "collection",
+    "canons"
+   ]
+  },
+  {
+   "key": "4 Skizzen für den Pedalflügel, Op.58 (Schumann, Robert)",
+   "title": "4 Skizzen für den Pedalflügel, Op.58",
+   "composer": "Schumann, Robert",
+   "born": 1810,
+   "died": 1856,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": null,
+   "opus": "Op.58",
+   "instrumentation": "PEDAL_PIANO",
+   "instrumentationText": "pedal piano (or organ)",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 15,
+   "barsEstimate": null,
+   "popularity": "FORGOTTEN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "PEDAL_PIANO_ORIGINAL",
+     "CHORDAL_TEXTURE"
+    ],
+    "approaches": [
+     "AS_WRITTEN",
+     "SWELL_FOR_DYNAMICS"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "collection"
+   ]
+  },
+  {
+   "key": "11 Grands préludes et 1 transcription du Messie de Hændel, Op.66 (Alkan, Charles-Valentin)",
+   "title": "11 Grands préludes et 1 transcription du Messie de Hændel, Op.66",
+   "composer": "Alkan, Charles-Valentin",
+   "born": 1813,
+   "died": 1888,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1867",
+   "opus": "Op.66",
+   "instrumentation": "PEDAL_PIANO",
+   "instrumentationText": "organ, pedal piano or piano 3-hands",
+   "genres": [
+    "PRELUDE"
+   ],
+   "difficulty": {
+    "level": 8.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 45,
+   "barsEstimate": null,
+   "popularity": "FORGOTTEN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "PEDAL_PIANO_ORIGINAL",
+     "KEYBOARD_ORIGINAL"
+    ],
+    "approaches": [
+     "AS_WRITTEN"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "collection",
+    "piano or organ"
+   ]
+  },
+  {
+   "key": "Benedictus, Op.54 (Alkan, Charles-Valentin)",
+   "title": "Benedictus, Op.54",
+   "composer": "Alkan, Charles-Valentin",
+   "born": 1813,
+   "died": 1888,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1859",
+   "opus": "Op.54",
+   "instrumentation": "PEDAL_PIANO",
+   "instrumentationText": "organ, piano with pedals board, or piano 3 hands",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 7,
+   "barsEstimate": 150,
+   "popularity": "FORGOTTEN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "PEDAL_PIANO_ORIGINAL",
+     "SUSTAINED_LINES"
+    ],
+    "approaches": [
+     "AS_WRITTEN"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "meditative"
+   ]
+  },
+  {
+   "key": "12 Études pour les pieds seulement (Alkan, Charles-Valentin)",
+   "title": "12 Études pour les pieds seulement",
+   "composer": "Alkan, Charles-Valentin",
+   "born": 1813,
+   "died": 1888,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1865",
+   "opus": null,
+   "instrumentation": "PEDAL_PIANO",
+   "instrumentationText": "pedal piano",
+   "genres": [
+    "ETUDE"
+   ],
+   "difficulty": {
+    "level": 10.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 30,
+   "barsEstimate": null,
+   "popularity": "FORGOTTEN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "PEDAL_PIANO_ORIGINAL"
+    ],
+    "approaches": [
+     "AS_WRITTEN"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "collection",
+    "pedal solo",
+    "study"
+   ]
+  },
+  {
+   "key": "Adagio and Allegro in F minor, K.594 (Mozart, Wolfgang Amadeus)",
+   "title": "Adagio and Allegro in F minor, K.594",
+   "composer": "Mozart, Wolfgang Amadeus",
+   "born": 1756,
+   "died": 1791,
+   "nationality": "Austrian",
+   "era": "CLASSICAL",
+   "year": "1790",
+   "opus": "K.594",
+   "instrumentation": "MECHANICAL_ORGAN",
+   "instrumentationText": "mechanical organ (\"musical clock\")",
+   "genres": [
+    "FANTASIA"
+   ],
+   "difficulty": {
+    "level": 9.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 11,
+   "barsEstimate": 230,
+   "popularity": "RARE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "MECHANICAL_ORGAN_ORIGINAL",
+     "DENSE_TEXTURE",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "AS_WRITTEN",
+     "TWO_MANUALS_AND_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "requiem mood",
+    "mechanical organ"
+   ]
+  },
+  {
+   "key": "Fantasia in F minor, K.608 (Mozart, Wolfgang Amadeus)",
+   "title": "Fantasia in F minor, K.608",
+   "composer": "Mozart, Wolfgang Amadeus",
+   "born": 1756,
+   "died": 1791,
+   "nationality": "Austrian",
+   "era": "CLASSICAL",
+   "year": "1791",
+   "opus": "K.608",
+   "instrumentation": "MECHANICAL_ORGAN",
+   "instrumentationText": "mechanical organ",
+   "genres": [
+    "FANTASIA",
+    "FUGUE"
+   ],
+   "difficulty": {
+    "level": 11.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 11,
+   "barsEstimate": 250,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "MECHANICAL_ORGAN_ORIGINAL",
+     "DENSE_TEXTURE",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "AS_WRITTEN",
+     "TWO_MANUALS_AND_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "mechanical organ",
+    "monumental"
+   ]
+  },
+  {
+   "key": "Andante in F major, K.616 (Mozart, Wolfgang Amadeus)",
+   "title": "Andante in F major, K.616",
+   "composer": "Mozart, Wolfgang Amadeus",
+   "born": 1756,
+   "died": 1791,
+   "nationality": "Austrian",
+   "era": "CLASSICAL",
+   "year": "1791",
+   "opus": "K.616",
+   "instrumentation": "MECHANICAL_ORGAN",
+   "instrumentationText": "mechanical organ (musical clock)",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 8,
+   "barsEstimate": 160,
+   "popularity": "RARE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "MECHANICAL_ORGAN_ORIGINAL",
+     "FEW_VOICES",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "AS_WRITTEN",
+     "LIGHT_REGISTRATION"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "mechanical organ",
+    "graceful"
+   ]
+  },
+  {
+   "key": "Flötenuhr in F major, Hob.XIX:1 (Haydn, Joseph)",
+   "title": "Flötenuhr in F major, Hob.XIX:1",
+   "composer": "Haydn, Joseph",
+   "born": 1732,
+   "died": 1809,
+   "nationality": "Austrian",
+   "era": "CLASSICAL",
+   "year": "1772",
+   "opus": "n851",
+   "instrumentation": "MECHANICAL_ORGAN",
+   "instrumentationText": "flute clock (flötenuhr); [organ, harpsichord]",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 1,
+   "barsEstimate": 24,
+   "popularity": "FORGOTTEN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "MECHANICAL_ORGAN_ORIGINAL",
+     "FEW_VOICES"
+    ],
+    "approaches": [
+     "AS_WRITTEN",
+     "LIGHT_REGISTRATION"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "flute clock",
+    "beginner friendly",
+    "manualiter"
+   ]
+  },
+  {
+   "key": "3 Pieces for Musical Clock, WoO 33a (Beethoven, Ludwig van)",
+   "title": "3 Pieces for Musical Clock, WoO 33a",
+   "composer": "Beethoven, Ludwig van",
+   "born": 1770,
+   "died": 1827,
+   "nationality": "German",
+   "era": "CLASSICAL",
+   "year": "1799",
+   "opus": "WoO 33a ; Hess 103-105",
+   "instrumentation": "MECHANICAL_ORGAN",
+   "instrumentationText": "mechanical organ",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 10,
+   "barsEstimate": null,
+   "popularity": "FORGOTTEN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "MECHANICAL_ORGAN_ORIGINAL",
+     "KEYBOARD_ORIGINAL"
+    ],
+    "approaches": [
+     "AS_WRITTEN",
+     "LIGHT_REGISTRATION"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "collection",
+    "flute clock"
+   ]
+  },
+  {
+   "key": "Wir danken dir, Gott, wir danken dir, BWV 29 (Bach, Johann Sebastian)",
+   "title": "Wir danken dir, Gott, wir danken dir, BWV 29",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1731",
+   "opus": "BWV 29 ; BC B 8",
+   "instrumentation": "ORGAN_WITH_ENSEMBLE",
+   "instrumentationText": "soprano, alto, tenor, bass; mixed chorus (SATB), orchestra",
+   "genres": [
+    "SINFONIA"
+   ],
+   "difficulty": {
+    "level": 9.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 138,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "ORGAN_OBBLIGATO",
+     "HISTORICAL_PRECEDENT",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "TUTTI_SOLO_ON_TWO_MANUALS",
+     "BASS_TO_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "sinfonia",
+    "festive",
+    "perpetuum mobile"
+   ]
+  },
+  {
+   "key": "Organ Concerto in F major, HWV 295 (Handel, George Frideric)",
+   "title": "Organ Concerto in F major, HWV 295",
+   "composer": "Handel, George Frideric",
+   "born": 1685,
+   "died": 1759,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": null,
+   "opus": "HWV 295",
+   "instrumentation": "ORGAN_WITH_ENSEMBLE",
+   "instrumentationText": "Solo: organ; Orchestra: 2 oboes, strings",
+   "genres": [
+    "CONCERTO"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 13,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "ORGAN_OBBLIGATO",
+     "HISTORICAL_PRECEDENT",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "TUTTI_SOLO_ON_TWO_MANUALS",
+     "MANUALS_ONLY"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "cuckoo and nightingale",
+    "playful"
+   ]
+  },
+  {
+   "key": "Church Sonata in C major, K.336/336d (Mozart, Wolfgang Amadeus)",
+   "title": "Church Sonata in C major, K.336/336d",
+   "composer": "Mozart, Wolfgang Amadeus",
+   "born": 1756,
+   "died": 1791,
+   "nationality": "Austrian",
+   "era": "CLASSICAL",
+   "year": "1780",
+   "opus": "K.336 ; 336d",
+   "instrumentation": "ORGAN_WITH_ENSEMBLE",
+   "instrumentationText": "2 violins, cello, organ (solo and ripieno)",
+   "genres": [
+    "SONATA"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 90,
+   "popularity": "RARE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "ORGAN_OBBLIGATO",
+     "FEW_VOICES",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "TUTTI_SOLO_ON_TWO_MANUALS",
+     "MANUALS_ONLY"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "epistle sonata",
+    "concertante organ"
+   ]
+  },
+  {
+   "key": "Symphony No.3, Op.78 (Saint-Saëns, Camille)",
+   "title": "Symphony No.3, Op.78",
+   "composer": "Saint-Saëns, Camille",
+   "born": 1835,
+   "died": 1921,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1886",
+   "opus": "Op.78",
+   "instrumentation": "ORGAN_WITH_ENSEMBLE",
+   "instrumentationText": "orchestra",
+   "genres": [
+    "SYMPHONY"
+   ],
+   "difficulty": {
+    "level": 10.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 36,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "ORGAN_OBBLIGATO",
+     "ORCHESTRAL_COLOURS",
+     "DENSE_TEXTURE",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "FULL_ORGAN_CHORDS",
+     "REDUCE_TEXTURE"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "organ symphony",
+    "maestoso"
+   ]
+  },
+  {
+   "key": "Ut, re, mi, fa, sol, la, FVB 101 (Byrd, William)",
+   "title": "Ut, re, mi, fa, sol, la, FVB 101",
+   "composer": "Byrd, William",
+   "born": null,
+   "died": 1623,
+   "nationality": "English",
+   "era": "RENAISSANCE",
+   "year": null,
+   "opus": "T 525; FVB 101",
+   "instrumentation": "HARPSICHORD",
+   "instrumentationText": "organ, harpsichord",
+   "genres": [
+    "VARIATIONS",
+    "FANTASIA"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 6,
+   "barsEstimate": 120,
+   "popularity": "RARE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "KEYBOARD_ORIGINAL",
+     "FEW_VOICES"
+    ],
+    "approaches": [
+     "MANUALS_ONLY",
+     "LIGHT_REGISTRATION"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "virginal",
+    "hexachord"
+   ]
+  },
+  {
+   "key": "Les barricades mystérieuses (Couperin, François)",
+   "title": "Les barricades mystérieuses",
+   "composer": "Couperin, François",
+   "born": 1668,
+   "died": 1733,
+   "nationality": "French",
+   "era": "BAROQUE",
+   "year": "1717",
+   "opus": null,
+   "instrumentation": "HARPSICHORD",
+   "instrumentationText": "harpsichord",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 68,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "KEYBOARD_ORIGINAL",
+     "ORNAMENTATION"
+    ],
+    "approaches": [
+     "MANUALS_ONLY",
+     "LIGHT_REGISTRATION"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "style brisé",
+    "rondeau"
+   ]
+  },
+  {
+   "key": "Keyboard Sonata in D major, K.287 (Scarlatti, Domenico)",
+   "title": "Keyboard Sonata in D major, K.287",
+   "composer": "Scarlatti, Domenico",
+   "born": 1685,
+   "died": 1757,
+   "nationality": "Italian",
+   "era": "BAROQUE",
+   "year": null,
+   "opus": "K.287 ; L.S9 ; P.310",
+   "instrumentation": "HARPSICHORD",
+   "instrumentationText": "keyboard (or organ)",
+   "genres": [
+    "SONATA"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 100,
+   "popularity": "FORGOTTEN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "KEYBOARD_ORIGINAL",
+     "HISTORICAL_PRECEDENT",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "MANUALS_ONLY",
+     "LIGHT_REGISTRATION"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "organo da camera",
+    "two manuals"
+   ]
+  },
+  {
+   "key": "Keyboard Sonata in G major, K.328 (Scarlatti, Domenico)",
+   "title": "Keyboard Sonata in G major, K.328",
+   "composer": "Scarlatti, Domenico",
+   "born": 1685,
+   "died": 1757,
+   "nationality": "Italian",
+   "era": "BAROQUE",
+   "year": null,
+   "opus": "K.328 ; L.S27 ; P.485",
+   "instrumentation": "HARPSICHORD",
+   "instrumentationText": "keyboard (or harpsichord or organ)",
+   "genres": [
+    "SONATA"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 110,
+   "popularity": "FORGOTTEN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "KEYBOARD_ORIGINAL",
+     "HISTORICAL_PRECEDENT",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "MANUALS_ONLY"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "marked for organ"
+   ]
+  },
+  {
+   "key": "Prince of Denmark's March (Clarke, Jeremiah)",
+   "title": "Prince of Denmark's March",
+   "composer": "Clarke, Jeremiah",
+   "born": null,
+   "died": 1707,
+   "nationality": "English",
+   "era": "BAROQUE",
+   "year": "1669",
+   "opus": null,
+   "instrumentation": "HARPSICHORD",
+   "instrumentationText": "harpsichord",
+   "genres": [
+    "MARCH"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 40,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "KEYBOARD_ORIGINAL",
+     "TRUMPET_IDIOM",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "TRUMPET_STOP_SOLO",
+     "BASS_TO_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "trumpet voluntary",
+    "weddings",
+    "festive"
+   ]
+  },
+  {
+   "key": "Prelude and Fugue in C major, BWV 846 (Bach, Johann Sebastian)",
+   "title": "Prelude and Fugue in C major, BWV 846",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1722",
+   "opus": "BWV 846 ; BC L 80",
+   "instrumentation": "HARPSICHORD",
+   "instrumentationText": "keyboard",
+   "genres": [
+    "PRELUDE_FUGUE"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 62,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "KEYBOARD_ORIGINAL",
+     "PEDAL_POINTS"
+    ],
+    "approaches": [
+     "MANUALS_ONLY",
+     "PEDAL_POINT_TO_PEDAL"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "well-tempered clavier",
+    "teaching"
+   ]
+  },
+  {
+   "key": "Piano Sonata No.14, Op.27 No.2 (Beethoven, Ludwig van)",
+   "title": "Piano Sonata No.14, Op.27 No.2",
+   "composer": "Beethoven, Ludwig van",
+   "born": 1770,
+   "died": 1827,
+   "nationality": "German",
+   "era": "CLASSICAL",
+   "year": "1802",
+   "opus": "Op.27 No.2",
+   "instrumentation": "PIANO",
+   "instrumentationText": "piano",
+   "genres": [
+    "SONATA"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 6,
+   "barsEstimate": 69,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "PIANISTIC_FIGURATION",
+     "SUSTAINED_LINES",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "FIGURATION_ON_MANUAL",
+     "MELODY_ON_SOLO_STOP",
+     "BASS_TO_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "moonlight",
+    "adagio sostenuto"
+   ]
+  },
+  {
+   "key": "Album für die Jugend, Op.68 (Schumann, Robert)",
+   "title": "Album für die Jugend, Op.68",
+   "composer": "Schumann, Robert",
+   "born": 1810,
+   "died": 1856,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": "1848",
+   "opus": "Op.68",
+   "instrumentation": "PIANO",
+   "instrumentationText": "piano",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 60,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "CHORALE_TEXTURE",
+     "PIANISTIC_FIGURATION",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "CHORDS_SUSTAINED",
+     "MANUALS_ONLY"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "collection",
+    "teaching",
+    "choral",
+    "nordisches lied"
+   ]
+  },
+  {
+   "key": "Preludes, Op.28 (Chopin, Frédéric)",
+   "title": "Preludes, Op.28",
+   "composer": "Chopin, Frédéric",
+   "born": 1810,
+   "died": 1849,
+   "nationality": "Polish",
+   "era": "ROMANTIC",
+   "year": "1838–39",
+   "opus": "Op.28 ; C.166-189",
+   "instrumentation": "PIANO",
+   "instrumentationText": "piano",
+   "genres": [
+    "PRELUDE"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 40,
+   "barsEstimate": null,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "CHORDAL_TEXTURE",
+     "PIANISTIC_FIGURATION",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "CHORDS_SUSTAINED",
+     "SWELL_FOR_DYNAMICS",
+     "MELODY_ON_SOLO_STOP"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "collection",
+    "e minor",
+    "c minor"
+   ]
+  },
+  {
+   "key": "Weinen, Klagen, Sorgen, Zagen, S.179 (Liszt, Franz)",
+   "title": "Weinen, Klagen, Sorgen, Zagen, S.179",
+   "composer": "Liszt, Franz",
+   "born": 1811,
+   "died": 1886,
+   "nationality": "Hungarian",
+   "era": "ROMANTIC",
+   "year": "1859",
+   "opus": "S.179 ; LW.A188",
+   "instrumentation": "PIANO",
+   "instrumentationText": "piano",
+   "genres": [
+    "VARIATIONS",
+    "PASSACAGLIA"
+   ],
+   "difficulty": {
+    "level": 9.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 9,
+   "barsEstimate": 180,
+   "popularity": "RARE",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "PIANISTIC_FIGURATION",
+     "HISTORICAL_PRECEDENT",
+     "GROUND_BASS"
+    ],
+    "approaches": [
+     "TWO_MANUALS_AND_PEDAL",
+     "BASS_TO_PEDAL"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "lament bass",
+    "liszt's own organ version"
+   ]
+  },
+  {
+   "key": "Ave Maria (Die Glocken von Rom), S.182 (Liszt, Franz)",
+   "title": "Ave Maria (Die Glocken von Rom), S.182",
+   "composer": "Liszt, Franz",
+   "born": 1811,
+   "died": 1886,
+   "nationality": "Hungarian",
+   "era": "ROMANTIC",
+   "year": "1862",
+   "opus": "S.182 ; LW.A215 ; R.67",
+   "instrumentation": "PIANO",
+   "instrumentationText": "piano",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "IMSLP_COMMUNITY",
+    "votes": 1
+   },
+   "durationMinutes": 6,
+   "barsEstimate": 90,
+   "popularity": "FORGOTTEN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "CHORDAL_TEXTURE",
+     "SINGING_MELODY"
+    ],
+    "approaches": [
+     "MELODY_ON_SOLO_STOP",
+     "CHORDS_SUSTAINED"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "bells",
+    "marian"
+   ]
+  },
+  {
+   "key": "Children's Album, Op.39 (Tchaikovsky, Pyotr)",
+   "title": "Children's Album, Op.39",
+   "composer": "Tchaikovsky, Pyotr",
+   "born": 1840,
+   "died": 1893,
+   "nationality": "Russian",
+   "era": "ROMANTIC",
+   "year": "1878",
+   "opus": "Op.39 ; TH 141",
+   "instrumentation": "PIANO",
+   "instrumentationText": "piano",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 35,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "CHORDAL_TEXTURE",
+     "FEW_VOICES"
+    ],
+    "approaches": [
+     "CHORDS_SUSTAINED",
+     "MANUALS_ONLY"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "collection",
+    "teaching",
+    "morning prayer",
+    "in church"
+   ]
+  },
+  {
+   "key": "Pictures at an Exhibition (Mussorgsky, Modest)",
+   "title": "Pictures at an Exhibition",
+   "composer": "Mussorgsky, Modest",
+   "born": 1839,
+   "died": 1881,
+   "nationality": "Russian",
+   "era": "ROMANTIC",
+   "year": "1874",
+   "opus": null,
+   "instrumentation": "PIANO",
+   "instrumentationText": "piano",
+   "genres": [
+    "SUITE"
+   ],
+   "difficulty": {
+    "level": 11.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 33,
+   "barsEstimate": null,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "CHORDAL_TEXTURE",
+     "PIANISTIC_FIGURATION",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "FULL_ORGAN_CHORDS",
+     "REDUCE_TEXTURE"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "collection",
+    "great gate of kiev",
+    "promenade"
+   ]
+  },
+  {
+   "key": "Préludes, Livre 1, CD 125 (Debussy, Claude)",
+   "title": "Préludes, Livre 1, CD 125",
+   "composer": "Debussy, Claude",
+   "born": 1862,
+   "died": 1918,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1909–10",
+   "opus": "CD 125 ; L.117",
+   "instrumentation": "PIANO",
+   "instrumentationText": "piano",
+   "genres": [
+    "PRELUDE"
+   ],
+   "difficulty": {
+    "level": 9.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 40,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "PEDAL_POINTS",
+     "PARALLEL_CHORDS",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "PEDAL_POINT_TO_PEDAL",
+     "SWELL_FOR_DYNAMICS",
+     "CHORDS_SUSTAINED"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "collection",
+    "cathédrale engloutie",
+    "impressionist"
+   ]
+  },
+  {
+   "key": "3 Gymnopédies (Satie, Erik)",
+   "title": "3 Gymnopédies",
+   "composer": "Satie, Erik",
+   "born": 1866,
+   "died": 1925,
+   "nationality": "French",
+   "era": "MODERN",
+   "year": "1888",
+   "opus": null,
+   "instrumentation": "PIANO",
+   "instrumentationText": "piano",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 10,
+   "barsEstimate": null,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "SUSTAINED_LINES",
+     "FEW_VOICES",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "MELODY_ON_SOLO_STOP",
+     "BASS_TO_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "collection",
+    "calm"
+   ]
+  },
+  {
+   "key": "For Children, Sz.42 (Bartók, Béla)",
+   "title": "For Children, Sz.42",
+   "composer": "Bartók, Béla",
+   "born": 1881,
+   "died": 1945,
+   "nationality": "Hungarian",
+   "era": "MODERN",
+   "year": "1908–09",
+   "opus": "Sz.42",
+   "instrumentation": "PIANO",
+   "instrumentationText": "piano",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 60,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "FOLK_MELODY",
+     "FEW_VOICES"
+    ],
+    "approaches": [
+     "MANUALS_ONLY",
+     "MELODY_ON_SOLO_STOP"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "collection",
+    "hungarian folk songs",
+    "teaching"
+   ]
+  },
+  {
+   "key": "Violin Partita No.2 in D minor, BWV 1004 (Bach, Johann Sebastian)",
+   "title": "Violin Partita No.2 in D minor, BWV 1004",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1720",
+   "opus": "BWV 1004",
+   "instrumentation": "STRINGS",
+   "instrumentationText": "violin",
+   "genres": [
+    "CHACONNE"
+   ],
+   "difficulty": {
+    "level": 12.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 14,
+   "barsEstimate": 257,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "STRING_FIGURATION",
+     "CHORDAL_TEXTURE",
+     "GROUND_BASS",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "TWO_MANUALS_AND_PEDAL",
+     "BASS_TO_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "chaconne",
+    "monumental"
+   ]
+  },
+  {
+   "key": "Canon and Gigue in D major, P.37 (Pachelbel, Johann)",
+   "title": "Canon and Gigue in D major, P.37",
+   "composer": "Pachelbel, Johann",
+   "born": 1653,
+   "died": 1706,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1680",
+   "opus": "P.37 ; T.337",
+   "instrumentation": "STRINGS",
+   "instrumentationText": "3 violins, continuo",
+   "genres": [
+    "CANON"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 5,
+   "barsEstimate": 57,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "GROUND_BASS",
+     "SUSTAINED_LINES",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "BASS_TO_PEDAL",
+     "CANON_ON_TWO_MANUALS"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "weddings",
+    "ground bass"
+   ]
+  },
+  {
+   "key": "Chacony in G minor, Z.730 (Purcell, Henry)",
+   "title": "Chacony in G minor, Z.730",
+   "composer": "Purcell, Henry",
+   "born": 1659,
+   "died": 1695,
+   "nationality": "English",
+   "era": "BAROQUE",
+   "year": "1680",
+   "opus": "Z.730",
+   "instrumentation": "STRINGS",
+   "instrumentationText": "2 violins, viola, continuo",
+   "genres": [
+    "CHACONNE"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 6,
+   "barsEstimate": 112,
+   "popularity": "RARE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "GROUND_BASS",
+     "FEW_VOICES",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "BASS_TO_PEDAL",
+     "TWO_MANUALS_AND_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "ground bass",
+    "english"
+   ]
+  },
+  {
+   "key": "Concerto grosso in G minor 'Fatto per la Notte di Natale', Op.6 No.8 (Corelli, Arcangelo)",
+   "title": "Concerto grosso in G minor 'Fatto per la Notte di Natale', Op.6 No.8",
+   "composer": "Corelli, Arcangelo",
+   "born": 1653,
+   "died": 1713,
+   "nationality": "Italian",
+   "era": "BAROQUE",
+   "year": "1690",
+   "opus": "Op.6 No.8 ; MC 6.8",
+   "instrumentation": "STRINGS",
+   "instrumentationText": "2 violins, cello, strings, continuo",
+   "genres": [
+    "CONCERTO",
+    "PASTORALE"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 15,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "STRING_FIGURATION",
+     "SUSTAINED_LINES",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "TUTTI_SOLO_ON_TWO_MANUALS",
+     "BASS_TO_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "christmas",
+    "pastorale"
+   ]
+  },
+  {
+   "key": "Concerto for 2 Violins in A minor, RV 522 (Vivaldi, Antonio)",
+   "title": "Concerto for 2 Violins in A minor, RV 522",
+   "composer": "Vivaldi, Antonio",
+   "born": 1678,
+   "died": 1741,
+   "nationality": "Italian composers",
+   "era": "BAROQUE",
+   "year": "1711",
+   "opus": "RV 522 ; F.I.177 ; P.2 ; Op.3 No.8",
+   "instrumentation": "STRINGS",
+   "instrumentationText": "2 violins, strings, continuo",
+   "genres": [
+    "CONCERTO"
+   ],
+   "difficulty": {
+    "level": 11.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 11,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "STRING_FIGURATION",
+     "HISTORICAL_PRECEDENT"
+    ],
+    "approaches": [
+     "TUTTI_SOLO_ON_TWO_MANUALS",
+     "BASS_TO_PEDAL"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "bach arranged it (bwv 593)",
+    "italian concerto"
+   ]
+  },
+  {
+   "key": "Oboe Concerto in D minor, S.Z799 (Marcello, Alessandro)",
+   "title": "Oboe Concerto in D minor, S.Z799",
+   "composer": "Marcello, Alessandro",
+   "born": 1673,
+   "died": 1747,
+   "nationality": "Italian",
+   "era": "BAROQUE",
+   "year": "1716",
+   "opus": "S.Z799",
+   "instrumentation": "STRINGS",
+   "instrumentationText": "oboe, strings, continuo",
+   "genres": [
+    "CONCERTO"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 11,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "SINGING_MELODY",
+     "HISTORICAL_PRECEDENT",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "MELODY_ON_SOLO_STOP",
+     "TWO_MANUALS_AND_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "adagio",
+    "bach arranged it (bwv 974)"
+   ]
+  },
+  {
+   "key": "Canzon per sonar primi toni a 8, Ch.170 (Gabrieli, Giovanni)",
+   "title": "Canzon per sonar primi toni a 8, Ch.170",
+   "composer": "Gabrieli, Giovanni",
+   "born": null,
+   "died": 1612,
+   "nationality": "Italian",
+   "era": "RENAISSANCE",
+   "year": "1597",
+   "opus": "Ch.170",
+   "instrumentation": "BRASS",
+   "instrumentationText": "8 instruments",
+   "genres": [
+    "CANZONA"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 80,
+   "popularity": "RARE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "POLYCHORAL",
+     "BRASS_IDIOM"
+    ],
+    "approaches": [
+     "CHOIRS_ON_SEPARATE_MANUALS",
+     "BASS_TO_PEDAL"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "venetian",
+    "two choirs"
+   ]
+  },
+  {
+   "key": "Canzon in echo duodecimi toni à 10, Ch.180 (Gabrieli, Giovanni)",
+   "title": "Canzon in echo duodecimi toni à 10, Ch.180",
+   "composer": "Gabrieli, Giovanni",
+   "born": null,
+   "died": 1612,
+   "nationality": "Italian",
+   "era": "RENAISSANCE",
+   "year": "1597",
+   "opus": "Ch.180",
+   "instrumentation": "BRASS",
+   "instrumentationText": "10 instruments (2 choirs of 4 cornetts and sackbut)",
+   "genres": [
+    "CANZONA"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 90,
+   "popularity": "FORGOTTEN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "POLYCHORAL",
+     "BRASS_IDIOM"
+    ],
+    "approaches": [
+     "CHOIRS_ON_SEPARATE_MANUALS"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "venetian",
+    "echo"
+   ]
+  },
+  {
+   "key": "Le carnaval des animaux (Saint-Saëns, Camille)",
+   "title": "Le carnaval des animaux",
+   "composer": "Saint-Saëns, Camille",
+   "born": 1835,
+   "died": 1921,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1886",
+   "opus": "R.125",
+   "instrumentation": "CHAMBER",
+   "instrumentationText": "2 pianos, orchestra",
+   "genres": [
+    "CHARACTER_PIECE"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 30,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "SINGING_MELODY",
+     "PIANISTIC_FIGURATION",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "MELODY_ON_SOLO_STOP",
+     "ARPEGGIOS_TO_SUSTAINED_CHORDS"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "the swan"
+   ]
+  },
+  {
+   "key": "Orchestral Suite No.3 in D major, BWV 1068 (Bach, Johann Sebastian)",
+   "title": "Orchestral Suite No.3 in D major, BWV 1068",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1730",
+   "opus": "BWV 1068",
+   "instrumentation": "ORCHESTRA",
+   "instrumentationText": "orchestra",
+   "genres": [
+    "SUITE",
+    "ARIA"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 5,
+   "barsEstimate": 18,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "SUSTAINED_LINES",
+     "WALKING_BASS",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "MELODY_ON_SOLO_STOP",
+     "BASS_TO_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "air",
+    "meditative",
+    "weddings"
+   ]
+  },
+  {
+   "key": "Ich steh mit einem Fuß im Grabe, BWV 156 (Bach, Johann Sebastian)",
+   "title": "Ich steh mit einem Fuß im Grabe, BWV 156",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1729",
+   "opus": "BWV 156 ; BC A 38",
+   "instrumentation": "ORCHESTRA",
+   "instrumentationText": "alto, tenor, bass, mixed chorus (SATB), orchestra",
+   "genres": [
+    "SINFONIA"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 21,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "SINGING_MELODY",
+     "PIZZICATO_ACCOMPANIMENT",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "MELODY_ON_SOLO_STOP",
+     "DETACHED_ACCOMPANIMENT"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "arioso",
+    "meditative"
+   ]
+  },
+  {
+   "key": "Was mir behagt, ist nur die muntre Jagd, BWV 208 (Bach, Johann Sebastian)",
+   "title": "Was mir behagt, ist nur die muntre Jagd, BWV 208",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1713",
+   "opus": "BWV 208 ; BC G 1, 3, 27 ; (BWV 208a)",
+   "instrumentation": "ORCHESTRA",
+   "instrumentationText": "voices, mixed chorus (SSTB), orchestra",
+   "genres": [
+    "ARIA"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 5,
+   "barsEstimate": 70,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "SUSTAINED_LINES",
+     "FEW_VOICES",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "MELODY_ON_SOLO_STOP",
+     "TWO_MANUALS_AND_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "sheep may safely graze",
+    "weddings",
+    "pastoral"
+   ]
+  },
+  {
+   "key": "Solomon, HWV 67 (Handel, George Frideric)",
+   "title": "Solomon, HWV 67",
+   "composer": "Handel, George Frideric",
+   "born": 1685,
+   "died": 1759,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1748",
+   "opus": "HWV 67",
+   "instrumentation": "ORCHESTRA",
+   "instrumentationText": "voices, chorus, orchestra",
+   "genres": [
+    "SINFONIA"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 76,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "STRING_FIGURATION",
+     "ORCHESTRAL_COLOURS",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "LIGHT_REGISTRATION",
+     "SIMPLIFY_REPEATED_NOTES",
+     "TUTTI_SOLO_ON_TWO_MANUALS"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "arrival of the queen of sheba",
+    "festive",
+    "weddings"
+   ]
+  },
+  {
+   "key": "Water Music, HWV 348-350 (Handel, George Frideric)",
+   "title": "Water Music, HWV 348-350",
+   "composer": "Handel, George Frideric",
+   "born": 1685,
+   "died": 1759,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1715–36",
+   "opus": "HWV 348-350",
+   "instrumentation": "ORCHESTRA",
+   "instrumentationText": "orchestra",
+   "genres": [
+    "SUITE",
+    "DANCE"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 55,
+   "barsEstimate": null,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "BRASS_IDIOM",
+     "WALKING_BASS",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "TRUMPET_STOP_SOLO",
+     "TUTTI_SOLO_ON_TWO_MANUALS"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "collection",
+    "hornpipe",
+    "air",
+    "festive"
+   ]
+  },
+  {
+   "key": "Dido and Aeneas, Z.626 (Purcell, Henry)",
+   "title": "Dido and Aeneas, Z.626",
+   "composer": "Purcell, Henry",
+   "born": 1659,
+   "died": 1695,
+   "nationality": "English",
+   "era": "BAROQUE",
+   "year": "1677–88",
+   "opus": "Z.626",
+   "instrumentation": "ORCHESTRA",
+   "instrumentationText": "voices, mixed chorus (SATB), orchestra",
+   "genres": [
+    "ARIA",
+    "OPERA_EXCERPT"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 58,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "GROUND_BASS",
+     "SINGING_MELODY",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "BASS_TO_PEDAL",
+     "MELODY_ON_SOLO_STOP"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "dido's lament",
+    "ground bass"
+   ]
+  },
+  {
+   "key": "The Indian Queen, Z.630 (Purcell, Henry)",
+   "title": "The Indian Queen, Z.630",
+   "composer": "Purcell, Henry",
+   "born": 1659,
+   "died": 1695,
+   "nationality": "English",
+   "era": "BAROQUE",
+   "year": "1695",
+   "opus": "Z.630",
+   "instrumentation": "ORCHESTRA",
+   "instrumentationText": "voices, mixed chorus, orchestra, continuo",
+   "genres": [
+    "OPERA_EXCERPT",
+    "MARCH"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 2,
+   "barsEstimate": 32,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "TRUMPET_IDIOM",
+     "FEW_VOICES"
+    ],
+    "approaches": [
+     "TRUMPET_STOP_SOLO",
+     "BASS_TO_PEDAL"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "trumpet tune",
+    "weddings"
+   ]
+  },
+  {
+   "key": "Fanfares et Simphonies (Mouret, Jean-Joseph)",
+   "title": "Fanfares et Simphonies",
+   "composer": "Mouret, Jean-Joseph",
+   "born": 1682,
+   "died": 1738,
+   "nationality": "French",
+   "era": "BAROQUE",
+   "year": "1729–00",
+   "opus": "RISM A/I: M 4010",
+   "instrumentation": "ORCHESTRA",
+   "instrumentationText": "orchestra",
+   "genres": [
+    "SUITE"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 10,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "TRUMPET_IDIOM",
+     "FEW_VOICES",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "TRUMPET_STOP_SOLO",
+     "BASS_TO_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "collection",
+    "rondeau",
+    "festive"
+   ]
+  },
+  {
+   "key": "Symphony No.7, Op.92 (Beethoven, Ludwig van)",
+   "title": "Symphony No.7, Op.92",
+   "composer": "Beethoven, Ludwig van",
+   "born": 1770,
+   "died": 1827,
+   "nationality": "German",
+   "era": "CLASSICAL",
+   "year": "1811–1812",
+   "opus": "Op.92",
+   "instrumentation": "ORCHESTRA",
+   "instrumentationText": "orchestra",
+   "genres": [
+    "SYMPHONY"
+   ],
+   "difficulty": {
+    "level": 8.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 8,
+   "barsEstimate": 278,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "SUSTAINED_LINES",
+     "ORCHESTRAL_COLOURS",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "SWELL_FOR_DYNAMICS",
+     "BASS_TO_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "allegretto",
+    "ostinato"
+   ]
+  },
+  {
+   "key": "A Midsummer Night's Dream, incidental music, Op.61 (Mendelssohn, Felix)",
+   "title": "A Midsummer Night's Dream, incidental music, Op.61",
+   "composer": "Mendelssohn, Felix",
+   "born": 1809,
+   "died": 1847,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": "1842–43",
+   "opus": "Op.61 ; M",
+   "instrumentation": "ORCHESTRA",
+   "instrumentationText": "voices, chorus, orchestra",
+   "genres": [
+    "MARCH"
+   ],
+   "difficulty": {
+    "level": 8.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 5,
+   "barsEstimate": 150,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "ORCHESTRAL_COLOURS",
+     "BRASS_IDIOM",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "FULL_ORGAN_CHORDS",
+     "REDUCE_TEXTURE",
+     "BASS_TO_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "wedding march",
+    "weddings",
+    "festive"
+   ]
+  },
+  {
+   "key": "Lohengrin, WWV 75 (Wagner, Richard)",
+   "title": "Lohengrin, WWV 75",
+   "composer": "Wagner, Richard",
+   "born": 1813,
+   "died": 1883,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": "1846–48",
+   "opus": "WWV 75",
+   "instrumentation": "ORCHESTRA",
+   "instrumentationText": "voices, chorus, orchestra",
+   "genres": [
+    "OPERA_EXCERPT",
+    "CHORUS"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 80,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "CHORAL_TEXTURE",
+     "SUSTAINED_LINES",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "SATB_TO_MANUALS_PEDAL",
+     "BASS_TO_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "bridal chorus",
+    "weddings"
+   ]
+  },
+  {
+   "key": "Parsifal, WWV 111 (Wagner, Richard)",
+   "title": "Parsifal, WWV 111",
+   "composer": "Wagner, Richard",
+   "born": 1813,
+   "died": 1883,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": "1857–82",
+   "opus": "WWV 111",
+   "instrumentation": "ORCHESTRA",
+   "instrumentationText": "voices, chorus, orchestra",
+   "genres": [
+    "OPERA_EXCERPT"
+   ],
+   "difficulty": {
+    "level": 9.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 12,
+   "barsEstimate": 113,
+   "popularity": "RARE",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "SUSTAINED_LINES",
+     "ORCHESTRAL_COLOURS"
+    ],
+    "approaches": [
+     "SWELL_FOR_DYNAMICS",
+     "MELODY_ON_SOLO_STOP"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "prelude",
+    "good friday",
+    "grail"
+   ]
+  },
+  {
+   "key": "Cavalleria rusticana (Mascagni, Pietro)",
+   "title": "Cavalleria rusticana",
+   "composer": "Mascagni, Pietro",
+   "born": 1863,
+   "died": 1945,
+   "nationality": "Italian",
+   "era": "ROMANTIC",
+   "year": "1890",
+   "opus": null,
+   "instrumentation": "ORCHESTRA",
+   "instrumentationText": "voices, mixed chorus, orchestra",
+   "genres": [
+    "OPERA_EXCERPT"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 44,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "SUSTAINED_LINES",
+     "ORGAN_OBBLIGATO",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "MELODY_ON_SOLO_STOP",
+     "SWELL_FOR_DYNAMICS"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "intermezzo",
+    "easter"
+   ]
+  },
+  {
+   "key": "Peer Gynt Suite No.1, Op.46 (Grieg, Edvard)",
+   "title": "Peer Gynt Suite No.1, Op.46",
+   "composer": "Grieg, Edvard",
+   "born": 1843,
+   "died": 1907,
+   "nationality": "Norwegian",
+   "era": "ROMANTIC",
+   "year": "1874–75",
+   "opus": "Op.46",
+   "instrumentation": "ORCHESTRA",
+   "instrumentationText": "orchestra",
+   "genres": [
+    "SUITE"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 15,
+   "barsEstimate": null,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "SUSTAINED_LINES",
+     "ORCHESTRAL_COLOURS",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "SWELL_FOR_DYNAMICS",
+     "MELODY_ON_SOLO_STOP"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "collection",
+    "morning mood",
+    "åse's death"
+   ]
+  },
+  {
+   "key": "Variations on an Original Theme 'Enigma', Op.36 (Elgar, Edward)",
+   "title": "Variations on an Original Theme 'Enigma', Op.36",
+   "composer": "Elgar, Edward",
+   "born": 1857,
+   "died": 1934,
+   "nationality": "English",
+   "era": "ROMANTIC",
+   "year": "1899",
+   "opus": "Op.36",
+   "instrumentation": "ORCHESTRA",
+   "instrumentationText": "orchestra",
+   "genres": [
+    "VARIATIONS"
+   ],
+   "difficulty": {
+    "level": 8.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 43,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "SUSTAINED_LINES",
+     "ORCHESTRAL_COLOURS",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "SWELL_FOR_DYNAMICS",
+     "REDUCE_TEXTURE"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "nimrod",
+    "remembrance"
+   ]
+  },
+  {
+   "key": "The Planets, Op.32 (Holst, Gustav)",
+   "title": "The Planets, Op.32",
+   "composer": "Holst, Gustav",
+   "born": 1874,
+   "died": 1934,
+   "nationality": "English",
+   "era": "MODERN",
+   "year": "1914–16",
+   "opus": "Op.32 ; H.125",
+   "instrumentation": "ORCHESTRA",
+   "instrumentationText": "female chorus, orchestra",
+   "genres": [
+    "SUITE"
+   ],
+   "difficulty": {
+    "level": 10.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 8,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "LOW",
+    "reasons": [
+     "ORCHESTRAL_COLOURS",
+     "DENSE_TEXTURE"
+    ],
+    "approaches": [
+     "REDUCE_TEXTURE",
+     "SWELL_FOR_DYNAMICS"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "jupiter",
+    "thaxted",
+    "collection"
+   ]
+  },
+  {
+   "key": "Herz und Mund und Tat und Leben, BWV 147 (Bach, Johann Sebastian)",
+   "title": "Herz und Mund und Tat und Leben, BWV 147",
+   "composer": "Bach, Johann Sebastian",
+   "born": 1685,
+   "died": 1750,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1723",
+   "opus": "BWV 147 ; BC A 174",
+   "instrumentation": "CHOIR",
+   "instrumentationText": "voices, mixed chorus (SATB), orchestra",
+   "genres": [
+    "CHORALE_SETTING"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 77,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "CHORALE_TEXTURE",
+     "HISTORICAL_PRECEDENT",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "CHORALE_ON_SOLO_STOP",
+     "FIGURATION_ON_MANUAL",
+     "BASS_TO_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "jesu joy of man's desiring",
+    "weddings"
+   ]
+  },
+  {
+   "key": "Messiah, HWV 56 (Handel, George Frideric)",
+   "title": "Messiah, HWV 56",
+   "composer": "Handel, George Frideric",
+   "born": 1685,
+   "died": 1759,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1741–09",
+   "opus": "HWV 56",
+   "instrumentation": "CHOIR",
+   "instrumentationText": "voices, chorus, orchestra",
+   "genres": [
+    "CHORUS"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 94,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "CHORAL_TEXTURE",
+     "ORCHESTRAL_COLOURS",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "SATB_TO_MANUALS_PEDAL",
+     "FULL_ORGAN_CHORDS"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "hallelujah",
+    "easter",
+    "christmas",
+    "festive"
+   ]
+  },
+  {
+   "key": "Zadok the Priest, HWV 258 (Handel, George Frideric)",
+   "title": "Zadok the Priest, HWV 258",
+   "composer": "Handel, George Frideric",
+   "born": 1685,
+   "died": 1759,
+   "nationality": "German",
+   "era": "BAROQUE",
+   "year": "1727",
+   "opus": "HWV 258",
+   "instrumentation": "CHOIR",
+   "instrumentationText": "mixed chorus (SSAATBB), orchestra",
+   "genres": [
+    "CHORUS"
+   ],
+   "difficulty": {
+    "level": 7.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 5,
+   "barsEstimate": 96,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "STRING_FIGURATION",
+     "CHORAL_TEXTURE",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "FIGURATION_ON_MANUAL",
+     "SWELL_FOR_DYNAMICS",
+     "FULL_ORGAN_CHORDS"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "coronation",
+    "festive",
+    "crescendo"
+   ]
+  },
+  {
+   "key": "Te Deum, H.146 (Charpentier, Marc-Antoine)",
+   "title": "Te Deum, H.146",
+   "composer": "Charpentier, Marc-Antoine",
+   "born": 1643,
+   "died": 1704,
+   "nationality": "French",
+   "era": "BAROQUE",
+   "year": "1957",
+   "opus": "H.146",
+   "instrumentation": "CHOIR",
+   "instrumentationText": "2 haut-dessus, haute-contre, taille, basse, mixed chorus (SATB)…",
+   "genres": [
+    "PRELUDE"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 2,
+   "barsEstimate": 48,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "TRUMPET_IDIOM",
+     "BRASS_IDIOM",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "TRUMPET_STOP_SOLO",
+     "BASS_TO_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "prelude",
+    "fanfare",
+    "festive",
+    "weddings"
+   ]
+  },
+  {
+   "key": "Miserere (Allegri, Gregorio)",
+   "title": "Miserere",
+   "composer": "Allegri, Gregorio",
+   "born": 1582,
+   "died": 1652,
+   "nationality": "Italian",
+   "era": "BAROQUE",
+   "year": "1638",
+   "opus": null,
+   "instrumentation": "CHOIR",
+   "instrumentationText": "9 voices (2 mixed choruses)",
+   "genres": [
+    "MOTET"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 12,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "CHORAL_TEXTURE",
+     "CHORDAL_TEXTURE"
+    ],
+    "approaches": [
+     "SATB_TO_MANUALS_PEDAL",
+     "CHOIRS_ON_SEPARATE_MANUALS"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "lent",
+    "holy week"
+   ]
+  },
+  {
+   "key": "If Ye Love Me (Tallis, Thomas)",
+   "title": "If Ye Love Me",
+   "composer": "Tallis, Thomas",
+   "born": null,
+   "died": 1585,
+   "nationality": "English",
+   "era": "RENAISSANCE",
+   "year": "1560",
+   "opus": null,
+   "instrumentation": "CHOIR",
+   "instrumentationText": "4 voices (AATB) (organ ad. lib.)",
+   "genres": [
+    "MOTET"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 2,
+   "barsEstimate": 30,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "CHORAL_TEXTURE",
+     "FEW_VOICES",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "SATB_TO_MANUALS_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "pentecost",
+    "english",
+    "beginner friendly"
+   ]
+  },
+  {
+   "key": "Spem in alium nunquam habui (Tallis, Thomas)",
+   "title": "Spem in alium nunquam habui",
+   "composer": "Tallis, Thomas",
+   "born": null,
+   "died": 1585,
+   "nationality": "English",
+   "era": "RENAISSANCE",
+   "year": "1570",
+   "opus": null,
+   "instrumentation": "CHOIR",
+   "instrumentationText": "8 mixed choruses (40 voices = SATBarB each)",
+   "genres": [
+    "MOTET"
+   ],
+   "difficulty": {
+    "level": 13.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 10,
+   "barsEstimate": 138,
+   "popularity": "RARE",
+   "transcription": {
+    "feasibility": "LOW",
+    "reasons": [
+     "POLYCHORAL",
+     "DENSE_TEXTURE"
+    ],
+    "approaches": [
+     "REDUCE_TEXTURE",
+     "CHOIRS_ON_SEPARATE_MANUALS"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "forty voices",
+    "a challenge"
+   ]
+  },
+  {
+   "key": "O magnum mysterium (Victoria, Tomás Luis de)",
+   "title": "O magnum mysterium",
+   "composer": "Victoria, Tomás Luis de",
+   "born": null,
+   "died": 1611,
+   "nationality": "Spanish",
+   "era": "RENAISSANCE",
+   "year": "1572",
+   "opus": null,
+   "instrumentation": "CHOIR",
+   "instrumentationText": "4 voices (SATB)",
+   "genres": [
+    "MOTET"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 70,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "CHORAL_TEXTURE",
+     "FEW_VOICES",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "SATB_TO_MANUALS_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "christmas"
+   ]
+  },
+  {
+   "key": "Sicut cervus, PdPWV Mot183 (Palestrina, Giovanni Pierluigi da)",
+   "title": "Sicut cervus, PdPWV Mot183",
+   "composer": "Palestrina, Giovanni Pierluigi da",
+   "born": null,
+   "died": 1594,
+   "nationality": "Italian",
+   "era": "RENAISSANCE",
+   "year": "1604",
+   "opus": "PdPWV Mot183",
+   "instrumentation": "CHOIR",
+   "instrumentationText": "4 voices",
+   "genres": [
+    "MOTET"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 70,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "CHORAL_TEXTURE",
+     "SUSTAINED_LINES",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "SATB_TO_MANUALS_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "easter vigil",
+    "polyphony"
+   ]
+  },
+  {
+   "key": "Ave verum corpus, K.618 (Mozart, Wolfgang Amadeus)",
+   "title": "Ave verum corpus, K.618",
+   "composer": "Mozart, Wolfgang Amadeus",
+   "born": 1756,
+   "died": 1791,
+   "nationality": "Austrian",
+   "era": "CLASSICAL",
+   "year": "1791",
+   "opus": "K.618",
+   "instrumentation": "CHOIR",
+   "instrumentationText": "mixed chorus (SATB), strings, continuo (organ)",
+   "genres": [
+    "MOTET"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 46,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "CHORAL_TEXTURE",
+     "SINGING_MELODY",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "SATB_TO_MANUALS_PEDAL",
+     "MELODY_ON_SOLO_STOP"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "communion",
+    "corpus christi"
+   ]
+  },
+  {
+   "key": "Requiem in D minor, K.626 (Mozart, Wolfgang Amadeus)",
+   "title": "Requiem in D minor, K.626",
+   "composer": "Mozart, Wolfgang Amadeus",
+   "born": 1756,
+   "died": 1791,
+   "nationality": "Austrian",
+   "era": "CLASSICAL",
+   "year": "1791",
+   "opus": "K.626 ; SmWV 105 (Süssmayr completion)",
+   "instrumentation": "CHOIR",
+   "instrumentationText": "voices, chorus, orchestra",
+   "genres": [
+    "MASS",
+    "CHORUS"
+   ],
+   "difficulty": {
+    "level": 6.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 30,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "CHORAL_TEXTURE",
+     "STRING_FIGURATION",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "SATB_TO_MANUALS_PEDAL",
+     "SWELL_FOR_DYNAMICS"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "lacrimosa",
+    "requiem"
+   ]
+  },
+  {
+   "key": "Deutsche Messe, D.872 (Schubert, Franz)",
+   "title": "Deutsche Messe, D.872",
+   "composer": "Schubert, Franz",
+   "born": 1797,
+   "died": 1828,
+   "nationality": "Austrian",
+   "era": "ROMANTIC",
+   "year": "1827",
+   "opus": "D.872",
+   "instrumentation": "CHOIR",
+   "instrumentationText": "mixed chorus (SATB), organ (1st version); mixed chorus (SATB)…",
+   "genres": [
+    "MASS",
+    "HYMN"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 30,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "HYMN_TEXTURE",
+     "CHORAL_TEXTURE"
+    ],
+    "approaches": [
+     "SATB_TO_MANUALS_PEDAL"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "collection",
+    "hymns",
+    "german mass"
+   ]
+  },
+  {
+   "key": "Geistliches Lied, Op.30 (Brahms, Johannes)",
+   "title": "Geistliches Lied, Op.30",
+   "composer": "Brahms, Johannes",
+   "born": 1833,
+   "died": 1897,
+   "nationality": "German",
+   "era": "ROMANTIC",
+   "year": "1856",
+   "opus": "Op.30",
+   "instrumentation": "CHOIR",
+   "instrumentationText": "mixed chorus (SATB), organ (or piano 3- or 4-hands)",
+   "genres": [
+    "MOTET",
+    "CANON"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 5,
+   "barsEstimate": 80,
+   "popularity": "RARE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "ORGAN_OBBLIGATO",
+     "CHORAL_TEXTURE"
+    ],
+    "approaches": [
+     "SATB_TO_MANUALS_PEDAL",
+     "CANON_ON_TWO_MANUALS"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "double canon"
+   ]
+  },
+  {
+   "key": "Locus iste, WAB 23 (Bruckner, Anton)",
+   "title": "Locus iste, WAB 23",
+   "composer": "Bruckner, Anton",
+   "born": 1824,
+   "died": 1896,
+   "nationality": "Austrian",
+   "era": "ROMANTIC",
+   "year": "1869–08",
+   "opus": "WAB 23",
+   "instrumentation": "CHOIR",
+   "instrumentationText": "mixed chorus (SATB)",
+   "genres": [
+    "MOTET"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 48,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "CHORAL_TEXTURE",
+     "CHORDAL_TEXTURE",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "SATB_TO_MANUALS_PEDAL"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "church dedication"
+   ]
+  },
+  {
+   "key": "Os justi, WAB 30 (Bruckner, Anton)",
+   "title": "Os justi, WAB 30",
+   "composer": "Bruckner, Anton",
+   "born": 1824,
+   "died": 1896,
+   "nationality": "Austrian",
+   "era": "ROMANTIC",
+   "year": "1879–07",
+   "opus": "WAB 30",
+   "instrumentation": "CHOIR",
+   "instrumentationText": "mixed chorus (SSAATTBB), organ (Inveni David)",
+   "genres": [
+    "MOTET"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 60,
+   "popularity": "RARE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "CHORAL_TEXTURE",
+     "SUSTAINED_LINES"
+    ],
+    "approaches": [
+     "SATB_TO_MANUALS_PEDAL"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "lydian mode"
+   ]
+  },
+  {
+   "key": "Cantique de Jean Racine, Op.11 (Fauré, Gabriel)",
+   "title": "Cantique de Jean Racine, Op.11",
+   "composer": "Fauré, Gabriel",
+   "born": 1845,
+   "died": 1924,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1865",
+   "opus": "Op.11",
+   "instrumentation": "CHOIR",
+   "instrumentationText": "mixed chorus (SATB), organ",
+   "genres": [
+    "MOTET"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 5,
+   "barsEstimate": 80,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "ORGAN_OBBLIGATO",
+     "CHORAL_TEXTURE"
+    ],
+    "approaches": [
+     "SATB_TO_MANUALS_PEDAL",
+     "FIGURATION_ON_MANUAL"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "lyrical"
+   ]
+  },
+  {
+   "key": "Requiem, Op.48 (Fauré, Gabriel)",
+   "title": "Requiem, Op.48",
+   "composer": "Fauré, Gabriel",
+   "born": 1845,
+   "died": 1924,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1877",
+   "opus": "Op.48 ; N 97",
+   "instrumentation": "CHOIR",
+   "instrumentationText": "soprano, baritone, mixed chorus (SATB), orchestra",
+   "genres": [
+    "MASS"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 35,
+   "barsEstimate": null,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "ORGAN_OBBLIGATO",
+     "CHORAL_TEXTURE",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "SATB_TO_MANUALS_PEDAL",
+     "MELODY_ON_SOLO_STOP"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "collection",
+    "pie jesu",
+    "in paradisum"
+   ]
+  },
+  {
+   "key": "All-Night Vigil, Op.37 (Rachmaninoff, Sergei)",
+   "title": "All-Night Vigil, Op.37",
+   "composer": "Rachmaninoff, Sergei",
+   "born": 1873,
+   "died": 1943,
+   "nationality": "Russian",
+   "era": "ROMANTIC",
+   "year": "1915",
+   "opus": "Op.37",
+   "instrumentation": "CHOIR",
+   "instrumentationText": "alto, tenor, mixed chorus (SATB), piano (ad lib.)",
+   "genres": [
+    "HYMN",
+    "CHORUS"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 60,
+   "barsEstimate": null,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "CHORAL_TEXTURE",
+     "PEDAL_POINTS"
+    ],
+    "approaches": [
+     "SATB_TO_MANUALS_PEDAL",
+     "PEDAL_POINT_TO_PEDAL"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "collection",
+    "bogoroditse devo",
+    "orthodox"
+   ]
+  },
+  {
+   "key": "In the Bleak Midwinter, H.73 No.1 (Holst, Gustav)",
+   "title": "In the Bleak Midwinter, H.73 No.1",
+   "composer": "Holst, Gustav",
+   "born": 1874,
+   "died": 1934,
+   "nationality": "English",
+   "era": "ROMANTIC",
+   "year": "1904–05",
+   "opus": "H.73 No.1",
+   "instrumentation": "CHOIR",
+   "instrumentationText": "mixed chorus (SATB), organ",
+   "genres": [
+    "HYMN"
+   ],
+   "difficulty": {
+    "level": 2.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 16,
+   "popularity": "KNOWN",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "HYMN_TEXTURE",
+     "CHORAL_TEXTURE"
+    ],
+    "approaches": [
+     "SATB_TO_MANUALS_PEDAL"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "christmas",
+    "hymn",
+    "beginner friendly"
+   ]
+  },
+  {
+   "key": "Jerusalem (Parry, Charles Hubert Hastings)",
+   "title": "Jerusalem",
+   "composer": "Parry, Charles Hubert Hastings",
+   "born": 1848,
+   "died": 1918,
+   "nationality": "English",
+   "era": "ROMANTIC",
+   "year": "1916",
+   "opus": null,
+   "instrumentation": "CHOIR",
+   "instrumentationText": "unison voices (optional solo), organ",
+   "genres": [
+    "HYMN"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 40,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "ORGAN_OBBLIGATO",
+     "HYMN_TEXTURE"
+    ],
+    "approaches": [
+     "SATB_TO_MANUALS_PEDAL"
+    ],
+    "estimated": true,
+    "existingOrganArrangement": false
+   },
+   "tags": [
+    "english hymn",
+    "festive"
+   ]
+  },
+  {
+   "key": "Himnusz (Erkel, Ferenc)",
+   "title": "Himnusz",
+   "composer": "Erkel, Ferenc",
+   "born": 1810,
+   "died": 1893,
+   "nationality": "Hungarian composers",
+   "era": "ROMANTIC",
+   "year": "1846",
+   "opus": null,
+   "instrumentation": "CHOIR",
+   "instrumentationText": "mixed chorus (SATB)",
+   "genres": [
+    "HYMN"
+   ],
+   "difficulty": {
+    "level": 3.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 2,
+   "barsEstimate": 26,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "HYMN_TEXTURE",
+     "CHORAL_TEXTURE",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "SATB_TO_MANUALS_PEDAL",
+     "FULL_ORGAN_CHORDS"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "hungarian national anthem",
+    "festive"
+   ]
+  },
+  {
+   "key": "Ave Maria, D.839 (Schubert, Franz)",
+   "title": "Ave Maria, D.839",
+   "composer": "Schubert, Franz",
+   "born": 1797,
+   "died": 1828,
+   "nationality": "Austrian",
+   "era": "ROMANTIC",
+   "year": "1825",
+   "opus": "D.839 ; Op.52 No.6",
+   "instrumentation": "VOICE_AND_KEYBOARD",
+   "instrumentationText": "voice, piano",
+   "genres": [
+    "SONG"
+   ],
+   "difficulty": {
+    "level": 5.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 6,
+   "barsEstimate": 30,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "MEDIUM",
+    "reasons": [
+     "PIANISTIC_FIGURATION",
+     "SINGING_MELODY",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "MELODY_ON_SOLO_STOP",
+     "ARPEGGIOS_TO_SUSTAINED_CHORDS"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "weddings",
+    "funerals",
+    "marian"
+   ]
+  },
+  {
+   "key": "Ave Maria, CG 89 (Gounod, Charles)",
+   "title": "Ave Maria, CG 89",
+   "composer": "Gounod, Charles",
+   "born": 1818,
+   "died": 1893,
+   "nationality": "French",
+   "era": "ROMANTIC",
+   "year": "1852–53",
+   "opus": "CG 89",
+   "instrumentation": "VOICE_AND_KEYBOARD",
+   "instrumentationText": "violin, piano; violin, organ, piano",
+   "genres": [
+    "SONG"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 3,
+   "barsEstimate": 36,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "SINGING_MELODY",
+     "KEYBOARD_ORIGINAL",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "MELODY_ON_SOLO_STOP",
+     "MANUALS_ONLY"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "bach-gounod",
+    "weddings",
+    "marian"
+   ]
+  },
+  {
+   "key": "Mass, Op.12 (Franck, César)",
+   "title": "Mass, Op.12",
+   "composer": "Franck, César",
+   "born": 1822,
+   "died": 1890,
+   "nationality": "Belgian",
+   "era": "ROMANTIC",
+   "year": "1860",
+   "opus": "CFF 203; FWV 61; Op.12",
+   "instrumentation": "VOICE_AND_KEYBOARD",
+   "instrumentationText": "Voices: tenor, soprano (ad lib.), bass (ad lib.); mixed chorus (STB)…",
+   "genres": [
+    "MOTET",
+    "SONG"
+   ],
+   "difficulty": {
+    "level": 4.0,
+    "source": "CURATED_ESTIMATE",
+    "votes": 0
+   },
+   "durationMinutes": 4,
+   "barsEstimate": 52,
+   "popularity": "STAPLE",
+   "transcription": {
+    "feasibility": "HIGH",
+    "reasons": [
+     "ORGAN_OBBLIGATO",
+     "SINGING_MELODY",
+     "EXISTING_ORGAN_ARRANGEMENT"
+    ],
+    "approaches": [
+     "MELODY_ON_SOLO_STOP",
+     "CANON_ON_TWO_MANUALS"
+    ],
+    "estimated": false,
+    "existingOrganArrangement": true
+   },
+   "tags": [
+    "panis angelicus",
+    "communion",
+    "canon"
+   ]
+  }
+ ]
+}
