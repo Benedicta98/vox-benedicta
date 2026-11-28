@@ -41,19 +41,28 @@ import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** An icon on a glowing hexagon. */
+/** An icon on a cut-jewel hexagon in a gilded setting. */
 @Composable
 fun HexIcon(icon: ImageVector, color: Color, modifier: Modifier = Modifier, size: Dp = 44.dp) {
     val c = Rt.colors
+    val world = Rt.world
+    val setting = if (c.isDark) world.metal else world.metal.map { lerp(it, Color.Black, 0.25f) }
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val r = this.size.minDimension / 2 * 0.95f
             val center = Offset(this.size.width / 2, this.size.height / 2)
-            drawPath(hexPath(center, r), Brush.linearGradient(listOf(lerp(color, Color.Black, 0.35f), lerp(color, Color.Black, 0.65f)), Offset.Zero, Offset(this.size.width, this.size.height)))
-            drawPath(hexPath(center, r), color.copy(alpha = 0.9f), style = Stroke(1.5.dp.toPx()))
-            drawCircle(Brush.radialGradient(listOf(color.copy(alpha = 0.25f * c.glow), Color.Transparent), center, r), r, center)
+            drawCircle(Brush.radialGradient(listOf(color.copy(alpha = 0.3f * c.glow), Color.Transparent), center, r * 1.15f), r * 1.15f, center)
+            val hex = hexPath(center, r)
+            drawPath(hex, Brush.linearGradient(listOf(lerp(color, Color.White, 0.1f), lerp(color, Color.Black, 0.45f), lerp(color, Color.Black, 0.7f)), Offset(center.x - r, center.y - r), Offset(center.x + r, center.y + r)))
+            // Facets: light on the upper planes, the table in the middle.
+            drawPath(
+                Path().apply { moveTo(center.x, center.y - r); lineTo(center.x + r * 0.87f, center.y - r * 0.5f); lineTo(center.x, center.y - r * 0.35f); lineTo(center.x - r * 0.87f, center.y - r * 0.5f); close() },
+                Color.White.copy(alpha = 0.16f),
+            )
+            drawPath(hexPath(center, r * 0.62f), Color.White.copy(alpha = 0.12f), style = Stroke(0.8.dp.toPx()))
+            drawPath(hex, Brush.linearGradient(listOf(setting[0], setting[1], setting[2]), Offset(center.x - r, center.y - r), Offset(center.x + r, center.y + r)), style = Stroke(1.6.dp.toPx()))
         }
-        Icon(icon, null, tint = Color.White, modifier = Modifier.size(size * 0.48f))
+        Icon(icon, null, tint = Color.White, modifier = Modifier.size(size * 0.46f))
     }
 }
 
@@ -103,16 +112,13 @@ private fun starColor(c: RtColors, level: Float): Color {
 fun ConstellationCanvas(piece: Piece, modifier: Modifier = Modifier, description: String = "") {
     val c = Rt.colors
     val nodes = remember(piece.id, piece.progress, piece.totalBars) { constellationOf(piece) }
-    val twinkle = if (Rt.prefs.animations) {
-        rememberInfiniteTransition(label = "twinkle").animateFloat(
-            0f, 1f, infiniteRepeatable(tween(5200, easing = LinearEasing), RepeatMode.Restart), label = "twinkleT",
-        ).value
-    } else {
-        0.25f
-    }
+    val clock = hu.voxbenedicta.repertoire.ui.cosmos.LocalCosmicClock.current
+    val motion = Rt.fx.motion
     val stats = piece.stats
     val completed = stats.isFullyLearned
     Canvas(modifier.semantics { if (description.isNotEmpty()) contentDescription = description }) {
+        // Read in the draw phase only: twinkling never recomposes.
+        val twinkle = if (motion) (clock.time.value / 5.2f) % 1f else 0.25f
         val w = this.size.width
         val h = this.size.height
         val unit = min(w, h)

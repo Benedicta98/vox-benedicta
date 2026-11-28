@@ -91,7 +91,7 @@ object Nebula {
                 col = lerpC(col, c3, ((n - 0.62f) * 4f).coerceIn(0f, 1f) * 0.8f)
                 val dust = ((lanes - 0.55f) * 3f).coerceIn(0f, 1f)
                 var a = ((n - 0.38f) * 2.1f).coerceIn(0f, 1f)
-                a = a * a * (1f - dust * 0.55f) * intensity
+                a = a * kotlin.math.sqrt(a) * (1f - dust * 0.55f) * intensity
                 // Soft vignette so the nebula never fights the content.
                 val dx = x / w.toFloat() - 0.5f
                 val dy = y / h.toFloat() - 0.42f

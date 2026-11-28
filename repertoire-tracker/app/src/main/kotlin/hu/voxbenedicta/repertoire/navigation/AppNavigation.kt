@@ -98,7 +98,26 @@ import hu.voxbenedicta.repertoire.feature.stats.StatsScreen
 import hu.voxbenedicta.repertoire.feature.trophies.TrophiesScreen
 import hu.voxbenedicta.repertoire.ui.celebration.CelebrationHost
 import hu.voxbenedicta.repertoire.ui.components.GameBackground
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.sp
+import hu.voxbenedicta.repertoire.ui.components.glowPulse
+import hu.voxbenedicta.repertoire.ui.cosmos.LocalCosmicClock
+import hu.voxbenedicta.repertoire.ui.cosmos.RelicShape
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
+import hu.voxbenedicta.repertoire.ui.cosmos.metalColor
+import hu.voxbenedicta.repertoire.ui.cosmos.ornateFrame
 import hu.voxbenedicta.repertoire.ui.theme.EyebrowStyle
+import hu.voxbenedicta.repertoire.ui.theme.NumeralStyle
 import hu.voxbenedicta.repertoire.ui.theme.Rt
 import hu.voxbenedicta.repertoire.util.formatClock
 import kotlinx.coroutines.delay
@@ -137,11 +156,11 @@ object Routes {
 }
 
 enum class TopLevel(val route: String, @param:StringRes val label: Int, val icon: ImageVector) {
-    HOME(Routes.HOME, R.string.nav_home, Icons.Rounded.Home),
-    REPERTOIRE(Routes.REPERTOIRE, R.string.nav_repertoire, Icons.Rounded.LibraryMusic),
-    PRACTICE(Routes.PRACTICE, R.string.nav_practice, Icons.Rounded.TrackChanges),
-    STATS(Routes.STATS, R.string.nav_stats, Icons.Rounded.BarChart),
-    TROPHIES(Routes.TROPHIES, R.string.nav_trophies, Icons.Rounded.EmojiEvents),
+    HOME(Routes.HOME, R.string.nav_home, RtIcons.Universe),
+    REPERTOIRE(Routes.REPERTOIRE, R.string.nav_repertoire, RtIcons.Cards),
+    PRACTICE(Routes.PRACTICE, R.string.nav_practice, RtIcons.Metronome),
+    STATS(Routes.STATS, R.string.nav_stats, RtIcons.Astrolabe),
+    TROPHIES(Routes.TROPHIES, R.string.nav_trophies, RtIcons.Crest),
 }
 
 /** App-wide navigation actions handed to screens. */
@@ -232,12 +251,15 @@ fun AppRoot() {
                         }
                     },
                 ) { padding ->
+                    val motion = navMotion()
                     NavHost(
                         navController = nav,
                         startDestination = Routes.HOME,
                         modifier = Modifier.padding(padding),
-                        enterTransition = { fadeIn(tween(220)) },
-                        exitTransition = { fadeOut(tween(160)) },
+                        enterTransition = { warpEnter(motion, isLateral(initialState.destination.route, targetState.destination.route), pop = false) },
+                        exitTransition = { warpExit(motion, isLateral(initialState.destination.route, targetState.destination.route), pop = false) },
+                        popEnterTransition = { warpEnter(motion, isLateral(initialState.destination.route, targetState.destination.route), pop = true) },
+                        popExitTransition = { warpExit(motion, isLateral(initialState.destination.route, targetState.destination.route), pop = true) },
                     ) {
                         composable(Routes.HOME) { HomeScreen(navigator) }
                         composable(Routes.REPERTOIRE) { RepertoireScreen(navigator) }
@@ -315,22 +337,76 @@ fun AppRoot() {
     }
 }
 
+// ─────────────────────────────── Screen transitions ───────────────────────────────
+
+/** How screens change: a short depth "warp" (cinematic), a soft fade (calm), or nothing. */
+private enum class NavMotion { WARP, FADE, NONE }
+
+@Composable
+private fun navMotion(): NavMotion = when {
+    Rt.fx.motion -> NavMotion.WARP
+    Rt.prefs.animations -> NavMotion.FADE
+    else -> NavMotion.NONE
+}
+
+private val topRoutes: Set<String> = TopLevel.entries.map { it.route }.toSet()
+
+/** Moving between the dock's destinations is lateral: a crossfade, no depth. */
+private fun isLateral(from: String?, to: String?): Boolean = from in topRoutes && to in topRoutes
+
+private val WarpEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+
+/**
+ * Forward: the new screen rises out of the depth while the old one passes by the viewer;
+ * back reverses it. ≤ 340 ms in total, so it never slows the musician down.
+ */
+private fun warpEnter(m: NavMotion, lateral: Boolean, pop: Boolean): EnterTransition = when {
+    m == NavMotion.NONE -> EnterTransition.None
+    m == NavMotion.FADE -> fadeIn(tween(140))
+    lateral -> fadeIn(tween(240, delayMillis = 60))
+    else -> fadeIn(tween(240, delayMillis = 50)) + scaleIn(tween(340, easing = WarpEasing), initialScale = if (pop) 1.05f else 0.93f)
+}
+
+private fun warpExit(m: NavMotion, lateral: Boolean, pop: Boolean): ExitTransition = when {
+    m == NavMotion.NONE -> ExitTransition.None
+    m == NavMotion.FADE -> fadeOut(tween(120))
+    lateral -> fadeOut(tween(160))
+    else -> fadeOut(tween(200)) + scaleOut(tween(320, easing = WarpEasing), targetScale = if (pop) 0.94f else 1.06f)
+}
+
+// ─────────────────────────────── The astral dock ───────────────────────────────
+
+/** The floating dock: deep glass, a gilded edge and the world's light gathering above the selected gem. */
 @Composable
 private fun BottomBar(route: String?, navigator: Navigator) {
     val c = Rt.colors
+    val world = Rt.world
+    val dockShape = remember { RelicShape(18.dp) }
+    val metal = metalColor(world, c.isDark)
     Box(
         Modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Color.Transparent, c.backgroundDeep.copy(alpha = 0.9f))))
+            .background(Brush.verticalGradient(listOf(Color.Transparent, c.backgroundDeep.copy(alpha = if (c.isDark) 0.88f else 0.6f))))
             .navigationBarsPadding()
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(26.dp))
-                .background(Brush.verticalGradient(listOf(c.surfaceHighest.copy(alpha = 0.96f), c.surfaceRaised.copy(alpha = 0.96f))))
-                .border(1.dp, c.outlineStrong.copy(alpha = 0.7f), RoundedCornerShape(26.dp))
+                .testTag("astral_dock")
+                .shadow(18.dp, dockShape, ambientColor = Color.Black, spotColor = metal.copy(alpha = 0.35f))
+                .clip(dockShape)
+                .background(
+                    Brush.verticalGradient(
+                        if (c.isDark) listOf(c.surfaceHighest.copy(alpha = 0.95f), c.surface.copy(alpha = 0.97f), lerp(c.surface, c.backgroundDeep, 0.6f).copy(alpha = 0.98f))
+                        else listOf(c.surface.copy(alpha = 0.97f), c.surfaceRaised.copy(alpha = 0.97f)),
+                    ),
+                )
+                .drawBehind {
+                    // Starlight caught along the upper rim of the dock.
+                    drawRect(Brush.radialGradient(listOf(metal.copy(alpha = 0.14f * c.glow + 0.03f), Color.Transparent), Offset(size.width / 2, 0f), size.width * 0.6f))
+                }
+                .ornateFrame(world, c.isDark, 18.dp, emphasis = 0.9f, ornaments = false)
                 .padding(horizontal = 4.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceAround,
         ) {
@@ -342,18 +418,24 @@ private fun BottomBar(route: String?, navigator: Navigator) {
     }
 }
 
+/** The dock as a vertical rail on wide screens. */
 @Composable
 private fun SideRail(route: String?, navigator: Navigator) {
     val c = Rt.colors
+    val metal = metalColor(Rt.world, c.isDark)
     Column(
         Modifier
             .fillMaxHeight()
-            .width(92.dp)
-            .background(c.surface.copy(alpha = 0.8f))
+            .width(96.dp)
+            .background(Brush.horizontalGradient(listOf(c.surface.copy(alpha = 0.92f), c.surface.copy(alpha = 0.78f))))
+            .drawBehind {
+                val x = size.width - 0.5.dp.toPx()
+                drawLine(Brush.verticalGradient(listOf(Color.Transparent, metal.copy(alpha = 0.7f), Color.Transparent)), Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.dp.toPx())
+            }
             .statusBarsPadding()
             .navigationBarsPadding()
             .padding(vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         TopLevel.entries.forEach { item ->
@@ -362,34 +444,63 @@ private fun SideRail(route: String?, navigator: Navigator) {
     }
 }
 
+/**
+ * One destination of the dock. The selected one is set in a glowing gem plate with a small
+ * star above it that breathes with the cosmic clock.
+ */
 @Composable
 private fun NavItem(item: TopLevel, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, labelStyle: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.labelSmall) {
     val c = Rt.colors
+    val world = Rt.world
+    val metal = metalColor(world, c.isDark)
+    val bright = if (c.isDark) lerp(world.metal[0], world.metal[1], 0.4f) else metal
+    val clock = LocalCosmicClock.current
+    val motion = Rt.fx.motion
+    val sel by animateFloatAsState(if (selected) 1f else 0f, if (Rt.prefs.animations) tween(260) else tween(0), label = "navSel")
     Column(
         modifier
             .testTag("nav_${item.route}")
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .clickable(role = Role.Tab, onClick = onClick)
-            .padding(vertical = 6.dp, horizontal = 4.dp),
+            .padding(vertical = 4.dp, horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
             Modifier
-                .size(width = 52.dp, height = 32.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .drawBehind {
-                    if (selected) {
-                        drawRect(Brush.radialGradient(listOf(c.gold.copy(alpha = 0.35f * c.glow + 0.1f), Color.Transparent), center = Offset(size.width / 2, size.height / 2), radius = size.width * 0.7f))
+                .size(width = 56.dp, height = 36.dp)
+                .drawWithCache {
+                    val w = size.width
+                    val h = size.height
+                    val inset = 4.dp.toPx()
+                    val p = 9.dp.toPx()
+                    val plate = Path().apply {
+                        moveTo(inset + p, inset); lineTo(w - inset - p, inset); lineTo(w - inset, h / 2); lineTo(w - inset - p, h - inset)
+                        lineTo(inset + p, h - inset); lineTo(inset, h / 2); close()
                     }
-                }
-                .then(if (selected) Modifier.border(1.dp, c.gold.copy(alpha = 0.6f), RoundedCornerShape(16.dp)) else Modifier),
+                    val fill = Brush.verticalGradient(listOf(metal.copy(alpha = 0.34f), metal.copy(alpha = 0.08f)), inset, h - inset)
+                    onDrawBehind {
+                        if (sel > 0.01f) {
+                            val pulse = if (motion) 0.8f + 0.2f * kotlin.math.sin(clock.time.value * 1.6f) else 0.9f
+                            drawCircle(Brush.radialGradient(listOf(metal.copy(alpha = (0.3f * c.glow + 0.08f) * sel * pulse), Color.Transparent), center, w * 0.62f), w * 0.62f, center)
+                            drawPath(plate, fill, alpha = sel)
+                            drawPath(plate, metal, alpha = 0.85f * sel, style = Stroke(1.dp.toPx()))
+                            // The little star above the plate.
+                            val s = Offset(w / 2, inset * 0.5f)
+                            val r = 2.6.dp.toPx() * (0.85f + 0.15f * pulse)
+                            drawPath(
+                                Path().apply { moveTo(s.x, s.y - r); quadraticTo(s.x, s.y, s.x + r, s.y); quadraticTo(s.x, s.y, s.x, s.y + r); quadraticTo(s.x, s.y, s.x - r, s.y); quadraticTo(s.x, s.y, s.x, s.y - r); close() },
+                                Color.White.copy(alpha = 0.9f * sel),
+                            )
+                        }
+                    }
+                },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(item.icon, null, tint = if (selected) c.gold else c.textTertiary, modifier = Modifier.size(22.dp))
+            Icon(item.icon, null, tint = lerp(c.textTertiary, bright, sel), modifier = Modifier.size(23.dp))
         }
-        Spacer(Modifier.height(3.dp))
+        Spacer(Modifier.height(2.dp))
         hu.voxbenedicta.repertoire.ui.components.FitText(
-            stringResource(item.label), labelStyle, if (selected) c.textPrimary else c.textTertiary,
+            stringResource(item.label), labelStyle, lerp(c.textTertiary, c.textPrimary, sel),
             maxLines = 1, minScale = 0.55f, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
     }
@@ -436,22 +547,27 @@ private fun SessionBar(session: ActiveSession, onOpen: () -> Unit, modifier: Mod
         now = container.time.elapsed()
     }
     val piece = overview.pieces.firstOrNull { it.id == session.currentPieceId }
+    val barShape = remember { RelicShape(14.dp) }
+    val world = Rt.world
     Row(
         modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(Brush.horizontalGradient(listOf(c.teal.copy(alpha = 0.22f), c.surfaceHighest)))
-            .border(1.dp, c.teal.copy(alpha = 0.5f), RoundedCornerShape(20.dp))
+            .shadow(10.dp, barShape, ambientColor = Color.Black, spotColor = c.teal.copy(alpha = 0.4f))
+            .clip(barShape)
+            .background(Brush.horizontalGradient(listOf(lerp(c.surfaceHighest, c.teal, 0.16f).copy(alpha = 0.96f), c.surfaceRaised.copy(alpha = 0.96f))))
+            .ornateFrame(world, c.isDark, 14.dp, accent = c.teal, emphasis = 0.7f, ornaments = false)
             .clickable(onClick = onOpen)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(10.dp).clip(CircleShape).background(if (session.running) c.teal else c.textTertiary))
-        Spacer(Modifier.width(10.dp))
-        Icon(Icons.Rounded.Timer, null, tint = c.teal, modifier = Modifier.size(18.dp))
+        Box(Modifier.size(14.dp).then(if (session.running) Modifier.glowPulse(c.teal, 9.dp, periodSec = 2f) else Modifier), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(if (session.running) c.teal else c.textTertiary))
+        }
+        Spacer(Modifier.width(8.dp))
+        Icon(RtIcons.Hourglass, null, tint = c.teal, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
-        Text(formatClock(session.totalMs(now)), style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
+        Text(formatClock(session.totalMs(now)), style = NumeralStyle.copy(fontSize = 17.sp, lineHeight = 20.sp), color = c.textPrimary)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -461,7 +577,7 @@ private fun SessionBar(session: ActiveSession, onOpen: () -> Unit, modifier: Mod
             Text(piece?.title ?: "", style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Icon(
-            if (session.running) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+            if (session.running) RtIcons.Pause else RtIcons.Play,
             stringResource(if (session.running) R.string.action_pause else R.string.action_resume),
             tint = c.textPrimary,
             modifier = Modifier
@@ -471,7 +587,7 @@ private fun SessionBar(session: ActiveSession, onOpen: () -> Unit, modifier: Mod
                 .padding(6.dp),
         )
         Icon(
-            Icons.Rounded.Stop, stringResource(R.string.action_finish), tint = c.textPrimary,
+            RtIcons.Stop, stringResource(R.string.action_finish), tint = c.textPrimary,
             modifier = Modifier
                 .size(36.dp)
                 .clip(CircleShape)

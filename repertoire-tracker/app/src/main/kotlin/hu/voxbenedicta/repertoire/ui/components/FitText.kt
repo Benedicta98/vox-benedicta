@@ -51,6 +51,8 @@ fun FitText(
     maxLines: Int = 2,
     minScale: Float = 0.7f,
     textAlign: TextAlign = TextAlign.Start,
+    /** Optional gradient fill (e.g. the world's metal); [color] stays the fallback. */
+    brush: androidx.compose.ui.graphics.Brush? = null,
 ) {
     val measurer = rememberTextMeasurer(cacheSize = 16)
     val resolved = remember(style, color, textAlign) { style.merge(TextStyle(color = color, textAlign = textAlign)) }
@@ -60,7 +62,9 @@ fun FitText(
         content = {},
         modifier = modifier
             .semantics { this.text = AnnotatedString(text) }
-            .drawBehind { holder.result?.let { drawText(it) } },
+            .drawBehind {
+                holder.result?.let { if (brush != null) drawText(it, brush = brush) else drawText(it) }
+            },
         measurePolicy = policy,
     )
 }
