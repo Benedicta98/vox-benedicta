@@ -44,7 +44,19 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.voxbenedicta.repertoire.LocalAppContainer
 import hu.voxbenedicta.repertoire.R
+import hu.voxbenedicta.repertoire.domain.engage.Collections
+import hu.voxbenedicta.repertoire.domain.engage.Rarity
 import hu.voxbenedicta.repertoire.domain.model.Piece
+import hu.voxbenedicta.repertoire.ui.cards.LegendaryCard
+import hu.voxbenedicta.repertoire.ui.cards.cardSpec
+import hu.voxbenedicta.repertoire.ui.components.LayeredCard
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.ViewAgenda
 import hu.voxbenedicta.repertoire.domain.model.PieceCategory
 import hu.voxbenedicta.repertoire.navigation.Navigator
 import hu.voxbenedicta.repertoire.ui.components.EmptyState
@@ -76,6 +88,9 @@ fun RepertoireScreen(navigator: Navigator) {
     var query by rememberSaveable { mutableStateOf("") }
     var searching by rememberSaveable { mutableStateOf(false) }
     var sortMenu by remember { mutableStateOf(false) }
+    var gallery by rememberSaveable { mutableStateOf(true) }
+    val performed by container.engage.performedPieces.collectAsStateWithLifecycle(emptySet())
+    val bridging = overview.settings.bridgingEnabled
 
     val visible = remember(overview.pieces, filter, sort, query) {
         overview.pieces
@@ -118,6 +133,11 @@ fun RepertoireScreen(navigator: Navigator) {
                     eyebrow = overview.pieces.count { !it.archived }.let { n -> pluralStringResource(R.plurals.pieces_count, n, n) },
                 ) {
                     IconCircleButton(Icons.Rounded.Public, stringResource(R.string.world_title), { navigator.world() }, modifier = androidx.compose.ui.Modifier.testTag("open_world"))
+                    IconCircleButton(
+                        if (gallery) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
+                        stringResource(if (gallery) R.string.repertoire_view_list else R.string.repertoire_view_cards),
+                        { gallery = !gallery }, modifier = Modifier.testTag("toggle_gallery"),
+                    )
                     IconCircleButton(Icons.Rounded.Search, stringResource(R.string.action_search), { searching = !searching })
                     Box {
                         IconCircleButton(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.action_sort), { sortMenu = true })
@@ -160,6 +180,7 @@ fun RepertoireScreen(navigator: Navigator) {
                     item { RtChip(stringResource(R.string.archived), filter == ARCHIVED, { filter = ARCHIVED }, color = c.textTertiary, icon = Icons.Rounded.Inventory2) }
                 }
             }
+            item { DiscoverBanner(Modifier.padding(horizontal = 16.dp)) { navigator.musicDiscovery() } }
             if (visible.isEmpty()) {
                 item {
                     EmptyState(
@@ -180,13 +201,24 @@ fun RepertoireScreen(navigator: Navigator) {
                         )
                     }
                 }
-                items(pieces, key = { it.id }) { piece ->
+                if (gallery) {
+                    items(pieces.chunked(2), key = { row -> "g" + row.joinToString { it.id.toString() } }) { row ->
+                        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            row.forEach { piece ->
+                                GalleryCard(piece, Collections.cardRarity(piece, piece.id in performed, bridging), Modifier.weight(1f),
+                                    onOpen = { navigator.openPiece(piece.id) }, onPractice = { navigator.openPiece(piece.id, practice = true) })
+                            }
+                            if (row.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                } else items(pieces, key = { it.id }) { piece ->
                     PieceCard(
                         piece = piece,
                         onOpen = { navigator.openPiece(piece.id) },
                         onPractice = { navigator.openPiece(piece.id, practice = true) },
                         showCategory = cat == null,
                         modifier = Modifier.padding(horizontal = 16.dp),
+                        rarity = Collections.cardRarity(piece, piece.id in performed, bridging),
                     )
                 }
             }
@@ -202,3 +234,36 @@ fun RepertoireScreen(navigator: Navigator) {
 }
 
 private const val ARCHIVED = "ARCHIVED"
+
+/** A piece as its legendary card, with its progress and a practice medallion under it. */
+@Composable
+private fun GalleryCard(piece: Piece, rarity: Rarity?, modifier: Modifier = Modifier, onOpen: () -> Unit, onPractice: () -> Unit) {
+    val c = Rt.colors
+    Column(modifier) {
+        LegendaryCard(piece.cardSpec(), rarity, fillWidth = true, onClick = onOpen)
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp, start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("${piece.stats.learnedPercent}%", style = MaterialTheme.typography.titleSmall, color = if (piece.stats.isFullyLearned) c.stateStable else c.gold)
+                Text(stringResource(R.string.bars_of_total, piece.stats.learned, piece.stats.totalBars), style = MaterialTheme.typography.labelSmall, color = c.textTertiary, maxLines = 1)
+            }
+            IconCircleButton(Icons.Rounded.PlayArrow, stringResource(R.string.action_practice), onPractice, size = 38.dp, tint = c.gold)
+        }
+    }
+}
+
+/** The way to Music Discovery: IMSLP scores and personal recommendations. */
+@Composable
+private fun DiscoverBanner(modifier: Modifier = Modifier, onOpen: () -> Unit) {
+    val c = Rt.colors
+    LayeredCard(modifier.fillMaxWidth(), accent = c.teal, onClick = onOpen, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(RtIcons.Compass, null, tint = c.teal, modifier = Modifier.size(30.dp))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.discover_works_title), style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
+                Text(stringResource(R.string.discover_works_text), style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
+            }
+            Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = c.textTertiary, modifier = Modifier.size(18.dp))
+        }
+    }
+}
