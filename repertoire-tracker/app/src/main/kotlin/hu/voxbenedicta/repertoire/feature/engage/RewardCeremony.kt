@@ -582,10 +582,8 @@ private fun TrophyBeat(a: Achievement, t: Float, modifier: Modifier) {
     val c = Rt.colors
     val glow = rarityGlow(a.rarity, c, t * 0.5f)
     BeatColumn(modifier) {
-        Text(
-            stringResource(R.string.achievement_unlocked).uppercase() + "  ·  " + stringResource(a.rarity.labelRes).uppercase(),
-            style = EyebrowStyle, color = glow, textAlign = TextAlign.Center,
-        )
+        Text(stringResource(R.string.achievement_unlocked).uppercase(), style = EyebrowStyle, color = c.textSecondary, textAlign = TextAlign.Center)
+        Text(stringResource(a.rarity.labelRes).uppercase(), style = EyebrowStyle.copy(fontSize = 13.sp), color = glow, textAlign = TextAlign.Center)
         Spacer(Modifier.height(4.dp))
         TrophyPedestal(a, size = 230.dp, reveal = span(t, 0f, 0.9f))
         FitText(stringResource(a.titleRes), MonumentalStyle.copy(fontSize = 24.sp, lineHeight = 30.sp), c.textPrimary, Modifier.fade(t, 0.6f, 0.85f), maxLines = 2, textAlign = TextAlign.Center)

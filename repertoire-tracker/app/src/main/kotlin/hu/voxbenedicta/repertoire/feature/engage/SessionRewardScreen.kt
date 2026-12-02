@@ -340,7 +340,7 @@ private fun XpAndLevel(r: SessionReport) {
     LayeredCard(Modifier.fillMaxWidth(), accent = c.gold) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "+${animatedInt(r.xp, 1200)} XP",
+                if (r.xp > 0) "+${animatedInt(r.xp, 1200)} XP" else stringResource(R.string.level_n, r.levelAfter.level),
                 style = NumeralStyle.copy(fontSize = 30.sp, lineHeight = 36.sp, brush = Brush.verticalGradient(LocalWorld.current.let { if (c.isDark) it.metal else it.metalLight })),
                 modifier = Modifier.weight(1f),
             )
@@ -407,10 +407,8 @@ private fun ConstellationPanel(p: Piece, d: PieceSessionDelta, bridging: Boolean
             Text(stringResource(R.string.reward_after), style = MaterialTheme.typography.labelMedium, color = c.textSecondary)
             BarStrip(p.progress, before, maxHeight = 60.dp)
             Spacer(Modifier.height(6.dp))
-            Text(
-                stringResource(R.string.reward_learned_change, d.learnedBefore, d.learnedAfter) + "   ·   " + stringResource(R.string.reward_stable_change, d.stableBefore, d.stableAfter),
-                style = MaterialTheme.typography.labelLarge, color = c.textPrimary,
-            )
+            Text(stringResource(R.string.reward_learned_change, d.learnedBefore, d.learnedAfter), style = MaterialTheme.typography.labelLarge, color = c.stateLearned)
+            Text(stringResource(R.string.reward_stable_change, d.stableBefore, d.stableAfter), style = MaterialTheme.typography.labelLarge, color = c.stateStable)
         }
     }
 }

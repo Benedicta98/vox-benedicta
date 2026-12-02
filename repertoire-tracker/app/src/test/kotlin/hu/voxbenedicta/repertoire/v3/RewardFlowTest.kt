@@ -172,7 +172,7 @@ class RewardFlowTest {
     @Test fun stageXp() = stage("02_xp", { b -> b.indexOf(RewardBeat.Xp) }, 0.55f)
     @Test fun stageStars() = stage("03_stars_igniting", { b -> b.indexOfFirst { it is RewardBeat.Stars } }, 0.5f)
     @Test fun stageStarsDone() = stage("03b_stars_done", { b -> b.indexOfFirst { it is RewardBeat.Stars } }, 1f)
-    @Test fun stageCompare() = stage("04_compare", { b -> b.indexOfFirst { it is RewardBeat.Compare } }, 0.45f)
+    @Test fun stageCompare() = stage("04_before_after", { b -> b.indexOfFirst { it is RewardBeat.Compare } }, 0.45f)
     @Test fun stageCard() = stage("05_card", { b -> b.indexOfFirst { it is RewardBeat.Card } }, 0.9f)
     @Test fun stageLevel() = stage("06_level_forming", { b -> b.indexOf(RewardBeat.Level) }, 0.6f)
     @Test fun stageLevelDone() = stage("06b_level", { b -> b.indexOf(RewardBeat.Level) }, 1f)
@@ -185,7 +185,7 @@ class RewardFlowTest {
 
     @Test
     @Config(qualifiers = "hu-w360dp-h780dp-xxhdpi")
-    fun stageCompareHu() = stage("hu_04_compare", { b -> b.indexOfFirst { it is RewardBeat.Compare } }, 1f)
+    fun stageCompareHu() = stage("hu_04_before_after", { b -> b.indexOfFirst { it is RewardBeat.Compare } }, 1f)
 
     // ── The summary (the whole reward at once: Calm mode) ──
 
@@ -221,14 +221,14 @@ class RewardFlowTest {
         content(cinematic) { SessionRewardScreen(it) }
         rule.mainClock.advanceTimeBy(400)
         rule.onNodeWithTag("reward_ceremony").assertExists()
-        rule.onNodeWithTag("beat_gather").assertExists()
+        rule.onNodeWithTag("beat_gather", useUnmergedTree = true).assertExists()
         // On its own the opening gives way to the XP stage.
         rule.mainClock.advanceTimeBy(2600)
-        rule.onNodeWithTag("beat_xp").assertExists()
+        rule.onNodeWithTag("beat_xp", useUnmergedTree = true).assertExists()
         // Tap: the next stage.
         rule.onNodeWithTag("reward_ceremony").performClick()
         rule.mainClock.advanceTimeBy(700)
-        rule.onNodeWithTag("beat_stars").assertExists()
+        rule.onNodeWithTag("beat_stars", useUnmergedTree = true).assertExists()
         rule.mainClock.advanceTimeBy(1200)
         shot("20_live_stars")
         // Skip: straight to the summary, which keeps every action.

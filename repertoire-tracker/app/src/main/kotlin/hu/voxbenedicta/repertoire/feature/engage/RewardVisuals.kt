@@ -68,11 +68,11 @@ internal fun constellationGroups(totalBars: Int, seed: Int, maxStars: Int = 30):
     val turns = 1.05f + rnd.nextFloat() * 0.35f
     return List(n) { k ->
         val t = if (n == 1) 0.5f else k / (n - 1f)
-        val r = 0.1f + 0.36f * sqrt(t)
+        val r = 0.12f + 0.4f * sqrt(t)
         val a = phase + t * TAU * turns
         val jx = (rnd.nextFloat() - 0.5f) * 0.06f
         val jy = (rnd.nextFloat() - 0.5f) * 0.06f
-        StarGroup(k * per until min(totalBars, (k + 1) * per), 0.5f + r * cos(a) + jx, 0.5f + r * sin(a) * 0.82f + jy)
+        StarGroup(k * per until min(totalBars, (k + 1) * per), 0.5f + r * cos(a) + jx, 0.5f + r * sin(a) * 0.9f + jy)
     }
 }
 
@@ -96,7 +96,7 @@ private fun groupColor(c: RtColors, p: PieceProgress, g: IntRange): Pair<Color, 
         else -> c.textTertiary
     }
     // Brightness 0.25 (dark sky) … 1 (fully learned).
-    return color to (0.25f + 0.75f * max(lf, if (started > 0) 0.15f else 0f))
+    return color to (0.3f + 0.7f * max(lf, if (started > 0) 0.15f else 0f))
 }
 
 /**
