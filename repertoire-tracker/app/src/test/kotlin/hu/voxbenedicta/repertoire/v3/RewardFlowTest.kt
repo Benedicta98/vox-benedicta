@@ -26,14 +26,11 @@ import hu.voxbenedicta.repertoire.domain.model.SessionMode
 import hu.voxbenedicta.repertoire.domain.settings.AppSettings
 import hu.voxbenedicta.repertoire.domain.xp.LevelSystem
 import hu.voxbenedicta.repertoire.feature.engage.CeremonyStill
-import hu.voxbenedicta.repertoire.feature.engage.FlowScreen
 import hu.voxbenedicta.repertoire.feature.engage.RewardBeat
 import hu.voxbenedicta.repertoire.feature.engage.SessionRewardScreen
 import hu.voxbenedicta.repertoire.feature.engage.rewardBeats
 import hu.voxbenedicta.repertoire.feature.engage.xpBarAt
 import hu.voxbenedicta.repertoire.feature.home.DemoData
-import hu.voxbenedicta.repertoire.feature.practice.InterleaveSetupScreen
-import hu.voxbenedicta.repertoire.feature.practice.PracticeScreen
 import hu.voxbenedicta.repertoire.navigation.Navigator
 import hu.voxbenedicta.repertoire.ui.cosmos.CosmosBackdrop
 import hu.voxbenedicta.repertoire.ui.theme.RepertoireTheme
@@ -48,7 +45,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** 3.0 cinematic reward, calm Flow and the practice hall: stills of every stage, calm mode, smoke tests. */
+/** 3.0 cinematic reward: stills of every stage, calm mode, smoke tests (Flow and the practice hall: [PracticeFlowTest]). */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "en-w360dp-h780dp-xxhdpi")
@@ -251,56 +248,5 @@ class RewardFlowTest {
         rule.onNodeWithTag("reward_ceremony").assertDoesNotExist()
         rule.onNodeWithTag("reward").assertExists()
         shot("14_summary_calm")
-    }
-
-    // ── Flow and the practice hall ──
-
-    private fun flow(name: String) {
-        seed(still)
-        runBlocking { container.startPractice(2, SessionMode.FLOW, SessionOrigin.SELF, 70..73) }
-        content(still) { FlowScreen(2, 70..73, SessionOrigin.SELF, it) }
-        pump()
-        shot(name)
-    }
-
-    @Test fun flowDark() = flow("30_flow")
-
-    @Test
-    @Config(qualifiers = "hu-w360dp-h780dp-xxhdpi")
-    fun flowHu() = flow("hu_30_flow")
-
-    @Test
-    fun flowLight() {
-        val light = still.copy(themeMode = hu.voxbenedicta.repertoire.domain.settings.ThemeMode.LIGHT)
-        seed(light)
-        runBlocking { container.startPractice(2, SessionMode.FLOW, SessionOrigin.SELF, 70..73) }
-        content(light) { FlowScreen(2, 70..73, SessionOrigin.SELF, it) }
-        pump()
-        shot("31_flow_light")
-    }
-
-    @Test
-    fun practiceHall() {
-        seed(still)
-        content(still) { PracticeScreen(it) }
-        pump()
-        shot("40_practice")
-    }
-
-    @Test
-    @Config(qualifiers = "hu-w360dp-h780dp-xxhdpi")
-    fun practiceHallHu() {
-        seed(still)
-        content(still) { PracticeScreen(it) }
-        pump()
-        shot("hu_40_practice")
-    }
-
-    @Test
-    fun interleaveSetup() {
-        seed(still)
-        content(still) { InterleaveSetupScreen(it) }
-        pump()
-        shot("41_interleave_setup")
     }
 }
