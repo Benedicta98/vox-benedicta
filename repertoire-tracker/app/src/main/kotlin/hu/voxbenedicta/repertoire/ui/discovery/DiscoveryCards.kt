@@ -1,5 +1,6 @@
 package hu.voxbenedicta.repertoire.ui.discovery
 
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -21,8 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -209,8 +208,8 @@ fun DiscoveryWorkCard(
                 work.era?.let { ArtTag(stringResource(it.discoveryLabel), era) }
                 Spacer(Modifier.weight(1f))
                 when {
-                    inRepertoire -> SealBadge(Icons.Rounded.Check, c.teal)
-                    state == DiscoveryAction.LIKED -> SealBadge(Icons.Rounded.Favorite, Color(0xFFF4A3C8))
+                    inRepertoire -> SealBadge(RtIcons.Check, c.teal)
+                    state == DiscoveryAction.LIKED -> SealBadge(RtIcons.HeartFilled, Color(0xFFF4A3C8))
                     else -> ArtTag(stringResource(work.popularity.label), work.popularity.artColor())
                 }
             }
@@ -267,7 +266,7 @@ fun DiscoveryWorkRow(
     ) {
         Box(Modifier.size(64.dp, 76.dp).clip(RelicShape(8.dp))) {
             EraArt(work.era, work.artSeed, Modifier.fillMaxSize())
-            if (inRepertoire) Box(Modifier.align(Alignment.TopEnd).padding(3.dp)) { SealBadge(Icons.Rounded.Check, c.teal) }
+            if (inRepertoire) Box(Modifier.align(Alignment.TopEnd).padding(3.dp)) { SealBadge(RtIcons.Check, c.teal) }
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

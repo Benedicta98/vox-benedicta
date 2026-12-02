@@ -1,5 +1,6 @@
 package hu.voxbenedicta.repertoire.feature.worlds
 
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -20,8 +21,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -172,9 +171,9 @@ private fun WorldPanel(world: WorldStyle, focused: Boolean, active: Boolean, unl
                             }
                         }
                         when {
-                            active -> Pill(stringResource(R.string.world_active), colors.gold, icon = Icons.Rounded.Check)
+                            active -> Pill(stringResource(R.string.world_active), colors.gold, icon = RtIcons.Check)
                             unlocked -> GlowButton(stringResource(R.string.world_enter), onClick = onEnter, color = colors.gold, compact = true)
-                            else -> Icon(Icons.Rounded.Lock, null, tint = colors.textSecondary, modifier = Modifier.size(20.dp))
+                            else -> Icon(RtIcons.Lock, null, tint = colors.textSecondary, modifier = Modifier.size(20.dp))
                         }
                     }
                     if (!unlocked) {

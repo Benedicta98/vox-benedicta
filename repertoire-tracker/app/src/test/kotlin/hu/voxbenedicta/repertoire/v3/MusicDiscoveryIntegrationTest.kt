@@ -1,7 +1,12 @@
 package hu.voxbenedicta.repertoire.v3
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -12,6 +17,8 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -308,5 +315,48 @@ class MusicDiscoveryIntegrationTest {
         settle()
         shot("07_detail_transcription_scrolled")
         assertNotNull(rec.work.transcription)
+    }
+
+    // ---- entry points --------------------------------------------------------------------------
+
+    /** Home portal, Repertoire banner, Settings section and the practice-ideas card all reach Music Discovery. */
+    @Test fun entryPointsOpenMusicDiscovery() {
+        seed()
+        var screen by androidx.compose.runtime.mutableStateOf(0)
+        val screens: List<@androidx.compose.runtime.Composable (Navigator) -> Unit> = listOf(
+            { hu.voxbenedicta.repertoire.feature.home.HomeScreen(it) },
+            { hu.voxbenedicta.repertoire.feature.repertoire.RepertoireScreen(it) },
+            { hu.voxbenedicta.repertoire.feature.settings.SettingsScreen(it) },
+            { hu.voxbenedicta.repertoire.feature.engage.DiscoveryScreen(it) },
+        )
+        rule.setContent {
+            val s by container.settings.settings.collectAsStateWithLifecycle()
+            RepertoireTheme(s) {
+                CompositionLocalProvider(LocalAppContainer provides container) {
+                    androidx.compose.runtime.key(screen) {
+                        val nav = rememberNavController()
+                        NavHost(nav, "start") {
+                            composable("start") { GameBackground { screens[screen](Navigator(nav)) } }
+                            composable(
+                                hu.voxbenedicta.repertoire.navigation.Routes.MUSIC_DISCOVERY,
+                                arguments = listOf(androidx.navigation.navArgument("shelf") { type = androidx.navigation.NavType.StringType; defaultValue = "" }),
+                            ) { Box(Modifier.fillMaxSize().testTag("md_reached")) }
+                        }
+                    }
+                }
+            }
+        }
+        val entries = listOf("portal_discovery", "repertoire_music_discovery", "settings_music_discovery", "ideas_music_discovery")
+        entries.forEachIndexed { i, tag ->
+            screen = i
+            rule.mainClock.advanceTimeBy(1500)
+            settle()
+            rule.onAllNodes(androidx.compose.ui.test.hasScrollToNodeAction())[0].performScrollToNode(hasTestTag(tag))
+            settle()
+            rule.onNodeWithTag(tag).performClick()
+            rule.mainClock.advanceTimeBy(1500)
+            settle()
+            rule.onNodeWithTag("md_reached").assertExists("$tag did not open Music Discovery")
+        }
     }
 }

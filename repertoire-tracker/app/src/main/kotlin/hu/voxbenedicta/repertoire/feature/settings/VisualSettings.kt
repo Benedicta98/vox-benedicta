@@ -237,6 +237,6 @@ internal fun MusicDiscoveryContent(
             modifier = Modifier.testTag("discovery_level"),
         )
     }
-    GhostButton(stringResource(R.string.action_open_music_discovery), onClick = onOpen, icon = RtIcons.Compass, compact = true, color = c.teal)
+    GhostButton(stringResource(R.string.action_open_music_discovery), onClick = onOpen, icon = RtIcons.Compass, compact = true, color = c.teal, modifier = Modifier.testTag("settings_music_discovery"))
     Text(stringResource(R.string.about_imslp), style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
 }

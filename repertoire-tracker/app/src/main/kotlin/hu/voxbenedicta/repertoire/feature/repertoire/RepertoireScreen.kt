@@ -17,11 +17,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -55,7 +52,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.ViewAgenda
 import hu.voxbenedicta.repertoire.domain.model.PieceCategory
 import hu.voxbenedicta.repertoire.navigation.Navigator
@@ -138,7 +134,7 @@ fun RepertoireScreen(navigator: Navigator) {
                         stringResource(if (gallery) R.string.repertoire_view_list else R.string.repertoire_view_cards),
                         { gallery = !gallery }, modifier = Modifier.testTag("toggle_gallery"),
                     )
-                    IconCircleButton(Icons.Rounded.Search, stringResource(R.string.action_search), { searching = !searching })
+                    IconCircleButton(RtIcons.Search, stringResource(R.string.action_search), { searching = !searching })
                     Box {
                         IconCircleButton(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.action_sort), { sortMenu = true })
                         DropdownMenu(sortMenu, onDismissRequest = { sortMenu = false }) {
@@ -158,10 +154,10 @@ fun RepertoireScreen(navigator: Navigator) {
                         value = query,
                         onValueChange = { query = it },
                         placeholder = { Text(stringResource(R.string.search_hint)) },
-                        leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                        leadingIcon = { Icon(RtIcons.Search, null) },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
-                                IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, stringResource(R.string.action_clear)) }
+                                IconButton(onClick = { query = "" }) { Icon(RtIcons.Close, stringResource(R.string.action_clear)) }
                             }
                         },
                         singleLine = true,
@@ -228,7 +224,7 @@ fun RepertoireScreen(navigator: Navigator) {
                 .align(if (Rt.prefs.leftHanded) Alignment.BottomStart else Alignment.BottomEnd)
                 .padding(20.dp),
         ) {
-            GlowButton(stringResource(R.string.action_new_piece), onClick = { navigator.editPiece(null) }, icon = Icons.Rounded.Add)
+            GlowButton(stringResource(R.string.action_new_piece), onClick = { navigator.editPiece(null) }, icon = RtIcons.Add)
         }
     }
 }
@@ -246,7 +242,7 @@ private fun GalleryCard(piece: Piece, rarity: Rarity?, modifier: Modifier = Modi
                 Text("${piece.stats.learnedPercent}%", style = MaterialTheme.typography.titleSmall, color = if (piece.stats.isFullyLearned) c.stateStable else c.gold)
                 Text(stringResource(R.string.bars_of_total, piece.stats.learned, piece.stats.totalBars), style = MaterialTheme.typography.labelSmall, color = c.textTertiary, maxLines = 1)
             }
-            IconCircleButton(Icons.Rounded.PlayArrow, stringResource(R.string.action_practice), onPractice, size = 38.dp, tint = c.gold)
+            IconCircleButton(RtIcons.Play, stringResource(R.string.action_practice), onPractice, size = 38.dp, tint = c.gold)
         }
     }
 }
@@ -255,7 +251,7 @@ private fun GalleryCard(piece: Piece, rarity: Rarity?, modifier: Modifier = Modi
 @Composable
 private fun DiscoverBanner(modifier: Modifier = Modifier, onOpen: () -> Unit) {
     val c = Rt.colors
-    LayeredCard(modifier.fillMaxWidth(), accent = c.teal, onClick = onOpen, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
+    LayeredCard(modifier.fillMaxWidth().testTag("repertoire_music_discovery"), accent = c.teal, onClick = onOpen, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(RtIcons.Compass, null, tint = c.teal, modifier = Modifier.size(30.dp))
             Spacer(Modifier.width(12.dp))

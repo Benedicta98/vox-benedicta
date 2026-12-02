@@ -7,9 +7,10 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -225,42 +226,55 @@ fun XpBar(fraction: Float, modifier: Modifier = Modifier, height: Dp = 10.dp) {
     val clock = LocalCosmicClock.current
     val f = animatedFraction(fraction, 1200)
     val metal = if (dark) world.metal else world.metal.map { lerp(it, Color.Black, 0.18f) }
-    Canvas(modifier.fillMaxWidth().height(height + 4.dp)) {
-        val pad = 2.dp.toPx()
-        val top = pad
-        val bottom = size.height - pad
-        val h = bottom - top
-        val channel = crestBar(0f, top, size.width, bottom)
-        drawPath(channel, Brush.verticalGradient(listOf(lerp(c.backgroundDeep, Color.Black, 0.3f).copy(alpha = 0.85f), c.surfaceHighest.copy(alpha = 0.9f)), top, bottom))
-        // Engraved ticks every tenth.
-        for (i in 1 until 10) {
-            val x = size.width * i / 10f
-            drawLine(metal[1].copy(alpha = 0.16f), Offset(x, top + h * 0.25f), Offset(x, bottom - h * 0.25f), strokeWidth = 1.dp.toPx())
-        }
-        if (f > 0f) {
+    // Geometry and brushes are cached; only the flowing light and the gem's pulse follow the clock.
+    Spacer(
+        modifier.fillMaxWidth().height(height + 4.dp).drawWithCache {
+            val pad = 2.dp.toPx()
+            val top = pad
+            val bottom = size.height - pad
+            val h = bottom - top
+            val channel = crestBar(0f, top, size.width, bottom)
+            val channelBrush = Brush.verticalGradient(listOf(lerp(c.backgroundDeep, Color.Black, 0.3f).copy(alpha = 0.85f), c.surfaceHighest.copy(alpha = 0.9f)), top, bottom)
+            val tickColor = metal[1].copy(alpha = 0.16f)
+            val tickWidth = 1.dp.toPx()
             val w = (size.width * f).coerceAtLeast(h * 1.4f)
             val fill = crestBar(0f, top, w, bottom)
-            drawPath(fill, Brush.horizontalGradient(listOf(metal[2], metal[1], lerp(metal[0], metal[1], 0.4f)), 0f, w))
-            drawPath(fill, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.Transparent, Color.Black.copy(alpha = 0.15f)), top, bottom))
-            if (motion) {
-                // Light flowing toward the head of the bar.
-                val t = clock.time.value
-                val k = (t % 3.2f) / 3.2f
-                val x = -w * 0.25f + k * w * 1.5f
-                clipPath(fill) {
-                    drawRect(
-                        Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.5f), Color.Transparent), x - h * 3, x + h * 3),
-                        Offset(0f, top), Size(w, h),
-                    )
-                }
-            }
+            val fillBrush = Brush.horizontalGradient(listOf(metal[2], metal[1], lerp(metal[0], metal[1], 0.4f)), 0f, w)
+            val shadeBrush = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.Transparent, Color.Black.copy(alpha = 0.15f)), top, bottom)
             val head = Offset(w - h * 0.55f, top + h / 2)
-            val pulse = if (motion) 0.75f + 0.25f * sin(clock.time.value * 2.4f) else 0.9f
-            drawCircle(Brush.radialGradient(listOf(metal[0].copy(alpha = 0.55f * pulse * c.glow + 0.1f), Color.Transparent), head, h * 1.6f), h * 1.6f, head)
-            drawPath(Path().apply { moveTo(head.x, head.y - h * 0.62f); lineTo(head.x + h * 0.42f, head.y); lineTo(head.x, head.y + h * 0.62f); lineTo(head.x - h * 0.42f, head.y); close() }, Color.White.copy(alpha = 0.92f))
-        }
-        drawPath(channel, Brush.verticalGradient(listOf(metal[0].copy(alpha = 0.7f), metal[2].copy(alpha = 0.55f)), top, bottom), style = Stroke(1.dp.toPx()))
-    }
+            val gem = Path().apply { moveTo(head.x, head.y - h * 0.62f); lineTo(head.x + h * 0.42f, head.y); lineTo(head.x, head.y + h * 0.62f); lineTo(head.x - h * 0.42f, head.y); close() }
+            val rimBrush = Brush.verticalGradient(listOf(metal[0].copy(alpha = 0.7f), metal[2].copy(alpha = 0.55f)), top, bottom)
+            val rim = Stroke(1.dp.toPx())
+            val flowSize = Size(w, h)
+            onDrawBehind {
+                drawPath(channel, channelBrush)
+                // Engraved ticks every tenth.
+                for (i in 1 until 10) {
+                    val x = size.width * i / 10f
+                    drawLine(tickColor, Offset(x, top + h * 0.25f), Offset(x, bottom - h * 0.25f), strokeWidth = tickWidth)
+                }
+                if (f > 0f) {
+                    drawPath(fill, fillBrush)
+                    drawPath(fill, shadeBrush)
+                    if (motion) {
+                        // Light flowing toward the head of the bar.
+                        val k = (clock.time.value % 3.2f) / 3.2f
+                        val x = -w * 0.25f + k * w * 1.5f
+                        clipPath(fill) {
+                            drawRect(
+                                Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.5f), Color.Transparent), x - h * 3, x + h * 3),
+                                Offset(0f, top), flowSize,
+                            )
+                        }
+                    }
+                    val pulse = if (motion) 0.75f + 0.25f * sin(clock.time.value * 2.4f) else 0.9f
+                    drawCircle(Brush.radialGradient(listOf(metal[0].copy(alpha = 0.55f * pulse * c.glow + 0.1f), Color.Transparent), head, h * 1.6f), h * 1.6f, head)
+                    drawPath(gem, Color.White.copy(alpha = 0.92f))
+                }
+                drawPath(channel, rimBrush, style = rim)
+            }
+        },
+    )
 }
 
 /**

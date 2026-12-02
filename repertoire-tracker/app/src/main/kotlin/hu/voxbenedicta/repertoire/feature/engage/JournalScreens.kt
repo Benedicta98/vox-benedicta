@@ -1,5 +1,6 @@
 package hu.voxbenedicta.repertoire.feature.engage
 
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
@@ -20,11 +21,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -134,7 +132,7 @@ fun JournalScreen(pieceId: Long, navigator: Navigator) {
                             container.engage.saveJournal(PieceJournal(pieceId, why.orEmpty(), love.orEmpty(), feel.orEmpty()))
                             saved = true
                         }
-                    }, icon = Icons.Rounded.Check, compact = true)
+                    }, icon = RtIcons.Check, compact = true)
                     if (saved) {
                         Spacer(Modifier.width(10.dp))
                         Text(stringResource(R.string.journal_saved), style = MaterialTheme.typography.labelMedium, color = c.stateStable)
@@ -145,7 +143,7 @@ fun JournalScreen(pieceId: Long, navigator: Navigator) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 hu.voxbenedicta.repertoire.ui.charts.EngravedHeading(stringResource(R.string.journal_notes), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.copy(fontFamily = hu.voxbenedicta.repertoire.ui.theme.Cinzel))
-                GhostButton(stringResource(R.string.journal_add_note), onClick = { noteOpen = true }, icon = Icons.Rounded.Add, compact = true)
+                GhostButton(stringResource(R.string.journal_add_note), onClick = { noteOpen = true }, icon = RtIcons.Add, compact = true)
             }
         }
         if (notes.isEmpty()) item { Text(stringResource(R.string.journal_notes_empty), style = MaterialTheme.typography.bodySmall, color = c.textTertiary) }
@@ -153,7 +151,7 @@ fun JournalScreen(pieceId: Long, navigator: Navigator) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 hu.voxbenedicta.repertoire.ui.charts.EngravedHeading(stringResource(R.string.journal_experiences), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.copy(fontFamily = hu.voxbenedicta.repertoire.ui.theme.Cinzel))
-                GhostButton(stringResource(R.string.experience_add), onClick = { editing = newExperience(container, pieceId) }, icon = Icons.Rounded.Add, compact = true)
+                GhostButton(stringResource(R.string.experience_add), onClick = { editing = newExperience(container, pieceId) }, icon = RtIcons.Add, compact = true)
             }
         }
         if (exps.isEmpty()) item { Text(stringResource(R.string.journal_experiences_empty), style = MaterialTheme.typography.bodySmall, color = c.textTertiary) }
@@ -181,7 +179,7 @@ fun ReflectionRow(r: Reflection, onDelete: (() -> Unit)?) {
             Icon(hu.voxbenedicta.repertoire.ui.cosmos.RtIcons.Quill, null, tint = c.gold.copy(alpha = 0.8f), modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             Text(formatDateMillis(r.timestamp), style = MaterialTheme.typography.labelMedium.copy(fontFamily = hu.voxbenedicta.repertoire.ui.theme.Cinzel), color = c.textSecondary, modifier = Modifier.weight(1f))
-            if (r.memorable) Icon(Icons.Rounded.Star, stringResource(R.string.reflection_memorable), tint = c.gold, modifier = Modifier.size(18.dp))
+            if (r.memorable) Icon(RtIcons.Star, stringResource(R.string.reflection_memorable), tint = c.gold, modifier = Modifier.size(18.dp))
             if (onDelete != null) IconCircleButton(Icons.Rounded.Delete, stringResource(R.string.action_delete), onDelete, size = 32.dp, filled = false, tint = c.textTertiary)
         }
         if (r.tags.isNotEmpty()) {
@@ -343,7 +341,7 @@ fun ExperiencesScreen(navigator: Navigator) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { DetailTopBar(stringResource(R.string.experiences_title), onBack = { navigator.back() }, subtitle = stringResource(R.string.experiences_eyebrow), modifier = Modifier.bleedHorizontal(16.dp)) }
         item { Text(stringResource(R.string.experiences_text), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary) }
-        item { GlowButton(stringResource(R.string.experience_add), onClick = { editing = newExperience(container, null) }, icon = Icons.Rounded.Add, color = c.violet, modifier = Modifier.fillMaxWidth()) }
+        item { GlowButton(stringResource(R.string.experience_add), onClick = { editing = newExperience(container, null) }, icon = RtIcons.Add, color = c.violet, modifier = Modifier.fillMaxWidth()) }
         if (experiences.isEmpty()) {
             item { EmptyState(Icons.Rounded.Groups, stringResource(R.string.experiences_empty_title), stringResource(R.string.experiences_empty_text)) }
         }

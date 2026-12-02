@@ -1,5 +1,6 @@
 package hu.voxbenedicta.repertoire.feature.cards
 
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -18,8 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -92,7 +91,7 @@ fun CardDetailScreen(navigator: Navigator, pieceId: Long) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
         DetailTopBar(
             piece.title, onBack = { navigator.back() }, subtitle = rarityLabel,
-            actions = { IconCircleButton(Icons.Rounded.Share, stringResource(R.string.share_card), { ShareCard.share(context, piece, rarity) }) },
+            actions = { IconCircleButton(RtIcons.Share, stringResource(R.string.share_card), { ShareCard.share(context, piece, rarity) }) },
         )
         BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
             val w = minOf(maxWidth * 0.8f, 300.dp)
@@ -125,7 +124,7 @@ fun CardDetailScreen(navigator: Navigator, pieceId: Long) {
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            GlowButton(stringResource(R.string.card_open_piece), onClick = { navigator.openPiece(piece.id) }, icon = Icons.Rounded.PlayArrow)
+            GlowButton(stringResource(R.string.card_open_piece), onClick = { navigator.openPiece(piece.id) }, icon = RtIcons.Play)
             piece.sourceUrl?.let { url ->
                 GhostButton(stringResource(R.string.card_open_score), onClick = { runCatching { uri.openUri(url) } }, icon = Icons.AutoMirrored.Rounded.OpenInNew)
             }

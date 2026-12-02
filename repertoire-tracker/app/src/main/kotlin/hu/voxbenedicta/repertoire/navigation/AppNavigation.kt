@@ -108,6 +108,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.sp
 import hu.voxbenedicta.repertoire.ui.components.glowPulse
@@ -478,19 +479,23 @@ private fun NavItem(item: TopLevel, selected: Boolean, onClick: () -> Unit, modi
                         lineTo(inset + p, h - inset); lineTo(inset, h / 2); close()
                     }
                     val fill = Brush.verticalGradient(listOf(metal.copy(alpha = 0.34f), metal.copy(alpha = 0.08f)), inset, h - inset)
+                    // The little star above the plate (unit size, scaled by the pulse while drawing).
+                    val starCenter = Offset(w / 2, inset * 0.5f)
+                    val starR = 2.6.dp.toPx()
+                    val star = Path().apply {
+                        val s = starCenter
+                        val r = starR
+                        moveTo(s.x, s.y - r); quadraticTo(s.x, s.y, s.x + r, s.y); quadraticTo(s.x, s.y, s.x, s.y + r); quadraticTo(s.x, s.y, s.x - r, s.y); quadraticTo(s.x, s.y, s.x, s.y - r); close()
+                    }
+                    val rim = Stroke(1.dp.toPx())
                     onDrawBehind {
                         if (sel > 0.01f) {
                             val pulse = if (motion) 0.8f + 0.2f * kotlin.math.sin(clock.time.value * 1.6f) else 0.9f
                             drawCircle(Brush.radialGradient(listOf(metal.copy(alpha = (0.3f * c.glow + 0.08f) * sel * pulse), Color.Transparent), center, w * 0.62f), w * 0.62f, center)
                             drawPath(plate, fill, alpha = sel)
-                            drawPath(plate, metal, alpha = 0.85f * sel, style = Stroke(1.dp.toPx()))
-                            // The little star above the plate.
-                            val s = Offset(w / 2, inset * 0.5f)
-                            val r = 2.6.dp.toPx() * (0.85f + 0.15f * pulse)
-                            drawPath(
-                                Path().apply { moveTo(s.x, s.y - r); quadraticTo(s.x, s.y, s.x + r, s.y); quadraticTo(s.x, s.y, s.x, s.y + r); quadraticTo(s.x, s.y, s.x - r, s.y); quadraticTo(s.x, s.y, s.x, s.y - r); close() },
-                                Color.White.copy(alpha = 0.9f * sel),
-                            )
+                            drawPath(plate, metal, alpha = 0.85f * sel, style = rim)
+                            val k = 0.85f + 0.15f * pulse
+                            scale(k, k, starCenter) { drawPath(star, Color.White, alpha = 0.9f * sel) }
                         }
                     }
                 },

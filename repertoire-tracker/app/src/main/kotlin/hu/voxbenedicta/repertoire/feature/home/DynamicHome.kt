@@ -1,5 +1,6 @@
 package hu.voxbenedicta.repertoire.feature.home
 
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.background
@@ -21,13 +22,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Bolt
@@ -178,7 +174,7 @@ private fun RecCard(
             Spacer(Modifier.width(10.dp))
             FitText(stringResource(r.type.labelRes).uppercase(), EyebrowStyle, color, Modifier.weight(1f), maxLines = 2)
             IconCircleButton(Icons.Rounded.Info, stringResource(R.string.rec_why), onExplain, size = 34.dp, filled = false, tint = c.textTertiary)
-            IconCircleButton(Icons.Rounded.Close, stringResource(R.string.rec_not_now), onDismiss, size = 34.dp, filled = false, tint = c.textTertiary)
+            IconCircleButton(RtIcons.Close, stringResource(R.string.rec_not_now), onDismiss, size = 34.dp, filled = false, tint = c.textTertiary)
         }
         Spacer(Modifier.height(8.dp))
         FitText(p.composer, MaterialTheme.typography.labelMedium, c.gold, maxLines = 1)
@@ -200,7 +196,7 @@ private fun RecCard(
             Text(r.reasons.map { stringResource(it.labelRes) }.joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = c.textTertiary)
         }
         Spacer(Modifier.height(12.dp))
-        GlowButton(stringResource(R.string.rec_start), onClick = onStart, icon = Icons.Rounded.PlayArrow, color = color, modifier = Modifier.fillMaxWidth())
+        GlowButton(stringResource(R.string.rec_start), onClick = onStart, icon = RtIcons.Play, color = color, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -236,8 +232,8 @@ private fun ExplainSheet(r: Recommendation, onDismiss: () -> Unit, onSettings: (
 fun SurpriseRow(navigator: Navigator, modifier: Modifier = Modifier) {
     val c = Rt.colors
     AdaptiveRow(modifier.fillMaxWidth(), spacing = 10.dp) {
-        GlowButton(stringResource(R.string.surprise_me), onClick = { navigator.discovery(surprise = true) }, icon = Icons.Rounded.AutoAwesome, color = c.teal, modifier = Modifier.testTag("home_surprise"))
-        GhostButton(stringResource(R.string.discovery_title), onClick = { navigator.discovery() }, icon = Icons.Rounded.Explore)
+        GlowButton(stringResource(R.string.surprise_me), onClick = { navigator.discovery(surprise = true) }, icon = RtIcons.Sparkle, color = c.teal, modifier = Modifier.testTag("home_surprise"))
+        GhostButton(stringResource(R.string.discovery_title), onClick = { navigator.discovery() }, icon = RtIcons.Compass)
     }
 }
 
@@ -261,7 +257,7 @@ fun AnticipationCard(a: Anticipation, modifier: Modifier = Modifier, onTrophies:
         }
         a.nextUnlocks.firstOrNull()?.let { u ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Lock, null, tint = c.teal, modifier = Modifier.size(20.dp))
+                Icon(RtIcons.Lock, null, tint = c.teal, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(
                     if (u.requiredAchievement != null) stringResource(R.string.anticipation_unlock_ach, stringResource(u.labelRes), stringResource(u.requiredAchievement!!.titleRes))

@@ -204,6 +204,20 @@ object RtIcons {
         solid { star4(12f, 11.4f, 2.6f) }
     }
 
+    /** A solid heart — the "liked" / favourite state of [Heart]. */
+    val HeartFilled: ImageVector = icon("HeartFilled") {
+        solid {
+            moveTo(12f, 20.6f)
+            curveTo(4.8f, 16f, 2.2f, 12.4f, 2.2f, 8.8f)
+            curveTo(2.2f, 5.6f, 4.6f, 3.4f, 7.5f, 3.4f)
+            curveTo(9.4f, 3.4f, 11f, 4.4f, 12f, 5.9f)
+            curveTo(13f, 4.4f, 14.6f, 3.4f, 16.5f, 3.4f)
+            curveTo(19.4f, 3.4f, 21.8f, 5.6f, 21.8f, 8.8f)
+            curveTo(21.8f, 12.4f, 19.2f, 16f, 12f, 20.6f)
+            close()
+        }
+    }
+
     /** "Not for me": a dimmed star crossed out. */
     val Dismiss: ImageVector = icon("Dismiss") {
         line(1.5f) { ellipse(12f, 12f, 8.4f, 8.4f) }

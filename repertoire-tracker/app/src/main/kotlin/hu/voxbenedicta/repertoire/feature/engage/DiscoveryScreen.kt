@@ -1,5 +1,6 @@
 package hu.voxbenedicta.repertoire.feature.engage
 
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,10 +17,6 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -94,13 +91,13 @@ fun DiscoveryScreen(navigator: Navigator, surpriseOnOpen: Boolean = false) {
             )
         }
         if (overview.pieces.none { !it.archived }) {
-            item { EmptyState(Icons.Rounded.Explore, stringResource(R.string.discovery_empty_title), stringResource(R.string.discovery_empty_text), Modifier.padding(horizontal = 16.dp)) }
+            item { EmptyState(RtIcons.Compass, stringResource(R.string.discovery_empty_title), stringResource(R.string.discovery_empty_text), Modifier.padding(horizontal = 16.dp)) }
             item { MusicDiscoveryLink(onClick = { navigator.musicDiscovery() }, modifier = Modifier.padding(horizontal = 16.dp)) }
             return@LazyColumn
         }
         item {
             GlowButton(
-                stringResource(R.string.surprise_me), onClick = ::newSurprise, icon = Icons.Rounded.AutoAwesome,
+                stringResource(R.string.surprise_me), onClick = ::newSurprise, icon = RtIcons.Sparkle,
                 color = c.teal, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("surprise"),
             )
         }
@@ -190,9 +187,9 @@ fun IdeaCard(
             Spacer(Modifier.weight(1f))
             IconCircleButton(Icons.Rounded.SwapHoriz, stringResource(R.string.idea_swap), onSwap, size = 38.dp, filled = false)
             Spacer(Modifier.width(6.dp))
-            IconCircleButton(Icons.Rounded.Close, stringResource(R.string.idea_not_now), onDismiss, size = 38.dp, filled = false, tint = c.textTertiary)
+            IconCircleButton(RtIcons.Close, stringResource(R.string.idea_not_now), onDismiss, size = 38.dp, filled = false, tint = c.textTertiary)
         }
         Spacer(Modifier.height(10.dp))
-        GlowButton(stringResource(R.string.idea_start), onClick = onStart, icon = Icons.Rounded.PlayArrow, color = color, modifier = Modifier.fillMaxWidth())
+        GlowButton(stringResource(R.string.idea_start), onClick = onStart, icon = RtIcons.Play, color = color, modifier = Modifier.fillMaxWidth())
     }
 }

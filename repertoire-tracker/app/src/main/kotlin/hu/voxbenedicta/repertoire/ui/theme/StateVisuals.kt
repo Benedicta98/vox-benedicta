@@ -1,16 +1,13 @@
 package hu.voxbenedicta.repertoire.ui.theme
 
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.HorizontalRule
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.Timelapse
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
@@ -46,10 +43,10 @@ fun RtColors.transitionColor(state: TransitionState): Color = when (state) {
 val BarState.icon: ImageVector
     get() = when (this) {
         BarState.NOT_STARTED -> Icons.Rounded.RadioButtonUnchecked
-        BarState.LEARNING -> Icons.Rounded.Timelapse
-        BarState.LEARNED -> Icons.Rounded.Check
+        BarState.LEARNING -> RtIcons.Hourglass
+        BarState.LEARNED -> RtIcons.Check
         BarState.STABLE -> Icons.Rounded.Shield
-        BarState.PERFORMANCE_READY -> Icons.Rounded.Star
+        BarState.PERFORMANCE_READY -> RtIcons.Star
     }
 
 val TransitionState.icon: ImageVector
@@ -102,10 +99,10 @@ fun PieceCategory.color(): Color {
 
 val PieceCategory.icon: ImageVector
     get() = when (this) {
-        PieceCategory.ACTIVE -> Icons.Rounded.Timelapse
+        PieceCategory.ACTIVE -> RtIcons.Hourglass
         PieceCategory.STABILIZING -> Icons.Rounded.Shield
-        PieceCategory.CONCERT_READY -> Icons.Rounded.Star
-        PieceCategory.MAINTAINED -> Icons.Rounded.AutoAwesome
+        PieceCategory.CONCERT_READY -> RtIcons.Star
+        PieceCategory.MAINTAINED -> RtIcons.Sparkle
         PieceCategory.LATER -> Icons.Rounded.RadioButtonUnchecked
     }
 

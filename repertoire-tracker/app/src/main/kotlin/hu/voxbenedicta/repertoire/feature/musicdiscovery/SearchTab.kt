@@ -18,9 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudOff
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -132,7 +130,7 @@ private fun SearchControls(
             Modifier.fillMaxWidth().heightIn(min = 52.dp).relicPanel(corner = 12.dp, emphasis = 0.8f).padding(start = 14.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Rounded.Search, null, tint = c.gold, modifier = Modifier.size(20.dp))
+            Icon(RtIcons.Search, null, tint = c.gold, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(10.dp))
             Box(Modifier.weight(1f).padding(vertical = 14.dp)) {
                 if (filter.query.isEmpty()) Text(stringResource(R.string.md_search_hint), style = MaterialTheme.typography.bodyLarge, color = c.textTertiary, maxLines = 1)
@@ -147,7 +145,7 @@ private fun SearchControls(
                 )
             }
             if (filter.query.isNotEmpty()) {
-                IconCircleButton(Icons.Rounded.Close, stringResource(R.string.md_clear), { onFilter(filter.copy(query = "")) }, size = 40.dp, filled = false, tint = c.textSecondary)
+                IconCircleButton(RtIcons.Close, stringResource(R.string.md_clear), { onFilter(filter.copy(query = "")) }, size = 40.dp, filled = false, tint = c.textSecondary)
             }
         }
         Spacer(Modifier.height(14.dp))

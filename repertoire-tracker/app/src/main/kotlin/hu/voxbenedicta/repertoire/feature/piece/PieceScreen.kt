@@ -30,24 +30,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.SelfImprovement
-import androidx.compose.material.icons.rounded.Share
 import hu.voxbenedicta.repertoire.domain.engage.SessionOrigin
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.Archive
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.KeyboardDoubleArrowUp
 import androidx.compose.material.icons.automirrored.rounded.Label
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SelectAll
-import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Unarchive
@@ -187,7 +179,7 @@ fun PieceScreen(pieceId: Long, startPractice: Boolean, navigator: Navigator) {
                 onBack = { navigator.back() },
             ) {
                 IconCircleButton(
-                    if (p.favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                    if (p.favorite) RtIcons.HeartFilled else RtIcons.Heart,
                     stringResource(if (p.favorite) R.string.favorite_remove else R.string.favorite_add),
                     { container.appScope.launch { container.repertoire.setFavorite(p.id, !p.favorite) } },
                     tint = if (p.favorite) Rt.colors.statePerformance else Rt.colors.textPrimary,
@@ -311,10 +303,10 @@ private fun PieceMenu(
     var open by remember { mutableStateOf(false) }
     var categories by remember { mutableStateOf(false) }
     Box {
-        IconCircleButton(Icons.Rounded.MoreVert, stringResource(R.string.more_options), { open = true })
+        IconCircleButton(RtIcons.More, stringResource(R.string.more_options), { open = true })
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(text = { Text(stringResource(R.string.journal_title)) }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.MenuBook, null) }, onClick = { open = false; onJournal() })
-            DropdownMenuItem(text = { Text(stringResource(R.string.share_card)) }, leadingIcon = { Icon(Icons.Rounded.Share, null) }, onClick = { open = false; onShare() })
+            DropdownMenuItem(text = { Text(stringResource(R.string.share_card)) }, leadingIcon = { Icon(RtIcons.Share, null) }, onClick = { open = false; onShare() })
             DropdownMenuItem(text = { Text(stringResource(R.string.action_edit)) }, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, onClick = { open = false; onEdit() })
             DropdownMenuItem(text = { Text(stringResource(R.string.action_change_category)) }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Label, null) }, onClick = { open = false; categories = true })
             DropdownMenuItem(
@@ -596,12 +588,12 @@ private fun TimerCard(session: ActiveSession, onPause: () -> Unit, onResume: () 
                 Text(stringResource(R.string.timer_session_total, formatClock(session.totalMs(now))), style = MaterialTheme.typography.labelSmall, color = c.textTertiary)
             }
             if (session.running) {
-                IconCircleButton(Icons.Rounded.Pause, stringResource(R.string.action_pause), onPause, size = 52.dp, tint = c.teal)
+                IconCircleButton(RtIcons.Pause, stringResource(R.string.action_pause), onPause, size = 52.dp, tint = c.teal)
             } else {
-                IconCircleButton(Icons.Rounded.PlayArrow, stringResource(R.string.action_resume), onResume, size = 52.dp, tint = c.teal)
+                IconCircleButton(RtIcons.Play, stringResource(R.string.action_resume), onResume, size = 52.dp, tint = c.teal)
             }
             Spacer(Modifier.width(10.dp))
-            IconCircleButton(Icons.Rounded.Stop, stringResource(R.string.action_finish), onStop, size = 52.dp)
+            IconCircleButton(RtIcons.Stop, stringResource(R.string.action_finish), onStop, size = 52.dp)
         }
     }
 }
@@ -652,7 +644,7 @@ private fun ActionPanel(
                 )
             }
             if (selection.isNotEmpty()) {
-                IconCircleButton(Icons.Rounded.Close, stringResource(R.string.action_clear_selection), onClear, size = 40.dp)
+                IconCircleButton(RtIcons.Close, stringResource(R.string.action_clear_selection), onClear, size = 40.dp)
                 Spacer(Modifier.width(8.dp))
             }
             IconCircleButton(Icons.AutoMirrored.Rounded.Undo, stringResource(R.string.action_undo), onUndo, size = 40.dp, enabled = canUndo, tint = c.gold)

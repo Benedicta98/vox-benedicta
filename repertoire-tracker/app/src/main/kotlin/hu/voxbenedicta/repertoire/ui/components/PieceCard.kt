@@ -1,5 +1,6 @@
 package hu.voxbenedicta.repertoire.ui.components
 
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Inventory2
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -138,7 +138,7 @@ fun PieceCard(
             GlowButton(
                 text = stringResource(R.string.action_practice),
                 onClick = onPractice,
-                icon = Icons.Rounded.PlayArrow,
+                icon = RtIcons.Play,
                 compact = true,
             )
         }

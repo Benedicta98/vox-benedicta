@@ -1,5 +1,6 @@
 package hu.voxbenedicta.repertoire.feature.engage
 
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,10 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Collections
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -314,7 +312,7 @@ private fun WorldsBanner(onOpen: () -> Unit) {
             }
         }
         Spacer(Modifier.height(12.dp))
-        GlowButton(stringResource(R.string.action_view_worlds), onClick = onOpen, compact = true, icon = Icons.Rounded.Star)
+        GlowButton(stringResource(R.string.action_view_worlds), onClick = onOpen, compact = true, icon = RtIcons.Star)
     }
 }
 
@@ -345,7 +343,7 @@ private fun UnlockRow(u: Unlockable, unlocked: Boolean, selected: Boolean, onSel
             )
         }
         Icon(
-            if (selected) Icons.Rounded.Check else if (unlocked) Icons.Rounded.Star else Icons.Rounded.Lock, null,
+            if (selected) RtIcons.Check else if (unlocked) RtIcons.Star else RtIcons.Lock, null,
             tint = if (selected) c.gold else c.textTertiary, modifier = Modifier.size(20.dp),
         )
     }

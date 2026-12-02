@@ -33,8 +33,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -298,7 +296,7 @@ private fun DiscoveryHeader(onBack: () -> Unit) {
             ),
         )
         Column(Modifier.statusBarsPadding().padding(start = 12.dp, top = 8.dp, end = 16.dp)) {
-            IconCircleButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), onBack)
+            IconCircleButton(RtIcons.Back, stringResource(R.string.action_back), onBack)
             Spacer(Modifier.height(28.dp))
             Column(Modifier.padding(start = 8.dp).fillMaxWidth(0.78f)) {
                 FitText(stringResource(R.string.md_eyebrow).uppercase(), EyebrowStyle, c.gold, maxLines = 1, minScale = 0.75f)
@@ -317,7 +315,7 @@ private fun DiscoveryTabs(selected: DiscoveryTab, onSelect: (DiscoveryTab) -> Un
     Row(modifier.fillMaxWidth().relicPanel(corner = 12.dp, emphasis = 0.7f).padding(4.dp)) {
         listOf(
             Triple(DiscoveryTab.EXPLORE, R.string.md_tab_explore, RtIcons.Constellation),
-            Triple(DiscoveryTab.SEARCH, R.string.md_tab_search, Icons.Rounded.Search),
+            Triple(DiscoveryTab.SEARCH, R.string.md_tab_search, RtIcons.Search),
             Triple(DiscoveryTab.COMPASS, R.string.md_tab_compass, RtIcons.Compass),
         ).forEach { (t, label, icon) ->
             val on = t == selected

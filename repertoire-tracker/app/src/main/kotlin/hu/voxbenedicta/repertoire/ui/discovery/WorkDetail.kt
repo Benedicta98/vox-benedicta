@@ -1,5 +1,6 @@
 package hu.voxbenedicta.repertoire.ui.discovery
 
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -24,13 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -111,9 +105,9 @@ fun WorkDetailPanel(
         Box(Modifier.fillMaxWidth().height(176.dp)) {
             EraArt(work.era, work.artSeed, Modifier.fillMaxSize(), fadeTo = c.surfaceRaised)
             Row(Modifier.fillMaxWidth().padding(12.dp)) {
-                IconCircleButton(Icons.Rounded.Close, stringResource(R.string.md_close), actions.onClose, size = 40.dp)
+                IconCircleButton(RtIcons.Close, stringResource(R.string.md_close), actions.onClose, size = 40.dp)
                 Spacer(Modifier.weight(1f))
-                IconCircleButton(Icons.Rounded.Share, stringResource(R.string.md_share), actions.onShare, size = 40.dp)
+                IconCircleButton(RtIcons.Share, stringResource(R.string.md_share), actions.onShare, size = 40.dp)
             }
         }
         Column(Modifier.padding(horizontal = 18.dp)) {
@@ -130,7 +124,7 @@ fun WorkDetailPanel(
                 OriginBadge(work)
                 Pill(stringResource(work.popularity.label), work.popularity.color())
                 if (work.source == WorkSource.IMSLP_LIVE) Pill(stringResource(R.string.md_live), c.teal)
-                if (inRepertoire) Pill(stringResource(R.string.md_in_repertoire), c.teal, icon = Icons.Rounded.Check)
+                if (inRepertoire) Pill(stringResource(R.string.md_in_repertoire), c.teal, icon = RtIcons.Check)
             }
             if (loadingDetails) {
                 Spacer(Modifier.height(10.dp))
@@ -145,7 +139,7 @@ fun WorkDetailPanel(
             if (addedPieceId != null) {
                 AddedCelebration(onOpen = { actions.onOpenPiece(addedPieceId) })
             } else if (!inRepertoire) {
-                GlowButton(stringResource(R.string.md_add), actions.onAdd, Modifier.fillMaxWidth().testTag("addWork"), icon = Icons.Rounded.Add)
+                GlowButton(stringResource(R.string.md_add), actions.onAdd, Modifier.fillMaxWidth().testTag("addWork"), icon = RtIcons.Add)
             }
             Spacer(Modifier.height(10.dp))
             GhostButton(
@@ -158,11 +152,11 @@ fun WorkDetailPanel(
                 val dismissed = state == DiscoveryAction.DISMISSED
                 RtChip(
                     stringResource(if (liked) R.string.md_liked else R.string.md_like), liked, actions.onLike,
-                    Modifier.testTag("like"), color = Color(0xFFF4A3C8), icon = if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                    Modifier.testTag("like"), color = Color(0xFFF4A3C8), icon = if (liked) RtIcons.HeartFilled else RtIcons.Heart,
                 )
                 RtChip(
                     stringResource(if (dismissed) R.string.md_dismissed else R.string.md_dismiss), dismissed, actions.onDismiss,
-                    Modifier.testTag("dismiss"), color = c.textSecondary, icon = Icons.Rounded.VisibilityOff,
+                    Modifier.testTag("dismiss"), color = c.textSecondary, icon = RtIcons.Dismiss,
                 )
             }
 

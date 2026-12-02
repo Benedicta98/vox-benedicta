@@ -1,5 +1,6 @@
 package hu.voxbenedicta.repertoire.feature.universe
 
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -24,9 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.ZoomOutMap
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -156,7 +155,7 @@ fun UniverseExplorerScreen(navigator: Navigator, focusPieceId: Long?) {
 
         // ---- top bar ----
         Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconCircleButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.universe_back), onClick = { navigator.back() }, size = 42.dp)
+            IconCircleButton(RtIcons.Back, stringResource(R.string.universe_back), onClick = { navigator.back() }, size = 42.dp)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 FitText(stringResource(R.string.universe_title), MonumentalStyle.copy(brush = metalBrush(), fontSize = MaterialTheme.typography.titleLarge.fontSize), c.textPrimary, maxLines = 1)
@@ -167,7 +166,7 @@ fun UniverseExplorerScreen(navigator: Navigator, focusPieceId: Long?) {
                     )
                 }
             }
-            IconCircleButton(Icons.Rounded.Search, stringResource(R.string.universe_search), onClick = { showSearch = true }, size = 40.dp, filled = false, modifier = Modifier.testTag("universe_search"))
+            IconCircleButton(RtIcons.Search, stringResource(R.string.universe_search), onClick = { showSearch = true }, size = 40.dp, filled = false, modifier = Modifier.testTag("universe_search"))
             IconCircleButton(Icons.Rounded.ZoomOutMap, stringResource(R.string.universe_fit), onClick = {
                 selected = null; star = null
                 scope.launch { cam.flyTo(0f, 0f, cam.fitScale, fx.motion) }

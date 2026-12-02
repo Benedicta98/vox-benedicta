@@ -32,13 +32,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -400,7 +396,7 @@ private fun HeroHeader(navigator: Navigator, modifier: Modifier = Modifier) {
         }
         IconCircleButton(RtIcons.Constellation, stringResource(R.string.universe_explore), onClick = { navigator.universe() }, tint = c.gold, modifier = Modifier.testTag("home_explore"))
         Spacer(Modifier.width(8.dp))
-        IconCircleButton(Icons.Rounded.Settings, stringResource(R.string.settings), onClick = navigator::settings)
+        IconCircleButton(RtIcons.Settings, stringResource(R.string.settings), onClick = navigator::settings)
     }
 }
 
@@ -480,9 +476,9 @@ private fun EmptyUniversePanel(onAdd: () -> Unit, onDemo: () -> Unit, modifier: 
         Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.universe_empty_text), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, textAlign = TextAlign.Center)
         Spacer(Modifier.height(16.dp))
-        GlowButton(stringResource(R.string.action_add_piece), onClick = onAdd, icon = Icons.Rounded.Add)
+        GlowButton(stringResource(R.string.action_add_piece), onClick = onAdd, icon = RtIcons.Add)
         Spacer(Modifier.height(10.dp))
-        GhostButton(stringResource(R.string.action_load_demo), onClick = onDemo, icon = Icons.Rounded.AutoAwesome)
+        GhostButton(stringResource(R.string.action_load_demo), onClick = onDemo, icon = RtIcons.Sparkle)
     }
 }
 
@@ -647,7 +643,7 @@ private fun ContinueCard(piece: Piece, overview: Overview, onPractice: () -> Uni
         }
         Spacer(Modifier.height(14.dp))
         GlowButton(
-            stringResource(R.string.action_start_practice), onClick = onPractice, icon = Icons.Rounded.PlayArrow,
+            stringResource(R.string.action_start_practice), onClick = onPractice, icon = RtIcons.Play,
             color = c.violet, modifier = Modifier.fillMaxWidth(),
         )
     }

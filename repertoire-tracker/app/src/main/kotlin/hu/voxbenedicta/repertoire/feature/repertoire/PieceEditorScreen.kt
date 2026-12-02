@@ -1,5 +1,6 @@
 package hu.voxbenedicta.repertoire.feature.repertoire
 
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -27,14 +28,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
 import hu.voxbenedicta.repertoire.feature.engage.labelRes
 import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -315,7 +312,7 @@ fun PieceEditorScreen(pieceId: Long?, navigator: Navigator) {
                 RtChip(
                     stringResource(if (f.favorite) R.string.favorite_on else R.string.favorite_add), f.favorite,
                     { vm.update { it.copy(favorite = !it.favorite) } }, color = c.statePerformance,
-                    icon = if (f.favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                    icon = if (f.favorite) RtIcons.HeartFilled else RtIcons.Heart,
                 )
                 Spacer(Modifier.height(14.dp))
                 Text(stringResource(R.string.field_start_date), style = MaterialTheme.typography.labelMedium, color = c.textSecondary)
@@ -372,7 +369,7 @@ fun PieceEditorScreen(pieceId: Long?, navigator: Navigator) {
                 .padding(16.dp),
         ) {
             GlowButton(
-                stringResource(R.string.action_save), icon = Icons.Rounded.Check, enabled = f.valid,
+                stringResource(R.string.action_save), icon = RtIcons.Check, enabled = f.valid,
                 onClick = {
                     vm.save { id, isNew ->
                         navigator.back()

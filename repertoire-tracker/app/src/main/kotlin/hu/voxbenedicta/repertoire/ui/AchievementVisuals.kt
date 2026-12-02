@@ -1,11 +1,11 @@
 package hu.voxbenedicta.repertoire.ui
 
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -13,13 +13,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AllInclusive
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Celebration
 import androidx.compose.material.icons.rounded.Diamond
 import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Gesture
 import androidx.compose.material.icons.rounded.Groups
@@ -35,7 +33,6 @@ import androidx.compose.material.icons.rounded.QuestionMark
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.Spa
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Stars
 import androidx.compose.material.icons.rounded.TheaterComedy
 import androidx.compose.material.icons.rounded.Timeline
@@ -89,14 +86,14 @@ val Achievement.icon: ImageVector
         Achievement.BARS_500 -> Icons.Rounded.MilitaryTech
         Achievement.BARS_1000 -> Icons.Rounded.Stars
         Achievement.BARS_2500 -> Icons.Rounded.Diamond
-        Achievement.BARS_5000 -> Icons.Rounded.AutoAwesome
+        Achievement.BARS_5000 -> RtIcons.Sparkle
         Achievement.PIECES_5 -> Icons.Rounded.LibraryMusic
         Achievement.LIBRARY_10 -> Icons.Rounded.LocalLibrary
         Achievement.PIECES_10 -> Icons.Rounded.WorkspacePremium
         Achievement.PIECES_25 -> Icons.Rounded.AutoStories
         Achievement.DEEP_FOCUS -> Icons.Rounded.SelfImprovement
         Achievement.IMMERSION -> Icons.Rounded.Waves
-        Achievement.CURIOUS_EXPLORER -> Icons.Rounded.Explore
+        Achievement.CURIOUS_EXPLORER -> RtIcons.Compass
         Achievement.FREE_PLAY -> Icons.Rounded.Palette
         Achievement.VARIETY_MASTER -> Icons.Rounded.Spa
         Achievement.NEW_CHAPTER -> Icons.Rounded.WbSunny
@@ -105,10 +102,10 @@ val Achievement.icon: ImageVector
         Achievement.RENEWED_REPERTOIRE -> Icons.Rounded.Celebration
         Achievement.FIRST_PIECE -> Icons.Rounded.EmojiEvents
         Achievement.FIRST_STABLE_PIECE -> Icons.Rounded.Shield
-        Achievement.FIRST_PERFORMANCE_PIECE -> Icons.Rounded.Star
+        Achievement.FIRST_PERFORMANCE_PIECE -> RtIcons.Star
         Achievement.FIRST_CONCERT -> Icons.Rounded.TheaterComedy
         Achievement.CONNECTION -> Icons.Rounded.Groups
-        Achievement.LEVEL_10, Achievement.LEVEL_25, Achievement.LEVEL_50 -> Icons.Rounded.AutoAwesome
+        Achievement.LEVEL_10, Achievement.LEVEL_25, Achievement.LEVEL_50 -> RtIcons.Sparkle
     }
 
 /** Colour of the achievement's category. */

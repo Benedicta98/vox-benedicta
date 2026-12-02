@@ -1,13 +1,11 @@
 package hu.voxbenedicta.repertoire.feature.engage
 
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
 import androidx.annotation.StringRes
 import androidx.compose.foundation.border
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Gesture
 import androidx.compose.material.icons.rounded.Groups
@@ -67,10 +65,10 @@ fun minutesText(minutes: Int): String = stringResource(R.string.about_minutes, m
 val RecType.icon: ImageVector
     get() = when (this) {
         RecType.CONTINUE -> Icons.Rounded.PlayCircle
-        RecType.DISCOVER -> Icons.Rounded.Explore
+        RecType.DISCOVER -> RtIcons.Compass
         RecType.QUICK_WIN -> Icons.Rounded.Bolt
         RecType.NEAR_MILESTONE -> Icons.Rounded.Flag
-        RecType.FAVORITE -> Icons.Rounded.Favorite
+        RecType.FAVORITE -> RtIcons.Heart
         RecType.STABILIZE -> Icons.Rounded.Shield
         RecType.REDISCOVER -> Icons.Rounded.Replay
     }
@@ -163,7 +161,7 @@ val DiscoveryKind.icon: ImageVector
         DiscoveryKind.MOTIF -> Icons.Rounded.QueueMusic
         DiscoveryKind.FREE_PLAY -> Icons.Rounded.Palette
         DiscoveryKind.STABILIZE_BRIDGE -> Icons.Rounded.Shield
-        DiscoveryKind.OTHER_PIECE -> Icons.Rounded.Explore
+        DiscoveryKind.OTHER_PIECE -> RtIcons.Compass
     }
 
 fun DiscoveryKind.color(c: RtColors): Color = when (this) {
@@ -277,8 +275,8 @@ val Era.labelRes: Int
 
 val MemoryKind.icon: ImageVector
     get() = when (this) {
-        MemoryKind.PIECE_JOURNEY -> Icons.Rounded.Explore
-        MemoryKind.ON_THIS_DAY -> Icons.Rounded.AutoAwesome
+        MemoryKind.PIECE_JOURNEY -> RtIcons.Compass
+        MemoryKind.ON_THIS_DAY -> RtIcons.Sparkle
         MemoryKind.FIRST_COMPLETED -> Icons.Rounded.Flag
         MemoryKind.HARD_SECTION -> Icons.Rounded.Shield
         MemoryKind.MONTH_GROWTH -> Icons.Rounded.QueueMusic
