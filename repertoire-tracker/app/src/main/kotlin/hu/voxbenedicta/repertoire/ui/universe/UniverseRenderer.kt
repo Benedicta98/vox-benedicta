@@ -102,10 +102,22 @@ class UniverseRender(val layout: UniverseLayout) {
         /** Line pairs per bridge kind. */
         val bridges: Array<ArrayList<Offset>>,
     ) {
+        private val strided = HashMap<Int, List<Offset>>()
+
+        /** Every [stride]-th star of bucket [i] (cached: no allocation while drawing). */
+        fun starsEvery(i: Int, stride: Int): List<Offset> =
+            if (stride <= 1) stars[i] else strided.getOrPut(i * 16 + stride) { stars[i].filterIndexed { k, _ -> k % stride == 0 } }
+
         companion object {
             fun empty() = Buckets(Array(15) { ArrayList() }, Array(5) { ArrayList() }, Array(3) { ArrayList() })
         }
     }
+
+    /** Typical distance between neighbouring stars of a constellation (world units). */
+    val medianSpacing: Float = layout.constellations
+        .filter { !it.archived && it.starEnd - it.starStart > 1 }
+        .map { it.radius * 2.2f / (it.starEnd - it.starStart) }
+        .sorted().let { if (it.isEmpty()) 0f else it[it.size / 2] }
 
     val global: Buckets = Buckets.empty()
     val per: List<Buckets> = layout.constellations.map { Buckets.empty() }
@@ -206,20 +218,24 @@ fun DrawScope.drawUniverse(r: UniverseRender, f: UniverseFrame, p: UniversePalet
         }
 
         // ---- bridges & stars ----
+        // Level of detail: how many dp apart neighbouring stars are on screen. At galaxy
+        // overview they are only a pixel or two apart, so each figure is thinned to its
+        // strongest stars and the glows shrink — otherwise the glows melt into blobs.
+        val detail = if (r.medianSpacing <= 0f) 1f else ((r.medianSpacing * cam.scale / f.density - 1.5f) / 7.5f).coerceIn(0f, 1f)
         if (!introing) {
-            bridges(r.global, 1f, dp, p, t, f.motion, 1f)
-            stars(r.global, 1f, dp * f.zoomBoost, p, t, f.motion, 1f)
+            bridges(r.global, 1f, dp, p, t, f.motion, 1f, detail)
+            stars(r.global, 1f, dp * f.zoomBoost, p, t, f.motion, 1f, detail)
             for ((ci, c) in layout.constellations.withIndex()) if (c.archived) {
-                bridges(r.per[ci], 0.4f, dp, p, t, false, 1f)
-                stars(r.per[ci], 0.4f, dp * f.zoomBoost, p, t, false, 1f)
+                bridges(r.per[ci], 0.4f, dp, p, t, false, 1f, detail)
+                stars(r.per[ci], 0.4f, dp * f.zoomBoost, p, t, false, 1f, detail)
             }
         } else {
             for ((ci, c) in layout.constellations.withIndex()) {
                 val ign = ignition(f.intro, c.order, n)
                 if (ign <= 0f) continue
                 val dim = if (c.archived) 0.4f else 1f
-                bridges(r.per[ci], dim, dp, p, t, f.motion, ign)
-                stars(r.per[ci], dim, dp * f.zoomBoost, p, t, f.motion, ign)
+                bridges(r.per[ci], dim, dp, p, t, f.motion, ign, detail)
+                stars(r.per[ci], dim, dp * f.zoomBoost, p, t, f.motion, ign, detail)
             }
         }
 
@@ -266,7 +282,7 @@ fun ignition(intro: Float, order: Int, count: Int): Float {
 
 private fun <T> List<T>.prefix(f: Float): List<T> = if (f >= 1f) this else subList(0, (size * f).toInt().coerceIn(0, size))
 
-private fun DrawScope.bridges(b: UniverseRender.Buckets, alpha: Float, dp: Float, p: UniversePalette, t: Float, motion: Boolean, ign: Float) {
+private fun DrawScope.bridges(b: UniverseRender.Buckets, alpha: Float, dp: Float, p: UniversePalette, t: Float, motion: Boolean, ign: Float, detail: Float = 1f) {
     val thread = b.bridges[0].let { if (ign < 1f) it.subList(0, ((it.size / 2) * ign).toInt() * 2) else it }
     if (thread.isNotEmpty()) drawPoints(thread, PointMode.Lines, p.bridge[0].copy(alpha = 0.26f * alpha), strokeWidth = 0.8f * dp, cap = StrokeCap.Round)
     val prac = b.bridges[1].let { if (ign < 1f) it.subList(0, ((it.size / 2) * ign).toInt() * 2) else it }
@@ -274,7 +290,7 @@ private fun DrawScope.bridges(b: UniverseRender.Buckets, alpha: Float, dp: Float
     val st = b.bridges[2].let { if (ign < 1f) it.subList(0, ((it.size / 2) * ign).toInt() * 2) else it }
     if (st.isNotEmpty()) {
         val shimmer = if (motion) 0.85f + 0.15f * sin(t * 1.1f) else 1f
-        drawPoints(st, PointMode.Lines, p.bridge[2].copy(alpha = 0.16f * alpha * shimmer), strokeWidth = 5.5f * dp, cap = StrokeCap.Round, blendMode = BlendMode.Plus)
+        drawPoints(st, PointMode.Lines, p.bridge[2].copy(alpha = 0.16f * alpha * shimmer * (0.4f + 0.6f * detail)), strokeWidth = (1.8f + 3.7f * detail) * dp, cap = StrokeCap.Round, blendMode = BlendMode.Plus)
         drawPoints(st, PointMode.Lines, lerp(p.bridge[2], Color.White, 0.45f).copy(alpha = 0.85f * alpha), strokeWidth = 1.3f * dp, cap = StrokeCap.Round)
     }
 }
@@ -282,21 +298,30 @@ private fun DrawScope.bridges(b: UniverseRender.Buckets, alpha: Float, dp: Float
 private val STAR_SIZE = floatArrayOf(1.5f, 2.1f, 2.7f, 3.1f, 3.5f)
 private val GLOW_SIZE = floatArrayOf(0f, 5f, 8.5f, 10f, 12f)
 
-private fun DrawScope.stars(b: UniverseRender.Buckets, alpha: Float, dp: Float, p: UniversePalette, t: Float, motion: Boolean, ign: Float) {
+private fun DrawScope.stars(b: UniverseRender.Buckets, alpha: Float, dp: Float, p: UniversePalette, t: Float, motion: Boolean, ign: Float, detail: Float = 1f) {
+    val stride = when {
+        detail >= 0.6f -> 1
+        detail >= 0.3f -> 2
+        detail >= 0.12f -> 3
+        else -> 4
+    }
+    val glowK = 0.3f + 0.7f * detail
+    val coreK = 0.65f + 0.35f * detail
     for (state in 0..4) {
         for (g in 0..2) {
-            val pts = b.stars[state * 3 + g].prefix(ign)
+            val pts = b.starsEvery(state * 3 + g, stride).prefix(ign)
             if (pts.isEmpty()) continue
             val tw = if (motion && state >= 1) 0.78f + 0.22f * sin(t * (0.9f + g * 0.37f + state * 0.13f) + g * 2.1f) else 1f
             if (state >= 1) {
-                drawPoints(pts, PointMode.Points, p.state[state].copy(alpha = (if (state == 1) 0.16f else 0.22f) * alpha * tw), strokeWidth = GLOW_SIZE[state] * dp, cap = StrokeCap.Round, blendMode = BlendMode.Plus)
+                drawPoints(pts, PointMode.Points, p.state[state].copy(alpha = (if (state == 1) 0.16f else 0.22f) * alpha * tw * (0.5f + 0.5f * detail)), strokeWidth = GLOW_SIZE[state] * glowK * dp, cap = StrokeCap.Round, blendMode = BlendMode.Plus)
             }
             val coreAlpha = when (state) { 0 -> 0.42f; 1 -> 0.75f; else -> 0.95f }
-            drawPoints(pts, PointMode.Points, p.core[state].copy(alpha = coreAlpha * alpha * tw), strokeWidth = STAR_SIZE[state] * dp, cap = StrokeCap.Round)
+            drawPoints(pts, PointMode.Points, p.core[state].copy(alpha = coreAlpha * alpha * tw), strokeWidth = STAR_SIZE[state] * coreK * dp, cap = StrokeCap.Round)
         }
         val majors = b.majors[state].prefix(ign)
         if (majors.isNotEmpty()) {
-            drawPoints(majors, PointMode.Points, p.state[state].copy(alpha = 0.18f * alpha), strokeWidth = GLOW_SIZE[state] * 1.7f * dp, cap = StrokeCap.Round, blendMode = BlendMode.Plus)
+            // Major stars anchor the figure; at overview their halo shrinks so neighbours stay apart.
+            drawPoints(majors, PointMode.Points, p.state[state].copy(alpha = 0.18f * alpha * (0.45f + 0.55f * detail)), strokeWidth = GLOW_SIZE[state] * (0.55f + 1.15f * detail) * dp, cap = StrokeCap.Round, blendMode = BlendMode.Plus)
             drawPoints(majors, PointMode.Points, Color.White.copy(alpha = 0.95f * alpha), strokeWidth = STAR_SIZE[state] * 1.35f * dp, cap = StrokeCap.Round)
         }
     }

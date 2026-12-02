@@ -150,7 +150,10 @@ fun UniverseCanvas(
                                     measurer.measure(shortComposer(c.composer), subStyle, maxLines = 1, constraints = Constraints(maxWidth = maxW))
                             }
                             val anchor = cam.toScreen(c.cx, c.cy + c.radius * 1.05f, size.width, size.height)
-                            val top = anchor.y + 6 * density
+                            // Zoomed out, a figure is only a few dp tall: keep the label clear of its
+                            // stars and of the selection ring (≈ 24 dp around the centre).
+                            val centreY = cam.toScreen(c.cx, c.cy, size.width, size.height).y
+                            val top = maxOf(anchor.y + 6 * density, centreY + (if (c.pieceId == selected) 30 else 18) * density)
                             if (anchor.x < -200 || anchor.x > size.width + 200 || top > size.height + 50 || top < -100) continue
                             drawText(pair.second, topLeft = Offset(anchor.x - pair.second.size.width / 2f, top), alpha = a)
                             drawText(pair.first, topLeft = Offset(anchor.x - pair.first.size.width / 2f, top + pair.second.size.height), alpha = a)
