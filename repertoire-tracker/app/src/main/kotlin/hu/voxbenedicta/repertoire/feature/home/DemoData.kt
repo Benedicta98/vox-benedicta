@@ -3,6 +3,7 @@ package hu.voxbenedicta.repertoire.feature.home
 import hu.voxbenedicta.repertoire.domain.backup.ExperienceBackup
 import hu.voxbenedicta.repertoire.domain.backup.JournalBackup
 import hu.voxbenedicta.repertoire.domain.backup.ReflectionBackup
+import hu.voxbenedicta.repertoire.domain.engage.Era
 import hu.voxbenedicta.repertoire.domain.engage.ExperienceKind
 import hu.voxbenedicta.repertoire.domain.engage.ReflectionTag
 import hu.voxbenedicta.repertoire.domain.engage.SessionOrigin
@@ -36,16 +37,39 @@ object DemoData {
         val endDaysAgo: Int,
         val tempo: Int?,
         val difficulty: Int?,
+        val era: Era? = null,
+        /** Exact IMSLP page title of the work (the score lives there). */
+        val imslp: String? = null,
+        val archived: Boolean = false,
     )
 
     private val specs = listOf(
-        Spec("J. S. Bach", "Toccata und Fuge d-Moll", "BWV 565", 143, PieceCategory.ACTIVE, 0.64f, 0.33f, 0.09f, 38, 0, 84, 4),
-        Spec("César Franck", "Choral No. 3 a-Moll", "", 186, PieceCategory.ACTIVE, 0.37f, 0.12f, 0f, 30, 0, 96, 5),
-        Spec("Maurice Duruflé", "Prélude et fugue sur le nom d'Alain", "Prélude", 128, PieceCategory.ACTIVE, 0.19f, 0.03f, 0f, 16, 1, 120, 5),
-        Spec("Louis Vierne", "Symphonie No. 1", "Final", 222, PieceCategory.CONCERT_READY, 1f, 1f, 0.86f, 125, 45, 132, 4),
-        Spec("Charles-Marie Widor", "Symphonie No. 5", "Toccata", 211, PieceCategory.MAINTAINED, 1f, 1f, 1f, 160, 70, 118, 4),
-        Spec("J. S. Bach", "Präludium und Fuge e-Moll", "BWV 548 – Präludium", 137, PieceCategory.LATER, 0f, 0f, 0f, 2, 2, null, 4),
+        Spec("J. S. Bach", "Toccata und Fuge d-Moll", "BWV 565", 143, PieceCategory.ACTIVE, 0.64f, 0.33f, 0.09f, 38, 0, 84, 4, Era.BAROQUE, "Toccata and Fugue in D minor, BWV 565 (Bach, Johann Sebastian)"),
+        Spec("César Franck", "Choral No. 3 a-Moll", "", 186, PieceCategory.ACTIVE, 0.37f, 0.12f, 0f, 30, 0, 96, 5, Era.ROMANTIC, "3 Chorals for Organ (Franck, César)"),
+        Spec("Maurice Duruflé", "Prélude et fugue sur le nom d'Alain", "Prélude", 128, PieceCategory.ACTIVE, 0.19f, 0.03f, 0f, 16, 1, 120, 5, Era.MODERN),
+        Spec("Louis Vierne", "Symphonie No. 1", "Final", 222, PieceCategory.CONCERT_READY, 1f, 1f, 0.86f, 125, 45, 132, 4, Era.ROMANTIC, "Organ Symphony No.1, Op.14 (Vierne, Louis)"),
+        Spec("Charles-Marie Widor", "Symphonie No. 5", "Toccata", 211, PieceCategory.MAINTAINED, 1f, 1f, 1f, 160, 70, 118, 4, Era.ROMANTIC, "Organ Symphony No.5, Op.42 No.1 (Widor, Charles-Marie)"),
+        Spec("J. S. Bach", "Präludium und Fuge e-Moll", "BWV 548 – Präludium", 137, PieceCategory.LATER, 0f, 0f, 0f, 2, 2, null, 4, Era.BAROQUE, "Prelude and Fugue in E minor, BWV 548 (Bach, Johann Sebastian)"),
+        // 3.0: a richer sky — more eras, a performed stage-ready work, a completed chorale, an archived sonata.
+        Spec("Dietrich Buxtehude", "Passacaglia d-Moll", "BuxWV 161", 116, PieceCategory.MAINTAINED, 1f, 1f, 1f, 220, 110, 60, 3, Era.BAROQUE, "Passacaglia in D minor, BuxWV 161 (Buxtehude, Dietrich)"),
+        Spec("Jehan Alain", "Litanies", "JA 119", 128, PieceCategory.ACTIVE, 0.52f, 0.2f, 0f, 24, 1, 112, 4, Era.MODERN, "Litanies, JA 119 (Alain, Jehan)"),
+        Spec("Léon Boëllmann", "Suite gothique", "Toccata", 152, PieceCategory.STABILIZING, 0.94f, 0.62f, 0.15f, 70, 3, 116, 4, Era.ROMANTIC, "Suite gothique, Op.25 (Boëllmann, Léon)"),
+        Spec("Felix Mendelssohn", "Orgelsonate Nr. 6", "Choral und Variationen", 168, PieceCategory.LATER, 0.42f, 0.18f, 0f, 300, 200, 80, 4, Era.ROMANTIC, "6 Organ Sonatas, Op.65 (Mendelssohn, Felix)", archived = true),
+        Spec("Johann Pachelbel", "Chaconne f-Moll", "", 160, PieceCategory.ACTIVE, 0.22f, 0.05f, 0f, 10, 2, 72, 3, Era.BAROQUE, "Chaconne in F minor, P.43 (Pachelbel, Johann)"),
+        Spec("Johannes Brahms", "Es ist ein Ros entsprungen", "Op. 122 Nr. 8", 22, PieceCategory.MAINTAINED, 1f, 1f, 0f, 90, 60, 54, 2, Era.ROMANTIC, "11 Chorale Preludes, Op.122 (Brahms, Johannes)"),
+        Spec("Jan Pieterszoon Sweelinck", "Mein junges Leben hat ein End", "Variationen", 210, PieceCategory.ACTIVE, 0.08f, 0f, 0f, 5, 0, 76, 3, Era.RENAISSANCE, "6 Variations on 'Mein junges Leben hat ein End', SwWV 324 (Sweelinck, Jan Pieterszoon)"),
     )
+
+    /** Number of sample pieces (tests wait for all of them). */
+    val PIECE_COUNT: Int get() = specs.size
+
+    /**
+     * IMSLP work pages of the sample pieces (piece id → URL). To be wired into the backup once
+     * it carries a source link.
+     */
+    val SOURCE_URLS: Map<Long, String> by lazy {
+        specs.withIndex().mapNotNull { (i, s) -> s.imslp?.let { i + 1L to hu.voxbenedicta.repertoire.domain.discovery.CatalogWork.imslpUrlFor(it) } }.toMap()
+    }
 
     fun build(today: LocalDate, zone: ZoneId, seed: Int = 2026): BackupFile {
         val rnd = Random(seed)
@@ -119,11 +143,11 @@ object DemoData {
                 id = id, composer = s.composer, title = s.title, movement = s.movement, totalBars = n,
                 targetTempo = s.tempo, difficulty = s.difficulty, notes = "",
                 category = s.category.name, startEpochDay = todayDay - s.startDaysAgo,
-                archived = false, createdAt = LocalDate.ofEpochDay(todayDay - s.startDaysAgo).atStartOfDay(zone).toInstant().toEpochMilli(),
+                archived = s.archived, createdAt = LocalDate.ofEpochDay(todayDay - s.startDaysAgo).atStartOfDay(zone).toInstant().toEpochMilli(),
                 updatedAt = lastPracticed ?: 0, lastPracticedAt = lastPracticed, completedAt = completedAt, sortOrder = idx,
                 bars = barString, barMax = barString, transitions = String(tr), transitionMax = String(tr),
                 favorite = id == 2L || id == 5L,
-                era = hu.voxbenedicta.repertoire.domain.engage.Era.suggestFor(s.composer)?.name,
+                era = (s.era ?: Era.suggestFor(s.composer))?.name,
             )
         }
 
@@ -184,6 +208,7 @@ object DemoData {
         )
         val experiences = listOf(
             ExperienceBackup(1, ExperienceKind.PERFORMANCE.name, todayDay - 40, t("Advent concert", "Adventi koncert"), t("Parish choir", "Templomi kórus"), t("Widor's Toccata as the postlude.", "Widor Toccatája volt a kivonulás."), 5L, 0),
+            ExperienceBackup(3, ExperienceKind.PERFORMANCE.name, todayDay - 75, t("Organ vespers", "Orgonás vesperás"), t("St. Mary's congregation", "A Mária-templom gyülekezete"), t("Buxtehude's Passacaglia in candlelight.", "Buxtehude Passacagliája gyertyafényben."), 7L, 0),
             ExperienceBackup(2, ExperienceKind.LESSON.name, todayDay - 9, t("Lesson on the Franck chorale", "Óra a Franck-korálról"), t("My organ teacher", "Az orgonatanárom"), t("Registration ideas for the middle section.", "Regisztrálási ötletek a középrészhez."), 2L, 0),
         )
 

@@ -58,7 +58,7 @@ class Engage2ScreenshotTest {
             container.backups.restore(DemoData.build(container.time.today(), container.time.zone()), restoreSettings = false)
             container.repertoire.reconcileAchievements()
         }
-        rule.waitUntil(10_000) { container.overview.value.pieces.size == 6 && container.engageState.value.loaded }
+        rule.waitUntil(10_000) { container.overview.value.pieces.size == DemoData.PIECE_COUNT && container.engageState.value.loaded }
     }
 
     private fun show(name: String, settings: AppSettings = noAnim, prepare: () -> Unit = {}, content: @Composable (Navigator) -> Unit) {

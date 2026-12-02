@@ -53,7 +53,7 @@ class Engage2FlowTest {
             container.backups.restore(DemoData.build(container.time.today(), container.time.zone()), restoreSettings = false)
             container.repertoire.reconcileAchievements()
         }
-        rule.waitUntil(10_000) { container.overview.value.pieces.size == 6 && container.engageState.value.recommendations.isNotEmpty() }
+        rule.waitUntil(10_000) { container.overview.value.pieces.size == DemoData.PIECE_COUNT && container.engageState.value.recommendations.isNotEmpty() }
         rule.setContent {
             RepertoireTheme(settings) { CompositionLocalProvider(LocalAppContainer provides container) { AppRoot() } }
         }

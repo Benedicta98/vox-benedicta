@@ -1,14 +1,24 @@
 package hu.voxbenedicta.repertoire.feature.home
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,9 +26,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Flag
@@ -27,40 +40,58 @@ import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Today
-import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import hu.voxbenedicta.repertoire.LocalAppContainer
 import hu.voxbenedicta.repertoire.DayContext
-import hu.voxbenedicta.repertoire.domain.engage.ProgressMemory
-import hu.voxbenedicta.repertoire.feature.engage.MemoryCard
+import hu.voxbenedicta.repertoire.LocalAppContainer
 import hu.voxbenedicta.repertoire.Overview
 import hu.voxbenedicta.repertoire.R
+import hu.voxbenedicta.repertoire.domain.engage.Collections
+import hu.voxbenedicta.repertoire.domain.engage.ProgressMemory
 import hu.voxbenedicta.repertoire.domain.milestone.AchievementEvaluator
 import hu.voxbenedicta.repertoire.domain.milestone.AchievementProgress
 import hu.voxbenedicta.repertoire.domain.milestone.PieceMilestones
 import hu.voxbenedicta.repertoire.domain.model.Piece
 import hu.voxbenedicta.repertoire.domain.model.PieceCategory
+import hu.voxbenedicta.repertoire.feature.engage.MemoryCard
 import hu.voxbenedicta.repertoire.navigation.Navigator
+import hu.voxbenedicta.repertoire.navigation.Routes
 import hu.voxbenedicta.repertoire.ui.color
-import hu.voxbenedicta.repertoire.ui.components.EmptyState
+import hu.voxbenedicta.repertoire.ui.components.FitText
 import hu.voxbenedicta.repertoire.ui.components.GhostButton
 import hu.voxbenedicta.repertoire.ui.components.GlowButton
 import hu.voxbenedicta.repertoire.ui.components.IconCircleButton
@@ -70,20 +101,38 @@ import hu.voxbenedicta.repertoire.ui.components.LevelEmblem
 import hu.voxbenedicta.repertoire.ui.components.PercentText
 import hu.voxbenedicta.repertoire.ui.components.PieceCard
 import hu.voxbenedicta.repertoire.ui.components.ProgressRing
-import hu.voxbenedicta.repertoire.ui.components.ScreenTitle
 import hu.voxbenedicta.repertoire.ui.components.SectionHeader
 import hu.voxbenedicta.repertoire.ui.components.SparkBars
 import hu.voxbenedicta.repertoire.ui.components.StatTile
 import hu.voxbenedicta.repertoire.ui.components.XpBar
 import hu.voxbenedicta.repertoire.ui.components.animatedInt
+import hu.voxbenedicta.repertoire.ui.cosmos.LocalCosmicClock
+import hu.voxbenedicta.repertoire.ui.cosmos.RelicShape
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
+import hu.voxbenedicta.repertoire.ui.cosmos.TrackParallax
+import hu.voxbenedicta.repertoire.ui.cosmos.heroFlare
+import hu.voxbenedicta.repertoire.ui.cosmos.metalBrush
+import hu.voxbenedicta.repertoire.ui.cosmos.ornateFrame
 import hu.voxbenedicta.repertoire.ui.icon
+import hu.voxbenedicta.repertoire.ui.theme.Cinzel
 import hu.voxbenedicta.repertoire.ui.theme.EyebrowStyle
+import hu.voxbenedicta.repertoire.ui.theme.MonumentalStyle
 import hu.voxbenedicta.repertoire.ui.theme.Rt
 import hu.voxbenedicta.repertoire.ui.titleRes
+import hu.voxbenedicta.repertoire.ui.universe.ConstellationPanel
+import hu.voxbenedicta.repertoire.ui.universe.UCamera
+import hu.voxbenedicta.repertoire.ui.universe.UniverseCanvas
+import hu.voxbenedicta.repertoire.ui.universe.UniverseIntro
+import hu.voxbenedicta.repertoire.ui.universe.UniverseLayout
+import hu.voxbenedicta.repertoire.ui.universe.glassRelic
+import hu.voxbenedicta.repertoire.ui.universe.rememberUniverseLayout
 import hu.voxbenedicta.repertoire.util.formatDuration
 import hu.voxbenedicta.repertoire.util.formatRelativeDay
 import hu.voxbenedicta.repertoire.util.formatWeekday
 import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.hypot
+import kotlin.math.sin
 
 @Composable
 fun HomeScreen(navigator: Navigator) {
@@ -92,8 +141,15 @@ fun HomeScreen(navigator: Navigator) {
     val engage by container.engageState.collectAsStateWithLifecycle()
     val memories by container.memories.collectAsStateWithLifecycle()
     val dayCtx by container.dayContext.collectAsStateWithLifecycle()
+    val performed by container.engage.performedPieces.collectAsStateWithLifecycle(emptySet())
     val scope = rememberCoroutineScope()
     var showLevelInfo by remember { mutableStateOf(false) }
+    var selected by rememberSaveable { mutableStateOf<Long?>(null) }
+    val listState = rememberLazyListState()
+    TrackParallax(listState)
+
+    val todayStart = remember(overview.todayDate) { overview.todayDate.atStartOfDay(container.time.zone()).toInstant().toEpochMilli() }
+    val layout = rememberUniverseLayout(overview.pieces, overview.level.level, todayStart, performed, overview.settings.bridgingEnabled)
 
     val active = remember(overview.pieces) {
         overview.pieces
@@ -103,45 +159,41 @@ fun HomeScreen(navigator: Navigator) {
     val lastPracticed = remember(overview.pieces) {
         overview.pieces.filter { !it.archived && it.lastPracticedAt != null }.maxByOrNull { it.lastPracticedAt!! }
     }
+    val empty = overview.loaded && overview.pieces.isEmpty()
 
     LazyColumn(
-        Modifier.fillMaxSize(),
+        Modifier.fillMaxSize().testTag("home_list"),
+        state = listState,
         contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item {
-            ScreenTitle(
-                title = stringResource(R.string.app_name_short),
-                eyebrow = stringResource(R.string.home_eyebrow),
-            ) {
-                IconCircleButton(Icons.Rounded.Settings, stringResource(R.string.settings), onClick = navigator::settings)
-            }
+        item(key = "universe") {
+            UniverseHero(
+                layout = layout,
+                overview = overview,
+                selected = selected,
+                onSelect = { selected = it },
+                performed = performed,
+                listState = listState,
+                navigator = navigator,
+                onLevelInfo = { showLevelInfo = true },
+            )
         }
-        item { HeroCard(overview, onInfo = { showLevelInfo = true }, modifier = Modifier.padding(horizontal = 16.dp)) }
 
-        if (overview.loaded && overview.pieces.isEmpty()) {
+        if (empty) {
             item {
-                EmptyState(
-                    icon = Icons.Rounded.LibraryMusic,
-                    title = stringResource(R.string.home_empty_title),
-                    text = stringResource(R.string.home_empty_text),
+                EmptyUniversePanel(
+                    onAdd = { navigator.editPiece(null) },
+                    onDemo = {
+                        scope.launch {
+                            container.backups.restore(DemoData.build(container.time.today(), container.time.zone()), restoreSettings = false)
+                            container.repertoire.reconcileAchievements()
+                        }
+                    },
                     modifier = Modifier.padding(horizontal = 16.dp),
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        GlowButton(stringResource(R.string.action_add_piece), onClick = { navigator.editPiece(null) }, icon = Icons.Rounded.Add)
-                        GhostButton(
-                            stringResource(R.string.action_load_demo),
-                            onClick = {
-                                scope.launch {
-                                    container.backups.restore(DemoData.build(container.time.today(), container.time.zone()), restoreSettings = false)
-                                    container.repertoire.reconcileAchievements()
-                                }
-                            },
-                            icon = Icons.Rounded.AutoAwesome,
-                        )
-                    }
-                }
+                )
             }
+            item { PortalRow(navigator, Modifier.padding(horizontal = 16.dp)) }
         } else {
             val today = overview.todayDate.toEpochDay()
             val ctx = if (dayCtx.epochDay == today) dayCtx else DayContext(epochDay = today)
@@ -179,9 +231,9 @@ fun HomeScreen(navigator: Navigator) {
                 }
             }
             engage.anticipation?.let { a ->
-                item { AnticipationCard(a, Modifier.padding(horizontal = 16.dp), onTrophies = { navigator.topLevel(hu.voxbenedicta.repertoire.navigation.Routes.TROPHIES) }) }
+                item { AnticipationCard(a, Modifier.padding(horizontal = 16.dp), onTrophies = { navigator.topLevel(Routes.TROPHIES) }) }
             }
-            item { WorldPreviewCard(overview.pieces, Modifier.padding(horizontal = 16.dp), onOpen = navigator::world) }
+            item { PortalRow(navigator, Modifier.padding(horizontal = 16.dp)) }
             item { TodayRow(overview, Modifier.padding(horizontal = 16.dp)) }
             item { RepertoireProgressCard(overview, Modifier.padding(horizontal = 16.dp)) }
             if (active.isNotEmpty()) {
@@ -221,44 +273,260 @@ fun HomeScreen(navigator: Navigator) {
     }
 }
 
+/**
+ * The monumental hero: the musician's own galaxy, ignited on a cold start and slowly
+ * turning, with the level crest below it. Tap a constellation to open it.
+ */
 @Composable
-private fun HeroCard(overview: Overview, onInfo: () -> Unit, modifier: Modifier = Modifier) {
+private fun UniverseHero(
+    layout: UniverseLayout?,
+    overview: Overview,
+    selected: Long?,
+    onSelect: (Long?) -> Unit,
+    performed: Set<Long>,
+    listState: LazyListState,
+    navigator: Navigator,
+    onLevelInfo: () -> Unit,
+) {
+    val c = Rt.colors
+    val fx = Rt.fx
+    val world = Rt.world
+    val dark = c.isDark
+    val density = LocalDensity.current.density
+    val scope = rememberCoroutineScope()
+    val heroHeight = (LocalConfiguration.current.screenHeightDp * 0.62f).coerceIn(380f, 600f).dp
+    val intro = remember { Animatable(if (UniverseIntro.played || !fx.motion) 1f else 0f) }
+    val introDone by remember { derivedStateOf { intro.value >= 1f } }
+    LaunchedEffect(layout != null) {
+        val l = layout ?: return@LaunchedEffect
+        UniverseIntro.played = true
+        if (intro.value < 1f && !l.isEmpty && fx.motion) intro.animateTo(1f, tween(1600, easing = LinearOutSlowInEasing)) else intro.snapTo(1f)
+    }
+    val piece = selected?.let { id -> overview.pieces.firstOrNull { it.id == id } }
+    val emptyUniverse = overview.loaded && overview.pieces.isEmpty()
+    val a11y = stringResource(R.string.universe_a11y, layout?.constellations?.size ?: 0, layout?.litStars ?: 0)
+    val bridging = overview.settings.bridgingEnabled
+
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(heroHeight)
+            .graphicsLayer {
+                if (listState.firstVisibleItemIndex == 0) {
+                    val off = listState.firstVisibleItemScrollOffset.toFloat()
+                    translationY = off * 0.45f
+                    alpha = (1f - off / size.height * 0.7f).coerceIn(0f, 1f)
+                }
+            },
+    ) {
+        // The sky window: full bleed at night, a framed planetarium window by day.
+        val window = if (dark) Modifier.fillMaxSize() else Modifier
+            .fillMaxSize()
+            .padding(horizontal = 10.dp, vertical = 6.dp)
+            .clip(RelicShape(24.dp))
+            .background(Brush.verticalGradient(world.sky))
+            .ornateFrame(world, true, 24.dp)
+        Box(window) {
+            if (layout != null) {
+                UniverseCanvas(
+                    layout,
+                    Modifier.fillMaxSize().testTag("home_universe"),
+                    camera = { w, h, t ->
+                        val base = UCamera.fit(layout.radius * 0.8f, w, h)
+                        base.copy(y = layout.radius * 0.1f, rotation = if (fx.motion) t * 0.006f else 0f)
+                    },
+                    intro = { intro.value },
+                    selected = selected,
+                    description = a11y,
+                    onTap = { pt, cam ->
+                        if (intro.value < 1f) {
+                            scope.launch { intro.snapTo(1f) }
+                        } else if (emptyUniverse) {
+                            navigator.editPiece(null)
+                        } else {
+                            val tol = 30f * density / cam.scale
+                            val hit = layout.constellations
+                                .minByOrNull { hypot(pt.x - it.cx, pt.y - it.cy) - it.radius }
+                                ?.takeIf { hypot(pt.x - it.cx, pt.y - it.cy) - it.radius <= tol }
+                            onSelect(if (hit == null || hit.pieceId == selected) null else hit.pieceId)
+                        }
+                    },
+                )
+            }
+            if (emptyUniverse) InvitationStar(Modifier.align(Alignment.Center).size(170.dp).clickable { navigator.editPiece(null) })
+            if (dark) {
+                // A soft fade into the page below.
+                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(90.dp).background(Brush.verticalGradient(listOf(Color.Transparent, c.background.copy(alpha = 0.5f)))))
+            }
+        }
+
+        HeroHeader(navigator, Modifier.align(Alignment.TopStart).fillMaxWidth().graphicsLayer { alpha = ((intro.value - 0.55f) / 0.45f).coerceIn(0f, 1f) })
+
+        if (!introDone) IntroTitle({ intro.value }, Modifier.align(Alignment.Center))
+
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)) {
+            AnimatedContent(
+                targetState = piece,
+                transitionSpec = { (fadeIn(tween(260)) + slideInVertically(tween(320)) { it / 3 }).togetherWith(fadeOut(tween(160))) },
+                contentKey = { it?.id },
+                label = "heroPanel",
+            ) { p ->
+                if (p != null) {
+                    ConstellationPanel(
+                        piece = p,
+                        rarity = Collections.cardRarity(p, p.id in performed, bridging),
+                        onPractice = { navigator.openPiece(p.id, practice = true) },
+                        onOpen = { navigator.openPiece(p.id) },
+                        onCard = { navigator.card(p.id) },
+                        onClose = { onSelect(null) },
+                        onExplore = { navigator.universe(p.id) },
+                        bridging = bridging,
+                    )
+                } else if (!emptyUniverse) {
+                    LevelStrip(overview, onLevelInfo, Modifier.graphicsLayer { alpha = intro.value })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroHeader(navigator: Navigator, modifier: Modifier = Modifier) {
+    val c = Rt.colors
+    Row(modifier.padding(start = 20.dp, end = 12.dp, top = 14.dp), verticalAlignment = Alignment.Top) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.home_eyebrow).uppercase(), style = EyebrowStyle, color = c.gold, maxLines = 1)
+            Text(stringResource(R.string.app_name_short), style = MonumentalStyle.copy(brush = metalBrush()), maxLines = 1)
+        }
+        IconCircleButton(RtIcons.Constellation, stringResource(R.string.universe_explore), onClick = { navigator.universe() }, tint = c.gold, modifier = Modifier.testTag("home_explore"))
+        Spacer(Modifier.width(8.dp))
+        IconCircleButton(Icons.Rounded.Settings, stringResource(R.string.settings), onClick = navigator::settings)
+    }
+}
+
+/** "Your universe" — the title that rises while the stars kindle. */
+@Composable
+private fun IntroTitle(progress: () -> Float, modifier: Modifier = Modifier) {
+    val c = Rt.colors
+    Column(
+        modifier.graphicsLayer {
+            val p = progress()
+            alpha = (sin(p * PI.toFloat()) * 1.5f).coerceIn(0f, 1f)
+            val s = 0.92f + 0.1f * p
+            scaleX = s
+            scaleY = s
+        },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(stringResource(R.string.universe_title), style = MonumentalStyle.copy(brush = metalBrush(), fontSize = 34.sp), textAlign = TextAlign.Center)
+        Text(stringResource(R.string.universe_intro_sub).uppercase(), style = EyebrowStyle, color = c.textSecondary)
+    }
+}
+
+/** The single star that waits for the first piece. */
+@Composable
+private fun InvitationStar(modifier: Modifier = Modifier) {
+    val clock = LocalCosmicClock.current
+    val world = Rt.world
+    val fx = Rt.fx
+    val label = stringResource(R.string.universe_empty_star)
+    Canvas(modifier.semantics { contentDescription = label }) {
+        val t = clock.time.value
+        val pulse = if (fx.motion) 0.75f + 0.25f * sin(t * 1.3f) else 0.9f
+        val ctr = center
+        val gold = world.dark.gold
+        drawCircle(Brush.radialGradient(listOf(gold.copy(alpha = 0.3f * pulse), Color.Transparent), ctr, size.minDimension / 2), size.minDimension / 2, ctr)
+        for (k in 0 until 3) {
+            val r = size.minDimension * (0.16f + k * 0.1f) + (if (fx.motion) (t * 8f + k * 14f) % 30f else k * 6f)
+            drawCircle(gold.copy(alpha = 0.26f * (1f - k / 3f)), r, ctr, style = Stroke(1.dp.toPx()))
+        }
+        heroFlare(ctr, 9.dp.toPx(), gold, pulse)
+    }
+}
+
+/** Level crest, tier and experience on a glass relic. */
+@Composable
+private fun LevelStrip(overview: Overview, onInfo: () -> Unit, modifier: Modifier = Modifier) {
     val c = Rt.colors
     val level = overview.level
     val xpShown = animatedInt(level.xpIntoLevel.toInt(), 1100)
-    LayeredCard(modifier.fillMaxWidth(), accent = c.gold, contentPadding = PaddingValues(20.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            LevelEmblem(level.level, size = 92.dp, fraction = level.fraction)
-            Spacer(Modifier.width(18.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.level_label).uppercase(), style = EyebrowStyle, color = c.gold)
+    Row(modifier.fillMaxWidth().glassRelic(accent = c.gold, alpha = 0.78f).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        LevelEmblem(level.level, size = 60.dp, fraction = level.fraction)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            FitText(stringResource(R.string.level_label).uppercase() + " · " + stringResource(R.string.total_xp, overview.totalXp), EyebrowStyle, c.gold, maxLines = 1)
+            FitText(stringResource(level.tier.titleRes), MaterialTheme.typography.titleMedium, c.textPrimary, maxLines = 1, minScale = 0.75f)
+            Spacer(Modifier.height(6.dp))
+            XpBar(level.fraction, height = 8.dp)
+            Spacer(Modifier.height(4.dp))
+            Row(Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.xp_progress, xpShown, level.xpForLevel), style = MaterialTheme.typography.labelSmall, color = c.textSecondary, maxLines = 1)
                 Text(
-                    stringResource(level.tier.titleRes), style = MaterialTheme.typography.headlineSmall,
-                    color = c.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    stringResource(R.string.total_xp, overview.totalXp),
-                    style = MaterialTheme.typography.labelMedium, color = c.textSecondary,
+                    stringResource(R.string.xp_to_next, level.xpToNext, level.level + 1), style = MaterialTheme.typography.labelSmall, color = c.gold,
+                    textAlign = TextAlign.End, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 8.dp),
                 )
             }
-            IconCircleButton(Icons.Rounded.Info, stringResource(R.string.level_info_title), onInfo, size = 36.dp, filled = false, tint = c.textTertiary)
         }
+        IconCircleButton(Icons.Rounded.Info, stringResource(R.string.level_info_title), onInfo, size = 34.dp, filled = false, tint = c.textTertiary)
+    }
+}
+
+/** An empty sky, an invitation and a way to start. */
+@Composable
+private fun EmptyUniversePanel(onAdd: () -> Unit, onDemo: () -> Unit, modifier: Modifier = Modifier) {
+    val c = Rt.colors
+    Column(modifier.fillMaxWidth().glassRelic(accent = c.gold).padding(20.dp).testTag("home_empty"), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(stringResource(R.string.universe_empty_title), style = MonumentalStyle.copy(brush = metalBrush(), fontSize = 24.sp, lineHeight = 30.sp), textAlign = TextAlign.Center)
+        Spacer(Modifier.height(8.dp))
+        Text(stringResource(R.string.universe_empty_text), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, textAlign = TextAlign.Center)
         Spacer(Modifier.height(16.dp))
-        XpBar(level.fraction, height = 12.dp)
-        Spacer(Modifier.height(6.dp))
-        @OptIn(ExperimentalLayoutApi::class)
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                stringResource(R.string.xp_progress, xpShown, level.xpForLevel),
-                style = MaterialTheme.typography.labelMedium, color = c.textSecondary,
-            )
-            Text(
-                stringResource(R.string.xp_to_next, level.xpToNext, level.level + 1),
-                style = MaterialTheme.typography.labelMedium, color = c.gold,
-                textAlign = TextAlign.End, modifier = Modifier.weight(1f),
+        GlowButton(stringResource(R.string.action_add_piece), onClick = onAdd, icon = Icons.Rounded.Add)
+        Spacer(Modifier.height(10.dp))
+        GhostButton(stringResource(R.string.action_load_demo), onClick = onDemo, icon = Icons.Rounded.AutoAwesome)
+    }
+}
+
+/** Doors out of the home sky: Music Discovery and the seven worlds. */
+@Composable
+fun PortalRow(navigator: Navigator, modifier: Modifier = Modifier) {
+    val c = Rt.colors
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.portal_eyebrow).uppercase(), style = EyebrowStyle, color = c.textTertiary, modifier = Modifier.padding(start = 4.dp))
+        Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            PortalCard(
+                stringResource(R.string.music_discovery_title), stringResource(R.string.portal_discovery_text), RtIcons.Compass, c.teal,
+                Modifier.weight(1f).fillMaxHeight().testTag("portal_discovery"), spin = true,
+            ) { navigator.musicDiscovery() }
+            PortalCard(
+                stringResource(R.string.worlds_title), stringResource(R.string.portal_worlds_text), RtIcons.Universe, c.violet,
+                Modifier.weight(1f).fillMaxHeight().testTag("portal_worlds"),
+            ) { navigator.worlds() }
+        }
+    }
+}
+
+@Composable
+private fun PortalCard(title: String, text: String, icon: ImageVector, accent: Color, modifier: Modifier = Modifier, spin: Boolean = false, onClick: () -> Unit) {
+    val c = Rt.colors
+    val fx = Rt.fx
+    val clock = LocalCosmicClock.current
+    Column(modifier.glassRelic(16.dp, accent = accent).clickable(onClick = onClick).padding(14.dp)) {
+        Box(
+            Modifier.size(46.dp).drawBehind {
+                drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = 0.35f), Color.Transparent)), size.minDimension / 2)
+                drawCircle(accent.copy(alpha = 0.55f), size.minDimension / 2 - 1.dp.toPx(), style = Stroke(1.dp.toPx()))
+            },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                icon, null, tint = accent,
+                modifier = Modifier.size(26.dp).graphicsLayer { rotationZ = if (spin && fx.motion) (clock.time.value * 9f) % 360f else 0f },
             )
         }
+        Spacer(Modifier.height(10.dp))
+        FitText(title, MaterialTheme.typography.titleSmall.copy(fontFamily = Cinzel, fontWeight = FontWeight.Bold), c.textPrimary, maxLines = 2, minScale = 0.75f)
+        Spacer(Modifier.height(4.dp))
+        Text(text, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
     }
 }
 
@@ -347,7 +615,7 @@ private fun RepertoireProgressCard(overview: Overview, modifier: Modifier = Modi
 }
 
 @Composable
-private fun LegendValue(label: String, percent: Int, color: androidx.compose.ui.graphics.Color) {
+private fun LegendValue(label: String, percent: Int, color: Color) {
     val c = Rt.colors
     Column {
         Text("$percent%", style = MaterialTheme.typography.titleMedium, color = color)
@@ -431,8 +699,8 @@ private fun AchievementRow(a: AchievementProgress) {
 
 @Composable
 private fun MilestoneRow(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    color: androidx.compose.ui.graphics.Color,
+    icon: ImageVector,
+    color: Color,
     title: String,
     subtitle: String,
     fraction: Float,

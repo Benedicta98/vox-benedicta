@@ -1,18 +1,307 @@
 package hu.voxbenedicta.repertoire.feature.universe
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.ZoomOutMap
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PointMode
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import hu.voxbenedicta.repertoire.LocalAppContainer
 import hu.voxbenedicta.repertoire.R
+import hu.voxbenedicta.repertoire.domain.engage.Collections
 import hu.voxbenedicta.repertoire.navigation.Navigator
-import hu.voxbenedicta.repertoire.ui.components.DetailTopBar
+import hu.voxbenedicta.repertoire.ui.components.FitText
+import hu.voxbenedicta.repertoire.ui.components.IconCircleButton
+import hu.voxbenedicta.repertoire.ui.cosmos.heroFlare
+import hu.voxbenedicta.repertoire.ui.cosmos.metalBrush
+import hu.voxbenedicta.repertoire.ui.theme.EyebrowStyle
+import hu.voxbenedicta.repertoire.ui.theme.MonumentalStyle
+import hu.voxbenedicta.repertoire.ui.theme.Rt
+import hu.voxbenedicta.repertoire.ui.universe.ConstellationPanel
+import hu.voxbenedicta.repertoire.ui.universe.ConstellationPorthole
+import hu.voxbenedicta.repertoire.ui.universe.ExplorerCamera
+import hu.voxbenedicta.repertoire.ui.universe.UStar
+import hu.voxbenedicta.repertoire.ui.universe.UniverseCanvas
+import hu.voxbenedicta.repertoire.ui.universe.UniversePalette
+import hu.voxbenedicta.repertoire.ui.universe.explorerGestures
+import hu.voxbenedicta.repertoire.ui.universe.glassRelic
+import hu.voxbenedicta.repertoire.ui.universe.rememberUniverseLayout
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlin.math.hypot
 
-/** Placeholder — replaced by the 3.0 implementation. */
+/**
+ * The whole musical universe, full screen: pan, pinch, fling, double-tap to dive in, tap a
+ * constellation to open it, tap a star (zoomed in) to read its bars. [focusPieceId] flies
+ * straight to that constellation.
+ */
 @Composable
 fun UniverseExplorerScreen(navigator: Navigator, focusPieceId: Long?) {
-    Column(Modifier.fillMaxSize()) {
-        DetailTopBar(stringResource(R.string.universe_title), onBack = { navigator.back() })
+    val container = LocalAppContainer.current
+    val overview by container.overview.collectAsStateWithLifecycle()
+    val performed by container.engage.performedPieces.collectAsStateWithLifecycle(emptySet())
+    val c = Rt.colors
+    val fx = Rt.fx
+    val world = Rt.world
+    val density = LocalDensity.current.density
+    val scope = rememberCoroutineScope()
+    val bridging = overview.settings.bridgingEnabled
+    val todayStart = remember(overview.todayDate) { overview.todayDate.atStartOfDay(container.time.zone()).toInstant().toEpochMilli() }
+    val layout = rememberUniverseLayout(overview.pieces, overview.level.level, todayStart, performed, bridging)
+    val cam = remember { ExplorerCamera() }
+    var selected by rememberSaveable { mutableStateOf(focusPieceId) }
+    var star by remember { mutableStateOf<UStar?>(null) }
+    var showSearch by remember { mutableStateOf(false) }
+    var showLegend by remember { mutableStateOf(false) }
+
+    fun flyToPiece(id: Long) {
+        val l = layout ?: return
+        val k = l.constellations.firstOrNull { it.pieceId == id } ?: return
+        scope.launch {
+            snapshotFlow { cam.scale }.first { it > 0f }
+            cam.flyTo(k.cx, k.cy + k.radius * 0.35f, cam.fitScale * (l.radius / (k.radius * 2.3f)), fx.motion)
+        }
+    }
+
+    LaunchedEffect(layout != null, focusPieceId) {
+        if (layout != null && focusPieceId != null) flyToPiece(focusPieceId)
+    }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(world.sky.map { it.copy(alpha = if (c.isDark) 0.55f else 1f) })),
+    ) {
+        val l = layout
+        if (l != null) {
+            UniverseCanvas(
+                l,
+                Modifier.fillMaxSize().explorerGestures(cam).testTag("universe_canvas"),
+                camera = { w, h, _ -> cam.camera(w, h, l.radius) },
+                selected = selected,
+                labels = { camera, fit -> ((camera.scale / fit - 1.15f) / 0.4f).coerceIn(0f, 1f) },
+                description = stringResource(R.string.universe_a11y, l.constellations.size, l.litStars),
+                onTap = { pt, camera ->
+                    val zoomed = camera.scale / cam.fitScale >= 2.2f
+                    val s = if (zoomed) l.starAt(pt.x, pt.y, 16f * density / camera.scale) else null
+                    if (s != null) {
+                        star = s
+                        selected = l.constellations[s.constellation].pieceId
+                    } else {
+                        star = null
+                        val tol = 26f * density / camera.scale
+                        val hit = l.constellations
+                            .minByOrNull { hypot(pt.x - it.cx, pt.y - it.cy) - it.radius }
+                            ?.takeIf { hypot(pt.x - it.cx, pt.y - it.cy) - it.radius <= tol }
+                        selected = hit?.pieceId
+                    }
+                },
+                onDoubleTap = { pt, _ ->
+                    scope.launch {
+                        if (cam.zoom < 2.6f) cam.flyTo(pt.x, pt.y, cam.scale * 2.4f, fx.motion) else cam.flyTo(0f, 0f, cam.fitScale, fx.motion)
+                    }
+                },
+            )
+        }
+
+        // ---- top bar ----
+        Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconCircleButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.universe_back), onClick = { navigator.back() }, size = 42.dp)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                FitText(stringResource(R.string.universe_title), MonumentalStyle.copy(brush = metalBrush(), fontSize = MaterialTheme.typography.titleLarge.fontSize), c.textPrimary, maxLines = 1)
+                if (l != null) {
+                    Text(
+                        pluralStringResource(R.plurals.world_summary, l.constellations.size, l.constellations.size, l.litStars),
+                        style = MaterialTheme.typography.labelSmall, color = c.textSecondary, maxLines = 1,
+                    )
+                }
+            }
+            IconCircleButton(Icons.Rounded.Search, stringResource(R.string.universe_search), onClick = { showSearch = true }, size = 40.dp, filled = false, modifier = Modifier.testTag("universe_search"))
+            IconCircleButton(Icons.Rounded.ZoomOutMap, stringResource(R.string.universe_fit), onClick = {
+                selected = null; star = null
+                scope.launch { cam.flyTo(0f, 0f, cam.fitScale, fx.motion) }
+            }, size = 40.dp, filled = false)
+            IconCircleButton(Icons.Rounded.Info, stringResource(R.string.universe_legend), onClick = { showLegend = !showLegend }, size = 40.dp, filled = false, tint = if (showLegend) c.gold else c.textPrimary, modifier = Modifier.testTag("universe_legend_toggle"))
+        }
+
+        AnimatedVisibility(showLegend, Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 12.dp, start = 40.dp), enter = fadeIn(), exit = fadeOut()) {
+            Legend(bridging)
+        }
+
+        // ---- bottom: star, constellation or hint ----
+        val piece = selected?.let { id -> overview.pieces.firstOrNull { it.id == id } }
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            star?.let { s -> StarChip(s) }
+            AnimatedContent(
+                targetState = piece,
+                transitionSpec = { (fadeIn(tween(240)) + slideInVertically(tween(300)) { it / 3 }).togetherWith(fadeOut(tween(160))) },
+                contentKey = { it?.id },
+                label = "explorerPanel",
+            ) { p ->
+                if (p != null) {
+                    ConstellationPanel(
+                        piece = p,
+                        rarity = Collections.cardRarity(p, p.id in performed, bridging),
+                        onPractice = { navigator.openPiece(p.id, practice = true) },
+                        onOpen = { navigator.openPiece(p.id) },
+                        onCard = { navigator.card(p.id) },
+                        onClose = { selected = null; star = null },
+                        bridging = bridging,
+                    )
+                } else {
+                    Text(
+                        stringResource(R.string.universe_hint), style = MaterialTheme.typography.labelMedium, color = c.textSecondary,
+                        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().glassRelic(14.dp, alpha = 0.6f).padding(horizontal = 14.dp, vertical = 10.dp),
+                    )
+                }
+            }
+        }
+    }
+
+    if (showSearch) {
+        SearchSheet(
+            pieces = overview.pieces.sortedWith(compareBy({ it.archived }, { it.composer }, { it.title })),
+            bridging = bridging,
+            onPick = { id ->
+                showSearch = false
+                selected = id
+                star = null
+                flyToPiece(id)
+            },
+            onDismiss = { showSearch = false },
+        )
+    }
+}
+
+@Composable
+private fun StarChip(s: UStar) {
+    val c = Rt.colors
+    val states = listOf(R.string.state_not_started, R.string.state_learning, R.string.state_learned, R.string.state_stable, R.string.state_performance)
+    val colors = listOf(c.textTertiary, c.stateLearning, c.stateLearned, c.stateStable, c.statePerformance)
+    val text = if (s.firstBar == s.lastBar) stringResource(R.string.universe_star_bar, s.firstBar + 1) else stringResource(R.string.universe_star_bars, s.firstBar + 1, s.lastBar + 1)
+    Row(Modifier.glassRelic(14.dp, accent = colors[s.state]).padding(horizontal = 14.dp, vertical = 10.dp).testTag("universe_star"), verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.size(18.dp)) { heroFlare(center, 3.dp.toPx(), colors[s.state], 0.9f) }
+        Spacer(Modifier.width(10.dp))
+        Text(text, style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
+        Spacer(Modifier.width(10.dp))
+        Text(stringResource(states[s.state]), style = MaterialTheme.typography.labelMedium, color = colors[s.state])
+    }
+}
+
+@Composable
+private fun Legend(bridging: Boolean) {
+    val c = Rt.colors
+    val world = Rt.world
+    val palette = remember(world) { UniversePalette.of(world) }
+    Column(Modifier.width(280.dp).glassRelic(16.dp, alpha = 0.92f).padding(14.dp).testTag("universe_legend"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.universe_legend).uppercase(), style = EyebrowStyle, color = c.gold)
+        val states = listOf(R.string.state_not_started, R.string.state_learning, R.string.state_learned, R.string.state_stable, R.string.state_performance)
+        states.forEachIndexed { i, res ->
+            LegendRow(stringResource(res)) {
+                drawCircle(palette.state[i].copy(alpha = 0.3f), size.minDimension / 2)
+                drawCircle(palette.core[i], size.minDimension * (0.14f + i * 0.03f))
+                if (i == 4) heroFlare(center, size.minDimension * 0.18f, palette.state[4], 0.8f)
+            }
+        }
+        if (bridging) {
+            LegendRow(stringResource(R.string.world_bridge)) {
+                drawPoints(listOf(Offset(0f, size.height / 2), Offset(size.width, size.height / 2)), PointMode.Lines, palette.bridge[2], 2.dp.toPx(), StrokeCap.Round)
+            }
+        }
+        LegendRow(stringResource(R.string.universe_legend_aura)) {
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFF2C14E).copy(alpha = 0.6f), Color.Transparent)), size.minDimension / 2)
+        }
+        LegendRow(stringResource(R.string.universe_legend_comet)) {
+            for (i in 0 until 6) drawCircle(Color.White.copy(alpha = 0.15f * (6 - i)), (3f - i * 0.4f).dp.toPx(), Offset(size.width * (0.8f - i * 0.12f), size.height / 2))
+        }
+        Text(stringResource(R.string.universe_legend_star), style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
+        Text(stringResource(R.string.universe_legend_core), style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
+        Text(stringResource(R.string.universe_legend_dim), style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
+    }
+}
+
+@Composable
+private fun LegendRow(label: String, glyph: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit) {
+    val c = Rt.colors
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.size(22.dp), onDraw = glyph)
+        Spacer(Modifier.width(10.dp))
+        Text(label, style = MaterialTheme.typography.labelMedium, color = c.textPrimary)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SearchSheet(pieces: List<hu.voxbenedicta.repertoire.domain.model.Piece>, bridging: Boolean, onPick: (Long) -> Unit, onDismiss: () -> Unit) {
+    val c = Rt.colors
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = c.surface) {
+        Text(stringResource(R.string.universe_search), style = MaterialTheme.typography.titleLarge, color = c.textPrimary, modifier = Modifier.padding(horizontal = 20.dp))
+        LazyColumn(Modifier.navigationBarsPadding(), contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(pieces, key = { it.id }) { p ->
+                Row(
+                    Modifier.fillMaxWidth().clickable { onPick(p.id) }.padding(horizontal = 8.dp, vertical = 6.dp).testTag("universe_pick_${p.id}"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ConstellationPorthole(p, Modifier.size(44.dp), bridging)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(p.composer, style = MaterialTheme.typography.labelMedium, color = if (p.archived) c.textTertiary else c.gold, maxLines = 1)
+                        Text(p.fullTitle, style = MaterialTheme.typography.titleSmall, color = if (p.archived) c.textSecondary else c.textPrimary, maxLines = 2)
+                    }
+                    Text(stringResource(R.string.world_percent, p.stats.learnedPercent), style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
+                }
+            }
+        }
     }
 }
