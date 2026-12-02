@@ -104,7 +104,7 @@ fun CardDetailScreen(navigator: Navigator, pieceId: Long) {
                         add(stringResource(R.string.state_learned) to "${s.learned} / ${s.totalBars}")
                         add(stringResource(R.string.state_stable) to "${s.stable} / ${s.totalBars}")
                         add(stringResource(R.string.state_performance) to "${s.performanceReady} / ${s.totalBars}")
-                        if (bridging && s.totalTransitions > 0) add(stringResource(R.string.share_card_bridges) to "${s.stableTransitions} / ${s.totalTransitions}")
+                        if (bridging && s.totalTransitions > 0) add(stringResource(R.string.bridges) to "${s.stableTransitions} / ${s.totalTransitions}")
                         add(stringResource(R.string.card_sessions) to "${sessions[piece.id] ?: 0}")
                         add(stringResource(R.string.card_time) to formatDuration(seconds))
                         add(stringResource(R.string.card_since) to formatDate(piece.startEpochDay))

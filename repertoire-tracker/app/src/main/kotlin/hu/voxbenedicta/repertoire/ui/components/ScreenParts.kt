@@ -102,7 +102,8 @@ fun DetailTopBar(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             if (subtitle != null) {
-                EyebrowLine(subtitle)
+                EyebrowLine(subtitle, maxLines = 1)
+                Spacer(Modifier.height(2.dp))
             }
             FitText(title, DetailTitleStyle, c.textPrimary, maxLines = 2, minScale = 0.75f)
         }

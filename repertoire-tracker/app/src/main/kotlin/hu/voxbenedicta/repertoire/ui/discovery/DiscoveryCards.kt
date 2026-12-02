@@ -92,37 +92,17 @@ fun Modifier.relicPanel(accent: Color? = null, corner: Dp = 14.dp, emphasis: Flo
 }
 
 /**
- * Difficulty as five cut gems (each gem = 3 levels of the 1–15 scale), partly filled.
- * Estimates are drawn as dashed, paler gems; IMSLP community levels as solid gold.
+ * Difficulty of a catalog work as the design system's five gems (each gem = 3 levels of the
+ * 1–15 scale) with its label: "≈ estimate" or the IMSLP community level.
  */
 @Composable
 fun DifficultyGems(difficulty: Difficulty, modifier: Modifier = Modifier, gem: Dp = 11.dp, showLabel: Boolean = true) {
     val c = Rt.colors
     val estimate = difficulty.isEstimate
-    val fill = if (estimate) c.gold.copy(alpha = 0.62f) else c.gold
-    val edge = if (estimate) c.textTertiary else c.gold
     val level = difficulty.level.coerceIn(0f, 15f)
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Spacer(
-            Modifier.size(gem * 5 + 3.dp * 4, gem).drawWithCache {
-                val g = gem.toPx()
-                val gap = 3.dp.toPx()
-                val dash = if (estimate) PathEffect.dashPathEffect(floatArrayOf(2.2f * density, 1.8f * density)) else null
-                val gems = List(5) { i ->
-                    val x = i * (g + gap)
-                    Path().apply { moveTo(x + g / 2, 0f); lineTo(x + g, g / 2); lineTo(x + g / 2, g); lineTo(x, g / 2); close() } to x
-                }
-                onDrawBehind {
-                    gems.forEachIndexed { i, (p, x) ->
-                        val f = ((level - i * 3f) / 3f).coerceIn(0f, 1f)
-                        if (f > 0f) clipRect(x, 0f, x + g * f, g) {
-                            drawPath(p, Brush.verticalGradient(listOf(lerp(fill, Color.White, 0.35f), fill, lerp(fill, Color.Black, 0.25f)), 0f, g))
-                        }
-                        drawPath(p, edge.copy(alpha = 0.9f), style = Stroke(1.1f * density, pathEffect = dash))
-                    }
-                }
-            },
-        )
+        // The design system's gems: hollow, dashed gems mark an estimate — identical everywhere in the app.
+        hu.voxbenedicta.repertoire.ui.components.DifficultyGems(difficulty.stars, estimate = estimate, size = gem)
         if (showLabel) {
             Spacer(Modifier.width(6.dp))
             val text = if (estimate) stringResource(R.string.md_level_estimate, level.roundToInt()) else stringResource(R.string.md_level_imslp, level.roundToInt())

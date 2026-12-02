@@ -158,11 +158,11 @@ fun UniverseExplorerScreen(navigator: Navigator, focusPieceId: Long?) {
             IconCircleButton(RtIcons.Back, stringResource(R.string.universe_back), onClick = { navigator.back() }, size = 42.dp)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                FitText(stringResource(R.string.universe_title), MonumentalStyle.copy(brush = metalBrush(), fontSize = MaterialTheme.typography.titleLarge.fontSize), c.textPrimary, maxLines = 1)
+                FitText(stringResource(R.string.universe_title), MonumentalStyle.copy(brush = metalBrush(), fontSize = MaterialTheme.typography.titleLarge.fontSize), c.textPrimary, maxLines = 1, minScale = 0.6f)
                 if (l != null) {
-                    Text(
+                    FitText(
                         pluralStringResource(R.plurals.world_summary, l.constellations.size, l.constellations.size, l.litStars),
-                        style = MaterialTheme.typography.labelSmall, color = c.textSecondary, maxLines = 1,
+                        MaterialTheme.typography.labelSmall, c.textSecondary, maxLines = 1, minScale = 0.7f,
                     )
                 }
             }

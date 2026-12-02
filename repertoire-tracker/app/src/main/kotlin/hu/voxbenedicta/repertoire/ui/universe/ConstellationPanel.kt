@@ -113,7 +113,7 @@ fun ConstellationPanel(
         }
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            GlowButton(stringResource(R.string.universe_practice), onClick = onPractice, icon = RtIcons.Play, compact = true, modifier = Modifier.weight(1f).testTag("constellation_practice"))
+            GlowButton(stringResource(R.string.universe_practice), onClick = onPractice, icon = RtIcons.Play, compact = true, modifier = Modifier.weight(1.35f).testTag("constellation_practice"))
             GhostButton(stringResource(R.string.action_open), onClick = onOpen, compact = true, modifier = Modifier.weight(1f).testTag("constellation_open"))
             IconCircleButton(RtIcons.Cards, stringResource(R.string.universe_card), onCard, size = 40.dp, tint = c.gold)
             if (onExplore != null) IconCircleButton(RtIcons.Constellation, stringResource(R.string.universe_show), onExplore, size = 40.dp, tint = c.teal)

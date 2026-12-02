@@ -161,14 +161,14 @@ fun MetalText(
 
 /** Engraved small-caps label led by the world's emblem. */
 @Composable
-fun EyebrowLine(text: String, modifier: Modifier = Modifier, color: Color? = null, centered: Boolean = false) {
+fun EyebrowLine(text: String, modifier: Modifier = Modifier, color: Color? = null, centered: Boolean = false, maxLines: Int = 2) {
     val world = Rt.world
     val c = Rt.colors
     val col = color ?: metalColor(world, c.isDark)
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = if (centered) Arrangement.Center else Arrangement.Start) {
         Canvas(Modifier.size(10.dp)) { emblemGlyph(world.ornament, center, size.minDimension * 0.42f, col) }
         Spacer(Modifier.width(6.dp))
-        FitText(text.uppercase(), EngravedEyebrowStyle, col, maxLines = 2, minScale = 0.8f, textAlign = if (centered) TextAlign.Center else TextAlign.Start)
+        FitText(text.uppercase(), EngravedEyebrowStyle, col, maxLines = maxLines, minScale = if (maxLines == 1) 0.7f else 0.8f, textAlign = if (centered) TextAlign.Center else TextAlign.Start)
         if (centered) {
             Spacer(Modifier.width(6.dp))
             Canvas(Modifier.size(10.dp)) { emblemGlyph(world.ornament, center, size.minDimension * 0.42f, col) }

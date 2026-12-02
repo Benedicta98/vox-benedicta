@@ -71,6 +71,9 @@ fun FitText(
 
 private class Holder { var result: TextLayoutResult? = null }
 
+/** Absolute floor of the scale, used only so that a single word never breaks in the middle. */
+private const val WORD_FLOOR = 0.55f
+
 private fun TextUnit.scaledBy(f: Float): TextUnit = if (isSpecified) this * f else this
 
 private fun TextStyle.scaled(f: Float): TextStyle =
@@ -106,7 +109,13 @@ private class FitPolicy(
         while (true) {
             val wordsFit = words.all { wordWidth(it, scale) <= maxWidth }
             val full = layoutAt(scale, maxWidth, Int.MAX_VALUE)
-            if ((wordsFit && full.lineCount <= maxLines) || scale <= minScale + 0.001f) {
+            if (wordsFit && full.lineCount <= maxLines) return full
+            if (scale <= minScale + 0.001f) {
+                // Below minScale only to keep a single long word whole (never "CARTOGRAPH / ER").
+                if (!wordsFit && scale > WORD_FLOOR + 0.001f) {
+                    scale = (scale - 0.05f).coerceAtLeast(WORD_FLOOR)
+                    continue
+                }
                 return if (full.lineCount <= maxLines) full else layoutAt(scale, maxWidth, maxLines)
             }
             scale = (scale - 0.05f).coerceAtLeast(minScale)
