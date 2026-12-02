@@ -79,9 +79,6 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val db: AppDatabase = AppDatabase.create(context)
 
-    /** Music Discovery (IMSLP catalog + recommender). */
-    val musicDiscovery: hu.voxbenedicta.repertoire.domain.discovery.MusicDiscoveryApi =
-        hu.voxbenedicta.repertoire.domain.discovery.UnavailableMusicDiscovery
     val settings = SettingsRepository(context)
     val repertoire = RepertoireRepository(db, settings, time)
     val activity = ActivityRepository(db, time)
@@ -93,6 +90,29 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
     )
     val celebrations = CelebrationCenter()
     val engage = EngagementRepository(db, settings, time)
+
+    private val appContext: Context = context.applicationContext
+
+    /** Music Discovery: bundled IMSLP catalog, optional live IMSLP search, learning recommender. */
+    val musicDiscovery: hu.voxbenedicta.repertoire.domain.discovery.MusicDiscoveryApi by lazy {
+        hu.voxbenedicta.repertoire.data.discovery.DiscoveryRepository(
+            db = db,
+            settings = settings,
+            repertoire = repertoire,
+            time = time,
+            scope = appScope,
+            catalogLoader = {
+                runCatching { appContext.assets.open("catalog/works.json").use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull()
+            },
+            client = hu.voxbenedicta.repertoire.data.discovery.ImslpClient(
+                cache = hu.voxbenedicta.repertoire.data.discovery.ResponseCache(File(appContext.cacheDir, "imslp")),
+            ),
+            homeNationality = {
+                val lang = settings.current.language.tag ?: java.util.Locale.getDefault().language
+                if (lang == "hu") "Hungarian" else null
+            },
+        )
+    }
 
     /** Today's optional context for the suggestions (energy, time) and set-aside cards. */
     val dayContext = MutableStateFlow(DayContext())

@@ -40,3 +40,58 @@
   duration, bar counts (null for collections), tags and transcription assessments.
 - Composer selection favours authors who died before 1956 (public domain in the EU); US status
   still depends on first publication (before 1931), editions may carry their own rights.
+
+## How the app uses IMSLP (technical, 3.0)
+
+Code: `core/domain/.../discovery/` (pure Kotlin, unit-tested against real api.php answers in
+`core/domain/src/test/resources/imslp/`) and `core/data/.../discovery/` (network, cache, repository).
+
+### Endpoints (the only ones)
+| Purpose | Request (`https://imslp.org/api.php?…&format=json`) |
+|---|---|
+| Live search | `action=query&list=search&srsearch=<words>&srnamespace=0&srlimit=20` |
+| Work + composer details | `action=query&prop=revisions\|categories&rvprop=content&redirects=1&cllimit=max&titles=<Work page>\|Category:<Composer>…` (≤ 50 titles, one request for a whole result page) |
+
+Never requested: `Special:` pages, `/images/`, `/imglnks/`, `File:` pages, score PDFs, `index.php`.
+Scores are reached only by opening the work page (`CatalogWork.imslpUrl`) in the browser, where
+IMSLP shows its own licence and disclaimer.
+
+### Politeness
+- `ImslpClient` serialises requests behind one mutex and keeps **≥ 2 s** between them
+  (robots.txt `Crawl-delay: 2`). A search costs at most 2 requests (search + one batched details call).
+- User-Agent `RepertoireTracker/3.0 (Android; IMSLP discovery)`: no personal data, no account.
+- `ResponseCache`: one file per request URL in `cacheDir/imslp`, TTL 7 days, 4 MB cap (LRU).
+  Work-page answers are compacted before caching (`ImslpParser.compactPagesResponse`: WORK INFO,
+  licence lines, composer fields, categories), so a 100 kB page becomes a few kB.
+- Live search is optional: `AppSettings.onlineCatalog` (default on) plus the screen's own online
+  toggle. Offline, rate-limited (HTTP 429/503) and failed requests degrade to catalog-only results
+  with `OnlineStatus.OFFLINE / RATE_LIMITED / ERROR`; nothing crashes.
+
+### What comes from IMSLP and what is estimated
+| Field | Source | Marked as |
+|---|---|---|
+| Title, composer, opus, year, first publication, style/era, instrumentation, movements, licences, categories | IMSLP page (live) or the curated catalog | — |
+| Composer born/died/nationality | IMSLP composer category | — |
+| Difficulty (1–15, IMSLP organ scale) | IMSLP Difficulty Project votes (catalog only) | `DifficultySource.IMSLP_COMMUNITY` |
+| Difficulty otherwise | curator / `DifficultyEstimator` (genre, era, texture, title cues, length) | `CURATED_ESTIMATE` / `AUTO_ESTIMATE` (+ `spread`) |
+| Transcription feasibility, reasons, approaches | `TranscriptionEstimator` (texture, genre, era) | `estimated = true`; `false` only when IMSLP lists an organ arrangement ("For organ (arr)") |
+| Popularity | curator / `PopularityEstimator` (arrangements, recordings, publishers) | `popularityEstimated = true` for live works |
+| Bar count | sum of "(N bars)" on the IMSLP page, else ~16 bars/min or by genre | always adjustable after adding |
+
+### Copyright indication (`CopyrightRules`)
+Composer-based only, per region, following IMSLP's "Copyright Made Simple": EU PD if the composer
+died ≤ year − 71; Canada PD if died ≤ 1971 or ≥ 71 years ago; US PD if first published more than
+95 years ago (or composed that long ago with the composer dead for more than 70 years), otherwise
+unknown. Every result carries caveats (`EDITIONS_MAY_DIFFER` always; `ARRANGEMENT_HAS_OWN_RIGHTS`
+for transcriptions; `POSTHUMOUS_PUBLICATION_RIGHT`; `DATES_UNKNOWN`; `LONGER_TERMS_IN_SOME_COUNTRIES`).
+The UI must present it as an indication, never as legal advice.
+
+### Learning (`TasteProfiler`, `MusicRecommender`)
+Taste = repertoire (composers, eras, genres from titles, difficulty stars → level) + Discovery
+feedback (`discovery_feedback` table, schema 3) with a 60-day half-life: ADDED +3, LIKED +2,
+OPENED_SCORE +1, VIEWED +0.3, SEARCHED +0.2, DISMISSED −2. Openness to transcriptions and appetite
+for rarities are learned from the same signals. Shelves: FOR_YOU, HIDDEN_GEMS (rare/forgotten),
+TRANSCRIPTIONS (feasibility ≥ medium), NEXT_CHALLENGE (level +0.5…+3.5). Works in the repertoire,
+dismissed or added are excluded; at most 2 works per composer; a daily seed rotates near-ties. Every
+recommendation carries `reasons` (most important first) and `factors` (score parts) for the
+"why?" sheet. `resetTaste()` deletes all feedback; the level can be pinned (`discoveryLevel`).

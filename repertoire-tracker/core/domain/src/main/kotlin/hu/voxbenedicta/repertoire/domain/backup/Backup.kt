@@ -42,11 +42,16 @@ data class BackupFile(
     val reflections: List<ReflectionBackup> = emptyList(),
     val experiences: List<ExperienceBackup> = emptyList(),
     val feedback: List<FeedbackBackup> = emptyList(),
+    // ---- version 3 ----
+    val discovery: List<DiscoveryFeedbackBackup> = emptyList(),
 ) {
     companion object {
         const val FORMAT = "repertoire-tracker-backup"
-        /** 2: journals, reflections, experiences, suggestion feedback, favourites, eras, session origin. */
-        const val CURRENT_VERSION = 2
+        /**
+         * 2: journals, reflections, experiences, suggestion feedback, favourites, eras, session origin.
+         * 3: score links on pieces, Music Discovery feedback.
+         */
+        const val CURRENT_VERSION = 3
     }
 }
 
@@ -93,6 +98,18 @@ data class FeedbackBackup(
 )
 
 @Serializable
+data class DiscoveryFeedbackBackup(
+    val workKey: String,
+    val composer: String = "",
+    val era: String? = null,
+    val genres: List<String> = emptyList(),
+    val instrumentation: String = "OTHER",
+    val popularity: String? = null,
+    val action: String,
+    val timestamp: Long,
+)
+
+@Serializable
 data class PieceBackup(
     val id: Long,
     val composer: String,
@@ -118,6 +135,7 @@ data class PieceBackup(
     val coverJpegBase64: String? = null,
     val favorite: Boolean = false,
     val era: String? = null,
+    val sourceUrl: String? = null,
 )
 
 @Serializable
@@ -230,6 +248,7 @@ object BackupCodec {
         coverJpegBase64 = coverBase64,
         favorite = piece.favorite,
         era = piece.era?.name,
+        sourceUrl = piece.sourceUrl,
     )
 
     fun fromBackup(p: PieceBackup, coverPath: String?): Piece = Piece(
@@ -253,7 +272,30 @@ object BackupCodec {
         progress = PieceProgress.decode(p.totalBars, p.bars, p.barMax, p.transitions, p.transitionMax),
         favorite = p.favorite,
         era = Era.parse(p.era),
+        sourceUrl = p.sourceUrl?.takeIf { it.startsWith("https://") || it.startsWith("http://") },
     )
+
+    fun toBackup(f: hu.voxbenedicta.repertoire.domain.discovery.DiscoveryFeedback) = DiscoveryFeedbackBackup(
+        workKey = f.workKey, composer = f.composer, era = f.era?.name, genres = f.genres.map { it.name },
+        instrumentation = f.instrumentation.name, popularity = f.popularity?.name, action = f.action.name, timestamp = f.timestamp,
+    )
+
+    /** Null for unknown actions (a newer app's backup) — skipped rather than failing the restore. */
+    fun fromBackup(f: DiscoveryFeedbackBackup): hu.voxbenedicta.repertoire.domain.discovery.DiscoveryFeedback? {
+        val action = hu.voxbenedicta.repertoire.domain.discovery.DiscoveryAction.entries.firstOrNull { it.name == f.action } ?: return null
+        if (f.workKey.isBlank()) return null
+        return hu.voxbenedicta.repertoire.domain.discovery.DiscoveryFeedback(
+            workKey = f.workKey,
+            composer = f.composer,
+            era = Era.parse(f.era),
+            genres = f.genres.mapNotNull { g -> hu.voxbenedicta.repertoire.domain.discovery.Genre.entries.firstOrNull { it.name == g } }.toSet(),
+            instrumentation = hu.voxbenedicta.repertoire.domain.discovery.Instrumentation.entries.firstOrNull { it.name == f.instrumentation }
+                ?: hu.voxbenedicta.repertoire.domain.discovery.Instrumentation.OTHER,
+            action = action,
+            timestamp = f.timestamp,
+            popularity = hu.voxbenedicta.repertoire.domain.discovery.Popularity.entries.firstOrNull { it.name == f.popularity },
+        )
+    }
 
     fun toBackup(e: ProgressEvent) = EventBackup(
         e.pieceId, e.batchId, e.timestamp, e.epochDay, e.target.code, e.index,

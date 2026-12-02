@@ -62,6 +62,7 @@ class BackupManager(
             reflections = engage.getReflections().map { BackupCodec.toBackup(it.toDomain()) },
             experiences = engage.getExperiences().map { BackupCodec.toBackup(it.toDomain()) },
             feedback = engage.getFeedback().mapNotNull { it.toDomain() }.map { BackupCodec.toBackup(it) },
+            discovery = db.discoveryDao().getAll().mapNotNull { it.toDomain() }.map { BackupCodec.toBackup(it) },
         )
     }
 
@@ -85,6 +86,7 @@ class BackupManager(
         withContext(Dispatchers.IO) {
             db.withTransaction {
                 val engage = db.engageDao()
+                db.discoveryDao().deleteAll()
                 engage.deleteAllFeedback()
                 engage.deleteAllExperiences()
                 engage.deleteAllReflections()
@@ -115,6 +117,7 @@ class BackupManager(
                 engage.insertReflections(file.reflections.map { BackupCodec.fromBackup(it, pieceIds, sessionIds).toEntity() })
                 engage.insertExperiences(file.experiences.map { BackupCodec.fromBackup(it, pieceIds).toEntity() })
                 engage.insertFeedbacks(file.feedback.mapNotNull { BackupCodec.fromBackup(it, pieceIds)?.toEntity() })
+                db.discoveryDao().insertAll(file.discovery.mapNotNull { BackupCodec.fromBackup(it)?.toEntity() })
             }
             oldCovers.forEach { covers.delete(it) }
             covers.prune(db.pieceDao().getAll().mapNotNull { it.coverPath }.toSet())
