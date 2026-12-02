@@ -1,39 +1,126 @@
-# Repertoire Tracker 2.0
+# Repertoire Tracker 3.0
 
 Natív Android-alkalmazás hangszeres zenészeknek: a repertoár tanulását **ütemről ütemre**
-követi, és egy videojáték fejlődési rendszerének élményével teszi láthatóvá a haladást.
-A 2.0 egy pszichológiai (önmeghatározás-elmélet) és játéktervezési alapokra épülő
-**motivációs motorral** bővül: személyre szabott, offline ajánlásokkal, felfedező és
-Flow-gyakorlással, gyakorlás utáni jutalomképernyővel és egy folyamatosan épülő zenei világgal.
+követi. A 3.0-ban a haladás egy **élő zenei univerzummá** válik: minden mű egy csillagkép,
+a megtanult ütemek csillagként gyúlnak ki, a stabil átkötések fényhidak, a teljesített művek
+kozmikus aurát kapnak. A 3.0 két nagy újdonsága az **„Astral Resonance” vizuális élmény**
+(hét feloldható világ, legendás műalkotás-kártyák, filmszerű jutalomceremónia, nyugodt Flow)
+és a **Zenei felfedezés**: egy 222 művet tartalmazó, az IMSLP-n ellenőrzött katalógus
+tanuló, indokló ajánlómotorral és opcionális élő IMSLP-kereséssel.
 
 > **Ne a képernyő előtt tartsd a zenészt. Hozd meg a kedvét a zenéléshez.**
+> Minden fény, ritkaság és ceremónia valódi, a zenész által dokumentált haladásból fakad.
 > Nincs elveszíthető streak, XP-vesztés, kötelező napi teljesítmény, végtelen görgetés,
 > lejáró jutalom, szerencsejáték-szerű jutalmazás és manipulatív értesítés.
 
-| Dinamikus kezdőlap | Flow-gyakorlás | Jutalomképernyő | Zenei felfedezés |
+| Univerzum | Felfedező nézet | Legendás kártya | Ritkasági keretek |
 |---|---|---|---|
-| ![](docs/screenshots/home.jpg) | ![](docs/screenshots/flow.jpg) | ![](docs/screenshots/reward.jpg) | ![](docs/screenshots/discovery.jpg) |
+| ![](docs/screenshots/v3/universe_home.jpg) | ![](docs/screenshots/v3/universe_explorer.jpg) | ![](docs/screenshots/v3/card_detail.jpg) | ![](docs/screenshots/v3/card_rarities.jpg) |
 
-| Zenei világ | Gyűjtemény | Kitüntetések 2.0 | Gyakorlási élmény |
+| Csillagok gyúlnak | Előtte / utána | A kártya felemelkedik | Szintlépés |
 |---|---|---|---|
-| ![](docs/screenshots/world.jpg) | ![](docs/screenshots/collection.jpg) | ![](docs/screenshots/trophies.jpg) | ![](docs/screenshots/analytics.jpg) |
+| ![](docs/screenshots/v3/reward_stars.jpg) | ![](docs/screenshots/v3/reward_before_after.jpg) | ![](docs/screenshots/v3/reward_card.jpg) | ![](docs/screenshots/v3/reward_level.jpg) |
 
-| Ütemtérkép | Az eddigi út | Világos téma | Magyar, 360 dp, 130% betű |
+| Zenei felfedezés | Egy mű részletei | Hét világ | Gyűjtemény |
 |---|---|---|---|
-| ![](docs/screenshots/piece.jpg) | ![](docs/screenshots/memories.jpg) | ![](docs/screenshots/home_light.jpg) | ![](docs/screenshots/hu_home.jpg) |
+| ![](docs/screenshots/v3/discovery.jpg) | ![](docs/screenshots/v3/discovery_detail.jpg) | ![](docs/screenshots/v3/worlds.jpg) | ![](docs/screenshots/v3/collection.jpg) |
+
+| Nyugodt Flow | Ütemtérkép | Vizuális élmény | Magyarul, 360 dp, 130% |
+|---|---|---|---|
+| ![](docs/screenshots/v3/flow.jpg) | ![](docs/screenshots/v3/piece.jpg) | ![](docs/screenshots/v3/settings_visual.jpg) | ![](docs/screenshots/v3/hu_universe.jpg) |
 
 ## Telepítés
 
-A telepíthető APK: [`dist/RepertoireTracker-2.0.0.apk`](dist/RepertoireTracker-2.0.0.apk)
-(Android 8.0+, kb. 2 MB). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen
-forrásból” történő telepítést. Regisztráció, internet és fizetős szolgáltatás nem kell.
-Az 1.0 fölé telepítve frissítésként települ: az adatbázis biztonságos migrációval (1 → 2)
-megőrzi az összes művet, előzményt, időt és trófeát.
+A telepíthető APK: [`dist/RepertoireTracker-3.0.0.apk`](dist/RepertoireTracker-3.0.0.apk)
+(Android 8.0+, kb. 2,7 MB). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen
+forrásból” történő telepítést. Regisztráció és fizetős szolgáltatás nem kell.
+Az 1.0 vagy 2.0 fölé telepítve frissítésként települ: az adatbázis biztonságos migrációval
+(1 → 2 → 3) megőrzi az összes művet, előzményt, időt, naplót és trófeát; a régi témák a
+hozzájuk illő új világra váltanak.
+
+**Internet csak egy esetben kell:** ha a Zenei felfedezésben bekapcsolod az élő
+IMSLP-keresést és beírsz egy keresőkifejezést. Ilyenkor kizárólag a keresőkifejezés megy az
+imslp.org nyilvános API-jához; személyes adat soha. A Beállításokban az online keresés
+teljesen kikapcsolható; a beépített katalógus és az ajánlások offline működnek.
 
 Az első indításkor a **„Minta repertoár betöltése”** gomb egy orgonarepertoárt tölt be
-(Bach, Franck, Duruflé, Vierne, Widor) kb. 4 hónapnyi előzménnyel, hogy minden képernyő
+(Bach, Franck, Duruflé, Vierne, Widor és mások) hónapnyi előzménnyel, hogy minden képernyő
 kipróbálható legyen. A saját adatok bevitele előtt a Beállítások → Adatok → „Minden adat
 törlése” gombbal eltávolítható (előtte automatikus pillanatkép készül).
+
+## Újdonságok a 3.0-ban
+
+**Zenei univerzum a kezdőlapon** – minden mű saját csillagkép (alakja a műből
+determinisztikusan születik, mérete az ütemszámból, színe a korszakból). El nem kezdett ütem:
+halvány por; elkezdett: parázs; megtanult: csillag; stabil: fényes csillag; előadásra kész:
+sugárzó csillag. Stabil átkötés = fényhíd; kész mű = kozmikus aura; a ma gyakorolt mű
+üstököscsóvát húz; a galaxis magja a szinttel fényesedik. Koppintásra információs panel
+(gyakorlás, megnyitás, kártya), a felfedező nézetben szabad pásztázás, nagyítás, keresés és
+„repülés” egy csillagképhez. Hidegindításkor az univerzum csillagképenként kigyúl (átugorható).
+
+**Hét feloldható világ** – Égi Archívum, Éjféli Csillagvizsgáló, Elvarázsolt Erdő, Kozmikus
+Szimfónia, Titkos Kézirat, Arany Katedrális, Szent Rezonancia. Mindegyik saját égbolttal,
+procedurális köddel, festett jelenettel (könyvtárkupola, refraktor, rózsaablak, ólomüveg,
+orgonasípok…), atmoszférával (csillagpor, meteorok, szentjánosbogarak, tinta, aranypor),
+ornamentikával és mozgáskarakterrel. Feloldás valódi eredménnyel (szint, első stabil mű,
+első előadásra kész mű).
+
+**Legendás műalkotás-kártyák** – minden mű egyedi, procedurálisan festett kártyát kap a
+korszak képi nyelvén (illuminált neumák, orgonahomlokzat, oszlopcsarnok, holdfényes
+katedrális, üvegablak-geometria…), zeneszerző-monogrammal. Ritkaság kizárólag valódi
+haladásból: **Common** (ezüst), **Rare** (zafír), **Epic** (ametiszt), **Legendary** (arany),
+**Mythic** (irizáló, kozmikus – előadásra kész mű teljes átkötéssel vagy valódi fellépéssel).
+Hologramos fénysöprés, prizmatikus perem, húzásra 3D dőlés, a kártya megfordítható
+(statisztika, a következő ritkaság feltételei, IMSLP-link), képként megosztható.
+
+**Filmszerű jutalomceremónia** – csak valódi tartalommal: az XP részecskékkel áramlik, a
+frissen megtanult ütemek csillagként gyúlnak ki a mű csillagképében, előtte/utána
+összevetés, a kártya ritkasági átalakulása, szintlépés címerrel, trófea- és
+mérföldkő-ceremónia. Koppintás = tovább, „Kihagyás” = összegzés. Opcionális, procedurálisan
+szintetizált hangok és haptika.
+
+**Nyugodt Flow** – filmszerű minimalizmus: majdnem fekete tér, egyetlen lassan lélegző
+fény, amely a megjelölt ütemekkel fényesedik; a vezérlők visszahúzódnak.
+
+**Zenei felfedezés (IMSLP)** – lásd lent.
+
+**Vizuális minőség és akkumulátor** – Filmszerű / Kiegyensúlyozott / Nyugodt szint; a
+Nyugodt szint teljesen statikus. Akkumulátorkímélő módban automatikusan visszavesz, a rendszer
+animációkikapcsolását tiszteletben tartja; parallaxis, részecskék, animációk, hangok és
+haptika külön kapcsolhatók. Minden ambient mozgás egyetlen, képkocka-korlátozott kozmikus
+órából fut, csak előtérben, és csak újrarajzolást okoz (újrakomponálást nem). Szöveg-kontraszt
+minden világban, sötét és világos módban is ≥ 4,5:1 (teszttel őrizve).
+
+Részletes design system és implementációs útmutató: [`docs/DESIGN_SYSTEM_3.0.md`](docs/DESIGN_SYSTEM_3.0.md).
+
+## Zenei felfedezés és IMSLP
+
+- **Katalógus**: 222 mű 119 zeneszerzőtől (143 eredeti orgonamű, 79 átírásra alkalmas mű
+  zenekarra, kórusra, zongorára, csembalóra, pedálzongorára, mechanikus orgonára, kamaraegyüttesre),
+  közte 108 ritkán játszott vagy elfeledett kincs. Minden cím az IMSLP-n ellenőrzött.
+- **Ajánlások négy polcon** – *Neked ajánlott, Elfeledett kincsek, Orgonára átírható,
+  Következő kihívás* – a repertoárod (zeneszerzők, korszakok, műfajok, nehézség) és a
+  visszajelzéseid (tetszik, nem nekem, megnyitás, hozzáadás; időbeli lecsengéssel) alapján.
+  Minden ajánlás rövid indoklást kap; átiratoknál a technikai megvalósíthatóságot és a zenei
+  lehetőségeket is (pl. „basszus a pedálba”, „dallam szólóregiszteren”). A tanult ízlésprofil
+  a „Zenei iránytűben” átlátható, a szint kézzel beállítható, a tanultak törölhetők.
+- **Egy koppintás**: „Kotta megnyitása az IMSLP-n” (a mű IMSLP-oldala nyílik meg a
+  böngészőben) és „Hozzáadás a repertoárhoz” (cím, zeneszerző, korszak, nehézség,
+  becsült ütemszám és IMSLP-link).
+- **Becslések egyértelmű jelöléssel**: a nehézség az IMSLP Difficulty Project közösségi
+  szintje, ahol van (44 mű), máshol jelölt becslés; az átirhatóság, a népszerűség, a hossz és
+  az ütemszám mindig becslés („≈”).
+- **Jogi keretek** (ellenőrizve 2026 novemberében): csak az IMSLP nyilvános MediaWiki API-ja
+  (`api.php`) és dokumentált listázó API-ja; `Special:` oldalakat és kottafájlokat az app
+  soha nem tölt le automatikusan (a robots.txt szerint is tiltott), a kotta az IMSLP saját
+  oldalán nyílik meg, ahol az IMSLP licenc- és jogi tájékoztatása érvényes. Legalább 2 s a
+  kérések között, egyhetes gyorsítótár, személyes adat nélküli User-Agent. A
+  közkincs-jelzés a zeneszerző halálozási évén alapuló tájékoztató becslés régiónként (EU,
+  Kanada, USA); kiadások és átiratok saját jogvédelem alatt állhatnak. A katalógus
+  metaadatai az IMSLP-ről származnak, **CC BY-SA 4.0** licenc alatt
+  ([`ATTRIBUTION.md`](app/src/main/assets/catalog/ATTRIBUTION.md),
+  [`docs/IMSLP_NOTES.md`](docs/IMSLP_NOTES.md)); a katalógus újraépíthető a
+  `tools/catalog/` szkriptjeivel.
 
 ## Újdonságok a 2.0-ban – motivációs motor
 
@@ -172,14 +259,18 @@ részecskeeffektek külön kapcsolhatók, tableten oldalsó navigáció.
 ```
 repertoire-tracker/
 ├── core/domain   tiszta Kotlin: állapotok, haladásmotor, XP/szint, mérföldkövek,
-│                 statisztika, becslés, interleaving-tervező, JSON-mentés, CSV;
-│                 engage/: ajánlómotor, felfedezés, kitüntetések 2.0, jutalomösszegzés,
-│                 fejlődési emlékek, gyűjtemény, várakozás, élményelemzés
-├── core/data     Android library: Room (entitások, DAO-k, 1 → 2 migráció), repository-k
-│                 visszavonással, napló/élmények/visszajelzések, gyakorlási időmérő,
-│                 beállítások, mentés/visszaállítás (2. formátum), borítóképek
-└── app           Jetpack Compose UI: téma, ütemtérkép (Canvas), képernyők, grafikonok,
-                  ünneplések, navigáció, kézi DI (AppContainer)
+│                 statisztika, becslés, interleaving-tervező, JSON-mentés (3. formátum), CSV;
+│                 engage/: ajánlómotor, kitüntetések, jutalomösszegzés (ritkaság előtte/utána),
+│                 gyűjtemény és 7 világ feloldása; discovery/: katalógus-kodek, IMSLP-elemző,
+│                 nehézség-/átirat-/népszerűség-becslő, közkincs-szabályok, ízlésprofil, ajánló
+├── core/data     Android library: Room (1 → 2 → 3 migráció), repository-k visszavonással,
+│                 gyakorlási időmérő, beállítások, mentés/visszaállítás; discovery/: IMSLP-kliens
+│                 (rate limit, cache), DiscoveryRepository
+├── app           Jetpack Compose UI: ui/cosmos (világok, Fx, kozmikus óra, háttér, jelenetek,
+│                 ornamentika, RtIcons), ui/components, ui/universe, ui/cards, ui/discovery,
+│                 ui/celebration, képernyők, kézi DI (AppContainer);
+│                 assets/catalog/works.json (a beépített katalógus)
+└── tools         strings/ (EN/HU szövegtábla), catalog/ (a katalógus reprodukálható építése)
 ```
 
 - Kotlin 2.2, Jetpack Compose (BOM 2025.10), Material 3 alapokon saját dizájnrendszer,
@@ -194,21 +285,20 @@ repertoire-tracker/
 ./gradlew :core:domain:test :core:data:testDebugUnitTest :app:testDebugUnitTest
 ```
 
-- **domain** (59 teszt): haladásmotor, XP (nincs ismételt jutalom), szintgörbe,
-  mérföldkövek, statisztika, becslés, interleaving, mentés/CSV; 2.0: ajánlómotor (pontos
-  tartományok, elutasítás/elfogadás tanulása, kikapcsolható személyre szabás, időhöz igazítás,
-  energia), felfedezés és „lepj meg”, kitüntetések 2.0 (régi kulcsok változatlanok, rejtett
-  kitüntetések), jutalomösszegzés előtte/utána, eseménynapló-visszajátszás és emlékek,
-  gyűjtemény és feloldások, elemzés, csendes időszak, 1-es és 2-es mentésformátum.
-- **data** (25 Robolectric-teszt): az 1.0-s táblákon túl valódi **1 → 2 migrációs teszt**
-  (az 1.0 sémaexportjából épített adatbázis adatai megmaradnak, és a Room sémaellenőrzése
-  átmegy), napló, visszajelzések, élmények → kitüntetések, visszatérési jelölők
-  visszavonással, felfedező alkalmak → jutalomösszegzés, mentés–visszaállítás a 2.0 adatokkal.
-- **app** (50 teszt): UI-folyamatok (ajánlás → Flow → jutalomképernyő → opcionális
-  visszajelzés; elutasított ajánlás; „lepj meg” → Flow; kedvenc jelölése; az 1.0 folyamatai),
-  a meghívások ritkasági szabályai, valamint képernyőkép-tesztek minden képernyőre angolul,
-  világos témában és magyarul 360 dp-n 130%-os betűmérettel.
-  Képek rögzítése: `./gradlew :app:recordRoborazziDebug` → `app/build/screenshots/`.
+- **domain** (98 teszt): haladásmotor, XP, szintgörbe, mérföldkövek, statisztika, becslés,
+  interleaving, mentés/CSV, ajánlómotor és kitüntetések; 3.0: Mythic ritkaság, ritkaság
+  előtte/utána és frissen megtanult ütemek a jutalomösszegzésben, világ-aliasok; IMSLP-elemzés
+  valódi API-válaszokon, becslők, közkincs-határévek, ízlés-tanulás, ajánlópolcok
+  (kizárások, diverzitás, indoklás), a beépített katalógus dekódolása.
+- **data** (41 Robolectric-teszt): **1 → 2 → 3 migráció** (régi adatok megmaradnak, a Room
+  sémaellenőrzése átmegy), mentés v3 és a régi mentések betöltése, IMSLP-kliens (rate limit,
+  gyorsítótár, hibaállapotok hamis hálózattal), DiscoveryRepository (repertoárba vétel IMSLP-
+  linkkel, kizárás), valamint a 2.0 repository-k.
+- **app** (167 teszt): UI-folyamatok, a Zenei felfedezés végpontok közötti tesztje a valódi
+  motorral (hálózat nélkül), világkontraszt-teszt, és képernyőkép-tesztek minden 3.0-s
+  képernyőre (univerzum, kártyák, gyűjtemény, világok, jutalomszakaszok, Flow, gyakorlás,
+  felfedezés, beállítások…) sötét és világos módban, több világban, angolul és magyarul
+  360 dp-n 130%-os betűmérettel. Képek rögzítése: `./gradlew :app:recordRoborazziDebug`.
 
 ## Build
 
@@ -223,5 +313,6 @@ van aláírva. Ez szándékosan **nem titkos** kulcs: azért van a repóban, hog
 vagy CI-ben készült build frissíteni tudja a már telepített alkalmazást. Play Store-os
 terjesztéshez saját, titokban tartott release-kulcs kell.
 
-A szövegek a `tools/strings/strings_table.py` táblából generálódnak
-(`tools/strings/update.sh`), így az angol és a magyar változat mindig szinkronban marad.
+A szövegek a `tools/strings/strings_table.py` és a területenkénti `strings_v3_*.py`
+táblákból generálódnak (`tools/strings/update.sh`), így az angol és a magyar változat mindig
+szinkronban marad.
