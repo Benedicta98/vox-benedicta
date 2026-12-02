@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
@@ -351,7 +352,9 @@ class MusicDiscoveryIntegrationTest {
             screen = i
             rule.mainClock.advanceTimeBy(1500)
             settle()
-            rule.onAllNodes(androidx.compose.ui.test.hasScrollToNodeAction())[0].performScrollToNode(hasTestTag(tag))
+            val lazy = rule.onAllNodes(androidx.compose.ui.test.hasScrollToNodeAction()).fetchSemanticsNodes().isNotEmpty()
+            if (lazy) rule.onAllNodes(androidx.compose.ui.test.hasScrollToNodeAction())[0].performScrollToNode(hasTestTag(tag))
+            else rule.onNodeWithTag(tag).performScrollTo()
             settle()
             rule.onNodeWithTag(tag).performClick()
             rule.mainClock.advanceTimeBy(1500)

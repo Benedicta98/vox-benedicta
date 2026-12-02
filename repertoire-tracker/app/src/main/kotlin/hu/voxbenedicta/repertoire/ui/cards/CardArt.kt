@@ -104,6 +104,9 @@ fun monogramOf(composer: String): String {
 /** Art is painted larger than its window so the depth layers can shift without showing edges. */
 const val ART_OVERSCAN = 0.06f
 
+/** Largest side of a painted card-art bitmap, in px. */
+const val MAX_ART_PX = 1600
+
 private const val TAU = (2 * PI).toFloat()
 
 /** The serif used for illuminated initials (set once from the UI; falls back to the system serif). */
@@ -1022,8 +1025,11 @@ object CardArtRenderer {
 
     /** Pixel size of the painted art (with overscan) for an art window of [winW]×[winH] px. */
     fun canvasSize(winW: Float, winH: Float): Pair<Int, Int> {
-        val w = (winW * (1 + 2 * ART_OVERSCAN)).toInt().coerceAtLeast(8)
-        val h = (winH * (1 + 2 * ART_OVERSCAN)).toInt().coerceAtLeast(8)
+        // Never larger than MAX_ART_PX on either side (keeps the aspect): the art is a texture,
+        // not a print, and an unbounded measurement must not ask for a gigantic bitmap.
+        val k = if (winW > MAX_ART_PX || winH > MAX_ART_PX) MAX_ART_PX / maxOf(winW, winH) else 1f
+        val w = (winW * k * (1 + 2 * ART_OVERSCAN)).toInt().coerceIn(8, MAX_ART_PX)
+        val h = (winH * k * (1 + 2 * ART_OVERSCAN)).toInt().coerceIn(8, MAX_ART_PX)
         // Quantised, so neighbouring sizes share the cache.
         return ((w + 7) / 8 * 8) to ((h + 7) / 8 * 8)
     }
@@ -1033,7 +1039,17 @@ object CardArtRenderer {
 @Composable
 fun rememberCardArt(recipe: ArtRecipe, w: Int, h: Int, layered: Boolean): CardArtImages? {
     val art by produceState(CardArtRenderer.cached(recipe, w, h, layered), recipe, w, h, layered) {
-        if (value == null && w > 8 && h > 8) value = CardArtRenderer.render(recipe, w, h, layered)
+        if (value == null && w > 8 && h > 8 && w <= MAX_ART_PX && h <= MAX_ART_PX) {
+            value = try {
+                CardArtRenderer.render(recipe, w, h, layered)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                // The bitmap could not be allocated (low memory, or a headless renderer):
+                // the card keeps its painted placeholder instead of crashing the screen.
+                null
+            }
+        }
     }
     return art
 }

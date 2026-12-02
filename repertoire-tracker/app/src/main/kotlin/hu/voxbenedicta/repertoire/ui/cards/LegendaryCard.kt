@@ -231,8 +231,9 @@ internal fun CardFace(
     val shown by rememberUpdatedState(rarity)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
-        val wPx = constraints.maxWidth.toFloat()
-        val wDp = maxWidth
+        // An unbounded measurement (e.g. inside a horizontally scrolling row) falls back to the card's own size.
+        val wPx = if (constraints.hasBoundedWidth) constraints.maxWidth.toFloat() else with(density) { kind.width.toPx() }
+        val wDp = if (constraints.hasBoundedWidth) maxWidth else kind.width
         val (aw, ah) = CardArtRenderer.canvasSize(
             wPx * (1 - 2 * CardLayout.artTop()),
             wPx * (CardLayout.artBottom(kind) - CardLayout.artTop()),
