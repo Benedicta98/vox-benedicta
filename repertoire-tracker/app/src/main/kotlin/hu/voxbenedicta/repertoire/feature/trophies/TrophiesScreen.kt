@@ -55,6 +55,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -124,8 +125,11 @@ fun TrophiesScreen(navigator: Navigator) {
         overview.pieces.filter { !it.archived && !it.stats.isFullyLearned && it.stats.learned > 0 }.sortedByDescending { it.stats.learnedFraction }
     }
 
+    val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+    hu.voxbenedicta.repertoire.ui.cosmos.TrackParallax(gridState)
     LazyVerticalGrid(
         columns = GridCells.Adaptive(if (tab == 0) 158.dp else 104.dp),
+        state = gridState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -196,15 +200,12 @@ private fun TrophyCard(p: Piece, onClick: () -> Unit, modifier: Modifier = Modif
     val tier = p.trophyTier() ?: TrophyTier.LEARNED
     val frame = tierColors(tier)
     val hue = pieceHue(p.composer + p.title)
-    val shape = RoundedCornerShape(if (large) 26.dp else 20.dp)
-    val shimmer = if (Rt.prefs.animations && tier == TrophyTier.PERFORMANCE) {
-        val t by rememberInfiniteTransition(label = "holo").animateFloat(
-            0f, 1f, infiniteRepeatable(tween(3200, easing = LinearEasing), RepeatMode.Restart), label = "holoT",
-        )
-        t
-    } else {
-        -1f
-    }
+    val shape = hu.voxbenedicta.repertoire.ui.cosmos.RelicShape(if (large) 20.dp else 15.dp)
+    val innerShape = hu.voxbenedicta.repertoire.ui.cosmos.RelicShape(if (large) 17.dp else 12.dp)
+    // The holographic sweep rides the shared cosmic clock in the draw phase only.
+    val clock = hu.voxbenedicta.repertoire.ui.cosmos.LocalCosmicClock.current
+    val shimmerOn = Rt.fx.shimmer && tier == TrophyTier.PERFORMANCE
+    val seed = (p.composer + p.title).hashCode()
     val cover = rememberCoverBitmap(p.coverPath, 480)
     Box(
         modifier
@@ -213,15 +214,32 @@ private fun TrophyCard(p: Piece, onClick: () -> Unit, modifier: Modifier = Modif
             .clip(shape)
             .background(Brush.linearGradient(frame))
             .padding(3.dp)
-            .clip(RoundedCornerShape(if (large) 23.dp else 17.dp))
+            .clip(innerShape)
             .background(
                 Brush.verticalGradient(
                     listOf(hsv(hue, 0.55f, 0.32f), hsv(hue + 20, 0.6f, 0.16f), Color(0xFF070A12)),
                 ),
             )
             .drawWithContent {
+                // A private sky behind the emblem: seeded stars and a crown of light.
+                val rnd = java.util.Random(seed.toLong())
+                repeat(18) {
+                    val pos = Offset(rnd.nextFloat() * size.width, rnd.nextFloat() * size.height * 0.85f)
+                    drawCircle(Color.White.copy(alpha = 0.25f + rnd.nextFloat() * 0.5f), (0.5f + rnd.nextFloat() * 1.1f) * density, pos)
+                }
+                drawCircle(
+                    Brush.radialGradient(listOf(frame[1].copy(alpha = 0.35f), Color.Transparent), Offset(size.width / 2, size.height * 0.42f), size.width * 0.55f),
+                    size.width * 0.55f, Offset(size.width / 2, size.height * 0.42f),
+                )
                 drawContent()
-                if (shimmer >= 0f) {
+                // Inner gilded rule.
+                drawOutline(
+                    innerShape.createOutline(size, layoutDirection, this),
+                    Brush.linearGradient(listOf(frame[0].copy(alpha = 0.7f), frame.last().copy(alpha = 0.25f))),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()),
+                )
+                if (shimmerOn) {
+                    val shimmer = (clock.time.value / 3.2f) % 1f
                     val x = -size.width + shimmer * size.width * 3
                     drawRect(
                         Brush.linearGradient(
@@ -290,21 +308,25 @@ private fun TrophyCard(p: Piece, onClick: () -> Unit, modifier: Modifier = Modif
 @Composable
 private fun LockedCard(p: Piece, onClick: () -> Unit) {
     val c = Rt.colors
+    val shape = hu.voxbenedicta.repertoire.ui.cosmos.RelicShape(14.dp)
+    val metal = hu.voxbenedicta.repertoire.ui.charts.metalTone(Rt.world, c)
+    // An engraved, unlit trophy: its outline is carved, its light still to be earned.
     Box(
         Modifier
             .aspectRatio(0.82f)
-            .clip(RoundedCornerShape(20.dp))
-            .background(c.surfaceRaised)
-            .border(1.dp, c.outline, RoundedCornerShape(20.dp))
+            .clip(shape)
+            .background(c.surfaceRaised.copy(alpha = 0.6f))
+            .border(1.dp, Brush.linearGradient(listOf(metal.copy(alpha = 0.45f), c.outline)), shape)
             .clickable(onClick = onClick)
             .padding(12.dp),
     ) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            ProgressRing(p.stats.learnedFraction, size = 76.dp, stroke = 6.dp, color = c.textTertiary) {
-                Icon(Icons.Rounded.Lock, null, tint = c.textTertiary, modifier = Modifier.size(24.dp))
+            ProgressRing(p.stats.learnedFraction, size = 76.dp, stroke = 5.dp, color = c.gold.copy(alpha = 0.75f)) {
+                Icon(Icons.Rounded.EmojiEvents, null, tint = c.textTertiary.copy(alpha = 0.7f), modifier = Modifier.size(28.dp))
             }
             Spacer(Modifier.height(10.dp))
-            Text("${p.stats.learnedPercent}%", style = MaterialTheme.typography.titleMedium, color = c.textSecondary)
+            Text("${p.stats.learnedPercent}%", style = hu.voxbenedicta.repertoire.ui.theme.NumeralStyle.copy(fontSize = 18.sp), color = c.textSecondary)
+            Text(stringResource(R.string.trophy_to_go, p.totalBars - p.stats.learned), style = MaterialTheme.typography.labelSmall, color = c.gold)
             hu.voxbenedicta.repertoire.ui.components.FitText(p.composer, MaterialTheme.typography.labelSmall, c.textTertiary, maxLines = 1, minScale = 0.7f, textAlign = TextAlign.Center)
             hu.voxbenedicta.repertoire.ui.components.FitText(p.title, MaterialTheme.typography.labelMedium, c.textSecondary, maxLines = 2, minScale = 0.7f, textAlign = TextAlign.Center)
         }
@@ -392,11 +414,12 @@ private fun BackRow(label: String, value: String) {
 private fun AchievementBadge(a: AchievementProgress, unlockedAt: Long?) {
     val c = Rt.colors
     val color = a.achievement.color(c)
+    val shape = hu.voxbenedicta.repertoire.ui.cosmos.RelicShape(12.dp)
     Column(
         Modifier
-            .clip(RoundedCornerShape(18.dp))
-            .background(if (a.unlocked) color.copy(alpha = 0.10f) else c.surfaceRaised.copy(alpha = 0.6f))
-            .border(1.dp, if (a.unlocked) color.copy(alpha = 0.5f) else c.outline, RoundedCornerShape(18.dp))
+            .clip(shape)
+            .background(if (a.unlocked) Brush.verticalGradient(listOf(color.copy(alpha = 0.16f), color.copy(alpha = 0.04f))) else Brush.verticalGradient(listOf(c.surfaceRaised.copy(alpha = 0.6f), c.surfaceRaised.copy(alpha = 0.4f))))
+            .border(1.dp, if (a.unlocked) color.copy(alpha = 0.55f) else c.outline, shape)
             .padding(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -438,12 +461,12 @@ private fun PieceMilestoneSummary(overview: Overview) {
         Modifier
             .fillMaxWidth()
             .padding(top = 8.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(hu.voxbenedicta.repertoire.ui.cosmos.RelicShape(14.dp))
             .background(c.surfaceRaised)
             .padding(16.dp),
     ) {
         Text(stringResource(R.string.piece_milestones_total).uppercase(), style = EyebrowStyle, color = c.teal)
-        Text("$reached", style = MaterialTheme.typography.displaySmall, color = c.textPrimary)
+        Text("$reached", style = hu.voxbenedicta.repertoire.ui.theme.NumeralStyle.copy(fontSize = 32.sp), color = c.textPrimary)
         Text(stringResource(R.string.piece_milestones_text), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
         Spacer(Modifier.width(1.dp))
     }

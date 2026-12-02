@@ -54,6 +54,9 @@ import hu.voxbenedicta.repertoire.domain.model.LevelArray
 import hu.voxbenedicta.repertoire.domain.model.PieceProgress
 import hu.voxbenedicta.repertoire.domain.model.TransitionState
 import hu.voxbenedicta.repertoire.domain.settings.MapLayout
+import androidx.compose.ui.graphics.BlendMode
+import hu.voxbenedicta.repertoire.ui.charts.metalTone
+import hu.voxbenedicta.repertoire.ui.cosmos.LocalWorld
 import hu.voxbenedicta.repertoire.ui.theme.Manrope
 import hu.voxbenedicta.repertoire.ui.theme.Rt
 import hu.voxbenedicta.repertoire.ui.theme.RtColors
@@ -135,6 +138,7 @@ fun BarMap(
 ) {
     val c = Rt.colors
     val prefs = Rt.prefs
+    val metal = metalTone(LocalWorld.current, c)
     val density = LocalDensity.current
     val haptics = rememberHaptics()
     val measurer = rememberTextMeasurer(cacheSize = 0)
@@ -296,6 +300,18 @@ fun BarMap(
                 val first = rows.first * geometry.columns
                 val last = min(geometry.totalBars - 1, (rows.last + 1) * geometry.columns - 1)
 
+                // Faint gilded rules between the rows, like the staves of an illuminated page.
+                if (geometry.rows > 1) {
+                    val x0 = geometry.padding
+                    val x1 = size.width - geometry.padding
+                    val rule = Brush.horizontalGradient(listOf(Color.Transparent, metal.copy(alpha = 0.16f), metal.copy(alpha = 0.16f), Color.Transparent), x0, x1)
+                    for (r in rows) {
+                        if (r >= geometry.rows - 1) continue
+                        val y = geometry.tileRect(r * geometry.columns).bottom + geometry.gapY / 2
+                        drawLine(rule, Offset(x0, y), Offset(x1, y), strokeWidth = 1f)
+                    }
+                }
+
                 if (showBridges && geometry.totalBars > 1) {
                     for (i in max(0, first - 1)..min(last, geometry.totalBars - 2)) {
                         drawBridge(i, geometry, bridgeAnims, now, c, target == SelectionTarget.TRANSITIONS && i in selectedTransitions)
@@ -303,7 +319,7 @@ fun BarMap(
                 }
                 for (i in first..last) {
                     drawTile(
-                        index = i, geometry = geometry, anims = anims, now = now, c = c,
+                        index = i, geometry = geometry, anims = anims, now = now, c = c, metal = metal,
                         selected = i in selection && target == SelectionTarget.BARS ||
                             (target == SelectionTarget.TRANSITIONS && i in selection),
                         highlighted = highlight != null && i in highlight,
@@ -339,15 +355,29 @@ private fun DrawScope.drawBridge(
         TransitionState.PRACTICING -> 0.16f
         TransitionState.STABLE -> 0.2f
     } * (if (animating) 1f + 0.5f * sin(PI.toFloat() * t) else 1f)
+    val luminous = state == TransitionState.STABLE || animating
     for (r in g.bridgeRects(i, thickness)) {
-        if (state == TransitionState.STABLE || animating) {
-            drawRoundRect(color.copy(alpha = 0.35f * c.glow), r.topLeft - Offset(2f, 2f), Size(r.width + 4f, r.height + 4f), CornerRadius(thickness))
-        }
         if (selected) {
-            val o = r.inflate(thickness * 0.6f)
+            val o = r.inflate(thickness * 0.7f)
             drawRoundRect(c.gold.copy(alpha = 0.55f), o.topLeft, o.size, CornerRadius(o.minDimension / 2))
         }
-        drawRoundRect(color, r.topLeft, r.size, CornerRadius(thickness / 2))
+        if (luminous) {
+            // A bridge of light: soft halo, the beam and a white-hot core.
+            val halo = r.inflate(thickness * 0.85f)
+            drawRoundRect(
+                color.copy(alpha = 0.26f * c.glow + 0.04f), halo.topLeft, halo.size, CornerRadius(halo.minDimension / 2),
+                blendMode = if (c.isDark) BlendMode.Plus else BlendMode.SrcOver,
+            )
+            drawRoundRect(color, r.topLeft, r.size, CornerRadius(thickness / 2))
+            val core = if (r.width >= r.height) {
+                Rect(r.left + thickness * 0.2f, r.center.y - r.height * 0.17f, r.right - thickness * 0.2f, r.center.y + r.height * 0.17f)
+            } else {
+                Rect(r.center.x - r.width * 0.17f, r.top + thickness * 0.2f, r.center.x + r.width * 0.17f, r.bottom - thickness * 0.2f)
+            }
+            drawRoundRect(lerp(color, Color.White, 0.75f).copy(alpha = if (c.isDark) 0.9f else 0.7f), core.topLeft, core.size, CornerRadius(core.minDimension / 2))
+        } else {
+            drawRoundRect(color, r.topLeft, r.size, CornerRadius(thickness / 2))
+        }
     }
 }
 
@@ -357,6 +387,7 @@ private fun DrawScope.drawTile(
     anims: TileAnimations,
     now: Long,
     c: RtColors,
+    metal: Color,
     selected: Boolean,
     highlighted: Boolean,
     showIcons: Boolean,
@@ -382,16 +413,29 @@ private fun DrawScope.drawTile(
     val radius = CornerRadius(rect.width * 0.26f)
     val tile = rect.width
 
-    // Glow for consolidated states / while animating
+    // Consolidated bars glow like set gems (two soft layers of light).
     if ((shownState.level >= BarState.STABLE.level) || (animating && rising)) {
-        val glowAlpha = (if (animating) 0.55f * (1f - t) + 0.2f else 0.22f) * c.glow
-        val g = rect.inflate(tile * 0.14f)
-        drawRoundRect(fill.copy(alpha = glowAlpha), g.topLeft, g.size, CornerRadius(g.width * 0.32f))
+        val glowAlpha = (if (animating) 0.55f * (1f - t) + 0.2f else 0.2f) * c.glow
+        val mode = if (c.isDark) BlendMode.Plus else BlendMode.SrcOver
+        val g2 = rect.inflate(tile * 0.26f)
+        drawRoundRect(fill.copy(alpha = glowAlpha * 0.45f), g2.topLeft, g2.size, CornerRadius(g2.width * 0.4f), blendMode = mode)
+        val g = rect.inflate(tile * 0.12f)
+        drawRoundRect(fill.copy(alpha = glowAlpha), g.topLeft, g.size, CornerRadius(g.width * 0.32f), blendMode = mode)
+    }
+    if (selected) {
+        val halo = rect.inflate(tile * 0.2f)
+        drawRoundRect(c.gold.copy(alpha = 0.3f * c.glow + 0.08f), halo.topLeft, halo.size, CornerRadius(halo.width * 0.36f))
     }
 
     if (shownState == BarState.NOT_STARTED && !animating) {
+        // An engraved, empty setting waiting for its gem.
         drawRoundRect(fill, rect.topLeft, rect.size, radius)
+        drawRoundRect(
+            Brush.verticalGradient(listOf(Color.Black.copy(alpha = if (c.isDark) 0.32f else 0.07f), Color.Transparent), startY = rect.top, endY = rect.top + rect.height * 0.5f),
+            rect.topLeft, rect.size, radius,
+        )
         drawRoundRect(c.stateNotStartedBorder, rect.topLeft, rect.size, radius, style = Stroke(1.2f))
+        drawRoundRect(metal.copy(alpha = 0.18f), rect.topLeft + Offset(0.6f, 0.6f), Size(rect.width - 1.2f, rect.height - 1.2f), radius, style = Stroke(0.8f))
     } else {
         drawRoundRect(
             Brush.verticalGradient(
@@ -405,6 +449,35 @@ private fun DrawScope.drawTile(
             Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.28f), Color.Transparent), startY = rect.top, endY = rect.top + rect.height * 0.5f),
             Offset(rect.left + 1.5f, rect.top + 1.5f), Size(rect.width - 3f, rect.height * 0.5f), CornerRadius(radius.x * 0.9f),
         )
+        // A cut facet catching the light from the upper left.
+        val facet = Path().apply {
+            moveTo(rect.left + tile * 0.12f, rect.top + tile * 0.5f)
+            lineTo(rect.left + tile * 0.12f, rect.top + tile * 0.2f)
+            lineTo(rect.left + tile * 0.2f, rect.top + tile * 0.12f)
+            lineTo(rect.left + tile * 0.5f, rect.top + tile * 0.12f)
+            close()
+        }
+        drawPath(facet, Color.White.copy(alpha = 0.14f))
+        // The gilded setting.
+        val rimAlpha = when {
+            shownState.level >= BarState.LEARNED.level -> 0.75f
+            else -> 0.35f
+        }
+        drawRoundRect(
+            Brush.linearGradient(listOf(lerp(metal, Color.White, 0.35f).copy(alpha = rimAlpha), metal.copy(alpha = rimAlpha * 0.55f)), rect.topLeft, rect.bottomRight),
+            rect.topLeft, rect.size, radius, style = Stroke(tile * 0.035f + 0.6f),
+        )
+        if (shownState == BarState.PERFORMANCE_READY) {
+            // A tiny star of light on the lower left of stage-ready bars.
+            val sc = Offset(rect.left + tile * 0.2f, rect.bottom - tile * 0.2f)
+            val sr = tile * 0.09f
+            val spark = Path().apply {
+                moveTo(sc.x, sc.y - sr * 1.6f); quadraticTo(sc.x, sc.y, sc.x + sr * 1.6f, sc.y)
+                quadraticTo(sc.x, sc.y, sc.x, sc.y + sr * 1.6f); quadraticTo(sc.x, sc.y, sc.x - sr * 1.6f, sc.y)
+                quadraticTo(sc.x, sc.y, sc.x, sc.y - sr * 1.6f); close()
+            }
+            drawPath(spark, Color.White.copy(alpha = 0.85f))
+        }
     }
 
     if (highlighted) {
@@ -415,8 +488,8 @@ private fun DrawScope.drawTile(
         )
     }
     if (selected) {
-        val s = rect.inflate(tile * 0.07f)
-        drawRoundRect(c.gold.copy(alpha = 0.35f), s.topLeft, s.size, CornerRadius(s.width * 0.3f), style = Stroke(tile * 0.12f))
+        val s = rect.inflate(tile * 0.08f)
+        drawRoundRect(c.gold.copy(alpha = 0.7f), s.topLeft, s.size, CornerRadius(s.width * 0.3f), style = Stroke(tile * 0.07f))
         drawRoundRect(if (c.isDark) Color.White else c.textPrimary, rect.topLeft, rect.size, radius, style = Stroke(tile * 0.055f))
     }
 

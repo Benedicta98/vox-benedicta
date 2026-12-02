@@ -51,6 +51,13 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import hu.voxbenedicta.repertoire.ui.cosmos.LocalWorld
+import hu.voxbenedicta.repertoire.ui.cosmos.RelicShape
 import hu.voxbenedicta.repertoire.ui.theme.Rt
 import hu.voxbenedicta.repertoire.ui.theme.RtColors
 import kotlin.math.PI
@@ -109,6 +116,21 @@ internal fun formatTick(v: Float): String = when {
     else -> "%.1f".format(v)
 }
 
+/** Recessive dotted grid line; the baseline is a fine gilded rule. */
+internal fun DrawScope.gridLine(y: Float, x0: Float, x1: Float, color: Color, baseline: Boolean, metal: Color) {
+    if (baseline) {
+        drawLine(
+            Brush.horizontalGradient(listOf(metal.copy(alpha = 0.85f), metal.copy(alpha = 0.25f)), x0, x1),
+            Offset(x0, y), Offset(x1, y), strokeWidth = 1.2.dp.toPx(),
+        )
+        // A small lozenge marks the origin of the axis.
+        val r = 2.6.dp.toPx()
+        drawPath(Path().apply { moveTo(x0, y - r); lineTo(x0 + r, y); lineTo(x0, y + r); lineTo(x0 - r, y); close() }, metal)
+    } else {
+        drawLine(color.copy(alpha = 0.5f), Offset(x0, y), Offset(x1, y), strokeWidth = 1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 4.dp.toPx())))
+    }
+}
+
 @Composable
 fun ChartLegend(items: List<Pair<String, Color>>, lineKey: Boolean = false, modifier: Modifier = Modifier) {
     val c = Rt.colors
@@ -132,13 +154,15 @@ fun ChartLegend(items: List<Pair<String, Color>>, lineKey: Boolean = false, modi
 @Composable
 private fun Tooltip(title: String, rows: List<Triple<String, String, Color>>, modifier: Modifier = Modifier) {
     val c = Rt.colors
+    val metal = metalTone(LocalWorld.current, c)
+    val shape = RelicShape(8.dp)
     Column(
         modifier
             .widthIn(max = 220.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(c.surfaceHighest)
-            .border(1.dp, c.outlineStrong, RoundedCornerShape(12.dp))
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(c.surfaceHighest, c.surfaceRaised)))
+            .border(1.dp, Brush.linearGradient(listOf(metal, metal.copy(alpha = 0.35f))), shape)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         Text(title, style = MaterialTheme.typography.labelSmall, color = c.textTertiary)
         rows.forEach { (name, value, color) ->
@@ -185,6 +209,7 @@ fun LineChart(
     description: String = "",
 ) {
     val c = Rt.colors
+    val metal = metalTone(LocalWorld.current, c)
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val axisStyle = MaterialTheme.typography.labelSmall.copy(color = c.textTertiary)
@@ -210,7 +235,7 @@ fun LineChart(
             var t = 0f
             while (t <= top + 0.001f) {
                 val y = yOf(t)
-                drawLine(c.outline.copy(alpha = 0.6f), Offset(leftPad, y), Offset(size.width - rightPad, y), strokeWidth = 1f)
+                gridLine(y, leftPad, size.width - rightPad, c.outlineStrong, t == 0f, metal)
                 val layout = measurer.measure(formatTick(t), axisStyle)
                 drawText(layout, topLeft = Offset(leftPad - layout.size.width - 6.dp.toPx(), y - layout.size.height / 2f))
                 t += step
@@ -247,15 +272,27 @@ fun LineChart(
                     }
                     drawPath(area, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(s.color.copy(alpha = 0.16f), s.color.copy(alpha = 0f)), startY = top0, endY = top0 + plotH))
                 }
+                // A soft beam of light under the line, then the line itself.
+                drawPath(
+                    path, s.color.copy(alpha = 0.28f * c.glow + 0.06f),
+                    style = Stroke(6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+                    blendMode = if (c.isDark) BlendMode.Plus else BlendMode.SrcOver,
+                )
                 drawPath(path, s.color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                // Star markers on sparse series; a bright star at the end.
+                if (n in 2..16) {
+                    s.values.forEachIndexed { i, v ->
+                        if (v != null && i != n - 1) starPoint(Offset(xOf(i), yOf(v)), 1.6.dp.toPx(), s.color, halo = 0.25f * c.glow, spikes = false)
+                    }
+                }
                 lastPoint?.let {
-                    drawCircle(c.surface, radius = 6.dp.toPx(), center = it)
-                    drawCircle(s.color, radius = 4.dp.toPx(), center = it)
+                    drawCircle(c.surface, radius = 5.dp.toPx(), center = it)
+                    starPoint(it, 3.dp.toPx(), s.color, halo = 0.55f * c.glow + 0.1f)
                 }
             }
             if (idx != null) {
                 val x = xOf(idx)
-                drawLine(c.textTertiary, Offset(x, top0), Offset(x, top0 + plotH), strokeWidth = 1f)
+                drawLine(Brush.verticalGradient(listOf(Color.Transparent, metal, Color.Transparent), top0, top0 + plotH), Offset(x, top0), Offset(x, top0 + plotH), strokeWidth = 1.dp.toPx())
                 series.forEach { s ->
                     s.values.getOrNull(idx)?.let { v ->
                         drawCircle(c.surface, radius = 6.dp.toPx(), center = Offset(x, yOf(v)))
@@ -289,6 +326,7 @@ fun ColumnChart(
     description: String = "",
 ) {
     val c = Rt.colors
+    val metal = metalTone(LocalWorld.current, c)
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val axisStyle = MaterialTheme.typography.labelSmall.copy(color = c.textTertiary)
@@ -312,7 +350,7 @@ fun ColumnChart(
             var t = 0f
             while (t <= top + 0.001f) {
                 val y = yOf(t)
-                drawLine(c.outline.copy(alpha = 0.6f), Offset(leftPad, y), Offset(size.width, y), strokeWidth = 1f)
+                gridLine(y, leftPad, size.width, c.outlineStrong, t == 0f, metal)
                 val layout = measurer.measure(formatTick(t), axisStyle)
                 drawText(layout, topLeft = Offset(leftPad - layout.size.width - 6.dp.toPx(), y - layout.size.height / 2f))
                 t += step
@@ -327,7 +365,10 @@ fun ColumnChart(
             for (i in 0 until n) {
                 val gx = leftPad + band * i + (band - groupW) / 2
                 if (idx == i) {
-                    drawRect(c.surfaceHighest.copy(alpha = 0.6f), Offset(leftPad + band * i, top0), Size(band, plotH))
+                    drawRect(
+                        Brush.verticalGradient(listOf(metal.copy(alpha = 0f), metal.copy(alpha = 0.16f)), top0, top0 + plotH),
+                        Offset(leftPad + band * i, top0), Size(band, plotH),
+                    )
                 }
                 series.forEachIndexed { s, ser ->
                     val v = ser.values.getOrNull(i) ?: return@forEachIndexed
@@ -341,7 +382,21 @@ fun ColumnChart(
                         topLeftCornerRadius = CornerRadius(r), topRightCornerRadius = CornerRadius(r),
                         bottomLeftCornerRadius = CornerRadius.Zero, bottomRightCornerRadius = CornerRadius.Zero,
                     )
-                    drawPath(Path().apply { addRoundRect(rr) }, ser.color)
+                    // A column of light: brighter crown, deeper base and a glowing cap.
+                    drawPath(
+                        Path().apply { addRoundRect(rr) },
+                        Brush.verticalGradient(
+                            listOf(androidx.compose.ui.graphics.lerp(ser.color, Color.White, 0.25f), ser.color, androidx.compose.ui.graphics.lerp(ser.color, Color.Black, 0.25f)),
+                            y, yOf(0f),
+                        ),
+                    )
+                    if (h > 3.dp.toPx()) {
+                        drawCircle(
+                            Brush.radialGradient(listOf(ser.color.copy(alpha = 0.45f * c.glow), Color.Transparent), Offset(x + barW / 2, y), barW),
+                            barW, Offset(x + barW / 2, y),
+                        )
+                        drawLine(Color.White.copy(alpha = 0.6f), Offset(x + r * 0.6f, y + 0.8.dp.toPx()), Offset(x + barW - r * 0.6f, y + 0.8.dp.toPx()), strokeWidth = 1.dp.toPx())
+                    }
                 }
                 if (i % labelEvery == 0) {
                     val layout = measurer.measure(xLabels[i], axisStyle)
@@ -375,6 +430,7 @@ fun DonutChart(
     valueFormat: (Float) -> String = ::formatTick,
 ) {
     val c = Rt.colors
+    val metal = metalTone(LocalWorld.current, c)
     var selected by remember(slices) { mutableStateOf<Int?>(null) }
     val total = slices.sumOf { it.value.toDouble() }.toFloat()
     Box(modifier, contentAlignment = Alignment.Center) {
@@ -410,11 +466,18 @@ fun DonutChart(
             val arcSize = Size(size.minDimension - inset * 2, size.minDimension - inset * 2)
             val topLeft = Offset((size.width - arcSize.width) / 2, (size.height - arcSize.height) / 2)
             val gapDeg = if (slices.size > 1) (2.dp.toPx() / (arcSize.width / 2)) * 180f / PI.toFloat() else 0f
+            val mid = Offset(size.width / 2, size.height / 2)
+            // Gilded limb outside, a fine inner rule inside.
+            drawCircle(metal.copy(alpha = 0.55f), size.minDimension / 2 - 0.8.dp.toPx(), mid, style = Stroke(1.dp.toPx()))
+            drawCircle(metal.copy(alpha = 0.3f), arcSize.width / 2 - stroke * 0.75f, mid, style = Stroke(0.8.dp.toPx()))
             var start = -90f
             slices.forEachIndexed { i, s ->
                 val sweep = s.value / total * 360f
                 val visible = (sweep - gapDeg).coerceAtLeast(0.5f)
                 val w = if (selected == i) stroke * 1.25f else stroke
+                if (c.isDark && (selected == null || selected == i)) {
+                    drawArc(s.color.copy(alpha = 0.22f * c.glow), start + gapDeg / 2, visible, false, topLeft, arcSize, style = Stroke(w * 1.6f), blendMode = BlendMode.Plus)
+                }
                 drawArc(
                     s.color.copy(alpha = if (selected == null || selected == i) 1f else 0.35f),
                     start + gapDeg / 2, visible, false, topLeft, arcSize, style = Stroke(w),
@@ -424,7 +487,7 @@ fun DonutChart(
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             val sel = selected?.let { slices.getOrNull(it) }
-            Text(sel?.let { valueFormat(it.value) } ?: centerValue, style = MaterialTheme.typography.titleLarge, color = c.textPrimary)
+            Text(sel?.let { valueFormat(it.value) } ?: centerValue, style = hu.voxbenedicta.repertoire.ui.theme.NumeralStyle.copy(fontSize = 19.sp), color = c.textPrimary, maxLines = 1)
             Text(
                 sel?.label ?: centerTitle, style = MaterialTheme.typography.labelSmall, color = c.textSecondary,
                 maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 110.dp),

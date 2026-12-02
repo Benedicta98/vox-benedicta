@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -127,25 +128,31 @@ fun SettingsScreen(navigator: Navigator) {
         }
     }
 
+    val scroll = rememberScrollState()
+    hu.voxbenedicta.repertoire.ui.cosmos.TrackParallax(scroll)
     Column(Modifier.fillMaxSize()) {
         DetailTopBar(stringResource(R.string.settings), onBack = { navigator.back() })
         Column(
             Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .navigationBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            Section(stringResource(R.string.settings_visual), c.gold, Modifier.testTag("section_visual")) {
+                VisualExperienceContent(settings, ::update, onWorlds = { navigator.worlds() })
+            }
+
             Section(stringResource(R.string.settings_appearance), c.gold) {
                 GhostButton(stringResource(R.string.setting_frames_themes), onClick = { navigator.collection() }, icon = Icons.Rounded.Palette, compact = true)
-                Label(stringResource(R.string.setting_theme))
+                SettingLabel(stringResource(R.string.setting_theme))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     RtChip(stringResource(R.string.theme_dark), settings.themeMode == ThemeMode.DARK, { update { it.copy(themeMode = ThemeMode.DARK) } })
                     RtChip(stringResource(R.string.theme_light), settings.themeMode == ThemeMode.LIGHT, { update { it.copy(themeMode = ThemeMode.LIGHT) } })
                     RtChip(stringResource(R.string.theme_system), settings.themeMode == ThemeMode.SYSTEM, { update { it.copy(themeMode = ThemeMode.SYSTEM) } })
                 }
-                Label(stringResource(R.string.setting_language))
+                SettingLabel(stringResource(R.string.setting_language))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     AppLanguage.entries.forEach { lang ->
                         RtChip(
@@ -164,48 +171,48 @@ fun SettingsScreen(navigator: Navigator) {
                         )
                     }
                 }
-                Label(stringResource(R.string.setting_text_size))
+                SettingLabel(stringResource(R.string.setting_text_size))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AppSettings.TEXT_SCALES.forEach { s ->
                         RtChip("${(s * 100).toInt()}%", settings.textScale == s, { update { it.copy(textScale = s) } })
                     }
                 }
-                Toggle(stringResource(R.string.setting_animations), stringResource(R.string.setting_animations_sub), settings.animationsEnabled) { v -> update { it.copy(animationsEnabled = v) } }
-                Toggle(stringResource(R.string.setting_particles), null, settings.particlesEnabled, enabled = settings.animationsEnabled) { v -> update { it.copy(particlesEnabled = v) } }
-                Toggle(stringResource(R.string.setting_haptics), null, settings.hapticsEnabled) { v -> update { it.copy(hapticsEnabled = v) } }
             }
 
             Section(stringResource(R.string.settings_map), c.teal) {
-                Label(stringResource(R.string.setting_layout))
+                SettingLabel(stringResource(R.string.setting_layout))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RtChip(stringResource(R.string.layout_rows), settings.mapLayout == MapLayout.ROWS, { update { it.copy(mapLayout = MapLayout.ROWS) } })
                     RtChip(stringResource(R.string.layout_snake), settings.mapLayout == MapLayout.SNAKE, { update { it.copy(mapLayout = MapLayout.SNAKE) } })
                 }
-                Label(stringResource(R.string.setting_tile_size))
+                SettingLabel(stringResource(R.string.setting_tile_size))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RtChip(stringResource(R.string.size_small), settings.tileSize == TileSize.SMALL, { update { it.copy(tileSize = TileSize.SMALL) } })
                     RtChip(stringResource(R.string.size_medium), settings.tileSize == TileSize.MEDIUM, { update { it.copy(tileSize = TileSize.MEDIUM) } })
                     RtChip(stringResource(R.string.size_large), settings.tileSize == TileSize.LARGE, { update { it.copy(tileSize = TileSize.LARGE) } })
                 }
-                Toggle(stringResource(R.string.setting_icons), stringResource(R.string.setting_icons_sub), settings.stateIconsEnabled) { v -> update { it.copy(stateIconsEnabled = v) } }
-                Toggle(stringResource(R.string.setting_bridging), stringResource(R.string.setting_bridging_sub), settings.bridgingEnabled) { v -> update { it.copy(bridgingEnabled = v) } }
+                SettingToggle(stringResource(R.string.setting_icons), stringResource(R.string.setting_icons_sub), settings.stateIconsEnabled) { v -> update { it.copy(stateIconsEnabled = v) } }
+                SettingToggle(stringResource(R.string.setting_bridging), stringResource(R.string.setting_bridging_sub), settings.bridgingEnabled) { v -> update { it.copy(bridgingEnabled = v) } }
             }
 
             Section(stringResource(R.string.settings_practice), c.violet) {
-                Toggle(stringResource(R.string.setting_auto_timer), stringResource(R.string.setting_auto_timer_sub), settings.autoStartTimer) { v -> update { it.copy(autoStartTimer = v) } }
-                Toggle(stringResource(R.string.setting_left_handed), stringResource(R.string.setting_left_handed_sub), settings.leftHanded) { v -> update { it.copy(leftHanded = v) } }
+                SettingToggle(stringResource(R.string.setting_auto_timer), stringResource(R.string.setting_auto_timer_sub), settings.autoStartTimer) { v -> update { it.copy(autoStartTimer = v) } }
+                SettingToggle(stringResource(R.string.setting_left_handed), stringResource(R.string.setting_left_handed_sub), settings.leftHanded) { v -> update { it.copy(leftHanded = v) } }
+            }
+
+            Section(stringResource(R.string.music_discovery_title), c.teal, Modifier.testTag("section_discovery")) {
+                MusicDiscoveryContent(settings, ::update, onOpen = { navigator.musicDiscovery() })
             }
 
             Section(stringResource(R.string.settings_engine), c.teal) {
                 Text(stringResource(R.string.settings_engine_sub), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
-                Toggle(stringResource(R.string.setting_personalized), stringResource(R.string.setting_personalized_sub), settings.personalizedRecs) { v -> update { it.copy(personalizedRecs = v) } }
-                Toggle(stringResource(R.string.setting_reasons), stringResource(R.string.setting_reasons_sub), settings.showRecReasons) { v -> update { it.copy(showRecReasons = v) } }
+                SettingToggle(stringResource(R.string.setting_personalized), stringResource(R.string.setting_personalized_sub), settings.personalizedRecs) { v -> update { it.copy(personalizedRecs = v) } }
+                SettingToggle(stringResource(R.string.setting_reasons), stringResource(R.string.setting_reasons_sub), settings.showRecReasons) { v -> update { it.copy(showRecReasons = v) } }
                 GhostButton(stringResource(R.string.action_reset_learning), onClick = { confirmResetLearning = true }, icon = Icons.Rounded.RestartAlt, compact = true)
-                Toggle(stringResource(R.string.setting_memories), stringResource(R.string.setting_memories_sub), settings.memoriesEnabled) { v -> update { it.copy(memoriesEnabled = v) } }
-                Toggle(stringResource(R.string.setting_reflection), stringResource(R.string.setting_reflection_sub), settings.reflectionPrompt) { v -> update { it.copy(reflectionPrompt = v) } }
-                Toggle(stringResource(R.string.setting_analytics), stringResource(R.string.setting_analytics_sub), settings.analyticsEnabled) { v -> update { it.copy(analyticsEnabled = v) } }
-                Toggle(stringResource(R.string.setting_sounds), stringResource(R.string.setting_sounds_sub), settings.soundsEnabled) { v -> update { it.copy(soundsEnabled = v) } }
-                Label(stringResource(R.string.setting_flow_clock))
+                SettingToggle(stringResource(R.string.setting_memories), stringResource(R.string.setting_memories_sub), settings.memoriesEnabled) { v -> update { it.copy(memoriesEnabled = v) } }
+                SettingToggle(stringResource(R.string.setting_reflection), stringResource(R.string.setting_reflection_sub), settings.reflectionPrompt) { v -> update { it.copy(reflectionPrompt = v) } }
+                SettingToggle(stringResource(R.string.setting_analytics), stringResource(R.string.setting_analytics_sub), settings.analyticsEnabled) { v -> update { it.copy(analyticsEnabled = v) } }
+                SettingLabel(stringResource(R.string.setting_flow_clock))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     RtChip(stringResource(R.string.flow_mode_elapsed), settings.flowTimerMode == FlowTimerMode.ELAPSED, { update { it.copy(flowTimerMode = FlowTimerMode.ELAPSED) } }, color = c.teal)
                     RtChip(stringResource(R.string.flow_mode_remaining, settings.flowMinutes), settings.flowTimerMode == FlowTimerMode.REMAINING, { update { it.copy(flowTimerMode = FlowTimerMode.REMAINING) } }, color = c.teal)
@@ -223,7 +230,7 @@ fun SettingsScreen(navigator: Navigator) {
                     update { it.copy(notifications = t(it.notifications).sanitized()) }
                     reschedule()
                 }
-                Toggle(stringResource(R.string.setting_invitations), null, n.enabled) { v ->
+                SettingToggle(stringResource(R.string.setting_invitations), null, n.enabled) { v ->
                     if (v && android.os.Build.VERSION.SDK_INT >= 33 && !hu.voxbenedicta.repertoire.notify.Invitations.canPost(context)) {
                         notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                     } else {
@@ -231,26 +238,26 @@ fun SettingsScreen(navigator: Navigator) {
                     }
                 }
                 if (n.enabled) {
-                    Label(stringResource(R.string.setting_inv_frequency))
+                    SettingLabel(stringResource(R.string.setting_inv_frequency))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         hu.voxbenedicta.repertoire.domain.settings.NotificationSettings.FREQUENCIES.forEach { f ->
                             RtChip(stringResource(R.string.per_week, f), n.maxPerWeek == f, { setN { it.copy(maxPerWeek = f) } }, color = c.violet)
                         }
                     }
-                    Label(stringResource(R.string.setting_inv_time))
+                    SettingLabel(stringResource(R.string.setting_inv_time))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(9, 12, 16, 18, 20).forEach { h -> RtChip("%02d:00".format(h), n.minuteOfDay == h * 60, { setN { it.copy(minuteOfDay = h * 60) } }, color = c.violet) }
                     }
-                    Label(stringResource(R.string.setting_inv_quiet, "%02d:00".format(n.quietStart / 60), "%02d:00".format(n.quietEnd / 60)))
+                    SettingLabel(stringResource(R.string.setting_inv_quiet, "%02d:00".format(n.quietStart / 60), "%02d:00".format(n.quietEnd / 60)))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(21, 22, 23).forEach { h -> RtChip(stringResource(R.string.quiet_from, "%02d:00".format(h)), n.quietStart == h * 60, { setN { it.copy(quietStart = h * 60) } }, color = c.textSecondary) }
                         listOf(7, 8, 9).forEach { h -> RtChip(stringResource(R.string.quiet_until, "%02d:00".format(h)), n.quietEnd == h * 60, { setN { it.copy(quietEnd = h * 60) } }, color = c.textSecondary) }
                     }
-                    Toggle(stringResource(R.string.inv_kind_discovery), null, n.discovery) { v -> setN { it.copy(discovery = v) } }
-                    Toggle(stringResource(R.string.inv_kind_favorite), null, n.favorite) { v -> setN { it.copy(favorite = v) } }
-                    Toggle(stringResource(R.string.inv_kind_milestone), null, n.milestone) { v -> setN { it.copy(milestone = v) } }
-                    Toggle(stringResource(R.string.inv_kind_progress), null, n.progress) { v -> setN { it.copy(progress = v) } }
-                    Toggle(stringResource(R.string.inv_kind_adventure), null, n.adventure) { v -> setN { it.copy(adventure = v) } }
+                    SettingToggle(stringResource(R.string.inv_kind_discovery), null, n.discovery) { v -> setN { it.copy(discovery = v) } }
+                    SettingToggle(stringResource(R.string.inv_kind_favorite), null, n.favorite) { v -> setN { it.copy(favorite = v) } }
+                    SettingToggle(stringResource(R.string.inv_kind_milestone), null, n.milestone) { v -> setN { it.copy(milestone = v) } }
+                    SettingToggle(stringResource(R.string.inv_kind_progress), null, n.progress) { v -> setN { it.copy(progress = v) } }
+                    SettingToggle(stringResource(R.string.inv_kind_adventure), null, n.adventure) { v -> setN { it.copy(adventure = v) } }
                 }
             }
 
@@ -272,14 +279,14 @@ fun SettingsScreen(navigator: Navigator) {
                     GhostButton(stringResource(R.string.action_export_json), onClick = { exportJson.launch("repertoire-backup-$stamp.json") }, icon = Icons.Rounded.Download, compact = true)
                     GhostButton(stringResource(R.string.action_import_json), onClick = { importJson.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }, icon = Icons.Rounded.Upload, compact = true)
                 }
-                Label(stringResource(R.string.csv_export))
+                SettingLabel(stringResource(R.string.csv_export))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     GhostButton(stringResource(R.string.csv_repertoire), onClick = { exportRepertoireCsv.launch("repertoire-$stamp.csv") }, icon = Icons.Rounded.TableChart, compact = true)
                     GhostButton(stringResource(R.string.csv_practice), onClick = { exportPracticeCsv.launch("practice-log-$stamp.csv") }, icon = Icons.Rounded.TableChart, compact = true)
                     GhostButton(stringResource(R.string.csv_progress), onClick = { exportProgressCsv.launch("progress-log-$stamp.csv") }, icon = Icons.Rounded.TableChart, compact = true)
                     GhostButton(stringResource(R.string.csv_journal), onClick = { exportJournalCsv.launch("musical-journal-$stamp.csv") }, icon = Icons.Rounded.TableChart, compact = true)
                 }
-                Toggle(stringResource(R.string.setting_auto_backup), stringResource(R.string.setting_auto_backup_sub), settings.autoBackupEnabled) { v -> update { it.copy(autoBackupEnabled = v) } }
+                SettingToggle(stringResource(R.string.setting_auto_backup), stringResource(R.string.setting_auto_backup_sub), settings.autoBackupEnabled) { v -> update { it.copy(autoBackupEnabled = v) } }
                 GhostButton(
                     stringResource(R.string.action_backup_now),
                     onClick = {
@@ -296,7 +303,7 @@ fun SettingsScreen(navigator: Navigator) {
                     icon = Icons.Rounded.DeleteForever, color = c.danger, compact = true,
                 )
                 if (autoBackups.isNotEmpty()) {
-                    Label(stringResource(R.string.auto_backups))
+                    SettingLabel(stringResource(R.string.auto_backups))
                     autoBackups.forEach { b ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
@@ -313,6 +320,7 @@ fun SettingsScreen(navigator: Navigator) {
                 Text(stringResource(R.string.about_philosophy), style = MaterialTheme.typography.bodyMedium, color = c.textPrimary)
                 Text(stringResource(R.string.level_info_text), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                 Text(stringResource(R.string.about_offline), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                Text(stringResource(R.string.about_imslp), style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
                 Text("Repertoire Tracker ${BuildConfig.VERSION_NAME} · Manrope & Cinzel (SIL OFL 1.1)", style = MaterialTheme.typography.labelSmall, color = c.textTertiary)
             }
             Spacer(Modifier.height(24.dp))
@@ -405,21 +413,21 @@ fun SettingsScreen(navigator: Navigator) {
 }
 
 @Composable
-private fun Section(title: String, accent: androidx.compose.ui.graphics.Color, content: @Composable () -> Unit) {
-    LayeredCard(Modifier.fillMaxWidth(), accent = accent, elevation = 4.dp) {
-        Text(title.uppercase(), style = EyebrowStyle, color = accent)
-        Spacer(Modifier.height(8.dp))
+private fun Section(title: String, accent: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    LayeredCard(modifier.fillMaxWidth(), accent = accent, elevation = 4.dp) {
+        hu.voxbenedicta.repertoire.ui.charts.EngravedHeading(title, divider = true)
+        Spacer(Modifier.height(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
     }
 }
 
 @Composable
-private fun Label(text: String) {
+internal fun SettingLabel(text: String) {
     Text(text, style = MaterialTheme.typography.labelMedium, color = Rt.colors.textSecondary)
 }
 
 @Composable
-private fun Toggle(title: String, subtitle: String?, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+internal fun SettingToggle(title: String, subtitle: String?, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     val c = Rt.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {

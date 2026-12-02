@@ -235,7 +235,7 @@ fun AnalyticsScreen(navigator: Navigator) {
 private fun ChartBlock(title: String, sub: String, content: @Composable () -> Unit) {
     val c = Rt.colors
     LayeredCard(Modifier.fillMaxWidth()) {
-        FitText(title, MaterialTheme.typography.titleMedium, c.textPrimary, maxLines = 2)
+        hu.voxbenedicta.repertoire.ui.charts.EngravedHeading(title, style = MaterialTheme.typography.titleMedium.copy(fontFamily = hu.voxbenedicta.repertoire.ui.theme.Cinzel))
         Text(sub, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
         Spacer(Modifier.height(12.dp))
         content()
@@ -252,7 +252,10 @@ private fun BarLine(label: String, value: Int, max: Int, color: androidx.compose
         }
         Spacer(Modifier.height(4.dp))
         Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(c.stateNotStarted)) {
-            Box(Modifier.fillMaxWidth(if (max == 0) 0f else value.toFloat() / max).height(8.dp).clip(RoundedCornerShape(4.dp)).background(color))
+            Box(
+                Modifier.fillMaxWidth(if (max == 0) 0f else value.toFloat() / max).height(8.dp).clip(RoundedCornerShape(4.dp))
+                    .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(color.copy(alpha = 0.6f), color, androidx.compose.ui.graphics.lerp(color, androidx.compose.ui.graphics.Color.White, 0.3f)))),
+            )
         }
     }
 }

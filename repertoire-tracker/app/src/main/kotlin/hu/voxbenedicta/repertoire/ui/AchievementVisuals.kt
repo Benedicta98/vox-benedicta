@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -127,7 +128,28 @@ fun Rarity.color(c: RtColors): Color = when (this) {
     Rarity.RARE -> c.stateLearning
     Rarity.EPIC -> c.statePerformance
     Rarity.LEGENDARY -> c.gold
-    Rarity.MYTHIC -> androidx.compose.ui.graphics.Color(0xFFF0ABFC)
+    Rarity.MYTHIC -> if (c.isDark) Color(0xFFF0ABFC) else Color(0xFFA21CAF)
+}
+
+/** The iridescent spectrum of Mythic (aurora pink → starlight cyan → gold). */
+fun mythicSpectrum(c: RtColors): List<Color> = if (c.isDark) {
+    listOf(Color(0xFFF0ABFC), Color(0xFF93C5FD), Color(0xFF5EEAD4), Color(0xFFFDE68A), Color(0xFFF0ABFC))
+} else {
+    listOf(Color(0xFFA21CAF), Color(0xFF1D4ED8), Color(0xFF0F766E), Color(0xFFB45309), Color(0xFFA21CAF))
+}
+
+/** Text/rim brush of a rarity: solid colour, or the iridescent sweep for Mythic. */
+fun Rarity.brush(c: RtColors): Brush = if (this == Rarity.MYTHIC) Brush.linearGradient(mythicSpectrum(c)) else androidx.compose.ui.graphics.SolidColor(color(c))
+
+/** What has to happen, in real musical terms, for the card to reach the next rarity. */
+@StringRes
+fun nextRarityRequirement(current: Rarity?, bridging: Boolean): Int = when (current) {
+    null -> R.string.rarity_next_common
+    Rarity.COMMON -> R.string.rarity_next_rare
+    Rarity.RARE -> R.string.rarity_next_epic
+    Rarity.EPIC -> R.string.rarity_next_legendary
+    Rarity.LEGENDARY -> if (bridging) R.string.rarity_next_mythic else R.string.rarity_next_mythic_stage
+    Rarity.MYTHIC -> R.string.rarity_next_none
 }
 
 @get:StringRes
@@ -279,23 +301,27 @@ fun AchievementMedallion(
     val c = Rt.colors
     val base = achievement.color(c)
     val rim = achievement.rarity.color(c)
-    val animate = Rt.prefs.animations && unlocked
-    val sheen = if (animate) {
-        rememberInfiniteTransition(label = "sheen").animateFloat(
-            0f, 1f, infiniteRepeatable(tween(3600, easing = LinearEasing), RepeatMode.Restart), label = "sheenT",
-        ).value
-    } else {
-        0.3f
-    }
+    val fx = Rt.fx
+    val clock = hu.voxbenedicta.repertoire.ui.cosmos.LocalCosmicClock.current
+    val animate = fx.shimmer && unlocked
+    val mythic = achievement.rarity == Rarity.MYTHIC
+    val spectrum = mythicSpectrum(c)
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
+            val time = if (animate) clock.time.value else 0f
+            val sheen = if (animate) (time / 3.6f) % 1f else 0.3f
             val r = min(this.size.width, this.size.height) / 2f * 0.92f
             val center = Offset(this.size.width / 2, this.size.height / 2)
             val outer = medallionPath(achievement.category, center, r)
             val inner = medallionPath(achievement.category, center, r * 0.84f)
             if (unlocked) {
                 drawCircle(Brush.radialGradient(listOf(base.copy(alpha = 0.45f * c.glow), Color.Transparent), center, r * 1.35f), r * 1.35f, center)
-                drawPath(outer, Brush.linearGradient(listOf(lerp(rim, Color.White, 0.35f), rim, lerp(rim, Color.Black, 0.3f)), Offset(0f, 0f), Offset(this.size.width, this.size.height)))
+                if (mythic) {
+                    // Iridescent rim: the spectrum slowly turns around the medallion.
+                    rotate(time * 24f, center) { drawPath(outer, Brush.sweepGradient(spectrum, center)) }
+                } else {
+                    drawPath(outer, Brush.linearGradient(listOf(lerp(rim, Color.White, 0.35f), rim, lerp(rim, Color.Black, 0.3f)), Offset(0f, 0f), Offset(this.size.width, this.size.height)))
+                }
                 drawPath(inner, Brush.linearGradient(listOf(lerp(base, Color.White, 0.25f), base, lerp(base, Color.Black, 0.45f)), Offset(0f, 0f), Offset(this.size.width, this.size.height)))
                 clipPath(inner) {
                     val x = -this.size.width + sheen * this.size.width * 3
@@ -307,9 +333,10 @@ fun AchievementMedallion(
                     )
                 }
             } else {
-                drawPath(outer, c.surfaceHighest)
-                drawPath(outer, c.outlineStrong, style = Stroke(width = 1.5.dp.toPx()))
-                drawPath(inner, c.surfaceRaised)
+                // Locked: an engraved silhouette — no metal, only the carved outline.
+                drawPath(outer, c.surfaceHighest.copy(alpha = 0.55f))
+                drawPath(outer, c.outlineStrong, style = Stroke(width = 1.4.dp.toPx()))
+                drawPath(inner, c.outline.copy(alpha = 0.8f), style = Stroke(width = 0.9.dp.toPx()))
             }
         }
         Icon(
