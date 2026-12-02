@@ -824,6 +824,7 @@
     <string name="reward_card_unearned">Még nem kártya</string>
     <string name="practice_modes_eyebrow">Gyakorlási módok</string>
     <string name="flow_focus_cd">Fókusz: %1$d–%2$d. ütem (összesen %3$d)</string>
+    <string name="practice_today">Mai gyakorlás</string>
     <string name="md_eyebrow">IMSLP · zenei iránytűd</string>
     <string name="md_tagline">Új művek — aszerint, amit játszol és szeretsz.</string>
     <string name="md_tab_explore">Expedíció</string>

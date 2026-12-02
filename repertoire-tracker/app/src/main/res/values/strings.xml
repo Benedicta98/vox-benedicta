@@ -824,6 +824,7 @@
     <string name="reward_card_unearned">Not yet a card</string>
     <string name="practice_modes_eyebrow">Ways to practise</string>
     <string name="flow_focus_cd">Focus: bars %1$d–%2$d of %3$d</string>
+    <string name="practice_today">Today\'s practice</string>
     <string name="md_eyebrow">IMSLP · your musical compass</string>
     <string name="md_tagline">New works, chosen by what you play and love.</string>
     <string name="md_tab_explore">Expedition</string>

@@ -133,5 +133,98 @@ Részletek: [`IMSLP_NOTES.md`](IMSLP_NOTES.md). Röviden:
 - Minden becsült érték (nehézség, átirhatóság, népszerűség, hossz, ütemszám) egyértelműen
   jelölt; a közösségi nehézségi szint (IMSLP Difficulty Project) forrásmegjelöléssel szerepel.
 
-<!-- A 10+ szakaszok (komponensek, univerzum, kártyák, jutalom, Flow, felfedezés UI, tesztelés)
-     az integráció után kerülnek ide az egyes területek végleges API-jából. -->
+---
+
+## 10. Komponenskészlet (`ui/components`)
+
+| Komponens | Mire való | Megjegyzés |
+|---|---|---|
+| `RelicPanel`, `LayeredCard` | minden tartalmi panel | `RelicShape`, üveges mélység; ≥ 6 dp kiemelésnél sarokdísz |
+| `MonumentalHeader`, `ScreenTitle`, `DetailTopBar` | képernyőcímek | Cinzel + `metalBrush`, `TitleFlourish` alatta; medál vissza-gomb |
+| `MetalText`, `EyebrowLine` | fémbetűs feliratok, vésett kiskapitális címkék | a világ emblémájával |
+| `GlowButton`, `GhostButton`, `RtChip`, `IconCircleButton`, `MedallionIcon` | műveletek | `CrestShape` aranyozott gomb; fénysöprés csak `fx.shimmer` mellett |
+| `OrnateTabRow` | szegmentált választó | ékkőcsiszolású aktív fül |
+| `DifficultyGems(stars, estimate)` | nehézség 1–5 | `estimate = true` → üreges kövek („≈ becslés”) |
+| `XpBar`, `LevelEmblem` | haladás | óravezérelt fényáram, rúnagyűrű; CALM-ban statikus |
+| `Modifier.shimmerSweep`, `Modifier.glowPulse` | díszítő mozgás | maguktól tiszteletben tartják az `Fx`-et |
+| `GameBackground` | képernyőháttér | = `CosmosBackdrop` (a régi API megmaradt) |
+| Asztrális dokk (`AppNavigation`) | fő navigáció | lebegő üveg, aranyozott perem, kiválasztott elem = izzó drágakő; `testTag("astral_dock")` |
+
+Képernyőváltás: előre „mélységi warp” (áttűnés + enyhe skála, ≤ 340 ms), vissza fordítva,
+fő fülek között áttűnés; CALM-ban 140 ms-os áttűnés, kikapcsolt animációnál nincs átmenet.
+
+## 11. Az univerzum (`ui/universe`, `feature/home`, `feature/universe`)
+
+- **Elrendezés** – `UniverseLayoutEngine` (tiszta számítás, háttérszálon): minden darab egy
+  `UConstellation`; csillag (`UStar`) = ütem vagy hosszú daraboknál ütemcsoport (LOD, csillagszám-
+  korlát darabonként és összesen); `UBridge` = átkötés két szomszédos csillag között; a forma a
+  zeneszerző+cím magjából determinisztikus, a méret az ütemszámból, a szín a korszakból, a hely a
+  galaxisban a korszak-régióból és a frissességből jön. Archivált darab: távoli, halvány.
+- **Fény = valódi állapot** – el nem kezdett ütem: halvány por; elkezdett: parázs; megtanult:
+  csillag; stabil: fényes csillag; előadásra kész: sugárzó, diffrakciós tüskékkel. Stabil átkötés =
+  fényhíd. Kész/előadásra kész darab: kozmikus aura. A mai gyakorlás üstököscsóvát húz.
+- **Rajzolás** – `UniverseRenderer` + `UCamera`; `UniverseCanvas` (kezdőlap hősnézet, lassú
+  sodródás + parallaxis), `ExplorerCamera` + `Modifier.explorerGestures` (pásztázás, csípő-zoom,
+  lendület, dupla koppintás, „repülés” egy csillagképhez), `ConstellationMini` (egy darab
+  csillagképe kerek „ablakban”), `ConstellationPanel` (koppintás után: cím, haladás, ritkaság,
+  műveletek).
+- **Nyitány** – `UniverseIntro`: hidegindításkor a csillagképek sorban kigyúlnak (≤ 1,6 s),
+  koppintással átugorható, folyamatonként egyszer, CALM-ban és kikapcsolt animációnál nincs.
+
+## 12. Legendás kártyák (`ui/cards`)
+
+- **Szerződés** (stabil API): `CardSpec`, `Piece.cardSpec()`, `CardSize`,
+  `LegendaryCard(spec, rarity, modifier, size, interactive, onClick)`,
+  `CardRarityTransition(spec, from, to, …, onFinished)`.
+- **Művészet** – `ArtRecipe.of(spec)` + `CardArtRenderer`: korszakonként saját képi nyelv
+  (középkor: illuminált neumák; reneszánsz: polifón fonat; barokk: orgonahomlokzat, fúgaspirál;
+  klasszikus: oszlopcsarnok; romantika: holdfényes katedrális; modern: üvegablak-geometria;
+  kortárs: hullámmezők), három mélységi rétegben, háttérszálon festve, méret+mag szerinti
+  `LruCache`-ben. A vászon mérete mindig korlátos (min. 1×1, felső korlát), sosem a korlátlan
+  constraintből.
+- **Ritkasági keretek** (`RarityStyles`): Common – vésett ezüst; Rare – zafírberakás;
+  Epic – ametiszt, rúnák; Legendary – arany filigrán; Mythic – irizáló kozmikus perem köddel.
+  Hologramos söprés (dőlés + óra), prizmatikus törés a peremen, 3D dőlés (`CardTilt`, húzásra,
+  `fx.tilt` mellett finom magától ringás). El nem nyert kártya: lepecsételt, halvány sziluett.
+- **Ritkaság csak valódi haladásból** – `Collection.cardRarity(piece, performed, bridging)`.
+
+## 13. Jutalom, ceremóniák, Flow
+
+- `SessionRewardScreen` + `RewardCeremony`: szakaszok csak valódi tartalommal (`SessionReport`):
+  elsötétülés → XP-számláló részecskékkel → frissen megtanult ütemek csillagként gyúlnak →
+  előtte/utána összevetés → kártya ritkasági átalakulása (`CardRarityTransition`) →
+  szintlépés (`LevelCrest`) → trófeák (`TrophyPedestal`), mérföldkő (`MilestoneSeal`).
+  Koppintás = következő szakasz, „Kihagyás” = összegzés. CALM: minden egyszerre, halk áttűnéssel.
+- Hang és haptika (`SoundFx`, `Haptics`): procedurálisan szintetizált, csak a beállítások szerint.
+- Flow: filmszerű minimalizmus — egy lassan lélegző fény, ami a megjelölt ütemekkel fényesedik;
+  semmi zavaró elem.
+
+## 14. Zenei felfedezés (UI: `feature/musicdiscovery`, `ui/discovery`)
+
+- **Motor** (`core/domain/.../discovery`): `CatalogCodec` (beépített katalógus), `ImslpParser`
+  (api.php JSON + műoldal-wikitext + zeneszerző-kategória), `DifficultyEstimator`,
+  `TranscriptionEstimator`, `PopularityEstimator`, `EraGuess`, `InstrumentationClassifier`,
+  `CopyrightRules`, `TasteProfiler` (repertoár + visszajelzés, időbeli lecsengéssel),
+  `MusicRecommender` (polcok, indoklás, diverzitás, napi rotáció).
+- **Adat** (`core/data/.../discovery`): `ImslpClient` (csak api.php, ≥ 2 s, egyhetes cache,
+  személyes adat nélküli User-Agent), `DiscoveryRepository` implementálja a `MusicDiscoveryApi`-t;
+  DB v3: `pieces.sourceUrl`, `discovery_feedback`; mentés v3 (a régi mentések betölthetők).
+- **UI**: forgó `Astrolabe` fejléc, „A nap kincse” (`SealedTreasure`, koppintásra feltörő pecsét),
+  polcok (`DiscoveryWorkCard`), részletpanel (`WorkDetailPanel`: indoklás, átírhatóság,
+  nehézség forrással, közkincs-jelzés régiónként, „Kotta megnyitása az IMSLP-n”, „Hozzáadás a
+  repertoárhoz”, tetszik / nem nekem), keresés szűrőkkel és opcionális élő IMSLP-kereséssel,
+  „Zenei iránytű” (átlátható ízlésprofil, szint kézi beállítása, tanultak törlése),
+  `SourcesNote` (forrásmegjelölés és jogi megjegyzés).
+
+## 15. Új képernyő vagy effekt felvétele — ellenőrzőlista
+
+1. Csak `ui/cosmos` + `ui/components` primitívekből építkezz; új primitívet ott vegyél fel, KDoc-kal.
+2. Az ambient időt a kozmikus órából, rajzoló lambdában olvasd; véges animációknál
+   `fx.motion == false` → azonnali végállapot.
+3. Mindhárom `VisualQuality` szinten nézd meg; CALM = statikus.
+4. Szövegek a `tools/strings/strings_v3_*.py` fájlokba (EN, HU), majd `bash tools/strings/update.sh`;
+   ellenőrizd 360 dp-n, 1,3× betűvel, magyarul is.
+5. Robolectric-képernyőkép-teszt (`app/src/test/.../v3/`), determinisztikus állókép: animáció ki,
+   adatbetöltés után valós idő pumpálása (`Thread.sleep` + `shadowOf(mainLooper).idle()`).
+6. Kontraszt ≥ 4,5:1 minden világban sötét és világos módban; érintési célpont ≥ 48 dp.
+7. Teljesítmény: nincs allokáció rajzolás közben, drága raszter háttérszálon és gyorsítótárban.
