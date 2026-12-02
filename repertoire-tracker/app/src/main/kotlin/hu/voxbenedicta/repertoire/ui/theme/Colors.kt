@@ -3,6 +3,8 @@ package hu.voxbenedicta.repertoire.ui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 
 /**
  * The app's own palette. Material's color scheme is derived from it, but custom
@@ -118,3 +120,26 @@ val LightRtColors = RtColors(
 )
 
 val LocalRtColors = staticCompositionLocalOf { DarkRtColors }
+
+/** WCAG contrast ratio of two opaque colours (1–21). */
+fun contrastRatio(a: Color, b: Color): Float {
+    val la = a.luminance()
+    val lb = b.luminance()
+    return (maxOf(la, lb) + 0.05f) / (minOf(la, lb) + 0.05f)
+}
+
+/**
+ * This colour, darkened (on light backgrounds) or lightened (on dark ones) just enough to reach
+ * [ratio] against every one of [backgrounds] — the hue stays, only the value moves.
+ */
+fun Color.readableOn(backgrounds: List<Color>, ratio: Float = 4.5f): Color {
+    if (backgrounds.all { contrastRatio(this, it) >= ratio }) return this
+    val towards = if (backgrounds.first().luminance() > 0.4f) Color.Black else Color.White
+    var f = 0f
+    var c = this
+    while (f < 1f && backgrounds.any { contrastRatio(c, it) < ratio }) {
+        f += 0.02f
+        c = lerp(this, towards, f.coerceAtMost(1f))
+    }
+    return c
+}

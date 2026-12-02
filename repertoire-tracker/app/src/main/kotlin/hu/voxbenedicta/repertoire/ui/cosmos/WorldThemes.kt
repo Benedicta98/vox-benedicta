@@ -8,6 +8,7 @@ import hu.voxbenedicta.repertoire.domain.engage.Unlockable
 import hu.voxbenedicta.repertoire.ui.theme.DarkRtColors
 import hu.voxbenedicta.repertoire.ui.theme.LightRtColors
 import hu.voxbenedicta.repertoire.ui.theme.RtColors
+import hu.voxbenedicta.repertoire.ui.theme.readableOn
 
 /** The painted scene behind every screen of a world. */
 enum class SceneKind { ARCHIVE, OBSERVATORY, FOREST, SYMPHONY, MANUSCRIPT, CATHEDRAL, SACRED }
@@ -50,18 +51,26 @@ data class WorldStyle(
         val base = LightRtColors
         val tint = dark.gold
         fun mix(c: Color, f: Float) = lerp(c, tint, f)
+        val background = mix(base.background, 0.05f)
+        val surface = mix(base.surface, 0.02f)
+        val surfaceRaised = mix(base.surfaceRaised, 0.04f)
+        val surfaceHighest = mix(base.surfaceHighest, 0.06f)
+        // Accents are also text colours (eyebrows, labels, links): at least 4.5:1 on every surface.
+        val grounds = listOf(background, surface, surfaceRaised, surfaceHighest)
         return base.copy(
-            background = mix(base.background, 0.05f),
+            background = background,
             backgroundDeep = mix(base.backgroundDeep, 0.07f),
-            surface = mix(base.surface, 0.02f),
-            surfaceRaised = mix(base.surfaceRaised, 0.04f),
-            surfaceHighest = mix(base.surfaceHighest, 0.06f),
+            surface = surface,
+            surfaceRaised = surfaceRaised,
+            surfaceHighest = surfaceHighest,
             outline = mix(base.outline, 0.12f),
             outlineStrong = mix(base.outlineStrong, 0.18f),
-            gold = lerp(dark.goldDeep, Color.Black, 0.18f),
-            goldDeep = lerp(dark.goldDeep, Color.Black, 0.38f),
-            teal = lerp(dark.teal, Color.Black, 0.42f),
-            violet = lerp(dark.violet, Color.Black, 0.38f),
+            textSecondary = base.textSecondary.readableOn(grounds),
+            textTertiary = base.textTertiary.readableOn(grounds),
+            gold = lerp(dark.goldDeep, Color.Black, 0.18f).readableOn(grounds),
+            goldDeep = lerp(dark.goldDeep, Color.Black, 0.38f).readableOn(grounds),
+            teal = lerp(dark.teal, Color.Black, 0.42f).readableOn(grounds),
+            violet = lerp(dark.violet, Color.Black, 0.38f).readableOn(grounds),
             violetDeep = lerp(dark.violetDeep, Color.Black, 0.3f),
             worldAccent = dark.worldAccent,
         )
@@ -76,7 +85,9 @@ private fun palette(
 ): RtColors = DarkRtColors.copy(
     background = Color(bg), backgroundDeep = Color(deep), surface = Color(surface), surfaceRaised = Color(raised),
     surfaceHighest = Color(highest), outline = Color(outline), outlineStrong = Color(outlineStrong),
-    textPrimary = Color(text), textSecondary = Color(text2), textTertiary = Color(text3),
+    textPrimary = Color(text), textSecondary = Color(text2),
+    // Hints and captions are text too: lifted just enough to stay readable on every surface.
+    textTertiary = Color(text3).readableOn(listOf(Color(bg), Color(surface), Color(raised))),
     gold = Color(gold), goldDeep = Color(goldDeep), teal = Color(teal), violet = Color(violet), violetDeep = Color(violetDeep),
     worldAccent = Color(accent),
 )
