@@ -17,6 +17,22 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.navigation.compose.rememberNavController
+import androidx.test.core.app.ApplicationProvider
+import hu.voxbenedicta.repertoire.AppContainer
+import hu.voxbenedicta.repertoire.LocalAppContainer
+import hu.voxbenedicta.repertoire.RepertoireApp
+import hu.voxbenedicta.repertoire.feature.cards.CardDetailScreen
+import hu.voxbenedicta.repertoire.feature.engage.CollectionScreen
+import hu.voxbenedicta.repertoire.feature.home.DemoData
+import hu.voxbenedicta.repertoire.feature.repertoire.RepertoireScreen
+import hu.voxbenedicta.repertoire.feature.worlds.WorldGalleryScreen
+import hu.voxbenedicta.repertoire.navigation.Navigator
+import hu.voxbenedicta.repertoire.ui.components.GameBackground
+import kotlinx.coroutines.runBlocking
 import hu.voxbenedicta.repertoire.domain.engage.Era
 import hu.voxbenedicta.repertoire.domain.engage.Rarity
 import hu.voxbenedicta.repertoire.domain.settings.AppSettings
@@ -141,6 +157,52 @@ class CardsTest {
     fun heroCard() = shot("03_hero") {
         LegendaryCard(spec("Louis Vierne", "Symphonie No. 1", Era.ROMANTIC, 4, 1f, "Final"), Rarity.MYTHIC, Modifier.padding(30.dp), size = CardSize.HERO, interactive = true)
     }
+
+    // ---- Screens with the sample repertoire ---------------------------------------------------
+
+    private val container: AppContainer
+        get() = ApplicationProvider.getApplicationContext<RepertoireApp>().container
+
+    private fun screen(name: String, settings: AppSettings = still, after: () -> Unit = {}, content: @Composable (Navigator) -> Unit) {
+        container.settings.replace(settings)
+        runBlocking {
+            container.backups.restore(DemoData.build(container.time.today(), container.time.zone()), restoreSettings = false)
+            container.repertoire.reconcileAchievements()
+        }
+        rule.waitUntil(10_000) { container.overview.value.pieces.size == 6 }
+        rule.setContent {
+            RepertoireTheme(settings) {
+                CompositionLocalProvider(LocalAppContainer provides container) {
+                    val nav = rememberNavController()
+                    GameBackground { content(Navigator(nav)) }
+                }
+            }
+        }
+        settle(3000)
+        after()
+        rule.onRoot().captureRoboImage("build/screenshots/v3/cards_$name.png")
+    }
+
+    @Test fun collection() = screen("10_collection") { CollectionScreen(it) }
+
+    @Test fun cardDetailFront() = screen("11_detail_front") { CardDetailScreen(it, 5) }
+
+    @Test fun cardDetailBack() = screen("12_detail_back", after = {
+        rule.onNodeWithTag("card_hero").performClick()
+        settle(800)
+    }) { CardDetailScreen(it, 1) }
+
+    @Test fun worldsGallery() = screen("13_worlds") { WorldGalleryScreen(it) }
+
+    @Test fun repertoireGallery() = screen("14_repertoire_gallery") { RepertoireScreen(it) }
+
+    @Test
+    @Config(qualifiers = "hu-w360dp-h800dp-xxhdpi")
+    fun repertoireGalleryHungarianLargeText() = screen("15_repertoire_hu_13", still.copy(textScale = 1.3f)) { RepertoireScreen(it) }
+
+    @Test
+    @Config(qualifiers = "hu-w360dp-h800dp-xxhdpi")
+    fun collectionHungarianLargeText() = screen("16_collection_hu_13", still.copy(textScale = 1.3f)) { CollectionScreen(it) }
 
     @Test
     fun ceremonyEndsOnTheNewRarity() {
