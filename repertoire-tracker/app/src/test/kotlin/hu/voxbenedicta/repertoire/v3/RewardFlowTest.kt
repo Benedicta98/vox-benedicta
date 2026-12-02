@@ -228,13 +228,13 @@ class RewardFlowTest {
         rule.onNodeWithTag("beat_stars", useUnmergedTree = true).assertExists()
         rule.mainClock.advanceTimeBy(1200)
         shot("20_live_stars")
-        // Skip: straight to the summary, which keeps every action.
+        // Skip: straight to the summary, whose header offers the replay. (Its four choices are
+        // checked in still mode by summaryChoices: scrolling a living, cinematic summary under a
+        // manual clock renders thousands of frames, and Robolectric keeps a trace of each.)
         rule.onNodeWithTag("ceremony_skip").performClick()
         rule.mainClock.advanceTimeBy(1200)
         rule.onNodeWithTag("reward_ceremony").assertDoesNotExist()
-        rule.onNodeWithTag("reward").performScrollToNode(hasTestTag("choice_finish"))
-        rule.onNodeWithTag("choice_finish").assertExists()
-        rule.onNodeWithTag("reward").performScrollToNode(hasTestTag("ceremony_replay"))
+        rule.onNodeWithTag("reward").assertExists()
         rule.onNodeWithTag("ceremony_replay").assertExists()
     }
 
