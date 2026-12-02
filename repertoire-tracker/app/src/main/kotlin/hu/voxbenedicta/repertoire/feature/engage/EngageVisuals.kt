@@ -313,6 +313,20 @@ fun Unlockable.previewColors(c: RtColors): List<Color> = when (this) {
     else -> hu.voxbenedicta.repertoire.ui.cosmos.Worlds.of(this).let { w -> listOf(w.sky.first(), w.nebula[1], w.metal[1]) }
 }
 
+/** One line of atmosphere for each world (frames have none). */
+@get:StringRes
+val Unlockable.descriptionRes: Int
+    get() = when (this) {
+        Unlockable.THEME_CELESTIAL_ARCHIVE -> R.string.world_desc_celestial_archive
+        Unlockable.THEME_MIDNIGHT_OBSERVATORY -> R.string.world_desc_midnight_observatory
+        Unlockable.THEME_ENCHANTED_FOREST -> R.string.world_desc_enchanted_forest
+        Unlockable.THEME_COSMIC_SYMPHONY -> R.string.world_desc_cosmic_symphony
+        Unlockable.THEME_ARCANE_MANUSCRIPT -> R.string.world_desc_arcane_manuscript
+        Unlockable.THEME_GOLDEN_CATHEDRAL -> R.string.world_desc_golden_cathedral
+        Unlockable.THEME_SACRED_RESONANCE -> R.string.world_desc_sacred_resonance
+        else -> R.string.style_text
+    }
+
 /** Border of a collectible card in the chosen frame. */
 fun Modifier.frameBorder(frame: Unlockable, c: RtColors, shape: Shape, width: Dp = 1.5.dp): Modifier =
     border(width, Brush.linearGradient(frame.previewColors(c)), shape)

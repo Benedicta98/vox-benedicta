@@ -7,16 +7,42 @@ import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RadialGradient
-import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
-import android.text.Layout
-import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
 import hu.voxbenedicta.repertoire.R
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import hu.voxbenedicta.repertoire.domain.engage.Collections
+import hu.voxbenedicta.repertoire.domain.engage.Rarity
 import hu.voxbenedicta.repertoire.domain.model.Piece
+import hu.voxbenedicta.repertoire.ui.cards.ArtRecipe
+import hu.voxbenedicta.repertoire.ui.cards.ArtStyle
+import hu.voxbenedicta.repertoire.ui.cards.CardArtRenderer
+import hu.voxbenedicta.repertoire.ui.cards.CardGeometry
+import hu.voxbenedicta.repertoire.ui.cards.CardLayout
+import hu.voxbenedicta.repertoire.ui.cards.CardSize
+import hu.voxbenedicta.repertoire.ui.cards.CardTypeface
+import hu.voxbenedicta.repertoire.ui.cards.RarityStyles
+import hu.voxbenedicta.repertoire.ui.cards.artPlaceholder
+import hu.voxbenedicta.repertoire.ui.cards.cardSpec
+import hu.voxbenedicta.repertoire.ui.cards.drawArtWindow
+import hu.voxbenedicta.repertoire.ui.cards.drawCardBody
+import hu.voxbenedicta.repertoire.ui.cards.drawCardFrame
+import hu.voxbenedicta.repertoire.ui.cards.drawCrest
+import hu.voxbenedicta.repertoire.ui.cards.drawHolo
+import hu.voxbenedicta.repertoire.ui.cards.drawPlaque
+import hu.voxbenedicta.repertoire.ui.cards.drawSeal
+import hu.voxbenedicta.repertoire.ui.cards.monogramOf
+import hu.voxbenedicta.repertoire.ui.labelRes
+import androidx.compose.ui.graphics.Canvas as ComposeCanvas
 import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -30,85 +56,80 @@ object ShareCard {
     private const val W = 1080
     private const val H = 1350
 
-    fun render(context: Context, piece: Piece, today: LocalDate = LocalDate.now()): Bitmap {
+    /**
+     * The piece's legendary card on a starry field, with the app's mark and the date.
+     * [rarity] is the card's real rarity (defaults to what the bars alone prove).
+     */
+    fun render(context: Context, piece: Piece, today: LocalDate = LocalDate.now(), rarity: Rarity? = Collections.cardRarity(piece)): Bitmap {
         val bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
         val cv = Canvas(bmp)
         val res = context.resources
         val serif = runCatching { ResourcesCompat.getFont(context, R.font.cinzel) }.getOrNull() ?: Typeface.SERIF
         val sans = runCatching { ResourcesCompat.getFont(context, R.font.manrope) }.getOrNull() ?: Typeface.SANS_SERIF
-        val gold = 0xFFF2C14E.toInt()
-        val teal = 0xFF2DD4BF.toInt()
-        val green = 0xFF22C55E.toInt()
-        val violet = 0xFFA78BFA.toInt()
-        val white = 0xFFE9EEF8.toInt()
+        if (CardTypeface.serif == null) CardTypeface.serif = serif
+        val st = RarityStyles.of(rarity)
         val grey = 0xFFA3B0C8.toInt()
 
-        val bg = Paint().apply { shader = LinearGradient(0f, 0f, 0f, H.toFloat(), 0xFF0A0F1C.toInt(), 0xFF1B1438.toInt(), Shader.TileMode.CLAMP) }
+        val bg = Paint().apply { shader = LinearGradient(0f, 0f, 0f, H.toFloat(), 0xFF070A16.toInt(), 0xFF1B1438.toInt(), Shader.TileMode.CLAMP) }
         cv.drawRect(0f, 0f, W.toFloat(), H.toFloat(), bg)
         fun glow(x: Float, y: Float, r: Float, color: Int) {
             cv.drawCircle(x, y, r, Paint().apply { shader = RadialGradient(x, y, r, color, 0x00000000, Shader.TileMode.CLAMP) })
         }
         glow(W * 0.9f, H * 0.08f, W * 0.8f, 0x447C5CFF)
         glow(W * 0.05f, H * 0.7f, W * 0.7f, 0x2A2DD4BF)
-        glow(W * 0.5f, H * 0.42f, W * 0.45f, 0x33F2C14E)
+        glow(W * 0.5f, H * 0.5f, W * 0.55f, st.glow.copy(alpha = 0.35f).toArgb())
+        val star = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFEFF2FF.toInt() }
+        val rnd = java.util.Random(piece.id * 31 + 7)
+        repeat(160) { star.alpha = 60 + rnd.nextInt(170); cv.drawCircle(rnd.nextFloat() * W, rnd.nextFloat() * H, 0.8f + rnd.nextFloat() * 2.2f, star) }
 
-        val border = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 4f; shader = LinearGradient(0f, 0f, W.toFloat(), H.toFloat(), gold, violet, Shader.TileMode.CLAMP) }
-        cv.drawRoundRect(RectF(28f, 28f, W - 28f, H - 28f), 48f, 48f, border)
-
-        val eyebrow = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = sans; textSize = 30f; color = gold; letterSpacing = 0.25f; isFakeBoldText = true }
-        cv.drawText(res.getString(R.string.share_card_brand).uppercase(), 80f, 120f, eyebrow)
-
-        val composer = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = sans; textSize = 40f; color = gold; isFakeBoldText = true }
-        cv.drawText(piece.composer, 80f, 200f, composer)
-        val title = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = serif; textSize = 66f; color = white }
-        val layout = StaticLayout.Builder.obtain(piece.fullTitle, 0, piece.fullTitle.length, title, W - 160)
-            .setAlignment(Layout.Alignment.ALIGN_NORMAL).setMaxLines(3).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
-        cv.save(); cv.translate(80f, 225f); layout.draw(cv); cv.restore()
-
-        // Progress ring
-        val s = piece.stats
-        val cx = W / 2f
-        val cy = 720f
-        val r = 230f
-        val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 34f; color = 0xFF1D2A43.toInt(); strokeCap = Paint.Cap.ROUND }
-        cv.drawCircle(cx, cy, r, track)
-        fun arc(frac: Float, color: Int, rr: Float, width: Float) {
-            if (frac <= 0f) return
-            val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = width; this.color = color; strokeCap = Paint.Cap.ROUND }
-            cv.drawArc(RectF(cx - rr, cy - rr, cx + rr, cy + rr), -90f, 360f * frac.coerceIn(0f, 1f), false, p)
+        // The card itself, painted by the same renderer as on screen.
+        val cw = 720f
+        val left = (W - cw) / 2f
+        val top = 150f
+        val spec = piece.cardSpec()
+        val g = CardGeometry(cw, CardSize.LARGE)
+        val (aw, ah) = CardArtRenderer.canvasSize(g.art.width, g.art.height)
+        val art = CardArtRenderer.paint(ArtRecipe.of(spec), aw, ah, layered = false)
+        CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, ComposeCanvas(bmp.asImageBitmap()), Size(W.toFloat(), H.toFloat())) {
+            translate(left, top) {
+                drawCardBody(g, st)
+                drawArtWindow(g, st, art, artPlaceholder(ArtStyle.of(spec.era)), 0f, 0f, sealed = rarity == null)
+                drawCardFrame(g, rarity, st, 0f, false, null)
+                drawCrest(g, rarity, st, null, 0f, false)
+                drawPlaque(g, st, spec.stars, spec.progress, true)
+                if (rarity == null) drawSeal(g, 1f) else drawHolo(g, rarity, 0f, 0f, 0f, false)
+            }
         }
-        arc(s.learnedFraction, gold, r, 34f)
-        arc(s.stableFraction, green, r - 48f, 22f)
-        arc(s.performanceFraction, violet, r - 84f, 16f)
-        val pct = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = serif; textSize = 130f; color = white; textAlign = Paint.Align.CENTER }
-        cv.drawText("${s.learnedPercent}%", cx, cy + 40f, pct)
-        val small = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = sans; textSize = 34f; color = grey; textAlign = Paint.Align.CENTER }
-        cv.drawText(res.getString(R.string.share_card_learned), cx, cy + 95f, small)
-
-        // Stats line
-        val stat = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = sans; textSize = 38f; color = white; textAlign = Paint.Align.CENTER; isFakeBoldText = true }
-        val label = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = sans; textSize = 28f; color = grey; textAlign = Paint.Align.CENTER }
-        val cols = listOf(
-            "${s.learned}/${s.totalBars}" to res.getString(R.string.share_card_bars),
-            "${s.stablePercent}%" to res.getString(R.string.state_stable),
-            "${s.transitionPercent}%" to res.getString(R.string.share_card_bridges),
-        )
-        cols.forEachIndexed { i, (v, l) ->
-            val x = W * (i + 1) / 4f
-            cv.drawText(v, x, 1070f, stat.apply { color = listOf(gold, green, teal)[i] })
-            cv.drawText(l, x, 1112f, label)
+        fun centered(text: String, y: Float, paint: TextPaint, maxW: Float) {
+            var t = text
+            while (paint.measureText(t) > maxW && paint.textSize > 18f) paint.textSize -= 2f
+            if (paint.measureText(t) > maxW) t = android.text.TextUtils.ellipsize(t, paint, maxW, android.text.TextUtils.TruncateAt.END).toString()
+            cv.drawText(t, W / 2f, y, paint)
         }
+        val mono = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = serif; textSize = g.crestR * 0.75f; color = st.metal[0].toArgb(); textAlign = Paint.Align.CENTER; isFakeBoldText = true }
+        cv.drawText(monogramOf(spec.composer), W / 2f, top + g.crest.y + mono.textSize * 0.36f, mono)
+        val textW = cw * 0.76f
+        val plaqueTop = top + cw * CardLayout.plaqueTop(CardSize.LARGE)
+        centered(spec.composer.uppercase(), plaqueTop + 30f, TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = sans; textSize = 27f; color = st.label.toArgb(); letterSpacing = 0.12f; isFakeBoldText = true; textAlign = Paint.Align.CENTER }, textW)
+        centered(spec.title, plaqueTop + 82f, TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = serif; textSize = 46f; color = 0xFFF7F0DE.toInt(); isFakeBoldText = true; textAlign = Paint.Align.CENTER }, textW)
+        if (spec.subtitle.isNotBlank()) centered(spec.subtitle, plaqueTop + 122f, TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = sans; textSize = 28f; color = 0xFFCFC6B2.toInt(); textAlign = Paint.Align.CENTER }, textW)
+        val label = (rarity?.let { res.getString(it.labelRes) } ?: res.getString(R.string.card_sealed)).uppercase()
+        cv.drawText(label, W / 2f, top + g.rowY + 9f, TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = sans; textSize = 24f; color = st.label.toArgb(); letterSpacing = 0.14f; isFakeBoldText = true; textAlign = Paint.Align.CENTER })
+        cv.drawText(res.getString(R.string.card_bars, spec.totalBars), left + g.right, top + g.rowY + 9f, TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = sans; textSize = 22f; color = 0xFF9A927F.toInt(); textAlign = Paint.Align.RIGHT })
+
+        val eyebrow = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = sans; textSize = 30f; color = 0xFFF2C14E.toInt(); letterSpacing = 0.25f; isFakeBoldText = true; textAlign = Paint.Align.CENTER }
+        cv.drawText(res.getString(R.string.share_card_brand).uppercase(), W / 2f, 100f, eyebrow)
         val foot = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = sans; textSize = 28f; color = grey }
-        cv.drawText(today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)), 80f, H - 90f, foot)
-        val motto = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = serif; textSize = 30f; color = gold; textAlign = Paint.Align.RIGHT }
-        cv.drawText(res.getString(R.string.share_card_motto), W - 80f, H - 90f, motto)
+        cv.drawText(today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)), 80f, H - 60f, foot)
+        val motto = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = serif; textSize = 30f; color = 0xFFF2C14E.toInt(); textAlign = Paint.Align.RIGHT }
+        cv.drawText(res.getString(R.string.share_card_motto), W - 80f, H - 60f, motto)
         return bmp
     }
 
-    fun share(context: Context, piece: Piece) {
+    fun share(context: Context, piece: Piece, rarity: Rarity? = Collections.cardRarity(piece)) {
         val dir = File(context.cacheDir, "share").apply { mkdirs() }
         val file = File(dir, "repertoire-card.png")
-        file.outputStream().use { render(context, piece).compress(Bitmap.CompressFormat.PNG, 100, it) }
+        file.outputStream().use { render(context, piece, rarity = rarity).compress(Bitmap.CompressFormat.PNG, 100, it) }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.share", file)
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"

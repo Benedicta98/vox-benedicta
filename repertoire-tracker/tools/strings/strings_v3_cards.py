@@ -1,3 +1,46 @@
-# Repertoire Tracker 3.0 strings — area: cards. key: (english, hungarian). Placeholders must match.
+# 3.0 — legendary cards, collection, worlds gallery, repertoire gallery (agent C)
 S3 = {
+# Cards
+"card_sealed": ("Sealed", "Lepecsételt"),
+"card_bars": ("%1$d bars", "%1$d ütem"),
+"card_hint": ("Drag to tilt · tap to turn the card over", "Húzd a döntéshez · koppints a megfordításhoz"),
+"card_next_title": ("Next rarity", "Következő ritkaság"),
+"card_next_unseal": ("Practise any bar of this piece to break the seal.", "Gyakorold a mű bármelyik ütemét, és feltörik a pecsét."),
+"card_next_rare": ("Learn every bar: %1$d of %2$d learned.", "Tanuld meg az összes ütemet: %1$d / %2$d megtanulva."),
+"card_next_epic": ("Make every bar stable: %1$d of %2$d stable.", "Tedd stabillá az összes ütemet: %1$d / %2$d stabil."),
+"card_next_legendary": ("Make every bar stage-ready: %1$d of %2$d ready.", "Legyen minden ütem előadásra kész: %1$d / %2$d kész."),
+"card_next_mythic_bridges": ("Stabilise every transition (%1$d of %2$d) — or record a performance of this piece.", "Stabilizáld az összes átmenetet (%1$d / %2$d) — vagy rögzítsd a mű egy előadását."),
+"card_next_mythic": ("Record a performance of this piece among your experiences.", "Rögzítsd a mű egy előadását az élményeid között."),
+"card_max": ("The highest rarity — earned by your own playing.", "A legmagasabb ritkaság — a saját játékoddal érdemelted ki."),
+"card_open_piece": ("Open piece", "Mű megnyitása"),
+"card_open_score": ("Score on IMSLP", "Kotta az IMSLP-n"),
+"card_sessions": ("Sessions", "Alkalmak"),
+"card_time": ("Practice time", "Gyakorlási idő"),
+"card_since": ("Since", "Kezdve"),
+"card_performed": ("On stage", "Színpadon"),
+"card_yes": ("Yes", "Igen"),
+"card_not_yet": ("Not yet", "Még nem"),
+# Collection
+"collection_sealed": ("Sealed cards — not yet started", "Lepecsételt kártyák — még nem kezdted el"),
+"collection_worlds_title": ("Seven worlds", "Hét világ"),
+"collection_worlds_text": ("Every world changes the whole app: sky, light, ornaments and motion.", "Minden világ az egész alkalmazást átformálja: égbolt, fény, díszítés és mozgás."),
+"action_view_worlds": ("Explore the worlds", "Világok felfedezése"),
+# Repertoire
+"repertoire_view_cards": ("Card gallery", "Kártyagaléria"),
+"repertoire_view_list": ("List view", "Listanézet"),
+"discover_works_title": ("Discover new works", "Új művek felfedezése"),
+"discover_works_text": ("IMSLP scores and recommendations for you", "IMSLP-kották és neked szóló ajánlások"),
+# Worlds gallery
+"worlds_eyebrow": ("Seven worlds, earned by playing", "Hét világ, játékkal kiérdemelve"),
+"world_active": ("Active", "Aktív"),
+"world_enter": ("Enter", "Belépés"),
+"world_locked_level": ("Opens at level %1$d · you are at level %2$d", "Nyílik: %1$d. szint · most: %2$d. szint"),
+"world_locked_achievement": ("Opens with the trophy “%1$s”", "Megnyitja: „%1$s” trófea"),
+"world_desc_celestial_archive": ("An endless library among the stars: golden shelves, floating pages, quiet starlight.", "Végtelen könyvtár a csillagok között: arany polcok, lebegő lapok, csendes csillagfény."),
+"world_desc_midnight_observatory": ("Brass instruments under a deep sky, meteors crossing the dome.", "Sárgaréz műszerek a mély ég alatt, meteorok húznak át a kupolán."),
+"world_desc_enchanted_forest": ("Moonlit pines, mist and fireflies — music that grows like a forest.", "Holdfényes fenyők, köd és szentjánosbogarak — zene, amely erdőként nő."),
+"world_desc_cosmic_symphony": ("A spiral galaxy in full colour, with orbits moving like counterpoint.", "Színpompás spirálgalaxis, ellenpontként keringő pályákkal."),
+"world_desc_arcane_manuscript": ("Ink, vellum and the glowing notes of an ancient score.", "Tinta, pergamen és egy ősi kotta izzó hangjegyei."),
+"world_desc_golden_cathedral": ("Gothic arches, a rose window and dust dancing in golden light.", "Gótikus ívek, rózsaablak és aranyló fényben táncoló por."),
+"world_desc_sacred_resonance": ("Organ pipes and lancet windows, glowing with the light of the stage.", "Orgonasípok és csúcsíves ablakok a színpad fényében."),
 }

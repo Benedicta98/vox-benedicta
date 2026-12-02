@@ -25,7 +25,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import hu.voxbenedicta.repertoire.R
 import hu.voxbenedicta.repertoire.domain.milestone.PieceMilestones
+import hu.voxbenedicta.repertoire.domain.engage.Collections
+import hu.voxbenedicta.repertoire.domain.engage.Rarity
 import hu.voxbenedicta.repertoire.domain.model.Piece
+import hu.voxbenedicta.repertoire.ui.cards.CardSize
+import hu.voxbenedicta.repertoire.ui.cards.LegendaryCard
+import hu.voxbenedicta.repertoire.ui.cards.RarityStyles
+import hu.voxbenedicta.repertoire.ui.cards.cardSpec
 import hu.voxbenedicta.repertoire.ui.barmap.MiniBarMap
 import hu.voxbenedicta.repertoire.ui.theme.EyebrowStyle
 import hu.voxbenedicta.repertoire.ui.theme.Rt
@@ -46,6 +52,7 @@ fun PieceCard(
     modifier: Modifier = Modifier,
     showBridging: Boolean = Rt.prefs.bridging,
     showCategory: Boolean = false,
+    rarity: Rarity? = Collections.cardRarity(piece, performed = false, bridging = showBridging),
 ) {
     val c = Rt.colors
     val s = piece.stats
@@ -53,14 +60,7 @@ fun PieceCard(
     val next = PieceMilestones.next(s)
     LayeredCard(modifier = modifier, accent = accent, onClick = onOpen) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            ProgressRing(
-                progress = s.learnedFraction,
-                size = 68.dp,
-                stroke = 6.dp,
-                color = if (s.isFullyLearned) c.stateStable else c.gold,
-            ) {
-                PercentText(s.learnedPercent, MaterialTheme.typography.titleMedium, c.textPrimary)
-            }
+            LegendaryCard(piece.cardSpec(), rarity, size = CardSize.MINI, width = 50.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -85,6 +85,15 @@ fun PieceCard(
                     stringResource(R.string.bars_of_total, s.learned, s.totalBars),
                     style = MaterialTheme.typography.labelMedium, color = c.textTertiary,
                 )
+            }
+            Spacer(Modifier.width(10.dp))
+            ProgressRing(
+                progress = s.learnedFraction,
+                size = 56.dp,
+                stroke = 5.dp,
+                color = if (s.isFullyLearned) c.stateStable else (rarity?.let { RarityStyles.of(it).gem } ?: c.gold),
+            ) {
+                PercentText(s.learnedPercent, MaterialTheme.typography.titleSmall, c.textPrimary)
             }
         }
         Spacer(Modifier.height(14.dp))
