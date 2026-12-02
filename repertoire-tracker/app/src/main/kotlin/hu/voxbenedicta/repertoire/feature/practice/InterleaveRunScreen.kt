@@ -1,5 +1,6 @@
 package hu.voxbenedicta.repertoire.feature.practice
 
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -297,7 +298,9 @@ fun InterleaveRunScreen(navigator: Navigator) {
             }
 
             if (piece != null) {
-                LayeredCard(Modifier.fillMaxWidth().height(320.dp), contentPadding = PaddingValues(0.dp), elevation = 4.dp) {
+                // Sized to the screen so the Learning / Learned buttons below stay in view on a phone.
+                val mapHeight = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.34f).coerceIn(220f, 320f).dp
+                LayeredCard(Modifier.fillMaxWidth().height(mapHeight), contentPadding = PaddingValues(0.dp), elevation = 4.dp) {
                     BarMap(
                         progress = piece.progress,
                         selection = selection,
@@ -337,8 +340,20 @@ fun InterleaveRunScreen(navigator: Navigator) {
             Text(stringResource(R.string.jump_hint), style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
             Spacer(Modifier.height(8.dp))
         }
+        // The action bar sits on its own glass shelf: the scrolling content ends above it, never under it.
+        val shelfLine = metalColor(Rt.world, c.isDark)
         Row(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
+            Modifier
+                .fillMaxWidth()
+                .drawBehind {
+                    drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(c.background.copy(alpha = 0.55f), c.backgroundDeep.copy(alpha = 0.92f))))
+                    drawLine(
+                        androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Transparent, shelfLine.copy(alpha = 0.45f), Color.Transparent)),
+                        androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), strokeWidth = 1.dp.toPx(),
+                    )
+                }
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

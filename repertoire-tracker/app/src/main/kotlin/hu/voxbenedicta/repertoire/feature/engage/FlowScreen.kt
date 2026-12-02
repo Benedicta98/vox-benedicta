@@ -319,92 +319,93 @@ private fun FlowBody(
     /** Low contrast at rest ([min]), full contrast while the screen is being touched. */
     fun Modifier.recede(min: Float): Modifier = this.graphicsLayer { alpha = min + (1f - min) * wake.value }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Row(Modifier.fillMaxWidth().recede(0.45f), verticalAlignment = Alignment.CenterVertically) {
-            IconCircleButton(RtIcons.Back, stringResource(R.string.action_back), { navigator.back() }, size = 40.dp, filled = false, tint = c.textSecondary)
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                EyebrowLine(stringResource(R.string.flow_title), centered = true, color = c.textTertiary)
+    // Pause / Finish stay pinned at the bottom: with large text the calm content may scroll,
+    // but the way out of the session is always within reach.
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(Modifier.fillMaxWidth().recede(0.45f), verticalAlignment = Alignment.CenterVertically) {
+                IconCircleButton(RtIcons.Back, stringResource(R.string.action_back), { navigator.back() }, size = 40.dp, filled = false, tint = c.textSecondary)
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    EyebrowLine(stringResource(R.string.flow_title), centered = true, color = c.textTertiary)
+                }
+                TimerModeMenu(settings.flowTimerMode, settings.flowMinutes) { mode, minutes ->
+                    container.settings.update { it.copy(flowTimerMode = mode, flowMinutes = minutes) }
+                }
             }
-            TimerModeMenu(settings.flowTimerMode, settings.flowMinutes) { mode, minutes ->
-                container.settings.update { it.copy(flowTimerMode = mode, flowMinutes = minutes) }
-            }
-        }
 
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            FitText(p.composer.uppercase(), EngravedEyebrowStyle, c.textTertiary, maxLines = 1, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(4.dp))
-            FitText(
-                p.fullTitle, MonumentalStyle.copy(fontSize = 21.sp, lineHeight = 27.sp, letterSpacing = 0.6.sp), c.textPrimary.copy(alpha = 0.92f),
-                maxLines = 2, minScale = 0.72f, textAlign = TextAlign.Center,
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                FitText(p.composer.uppercase(), EngravedEyebrowStyle, c.textTertiary, maxLines = 1, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(4.dp))
+                FitText(
+                    p.fullTitle, MonumentalStyle.copy(fontSize = 21.sp, lineHeight = 27.sp, letterSpacing = 0.6.sp), c.textPrimary.copy(alpha = 0.92f),
+                    maxLines = 2, minScale = 0.72f, textAlign = TextAlign.Center,
+                )
+            }
+
+            FlowClock(settings.flowTimerMode, settings.flowMinutes, running = session?.running == true)
+
+            // The focus: where in the piece we are, and the bars to mark.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                IconCircleButton(Icons.Rounded.ChevronLeft, stringResource(R.string.flow_prev), {
+                    val n = size
+                    fromBar = (fromBar - n).coerceAtLeast(0)
+                    toBar = (fromBar + n - 1).coerceAtMost(p.totalBars - 1)
+                }, Modifier.recede(0.45f), size = 38.dp, filled = false, tint = c.textSecondary)
+                Column(Modifier.weight(1f).padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    FitText(rangeText(range), DetailTitleStyle, c.textPrimary, maxLines = 1, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(8.dp))
+                    val focusCd = stringResource(R.string.flow_focus_cd, range.first + 1, range.last + 1, p.totalBars)
+                    RangeLine(p.totalBars, range, Modifier.fillMaxWidth().height(10.dp).semantics { contentDescription = focusCd })
+                }
+                IconCircleButton(Icons.Rounded.ChevronRight, stringResource(R.string.flow_next), {
+                    val n = size
+                    val start = (toBar + 1).coerceAtMost(p.totalBars - 1)
+                    fromBar = start
+                    toBar = (start + n - 1).coerceAtMost(p.totalBars - 1)
+                }, Modifier.recede(0.45f), size = 38.dp, filled = false, tint = c.textSecondary)
+            }
+
+            FlowBars(p, range, settings.bridgingEnabled, onBar = { apply(ProgressCommand.PromoteBars(listOf(it))) }, onBridge = { t ->
+                val next = when (p.progress.transitionState(t)) {
+                    TransitionState.NONE -> TransitionState.PRACTICING
+                    TransitionState.PRACTICING -> TransitionState.STABLE
+                    TransitionState.STABLE -> TransitionState.NONE
+                }
+                apply(ProgressCommand.SetTransitions(listOf(t), next))
+            })
+
+            Row(Modifier.recede(0.45f), verticalAlignment = Alignment.CenterVertically) {
+                IconCircleButton(Icons.Rounded.Remove, stringResource(R.string.flow_fewer), { if (size > 1) toBar -= 1 }, size = 32.dp, filled = false, tint = c.textSecondary)
+                Text(stringResource(R.string.flow_bar_count, size), style = MaterialTheme.typography.labelMedium, color = c.textSecondary, modifier = Modifier.padding(horizontal = 10.dp))
+                IconCircleButton(Icons.Rounded.Add, stringResource(R.string.flow_more), { if (size < 8 && toBar < p.totalBars - 1) toBar += 1 }, size = 32.dp, filled = false, tint = c.textSecondary)
+            }
+
+            AdaptiveRow(Modifier.fillMaxWidth().recede(0.6f), spacing = 8.dp, fitByWords = true) {
+                GhostButton(stringResource(R.string.state_learned), onClick = { apply(ProgressCommand.RaiseBarsTo(range.toList(), BarState.LEARNED)) }, color = c.stateLearned, compact = true)
+                GhostButton(stringResource(R.string.state_stable), onClick = { apply(ProgressCommand.RaiseBarsTo(range.toList(), BarState.STABLE)) }, color = c.stateStable, compact = true)
+                GhostButton(stringResource(R.string.state_performance), onClick = { apply(ProgressCommand.RaiseBarsTo(range.toList(), BarState.PERFORMANCE_READY)) }, color = c.statePerformance, compact = true)
+            }
+            Text(
+                stringResource(R.string.flow_tap_hint), style = MaterialTheme.typography.bodySmall, color = c.textTertiary, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().recede(0.5f),
+            )
+
+            // Documented progress in this session — quiet, no popups.
+            Text(
+                if (gainedLearned + gainedStable > 0) stringResource(R.string.flow_documented, gainedLearned, gainedStable)
+                else stringResource(R.string.flow_documented_none),
+                style = MaterialTheme.typography.bodyMedium, color = if (gainedLearned + gainedStable > 0) c.textPrimary.copy(alpha = 0.85f) else c.textSecondary,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
             )
         }
-
-        FlowClock(settings.flowTimerMode, settings.flowMinutes, running = session?.running == true)
-
-        // The focus: where in the piece we are, and the bars to mark.
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            IconCircleButton(Icons.Rounded.ChevronLeft, stringResource(R.string.flow_prev), {
-                val n = size
-                fromBar = (fromBar - n).coerceAtLeast(0)
-                toBar = (fromBar + n - 1).coerceAtMost(p.totalBars - 1)
-            }, Modifier.recede(0.45f), size = 38.dp, filled = false, tint = c.textSecondary)
-            Column(Modifier.weight(1f).padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                FitText(rangeText(range), DetailTitleStyle, c.textPrimary, maxLines = 1, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(8.dp))
-                val focusCd = stringResource(R.string.flow_focus_cd, range.first + 1, range.last + 1, p.totalBars)
-                RangeLine(p.totalBars, range, Modifier.fillMaxWidth().height(10.dp).semantics { contentDescription = focusCd })
-            }
-            IconCircleButton(Icons.Rounded.ChevronRight, stringResource(R.string.flow_next), {
-                val n = size
-                val start = (toBar + 1).coerceAtMost(p.totalBars - 1)
-                fromBar = start
-                toBar = (start + n - 1).coerceAtMost(p.totalBars - 1)
-            }, Modifier.recede(0.45f), size = 38.dp, filled = false, tint = c.textSecondary)
-        }
-
-        FlowBars(p, range, settings.bridgingEnabled, onBar = { apply(ProgressCommand.PromoteBars(listOf(it))) }, onBridge = { t ->
-            val next = when (p.progress.transitionState(t)) {
-                TransitionState.NONE -> TransitionState.PRACTICING
-                TransitionState.PRACTICING -> TransitionState.STABLE
-                TransitionState.STABLE -> TransitionState.NONE
-            }
-            apply(ProgressCommand.SetTransitions(listOf(t), next))
-        })
-
-        Row(Modifier.recede(0.45f), verticalAlignment = Alignment.CenterVertically) {
-            IconCircleButton(Icons.Rounded.Remove, stringResource(R.string.flow_fewer), { if (size > 1) toBar -= 1 }, size = 32.dp, filled = false, tint = c.textSecondary)
-            Text(stringResource(R.string.flow_bar_count, size), style = MaterialTheme.typography.labelMedium, color = c.textSecondary, modifier = Modifier.padding(horizontal = 10.dp))
-            IconCircleButton(Icons.Rounded.Add, stringResource(R.string.flow_more), { if (size < 8 && toBar < p.totalBars - 1) toBar += 1 }, size = 32.dp, filled = false, tint = c.textSecondary)
-        }
-
-        AdaptiveRow(Modifier.fillMaxWidth().recede(0.6f), spacing = 8.dp, fitByWords = true) {
-            GhostButton(stringResource(R.string.state_learned), onClick = { apply(ProgressCommand.RaiseBarsTo(range.toList(), BarState.LEARNED)) }, color = c.stateLearned, compact = true)
-            GhostButton(stringResource(R.string.state_stable), onClick = { apply(ProgressCommand.RaiseBarsTo(range.toList(), BarState.STABLE)) }, color = c.stateStable, compact = true)
-            GhostButton(stringResource(R.string.state_performance), onClick = { apply(ProgressCommand.RaiseBarsTo(range.toList(), BarState.PERFORMANCE_READY)) }, color = c.statePerformance, compact = true)
-        }
-        Text(
-            stringResource(R.string.flow_tap_hint), style = MaterialTheme.typography.bodySmall, color = c.textTertiary, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().recede(0.5f),
-        )
-
-        // Documented progress in this session — quiet, no popups.
-        Text(
-            if (gainedLearned + gainedStable > 0) stringResource(R.string.flow_documented, gainedLearned, gainedStable)
-            else stringResource(R.string.flow_documented_none),
-            style = MaterialTheme.typography.bodyMedium, color = if (gainedLearned + gainedStable > 0) c.textPrimary.copy(alpha = 0.85f) else c.textSecondary,
-            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
-        )
-
-        AdaptiveRow(Modifier.fillMaxWidth(), spacing = 10.dp) {
+        AdaptiveRow(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 10.dp), spacing = 10.dp) {
             val running = session?.running == true
             GhostButton(
                 stringResource(if (running) R.string.action_pause else R.string.action_resume),
@@ -426,7 +427,6 @@ private fun FlowBody(
                 modifier = Modifier.recede(0.72f).testTag("flow_finish"),
             )
         }
-        Spacer(Modifier.height(8.dp))
     }
 }
 
@@ -460,9 +460,11 @@ private fun FlowClock(mode: FlowTimerMode, minutes: Int, running: Boolean) {
     val session by container.sessions.active.collectAsStateWithLifecycle()
     var now by remember { mutableLongStateOf(container.time.elapsed()) }
     LaunchedEffect(running) {
-        while (true) {
-            now = container.time.elapsed()
+        // A plain clock tick (not ambient motion), and only while the session runs.
+        now = container.time.elapsed()
+        while (running) {
             delay(500)
+            now = container.time.elapsed()
         }
     }
     val total = session?.totalMs(now) ?: 0L
