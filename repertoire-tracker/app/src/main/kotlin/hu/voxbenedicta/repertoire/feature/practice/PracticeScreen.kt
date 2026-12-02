@@ -1,36 +1,29 @@
 package hu.voxbenedicta.repertoire.feature.practice
 
-import hu.voxbenedicta.repertoire.feature.engage.PracticeModesCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.EditCalendar
-import androidx.compose.material.icons.rounded.MyLocation
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Shuffle
-import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -45,28 +38,40 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.voxbenedicta.repertoire.LocalAppContainer
 import hu.voxbenedicta.repertoire.R
+import hu.voxbenedicta.repertoire.data.session.ActiveSession
 import hu.voxbenedicta.repertoire.domain.model.Piece
 import hu.voxbenedicta.repertoire.domain.model.PieceCategory
 import hu.voxbenedicta.repertoire.domain.model.PracticeSession
 import hu.voxbenedicta.repertoire.domain.model.SessionMode
+import hu.voxbenedicta.repertoire.domain.stats.TodaySummary
+import hu.voxbenedicta.repertoire.feature.engage.PracticeModesCard
 import hu.voxbenedicta.repertoire.navigation.Navigator
+import hu.voxbenedicta.repertoire.ui.components.EyebrowLine
+import hu.voxbenedicta.repertoire.ui.components.FitText
+import hu.voxbenedicta.repertoire.ui.components.GemDot
 import hu.voxbenedicta.repertoire.ui.components.GhostButton
-import hu.voxbenedicta.repertoire.ui.components.GlowButton
 import hu.voxbenedicta.repertoire.ui.components.IconCircleButton
 import hu.voxbenedicta.repertoire.ui.components.LayeredCard
+import hu.voxbenedicta.repertoire.ui.components.MedallionIcon
+import hu.voxbenedicta.repertoire.ui.components.MonumentalHeader
 import hu.voxbenedicta.repertoire.ui.components.ProgressRing
+import hu.voxbenedicta.repertoire.ui.components.RelicPanel
 import hu.voxbenedicta.repertoire.ui.components.RtChip
-import hu.voxbenedicta.repertoire.ui.components.ScreenTitle
 import hu.voxbenedicta.repertoire.ui.components.SectionHeader
-import hu.voxbenedicta.repertoire.ui.theme.EyebrowStyle
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
+import hu.voxbenedicta.repertoire.ui.cosmos.metalColor
+import hu.voxbenedicta.repertoire.ui.theme.NumeralStyle
 import hu.voxbenedicta.repertoire.ui.theme.Rt
 import hu.voxbenedicta.repertoire.util.formatClock
 import hu.voxbenedicta.repertoire.util.formatDateMillis
@@ -91,91 +96,44 @@ fun PracticeScreen(navigator: Navigator) {
     }
 
     LazyColumn(
-        Modifier.fillMaxSize(),
+        Modifier.fillMaxSize().testTag("practice_list"),
         contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item { ScreenTitle(stringResource(R.string.nav_practice), eyebrow = stringResource(R.string.practice_eyebrow)) }
-        if (session == null) {
-            item {
-                PracticeModesCard(
-                    onFlow = {
-                        val target = overview.pieces.filter { !it.archived && !it.stats.isFullyLearned }.maxByOrNull { it.lastPracticedAt ?: 0 }
-                            ?: overview.pieces.firstOrNull { !it.archived }
-                        if (target != null) navigator.flow(target.id)
-                    },
-                    onDiscovery = { navigator.discovery() },
-                    onSurprise = { navigator.discovery(surprise = true) },
-                    enabled = overview.pieces.any { !it.archived },
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
-            }
+        item {
+            MonumentalHeader(
+                stringResource(R.string.nav_practice),
+                Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 2.dp),
+                eyebrow = stringResource(R.string.practice_eyebrow),
+            )
         }
+        item { TodayPanel(overview.today, Modifier.padding(horizontal = 16.dp)) }
 
         session?.let { s ->
-            item {
-                var now by remember { mutableLongStateOf(container.time.elapsed()) }
-                LaunchedEffect(s.running) {
-                    while (s.running) {
-                        now = container.time.elapsed(); delay(500)
-                    }
-                    now = container.time.elapsed()
-                }
-                LayeredCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp), accent = c.teal) {
-                    Text(stringResource(R.string.session_active).uppercase(), style = EyebrowStyle, color = c.teal)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(formatClock(s.totalMs(now)), style = MaterialTheme.typography.displayMedium, color = c.textPrimary)
-                            Text(
-                                overview.pieces.firstOrNull { it.id == s.currentPieceId }?.fullTitle ?: "",
-                                style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        IconCircleButton(
-                            if (s.running) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            stringResource(if (s.running) R.string.action_pause else R.string.action_resume),
-                            { scope.launch { if (s.running) container.sessions.pause() else container.sessions.resume() } },
-                            size = 52.dp, tint = c.teal,
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        IconCircleButton(Icons.Rounded.Stop, stringResource(R.string.action_finish), { scope.launch { container.finishSession() } }, size = 52.dp)
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    GhostButton(
-                        stringResource(R.string.action_open), onClick = {
-                            if (s.mode == SessionMode.INTERLEAVING && s.interleaving != null) navigator.interleaveRun() else navigator.openPiece(s.currentPieceId)
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
+            item { ActiveSessionPanel(s, overview.pieces, navigator, Modifier.padding(horizontal = 16.dp)) }
         }
 
         item {
-            LayeredCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp), accent = c.violet) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(48.dp).clip(CircleShape).background(c.violet.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Shuffle, null, tint = c.violet)
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.interleave_title), style = MaterialTheme.typography.headlineSmall, color = c.textPrimary)
-                        Text(stringResource(R.string.interleave_text), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
-                    }
-                }
-                Spacer(Modifier.height(14.dp))
-                GlowButton(
-                    stringResource(R.string.action_setup_interleave), onClick = navigator::interleaveSetup,
-                    color = c.violet, icon = Icons.Rounded.Shuffle, modifier = Modifier.fillMaxWidth(),
-                    enabled = candidates.size >= 1,
-                )
-            }
+            PracticeModesCard(
+                onFlow = {
+                    val target = overview.pieces.filter { !it.archived && !it.stats.isFullyLearned }.maxByOrNull { it.lastPracticedAt ?: 0 }
+                        ?: overview.pieces.firstOrNull { !it.archived }
+                    if (target != null) navigator.flow(target.id)
+                },
+                onDiscovery = { navigator.discovery() },
+                onSurprise = { navigator.discovery(surprise = true) },
+                onInterleave = navigator::interleaveSetup,
+                enabled = overview.pieces.any { !it.archived },
+                interleaveEnabled = candidates.isNotEmpty(),
+                starters = session == null,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
         }
 
         item {
             SectionHeader(
                 stringResource(R.string.focus_title), eyebrow = stringResource(R.string.focus_eyebrow),
-                modifier = Modifier.padding(horizontal = 20.dp),
+                modifier = Modifier.padding(horizontal = 20.dp).padding(top = 6.dp),
             )
         }
         if (candidates.isEmpty()) {
@@ -233,20 +191,102 @@ fun PracticeScreen(navigator: Navigator) {
     }
 }
 
+/** Today's practice as a relic: time with the music, newly learned and newly stable bars (real results only). */
+@Composable
+private fun TodayPanel(today: TodaySummary, modifier: Modifier = Modifier) {
+    val c = Rt.colors
+    val world = Rt.world
+    val hairline = metalColor(world, c.isDark).copy(alpha = 0.35f)
+    RelicPanel(modifier.fillMaxWidth(), accent = c.gold, emphasis = 0.9f, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp)) {
+        EyebrowLine(stringResource(R.string.practice_today), centered = true, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.Top) {
+            TodayFigure(formatDuration(today.practiceSecondsToday), stringResource(R.string.stat_practice_time), c.gold, Modifier.weight(1.15f))
+            Box(Modifier.width(1.dp).fillMaxHeight().padding(vertical = 4.dp).background(hairline))
+            TodayFigure(signed(today.newLearnedToday), stringResource(R.string.state_learned), c.stateLearned, Modifier.weight(1f))
+            Box(Modifier.width(1.dp).fillMaxHeight().padding(vertical = 4.dp).background(hairline))
+            TodayFigure(signed(today.newStableToday), stringResource(R.string.state_stable), c.stateStable, Modifier.weight(1f))
+        }
+    }
+}
+
+private fun signed(n: Int): String = if (n > 0) "+$n" else "$n"
+
+@Composable
+private fun TodayFigure(value: String, label: String, color: Color, modifier: Modifier = Modifier) {
+    val c = Rt.colors
+    Column(modifier.padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        FitText(value, NumeralStyle, c.textPrimary, Modifier.fillMaxWidth(), maxLines = 1, minScale = 0.6f, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GemDot(color, size = 8.dp)
+            Spacer(Modifier.width(5.dp))
+            FitText(label, MaterialTheme.typography.labelMedium, c.textSecondary, maxLines = 2, minScale = 0.8f, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun ActiveSessionPanel(s: ActiveSession, pieces: List<Piece>, navigator: Navigator, modifier: Modifier = Modifier) {
+    val c = Rt.colors
+    val container = LocalAppContainer.current
+    val scope = rememberCoroutineScope()
+    var now by remember { mutableLongStateOf(container.time.elapsed()) }
+    LaunchedEffect(s.running) {
+        while (s.running) {
+            now = container.time.elapsed(); delay(500)
+        }
+        now = container.time.elapsed()
+    }
+    RelicPanel(modifier.fillMaxWidth(), accent = c.teal, emphasis = 1.05f) {
+        EyebrowLine(stringResource(R.string.session_active), color = c.teal)
+        Spacer(Modifier.height(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                FitText(formatClock(s.totalMs(now)), NumeralStyle.copy(fontSize = 34.sp, lineHeight = 40.sp), c.textPrimary, maxLines = 1, minScale = 0.6f)
+                Text(
+                    pieces.firstOrNull { it.id == s.currentPieceId }?.fullTitle ?: "",
+                    style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            IconCircleButton(
+                if (s.running) RtIcons.Pause else RtIcons.Play,
+                stringResource(if (s.running) R.string.action_pause else R.string.action_resume),
+                { scope.launch { if (s.running) container.sessions.pause() else container.sessions.resume() } },
+                size = 50.dp, tint = c.teal,
+            )
+            Spacer(Modifier.width(10.dp))
+            IconCircleButton(RtIcons.Stop, stringResource(R.string.action_finish), { scope.launch { container.finishSession() } }, size = 50.dp)
+        }
+        Spacer(Modifier.height(12.dp))
+        GhostButton(
+            stringResource(R.string.action_open), onClick = {
+                when {
+                    s.mode == SessionMode.INTERLEAVING && s.interleaving != null -> navigator.interleaveRun()
+                    s.mode == SessionMode.FLOW -> navigator.flow(s.currentPieceId, s.focusRange, s.origin)
+                    else -> navigator.openPiece(s.currentPieceId)
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
 @Composable
 private fun FocusRow(piece: Piece, onStart: () -> Unit, modifier: Modifier = Modifier) {
     val c = Rt.colors
     LayeredCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp), elevation = 4.dp, onClick = onStart) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ProgressRing(piece.stats.learnedFraction, size = 46.dp, stroke = 4.dp) {
-                Text("${piece.stats.learnedPercent}", style = MaterialTheme.typography.labelLarge, color = c.textPrimary)
+                Text("${piece.stats.learnedPercent}", style = NumeralStyle.copy(fontSize = 14.sp, lineHeight = 16.sp), color = c.textPrimary)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(piece.composer, style = MaterialTheme.typography.labelMedium, color = c.textSecondary, maxLines = 1)
                 Text(piece.fullTitle, style = MaterialTheme.typography.titleSmall, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Icon(Icons.Rounded.MyLocation, stringResource(R.string.action_practice), tint = c.gold)
+            Spacer(Modifier.width(8.dp))
+            MedallionIcon(RtIcons.Metronome, c.gold, size = 38.dp, contentDescription = stringResource(R.string.action_practice))
         }
     }
 }

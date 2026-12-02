@@ -19,4 +19,5 @@ S3 = {
 "reward_card_unearned": ("Not yet a card", "Még nem kártya"),
 "practice_modes_eyebrow": ("Ways to practise", "Gyakorlási módok"),
 "flow_focus_cd": ("Focus: bars %1$d–%2$d of %3$d", "Fókusz: %1$d–%2$d. ütem (összesen %3$d)"),
+"practice_today": ("Today's practice", "Mai gyakorlás"),
 }
