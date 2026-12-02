@@ -68,7 +68,7 @@ class RewardFlowTest {
             container.backups.restore(DemoData.build(container.time.today(), container.time.zone()), restoreSettings = false)
             container.repertoire.reconcileAchievements()
         }
-        rule.waitUntil(10_000) { container.overview.value.pieces.size == 6 }
+        rule.waitUntil(10_000) { container.overview.value.pieces.size == DemoData.build(container.time.today(), container.time.zone()).pieces.size }
     }
 
     /** A session that raised a card, a level, a milestone and two achievements — all of it "real" demo data. */

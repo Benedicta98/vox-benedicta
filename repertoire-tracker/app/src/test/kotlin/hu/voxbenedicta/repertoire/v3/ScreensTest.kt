@@ -76,7 +76,7 @@ class ScreensTest {
             container.backups.restore(DemoData.build(container.time.today(), container.time.zone()), restoreSettings = false)
             container.repertoire.reconcileAchievements()
         }
-        rule.waitUntil(10_000) { container.overview.value.pieces.size == 6 && container.engageState.value.loaded }
+        rule.waitUntil(10_000) { container.overview.value.pieces.size == DemoData.build(container.time.today(), container.time.zone()).pieces.size && container.engageState.value.loaded }
         rule.setContent {
             val s by container.settings.settings.collectAsStateWithLifecycle()
             RepertoireTheme(s) {

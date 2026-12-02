@@ -72,7 +72,7 @@ fun InterleaveSetupScreen(navigator: Navigator) {
     val scope = rememberCoroutineScope()
     val candidates = remember(overview.pieces) {
         overview.pieces.filter { !it.archived && !it.stats.isFullyLearned }
-            .sortedWith(compareBy<Piece> { if (it.category == PieceCategory.ACTIVE) 0 else 1 }.thenByDescending { it.lastPracticedAt ?: 0 })
+            .sortedWith(compareBy<Piece> { if (it.category == PieceCategory.ACTIVE) 0 else 1 }.thenByDescending { it.lastPracticedAt ?: 0L })
     }
     val selected = remember { mutableStateListOf<Long>() }
     val barsPer = remember { mutableStateOf(mapOf<Long, Int>()) }

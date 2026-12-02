@@ -169,7 +169,7 @@ class CardsTest {
             container.backups.restore(DemoData.build(container.time.today(), container.time.zone()), restoreSettings = false)
             container.repertoire.reconcileAchievements()
         }
-        rule.waitUntil(10_000) { container.overview.value.pieces.size == 6 }
+        rule.waitUntil(10_000) { container.overview.value.pieces.size == DemoData.build(container.time.today(), container.time.zone()).pieces.size }
         rule.setContent {
             RepertoireTheme(settings) {
                 CompositionLocalProvider(LocalAppContainer provides container) {

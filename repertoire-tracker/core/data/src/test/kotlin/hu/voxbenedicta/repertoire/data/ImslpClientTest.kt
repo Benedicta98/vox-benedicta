@@ -35,7 +35,7 @@ class ImslpClientTest {
     }
 
     @Test
-    fun requestsAreSpacedAtLeastTwoSecondsApart() = runBlocking {
+    fun requestsAreSpacedAtLeastTwoSecondsApart(): Unit = runBlocking {
         val c = client(ok)
         c.search("rheinberger sonata")
         now += 500
@@ -50,7 +50,7 @@ class ImslpClientTest {
     }
 
     @Test
-    fun answersAreCachedCompactedAndExpire() = runBlocking {
+    fun answersAreCachedCompactedAndExpire(): Unit = runBlocking {
         val dir = Files.createTempDirectory("imslp-cache").toFile()
         val cache = ResponseCache(dir, ttlMillis = 10_000, now = { now })
         val c = client(ok, cache)
@@ -80,7 +80,7 @@ class ImslpClientTest {
     }
 
     @Test
-    fun failuresAreReportedGracefully() = runBlocking {
+    fun failuresAreReportedGracefully(): Unit = runBlocking {
         val offline = client(ImslpTransport { _, _ -> throw IOException("no network") })
         assertEquals(OnlineStatus.OFFLINE, (offline.search("x") as ImslpResult.Failed).status)
         val limited = client(ImslpTransport { _, _ -> HttpResponse(429, "") })
@@ -92,7 +92,7 @@ class ImslpClientTest {
     }
 
     @Test
-    fun parsedResultsComeBack() = runBlocking {
+    fun parsedResultsComeBack(): Unit = runBlocking {
         val c = client(ok)
         val s = (c.search("rheinberger") as ImslpResult.Ok).value
         assertEquals(listOf("Organ Sonata No.6, Op.119 (Rheinberger, Josef Gabriel)"), s.workTitles)

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -125,7 +126,8 @@ class Engage2FlowTest {
     @Test
     fun surpriseOffersAnIdeaThatStartsAFlowSession() {
         launchApp()
-        rule.onNodeWithTag("home_surprise").performScrollTo().performClick()
+        rule.onNodeWithTag("home_list").performScrollToNode(hasTestTag("home_surprise"))
+        rule.onNodeWithTag("home_surprise").performClick()
         rule.waitForIdle()
         settle { rule.onAllNodesWithText("A little surprise", substring = true, ignoreCase = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodes(hasText("Start") and hasClickAction()).onFirst().performScrollTo().performClick()

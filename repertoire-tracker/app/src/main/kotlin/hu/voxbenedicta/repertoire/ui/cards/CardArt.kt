@@ -994,7 +994,10 @@ object CardArtRenderer {
     fun cached(r: ArtRecipe, w: Int, h: Int, layered: Boolean): CardArtImages? = cache.get(key(r, w, h, layered))
 
     /** Paints the art synchronously (any thread). [w]×[h] includes the overscan. */
-    fun paint(r: ArtRecipe, w: Int, h: Int, layered: Boolean): CardArtImages {
+    fun paint(r: ArtRecipe, width: Int, height: Int, layered: Boolean): CardArtImages {
+        // Before the first layout a card can report 0 px; a bitmap needs at least 1×1.
+        val w = width.coerceAtLeast(1)
+        val h = height.coerceAtLeast(1)
         fun image(layers: List<ArtLayer>): ImageBitmap {
             val img = ImageBitmap(w, h)
             CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(img), Size(w.toFloat(), h.toFloat())) {

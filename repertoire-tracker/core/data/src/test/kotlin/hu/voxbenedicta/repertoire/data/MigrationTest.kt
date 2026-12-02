@@ -78,7 +78,8 @@ class MigrationTest {
             // New tables work.
             room.engageDao().upsertJournal(PieceJournalEntity(1, "why", "", "", 1))
             assertEquals("why", room.engageDao().getJournals().single().why)
-            assertEquals(1, room.openHelper.readableDatabase.version.let { if (it == 2) 1 else 0 })
+            assertEquals(3, room.openHelper.readableDatabase.version)
+            assertNull(piece.sourceUrl)
         } finally {
             room.close()
             context.deleteDatabase(name)

@@ -403,7 +403,7 @@ class EngagementEngineTest {
             feedback = listOf(BackupCodec.toBackup(RecFeedback(0, RecType.DISCOVER, 1, FeedbackAction.ACCEPTED, 9))),
         )
         val back = BackupCodec.decode(BackupCodec.encode(file))
-        assertEquals(2, back.version)
+        assertEquals(hu.voxbenedicta.repertoire.domain.backup.BackupFile.CURRENT_VERSION, back.version)
         val restored = BackupCodec.fromBackup(back.pieces.single(), null)
         assertTrue(restored.favorite)
         assertEquals(Era.BAROQUE, restored.era)
