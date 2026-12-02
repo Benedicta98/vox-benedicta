@@ -459,7 +459,7 @@ private fun LevelStrip(overview: Overview, onInfo: () -> Unit, modifier: Modifie
                 Text(stringResource(R.string.xp_progress, xpShown, level.xpForLevel), style = MaterialTheme.typography.labelSmall, color = c.textSecondary, maxLines = 1)
                 FitText(
                     stringResource(R.string.xp_to_next, level.xpToNext, level.level + 1), MaterialTheme.typography.labelSmall, c.gold,
-                    Modifier.weight(1f).padding(start = 8.dp), maxLines = 1, minScale = 0.7f, textAlign = TextAlign.End,
+                    Modifier.weight(1f).padding(start = 8.dp), maxLines = 2, minScale = 0.8f, textAlign = TextAlign.End,
                 )
             }
         }
