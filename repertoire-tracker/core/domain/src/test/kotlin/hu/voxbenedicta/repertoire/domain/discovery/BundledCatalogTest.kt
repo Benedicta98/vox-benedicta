@@ -20,8 +20,8 @@ class BundledCatalogTest {
         for (w in file.works) {
             assertTrue(w.key, w.difficulty.level in 1f..15f)
             assertTrue(w.key, w.composer.isNotBlank() && w.title.isNotBlank())
-            if (w.isOrganOriginal) assertTrue("${w.key} organ work with transcription", w.transcription == null)
-            else assertTrue("${w.key} needs an assessment", w.transcription != null)
+            if (w.instrumentation == Instrumentation.ORGAN) assertTrue("${w.key} organ work with transcription", w.transcription == null)
+            if (!w.isOrganOriginal) assertTrue("${w.key} needs an assessment", w.transcription != null)
             assertTrue(w.key, w.imslpUrl.startsWith("https://imslp.org/wiki/"))
             assertEquals(w.key, DiscoveryText.pageTitleFromUrl(w.imslpUrl))
         }

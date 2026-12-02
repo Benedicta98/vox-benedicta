@@ -136,7 +136,8 @@ object CatalogCodec {
             durationMinutes = duration,
             barsEstimate = o.int("barsEstimate")?.takeIf { it > 0 },
             popularity = enumOr(o.str("popularity"), Popularity.KNOWN),
-            transcription = if (instrumentation.organReady) null else transcription,
+            // Organ works need none; pedal-piano / mechanical-organ works keep theirs ("play as written").
+            transcription = if (instrumentation == Instrumentation.ORGAN) null else transcription,
             tags = o.strings("tags"),
             source = enumOr(o.str("source"), WorkSource.CATALOG),
             movements = movements,
