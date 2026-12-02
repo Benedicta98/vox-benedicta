@@ -247,12 +247,12 @@ private fun FlowBackdrop(level: Float) {
             )
             val haloR = w * 0.95f
             val halo = Brush.radialGradient(
-                listOf(world.dark.worldAccent.copy(alpha = 0.22f), world.dark.worldAccent.copy(alpha = 0.07f), Color.Transparent),
+                listOf(world.dark.worldAccent.copy(alpha = 0.26f), world.dark.worldAccent.copy(alpha = 0.08f), Color.Transparent),
                 center, haloR,
             )
             val coreR = w * 0.42f
             val core = Brush.radialGradient(
-                listOf(lerp(world.sceneLight, Color.White, 0.25f).copy(alpha = 0.30f), world.sceneLight.copy(alpha = 0.10f), Color.Transparent),
+                listOf(lerp(world.sceneLight, Color.White, 0.25f).copy(alpha = 0.42f), world.sceneLight.copy(alpha = 0.14f), Color.Transparent),
                 center, coreR,
             )
             val vignette = Brush.radialGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.5f)), Offset(w / 2, h * 0.42f), maxOf(w, h) * 0.78f)
@@ -263,11 +263,11 @@ private fun FlowBackdrop(level: Float) {
                 val t = if (fx.motion) clock.time.value else 0f
                 val breath = if (fx.motion) 0.5f + 0.5f * sin(t * FLOW_TAU / BREATH_SEC) else 0.55f
                 val l = glow.value
-                scale(0.72f + 0.28f * l + 0.04f * breath, center) {
-                    drawCircle(halo, haloR, center, alpha = (0.45f + 0.55f * l) * (0.78f + 0.22f * breath))
+                scale(0.62f + 0.38f * l + 0.04f * breath, center) {
+                    drawCircle(halo, haloR, center, alpha = (0.3f + 0.7f * l) * (0.78f + 0.22f * breath))
                 }
-                scale(0.62f + 0.38f * l + 0.06f * breath, center) {
-                    drawCircle(core, coreR, center, alpha = (0.4f + 0.6f * l) * (0.66f + 0.34f * breath))
+                scale(0.5f + 0.5f * l + 0.06f * breath, center) {
+                    drawCircle(core, coreR, center, alpha = (0.25f + 0.75f * l) * (0.66f + 0.34f * breath))
                 }
                 if (motes) {
                     // Seven motes rising slowly through the light; barely there.
@@ -340,11 +340,11 @@ private fun FlowBody(
         }
 
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            FitText(p.composer.uppercase(), EngravedEyebrowStyle, c.textTertiary, Modifier.fillMaxWidth(), maxLines = 1, textAlign = TextAlign.Center)
+            FitText(p.composer.uppercase(), EngravedEyebrowStyle, c.textTertiary, maxLines = 1, textAlign = TextAlign.Center)
             Spacer(Modifier.height(4.dp))
             FitText(
                 p.fullTitle, MonumentalStyle.copy(fontSize = 21.sp, lineHeight = 27.sp, letterSpacing = 0.6.sp), c.textPrimary.copy(alpha = 0.92f),
-                Modifier.fillMaxWidth(), maxLines = 2, minScale = 0.72f, textAlign = TextAlign.Center,
+                maxLines = 2, minScale = 0.72f, textAlign = TextAlign.Center,
             )
         }
 
@@ -358,7 +358,7 @@ private fun FlowBody(
                 toBar = (fromBar + n - 1).coerceAtMost(p.totalBars - 1)
             }, Modifier.recede(0.45f), size = 38.dp, filled = false, tint = c.textSecondary)
             Column(Modifier.weight(1f).padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                FitText(rangeText(range), DetailTitleStyle, c.textPrimary, Modifier.fillMaxWidth(), maxLines = 1, textAlign = TextAlign.Center)
+                FitText(rangeText(range), DetailTitleStyle, c.textPrimary, maxLines = 1, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(8.dp))
                 val focusCd = stringResource(R.string.flow_focus_cd, range.first + 1, range.last + 1, p.totalBars)
                 RangeLine(p.totalBars, range, Modifier.fillMaxWidth().height(10.dp).semantics { contentDescription = focusCd })
@@ -468,8 +468,8 @@ private fun FlowClock(mode: FlowTimerMode, minutes: Int, running: Boolean) {
     val total = session?.totalMs(now) ?: 0L
     val metal = metalColor(world, true)
     val frac = if (mode == FlowTimerMode.REMAINING) (total / (minutes * 60_000f)).coerceIn(0f, 1f) else 0f
-    Box(Modifier.fillMaxWidth().height(184.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(176.dp)) {
+    Box(Modifier.fillMaxWidth().height(172.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(166.dp)) {
             val r = this.size.minDimension / 2
             val ringR = r * 0.94f
             drawCircle(metal.copy(alpha = 0.16f), ringR, center, style = Stroke(1.dp.toPx()))
@@ -482,16 +482,16 @@ private fun FlowClock(mode: FlowTimerMode, minutes: Int, running: Boolean) {
                 )
             }
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(168.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(158.dp)) {
             val numeral = NumeralStyle.copy(fontSize = 46.sp, lineHeight = 52.sp, letterSpacing = 1.sp)
             when (mode) {
                 FlowTimerMode.ELAPSED -> {
-                    FitText(formatClock(total), numeral, c.textPrimary, Modifier.fillMaxWidth(), maxLines = 1, minScale = 0.6f, textAlign = TextAlign.Center)
+                    FitText(formatClock(total), numeral, c.textPrimary, maxLines = 1, minScale = 0.6f, textAlign = TextAlign.Center)
                     Text(stringResource(R.string.flow_elapsed_label), style = MaterialTheme.typography.labelMedium, color = c.textTertiary, textAlign = TextAlign.Center)
                 }
                 FlowTimerMode.REMAINING -> {
                     val left = (minutes * 60_000L - total).coerceAtLeast(0)
-                    FitText(formatClock(left), numeral, c.textPrimary, Modifier.fillMaxWidth(), maxLines = 1, minScale = 0.6f, textAlign = TextAlign.Center)
+                    FitText(formatClock(left), numeral, c.textPrimary, maxLines = 1, minScale = 0.6f, textAlign = TextAlign.Center)
                     Text(
                         stringResource(if (left == 0L) R.string.flow_time_up else R.string.flow_remaining_label),
                         style = MaterialTheme.typography.labelSmall, color = c.textTertiary, textAlign = TextAlign.Center,

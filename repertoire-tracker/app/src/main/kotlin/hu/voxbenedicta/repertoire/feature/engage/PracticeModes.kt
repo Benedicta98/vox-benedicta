@@ -136,7 +136,7 @@ private fun ModeCrest(icon: ImageVector, label: String, color: Color, enabled: B
                     .padding(horizontal = 14.dp, vertical = 7.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                FitText(label, MaterialTheme.typography.titleSmall, c.textPrimary, Modifier.fillMaxWidth(), maxLines = 2, minScale = 0.75f, textAlign = TextAlign.Center)
+                FitText(label, MaterialTheme.typography.titleSmall, c.textPrimary, maxLines = 2, minScale = 0.75f, textAlign = TextAlign.Center)
             }
         }
     }

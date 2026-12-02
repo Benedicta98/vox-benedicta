@@ -339,10 +339,11 @@ fun InterleaveRunScreen(navigator: Navigator) {
         }
         Row(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            GhostButton(stringResource(R.string.action_finish), onClick = { vm.finish { navigator.back() } }, icon = RtIcons.Stop, modifier = Modifier.weight(1f))
-            GlowButton(stringResource(R.string.action_next_block), onClick = vm::next, icon = Icons.AutoMirrored.Rounded.ArrowForward, color = c.violet, modifier = Modifier.weight(1.3f))
+            IconCircleButton(RtIcons.Stop, stringResource(R.string.action_finish), { vm.finish { navigator.back() } }, size = 52.dp)
+            GlowButton(stringResource(R.string.action_next_block), onClick = vm::next, icon = Icons.AutoMirrored.Rounded.ArrowForward, color = c.violet, modifier = Modifier.weight(1f))
         }
     }
 }
@@ -382,17 +383,17 @@ private fun RoundOrbit(count: Int, current: Int, accent: Color, label: String, m
             for ((i, th, depth) in order) {
                 val p = Offset(cx + cos(th) * rx, cy + sin(th) * ry)
                 val isCurrent = i == current
-                val r = (if (isCurrent) 9.5f else 4f + 3.5f * depth).dp.toPx()
+                val r = (if (isCurrent) 10f else 5f + 3.5f * depth).dp.toPx()
                 if (isCurrent) {
                     drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = 0.5f * c.glow + 0.1f), Color.Transparent), p, r * 2.6f), r * 2.6f, p)
                     drawGem(p, r, accent)
                 } else {
-                    drawGem(p, r, lerp(c.violet, metal, 0.35f), alpha = 0.35f + 0.5f * depth)
+                    drawGem(p, r, lerp(c.violet, metal, 0.25f), alpha = 0.5f + 0.45f * depth)
                 }
             }
         }
         FitText(
-            label.uppercase(), EngravedEyebrowStyle, metal, Modifier.fillMaxWidth(0.62f), maxLines = 1, minScale = 0.7f, textAlign = TextAlign.Center,
+            label.uppercase(), EngravedEyebrowStyle, metal, Modifier.padding(horizontal = 52.dp), maxLines = 1, minScale = 0.7f, textAlign = TextAlign.Center,
         )
     }
 }

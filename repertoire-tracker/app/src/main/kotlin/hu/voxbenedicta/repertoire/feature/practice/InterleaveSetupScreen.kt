@@ -38,7 +38,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -273,12 +275,12 @@ private fun OrderGem(order: Int?) {
             val r = size.minDimension / 2
             if (order != null) {
                 drawCircle(Brush.radialGradient(listOf(c.violet.copy(alpha = 0.35f * c.glow + 0.05f), Color.Transparent), center, r), r, center)
-                drawGem(center, r * 0.86f, c.violet)
+                drawGem(center, r * 0.96f, lerp(c.violet, Color.Black, 0.15f))
             } else {
                 drawGem(center, r * 0.7f, metal, filled = false, alpha = 0.55f)
             }
         }
-        if (order != null) Text("$order", style = NumeralStyle.copy(fontSize = 14.sp, lineHeight = 16.sp), color = Color.White)
+        if (order != null) Text("$order", style = NumeralStyle.copy(fontSize = 15.sp, lineHeight = 17.sp, shadow = Shadow(Color.Black.copy(alpha = 0.7f), Offset(0f, 1.5f), 4f)), color = Color.White)
     }
 }
 

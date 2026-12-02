@@ -216,13 +216,13 @@ private fun signed(n: Int): String = if (n > 0) "+$n" else "$n"
 private fun TodayFigure(value: String, label: String, color: Color, modifier: Modifier = Modifier) {
     val c = Rt.colors
     Column(modifier.padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        FitText(value, NumeralStyle, c.textPrimary, Modifier.fillMaxWidth(), maxLines = 1, minScale = 0.6f, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(4.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             GemDot(color, size = 8.dp)
-            Spacer(Modifier.width(5.dp))
-            FitText(label, MaterialTheme.typography.labelMedium, c.textSecondary, maxLines = 2, minScale = 0.8f, textAlign = TextAlign.Center)
+            Spacer(Modifier.width(6.dp))
+            FitText(value, NumeralStyle, c.textPrimary, maxLines = 1, minScale = 0.6f, textAlign = TextAlign.Center)
         }
+        Spacer(Modifier.height(2.dp))
+        FitText(label, MaterialTheme.typography.labelMedium, c.textSecondary, maxLines = 2, minScale = 0.8f, textAlign = TextAlign.Center)
     }
 }
 
