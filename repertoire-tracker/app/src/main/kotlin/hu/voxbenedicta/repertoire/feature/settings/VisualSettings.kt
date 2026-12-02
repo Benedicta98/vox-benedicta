@@ -219,7 +219,9 @@ internal fun MusicDiscoveryContent(
         RtChip(stringResource(R.string.discovery_level_manual), settings.discoveryLevel != null, { update { it.copy(discoveryLevel = it.discoveryLevel ?: 6) } }, color = c.teal)
     }
     val level = settings.discoveryLevel
-    if (level != null) {
+    if (level == null) {
+        Text(stringResource(R.string.discovery_level_auto_sub), style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
+    } else {
         var dragging by remember(level) { mutableFloatStateOf(level.toFloat()) }
         val shown = dragging.roundToInt().coerceIn(1, 15)
         Row(verticalAlignment = Alignment.CenterVertically) {
