@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -53,7 +54,8 @@ fun eraColor(era: Era?): Color = eraPalette(era).accent
 @Composable
 fun EraArt(era: Era?, seed: Int, modifier: Modifier = Modifier, fadeTo: Color? = null) {
     Spacer(
-        modifier.drawWithCache {
+        // Clipped: some scenes (the rose window, glows) reach past the art and would bleed into the title.
+        modifier.clipToBounds().drawWithCache {
             val pal = eraPalette(era)
             val w = size.width
             val h = size.height

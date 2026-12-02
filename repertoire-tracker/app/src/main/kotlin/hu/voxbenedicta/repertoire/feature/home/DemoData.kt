@@ -54,7 +54,7 @@ object DemoData {
         Spec("Dietrich Buxtehude", "Passacaglia d-Moll", "BuxWV 161", 116, PieceCategory.MAINTAINED, 1f, 1f, 1f, 220, 110, 60, 3, Era.BAROQUE, "Passacaglia in D minor, BuxWV 161 (Buxtehude, Dietrich)"),
         Spec("Jehan Alain", "Litanies", "JA 119", 128, PieceCategory.ACTIVE, 0.52f, 0.2f, 0f, 24, 1, 112, 4, Era.MODERN, "Litanies, JA 119 (Alain, Jehan)"),
         Spec("Léon Boëllmann", "Suite gothique", "Toccata", 152, PieceCategory.STABILIZING, 0.94f, 0.62f, 0.15f, 70, 3, 116, 4, Era.ROMANTIC, "Suite gothique, Op.25 (Boëllmann, Léon)"),
-        Spec("Felix Mendelssohn", "Orgelsonate Nr. 6", "Choral und Variationen", 168, PieceCategory.LATER, 0.42f, 0.18f, 0f, 300, 200, 80, 4, Era.ROMANTIC, "6 Organ Sonatas, Op.65 (Mendelssohn, Felix)", archived = true),
+        Spec("Felix Mendelssohn", "Orgelsonate Nr. 6", "Choral und Variationen", 168, PieceCategory.LATER, 0.42f, 0.18f, 0f, 300, 200, 80, 4, Era.ROMANTIC, "Organ Sonata No.6, MWV W 61 (Mendelssohn, Felix)", archived = true),
         Spec("Johann Pachelbel", "Chaconne f-Moll", "", 160, PieceCategory.ACTIVE, 0.22f, 0.05f, 0f, 10, 2, 72, 3, Era.BAROQUE, "Chaconne in F minor, P.43 (Pachelbel, Johann)"),
         Spec("Johannes Brahms", "Es ist ein Ros entsprungen", "Op. 122 Nr. 8", 22, PieceCategory.MAINTAINED, 1f, 1f, 0f, 90, 60, 54, 2, Era.ROMANTIC, "11 Chorale Preludes, Op.122 (Brahms, Johannes)"),
         Spec("Jan Pieterszoon Sweelinck", "Mein junges Leben hat ein End", "Variationen", 210, PieceCategory.ACTIVE, 0.08f, 0f, 0f, 5, 0, 76, 3, Era.RENAISSANCE, "6 Variations on 'Mein junges Leben hat ein End', SwWV 324 (Sweelinck, Jan Pieterszoon)"),
@@ -63,10 +63,7 @@ object DemoData {
     /** Number of sample pieces (tests wait for all of them). */
     val PIECE_COUNT: Int get() = specs.size
 
-    /**
-     * IMSLP work pages of the sample pieces (piece id → URL). To be wired into the backup once
-     * it carries a source link.
-     */
+    /** IMSLP work pages of the sample pieces (piece id → URL); also stored as each piece's source link. */
     val SOURCE_URLS: Map<Long, String> by lazy {
         specs.withIndex().mapNotNull { (i, s) -> s.imslp?.let { i + 1L to hu.voxbenedicta.repertoire.domain.discovery.CatalogWork.imslpUrlFor(it) } }.toMap()
     }
@@ -148,6 +145,7 @@ object DemoData {
                 bars = barString, barMax = barString, transitions = String(tr), transitionMax = String(tr),
                 favorite = id == 2L || id == 5L,
                 era = (s.era ?: Era.suggestFor(s.composer))?.name,
+                sourceUrl = s.imslp?.let { hu.voxbenedicta.repertoire.domain.discovery.CatalogWork.imslpUrlFor(it) },
             )
         }
 
