@@ -1,3 +1,22 @@
 # Repertoire Tracker 3.0 strings — area: reward. key: (english, hungarian). Placeholders must match.
 S3 = {
+"reward_skip": ("Skip", "Átugrás"),
+"reward_replay": ("Replay the ceremony", "Az ünnepség újra"),
+"reward_stars_eyebrow": ("New stars ignite", "Új csillagok gyúlnak"),
+"reward_bridges_lit": ("+%d light bridges", "+%d fényhíd"),
+"reward_compare_title": ("Before and after", "Előtte és utána"),
+"reward_before": ("Before", "Előtte"),
+"reward_after": ("After", "Utána"),
+"reward_compare_hint": ("Drag the light to compare", "Húzd a fénycsíkot az összevetéshez"),
+"reward_compare_cd": ("Bar map before and after the session", "Az ütemtérkép a gyakorlás előtt és után"),
+"reward_learned_change": ("Learned %1$d → %2$d", "Megtanult %1$d → %2$d"),
+"reward_stable_change": ("Stable %1$d → %2$d", "Stabil %1$d → %2$d"),
+"reward_card_new": ("A new card awakens", "Új kártya ébredt"),
+"reward_card_raised": ("Your card ascends", "A kártyád felemelkedett"),
+"reward_card_open": ("Open the card", "Kártya megnyitása"),
+"reward_constellation": ("Today's constellation", "A mai csillagkép"),
+"reward_constellation_cd": ("Constellation of %s", "%s csillagképe"),
+"reward_card_unearned": ("Not yet a card", "Még nem kártya"),
+"practice_modes_eyebrow": ("Ways to practise", "Gyakorlási módok"),
+"flow_focus_cd": ("Focus: bars %1$d–%2$d of %3$d", "Fókusz: %1$d–%2$d. ütem (összesen %3$d)"),
 }
