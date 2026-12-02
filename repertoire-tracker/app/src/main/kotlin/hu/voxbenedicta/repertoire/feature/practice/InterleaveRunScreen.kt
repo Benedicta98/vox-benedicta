@@ -5,7 +5,12 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -22,27 +27,34 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Timelapse
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -68,7 +80,14 @@ import hu.voxbenedicta.repertoire.ui.components.LayeredCard
 import hu.voxbenedicta.repertoire.ui.components.Pill
 import hu.voxbenedicta.repertoire.ui.components.ProgressRing
 import hu.voxbenedicta.repertoire.ui.components.RtChip
-import hu.voxbenedicta.repertoire.ui.theme.EyebrowStyle
+import hu.voxbenedicta.repertoire.ui.components.EyebrowLine
+import hu.voxbenedicta.repertoire.ui.components.FitText
+import hu.voxbenedicta.repertoire.ui.components.RelicPanel
+import hu.voxbenedicta.repertoire.ui.components.drawGem
+import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
+import hu.voxbenedicta.repertoire.ui.cosmos.metalColor
+import hu.voxbenedicta.repertoire.ui.theme.DetailTitleStyle
+import hu.voxbenedicta.repertoire.ui.theme.EngravedEyebrowStyle
 import hu.voxbenedicta.repertoire.ui.theme.Rt
 import hu.voxbenedicta.repertoire.util.formatClock
 import hu.voxbenedicta.repertoire.util.rememberHaptics
@@ -80,6 +99,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
 
 class InterleaveRunViewModel(private val container: AppContainer) : ViewModel() {
     private val _selection = MutableStateFlow<Set<Int>>(emptySet())
@@ -161,16 +184,15 @@ fun InterleaveRunScreen(navigator: Navigator) {
     Column(Modifier.fillMaxSize()) {
         DetailTopBar(
             title = stringResource(R.string.interleave_title),
-            subtitle = if (block != null) stringResource(R.string.round_block, block.round + 1, plan.completedBlocks + 1) else null,
             onBack = { navigator.back() },
         ) {
             if (s != null) {
                 IconCircleButton(
-                    if (s.running) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    if (s.running) RtIcons.Pause else RtIcons.Play,
                     stringResource(if (s.running) R.string.action_pause else R.string.action_resume),
                     { if (s.running) vm.pause() else vm.resume() }, tint = c.teal,
                 )
-                IconCircleButton(Icons.Rounded.Stop, stringResource(R.string.action_finish), { vm.finish { navigator.back() } })
+                IconCircleButton(RtIcons.Stop, stringResource(R.string.action_finish), { vm.finish { navigator.back() } })
             }
         }
         if (s == null || plan == null || block == null) {
@@ -220,7 +242,7 @@ fun InterleaveRunScreen(navigator: Navigator) {
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            LayeredCard(Modifier.fillMaxWidth(), accent = accent) {
+            RelicPanel(Modifier.fillMaxWidth(), accent = accent, emphasis = 1.05f) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val ringProgress = if (config.switchMode == SwitchMode.TIME) blockMs.toFloat() / blockTarget else learnedInBlock.toFloat() / block.barCount
                     ProgressRing(ringProgress, size = 84.dp, stroke = 7.dp, color = accent) {
@@ -237,24 +259,33 @@ fun InterleaveRunScreen(navigator: Navigator) {
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(piece?.composer ?: "", style = MaterialTheme.typography.labelMedium, color = c.textSecondary, maxLines = 1)
-                        Text(piece?.fullTitle ?: "", style = MaterialTheme.typography.titleMedium, color = c.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        FitText(piece?.fullTitle ?: "", DetailTitleStyle.copy(fontSize = 18.sp, lineHeight = 23.sp), c.textPrimary, maxLines = 2, minScale = 0.8f)
                         Text(
                             stringResource(R.string.block_bars, block.firstBar + 1, block.lastBar + 1),
                             style = MaterialTheme.typography.titleSmall, color = accent,
                         )
                     }
                 }
-                Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.session_total_time, formatClock(s.totalMs(now))), style = MaterialTheme.typography.labelMedium, color = c.textTertiary)
+                Spacer(Modifier.height(10.dp))
+                val roundText = stringResource(R.string.round_block, block.round + 1, plan.completedBlocks + 1)
+                RoundOrbit(
+                    count = config.slots.size, current = block.slotIndex, accent = accent, label = roundText,
+                    modifier = Modifier.fillMaxWidth().height(78.dp).semantics { contentDescription = roundText },
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(R.string.session_total_time, formatClock(s.totalMs(now))), style = MaterialTheme.typography.labelMedium, color = c.textTertiary,
+                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+                )
             }
 
             AnimatedVisibility(complete, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-                LayeredCard(Modifier.fillMaxWidth(), accent = c.gold) {
-                    Text(stringResource(R.string.block_done).uppercase(), style = EyebrowStyle, color = c.gold)
+                RelicPanel(Modifier.fillMaxWidth(), accent = c.gold, emphasis = 1.1f) {
+                    EyebrowLine(stringResource(R.string.block_done), color = c.gold)
                     Spacer(Modifier.height(4.dp))
                     Text(
                         if (nextPiece != null) stringResource(R.string.block_next_suggestion, nextPiece.title) else stringResource(R.string.block_next_generic),
-                        style = MaterialTheme.typography.titleMedium, color = c.textPrimary,
+                        style = DetailTitleStyle.copy(fontSize = 17.sp, lineHeight = 22.sp), color = c.textPrimary,
                     )
                     Text(stringResource(R.string.block_choice_note), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                     Spacer(Modifier.height(10.dp))
@@ -283,15 +314,15 @@ fun InterleaveRunScreen(navigator: Navigator) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (block.kind == BlockKind.LEARN) {
                         GhostButton(stringResource(R.string.state_learning), onClick = { haptics.tick(); vm.raise(piece.id, BarState.LEARNING) }, icon = Icons.Rounded.Timelapse, color = c.stateLearning, modifier = Modifier.weight(1f))
-                        GlowButton(stringResource(R.string.state_learned), onClick = { haptics.confirm(); vm.raise(piece.id, BarState.LEARNED) }, icon = Icons.Rounded.Check, modifier = Modifier.weight(1f))
+                        GlowButton(stringResource(R.string.state_learned), onClick = { haptics.confirm(); vm.raise(piece.id, BarState.LEARNED) }, icon = RtIcons.Check, modifier = Modifier.weight(1f))
                     } else {
-                        GhostButton(stringResource(R.string.review_ok), onClick = { vm.reviewOk(block, false) }, icon = Icons.Rounded.Check, modifier = Modifier.weight(1f))
+                        GhostButton(stringResource(R.string.review_ok), onClick = { vm.reviewOk(block, false) }, icon = RtIcons.Check, modifier = Modifier.weight(1f))
                         GlowButton(stringResource(R.string.review_stable), onClick = { haptics.confirm(); vm.reviewOk(block, true) }, icon = Icons.Rounded.Shield, color = c.stateStable, modifier = Modifier.weight(1f))
                     }
                 }
             }
 
-            Text(stringResource(R.string.up_next).uppercase(), style = EyebrowStyle, color = c.textTertiary)
+            EyebrowLine(stringResource(R.string.up_next), Modifier.padding(top = 4.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(config.slots) { index, slot ->
                     val p = overview.pieces.firstOrNull { it.id == slot.pieceId }
@@ -310,8 +341,58 @@ fun InterleaveRunScreen(navigator: Navigator) {
             Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            GhostButton(stringResource(R.string.action_finish), onClick = { vm.finish { navigator.back() } }, icon = Icons.Rounded.Stop, modifier = Modifier.weight(1f))
+            GhostButton(stringResource(R.string.action_finish), onClick = { vm.finish { navigator.back() } }, icon = RtIcons.Stop, modifier = Modifier.weight(1f))
             GlowButton(stringResource(R.string.action_next_block), onClick = vm::next, icon = Icons.AutoMirrored.Rounded.ArrowForward, color = c.violet, modifier = Modifier.weight(1.3f))
         }
+    }
+}
+
+/**
+ * The round as an orbit of gems: one gem per piece, the current one at the front, large and
+ * lit in the block's colour. The gems glide along the orbit when the round moves on.
+ */
+@Composable
+private fun RoundOrbit(count: Int, current: Int, accent: Color, label: String, modifier: Modifier = Modifier) {
+    val c = Rt.colors
+    val world = Rt.world
+    val metal = metalColor(world, c.isDark)
+    val n = count.coerceAtLeast(1)
+    // Unwrapped position, so the orbit always turns the short way round.
+    val turn = remember { mutableFloatStateOf(current.toFloat()) }
+    LaunchedEffect(current, n) {
+        val base = turn.floatValue.roundToInt()
+        val d = ((current - base) % n + n) % n
+        turn.floatValue = (base + if (d > n / 2) d - n else d).toFloat()
+    }
+    val pos = animateFloatAsState(turn.floatValue, if (Rt.prefs.animations) tween(900) else snap(), label = "orbit")
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val cx = size.width / 2
+            val cy = size.height / 2
+            val rx = size.width * 0.44f
+            val ry = size.height * 0.36f
+            drawOval(metal.copy(alpha = 0.32f), Offset(cx - rx, cy - ry), Size(rx * 2, ry * 2), style = Stroke(1.dp.toPx()))
+            drawOval(metal.copy(alpha = 0.10f), Offset(cx - rx * 0.9f, cy - ry * 0.78f), Size(rx * 1.8f, ry * 1.56f), style = Stroke(0.7.dp.toPx()))
+            val a = pos.value
+            // Back to front, so nearer gems cover farther ones.
+            val order = (0 until n).map { i ->
+                val th = (PI / 2).toFloat() + (i - a) * 2f * PI.toFloat() / n
+                Triple(i, th, (sin(th) + 1f) / 2f)
+            }.sortedBy { it.third }
+            for ((i, th, depth) in order) {
+                val p = Offset(cx + cos(th) * rx, cy + sin(th) * ry)
+                val isCurrent = i == current
+                val r = (if (isCurrent) 9.5f else 4f + 3.5f * depth).dp.toPx()
+                if (isCurrent) {
+                    drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = 0.5f * c.glow + 0.1f), Color.Transparent), p, r * 2.6f), r * 2.6f, p)
+                    drawGem(p, r, accent)
+                } else {
+                    drawGem(p, r, lerp(c.violet, metal, 0.35f), alpha = 0.35f + 0.5f * depth)
+                }
+            }
+        }
+        FitText(
+            label.uppercase(), EngravedEyebrowStyle, metal, Modifier.fillMaxWidth(0.62f), maxLines = 1, minScale = 0.7f, textAlign = TextAlign.Center,
+        )
     }
 }
