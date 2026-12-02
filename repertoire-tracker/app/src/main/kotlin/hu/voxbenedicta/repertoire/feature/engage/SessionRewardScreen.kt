@@ -26,11 +26,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Spa
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -288,7 +285,7 @@ private fun RewardSummary(
             val first = r.pieces.firstOrNull()?.pieceId
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 AdaptiveRow(Modifier.fillMaxWidth(), spacing = 10.dp, fitByWords = true) {
-                    ChoiceTile(Icons.Rounded.PlayArrow, stringResource(R.string.reward_continue), c.teal, "choice_continue") {
+                    ChoiceTile(RtIcons.Play, stringResource(R.string.reward_continue), c.teal, "choice_continue") {
                         val target = mainPiece?.id ?: first
                         onClose(if (target != null) Routes.flow(target, if (mainPiece != null) nextRange else null, SessionOrigin.SELF) else Routes.HOME)
                     }
@@ -296,7 +293,7 @@ private fun RewardSummary(
                 }
                 AdaptiveRow(Modifier.fillMaxWidth(), spacing = 10.dp, fitByWords = true) {
                     ChoiceTile(Icons.Rounded.Spa, stringResource(R.string.reward_rest), c.stateStable, "choice_rest", onClick = onRest)
-                    ChoiceTile(Icons.Rounded.Check, stringResource(R.string.reward_finish), c.gold, "choice_finish") { onClose(Routes.HOME) }
+                    ChoiceTile(RtIcons.Check, stringResource(R.string.reward_finish), c.gold, "choice_finish") { onClose(Routes.HOME) }
                 }
             }
         }
@@ -507,7 +504,7 @@ fun ReflectionCard(
         Spacer(Modifier.height(8.dp))
         RtChip(
             stringResource(R.string.reflection_memorable), memorable, { onMemorable(!memorable) },
-            color = c.gold, icon = if (memorable) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+            color = c.gold, icon = if (memorable) RtIcons.Star else Icons.Rounded.StarBorder,
         )
     }
 }

@@ -3,6 +3,7 @@ package hu.voxbenedicta.repertoire
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -92,7 +93,7 @@ class Engage2FlowTest {
         rule.onNodeWithText("Stage-ready").performScrollTo().performClick()
         settle { container.overview.value.pieces.first { it.id == rec.pieceId }.progress.bars.let { b -> s.focusRange!!.all { b[it] >= 4 } } }
         assertTrue(container.overview.value.totals.learnedBars >= learnedBefore)
-        rule.onNodeWithTag("flow_finish").performScrollTo().performClick()
+        rule.onNodeWithTag("flow_finish").assertIsDisplayed().performClick() // pinned below the scrolling content
         settle { container.pendingReport.value != null }
         val report = container.pendingReport.value!!
         assertEquals(SessionMode.FLOW, report.mode)

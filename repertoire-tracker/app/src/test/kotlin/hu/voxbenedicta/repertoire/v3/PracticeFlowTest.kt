@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -154,7 +155,7 @@ class PracticeFlowTest {
         pump()
         rule.onNodeWithText("+", substring = true).assertExists()
         shot("34_flow_marked")
-        rule.onNodeWithTag("flow_finish").performScrollTo().assertExists()
+        rule.onNodeWithTag("flow_finish").assertIsDisplayed() // pinned: always reachable
         assertTrue(container.celebrations.deferred)
     }
 

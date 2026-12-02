@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Remove
@@ -239,7 +238,7 @@ private fun PieceSlotRow(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconCircleButton(Icons.Rounded.Remove, stringResource(R.string.decrease), { onBars((bars - 1).coerceAtLeast(1)) }, size = 30.dp)
                         Text("$bars", style = NumeralStyle.copy(fontSize = 18.sp), color = c.gold, modifier = Modifier.padding(horizontal = 8.dp))
-                        IconCircleButton(Icons.Rounded.Add, stringResource(R.string.increase), { onBars((bars + 1).coerceAtMost(32)) }, size = 30.dp)
+                        IconCircleButton(RtIcons.Add, stringResource(R.string.increase), { onBars((bars + 1).coerceAtMost(32)) }, size = 30.dp)
                     }
                     Text(stringResource(R.string.bars_label), style = MaterialTheme.typography.labelSmall, color = c.textTertiary)
                 }
@@ -260,7 +259,7 @@ fun Stepper(label: String, value: Int, range: IntRange, onChange: (Int) -> Unit)
         Text(label, style = MaterialTheme.typography.bodyMedium, color = c.textPrimary, modifier = Modifier.weight(1f))
         IconCircleButton(Icons.Rounded.Remove, stringResource(R.string.decrease), { onChange((value - 1).coerceIn(range)) }, size = 36.dp, enabled = value > range.first)
         Text("$value", style = NumeralStyle, color = c.gold, modifier = Modifier.padding(horizontal = 14.dp))
-        IconCircleButton(Icons.Rounded.Add, stringResource(R.string.increase), { onChange((value + 1).coerceIn(range)) }, size = 36.dp, enabled = value < range.last)
+        IconCircleButton(RtIcons.Add, stringResource(R.string.increase), { onChange((value + 1).coerceIn(range)) }, size = 36.dp, enabled = value < range.last)
     }
 }
 

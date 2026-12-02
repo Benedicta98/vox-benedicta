@@ -30,7 +30,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Timelapse
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -256,7 +255,7 @@ fun InterleaveRunScreen(navigator: Navigator) {
                     Column(Modifier.weight(1f)) {
                         Pill(
                             stringResource(if (block.kind == BlockKind.REVIEW) R.string.block_review else R.string.block_learn), accent,
-                            icon = if (block.kind == BlockKind.REVIEW) Icons.Rounded.Replay else Icons.Rounded.Timelapse,
+                            icon = if (block.kind == BlockKind.REVIEW) Icons.Rounded.Replay else RtIcons.Hourglass,
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(piece?.composer ?: "", style = MaterialTheme.typography.labelMedium, color = c.textSecondary, maxLines = 1)
@@ -316,7 +315,7 @@ fun InterleaveRunScreen(navigator: Navigator) {
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (block.kind == BlockKind.LEARN) {
-                        GhostButton(stringResource(R.string.state_learning), onClick = { haptics.tick(); vm.raise(piece.id, BarState.LEARNING) }, icon = Icons.Rounded.Timelapse, color = c.stateLearning, modifier = Modifier.weight(1f))
+                        GhostButton(stringResource(R.string.state_learning), onClick = { haptics.tick(); vm.raise(piece.id, BarState.LEARNING) }, icon = RtIcons.Hourglass, color = c.stateLearning, modifier = Modifier.weight(1f))
                         GlowButton(stringResource(R.string.state_learned), onClick = { haptics.confirm(); vm.raise(piece.id, BarState.LEARNED) }, icon = RtIcons.Check, modifier = Modifier.weight(1f))
                     } else {
                         GhostButton(stringResource(R.string.review_ok), onClick = { vm.reviewOk(block, false) }, icon = RtIcons.Check, modifier = Modifier.weight(1f))

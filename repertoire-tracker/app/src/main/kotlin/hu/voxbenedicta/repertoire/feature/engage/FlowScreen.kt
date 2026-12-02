@@ -25,7 +25,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Remove
@@ -384,7 +383,7 @@ private fun FlowBody(
             Row(Modifier.recede(0.45f), verticalAlignment = Alignment.CenterVertically) {
                 IconCircleButton(Icons.Rounded.Remove, stringResource(R.string.flow_fewer), { if (size > 1) toBar -= 1 }, size = 32.dp, filled = false, tint = c.textSecondary)
                 Text(stringResource(R.string.flow_bar_count, size), style = MaterialTheme.typography.labelMedium, color = c.textSecondary, modifier = Modifier.padding(horizontal = 10.dp))
-                IconCircleButton(Icons.Rounded.Add, stringResource(R.string.flow_more), { if (size < 8 && toBar < p.totalBars - 1) toBar += 1 }, size = 32.dp, filled = false, tint = c.textSecondary)
+                IconCircleButton(RtIcons.Add, stringResource(R.string.flow_more), { if (size < 8 && toBar < p.totalBars - 1) toBar += 1 }, size = 32.dp, filled = false, tint = c.textSecondary)
             }
 
             AdaptiveRow(Modifier.fillMaxWidth().recede(0.6f), spacing = 8.dp, fitByWords = true) {
