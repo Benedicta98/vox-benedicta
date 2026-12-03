@@ -114,6 +114,29 @@ class LifeRepository(
     val journals: Flow<List<PersonalJournal>> = engage.observeJournals().map { l -> l.map { it.toDomain() } }
     val feedback: Flow<List<RecFeedback>> = engage.observeFeedback().map { l -> l.map { it.toDomain() } }
 
+    // ---- 3.0: regeneration ----
+    private val regen = db.regen()
+    val sleeps: Flow<List<hu.voxbenedicta.lifequest.domain.regen.SleepEntry>> = regen.observe().map { l ->
+        l.map { hu.voxbenedicta.lifequest.domain.regen.SleepEntry(it.id, it.bedtime, it.wake, it.windDown) }
+    }
+
+    /** "Good night": opens tonight's entry (a stale open night from a forgotten morning is closed as not counted). */
+    suspend fun goodNight(windDown: Boolean): Long = mutex.withLock {
+        val now = time.now()
+        regen.open()?.let { o -> regen.setWake(o.id, if (now - o.bedtime > hu.voxbenedicta.lifequest.domain.regen.Regeneration.STALE_OPEN_HOURS * 3_600_000L) o.bedtime else now) }
+        regen.insert(hu.voxbenedicta.lifequest.data.db.SleepEntity(bedtime = now, wake = null, windDown = windDown))
+    }
+
+    /** "I'm awake": closes the open night. Returns the finished entry, or null if none was open. */
+    suspend fun awake(): hu.voxbenedicta.lifequest.domain.regen.SleepEntry? = mutex.withLock {
+        val o = regen.open() ?: return@withLock null
+        val now = time.now()
+        regen.setWake(o.id, now)
+        hu.voxbenedicta.lifequest.domain.regen.SleepEntry(o.id, o.bedtime, now, o.windDown)
+    }
+
+    suspend fun deleteSleep(id: Long) = mutex.withLock { regen.delete(id) }
+
     /** Everything derived from the documented history (logs + experiences). */
     private suspend fun progressOf(logs: List<ActivityLog>, quests: List<Quest>? = null, projects: List<Project>? = null): LifeProgress =
         LifeProgress.compute(

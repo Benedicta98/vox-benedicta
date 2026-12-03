@@ -355,7 +355,7 @@ class LifeEngineTest {
         )
         val back = BackupCodec.decode(BackupCodec.encode(f))
         assertEquals("health", back.journals.first().why)
-        assertEquals(2, back.version)
+        assertEquals(hu.voxbenedicta.lifequest.domain.backup.BackupFile.VERSION, back.version)
         val v1 = """{"format":"lifequest-backup","version":1,"exportedAt":5,"quests":[{"id":1,"title":"q","kind":"HABIT"}],"logs":[{"id":1,"timestamp":1,"epochDay":1,"source":"QUEST","title":"q","questId":1,"xp":5}]}"""
         val old = BackupCodec.decode(v1)
         assertFalse(old.quests.first().favorite)

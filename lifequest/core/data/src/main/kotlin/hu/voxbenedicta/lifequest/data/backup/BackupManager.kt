@@ -18,11 +18,13 @@ import hu.voxbenedicta.lifequest.domain.backup.CustomAchB
 import hu.voxbenedicta.lifequest.domain.backup.DayStateB
 import hu.voxbenedicta.lifequest.domain.backup.ExperienceB
 import hu.voxbenedicta.lifequest.domain.backup.FeedbackB
+import hu.voxbenedicta.lifequest.domain.backup.SleepB
 import hu.voxbenedicta.lifequest.domain.backup.JournalB
 import hu.voxbenedicta.lifequest.domain.backup.ReflectionB
 import hu.voxbenedicta.lifequest.data.db.ExperienceEntity
 import hu.voxbenedicta.lifequest.data.db.JournalEntity
 import hu.voxbenedicta.lifequest.data.db.RecFeedbackEntity
+import hu.voxbenedicta.lifequest.data.db.SleepEntity
 import hu.voxbenedicta.lifequest.data.db.ReflectionEntity
 import hu.voxbenedicta.lifequest.domain.engage.SessionOrigin
 import hu.voxbenedicta.lifequest.domain.backup.LogB
@@ -112,6 +114,7 @@ class BackupManager(
             reflections = db.engage().reflections().map { ReflectionB(it.id, it.timestamp, it.epochDay, it.questId, it.projectId, it.sessionStartedAt, it.tags, it.discovered, it.feeling, it.memorable) },
             experiences = db.engage().experiences().map { ExperienceB(it.id, it.kind, it.epochDay, it.title, it.people, it.note, it.branchId, it.projectId, it.createdAt) },
             feedback = db.engage().feedback().map { FeedbackB(it.id, it.type, it.questId, it.action, it.timestamp) },
+            sleeps = db.regen().all().map { SleepB(it.id, it.bedtime, it.wake, it.windDown) },
         )
     }
 
@@ -133,6 +136,7 @@ class BackupManager(
             db.withTransaction {
                 db.meta().deleteAllUnlocked(); db.meta().deleteAllCustom(); db.meta().deleteAllDayStates()
                 db.engage().deleteAllJournals(); db.engage().deleteAllReflections(); db.engage().deleteAllExperiences(); db.engage().deleteAllFeedback()
+                db.regen().deleteAll()
                 db.logs().deleteAll(); db.quests().deleteAll(); db.projects().deleteAll(); db.branches().deleteAll()
 
                 db.branches().insertAll(f.branches.map {
@@ -170,6 +174,7 @@ class BackupManager(
                 db.engage().insertAllReflections(f.reflections.map { ReflectionEntity(it.id, it.timestamp, it.epochDay, it.questId, it.projectId, it.sessionStartedAt, it.tags, it.discovered, it.feeling, it.memorable) })
                 db.engage().insertAllExperiences(f.experiences.map { ExperienceEntity(it.id, it.kind, it.epochDay, it.title, it.people, it.note, it.branchId, it.projectId, it.createdAt) })
                 db.engage().insertAllFeedback(f.feedback.map { RecFeedbackEntity(it.id, it.type, it.questId, it.action, it.timestamp) })
+                db.regen().insertAll(f.sleeps.map { SleepEntity(it.id, it.bedtime, it.wake, it.windDown) })
                 val p = f.profile
                 db.meta().upsertProfile(ProfileEntity(1, p?.name ?: "", images.writeBase64(p?.avatarBase64), p?.avatarHue ?: 42f, p?.createdAt ?: time.now()))
             }

@@ -214,3 +214,12 @@ data class RecFeedbackEntity(
     val action: String,
     val timestamp: Long,
 )
+
+/** Schema 3: regeneration — one row per night (wake is null while the night is open). */
+@Entity(tableName = "sleep_log", indices = [Index("bedtime")])
+data class SleepEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val bedtime: Long,
+    val wake: Long?,
+    val windDown: Boolean,
+)

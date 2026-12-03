@@ -161,13 +161,26 @@ interface EngageDao {
     @Query("UPDATE activity_logs SET origin = :origin WHERE id = :id") suspend fun setOrigin(id: Long, origin: String)
 }
 
+@Dao
+interface RegenDao {
+    @Query("SELECT * FROM sleep_log ORDER BY bedtime DESC") fun observe(): Flow<List<SleepEntity>>
+    @Query("SELECT * FROM sleep_log ORDER BY bedtime DESC") suspend fun all(): List<SleepEntity>
+    @Query("SELECT * FROM sleep_log WHERE wake IS NULL ORDER BY bedtime DESC LIMIT 1") suspend fun open(): SleepEntity?
+    @Insert suspend fun insert(e: SleepEntity): Long
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertAll(e: List<SleepEntity>)
+    @Query("UPDATE sleep_log SET wake = :wake WHERE id = :id") suspend fun setWake(id: Long, wake: Long?)
+    @Query("DELETE FROM sleep_log WHERE id = :id") suspend fun delete(id: Long)
+    @Query("DELETE FROM sleep_log") suspend fun deleteAll()
+}
+
 @Database(
     entities = [
         BranchEntity::class, SubSkillEntity::class, QuestEntity::class, ProjectEntity::class, MilestoneEntity::class,
         LogEntity::class, UnlockedEntity::class, CustomAchievementEntity::class, ProfileEntity::class, DayStateEntity::class,
         JournalEntity::class, ReflectionEntity::class, ExperienceEntity::class, RecFeedbackEntity::class,
+        SleepEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class LifeDatabase : RoomDatabase() {
@@ -177,6 +190,7 @@ abstract class LifeDatabase : RoomDatabase() {
     abstract fun logs(): LogDao
     abstract fun meta(): MetaDao
     abstract fun engage(): EngageDao
+    abstract fun regen(): RegenDao
 
     companion object {
         const val NAME = "lifequest.db"

@@ -72,6 +72,49 @@ class MigrationTest {
             assertEquals("why", room.engage().journals().single().why)
             room.engage().setFavorite(7, true, 2)
             assertEquals(true, room.quests().get(7)!!.favorite)
+            // Schema 3: the regeneration table exists and works after 1 → 2 → 3.
+            room.regen().insert(hu.voxbenedicta.lifequest.data.db.SleepEntity(bedtime = 1_000, wake = null, windDown = true))
+            assertEquals(true, room.regen().open()!!.windDown)
+        } finally {
+            room.close()
+            context.deleteDatabase(name)
+        }
+    }
+
+    @Test
+    fun version2DataSurvivesTheMigrationToVersion3() = runBlocking {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        val name = "lq-migration-test-v2.db"
+        context.deleteDatabase(name)
+        val schema = JSONObject(File("schemas/hu.voxbenedicta.lifequest.data.db.LifeDatabase/2.json").readText()).getJSONObject("database")
+        val file = context.getDatabasePath(name).apply { parentFile?.mkdirs() }
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            val entities = schema.getJSONArray("entities")
+            for (i in 0 until entities.length()) {
+                val e = entities.getJSONObject(i)
+                val table = e.getString("tableName")
+                db.execSQL(e.getString("createSql").replace("\${TABLE_NAME}", table))
+                val idx = e.optJSONArray("indices")
+                if (idx != null) for (k in 0 until idx.length()) db.execSQL(idx.getJSONObject(k).getString("createSql").replace("\${TABLE_NAME}", table))
+            }
+            val setup = schema.getJSONArray("setupQueries")
+            for (i in 0 until setup.length()) db.execSQL(setup.getString(i))
+            db.execSQL("INSERT INTO branches (id, name, description, iconKey, hue, template, sortOrder, archived, createdAt) VALUES (1, 'Pihenés', '', 'moon', 260, 'REGENERATION', 0, 0, 1)")
+            db.execSQL(
+                "INSERT INTO activity_logs (id, timestamp, epochDay, source, title, questId, projectId, branchId, subskillId, tier, amount, unit, durationSeconds, xp, breakdownJson, note, externalId, comeback, origin) " +
+                    "VALUES (5, 100, 20000, 'QUICK', 'Séta', NULL, NULL, 1, NULL, NULL, NULL, 'NONE', 900, 9, '[]', '', NULL, 0, 'SELF')",
+            )
+            db.execSQL("INSERT INTO journals (targetType, targetId, why, love, experience, updatedAt) VALUES ('QUEST', 3, 'mert jó', '', '', 1)")
+            db.version = 2
+        }
+        val room = Room.databaseBuilder(context, LifeDatabase::class.java, name).addMigrations(*Migrations.ALL).allowMainThreadQueries().build()
+        try {
+            assertEquals(9, room.logs().get(5)!!.toDomain().xp)
+            assertEquals("mert jó", room.engage().journals().single().why)
+            assertEquals(null, room.regen().open())
+            val id = room.regen().insert(hu.voxbenedicta.lifequest.data.db.SleepEntity(bedtime = 1_000, wake = null, windDown = false))
+            room.regen().setWake(id, 1_000 + 8 * 3_600_000L)
+            assertEquals(1_000 + 8 * 3_600_000L, room.regen().all().single().wake)
         } finally {
             room.close()
             context.deleteDatabase(name)

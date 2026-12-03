@@ -15,7 +15,15 @@ object Migrations {
         }
     }
 
-    val ALL = arrayOf(MIGRATION_1_2)
+    /** 2 → 3: regeneration (sleep log). Nothing existing is touched. */
+    val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `sleep_log` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bedtime` INTEGER NOT NULL, `wake` INTEGER, `windDown` INTEGER NOT NULL)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_sleep_log_bedtime` ON `sleep_log` (`bedtime`)")
+        }
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 
     /** Copied from schemas/…/2.json (Room validates the result against it). */
     private val SCHEMA_2_TABLES = listOf(

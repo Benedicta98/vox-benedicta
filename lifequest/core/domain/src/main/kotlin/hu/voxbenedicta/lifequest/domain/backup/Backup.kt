@@ -34,10 +34,12 @@ data class BackupFile(
     val reflections: List<ReflectionB> = emptyList(),
     val experiences: List<ExperienceB> = emptyList(),
     val feedback: List<FeedbackB> = emptyList(),
+    // ---- version 3 ----
+    val sleeps: List<SleepB> = emptyList(),
 ) {
     companion object {
         const val FORMAT = "lifequest-backup"
-        const val VERSION = 2
+        const val VERSION = 3
     }
 }
 
@@ -50,6 +52,7 @@ data class BackupFile(
     val id: Long, val kind: String, val epochDay: Long, val title: String, val people: String = "", val note: String = "",
     val branchId: Long? = null, val projectId: Long? = null, val createdAt: Long = 0,
 )
+@Serializable data class SleepB(val id: Long, val bedtime: Long, val wake: Long? = null, val windDown: Boolean = false)
 @Serializable data class FeedbackB(val id: Long, val type: String, val questId: Long? = null, val action: String, val timestamp: Long)
 
 @Serializable data class ProfileB(val name: String = "", val avatarBase64: String? = null, val avatarHue: Float = 42f, val createdAt: Long = 0)
