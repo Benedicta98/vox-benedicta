@@ -87,6 +87,9 @@ class Haptics(private val feedback: HapticFeedback, private val enabled: Boolean
     fun cardEvolve() = compose(HapticFeedbackType.GestureThresholdActivate, Prim(P_QUICK_RISE, 0.6f), Prim(P_TICK, 0.6f, 60), Prim(P_TICK, 0.7f, 60), Prim(P_CLICK, 0.9f, 60))
 
     /** Passing through the gate of a new world. */
+    /** A finished piece: three rising pulses and a deep landing, like a final cadence. */
+    fun pieceCompleted() = compose(HapticFeedbackType.LongPress, Prim(P_TICK, 0.5f), Prim(P_TICK, 0.7f, 110), Prim(P_CLICK, 0.9f, 110), Prim(P_THUD, 1f, 160))
+
     fun worldUnlock() = compose(HapticFeedbackType.LongPress, Prim(P_SLOW_RISE, 0.6f), Prim(P_SPIN, 0.6f, 120), Prim(P_THUD, 0.9f, 100))
 
     companion object {

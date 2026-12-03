@@ -252,7 +252,8 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
                 hu.voxbenedicta.repertoire.ui.celebration.CelebrationCenter.pieceBefore(result), performed, bridging,
             )
             val after = hu.voxbenedicta.repertoire.domain.engage.Collections.cardRarity(result.piece, performed, bridging)
-            celebrations.onChange(result, before, after)
+            val place = hu.voxbenedicta.repertoire.ui.celebration.CelebrationCenter.galleryPlace(result.piece, overview.value.pieces)
+            celebrations.onChange(result, before, after, place)
         }
         return result
     }

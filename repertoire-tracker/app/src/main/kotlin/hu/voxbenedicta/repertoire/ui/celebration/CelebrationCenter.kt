@@ -49,6 +49,20 @@ sealed interface Celebration {
 
     /** A world opened, by a level ([level]) or an achievement ([achievement]). */
     data class WorldUnlocked(override val id: Long, val world: Unlockable, val level: Int?, val achievement: Achievement?) : Celebration
+
+    /**
+     * Every bar of a piece is learned: its finale, staged in the style of its era. The card
+     * moves from [from] to [to]; [completedAt] is when it was finished (epoch ms) and
+     * [place] its number among the finished pieces of the gallery (0 = unknown).
+     */
+    data class PieceCompleted(
+        override val id: Long,
+        val piece: Piece,
+        val from: Rarity?,
+        val to: Rarity?,
+        val completedAt: Long,
+        val place: Int,
+    ) : Celebration
 }
 
 class CelebrationCenter {
@@ -67,7 +81,7 @@ class CelebrationCenter {
      * A change of the bar map. [rarityBefore]/[rarityAfter] are the piece's card rarity
      * around the change (computed by the caller, who knows the settings and performances).
      */
-    fun onChange(result: ChangeResult, rarityBefore: Rarity? = null, rarityAfter: Rarity? = null) {
+    fun onChange(result: ChangeResult, rarityBefore: Rarity? = null, rarityAfter: Rarity? = null, galleryPlace: Int = 0) {
         if (deferred) return
         if (result.xpGained > 0) {
             val sameLevel = result.levelAfter.level == result.levelBefore.level
@@ -80,11 +94,22 @@ class CelebrationCenter {
                 ),
             )
         }
-        val evolved = cardEvolution(rarityBefore, rarityAfter)
+        // A finished piece is the grandest story of a change: its finale holds the last
+        // milestone and the card's transformation, so neither gets a stage of its own.
+        val completed = COMPLETE in result.newPieceMilestones
+        if (completed) {
+            _events.tryEmit(
+                Celebration.PieceCompleted(
+                    ids.incrementAndGet(), result.piece, rarityBefore, rarityAfter,
+                    result.piece.completedAt ?: System.currentTimeMillis(), galleryPlace,
+                ),
+            )
+        }
+        val evolved = if (completed) null else cardEvolution(rarityBefore, rarityAfter)
         // When several thresholds are crossed at once only the highest one gets the spotlight;
         // a card that ascends tells the same story more grandly, so it takes the stage instead.
         val milestone = result.newPieceMilestones.maxOrNull()
-        if (milestone != null && evolved == null) {
+        if (milestone != null && evolved == null && !completed) {
             _events.tryEmit(
                 Celebration.Milestone(ids.incrementAndGet(), result.piece.id, result.piece.composer, result.piece.fullTitle, milestone),
             )
@@ -97,9 +122,20 @@ class CelebrationCenter {
 
     /**
      * After a session's reward screen: the reward ceremony has shown the levels, cards and
-     * trophies; a world that the session opened still gets its own entrance.
+     * trophies; a piece the session finished gets its finale and a world it opened its
+     * entrance. [pieces] are the pieces as they are now; [galleryPlace] numbers a finished one.
      */
-    fun onSessionClosed(report: SessionReport) {
+    fun onSessionClosed(report: SessionReport, pieces: Map<Long, Piece> = emptyMap(), galleryPlace: (Piece) -> Int = { 0 }) {
+        for (pid in finishedIn(report)) {
+            val piece = pieces[pid] ?: continue
+            val d = report.pieces.firstOrNull { it.pieceId == pid }
+            _events.tryEmit(
+                Celebration.PieceCompleted(
+                    ids.incrementAndGet(), piece, d?.rarityBefore, d?.rarityAfter ?: d?.rarityBefore,
+                    piece.completedAt ?: System.currentTimeMillis(), galleryPlace(piece),
+                ),
+            )
+        }
         worlds(report.levelBefore.level, report.levelAfter.level, report.achievements)
     }
 
@@ -117,6 +153,16 @@ class CelebrationCenter {
     fun nextId(): Long = ids.incrementAndGet()
 
     companion object {
+        /** The milestone of a finished piece: every bar learned. */
+        const val COMPLETE = 100
+
+        /** The pieces a session finished, each once. */
+        fun finishedIn(report: SessionReport): List<Long> = report.milestones.filter { it.second == COMPLETE }.map { it.first }.distinct()
+
+        /** The number a newly finished [piece] gets among the finished pieces of [all]. */
+        fun galleryPlace(piece: Piece, all: List<Piece>): Int =
+            1 + all.count { it.id != piece.id && !it.archived && it.completedAt != null && it.completedAt!! <= (piece.completedAt ?: Long.MAX_VALUE) }
+
         /**
          * The rarity a card rose to, worth a ceremony: a higher rarity than before. The very
          * first, common card of a piece (its first marked bar) passes quietly.

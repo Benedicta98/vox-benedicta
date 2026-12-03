@@ -72,6 +72,7 @@ import hu.voxbenedicta.repertoire.ui.cards.cardSpec
 import hu.voxbenedicta.repertoire.ui.celebration.CeremonyHalo
 import hu.voxbenedicta.repertoire.ui.celebration.LevelCrest
 import hu.voxbenedicta.repertoire.ui.celebration.MilestoneSeal
+import hu.voxbenedicta.repertoire.ui.celebration.CelebrationCenter
 import hu.voxbenedicta.repertoire.ui.celebration.rarityGlow
 import hu.voxbenedicta.repertoire.ui.components.AdaptiveRow
 import hu.voxbenedicta.repertoire.ui.components.FitText
@@ -151,8 +152,8 @@ fun SessionRewardScreen(navigator: Navigator) {
         // App scope: the screen is gone a frame later.
         container.appScope.launch { if (!reflection.isEmpty) container.engage.saveReflection(reflection) }
         container.pendingReport.value = null
-        // A world the session opened makes its entrance now, after the reward.
-        container.celebrations.onSessionClosed(r)
+        // A piece the session finished gets its finale now, and a world it opened its entrance.
+        container.celebrations.onSessionClosed(r, pieces) { CelebrationCenter.galleryPlace(it, overview.pieces) }
         if (route != null) navigator.afterReward(route)
     }
     BackHandler { close(Routes.HOME) }

@@ -119,20 +119,22 @@ class CeremoniesTest {
     }
 
     @Test
-    fun aRealChangeAnnouncesTheCardAndNotTheMilestone() {
+    fun aRisingCardAnnouncesItselfAndNotTheMilestone() {
         seed()
-        val piece = container.overview.value.pieces.filter { !it.stats.isFullyLearned && it.stats.learnedFraction > 0.3f }.minBy { it.totalBars }
+        // Learned and stable throughout, not yet ready to perform: an epic card.
+        val piece = container.overview.value.pieces.first { it.stats.isFullyStable && !it.stats.isPerformanceReady }
         val center = CelebrationCenter()
         val got = mutableListOf<Celebration>()
         val job = CoroutineScope(Dispatchers.Unconfined).launch { center.events.collect { got += it } }
-        val result = runBlocking { container.repertoire.apply(piece.id, ProgressCommand.SetBars((0 until piece.totalBars).toList(), BarState.LEARNED)) }!!
+        val result = runBlocking { container.repertoire.apply(piece.id, ProgressCommand.SetBars((0 until piece.totalBars).toList(), BarState.PERFORMANCE_READY)) }!!
         val before = hu.voxbenedicta.repertoire.domain.engage.Collections.cardRarity(CelebrationCenter.pieceBefore(result))
         val after = hu.voxbenedicta.repertoire.domain.engage.Collections.cardRarity(result.piece)
-        assertEquals(piece.stats.learned, CelebrationCenter.pieceBefore(result).stats.learned)
+        assertEquals(piece.stats.stable, CelebrationCenter.pieceBefore(result).stats.stable)
         center.onChange(result, before, after)
         job.cancel()
-        assertTrue(got.any { it is Celebration.CardEvolved && it.to == Rarity.RARE })
-        assertTrue("the ascending card tells the 100 % story", got.none { it is Celebration.Milestone })
+        assertTrue(got.any { it is Celebration.CardEvolved && it.from == Rarity.EPIC && it.to >= Rarity.LEGENDARY })
+        assertTrue("the piece was finished long ago", got.none { it is Celebration.PieceCompleted })
+        assertTrue(got.none { it is Celebration.Milestone })
         assertTrue(got.first() is Celebration.XpGain)
     }
 
@@ -142,6 +144,8 @@ class CeremoniesTest {
         container.settings.replace(settings)
         runBlocking {
             container.backups.restore(DemoData.build(container.time.today(), container.time.zone()), restoreSettings = false)
+            // As the app does after a restore: history earns its trophies silently.
+            container.repertoire.reconcileAchievements()
         }
         rule.waitUntil(10_000) { container.overview.value.pieces.isNotEmpty() }
     }

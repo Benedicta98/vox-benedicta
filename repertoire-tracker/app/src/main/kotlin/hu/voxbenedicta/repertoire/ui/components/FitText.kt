@@ -27,6 +27,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import kotlin.math.ceil
@@ -63,13 +65,19 @@ fun FitText(
         modifier = modifier
             .semantics { this.text = AnnotatedString(text) }
             .drawBehind {
-                holder.result?.let { if (brush != null) drawText(it, brush = brush) else drawText(it) }
+                holder.result?.let {
+                    // A single line narrower than its slot still honours the alignment.
+                    translate(left = holder.dx) { if (brush != null) drawText(it, brush = brush) else drawText(it) }
+                }
             },
         measurePolicy = policy,
     )
 }
 
-private class Holder { var result: TextLayoutResult? = null }
+private class Holder {
+    var result: TextLayoutResult? = null
+    var dx: Float = 0f
+}
 
 /** Absolute floor of the scale, used only so that a single word never breaks in the middle. */
 private const val WORD_FLOOR = 0.55f
@@ -126,6 +134,13 @@ private class FitPolicy(
         val r = fit(constraints.maxWidth)
         holder.result = r
         val w = r.size.width.coerceIn(constraints.minWidth, constraints.maxWidth)
+        val spare = (w - r.size.width).coerceAtLeast(0).toFloat()
+        holder.dx = when (style.textAlign) {
+            TextAlign.Center -> spare / 2
+            TextAlign.End, TextAlign.Right -> if (layoutDirection == LayoutDirection.Rtl && style.textAlign == TextAlign.End) 0f else spare
+            TextAlign.Start -> if (layoutDirection == LayoutDirection.Rtl) spare else 0f
+            else -> 0f
+        }
         val h = r.size.height.coerceIn(constraints.minHeight, constraints.maxHeight)
         return layout(w, h, mapOf(FirstBaseline to r.firstBaseline.roundToInt(), LastBaseline to r.lastBaseline.roundToInt())) {}
     }

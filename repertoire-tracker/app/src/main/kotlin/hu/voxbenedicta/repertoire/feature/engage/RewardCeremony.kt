@@ -117,7 +117,9 @@ internal fun rewardBeats(r: SessionReport): List<RewardBeat> = buildList {
     ) add(RewardBeat.Compare(main.pieceId))
     r.pieces.filter { it.rarityRaised }.take(2).forEach { add(RewardBeat.Card(it.pieceId)) }
     if (r.leveledUp) add(RewardBeat.Level)
-    r.milestones.groupBy { it.first }.map { (pid, list) -> pid to list.maxOf { it.second } }
+    // A finished piece gets its own finale after the reward, so its milestones stay here.
+    val finished = hu.voxbenedicta.repertoire.ui.celebration.CelebrationCenter.finishedIn(r).toSet()
+    r.milestones.filter { it.first !in finished }.groupBy { it.first }.map { (pid, list) -> pid to list.maxOf { it.second } }
         .sortedByDescending { it.second }.take(2).forEach { add(RewardBeat.Milestone(it.first, it.second)) }
     r.achievements.take(4).forEach { add(RewardBeat.Trophy(it)) }
 }
