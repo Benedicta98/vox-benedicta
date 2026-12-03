@@ -40,12 +40,19 @@ semmi nem zavar.
 
 ## Telepítés
 
-A telepíthető APK: [`dist/RepertoireTracker-5.0.0.apk`](dist/RepertoireTracker-5.0.0.apk)
+A telepíthető APK: [`dist/RepertoireTracker-5.0.1.apk`](dist/RepertoireTracker-5.0.1.apk)
 (Android 8.0+, kb. 2,9 MB). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen
 forrásból” történő telepítést. Regisztráció és fizetős szolgáltatás nem kell.
 Az 1.0–4.0 bármelyike fölé telepítve frissítésként települ: az adatbázis biztonságos migrációval
 (1 → 2 → 3) megőrzi az összes művet, előzményt, időt, naplót és trófeát; a régi témák a
 hozzájuk illő új világra váltanak.
+
+**Ha az app váratlanul bezárul** (5.0.1): a következő indításkor egy ablak mutatja a hiba
+műszaki leírását. Ebben az app saját feljegyzése és az Android rendszerének feljegyzése
+szerepel; az utóbbi a telefon grafikus motorjában történt összeomlást és a memóriahiány miatti
+bezárást is rögzíti. A „Másolás” vagy a „Megosztás” gombbal ez elküldhető a fejlesztőnek.
+Semmi nem megy el magától, és a leírás nem tartalmaz repertoárt, jegyzetet vagy más
+személyes adatot.
 
 **Internet csak egy esetben kell:** ha a Zenei felfedezésben bekapcsolod az élő
 IMSLP-keresést és beírsz egy keresőkifejezést. Ilyenkor kizárólag a keresőkifejezés megy az

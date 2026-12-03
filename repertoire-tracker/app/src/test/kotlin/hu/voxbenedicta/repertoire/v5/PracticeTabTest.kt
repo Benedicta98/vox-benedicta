@@ -35,7 +35,14 @@ class PracticeTabTest {
     private val container: AppContainer
         get() = ApplicationProvider.getApplicationContext<RepertoireApp>().container
 
-    private fun open(name: String, settings: AppSettings = AppSettings(), demo: Boolean = true, practising: Boolean = false) {
+    private fun open(name: String, settings: AppSettings = AppSettings(), demo: Boolean = true, practising: Boolean = false, animatorScale: Float? = null) {
+        if (animatorScale != null) {
+            val resolver = ApplicationProvider.getApplicationContext<RepertoireApp>().contentResolver
+            android.provider.Settings.Global.putFloat(resolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, animatorScale)
+            android.provider.Settings.Global.putFloat(resolver, android.provider.Settings.Global.TRANSITION_ANIMATION_SCALE, animatorScale)
+            android.provider.Settings.Global.putFloat(resolver, android.provider.Settings.Global.WINDOW_ANIMATION_SCALE, animatorScale)
+            android.animation.ValueAnimator::class.java.getDeclaredMethod("setDurationScale", Float::class.javaPrimitiveType).invoke(null, animatorScale)
+        }
         container.settings.replace(settings)
         runBlocking {
             if (demo) {
@@ -89,4 +96,85 @@ class PracticeTabTest {
 
     @Config(qualifiers = "en-w411dp-h891dp-xxhdpi")
     @Test fun english() = open("english")
+
+    // A Galaxy S23 Ultra at its default resolution (1080 × 2316, 450 dpi), with Samsung's font sizes.
+    @Config(qualifiers = "hu-w384dp-h823dp-xxhdpi")
+    @Test fun galaxyS23Ultra() = open("s23")
+
+    @Config(qualifiers = "hu-w384dp-h823dp-xxhdpi", fontScale = 1.3f)
+    @Test fun galaxyS23UltraLargeText() = open("s23_large")
+
+    @Config(qualifiers = "hu-w384dp-h823dp-xxhdpi", fontScale = 2.0f)
+    @Test fun galaxyS23UltraLargestText() = open("s23_largest")
+
+    @Config(qualifiers = "hu-w384dp-h823dp-xxhdpi", fontScale = 2.0f)
+    @Test fun galaxyS23UltraLargestTextWithAnEmptyRepertoire() = open("s23_largest_empty", demo = false)
+
+    @Config(qualifiers = "hu-w384dp-h823dp-xxhdpi", fontScale = 2.0f)
+    @Test fun galaxyS23UltraLargestTextWhilePractising() = open("s23_largest_practising", practising = true)
+
+    // The same phone on Android 16 (One UI 8).
+    @Config(sdk = [36], qualifiers = "hu-w384dp-h823dp-xxhdpi")
+    @Test fun galaxyS23UltraAndroid16() = open("s23_android16")
+
+    @Config(sdk = [36], qualifiers = "hu-w384dp-h823dp-xxhdpi", fontScale = 1.3f)
+    @Test fun galaxyS23UltraAndroid16PractisingWithLargeText() = open("s23_android16_practising", practising = true)
+
+    // Samsung's "Remove animations" (accessibility) sets every animation scale to 0.
+    @Config(qualifiers = "hu-w384dp-h823dp-xxhdpi")
+    @Test fun galaxyS23UltraWithAnimationsRemoved() = open("s23_no_animations", animatorScale = 0f)
+
+    @Config(sdk = [36], qualifiers = "hu-w384dp-h823dp-xxhdpi")
+    @Test fun galaxyS23UltraAndroid16WithAnimationsRemovedWhilePractising() = open("s23_android16_no_animations", practising = true, animatorScale = 0f)
+
+    /**
+     * A phone draws every frame (120 per second on this one), the very first frames of the
+     * entrance included; the frames above are 320 ms apart. Here every 8 ms frame of the
+     * first 1.6 s after the tap is drawn.
+     */
+    private fun everyFrame(name: String, settings: AppSettings = AppSettings(), practising: Boolean = false, demo: Boolean = true) {
+        container.settings.replace(settings)
+        runBlocking {
+            if (demo) {
+                container.backups.restore(DemoData.build(container.time.today(), container.time.zone()), restoreSettings = false)
+                container.repertoire.reconcileAchievements()
+            } else {
+                container.backups.restore(BackupFile(exportedAt = 0, appVersion = "test", pieces = emptyList(), events = emptyList(), sessions = emptyList()), restoreSettings = false)
+            }
+        }
+        rule.waitUntil(10_000) { container.overview.value.loaded && container.overview.value.pieces.size == (if (demo) DemoData.PIECE_COUNT else 0) }
+        if (practising) runBlocking { container.sessions.start(container.overview.value.pieces.first().id) }
+        rule.mainClock.autoAdvance = false
+        rule.mainClock.advanceTimeBy(1500)
+        var frame: android.graphics.Bitmap? = null
+        fun draw() = rule.activityRule.scenario.onActivity { a ->
+            val v = a.window.decorView
+            val bmp = frame ?: android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888).also { frame = it }
+            v.draw(android.graphics.Canvas(bmp))
+        }
+        draw()
+        rule.onNodeWithTag("nav_practice", useUnmergedTree = true).performClick()
+        draw()
+        for (i in 1..200) {
+            rule.mainClock.advanceTimeBy(8)
+            draw()
+        }
+        rule.onRoot().captureRoboImage("build/screenshots/v5/practice_tab/${name}_every_frame.png")
+        rule.onNodeWithTag("practice_list", useUnmergedTree = true).assertExists()
+    }
+
+    @Config(qualifiers = "hu-w384dp-h823dp-xxhdpi")
+    @Test fun everyFrameOfTheTap() = everyFrame("frames_high")
+
+    @Config(qualifiers = "hu-w384dp-h823dp-xxhdpi")
+    @Test fun everyFrameOfTheTapCinematic() = everyFrame("frames_cinematic", AppSettings(visualQuality = VisualQuality.CINEMATIC))
+
+    @Config(qualifiers = "hu-w384dp-h823dp-xxhdpi")
+    @Test fun everyFrameOfTheTapUltraWhilePractising() = everyFrame("frames_ultra_practising", AppSettings(visualQuality = VisualQuality.ULTRA), practising = true)
+
+    @Config(qualifiers = "hu-w384dp-h823dp-xxhdpi")
+    @Test fun everyFrameOfTheTapEmpty() = everyFrame("frames_empty", demo = false)
+
+    @Config(qualifiers = "hu-w384dp-h823dp-xxhdpi")
+    @Test fun everyFrameOfTheTapLight() = everyFrame("frames_light", AppSettings(themeMode = ThemeMode.LIGHT))
 }

@@ -38,19 +38,20 @@ import hu.voxbenedicta.repertoire.ui.theme.Rt
 import hu.voxbenedicta.repertoire.util.CrashLog
 
 /**
- * After an unexpected stop: the technical description of the error, to copy or share with
- * the developer. Shown once per crash; closing it forgets the record.
+ * After an unexpected stop: the technical description of the error (the app's own record and
+ * Android's), to copy or share with the developer. Shown once per stop; closing it forgets it.
  */
 @Composable
 fun CrashReportDialog() {
     val context = LocalContext.current
-    var report by remember { mutableStateOf(CrashLog.read(context)) }
-    val text = report ?: return
+    var pending by remember { mutableStateOf(CrashLog.pending(context, hu.voxbenedicta.repertoire.BuildConfig.VERSION_NAME)) }
+    val record = pending ?: return
+    val text = record.text
     val c = Rt.colors
     var copied by remember { mutableStateOf(false) }
     fun close() {
-        CrashLog.clear(context)
-        report = null
+        CrashLog.dismiss(context, record)
+        pending = null
     }
     AlertDialog(
         onDismissRequest = ::close,
