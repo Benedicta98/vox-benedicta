@@ -93,6 +93,7 @@ object PracticeCoach {
     const val FRAGILE_WINDOW_DAYS = 60
     const val HARD_PRACTICING_DAYS = 10
     const val MAINTENANCE_DAYS = 21
+    const val MAINTENANCE_SHOWN = 2
     const val HABIT_MIN_SESSIONS = 6
     const val WEEKS = 12
 
@@ -161,7 +162,8 @@ object PracticeCoach {
             }
         }
 
-        // ---- maintenance of learned pieces ----
+        // ---- maintenance of learned pieces (only the two most overdue, below learning advice) ----
+        val maintenance = ArrayList<Insight>()
         for (p in active) {
             val learned = p.stats.learned == p.totalBars || p.category == PieceCategory.MAINTAINED || p.category == PieceCategory.CONCERT_READY
             if (!learned) continue
@@ -170,11 +172,12 @@ object PracticeCoach {
             val idle = t - lastDay
             if (idle < MAINTENANCE_DAYS) continue
             val rp = ReturnPoints.of(p, byPiece[p.id].orEmpty())
-            out += Insight(
-                InsightKind.MAINTENANCE, (50 + idle / 3).toInt().coerceAtMost(85), p.id, bars = rp?.suggested?.toList().orEmpty(),
+            maintenance += Insight(
+                InsightKind.MAINTENANCE, (50 + idle / 10).toInt().coerceAtMost(68), p.id, bars = rp?.suggested?.toList().orEmpty(),
                 evidence = mapOf(Evidence.DAYS to idle), returnPoint = rp,
             )
         }
+        out += maintenance.sortedByDescending { it.evidence[Evidence.DAYS] }.take(MAINTENANCE_SHOWN)
 
         // ---- next targets for the most recently practised pieces being learned ----
         active.filter { it.stats.learned < it.totalBars && it.lastPracticedAt != null }
