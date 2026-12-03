@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -217,6 +218,7 @@ fun LineChart(
     val n = series.maxOfOrNull { it.values.size } ?: 0
     val maxV = series.flatMap { it.values }.filterNotNull().maxOrNull() ?: 0f
     val (top, step) = niceScale(maxV)
+    val reveal = rememberChartReveal(series)
 
     BoxWithConstraints(modifier.semantics { contentDescription = description }) {
         val widthPx = constraints.maxWidth.toFloat()
@@ -250,6 +252,9 @@ fun LineChart(
                     drawText(layout, topLeft = Offset(x, size.height - bottomPad + 6.dp.toPx()))
                 }
             }
+            val k = reveal.value
+            val revealX = if (k >= 1f) size.width else leftPad + plotW * k
+            clipRect(right = revealX) {
             series.forEachIndexed { sIdx, s ->
                 val path = Path()
                 var started = false
@@ -285,9 +290,22 @@ fun LineChart(
                         if (v != null && i != n - 1) starPoint(Offset(xOf(i), yOf(v)), 1.6.dp.toPx(), s.color, halo = 0.25f * c.glow, spikes = false)
                     }
                 }
-                lastPoint?.let {
+                if (k >= 1f) lastPoint?.let {
                     drawCircle(c.surface, radius = 5.dp.toPx(), center = it)
                     starPoint(it, 3.dp.toPx(), s.color, halo = 0.55f * c.glow + 0.1f)
+                }
+            }
+            }
+            // While the line runs in, a bright head leads each series.
+            if (k < 1f && n > 1) {
+                val fi = ChartMotion.head(k, n)
+                val i0 = fi.toInt().coerceIn(0, n - 1)
+                val i1 = (i0 + 1).coerceAtMost(n - 1)
+                series.forEach { s ->
+                    val v0 = s.values.getOrNull(i0) ?: return@forEach
+                    val v1 = s.values.getOrNull(i1) ?: v0
+                    val p = Offset(revealX, yOf(v0 + (v1 - v0) * (fi - i0)))
+                    starPoint(p, 3.4.dp.toPx(), s.color, halo = 0.7f * c.glow + 0.15f)
                 }
             }
             if (idx != null) {
@@ -334,6 +352,7 @@ fun ColumnChart(
     val n = xLabels.size
     val maxV = series.flatMap { it.values }.filterNotNull().maxOrNull() ?: 0f
     val (top, step) = niceScale(maxV)
+    val reveal = rememberChartReveal(series)
 
     BoxWithConstraints(modifier.semantics { contentDescription = description }) {
         val widthPx = constraints.maxWidth.toFloat()
@@ -370,8 +389,9 @@ fun ColumnChart(
                         Offset(leftPad + band * i, top0), Size(band, plotH),
                     )
                 }
+                val grown = ChartMotion.columnShare(reveal.value, i, n)
                 series.forEachIndexed { s, ser ->
-                    val v = ser.values.getOrNull(i) ?: return@forEachIndexed
+                    val v = (ser.values.getOrNull(i) ?: return@forEachIndexed) * grown
                     if (v <= 0f) return@forEachIndexed
                     val x = gx + s * (barW + gap)
                     val y = yOf(v)
@@ -417,6 +437,39 @@ fun ColumnChart(
     }
 }
 
+/**
+ * How charts draw themselves in: a line runs in from the left with a bright head, columns
+ * grow from the baseline one after another, a donut sweeps round. Pure, so it can be tested.
+ */
+object ChartMotion {
+    const val MILLIS = 900
+
+    /** How far column [i] of [n] has grown at reveal [k] (0..1): a wave from left to right. */
+    fun columnShare(k: Float, i: Int, n: Int): Float {
+        if (k >= 1f) return 1f
+        val start = if (n <= 1) 0f else 0.4f * i / (n - 1)
+        val x = ((k - start) / 0.6f).coerceIn(0f, 1f)
+        return 1f - (1f - x) * (1f - x) * (1f - x)
+    }
+
+    /** The angle (degrees) a donut has swept at reveal [k]. */
+    fun sweep(k: Float): Float = 360f * (1f - (1f - k.coerceIn(0f, 1f)).let { it * it })
+
+    /** Where the head of a line of [n] points is at reveal [k], as a fractional index. */
+    fun head(k: Float, n: Int): Float = if (n <= 1) 0f else k.coerceIn(0f, 1f) * (n - 1)
+}
+
+/** The reveal of a chart showing [key]; again when [key] changes, at once without motion. */
+@Composable
+internal fun rememberChartReveal(key: Any?): androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D> {
+    val play = Rt.fx.motion && Rt.prefs.animations
+    val a = remember(key) { androidx.compose.animation.core.Animatable(if (play) 0f else 1f) }
+    androidx.compose.runtime.LaunchedEffect(key, play) {
+        if (play) a.animateTo(1f, androidx.compose.animation.core.tween(ChartMotion.MILLIS, easing = androidx.compose.animation.core.FastOutSlowInEasing)) else a.snapTo(1f)
+    }
+    return a
+}
+
 @Immutable
 data class Slice(val label: String, val value: Float, val color: Color)
 
@@ -433,6 +486,7 @@ fun DonutChart(
     val metal = metalTone(LocalWorld.current, c)
     var selected by remember(slices) { mutableStateOf<Int?>(null) }
     val total = slices.sumOf { it.value.toDouble() }.toFloat()
+    val reveal = rememberChartReveal(slices)
     Box(modifier, contentAlignment = Alignment.Center) {
         Canvas(
             Modifier
@@ -471,9 +525,11 @@ fun DonutChart(
             drawCircle(metal.copy(alpha = 0.55f), size.minDimension / 2 - 0.8.dp.toPx(), mid, style = Stroke(1.dp.toPx()))
             drawCircle(metal.copy(alpha = 0.3f), arcSize.width / 2 - stroke * 0.75f, mid, style = Stroke(0.8.dp.toPx()))
             var start = -90f
+            val limit = -90f + ChartMotion.sweep(reveal.value)
             slices.forEachIndexed { i, s ->
                 val sweep = s.value / total * 360f
-                val visible = (sweep - gapDeg).coerceAtLeast(0.5f)
+                if (start >= limit) return@forEachIndexed
+                val visible = (min(sweep, limit - start) - gapDeg).coerceAtLeast(0.5f)
                 val w = if (selected == i) stroke * 1.25f else stroke
                 if (c.isDark && (selected == null || selected == i)) {
                     drawArc(s.color.copy(alpha = 0.22f * c.glow), start + gapDeg / 2, visible, false, topLeft, arcSize, style = Stroke(w * 1.6f), blendMode = BlendMode.Plus)

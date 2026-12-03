@@ -52,7 +52,15 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(fx.highRefresh, fx.lowRefresh) {
                     runCatching { hu.voxbenedicta.repertoire.util.perf.RefreshRate.apply(this@MainActivity, fx.highRefresh, fx.lowRefresh) }
                 }
-                CompositionLocalProvider(LocalAppContainer provides container) {
+                // The world answers the musician's real work (see WorldLife).
+                val overview by container.overview.collectAsStateWithLifecycle()
+                val life = androidx.compose.runtime.remember(overview.pieces, overview.totalXp) {
+                    hu.voxbenedicta.repertoire.ui.cosmos.WorldLife.of(
+                        overview.pieces, hu.voxbenedicta.repertoire.domain.xp.LevelSystem.levelFor(overview.totalXp).level,
+                        container.time.today().toEpochDay(), container.time.zone(), container.time.now(),
+                    )
+                }
+                CompositionLocalProvider(LocalAppContainer provides container, hu.voxbenedicta.repertoire.ui.cosmos.LocalWorldLife provides life) {
                     androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
                         AppRoot()
                         if (settings.perfOverlay) {

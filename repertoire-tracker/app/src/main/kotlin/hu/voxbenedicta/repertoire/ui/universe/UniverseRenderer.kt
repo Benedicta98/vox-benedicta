@@ -5,6 +5,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -217,6 +219,9 @@ fun DrawScope.drawUniverse(r: UniverseRender, f: UniverseFrame, p: UniversePalet
             if (c.pieceId == f.selected) selection(c, t, f.motion, dp, p)
         }
 
+        // ---- the composer's other works, joined to the selected one by threads of light ----
+        if (!introing && f.selected != null) composerThreads(layout.constellations, f.selected, t, f.motion, dp, p)
+
         // ---- bridges & stars ----
         // Level of detail: how many dp apart neighbouring stars are on screen. At galaxy
         // overview they are only a pixel or two apart, so each figure is thinned to its
@@ -342,6 +347,64 @@ private fun DrawScope.comet(c: UConstellation, t: Float, motion: Boolean, dp: Fl
     val hp = Offset(centre.x + cos(head) * orbit, centre.y + sin(head) * orbit)
     drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.6f), Color.Transparent), hp, 9f * dp), 9f * dp, hp)
     drawCircle(Color.White, 1.8f * dp, hp)
+}
+
+/** The family of a composer's name, its last word: "J. S. Bach" and "Johann Sebastian Bach" meet. */
+fun composerKey(composer: String): String =
+    composer.trim().split(' ', '\u00a0').lastOrNull { it.isNotBlank() }?.trim('.', ',', ' ')?.lowercase().orEmpty()
+
+/** The other (not archived) constellations by the composer of the [selected] piece. */
+fun composerKin(constellations: List<UConstellation>, selected: Long?): List<UConstellation> {
+    val sel = constellations.firstOrNull { it.pieceId == selected } ?: return emptyList()
+    val key = composerKey(sel.composer)
+    if (key.isEmpty()) return emptyList()
+    return constellations.filter { it.pieceId != sel.pieceId && !it.archived && composerKey(it.composer) == key }
+}
+
+/** The last answer of [composerKin], so a frame does not search the sky again. */
+private object KinCache {
+    var list: List<UConstellation>? = null
+    var selected: Long? = null
+    var kin: List<UConstellation> = emptyList()
+}
+
+private fun kinOf(cs: List<UConstellation>, selected: Long): List<UConstellation> {
+    if (KinCache.list !== cs || KinCache.selected != selected) {
+        KinCache.kin = composerKin(cs, selected)
+        KinCache.list = cs
+        KinCache.selected = selected
+    }
+    return KinCache.kin
+}
+
+/** Curved threads from the selected constellation to the composer's other works, light running along them. */
+private fun DrawScope.composerThreads(cs: List<UConstellation>, selected: Long, t: Float, motion: Boolean, dp: Float, p: UniversePalette) {
+    val sel = cs.firstOrNull { it.pieceId == selected } ?: return
+    val kin = kinOf(cs, selected)
+    if (kin.isEmpty()) return
+    val a = Offset(sel.cx, sel.cy)
+    val dash = PathEffect.dashPathEffect(floatArrayOf(4f * dp, 5f * dp), if (motion) -t * 6f * dp else 0f)
+    for ((i, k) in kin.withIndex()) {
+        val b = Offset(k.cx, k.cy)
+        val dir = b - a
+        val len = dir.getDistance().coerceAtLeast(1f)
+        val normal = Offset(-dir.y / len, dir.x / len)
+        val ctrl = Offset((a.x + b.x) / 2, (a.y + b.y) / 2) + normal * (len * 0.18f)
+        val path = Path().apply {
+            moveTo(a.x, a.y)
+            quadraticTo(ctrl.x, ctrl.y, b.x, b.y)
+        }
+        drawPath(path, p.gold.copy(alpha = 0.1f), style = Stroke(4f * dp), blendMode = BlendMode.Plus)
+        drawPath(path, p.gold.copy(alpha = 0.5f), style = Stroke(0.9f * dp, pathEffect = dash))
+        drawCircle(p.metal.copy(alpha = 0.5f), k.radius * 1.18f, b, style = Stroke(0.8f * dp))
+        if (motion) {
+            val u = (t * 0.22f + i * 0.37f) % 1f
+            val v = 1f - u
+            val q = Offset(v * v * a.x + 2 * v * u * ctrl.x + u * u * b.x, v * v * a.y + 2 * v * u * ctrl.y + u * u * b.y)
+            drawCircle(Brush.radialGradient(listOf(p.gold.copy(alpha = 0.6f), Color.Transparent), q, 7f * dp), 7f * dp, q, blendMode = BlendMode.Plus)
+            drawCircle(Color.White.copy(alpha = 0.9f), 1.3f * dp, q)
+        }
+    }
 }
 
 /** The gilded orbit that marks the selected constellation. */
