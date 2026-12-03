@@ -66,6 +66,7 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalAppContainer provides container, hu.voxbenedicta.repertoire.ui.cosmos.LocalWorldLife provides life) {
                     androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
                         AppRoot()
+                        hu.voxbenedicta.repertoire.ui.components.CrashReportDialog()
                         if (settings.perfOverlay) {
                             hu.voxbenedicta.repertoire.util.perf.PerfHud(this@MainActivity, androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.TopEnd))
                         }

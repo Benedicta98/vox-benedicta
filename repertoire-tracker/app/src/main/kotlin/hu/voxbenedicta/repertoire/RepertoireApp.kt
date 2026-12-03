@@ -12,6 +12,8 @@ class RepertoireApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // A fault that happens only on one phone can still be found: see CrashLog.
+        hu.voxbenedicta.repertoire.util.CrashLog.install(this, BuildConfig.VERSION_NAME)
         container = AppContainer(this)
         container.appScope.launch { container.sessions.restore() }
         container.appScope.launch { runCatching { hu.voxbenedicta.repertoire.notify.Invitations.reschedule(this@RepertoireApp, container) } }

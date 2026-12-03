@@ -1342,6 +1342,12 @@
     <string name="finale_completed_on">Completed on %1$s</string>
     <string name="finale_gallery_place">No. %1$d in your gallery</string>
     <string name="finale_a11y">Piece completed: %1$s, %2$s</string>
+    <string name="crash_title">The app closed unexpectedly last time</string>
+    <string name="crash_body">Below is the technical description of the error. It holds no repertoire or personal data. Copy or share it with the developer so the fault can be fixed.</string>
+    <string name="crash_copy">Copy</string>
+    <string name="crash_copied">Copied</string>
+    <string name="crash_share">Share</string>
+    <string name="crash_close">Close</string>
     <plurals name="selection_count">
         <item quantity="one">%d bar selected</item>
         <item quantity="other">%d bars selected</item>

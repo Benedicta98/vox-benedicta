@@ -6,3 +6,8 @@
 -keep,includedescriptorclasses class hu.voxbenedicta.repertoire.**$$serializer { *; }
 -keepclassmembers class hu.voxbenedicta.repertoire.** { *** Companion; }
 -keepclasseswithmembers class hu.voxbenedicta.repertoire.** { kotlinx.serialization.KSerializer serializer(...); }
+
+# 5.0.1: readable crash reports (CrashLog). Shrinking and optimisation stay on; only the
+# renaming is off, and line numbers are kept, so a trace from a phone reads as the code.
+-dontobfuscate
+-keepattributes SourceFile,LineNumberTable

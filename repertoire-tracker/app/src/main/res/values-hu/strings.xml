@@ -1342,6 +1342,12 @@
     <string name="finale_completed_on">Befejezve: %1$s</string>
     <string name="finale_gallery_place">%1$d. mű a galériádban</string>
     <string name="finale_a11y">Darab befejezve: %1$s, %2$s</string>
+    <string name="crash_title">Az alkalmazás legutóbb váratlanul bezárult</string>
+    <string name="crash_body">Lent a hiba műszaki leírása látható. Nincs benne repertoár- vagy személyes adat. Másold ki vagy oszd meg a fejlesztővel, hogy a hibát javítani lehessen.</string>
+    <string name="crash_copy">Másolás</string>
+    <string name="crash_copied">Kimásolva</string>
+    <string name="crash_share">Megosztás</string>
+    <string name="crash_close">Bezárás</string>
     <plurals name="selection_count">
         <item quantity="one">%d ütem kijelölve</item>
         <item quantity="other">%d ütem kijelölve</item>

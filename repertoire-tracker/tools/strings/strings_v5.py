@@ -77,3 +77,13 @@ S3.update({
 "finale_gallery_place": ("No. %1$d in your gallery", "%1$d. mű a galériádban"),
 "finale_a11y": ("Piece completed: %1$s, %2$s", "Darab befejezve: %1$s, %2$s"),
 })
+
+# 5.0.1: the record of an unexpected stop, to copy or share with the developer
+S3.update({
+"crash_title": ("The app closed unexpectedly last time", "Az alkalmazás legutóbb váratlanul bezárult"),
+"crash_body": ("Below is the technical description of the error. It holds no repertoire or personal data. Copy or share it with the developer so the fault can be fixed.", "Lent a hiba műszaki leírása látható. Nincs benne repertoár- vagy személyes adat. Másold ki vagy oszd meg a fejlesztővel, hogy a hibát javítani lehessen."),
+"crash_copy": ("Copy", "Másolás"),
+"crash_copied": ("Copied", "Kimásolva"),
+"crash_share": ("Share", "Megosztás"),
+"crash_close": ("Close", "Bezárás"),
+})
