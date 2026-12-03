@@ -82,6 +82,7 @@ class Engage2FlowTest {
             r.range!!.any { p.progress.bars[it] < 4 }
         }
         val learnedBefore = container.overview.value.totals.learnedBars
+        rule.onNodeWithTag("home_list").performScrollToNode(androidx.compose.ui.test.hasTestTag("rec_row")) // 4.0: the quick start comes first
         rule.onNodeWithTag("rec_row").performScrollTo().performScrollToNode(androidx.compose.ui.test.hasTestTag("rec_${rec.type.name}"))
         rule.onNode(hasText("Let's play") and hasClickAction() and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("rec_${rec.type.name}"))).performClick()
         settle { container.sessions.active.value?.mode == SessionMode.FLOW }
@@ -117,6 +118,7 @@ class Engage2FlowTest {
     fun settingASuggestionAsideIsRememberedForToday() {
         launchApp()
         val rec = container.engageState.value.recommendations.first()
+        rule.onNodeWithTag("home_list").performScrollToNode(androidx.compose.ui.test.hasTestTag("rec_row")) // 4.0: the quick start comes first
         rule.onNodeWithTag("rec_row").performScrollTo().performScrollToNode(androidx.compose.ui.test.hasTestTag("rec_${rec.type.name}"))
         // The card's "Not now" icon carries the content description.
         rule.onNode(androidx.compose.ui.test.hasContentDescription("Not now") and hasClickAction() and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("rec_${rec.type.name}"))).performClick()

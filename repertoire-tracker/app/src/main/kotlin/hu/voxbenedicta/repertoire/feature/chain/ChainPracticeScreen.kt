@@ -360,7 +360,9 @@ private fun ChainLane(p: Piece, range: IntRange, step: ChainStep?, modifier: Mod
     val labelStyle = androidx.compose.ui.text.TextStyle(color = c.textTertiary, fontSize = 11.sp, textAlign = TextAlign.Center)
     val bars = p.progress.bars
     val seams = p.progress.transitions
-    Canvas(modifier.semantics { contentDescription = "" }) {
+    val desc = stringResource(R.string.chain_range, range.first + 1, range.last + 1) + ": " +
+        range.joinToString(", ") { "${it + 1}" + "★".repeat(bars[it].coerceIn(0, 4)) }
+    Canvas(modifier.semantics { contentDescription = desc }) {
         val n = range.count()
         val gap = 6.dp.toPx()
         val w = ((size.width - gap * (n - 1)) / n).coerceIn(10.dp.toPx(), 46.dp.toPx())

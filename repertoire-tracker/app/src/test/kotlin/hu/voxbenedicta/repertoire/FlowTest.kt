@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.voxbenedicta.repertoire.domain.model.BarState
@@ -98,6 +99,8 @@ class FlowTest {
     fun practiceButtonStartsTimerAndFinishingShowsSummary() {
         launchApp()
         rule.onNodeWithTag("nav_practice").performClick()
+        // 4.0: the chaining mode comes first, so the piece list starts further down.
+        rule.onNodeWithTag("practice_list").performScrollToNode(hasText("Toccata und Fuge d-Moll – BWV 565"))
         rule.onNodeWithText("Toccata und Fuge d-Moll – BWV 565").performScrollTo().performClick()
         rule.waitForIdle()
         rule.waitUntil(5_000) { container.sessions.active.value != null }
