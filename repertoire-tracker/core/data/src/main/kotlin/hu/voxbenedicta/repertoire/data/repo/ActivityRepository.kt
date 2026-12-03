@@ -15,6 +15,7 @@ import hu.voxbenedicta.repertoire.domain.stats.StatsCalculator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
@@ -53,6 +54,11 @@ class ActivityRepository(
     suspend fun allSessions(): List<PracticeSession> = sessionDao.getAllFinished().map { it.toDomain() }
 
     suspend fun allEvents(): List<ProgressEvent> = eventDao.getAll().map { it.toDomain() }
+
+    suspend fun eventsForPiece(pieceId: Long): List<ProgressEvent> = eventDao.getForPiece(pieceId).map { it.toDomain() }
+
+    /** The current per-day activity, read once. */
+    suspend fun dailyActivitySnapshot(): List<DailyActivity> = dailyActivity.first()
 
     suspend fun eventsForSession(sessionId: Long): List<ProgressEvent> =
         eventDao.getForSession(sessionId).map { it.toDomain() }

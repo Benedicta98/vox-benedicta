@@ -52,6 +52,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
@@ -193,6 +194,7 @@ fun HomeScreen(navigator: Navigator) {
         } else {
             val today = overview.todayDate.toEpochDay()
             val ctx = if (dayCtx.epochDay == today) dayCtx else DayContext(epochDay = today)
+            item(key = "quick") { QuickStartCard(navigator, Modifier.padding(horizontal = 16.dp)) }
             item {
                 DayPrompt(
                     today, ctx,
@@ -307,16 +309,22 @@ private fun UniverseHero(
         Modifier
             .fillMaxWidth()
             .height(heroHeight)
+            // Only the sky moves with parallax, inside the hero's own bounds: the level panel
+            // stays in place, so nothing slides under the cards that follow.
+            .clipToBounds()
             .graphicsLayer {
                 if (listState.firstVisibleItemIndex == 0) {
                     val off = listState.firstVisibleItemScrollOffset.toFloat()
-                    translationY = off * 0.45f
                     alpha = (1f - off / size.height * 0.7f).coerceIn(0f, 1f)
                 }
             },
     ) {
         // The sky window: full bleed at night, a framed planetarium window by day.
-        val window = if (dark) Modifier.fillMaxSize() else Modifier
+        val parallax = Modifier.graphicsLayer {
+            if (listState.firstVisibleItemIndex == 0) translationY = listState.firstVisibleItemScrollOffset * 0.45f
+        }
+        val window = if (dark) Modifier.fillMaxSize().then(parallax) else Modifier
+            .then(parallax)
             .fillMaxSize()
             .padding(horizontal = 10.dp, vertical = 6.dp)
             .clip(RelicShape(24.dp))
@@ -497,6 +505,16 @@ fun PortalRow(navigator: Navigator, modifier: Modifier = Modifier) {
                 stringResource(R.string.worlds_title), stringResource(R.string.portal_worlds_text), RtIcons.Universe, c.violet,
                 Modifier.weight(1f).fillMaxHeight().testTag("portal_worlds"),
             ) { navigator.worlds() }
+        }
+        Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            PortalCard(
+                stringResource(R.string.portal_coach), stringResource(R.string.portal_coach_text), RtIcons.Astrolabe, c.gold,
+                Modifier.weight(1f).fillMaxHeight().testTag("portal_coach"),
+            ) { navigator.coach() }
+            PortalCard(
+                stringResource(R.string.portal_chronicle), stringResource(R.string.portal_chronicle_text), RtIcons.Quill, c.teal,
+                Modifier.weight(1f).fillMaxHeight().testTag("portal_chronicle"),
+            ) { navigator.chronicle() }
         }
     }
 }

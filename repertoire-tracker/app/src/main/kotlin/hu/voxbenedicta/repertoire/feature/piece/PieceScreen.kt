@@ -239,6 +239,14 @@ fun PieceScreen(pieceId: Long, startPractice: Boolean, navigator: Navigator) {
                                     },
                                     modifier = Modifier.testTag("start_flow"),
                                 )
+                                GlowButton(
+                                    stringResource(R.string.piece_chain), icon = hu.voxbenedicta.repertoire.ui.cosmos.RtIcons.Constellation, compact = true,
+                                    onClick = {
+                                        val sel = ui.selection.sorted()
+                                        navigator.chain(p.id, if (sel.isNotEmpty() && sel.size <= 16) sel.first()..sel.last() else null)
+                                    },
+                                    modifier = Modifier.testTag("start_chain"),
+                                )
                                 GhostButton(stringResource(R.string.action_timer_short), onClick = { vm.startTimer() }, icon = Icons.Rounded.Timer, compact = true)
                             }
                             EstimateCard(estimates?.learn, estimates?.stabilize, estimates?.practiceSeconds ?: 0, Modifier.fillMaxWidth())

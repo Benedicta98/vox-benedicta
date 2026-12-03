@@ -59,7 +59,10 @@ enum class SessionMode {
     MANUAL,
 
     /** Minimal, uninterrupted practice; rewards are shown only at the end. */
-    FLOW;
+    FLOW,
+
+    /** 4.0: guided anticipation / overlapping chaining. */
+    CHAINING;
 
     companion object {
         fun parse(value: String?): SessionMode = entries.firstOrNull { it.name == value } ?: FOCUS

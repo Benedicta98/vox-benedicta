@@ -91,6 +91,9 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
     val celebrations = CelebrationCenter()
     val engage = EngagementRepository(db, settings, time)
 
+    /** 4.0: goals, records, summaries, return points and the practice assistant. */
+    val insights = hu.voxbenedicta.repertoire.data.repo.InsightRepository(activity, repertoire, settings, time)
+
     private val appContext: Context = context.applicationContext
 
     /** Music Discovery: bundled IMSLP catalog, optional live IMSLP search, learning recommender. */

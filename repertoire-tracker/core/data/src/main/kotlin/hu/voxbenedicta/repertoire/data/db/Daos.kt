@@ -86,6 +86,9 @@ interface ProgressEventDao {
     @Query("SELECT * FROM progress_events WHERE sessionId = :sessionId")
     suspend fun getForSession(sessionId: Long): List<ProgressEventEntity>
 
+    @Query("SELECT * FROM progress_events WHERE pieceId = :pieceId ORDER BY timestamp ASC, id ASC")
+    suspend fun getForPiece(pieceId: Long): List<ProgressEventEntity>
+
     @Query("SELECT COUNT(*) FROM progress_events")
     suspend fun count(): Int
 

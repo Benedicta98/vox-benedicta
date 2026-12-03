@@ -103,6 +103,13 @@ data class AppSettings(
     val onlineCatalog: Boolean = true,
     /** The musician's own technical level on the 1–15 IMSLP organ scale; null = learned from the repertoire. */
     val discoveryLevel: Int? = null,
+    // ---- 4.0: goals & practice ----
+    /** Daily practice goal in minutes; null = none. Missing a goal never costs anything. */
+    val dailyGoalMinutes: Int? = 15,
+    /** Practice days per week; null = none. */
+    val weeklyGoalDays: Int? = 4,
+    /** Include the slow two-note transition steps in chaining practice. */
+    val chainTwoNotes: Boolean = true,
 ) {
     companion object {
         val TEXT_SCALES = listOf(1f, 1.15f, 1.3f)

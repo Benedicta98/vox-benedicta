@@ -123,6 +123,11 @@ fun PracticeScreen(navigator: Navigator) {
                 onDiscovery = { navigator.discovery() },
                 onSurprise = { navigator.discovery(surprise = true) },
                 onInterleave = navigator::interleaveSetup,
+                onChain = {
+                    val target = overview.pieces.filter { !it.archived && !it.stats.isFullyLearned }.maxByOrNull { it.lastPracticedAt ?: 0 }
+                        ?: overview.pieces.firstOrNull { !it.archived }
+                    if (target != null) navigator.chain(target.id)
+                },
                 enabled = overview.pieces.any { !it.archived },
                 interleaveEnabled = candidates.isNotEmpty(),
                 starters = session == null,
@@ -307,6 +312,7 @@ private fun SessionRow(s: PracticeSession, names: Map<Long, String>, onDelete: (
                                 SessionMode.INTERLEAVING -> R.string.session_interleaving
                                 SessionMode.MANUAL -> R.string.session_manual
                                 SessionMode.FLOW -> R.string.session_flow
+                                SessionMode.CHAINING -> R.string.chain_title
                             },
                         ),
                         style = MaterialTheme.typography.labelSmall, color = if (s.mode == SessionMode.INTERLEAVING) c.violet else c.teal,

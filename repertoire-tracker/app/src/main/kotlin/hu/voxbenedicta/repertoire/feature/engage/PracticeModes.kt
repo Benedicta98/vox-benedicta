@@ -57,10 +57,30 @@ fun PracticeModesCard(
     interleaveEnabled: Boolean,
     modifier: Modifier = Modifier,
     starters: Boolean = true,
+    /** 4.0: guided chaining; shown first when present. */
+    onChain: (() -> Unit)? = null,
 ) {
     val c = Rt.colors
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         EyebrowLine(stringResource(R.string.practice_modes_eyebrow), Modifier.padding(start = 4.dp))
+        if (starters && onChain != null) {
+            RelicPanel(Modifier.fillMaxWidth(), accent = c.gold, emphasis = 1.3f) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ModeMedallion(RtIcons.Constellation, c.gold, 62.dp)
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        FitText(stringResource(R.string.practice_mode_chain_title), DetailTitleStyle, c.textPrimary, maxLines = 2, minScale = 0.75f)
+                        Spacer(Modifier.height(2.dp))
+                        Text(stringResource(R.string.practice_mode_chain_body), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+                GlowButton(
+                    stringResource(R.string.practice_mode_chain_start), onClick = onChain, icon = RtIcons.Constellation, enabled = enabled,
+                    modifier = Modifier.fillMaxWidth().testTag("practice_chain"),
+                )
+            }
+        }
         if (starters) {
             RelicPanel(Modifier.fillMaxWidth(), accent = c.teal, emphasis = 1.1f) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

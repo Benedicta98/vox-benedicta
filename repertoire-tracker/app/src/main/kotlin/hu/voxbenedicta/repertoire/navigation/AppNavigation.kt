@@ -149,6 +149,10 @@ object Routes {
     const val UNIVERSE = "universe?focus={focus}"
     const val CARD = "card/{id}"
     const val WORLDS = "worlds"
+    // 4.0
+    const val CHAIN = "chain/{id}?from={from}&to={to}"
+    const val COACH = "coach"
+    const val CHRONICLE = "chronicle"
 
     fun piece(id: Long, practice: Boolean = false) = "piece/$id?practice=$practice"
     fun flow(id: Long, range: IntRange?, origin: SessionOrigin) =
@@ -191,6 +195,12 @@ class Navigator(private val nav: NavHostController) {
     fun card(pieceId: Long) = nav.navigate("card/$pieceId")
     /** The seven worlds gallery (themes). */
     fun worlds() = nav.navigate(Routes.WORLDS)
+    /** Guided chaining practice on [range] (0-based bars); null = the piece's return point. */
+    fun chain(pieceId: Long, range: IntRange? = null) = nav.navigate("chain/$pieceId?from=${range?.first ?: -1}&to=${range?.last ?: -1}")
+    /** The practice assistant. */
+    fun coach() = nav.navigate(Routes.COACH)
+    /** Records and monthly / yearly summaries. */
+    fun chronicle() = nav.navigate(Routes.CHRONICLE)
     /** Leaves the reward screen (and a finished Flow screen) for [route]. */
     fun afterReward(route: String = Routes.HOME) = nav.navigate(route) {
         popUpTo(nav.graph.findStartDestination().id) { saveState = route != Routes.HOME }
@@ -326,6 +336,21 @@ fun AppRoot() {
                         composable(Routes.CARD, arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
                             hu.voxbenedicta.repertoire.feature.cards.CardDetailScreen(navigator, e.arguments?.getLong("id") ?: -1L)
                         }
+                        composable(
+                            Routes.CHAIN,
+                            arguments = listOf(
+                                navArgument("id") { type = NavType.LongType },
+                                navArgument("from") { type = NavType.IntType; defaultValue = -1 },
+                                navArgument("to") { type = NavType.IntType; defaultValue = -1 },
+                            ),
+                        ) { e ->
+                            val a = e.arguments
+                            val from = a?.getInt("from") ?: -1
+                            val to = a?.getInt("to") ?: -1
+                            hu.voxbenedicta.repertoire.feature.chain.ChainPracticeScreen(a?.getLong("id") ?: -1L, if (from >= 0 && to >= from) from..to else null, navigator)
+                        }
+                        composable(Routes.COACH) { hu.voxbenedicta.repertoire.feature.coach.CoachScreen(navigator) }
+                        composable(Routes.CHRONICLE) { hu.voxbenedicta.repertoire.feature.chronicle.ChronicleScreen(navigator) }
                         composable(Routes.WORLDS) { hu.voxbenedicta.repertoire.feature.worlds.WorldGalleryScreen(navigator) }
                         composable(Routes.MUSIC_DISCOVERY, arguments = listOf(navArgument("shelf") { type = NavType.StringType; defaultValue = "" })) { e ->
                             hu.voxbenedicta.repertoire.feature.musicdiscovery.MusicDiscoveryScreen(navigator, e.arguments?.getString("shelf")?.takeIf { it.isNotBlank() })
