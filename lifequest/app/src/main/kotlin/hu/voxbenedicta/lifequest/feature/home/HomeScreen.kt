@@ -211,6 +211,8 @@ fun HomeScreen(navigator: Navigator) {
             item(key = "links") {
                 @OptIn(ExperimentalLayoutApi::class)
                 FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GhostButton(stringResource(R.string.portal_chronicle), onClick = navigator::chronicle, icon = hu.voxbenedicta.lifequest.ui.cosmos.RtIcons.Quill, compact = true, modifier = Modifier.testTag("link_chronicle"))
+                    GhostButton(stringResource(R.string.portal_evening), onClick = navigator::evening, icon = hu.voxbenedicta.lifequest.ui.cosmos.RtIcons.Aura, compact = true)
                     GhostButton(stringResource(R.string.collection_title), onClick = navigator::collection, icon = androidx.compose.material.icons.Icons.Rounded.CollectionsBookmark, compact = true)
                     GhostButton(stringResource(R.string.my_journal_title), onClick = navigator::myJournal, icon = Icons.AutoMirrored.Rounded.MenuBook, compact = true)
                     GhostButton(stringResource(R.string.experiences_title), onClick = navigator::experiences, icon = Icons.Rounded.Groups, compact = true)

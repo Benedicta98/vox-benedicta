@@ -165,6 +165,7 @@ object Routes {
     const val ANALYTICS = "analytics"
     // 3.0
     const val EVENING = "evening"
+    const val CHRONICLE = "chronicle"
 }
 
 enum class TopLevel(val route: String, @param:StringRes val label: Int, val icon: ImageVector) {
@@ -178,6 +179,8 @@ enum class TopLevel(val route: String, @param:StringRes val label: Int, val icon
 class Navigator(private val nav: NavHostController) {
     /** 3.0: the evening wind-down. */
     fun evening() = nav.navigate(Routes.EVENING)
+    /** 3.0: the life chronicle. */
+    fun chronicle() = nav.navigate(Routes.CHRONICLE)
     fun back() = nav.popBackStack()
     fun quest(id: Long) = nav.navigate("quest/$id")
     fun editQuest(id: Long? = null, kind: QuestKind? = null, projectId: Long? = null, branchId: Long? = null) =
@@ -343,6 +346,7 @@ fun AppRoot() {
                             composable(Routes.COLLECTION) { CollectionScreen(navigator) }
                             composable(Routes.MEMORIES) { MemoriesScreen(navigator) }
                             composable(Routes.EVENING) { hu.voxbenedicta.lifequest.feature.regen.EveningScreen(navigator) }
+                            composable(Routes.CHRONICLE) { hu.voxbenedicta.lifequest.feature.chronicle.LifeChronicleScreen(navigator) }
                             composable(Routes.ANALYTICS) { AnalyticsScreen(navigator) }
                         }
                     }

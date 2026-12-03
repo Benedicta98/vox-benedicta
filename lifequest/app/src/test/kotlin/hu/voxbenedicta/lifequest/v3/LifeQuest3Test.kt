@@ -180,4 +180,57 @@ class LifeQuest3Test {
         pump()
         assertNotNull(container.state.value.quests.firstOrNull())
     }
+
+    @Test
+    fun lifeChronicleMonthYearAndRecords() {
+        TestSupport.seedDemo(rule, still)
+        seedNights(6)
+        rule.setContent { TestSupport.Host(still) { hu.voxbenedicta.lifequest.feature.chronicle.LifeChronicleScreen(it) } }
+        pump()
+        rule.onNodeWithTag("period_title").assertExists()
+        shot("chronicle_month")
+        rule.onNodeWithTag("chron_tabs").assertExists()
+        rule.onNode(androidx.compose.ui.test.hasText("Year")).performClick()
+        pump()
+        settle { runCatching { rule.onNodeWithTag("chron_months").assertExists() }.isSuccess }
+        pump()
+        shot("chronicle_year")
+        rule.onNode(androidx.compose.ui.test.hasText("Records")).performClick()
+        pump()
+        settle { runCatching { rule.onNodeWithTag("lrec_best_day_xp").assertExists() }.isSuccess }
+        shot("chronicle_records")
+    }
+
+    @Test
+    @Config(qualifiers = "hu-w360dp-h780dp-xxhdpi")
+    fun lifeChronicleHungarianLargeText() {
+        val s = still.copy(textScale = 1.3f)
+        TestSupport.seedDemo(rule, s)
+        rule.setContent { TestSupport.Host(s) { hu.voxbenedicta.lifequest.feature.chronicle.LifeChronicleScreen(it) } }
+        pump()
+        shot("chronicle_hu")
+    }
+
+    @Test
+    fun shareImagesKeepPrivacyByDefault() {
+        TestSupport.seedDemo(rule, still)
+        seedNights(5)
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val st = container.state.value
+        val sleeps = runBlocking { container.repo.sleeps.first() }
+        val year = hu.voxbenedicta.lifequest.domain.chronicle.LifeChronicle.summary(
+            hu.voxbenedicta.lifequest.domain.chronicle.PeriodKind.YEAR, st.today, st.logs, sleeps, st.unlocked, container.time.zone(),
+        )
+        assertTrue(year.xp > 0)
+        assertEquals(hu.voxbenedicta.lifequest.util.SharePrivacy(realmNames = false, highlightTitles = false), hu.voxbenedicta.lifequest.util.SharePrivacy())
+        val dir = java.io.File("build/screenshots/v3/share").apply { mkdirs() }
+        for (f in hu.voxbenedicta.lifequest.util.ShareFormat.entries) {
+            val img = hu.voxbenedicta.lifequest.util.ShareImages.lifeSummary(ctx, year, st.branchById, Worlds.ALL[1], f, hu.voxbenedicta.lifequest.util.SharePrivacy(), st.today)
+            assertEquals(f.width, img.width)
+            assertEquals(f.height, img.height)
+            java.io.File(dir, "year_${f.name.lowercase()}.png").outputStream().use { img.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        val named = hu.voxbenedicta.lifequest.util.ShareImages.lifeSummary(ctx, year, st.branchById, Worlds.ALL[6], hu.voxbenedicta.lifequest.util.ShareFormat.STORY, hu.voxbenedicta.lifequest.util.SharePrivacy(true, true), st.today)
+        java.io.File(dir, "year_story_named.png").outputStream().use { named.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
 }
