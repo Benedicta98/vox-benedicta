@@ -109,6 +109,27 @@ enum class Unlockable(
             return entries.firstOrNull { it.kind == kind && it.key == k } ?: entries.first { it.kind == kind }
         }
 
+        /**
+         * The worlds that a change opened: a level threshold crossed between [levelBefore]
+         * and [levelAfter], or a required achievement among [newAchievements]. Both
+         * conditions of a world must hold afterwards ([unlockedKeysAfter] holds the
+         * achievements earned so far).
+         */
+        fun newlyUnlockedWorlds(
+            levelBefore: Int,
+            levelAfter: Int,
+            newAchievements: Collection<Achievement>,
+            unlockedKeysAfter: Set<String> = newAchievements.map { it.storageKey }.toSet(),
+        ): List<Unlockable> = entries.filter { u ->
+            if (u.kind != UnlockKind.THEME) return@filter false
+            val ach = u.requiredAchievement
+            val achievedNow = ach != null && ach in newAchievements
+            val levelCrossed = levelBefore < u.requiredLevel && levelAfter >= u.requiredLevel
+            val levelOk = levelAfter >= u.requiredLevel
+            val achOk = ach == null || ach.storageKey in unlockedKeysAfter || achievedNow
+            (achievedNow && levelOk) || (levelCrossed && achOk)
+        }
+
         /** The current selection, falling back to the default if it is (no longer) unlocked. */
         fun effective(kind: UnlockKind, key: String?, level: Int, unlockedKeys: Set<String>): Unlockable {
             val u = parse(kind, key)

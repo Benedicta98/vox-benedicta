@@ -151,6 +151,8 @@ fun SessionRewardScreen(navigator: Navigator) {
         // App scope: the screen is gone a frame later.
         container.appScope.launch { if (!reflection.isEmpty) container.engage.saveReflection(reflection) }
         container.pendingReport.value = null
+        // A world the session opened makes its entrance now, after the reward.
+        container.celebrations.onSessionClosed(r)
         if (route != null) navigator.afterReward(route)
     }
     BackHandler { close(Routes.HOME) }

@@ -49,3 +49,31 @@ S3 = {
 "perf_last": ("Last measurement · %1$s · %2$s", "Utolsó mérés · %1$s · %2$s"),
 "perf_unsupported": ("Frame metrics are not available on this device.", "Ezen a készüléken nem érhetők el képkocka-adatok."),
 }
+
+# 5.0 cycle 3: ascension tiers, card evolution, world unlock cinematic
+S3.update({
+"ascend_rank": ("A new rank", "Új rang"),
+"ascend_legendary": ("Legendary rank", "Legendás rang"),
+"ascend_from_rank": ("from %1$s", "eddig: %1$s"),
+"world_unlock_eyebrow": ("A new world opens", "Új világ nyílt meg"),
+"world_unlock_by_level": ("Earned by reaching level %1$d", "A %1$d. szint elérésével nyílt meg"),
+"world_unlock_by_achievement": ("Earned with: %1$s", "Kiérdemelted: %1$s"),
+"world_unlock_enter": ("Enter the world", "Belépés a világba"),
+"world_unlock_later": ("Later", "Később"),
+"world_unlock_skip": ("Skip", "Kihagyás"),
+"card_evolved_text": ("%1$s → %2$s", "%1$s → %2$s"),
+})
+
+# 5.0 cycle 4: the finale of a completed piece, staged in its era's style
+S3.update({
+"finale_eyebrow": ("Piece completed", "Darab befejezve"),
+"finale_style_baroque": ("Baroque finale · voices entering in fugue", "Barokk finálé · fúgában belépő szólamok"),
+"finale_style_classical": ("Classical finale · in perfect balance", "Klasszikus finálé · tökéletes egyensúlyban"),
+"finale_style_romantic": ("Romantic finale · a moonlit swell", "Romantikus finálé · holdfényes hullám"),
+"finale_style_modern": ("Modern finale · chance and crystal", "Modern finálé · véletlen és kristály"),
+"finale_style_film": ("Cinematic finale · lights, camera, music", "Filmzenei finálé · fény, kamera, zene"),
+"finale_bars": ("%1$d/%1$d bars learned", "%1$d/%1$d ütem megtanulva"),
+"finale_completed_on": ("Completed on %1$s", "Befejezve: %1$s"),
+"finale_gallery_place": ("No. %1$d in your gallery", "%1$d. mű a galériádban"),
+"finale_a11y": ("Piece completed: %1$s, %2$s", "Darab befejezve: %1$s, %2$s"),
+})

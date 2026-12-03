@@ -232,7 +232,7 @@ class BarMomentsTest {
 
     private val dir = "build/screenshots/v5/moments"
 
-    /** Applies [next], announces [xp] (as the repository would) and records [frames] frames at 30 fps. */
+    /** Applies [next], announces [xp] (as the repository would) and records [frames] frames at 31.25 fps (32 ms). */
     private fun play(name: String, next: PieceProgress, xp: Int, frames: Int, keyAt: Set<Int> = emptySet()) {
         val before = progress
         progress = next
@@ -247,7 +247,7 @@ class BarMomentsTest {
         }
         File("$dir/frames/$name").mkdirs()
         for (f in 0 until frames) {
-            rule.mainClock.advanceTimeBy(33)
+            rule.mainClock.advanceTimeBy(32) // two whole vsyncs: other steps are rounded up
             val key = "$dir/${name}_%02d.png".format(f)
             if (recordFrames) {
                 val frame = "$dir/frames/$name/f%03d.png".format(f)

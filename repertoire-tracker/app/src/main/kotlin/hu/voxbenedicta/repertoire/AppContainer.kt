@@ -25,6 +25,7 @@ import hu.voxbenedicta.repertoire.domain.engage.SessionOrigin
 import hu.voxbenedicta.repertoire.domain.engage.SessionReport
 import hu.voxbenedicta.repertoire.domain.milestone.AchievementFacts
 import hu.voxbenedicta.repertoire.domain.model.SessionMode
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -243,7 +244,16 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
     /** Applies a bar-map command, attaching the running practice session and celebrating. */
     suspend fun applyProgress(pieceId: Long, command: ProgressCommand): ChangeResult? {
         val result = repertoire.apply(pieceId, command, sessions.currentSessionId())
-        if (result != null) celebrations.onChange(result)
+        if (result != null) {
+            // The card's rarity around the change, so a card that ascends gets its ceremony.
+            val performed = runCatching { pieceId in engage.performedPieces.first() }.getOrDefault(false)
+            val bridging = settings.settings.value.bridgingEnabled
+            val before = hu.voxbenedicta.repertoire.domain.engage.Collections.cardRarity(
+                hu.voxbenedicta.repertoire.ui.celebration.CelebrationCenter.pieceBefore(result), performed, bridging,
+            )
+            val after = hu.voxbenedicta.repertoire.domain.engage.Collections.cardRarity(result.piece, performed, bridging)
+            celebrations.onChange(result, before, after)
+        }
         return result
     }
 }

@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
@@ -174,12 +175,26 @@ internal fun CardShell(
             cameraDistance = 14f * density
         }
     }
+    // Optional: the card follows the phone's tilt (its rotation, holographic light and depth).
+    val gyro = rememberGyroTilt(canTilt && fx.gyro)
+    val dragging = remember { booleanArrayOf(false) }
+    if (gyro != null) {
+        LaunchedEffect(gyro) {
+            snapshotFlow { gyro.value }.collect { g ->
+                if (!dragging[0]) {
+                    tilt.x.snapTo(g.x)
+                    tilt.y.snapTo(g.y)
+                }
+            }
+        }
+    }
     if (canTilt) {
         m = m.pointerInput(Unit) {
             val back = spring<Float>(dampingRatio = 0.42f, stiffness = Spring.StiffnessLow)
             detectDragGestures(
-                onDragEnd = { scope.launch { tilt.x.animateTo(0f, back) }; scope.launch { tilt.y.animateTo(0f, back) } },
-                onDragCancel = { scope.launch { tilt.x.animateTo(0f, back) }; scope.launch { tilt.y.animateTo(0f, back) } },
+                onDragStart = { dragging[0] = true },
+                onDragEnd = { dragging[0] = false; scope.launch { tilt.x.animateTo(0f, back) }; scope.launch { tilt.y.animateTo(0f, back) } },
+                onDragCancel = { dragging[0] = false; scope.launch { tilt.x.animateTo(0f, back) }; scope.launch { tilt.y.animateTo(0f, back) } },
             ) { change, drag ->
                 change.consume()
                 scope.launch {

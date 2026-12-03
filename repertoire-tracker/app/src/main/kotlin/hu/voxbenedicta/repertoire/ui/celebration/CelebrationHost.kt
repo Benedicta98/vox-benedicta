@@ -70,6 +70,9 @@ import hu.voxbenedicta.repertoire.ui.theme.MonumentalStyle
 import hu.voxbenedicta.repertoire.ui.theme.NumeralStyle
 import hu.voxbenedicta.repertoire.R
 import hu.voxbenedicta.repertoire.domain.xp.LevelTier
+import hu.voxbenedicta.repertoire.ui.cards.cardSpec
+import hu.voxbenedicta.repertoire.util.SoundFx
+import hu.voxbenedicta.repertoire.domain.xp.Ascension
 import hu.voxbenedicta.repertoire.ui.description
 import hu.voxbenedicta.repertoire.ui.theme.Rt
 import hu.voxbenedicta.repertoire.ui.titleRes
@@ -152,20 +155,49 @@ fun BoxScope.CelebrationHost(events: SharedFlow<Celebration>) {
     }
 
     val current = queue.firstOrNull()
-    val sounds = hu.voxbenedicta.repertoire.ui.theme.Rt.prefs.sounds
+    val container = hu.voxbenedicta.repertoire.LocalAppContainer.current
     if (current != null) {
         LaunchedEffect(current.id) {
-            if (current is Celebration.LevelUp) haptics.ceremony() else haptics.confirm()
-            if (sounds) {
-                hu.voxbenedicta.repertoire.util.SoundFx.play(
-                    if (current is Celebration.LevelUp) hu.voxbenedicta.repertoire.util.SoundFx.Kind.LEVEL_UP else hu.voxbenedicta.repertoire.util.SoundFx.Kind.MILESTONE,
-                )
+            when (current) {
+                is Celebration.LevelUp -> when (current.ascension) {
+                    Ascension.LEVEL -> { haptics.levelUp(0); SoundFx.play(SoundFx.Kind.LEVEL_UP) }
+                    Ascension.RANK -> { haptics.levelUp(1); SoundFx.play(SoundFx.Kind.RANK_UP) }
+                    Ascension.LEGENDARY -> { haptics.levelUp(2); SoundFx.play(SoundFx.Kind.LEGENDARY) }
+                }
+                is Celebration.CardEvolved -> { haptics.cardEvolve(); SoundFx.play(SoundFx.Kind.RARITY) }
+                // The world's entrance plays its own sound and haptic at the gate, and waits for a choice.
+                is Celebration.WorldUnlocked -> return@LaunchedEffect
+                is Celebration.AchievementUnlocked -> { haptics.confirm(); SoundFx.play(SoundFx.Kind.TROPHY) }
+                else -> { haptics.confirm(); SoundFx.play(SoundFx.Kind.MILESTONE) }
             }
-            delay(if (current is Celebration.LevelUp) 3800 else 3000)
+            delay(ceremonyMillis(current))
             queue.remove(current)
         }
-        CelebrationOverlay(current, onDismiss = { queue.remove(current) })
+        if (current is Celebration.WorldUnlocked) {
+            WorldUnlockCinematic(
+                current,
+                onEnter = {
+                    container.appScope.launch { container.settings.update { it.copy(themeKey = current.world.key) } }
+                    queue.remove(current)
+                },
+                onLater = { queue.remove(current) },
+            )
+        } else {
+            CelebrationOverlay(current, onDismiss = { queue.remove(current) })
+        }
     }
+}
+
+/** How long a ceremony stays when it is not dismissed (a tap always ends it at once). */
+internal fun ceremonyMillis(e: Celebration): Long = when (e) {
+    is Celebration.LevelUp -> when (e.ascension) {
+        Ascension.LEVEL -> 3800
+        Ascension.RANK -> 4800
+        Ascension.LEGENDARY -> 5800
+    }
+    is Celebration.CardEvolved -> 4800
+    is Celebration.WorldUnlocked -> Long.MAX_VALUE
+    else -> 3000
 }
 
 /** What the "+XP" ribbon shows; several quick gains add up into one ribbon. */
@@ -374,7 +406,15 @@ internal fun CelebrationOverlay(e: Celebration, onDismiss: () -> Unit) {
         is Celebration.LevelUp -> c.gold
         is Celebration.Milestone -> if (e.threshold == 100) c.stateStable else c.teal
         is Celebration.AchievementUnlocked -> rarityGlow(e.achievement.rarity, c, 0.2f)
-        is Celebration.XpGain -> c.gold
+        is Celebration.CardEvolved -> rarityGlow(e.to, c, 0.2f)
+        is Celebration.XpGain, is Celebration.WorldUnlocked -> c.gold
+    }
+    val ascension = (e as? Celebration.LevelUp)?.ascension
+    // A new rank arrives with the camera moving in; a legendary one from further away.
+    val push = when (ascension) {
+        Ascension.RANK -> 0.12f
+        Ascension.LEGENDARY -> 0.2f
+        else -> 0f
     }
     Box(
         Modifier
@@ -388,28 +428,43 @@ internal fun CelebrationOverlay(e: Celebration, onDismiss: () -> Unit) {
             .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
         contentAlignment = Alignment.Center,
     ) {
+        if (ascension != null && ascension != Ascension.LEVEL) AscensionSky(ascension, { form.value }, ceremonial, Modifier.fillMaxSize())
         CeremonyHalo(accent, Modifier.size(440.dp), strength = if (ceremonial) span(form.value, 0.05f, 0.6f) else 0.75f, rays = e !is Celebration.Milestone || e.threshold == 100)
-        if (ceremonial && Rt.prefs.particles) ParticleBurst(e.id, listOf(accent, c.gold, lerp(accent, Color.White, 0.5f)), Modifier.fillMaxSize())
+        if (ceremonial && Rt.prefs.particles) {
+            ParticleBurst(e.id, listOf(accent, c.gold, lerp(accent, Color.White, 0.5f)), Modifier.fillMaxSize())
+            if (ascension == Ascension.LEGENDARY) ParticleBurst(e.id + 7_777_777L, listOf(c.gold, Color.White, lerp(c.gold, Color.White, 0.5f)), Modifier.fillMaxSize())
+        }
         Column(
-            Modifier.widthIn(max = 360.dp).padding(horizontal = 28.dp, vertical = 24.dp),
+            Modifier.widthIn(max = 360.dp).padding(horizontal = 28.dp, vertical = 24.dp).graphicsLayer {
+                if (push > 0f && ceremonial) {
+                    val k = ease(form.value)
+                    val s = 1f + push * (1f - k)
+                    scaleX = s; scaleY = s
+                    translationY = (1f - k) * 24.dp.toPx()
+                }
+            },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             when (e) {
-                is Celebration.LevelUp -> {
-                    EyebrowLine(stringResource(R.string.level_up), color = c.gold, centered = true)
-                    Spacer(Modifier.height(10.dp))
-                    LevelCrest(e.level, size = 184.dp, forming = form.value)
-                    Spacer(Modifier.height(10.dp))
-                    FitText(stringResource(R.string.level_n, e.level), MonumentalStyle.copy(fontSize = 28.sp), c.textPrimary, Modifier.reveal(f, 0.6f, 0.85f), maxLines = 1, textAlign = TextAlign.Center)
-                    Text(
-                        stringResource(LevelTier.forLevel(e.level).titleRes), style = MaterialTheme.typography.titleMedium, color = c.gold,
-                        textAlign = TextAlign.Center, modifier = Modifier.reveal(f, 0.7f, 0.92f),
+                is Celebration.LevelUp -> AscensionContent(e, form.value, f)
+                is Celebration.CardEvolved -> {
+                    EyebrowLine(stringResource(if (e.from == null) R.string.reward_card_new else R.string.reward_card_raised), color = accent, centered = true)
+                    Spacer(Modifier.height(12.dp))
+                    hu.voxbenedicta.repertoire.ui.cards.CardRarityTransition(
+                        e.piece.cardSpec(), e.from, e.to,
+                        size = hu.voxbenedicta.repertoire.ui.cards.CardSize.LARGE, modifier = Modifier.testTag("card_evolution"),
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(14.dp))
                     Text(
-                        stringResource(R.string.level_disclaimer), style = MaterialTheme.typography.bodySmall,
-                        color = c.textTertiary, textAlign = TextAlign.Center, modifier = Modifier.reveal(f, 0.8f, 1f),
+                        stringResource(
+                            R.string.card_evolved_text,
+                            e.from?.let { stringResource(it.labelRes) } ?: stringResource(R.string.reward_card_unearned),
+                            stringResource(e.to.labelRes),
+                        ),
+                        style = MaterialTheme.typography.titleMedium.copy(fontFamily = Cinzel), color = accent,
+                        textAlign = TextAlign.Center, modifier = Modifier.reveal(f, 0.55f, 0.85f),
                     )
+                    Text(e.piece.fullTitle, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.reveal(f, 0.65f, 0.95f))
                 }
                 is Celebration.Milestone -> {
                     EyebrowLine(stringResource(R.string.milestone_reached), color = accent, centered = true)
@@ -433,7 +488,7 @@ internal fun CelebrationOverlay(e: Celebration, onDismiss: () -> Unit) {
                     Spacer(Modifier.height(6.dp))
                     Text(e.achievement.description(), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, textAlign = TextAlign.Center, modifier = Modifier.reveal(f, 0.65f, 0.95f))
                 }
-                is Celebration.XpGain -> {}
+                is Celebration.XpGain, is Celebration.WorldUnlocked -> {}
             }
             Spacer(Modifier.height(16.dp))
             Text(stringResource(R.string.tap_to_continue), style = MaterialTheme.typography.labelSmall, color = c.textTertiary, modifier = Modifier.reveal(f, 0.85f, 1f))

@@ -131,7 +131,32 @@ enum class LevelTier(val minLevel: Int) {
     ARCHIVIST(75),
     LEGEND_KEEPER(100);
 
+    /** The great ranks (level 50 and beyond) are celebrated as legendary. */
+    val isLegendary: Boolean get() = this >= CHRONICLER
+
     companion object {
         fun forLevel(level: Int): LevelTier = entries.last { level >= it.minLevel }
+    }
+}
+
+/**
+ * How a level-up is staged: a plain new level, a new rank (the tier changed) or a
+ * legendary rank (one of the great tiers). Each has its own ceremony, sound and haptic.
+ */
+enum class Ascension {
+    LEVEL, RANK, LEGENDARY;
+
+    companion object {
+        /** The ascension from [before] to [after], or null when the level did not rise. */
+        fun of(before: Int, after: Int): Ascension? {
+            if (after <= before) return null
+            val from = LevelTier.forLevel(before)
+            val to = LevelTier.forLevel(after)
+            return when {
+                to == from -> LEVEL
+                to.isLegendary -> LEGENDARY
+                else -> RANK
+            }
+        }
     }
 }

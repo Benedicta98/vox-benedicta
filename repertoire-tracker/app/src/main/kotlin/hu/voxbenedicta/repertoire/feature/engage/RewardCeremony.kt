@@ -56,6 +56,7 @@ import hu.voxbenedicta.repertoire.domain.engage.SessionReport
 import hu.voxbenedicta.repertoire.domain.milestone.Achievement
 import hu.voxbenedicta.repertoire.domain.model.Piece
 import hu.voxbenedicta.repertoire.domain.xp.LevelTier
+import hu.voxbenedicta.repertoire.domain.xp.Ascension
 import hu.voxbenedicta.repertoire.ui.cards.CardRarityTransition
 import hu.voxbenedicta.repertoire.ui.cards.CardSize
 import hu.voxbenedicta.repertoire.ui.cards.cardSpec
@@ -175,7 +176,10 @@ internal fun RewardCeremony(
                 when (beat) {
                     RewardBeat.Xp -> { val k = (t * 14).toInt(); if (k != last && t < 0.85f) { last = k; haptics.countTick() } }
                     is RewardBeat.Stars -> { val k = (t * 8).toInt(); if (k != last && t in 0.12f..0.85f) { last = k; haptics.tick() } }
-                    RewardBeat.Level -> if (t >= 0.86f && last < 0) { last = 1; haptics.ceremony() }
+                    RewardBeat.Level -> if (t >= 0.86f && last < 0) {
+                        last = 1
+                        haptics.levelUp(when (Ascension.of(r.levelBefore.level, r.levelAfter.level)) { Ascension.LEGENDARY -> 2; Ascension.RANK -> 1; else -> 0 })
+                    }
                     is RewardBeat.Card, is RewardBeat.Trophy -> if (t >= 0.5f && last < 0) { last = 1; haptics.confirm() }
                     else -> {}
                 }
@@ -260,7 +264,13 @@ private fun playBeatSound(beat: RewardBeat, r: SessionReport, animMs: Int) {
         }
         is RewardBeat.Compare -> {}
         is RewardBeat.Card -> SoundFx.play(SoundFx.Kind.RARITY)
-        RewardBeat.Level -> SoundFx.play(SoundFx.Kind.LEVEL_UP)
+        RewardBeat.Level -> SoundFx.play(
+            when (Ascension.of(r.levelBefore.level, r.levelAfter.level)) {
+                Ascension.LEGENDARY -> SoundFx.Kind.LEGENDARY
+                Ascension.RANK -> SoundFx.Kind.RANK_UP
+                else -> SoundFx.Kind.LEVEL_UP
+            },
+        )
         is RewardBeat.Milestone -> SoundFx.play(SoundFx.Kind.MILESTONE)
         is RewardBeat.Trophy -> SoundFx.play(SoundFx.Kind.TROPHY)
     }
@@ -315,7 +325,7 @@ internal fun CeremonyBeatContent(
             val p = pieces[beat.pieceId]
             if (p != null) CardBeat(p, d, t, modifier) else Box(modifier)
         }
-        RewardBeat.Level -> LevelBeat(r.levelAfter.level, t, modifier)
+        RewardBeat.Level -> LevelBeat(r.levelBefore.level, r.levelAfter.level, t, modifier)
         is RewardBeat.Milestone -> MilestoneBeat(pieces[beat.pieceId], beat.threshold, t, modifier)
         is RewardBeat.Trophy -> TrophyBeat(beat.achievement, t, modifier)
     }
@@ -533,22 +543,17 @@ private fun CardBeat(p: Piece, d: PieceSessionDelta, t: Float, modifier: Modifie
 
 // ── (f) Level-up ──
 @Composable
-private fun LevelBeat(level: Int, t: Float, modifier: Modifier) {
+private fun LevelBeat(from: Int, level: Int, t: Float, modifier: Modifier) {
     val c = Rt.colors
+    val e = hu.voxbenedicta.repertoire.ui.celebration.Celebration.LevelUp(0, level, from)
+    val form = span(t, 0.04f, 0.86f)
     Box(modifier, contentAlignment = Alignment.Center) {
+        if (e.ascension != Ascension.LEVEL) {
+            hu.voxbenedicta.repertoire.ui.celebration.AscensionSky(e.ascension, { form }, Rt.fx.staging >= hu.voxbenedicta.repertoire.ui.cosmos.Staging.FULL, Modifier.fillMaxSize())
+        }
         CeremonyHalo(c.gold, Modifier.size(480.dp), strength = span(t, 0.1f, 0.7f))
         BeatColumn(Modifier) {
-            Text(stringResource(R.string.level_up).uppercase(), style = EyebrowStyle, color = c.gold, modifier = Modifier.fade(t, 0f, 0.2f))
-            Spacer(Modifier.height(10.dp))
-            LevelCrest(level, size = 196.dp, forming = span(t, 0.04f, 0.86f))
-            Spacer(Modifier.height(10.dp))
-            Text(stringResource(R.string.level_n, level), style = MonumentalStyle.copy(fontSize = 28.sp), color = c.textPrimary, modifier = Modifier.fade(t, 0.7f, 0.92f))
-            Text(stringResource(LevelTier.forLevel(level).titleRes), style = MaterialTheme.typography.titleMedium, color = c.gold, modifier = Modifier.fade(t, 0.78f, 0.98f))
-            Spacer(Modifier.height(10.dp))
-            Text(
-                stringResource(R.string.level_disclaimer), style = MaterialTheme.typography.bodySmall, color = c.textTertiary,
-                textAlign = TextAlign.Center, modifier = Modifier.fade(t, 0.85f, 1f),
-            )
+            hu.voxbenedicta.repertoire.ui.celebration.AscensionContent(e, form) { form }
         }
     }
 }
