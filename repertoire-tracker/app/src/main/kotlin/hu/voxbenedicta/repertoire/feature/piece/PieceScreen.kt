@@ -264,9 +264,10 @@ fun PieceScreen(pieceId: Long, startPractice: Boolean, navigator: Navigator) {
             canUndo = canUndo,
             selectedTransitions = selectedTransitions,
             onTarget = vm::setTarget,
-            onApplyBars = { haptics.confirm(); vm.applyBars(it) },
-            onPromote = { haptics.confirm(); vm.promote() },
-            onApplyTransitions = { haptics.confirm(); vm.applyTransitions(it) },
+            // The bar map answers each change with its own haptic and sound (learned, stable, bridge, stage-ready).
+            onApplyBars = { vm.applyBars(it) },
+            onPromote = { vm.promote() },
+            onApplyTransitions = { vm.applyTransitions(it) },
             onStep = vm::step,
             onRange = { showRange = true },
             onSelectAll = vm::selectAll,

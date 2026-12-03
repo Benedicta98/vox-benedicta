@@ -29,6 +29,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -83,36 +90,65 @@ import kotlin.random.Random
 @Composable
 fun BoxScope.CelebrationHost(events: SharedFlow<Celebration>) {
     val queue = remember { mutableStateListOf<Celebration>() }
-    var xpToast by remember { mutableStateOf<Pair<Long, Int>?>(null) }
-    var xpAccumulated by remember { mutableIntStateOf(0) }
+    var ribbon by remember { mutableStateOf<XpRibbonState?>(null) }
+    var lastRibbon by remember { mutableStateOf<XpRibbonState?>(null) }
+    val arrival = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
     val haptics = rememberHaptics()
+    val flying = Rt.fx.bursts && Rt.prefs.animations
 
     LaunchedEffect(events) {
         events.collect { e ->
             when (e) {
                 is Celebration.XpGain -> {
-                    xpAccumulated = if (xpToast != null) xpAccumulated + e.xp else e.xp
-                    xpToast = e.id to xpAccumulated
+                    val prev = ribbon
+                    val next = XpRibbonState(
+                        key = e.id,
+                        started = prev?.started ?: e.id,
+                        xp = (prev?.xp ?: 0) + e.xp,
+                        levelFrom = if (prev != null && prev.levelFrom >= 0f && e.levelFrom >= prev.levelFrom) prev.levelFrom else e.levelFrom,
+                        levelTo = e.levelTo,
+                        glint = PieceGlint.merge(prev?.glint, e.glint),
+                    )
+                    ribbon = next
+                    lastRibbon = next
+                    XpFlights.xpEarned()
                 }
                 else -> queue.add(e)
             }
         }
     }
-    LaunchedEffect(xpToast?.first) {
-        if (xpToast != null) {
-            delay(1600)
-            xpToast = null
-            xpAccumulated = 0
+    LaunchedEffect(ribbon?.key) {
+        if (ribbon != null) {
+            delay(1900)
+            ribbon = null
         }
     }
 
+    var anchor by remember { mutableStateOf(Offset.Unspecified) }
     AnimatedVisibility(
-        visible = xpToast != null,
+        visible = ribbon != null,
         modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 12.dp),
         enter = slideInVertically { -it } + fadeIn(),
         exit = slideOutVertically { -it } + fadeOut(),
     ) {
-        XpToast(xpAccumulated)
+        lastRibbon?.let { XpRibbon(it, flying, { arrival.value }, onAnchor = { a -> anchor = a }) }
+    }
+
+    if (flying) {
+        val flight by XpFlights.flights.collectAsState()
+        flight?.let { f ->
+            XpFlightLayer(
+                f, target = { anchor },
+                onArrive = {
+                    scope.launch {
+                        arrival.snapTo(1f)
+                        arrival.animateTo(0f, tween(900, easing = LinearOutSlowInEasing))
+                    }
+                },
+                onDone = { XpFlights.clear() },
+            )
+        }
     }
 
     val current = queue.firstOrNull()
@@ -132,24 +168,180 @@ fun BoxScope.CelebrationHost(events: SharedFlow<Celebration>) {
     }
 }
 
+/** What the "+XP" ribbon shows; several quick gains add up into one ribbon. */
+internal class XpRibbonState(
+    val key: Long,
+    val started: Long,
+    val xp: Int,
+    val levelFrom: Float,
+    val levelTo: Float,
+    val glint: PieceGlint?,
+)
+
+/**
+ * The "+XP" ribbon: the piece's small constellation, the XP and the level bar. When light
+ * flies in from the map the bar fills as it lands and the stars that gained light flare.
+ */
 @Composable
-private fun XpToast(xp: Int) {
+private fun XpRibbon(state: XpRibbonState, flying: Boolean, arrival: () -> Float, onAnchor: (Offset) -> Unit) {
     val c = Rt.colors
     val world = Rt.world
     val shape = remember { RelicShape(12.dp) }
+    val animations = Rt.prefs.animations
+    // Stars brighten once per ribbon; the level bar follows every further gain from where it is.
+    val grow = remember(state.started) { Animatable(if (animations) 0f else 1f) }
+    val fill = remember(state.started) { Animatable(if (animations) state.levelFrom.coerceAtLeast(0f) else state.levelTo) }
+    LaunchedEffect(state.key) {
+        if (animations) {
+            delay(if (flying) 520 else 160)
+            launch { grow.animateTo(1f, tween(820, easing = FastOutSlowInEasing)) }
+            if (state.levelTo >= 0f) fill.animateTo(state.levelTo, tween(820, easing = FastOutSlowInEasing))
+        } else {
+            grow.snapTo(1f)
+            if (state.levelTo >= 0f) fill.snapTo(state.levelTo)
+        }
+    }
     Row(
         Modifier
+            .testTag("xp_ribbon")
             .clip(shape)
             .background(Brush.verticalGradient(listOf(c.surfaceHighest.copy(alpha = 0.96f), c.surface.copy(alpha = 0.96f))))
             .ornateFrame(world, c.isDark, 12.dp, accent = c.gold, emphasis = 0.9f, ornaments = false)
-            .padding(horizontal = 18.dp, vertical = 9.dp),
+            .padding(start = 12.dp, end = 18.dp, top = 7.dp, bottom = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(RtIcons.Sparkle, null, tint = c.gold, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.size(8.dp))
-        Text(stringResource(R.string.xp_gain, xp), style = NumeralStyle.copy(fontSize = 17.sp, lineHeight = 20.sp), color = c.gold)
+        val glint = state.glint
+        Box(
+            Modifier.size(34.dp).onGloballyPositioned { onAnchor(it.boundsInRoot().center) },
+            contentAlignment = Alignment.Center,
+        ) {
+            if (glint != null) {
+                GlintConstellation(glint, { grow.value }, arrival, Modifier.fillMaxSize())
+            } else {
+                Icon(RtIcons.Sparkle, null, tint = c.gold, modifier = Modifier.size(18.dp))
+            }
+        }
+        Spacer(Modifier.size(10.dp))
+        Column {
+            Text(stringResource(R.string.xp_gain, state.xp), style = NumeralStyle.copy(fontSize = 17.sp, lineHeight = 20.sp), color = c.gold)
+            if (state.levelTo >= 0f) {
+                Spacer(Modifier.height(4.dp))
+                LevelBar({ fill.value }, arrival, Modifier.width(112.dp).height(5.dp))
+            }
+        }
     }
 }
+
+/** The level bar of the ribbon at [fill] of the level; a bright head rides its edge and flares as light lands. */
+@Composable
+private fun LevelBar(fill: () -> Float, arrival: () -> Float, modifier: Modifier) {
+    val c = Rt.colors
+    Canvas(modifier) {
+        val h = size.height
+        val r = androidx.compose.ui.geometry.CornerRadius(h / 2)
+        drawRoundRect(c.textTertiary.copy(alpha = 0.22f), cornerRadius = r)
+        val f = fill().coerceIn(0f, 1f)
+        if (f > 0f) {
+            val w = (size.width * f).coerceAtLeast(h)
+            drawRoundRect(
+                Brush.horizontalGradient(listOf(lerp(c.gold, Color.Black, 0.15f), c.gold, lerp(c.gold, Color.White, 0.45f)), 0f, w),
+                size = androidx.compose.ui.geometry.Size(w, h), cornerRadius = r,
+            )
+            val a = arrival()
+            val head = Offset(w - h / 2, h / 2)
+            drawCircle(Color.White.copy(alpha = 0.55f + 0.45f * a), radius = h * (0.55f + 0.6f * a), center = head)
+            if (a > 0f) drawCircle(c.gold.copy(alpha = 0.35f * a), radius = h * 2.4f * a + h, center = head)
+        }
+    }
+}
+
+/**
+ * The piece's small constellation: stars as bright as their stretch of the piece is learned;
+ * the ones that just gained light flare when the XP lands.
+ */
+@Composable
+private fun GlintConstellation(glint: PieceGlint, grow: () -> Float, arrival: () -> Float, modifier: Modifier) {
+    val c = Rt.colors
+    val points = remember(glint.seed, glint.stars) {
+        hu.voxbenedicta.repertoire.ui.universe.UniverseLayoutEngine.figure(glint.seed, glint.stars, 1f)
+    }
+    val ignited = remember(glint) { glint.ignited().toHashSet() }
+    Canvas(modifier) {
+        val scale = size.minDimension / 2f * 0.98f
+        val cx = size.width / 2
+        val cy = size.height / 2
+        fun at(i: Int) = Offset(cx + points[2 * i] * scale, cy + points[2 * i + 1] * scale)
+        val g = grow()
+        val a = arrival()
+        for (i in 0 until glint.stars - 1) {
+            drawLine(c.gold.copy(alpha = 0.22f), at(i), at(i + 1), strokeWidth = 0.8f)
+        }
+        val base = 1.1.dp.toPx()
+        for (i in 0 until glint.stars) {
+            val b = glint.before[i] + (glint.after[i] - glint.before[i]) * g
+            val p = at(i)
+            val star = lerp(c.textTertiary, c.gold, (b * 1.2f).coerceAtMost(1f))
+            if (i in ignited) {
+                val flare = (0.35f + 0.65f * a) * (0.4f + 0.6f * g)
+                drawCircle(c.gold.copy(alpha = 0.28f * flare), radius = base * (2.4f + 3.2f * a), center = p)
+                val len = base * (2.2f + 3.8f * a)
+                drawLine(Color.White.copy(alpha = 0.7f * flare), Offset(p.x - len, p.y), Offset(p.x + len, p.y), strokeWidth = 0.9f)
+                drawLine(Color.White.copy(alpha = 0.7f * flare), Offset(p.x, p.y - len), Offset(p.x, p.y + len), strokeWidth = 0.9f)
+            }
+            drawCircle(star.copy(alpha = 0.45f + 0.55f * b), radius = base * (0.8f + 1.1f * b), center = p)
+            if (b > 0.55f) drawCircle(Color.White.copy(alpha = (b - 0.55f) * 1.6f), radius = base * 0.55f, center = p)
+        }
+    }
+}
+
+/**
+ * Motes of light flying along gentle arcs from the bars just learned into the ribbon.
+ * Drawn above the screen but never takes a touch.
+ */
+@Composable
+private fun XpFlightLayer(flight: XpFlights.Flight, target: () -> Offset, onArrive: () -> Unit, onDone: () -> Unit) {
+    val total = FLY_MS + STAGGER_MS * (flight.from.size - 1) + 120
+    val clock = remember(flight.id) { Animatable(0f) }
+    LaunchedEffect(flight.id) {
+        launch {
+            delay(FLY_MS.toLong())
+            onArrive()
+        }
+        clock.animateTo(total.toFloat(), tween(total, easing = androidx.compose.animation.core.LinearEasing))
+        onDone()
+    }
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    val c = Rt.colors
+    Canvas(Modifier.fillMaxSize().testTag("xp_flight").onGloballyPositioned { origin = it.positionInRoot() }) {
+        val ms = clock.value
+        val t0 = target()
+        val tgt = if (t0.isSpecified) t0 - origin else Offset(size.width / 2, 52.dp.toPx())
+        val mode = if (c.isDark) androidx.compose.ui.graphics.BlendMode.Plus else androidx.compose.ui.graphics.BlendMode.SrcOver
+        val head = 3.2.dp.toPx()
+        flight.from.forEachIndexed { k, src0 ->
+            val src = src0 - origin
+            val u = ((ms - k * STAGGER_MS) / FLY_MS).coerceIn(0f, 1f)
+            if (u <= 0f || u >= 1f) return@forEachIndexed
+            val bend = (if (k % 2 == 0) 1f else -1f) * (36 + 14 * k).dp.toPx()
+            val ctrl = Offset((src.x + tgt.x) / 2 + bend, minOf(src.y, tgt.y) + (src.y - tgt.y).let { if (it < 0) -it else it } * 0.18f)
+            fun at(v: Float): Offset {
+                val w = 1 - v
+                return Offset(w * w * src.x + 2 * w * v * ctrl.x + v * v * tgt.x, w * w * src.y + 2 * w * v * ctrl.y + v * v * tgt.y)
+            }
+            val e = u * u * (3 - 2 * u)
+            for (j in 6 downTo 1) {
+                val v = (e - j * 0.03f).coerceAtLeast(0f)
+                drawCircle(lerp(flight.color, c.gold, 0.5f).copy(alpha = 0.5f * (1f - j / 7f)), radius = head * (1f - j * 0.1f), center = at(v), blendMode = mode)
+            }
+            val p = at(e)
+            drawCircle(c.gold.copy(alpha = 0.3f), radius = head * 2.6f, center = p, blendMode = mode)
+            drawCircle(lerp(c.gold, Color.White, 0.6f), radius = head, center = p)
+        }
+    }
+}
+
+private const val FLY_MS = 640
+private const val STAGGER_MS = 70
 
 /** Staged appearance of a line of the ceremony: fades and rises in between [a] and [b] of [f]. */
 private fun Modifier.reveal(f: () -> Float, a: Float, b: Float): Modifier = graphicsLayer {

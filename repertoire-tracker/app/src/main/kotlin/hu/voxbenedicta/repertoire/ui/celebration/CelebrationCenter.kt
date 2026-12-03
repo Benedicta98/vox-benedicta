@@ -10,8 +10,18 @@ import java.util.concurrent.atomic.AtomicLong
 sealed interface Celebration {
     val id: Long
 
-    /** Small floating "+XP" feedback. */
-    data class XpGain(override val id: Long, val xp: Int) : Celebration
+    /**
+     * Small floating "+XP" ribbon: the XP, the level bar moving from [levelFrom] to
+     * [levelTo] (fractions of the current level, or -1 when unknown) and the piece's
+     * small constellation whose stars gain light.
+     */
+    data class XpGain(
+        override val id: Long,
+        val xp: Int,
+        val levelFrom: Float = -1f,
+        val levelTo: Float = -1f,
+        val glint: PieceGlint? = null,
+    ) : Celebration
 
     data class LevelUp(override val id: Long, val level: Int) : Celebration
 
@@ -40,7 +50,17 @@ class CelebrationCenter {
 
     fun onChange(result: ChangeResult) {
         if (deferred) return
-        if (result.xpGained > 0) _events.tryEmit(Celebration.XpGain(ids.incrementAndGet(), result.xpGained))
+        if (result.xpGained > 0) {
+            val sameLevel = result.levelAfter.level == result.levelBefore.level
+            _events.tryEmit(
+                Celebration.XpGain(
+                    ids.incrementAndGet(), result.xpGained,
+                    levelFrom = if (sameLevel) result.levelBefore.fraction else 0f,
+                    levelTo = if (sameLevel) result.levelAfter.fraction else 1f,
+                    glint = PieceGlint.of(result),
+                ),
+            )
+        }
         // When several thresholds are crossed at once only the highest one gets the spotlight.
         result.newPieceMilestones.maxOrNull()?.let {
             _events.tryEmit(

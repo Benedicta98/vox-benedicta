@@ -316,11 +316,11 @@ fun InterleaveRunScreen(navigator: Navigator) {
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (block.kind == BlockKind.LEARN) {
-                        GhostButton(stringResource(R.string.state_learning), onClick = { haptics.tick(); vm.raise(piece.id, BarState.LEARNING) }, icon = RtIcons.Hourglass, color = c.stateLearning, modifier = Modifier.weight(1f))
-                        GlowButton(stringResource(R.string.state_learned), onClick = { haptics.confirm(); vm.raise(piece.id, BarState.LEARNED) }, icon = RtIcons.Check, modifier = Modifier.weight(1f))
+                        GhostButton(stringResource(R.string.state_learning), onClick = { vm.raise(piece.id, BarState.LEARNING) }, icon = RtIcons.Hourglass, color = c.stateLearning, modifier = Modifier.weight(1f))
+                        GlowButton(stringResource(R.string.state_learned), onClick = { vm.raise(piece.id, BarState.LEARNED) }, icon = RtIcons.Check, modifier = Modifier.weight(1f))
                     } else {
                         GhostButton(stringResource(R.string.review_ok), onClick = { vm.reviewOk(block, false) }, icon = RtIcons.Check, modifier = Modifier.weight(1f))
-                        GlowButton(stringResource(R.string.review_stable), onClick = { haptics.confirm(); vm.reviewOk(block, true) }, icon = Icons.Rounded.Shield, color = c.stateStable, modifier = Modifier.weight(1f))
+                        GlowButton(stringResource(R.string.review_stable), onClick = { vm.reviewOk(block, true) }, icon = Icons.Rounded.Shield, color = c.stateStable, modifier = Modifier.weight(1f))
                     }
                 }
             }
