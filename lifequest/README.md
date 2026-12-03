@@ -37,7 +37,7 @@ játékká: tíz feloldható világ, öt új élet-birodalom, regeneráció mint
 ## Telepítés
 
 A telepíthető APK: [`dist/LifeQuest-3.0.0.apk`](dist/LifeQuest-3.0.0.apk) (Android 8.0+,
-kb. 2,6 MB). Az 1.0 vagy 2.0 fölé telepíthető: minden küldetés, előzmény, trófea és
+kb. 2,4 MB). Az 1.0 vagy 2.0 fölé telepíthető: minden küldetés, előzmény, trófea és
 beállítás megmarad (biztonságos adatbázis-migráció 1 → 2 → 3; a korábbi témák a hozzájuk
 illő új világra váltanak). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen forrásból” történő
 telepítést. Fiók, internet és előfizetés nem kell; minden adat a készüléken marad.
