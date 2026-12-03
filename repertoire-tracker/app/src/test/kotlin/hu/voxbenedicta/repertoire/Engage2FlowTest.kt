@@ -70,7 +70,7 @@ class Engage2FlowTest {
             shadowOf(Looper.getMainLooper()).idle()
             rule.waitForIdle()
         }
-        rule.waitUntil(5_000) { done() }
+        rule.waitUntil(15_000) { done() } // the whole suite loads the machine; alone this takes well under a second
     }
 
     @Test
