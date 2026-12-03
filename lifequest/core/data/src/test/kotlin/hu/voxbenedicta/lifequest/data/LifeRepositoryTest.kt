@@ -298,4 +298,16 @@ class RestartTest {
         assertNull(f.state.value)
         env.db.close()
     }
+
+    @Test
+    fun aRealmIsAddedOnceWithItsSubskills() = runBlocking {
+        val repo = env.repo
+        val id = repo.addRealm(hu.voxbenedicta.lifequest.domain.model.BranchTemplate.FINANCES, names)
+        val again = repo.addRealm(hu.voxbenedicta.lifequest.domain.model.BranchTemplate.FINANCES, names)
+        assertEquals(id, again)
+        val b = repo.allBranches().single { it.id == id }
+        assertEquals(hu.voxbenedicta.lifequest.domain.model.BranchTemplate.FINANCES, b.template)
+        assertEquals("wallet", b.iconKey)
+        assertEquals(4, repo.subskills.first().count { it.branchId == id })
+    }
 }

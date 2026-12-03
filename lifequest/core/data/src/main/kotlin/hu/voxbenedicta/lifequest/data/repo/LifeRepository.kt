@@ -162,6 +162,20 @@ class LifeRepository(
         }
     }
 
+    /**
+     * 3.0: adds a realm from its template (with its sub-skills). Returns the existing branch's id
+     * if a live realm of that template is already there — realms are never duplicated.
+     */
+    suspend fun addRealm(template: hu.voxbenedicta.lifequest.domain.model.BranchTemplate, names: DefaultNames): Long = mutex.withLock {
+        db.withTransaction {
+            branchDao.all().firstOrNull { it.template == template.name && !it.archived }?.let { return@withTransaction it.id }
+            val d = DefaultContent.ALL_REALMS.first { it.template == template }
+            val id = branchDao.insert(SkillBranch(name = names.branch(template), iconKey = d.iconKey, hue = d.hue, template = template, sortOrder = branchDao.maxSort() + 1, createdAt = time.now()).toEntity())
+            d.subskills.forEachIndexed { j, key -> branchDao.insertSub(SubSkill(branchId = id, name = names.subskill(key), templateKey = key, sortOrder = j).toEntity()) }
+            id
+        }
+    }
+
     // ---- Branches & sub-skills ---------------------------------------------------------
 
     suspend fun allBranches(): List<SkillBranch> = branchDao.all().map { it.toDomain() }

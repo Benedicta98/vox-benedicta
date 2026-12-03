@@ -59,6 +59,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import hu.voxbenedicta.lifequest.ui.theme.nameRes
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -116,7 +118,7 @@ fun SkillsScreen(navigator: Navigator) {
     val archived = state.branches.filter { it.archived }
 
     LazyVerticalGrid(
-        GridCells.Adaptive(160.dp), Modifier.fillMaxSize(),
+        GridCells.Adaptive(160.dp), Modifier.fillMaxSize().testTag("skills_grid"),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -137,7 +139,11 @@ fun SkillsScreen(navigator: Navigator) {
                 })
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
-            GhostButton(stringResource(R.string.new_branch), onClick = { editing = SkillBranch(name = "", iconKey = "star", hue = BRANCH_HUES.random()) }, icon = Icons.Rounded.Add, modifier = Modifier.fillMaxWidth())
+            // A lazy grid item stacks its children like a Box: keep the button and the realms in a column.
+            Column {
+                GhostButton(stringResource(R.string.new_branch), onClick = { editing = SkillBranch(name = "", iconKey = "star", hue = BRANCH_HUES.random()) }, icon = Icons.Rounded.Add, modifier = Modifier.fillMaxWidth())
+                RealmSuggestions(state.branches)
+            }
         }
         if (archived.isNotEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) { Text(stringResource(R.string.archived).uppercase(), style = EyebrowStyle, color = c.textTertiary) }
@@ -378,6 +384,37 @@ private fun BranchMilestones(level: Int, col: Color) {
                     Box(Modifier.size(30.dp).clip(CircleShape).background(if (done) col else c.surfaceHighest).border(1.dp, if (done) Color.White.copy(alpha = 0.6f) else c.outline, CircleShape), contentAlignment = Alignment.Center) {
                         Text("$s", style = MaterialTheme.typography.labelSmall, color = if (done) Color.White else c.textTertiary)
                     }
+                }
+            }
+        }
+    }
+}
+
+/** 3.0: realms the life does not have yet — one tap adds a realm with its sub-skills. */
+@Composable
+private fun RealmSuggestions(branches: List<SkillBranch>) {
+    val c = Rt.colors
+    val container = hu.voxbenedicta.lifequest.LocalAppContainer.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val have = branches.filter { !it.archived }.mapNotNull { it.template }.toSet()
+    val missing = hu.voxbenedicta.lifequest.domain.defaults.DefaultContent.ALL_REALMS.filter { it.template !in have }
+    if (missing.isEmpty()) return
+    hu.voxbenedicta.lifequest.ui.components.RelicPanel(Modifier.fillMaxWidth().padding(top = 12.dp).testTag("realm_suggestions")) {
+        hu.voxbenedicta.lifequest.ui.components.EyebrowLine(stringResource(R.string.realms_title))
+        Spacer(Modifier.height(4.dp))
+        Text(stringResource(R.string.realms_text), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+        Spacer(Modifier.height(10.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            missing.forEach { d ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    HexBadge(IconCatalog.of(d.iconKey), c.branchColor(d.hue), size = 38.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(stringResource(d.template.nameRes), color = c.textPrimary, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                    GhostButton(
+                        stringResource(R.string.realms_add), compact = true,
+                        onClick = { scope.launch { container.repo.addRealm(d.template, container.defaultNames) } },
+                        modifier = Modifier.testTag("add_realm_${d.template.name.lowercase()}"),
+                    )
                 }
             }
         }

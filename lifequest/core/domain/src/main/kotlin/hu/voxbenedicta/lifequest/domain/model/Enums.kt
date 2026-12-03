@@ -24,7 +24,11 @@ enum class DailyState { LOW, NORMAL, HIGH, CREATIVE, REST, CUSTOM }
 enum class FrequencyType { FLEXIBLE, DAILY, TIMES_PER_WEEK, WEEKDAYS, EVERY_N_DAYS }
 
 /** Built-in life areas; custom branches have no template. Used for colors, icons and mood matching. */
-enum class BranchTemplate { PHYSICAL, MUSIC, CREATIVITY, KNOWLEDGE, TECHNOLOGY, RELATIONSHIPS, ENVIRONMENT, REGENERATION }
+enum class BranchTemplate {
+    PHYSICAL, MUSIC, CREATIVITY, KNOWLEDGE, TECHNOLOGY, RELATIONSHIPS, ENVIRONMENT, REGENERATION,
+    // 3.0: further realms of a whole life (offered, never forced).
+    CAREER, FINANCES, MIND, EVERYDAY, EXPLORATION,
+}
 
 inline fun <reified E : Enum<E>> parseEnum(value: String?, default: E): E =
     enumValues<E>().firstOrNull { it.name == value } ?: default

@@ -26,6 +26,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.testTag
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -112,7 +114,17 @@ fun WhatNowSheet(state: LifeState, onDismiss: () -> Unit, navigator: Navigator) 
             if (recs.isEmpty()) {
                 Text(stringResource(R.string.what_now_empty), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
             }
-            recs.forEach { r ->
+            // 3.0: in the evening, rest comes first.
+            val hour = LocalTime.now().hour
+            if (hu.voxbenedicta.lifequest.domain.regen.Regeneration.isEvening(hour)) {
+                LayeredCard(Modifier.fillMaxWidth().testTag("what_now_evening"), accent = c.violet, contentPadding = PaddingValues(14.dp), onClick = { onDismiss(); navigator.evening() }) {
+                    Text(stringResource(R.string.evening_card_title), style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
+                    Text(stringResource(R.string.evening_card_text), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                }
+            }
+            // One clear next step at a time (less to decide); "something else" shows the next one.
+            var pick by remember(recs) { mutableStateOf(0) }
+            recs.getOrNull(pick % recs.size.coerceAtLeast(1))?.let { listOf(it) }.orEmpty().forEach { r ->
                 val b = r.quest.branchId?.let { state.branchById[it] }
                 val col = b?.let { c.branchColor(it.hue) } ?: c.gold
                 LayeredCard(Modifier.fillMaxWidth(), accent = col, contentPadding = PaddingValues(14.dp)) {
@@ -139,6 +151,11 @@ fun WhatNowSheet(state: LifeState, onDismiss: () -> Unit, navigator: Navigator) 
                         }, icon = Icons.Rounded.PlayArrow, compact = true, modifier = Modifier.weight(1f))
                         GlowButton(stringResource(R.string.action_done), onClick = { completer.complete(r.quest.id, r.tier, origin = hu.voxbenedicta.lifequest.domain.engage.SessionOrigin.RECOMMENDATION); onDismiss() }, compact = true, modifier = Modifier.weight(1f))
                     }
+                }
+            }
+            if (recs.size > 1) {
+                TextButton(onClick = { pick++ }, modifier = Modifier.testTag("what_now_other")) {
+                    Text(stringResource(R.string.what_now_other, (pick % recs.size) + 1, recs.size), color = c.gold)
                 }
             }
         }

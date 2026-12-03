@@ -17,6 +17,21 @@ object DefaultContent {
         BranchDefault(BranchTemplate.REGENERATION, "spa", 172f, listOf("rest", "sleep", "relaxation", "free_time")),
     )
 
+    /**
+     * 3.0: further realms a life can grow — offered in the skill trees, added only on request,
+     * so a new world is never cluttered.
+     */
+    val EXTRA_REALMS = listOf(
+        BranchDefault(BranchTemplate.CAREER, "target", 222f, listOf("deep_work", "professional_skills", "networking", "career_steps")),
+        BranchDefault(BranchTemplate.FINANCES, "wallet", 110f, listOf("budget", "saving", "money_knowledge", "financial_planning")),
+        BranchDefault(BranchTemplate.MIND, "mind", 248f, listOf("meditation", "journaling", "gratitude", "calm")),
+        BranchDefault(BranchTemplate.EVERYDAY, "sun", 28f, listOf("morning_routine", "self_care", "meals", "hydration")),
+        BranchDefault(BranchTemplate.EXPLORATION, "explore", 72f, listOf("travel", "new_places", "nature", "culture")),
+    )
+
+    /** Every realm template with its defaults (the eight originals first). */
+    val ALL_REALMS: List<BranchDefault> get() = BRANCHES + EXTRA_REALMS
+
     /** Sub-skill that Repertoire Tracker activity is credited to. */
     const val REPERTOIRE_SUBSKILL = "repertoire"
 }

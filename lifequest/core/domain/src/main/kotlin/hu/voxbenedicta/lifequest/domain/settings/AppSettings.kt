@@ -89,6 +89,10 @@ data class AppSettings(
     val parallaxEnabled: Boolean = true,
     /** Switch to the calm visuals automatically while the battery saver is on. */
     val reduceOnBatterySaver: Boolean = true,
+    // ---- 3.0: regeneration ----
+    /** The quest chosen in the evening as tomorrow's first step, and the day it is meant for. */
+    val tomorrowQuestId: Long? = null,
+    val tomorrowDay: Long? = null,
 ) {
     companion object {
         val TEXT_SCALES = listOf(1f, 1.15f, 1.3f)

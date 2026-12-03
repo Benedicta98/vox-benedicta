@@ -914,7 +914,9 @@ private fun skyPalace(p: Painter): SceneArt {
     val (w, h, d) = Triple(p.w, p.h, p.d)
     val a = p.a
     val cloud = if (p.dark) lerp(p.world.nebula[2], Color.White, 0.25f) else Color.White
-    val rock = if (p.dark) lerp(p.sil, p.world.nebula[1], 0.25f) else lerp(p.sil, Color.White, 0.4f)
+    // Islands lit by the dawn from above: a warm rim on a stone that stands out from the sky.
+    val rock = if (p.dark) lerp(p.world.nebula[1], Color(0xFF2A2340), 0.45f) else lerp(p.sil, Color.White, 0.4f)
+    val rim = lerp(p.light, Color.White, 0.25f)
     fun island(cx: Float, top: Float, rw: Float): Path = Path().apply {
         moveTo(cx - rw, top)
         quadraticTo(cx, top - rw * 0.12f, cx + rw, top)
@@ -934,10 +936,14 @@ private fun skyPalace(p: Painter): SceneArt {
     val puffs = List(14) { Triple(w * (it / 13f), h * (0.84f + p.rnd.nextFloat() * 0.06f), w * (0.08f + p.rnd.nextFloat() * 0.08f)) }
     val planes = ArrayList<StaticPlane>()
     planes += StaticPlane(0.015f, 0.03f) {
-        small.forEach { (cx, top, rw) -> drawPath(island(cx, top, rw), rock.copy(alpha = 0.8f * a)) }
+        small.forEach { (cx, top, rw) ->
+            drawPath(island(cx, top, rw), rock.copy(alpha = 0.9f * a))
+            drawLine(rim.copy(alpha = 0.55f * a), Offset(cx - rw, top), Offset(cx + rw, top), strokeWidth = 2.2f * d, cap = StrokeCap.Round)
+        }
     }
     planes += StaticPlane(0.035f, 0.05f) {
-        drawPath(island(main.first, main.second, main.third), rock.copy(alpha = 0.95f * a))
+        drawPath(island(main.first, main.second, main.third), rock.copy(alpha = 0.97f * a))
+        drawLine(rim.copy(alpha = 0.6f * a), Offset(main.first - main.third, main.second), Offset(main.first + main.third, main.second), strokeWidth = 2.6f * d, cap = StrokeCap.Round)
         drawRect(p.sil.copy(alpha = 0.95f * a), hall.topLeft, hall.size)
         palace.forEach { drawPath(it, p.sil.copy(alpha = 0.95f * a)) }
         for (i in 0 until 7) {

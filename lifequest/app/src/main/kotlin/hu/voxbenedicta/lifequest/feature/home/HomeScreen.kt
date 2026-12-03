@@ -136,6 +136,7 @@ fun HomeScreen(navigator: Navigator) {
 
     LazyColumn(Modifier.fillMaxSize().testTag("home_list"), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { CharacterHeader(state, onProfile = navigator::profile, onSettings = navigator::settings) }
+        item(key = "rest") { hu.voxbenedicta.lifequest.feature.regen.RestCard(navigator, Modifier.padding(horizontal = 16.dp)) }
         if (state.loaded && state.quests.isNotEmpty()) {
             item { DayPrompt(todayDay, dayCtx.minutes.takeIf { dayCtx.epochDay == todayDay }, onMinutes = container::setMinutes, modifier = Modifier.padding(horizontal = 16.dp)) }
         }

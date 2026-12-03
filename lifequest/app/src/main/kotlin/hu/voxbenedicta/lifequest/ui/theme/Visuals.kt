@@ -32,6 +32,8 @@ import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.LocalFlorist
 import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.MusicNote
@@ -91,6 +93,7 @@ object IconCatalog {
         "camera" to Icons.Rounded.PhotoCamera, "flag" to Icons.Rounded.Flag, "star" to Icons.Rounded.Star,
         "trophy" to Icons.Rounded.EmojiEvents, "rocket" to Icons.Rounded.RocketLaunch, "explore" to Icons.Rounded.Explore,
         "map" to Icons.Rounded.Map, "target" to Icons.Rounded.TrackChanges, "timer" to Icons.Rounded.Timer,
+        "wallet" to Icons.Rounded.AccountBalanceWallet, "sun" to Icons.Rounded.WbSunny, "moon" to Icons.Rounded.Bedtime,
     )
 
     fun of(key: String?): ImageVector = icons[key] ?: Icons.Rounded.Star
@@ -230,6 +233,11 @@ val BranchTemplate.nameRes: Int
         BranchTemplate.RELATIONSHIPS -> R.string.branch_relationships
         BranchTemplate.ENVIRONMENT -> R.string.branch_environment
         BranchTemplate.REGENERATION -> R.string.branch_regeneration
+        BranchTemplate.CAREER -> R.string.branch_career
+        BranchTemplate.FINANCES -> R.string.branch_finances
+        BranchTemplate.MIND -> R.string.branch_mind
+        BranchTemplate.EVERYDAY -> R.string.branch_everyday
+        BranchTemplate.EXPLORATION -> R.string.branch_exploration
     }
 
 /** Sub-skill template key → string resource. */
@@ -246,5 +254,12 @@ fun subskillNameRes(key: String): Int? = when (key) {
     "community" -> R.string.sub_community; "tidying" -> R.string.sub_tidying; "cleaning" -> R.string.sub_cleaning
     "errands" -> R.string.sub_errands; "surroundings" -> R.string.sub_surroundings; "rest" -> R.string.sub_rest
     "sleep" -> R.string.sub_sleep; "relaxation" -> R.string.sub_relaxation; "free_time" -> R.string.sub_free_time
+    "deep_work" -> R.string.sub_deep_work; "professional_skills" -> R.string.sub_professional_skills; "networking" -> R.string.sub_networking
+    "career_steps" -> R.string.sub_career_steps; "budget" -> R.string.sub_budget; "saving" -> R.string.sub_saving
+    "money_knowledge" -> R.string.sub_money_knowledge; "financial_planning" -> R.string.sub_financial_planning; "meditation" -> R.string.sub_meditation
+    "journaling" -> R.string.sub_journaling; "gratitude" -> R.string.sub_gratitude; "calm" -> R.string.sub_calm
+    "morning_routine" -> R.string.sub_morning_routine; "self_care" -> R.string.sub_self_care; "meals" -> R.string.sub_meals
+    "hydration" -> R.string.sub_hydration; "travel" -> R.string.sub_travel; "new_places" -> R.string.sub_new_places
+    "nature" -> R.string.sub_nature; "culture" -> R.string.sub_culture
     else -> null
 }
