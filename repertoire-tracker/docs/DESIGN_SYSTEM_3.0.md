@@ -228,3 +228,32 @@ fő fülek között áttűnés; CALM-ban 140 ms-os áttűnés, kikapcsolt animá
    adatbetöltés után valós idő pumpálása (`Thread.sleep` + `shadowOf(mainLooper).idle()`).
 6. Kontraszt ≥ 4,5:1 minden világban sötét és világos módban; érintési célpont ≥ 48 dp.
 7. Teljesítmény: nincs allokáció rajzolás közben, drága raszter háttérszálon és gyorsítótárban.
+
+---
+
+## 16. 4.0 — gyakorlás és intelligencia (implementációs szabályok)
+
+| Terület | Domain (tiszta Kotlin, tesztelt) | Adat / UI |
+|---|---|---|
+| Láncolás | `practice/Chaining.kt`: `ChainPlanner.plan / effect / consolidation` | `feature/chain/ChainPracticeScreen.kt`, route `chain/{id}?from=&to=` |
+| Visszatérési pont | `insight/Progressions.kt`: `ReturnPoints.of` | `InsightRepository.quickStart`, `feature/home/QuickStart.kt` |
+| Célok | `Goals.status` | `AppSettings.dailyGoalMinutes / weeklyGoalDays`, Beállítások → Célok |
+| Rekordok, összefoglalók | `Records`, `PeriodSummaries` | `feature/chronicle/ChronicleScreen.kt`, jutalom: `AppContainer.newRecords` |
+| Asszisztens | `insight/Coach.kt`: `PracticeCoach.analyze` | `feature/coach/CoachScreen.kt` |
+| Megosztás | – | `util/ShareImages.kt` (`ShareFormat`: 1080×1080 / 1350 / 1920) |
+
+Szabályok, amelyeket új funkciónál is tartani kell:
+1. **Haladás csak valódi eseményből.** A láncolás kizárólag teljesített lépés után ír
+   (`ProgressCommand.RaiseBarsTo / SetTransitions`, csak emel), és stabil szintet csak a
+   `Consolidation` (korábbi napon elért szint) enged. Ugyanaz a nap sosem stabilizál.
+2. **Minden megfigyelés bizonyítékkal.** Az `Insight.evidence` a felhasználónak megjelenített
+   számokat tartalmazza; a küszöbök a `PracticeCoach` konstansai. Kevés adatnál nincs insight
+   (`habits == null`, nincs `PACE_UP`), nem pedig becslés.
+3. **Nincs büntetés.** Cél, rekord és összefoglaló csak gyűlik vagy javul; a nem teljesített
+   cél egyszerűen nem „teljesült”. Visszaeső teljesítményt nem jelzünk negatívan.
+4. **Magyar szövegben nincs névelő szám előtt** („a 73.” / „az 5.” nem dönthető el
+   fordításkor) – a kulcsok úgy vannak megfogalmazva, hogy nem kell.
+5. **Stringkulcs csak kisbetűs lehet** (a `tools/strings` kódszkennere `[a-z0-9_]` kulcsokat
+   ismer fel).
+6. **Sűrű csillagképek**: csillagméret és fény a szomszédos csillagok képernyőn mért
+   távolságához igazodik (univerzum: `UniverseRenderer` LOD, megosztás: `ShareImages`).

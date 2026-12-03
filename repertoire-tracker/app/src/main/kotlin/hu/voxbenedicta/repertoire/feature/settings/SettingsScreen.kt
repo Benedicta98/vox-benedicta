@@ -195,6 +195,24 @@ fun SettingsScreen(navigator: Navigator) {
                 SettingToggle(stringResource(R.string.setting_bridging), stringResource(R.string.setting_bridging_sub), settings.bridgingEnabled) { v -> update { it.copy(bridgingEnabled = v) } }
             }
 
+            Section(stringResource(R.string.goals_title), c.gold, Modifier.testTag("section_goals")) {
+                Text(stringResource(R.string.goals_daily), style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RtChip(stringResource(R.string.goals_off), settings.dailyGoalMinutes == null, { update { it.copy(dailyGoalMinutes = null) } })
+                    listOf(10, 15, 20, 30, 45, 60).forEach { m ->
+                        RtChip(stringResource(R.string.goals_minutes_option, m), settings.dailyGoalMinutes == m, { update { it.copy(dailyGoalMinutes = m) } })
+                    }
+                }
+                Text(stringResource(R.string.goals_weekly), style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RtChip(stringResource(R.string.goals_off), settings.weeklyGoalDays == null, { update { it.copy(weeklyGoalDays = null) } })
+                    (2..7).forEach { d ->
+                        RtChip(stringResource(R.string.goals_days_option, d), settings.weeklyGoalDays == d, { update { it.copy(weeklyGoalDays = d) } })
+                    }
+                }
+                Text(stringResource(R.string.goals_note), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+            }
+
             Section(stringResource(R.string.settings_practice), c.violet) {
                 SettingToggle(stringResource(R.string.setting_auto_timer), stringResource(R.string.setting_auto_timer_sub), settings.autoStartTimer) { v -> update { it.copy(autoStartTimer = v) } }
                 SettingToggle(stringResource(R.string.setting_left_handed), stringResource(R.string.setting_left_handed_sub), settings.leftHanded) { v -> update { it.copy(leftHanded = v) } }

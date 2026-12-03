@@ -206,6 +206,7 @@ private fun RewardSummary(
         item { RewardHeader(r, canReplay, onReplay) }
         item { XpAndLevel(r) }
         item { RewardTiles(r) }
+        item(key = "records") { NewRecordsPanel() }
         if (main != null && mainPiece != null && (main.newlyLearnedBars.isNotEmpty() || main.newStableTransitions > 0 || main.learnedAfter != main.learnedBefore || main.stableAfter != main.stableBefore)) {
             item(key = "constellation") { ConstellationPanel(mainPiece, main, bridging) }
         }
@@ -556,3 +557,28 @@ private fun RestView(onHome: () -> Unit) {
 @Composable
 internal fun rewardTime(seconds: Long): String =
     if (seconds < 60) stringResource(R.string.under_a_minute) else formatDuration(seconds)
+
+/** Personal records this session broke — real numbers only, nothing when none fell. */
+@Composable
+private fun NewRecordsPanel() {
+    val c = Rt.colors
+    val container = hu.voxbenedicta.repertoire.LocalAppContainer.current
+    val records by container.newRecords.collectAsStateWithLifecycle()
+    if (records.isEmpty()) return
+    hu.voxbenedicta.repertoire.ui.components.RelicPanel(Modifier.fillMaxWidth().testTag("reward_records"), accent = c.gold, emphasis = 1.6f) {
+        hu.voxbenedicta.repertoire.ui.components.EyebrowLine(stringResource(R.string.rec_new))
+        Spacer(Modifier.height(8.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            records.forEach { rec ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    hu.voxbenedicta.repertoire.ui.components.MedallionIcon(hu.voxbenedicta.repertoire.ui.cosmos.RtIcons.Crest, c.gold, size = 34.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(hu.voxbenedicta.repertoire.feature.chronicle.recordLabel(rec.kind), color = c.textSecondary, fontSize = 13.sp)
+                        Text(hu.voxbenedicta.repertoire.feature.chronicle.recordValue(rec), color = c.gold, fontSize = 18.sp)
+                    }
+                }
+            }
+        }
+    }
+}

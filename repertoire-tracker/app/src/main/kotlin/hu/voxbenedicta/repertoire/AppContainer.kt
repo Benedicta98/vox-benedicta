@@ -162,12 +162,17 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
         sessions.start(pieceId, mode, origin = o, focusRange = range)
     }
 
+    /** Personal records broken by the last finished session (shown on the reward screen). */
+    val newRecords = MutableStateFlow<List<hu.voxbenedicta.repertoire.domain.insight.PersonalRecord>>(emptyList())
+
     suspend fun finishSession(discard: Boolean = false): SessionReport? {
+        val recordsBefore = if (discard) emptyList() else insights.records()
         val summary = sessions.stop(discard) ?: return null
         celebrations.deferred = false
         if (!summary.saved) return null
         val newAchievements = engage.evaluateAfterSession(summary)
         val report = engage.buildReport(summary, summary.mode, newAchievements)
+        newRecords.value = hu.voxbenedicta.repertoire.domain.insight.Records.improved(recordsBefore, insights.records())
         pendingReport.value = report
         return report
     }

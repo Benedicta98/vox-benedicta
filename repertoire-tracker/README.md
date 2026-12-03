@@ -1,9 +1,12 @@
-# Repertoire Tracker 3.0
+# Repertoire Tracker 4.0
 
 Natív Android-alkalmazás hangszeres zenészeknek: a repertoár tanulását **ütemről ütemre**
 követi. A 3.0-ban a haladás egy **élő zenei univerzummá** válik: minden mű egy csillagkép,
 a megtanult ütemek csillagként gyúlnak ki, a stabil átkötések fényhidak, a teljesített művek
-kozmikus aurát kapnak. A 3.0 két nagy újdonsága az **„Astral Resonance” vizuális élmény**
+kozmikus aurát kapnak. A 4.0 a **gyakorlást** teszi a középpontba: vezetett anticipációs láncolás, egy koppintásos
+folytatás a visszatérési pontról, szelíd napi és heti célok, magyarázható gyakorlási
+asszisztens, személyes rekordok, havi és éves krónika, valamint közösségi formátumú
+megosztható képek. A 3.0 két nagy újdonsága az **„Astral Resonance” vizuális élmény**
 (hét feloldható világ, legendás műalkotás-kártyák, filmszerű jutalomceremónia, nyugodt Flow)
 és a **Zenei felfedezés**: egy 222 művet tartalmazó, az IMSLP-n ellenőrzött katalógus
 tanuló, indokló ajánlómotorral és opcionális élő IMSLP-kereséssel.
@@ -31,10 +34,10 @@ tanuló, indokló ajánlómotorral és opcionális élő IMSLP-kereséssel.
 
 ## Telepítés
 
-A telepíthető APK: [`dist/RepertoireTracker-3.0.0.apk`](dist/RepertoireTracker-3.0.0.apk)
+A telepíthető APK: [`dist/RepertoireTracker-4.0.0.apk`](dist/RepertoireTracker-4.0.0.apk)
 (Android 8.0+, kb. 2,7 MB). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen
 forrásból” történő telepítést. Regisztráció és fizetős szolgáltatás nem kell.
-Az 1.0 vagy 2.0 fölé telepítve frissítésként települ: az adatbázis biztonságos migrációval
+Az 1.0, 2.0 vagy 3.0 fölé telepítve frissítésként települ: az adatbázis biztonságos migrációval
 (1 → 2 → 3) megőrzi az összes művet, előzményt, időt, naplót és trófeát; a régi témák a
 hozzájuk illő új világra váltanak.
 
@@ -47,6 +50,66 @@ Az első indításkor a **„Minta repertoár betöltése”** gomb egy orgonare
 (Bach, Franck, Duruflé, Vierne, Widor és mások) hónapnyi előzménnyel, hogy minden képernyő
 kipróbálható legyen. A saját adatok bevitele előtt a Beállítások → Adatok → „Minden adat
 törlése” gombbal eltávolítható (előtte automatikus pillanatkép készül).
+
+## Újdonságok a 4.0-ban – a gyakorlás az élmény közepén
+
+| Láncolás: két hang | Előrevételezés | Folytatás és célok | Asszisztens |
+|---|---|---|---|
+| ![](docs/screenshots/v4/chain_two_notes.jpg) | ![](docs/screenshots/v4/chain_anticipation.jpg) | ![](docs/screenshots/v4/home_quick.jpg) | ![](docs/screenshots/v4/coach.jpg) |
+
+| Krónika – év | Rekordok | Megosztás (story) | Csillagkép-megosztás |
+|---|---|---|---|
+| ![](docs/screenshots/v4/chronicle_year.jpg) | ![](docs/screenshots/v4/chronicle_records.jpg) | ![](docs/screenshots/v4/share_story.jpg) | ![](docs/screenshots/v4/share_constellation.jpg) |
+
+**Anticipációs láncolás** – egy szakasz láncszemenként épül fel, a zongora- és orgonapedagógia
+bevált technikáival:
+- *kéthangos átmenet*: csak az ütem utolsó és a következő ütem első hangja, lassan, a végleges
+  ujjrenddel (a célt tempó 60%-ával, ha a mű tempója ismert);
+- *előrevételezés*: az egység és a következő ütem első hangja – a kéz játék közben készül;
+- *átfedő láncszemek*: 1–2, 2–3, 3–4 …, így egyetlen illesztés sem marad gyakorlatlanul;
+- *növekvő lánc*: minden második egység után az eddigi rész megállás nélkül.
+
+A zenész csak két gombot nyom: **Tiszta** vagy **Újra**. A lépés akkor teljesül, ha egymás után
+elég tiszta ismétlés volt (kéthangos lépésnél 5, futásnál 2, egyébként 3); egy „Újra” nullázza
+a sorozatot. A teljesített lépések közvetlenül az ütemtérképre íródnak (ütem → megtanult,
+átmenet → gyakorolt), **stabil pedig csak egy korábbi napon már elért szint tiszta
+ismétléséből lesz** – a konszolidáció tudományos alapelve szerint. A már stabil részeket a
+terv kihagyja, a záró futás mindig marad. Belépés: kezdőlap, Gyakorlás, a mű oldala
+(kijelölt ütemekkel) és az asszisztens javaslatai.
+
+**Folytatás egy koppintással** – a kezdőlap első kártyája a legutóbb épített mű
+*visszatérési pontja*: ha az utoljára gyakorolt szakasz még nem biztos, azt erősíti meg; ha
+igen, a következő ütemeket ajánlja egy már ismert ütemmel előtte (hogy ráláncolódjon); a kész
+mű leggyengébb nyolcütemes ablakát ismétlésre adja. Láncolás vagy Flow, egyetlen koppintással.
+
+**Napi és heti célok** – napi perc és heti gyakorlási nap (állítható vagy kikapcsolható). A
+teljesítések csak gyűlnek; egy kihagyott nap soha nem vesz el semmit, nincs elveszíthető sorozat.
+
+**Gyakorlási asszisztens** – kizárólag a rögzített ütemekből, átmenetekből és gyakorlási
+időből, minden megfigyelés mellett a bizonyítékkal: *elakadás* (14 napon belül ≥ 2 alkalom és
+≥ 20 perc, új megtanult ütem nélkül), *törékeny ütemek* (≥ 2 visszacsúszás 60 napon belül),
+*nehéz átmenetek* (≥ 10 napja gyakorolt vagy visszacsúszott), *következő cél*, *karbantartás*
+(21 nap után, a két leginkább esedékes), *gyorsuló tempó* (csak ha az előző négy hétben is
+volt legalább 8 ütem). Minden javaslat egy koppintással láncolásként indítható. Mellette a 12
+hetes trend és a gyakorlási ritmus (legalább 6 alkalom után). Kevés adat esetén az asszisztens
+nem találgat.
+
+**Krónika** – havi és éves összefoglaló (idő, alkalmak, gyakorlási napok, megtanult és
+stabilizált ütemek, fényhidak, befejezett művek, a legtöbbet gyakorolt művek csillagképe,
+zeneszerzők, legaktívabb nap és napszak, összevetés az előző időszakkal, éves bontás
+hónapokra) és **személyes rekordok** (leghosszabb alkalom, legjobb nap/hét, legtöbb
+gyakorlási nap egy hónapban, leggyorsabban megtanult és leghosszabb megtanult mű). Ha egy
+alkalom rekordot dönt, a jutalomképernyő megmutatja.
+
+**Megosztható képek** – a havi és éves összefoglaló, a rekordok és egy mű csillagképe natívan
+rajzolt képként, három közösségi formátumban (1080×1080, 1080×1350, 1080×1920): a világ
+égboltja és ködje, aranyozott keret, monumentális számok és a mű valódi csillagképe.
+
+**Javítások** – a kezdőlap univerzum-fejléce görgetéskor nem csúszik a következő kártya alá;
+egy új időszak betöltés közben sosem mutatja az előző számait.
+
+Minőségbiztosítási jelentés (pontozás bizonyítékokkal és a fennmaradó korlátokkal):
+[`docs/QA_4.0.md`](docs/QA_4.0.md).
 
 ## Újdonságok a 3.0-ban
 
