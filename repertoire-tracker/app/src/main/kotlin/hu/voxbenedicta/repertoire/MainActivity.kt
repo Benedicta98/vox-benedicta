@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.voxbenedicta.repertoire.navigation.AppRoot
 import hu.voxbenedicta.repertoire.ui.theme.RepertoireTheme
@@ -38,12 +39,39 @@ class MainActivity : ComponentActivity() {
                 }
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
+            val practicing by container.sessions.active.collectAsStateWithLifecycle()
+            LaunchedEffect(settings.soundsEnabled, settings.soundEffects, settings.soundFanfares, settings.soundVolume) {
+                hu.voxbenedicta.repertoire.util.SoundFx.configure(settings.soundsEnabled, settings.soundEffects, settings.soundFanfares, settings.soundVolume)
+            }
+            LaunchedEffect(settings.soundsEnabled, settings.ambientSound, settings.themeKey, settings.soundVolume) {
+                hu.voxbenedicta.repertoire.util.Ambience.configure(settings.soundsEnabled && settings.ambientSound, settings.themeKey, settings.soundVolume)
+            }
+            LaunchedEffect(practicing != null) { hu.voxbenedicta.repertoire.util.Ambience.setPracticing(practicing != null) }
             RepertoireTheme(settings) {
+                val fx = hu.voxbenedicta.repertoire.ui.theme.Rt.fx
+                LaunchedEffect(fx.highRefresh, fx.lowRefresh) {
+                    runCatching { hu.voxbenedicta.repertoire.util.perf.RefreshRate.apply(this@MainActivity, fx.highRefresh, fx.lowRefresh) }
+                }
                 CompositionLocalProvider(LocalAppContainer provides container) {
-                    AppRoot()
+                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
+                        AppRoot()
+                        if (settings.perfOverlay) {
+                            hu.voxbenedicta.repertoire.util.perf.PerfHud(this@MainActivity, androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.TopEnd))
+                        }
+                    }
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        hu.voxbenedicta.repertoire.util.Ambience.setForeground(true)
+    }
+
+    override fun onStop() {
+        hu.voxbenedicta.repertoire.util.Ambience.setForeground(false)
+        super.onStop()
     }
 
     override fun onNewIntent(intent: android.content.Intent) {

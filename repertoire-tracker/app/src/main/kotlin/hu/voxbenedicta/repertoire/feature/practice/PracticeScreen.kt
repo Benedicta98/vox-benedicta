@@ -81,6 +81,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun PracticeScreen(navigator: Navigator) {
+    hu.voxbenedicta.repertoire.util.SilenceAmbience() // practice is for the music alone
     val c = Rt.colors
     val container = LocalAppContainer.current
     val overview by container.overview.collectAsStateWithLifecycle()

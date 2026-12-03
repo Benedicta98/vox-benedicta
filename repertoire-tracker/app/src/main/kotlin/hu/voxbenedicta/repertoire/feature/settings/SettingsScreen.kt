@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -142,6 +144,14 @@ fun SettingsScreen(navigator: Navigator) {
         ) {
             Section(stringResource(R.string.settings_visual), c.gold, Modifier.testTag("section_visual")) {
                 VisualExperienceContent(settings, ::update, onWorlds = { navigator.worlds() })
+            }
+
+            Section(stringResource(R.string.settings_sound), c.violet, Modifier.testTag("section_sound")) {
+                SoundContent(settings, ::update)
+            }
+
+            Section(stringResource(R.string.settings_performance), c.teal, Modifier.testTag("section_performance")) {
+                PerformanceContent(settings, ::update)
             }
 
             Section(stringResource(R.string.settings_appearance), c.gold) {
@@ -447,11 +457,19 @@ internal fun SettingLabel(text: String) {
 @Composable
 internal fun SettingToggle(title: String, subtitle: String?, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     val c = Rt.colors
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    // The whole row is the switch: a large touch target, read as one control by TalkBack.
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, enabled = enabled, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange)
+            .padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = if (enabled) c.textPrimary else c.textTertiary)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
         }
-        Switch(checked, onChange, enabled = enabled, colors = SwitchDefaults.colors(checkedTrackColor = c.gold, checkedThumbColor = c.onAccent))
+        Spacer(Modifier.width(12.dp))
+        Switch(checked, onCheckedChange = null, enabled = enabled, colors = SwitchDefaults.colors(checkedTrackColor = c.gold, checkedThumbColor = c.onAccent))
     }
 }

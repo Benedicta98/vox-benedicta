@@ -168,7 +168,7 @@ private fun Modifier.reveal(f: () -> Float, a: Float, b: Float): Modifier = grap
 internal fun CelebrationOverlay(e: Celebration, onDismiss: () -> Unit) {
     val c = Rt.colors
     val animations = Rt.prefs.animations
-    val ceremonial = animations && Rt.fx.quality != VisualQuality.CALM
+    val ceremonial = animations && Rt.fx.staging >= hu.voxbenedicta.repertoire.ui.cosmos.Staging.FULL
     val appear = remember(e.id) { Animatable(if (animations) 0f else 1f) }
     val form = remember(e.id) { Animatable(if (ceremonial) 0f else 1f) }
     LaunchedEffect(e.id) {

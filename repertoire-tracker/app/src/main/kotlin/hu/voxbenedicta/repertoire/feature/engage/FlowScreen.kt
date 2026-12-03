@@ -137,6 +137,7 @@ private fun Piece.levelSum(): Int =
  */
 @Composable
 fun FlowScreen(pieceId: Long, initialRange: IntRange?, origin: SessionOrigin, navigator: Navigator) {
+    hu.voxbenedicta.repertoire.util.SilenceAmbience() // practice is for the music alone
     CompositionLocalProvider(LocalRtColors provides Rt.world.dark) {
         FlowSanctum(pieceId, initialRange, origin, navigator)
     }
@@ -235,7 +236,7 @@ private fun FlowBackdrop(level: Float) {
     val fx = Rt.fx
     val clock = LocalCosmicClock.current
     val glow = animateFloatAsState(level, if (Rt.prefs.animations) tween(2600, easing = FastOutSlowInEasing) else snap(), label = "flowLight")
-    val motes = fx.motion && fx.quality == VisualQuality.CINEMATIC && fx.particles > 0
+    val motes = fx.motion && fx.detail >= 3 && fx.particles > 0
     Spacer(
         Modifier.fillMaxSize().drawWithCache {
             val w = size.width

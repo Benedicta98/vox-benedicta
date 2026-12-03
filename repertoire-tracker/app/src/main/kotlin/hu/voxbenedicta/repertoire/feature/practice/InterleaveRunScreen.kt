@@ -168,6 +168,7 @@ class InterleaveRunViewModel(private val container: AppContainer) : ViewModel() 
 
 @Composable
 fun InterleaveRunScreen(navigator: Navigator) {
+    hu.voxbenedicta.repertoire.util.SilenceAmbience() // practice is for the music alone
     val c = Rt.colors
     val container = LocalAppContainer.current
     val vm = rtViewModel { InterleaveRunViewModel(it) }

@@ -95,6 +95,7 @@ import kotlin.math.sin
  */
 @Composable
 fun ChainPracticeScreen(pieceId: Long, initialRange: IntRange?, navigator: Navigator) {
+    hu.voxbenedicta.repertoire.util.SilenceAmbience() // practice is for the music alone
     CompositionLocalProvider(LocalRtColors provides Rt.world.dark) {
         ChainSanctum(pieceId, initialRange, navigator)
     }

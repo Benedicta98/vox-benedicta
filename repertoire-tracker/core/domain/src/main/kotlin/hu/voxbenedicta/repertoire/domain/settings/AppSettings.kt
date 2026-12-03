@@ -12,8 +12,18 @@ enum class MapLayout { ROWS, SNAKE }
 
 enum class TileSize(val dp: Int) { SMALL(26), MEDIUM(34), LARGE(46) }
 
-/** Intensity of the visual effects (backgrounds, particles, light, card shimmer). */
-enum class VisualQuality { CINEMATIC, BALANCED, CALM }
+/**
+ * Graphics profile, from the lightest to the richest. [CALM] is the "Eco" profile (the stored
+ * name is kept so settings saved by 3.0/4.0 keep their meaning).
+ */
+enum class VisualQuality {
+    CALM, BALANCED, HIGH, ULTRA, CINEMATIC;
+
+    companion object {
+        /** Settings order: lightest first. */
+        val ORDERED = listOf(CALM, BALANCED, HIGH, ULTRA, CINEMATIC)
+    }
+}
 
 /** What the Flow mode clock shows: accumulated time by default, never a demand. */
 enum class FlowTimerMode { ELAPSED, REMAINING, HIDDEN }
@@ -93,7 +103,7 @@ data class AppSettings(
     val themeKey: String = "celestial_archive",
     // ---- 3.0: visual experience ----
     /** How much of the spectacle is drawn: everything, a lighter version, or calm and static. */
-    val visualQuality: VisualQuality = VisualQuality.CINEMATIC,
+    val visualQuality: VisualQuality = VisualQuality.HIGH,
     /** Depth layers move gently with scrolling. */
     val parallaxEnabled: Boolean = true,
     /** Switch to the calm visuals automatically while the system battery saver is on. */
@@ -110,6 +120,26 @@ data class AppSettings(
     val weeklyGoalDays: Int? = 4,
     /** Include the slow two-note transition steps in chaining practice. */
     val chainTwoNotes: Boolean = true,
+    // ---- 5.0: cinematic experience ----
+    /** Animated light: halos, rays, glints and the slow change of a world's lighting. */
+    val lightEffects: Boolean = true,
+    /**
+     * Reduced motion: nothing moves on its own, nothing flies or zooms; ceremonies appear as a
+     * gentle cross-fade. Also switched on by the system's "remove animations" setting.
+     */
+    val reducedMotion: Boolean = false,
+    /** Collectible cards follow the tilt of the phone (gyroscope). Off by default (battery). */
+    val gyroParallax: Boolean = false,
+    /** Small interface sounds (a bar learned, a bridge, a card) — only while [soundsEnabled]. */
+    val soundEffects: Boolean = true,
+    /** Level-up, world and completion fanfares — only while [soundsEnabled]. */
+    val soundFanfares: Boolean = true,
+    /** A quiet ambience for each world outside practice. Never plays during practice. */
+    val ambientSound: Boolean = false,
+    /** Overall volume of the app's own sounds, 0..1. */
+    val soundVolume: Float = 0.8f,
+    /** A small live meter of frame rate, frame time and memory over the app. */
+    val perfOverlay: Boolean = false,
 ) {
     companion object {
         val TEXT_SCALES = listOf(1f, 1.15f, 1.3f)

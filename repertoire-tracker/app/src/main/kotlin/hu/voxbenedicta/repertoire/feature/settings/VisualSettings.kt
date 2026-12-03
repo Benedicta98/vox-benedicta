@@ -59,9 +59,11 @@ import hu.voxbenedicta.repertoire.ui.theme.EyebrowStyle
 import hu.voxbenedicta.repertoire.ui.theme.Rt
 import kotlin.math.roundToInt
 
-private val VisualQuality.titleRes: Int
+internal val VisualQuality.titleRes: Int
     get() = when (this) {
         VisualQuality.CINEMATIC -> R.string.vq_cinematic
+        VisualQuality.ULTRA -> R.string.vq_ultra
+        VisualQuality.HIGH -> R.string.vq_high
         VisualQuality.BALANCED -> R.string.vq_balanced
         VisualQuality.CALM -> R.string.vq_calm
     }
@@ -69,6 +71,8 @@ private val VisualQuality.titleRes: Int
 private val VisualQuality.subRes: Int
     get() = when (this) {
         VisualQuality.CINEMATIC -> R.string.vq_cinematic_sub
+        VisualQuality.ULTRA -> R.string.vq_ultra_sub
+        VisualQuality.HIGH -> R.string.vq_high_sub
         VisualQuality.BALANCED -> R.string.vq_balanced_sub
         VisualQuality.CALM -> R.string.vq_calm_sub
     }
@@ -104,19 +108,21 @@ internal fun VisualExperienceContent(
     }
     SettingLabel(stringResource(R.string.visual_quality))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        VisualQuality.entries.forEach { q ->
+        VisualQuality.ORDERED.forEach { q ->
             QualityPlate(q, settings.visualQuality == q) { update { it.copy(visualQuality = q) } }
         }
     }
     if (fx.batteryReduced) {
         Text(stringResource(R.string.vq_battery_note), style = MaterialTheme.typography.bodySmall, color = c.teal)
     }
-    SettingToggle(stringResource(R.string.setting_parallax), stringResource(R.string.setting_parallax_sub), settings.parallaxEnabled, enabled = settings.animationsEnabled) { v -> update { it.copy(parallaxEnabled = v) } }
+    SettingToggle(stringResource(R.string.setting_reduced_motion), stringResource(R.string.setting_reduced_motion_sub), settings.reducedMotion) { v -> update { it.copy(reducedMotion = v) } }
+    SettingToggle(stringResource(R.string.setting_animations), stringResource(R.string.setting_animations_sub), settings.animationsEnabled, enabled = !settings.reducedMotion) { v -> update { it.copy(animationsEnabled = v) } }
+    val moving = settings.animationsEnabled && !settings.reducedMotion
+    SettingToggle(stringResource(R.string.setting_particles), null, settings.particlesEnabled, enabled = moving) { v -> update { it.copy(particlesEnabled = v) } }
+    SettingToggle(stringResource(R.string.setting_light_effects), stringResource(R.string.setting_light_effects_sub), settings.lightEffects) { v -> update { it.copy(lightEffects = v) } }
+    SettingToggle(stringResource(R.string.setting_parallax), stringResource(R.string.setting_parallax_sub), settings.parallaxEnabled, enabled = moving) { v -> update { it.copy(parallaxEnabled = v) } }
+    SettingToggle(stringResource(R.string.setting_gyro), stringResource(R.string.setting_gyro_sub), settings.gyroParallax, enabled = moving) { v -> update { it.copy(gyroParallax = v) } }
     SettingToggle(stringResource(R.string.setting_battery), stringResource(R.string.setting_battery_sub), settings.reduceOnBatterySaver) { v -> update { it.copy(reduceOnBatterySaver = v) } }
-    SettingToggle(stringResource(R.string.setting_animations), stringResource(R.string.setting_animations_sub), settings.animationsEnabled) { v -> update { it.copy(animationsEnabled = v) } }
-    SettingToggle(stringResource(R.string.setting_particles), null, settings.particlesEnabled, enabled = settings.animationsEnabled) { v -> update { it.copy(particlesEnabled = v) } }
-    SettingToggle(stringResource(R.string.setting_sounds), stringResource(R.string.setting_sounds_sub), settings.soundsEnabled) { v -> update { it.copy(soundsEnabled = v) } }
-    SettingToggle(stringResource(R.string.setting_haptics), null, settings.hapticsEnabled) { v -> update { it.copy(hapticsEnabled = v) } }
     WorldEntry(onWorlds)
 }
 
@@ -139,20 +145,27 @@ private fun QualityPlate(q: VisualQuality, selected: Boolean, onClick: () -> Uni
     ) {
         Canvas(Modifier.size(34.dp)) {
             val col = if (selected) c.gold else c.textTertiary
+            val stars = listOf(
+                Offset(0.5f, 0.5f) to 0.13f, Offset(0.2f, 0.26f) to 0.06f, Offset(0.82f, 0.76f) to 0.07f,
+                Offset(0.8f, 0.18f) to 0.045f, Offset(0.24f, 0.8f) to 0.05f,
+            )
             when (q) {
-                VisualQuality.CINEMATIC -> {
-                    starPoint(Offset(size.width * 0.5f, size.height * 0.5f), size.minDimension * 0.13f, col, halo = 0.5f * c.glow)
-                    starPoint(Offset(size.width * 0.18f, size.height * 0.24f), size.minDimension * 0.06f, col, halo = 0.3f * c.glow)
-                    starPoint(Offset(size.width * 0.84f, size.height * 0.78f), size.minDimension * 0.07f, col, halo = 0.3f * c.glow)
-                    starPoint(Offset(size.width * 0.8f, size.height * 0.16f), size.minDimension * 0.04f, col, halo = 0.2f, spikes = false)
-                }
-                VisualQuality.BALANCED -> {
-                    starPoint(Offset(size.width * 0.38f, size.height * 0.42f), size.minDimension * 0.11f, col, halo = 0.35f * c.glow)
-                    starPoint(Offset(size.width * 0.74f, size.height * 0.7f), size.minDimension * 0.06f, col, halo = 0.2f * c.glow)
-                }
                 VisualQuality.CALM -> {
                     drawCircle(col, size.minDimension * 0.28f, Offset(size.width * 0.5f, size.height * 0.5f))
                     drawCircle(if (selected) c.surface.copy(alpha = 0.95f) else c.surfaceRaised, size.minDimension * 0.25f, Offset(size.width * 0.62f, size.height * 0.4f))
+                }
+                else -> {
+                    val count = when (q) { VisualQuality.BALANCED -> 2; VisualQuality.HIGH -> 3; VisualQuality.ULTRA -> 4; else -> 5 }
+                    if (q == VisualQuality.CINEMATIC) {
+                        // Light rays behind the main star.
+                        for (k in 0 until 6) {
+                            val ang = k * Math.PI.toFloat() / 3f
+                            drawLine(col.copy(alpha = 0.35f), Offset(size.width / 2, size.height / 2), Offset(size.width / 2 + kotlin.math.cos(ang) * size.width * 0.48f, size.height / 2 + kotlin.math.sin(ang) * size.height * 0.48f), strokeWidth = 1.2f)
+                        }
+                    }
+                    stars.take(count).forEachIndexed { i, (o, r) ->
+                        starPoint(Offset(size.width * o.x, size.height * o.y), size.minDimension * r, col, halo = (if (i == 0) 0.5f else 0.3f) * c.glow, spikes = i < 3)
+                    }
                 }
             }
         }

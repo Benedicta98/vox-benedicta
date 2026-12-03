@@ -156,7 +156,7 @@ fun RepertoireTheme(
     val scaled = Density(density.density, density.fontScale * settings.textScale)
     val prefs = UiPrefs(
         // One-shot transitions stay (unless switched off); continuous loops follow Rt.fx.motion.
-        animations = settings.animationsEnabled && !systemNoMotion,
+        animations = settings.animationsEnabled && !systemNoMotion && !settings.reducedMotion,
         particles = fx.particles > 0,
         haptics = settings.hapticsEnabled,
         bridging = settings.bridgingEnabled,
