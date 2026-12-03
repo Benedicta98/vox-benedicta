@@ -5,6 +5,9 @@ import kotlinx.serialization.Serializable
 
 enum class ThemeMode { SYSTEM, DARK, LIGHT }
 
+/** 3.0: how much of the spectacle is drawn. */
+enum class VisualQuality { CINEMATIC, BALANCED, CALM }
+
 enum class AppLanguage(val tag: String?) { SYSTEM(null), HUNGARIAN("hu"), ENGLISH("en") }
 
 /** What the Flow mode clock shows: accumulated time by default, never a demand. */
@@ -79,6 +82,13 @@ data class AppSettings(
     val memoriesEnabled: Boolean = true,
     val frameKey: String = "classic",
     val themeKey: String = "midnight",
+    // ---- 3.0: visual experience ----
+    /** Everything, a lighter version, or calm and static. */
+    val visualQuality: VisualQuality = VisualQuality.CINEMATIC,
+    /** Depth layers move gently with scrolling. */
+    val parallaxEnabled: Boolean = true,
+    /** Switch to the calm visuals automatically while the battery saver is on. */
+    val reduceOnBatterySaver: Boolean = true,
 ) {
     companion object {
         val TEXT_SCALES = listOf(1f, 1.15f, 1.3f)

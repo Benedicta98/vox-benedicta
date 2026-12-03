@@ -283,7 +283,12 @@ enum class Unlockable(
     THEME_AURORA(UnlockKind.THEME, "aurora", requiredLevel = 10),
     THEME_AMETHYST(UnlockKind.THEME, "amethyst", requiredAchievement = Achievement.BALANCE),
     THEME_EMBER(UnlockKind.THEME, "ember", requiredLevel = 20),
-    THEME_FOREST(UnlockKind.THEME, "forest", requiredLevel = 35);
+    THEME_FOREST(UnlockKind.THEME, "forest", requiredLevel = 35),
+    // 3.0: new worlds, unlocked by documented progress only.
+    THEME_ATLANTIS(UnlockKind.THEME, "atlantis", requiredLevel = 15),
+    THEME_METROPOLIS(UnlockKind.THEME, "metropolis", requiredAchievement = Achievement.ARCHITECT),
+    THEME_SKY_PALACE(UnlockKind.THEME, "sky_palace", requiredLevel = 30),
+    THEME_ANCIENT(UnlockKind.THEME, "ancient", requiredAchievement = Achievement.HABIT_MASTER);
 
     fun isUnlocked(level: Int, unlockedKeys: Set<String>): Boolean =
         level >= requiredLevel && (requiredAchievement == null || requiredAchievement.storageKey in unlockedKeys)

@@ -254,3 +254,7 @@ from strings_v2 import S2, P2, OVERRIDES  # noqa: E402
 S.update(S2)
 S.update(OVERRIDES)
 P.update(P2)
+
+# ---- 3.0: real-life RPG experience ----
+from strings_v3 import S3  # noqa: E402
+S.update(S3)

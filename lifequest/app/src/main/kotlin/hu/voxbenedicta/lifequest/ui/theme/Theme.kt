@@ -65,13 +65,28 @@ val RtTypography = Typography(
 /** Small all-caps "eyebrow" label used above section titles. */
 val EyebrowStyle = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, letterSpacing = 1.6.sp)
 
+/** 3.0: monumental display type for screen titles and great moments (use with metalBrush()). */
+val MonumentalStyle = TextStyle(fontFamily = Cinzel, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = 1.2.sp)
+
+/** 3.0: engraved numerals (levels, XP, stats). */
+val NumeralStyle = TextStyle(fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 26.sp, letterSpacing = 0.5.sp)
+
+/** 3.0: label of gilded primary buttons (Cinzel's small capitals). */
+val ButtonStyle = TextStyle(fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 19.sp, letterSpacing = 0.7.sp, lineHeightStyle = tight)
+
+/** 3.0: title of detail screens. */
+val DetailTitleStyle = TextStyle(fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 25.sp, letterSpacing = 0.4.sp)
+
+/** 3.0: engraved small-caps eyebrow above section and screen titles. */
+val EngravedEyebrowStyle = TextStyle(fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 12.sp, lineHeight = 15.sp, letterSpacing = 2.sp, lineHeightStyle = tight)
+
 @Immutable
 data class UiPrefs(
     val animations: Boolean = true,
     val particles: Boolean = true,
     val haptics: Boolean = true,
-    val sounds: Boolean = false,
     val leftHanded: Boolean = false,
+    val sounds: Boolean = false,
 )
 
 val LocalUiPrefs = staticCompositionLocalOf { UiPrefs() }
@@ -81,6 +96,12 @@ object Rt {
         @Composable @ReadOnlyComposable get() = LocalRtColors.current
     val prefs: UiPrefs
         @Composable @ReadOnlyComposable get() = LocalUiPrefs.current
+    /** The effective visual budget (quality level, battery saver, system animation setting). */
+    val fx: hu.voxbenedicta.lifequest.ui.cosmos.Fx
+        @Composable @ReadOnlyComposable get() = hu.voxbenedicta.lifequest.ui.cosmos.LocalFx.current
+    /** The active visual world (palette, scene, ornament, metal, motion). */
+    val world: hu.voxbenedicta.lifequest.ui.cosmos.WorldStyle
+        @Composable @ReadOnlyComposable get() = hu.voxbenedicta.lifequest.ui.cosmos.LocalWorld.current
 }
 
 private fun RtColors.toScheme(): ColorScheme = if (isDark) {
@@ -122,21 +143,34 @@ fun LifeQuestTheme(
     content: @Composable () -> Unit,
 ) {
     val theme = hu.voxbenedicta.lifequest.domain.engage.Unlockable.parse(hu.voxbenedicta.lifequest.domain.engage.UnlockKind.THEME, settings.themeKey)
-    val colors = (if (isAppDark(settings.themeMode)) DarkRtColors else LightRtColors).withWorldTheme(theme)
+    val world = hu.voxbenedicta.lifequest.ui.cosmos.Worlds.of(theme)
+    val dark = isAppDark(settings.themeMode)
+    val colors = if (dark) world.dark else world.light()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val powerSave = hu.voxbenedicta.lifequest.ui.cosmos.rememberPowerSave()
+    val systemNoMotion = androidx.compose.runtime.remember(context) { hu.voxbenedicta.lifequest.ui.cosmos.systemAnimationsOff(context) }
+    val fx = hu.voxbenedicta.lifequest.ui.cosmos.Fx.resolve(settings, systemNoMotion, powerSave)
     val density = LocalDensity.current
     val scaled = Density(density.density, density.fontScale * settings.textScale)
     val prefs = UiPrefs(
-        animations = settings.animationsEnabled,
-        particles = settings.particlesEnabled && settings.animationsEnabled,
+        // One-shot transitions stay (unless switched off); continuous loops follow Rt.fx.motion.
+        animations = settings.animationsEnabled && !systemNoMotion,
+        particles = fx.particles > 0,
         haptics = settings.hapticsEnabled,
-        sounds = settings.soundsEnabled,
         leftHanded = settings.leftHanded,
+        sounds = settings.soundsEnabled,
     )
+    val parallax = androidx.compose.runtime.remember { hu.voxbenedicta.lifequest.ui.cosmos.Parallax() }
     CompositionLocalProvider(
         LocalRtColors provides colors,
         LocalUiPrefs provides prefs,
         LocalDensity provides scaled,
+        hu.voxbenedicta.lifequest.ui.cosmos.LocalWorld provides world,
+        hu.voxbenedicta.lifequest.ui.cosmos.LocalFx provides fx,
+        hu.voxbenedicta.lifequest.ui.cosmos.LocalParallax provides parallax,
     ) {
-        MaterialTheme(colorScheme = colors.toScheme(), typography = RtTypography, content = content)
+        hu.voxbenedicta.lifequest.ui.cosmos.CosmicClockProvider(fx) {
+            MaterialTheme(colorScheme = colors.toScheme(), typography = RtTypography, content = content)
+        }
     }
 }

@@ -788,11 +788,11 @@
     <string name="frame_silver">Ezüst</string>
     <string name="frame_gold">Arany</string>
     <string name="frame_celestial">Égi</string>
-    <string name="theme_midnight">Éjfél</string>
-    <string name="theme_aurora">Sarki fény</string>
-    <string name="theme_amethyst">Ametiszt</string>
-    <string name="theme_ember">Parázs</string>
-    <string name="theme_forest">Erdő</string>
+    <string name="theme_midnight">Éjszakai Obszervatórium</string>
+    <string name="theme_aurora">Kozmikus Birodalom</string>
+    <string name="theme_amethyst">Mágikus Akadémia</string>
+    <string name="theme_ember">Arany Katedrális</string>
+    <string name="theme_forest">Éteri Királyság</string>
     <string name="journal_title">Saját napló</string>
     <string name="journal_intro">Miért fontos neked? Mit szeretsz benne? Mit ad neked? Teljesen opcionális, és sosem értékeljük.</string>
     <string name="journal_why">Miért fontos nekem</string>
@@ -927,6 +927,13 @@
     <string name="demo_e_hike">Túra a hegyekben</string>
     <string name="demo_e_people">Anna és Péter</string>
     <string name="demo_e_concert">Korálbemutató a kórussal</string>
+    <string name="gems_difficulty">Nehézség: %1$d / %2$d</string>
+    <string name="gems_difficulty_estimate">Becsült nehézség: %1$d / %2$d</string>
+    <string name="empty_constellation">Még sötét csillagkép</string>
+    <string name="theme_atlantis">Elveszett Atlantisz</string>
+    <string name="theme_metropolis">Futurisztikus Metropolisz</string>
+    <string name="theme_sky_palace">Égi Palota</string>
+    <string name="theme_ancient">Ősi Civilizáció</string>
     <string-array name="comeback_messages">
         <item>Újra úton vagy!</item>
         <item>Folytatódik a kaland.</item>

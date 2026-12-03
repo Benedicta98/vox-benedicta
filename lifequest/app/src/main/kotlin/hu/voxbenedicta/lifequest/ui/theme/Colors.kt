@@ -3,6 +3,8 @@ package hu.voxbenedicta.lifequest.ui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 
 /**
  * The app's own palette. Material's color scheme is derived from it, but custom
@@ -43,31 +45,13 @@ data class RtColors(
     val bridgeStable: Color,
     // Glow strength multiplier (glows are subtler on light backgrounds)
     val glow: Float,
+    /** Tint of the unlockable world theme (background light source). */
+    val worldAccent: Color = violetDeep,
 )
 
-/** A collected world theme gently tints the surfaces (never the meaning colors). */
-fun RtColors.withWorldTheme(theme: hu.voxbenedicta.lifequest.domain.engage.Unlockable): RtColors {
-    val tint = worldThemeTint(theme) ?: return this
-    val a = if (isDark) 0.16f else 0.07f
-    fun mix(c: Color, f: Float) = androidx.compose.ui.graphics.lerp(c, tint, f)
-    return copy(
-        background = mix(background, a * 0.6f),
-        backgroundDeep = mix(backgroundDeep, a * 0.5f),
-        surface = mix(surface, a * 0.6f),
-        surfaceRaised = mix(surfaceRaised, a * 0.7f),
-        surfaceHighest = mix(surfaceHighest, a * 0.8f),
-        outline = mix(outline, a * 1.4f),
-        outlineStrong = mix(outlineStrong, a * 1.4f),
-    )
-}
-
-fun worldThemeTint(theme: hu.voxbenedicta.lifequest.domain.engage.Unlockable): Color? = when (theme) {
-    hu.voxbenedicta.lifequest.domain.engage.Unlockable.THEME_AURORA -> Color(0xFF14B8A6)
-    hu.voxbenedicta.lifequest.domain.engage.Unlockable.THEME_AMETHYST -> Color(0xFF8B5CF6)
-    hu.voxbenedicta.lifequest.domain.engage.Unlockable.THEME_EMBER -> Color(0xFFF97316)
-    hu.voxbenedicta.lifequest.domain.engage.Unlockable.THEME_FOREST -> Color(0xFF22C55E)
-    else -> null
-}
+/** The accent light of a world theme (3.0 worlds define complete palettes in ui.cosmos.Worlds). */
+fun worldThemeTint(theme: hu.voxbenedicta.lifequest.domain.engage.Unlockable): Color =
+    hu.voxbenedicta.lifequest.ui.cosmos.Worlds.of(theme).dark.worldAccent
 
 val DarkRtColors = RtColors(
     isDark = true,
@@ -136,3 +120,26 @@ val LightRtColors = RtColors(
 )
 
 val LocalRtColors = staticCompositionLocalOf { DarkRtColors }
+
+/** WCAG contrast ratio of two opaque colours (1–21). */
+fun contrastRatio(a: Color, b: Color): Float {
+    val la = a.luminance()
+    val lb = b.luminance()
+    return (maxOf(la, lb) + 0.05f) / (minOf(la, lb) + 0.05f)
+}
+
+/**
+ * This colour, darkened (on light backgrounds) or lightened (on dark ones) just enough to reach
+ * [ratio] against every one of [backgrounds] — the hue stays, only the value moves.
+ */
+fun Color.readableOn(backgrounds: List<Color>, ratio: Float = 4.5f): Color {
+    if (backgrounds.all { contrastRatio(this, it) >= ratio }) return this
+    val towards = if (backgrounds.first().luminance() > 0.4f) Color.Black else Color.White
+    var f = 0f
+    var c = this
+    while (f < 1f && backgrounds.any { contrastRatio(c, it) < ratio }) {
+        f += 0.02f
+        c = lerp(this, towards, f.coerceAtMost(1f))
+    }
+    return c
+}

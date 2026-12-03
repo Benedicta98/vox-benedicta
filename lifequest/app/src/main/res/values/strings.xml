@@ -788,11 +788,11 @@
     <string name="frame_silver">Silver</string>
     <string name="frame_gold">Gold</string>
     <string name="frame_celestial">Celestial</string>
-    <string name="theme_midnight">Midnight</string>
-    <string name="theme_aurora">Aurora</string>
-    <string name="theme_amethyst">Amethyst</string>
-    <string name="theme_ember">Ember</string>
-    <string name="theme_forest">Forest</string>
+    <string name="theme_midnight">Midnight Observatory</string>
+    <string name="theme_aurora">Cosmic Empire</string>
+    <string name="theme_amethyst">Magic Academy</string>
+    <string name="theme_ember">Golden Cathedral</string>
+    <string name="theme_forest">Ethereal Kingdom</string>
     <string name="journal_title">My journal</string>
     <string name="journal_intro">Why does this matter to you? What do you love in it? What does it give you? Entirely optional and never rated.</string>
     <string name="journal_why">Why it matters to me</string>
@@ -927,6 +927,13 @@
     <string name="demo_e_hike">Hike in the hills</string>
     <string name="demo_e_people">Anna and Peter</string>
     <string name="demo_e_concert">Chorale premiere with the choir</string>
+    <string name="gems_difficulty">Difficulty %1$d of %2$d</string>
+    <string name="gems_difficulty_estimate">Estimated difficulty %1$d of %2$d</string>
+    <string name="empty_constellation">An unlit constellation</string>
+    <string name="theme_atlantis">Lost Atlantis</string>
+    <string name="theme_metropolis">Future Metropolis</string>
+    <string name="theme_sky_palace">Sky Palace</string>
+    <string name="theme_ancient">Ancient Civilization</string>
     <string-array name="comeback_messages">
         <item>Back on the road!</item>
         <item>The adventure continues.</item>

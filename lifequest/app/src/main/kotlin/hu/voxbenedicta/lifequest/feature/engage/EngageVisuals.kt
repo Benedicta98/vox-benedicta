@@ -275,6 +275,10 @@ val Unlockable.labelRes: Int
         Unlockable.THEME_AMETHYST -> R.string.theme_amethyst
         Unlockable.THEME_EMBER -> R.string.theme_ember
         Unlockable.THEME_FOREST -> R.string.theme_forest
+        Unlockable.THEME_ATLANTIS -> R.string.theme_atlantis
+        Unlockable.THEME_METROPOLIS -> R.string.theme_metropolis
+        Unlockable.THEME_SKY_PALACE -> R.string.theme_sky_palace
+        Unlockable.THEME_ANCIENT -> R.string.theme_ancient
     }
 
 fun Unlockable.previewColors(c: RtColors): List<Color> = when (this) {
@@ -283,8 +287,8 @@ fun Unlockable.previewColors(c: RtColors): List<Color> = when (this) {
     Unlockable.FRAME_SILVER -> listOf(Color(0xFFF1F5F9), Color(0xFF94A3B8))
     Unlockable.FRAME_GOLD -> listOf(Color(0xFFFDE68A), Color(0xFFC08A1E))
     Unlockable.FRAME_CELESTIAL -> listOf(Color(0xFF7DD3FC), Color(0xFFA78BFA), Color(0xFFF0ABFC))
-    Unlockable.THEME_MIDNIGHT -> listOf(Color(0xFF151F33), Color(0xFF7C5CFF))
-    else -> listOf(Color(0xFF151F33), worldThemeTint(this) ?: c.violet)
+    // 3.0: a world previews as its own sky, nebula and metal.
+    else -> hu.voxbenedicta.lifequest.ui.cosmos.Worlds.of(this).let { w -> listOf(w.sky.first(), w.nebula[2], w.metal[1]) }
 }
 
 /** Border in the chosen collectible frame. */

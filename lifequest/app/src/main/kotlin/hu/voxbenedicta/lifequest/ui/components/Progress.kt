@@ -7,9 +7,10 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,6 +44,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.lerp
+import hu.voxbenedicta.lifequest.ui.cosmos.LocalCosmicClock
+import hu.voxbenedicta.lifequest.ui.cosmos.engravedBrush
+import hu.voxbenedicta.lifequest.ui.theme.NumeralStyle
 import hu.voxbenedicta.lifequest.ui.theme.Rt
 import kotlin.math.PI
 import kotlin.math.cos
@@ -196,70 +202,127 @@ fun LayeredProgressBar(
     }
 }
 
-/** XP bar with a moving shimmer. */
-@Composable
-fun XpBar(fraction: Float, modifier: Modifier = Modifier, height: Dp = 10.dp) {
-    val c = Rt.colors
-    val f = animatedFraction(fraction, 1200)
-    val shimmer = if (Rt.prefs.animations) {
-        val t by rememberInfiniteTransition(label = "xpShimmer").animateFloat(
-            0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Restart), label = "xpShimmerT",
-        )
-        t
-    } else {
-        -1f
-    }
-    Canvas(modifier.fillMaxWidth().height(height)) {
-        val r = CornerRadius(size.height / 2)
-        drawRoundRect(c.surfaceHighest, cornerRadius = r)
-        if (f > 0f) {
-            val w = (size.width * f).coerceAtLeast(size.height)
-            drawRoundRect(
-                Brush.horizontalGradient(listOf(c.goldDeep, c.gold, Color(0xFFFFE6A3)), endX = w),
-                size = Size(w, size.height), cornerRadius = r,
-            )
-            if (shimmer >= 0f) {
-                val x = -w * 0.3f + shimmer * w * 1.6f
-                drawRoundRect(
-                    Brush.horizontalGradient(
-                        listOf(Color.Transparent, Color.White.copy(alpha = 0.55f), Color.Transparent),
-                        startX = x - 40f, endX = x + 40f,
-                    ),
-                    size = Size(w, size.height), cornerRadius = r,
-                )
-            }
-        }
+/** A bar with pointed (crest) ends, inset by [inset]. */
+private fun crestBar(left: Float, top: Float, right: Float, bottom: Float): Path {
+    val h = bottom - top
+    val p = h * 0.55f
+    return Path().apply {
+        moveTo(left + p, top); lineTo(right - p, top); lineTo(right, top + h / 2); lineTo(right - p, bottom)
+        lineTo(left + p, bottom); lineTo(left, top + h / 2); close()
     }
 }
 
-/** Hexagonal emblem with the level number — the "character badge". */
+/**
+ * The gilded XP bar: a dark engraved channel with a fine metal rim, filled with the world's
+ * molten metal; light flows through it (clock-driven, still when motion is off) and a
+ * small gem burns at its head.
+ */
+@Composable
+fun XpBar(fraction: Float, modifier: Modifier = Modifier, height: Dp = 10.dp) {
+    val c = Rt.colors
+    val world = Rt.world
+    val dark = c.isDark
+    val motion = Rt.fx.motion
+    val clock = LocalCosmicClock.current
+    val f = animatedFraction(fraction, 1200)
+    val metal = if (dark) world.metal else world.metal.map { lerp(it, Color.Black, 0.18f) }
+    // Geometry and brushes are cached; only the flowing light and the gem's pulse follow the clock.
+    Spacer(
+        modifier.fillMaxWidth().height(height + 4.dp).drawWithCache {
+            val pad = 2.dp.toPx()
+            val top = pad
+            val bottom = size.height - pad
+            val h = bottom - top
+            val channel = crestBar(0f, top, size.width, bottom)
+            val channelBrush = Brush.verticalGradient(listOf(lerp(c.backgroundDeep, Color.Black, 0.3f).copy(alpha = 0.85f), c.surfaceHighest.copy(alpha = 0.9f)), top, bottom)
+            val tickColor = metal[1].copy(alpha = 0.16f)
+            val tickWidth = 1.dp.toPx()
+            val w = (size.width * f).coerceAtLeast(h * 1.4f)
+            val fill = crestBar(0f, top, w, bottom)
+            val fillBrush = Brush.horizontalGradient(listOf(metal[2], metal[1], lerp(metal[0], metal[1], 0.4f)), 0f, w)
+            val shadeBrush = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.Transparent, Color.Black.copy(alpha = 0.15f)), top, bottom)
+            val head = Offset(w - h * 0.55f, top + h / 2)
+            val gem = Path().apply { moveTo(head.x, head.y - h * 0.62f); lineTo(head.x + h * 0.42f, head.y); lineTo(head.x, head.y + h * 0.62f); lineTo(head.x - h * 0.42f, head.y); close() }
+            val rimBrush = Brush.verticalGradient(listOf(metal[0].copy(alpha = 0.7f), metal[2].copy(alpha = 0.55f)), top, bottom)
+            val rim = Stroke(1.dp.toPx())
+            val flowSize = Size(w, h)
+            onDrawBehind {
+                drawPath(channel, channelBrush)
+                // Engraved ticks every tenth.
+                for (i in 1 until 10) {
+                    val x = size.width * i / 10f
+                    drawLine(tickColor, Offset(x, top + h * 0.25f), Offset(x, bottom - h * 0.25f), strokeWidth = tickWidth)
+                }
+                if (f > 0f) {
+                    drawPath(fill, fillBrush)
+                    drawPath(fill, shadeBrush)
+                    if (motion) {
+                        // Light flowing toward the head of the bar.
+                        val k = (clock.time.value % 3.2f) / 3.2f
+                        val x = -w * 0.25f + k * w * 1.5f
+                        clipPath(fill) {
+                            drawRect(
+                                Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.5f), Color.Transparent), x - h * 3, x + h * 3),
+                                Offset(0f, top), flowSize,
+                            )
+                        }
+                    }
+                    val pulse = if (motion) 0.75f + 0.25f * sin(clock.time.value * 2.4f) else 0.9f
+                    drawCircle(Brush.radialGradient(listOf(metal[0].copy(alpha = 0.55f * pulse * c.glow + 0.1f), Color.Transparent), head, h * 1.6f), h * 1.6f, head)
+                    drawPath(gem, Color.White.copy(alpha = 0.92f))
+                }
+                drawPath(channel, rimBrush, style = rim)
+            }
+        },
+    )
+}
+
+/**
+ * The level crest: a gilded hexagonal medallion with the level in engraved numerals,
+ * ringed by faint runes that turn slowly (static when motion is off) and the progress to
+ * the next level as a teal arc.
+ */
 @Composable
 fun LevelEmblem(level: Int, modifier: Modifier = Modifier, size: Dp = 64.dp, fraction: Float? = null) {
     val c = Rt.colors
+    val world = Rt.world
+    val dark = c.isDark
+    val motion = Rt.fx.motion
+    val clock = LocalCosmicClock.current
     val f = fraction?.let { animatedFraction(it, 1200) }
+    val metal = if (dark) world.metal else world.metal.map { lerp(it, Color.Black, 0.25f) }
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(size)) {
             val r = this.size.minDimension / 2
-            val hex = hexPath(center, r * 0.92f)
-            drawCircle(Brush.radialGradient(listOf(c.gold.copy(alpha = 0.35f * c.glow), Color.Transparent), radius = r * 1.1f), radius = r)
-            drawPath(hex, Brush.linearGradient(listOf(c.surfaceHighest, c.backgroundDeep), start = Offset(0f, 0f), end = Offset(0f, this.size.height)))
-            drawPath(hex, Brush.linearGradient(listOf(Color(0xFFFFE6A3), c.gold, c.goldDeep)), style = Stroke(r * 0.09f))
-            val inner = hexPath(center, r * 0.70f)
-            drawPath(inner, c.gold.copy(alpha = 0.25f), style = Stroke(r * 0.025f))
+            drawCircle(Brush.radialGradient(listOf(metal[1].copy(alpha = 0.32f * c.glow + 0.04f), Color.Transparent), radius = r * 1.1f), radius = r)
+            // The rune ring.
+            val turn = if (motion) clock.time.value * 4f else 0f
+            rotate(turn) {
+                for (i in 0 until 24) {
+                    val a = (i * 15f - 90f) * (PI / 180f).toFloat()
+                    val rr = r * 0.9f
+                    val p = Offset(center.x + rr * cos(a), center.y + rr * sin(a))
+                    val col = metal[1].copy(alpha = 0.45f)
+                    when (i % 3) {
+                        0 -> drawCircle(col, r * 0.035f, p)
+                        1 -> drawLine(col, Offset(center.x + (rr - r * 0.04f) * cos(a), center.y + (rr - r * 0.04f) * sin(a)), Offset(center.x + (rr + r * 0.04f) * cos(a), center.y + (rr + r * 0.04f) * sin(a)), strokeWidth = r * 0.025f)
+                        else -> drawCircle(col, r * 0.022f, p, style = Stroke(r * 0.015f))
+                    }
+                }
+            }
+            val hex = hexPath(center, r * 0.76f)
+            drawPath(hex, Brush.radialGradient(listOf(lerp(c.surfaceHighest, metal[1], 0.12f), c.backgroundDeep), Offset(center.x, center.y - r * 0.3f), r))
+            drawPath(hex, Brush.linearGradient(listOf(metal[0], metal[1], metal[2], metal[1]), Offset(0f, 0f), Offset(this.size.width, this.size.height)), style = Stroke(r * 0.085f))
+            drawPath(hexPath(center, r * 0.6f), metal[1].copy(alpha = 0.3f), style = Stroke(r * 0.022f))
             if (f != null && f > 0f) {
-                val sw = r * 0.06f
-                drawArc(
-                    c.teal, -90f, 360f * f, false,
-                    topLeft = Offset(center.x - r * 0.98f, center.y - r * 0.98f),
-                    size = Size(r * 1.96f, r * 1.96f),
-                    style = Stroke(sw, cap = StrokeCap.Round),
-                )
+                val sw = r * 0.055f
+                drawArc(c.teal.copy(alpha = 0.25f * c.glow), -90f, 360f * f, false, Offset(center.x - r * 0.98f, center.y - r * 0.98f), Size(r * 1.96f, r * 1.96f), style = Stroke(sw * 2.6f, cap = StrokeCap.Round))
+                drawArc(c.teal, -90f, 360f * f, false, Offset(center.x - r * 0.98f, center.y - r * 0.98f), Size(r * 1.96f, r * 1.96f), style = Stroke(sw, cap = StrokeCap.Round))
             }
         }
         Text(
             level.toString(),
-            style = MaterialTheme.typography.titleLarge.copy(fontSize = (size.value * 0.36f).sp),
-            color = c.textPrimary,
+            style = NumeralStyle.copy(fontSize = (size.value * 0.34f).sp, lineHeight = (size.value * 0.4f).sp, brush = engravedBrush()),
         )
     }
 }
