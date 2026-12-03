@@ -109,6 +109,8 @@ private fun star4Path(c: Offset, r: Float, inner: Float = 0.22f): Path = Path().
 
 /** A small four-pointed star (constellations, bullets, crowns). */
 fun DrawScope.starGlyph(c: Offset, r: Float, color: Color, glow: Float = 0.35f) {
+    // A star that has not begun to form draws nothing (a radial gradient needs a radius > 0).
+    if (r <= 0f || color.alpha <= 0f) return
     if (glow > 0f) drawCircle(Brush.radialGradient(listOf(color.copy(alpha = glow * color.alpha), Color.Transparent), c, r * 2.4f), r * 2.4f, c)
     drawPath(star4Path(c, r), color)
 }

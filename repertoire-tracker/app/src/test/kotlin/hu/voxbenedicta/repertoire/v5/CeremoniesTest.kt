@@ -268,9 +268,9 @@ class CeremoniesTest {
         c.emit(Celebration.LevelUp(c.nextId(), 7, 6))
         rule.mainClock.advanceTimeBy(800)
         rule.onNodeWithTag("celebration", useUnmergedTree = true).assertExists()
-        rule.mainClock.autoAdvance = true
+        // The sky keeps moving, so the clock stays in the test's hands.
         rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(600)
         rule.onNodeWithTag("celebration", useUnmergedTree = true).assertDoesNotExist()
         assertTrue("the screen stays", !rule.activity.isFinishing)
     }

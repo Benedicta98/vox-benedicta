@@ -213,7 +213,7 @@ Videók készítése:
 ```bash
 touch app/build/record_frames                  # minden képkockát kérünk, nem csak a kulcsképeket
 ./gradlew :app:recordRoborazziDebug --tests '*v5.*'
-tools/video/make_videos.sh                     # -> docs/media/v5/*.mp4 (valós idő) és *.gif
+tools/video/make_videos.sh                     # -> docs/media/v5/*.mp4 (valós idő) és néhány GIF-előnézet
 python3 tools/video/flash_audit.py             # villanási küszöb minden képsoron
 ```
 

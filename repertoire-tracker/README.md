@@ -63,7 +63,7 @@ törlése” gombbal eltávolítható (előtte automatikus pillanatkép készül
 |---|---|---|---|
 | ![](docs/screenshots/v5/bar_learned.jpg) | ![](docs/screenshots/v5/bar_ready.jpg) | ![](docs/screenshots/v5/level_legendary.jpg) | ![](docs/screenshots/v5/card_evolution.jpg) |
 
-| Új világ: a kapu | Új világ: a neve | Barokk finálé: trófea | Filmzene-finálé: főcím |
+| Új világ: a kapu | Új világ: a neve | Barokk finálé: trófea | Filmzene-finálé: kész |
 |---|---|---|---|
 | ![](docs/screenshots/v5/world_gate.jpg) | ![](docs/screenshots/v5/world_name.jpg) | ![](docs/screenshots/v5/finale_baroque.jpg) | ![](docs/screenshots/v5/finale_film.jpg) |
 
@@ -75,7 +75,26 @@ törlése” gombbal eltávolítható (előtte automatikus pillanatkép készül
 |---|---|---|---|
 | ![](docs/screenshots/v5/living_observatory.jpg) | ![](docs/screenshots/v5/living_forest.jpg) | ![](docs/screenshots/v5/composer_threads.jpg) | ![](docs/screenshots/v5/charts.jpg) |
 
-**Videók:** valós idejű MP4-ek a tesztek képkockáiból, a [`docs/media/v5`](docs/media/v5) mappában.
+| Megtanult ütem | Előadásra kész | Legendás rang | Új világ | Barokk finálé | Élő világ |
+|---|---|---|---|---|---|
+| ![](docs/media/v5/1_learned.gif) | ![](docs/media/v5/4_performance_ready.gif) | ![](docs/media/v5/level_3_legendary.gif) | ![](docs/media/v5/world_golden_cathedral.gif) | ![](docs/media/v5/finale_baroque.gif) | ![](docs/media/v5/living_cathedral.gif) |
+
+**Videók** (valós idejű MP4, a tesztek képkockáiból, 31,25 fps):
+[megtanult ütem](docs/media/v5/1_learned.mp4) ·
+[stabil ütem](docs/media/v5/2_stable.mp4) ·
+[híd](docs/media/v5/3_bridge.mp4) ·
+[előadásra kész](docs/media/v5/4_performance_ready.mp4) ·
+[Eco](docs/media/v5/eco_learned.mp4) ·
+[új szint](docs/media/v5/level_1_level.mp4) ·
+[új rang](docs/media/v5/level_2_rank.mp4) ·
+[legendás rang](docs/media/v5/level_3_legendary.mp4) ·
+[kártya-evolúció](docs/media/v5/card_evolution.mp4) ·
+[új világ](docs/media/v5/world_golden_cathedral.mp4) ·
+[barokk finálé](docs/media/v5/finale_baroque.mp4) ·
+[filmzene-finálé](docs/media/v5/finale_film.mp4) ·
+[élő világ](docs/media/v5/living_cathedral.mp4) ·
+[zeneszerző-szálak](docs/media/v5/composer_threads.mp4) ·
+[diagramok](docs/media/v5/charts_reveal.mp4)
 
 - **Ütem-mikroesemények.** Megtanult ütem: a csempe felpattan, fényhullám fut át rajta,
   aranypor száll fel. Stabil: a csempe kristályként megül. Híd: fény fut át a következő ütembe.
