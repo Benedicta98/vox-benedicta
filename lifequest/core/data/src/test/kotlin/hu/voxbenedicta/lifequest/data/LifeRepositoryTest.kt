@@ -85,6 +85,19 @@ class LifeRepositoryTest {
     private fun logged(o: LogOutcome) = (o as LogOutcome.Logged).result
 
     @Test
+    fun aRealmIsAddedOnceWithItsSubskills() = runBlocking {
+        env.seed()
+        val repo = env.repo
+        val id = repo.addRealm(hu.voxbenedicta.lifequest.domain.model.BranchTemplate.FINANCES, env.names)
+        val again = repo.addRealm(hu.voxbenedicta.lifequest.domain.model.BranchTemplate.FINANCES, env.names)
+        assertEquals(id, again)
+        val b = repo.allBranches().single { it.id == id }
+        assertEquals(hu.voxbenedicta.lifequest.domain.model.BranchTemplate.FINANCES, b.template)
+        assertEquals("wallet", b.iconKey)
+        assertEquals(4, repo.subskills.first().count { it.branchId == id })
+    }
+
+    @Test
     fun seedingHappensOnce() = runBlocking {
         assertTrue(env.seed())
         assertFalse(env.seed())
@@ -297,17 +310,5 @@ class RestartTest {
         assertEquals(120_000L, end.breakMs)
         assertNull(f.state.value)
         env.db.close()
-    }
-
-    @Test
-    fun aRealmIsAddedOnceWithItsSubskills() = runBlocking {
-        val repo = env.repo
-        val id = repo.addRealm(hu.voxbenedicta.lifequest.domain.model.BranchTemplate.FINANCES, names)
-        val again = repo.addRealm(hu.voxbenedicta.lifequest.domain.model.BranchTemplate.FINANCES, names)
-        assertEquals(id, again)
-        val b = repo.allBranches().single { it.id == id }
-        assertEquals(hu.voxbenedicta.lifequest.domain.model.BranchTemplate.FINANCES, b.template)
-        assertEquals("wallet", b.iconKey)
-        assertEquals(4, repo.subskills.first().count { it.branchId == id })
     }
 }

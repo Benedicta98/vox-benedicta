@@ -11,7 +11,7 @@ import hu.voxbenedicta.lifequest.ui.theme.RtColors
 import hu.voxbenedicta.lifequest.ui.theme.readableOn
 
 /** The painted scene behind every screen of a world. */
-enum class SceneKind { ARCHIVE, OBSERVATORY, FOREST, SYMPHONY, MANUSCRIPT, CATHEDRAL, SACRED, ATLANTIS, METROPOLIS, SKY_PALACE, ANCIENT }
+enum class SceneKind { ARCHIVE, OBSERVATORY, FOREST, SYMPHONY, MANUSCRIPT, CATHEDRAL, SACRED, ATLANTIS, METROPOLIS, SKY_PALACE, ANCIENT, INFINITE }
 
 /** The living atmosphere of a world. */
 enum class ParticleKind { STARDUST, METEORS, FIREFLIES, NEBULA_SPARKS, INK, GOLD_DUST, LIGHT_MOTES }
@@ -225,7 +225,22 @@ object Worlds {
         tempo = 0.65f, starDensity = 1.4f, lightRays = false, seed = 79,
     )
 
-    val ALL = listOf(MIDNIGHT_OBSERVATORY, COSMIC_SYMPHONY, LOST_ATLANTIS, CELESTIAL_ARCHIVE, GOLDEN_CATHEDRAL, METROPOLIS, SKY_PALACE, ENCHANTED_FOREST, ANCIENT)
+    /** Végtelen Univerzum — the endgame world: only depth, distant galaxies and a turning spiral. */
+    val INFINITE_UNIVERSE = WorldStyle(
+        theme = Unlockable.THEME_INFINITE,
+        dark = palette(
+            0xFF07060F, 0xFF030208, 0xFF0E0C1C, 0xFF141127, 0xFF1D1836, 0xFF2B2450, 0xFF423A78,
+            0xFFF4F1FF, 0xFFBDB6DE, 0xFF8079A6, 0xFFFFD27A, 0xFFC9913A, 0xFF7FE8FF, 0xFFC9A6FF, 0xFF8E6BF0, 0xFFFFB0E0,
+        ),
+        sky = listOf(Color(0xFF0B0A1E), Color(0xFF060512), Color(0xFF020107)),
+        nebula = listOf(Color(0xFF1A1440), Color(0xFF3B2A7A), Color(0xFF1E6A8C), Color(0xFFFFC7E8)),
+        metal = listOf(Color(0xFFFFFFFF), Color(0xFFE3DCFF), Color(0xFFA394E0), Color(0xFF4A3D8A)),
+        scene = SceneKind.INFINITE, particles = ParticleKind.STARDUST, ornament = OrnamentKind.STAR_FILIGREE,
+        silhouette = Color(0xFF020107), sceneLight = Color(0xFFFFE3B0),
+        tempo = 0.7f, starDensity = 1.6f, lightRays = false, seed = 97,
+    )
+
+    val ALL = listOf(MIDNIGHT_OBSERVATORY, COSMIC_SYMPHONY, LOST_ATLANTIS, CELESTIAL_ARCHIVE, GOLDEN_CATHEDRAL, METROPOLIS, SKY_PALACE, ENCHANTED_FOREST, ANCIENT, INFINITE_UNIVERSE)
 
     fun of(theme: Unlockable): WorldStyle = ALL.firstOrNull { it.theme == theme } ?: MIDNIGHT_OBSERVATORY
 }

@@ -89,7 +89,7 @@ class LifeQuest3Test {
     }
 
     @Test
-    fun allNineWorlds() {
+    fun allTenWorlds() {
         var key by mutableStateOf("midnight")
         rule.setContent {
             LifeQuestTheme(still.copy(themeKey = key)) {
@@ -98,7 +98,7 @@ class LifeQuest3Test {
                 }
             }
         }
-        assertEquals(9, Worlds.ALL.size)
+        assertEquals(10, Worlds.ALL.size)
         for (w in Worlds.ALL) {
             key = w.theme.key
             rule.waitForIdle(); Thread.sleep(600); shadowOf(Looper.getMainLooper()).idle(); rule.waitForIdle()
@@ -232,5 +232,16 @@ class LifeQuest3Test {
         }
         val named = hu.voxbenedicta.lifequest.util.ShareImages.lifeSummary(ctx, year, st.branchById, Worlds.ALL[6], hu.voxbenedicta.lifequest.util.ShareFormat.STORY, hu.voxbenedicta.lifequest.util.SharePrivacy(true, true), st.today)
         java.io.File(dir, "year_story_named.png").outputStream().use { named.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    fun visualQualityCanBeChosenInSettings() {
+        TestSupport.seedDemo(rule, still)
+        rule.setContent { TestSupport.Host(still) { hu.voxbenedicta.lifequest.feature.settings.SettingsScreen(it) } }
+        pump()
+        rule.onNodeWithTag("vq_CALM").performScrollTo().performClick()
+        settle { container.settings.current.visualQuality == hu.voxbenedicta.lifequest.domain.settings.VisualQuality.CALM }
+        pump()
+        shot("settings_visual")
     }
 }

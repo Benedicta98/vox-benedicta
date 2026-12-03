@@ -279,6 +279,7 @@ val Unlockable.labelRes: Int
         Unlockable.THEME_METROPOLIS -> R.string.theme_metropolis
         Unlockable.THEME_SKY_PALACE -> R.string.theme_sky_palace
         Unlockable.THEME_ANCIENT -> R.string.theme_ancient
+        Unlockable.THEME_INFINITE -> R.string.theme_infinite
     }
 
 fun Unlockable.previewColors(c: RtColors): List<Color> = when (this) {

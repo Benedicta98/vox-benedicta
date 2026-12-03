@@ -288,7 +288,8 @@ enum class Unlockable(
     THEME_ATLANTIS(UnlockKind.THEME, "atlantis", requiredLevel = 15),
     THEME_METROPOLIS(UnlockKind.THEME, "metropolis", requiredAchievement = Achievement.ARCHITECT),
     THEME_SKY_PALACE(UnlockKind.THEME, "sky_palace", requiredLevel = 30),
-    THEME_ANCIENT(UnlockKind.THEME, "ancient", requiredAchievement = Achievement.HABIT_MASTER);
+    THEME_ANCIENT(UnlockKind.THEME, "ancient", requiredAchievement = Achievement.HABIT_MASTER),
+    THEME_INFINITE(UnlockKind.THEME, "infinite", requiredLevel = 50);
 
     fun isUnlocked(level: Int, unlockedKeys: Set<String>): Boolean =
         level >= requiredLevel && (requiredAchievement == null || requiredAchievement.storageKey in unlockedKeys)

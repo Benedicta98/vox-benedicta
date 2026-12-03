@@ -934,6 +934,7 @@
     <string name="theme_metropolis">Future Metropolis</string>
     <string name="theme_sky_palace">Sky Palace</string>
     <string name="theme_ancient">Ancient Civilization</string>
+    <string name="theme_infinite">Infinite Universe</string>
     <string name="evening_eyebrow">Evening wind-down</string>
     <string name="evening_title">Good evening</string>
     <string name="evening_today_some">Today you did %1$d things for your life.</string>
@@ -1039,6 +1040,18 @@
     <string name="share_fmt_portrait">Portrait</string>
     <string name="share_fmt_story">Story</string>
     <string name="portal_chronicle">Life chronicle</string>
+    <string name="visual_quality">Visual quality</string>
+    <string name="vq_cinematic">Cinematic</string>
+    <string name="vq_balanced">Balanced</string>
+    <string name="vq_calm">Calm</string>
+    <string name="vq_cinematic_sub">Every effect: living skies, particles, light rays and shimmer.</string>
+    <string name="vq_balanced_sub">Gentle motion and fewer particles — easier on the battery.</string>
+    <string name="vq_calm_sub">A still, quiet world without continuous motion.</string>
+    <string name="vq_battery_note">Battery saver is on, so the effects are reduced to Calm.</string>
+    <string name="setting_parallax">Depth effect</string>
+    <string name="setting_parallax_sub">The sky moves slower than the content as you scroll.</string>
+    <string name="setting_battery">Calm on battery saver</string>
+    <string name="setting_battery_sub">Reduces the effects while the system battery saver is on.</string>
     <string-array name="comeback_messages">
         <item>Back on the road!</item>
         <item>The adventure continues.</item>

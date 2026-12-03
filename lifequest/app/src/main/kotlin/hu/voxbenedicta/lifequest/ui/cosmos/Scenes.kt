@@ -111,6 +111,7 @@ private fun buildSceneArt(p: Painter): SceneArt = when (p.world.scene) {
     SceneKind.METROPOLIS -> metropolis(p)
     SceneKind.SKY_PALACE -> skyPalace(p)
     SceneKind.ANCIENT -> ancient(p)
+    SceneKind.INFINITE -> infinite(p)
 }
 
 // ─────────────────────────────── Celestial Archive ───────────────────────────────
@@ -1017,6 +1018,89 @@ private fun ancient(p: Painter): SceneArt {
         val pulse = 0.7f + 0.3f * sin(t * 0.5f)
         drawLine(p.light.copy(alpha = 0.12f * pulse * a), pyramids[0].apex, star, strokeWidth = 2 * d, blendMode = BlendMode.Plus)
         heroFlare(star, 5f * d, p.light, pulse)
+    }
+}
+
+// ─────────────────────────────── Végtelen Univerzum ───────────────────────────────
+
+/**
+ * The endless universe: no ground and no horizon, only depth — distant galaxies and a great
+ * spiral whose arms turn very slowly. The arms are point batches drawn under one rotation, so
+ * the moving layer costs a handful of draw calls.
+ */
+private fun infinite(p: Painter): SceneArt {
+    val (w, h, d) = Triple(p.w, p.h, p.d)
+    val a = p.a
+    val rnd = Random(p.world.seed * 31 + 7)
+    val centre = Offset(w * 0.52f, h * 0.36f)
+    val radius = minOf(w, h) * 0.42f
+    // Distant galaxies: small tilted ellipses with a bright core.
+    class Far(val c: Offset, val rx: Float, val ry: Float, val angle: Float, val tint: Color)
+    val far = List(if (p.rich) 7 else 4) {
+        Far(
+            Offset(rnd.nextFloat() * w, h * (0.08f + rnd.nextFloat() * 0.8f)),
+            (10 + rnd.nextFloat() * 18) * d, (3 + rnd.nextFloat() * 5) * d,
+            rnd.nextFloat() * 180f, p.world.nebula[1 + rnd.nextInt(3)],
+        )
+    }.filter { (it.c - centre).getDistance() > radius * 0.9f }
+    val planes = ArrayList<StaticPlane>()
+    planes += StaticPlane(0.01f, 0.02f) {
+        far.forEach { g ->
+            rotate(g.angle, g.c) {
+                drawOval(
+                    Brush.radialGradient(listOf(g.tint.copy(alpha = 0.55f * a), Color.Transparent), g.c, g.rx),
+                    Offset(g.c.x - g.rx, g.c.y - g.ry), Size(g.rx * 2, g.ry * 2),
+                )
+            }
+            drawCircle(Color.White.copy(alpha = 0.7f * a), 1.3f * d, g.c)
+        }
+        // The halo of the great spiral.
+        drawCircle(Brush.radialGradient(listOf(p.world.nebula[1].copy(alpha = 0.32f * a), Color.Transparent), centre, radius * 1.1f), radius * 1.1f, centre)
+    }
+    // The disc: a soft tilted glow under the arms.
+    planes += StaticPlane(0.01f, 0.02f) {
+        scale(1f, 0.58f, centre) {
+            drawCircle(Brush.radialGradient(listOf(p.world.nebula[2].copy(alpha = 0.28f * a), p.world.nebula[1].copy(alpha = 0.16f * a), Color.Transparent), centre, radius), radius, centre)
+        }
+    }
+    // Two winding arms and a bulge, in the galaxy's own plane (tilted when drawn).
+    fun gauss() = (rnd.nextFloat() + rnd.nextFloat() + rnd.nextFloat() - 1.5f) / 1.5f
+    val dust = ArrayList<Offset>(); val stars = ArrayList<Offset>(); val bright = ArrayList<Offset>()
+    val count = if (p.rich) 900 else 520
+    repeat(count) { i ->
+        val pt = if (i % 6 == 0) {
+            // Bulge.
+            val r = radius * 0.16f * kotlin.math.abs(gauss())
+            val th = rnd.nextFloat() * TWO_PI
+            Offset(centre.x + cos(th) * r, centre.y + sin(th) * r)
+        } else {
+            val arm = i % 2
+            val f = 0.08f + 0.92f * kotlin.math.sqrt(rnd.nextFloat())
+            val theta = f * 2.4f * PIF + arm * PIF + gauss() * 0.5f
+            val r = radius * f * (1f + gauss() * 0.13f)
+            Offset(centre.x + cos(theta) * r, centre.y + sin(theta) * r)
+        }
+        val roll = rnd.nextFloat()
+        when {
+            roll < 0.05f -> bright += pt
+            roll < 0.42f -> stars += pt
+            else -> dust += pt
+        }
+    }
+    val armTint = p.world.nebula[3]
+    val glowTint = p.world.nebula[2]
+    return SceneArt(planes) { t ->
+        // One full turn takes about an hour of ambient time: alive, never busy.
+        scale(1f, 0.58f, centre) {
+            rotate(t * 0.1f, centre) {
+                drawPoints(dust, PointMode.Points, glowTint.copy(alpha = 0.22f * a), strokeWidth = 6f * d, cap = StrokeCap.Round)
+                drawPoints(dust, PointMode.Points, armTint.copy(alpha = 0.4f * a), strokeWidth = 1.8f * d, cap = StrokeCap.Round)
+                drawPoints(stars, PointMode.Points, Color.White.copy(alpha = 0.65f * a), strokeWidth = 1.5f * d, cap = StrokeCap.Round)
+                drawPoints(bright, PointMode.Points, p.light.copy(alpha = 0.95f * a), strokeWidth = 2.8f * d, cap = StrokeCap.Round)
+            }
+        }
+        drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.8f * a), p.light.copy(alpha = 0.35f * a), Color.Transparent), centre, radius * 0.2f), radius * 0.2f, centre)
+        heroFlare(centre, 6f * d, p.light, 0.85f + 0.15f * sin(t * 0.4f))
     }
 }
 

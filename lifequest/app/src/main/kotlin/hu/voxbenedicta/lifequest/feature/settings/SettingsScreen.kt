@@ -159,8 +159,18 @@ fun SettingsScreen(navigator: Navigator) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AppSettings.TEXT_SCALES.forEach { s -> RtChip("${(s * 100).toInt()}%", settings.textScale == s, { update { it.copy(textScale = s) } }) }
                 }
+                Label(stringResource(R.string.visual_quality))
+                FlowRow(Modifier.testTag("visual_quality"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    hu.voxbenedicta.lifequest.domain.settings.VisualQuality.entries.forEach { q ->
+                        RtChip(stringResource(q.titleRes), settings.visualQuality == q, { update { it.copy(visualQuality = q) } }, modifier = Modifier.testTag("vq_${q.name}"))
+                    }
+                }
+                Text(stringResource(settings.visualQuality.subRes), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                if (Rt.fx.batteryReduced) Text(stringResource(R.string.vq_battery_note), style = MaterialTheme.typography.bodySmall, color = c.teal)
                 Toggle(stringResource(R.string.setting_animations), stringResource(R.string.setting_animations_sub), settings.animationsEnabled) { v -> update { it.copy(animationsEnabled = v) } }
                 Toggle(stringResource(R.string.setting_particles), null, settings.particlesEnabled, enabled = settings.animationsEnabled) { v -> update { it.copy(particlesEnabled = v) } }
+                Toggle(stringResource(R.string.setting_parallax), stringResource(R.string.setting_parallax_sub), settings.parallaxEnabled, enabled = settings.animationsEnabled) { v -> update { it.copy(parallaxEnabled = v) } }
+                Toggle(stringResource(R.string.setting_battery), stringResource(R.string.setting_battery_sub), settings.reduceOnBatterySaver) { v -> update { it.copy(reduceOnBatterySaver = v) } }
                 Toggle(stringResource(R.string.setting_sounds), stringResource(R.string.setting_sounds_sub), settings.soundsEnabled) { v -> update { it.copy(soundsEnabled = v) } }
                 Toggle(stringResource(R.string.setting_haptics), null, settings.hapticsEnabled) { v -> update { it.copy(hapticsEnabled = v) } }
                 Toggle(stringResource(R.string.setting_left_handed), stringResource(R.string.setting_left_handed_sub), settings.leftHanded) { v -> update { it.copy(leftHanded = v) } }
@@ -365,6 +375,20 @@ fun SettingsScreen(navigator: Navigator) {
 
 @Composable
 private fun Label(text: String) = Text(text, style = MaterialTheme.typography.labelMedium, color = Rt.colors.textSecondary)
+
+private val hu.voxbenedicta.lifequest.domain.settings.VisualQuality.titleRes: Int
+    get() = when (this) {
+        hu.voxbenedicta.lifequest.domain.settings.VisualQuality.CINEMATIC -> R.string.vq_cinematic
+        hu.voxbenedicta.lifequest.domain.settings.VisualQuality.BALANCED -> R.string.vq_balanced
+        hu.voxbenedicta.lifequest.domain.settings.VisualQuality.CALM -> R.string.vq_calm
+    }
+
+private val hu.voxbenedicta.lifequest.domain.settings.VisualQuality.subRes: Int
+    get() = when (this) {
+        hu.voxbenedicta.lifequest.domain.settings.VisualQuality.CINEMATIC -> R.string.vq_cinematic_sub
+        hu.voxbenedicta.lifequest.domain.settings.VisualQuality.BALANCED -> R.string.vq_balanced_sub
+        hu.voxbenedicta.lifequest.domain.settings.VisualQuality.CALM -> R.string.vq_calm_sub
+    }
 
 @Composable
 private fun Toggle(title: String, subtitle: String?, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {

@@ -934,6 +934,7 @@
     <string name="theme_metropolis">Futurisztikus Metropolisz</string>
     <string name="theme_sky_palace">Égi Palota</string>
     <string name="theme_ancient">Ősi Civilizáció</string>
+    <string name="theme_infinite">Végtelen Univerzum</string>
     <string name="evening_eyebrow">Esti levezetés</string>
     <string name="evening_title">Jó estét</string>
     <string name="evening_today_some">Ma %1$d dolgot tettél az életedért.</string>
@@ -1039,6 +1040,18 @@
     <string name="share_fmt_portrait">Álló</string>
     <string name="share_fmt_story">Story</string>
     <string name="portal_chronicle">Életkrónika</string>
+    <string name="visual_quality">Látványminőség</string>
+    <string name="vq_cinematic">Filmszerű</string>
+    <string name="vq_balanced">Kiegyensúlyozott</string>
+    <string name="vq_calm">Nyugodt</string>
+    <string name="vq_cinematic_sub">Minden effekt: élő égbolt, részecskék, fénysugarak és csillogás.</string>
+    <string name="vq_balanced_sub">Finom mozgás, kevesebb részecske — kíméli az akkumulátort.</string>
+    <string name="vq_calm_sub">Csendes, nyugodt világ folyamatos mozgás nélkül.</string>
+    <string name="vq_battery_note">Az energiatakarékos mód be van kapcsolva, ezért az effektek Nyugodt szintre csökkentek.</string>
+    <string name="setting_parallax">Mélységhatás</string>
+    <string name="setting_parallax_sub">Görgetéskor az égbolt lassabban mozdul, mint a tartalom.</string>
+    <string name="setting_battery">Nyugodt mód energiatakarékoskor</string>
+    <string name="setting_battery_sub">Csökkenti az effekteket, amíg a rendszer energiatakarékos módja aktív.</string>
     <string-array name="comeback_messages">
         <item>Újra úton vagy!</item>
         <item>Folytatódik a kaland.</item>

@@ -1,8 +1,11 @@
-# LifeQuest 2.0
+# LifeQuest 3.0
 
 Gamifikált életvezetési és szokásépítő Android-alkalmazás: a mindennapi fejlődést egy
 nyitott világú szerepjáték karakterfejlődéseként jeleníti meg – képességfákkal,
-küldetésekkel, szokás-mérföldkövekkel és trófeákkal.
+küldetésekkel, szokás-mérföldkövekkel és trófeákkal. A 3.0-ban a saját életed válik a
+játékká: tíz feloldható világ, öt új élet-birodalom, regeneráció mint játékmechanika
+(esti levezetés, a pihenés csillagképe), egy lépésre fókuszáló „Mit csináljak most?”,
+életkrónika és adatvédelmet tisztelő megosztás.
 
 > **Nem a tökéletes nap a cél, hanem a folyamatosan épülő élet.** Nincs elveszíthető
 > sorozat (streak), nincs XP-levonás vagy szintvesztés, nincs kötelező napi cél, nincs
@@ -33,9 +36,10 @@ küldetésekkel, szokás-mérföldkövekkel és trófeákkal.
 
 ## Telepítés
 
-A telepíthető APK: [`dist/LifeQuest-2.0.0.apk`](dist/LifeQuest-2.0.0.apk) (Android 8.0+,
-kb. 2 MB). Az 1.0 fölé telepíthető: minden küldetés, előzmény és trófea megmarad
-(biztonságos adatbázis-migráció 1 → 2). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen forrásból” történő
+A telepíthető APK: [`dist/LifeQuest-3.0.0.apk`](dist/LifeQuest-3.0.0.apk) (Android 8.0+,
+kb. 2,6 MB). Az 1.0 vagy 2.0 fölé telepíthető: minden küldetés, előzmény, trófea és
+beállítás megmarad (biztonságos adatbázis-migráció 1 → 2 → 3; a korábbi témák a hozzájuk
+illő új világra váltanak). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen forrásból” történő
 telepítést. Fiók, internet és előfizetés nem kell; minden adat a készüléken marad.
 
 Az első indításkor a nyolc alap képességág már megvan. A **„Mintavilág betöltése”** gomb
@@ -43,6 +47,73 @@ hat hétnyi előzményt tölt be (szokások egy szokáslánccal, napi és heti k
 fő küldetés, kitüntetések), hogy minden képernyő azonnal kipróbálható legyen. Saját adatok
 előtt a Beállítások → Adatok → „Minden adat törlése” gombbal eltávolítható (előtte
 automatikus pillanatkép készül, ami ugyanott visszaállítható).
+
+## Újdonságok a 3.0-ban – a saját életed a játék
+
+| Elveszett Atlantisz | Futurisztikus Metropolisz | Égi Palota | Ősi Civilizáció | Végtelen Univerzum |
+|---|---|---|---|---|
+| ![](docs/screenshots/v3/world_atlantis.jpg) | ![](docs/screenshots/v3/world_metropolis.jpg) | ![](docs/screenshots/v3/world_sky_palace.jpg) | ![](docs/screenshots/v3/world_ancient.jpg) | ![](docs/screenshots/v3/world_infinite.jpg) |
+
+| Esti levezetés | Jó éjt | Jó reggelt | Új birodalmak |
+|---|---|---|---|
+| ![](docs/screenshots/v3/evening.jpg) | ![](docs/screenshots/v3/good_night.jpg) | ![](docs/screenshots/v3/morning.jpg) | ![](docs/screenshots/v3/realms.jpg) |
+
+| Mit csináljak most? | Életkrónika – év | Rekordok | Megosztás (alapból név nélkül) |
+|---|---|---|---|
+| ![](docs/screenshots/v3/what_now.jpg) | ![](docs/screenshots/v3/chronicle_year.jpg) | ![](docs/screenshots/v3/chronicle_records.jpg) | ![](docs/screenshots/v3/share_story.jpg) |
+
+**Új vizuális identitás** – a Repertoire Trackerben bevált „Astral Resonance” motor
+LifeQuest-változata: procedurális köd, többrétegű csillagos égbolt, parallaxis, festett
+jelenetek, aranyozott ereklyepanelek, egyedi ikonok, lebegő navigációs dokk és filmszerű
+képernyőváltások. **Tíz világ**: a 2.0 témái teljes világgá váltak (Éjszakai
+Obszervatórium, Kozmikus Birodalom, Mágikus Akadémia, Arany Katedrális, Éteri Királyság), és
+öt új, saját jelenettel készült: Elveszett Atlantisz (15. szint), Futurisztikus Metropolisz
+(Építész kitüntetés), Égi Palota (30. szint), Ősi Civilizáció (Szokásmester kitüntetés) és a
+végső világ, a Végtelen Univerzum (50. szint: lassan forgó spirálgalaxis, távoli galaxisok).
+Mind szinttel vagy valódi kitüntetéssel nyílik – vásárlás és szerencsejáték nincs.
+A Beállításokban Filmszerű / Kiegyensúlyozott / Nyugodt látványminőség, mélységhatás és
+energiatakarékos viselkedés választható; akkumulátorkímélő módban és kikapcsolt
+rendszeranimációnál magától visszavesz. Mind a tíz világ minden szövegszíne legalább 4,5:1
+kontrasztú sötét és világos módban (automatikus teszt).
+
+**Regeneráció mint játékmechanika** – a pihenés nem a fejlődés hiánya:
+- *Esti levezetés* 19 órától: alacsony ingerszintű éjszakai égbolt (részecskék és csillogás
+  nélkül), a nap szelíd lezárása („Ma 3 dolgot tettél az életedért” – vagy: „csendes nap
+  volt, ez is része az útnak”), opcionális rituálé (a holnapi első lépés kiválasztása, egy jó
+  dolog felidézése, egy perc lassú légzés egy lélegző fénnyel, fények halkítása).
+- A **„Jó éjt”** gomb lezárja a munkamenetet, és a háttérbe küldi az alkalmazást – az esti
+  mód a telefonhasználat befejezését segíti, nem nyújtja meg.
+- Reggel egy koppintás: „Felébredtem”. Az éjszaka hossza és a holnapra választott első
+  lépés jelenik meg.
+- Minden rögzített éjszaka egy csillagot gyújt **a nyugalmad csillagképében**; a
+  pihenés-mérföldkövek (1, 7, 21, 50, 100, 365 éjszaka) csak gyűlnek. Az alvás órák szerint
+  **nem ad XP-t** (ez a túlalvást jutalmazná vagy a rövid éjszakát büntetné); a 2 óránál
+  rövidebb vagy 16 óránál hosszabb bejegyzés nem számít éjszakának. A számok leíró
+  jellegűek, nem egészségügyi értékelések. A legalább két lépéses esti rituálé egy kis,
+  csendes regenerációs naplóbejegyzést ad.
+
+**Öt új élet-birodalom** – Karrier és hivatás, Pénzügyek, Mentális jóllét, Mindennapi élet,
+Felfedezés és élmények, saját ikonnal, színnel és alképességekkel. A képességfák között
+ajánlatként jelennek meg, és csak kérésre kerülnek a világodba (egy birodalom sosem
+duplázódik) – egy új világ így nem lesz zsúfolt.
+
+**„Mit csináljak most?” – egyetlen lépés** – a döntési túlterhelés csökkentésére egyszerre
+egy javaslat látszik, átlátható indoklással; a „Valami más (1 / 3)” lapoz. Este a pihenés
+kerül előre.
+
+**Életkrónika** – havi és éves összefoglaló (XP, aktív napok, tevékenységek, pihentető
+éjszakák, fókuszidő, teljesített fő küldetések, kitüntetések, „ahol az életed fejlődött”
+birodalmanként, éves bontás hónapokra, kiemelkedő napok, legaktívabb nap és napszak,
+összevetés az előző időszakkal) és személyes rekordok (legjobb nap és hét, legtöbb aktív nap
+egy hónapban, leghosszabb fókusz, legtöbb birodalom és tevékenység egy nap alatt).
+
+**Adatvédelmet tisztelő megosztás** – az összefoglaló négyzet, álló vagy story formátumú
+képként, a világ égboltjával és az életed csillagképével (birodalmanként egy csillag).
+**Alapból csak összesítések** kerülnek a képre; a birodalmak nevét és a kiemelkedő napok
+tevékenységeit csak külön bekapcsolva mutatja.
+
+Minőségbiztosítási jelentés (pontozás bizonyítékokkal és a fennmaradó korlátokkal):
+[`docs/QA_3.0.md`](docs/QA_3.0.md).
 
 ## Újdonságok a 2.0-ban – motivációs motor
 
@@ -179,9 +250,15 @@ küldetések, fő küldetések), angol és magyar felület.
 ## Repertoire Tracker-integráció
 
 A Beállítások → Repertoire Tracker alatt egy Repertoire Tracker JSON-mentés importálható:
-a zenei haladás a Zene → Repertoártanulás területen íródik jóvá. Minden változás egyedi
-azonosítót kap, így az ismételt import sosem számol duplán. Az adatmodell (külső forrás,
-`externalId`) a későbbi közvetlen összekötésre is fel van készítve.
+a megtanult és stabilizált ütemek a Zene → Repertoártanulás területen íródnak jóvá. Minden
+változás egyedi azonosítót kap (`externalId`), így az ismételt import sosem számol duplán, és
+az XP nem duplikálódik.
+
+*Korlát (3.0):* az automatikus, háttérben futó összekötés még nem készült el. Technikailag
+megvalósítható – a két alkalmazás ugyanazzal a kulccsal van aláírva, így egy
+aláírás-szintű engedéllyel védett, csak olvasható adatszolgáltató (ContentProvider) a
+Repertoire Trackerben biztonságosan átadhatná a zenei eseményeket –, de ez a következő
+iteráció feladata.
 
 ## Felépítés
 
@@ -190,12 +267,15 @@ lifequest/
 ├── core/domain   tiszta Kotlin: modellek, XP-kalkulátor és szintgörbék, rangok,
 │                 szokáslogika (ütemezés, mérföldkövek, láncok, visszatérés), duplikáció-
 │                 védelem, projekt-haladás, kitüntetések, ajánló, statisztika, JSON-mentés,
-│                 CSV, Repertoire Tracker-import, alapértelmezett tartalom
+│                 CSV, Repertoire Tracker-import, alapértelmezett tartalom; 3.0: regeneráció
+│                 (éjszakák, pihenés-mérföldkövek), életkrónika (időszakok, rekordok)
 ├── core/data     Android library: Room (entitások, DAO-k), LifeRepository (XP-routing,
 │                 egyszeri jutalmak, kitüntetések kiértékelése), fókusz-munkamenet,
 │                 beállítások, mentés/visszaállítás, képek
-└── app           Jetpack Compose UI: téma és saját komponensek, kalandtérkép, képességfa,
-                  szokástérkép, grafikonok, ünneplések, értesítések, navigáció, kézi DI
+└── app           Jetpack Compose UI: „Astral Resonance” vizuális motor (ui/cosmos: égbolt,
+                  köd, jelenetek, fényhatások, világok), saját komponensek, kalandtérkép,
+                  képességfa, szokástérkép, esti levezetés, életkrónika, megosztási képek,
+                  grafikonok, ünneplések, értesítések, navigáció, kézi DI
 ```
 
 - Kotlin 2.2, Jetpack Compose (BOM 2025.10), Room 2.8, Navigation Compose,
@@ -208,19 +288,25 @@ lifequest/
 ./gradlew :core:domain:test :core:data:testDebugUnitTest :app:testDebugUnitTest
 ```
 
-- **domain** (46 teszt; a 2.0 motor: ajánlás, felfedezés, Achievement 2.0 metrikák,
+- **domain** (51 teszt; 3.0: regeneráció – éjszakák számítása, pihenés-mérföldkövek, esti
+  időszak, elakadt éjszaka –, életkrónika – havi/éves összefoglaló, rekordok –; a 2.0 motor: ajánlás, felfedezés, Achievement 2.0 metrikák,
   jutalomösszegzés, emlékek, gyűjtemény, várakozás, analitika, csendes órák, mentés v2): XP-számítás (méretek, mennyiség, korlát, nehézség), szintgörbék
   és rangok, szokás-ütemezés és -mérföldkövek, szokásláncok és körfigyelés,
   duplikáció-védelem, projekt-haladás, kitüntetések, ajánló, statisztika, mentés és
   Repertoire Tracker-import.
-- **data** (19 Robolectric-teszt; köztük valódi 1.0-s adatbázis migrálása a 2.0-s sémára,
+- **data** (21 Robolectric-teszt; 3.0: valódi 2.0-s adatbázis migrálása a 3.0-s sémára
+  (pihenésnapló), birodalom hozzáadása duplikáció nélkül, mentés v3 az éjszakákkal; korábbról:
+  valódi 1.0-s adatbázis migrálása a 2.0-s sémára,
   indítási forrás, élmények → kitüntetés és visszavonás, napló, reflexiók, visszajelzés,
   mentés–visszaállítás az új adatokkal): alapadatok, XP-routing az ághoz/részterülethez/szokáshoz,
   szokás-mérföldkövek, dupla rögzítés kezelése, részleges teljesítés, küldetés módosítása
   az előzmények megőrzésével, visszavonás, törlés XP-vesztés nélkül, visszatérés, egyszeri
   projektjutalmak, import-duplikáció, mentés–visszaállítás oda-vissza, újraindítás utáni
   adatmegmaradás, fókuszidő elszámolása.
-- **app** (79 teszt; 2.0: Flow-alkalom → jutalomképernyő → reflexió, Folytatás/Pihenés,
+- **app** (90 teszt; 3.0: mind a tíz világ képernyőképe, kontraszt ≥ 4,5:1 minden világban, látványminőség-választó, esti rituálé → „Jó éjt” →
+  pihentető napló, reggeli kártya lezárja az éjszakát, birodalom hozzáadása egyszer,
+  egylépéses „Mit csináljak most?”, életkrónika hónap/év/rekordok EN és HU 130%, megosztási
+  képek mindhárom formátumban alapértelmezett adatvédelemmel; 2.0: Flow-alkalom → jutalomképernyő → reflexió, Folytatás/Pihenés,
   ajánlás félretétele és tanulás, „Lepj meg!”, rejtett kitüntetések, napló és kedvenc,
   értesítési szabályok, karakterkártya, valamint 32 új képernyőkép angolul és magyarul): UI-folyamatok (méretgomb → XP → szelíd rákérdezés ismétlésnél;
   gyorsrögzítés; visszavonás; „Mit csináljak most?”; új szokás a szerkesztőben), valamint
