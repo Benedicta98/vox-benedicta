@@ -41,7 +41,7 @@ semmi nem zavar.
 ## Telepítés
 
 A telepíthető APK: [`dist/RepertoireTracker-5.0.0.apk`](dist/RepertoireTracker-5.0.0.apk)
-(Android 8.0+). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen
+(Android 8.0+, kb. 2,9 MB). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen
 forrásból” történő telepítést. Regisztráció és fizetős szolgáltatás nem kell.
 Az 1.0–4.0 bármelyike fölé telepítve frissítésként települ: az adatbázis biztonságos migrációval
 (1 → 2 → 3) megőrzi az összes művet, előzményt, időt, naplót és trófeát; a régi témák a
@@ -425,7 +425,7 @@ repertoire-tracker/
 ./gradlew :core:domain:test :core:data:testDebugUnitTest :app:testDebugUnitTest
 ```
 
-- **domain** (109 teszt): haladásmotor, XP, szintgörbe, mérföldkövek, statisztika, becslés,
+- **domain** (112 teszt): haladásmotor, XP, szintgörbe, mérföldkövek, statisztika, becslés,
   interleaving, mentés/CSV, ajánlómotor és kitüntetések; 3.0: Mythic ritkaság, ritkaság
   előtte/utána és frissen megtanult ütemek a jutalomösszegzésben, világ-aliasok; IMSLP-elemzés
   valódi API-válaszokon, becslők, közkincs-határévek, ízlés-tanulás, ajánlópolcok
@@ -438,13 +438,18 @@ repertoire-tracker/
   sémaellenőrzése átmegy), mentés v3 és a régi mentések betöltése, IMSLP-kliens (rate limit,
   gyorsítótár, hibaállapotok hamis hálózattal), DiscoveryRepository (repertoárba vétel IMSLP-
   linkkel, kizárás), valamint a 2.0 repository-k.
-- **app** (177 teszt): UI-folyamatok, a Zenei felfedezés végpontok közötti tesztje a valódi
+- **app** (225 teszt): UI-folyamatok, a Zenei felfedezés végpontok közötti tesztje a valódi
   motorral (hálózat nélkül), világkontraszt-teszt, és képernyőkép-tesztek minden 3.0-s
   képernyőre (univerzum, kártyák, gyűjtemény, világok, jutalomszakaszok, Flow, gyakorlás,
   felfedezés, beállítások…) sötét és világos módban, több világban, angolul és magyarul
   360 dp-n 130%-os betűmérettel; 4.0: a láncolás tiszta ismétlései valóban az ütemtérképre
   írnak, a befejezés a jutalomhoz vezet, a kezdőlap folytatás-kártyája és céljai, az
-  asszisztens és a krónika képernyői, a megosztható képek mindhárom formátumban. Képek rögzítése: `./gradlew :app:recordRoborazziDebug`.
+  asszisztens és a krónika képernyői, a megosztható képek mindhárom formátumban; 5.0 (48 teszt a `v5/` csomagban): grafikai profilok és
+  képkockamérés, a hang csendje gyakorlás közben, ütem-mikroesemények, háromfokú szintlépés,
+  kártya-evolúció, a világnyitás hét üteme minden világban, a finálé öt korszakstílusa és nyolc
+  pillanata, az élő világok, a zeneszerző-szálak és a diagramok mozgása – mindez átugrással,
+  Eco és csökkentett mozgás mellett is. Képek rögzítése: `./gradlew :app:recordRoborazziDebug`;
+  képkockasorok és videók: [docs/EFFECTS_5.0.md](docs/EFFECTS_5.0.md#6-tesztek-és-videók).
 
 ## Build
 
