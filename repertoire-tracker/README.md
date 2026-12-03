@@ -445,17 +445,20 @@ repertoire-tracker/
   sémaellenőrzése átmegy), mentés v3 és a régi mentések betöltése, IMSLP-kliens (rate limit,
   gyorsítótár, hibaállapotok hamis hálózattal), DiscoveryRepository (repertoárba vétel IMSLP-
   linkkel, kizárás), valamint a 2.0 repository-k.
-- **app** (225 teszt): UI-folyamatok, a Zenei felfedezés végpontok közötti tesztje a valódi
+- **app** (256 teszt): UI-folyamatok, a Zenei felfedezés végpontok közötti tesztje a valódi
   motorral (hálózat nélkül), világkontraszt-teszt, és képernyőkép-tesztek minden 3.0-s
   képernyőre (univerzum, kártyák, gyűjtemény, világok, jutalomszakaszok, Flow, gyakorlás,
   felfedezés, beállítások…) sötét és világos módban, több világban, angolul és magyarul
   360 dp-n 130%-os betűmérettel; 4.0: a láncolás tiszta ismétlései valóban az ütemtérképre
   írnak, a befejezés a jutalomhoz vezet, a kezdőlap folytatás-kártyája és céljai, az
-  asszisztens és a krónika képernyői, a megosztható képek mindhárom formátumban; 5.0 (48 teszt a `v5/` csomagban): grafikai profilok és
+  asszisztens és a krónika képernyői, a megosztható képek mindhárom formátumban; 5.0 (79 teszt a `v5/` csomagban): grafikai profilok és
   képkockamérés, a hang csendje gyakorlás közben, ütem-mikroesemények, háromfokú szintlépés,
   kártya-evolúció, a világnyitás hét üteme minden világban, a finálé öt korszakstílusa és nyolc
   pillanata, az élő világok, a zeneszerző-szálak és a diagramok mozgása – mindez átugrással,
-  Eco és csökkentett mozgás mellett is. Képek rögzítése: `./gradlew :app:recordRoborazziDebug`;
+  Eco és csökkentett mozgás mellett is. 5.0.1: a Gyakorlás fül a valódi activityben minden profillal, üres és
+  futó gyakorlással, Galaxy S23 Ultra-méreten 100–200%-os betűvel, Android 16-on, kikapcsolt
+  animációkkal, a koppintás utáni minden 8 ms-os képkockával; minden darab minden gyakorlási
+  módban; a hibanapló és az Android natív összeomlás-feljegyzésének olvasása. Képek rögzítése: `./gradlew :app:recordRoborazziDebug`;
   képkockasorok és videók: [docs/EFFECTS_5.0.md](docs/EFFECTS_5.0.md#6-tesztek-és-videók).
 
 ## Build

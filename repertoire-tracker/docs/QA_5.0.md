@@ -1,6 +1,6 @@
 # Repertoire Tracker 5.0 – belső minőségbiztosítási jelentés
 
-Dátum: 2026-12-03 · Verzió: 5.0.0 (versionCode 5) · Ág: `claude/repertoire-tracker-android-omusb2`
+Dátum: 2026-12-03 · Verzió: 5.0.1 (versionCode 6) · Ág: `claude/repertoire-tracker-android-omusb2`
 
 Ez a jelentés **őszinte** önértékelés: csak azt pontozza magasra, amit automatizált teszt,
 képkockasor, videó vagy kódszintű ellenőrzés alátámaszt. A 5.0 tárgya a mozgás, a fény és a
@@ -12,15 +12,15 @@ hang. A műszaki leírás a [EFFECTS_5.0.md](EFFECTS_5.0.md)-ben van.
 |---|---|
 | Domain egységtesztek (tiszta Kotlin) | **112 / 112** sikeres |
 | Adatréteg Robolectric-tesztjei | **41 / 41** sikeres |
-| App UI-, képernyőkép- és képkockasor-tesztek | **225 / 225** sikeres |
-| Ebből a 5.0-s effektusok tesztjei (`v5/`: alapok, ütem-mikroesemények, ceremóniák, finálé, élő világok) | **48 / 48** sikeres |
+| App UI-, képernyőkép- és képkockasor-tesztek | **256 / 256** sikeres |
+| Ebből a 5.0-s tesztek (`v5/`: alapok, ütem-mikroesemények, ceremóniák, finálé, élő világok; 5.0.1: Gyakorlás fül, gyakorlási módok, hibanapló) | **79 / 79** sikeres |
 | Rögzített képkockasorok | 16 képsor (ebből 15 videó), 1418 képkocka, 32 ms-os lépésben, mind hiba nélkül renderelve |
 | Villanásellenőrzés (WCAG 2.3.1, általános küszöb: `tools/video/flash_audit.py`) | **16 / 16** képsor megfelel. Legrosszabb érték: 1 villanás/s (megengedett: 3). |
 | Kihagyhatóság | Világnyitás és finálé: átugrás és Vissza (teszt). Szintlépés, kártya, mérföldkő: koppintás és Vissza (teszt: `backClosesTheCeremonyNotTheScreenBeneath`). |
 | Csend gyakorlás közben | Az ünneplés a munkamenet végére halasztódik. Effekt, fanfár és világhangulat sem szól (teszt: `CinematicFoundationTest`). |
 | Csökkentett mozgás / Eco | Kész állapot repülés és villanás nélkül; Eco-ban a ceremónia azonnal kész képpel jelenik meg (tesztek: `BarMomentsTest`, `CeremoniesTest`, `FinaleTest`). |
 | Videók | 15 MP4 és 6 GIF-előnézet a `docs/media/v5` mappában |
-| Release APK | `dist/RepertoireTracker-5.0.0.apk`, aláírás érvényes |
+| Release APK | `dist/RepertoireTracker-5.0.1.apk`, aláírás érvényes, ugyanaz a kulcs, mint az 5.0.0-é (frissítésként települ). Mellette az R8-leképezés: `dist/RepertoireTracker-5.0.1-mapping.txt.xz` |
 
 Amit ebben a környezetben nem lehetett ellenőrizni:
 - valódi telefonon futtatás;
@@ -39,6 +39,70 @@ Amit ebben a környezetben nem lehetett ellenőrizni:
 | Gyakorlás közben egy ütem megjelölése halk effekthangot adott. | Hangátnézés a „gyakorlás közben semmi” elv alapján | Futó munkamenet alatt semmilyen hang nem szól, ezt teszt is ellenőrzi. |
 | A zeneszerző nevét a finálé balra igazította a középre igazítás helyett. | Képkocka-átnézés | A `FitText` egysoros szövegnél is tiszteli az igazítást. |
 | Az Arkán Kézirat aranyozott iniciáléi alig látszottak. | Képernyőkép-átnézés | Nagyobb méret, erősebb fényudvar, fehér csillanás |
+
+## 5.0.1 – összeomlás a Gyakorlás fülön (Galaxy S23 Ultra)
+
+Bejelentés: egy Samsung Galaxy S23 Ultrán a dokk középső, Gyakorlás fülére koppintva az app
+minden alkalommal bezárul.
+
+**A hibát ebben a környezetben nem sikerült előidézni.** A valódi `MainActivity` az alábbi
+esetekben is hiba nélkül nyitja meg és rajzolja ki a Gyakorlás fület (`PracticeTabTest`,
+24 teszt):
+- demóadatokkal, üres repertoárral, futó gyakorlással;
+- Eco, Magas, Ultra és Filmszerű profillal, világos módban, hangokkal és világhangulattal,
+  angolul;
+- az S23 Ultra alapfelbontásán (384 × 823 dp), 100%-os, 130%-os és 200%-os betűmérettel;
+- Android 14-en (API 34) és Android 16-on (API 36);
+- a Samsung „Animációk eltávolítása” beállításával (minden animációs skála 0);
+- a koppintás utáni első 1,6 másodperc minden 8 ms-os képkockájával (ahogy egy 120 Hz-es
+  kijelző rajzol), öt beállításban.
+
+Ugyanígy hiba nélkül fut a láncolás, a Flow és a darab-gyakorlás az összes darabbal, az 1 és a
+2 ütemes darabot is beleértve (`PracticeEdgeTest`, 225 kirajzolt képkocka).
+
+A kódban átnézett, csak valódi telefonon hibázni képes pontok:
+- rezgés: minden hívás védett;
+- hang és világhangulat (`AudioTrack`): minden hívás védett, külön szálon fut;
+- reflexió és név szerinti erőforrás-keresés: nincs, így az R8 sem törhet el ilyet;
+- régi verziókból maradt gyakorlási rekordok: az ismeretlen érték alapértelmezettre esik
+  vissza;
+- dátumformázás: szabványos `java.time`;
+- rendszersáv: `enableEdgeToEdge` és `navigationBarsPadding`, a dokk a navigációs sáv felett
+  marad.
+
+Egyik sem magyarázza a hibát.
+
+Ami még nyitott, és csak a telefonon dől el:
+- az Android 15 vagy a One UI saját viselkedése (a Robolectric Android 15-ös csomagja nem
+  tölthető le, HTTP 429);
+- egy csak a zsugorított (R8) kiadási buildben jelentkező hiba;
+- a felhasználó saját adataiból adódó eset.
+
+**Amit az 5.0.1 ad hozzá, hogy a telefon megmondja az okot:**
+- Az app saját hibanaplója. Egy váratlan Java-/Kotlin-hiba teljes leírása (stack trace,
+  verzió, Android-verzió, típus) a következő indításkor megjelenik, és másolható vagy
+  megosztható.
+- Az Android saját feljegyzése az app korábbi váratlan leállásairól (Android 11+,
+  `ApplicationExitInfo`). Ez lefedi, amit az app maga nem tud leírni:
+  - a natív, például grafikus motorbeli összeomlást, a sírkő-rekordból (tombstone)
+    kiolvasott jelzéssel, a hibázó szál visszakövetésével és az utolsó naplósorokkal;
+  - a memóriahiány miatti bezárást, miközben az app a képernyőn volt;
+  - a nem válaszol (ANR) eseteket.
+
+  A rendszer ezeket a frissítés után is megőrzi, így már az első indítás megmutathatja az
+  5.0.0 alatti leállásokat is. A Recents-ből való kilövés nem számít hibának.
+- Olvasható nyomok. A kiadási build nem nevezi át az osztályokat. A sorszámokat a mellékelt
+  leképezés (`mapping.txt.xz`) alapján az R8 `retrace` eszköze fordítja vissza.
+
+Tesztek: `CrashLogTest`, 4 teszt. Egy szintetikus natív összeomlás-rekordból a megfelelő szál
+visszakövetése jön ki, a felismerhetetlen formátumú rekordból az olvasható szöveg, a jelentés
+egyszer jelenik meg, és bezárás után nem tér vissza.
+
+Közben talált tesztproblémák:
+- A `PracticeEdgeTest` blokkolta a fő szálat a gyakorlás leállításakor, és holtpontba került.
+  Most úgy állít le, ahogy az app: korutinból.
+- Az `Engage2FlowTest` egyik várakozása teljes terhelés alatt túllépte az 5 másodpercet;
+  önállóan átment. Az időkorlát most 15 másodperc.
 
 ## Pontozás (100-as skála)
 
