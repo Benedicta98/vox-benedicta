@@ -25,6 +25,7 @@ import hu.voxbenedicta.repertoire.feature.piece.PieceScreen
 import hu.voxbenedicta.repertoire.navigation.Navigator
 import hu.voxbenedicta.repertoire.ui.components.GameBackground
 import hu.voxbenedicta.repertoire.ui.theme.RepertoireTheme
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -77,7 +78,24 @@ class PracticeEdgeTest {
                 rule.mainClock.advanceTimeBy(320)
                 rule.onRoot().captureRoboImage("build/screenshots/v5/practice_edge/${name}_${id}_$f.png")
             }
-            runBlocking { container.sessions.active.value?.let { container.sessions.stop(discard = true) } }
+            stopPractice()
+        }
+    }
+
+    /**
+     * Ends the session the screen started, as the app does: from a coroutine, never by
+     * blocking the main thread (the session's lock and the database need it), which keeps
+     * turning meanwhile.
+     */
+    private fun stopPractice() {
+        if (container.sessions.active.value == null) return
+        val job = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch { container.sessions.stop(discard = true) }
+        val deadline = System.currentTimeMillis() + 10_000
+        while (!job.isCompleted) {
+            check(System.currentTimeMillis() < deadline) { "the session did not stop" }
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            rule.mainClock.advanceTimeBy(16)
+            Thread.sleep(5)
         }
     }
 
