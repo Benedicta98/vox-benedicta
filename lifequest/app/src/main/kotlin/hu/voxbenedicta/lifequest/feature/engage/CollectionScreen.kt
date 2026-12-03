@@ -84,7 +84,7 @@ fun CollectionScreen(navigator: Navigator) {
     val state by container.state.collectAsStateWithLifecycle()
     val cards = remember(state.quests, state.progress) { LifeCollections.questCards(state.quests.filter { !it.archived }, state.progress) }
     val areas = remember(state.branches, state.quests, state.progress) { LifeCollections.branches(state.activeBranches, state.quests, state.progress) }
-    val done = state.projects.filter { it.status == ProjectStatus.COMPLETED }.sortedByDescending { it.completedAt ?: 0 }
+    val done = state.projects.filter { it.status == ProjectStatus.COMPLETED }.sortedByDescending { it.completedAt ?: 0L }
     val level = state.progress.level.level
     val frame = Unlockable.effective(UnlockKind.FRAME, state.settings.frameKey, level, state.unlockedKeys)
     val pad = Modifier.padding(horizontal = 16.dp)

@@ -12,6 +12,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import hu.voxbenedicta.repertoire.AppContainer
 import hu.voxbenedicta.repertoire.MainActivity
 import hu.voxbenedicta.repertoire.RepertoireApp
+import hu.voxbenedicta.repertoire.data.repo.PieceDraft
 import hu.voxbenedicta.repertoire.domain.backup.BackupFile
 import hu.voxbenedicta.repertoire.domain.settings.AppSettings
 import hu.voxbenedicta.repertoire.domain.settings.ThemeMode
@@ -35,7 +36,7 @@ class PracticeTabTest {
     private val container: AppContainer
         get() = ApplicationProvider.getApplicationContext<RepertoireApp>().container
 
-    private fun open(name: String, settings: AppSettings = AppSettings(), demo: Boolean = true, practising: Boolean = false, animatorScale: Float? = null) {
+    private fun open(name: String, settings: AppSettings = AppSettings(), demo: Boolean = true, practising: Boolean = false, animatorScale: Float? = null, neverPractised: Boolean = false) {
         if (animatorScale != null) {
             val resolver = ApplicationProvider.getApplicationContext<RepertoireApp>().contentResolver
             android.provider.Settings.Global.putFloat(resolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, animatorScale)
@@ -51,8 +52,12 @@ class PracticeTabTest {
             } else {
                 container.backups.restore(BackupFile(exportedAt = 0, appVersion = "test", pieces = emptyList(), events = emptyList(), sessions = emptyList()), restoreSettings = false)
             }
+            // A piece added and not practised yet, beside practised ones of the same shelf.
+            if (neverPractised) container.repertoire.savePiece(PieceDraft(composer = "Test", title = "Never practised", totalBars = 24, startEpochDay = container.time.today().toEpochDay()))
         }
-        rule.waitUntil(10_000) { container.overview.value.loaded && container.overview.value.pieces.size == (if (demo) DemoData.PIECE_COUNT else 0) }
+        val expected = (if (demo) DemoData.PIECE_COUNT else 0) + (if (neverPractised) 1 else 0)
+        rule.waitUntil(10_000) { container.overview.value.loaded && container.overview.value.pieces.size == expected }
+        if (neverPractised) check(container.overview.value.pieces.any { it.lastPracticedAt == null && !it.archived })
         if (practising) runBlocking { container.sessions.start(container.overview.value.pieces.first().id) }
         rule.mainClock.autoAdvance = false
         rule.mainClock.advanceTimeBy(1500)
@@ -67,8 +72,8 @@ class PracticeTabTest {
 
     @Test fun withTheDemo() = open("demo")
 
-    private fun startFrom(tag: String, name: String) {
-        open(name)
+    private fun startFrom(tag: String, name: String, neverPractised: Boolean = false) {
+        open(name, neverPractised = neverPractised)
         rule.onNodeWithTag("practice_list", useUnmergedTree = true).performScrollToNode(hasTestTag(tag))
         rule.mainClock.advanceTimeBy(320)
         rule.onNodeWithTag(tag, useUnmergedTree = true).performClick()
@@ -177,4 +182,25 @@ class PracticeTabTest {
 
     @Config(qualifiers = "hu-w384dp-h823dp-xxhdpi")
     @Test fun everyFrameOfTheTapLight() = everyFrame("frames_light", AppSettings(themeMode = ThemeMode.LIGHT))
+
+    // 5.0.1, from a phone's crash report: a piece never practised (no last-practised time)
+    // beside practised ones made the practice list's ordering compare a Long with an Int.
+    @Test fun withAPieceNeverPractised() = open("never_practised", neverPractised = true)
+
+    @Test fun flowWithAPieceNeverPractised() = startFrom("practice_flow", "never_practised_flow", neverPractised = true)
+
+    @Test fun chainingWithAPieceNeverPractised() = startFrom("practice_chain", "never_practised_chain", neverPractised = true)
+
+    @Test fun loggingTimeWithAPieceNeverPractised() {
+        open("never_practised_log", neverPractised = true)
+        rule.onNodeWithTag("practice_list", useUnmergedTree = true).performScrollToNode(hasTestTag("practice_log_time"))
+        rule.mainClock.advanceTimeBy(320)
+        rule.onNodeWithTag("practice_log_time", useUnmergedTree = true).performClick()
+        rule.mainClock.advanceTimeBy(500)
+        rule.onNodeWithTag("manual_log", useUnmergedTree = true).assertExists()
+        rule.onRoot().captureRoboImage("build/screenshots/v5/practice_tab/never_practised_log_dialog.png")
+    }
+
+    @Config(sdk = [36], qualifiers = "hu-w384dp-h823dp-xxhdpi")
+    @Test fun galaxyS23UltraAndroid16WithAPieceNeverPractised() = open("s23_android16_never_practised", neverPractised = true)
 }

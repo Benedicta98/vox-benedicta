@@ -95,7 +95,7 @@ object Invitations {
                 if (ov.today.practiceSecondsToday > 0 || ov.today.newLearnedToday + ov.today.newStableToday > 0) return@runBlocking
                 val active = ov.pieces.filter { !it.archived }
                 val near = active.mapNotNull { p -> PieceMilestones.next(p.stats)?.takeIf { it.barsNeeded in 1..5 }?.let { p to it } }.minByOrNull { it.second.barsNeeded }
-                val favorite = active.filter { it.favorite }.maxByOrNull { it.lastPracticedAt ?: 0 }
+                val favorite = active.filter { it.favorite }.maxByOrNull { it.lastPracticedAt ?: 0L }
                 val learned30 = ov.activity.filter { it.epochDay >= ov.todayDate.toEpochDay() - 29 }.sumOf { it.newLearned }
                 val options = buildList {
                     if (n.milestone && near != null) add(ctx.getString(R.string.inv_milestone_title) to ctx.getString(R.string.inv_milestone_text, near.first.fullTitle))

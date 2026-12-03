@@ -93,7 +93,7 @@ fun PracticeScreen(navigator: Navigator) {
     val pieceNames = remember(overview.pieces) { overview.pieces.associate { it.id to it.title } }
     val candidates = remember(overview.pieces) {
         overview.pieces.filter { !it.archived && it.category != PieceCategory.LATER }
-            .sortedWith(compareBy<Piece> { it.category.ordinal }.thenByDescending { it.lastPracticedAt ?: 0 })
+            .sortedWith(compareBy<Piece> { it.category.ordinal }.thenByDescending { it.lastPracticedAt ?: 0L })
     }
 
     LazyColumn(
@@ -117,7 +117,7 @@ fun PracticeScreen(navigator: Navigator) {
         item {
             PracticeModesCard(
                 onFlow = {
-                    val target = overview.pieces.filter { !it.archived && !it.stats.isFullyLearned }.maxByOrNull { it.lastPracticedAt ?: 0 }
+                    val target = overview.pieces.filter { !it.archived && !it.stats.isFullyLearned }.maxByOrNull { it.lastPracticedAt ?: 0L }
                         ?: overview.pieces.firstOrNull { !it.archived }
                     if (target != null) navigator.flow(target.id)
                 },
@@ -125,7 +125,7 @@ fun PracticeScreen(navigator: Navigator) {
                 onSurprise = { navigator.discovery(surprise = true) },
                 onInterleave = navigator::interleaveSetup,
                 onChain = {
-                    val target = overview.pieces.filter { !it.archived && !it.stats.isFullyLearned }.maxByOrNull { it.lastPracticedAt ?: 0 }
+                    val target = overview.pieces.filter { !it.archived && !it.stats.isFullyLearned }.maxByOrNull { it.lastPracticedAt ?: 0L }
                         ?: overview.pieces.firstOrNull { !it.archived }
                     if (target != null) navigator.chain(target.id)
                 },
@@ -159,7 +159,7 @@ fun PracticeScreen(navigator: Navigator) {
                 stringResource(R.string.recent_sessions), eyebrow = stringResource(R.string.practice_log),
                 modifier = Modifier.padding(horizontal = 20.dp).padding(top = 6.dp),
             ) {
-                GhostButton(stringResource(R.string.action_log_time), onClick = { showManual = true }, icon = Icons.Rounded.EditCalendar, compact = true, enabled = candidates.isNotEmpty() || overview.pieces.isNotEmpty())
+                GhostButton(stringResource(R.string.action_log_time), onClick = { showManual = true }, icon = Icons.Rounded.EditCalendar, compact = true, enabled = candidates.isNotEmpty() || overview.pieces.isNotEmpty(), modifier = Modifier.testTag("practice_log_time"))
             }
         }
         if (recent.isEmpty()) {
@@ -333,13 +333,14 @@ private fun SessionRow(s: PracticeSession, names: Map<Long, String>, onDelete: (
 @Composable
 private fun ManualLogDialog(pieces: List<Piece>, onDismiss: () -> Unit, onSave: (Long, Int, Int) -> Unit) {
     val c = Rt.colors
-    var piece by remember { mutableStateOf(pieces.maxByOrNull { it.lastPracticedAt ?: 0 }) }
+    var piece by remember { mutableStateOf(pieces.maxByOrNull { it.lastPracticedAt ?: 0L }) }
     var minutes by remember { mutableStateOf("30") }
     var daysAgo by remember { mutableStateOf(0) }
     var menu by remember { mutableStateOf(false) }
     val m = minutes.toIntOrNull()
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.testTag("manual_log"),
         title = { Text(stringResource(R.string.log_time_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

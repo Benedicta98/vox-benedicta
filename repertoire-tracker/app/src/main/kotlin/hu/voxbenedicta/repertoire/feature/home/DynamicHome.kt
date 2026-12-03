@@ -290,7 +290,7 @@ fun AnticipationCard(a: Anticipation, modifier: Modifier = Modifier, onTrophies:
 @Composable
 fun WorldPreviewCard(pieces: List<Piece>, modifier: Modifier = Modifier, onOpen: () -> Unit) {
     val c = Rt.colors
-    val shown = pieces.filter { !it.archived && it.stats.started > 0 }.sortedByDescending { it.lastPracticedAt ?: 0 }.take(3)
+    val shown = pieces.filter { !it.archived && it.stats.started > 0 }.sortedByDescending { it.lastPracticedAt ?: 0L }.take(3)
     if (shown.isEmpty()) return
     LayeredCard(modifier.fillMaxWidth(), accent = c.teal, onClick = onOpen) {
         Row(verticalAlignment = Alignment.CenterVertically) {
