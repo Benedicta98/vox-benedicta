@@ -1,4 +1,4 @@
-# Repertoire Tracker 4.0
+# Repertoire Tracker 5.0
 
 Natív Android-alkalmazás hangszeres zenészeknek: a repertoár tanulását **ütemről ütemre**
 követi. A 3.0-ban a haladás egy **élő zenei univerzummá** válik: minden mű egy csillagkép,
@@ -10,6 +10,12 @@ megosztható képek. A 3.0 két nagy újdonsága az **„Astral Resonance” viz
 (hét feloldható világ, legendás műalkotás-kártyák, filmszerű jutalomceremónia, nyugodt Flow)
 és a **Zenei felfedezés**: egy 222 művet tartalmazó, az IMSLP-n ellenőrzött katalógus
 tanuló, indokló ajánlómotorral és opcionális élő IMSLP-kereséssel.
+
+Az 5.0 **filmszerű mozgást, fényt és hangot** ad mindehhez. Az ütemek saját
+mikroeseményekkel gyúlnak ki. A szintlépés három fokozatban ünnepel. Egy új világ hét
+ütemben nyílik meg. Egy befejezett mű a saját korszakának stílusában kap nyolc pillanatból
+álló fináléját. A világok a valódi munkával együtt élednek meg. Gyakorlás közben ebből
+semmi nem zavar.
 
 > **Ne a képernyő előtt tartsd a zenészt. Hozd meg a kedvét a zenéléshez.**
 > Minden fény, ritkaság és ceremónia valódi, a zenész által dokumentált haladásból fakad.
@@ -34,10 +40,10 @@ tanuló, indokló ajánlómotorral és opcionális élő IMSLP-kereséssel.
 
 ## Telepítés
 
-A telepíthető APK: [`dist/RepertoireTracker-4.0.0.apk`](dist/RepertoireTracker-4.0.0.apk)
-(Android 8.0+, kb. 2,7 MB). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen
+A telepíthető APK: [`dist/RepertoireTracker-5.0.0.apk`](dist/RepertoireTracker-5.0.0.apk)
+(Android 8.0+). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen
 forrásból” történő telepítést. Regisztráció és fizetős szolgáltatás nem kell.
-Az 1.0, 2.0 vagy 3.0 fölé telepítve frissítésként települ: az adatbázis biztonságos migrációval
+Az 1.0–4.0 bármelyike fölé telepítve frissítésként települ: az adatbázis biztonságos migrációval
 (1 → 2 → 3) megőrzi az összes művet, előzményt, időt, naplót és trófeát; a régi témák a
 hozzájuk illő új világra váltanak.
 
@@ -50,6 +56,58 @@ Az első indításkor a **„Minta repertoár betöltése”** gomb egy orgonare
 (Bach, Franck, Duruflé, Vierne, Widor és mások) hónapnyi előzménnyel, hogy minden képernyő
 kipróbálható legyen. A saját adatok bevitele előtt a Beállítások → Adatok → „Minden adat
 törlése” gombbal eltávolítható (előtte automatikus pillanatkép készül).
+
+## Újdonságok az 5.0-ban – filmszerű mozgás, fény és hang
+
+| Megtanult ütem | Előadásra kész | Legendás rang | A kártya felemelkedik |
+|---|---|---|---|
+| ![](docs/screenshots/v5/bar_learned.jpg) | ![](docs/screenshots/v5/bar_ready.jpg) | ![](docs/screenshots/v5/level_legendary.jpg) | ![](docs/screenshots/v5/card_evolution.jpg) |
+
+| Új világ: a kapu | Új világ: a neve | Barokk finálé: trófea | Filmzene-finálé: főcím |
+|---|---|---|---|
+| ![](docs/screenshots/v5/world_gate.jpg) | ![](docs/screenshots/v5/world_name.jpg) | ![](docs/screenshots/v5/finale_baroque.jpg) | ![](docs/screenshots/v5/finale_film.jpg) |
+
+| Klasszikus: két végéről | Modern: fényhullám | Romantikus: kész | A finálé vége |
+|---|---|---|---|
+| ![](docs/screenshots/v5/era_classical.jpg) | ![](docs/screenshots/v5/era_modern.jpg) | ![](docs/screenshots/v5/era_romantic.jpg) | ![](docs/screenshots/v5/finale_done.jpg) |
+
+| Élő világ: Csillagvizsgáló | Élő világ: Erdő | Zeneszerző-szálak | Diagramok megjelenése |
+|---|---|---|---|
+| ![](docs/screenshots/v5/living_observatory.jpg) | ![](docs/screenshots/v5/living_forest.jpg) | ![](docs/screenshots/v5/composer_threads.jpg) | ![](docs/screenshots/v5/charts.jpg) |
+
+**Videók:** valós idejű MP4-ek a tesztek képkockáiból, a [`docs/media/v5`](docs/media/v5) mappában.
+
+- **Ütem-mikroesemények.** Megtanult ütem: a csempe felpattan, fényhullám fut át rajta,
+  aranypor száll fel. Stabil: a csempe kristályként megül. Híd: fény fut át a következő ütembe.
+  Előadásra kész: fényoszlop és csillagkorona. Egy változásra egy rezgés és egy hang felel.
+- **Szintlépés három fokozatban:** új szint, új rang, legendás rang (aranyáradat,
+  napkitörés, csillagkorona).
+- **Kártya-evolúció:** ha egy kártya magasabb ritkaságra lép, saját ceremóniát kap. A kártya
+  holografikus, ujj alatt és a telefon döntésére is mozdul (kapcsolható).
+- **Új világ hét ütemben:** sötétedés, jelkép, a világ saját építészetű kapuja, áthaladás,
+  felfedés, a név, belépés. Átugorható.
+- **Egy mű befejezése nyolc pillanatban**, a korszaka stílusában. A Bach-fúga szólamonként
+  gyúl ki, a klasszikus mű két végéről szimmetrikusan, a romantikus hullámzó ívben, a modern
+  szabadon, a filmzene szélesvásznon. Ezután fényhullám, trófea, a kártya átalakulása, filmes
+  zeneszerzőnév, gördülő dátum, és a mű helye a galériában.
+- **Élő világok.** A megtanult ütemek és a szint gyújtják ki a világ saját fényeit (gyertyák,
+  csillagkép, lámpásvirágok, bolygók, aranyozott iniciálék, mécsesek, orgonasípok). Egy
+  befejezett mű csillagként marad az égen. Egy kihagyott nap semmit nem vesz el.
+- **Interaktív univerzum:** a kijelölt művet aranyszálak kötik össze a zeneszerző többi
+  művével.
+- **Animált diagramok:** a vonal üstökösfejjel rajzolódik ki, az oszlopok egymás után nőnek,
+  a fánk körbesöpör.
+- **Grafikai profilok:** Eco, Kiegyensúlyozott, Magas, Ultra és Filmszerű, 60/120 Hz-es
+  kéréssel. Van beépített képkockamérő (p50/p95/p99), csökkentett mozgás és
+  akkumulátorkímélő mód.
+- **Hang és haptika:** saját, kódból szintetizált hangok. Az effektek és a fanfárok külön
+  kapcsolhatók, a világhangulat opcionális. **Gyakorlás közben semmi nem szól**, és az
+  ünneplések a munkamenet végére várnak.
+- **Minden ünneplés átugorható** (koppintás vagy Vissza), és egyik sem villódzik. A rögzített
+  képsorokat a `tools/video/flash_audit.py` a WCAG 2.3.1 küszöbéhez méri.
+
+Részletek: [docs/EFFECTS_5.0.md](docs/EFFECTS_5.0.md) (motor, profilok, effektuskatalógus,
+teljesítmény, korlátok) és [docs/QA_5.0.md](docs/QA_5.0.md) (minőségi önértékelés).
 
 ## Újdonságok a 4.0-ban – a gyakorlás az élmény közepén
 

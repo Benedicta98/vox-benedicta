@@ -393,6 +393,8 @@ private fun Modifier.reveal(f: () -> Float, a: Float, b: Float): Modifier = grap
  */
 @Composable
 internal fun CelebrationOverlay(e: Celebration, onDismiss: () -> Unit) {
+    // Back closes the ceremony first, never the screen beneath it.
+    androidx.activity.compose.BackHandler(onBack = onDismiss)
     val c = Rt.colors
     val animations = Rt.prefs.animations
     val ceremonial = animations && Rt.fx.staging >= hu.voxbenedicta.repertoire.ui.cosmos.Staging.FULL

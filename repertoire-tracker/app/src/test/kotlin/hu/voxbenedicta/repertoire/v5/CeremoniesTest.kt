@@ -262,6 +262,20 @@ class CeremoniesTest {
     }
 
     @Test
+    fun backClosesTheCeremonyNotTheScreenBeneath() {
+        stage(high)
+        val c = container.celebrations
+        c.emit(Celebration.LevelUp(c.nextId(), 7, 6))
+        rule.mainClock.advanceTimeBy(800)
+        rule.onNodeWithTag("celebration", useUnmergedTree = true).assertExists()
+        rule.mainClock.autoAdvance = true
+        rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        rule.onNodeWithTag("celebration", useUnmergedTree = true).assertDoesNotExist()
+        assertTrue("the screen stays", !rule.activity.isFinishing)
+    }
+
+    @Test
     fun ecoShowsTheNewWorldWithoutTheJourney() {
         stage(AppSettings(visualQuality = VisualQuality.CALM, hapticsEnabled = false, soundsEnabled = false))
         val c = container.celebrations

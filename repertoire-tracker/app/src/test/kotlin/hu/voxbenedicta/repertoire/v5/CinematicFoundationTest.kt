@@ -112,6 +112,13 @@ class CinematicFoundationTest {
         SoundFx.configure(enabled = true, effects = false, fanfares = true, volume = 1f)
         assertFalse(SoundFx.allowed(SoundFx.Kind.BAR_LEARNED))
         assertTrue(SoundFx.allowed(SoundFx.Kind.LEVEL_UP))
+        // While a practice session runs nothing sounds, not even a bar's reply to a tap.
+        SoundFx.configure(enabled = true, effects = true, fanfares = true, volume = 1f)
+        SoundFx.practicing = true
+        assertFalse(SoundFx.allowed(SoundFx.Kind.BAR_LEARNED))
+        assertFalse(SoundFx.allowed(SoundFx.Kind.PIECE_BAROQUE))
+        SoundFx.practicing = false
+        assertTrue(SoundFx.allowed(SoundFx.Kind.BAR_LEARNED))
         SoundFx.configure(enabled = false, effects = true, fanfares = true, volume = 0.8f)
     }
 

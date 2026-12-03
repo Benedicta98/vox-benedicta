@@ -22,8 +22,10 @@ import kotlin.random.Random
  *
  * Two categories with their own switches: [Category.EFFECT] (small replies to a tap: a bar
  * learned, a bridge, a card) and [Category.FANFARE] (level-ups, worlds, completions). Nothing
- * plays unless sounds are on; nothing plays on its own while the musician is playing — every
- * sound answers a tap. Rendered buffers are cached, so a repeated sound costs nothing.
+ * plays unless sounds are on; nothing plays on its own, and while a practice session runs
+ * nothing plays at all — practice is for the music alone (the haptics still answer a tap, and
+ * the session's ceremonies wait for its end). Rendered buffers are cached, so a repeated
+ * sound costs nothing.
  */
 object SoundFx {
     enum class Category { EFFECT, FANFARE }
@@ -70,7 +72,10 @@ object SoundFx {
         this.volume = volume.coerceIn(0f, 1f)
     }
 
-    fun allowed(kind: Kind): Boolean = master && volume > 0f && when (kind.category) {
+    /** A practice session is running: silence. */
+    @Volatile var practicing = false
+
+    fun allowed(kind: Kind): Boolean = master && !practicing && volume > 0f && when (kind.category) {
         Category.EFFECT -> effects
         Category.FANFARE -> fanfares
     }

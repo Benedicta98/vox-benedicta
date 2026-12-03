@@ -46,7 +46,10 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(settings.soundsEnabled, settings.ambientSound, settings.themeKey, settings.soundVolume) {
                 hu.voxbenedicta.repertoire.util.Ambience.configure(settings.soundsEnabled && settings.ambientSound, settings.themeKey, settings.soundVolume)
             }
-            LaunchedEffect(practicing != null) { hu.voxbenedicta.repertoire.util.Ambience.setPracticing(practicing != null) }
+            LaunchedEffect(practicing != null) {
+                hu.voxbenedicta.repertoire.util.Ambience.setPracticing(practicing != null)
+                hu.voxbenedicta.repertoire.util.SoundFx.practicing = practicing != null
+            }
             RepertoireTheme(settings) {
                 val fx = hu.voxbenedicta.repertoire.ui.theme.Rt.fx
                 LaunchedEffect(fx.highRefresh, fx.lowRefresh) {
