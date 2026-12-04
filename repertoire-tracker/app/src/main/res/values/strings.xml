@@ -1491,6 +1491,7 @@
     <string name="rp_stat_cycles">Cycles</string>
     <string name="rp_stat_cycles_sub">%1$s per active day</string>
     <string name="rp_stat_today">Today</string>
+    <string name="rp_today_short">%1$d blocks · %2$d cycles</string>
     <string name="rp_chart_title">Net practice per day</string>
     <string name="rp_chart_desc">Net Rest-Pause practice per day over the last 14 days, %1$s in total.</string>
     <string name="rp_cycles_per_day">Cycles per day (last 7 days)</string>

@@ -121,7 +121,7 @@ private fun Overview(a: RpAnalytics, modifier: Modifier = Modifier) {
             )
             StatTile(
                 formatDuration(a.today.netSec), stringResource(R.string.rp_stat_today), Modifier.weight(1f), icon = RtIcons.Sparkle, accent = c.gold,
-                sub = stringResource(R.string.rp_today_line, a.today.completedBlocks, a.today.cycles),
+                sub = stringResource(R.string.rp_today_short, a.today.completedBlocks, a.today.cycles),
             )
         }
     }

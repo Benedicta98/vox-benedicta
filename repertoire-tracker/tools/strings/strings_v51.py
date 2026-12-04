@@ -151,6 +151,7 @@ S3 = {
 "rp_stat_cycles": ("Cycles", "Ciklusok"),
 "rp_stat_cycles_sub": ("%1$s per active day", "aktív naponként %1$s"),
 "rp_stat_today": ("Today", "Ma"),
+"rp_today_short": ("%1$d blocks · %2$d cycles", "%1$d blokk · %2$d ciklus"),
 "rp_chart_title": ("Net practice per day", "Nettó gyakorlás naponta"),
 "rp_chart_desc": ("Net Rest-Pause practice per day over the last 14 days, %1$s in total.", "Napi nettó Rest-Pause gyakorlás az elmúlt 14 napban, összesen %1$s."),
 "rp_cycles_per_day": ("Cycles per day (last 7 days)", "Ciklusok naponta (utolsó 7 nap)"),

@@ -1491,6 +1491,7 @@
     <string name="rp_stat_cycles">Ciklusok</string>
     <string name="rp_stat_cycles_sub">aktív naponként %1$s</string>
     <string name="rp_stat_today">Ma</string>
+    <string name="rp_today_short">%1$d blokk · %2$d ciklus</string>
     <string name="rp_chart_title">Nettó gyakorlás naponta</string>
     <string name="rp_chart_desc">Napi nettó Rest-Pause gyakorlás az elmúlt 14 napban, összesen %1$s.</string>
     <string name="rp_cycles_per_day">Ciklusok naponta (utolsó 7 nap)</string>
