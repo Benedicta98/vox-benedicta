@@ -105,5 +105,15 @@ Műveletek: szünet / folytatás, lépés átugrása, ugrás a következő darab
 | `core/data` `MigrationV4Test` | egy valódi v3 adatbázis megőrzése a v4-re lépéskor |
 | `app` `v51/RestPauseUiTest` (5) | a valódi activityben: Gyakorlás fül → csarnok → saját forma → ciklus → mikropihenő → szünet → darabok közti pihenő értékeléssel → vissza a sávval → befejezés és jutalom (300 s nettó, a pihenő nem számít); kézi mód és „folytatás később”; elemzés két ciklus után; magyarul 130%-os betűmérettel; világos téma és üres elemzés |
 
+Utolsó futás: `core/domain` 130/130, `core/data` 50/50 (benne a migráció és a motor),
+`app` `v3` + `v4` 127/127 és `v51` 5/5 – hiba nélkül. Az `app` `v5` és a gyökércsomag
+UI-tesztjei ebben a körben nem futottak újra.
+
+## 5. Telepítés
+
+`dist/RepertoireTracker-5.1.0.apk` (versionCode 8), ugyanazzal a kulccsal aláírva, mint az
+5.0.x – frissítésként települ, a meglévő adatok megmaradnak. Mellette az R8-leképezés:
+`dist/RepertoireTracker-5.1.0-mapping.txt.xz`.
+
 Képernyőképek: `app/build/screenshots/v51/rest_pause/` (a `docs/screenshots/v51/` mappába
 másolva a legfontosabbak).
