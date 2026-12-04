@@ -1,11 +1,15 @@
-# LifeQuest 3.0
+# LifeQuest 4.0
 
 Gamifikált életvezetési és szokásépítő Android-alkalmazás: a mindennapi fejlődést egy
 nyitott világú szerepjáték karakterfejlődéseként jeleníti meg – képességfákkal,
 küldetésekkel, szokás-mérföldkövekkel és trófeákkal. A 3.0-ban a saját életed válik a
 játékká: tíz feloldható világ, öt új élet-birodalom, regeneráció mint játékmechanika
 (esti levezetés, a pihenés csillagképe), egy lépésre fókuszáló „Mit csináljak most?”,
-életkrónika és adatvédelmet tisztelő megosztás.
+életkrónika és adatvédelmet tisztelő megosztás. A 4.0-ban minden valódi lépés látható és
+hallható lesz: küldetés-mikropillanatok, fény, amely a gombtól az XP-szalagba repül,
+háromfokú szintlépés, ritkabb kártyára emelkedő küldetések, hét ütemű világkapuk, a fő
+küldetés fináléja az életterület stílusában, és világok, amelyek a megélt élettel együtt
+gyúlnak ki.
 
 > **Nem a tökéletes nap a cél, hanem a folyamatosan épülő élet.** Nincs elveszíthető
 > sorozat (streak), nincs XP-levonás vagy szintvesztés, nincs kötelező napi cél, nincs
@@ -36,8 +40,8 @@ játékká: tíz feloldható világ, öt új élet-birodalom, regeneráció mint
 
 ## Telepítés
 
-A telepíthető APK: [`dist/LifeQuest-3.0.0.apk`](dist/LifeQuest-3.0.0.apk) (Android 8.0+,
-kb. 2,4 MB). Az 1.0 vagy 2.0 fölé telepíthető: minden küldetés, előzmény, trófea és
+A telepíthető APK: [`dist/LifeQuest-4.0.0.apk`](dist/LifeQuest-4.0.0.apk) (Android 8.0+,
+kb. 2,6 MB). Az 1.0, 2.0 vagy 3.0 fölé telepíthető: minden küldetés, előzmény, trófea és
 beállítás megmarad (biztonságos adatbázis-migráció 1 → 2 → 3; a korábbi témák a hozzájuk
 illő új világra váltanak). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen forrásból” történő
 telepítést. Fiók, internet és előfizetés nem kell; minden adat a készüléken marad.
@@ -47,6 +51,49 @@ hat hétnyi előzményt tölt be (szokások egy szokáslánccal, napi és heti k
 fő küldetés, kitüntetések), hogy minden képernyő azonnal kipróbálható legyen. Saját adatok
 előtt a Beállítások → Adatok → „Minden adat törlése” gombbal eltávolítható (előtte
 automatikus pillanatkép készül, ami ugyanott visszaállítható).
+
+## Újdonságok a 4.0-ban – mozgás, fény és hang
+
+| Nagy erőfeszítés | Legendás rang | Kártya-evolúció | Atlantisz kapuja | Vitalitás-finálé |
+|---|---|---|---|---|
+| ![](docs/screenshots/v4/moment_great.jpg) | ![](docs/screenshots/v4/level_legendary.jpg) | ![](docs/screenshots/v4/card_rise.jpg) | ![](docs/screenshots/v4/world_atlantis.jpg) | ![](docs/screenshots/v4/finale_vitality.jpg) |
+
+| Élő világ: kezdet | Élő világ: kivirágzva | Élő Metropolisz | Élő Végtelen | Diagramok |
+|---|---|---|---|---|
+| ![](docs/screenshots/v4/living_ancient_1.jpg) | ![](docs/screenshots/v4/living_ancient_2.jpg) | ![](docs/screenshots/v4/living_metropolis.jpg) | ![](docs/screenshots/v4/living_infinite.jpg) | ![](docs/screenshots/v4/charts.jpg) |
+
+Videók (valós idejű, 31,25 fps): [`docs/media/v4`](docs/media/v4). A műszaki leírás:
+[`docs/EFFECTS_4.0.md`](docs/EFFECTS_4.0.md), az önértékelés:
+[`docs/QA_4.0.md`](docs/QA_4.0.md).
+
+- **Öt grafikai profil** (Eco, Kiegyensúlyozott, Magas, Ultra, Filmszerű), élő előnézettel.
+  A csökkentett mozgás, a rendszer animációs beállítása és az akkumulátorkímélő mindig
+  felülírja. 120 Hz-es kérés, beépített képkockamérő (p50/p95/p99) és élő kijelző.
+- **Küldetés-mikropillanatok:** minden naplózásnak egy saját pillanata van a kártyán (kész,
+  lánc, nagy erőfeszítés, felemelkedés), saját hanggal és rezgéssel. Fény repül a megnyomott
+  gombtól a „+XP” szalagba, ahol az életterület jelképe felvillan.
+- **Háromfokú szintlépés:** szint, új rang, legendás rang (Mester, Úttörő, Legendás
+  kalandor). Az életterület szintje címert, a szokás-mérföldkő pecsétet, a trófea talapzatot
+  kap. A szertartások megvárják a kártya pillanatát, és a Vissza gomb mindig csak a
+  szertartást zárja be.
+- **Ritkabb kártyára emelkedő küldetések** 10, 50, 250 és 1000 teljesítésnél: töltődés,
+  villanás, új fém. A gyűjtemény kártyái a telefon döntését is követhetik (beállítás).
+- **Hét ütemű világkapuk** mind a tíz világnak, az új öt világ saját építészetével. Átugorható,
+  „Belépés” vagy „Később”.
+- **A fő küldetés fináléja:** nyolc pillanat, 7,3 másodperc, az életterület öt stílusának
+  egyikében (Vitalitás, Tudós, Otthon, Alkotó, Utazó). Az út valódi lépései gyúlnak ki,
+  csillagképpé emelkednek, majd trófea, emlékkártya, a küldetés neve, a gördülő dátum és a
+  helye a galériában.
+- **Élő világok:** a világ saját fényei (gyertyák, csillagkép, lámpásvirágok, bolygók,
+  mécsesek, gyöngyök, jelzőfények, égi lámpások, tűztálak, spirálcsillagok) a szinttel és az
+  aktív napokkal gyúlnak ki, és egy csendes nap semmit nem vesz el. Minden befejezett fő
+  küldetés csillagként marad az égen. Aznapi tevékenység után a horizont melegebb.
+- **Mozgó diagramok:** a vonal kirajzolódik, az oszlopok hullámban nőnek, a fánk körbesöpör.
+- **Saját, kódból szintetizált hangok** két kapcsolható kategóriában (effektek, fanfárok),
+  opcionális világhangulat mind a tíz világhoz; fókusz és esti levezetés alatt csend. Az
+  eszköz primitívjeiből épített rezgésnyelv.
+- **Hibanapló:** egy váratlan leállás leírása (az Android saját feljegyzéseivel együtt) a
+  következő indításkor egyszer megjelenik, és megosztható.
 
 ## Újdonságok a 3.0-ban – a saját életed a játék
 
@@ -288,7 +335,7 @@ lifequest/
 ./gradlew :core:domain:test :core:data:testDebugUnitTest :app:testDebugUnitTest
 ```
 
-- **domain** (51 teszt; 3.0: regeneráció – éjszakák számítása, pihenés-mérföldkövek, esti
+- **domain** (58 teszt; 4.0: felemelkedési fokozatok, világnyitás, kártya-evolúció küszöbei, finálé-stílusok, képkocka-statisztika; 3.0: regeneráció – éjszakák számítása, pihenés-mérföldkövek, esti
   időszak, elakadt éjszaka –, életkrónika – havi/éves összefoglaló, rekordok –; a 2.0 motor: ajánlás, felfedezés, Achievement 2.0 metrikák,
   jutalomösszegzés, emlékek, gyűjtemény, várakozás, analitika, csendes órák, mentés v2): XP-számítás (méretek, mennyiség, korlát, nehézség), szintgörbék
   és rangok, szokás-ütemezés és -mérföldkövek, szokásláncok és körfigyelés,
@@ -303,7 +350,7 @@ lifequest/
   az előzmények megőrzésével, visszavonás, törlés XP-vesztés nélkül, visszatérés, egyszeri
   projektjutalmak, import-duplikáció, mentés–visszaállítás oda-vissza, újraindítás utáni
   adatmegmaradás, fókuszidő elszámolása.
-- **app** (90 teszt; 3.0: mind a tíz világ képernyőképe, kontraszt ≥ 4,5:1 minden világban, látványminőség-választó, esti rituálé → „Jó éjt” →
+- **app** (125 teszt; 4.0: küldetés-mikropillanatok, XP-repülés csak valódi XP-re, egy naplózás szertartásainak sorrendje, háromfokú szintlépés, életterület, pecsét, trófea, kártya-evolúció, giroszkóp-szűrő, a világnyitás 7 üteme mind a 10 világban, átugrás és Vissza, az 5 finálé-stílus, élő világok mind a 10 világban, mozgó diagramok, Eco, magyar képek; 3.0: mind a tíz világ képernyőképe, kontraszt ≥ 4,5:1 minden világban, látványminőség-választó, esti rituálé → „Jó éjt” →
   pihentető napló, reggeli kártya lezárja az éjszakát, birodalom hozzáadása egyszer,
   egylépéses „Mit csináljak most?”, életkrónika hónap/év/rekordok EN és HU 130%, megosztási
   képek mindhárom formátumban alapértelmezett adatvédelemmel; 2.0: Flow-alkalom → jutalomképernyő → reflexió, Folytatás/Pihenés,
@@ -311,8 +358,8 @@ lifequest/
   értesítési szabályok, karakterkártya, valamint 32 új képernyőkép angolul és magyarul): UI-folyamatok (méretgomb → XP → szelíd rákérdezés ismétlésnél;
   gyorsrögzítés; visszavonás; „Mit csináljak most?”; új szokás a szerkesztőben), valamint
   képernyőkép-tesztek minden képernyőre: angol, világos téma, és magyar 360 dp széles
-  kijelzőn 130%-os betűmérettel. Képek: `./gradlew :app:recordRoborazziDebug` →
-  `app/build/screenshots/`.
+  kijelzőn 130%-os betűmérettel. Képek: `./gradlew :app:testDebugUnitTest -Proborazzi.test.record=true` →
+  `app/build/screenshots/`. A 4.0-s videók: `docs/EFFECTS_4.0.md`, 6. pont.
 
 ## Build
 
@@ -322,7 +369,7 @@ JDK 17+ és Android SDK (platform 36) kell:
 ./gradlew :app:assembleRelease     # app/build/outputs/apk/release/app-release.apk
 ```
 
-A release build R8-cal tömörített, és a repóban lévő `keystore/debug.keystore` kulccsal
+A release build R8-cal tömörített (4.0 óta osztályátnevezés nélkül, hogy a hibanapló nyomai olvashatók legyenek; a leképezés: `dist/LifeQuest-4.0.0-mapping.txt.xz`), és a repóban lévő `keystore/debug.keystore` kulccsal
 van aláírva. Ez szándékosan **nem titkos** kulcs: azért van a repóban, hogy bármely gépen
 vagy CI-ben készült build frissíteni tudja a már telepített alkalmazást. Play Store-os
 terjesztéshez saját, titokban tartott release-kulcs kell.
