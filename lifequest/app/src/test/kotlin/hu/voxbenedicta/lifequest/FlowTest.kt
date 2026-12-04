@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -93,6 +94,8 @@ class FlowTest {
     fun quickLogFromHomeCreditsFreeActivity() {
         launchApp()
         val before = container.state.value.logs.size
+        // At night the rest card stands above it: scroll the home list to the button first.
+        rule.onNodeWithTag("home_list").performScrollToNode(hasText("Quick log"))
         rule.onNodeWithText("Quick log").performClick()
         rule.waitForIdle()
         rule.onNode(hasSetTextAction() and hasText("What did you do?")).performTextInput("Helped a neighbour")
@@ -121,6 +124,7 @@ class FlowTest {
     @Test
     fun whatNowOffersInvitations() {
         launchApp()
+        rule.onNodeWithTag("home_list").performScrollToNode(hasText("What now?"))
         rule.onNodeWithText("What now?").performClick()
         rule.waitForIdle()
         rule.onNodeWithText("A few ideas", substring = true).assertExists()

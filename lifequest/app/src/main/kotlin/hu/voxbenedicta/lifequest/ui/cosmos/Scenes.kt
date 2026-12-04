@@ -76,7 +76,7 @@ internal fun WorldScene(world: WorldStyle, dark: Boolean, fx: Fx, intensity: Flo
     val sil = if (dark) world.silhouette else lerp(c.outline, c.background, 0.3f)
     val light = if (dark) world.sceneLight else c.goldDeep
     val a = intensity * (if (dark) 1f else 0.55f)
-    val rich = fx.quality == VisualQuality.CINEMATIC
+    val rich = fx.detail >= 2
     val w = widthPx.toFloat()
     val h = heightPx.toFloat()
     val art = remember(world, widthPx, heightPx, density, dark, a, sil, light, rich) {

@@ -258,3 +258,7 @@ P.update(P2)
 # ---- 3.0: real-life RPG experience ----
 from strings_v3 import S3  # noqa: E402
 S.update(S3)
+
+# ---- 4.0: cinematic experience ----
+from strings_v4 import S4  # noqa: E402
+S.update(S4)

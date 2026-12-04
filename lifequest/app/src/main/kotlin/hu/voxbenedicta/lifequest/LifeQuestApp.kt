@@ -13,6 +13,8 @@ class LifeQuestApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // A fault that happens only on one phone can still be found: see CrashLog.
+        hu.voxbenedicta.lifequest.util.CrashLog.install(this, BuildConfig.VERSION_NAME)
         container = AppContainer(this)
         container.appScope.launch {
             container.repo.seedDefaultsIfEmpty(container.defaultNames)

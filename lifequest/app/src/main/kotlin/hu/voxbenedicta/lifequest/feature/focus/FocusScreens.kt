@@ -110,6 +110,8 @@ private fun stepFor(unit: QuantityUnit): Double = when (unit) {
 /** Focus mode (one activity) and interleaving mode (rotating activities). */
 @Composable
 fun FocusScreen(navigator: Navigator) {
+    // Focus time is quiet: the world's ambience never plays here.
+    hu.voxbenedicta.lifequest.util.SilenceAmbience()
     val c = Rt.colors
     val container = LocalAppContainer.current
     val state by container.state.collectAsStateWithLifecycle()

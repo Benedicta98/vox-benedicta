@@ -5,8 +5,18 @@ import kotlinx.serialization.Serializable
 
 enum class ThemeMode { SYSTEM, DARK, LIGHT }
 
-/** 3.0: how much of the spectacle is drawn. */
-enum class VisualQuality { CINEMATIC, BALANCED, CALM }
+/**
+ * Graphics profile, from the lightest to the richest. [CALM] is the "Eco" profile; the stored
+ * names of 3.0 keep their meaning (CINEMATIC stays the richest).
+ */
+enum class VisualQuality {
+    CALM, BALANCED, HIGH, ULTRA, CINEMATIC;
+
+    companion object {
+        /** Settings order: lightest first. */
+        val ORDERED = listOf(CALM, BALANCED, HIGH, ULTRA, CINEMATIC)
+    }
+}
 
 enum class AppLanguage(val tag: String?) { SYSTEM(null), HUNGARIAN("hu"), ENGLISH("en") }
 
@@ -84,7 +94,7 @@ data class AppSettings(
     val themeKey: String = "midnight",
     // ---- 3.0: visual experience ----
     /** Everything, a lighter version, or calm and static. */
-    val visualQuality: VisualQuality = VisualQuality.CINEMATIC,
+    val visualQuality: VisualQuality = VisualQuality.HIGH,
     /** Depth layers move gently with scrolling. */
     val parallaxEnabled: Boolean = true,
     /** Switch to the calm visuals automatically while the battery saver is on. */
@@ -93,6 +103,26 @@ data class AppSettings(
     /** The quest chosen in the evening as tomorrow's first step, and the day it is meant for. */
     val tomorrowQuestId: Long? = null,
     val tomorrowDay: Long? = null,
+    // ---- 4.0: cinematic experience ----
+    /** Animated light: halos, rays, glints and the slow change of a world's lighting. */
+    val lightEffects: Boolean = true,
+    /**
+     * Reduced motion: nothing moves on its own, nothing flies or zooms; ceremonies appear as a
+     * gentle cross-fade. Also switched on by the system's "remove animations" setting.
+     */
+    val reducedMotion: Boolean = false,
+    /** Trophy and collection cards follow the tilt of the phone (gyroscope). Off by default (battery). */
+    val gyroParallax: Boolean = false,
+    /** Small interface sounds (a quest done, a habit kept) — only while [soundsEnabled]. */
+    val soundEffects: Boolean = true,
+    /** Level-up, world and main-quest fanfares — only while [soundsEnabled]. */
+    val soundFanfares: Boolean = true,
+    /** A quiet ambience for each world. Never during focus or the evening wind-down. */
+    val ambientSound: Boolean = false,
+    /** Overall volume of the app's own sounds, 0..1. */
+    val soundVolume: Float = 0.8f,
+    /** A small live meter of frame rate, frame time and memory over the app. */
+    val perfOverlay: Boolean = false,
 ) {
     companion object {
         val TEXT_SCALES = listOf(1f, 1.15f, 1.3f)

@@ -86,6 +86,8 @@ import kotlin.random.Random
  */
 @Composable
 fun EveningScreen(navigator: Navigator) {
+    // The evening wind-down is low-stimulus: no ambience.
+    hu.voxbenedicta.lifequest.util.SilenceAmbience()
     val night = Worlds.MIDNIGHT_OBSERVATORY
     val fx = LocalFx.current
     CompositionLocalProvider(
