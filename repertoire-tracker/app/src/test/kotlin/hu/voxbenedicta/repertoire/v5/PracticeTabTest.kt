@@ -39,6 +39,12 @@ class PracticeTabTest {
     private val container: AppContainer
         get() = ApplicationProvider.getApplicationContext<RepertoireApp>().container
 
+    /** The "animations removed" tests change a process-wide scale: put it back for whatever runs next. */
+    @org.junit.After
+    fun restoreAnimationScale() {
+        runCatching { android.animation.ValueAnimator::class.java.getDeclaredMethod("setDurationScale", Float::class.javaPrimitiveType).invoke(null, 1f) }
+    }
+
     private fun open(name: String, settings: AppSettings = AppSettings(), demo: Boolean = true, practising: Boolean = false, animatorScale: Float? = null, neverPractised: Boolean = false) {
         if (animatorScale != null) {
             val resolver = ApplicationProvider.getApplicationContext<RepertoireApp>().contentResolver

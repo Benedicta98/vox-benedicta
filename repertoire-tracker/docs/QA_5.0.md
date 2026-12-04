@@ -12,8 +12,8 @@ hang. A műszaki leírás a [EFFECTS_5.0.md](EFFECTS_5.0.md)-ben van.
 |---|---|
 | Domain egységtesztek (tiszta Kotlin) | **112 / 112** sikeres |
 | Adatréteg Robolectric-tesztjei | **41 / 41** sikeres |
-| App UI-, képernyőkép- és képkockasor-tesztek | **256 / 256** sikeres |
-| Ebből a 5.0-s tesztek (`v5/`: alapok, ütem-mikroesemények, ceremóniák, finálé, élő világok; 5.0.1: Gyakorlás fül, gyakorlási módok, hibanapló) | **79 / 79** sikeres |
+| App UI-, képernyőkép- és képkockasor-tesztek | **262 / 262** sikeres (a teljes futásban az `Engage2FlowTest` egy várakozása egyszer túllépte az időkorlátot; önállóan 4/4, lásd lent) |
+| Ebből a 5.0-s tesztek (`v5/`: alapok, ütem-mikroesemények, ceremóniák, finálé, élő világok; 5.0.1–5.0.2: Gyakorlás fül, gyakorlási módok, hibanapló, soha nem gyakorolt darab) | **84 / 84** sikeres |
 | Rögzített képkockasorok | 16 képsor (ebből 15 videó), 1418 képkocka, 32 ms-os lépésben, mind hiba nélkül renderelve |
 | Villanásellenőrzés (WCAG 2.3.1, általános küszöb: `tools/video/flash_audit.py`) | **16 / 16** képsor megfelel. Legrosszabb érték: 1 villanás/s (megengedett: 3). |
 | Kihagyhatóság | Világnyitás és finálé: átugrás és Vissza (teszt). Szintlépés, kártya, mérföldkő: koppintás és Vissza (teszt: `backClosesTheCeremonyNotTheScreenBeneath`). |
@@ -103,7 +103,11 @@ Közben talált tesztproblémák:
 - A `PracticeEdgeTest` blokkolta a fő szálat a gyakorlás leállításakor, és holtpontba került.
   Most úgy állít le, ahogy az app: korutinból.
 - Az `Engage2FlowTest` egyik várakozása teljes terhelés alatt túllépte az 5 másodpercet;
-  önállóan átment. Az időkorlát most 15 másodperc.
+  önállóan átment. Az időkorlát most 15 másodperc. Az 5.0.2 teljes futásában egy másik
+  várakozása (`pendingReport`) egyszer újra túllépte; önállóan 4/4. Időzítésfüggő, az 5.0.2
+  javításától független; nyitott.
+- A kikapcsolt animációkat utánzó tesztek a folyamat egészére állították az animációs
+  szorzót. Most minden teszt után visszaállítják, hogy ne hasson a következőre.
 
 ## 5.0.2 – a Gyakorlás fül összeomlásának oka és javítása
 
