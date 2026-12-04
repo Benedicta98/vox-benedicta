@@ -73,6 +73,38 @@ Az első indításkor a **„Minta repertoár betöltése”** gomb egy orgonare
 kipróbálható legyen. A saját adatok bevitele előtt a Beállítások → Adatok → „Minden adat
 törlése” gombbal eltávolítható (előtte automatikus pillanatkép készül).
 
+## Újdonságok az 5.1-ben – Rest-Pause gyakorlás
+
+| Csarnok | Gyakorlás | Mikropihenő | Darabok közti pihenő |
+|---|---|---|---|
+| ![](docs/screenshots/v51/hub.jpg) | ![](docs/screenshots/v51/run_practice.jpg) | ![](docs/screenshots/v51/run_rest.jpg) | ![](docs/screenshots/v51/run_between.jpg) |
+
+| Blokkforma | Kézi továbblépés | Elemzés | Ami beválik |
+|---|---|---|---|
+| ![](docs/screenshots/v51/editor.jpg) | ![](docs/screenshots/v51/run_waiting.jpg) | ![](docs/screenshots/v51/analytics.jpg) | ![](docs/screenshots/v51/analytics_shapes.jpg) |
+
+A **Rest-Pause** a Gyakorlás fülről nyílik, és a meglévő repertoárral, XP-vel, statisztikával
+és jutalomképernyővel dolgozik. A részletes leírás: [docs/REST_PAUSE_5.1.md](docs/REST_PAUSE_5.1.md).
+
+- **Darabonként egy teljes blokk**: gyakorlószakaszok rövid mikropihenőkkel (alapból
+  5′ · 30″ · 3′ · 30″ · 2′), utána pihenő, majd a következő darab. Blokkon belül nincs darabváltás.
+- **Testreszabható időzítő**: tetszőleges számú szakasz, saját szakasz- és pihenőhosszak,
+  darabonként eltérő forma, menthető sablonok (Klasszikus 5-3-2, Rövid 3-2-1, Mély 8-5-3,
+  Egyenletes 4×4 és a sajátjaid), pihenő a darabok között, automatikus vagy kézi továbblépés,
+  szünet / folytatás / átugrás, hang és rezgés. Kikapcsolt képernyőnél is pontos
+  (előtérszolgáltatás, a rendszer által rajzolt visszaszámlálás az értesítésben).
+- **Napi ciklusok**: reggel, délután, este – egyik sem kötelező. Egy félbehagyott ciklus később
+  (akár másnap) folytatható; a nap új ciklusai másik darabbal kezdenek.
+- **Figyelemelterelés-mentes időzítő**: nagy gyűrű, a fázis színe messziről látszik (arany
+  gyakorlás, türkiz lélegző mikropihenő, ibolya pihenő a darabok között), alatta a blokk
+  szakaszai, a következő lépés és darab, a teljes ciklus, a mai nettó idő és a ciklus XP-je.
+- **Csak a nettó gyakorlás számít**: a darabstatisztikába, a napi időbe és az XP-be a pihenő
+  soha nem kerül bele. XP jár a gyakorolt percekért és a teljesített blokkokért; a
+  félbehagyás nem jár büntetéssel.
+- **Elemzés**: napi nettó idő, teljesített blokkok, napi ciklusszám, darabonkénti idő,
+  gyakorlás/pihenő arány, opcionális koncentráció- és fáradtság-értékelés, másnapi
+  felidézés, és a blokkformák hatékonysága – a legjobban beváló forma kiemelve.
+
 ## Újdonságok az 5.0-ban – filmszerű mozgás, fény és hang
 
 | Megtanult ütem | Előadásra kész | Legendás rang | A kártya felemelkedik |
@@ -418,13 +450,15 @@ repertoire-tracker/
 │                 statisztika, becslés, interleaving-tervező, JSON-mentés (3. formátum), CSV;
 │                 engage/: ajánlómotor, kitüntetések, jutalomösszegzés (ritkaság előtte/utána),
 │                 gyűjtemény és 7 világ feloldása; discovery/: katalógus-kodek, IMSLP-elemző,
-│                 nehézség-/átirat-/népszerűség-becslő, közkincs-szabályok, ízlésprofil, ajánló
-├── core/data     Android library: Room (1 → 2 → 3 migráció), repository-k visszavonással,
+│                 nehézség-/átirat-/népszerűség-becslő, közkincs-szabályok, ízlésprofil, ajánló;
+│                 restpause/: Rest-Pause állapotgép, tervező és elemzés (5.1)
+├── core/data     Android library: Room (1 → 2 → 3 → 4 migráció), repository-k visszavonással,
 │                 gyakorlási időmérő, beállítások, mentés/visszaállítás; discovery/: IMSLP-kliens
-│                 (rate limit, cache), DiscoveryRepository
+│                 (rate limit, cache), DiscoveryRepository; restpause/: Rest-Pause motor és tár
 ├── app           Jetpack Compose UI: ui/cosmos (világok, Fx, kozmikus óra, háttér, jelenetek,
 │                 ornamentika, RtIcons), ui/components, ui/universe, ui/cards, ui/discovery,
-│                 ui/celebration, képernyők, kézi DI (AppContainer);
+│                 ui/celebration, képernyők, kézi DI (AppContainer); restpause/: időzítő-
+│                 szolgáltatás és jelzések; feature/restpause: csarnok, időzítő, elemzés;
 │                 assets/catalog/works.json (a beépített katalógus)
 └── tools         strings/ (EN/HU szövegtábla), catalog/ (a katalógus reprodukálható építése)
 ```
@@ -469,7 +503,10 @@ repertoire-tracker/
   animációkkal, a koppintás utáni minden 8 ms-os képkockával; minden darab minden gyakorlási
   módban; a hibanapló és az Android natív összeomlás-feljegyzésének olvasása. 5.0.2: egy soha
   nem gyakorolt darab a Gyakorlás fülön, a Flow- és láncolás-célban és a kézi naplózásban, Android
-  16-on S23 Ultra-méreten is; egy őrteszt pedig kizárja a `…At ?: 0` alakú Int-visszaesést. Képek rögzítése: `./gradlew :app:recordRoborazziDebug`;
+  16-on S23 Ultra-méreten is; egy őrteszt pedig kizárja a `…At ?: 0` alakú Int-visszaesést.
+  5.1 (Rest-Pause): 18 domain-, 8 motor- és 1 migrációs teszt, valamint 5 végponttól végpontig
+  tartó teszt a valódi activityben (`v51/`): a teljes ciklus a Gyakorlás fültől a jutalomig,
+  kézi mód és „folytatás később”, elemzés két ciklus után, magyarul 130%-os betűvel, világos téma. Képek rögzítése: `./gradlew :app:recordRoborazziDebug`;
   képkockasorok és videók: [docs/EFFECTS_5.0.md](docs/EFFECTS_5.0.md#6-tesztek-és-videók).
 
 ## Build
