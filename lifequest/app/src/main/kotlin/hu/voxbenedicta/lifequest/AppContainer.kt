@@ -251,8 +251,11 @@ class AppContainer(private val context: Context, val time: TimeSource = SystemTi
 
     fun celebrate(result: CompletionResult) {
         lastLogged.value = result
-        val quest = result.log.questId?.let { state.value.questById[it] }
-        celebrations.onResult(result, isHabit = quest?.isHabit == true)
+        val st = state.value
+        val quest = result.log.questId?.let { st.questById[it] }
+        // A habit logged after the habit it is anchored to: the chain gains a link today.
+        val chained = quest?.anchorQuestId?.let { st.completions(it).today > 0 } == true
+        celebrations.onResult(result, quest, chained)
     }
 }
 

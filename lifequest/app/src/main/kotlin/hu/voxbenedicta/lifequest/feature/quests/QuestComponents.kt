@@ -62,6 +62,11 @@ import hu.voxbenedicta.lifequest.ui.theme.Rt
 import hu.voxbenedicta.lifequest.ui.theme.branchColor
 import hu.voxbenedicta.lifequest.ui.theme.color
 import hu.voxbenedicta.lifequest.ui.theme.labelRes
+import hu.voxbenedicta.lifequest.ui.quest.momentPop
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.geometry.Offset
 
 @Composable
 fun unitText(unit: QuantityUnit, custom: String, amount: Double? = null): String = when {
@@ -124,9 +129,18 @@ fun QuestCard(quest: Quest, state: LifeState, onOpen: () -> Unit, modifier: Modi
     val stats = state.completions(quest.id)
     val availability = Schedule.availability(quest, stats, state.today)
     val color = branch?.let { c.branchColor(it.hue) } ?: c.gold
-    LayeredCard(modifier.fillMaxWidth(), accent = color, onClick = onOpen, contentPadding = PaddingValues(14.dp), elevation = if (compact) 2.dp else 6.dp) {
+    // 4.0: the card plays the micro-moment of its own log (done, chain, great effort, ascend).
+    val moment = hu.voxbenedicta.lifequest.ui.quest.rememberQuestMoment(quest.id)
+    val badgeAt = remember { floatArrayOf(Float.NaN, Float.NaN) }
+    Box(modifier.fillMaxWidth()) {
+    LayeredCard(Modifier.fillMaxWidth(), accent = color, onClick = onOpen, contentPadding = PaddingValues(14.dp), elevation = if (compact) 2.dp else 6.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            HexBadge(IconCatalog.of(quest.iconKey), color, size = 42.dp, dim = availability == Availability.COMPLETED)
+            HexBadge(
+                IconCatalog.of(quest.iconKey), color, size = 42.dp, dim = availability == Availability.COMPLETED,
+                modifier = Modifier
+                    .onGloballyPositioned { val p = it.boundsInRoot().center; badgeAt[0] = p.x; badgeAt[1] = p.y }
+                    .momentPop(moment),
+            )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(quest.title, style = MaterialTheme.typography.titleSmall, color = c.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -156,6 +170,11 @@ fun QuestCard(quest: Quest, state: LifeState, onOpen: () -> Unit, modifier: Modi
             TierButtons(quest)
         }
     }
+    hu.voxbenedicta.lifequest.ui.quest.QuestMomentGlow(
+        moment, badge = { if (badgeAt[0].isNaN()) Offset.Unspecified else Offset(badgeAt[0], badgeAt[1]) }, accent = color,
+        modifier = Modifier.matchParentSize(),
+    )
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -171,10 +190,20 @@ fun TierButtons(quest: Quest, modifier: Modifier = Modifier, onLogged: () -> Uni
             val col = tier.color()
             val label = tierText(quest, tier)
             val desc = stringResource(R.string.log_tier_desc, label, xp)
+            val at = remember { floatArrayOf(Float.NaN, Float.NaN) }
             Column(
                 Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(col.copy(alpha = 0.12f))
                     .border(1.dp, col.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
-                    .combinedClickable(role = Role.Button, onClick = { completer.complete(quest.id, tier); onLogged() }, onLongClick = { amountFor = tier })
+                    .onGloballyPositioned { val p = it.boundsInRoot().center; at[0] = p.x; at[1] = p.y }
+                    .combinedClickable(
+                        role = Role.Button,
+                        onClick = {
+                            // 4.0: light flies from this button into the "+XP" ribbon.
+                            if (!at[0].isNaN()) hu.voxbenedicta.lifequest.ui.celebration.XpFlights.fromBars(listOf(Offset(at[0], at[1])), col)
+                            completer.complete(quest.id, tier); onLogged()
+                        },
+                        onLongClick = { amountFor = tier },
+                    )
                     .semantics { contentDescription = desc }
                     .defaultMinSize(minHeight = 48.dp).padding(horizontal = 4.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,

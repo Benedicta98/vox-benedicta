@@ -282,6 +282,23 @@ val Unlockable.labelRes: Int
         Unlockable.THEME_INFINITE -> R.string.theme_infinite
     }
 
+/** A world's one-line description, for its entrance; frames have none. */
+@get:StringRes
+val Unlockable.descriptionRes: Int
+    get() = when (this) {
+        Unlockable.THEME_MIDNIGHT -> R.string.world_desc_midnight
+        Unlockable.THEME_AURORA -> R.string.world_desc_aurora
+        Unlockable.THEME_AMETHYST -> R.string.world_desc_amethyst
+        Unlockable.THEME_EMBER -> R.string.world_desc_ember
+        Unlockable.THEME_FOREST -> R.string.world_desc_forest
+        Unlockable.THEME_ATLANTIS -> R.string.world_desc_atlantis
+        Unlockable.THEME_METROPOLIS -> R.string.world_desc_metropolis
+        Unlockable.THEME_SKY_PALACE -> R.string.world_desc_sky_palace
+        Unlockable.THEME_ANCIENT -> R.string.world_desc_ancient
+        Unlockable.THEME_INFINITE -> R.string.world_desc_infinite
+        else -> labelRes
+    }
+
 fun Unlockable.previewColors(c: RtColors): List<Color> = when (this) {
     Unlockable.FRAME_CLASSIC -> listOf(c.outlineStrong, c.outline)
     Unlockable.FRAME_BRONZE -> listOf(Color(0xFFE0A46B), Color(0xFF8A5A33))

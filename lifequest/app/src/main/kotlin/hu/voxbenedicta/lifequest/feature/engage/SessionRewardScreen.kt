@@ -139,6 +139,8 @@ fun SessionRewardScreen(navigator: Navigator) {
         // App scope: the screen is gone a frame later.
         container.appScope.launch { if (!reflection.isEmpty) container.repo.saveReflection(reflection) }
         closed = true
+        // A world the session opened gets its entrance once the reward is closed.
+        container.pendingReport.value?.let { container.celebrations.onSessionClosed(it) }
         container.pendingReport.value = null
         action()
     }

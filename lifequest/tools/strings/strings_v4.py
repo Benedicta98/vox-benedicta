@@ -61,3 +61,31 @@ S4 = {
 "crash_share": ("Share", "Megosztás"),
 "crash_close": ("Close", "Bezárás"),
 }
+
+# 4.0 cycles 2–3: micro-moments, ascension tiers, the entrance of a new world
+S4.update({
+"ascend_rank": ("A new rank", "Új rang"),
+"ascend_legendary": ("Legendary rank", "Legendás rang"),
+"ascend_from_rank": ("from %1$s", "eddig: %1$s"),
+"world_unlock_eyebrow": ("A new world opens", "Új világ nyílt meg"),
+"world_unlock_by_level": ("Earned by reaching level %1$d", "A %1$d. szint elérésével nyílt meg"),
+"world_unlock_by_achievement": ("Earned with: %1$s", "Kiérdemelted: %1$s"),
+"world_unlock_enter": ("Enter the world", "Belépés a világba"),
+"world_unlock_later": ("Later", "Később"),
+"world_unlock_skip": ("Skip", "Kihagyás"),
+"world_desc_midnight": ("A quiet observatory under a sky of slow stars — where every journey begins.", "Csendes obszervatórium lassú csillagok alatt — itt kezdődik minden utazás."),
+"world_desc_aurora": ("A cosmic empire of drifting aurora and distant meteors.", "Kozmikus birodalom sodródó sarki fénnyel és távoli meteorokkal."),
+"world_desc_amethyst": ("A magic academy where violet light hangs in the air like ink.", "Mágikus akadémia, ahol az ibolyaszín fény tintaként lebeg a levegőben."),
+"world_desc_ember": ("A golden cathedral, warm as a hearth, its windows full of embers.", "Arany katedrális, meleg, mint egy kandalló, ablakai parázzsal telve."),
+"world_desc_forest": ("An ethereal kingdom of luminous trees and slow fireflies.", "Éteri királyság világító fákkal és lassú szentjánosbogarakkal."),
+"world_desc_atlantis": ("A lost city beneath the sea, lit by waves of light and rising bubbles.", "Elveszett város a tenger mélyén, fényhullámokkal és felszálló buborékokkal."),
+"world_desc_metropolis": ("A future metropolis of neon lines and a skyline that never sleeps.", "Jövőbeli metropolisz neonvonalakkal és sosem alvó látképpel."),
+"world_desc_sky_palace": ("A palace above the clouds, with domes in the morning light.", "Palota a felhők fölött, kupolákkal a reggeli fényben."),
+"world_desc_ancient": ("An ancient civilization of stone gates and glowing glyphs.", "Ősi civilizáció kőkapukkal és izzó jelekkel."),
+"world_desc_infinite": ("The infinite universe: a turning galaxy, the last horizon.", "A végtelen univerzum: forgó galaxis, az utolsó horizont."),
+"moment_done": ("Quest done", "Küldetés teljesítve"),
+"moment_chain": ("Chain kept: one habit led to the next", "Lánc megtartva: egyik szokás vezetett a másikhoz"),
+"moment_great": ("A great effort", "Nagy erőfeszítés"),
+"moment_ascend": ("Your realm grew", "A birodalmad nőtt"),
+"xp_ribbon_comeback": ("Welcome back — every step counts", "Üdv újra — minden lépés számít"),
+})

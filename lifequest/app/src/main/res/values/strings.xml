@@ -1099,6 +1099,30 @@
     <string name="crash_copied">Copied</string>
     <string name="crash_share">Share</string>
     <string name="crash_close">Close</string>
+    <string name="ascend_rank">A new rank</string>
+    <string name="ascend_legendary">Legendary rank</string>
+    <string name="ascend_from_rank">from %1$s</string>
+    <string name="world_unlock_eyebrow">A new world opens</string>
+    <string name="world_unlock_by_level">Earned by reaching level %1$d</string>
+    <string name="world_unlock_by_achievement">Earned with: %1$s</string>
+    <string name="world_unlock_enter">Enter the world</string>
+    <string name="world_unlock_later">Later</string>
+    <string name="world_unlock_skip">Skip</string>
+    <string name="world_desc_midnight">A quiet observatory under a sky of slow stars — where every journey begins.</string>
+    <string name="world_desc_aurora">A cosmic empire of drifting aurora and distant meteors.</string>
+    <string name="world_desc_amethyst">A magic academy where violet light hangs in the air like ink.</string>
+    <string name="world_desc_ember">A golden cathedral, warm as a hearth, its windows full of embers.</string>
+    <string name="world_desc_forest">An ethereal kingdom of luminous trees and slow fireflies.</string>
+    <string name="world_desc_atlantis">A lost city beneath the sea, lit by waves of light and rising bubbles.</string>
+    <string name="world_desc_metropolis">A future metropolis of neon lines and a skyline that never sleeps.</string>
+    <string name="world_desc_sky_palace">A palace above the clouds, with domes in the morning light.</string>
+    <string name="world_desc_ancient">An ancient civilization of stone gates and glowing glyphs.</string>
+    <string name="world_desc_infinite">The infinite universe: a turning galaxy, the last horizon.</string>
+    <string name="moment_done">Quest done</string>
+    <string name="moment_chain">Chain kept: one habit led to the next</string>
+    <string name="moment_great">A great effort</string>
+    <string name="moment_ascend">Your realm grew</string>
+    <string name="xp_ribbon_comeback">Welcome back — every step counts</string>
     <string-array name="comeback_messages">
         <item>Back on the road!</item>
         <item>The adventure continues.</item>

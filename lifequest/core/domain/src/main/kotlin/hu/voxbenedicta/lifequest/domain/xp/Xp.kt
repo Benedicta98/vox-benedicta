@@ -156,7 +156,32 @@ enum class Rank(val minLevel: Int) {
 
     fun next(): Rank? = entries.getOrNull(ordinal + 1)
 
+    /** The great ranks (level 50 and beyond) are celebrated as legendary. */
+    val isLegendary: Boolean get() = this >= MASTER
+
     companion object {
         fun forLevel(level: Int): Rank = entries.last { level >= it.minLevel }
+    }
+}
+
+/**
+ * How a level-up is staged: a plain new level, a new rank (the rank changed) or a legendary
+ * rank (one of the great ranks). Each has its own ceremony, sound and haptic.
+ */
+enum class Ascension {
+    LEVEL, RANK, LEGENDARY;
+
+    companion object {
+        /** The ascension from [before] to [after], or null when the level did not rise. */
+        fun of(before: Int, after: Int): Ascension? {
+            if (after <= before) return null
+            val from = Rank.forLevel(before.coerceAtLeast(1))
+            val to = Rank.forLevel(after)
+            return when {
+                to == from -> LEVEL
+                to.isLegendary -> LEGENDARY
+                else -> RANK
+            }
+        }
     }
 }

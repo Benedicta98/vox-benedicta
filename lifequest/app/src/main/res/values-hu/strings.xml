@@ -1099,6 +1099,30 @@
     <string name="crash_copied">Kimásolva</string>
     <string name="crash_share">Megosztás</string>
     <string name="crash_close">Bezárás</string>
+    <string name="ascend_rank">Új rang</string>
+    <string name="ascend_legendary">Legendás rang</string>
+    <string name="ascend_from_rank">eddig: %1$s</string>
+    <string name="world_unlock_eyebrow">Új világ nyílt meg</string>
+    <string name="world_unlock_by_level">A %1$d. szint elérésével nyílt meg</string>
+    <string name="world_unlock_by_achievement">Kiérdemelted: %1$s</string>
+    <string name="world_unlock_enter">Belépés a világba</string>
+    <string name="world_unlock_later">Később</string>
+    <string name="world_unlock_skip">Kihagyás</string>
+    <string name="world_desc_midnight">Csendes obszervatórium lassú csillagok alatt — itt kezdődik minden utazás.</string>
+    <string name="world_desc_aurora">Kozmikus birodalom sodródó sarki fénnyel és távoli meteorokkal.</string>
+    <string name="world_desc_amethyst">Mágikus akadémia, ahol az ibolyaszín fény tintaként lebeg a levegőben.</string>
+    <string name="world_desc_ember">Arany katedrális, meleg, mint egy kandalló, ablakai parázzsal telve.</string>
+    <string name="world_desc_forest">Éteri királyság világító fákkal és lassú szentjánosbogarakkal.</string>
+    <string name="world_desc_atlantis">Elveszett város a tenger mélyén, fényhullámokkal és felszálló buborékokkal.</string>
+    <string name="world_desc_metropolis">Jövőbeli metropolisz neonvonalakkal és sosem alvó látképpel.</string>
+    <string name="world_desc_sky_palace">Palota a felhők fölött, kupolákkal a reggeli fényben.</string>
+    <string name="world_desc_ancient">Ősi civilizáció kőkapukkal és izzó jelekkel.</string>
+    <string name="world_desc_infinite">A végtelen univerzum: forgó galaxis, az utolsó horizont.</string>
+    <string name="moment_done">Küldetés teljesítve</string>
+    <string name="moment_chain">Lánc megtartva: egyik szokás vezetett a másikhoz</string>
+    <string name="moment_great">Nagy erőfeszítés</string>
+    <string name="moment_ascend">A birodalmad nőtt</string>
+    <string name="xp_ribbon_comeback">Üdv újra — minden lépés számít</string>
     <string-array name="comeback_messages">
         <item>Újra úton vagy!</item>
         <item>Folytatódik a kaland.</item>
