@@ -1,5 +1,6 @@
 package hu.voxbenedicta.repertoire.v51
 
+import android.os.Looper
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performTouchInput
@@ -37,6 +38,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowSystemClock
 import java.time.Duration
 
@@ -69,12 +71,18 @@ class RestPauseUiTest {
         rule.mainClock.advanceTimeBy(1500)
     }
 
-    private fun frames(ms: Long = 900) = rule.mainClock.advanceTimeBy(ms)
+    /** Runs what is posted to the main looper (navigation after a suspend call), then [ms] of frames. */
+    private fun frames(ms: Long = 900) {
+        shadowOf(Looper.getMainLooper()).idle()
+        rule.mainClock.advanceTimeBy(ms)
+        shadowOf(Looper.getMainLooper()).idle()
+    }
 
     private fun settle(what: String, done: () -> Boolean) {
         repeat(400) {
             if (done()) return
             Thread.sleep(10)
+            shadowOf(Looper.getMainLooper()).idle()
             rule.mainClock.advanceTimeBy(48)
         }
         assertTrue("timed out waiting for: $what", done())
@@ -317,7 +325,9 @@ class RestPauseUiTest {
         shot("en_20_run_done")
         rule.onNodeWithTag("rp_finish", useUnmergedTree = true).performClick()
         settle("finished") { container.pendingReport.value != null && live == null }
+        frames(1500)
         container.pendingReport.value = null
+        frames(2500) // the reward screen leaves for home by itself
         runBlocking { container.restPauseRepo.saveRecall(ids[0], container.time.today().toEpochDay(), 4) }
 
         val a = runBlocking { container.restPauseRepo.analytics(container.todayEpochDay, 14).first() }
