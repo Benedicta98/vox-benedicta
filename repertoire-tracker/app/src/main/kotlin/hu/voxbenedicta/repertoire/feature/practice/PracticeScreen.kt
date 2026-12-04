@@ -154,7 +154,7 @@ fun PracticeScreen(navigator: Navigator) {
             FocusRow(piece, onStart = { navigator.openPiece(piece.id, practice = true) }, modifier = Modifier.padding(horizontal = 16.dp))
         }
 
-        item {
+        item(key = "recent_header") {
             SectionHeader(
                 stringResource(R.string.recent_sessions), eyebrow = stringResource(R.string.practice_log),
                 modifier = Modifier.padding(horizontal = 20.dp).padding(top = 6.dp),

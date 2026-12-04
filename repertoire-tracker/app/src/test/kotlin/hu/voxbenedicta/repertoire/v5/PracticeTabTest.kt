@@ -4,6 +4,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasTestTag
 import androidx.test.core.app.ApplicationProvider
@@ -193,7 +194,8 @@ class PracticeTabTest {
 
     @Test fun loggingTimeWithAPieceNeverPractised() {
         open("never_practised_log", neverPractised = true)
-        rule.onNodeWithTag("practice_list", useUnmergedTree = true).performScrollToNode(hasTestTag("practice_log_time"))
+        // One jump to the header that holds the button (stepping down the list never settles with the clock held).
+        rule.onNodeWithTag("practice_list", useUnmergedTree = true).performScrollToKey("recent_header")
         rule.mainClock.advanceTimeBy(320)
         rule.onNodeWithTag("practice_log_time", useUnmergedTree = true).performClick()
         rule.mainClock.advanceTimeBy(500)
