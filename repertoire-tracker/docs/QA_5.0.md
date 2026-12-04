@@ -1,6 +1,6 @@
 # Repertoire Tracker 5.0 – belső minőségbiztosítási jelentés
 
-Dátum: 2026-12-03 · Verzió: 5.0.1 (versionCode 6) · Ág: `claude/repertoire-tracker-android-omusb2`
+Dátum: 2026-12-04 · Verzió: 5.0.2 (versionCode 7) · Ág: `claude/repertoire-tracker-android-omusb2`
 
 Ez a jelentés **őszinte** önértékelés: csak azt pontozza magasra, amit automatizált teszt,
 képkockasor, videó vagy kódszintű ellenőrzés alátámaszt. A 5.0 tárgya a mozgás, a fény és a
@@ -20,7 +20,7 @@ hang. A műszaki leírás a [EFFECTS_5.0.md](EFFECTS_5.0.md)-ben van.
 | Csend gyakorlás közben | Az ünneplés a munkamenet végére halasztódik. Effekt, fanfár és világhangulat sem szól (teszt: `CinematicFoundationTest`). |
 | Csökkentett mozgás / Eco | Kész állapot repülés és villanás nélkül; Eco-ban a ceremónia azonnal kész képpel jelenik meg (tesztek: `BarMomentsTest`, `CeremoniesTest`, `FinaleTest`). |
 | Videók | 15 MP4 és 6 GIF-előnézet a `docs/media/v5` mappában |
-| Release APK | `dist/RepertoireTracker-5.0.1.apk`, aláírás érvényes, ugyanaz a kulcs, mint az 5.0.0-é (frissítésként települ). Mellette az R8-leképezés: `dist/RepertoireTracker-5.0.1-mapping.txt.xz` |
+| Release APK | `dist/RepertoireTracker-5.0.2.apk`, aláírás érvényes, ugyanaz a kulcs, mint az 5.0.0-é és az 5.0.1-é (frissítésként települ). Mellette az R8-leképezés: `dist/RepertoireTracker-5.0.2-mapping.txt.xz` |
 
 Amit ebben a környezetben nem lehetett ellenőrizni:
 - valódi telefonon futtatás;
@@ -72,7 +72,8 @@ A kódban átnézett, csak valódi telefonon hibázni képes pontok:
 
 Egyik sem magyarázza a hibát.
 
-Ami még nyitott, és csak a telefonon dől el:
+Ami akkor még nyitott volt, és csak a telefonon dőlhetett el (a harmadik bizonyult igaznak, lásd
+az 5.0.2-t):
 - az Android 15 vagy a One UI saját viselkedése (a Robolectric Android 15-ös csomagja nem
   tölthető le, HTTP 429);
 - egy csak a zsugorított (R8) kiadási buildben jelentkező hiba;
@@ -103,6 +104,48 @@ Közben talált tesztproblémák:
   Most úgy állít le, ahogy az app: korutinból.
 - Az `Engage2FlowTest` egyik várakozása teljes terhelés alatt túllépte az 5 másodpercet;
   önállóan átment. Az időkorlát most 15 másodperc.
+
+## 5.0.2 – a Gyakorlás fül összeomlásának oka és javítása
+
+**Forrás:** a felhasználó az 5.0.1 hibaablakából elküldte a jelentést (Android 17, API 37,
+SM-S918B). Első sora: `ClassCastException: java.lang.Integer cannot be cast to
+java.lang.Long`, a `PracticeScreen` rendezésében.
+
+**Ok:** a lista a darabokat a `piece.lastPracticedAt ?: 0` szerint rendezte.
+- Egy gyakorolt darabnál ez Long, egy soha nem gyakoroltnál Int. A Kotlin a két ág közös
+  típusát veszi, így a `0` Integer-ként kerül a rendezésbe.
+- A rendezés így `Long.compareTo(Integer)`-t hívott. Ez kivételt dobott, amint egy soha nem
+  gyakorolt darab egy gyakorolttal azonos polcra került.
+- A hibát nem a telefon okozta. A demóadatokban minden használt darab gyakorolt, ezért egyik
+  teszt sem futott bele. A fordító sem jelzi.
+
+**Ugyanez a minta hat helyen szerepelt:**
+- a Gyakorlás lista rendezése;
+- a Flow és a Láncolás célja;
+- a kézi naplózás alapértelmezett darabja;
+- a kezdőlap legutóbbi darabjai;
+- az értesítés kedvenc darabja.
+
+A LifeQuestben a teljesített projektek rendezése volt ugyanilyen.
+
+**Javítás:**
+- Mindenhol Long az alapérték (`?: 0L`).
+- A célválasztás két, közvetlenül tesztelhető függvénybe került (`practiceTarget`,
+  `lastPractised`). Így a Flow és a Láncolás gomb kódja sem ismétlődik.
+
+**Tesztek:**
+- Előbb a hiba előidézése: hat új teszt ugyanazzal a kivétellel bukott el, mint a telefon. A
+  javítás után zöldek: a Gyakorlás lista, a Flow és a Láncolás indítása, Android 16-on is, és a
+  két választófüggvény a valódi adatokon.
+- `TimestampFallbackGuardTest`: a forráskódban egyetlen `…At` nevű, nullázható időbélyeg sem
+  eshet vissza Int alapértékre. Ezt a fordító nem látja, ez a teszt igen.
+- A kézi naplózás ablakát magát ebben a környezetben nem lehet nyitva tartva vizsgálni (a
+  világ animációi mellett a teszt sosem talál nyugalmi állapotot). Az alapértelmezett darabját
+  ezért a `lastPractised` tesztje ellenőrzi.
+
+**Tanulság:** a hibanapló egyetlen jelentéssel megmutatta azt, amit a tesztkörnyezet nem tudott
+előidézni, ezért benne marad az appban. A tesztadatoknak a ritka, de valódi állapotokat is
+tartalmazniuk kell, például egy még soha nem gyakorolt darabot.
 
 ## Pontozás (100-as skála)
 

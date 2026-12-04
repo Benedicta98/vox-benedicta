@@ -20,6 +20,8 @@ import hu.voxbenedicta.repertoire.domain.settings.ThemeMode
 import hu.voxbenedicta.repertoire.domain.settings.VisualQuality
 import hu.voxbenedicta.repertoire.feature.home.DemoData
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -192,15 +194,21 @@ class PracticeTabTest {
 
     @Test fun chainingWithAPieceNeverPractised() = startFrom("practice_chain", "never_practised_chain", neverPractised = true)
 
-    @Test fun loggingTimeWithAPieceNeverPractised() {
-        open("never_practised_log", neverPractised = true)
-        // One jump to the header that holds the button (stepping down the list never settles with the clock held).
-        rule.onNodeWithTag("practice_list", useUnmergedTree = true).performScrollToKey("recent_header")
-        rule.mainClock.advanceTimeBy(320)
-        rule.onNodeWithTag("practice_log_time", useUnmergedTree = true).performClick()
-        rule.mainClock.advanceTimeBy(500)
-        rule.onNodeWithTag("manual_log", useUnmergedTree = true).assertExists()
-        rule.onRoot().captureRoboImage("build/screenshots/v5/practice_tab/never_practised_log_dialog.png")
+    /** The manual log's default piece and the modes' target, chosen among practised and never-practised pieces. */
+    @Test fun choosingAPieceWithOneNeverPractised() {
+        runBlocking {
+            container.backups.restore(DemoData.build(container.time.today(), container.time.zone()), restoreSettings = false)
+            container.repertoire.savePiece(PieceDraft(composer = "Test", title = "Never practised", totalBars = 24, startEpochDay = container.time.today().toEpochDay()))
+        }
+        rule.waitUntil(10_000) { container.overview.value.pieces.size == DemoData.PIECE_COUNT + 1 }
+        val pieces = container.overview.value.pieces
+        val never = pieces.first { it.lastPracticedAt == null }
+        val latest = pieces.filter { it.lastPracticedAt != null }.maxBy { it.lastPracticedAt!! }
+        assertEquals(latest.id, hu.voxbenedicta.repertoire.feature.practice.lastPractised(pieces)!!.id)
+        val target = hu.voxbenedicta.repertoire.feature.practice.practiceTarget(pieces)!!
+        assertTrue(!target.archived && !target.stats.isFullyLearned && target.id != never.id)
+        // Only the never-practised piece left to learn: it is the one chosen.
+        assertEquals(never.id, hu.voxbenedicta.repertoire.feature.practice.practiceTarget(pieces.filter { it.id == never.id || it.stats.isFullyLearned })!!.id)
     }
 
     @Config(sdk = [36], qualifiers = "hu-w384dp-h823dp-xxhdpi")

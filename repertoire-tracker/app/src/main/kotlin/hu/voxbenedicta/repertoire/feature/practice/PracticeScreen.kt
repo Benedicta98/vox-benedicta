@@ -116,19 +116,11 @@ fun PracticeScreen(navigator: Navigator) {
 
         item {
             PracticeModesCard(
-                onFlow = {
-                    val target = overview.pieces.filter { !it.archived && !it.stats.isFullyLearned }.maxByOrNull { it.lastPracticedAt ?: 0L }
-                        ?: overview.pieces.firstOrNull { !it.archived }
-                    if (target != null) navigator.flow(target.id)
-                },
+                onFlow = { practiceTarget(overview.pieces)?.let { navigator.flow(it.id) } },
                 onDiscovery = { navigator.discovery() },
                 onSurprise = { navigator.discovery(surprise = true) },
                 onInterleave = navigator::interleaveSetup,
-                onChain = {
-                    val target = overview.pieces.filter { !it.archived && !it.stats.isFullyLearned }.maxByOrNull { it.lastPracticedAt ?: 0L }
-                        ?: overview.pieces.firstOrNull { !it.archived }
-                    if (target != null) navigator.chain(target.id)
-                },
+                onChain = { practiceTarget(overview.pieces)?.let { navigator.chain(it.id) } },
                 enabled = overview.pieces.any { !it.archived },
                 interleaveEnabled = candidates.isNotEmpty(),
                 starters = session == null,
@@ -196,6 +188,17 @@ fun PracticeScreen(navigator: Navigator) {
         )
     }
 }
+
+/**
+ * The piece the practice modes start with: the one still being learned that was practised
+ * most recently (a piece never practised counts as the oldest), else any piece in use.
+ */
+internal fun practiceTarget(pieces: List<Piece>): Piece? =
+    pieces.filter { !it.archived && !it.stats.isFullyLearned }.maxByOrNull { it.lastPracticedAt ?: 0L }
+        ?: pieces.firstOrNull { !it.archived }
+
+/** The manual log's default piece: the one practised last (a piece never practised counts as the oldest). */
+internal fun lastPractised(pieces: List<Piece>): Piece? = pieces.maxByOrNull { it.lastPracticedAt ?: 0L }
 
 /** Today's practice as a relic: time with the music, newly learned and newly stable bars (real results only). */
 @Composable
@@ -333,7 +336,7 @@ private fun SessionRow(s: PracticeSession, names: Map<Long, String>, onDelete: (
 @Composable
 private fun ManualLogDialog(pieces: List<Piece>, onDismiss: () -> Unit, onSave: (Long, Int, Int) -> Unit) {
     val c = Rt.colors
-    var piece by remember { mutableStateOf(pieces.maxByOrNull { it.lastPracticedAt ?: 0L }) }
+    var piece by remember { mutableStateOf(lastPractised(pieces)) }
     var minutes by remember { mutableStateOf("30") }
     var daysAgo by remember { mutableStateOf(0) }
     var menu by remember { mutableStateOf(false) }
