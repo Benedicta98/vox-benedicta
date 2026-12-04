@@ -135,6 +135,7 @@ fun StatsScreen(navigator: Navigator) {
         item {
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 hu.voxbenedicta.repertoire.ui.components.GhostButton(stringResource(R.string.memories_title), onClick = { navigator.memories() }, icon = androidx.compose.material.icons.Icons.Rounded.History, compact = true)
+                hu.voxbenedicta.repertoire.ui.components.GhostButton(stringResource(R.string.rp_analytics_title), onClick = { navigator.restPauseStats() }, icon = hu.voxbenedicta.repertoire.ui.cosmos.RtIcons.RestPause, compact = true, modifier = Modifier.testTag("stats_rest_pause"))
                 if (overview.settings.analyticsEnabled) {
                     hu.voxbenedicta.repertoire.ui.components.GhostButton(stringResource(R.string.analytics_title), onClick = { navigator.analytics() }, icon = androidx.compose.material.icons.Icons.Rounded.Insights, compact = true)
                 }

@@ -17,8 +17,13 @@ import androidx.room.RoomDatabase
         ExperienceEntity::class,
         RecFeedbackEntity::class,
         DiscoveryFeedbackEntity::class,
+        RpTemplateEntity::class,
+        RpPieceConfigEntity::class,
+        RpCycleEntity::class,
+        RpBlockEntity::class,
+        RpRecallEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -28,6 +33,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun achievementDao(): AchievementDao
     abstract fun engageDao(): EngageDao
     abstract fun discoveryDao(): DiscoveryDao
+    abstract fun restPauseDao(): RestPauseDao
 
     companion object {
         const val NAME = "repertoire.db"

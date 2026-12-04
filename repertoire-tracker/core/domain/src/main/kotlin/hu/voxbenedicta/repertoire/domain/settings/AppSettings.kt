@@ -140,6 +140,8 @@ data class AppSettings(
     val soundVolume: Float = 0.8f,
     /** A small live meter of frame rate, frame time and memory over the app. */
     val perfOverlay: Boolean = false,
+    // ---- 5.1: Rest-Pause practice ----
+    val restPause: hu.voxbenedicta.repertoire.domain.restpause.RestPausePrefs = hu.voxbenedicta.repertoire.domain.restpause.RestPausePrefs(),
 ) {
     companion object {
         val TEXT_SCALES = listOf(1f, 1.15f, 1.3f)

@@ -316,6 +316,16 @@ object RtIcons {
         line(1f) { moveTo(3f, 9.4f); lineTo(21f, 9.4f); moveTo(9.4f, 4.6f); lineTo(8.2f, 9.4f); lineTo(12f, 20.2f); lineTo(15.8f, 9.4f); lineTo(14.6f, 4.6f) }
     }
 
+    /** Three arcs with breaths between them — Rest-Pause practice: segments and micro-rests. */
+    val RestPause: ImageVector = icon("RestPause") {
+        line(1.9f) {
+            moveTo(13.70f, 3.98f); arcTo(8.2f, 8.2f, 0f, false, true, 19.60f, 15.07f)
+            moveTo(17.90f, 17.70f); arcTo(8.2f, 8.2f, 0f, false, true, 6.10f, 17.70f)
+            moveTo(4.40f, 15.07f); arcTo(8.2f, 8.2f, 0f, false, true, 10.02f, 4.04f)
+        }
+        solid { diamond(12f, 12f, 2.4f) }
+    }
+
     // Aliases with the names screens look for.
     val Journal: ImageVector get() = Quill
     val Flow: ImageVector get() = Aura

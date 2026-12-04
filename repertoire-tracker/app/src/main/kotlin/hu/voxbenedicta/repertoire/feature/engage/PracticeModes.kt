@@ -59,6 +59,8 @@ fun PracticeModesCard(
     starters: Boolean = true,
     /** 4.0: guided chaining; shown first when present. */
     onChain: (() -> Unit)? = null,
+    /** 5.1: Rest-Pause cycles over the repertoire. */
+    onRestPause: (() -> Unit)? = null,
 ) {
     val c = Rt.colors
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -78,6 +80,24 @@ fun PracticeModesCard(
                 GlowButton(
                     stringResource(R.string.practice_mode_chain_start), onClick = onChain, icon = RtIcons.Constellation, enabled = enabled,
                     modifier = Modifier.fillMaxWidth().testTag("practice_chain"),
+                )
+            }
+        }
+        if (starters && onRestPause != null) {
+            RelicPanel(Modifier.fillMaxWidth(), accent = c.gold, emphasis = 1.2f) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ModeMedallion(RtIcons.RestPause, c.gold, 62.dp)
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        FitText(stringResource(R.string.rp_title), DetailTitleStyle, c.textPrimary, maxLines = 2, minScale = 0.75f)
+                        Spacer(Modifier.height(2.dp))
+                        Text(stringResource(R.string.rp_mode_body), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+                GlowButton(
+                    stringResource(R.string.rp_mode_open), onClick = onRestPause, icon = RtIcons.RestPause, enabled = enabled,
+                    modifier = Modifier.fillMaxWidth().testTag("practice_rest_pause"),
                 )
             }
         }

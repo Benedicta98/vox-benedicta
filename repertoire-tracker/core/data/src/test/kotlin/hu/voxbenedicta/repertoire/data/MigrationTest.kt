@@ -78,7 +78,7 @@ class MigrationTest {
             // New tables work.
             room.engageDao().upsertJournal(PieceJournalEntity(1, "why", "", "", 1))
             assertEquals("why", room.engageDao().getJournals().single().why)
-            assertEquals(3, room.openHelper.readableDatabase.version)
+            assertEquals(4, room.openHelper.readableDatabase.version) // the whole chain runs to the current version
             assertNull(piece.sourceUrl)
         } finally {
             room.close()

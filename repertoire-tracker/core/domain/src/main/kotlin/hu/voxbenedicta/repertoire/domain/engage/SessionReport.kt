@@ -81,6 +81,10 @@ object SessionReporter {
         saved: Boolean,
         performedPieces: Set<Long> = emptySet(),
         bridging: Boolean = true,
+        /** XP this session earned outside bar progress (Rest-Pause practice minutes and blocks). */
+        practiceXp: Int = 0,
+        /** All practice XP ever earned (part of the level), including [practiceXp]. */
+        practiceXpTotal: Long = 0,
     ): SessionReport {
         val byId = piecesNow.associateBy { it.id }
         val bars = events.filter { it.target == ProgressTarget.BAR }
@@ -116,8 +120,8 @@ object SessionReporter {
             )
         }.sortedByDescending { it.seconds + 600L * (it.newLearned + it.newStable) }
 
-        val xp = rules.xpFor(events.map { ProgressDelta(it.target, it.index, it.fromLevel, it.toLevel, it.prevMax, it.newMax) })
-        val totalXp = rules.totalXp(piecesNow)
+        val xp = rules.xpFor(events.map { ProgressDelta(it.target, it.index, it.fromLevel, it.toLevel, it.prevMax, it.newMax) }) + practiceXp
+        val totalXp = rules.totalXp(piecesNow) + practiceXpTotal
         val milestones = unlockedInSession.mapNotNull { PieceMilestones.parseKey(it.key) }
         val achievements = unlockedInSession.mapNotNull { Achievement.fromStorageKey(it.key) }
         return SessionReport(

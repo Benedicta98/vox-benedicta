@@ -24,6 +24,10 @@ data class XpRules(
     val stable: Int = DEFAULT_STABLE,
     val performanceReady: Int = DEFAULT_PERFORMANCE_READY,
     val transitionStable: Int = DEFAULT_TRANSITION_STABLE,
+    /** Rest-Pause: XP per full minute of net (active) practice in a piece's block. Rest never counts. */
+    val practiceMinute: Int = DEFAULT_PRACTICE_MINUTE,
+    /** Rest-Pause: XP for a completed block (every segment ended, at least half the planned practice done). */
+    val restPauseBlock: Int = DEFAULT_REST_PAUSE_BLOCK,
 ) {
     fun sanitized(): XpRules = XpRules(
         learningStarted.coerceIn(0, MAX_VALUE),
@@ -31,6 +35,8 @@ data class XpRules(
         stable.coerceIn(0, MAX_VALUE),
         performanceReady.coerceIn(0, MAX_VALUE),
         transitionStable.coerceIn(0, MAX_VALUE),
+        practiceMinute.coerceIn(0, MAX_PRACTICE_MINUTE),
+        restPauseBlock.coerceIn(0, MAX_VALUE),
     )
 
     fun rewardForReaching(state: BarState): Int = when (state) {
@@ -76,6 +82,9 @@ data class XpRules(
         const val DEFAULT_STABLE = 15
         const val DEFAULT_PERFORMANCE_READY = 20
         const val DEFAULT_TRANSITION_STABLE = 5
+        const val DEFAULT_PRACTICE_MINUTE = 1
+        const val DEFAULT_REST_PAUSE_BLOCK = 5
+        const val MAX_PRACTICE_MINUTE = 10
         const val MAX_VALUE = 1000
         val DEFAULT = XpRules()
     }

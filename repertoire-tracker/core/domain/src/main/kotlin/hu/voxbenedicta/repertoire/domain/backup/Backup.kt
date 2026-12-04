@@ -44,16 +44,70 @@ data class BackupFile(
     val feedback: List<FeedbackBackup> = emptyList(),
     // ---- version 3 ----
     val discovery: List<DiscoveryFeedbackBackup> = emptyList(),
+    // ---- version 4 ----
+    val restPause: RestPauseBackup = RestPauseBackup(),
 ) {
     companion object {
         const val FORMAT = "repertoire-tracker-backup"
         /**
          * 2: journals, reflections, experiences, suggestion feedback, favourites, eras, session origin.
          * 3: score links on pieces, Music Discovery feedback.
+         * 4: Rest-Pause practice (templates, per-piece shapes, cycles, blocks, recall ratings).
          */
-        const val CURRENT_VERSION = 3
+        const val CURRENT_VERSION = 4
     }
 }
+
+/** Rest-Pause data, stored as in the database ([RpCycleBackup.run] is the timer state as JSON). */
+@Serializable
+data class RestPauseBackup(
+    val templates: List<RpTemplateBackup> = emptyList(),
+    val pieceConfigs: List<RpPieceConfigBackup> = emptyList(),
+    val cycles: List<RpCycleBackup> = emptyList(),
+    val blocks: List<RpBlockBackup> = emptyList(),
+    val recalls: List<RpRecallBackup> = emptyList(),
+)
+
+@Serializable
+data class RpTemplateBackup(val id: Long, val name: String, val config: String, val createdAt: Long)
+
+@Serializable
+data class RpPieceConfigBackup(val pieceId: Long, val config: String, val templateId: Long? = null, val updatedAt: Long = 0)
+
+@Serializable
+data class RpCycleBackup(
+    val id: Long,
+    val startedAt: Long,
+    val updatedAt: Long,
+    val endedAt: Long? = null,
+    val epochDay: Long,
+    val slot: String,
+    val status: String,
+    val run: String,
+    val netPracticeSec: Long = 0,
+    val restSec: Long = 0,
+    val pieceRestSec: Long = 0,
+)
+
+@Serializable
+data class RpBlockBackup(
+    val cycleId: Long,
+    val blockIndex: Int,
+    val pieceId: Long,
+    val epochDay: Long,
+    val signature: String,
+    val plannedPracticeSec: Long,
+    val netPracticeSec: Long,
+    val restSec: Long,
+    val segmentsDone: Int,
+    val segmentsTotal: Int,
+    val completed: Boolean,
+    val concentration: Int? = null,
+    val fatigue: Int? = null,
+)
+
+@Serializable
+data class RpRecallBackup(val pieceId: Long, val practiceEpochDay: Long, val score: Int, val ratedAt: Long = 0)
 
 @Serializable
 data class JournalBackup(

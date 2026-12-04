@@ -1,4 +1,4 @@
-# Repertoire Tracker 5.0
+# Repertoire Tracker 5.1
 
 Natív Android-alkalmazás hangszeres zenészeknek: a repertoár tanulását **ütemről ütemre**
 követi. A 3.0-ban a haladás egy **élő zenei univerzummá** válik: minden mű egy csillagkép,
@@ -16,6 +16,10 @@ mikroeseményekkel gyúlnak ki. A szintlépés három fokozatban ünnepel. Egy �
 ütemben nyílik meg. Egy befejezett mű a saját korszakának stílusában kap nyolc pillanatból
 álló fináléját. A világok a valódi munkával együtt élednek meg. Gyakorlás közben ebből
 semmi nem zavar.
+
+Az 5.1 egy integrált **Rest-Pause gyakorlási motort** hoz: darabonként rövid, fókuszált
+blokkok mikropihenőkkel, napi reggeli / délutáni / esti ciklusokban, pontos időzítővel
+(kikapcsolt képernyőnél is), és olyan elemzéssel, amely megmutatja, melyik blokkforma válik be.
 
 > **Ne a képernyő előtt tartsd a zenészt. Hozd meg a kedvét a zenéléshez.**
 > Minden fény, ritkaság és ceremónia valódi, a zenész által dokumentált haladásból fakad.
@@ -40,12 +44,13 @@ semmi nem zavar.
 
 ## Telepítés
 
-A telepíthető APK: [`dist/RepertoireTracker-5.0.2.apk`](dist/RepertoireTracker-5.0.2.apk)
+A telepíthető APK: [`dist/RepertoireTracker-5.1.0.apk`](dist/RepertoireTracker-5.1.0.apk)
 (Android 8.0+, kb. 2,9 MB). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen
 forrásból” történő telepítést. Regisztráció és fizetős szolgáltatás nem kell.
-Az 1.0–4.0 bármelyike fölé telepítve frissítésként települ: az adatbázis biztonságos migrációval
-(1 → 2 → 3) megőrzi az összes művet, előzményt, időt, naplót és trófeát; a régi témák a
-hozzájuk illő új világra váltanak.
+Az 1.0–5.0 bármelyike fölé telepítve frissítésként települ: az adatbázis biztonságos migrációval
+(1 → 2 → 3 → 4) megőrzi az összes művet, előzményt, időt, naplót és trófeát; a régi témák a
+hozzájuk illő új világra váltanak. Az 5.1-es migráció csak új táblákat hoz létre a Rest-Pause
+számára; a meglévő adatokhoz nem nyúl.
 
 **Az 5.0.2 javítja** a Gyakorlás fül összeomlását, amely akkor jött elő, ha a repertoárban egy
 még soha nem gyakorolt darab is volt. Ugyanez a hiba a Flow és a Láncolás indításánál, a kézi

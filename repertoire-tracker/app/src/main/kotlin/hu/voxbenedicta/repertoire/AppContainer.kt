@@ -85,9 +85,18 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
     val activity = ActivityRepository(db, time)
     val sessions = PracticeSessionManager(db, settings, time, appScope)
     val covers = CoverImageStore(context)
+
+    /** 5.1: Rest-Pause practice (templates, per-piece shapes, the running cycle, analytics). */
+    val restPauseRepo = hu.voxbenedicta.repertoire.data.restpause.RestPauseRepository(db, settings, time)
+    val restPause = hu.voxbenedicta.repertoire.data.restpause.RestPauseEngine(db, settings, time, appScope, restPauseRepo)
+
+    /** Set by the Rest-Pause notification: the shell opens the running cycle. */
+    val openRestPause = MutableStateFlow(false)
+
     val backups = BackupManager(
         db, repertoire, settings, covers, time,
         File(context.filesDir, "backups"), BuildConfig.VERSION_NAME,
+        afterRestore = { restPause.reload() },
     )
     val celebrations = CelebrationCenter()
     val engage = EngagementRepository(db, settings, time)
@@ -132,14 +141,20 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
         }
     }.distinctUntilChanged()
 
+    /** Today's epoch day, updated at midnight. */
+    val todayEpochDay: Flow<Long> = dateTicker.map { it.toEpochDay() }.distinctUntilChanged()
+
+    private val piecesAndPracticeXp = combine(repertoire.pieces, restPauseRepo.practiceXp) { p, x -> p to x }
+
     val overview: StateFlow<Overview> = combine(
-        repertoire.pieces,
+        piecesAndPracticeXp,
         settings.settings,
         repertoire.achievements,
         activity.dailyActivity,
         dateTicker,
-    ) { pieces, settings, unlocked, activity, today ->
-        val xp = settings.xpRules.totalXp(pieces)
+    ) { (pieces, practiceXp), settings, unlocked, activity, today ->
+        // Bar progress plus Rest-Pause practice (net minutes and completed blocks): one level.
+        val xp = settings.xpRules.totalXp(pieces) + practiceXp
         Overview(
             loaded = true,
             pieces = pieces,
@@ -159,6 +174,8 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
 
     /** Starts (or switches) practice. Flow mode defers every celebration to the reward screen. */
     suspend fun startPractice(pieceId: Long, mode: SessionMode = SessionMode.FOCUS, origin: SessionOrigin = SessionOrigin.SELF, range: IntRange? = null) {
+        // A running Rest-Pause cycle waits (paused) while another way of practising times the work: nothing is counted twice.
+        if (restPause.live.value?.run?.running == true) restPause.pause()
         val o = if (origin == SessionOrigin.SELF && time.now() < notificationOriginUntil) SessionOrigin.NOTIFICATION else origin
         sessions.start(pieceId, mode, origin = o, focusRange = range)
     }
@@ -173,6 +190,31 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
         if (!summary.saved) return null
         val newAchievements = engage.evaluateAfterSession(summary)
         val report = engage.buildReport(summary, summary.mode, newAchievements)
+        newRecords.value = hu.voxbenedicta.repertoire.domain.insight.Records.improved(recordsBefore, insights.records())
+        pendingReport.value = report
+        return report
+    }
+
+    /** Starts a Rest-Pause cycle (a running ordinary session is paused first, so time is never counted twice). */
+    suspend fun startRestPause(pieceIds: List<Long>) {
+        if (sessions.active.value?.running == true) sessions.pause()
+        restPause.startCycle(pieceIds)
+    }
+
+    suspend fun resumeRestPause() {
+        if (sessions.active.value?.running == true) sessions.pause()
+        restPause.resume()
+    }
+
+    /**
+     * Ends the current Rest-Pause sitting: [keepOpen] = "later" (the cycle can be resumed), else
+     * the cycle ends. Either way the sitting is an ordinary session and gets its reward screen.
+     */
+    suspend fun endRestPause(keepOpen: Boolean): SessionReport? {
+        val recordsBefore = runCatching { insights.records() }.getOrDefault(emptyList())
+        val result = (if (keepOpen) restPause.leave() else restPause.finish()) ?: return null
+        val newAchievements = engage.evaluateAfterSession(result.summary)
+        val report = engage.buildReport(result.summary, SessionMode.REST_PAUSE, newAchievements, result.practiceXp)
         newRecords.value = hu.voxbenedicta.repertoire.domain.insight.Records.improved(recordsBefore, insights.records())
         pendingReport.value = report
         return report
@@ -243,7 +285,7 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
 
     /** Applies a bar-map command, attaching the running practice session and celebrating. */
     suspend fun applyProgress(pieceId: Long, command: ProgressCommand): ChangeResult? {
-        val result = repertoire.apply(pieceId, command, sessions.currentSessionId())
+        val result = repertoire.apply(pieceId, command, sessions.currentSessionId() ?: restPause.currentSessionId())
         if (result != null) {
             // The card's rarity around the change, so a card that ascends gets its ceremony.
             val performed = runCatching { pieceId in engage.performedPieces.first() }.getOrDefault(false)

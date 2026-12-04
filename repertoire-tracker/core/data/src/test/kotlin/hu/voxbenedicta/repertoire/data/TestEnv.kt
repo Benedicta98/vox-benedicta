@@ -29,7 +29,9 @@ class TestEnv(name: String = "settings-test") {
     val sessions = PracticeSessionManager(db, settings, time, scope)
     val covers = CoverImageStore(context)
     val backupDir = File(context.filesDir, "test-backups-$name").apply { deleteRecursively() }
-    val backups = BackupManager(db, repertoire, settings, covers, time, backupDir, "test")
+    val restPauseRepo = hu.voxbenedicta.repertoire.data.restpause.RestPauseRepository(db, settings, time)
+    val restPause = hu.voxbenedicta.repertoire.data.restpause.RestPauseEngine(db, settings, time, scope, restPauseRepo)
+    val backups = BackupManager(db, repertoire, settings, covers, time, backupDir, "test", afterRestore = { restPause.reload() })
 
     fun draft(bars: Int, title: String = "Toccata", composer: String = "Bach") =
         PieceDraft(composer = composer, title = title, totalBars = bars, startEpochDay = time.today().toEpochDay())

@@ -128,7 +128,7 @@ class EngagementRepository(
         val fresh = markers.filter { it !in keys }
         val pieces = db.pieceDao().getAll().map { it.toDomain() }
         val current = settings.current
-        val level = LevelSystem.levelFor(current.xpRules.totalXp(pieces)).level
+        val level = LevelSystem.levelFor(current.xpRules.totalXp(pieces) + hu.voxbenedicta.repertoire.data.restpause.RestPauseLedger.total(db, current.xpRules)).level
         val new = service.newlySatisfied(pieces, level, keys + fresh, current.bridgingEnabled, now)
         val rows = fresh.map { m ->
             AchievementEntity(m, now, null, m.substringAfterLast(':').toLongOrNull()?.takeIf { !m.startsWith(Markers.RETURN) })
@@ -147,7 +147,7 @@ class EngagementRepository(
         db.sessionDao().getAllFinished().map { it.toDomain() }
 
     /** The end-of-practice reward summary for a saved session. */
-    suspend fun buildReport(summary: SessionSummary, mode: SessionMode, extraAchievements: List<Achievement>): SessionReport {
+    suspend fun buildReport(summary: SessionSummary, mode: SessionMode, extraAchievements: List<Achievement>, practiceXp: Int = 0): SessionReport {
         val events = db.eventDao().getForSession(summary.sessionId).map { it.toDomain() }
         val batches = events.map { it.batchId }.toSet()
         val unlocked = achievementDao.getAll().map { it.toDomain() }.filter { it.batchId != null && it.batchId in batches }
@@ -166,6 +166,8 @@ class EngagementRepository(
             saved = summary.saved,
             performedPieces = db.engageDao().performedPieceIds().toSet(),
             bridging = settings.current.bridgingEnabled,
+            practiceXp = practiceXp,
+            practiceXpTotal = hu.voxbenedicta.repertoire.data.restpause.RestPauseLedger.total(db, settings.current.xpRules),
         )
     }
 }

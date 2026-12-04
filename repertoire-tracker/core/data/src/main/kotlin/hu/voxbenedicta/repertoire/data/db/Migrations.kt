@@ -24,7 +24,30 @@ object Migrations {
         }
     }
 
-    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+    /**
+     * 5.1: Rest-Pause practice. Only new tables — every existing row stays untouched. Net
+     * practice time of Rest-Pause cycles goes to the existing practice_sessions / session_pieces.
+     */
+    val MIGRATION_3_4 = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            SCHEMA_4_TABLES.forEach { db.execSQL(it) }
+        }
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+
+    /** Copied from schemas/…/4.json. */
+    private val SCHEMA_4_TABLES = listOf(
+        "CREATE TABLE IF NOT EXISTS `rp_templates` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `config` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS `rp_piece_configs` (`pieceId` INTEGER NOT NULL, `config` TEXT NOT NULL, `templateId` INTEGER, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`pieceId`))",
+        "CREATE TABLE IF NOT EXISTS `rp_cycles` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `startedAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `endedAt` INTEGER, `epochDay` INTEGER NOT NULL, `slot` TEXT NOT NULL, `status` TEXT NOT NULL, `run` TEXT NOT NULL, `sitting` TEXT, `netPracticeSec` INTEGER NOT NULL, `restSec` INTEGER NOT NULL, `pieceRestSec` INTEGER NOT NULL)",
+        "CREATE INDEX IF NOT EXISTS `index_rp_cycles_epochDay` ON `rp_cycles` (`epochDay`)",
+        "CREATE INDEX IF NOT EXISTS `index_rp_cycles_status` ON `rp_cycles` (`status`)",
+        "CREATE TABLE IF NOT EXISTS `rp_blocks` (`cycleId` INTEGER NOT NULL, `blockIndex` INTEGER NOT NULL, `pieceId` INTEGER NOT NULL, `epochDay` INTEGER NOT NULL, `signature` TEXT NOT NULL, `plannedPracticeSec` INTEGER NOT NULL, `netPracticeSec` INTEGER NOT NULL, `restSec` INTEGER NOT NULL, `segmentsDone` INTEGER NOT NULL, `segmentsTotal` INTEGER NOT NULL, `completed` INTEGER NOT NULL, `concentration` INTEGER, `fatigue` INTEGER, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`cycleId`, `blockIndex`))",
+        "CREATE INDEX IF NOT EXISTS `index_rp_blocks_epochDay` ON `rp_blocks` (`epochDay`)",
+        "CREATE INDEX IF NOT EXISTS `index_rp_blocks_pieceId` ON `rp_blocks` (`pieceId`)",
+        "CREATE TABLE IF NOT EXISTS `rp_recall` (`pieceId` INTEGER NOT NULL, `practiceEpochDay` INTEGER NOT NULL, `score` INTEGER NOT NULL, `ratedAt` INTEGER NOT NULL, PRIMARY KEY(`pieceId`, `practiceEpochDay`))",
+    )
 
     /** Copied from schemas/…/3.json. */
     private val SCHEMA_3_TABLES = listOf(

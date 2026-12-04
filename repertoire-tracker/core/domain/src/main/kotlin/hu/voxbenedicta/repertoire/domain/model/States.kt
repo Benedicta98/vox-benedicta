@@ -62,7 +62,10 @@ enum class SessionMode {
     FLOW,
 
     /** 4.0: guided anticipation / overlapping chaining. */
-    CHAINING;
+    CHAINING,
+
+    /** 5.1: Rest-Pause cycles — per-piece blocks of practice segments and micro-rests. Only net practice is logged. */
+    REST_PAUSE;
 
     companion object {
         fun parse(value: String?): SessionMode = entries.firstOrNull { it.name == value } ?: FOCUS

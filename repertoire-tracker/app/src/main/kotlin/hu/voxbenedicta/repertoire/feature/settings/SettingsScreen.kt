@@ -298,6 +298,8 @@ fun SettingsScreen(navigator: Navigator) {
                 Stepper(stringResource(R.string.xp_stable), xp.stable, 0..200) { v -> setXp { it.copy(stable = v) } }
                 Stepper(stringResource(R.string.xp_transition), xp.transitionStable, 0..100) { v -> setXp { it.copy(transitionStable = v) } }
                 Stepper(stringResource(R.string.xp_performance), xp.performanceReady, 0..200) { v -> setXp { it.copy(performanceReady = v) } }
+                Stepper(stringResource(R.string.xp_rp_minute), xp.practiceMinute, 0..XpRules.MAX_PRACTICE_MINUTE) { v -> setXp { it.copy(practiceMinute = v) } }
+                Stepper(stringResource(R.string.xp_rp_block), xp.restPauseBlock, 0..100) { v -> setXp { it.copy(restPauseBlock = v) } }
                 GhostButton(stringResource(R.string.action_reset_defaults), onClick = { setXp { XpRules() } }, icon = Icons.Rounded.RestartAlt, compact = true)
             }
 

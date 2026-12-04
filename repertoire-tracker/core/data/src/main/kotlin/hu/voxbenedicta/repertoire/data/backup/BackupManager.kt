@@ -4,6 +4,17 @@ import androidx.room.withTransaction
 import hu.voxbenedicta.repertoire.data.db.AchievementEntity
 import hu.voxbenedicta.repertoire.data.db.AppDatabase
 import hu.voxbenedicta.repertoire.data.db.PracticeSessionEntity
+import hu.voxbenedicta.repertoire.data.db.RpBlockEntity
+import hu.voxbenedicta.repertoire.data.db.RpCycleEntity
+import hu.voxbenedicta.repertoire.data.db.RpPieceConfigEntity
+import hu.voxbenedicta.repertoire.data.db.RpRecallEntity
+import hu.voxbenedicta.repertoire.data.db.RpTemplateEntity
+import hu.voxbenedicta.repertoire.domain.backup.RestPauseBackup
+import hu.voxbenedicta.repertoire.domain.backup.RpBlockBackup
+import hu.voxbenedicta.repertoire.domain.backup.RpCycleBackup
+import hu.voxbenedicta.repertoire.domain.backup.RpPieceConfigBackup
+import hu.voxbenedicta.repertoire.domain.backup.RpRecallBackup
+import hu.voxbenedicta.repertoire.domain.backup.RpTemplateBackup
 import hu.voxbenedicta.repertoire.data.db.SessionPieceEntity
 import hu.voxbenedicta.repertoire.data.db.toDomain
 import hu.voxbenedicta.repertoire.data.db.toEntity
@@ -41,6 +52,8 @@ class BackupManager(
     private val time: TimeSource,
     private val backupDir: File,
     private val appVersion: String,
+    /** Called after a restore (the Rest-Pause engine reloads its open cycle). */
+    private val afterRestore: (suspend () -> Unit)? = null,
 ) {
     private val mutex = Mutex()
 
@@ -63,7 +76,52 @@ class BackupManager(
             experiences = engage.getExperiences().map { BackupCodec.toBackup(it.toDomain()) },
             feedback = engage.getFeedback().mapNotNull { it.toDomain() }.map { BackupCodec.toBackup(it) },
             discovery = db.discoveryDao().getAll().mapNotNull { it.toDomain() }.map { BackupCodec.toBackup(it) },
+            restPause = restPauseBackup(),
         )
+    }
+
+    private suspend fun restPauseBackup(): RestPauseBackup {
+        val rp = db.restPauseDao()
+        return RestPauseBackup(
+            templates = rp.getTemplates().map { RpTemplateBackup(it.id, it.name, it.config, it.createdAt) },
+            pieceConfigs = rp.getPieceConfigs().map { RpPieceConfigBackup(it.pieceId, it.config, it.templateId, it.updatedAt) },
+            // A cycle open in a sitting is saved as it was last stored; the sitting itself is in the sessions.
+            cycles = rp.getCycles().map {
+                RpCycleBackup(it.id, it.startedAt, it.updatedAt, it.endedAt, it.epochDay, it.slot, it.status, it.run, it.netPracticeSec, it.restSec, it.pieceRestSec)
+            },
+            blocks = rp.getAllBlocks().map {
+                RpBlockBackup(
+                    it.cycleId, it.blockIndex, it.pieceId, it.epochDay, it.signature, it.plannedPracticeSec, it.netPracticeSec, it.restSec,
+                    it.segmentsDone, it.segmentsTotal, it.completed, it.concentration, it.fatigue,
+                )
+            },
+            recalls = rp.getRecalls().map { RpRecallBackup(it.pieceId, it.practiceEpochDay, it.score, it.ratedAt) },
+        )
+    }
+
+    private suspend fun restoreRestPause(b: RestPauseBackup, pieceIds: Set<Long>) {
+        val rp = db.restPauseDao()
+        rp.deleteAllRecalls()
+        rp.deleteAllBlocks()
+        rp.deleteAllCycles()
+        rp.deleteAllPieceConfigs()
+        rp.deleteAllTemplates()
+        rp.insertTemplates(b.templates.map { RpTemplateEntity(it.id, it.name, it.config, it.createdAt) })
+        rp.upsertPieceConfigs(b.pieceConfigs.filter { it.pieceId in pieceIds }.map { RpPieceConfigEntity(it.pieceId, it.config, it.templateId, it.updatedAt) })
+        rp.insertCycles(
+            b.cycles.map {
+                RpCycleEntity(it.id, it.startedAt, it.updatedAt, it.endedAt, it.epochDay, it.slot, it.status, it.run, null, it.netPracticeSec, it.restSec, it.pieceRestSec)
+            },
+        )
+        rp.upsertBlocks(
+            b.blocks.map {
+                RpBlockEntity(
+                    it.cycleId, it.blockIndex, it.pieceId, it.epochDay, it.signature, it.plannedPracticeSec, it.netPracticeSec, it.restSec,
+                    it.segmentsDone, it.segmentsTotal, it.completed, it.concentration, it.fatigue, 0,
+                )
+            },
+        )
+        rp.upsertRecalls(b.recalls.map { RpRecallEntity(it.pieceId, it.practiceEpochDay, it.score.coerceIn(1, 5), it.ratedAt) })
     }
 
     suspend fun exportJson(out: OutputStream) = withContext(Dispatchers.IO) {
@@ -118,12 +176,14 @@ class BackupManager(
                 engage.insertExperiences(file.experiences.map { BackupCodec.fromBackup(it, pieceIds).toEntity() })
                 engage.insertFeedbacks(file.feedback.mapNotNull { BackupCodec.fromBackup(it, pieceIds)?.toEntity() })
                 db.discoveryDao().insertAll(file.discovery.mapNotNull { BackupCodec.fromBackup(it)?.toEntity() })
+                restoreRestPause(file.restPause, pieceIds)
             }
             oldCovers.forEach { covers.delete(it) }
             covers.prune(db.pieceDao().getAll().mapNotNull { it.coverPath }.toSet())
         }
         repertoire.clearUndo()
         if (restoreSettings) file.settings?.let { settings.replace(it) }
+        afterRestore?.invoke()
         ImportSummary(file.pieces.size, file.events.size, file.sessions.size, file.achievements.size)
     }
 

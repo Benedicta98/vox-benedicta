@@ -39,7 +39,9 @@ class MainActivity : ComponentActivity() {
                 }
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
-            val practicing by container.sessions.active.collectAsStateWithLifecycle()
+            val normalSession by container.sessions.active.collectAsStateWithLifecycle()
+            val restPause by container.restPause.live.collectAsStateWithLifecycle()
+            val practicing = normalSession ?: restPause?.sitting
             LaunchedEffect(settings.soundsEnabled, settings.soundEffects, settings.soundFanfares, settings.soundVolume) {
                 hu.voxbenedicta.repertoire.util.SoundFx.configure(settings.soundsEnabled, settings.soundEffects, settings.soundFanfares, settings.soundVolume)
             }
@@ -93,10 +95,19 @@ class MainActivity : ComponentActivity() {
 
     /** A session started within 30 minutes of opening an invitation is attributed to it (analytics only). */
     private fun handleInvitation(intent: android.content.Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_OPEN_REST_PAUSE, false) == true) {
+            (application as RepertoireApp).container.openRestPause.value = true
+            intent.removeExtra(EXTRA_OPEN_REST_PAUSE)
+        }
         if (intent?.getBooleanExtra(hu.voxbenedicta.repertoire.notify.Invitations.EXTRA_FROM_NOTIFICATION, false) == true) {
             val container = (application as RepertoireApp).container
             container.notificationOriginUntil = container.time.now() + 30 * 60_000L
             intent.removeExtra(hu.voxbenedicta.repertoire.notify.Invitations.EXTRA_FROM_NOTIFICATION)
         }
+    }
+
+    companion object {
+        /** From the Rest-Pause notification: open the running cycle. */
+        const val EXTRA_OPEN_REST_PAUSE = "open_rest_pause"
     }
 }

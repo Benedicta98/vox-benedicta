@@ -153,6 +153,10 @@ object Routes {
     const val CHAIN = "chain/{id}?from={from}&to={to}"
     const val COACH = "coach"
     const val CHRONICLE = "chronicle"
+    // 5.1
+    const val REST_PAUSE = "rest_pause"
+    const val REST_PAUSE_RUN = "rest_pause/run"
+    const val REST_PAUSE_STATS = "rest_pause/stats"
 
     fun piece(id: Long, practice: Boolean = false) = "piece/$id?practice=$practice"
     fun flow(id: Long, range: IntRange?, origin: SessionOrigin) =
@@ -201,6 +205,12 @@ class Navigator(private val nav: NavHostController) {
     fun coach() = nav.navigate(Routes.COACH)
     /** Records and monthly / yearly summaries. */
     fun chronicle() = nav.navigate(Routes.CHRONICLE)
+    /** The Rest-Pause hall (setup, today's cycles, the open cycle). */
+    fun restPause() = nav.navigate(Routes.REST_PAUSE) { launchSingleTop = true }
+    /** The running Rest-Pause timer. */
+    fun restPauseRun() = nav.navigate(Routes.REST_PAUSE_RUN) { launchSingleTop = true }
+    /** Rest-Pause analytics. */
+    fun restPauseStats() = nav.navigate(Routes.REST_PAUSE_STATS)
     /** Leaves the reward screen (and a finished Flow screen) for [route]. */
     fun afterReward(route: String = Routes.HOME) = nav.navigate(route) {
         popUpTo(nav.graph.findStartDestination().id) { saveState = route != Routes.HOME }
@@ -225,6 +235,16 @@ fun AppRoot() {
     val currentPieceArg = entry?.arguments?.getLong("id")
     val showSessionBar = session != null && route != Routes.INTERLEAVE_RUN && route != Routes.FLOW &&
         !(route == Routes.PIECE && currentPieceArg == session?.currentPieceId)
+    // 5.1: an open Rest-Pause sitting keeps a bar of its own everywhere but on its timer.
+    val restPause by container.restPause.live.collectAsStateWithLifecycle()
+    val showRestPauseBar = !showSessionBar && restPause?.sitting != null && route != Routes.REST_PAUSE_RUN && route != Routes.REWARD
+    val openRestPause by container.openRestPause.collectAsStateWithLifecycle()
+    LaunchedEffect(openRestPause) {
+        if (openRestPause) {
+            container.openRestPause.value = false
+            if (container.restPause.live.value?.sitting != null) navigator.restPauseRun() else navigator.restPause()
+        }
+    }
     val report by container.pendingReport.collectAsStateWithLifecycle()
     LaunchedEffect(report) {
         if (report != null && nav.currentDestination?.route != Routes.REWARD) navigator.reward()
@@ -254,6 +274,15 @@ fun AppRoot() {
                                                 navigator.openPiece(s.currentPieceId)
                                             }
                                         },
+                                        modifier = if (isTopLevel && !wide) Modifier else Modifier.navigationBarsPadding(),
+                                    )
+                                }
+                            }
+                            AnimatedVisibility(showRestPauseBar, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+                                restPause?.let { l ->
+                                    RestPauseBar(
+                                        l,
+                                        onOpen = { navigator.restPauseRun() },
                                         modifier = if (isTopLevel && !wide) Modifier else Modifier.navigationBarsPadding(),
                                     )
                                 }
@@ -351,6 +380,9 @@ fun AppRoot() {
                         }
                         composable(Routes.COACH) { hu.voxbenedicta.repertoire.feature.coach.CoachScreen(navigator) }
                         composable(Routes.CHRONICLE) { hu.voxbenedicta.repertoire.feature.chronicle.ChronicleScreen(navigator) }
+                        composable(Routes.REST_PAUSE) { hu.voxbenedicta.repertoire.feature.restpause.RestPauseHubScreen(navigator) }
+                        composable(Routes.REST_PAUSE_RUN) { hu.voxbenedicta.repertoire.feature.restpause.RestPauseRunScreen(navigator) }
+                        composable(Routes.REST_PAUSE_STATS) { hu.voxbenedicta.repertoire.feature.restpause.RestPauseStatsScreen(navigator) }
                         composable(Routes.WORLDS) { hu.voxbenedicta.repertoire.feature.worlds.WorldGalleryScreen(navigator) }
                         composable(Routes.MUSIC_DISCOVERY, arguments = listOf(navArgument("shelf") { type = NavType.StringType; defaultValue = "" })) { e ->
                             hu.voxbenedicta.repertoire.feature.musicdiscovery.MusicDiscoveryScreen(navigator, e.arguments?.getString("shelf")?.takeIf { it.isNotBlank() })
@@ -624,5 +656,86 @@ private fun SessionBar(session: ActiveSession, onOpen: () -> Unit, modifier: Mod
                 .clickable { scope.launch { container.finishSession() } }
                 .padding(6.dp),
         )
+    }
+}
+
+/** The bar of an open Rest-Pause sitting: phase colour, time left in the step, the piece; pause / resume in place. */
+@Composable
+private fun RestPauseBar(live: hu.voxbenedicta.repertoire.data.restpause.RpLive, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val c = Rt.colors
+    val container = LocalAppContainer.current
+    val scope = rememberCoroutineScope()
+    val overview by container.overview.collectAsStateWithLifecycle()
+    val run = live.run
+    var now by remember { mutableLongStateOf(container.time.elapsed()) }
+    LaunchedEffect(run) {
+        now = container.time.elapsed()
+        while (run.running) {
+            delay(500)
+            now = container.time.elapsed()
+        }
+    }
+    val v = remember(run, now) { run.view(now) }
+    val step = v.step
+    val accent = when (step?.kind) {
+        hu.voxbenedicta.repertoire.domain.restpause.RpStepKind.REST -> c.teal
+        hu.voxbenedicta.repertoire.domain.restpause.RpStepKind.PIECE_REST -> c.violet
+        else -> c.gold
+    }
+    val piece = overview.pieces.firstOrNull { it.id == v.pieceId }
+    val barShape = remember { RelicShape(14.dp) }
+    val world = Rt.world
+    Row(
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .shadow(10.dp, barShape, ambientColor = Color.Black, spotColor = accent.copy(alpha = 0.4f))
+            .clip(barShape)
+            .background(Brush.horizontalGradient(listOf(lerp(c.surfaceHighest, accent, 0.16f).copy(alpha = 0.96f), c.surfaceRaised.copy(alpha = 0.96f))))
+            .ornateFrame(world, c.isDark, 14.dp, accent = accent, emphasis = 0.7f, ornaments = false)
+            .clickable(onClick = onOpen)
+            .testTag("rp_bar")
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(14.dp).then(if (run.running) Modifier.glowPulse(accent, 9.dp, periodSec = 2f) else Modifier), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(if (run.running) accent else c.textTertiary))
+        }
+        Spacer(Modifier.width(8.dp))
+        Icon(RtIcons.RestPause, null, tint = accent, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(
+            hu.voxbenedicta.repertoire.domain.restpause.RpFormat.clock(v.remainingMs),
+            style = NumeralStyle.copy(fontSize = 17.sp, lineHeight = 20.sp), color = c.textPrimary,
+        )
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(
+                    when {
+                        step == null -> R.string.rp_phase_done
+                        v.waiting -> R.string.rp_phase_waiting_short
+                        !v.running -> R.string.rp_phase_paused
+                        step.kind == hu.voxbenedicta.repertoire.domain.restpause.RpStepKind.PRACTICE -> R.string.rp_bar_practice
+                        step.kind == hu.voxbenedicta.repertoire.domain.restpause.RpStepKind.REST -> R.string.rp_phase_rest
+                        else -> R.string.rp_phase_piece_rest
+                    },
+                ).uppercase(),
+                style = EyebrowStyle, color = accent, maxLines = 1,
+            )
+            Text(piece?.title ?: "", style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (step != null && !v.waiting) {
+            Icon(
+                if (run.running) RtIcons.Pause else RtIcons.Play,
+                stringResource(if (run.running) R.string.rp_pause else R.string.rp_resume),
+                tint = c.textPrimary,
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .clickable { scope.launch { if (run.running) container.restPause.pause() else container.resumeRestPause() } }
+                    .padding(6.dp),
+            )
+        }
     }
 }
