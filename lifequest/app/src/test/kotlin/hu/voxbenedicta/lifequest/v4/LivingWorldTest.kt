@@ -40,6 +40,7 @@ import hu.voxbenedicta.lifequest.ui.theme.LifeQuestTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -58,6 +59,10 @@ import java.io.File
 class LivingWorldTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
+
+    /** The app's first-start work ends inside this test, never in the next one. */
+    @Before
+    fun settle() = TestSupport.awaitStartup()
 
     private val container get() = TestSupport.container
     private val day = 86_400_000L

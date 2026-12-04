@@ -11,12 +11,16 @@ class LifeQuestApp : Application() {
     lateinit var container: AppContainer
         private set
 
+    /** The first-start work (default skills, reminders); tests wait for it to finish. */
+    lateinit var startup: kotlinx.coroutines.Job
+        private set
+
     override fun onCreate() {
         super.onCreate()
         // A fault that happens only on one phone can still be found: see CrashLog.
         hu.voxbenedicta.lifequest.util.CrashLog.install(this, BuildConfig.VERSION_NAME)
         container = AppContainer(this)
-        container.appScope.launch {
+        startup = container.appScope.launch {
             container.repo.seedDefaultsIfEmpty(container.defaultNames)
             Reminders.reschedule(this@LifeQuestApp, container)
         }

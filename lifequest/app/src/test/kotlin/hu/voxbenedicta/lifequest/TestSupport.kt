@@ -24,6 +24,12 @@ object TestSupport {
     val container: AppContainer
         get() = ApplicationProvider.getApplicationContext<LifeQuestApp>().container
 
+    /**
+     * Waits for the app's first-start work. Started when the test's application is created, it
+     * must end inside the same test: left running, it reaches into the next test's sandbox.
+     */
+    fun awaitStartup() = runBlocking { ApplicationProvider.getApplicationContext<LifeQuestApp>().startup.join() }
+
     /** Number of quests and habits in the sample world. */
     const val DEMO_QUESTS = 19
 
@@ -32,6 +38,7 @@ object TestSupport {
         val c = container
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         c.settings.replace(settings)
+        awaitStartup()
         runBlocking {
             c.repo.seedDefaultsIfEmpty(c.defaultNames)
             val branches = c.repo.branches.first()

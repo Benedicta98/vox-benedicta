@@ -46,6 +46,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -65,6 +66,10 @@ import java.io.File
 class CeremoniesTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
+
+    /** The app's first-start work ends inside this test, never in the next one. */
+    @Before
+    fun settle() = TestSupport.awaitStartup()
 
     private val container get() = TestSupport.container
     private val high = AppSettings(visualQuality = VisualQuality.HIGH, hapticsEnabled = false, soundsEnabled = false)
