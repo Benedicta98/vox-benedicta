@@ -9,6 +9,8 @@ import hu.voxbenedicta.lifequest.domain.xp.Rank
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import hu.voxbenedicta.lifequest.domain.engage.LifeCollections
+import hu.voxbenedicta.lifequest.domain.model.Rarity
 import org.junit.Test
 
 /** 4.0: which ceremony a real change earns. */
@@ -47,5 +49,16 @@ class CinematicDomainTest {
         assertEquals(FinaleStyle.VITALITY, FinaleStyle.of(BranchTemplate.PHYSICAL))
         assertEquals(FinaleStyle.ARTISAN, FinaleStyle.of(BranchTemplate.MUSIC))
         assertEquals("a custom realm sets out on a voyage", FinaleStyle.VOYAGE, FinaleStyle.of(null))
+    }
+
+    @Test
+    fun aCardRisesOnlyAtItsThresholds() {
+        assertNull("the first card appears quietly", LifeCollections.cardEvolution(0, 1))
+        assertNull(LifeCollections.cardEvolution(4, 5))
+        assertEquals(Rarity.COMMON to Rarity.RARE, LifeCollections.cardEvolution(9, 10))
+        assertEquals(Rarity.RARE to Rarity.EPIC, LifeCollections.cardEvolution(49, 50))
+        assertEquals(Rarity.EPIC to Rarity.LEGENDARY, LifeCollections.cardEvolution(249, 250))
+        assertEquals(Rarity.LEGENDARY to Rarity.MYTHIC, LifeCollections.cardEvolution(999, 1000))
+        assertNull("an undo never celebrates", LifeCollections.cardEvolution(10, 9))
     }
 }

@@ -262,6 +262,31 @@ class CeremoniesTest {
     }
 
     @Test
+    fun aCardRisesToARarerKind() {
+        stage(high)
+        val c = container.celebrations
+        val q = container.state.value.quests.first { it.isHabit }
+        c.emit(Celebration.CardEvolved(c.nextId(), q.id, q.title, q.iconKey, 50, hu.voxbenedicta.lifequest.domain.model.Rarity.RARE, hu.voxbenedicta.lifequest.domain.model.Rarity.EPIC))
+        film("card_rise", 3000, mapOf(22 to "a_charge", 33 to "b_flash", 46 to "c_reveal", 84 to "d_done"))
+        rule.onNodeWithTag("card_evolution", useUnmergedTree = true).assertExists()
+        rule.mainClock.advanceTimeBy(3000)
+        rule.onNodeWithTag("celebration", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun cardsLeanWithMovementNotWithTheRestingAngle() {
+        val f = hu.voxbenedicta.lifequest.ui.cards.GyroFilter()
+        repeat(20) { f.next(2f, 7f) }
+        val still = f.next(2f, 7f)
+        assertTrue(kotlin.math.abs(still.x) < 0.5f && kotlin.math.abs(still.y) < 0.5f)
+        var moved = still
+        repeat(6) { moved = f.next(6f, 7f) }
+        assertTrue(kotlin.math.abs(moved.y) in 3f..12f)
+        repeat(400) { moved = f.next(6f, 7f) }
+        assertTrue(kotlin.math.abs(moved.y) < 1f)
+    }
+
+    @Test
     fun aWorldOpensInSevenBeatsAndCanBeEntered() {
         stage(high)
         val c = container.celebrations

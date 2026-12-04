@@ -1122,6 +1122,9 @@
     <string name="moment_chain">Lánc megtartva: egyik szokás vezetett a másikhoz</string>
     <string name="moment_great">Nagy erőfeszítés</string>
     <string name="moment_ascend">A birodalmad nőtt</string>
+    <string name="card_evolved_eyebrow">A kártyád ritkább lett</string>
+    <string name="card_evolved_text">%1$s → %2$s</string>
+    <string name="card_evolved_none">Nincs kártya</string>
     <string name="xp_ribbon_comeback">Üdv újra — minden lépés számít</string>
     <string-array name="comeback_messages">
         <item>Újra úton vagy!</item>

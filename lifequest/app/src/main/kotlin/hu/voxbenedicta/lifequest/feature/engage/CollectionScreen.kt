@@ -1,5 +1,6 @@
 package hu.voxbenedicta.lifequest.feature.engage
 
+import hu.voxbenedicta.lifequest.ui.cards.gyroTilt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -88,6 +89,8 @@ fun CollectionScreen(navigator: Navigator) {
     val level = state.progress.level.level
     val frame = Unlockable.effective(UnlockKind.FRAME, state.settings.frameKey, level, state.unlockedKeys)
     val pad = Modifier.padding(horizontal = 16.dp)
+    // 4.0: cards lean with the phone when the setting is on (and the profile allows motion).
+    val tilt = hu.voxbenedicta.lifequest.ui.cards.rememberGyroTilt(Rt.fx.gyro)
     LazyColumn(Modifier.fillMaxSize().testTag("collection"), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             val context = androidx.compose.ui.platform.LocalContext.current
@@ -120,7 +123,7 @@ fun CollectionScreen(navigator: Navigator) {
         }
         items(cards.chunked(2), key = { row -> "c" + row.joinToString { it.quest.id.toString() } }) { row ->
             Row(pad.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { card -> QuestCardTile(card, frame, Modifier.weight(1f)) { navigator.quest(card.quest.id) } }
+                row.forEach { card -> QuestCardTile(card, frame, Modifier.weight(1f), tilt) { navigator.quest(card.quest.id) } }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
@@ -193,12 +196,12 @@ private fun RarityBadge(r: hu.voxbenedicta.lifequest.domain.model.Rarity) {
 }
 
 @Composable
-private fun QuestCardTile(card: QuestCard, frame: Unlockable, modifier: Modifier, onClick: () -> Unit) {
+private fun QuestCardTile(card: QuestCard, frame: Unlockable, modifier: Modifier, tilt: androidx.compose.runtime.State<androidx.compose.ui.geometry.Offset>?, onClick: () -> Unit) {
     val c = Rt.colors
     val col = c.rarityColor(card.rarity)
     val shape = RoundedCornerShape(18.dp)
     val next = LifeCollections.nextCardStep(card.completions)
-    LayeredCard(modifier.frameBorder(frame, c, shape), shape = shape, accent = col, contentPadding = PaddingValues(12.dp), elevation = 4.dp, onClick = onClick) {
+    LayeredCard(modifier.gyroTilt(tilt, col).frameBorder(frame, c, shape), shape = shape, accent = col, contentPadding = PaddingValues(12.dp), elevation = 4.dp, onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             HexBadge(IconCatalog.of(card.quest.iconKey), col, size = 36.dp)
             Spacer(Modifier.weight(1f))

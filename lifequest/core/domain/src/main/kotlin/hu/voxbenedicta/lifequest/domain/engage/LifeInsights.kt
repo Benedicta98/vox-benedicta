@@ -237,6 +237,19 @@ object LifeCollections {
 
     fun cardRarity(completions: Int): Rarity? = CARD_THRESHOLDS.lastOrNull { completions >= it.first }?.second
 
+    /**
+     * The card of a quest rising from [before] to [after] completions: its old rarity (null when
+     * it had no card) and the new one, or null when nothing changed. The very first common card
+     * appears quietly in the collection; only a real rise is celebrated.
+     */
+    fun cardEvolution(before: Int, after: Int): Pair<Rarity?, Rarity>? {
+        val from = cardRarity(before)
+        val to = cardRarity(after) ?: return null
+        if (from == to || (from != null && to.ordinal < from.ordinal)) return null
+        if (from == null && to == Rarity.COMMON) return null
+        return from to to
+    }
+
     /** Completions still needed for the next card rarity (null at the top). */
     fun nextCardStep(completions: Int): Pair<Int, Rarity>? = CARD_THRESHOLDS.firstOrNull { completions < it.first }?.let { (it.first - completions) to it.second }
 

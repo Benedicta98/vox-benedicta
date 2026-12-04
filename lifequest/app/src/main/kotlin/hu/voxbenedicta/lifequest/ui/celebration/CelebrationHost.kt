@@ -195,6 +195,7 @@ fun BoxScope.CelebrationHost(events: SharedFlow<Celebration>) {
                 }
                 is Celebration.BranchLevelUp -> { haptics.branchUp(); SoundFx.play(SoundFx.Kind.BRANCH_UP) }
                 is Celebration.HabitMilestone -> { haptics.ceremony(); SoundFx.play(SoundFx.Kind.MILESTONE) }
+                is Celebration.CardEvolved -> { haptics.cardEvolve(); SoundFx.play(SoundFx.Kind.RARITY) }
                 is Celebration.AchievementUnlocked -> { haptics.confirm(); SoundFx.play(SoundFx.Kind.TROPHY) }
                 // The world's entrance plays its own sound and haptic at its climax and waits for the person.
                 is Celebration.WorldUnlocked -> return@LaunchedEffect
@@ -241,6 +242,7 @@ internal fun ceremonyMillis(e: Celebration): Long = when (e) {
     }
     is Celebration.BranchLevelUp -> 3400
     is Celebration.HabitMilestone -> 3400
+    is Celebration.CardEvolved -> 4800
     is Celebration.WorldUnlocked -> Long.MAX_VALUE
     else -> 3000
 }
@@ -456,7 +458,11 @@ internal fun CelebrationOverlay(e: Celebration, onDismiss: () -> Unit) {
     LaunchedEffect(e.id) {
         if (animations) {
             launch { appear.animateTo(1f, tween(if (ceremonial) 320 else 480)) }
-            if (ceremonial) form.animateTo(1f, tween(1600, easing = LinearOutSlowInEasing))
+            if (ceremonial) {
+                // A card's rise has its own beats on a linear clock; the others ease into place.
+                if (e is Celebration.CardEvolved) form.animateTo(1f, tween(2600, easing = LinearEasing))
+                else form.animateTo(1f, tween(1600, easing = LinearOutSlowInEasing))
+            }
         }
     }
     val f = { form.value }
@@ -466,6 +472,7 @@ internal fun CelebrationOverlay(e: Celebration, onDismiss: () -> Unit) {
         is Celebration.LevelUp -> c.gold
         is Celebration.BranchLevelUp -> branch?.let { c.branchColor(it.hue) } ?: c.teal
         is Celebration.HabitMilestone -> c.teal
+        is Celebration.CardEvolved -> rarityGlow(e.to, c, 0.2f)
         is Celebration.AchievementUnlocked -> rarityGlow(ach?.rarity, c, 0.2f)
         is Celebration.XpGain, is Celebration.WorldUnlocked -> c.gold
     }
@@ -535,6 +542,21 @@ internal fun CelebrationOverlay(e: Celebration, onDismiss: () -> Unit) {
                     Text(
                         stringResource(R.string.habit_milestone_text, e.count),
                         style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, textAlign = TextAlign.Center, modifier = Modifier.reveal(f, 0.65f, 0.95f),
+                    )
+                }
+                is Celebration.CardEvolved -> {
+                    EyebrowLine(stringResource(R.string.card_evolved_eyebrow), color = accent, centered = true)
+                    Spacer(Modifier.height(12.dp))
+                    QuestCardRise(e, form.value, effects = ceremonial)
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        stringResource(
+                            R.string.card_evolved_text,
+                            e.from?.let { stringResource(it.labelRes) } ?: stringResource(R.string.card_evolved_none),
+                            stringResource(e.to.labelRes),
+                        ),
+                        style = MaterialTheme.typography.titleMedium.copy(fontFamily = Cinzel), color = accent,
+                        textAlign = TextAlign.Center, modifier = Modifier.reveal(f, 0.72f, 0.9f),
                     )
                 }
                 is Celebration.AchievementUnlocked -> if (ach != null) {

@@ -1,6 +1,7 @@
 package hu.voxbenedicta.lifequest.ui.celebration
 
 import hu.voxbenedicta.lifequest.data.repo.CompletionResult
+import hu.voxbenedicta.lifequest.domain.engage.LifeCollections
 import hu.voxbenedicta.lifequest.domain.engage.LifeSessionReport
 import hu.voxbenedicta.lifequest.domain.engage.Unlockable
 import hu.voxbenedicta.lifequest.domain.model.Quest
@@ -40,6 +41,17 @@ sealed interface Celebration {
     data class HabitMilestone(override val id: Long, val questId: Long, val title: String, val count: Int) : Celebration
     data class AchievementUnlocked(override val id: Long, val key: String) : Celebration
 
+    /** A quest's collectible card rose from [from] to [to] at its [count]th completion. */
+    data class CardEvolved(
+        override val id: Long,
+        val questId: Long,
+        val title: String,
+        val iconKey: String?,
+        val count: Int,
+        val from: hu.voxbenedicta.lifequest.domain.model.Rarity?,
+        val to: hu.voxbenedicta.lifequest.domain.model.Rarity,
+    ) : Celebration
+
     /** A world opened, by a level ([level]) or an achievement ([achievementKey]). */
     data class WorldUnlocked(override val id: Long, val world: Unlockable, val level: Int?, val achievementKey: String?) : Celebration
 }
@@ -63,8 +75,10 @@ class CelebrationCenter {
      */
     fun onResult(r: CompletionResult, quest: Quest?, chainLinked: Boolean = false) {
         val isHabit = quest?.isHabit == true
-        val milestone = if (isHabit) r.milestonesCrossed.maxOrNull() else null
-        val moment = QuestMoments.of(r.log.tier, quest?.difficulty ?: 0, chainLinked && isHabit, r.branchLeveledUp || milestone != null)
+        // A card rising to a rarer kind announces itself instead of the habit's milestone.
+        val card = if (quest != null && r.completionCount > 0) LifeCollections.cardEvolution(r.completionCount - 1, r.completionCount) else null
+        val milestone = if (isHabit && card == null) r.milestonesCrossed.maxOrNull() else null
+        val moment = QuestMoments.of(r.log.tier, quest?.difficulty ?: 0, chainLinked && isHabit, r.branchLeveledUp || milestone != null || card != null)
         r.log.questId?.let { QuestMoments.fire(it, moment) }
         val sameLevel = r.levelAfter.level == r.levelBefore.level
         emit(
@@ -76,6 +90,7 @@ class CelebrationCenter {
             ),
         )
         if (milestone != null) emit(Celebration.HabitMilestone(nextId(), r.log.questId ?: 0, r.log.title, milestone))
+        if (card != null && quest != null) emit(Celebration.CardEvolved(nextId(), quest.id, quest.title, quest.iconKey, r.completionCount, card.first, card.second))
         r.newAchievements.forEach { emit(Celebration.AchievementUnlocked(nextId(), it)) }
         val br = r.branch
         if (r.branchLeveledUp && br != null) emit(Celebration.BranchLevelUp(nextId(), br.id, r.branchLevelAfter))

@@ -1122,6 +1122,9 @@
     <string name="moment_chain">Chain kept: one habit led to the next</string>
     <string name="moment_great">A great effort</string>
     <string name="moment_ascend">Your realm grew</string>
+    <string name="card_evolved_eyebrow">Your card rose</string>
+    <string name="card_evolved_text">%1$s → %2$s</string>
+    <string name="card_evolved_none">No card</string>
     <string name="xp_ribbon_comeback">Welcome back — every step counts</string>
     <string-array name="comeback_messages">
         <item>Back on the road!</item>

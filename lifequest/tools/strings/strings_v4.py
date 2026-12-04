@@ -87,5 +87,8 @@ S4.update({
 "moment_chain": ("Chain kept: one habit led to the next", "Lánc megtartva: egyik szokás vezetett a másikhoz"),
 "moment_great": ("A great effort", "Nagy erőfeszítés"),
 "moment_ascend": ("Your realm grew", "A birodalmad nőtt"),
+"card_evolved_eyebrow": ("Your card rose", "A kártyád ritkább lett"),
+"card_evolved_text": ("%1$s → %2$s", "%1$s → %2$s"),
+"card_evolved_none": ("No card", "Nincs kártya"),
 "xp_ribbon_comeback": ("Welcome back — every step counts", "Üdv újra — minden lépés számít"),
 })
