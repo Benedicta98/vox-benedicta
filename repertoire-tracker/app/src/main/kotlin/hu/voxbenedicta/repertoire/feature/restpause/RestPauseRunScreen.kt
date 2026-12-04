@@ -297,12 +297,12 @@ private fun TopRow(l: RpLive, v: RpView, navigator: Navigator) {
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.rp_continue_later)) },
-                    onClick = { menu = false; scope.launch { container.endRestPause(keepOpen = true) } },
+                    onClick = { menu = false; container.appScope.launch { container.endRestPause(keepOpen = true) } },
                     modifier = Modifier.testTag("rp_later"),
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.rp_end_cycle)) },
-                    onClick = { menu = false; scope.launch { container.endRestPause(keepOpen = false) } },
+                    onClick = { menu = false; container.appScope.launch { container.endRestPause(keepOpen = false) } },
                     modifier = Modifier.testTag("rp_end"),
                 )
             }
@@ -556,7 +556,7 @@ private fun Controls(l: RpLive, v: RpView, scope: kotlinx.coroutines.CoroutineSc
     ) {
         if (v.finished) {
             GlowButton(
-                stringResource(R.string.rp_finish_collect), onClick = { scope.launch { container.endRestPause(keepOpen = false) } },
+                stringResource(R.string.rp_finish_collect), onClick = { container.appScope.launch { container.endRestPause(keepOpen = false) } },
                 icon = RtIcons.Check, modifier = Modifier.weight(1f).testTag("rp_finish"),
             )
             return@Row

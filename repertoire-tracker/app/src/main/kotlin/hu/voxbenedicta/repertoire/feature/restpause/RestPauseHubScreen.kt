@@ -172,7 +172,7 @@ fun RestPauseHubScreen(navigator: Navigator) {
                             icon = RtIcons.Play, modifier = Modifier.fillMaxWidth().testTag("rp_resume_cycle"),
                         )
                         Spacer(Modifier.height(8.dp))
-                        GhostButton(stringResource(R.string.rp_close_cycle), onClick = { scope.launch { container.endRestPause(keepOpen = false) } }, compact = true, modifier = Modifier.fillMaxWidth())
+                        GhostButton(stringResource(R.string.rp_close_cycle), onClick = { container.appScope.launch { container.endRestPause(keepOpen = false) } }, compact = true, modifier = Modifier.fillMaxWidth())
                         Text(stringResource(R.string.rp_close_cycle_note), style = MaterialTheme.typography.bodySmall, color = c.textTertiary, modifier = Modifier.padding(top = 6.dp))
                     }
                 }
