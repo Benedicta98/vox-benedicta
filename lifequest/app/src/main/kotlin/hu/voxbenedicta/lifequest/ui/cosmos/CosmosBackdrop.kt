@@ -93,8 +93,11 @@ fun CosmosBackdrop(modifier: Modifier = Modifier, intensity: Float = 1f, scene: 
             val hPx = with(density) { maxHeight.toPx() }.toInt().coerceAtLeast(1)
             val nebula = rememberNebula(world, wPx, hPx, dark, if (dark) 1f * intensity else 0.6f * intensity)
             AmbientSky(world, nebula, IntSize(wPx, hPx), dark, fx, intensity)
-            if (scene) WorldScene(world, dark, fx, intensity, wPx, hPx)
-            if (fx.particles > 0 && intensity > 0.3f) ParticleLayer(world, dark, fx.particles)
+            if (scene) {
+                WorldScene(world, dark, fx, intensity, wPx, hPx)
+                WorldLifeLayer(world, dark, fx, intensity)
+            }
+            if (fx.particles > 0 && intensity > 0.3f) ParticleLayer(world, dark, WorldLife.particles(fx.particles, LocalWorldLife.current.glow))
             Vignette(dark)
         }
         content()

@@ -133,6 +133,8 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.sp
 import hu.voxbenedicta.lifequest.ui.cosmos.LocalCosmicClock
+import hu.voxbenedicta.lifequest.ui.cosmos.LocalWorldLife
+import hu.voxbenedicta.lifequest.ui.cosmos.WorldLife
 import hu.voxbenedicta.lifequest.ui.cosmos.RelicShape
 import hu.voxbenedicta.lifequest.ui.cosmos.RtIcons
 import hu.voxbenedicta.lifequest.ui.cosmos.metalColor
@@ -268,8 +270,13 @@ fun AppRoot() {
     LaunchedEffect(report) {
         if (report != null && nav.currentDestination?.route != Routes.REWARD) navigator.reward()
     }
+    // What the person's real life gives the world: lights, memories, an awake horizon.
+    val lifeState by container.state.collectAsStateWithLifecycle()
+    val worldLife = remember(lifeState.progress.level.level, lifeState.progress.activeDays, lifeState.todayLogs.isNotEmpty(), lifeState.projects) {
+        WorldLife.of(lifeState.progress.level.level, lifeState.progress.activeDays, lifeState.todayLogs.isNotEmpty(), lifeState.projects, container.time.now())
+    }
 
-    CompositionLocalProvider(LocalCompleter provides completer) {
+    CompositionLocalProvider(LocalCompleter provides completer, LocalWorldLife provides worldLife) {
         GameBackground {
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val wide = maxWidth >= 600.dp
