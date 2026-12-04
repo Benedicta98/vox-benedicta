@@ -166,24 +166,26 @@ fun RatingRow(label: String, low: String, high: String, value: Int?, color: Colo
     val c = Rt.colors
     Column(modifier.fillMaxWidth()) {
         Text(label, style = MaterialTheme.typography.labelLarge, color = c.textPrimary)
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(low, style = MaterialTheme.typography.labelSmall, color = c.textTertiary, modifier = Modifier.width(64.dp), maxLines = 2)
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceEvenly) {
-                for (v in 1..5) {
-                    val chosen = value != null && v <= value
-                    val desc = "$label $v"
-                    Canvas(
-                        Modifier.size(40.dp)
-                            .selectable(selected = value == v, role = Role.RadioButton) { onChange(if (value == v) null else v) }
-                            .semantics { contentDescription = desc }
-                            .then(if (tag.isNotEmpty()) Modifier.testTag("${tag}_$v") else Modifier),
-                    ) {
-                        val r = size.minDimension * 0.3f
-                        drawGem(center, r, color, filled = chosen, alpha = if (chosen) 1f else 0.6f)
-                    }
+        // Gems across the whole width; the two ends' meaning under them (never squeezed, any text size).
+        Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            for (v in 1..5) {
+                val chosen = value != null && v <= value
+                val desc = "$label $v"
+                Canvas(
+                    Modifier.size(44.dp)
+                        .selectable(selected = value == v, role = Role.RadioButton) { onChange(if (value == v) null else v) }
+                        .semantics { contentDescription = desc }
+                        .then(if (tag.isNotEmpty()) Modifier.testTag("${tag}_$v") else Modifier),
+                ) {
+                    val r = size.minDimension * 0.28f
+                    drawGem(center, r, color, filled = chosen, alpha = if (chosen) 1f else 0.6f)
                 }
             }
-            Text(high, style = MaterialTheme.typography.labelSmall, color = c.textTertiary, modifier = Modifier.width(64.dp), maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+        }
+        Row(Modifier.fillMaxWidth()) {
+            Text(low, style = MaterialTheme.typography.labelSmall, color = c.textTertiary, modifier = Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Spacer(Modifier.width(8.dp))
+            Text(high, style = MaterialTheme.typography.labelSmall, color = c.textTertiary, modifier = Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.End)
         }
     }
 }

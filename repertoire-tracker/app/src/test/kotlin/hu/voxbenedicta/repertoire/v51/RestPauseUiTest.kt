@@ -179,9 +179,18 @@ class RestPauseUiTest {
         rule.onNodeWithTag("rp_primary", useUnmergedTree = true).performClick()
         settle("running again") { live?.run?.running == true }
 
-        // Straight to the next piece: the rest between pieces asks (optionally) how it went.
-        rule.onNodeWithTag("rp_skip_block", useUnmergedTree = true).performClick()
+        // Skipping the rest of the block step by step (skipped steps add no time) leads to the
+        // rest between pieces, which asks (optionally) how it went.
+        repeat(8) {
+            if (live?.run?.step?.kind != RpStepKind.PIECE_REST) {
+                val before = live!!.run.index
+                rule.onNodeWithTag("rp_skip", useUnmergedTree = true).performClick()
+                settle("skipped a step") { live!!.run.index > before }
+            }
+        }
         settle("rest between pieces") { live?.run?.step?.kind == RpStepKind.PIECE_REST }
+        // Skipped steps add only the moments spent on them (the test clock barely moves while tapping).
+        assertTrue(live!!.run.view(container.time.elapsed()).netPracticeMs in 300_000L..301_000L)
         frames()
         rule.onNodeWithTag("rp_ratings").assertExists()
         shot("en_09_run_between_pieces")
@@ -205,6 +214,13 @@ class RestPauseUiTest {
         rule.onNodeWithTag("rp_bar", useUnmergedTree = true).performClick()
         frames(1500)
         rule.onNodeWithTag("rp_run").assertExists()
+
+        // Out of the rest into piece two, then "next piece" goes straight to piece three's first segment.
+        rule.onNodeWithTag("rp_skip", useUnmergedTree = true).performClick()
+        settle("piece two") { live?.run?.step?.let { it.block == 1 && it.kind == RpStepKind.PRACTICE } == true }
+        rule.onNodeWithTag("rp_skip_block", useUnmergedTree = true).performClick()
+        settle("piece three") { live?.run?.step?.let { it.block == 2 && it.kind == RpStepKind.PRACTICE && it.segment == 0 } == true }
+        frames()
 
         // Ending the cycle: the sitting is saved as an ordinary session and rewarded.
         rule.onNodeWithTag("rp_menu", useUnmergedTree = true).performClick()
@@ -262,9 +278,10 @@ class RestPauseUiTest {
         assertNotNull(live)
         assertNull(live!!.sitting)
         container.pendingReport.value = null
+        frames(1500) // the reward screen leaves for home by itself
         container.openRestPause.value = true
         frames(1500)
-        rule.onNodeWithTag("rp_open_cycle").assertExists()
+        scrollTo("rp_hub", "rp_open_cycle")
         shot("hu_04_hub_open_cycle")
         rule.onNodeWithTag("rp_resume_cycle", useUnmergedTree = true).performClick()
         settle("resumed") { live?.sitting != null && live?.run?.running == true }
@@ -352,8 +369,9 @@ class RestPauseUiTest {
         frames(400)
         rule.onNodeWithTag("rp_end", useUnmergedTree = true).performClick()
         settle("report") { container.pendingReport.value != null }
-        container.pendingReport.value = null
         frames(1500)
+        container.pendingReport.value = null
+        frames(1500) // the reward screen leaves for home by itself
         container.openRestPause.value = true
         frames(1500)
         rule.onNodeWithTag("rp_open_stats", useUnmergedTree = true).performClick()

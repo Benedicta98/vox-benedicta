@@ -282,7 +282,7 @@ private fun TopRow(l: RpLive, v: RpView, navigator: Navigator) {
         Column(Modifier.weight(1f).padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.rp_cycle_title, slotName(l.slot)).uppercase(), style = EyebrowStyle, color = c.textSecondary, maxLines = 1)
             Text(
-                stringResource(R.string.rp_block_of, (v.step?.block ?: (l.run.plan.blocks.size - 1)) + 1, l.run.plan.blocks.size),
+                stringResource(R.string.rp_block_of, (v.step?.let { if (it.kind == RpStepKind.PIECE_REST) it.block + 1 else it.block } ?: (l.run.plan.blocks.size - 1)) + 1, l.run.plan.blocks.size),
                 style = MaterialTheme.typography.labelMedium, color = c.textTertiary, maxLines = 1,
             )
         }
@@ -419,6 +419,8 @@ private fun NextLine(v: RpView, pieces: Map<Long, Piece>) {
     val step = v.step ?: return
     val line = when {
         next == null -> stringResource(R.string.rp_next_end)
+        // Between pieces the title already names the next piece: say what it starts with.
+        next.kind == RpStepKind.PRACTICE && step.kind == RpStepKind.PIECE_REST -> stringResource(R.string.rp_next_practice, RpFormat.short((next.ms / 1000).toInt()))
         next.kind == RpStepKind.PRACTICE && next.block != step.block -> stringResource(R.string.rp_next_piece, pieces[v.nextPieceId]?.title ?: "")
         next.kind == RpStepKind.PRACTICE -> stringResource(R.string.rp_next_practice, RpFormat.short((next.ms / 1000).toInt()))
         next.kind == RpStepKind.REST -> stringResource(R.string.rp_next_rest, RpFormat.short((next.ms / 1000).toInt()))
@@ -527,7 +529,7 @@ private fun CyclePanel(l: RpLive, v: RpView, pieces: Map<Long, Piece>) {
                     done -> c.textSecondary
                     else -> c.textTertiary
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.widthIn(max = 170.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.widthIn(max = 240.dp)) {
                     Canvas(Modifier.size(14.dp)) { drawGem(center, size.minDimension * 0.45f, color, filled = done || current, alpha = if (current || done) 1f else 0.6f) }
                     Spacer(Modifier.width(5.dp))
                     Text(

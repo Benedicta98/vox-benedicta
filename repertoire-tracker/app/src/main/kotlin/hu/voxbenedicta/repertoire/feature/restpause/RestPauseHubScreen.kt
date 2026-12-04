@@ -71,7 +71,9 @@ import hu.voxbenedicta.repertoire.ui.theme.DetailTitleStyle
 import hu.voxbenedicta.repertoire.ui.theme.NumeralStyle
 import hu.voxbenedicta.repertoire.ui.theme.Rt
 import hu.voxbenedicta.repertoire.util.formatDuration
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The Rest-Pause hall: today's cycles, the open cycle to resume, yesterday's recall check and
@@ -168,7 +170,7 @@ fun RestPauseHubScreen(navigator: Navigator) {
                     } else {
                         GlowButton(
                             stringResource(R.string.rp_resume_cycle), enabled = normal == null,
-                            onClick = { scope.launch { container.resumeRestPause(); navigator.restPauseRun() } },
+                            onClick = { scope.launch { container.resumeRestPause(); withContext(Dispatchers.Main.immediate) { navigator.restPauseRun() } } },
                             icon = RtIcons.Play, modifier = Modifier.fillMaxWidth().testTag("rp_resume_cycle"),
                         )
                         Spacer(Modifier.height(8.dp))
@@ -273,7 +275,7 @@ fun RestPauseHubScreen(navigator: Navigator) {
                 GlowButton(
                     stringResource(if (live != null) R.string.rp_start_new_cycle else R.string.rp_start_cycle),
                     enabled = selected.isNotEmpty() && normal == null && live?.sitting == null,
-                    onClick = { scope.launch { container.startRestPause(selected.toList()); navigator.restPauseRun() } },
+                    onClick = { scope.launch { container.startRestPause(selected.toList()); withContext(Dispatchers.Main.immediate) { navigator.restPauseRun() } } },
                     icon = RtIcons.RestPause,
                     modifier = Modifier.fillMaxWidth().testTag("rp_start"),
                 )
