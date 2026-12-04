@@ -52,6 +52,24 @@ sealed interface Celebration {
         val to: hu.voxbenedicta.lifequest.domain.model.Rarity,
     ) : Celebration
 
+    /**
+     * A main quest completed: its finale in the style of its realm. [steps] are the activities
+     * logged on the way and [milestones] its finished milestones; [place] is its number among
+     * the completed main quests.
+     */
+    data class MainQuestCompleted(
+        override val id: Long,
+        val projectId: Long,
+        val title: String,
+        val iconKey: String,
+        val branchId: Long?,
+        val style: hu.voxbenedicta.lifequest.domain.engage.FinaleStyle,
+        val steps: Int,
+        val milestones: Int,
+        val completedAt: Long,
+        val place: Int,
+    ) : Celebration
+
     /** A world opened, by a level ([level]) or an achievement ([achievementKey]). */
     data class WorldUnlocked(override val id: Long, val world: Unlockable, val level: Int?, val achievementKey: String?) : Celebration
 }
@@ -73,7 +91,7 @@ class CelebrationCenter {
      * full-screen stage of its own; a realm level-up and a habit milestone first play on the
      * quest's card as its micro-moment.
      */
-    fun onResult(r: CompletionResult, quest: Quest?, chainLinked: Boolean = false) {
+    fun onResult(r: CompletionResult, quest: Quest?, chainLinked: Boolean = false, finale: ((Long) -> Celebration.MainQuestCompleted)? = null) {
         val isHabit = quest?.isHabit == true
         // A card rising to a rarer kind announces itself instead of the habit's milestone.
         val card = if (quest != null && r.completionCount > 0) LifeCollections.cardEvolution(r.completionCount - 1, r.completionCount) else null
@@ -89,6 +107,8 @@ class CelebrationCenter {
                 moment = moment,
             ),
         )
+        // A completed main quest's finale comes before everything it brought with it.
+        finale?.let { emit(it(nextId())) }
         if (milestone != null) emit(Celebration.HabitMilestone(nextId(), r.log.questId ?: 0, r.log.title, milestone))
         if (card != null && quest != null) emit(Celebration.CardEvolved(nextId(), quest.id, quest.title, quest.iconKey, r.completionCount, card.first, card.second))
         r.newAchievements.forEach { emit(Celebration.AchievementUnlocked(nextId(), it)) }

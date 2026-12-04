@@ -249,13 +249,29 @@ class AppContainer(private val context: Context, val time: TimeSource = SystemTi
         dayContext.value = dayContext.value.let { ctx -> ctx.copy(epochDay = today, minutes = minutes, setAsideKeys = ctx.setAside(today)) }
     }
 
+    /** The finale of a main quest that [result] just completed, built from what the state knows of its way. */
+    private fun mainQuestFinale(st: LifeState, result: CompletionResult, projectId: Long): ((Long) -> hu.voxbenedicta.lifequest.ui.celebration.Celebration.MainQuestCompleted)? {
+        val p = st.projects.firstOrNull { it.id == projectId } ?: return null
+        val branch = p.branchId?.let { st.branchById[it] } ?: result.branch
+        val steps = st.logs.count { it.projectId == projectId && it.source != LogSource.PROJECT_COMPLETE }
+        val milestones = st.milestones.count { it.projectId == projectId && it.done }
+        val before = st.projects.count { it.status == hu.voxbenedicta.lifequest.domain.model.ProjectStatus.COMPLETED && it.id != projectId }
+        return { id ->
+            hu.voxbenedicta.lifequest.ui.celebration.Celebration.MainQuestCompleted(
+                id, projectId, p.title, p.iconKey, branch?.id, hu.voxbenedicta.lifequest.domain.engage.FinaleStyle.of(branch?.template),
+                steps, milestones, result.log.timestamp, before + 1,
+            )
+        }
+    }
+
     fun celebrate(result: CompletionResult) {
         lastLogged.value = result
         val st = state.value
         val quest = result.log.questId?.let { st.questById[it] }
         // A habit logged after the habit it is anchored to: the chain gains a link today.
         val chained = quest?.anchorQuestId?.let { st.completions(it).today > 0 } == true
-        celebrations.onResult(result, quest, chained)
+        val finale = result.log.projectId?.takeIf { result.log.source == LogSource.PROJECT_COMPLETE }?.let { pid -> mainQuestFinale(st, result, pid) }
+        celebrations.onResult(result, quest, chained, finale)
     }
 }
 

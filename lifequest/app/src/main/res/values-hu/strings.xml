@@ -1126,6 +1126,16 @@
     <string name="card_evolved_text">%1$s → %2$s</string>
     <string name="card_evolved_none">Nincs kártya</string>
     <string name="xp_ribbon_comeback">Üdv újra — minden lépés számít</string>
+    <string name="finale_eyebrow">Fő küldetés teljesítve</string>
+    <string name="finale_style_vitality">Vitalitás-finálé · fényből szívverés</string>
+    <string name="finale_style_scholar">Tudós-finálé · tökéletes egyensúlyban</string>
+    <string name="finale_style_hearth">Otthon-finálé · meleg hullám</string>
+    <string name="finale_style_artisan">Alkotó-finálé · véletlen és kristály</string>
+    <string name="finale_style_voyage">Utazó-finálé · horizont és indulás</string>
+    <string name="finale_steps">%1$d lépés az úton · %2$d mérföldkő</string>
+    <string name="finale_completed_on">Teljesítve: %1$s</string>
+    <string name="finale_gallery_place">%1$d. emlékmű a gyűjteményedben</string>
+    <string name="finale_a11y">Fő küldetés teljesítve: %1$s</string>
     <string-array name="comeback_messages">
         <item>Újra úton vagy!</item>
         <item>Folytatódik a kaland.</item>

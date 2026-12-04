@@ -197,8 +197,9 @@ fun BoxScope.CelebrationHost(events: SharedFlow<Celebration>) {
                 is Celebration.HabitMilestone -> { haptics.ceremony(); SoundFx.play(SoundFx.Kind.MILESTONE) }
                 is Celebration.CardEvolved -> { haptics.cardEvolve(); SoundFx.play(SoundFx.Kind.RARITY) }
                 is Celebration.AchievementUnlocked -> { haptics.confirm(); SoundFx.play(SoundFx.Kind.TROPHY) }
-                // The world's entrance plays its own sound and haptic at its climax and waits for the person.
-                is Celebration.WorldUnlocked -> return@LaunchedEffect
+                // The world's entrance and a main quest's finale play their own sound and haptic at
+                // their climax and wait for the person.
+                is Celebration.WorldUnlocked, is Celebration.MainQuestCompleted -> return@LaunchedEffect
                 is Celebration.XpGain -> {}
             }
             delay(ceremonyMillis(current))
@@ -213,6 +214,8 @@ fun BoxScope.CelebrationHost(events: SharedFlow<Celebration>) {
                 },
                 onLater = { queue.remove(current) },
             )
+        } else if (current is Celebration.MainQuestCompleted) {
+            QuestFinale(current, onClose = { queue.remove(current) })
         } else {
             CelebrationOverlay(current, onDismiss = { queue.remove(current) })
         }
@@ -243,7 +246,7 @@ internal fun ceremonyMillis(e: Celebration): Long = when (e) {
     is Celebration.BranchLevelUp -> 3400
     is Celebration.HabitMilestone -> 3400
     is Celebration.CardEvolved -> 4800
-    is Celebration.WorldUnlocked -> Long.MAX_VALUE
+    is Celebration.WorldUnlocked, is Celebration.MainQuestCompleted -> Long.MAX_VALUE
     else -> 3000
 }
 
@@ -474,7 +477,7 @@ internal fun CelebrationOverlay(e: Celebration, onDismiss: () -> Unit) {
         is Celebration.HabitMilestone -> c.teal
         is Celebration.CardEvolved -> rarityGlow(e.to, c, 0.2f)
         is Celebration.AchievementUnlocked -> rarityGlow(ach?.rarity, c, 0.2f)
-        is Celebration.XpGain, is Celebration.WorldUnlocked -> c.gold
+        is Celebration.XpGain, is Celebration.WorldUnlocked, is Celebration.MainQuestCompleted -> c.gold
     }
     val ascension = (e as? Celebration.LevelUp)?.ascension
     // A new rank arrives with the camera moving in; a legendary one from further away.
@@ -568,7 +571,7 @@ internal fun CelebrationOverlay(e: Celebration, onDismiss: () -> Unit) {
                     Spacer(Modifier.height(6.dp))
                     Text(ach.description, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, textAlign = TextAlign.Center, modifier = Modifier.reveal(f, 0.65f, 0.95f))
                 }
-                is Celebration.XpGain, is Celebration.WorldUnlocked -> {}
+                is Celebration.XpGain, is Celebration.WorldUnlocked, is Celebration.MainQuestCompleted -> {}
             }
             Spacer(Modifier.height(16.dp))
             Text(stringResource(R.string.tap_to_continue), style = MaterialTheme.typography.labelSmall, color = c.textTertiary, modifier = Modifier.reveal(f, 0.85f, 1f))

@@ -92,3 +92,17 @@ S4.update({
 "card_evolved_none": ("No card", "Nincs kártya"),
 "xp_ribbon_comeback": ("Welcome back — every step counts", "Üdv újra — minden lépés számít"),
 })
+
+# 4.0 cycle 4: the finale of a completed main quest, staged in its realm's style
+S4.update({
+"finale_eyebrow": ("Main quest completed", "Fő küldetés teljesítve"),
+"finale_style_vitality": ("Vitality finale · a heartbeat of light", "Vitalitás-finálé · fényből szívverés"),
+"finale_style_scholar": ("Scholar's finale · in perfect balance", "Tudós-finálé · tökéletes egyensúlyban"),
+"finale_style_hearth": ("Hearth finale · a warm swell", "Otthon-finálé · meleg hullám"),
+"finale_style_artisan": ("Artisan's finale · chance and crystal", "Alkotó-finálé · véletlen és kristály"),
+"finale_style_voyage": ("Voyage finale · horizon and departure", "Utazó-finálé · horizont és indulás"),
+"finale_steps": ("%1$d steps on the way · %2$d milestones", "%1$d lépés az úton · %2$d mérföldkő"),
+"finale_completed_on": ("Completed on %1$s", "Teljesítve: %1$s"),
+"finale_gallery_place": ("No. %1$d among your monuments", "%1$d. emlékmű a gyűjteményedben"),
+"finale_a11y": ("Main quest completed: %1$s", "Fő küldetés teljesítve: %1$s"),
+})

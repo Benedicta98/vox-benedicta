@@ -1126,6 +1126,16 @@
     <string name="card_evolved_text">%1$s → %2$s</string>
     <string name="card_evolved_none">No card</string>
     <string name="xp_ribbon_comeback">Welcome back — every step counts</string>
+    <string name="finale_eyebrow">Main quest completed</string>
+    <string name="finale_style_vitality">Vitality finale · a heartbeat of light</string>
+    <string name="finale_style_scholar">Scholar\'s finale · in perfect balance</string>
+    <string name="finale_style_hearth">Hearth finale · a warm swell</string>
+    <string name="finale_style_artisan">Artisan\'s finale · chance and crystal</string>
+    <string name="finale_style_voyage">Voyage finale · horizon and departure</string>
+    <string name="finale_steps">%1$d steps on the way · %2$d milestones</string>
+    <string name="finale_completed_on">Completed on %1$s</string>
+    <string name="finale_gallery_place">No. %1$d among your monuments</string>
+    <string name="finale_a11y">Main quest completed: %1$s</string>
     <string-array name="comeback_messages">
         <item>Back on the road!</item>
         <item>The adventure continues.</item>
