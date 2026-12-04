@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -159,6 +160,15 @@ fun WorldScreen(navigator: Navigator) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { DetailTopBar(stringResource(R.string.world_title), onBack = { navigator.back() }, subtitle = stringResource(R.string.world_summary, branches.size, lit)) }
         item { Text(stringResource(R.string.world_text), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, modifier = Modifier.padding(horizontal = 20.dp)) }
+        if (branches.isNotEmpty()) {
+            item {
+                hu.voxbenedicta.lifequest.ui.components.GlowButton(
+                    stringResource(R.string.universe_enter), onClick = navigator::universe,
+                    icon = hu.voxbenedicta.lifequest.ui.cosmos.RtIcons.Aura,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("world_open_universe"),
+                )
+            }
+        }
         if (branches.isEmpty()) {
             item { EmptyState(Icons.Rounded.Public, stringResource(R.string.world_empty_title), stringResource(R.string.world_empty_text), Modifier.padding(horizontal = 16.dp)) }
         }

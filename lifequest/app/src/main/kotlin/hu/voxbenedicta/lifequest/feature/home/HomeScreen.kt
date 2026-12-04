@@ -207,7 +207,7 @@ fun HomeScreen(navigator: Navigator) {
             }
         }
         if (state.logs.isNotEmpty()) {
-            item(key = "world") { WorldPreviewCard(state, Modifier.padding(horizontal = 16.dp), onOpen = navigator::world) }
+            item(key = "world") { WorldPreviewCard(state, Modifier.padding(horizontal = 16.dp), onUniverse = navigator::universe, onOpen = navigator::world) }
             item(key = "links") {
                 @OptIn(ExperimentalLayoutApi::class)
                 FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

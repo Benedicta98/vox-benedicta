@@ -1,4 +1,4 @@
-# LifeQuest 4.0
+# LifeQuest 4.1
 
 Gamifikált életvezetési és szokásépítő Android-alkalmazás: a mindennapi fejlődést egy
 nyitott világú szerepjáték karakterfejlődéseként jeleníti meg – képességfákkal,
@@ -9,7 +9,8 @@ játékká: tíz feloldható világ, öt új élet-birodalom, regeneráció mint
 hallható lesz: küldetés-mikropillanatok, fény, amely a gombtól az XP-szalagba repül,
 háromfokú szintlépés, ritkabb kártyára emelkedő küldetések, hét ütemű világkapuk, a fő
 küldetés fináléja az életterület stílusában, és világok, amelyek a megélt élettel együtt
-gyúlnak ki.
+gyúlnak ki. A 4.1-ben az egész élet bejárható univerzummá válik: a mag te vagy, minden
+életterület egy galaxis, minden küldetés egy csillag.
 
 > **Nem a tökéletes nap a cél, hanem a folyamatosan épülő élet.** Nincs elveszíthető
 > sorozat (streak), nincs XP-levonás vagy szintvesztés, nincs kötelező napi cél, nincs
@@ -40,8 +41,8 @@ gyúlnak ki.
 
 ## Telepítés
 
-A telepíthető APK: [`dist/LifeQuest-4.0.0.apk`](dist/LifeQuest-4.0.0.apk) (Android 8.0+,
-kb. 2,6 MB). Az 1.0, 2.0 vagy 3.0 fölé telepíthető: minden küldetés, előzmény, trófea és
+A telepíthető APK: [`dist/LifeQuest-4.1.0.apk`](dist/LifeQuest-4.1.0.apk) (Android 8.0+,
+kb. 2,6 MB). Az 1.0, 2.0, 3.0 vagy 4.0 fölé telepíthető: minden küldetés, előzmény, trófea és
 beállítás megmarad (biztonságos adatbázis-migráció 1 → 2 → 3; a korábbi témák a hozzájuk
 illő új világra váltanak). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen forrásból” történő
 telepítést. Fiók, internet és előfizetés nem kell; minden adat a készüléken marad.
@@ -51,6 +52,27 @@ hat hétnyi előzményt tölt be (szokások egy szokáslánccal, napi és heti k
 fő küldetés, kitüntetések), hogy minden képernyő azonnal kipróbálható legyen. Saját adatok
 előtt a Beállítások → Adatok → „Minden adat törlése” gombbal eltávolítható (előtte
 automatikus pillanatkép készül, ami ugyanott visszaállítható).
+
+## Újdonságok a 4.1-ben – az Életuniverzum
+
+| Áttekintés | Berepülés | Egy csillag | Magyarul, 130% betű |
+|---|---|---|---|
+| ![](docs/screenshots/v4/universe_overview.jpg) | ![](docs/screenshots/v4/universe_realm.jpg) | ![](docs/screenshots/v4/universe_star.jpg) | ![](docs/screenshots/v4/universe_hu130_star.jpg) |
+
+Az egész élet egyetlen, bejárható univerzumként: a **mag** te vagy (minden szinttel
+fényesebb), minden **életterület egy galaxis** (köde a szintjével gazdagodik), minden
+**küldetés és szokás egy csillag**, amely a valódi teljesítéseitől fénylik (ugyanazok a
+fokozatok, mint a kártyáké: 1, 10, 50, 250, 1000), a **fő küldetések csillagképek**, a
+teljesítettek arany **emlékművet** kapnak, a **szokásláncokat aranyszál** köti össze, és
+minden valaha megtett lépés a spirálkarok **pora**. Húzás, csippentés, lendítés, dupla
+koppintás; életterület-csipek darukocsi-szerű berepüléssel; koppintásra panel a csillag
+történetével és „Megnyitás” gombbal; nagyítógombok és jelmagyarázat, hogy egy ujjal is
+minden menjen. Eco-ban azonnal, mozgás nélkül áll. Semmi sem halványul el benne.
+
+Belépés: Kezdőlap → „A világod” kártya → „Repülj be az életuniverzumodba”, vagy „A világod”
+képernyő tetején. Videók: [`universe_intro.mp4`](docs/media/v4/universe_intro.mp4),
+[`universe_fly.mp4`](docs/media/v4/universe_fly.mp4). A leírás:
+[`docs/UNIVERSE_4.1.md`](docs/UNIVERSE_4.1.md), az önértékelés: [`docs/QA_4.1.md`](docs/QA_4.1.md).
 
 ## Újdonságok a 4.0-ban – mozgás, fény és hang
 
@@ -350,7 +372,7 @@ lifequest/
   az előzmények megőrzésével, visszavonás, törlés XP-vesztés nélkül, visszatérés, egyszeri
   projektjutalmak, import-duplikáció, mentés–visszaállítás oda-vissza, újraindítás utáni
   adatmegmaradás, fókuszidő elszámolása.
-- **app** (125 teszt; 4.0: küldetés-mikropillanatok, XP-repülés csak valódi XP-re, egy naplózás szertartásainak sorrendje, háromfokú szintlépés, életterület, pecsét, trófea, kártya-evolúció, giroszkóp-szűrő, a világnyitás 7 üteme mind a 10 világban, átugrás és Vissza, az 5 finálé-stílus, élő világok mind a 10 világban, mozgó diagramok, Eco, magyar képek; 3.0: mind a tíz világ képernyőképe, kontraszt ≥ 4,5:1 minden világban, látványminőség-választó, esti rituálé → „Jó éjt” →
+- **app** (143 teszt; 4.1: az Életuniverzum szabályai – determinizmus, átfedésmentes galaxisok 1–14 életterületig, fény a valódi teljesítésekből, csillagképek és emlékművek, szokásláncok szálai a mag kikerülésével, növekedés és csendes nap, 600-as csillagkeret, kamera –, a nyitány, berepülés, koppintás egy csillagra, nagyítógombok, Eco, magyar 130%-os képek; 4.0: küldetés-mikropillanatok, XP-repülés csak valódi XP-re, egy naplózás szertartásainak sorrendje, háromfokú szintlépés, életterület, pecsét, trófea, kártya-evolúció, giroszkóp-szűrő, a világnyitás 7 üteme mind a 10 világban, átugrás és Vissza, az 5 finálé-stílus, élő világok mind a 10 világban, mozgó diagramok, Eco, magyar képek; 3.0: mind a tíz világ képernyőképe, kontraszt ≥ 4,5:1 minden világban, látványminőség-választó, esti rituálé → „Jó éjt” →
   pihentető napló, reggeli kártya lezárja az éjszakát, birodalom hozzáadása egyszer,
   egylépéses „Mit csináljak most?”, életkrónika hónap/év/rekordok EN és HU 130%, megosztási
   képek mindhárom formátumban alapértelmezett adatvédelemmel; 2.0: Flow-alkalom → jutalomképernyő → reflexió, Folytatás/Pihenés,
@@ -369,7 +391,7 @@ JDK 17+ és Android SDK (platform 36) kell:
 ./gradlew :app:assembleRelease     # app/build/outputs/apk/release/app-release.apk
 ```
 
-A release build R8-cal tömörített (4.0 óta osztályátnevezés nélkül, hogy a hibanapló nyomai olvashatók legyenek; a leképezés: `dist/LifeQuest-4.0.0-mapping.txt.xz`), és a repóban lévő `keystore/debug.keystore` kulccsal
+A release build R8-cal tömörített (4.0 óta osztályátnevezés nélkül, hogy a hibanapló nyomai olvashatók legyenek; a leképezés: `dist/LifeQuest-4.1.0-mapping.txt.xz`), és a repóban lévő `keystore/debug.keystore` kulccsal
 van aláírva. Ez szándékosan **nem titkos** kulcs: azért van a repóban, hogy bármely gépen
 vagy CI-ben készült build frissíteni tudja a már telepített alkalmazást. Play Store-os
 terjesztéshez saját, titokban tartott release-kulcs kell.

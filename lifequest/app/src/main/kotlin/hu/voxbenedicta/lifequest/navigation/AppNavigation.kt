@@ -160,6 +160,8 @@ object Routes {
     const val REWARD = "reward"
     const val DISCOVERY = "discovery?surprise={surprise}"
     const val WORLD = "world"
+    // 4.1
+    const val UNIVERSE = "universe"
     const val MY_JOURNAL = "myjournal"
     const val EXPERIENCES = "experiences"
     const val COLLECTION = "collection"
@@ -206,6 +208,7 @@ class Navigator(private val nav: NavHostController) {
     }
     fun discovery(surprise: Boolean = false) = nav.navigate("discovery?surprise=$surprise")
     fun world() = nav.navigate(Routes.WORLD)
+    fun universe() = nav.navigate(Routes.UNIVERSE) { launchSingleTop = true }
     fun myJournal() = nav.navigate(Routes.MY_JOURNAL)
     fun experiences() = nav.navigate(Routes.EXPERIENCES)
     fun collection() = nav.navigate(Routes.COLLECTION)
@@ -348,6 +351,7 @@ fun AppRoot() {
                                 DiscoveryScreen(navigator, surpriseOnOpen = it.arguments?.getBoolean("surprise") ?: false)
                             }
                             composable(Routes.WORLD) { WorldScreen(navigator) }
+                            composable(Routes.UNIVERSE) { hu.voxbenedicta.lifequest.feature.universe.LifeUniverseScreen(navigator) }
                             composable(Routes.MY_JOURNAL) { MyJournalScreen(navigator) }
                             composable(Routes.EXPERIENCES) { ExperiencesScreen(navigator) }
                             composable(Routes.COLLECTION) { CollectionScreen(navigator) }

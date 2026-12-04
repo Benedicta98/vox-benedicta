@@ -4,6 +4,7 @@
 #   touch app/build/record_frames            # ask the tests for every frame, not only key stills
 #   ./gradlew :app:recordRoborazziDebug --tests '*CeremoniesTest*' --tests '*FinaleTest*' --tests '*LivingWorldTest*'
 #   tools/video/make_videos.sh               # -> docs/media/v4/*.mp4 (real time) and a few *.gif previews
+#   ONLY=universe tools/video/make_videos.sh # only the life universe's sequences (4.1)
 #
 # Every sequence becomes an MP4; only the sequences in PREVIEWS also get a small GIF for the
 # README (GIFs are large, so the repository keeps just a few).
@@ -14,8 +15,9 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 out=docs/media/v4
 mkdir -p "$out"
-PREVIEWS=${PREVIEWS:-"moment_great level_3_legendary world_atlantis finale_vitality living_cathedral"}
-for root in app/build/screenshots/v4/*/frames; do
+PREVIEWS=${PREVIEWS:-"moment_great level_3_legendary world_atlantis finale_vitality living_cathedral universe_fly"}
+# ONLY=universe limits the run to one test's sequences (the others stay as they are).
+for root in app/build/screenshots/v4/${ONLY:-*}/frames; do
   [ -d "$root" ] || continue
   for dir in "$root"/*/; do
     name=$(basename "$dir")

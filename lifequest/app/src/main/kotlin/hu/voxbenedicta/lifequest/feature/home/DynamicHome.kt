@@ -323,7 +323,7 @@ fun memoryText(m: LifeMemory, state: LifeState): String {
 /** A glimpse of the evolving world the user is building. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun WorldPreviewCard(state: LifeState, modifier: Modifier = Modifier, onOpen: () -> Unit) {
+fun WorldPreviewCard(state: LifeState, modifier: Modifier = Modifier, onUniverse: (() -> Unit)? = null, onOpen: () -> Unit) {
     val c = Rt.colors
     val shown = state.activeBranches.filter { (state.progress.branchXp[it.id] ?: 0) > 0 }
         .sortedByDescending { state.lastBranchDay[it.id] ?: Long.MIN_VALUE }.take(3)
@@ -342,5 +342,12 @@ fun WorldPreviewCard(state: LifeState, modifier: Modifier = Modifier, onOpen: ()
         }
         Spacer(Modifier.height(6.dp))
         Text(stringResource(R.string.world_preview_text), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+        if (onUniverse != null) {
+            Spacer(Modifier.height(10.dp))
+            hu.voxbenedicta.lifequest.ui.components.GlowButton(
+                stringResource(R.string.universe_enter), onClick = onUniverse, compact = true, color = c.teal,
+                icon = hu.voxbenedicta.lifequest.ui.cosmos.RtIcons.Aura, modifier = Modifier.testTag("home_open_universe"),
+            )
+        }
     }
 }
