@@ -475,7 +475,7 @@ repertoire-tracker/
 ./gradlew :core:domain:test :core:data:testDebugUnitTest :app:testDebugUnitTest
 ```
 
-- **domain** (112 teszt): haladásmotor, XP, szintgörbe, mérföldkövek, statisztika, becslés,
+- **domain** (130 teszt): haladásmotor, XP, szintgörbe, mérföldkövek, statisztika, becslés,
   interleaving, mentés/CSV, ajánlómotor és kitüntetések; 3.0: Mythic ritkaság, ritkaság
   előtte/utána és frissen megtanult ütemek a jutalomösszegzésben, világ-aliasok; IMSLP-elemzés
   valódi API-válaszokon, becslők, közkincs-határévek, ízlés-tanulás, ajánlópolcok
@@ -484,11 +484,11 @@ repertoire-tracker/
   nap után, visszatérési pontok, célok, rekordok, havi/éves összefoglaló, asszisztens
   (elakadás, törékeny ütemek, nehéz átmenetek, karbantartás, tempó, szokások – adathiány esetén
   hallgat).
-- **data** (41 Robolectric-teszt): **1 → 2 → 3 migráció** (régi adatok megmaradnak, a Room
+- **data** (50 Robolectric-teszt): **1 → 2 → 3 → 4 migráció** (régi adatok megmaradnak, a Room
   sémaellenőrzése átmegy), mentés v3 és a régi mentések betöltése, IMSLP-kliens (rate limit,
   gyorsítótár, hibaállapotok hamis hálózattal), DiscoveryRepository (repertoárba vétel IMSLP-
   linkkel, kizárás), valamint a 2.0 repository-k.
-- **app** (262 teszt): UI-folyamatok, a Zenei felfedezés végpontok közötti tesztje a valódi
+- **app** (267 teszt): UI-folyamatok, a Zenei felfedezés végpontok közötti tesztje a valódi
   motorral (hálózat nélkül), világkontraszt-teszt, és képernyőkép-tesztek minden 3.0-s
   képernyőre (univerzum, kártyák, gyűjtemény, világok, jutalomszakaszok, Flow, gyakorlás,
   felfedezés, beállítások…) sötét és világos módban, több világban, angolul és magyarul
