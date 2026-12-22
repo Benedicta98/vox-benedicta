@@ -20,10 +20,53 @@ Az IRZ szervere önmagában senkinek nem válaszol: csak a honlap kapujának, a 
 | `src/app`, `src/components` | A lapok. Az oktatási fejezet: `components/education` |
 | `src/content` | A szövegek két nyelven. A módszertani írás: `method.js` |
 | `src/styles` | A megjelenés; az oktatási fejezeté: `education.css` |
+| `src/motion` | Az élő háttér: vonalrendszer, képek mélysége, átmenetek, mozgáskapcsoló |
+| `public/scenes` | A fejezetek nyitóképei és mélységtérképeik |
 | `functions`, `server` | Ami a honlapon válaszol: űrlapok, stúdió, kapu az IRZ-hez |
 | `db` | Az adatbázis táblái és a korábbi honlapról áthozott művek és fotók. A videótár a YouTube-kulcs beállítása után magától töltődik fel |
 | `scripts` | Építés (`portal`), egyfájlos csomag (`package`), élesítés (`setup`), adatok betöltése (`data`) |
 | `tests` | A kész oldal ellenőrzése és egy böngészős végigjárás |
+
+## Az élő háttér
+
+A kotta öt vonala végigkíséri az egész oldalt, és fejezetenként alakot vált. Ugyanaz az öt vonal lesz
+
+| Hol | Mivé válik |
+|---|---|
+| Kezdőlap | kotta, rajta a névből faragott dallam fénylő hangjai |
+| Music | felhangok, egy húr rezgései |
+| Stories | tenger |
+| Innovation | jel, amely hullámból lépcsővé finomodik |
+| Philosophy | boltív |
+| Education | négy szólam, az IRZ négy színében |
+| Koncertek, Alkotói univerzum | orgonasípok |
+| Bemutatkozás | kinyíló fény |
+| Galéria, videótár | képkeretek |
+| Kapcsolat, minden lap alja | egyetlen vonal: unisono |
+| Hosszabb szövegek mellett | a lap szélén álló, félrehúzódó vonalak |
+
+Így működik:
+
+- Egyetlen rajzfelület fut végig minden oldalon (`motion/Stage.jsx`), ezért lapváltáskor nem szakad meg. Az alakok a `motion/forms.js`-ben, a kiválasztásuk a `motion/director.js`-ben van.
+- Egy új szakasz úgy kap hátteret, hogy a `<Scene name="…" form="…">` lesz az első eleme. A kép szkriptek nélkül is látszik.
+- A szöveg mindig valódi szöveg, a keresők és a képernyőolvasók ugyanazt kapják, mint mozgás nélkül.
+- A **Mozgás** kapcsoló a fejlécben és a lap alján van. Az oldal a készülék „csökkentett mozgás” beállítását is követi: ilyenkor a vonalak állóképként maradnak meg.
+- Lassú készüléken az oldal magától egyszerűsít: előbb a finomságot csökkenti, végül csak a képeket és a szöveget hagyja meg.
+
+A nyitóképek a honlap korábbi illusztrációiból készültek. A nagyítás a Real-ESRGAN (BSD-3), a mélységtérkép a MiDaS (MIT) nyílt modellel történt. A valódi fényképeket egyik sem érintette, azok csak kivágást és sötétítést kaptak.
+
+## Előnézet, élesítés, visszaállítás
+
+| Ág | Hova kerül |
+|---|---|
+| `claude/website-aaa` | az elkülönített előnézetre: `benedekkis-elonezet.pages.dev` |
+| `main` | az éles oldalra: `benedekkis.pages.dev` |
+
+Az előnézet külön Cloudflare-projekt, saját adatbázis és titkok nélkül. A keresők nem veszik fel, az IRZ hivatkozásai pedig az éles oldalra visznek, így az oktatási rendszerhez nem nyúl.
+
+**Azonnali visszaállítás** (fél perc, nem kell hozzá új építés): Cloudflare → Workers & Pages → `benedekkis` → Deployments → a korábbi sor végén a három pont → *Rollback to this deployment*. Az adatbázist és az IRZ-t ez nem érinti.
+
+A megújulás előtti változat a `main` ág `280d197` állapota.
 
 ## Kipróbálás a saját gépeden
 
