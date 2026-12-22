@@ -2004,6 +2004,10 @@
     <string name="setting_world3d">World in space (3D)</string>
     <string name="setting_world3d_sub">Walkable places in the light of the real hour; when off, painted scenes stand here</string>
     <string name="setting_world3d_none">This phone shows the painted scenes: spaces need Android 10</string>
+    <string name="medal_open">Take the medal in hand</string>
+    <string name="medal_flip">Turn over</string>
+    <string name="medal_hint">Turn it with your finger; tap to see its other side</string>
+    <string name="medal_a11y">Medal: %1$s, %2$s, earned: %3$s</string>
     <string name="universe_lean">Lean the galaxy</string>
     <string name="universe_flat">View from above</string>
     <string name="universe_legend_height">The surer a work, the higher it floats above the disc</string>

@@ -71,6 +71,17 @@ import hu.voxbenedicta.repertoire.domain.xp.LevelTier
 import hu.voxbenedicta.repertoire.ui.components.hexPath
 import hu.voxbenedicta.repertoire.ui.theme.Rt
 import hu.voxbenedicta.repertoire.ui.theme.RtColors
+import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import hu.voxbenedicta.repertoire.ui.space.MedalMesh
+import hu.voxbenedicta.repertoire.ui.space.MedalPen
+import hu.voxbenedicta.repertoire.ui.space.spacePossible
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
@@ -334,10 +345,91 @@ private fun medallionPath(category: AchievementCategory, center: Offset, r: Floa
     }
 }
 
+/** How a medal hangs when nobody touches it: it sways a little, every one at its own pace. */
+internal fun medalSway(t: Float, seed: Int): Offset {
+    val k = (seed and 0xFFFF) / 65536f
+    return Offset(0.46f * sin(t * (0.55f + 0.2f * k) + k * 40f), 0.13f * sin(t * (0.4f + 0.15f * k) + k * 17f))
+}
+
+/** Can medals be real bodies here? */
+@Composable
+fun medalsInSpace(): Boolean = Rt.fx.space && spacePossible()
+
+/**
+ * An achievement as a medal of metal and enamel, in space: the rim in the metal of its rarity,
+ * the emblem raised from the field, on the back the stars of its rank and [back] (the day it
+ * was earned). [turn] is added to its slow swaying, in radians.
+ */
+@Composable
+fun AchievementMedal(achievement: Achievement, modifier: Modifier = Modifier, back: String? = null, turn: (() -> Float)? = null, sway: Boolean = true, still: Offset = Offset(-0.42f, 0.12f)) {
+    val c = Rt.colors
+    val fx = Rt.fx
+    val clock = hu.voxbenedicta.repertoire.ui.cosmos.LocalCosmicClock.current
+    val rim = lerp(achievement.rarity.color(c), Color.White, if (c.isDark) 0.18f else 0.3f)
+    val enamel = lerp(achievement.color(c), Color.Black, if (c.isDark) 0.3f else 0.12f)
+    val spectrum = if (achievement.rarity == Rarity.MYTHIC) mythicSpectrum(c).dropLast(1).map { it.toArgb() and 0xFFFFFF }.toIntArray() else null
+    val halo = achievement.color(c)
+    val mesh = remember(achievement.category) { MedalMesh.of(achievement.category) }
+    val emblem = rememberVectorPainter(achievement.icon)
+    val lettering = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.SUBPIXEL_TEXT_FLAG).apply { textAlign = android.graphics.Paint.Align.CENTER; typeface = android.graphics.Typeface.create(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD) } }
+    Canvas(modifier) {
+        val time = if (fx.motion) clock.time.value else 0f
+        val s = if (fx.motion && sway) medalSway(time, achievement.key.hashCode()) else still
+        val r = min(size.width, size.height) / 2f * 0.86f
+        drawCircle(Brush.radialGradient(listOf(halo.copy(alpha = 0.42f * c.glow), Color.Transparent), center, r * 1.35f), r * 1.35f, center)
+        // The shadow of the medal on what lies behind it.
+        drawCircle(Brush.radialGradient(listOf(Color.Black.copy(alpha = if (c.isDark) 0.4f else 0.22f), Color.Transparent), Offset(center.x + r * 0.05f, center.y + r * 0.13f), r * 1.12f), r * 1.12f, Offset(center.x + r * 0.05f, center.y + r * 0.13f))
+        drawIntoCanvas { canvas ->
+            val pen = MedalPen.get()
+            val cv = canvas.nativeCanvas
+            pen.draw(cv, mesh, center.x, center.y, r, s.x + (turn?.invoke() ?: 0f), s.y, rim.toArgb() and 0xFFFFFF, enamel.toArgb() and 0xFFFFFF, spectrum, time * 0.06f)
+            val at = cv.save()
+            cv.concat(pen.plane)
+            if (pen.front) {
+                // Raised emblem: its shadow, its lit edge, then its face.
+                // Drawn large and brought down: the painter keeps a picture of the size it is asked for.
+                val e = 0.86f
+                val big = 192f
+                val px = 1f / r
+                fun stamp(dx: Float, dy: Float, tint: Color) = withTransform({ translate(-e / 2 + dx, -e / 2 + dy); scale(e / big, e / big, Offset.Zero) }) {
+                    with(emblem) { draw(Size(big, big), colorFilter = ColorFilter.tint(tint)) }
+                }
+                stamp(1.6f * px + 0.02f, 1.8f * px + 0.025f, Color.Black.copy(alpha = 0.45f))
+                stamp(-0.008f, -0.01f, Color.White)
+                stamp(0f, 0f, lerp(rim, Color.White, 0.72f))
+            } else {
+                lettering.color = lerp(rim, Color.Black, 0.72f).toArgb()
+                val stars = achievement.rarity.ordinal + 1
+                val star = Path()
+                for (k in 0 until stars) {
+                    val x = (k - (stars - 1) / 2f) * 0.19f
+                    for (i in 0 until 10) {
+                        val a = -PI.toFloat() / 2 + i * PI.toFloat() / 5
+                        val q = if (i % 2 == 0) 0.085f else 0.036f
+                        if (i == 0) star.moveTo(x + q * cos(a), -0.2f + q * sin(a)) else star.lineTo(x + q * cos(a), -0.2f + q * sin(a))
+                    }
+                    star.close()
+                }
+                drawPath(star, Color(lettering.color))
+                if (back != null) {
+                    // Written large and brought down, so that the hinting of small letters does not disturb it.
+                    val k = 0.0028f
+                    cv.scale(k, k)
+                    lettering.textSize = 62f
+                    lettering.textSize *= min(1f, 1.02f / k / lettering.measureText(back))
+                    cv.drawText(back, 0f, 62f, lettering)
+                }
+            }
+            cv.restoreToCount(at)
+        }
+    }
+}
+
 /**
  * Premium achievement medallion: category-shaped badge with a rarity rim, a metallic
  * gradient and a slow sheen (only when animations are on). Locked badges are dim;
- * hidden ones show a question mark until discovered.
+ * hidden ones show a question mark until discovered. Where the worlds stand in space, an
+ * earned one is an [AchievementMedal]; [turn] then turns it (radians).
  */
 @Composable
 fun AchievementMedallion(
@@ -346,7 +438,12 @@ fun AchievementMedallion(
     modifier: Modifier = Modifier,
     size: Dp = 64.dp,
     concealed: Boolean = false,
+    turn: (() -> Float)? = null,
 ) {
+    if (unlocked && !concealed && medalsInSpace()) {
+        AchievementMedal(achievement, modifier.size(size), turn = turn)
+        return
+    }
     val c = Rt.colors
     val base = achievement.color(c)
     val rim = achievement.rarity.color(c)

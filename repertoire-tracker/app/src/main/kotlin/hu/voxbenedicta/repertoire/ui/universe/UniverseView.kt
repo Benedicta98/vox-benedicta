@@ -444,7 +444,7 @@ fun ConstellationMini(piece: Piece, modifier: Modifier = Modifier, bridging: Boo
     val c = l.constellations.firstOrNull() ?: run { Box(modifier); return }
     UniverseCanvas(
         l, modifier,
-        camera = { w, h, _ -> UCamera(c.cx, c.cy, (minOf(w, h) / 2f) / (c.radius * 1.45f)) },
+        camera = { w, h, _ -> UCamera(c.cx, c.cy, (minOf(w, h) / 2f) / (c.radius * 1.45f), z = l.lift(c)) },
         galaxy = false, motion = false, description = description,
     )
 }

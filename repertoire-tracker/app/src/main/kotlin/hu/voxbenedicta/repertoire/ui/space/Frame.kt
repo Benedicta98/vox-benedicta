@@ -121,7 +121,7 @@ class LightRig(
  * sorted from far to near, then handed to the graphics chip in a single call; lights are a
  * second call that adds to the picture. All memory is taken once and used again.
  */
-class Frame3(maxVertices: Int = 24_000, maxTriangles: Int = 20_000, maxSprites: Int = 1_100) {
+class Frame3(maxVertices: Int = 28_000, maxTriangles: Int = 20_000, maxSprites: Int = 1_100) {
     private val room = maxVertices + 3 * CLIP_ROOM
     private val vx = FloatArray(room)
     private val vy = FloatArray(room)

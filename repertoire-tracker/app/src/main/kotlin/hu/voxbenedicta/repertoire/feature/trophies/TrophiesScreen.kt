@@ -63,6 +63,24 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import hu.voxbenedicta.repertoire.domain.milestone.Achievement
+import hu.voxbenedicta.repertoire.ui.AchievementMedal
+import hu.voxbenedicta.repertoire.ui.medalsInSpace
+import hu.voxbenedicta.repertoire.ui.space.rememberMedalTurn
+import hu.voxbenedicta.repertoire.ui.space.turnedBy
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.voxbenedicta.repertoire.LocalAppContainer
 import hu.voxbenedicta.repertoire.Overview
@@ -115,6 +133,7 @@ fun TrophiesScreen(navigator: Navigator) {
     val engage by container.engageState.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(0) }
     var opened by remember { mutableStateOf<Piece?>(null) }
+    var medal by remember { mutableStateOf<AchievementProgress?>(null) }
     val c = Rt.colors
 
     val trophies = remember(overview.pieces) {
@@ -144,7 +163,7 @@ fun TrophiesScreen(navigator: Navigator) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 RtChip(stringResource(R.string.tab_gallery), tab == 0, { tab = 0 }, icon = Icons.Rounded.EmojiEvents)
-                RtChip(stringResource(R.string.tab_achievements), tab == 1, { tab = 1 }, color = c.violet)
+                RtChip(stringResource(R.string.tab_achievements), tab == 1, { tab = 1 }, Modifier.testTag("tab_achievements"), color = c.violet)
                 RtChip(stringResource(R.string.collection_title), false, { navigator.collection() }, color = c.teal, icon = Icons.Rounded.Collections)
                 RtChip(stringResource(R.string.experiences_title), false, { navigator.experiences() }, color = c.statePerformance, icon = Icons.Rounded.Groups)
             }
@@ -177,7 +196,7 @@ fun TrophiesScreen(navigator: Navigator) {
                 item(span = { GridItemSpan(maxLineSpan) }, key = "cat-${cat.name}") {
                     Text(stringResource(cat.labelRes).uppercase(), style = EyebrowStyle, color = cat.color(c), modifier = Modifier.padding(top = 8.dp, start = 4.dp))
                 }
-                items(list, key = { it.achievement.key }) { a -> AchievementBadge(a, unlockedAt[a.achievement.storageKey]) }
+                items(list, key = { it.achievement.key }) { a -> AchievementBadge(a, unlockedAt[a.achievement.storageKey]) { medal = a } }
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
                 PieceMilestoneSummary(overview)
@@ -185,6 +204,7 @@ fun TrophiesScreen(navigator: Navigator) {
         }
     }
 
+    medal?.let { a -> MedalDetail(a.achievement, overview.unlocked.firstOrNull { it.key == a.achievement.storageKey }?.unlockedAt) { medal = null } }
     opened?.let { p -> TrophyDetail(p, overview, onDismiss = { opened = null }, onOpen = { opened = null; navigator.openPiece(p.id) }) }
 }
 
@@ -332,14 +352,20 @@ private fun LockedCard(p: Piece, onClick: () -> Unit) {
     }
 }
 
+/** Does a card turned by [degrees] show its front? */
+private fun showsFront(degrees: Float): Boolean = ((degrees % 360f) + 360f).let { it % 360f }.let { it < 90f || it > 270f }
+
 @Composable
 private fun TrophyDetail(p: Piece, overview: Overview, onDismiss: () -> Unit, onOpen: () -> Unit) {
     val c = Rt.colors
     val flip = remember { Animatable(0f) }
     var back by remember { mutableStateOf(false) }
     val animations = Rt.prefs.animations
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current.density
     LaunchedEffect(back) {
-        if (animations) flip.animateTo(if (back) 180f else 0f, tween(650, easing = FastOutSlowInEasing)) else flip.snapTo(if (back) 180f else 0f)
+        if (showsFront(flip.value) == !back && abs(flip.value % 180f) < 0.5f) return@LaunchedEffect
+        if (animations) flip.animateTo(((flip.value / 360f).roundToInt() * 360f) + if (back) 180f else 0f, tween(650, easing = FastOutSlowInEasing)) else flip.snapTo(if (back) 180f else 0f)
     }
     Dialog(onDismissRequest = onDismiss) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -351,9 +377,20 @@ private fun TrophyDetail(p: Piece, overview: Overview, onDismiss: () -> Unit, on
                         rotationY = flip.value
                         cameraDistance = 14f * density
                     }
+                    .then(
+                        if (!animations) Modifier else Modifier.draggable(
+                            rememberDraggableState { d -> scope.launch { flip.snapTo(flip.value + d * 0.28f / density) } }, Orientation.Horizontal,
+                            onDragStopped = { v ->
+                                // It comes to rest with the nearer side to the viewer.
+                                val half = ((flip.value + v * 0.05f / density) / 180f).roundToInt()
+                                flip.animateTo(half * 180f, spring(dampingRatio = 0.62f, stiffness = 90f))
+                                back = half % 2 != 0
+                            },
+                        ),
+                    )
                     .clickable { back = !back },
             ) {
-                if (flip.value <= 90f) {
+                if (showsFront(flip.value)) {
                     TrophyCard(p, onClick = { back = !back }, large = true)
                 } else {
                     Box(Modifier.graphicsLayer { rotationY = 180f }) { TrophyBack(p, overview) }
@@ -410,15 +447,17 @@ private fun BackRow(label: String, value: String) {
 }
 
 @Composable
-private fun AchievementBadge(a: AchievementProgress, unlockedAt: Long?) {
+private fun AchievementBadge(a: AchievementProgress, unlockedAt: Long?, onOpen: () -> Unit) {
     val c = Rt.colors
     val color = a.achievement.color(c)
     val shape = hu.voxbenedicta.repertoire.ui.cosmos.RelicShape(12.dp)
     Column(
         Modifier
             .clip(shape)
+            .background(c.surface.copy(alpha = if (a.unlocked) 0.72f else 0f))
             .background(if (a.unlocked) Brush.verticalGradient(listOf(color.copy(alpha = 0.16f), color.copy(alpha = 0.04f))) else Brush.verticalGradient(listOf(c.surfaceRaised.copy(alpha = 0.6f), c.surfaceRaised.copy(alpha = 0.4f))))
             .border(1.dp, if (a.unlocked) color.copy(alpha = 0.55f) else c.outline, shape)
+            .then(if (a.unlocked) Modifier.testTag("medal_${a.achievement.key}").clickable(onClickLabel = stringResource(R.string.medal_open), role = Role.Button, onClick = onOpen) else Modifier)
             .padding(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -449,6 +488,52 @@ private fun AchievementBadge(a: AchievementProgress, unlockedAt: Long?) {
             if (a.concealed) stringResource(R.string.ach_hidden_text) else a.achievement.description(),
             style = MaterialTheme.typography.labelSmall, color = c.textTertiary, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis,
         )
+    }
+}
+
+/** An earned medal in the hand: it can be turned around with a finger, and its back tells its day. */
+@Composable
+private fun MedalDetail(a: Achievement, unlockedAt: Long?, onDismiss: () -> Unit) {
+    val c = Rt.colors
+    val turn = rememberMedalTurn()
+    val scope = rememberCoroutineScope()
+    val moving = Rt.fx.motion
+    val arrive = remember { Animatable(if (moving) 0f else 1f) }
+    LaunchedEffect(Unit) { arrive.animateTo(1f, tween(1100, easing = FastOutSlowInEasing)) }
+    val date = unlockedAt?.let { formatDateMillis(it) }
+    val space = medalsInSpace()
+    val title = stringResource(a.titleRes)
+    val what = stringResource(R.string.medal_a11y, title, stringResource(a.rarity.labelRes), date ?: "–")
+    val flip = stringResource(R.string.medal_flip)
+    Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        // Darkness all around: nothing but the medal and its story.
+        Box(
+            Modifier.fillMaxSize()
+                .background(Brush.radialGradient(listOf(Color(0xE60B1020), Color(0xF7030509))))
+                .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null, onClickLabel = stringResource(R.string.universe_close), onClick = onDismiss),
+            contentAlignment = Alignment.Center,
+        ) { Column(Modifier.widthIn(max = 360.dp).fillMaxWidth().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                Modifier
+                    .size(286.dp)
+                    .testTag("medal_big")
+                    .semantics { contentDescription = what }
+                    .then(if (space) Modifier.turnedBy(turn).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null, onClickLabel = flip, role = Role.Button) { turn.flip(scope) } else Modifier)
+                    .graphicsLayer { val f = arrive.value; scaleX = 0.55f + 0.45f * f; scaleY = scaleX; alpha = (f * 2.5f).coerceAtMost(1f) },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (space) AchievementMedal(a, Modifier.fillMaxSize(), back = date, turn = { (1f - arrive.value) * -1.5f * 6.2832f + turn.yaw.floatValue })
+                else AchievementMedallion(a, unlocked = true, size = 230.dp)
+            }
+            Text(stringResource(a.rarity.labelRes).uppercase(), style = EyebrowStyle, color = a.rarity.color(Rt.colors), textAlign = TextAlign.Center)
+            Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontFamily = Cinzel), color = Color.White, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(6.dp))
+            Text(a.description(), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.82f), textAlign = TextAlign.Center)
+            if (date != null) Text(date, style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.6f), textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+            if (space) Text(stringResource(R.string.medal_hint), style = MaterialTheme.typography.labelSmall, color = Rt.world.dark.gold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
+            Spacer(Modifier.height(10.dp))
+            GhostButton(stringResource(R.string.universe_close), onClick = onDismiss)
+        } }
     }
 }
 

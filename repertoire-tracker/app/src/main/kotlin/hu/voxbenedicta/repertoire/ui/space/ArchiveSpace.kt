@@ -198,6 +198,9 @@ internal class ArchiveSpace(kit: SpaceKit) : Space(kit) {
             tex = stone; color = pale
             archWall(-hw - 0.2f, hw + 0.2f, 0f, 10f, 1.75f, 5.6f, 2.5f, true, z, 12)
             panel(-1.75f, 0f, 1.75f, 1.9f, z)
+            // The wall behind the rose, and the way out below it.
+            color = dim(pale, 0.72f); bias = 0.6f
+            panel(-1.8f, 1.9f, 1.8f, 8.2f, z + 0.3f, 3, 4); bias = 0f
             tex = window; color = 0xFFFFFF; glow = 1f; twoSided = true; bias = 0.2f
             put { at.move(0f, 5.2f, z + 0.1f); disc2(1.75f) }
             glow = 0.15f; tex = art.metal; color = brass; bias = 0f

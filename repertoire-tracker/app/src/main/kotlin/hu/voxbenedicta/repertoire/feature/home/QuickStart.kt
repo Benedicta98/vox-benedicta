@@ -39,7 +39,7 @@ import hu.voxbenedicta.repertoire.ui.components.RelicPanel
 import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
 import hu.voxbenedicta.repertoire.ui.theme.DetailTitleStyle
 import hu.voxbenedicta.repertoire.ui.theme.Rt
-import hu.voxbenedicta.repertoire.ui.universe.ConstellationMini
+import hu.voxbenedicta.repertoire.ui.universe.ConstellationPorthole
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
@@ -63,7 +63,7 @@ fun QuickStartCard(navigator: Navigator, modifier: Modifier = Modifier) {
             EyebrowLine(stringResource(R.string.quick_eyebrow))
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ConstellationMini(piece, Modifier.size(64.dp), bridging = container.settings.current.bridgingEnabled)
+                ConstellationPorthole(piece, Modifier.size(64.dp), bridging = container.settings.current.bridgingEnabled)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(piece.composer, color = c.textSecondary, fontSize = 13.sp, maxLines = 1)

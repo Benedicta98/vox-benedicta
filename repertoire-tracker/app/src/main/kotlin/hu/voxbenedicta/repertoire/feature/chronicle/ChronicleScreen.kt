@@ -66,7 +66,7 @@ import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
 import hu.voxbenedicta.repertoire.ui.theme.DetailTitleStyle
 import hu.voxbenedicta.repertoire.ui.theme.MonumentalStyle
 import hu.voxbenedicta.repertoire.ui.theme.Rt
-import hu.voxbenedicta.repertoire.ui.universe.ConstellationMini
+import hu.voxbenedicta.repertoire.ui.universe.ConstellationPorthole
 import hu.voxbenedicta.repertoire.util.ShareFormat
 import hu.voxbenedicta.repertoire.util.ShareImages
 import hu.voxbenedicta.repertoire.util.formatDuration
@@ -176,7 +176,7 @@ private fun SummaryView(s: PeriodSummary, pieces: Map<Long, Piece>) {
                 s.topPieces.forEach { (id, sec) ->
                     val p = pieces[id] ?: return@forEach
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        ConstellationMini(p, Modifier.size(48.dp))
+                        ConstellationPorthole(p, Modifier.size(48.dp))
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(p.composer, color = c.textTertiary, fontSize = 12.sp, maxLines = 1)

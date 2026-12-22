@@ -2004,6 +2004,10 @@
     <string name="setting_world3d">Térbeli világ (3D)</string>
     <string name="setting_world3d_sub">Bejárható helyek a valódi napszak fényében; kikapcsolva festett képek állnak itt</string>
     <string name="setting_world3d_none">Ezen a telefonon festett képek látszanak: a terekhez Android 10 kell</string>
+    <string name="medal_open">Az érem kézbevétele</string>
+    <string name="medal_flip">Megfordítás</string>
+    <string name="medal_hint">Forgasd az ujjaddal; koppintásra a másik oldala látszik</string>
+    <string name="medal_a11y">Érem: %1$s, %2$s, megszerezve: %3$s</string>
     <string name="universe_lean">A galaxis megdöntése</string>
     <string name="universe_flat">Felülnézet</string>
     <string name="universe_legend_height">Minél biztosabb egy mű, annál magasabban lebeg a korong fölött</string>

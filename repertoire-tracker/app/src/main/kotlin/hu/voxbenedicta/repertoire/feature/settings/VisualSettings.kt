@@ -98,7 +98,7 @@ internal fun VisualExperienceContent(
             .testTag("vq_preview"),
     ) {
         CosmosBackdrop(Modifier.fillMaxSize(), intensity = 0.9f)
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, c.backgroundDeep.copy(alpha = 0.55f)))))
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.3f to Color.Transparent, 1f to (if (c.isDark) c.backgroundDeep.copy(alpha = 0.6f) else c.background.copy(alpha = 0.95f)))))
         Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 16.dp, vertical = 12.dp)) {
             Text(stringResource(R.string.vq_preview).uppercase(), style = EyebrowStyle, color = c.gold)
             Text(

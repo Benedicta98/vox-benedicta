@@ -69,7 +69,15 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
+import androidx.navigation.compose.composable as destination
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraphBuilder
+import kotlin.math.sign
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
@@ -359,9 +367,15 @@ fun AppRoot() {
                         navController = nav,
                         startDestination = Routes.HOME,
                         modifier = Modifier.padding(padding),
-                        enterTransition = { warpEnter(motion, isLateral(initialState.destination.route, targetState.destination.route), pop = false) },
+                        enterTransition = {
+                            Passage.between(initialState.destination.route, targetState.destination.route)
+                            warpEnter(motion, isLateral(initialState.destination.route, targetState.destination.route), pop = false)
+                        },
                         exitTransition = { warpExit(motion, isLateral(initialState.destination.route, targetState.destination.route), pop = false) },
-                        popEnterTransition = { warpEnter(motion, isLateral(initialState.destination.route, targetState.destination.route), pop = true) },
+                        popEnterTransition = {
+                            Passage.between(initialState.destination.route, targetState.destination.route)
+                            warpEnter(motion, isLateral(initialState.destination.route, targetState.destination.route), pop = true)
+                        },
                         popExitTransition = { warpExit(motion, isLateral(initialState.destination.route, targetState.destination.route), pop = true) },
                     ) {
                         composable(Routes.HOME) { HomeScreen(navigator) }
@@ -523,6 +537,37 @@ private val topRoutes: Set<String> = TopLevel.entries.map { it.route }.toSet()
 private fun isLateral(from: String?, to: String?): Boolean = from in topRoutes && to in topRoutes
 
 private val WarpEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+
+/** Which way the viewer turns while the screens change: 1 to the right along the dock, −1 to the left, 0 straight on. */
+private object Passage {
+    var way = 0
+    fun between(from: String?, to: String?) {
+        val a = TopLevel.entries.indexOfFirst { it.route == from }; val b = TopLevel.entries.indexOfFirst { it.route == to }
+        way = if (a < 0 || b < 0) 0 else (b - a).sign
+    }
+}
+
+/**
+ * A destination that stands in the same space as the world behind it: when the viewer turns to
+ * another tab, the pages swing by like the walls of a room, hinged at the edge between them.
+ */
+private fun NavGraphBuilder.composable(route: String, arguments: List<NamedNavArgument> = emptyList(), content: @Composable (NavBackStackEntry) -> Unit) =
+    destination(route, arguments) { entry ->
+        val turn = if (!Rt.fx.space) null else transition.animateFloat({ tween(380, easing = WarpEasing) }, label = "turn") { s ->
+            when (s) { EnterExitState.PreEnter -> 1f; EnterExitState.Visible -> 0f; EnterExitState.PostExit -> -1f }
+        }
+        if (turn == null) content(entry) else Box(
+            Modifier.fillMaxSize().graphicsLayer {
+                val f = turn.value * Passage.way
+                if (f != 0f) {
+                    cameraDistance = 9f * density
+                    transformOrigin = TransformOrigin(if (f > 0) 0f else 1f, 0.5f)
+                    rotationY = -f * 26f
+                    translationX = f * size.width * 0.5f
+                }
+            },
+        ) { content(entry) }
+    }
 
 /**
  * Forward: the new screen rises out of the depth while the old one passes by the viewer;

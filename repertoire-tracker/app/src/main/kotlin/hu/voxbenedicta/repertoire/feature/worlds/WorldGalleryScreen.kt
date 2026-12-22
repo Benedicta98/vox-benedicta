@@ -150,7 +150,7 @@ private fun WorldPanel(world: WorldStyle, focused: Boolean, active: Boolean, unl
                 if (!unlocked) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (dark) 0.35f else 0.2f)))
                 Column(
                     Modifier.align(Alignment.BottomStart).fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, colors.background.copy(alpha = 0.82f), colors.background.copy(alpha = 0.94f))))
+                        .background(Brush.verticalGradient(0f to Color.Transparent, (if (dark) 0.5f else 0.34f) to colors.background.copy(alpha = if (dark) 0.82f else 0.88f), 1f to colors.background.copy(alpha = 0.95f)))
                         .padding(start = 20.dp, end = 20.dp, top = 36.dp, bottom = 18.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {

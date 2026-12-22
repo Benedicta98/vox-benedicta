@@ -19,8 +19,9 @@ class Daylight(val hour: Float) {
 
     val dawn = near(6.2f, 2.4f)
     val dusk = near(18.6f, 2.8f)
-    val day = near(12.4f, 6.2f)
-    val night = (1f - maxOf(day, dawn, dusk)).coerceIn(0f, 1f)
+    /** The day stands high from morning until late afternoon; only its ends belong to dawn and dusk. */
+    val day = ((6.1f - abs(hour - 12.4f)) / 2.4f).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
+    val night = (1f - day - dawn - dusk).coerceIn(0f, 1f)
     /** Colour and strength of what falls through the windows. */
     val rgb: Int
     val power: Float

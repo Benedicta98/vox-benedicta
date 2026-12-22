@@ -406,10 +406,11 @@ private fun UniverseHero(
 private fun HeroHeader(navigator: Navigator, modifier: Modifier = Modifier) {
     val c = Rt.colors
     Row(modifier.padding(start = 20.dp, end = 12.dp, top = 14.dp), verticalAlignment = Alignment.Top) {
-        Column(Modifier.weight(1f)) {
+        // By day the pale page shows in the notch of the frame: the lettering keeps clear of it.
+        Column(Modifier.weight(1f).padding(start = if (c.isDark) 0.dp else 18.dp)) {
             // The sky behind it is always a night sky, by day too: the lettering is the bright metal.
             Text(stringResource(R.string.home_eyebrow).uppercase(), style = EyebrowStyle, color = Rt.world.dark.gold, maxLines = 1)
-            Text(stringResource(R.string.app_name_short), style = MonumentalStyle.copy(brush = Brush.linearGradient(Rt.world.metal)), maxLines = 1)
+            Text(stringResource(R.string.app_name_short), style = MonumentalStyle.copy(brush = Brush.linearGradient(if (c.isDark) Rt.world.metal else listOf(Rt.world.metal[0], Rt.world.metal[1], Rt.world.metal[0]))), maxLines = 1)
         }
         IconCircleButton(RtIcons.Constellation, stringResource(R.string.universe_explore), onClick = { navigator.universe() }, tint = c.gold, modifier = Modifier.testTag("home_explore"))
         Spacer(Modifier.width(8.dp))

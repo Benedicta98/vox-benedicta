@@ -35,6 +35,9 @@ import hu.voxbenedicta.repertoire.ui.cosmos.heroFlare
 import hu.voxbenedicta.repertoire.ui.theme.Cinzel
 import hu.voxbenedicta.repertoire.ui.theme.Rt
 import hu.voxbenedicta.repertoire.ui.theme.RtColors
+import hu.voxbenedicta.repertoire.ui.medalsInSpace
+import hu.voxbenedicta.repertoire.ui.space.rememberMedalTurn
+import hu.voxbenedicta.repertoire.ui.space.turnedBy
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -217,7 +220,9 @@ fun TrophyPedestal(achievement: Achievement, modifier: Modifier = Modifier, size
     val tint = rarityGlow(achievement.rarity, c, 0.2f)
     val clock = LocalCosmicClock.current
     val motion = LocalFx.current.motion
-    Box(modifier.size(size, size * 1.15f), contentAlignment = Alignment.Center) {
+    val turn = rememberMedalTurn()
+    val space = medalsInSpace()
+    Box(modifier.size(size, size * 1.15f).then(if (space) Modifier.turnedBy(turn) else Modifier), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(size, size * 1.15f)) {
             val w = this.size.width
             val h = this.size.height
@@ -252,7 +257,9 @@ fun TrophyPedestal(achievement: Achievement, modifier: Modifier = Modifier, size
         }
         val m = span(reveal, 0.25f, 0.85f)
         AchievementMedallion(
-            achievement, unlocked = true, size = size * 0.5f,
+            achievement, unlocked = true, size = size * (if (space) 0.58f else 0.5f),
+            // It rises spinning and slows down before the eyes; a finger can turn it on.
+            turn = { (1f - ease(m)) * -2.5f * TAU + turn.yaw.floatValue },
             modifier = Modifier.graphicsLayer {
                 alpha = m
                 scaleX = 0.6f + 0.4f * ease(m)
