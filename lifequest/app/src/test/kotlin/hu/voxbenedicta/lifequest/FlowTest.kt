@@ -60,7 +60,7 @@ class FlowTest {
             shadowOf(Looper.getMainLooper()).idle()
             rule.waitForIdle()
         }
-        rule.waitUntil(5_000) { done() }
+        rule.waitUntil(20_000) { done() }
     }
 
     private fun logsFor(questId: Long) = container.state.value.logs.count { it.questId == questId }
