@@ -18,14 +18,29 @@ COPY repertoire-tracker/core/domain/src/main /src/repertoire-tracker/core/domain
 COPY irz-platform/server/src/main ./src/main
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon --console=plain installDist && cp -r build/install/irz /irz
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:21-jre-alpine AS java
+
+# PostgreSQL's own image brings pg_dump and pg_restore of the right version, for the backups.
+FROM postgres:18-alpine AS app
 RUN addgroup -S -g 10001 irz && adduser -S -u 10001 -G irz -h /app irz && mkdir -p /data && chown irz:irz /data
+COPY --from=java /opt/java/openjdk /opt/java/openjdk
 COPY --from=server /irz /app
 COPY --from=web /web/dist /app/web
-ENV IRZ_WEB_DIR=/app/web IRZ_DATA_DIR=/data JAVA_OPTS="-XX:MaxRAMPercentage=65 -XX:+ExitOnOutOfMemoryError"
+ENV JAVA_HOME=/opt/java/openjdk PATH="/opt/java/openjdk/bin:$PATH" IRZ_WEB_DIR=/app/web IRZ_DATA_DIR=/data
+
+# One short run while building: what Java learns about the classes makes every later start twice as fast.
+FROM app AS warm
+COPY irz-platform/deploy/warm.sh /warm.sh
+USER postgres
+RUN sh /warm.sh
+
+FROM app
+COPY --from=warm /tmp/irz.jsa /app/irz.jsa
+ENV IRZ_OPTS="-XX:SharedArchiveFile=/app/irz.jsa" JAVA_OPTS="-XX:MaxRAMPercentage=65 -XX:+ExitOnOutOfMemoryError"
 USER irz
 VOLUME /data
 EXPOSE 8080
+STOPSIGNAL SIGTERM
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 CMD ["/app/bin/irz", "health"]
 ENTRYPOINT ["/app/bin/irz"]
 CMD ["serve"]

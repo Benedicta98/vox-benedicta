@@ -1,0 +1,62 @@
+// What must hold for the finished site: node --test tests/  (after npm run portal)
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { dayPath } from '../src/lib/dayPath.js';
+
+const out = fileURLToPath(new URL('../out', import.meta.url));
+const files = readdirSync(out, { recursive: true, withFileTypes: true })
+  .filter((f) => f.isFile())
+  .map((f) => join(f.parentPath, f.name));
+const pages = files.filter((f) => /^(hu|en)\b.*index\.html$/.test(relative(out, f)));
+const name = (f) => '/' + relative(out, f).replace(/index\.html$/, '');
+
+test('every page exists in both languages and says which one it is', () => {
+  const of = (lang) =>
+    pages
+      .map(name)
+      .filter((p) => p.startsWith(`/${lang}/`))
+      .map((p) => p.slice(3))
+      .sort();
+  assert.ok(of('hu').length >= 33);
+  assert.deepEqual(of('hu'), of('en'));
+  for (const f of pages) assert.match(readFileSync(f, 'utf8'), new RegExp(`<html[^>]* lang="${name(f).slice(1, 3)}"`), name(f));
+});
+
+test('no link and no picture leads nowhere', () => {
+  const lost = new Set();
+  for (const f of pages)
+    for (const [, raw] of readFileSync(f, 'utf8').matchAll(/(?:href|src)="(\/[^"/][^"]*)"/g)) {
+      const path = decodeURI(raw.replaceAll('&amp;', '&').split(/[?#]/)[0]);
+      if (/^\/(irz|api)(\/|$)/.test(path)) continue;
+      if (![path, `${path}/index.html`].some((p) => existsSync(join(out, p)) && !(p === path && p.endsWith('/')))) lost.add(`${name(f)} -> ${raw}`);
+    }
+  assert.deepEqual([...lost], []);
+});
+
+test('the sitemap lists real pages only', () => {
+  const urls = [...readFileSync(join(out, 'sitemap.xml'), 'utf8').matchAll(/<loc>https:\/\/[^/]+([^<]*)<\/loc>/g)].map((m) => m[1]);
+  assert.ok(urls.length >= 60);
+  for (const u of urls) assert.ok(existsSync(join(out, u, 'index.html')), u);
+});
+
+test('the former host is not mentioned anywhere', () => {
+  for (const f of files.filter((x) => /\.(html|js|css|json|txt|xml|svg|webmanifest)$/.test(x)))
+    assert.doesNotMatch(readFileSync(f, 'utf8'), /chatgpt|openai\.com/i, relative(out, f));
+});
+
+test('the learning platform is inside, under its own address', () => {
+  const page = readFileSync(join(out, 'irz/index.html'), 'utf8');
+  for (const [, src] of page.matchAll(/(?:href|src)="(\/[^"]+)"/g)) assert.match(src, /^\/irz\//);
+});
+
+test('the path of the day fits into the time', () => {
+  for (const time of [10, 25, 45])
+    for (const strength of [1, 2, 3]) {
+      const steps = dayPath(time, strength, []);
+      assert.ok(steps.length > 0);
+      assert.ok(steps.reduce((n, s) => n + s.minutes, 0) <= time, `${time} ${strength}`);
+    }
+});

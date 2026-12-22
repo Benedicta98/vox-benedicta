@@ -46,7 +46,7 @@ object Passwords {
     }
 
     /** Spends the same time when there is no such account, so that the answer tells nothing. */
-    private val decoy = hash("no such account")
+    private val decoy = "\$argon2id\$v=19\$m=$MEMORY_KB,t=$ROUNDS,p=1\$${b64.encodeToString(ByteArray(16))}\$${b64.encodeToString(ByteArray(32))}"
     fun pretend(password: String) { verify(password, decoy) }
 
     /** Length is what counts; the few hundred most guessed words are refused, and so is one's own name. */

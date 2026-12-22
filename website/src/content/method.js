@@ -39,8 +39,14 @@ const method = [
         [
           ['Választunk egy művet.', 'Olyat, amelyre a tanítvány kíváncsi, és amelyben a következő időszak feladatai is benne vannak.'],
           ['Megkeressük a vázát.', 'A darabot visszabontjuk arra, ami összetartja: a basszusra, a harmóniákra, a dallam gerincére.'],
-          ['Rétegenként visszaépítjük.', 'Minden szint a teljes mű egy-egy játszható alakja, az akkordváztól az eredeti kottáig. A szintek számát a mű és a tanítvány dönti el.'],
-          ['Közben mind a négy irányban dolgozunk.', 'A nehéz helyekből gyakorlat lesz, a harmóniákból rögtönzés és saját zene, a formából hallási feladat.'],
+          [
+            'Rétegenként visszaépítjük.',
+            'Minden szint a teljes mű egy-egy játszható alakja, az akkordváztól az eredeti kottáig. A szintek számát a mű és a tanítvány dönti el.',
+          ],
+          [
+            'Közben mind a négy irányban dolgozunk.',
+            'A nehéz helyekből gyakorlat lesz, a harmóniákból rögtönzés és saját zene, a formából hallási feladat.',
+          ],
           ['Továbbvisszük, amit találtunk.', 'Egy zárlat, egy szekvencia vagy egy kísérőfigura a következő műben már ismerősként köszön vissza.'],
         ],
         'Az egyszerűbb szint ugyanaz a mű, kevesebb hanggal. A szintek között bármikor szabad előre és visszafelé is lépni: kötelező sorrend nincs, és lezárt szint sincs. Aki már az eredetit játssza, az is visszatérhet a vázhoz, ha a memóriáját szeretné megerősíteni, vagy tisztábban akarja hallani, mi történik.',
@@ -52,8 +58,14 @@ const method = [
         [
           ['We choose a piece.', 'One the student is curious about, and one that contains the tasks of the period ahead.'],
           ['We look for its frame.', 'The piece is reduced to what holds it together: the bass, the harmonies, the backbone of the melody.'],
-          ['We build it up again, layer by layer.', 'Every level is a playable form of the whole piece, from the chordal frame to the original score. The piece and the student decide how many levels there are.'],
-          ['Meanwhile we work in all four directions.', 'Difficult passages become exercises, harmonies become improvisations and new music, form becomes a listening task.'],
+          [
+            'We build it up again, layer by layer.',
+            'Every level is a playable form of the whole piece, from the chordal frame to the original score. The piece and the student decide how many levels there are.',
+          ],
+          [
+            'Meanwhile we work in all four directions.',
+            'Difficult passages become exercises, harmonies become improvisations and new music, form becomes a listening task.',
+          ],
           ['We take along what we have found.', 'A cadence, a sequence or an accompanying figure returns as an acquaintance in the next piece.'],
         ],
         'A simpler level is the same piece with fewer notes. You may move between levels at any time, forwards or backwards: there is no fixed order and no locked level. Even someone who already plays the original can go back to the frame to strengthen their memory or to hear more clearly what is happening.',
@@ -72,20 +84,44 @@ const method = [
     body: {
       hu: [
         [
-          ['Hangszeres előadás és technika', 'Hogyan szólaljon meg? Ide tartozik az ujjrend és a pedálozás, az artikuláció, a regisztrálás, a tempó és a formálás. A technikai feladat a mű egy adott helyéből születik, és oda is tér vissza.'],
-          ['Zeneszerzés, harmonizálás, ellenpont', 'Hogyan készült? Megkeressük, milyen döntések vannak a hangok mögött, aztán mi is döntünk: más harmóniát teszünk a dallam alá, új szólamot írunk, befejezünk egy félbehagyott gondolatot.'],
-          ['Improvizáció és kreatív alkalmazás', 'Mit tudok kezdeni vele? A mű akkordmenetéből, motívumából vagy figurájából rögtönzés, átmenet, előjáték lesz. Ami a kottában kész, az a kéz alatt újra anyaggá válik.'],
-          ['Hallásfejlesztés és zenei elemzés', 'Mit hallok benne? Funkciókat, zárlatokat, belépő szólamokat, formai határokat keresünk füllel, a saját darabunkban, és csak utána a kottában.'],
+          [
+            'Hangszeres előadás és technika',
+            'Hogyan szólaljon meg? Ide tartozik az ujjrend és a pedálozás, az artikuláció, a regisztrálás, a tempó és a formálás. A technikai feladat a mű egy adott helyéből születik, és oda is tér vissza.',
+          ],
+          [
+            'Zeneszerzés, harmonizálás, ellenpont',
+            'Hogyan készült? Megkeressük, milyen döntések vannak a hangok mögött, aztán mi is döntünk: más harmóniát teszünk a dallam alá, új szólamot írunk, befejezünk egy félbehagyott gondolatot.',
+          ],
+          [
+            'Improvizáció és kreatív alkalmazás',
+            'Mit tudok kezdeni vele? A mű akkordmenetéből, motívumából vagy figurájából rögtönzés, átmenet, előjáték lesz. Ami a kottában kész, az a kéz alatt újra anyaggá válik.',
+          ],
+          [
+            'Hallásfejlesztés és zenei elemzés',
+            'Mit hallok benne? Funkciókat, zárlatokat, belépő szólamokat, formai határokat keresünk füllel, a saját darabunkban, és csak utána a kottában.',
+          ],
         ],
         'Vegyünk egyetlen zárlatot. Eljátszom, és keresem hozzá a jó ujjrendet. Megértem, melyik hang feszül meg benne, és hová oldódik. Átteszem más hangnembe, leírom másképp. Rögtönzök egy négyütemes gondolatot, amely ugyanígy ér véget. Végül egy másik műben, hallás után, felismerem. Ugyanaz a néhány hang négyszer tanított valamit, és negyedszerre már az enyém.',
         'A négy nézőpont aránya művenként és időszakonként változik. Van hét, amikor egy fellépés miatt a játék kerül előre, és van, amikor a rögtönzés viszi az órát. Egyensúlyra hosszabb távon törekszem; egy-egy napon elég egyetlen jó kérdés.',
       ],
       en: [
         [
-          ['Performance and technique', 'How should it sound? Fingering and pedalling, articulation, registration, tempo and shaping belong here. The technical task is born from one place in the piece, and it returns there.'],
-          ['Composition, harmonisation, counterpoint', 'How is it made? We look for the decisions behind the notes, and then we decide too: we put another harmony under the melody, write a new voice, finish a thought that was left open.'],
-          ['Improvisation and creative use', 'What can I do with it? The chord progression, a motif or a figure of the piece turns into an improvisation, a transition, a prelude. What is finished on the page becomes raw material again under the hands.'],
-          ['Aural skills and musical analysis', 'What do I hear in it? We search by ear for functions, cadences, entering voices and formal boundaries, in the piece we are playing, and only then in the score.'],
+          [
+            'Performance and technique',
+            'How should it sound? Fingering and pedalling, articulation, registration, tempo and shaping belong here. The technical task is born from one place in the piece, and it returns there.',
+          ],
+          [
+            'Composition, harmonisation, counterpoint',
+            'How is it made? We look for the decisions behind the notes, and then we decide too: we put another harmony under the melody, write a new voice, finish a thought that was left open.',
+          ],
+          [
+            'Improvisation and creative use',
+            'What can I do with it? The chord progression, a motif or a figure of the piece turns into an improvisation, a transition, a prelude. What is finished on the page becomes raw material again under the hands.',
+          ],
+          [
+            'Aural skills and musical analysis',
+            'What do I hear in it? We search by ear for functions, cadences, entering voices and formal boundaries, in the piece we are playing, and only then in the score.',
+          ],
         ],
         'Take a single cadence. I play it and look for a good fingering. I understand which note creates the tension and where it resolves. I move it to another key and write it differently. I improvise a four-bar idea that ends in the same way. In the end I recognise it by ear in another piece. The same few notes have taught me something four times, and by the fourth they are mine.',
         'The balance of the four perspectives changes from piece to piece and from one period to the next. In some weeks a performance puts playing first; in others improvisation carries the lesson. I aim for balance over the longer term. On any given day, one good question is enough.',

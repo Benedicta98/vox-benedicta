@@ -19,7 +19,8 @@ import kotlin.io.path.exists
  * parts, because the store takes 25 MB at a time; a value is whole once its last part is there.
  */
 class SiteStore(private val url: String, private val key: String) {
-    private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).build()
+    /** Made at first use: loading the certificates would hold up a small server's start by seconds. */
+    private val client by lazy { HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).build() }
 
     private fun request(name: String, part: Int? = null) = HttpRequest.newBuilder(URI(url + "/" + name + (part?.let { "/$it" } ?: ""))).header("X-IRZ-Link", key).timeout(Duration.ofMinutes(3))
 

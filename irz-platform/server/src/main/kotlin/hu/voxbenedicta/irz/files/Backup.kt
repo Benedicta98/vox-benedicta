@@ -35,7 +35,7 @@ class Backup(private val config: Config, private val store: SiteStore) {
         } finally { Files.deleteIfExists(file) }
     }
 
-    fun list(): List<String> = store.list("backup").sorted()
+    fun list(): List<String> = store.list("backup").filter { it.endsWith(".dump") && !it.startsWith("restored-") }.sorted()
 
     fun fetch(name: String, to: Path) { require(store.get("backup/$name", to)) { "No such backup: $name" } }
 
@@ -50,12 +50,26 @@ class Backup(private val config: Config, private val store: SiteStore) {
         } finally { Files.deleteIfExists(file) }
     }
 
+    /**
+     * For a host without a shell: IRZ_RESTORE names the copy, and the next start puts it back.
+     * Once only, however often the server starts afterwards; "irz-2026-12-20.dump#2" asks for the same copy again.
+     */
+    fun restoreOnce(asked: String) {
+        val mark = "backup/restored-${asked.replace('#', '-')}"
+        if (store.has(mark)) return
+        restore(asked.substringBefore('#'))
+        val file = Files.createTempFile("irz", ".mark")
+        try { Files.writeString(file, LocalDate.now(ZoneOffset.UTC).toString()); store.put(mark, file) } finally { Files.deleteIfExists(file) }
+        log.info("{} is back; IRZ_RESTORE can be removed", asked)
+    }
+
     private val url = URI(config.dbUrl.removePrefix("jdbc:"))
     private fun pg(vararg command: String) {
         val p = ProcessBuilder(command[0], *command.drop(2).toTypedArray()).redirectErrorStream(true)
         val asked = url.query.orEmpty().split('&').filter { '=' in it }.associate { it.substringBefore('=') to it.substringAfter('=') }
         p.environment() += mapOf("PGHOST" to url.host, "PGPORT" to (if (url.port > 0) url.port else 5432).toString(), "PGDATABASE" to url.path.trimStart('/'), "PGUSER" to config.dbUser, "PGPASSWORD" to config.dbPassword, "PGOPTIONS" to command[1])
         asked["sslmode"]?.let { p.environment()["PGSSLMODE"] = it }
+        asked["channelBinding"]?.let { p.environment()["PGCHANNELBINDING"] = it }
         val run = p.start()
         val said = run.inputStream.bufferedReader().readText()
         if (!run.waitFor(10, TimeUnit.MINUTES)) { run.destroyForcibly(); error("${command[0]} did not finish") }

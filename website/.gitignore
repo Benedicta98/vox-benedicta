@@ -5,3 +5,5 @@ dist
 .wrangler
 .dev.vars
 next-env.d.ts
+.portal-secrets
+.wrangler-photos.json

@@ -1,5 +1,7 @@
 # Telepítés és üzemeltetés
 
+> Az ingyenes változat, amelyben az IRZ a honlap részeként, a `/irz/` cím alatt fut: [`website/README.md`](../../website/README.md). Ez a leírás a saját szerveren való, teljes méretű telepítésről szól.
+
 ## Mire van szükség
 
 1. **Egy kis szerver (VPS)**: 2 processzormag, 2 GB memória, 40 GB tárhely, Ubuntu vagy Debian. Az első néhány tucat tanulónak ez elég. Európai adatközpontot válassz.
@@ -74,6 +76,16 @@ A mentésben személyes adat van, a másolatot titkosított lemezen tartsd. A vi
 | `IRZ_LEARNER_QUOTA_MB` | Egy tanuló összes fájlja | 2048 |
 | `IRZ_AI_…` | Lásd lent | kikapcsolva |
 
+A honlappal közös üzemhez, Docker Compose nélkül:
+
+| Változó | Jelentés | Alap |
+|---|---|---|
+| `IRZ_LINK_KEY` | A honlappal közös kulcs; ha ki van töltve, a szerver másnak nem válaszol | üres |
+| `IRZ_STORE_URL` | A honlap tára; ide kerülnek a fájlok és a napi mentések | üres, a saját lemezre ment |
+| `IRZ_BACKUP_KEEP` | Hány napig maradjon meg egy mentés a tárban | 14 |
+| `IRZ_RESTORE` | Egy mentés neve; a következő induláskor egyszer visszateszi | üres |
+| `IRZ_DB_POOL` | Egyszerre nyitott adatbázis-kapcsolatok | 10 |
+
 ### Mesterséges intelligencia bekapcsolása
 
 Elhagyható. Nélküle a feladatvázlatokat beépített szabályok készítik.
@@ -102,4 +114,4 @@ Az árakat töltsd ki, mert ebből számolja a szerver, mikor fogy el a havi ker
 
 ## Más elhelyezés
 
-Bármely szolgáltatónál fut, amely Docker-képet, PostgreSQL-adatbázist (a próbák 18-as változattal futottak) és **tartós lemezt** ad. A képet a tároló gyökeréből kell építeni (`docker build -f irz-platform/deploy/Dockerfile .`), a lemezt a `/data` útvonalra kell csatolni. Beállítandó: `IRZ_PUBLIC_URL`, `IRZ_DB_URL` (`jdbc:postgresql://…`), `IRZ_DB_USER`, `IRZ_DB_PASSWORD`, fordított proxy mögött `IRZ_TRUST_PROXY=true`. Az adatbázis-felhasználónak tudnia kell szerepkört létrehozni (`CREATEROLE`), vagy az `irz_app` szerepkört előre létre kell hozni és neki odaadni.
+Bármely szolgáltatónál fut, amely Docker-képet, PostgreSQL-adatbázist (a próbák 18-as változattal futottak) és **tartós lemezt** ad. A képet a tároló gyökeréből kell építeni (`docker build -f irz-platform/deploy/Dockerfile .`), a lemezt a `/data` útvonalra kell csatolni. Beállítandó: `IRZ_PUBLIC_URL`, `IRZ_DB_URL` (`jdbc:postgresql://…`), `IRZ_DB_USER`, `IRZ_DB_PASSWORD` (vagy egyben, `postgresql://felhasználó:jelszó@gép/név` alakban), fordított proxy mögött `IRZ_TRUST_PROXY=true`. Az adatbázis-felhasználónak tudnia kell szerepkört létrehozni (`CREATEROLE`), vagy az `irz_app` szerepkört előre létre kell hozni és neki odaadni.

@@ -1,0 +1,43 @@
+# The learning platform's server on Render's free plan. The website and the gateway in front of it are on
+# Cloudflare Pages (website/), the database is at Neon. How they come together: website/README.md
+services:
+  - type: web
+    name: irz-platform
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./irz-platform/deploy/Dockerfile
+    dockerContext: .
+    # The Android apps and the website live in the same repository; changing them is no reason to build this.
+    buildFilter:
+      paths:
+        - irz-platform/server/**
+        - irz-platform/web/**
+        - irz-platform/deploy/**
+        - repertoire-tracker/core/domain/**
+    envVars:
+      - key: IRZ_PUBLIC_URL
+        value: https://benedekkis.pages.dev/irz
+      - key: IRZ_STORE_URL
+        value: https://benedekkis.pages.dev/api/store
+      # What is given by hand and never written into the repository.
+      - key: IRZ_DB_URL
+        sync: false
+      - key: IRZ_LINK_KEY
+        sync: false
+      - key: IRZ_SETUP_CODE
+        generateValue: true
+      - key: IRZ_CONTROLLER_NAME
+        sync: false
+      - key: IRZ_CONTROLLER_CONTACT
+        sync: false
+      # The storage behind the files holds 1 GB in all.
+      - key: IRZ_MAX_UPLOAD_MB
+        value: "25"
+      - key: IRZ_LEARNER_QUOTA_MB
+        value: "60"
+      - key: IRZ_DB_POOL
+        value: "4"
+      # A tenth of a processor and 512 MB: only the quick compiler, half of the memory for Java's heap.
+      - key: JAVA_OPTS
+        value: -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k -XX:MaxRAMPercentage=50 -XX:+ExitOnOutOfMemoryError

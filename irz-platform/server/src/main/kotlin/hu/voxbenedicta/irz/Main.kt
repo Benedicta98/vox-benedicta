@@ -23,7 +23,7 @@ private val log = LoggerFactory.getLogger("irz")
 fun main(args: Array<String>) {
     val config = Config.fromEnv()
     when (val what = args.firstOrNull() ?: "serve") {
-        "serve" -> serve(config, open(config)).start(wait = true)
+        "serve" -> { if (config.restore.isNotEmpty()) stored(config).restoreOnce(config.restore); serve(config, open(config)).start(wait = true) }
         "reset-link" -> open(config).use { db ->
             val s = Services(config, db)
             val id = s.accounts.userIdByEmail(args.getOrNull(1).orEmpty()) ?: run { println("No such address."); exitProcess(1) }
