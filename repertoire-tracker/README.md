@@ -51,7 +51,7 @@ koncepció: [docs/IRZ_6.0.md](docs/IRZ_6.0.md).
 ## Telepítés
 
 A telepíthető APK: [`dist/RepertoireTracker-6.1.0.apk`](dist/RepertoireTracker-6.1.0.apk)
-(Android 8.0+, kb. 4,0 MB). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen
+(Android 8.0+, kb. 4,1 MB). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen
 forrásból” történő telepítést. Regisztráció és fizetős szolgáltatás nem kell.
 Az 1.0–6.0 bármelyike fölé telepítve frissítésként települ: az adatbázis biztonságos migrációval
 (1 → 2 → 3 → 4 → 5) megőrzi az összes művet, előzményt, időt, naplót, XP-t és trófeát. A 6.0-s
@@ -557,7 +557,7 @@ repertoire-tracker/
   sémaellenőrzése átmegy), mentés v3 és a régi mentések betöltése, IMSLP-kliens (rate limit,
   gyorsítótár, hibaállapotok hamis hálózattal), DiscoveryRepository (repertoárba vétel IMSLP-
   linkkel, kizárás), valamint a 2.0 repository-k.
-- **app** (289 teszt): UI-folyamatok, a Zenei felfedezés végpontok közötti tesztje a valódi
+- **app** (326 teszt): UI-folyamatok, a Zenei felfedezés végpontok közötti tesztje a valódi
   motorral (hálózat nélkül), világkontraszt-teszt, és képernyőkép-tesztek minden 3.0-s
   képernyőre (univerzum, kártyák, gyűjtemény, világok, jutalomszakaszok, Flow, gyakorlás,
   felfedezés, beállítások…) sötét és világos módban, több világban, angolul és magyarul
@@ -580,7 +580,7 @@ repertoire-tracker/
   hallásgyakorlat, a csomagformátum és egy 300 műves repertoár sebessége; adatrétegben a 4 → 5 migráció, az
   importálás és a teljes mentés; a valódi activityben (`v6/`) a mű világa, a szintváltás ugyanannál az
   ütemnél, a hallásgyakorlat, a megosztás más appból, a szál, a projektek és a meghívások. Részletek:
-  [docs/QA_6.0.md](docs/QA_6.0.md). Képek rögzítése: `./gradlew :app:recordRoborazziDebug`;
+  [docs/QA_6.0.md](docs/QA_6.0.md); 6.1 (3D): [docs/QA_6.1.md](docs/QA_6.1.md). Képek rögzítése: `./gradlew :app:recordRoborazziDebug`;
   képkockasorok és videók: [docs/EFFECTS_5.0.md](docs/EFFECTS_5.0.md#6-tesztek-és-videók).
 
 ## Build

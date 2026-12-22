@@ -7,7 +7,17 @@ A 6.1 tárgya a látvány: [WORLDS_6.1.md](WORLDS_6.1.md). Adatmodell, migráci�
 
 ## Ellenőrzési alap
 
-@TABLE@
+| Ellenőrzés | Eredmény |
+|---|---|
+| Domain egységtesztek | 169 / 169 zöld |
+| Adatréteg (Robolectric) | 64 / 64 zöld |
+| App: UI-, folyamat-, motor- és képernyőkép-tesztek | 326 / 326 zöld egy teljes futásban. Utána két világ (erdő, kézirat) kapott még fákat és könyvtornyokat az oldalára; ezek után a 6.1-es csomag 37 tesztje, majd a sétálható sáv szűkítése után a világokat érintő 21 teszt futott újra, mind zöld |
+| 3D-motor (`SpaceEngineTest`) | vetítés, takarás, sorrend, fények, napszak, kamera, falak, a világok minden lapja |
+| Galaxis (`GalaxyTest`) | az ujj alatti pont döntve is a helyén marad; a biztosabb mű magasabban áll |
+| Érmek (`MedalTest`, `RelicTest`) | hét forma minden oldalról zárt; a kézbe vett érem fordul és megáll |
+| Séta (`WalkTest`) | körülnézés, lépés, napszak, elrejtett gombok; kikapcsolt 3D mellett magyarázat |
+| Egy világ felépítése | 15–59 ms háttérszálon (felhőgépen mérve) |
+| Egy kép kiszámítása | 0,3–1,0 ms, 3 500–19 200 csúcspont (felhőgépen, rajzolás nélkül) |
 
 ## Amit csak telefon mutathat meg
 

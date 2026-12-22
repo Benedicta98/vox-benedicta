@@ -25,7 +25,7 @@ internal class ManuscriptSpace(kit: SpaceKit) : Space(kit) {
     /** The bow of the open pages: high beside the gutter, sinking to the edges. */
     private fun page(x: Float): Float { val a = kotlin.math.abs(x); return 0.42f * sin((a / 5.2f).coerceIn(0f, 1f) * PI_F) * (1f - 0.35f * a / 5.2f) - 0.32f * (1f - (a / 0.35f).coerceIn(0f, 1f)) }
 
-    override val area = floatArrayOf(-1.2f, 1.2f, -1.6f, 17f)
+    override val area = floatArrayOf(-0.6f, 0.6f, -1.6f, 17f)
     override val seam get() = -1.6f
 
     override fun memoryAt(a: Float, b: Float, c: Float, o: FloatArray) { o[0] = (a - 0.5f) * 6f; o[1] = 5.5f + b * 5f; o[2] = 10f + c * 9f }
