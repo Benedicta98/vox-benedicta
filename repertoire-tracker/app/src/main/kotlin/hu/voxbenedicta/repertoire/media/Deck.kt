@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
+import android.media.PlaybackParams
 import android.view.Surface
 import hu.voxbenedicta.repertoire.domain.irz.score.MidiWriter
 import hu.voxbenedicta.repertoire.domain.irz.score.PlaybackOptions
@@ -113,8 +114,8 @@ class Deck(private val context: Context, private val scope: CoroutineScope) {
         val ok = runCatching {
             _state.value.loop?.let { l -> if (p.currentPosition < l.first - 200 || p.currentPosition >= l.last) p.seekTo(l.first.toInt()) }
             p.start()
-            if (timeline == null && _state.value.speed != 1f) p.playbackParams = p.playbackParams.setSpeed(_state.value.speed)
         }.isSuccess
+        if (timeline == null) applySpeed(p, _state.value.speed)
         _state.value = _state.value.copy(playing = ok, failed = !ok)
         ticker?.cancel()
         ticker = scope.launch(Dispatchers.Main) {
@@ -175,7 +176,13 @@ class Deck(private val context: Context, private val scope: CoroutineScope) {
     /** Recordings only: a score is played again at its new tempo instead. */
     fun setSpeed(speed: Float) {
         _state.value = _state.value.copy(speed = speed)
-        if (timeline == null && _state.value.playing) runCatching { player?.let { it.playbackParams = it.playbackParams.setSpeed(speed) } }
+        if (timeline == null && _state.value.playing) player?.let { applySpeed(it, speed) }
+    }
+
+    /** The player keeps its own tempo through a pause, so going back to full tempo has to be said too. */
+    private fun applySpeed(p: MediaPlayer, speed: Float) {
+        val now = runCatching { p.playbackParams.speed }.getOrDefault(1f)
+        if (now != speed) runCatching { p.playbackParams = PlaybackParams().setPitch(1f).setSpeed(speed) }
     }
 
     /** Stops and lets go of the file. */

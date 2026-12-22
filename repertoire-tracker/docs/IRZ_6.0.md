@@ -179,3 +179,29 @@ Minden réteg végén fordul, tesztelt és használható az app.
 - **Lejátszás:** a kottából az app maga állít elő MIDI-t, így a tempó és az ismételt szakasz szabadon változik.
 - **Fájlok:** az app privát tárhelyén, tartalom szerinti névvel; a mentés külön, teljes archívumba (ZIP) is kérhető.
 - **Engedély:** csak a mikrofon, és csak akkor, amikor felvételt indítasz.
+
+---
+
+## 8. Ami a 6.0.0-ban megvalósult
+
+| Kérés | Hol él az appban | Forrás |
+|---|---|---|
+| Egy mű – négy nézőpont | a mű világa: *A mű · Játszom · Megírom · Rögtönzöm · Hallom* | `feature/work/WorkWorldScreen` |
+| Interaktív tudásuniverzum | egy felületen: kották, szintek, redukciók, modellek, feladatok, felvételek, útmutatók, gondolatok, fejlődéstérkép | `WorkWorldScreen`, `WorkspaceScreen` |
+| Progresszív rekonstrukció | szabad számú szint, saját kottával; váltás ugyanannál az ütemnél; saját szakaszok | `domain/irz/Places`, `WorkspaceScreen` |
+| Többdimenziós fejlődés | kilenc dimenzió × három forrás, műre, szakaszra, szintre | `domain/irz/Development` |
+| Zenei tudáshálózat | atlasz (térkép és lista), gondolat-lap, motívumkeresés, származás | `feature/atlas`, `domain/irz/KnowledgeNet` |
+| Adaptív gyakorlás | Mai szál (a tervben: „fonal”) | `domain/irz/Weaver`, `feature/weave` |
+| Gamifikáció nyomás nélkül | egyszeri növekedési XP, rejtett díjak, meghívások, fényívek | `domain/irz/Rewards`, `feature/journey` |
+| Vizuális univerzum | rétegzett csillagkép, nézőpontonként más jelenet, művek közti fényívek | `WorkConstellation`, `ui/irz/RealmScenes`, `UniverseView` |
+| Multimédiás munkakörnyezet | PDF, MusicXML/MXL, MIDI, hang, videó, kép, szöveg, hivatkozás; megosztás más appból | `media`, `feature/work`, `data/irz/IrzImporter` |
+| Művészi projektek | hét projektfajta, lépések, több projekt egy haladással | `feature/projects` |
+| Szolgáltatófüggetlenség | nyílt csomag és másolható kérés | [IRZ_PACKAGE.md](IRZ_PACKAGE.md) |
+
+### Tudatos határok
+
+- **Az app nem hallgatja és nem pontozza a játékot.** A felvétel visszahallgatható, az értékelés a zenészé. Az automatikus
+  hangfelismerés többszólamú orgonajátéknál megbízhatatlan volna, és hamis pontosságot sugallna.
+- **Az akkordkérdéshez akkordjelnek kell lennie a kottában.** Az app nem talál ki harmóniát.
+- **PDF-ben és hangfelvételben** a zenei helyet a zenész egy-egy ütemjelölővel köti meg; a köztes hely becsült, és ez látszik.
+- **AI-rendszerrel az app nem beszél közvetlenül**: a kérést te viszed el, a választ te hozod vissza.

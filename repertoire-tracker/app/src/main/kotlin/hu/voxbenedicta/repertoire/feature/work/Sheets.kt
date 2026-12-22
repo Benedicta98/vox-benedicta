@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -76,7 +77,7 @@ import hu.voxbenedicta.repertoire.domain.irz.Perspective
 import hu.voxbenedicta.repertoire.domain.irz.Stage
 import hu.voxbenedicta.repertoire.domain.irz.WorkLevel
 import hu.voxbenedicta.repertoire.domain.irz.WorkSection
-import hu.voxbenedicta.repertoire.media.TakeRecorder
+import hu.voxbenedicta.repertoire.media.TakeSource
 import hu.voxbenedicta.repertoire.ui.components.EyebrowLine
 import hu.voxbenedicta.repertoire.ui.components.GhostButton
 import hu.voxbenedicta.repertoire.ui.components.GlowButton
@@ -327,7 +328,7 @@ fun AfterSheet(work: WorkScope, kind: ActivityKind, bars: IntRange?, minutes: In
 // ---- recording ------------------------------------------------------------------------------
 
 /** A take being recorded. Shared by the recording sheet and the desk, where the score stays in view. */
-class TakeState internal constructor(private val container: hu.voxbenedicta.repertoire.AppContainer, private val recorder: TakeRecorder, internal val ask: () -> Unit, internal val granted: () -> Boolean) {
+class TakeState internal constructor(private val container: hu.voxbenedicta.repertoire.AppContainer, private val recorder: TakeSource, internal val ask: () -> Unit, internal val granted: () -> Boolean) {
     var running by mutableStateOf(false)
         private set
     var elapsed by mutableLongStateOf(0L)
@@ -340,11 +341,14 @@ class TakeState internal constructor(private val container: hu.voxbenedicta.repe
         internal set
     private var startedAt = 0L
 
+    /** Where a finished take goes that nobody saved or threw away. */
+    internal var rescue: (java.io.File) -> Unit = { it.delete() }
+
     fun toggle() { if (running) stop() else if (granted()) start() else ask() }
 
     internal fun start() {
         problem = null
-        drop()
+        putAside()
         container.deck.stop()
         running = recorder.start(container.materials.recordingFile())
         if (running) { startedAt = container.time.elapsed(); elapsed = 0 } else problem = R.string.record_failed
@@ -363,19 +367,41 @@ class TakeState internal constructor(private val container: hu.voxbenedicta.repe
     /** Hands the file over for keeping. */
     fun keep(): java.io.File? = take.also { take = null }
 
+    /** Thrown away because the musician said so. */
     fun drop() { take?.delete(); take = null }
 
-    internal fun leave() { recorder.cancel(); drop() }
+    /** Closed without a decision: music that cannot be played again is kept, a touch on the button is not. */
+    fun putAside() {
+        val f = take ?: return
+        take = null
+        if (elapsed >= MIN_KEPT_MS) rescue(f) else f.delete()
+    }
+
+    internal fun leave() { stop(); putAside() }
+
+    private companion object { const val MIN_KEPT_MS = 2_000L }
+}
+
+/** Keeps a take that was left without a decision: with its work, or among the musician's own music. */
+internal suspend fun rescueTake(container: hu.voxbenedicta.repertoire.AppContainer, file: java.io.File, title: String, pieceId: Long?, levelId: Long?, own: CreationKind?) {
+    val stored = container.materials.adopt(file, "$title.m4a")
+    val id = container.irz.addMaterial(
+        Material(
+            pieceId = pieceId, levelId = levelId, role = MaterialRole.OWN_RECORDING, format = MaterialFormat.AUDIO, title = title,
+            fileName = stored.name, originalName = stored.originalName, sizeBytes = stored.size,
+        ),
+    )
+    if (pieceId == null) container.grow { it.saveCreation(Creation(kind = own ?: CreationKind.IMPROVISATION, title = title, materialId = id), emptyList()) }
 }
 
 @Composable
-fun rememberTake(): TakeState {
+fun rememberTake(work: WorkScope?, own: CreationKind? = null, levelId: Long? = null): TakeState {
     val container = LocalAppContainer.current
     val context = LocalContext.current
     val holder = remember { arrayOfNulls<TakeState>(1) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> holder[0]?.let { if (ok) it.start() else it.problem = R.string.record_denied } }
     val state = remember {
-        TakeState(container, TakeRecorder(context.applicationContext), { launcher.launch(Manifest.permission.RECORD_AUDIO) }) {
+        TakeState(container, container.takeSource(), { launcher.launch(Manifest.permission.RECORD_AUDIO) }) {
             ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         }.also { holder[0] = it }
     }
@@ -384,6 +410,14 @@ fun rememberTake(): TakeState {
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { state.stop() }
     val view = LocalView.current
     DisposableEffect(state.running) { view.keepScreenOn = state.running; onDispose { view.keepScreenOn = false } }
+    val name = stringResource(R.string.record_rescued, (work?.piece?.title ?: stringResource(R.string.role_own)) + " · " + formatDate(container.time.today().toEpochDay()))
+    val note = stringResource(R.string.record_rescued_note)
+    SideEffect {
+        state.rescue = { f ->
+            container.appScope.launch { rescueTake(container, f, name, work?.id, levelId, own) }
+            android.widget.Toast.makeText(context.applicationContext, note, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
     DisposableEffect(Unit) { onDispose { state.leave() } }
     return state
 }
@@ -392,7 +426,7 @@ fun rememberTake(): TakeState {
 @Composable
 fun RecordSheet(work: WorkScope?, onDismiss: () -> Unit, own: CreationKind? = null, levelId: Long? = null, ideaId: Long? = null, questKey: String? = null, onSaved: () -> Unit = {}) {
     val c = Rt.colors
-    val take = rememberTake()
+    val take = rememberTake(work, own, levelId)
     IrzSheet(stringResource(R.string.record_title), onDismiss, eyebrow = work?.piece?.title, text = stringResource(R.string.record_text)) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val tint = if (take.running) c.danger else c.gold
@@ -408,7 +442,10 @@ fun RecordSheet(work: WorkScope?, onDismiss: () -> Unit, own: CreationKind? = nu
             Text(formatClock(take.elapsed), style = NumeralStyle, color = c.textPrimary)
             take.problem?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium, color = c.danger, textAlign = TextAlign.Center) }
         }
-        if (take.take != null) KeepTake(work, take, own, levelId, ideaId, questKey) { onSaved(); onDismiss() }
+        if (take.take != null) {
+            KeepTake(work, take, own, levelId, ideaId, questKey) { onSaved(); onDismiss() }
+            GhostButton(stringResource(R.string.record_drop), { take.drop() }, Modifier.fillMaxWidth(), color = c.danger, compact = true)
+        }
     }
 }
 
@@ -542,7 +579,7 @@ fun KnowledgeSheet(work: WorkScope?, idea: Knowledge?, bars: IntRange?, onDismis
                 val out = container.grow { r ->
                     val known = existing
                     if (known != null) r.addLink(link!!).copy(id = known.id)
-                    else r.saveKnowledge(Knowledge(idea?.id ?: 0, t, label, short, text, idea?.createdAt ?: 0), link)
+                    else r.saveKnowledge(Knowledge(idea?.id ?: 0, t, label, short, text, idea?.createdAt ?: 0L), link)
                 }
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { onSaved(out.id) }
             }

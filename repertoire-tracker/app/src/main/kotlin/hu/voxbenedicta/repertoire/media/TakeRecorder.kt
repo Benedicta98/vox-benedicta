@@ -5,16 +5,25 @@ import android.media.MediaRecorder
 import android.os.Build
 import java.io.File
 
+/** What records a take. The microphone in the app; something quieter in the tests. */
+interface TakeSource {
+    /** False when nothing can be recorded now (microphone busy, or permission missing). */
+    fun start(file: File): Boolean
+
+    /** Loudness 0–1 since the last call, for the meter. */
+    fun level(): Float
+
+    /** The finished take, or null when nothing usable was recorded. */
+    fun stop(): File?
+}
+
 /** Records a take with the microphone (AAC, stays on the device). One take at a time. */
-class TakeRecorder(private val context: Context) {
+class TakeRecorder(private val context: Context) : TakeSource {
     private var recorder: MediaRecorder? = null
     private var target: File? = null
 
-    val active: Boolean get() = recorder != null
-
-    /** False when the microphone cannot be used now (busy, or permission missing). */
-    fun start(file: File): Boolean {
-        cancel()
+    override fun start(file: File): Boolean {
+        stop()?.delete()
         @Suppress("DEPRECATION")
         val r = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(context) else MediaRecorder()
         return try {
@@ -36,11 +45,9 @@ class TakeRecorder(private val context: Context) {
         }
     }
 
-    /** Loudness 0–1 since the last call, for the meter. */
-    fun level(): Float = runCatching { ((recorder?.maxAmplitude ?: 0) / 20_000f).coerceIn(0f, 1f) }.getOrDefault(0f)
+    override fun level(): Float = runCatching { ((recorder?.maxAmplitude ?: 0) / 20_000f).coerceIn(0f, 1f) }.getOrDefault(0f)
 
-    /** The finished take, or null when nothing usable was recorded. */
-    fun stop(): File? {
+    override fun stop(): File? {
         val r = recorder ?: return null
         val f = target
         recorder = null
@@ -51,6 +58,4 @@ class TakeRecorder(private val context: Context) {
         if (!ok) f?.delete()
         return f?.takeIf { ok && it.length() > 0 }
     }
-
-    fun cancel() { stop()?.delete() }
 }

@@ -157,7 +157,7 @@ fun WorkspaceScreen(pieceId: Long, args: DeskArgs, navigator: Navigator, onDone:
     var sheet by remember { mutableStateOf<DeskSheet?>(null) }
     var menu by remember { mutableStateOf(false) }
     val openedAt = rememberSaveable { container.time.elapsed() }
-    val take = rememberTake()
+    val take = rememberTake(work, if (args.kind?.perspective == Perspective.IMPROVISE) hu.voxbenedicta.repertoire.domain.irz.CreationKind.IMPROVISATION else null, material?.levelId)
     LaunchedEffect(take.take) { if (take.take != null) sheet = DeskSheet.KEEP }
 
     val view = LocalView.current
@@ -337,7 +337,7 @@ fun WorkspaceScreen(pieceId: Long, args: DeskArgs, navigator: Navigator, onDone:
         DeskSheet.DETAILS -> MaterialSheet(work, material) { sheet = null }
         DeskSheet.IMPORT -> ImportSheet(work, { sheet = null })
         DeskSheet.IDEA -> KnowledgeSheet(work, null, range ?: bar..bar, { sheet = null })
-        DeskSheet.KEEP -> IrzSheet(stringResource(R.string.record_title), { take.drop(); sheet = null }, eyebrow = work.piece.title) {
+        DeskSheet.KEEP -> IrzSheet(stringResource(R.string.record_title), { take.putAside(); sheet = null }, eyebrow = work.piece.title) {
             KeepTake(work, take, levelId = material.levelId, ideaId = args.knowledgeId, own = if (args.kind?.perspective == Perspective.IMPROVISE) hu.voxbenedicta.repertoire.domain.irz.CreationKind.IMPROVISATION else null) { sheet = null }
             GhostButton(stringResource(R.string.record_drop), { take.drop(); sheet = null }, Modifier.fillMaxWidth(), color = c.danger, compact = true)
         }

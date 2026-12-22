@@ -1977,6 +1977,8 @@
     <string name="incoming_no_work">Add the work to your repertoire first, then share this again.</string>
     <string name="universe_legend_tie">Ideas shared by two works</string>
     <string name="about_osmd">Scores are engraved by OpenSheetMusicDisplay (BSD 3-Clause, © PhonicScore), which is built into the app and works offline.</string>
+    <string name="record_rescued">%1$s (kept by itself)</string>
+    <string name="record_rescued_note">The take was not lost: it is among the recordings.</string>
     <plurals name="selection_count">
         <item quantity="one">%d bar selected</item>
         <item quantity="other">%d bars selected</item>

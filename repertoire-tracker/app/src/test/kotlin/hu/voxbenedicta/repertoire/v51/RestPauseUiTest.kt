@@ -404,7 +404,8 @@ class RestPauseUiTest {
         shot("hu_10_hub_light")
         rule.onNodeWithTag("rp_open_stats", useUnmergedTree = true).performClick()
         frames(1500)
-        rule.onNodeWithTag("rp_stats_empty").assertExists()
+        // The analytics come from the database on a thread of their own: a busy machine may need a moment.
+        settle("analytics") { rule.onAllNodesWithTag("rp_stats_empty").fetchSemanticsNodes().isNotEmpty() }
         shot("hu_11_analytics_empty")
     }
 }

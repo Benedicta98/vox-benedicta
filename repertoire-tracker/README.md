@@ -26,6 +26,8 @@ koncepció: [docs/IRZ_6.0.md](docs/IRZ_6.0.md).
 |---|---|---|---|
 | ![](docs/screenshots/v6/work.jpg) | ![](docs/screenshots/v6/realm_play.jpg) | ![](docs/screenshots/v6/desk.jpg) | ![](docs/screenshots/v6/atlas.jpg) |
 
+*(A munkaasztal képén a hangjegyrács látszik, mert a tesztkörnyezetben nincs WebView; telefonon a MusicXML valódi kottaképként jelenik meg.)*
+
 | Mai szál | Hallás után | Projektek | Univerzum |
 |---|---|---|---|
 | ![](docs/screenshots/v6/thread.jpg) | ![](docs/screenshots/v6/ear.jpg) | ![](docs/screenshots/v6/projects.jpg) | ![](docs/screenshots/v6/home.jpg) |
@@ -49,7 +51,7 @@ koncepció: [docs/IRZ_6.0.md](docs/IRZ_6.0.md).
 ## Telepítés
 
 A telepíthető APK: [`dist/RepertoireTracker-6.0.0.apk`](dist/RepertoireTracker-6.0.0.apk)
-(Android 8.0+, kb. 2,9 MB). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen
+(Android 8.0+, kb. 4,0 MB). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen
 forrásból” történő telepítést. Regisztráció és fizetős szolgáltatás nem kell.
 Az 1.0–5.1 bármelyike fölé telepítve frissítésként települ: az adatbázis biztonságos migrációval
 (1 → 2 → 3 → 4 → 5) megőrzi az összes művet, előzményt, időt, naplót, XP-t és trófeát. A 6.0-s
@@ -65,6 +67,9 @@ szerepel; az utóbbi a telefon grafikus motorjában történt összeomlást és 
 bezárást is rögzíti. A „Másolás” vagy a „Megosztás” gombbal ez elküldhető a fejlesztőnek.
 Semmi nem megy el magától, és a leírás nem tartalmaz repertoárt, jegyzetet vagy más
 személyes adatot.
+
+**A kották és felvételek a telefonon maradnak.** A telefon saját felhőmentése az adatbázist viszi, a
+fájlokat nem (azok túl nagyok lennének). Teljes mentés: Beállítások → Adatok → „Teljes mentés kottákkal” (ZIP).
 
 **Internet csak egy esetben kell:** ha a Zenei felfedezésben bekapcsolod az élő
 IMSLP-keresést és beírsz egy keresőkifejezést. Ilyenkor kizárólag a keresőkifejezés megy az
@@ -490,14 +495,19 @@ repertoire-tracker/
 │                 engage/: ajánlómotor, kitüntetések, jutalomösszegzés (ritkaság előtte/utána),
 │                 gyűjtemény és 7 világ feloldása; discovery/: katalógus-kodek, IMSLP-elemző,
 │                 nehézség-/átirat-/népszerűség-becslő, közkincs-szabályok, ízlésprofil, ajánló;
-│                 restpause/: Rest-Pause állapotgép, tervező és elemzés (5.1)
-├── core/data     Android library: Room (1 → 2 → 3 → 4 migráció), repository-k visszavonással,
+│                 restpause/: Rest-Pause állapotgép, tervező és elemzés (5.1);
+│                 irz/: szintek, zenei hely, kilenc dimenzió, tudásháló, mai szál, meghívások,
+│                 IRZ-csomag; irz/score: MusicXML/MXL/MIDI-olvasó, lejátszás, hallásgyakorlat (6.0)
+├── core/data     Android library: Room (1 → … → 5 migráció), repository-k visszavonással,
 │                 gyakorlási időmérő, beállítások, mentés/visszaállítás; discovery/: IMSLP-kliens
-│                 (rate limit, cache), DiscoveryRepository; restpause/: Rest-Pause motor és tár
+│                 (rate limit, cache), DiscoveryRepository; restpause/: Rest-Pause motor és tár;
+│                 irz/: IRZ-tár, anyagtár, importáló (6.0)
 ├── app           Jetpack Compose UI: ui/cosmos (világok, Fx, kozmikus óra, háttér, jelenetek,
 │                 ornamentika, RtIcons), ui/components, ui/universe, ui/cards, ui/discovery,
 │                 ui/celebration, képernyők, kézi DI (AppContainer); restpause/: időzítő-
 │                 szolgáltatás és jelzések; feature/restpause: csarnok, időzítő, elemzés;
+│                 feature/work: a mű világa és a munkaasztal; feature/atlas, weave, projects,
+│                 journey; media/: lejátszó, felvevő, kottapolc; assets/score: kottakép (6.0);
 │                 assets/catalog/works.json (a beépített katalógus)
 └── tools         strings/ (EN/HU szövegtábla), catalog/ (a katalógus reprodukálható építése)
 ```
@@ -506,6 +516,7 @@ repertoire-tracker/
   Room 2.8, Navigation Compose, kotlinx.serialization; compileSdk 36, minSdk 26.
 - Egy mű ütemállapotai tömör számsorként (`"0123…"`) tárolódnak, így több ezer ütemes
   repertoár is gyorsan töltődik és rajzolódik; az ütemtérkép csak a látható sorokat rajzolja.
+- Kottakép: OpenSheetMusicDisplay (BSD 3-Clause, `app/src/main/assets/score`), az appba csomagolva.
 - Betűtípusok: Manrope és Cinzel (SIL Open Font License, `app/src/main/assets/licenses`).
 
 ## Tesztek
@@ -514,7 +525,7 @@ repertoire-tracker/
 ./gradlew :core:domain:test :core:data:testDebugUnitTest :app:testDebugUnitTest
 ```
 
-- **domain** (130 teszt): haladásmotor, XP, szintgörbe, mérföldkövek, statisztika, becslés,
+- **domain** (169 teszt): haladásmotor, XP, szintgörbe, mérföldkövek, statisztika, becslés,
   interleaving, mentés/CSV, ajánlómotor és kitüntetések; 3.0: Mythic ritkaság, ritkaság
   előtte/utána és frissen megtanult ütemek a jutalomösszegzésben, világ-aliasok; IMSLP-elemzés
   valódi API-válaszokon, becslők, közkincs-határévek, ízlés-tanulás, ajánlópolcok
@@ -523,11 +534,11 @@ repertoire-tracker/
   nap után, visszatérési pontok, célok, rekordok, havi/éves összefoglaló, asszisztens
   (elakadás, törékeny ütemek, nehéz átmenetek, karbantartás, tempó, szokások – adathiány esetén
   hallgat).
-- **data** (50 Robolectric-teszt): **1 → 2 → 3 → 4 migráció** (régi adatok megmaradnak, a Room
+- **data** (64 Robolectric-teszt): **1 → 2 → 3 → 4 → 5 migráció** (régi adatok megmaradnak, a Room
   sémaellenőrzése átmegy), mentés v3 és a régi mentések betöltése, IMSLP-kliens (rate limit,
   gyorsítótár, hibaállapotok hamis hálózattal), DiscoveryRepository (repertoárba vétel IMSLP-
   linkkel, kizárás), valamint a 2.0 repository-k.
-- **app** (267 teszt): UI-folyamatok, a Zenei felfedezés végpontok közötti tesztje a valódi
+- **app** (289 teszt): UI-folyamatok, a Zenei felfedezés végpontok közötti tesztje a valódi
   motorral (hálózat nélkül), világkontraszt-teszt, és képernyőkép-tesztek minden 3.0-s
   képernyőre (univerzum, kártyák, gyűjtemény, világok, jutalomszakaszok, Flow, gyakorlás,
   felfedezés, beállítások…) sötét és világos módban, több világban, angolul és magyarul
@@ -545,7 +556,12 @@ repertoire-tracker/
   16-on S23 Ultra-méreten is; egy őrteszt pedig kizárja a `…At ?: 0` alakú Int-visszaesést.
   5.1 (Rest-Pause): 18 domain-, 8 motor- és 1 migrációs teszt, valamint 5 végponttól végpontig
   tartó teszt a valódi activityben (`v51/`): a teljes ciklus a Gyakorlás fültől a jutalomig,
-  kézi mód és „folytatás később”, elemzés két ciklus után, magyarul 130%-os betűvel, világos téma. Képek rögzítése: `./gradlew :app:recordRoborazziDebug`;
+  kézi mód és „folytatás később”, elemzés két ciklus után, magyarul 130%-os betűvel, világos téma.
+  6.0 (IRZ): domainben a kottaolvasók, a zenei hely, a kilenc dimenzió, a tudásháló, a mai szál, a
+  hallásgyakorlat, a csomagformátum és egy 300 műves repertoár sebessége; adatrétegben a 4 → 5 migráció, az
+  importálás és a teljes mentés; a valódi activityben (`v6/`) a mű világa, a szintváltás ugyanannál az
+  ütemnél, a hallásgyakorlat, a megosztás más appból, a szál, a projektek és a meghívások. Részletek:
+  [docs/QA_6.0.md](docs/QA_6.0.md). Képek rögzítése: `./gradlew :app:recordRoborazziDebug`;
   képkockasorok és videók: [docs/EFFECTS_5.0.md](docs/EFFECTS_5.0.md#6-tesztek-és-videók).
 
 ## Build

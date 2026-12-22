@@ -1977,6 +1977,8 @@
     <string name="incoming_no_work">Előbb add a művet a repertoárodhoz, aztán oszd meg ezt újra.</string>
     <string name="universe_legend_tie">Két mű közös gondolatai</string>
     <string name="about_osmd">A kottaképet az appba épített, offline működő OpenSheetMusicDisplay rajzolja (BSD 3-Clause, © PhonicScore).</string>
+    <string name="record_rescued">%1$s (magától megőrizve)</string>
+    <string name="record_rescued_note">A felvétel nem veszett el: ott van a felvételek között.</string>
     <plurals name="selection_count">
         <item quantity="one">%d ütem kijelölve</item>
         <item quantity="other">%d ütem kijelölve</item>

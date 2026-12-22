@@ -496,4 +496,6 @@ S3 = {
 "incoming_no_work": ("Add the work to your repertoire first, then share this again.", "Előbb add a művet a repertoárodhoz, aztán oszd meg ezt újra."),
 "universe_legend_tie": ("Ideas shared by two works", "Két mű közös gondolatai"),
 "about_osmd": ("Scores are engraved by OpenSheetMusicDisplay (BSD 3-Clause, © PhonicScore), which is built into the app and works offline.", "A kottaképet az appba épített, offline működő OpenSheetMusicDisplay rajzolja (BSD 3-Clause, © PhonicScore)."),
+"record_rescued": ("%1$s (kept by itself)", "%1$s (magától megőrizve)"),
+"record_rescued_note": ("The take was not lost: it is among the recordings.", "A felvétel nem veszett el: ott van a felvételek között."),
 }

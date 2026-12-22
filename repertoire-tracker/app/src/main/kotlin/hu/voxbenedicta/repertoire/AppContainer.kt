@@ -118,6 +118,9 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
     val deck = Deck(context.applicationContext, appScope)
     val shelf = ScoreShelf(materials)
 
+    /** What records a take; the tests put something here that needs no microphone. */
+    var takeSource: () -> hu.voxbenedicta.repertoire.media.TakeSource = { hu.voxbenedicta.repertoire.media.TakeRecorder(context.applicationContext) }
+
     /** The shell's navigator, so screen tests can start where they need to. */
     @androidx.annotation.VisibleForTesting
     var navigatorForTests: hu.voxbenedicta.repertoire.navigation.Navigator? = null

@@ -111,6 +111,52 @@ class WorkUiTest : V6Test() {
     }
 
     @Test
+    fun aTakeIsKeptUnlessItIsThrownAway() {
+        var on = false
+        container.takeSource = {
+            object : hu.voxbenedicta.repertoire.media.TakeSource {
+                private var f: java.io.File? = null
+                override fun start(file: java.io.File) = true.also { f = file; file.writeBytes(ByteArray(4_000) { 7 }); on = true }
+                override fun level() = 0.4f
+                override fun stop(): java.io.File? = f.also { f = null; on = false }
+            }
+        }
+        org.robolectric.Shadows.shadowOf(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>())
+            .grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+        fun takes() = irz.materials.filter { it.role == MaterialRole.OWN_RECORDING }
+        /** The meter reads the device clock, so the take has to last on that clock too. */
+        fun record(ms: Long) {
+            tap("desk_record")
+            assertTrue("recording", on)
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(ms))
+            frames(300)
+        }
+        seed()
+        // Left in the middle of recording: the music is kept with its work.
+        go { desk(1L) }
+        record(20_000)
+        go { back() }
+        settle("kept by itself") { takes().size == 1 }
+        assertEquals(1L, takes().single().pieceId)
+        assertTrue(container.materials.file(takes().single().fileName!!).length() == 4_000L)
+        assertTrue("the microphone is let go", !on)
+        // Thrown away on purpose: gone.
+        go { desk(1L) }
+        record(20_000)
+        tap("desk_record")
+        settle("naming") { exists("record_save") }
+        shotScreen("take_keep")
+        rule.onNodeWithText(str(R.string.record_drop)).performClick()
+        frames(900)
+        assertEquals(1, takes().size)
+        // A touch by mistake is not a recording.
+        record(300)
+        go { back() }
+        frames(900)
+        assertEquals(1, takes().size)
+    }
+
+    @Test
     fun aPastedPackageIsShownBeforeItIsAdded() {
         seed(material = false)
         go { desk(2L) }
