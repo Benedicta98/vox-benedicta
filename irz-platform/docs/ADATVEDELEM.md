@@ -16,6 +16,12 @@ Ez a leírás segítség a felkészüléshez, nem jogi tanács. Éles indulás e
 
 1. **Töltsd ki az adatkezelő nevét és elérhetőségét** a `.env` fájlban.
 2. **Kösd meg az adatfeldolgozói szerződést** a tárhelyszolgáltatóval; ezt a legtöbb helyen a fiókodban lehet elfogadni. Válassz EU-s adatközpontot.
+   Ha az IRZ a honlap részeként, az ingyenes csomagokon fut, három adatfeldolgozód van, és mindhármat meg kell nevezned:
+   - **Cloudflare**: a honlap, a jelentkezések és üzenetek, a feltöltött fájlok és a napi mentések. A tár a világ több adatközpontjában tart másolatot, tehát nem csak az EU-ban.
+   - **Render**: az IRZ szervere (a `render.yaml` Frankfurtot választ). Adatot nem tárol tartósan, de minden kérés áthalad rajta.
+   - **Neon**: az IRZ adatbázisa. A projekt létrehozásakor válassz európai régiót, később nem módosítható.
+
+   Mindhárom amerikai cég, ezért az EU-n kívüli adattovábbításról is szólj a tájékoztatóban.
 3. **Vezess rövid adatkezelési nyilvántartást**: milyen adat, miért, meddig, ki fér hozzá. A tájékoztató szövege jó kiindulás.
 4. **Kiskorú tanítványnál** 16 év alatt a szülő hozzájárulása kell. A csatlakozáskor ezt a jelölőnégyzet mondja ki, a szülő írásos nyilatkozatát te őrizd meg.
 5. **Felvételek**: a hang- és videófelvétel személyes adat. Ha valahol be akarod mutatni, ahhoz külön hozzájárulás kell.

@@ -16,7 +16,9 @@ const troubles = [];
     const page = await (await browser.newContext({ viewport: { width: 1366, height: 860 }, locale: 'hu', ...options })).newPage();
     page.setDefaultTimeout(8000);
     page.on('pageerror', (e) => troubles.push(`${path}: ${e.message}`));
-    page.on('console', (m) => m.type() === 'error' && !m.text().includes('401') && troubles.push(`${path}: ${m.text()}`));
+    // Not signed in (401) and a sleeping learning server (503) are answers, not mistakes.
+    const answer = (m) => /\/irz\/api\//.test(m.location().url) && /status of (401|503)/.test(m.text());
+    page.on('console', (m) => m.type() === 'error' && !answer(m) && troubles.push(`${path}: ${m.text()}`));
     await page.goto(B + path);
     return page;
   };
@@ -109,7 +111,8 @@ const troubles = [];
       await p.click('button[type=submit]');
       assert.equal(await p.locator('.kb-confirmation').count(), 0, 'nothing is sent without consent');
       await p.check('input[name=consent]');
-      await p.click('button[type=submit]');
+      const [sent] = await Promise.all([p.waitForResponse((r) => r.url().endsWith('/api/apply')), p.click('button[type=submit]')]);
+      assert.notEqual(sent.status(), 429, 'four in a quarter of an hour is the limit: wait a little, then walk again');
       const reference = await p.locator('.kb-receipt strong').innerText();
       assert.match(reference, /^[0-9A-F]{8}$/);
 
@@ -131,7 +134,8 @@ const troubles = [];
 
     step('the platform asks who is there', async () => {
       const p = await open('/irz/belepes?lang=en');
-      await p.locator('input[type=email], .waking').first().waitFor();
+      // The sign-in, or the word that its server is just waking up.
+      await p.locator('input[type=email], .busy p').first().waitFor();
       assert.equal(await p.locator('nav.nav').count(), 0);
     }),
   ]);
