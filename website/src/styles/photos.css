@@ -1,0 +1,414 @@
+.pg-page {
+  min-height: 65svh;
+}
+.pg-mast {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  align-items: end;
+  min-height: clamp(250px, 30vw, 435px);
+  background: #101113;
+}
+.pg-mast-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.pg-mast-art:empty {
+  background: url(/images/hero-organ-tablet.webp) center 48% / cover no-repeat;
+}
+.pg-mast-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 45%;
+}
+.pg-mast-art:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #0c0d0ffd 12%, #0c0d0fcf 42%, #0c0d0f2e 80%), linear-gradient(0deg, #0c0d0fbf, transparent 58%);
+}
+.pg-mast-copy {
+  padding-block: clamp(48px, 7vw, 115px);
+}
+.pg-mast-copy h1 {
+  margin-top: 20px;
+}
+.pg-mast-empty {
+  min-height: min(74svh, 850px);
+  align-items: center;
+}
+.pg-mast-empty .chapter-lead {
+  max-width: 39ch;
+}
+.pg-mast-empty .text-link {
+  margin-top: 24px;
+}
+.pg-gallery-body {
+  padding-block: 36px clamp(55px, 8vw, 122px);
+}
+.pg-index-bar {
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 30px;
+  padding-bottom: 21px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: clamp(24px, 4vw, 56px);
+}
+.pg-filters,
+.pg-index-bar {
+  display: flex;
+  flex-wrap: wrap;
+}
+.pg-filters {
+  gap: 7px 23px;
+}
+.pg-albums {
+  display: flex;
+  justify-content: flex-start;
+  align-items: baseline;
+  gap: 12px;
+  flex-basis: 100%;
+  font: 500 11px/1.5 var(--sans);
+  color: #bcb8af;
+  letter-spacing: 0.06em;
+}
+.pg-albums select {
+  width: min(100%, 16rem);
+  border: 0;
+  border-bottom: 1px solid #6d624e;
+  padding: 8px 0;
+  font: 400 14px/1.5 var(--sans);
+  background: #0c0d0f;
+  color: #e7e2d9;
+}
+.pg-filters button {
+  padding: 9px 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  color: #b7b6b1;
+  font: 400 14px/1.5 var(--sans);
+}
+.pg-filters button:hover,
+.pg-filters button[aria-pressed='true'] {
+  color: var(--gold-light);
+  border-bottom-color: var(--gold);
+}
+.pg-counter,
+.pg-result {
+  font: 500 11px/1.5 var(--sans);
+  color: #bcbbb3;
+  font-feature-settings: 'tnum';
+  font-variant-numeric: tabular-nums;
+}
+.pg-masonry {
+  column-count: 3;
+  column-gap: clamp(16px, 2.4vw, 38px);
+}
+.pg-masonry[data-count='2'] {
+  column-count: 2;
+}
+.pg-masonry[data-count='1'] {
+  column-count: 1;
+}
+.pg-masonry[data-count='1'] .pg-print {
+  max-width: 850px;
+}
+.pg-print {
+  width: 100%;
+  display: inline-block;
+  vertical-align: top;
+  page-break-inside: avoid;
+  break-inside: avoid;
+  margin: 0 0 clamp(25px, 3vw, 49px);
+}
+.pg-open {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  background: #14161c;
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+  cursor: zoom-in;
+  isolation: isolate;
+}
+.pg-open,
+.pg-open img {
+  display: block;
+  width: 100%;
+}
+.pg-open img {
+  height: auto;
+}
+.pg-magnify {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 33px;
+  height: 33px;
+  color: #f7f1e4;
+  border: 1px solid #ded5c77a;
+  border-radius: 50%;
+  background: #0c0c10b8;
+}
+.pg-caption {
+  overflow-wrap: anywhere;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  padding: 13px 0 0;
+  gap: 4px;
+}
+.pg-caption > span {
+  font: 500 clamp(20px, 1.65vw, 28px)/1.16 var(--serif);
+  color: #e7e2d9;
+}
+.pg-caption small,
+.pg-view-description small {
+  color: #bcb8af;
+  font: 400 12px/1.5 var(--sans);
+}
+.pg-download {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font: 500 13px/1.3 var(--sans);
+  color: var(--gold-light);
+  padding: 9px 0;
+}
+.pg-download:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.pg-band:not(.pg-band-about) {
+  border-top: 1px solid var(--line);
+  padding-block: clamp(44px, 6vw, 94px);
+}
+.pg-band h2 {
+  margin-bottom: clamp(23px, 3vw, 40px);
+}
+.pg-band-about .pg-print {
+  margin-bottom: 16px;
+}
+.pg-band-about .pg-masonry {
+  column-count: 1;
+}
+.pg-band-about .pg-print:first-child .pg-open {
+  max-height: 68svh;
+}
+.pg-band-about .pg-print:first-child .pg-open img {
+  max-height: 68svh;
+  object-fit: contain;
+}
+.pg-lightbox {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(100%, 1780px);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: auto;
+  padding: max(12px, env(safe-area-inset-top)) max(clamp(16px, 4vw, 72px), env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+    max(clamp(16px, 4vw, 72px), env(safe-area-inset-left));
+  border: 0;
+  color: var(--text);
+  background: #090a0d;
+  overflow: auto;
+}
+.pg-lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 15px;
+}
+.pg-lightbox::backdrop {
+  background: #07080bf5;
+}
+.pg-view-controls,
+.pg-view-foot,
+.pg-view-top {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.pg-view-foot,
+.pg-view-top {
+  justify-content: space-between;
+}
+.pg-view-top {
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line);
+}
+.pg-view-top > span {
+  font: 500 10px/1.5 var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+.pg-icon {
+  display: inline-grid;
+  place-items: center;
+  background: transparent;
+  border: 1px solid #696350;
+  border-radius: 50%;
+  color: #f0ece4;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  padding: 0;
+}
+.pg-icon:hover {
+  background: #2a251d;
+  border-color: var(--gold);
+}
+.pg-view-stage {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  touch-action: pan-y pinch-zoom;
+  overflow: hidden;
+}
+.pg-lightbox-figure {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  pointer-events: none;
+}
+.pg-lightbox-figure img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  pointer-events: auto;
+}
+.pg-view-foot {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.pg-view-description {
+  max-height: 22dvh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.pg-view-description p {
+  margin: 0 0 4px;
+  color: #f3efe7;
+  font: 500 clamp(21px, 2.1vw, 36px)/1.15 var(--serif);
+}
+.pg-counter {
+  color: #d3ccbd;
+  white-space: nowrap;
+  padding-inline: 5px;
+}
+.pg-view-controls {
+  flex-shrink: 0;
+  gap: 9px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pg-magnify {
+    opacity: 0;
+    transform: translateY(3px);
+    transition:
+      opacity 0.25s,
+      transform 0.25s;
+  }
+  .pg-open img {
+    transition:
+      transform 0.8s cubic-bezier(0.15, 0.55, 0.3, 1),
+      filter 0.55s;
+  }
+  .pg-open:focus-visible .pg-magnify,
+  .pg-open:hover .pg-magnify {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .pg-open:hover img {
+    transform: scale(1.018);
+  }
+  .pg-open[data-portrait='true']:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    background: radial-gradient(ellipse at var(--pg-x, 50%) var(--pg-y, 50%), #e4bc6e12, transparent 59%);
+  }
+  .pg-open[data-portrait='true']:hover:after {
+    opacity: 1;
+  }
+  .pg-open[data-portrait='true']:hover img {
+    transform: perspective(1300px) scale(1.025) rotateY(var(--pg-turn, 0deg));
+  }
+  .pg-lightbox-figure {
+    animation: pg-view-in 0.26s ease-out;
+  }
+  @keyframes pg-view-in {
+    0% {
+      opacity: 0.4;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+@media (max-width: 1000px) {
+  .pg-masonry {
+    column-count: 2;
+  }
+  .pg-view-foot {
+    align-items: flex-start;
+  }
+}
+@media (max-width: 650px) {
+  .pg-mast-empty {
+    min-height: 70svh;
+  }
+  .pg-mast-art:empty {
+    background-image: url(/images/hero-organ-mobile.webp);
+  }
+  .pg-mast-art:after {
+    background: linear-gradient(90deg, #0c0d0fea, #0c0d0f9e 65%, #0c0d0f66);
+  }
+  .pg-index-bar {
+    align-items: flex-start;
+  }
+  .pg-filters {
+    gap: 3px 17px;
+  }
+  .pg-masonry,
+  .pg-masonry[data-count='2'] {
+    column-count: 1;
+  }
+  .pg-view-foot {
+    flex-direction: column;
+    gap: 9px;
+  }
+  .pg-view-controls {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .pg-view-controls .pg-download {
+    margin-right: auto;
+  }
+  .pg-lightbox[open] {
+    gap: 9px;
+  }
+  .pg-view-description {
+    max-height: 18dvh;
+  }
+}

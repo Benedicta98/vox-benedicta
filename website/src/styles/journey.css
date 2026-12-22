@@ -1,0 +1,176 @@
+.journey {
+  --journey-frame: clamp(280px, 56svh, 580px);
+  --journey-step: max(66svh, 405px);
+  border-top: 1px solid var(--line);
+  padding-block: clamp(32px, 4vw, 65px);
+}
+.journey-chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr);
+  column-gap: clamp(32px, 7vw, 116px);
+  align-items: center;
+  min-height: var(--journey-step);
+}
+.journey-art {
+  isolation: isolate;
+  position: relative;
+  height: var(--journey-frame);
+  width: 100%;
+  overflow: hidden;
+  background: #171513;
+}
+.journey-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.journey-copy {
+  max-width: 580px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: var(--journey-step);
+  padding-block: 36px;
+  border-bottom: 1px solid var(--line);
+}
+.journey-chapter:last-child .journey-copy {
+  border-bottom-color: transparent;
+}
+.journey-types {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #bcb7ab;
+  font: 500 10px/1.5 var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.journey-types span {
+  color: var(--gold-light);
+}
+.journey-types i {
+  width: 24px;
+  height: 1px;
+  background: #756345;
+}
+.journey-copy h2 {
+  margin: 15px 0 0;
+  color: #f0eee7;
+  font: 400 clamp(42px, 4.65vw, 82px)/0.99 var(--serif);
+  letter-spacing: -0.042em;
+  text-wrap: balance;
+}
+.journey-copy p {
+  margin: 23px 0 12px;
+  max-width: 47ch;
+  font: 400 clamp(15px, 1.15vw, 18px)/1.7 var(--sans);
+  color: #c4c0b9;
+}
+.journey-copy blockquote {
+  margin: 25px 0 14px;
+  max-width: 31ch;
+  color: #d3c7b1;
+  font: italic 400 clamp(23px, 2.25vw, 37px)/1.22 var(--serif);
+  letter-spacing: -0.017em;
+}
+.journey-innovation .journey-art {
+  display: grid;
+  place-items: center;
+}
+.journey-innovation .journey-scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0.43;
+}
+.journey-score {
+  width: 86%;
+  position: relative;
+  box-shadow: 0 8px 26px #050607b3;
+  border: 1px solid #6e6a54;
+}
+.journey[data-sticky='true'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr);
+  column-gap: clamp(32px, 7vw, 116px);
+}
+.journey[data-sticky='true'] .journey-chapter {
+  display: contents;
+}
+.journey[data-sticky='true'] .journey-art {
+  position: sticky;
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  align-self: start;
+  top: calc((100svh - var(--journey-frame)) / 2);
+  opacity: 0;
+  clip-path: var(--journey-mask, inset(0 0 0 5%));
+  transition:
+    clip-path 0.75s cubic-bezier(0.15, 0.55, 0.3, 1),
+    opacity 0.55s ease;
+}
+.journey[data-sticky='true'] .journey-stories .journey-art {
+  --journey-mask: inset(5% 0 0 0);
+}
+.journey[data-sticky='true'] .journey-innovation .journey-art {
+  --journey-mask: inset(0 4% 0 4%);
+}
+.journey[data-sticky='true'] .journey-philosophy .journey-art {
+  --journey-mask: inset(0 0 5% 0);
+}
+.journey[data-sticky='true'] .journey-art[data-active='true'] {
+  z-index: 1;
+  opacity: 1;
+  clip-path: inset(0);
+}
+.journey[data-sticky='true'] .journey-copy {
+  grid-column: 2;
+  grid-row: var(--journey-row);
+}
+@media (max-width: 859px) {
+  .journey {
+    padding-block: 32px 47px;
+  }
+  .journey-chapter {
+    display: block;
+    min-height: auto;
+  }
+  .journey-chapter + .journey-chapter {
+    margin-top: 32px;
+  }
+  .journey-art {
+    height: auto;
+    aspect-ratio: 1.65;
+  }
+  .journey-copy {
+    min-height: auto;
+    padding-block: 23px 28px;
+    max-width: none;
+  }
+  .journey-copy h2 {
+    font-size: clamp(39px, 7.5vw, 62px);
+    margin-top: 10px;
+  }
+  .journey-types {
+    font-size: 9px;
+    gap: 9px;
+  }
+  .journey-copy p {
+    margin: 14px 0 8px;
+  }
+  .journey-copy blockquote {
+    margin: 15px 0 9px;
+    font-size: clamp(24px, 4.8vw, 32px);
+  }
+  .journey-chapter:last-child .journey-copy {
+    padding-bottom: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey *,
+  .journey :after {
+    transition: none !important;
+  }
+}

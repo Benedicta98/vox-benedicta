@@ -1,0 +1,268 @@
+[
+  {
+    "slug": "irz",
+    "kind": {
+      "hu": "Integrált Repertoáralapú Zenetanulás",
+      "en": "Integrated Repertoire-Based Music Learning"
+    },
+    "title": {
+      "hu": "IRZ",
+      "en": "IRZ"
+    },
+    "quote": {
+      "hu": "Egy mű – négy nézőpont.",
+      "en": "One work, four perspectives."
+    },
+    "lede": {
+      "hu": "Kis Benedek mesterséges intelligenciával támogatott zenetanulási koncepciója. Egy repertoárdarab technikai feladatait, harmóniáit és szerkezetét ugyanabban a tanulási folyamatban kapcsolja össze a kreatív zenei alkalmazással.",
+      "en": "Kis Benedek’s AI-assisted music-learning concept starts with one repertoire piece. Technical work, harmony and musical analysis lead into creative ways of using the material."
+    },
+    "status": {
+      "hu": "Koncepció",
+      "en": "Concept"
+    },
+    "demoTitle": {
+      "hu": "Harmóniai redukció",
+      "en": "Harmonic reduction"
+    },
+    "demoText": {
+      "hu": "Ugyanaz a két ütem négy nehézségi szinten. Indulj az akkordváztól, majd építsd vissza a hangközöket, a gerinchangokat és végül a teljes dallamot. A szinteken visszafelé haladva a harmóniai redukciót követheted.",
+      "en": "Explore the same two bars at four levels of difficulty. Start with the chord skeleton, then restore intervals, main notes and the complete melody. Move back through the levels to follow the harmonic reduction."
+    },
+    "features": {
+      "hu": [
+        "Hangszeres játék és technikai fejlesztés",
+        "Harmóniai megértés fokozatos redukcióval",
+        "Zeneelméleti és elemző gondolkodás",
+        "Kreatív zenei alkalmazás"
+      ],
+      "en": [
+        "Instrumental playing and technical development",
+        "Harmonic understanding through progressive reduction",
+        "Music theory and analytical thinking",
+        "Creative musical application"
+      ]
+    },
+    "captureHeight": 518
+  },
+  {
+    "slug": "lifequest",
+    "kind": {
+      "hu": "Gamifikált életvitel és fejlődés",
+      "en": "Gamified daily living and development"
+    },
+    "title": {
+      "hu": "LifeQuest",
+      "en": "LifeQuest"
+    },
+    "quote": {
+      "hu": "Ne a motivációt erőltesd, alakítsd át a környezetet!",
+      "en": "Shape your environment instead of forcing motivation."
+    },
+    "lede": {
+      "hu": "A LifeQuest gamifikált életviteli és fejlődéstámogató alkalmazás. A tervezett képességfa és a küldetések egy hosszabb távú célt kisebb feladatokra bontanak. A minimumfeladat azokon a napokon is kijelölhet egy vállalható lépést, amikor kevesebb idő áll rendelkezésre.",
+      "en": "LifeQuest is a gamified app for daily living and personal development. Its design uses a skill tree and quests to break a longer-term goal into smaller tasks. A minimum task offers a manageable step on days when time is short."
+    },
+    "status": {
+      "hu": "Fejlesztési mérföldkő még nincs közzétéve.",
+      "en": "Development milestones have yet to be published."
+    },
+    "demoTitle": {
+      "hu": "Az első lépés",
+      "en": "The first step"
+    },
+    "demoText": {
+      "hu": "Válassz egy célt, majd jelöld azokat az előkészületeket, amelyeket elvégeztél.",
+      "en": "Choose a goal, then check off the preparations you have made."
+    },
+    "features": {
+      "hu": [
+        "Képességfa",
+        "Küldetések",
+        "Minimumfeladatok",
+        "Tapasztalati pontok (XP)",
+        "Szokásépítés",
+        "Rugalmas célkövetés",
+        "Fejlődési statisztikák",
+        "Jelvények"
+      ],
+      "en": [
+        "Skill tree",
+        "Quests",
+        "Minimum tasks",
+        "Experience points (XP)",
+        "Habit building",
+        "Flexible goal tracking",
+        "Growth statistics",
+        "Badges"
+      ]
+    },
+    "captureHeight": 524
+  },
+  {
+    "slug": "repertoire-tracker",
+    "kind": {
+      "hu": "Repertoár és gyakorlás",
+      "en": "Repertoire and practice"
+    },
+    "title": {
+      "hu": "Repertoire Tracker",
+      "en": "Repertoire Tracker"
+    },
+    "quote": {
+      "hu": "A haladást mérjük, nem a szorgalmat.",
+      "en": "Measure progress, not diligence."
+    },
+    "lede": {
+      "hu": "Repertoár- és gyakorláskövető rendszer. Egy mű gyakorlási szakaszaihoz kották, előrehaladási adatok és megosztható eredmények kapcsolódhatnak.",
+      "en": "A system for tracking repertoire and practice. Each piece can be organised into practice stages with its score, progress information and results to share."
+    },
+    "status": {
+      "hu": "Fejlesztési mérföldkő még nincs közzétéve.",
+      "en": "Development milestones have yet to be published."
+    },
+    "demoTitle": {
+      "hu": "Gyakorlási napló",
+      "en": "Practice journal"
+    },
+    "demoText": {
+      "hu": "Adj címet a darabnak, és rögzíts egy gyakorlási bejegyzést. A bemutató adatai ezen az eszközön maradnak.",
+      "en": "Name a piece and record a practice entry. The demo keeps your entries on this device."
+    },
+    "features": {
+      "hu": [
+        "Repertoárkezelés",
+        "Gyakorlási szakaszok követése",
+        "A haladás vizuális megjelenítése",
+        "Gamifikáció",
+        "Kottaintegráció",
+        "IMSLP-integráció",
+        "Megosztható eredménykártyák"
+      ],
+      "en": [
+        "Repertoire management",
+        "Practice stage tracking",
+        "Visual progress tracking",
+        "Gamification",
+        "Score integration",
+        "IMSLP integration",
+        "Shareable results cards"
+      ]
+    },
+    "captureHeight": 408
+  },
+  {
+    "slug": "orgonaujjrend",
+    "kind": {
+      "hu": "Személyre szabható orgonaujjrend",
+      "en": "Personalised organ fingering"
+    },
+    "title": {
+      "hu": "OrgonaUjjrend",
+      "en": "OrgonaUjjrend"
+    },
+    "lede": {
+      "hu": "MI-vel támogatott, személyre szabható orgonaujjrend-tervezési koncepció. Egy javasolt ujjrend a játékos saját kézhasználatához és zenei döntéseihez igazítható.",
+      "en": "An AI-assisted concept for personalised organ fingering. A suggested fingering can be adjusted to the player’s hand and musical decisions."
+    },
+    "status": {
+      "hu": "Koncepció",
+      "en": "Concept"
+    },
+    "demoTitle": {
+      "hu": "Ujjrendműhely",
+      "en": "Fingering studio"
+    },
+    "demoText": {
+      "hu": "Egy C-dúr skála szerkeszthető mintaujjrendje. Válassz kezet, majd egy billentyűre kattintva változtasd meg az ujjszámot 1 és 5 között.",
+      "en": "Edit a sample fingering for C major. Choose a hand and click a key to cycle its finger number from 1 to 5."
+    },
+    "features": {
+      "hu": ["Személyre szabható ujjrend", "Jobb és bal kéz", "Saját megoldás szerkesztése"],
+      "en": ["Personalised fingering", "Right and left hand", "Edit a personal solution"]
+    },
+    "captureHeight": 456
+  },
+  {
+    "slug": "antiscroll",
+    "kind": {
+      "hu": "Digitális figyelem",
+      "en": "Digital attention"
+    },
+    "title": {
+      "hu": "AntiScroll",
+      "en": "AntiScroll"
+    },
+    "lede": {
+      "hu": "Koncepció a digitális figyelem védelmére és a céltalan görgetés csökkentésére. A rövid szünet alkalmat ad átgondolni, mire szeretnénk a következő néhány percet fordítani.",
+      "en": "A concept for protecting digital attention and reducing aimless scrolling. A short pause makes room to choose how to spend the next few minutes."
+    },
+    "status": {
+      "hu": "Koncepció",
+      "en": "Concept"
+    },
+    "demoTitle": {
+      "hu": "Egy perc figyelem",
+      "en": "A moment of attention"
+    },
+    "demoText": {
+      "hu": "Állíts be egy csendes szünetet. Az időzítő csak akkor indul el, amikor szeretnéd.",
+      "en": "Set a quiet interval. The timer begins when you choose to start."
+    },
+    "features": {
+      "hu": ["Szándékos szünet", "Állítható fókuszidő", "Vizuális visszajelzés"],
+      "en": ["Intentional pauses", "Adjustable focus time", "Visual feedback"]
+    },
+    "captureHeight": 419
+  },
+  {
+    "slug": "cognitive-accessibility",
+    "kind": {
+      "hu": "Személyes MI-ügynökök",
+      "en": "Personal AI agents"
+    },
+    "title": {
+      "hu": "Digitális kognitív akadálymentesítés",
+      "en": "Digital cognitive accessibility"
+    },
+    "quote": {
+      "hu": "Kiszámíthatóság merevség nélkül. Szervezettség szervezési fáradtság nélkül.",
+      "en": "Predictability without rigidity. Organisation without the fatigue of organising."
+    },
+    "lede": {
+      "hu": "Személyes MI-ügynökökre épülő koncepció a végrehajtó funkciók támogatására. A szervezési és kommunikációs terhek egy részének átvállalásával az önálló döntések és az életminőség számára keres több teret.",
+      "en": "A concept for personal AI agents that support executive function. By taking on some of the work of organisation and communication, the approach aims to make more room for autonomy and quality of life."
+    },
+    "status": {
+      "hu": "Koncepció",
+      "en": "Concept"
+    },
+    "demoTitle": {
+      "hu": "Rugalmas napirend",
+      "en": "A flexible schedule"
+    },
+    "demoText": {
+      "hu": "Egy próba megszervezése kisebb lépésekben. Végezz el vagy halassz későbbre egy teendőt, majd térj vissza a félretett lépésekhez.",
+      "en": "Plan a rehearsal in smaller steps. Complete or defer an action, then return to the steps you set aside."
+    },
+    "features": {
+      "hu": [
+        "A végrehajtó funkciók támogatása",
+        "A döntési fáradtság és a kommunikációs túlterhelés csökkentése",
+        "Rugalmas napirend",
+        "Adminisztratív és szervezési feladatok tehermentesítése",
+        "Digitális detox automatizálással",
+        "Autonómia és életminőség"
+      ],
+      "en": [
+        "Support for executive function",
+        "Reducing decision fatigue and communication overload",
+        "Flexible schedules",
+        "Offloading administrative and organisational tasks",
+        "Digital detox through automation",
+        "Autonomy and quality of life"
+      ]
+    },
+    "captureHeight": 342
+  }
+]

@@ -1,0 +1,252 @@
+[
+  {
+    "slug": "a-szabadsag-merteke",
+    "topic": "mind",
+    "theme": {
+      "hu": "Ember és MI",
+      "en": "Human & AI"
+    },
+    "title": {
+      "hu": "A szabadság mértéke",
+      "en": "A measure of freedom"
+    },
+    "lead": {
+      "hu": "Mesterséges intelligencia és emberi jólét.",
+      "en": "Artificial intelligence and human wellbeing."
+    },
+    "type": {
+      "hu": "Szerkesztőségi témaleírás",
+      "en": "Editorial topic brief"
+    },
+    "body": {
+      "hu": "Ha az MI időt szabadít fel, jut-e ebből az időből pihenésre, alkotásra vagy más emberekre?",
+      "en": "When AI frees up time, how much of that time goes towards rest, creative work or other people?"
+    },
+    "related": ["kinek-a-dontese", "olvashato-kornyezet"]
+  },
+  {
+    "slug": "olvashato-kornyezet",
+    "topic": "environment",
+    "theme": {
+      "hu": "Élet és környezet",
+      "en": "Life & environment"
+    },
+    "title": {
+      "hu": "Olvasható környezet",
+      "en": "A legible environment"
+    },
+    "lead": {
+      "hu": "Digitális kognitív akadálymentesítés.",
+      "en": "Digital cognitive accessibility."
+    },
+    "type": {
+      "hu": "Szerkesztőségi témaleírás",
+      "en": "Editorial topic brief"
+    },
+    "body": {
+      "hu": "Hogyan jelezheti egy felület, hol maradt félbe egy feladat, és melyik lépés következik?",
+      "en": "How can an interface show where a task was interrupted and which step comes next?"
+    },
+    "related": ["sajat-ritmus", "a-teljesitmeny-ara"]
+  },
+  {
+    "slug": "sajat-ritmus",
+    "topic": "environment",
+    "theme": {
+      "hu": "Élet és környezet",
+      "en": "Life & environment"
+    },
+    "title": {
+      "hu": "Saját ritmus szerint",
+      "en": "At one’s own pace"
+    },
+    "lead": {
+      "hu": "Autizmusbarát életviteli támogatás.",
+      "en": "Autism-friendly support in daily life."
+    },
+    "type": {
+      "hu": "Szerkesztőségi témaleírás",
+      "en": "Editorial topic brief"
+    },
+    "body": {
+      "hu": "Hogyan férhet meg a kiszámítható napirend mellett a változtatás lehetősége és az emlékeztetők egyéni beállítása?",
+      "en": "How can a predictable daily routine leave room for change and for reminders that each person adjusts for themselves?"
+    },
+    "related": ["olvashato-kornyezet", "a-teljesitmeny-ara"]
+  },
+  {
+    "slug": "kinek-a-dontese",
+    "topic": "mind",
+    "theme": {
+      "hu": "Ember és MI",
+      "en": "Human & AI"
+    },
+    "title": {
+      "hu": "Kié a következő döntés?",
+      "en": "Who makes the next decision?"
+    },
+    "lead": {
+      "hu": "MI-ügynökök és személyes asszisztencia.",
+      "en": "AI agents and personal assistance."
+    },
+    "type": {
+      "hu": "Szerkesztőségi témaleírás",
+      "en": "Editorial topic brief"
+    },
+    "body": {
+      "hu": "Mely szervezési feladatok adhatók át egy személyes asszisztensnek, és mely döntéseket szeretné a használó maga meghozni?",
+      "en": "Which organisational tasks could a personal assistant take on, and which decisions would a person want to keep?"
+    },
+    "related": ["a-szabadsag-merteke", "olvashato-kornyezet"]
+  },
+  {
+    "slug": "digitalis-csend",
+    "topic": "attention",
+    "theme": {
+      "hu": "Digitális figyelem",
+      "en": "Digital attention"
+    },
+    "title": {
+      "hu": "A digitális csend terve",
+      "en": "Designing digital quiet"
+    },
+    "lead": {
+      "hu": "Digitális detox digitalizációval.",
+      "en": "Digital detox through digitalisation."
+    },
+    "type": {
+      "hu": "Szerkesztőségi témaleírás",
+      "en": "Editorial topic brief"
+    },
+    "body": {
+      "hu": "Hogyan lehet úgy beállítani egy digitális eszközt, hogy a használójának ritkábban kelljen a képernyőre néznie?",
+      "en": "How might a digital tool be set up so that its user needs to check the screen less often?"
+    },
+    "related": ["a-kezdes-terei", "a-szabadsag-merteke"]
+  },
+  {
+    "slug": "a-teljesitmeny-ara",
+    "topic": "environment",
+    "theme": {
+      "hu": "Élet és környezet",
+      "en": "Life & environment"
+    },
+    "title": {
+      "hu": "A teljesítmény ára",
+      "en": "The cost of achievement"
+    },
+    "lead": {
+      "hu": "A szenvedésközpontú teljesítménykultúra kritikája.",
+      "en": "A critique of suffering-centred performance culture."
+    },
+    "type": {
+      "hu": "Szerkesztőségi témaleírás",
+      "en": "Editorial topic brief"
+    },
+    "body": {
+      "hu": "Mit mutat a gyakorlás eredményéről az eltöltött idő, és mit árulhat el egy korábban nehéz frázis könnyebbé válása?",
+      "en": "What do hours of practice reveal about progress, and what might be learned from a once difficult phrase becoming easier?"
+    },
+    "related": ["olvashato-kornyezet", "sajat-ritmus"]
+  },
+  {
+    "slug": "egy-mu-negy-nezopont",
+    "topic": "music",
+    "theme": {
+      "hu": "Alkotás és oktatás",
+      "en": "Art & education"
+    },
+    "title": {
+      "hu": "Egy mű, négy nézőpont",
+      "en": "One piece, four perspectives"
+    },
+    "lead": {
+      "hu": "A klasszikus zenei oktatás megújítása.",
+      "en": "Renewing classical music education."
+    },
+    "type": {
+      "hu": "Szerkesztőségi témaleírás",
+      "en": "Editorial topic brief"
+    },
+    "body": {
+      "hu": "Hogyan kapcsolódhat össze ugyanabban a repertoárdarabban a technika, a harmóniai redukció, az elemzés és a kreatív alkalmazás?",
+      "en": "How could technique, harmonic reduction, analysis and creative application come together within one repertoire piece?"
+    },
+    "related": ["alkototars-a-muhelyben", "a-szabadsag-merteke"]
+  },
+  {
+    "slug": "alkototars-a-muhelyben",
+    "topic": "music",
+    "theme": {
+      "hu": "Alkotás és oktatás",
+      "en": "Art & education"
+    },
+    "title": {
+      "hu": "Alkotótárs a műhelyben",
+      "en": "A collaborator in the studio"
+    },
+    "lead": {
+      "hu": "Művészet és technológia együttműködése.",
+      "en": "Art and technology in collaboration."
+    },
+    "type": {
+      "hu": "Szerkesztőségi témaleírás",
+      "en": "Editorial topic brief"
+    },
+    "body": {
+      "hu": "Milyen szerepet kaphat egy digitális eszköz egy zenei ötlet hangszerelési változatainak kipróbálásában?",
+      "en": "What role could a digital tool play in exploring different orchestrations of a musical idea?"
+    },
+    "related": ["egy-mu-negy-nezopont", "a-szabadsag-merteke"]
+  },
+  {
+    "slug": "a-kezdes-terei",
+    "topic": "attention",
+    "theme": {
+      "hu": "Digitális figyelem",
+      "en": "Digital attention"
+    },
+    "title": {
+      "hu": "A kezdés terei",
+      "en": "Spaces for beginning"
+    },
+    "lead": {
+      "hu": "Motiváció és környezetalakítás.",
+      "en": "Motivation and environmental design."
+    },
+    "type": {
+      "hu": "Szerkesztőségi témaleírás",
+      "en": "Editorial topic brief"
+    },
+    "body": {
+      "hu": "Mi könnyítheti meg az első lépést egy gyakorlási vagy alkotási feladat előtt?",
+      "en": "Which changes to a practice or creative environment could make taking the first step easier?"
+    },
+    "related": ["digitalis-csend", "a-szabadsag-merteke"]
+  },
+  {
+    "slug": "munka-szabadido-eletminoseg",
+    "topic": "environment",
+    "theme": {
+      "hu": "Élet és környezet",
+      "en": "Life & environment"
+    },
+    "title": {
+      "hu": "Munka, szabadidő és életminőség",
+      "en": "Work, leisure and quality of life"
+    },
+    "lead": {
+      "hu": "A munkaidő, a pihenés és az alkotás helye a mindennapokban.",
+      "en": "The place of work, rest and creative activity in everyday life."
+    },
+    "type": {
+      "hu": "Szerkesztőségi témaleírás",
+      "en": "Editorial topic brief"
+    },
+    "body": {
+      "hu": "Ki dönthet arról, hogy egy automatizált feladat után felszabaduló időből újabb munka vagy szabadidő lesz?",
+      "en": "Who gets to decide whether time saved by automating a task becomes more work or time for leisure?"
+    },
+    "related": ["olvashato-kornyezet", "sajat-ritmus"]
+  }
+]

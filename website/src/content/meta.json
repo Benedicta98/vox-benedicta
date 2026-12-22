@@ -1,0 +1,167 @@
+{
+  "/": {
+    "title": {
+      "hu": "Kis Benedek — Alkotói univerzum",
+      "en": "Kis Benedek — Creative universe"
+    },
+    "description": {
+      "hu": "Kis Benedek budapesti orgonista, zeneszerző, író és innovátor. Orgonarepertoár, saját kompozíciók, írói munkásság és kreatív technológia.",
+      "en": "Kis Benedek is a Budapest-based organist, composer, author and innovator. Explore his organ repertoire, original music, writing and creative technology projects."
+    },
+    "image": "/images/hero-organ.webp",
+    "imageAlt": {
+      "hu": "Alkotói univerzum",
+      "en": "Creative universe"
+    }
+  },
+  "/music": {
+    "title": {
+      "hu": "Zenei világ — Kis Benedek",
+      "en": "Music — Kis Benedek"
+    },
+    "description": {
+      "hu": "Kis Benedek orgonarepertoárja, egyházzenei és kamarazenei munkája, zeneszerzői érdeklődése és saját projektje, a Vihar és tornádó születése.",
+      "en": "Explore Kis Benedek’s organ repertoire, work in church and chamber music and original composition project, The Storm and the Birth of a Tornado."
+    },
+    "image": "/images/music.webp",
+    "imageAlt": {
+      "hu": "Zenei világ",
+      "en": "Music"
+    }
+  },
+  "/stories": {
+    "title": {
+      "hu": "Írói világ — Kis Benedek",
+      "en": "Stories — Kis Benedek"
+    },
+    "description": {
+      "hu": "Kis Benedek írói világa. Az irodalmi történetmesélés, a zene és a dramaturgia találkozási pontjai.",
+      "en": "Explore the connections between writing, music and dramatic structure in the creative work of Kis Benedek."
+    },
+    "image": "/images/stories.webp",
+    "imageAlt": {
+      "hu": "Írói világ",
+      "en": "Stories"
+    }
+  },
+  "/innovation": {
+    "title": {
+      "hu": "Innovációs labor — Kis Benedek",
+      "en": "Innovation Lab — Kis Benedek"
+    },
+    "description": {
+      "hu": "Kis Benedek hat innovációs projektje a zenetanulástól a digitális kognitív akadálymentesítésig, interaktív koncepcióbemutatókkal.",
+      "en": "Explore six of Kis Benedek’s projects, from music learning to digital cognitive accessibility, through interactive concept demos."
+    },
+    "image": "/images/innovation.webp",
+    "imageAlt": {
+      "hu": "Innovációs labor",
+      "en": "Innovation Lab"
+    }
+  },
+  "/philosophy": {
+    "title": {
+      "hu": "Gondolatok és esszék — Kis Benedek",
+      "en": "Philosophy — Kis Benedek"
+    },
+    "description": {
+      "hu": "Kereshető szerkesztőségi témák emberi jólétről, mesterséges intelligenciáról, művészetről, munkáról és szabadidőről.",
+      "en": "A searchable journal of editorial topics on human wellbeing, AI, art, work and leisure."
+    },
+    "image": "/images/philosophy.webp",
+    "imageAlt": {
+      "hu": "Gondolatok és esszék",
+      "en": "Philosophy"
+    }
+  },
+  "/about": {
+    "title": {
+      "hu": "Bemutatkozás — Kis Benedek",
+      "en": "About — Kis Benedek"
+    },
+    "description": {
+      "hu": "Kis Benedek budapesti orgonista, zeneszerző, író és innovátor szakmai életrajza. Zenei tanulmányok, csepeli kántori szolgálat, New York-i szakmai látogatás és alkotói tervek.",
+      "en": "A professional biography of Budapest-based organist, composer, author and innovator Kis Benedek. Explore his studies, church music in Csepel, New York visit and future plans."
+    },
+    "image": "/images/hero-organ.webp",
+    "imageAlt": {
+      "hu": "Bemutatkozás",
+      "en": "About"
+    }
+  },
+  "/concerts": {
+    "title": {
+      "hu": "Koncertek — Kis Benedek",
+      "en": "Concerts — Kis Benedek"
+    },
+    "description": {
+      "hu": "Koncertnaptár, archívum és együttműködési lehetőségek énekesekkel, hangszeres és filmes alkotókkal.",
+      "en": "Concert calendar, archive and collaboration enquiries for singers, instrumentalists and filmmakers."
+    },
+    "image": "/images/hero-organ.webp",
+    "imageAlt": {
+      "hu": "Koncertek",
+      "en": "Concerts"
+    }
+  },
+  "/contact": {
+    "title": {
+      "hu": "Kapcsolat — Kis Benedek",
+      "en": "Contact — Kis Benedek"
+    },
+    "description": {
+      "hu": "Kapcsolatfelvétel koncertmeghívásokhoz, zenei, filmes és irodalmi együttműködésekhez. Letölthető kétnyelvű sajtóanyag.",
+      "en": "Contact Kis Benedek for concert invitations, music, film and publishing enquiries. Download the bilingual press summary."
+    },
+    "image": "/images/hero-organ.webp",
+    "imageAlt": {
+      "hu": "Kapcsolat",
+      "en": "Contact"
+    }
+  },
+  "/gallery": {
+    "title": {
+      "hu": "Fotógaléria — Kis Benedek",
+      "en": "Photo gallery — Kis Benedek"
+    },
+    "description": {
+      "hu": "Kis Benedek személyes és művészeti fotóarchívuma, tematikus képválogatásokkal.",
+      "en": "The personal and artistic photography archive of Kis Benedek, arranged in thematic collections."
+    },
+    "image": "/images/hero-organ.webp",
+    "imageAlt": {
+      "hu": "Fotógaléria",
+      "en": "Photo gallery"
+    }
+  },
+  "/videos": {
+    "title": {
+      "hu": "Videótár — Kis Benedek",
+      "en": "Video library — Kis Benedek"
+    },
+    "description": {
+      "hu": "Kis Benedek nyilvános YouTube-felvételeinek videótára. Keresés, tematikus válogatások és eredeti lejátszási listák.",
+      "en": "Explore the public YouTube recordings of Kis Benedek by theme and original playlist in a searchable video library."
+    },
+    "image": "/images/hero-organ.webp",
+    "imageAlt": {
+      "hu": "Videótár",
+      "en": "Video library"
+    }
+  },
+  "/music/vihar-es-tornado-szuletese": {
+    "title": {
+      "hu": "Vihar és tornádó születése — Kis Benedek",
+      "en": "The Storm and the Birth of a Tornado — Kis Benedek"
+    },
+    "description": {
+      "hu": "Kis Benedek saját zeneszerzői projektje, amelynek központi képe egy vihar és egy tornádó születése.",
+      "en": "An original composition project by Kis Benedek, centred on the image of a storm and the birth of a tornado."
+    },
+    "image": "/images/storm.webp",
+    "imageAlt": {
+      "hu": "Vihar és születő tornádó – projektillusztráció",
+      "en": "Storm and forming tornado – project illustration"
+    }
+  }
+}

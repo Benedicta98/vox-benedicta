@@ -1,0 +1,186 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
+import { pageNames, chapters } from '../lib/chapters';
+
+function Monogram() {
+  return (
+    <span className="identity" aria-hidden="true">
+      <svg className="monogram" viewBox="0 0 52 43" fill="none">
+        <path d="M4 3h12M9 3v36M4 39h12M9 25 31 3m-7 0h12M16 19l17 20m-7 0h13" />
+        <path d="M26 4h9c13 0 14 15 2 17 16 0 15 18 0 18h-4M30 7v11m0 7v5" />
+      </svg>
+      <span>KIS BENEDEK</span>
+    </span>
+  );
+}
+function SiteHeader({ lang }) {
+  let t = usePathname()?.replace(/\/$/, '') || '/';
+  let n = t === `/${lang}` || t === '/';
+  let [s, o] = useState(false);
+  let [l, u] = useState(false);
+  let k = useRef(null);
+  let b = useRef(null);
+  let j = useRef(null);
+  let w = lang === 'hu';
+  useEffect(() => {
+    let e = () => k.current?.toggleAttribute('data-scrolled', window.scrollY > 50);
+    e();
+    window.addEventListener('scroll', e, {
+      passive: true,
+    });
+    return () => window.removeEventListener('scroll', e);
+  }, []);
+  useEffect(() => {
+    o(false);
+    u(false);
+  }, [t]);
+  useEffect(() => {
+    if (s || l) {
+      document.addEventListener('pointerdown', e);
+      document.addEventListener('keydown', t);
+      return () => {
+        document.removeEventListener('pointerdown', e);
+        document.removeEventListener('keydown', t);
+      };
+    }
+    function e(e) {
+      if (!k.current?.contains(e.target)) {
+        o(false);
+        u(false);
+      }
+    }
+    function t(e) {
+      if (e.key === 'Escape') {
+        (l ? j : b).current?.focus();
+        o(false);
+        u(false);
+      }
+    }
+  }, [s, l]);
+  let x = () => {
+    o(false);
+    u(false);
+  };
+  return (
+    <header
+      className={`site-header ${n ? 'home-header' : ''} ${l ? 'menu-showing' : ''}`}
+      ref={k}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          x();
+        }
+      }}
+    >
+      <div className="header-inner site-width">
+        <Link prefetch={false} href={`/${lang}`} className="brand-link" aria-label={w ? 'Kis Benedek – kezdőlap' : 'Kis Benedek – home'} onClick={x}>
+          <Monogram />
+        </Link>
+        <nav className="desktop-nav" aria-label={w ? 'Fő navigáció' : 'Main navigation'}>
+          <div className="universe-nav">
+            <button
+              type="button"
+              className={`nav-item ${s ? 'is-open' : ''}`}
+              ref={b}
+              onClick={() => o(!s)}
+              aria-expanded={s}
+              aria-controls="chapter-menu"
+            >
+              {pageNames[lang].home}
+              <ChevronDown size={12} />
+            </button>
+            {s && (
+              <div id="chapter-menu" className="chapter-menu">
+                {chapters.map((t, n) => (
+                  <Link prefetch={false} href={`/${lang}/${t.id}`} onClick={x} key={t.id}>
+                    <span className="menu-number">0{n + 1}</span>
+                    <span>
+                      {t.title}
+                      <small>{t[lang]}</small>
+                    </span>
+                    <ArrowUpRight size={15} />
+                  </Link>
+                ))}
+                <Link prefetch={false} href={`/${lang}#universe`} className="menu-overview" onClick={x}>
+                  {w ? 'Összes fejezet' : 'All chapters'}
+                  <span aria-hidden="true">↗</span>
+                </Link>
+              </div>
+            )}
+          </div>
+          {['about', 'concerts', 'gallery', 'videos', 'contact'].map((n) => (
+            <Link prefetch={false} className="nav-item" href={`/${lang}/${n}`} aria-current={t === `/${lang}/${n}` ? 'page' : undefined} key={n}>
+              {pageNames[lang][n]}
+            </Link>
+          ))}
+        </nav>
+        <div className="header-end">
+          <div className="languages" aria-label={w ? 'Nyelvválasztás' : 'Choose language'}>
+            {['hu', 'en'].map((n, s) => (
+              <span key={n}>
+                {s === 1 && (
+                  <span className="lang-separator" aria-hidden="true">
+                    /
+                  </span>
+                )}
+                <Link
+                  prefetch={false}
+                  className={lang === n ? 'active' : ''}
+                  lang={n}
+                  hrefLang={n}
+                  href={(t || '/hu').replace(/^\/(hu|en)(?=\/|$)/, `/${n}`)}
+                  aria-label={n === 'hu' ? 'HU – Magyar' : 'EN – English'}
+                  aria-current={n === lang ? 'true' : undefined}
+                  onClick={(e) => {
+                    if (location.search || location.hash) {
+                      e.preventDefault();
+                      location.assign((t || '/hu').replace(/^\/(hu|en)(?=\/|$)/, `/${n}`) + location.search + location.hash);
+                    }
+                  }}
+                >
+                  {n.toUpperCase()}
+                </Link>
+              </span>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="mobile-toggle"
+            ref={j}
+            aria-expanded={l}
+            aria-controls="mobile-nav"
+            aria-label={l ? (w ? 'Menü bezárása' : 'Close menu') : w ? 'Menü megnyitása' : 'Open menu'}
+            onClick={() => u(!l)}
+          >
+            {l ? <X /> : <Menu />}
+          </button>
+        </div>
+      </div>
+      {l && (
+        <nav id="mobile-nav" className="mobile-nav" aria-label={w ? 'Mobil navigáció' : 'Mobile navigation'}>
+          <Link prefetch={false} className="mobile-overview" href={`/${lang}#universe`} onClick={x}>
+            {pageNames[lang].home}
+            <ArrowUpRight size={16} />
+          </Link>
+          <div className="mobile-chapters">
+            {chapters.map((t, n) => (
+              <Link prefetch={false} href={`/${lang}/${t.id}`} onClick={x} key={t.id}>
+                <small>0{n + 1}</small>
+                {t.title}
+              </Link>
+            ))}
+          </div>
+          {['about', 'concerts', 'gallery', 'videos', 'contact'].map((t) => (
+            <Link prefetch={false} href={`/${lang}/${t}`} onClick={x} key={t}>
+              {pageNames[lang][t]}
+            </Link>
+          ))}
+        </nav>
+      )}
+    </header>
+  );
+}
+
+export default SiteHeader;
