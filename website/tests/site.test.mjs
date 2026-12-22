@@ -52,6 +52,28 @@ test('the learning platform is inside, under its own address', () => {
   for (const [, src] of page.matchAll(/(?:href|src)="(\/[^"]+)"/g)) assert.match(src, /^\/irz\//);
 });
 
+test('before its database is connected the site shows what it was built with, and nothing can be changed', async () => {
+  const { withStart } = await import('../server/start.js');
+  const { publicPhotos, photoFile } = await import('../server/photos.js');
+  const { publicRepertoire } = await import('../server/repertoire.js');
+  const ASSETS = {
+    fetch: async (url) => {
+      const f = join(out, url.pathname);
+      return existsSync(f) ? new Response(readFileSync(f)) : new Response(null, { status: 404 });
+    },
+  };
+  const request = new Request('https://benedekkis.pages.dev/api/media/photos');
+  const env = withStart({ ASSETS }, request);
+  const { photos } = await (await publicPhotos(new URL(request.url), env)).json();
+  assert.equal(photos.length, 5);
+  for (const p of photos) assert.equal((await photoFile(env, p.id, 'large', false)).status, 200);
+  await assert.rejects(photoFile(env, 'missing', 'large', false), { status: 404 });
+  assert.equal((await (await publicRepertoire(env)).json()).entries.length, 11);
+  assert.throws(() => env.DB.prepare('delete from photos'), { status: 503 });
+  const connected = { DB: {} };
+  assert.equal(withStart(connected, request), connected);
+});
+
 test('the learning platform opens without a connection', () => {
   const files = JSON.parse(readFileSync(join(out, 'irz/sw.js'), 'utf8').match(/const FILES = (\[.*?\]);/s)[1]);
   assert.ok(files.length > 15);

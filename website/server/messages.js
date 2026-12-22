@@ -20,11 +20,14 @@ async function person(request, env, what) {
   if (typeof b.requestId === 'string' && /^[0-9a-f-]{36}$/i.test(b.requestId)) m.request = b.requestId;
   // Only robots fill in the field that nobody sees. They are told it worked.
   const robot = !!b.website;
-  if (!robot) await throttle(env, request, what, 4, 15);
+  if (!robot && !env.unconnected) await throttle(env, request, what, 4, 15);
   return { b, m, robot };
 }
 
 async function store(env, kind, m) {
+  const reference = crypto.randomUUID().slice(0, 8).toUpperCase();
+  // Nowhere to keep it yet: the visitor's own mail carries it.
+  if (env.unconnected) return { reference, again: true };
   if (m.request) {
     const before = await env.DB.prepare('select reference, body, email from messages where request = ?').bind(m.request).first();
     if (before) {
@@ -32,7 +35,6 @@ async function store(env, kind, m) {
       return { reference: before.reference, again: true };
     }
   }
-  const reference = crypto.randomUUID().slice(0, 8).toUpperCase();
   const now = Date.now();
   await env.DB.batch([
     env.DB.prepare('delete from messages where at < ?').bind(now - YEAR),
@@ -83,10 +85,10 @@ export async function apply(request, env, later) {
   if (!Object.hasOwn(experiences, b.experience ?? '') || !Object.hasOwn(instruments, b.organ ?? '') || b.consent !== APPLICATION_CONSENT)
     throw new Refusal(400, 'invalid');
   Object.assign(m, { experience: b.experience, organ: b.organ });
-  if (robot) return json({ ok: true, reference: '00000000' });
+  if (robot) return json({ ok: true, reference: '00000000', delivery: 'accepted' });
   const { reference, again } = await store(env, 'application', m);
   if (!again) later(tell(env, 'Új jelentkezés érkezett személyes mentorálásra.'));
-  return json({ ok: true, reference });
+  return json({ ok: true, reference, delivery: env.unconnected ? 'email_draft' : 'accepted' });
 }
 
 const label = ([hu, en] = ['', '']) => ({ hu, en });

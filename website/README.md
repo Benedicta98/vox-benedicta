@@ -21,8 +21,8 @@ Az IRZ szervere önmagában senkinek nem válaszol: csak a honlap kapujának, a 
 | `src/content` | A szövegek két nyelven. A módszertani írás: `method.js` |
 | `src/styles` | A megjelenés; az oktatási fejezeté: `education.css` |
 | `functions`, `server` | Ami a honlapon válaszol: űrlapok, stúdió, kapu az IRZ-hez |
-| `db` | Az adatbázis táblái és a korábbi honlapról áthozott művek, videók, fotók |
-| `scripts` | Építés (`portal`), élesítés (`setup`), adatok betöltése (`data`) |
+| `db` | Az adatbázis táblái és a korábbi honlapról áthozott művek és fotók. A videótár a YouTube-kulcs beállítása után magától töltődik fel |
+| `scripts` | Építés (`portal`), egyfájlos csomag (`package`), élesítés (`setup`), adatok betöltése (`data`) |
 | `tests` | A kész oldal ellenőrzése és egy böngészős végigjárás |
 
 ## Kipróbálás a saját gépeden
@@ -32,7 +32,7 @@ Node 22 vagy újabb kell hozzá.
 ```sh
 npm ci
 npm run portal                       # a honlap és az IRZ együtt, az out mappába
-node scripts/data.mjs --local        # egyszer: művek, videók, fotók
+node scripts/data.mjs --local        # egyszer: művek, fotók
 printf 'STUDIO_PASSWORD="legalabb tizenket jel"\nIRZ_LINK_KEY="barmi hosszu szoveg"\nIRZ_BACKEND="http://127.0.0.1:8090"\n' > .dev.vars
 npm run preview                      # http://localhost:8788
 ```
@@ -55,6 +55,18 @@ Három ingyenes fiók kell. Egyik lépésnél se válassz fizetős csomagot vagy
 | Cloudflare | honlap, cím, HTTPS, fájltár | 1 GB tárhely és napi 1000 írás a tárban, 25 MB egy érték |
 | Render | az IRZ szervere | 512 MB memória, negyedóra csend után elalszik |
 | Neon | az IRZ adatbázisa | 0,5 GB, használaton kívül elalszik |
+
+### A leggyorsabb út: a honlap egyetlen fájlból
+
+Ehhez csak egy ingyenes Cloudflare-fiók kell. A csomagot az `npm run portal && npm run package` készíti el (`benedekkis.zip`).
+
+1. A [Cloudflare vezérlőpultján](https://dash.cloudflare.com/) „Workers & Pages › Create application › Get started › Drag and drop your files”.
+2. A projekt neve legyen `benedekkis`; ebből lesz a `benedekkis.pages.dev` cím.
+3. Húzd be a zip-fájlt, majd „Deploy site”.
+
+A honlap ezzel nyilvános: minden oldal, a fotótár, a repertoár és az IRZ bemutatója működik. A jelentkezés és a kapcsolatfelvétel ilyenkor kész levelet ad, amelyet a látogató a saját levelezőjéből küld el. A stúdió és maga az IRZ akkor nyílik meg, ha az alábbi lépések is megvannak; ugyanaz a projekt folytatódik, a cím nem változik.
+
+### A teljes rendszer
 
 Minden lépés böngészőben megy, programot nem kell telepíteni.
 

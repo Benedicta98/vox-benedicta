@@ -3,6 +3,7 @@ import { store } from '../../server/irz.js';
 import { apply, contact, messages } from '../../server/messages.js';
 import { addPhoto, adminPhotos, changePhoto, orderPhotos, photoFile, publicPhotos } from '../../server/photos.js';
 import { adminRepertoire, deleteWork, publicRepertoire, saveWork } from '../../server/repertoire.js';
+import { withStart } from '../../server/start.js';
 import { guard, session } from '../../server/studio.js';
 import { adminVideos, changeVideo, connection, publicVideos, syncNow, thumbnail } from '../../server/videos.js';
 
@@ -68,7 +69,7 @@ async function answer({ request, env, params, waitUntil }) {
 
 export async function onRequest(context) {
   try {
-    return await answer({ ...context, waitUntil: context.waitUntil.bind(context) });
+    return await answer({ ...context, env: withStart(context.env, context.request), waitUntil: context.waitUntil.bind(context) });
   } catch (e) {
     if (e instanceof Refusal) return json({ error: e.message }, e.status);
     console.error(e);

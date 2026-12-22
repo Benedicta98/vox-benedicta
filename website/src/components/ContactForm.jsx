@@ -3,10 +3,9 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { cI, vp, I8 } from '../lib/programme';
 
-let l = {
-  h: 'benedekkis21@gmail.com',
-}.h;
-function ManualCopy({ lang, subject, body }) {
+export const ADDRESS = 'benedekkis21@gmail.com';
+let l = ADDRESS;
+export function ManualCopy({ lang, subject, body }) {
   let r = cI[lang];
   let [c, d] = useState('');
   let m = useRef(null);

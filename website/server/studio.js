@@ -3,7 +3,7 @@ import { json, readJson, Refusal, hmac, same, sameOrigin, secretFor, throttle } 
 /** The private studio has one password (the secret STUDIO_PASSWORD); changing it signs everybody out. */
 const COOKIE = '__Host-studio';
 const DAYS = 14;
-const ready = (env) => (env.STUDIO_PASSWORD ?? '').length >= 12 && !!env.DB;
+const ready = (env) => (env.STUDIO_PASSWORD ?? '').length >= 12 && !env.unconnected;
 const cookie = (value, age) => `${COOKIE}=${value}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;
 
 export async function signedIn(request, env) {
