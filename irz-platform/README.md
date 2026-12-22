@@ -47,3 +47,7 @@ cd server && ./gradlew test            # jogosultság, elkülönítés, mentés,
 cd web && npm test && npm run check    # felületi logika, a két nyelv egyezése, típusok
 cd web && node e2e/lesson.mjs          # egy teljes óra két böngészőben, futó „dev” szerver mellett
 ```
+
+## Betűtípusok
+
+Manrope (SIL Open Font License 1.1) és a TeX Gyre Schola szűkített, „IRZ Schola” néven szereplő változata (GUST Font License). A licencek a `web/public/licenses` mappában vannak, és az alkalmazással együtt kerülnek ki.
