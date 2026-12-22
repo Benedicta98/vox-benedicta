@@ -673,7 +673,7 @@
 
 /* Application */
 .edu-way {
-  margin: 0 0 2rem;
+  margin: 2rem 0;
   padding: 0;
   list-style: none;
   counter-reset: way;

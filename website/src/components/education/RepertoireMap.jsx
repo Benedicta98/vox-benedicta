@@ -65,7 +65,8 @@ const WORKS = [
     ideas: [],
   },
 ];
-const short = (s) => (s.length > 20 ? `${s.slice(0, 18).trim()}…` : s);
+/** The first words of a chorale are enough on the map: “Ich ruf zu dir”. */
+const short = (s) => s.split(',')[0];
 
 export default function RepertoireMap({ lang }) {
   const t = pick(lang);
@@ -127,7 +128,7 @@ export default function RepertoireMap({ lang }) {
             <g transform="scale(.6)">
               <Petals lights={w.lights} />
             </g>
-            <text y="54" textAnchor="middle">
+            <text y="54" textAnchor="middle" aria-hidden="true">
               {short(t(...w.name))}
             </text>
           </g>

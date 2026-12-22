@@ -1458,3 +1458,52 @@ main:focus {
     width: auto;
   }
 }
+@media (min-width: 1031px) and (max-width: 1200px) {
+  .header-inner {
+    gap: 20px;
+  }
+  .desktop-nav {
+    gap: 18px;
+  }
+  .header-end {
+    gap: 14px;
+    padding-left: 14px;
+  }
+  .identity {
+    gap: 11px;
+  }
+  .identity > span {
+    font-size: 16px;
+  }
+  .nav-item {
+    font-size: 12.5px;
+  }
+  .irz-nav {
+    margin-right: 0;
+  }
+  .irz-word {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .irz-button svg {
+    display: none;
+  }
+}
+.languages {
+  white-space: nowrap;
+}
+@media (max-width: 400px) {
+  .header-end {
+    gap: 9px;
+  }
+  .header-inner {
+    gap: 10px;
+  }
+  .identity {
+    gap: 9px;
+  }
+  .identity > span {
+    font-size: 14px;
+  }
+}
