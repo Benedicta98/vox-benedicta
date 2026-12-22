@@ -60,7 +60,7 @@ class FlowTest {
             shadowOf(Looper.getMainLooper()).idle()
             rule.waitForIdle()
         }
-        rule.waitUntil(20_000) { done() }
+        rule.waitUntil(5_000) { done() }
     }
 
     private fun logsFor(questId: Long) = container.state.value.logs.count { it.questId == questId }
@@ -116,6 +116,10 @@ class FlowTest {
         // "A slow afternoon" side quest; force skips the gentle repeat question
         runBlocking { container.complete(15L, Tier.NORMAL, force = true) }
         settle { container.state.value.logs.size == before + 1 }
+        // On some days the sample world is one entry short of a new level; its celebration comes first.
+        val celebration = rule.onAllNodesWithText("LEVEL UP", substring = true)
+        repeat(3) { if (celebration.fetchSemanticsNodes().isNotEmpty()) { celebration.onFirst().performClick(); rule.waitForIdle() } }
+        settle { celebration.fetchSemanticsNodes().isEmpty() }
         rule.onNodeWithText("Undo").performClick()
         settle { container.state.value.logs.size == before }
         assertEquals(xpBefore, container.state.value.progress.totalXp)
