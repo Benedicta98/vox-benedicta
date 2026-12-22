@@ -167,6 +167,7 @@ object Routes {
     const val UNIVERSE = "universe?focus={focus}"
     const val CARD = "card/{id}"
     const val WORLDS = "worlds"
+    const val VISIT = "visit"
     // 4.0
     const val CHAIN = "chain/{id}?from={from}&to={to}"
     const val COACH = "coach"
@@ -255,6 +256,7 @@ class Navigator(private val nav: NavHostController) {
     fun card(pieceId: Long) = nav.navigate("card/$pieceId")
     /** The seven worlds gallery (themes). */
     fun worlds() = nav.navigate(Routes.WORLDS)
+    fun visit() = nav.navigate(Routes.VISIT)
     /** Guided chaining practice on [range] (0-based bars); null = the piece's return point. */
     fun chain(pieceId: Long, range: IntRange? = null) = nav.navigate("chain/$pieceId?from=${range?.first ?: -1}&to=${range?.last ?: -1}")
     /** The practice assistant. */
@@ -480,6 +482,7 @@ fun AppRoot() {
                         composable(Routes.REST_PAUSE_RUN) { hu.voxbenedicta.repertoire.feature.restpause.RestPauseRunScreen(navigator) }
                         composable(Routes.REST_PAUSE_STATS) { hu.voxbenedicta.repertoire.feature.restpause.RestPauseStatsScreen(navigator) }
                         composable(Routes.WORLDS) { hu.voxbenedicta.repertoire.feature.worlds.WorldGalleryScreen(navigator) }
+                        composable(Routes.VISIT) { hu.voxbenedicta.repertoire.feature.worlds.WorldVisitScreen(navigator) }
                         composable(Routes.MUSIC_DISCOVERY, arguments = listOf(navArgument("shelf") { type = NavType.StringType; defaultValue = "" })) { e ->
                             hu.voxbenedicta.repertoire.feature.musicdiscovery.MusicDiscoveryScreen(navigator, e.arguments?.getString("shelf")?.takeIf { it.isNotBlank() })
                         }

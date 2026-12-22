@@ -27,7 +27,8 @@ internal class ArchiveSpace(kit: SpaceKit) : Space(kit) {
     private val out = FloatArray(3)
     private val dust = seeds(90, 3)
 
-    override val area = floatArrayOf(-1.5f, 1.5f, -1f, 15f)
+    override val area = floatArrayOf(-0.8f, 0.8f, z0, 15f)
+    override val seam get() = z0
 
     override fun build() {
         val dark = kit.dark

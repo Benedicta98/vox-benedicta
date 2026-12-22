@@ -67,6 +67,7 @@ import hu.voxbenedicta.repertoire.ui.cosmos.WorldStyle
 import hu.voxbenedicta.repertoire.ui.cosmos.Worlds
 import hu.voxbenedicta.repertoire.ui.cosmos.emblemGlyph
 import hu.voxbenedicta.repertoire.ui.cosmos.ornateFrame
+import hu.voxbenedicta.repertoire.ui.space.spacePossible
 import hu.voxbenedicta.repertoire.ui.theme.LocalRtColors
 import hu.voxbenedicta.repertoire.ui.theme.MonumentalStyle
 import hu.voxbenedicta.repertoire.ui.theme.Rt
@@ -104,7 +105,7 @@ fun WorldGalleryScreen(navigator: Navigator) {
             itemsIndexed(Worlds.ALL, key = { _, w -> w.theme.key }) { i, w ->
                 val unlocked = w.theme.isUnlocked(level, overview.unlockedKeys)
                 WorldPanel(
-                    world = w, focused = i == focused, active = w.theme == current, unlocked = unlocked, level = level,
+                    world = w, focused = i == focused, active = w.theme == current, unlocked = unlocked, level = level, onVisit = { navigator.visit() },
                     modifier = Modifier.padding(horizontal = 16.dp).testTag("world_${w.theme.key}"),
                 ) {
                     scope.launch {
@@ -126,7 +127,7 @@ fun WorldGalleryScreen(navigator: Navigator) {
 }
 
 @Composable
-private fun WorldPanel(world: WorldStyle, focused: Boolean, active: Boolean, unlocked: Boolean, level: Int, modifier: Modifier = Modifier, onEnter: () -> Unit) {
+private fun WorldPanel(world: WorldStyle, focused: Boolean, active: Boolean, unlocked: Boolean, level: Int, modifier: Modifier = Modifier, onVisit: () -> Unit = {}, onEnter: () -> Unit) {
     val dark = Rt.colors.isDark
     val colors = if (dark) world.dark else world.light()
     val fx = Rt.fx
@@ -171,6 +172,8 @@ private fun WorldPanel(world: WorldStyle, focused: Boolean, active: Boolean, unl
                             }
                         }
                         when {
+                            // The world the app stands in can be walked through.
+                            active && fx.space && spacePossible() -> GlowButton(stringResource(R.string.visit_enter), onClick = onVisit, icon = RtIcons.Compass, color = colors.gold, compact = true, modifier = Modifier.testTag("world_visit"))
                             active -> Pill(stringResource(R.string.world_active), colors.gold, icon = RtIcons.Check)
                             unlocked -> GlowButton(stringResource(R.string.world_enter), onClick = onEnter, color = colors.gold, compact = true)
                             else -> Icon(RtIcons.Lock, null, tint = colors.textSecondary, modifier = Modifier.size(20.dp))

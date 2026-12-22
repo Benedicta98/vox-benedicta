@@ -29,7 +29,7 @@ import hu.voxbenedicta.repertoire.feature.universe.UniverseExplorerScreen
 import hu.voxbenedicta.repertoire.navigation.Navigator
 import hu.voxbenedicta.repertoire.ui.components.GameBackground
 import hu.voxbenedicta.repertoire.ui.theme.RepertoireTheme
-import hu.voxbenedicta.repertoire.ui.universe.UCamera
+import hu.voxbenedicta.repertoire.ui.universe.homeCamera
 import hu.voxbenedicta.repertoire.ui.universe.UPiece
 import hu.voxbenedicta.repertoire.ui.universe.UniverseLayoutEngine
 import kotlinx.coroutines.flow.first
@@ -128,8 +128,7 @@ class UniverseTest {
         val size = node.fetchSemanticsNode().size
         val w = size.width.toFloat()
         val h = size.height.toFloat()
-        val cam = UCamera.fit(layout.radius * 0.8f, w, h).copy(y = layout.radius * 0.1f)
-        val p = cam.toScreen(target.cx, target.cy, w, h)
+        val p = homeCamera(layout, w, h, 0f).toScreen(target.cx, target.cy, w, h, layout.lift(target))
         node.performTouchInput { click(Offset(p.x, p.y)) }
         settle({ rule.onAllNodesWithTag("constellation_panel").fetchSemanticsNodes().isNotEmpty() })
         assertTrue(rule.onAllNodesWithTag("constellation_panel").fetchSemanticsNodes().isNotEmpty())

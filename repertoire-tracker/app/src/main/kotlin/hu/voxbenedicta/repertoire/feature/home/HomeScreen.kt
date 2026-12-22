@@ -3,7 +3,11 @@ package hu.voxbenedicta.repertoire.feature.home
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -117,7 +121,7 @@ import hu.voxbenedicta.repertoire.ui.theme.MonumentalStyle
 import hu.voxbenedicta.repertoire.ui.theme.Rt
 import hu.voxbenedicta.repertoire.ui.titleRes
 import hu.voxbenedicta.repertoire.ui.universe.ConstellationPanel
-import hu.voxbenedicta.repertoire.ui.universe.UCamera
+import hu.voxbenedicta.repertoire.ui.universe.homeCamera
 import hu.voxbenedicta.repertoire.ui.universe.UniverseCanvas
 import hu.voxbenedicta.repertoire.ui.universe.UniverseIntro
 import hu.voxbenedicta.repertoire.ui.universe.UniverseLayout
@@ -128,7 +132,6 @@ import hu.voxbenedicta.repertoire.util.formatRelativeDay
 import hu.voxbenedicta.repertoire.util.formatWeekday
 import kotlinx.coroutines.launch
 import kotlin.math.PI
-import kotlin.math.hypot
 import kotlin.math.sin
 
 @Composable
@@ -295,11 +298,12 @@ private fun UniverseHero(
     val scope = rememberCoroutineScope()
     val heroHeight = (LocalConfiguration.current.screenHeightDp * 0.62f).coerceIn(380f, 600f).dp
     val intro = remember { Animatable(if (UniverseIntro.played || !fx.motion) 1f else 0f) }
+    val spin = remember { Animatable(0f) }
     val introDone by remember { derivedStateOf { intro.value >= 1f } }
     LaunchedEffect(layout != null) {
         val l = layout ?: return@LaunchedEffect
         UniverseIntro.played = true
-        if (intro.value < 1f && !l.isEmpty && fx.motion) intro.animateTo(1f, tween(1600, easing = LinearOutSlowInEasing)) else intro.snapTo(1f)
+        if (intro.value < 1f && !l.isEmpty && fx.motion) intro.animateTo(1f, tween(2100, easing = LinearOutSlowInEasing)) else intro.snapTo(1f)
     }
     val piece = selected?.let { id -> overview.pieces.firstOrNull { it.id == id } }
     val emptyUniverse = overview.loaded && overview.pieces.isEmpty()
@@ -337,25 +341,25 @@ private fun UniverseHero(
             if (layout != null) {
                 UniverseCanvas(
                     layout,
-                    Modifier.fillMaxSize().testTag("home_universe"),
-                    camera = { w, h, t ->
-                        val base = UCamera.fit(layout.radius * 0.8f, w, h)
-                        base.copy(y = layout.radius * 0.1f, rotation = if (fx.motion) t * 0.006f else 0f)
-                    },
+                    Modifier.fillMaxSize().testTag("home_universe")
+                        // A sideways stroke spins the galaxy; it glides on and settles.
+                        .draggable(
+                            rememberDraggableState { dx -> scope.launch { spin.snapTo(spin.value - dx / (density * 170f)) } },
+                            Orientation.Horizontal,
+                            onDragStopped = { v -> if (fx.motion) scope.launch { spin.animateDecay(-v / (density * 170f), exponentialDecay(1.1f)) } },
+                        ),
+                    camera = { w, h, t -> homeCamera(layout, w, h, if (fx.motion) t else 0f, intro.value, spin.value) },
                     intro = { intro.value },
                     selected = selected,
                     description = a11y,
                     ties = ties,
-                    onTap = { pt, cam ->
+                    onTap = { tap ->
                         if (intro.value < 1f) {
                             scope.launch { intro.snapTo(1f) }
                         } else if (emptyUniverse) {
                             navigator.editPiece(null)
                         } else {
-                            val tol = 30f * density / cam.scale
-                            val hit = layout.constellations
-                                .minByOrNull { hypot(pt.x - it.cx, pt.y - it.cy) - it.radius }
-                                ?.takeIf { hypot(pt.x - it.cx, pt.y - it.cy) - it.radius <= tol }
+                            val hit = tap.constellation(30f * density)
                             onSelect(if (hit == null || hit.pieceId == selected) null else hit.pieceId)
                         }
                     },
@@ -403,8 +407,9 @@ private fun HeroHeader(navigator: Navigator, modifier: Modifier = Modifier) {
     val c = Rt.colors
     Row(modifier.padding(start = 20.dp, end = 12.dp, top = 14.dp), verticalAlignment = Alignment.Top) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.home_eyebrow).uppercase(), style = EyebrowStyle, color = c.gold, maxLines = 1)
-            Text(stringResource(R.string.app_name_short), style = MonumentalStyle.copy(brush = metalBrush()), maxLines = 1)
+            // The sky behind it is always a night sky, by day too: the lettering is the bright metal.
+            Text(stringResource(R.string.home_eyebrow).uppercase(), style = EyebrowStyle, color = Rt.world.dark.gold, maxLines = 1)
+            Text(stringResource(R.string.app_name_short), style = MonumentalStyle.copy(brush = Brush.linearGradient(Rt.world.metal)), maxLines = 1)
         }
         IconCircleButton(RtIcons.Constellation, stringResource(R.string.universe_explore), onClick = { navigator.universe() }, tint = c.gold, modifier = Modifier.testTag("home_explore"))
         Spacer(Modifier.width(8.dp))

@@ -1,5 +1,8 @@
 package hu.voxbenedicta.repertoire.ui.universe
 
+import kotlin.math.hypot
+import kotlin.math.cos
+import androidx.compose.foundation.gestures.calculateRotation
 import hu.voxbenedicta.repertoire.ui.irz.color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
@@ -26,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -95,13 +99,36 @@ fun rememberUniverseLayout(
     return layout
 }
 
+/** A tap on the sky: where it was and what stands there. */
+class UniverseTap(val at: Offset, val camera: UCamera, private val w: Float, private val h: Float, private val render: UniverseRender) {
+    /** The point of the galactic plane under the finger. */
+    val world: Offset get() = camera.toWorld(at, w, h)
+    fun constellation(slack: Float): UConstellation? = render.constellationAt(at, camera, w, h, slack)
+    fun star(reach: Float): UStar? = render.starAt(at, camera, w, h, reach)
+}
+
+/**
+ * The view of the home page: the galaxy lies aslant and turns by itself; while it ignites the
+ * camera comes in over its rim. [spin] is how far the user has turned it.
+ */
+fun homeCamera(layout: UniverseLayout, w: Float, h: Float, t: Float, intro: Float = 1f, spin: Float = 0f): UCamera {
+    val base = UCamera.fit(layout.radius * 0.8f, w, h)
+    val e = 1f - (1f - intro.coerceIn(0f, 1f)).let { it * it * it }
+    val turn = t * 0.014f + spin - (1f - e) * 0.9f
+    val drop = layout.radius * 0.1f
+    return UCamera(
+        sin(turn) * drop, cos(turn) * drop, base.scale * (0.62f + 0.44f * e), turn,
+        1.2f + (0.62f + 0.05f * sin(t * 0.08f) - 1.2f) * e,
+    )
+}
+
 /**
  * Draws [layout] through a camera that is evaluated at draw time (so camera animations and
  * the cosmic clock only invalidate drawing, never composition).
  *
  * @param camera world → screen mapping for a view of w×h px at clock time t.
  * @param labels label opacity for a given camera and fit scale (0 = no labels).
- * @param onTap world position of a tap (and the camera used for it).
+ * @param onTap what a tap met (see [UniverseTap]).
  */
 @Composable
 fun UniverseCanvas(
@@ -116,8 +143,8 @@ fun UniverseCanvas(
     brightness: Float = 1f,
     description: String? = null,
     ties: List<UniverseTie> = emptyList(),
-    onTap: ((world: Offset, cam: UCamera) -> Unit)? = null,
-    onDoubleTap: ((world: Offset, cam: UCamera) -> Unit)? = null,
+    onTap: ((UniverseTap) -> Unit)? = null,
+    onDoubleTap: ((UniverseTap) -> Unit)? = null,
 ) {
     val world = LocalWorld.current
     val palette = remember(world) { UniversePalette.of(world) }
@@ -127,26 +154,22 @@ fun UniverseCanvas(
     val measurer = rememberTextMeasurer(cacheSize = 64)
     val titleStyle = TextStyle(fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 0.6.sp, textAlign = TextAlign.Center, color = palette.label)
     val subStyle = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 9.sp, letterSpacing = 0.4.sp, textAlign = TextAlign.Center, color = palette.gold)
+    val lens = remember { ULens() }
     val centres = remember(layout) { layout.constellations.associateBy { it.pieceId } }
+    val placed = remember { ArrayList<Rect>() }
+    val labelLight = remember(layout) { HashMap<Long, Float>() }
+    val nearest = remember(layout) { layout.constellations.toMutableList() }
     val tieLabels = remember(ties, measurer) { HashMap<UniverseTie, TextLayoutResult>() }
     val labelCache = remember(layout, measurer) { HashMap<Long, Pair<TextLayoutResult, TextLayoutResult>>() }
 
     val gestures = if (onTap != null || onDoubleTap != null) {
-        Modifier.pointerInput(layout, onTap, onDoubleTap) {
-            detectTapGestures(
-                onTap = onTap?.let { cb ->
-                    { pos: Offset ->
-                        val cam = camera(size.width.toFloat(), size.height.toFloat(), clock.time.value)
-                        cb(cam.toWorld(pos, size.width.toFloat(), size.height.toFloat()), cam)
-                    }
-                },
-                onDoubleTap = onDoubleTap?.let { cb ->
-                    { pos: Offset ->
-                        val cam = camera(size.width.toFloat(), size.height.toFloat(), clock.time.value)
-                        cb(cam.toWorld(pos, size.width.toFloat(), size.height.toFloat()), cam)
-                    }
-                },
-            )
+        Modifier.pointerInput(render, onTap, onDoubleTap) {
+            fun tap(pos: Offset): UniverseTap {
+                val w = size.width.toFloat()
+                val h = size.height.toFloat()
+                return UniverseTap(pos, camera(w, h, clock.time.value), w, h, render)
+            }
+            detectTapGestures(onTap = onTap?.let { cb -> { cb(tap(it)) } }, onDoubleTap = onDoubleTap?.let { cb -> { cb(tap(it)) } })
         }
     } else Modifier
 
@@ -167,11 +190,18 @@ fun UniverseCanvas(
                         val b = centres[tie.b] ?: continue
                         val near = selected == tie.a || selected == tie.b
                         val alpha = (if (selected == null) 0.4f else if (near) 0.95f else 0.1f) * intro().coerceIn(0f, 1f) * brightness
-                        val p0 = cam.toScreen(a.cx, a.cy, size.width, size.height)
-                        val p1 = cam.toScreen(b.cx, b.cy, size.width, size.height)
-                        // A light bow between the two works; ideas travel along it both ways.
-                        val bow = Offset(-(p1.y - p0.y), p1.x - p0.x) * 0.16f
-                        val mid = (p0 + p1) / 2f + bow
+                        lens.aim(cam, size.width, size.height)
+                        val za = layout.lift(a)
+                        val zb = layout.lift(b)
+                        if (!lens.project(a.cx, a.cy, za)) continue
+                        val p0 = Offset(lens.px, lens.py)
+                        if (!lens.project(b.cx, b.cy, zb)) continue
+                        val p1 = Offset(lens.px, lens.py)
+                        // A bow of light rising over the disc; ideas travel along it both ways.
+                        val dx = b.cx - a.cx
+                        val dy = b.cy - a.cy
+                        lens.project((a.cx + b.cx) / 2 - dy * 0.14f, (a.cy + b.cy) / 2 + dx * 0.14f, maxOf(za, zb) + hypot(dx, dy) * 0.38f)
+                        val mid = Offset(lens.px, lens.py)
                         val path = Path().apply { moveTo(p0.x, p0.y); quadraticTo(mid.x, mid.y, p1.x, p1.y) }
                         val w = (0.9f + 0.5f * minOf(tie.strength, 4)) * density
                         drawPath(path, tie.color.copy(alpha = alpha * 0.28f), style = Stroke(w * 3f, cap = StrokeCap.Round))
@@ -190,20 +220,33 @@ fun UniverseCanvas(
                         }
                     }
                     if (la > 0.01f || selected != null) {
-                        for (c in layout.constellations) {
-                            val a = if (c.pieceId == selected) 1f else la * (if (c.archived) 0.5f else 1f)
-                            if (a <= 0.01f) continue
+                        lens.aim(cam, size.width, size.height)
+                        // The nearest works are named first; a name that would cover another one waits.
+                        placed.clear()
+                        for (c in byDistance(layout, lens, selected, nearest)) {
+                            val goal = if (c.pieceId == selected) 1f else la * (if (c.archived) 0.5f else 1f)
+                            if (goal <= 0.01f && (labelLight[c.pieceId] ?: 0f) <= 0.01f) continue
                             val pair = labelCache.getOrPut(c.pieceId) {
                                 val maxW = (150 * density).toInt()
                                 measurer.measure(shorten(c.title, 34), titleStyle, maxLines = 2, constraints = Constraints(maxWidth = maxW)) to
                                     measurer.measure(shortComposer(c.composer), subStyle, maxLines = 1, constraints = Constraints(maxWidth = maxW))
                             }
-                            val anchor = cam.toScreen(c.cx, c.cy + c.radius * 1.05f, size.width, size.height)
+                            if (!lens.project(c.cx, c.cy, layout.lift(c))) continue
+                            val below = c.radius * 1.05f * cam.scale * lens.k * (0.35f + 0.65f * cos(cam.pitch))
+                            val anchor = Offset(lens.px, lens.py + below)
                             // Zoomed out, a figure is only a few dp tall: keep the label clear of its
                             // stars and of the selection ring (≈ 24 dp around the centre).
-                            val centreY = cam.toScreen(c.cx, c.cy, size.width, size.height).y
+                            val centreY = lens.py
                             val top = maxOf(anchor.y + 6 * density, centreY + (if (c.pieceId == selected) 30 else 18) * density)
                             if (anchor.x < -200 || anchor.x > size.width + 200 || top > size.height + 50 || top < -100) continue
+                            val half = maxOf(pair.first.size.width, pair.second.size.width) / 2f
+                            val box = Rect(anchor.x - half, top, anchor.x + half, top + pair.first.size.height + pair.second.size.height)
+                            val free = placed.none { it.overlaps(box) }
+                            if (free) placed += box
+                            val want = if (free) goal else 0f
+                            val a = labelLight[c.pieceId]?.takeIf { motion }?.let { was -> was + (want - was) * 0.14f } ?: want
+                            labelLight[c.pieceId] = a
+                            if (a <= 0.01f) continue
                             drawText(pair.second, topLeft = Offset(anchor.x - pair.second.size.width / 2f, top), alpha = a)
                             drawText(pair.first, topLeft = Offset(anchor.x - pair.first.size.width / 2f, top + pair.second.size.height), alpha = a)
                         }
@@ -213,33 +256,58 @@ fun UniverseCanvas(
     )
 }
 
+/** The constellations in the order they get their names: the selected one, then from the nearest to the farthest. */
+private fun byDistance(layout: UniverseLayout, lens: ULens, selected: Long?, list: MutableList<UConstellation>): List<UConstellation> {
+    val near = HashMap<Long, Float>(list.size * 2)
+    for (c in list) { lens.project(c.cx, c.cy, layout.lift(c)); near[c.pieceId] = if (c.pieceId == selected) Float.MAX_VALUE else lens.k - (if (c.archived) 10f else 0f) }
+    // Nearly sorted from frame to frame: an insertion sort touches almost nothing.
+    for (i in 1 until list.size) {
+        val c = list[i]
+        val v = near.getValue(c.pieceId)
+        var j = i - 1
+        while (j >= 0 && near.getValue(list[j].pieceId) < v) { list[j + 1] = list[j]; j-- }
+        list[j + 1] = c
+    }
+    return list
+}
+
 private fun shorten(s: String, max: Int) = if (s.length <= max) s else s.take(max - 1).trimEnd() + "…"
 
 /** "César Franck" → "Franck"; "J. S. Bach" → "J. S. Bach". */
 private fun shortComposer(c: String): String = c.uppercase()
 
 /**
- * The explorer's camera: pan, pinch, fling, double-tap zoom and cinematic fly-to.
+ * The explorer's camera: pan, pinch, fling, double-tap zoom and cinematic fly-to; with [rest]
+ * above 0 it leans over the plane and can be led around it with two fingers.
  * Values are snapshot state read only while drawing.
  */
 @Stable
-class ExplorerCamera {
+class ExplorerCamera(val rest: Float = 0f, private val fill: Float = 0.92f) {
     var x by mutableFloatStateOf(0f)
     var y by mutableFloatStateOf(0f)
+    /** Height of the point the camera looks at. */
+    var z by mutableFloatStateOf(0f)
     /** px per world unit; 0 until the first layout pass fits the universe. */
     var scale by mutableFloatStateOf(0f)
+    var yaw by mutableFloatStateOf(0f)
+    var pitch by mutableFloatStateOf(rest)
     var fitScale = 1f
         private set
     var radius = 600f
         private set
+    /** Fingers are on the sky (or were a moment ago): it does not turn by itself. */
+    var touched = false
+        internal set
     private var job: kotlinx.coroutines.Job? = null
 
     fun camera(w: Float, h: Float, layoutRadius: Float): UCamera {
         radius = layoutRadius
-        fitScale = UCamera.fit(layoutRadius, w, h, 0.92f).scale
+        fitScale = UCamera.fit(layoutRadius, w, h, fill).scale
         if (scale == 0f) scale = fitScale
-        return UCamera(x, y, scale)
+        return view()
     }
+
+    private fun view() = UCamera(x, y, scale, yaw, pitch, z)
 
     val zoom: Float get() = if (fitScale == 0f) 1f else scale / fitScale
 
@@ -249,74 +317,117 @@ class ExplorerCamera {
         y = y.coerceIn(-lim, lim)
     }
 
-    fun gesture(centroid: Offset, pan: Offset, zoomBy: Float, w: Float, h: Float) {
-        if (scale == 0f) return
-        val prev = centroid - pan
-        val wx = x + (prev.x - w / 2) / scale
-        val wy = y + (prev.y - h / 2) / scale
+    /** Pan and pinch: what was under the fingers stays under them. */
+    fun gesture(centroid: Offset, pan: Offset, zoomBy: Float, w: Float, h: Float) = hold(centroid - pan, centroid, w, h) {
         scale = (scale * zoomBy).coerceIn(fitScale * 0.7f, fitScale * 14f)
-        x = wx - (centroid.x - w / 2) / scale
-        y = wy - (centroid.y - h / 2) / scale
+    }
+
+    /** Two fingers lead the camera around: sideways and by twisting they turn the sky, up and down they lean it. */
+    fun orbit(centroid: Offset, pan: Offset, zoomBy: Float, twist: Float, w: Float, h: Float) = hold(centroid, centroid, w, h) {
+        scale = (scale * zoomBy).coerceIn(fitScale * 0.7f, fitScale * 14f)
+        yaw += twist - pan.x / w * 1.6f
+        pitch = (pitch - pan.y / h * 1.9f).coerceIn(0f, STEEP)
+    }
+
+    private inline fun hold(from: Offset, to: Offset, w: Float, h: Float, change: () -> Unit) {
+        if (scale == 0f) return
+        val before = view().toWorld(from, w, h)
+        change()
+        val after = view().toWorld(to, w, h)
+        x += before.x - after.x
+        y += before.y - after.y
         clamp()
     }
 
     fun stop() { job?.cancel() }
 
+    internal fun carry(motion: kotlinx.coroutines.Job) { job = motion }
+
     suspend fun fling(vx: Float, vy: Float) = coroutineScope {
         if (scale == 0f) return@coroutineScope
         val ax = Animatable(x)
         val ay = Animatable(y)
-        launch { ax.animateDecay(-vx / scale, exponentialDecay(1.6f)) { x = value; clamp() } }
-        launch { ay.animateDecay(-vy / scale, exponentialDecay(1.6f)) { y = value; clamp() } }
+        // The finger's speed laid onto the leaning, turned plane.
+        val v = vy / cos(pitch).coerceAtLeast(0.3f)
+        val c = cos(-yaw)
+        val s = sin(-yaw)
+        launch { ax.animateDecay(-(vx * c - v * s) / scale, exponentialDecay(1.6f)) { x = value; clamp() } }
+        launch { ay.animateDecay(-(vx * s + v * c) / scale, exponentialDecay(1.6f)) { y = value; clamp() } }
     }
 
-    /** Flies to (tx, ty) at [targetScale]: a gentle pull-back in the middle, like a camera on a crane. */
-    suspend fun flyTo(tx: Float, ty: Float, targetScale: Float, animate: Boolean) {
+    /**
+     * Flies to (tx, ty) at [targetScale]: a gentle pull-back in the middle, like a camera on a
+     * crane. It ends leaning by [lean], [sweep] radians further around.
+     */
+    suspend fun flyTo(tx: Float, ty: Float, targetScale: Float, animate: Boolean, tz: Float = 0f, lean: Float = pitch, sweep: Float = 0f) {
         val target = targetScale.coerceIn(fitScale * 0.7f, fitScale * 14f)
         if (!animate || scale == 0f) {
-            x = tx; y = ty; if (target > 0f) scale = target
+            x = tx; y = ty; z = tz; pitch = lean; if (target > 0f) scale = target
             return
         }
         val x0 = x
         val y0 = y
+        val z0 = z
         val s0 = scale
+        val p0 = pitch
+        val a0 = yaw
         val p = Animatable(0f)
-        p.animateTo(1f, tween(1100, easing = FastOutSlowInEasing)) {
+        p.animateTo(1f, tween(1250, easing = FastOutSlowInEasing)) {
             val e = value
             x = x0 + (tx - x0) * e
             y = y0 + (ty - y0) * e
+            z = z0 + (tz - z0) * e
+            yaw = a0 + sweep * e
+            pitch = (p0 + (lean - p0) * e + (if (rest > 0f) 0.12f * sin(PI.toFloat() * e) else 0f)).coerceIn(0f, STEEP)
             val ls = exp(ln(s0) + (ln(target) - ln(s0)) * e)
             scale = ls * (1f - 0.28f * sin(PI.toFloat() * e))
         }
     }
+
+    companion object {
+        /** The flattest view: just above the disc. */
+        const val STEEP = 1.12f
+    }
 }
 
-/** Pan / pinch / fling input for an [ExplorerCamera]. */
-fun Modifier.explorerGestures(cam: ExplorerCamera): Modifier = this.pointerInput(cam) {
+/** Pan / pinch / fling input for an [ExplorerCamera]; with [orbit] two fingers also turn and lean it. */
+fun Modifier.explorerGestures(cam: ExplorerCamera, orbit: Boolean = false): Modifier = this.pointerInput(cam, orbit) {
     coroutineScope {
         awaitEachGesture {
             awaitFirstDown(requireUnconsumed = false)
             cam.stop()
+            cam.touched = true
             val tracker = VelocityTracker()
             var moved = false
+            var led = false
             do {
                 val event = awaitPointerEvent()
                 val zoom = event.calculateZoom()
                 val pan = event.calculatePan()
                 val centroid = event.calculateCentroid(useCurrent = true)
-                if (zoom != 1f || pan.getDistance() > 0.5f) {
-                    if (moved || pan.getDistance() > viewConfiguration.touchSlop / 3 || zoom != 1f) {
+                val twist = if (orbit) event.calculateRotation() else 0f
+                if (zoom != 1f || twist != 0f || pan.getDistance() > 0.5f) {
+                    if (moved || pan.getDistance() > viewConfiguration.touchSlop / 3 || zoom != 1f || twist != 0f) {
                         moved = true
-                        cam.gesture(centroid, pan, zoom, size.width.toFloat(), size.height.toFloat())
+                        val w = size.width.toFloat()
+                        val h = size.height.toFloat()
+                        if (orbit && event.changes.count { it.pressed } > 1) {
+                            led = true
+                            cam.orbit(centroid, pan, zoom, twist * (PI.toFloat() / 180f), w, h)
+                        } else {
+                            cam.gesture(centroid, pan, zoom, w, h)
+                        }
                         event.changes.forEach { if (it.positionChanged()) it.consume() }
                     }
                 }
                 event.changes.firstOrNull()?.let { tracker.addPosition(it.uptimeMillis, it.position) }
             } while (event.changes.any { it.pressed })
-            if (moved) {
+            // After leading the camera with two fingers it stays where it was put.
+            if (moved && !led) {
                 val v = tracker.calculateVelocity()
-                launch { cam.fling(v.x, v.y) }
+                cam.carry(launch { cam.fling(v.x, v.y) })
             }
+            cam.touched = false
         }
     }
 }

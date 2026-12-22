@@ -55,6 +55,7 @@ import hu.voxbenedicta.repertoire.ui.cosmos.RelicShape
 import hu.voxbenedicta.repertoire.ui.cosmos.RtIcons
 import hu.voxbenedicta.repertoire.ui.cosmos.emblemGlyph
 import hu.voxbenedicta.repertoire.ui.cosmos.ornateFrame
+import hu.voxbenedicta.repertoire.ui.space.spacePossible
 import hu.voxbenedicta.repertoire.ui.theme.EyebrowStyle
 import hu.voxbenedicta.repertoire.ui.theme.Rt
 import kotlin.math.roundToInt
@@ -117,6 +118,11 @@ internal fun VisualExperienceContent(
     }
     SettingToggle(stringResource(R.string.setting_reduced_motion), stringResource(R.string.setting_reduced_motion_sub), settings.reducedMotion) { v -> update { it.copy(reducedMotion = v) } }
     SettingToggle(stringResource(R.string.setting_animations), stringResource(R.string.setting_animations_sub), settings.animationsEnabled, enabled = !settings.reducedMotion) { v -> update { it.copy(animationsEnabled = v) } }
+    val possible = spacePossible()
+    SettingToggle(
+        stringResource(R.string.setting_world3d), stringResource(if (possible) R.string.setting_world3d_sub else R.string.setting_world3d_none),
+        settings.world3d && possible, enabled = possible && settings.visualQuality != VisualQuality.CALM,
+    ) { v -> update { it.copy(world3d = v) } }
     val moving = settings.animationsEnabled && !settings.reducedMotion
     SettingToggle(stringResource(R.string.setting_particles), null, settings.particlesEnabled, enabled = moving) { v -> update { it.copy(particlesEnabled = v) } }
     SettingToggle(stringResource(R.string.setting_light_effects), stringResource(R.string.setting_light_effects_sub), settings.lightEffects) { v -> update { it.copy(lightEffects = v) } }

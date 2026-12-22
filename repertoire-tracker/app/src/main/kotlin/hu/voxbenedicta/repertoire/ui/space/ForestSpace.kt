@@ -24,10 +24,12 @@ internal class ForestSpace(kit: SpaceKit) : Space(kit) {
     private val glade = 17.5f
 
     private fun ground(x: Float, z: Float): Float {
-        val path = 0.7f * sin(z * 0.24f)
+        // Towards the seam the ground becomes the same on both sides, so the halves meet without a step.
+        val own = ((z - SEAM) / 3f).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
+        val path = 0.7f * sin(z * 0.24f) * own
         val d = kotlin.math.abs(x - path)
         val bank = ((d - 0.7f) / 2.2f).coerceIn(0f, 1f)
-        return bank * bank * (0.75f + 0.5f * AtlasPainter.noise(x * 0.6f + 9f, z * 0.4f, 3)) + 0.1f * AtlasPainter.noise(x * 1.7f, z * 1.7f, 5) + 0.05f * z * 0.12f
+        return bank * bank * (0.75f + 0.5f * (0.5f + (AtlasPainter.noise(x * 0.6f + 9f, z * 0.4f, 3) - 0.5f) * own)) + 0.1f * own * AtlasPainter.noise(x * 1.7f, z * 1.7f, 5) + 0.05f * z * 0.12f
     }
 
     private fun Paint.leaf(c: android.graphics.Canvas, x: Float, y: Float, len: Float, ang: Float) {
@@ -36,7 +38,8 @@ internal class ForestSpace(kit: SpaceKit) : Space(kit) {
         c.restore()
     }
 
-    override val area = floatArrayOf(-1.8f, 1.8f, -0.5f, 15.2f)
+    override val area = floatArrayOf(-1.8f, 1.8f, SEAM, 14.6f)
+    override val seam get() = SEAM
 
     override fun hold(cam: Camera3) { super.hold(cam); cam.y = cam.y.coerceAtLeast(ground(cam.x, cam.z) + 0.9f) }
 
@@ -124,7 +127,7 @@ internal class ForestSpace(kit: SpaceKit) : Space(kit) {
                 val z = zz0 + 5f * j / rows
                 val e = 0.3f
                 val gx = ground(x + e, z) - ground(x - e, z); val gz = ground(x, z + e) - ground(x, z - e)
-                val onPath = (1f - (kotlin.math.abs(x - 0.7f * sin(z * 0.24f)) / 1f)).coerceIn(0f, 1f)
+                val onPath = (1f - (kotlin.math.abs(x - 0.7f * sin(z * 0.24f) * ((z - SEAM) / 3f).coerceIn(0f, 1f)) / 1f)).coerceIn(0f, 1f)
                 val c = if (dark) mixRgb(0x35603A, 0x6E6444, onPath) else mixRgb(0xA9CB8C, 0xE6DCB8, onPath)
                 fun fold(v: Float) = kotlin.math.abs(((v % 2f) + 2f) % 2f - 1f)
                 ids[j * (nx + 1) + i] = vertex(x, ground(x, z), z, -gx / (2 * e), 1f, -gz / (2 * e), tex.u(fold(x * 0.45f)), tex.v(fold(z * 0.45f)), c)
@@ -332,3 +335,6 @@ internal class ForestSpace(kit: SpaceKit) : Space(kit) {
         }
     }
 }
+
+/** Where the forest meets its other half. */
+private const val SEAM = -2f

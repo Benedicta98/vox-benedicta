@@ -25,7 +25,7 @@ internal class ObservatorySpace(kit: SpaceKit) : Space(kit) {
 
     private fun open(i: Int) = i == 5 || i == 6
 
-    override val area = floatArrayOf(-3.4f, 3.4f, 1.1f, 9.6f)
+    override val area = floatArrayOf(-3.2f, 3.2f, 1.1f, 8.4f)
     override val open get() = false
 
     override fun hold(cam: Camera3) {

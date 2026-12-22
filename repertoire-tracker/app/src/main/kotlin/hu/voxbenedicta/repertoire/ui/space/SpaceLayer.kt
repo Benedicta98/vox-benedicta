@@ -49,6 +49,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalTime
 import kotlin.coroutines.CoroutineContext
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -73,14 +74,17 @@ class SpaceLook {
     val ahead = mutableFloatStateOf(0f)
     val aside = mutableFloatStateOf(0f)
 
+    /** The direction the place itself looks (told by the pilot): steps go where the eyes look. */
+    @Volatile internal var facing = 0f
+
     /** Turns by a drag of [dx], [dy] parts of the screen. */
     fun turn(dx: Float, dy: Float) {
         yaw.floatValue = wrap(yaw.floatValue - dx * 1.5f)
         pitch.floatValue = (pitch.floatValue + dy * 1.7f).coerceIn(-0.9f, 1.0f)
     }
 
-    /** Walks [d] metres in the direction of the eyes ([from] = the direction the station looks). */
-    fun walk(d: Float, from: Float = 0f) {
+    /** Walks [d] metres in the direction of the eyes ([from] = the direction the place looks). */
+    fun walk(d: Float, from: Float = facing) {
         val a = from + yaw.floatValue
         ahead.floatValue += cos(a) * d
         aside.floatValue += sin(a) * d
@@ -185,6 +189,14 @@ internal class Pilot {
     private var yaw = 0f
     private var pitch = 0f
 
+    /** The direction the place looks, and how far the last steps went into a wall (x, z). */
+    var facing = 0f
+        private set
+    var wallX = 0f
+        private set
+    var wallZ = 0f
+        private set
+
     /** Is the viewer still on the way? */
     var flying = false
         private set
@@ -228,7 +240,11 @@ internal class Pilot {
         cam.yaw += ty * 0.007f; cam.pitch -= tx * 0.006f; cam.x += ty * 0.018f
         cam.z += ahead; cam.x += aside
         cam.yaw += yaw; cam.pitch = (cam.pitch + pitch).coerceIn(-1.35f, 1.35f)
-        if (i.visit) s.hold(cam)
+        facing = base.yaw
+        val fx = cam.x
+        val fz = cam.z
+        if (i.visit) s.guard(cam)
+        wallX = fx - cam.x; wallZ = fz - cam.z
         return cam
     }
 
@@ -246,7 +262,7 @@ internal class SpaceStage {
     private var front = Frame3()
     private var back = Frame3()
     private var atlas: android.graphics.Bitmap? = null
-    private val pilot = Pilot()
+    val pilot = Pilot()
     val shown = mutableIntStateOf(0)
 
     /** The work of one frame, in milliseconds (slowly averaged). */
@@ -303,6 +319,8 @@ internal fun SpaceScene(world: WorldStyle, dark: Boolean, fx: Fx, rig: SpaceRig?
     val key = SpaceKey(world.theme, dark, detail, half, WorldLife.lit(life.glow))
     var space by remember { mutableStateOf(SpaceStore.peek(key)) }
     LaunchedEffect(key) {
+        // The hour is being turned: build only where it comes to rest.
+        if (space != null && rig?.hour != null && SpaceStore.peek(key) == null) delay(110)
         val made = withContext(SpaceThreads.context) {
             runCatching { SpaceStore.get(key, world) }.onFailure { Log.w("Space", "the world could not be built", it) }.getOrNull()
         }
@@ -332,6 +350,12 @@ internal fun SpaceScene(world: WorldStyle, dark: Boolean, fx: Fx, rig: SpaceRig?
         }.conflate().collect { i ->
             withContext(SpaceThreads.context) { stage.work(s, i, memories, awake) }
             stage.swap(s)
+            rig?.look?.let { l ->
+                l.facing = stage.pilot.facing
+                // Steps into a wall do not count: turning back, the way is free at once.
+                if (abs(stage.pilot.wallX) > 0.02f) l.aside.floatValue -= stage.pilot.wallX * 0.5f
+                if (abs(stage.pilot.wallZ) > 0.02f) l.ahead.floatValue -= stage.pilot.wallZ * 0.5f
+            }
         }
     }
     val soft by animateFloatAsState(if (rig == null || rig.look != null || !fx.depth) 0f else blurOf(rig.station), tween(if (fx.motion) 1500 else 0), label = "depth")

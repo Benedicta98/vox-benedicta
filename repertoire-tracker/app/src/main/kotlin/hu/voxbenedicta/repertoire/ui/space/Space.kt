@@ -81,8 +81,25 @@ abstract class Space(val kit: SpaceKit) {
     /** There was practice today: the world is a little warmer. */
     var awake = false
 
-    /** Keeps a visitor inside the world. */
-    open fun hold(cam: Camera3) {
+    /**
+     * Where the world meets its other half: beyond this line it goes on turned around, so a
+     * visitor who looks back sees as much as one who looks ahead, and can walk over. Null: the
+     * place is closed all around.
+     */
+    open val seam: Float? get() = null
+
+    /** Keeps a visitor inside the world, on either side of the seam. */
+    fun guard(cam: Camera3) {
+        val s = seam
+        if (s != null && cam.z < s) {
+            cam.x = -cam.x; cam.z = 2 * s - cam.z
+            hold(cam)
+            cam.x = -cam.x; cam.z = 2 * s - cam.z
+        } else hold(cam)
+    }
+
+    /** Keeps the viewer inside this half of the world. */
+    protected open fun hold(cam: Camera3) {
         cam.x = cam.x.coerceIn(area[0], area[1]); cam.z = cam.z.coerceIn(area[2], area[3]); cam.y = cam.y.coerceIn(0.5f, 9f)
     }
 
@@ -116,8 +133,14 @@ abstract class Space(val kit: SpaceKit) {
         f.flame[2] = 0.86f + 0.1f * sin(t * 6.3f + 2f) + 0.06f * sin(t * 14.1f)
         f.flame[3] = 0.9f + 0.1f * sin(t * 1.3f + 4f)
         f.windT = t * 0.9f
-        for (b in bodies) f.still(b)
-        live(f, t)
+        val s = seam
+        if (s == null || f.eyeZ > s || f.lookZ > -0.7f) { for (b in bodies) f.still(b); live(f, t) }
+        if (s != null && (f.eyeZ < s || f.lookZ < 0.7f)) {
+            f.turnAround(s)
+            for (b in bodies) f.still(b)
+            live(f, t)
+            f.turnAround(s)
+        }
         val k = if (kit.dark) 1f else 0.6f
         for ((i, m) in memories.withIndex()) {
             val h = m.seed * 0x9E3779B1.toInt()

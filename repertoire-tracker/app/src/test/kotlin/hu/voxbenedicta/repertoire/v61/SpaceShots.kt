@@ -40,7 +40,30 @@ class SpaceShots {
         println("SPACE $name v=${frame.drawnVertices} t=${frame.drawnTriangles} s=${frame.drawnSprites} cpu=${(b - a) / 1e6}ms")
         val f = File("build/screenshots/v61/$name.jpg"); f.parentFile!!.mkdirs()
         f.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 92, it) }
-        assertTrue(frame.drawnTriangles > 200)
+        if ("_V" !in name) assertTrue(frame.drawnTriangles > 200)
+    }
+
+    /** What a visitor sees at the edges of the walk: beside the walls, turning back, at the far end. */
+    @Test fun aroundTheVisitor() {
+        val only = File("build/rt_world.txt").takeIf { it.isFile }?.readText()?.trim()?.takeIf { it.isNotBlank() }
+        val frame = Frame3()
+        for (w in Worlds.ALL) {
+            val key = w.theme.key.removePrefix("theme_")
+            if (only != null && only !in key) continue
+            val s = Space.of(SpaceKit(w, true, 3, 16f, 9)).ready()
+            val cam = Camera3()
+            val quarter = (Math.PI / 2).toFloat()
+            val mid = (s.area[2] + s.area[3]) / 2
+            fun look(name: String, x: Float, z: Float, yaw: Float) {
+                s.stand(Station.UNIVERSE, cam)
+                cam.x = x; cam.z = z; cam.yaw = yaw; cam.pitch = 0.05f; cam.roll = 0f
+                s.guard(cam)
+                shot(s, cam, 12f, "${key}_V$name", frame, true)
+            }
+            look("LEFT", s.area[0], mid, -quarter); look("RIGHT", s.area[1], mid, quarter)
+            look("BACK", 0f, 1f, 2 * quarter); look("END", 0f, s.area[3], 0f)
+            s.seam?.let { look("SEAM", 0f, it, -quarter); look("BEYOND", 0.3f, it - 4f, 0.1f) }
+        }
     }
 
     @Test fun pictures() {

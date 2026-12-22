@@ -187,6 +187,13 @@ class Frame3(maxVertices: Int = 24_000, maxTriangles: Int = 20_000, maxSprites: 
         ox = width / 2; oy = height / 2
     }
 
+    /** The viewer's place along the hall, and how much they look along it (1 ahead, −1 back). */
+    val eyeZ: Float get() = ez
+    val lookZ: Float get() = cy * cp
+
+    /** Turns the world half way round the upright line at (0, [seam]): its bodies then stand on the other side. */
+    fun turnAround(seam: Float) { ex = -ex; ez = 2 * seam - ez; cy = -cy; sy = -sy }
+
     // The last projected point.
     var px = 0f; private set
     var py = 0f; private set

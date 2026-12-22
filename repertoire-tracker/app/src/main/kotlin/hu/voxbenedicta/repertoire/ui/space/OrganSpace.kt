@@ -19,7 +19,8 @@ internal class OrganSpace(kit: SpaceKit) : Space(kit) {
     private val singers = ArrayList<FloatArray>()
     private lateinit var keyboardGlow: FloatArray
 
-    override val area = floatArrayOf(-2f, 2f, -2f, 8.2f)
+    override val area = floatArrayOf(-1.2f, 1.2f, -3f, 7.4f)
+    override val seam get() = -3f
     override val open get() = false
 
     override fun hold(cam: Camera3) { super.hold(cam); if (cam.z > 6.4f) cam.y = cam.y.coerceAtLeast(2.1f) }

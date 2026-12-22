@@ -115,6 +115,16 @@ class UniverseLayout(
     val isEmpty: Boolean get() = constellations.isEmpty()
     val litStars: Int get() = stars.count { it.level >= 1.5f }
 
+    /**
+     * How high a work stands above the galactic plane: the better it is known and the safer its
+     * transitions, the higher it rises; put away works sink a little below it.
+     */
+    fun lift(c: UConstellation): Float = when {
+        constellations.size < 2 -> 0f
+        c.archived -> -0.05f * radius
+        else -> (0.03f + 0.12f * c.learned + 0.1f * c.stable) * radius
+    }
+
     fun constellationAt(x: Float, y: Float, slack: Float = 1.15f): UConstellation? =
         constellations
             .filter { hypot(x - it.cx, y - it.cy) <= it.radius * slack }

@@ -27,7 +27,8 @@ internal class CathedralSpace(kit: SpaceKit) : Space(kit) {
     private val votives = ArrayList<FloatArray>()
     private val hues = intArrayOf(0xFF6A4A, 0x4A7AFF, 0xFFC04A, 0x4AD0A0, 0xC060FF, 0xFF4A7A)
 
-    override val area = floatArrayOf(-0.75f, 0.75f, -2f, 14.5f)
+    override val area = floatArrayOf(-0.75f, 0.75f, z0, 13.6f)
+    override val seam get() = z0
     override val open get() = false
 
     override fun memoryAt(a: Float, b: Float, c: Float, o: FloatArray) { o[0] = (a - 0.5f) * 3f; o[1] = 5.2f + b * 3.4f; o[2] = 5f + c * 10f }
@@ -180,7 +181,7 @@ internal class CathedralSpace(kit: SpaceKit) : Space(kit) {
             put { at.move(0f, 7.1f, zEnd + 0.33f); at.turnX(PI_F / 2); torus(1.78f, 0.07f, 40, 6) }
             glow = 0f; bias = 0f
             tex = smooth; color = rib
-            for (s in 0 until 3) box(-2f + 0.25f * s, 0.16f * s, zEnd - 3f + 0.45f * s, 2f - 0.25f * s, 0.16f * (s + 1), zEnd + 0.3f, "tflr")
+            for (s in 0 until 3) box(-2f + 0.25f * s, 0.16f * s, zEnd - 3f + 0.45f * s, 2f - 0.25f * s, 0.16f * (s + 1), zEnd + 0.3f, "tflr", nz = 3, nx = 5)
             box(-0.95f, 0.48f, zEnd - 1.5f, 0.95f, 1.35f, zEnd - 0.8f, "tflr")
             tex = art.metal; color = brass
             box(-1.02f, 1.35f, zEnd - 1.56f, 1.02f, 1.42f, zEnd - 0.75f, "tflr")

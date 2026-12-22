@@ -28,7 +28,8 @@ internal class SymphonySpace(kit: SpaceKit) : Space(kit) {
     private val sx = -5.2f
     private val sy = 6.5f
     private val sz = 12f
-    override val area = floatArrayOf(-4f, 3f, -3f, 8f)
+    override val area = floatArrayOf(-4f, 3f, -4f, 8f)
+    override val seam get() = -4f
 
     override fun memoryAt(a: Float, b: Float, c: Float, o: FloatArray) { o[2] = 12f + c * 16f; o[0] = (a - 0.5f) * o[2] * 0.7f; o[1] = 4f + b * o[2] * 0.5f }
 
@@ -118,6 +119,15 @@ internal class SymphonySpace(kit: SpaceKit) : Space(kit) {
             val z = 8f + stars[i * 4 + 2] * 34f
             val tw = 0.55f + 0.45f * sin(t * (0.5f + stars[i * 4 + 3]) + i)
             f.glow((stars[i * 4] - 0.5f) * z * 1.5f, 2f + (stars[i * 4 + 1] - 0.5f) * z * 1.7f, z, 0.012f * z * (0.5f + stars[i * 4 + 3]), if (i % 5 == 0) kit.gold else if (i % 3 == 0) kit.teal else 0xFFFFFF, 0.85f * tw * k, if (i % 9 == 0) art.star else art.glow, hazy = false)
+        }
+        // Stars to the left and right too, for a viewer who looks around.
+        for (i in 0 until (30 + 20 * kit.detail)) {
+            val a = (stars[i * 4 + 1] - 0.5f) * PI_F
+            val r = 16f + stars[i * 4] * 22f
+            val z = r * cos(a) - 4f
+            if (kotlin.math.abs(a) < 0.5f) continue
+            val tw = 0.55f + 0.45f * sin(t * (0.4f + stars[i * 4 + 2]) + i * 1.7f)
+            f.glow(r * sin(a), 2f + (stars[i * 4 + 3] - 0.45f) * r * 1.5f, z, 0.011f * r * (0.5f + stars[i * 4 + 2]), if (i % 4 == 0) kit.violet else if (i % 3 == 0) kit.gold else 0xFFFFFF, 0.85f * tw * k, if (i % 11 == 0) art.star else art.glow, hazy = false)
         }
         // The sun, behind everything.
         f.glow(sx, sy + 5f, 26f, 9f, 0xFFB47A, 0.5f * k, art.glow, hazy = false)
