@@ -1,0 +1,69 @@
+package hu.voxbenedicta.irz
+
+import java.nio.file.Path
+import kotlin.io.path.Path
+
+/** Everything that differs between two installations. Read from the environment only. */
+data class Config(
+    val port: Int = 8080,
+    /** https://irz.example.hu — cookies, links and the origin check follow from it. */
+    val publicUrl: String = "http://localhost:8080",
+    val dbUrl: String = "",
+    val dbUser: String = "",
+    val dbPassword: String = "",
+    val dataDir: Path = Path("data"),
+    /** The built web app; null while developing the front end separately. */
+    val webDir: Path? = null,
+    /** Behind a reverse proxy that sets X-Forwarded-For. */
+    val trustProxy: Boolean = false,
+    /** Needed once, to create the first teacher; generated and logged when empty. */
+    val setupCode: String = "",
+    val maxUploadBytes: Long = 80L * 1024 * 1024,
+    val learnerQuotaBytes: Long = 2L * 1024 * 1024 * 1024,
+    /** Shown in the privacy notice. */
+    val controllerName: String = "",
+    val controllerContact: String = "",
+    val ai: AiConfig = AiConfig(),
+) {
+    val secure: Boolean get() = publicUrl.startsWith("https://")
+    val origin: String get() = Regex("^https?://[^/]+").find(publicUrl)?.value ?: publicUrl
+
+    companion object {
+        fun fromEnv(env: Map<String, String> = System.getenv()): Config {
+            fun s(k: String) = env[k]?.trim()?.takeIf { it.isNotEmpty() }
+            fun mb(k: String, default: Long) = (s(k)?.toLongOrNull() ?: default) * 1024 * 1024
+            return Config(
+                port = s("PORT")?.toIntOrNull() ?: 8080,
+                publicUrl = (s("IRZ_PUBLIC_URL") ?: "http://localhost:8080").trimEnd('/'),
+                dbUrl = s("IRZ_DB_URL") ?: "", dbUser = s("IRZ_DB_USER") ?: "", dbPassword = s("IRZ_DB_PASSWORD") ?: "",
+                dataDir = Path(s("IRZ_DATA_DIR") ?: "data"),
+                webDir = s("IRZ_WEB_DIR")?.let { Path(it) },
+                trustProxy = s("IRZ_TRUST_PROXY") == "true",
+                setupCode = s("IRZ_SETUP_CODE") ?: "",
+                maxUploadBytes = mb("IRZ_MAX_UPLOAD_MB", 80), learnerQuotaBytes = mb("IRZ_LEARNER_QUOTA_MB", 2048),
+                controllerName = s("IRZ_CONTROLLER_NAME") ?: "", controllerContact = s("IRZ_CONTROLLER_CONTACT") ?: "",
+                ai = AiConfig(
+                    provider = s("IRZ_AI_PROVIDER") ?: "", url = s("IRZ_AI_URL") ?: "", key = s("IRZ_AI_KEY") ?: "", model = s("IRZ_AI_MODEL") ?: "",
+                    dailyPerUser = s("IRZ_AI_DAILY_PER_USER")?.toIntOrNull() ?: 20,
+                    monthlyBudgetMicros = ((s("IRZ_AI_MONTHLY_BUDGET")?.toDoubleOrNull() ?: 10.0) * 1_000_000).toLong(),
+                    inputPrice = s("IRZ_AI_INPUT_PRICE")?.toDoubleOrNull() ?: 0.0, outputPrice = s("IRZ_AI_OUTPUT_PRICE")?.toDoubleOrNull() ?: 0.0,
+                ),
+            )
+        }
+    }
+}
+
+/** The key lives here, on the server, and nowhere else. An empty provider means: no AI, everything still works. */
+data class AiConfig(
+    val provider: String = "",
+    val url: String = "",
+    val key: String = "",
+    val model: String = "",
+    val dailyPerUser: Int = 20,
+    val monthlyBudgetMicros: Long = 10_000_000,
+    /** Price of a million tokens, in the currency of the budget. */
+    val inputPrice: Double = 0.0,
+    val outputPrice: Double = 0.0,
+) {
+    override fun toString() = "AiConfig(provider=$provider, model=$model, key=${if (key.isEmpty()) "none" else "set"})"
+}
