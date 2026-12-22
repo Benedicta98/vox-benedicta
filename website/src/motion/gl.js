@@ -336,6 +336,13 @@ export function createStage(canvas) {
           const s = place[o + 2];
           const soft = place[o + 3];
           const half = (15 + soft * 13) * s * ratio;
+          // In a tight bend the inner edge ends at the centre of the bend; past it the ribbon would fold over itself.
+          const ix = (place[o] - place[before]) * W;
+          const iy = (place[o + 1] - place[before + 1]) * H;
+          const ox = (place[after] - place[o]) * W;
+          const oy = (place[after + 1] - place[o + 1]) * H;
+          const turn = Math.atan2(ix * oy - iy * ox, ix * ox + iy * oy);
+          const inner = Math.min(1, (0.22 * l) / (Math.abs(turn) * half + 1e-6));
           const touch = eye.px < 0 ? 0 : Math.exp(-(((place[o] - px) * w * 3.2) ** 2) - ((place[o + 1] - py) * 3.2) ** 2);
           const light =
             0.42 +
@@ -344,7 +351,8 @@ export function createStage(canvas) {
             own.force * 0.4 * Math.exp(-(((t - own.at) * 4) ** 2)) +
             sound * 0.5;
           const e = glow * light * Math.min(1, t * 26) * Math.min(1, (1 - t) * 26) * (0.55 + 0.45 * Math.min(s, 1.3));
-          for (const v of j === 0 && i > 0 ? [-1, -1, 1] : j === N - 1 && i < 4 ? [-1, 1, 1] : [-1, 1]) {
+          for (const edge of j === 0 && i > 0 ? [-1, -1, 1] : j === N - 1 && i < 4 ? [-1, 1, 1] : [-1, 1]) {
+            const v = edge * turn > 0 ? edge * inner : edge;
             ribbon[k++] = place[o] + ((nx * v * half) / W) * 2;
             ribbon[k++] = place[o + 1] + ((ny * v * half) / H) * 2;
             ribbon[k++] = 0;

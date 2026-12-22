@@ -14,7 +14,9 @@ const troubles = [];
   const browser = await chromium.launch();
   // Calm motion: without a graphics card the living background would only slow the walk down.
   const open = async (path, options = {}) => {
-    const page = await (await browser.newContext({ viewport: { width: 1366, height: 860 }, locale: 'hu', reducedMotion: 'reduce', ...options })).newPage();
+    const page = await (
+      await browser.newContext({ viewport: { width: 1366, height: 860 }, locale: 'hu', reducedMotion: 'reduce', ...options })
+    ).newPage();
     page.setDefaultTimeout(8000);
     page.on('pageerror', (e) => troubles.push(`${path}: ${e.message}`));
     // Not signed in (401) and a sleeping learning server (503) are answers, not mistakes.

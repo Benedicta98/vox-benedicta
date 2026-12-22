@@ -75,9 +75,10 @@ export const forms = {
       const s = t * 2 - 1;
       const side = sign(s) || 1;
       const u = abs(s);
-      const foot = -1.05;
       const spring = -0.18;
       p.z = 0.55 - i * 0.78 + 0.08 * sin(time * 0.2);
+      // Seen from here, even the farthest arch stands below the window.
+      const foot = (-1.5 * (3.2 - p.z)) / 3.2;
       if (u > 0.6) {
         p.x = side * half;
         p.y = spring + (foot - spring) * ((u - 0.6) / 0.4);
