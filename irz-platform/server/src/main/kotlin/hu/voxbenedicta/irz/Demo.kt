@@ -159,7 +159,7 @@ object DemoScores {
             append("""<measure number="${i + 1}">""")
             if (i == 0) {
                 append("""<attributes><divisions>4</divisions><key><fifths>$fifths</fifths></key><time><beats>$beats</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>""")
-                append("""<direction><sound tempo="$tempo"/></direction>""")
+                append("""<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>$tempo</per-minute></metronome></direction-type><sound tempo="$tempo"/></direction>""")
             }
             val chord = harmony[i]
             append("""<harmony><root><root-step>${chord[0]}</root-step></root><kind>${when { chord.endsWith("maj7") -> "major-seventh"; chord.endsWith("m7") -> "minor-seventh"; chord.endsWith("m") -> "minor"; chord.endsWith("7") -> "dominant"; else -> "major" }}</kind></harmony>""")

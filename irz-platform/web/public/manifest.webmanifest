@@ -1,0 +1,10 @@
+{
+  "id": "/", "name": "IRZ", "short_name": "IRZ", "description": "Egy mű, négy nézőpont. One work, four views.", "lang": "hu", "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#eef1f5", "theme_color": "#eef1f5", "categories": ["education", "music"],
+  "icons": [
+    { "src": "/icon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "/icon-maskable.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ],
+  "shortcuts": [{ "name": "Napló / Journal", "url": "/naplo" }, { "name": "Művek / Works", "url": "/muvek" }]
+}

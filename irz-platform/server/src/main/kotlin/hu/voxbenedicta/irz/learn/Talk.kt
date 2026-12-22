@@ -43,7 +43,7 @@ class Talk(private val db: Db, private val learning: Learning, private val mater
     fun send(me: Actor, m: MessageIn, audio: Pair<Received, String>? = null): MessageDto {
         if (m.clientKey.length !in 8..64) invalid("bad_value")
         val body = m.body.clean(8000)
-        if (body.isEmpty() && audio == null) invalid("text_missing")
+        if (body.isEmpty() && audio == null && m.materialId == null) invalid("text_missing")
         // A learner writes in their own world, a teacher in the learner's.
         val asTeacher = m.to != null && db.asUser(me.id) { exists("select 1 from teaching where teacher_id = ? and student_id = ? and status = 'ACTIVE'", me.id, m.to) }
         val learnerId = if (asTeacher) m.to!! else me.id

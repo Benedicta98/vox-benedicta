@@ -1,0 +1,81 @@
+# The whole platform on one machine. Settings come from .env (see .env.example).
+name: irz
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: irz
+      POSTGRES_USER: irz_owner
+      POSTGRES_PASSWORD: ${IRZ_DB_PASSWORD:?set IRZ_DB_PASSWORD in .env}
+    volumes: [db:/var/lib/postgresql]
+    networks: [inside]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U irz_owner -d irz -h 127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    image: irz-platform
+    build: { context: ../.., dockerfile: irz-platform/deploy/Dockerfile }
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      IRZ_PUBLIC_URL: https://${IRZ_DOMAIN:?set IRZ_DOMAIN in .env}
+      IRZ_TRUST_PROXY: "true"
+      IRZ_DB_URL: jdbc:postgresql://db:5432/irz
+      IRZ_DB_USER: irz_owner
+      IRZ_DB_PASSWORD: ${IRZ_DB_PASSWORD}
+      IRZ_SETUP_CODE: ${IRZ_SETUP_CODE:-}
+      IRZ_CONTROLLER_NAME: ${IRZ_CONTROLLER_NAME:-}
+      IRZ_CONTROLLER_CONTACT: ${IRZ_CONTROLLER_CONTACT:-}
+      IRZ_MAX_UPLOAD_MB: ${IRZ_MAX_UPLOAD_MB:-80}
+      IRZ_LEARNER_QUOTA_MB: ${IRZ_LEARNER_QUOTA_MB:-2048}
+      IRZ_AI_PROVIDER: ${IRZ_AI_PROVIDER:-}
+      IRZ_AI_URL: ${IRZ_AI_URL:-}
+      IRZ_AI_KEY: ${IRZ_AI_KEY:-}
+      IRZ_AI_MODEL: ${IRZ_AI_MODEL:-}
+      IRZ_AI_DAILY_PER_USER: ${IRZ_AI_DAILY_PER_USER:-20}
+      IRZ_AI_MONTHLY_BUDGET: ${IRZ_AI_MONTHLY_BUDGET:-10}
+      IRZ_AI_INPUT_PRICE: ${IRZ_AI_INPUT_PRICE:-}
+      IRZ_AI_OUTPUT_PRICE: ${IRZ_AI_OUTPUT_PRICE:-}
+    volumes: [files:/data]
+    networks: [inside, outside]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # Fetches and renews the certificate by itself; needs ports 80 and 443 and a domain that points here.
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment: { IRZ_DOMAIN: "${IRZ_DOMAIN}" }
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    networks: [outside]
+
+  # A copy of the database and the files every night, kept for 14 days in ./backups.
+  backup:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      PGHOST: db
+      PGUSER: irz_owner
+      PGPASSWORD: ${IRZ_DB_PASSWORD}
+      PGDATABASE: irz
+      KEEP_DAYS: "14"
+    volumes: ["./backup.sh:/backup.sh:ro", "./backups:/backups", "files:/data:ro"]
+    networks: [inside]
+    entrypoint: ["/bin/sh", "/backup.sh"]
+    command: ["daily"]
+
+volumes: { db: {}, files: {}, caddy: {} }
+
+networks:
+  inside: { internal: true }
+  outside: {}

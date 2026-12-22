@@ -1,0 +1,12 @@
+*
+!irz-platform/server
+!irz-platform/web
+!repertoire-tracker/core/domain
+**/build
+**/.gradle
+**/.kotlin
+**/node_modules
+**/dist
+irz-platform/web/public/pdf
+**/.env
+**/data

@@ -1,0 +1,10 @@
+# For trying it out on your own computer, without a domain:
+#   docker compose -f compose.yaml -f compose.local.yaml up -d --build
+services:
+  app:
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      IRZ_PUBLIC_URL: http://localhost:8080
+      IRZ_TRUST_PROXY: "false"
+  web:
+    profiles: [never]
