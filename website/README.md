@@ -78,7 +78,7 @@ Minden lépés böngészőben megy, programot nem kell telepíteni.
    - `STUDIO_PASSWORD`: ezzel lépsz majd be a stúdióba (`/hu/admin`), legalább 12 jel
    - `IRZ_LINK_KEY`: a Render „Environment” lapjáról; a honlap és az IRZ szervere ebből ismeri meg egymást
 
-   A „Variables” lapra pedig az `IRZ_BACKEND`, a Render által adott címmel (`https://irz-platform-xxxx.onrender.com`).
+   Az IRZ szerverének címe (`https://irz-platform.onrender.com`) a folyamatban már benne van. Ha a Render mást adna, a „Variables” lapon az `IRZ_BACKEND` változó felülírja.
 5. **Közzététel.** Ha ez a kód a `main` ágra kerül, a „Website” folyamat magától létrehozza az adatbázist és a tárat, átviszi a tartalmat, összeköti a honlapot az IRZ-vel, és mindent közzétesz a `benedekkis.pages.dev` címen. Kézzel is indítható: „Actions › Website › Run workflow”.
 6. **Az első tanári fiók.** Nyisd meg a `/irz/beallitas` oldalt, és írd be az `IRZ_SETUP_CODE` értékét. A fiók létrejötte után ez az oldal megszűnik.
 

@@ -39,7 +39,7 @@ jobs:
       STUDIO_PASSWORD: ${{ secrets.STUDIO_PASSWORD }}
       YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       NOTIFY_URL: ${{ secrets.NOTIFY_URL }}
-      IRZ_BACKEND: ${{ vars.IRZ_BACKEND }}
+      IRZ_BACKEND: ${{ vars.IRZ_BACKEND || 'https://irz-platform.onrender.com' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

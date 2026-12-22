@@ -1,7 +1,7 @@
 // Puts the portal on Cloudflare's free plan, or brings it up to date. Every step may be repeated.
 //   CLOUDFLARE_API_TOKEN=… node scripts/setup.mjs [--backend https://….onrender.com] [--data] [--no-build]
 // --backend  where the learning platform's server answers (known once it runs on Render)
-// --data     brings the works, videos and photos over; happens by itself for a new database
+// --data     brings the works, videos and photos over again; the first time it happens by itself
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { readFile, rm, writeFile } from 'node:fs/promises';
@@ -43,12 +43,8 @@ const fill = async (pattern, value) => {
 };
 
 console.log('1. Database');
-let fresh = false;
 const database = () => list('d1', 'list', '--json').find((d) => d.name === NAME);
-if (!database()) {
-  wrangler('d1', 'create', NAME, '--location', 'eeur');
-  fresh = true;
-}
+if (!database()) wrangler('d1', 'create', NAME, '--location', 'eeur');
 await fill(/^(database_id = )".*"/m, database().uuid);
 
 console.log('2. Storage for photos, scores and backups');
@@ -74,7 +70,10 @@ if (secrets.STUDIO_PASSWORD && secrets.STUDIO_PASSWORD.length < 12) throw new Er
 await writeFile(keep, JSON.stringify(secrets, null, 2), { mode: 0o600 });
 wrangler('pages', 'secret', 'bulk', '.portal-secrets.json', '--project-name', NAME);
 
-if (fresh || has('--data')) {
+// data.mjs leaves a mark when it is through. Until then every run brings the content over; after it, what was deleted stays deleted.
+const count = (what) => list('d1', 'execute', 'DB', '--remote', '--json', '--command', `select count(*) as n from ${what}`)[0].results[0].n;
+const movedIn = () => count("sqlite_master where name = 'settings'") > 0 && count("settings where name = 'moved-in'") > 0;
+if (has('--data') || !movedIn()) {
   console.log('4. Works, videos and photos');
   run(process.execPath, ['scripts/data.mjs', '--remote']);
 }

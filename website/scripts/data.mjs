@@ -28,3 +28,5 @@ try {
 } finally {
   await rm(list, { force: true });
 }
+// Everything is in its place (see setup.mjs).
+wrangler('d1', 'execute', 'DB', '--yes', '--command', "insert or ignore into settings (name, value, at) values ('moved-in', 'true', 0)");
