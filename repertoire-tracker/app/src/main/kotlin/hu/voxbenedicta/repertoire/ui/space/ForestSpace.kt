@@ -145,6 +145,11 @@ internal class ForestSpace(kit: SpaceKit) : Space(kit) {
             val s = if (k % 2 == 0) -1 else 1
             trees += Tree(s * (3f + rnd.nextFloat() * 3.6f), 6f + k * 0.85f + rnd.nextFloat(), 0.2f + rnd.nextFloat() * 0.26f, 10f + rnd.nextFloat() * 4f)
         }
+        // And to the left and right of the path, for one who looks aside.
+        for (k in 0 until 12) {
+            val s = if (k % 2 == 0) -1 else 1
+            trees += Tree(s * (3.7f + (k * 0.618f % 1f) * 2.9f), -1.2f + k * 1.35f, 0.24f + (k * 0.37f % 1f) * 0.2f, 11f + (k * 0.77f % 1f) * 3f)
+        }
         for ((ti, tr) in trees.withIndex()) body {
             val near = ti < 6
             val g = ground(tr.x, tr.z)

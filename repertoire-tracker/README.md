@@ -1,4 +1,4 @@
-# Repertoire Tracker 6.0 – „Egy mű – négy nézőpont”
+# Repertoire Tracker 6.1 – „Egy mű – négy nézőpont”
 
 Natív, offline működő Android-alkalmazás hangszeres zenészeknek, az **Integrált Repertoáralapú
 Zenetanulás (IRZ)** szemléletében. Minden zenemű egy **világ**, amelyet négy nézőpontból járhatsz be:
@@ -50,10 +50,10 @@ koncepció: [docs/IRZ_6.0.md](docs/IRZ_6.0.md).
 
 ## Telepítés
 
-A telepíthető APK: [`dist/RepertoireTracker-6.0.0.apk`](dist/RepertoireTracker-6.0.0.apk)
+A telepíthető APK: [`dist/RepertoireTracker-6.1.0.apk`](dist/RepertoireTracker-6.1.0.apk)
 (Android 8.0+, kb. 4,0 MB). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen
 forrásból” történő telepítést. Regisztráció és fizetős szolgáltatás nem kell.
-Az 1.0–5.1 bármelyike fölé telepítve frissítésként települ: az adatbázis biztonságos migrációval
+Az 1.0–6.0 bármelyike fölé telepítve frissítésként települ: az adatbázis biztonságos migrációval
 (1 → 2 → 3 → 4 → 5) megőrzi az összes művet, előzményt, időt, naplót, XP-t és trófeát. A 6.0-s
 migráció csak új táblákat hoz létre; a meglévő adatok egyetlen oszlopához sem nyúl.
 
@@ -80,6 +80,25 @@ Az első indításkor a **„Minta repertoár betöltése”** gomb egy orgonare
 (Bach, Franck, Duruflé, Vierne, Widor és mások) hónapnyi előzménnyel, hogy minden képernyő
 kipróbálható legyen. A saját adatok bevitele előtt a Beállítások → Adatok → „Minden adat
 törlése” gombbal eltávolítható (előtte automatikus pillanatkép készül).
+
+## Újdonságok a 6.1-ben – a világ térben él
+
+| Séta a világban | Döntött galaxis | Érem a kézben | Mű a térben |
+|---|---|---|---|
+| ![](docs/screenshots/v61/visit.jpg) | ![](docs/screenshots/v61/galaxy.jpg) | ![](docs/screenshots/v61/medal.jpg) | ![](docs/screenshots/v61/work.jpg) |
+
+| Elvarázsolt Erdő | Arany Katedrális | Kozmikus Szimfónia | Szent Rezonancia |
+|---|---|---|---|
+| ![](docs/screenshots/v61/forest.jpg) | ![](docs/screenshots/v61/cathedral.jpg) | ![](docs/screenshots/v61/symphony.jpg) | ![](docs/screenshots/v61/organ.jpg) |
+
+- **Hét bejárható 3D-világ** a valódi napszak fényében. Fülváltáskor a kamera a világ egy másik helyére repül.
+- **Séta:** Világok → „Séta”. Körülnézhetsz, lépkedhetsz, átállíthatod a napszakot, vagy vezetett sétát kérhetsz.
+- **Térbeli galaxis és tudásháló:** két ujjal dönthető, forgatható; a biztosabb mű magasabban lebeg.
+- **Forgatható érmek** fémből és zománcból, a hátukon a megszerzés napjával.
+- Kikapcsolható: Beállítások → Vizuális élmény → „Térbeli világ (3D)”. Android 10-től működik, régebbi
+  telefonon a korábbi festett képek maradnak.
+
+Részletek: [docs/WORLDS_6.1.md](docs/WORLDS_6.1.md), ellenőrzés: [docs/QA_6.1.md](docs/QA_6.1.md).
 
 ## Újdonságok a 6.0-ban – a mű a középpont
 
@@ -502,7 +521,7 @@ repertoire-tracker/
 │                 gyakorlási időmérő, beállítások, mentés/visszaállítás; discovery/: IMSLP-kliens
 │                 (rate limit, cache), DiscoveryRepository; restpause/: Rest-Pause motor és tár;
 │                 irz/: IRZ-tár, anyagtár, importáló (6.0)
-├── app           Jetpack Compose UI: ui/cosmos (világok, Fx, kozmikus óra, háttér, jelenetek,
+├── app           Jetpack Compose UI: ui/space (3D-motor, hét térbeli világ, érmek; 6.1), ui/cosmos (világok, Fx, kozmikus óra, háttér, jelenetek,
 │                 ornamentika, RtIcons), ui/components, ui/universe, ui/cards, ui/discovery,
 │                 ui/celebration, képernyők, kézi DI (AppContainer); restpause/: időzítő-
 │                 szolgáltatás és jelzések; feature/restpause: csarnok, időzítő, elemzés;

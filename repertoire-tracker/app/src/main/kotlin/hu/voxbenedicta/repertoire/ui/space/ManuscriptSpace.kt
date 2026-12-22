@@ -99,7 +99,9 @@ internal class ManuscriptSpace(kit: SpaceKit) : Space(kit) {
         val rnd = kit.rnd(2)
         val cloth = listOf(0x7A2E2E, 0x2F3A78, 0x2F5A48, 0x6E4A2A, 0x5A2F66, 0x8A6A34)
         data class Tower(val x: Float, val z: Float, val n: Int, val w: Float)
-        val towers = arrayListOf(Tower(-2.5f, 5.2f, 5, 1.15f), Tower(2.6f, 7.4f, 8, 1.2f), Tower(-2.9f, 10.4f, 11, 1.3f), Tower(2.9f, 13f, 14, 1.35f), Tower(-2.7f, 16.4f, 15, 1.3f), Tower(3f, 19.5f, 17, 1.4f), Tower(-3.2f, 22f, 18, 1.4f))
+        val towers = arrayListOf(Tower(-2.5f, 5.2f, 5, 1.15f), Tower(2.6f, 7.4f, 8, 1.2f), Tower(-2.9f, 10.4f, 11, 1.3f), Tower(2.9f, 13f, 14, 1.35f), Tower(-2.7f, 16.4f, 15, 1.3f), Tower(3f, 19.5f, 17, 1.4f), Tower(-3.2f, 22f, 18, 1.4f),
+            // At the edges of the page, for one who looks aside.
+            Tower(4.5f, -0.4f, 9, 0.95f), Tower(-4.6f, 1.9f, 11, 1f), Tower(4.7f, 3.6f, 8, 0.9f), Tower(-4.7f, 7.8f, 12, 1f), Tower(4.7f, 10.2f, 10, 1f), Tower(-4.8f, 13.6f, 13, 1f), Tower(4.8f, 16.4f, 12, 1f))
         val tops = ArrayList<FloatArray>()
         for (tw in towers) body {
             var y = page(tw.x) - 0.1f
