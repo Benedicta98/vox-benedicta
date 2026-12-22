@@ -60,8 +60,8 @@ Három ingyenes fiók kell. Egyik lépésnél se válassz fizetős csomagot vagy
 
 Ehhez csak egy ingyenes Cloudflare-fiók kell. A csomagot az `npm run portal && npm run package` készíti el (`benedekkis.zip`).
 
-1. A [Cloudflare vezérlőpultján](https://dash.cloudflare.com/) „Workers & Pages › Create application › Get started › Drag and drop your files”.
-2. A projekt neve legyen `benedekkis`; ebből lesz a `benedekkis.pages.dev` cím.
+1. A [Cloudflare vezérlőpultján](https://dash.cloudflare.com/) „Workers & Pages › Create application”. A lap alján, a kis „Pages” hivatkozásnál kattints a „Get started” gombra, majd „Drag and drop your files”.
+2. A projekt neve legyen `benedekkis`; mellette `.pages.dev` végződésnek kell állnia. Ha „Worker name” feliratot látsz, a Workers feltöltőjébe kerültél: „Back”, és keresd a Pages hivatkozást. Az a feltöltő figyelmeztet is: „Pages _routes.json is not supported”.
 3. Húzd be a zip-fájlt, majd „Deploy site”.
 
 A honlap ezzel nyilvános: minden oldal, a fotótár, a repertoár és az IRZ bemutatója működik. A jelentkezés és a kapcsolatfelvétel ilyenkor kész levelet ad, amelyet a látogató a saját levelezőjéből küld el. A stúdió és maga az IRZ akkor nyílik meg, ha az alábbi lépések is megvannak; ugyanaz a projekt folytatódik, a cím nem változik.
