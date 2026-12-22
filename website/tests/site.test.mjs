@@ -52,6 +52,22 @@ test('the learning platform is inside, under its own address', () => {
   for (const [, src] of page.matchAll(/(?:href|src)="(\/[^"]+)"/g)) assert.match(src, /^\/irz\//);
 });
 
+test('the learning platform opens without a connection', () => {
+  const files = JSON.parse(readFileSync(join(out, 'irz/sw.js'), 'utf8').match(/const FILES = (\[.*?\]);/s)[1]);
+  assert.ok(files.length > 15);
+  const free = JSON.parse(readFileSync(join(out, '_routes.json'), 'utf8')).exclude.map(
+    (x) => new RegExp(`^${x.replaceAll('.', '\\.').replaceAll('*', '.*')}$`),
+  );
+  // One missing file would keep the whole worker from starting; the gateway answers for the page alone.
+  for (const f of files.slice(1)) {
+    assert.ok(existsSync(join(out, f)), f);
+    assert.ok(
+      free.some((x) => x.test(f)),
+      `${f} would go through the gateway`,
+    );
+  }
+});
+
 test('the path of the day fits into the time', () => {
   for (const time of [10, 25, 45])
     for (const strength of [1, 2, 3]) {

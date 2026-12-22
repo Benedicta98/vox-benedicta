@@ -12,7 +12,7 @@ const seen = (p, text, timeout = 5000) => p.waitForSelector('text=' + text, { ti
 const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
 async function open(url = B) { const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'hu-HU', timezoneId: 'Europe/Budapest', permissions: ['microphone'], acceptDownloads: true }), p = await c.newPage(); p.setDefaultTimeout(9000); p.on('pageerror', e => errors.add(e.message)); await p.goto(url); return p; }
 async function signIn(email, password = PW) { const p = await open(); await p.fill('input[type=email]', email); await p.fill('input[type=password]', password); await p.click('button.main'); await p.waitForFunction(() => !document.querySelector('.door')); return p; }
-const api = (p, path) => p.evaluate(u => fetch('/api' + u).then(r => r.json()), path);
+const api = (p, path) => p.evaluate(u => fetch(u).then(r => r.json()), new URL(B).pathname.replace(/\/$/, '') + '/api' + path);
 /** Fills the open dialog by the names of its fields, presses its main button and waits until it is gone. */
 async function form(p, values, press = true) {
   for (const [name, v] of Object.entries(values)) { const f = p.locator('dialog').last().getByLabel(name, { exact: false }).first(), kind = await f.evaluate(e => e.tagName + ':' + e.type); if (kind.startsWith('SELECT')) await f.selectOption(v); else if (kind.endsWith('file')) await f.setInputFiles(v); else if (kind.endsWith('checkbox')) await f.setChecked(v); else await f.fill(String(v)); }
@@ -23,7 +23,7 @@ const button = (p, name, root = p) => root.getByRole('button', { name, exact: fa
 async function teacher() {
   const p = await signIn('tanar@pelda.hu'), me = (await api(p, '/session')).user.id, title = 'Próbamű ' + tag;
   const lib = await api(p, '/world/me'), xml = lib.materials.find(m => m.format === 'MUSICXML'), file = join(tmp, 'kotta.musicxml');
-  writeFileSync(file, await p.evaluate(i => fetch(`/api/materials/${i}/xml`).then(r => r.text()), xml.id));
+  writeFileSync(file, await p.evaluate(u => fetch(u).then(r => r.text()), `${new URL(B).pathname.replace(/\/$/, '')}/api/materials/${xml.id}/xml`));
   await p.goto(B + '/konyvtar'); await button(p, 'Új mű'); await form(p, { 'Szerző': 'Próba Szerző', 'Cím': title, 'Ütemek száma': 32 }); await p.waitForURL(/\/mu\/|\/konyvtar/); await p.waitForTimeout(300);
   if (!/mu\/\d+/.test(p.url())) await p.click('text=' + title);
   await seen(p, title); const work = Number(p.url().match(/mu\/(\d+)/)[1]); ok('library: a new work', true);

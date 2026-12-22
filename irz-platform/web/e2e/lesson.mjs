@@ -6,6 +6,8 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const B = process.env.IRZ_URL ?? 'http://localhost:8080', PW = 'Prelúdium és menüett 32';
+// Inside the website the platform lives under /irz/.
+const BASE = new URL(B).pathname.replace(/\/$/, '');
 if (!/localhost|127\.0\.0\.1/.test(B)) throw new Error('Only against a development server.');
 const errors = new Set();
 const ok = (name, v) => { console.log((v ? 'ok    ' : 'FAIL  ') + name); if (!v) process.exitCode = 1; };
@@ -37,13 +39,13 @@ async function lesson() {
   await context.setOffline(false); await s.evaluate(() => dispatchEvent(new Event('online'))); await s.waitForTimeout(1200);
 
   await t.goto(B + '/'); ok('the teacher sees the note, the question and the entry sent later', await seen(t, 'Próbajegyzet ' + tag) && await seen(t, 'Kérdés ' + tag) && await seen(t, 'Offline ' + tag));
-  const id = await t.evaluate(() => fetch('/api/desk').then(r => r.json()).then(d => d.students.find(x => x.learner.name === 'Próba Anna').learner.id));
+  const id = await t.evaluate(b => fetch(b + '/api/desk').then(r => r.json()).then(d => d.students.find(x => x.learner.name === 'Próba Anna').learner.id), BASE);
   await t.goto(B + `/tanitvany/${id}?ful=talk`); await seen(t, 'Kérdés ' + tag); ok('the recording can be played', await t.locator('audio').count() > 0);
   await t.locator('.bubble, article, li').filter({ hasText: 'Kérdés ' + tag }).last().locator('text=Válasz').first().click(); await t.fill('textarea', 'Felelet ' + tag); await t.click('button:has-text("Küldés")'); await t.waitForTimeout(500);
   await s.goto(B + '/tanarom'); ok('the answer arrives', await seen(s, 'Felelet ' + tag));
 
   const { page: other } = await signIn('bence@pelda.hu');
-  const status = await other.evaluate(i => Promise.all([`/api/world/${i}`, '/api/desk', `/api/students/${i}/note`].map(u => fetch(u).then(r => r.status))), id);
+  const status = await other.evaluate(([b, i]) => Promise.all([`/api/world/${i}`, '/api/desk', `/api/students/${i}/note`].map(u => fetch(b + u).then(r => r.status))), [BASE, id]);
   ok(`another learner is refused (${status})`, status.every(x => x === 403 || x === 404));
 }
 
@@ -57,7 +59,7 @@ async function invitation() {
 }
 
 async function small() {
-  const { page } = await signIn('anna@pelda.hu', phone), work = await page.evaluate(() => fetch('/api/world/me').then(r => r.json()).then(w => w.works[0].id)), wide = [];
+  const { page } = await signIn('anna@pelda.hu', phone), work = await page.evaluate(b => fetch(b + '/api/world/me').then(r => r.json()).then(w => w.works[0].id), BASE), wide = [];
   for (const u of ['/', '/muvek', '/naplo', '/tanarom', '/beallitasok', `/mu/${work}`, `/mu/${work}?nezet=PLAY`]) { await page.goto(B + u); await page.waitForTimeout(500); if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) wide.push(u); }
   ok('nothing runs off the side of a phone ' + wide, wide.length === 0);
 }

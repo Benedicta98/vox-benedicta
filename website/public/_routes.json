@@ -1,5 +1,5 @@
 {
   "version": 1,
   "include": ["/api/*", "/irz/*"],
-  "exclude": ["/irz/assets/*", "/irz/pdf/*", "/irz/icon*", "/irz/sw.js", "/irz/manifest.webmanifest"]
+  "exclude": ["/irz/assets/*", "/irz/pdf/*", "/irz/licenses/*", "/irz/robots.txt", "/irz/icon*", "/irz/sw.js", "/irz/manifest.webmanifest"]
 }

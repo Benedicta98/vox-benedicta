@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { cpSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
@@ -12,10 +12,11 @@ const BASE = process.env.IRZ_BASE ?? '/';
 
 /** Tells the service worker which files make up this version of the app. */
 function precache(): Plugin {
+  let out = '';
   return {
     name: 'irz-precache', apply: 'build',
+    configResolved(c) { out = resolve(c.root, c.build.outDir); },
     closeBundle() {
-      const out = join(import.meta.dirname, 'dist');
       const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
       const files = walk(out).filter(f => !/sw\.js$|\.map$|[\\/]pdf[\\/]/.test(f)).sort();
       const hash = createHash('sha256');
