@@ -1,21 +1,24 @@
 import Link from 'next/link';
 import LabDemo from '@/components/LabDemos';
 import { pick } from '@/lib/site';
+import Scene from '@/motion/Scene';
+import Title from '@/motion/Title';
 
 export default function LabProjectPage({ lang, lab }) {
   const t = pick(lang);
   return (
     <article className="chapter ed-chapter">
-      <header className="ed-intro ed-lab-project">
+      <header className="mast ed-intro">
+        <Scene name="circuit" form="signal" first />
         <div className="chapter-wrap ed-intro-content">
           <Link className="ed-back" href={`/${lang}/innovation`}>
             ← {t('Innovációs labor', 'Innovation Lab')}
           </Link>
           <p className="eyebrow">{lab.kind[lang]}</p>
-          <h1 className="chapter-title">{lab.title[lang]}</h1>
+          <Title className="chapter-title" text={lab.title[lang]} />
           {lab.quote && <p className="ed-quote">{lab.quote[lang]}</p>}
         </div>
-        <span className="ed-art-note">{t('Koncepcióillusztráció', 'Concept illustration')}</span>
+        <span className="art-note">{t('Koncepcióillusztráció', 'Concept illustration')}</span>
       </header>
       <div className="chapter-wrap ed-inner">
         <section className="ed-project-info">

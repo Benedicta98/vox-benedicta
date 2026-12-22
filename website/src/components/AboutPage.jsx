@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { tr } from '../lib/tr';
 import { usePhotos } from '../lib/publicData';
+import Scene from '@/motion/Scene';
+import Title from '@/motion/Title';
 
 let c = tr('Egressy Béni Konzervatórium', 'Egressy Béni Conservatory');
 let d = tr('Liszt Ferenc Zeneművészeti Egyetem', 'Liszt Ferenc Academy of Music');
@@ -292,11 +294,12 @@ function AboutPage({ lang, portraits, timelinePhotos }) {
   return (
     <article className="chapter kb-about bio-page">
       <header className="chapter-wrap bio-hero">
+        <Scene form="opening" lift={-0.4} />
         <div className="bio-hero-copy">
           <p className="eyebrow">
             {k.kicker[lang]} <span aria-hidden="true">/</span> {u.city}
           </p>
-          <h1 className="chapter-title">{u.name}</h1>
+          <Title className="chapter-title" text={u.name} letters />
           <p className="bio-roles">{u.roles[lang]}</p>
           <p className="chapter-lead">{u.intro[lang]}</p>
           <nav className="bio-local-nav" aria-label={lang === 'hu' ? 'Az életrajz fejezetei' : 'Biography sections'}>

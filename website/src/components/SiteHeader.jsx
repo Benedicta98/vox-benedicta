@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
 import { pageNames, chapters } from '../lib/chapters';
+import { MotionSwitch } from '@/motion/Motion';
 import { doors, DoorLink } from './education/Doors';
 
 function Monogram() {
@@ -19,7 +20,6 @@ function Monogram() {
 }
 function SiteHeader({ lang }) {
   let t = usePathname()?.replace(/\/$/, '') || '/';
-  let n = t === `/${lang}` || t === '/';
   let [s, o] = useState(false);
   let [l, u] = useState(false);
   let [d, v] = useState(false);
@@ -29,18 +29,15 @@ function SiteHeader({ lang }) {
   let g = useRef(null);
   let w = lang === 'hu';
   useEffect(() => {
-    let e = () => k.current?.toggleAttribute('data-scrolled', window.scrollY > 50);
-    e();
-    window.addEventListener('scroll', e, {
-      passive: true,
-    });
-    return () => window.removeEventListener('scroll', e);
-  }, []);
-  useEffect(() => {
     o(false);
     u(false);
     v(false);
   }, [t]);
+  useEffect(() => {
+    // Behind the open programme the page stands still.
+    document.documentElement.toggleAttribute('data-menu', l);
+    return () => document.documentElement.removeAttribute('data-menu');
+  }, [l]);
   useEffect(() => {
     if (s || l || d) {
       document.addEventListener('pointerdown', e);
@@ -73,7 +70,7 @@ function SiteHeader({ lang }) {
   };
   return (
     <header
-      className={`site-header ${n ? 'home-header' : ''} ${l ? 'menu-showing' : ''}`}
+      className={`site-header ${s || d ? 'is-busy' : ''} ${l ? 'menu-showing' : ''}`}
       ref={k}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) {
@@ -124,6 +121,7 @@ function SiteHeader({ lang }) {
           ))}
         </nav>
         <div className="header-end">
+          <MotionSwitch lang={lang} className="header-motion" />
           <div className="irz-nav">
             <button
               type="button"
@@ -202,17 +200,20 @@ function SiteHeader({ lang }) {
           </Link>
           <div className="mobile-chapters">
             {chapters.map((t, n) => (
-              <Link prefetch={false} href={`/${lang}/${t.id}`} onClick={x} key={t.id}>
+              <Link prefetch={false} href={`/${lang}/${t.id}`} onClick={x} style={{ '--n': n }} key={t.id}>
                 <small>0{n + 1}</small>
                 {t.title}
               </Link>
             ))}
           </div>
-          {['about', 'concerts', 'gallery', 'videos', 'contact'].map((t) => (
-            <Link prefetch={false} href={`/${lang}/${t}`} onClick={x} key={t}>
-              {pageNames[lang][t]}
-            </Link>
-          ))}
+          <div className="mobile-pages">
+            {['about', 'concerts', 'gallery', 'videos', 'contact'].map((t, n) => (
+              <Link prefetch={false} href={`/${lang}/${t}`} onClick={x} style={{ '--n': n + 5 }} key={t}>
+                {pageNames[lang][t]}
+              </Link>
+            ))}
+          </div>
+          <MotionSwitch lang={lang} />
         </nav>
       )}
     </header>

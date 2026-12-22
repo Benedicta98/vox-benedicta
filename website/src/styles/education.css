@@ -1,11 +1,4 @@
 /* The fifth chapter: teaching, the method and the platform. Built on the editorial styles. */
-.ed-education-intro:before {
-  background-image: url(/images/education-wide.webp);
-  background-position: 60% 42%;
-}
-.ed-education-intro.inner {
-  min-height: clamp(19rem, 38vh, 29rem);
-}
 .edu .ed-intro .ed-quote + .chapter-lead {
   margin-top: 1.3rem;
 }
@@ -729,7 +722,6 @@
   color: var(--ed-dim);
   line-height: 1.75;
 }
-
 @media (max-width: 1030px) {
   .edu-doors {
     grid-template-columns: repeat(2, minmax(0, 1fr));

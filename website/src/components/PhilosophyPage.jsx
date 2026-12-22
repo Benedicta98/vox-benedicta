@@ -1,14 +1,17 @@
 import { JournalLibrary } from '@/components/Journal';
 import topics from '@/content/topics.json';
+import Scene from '@/motion/Scene';
+import Title, { Reading } from '@/motion/Title';
 
 export default function PhilosophyPage({ lang }) {
   const t = (hu, en) => (lang === 'hu' ? hu : en);
   return (
     <article className="chapter ed-chapter">
-      <header className="ed-intro ed-journal-intro">
+      <header className="mast ed-intro">
+        <Scene name="library" form="vault" first />
         <div className="chapter-wrap ed-intro-content">
           <p className="eyebrow">{'04 / PHILOSOPHY'}</p>
-          <h1 className="chapter-title">{t('Gondolatok és esszék', 'Thoughts & essays')}</h1>
+          <Title className="chapter-title" text={t('Gondolatok és esszék', 'Thoughts & essays')} />
           <p className="chapter-lead">
             {t(
               'Emberi mozgástér a zene, a technológia és az oktatás találkozásánál.',
@@ -19,10 +22,12 @@ export default function PhilosophyPage({ lang }) {
       </header>
       <div className="chapter-wrap ed-inner">
         <blockquote className="ed-main-quote">
-          {t(
-            '„A technológiai fejlődés valódi sikere nem az, hogy az ember mennyivel többet képes dolgozni, hanem az, hogy mennyivel szabadabban képes élni.”',
-            '“The true success of technological progress lies not in how much more people can work, but in how much more freely they can live.”',
-          )}
+          <Reading
+            text={t(
+              '„A technológiai fejlődés valódi sikere nem az, hogy az ember mennyivel többet képes dolgozni, hanem az, hogy mennyivel szabadabban képes élni.”',
+              '“The true success of technological progress lies not in how much more people can work, but in how much more freely they can live.”',
+            )}
+          />
         </blockquote>
         <JournalLibrary
           lang={lang}

@@ -2,6 +2,8 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { cI, vp, I8 } from '../lib/programme';
+import Scene from '@/motion/Scene';
+import Title from '@/motion/Title';
 
 export const ADDRESS = 'benedekkis21@gmail.com';
 let l = ADDRESS;
@@ -322,25 +324,25 @@ function ContactForm({ lang, pressPhotos }) {
   let t = cI[lang];
   return (
     <article className="chapter kb-contact">
-      <div className="chapter-wrap kb-contact-layout">
-        <section className="kb-contact-intro">
-          <p className="eyebrow">{t.kicker}</p>
-          <h1 className="chapter-title">{t.title}</h1>
-          <p className="chapter-lead">{t.intro}</p>
-          <div className="kb-contact-direct">
-            <span>{t.direct}</span>
-            <a href={'mailto:' + l}>{l}</a>
+      <div className="mast kb-contact-mast">
+        <Scene name="desk" form="unison" lift={-0.62} first />
+        <div className="chapter-wrap kb-contact-layout">
+          <section className="kb-contact-intro">
+            <p className="eyebrow">{t.kicker}</p>
+            <Title className="chapter-title" text={t.title} letters />
+            <p className="chapter-lead">{t.intro}</p>
+            <div className="kb-contact-direct">
+              <span>{t.direct}</span>
+              <a href={'mailto:' + l}>{l}</a>
+            </div>
+          </section>
+          <div className="kb-form-wrap">
+            <Suspense fallback={<EnquiryForm lang={lang} />}>
+              <PrefilledEnquiryForm lang={lang} />
+            </Suspense>
           </div>
-          <figure>
-            <img src="/images/music.webp" alt="" />
-            <figcaption>{t.photoCredit}</figcaption>
-          </figure>
-        </section>
-        <div className="kb-form-wrap">
-          <Suspense fallback={<EnquiryForm lang={lang} />}>
-            <PrefilledEnquiryForm lang={lang} />
-          </Suspense>
         </div>
+        <span className="art-note">{t.photoCredit}</span>
       </div>
       <section className="chapter-wrap kb-press" id="press">
         <div>

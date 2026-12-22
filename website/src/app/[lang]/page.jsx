@@ -1,4 +1,4 @@
-import '@/styles/journey.css';
+import '@/styles/home.css';
 import HomePage from '@/components/HomePage';
 import { metadataFor } from '@/lib/page';
 

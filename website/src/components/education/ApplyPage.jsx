@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { pick } from '@/lib/site';
 import { APPLICATION_CONSENT, experiences, instruments } from '@/lib/application';
 import { ADDRESS, ManualCopy } from '@/components/ContactForm';
+import Scene from '@/motion/Scene';
+import Title from '@/motion/Title';
 
 function Received({ t, lang, reference }) {
   const head = useRef(null);
@@ -137,105 +139,108 @@ export default function ApplyPage({ lang }) {
   );
   return (
     <article className="chapter ed-chapter edu kb-contact">
-      <div className="chapter-wrap kb-contact-layout">
-        <section className="kb-contact-intro">
-          <Link prefetch={false} className="ed-back" href={`/${lang}/education/learning`}>
-            ← {t('Tanulási lehetőségek', 'Ways to learn')}
-          </Link>
-          <p className="eyebrow">{t('IRZ Személyes mentorprogram', 'IRZ Personal Mentorship')}</p>
-          <h1 className="chapter-title">{t('Jelentkezés', 'Apply')}</h1>
-          <p className="chapter-lead">
-            {t(
-              'Írj magadról néhány mondatot. Nem kell bizonyítanod semmit: az érdekel, milyen zene vonz, hol tartasz most, és mit szeretnél megtanulni.',
-              'Write a few sentences about yourself. There is nothing to prove: I would like to know what music draws you, where you are now and what you would like to learn.',
-            )}
-          </p>
-          <ol className="edu-way">
-            <li>{t('Elolvasom a jelentkezésedet, és e-mailben válaszolok.', 'I read your application and reply by email.')}</li>
-            <li>{t('Beszélgetünk a céljaidról, a menetrendről és a feltételekről.', 'We talk about your aims, the schedule and the terms.')}</li>
-            <li>{t('Ha közösen elindulunk, meghívót küldök az IRZ-be.', 'If we begin working together, I send you an invitation to IRZ.')}</li>
-          </ol>
-          <figure>
-            <img src="/images/education.webp" alt="" width="768" height="512" />
-          </figure>
-        </section>
-        <div className="kb-form-wrap">
-          {reference ? (
-            <Received t={t} lang={lang} reference={reference} />
-          ) : (
-            <>
-              {draft && <Draft t={t} lang={lang} reference={draft.reference} form={draft} onEdit={() => setDraft(null)} />}
-              <form
-                hidden={!!draft}
-                className="kb-enquiry-form"
-                method="post"
-                action="/api/apply"
-                aria-labelledby="apply-heading"
-                aria-busy={busy}
-                onSubmit={send}
-                onChange={() => {
-                  request.current = null;
-                }}
-              >
-                <h2 id="apply-heading">{t('Mesélj magadról', 'Tell me about yourself')}</h2>
-                <div className="kb-fields-together">
-                  <label htmlFor="name">
-                    {t('Név', 'Name')}
-                    <input id="name" name="name" autoComplete="name" required minLength={2} maxLength={100} readOnly={busy} />
+      <div className="mast kb-contact-mast">
+        <Scene name="console" form="voices" lift={-0.6} first />
+        <div className="chapter-wrap kb-contact-layout">
+          <section className="kb-contact-intro">
+            <Link prefetch={false} className="ed-back" href={`/${lang}/education/learning`}>
+              ← {t('Tanulási lehetőségek', 'Ways to learn')}
+            </Link>
+            <p className="eyebrow">{t('IRZ Személyes mentorprogram', 'IRZ Personal Mentorship')}</p>
+            <Title className="chapter-title" text={t('Jelentkezés', 'Apply')} letters />
+            <p className="chapter-lead">
+              {t(
+                'Írj magadról néhány mondatot. Nem kell bizonyítanod semmit: az érdekel, milyen zene vonz, hol tartasz most, és mit szeretnél megtanulni.',
+                'Write a few sentences about yourself. There is nothing to prove: I would like to know what music draws you, where you are now and what you would like to learn.',
+              )}
+            </p>
+            <ol className="edu-way">
+              <li>{t('Elolvasom a jelentkezésedet, és e-mailben válaszolok.', 'I read your application and reply by email.')}</li>
+              <li>{t('Beszélgetünk a céljaidról, a menetrendről és a feltételekről.', 'We talk about your aims, the schedule and the terms.')}</li>
+              <li>{t('Ha közösen elindulunk, meghívót küldök az IRZ-be.', 'If we begin working together, I send you an invitation to IRZ.')}</li>
+            </ol>
+          </section>
+          <div className="kb-form-wrap">
+            {reference ? (
+              <Received t={t} lang={lang} reference={reference} />
+            ) : (
+              <>
+                {draft && <Draft t={t} lang={lang} reference={draft.reference} form={draft} onEdit={() => setDraft(null)} />}
+                <form
+                  hidden={!!draft}
+                  className="kb-enquiry-form"
+                  method="post"
+                  action="/api/apply"
+                  aria-labelledby="apply-heading"
+                  aria-busy={busy}
+                  onSubmit={send}
+                  onChange={() => {
+                    request.current = null;
+                  }}
+                >
+                  <h2 id="apply-heading">{t('Mesélj magadról', 'Tell me about yourself')}</h2>
+                  <div className="kb-fields-together">
+                    <label htmlFor="name">
+                      {t('Név', 'Name')}
+                      <input id="name" name="name" autoComplete="name" required minLength={2} maxLength={100} readOnly={busy} />
+                    </label>
+                    <label htmlFor="email">
+                      {t('E-mail-cím', 'Email address')}
+                      <input id="email" name="email" type="email" autoComplete="email" required maxLength={254} readOnly={busy} />
+                    </label>
+                  </div>
+                  {select('experience', t('Hol tartasz most?', 'Where are you now?'), experiences)}
+                  {select('organ', t('Min tudsz gyakorolni?', 'What can you practise on?'), instruments)}
+                  <label htmlFor="message">
+                    {t('Mit szeretnél tanulni?', 'What would you like to learn?')}
+                    <textarea
+                      id="message"
+                      name="message"
+                      rows={7}
+                      required
+                      minLength={10}
+                      maxLength={5000}
+                      readOnly={busy}
+                      aria-describedby="message-hint"
+                    />
+                    <span className="kb-input-hint" id="message-hint">
+                      {t('Egy-két mű, amely foglalkoztat, már sokat elárul.', 'One or two pieces that are on your mind already say a lot.')}
+                    </span>
                   </label>
-                  <label htmlFor="email">
-                    {t('E-mail-cím', 'Email address')}
-                    <input id="email" name="email" type="email" autoComplete="email" required maxLength={254} readOnly={busy} />
+                  <div className="kb-form-trap" aria-hidden="true">
+                    <label htmlFor="website">Website</label>
+                    <input id="website" name="website" autoComplete="off" tabIndex={-1} />
+                  </div>
+                  <label className="edu-consent">
+                    <input type="checkbox" name="consent" value="1" required disabled={busy} />
+                    <span>
+                      {t(
+                        'Hozzájárulok, hogy a megadott adataimat a jelentkezésem elbírálásához kezeld. ',
+                        'I agree that you may use the details I have given to consider my application. ',
+                      )}
+                      <Link prefetch={false} href={`/${lang}/privacy`} target="_blank">
+                        {t('Adatkezelési tájékoztató', 'Privacy notice')}
+                      </Link>
+                    </span>
                   </label>
-                </div>
-                {select('experience', t('Hol tartasz most?', 'Where are you now?'), experiences)}
-                {select('organ', t('Min tudsz gyakorolni?', 'What can you practise on?'), instruments)}
-                <label htmlFor="message">
-                  {t('Mit szeretnél tanulni?', 'What would you like to learn?')}
-                  <textarea
-                    id="message"
-                    name="message"
-                    rows={7}
-                    required
-                    minLength={10}
-                    maxLength={5000}
-                    readOnly={busy}
-                    aria-describedby="message-hint"
-                  />
-                  <span className="kb-input-hint" id="message-hint">
-                    {t('Egy-két mű, amely foglalkoztat, már sokat elárul.', 'One or two pieces that are on your mind already say a lot.')}
-                  </span>
-                </label>
-                <div className="kb-form-trap" aria-hidden="true">
-                  <label htmlFor="website">Website</label>
-                  <input id="website" name="website" autoComplete="off" tabIndex={-1} />
-                </div>
-                <label className="edu-consent">
-                  <input type="checkbox" name="consent" value="1" required disabled={busy} />
-                  <span>
+                  <p className="kb-privacy-note">
                     {t(
-                      'Hozzájárulok, hogy a megadott adataimat a jelentkezésem elbírálásához kezeld. ',
-                      'I agree that you may use the details I have given to consider my application. ',
+                      '16 év alatti tanuló nevében szülő vagy gondviselő jelentkezhet.',
+                      'For a student under 16, a parent or guardian should apply.',
                     )}
-                    <Link prefetch={false} href={`/${lang}/privacy`} target="_blank">
-                      {t('Adatkezelési tájékoztató', 'Privacy notice')}
-                    </Link>
-                  </span>
-                </label>
-                <p className="kb-privacy-note">
-                  {t('16 év alatti tanuló nevében szülő vagy gondviselő jelentkezhet.', 'For a student under 16, a parent or guardian should apply.')}
-                </p>
-                {error && (
-                  <p className="kb-form-error" role="alert">
-                    {error}
                   </p>
-                )}
-                <button type="submit" className="gold-button" disabled={busy}>
-                  {busy ? t('Küldés…', 'Sending…') : t('Jelentkezem', 'Send my application')} <span aria-hidden="true">↗</span>
-                </button>
-              </form>
-            </>
-          )}
+                  {error && (
+                    <p className="kb-form-error" role="alert">
+                      {error}
+                    </p>
+                  )}
+                  <button type="submit" className="gold-button" disabled={busy}>
+                    {busy ? t('Küldés…', 'Sending…') : t('Jelentkezem', 'Send my application')} <span aria-hidden="true">↗</span>
+                  </button>
+                </form>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </article>

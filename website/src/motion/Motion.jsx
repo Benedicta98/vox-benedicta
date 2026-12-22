@@ -1,0 +1,166 @@
+'use client';
+import { useEffect, useSyncExternalStore } from 'react';
+import { usePathname } from 'next/navigation';
+import { eye, moving, setMoving, start, watch } from './state';
+
+/** What rises into place when it comes into sight. Only what lies below the window when the page opens; nothing waits without scripts. */
+const RISING = [
+  '.section-title',
+  '.eyebrow',
+  '.ap-overline',
+  '.section-kicker',
+  '.ap-section h2',
+  '.ap-section h3',
+  '.ap-composition-section h2',
+  '.ap-prose',
+  '.ap-callout > a',
+  '.ap-accordions details',
+  '.ap-interest-list li',
+  '.ap-storm-feature',
+  '.ap-storm-lead',
+  '.rep-row',
+  '.pg-print',
+  '.ed-article-row',
+  '.ed-project-row',
+  '.ed-demo-copy > p',
+  '.ed-lede',
+  '.ed-metadata',
+  '.ed-features li',
+  '.lab-demo-screen',
+  '.edu-door',
+  '.edu-topics li',
+  '.edu-principle > *',
+  '.edu-text',
+  '.edu-shot',
+  '.edu-model',
+  '.edu-steps li',
+  '.bio-timeline-list > li',
+  '.bio-prose p',
+  '.bio-visit-body > *',
+  '.bio-contact-list > *',
+  '.bio-person',
+  '.archive-links',
+  '.footer-inner > *',
+  '[data-rise]',
+].join(',');
+
+function rise() {
+  if (!moving() || !('IntersectionObserver' in window)) return () => {};
+  const seen = new IntersectionObserver(
+    (entries) => {
+      let n = 0;
+      for (const e of entries.sort(
+        (a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left,
+      )) {
+        if (!e.isIntersecting && e.boundingClientRect.top > 0) continue;
+        e.target.style.setProperty('--n', Math.min(n++, 8));
+        e.target.setAttribute('data-risen', 'in');
+        seen.unobserve(e.target);
+      }
+    },
+    { threshold: 0.01 },
+  );
+  const met = new WeakSet();
+  const find = () => {
+    for (const el of document.querySelectorAll(RISING)) {
+      if (met.has(el)) continue;
+      met.add(el);
+      if (el.closest('[data-still]') || el.parentElement.closest('[data-risen="wait"]')) continue;
+      if (el.getBoundingClientRect().top < innerHeight * 0.95) continue;
+      el.setAttribute('data-risen', 'wait');
+      seen.observe(el);
+    }
+  };
+  let asked = 0;
+  const later = new MutationObserver(() => {
+    asked ||= requestAnimationFrame(() => {
+      asked = 0;
+      find();
+    });
+  });
+  find();
+  later.observe(document.body, { childList: true, subtree: true });
+  return () => {
+    later.disconnect();
+    seen.disconnect();
+    cancelAnimationFrame(asked);
+    for (const el of document.querySelectorAll('[data-risen="wait"]')) el.removeAttribute('data-risen');
+  };
+}
+
+const useMoving = () => useSyncExternalStore(watch, moving, () => true);
+
+/** The behaviour every page shares: things rise into sight, buttons lean towards the hand, the header knows the way. */
+export default function Motion() {
+  const path = usePathname();
+  const on = useMoving();
+  useEffect(() => rise(), [path, on]);
+  useEffect(() => {
+    // The lines feel every change of page.
+    eye.wind = Math.max(eye.wind, 0.7);
+  }, [path]);
+  useEffect(() => {
+    start();
+    const html = document.documentElement;
+    let last = scrollY;
+    let asked = 0;
+    const measure = () => {
+      asked = 0;
+      const y = scrollY;
+      const room = html.scrollHeight - innerHeight;
+      html.style.setProperty('--read', room > 40 ? Math.min(1, y / room).toFixed(4) : 0);
+      html.toggleAttribute('data-scrolled', y > 40);
+      if (Math.abs(y - last) > 6) {
+        html.toggleAttribute('data-away', y > last && y > innerHeight * 0.5);
+        last = y;
+      }
+    };
+    const scroll = () => (asked ||= requestAnimationFrame(measure));
+    const lean = (e) => {
+      const el = e.pointerType === 'mouse' && moving() ? e.target.closest?.('.gold-button, .outline-button, [data-lean]') : null;
+      if (leaning && leaning !== el) {
+        leaning.style.removeProperty('--mag-x');
+        leaning.style.removeProperty('--mag-y');
+      }
+      leaning = el;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const far = +el.dataset.lean || 6;
+      el.style.setProperty('--mag-x', `${(((e.clientX - r.left) / r.width - 0.5) * far * 2).toFixed(2)}px`);
+      el.style.setProperty('--mag-y', `${(((e.clientY - r.top) / r.height - 0.5) * far * 1.4).toFixed(2)}px`);
+    };
+    let leaning = null;
+    measure();
+    addEventListener('scroll', scroll, { passive: true });
+    addEventListener('resize', scroll);
+    addEventListener('pointermove', lean, { passive: true });
+    return () => {
+      removeEventListener('scroll', scroll);
+      removeEventListener('resize', scroll);
+      removeEventListener('pointermove', lean);
+    };
+  }, []);
+  return null;
+}
+
+/** Switches every movement of the site on or off; the choice is remembered on this device. */
+export function MotionSwitch({ lang, className = '' }) {
+  const on = useMoving();
+  const hu = lang === 'hu';
+  return (
+    <button
+      type="button"
+      className={`motion-switch ${className}`}
+      aria-pressed={on}
+      onClick={() => setMoving(!on)}
+      title={hu ? 'Az oldal mozgásának be- és kikapcsolása' : 'Turn the movement of the site on or off'}
+    >
+      <svg viewBox="0 0 28 12" width="28" height="12" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
+        <path className="wave" d="M0 6C3.5 6 3.5 1 7 1s3.5 10 7 10 3.5-10 7-10 3.5 5 7 5" />
+        <path className="rest" d="M0 6h28" />
+      </svg>
+      <span>{hu ? 'Mozgás' : 'Motion'}</span>
+      <span className="switch-state">{on ? (hu ? 'BE' : 'ON') : hu ? 'KI' : 'OFF'}</span>
+    </button>
+  );
+}

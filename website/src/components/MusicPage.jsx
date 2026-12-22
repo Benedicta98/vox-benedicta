@@ -2,19 +2,22 @@ import Link from 'next/link';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import PhotoStrip from '@/components/PhotoStrip';
 import Repertoire from '@/components/Repertoire';
+import Scene from '@/motion/Scene';
+import Title from '@/motion/Title';
 
 export default function MusicPage({ lang }) {
   const t = (hu, en) => (lang === 'hu' ? hu : en);
   return (
     <article className="ap-page">
-      <header className="ap-mast ap-music-mast">
+      <header className="mast ap-mast">
+        <Scene name="desk" form="overtones" lift={0.14} first />
         <div className="ap-frame ap-mast-copy">
           <p className="ap-overline">
             {'01 '}
             <span>{'/'}</span>
             {' Music'}
           </p>
-          <h1>{t('Zenei világ', 'The music')}</h1>
+          <Title text={t('Zenei világ', 'The music')} />
           <p>{t('Orgonaművészet, zeneszerzés és filmzene.', 'Organ performance, composition and music for film.')}</p>
           <div className="ap-music-links">
             <a className="ap-text-link" href="#repertoire">
@@ -120,11 +123,10 @@ export default function MusicPage({ lang }) {
             <li>{t('Műfajközi kísérletek', 'Cross-genre experiments')}</li>
             <li>{t('MI-vel támogatott zeneszerzés', 'AI-assisted composition')}</li>
           </ul>
-          <Link
-            href={`/${lang}/music/vihar-es-tornado-szuletese`}
-            className="ap-storm-feature"
-            style={{ backgroundImage: 'url(/images/storm.webp)' }}
-          >
+        </div>
+        <div className="chapter-scene ap-storm-scene">
+          <Scene name="storm" form="sea" lift={0.05} />
+          <Link href={`/${lang}/music/vihar-es-tornado-szuletese`} className="ap-storm-feature ap-frame">
             <div>
               <p className="ap-overline">{t('Kiemelt saját projekt', 'Featured original project')}</p>
               <h3>{t('Vihar és tornádó születése', 'The Storm and the Birth of a Tornado')}</h3>

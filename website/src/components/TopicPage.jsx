@@ -2,18 +2,21 @@ import Link from 'next/link';
 import { ShareArticle } from '@/components/Journal';
 import topics from '@/content/topics.json';
 import { pick } from '@/lib/site';
+import Scene from '@/motion/Scene';
+import Title from '@/motion/Title';
 
 export default function TopicPage({ lang, topic }) {
   const t = pick(lang);
   return (
     <article className="chapter ed-chapter">
-      <header className="ed-intro ed-journal-intro">
+      <header className="mast ed-intro">
+        <Scene name="library" form="vault" first />
         <div className="chapter-wrap ed-intro-content">
           <Link className="ed-back" href={`/${lang}/philosophy`}>
             ← {t('Gondolatok és esszék', 'Thoughts & essays')}
           </Link>
           <p className="eyebrow">{topic.theme[lang]}</p>
-          <h1 className="chapter-title">{topic.title[lang]}</h1>
+          <Title className="chapter-title" text={topic.title[lang]} />
           <p className="chapter-lead">{topic.lead[lang]}</p>
         </div>
       </header>

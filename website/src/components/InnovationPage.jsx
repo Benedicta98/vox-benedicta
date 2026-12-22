@@ -1,15 +1,18 @@
 import Link from 'next/link';
 import { Reduction } from '@/components/LabDemos';
 import labs from '@/content/labs.json';
+import Scene from '@/motion/Scene';
+import Title from '@/motion/Title';
 
 export default function InnovationPage({ lang }) {
   const t = (hu, en) => (lang === 'hu' ? hu : en);
   return (
     <article className="chapter ed-chapter">
-      <header className="ed-intro ed-lab-intro">
+      <header className="mast ed-intro">
+        <Scene name="circuit" form="signal" first />
         <div className="chapter-wrap ed-intro-content">
           <p className="eyebrow">{'03 / INNOVATION'}</p>
-          <h1 className="chapter-title">{t('Innovációs labor', 'Innovation Lab')}</h1>
+          <Title className="chapter-title" text={t('Innovációs labor', 'Innovation Lab')} />
           <p className="chapter-lead">
             {t(
               'Önálló fejlesztési koncepciók a zenetanulás, a kreatív technológia és a mindennapi figyelem határán.',
@@ -17,7 +20,7 @@ export default function InnovationPage({ lang }) {
             )}
           </p>
         </div>
-        <span className="ed-art-note">{t('Koncepcióillusztráció', 'Concept illustration')}</span>
+        <span className="art-note">{t('Koncepcióillusztráció', 'Concept illustration')}</span>
       </header>
       <div className="chapter-wrap ed-inner">
         <section className="ed-demo-layout ed-featured-demo">

@@ -236,7 +236,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(110deg, #0c131d, #162333 58%, #0d131b);
+  background: linear-gradient(110deg, rgba(12, 19, 29, 0.93), rgba(22, 35, 51, 0.93) 58%, rgba(13, 19, 27, 0.86));
   border-block: 1px solid var(--bio-line);
 }
 .bio-visit-light {
@@ -255,7 +255,7 @@
   padding-block: clamp(4.25rem, 8vw, 8.5rem);
 }
 .bio-visit h2 {
-  max-width: 10ch;
+  max-width: 13ch;
   font-size: clamp(3.75rem, 6.6vw, 7.1rem);
   letter-spacing: -0.046em;
   line-height: 0.97;
@@ -318,7 +318,7 @@
 }
 .bio-future {
   border-top: 1px solid var(--bio-line);
-  background: #101116;
+  background: linear-gradient(rgba(18, 19, 25, 0.86), transparent 70%);
 }
 .bio-future-grid {
   padding-block: clamp(3.8rem, 7vw, 7rem);

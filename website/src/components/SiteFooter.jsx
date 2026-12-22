@@ -1,11 +1,14 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { pick } from '@/lib/site';
+import { MotionSwitch } from '@/motion/Motion';
+import Scene from '@/motion/Scene';
 
 export default function SiteFooter({ lang }) {
   const t = pick(lang);
   return (
     <footer className="site-footer">
+      <Scene form="unison" lift={0.2} glow={0.9} />
       <div className="site-width footer-inner">
         <Link
           prefetch={false}
@@ -21,7 +24,6 @@ export default function SiteFooter({ lang }) {
             <span>KIS BENEDEK</span>
           </span>
         </Link>
-        <small>© {new Date().getFullYear()} Kis Benedek</small>
         <nav aria-label={t('Lábléc', 'Footer')}>
           <Link prefetch={false} href={`/${lang}/education`}>
             {t('Oktatás', 'Education')}
@@ -46,6 +48,10 @@ export default function SiteFooter({ lang }) {
             <ArrowUpRight size={13} />
           </Link>
         </nav>
+        <div className="footer-end">
+          <small>© {new Date().getFullYear()} Kis Benedek</small>
+          <MotionSwitch lang={lang} />
+        </div>
       </div>
     </footer>
   );

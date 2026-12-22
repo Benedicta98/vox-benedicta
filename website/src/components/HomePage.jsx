@@ -17,10 +17,13 @@ import {
   Minimize,
   Orbit,
 } from 'lucide-react';
-import { pageNames, chapters } from '../lib/chapters';
-import { usePhotos } from '../lib/publicData';
+import { pageNames, chapters } from '@/lib/chapters';
+import { usePhotos } from '@/lib/publicData';
+import Scene from '@/motion/Scene';
+import { hear } from '@/motion/sound';
+import Title from '@/motion/Title';
 
-let z = [
+const passages = [
   {
     id: 'music',
     section: 'Music',
@@ -41,7 +44,7 @@ let z = [
       en: 'Explore the composition',
     },
     path: 'music/vihar-es-tornado-szuletese',
-    image: '/images/storm.webp',
+    scene: 'storm',
     alt: {
       hu: 'Viharfelhők a zeneszerzői projekt hangulatképén',
       en: 'Storm clouds in the artwork for the composition project',
@@ -67,7 +70,7 @@ let z = [
       en: 'Explore the writing chapter',
     },
     path: 'stories',
-    image: '/images/stories.webp',
+    scene: 'sea',
     alt: {
       hu: 'Hullámzó tenger alkonyati fényben',
       en: 'Waves in the evening light',
@@ -93,7 +96,7 @@ let z = [
       en: 'Try harmonic reduction',
     },
     path: 'innovation/irz',
-    image: '/images/innovation.webp',
+    scene: 'circuit',
     alt: {
       hu: 'Az IRZ harmóniai redukciót bemutató kottaképe',
       en: 'The score in the IRZ harmonic reduction demonstration',
@@ -119,7 +122,7 @@ let z = [
       en: 'Explore the topic',
     },
     path: 'philosophy/a-szabadsag-merteke',
-    image: '/images/philosophy.webp',
+    scene: 'library',
     alt: {
       hu: 'Napfény egy boltíves könyvtár olvasóasztalán',
       en: 'A shaft of sunlight falls across a reading desk in a vaulted library',
@@ -145,104 +148,83 @@ let z = [
       en: 'Explore the education chapter',
     },
     path: 'education',
-    image: '/images/education.webp',
+    scene: 'console',
     alt: {
       hu: 'Négymanuálos orgona játszóasztala, a pulton nyitott kottával',
       en: 'A four-manual organ console with an open score on the music desk',
     },
   },
 ];
+const forms = { storm: ['sea', 0.12], sea: ['sea', -0.1], circuit: ['signal', 0], library: ['vault', 0], console: ['voices', 0] };
+
+/** The five chapters as one film: each has the whole window, and the light passes from one to the next while you scroll. */
 function Journey({ lang }) {
-  let t = useRef(null);
-  let [i, n] = useState(false);
-  let [a, r] = useState(0);
-  useEffect(() => {
-    let e;
-    let i = t.current;
-    if (!i || !('IntersectionObserver' in window)) {
-      return;
-    }
-    let s = Array.from(i.querySelectorAll('.journey-copy'));
-    let a = window.matchMedia('(min-width: 860px) and (min-height: 510px) and (prefers-reduced-motion: no-preference)');
-    function o() {
-      e?.disconnect();
-      n(a.matches);
-      if (!a.matches) {
-        return;
-      }
-      let t = window.innerHeight / 2;
-      let i = Math.floor(t - 2);
-      e = new IntersectionObserver(
-        () => {
-          let e = s.map((e) => {
-            let i = e.getBoundingClientRect();
-            return Math.abs(i.top + i.height / 2 - t);
-          });
-          r(e.indexOf(Math.min(...e)));
-        },
-        {
-          rootMargin: `-${i}px 0px`,
-        },
-      );
-      s.forEach((t) => e?.observe(t));
-    }
-    o();
-    a.addEventListener('change', o);
-    window.addEventListener('resize', o);
-    return () => {
-      e?.disconnect();
-      a.removeEventListener('change', o);
-      window.removeEventListener('resize', o);
-    };
-  }, []);
   return (
-    <div ref={t} className="journey site-width" data-sticky={i}>
-      {z.map((t, i) => (
-        <section
-          className={`journey-chapter journey-${t.id}`}
-          aria-labelledby={`journey-${t.id}-title`}
-          style={{
-            '--journey-row': i + 1,
-          }}
-          key={t.id}
-        >
-          <figure className="journey-art" data-active={i === a}>
-            <img
-              className="journey-scene"
-              src={t.image}
-              alt={t.id === 'innovation' ? '' : t.alt[lang]}
-              loading="lazy"
-              decoding="async"
-              width={768}
-              height={512}
-            />
-            {t.id === 'innovation' && (
-              <img
-                className="journey-score"
-                src={`/images/lab/irz-${lang}.webp`}
-                alt={t.alt[lang]}
-                loading="lazy"
-                decoding="async"
-                width={1020}
-                height={518}
-              />
-            )}
-          </figure>
-          <div className="journey-copy">
-            <div className="journey-types">
-              <span>{t.section}</span>
-              <i aria-hidden="true" />
-              {t.subject[lang]}
+    <div className="journey">
+      {passages.map((t) => (
+        <section className={`chapter-scene journey-${t.id}`} aria-labelledby={`journey-${t.id}-title`} id={`journey-${t.id}`} key={t.id}>
+          <Scene name={t.scene} alt={t.id === 'innovation' ? '' : t.alt[lang]} form={forms[t.scene][0]} lift={forms[t.scene][1]} />
+          <div className="site-width journey-frame">
+            <div className="journey-copy">
+              <div className="journey-types" data-rise>
+                <span>{t.section}</span>
+                <i aria-hidden="true" />
+                {t.subject[lang]}
+              </div>
+              <h2 id={`journey-${t.id}-title`} data-rise>
+                {t.title[lang]}
+              </h2>
+              {t.id === 'philosophy' ? <blockquote data-rise>{t.passage[lang]}</blockquote> : <p data-rise>{t.passage[lang]}</p>}
+              <Link className="text-link" href={`/${lang}/${t.path}`} prefetch={false} data-rise>
+                {t.link[lang]} <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
             </div>
-            <h2 id={`journey-${t.id}-title`}>{t.title[lang]}</h2>
-            {t.id === 'philosophy' ? <blockquote>{t.passage[lang]}</blockquote> : <p>{t.passage[lang]}</p>}
-            <Link className="text-link" href={`/${lang}/${t.path}`} prefetch={false} onFocus={() => r(i)}>
-              {t.link[lang]} <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
+            {t.id === 'innovation' && (
+              <figure className="journey-score" data-rise>
+                <img src={`/images/lab/irz-${lang}.webp`} alt={t.alt[lang]} loading="lazy" decoding="async" width={1020} height={518} />
+              </figure>
+            )}
           </div>
         </section>
       ))}
     </div>
+  );
+}
+
+/** Where we are in the film: a small staff at the edge of the window, whose note moves from line to line. */
+function Staff({ lang }) {
+  const [here, setHere] = useState(-1);
+  useEffect(() => {
+    const parts = passages.map((t) => document.getElementById(`journey-${t.id}`));
+    const seen = new IntersectionObserver(
+      () => {
+        const middle = innerHeight / 2;
+        setHere(
+          parts.findIndex((x) => {
+            const r = x.getBoundingClientRect();
+            return r.top <= middle && r.bottom > middle;
+          }),
+        );
+      },
+      { rootMargin: '-49% 0px -49% 0px', threshold: [0, 0.01] },
+    );
+    parts.forEach((x) => seen.observe(x));
+    return () => seen.disconnect();
+  }, []);
+  return (
+    <nav
+      className="staff"
+      data-here={here >= 0 ? '' : undefined}
+      aria-label={lang === 'hu' ? 'Öt fejezet' : 'Five chapters'}
+      style={{ '--here': Math.max(here, 0) }}
+    >
+      {passages.map((t, i) => (
+        <a href={`#journey-${t.id}`} aria-current={i === here ? 'location' : undefined} tabIndex={here >= 0 ? undefined : -1} key={t.id}>
+          <span>{t.section}</span>
+        </a>
+      ))}
+      <i aria-hidden="true" />
+    </nav>
   );
 }
 function ArchiveLinks({ lang }) {
@@ -263,10 +245,16 @@ function ArchiveLinks({ lang }) {
     </nav>
   );
 }
-let C = ['/images/hero-organ.webp', '/images/stories.webp', '/images/innovation.webp', '/images/philosophy.webp', '/images/education-wide.webp'];
-let I = ['music#repertoire', 'music/vihar-es-tornado-szuletese', 'stories', 'innovation'];
-let P = [Music2, Feather, Orbit, Compass, GraduationCap];
-let F = {
+const slides = [
+  ['organ', 'staff', -0.12],
+  ['sea', 'sea', -0.12],
+  ['circuit', 'signal', 0],
+  ['library', 'vault', 0],
+  ['console', 'voices', 0],
+];
+const roles = ['music#repertoire', 'music/vihar-es-tornado-szuletese', 'stories', 'innovation'];
+const icons = [Music2, Feather, Orbit, Compass, GraduationCap];
+const texts = {
   hu: [
     {
       eyebrow: 'Személyes alkotói portfólió',
@@ -342,134 +330,75 @@ let F = {
     },
   ],
 };
-function T(e) {
-  if (!window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
-    return;
-  }
-  let t = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty('--mag-x', `${(e.clientX - t.left - t.width / 2) * 0.024}px`);
-  e.currentTarget.style.setProperty('--mag-y', `${(e.clientY - t.top - t.height / 2) * 0.065}px`);
-}
-function q(e) {
-  e.currentTarget.style.setProperty('--mag-x', '0px');
-  e.currentTarget.style.setProperty('--mag-y', '0px');
-}
+
 function HomePage({ lang, portraits }) {
-  let i = usePhotos('home')?.photos ?? portraits;
-  let [a, r] = useState(0);
-  let [o, l] = useState(false);
-  let [c, d] = useState(false);
-  let [h, u] = useState(false);
-  let [m, x] = useState(false);
+  const photos = usePhotos('home')?.photos ?? portraits;
+  const [slide, setSlide] = useState(0);
+  const [turned, setTurned] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [silent, setSilent] = useState(false);
+  const [full, setFull] = useState(false);
+  const [canFill, setCanFill] = useState(false);
+  const audio = useRef(null);
+  const hero = useRef(null);
+  const hu = lang === 'hu';
   useEffect(() => {
-    x(!!document.fullscreenEnabled);
-    let e = () => u(document.fullscreenElement === N.current);
-    document.addEventListener('fullscreenchange', e);
-    return () => document.removeEventListener('fullscreenchange', e);
+    setCanFill(!!document.fullscreenEnabled);
+    const change = () => setFull(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', change);
+    return () => document.removeEventListener('fullscreenchange', change);
   }, []);
-  let z = useRef(null);
-  let N = useRef(null);
-  let E = lang === 'hu';
-  let M = a < C.length ? a : 0;
-  let S = M === 0 ? i[a === 0 ? 0 : a - C.length + 1] : undefined;
-  let O = S ? `(max-width: 760px) max(100vw, ${Math.round((S.width * 78) / S.height)}svh), 100vw` : undefined;
-  let B = C.length + Math.max(0, i.length - 1);
-  let W = F[lang][M];
-  useEffect(() => {
-    let e = N.current;
-    if (!e) {
-      return;
-    }
-    let t = window.matchMedia('(min-width: 760px) and (prefers-reduced-motion: no-preference)');
-    let i = 0;
-    function s() {
-      i = 0;
-      if (t.matches && e && window.scrollY < e.offsetHeight + 100) {
-        e.style.setProperty('--travel', `${Math.max(window.scrollY, 0) * 0.15}px`);
-      }
-    }
-    function n() {
-      if (!i && t.matches) {
-        i = requestAnimationFrame(s);
-      }
-    }
-    function a(i) {
-      if (t.matches && i.pointerType === 'mouse' && e) {
-        e.style.setProperty('--light-x', `${(i.clientX / window.innerWidth) * 100}%`);
-        e.style.setProperty('--light-y', `${(i.clientY / e.offsetHeight) * 100}%`);
-      }
-    }
-    window.addEventListener('scroll', n, {
-      passive: true,
-    });
-    e.addEventListener('pointermove', a, {
-      passive: true,
-    });
-    return () => {
-      window.removeEventListener('scroll', n);
-      e.removeEventListener('pointermove', a);
-      cancelAnimationFrame(i);
-    };
-  }, []);
+  // The first scene belongs to the artist's own photographs; further ones follow after the five worlds.
+  const world = slide < slides.length ? slide : 0;
+  const photo = world === 0 ? photos[slide === 0 ? 0 : slide - slides.length + 1] : undefined;
+  const count = slides.length + Math.max(0, photos.length - 1);
+  const text = texts[lang][world];
+  const [scene, form, lift] = slides[world];
+  const wide = photo && photo.category === 'portrait' && photo.width > photo.height;
+  const turn = (by) => {
+    setTurned(true);
+    setSlide((slide + by + count) % count);
+  };
   return (
     <>
       <section
-        className={`home-hero scene-${a}`}
-        ref={N}
-        aria-roledescription={E ? 'Lapozható bemutató' : 'Carousel'}
-        aria-label={E ? 'Kiemelt alkotói területek' : 'Featured creative disciplines'}
+        className="home-hero mast"
+        ref={hero}
+        aria-roledescription={hu ? 'Lapozható bemutató' : 'Carousel'}
+        aria-label={hu ? 'Kiemelt alkotói területek' : 'Featured creative disciplines'}
       >
-        <div className="hero-art" data-wide-portrait={S && S.category === 'portrait' && S.width > S.height ? 'true' : undefined} key={`art-${a}`}>
-          <picture>
-            {M === 0 && !S && (
-              <>
-                <source media="(max-width: 520px)" srcSet="/images/hero-organ-mobile.webp" />
-                <source media="(max-width: 1000px)" srcSet="/images/hero-organ-tablet.webp" />
-              </>
-            )}
-            <img
-              src={S?.src ?? C[M]}
-              srcSet={S?.srcSet}
-              sizes={O}
-              alt={S?.alt[lang] ?? ''}
-              fetchPriority={a === 0 ? 'high' : 'auto'}
-              width={S?.width ?? 1942}
-              height={S?.height ?? 809}
-            />
-          </picture>
-        </div>
-        <div className="hero-shade" />
-        <div className="hero-light" />
-        <div className="hero-dust" aria-hidden="true">
-          {Array.from(
-            {
-              length: 9,
-            },
-            (e, t) => (
-              <i
-                style={{
-                  left: `${24 + ((t * 37) % 70)}%`,
-                  top: `${20 + ((t * 19) % 72)}%`,
-                  animationDelay: `${-(t * 1.6)}s`,
-                }}
-                key={t}
-              />
-            ),
-          )}
-        </div>
+        <Scene
+          name={photo ? undefined : scene}
+          photo={
+            photo && {
+              src: photo.src,
+              srcSet: photo.srcSet,
+              sizes: `max(100vw, ${Math.round((photo.width / photo.height) * 100)}vh)`,
+              width: photo.width,
+              height: photo.height,
+              x: 0.5,
+              y: 0.55,
+              px: wide ? 0.66 : 0.5,
+            }
+          }
+          alt={photo?.alt[lang] ?? ''}
+          form={form}
+          lift={lift}
+          first={slide === 0}
+        />
         <div className="hero-frame site-width">
-          <div className="hero-copy" aria-live="polite" aria-atomic="true" key={`copy-${a}`}>
+          <div className="hero-copy" aria-live={turned ? 'polite' : undefined} aria-atomic="true" key={slide}>
             <span className="hero-kicker">
               <i />
-              {W.eyebrow}
+              {text.eyebrow}
             </span>
-            <h1 className={M === 0 ? 'hero-name' : ''}>{W.title}</h1>
+            <Title text={text.title} letters={world === 0} className={world === 0 ? 'hero-name' : ''} />
             <p className="hero-roles">
-              {W.subtitle.split(' · ').map((t, i) => (
+              {text.subtitle.split(' · ').map((t, i) => (
                 <span key={t}>
                   {i > 0 && <b aria-hidden="true">·</b>}
-                  {M === 0 ? (
-                    <Link href={`/${lang}/${I[i]}`} prefetch={false}>
+                  {world === 0 ? (
+                    <Link href={`/${lang}/${roles[i]}`} prefetch={false}>
                       {t}
                     </Link>
                   ) : (
@@ -478,107 +407,103 @@ function HomePage({ lang, portraits }) {
                 </span>
               ))}
             </p>
-            <p className="hero-motto">{W.quote}</p>
+            <p className="hero-motto">{text.quote}</p>
             <div className="hero-actions">
               <Link
                 prefetch={false}
                 className="gold-button"
-                onMouseMove={T}
-                onMouseLeave={q}
                 onClick={async (e) => {
-                  if (M === 0 && document.fullscreenElement) {
+                  if (world === 0 && document.fullscreenElement) {
                     e.preventDefault();
                     await document.exitFullscreen();
                     location.hash = 'universe';
                     document.getElementById('universe')?.scrollIntoView();
                   }
                 }}
-                href={M === 0 ? '#universe' : `/${lang}/${chapters[M].id}`}
+                href={world === 0 ? '#universe' : `/${lang}/${chapters[world].id}`}
               >
-                {W.action}
+                {text.action}
                 <ArrowRight size={17} strokeWidth={1.6} />
               </Link>
-              <Link prefetch={false} className="outline-button" onMouseMove={T} onMouseLeave={q} href={`/${lang}/contact`}>
-                {E ? 'Kapcsolat' : 'Contact'}
+              <Link prefetch={false} className="outline-button" href={`/${lang}/contact`}>
+                {hu ? 'Kapcsolat' : 'Contact'}
                 <ArrowUpRight size={15} strokeWidth={1.5} />
               </Link>
             </div>
           </div>
-          {S && <p className="hero-photo-credit">{[S.caption[lang], S.credit].filter(Boolean).join(' · ')}</p>}
+          {photo && <p className="hero-photo-credit">{[photo.caption[lang], photo.credit].filter(Boolean).join(' · ')}</p>}
           <div className="hero-console">
             <button
               type="button"
-              className={`sound-toggle ${o ? 'playing' : ''}`}
-              onClick={async function () {
-                let e = z.current;
-                if (e) {
-                  if (!e.paused) {
-                    e.pause();
-                    return;
-                  }
-                  try {
-                    e.volume = 0.32;
-                    await e.play();
-                    d(false);
-                  } catch {
-                    d(true);
-                  }
+              className={`sound-toggle ${playing ? 'playing' : ''}`}
+              onClick={async () => {
+                const a = audio.current;
+                if (!a) return;
+                if (!a.paused) {
+                  a.pause();
+                  return;
+                }
+                try {
+                  hear(a, 0.32);
+                  await a.play();
+                  setSilent(false);
+                } catch {
+                  setSilent(true);
                 }
               }}
-              aria-pressed={o}
-              title={o ? (E ? 'Hangkép BE – kikapcsolás' : 'Soundscape ON – turn off') : E ? 'Hangkép KI – bekapcsolás' : 'Soundscape OFF – turn on'}
+              aria-pressed={playing}
+              title={
+                playing
+                  ? hu
+                    ? 'Hangkép BE – kikapcsolás'
+                    : 'Soundscape ON – turn off'
+                  : hu
+                    ? 'Hangkép KI – bekapcsolás'
+                    : 'Soundscape OFF – turn on'
+              }
             >
               <span className="sound-bars" aria-hidden="true">
-                {[5, 10, 16, 8, 13, 6, 9].map((e, t) => (
-                  <i
-                    style={{
-                      height: e,
-                      animationDelay: `${-(t * 0.21)}s`,
-                    }}
-                    key={t}
-                  />
+                {[5, 10, 16, 8, 13, 6, 9].map((height, i) => (
+                  <i style={{ height, animationDelay: `${-(i * 0.21)}s` }} key={i} />
                 ))}
               </span>
-              <span>{c ? (E ? 'Újrapróbálás' : 'Retry') : E ? 'Hangkép' : 'Soundscape'}</span>
-              <span className="sound-state">{o ? (E ? 'BE' : 'ON') : E ? 'KI' : 'OFF'}</span>
+              <span>{silent ? (hu ? 'Újrapróbálás' : 'Retry') : hu ? 'Hangkép' : 'Soundscape'}</span>
+              <span className="sound-state">{playing ? (hu ? 'BE' : 'ON') : hu ? 'KI' : 'OFF'}</span>
             </button>
-            <audio ref={z} src="/audio/organ-study.mp3" preload="none" loop={true} onPlay={() => l(true)} onPause={() => l(false)} />
+            <audio ref={audio} src="/audio/organ-study.mp3" preload="none" loop onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
             <a className="scroll-hint" href="#universe">
               <span />
-              {E ? 'Görgess' : 'Scroll'}
+              {hu ? 'Görgess' : 'Scroll'}
               <ArrowDown size={12} />
             </a>
             <div className="scene-controls">
-              {m && (
+              {canFill && (
                 <button
                   className="expand-view"
                   type="button"
-                  title={h ? (E ? 'Teljes képernyő bezárása' : 'Exit full screen') : E ? 'Teljes képernyő' : 'Full screen'}
-                  aria-label={h ? (E ? 'Teljes képernyő bezárása' : 'Exit full screen') : E ? 'Teljes képernyő' : 'Full screen'}
-                  onClick={async function () {
+                  title={full ? (hu ? 'Teljes képernyő bezárása' : 'Exit full screen') : hu ? 'Teljes képernyő' : 'Full screen'}
+                  aria-label={full ? (hu ? 'Teljes képernyő bezárása' : 'Exit full screen') : hu ? 'Teljes képernyő' : 'Full screen'}
+                  onClick={async () => {
                     try {
-                      if (document.fullscreenElement) {
-                        await document.exitFullscreen();
-                      } else {
-                        await N.current?.requestFullscreen();
-                      }
+                      if (document.fullscreenElement) await document.exitFullscreen();
+                      else await document.documentElement.requestFullscreen();
                     } catch {
-                      x(false);
+                      setCanFill(false);
                     }
                   }}
                 >
-                  {h ? <Minimize size={13} /> : <Maximize size={13} />}
+                  {full ? <Minimize size={13} /> : <Maximize size={13} />}
                 </button>
               )}
               <span className="scene-index">
-                <strong>{String(a + 1).padStart(2, '0')}</strong>
+                <strong>{String(slide + 1).padStart(2, '0')}</strong>
                 <i />
-                {String(B).padStart(2, '0')}
+                {String(count).padStart(2, '0')}
               </span>
-              <button aria-label={E ? 'Előző jelenet' : 'Previous scene'} onClick={() => r((a + B - 1) % B)}>
+              <button type="button" aria-label={hu ? 'Előző jelenet' : 'Previous scene'} onClick={() => turn(-1)}>
                 <ChevronLeft size={16} />
               </button>
-              <button aria-label={E ? 'Következő jelenet' : 'Next scene'} onClick={() => r((a + 1) % B)}>
+              <button type="button" aria-label={hu ? 'Következő jelenet' : 'Next scene'} onClick={() => turn(1)}>
                 <ChevronRight size={16} />
               </button>
             </div>
@@ -586,28 +511,31 @@ function HomePage({ lang, portraits }) {
         </div>
       </section>
       <section id="universe" className="universe-section site-width" aria-labelledby="universe-title">
+        <Scene form="pipes" glow={0.55} />
         <header className="universe-heading">
           <div>
             <div className="section-kicker">
               <i />
-              {E ? 'Felfedezés' : 'Explore'}
+              {hu ? 'Felfedezés' : 'Explore'}
             </div>
-            <h2 id="universe-title">{E ? 'Alkotói univerzum' : 'Creative universe'}</h2>
+            <h2 id="universe-title" data-rise>
+              {hu ? 'Alkotói univerzum' : 'Creative universe'}
+            </h2>
           </div>
           <div className="chapter-count">
             <i />
-            {E ? 'Öt fejezet' : 'Five chapters'}
+            {hu ? 'Öt fejezet' : 'Five chapters'}
           </div>
         </header>
         <div className="universe-grid">
           {chapters.map((t, i) => {
-            let ChapterIcon = P[i];
+            const Icon = icons[i];
             return (
-              <Link prefetch={false} href={`/${lang}/${t.id}`} className={`world-tile tile-${t.id}`} key={t.id}>
+              <Link prefetch={false} href={`/${lang}/${t.id}`} className={`world-tile tile-${t.id}`} style={{ '--i': i }} data-rise key={t.id}>
                 <img
                   src={`/images/${t.id}.webp`}
                   srcSet={`/images/${t.id}-small.webp 384w, /images/${t.id}.webp 768w`}
-                  sizes="(max-width:760px) 44vw, 23vw"
+                  sizes="(max-width:760px) 92vw, 40vw"
                   width="768"
                   height="512"
                   alt=""
@@ -617,7 +545,7 @@ function HomePage({ lang, portraits }) {
                 <div className="tile-key">
                   <span>0{i + 1}</span>
                   <i />
-                  <ChapterIcon size={16} strokeWidth={1.35} />
+                  <Icon size={16} strokeWidth={1.35} />
                 </div>
                 <div className="tile-text">
                   <h3>{t.title}</h3>
@@ -633,6 +561,7 @@ function HomePage({ lang, portraits }) {
         <ArchiveLinks lang={lang} />
       </section>
       <Journey lang={lang} />
+      <Staff lang={lang} />
     </>
   );
 }

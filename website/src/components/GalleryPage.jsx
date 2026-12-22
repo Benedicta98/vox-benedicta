@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import Lightbox from './Lightbox';
 import { usePhotos } from '../lib/publicData';
+import Scene from '@/motion/Scene';
+import Title from '@/motion/Title';
 
 function GalleryPage({ lang }) {
   let s = lang === 'hu';
@@ -11,16 +13,28 @@ function GalleryPage({ lang }) {
   let d = r.find((e) => e.category === 'instrument') ?? r[0];
   return (
     <article className="pg-page">
-      <header className={`pg-mast${r.length ? '' : ' pg-mast-empty'}`}>
-        <div className="pg-mast-art" aria-hidden="true">
-          {d && <img src={d.src} srcSet={d.srcSet} sizes="100vw" width={d.width} height={d.height} fetchPriority="high" alt="" />}
-        </div>
+      <header className={`mast pg-mast${r.length ? '' : ' pg-mast-empty'}`}>
+        <Scene
+          name={d ? undefined : 'organ'}
+          photo={
+            d && {
+              src: d.src,
+              srcSet: d.srcSet,
+              width: d.width,
+              height: d.height,
+              sizes: `max(100vw, ${Math.round((d.width / d.height) * 100)}vh)`,
+              y: 0.45,
+            }
+          }
+          form="frames"
+          first
+        />
         <div className="chapter-wrap pg-mast-copy">
           <p className="section-kicker">
             <i aria-hidden="true" />
             {s ? 'Vizuális archívum' : 'Visual archive'}
           </p>
-          <h1 className="chapter-title">{s ? 'Fotógaléria' : 'Photo gallery'}</h1>
+          <Title className="chapter-title" text={s ? 'Fotógaléria' : 'Photo gallery'} letters />
           {a && r.length === 0 && (
             <>
               <p className="chapter-lead">

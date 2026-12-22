@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { pick } from '@/lib/site';
+import Scene from '@/motion/Scene';
+import Title from '@/motion/Title';
 
 /** What the website itself does with personal data. The learning platform has its own notice, shown before an account is made. */
 const parts = [
@@ -66,8 +68,9 @@ export default function PrivacyPage({ lang }) {
   return (
     <article className="chapter ed-chapter edu">
       <div className="chapter-wrap ed-inner edu-legal">
+        <Scene form="staff" lift={0.3} glow={0.5} />
         <p className="eyebrow">Kis Benedek</p>
-        <h1 className="chapter-title">{t('Adatkezelési tájékoztató', 'Privacy notice')}</h1>
+        <Title className="chapter-title" text={t('Adatkezelési tájékoztató', 'Privacy notice')} />
         <p className="edu-small">{t('Hatályos: 2026. december 22-től', 'In effect from 22 December 2026')}</p>
         {parts.map(([title, text]) => (
           <section key={title[0]}>

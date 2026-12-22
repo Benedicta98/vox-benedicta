@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { I8 } from '../lib/programme';
 import { useRepertoire } from '../lib/publicData';
+import Scene from '@/motion/Scene';
+import Title from '@/motion/Title';
 
 let l = [
   {
@@ -123,10 +125,11 @@ function ConcertCalendar({ lang, initialDate, repertoireIds }) {
   }
   return (
     <article className="ap-page">
-      <header className="ap-mast ap-concert-mast">
+      <header className="mast ap-mast">
+        <Scene name="organ" form="pipes" lift={-0.17} first />
         <div className="ap-frame ap-mast-copy">
           <p className="ap-overline">{s ? 'Élő zene' : 'Live music'}</p>
-          <h1>{s ? 'Koncertek' : 'Concerts'}</h1>
+          <Title text={s ? 'Koncertek' : 'Concerts'} letters />
           <p>{s ? 'Szólóestek, kamarazene és művészeti együttműködések.' : 'Recitals, chamber music and artistic collaborations.'}</p>
           <a href="#calendar" className="ap-text-link">
             {s ? 'Eseménynaptár' : 'Concert calendar'} <span aria-hidden="true">↓</span>

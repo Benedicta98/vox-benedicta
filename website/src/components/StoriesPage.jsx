@@ -1,14 +1,17 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
+import Scene from '@/motion/Scene';
+import Title from '@/motion/Title';
 
 export default function StoriesPage({ lang }) {
   const t = (hu, en) => (lang === 'hu' ? hu : en);
   return (
     <article className="ap-page">
-      <header className="ap-mast ap-story-mast">
+      <header className="mast mast-whole ap-mast">
+        <Scene name="sea" form="sea" lift={-0.12} first />
         <div className="ap-frame ap-mast-copy">
           <p className="ap-overline">{t('Kis Benedek · Irodalom', 'Kis Benedek · Literature')}</p>
-          <h1>{t('Írói világ', 'Stories')}</h1>
+          <Title text={t('Írói világ', 'Stories')} letters />
           <p>
             {t(
               'A történetmesélés Kis Benedek írói és zeneszerzői munkájának közös kiindulópontja.',

@@ -2,19 +2,22 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import AudioPlayer from '@/components/AudioPlayer';
 import recordings from '@/content/recordings.json';
+import Scene from '@/motion/Scene';
+import Title from '@/motion/Title';
 
 export default function StormPage({ lang }) {
   const t = (hu, en) => (lang === 'hu' ? hu : en);
   return (
     <article className="ap-page ap-storm-page">
-      <header className="ap-mast ap-storm-mast" style={{ backgroundImage: 'url(/images/storm.webp)' }}>
+      <header className="mast mast-whole ap-mast ap-storm-mast">
+        <Scene name="storm" form="sea" lift={0.1} first />
         <div className="ap-frame ap-mast-copy">
           <Link href={`/${lang}/music#composition`} className="ap-backline">
             <ArrowLeft size={15} aria-hidden="true" />
             {t('Zeneszerzés', 'Composition')}
           </Link>
           <p className="ap-overline">{t('Kis Benedek · Saját projekt', 'Kis Benedek · Original project')}</p>
-          <h1>{t('Vihar és tornádó születése', 'The Storm and the Birth of a Tornado')}</h1>
+          <Title text={t('Vihar és tornádó születése', 'The Storm and the Birth of a Tornado')} />
         </div>
       </header>
       <div className="ap-frame ap-body">

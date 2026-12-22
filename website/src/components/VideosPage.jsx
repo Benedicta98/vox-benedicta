@@ -5,6 +5,8 @@ import { useSearchParams } from 'next/navigation';
 import { ArrowDown, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Film, ListVideo, Maximize, Minimize, Play, Search, X } from 'lucide-react';
 import { videoCategories } from '../lib/videoCategories';
 import { usePublicData } from '../lib/publicData';
+import Scene from '@/motion/Scene';
+import Title from '@/motion/Title';
 
 let k = {
   search: '',
@@ -324,13 +326,14 @@ function L({ lang, data }) {
   let l = lang === 'hu';
   return (
     <article className="vl-page">
-      <header className="vl-empty-hero">
+      <header className="mast vl-mast">
+        <Scene name="desk" form="frames" first />
         <div className="chapter-wrap">
           <div className="section-kicker">
             <i />
             {l ? 'Médiaarchívum' : 'Media archive'}
           </div>
-          <h1>{l ? 'Videókönyvtár' : 'Video library'}</h1>
+          <Title text={l ? 'Videókönyvtár' : 'Video library'} />
           <p>
             {l
               ? 'Koncertfelvételek, zenei művek és alkotói projektek mozgóképes gyűjteménye.'
@@ -448,12 +451,13 @@ function P({ lang, data, initialFilm }) {
   return (
     <article className="vl-page">
       <header className="vl-intro chapter-wrap">
+        <Scene form="frames" />
         <div>
           <div className="section-kicker">
             <i />
             {a ? 'Médiaarchívum' : 'Media archive'}
           </div>
-          <h1>{a ? 'Videókönyvtár' : 'Video library'}</h1>
+          <Title text={a ? 'Videókönyvtár' : 'Video library'} />
         </div>
         <a className="vl-link" href="#video-index">
           {a ? 'Teljes archívum' : 'Full archive'}

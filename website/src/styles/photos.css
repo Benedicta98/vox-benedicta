@@ -1,44 +1,20 @@
 .pg-page {
   min-height: 65svh;
 }
-.pg-mast {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-bottom: 1px solid var(--line);
-  display: grid;
-  align-items: end;
-  min-height: clamp(250px, 30vw, 435px);
-  background: #101113;
-}
-.pg-mast-art {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-}
-.pg-mast-art:empty {
-  background: url(/images/hero-organ-tablet.webp) center 48% / cover no-repeat;
-}
-.pg-mast-art img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 45%;
-}
-.pg-mast-art:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #0c0d0ffd 12%, #0c0d0fcf 42%, #0c0d0f2e 80%), linear-gradient(0deg, #0c0d0fbf, transparent 58%);
+@media (min-aspect-ratio: 4/5) {
+  .pg-mast > .scene::after {
+    background:
+      linear-gradient(90deg, rgba(8, 9, 12, 0.78), rgba(8, 9, 12, 0.42) 46%, rgba(8, 9, 12, 0.2)),
+      linear-gradient(180deg, rgba(8, 9, 12, 0.78), transparent 26%), linear-gradient(0deg, rgba(8, 9, 12, 0.6), transparent 60%);
+  }
 }
 .pg-mast-copy {
-  padding-block: clamp(48px, 7vw, 115px);
+  padding-block: 40px clamp(48px, 8vh, 110px);
 }
 .pg-mast-copy h1 {
   margin-top: 20px;
 }
 .pg-mast-empty {
-  min-height: min(74svh, 850px);
   align-items: center;
 }
 .pg-mast-empty .chapter-lead {
@@ -375,15 +351,6 @@
   }
 }
 @media (max-width: 650px) {
-  .pg-mast-empty {
-    min-height: 70svh;
-  }
-  .pg-mast-art:empty {
-    background-image: url(/images/hero-organ-mobile.webp);
-  }
-  .pg-mast-art:after {
-    background: linear-gradient(90deg, #0c0d0fea, #0c0d0f9e 65%, #0c0d0f66);
-  }
   .pg-index-bar {
     align-items: flex-start;
   }
