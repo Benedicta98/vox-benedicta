@@ -255,8 +255,14 @@
   margin-top: 14px;
   color: #f0eee7;
 }
+/* Small print lies on a quiet patch of the night, so that a pipe standing behind it steps back. */
+.chapter-count,
+.archive-links > * {
+  background: var(--bg);
+  box-shadow: 0 0 9px 9px var(--bg);
+}
 .chapter-count {
-  color: #a7a5a0;
+  color: #bcb9b2;
   font-size: 9px;
   margin-bottom: 6px;
   gap: 13px;
@@ -444,6 +450,10 @@
 
 .chapter-scene:nth-child(even) > .scene::after {
   background: linear-gradient(270deg, rgba(8, 9, 12, 0.86), rgba(8, 9, 12, 0.62) 34%, transparent 72%);
+}
+/* The lit keys lie right under the text here. */
+.journey-education > .scene::after {
+  background: linear-gradient(90deg, rgba(8, 9, 12, 0.9), rgba(8, 9, 12, 0.78) 36%, transparent 74%);
 }
 .journey-frame {
   display: grid;
@@ -690,8 +700,11 @@
     right: 14px;
     translate: 0 -50%;
   }
+  .chapter-count {
+    white-space: nowrap;
+  }
   .chapter-count i {
-    width: 20px;
+    display: none;
   }
   .chapter-scene {
     min-height: 118svh;

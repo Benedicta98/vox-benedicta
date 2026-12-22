@@ -14,7 +14,7 @@ export const viewport = { themeColor: '#08090c', viewportFit: 'cover' };
 
 export default function NotFound() {
   return (
-    <html lang="hu" suppressHydrationWarning>
+    <html lang="hu" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
         <Stage />

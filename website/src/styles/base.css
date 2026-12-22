@@ -276,6 +276,9 @@ main:focus {
   color: #c9c4ba;
   font-size: 0.72rem;
 }
+.mast :is(.eyebrow, .section-kicker, .ed-back) {
+  color: var(--gold-light);
+}
 .mast-whole {
   min-height: 100svh;
 }
@@ -936,6 +939,11 @@ main:focus {
   }
   [data-menu] body > :is(main, footer) {
     visibility: hidden;
+  }
+  .site-header.menu-showing::before {
+    inset: 0;
+    background: rgba(8, 9, 12, 0.9);
+    opacity: 1;
   }
   .mobile-nav {
     position: fixed;

@@ -131,8 +131,9 @@ export function direct(canvas) {
           }
         }
       }
-      // Lines that have run out of the lower edge of their scene would only cross out the text that follows.
-      part.reach = smooth(0, 0.22 * h, r.bottom - (0.5 - part.lift / 2) * h);
+      // Lines that lie outside their own scene would only cross out the text before or after it.
+      const line = (0.5 - part.lift / 2) * h;
+      part.reach = smooth(0, 0.22 * h, r.bottom - line) * smooth(0, 0.14 * h, line - r.top);
       if (part.reach > 0.05 && part.cover > (part === lead ? 0.44 : 0.5) && (!best || part.cover > best.cover + 0.05)) best = part;
     }
     lead = best;

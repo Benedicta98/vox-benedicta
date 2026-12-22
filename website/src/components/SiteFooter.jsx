@@ -8,7 +8,7 @@ export default function SiteFooter({ lang }) {
   const t = pick(lang);
   return (
     <footer className="site-footer">
-      <Scene form="unison" lift={0.2} glow={0.9} />
+      <Scene form="unison" lift={0.1} glow={0.9} />
       <div className="site-width footer-inner">
         <Link
           prefetch={false}

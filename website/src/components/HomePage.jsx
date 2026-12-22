@@ -360,7 +360,7 @@ function HomePage({ lang, portraits }) {
     setSlide((slide + by + count) % count);
   };
   return (
-    <>
+    <div className="home">
       <section
         className="home-hero mast"
         ref={hero}
@@ -562,7 +562,7 @@ function HomePage({ lang, portraits }) {
       </section>
       <Journey lang={lang} />
       <Staff lang={lang} />
-    </>
+    </div>
   );
 }
 

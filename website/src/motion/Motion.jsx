@@ -88,6 +88,31 @@ function rise() {
   };
 }
 
+/** The new page's name reaches the tab only after the passage between the two pages; until then the old one stays there. */
+function keepTitle() {
+  let name = document.title;
+  let held = null;
+  const look = () => {
+    const own = document.querySelector('head > title:not([data-held])');
+    if (own) {
+      name = own.textContent || name;
+      held?.remove();
+      held = null;
+    } else if (!held) {
+      held = document.createElement('title');
+      held.setAttribute('data-held', '');
+      held.textContent = name;
+      document.head.append(held);
+    }
+  };
+  const seen = new MutationObserver(look);
+  seen.observe(document.head, { childList: true });
+  return () => {
+    seen.disconnect();
+    held?.remove();
+  };
+}
+
 const useMoving = () => useSyncExternalStore(watch, moving, () => true);
 
 /** The behaviour every page shares: things rise into sight, buttons lean towards the hand, the header knows the way. */
@@ -95,6 +120,7 @@ export default function Motion() {
   const path = usePathname();
   const on = useMoving();
   useEffect(() => rise(), [path, on]);
+  useEffect(keepTitle, []);
   useEffect(() => {
     // The lines feel every change of page.
     eye.wind = Math.max(eye.wind, 0.7);

@@ -15,7 +15,7 @@ export const metadata = { metadataBase: new URL(SITE_URL), icons: { icon: '/icon
 export default async function RootLayout({ children, params }) {
   const { lang } = await params;
   return (
-    <html lang={lang} suppressHydrationWarning>
+    <html lang={lang} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
         <Stage />
