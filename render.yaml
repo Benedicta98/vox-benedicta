@@ -23,8 +23,9 @@ services:
       # What is given by hand and never written into the repository.
       - key: IRZ_DB_URL
         sync: false
+      # Made here once; the same value goes to the website (IRZ_LINK_KEY at Cloudflare or in GitHub's secrets).
       - key: IRZ_LINK_KEY
-        sync: false
+        generateValue: true
       - key: IRZ_SETUP_CODE
         generateValue: true
       - key: IRZ_CONTROLLER_NAME

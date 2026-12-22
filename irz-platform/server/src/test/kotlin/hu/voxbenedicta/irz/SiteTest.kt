@@ -58,6 +58,7 @@ class SiteTest {
     @Test fun theDatabasesAddressMayComeInTheHostsForm() {
         val c = Config.fromEnv(mapOf("IRZ_DB_URL" to "postgresql://owner:p%40ss+w%2Frd@ep-one-two-pooler.eu-central-1.aws.neon.tech/irz?sslmode=require&channel_binding=require"))
         assertEquals(listOf("jdbc:postgresql://ep-one-two.eu-central-1.aws.neon.tech/irz?sslmode=require&channelBinding=require", "owner", "p@ss+w/rd"), listOf(c.dbUrl, c.dbUser, c.dbPassword))
+        assertEquals("jdbc:postgresql://ep-one.neon.tech/irz", Config.fromEnv(mapOf("IRZ_DB_URL" to " psql 'postgresql://o:p@ep-one.neon.tech/irz'\n")).dbUrl)
         val d = Config.fromEnv(mapOf("IRZ_DB_URL" to "jdbc:postgresql://db:5432/irz", "IRZ_DB_USER" to "u", "IRZ_DB_PASSWORD" to "p"))
         assertEquals(listOf("jdbc:postgresql://db:5432/irz", "u", "p"), listOf(d.dbUrl, d.dbUser, d.dbPassword))
     }

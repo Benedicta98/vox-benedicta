@@ -68,7 +68,9 @@ data class Config(
          * Hosts hand out the address as postgresql://user:password@host/name?…; Java wants its own form with the
          * login apart. Either is fine here. (Neon's "-pooler" address cannot take the settings a backup needs.)
          */
-        internal fun database(url: String, user: String, password: String): Triple<String, String, String> {
+        internal fun database(given: String, user: String, password: String): Triple<String, String, String> {
+            // Copied together with the command around it: psql 'postgresql://…'
+            val url = given.trim().removePrefix("psql").trim().trim('\'', '"')
             if (!url.startsWith("postgres://") && !url.startsWith("postgresql://")) return Triple(url, user, password)
             val u = URI(url)
             fun plain(s: String) = URLDecoder.decode(s.replace("+", "%2B"), Charsets.UTF_8)

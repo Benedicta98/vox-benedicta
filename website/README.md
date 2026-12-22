@@ -70,20 +70,21 @@ A honlap ezzel nyilvános: minden oldal, a fotótár, a repertoár és az IRZ be
 
 Minden lépés böngészőben megy, programot nem kell telepíteni.
 
-1. **Cloudflare-token.** A [Cloudflare](https://dash.cloudflare.com/profile/api-tokens) oldalán „Create Token › Create Custom Token”, ezekkel a jogokkal: *Account › Cloudflare Pages › Edit*, *Account › D1 › Edit*, *Account › Workers KV Storage › Edit*, *Account › Account Settings › Read*.
-2. **Titkok a GitHubon.** A tároló „Settings › Secrets and variables › Actions” oldalán vedd fel ezt a hármat:
+1. **Neon.** Új projekt, európai régió (Frankfurt), PostgreSQL 18 vagy 17. A „Connect” gomb alatt másold ki a `postgresql://…` kezdetű címet. Ez jelszó is, ne küldd el senkinek.
+2. **Render.** „New › Blueprint”, és válaszd ezt a tárolót; a `render.yaml` minden beállítást hoz. Három értéket kér: `IRZ_DB_URL` (a Neon címe), `IRZ_CONTROLLER_NAME` és `IRZ_CONTROLLER_CONTACT` (a neved és az elérhetőséged az adatvédelmi tájékoztatóba). A honlappal közös kulcsot (`IRZ_LINK_KEY`) és a beállító kódot (`IRZ_SETUP_CODE`) maga készíti el; a szolgáltatás „Environment” lapján látszanak.
+3. **Cloudflare-token.** A [Cloudflare](https://dash.cloudflare.com/profile/api-tokens) oldalán „Create Token › Create Custom Token”, ezekkel a jogokkal: *Account › Cloudflare Pages › Edit*, *Account › D1 › Edit*, *Account › Workers KV Storage › Edit*, *Account › Account Settings › Read*.
+4. **Titkok a GitHubon.** A tároló „Settings › Secrets and variables › Actions” oldalán a „Secrets” lapra kerül ez a három:
    - `CLOUDFLARE_API_TOKEN`: az előbbi token
    - `STUDIO_PASSWORD`: ezzel lépsz majd be a stúdióba (`/hu/admin`), legalább 12 jel
-   - `IRZ_LINK_KEY`: hosszú, véletlen szöveg, például egy jelszókezelőből; a honlap és az IRZ szervere ebből ismeri meg egymást
-3. **A honlap közzététele.** Ha ez a kód a `main` ágra kerül, a „Website” folyamat magától létrehozza az adatbázist és a tárat, átviszi a tartalmat, és közzéteszi az oldalt a `benedekkis.pages.dev` címen. Kézzel is indítható: „Actions › Website › Run workflow”.
-4. **Neon.** Új projekt, európai régió (Frankfurt), PostgreSQL 18 vagy 17. A „Connect” gomb alatt másold ki a `postgresql://…` kezdetű címet. Ez jelszó is, ne küldd el senkinek.
-5. **Render.** „New › Blueprint”, és válaszd ezt a tárolót; a `render.yaml` minden beállítást hoz. Négy értéket kér: `IRZ_DB_URL` (a Neon címe), `IRZ_LINK_KEY` (ugyanaz, mint a 2. lépésben), `IRZ_CONTROLLER_NAME` és `IRZ_CONTROLLER_CONTACT` (a neved és az elérhetőséged az adatvédelmi tájékoztatóba).
-6. **A kettő összekötése.** A GitHubon a „Secrets and variables › Actions › Variables” lapon vedd fel az `IRZ_BACKEND` változót a Render által adott címmel (`https://irz-platform-xxxx.onrender.com`), majd futtasd újra a „Website” folyamatot.
-7. **Az első tanári fiók.** Nyisd meg a `/irz/beallitas` oldalt. A kód a Render felületén, az `IRZ_SETUP_CODE` változónál látszik. A fiók létrejötte után ez az oldal megszűnik.
+   - `IRZ_LINK_KEY`: a Render „Environment” lapjáról; a honlap és az IRZ szervere ebből ismeri meg egymást
+
+   A „Variables” lapra pedig az `IRZ_BACKEND`, a Render által adott címmel (`https://irz-platform-xxxx.onrender.com`).
+5. **Közzététel.** Ha ez a kód a `main` ágra kerül, a „Website” folyamat magától létrehozza az adatbázist és a tárat, átviszi a tartalmat, összeköti a honlapot az IRZ-vel, és mindent közzétesz a `benedekkis.pages.dev` címen. Kézzel is indítható: „Actions › Website › Run workflow”.
+6. **Az első tanári fiók.** Nyisd meg a `/irz/beallitas` oldalt, és írd be az `IRZ_SETUP_CODE` értékét. A fiók létrejötte után ez az oldal megszűnik.
 
 Ezután minden változás, amely a `main` ágra kerül, magától kikerül a honlapra és az IRZ szerverére is.
 
-Saját gépről is megy, a 2., 3. és 6. lépés helyett: `CLOUDFLARE_API_TOKEN=… STUDIO_PASSWORD=… npm run setup`, később `-- --backend https://…`. A közös kulcs ilyenkor a `.portal-secrets.json` fájlba kerül, amely nem jut a tárolóba.
+Saját gépről is megy, a 4. és 5. lépés helyett: `CLOUDFLARE_API_TOKEN=… STUDIO_PASSWORD=… npm run setup`, mellé `IRZ_LINK_KEY=…` és `-- --backend https://…`. A megadott titkok ilyenkor a `.portal-secrets.json` fájlba is bekerülnek, amely nem jut a tárolóba.
 
 ### Amit az ingyenes működésről tudni kell
 
