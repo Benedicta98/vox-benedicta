@@ -79,6 +79,8 @@ data class Fx(
     val lowRefresh: Boolean = false,
     /** Nothing moves on its own and ceremonies never fly or flash. */
     val reducedMotion: Boolean = false,
+    /** The worlds stand in space (6.1); off: they are painted. */
+    val space: Boolean = false,
 ) {
     /** Particles inside ceremonies and micro-events (not the ambient ones). */
     val bursts: Boolean get() = particles > 0 && staging >= Staging.FULL
@@ -88,10 +90,10 @@ data class Fx(
 
         fun profile(q: VisualQuality): Fx = when (q) {
             VisualQuality.CALM -> CALM_STATIC
-            VisualQuality.BALANCED -> Fx(q, motion = true, particles = 22, starDensity = 0.7f, parallax = true, shimmer = false, tilt = true, frameMs = 33, lights = true, detail = 1, staging = Staging.FULL, lowRefresh = true)
-            VisualQuality.HIGH -> Fx(q, motion = true, particles = 44, starDensity = 0.9f, parallax = true, shimmer = true, tilt = true, frameMs = 16, lights = true, detail = 2, staging = Staging.FULL)
-            VisualQuality.ULTRA -> Fx(q, motion = true, particles = 64, starDensity = 1f, parallax = true, shimmer = true, tilt = true, frameMs = 8, lights = true, depth = true, detail = 3, staging = Staging.CINEMATIC, highRefresh = true)
-            VisualQuality.CINEMATIC -> Fx(q, motion = true, particles = 96, starDensity = 1.15f, parallax = true, shimmer = true, tilt = true, frameMs = 8, lights = true, depth = true, detail = 3, staging = Staging.CINEMATIC, highRefresh = true)
+            VisualQuality.BALANCED -> Fx(q, motion = true, particles = 22, starDensity = 0.7f, parallax = true, shimmer = false, tilt = true, frameMs = 33, lights = true, detail = 1, staging = Staging.FULL, lowRefresh = true, space = true)
+            VisualQuality.HIGH -> Fx(q, motion = true, particles = 44, starDensity = 0.9f, parallax = true, shimmer = true, tilt = true, frameMs = 16, lights = true, detail = 2, staging = Staging.FULL, space = true)
+            VisualQuality.ULTRA -> Fx(q, motion = true, particles = 64, starDensity = 1f, parallax = true, shimmer = true, tilt = true, frameMs = 8, lights = true, depth = true, detail = 3, staging = Staging.CINEMATIC, highRefresh = true, space = true)
+            VisualQuality.CINEMATIC -> Fx(q, motion = true, particles = 96, starDensity = 1.15f, parallax = true, shimmer = true, tilt = true, frameMs = 8, lights = true, depth = true, detail = 3, staging = Staging.CINEMATIC, highRefresh = true, space = true)
         }
 
         fun resolve(s: AppSettings, systemAnimationsOff: Boolean, powerSave: Boolean): Fx {
@@ -117,6 +119,7 @@ data class Fx(
                 },
                 highRefresh = base.highRefresh && !reduced,
                 reducedMotion = still,
+                space = base.space && s.world3d,
             )
         }
     }

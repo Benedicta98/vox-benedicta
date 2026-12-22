@@ -44,6 +44,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -112,6 +113,9 @@ import hu.voxbenedicta.repertoire.feature.stats.StatsScreen
 import hu.voxbenedicta.repertoire.feature.trophies.TrophiesScreen
 import hu.voxbenedicta.repertoire.ui.celebration.CelebrationHost
 import hu.voxbenedicta.repertoire.ui.components.GameBackground
+import hu.voxbenedicta.repertoire.ui.space.LocalSpaceRig
+import hu.voxbenedicta.repertoire.ui.space.SpaceRig
+import hu.voxbenedicta.repertoire.ui.space.Station
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.CubicBezierEasing
@@ -303,7 +307,10 @@ fun AppRoot() {
         if (report != null && nav.currentDestination?.route != Routes.REWARD) navigator.reward()
     }
 
-    GameBackground {
+    // 6.1: going somewhere in the app, the viewer travels to another place of the world.
+    val rig = remember { SpaceRig() }
+    LaunchedEffect(route) { route?.let { rig.station = stationOf(it) } }
+    CompositionLocalProvider(LocalSpaceRig provides rig) { GameBackground {
         hu.voxbenedicta.repertoire.feature.work.IncomingHost(navigator)
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val wide = maxWidth >= 600.dp
@@ -481,7 +488,18 @@ fun AppRoot() {
             }
             CelebrationHost(container.celebrations.events)
         }
-    }
+    } }
+}
+
+/** The place of the world each part of the app stands at. */
+internal fun stationOf(route: String): Station = when (route) {
+    Routes.REPERTOIRE, Routes.MUSIC_DISCOVERY, Routes.DISCOVERY, Routes.COLLECTION, Routes.EDITOR -> Station.WORKS
+    Routes.PRACTICE, Routes.INTERLEAVE_SETUP, Routes.CHAIN, Routes.COACH, Routes.REST_PAUSE, Routes.WEAVE -> Station.PRACTICE
+    Routes.ATLAS, Routes.IDEA, Routes.EAR -> Station.NETWORK
+    Routes.JOURNEY, Routes.STATS, Routes.TROPHIES, Routes.ANALYTICS, Routes.REST_PAUSE_STATS, Routes.CHRONICLE, Routes.MEMORIES, Routes.EXPERIENCES, Routes.QUESTS, Routes.PROJECTS -> Station.PATH
+    Routes.PIECE, Routes.WORK, Routes.PROJECT, Routes.CARD, Routes.JOURNAL -> Station.DETAIL
+    Routes.DESK, Routes.FLOW, Routes.REST_PAUSE_RUN, Routes.INTERLEAVE_RUN -> Station.FOCUS
+    else -> Station.UNIVERSE
 }
 
 // ─────────────────────────────── Screen transitions ───────────────────────────────

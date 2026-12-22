@@ -122,7 +122,7 @@ abstract class V6Test {
         frames(1200)
     }
 
-    protected fun shot(name: String) = rule.onRoot().captureRoboImage("build/screenshots/v6/$name.png")
+    protected fun shot(name: String, dir: String = "v6") = rule.onRoot().captureRoboImage("build/screenshots/$dir/$name.png")
 
     /** With a bottom sheet or dialog, which live in windows of their own. */
     protected fun shotScreen(name: String) {

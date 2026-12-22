@@ -7,7 +7,10 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -28,6 +31,10 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
+import hu.voxbenedicta.repertoire.ui.space.SpaceRig
+import hu.voxbenedicta.repertoire.ui.space.SpaceScene
+import hu.voxbenedicta.repertoire.ui.space.SpaceVeil
+import hu.voxbenedicta.repertoire.ui.space.spacePossible
 import hu.voxbenedicta.repertoire.ui.theme.Rt
 import kotlin.math.PI
 import kotlin.math.abs
@@ -80,7 +87,12 @@ private fun DrawScope.drawStarLayer(layer: StarLayer, alpha: Float, t: Float, tw
  * the cheap ambient layer reads the shared clock, so nothing recomposes while it moves.
  */
 @Composable
-fun CosmosBackdrop(modifier: Modifier = Modifier, intensity: Float = 1f, scene: Boolean = true, content: @Composable BoxScope.() -> Unit = {}) {
+fun CosmosBackdrop(
+    modifier: Modifier = Modifier, intensity: Float = 1f, scene: Boolean = true,
+    /** The app's own world: its viewer travels with the navigation. Null for small windows into a world. */
+    rig: SpaceRig? = null,
+    content: @Composable BoxScope.() -> Unit = {},
+) {
     val c = Rt.colors
     val world = LocalWorld.current
     val fx = LocalFx.current
@@ -92,12 +104,21 @@ fun CosmosBackdrop(modifier: Modifier = Modifier, intensity: Float = 1f, scene: 
             val wPx = with(density) { maxWidth.toPx() }.toInt().coerceAtLeast(1)
             val hPx = with(density) { maxHeight.toPx() }.toInt().coerceAtLeast(1)
             val nebula = rememberNebula(world, wPx, hPx, dark, if (dark) 1f * intensity else 0.6f * intensity)
-            AmbientSky(world, nebula, IntSize(wPx, hPx), dark, fx, intensity)
-            if (scene) {
+            var failed by remember { mutableStateOf(false) }
+            val space = scene && fx.space && !failed && spacePossible()
+            val covered = remember { mutableStateOf(false) }
+            // A closed hall hides the sky: nothing is spent on what nobody sees.
+            if (!space || !covered.value) AmbientSky(world, nebula, IntSize(wPx, hPx), dark, fx, intensity)
+            if (space) {
+                SpaceScene(world, dark, fx, rig, IntSize(wPx, hPx), covered) { failed = true }
+                if (rig != null) SpaceVeil(rig, dark, if (dark) sky[1] else c.background)
+                else if (intensity < 0.98f) Box(Modifier.fillMaxSize().background(sky[1].copy(alpha = (1f - intensity).coerceIn(0f, 1f))))
+                WorldLifeLayer(world, dark, fx, intensity, painted = false)
+            } else if (scene) {
                 WorldScene(world, dark, fx, intensity, wPx, hPx)
                 WorldLifeLayer(world, dark, fx, intensity)
             }
-            if (fx.particles > 0 && intensity > 0.3f) ParticleLayer(world, dark, WorldLife.particles(fx.particles, LocalWorldLife.current.glow))
+            if (!space && fx.particles > 0 && intensity > 0.3f) ParticleLayer(world, dark, WorldLife.particles(fx.particles, LocalWorldLife.current.glow))
             Vignette(dark)
         }
         content()

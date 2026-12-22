@@ -94,7 +94,7 @@ private const val TAU = (2 * PI).toFloat()
  * clock in the draw phase only, and not at all when motion is off.
  */
 @Composable
-internal fun WorldLifeLayer(world: WorldStyle, dark: Boolean, fx: Fx, intensity: Float) {
+internal fun WorldLifeLayer(world: WorldStyle, dark: Boolean, fx: Fx, intensity: Float, painted: Boolean = true) {
     val life = LocalWorldLife.current
     val clock = LocalCosmicClock.current
     val tone = (if (dark) 1f else 0.6f) * intensity.coerceIn(0f, 1f)
@@ -103,8 +103,11 @@ internal fun WorldLifeLayer(world: WorldStyle, dark: Boolean, fx: Fx, intensity:
     Canvas(Modifier.fillMaxSize().graphicsLayer()) {
         val t = if (fx.motion) clock.time.value * world.tempo else 0f
         if (life.awake) awakeHorizon(world, t, tone)
-        memoryStars(world, life.memories, t, tone, dark)
-        worldLights(world, lit, t, tone, dark)
+        // In a world in space these are bodies of the world itself.
+        if (painted) {
+            memoryStars(world, life.memories, t, tone, dark)
+            worldLights(world, lit, t, tone, dark)
+        }
     }
 }
 

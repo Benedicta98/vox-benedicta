@@ -130,6 +130,8 @@ data class AppSettings(
     val reducedMotion: Boolean = false,
     /** Collectible cards follow the tilt of the phone (gyroscope). Off by default (battery). */
     val gyroParallax: Boolean = false,
+    /** 6.1: the worlds stand in space around the app (off: they are painted pictures). */
+    val world3d: Boolean = true,
     /** Small interface sounds (a bar learned, a bridge, a card) — only while [soundsEnabled]. */
     val soundEffects: Boolean = true,
     /** Level-up, world and completion fanfares — only while [soundsEnabled]. */
