@@ -462,3 +462,34 @@
   gap: 1rem;
   flex-wrap: wrap;
 }
+
+/* Messages and applications */
+.studio-messages {
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.studio-messages li {
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--line);
+}
+.studio-messages li[aria-busy='true'] {
+  opacity: 0.55;
+}
+.studio-messages p {
+  margin: 0.3rem 0;
+}
+.studio-messages a {
+  color: var(--gold-light);
+}
+.studio-messages .studio-message-meta {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.studio-messages .studio-message-body {
+  max-width: 72ch;
+  margin: 0.9rem 0;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -18,8 +18,8 @@
       "en": "Kis Benedek’s AI-assisted music-learning concept starts with one repertoire piece. Technical work, harmony and musical analysis lead into creative ways of using the material."
     },
     "status": {
-      "hu": "Koncepció",
-      "en": "Concept"
+      "hu": "Működő első változat, meghívással",
+      "en": "Working first version, by invitation"
     },
     "demoTitle": {
       "hu": "Harmóniai redukció",
@@ -43,7 +43,14 @@
         "Creative musical application"
       ]
     },
-    "captureHeight": 518
+    "captureHeight": 518,
+    "more": {
+      "path": "education/irz",
+      "text": {
+        "hu": "A működő platform bemutatója",
+        "en": "See the working platform"
+      }
+    }
   },
   {
     "slug": "lifequest",

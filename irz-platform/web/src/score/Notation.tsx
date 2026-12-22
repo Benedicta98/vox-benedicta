@@ -36,7 +36,7 @@ export function Notation({ id, zoom, dark, place, here, onTap }: { id: number; z
       if (!alive) return;
       const ink = dark ? '#dfe6f0' : '#16202f';
       host.current!.innerHTML = '';
-      const o = new OpenSheetMusicDisplay(host.current!, { autoResize: false, backend: 'svg', drawTitle: false, drawSubtitle: false, drawComposer: false, drawLyricist: false, drawCredits: false, drawPartNames: false, drawPartAbbreviations: false, drawMeasureNumbers: true, drawingParameters: 'compacttight', autoGenerateMultipleRestMeasuresFromRestMeasures: false, followCursor: false, defaultColorMusic: ink, defaultColorNotehead: ink, defaultColorStem: ink, defaultColorRest: ink, defaultColorLabel: ink, defaultColorTitle: ink });
+      const o = new OpenSheetMusicDisplay(host.current!, { autoResize: false, backend: 'svg', drawTitle: false, drawSubtitle: false, drawComposer: false, drawLyricist: false, drawCredits: false, drawPartNames: false, drawPartAbbreviations: false, drawMeasureNumbers: true, drawingParameters: 'compacttight', autoBeam: !xml.includes('<beam'), autoGenerateMultipleRestMeasuresFromRestMeasures: false, followCursor: false, defaultColorMusic: ink, defaultColorNotehead: ink, defaultColorStem: ink, defaultColorRest: ink, defaultColorLabel: ink, defaultColorTitle: ink });
       o.EngravingRules.PageLeftMargin = 2; o.EngravingRules.PageRightMargin = 1;
       await o.load(xml.replace(/^[\uFEFF\s]+/, ''));
       if (!alive) return;

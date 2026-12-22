@@ -23,6 +23,12 @@ let chapters = [
     hu: 'Gondolatok és esszék',
     en: 'Ideas and essays',
   },
+  {
+    id: 'education',
+    title: 'Education',
+    hu: 'Oktatás és zenepedagógia',
+    en: 'Teaching and music pedagogy',
+  },
 ];
 let pageNames = {
   hu: {
@@ -31,6 +37,7 @@ let pageNames = {
     stories: 'Írói világ',
     innovation: 'Innovációs labor',
     philosophy: 'Gondolatok és esszék',
+    education: 'Oktatás és zenepedagógia',
     about: 'Bemutatkozás',
     concerts: 'Koncertek',
     contact: 'Kapcsolat',
@@ -43,6 +50,7 @@ let pageNames = {
     stories: 'Stories',
     innovation: 'Innovation Lab',
     philosophy: 'Philosophy',
+    education: 'Education',
     about: 'About',
     concerts: 'Concerts',
     contact: 'Contact',

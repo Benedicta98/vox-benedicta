@@ -22,6 +22,11 @@ export default function LabProjectPage({ lang, lab }) {
           <div>
             <p className="eyebrow">{t('A projekt', 'The project')}</p>
             <p className="ed-lede">{lab.lede[lang]}</p>
+            {lab.more && (
+              <Link className="ed-link" href={`/${lang}/${lab.more.path}`} prefetch={false}>
+                {lab.more.text[lang]} <span aria-hidden="true">→</span>
+              </Link>
+            )}
           </div>
           <dl className="ed-metadata">
             <dt>{t('Fejlesztési állapot', 'Development status')}</dt>

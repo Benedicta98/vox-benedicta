@@ -102,7 +102,7 @@
 .journey[data-sticky='true'] .journey-art {
   position: sticky;
   grid-column: 1;
-  grid-row: 1 / span 4;
+  grid-row: 1 / span 5;
   align-self: start;
   top: calc((100svh - var(--journey-frame)) / 2);
   opacity: 0;

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
 import { pageNames, chapters } from '../lib/chapters';
+import { doors, DoorLink } from './education/Doors';
 
 function Monogram() {
   return (
@@ -21,9 +22,11 @@ function SiteHeader({ lang }) {
   let n = t === `/${lang}` || t === '/';
   let [s, o] = useState(false);
   let [l, u] = useState(false);
+  let [d, v] = useState(false);
   let k = useRef(null);
   let b = useRef(null);
   let j = useRef(null);
+  let g = useRef(null);
   let w = lang === 'hu';
   useEffect(() => {
     let e = () => k.current?.toggleAttribute('data-scrolled', window.scrollY > 50);
@@ -36,9 +39,10 @@ function SiteHeader({ lang }) {
   useEffect(() => {
     o(false);
     u(false);
+    v(false);
   }, [t]);
   useEffect(() => {
-    if (s || l) {
+    if (s || l || d) {
       document.addEventListener('pointerdown', e);
       document.addEventListener('keydown', t);
       return () => {
@@ -50,19 +54,22 @@ function SiteHeader({ lang }) {
       if (!k.current?.contains(e.target)) {
         o(false);
         u(false);
+        v(false);
       }
     }
     function t(e) {
       if (e.key === 'Escape') {
-        (l ? j : b).current?.focus();
+        (l ? j : d ? g : b).current?.focus();
         o(false);
         u(false);
+        v(false);
       }
     }
-  }, [s, l]);
+  }, [s, l, d]);
   let x = () => {
     o(false);
     u(false);
+    v(false);
   };
   return (
     <header
@@ -84,7 +91,7 @@ function SiteHeader({ lang }) {
               type="button"
               className={`nav-item ${s ? 'is-open' : ''}`}
               ref={b}
-              onClick={() => o(!s)}
+              onClick={() => (x(), o(!s))}
               aria-expanded={s}
               aria-controls="chapter-menu"
             >
@@ -117,6 +124,35 @@ function SiteHeader({ lang }) {
           ))}
         </nav>
         <div className="header-end">
+          <div className="irz-nav">
+            <button
+              type="button"
+              className={`irz-button ${d ? 'is-open' : ''}`}
+              ref={g}
+              onClick={() => (x(), v(!d))}
+              aria-expanded={d}
+              aria-controls="irz-menu"
+            >
+              <span>
+                IRZ<span className="irz-word"> · {w ? 'Belépés' : 'Sign in'}</span>
+              </span>
+              <ChevronDown size={12} aria-hidden="true" />
+            </button>
+            {d && (
+              <div id="irz-menu" className="chapter-menu irz-menu">
+                {doors(lang).map((door) => (
+                  <DoorLink door={door} key={door.id} onClick={x}>
+                    <door.Icon size={17} strokeWidth={1.4} aria-hidden="true" />
+                    <span>{door.name}</span>
+                  </DoorLink>
+                ))}
+                <Link prefetch={false} href={`/${lang}/education/irz`} className="menu-overview" onClick={x}>
+                  {w ? 'Mi az IRZ? Kipróbálom' : 'What is IRZ? Try it'}
+                  <span aria-hidden="true">↗</span>
+                </Link>
+              </div>
+            )}
+          </div>
           <div className="languages" aria-label={w ? 'Nyelvválasztás' : 'Choose language'}>
             {['hu', 'en'].map((n, s) => (
               <span key={n}>
@@ -152,7 +188,7 @@ function SiteHeader({ lang }) {
             aria-expanded={l}
             aria-controls="mobile-nav"
             aria-label={l ? (w ? 'Menü bezárása' : 'Close menu') : w ? 'Menü megnyitása' : 'Open menu'}
-            onClick={() => u(!l)}
+            onClick={() => (x(), u(!l))}
           >
             {l ? <X /> : <Menu />}
           </button>

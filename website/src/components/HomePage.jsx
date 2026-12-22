@@ -11,6 +11,7 @@ import {
   Compass,
   Music2,
   Feather,
+  GraduationCap,
   Images,
   Maximize,
   Minimize,
@@ -122,6 +123,32 @@ let z = [
     alt: {
       hu: 'Napfény egy boltíves könyvtár olvasóasztalán',
       en: 'A shaft of sunlight falls across a reading desk in a vaulted library',
+    },
+  },
+  {
+    id: 'education',
+    section: 'Education',
+    subject: {
+      hu: 'Zenepedagógia',
+      en: 'Music pedagogy',
+    },
+    title: {
+      hu: 'Ugyanaz a mű, négy irányból',
+      en: 'The same work, from four directions',
+    },
+    passage: {
+      hu: 'Tanítványaimmal egyetlen műből indulunk ki. Ugyanazt a zenét játsszuk, halljuk, továbbírjuk és rögtönözve is megszólaltatjuk. Ehhez készült az IRZ, a saját oktatási platformom.',
+      en: 'With my students I begin from a single work. We play it, hear it, continue it on paper and improvise with it. IRZ, my own learning platform, was made for this.',
+    },
+    link: {
+      hu: 'Az oktatási fejezet',
+      en: 'Explore the education chapter',
+    },
+    path: 'education',
+    image: '/images/education.webp',
+    alt: {
+      hu: 'Négymanuálos orgona játszóasztala, a pulton nyitott kottával',
+      en: 'A four-manual organ console with an open score on the music desk',
     },
   },
 ];
@@ -236,9 +263,9 @@ function ArchiveLinks({ lang }) {
     </nav>
   );
 }
-let C = ['/images/hero-organ.webp', '/images/stories.webp', '/images/innovation.webp', '/images/philosophy.webp'];
+let C = ['/images/hero-organ.webp', '/images/stories.webp', '/images/innovation.webp', '/images/philosophy.webp', '/images/education-wide.webp'];
 let I = ['music#repertoire', 'music/vihar-es-tornado-szuletese', 'stories', 'innovation'];
-let P = [Music2, Feather, Orbit, Compass];
+let P = [Music2, Feather, Orbit, Compass, GraduationCap];
 let F = {
   hu: [
     {
@@ -269,6 +296,13 @@ let F = {
       quote: 'Hogyan segíthet a technológia szabadabban élni?',
       action: 'Fedezd fel a témákat',
     },
+    {
+      eyebrow: 'Education / Zenepedagógia',
+      title: 'Education',
+      subtitle: 'Orgonaoktatás · IRZ-módszer · Digitális tanulás',
+      quote: 'Ne a motivációt erőltesd, alakítsd át a környezetet!',
+      action: 'Fedezd fel a módszeremet',
+    },
   ],
   en: [
     {
@@ -298,6 +332,13 @@ let F = {
       subtitle: 'Essays · Creativity · Quality of life',
       quote: 'How can technology help us live more freely?',
       action: 'Explore the topics',
+    },
+    {
+      eyebrow: 'Education / Music pedagogy',
+      title: 'Education',
+      subtitle: 'Organ teaching · The IRZ method · Digital learning',
+      quote: 'Don’t force motivation. Reshape the environment!',
+      action: 'Explore my method',
     },
   ],
 };
@@ -555,7 +596,7 @@ function HomePage({ lang, portraits }) {
           </div>
           <div className="chapter-count">
             <i />
-            {E ? 'Négy fejezet' : 'Four chapters'}
+            {E ? 'Öt fejezet' : 'Five chapters'}
           </div>
         </header>
         <div className="universe-grid">

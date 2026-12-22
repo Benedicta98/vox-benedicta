@@ -163,5 +163,95 @@
       "hu": "Vihar és születő tornádó – projektillusztráció",
       "en": "Storm and forming tornado – project illustration"
     }
+  },
+  "/education": {
+    "title": {
+      "hu": "Oktatás és zenepedagógia — Kis Benedek",
+      "en": "Education — Kis Benedek"
+    },
+    "description": {
+      "hu": "Kis Benedek zenepedagógiája: orgonaoktatás és repertoáralapú zenetanulás az IRZ-módszerrel. Egy mű, négy nézőpont, személyre szabott tanulási út.",
+      "en": "The music pedagogy of Kis Benedek: organ teaching and repertoire-based learning with the IRZ method. One work, four perspectives, a personal learning path."
+    },
+    "image": "/images/education.webp",
+    "imageAlt": {
+      "hu": "Négymanuálos orgona játszóasztala",
+      "en": "The console of a four-manual organ"
+    }
+  },
+  "/education/method": {
+    "title": {
+      "hu": "A módszer — Kis Benedek",
+      "en": "The method — Kis Benedek"
+    },
+    "description": {
+      "hu": "Az Integrált Repertoáralapú Zenetanulás részletesen: a négy nézőpont, az alkotói szabadság, az adaptív tanulás, a mesterséges intelligencia szerepe és a kognitív akadálymentesítés.",
+      "en": "Integrated Repertoire-Based Music Learning in detail: four perspectives, creative freedom, adaptive learning, the role of AI and cognitive accessibility."
+    },
+    "image": "/images/education.webp",
+    "imageAlt": {
+      "hu": "Négymanuálos orgona játszóasztala",
+      "en": "The console of a four-manual organ"
+    }
+  },
+  "/education/irz": {
+    "title": {
+      "hu": "Az IRZ-platform — Kis Benedek",
+      "en": "The IRZ platform — Kis Benedek"
+    },
+    "description": {
+      "hu": "Próbáld ki az IRZ-t: játszható kotta négy nézőpontból, személyes repertoártérkép, napi gyakorlási útvonal és hallásfejlesztés a saját műveidből.",
+      "en": "Try IRZ: a playable score from four perspectives, a personal repertoire map, daily practice paths and ear training drawn from your own pieces."
+    },
+    "image": "/images/education.webp",
+    "imageAlt": {
+      "hu": "Négymanuálos orgona játszóasztala",
+      "en": "The console of a four-manual organ"
+    }
+  },
+  "/education/learning": {
+    "title": {
+      "hu": "Tanulási lehetőségek — Kis Benedek",
+      "en": "Ways to learn — Kis Benedek"
+    },
+    "description": {
+      "hu": "Két út az IRZ-vel: személyes mentorprogram kevés tanítvánnyal és a később induló, digitálisan támogatott önálló tanulás.",
+      "en": "Two ways to learn with IRZ: a personal mentorship for a small number of students and digitally supported self-directed learning, starting later."
+    },
+    "image": "/images/education.webp",
+    "imageAlt": {
+      "hu": "Négymanuálos orgona játszóasztala",
+      "en": "The console of a four-manual organ"
+    }
+  },
+  "/education/apply": {
+    "title": {
+      "hu": "Jelentkezés személyes oktatásra — Kis Benedek",
+      "en": "Apply for personal mentorship — Kis Benedek"
+    },
+    "description": {
+      "hu": "Jelentkezés Kis Benedek személyes, online orgona-mentorprogramjára.",
+      "en": "Apply for the personal online organ mentorship with Kis Benedek."
+    },
+    "image": "/images/education.webp",
+    "imageAlt": {
+      "hu": "Négymanuálos orgona játszóasztala",
+      "en": "The console of a four-manual organ"
+    }
+  },
+  "/privacy": {
+    "title": {
+      "hu": "Adatkezelési tájékoztató — Kis Benedek",
+      "en": "Privacy notice — Kis Benedek"
+    },
+    "description": {
+      "hu": "Hogyan kezeli a honlap a kapcsolatfelvételi és jelentkezési űrlapon megadott adatokat.",
+      "en": "How this website handles the details you share through the contact and application forms."
+    },
+    "image": "/images/education.webp",
+    "imageAlt": {
+      "hu": "Négymanuálos orgona játszóasztala",
+      "en": "The console of a four-manual organ"
+    }
   }
 }

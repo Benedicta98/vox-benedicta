@@ -295,7 +295,12 @@ function EnquiryForm({ lang, initialTopic = '', initialPartner = '' }) {
           <label htmlFor="website">Website</label>
           <input id="website" name="website" autoComplete="off" tabIndex={-1} />
         </div>
-        <p className="kb-privacy-note">{r.privacy}</p>
+        <p className="kb-privacy-note">
+          {r.privacy}{' '}
+          <a href={`/${lang}/privacy/`} target="_blank">
+            {lang === 'hu' ? 'Adatkezelési tájékoztató' : 'Privacy notice'}
+          </a>
+        </p>
         {u && (
           <p className="kb-form-error" role="alert">
             {u}

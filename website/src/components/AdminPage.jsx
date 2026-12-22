@@ -1609,6 +1609,129 @@ function VideoStudio({ lang }) {
     </section>
   );
 }
+/** Contact messages and applications. Applications are answered with an invitation from the learning platform. */
+function MessageStudio({ lang }) {
+  const t = (hu, en) => (lang === 'hu' ? hu : en);
+  const [rows, setRows] = useState(null);
+  const [view, setView] = useState('new');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState('');
+  const load = () =>
+    o('/api/admin/messages').then(setRows, (e) => {
+      setRows([]);
+      setError(n(e, lang));
+    });
+  useEffect(() => {
+    load();
+  }, []);
+  const act = async (id, work) => {
+    setBusy(id);
+    setError('');
+    try {
+      setRows(await work());
+    } catch (e) {
+      setError(n(e, lang));
+    } finally {
+      setBusy('');
+    }
+  };
+  const mark = (row, status) =>
+    act(row.id, async () => {
+      const now = await o(`/api/admin/messages/${row.id}`, 'PATCH', { status });
+      return rows.map((r) => (r.id === now.id ? now : r));
+    });
+  const remove = (row) =>
+    window.confirm(t(`Végleg törlöd ${row.name} üzenetét?`, `Delete the message from ${row.name} for good?`)) &&
+    act(row.id, async () => {
+      await o(`/api/admin/messages/${row.id}`, 'DELETE');
+      return rows.filter((r) => r.id !== row.id);
+    });
+  const fits = {
+    new: (r) => r.status === 'new',
+    application: (r) => r.kind === 'application',
+    contact: (r) => r.kind === 'contact',
+    all: () => true,
+  };
+  const names = {
+    new: t('Válaszra vár', 'Waiting'),
+    application: t('Jelentkezések', 'Applications'),
+    contact: t('Üzenetek', 'Messages'),
+    all: t('Mind', 'All'),
+  };
+  const shown = rows?.filter(fits[view]) ?? [];
+  return (
+    <section aria-labelledby="studio-messages">
+      <div className="studio-section-heading">
+        <h2 className="section-title" id="studio-messages">
+          {t('Üzenetek és jelentkezések', 'Messages and applications')}
+        </h2>
+      </div>
+      <p className="studio-text">
+        {t(
+          'Egy év után minden üzenet automatikusan törlődik. A jelentkezőt az IRZ tanári felületén tudod meghívni.',
+          'Every message is deleted automatically after one year. You can invite an applicant from the teacher’s side of IRZ.',
+        )}{' '}
+        <a href={`/irz/?lang=${lang}`}>{t('IRZ megnyitása', 'Open IRZ')}</a>
+      </p>
+      <div className="studio-navigation" role="group" aria-label={t('Szűrés', 'Filter')}>
+        {Object.entries(names).map(([k, name]) => (
+          <button type="button" key={k} aria-pressed={k === view} onClick={() => setView(k)}>
+            {name} ({rows?.filter(fits[k]).length ?? 0})
+          </button>
+        ))}
+      </div>
+      {error && (
+        <p className="studio-error" role="alert">
+          {error}
+        </p>
+      )}
+      {!rows ? (
+        <p className="studio-empty">{t('Betöltés…', 'Loading…')}</p>
+      ) : !shown.length ? (
+        <p className="studio-empty">{t('Itt most nincs üzenet.', 'There are no messages here.')}</p>
+      ) : (
+        <ul className="studio-messages">
+          {shown.map((r) => (
+            <li key={r.id} aria-busy={busy === r.id}>
+              <p className="studio-message-meta">
+                {r.kind === 'application' ? t('Jelentkezés', 'Application') : r.topic[lang]} ·{' '}
+                {new Date(r.at).toLocaleString(lang === 'hu' ? 'hu-HU' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })} · {r.reference} ·{' '}
+                {r.lang.toUpperCase()}
+              </p>
+              <h3>{r.name}</h3>
+              <p>
+                <a
+                  href={`mailto:${r.email}?subject=${encodeURIComponent(`${r.lang === 'hu' ? 'Válasz a megkeresésedre' : 'Reply to your enquiry'} · ${r.reference}`)}`}
+                >
+                  {r.email}
+                </a>
+              </p>
+              {r.kind === 'application' && (
+                <p className="studio-message-meta">
+                  {r.experience[lang]} · {r.organ[lang]}
+                </p>
+              )}
+              {r.partner && <p className="studio-message-meta">{r.partner[lang]}</p>}
+              <p className="studio-message-body">{r.message}</p>
+              <div className="studio-actions">
+                <span className={r.status === 'new' ? 'studio-private' : 'studio-approved'}>
+                  {{ new: t('Válaszra vár', 'Waiting'), invited: t('Meghívva', 'Invited'), closed: t('Lezárva', 'Closed') }[r.status]}
+                </span>
+                <button type="button" className="outline-button" disabled={!!busy} onClick={() => mark(r, r.status === 'new' ? 'closed' : 'new')}>
+                  {r.status === 'new' ? t('Lezárom', 'Close') : t('Újranyitom', 'Reopen')}
+                </button>
+                <button type="button" className="studio-revoke" disabled={!!busy} onClick={() => remove(r)}>
+                  {t('Törlés', 'Delete')}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+const areas = { videos: 'video', repertoire: 'repertoire', messages: 'messages' };
 function Studio({ lang, initialArea }) {
   let [s, l] = useState(initialArea);
   let [d, c] = useState(false);
@@ -1619,8 +1742,8 @@ function Studio({ lang, initialArea }) {
     if (e === 'video') {
       t.searchParams.set('tab', 'videos');
     } else {
-      if (e === 'repertoire') {
-        t.searchParams.set('tab', 'repertoire');
+      if (e === 'repertoire' || e === 'messages') {
+        t.searchParams.set('tab', e);
       } else {
         t.searchParams.delete('tab');
       }
@@ -1671,8 +1794,19 @@ function Studio({ lang, initialArea }) {
         <button type="button" aria-pressed={s === 'repertoire'} onClick={() => m('repertoire')}>
           {tr('Repertoár', 'Repertoire')[lang]}
         </button>
+        <button type="button" aria-pressed={s === 'messages'} onClick={() => m('messages')}>
+          {tr('Üzenetek', 'Messages')[lang]}
+        </button>
       </div>
-      {s === 'repertoire' ? <RepertoireStudio lang={lang} /> : s === 'photo' ? <PhotoStudio lang={lang} /> : <VideoStudio lang={lang} />}
+      {s === 'messages' ? (
+        <MessageStudio lang={lang} />
+      ) : s === 'repertoire' ? (
+        <RepertoireStudio lang={lang} />
+      ) : s === 'photo' ? (
+        <PhotoStudio lang={lang} />
+      ) : (
+        <VideoStudio lang={lang} />
+      )}
     </section>
   );
 }
@@ -1681,7 +1815,7 @@ function AdminPage({ lang }) {
   let [r, l] = useState('photo');
   useEffect(() => {
     let e = new URLSearchParams(location.search).get('tab');
-    l(e === 'videos' ? 'video' : e === 'repertoire' ? 'repertoire' : 'photo');
+    l(areas[e] ?? 'photo');
     o('/api/admin/session').then(s, () =>
       s({
         configured: false,

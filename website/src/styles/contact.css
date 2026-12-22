@@ -520,3 +520,8 @@
 .kb-mail-subject {
   margin: 1rem 0 0.4rem;
 }
+.kb-privacy-note a {
+  color: var(--gold-light);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}

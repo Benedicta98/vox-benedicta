@@ -66,10 +66,14 @@ export function App() {
   else if (first === 'adatvedelem') page = <Privacy session={s} />;
   else if (first === 'csatlakozas') page = <Join session={s} />;
   else if (!s.user) page = s.setup ? <Setup /> : <Login />;
+  else if (first === 'belepes') page = <Home />;
   else if (!s.user.prefs.welcomed) page = <Welcome user={s.user} />;
   else page = <Inside user={s.user} />;
   return <><Guard key={place.full} trouble={again => <main className="narrow"><Trouble error={new ApiError(0, 'unknown')} again={again} /></main>}>{page}</Guard><Toasts /></>;
 }
+
+/** The address for signing in has nothing to say to those already inside. */
+function Home() { useEffect(() => go('/', true), []); return <Busy />; }
 
 function Inside({ user }: { user: User }) {
   const place = usePlace(), [first = '', second, third, fourth] = place.path;

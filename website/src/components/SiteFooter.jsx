@@ -23,6 +23,9 @@ export default function SiteFooter({ lang }) {
         </Link>
         <small>© {new Date().getFullYear()} Kis Benedek</small>
         <nav aria-label={t('Lábléc', 'Footer')}>
+          <Link prefetch={false} href={`/${lang}/education`}>
+            {t('Oktatás', 'Education')}
+          </Link>
           <Link prefetch={false} href={`/${lang}/about`}>
             {t('Bemutatkozás', 'About')}
           </Link>
@@ -34,6 +37,9 @@ export default function SiteFooter({ lang }) {
           </Link>
           <Link prefetch={false} href={`/${lang}/contact#press`}>
             {t('Sajtó', 'Press')}
+          </Link>
+          <Link prefetch={false} href={`/${lang}/privacy`}>
+            {t('Adatkezelés', 'Privacy')}
           </Link>
           <Link prefetch={false} href={`/${lang}/contact`}>
             {t('Kapcsolat', 'Contact')}
