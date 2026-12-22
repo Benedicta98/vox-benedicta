@@ -44,7 +44,7 @@ class Backup(private val config: Config, private val store: SiteStore) {
         val file = Files.createTempFile("irz", ".dump")
         try {
             fetch(name, file)
-            save("backup/before-restore-${System.currentTimeMillis() / 1000}.dump")
+            save("backup/before-restore-${System.currentTimeMillis()}.dump")
             pg("psql", "-c client_min_messages=warning", "-v", "ON_ERROR_STOP=1", "-qc", "drop schema public cascade; create schema public")
             pg("pg_restore", "-c client_min_messages=warning", "--no-owner", "--no-privileges", "--exit-on-error", "-d", url.path.trimStart('/'), file.toString())
         } finally { Files.deleteIfExists(file) }
