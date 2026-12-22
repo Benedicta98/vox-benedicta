@@ -50,6 +50,7 @@ fun ScreenTitle(
     modifier: Modifier = Modifier,
     eyebrow: String? = null,
     contentPadding: PaddingValues = PaddingValues(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 8.dp),
+    onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val c = Rt.colors
@@ -60,6 +61,10 @@ fun ScreenTitle(
             .padding(contentPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (onBack != null) {
+            IconCircleButton(hu.voxbenedicta.repertoire.ui.cosmos.RtIcons.Back, androidx.compose.ui.res.stringResource(hu.voxbenedicta.repertoire.R.string.action_back), onBack)
+            Spacer(Modifier.width(12.dp))
+        }
         Column(Modifier.weight(1f)) {
             if (eyebrow != null) {
                 EyebrowLine(eyebrow)

@@ -122,14 +122,17 @@ class EngagementRepository(
         }
     }
 
+    /** Achievements outside a session (6.0: after documenting musical growth). */
+    suspend fun evaluate(): List<Achievement> = mutex.withLock { db.withTransaction { evaluateLocked(emptyList()) } }
+
     private suspend fun evaluateLocked(markers: List<String>): List<Achievement> {
         val now = time.now()
         val keys = achievementDao.getAll().map { it.key }.toSet()
         val fresh = markers.filter { it !in keys }
         val pieces = db.pieceDao().getAll().map { it.toDomain() }
         val current = settings.current
-        val level = LevelSystem.levelFor(current.xpRules.totalXp(pieces) + hu.voxbenedicta.repertoire.data.restpause.RestPauseLedger.total(db, current.xpRules)).level
-        val new = service.newlySatisfied(pieces, level, keys + fresh, current.bridgingEnabled, now)
+        val level = LevelSystem.levelFor(current.xpRules.totalXp(pieces) + XpLedger.total(db, current.xpRules)).level
+        val new = service.newlySatisfied(pieces, level, keys + fresh, current.bridgingEnabled, now, irz = true)
         val rows = fresh.map { m ->
             AchievementEntity(m, now, null, m.substringAfterLast(':').toLongOrNull()?.takeIf { !m.startsWith(Markers.RETURN) })
         } + new.map { AchievementEntity(it.storageKey, now, null, null) }
@@ -138,7 +141,7 @@ class EngagementRepository(
     }
 
     suspend fun facts(pieces: List<hu.voxbenedicta.repertoire.domain.model.Piece>, level: Int, keys: Set<String>) =
-        service.facts(pieces, level, keys, time.now())
+        service.facts(pieces, level, keys, time.now(), irz = true)
 
     suspend fun allEvents(): List<hu.voxbenedicta.repertoire.domain.model.ProgressEvent> =
         db.eventDao().getAll().map { it.toDomain() }
@@ -167,7 +170,7 @@ class EngagementRepository(
             performedPieces = db.engageDao().performedPieceIds().toSet(),
             bridging = settings.current.bridgingEnabled,
             practiceXp = practiceXp,
-            practiceXpTotal = hu.voxbenedicta.repertoire.data.restpause.RestPauseLedger.total(db, settings.current.xpRules),
+            practiceXpTotal = XpLedger.total(db, settings.current.xpRules),
         )
     }
 }

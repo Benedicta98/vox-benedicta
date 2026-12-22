@@ -129,7 +129,7 @@ fun StatsScreen(navigator: Navigator) {
         item {
             ScreenTitle(
                 stringResource(R.string.nav_stats), eyebrow = stringResource(R.string.stats_eyebrow),
-                contentPadding = PaddingValues(start = 4.dp, top = 12.dp, bottom = 4.dp),
+                onBack = { navigator.back() }, contentPadding = PaddingValues(start = 4.dp, top = 12.dp, bottom = 4.dp),
             )
         }
         item {

@@ -203,6 +203,7 @@ fun HomeScreen(navigator: Navigator) {
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
             }
+            item(key = "thread") { hu.voxbenedicta.repertoire.feature.weave.ThreadCard(navigator, Modifier.padding(horizontal = 16.dp)) }
             if (engage.recommendations.isNotEmpty()) {
                 item {
                     RecommendationRow(engage.recommendations, overview.pieces.associateBy { it.id }, overview.settings.showRecReasons, container, navigator)
@@ -229,7 +230,7 @@ fun HomeScreen(navigator: Navigator) {
                 }
             }
             engage.anticipation?.let { a ->
-                item { AnticipationCard(a, Modifier.padding(horizontal = 16.dp), onTrophies = { navigator.topLevel(Routes.TROPHIES) }) }
+                item { AnticipationCard(a, Modifier.padding(horizontal = 16.dp), onTrophies = { navigator.trophies() }) }
             }
             item { PortalRow(navigator, Modifier.padding(horizontal = 16.dp)) }
             item { TodayRow(overview, Modifier.padding(horizontal = 16.dp)) }
@@ -304,6 +305,8 @@ private fun UniverseHero(
     val emptyUniverse = overview.loaded && overview.pieces.isEmpty()
     val a11y = stringResource(R.string.universe_a11y, layout?.constellations?.size ?: 0, layout?.litStars ?: 0)
     val bridging = overview.settings.bridgingEnabled
+    val irz by LocalAppContainer.current.irzData.collectAsStateWithLifecycle()
+    val ties = hu.voxbenedicta.repertoire.ui.universe.rememberTies(irz.net, 24)
 
     Box(
         Modifier
@@ -342,6 +345,7 @@ private fun UniverseHero(
                     intro = { intro.value },
                     selected = selected,
                     description = a11y,
+                    ties = ties,
                     onTap = { pt, cam ->
                         if (intro.value < 1f) {
                             scope.launch { intro.snapTo(1f) }

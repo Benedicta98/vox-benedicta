@@ -13,8 +13,8 @@ android {
         applicationId = "hu.voxbenedicta.repertoiretracker"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "5.1.0"
+        versionCode = 9
+        versionName = "6.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -62,6 +62,7 @@ android {
             it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
             it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
             it.maxHeapSize = (project.findProperty("rt.testHeap") as String?) ?: "3g"
+            it.maxParallelForks = (project.findProperty("rt.testForks") as String?)?.toInt() ?: 1
         }
     }
 

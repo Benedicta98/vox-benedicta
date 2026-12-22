@@ -4,6 +4,11 @@ import android.content.Context
 import androidx.compose.runtime.staticCompositionLocalOf
 import hu.voxbenedicta.repertoire.data.backup.BackupManager
 import hu.voxbenedicta.repertoire.data.db.AppDatabase
+import hu.voxbenedicta.repertoire.data.irz.IrzData
+import hu.voxbenedicta.repertoire.data.irz.IrzImporter
+import hu.voxbenedicta.repertoire.data.irz.IrzOutcome
+import hu.voxbenedicta.repertoire.data.irz.IrzRepository
+import hu.voxbenedicta.repertoire.data.irz.MaterialStore
 import hu.voxbenedicta.repertoire.data.media.CoverImageStore
 import hu.voxbenedicta.repertoire.data.repo.ActivityRepository
 import hu.voxbenedicta.repertoire.data.repo.ChangeResult
@@ -42,6 +47,8 @@ import hu.voxbenedicta.repertoire.domain.stats.StatsCalculator
 import hu.voxbenedicta.repertoire.domain.stats.TodaySummary
 import hu.voxbenedicta.repertoire.domain.xp.LevelInfo
 import hu.voxbenedicta.repertoire.domain.xp.LevelSystem
+import hu.voxbenedicta.repertoire.media.Deck
+import hu.voxbenedicta.repertoire.media.ScoreShelf
 import hu.voxbenedicta.repertoire.ui.celebration.CelebrationCenter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -85,6 +92,7 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
     val activity = ActivityRepository(db, time)
     val sessions = PracticeSessionManager(db, settings, time, appScope)
     val covers = CoverImageStore(context)
+    val materials = MaterialStore(context)
 
     /** 5.1: Rest-Pause practice (templates, per-piece shapes, the running cycle, analytics). */
     val restPauseRepo = hu.voxbenedicta.repertoire.data.restpause.RestPauseRepository(db, settings, time)
@@ -97,9 +105,32 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
         db, repertoire, settings, covers, time,
         File(context.filesDir, "backups"), BuildConfig.VERSION_NAME,
         afterRestore = { restPause.reload() },
+        materials = materials,
     )
     val celebrations = CelebrationCenter()
     val engage = EngagementRepository(db, settings, time)
+
+    /** 6.0: one work, four perspectives — levels, materials, knowledge, evidence, creations, projects. */
+    val irz = IrzRepository(db, settings, time, engage, materials)
+    val importer = IrzImporter(irz)
+    val irzData: StateFlow<IrzData> = irz.data.stateIn(appScope, SharingStarted.Eagerly, IrzData())
+    val deck = Deck(context.applicationContext, appScope)
+    val shelf = ScoreShelf(materials)
+
+    /** The shell's navigator, so screen tests can start where they need to. */
+    @androidx.annotation.VisibleForTesting
+    var navigatorForTests: hu.voxbenedicta.repertoire.navigation.Navigator? = null
+
+    /** Files or text another app shared with this one; the shell offers to attach them to a work. */
+    val incoming = MutableStateFlow<Incoming?>(null)
+
+    /** Documents musical growth and celebrates what is really new. */
+    suspend fun grow(change: suspend (IrzRepository) -> IrzOutcome): IrzOutcome {
+        val before = overview.value.totalXp
+        val out = change(irz)
+        if (!out.isEmpty) celebrations.onGrowth(out.xp, out.achievements, LevelSystem.levelFor(before), LevelSystem.levelFor(before + out.xp))
+        return out
+    }
 
     /** 4.0: goals, records, summaries, return points and the practice assistant. */
     val insights = hu.voxbenedicta.repertoire.data.repo.InsightRepository(activity, repertoire, settings, time)
@@ -130,6 +161,9 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
     /** Today's optional context for the suggestions (energy, time) and set-aside cards. */
     val dayContext = MutableStateFlow(DayContext())
 
+    /** 6.0: the threads as the musician arranged them (kept while going to the desk or to another work and back). */
+    val threads = hu.voxbenedicta.repertoire.feature.weave.ThreadShelf()
+
     /** Sessions started shortly after opening a notification are attributed to it (analytics only). */
     @Volatile
     var notificationOriginUntil: Long = 0
@@ -144,7 +178,7 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
     /** Today's epoch day, updated at midnight. */
     val todayEpochDay: Flow<Long> = dateTicker.map { it.toEpochDay() }.distinctUntilChanged()
 
-    private val piecesAndPracticeXp = combine(repertoire.pieces, restPauseRepo.practiceXp) { p, x -> p to x }
+    private val piecesAndPracticeXp = combine(repertoire.pieces, restPauseRepo.practiceXp, irz.xp) { p, x, y -> p to x + y }
 
     val overview: StateFlow<Overview> = combine(
         piecesAndPracticeXp,
@@ -153,7 +187,7 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
         activity.dailyActivity,
         dateTicker,
     ) { (pieces, practiceXp), settings, unlocked, activity, today ->
-        // Bar progress plus Rest-Pause practice (net minutes and completed blocks): one level.
+        // Bar progress, Rest-Pause practice and documented musicianship: one level.
         val xp = settings.xpRules.totalXp(pieces) + practiceXp
         Overview(
             loaded = true,
@@ -301,6 +335,9 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
     }
 }
 
+/** Something another app shared: documents, or a text. */
+data class Incoming(val uris: List<android.net.Uri> = emptyList(), val text: String? = null)
+
 /** Optional context the musician gives for today's suggestions. Resets every day. */
 data class DayContext(
     val energy: Energy? = null,
@@ -308,6 +345,8 @@ data class DayContext(
     val epochDay: Long = 0,
     /** Suggestion keys set aside today. */
     val setAsideKeys: Set<String> = emptySet(),
+    /** 6.0: what the musician feels like today. */
+    val leaning: hu.voxbenedicta.repertoire.domain.irz.Perspective? = null,
 ) {
     fun setAside(today: Long): Set<String> = if (epochDay == today) setAsideKeys else emptySet()
 }

@@ -1,5 +1,9 @@
 package hu.voxbenedicta.repertoire.ui.universe
 
+import hu.voxbenedicta.repertoire.ui.irz.color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.exponentialDecay
@@ -59,6 +63,21 @@ object UniverseIntro {
     @Volatile var played: Boolean = false
 }
 
+/** Two works joined by shared ideas ([strength] of them). */
+data class UniverseTie(val a: Long, val b: Long, val label: String, val color: Color, val strength: Int)
+
+/** The strongest ties of the knowledge network, ready to be drawn between the constellations. */
+@Composable
+fun rememberTies(net: hu.voxbenedicta.repertoire.domain.irz.KnowledgeNet, limit: Int = 40): List<UniverseTie> {
+    val colors = hu.voxbenedicta.repertoire.ui.theme.Rt.colors
+    return remember(net, colors) {
+        net.bridges.take(limit).map { b ->
+            val ideas = b.knowledge.mapNotNull { net.find(it) }
+            UniverseTie(b.a, b.b, ideas.take(2).joinToString(", ") { it.name } + if (ideas.size > 2) " +${ideas.size - 2}" else "", ideas.firstOrNull()?.type?.color(colors) ?: colors.teal, b.strength)
+        }
+    }
+}
+
 /** Builds the universe of [pieces] off the main thread; null until the first layout is ready. */
 @Composable
 fun rememberUniverseLayout(
@@ -96,6 +115,7 @@ fun UniverseCanvas(
     motion: Boolean = Rt.fx.motion,
     brightness: Float = 1f,
     description: String? = null,
+    ties: List<UniverseTie> = emptyList(),
     onTap: ((world: Offset, cam: UCamera) -> Unit)? = null,
     onDoubleTap: ((world: Offset, cam: UCamera) -> Unit)? = null,
 ) {
@@ -107,6 +127,8 @@ fun UniverseCanvas(
     val measurer = rememberTextMeasurer(cacheSize = 64)
     val titleStyle = TextStyle(fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 0.6.sp, textAlign = TextAlign.Center, color = palette.label)
     val subStyle = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 9.sp, letterSpacing = 0.4.sp, textAlign = TextAlign.Center, color = palette.gold)
+    val centres = remember(layout) { layout.constellations.associateBy { it.pieceId } }
+    val tieLabels = remember(ties, measurer) { HashMap<UniverseTie, TextLayoutResult>() }
     val labelCache = remember(layout, measurer) { HashMap<Long, Pair<TextLayoutResult, TextLayoutResult>>() }
 
     val gestures = if (onTap != null || onDoubleTap != null) {
@@ -140,6 +162,33 @@ fun UniverseCanvas(
                     val boost = sqrt((cam.scale / fit).coerceIn(1f, 9f)).coerceAtMost(2.2f)
                     drawUniverse(render, UniverseFrame(cam, t, motion, intro(), selected, density, boost, brightness, galaxy), palette)
                     val la = labels(cam, fit)
+                    for (tie in ties) {
+                        val a = centres[tie.a] ?: continue
+                        val b = centres[tie.b] ?: continue
+                        val near = selected == tie.a || selected == tie.b
+                        val alpha = (if (selected == null) 0.4f else if (near) 0.95f else 0.1f) * intro().coerceIn(0f, 1f) * brightness
+                        val p0 = cam.toScreen(a.cx, a.cy, size.width, size.height)
+                        val p1 = cam.toScreen(b.cx, b.cy, size.width, size.height)
+                        // A light bow between the two works; ideas travel along it both ways.
+                        val bow = Offset(-(p1.y - p0.y), p1.x - p0.x) * 0.16f
+                        val mid = (p0 + p1) / 2f + bow
+                        val path = Path().apply { moveTo(p0.x, p0.y); quadraticTo(mid.x, mid.y, p1.x, p1.y) }
+                        val w = (0.9f + 0.5f * minOf(tie.strength, 4)) * density
+                        drawPath(path, tie.color.copy(alpha = alpha * 0.28f), style = Stroke(w * 3f, cap = StrokeCap.Round))
+                        drawPath(path, tie.color.copy(alpha = alpha), style = Stroke(w, cap = StrokeCap.Round))
+                        if (motion) for (k in 0 until minOf(tie.strength, 3)) {
+                            val f = ((t * 0.07f + k * 0.37f) % 1f).let { if (k % 2 == 0) it else 1f - it }
+                            val q = p0 * ((1 - f) * (1 - f)) + mid * (2 * f * (1 - f)) + p1 * (f * f)
+                            drawCircle(Color.White.copy(alpha = alpha), 1.6f * density, q)
+                            drawCircle(tie.color.copy(alpha = alpha * 0.4f), 4.5f * density, q)
+                        }
+                        val shown = if (near) 1f else if (selected == null) la else 0f
+                        if (shown > 0.05f) {
+                            val m = tieLabels.getOrPut(tie) { measurer.measure(tie.label, titleStyle.copy(fontFamily = Manrope, fontSize = 11.sp, letterSpacing = 0.sp), maxLines = 2, constraints = Constraints(maxWidth = (150 * density).toInt())) }
+                            val c = p0 * 0.25f + mid * 0.5f + p1 * 0.25f
+                            drawText(m, tie.color, Offset(c.x - m.size.width / 2f, c.y - m.size.height - 4 * density), alpha = shown)
+                        }
+                    }
                     if (la > 0.01f || selected != null) {
                         for (c in layout.constellations) {
                             val a = if (c.pieceId == selected) 1f else la * (if (c.archived) 0.5f else 1f)

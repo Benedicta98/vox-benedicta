@@ -138,7 +138,7 @@ fun TrophiesScreen(navigator: Navigator) {
             ScreenTitle(
                 stringResource(R.string.nav_trophies),
                 eyebrow = stringResource(R.string.trophies_eyebrow, trophies.size, overview.unlocked.count { it.key.startsWith("ach:") }),
-                contentPadding = PaddingValues(start = 4.dp, top = 12.dp, bottom = 4.dp),
+                onBack = { navigator.back() }, contentPadding = PaddingValues(start = 4.dp, top = 12.dp, bottom = 4.dp),
             )
         }
         item(span = { GridItemSpan(maxLineSpan) }) {

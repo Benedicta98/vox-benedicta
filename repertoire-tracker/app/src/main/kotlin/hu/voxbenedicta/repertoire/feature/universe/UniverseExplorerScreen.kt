@@ -88,6 +88,8 @@ import kotlin.math.hypot
 fun UniverseExplorerScreen(navigator: Navigator, focusPieceId: Long?) {
     val container = LocalAppContainer.current
     val overview by container.overview.collectAsStateWithLifecycle()
+    val irz by container.irzData.collectAsStateWithLifecycle()
+    val ties = hu.voxbenedicta.repertoire.ui.universe.rememberTies(irz.net)
     val performed by container.engage.performedPieces.collectAsStateWithLifecycle(emptySet())
     val c = Rt.colors
     val fx = Rt.fx
@@ -128,6 +130,7 @@ fun UniverseExplorerScreen(navigator: Navigator, focusPieceId: Long?) {
                 Modifier.fillMaxSize().explorerGestures(cam).testTag("universe_canvas"),
                 camera = { w, h, _ -> cam.camera(w, h, l.radius) },
                 selected = selected,
+                ties = ties,
                 labels = { camera, fit -> ((camera.scale / fit - 1.15f) / 0.4f).coerceIn(0f, 1f) },
                 description = stringResource(R.string.universe_a11y, l.constellations.size, l.litStars),
                 onTap = { pt, camera ->
@@ -175,7 +178,7 @@ fun UniverseExplorerScreen(navigator: Navigator, focusPieceId: Long?) {
         }
 
         AnimatedVisibility(showLegend, Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 12.dp, start = 40.dp), enter = fadeIn(), exit = fadeOut()) {
-            Legend(bridging)
+            Legend(bridging, ties.isNotEmpty())
         }
 
         // ---- bottom: star, constellation or hint ----
@@ -239,7 +242,7 @@ private fun StarChip(s: UStar) {
 }
 
 @Composable
-private fun Legend(bridging: Boolean) {
+private fun Legend(bridging: Boolean, ties: Boolean) {
     val c = Rt.colors
     val world = Rt.world
     val palette = remember(world) { UniversePalette.of(world) }
@@ -257,6 +260,10 @@ private fun Legend(bridging: Boolean) {
             LegendRow(stringResource(R.string.world_bridge)) {
                 drawPoints(listOf(Offset(0f, size.height / 2), Offset(size.width, size.height / 2)), PointMode.Lines, palette.bridge[2], 2.dp.toPx(), StrokeCap.Round)
             }
+        }
+        if (ties) LegendRow(stringResource(R.string.universe_legend_tie)) {
+            drawArc(c.teal, 200f, 140f, false, Offset(0f, size.height * 0.3f), androidx.compose.ui.geometry.Size(size.width, size.height), style = androidx.compose.ui.graphics.drawscope.Stroke(1.6.dp.toPx(), cap = StrokeCap.Round))
+            drawCircle(Color.White, 1.6.dp.toPx(), Offset(size.width / 2, size.height * 0.3f))
         }
         LegendRow(stringResource(R.string.universe_legend_aura)) {
             drawCircle(Brush.radialGradient(listOf(Color(0xFFF2C14E).copy(alpha = 0.6f), Color.Transparent)), size.minDimension / 2)

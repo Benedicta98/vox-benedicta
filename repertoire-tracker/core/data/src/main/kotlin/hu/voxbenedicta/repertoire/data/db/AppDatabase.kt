@@ -22,8 +22,23 @@ import androidx.room.RoomDatabase
         RpCycleEntity::class,
         RpBlockEntity::class,
         RpRecallEntity::class,
+        IrzWorkEntity::class,
+        IrzSectionEntity::class,
+        IrzLevelEntity::class,
+        IrzMaterialEntity::class,
+        IrzAnchorEntity::class,
+        IrzEvidenceEntity::class,
+        IrzActivityEntity::class,
+        IrzCreationEntity::class,
+        IrzKnowledgeEntity::class,
+        IrzLinkEntity::class,
+        IrzRelationEntity::class,
+        IrzProjectEntity::class,
+        IrzProjectWorkEntity::class,
+        IrzProjectStepEntity::class,
+        IrzRewardEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -34,6 +49,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun engageDao(): EngageDao
     abstract fun discoveryDao(): DiscoveryDao
     abstract fun restPauseDao(): RestPauseDao
+    abstract fun irzDao(): IrzDao
 
     companion object {
         const val NAME = "repertoire.db"

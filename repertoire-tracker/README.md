@@ -1,30 +1,34 @@
-# Repertoire Tracker 5.1
+# Repertoire Tracker 6.0 – „Egy mű – négy nézőpont”
 
-Natív Android-alkalmazás hangszeres zenészeknek: a repertoár tanulását **ütemről ütemre**
-követi. A 3.0-ban a haladás egy **élő zenei univerzummá** válik: minden mű egy csillagkép,
-a megtanult ütemek csillagként gyúlnak ki, a stabil átkötések fényhidak, a teljesített művek
-kozmikus aurát kapnak. A 4.0 a **gyakorlást** teszi a középpontba: vezetett anticipációs láncolás, egy koppintásos
-folytatás a visszatérési pontról, szelíd napi és heti célok, magyarázható gyakorlási
-asszisztens, személyes rekordok, havi és éves krónika, valamint közösségi formátumú
-megosztható képek. A 3.0 két nagy újdonsága az **„Astral Resonance” vizuális élmény**
-(hét feloldható világ, legendás műalkotás-kártyák, filmszerű jutalomceremónia, nyugodt Flow)
-és a **Zenei felfedezés**: egy 222 művet tartalmazó, az IMSLP-n ellenőrzött katalógus
-tanuló, indokló ajánlómotorral és opcionális élő IMSLP-kereséssel.
+Natív, offline működő Android-alkalmazás hangszeres zenészeknek, az **Integrált Repertoáralapú
+Zenetanulás (IRZ)** szemléletében. Minden zenemű egy **világ**, amelyet négy nézőpontból járhatsz be:
 
-Az 5.0 **filmszerű mozgást, fényt és hangot** ad mindehhez. Az ütemek saját
-mikroeseményekkel gyúlnak ki. A szintlépés három fokozatban ünnepel. Egy új világ hét
-ütemben nyílik meg. Egy befejezett mű a saját korszakának stílusában kap nyolc pillanatból
-álló fináléját. A világok a valódi munkával együtt élednek meg. Gyakorlás közben ebből
-semmi nem zavar.
+- **Játszom** – előadás, technika, interpretáció, ütemtérkép;
+- **Megírom** – zeneszerzés, harmonizálás, ellenpont;
+- **Rögtönzöm** – improvizáció a mű saját anyagából;
+- **Hallom** – hallásfejlesztés, formai és zenei elemzés.
 
-Az 5.1 egy integrált **Rest-Pause gyakorlási motort** hoz: darabonként rövid, fókuszált
-blokkok mikropihenőkkel, napi reggeli / délutáni / esti ciklusokban, pontos időzítővel
-(kikapcsolt képernyőnél is), és olyan elemzéssel, amely megmutatja, melyik blokkforma válik be.
+Ezek nem külön modulok: ugyanannak a műnek ugyanazt az ütemét mutatják másképp. A műhöz szabad számú
+**komplexitási szint** tartozhat, mindegyik saját teljes kottával, és a szintváltás ott folytatódik,
+ahol a zenében jártál. A zenei gondolatok (harmóniai sémák, szekvenciák, kadenciák, ellenpontmodellek…)
+**tudáshálóvá** kapcsolják össze a repertoárt, a saját darabokat és a rögtönzéseket.
+
+A korábbi verziók minden értéke megmaradt: az ütemtérkép, az anticipációs láncolás (4.0), a filmszerű
+ünneplések és élő világok (5.0), a Rest-Pause gyakorlás (5.1), a Zenei felfedezés (3.0). A teljes
+koncepció: [docs/IRZ_6.0.md](docs/IRZ_6.0.md).
 
 > **Ne a képernyő előtt tartsd a zenészt. Hozd meg a kedvét a zenéléshez.**
 > Minden fény, ritkaság és ceremónia valódi, a zenész által dokumentált haladásból fakad.
 > Nincs elveszíthető streak, XP-vesztés, kötelező napi teljesítmény, végtelen görgetés,
 > lejáró jutalom, szerencsejáték-szerű jutalmazás és manipulatív értesítés.
+
+| A mű világa | Játszom | Munkaasztal | Tudásháló |
+|---|---|---|---|
+| ![](docs/screenshots/v6/work.jpg) | ![](docs/screenshots/v6/realm_play.jpg) | ![](docs/screenshots/v6/desk.jpg) | ![](docs/screenshots/v6/atlas.jpg) |
+
+| Mai szál | Hallás után | Projektek | Univerzum |
+|---|---|---|---|
+| ![](docs/screenshots/v6/thread.jpg) | ![](docs/screenshots/v6/ear.jpg) | ![](docs/screenshots/v6/projects.jpg) | ![](docs/screenshots/v6/home.jpg) |
 
 | Univerzum | Felfedező nézet | Legendás kártya | Ritkasági keretek |
 |---|---|---|---|
@@ -44,13 +48,12 @@ blokkok mikropihenőkkel, napi reggeli / délutáni / esti ciklusokban, pontos i
 
 ## Telepítés
 
-A telepíthető APK: [`dist/RepertoireTracker-5.1.0.apk`](dist/RepertoireTracker-5.1.0.apk)
+A telepíthető APK: [`dist/RepertoireTracker-6.0.0.apk`](dist/RepertoireTracker-6.0.0.apk)
 (Android 8.0+, kb. 2,9 MB). Telefonon nyisd meg a fájlt, és engedélyezd az „ismeretlen
 forrásból” történő telepítést. Regisztráció és fizetős szolgáltatás nem kell.
-Az 1.0–5.0 bármelyike fölé telepítve frissítésként települ: az adatbázis biztonságos migrációval
-(1 → 2 → 3 → 4) megőrzi az összes művet, előzményt, időt, naplót és trófeát; a régi témák a
-hozzájuk illő új világra váltanak. Az 5.1-es migráció csak új táblákat hoz létre a Rest-Pause
-számára; a meglévő adatokhoz nem nyúl.
+Az 1.0–5.1 bármelyike fölé telepítve frissítésként települ: az adatbázis biztonságos migrációval
+(1 → 2 → 3 → 4 → 5) megőrzi az összes művet, előzményt, időt, naplót, XP-t és trófeát. A 6.0-s
+migráció csak új táblákat hoz létre; a meglévő adatok egyetlen oszlopához sem nyúl.
 
 **Az 5.0.2 javítja** a Gyakorlás fül összeomlását, amely akkor jött elő, ha a repertoárban egy
 még soha nem gyakorolt darab is volt. Ugyanez a hiba a Flow és a Láncolás indításánál, a kézi
@@ -72,6 +75,42 @@ Az első indításkor a **„Minta repertoár betöltése”** gomb egy orgonare
 (Bach, Franck, Duruflé, Vierne, Widor és mások) hónapnyi előzménnyel, hogy minden képernyő
 kipróbálható legyen. A saját adatok bevitele előtt a Beállítások → Adatok → „Minden adat
 törlése” gombbal eltávolítható (előtte automatikus pillanatkép készül).
+
+## Újdonságok a 6.0-ban – a mű a középpont
+
+**Egy mű, egy felület.** A mű megnyitása a saját világába visz: fent a csillagképe, alatta egymás
+fölött a komplexitási szintek rétegei, körülötte a négy nézőpont. Innen egy koppintás a kotta, a
+fejlődéstérkép, a szakaszok, az anyagok, a saját felvételek és a zenei gondolatok.
+
+- **Szabad számú komplexitási szint.** Te döntöd el, hány van és mi a tartalmuk. Nincs zár, nincs
+  kötelező sorrend. A szintváltás ugyanannál az ütemnél folytatódik; ha az ütemszám eltér, az app
+  arányosan vált, és jelzi, hogy a hely közelítő.
+- **Munkaasztal.** PDF, MusicXML, MXL, MIDI, hang, videó, kép, szöveg és hivatkozás egy csendes
+  felületen. A MusicXML- és MIDI-anyag lejátszható, lassítható, ütemtartományra ismételhető; saját
+  felvétel készíthető. PDF-nél és hangfelvételnél ütemjelölő tartja a zenei helyet.
+- **IRZ-anyag bárhonnan.** Fájlok egyszerre kijelölve, más appból megosztva, vagy
+  [IRZ-csomagként](docs/IRZ_PACKAGE.md). A „Kérés másolása” gomb szolgáltatótól független kérést ír,
+  amelyet bármely AI-rendszernek odaadhatsz; a válasz beilleszthető. Az app semmit nem küld el
+  magától, és mindent megmutat, mielőtt hozzáad.
+- **Kilenc dimenzió, három forrás.** Technika, folyamatosság, interpretáció, harmóniai megértés,
+  hallás, improvizáció, kompozíció, memória, tartósság. Nincs százalék: négy megnevezett fokozat van,
+  és külön látszik, mi **önértékelés**, mi **rögzített teljesítmény** és mi **becslés**. Egy darab
+  megtanulása semmit nem állít a többi dimenzióról.
+- **Tudásháló.** Egy gondolat útja: *találkoztam vele → felismerem → használom → összeér*. A legfelső
+  fok csak két különböző helyen dokumentált alkalmazás után jár. Egy dallamfordulat megkereshető a
+  többi mű kottájában is.
+- **Hallás után.** Feladatok a mű saját kottájából: melyik ütem, szakasz, szint, hangköz vagy akkord
+  szól? Az eredmény mért adat a fejlődéstérképen.
+- **Mai szál.** Egy zenei gondolat köré szőtt, egymásra épülő lépések, energia, idő, kedv, életszakasz
+  (elsajátítás, fenntartás, reaktiválás, művészi elmélyülés) és közelgő projekt szerint. Minden lépés
+  áthelyezhető, cserélhető, elhagyható; az app megmondja, miért ajánlja.
+- **Művészi projektek.** Koncert, felvétel, kamarazene, zeneszerzés, improvizáció, tanítás, YouTube.
+  Egy mű több projektben is szerepelhet, a haladása egyetlen helyen él.
+- **Alkotói meghívások és mérföldkövek.** A saját műveidből születnek, nincs határidejük. Az új
+  jutalmak csak dokumentált zenei eseményért járnak, egyszer; törlés és kihagyás után sem vész el semmi.
+  A Rest-Pause ciklusok 5.1-es perc-XP-je változatlan (a Beállításokban nullára állítható).
+
+**Mikrofonengedélyt** csak akkor kér, amikor először felvételt indítasz. A felvétel a telefonon marad.
 
 ## Újdonságok az 5.1-ben – Rest-Pause gyakorlás
 

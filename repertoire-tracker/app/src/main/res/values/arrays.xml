@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Interval names by semitones, 1–12 (ear training). -->
+    <string-array name="ear_intervals">
+        <item>Minor second</item><item>Major second</item><item>Minor third</item><item>Major third</item><item>Perfect fourth</item><item>Tritone</item>
+        <item>Perfect fifth</item><item>Minor sixth</item><item>Major sixth</item><item>Minor seventh</item><item>Major seventh</item><item>Octave</item>
+    </string-array>
+</resources>

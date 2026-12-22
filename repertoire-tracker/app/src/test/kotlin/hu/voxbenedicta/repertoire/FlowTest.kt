@@ -72,6 +72,8 @@ class FlowTest {
         rule.onNodeWithTag("nav_repertoire").performClick()
         rule.onNodeWithText("Choral No. 3 a-Moll").performScrollTo().performClick()
         rule.waitForIdle()
+        rule.onNodeWithTag("open_bar_map").performScrollTo().performClick() // 6.0: the work opens as a world, its bars one step deeper
+        rule.waitForIdle()
 
         rule.onNodeWithText("+4").performClick()
         rule.onNodeWithText("4 bars selected").assertExists()

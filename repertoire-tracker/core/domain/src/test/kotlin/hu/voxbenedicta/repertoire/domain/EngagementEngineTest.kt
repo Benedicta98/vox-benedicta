@@ -207,7 +207,7 @@ class EngagementEngineTest {
         val progress = AchievementEvaluator.progress(facts, emptySet(), true)
         assertTrue(progress.first { it.achievement == Achievement.IMMERSION }.concealed)
         assertTrue(Achievement.entries.filter { it.hidden }.size >= 5)
-        assertEquals(6, Achievement.entries.map { it.category }.distinct().size)
+        assertEquals(7, Achievement.entries.map { it.category }.distinct().size)
     }
 
     // ---- Session report ------------------------------------------------------------------

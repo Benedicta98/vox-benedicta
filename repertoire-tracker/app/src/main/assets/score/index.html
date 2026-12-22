@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=4">
+<!-- The page may run its own two scripts and nothing else: no network, no frames, no forms. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file:; style-src 'unsafe-inline'; img-src data:; font-src data:">
+<style>
+  html, body { margin: 0; padding: 0; background: #0b0f1a; -webkit-tap-highlight-color: transparent; }
+  body.day { background: #fbf6ea; }
+  #paper { position: relative; padding: 8px 0 45vh; }
+  #osmd { position: relative; }
+  .mark { position: absolute; border-radius: 6px; pointer-events: none; }
+  .range { background: rgba(242, 193, 78, 0.13); }
+  .here { background: rgba(94, 234, 212, 0.20); transition: left .12s linear, top .12s linear, width .12s linear; }
+  .day .range { background: rgba(183, 121, 31, 0.14); }
+  .day .here { background: rgba(13, 148, 136, 0.18); }
+</style>
+</head>
+<body>
+<div id="paper"><div id="osmd"></div></div>
+<script src="opensheetmusicdisplay.min.js"></script>
+<script src="score.js"></script>
+</body>
+</html>

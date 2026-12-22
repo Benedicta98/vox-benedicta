@@ -1,8 +1,11 @@
 package hu.voxbenedicta.repertoire.data.repo
 
 import hu.voxbenedicta.repertoire.data.db.AppDatabase
+import hu.voxbenedicta.repertoire.data.db.toDomain
 import hu.voxbenedicta.repertoire.data.util.TimeSource
 import hu.voxbenedicta.repertoire.domain.engage.ExperienceKind
+import hu.voxbenedicta.repertoire.domain.irz.IrzFacts
+import hu.voxbenedicta.repertoire.domain.irz.KnowledgeNet
 import hu.voxbenedicta.repertoire.domain.milestone.Achievement
 import hu.voxbenedicta.repertoire.domain.milestone.AchievementEvaluator
 import hu.voxbenedicta.repertoire.domain.milestone.AchievementFacts
@@ -18,9 +21,11 @@ import hu.voxbenedicta.repertoire.domain.model.Piece
 class AchievementService(private val db: AppDatabase, private val time: TimeSource) {
     private val engage = db.engageDao()
 
-    suspend fun counters(keys: Collection<String>, now: Long): Map<AchievementMetric, Int> {
+    /** @param irz also count the 6.0 facts (not needed when only bars changed). */
+    suspend fun counters(keys: Collection<String>, now: Long, irz: Boolean = false): Map<AchievementMetric, Int> {
+        val whole = if (irz) irzCounters() else emptyMap()
         val exp = engage.experienceCounts().associate { ExperienceKind.parse(it.kind) to it.n }
-        return mapOf(
+        return whole + mapOf(
             AchievementMetric.DISCOVERY_SESSIONS to engage.discoverySessions(),
             AchievementMetric.DEEP_FOCUS_SESSIONS to engage.deepFocusSessions(EngagementRules.DEEP_FOCUS_SECONDS),
             AchievementMetric.IMMERSION_SESSIONS to engage.immersionSessions(EngagementRules.IMMERSION_SECONDS),
@@ -34,8 +39,32 @@ class AchievementService(private val db: AppDatabase, private val time: TimeSour
         )
     }
 
-    suspend fun facts(pieces: Collection<Piece>, level: Int, keys: Collection<String>, now: Long): AchievementFacts =
-        AchievementFacts.of(pieces, level, counters(keys, now))
+    private suspend fun irzCounters(): Map<AchievementMetric, Int> {
+        val d = db.irzDao()
+        val f = IrzFacts.of(
+            evidence = d.allIrzEvidence().map { it.toDomain() }, activities = d.allIrzActivity().map { it.toDomain() },
+            levels = d.allIrzLevel().map { it.toDomain() }, materials = d.allIrzMaterial().map { it.toDomain() },
+            creations = d.allIrzCreation().map { it.toDomain() },
+            net = KnowledgeNet(d.allIrzKnowledge().map { it.toDomain() }, d.allIrzLink().map { it.toDomain() }),
+            projects = d.allIrzProject().map { it.toDomain() },
+        )
+        return mapOf(
+            AchievementMetric.FOUR_VIEW_WORKS to f.fourViewWorks,
+            AchievementMetric.LADDER_WORKS to f.ladderWorks,
+            AchievementMetric.IMPROVISATIONS to f.improvisations,
+            AchievementMetric.COMPOSITIONS to f.compositions,
+            AchievementMetric.TRAVELLING_IDEAS to f.travellingIdeas,
+            AchievementMetric.CONNECTED_IDEAS to f.connectedIdeas,
+            AchievementMetric.KEEN_EAR_WORKS to f.keenEarWorks,
+            AchievementMetric.PROJECTS_DONE to f.projectsDone,
+            AchievementMetric.WHOLE_WORKS to f.wholeWorks,
+            AchievementMetric.OWN_VOICE to f.ownVoice,
+            AchievementMetric.HONEST_MIRRORS to f.honestMirrors,
+        )
+    }
+
+    suspend fun facts(pieces: Collection<Piece>, level: Int, keys: Collection<String>, now: Long, irz: Boolean = false): AchievementFacts =
+        AchievementFacts.of(pieces, level, counters(keys, now, irz))
 
     /** Achievements satisfied now that are not unlocked yet, in catalogue order. */
     suspend fun newlySatisfied(
@@ -44,7 +73,8 @@ class AchievementService(private val db: AppDatabase, private val time: TimeSour
         keys: Set<String>,
         bridgingEnabled: Boolean,
         now: Long,
-    ): List<Achievement> = AchievementEvaluator.satisfied(facts(pieces, level, keys, now), bridgingEnabled)
+        irz: Boolean = false,
+    ): List<Achievement> = AchievementEvaluator.satisfied(facts(pieces, level, keys, now, irz), bridgingEnabled)
         .filter { it.storageKey !in keys }
         .sortedBy { it.ordinal }
 

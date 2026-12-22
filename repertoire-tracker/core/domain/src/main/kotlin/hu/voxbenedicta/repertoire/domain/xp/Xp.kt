@@ -28,6 +28,8 @@ data class XpRules(
     val practiceMinute: Int = DEFAULT_PRACTICE_MINUTE,
     /** Rest-Pause: XP for a completed block (every segment ended, at least half the planned practice done). */
     val restPauseBlock: Int = DEFAULT_REST_PAUSE_BLOCK,
+    /** 6.0: XP per unit of documented musical growth outside the bar map (see IrzRewards). */
+    val musicianship: Int = DEFAULT_MUSICIANSHIP,
 ) {
     fun sanitized(): XpRules = XpRules(
         learningStarted.coerceIn(0, MAX_VALUE),
@@ -37,6 +39,7 @@ data class XpRules(
         transitionStable.coerceIn(0, MAX_VALUE),
         practiceMinute.coerceIn(0, MAX_PRACTICE_MINUTE),
         restPauseBlock.coerceIn(0, MAX_VALUE),
+        musicianship.coerceIn(0, MAX_VALUE),
     )
 
     fun rewardForReaching(state: BarState): Int = when (state) {
@@ -84,6 +87,7 @@ data class XpRules(
         const val DEFAULT_TRANSITION_STABLE = 5
         const val DEFAULT_PRACTICE_MINUTE = 1
         const val DEFAULT_REST_PAUSE_BLOCK = 5
+        const val DEFAULT_MUSICIANSHIP = 10
         const val MAX_PRACTICE_MINUTE = 10
         const val MAX_VALUE = 1000
         val DEFAULT = XpRules()

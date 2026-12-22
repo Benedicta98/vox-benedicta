@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import hu.voxbenedicta.repertoire.AppContainer
 import hu.voxbenedicta.repertoire.domain.model.BarState
 import hu.voxbenedicta.repertoire.domain.model.Piece
-import hu.voxbenedicta.repertoire.domain.model.PieceCategory
 import hu.voxbenedicta.repertoire.domain.model.TransitionState
 import hu.voxbenedicta.repertoire.domain.progress.ProgressCommand
 import hu.voxbenedicta.repertoire.domain.progress.ProgressEngine
@@ -21,8 +20,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 data class PieceUi(
@@ -142,19 +139,5 @@ class PieceViewModel(private val container: AppContainer, val pieceId: Long) : V
             }
             container.repertoire.touch(pieceId)
         }
-    }
-
-    // ---- Piece management -------------------------------------------------------------
-
-    fun setCategory(category: PieceCategory) = viewModelScope.launch { container.repertoire.setCategory(pieceId, category) }
-
-    fun setArchived(archived: Boolean) = viewModelScope.launch { container.repertoire.setArchived(pieceId, archived) }
-
-    fun delete(onDone: () -> Unit) = viewModelScope.launch {
-        val s = container.sessions.active.value
-        if (s != null && s.accumulatedMs.keys.any { it == pieceId }) container.finishSession(discard = s.accumulatedMs.size == 1)
-        val cover = container.repertoire.deletePiece(pieceId)
-        container.covers.delete(cover)
-        withContext(Dispatchers.Main.immediate) { onDone() }
     }
 }

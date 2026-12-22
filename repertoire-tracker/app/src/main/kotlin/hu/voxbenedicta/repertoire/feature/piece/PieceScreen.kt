@@ -45,12 +45,12 @@ import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Unarchive
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -148,7 +148,6 @@ fun PieceScreen(pieceId: Long, startPractice: Boolean, navigator: Navigator) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var autoStarted by rememberSaveable { mutableStateOf(false) }
     var showRange by remember { mutableStateOf(false) }
-    var confirmDelete by remember { mutableStateOf(false) }
     val haptics = rememberHaptics()
 
     LaunchedEffect(startPractice) {
@@ -185,15 +184,7 @@ fun PieceScreen(pieceId: Long, startPractice: Boolean, navigator: Navigator) {
                     tint = if (p.favorite) Rt.colors.statePerformance else Rt.colors.textPrimary,
                     modifier = Modifier.testTag("favorite"),
                 )
-                PieceMenu(
-                    piece = p,
-                    onJournal = { navigator.journal(p.id) },
-                    onShare = { hu.voxbenedicta.repertoire.util.ShareCard.share(context, p) },
-                    onEdit = { navigator.editPiece(p.id) },
-                    onCategory = vm::setCategory,
-                    onArchive = { vm.setArchived(!p.archived) },
-                    onDelete = { confirmDelete = true },
-                )
+                PieceActions(p, navigator, onDeleted = { navigator.leavePiece() })
             }
             BarMap(
                 progress = p.progress,
@@ -284,23 +275,10 @@ fun PieceScreen(pieceId: Long, startPractice: Boolean, navigator: Navigator) {
             onConfirm = { a, b -> vm.selectRange(a, b); showRange = false },
         )
     }
-    if (confirmDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.delete_piece_title)) },
-            text = { Text(stringResource(R.string.delete_piece_text, p.title)) },
-            confirmButton = {
-                TextButton(onClick = { confirmDelete = false; vm.delete { navigator.back() } }) {
-                    Text(stringResource(R.string.action_delete), color = Rt.colors.danger)
-                }
-            },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
 }
 
 @Composable
-private fun PieceMenu(
+internal fun PieceMenu(
     onJournal: () -> Unit,
     onShare: () -> Unit,
     piece: Piece,

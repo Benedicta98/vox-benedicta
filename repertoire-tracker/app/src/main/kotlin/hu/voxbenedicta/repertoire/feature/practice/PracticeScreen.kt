@@ -114,6 +114,8 @@ fun PracticeScreen(navigator: Navigator) {
             item { ActiveSessionPanel(s, overview.pieces, navigator, Modifier.padding(horizontal = 16.dp)) }
         }
 
+        item(key = "thread") { hu.voxbenedicta.repertoire.feature.weave.ThreadCard(navigator, Modifier.padding(horizontal = 16.dp)) }
+
         item {
             PracticeModesCard(
                 onFlow = { practiceTarget(overview.pieces)?.let { navigator.flow(it.id) } },
@@ -274,7 +276,7 @@ private fun ActiveSessionPanel(s: ActiveSession, pieces: List<Piece>, navigator:
                 when {
                     s.mode == SessionMode.INTERLEAVING && s.interleaving != null -> navigator.interleaveRun()
                     s.mode == SessionMode.FLOW -> navigator.flow(s.currentPieceId, s.focusRange, s.origin)
-                    else -> navigator.openPiece(s.currentPieceId)
+                    else -> navigator.barMap(s.currentPieceId)
                 }
             },
             modifier = Modifier.fillMaxWidth(),

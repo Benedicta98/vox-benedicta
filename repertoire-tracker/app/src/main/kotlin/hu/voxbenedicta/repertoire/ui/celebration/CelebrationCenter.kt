@@ -139,6 +139,16 @@ class CelebrationCenter {
         worlds(report.levelBefore.level, report.levelAfter.level, report.achievements)
     }
 
+    /** Musical growth documented outside the bar map (6.0): its XP, trophies, levels and worlds. */
+    fun onGrowth(xp: Int, achievements: List<Achievement>, before: hu.voxbenedicta.repertoire.domain.xp.LevelInfo, after: hu.voxbenedicta.repertoire.domain.xp.LevelInfo) {
+        if (deferred) return
+        val same = before.level == after.level
+        if (xp > 0) _events.tryEmit(Celebration.XpGain(ids.incrementAndGet(), xp, if (same) before.fraction else 0f, if (same) after.fraction else 1f))
+        achievements.forEach { _events.tryEmit(Celebration.AchievementUnlocked(ids.incrementAndGet(), it)) }
+        if (!same) _events.tryEmit(Celebration.LevelUp(ids.incrementAndGet(), after.level, before.level))
+        worlds(before.level, after.level, achievements)
+    }
+
     private fun worlds(levelBefore: Int, levelAfter: Int, achievements: List<Achievement>) {
         for (w in Unlockable.newlyUnlockedWorlds(levelBefore, levelAfter, achievements)) {
             val ach = w.requiredAchievement?.takeIf { it in achievements }

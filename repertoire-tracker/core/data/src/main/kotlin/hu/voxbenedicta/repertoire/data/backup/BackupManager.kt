@@ -18,6 +18,8 @@ import hu.voxbenedicta.repertoire.domain.backup.RpTemplateBackup
 import hu.voxbenedicta.repertoire.data.db.SessionPieceEntity
 import hu.voxbenedicta.repertoire.data.db.toDomain
 import hu.voxbenedicta.repertoire.data.db.toEntity
+import hu.voxbenedicta.repertoire.data.irz.IrzRepository
+import hu.voxbenedicta.repertoire.data.irz.MaterialStore
 import hu.voxbenedicta.repertoire.data.media.CoverImageStore
 import hu.voxbenedicta.repertoire.data.repo.RepertoireRepository
 import hu.voxbenedicta.repertoire.data.settings.SettingsRepository
@@ -35,6 +37,9 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.time.Instant
 import java.time.format.DateTimeFormatter
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 
 data class ImportSummary(val pieces: Int, val events: Int, val sessions: Int, val achievements: Int)
 
@@ -54,6 +59,8 @@ class BackupManager(
     private val appVersion: String,
     /** Called after a restore (the Rest-Pause engine reloads its open cycle). */
     private val afterRestore: (suspend () -> Unit)? = null,
+    /** 6.0: scores and recordings, for the full archive. */
+    private val materials: MaterialStore? = null,
 ) {
     private val mutex = Mutex()
 
@@ -77,6 +84,7 @@ class BackupManager(
             feedback = engage.getFeedback().mapNotNull { it.toDomain() }.map { BackupCodec.toBackup(it) },
             discovery = db.discoveryDao().getAll().mapNotNull { it.toDomain() }.map { BackupCodec.toBackup(it) },
             restPause = restPauseBackup(),
+            irz = IrzRepository.export(db),
         )
     }
 
@@ -129,11 +137,56 @@ class BackupManager(
         out.bufferedWriter(Charsets.UTF_8).use { it.write(text) }
     }
 
-    /** Replaces all data with the backup's content. Throws BackupFormatException on bad input. */
+    /** The backup together with every score, recording and text (ZIP): backup.json + materials/. */
+    suspend fun exportArchive(out: OutputStream) = withContext(Dispatchers.IO) {
+        val backup = createBackup()
+        ZipOutputStream(out.buffered()).use { zip ->
+            zip.putNextEntry(ZipEntry(ARCHIVE_JSON))
+            zip.write(BackupCodec.encode(backup).toByteArray(Charsets.UTF_8))
+            zip.closeEntry()
+            // Scores inside are mostly compressed already (PDF, MXL, audio).
+            zip.setLevel(java.util.zip.Deflater.BEST_SPEED)
+            for (name in backup.irz.materials.mapNotNull { it.fileName }.distinct()) {
+                if (materials?.exists(name) != true) continue
+                zip.putNextEntry(ZipEntry(ARCHIVE_FILES + name))
+                materials.file(name).inputStream().use { it.copyTo(zip) }
+                zip.closeEntry()
+            }
+        }
+    }
+
+    /**
+     * Replaces all data with the backup's content: a JSON backup or a full archive, told apart by
+     * their first bytes. Throws BackupFormatException on bad input.
+     */
     suspend fun importJson(input: InputStream, restoreSettings: Boolean = true): ImportSummary {
-        val text = withContext(Dispatchers.IO) { input.bufferedReader(Charsets.UTF_8).use { it.readText() } }
-        val file = BackupCodec.decode(text)
+        val file = withContext(Dispatchers.IO) {
+            val s = input.buffered()
+            s.mark(4)
+            val zip = s.read() == 'P'.code && s.read() == 'K'.code
+            s.reset()
+            if (zip) readArchive(s) else BackupCodec.decode(s.bufferedReader(Charsets.UTF_8).use { it.readText() })
+        }
         return restore(file, restoreSettings)
+    }
+
+    private fun readArchive(input: InputStream): BackupFile {
+        var file: BackupFile? = null
+        try {
+            ZipInputStream(input).use { zip ->
+                while (true) {
+                    val e = zip.nextEntry ?: break
+                    when {
+                        e.name == ARCHIVE_JSON -> file = BackupCodec.decode(zip.readBytes().toString(Charsets.UTF_8)).also { BackupCodec.validate(it) }
+                        // Files are only taken after a valid backup.json; names that are not ours are skipped.
+                        file != null && e.name.startsWith(ARCHIVE_FILES) -> materials?.restore(e.name.removePrefix(ARCHIVE_FILES), zip)
+                    }
+                }
+            }
+        } catch (e: java.util.zip.ZipException) {
+            throw hu.voxbenedicta.repertoire.domain.backup.BackupFormatException("The archive is damaged")
+        }
+        return file ?: throw hu.voxbenedicta.repertoire.domain.backup.BackupFormatException("The archive has no backup in it")
     }
 
     suspend fun restore(file: BackupFile, restoreSettings: Boolean = true): ImportSummary = mutex.withLock {
@@ -177,6 +230,7 @@ class BackupManager(
                 engage.insertFeedbacks(file.feedback.mapNotNull { BackupCodec.fromBackup(it, pieceIds)?.toEntity() })
                 db.discoveryDao().insertAll(file.discovery.mapNotNull { BackupCodec.fromBackup(it)?.toEntity() })
                 restoreRestPause(file.restPause, pieceIds)
+                IrzRepository.replace(db, file.irz, pieceIds)
             }
             oldCovers.forEach { covers.delete(it) }
             covers.prune(db.pieceDao().getAll().mapNotNull { it.coverPath }.toSet())
@@ -270,6 +324,8 @@ class BackupManager(
     companion object {
         const val AUTO_INTERVAL_MS = 12L * 60 * 60 * 1000
         const val MAX_AUTO_BACKUPS = 10
+        const val ARCHIVE_JSON = "backup.json"
+        const val ARCHIVE_FILES = "materials/"
         private const val KEY_LAST_AUTO = "backup.lastAuto"
     }
 }

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <cache-path name="share" path="share/" />
+    <!-- 6.0: a score or recording opened in another app, only when the musician asks for it. -->
+    <files-path name="materials" path="materials/" />
 </paths>

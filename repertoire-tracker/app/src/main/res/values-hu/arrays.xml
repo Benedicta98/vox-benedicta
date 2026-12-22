@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="ear_intervals">
+        <item>Kis szekund</item><item>Nagy szekund</item><item>Kis terc</item><item>Nagy terc</item><item>Tiszta kvart</item><item>Tritónusz</item>
+        <item>Tiszta kvint</item><item>Kis szext</item><item>Nagy szext</item><item>Kis szeptim</item><item>Nagy szeptim</item><item>Oktáv</item>
+    </string-array>
+</resources>

@@ -46,6 +46,8 @@ data class BackupFile(
     val discovery: List<DiscoveryFeedbackBackup> = emptyList(),
     // ---- version 4 ----
     val restPause: RestPauseBackup = RestPauseBackup(),
+    // ---- version 5 ----
+    val irz: hu.voxbenedicta.repertoire.domain.irz.IrzBackup = hu.voxbenedicta.repertoire.domain.irz.IrzBackup(),
 ) {
     companion object {
         const val FORMAT = "repertoire-tracker-backup"
@@ -53,8 +55,9 @@ data class BackupFile(
          * 2: journals, reflections, experiences, suggestion feedback, favourites, eras, session origin.
          * 3: score links on pieces, Music Discovery feedback.
          * 4: Rest-Pause practice (templates, per-piece shapes, cycles, blocks, recall ratings).
+         * 5: IRZ (levels, sections, materials, evidence, activities, creations, knowledge, projects, rewards).
          */
-        const val CURRENT_VERSION = 4
+        const val CURRENT_VERSION = 5
     }
 }
 
@@ -237,6 +240,8 @@ object BackupCodec {
         ignoreUnknownKeys = true
         encodeDefaults = true
         explicitNulls = false
+        // An enum value from a newer app becomes the field's default instead of failing the restore.
+        coerceInputValues = true
         prettyPrint = false
     }
 

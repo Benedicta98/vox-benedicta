@@ -384,6 +384,14 @@ P = {
 "transitions_selected": ({"one": "%1$d transition: %2$s", "other": "%1$d transitions: %2$s"}, {"one": "%1$d átmenet: %2$s", "other": "%1$d átmenet: %2$s"}),
 }
 
+# ---- 6.0 plurals ----
+P.update({
+"atlas_works": ({"one": "in %d work", "other": "in %d works"}, {"one": "%d műben", "other": "%d műben"}),
+"atlas_a11y": ({"one": "Map of knowledge with %d idea. The list shows it as text.", "other": "Map of knowledge with %d ideas. The list shows them as text."}, {"one": "A tudás térképe %d gondolattal. A lista szövegesen mutatja.", "other": "A tudás térképe %d gondolattal. A lista szövegesen mutatja."}),
+"incoming_files": ({"one": "%d shared file", "other": "%d shared files"}, {"one": "%d megosztott fájl", "other": "%d megosztott fájl"}),
+"journey_projects": ({"one": "%d under way", "other": "%d under way"}, {"one": "%d folyamatban", "other": "%d folyamatban"}),
+})
+
 # ---- 2.0 ----
 from strings_v2 import S2, P2, OVERRIDES
 S.update(S2)
@@ -391,5 +399,5 @@ S.update(OVERRIDES)
 P.update(P2)
 
 # ---- 3.0 (one file per development area, so parallel work never collides) ----
-for _m in ("strings_v3_core", "strings_v3_design", "strings_v3_universe", "strings_v3_cards", "strings_v3_reward", "strings_v3_discovery", "strings_v3_screens", "strings_v4", "strings_v5", "strings_v51"):
+for _m in ("strings_v3_core", "strings_v3_design", "strings_v3_universe", "strings_v3_cards", "strings_v3_reward", "strings_v3_discovery", "strings_v3_screens", "strings_v4", "strings_v5", "strings_v51", "strings_v6"):
     S.update(__import__(_m).S3)

@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import hu.voxbenedicta.repertoire.data.backup.BackupManager
 import hu.voxbenedicta.repertoire.data.db.AppDatabase
+import hu.voxbenedicta.repertoire.data.irz.IrzRepository
+import hu.voxbenedicta.repertoire.data.irz.MaterialStore
 import hu.voxbenedicta.repertoire.data.media.CoverImageStore
 import hu.voxbenedicta.repertoire.data.repo.ActivityRepository
 import hu.voxbenedicta.repertoire.data.repo.PieceDraft
@@ -31,7 +33,9 @@ class TestEnv(name: String = "settings-test") {
     val backupDir = File(context.filesDir, "test-backups-$name").apply { deleteRecursively() }
     val restPauseRepo = hu.voxbenedicta.repertoire.data.restpause.RestPauseRepository(db, settings, time)
     val restPause = hu.voxbenedicta.repertoire.data.restpause.RestPauseEngine(db, settings, time, scope, restPauseRepo)
-    val backups = BackupManager(db, repertoire, settings, covers, time, backupDir, "test", afterRestore = { restPause.reload() })
+    val backups = BackupManager(db, repertoire, settings, covers, time, backupDir, "test", afterRestore = { restPause.reload() }, materials = MaterialStore(context))
+    val materials = MaterialStore(context)
+    val irz = IrzRepository(db, settings, time, engage, materials)
 
     fun draft(bars: Int, title: String = "Toccata", composer: String = "Bach") =
         PieceDraft(composer = composer, title = title, totalBars = bars, startEpochDay = time.today().toEpochDay())

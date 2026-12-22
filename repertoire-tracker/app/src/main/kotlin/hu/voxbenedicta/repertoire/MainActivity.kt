@@ -28,6 +28,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val container = (application as RepertoireApp).container
         handleInvitation(intent)
+        if (savedInstanceState == null) handleShared(intent)
         setContent {
             val settings by container.settings.settings.collectAsStateWithLifecycle()
             val dark = isAppDark(settings.themeMode)
@@ -91,6 +92,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         handleInvitation(intent)
+        handleShared(intent)
     }
 
     /** A session started within 30 minutes of opening an invitation is attributed to it (analytics only). */
@@ -104,6 +106,23 @@ class MainActivity : ComponentActivity() {
             container.notificationOriginUntil = container.time.now() + 30 * 60_000L
             intent.removeExtra(hu.voxbenedicta.repertoire.notify.Invitations.EXTRA_FROM_NOTIFICATION)
         }
+    }
+
+    /** Scores, recordings or texts another app sent here. Only content from other apps is taken, never a path. */
+    private fun handleShared(intent: android.content.Intent?) {
+        val i = intent ?: return
+        if (i.action !in setOf(android.content.Intent.ACTION_SEND, android.content.Intent.ACTION_SEND_MULTIPLE, android.content.Intent.ACTION_VIEW)) return
+        val uris = LinkedHashSet<android.net.Uri>()
+        if (i.action == android.content.Intent.ACTION_VIEW) i.data?.let { uris += it }
+        else {
+            i.clipData?.let { clip -> for (k in 0 until clip.itemCount) clip.getItemAt(k).uri?.let { uris += it } }
+            androidx.core.content.IntentCompat.getParcelableExtra(i, android.content.Intent.EXTRA_STREAM, android.net.Uri::class.java)?.let { uris += it }
+            if (i.action == android.content.Intent.ACTION_SEND_MULTIPLE) androidx.core.content.IntentCompat.getParcelableArrayListExtra(i, android.content.Intent.EXTRA_STREAM, android.net.Uri::class.java)?.let { uris += it }
+        }
+        val safe = uris.filter { it.scheme == "content" && it.authority?.startsWith(packageName) == false }.take(50)
+        val text = if (safe.isEmpty()) i.getStringExtra(android.content.Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() } else null
+        if (safe.isNotEmpty() || text != null) (application as RepertoireApp).container.incoming.value = Incoming(safe, text)
+        i.action = android.content.Intent.ACTION_MAIN // taken once
     }
 
     companion object {

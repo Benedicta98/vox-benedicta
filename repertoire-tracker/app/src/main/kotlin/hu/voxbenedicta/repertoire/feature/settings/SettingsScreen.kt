@@ -98,6 +98,13 @@ fun SettingsScreen(navigator: Navigator) {
                 .onSuccess { toast(R.string.export_done) }.onFailure { toast(R.string.export_failed) }
         }
     }
+    // 6.0: everything, with every score and recording, in one file.
+    val exportArchive = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri != null) container.appScope.launch {
+            runCatching { context.contentResolver.openOutputStream(uri)?.use { container.backups.exportArchive(it) } }
+                .onSuccess { toast(R.string.export_done) }.onFailure { toast(R.string.export_failed) }
+        }
+    }
     val importJson = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> confirmImport = uri }
     val exportRepertoireCsv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) scope.launch {
@@ -300,15 +307,20 @@ fun SettingsScreen(navigator: Navigator) {
                 Stepper(stringResource(R.string.xp_performance), xp.performanceReady, 0..200) { v -> setXp { it.copy(performanceReady = v) } }
                 Stepper(stringResource(R.string.xp_rp_minute), xp.practiceMinute, 0..XpRules.MAX_PRACTICE_MINUTE) { v -> setXp { it.copy(practiceMinute = v) } }
                 Stepper(stringResource(R.string.xp_rp_block), xp.restPauseBlock, 0..100) { v -> setXp { it.copy(restPauseBlock = v) } }
+                Stepper(stringResource(R.string.xp_musicianship), xp.musicianship, 0..100) { v -> setXp { it.copy(musicianship = v) } }
                 GhostButton(stringResource(R.string.action_reset_defaults), onClick = { setXp { XpRules() } }, icon = Icons.Rounded.RestartAlt, compact = true)
             }
 
             Section(stringResource(R.string.settings_data), c.teal) {
                 Text(stringResource(R.string.settings_data_sub), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GhostButton(stringResource(R.string.action_export_archive), onClick = { exportArchive.launch("repertoire-full-$stamp.zip") }, icon = Icons.Rounded.Backup, compact = true)
                     GhostButton(stringResource(R.string.action_export_json), onClick = { exportJson.launch("repertoire-backup-$stamp.json") }, icon = Icons.Rounded.Download, compact = true)
-                    GhostButton(stringResource(R.string.action_import_json), onClick = { importJson.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }, icon = Icons.Rounded.Upload, compact = true)
+                    GhostButton(stringResource(R.string.action_import_json), onClick = { importJson.launch(arrayOf("application/json", "application/zip", "text/plain", "application/octet-stream")) }, icon = Icons.Rounded.Upload, compact = true)
                 }
+                Text(stringResource(R.string.export_archive_sub), style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
+                val orphans = androidx.compose.runtime.produceState(0L, backupsVersion) { value = container.irz.orphanSize() }.value
+                if (orphans > 0) GhostButton(stringResource(R.string.action_clean_materials, (orphans / 1_048_576).coerceAtLeast(1).toInt()), onClick = { container.appScope.launch { container.irz.deleteOrphans(); backupsVersion++ } }, compact = true)
                 SettingLabel(stringResource(R.string.csv_export))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     GhostButton(stringResource(R.string.csv_repertoire), onClick = { exportRepertoireCsv.launch("repertoire-$stamp.csv") }, icon = Icons.Rounded.TableChart, compact = true)
@@ -351,6 +363,7 @@ fun SettingsScreen(navigator: Navigator) {
                 Text(stringResource(R.string.level_info_text), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                 Text(stringResource(R.string.about_offline), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                 Text(stringResource(R.string.about_imslp), style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
+                Text(stringResource(R.string.about_osmd), style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
                 Text("Repertoire Tracker ${BuildConfig.VERSION_NAME} · Manrope & Cinzel (SIL OFL 1.1)", style = MaterialTheme.typography.labelSmall, color = c.textTertiary)
             }
             Spacer(Modifier.height(24.dp))

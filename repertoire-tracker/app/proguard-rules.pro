@@ -11,3 +11,6 @@
 # renaming is off, and line numbers are kept, so a trace from a phone reads as the code.
 -dontobfuscate
 -keepattributes SourceFile,LineNumberTable
+
+# 6.0: the engraved score page talks to the app through these methods.
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }

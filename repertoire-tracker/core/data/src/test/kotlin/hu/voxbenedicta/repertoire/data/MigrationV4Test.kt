@@ -68,7 +68,7 @@ class MigrationV4Test {
             rp.upsertBlocks(listOf(RpBlockEntity(1, 0, 3, 20001, "300+180+120/30+30", 600, 600, 60, 3, 3, true, 4, 2, 9)))
             assertEquals(1, rp.xpRows().size)
             assertTrue(rp.getOpenCycles().isEmpty())
-            assertEquals(4, room.openHelper.readableDatabase.version)
+            assertEquals(5, room.openHelper.readableDatabase.version)
         } finally {
             room.close()
             context.deleteDatabase(name)

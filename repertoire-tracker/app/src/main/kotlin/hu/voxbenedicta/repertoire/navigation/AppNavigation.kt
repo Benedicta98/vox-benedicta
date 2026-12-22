@@ -76,7 +76,21 @@ import hu.voxbenedicta.repertoire.LocalAppContainer
 import hu.voxbenedicta.repertoire.R
 import hu.voxbenedicta.repertoire.data.session.ActiveSession
 import hu.voxbenedicta.repertoire.domain.model.SessionMode
+import hu.voxbenedicta.repertoire.domain.irz.ActivityKind
+import hu.voxbenedicta.repertoire.domain.irz.Perspective
+import hu.voxbenedicta.repertoire.domain.irz.WeaveStep
+import hu.voxbenedicta.repertoire.feature.atlas.AtlasScreen
+import hu.voxbenedicta.repertoire.feature.atlas.IdeaScreen
 import hu.voxbenedicta.repertoire.feature.home.HomeScreen
+import hu.voxbenedicta.repertoire.feature.journey.JourneyScreen
+import hu.voxbenedicta.repertoire.feature.journey.QuestsScreen
+import hu.voxbenedicta.repertoire.feature.projects.ProjectScreen
+import hu.voxbenedicta.repertoire.feature.projects.ProjectsScreen
+import hu.voxbenedicta.repertoire.feature.weave.WeaveScreen
+import hu.voxbenedicta.repertoire.feature.work.DeskArgs
+import hu.voxbenedicta.repertoire.feature.work.EarTrainingScreen
+import hu.voxbenedicta.repertoire.feature.work.WorkWorldScreen
+import hu.voxbenedicta.repertoire.feature.work.WorkspaceScreen
 import hu.voxbenedicta.repertoire.feature.piece.PieceScreen
 import hu.voxbenedicta.repertoire.feature.practice.InterleaveRunScreen
 import hu.voxbenedicta.repertoire.feature.practice.InterleaveSetupScreen
@@ -158,6 +172,21 @@ object Routes {
     const val REST_PAUSE_RUN = "rest_pause/run"
     const val REST_PAUSE_STATS = "rest_pause/stats"
 
+    // 6.0
+    const val WORK = "work/{id}?side={side}"
+    const val DESK = "desk/{id}?material={material}&bar={bar}&from={from}&to={to}&kind={kind}&know={know}&section={section}&level={level}"
+    const val EAR = "ear/{id}"
+    const val ATLAS = "atlas"
+    const val IDEA = "idea/{id}"
+    const val WEAVE = "weave?piece={piece}&know={know}"
+    const val PROJECTS = "projects"
+    const val PROJECT = "project/{id}"
+    const val QUESTS = "quests"
+    const val JOURNEY = "journey"
+
+    fun desk(id: Long, a: DeskArgs) = "desk/$id?material=${a.materialId ?: -1}&bar=${a.bar ?: -1}&from=${a.range?.first ?: -1}&to=${a.range?.last ?: -1}" +
+        "&kind=${a.kind?.name ?: ""}&know=${a.knowledgeId ?: -1}&section=${a.sectionId ?: -1}&level=${a.levelId ?: -1}"
+
     fun piece(id: Long, practice: Boolean = false) = "piece/$id?practice=$practice"
     fun flow(id: Long, range: IntRange?, origin: SessionOrigin) =
         "flow/$id?from=${range?.first ?: -1}&to=${range?.last ?: -1}&origin=${origin.name}"
@@ -166,16 +195,39 @@ object Routes {
 
 enum class TopLevel(val route: String, @param:StringRes val label: Int, val icon: ImageVector) {
     HOME(Routes.HOME, R.string.nav_home, RtIcons.Universe),
-    REPERTOIRE(Routes.REPERTOIRE, R.string.nav_repertoire, RtIcons.Cards),
+    REPERTOIRE(Routes.REPERTOIRE, R.string.nav_works, RtIcons.Cards),
     PRACTICE(Routes.PRACTICE, R.string.nav_practice, RtIcons.Metronome),
-    STATS(Routes.STATS, R.string.nav_stats, RtIcons.Astrolabe),
-    TROPHIES(Routes.TROPHIES, R.string.nav_trophies, RtIcons.Crest),
+    ATLAS(Routes.ATLAS, R.string.nav_atlas, RtIcons.Constellation),
+    JOURNEY(Routes.JOURNEY, R.string.nav_journey, RtIcons.Crest),
 }
 
 /** App-wide navigation actions handed to screens. */
 class Navigator(private val nav: NavHostController) {
     fun back() = nav.popBackStack()
-    fun openPiece(id: Long, practice: Boolean = false) = nav.navigate(Routes.piece(id, practice))
+
+    /** The work's world; [practice] goes straight to its bar map with the timer running. */
+    fun openPiece(id: Long, practice: Boolean = false) = nav.navigate(if (practice) Routes.piece(id, true) else "work/$id")
+    /** One perspective of a work. */
+    fun openSide(id: Long, side: Perspective) = nav.navigate("work/$id?side=${side.name}")
+    /** The bar map: every bar and transition of a work. */
+    fun barMap(id: Long) = nav.navigate(Routes.piece(id)) { launchSingleTop = true }
+    /** After a work was deleted: back to the last screen that is not about it. */
+    fun leavePiece() {
+        val own = setOf(Routes.PIECE, Routes.WORK, Routes.DESK, Routes.EAR, Routes.CARD, Routes.JOURNAL)
+        while (nav.currentDestination?.route in own) if (!nav.popBackStack()) break
+    }
+    fun desk(id: Long, args: DeskArgs = DeskArgs()) = nav.navigate(Routes.desk(id, args))
+    fun ear(id: Long) = nav.navigate("ear/$id")
+    /** Opens the right place for a step of a thread. */
+    fun step(s: WeaveStep) = if (s.kind == ActivityKind.RECOGNISE) ear(s.pieceId) else desk(s.pieceId, DeskArgs(s.materialId, null, s.bars, s.kind, s.knowledgeId, s.sectionId, s.levelId))
+    fun idea(id: Long) = nav.navigate("idea/$id")
+    /** Today's thread, or one through a chosen work or idea. */
+    fun weave(pieceId: Long? = null, knowledgeId: Long? = null) = nav.navigate("weave?piece=${pieceId ?: -1}&know=${knowledgeId ?: -1}")
+    fun projects() = nav.navigate(Routes.PROJECTS)
+    fun project(id: Long) = nav.navigate("project/$id")
+    fun quests() = nav.navigate(Routes.QUESTS)
+    fun stats() = nav.navigate(Routes.STATS)
+    fun trophies() = nav.navigate(Routes.TROPHIES) { launchSingleTop = true }
     fun editPiece(id: Long?) = nav.navigate(Routes.editor(id))
     fun interleaveSetup() = nav.navigate(Routes.INTERLEAVE_SETUP)
     fun interleaveRun() = nav.navigate(Routes.INTERLEAVE_RUN) {
@@ -228,16 +280,17 @@ fun AppRoot() {
     val nav = rememberNavController()
     val navigator = remember(nav) { Navigator(nav) }
     val container = LocalAppContainer.current
+    container.navigatorForTests = navigator
     val session by container.sessions.active.collectAsStateWithLifecycle()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
     val isTopLevel = TopLevel.entries.any { it.route == route }
     val currentPieceArg = entry?.arguments?.getLong("id")
-    val showSessionBar = session != null && route != Routes.INTERLEAVE_RUN && route != Routes.FLOW &&
+    val showSessionBar = session != null && route != Routes.INTERLEAVE_RUN && route != Routes.FLOW && route != Routes.DESK &&
         !(route == Routes.PIECE && currentPieceArg == session?.currentPieceId)
     // 5.1: an open Rest-Pause sitting keeps a bar of its own everywhere but on its timer.
     val restPause by container.restPause.live.collectAsStateWithLifecycle()
-    val showRestPauseBar = !showSessionBar && restPause?.sitting != null && route != Routes.REST_PAUSE_RUN && route != Routes.REWARD
+    val showRestPauseBar = !showSessionBar && restPause?.sitting != null && route != Routes.REST_PAUSE_RUN && route != Routes.DESK && route != Routes.REWARD
     val openRestPause by container.openRestPause.collectAsStateWithLifecycle()
     LaunchedEffect(openRestPause) {
         if (openRestPause) {
@@ -251,6 +304,7 @@ fun AppRoot() {
     }
 
     GameBackground {
+        hu.voxbenedicta.repertoire.feature.work.IncomingHost(navigator)
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val wide = maxWidth >= 600.dp
             Row(Modifier.fillMaxSize()) {
@@ -271,7 +325,7 @@ fun AppRoot() {
                                             } else if (s.mode == SessionMode.FLOW) {
                                                 navigator.flow(s.currentPieceId, s.focusRange, s.origin)
                                             } else {
-                                                navigator.openPiece(s.currentPieceId)
+                                                navigator.barMap(s.currentPieceId)
                                             }
                                         },
                                         modifier = if (isTopLevel && !wide) Modifier else Modifier.navigationBarsPadding(),
@@ -319,6 +373,41 @@ fun AppRoot() {
                                 navigator = navigator,
                             )
                         }
+                        composable(
+                            Routes.WORK,
+                            arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("side") { type = NavType.StringType; defaultValue = "" }),
+                        ) { e ->
+                            WorkWorldScreen(e.arguments?.getLong("id") ?: 0L, navigator, Perspective.entries.firstOrNull { it.name == e.arguments?.getString("side") })
+                        }
+                        composable(
+                            Routes.DESK,
+                            arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("kind") { type = NavType.StringType; defaultValue = "" }) +
+                                listOf("material", "know", "section", "level").map { n -> navArgument(n) { type = NavType.LongType; defaultValue = -1L } } +
+                                listOf("bar", "from", "to").map { n -> navArgument(n) { type = NavType.IntType; defaultValue = -1 } },
+                        ) { e ->
+                            val a = e.arguments
+                            fun long(n: String) = a?.getLong(n)?.takeIf { it >= 0 }
+                            val from = a?.getInt("from") ?: -1
+                            val to = a?.getInt("to") ?: -1
+                            WorkspaceScreen(
+                                a?.getLong("id") ?: 0L,
+                                DeskArgs(
+                                    long("material"), a?.getInt("bar")?.takeIf { it >= 0 }, if (from >= 0 && to >= from) from..to else null,
+                                    ActivityKind.entries.firstOrNull { it.name == a?.getString("kind") }, long("know"), long("section"), long("level"),
+                                ),
+                                navigator,
+                            )
+                        }
+                        composable(Routes.ATLAS) { AtlasScreen(navigator) }
+                        composable(Routes.JOURNEY) { JourneyScreen(navigator) }
+                        composable(Routes.PROJECTS) { ProjectsScreen(navigator) }
+                        composable(Routes.PROJECT, arguments = listOf(navArgument("id") { type = NavType.LongType })) { e -> ProjectScreen(e.arguments?.getLong("id") ?: 0L, navigator) }
+                        composable(Routes.QUESTS) { QuestsScreen(navigator) }
+                        composable(Routes.IDEA, arguments = listOf(navArgument("id") { type = NavType.LongType })) { e -> IdeaScreen(e.arguments?.getLong("id") ?: 0L, navigator) }
+                        composable(Routes.WEAVE, arguments = listOf("piece", "know").map { n -> navArgument(n) { type = NavType.LongType; defaultValue = -1L } }) { e ->
+                            WeaveScreen(navigator, e.arguments?.getLong("piece")?.takeIf { it >= 0 }, e.arguments?.getLong("know")?.takeIf { it >= 0 })
+                        }
+                        composable(Routes.EAR, arguments = listOf(navArgument("id") { type = NavType.LongType })) { e -> EarTrainingScreen(e.arguments?.getLong("id") ?: 0L, navigator) }
                         composable(
                             Routes.EDITOR,
                             arguments = listOf(navArgument("id") { type = NavType.LongType; defaultValue = -1L }),
@@ -465,7 +554,7 @@ private fun BottomBar(route: String?, navigator: Navigator) {
                     drawRect(Brush.radialGradient(listOf(metal.copy(alpha = 0.14f * c.glow + 0.03f), Color.Transparent), Offset(size.width / 2, 0f), size.width * 0.6f))
                 }
                 .ornateFrame(world, c.isDark, 18.dp, emphasis = 0.9f, ornaments = false)
-                .padding(horizontal = 4.dp, vertical = 6.dp),
+                .padding(horizontal = 10.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceAround,
         ) {
             val labelStyle = sharedLabelStyle(TopLevel.entries.map { stringResource(it.label) })

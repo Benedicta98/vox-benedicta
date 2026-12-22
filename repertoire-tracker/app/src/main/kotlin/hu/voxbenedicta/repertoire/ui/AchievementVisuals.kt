@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.AllInclusive
 import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.Balance
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Celebration
 import androidx.compose.material.icons.rounded.Diamond
@@ -22,7 +24,10 @@ import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Gesture
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Handshake
+import androidx.compose.material.icons.rounded.Hearing
 import androidx.compose.material.icons.rounded.Hub
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.LocalLibrary
@@ -106,6 +111,18 @@ val Achievement.icon: ImageVector
         Achievement.FIRST_CONCERT -> Icons.Rounded.TheaterComedy
         Achievement.CONNECTION -> Icons.Rounded.Groups
         Achievement.LEVEL_10, Achievement.LEVEL_25, Achievement.LEVEL_50 -> RtIcons.Sparkle
+        Achievement.FOUR_VIEWS -> RtIcons.Constellation
+        Achievement.FIRST_LADDER -> Icons.Rounded.Layers
+        Achievement.FIRST_IMPROVISATION -> Icons.Rounded.Air
+        Achievement.FIRST_COMPOSITION -> RtIcons.Quill
+        Achievement.KEEN_EAR -> Icons.Rounded.Hearing
+        Achievement.IDEA_WEAVER -> Icons.Rounded.Hub
+        Achievement.FIRST_PROJECT -> Icons.Rounded.Flag
+        Achievement.WHOLE_MUSICIAN -> RtIcons.Aura
+        Achievement.TRAVELLING_IDEA -> RtIcons.Compass
+        Achievement.LIVING_IDEA -> Icons.Rounded.Spa
+        Achievement.OWN_VOICE -> Icons.Rounded.Mic
+        Achievement.HONEST_MIRROR -> Icons.Rounded.Balance
     }
 
 /** Colour of the achievement's category. */
@@ -116,6 +133,7 @@ fun AchievementCategory.color(c: RtColors): Color = when (this) {
     AchievementCategory.RETURN -> c.stateStable
     AchievementCategory.ARTISTIC -> c.statePerformance
     AchievementCategory.JOURNEY -> c.violet
+    AchievementCategory.MUSICIANSHIP -> c.teal
 }
 
 fun Achievement.color(c: RtColors): Color = category.color(c)
@@ -168,6 +186,7 @@ val AchievementCategory.labelRes: Int
         AchievementCategory.RETURN -> R.string.achcat_return
         AchievementCategory.ARTISTIC -> R.string.achcat_artistic
         AchievementCategory.JOURNEY -> R.string.achcat_journey
+        AchievementCategory.MUSICIANSHIP -> R.string.achcat_musicianship
     }
 
 @get:StringRes
@@ -207,6 +226,18 @@ val Achievement.titleRes: Int
         Achievement.LEVEL_10 -> R.string.ach_level_10
         Achievement.LEVEL_25 -> R.string.ach_level_25
         Achievement.LEVEL_50 -> R.string.ach_level_50
+        Achievement.FOUR_VIEWS -> R.string.ach_four_views
+        Achievement.FIRST_LADDER -> R.string.ach_first_ladder
+        Achievement.FIRST_IMPROVISATION -> R.string.ach_first_improvisation
+        Achievement.FIRST_COMPOSITION -> R.string.ach_first_composition
+        Achievement.KEEN_EAR -> R.string.ach_keen_ear
+        Achievement.IDEA_WEAVER -> R.string.ach_idea_weaver
+        Achievement.FIRST_PROJECT -> R.string.ach_first_project
+        Achievement.WHOLE_MUSICIAN -> R.string.ach_whole_musician
+        Achievement.TRAVELLING_IDEA -> R.string.ach_travelling_idea
+        Achievement.LIVING_IDEA -> R.string.ach_living_idea
+        Achievement.OWN_VOICE -> R.string.ach_own_voice
+        Achievement.HONEST_MIRROR -> R.string.ach_honest_mirror
     }
 
 @Composable
@@ -235,6 +266,17 @@ fun Achievement.description(): String = when (metric) {
     AchievementMetric.OLD_FRIENDS -> stringResource(R.string.ach_desc_old_friend)
     AchievementMetric.PERFORMANCES -> stringResource(R.string.ach_desc_first_concert)
     AchievementMetric.CONNECTIONS -> stringResource(R.string.ach_desc_connection)
+    AchievementMetric.FOUR_VIEW_WORKS -> stringResource(R.string.ach_desc_four_views)
+    AchievementMetric.LADDER_WORKS -> stringResource(R.string.ach_desc_ladder)
+    AchievementMetric.IMPROVISATIONS -> stringResource(R.string.ach_desc_improvisation)
+    AchievementMetric.COMPOSITIONS -> stringResource(R.string.ach_desc_composition)
+    AchievementMetric.TRAVELLING_IDEAS -> stringResource(R.string.ach_desc_travelling)
+    AchievementMetric.CONNECTED_IDEAS -> if (target == 1) stringResource(R.string.ach_desc_living) else stringResource(R.string.ach_desc_weaver, target)
+    AchievementMetric.KEEN_EAR_WORKS -> stringResource(R.string.ach_desc_keen_ear, target)
+    AchievementMetric.PROJECTS_DONE -> stringResource(R.string.ach_desc_project)
+    AchievementMetric.WHOLE_WORKS -> stringResource(R.string.ach_desc_whole)
+    AchievementMetric.OWN_VOICE -> stringResource(R.string.ach_desc_own_voice)
+    AchievementMetric.HONEST_MIRRORS -> stringResource(R.string.ach_desc_honest_mirror)
 }
 
 @get:StringRes
@@ -271,6 +313,16 @@ private fun medallionPath(category: AchievementCategory, center: Offset, r: Floa
         for (i in 0 until 16) {
             val a = -PI / 2 + i * PI / 8
             val rr = if (i % 2 == 0) r else r * 0.78f
+            val p = Offset(center.x + (rr * cos(a)).toFloat(), center.y + (rr * sin(a)).toFloat())
+            if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y)
+        }
+        close()
+    }
+    AchievementCategory.MUSICIANSHIP -> Path().apply {
+        // Four petals: the four perspectives of one work
+        for (i in 0 until 48) {
+            val a = -PI / 2 + i * 2 * PI / 48
+            val rr = r * (0.8f + 0.2f * cos(4 * (a + PI / 2)).toFloat())
             val p = Offset(center.x + (rr * cos(a)).toFloat(), center.y + (rr * sin(a)).toFloat())
             if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y)
         }

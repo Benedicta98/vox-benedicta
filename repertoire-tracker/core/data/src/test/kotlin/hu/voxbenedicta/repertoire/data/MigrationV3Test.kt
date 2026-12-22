@@ -73,7 +73,7 @@ class MigrationV3Test {
             val fb = DiscoveryFeedback(0, "Choral No.3 (Franck, César)", "Franck, César", Era.ROMANTIC, setOf(Genre.CHORALE_FANTASIA), Instrumentation.ORGAN, DiscoveryAction.LIKED, 9, Popularity.KNOWN)
             room.discoveryDao().insert(fb.toEntity())
             assertEquals(fb.copy(id = 1), room.discoveryDao().getAll().single().toDomain())
-            assertEquals(4, room.openHelper.readableDatabase.version) // the whole chain runs to the current version
+            assertEquals(5, room.openHelper.readableDatabase.version) // the whole chain runs to the current version
         } finally {
             room.close()
             context.deleteDatabase(name)

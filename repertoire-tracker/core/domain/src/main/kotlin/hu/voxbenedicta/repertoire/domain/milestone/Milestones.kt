@@ -74,9 +74,21 @@ enum class AchievementMetric {
     PERFORMANCES,
     /** Documented lessons, ensemble playing or audience moments. */
     CONNECTIONS,
+    // ---- 6.0: the whole musician (see IrzFacts) ----
+    FOUR_VIEW_WORKS,
+    LADDER_WORKS,
+    IMPROVISATIONS,
+    COMPOSITIONS,
+    TRAVELLING_IDEAS,
+    CONNECTED_IDEAS,
+    KEEN_EAR_WORKS,
+    PROJECTS_DONE,
+    WHOLE_WORKS,
+    OWN_VOICE,
+    HONEST_MIRRORS,
 }
 
-enum class AchievementCategory { TECHNIQUE, REPERTOIRE, FOCUS, RETURN, ARTISTIC, JOURNEY }
+enum class AchievementCategory { TECHNIQUE, REPERTOIRE, FOCUS, RETURN, ARTISTIC, JOURNEY, MUSICIANSHIP }
 
 /**
  * Achievement Engine 2.0. Every achievement rewards real, documented musical activity —
@@ -134,6 +146,20 @@ enum class Achievement(
     FIRST_PERFORMANCE_PIECE("first_performance_piece", AchievementMetric.PERFORMANCE_PIECES, 1, AchievementCategory.ARTISTIC, Rarity.LEGENDARY),
     FIRST_CONCERT("first_concert", AchievementMetric.PERFORMANCES, 1, AchievementCategory.ARTISTIC, Rarity.EPIC),
     CONNECTION("connection", AchievementMetric.CONNECTIONS, 1, AchievementCategory.ARTISTIC, Rarity.COMMON, hidden = true),
+
+    // The whole musician: understanding, hearing, improvising, composing (6.0)
+    FOUR_VIEWS("four_views", AchievementMetric.FOUR_VIEW_WORKS, 1, AchievementCategory.MUSICIANSHIP, Rarity.RARE),
+    FIRST_LADDER("first_ladder", AchievementMetric.LADDER_WORKS, 1, AchievementCategory.MUSICIANSHIP, Rarity.COMMON),
+    FIRST_IMPROVISATION("first_improvisation", AchievementMetric.IMPROVISATIONS, 1, AchievementCategory.MUSICIANSHIP, Rarity.COMMON),
+    FIRST_COMPOSITION("first_composition", AchievementMetric.COMPOSITIONS, 1, AchievementCategory.MUSICIANSHIP, Rarity.RARE),
+    KEEN_EAR("keen_ear", AchievementMetric.KEEN_EAR_WORKS, 3, AchievementCategory.MUSICIANSHIP, Rarity.EPIC),
+    IDEA_WEAVER("idea_weaver", AchievementMetric.CONNECTED_IDEAS, 5, AchievementCategory.MUSICIANSHIP, Rarity.EPIC),
+    FIRST_PROJECT("first_project", AchievementMetric.PROJECTS_DONE, 1, AchievementCategory.MUSICIANSHIP, Rarity.RARE),
+    WHOLE_MUSICIAN("whole_musician", AchievementMetric.WHOLE_WORKS, 1, AchievementCategory.MUSICIANSHIP, Rarity.MYTHIC),
+    TRAVELLING_IDEA("travelling_idea", AchievementMetric.TRAVELLING_IDEAS, 1, AchievementCategory.MUSICIANSHIP, Rarity.RARE, hidden = true),
+    LIVING_IDEA("living_idea", AchievementMetric.CONNECTED_IDEAS, 1, AchievementCategory.MUSICIANSHIP, Rarity.EPIC, hidden = true),
+    OWN_VOICE("own_voice", AchievementMetric.OWN_VOICE, 1, AchievementCategory.MUSICIANSHIP, Rarity.LEGENDARY, hidden = true),
+    HONEST_MIRROR("honest_mirror", AchievementMetric.HONEST_MIRRORS, 1, AchievementCategory.MUSICIANSHIP, Rarity.RARE, hidden = true),
 
     // The journey (documented-progress levels)
     LEVEL_10("level_10", AchievementMetric.LEVEL, 10, AchievementCategory.JOURNEY, Rarity.RARE),

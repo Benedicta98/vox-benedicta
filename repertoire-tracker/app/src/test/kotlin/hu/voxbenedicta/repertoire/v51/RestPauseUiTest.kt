@@ -336,6 +336,8 @@ class RestPauseUiTest {
         assertEquals((300 + 180 + 120 + 200 + 2 * 360).toLong(), a.today.netSec)
         assertTrue(a.practiceShare!! > 0.8f)
 
+        rule.onNodeWithTag("nav_journey", useUnmergedTree = true).performClick()
+        frames()
         rule.onNodeWithTag("nav_stats", useUnmergedTree = true).performClick()
         frames(1500)
         rule.onNodeWithTag("stats_rest_pause", useUnmergedTree = true).performClick()

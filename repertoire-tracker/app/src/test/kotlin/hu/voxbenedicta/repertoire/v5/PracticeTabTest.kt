@@ -1,12 +1,12 @@
 package hu.voxbenedicta.repertoire.v5
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToKey
-import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.hasTestTag
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -81,10 +81,21 @@ class PracticeTabTest {
 
     @Test fun withTheDemo() = open("demo")
 
+    /** performScrollToNode would wait forever here: its scroll needs the clock that this test holds still. */
+    private fun scrollTo(tag: String) {
+        repeat(20) {
+            val list = rule.onNodeWithTag("practice_list", useUnmergedTree = true).fetchSemanticsNode()
+            val node = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()
+            if (node != null && node.positionInRoot.y + node.size.height < list.boundsInRoot.bottom - 24f) return
+            rule.runOnUiThread { list.config[SemanticsActions.ScrollBy].action!!(0f, list.size.height * 0.4f) }
+            rule.mainClock.advanceTimeBy(700)
+        }
+        error("$tag is not on the practice list")
+    }
+
     private fun startFrom(tag: String, name: String, neverPractised: Boolean = false) {
         open(name, neverPractised = neverPractised)
-        rule.onNodeWithTag("practice_list", useUnmergedTree = true).performScrollToNode(hasTestTag(tag))
-        rule.mainClock.advanceTimeBy(320)
+        scrollTo(tag)
         rule.onNodeWithTag(tag, useUnmergedTree = true).performClick()
         for (i in 1..10) {
             rule.mainClock.advanceTimeBy(320)

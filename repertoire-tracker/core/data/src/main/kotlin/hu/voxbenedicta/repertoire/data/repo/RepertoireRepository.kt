@@ -176,6 +176,7 @@ class RepertoireRepository(
         db.withTransaction {
             val cover = pieceDao.getById(id)?.coverPath
             achievementDao.deleteForPiece(id)
+            db.irzDao().releaseCreationMaterials(id)
             pieceDao.delete(id)
             dropUndo(id)
             cover
@@ -197,7 +198,7 @@ class RepertoireRepository(
             val day = time.dayOf(now).toEpochDay()
             val current = settings.current
             val rules = current.xpRules
-            val xpBefore = rules.totalXp(all) + hu.voxbenedicta.repertoire.data.restpause.RestPauseLedger.total(db, rules)
+            val xpBefore = rules.totalXp(all) + XpLedger.total(db, rules)
             val xpGained = rules.xpFor(change.deltas)
             val levelBefore = LevelSystem.levelFor(xpBefore)
             val levelAfter = LevelSystem.levelFor(xpBefore + xpGained)
@@ -271,7 +272,7 @@ class RepertoireRepository(
             val unlocked = achievementDao.getAll().map { it.key }.toSet()
             val now = time.now()
             val current = settings.current
-            val level = LevelSystem.levelFor(current.xpRules.totalXp(all) + hu.voxbenedicta.repertoire.data.restpause.RestPauseLedger.total(db, current.xpRules)).level
+            val level = LevelSystem.levelFor(current.xpRules.totalXp(all) + XpLedger.total(db, current.xpRules)).level
             val missing = ArrayList<AchievementEntity>()
             for (p in all) {
                 for (t in PieceMilestones.reached(p.stats)) {
@@ -279,7 +280,7 @@ class RepertoireRepository(
                     if (key !in unlocked) missing += AchievementEntity(key, p.completedAt ?: p.lastPracticedAt ?: now, null, p.id)
                 }
             }
-            for (a in achievementService.newlySatisfied(all, level, unlocked, current.bridgingEnabled, now)) {
+            for (a in achievementService.newlySatisfied(all, level, unlocked, current.bridgingEnabled, now, irz = true)) {
                 missing += AchievementEntity(a.storageKey, now, null, null)
             }
             if (missing.isNotEmpty()) achievementDao.insertAll(missing)
