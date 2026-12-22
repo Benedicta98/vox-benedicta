@@ -6,14 +6,19 @@ import hu.voxbenedicta.irz.Db
 import hu.voxbenedicta.irz.ErrorDto
 import hu.voxbenedicta.irz.ai.AiGateway
 import hu.voxbenedicta.irz.ai.ThreadDrafts
+import hu.voxbenedicta.irz.files.Backup
+import hu.voxbenedicta.irz.files.BlobStore
 import hu.voxbenedicta.irz.files.DiskBlobs
 import hu.voxbenedicta.irz.files.Materials
+import hu.voxbenedicta.irz.files.SiteBlobs
+import hu.voxbenedicta.irz.files.SiteStore
 import hu.voxbenedicta.irz.learn.Imports
 import hu.voxbenedicta.irz.learn.Learning
 import hu.voxbenedicta.irz.learn.Talk
 import hu.voxbenedicta.irz.people.Accounts
 import hu.voxbenedicta.irz.people.Actor
 import hu.voxbenedicta.irz.people.Privacy
+import hu.voxbenedicta.irz.people.Tokens
 import io.ktor.http.ContentType
 import io.ktor.http.Cookie
 import io.ktor.http.CookieEncoding
@@ -50,7 +55,9 @@ import org.slf4j.LoggerFactory
 /** Everything the routes need, wired once. */
 class Services(val config: Config, val db: Db) {
     val accounts = Accounts(db, config)
-    val blobs = DiskBlobs(config.dataDir.resolve("files"))
+    private val store = config.storeUrl.takeIf { it.isNotEmpty() }?.let { SiteStore(it, config.linkKey) }
+    val blobs: BlobStore = config.dataDir.resolve("files").let { d -> store?.let { SiteBlobs(it, d) } ?: DiskBlobs(d) }
+    val backup = store?.let { Backup(config, it) }
     val learning = Learning(db)
     val materials = Materials(db, learning, blobs, config)
     val talk = Talk(db, learning, materials)
@@ -74,7 +81,7 @@ fun ApplicationCall.id(name: String = "id"): Long = parameters[name]?.toLongOrNu
 fun ApplicationCall.device(): String = request.header(HttpHeaders.UserAgent).orEmpty()
 
 fun ApplicationCall.ip(config: Config): String =
-    (if (config.trustProxy) request.header("X-Forwarded-For")?.split(',')?.last()?.trim() else null) ?: request.origin.remoteHost
+    (if (config.linkKey.isNotEmpty()) request.header("X-IRZ-Client")?.take(64) else if (config.trustProxy) request.header("X-Forwarded-For")?.split(',')?.last()?.trim() else null) ?: request.origin.remoteHost
 
 /** __Host- ties the cookie to this very host; browsers accept that name only over https. */
 class SessionCookie(private val config: Config) {
@@ -117,6 +124,8 @@ fun Application.irz(s: Services) {
     }
     intercept(ApplicationCallPipeline.Plugins) {
         val path = call.request.path()
+        // As a part of the website the server answers the website alone; hosts ask for /api/health to see it is up.
+        if (s.config.linkKey.isNotEmpty() && path != "/api/health" && !Tokens.same(call.request.header("X-IRZ-Link").orEmpty(), s.config.linkKey)) throw ApiError(HttpStatusCode.NotFound, "not_found")
         if (!path.startsWith("/api/")) return@intercept
         if (call.request.httpMethod !in SAFE) {
             // A form on another site can send neither this header nor a matching Origin.

@@ -23,6 +23,13 @@ data class Config(
     /** Shown in the privacy notice. */
     val controllerName: String = "",
     val controllerContact: String = "",
+    /** Shared with the website when the app is a part of it. Then nobody else gets an answer, whatever they find out about this server's address. */
+    val linkKey: String = "",
+    /** The website's storage, for hosts whose disk does not last. Empty: files stay on this disk. */
+    val storeUrl: String = "",
+    /** Days a daily copy of the database is kept in that storage. */
+    val backupKeep: Int = 14,
+    val dbPool: Int = 10,
     val ai: AiConfig = AiConfig(),
 ) {
     val secure: Boolean get() = publicUrl.startsWith("https://")
@@ -42,6 +49,7 @@ data class Config(
                 setupCode = s("IRZ_SETUP_CODE") ?: "",
                 maxUploadBytes = mb("IRZ_MAX_UPLOAD_MB", 80), learnerQuotaBytes = mb("IRZ_LEARNER_QUOTA_MB", 2048),
                 controllerName = s("IRZ_CONTROLLER_NAME") ?: "", controllerContact = s("IRZ_CONTROLLER_CONTACT") ?: "",
+                linkKey = s("IRZ_LINK_KEY") ?: "", storeUrl = (s("IRZ_STORE_URL") ?: "").trimEnd('/'), backupKeep = s("IRZ_BACKUP_KEEP")?.toIntOrNull() ?: 14, dbPool = s("IRZ_DB_POOL")?.toIntOrNull() ?: 10,
                 ai = AiConfig(
                     provider = s("IRZ_AI_PROVIDER") ?: "", url = s("IRZ_AI_URL") ?: "", key = s("IRZ_AI_KEY") ?: "", model = s("IRZ_AI_MODEL") ?: "",
                     dailyPerUser = s("IRZ_AI_DAILY_PER_USER")?.toIntOrNull() ?: 20,

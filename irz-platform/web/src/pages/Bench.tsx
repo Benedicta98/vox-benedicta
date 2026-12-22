@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ApiError, get, newKey, post, query, upload } from '../api';
+import { ApiError, fileUrl, get, newKey, post, query, upload } from '../api';
 import { useT } from '../i18n';
 import { clock, useRecorder } from '../recorder';
 import { back, go, usePlace } from '../route';
@@ -81,7 +81,7 @@ function TeacherSide({ who, work, world, place, step, level }: { who: Who; work:
 
 function References({ world, work }: { world: World; work: Work | null }) {
   const t = useT(), list = world.materials.filter(m => work && m.workId === work.id && m.format === 'AUDIO' && m.role === 'REFERENCE_RECORDING');
-  return list.length > 0 && <div className="stack s"><h3 className="small strong">{t.role.REFERENCE_RECORDING}</h3>{list.map(m => <div key={m.id}><span className="small soft">{m.title}</span><audio controls preload="none" src={`/api/materials/${m.id}/file`} style={{ width: '100%', height: 40 }} /></div>)}</div>;
+  return list.length > 0 && <div className="stack s"><h3 className="small strong">{t.role.REFERENCE_RECORDING}</h3>{list.map(m => <div key={m.id}><span className="small soft">{m.title}</span><audio controls preload="none" src={fileUrl(`/materials/${m.id}/file`)} style={{ width: '100%', height: 40 }} /></div>)}</div>;
 }
 
 // ---------------------------------------------------------------- the learner's side

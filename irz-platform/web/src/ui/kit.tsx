@@ -1,7 +1,7 @@
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ApiError } from '../api';
 import { problem, useT } from '../i18n';
-import { Signal, useSignal } from '../store';
+import { Signal, useSignal, waking } from '../store';
 import type { Perspective, Work } from '../types';
 import { PERSPECTIVES } from '../types';
 import { Icon } from './Icon';
@@ -50,7 +50,13 @@ export function useLoad<T>(load: (signal: AbortSignal) => Promise<T>, key: strin
 
 // ---------------------------------------------------------------- small parts
 
-export const Busy = () => { const t = useT(); return <div className="busy" role="status"><span className="spin"><Rosette lights={[.9, .9, .9, .9]} size={46} /></span><span className="sr">{t.g.loading}</span></div>; };
+/** [patient]: the very first request, which may have to wake a sleeping server; says so once it takes long. */
+export function Busy({ patient }: { patient?: boolean }) {
+  const t = useT(), up = useSignal(waking), [long, setLong] = useState(false);
+  useEffect(() => { if (!patient) return; const f = setTimeout(() => setLong(true), 3500); return () => clearTimeout(f); }, [patient]);
+  const say = up || long;
+  return <div className="busy" role="status"><span className="spin"><Rosette lights={[.9, .9, .9, .9]} size={46} /></span>{say ? <p className="soft">{t.net.waking}</p> : <span className="sr">{t.g.loading}</span>}</div>;
+}
 export function Trouble({ error, again }: { error: ApiError; again?: () => void }) {
   const t = useT();
   return <div className="empty"><p>{problem(t, error)}</p>{again && <button className="btn" onClick={again}>{t.g.retry}</button>}</div>;

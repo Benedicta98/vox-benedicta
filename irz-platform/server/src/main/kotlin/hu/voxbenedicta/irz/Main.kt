@@ -1,5 +1,7 @@
 package hu.voxbenedicta.irz
 
+import hu.voxbenedicta.irz.files.Backup
+import hu.voxbenedicta.irz.files.SiteStore
 import hu.voxbenedicta.irz.http.Services
 import hu.voxbenedicta.irz.http.irz
 import io.ktor.server.cio.CIO
@@ -17,7 +19,7 @@ import kotlin.system.exitProcess
 
 private val log = LoggerFactory.getLogger("irz")
 
-/** serve (default) · reset-link <email> · demo · health */
+/** serve (default) · reset-link <email> · backups · restore <name> · demo · health */
 fun main(args: Array<String>) {
     val config = Config.fromEnv()
     when (val what = args.firstOrNull() ?: "serve") {
@@ -27,18 +29,25 @@ fun main(args: Array<String>) {
             val id = s.accounts.userIdByEmail(args.getOrNull(1).orEmpty()) ?: run { println("No such address."); exitProcess(1) }
             println(s.accounts.resetLink(null, id))
         }
+        "backups" -> stored(config).list().forEach(::println)
+        "restore" -> { val name = args.getOrNull(1) ?: run { println("Which one? See: irz backups"); exitProcess(1) }; stored(config).restore(name); println("Done: $name is back.") }
         "demo" -> open(config).use { Demo(Services(config, it)).fill().forEach(::println) }
         "health" -> {
             val r = runCatching { HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI("http://127.0.0.1:${config.port}/api/health")).build(), HttpResponse.BodyHandlers.discarding()).statusCode() }.getOrDefault(0)
             exitProcess(if (r == 200) 0 else 1)
         }
-        else -> { println("Unknown command: $what (serve, reset-link <email>, demo, health)"); exitProcess(2) }
+        else -> { println("Unknown command: $what (serve, reset-link <email>, backups, restore <name>, demo, health)"); exitProcess(2) }
     }
+}
+
+private fun stored(config: Config): Backup {
+    require(config.storeUrl.isNotEmpty() && config.linkKey.isNotEmpty()) { "IRZ_STORE_URL and IRZ_LINK_KEY are missing" }
+    return Backup(config, SiteStore(config.storeUrl, config.linkKey))
 }
 
 private fun open(config: Config): Db {
     require(config.dbUrl.isNotEmpty()) { "IRZ_DB_URL is missing" }
-    return Db.connect(config.dbUrl, config.dbUser, config.dbPassword).also { it.migrate() }
+    return Db.connect(config.dbUrl, config.dbUser, config.dbPassword, config.dbPool).also { it.migrate() }
 }
 
 fun serve(config: Config, db: Db): EmbeddedServer<CIOApplicationEngine, CIOApplicationEngine.Configuration> {
@@ -54,7 +63,7 @@ fun serve(config: Config, db: Db): EmbeddedServer<CIOApplicationEngine, CIOAppli
 internal fun upkeep(s: Services) {
     s.materials.sweep()
     val old = System.currentTimeMillis() - 86_400_000L
-    s.materials.incoming.toFile().listFiles()?.filter { it.isFile && it.lastModified() < old }?.forEach { it.delete() }
+    s.blobs.incoming.toFile().listFiles()?.filter { it.isFile && it.lastModified() < old }?.forEach { it.delete() }
     s.db.system {
         run("delete from sessions where expires_at < now()")
         run("delete from throttle where window_start < now() - interval '1 day'")
@@ -62,4 +71,5 @@ internal fun upkeep(s: Services) {
         run("delete from audit_log where at < now() - interval '1 year'")
         run("delete from ai_usage where at < now() - interval '1 year'")
     }
+    s.backup?.daily()
 }

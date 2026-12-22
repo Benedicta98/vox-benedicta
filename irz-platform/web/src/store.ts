@@ -1,6 +1,6 @@
 import { createStore, delMany, entries, get as load, set as save, setMany } from 'idb-keyval';
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
-import { ApiError, get, put, whenSignedOut } from './api';
+import { ApiError, get, put, whenSignedOut, whenWaking } from './api';
 import type { EntryIn, Pulse, Session, Today, World } from './types';
 
 /** A value the whole app can watch. */
@@ -22,6 +22,9 @@ export const session = new Signal<Session | null>(null);
 export const pulse = new Signal<Pulse>({ unread: 0, questions: 0, latest: 0 });
 export const online = new Signal(true);
 export const waiting = new Signal<EntryIn[]>([]);
+/** The server was asleep and is on its way. */
+export const waking = new Signal(false);
+whenWaking(w => waking.set(w));
 
 export async function refreshSession(): Promise<Session> {
   try {

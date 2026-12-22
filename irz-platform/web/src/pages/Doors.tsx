@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { ApiError, post } from '../api';
 import { doorLocale, keepLocale, type Locale, problem, useLocale, useT } from '../i18n';
-import { A, back, go } from '../route';
+import { A, back, go, ROOT, SITE } from '../route';
 import { forget, refreshSession } from '../store';
 import type { Session } from '../types';
 import { Busy, Check, Field, useAct } from '../ui/kit';
@@ -61,7 +61,8 @@ export function Login() {
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn main wide" disabled={busy}>{t.door.signIn}</button>
         <p className="small soft">{t.door.noPublic} {t.door.forgot}</p>
-        <p className="small"><A href="/adatvedelem" className="linkish">{t.door.privacy}</A></p>
+        <p className="small row wrap" style={{ gap: '6px 18px' }}><A href="/csatlakozas" className="linkish">{t.door.activate}</A><A href="/adatvedelem" className="linkish">{t.door.privacy}</A></p>
+        <Outside />
       </form>
     </Door>
   );
@@ -71,18 +72,44 @@ function Consent({ value, onChange }: { value: boolean; onChange: (v: boolean) =
   const t = useT();
   return <Check value={value} onChange={onChange} label={t.door.consent} hint={t.door.consentAge} />;
 }
-const PrivacyLink = () => { const t = useT(); return <p className="small"><a href="/adatvedelem" target="_blank" className="linkish">{t.door.privacy}</a></p>; };
+const PrivacyLink = () => { const t = useT(); return <p className="small"><a href={ROOT + '/adatvedelem'} target="_blank" className="linkish">{t.door.privacy}</a></p>; };
+
+/** The secret from a whole link or from its end alone. */
+const tokenIn = (text: string) => text.trim().split('#').pop()!.trim();
+
+/** For those who come from the website and have the link, not the page it opens. */
+function Activate() {
+  const t = useT(), [link, setLink] = useState('');
+  return (
+    <Door>
+      <form onSubmit={e => { e.preventDefault(); location.hash = tokenIn(link); location.reload(); }}>
+        <h1 className="title">{t.door.activateTitle}</h1><p>{t.door.activateText}</p>
+        <Field label={t.door.activateLink}><input required autoComplete="off" spellCheck={false} maxLength={400} value={link} onChange={e => setLink(e.target.value)} /></Field>
+        <button className="btn main wide">{t.g.next}</button>
+        <Outside />
+        <p className="small"><A href="/" className="linkish">{t.door.signIn}</A></p>
+      </form>
+    </Door>
+  );
+}
+
+/** Ways back to the website, when there is one around the app. */
+function Outside() {
+  const t = useT(), l = useLocale();
+  return SITE ? <p className="small row wrap" style={{ gap: '6px 18px' }}><a className="linkish" href={`${SITE}${l}/education/apply/`}>{t.door.apply}</a><a className="linkish" href={`${SITE}${l}/education/`}>{t.door.site}</a></p> : null;
+}
 
 interface Look { kind: string; name: string; email: string; teacher: string }
 /** The single-use link. Its secret stands behind the #, so it never reaches a server's log. */
 export function Join({ session }: { session: Session }) {
-  const t = useT(), l = useLocale(), [token] = useState(() => location.hash.slice(1));
+  const t = useT(), l = useLocale(), [token] = useState(() => tokenIn(location.hash));
   const [look, setLook] = useState<Look | null>(null), [dead, setDead] = useState<string | null>(null);
   const [name, setName] = useState(''), [email, setEmail] = useState(''), [password, setPassword] = useState(''), [consent, setConsent] = useState(false), [busy, run, error] = useAct();
   useEffect(() => {
-    post<Look>('/invite/look', { token }).then(k => { setLook(k); setName(k.name); setEmail(k.email); }, e => setDead(e instanceof ApiError ? problem(t, e) : t.err.unknown));
+    if (token) post<Look>('/invite/look', { token }).then(k => { setLook(k); setName(k.name); setEmail(k.email); }, e => setDead(e instanceof ApiError ? problem(t, e) : t.err.unknown));
   }, [token]); // eslint-disable-line
-  if (dead) return <Door><h1 className="title">{t.door.deadTitle}</h1><p>{dead}</p><A href="/" className="btn main" onClick={() => history.replaceState(null, '', '/')}>{t.g.next}</A></Door>;
+  if (!token) return <Activate />;
+  if (dead) return <Door><h1 className="title">{t.door.deadTitle}</h1><p>{dead}</p><A href="/" className="btn main">{t.g.next}</A></Door>;
   if (!look) return <Door><Busy /></Door>;
   const reset = look.kind === 'RESET';
   return (

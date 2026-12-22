@@ -10,13 +10,15 @@ import java.security.MessageDigest
 import java.util.UUID
 import kotlin.io.path.exists
 
-/** Where files live. A disk today; an S3-like store can take its place without anything else changing. */
+/** Where files live: a disk ([DiskBlobs]) or the website's storage ([SiteBlobs]). Nothing else knows the difference. */
 interface BlobStore {
     fun put(id: UUID, from: Path)
     fun path(id: UUID): Path
     fun delete(id: UUID)
     fun has(id: UUID): Boolean
     fun ids(): Sequence<UUID>
+    /** Uploads land next to the store, so moving them in is atomic. */
+    val incoming: Path
 }
 
 class DiskBlobs(private val root: Path) : BlobStore {
@@ -32,8 +34,7 @@ class DiskBlobs(private val root: Path) : BlobStore {
     override fun delete(id: UUID) { Files.deleteIfExists(path(id)) }
     override fun ids(): Sequence<UUID> = Files.walk(root, 2).use { s -> s.filter { Files.isRegularFile(it) }.toList() }.asSequence().mapNotNull { runCatching { UUID.fromString(it.fileName.toString()) }.getOrNull() }
 
-    /** Uploads land next to the store, so moving them in is atomic. */
-    val incoming: Path = Files.createDirectories(root.resolveSibling("incoming"))
+    override val incoming: Path = Files.createDirectories(root.resolveSibling("incoming"))
 }
 
 /** What a file really is, by its content. The name only decides between formats that look alike. */

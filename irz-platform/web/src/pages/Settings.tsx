@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { savePrefs } from '../App';
-import { del, get, patch, post, query, upload } from '../api';
+import { del, fileUrl, get, patch, post, query, upload } from '../api';
 import { moment, useLocale, useT } from '../i18n';
 import { apple, install, installed } from '../pwa';
 import { A, go } from '../route';
@@ -48,7 +48,7 @@ export function Settings({ user }: { user: User }) {
         </section>
         <section className="sheet stack"><h2 className="head">{t.set.data}</h2>
           <Import />
-          <div className="stack s"><a className="btn" style={{ justifySelf: 'start' }} href="/api/me/export" download>{t.set.export}</a><p className="small soft">{t.set.exportHint}</p></div>
+          <div className="stack s"><a className="btn" style={{ justifySelf: 'start' }} href={fileUrl('/me/export')} download>{t.set.export}</a><p className="small soft">{t.set.exportHint}</p></div>
           <p className="small"><A href="/adatvedelem" className="linkish">{t.set.privacy}</A></p>
           <button className="btn bad" style={{ justifySelf: 'start' }} onClick={() => setDialog('erase')}>{t.set.erase}</button>
         </section>

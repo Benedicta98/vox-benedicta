@@ -109,6 +109,8 @@ class Db(private val source: DataSource) : AutoCloseable {
             stepDown = maybe("select rolsuper or rolbypassrls as free from pg_roles where rolname = current_user") { it.bool("free") } ?: false
             if (stepDown) c.createStatement().use { st ->
                 if (!exists("select 1 from pg_roles where rolname = 'irz_app'")) st.execute("create role irz_app nologin")
+                // A hosted database's owner may create a role, yet has to allow itself to step into it.
+                if (!exists("select 1 from pg_roles where rolname = current_user and rolsuper") && !exists("select pg_has_role(current_user, 'irz_app', 'set') as may where pg_has_role(current_user, 'irz_app', 'set')")) st.execute("grant irz_app to current_user with inherit false, set true")
                 st.execute("grant usage on schema public to irz_app")
                 st.execute("grant select, insert, update, delete on all tables in schema public to irz_app")
                 st.execute("grant usage, select on all sequences in schema public to irz_app")
@@ -140,6 +142,9 @@ class Db(private val source: DataSource) : AutoCloseable {
                 username = user
                 this.password = password
                 maximumPoolSize = pool
+                // None are held open without need: a hosted database may go to sleep when nobody is here.
+                minimumIdle = 0
+                idleTimeout = 120_000
                 isAutoCommit = false
                 connectionTimeout = 10_000
                 initializationFailTimeout = 60_000

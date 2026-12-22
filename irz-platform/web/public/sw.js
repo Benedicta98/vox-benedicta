@@ -5,6 +5,8 @@ const VERSION = '__VERSION__';
 const FILES = ['__FILES__'];
 const SHELL = 'irz-shell-' + VERSION;
 const KEPT = 'irz-files';
+/** The app's own folder; the website around it is none of this worker's business. */
+const BASE = new URL(self.registration.scope).pathname;
 
 self.addEventListener('install', e => e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))));
 self.addEventListener('activate', e => e.waitUntil((async () => {
@@ -15,16 +17,17 @@ self.addEventListener('message', e => { if (e.data === 'now') self.skipWaiting()
 
 self.addEventListener('fetch', e => {
   const { request } = e, url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== location.origin) return;
-  if (/^\/api\/materials\/\d+\/(file|xml|play)$/.test(url.pathname)) { if (!request.headers.has('range')) e.respondWith(material(request)); return; }
-  if (url.pathname.startsWith('/api/')) return;
+  if (request.method !== 'GET' || url.origin !== location.origin || !url.pathname.startsWith(BASE)) return;
+  const path = url.pathname.slice(BASE.length);
+  if (/^api\/materials\/\d+\/(file|xml|play)$/.test(path)) { if (!request.headers.has('range')) e.respondWith(material(request)); return; }
+  if (path.startsWith('api/')) return;
   e.respondWith((async () => {
     const shell = await caches.open(SHELL);
-    if (request.mode === 'navigate') return (await shell.match('/')) ?? fetch(request);
+    if (request.mode === 'navigate') return (await shell.match(BASE)) ?? fetch(request);
     const kept = await shell.match(request, { ignoreSearch: true });
     if (kept) return kept;
     const r = await fetch(request);
-    if (r.ok && url.pathname.startsWith('/pdf/')) await shell.put(request, r.clone()).catch(() => {});
+    if (r.ok && path.startsWith('pdf/')) await shell.put(request, r.clone()).catch(() => {});
     return r;
   })());
 });

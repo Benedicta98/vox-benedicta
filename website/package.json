@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "format": "prettier --write \"src/**/*.{js,jsx,css,json}\" \"functions/**/*.js\""
+    "portal": "node scripts/portal.mjs",
+    "preview": "wrangler pages dev out --port 8788",
+    "format": "prettier --write \"src/**/*.{js,jsx,css,json}\" \"functions/**/*.js\" \"server/**/*.js\" \"scripts/**/*.mjs\""
   },
   "dependencies": {
     "lucide-react": "1.95.0",
@@ -15,7 +17,11 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "prettier": "3.9.8"
+    "prettier": "3.9.8",
+    "wrangler": "^4.177.0"
   },
-  "prettier": { "printWidth": 150, "singleQuote": true }
+  "prettier": {
+    "printWidth": 150,
+    "singleQuote": true
+  }
 }

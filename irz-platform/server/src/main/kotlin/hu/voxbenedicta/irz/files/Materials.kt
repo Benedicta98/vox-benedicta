@@ -35,7 +35,10 @@ import java.nio.file.Path
 import java.util.UUID
 
 /** A file on its way out: only made for someone who may have it. */
-class Served(val path: Path, val mime: String, val name: String, val keepable: Boolean)
+class Served(private val find: () -> Path, val mime: String, val name: String, val keepable: Boolean) {
+    /** Asked for after the database is done: the file may have to come from afar. */
+    val path: Path by lazy(find)
+}
 
 /** One note to sound: start and length in milliseconds, pitch, the part it belongs to. */
 @Serializable data class NoteDto(val t: Int, val d: Int, val m: Int, val p: Int)
@@ -44,7 +47,7 @@ class Served(val path: Path, val mime: String, val name: String, val keepable: B
 @Serializable data class EarQuestionDto(val kind: String, val startBar: Int, val options: List<EarOptionDto>, val answer: Int, val notes: List<NoteDto>)
 @Serializable data class EarDto(val kinds: List<String>, val questions: List<EarQuestionDto>)
 
-class Materials(private val db: Db, private val learning: Learning, private val blobs: DiskBlobs, private val config: Config) {
+class Materials(private val db: Db, private val learning: Learning, private val blobs: BlobStore, private val config: Config) {
     val incoming: Path get() = blobs.incoming
 
     /**
@@ -145,12 +148,14 @@ class Materials(private val db: Db, private val learning: Learning, private val 
         gone.forEach { blobs.delete(it) }
     }
 
+    private fun served(id: UUID, mime: String, name: String, keepable: Boolean) = Served({ blobs.path(id) }, mime, name, keepable)
+
     fun serve(me: Actor, id: Long): Served = db.asUser(me.id) {
-        maybe("select f.id, f.mime, f.original_name, m.keepable from materials m join files f on f.id = m.file_id where m.id = ?", id) { Served(blobs.path(it.uuidOrNull("id")!!), it.str("mime"), it.str("original_name"), it.bool("keepable")) }
+        maybe("select f.id, f.mime, f.original_name, m.keepable from materials m join files f on f.id = m.file_id where m.id = ?", id) { served(it.uuidOrNull("id")!!, it.str("mime"), it.str("original_name"), it.bool("keepable")) }
     } ?: notFound()
 
     fun serveMessage(me: Actor, messageId: Long): Served = db.asUser(me.id) {
-        maybe("select f.id, f.mime, f.original_name from messages m join files f on f.id = m.file_id where m.id = ?", messageId) { Served(blobs.path(it.uuidOrNull("id")!!), it.str("mime"), it.str("original_name"), false) }
+        maybe("select f.id, f.mime, f.original_name from messages m join files f on f.id = m.file_id where m.id = ?", messageId) { served(it.uuidOrNull("id")!!, it.str("mime"), it.str("original_name"), false) }
     } ?: notFound()
 
     // ---- anchors: which bar is where in a PDF or a recording ----

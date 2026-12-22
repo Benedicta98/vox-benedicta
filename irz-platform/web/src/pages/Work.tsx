@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { del, get, patch, post, query, upload } from '../api';
+import { del, fileUrl, get, patch, post, query, upload } from '../api';
 import { useT } from '../i18n';
 import { A, back, go, usePlace } from '../route';
 import { useWorld } from '../store';
@@ -166,7 +166,7 @@ function Ideas({ world, work, who, teacher, refresh, open }: Ctx) {
 
 function Creations({ world, work, open, refresh }: Ctx) {
   const t = useT(), list = world.creations.filter(c => c.workId === work.id), [busy, run] = useAct();
-  return <section className="stack s"><Head title={t.work.creations} add={t.g.add} onAdd={() => open('creation')} />{list.length > 0 && <ul className="list">{list.map(c => { const m = world.materials.find(x => x.id === c.materialId); return <li key={c.id} className="row" style={{ padding: '10px 0' }}><div className="grow"><span className="work-name">{c.title}</span><span className="small soft" style={{ display: 'block' }}>{t.creation[c.kind]}</span>{c.note && <p className="small">{c.note}</p>}{m?.format === 'AUDIO' && <audio controls preload="none" src={`/api/materials/${m.id}/file`} style={{ width: '100%', height: 38, marginTop: 6 }} />}</div><button className="ib" disabled={busy} aria-label={`${t.g.remove}: ${c.title}`} onClick={() => run(async () => { await del(`/creations/${c.id}`); await refresh(); })}><Icon name="trash" size={18} /></button></li>; })}</ul>}</section>;
+  return <section className="stack s"><Head title={t.work.creations} add={t.g.add} onAdd={() => open('creation')} />{list.length > 0 && <ul className="list">{list.map(c => { const m = world.materials.find(x => x.id === c.materialId); return <li key={c.id} className="row" style={{ padding: '10px 0' }}><div className="grow"><span className="work-name">{c.title}</span><span className="small soft" style={{ display: 'block' }}>{t.creation[c.kind]}</span>{c.note && <p className="small">{c.note}</p>}{m?.format === 'AUDIO' && <audio controls preload="none" src={fileUrl(`/materials/${m.id}/file`)} style={{ width: '100%', height: 38, marginTop: 6 }} />}</div><button className="ib" disabled={busy} aria-label={`${t.g.remove}: ${c.title}`} onClick={() => run(async () => { await del(`/creations/${c.id}`); await refresh(); })}><Icon name="trash" size={18} /></button></li>; })}</ul>}</section>;
 }
 
 function History({ who, work, world, teacher }: Ctx) {

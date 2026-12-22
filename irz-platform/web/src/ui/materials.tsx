@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react';
-import { del, query } from '../api';
+import { del, fileUrl, query } from '../api';
 import { useT } from '../i18n';
 import { A } from '../route';
 import { session, useSignal } from '../store';
@@ -15,7 +15,7 @@ const ICON: Record<string, string> = { AUDIO: 'play', VIDEO: 'play', IMAGE: 'fil
 /** One score, recording or text; opens where it belongs. */
 export function MaterialRow({ m, world, who, place, refresh }: { m: Material; world: World; who: Who; place: Place | null; refresh: () => Promise<unknown> }) {
   const t = useT(), me = useSignal(session)!.user!, [open, setOpen] = useState(false), [edit, setEdit] = useState(false), [gone, setGone] = useState(false);
-  const level = world.levels.find(l => l.id === m.levelId), mine = m.createdBy === me.id || me.role === 'TEACHER', file = `/api/materials/${m.id}/file`;
+  const level = world.levels.find(l => l.id === m.levelId), mine = m.createdBy === me.id || me.role === 'TEACHER', file = fileUrl(`/materials/${m.id}/file`);
   const about = [t.role[m.role], level?.name, m.format !== 'TEXT' && m.format !== 'LINK' && m.format, m.size > 0 && mb(m.size), m.private && t.journal.private].filter(Boolean).join(' · ');
   const body: ReactNode = <><Icon name={ICON[m.format] ?? 'score'} /><span className="grow"><span className="strong" style={{ display: 'block' }}>{m.title}</span><span className="small soft">{about}</span>{m.note && <span className="small" style={{ display: 'block' }}>{m.note}</span>}</span></>;
   return (

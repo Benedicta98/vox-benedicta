@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { del, get, post, put, query } from '../api';
+import { del, fileUrl, get, patch, post, put, query } from '../api';
 import { dayName } from '../App';
 import { date, dayOf, moment, useLocale, useT, when } from '../i18n';
 import { A, go, usePlace } from '../route';
@@ -12,6 +12,7 @@ import { HandForm } from '../ui/hand';
 import { Icon } from '../ui/Icon';
 import { Busy, copy, Dialog, Empty, Field, LightsText, Sure, Tabs, Trouble, useAct, useLoad, WorkName } from '../ui/kit';
 import { Rosette } from '../ui/Rosette';
+import { type Application, Applications, Newcomers, useApplications } from './Applications';
 import { JournalList } from './Journal';
 import { ProfileForm } from './Settings';
 import { Conversation } from './Talk';
@@ -35,6 +36,7 @@ function Overview() {
   return (
     <main>
       <div className="pagehead"><div><p className="soft">{dayName(l)}</p><h1 className="title">{t.desk.title}</h1></div><button className="btn" onClick={() => setInvite(true)}><Icon name="plus" size={18} />{t.desk.invite}</button></div>
+      <Newcomers />
       {data.students.length === 0 ? <Empty title={t.desk.noStudents} lights={[.8, .4, .5, .7]}><p>{t.desk.noStudentsText}</p><button className="btn main" onClick={() => setInvite(true)}>{t.desk.invite}</button></Empty> : (
         <div className="cols">
           <div className="stack l">
@@ -53,7 +55,7 @@ function Question({ q, name }: { q: Message; name: string }) {
   return (
     <article className="sheet stack s"><div className="row wrap base"><strong className="grow">{name}</strong><span className="small soft">{moment(l, t, q.createdAt)}</span></div>
       {q.workTitle && <p className="small soft">{q.workTitle}{q.startBar !== null && `, ${placeText(t, q.startBar, q.endBar)}`}{q.stepTitle && ` (${q.stepTitle})`}</p>}
-      {q.body && <p className="prose">{q.body}</p>}{q.hasAudio && <audio controls preload="none" src={`/api/messages/${q.id}/audio`} style={{ width: '100%', height: 40 }} />}
+      {q.body && <p className="prose">{q.body}</p>}{q.hasAudio && <audio controls preload="none" src={fileUrl(`/messages/${q.id}/audio`)} style={{ width: '100%', height: 40 }} />}
       <A className="btn s" style={{ justifySelf: 'start' }} href={`/tanitvany/${q.learnerId}?ful=talk&valasz=${q.id}`}>{t.talk.reply}</A>
     </article>
   );
@@ -77,7 +79,7 @@ function NewsList({ news }: { news: News[] }) {
       <li key={i}>
         <div className="row small" style={{ paddingTop: 12 }}><A className="linkish" href={`/tanitvany/${n.learnerId}`}>{n.learnerName}</A>{n.isNew && <strong style={{ color: 'var(--improvise-ink)' }}>{t.desk.isNew}</strong>}</div>
         {n.entry && <EntryRow entry={n.entry} world={null} own={false} workBase={`/tanitvany/${n.learnerId}/mu`} onAnswer={() => go(`/tanitvany/${n.learnerId}` + query({ ful: 'talk', journal: n.entry!.id, work: n.entry!.workId, from: n.entry!.startBar, to: n.entry!.endBar }))} />}
-        {n.material && <div className="stack s" style={{ padding: '10px 0 14px' }}><span><strong>{n.material.title}</strong> <span className="small soft">{t.role[n.material.role]}, {moment(l, t, n.at)}</span></span>{n.material.format === 'AUDIO' && <audio controls preload="none" src={`/api/materials/${n.material.id}/file`} style={{ width: '100%', height: 40 }} />}<A className="linkish small" style={{ justifySelf: 'start' }} href={`/tanitvany/${n.learnerId}` + query({ ful: 'talk', material: n.material.id, work: n.material.workId })}>{t.talk.reply}</A></div>}
+        {n.material && <div className="stack s" style={{ padding: '10px 0 14px' }}><span><strong>{n.material.title}</strong> <span className="small soft">{t.role[n.material.role]}, {moment(l, t, n.at)}</span></span>{n.material.format === 'AUDIO' && <audio controls preload="none" src={fileUrl(`/materials/${n.material.id}/file`)} style={{ width: '100%', height: 40 }} />}<A className="linkish small" style={{ justifySelf: 'start' }} href={`/tanitvany/${n.learnerId}` + query({ ful: 'talk', material: n.material.id, work: n.material.workId })}>{t.talk.reply}</A></div>}
       </li>))}</ul>}
       {news.length > 8 && !all && <button className="linkish small" style={{ justifySelf: 'start' }} onClick={() => setAll(true)}>{t.g.more}</button>}
     </section>
@@ -85,25 +87,27 @@ function NewsList({ news }: { news: News[] }) {
 }
 
 function Students() {
-  const t = useT(), l = useLocale(), { data, error, again } = useDesk(), invites = useLoad(s => get<Invite[]>('/invites', s), 'invites'), [invite, setInvite] = useState(false), [busy, run] = useAct();
+  const t = useT(), l = useLocale(), { data, error, again } = useDesk(), invites = useLoad(s => get<Invite[]>('/invites', s), 'invites'), applied = useApplications(), [invite, setInvite] = useState<boolean | Application>(false), [busy, run] = useAct();
   if (!data) return error ? <main><Trouble error={error} again={again} /></main> : <Busy />;
   return (
     <main className="narrow">
       <div className="pagehead"><h1 className="title">{t.desk.students}</h1><button className="btn main" onClick={() => setInvite(true)}><Icon name="plus" size={19} />{t.desk.invite}</button></div>
       <div className="stack l">
+        <Applications list={applied.data ?? []} again={applied.again} invite={setInvite} />
         {data.students.length === 0 ? <Empty title={t.desk.noStudents}><p>{t.desk.noStudentsText}</p></Empty> : <ul className="list">{data.students.map(s => <li key={s.learner.id}><StudentRow s={s} /></li>)}</ul>}
         {!!invites.data?.length && <section className="stack s"><h2 className="head">{t.desk.invited}</h2><ul className="list">{invites.data.map(i => <li key={i.id} className="row" style={{ padding: '10px 0' }}><span className="grow"><strong style={{ display: 'block' }}>{i.name}</strong><span className="small soft">{[i.email, `${t.desk.expires} ${date(l, dayOf(i.expiresAt))}`].filter(Boolean).join(' · ')}</span></span><button className="btn s" disabled={busy} onClick={() => run(async () => { await del(`/invites/${i.id}`); invites.again(); })}>{t.desk.withdraw}</button></li>)}</ul></section>}
       </div>
-      {invite && <InviteForm onClose={() => setInvite(false)} done={invites.again} />}
+      {invite && <InviteForm from={typeof invite === 'object' ? invite : undefined} onClose={() => setInvite(false)} done={() => { invites.again(); applied.again(); }} />}
     </main>
   );
 }
 
-function InviteForm({ onClose, done }: { onClose: () => void; done: () => void }) {
-  const t = useT(), [name, setName] = useState(''), [email, setEmail] = useState(''), [link, setLink] = useState(''), [busy, run, error] = useAct();
+/** [from]: somebody who applied on the website; their name and address are already known. */
+function InviteForm({ from, onClose, done }: { from?: Application; onClose: () => void; done: () => void }) {
+  const t = useT(), [name, setName] = useState(from?.name ?? ''), [email, setEmail] = useState(from?.email ?? ''), [link, setLink] = useState(''), [busy, run, error] = useAct();
   if (link) return <LinkDialog title={t.invite.ready} text={t.invite.readyText} link={link} onClose={onClose} />;
   return (
-    <Dialog title={t.invite.title} onClose={onClose} onSubmit={() => void run(async () => { setLink((await post<{ link: string }>('/invites', { name, email })).link); done(); })} footer={<button className="btn main" disabled={busy}>{t.invite.make}</button>}>
+    <Dialog title={t.invite.title} onClose={onClose} onSubmit={() => void run(async () => { setLink((await post<{ link: string }>('/invites', { name, email })).link); if (from) await patch(`/site/applications/${from.id}`, { status: 'invited' }); done(); })} footer={<button className="btn main" disabled={busy}>{t.invite.make}</button>}>
       <Field label={t.invite.name}><input autoFocus required maxLength={80} value={name} onChange={e => setName(e.target.value)} /></Field>
       <Field label={`${t.invite.email} (${t.g.optional})`} hint={t.invite.emailHint}><input type="email" value={email} onChange={e => setEmail(e.target.value)} /></Field>
       {error && <p className="error" role="alert">{error}</p>}

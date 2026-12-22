@@ -62,7 +62,7 @@ export function App() {
   let page: ReactNode;
   const first = place.path[0] ?? '';
   if (error) page = <main className="narrow"><Trouble error={error} again={start} /></main>;
-  else if (!s) page = <Busy />;
+  else if (!s) page = <Busy patient />;
   else if (first === 'adatvedelem') page = <Privacy session={s} />;
   else if (first === 'csatlakozas') page = <Join session={s} />;
   else if (!s.user) page = s.setup ? <Setup /> : <Login />;

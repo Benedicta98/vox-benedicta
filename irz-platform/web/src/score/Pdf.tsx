@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-import { ApiError, get, put } from '../api';
+import { ApiError, fileUrl, get, put } from '../api';
+import { ROOT } from '../route';
 import { useT } from '../i18n';
 import type { Place } from '../ui/Bars';
 import { placeText } from '../ui/Bars';
@@ -20,7 +21,7 @@ export function Pdf({ id, zoom, place, mine, foot }: { id: number; zoom: number;
       const pdf = await import('pdfjs-dist');
       pdf.GlobalWorkerOptions.workerSrc = worker;
       const [marks] = await Promise.all([get<Anchor[]>(`/materials/${id}/anchors`).catch(() => [] as Anchor[])]);
-      const loading = pdf.getDocument({ url: `/api/materials/${id}/file`, withCredentials: true, disableRange: true, disableStream: true, wasmUrl: '/pdf/wasm/', cMapUrl: '/pdf/cmaps/', standardFontDataUrl: '/pdf/standard_fonts/' });
+      const loading = pdf.getDocument({ url: fileUrl(`/materials/${id}/file`), withCredentials: true, disableRange: true, disableStream: true, wasmUrl: ROOT + '/pdf/wasm/', cMapUrl: ROOT + '/pdf/cmaps/', standardFontDataUrl: ROOT + '/pdf/standard_fonts/' });
       task = loading;
       const d = await loading.promise;
       if (alive) { setAnchors(marks); setDoc(d); }

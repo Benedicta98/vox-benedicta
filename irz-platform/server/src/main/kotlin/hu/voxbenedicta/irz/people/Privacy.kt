@@ -1,7 +1,7 @@
 package hu.voxbenedicta.irz.people
 
 import hu.voxbenedicta.irz.Db
-import hu.voxbenedicta.irz.files.DiskBlobs
+import hu.voxbenedicta.irz.files.BlobStore
 import hu.voxbenedicta.irz.files.Materials
 import hu.voxbenedicta.irz.forbidden
 import hu.voxbenedicta.irz.notFound
@@ -12,7 +12,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 /** The rights of the person behind the data: to take it along, and to have it erased. */
-class Privacy(private val db: Db, private val blobs: DiskBlobs, private val materials: Materials) {
+class Privacy(private val db: Db, private val blobs: BlobStore, private val materials: Materials) {
     /** Everything stored about one person, as plain JSON tables and the original files. */
     fun export(userId: Long, out: OutputStream) {
         ZipOutputStream(out.buffered()).use { zip ->

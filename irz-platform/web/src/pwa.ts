@@ -15,7 +15,7 @@ export function startWorker() {
   if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;
   let asked = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (asked) location.reload(); });
-  navigator.serviceWorker.register('/sw.js').then(r => {
+  navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').then(r => {
     const ready = (w: ServiceWorker | null) => { if (w && navigator.serviceWorker.controller) update.set(w); };
     ready(r.waiting);
     r.addEventListener('updatefound', () => { const w = r.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed') ready(w); }); });

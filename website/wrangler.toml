@@ -1,0 +1,17 @@
+# Cloudflare Pages: the whole portal on one free address. The two ids are filled in by scripts/setup.mjs.
+name = "benedekkis"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "out"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "benedekkis"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[[kv_namespaces]]
+binding = "FILES"
+id = "00000000000000000000000000000000"
+
+# Secrets, never in this file: STUDIO_PASSWORD, IRZ_LINK_KEY, optionally YOUTUBE_API_KEY and NOTIFY_URL.
+[vars]
+IRZ_BACKEND = ""
