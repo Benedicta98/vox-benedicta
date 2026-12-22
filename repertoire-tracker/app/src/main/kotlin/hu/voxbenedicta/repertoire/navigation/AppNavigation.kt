@@ -658,12 +658,11 @@ private fun NavItem(item: TopLevel, selected: Boolean, onClick: () -> Unit, modi
 }
 
 /**
- * One shared label size for the bottom bar: with long Hungarian labels and large text all
- * labels shrink together instead of some being cut.
+ * One shared label size for a full-width row of equal items (the dock, the four sides of a work):
+ * with long Hungarian labels and large text all labels shrink together instead of some being cut.
  */
 @Composable
-private fun sharedLabelStyle(labels: List<String>): androidx.compose.ui.text.TextStyle {
-    val base = MaterialTheme.typography.labelSmall
+fun sharedLabelStyle(labels: List<String>, base: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.labelSmall): androidx.compose.ui.text.TextStyle {
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val width = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width
     val density = androidx.compose.ui.platform.LocalDensity.current

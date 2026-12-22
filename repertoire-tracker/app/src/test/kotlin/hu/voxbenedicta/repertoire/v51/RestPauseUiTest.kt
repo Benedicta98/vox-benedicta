@@ -104,9 +104,12 @@ class RestPauseUiTest {
      */
     private fun scrollTo(list: String, tag: String) {
         repeat(40) {
-            val listBounds = rule.onNodeWithTag(list).fetchSemanticsNode().boundsInRoot
+            // The list runs on behind the dock: what is under it cannot be touched.
+            val dock = rule.onAllNodesWithTag("astral_dock", useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot?.top
+            val listBounds = rule.onNodeWithTag(list).fetchSemanticsNode().boundsInRoot.let { b -> if (dock != null) b.copy(bottom = minOf(b.bottom, dock)) else b }
             val nodes = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
-            val b = nodes.firstOrNull()?.boundsInRoot
+            // Unclipped: a node wholly outside the list would otherwise report an empty rectangle at the origin.
+            val b = nodes.firstOrNull()?.let { n -> androidx.compose.ui.geometry.Rect(n.positionInRoot, androidx.compose.ui.geometry.Size(n.size.width.toFloat(), n.size.height.toFloat())) }
             when {
                 b != null && b.top >= listBounds.top && b.bottom <= listBounds.bottom -> return
                 b != null && b.top < listBounds.top -> rule.onNodeWithTag(list).performTouchInput {

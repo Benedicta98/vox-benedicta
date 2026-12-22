@@ -18,6 +18,8 @@ class AtlasLayout(val works: List<Node>, val ideas: List<Node>, val radius: Floa
     fun work(id: Long): Node? = workById[id]
 
     companion object {
+        val EMPTY = AtlasLayout(emptyList(), emptyList(), 230f)
+
         private const val GAP = 92f
 
         /**

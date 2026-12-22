@@ -1,5 +1,10 @@
 package hu.voxbenedicta.repertoire.feature.atlas
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.runtime.produceState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -174,14 +179,17 @@ private fun AtlasMap(net: KnowledgeNet, pieces: List<Piece>, type: KnowledgeType
     val measurer = rememberTextMeasurer(256)
     val scope = rememberCoroutineScope()
     val cam = remember { ExplorerCamera() }
-    val layout = remember(net, pieces) { AtlasLayout.of(net, pieces.map { it.id }) }
+    // With hundreds of ideas the layout takes a moment: the sky is ready first, the stars arrive in it.
+    val layout by produceState(AtlasLayout.EMPTY, net, pieces) { value = withContext(Dispatchers.Default) { AtlasLayout.of(net, pieces.map { it.id }) } }
+    val spread = remember(net) { net.knowledge.associate { it.id to net.worksOf(it.id).size } }
     val byId = remember(pieces) { pieces.associateBy { it.id } }
     var work by remember { mutableStateOf<Long?>(null) }
     val text = pluralStringResource(R.plurals.atlas_a11y, net.knowledge.size, net.knowledge.size)
     val label = MaterialTheme.typography.labelMedium.merge(TextStyle(textAlign = TextAlign.Center))
     val states = remember(net) { net.knowledge.associate { it.id to net.state(it.id) } }
 
-    Box(modifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth()) {
+    Box(Modifier.weight(1f).fillMaxWidth()) {
         Canvas(
             Modifier.fillMaxSize().explorerGestures(cam).testTag("atlas_map").semantics { contentDescription = text }
                 .pointerInput(layout) {
@@ -244,7 +252,7 @@ private fun AtlasMap(net: KnowledgeNet, pieces: List<Piece>, type: KnowledgeType
                 drawCircle(c.gold.copy(alpha = if (on) 0.9f else 0.2f), r, o, style = Stroke(1.2.dp.toPx()))
                 drawCircle(c.backgroundDeep.copy(alpha = 0.7f), r, o)
                 heroFlare(o, r * 0.34f, c.gold, if (on) 0.9f else 0.2f)
-                val m = measurer.measure(p.title, label.copy(color = c.textSecondary, fontSize = 11.sp), TextOverflow.Ellipsis, maxLines = 2, constraints = androidx.compose.ui.unit.Constraints(maxWidth = 110.dp.roundToPx()))
+                val m = measurer.measure(p.title, label.copy(color = c.textSecondary, fontSize = 11.sp), TextOverflow.Ellipsis, maxLines = 2, constraints = androidx.compose.ui.unit.Constraints(maxWidth = (110.dp * fontScale.coerceIn(1f, 1.5f)).roundToPx()))
                 val tx = (o.x - m.size.width / 2f).coerceIn(4f, maxOf(4f, size.width - m.size.width - 4f))
                 // The names stand outside the circle, away from the ideas.
                 if (on) drawText(m, topLeft = Offset(tx, if (n.y < 0) o.y - r - 3.dp.toPx() - m.size.height else o.y + r + 3.dp.toPx()))
@@ -255,12 +263,12 @@ private fun AtlasMap(net: KnowledgeNet, pieces: List<Piece>, type: KnowledgeType
                 val o = at(n.x, n.y)
                 if (o.x < -80 || o.y < -80 || o.x > size.width + 80 || o.y > size.height + 80) continue
                 val on = lit(n.id)
-                val r = (7f + minOf(4, net.worksOf(n.id).size)).dp.toPx() * zoom.coerceIn(0.75f, 1.6f)
+                val r = (7f + minOf(4, spread[n.id] ?: 0)).dp.toPx() * zoom.coerceIn(0.75f, 1.6f)
                 val light = if (!on) 0.15f else 0.86f + 0.14f * sin(t * 1.3f + i * 1.7f)
                 ideaStar(o, r, states[n.id] ?: KnowledgeState.MET, k.type.color(c).copy(alpha = if (on) 1f else 0.2f), light)
                 if (n.id == selected) drawCircle(c.textPrimary, r * 1.9f, o, style = Stroke(1.2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()), t * 6f)))
                 if (on && (layout.ideas.size <= 14 || zoom > 1.6f || n.id == selected)) {
-                    val m = measurer.measure(k.name, label.copy(color = c.textPrimary, fontSize = 12.sp), TextOverflow.Ellipsis, maxLines = 2, constraints = androidx.compose.ui.unit.Constraints(maxWidth = 120.dp.roundToPx()))
+                    val m = measurer.measure(k.name, label.copy(color = c.textPrimary, fontSize = 12.sp), TextOverflow.Ellipsis, maxLines = 2, constraints = androidx.compose.ui.unit.Constraints(maxWidth = (120.dp * fontScale.coerceIn(1f, 1.5f)).roundToPx()))
                     drawText(m, topLeft = Offset(o.x - m.size.width / 2f, o.y + r * 1.3f + 2.dp.toPx()))
                 }
             }
@@ -274,7 +282,8 @@ private fun AtlasMap(net: KnowledgeNet, pieces: List<Piece>, type: KnowledgeType
                 Text(p.title, style = MaterialTheme.typography.titleMedium, color = c.textPrimary)
                 Text(net.ofWork(p.id).joinToString(", ") { it.name }, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            if (k == null && p == null) Text(stringResource(R.string.atlas_hint), style = MaterialTheme.typography.bodySmall, color = c.textTertiary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
+    }
+    Text(stringResource(R.string.atlas_hint), style = MaterialTheme.typography.bodySmall, color = c.textTertiary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp))
     }
 }

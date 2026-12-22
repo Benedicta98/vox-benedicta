@@ -13,10 +13,17 @@ import hu.voxbenedicta.repertoire.domain.irz.KnowledgeState
 import hu.voxbenedicta.repertoire.domain.irz.LinkRole
 import hu.voxbenedicta.repertoire.domain.irz.Perspective
 import hu.voxbenedicta.repertoire.domain.irz.ProjectStatus
+import hu.voxbenedicta.repertoire.domain.progress.ProgressCommand
+import hu.voxbenedicta.repertoire.domain.model.SessionMode
 import hu.voxbenedicta.repertoire.navigation.Routes
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -186,5 +193,21 @@ class PathUiTest : V6Test() {
         frames(900)
         shot("trophies")
         assertNotEquals(0, runBlocking { container.overview.value.pieces.size })
+    }
+
+    @Test
+    fun theSummaryArrivesEvenIfTheScreenThatAskedForItCloses() {
+        seed(material = false)
+        runBlocking {
+            container.startPractice(2L, SessionMode.FLOW, range = 0..3)
+            val bars = container.overview.value.pieces.first { it.id == 2L }.progress.bars
+            container.applyProgress(2L, ProgressCommand.PromoteBars(listOf((0 until bars.size).first { bars[it] < 4 })))
+        }
+        val screen = CoroutineScope(Dispatchers.Default)
+        val asked = screen.launch(start = CoroutineStart.UNDISPATCHED) { container.finishSession() }
+        asked.cancel()
+        settle("report") { container.pendingReport.value != null }
+        settle("summed up") { !container.wrappingUp.value }
+        assertNull(container.sessions.active.value)
     }
 }

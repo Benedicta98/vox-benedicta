@@ -123,7 +123,7 @@ class FlowTest {
     fun interleavingRoundRotatesPieces() {
         launchApp()
         rule.onNodeWithTag("nav_practice").performClick()
-        rule.onNodeWithText("Set up a round").performClick()
+        rule.onNodeWithText("Set up a round").performScrollTo().performClick()
         rule.onNodeWithText("Start interleaving").performClick()
         rule.waitUntil(5_000) { container.sessions.active.value?.interleaving?.current != null }
         val first = container.sessions.active.value!!.interleaving!!.current!!

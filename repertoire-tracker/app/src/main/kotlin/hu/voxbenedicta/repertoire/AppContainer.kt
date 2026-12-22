@@ -53,6 +53,7 @@ import hu.voxbenedicta.repertoire.ui.celebration.CelebrationCenter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -217,7 +218,21 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
     /** Personal records broken by the last finished session (shown on the reward screen). */
     val newRecords = MutableStateFlow<List<hu.voxbenedicta.repertoire.domain.insight.PersonalRecord>>(emptyList())
 
-    suspend fun finishSession(discard: Boolean = false): SessionReport? {
+    /**
+     * True while an ending session is being summed up. The session is already over then and its
+     * report not here yet: practice screens wait for this before they decide to step back.
+     */
+    val wrappingUp = MutableStateFlow(false)
+
+    /** Runs to its end even if the screen that asked for it closes meanwhile. */
+    private suspend fun <T> wrapUp(block: suspend () -> T): T {
+        wrappingUp.value = true
+        return appScope.async { try { block() } finally { wrappingUp.value = false } }.await()
+    }
+
+    suspend fun finishSession(discard: Boolean = false): SessionReport? = wrapUp { sumUpSession(discard) }
+
+    private suspend fun sumUpSession(discard: Boolean): SessionReport? {
         val recordsBefore = if (discard) emptyList() else insights.records()
         val summary = sessions.stop(discard) ?: return null
         celebrations.deferred = false
@@ -244,7 +259,9 @@ class AppContainer(context: Context, val time: TimeSource = SystemTimeSource) {
      * Ends the current Rest-Pause sitting: [keepOpen] = "later" (the cycle can be resumed), else
      * the cycle ends. Either way the sitting is an ordinary session and gets its reward screen.
      */
-    suspend fun endRestPause(keepOpen: Boolean): SessionReport? {
+    suspend fun endRestPause(keepOpen: Boolean): SessionReport? = wrapUp { sumUpRestPause(keepOpen) }
+
+    private suspend fun sumUpRestPause(keepOpen: Boolean): SessionReport? {
         val recordsBefore = runCatching { insights.records() }.getOrDefault(emptyList())
         val result = (if (keepOpen) restPause.leave() else restPause.finish()) ?: return null
         val newAchievements = engage.evaluateAfterSession(result.summary)

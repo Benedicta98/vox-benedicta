@@ -124,8 +124,9 @@ private fun RunRoom(navigator: Navigator) {
 
     // No open sitting (ended here, from the notification, or never started): back to the hall.
     val hasSitting = live?.sitting != null
-    LaunchedEffect(hasSitting) {
-        if (!hasSitting && container.pendingReport.value == null) navigator.back()
+    val wrappingUp by container.wrappingUp.collectAsStateWithLifecycle()
+    LaunchedEffect(hasSitting, wrappingUp) {
+        if (!hasSitting && !container.wrappingUp.value && container.pendingReport.value == null) navigator.back()
     }
     val view = LocalView.current
     DisposableEffect(prefs.keepScreenOn) {

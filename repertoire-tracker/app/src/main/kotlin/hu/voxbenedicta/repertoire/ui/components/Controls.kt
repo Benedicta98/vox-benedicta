@@ -1,5 +1,6 @@
 package hu.voxbenedicta.repertoire.ui.components
 
+import androidx.compose.ui.text.style.TextOverflow
 import android.graphics.BitmapFactory
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -237,7 +238,7 @@ fun RtChip(
             Icon(icon, null, tint = if (selected) color else c.textSecondary, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
         }
-        Text(label, style = MaterialTheme.typography.labelMedium, color = if (selected) c.textPrimary else c.textSecondary, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = if (selected) c.textPrimary else c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 

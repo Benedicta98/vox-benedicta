@@ -101,6 +101,8 @@ fun WorkConstellation(work: WorkScope, onLevel: (Long?) -> Unit, modifier: Modif
         val turn = 0.16f * sin(t * 0.11f)
         val w = size.width
         val h = size.height
+        // A title inside the picture; the same names stand in full size in the list below it.
+        val rim = label.copy(fontSize = label.fontSize * (1.15f / fontScale).coerceAtMost(1f))
         val rx = w * 0.36f
         val gap = planeGap(planes.size, h)
         val ry = (gap * 0.86f).coerceIn(26.dp.toPx(), h * 0.19f)
@@ -142,7 +144,7 @@ fun WorkConstellation(work: WorkScope, onLevel: (Long?) -> Unit, modifier: Modif
                 drawCircle(star.copy(alpha = (0.35f + 0.65f * lit) * tw * glow.coerceAtLeast(0.45f)), (1.3f + 1.5f * lit).dp.toPx(), p)
             }
             // Its name, engraved at the rim.
-            val text = measurer.measure(plane.name, label, overflow = TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints(maxWidth = (w * 0.34f).toInt()))
+            val text = measurer.measure(plane.name, rim, overflow = TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints(maxWidth = (w * 0.34f).toInt()))
             drawText(text, tone.let { if (c.isDark) lerp(it, Color.White, 0.25f) else lerp(it, Color.Black, 0.25f) }.copy(alpha = r), Offset(8.dp.toPx(), y - ry * 0.1f - text.size.height / 2))
         }
         // The beam: one musical place on every level.

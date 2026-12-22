@@ -1,5 +1,7 @@
 package hu.voxbenedicta.repertoire.feature.work
 
+import androidx.compose.ui.text.TextStyle
+import hu.voxbenedicta.repertoire.navigation.sharedLabelStyle
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -182,16 +184,17 @@ fun WorkWorldScreen(pieceId: Long, navigator: Navigator, start: Perspective? = n
 @Composable
 private fun Moons(work: WorkScope, selected: Perspective?, onSelect: (Perspective?) -> Unit) {
     val c = Rt.colors
+    val style = sharedLabelStyle(listOf(stringResource(R.string.work_heart)) + Perspective.entries.map { stringResource(it.labelRes) }, MaterialTheme.typography.labelMedium)
     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-        Moon(stringResource(R.string.work_heart), RtIcons.Universe, c.textPrimary, 1f, selected == null, Modifier.weight(1f).testTag("moon_heart")) { onSelect(null) }
+        Moon(stringResource(R.string.work_heart), style, RtIcons.Universe, c.textPrimary, 0f, selected == null, Modifier.weight(1f).testTag("moon_heart")) { onSelect(null) }
         Perspective.entries.forEach { p ->
-            Moon(stringResource(p.labelRes), p.icon, p.color(c), work.map.light(p), selected == p, Modifier.weight(1f).testTag("moon_${p.name}")) { onSelect(p) }
+            Moon(stringResource(p.labelRes), style, p.icon, p.color(c), work.map.light(p), selected == p, Modifier.weight(1f).testTag("moon_${p.name}")) { onSelect(p) }
         }
     }
 }
 
 @Composable
-private fun Moon(label: String, icon: ImageVector, color: Color, light: Float, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun Moon(label: String, labelStyle: TextStyle, icon: ImageVector, color: Color, light: Float, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = Rt.colors
     Column(modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Tab, onClick = onClick).semantics { selected = on }.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
@@ -205,7 +208,7 @@ private fun Moon(label: String, icon: ImageVector, color: Color, light: Float, o
             }
             Icon(icon, null, tint = if (on) c.textPrimary else color, modifier = Modifier.size(21.dp))
         }
-        hu.voxbenedicta.repertoire.ui.components.FitText(label, MaterialTheme.typography.labelMedium, if (on) c.textPrimary else c.textSecondary, maxLines = 1, minScale = 0.7f, textAlign = TextAlign.Center)
+        Text(label, style = labelStyle, color = if (on) c.textPrimary else c.textSecondary, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
     }
 }
 

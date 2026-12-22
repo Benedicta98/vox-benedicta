@@ -135,8 +135,9 @@ private fun ChainSanctum(pieceId: Long, initialRange: IntRange?, navigator: Navi
         }
     }
     // A finished session leaves the screen (the reward screen takes over).
-    LaunchedEffect(session, started) {
-        if (started && session == null && container.pendingReport.value == null) navigator.back()
+    val wrappingUp by container.wrappingUp.collectAsStateWithLifecycle()
+    LaunchedEffect(session, started, wrappingUp) {
+        if (started && session == null && !container.wrappingUp.value && container.pendingReport.value == null) navigator.back()
     }
     CosmosBackdrop(Modifier.fillMaxSize(), intensity = 0.45f, scene = false) {
         if (p == null || from < 0) return@CosmosBackdrop
@@ -219,7 +220,7 @@ private fun ChainBody(p: Piece, range: IntRange, onRange: (IntRange) -> Unit, na
                     next = ((range.last + 1) until p.totalBars).firstOrNull { p.progress.bars[it] < BarState.LEARNED.level }
                         ?.let { s -> (if (s > 0) s - 1 else s)..minOf(p.totalBars - 1, s + 3) },
                     onNext = { r -> onRange(r); planVersion++ },
-                    onFinish = { scope.launch { if (container.finishSession() == null) navigator.back() } },
+                    onFinish = { scope.launch { container.finishSession() } },
                 )
             }
             Spacer(Modifier.height(4.dp))
@@ -255,7 +256,7 @@ private fun ChainBody(p: Piece, range: IntRange, onRange: (IntRange) -> Unit, na
                     }
                     Spacer(Modifier.weight(1f))
                     TextButton(
-                        onClick = { scope.launch { if (container.finishSession() == null) navigator.back() } },
+                        onClick = { scope.launch { container.finishSession() } },
                         modifier = Modifier.testTag("chain_finish"),
                     ) { Text(stringResource(R.string.flow_finish), color = c.gold) }
                 }

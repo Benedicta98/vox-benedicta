@@ -169,8 +169,9 @@ private fun FlowSanctum(pieceId: Long, initialRange: IntRange?, origin: SessionO
         }
     }
     // A finished session leaves the screen (the reward screen takes over).
-    LaunchedEffect(session, started) {
-        if (started && session == null && container.pendingReport.value == null) navigator.back()
+    val wrappingUp by container.wrappingUp.collectAsStateWithLifecycle()
+    LaunchedEffect(session, started, wrappingUp) {
+        if (started && session == null && !container.wrappingUp.value && container.pendingReport.value == null) navigator.back()
     }
     val p = piece
     LaunchedEffect(p?.id) {
@@ -416,13 +417,7 @@ private fun FlowBody(
             )
             GlowButton(
                 stringResource(R.string.flow_finish),
-                onClick = {
-                    scope.launch {
-                        val report = container.finishSession()
-                        // Navigation must happen on the main thread (the repository resumes elsewhere).
-                        if (report == null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) { navigator.back() }
-                    }
-                },
+                onClick = { scope.launch { container.finishSession() } },
                 icon = RtIcons.Check,
                 modifier = Modifier.recede(0.72f).testTag("flow_finish"),
             )

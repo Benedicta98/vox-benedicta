@@ -25,6 +25,8 @@ class LooksTest : V6Test() {
         go { openSide(1L, Perspective.IMPROVISE) }
         frames(900)
         shot("${name}_2_improvise")
+        go { back() }
+        go { back() }
         go { topLevel(Routes.ATLAS) }
         frames(1500)
         shot("${name}_3_atlas")
