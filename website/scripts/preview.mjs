@@ -12,7 +12,7 @@ const NAME = 'benedekkis-elonezet';
 const LIVE = 'https://benedekkis.pages.dev';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dir = await mkdtemp(join(tmpdir(), 'preview-'));
-for (const part of ['out', 'functions', 'server']) await cp(join(root, part), join(dir, part), { recursive: true });
+for (const part of ['out', 'functions', 'server', 'src/lib']) await cp(join(root, part), join(dir, part), { recursive: true });
 await rm(join(dir, 'functions/irz'), { recursive: true, force: true });
 await rm(join(dir, 'out/irz'), { recursive: true, force: true });
 
@@ -28,7 +28,12 @@ if (process.argv.includes('--dry')) {
 }
 
 const wrangler = (...args) => {
-  const r = spawnSync(join(root, 'node_modules/.bin/wrangler'), args, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, CI: '1' } });
+  const r = spawnSync(join(root, 'node_modules/.bin/wrangler'), args, {
+    cwd: dir,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+    env: { ...process.env, CI: '1' },
+  });
   if (r.status !== 0) throw new Error(`wrangler ${args.slice(0, 3).join(' ')} did not succeed\n${r.stdout}`);
   return r.stdout;
 };
