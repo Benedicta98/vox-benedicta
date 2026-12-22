@@ -23,3 +23,28 @@ jobs:
       - run: npm ci
       - run: npm run portal
       - run: npm test
+      - uses: actions/upload-artifact@v4
+        with: { name: portal, path: website/out, include-hidden-files: true }
+
+  # Puts the main branch on Cloudflare's free plan. Without the secrets in the repository's settings nothing happens.
+  publish:
+    needs: portal
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency: publish
+    defaults: { run: { working-directory: website } }
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      IRZ_LINK_KEY: ${{ secrets.IRZ_LINK_KEY }}
+      STUDIO_PASSWORD: ${{ secrets.STUDIO_PASSWORD }}
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      NOTIFY_URL: ${{ secrets.NOTIFY_URL }}
+      IRZ_BACKEND: ${{ vars.IRZ_BACKEND }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "24", cache: npm, cache-dependency-path: website/package-lock.json }
+      - uses: actions/download-artifact@v4
+        with: { name: portal, path: website/out }
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npm ci && node scripts/setup.mjs --no-build ${IRZ_BACKEND:+--backend "$IRZ_BACKEND"}

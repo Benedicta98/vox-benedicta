@@ -56,30 +56,30 @@ Három ingyenes fiók kell. Egyik lépésnél se válassz fizetős csomagot vagy
 | Render | az IRZ szervere | 512 MB memória, negyedóra csend után elalszik |
 | Neon | az IRZ adatbázisa | 0,5 GB, használaton kívül elalszik |
 
-1. **Neon**: új projekt, európai régió (Frankfurt), PostgreSQL 18 vagy 17. A „Connect” gomb alatt másold ki a `postgresql://…` kezdetű címet. Ez jelszó is, ne küldd el senkinek.
-2. **Cloudflare**: készíts egy API-tokent Pages, D1 és Workers KV szerkesztési joggal, majd ebben a mappában:
-   ```sh
-   CLOUDFLARE_API_TOKEN=… npm run setup
-   ```
-   Ez létrehozza az adatbázist és a tárat, átviszi a tartalmat, felépíti és közzéteszi az oldalt. A közös kulcs a `.portal-secrets` fájlba kerül; a fájl nem kerül a tárolóba.
-3. **Cloudflare, a vezérlőpulton**: a `benedekkis` projekt beállításainál vedd fel titokként a `STUDIO_PASSWORD` értékét (legalább 12 jel). Ezzel lépsz be a stúdióba: `/hu/admin`.
-4. **Render**: „New › Blueprint”, és válaszd ezt a tárolót; a `render.yaml` minden beállítást hoz. Négy értéket kér: `IRZ_DB_URL` (a Neon címe), `IRZ_LINK_KEY` (a `.portal-secrets` fájlból), `IRZ_CONTROLLER_NAME` és `IRZ_CONTROLLER_CONTACT` (a neved és az elérhetőséged az adatvédelmi tájékoztatóba).
-5. **A kettő összekötése**, a Render által adott címmel:
-   ```sh
-   CLOUDFLARE_API_TOKEN=… npm run setup -- --backend https://irz-platform-xxxx.onrender.com
-   ```
-   A `wrangler.toml` ekkor kitöltött azonosítói nem titkosak, mentsd el a tárolóba.
-6. **Az első tanári fiók**: nyisd meg a `/irz/beallitas` oldalt. A kód a Render felületén, az `IRZ_SETUP_CODE` változónál látszik. A fiók létrejötte után ez az oldal megszűnik.
+Minden lépés böngészőben megy, programot nem kell telepíteni.
 
-A 2. és az 5. lépés bármikor megismételhető, és frissítéshez is ugyanez a parancs kell. Az IRZ szerverét a Render magától újraépíti, ha a `main` ágon változik.
+1. **Cloudflare-token.** A [Cloudflare](https://dash.cloudflare.com/profile/api-tokens) oldalán „Create Token › Create Custom Token”, ezekkel a jogokkal: *Account › Cloudflare Pages › Edit*, *Account › D1 › Edit*, *Account › Workers KV Storage › Edit*, *Account › Account Settings › Read*.
+2. **Titkok a GitHubon.** A tároló „Settings › Secrets and variables › Actions” oldalán vedd fel ezt a hármat:
+   - `CLOUDFLARE_API_TOKEN`: az előbbi token
+   - `STUDIO_PASSWORD`: ezzel lépsz majd be a stúdióba (`/hu/admin`), legalább 12 jel
+   - `IRZ_LINK_KEY`: hosszú, véletlen szöveg, például egy jelszókezelőből; a honlap és az IRZ szervere ebből ismeri meg egymást
+3. **A honlap közzététele.** Ha ez a kód a `main` ágra kerül, a „Website” folyamat magától létrehozza az adatbázist és a tárat, átviszi a tartalmat, és közzéteszi az oldalt a `benedekkis.pages.dev` címen. Kézzel is indítható: „Actions › Website › Run workflow”.
+4. **Neon.** Új projekt, európai régió (Frankfurt), PostgreSQL 18 vagy 17. A „Connect” gomb alatt másold ki a `postgresql://…` kezdetű címet. Ez jelszó is, ne küldd el senkinek.
+5. **Render.** „New › Blueprint”, és válaszd ezt a tárolót; a `render.yaml` minden beállítást hoz. Négy értéket kér: `IRZ_DB_URL` (a Neon címe), `IRZ_LINK_KEY` (ugyanaz, mint a 2. lépésben), `IRZ_CONTROLLER_NAME` és `IRZ_CONTROLLER_CONTACT` (a neved és az elérhetőséged az adatvédelmi tájékoztatóba).
+6. **A kettő összekötése.** A GitHubon a „Secrets and variables › Actions › Variables” lapon vedd fel az `IRZ_BACKEND` változót a Render által adott címmel (`https://irz-platform-xxxx.onrender.com`), majd futtasd újra a „Website” folyamatot.
+7. **Az első tanári fiók.** Nyisd meg a `/irz/beallitas` oldalt. A kód a Render felületén, az `IRZ_SETUP_CODE` változónál látszik. A fiók létrejötte után ez az oldal megszűnik.
+
+Ezután minden változás, amely a `main` ágra kerül, magától kikerül a honlapra és az IRZ szerverére is.
+
+Saját gépről is megy, a 2., 3. és 6. lépés helyett: `CLOUDFLARE_API_TOKEN=… STUDIO_PASSWORD=… npm run setup`, később `-- --backend https://…`. A közös kulcs ilyenkor a `.portal-secrets.json` fájlba kerül, amely nem jut a tárolóba.
 
 ### Amit az ingyenes működésről tudni kell
 
 - **Ébredés.** Negyedóra csend után a szerver elalszik. Ilyenkor az első belépő az „Az IRZ felébred…” feliratot látja, nagyjából egy percig. A honlap maga mindig azonnal megnyílik.
 - **Hely.** Kották, hangfelvételek és mentések együtt 1 GB-ig férnek el. Egy fájl legfeljebb 25 MB, egy tanítványé összesen 60 MB lehet. Videóhoz a hivatkozás jobb választás.
-- **Mentés.** Naponta egy másolat készül az adatbázisról a honlap tárába, és 14 napig marad meg. Néha érdemes egyet a saját gépedre is letölteni, ebben a mappában:
+- **Mentés.** Naponta egy másolat készül az adatbázisról a honlap tárába, és 14 napig marad meg. Néha érdemes egyet a saját gépedre is letölteni:
   ```sh
-  kulcs="X-IRZ-Link: $(sed -n 's/^IRZ_LINK_KEY=//p' .portal-secrets)"
+  kulcs="X-IRZ-Link: a közös kulcs"
   curl -H "$kulcs" https://benedekkis.pages.dev/api/store/backup/                          # a mentések listája
   curl -H "$kulcs" -o mentes.dump https://benedekkis.pages.dev/api/store/backup/irz-2026-12-20.dump/0
   ```

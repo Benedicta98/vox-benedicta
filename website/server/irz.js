@@ -60,6 +60,8 @@ export async function api(request, env) {
   // Nothing is passed on until the server is known to listen, so whoever asked may safely ask again.
   if (!(await awake(env))) return waking();
   if (path.startsWith('/api/site/')) return site(request, env, path.slice('/api/site/'.length));
+  // Reading may simply be tried again; whether something sent has arrived, nobody knows.
+  const lost = () => (request.method === 'GET' ? waking() : json({ error: 'server_error' }, 502));
   let r;
   try {
     r = await fetch(env.IRZ_BACKEND + path + url.search, {
@@ -70,12 +72,12 @@ export async function api(request, env) {
     });
   } catch {
     heard = 0;
-    throw new Refusal(502, 'server_error');
+    return lost();
   }
   // The host's own page instead of ours: the server went to sleep or is being replaced.
   if (r.status >= 502 && !(r.headers.get('Content-Type') ?? '').includes('json')) {
     heard = 0;
-    return request.method === 'GET' ? waking() : json({ error: 'server_error' }, 502);
+    return lost();
   }
   heard = Date.now();
   return new Response(r.body, r);
