@@ -4,8 +4,9 @@ A sorrend a játékélményre gyakorolt hatást és a ráépülő munkát követ
 
 ## 1. Hiteles adatok
 
-- Hivatalos választókerületi határok és szavazóköri eredmények a sematikus határok és a becsült mintázatok helyére.
-- KSH-adatok a vármegyék gazdasági és társadalmi mutatóihoz.
+- Szavazóköri és települési eredmények, hogy a listás szavazatok körzeti bontása se legyen becslés.
+- A 2018-as és 2022-es kiindulópont a korabeli körzethatárokkal és hivatalos makroadatokkal.
+- Külföldi választókerületek hivatalos határai és eredményei.
 - Automatikus figyelés a választási eredményekre és szervezeti tagságokra; jóváhagyás után kerüljön adatcsomagba.
 
 ## 2. Megjelenítés

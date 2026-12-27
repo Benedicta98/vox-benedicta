@@ -9,7 +9,7 @@ import { ROW } from '../world/data.ts';
 import { createPlayer, type CharacterSpec, type PartySpec } from './player.ts';
 import { rngOf } from './context.ts';
 import { DATA_VERSION } from '../data/version.ts';
-import { stepSociety } from '../society/model.ts';
+import { partyPull, stepSociety } from '../society/model.ts';
 import { POLICY } from '../gov/policies.ts';
 import { dlog } from '../core/dmath.ts';
 import { bestIssue, pledgesFor } from '../politics/campaign.ts';
@@ -28,9 +28,11 @@ export function newGame(o: NewGame): World {
   // dokumentált kiinduló tény: a 2022. február 24-én kezdődött háború a kezdőnapok mindegyikén tartott (kivéve 2018)
   if (start >= parseDay('2022-02-24') && o.country !== 'UKR' && o.country !== 'RUS') { w.wars.push({ a: 'RUS', b: 'UKR', since: parseDay('2022-02-24'), intensity: 0.7 }); w.rel['RUS|UKR'] = -100; w.global.tension = 0.5; }
   if (o.sandbox) applySandbox(w, o.sandbox);
-  initialPerf(c, n); const r = rngOf(w, 'setup');
+  initialPerf(c, n); const r = rngOf(w, 'setup'), pull = new Map(n.parties.map((p) => [p.id, partyPull(n, p.id)]));
   for (const p of n.parties) { p.focusIssue = bestIssue(w, p, r); n.effect['sup0:' + p.id] = Math.max(0.01, n.support[p.id] ?? 0.01); for (const q of n.parties) if (q !== p) p.relations[q.id] = r.n(0, 10); const L = n.actors[p.leader]; if (L) L.approval = 34 + 34 * Math.min(1, (n.support[p.id] ?? 0) * 1.3) + r.n(0, 4); }
   for (const p of n.parties) if (!['EGYEB', 'NEMZ'].includes(p.id)) pledgesFor(w, p, r, n.government?.parties.includes(p.id) ? 4 : 3);
+  // a vezetők kezdő népszerűsége ne mozdítsa el a dokumentált kiinduló arányokat
+  for (const p of n.parties) { const d = partyPull(n, p.id) - pull.get(p.id)!; for (const x of n.cons) if (x.base[p.id] !== undefined) x.base[p.id] -= d; }
   n.series.from = start; stepSociety(w, r, 0.001);
   if (o.character && o.mode !== 'observer') createPlayer(w, o.character, o.party ?? {});
   return w;

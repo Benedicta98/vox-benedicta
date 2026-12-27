@@ -13,7 +13,7 @@ export interface CountryRow {
   rev: YV; exp: YV; tax: YV; ca: YV; expo: YV; impo: YV; partners: [string, number][]; gini: YV; sectors: (number | null)[]; mil: YV; gen: Record<string, number | null>;
   lower: ChamberRow | null; upper: ChamberRow | null; legis: string; orgs: string[];
 }
-export const COUNTRY_META = { source: countriesJson.source, url: countriesJson.url, commit: countriesJson.commit, retrieved: countriesJson.retrieved };
+export const COUNTRY_META = { source: countriesJson.source, url: countriesJson.url, commit: countriesJson.commit, retrieved: countriesJson.retrieved, update: countriesJson.update };
 export const COUNTRIES = countriesJson.rows as unknown as CountryRow[];
 for (const [id, hu] of Object.entries({ TWN: 'Tajvan', USA: 'Egyesült Államok', SWZ: 'Eszvatini', GBR: 'Egyesült Királyság' })) { const r = COUNTRIES.find((x) => x.id === id); if (r) r.hu = hu; }
 export const ROW = new Map(COUNTRIES.map((r) => [r.id, r]));

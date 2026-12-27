@@ -55,13 +55,16 @@ export function performance(c: Country, n: Nation): Record<IssueId, number> {
 const NG = GROUP_IDS.length;
 export interface Tally { cons: Float64Array[]; turnout: Float64Array; national: Record<PartyId, number>; votes: number; electors: number }
 
+/** A párt országos vonzereje a vezetőből, a szervezettségből és az egységből. */
+export function partyPull(n: Nation, id: PartyId, near = Math.sqrt(n.effect.loose ?? 1)): number { const pt = n.parties.find((x) => x.id === id)!, ld = n.actors[pt.leader]; return ld ? near * (0.0068 * (ld.approval - 50) + 0.22 * (pt.org - 0.5) + 0.12 * (pt.cohesion - 0.6)) : 0; }
+
 /** Szavazatarányok körzetenként. `mode`: 'list' listás, 'smc' egyéni szavazat (taktikai szavazással). */
 export function tally(n: Nation, parties: PartyId[], mode: 'list' | 'smc', extra?: Record<string, Record<PartyId, number>>, turnoutShift = 0): Tally {
   const P = parties.length, cons: Float64Array[] = [], turnout = new Float64Array(n.cons.length);
   // csoport × párt kötődések előre
   const G = n.groups.map((g) => { const a = new Float64Array(P); for (let i = 0; i < P; i++) a[i] = g.aff[parties[i]] ?? 0; return a; });
   const L = new Float64Array(P), nearL = Math.sqrt(n.effect.loose ?? 1);
-  for (let i = 0; i < P; i++) { const pt = n.parties.find((x) => x.id === parties[i])!; const ld = n.actors[pt.leader]; L[i] = ld ? nearL * (0.0068 * (ld.approval - 50) + 0.22 * (pt.org - 0.5) + 0.12 * (pt.cohesion - 0.6)) : 0; }
+  for (let i = 0; i < P; i++) L[i] = partyPull(n, parties[i], nearL);
   const nat = new Float64Array(P); let votes = 0, electors = 0;
   const u = new Float64Array(P), e = new Float64Array(P);
   for (let ci = 0; ci < n.cons.length; ci++) {

@@ -8,6 +8,11 @@ A program háromféle adatot különböztet meg: *dokumentált* (forrása és d�
 
 | Forrás | Érvényes |
 |---|---|
+| [Nemzeti Választási Iroda: a 2026. évi országgyűlési választás jogerős eredménye, körzethatárok, választópolgárok száma](https://vtr.valasztas.hu/ogy2026) | 2026-05-07 |
+| [KSH STADAT 21.1.2.2.: egy főre jutó GDP vármegyénként](https://www.ksh.hu/stadat_files/gdp/hu/gdp0078.html) | 2025 |
+| [KSH STADAT 20.1.2.8.: munkanélküliségi ráta vármegyénként](https://www.ksh.hu/stadat_files/mun/hu/mun0083.html) | 2022 (a tábla utolsó éve) |
+| [KSH STADAT 22.1.2.2.: lakónépesség korcsoport és vármegye szerint](https://www.ksh.hu/stadat_files/nep/hu/nep0035.html) | 2026-01-01 |
+| [KSH STADAT 8.1.2.2.: települések száma és népessége](https://www.ksh.hu/stadat_files/fol/hu/fol0007.html) | 2026-01-01 |
 | [2011. évi CCIII. törvény az országgyűlési képviselők választásáról](https://njt.hu/jogszabaly/2011-203-00-00) | 2026-01-01 |
 | [2024. évi LXXIX. törvény egyes választási tárgyú törvények módosításáról](https://mkogy.jogtar.hu/jogszabaly?docid=A2400079.TV) | 2025-01-01 |
 | [Magyarország Alaptörvénye](https://njt.hu/jogszabaly/2011-4301-02-00) | 2026-07-20 |
@@ -27,19 +32,24 @@ A program háromféle adatot különböztet meg: *dokumentált* (forrása és d�
 | [Hivatalba lépett az új köztársasági elnök](https://telex.hu/belfold/2026/08/19/baka-andras-koztarsasagi-elnok-sandor-palota-atvette-hivatalat) | 2026-08-19 |
 | [Megalakult a kormány (2026. május 12.)](https://telex.hu/belfold/2026/05/12/felallt-magyar-peter-vezetesevel-az-uj-kormany) | 2026-05-12 |
 
-A választási motor tesztjei a 2022-es és a 2026-os hivatalos szavazatszámokból a hivatalos listás mandátumokat adják vissza.
+**Ellenőrzés a nyers adatokból.** A program saját választási motorja a 106 körzet és a 20 vármegye hivatalos 2026-os szavazataiból szavazatra pontosan a kihirdetett eredményt adja: 96 + 10 egyéni győztes, azonos töredékszavazatok, 26 712-es kedvezményes kvóta, 141/52/6 mandátum. A 2022-es listás mandátumokat szintén visszaadja.
 
-**Másodlagos forrásból származik** több magyar adat, mert a hivatalos oldalak ebből a fejlesztői környezetből nem voltak elérhetők: a 2026-os eredmény sajtóközlésből és az IPU adatbázisából, a 2018-as és a 2024-es eredmény a Wikipédiáról, az infláció pénzügyi portálról.
+Az NVI jelölteket is közöl. A letöltő (`tools/data/hu-official.mjs`) neveket nem ment, csak pártonként összesített szavazatot.
+
+**Másodlagos forrásból származik** a 2018-as és a 2024-es eredmény (Wikipédia, NVI-adatok alapján) és az infláció (pénzügyi portál, KSH-adat). A Nemzeti Jogszabálytár (njt.hu) ebből a fejlesztői környezetből nem válaszolt, ezért a jogszabályok szövegét másodközlésből ellenőriztem.
 
 **Becslés:**
 
-- a DK és az MKKP egymás közti aránya 2026-ban (az együttes eredményük dokumentált);
+- a **listás** szavazatok körzeti bontása: az NVI ezt a felhasznált fájlokban vármegyénként közli, a körzeteken belül az egyéni szavazatok mintáját követi;
+- a 2018-as, 2022-es és 2026. januári kiindulópont területi mintája: a 2022-es egyéni eredményből készül. Budapest és Pest körzeteit azóta átrajzolták, ott a vármegyei arányt a 2026-os belső különbségek osztják tovább;
+- a 2022-ben megválasztott ellenzéki egyéni képviselők pártok közti megoszlása;
 - a 2022-es közös ellenzéki lista felosztása a tagpártok között;
 - a 2018-as és 2022-es kiindulópont kerekített makroadatai;
 - a 2026. januári támogatottság: öt közvélemény-kutatás kerekített átlaga;
-- a vármegyék gazdasági és munkaerőpiaci indexe;
-- a pártok területi eloszlásának meredeksége;
-- a 106 egyéni választókerület **határvonala sematikus**: a számuk, számozásuk és székhelyük a törvényt követi, a vonal nem.
+- a vármegyék mai munkanélkülisége: a 2022-es arányokat vetíti a friss országos rátára;
+- a választói csoportok (fiatalok, munkások, diplomások és mások) pártkötődése.
+
+A 106 választókerület határvonala az NVI adataiból való, egyszerűsített rajzolattal.
 
 ## Külföldi választási eredmények
 
@@ -84,7 +94,8 @@ A többi ország parlamenti összetétele a CIA World Factbook utolsó kiadásá
 
 | Adat | Forrás |
 |---|---|
-| Országok gazdasága, népessége, intézményei | [CIA World Factbook, factbook.json](https://github.com/factbook/factbook.json) (közkincs) |
+| Országok intézményei és alapadatai | [CIA World Factbook, factbook.json](https://github.com/factbook/factbook.json) (közkincs) |
+| Népesség, GDP, növekedés, infláció, munkanélküliség, termékenység, élettartam (1387 érték) | [Világbank, nyílt adatok](https://data.worldbank.org/), 2026. december 16-i kiadás (CC BY 4.0) |
 | Országhatárok, tartományok, városok, vizek | [Natural Earth](https://github.com/nvkelso/natural-earth-vector) (közkincs) |
 | Domborzat (magasságkép) | a [three-globe](https://www.npmjs.com/package/three-globe) npm-csomag (MIT licenc) `earth-topology.png` mintaképe, 1440×720 képpontra kicsinyítve; az eredeti mérési forrást a csomag nem nevezi meg |
 | Tartományok lakossága | kerekített népszámlálási adatok; ahol nincs, városokból és területből becsült |
@@ -92,6 +103,18 @@ A többi ország parlamenti összetétele a CIA World Factbook utolsó kiadásá
 A Balaton körvonala kézi közelítés.
 
 **Vitatott területek.** A játék egyszerűsített, technikai besorolást használ: a Krím Ukrajnához, Szomáliföld Szomáliához, Észak-Ciprus Ciprushoz tartozik. Ez nem állásfoglalás.
+
+## A beépített adatok újraépítése
+
+Hálózati proxy mögött `NODE_USE_ENV_PROXY=1` kell a parancsok elé.
+
+| Parancs | Mit tölt le |
+|---|---|
+| `node tools/data/hu-official.mjs` | NVI: körzethatárok, eredmények. Hibával leáll, ha nem 96 + 10 győztes jön ki |
+| `node tools/data/ksh.mjs` | KSH: vármegyei táblák |
+| `node tools/data/worldbank.mjs` | Világbank: országmutatók; csak azonos vagy újabb évű értéket vesz át |
+
+Az államadósságot nem veszi át a Világbanktól, mert az csak a központi kormányzat adósságát közli.
 
 ## Frissítés
 

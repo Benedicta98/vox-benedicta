@@ -3,6 +3,7 @@
  * A modul pártsemleges: csak hivatalos eredményt, hatályos szabályt és makroadatot tartalmaz, pártértékelést nem.
  * A játékban szereplő politikusok kitaláltak; valós személy csak a dokumentált tények között fordul elő.
  */
+import counties from '../../../data/hu/counties.json' with { type: 'json' };
 import type { InstitutionSpec, Provenance } from '../../world/types.ts';
 
 export interface Src { id: string; title: string; url: string; date: string }
@@ -10,6 +11,10 @@ export const SOURCES: Src[] = [
   { id: 'vjt', title: '2011. évi CCIII. törvény az országgyűlési képviselők választásáról', url: 'https://njt.hu/jogszabaly/2011-203-00-00', date: '2026-01-01' },
   { id: 'vjt24', title: '2024. évi LXXIX. törvény egyes választási tárgyú törvények módosításáról', url: 'https://mkogy.jogtar.hu/jogszabaly?docid=A2400079.TV', date: '2025-01-01' },
   { id: 'at', title: 'Magyarország Alaptörvénye', url: 'https://njt.hu/jogszabaly/2011-4301-02-00', date: '2026-07-20' },
+  { id: 'nvi', title: 'NVI: a 2026. évi országgyűlési választás jogerős eredménye, körzethatárok', url: 'https://vtr.valasztas.hu/ogy2026', date: '2026-05-07' },
+  { id: 'ksh', title: 'KSH STADAT: vármegyei GDP, népesség, településszerkezet, munkanélküliség', url: 'https://www.ksh.hu/stadat', date: '2026-12-27' },
+  { id: 'kshgov', title: 'KSH STADAT 21.1.1.17.: a kormányzati szektor főbb adatai', url: 'https://www.ksh.hu/stadat_files/gdp/hu/gdp0017.html', date: '2026-12-27' },
+  { id: 'wb', title: 'Világbank: nyílt országmutatók', url: 'https://data.worldbank.org/country/hungary', date: '2026-12-16' },
   { id: 'nvb26', title: 'Az NVB megállapítása a 2026. április 12-i választás országos listás eredményéről (sajtóközlés)', url: 'https://infostart.hu/belfold/2026/04/29/valasztas-2026-megallapitotta-az-orszagos-listas-eredmenyt-az-nvb', date: '2026-04-29' },
   { id: 'ipu26', title: 'IPU Parline: Hungary, National Assembly, April 2026', url: 'https://data.ipu.org/parliament/HU/HU-LC01/election/HU-LC01-E20260412', date: '2026-04-12' },
   { id: 'nvb22', title: '1/2022. (IV. 26.) NVB közlemény a 2022. évi választás eredményéről', url: 'https://njt.jog.gov.hu/jogszabaly/2022-1-C0-6H', date: '2022-04-26' },
@@ -50,12 +55,12 @@ export const SCENARIOS: Scenario[] = [
       { id: 'TISZA', name: 'Tisztelet és Szabadság Párt', short: 'Tisza', color: '#2f9fb0', list: 53.18, seats: 141, smc: 96, urban: 0.55, old: -0.5, founded: 2020 },
       { id: 'FIDESZ', name: 'Fidesz–KDNP', short: 'Fidesz–KDNP', color: '#f28c28', list: 38.61, seats: 52, smc: 10, urban: -0.75, old: 0.6, threshold: 0.1, founded: 1988 },
       { id: 'MH', name: 'Mi Hazánk Mozgalom', short: 'Mi Hazánk', color: '#6f9140', list: 5.63, seats: 6, urban: -0.35, old: -0.2, founded: 2018 },
-      { id: 'DK', name: 'Demokratikus Koalíció', short: 'DK', color: '#4a7fd6', list: 1.1, seats: 0, urban: 0.9, old: 0.9, founded: 2011, est: true },
-      { id: 'MKKP', name: 'Magyar Kétfarkú Kutya Párt', short: 'MKKP', color: '#c8527a', list: 0.83, seats: 0, urban: 1.1, old: -1.2, founded: 2014, est: true },
-    ], gov: ['TISZA'], valid: 6366700, turnout: 0.7899,
+      { id: 'DK', name: 'Demokratikus Koalíció', short: 'DK', color: '#4a7fd6', list: 1.1, seats: 0, urban: 0.9, old: 0.9, founded: 2011 },
+      { id: 'MKKP', name: 'Magyar Kétfarkú Kutya Párt', short: 'MKKP', color: '#c8527a', list: 0.82, seats: 0, urban: 1.1, old: -1.2, founded: 2014 },
+    ], gov: ['TISZA'], valid: 6366733, turnout: 0.7899,
     macro: { growth: 0.018, infl: 0.022, rate: 0.055, unemp: 0.044, debt: 0.775, deficit: 0.049, rev: 0.422, gdpUsd: 262, status: 'documented', src: 'mnb, infl, kv27, ec' },
-    postal: { FIDESZ: 282666, TISZA: 46363, MH: 4859, DK: 1176 },
-    note: 'A 2026. áprilisi választás hivatalos eredményéből és a 2026. decemberi makroadatokból indul. A DK és az MKKP egymás közti aránya becslés (együttes eredményük dokumentált).',
+    postal: { FIDESZ: 282666, TISZA: 46363, MH: 4859, MKKP: 1176, DK: 531 },
+    note: 'A 2026. áprilisi választás hivatalos körzeti és vármegyei eredményéből, valamint a 2026. decemberi makroadatokból indul.',
   },
   {
     id: 'hu-2026-01', label: '2026. január – a választás előtt', en: 'January 2026 – before the election', mode: 'alt', start: '2026-01-05', electionDay: '2026-04-12', lastElection: '2022-04-03', govSince: '2022-05-24', presidentUntil: '2029-03-05', localLast: '2024-06-09',
@@ -108,29 +113,18 @@ export const SCENARIOS: Scenario[] = [
   },
 ];
 
-/** Vármegyék: a körzetszám dokumentált (Vjt. 2. melléklet), a gazdasági és munkaerőpiaci index becslés. */
-export const HU_REGIONS: { id: string; name: string; seat: string; gdpIdx: number; unemp: number; urban: number; old: number; settle: number }[] = [
-  { id: 'HU-BU', name: 'Budapest', seat: 'Budapest', gdpIdx: 2.05, unemp: 0.6, urban: 1, old: 0.2, settle: 1 },
-  { id: 'HU-PE', name: 'Pest vármegye', seat: 'Budapest', gdpIdx: 0.80, unemp: 0.7, urban: 0.68, old: 0.175, settle: 187 },
-  { id: 'HU-FE', name: 'Fejér vármegye', seat: 'Székesfehérvár', gdpIdx: 0.95, unemp: 0.8, urban: 0.57, old: 0.2, settle: 108 },
-  { id: 'HU-KE', name: 'Komárom-Esztergom vármegye', seat: 'Tatabánya', gdpIdx: 0.97, unemp: 0.6, urban: 0.65, old: 0.195, settle: 76 },
-  { id: 'HU-VE', name: 'Veszprém vármegye', seat: 'Veszprém', gdpIdx: 0.74, unemp: 0.8, urban: 0.61, old: 0.215, settle: 217 },
-  { id: 'HU-GS', name: 'Győr-Moson-Sopron vármegye', seat: 'Győr', gdpIdx: 1.07, unemp: 0.5, urban: 0.60, old: 0.19, settle: 183 },
-  { id: 'HU-VA', name: 'Vas vármegye', seat: 'Szombathely', gdpIdx: 0.82, unemp: 0.7, urban: 0.60, old: 0.215, settle: 216 },
-  { id: 'HU-ZA', name: 'Zala vármegye', seat: 'Zalaegerszeg', gdpIdx: 0.68, unemp: 0.9, urban: 0.57, old: 0.23, settle: 258 },
-  { id: 'HU-BA', name: 'Baranya vármegye', seat: 'Pécs', gdpIdx: 0.65, unemp: 1.8, urban: 0.66, old: 0.215, settle: 301 },
-  { id: 'HU-SO', name: 'Somogy vármegye', seat: 'Kaposvár', gdpIdx: 0.62, unemp: 1.6, urban: 0.51, old: 0.22, settle: 246 },
-  { id: 'HU-TO', name: 'Tolna vármegye', seat: 'Szekszárd', gdpIdx: 0.71, unemp: 1.2, urban: 0.56, old: 0.215, settle: 109 },
-  { id: 'HU-BZ', name: 'Borsod-Abaúj-Zemplén vármegye', seat: 'Miskolc', gdpIdx: 0.68, unemp: 1.7, urban: 0.58, old: 0.2, settle: 358 },
-  { id: 'HU-HE', name: 'Heves vármegye', seat: 'Eger', gdpIdx: 0.70, unemp: 1.1, urban: 0.47, old: 0.21, settle: 121 },
-  { id: 'HU-NO', name: 'Nógrád vármegye', seat: 'Salgótarján', gdpIdx: 0.44, unemp: 2.2, urban: 0.41, old: 0.215, settle: 131 },
-  { id: 'HU-HB', name: 'Hajdú-Bihar vármegye', seat: 'Debrecen', gdpIdx: 0.76, unemp: 1.5, urban: 0.80, old: 0.19, settle: 82 },
-  { id: 'HU-JN', name: 'Jász-Nagykun-Szolnok vármegye', seat: 'Szolnok', gdpIdx: 0.62, unemp: 1.3, urban: 0.73, old: 0.21, settle: 78 },
-  { id: 'HU-SZ', name: 'Szabolcs-Szatmár-Bereg vármegye', seat: 'Nyíregyháza', gdpIdx: 0.56, unemp: 2.3, urban: 0.54, old: 0.18, settle: 229 },
-  { id: 'HU-BK', name: 'Bács-Kiskun vármegye', seat: 'Kecskemét', gdpIdx: 0.80, unemp: 1.0, urban: 0.68, old: 0.205, settle: 119 },
-  { id: 'HU-BE', name: 'Békés vármegye', seat: 'Békéscsaba', gdpIdx: 0.58, unemp: 1.2, urban: 0.72, old: 0.235, settle: 75 },
-  { id: 'HU-CS', name: 'Csongrád-Csanád vármegye', seat: 'Szeged', gdpIdx: 0.77, unemp: 0.9, urban: 0.75, old: 0.21, settle: 60 },
+/** Vármegyék: név és székhely itt, minden mutató a KSH STADAT tábláiból (tools/data/ksh.mjs). A munkanélküliség az országos ráta arányában értendő. */
+const SEATS: [string, string, string][] = [
+  ['HU-BU', 'Budapest', 'Budapest'], ['HU-PE', 'Pest vármegye', 'Budapest'], ['HU-FE', 'Fejér vármegye', 'Székesfehérvár'],
+  ['HU-KE', 'Komárom-Esztergom vármegye', 'Tatabánya'], ['HU-VE', 'Veszprém vármegye', 'Veszprém'], ['HU-GS', 'Győr-Moson-Sopron vármegye', 'Győr'],
+  ['HU-VA', 'Vas vármegye', 'Szombathely'], ['HU-ZA', 'Zala vármegye', 'Zalaegerszeg'], ['HU-BA', 'Baranya vármegye', 'Pécs'],
+  ['HU-SO', 'Somogy vármegye', 'Kaposvár'], ['HU-TO', 'Tolna vármegye', 'Szekszárd'], ['HU-BZ', 'Borsod-Abaúj-Zemplén vármegye', 'Miskolc'],
+  ['HU-HE', 'Heves vármegye', 'Eger'], ['HU-NO', 'Nógrád vármegye', 'Salgótarján'], ['HU-HB', 'Hajdú-Bihar vármegye', 'Debrecen'],
+  ['HU-JN', 'Jász-Nagykun-Szolnok vármegye', 'Szolnok'], ['HU-SZ', 'Szabolcs-Szatmár-Bereg vármegye', 'Nyíregyháza'], ['HU-BK', 'Bács-Kiskun vármegye', 'Kecskemét'],
+  ['HU-BE', 'Békés vármegye', 'Békéscsaba'], ['HU-CS', 'Csongrád-Csanád vármegye', 'Szeged'],
 ];
+export const COUNTY_DATA = counties;
+export const HU_REGIONS = SEATS.map(([id, name, seat]) => { const c = (counties.rows as Record<string, { gdpIdx: number; unemp: number; urban: number; old: number; settle: number; pop: number }>)[id]; return { id, name, seat, gdpIdx: c.gdpIdx, unemp: c.unemp, urban: c.urban, old: c.old, settle: c.settle, pop: c.pop }; });
 
 /** Dokumentált előzmények: ezek nem a szimuláció eseményei. */
 export const HU_FACTS: { date: string; title: string; src: string }[] = [
@@ -140,7 +134,7 @@ export const HU_FACTS: { date: string; title: string; src: string }[] = [
   { date: '2022-04-03', title: 'Országgyűlési választás: Fidesz–KDNP 135, közös ellenzéki lista 57, Mi Hazánk 6, német nemzetiségi lista 1 mandátum.', src: 'nvb22' },
   { date: '2024-06-09', title: 'Európai parlamenti és önkormányzati választás.', src: 'ep24' },
   { date: '2024-12-17', title: 'Módosult a választókerületi beosztás: Budapest 16, Pest vármegye 14 egyéni körzet.', src: 'vjt24' },
-  { date: '2026-04-12', title: 'Országgyűlési választás: Tisza Párt 141, Fidesz–KDNP 52, Mi Hazánk 6 mandátum.', src: 'ipu26' },
+  { date: '2026-04-12', title: 'Országgyűlési választás: Tisza Párt 141, Fidesz–KDNP 52, Mi Hazánk 6 mandátum.', src: 'nvi' },
   { date: '2026-05-12', title: 'Hivatalba lépett Magyar Péter kormánya.', src: 'korm' },
   { date: '2026-08-19', title: 'Baka András köztársasági elnök hivatalba lépett.', src: 'keh' },
   { date: '2026-12-14', title: 'Az Országgyűlés elfogadta a 2027. évi költségvetést: 47 695 Mrd Ft kiadás, 42 592 Mrd Ft bevétel, 5102 Mrd Ft hiány.', src: 'kv27' },

@@ -2,6 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { countPlurality, dhondt, hungarian, largestRemainder, mmp, passes, sainteLague } from '../src/institutions/electoral.ts';
 import { Rng } from '../src/core/rng.ts';
+import { newGame } from '../src/game/newgame.ts';
+import { SCENARIOS } from '../src/institutions/modules/hungary.ts';
+import { OEVK } from '../src/world/nation.ts';
 
 test("d'Hondt: tankönyvi példa (100/80/30/20 ezer, 8 hely)", () => {
   const r = dhondt([{ id: 'A', votes: 100000 }, { id: 'B', votes: 80000 }, { id: 'C', votes: 30000 }, { id: 'D', votes: 20000 }], 8);
@@ -23,16 +26,31 @@ test('2022: a hivatalos lista- és töredékszavazatokból a hivatalos listás m
   assert.deepEqual(r.list, { MNOO: 1, FIDESZ: 48, EGYSEG: 38, MH: 6 });
   assert.equal(Object.values(r.list).reduce((a, b) => a + b, 0), 93);
 });
-// A nemzetiségi listák szavazatösszegét (41 696) a közölt kedvezményes kvótából (26 712) számoltuk vissza,
-// ezért a kvóta itt nem független ellenőrzés; a 45/42/6 listás eredmény viszont az.
-test('2026: a hivatalos, töredékkel növelt szavazatokból 45/42/6 listás mandátum', () => {
-  const lists = { TISZA: 3385890, FIDESZ: 2458337, MH: 358372 }, basis = { TISZA: 4750673, FIDESZ: 4440872, MH: 703624 };
+// Nyers bemenet: az NVI körzeti egyéni és vármegyei listás szavazatai (data/hu/oevk.json) és a levélszavazatok.
+test('2026: a 106 körzet hivatalos szavazataiból a motor a kihirdetett eredményt adja (töredék, kvóta, 141/52/6)', () => {
+  const post: Record<string, number> = SCENARIOS.find((x) => x.id === 'hu-2026-12')!.postal, votes: Record<string, number> = { ...post };
+  for (const v of Object.values(OEVK.results.list26)) for (const [k, x] of Object.entries(v)) votes[k] = (votes[k] ?? 0) + x;
+  assert.deepEqual(votes, { TISZA: 3385890, FIDESZ: 2458337, MH: 358372, DK: 70298, MKKP: 51965, EGYEB: 41871 }); // az utóbbi a tizenkét nemzetiségi lista
   const r = hungarian({
-    lists: [{ id: 'TISZA', votes: lists.TISZA }, { id: 'FIDESZ', votes: lists.FIDESZ, parties: 2 }, { id: 'MH', votes: lists.MH }, { id: 'NEMZETISEGI', votes: 20848, minority: true }, { id: 'NEMZETISEGI2', votes: 20848, minority: true }],
-    constituencies: [], fragments: { TISZA: basis.TISZA - lists.TISZA, FIDESZ: basis.FIDESZ - lists.FIDESZ, MH: basis.MH - lists.MH },
+    lists: [{ id: 'TISZA', votes: votes.TISZA }, { id: 'FIDESZ', votes: votes.FIDESZ, parties: 2 }, { id: 'MH', votes: votes.MH }, { id: 'DK', votes: votes.DK }, { id: 'MKKP', votes: votes.MKKP }, { id: 'N1', votes: 20935, minority: true }, { id: 'N2', votes: 20936, minority: true }],
+    constituencies: OEVK.rows.map((o) => countPlurality(o.id, o.region, OEVK.results.smc26[o.id])),
   });
-  assert.deepEqual(r.list, { TISZA: 45, FIDESZ: 42, MH: 6 });
+  assert.deepEqual(r.smc, { TISZA: 96, FIDESZ: 10 });
+  assert.deepEqual([votes.TISZA + r.fragments.TISZA, votes.FIDESZ + r.fragments.FIDESZ, votes.MH + r.fragments.MH], [4750673, 4440872, 703624]);
   assert.equal(r.preferentialQuota, 26712);
+  assert.deepEqual(r.list, { TISZA: 45, FIDESZ: 42, MH: 6 });
+});
+test('a kiinduló támogatottság a dokumentált arányokat, a térkép a hivatalos győzteseket adja', () => {
+  for (const sc of SCENARIOS) {
+    const n = newGame({ seed: 'doc', mode: 'observer', country: 'HUN', scenario: sc.id }).nation, w = n.elections[0].winners!, cnt: Record<string, number> = {};
+    for (const p of Object.values(w)) cnt[p] = (cnt[p] ?? 0) + 1;
+    assert.equal(Object.keys(w).length, 106); for (const p of sc.parties) if (p.smc) assert.equal(cnt[p.id], p.smc, sc.id + ' ' + p.id);
+    const total = sc.parties.reduce((a, p) => a + p.list, 0);
+    if (sc.id !== 'hu-2026-12') { for (const p of sc.parties) assert.ok(Math.abs(n.support[p.id] - p.list / total) < 0.006, `${sc.id} ${p.id}: ${n.support[p.id]} / ${p.list / total}`); continue; }
+    const home: Record<string, number> = {}; for (const v of Object.values(OEVK.results.list26)) for (const [k, x] of Object.entries(v)) if (k !== 'EGYEB') home[k] = (home[k] ?? 0) + x;
+    const all = Object.values(home).reduce((a, b) => a + b, 0); for (const k in home) assert.ok(Math.abs(n.support[k] - home[k] / all) < 0.006, `${k}: ${n.support[k]} / ${home[k] / all}`);
+    for (const [id, v] of Object.entries(OEVK.results.smc26)) assert.equal(w[id], Object.entries(v).sort((a, b) => b[1] - a[1])[0][0]);
+  }
 });
 test('töredékszavazat: vesztes szavazat + győztes többlete a második hely + 1 fölött', () => {
   const c = countPlurality('X', 'r', { A: 30000, B: 20000, C: 5000 });

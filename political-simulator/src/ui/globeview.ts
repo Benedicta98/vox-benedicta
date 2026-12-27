@@ -65,4 +65,4 @@ export function globeHover(app: App, u: number, v: number, e: PointerEvent | nul
   const t = THEMES.find((x) => x.id === app.v<string>('theme', 'relief')), l = w ? lead(w, g.c) : null; showTip(e.clientX, e.clientY, `<b>${esc(r?.hu ?? g.n)}</b>${w && t?.val ? `<div>${esc(t.name)}<b>${esc(t.val(g.c, w))}</b></div>` : l ? `<div><i class="dot" style="background:${l.color}"></i>${esc(l.short)}</div>` : ''}`);
 }
 export function globePick(app: App, u: number, v: number): string | null { const G = app.stage.globe; if (!G?.ready) return null; const i = G.pick(u, v); if (i < 0) return null; if (G.oevk) { app.ui.oevk = OEVK[i].id; return app.w!.focus; } return GEO.regions[i].c; }
-export function flyTo(app: App, c: string | null): void { const G = app.stage?.globe; if (!G?.ready) return; if (!c) { G.goal.dist = 3.3; G.dirty = true; return; } const f = G.frame(c); G.fly(f.lon, f.lat, f.dist); }
+export function flyTo(app: App, c: string | null): void { const G = app.stage?.globe; if (!G?.ready) return; if (!c) { G.goal.dist = 3.3; G.dirty = true; return; } const f = G.frame(c, true); G.fly(f.lon, f.lat, f.dist); }

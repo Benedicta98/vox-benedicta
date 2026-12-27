@@ -8,7 +8,7 @@
 |---|---|
 | Interaktív 3D-s földgömb | Kész |
 | Országválasztó | Kész, 197 szuverén ország |
-| Magyarország részletes modulja | Kész; a választókerületi határok sematikusak |
+| Magyarország részletes modulja | Kész, hivatalos körzethatárokkal és 2026-os szavazatokkal |
 | Választási és mandátumszámító motor | Kész, hivatalos eredményekkel ellenőrizve |
 | Szereplők döntési rendszere | Kész |
 | Dinamikus eseménygenerátor | Kész, 27 szálfajta |

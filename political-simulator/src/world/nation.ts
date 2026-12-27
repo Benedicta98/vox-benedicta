@@ -9,7 +9,7 @@ import { GOV_SINCE, HEAD_UNTIL, HOME, KNOWN } from './known.ts';
 import { runoff } from '../politics/runoff.ts';
 import { BUDGET_LINES, POLICIES, type PostId } from '../gov/policies.ts';
 import { BASE_SALIENCE, BASE_TURNOUT, GROUP_IDS, ISSUE_IDS, calibrate, groupWeights, performance, tally } from '../society/model.ts';
-import { clamp, dlog } from '../core/dmath.ts';
+import { clamp, dexp, dlog, dpow } from '../core/dmath.ts';
 import { parseDay, ymd } from '../core/calendar.ts';
 import type { Rng } from '../core/rng.ts';
 import { createActor } from '../actors/create.ts';
@@ -17,8 +17,35 @@ import { makeName, poolOf } from '../actors/names.ts';
 import { largestRemainder } from '../institutions/electoral.ts';
 import { pcOf } from './build.ts';
 
-export interface Oevk { id: string; region: string; no: number; name: string; seat: string; lon: number; lat: number; electors: number | null; geo: number[][][] }
-export const OEVK = oevkJson as unknown as { status: string; source: string; validFrom: string; results: Record<string, Record<string, Record<string, number>>> | null; rows: Oevk[] };
+export interface Oevk { id: string; region: string; no: number; name: string; seat: string; lon: number; lat: number; electors: number; geo: number[][][] }
+type Votes = Record<string, Record<string, number>>;
+export const OEVK = oevkJson as unknown as { status: string; source: string; url: string; validFrom: string; results: { smc26: Votes; list26: Votes; smc22: Votes; county22: Votes }; rows: Oevk[] };
+const share = (v: Record<string, number> | undefined, k: string): number => { let t = 0; for (const x in v) t += v[x]; return t ? (v![k] ?? 0) / t : 0; };
+/** 2026: körzeti listás arányok. Listás eredmény csak vármegyénként jelenik meg, ezért a hivatalos egyéni szavazatokat arányosan a vármegyei listás végeredményhez illeszti. */
+function pattern26(ids: PartyId[]): Votes {
+  const R = OEVK.results, out: Votes = {};
+  for (const g of HU_REGIONS) {
+    const L = R.list26[g.id], cs = OEVK.rows.filter((o) => o.region === g.id), tot = ids.reduce((a, p) => a + (L[p] ?? 0), 0), w = cs.map((o) => Object.values(R.smc26[o.id]).reduce((a, b) => a + b, 0)), W = w.reduce((a, b) => a + b, 0);
+    const x = cs.map((o, i) => ids.map((p) => R.smc26[o.id][p] ?? ((L[p] ?? 0) / tot) * w[i]));
+    for (let it = 0; it < 40; it++) { ids.forEach((p, k) => { const s = x.reduce((a, r) => a + r[k], 0); if (s) for (const r of x) r[k] *= (L[p] ?? 0) / s; }); x.forEach((r, i) => { const s = r.reduce((a, b) => a + b, 0), f = ((w[i] / W) * tot) / s; for (let k = 0; k < r.length; k++) r[k] *= f; }); }
+    cs.forEach((o, i) => { const s = x[i].reduce((a, b) => a + b, 0); out[o.id] = Object.fromEntries(ids.map((p, k) => [p, x[i][k] / s])); });
+  }
+  return out;
+}
+/** A 2022-es egyéni eredmény területi eltérése az országos aránytól. Budapest és Pest körzetei azóta változtak, ott a vármegyei arányt a 2026-os belső különbségek osztják tovább. */
+const NAT22: Record<string, number> = {}; for (const v of Object.values(OEVK.results.county22)) for (const k in v) NAT22[k] = (NAT22[k] ?? 0) + v[k];
+const TWIN: Record<string, string> = { FIDESZ: 'FIDESZ', MH: 'MH', MKKP: 'MKKP', ELL: 'TISZA' };
+function dev22(o: Oevk, b: string): number { const R = OEVK.results, old = R.smc22[o.id]; if (old) return share(old, b) / share(NAT22, b); const cs = OEVK.rows.filter((q) => q.region === o.region), t = TWIN[b], avg = cs.reduce((a, q) => a + share(R.smc26[q.id], t), 0) / cs.length; return (share(R.county22[o.region], b) / share(NAT22, b)) * (avg ? Math.max(0.3, share(R.smc26[o.id], t) / avg) : 1); }
+/** A 2022-ben ellenzéki győzelmet hozó körzetek a mai beosztásban (a két legnagyobb tömb különbsége szerint). */
+const lost22 = (k: number): Set<string> => { const lead = (o: Oevk): number => share(NAT22, 'ELL') * dev22(o, 'ELL') - share(NAT22, 'FIDESZ') * dev22(o, 'FIDESZ'); return new Set([...OEVK.rows].sort((a, b) => lead(b) - lead(a) || (a.id < b.id ? -1 : 1)).slice(0, k).map((o) => o.id)); };
+/** Korábbi kiindulópontok: a 2022-es egyéni eredmény területi mintája, a kiindulópont országos arányaira illesztve. */
+function pattern22(n: Nation, ps: PartySeed[], sc: string): Votes {
+  const bloc = (p: string): [string, number] => (p === 'FIDESZ' ? ['FIDESZ', 1] : p === 'MH' ? ['MH', 1] : p === 'MKKP' ? ['MKKP', 1] : p === 'NEMZ' || p === 'EGYEB' ? ['', 0] : p === 'JOBBIK' && sc === 'hu-2018-05' ? ['MH', 0.5] : p === 'TISZA' ? ['ELL', 0.6] : ['ELL', 1]);
+  const total = ps.reduce((a, p) => a + p.list, 0), row = new Map(n.cons.map((c) => [c.id, c]));
+  const T = OEVK.rows.map((o) => ps.map((p) => { const [b, k] = bloc(p.id), c = row.get(o.id)!, own = b === 'ELL' ? 0.3 * p.urban * (c.groups[3] / 0.17 - 1) + 1.2 * p.old * (c.groups[5] - 0.24) : 0; return (p.list / total) * (b ? dpow(Math.max(0.12, dev22(o, b)), k) : 1) * dexp(clamp(own, -0.6, 0.6)); }));
+  const W = OEVK.rows.map((o) => o.electors), sw = W.reduce((a, b) => a + b, 0); for (let it = 0; it < 60; it++) { T.forEach((r) => { const s = r.reduce((a, b) => a + b, 0); for (let k = 0; k < r.length; k++) r[k] /= s; }); ps.forEach((p, k) => { const s = T.reduce((a, r, i) => a + r[k] * W[i], 0) / sw; if (s) for (const r of T) r[k] *= p.list / total / s; }); }
+  return Object.fromEntries(OEVK.rows.map((o, i) => { const s = T[i].reduce((a, b) => a + b, 0); return [o.id, Object.fromEntries(ps.map((p, k) => [p.id, T[i][k] / s]))]; }));
+}
 
 const emptyIssues = (x: number) => Object.fromEntries(ISSUE_IDS.map((i) => [i, x])) as Nation['perf'];
 
@@ -101,33 +128,34 @@ export function buildHungary(c: Country, sc: Scenario, r: Rng, startDay: number)
   e.interest = e.costOfDebt * e.debt; c.lever = { rev0: m.rev };
   n.turnout = sc.turnout;
   n.regions = HU_REGIONS.map((x) => { const cen = regionCenter(regionsOf('HUN').find((q) => q.id === x.id)!); return { id: x.id, name: x.name, pop: 0, gdpIdx: x.gdpIdx, unemp: x.unemp, lon: cen[0], lat: cen[1], shareOld: x.old, urban: x.urban, head: null, geo: [x.id] } satisfies Region; });
-  const adults = c.demo.pop * (1 - c.demo.y * 1.22), per = (adults * 1e6) / 106;
   n.cons = OEVK.rows.map((o) => {
     const reg = HU_REGIONS.find((q) => q.id === o.region)!, big = OEVK.rows.filter((q) => q.region === o.region && q.seat === o.seat).length > 1 || o.no === 1;
     const urban = o.region === 'HU-BU' ? 1 : clamp(reg.urban + (big ? 0.22 : -0.12), 0.2, 0.97);
-    return { id: o.id, region: o.region, name: o.name, seat: o.seat, lon: o.lon, lat: o.lat, electors: Math.round(o.electors ?? per), groups: groupWeights(urban, reg.old), base: {}, mp: null } satisfies Constituency;
+    return { id: o.id, region: o.region, name: o.name, seat: o.seat, lon: o.lon, lat: o.lat, electors: o.electors, groups: groupWeights(urban, reg.old), base: {}, mp: null } satisfies Constituency;
   });
-  for (const x of n.regions) { const k = n.cons.filter((q) => q.region === x.id); x.pop = Math.round((k.reduce((a, q) => a + q.electors, 0) / n.cons.reduce((a, q) => a + q.electors, 0)) * c.demo.pop * 1e6); }
+  { const all = HU_REGIONS.reduce((a, q) => a + q.pop, 0); for (const x of n.regions) x.pop = Math.round((HU_REGIONS.find((q) => q.id === x.id)!.pop / all) * c.demo.pop * 1e6); }
   n.parties = sc.parties.map((p) => makeParty(p, true, r));
   commonSetup(n, c, r, pool, year, startDay);
   for (const p of sc.parties) staffParty(n, n.parties.find((q) => q.id === p.id)!, r, pool, year, p.seats > 40 ? 14 : p.seats > 5 ? 9 : 5);
-  seedSupport(n, sc.parties, r, OEVK.results?.[sc.id] ?? null);
+  const real = sc.id === 'hu-2026-12'; seedSupport(n, sc.parties, r, real ? pattern26(sc.parties.map((p) => p.id)) : pattern22(n, sc.parties, sc.id));
   setBudget(n, c, year, m.rev, m.deficit);
   // induló képviselők: a legerősebb körzetek a dokumentált egyéni mandátumszám szerint
   const winners: Record<string, PartyId> = {}, t = tally(n, sc.parties.map((p) => p.id), 'smc');
-  const official = OEVK.results?.[sc.id];
-  if (official) for (const [id, v] of Object.entries(official)) winners[id] = Object.entries(v).sort((a, b) => b[1] - a[1])[0][0];
+  if (real) for (const [id, v] of Object.entries(OEVK.results.smc26)) winners[id] = Object.entries(v).sort((a, b) => b[1] - a[1])[0][0];
   else if (sc.parties.some((p) => p.smc)) {
     const cap = Object.fromEntries(sc.parties.map((p) => [p.id, p.smc ?? 0]));
-    let miss = 106 - Object.values(cap).reduce((a, b) => a + b, 0); for (const p of sc.parties) if (miss > 0 && !p.smc && p.seats > 9) { const k = Math.min(miss, p.seats); cap[p.id] = k; miss -= k; }
-    const cand: [number, string, string][] = []; n.cons.forEach((q, ci) => sc.parties.forEach((p, i) => { if (cap[p.id]) cand.push([t.cons[ci][i] - Math.max(...t.cons[ci].filter((_, j) => j !== i)), q.id, p.id]); }));
+    // a közös ellenzéki jelöltek egyéni mandátumai a frakcióméretek arányában
+    const miss = 106 - Object.values(cap).reduce((a, b) => a + b, 0), join = sc.parties.filter((p) => !p.smc && p.seats > 9), all = join.reduce((a, p) => a + p.seats, 0); let left = miss; if (all) for (const p of join) { cap[p.id] = Math.floor((miss * p.seats) / all); left -= cap[p.id]; }
+    for (const p of [...join].sort((a, b) => ((miss * b.seats) / all) % 1 - ((miss * a.seats) / all) % 1 || (a.id < b.id ? -1 : 1)).slice(0, left)) cap[p.id]++;
+    const lost = sc.lastElection === '2022-04-03' ? lost22(miss) : null;
+    const cand: [number, string, string][] = []; n.cons.forEach((q, ci) => sc.parties.forEach((p, i) => { if (cap[p.id] && (!lost || lost.has(q.id) !== (p.id === 'FIDESZ'))) cand.push([t.cons[ci][i] - Math.max(...t.cons[ci].filter((_, j) => j !== i)), q.id, p.id]); }));
     // a kisebb pártok kapják először a legjobb körzeteiket
     const small = Object.entries(cap).filter((x) => x[1]).sort((a, b) => a[1] - b[1]);
     for (const [p, k] of small) { let left = k; for (const x of cand.filter((q) => q[2] === p).sort((a, b) => b[0] - a[0] || (a[1] < b[1] ? -1 : 1))) { if (!left) break; if (!winners[x[1]]) { winners[x[1]] = p; left--; } } }
   }
   seatMps(n, r, pool, Object.fromEntries(sc.parties.map((p) => [p.id, p.seats])), winners);
   n.facts = HU_FACTS.filter((f) => parseDay(f.date) <= startDay).map((f) => { const s = SOURCES.find((q) => q.id === f.src)!; return { day: parseDay(f.date), title: f.title, source: s.title, url: s.url }; });
-  n.elections.push({ id: 'e0', day: parseDay(sc.lastElection), country: 'HUN', kind: 'parliament', simulated: false, turnout: sc.id === 'hu-2026-01' ? 0.6959 : sc.turnout, list: sc.id === 'hu-2026-01' ? {} : Object.fromEntries(sc.parties.map((p) => [p.id, p.list / 100])), seats: Object.fromEntries(sc.parties.filter((p) => p.seats).map((p) => [p.id, p.seats])), winners, names: Object.fromEntries(sc.parties.map((p) => [p.id, [p.short, p.color]])), source: 'NVI / NVB', note: OEVK.results?.[sc.id] ? undefined : 'Az országos eredmény dokumentált; a körzetenkénti kiosztás a modell becslése.', valid: sc.valid });
+  n.elections.push({ id: 'e0', day: parseDay(sc.lastElection), country: 'HUN', kind: 'parliament', simulated: false, turnout: sc.id === 'hu-2026-01' ? 0.6959 : sc.turnout, list: sc.id === 'hu-2026-01' ? {} : Object.fromEntries(sc.parties.map((p) => [p.id, p.list / 100])), seats: Object.fromEntries(sc.parties.filter((p) => p.seats).map((p) => [p.id, p.seats])), winners, names: Object.fromEntries(sc.parties.map((p) => [p.id, [p.short, p.color]])), source: 'NVI / NVB', shares: real ? Object.fromEntries(Object.entries(OEVK.results.smc26).map(([id, v]) => [id, Object.fromEntries(Object.keys(v).filter((p) => p !== 'EGYEB').map((p) => [p, share(v, p)]))])) : undefined, note: real ? undefined : 'Az országos eredmény dokumentált; a körzetenkénti kiosztás a 2022-es egyéni eredmények területi mintájából készült becslés.', valid: sc.valid });
   c.lastElection = parseDay(sc.lastElection); c.nextElection = parseDay(sc.electionDay); c.govSince = parseDay(sc.govSince);
   formInitialGovernment(n, r, sc.gov, c.govSince, pool, year);
   const pres = createActor(n, r, pool, 'institution', 'köztársasági elnök', null, year, { fame: 0.7 });
