@@ -1,0 +1,123 @@
+# Adatforrások és becslések
+
+Az adatok állása: 2026. december. A játékban ugyanez az **Adatok és források** oldalon olvasható.
+
+A program háromféle adatot különböztet meg: *dokumentált* (forrása és dátuma van), *becsült* (képletből vagy kézi közelítésből) és *szimulált* (a játszmában keletkezett). Az utóbbi sosem jelenik meg tényként.
+
+## Magyarország
+
+| Forrás | Érvényes |
+|---|---|
+| [2011. évi CCIII. törvény az országgyűlési képviselők választásáról](https://njt.hu/jogszabaly/2011-203-00-00) | 2026-01-01 |
+| [2024. évi LXXIX. törvény egyes választási tárgyú törvények módosításáról](https://mkogy.jogtar.hu/jogszabaly?docid=A2400079.TV) | 2025-01-01 |
+| [Magyarország Alaptörvénye](https://njt.hu/jogszabaly/2011-4301-02-00) | 2026-07-20 |
+| [Az NVB megállapítása a 2026. április 12-i választás országos listás eredményéről (sajtóközlés)](https://infostart.hu/belfold/2026/04/29/valasztas-2026-megallapitotta-az-orszagos-listas-eredmenyt-az-nvb) | 2026-04-29 |
+| [IPU Parline: Hungary, National Assembly, April 2026](https://data.ipu.org/parliament/HU/HU-LC01/election/HU-LC01-E20260412) | 2026-04-12 |
+| [1/2022. (IV. 26.) NVB közlemény a 2022. évi választás eredményéről](https://njt.jog.gov.hu/jogszabaly/2022-1-C0-6H) | 2022-04-26 |
+| [Győzteskompenzáció – a 2022-es töredékszavazatok (NVI-adatok alapján)](https://hu.wikipedia.org/wiki/Gy%C5%91zteskompenz%C3%A1ci%C3%B3) | 2022-04-26 |
+| [2018 Hungarian parliamentary election (NVI-adatok alapján)](https://en.wikipedia.org/wiki/2018_Hungarian_parliamentary_election) | 2018-04-08 |
+| [2024 European Parliament election in Hungary (NVI-adatok alapján)](https://en.wikipedia.org/wiki/2024_European_Parliament_election_in_Hungary) | 2024-06-09 |
+| [Közvélemény-kutatások, 2026. január (Medián, IDEA, Publicus, Závecz összefoglalói)](https://telex.hu/english/2026/01/14/tisza-party-gains-ground-again-currently-12-percentage-points-ahead-of-fidesz-among-likely-voters) | 2026-01-27 |
+| [A 2027. évi központi költségvetés elfogadása](https://telex.hu/gazdasag/2026/12/14/2027-koltsegvetes-elfogadas-parlament-modosito-javaslatok) | 2026-12-14 |
+| [Közlemény a Monetáris Tanács 2026. december 15-i üléséről](https://www.mnb.hu/monetaris-politika/a-monetaris-tanacs/kozlemenyek/2026/kozlemeny-a-monetaris-tanacs-2026-december-15-i-uleserol) | 2026-12-15 |
+| [Fogyasztóiár-index, 2026. november (KSH-adat)](https://allampapirkalkulator.hu/inflacio) | 2026-11-30 |
+| [Európai Bizottság, országprognózis: Magyarország](https://economy-finance.ec.europa.eu/economic-surveillance-eu-member-states/country-pages/hungary/economic-forecast-hungary_en) | 2026-11-15 |
+| [Adóváltozások 2027 (elfogadva 2026. november 24.)](https://www.ey.com/hu_hu/insights/tax/kiemelt-adovaltozasok) | 2026-11-30 |
+| [CIA World Factbook (factbook.json)](https://github.com/factbook/factbook.json) | 2026-02-01 |
+| [Hivatalba lépett az új köztársasági elnök](https://telex.hu/belfold/2026/08/19/baka-andras-koztarsasagi-elnok-sandor-palota-atvette-hivatalat) | 2026-08-19 |
+| [Megalakult a kormány (2026. május 12.)](https://telex.hu/belfold/2026/05/12/felallt-magyar-peter-vezetesevel-az-uj-kormany) | 2026-05-12 |
+
+A választási motor tesztjei a 2022-es és a 2026-os hivatalos szavazatszámokból a hivatalos listás mandátumokat adják vissza.
+
+**Másodlagos forrásból származik** több magyar adat, mert a hivatalos oldalak ebből a fejlesztői környezetből nem voltak elérhetők: a 2026-os eredmény sajtóközlésből és az IPU adatbázisából, a 2018-as és a 2024-es eredmény a Wikipédiáról, az infláció pénzügyi portálról.
+
+**Becslés:**
+
+- a DK és az MKKP egymás közti aránya 2026-ban (az együttes eredményük dokumentált);
+- a 2022-es közös ellenzéki lista felosztása a tagpártok között;
+- a 2018-as és 2022-es kiindulópont kerekített makroadatai;
+- a 2026. januári támogatottság: öt közvélemény-kutatás kerekített átlaga;
+- a vármegyék gazdasági és munkaerőpiaci indexe;
+- a pártok területi eloszlásának meredeksége;
+- a 106 egyéni választókerület **határvonala sematikus**: a számuk, számozásuk és székhelyük a törvényt követi, a vonal nem.
+
+## Külföldi választási eredmények
+
+| Ország | Választás | Forrás |
+|---|---|---|
+| Dél-afrikai Köztársaság | 2024-05-29 | Electoral Commission of South Africa, 2024. május 29. (kézi rögzítés, link nélkül, ellenőrizendő) |
+| Kínai Köztársaság | 2024-01-13 | Central Election Commission, 2024. január 13. (kézi rögzítés, link nélkül, ellenőrizendő) |
+| Egyesült Királyság | 2024-07-04 | [UK Parliament, Election Results](https://www.electionguide.org/elections/id/4446) |
+| Amerikai Egyesült Államok | 2026-11-03 | [Roll Call, NBC News: a képviselőház végleges összetétele](https://rollcall.com/2026/12/12/louisiana-republicans-runoff-elections-miguez-firment) |
+| Kanada | 2025-04-28 | [Elections Canada](https://en.wikipedia.org/wiki/Results_breakdown_of_the_2025_Canadian_federal_election) |
+| Ausztrália | 2025-05-03 | [Australian Electoral Commission](https://results.aec.gov.au/31496/Website/HouseStateFirstPrefsByParty-31496-NAT.htm) |
+| India | 2024-06-01 | [Election Commission of India](https://www.bankbazaar.com/voter-id/election-results.html) |
+| Franciaország | 2024-07-07 | [Ministère de l’Intérieur; az első forduló szavazatarányai](https://lcp.fr/actualites/legislatives-2024-les-resultats-definitifs-du-1er-tour-le-rn-et-ses-allies-en-tete) |
+| Olaszország | 2022-09-25 | [Ministero dell’Interno (Pagella Politica); a kisebb pártok aránya becslés](https://cdn.pagellapolitica.it/wp-content/uploads/2022/10/Guida-post-voto_def2.pdf) |
+| Mexikó | 2024-06-02 | [Instituto Nacional Electoral (La Jornada)](https://comunicacion.diputados.gob.mx/sintesis/LINKSIN2/11624_P_889_0_PRESENTAINERESULTADOS_RESULTADOSDISTRITALES_3DIP.pdf) |
+| Szlovénia | 2026-03-22 | [Državna volilna komisija](https://www.electionguide.org/elections/id/5063) |
+| Svédország | 2026-09-13 | [Sveriges riksdag](https://www.riksdagen.se/en/news/articles/2026/sep/19/the-new-riksdag-after-the-elections_cmsad780a37-f1ae-4d47-a4a7-b6ea2a69a21een/) |
+| Dánia | 2026-03-24 | [Danmarks Statistik](https://www.robert-schuman.eu/en/observatoire/6772) |
+| Bulgária | 2026-04-19 | [Central Election Commission (BTA)](https://www.bta.bg/en/news/bulgaria/1112617-central-election-commission-announces-seat-distribution-in-52nd-national-assembl) |
+| Szerbia | 2026-11-01 | [Republic Electoral Commission](https://en.wikipedia.org/wiki/2026_Serbian_parliamentary_election) |
+| Lettország | 2026-10-03 | [Ośrodek Studiów Wschodnich a hivatalos eredményről](https://www.osw.waw.pl/en/publikacje/analyses/2026-10-06/latvian-parliamentary-election-historic-victory-united-list) |
+| Ciprus | 2026-05-24 | [International IDEA, Democracy Tracker](https://www.idea.int/democracytracker/report/cyprus/may-2026) |
+| Oroszország | 2026-09-20 | [Central Election Commission (Meduza, AP)](https://meduza.io/en/news/2026/09/25/united-russia-won-349-of-450-seats-in-russia-s-new-state-duma-parliament-will-include-46-war-participants) |
+| Japán | 2026-02-08 | [nippon.com, Kyodo](https://www.nippon.com/en/japan-data/h02703/) |
+| Izrael | 2026-10-27 | [Central Elections Committee (The Times of Israel)](https://www.timesofisrael.com/central-elections-committee-publishes-final-election-results-knesset-to-be-sworn-in-nov-10/) |
+| Új-Zéland | 2026-11-07 | [Electoral Commission (1News)](https://www.1news.co.nz/2026/11/27/the-special-votes-are-in-whats-changed-since-election-night/) |
+| Brazília | 2026-10-04 | [Agência Senado](https://www12.senado.leg.br/noticias/materias/2026/10/05/camara-pl-obtem-a-maior-bancada-federacao-pt-pcdob-pv-e-a-segunda-forca) |
+| Thaiföld | 2026-02-08 | [AFP, Thairath; a győztes száma nem hivatalos összesítés](https://www.thestar.com.my/aseanplus/aseanplus-news/2026/03/06/election-results-certified) |
+| Argentína | 2025-10-26 | [Buenos Aires Times, frakciólétszámok](https://www.batimes.com.ar/news/argentina/milei-in-pole-position-as-la-libertad-avanza-claims-first-minority-in-congress.phtml) |
+
+A többi ország parlamenti összetétele a CIA World Factbook utolsó kiadásából való (2026. február), ezért elavult lehet.
+
+**Becslés vagy bizonytalan:**
+
+- ahol nincs szavazatarány, a program a mandátumokból becsli;
+- az Egyesült Államok 2026-os országos szavazataránya és az olasz kisebb pártok aránya becslés;
+- a thaiföldi győztes mandátumszáma nem hivatalos összesítés; a bolgár Vazrazsdane 12 vagy 13 helye a forrásokban eltér;
+- Kína, Kuba, Észak-Korea és Eritrea frakciómegoszlása becslés;
+- a kormánypártok listája (`GOVERNING`) és az elnöki ciklusok dátumai (`GOV_SINCE`, `HEAD_UNTIL`) nagyrészt általános ismeretből származnak. Külön ellenőrizve: Szlovénia, Svédország, Dánia, Bulgária, Szerbia, Románia, Új-Zéland, Izrael, Lettország, Brazília.
+
+## Világadatok és térkép
+
+| Adat | Forrás |
+|---|---|
+| Országok gazdasága, népessége, intézményei | [CIA World Factbook, factbook.json](https://github.com/factbook/factbook.json) (közkincs) |
+| Országhatárok, tartományok, városok, vizek | [Natural Earth](https://github.com/nvkelso/natural-earth-vector) (közkincs) |
+| Domborzat (magasságkép) | a [three-globe](https://www.npmjs.com/package/three-globe) npm-csomag (MIT licenc) `earth-topology.png` mintaképe, 1440×720 képpontra kicsinyítve; az eredeti mérési forrást a csomag nem nevezi meg |
+| Tartományok lakossága | kerekített népszámlálási adatok; ahol nincs, városokból és területből becsült |
+
+A Balaton körvonala kézi közelítés.
+
+**Vitatott területek.** A játék egyszerűsített, technikai besorolást használ: a Krím Ukrajnához, Szomáliföld Szomáliához, Észak-Ciprus Ciprushoz tartozik. Ez nem állásfoglalás.
+
+## Frissítés
+
+- **Játékon belül:** Beállítás → Adatok → *Lekérés a Világbanktól*. A heti ellenőrzés csak értesít, magától semmit nem telepít.
+- **Parancssorból:** `node tools/update-data.mjs csomag.json`, majd a fájl tartalmának beillesztése ugyanitt.
+- **Kézi csomag:** választási eredmény, kormány, választási szabály, parlamenti létszám és szervezeti tagság is frissíthető.
+
+Automatikus lekérés csak a gazdasági és népesedési mutatókra van. Törvényt, választási eredményt és tagságot egyelőre kézzel kell csomagba írni; a magyar adatok a `hungary.ts` modulban frissíthetők.
+
+Telepítés előtt minden eltérés látható. A program elutasítja a forrás vagy dátum nélküli, a tartományon kívüli és az összegükben hibás adatokat, és régebbi választással nem ír felül frissebbet. A csomag pontosan visszavonható, a már elindított játszmákat nem módosítja.
+
+```json
+{
+  "format": 1, "id": "pl-minta", "version": "1", "title": "Minta: kitalált számok", "created": "2027-10-20",
+  "source": { "title": "A forrás neve", "url": "https://example.org" },
+  "patches": [{ "path": "country/POL/infl", "v": 2.9, "year": 2026 }],
+  "facts": [{
+    "country": "POL", "date": "2027-10-10",
+    "election": [["Civic Coalition", "KO", 200, 36.5], ["Law and Justice", "PiS", 170, 31], ["Confederation", "Konf", 90, 17.2]],
+    "government": { "parties": ["KO", "Konf"], "since": "2027-12-01" },
+    "rules": { "kind": "pr_regional", "threshold": 0.05, "formula": "dhondt" },
+    "house": { "seats": 460, "term": 4 }
+  }]
+}
+```
+
+## Korábbi kiindulópontok
+
+A 2018-as és a 2022-es játszma Magyarországot az akkori adatokból indítja, a külföldet viszont a mai pártösszetétellel és mutatókkal. A külföldi választások naptára a kiindulóponthoz igazodik.

@@ -2,6 +2,7 @@
 import type { App } from '../app/app.ts';
 import type { ElectionRecord, World } from '../world/types.ts';
 import { NREG, OEVK } from '../globe/globe.ts';
+import { cityName } from '../world/citynames.ts';
 import { CITIES, GEO, ROW, SOVEREIGN } from '../world/data.ts';
 import { regionCenter } from '../geo/topology.ts';
 import { relation } from '../world/diplomacy.ts';
@@ -45,7 +46,7 @@ export function legend(app: App): V | null {
   const t = THEMES.find((x) => x.id === app.v<string>('theme', 'relief')); if (!t || t.id === 'relief') return null; if (t.keys) return h('div', { class: 'leg' }, t.keys(w).map(([n, c]) => h('span', { key: n }, dot(c), n))); const s = t.scale!; return h('div', null, h('div', { class: 'grad', style: `background:${gradient(s.f, s.div ? -1 : 0, 1)}` }), h('div', { class: 'gl' }, h('span', null, s.a), s.m ? h('span', null, s.m) : null, h('span', null, s.b)));
 }
 // ---------- feliratok ----------
-let lab: { id: string; name: string; lon: number; lat: number; w: number }[] | null = null; const CITY = CITIES.map((c) => ({ n: c[1], c: c[0], lon: c[2], lat: c[3], p: c[4], cap: !!c[5] })).sort((a, b) => (b.cap ? 1 : 0) * 3000 + b.p - (a.cap ? 1 : 0) * 3000 - a.p); let regLab: { c: string; n: string; lon: number; lat: number }[] = [];
+let lab: { id: string; name: string; lon: number; lat: number; w: number }[] | null = null; const CITY = CITIES.map((c) => ({ n: cityName(c[1]), c: c[0], lon: c[2], lat: c[3], p: c[4], cap: !!c[5] })).sort((a, b) => (b.cap ? 1 : 0) * 3000 + b.p - (a.cap ? 1 : 0) * 3000 - a.p); let regLab: { c: string; n: string; lon: number; lat: number }[] = [];
 export function globeLabels(app: App): (x: CanvasRenderingContext2D, W: number, H: number, px: number) => void {
   return (x, W, H, px) => {
     const G = app.stage.globe; lab ??= SOVEREIGN.map((r) => { const f = G.frame(r.id); return { id: r.id, name: r.hu, lon: f.lon, lat: f.lat, w: f.dist - 1 }; }).sort((a, b) => b.w - a.w); const alt = G.view.dist - 1, used: [number, number, number, number][] = [], fit = (X: number, Y: number, w: number, hh: number): boolean => { for (const u of used) if (Math.abs(u[0] - X) < (u[2] + w) / 2 && Math.abs(u[1] - Y) < (u[3] + hh) / 2) return false; used.push([X, Y, w, hh]); return true; }, theme = G.themeGoal > 0.5, sel = G.selCountry;

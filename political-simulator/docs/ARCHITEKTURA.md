@@ -1,0 +1,80 @@
+# Architektúra
+
+## Alapelvek
+
+- **A világ egyetlen egyszerű JSON-állapot** (`src/world/types.ts`). Menthető, elágaztatható, összehasonlítható.
+- **Az állapotot két belépési pont módosítja**: `tick(w)` egy napot léptet, `exec(w, parancs)` a játékos döntését hajtja végre. A parancsok naplóba kerülnek, így a játszma a véletlenmagból és a naplóból pontosan visszajátszható.
+- **Megismételhetőség**: minden alrendszer saját véletlenfolyamot kap (`core/rng.ts`), a hatvány-, logaritmus- és szögfüggvények saját megvalósításúak (`core/dmath.ts`), ezért a böngésző és a Node eredménye megegyezik.
+- **A szimuláció nem tud a megjelenítésről.** A `core`–`game` mappák felület nélkül, parancssorból is futnak; a tesztek így dolgoznak.
+
+## Rétegek
+
+```
+data/  (verziózott adatcsomagok)          src/i18n (nyelvtan, felületszótár)
+   │                                               │
+world ── institutions ── politics ── gov ── economy ── society ── actors ── events
+   └──────────────── game (tick, parancsok, játékos) ─────────────────┘
+                              │ csak olvasás
+     tv (műsorszerkesztő) ── globe ── scenes ── characters ── audio
+                              │
+                    render (saját WebGL2) ── ui ── app
+```
+
+| Kért rendszer | Hely |
+|---|---|
+| Globális világmodell | `src/world`, `src/game/tick.ts` |
+| Földrajzi és térképmotor | `src/geo`, `src/globe`, `src/ui/globeview.ts` |
+| Intézményi és választási motor | `src/institutions`, `src/politics/election.ts`, `runoff.ts` |
+| Gazdasági szimuláció | `src/economy/model.ts`, `src/gov/effects.ts` |
+| Társadalmi szimuláció | `src/society/model.ts` |
+| Szereplők döntéshozatala | `src/actors`, `src/politics/parties.ts`, `campaign.ts`, `formation.ts`, `src/gov/agenda.ts` |
+| Eseménygenerátor | `src/events` |
+| Diplomácia | `src/world/diplomacy.ts` |
+| Valós idejű megjelenítő | `src/render` |
+| Procedurális környezetek | `src/scenes` |
+| Karakterek és animáció | `src/characters` |
+| Televíziós rendszer | `src/tv` |
+| Hang és beszédszintézis | `src/audio` |
+| Felhasználói felület | `src/ui`, `src/app` |
+| Adatfrissítés | `src/data`, `tools/update-data.mjs`, `tools/data` |
+| Mentés és archívum | `src/save`, `src/ui/saves.ts`, `src/ui/s-media.ts` |
+
+## A világ léptetése
+
+Naponta: események szálai, törvényhozás, tárgyalások, a játékos határidői. Hetente: teendők, közvélemény. Havonta: gazdaság mind a 197 szuverén országban ugyanazzal az egyenletrendszerrel, társadalom, pártok, szereplők. Évente: költségvetés, népesedés, nemzedékváltás.
+
+A **fókuszország** részletesen fut (frakciók, minisztériumok, törvényjavaslatok, régiók, társadalmi csoportok). A többi ország egyszerűbb, de önállóan él: gazdaság, választás, kormányváltás, konfliktus, szerződés.
+
+### Gazdaság
+
+Havi lépésközű makromodell: kibocsátási rés, inflációs várakozás, kamatszabály, Okun-kapcsolat, adósságazonosság, kockázati felár, tőke- és termelékenységi trend. A közpolitikák nem közvetlenül adnak népszerűséget. Csatornákon hatnak (egészségügy, beruházás, lakhatás, bizalom), eszközönként eltérő időállandóval és a kormányzati kapacitással arányosan. A tesztek a könyvelési azonosságokat minden lépésben ellenőrzik.
+
+### Társadalom és választás
+
+Összevont, kitalált társadalmi csoportok és térségek modellje, személyek profilozása nélkül. A pártválasztást programtávolság, teljesítmény, vezető, pártkötődés, szervezet és kampány alakítja. A választás térségi szavazatszámokból indul, a mandátumokat az ország saját szabálya osztja ki.
+
+### Események
+
+Az esemény nem előre megírt jelenet, hanem **szál**: kiváltó feltétel, előzmény, szakaszok, döntések, következmények. A döntési lehetőségek hatása adatként tárolódik, ezért mentés után is ugyanúgy lefut. A 27 szálfajta egymásba is átalakul (bezárás → sztrájk → tüntetés → miniszteri lemondás → koalíciós válság). A szövegek a világ állapotából épülnek, ismétléskerüléssel.
+
+## Megjelenítő
+
+Saját WebGL2-csővezeték: fizikai alapú anyagmodell (fém, fa, szövet, bőr, bőrfelület), irányított és pontfények, árnyéktérképek, besugárzás-rács a közvetett fényhez, síktükröződés a padlón és a pulton, környezeti takarás, mélységélesség, fényudvar, HDR-színleképzés. Négy minőségi fokozat van; automatikus módban a program a mért képidő alapján vált közöttük.
+
+A geometria távolságmezőkből, forgástestekből és söprésekből készül. A szereplők csontvázat, kétcsontos inverz kinematikát, pislogást, tekintetkövetést és hanghoz igazított szájmozgást kapnak. Az ülésterem tetszőleges létszámra épül fel. A termek bejárhatók, a járás a díszlet háromszögeiből készült foglaltsági rácson ütközik.
+
+## Televízió
+
+`rundown.ts` a szimuláció archívumából adásmenetet ír, `gfx.ts` élőben rajzolja az ábrákat, `director.ts` díszletet, kamerát és gesztusokat vezérel, `audio/speech.ts` pedig kiejtésből számított formánsszintézissel beszél. Felvett hang vagy videó nincs benne.
+
+## Új országmodul
+
+1. Másold le a `src/institutions/modules/hungary.ts` szerkezetét (`InstitutionSpec`, `SCENARIOS`, térségek, `SOURCES`).
+2. Minden valós adat kapjon forrást és érvényességi dátumot; a becslés jelölése kötelező (`est`, `status`).
+3. Vedd fel a modult a `src/institutions/derive.ts` felülírásai közé, és írj hozzá választásitest-esetet hivatalos eredményből.
+
+Részletes modul nélkül az ország a levezetett intézményi szabályokkal és a nyilvános országadatokkal játszható.
+
+## Mentések és adatváltozatok
+
+A mentés tartalmazza a teljes világot, a parancsnaplót és az adatcsomag azonosítóját. Az adatcsomag telepítése csak az új játszmákra hat, és egy lépésben visszavonható.

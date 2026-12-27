@@ -3,9 +3,9 @@ import type { ElectoralKind, InstitutionSpec, SystemKind } from '../world/types.
 import type { CountryRow } from '../world/data.ts';
 import { KNOWN } from '../world/known.ts';
 
-type Rule = [ElectoralKind, number, InstitutionSpec['electoral']['formula'], number?];
+export type Rule = [ElectoralKind, number, InstitutionSpec['electoral']['formula'], number?];
 /** Közismert, a választási törvényekben rögzített alapszabályok; [rendszer, küszöb, képlet, egyéni helyek] */
-const RULES: Record<string, Rule> = {
+export const RULES: Record<string, Rule> = {
   DEU: ['mmp', 0.05, 'saintelague', 299], NZL: ['mmp', 0.05, 'saintelague', 71], FRA: ['tworound', 0, 'dhondt'], GBR: ['fptp', 0, 'dhondt'], USA: ['fptp', 0, 'dhondt'],
   CAN: ['fptp', 0, 'dhondt'], IND: ['fptp', 0, 'dhondt'], AUS: ['irv', 0, 'dhondt'], TWN: ['parallel', 0.05, 'hare', 73], ITA: ['parallel', 0.03, 'hare', 147], ESP: ['pr_regional', 0.03, 'dhondt'], PRT: ['pr_regional', 0, 'dhondt'],
   POL: ['pr_regional', 0.05, 'dhondt'], CZE: ['pr_regional', 0.05, 'droop'], SVK: ['pr', 0.05, 'droop'], AUT: ['pr', 0.04, 'dhondt'], ROU: ['pr', 0.05, 'dhondt'], BGR: ['pr', 0.04, 'hare'],
