@@ -1,0 +1,71 @@
+/** Magyar nyelvtani segéd a generált szövegekhez: névelő, hangrend szerinti toldalékolás, számnevek. */
+const BACK = 'aáoóuú', FRONT_R = 'öőüű', FRONT = 'eéií', VOWELS = BACK + FRONT_R + FRONT;
+
+export function harmony(w: string): 'back' | 'front' | 'round' {
+  const v = [...w.toLowerCase()].filter((c) => VOWELS.includes(c));
+  if (!v.length) return /[ezjclnrs]$/i.test(w) ? 'front' : 'back';
+  const last = v[v.length - 1];
+  if (BACK.includes(last)) return 'back';
+  if (FRONT_R.includes(last)) return 'round';
+  // semleges magánhangzó után a korábbi mély hangzó dönt, összetételnél az utolsó tag
+  if (last !== 'e' && v.some((c) => BACK.includes(c))) return 'back';
+  if (last === 'e' && v.length >= 2 && BACK.includes(v[v.length - 2]) && v.length > 2 && !/(?:ettel|ezet|elem|erelem|erem|kedés|ező|etem|elnök)$/.test(w)) return 'front';
+  return 'front';
+}
+export const the = (w: string): string => (/^[aáeéiíoóöőuúüű15]/i.test(w) && !/^1\d(?!\d{3})/.test(w) || /^(1|5)(\s|\.|$|\d{3}\s)/.test(w) ? 'az' : 'a');
+export const The = (w: string): string => { const t = the(w); return t[0].toUpperCase() + t.slice(1); };
+export const theW = (w: string): string => `${the(w)} ${w}`;
+export const TheW = (w: string): string => `${The(w)} ${w}`;
+
+type Case = 'ban' | 'ba' | 'bol' | 'n' | 'ra' | 'rol' | 'nal' | 'hoz' | 'tol' | 'nak' | 'val' | 'ert' | 't' | 'kent' | 'ig' | 'e';
+const DIG = ['cs', 'dz', 'gy', 'ly', 'ny', 'sz', 'ty', 'zs'];
+/** végső a/e nyúlás */
+const stem = (w: string): string => (/a$/.test(w) ? w.slice(0, -1) + 'á' : /e$/.test(w) ? w.slice(0, -1) + 'é' : w);
+export function rag(word: string, c: Case): string {
+  const h = harmony(word), b = h === 'back', st = stem(word);
+  const last = word.slice(-1).toLowerCase(), isV = VOWELS.includes(last);
+  switch (c) {
+    case 'ban': return st + (b ? 'ban' : 'ben');
+    case 'ba': return st + (b ? 'ba' : 'be');
+    case 'bol': return st + (b ? 'ból' : 'ből');
+    case 'ra': return st + (b ? 'ra' : 're');
+    case 'rol': return st + (b ? 'ról' : 'ről');
+    case 'nal': return st + (b ? 'nál' : 'nél');
+    case 'hoz': return st + (b ? 'hoz' : h === 'round' ? 'höz' : 'hez');
+    case 'tol': return st + (b ? 'tól' : 'től');
+    case 'nak': return st + (b ? 'nak' : 'nek');
+    case 'ert': return st + 'ért';
+    case 'ig': return st + 'ig';
+    case 'kent': return word + 'ként';
+    case 'n': return isV ? st + 'n' : word + (b ? 'on' : h === 'round' ? 'ön' : 'en');
+    case 'e': return isV ? st + (b ? 'ja' : 'je') : word + (b ? 'a' : 'e');
+    case 't': return isV ? st + 't' : /[jlnrsz]$|ly$|ny$|sz$|zs$/.test(word) && !/[bcdfghjklmnpqrstvwxz]{2}$/.test(word.replace(/(ly|ny|sz|zs)$/, 'l')) ? word + 't' : word + (b ? (/(ház|ágy|al)$/.test(word) ? 'at' : 'ot') : h === 'round' ? 'öt' : 'et');
+    case 'val': {
+      if (isV) return st + (b ? 'val' : 'vel');
+      const lw = word.toLowerCase();
+      const di = DIG.find((d) => lw.endsWith(d));
+      const dbl = di ? word.slice(0, -2) + di[0] + di : lw.slice(-2) === lw.slice(-1).repeat(2) ? word : word + last;
+      return dbl + (b ? 'al' : 'el');
+    }
+  }
+}
+/** -vá/-vé: kancellárrá, miniszterelnökké */
+export const translative = (w: string): string => { const x = rag(w, 'val'); return x.slice(0, -2) + (x.endsWith('al') ? 'á' : 'é'); };
+export const cap = (w: string): string => w.charAt(0).toUpperCase() + w.slice(1);
+export function num(x: number, d = 0): string {
+  const neg = x < 0 && Math.abs(x) >= 0.5 * 10 ** -d, a = Math.abs(x).toFixed(d), [i, f] = a.split('.');
+  const g = i.length > 4 ? i.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') : i;
+  return (neg ? '−' : '') + g + (f ? ',' + f : '');
+}
+export const pct = (x: number, d = 1): string => num(x * 100, d) + '%';
+export const ORD = ['nulladik', 'első', 'második', 'harmadik', 'negyedik', 'ötödik', 'hatodik', 'hetedik', 'nyolcadik', 'kilencedik', 'tizedik'];
+export const ord = (n: number): string => ORD[n] ?? n + '.';
+
+/** Országnevek helyhatározóval: Magyarországon, Franciaországban, a Fülöp-szigeteken, az Egyesült Államokban. */
+const ON = new Set(['Magyarország', 'Izland', 'Málta', 'Ciprus', 'Srí Lanka', 'Haiti', 'Madagaszkár', 'Tajvan', 'Szamoa', 'Tuvalu', 'Vanuatu', 'Tonga', 'Barbados', 'Grenada', 'Mauritius', 'Kelet-Timor', 'Nauru', 'Palau', 'Saint Lucia', 'Dominikai Közösség']);
+const ART = /(államok|királyság|emírségek|köztársaság|szigetek|fülöp)/i;
+export const inCountry = (c: string): string => { const a = ART.test(c) && !/^(cook)/i.test(c) ? theW(c) : c; return ON.has(c) || /szigetek$/.test(c) ? rag(a, 'n') : rag(a, 'ban'); };
+export const withCountry = (c: string): string => rag(ART.test(c) ? theW(c) : c, 'val');
+export const theCountry = (c: string): string => (ART.test(c) ? theW(c) : c);
+/** A sablonokból adódó „a” névelő igazítása magánhangzós szó előtt. */
+export const fixArt = (t: string): string => t.replace(/(^|[\s„(–])([Aa]) („?)(?=(\S+))/g, (m, p, a, q, w) => (the(w) === 'az' ? `${p}${a}z ${q}` : m));

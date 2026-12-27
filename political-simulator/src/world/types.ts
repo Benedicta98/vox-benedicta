@@ -1,0 +1,162 @@
+/** A világ teljes állapota egyszerű JSON: menthető, elágaztatható, összehasonlítható. */
+import type { RngState } from '../core/rng.ts';
+
+export type Mode = 'real' | 'alt' | 'sandbox' | 'observer';
+export type CountryId = string;
+export type PartyId = string;
+export type ActorId = string;
+
+/** Az adat eredete: dokumentált tény, becslés, vagy a játék által létrehozott érték. */
+export type Provenance = 'documented' | 'estimate' | 'simulated';
+export interface Sourced { value: number; date: string; source: string; status: Provenance }
+
+export type SystemKind = 'parliamentary' | 'monarchy' | 'presidential' | 'semipresidential' | 'directorial' | 'oneparty' | 'absolute' | 'theocratic' | 'transitional';
+export type ElectoralKind = 'hu' | 'fptp' | 'tworound' | 'pr' | 'pr_regional' | 'mmp' | 'parallel' | 'none';
+
+export interface ChamberSpec { name: string; seats: number; termMonths: number; elected: boolean }
+export interface InstitutionSpec {
+  version: string; source: string;
+  system: SystemKind; federal: boolean;
+  lower: ChamberSpec; upper: ChamberSpec | null;
+  electoral: { kind: ElectoralKind; formula: 'dhondt' | 'saintelague' | 'hare' | 'droop'; threshold: number; smcSeats: number; listSeats: number; winnerCompensation: boolean };
+  /** az államfő választása */
+  head: { title: string; by: 'people' | 'parliament' | 'hereditary' | 'appointed'; termMonths: number; veto: 'none' | 'suspensive' | 'strong' };
+  pmTitle: string;
+  /** kormányalakítás többsége, bizalmatlansági indítvány típusa */
+  investiture: 'all' | 'present' | 'none'; noConfidence: 'constructive' | 'simple' | 'none';
+  amendment: 'twothirds_all' | 'all' | 'fourfifths_all';
+  referendumQuorum: number; localTermMonths: number;
+}
+
+/** Évesített arányok tizedes törtként (0.03 = 3%). */
+export interface Economy {
+  /** nominális GDP milliárd USD, valamint reál- és potenciális szint a kezdőév árain */
+  gdp: number; real: number; pot: number; prices: number;
+  growth: number; infl: number; inflExp: number; target: number; cred: number;
+  rate: number; neutral: number; premium: number; costOfDebt: number;
+  unemp: number; nairu: number;
+  rev: number; spend: number; interest: number; deficit: number; debt: number;
+  /** reálbér-index és megélhetési költség-index (kezdet = 100) */
+  wage: number; living: number;
+  expo: number; impo: number; ca: number; fx: number;
+  tfp: number; human: number; health: number; infra: number; housing: number; tech: number; trust: number;
+  energy: { cost: number; importDep: number; clean: number; intensity: number };
+  co2: number; gini: number; confidence: number;
+  /** tartós és múló sokkok: kulcs → { v, hl: felezési idő hónapban } */
+}
+export interface Shock { key: ShockKey; v: number; hl: number; from?: number; src?: string }
+export type ShockKey = 'demand' | 'supply' | 'energy' | 'infl' | 'confidence' | 'unemp' | 'health' | 'human' | 'housing' | 'trust' | 'deficit' | 'trade' | 'premium' | 'infra' | 'tfp' | 'env' | 'safety' | 'migr';
+
+export interface Demography { pop: number; y: number; w: number; o: number; birth: number; death: number; migr: number; tfr: number; life: number; urban: number }
+
+export interface LightParty { id: PartyId; name: string; short: string; color: string; seats: number; support: number; inGov: boolean; documented: boolean }
+export interface Country {
+  id: CountryId; inst: InstitutionSpec; eco: Economy; demo: Demography; shocks: Shock[];
+  parties: LightParty[]; satisfaction: number; stability: number;
+  nextElection: number; lastElection: number; govSince: number; govNo: number; leader: string;
+  orgs: string[]; partners: [CountryId, number][];
+  /** politikaváltozók eltolása a kiinduló értékhez képest (fókuszországban a törvények írják) */
+  lever: Record<string, number>;
+  policyStance: { fiscal: number; reform: number };
+}
+
+export interface Party {
+  id: PartyId; name: string; short: string; color: string; founded: number;
+  /** a pártot valós dokumentált eredmény alapján vettük-e fel */
+  real: boolean; active: boolean; allianceOf?: string[]; threshold: number;
+  leader: ActorId; members: number; funds: number; org: number; cohesion: number; credibility: number;
+  /** programvállalások: politika → cél */
+  pledges: Pledge[];
+  /** kampánystratégiák tanult értéke (alkalmazkodás) */
+  learn: Record<string, { n: number; v: number }>;
+  strategy: string; focusIssue: IssueId; stanceGov: number;
+  relations: Record<PartyId, number>; pollMemory: number[];
+  factions: { name: string; share: number; issue: IssueId; loyalty: number; head: ActorId }[];
+}
+export interface Pledge { policy: string; target: number; day: number; due: number; state: 'open' | 'kept' | 'broken'; to?: string; /** a vállaláskori szint */ from?: number }
+
+export type IssueId = 'living' | 'jobs' | 'health' | 'education' | 'housing' | 'safety' | 'integrity' | 'pensions' | 'energy' | 'europe' | 'family' | 'rural' | 'taxes';
+export type GroupId = 'young' | 'families' | 'workers' | 'graduates' | 'rural' | 'elderly';
+
+export type ActorKind = 'politician' | 'journalist' | 'adviser' | 'diplomat' | 'institution';
+export type Trait = 'ambition' | 'loyalty' | 'integrity' | 'pragmatism' | 'charisma' | 'temper' | 'patience' | 'openness';
+export type Skill = 'rhetoric' | 'organisation' | 'economy' | 'law' | 'media' | 'diplomacy' | 'policy';
+export interface Memory { day: number; kind: string; who: ActorId | PartyId | 'player'; v: number; w: number; ref?: string }
+export interface Goal { kind: 'leadership' | 'ministry' | 'policy' | 'wealth' | 'legacy' | 'unity' | 'truth' | 'career'; target?: string; w: number }
+export interface Actor {
+  id: ActorId; name: string; sex: 0 | 1; born: number; kind: ActorKind; party: PartyId | null; role: string; region: string;
+  traits: Record<Trait, number>; skills: Record<Skill, number>; goals: Goal[]; issue: IssueId;
+  mem: Memory[]; rel: Record<ActorId, number>; learn: Record<string, { n: number; v: number }>;
+  fame: number; approval: number; exposure: number; since: number; active: boolean; look: number; energy: number;
+}
+
+export interface Constituency { id: string; region: string; name: string; seat: string; lon: number; lat: number; electors: number; groups: number[]; /** log-alap pártonként */ base: Record<PartyId, number>; mp: { party: PartyId; name: string; actor?: ActorId } | null }
+export interface Region { id: string; name: string; pop: number; gdpIdx: number; unemp: number; lon: number; lat: number; shareOld: number; urban: number; head: { party: PartyId; name: string } | null; geo: string[] }
+
+export interface Mp { name: string; party: PartyId; seat: number; cid: string | null; loyalty: number; actor?: ActorId }
+
+export type BillStage = 'draft' | 'committee' | 'debate' | 'vote' | 'signature' | 'court' | 'law' | 'rejected' | 'withdrawn';
+export interface Bill {
+  id: string; title: string; by: PartyId; actor: ActorId | null; day: number; stage: BillStage; next: number;
+  changes: { policy: string; from: number; to: number }[]; special?: 'budget' | 'constitution' | 'confidence' | 'noconfidence' | 'electoral' | 'investiture' | 'president';
+  payload?: Record<string, unknown>;
+  rule: 'present' | 'all' | 'twothirds_all' | 'twothirds_present' | 'fourfifths_all'; lines: Record<PartyId, number>; votes?: { yes: number; no: number; abstain: number; byParty: Record<PartyId, [number, number, number]>; seats?: string };
+  support: number; note?: string;
+}
+
+export interface Budget { year: number; spend: Record<string, number>; adopted: boolean; day: number; deficitPlan: number }
+
+export interface Minister { post: string; actor: ActorId; since: number; delegated: boolean; output: number; party: PartyId | null }
+export interface Government { no: number; pm: ActorId; parties: PartyId[]; since: number; ministers: Minister[]; agreement: { policy: string; target: number; party: PartyId }[]; coherence: number; caretaker: boolean; political: number }
+
+export interface Effect { t: 'shock' | 'issue' | 'support' | 'rel' | 'mem' | 'party' | 'approval' | 'thread' | 'cost' | 'foreign' | 'policy' | 'pledge' | 'resign' | 'capital' | 'flag'; [k: string]: unknown }
+export interface Option { id: string; label: string; detail: string; fx: Effect[]; by?: string; lean: Partial<Record<Trait, number>>; cost?: number }
+export interface Situation { id: string; thread: string; day: number; due: number; office: string; actor: ActorId | null; title: string; body: string; options: Option[]; cause?: string; mine: boolean; issue: IssueId }
+
+export interface Thread { id: string; kind: string; stage: number; heat: number; day: number; next: number; actors: ActorId[]; region?: string; country?: CountryId; cause?: string; data: Record<string, number | string>; over: boolean }
+
+export type NewsTopic = 'politics' | 'economy' | 'society' | 'world' | 'election' | 'parliament' | 'scandal' | 'disaster' | 'tech' | 'diplomacy' | 'party';
+export interface News { id: string; day: number; topic: NewsTopic; title: string; body: string; w: number; actors: ActorId[]; country?: CountryId; region?: string; cause?: string; thread?: string; tone: number; data?: Record<string, unknown> }
+
+export interface ElectionRecord {
+  id: string; day: number; country: CountryId; kind: 'parliament' | 'local' | 'ep' | 'president' | 'referendum';
+  simulated: boolean; turnout: number; list: Record<PartyId, number>; seats: Record<PartyId, number>; smc?: Record<PartyId, number>; listSeats?: Record<PartyId, number>;
+  fragments?: Record<PartyId, number>; winners?: Record<string, PartyId>; shares?: Record<string, Record<PartyId, number>>; names: Record<PartyId, [string, string]>; source?: string; note?: string; valid: number;
+}
+export interface Poll { day: number; house: string; n: number; shares: Record<PartyId, number>; undecided: number }
+
+export interface Campaign { election: number; kind: 'parliament' | 'ep' | 'local'; plans: Record<PartyId, CampaignPlan>; spent: Record<PartyId, number>; debate: number | null; boost: Record<string, Record<PartyId, number>> }
+export interface CampaignPlan { message: IssueId; tone: number; ground: number; media: number; digital: number; regions: string[]; budgetWeek: number; auto: boolean }
+
+export interface Series { from: number; step: 'month' | 'year'; v: Record<string, number[]> }
+
+export interface Nation {
+  id: CountryId; currency: string; fxUsd: number;
+  regions: Region[]; cons: Constituency[]; parties: Party[]; actors: Record<ActorId, Actor>; mps: Mp[];
+  groups: { id: GroupId; size: number; income: number; sat: number; turnout: number; aff: Record<PartyId, number>; salience: Record<IssueId, number>; ref: Record<IssueId, number> }[];
+  perf: Record<IssueId, number>; media: Record<IssueId, number>;
+  policy: Record<string, number>; effect: Record<string, number>; capacity: number;
+  bills: Bill[]; budget: Budget; nextBudget: Budget | null; government: Government | null; president: { actor: ActorId; since: number; until: number };
+  campaign: Campaign | null; polls: Poll[]; elections: ElectionRecord[]; situations: Situation[]; threads: Thread[]; news: News[];
+  support: Record<PartyId, number>; turnout: number; localControl: Record<string, PartyId>;
+  schedule: { day: number; what: string; data?: Record<string, unknown> }[];
+  formation: Formation | null; series: Series; satisfaction: number; approval: number; democracy: number;
+  used: number[]; seq: number; broadcastsSeen: number; facts: { day: number; title: string; source: string; url: string }[]; electoral: InstitutionSpec['electoral'];
+}
+export interface Formation { day: number; round: number; formateur: PartyId; deadline: number; offers: Record<PartyId, CoalitionOffer>; partners: PartyId[]; done: boolean; log: string[] }
+export interface CoalitionOffer { party: PartyId; posts: string[]; policies: { policy: string; target: number }[]; accepted: boolean | null; reason?: string; asks: { posts: string[]; policies: { policy: string; target: number }[] } }
+
+export interface Player { actor: ActorId; party: PartyId | null; capital: number; influence: number; actions: number; delegate: Record<string, boolean>; log: { day: number; text: string }[]; inbox: number; founded?: boolean }
+export interface WorldEvent { day: number; title: string; body: string; country?: CountryId; w: number; topic: NewsTopic }
+
+export interface World {
+  format: number; dataVersion: string; seed: string; mode: Mode; scenario: string; id: string; parent: string | null;
+  day: number; start: number; rng: Record<string, RngState>;
+  focus: CountryId; countries: Record<CountryId, Country>; nation: Nation; player: Player | null;
+  /** kétoldalú viszony eltérése az alaptól: 'AAA|BBB' (ábécérendben) */
+  rel: Record<string, number>; treaties: { kind: string; a: CountryId; b: CountryId; day: number; v: number }[];
+  orgs: Record<string, CountryId[]>; global: { energy: number; cycle: number; tech: number; temp: number; trade: number; tension: number };
+  wars: { a: CountryId; b: CountryId; since: number; intensity: number }[];
+  commands: { day: number; c: Command }[]; settings: { drift: number; events: number; difficulty: number };
+}
+export interface Command { k: string; [x: string]: unknown }

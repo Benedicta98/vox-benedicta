@@ -1,0 +1,42 @@
+/** Országmodul előállítása az országadatokból; a kézzel ellenőrzött választási szabályok felülírják a levezetettet. */
+import type { ElectoralKind, InstitutionSpec, SystemKind } from '../world/types.ts';
+import type { CountryRow } from '../world/data.ts';
+
+type Rule = [ElectoralKind, number, InstitutionSpec['electoral']['formula'], number?];
+/** Közismert, a választási törvényekben rögzített alapszabályok; [rendszer, küszöb, képlet, egyéni helyek] */
+const RULES: Record<string, Rule> = {
+  DEU: ['mmp', 0.05, 'saintelague', 299], NZL: ['mmp', 0.05, 'saintelague', 72], FRA: ['tworound', 0, 'dhondt'], GBR: ['fptp', 0, 'dhondt'], USA: ['fptp', 0, 'dhondt'],
+  CAN: ['fptp', 0, 'dhondt'], IND: ['fptp', 0, 'dhondt'], AUS: ['fptp', 0, 'dhondt'], ITA: ['parallel', 0.03, 'hare', 147], ESP: ['pr_regional', 0.03, 'dhondt'], PRT: ['pr_regional', 0, 'dhondt'],
+  POL: ['pr_regional', 0.05, 'dhondt'], CZE: ['pr_regional', 0.05, 'droop'], SVK: ['pr', 0.05, 'droop'], AUT: ['pr', 0.04, 'dhondt'], ROU: ['pr', 0.05, 'dhondt'], BGR: ['pr', 0.04, 'hare'],
+  HRV: ['pr_regional', 0.05, 'dhondt'], SRB: ['pr', 0.03, 'dhondt'], SVN: ['pr', 0.04, 'droop'], NLD: ['pr', 0.0067, 'dhondt'], BEL: ['pr_regional', 0.05, 'dhondt'], SWE: ['pr', 0.04, 'saintelague'],
+  DNK: ['pr', 0.02, 'saintelague'], NOR: ['pr', 0.04, 'saintelague'], FIN: ['pr_regional', 0, 'dhondt'], GRC: ['pr', 0.03, 'hare'], TUR: ['pr_regional', 0.07, 'dhondt'], ISR: ['pr', 0.0325, 'dhondt'],
+  UKR: ['pr', 0.05, 'hare'], JPN: ['parallel', 0, 'dhondt', 289], KOR: ['parallel', 0.03, 'hare', 254], BRA: ['pr_regional', 0, 'dhondt'], ARG: ['pr_regional', 0.03, 'dhondt'], MEX: ['parallel', 0.03, 'hare', 300],
+  ZAF: ['pr', 0, 'droop'], RUS: ['parallel', 0.05, 'hare', 225], IDN: ['pr_regional', 0.04, 'saintelague'], EST: ['pr', 0.05, 'dhondt'], LVA: ['pr', 0.05, 'saintelague'], LTU: ['parallel', 0.05, 'hare', 71], ISL: ['pr', 0.05, 'dhondt'], CHE: ['pr_regional', 0, 'droop'],
+};
+
+export function deriveInstitutions(r: CountryRow): InstitutionSpec {
+  const sys = (r.sys === 'other' ? 'parliamentary' : r.sys) as SystemKind;
+  const seats = Math.max(9, r.lower?.seats ?? 100), term = Math.min(6, Math.max(2, r.lower?.term ?? 4)) * 12;
+  const how = r.lower?.how ?? '', es = r.lower?.sys ?? '';
+  const elected = sys !== 'absolute' && sys !== 'transitional' && !!r.lower && !/^\(all (appointed|indirectly)/.test(how);
+  let rule = RULES[r.id];
+  if (!rule) {
+    if (!elected) rule = ['none', 0, 'dhondt'];
+    else if (/proportional/.test(es)) rule = ['pr', 0.04, 'dhondt'];
+    else if (/mixed/.test(es)) rule = ['parallel', 0.05, 'hare', Math.round(seats / 2)];
+    else rule = ['fptp', 0, 'dhondt'];
+  }
+  const smc = rule[0] === 'fptp' || rule[0] === 'tworound' ? seats : rule[0] === 'pr' || rule[0] === 'pr_regional' || rule[0] === 'none' ? 0 : Math.min(seats, rule[3] ?? Math.round(seats / 2));
+  const presidential = sys === 'presidential' || sys === 'semipresidential';
+  const crown = sys === 'monarchy' || sys === 'absolute';
+  return {
+    version: '2026.12', source: RULES[r.id] ? 'választási törvény alapszabályai + World Factbook' : 'World Factbook „electoral system” mező (levezetett)', system: sys, federal: !!r.federal,
+    lower: { name: r.lower?.name || 'Parlament', seats, termMonths: term, elected },
+    upper: r.upper ? { name: r.upper.name || 'Felsőház', seats: r.upper.seats ?? 50, termMonths: (r.upper.term ?? 6) * 12, elected: /elected/.test(r.upper.how ?? '') } : null,
+    electoral: { kind: rule[0], threshold: rule[1], formula: rule[2], smcSeats: smc, listSeats: seats - smc, winnerCompensation: false },
+    head: { title: crown ? 'uralkodó' : 'elnök', by: crown ? 'hereditary' : presidential ? 'people' : 'parliament', termMonths: crown ? 1200 : 60, veto: sys === 'presidential' ? 'strong' : crown ? 'none' : 'suspensive' },
+    pmTitle: sys === 'presidential' ? 'elnök' : r.id === 'DEU' || r.id === 'AUT' ? 'kancellár' : 'miniszterelnök',
+    investiture: sys === 'presidential' ? 'none' : 'all', noConfidence: sys === 'presidential' ? 'none' : ['DEU', 'ESP', 'BEL', 'POL', 'SVN'].includes(r.id) ? 'constructive' : 'simple',
+    amendment: 'twothirds_all', referendumQuorum: 0.5, localTermMonths: 48,
+  };
+}

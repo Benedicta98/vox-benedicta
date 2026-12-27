@@ -1,0 +1,108 @@
+/** A világ többi része: azonos gazdasági egyenletek minden országban, választások, viszonyok, konfliktusok, szervezetek. */
+import type { Country, CountryId, World } from './types.ts';
+import { COUNTRIES, ROW, type CountryRow } from './data.ts';
+import { distKm } from './build.ts';
+import { stepDemography, stepEconomy, autoFiscal, type Environment } from '../economy/model.ts';
+import { clamp, dexp, dlog, dpow } from '../core/dmath.ts';
+import { news, relKey, rngOf, addShock } from '../game/context.ts';
+import { largestRemainder } from '../institutions/electoral.ts';
+import { makeName, poolOf } from '../actors/names.ts';
+import { nationFiscal, stepPolicies, channel } from '../gov/effects.ts';
+import { say } from '../events/text.ts';
+import { cap, inCountry, num, pct, theW } from '../i18n/hungarian.ts';
+import type { Rng } from '../core/rng.ts';
+
+const BLOCS: [string, number][] = [['EU', 26], ['NATO', 16], ['EMU', 5], ['Mercosur', 12], ['ASEAN', 12], ['AU', 4], ['CSTO', 14], ['GCC', 16], ['AL', 8], ['BRICS', 6], ['G-7', 8], ['ECOWAS', 9], ['SCO', 5], ['CIS', 5]];
+const baseCache = new Map<string, number>();
+/** Kiinduló kétoldalú viszony: közös szervezetek, kereskedelem, intézményi hasonlóság. Nem valós viszonyminősítés, hanem levezetett kiindulópont. */
+export function baseRel(w: World, a: CountryId, b: CountryId): number {
+  const k = relKey(a, b) + w.countries[a]?.orgs.length + '/' + w.countries[b]?.orgs.length, h = baseCache.get(k); if (h !== undefined) return h;
+  const A = w.countries[a], B = w.countries[b]; if (!A || !B) return 0; let s = 0;
+  for (const [o, v] of BLOCS) if (A.orgs.includes(o) && B.orgs.includes(o)) s += v;
+  const tr = (A.partners.find((x) => x[0] === b)?.[1] ?? 0) + (B.partners.find((x) => x[0] === a)?.[1] ?? 0); s += 34 * Math.min(0.6, tr); s -= 26 * Math.abs(A.eco.trust - B.eco.trust) - 6;
+  const v = clamp(s, -40, 80); if (baseCache.size > 60000) baseCache.clear(); baseCache.set(k, v); return v;
+}
+export const relation = (w: World, a: CountryId, b: CountryId): number => clamp(baseRel(w, a, b) + (w.rel[relKey(a, b)] ?? 0), -100, 100);
+let nbCache: Map<string, string[]> | null = null;
+export function neighbours(id: CountryId): string[] {
+  if (!nbCache) { nbCache = new Map(); const l = COUNTRIES.filter((r) => r.sov); for (const r of l) nbCache.set(r.id, l.filter((x) => x.id !== r.id).map((x) => [x.id, distKm(r, x)] as const).sort((a, b) => a[1] - b[1]).slice(0, 7).map((x) => x[0])); }
+  return nbCache.get(id) ?? [];
+}
+
+/** Havi világléptetés: a fókuszország a saját törvényeivel, a többi automatikus költségvetéssel fut. */
+export function stepWorld(w: World): void {
+  const G = w.global, r = rngOf(w, 'world'), cs = w.countries, dt = 1 / 12;
+  G.energy = clamp(G.energy + (-0.55 * G.energy) * dt + r.n(0, 0.055) + 0.012 * G.tension * dt, -0.55, 2.2);
+  G.cycle = clamp(G.cycle * 0.955 + r.n(0, 0.0016), -0.05, 0.04);
+  G.tech = clamp(G.tech + 0.14 * (0.0006 - G.tech) * dt + r.n(0, 0.00012), -0.0015, 0.006); // technológiai hullám: többlet-termelékenység éves üteme G.temp += 0.021 * dt; // évtizedenként kb. 0,2 °C
+  G.tension = clamp(G.tension + (0.28 + 0.08 * w.wars.length - G.tension) * 0.10 + r.n(0, 0.015), 0.05, 1);
+  // valutaunió: közös kamat a tagországok GDP-vel súlyozott inflációjából
+  let eg = 0, einf = 0, egap = 0; for (const c of Object.values(cs)) if (c.orgs.includes('EMU')) { eg += c.eco.gdp; einf += c.eco.gdp * c.eco.infl; egap += c.eco.gdp * (c.eco.real / c.eco.pot - 1); }
+  const inf = einf / (eg || 1), emu = { rate: clamp(0.004 + inf + 0.5 * (inf - 0.02) + 0.45 * (egap / (eg || 1)), -0.005, 0.3) };
+  const gaps: Record<string, number> = {}; for (const c of Object.values(cs)) gaps[c.id] = c.eco.real / c.eco.pot - 1; const us = cs.USA, frontier = us.eco.real / us.demo.pop;
+  for (const c of Object.values(cs)) {
+    let wg = 0, tw = 0; for (const [p, s] of c.partners) if (gaps[p] !== undefined) { wg += gaps[p] * s; tw += s; } wg = tw ? wg / tw : 0;
+    const env: Environment = { worldGap: 0.75 * wg + G.cycle, energy: G.energy, frontier, techWave: G.tech * (0.35 + 0.65 * c.eco.tech), instability: clamp(0.45 - c.stability, 0, 0.45) * 0.9 + (w.wars.some((x) => x.a === c.id || x.b === c.id) ? 0.35 : 0), emu: c.orgs.includes('EMU') ? emu : undefined };
+    const noise = { d: r.n(0, 0.0018), s: r.n(0, 0.0014 + 0.04 * Math.max(0, c.eco.infl - 0.03) * 0.3), fx: r.n(0, c.orgs.includes('EMU') ? 0.012 : 0.016 + 0.05 * Math.max(0, 0.5 - c.eco.cred)) };
+    if (c.id === w.focus) { stepPolicies(w.nation, dt); w.nation.effect.worldTech += 0.5 * G.tech * dt; stepEconomy(c, nationFiscal(c, w.nation), env, noise); }
+    else {
+      const e = c.eco; stepEconomy(c, autoFiscal(c), env, noise);
+      // intézményi és emberi tőke lassú változása a jövedelemmel
+      const rich = clamp(dlog((e.real / c.demo.pop) / 1.2) / dlog(75 / 1.2), 0, 1); e.human += (clamp(0.12 + 0.68 * rich, 0.05, 0.95) - e.human) * dt / 22; e.health += (clamp((c.demo.life - 50) / 36, 0.05, 0.97) - e.health) * dt / 6; e.infra += (clamp(0.15 + 0.7 * rich, 0.05, 0.95) - e.infra) * dt / 18; e.tech += (clamp(0.05 + 0.8 * rich * rich + 6 * G.tech, 0.03, 0.95) - e.tech) * dt / 15; e.energy.clean = clamp(e.energy.clean + 0.006 * (0.5 + e.tech) * dt * (1 - e.energy.clean) * 2, 0, 0.98); e.trust = clamp(e.trust + (0.18 + 0.52 * rich + 0.03 * c.policyStance.reform - e.trust) * dt / 25, 0.05, 0.95);
+      if ((e.interest > 0.13 || e.debt > 2.4 * (c.lever.tol ?? 1)) && r.f() < 0.06) { // átütemezés: a hitelezők veszteséget viselnek
+        e.debt *= 0.55; e.costOfDebt *= 0.7; addShock(w, 'confidence', -0.16, 10, c.id); addShock(w, 'demand', -0.012, 9, c.id); c.satisfaction = clamp(c.satisfaction - 8, 5, 90); c.lever.tol = Math.max(0.5, e.debt); news(w, { topic: 'world', w: weightOf(w, c.id) + 0.08, title: say(w.nation, r, [`Államcsőd ${inCountry(NM(c.id))}`, `Átütemezi az adósságát: ${NM(c.id)}`]), body: `A kamatkiadás elérte a GDP ${pct(e.interest, 0)}-át. A hitelezők a követeléseik közel felét elengedik.`, country: c.id, tone: -0.7 });
+      }
+      c.satisfaction = clamp(c.satisfaction + (clamp(49 + 300 * (e.growth - 0.019) - 130 * Math.max(0, e.infl - e.target - 0.012) - 120 * (e.unemp - e.nairu) - 9 * clamp((w.day - c.govSince) / 2200, 0, 1), 8, 82) - c.satisfaction) * 0.07 + r.n(0, 0.7), 5, 90);
+    }
+    const d = c.demo, tr = c.id === w.focus ? { tfr: (1.55 + 0.6 * channel(w.nation, 'birth') * 4 - d.tfr) * 0.03, life: (0.10 + 0.7 * (c.eco.health - 0.55)) * clamp((87 - d.life) / 9, 0.1, 1), migr: clamp(0.0012 + channel(w.nation, 'migr') + 0.05 * (c.eco.growth - 0.015) + 0.00008 * (c.eco.wage - 100) + sumS(c, 'migr'), -0.012, 0.014) } : { tfr: d.tfr > 2.1 ? -0.013 : (1.6 - d.tfr) * 0.012, life: d.life < 84 ? 0.16 * (1 + (84 - d.life) / 20) : 0.05, migr: clamp(((ROW.get(c.id)?.migr?.[1] ?? 0) as number) / 1000 * 0.4, -0.0035, 0.007) };
+    stepDemography(d, dt, tr);
+    c.stability = clamp(c.stability + (0.22 + 0.72 * c.eco.trust + 0.004 * (c.satisfaction - 48) - 0.5 * Math.max(0, c.eco.infl - 0.15) - (env.instability > 0.3 ? 0.2 : 0) - c.stability) * 0.05 + r.n(0, 0.004), 0.03, 0.98);
+  }
+  relations(w, r); conflicts(w, r); foreignPolitics(w, r); organisations(w, r);
+}
+const sumS = (c: Country, k: string): number => c.shocks.reduce((a, s) => a + (s.key === k ? s.v : 0), 0);
+function relations(w: World, r: Rng): void {
+  for (const k in w.rel) { w.rel[k] *= 0.985; if (Math.abs(w.rel[k]) < 0.4) delete w.rel[k]; }
+  for (const t of w.treaties) if (w.day - t.day < 3650) { const k = relKey(t.a, t.b); w.rel[k] = clamp((w.rel[k] ?? 0) + 0.12 * t.v, -100, 100); }
+  if (w.treaties.length > 200) w.treaties.splice(0, w.treaties.length - 200);
+  const l = COUNTRIES.filter((x) => x.sov && w.countries[x.id]); for (let i = 0; i < 10; i++) { const a = r.pick(l).id, b = r.pick(neighbours(a)); if (w.countries[b]) { const k = relKey(a, b); w.rel[k] = clamp((w.rel[k] ?? 0) + r.n(0, 9) - 2 * w.global.tension, -100, 100); } }
+}
+const NM = (id: string): string => ROW.get(id)?.hu ?? id;
+function weightOf(w: World, id: string): number { const c = w.countries[id], me = ROW.get(w.focus)!; return clamp(0.14 + 0.062 * dlog(1 + c.eco.gdp / 60) + (neighbours(w.focus).includes(id) ? 0.12 : 0) + (distKm(me, ROW.get(id)!) < 2000 ? 0.03 : 0), 0.12, 0.7); }
+function conflicts(w: World, r: Rng): void {
+  const l = COUNTRIES.filter((x) => x.sov && w.countries[x.id]) as CountryRow[];
+  for (const x of w.wars) { // a háború lezárulásának esélye nő az idővel és a kimerüléssel
+    x.intensity = clamp(x.intensity + r.n(-0.004, 0.05), 0.1, 1); for (const id of [x.a, x.b]) { addShock(w, 'demand', -0.0022 * x.intensity, 3, id); addShock(w, 'supply', -0.004 * x.intensity, 6, id); addShock(w, 'deficit', 0.002 * x.intensity, 6, id); }
+    if (r.f() < 0.018 + 0.010 * ((w.day - x.since) / 365)) { x.intensity = 0; const k = relKey(x.a, x.b); w.rel[k] = -25; news(w, { topic: 'world', w: 0.6, title: say(w.nation, r, [`Fegyverszünet: ${NM(x.a)} és ${NM(x.b)}`, `Elhallgattak a fegyverek ${NM(x.a)} és ${NM(x.b)} között`]), body: `A harcok ${Math.max(1, Math.round((w.day - x.since) / 30.4))} hónapig tartottak. A megállapodás végrehajtását nemzetközi megfigyelők ellenőrzik.`, country: x.a, tone: 0.5 }); }
+  }
+  w.wars = w.wars.filter((x) => x.intensity > 0);
+  for (let i = 0; i < 40; i++) { const a = r.pick(l).id, b = r.pick(neighbours(a)); const A = w.countries[a], B = w.countries[b]; if (!A || !B || a === w.focus || b === w.focus) continue; if (A.orgs.includes('NATO') && B.orgs.includes('NATO') || A.orgs.includes('EU') && B.orgs.includes('EU')) continue; const R = relation(w, a, b); if (R > -38 || w.wars.some((x) => [x.a, x.b].includes(a) || [x.a, x.b].includes(b)) || w.wars.length > 5) continue; if (r.f() < 0.010 * (-R / 60) * (1.3 - Math.min(A.stability, B.stability)) * (0.5 + w.global.tension)) { w.wars.push({ a, b, since: w.day, intensity: r.range(0.3, 0.9) }); w.global.tension = clamp(w.global.tension + 0.12, 0, 1); w.global.energy += 0.06; news(w, { topic: 'world', w: Math.max(0.55, weightOf(w, a), weightOf(w, b)), title: say(w.nation, r, [`Fegyveres konfliktus tört ki: ${NM(a)} és ${NM(b)}`, `Harcok ${NM(a)} és ${NM(b)} határán`]), body: `A két ország viszonya hónapok óta romlott. A nemzetközi szervezetek azonnali tűzszünetet követelnek.`, country: a, tone: -0.9 }); } }
+}
+/** Külföldi választások, kormányváltások, zavargások. */
+function foreignPolitics(w: World, r: Rng): void {
+  for (const c of Object.values(w.countries)) {
+    if (c.id === w.focus) continue; const wt = weightOf(w, c.id);
+    // heti helyett havi lépésben mozgó támogatottság
+    let s = 0; const strain = (c.satisfaction - 50) / 50; for (const p of c.parties) { p.support = Math.max(0.004, p.support * dexp((p.inGov ? 0.055 * strain - 0.009 : -0.022 * strain) + r.n(0, 0.022))); s += p.support; } for (const p of c.parties) p.support /= s;
+    if (c.inst.electoral.kind !== 'none' && c.inst.lower.elected && w.day >= c.nextElection) elect(w, c, r, wt);
+    else if (c.stability < 0.22 && r.f() < 0.012 * (0.4 - c.stability) * 5) { c.govSince = w.day; c.govNo++; c.leader = makeName(r, poolOf(c.id, ROW.get(c.id)?.sub), r.bool(0.2) ? 1 : 0); c.stability = clamp(c.stability - 0.04, 0.03, 1); c.satisfaction = clamp(c.satisfaction + 8, 5, 90); addShock(w, 'confidence', -0.10, 9, c.id); news(w, { topic: 'world', w: wt, title: say(w.nation, r, [`Hatalomváltás ${inCountry(NM(c.id))}: a hadsereg és ideiglenes kormány irányít`, `Megbukott a vezetés ${inCountry(NM(c.id))}`]), body: `A gyenge gazdaság (${pct(c.eco.infl)}-os infláció) és a tartós elégedetlenség után ideiglenes vezetés alakult.`, country: c.id, tone: -0.7 }); }
+    else if (c.inst.system === 'parliamentary' && c.stability < 0.6 && c.nextElection - w.day > 400 && r.f() < 0.006 * (1 - c.stability) * (c.parties.filter((p) => p.inGov).length > 2 ? 2 : 1)) { c.nextElection = w.day + 75; if (wt > 0.36) news(w, { topic: 'world', w: wt - 0.04, title: `Kormányválság ${inCountry(NM(c.id))}: előrehozott választás jön`, body: 'A koalíció nem tudott megegyezni a költségvetésről.', country: c.id, tone: -0.3 }); }
+  }
+}
+function elect(w: World, c: Country, r: Rng, wt: number): void {
+  const e = c.inst.electoral, seats = c.inst.lower.seats, k = e.kind === 'fptp' || e.kind === 'tworound' ? 1.9 : e.kind === 'parallel' ? 1.35 : 1.03, was = c.parties.filter((p) => p.inGov).sort((a, b) => b.seats - a.seats)[0]?.id;
+  // tartós vereség után új erő léphet be az utolsó helyett
+  if (c.satisfaction < 40 && r.bool(0.35)) { const l = [...c.parties].sort((a, b) => a.support - b.support)[0]; if (c.parties.length > 3) c.parties.splice(c.parties.indexOf(l), 1); const id = `${c.id}-n${c.govNo}`; c.parties.push({ id, name: 'Új Mozgalom ' + (c.govNo + 1), short: 'ÚM' + (c.govNo + 1), color: r.pick(['#d8a13a', '#9a6fd0', '#4fb3a1', '#d4688f', '#8fae4a']), seats: 0, support: r.range(0.06, 0.2), inGov: false, documented: false }); }
+  const v = c.parties.map((p) => ({ id: p.id, votes: dpow(Math.max(0.001, p.support * dexp(r.n(0, 0.05))), k) * 1e6 })), th = v.reduce((a, x) => a + x.votes, 0) * (k > 1.2 ? 0 : e.threshold), ok = v.filter((x) => x.votes >= th), m = largestRemainder(ok.length ? ok : v, seats); for (const p of c.parties) { p.seats = m.get(p.id) ?? 0; p.inGov = false; }
+  const o = [...c.parties].sort((a, b) => b.seats - a.seats); let acc = 0; for (const p of o) { if (acc * 2 > seats) break; if (/^(Other|Independent)/i.test(p.name)) continue; p.inGov = true; acc += p.seats; if (c.inst.system === 'presidential') break; }
+  const change = o[0].id !== was, controlled = c.inst.system === 'oneparty'; c.lastElection = w.day; c.nextElection = w.day + Math.round(c.inst.lower.termMonths * 30.44) - r.int(0, 25); if (controlled) { for (const p of c.parties) p.inGov = p.id === was; return; }
+  if (change) { c.govSince = w.day; c.govNo++; c.leader = makeName(r, poolOf(c.id, ROW.get(c.id)?.sub), r.bool(0.3) ? 1 : 0); c.policyStance = { fiscal: clamp(c.policyStance.fiscal * 0.2 + r.n(0, 0.6), -1, 1), reform: clamp(c.policyStance.reform * 0.2 + r.n(0, 0.6), -1, 1) }; c.satisfaction = clamp(c.satisfaction + 7, 5, 90); const kk = relKey(w.focus, c.id); w.rel[kk] = clamp((w.rel[kk] ?? 0) * 0.5 + r.n(0, 12), -100, 100); }
+  if (wt > 0.3) news(w, { topic: 'world', w: wt, title: say(w.nation, r, change ? [`Kormányváltás ${inCountry(NM(c.id))}`, `Új többség ${inCountry(NM(c.id))}: ${o[0].short} az élen`] : [`Hivatalban maradhat a kormány ${inCountry(NM(c.id))}`, `Megerősítették a vezetést ${inCountry(NM(c.id))}`]), body: `${o[0].name} a legerősebb párt ${o[0].seats} képviselői hellyel a ${seats} közül. Az ország gazdasága ${pct(c.eco.growth)}-kal ${c.eco.growth >= 0 ? 'nő' : 'változik'}, az infláció ${pct(c.eco.infl)}.${change && c.leader ? ` Az új kormányfő (kitalált szereplő) ${c.leader}.` : ''}`, country: c.id, tone: 0 });
+}
+/** Szervezeti bővülés és kilépés feltételekhez kötve. */
+function organisations(w: World, r: Rng): void {
+  const EUR = ['SRB', 'MNE', 'MKD', 'ALB', 'BIH', 'MDA', 'UKR', 'GEO', 'ISL', 'NOR', 'CHE', 'KOS', 'XKX', 'TUR'];
+  for (const id of EUR) { const c = w.countries[id]; if (!c || c.orgs.includes('EU') || c.eco.trust < 0.42 || c.stability < 0.45 || w.wars.some((x) => x.a === id || x.b === id)) continue; const pc = c.eco.real / c.demo.pop; if (r.f() < 0.0022 * clamp((c.eco.trust - 0.38) * 8, 0, 2) * (pc > 60 ? 0.12 : 1)) { c.orgs.push('EU'); (w.orgs.EU ??= []).push(id); news(w, { topic: 'diplomacy', w: 0.66, title: `Bővült az Európai Unió: csatlakozott ${NM(id)}`, body: `A csatlakozási szerződést minden tagország ratifikálta. Az új tag népessége ${num(c.demo.pop, 1)} millió fő.`, country: id, tone: 0.5 }); } }
+  for (const c of Object.values(w.countries)) if (c.orgs.includes('EU') && !c.orgs.includes('EMU') && !['DNK', 'SWE'].includes(c.id) && c.eco.debt < 0.72 && c.eco.deficit < 0.031 && Math.abs(c.eco.infl - 0.021) < 0.012 && r.f() < (c.id === w.focus ? 0.05 * clamp((w.nation.policy.euro - 5) / 5, 0, 1) : 0.004)) { c.orgs.push('EMU'); addShock(w, 'premium', -0.004, 40, c.id); addShock(w, 'confidence', 0.02, 12, c.id); news(w, { topic: 'economy', w: c.id === w.focus ? 0.95 : 0.6, title: `${cap(NM(c.id))} bevezeti az eurót`, body: `Az infláció ${pct(c.eco.infl)}, a hiány ${pct(c.eco.deficit)}, az adósság ${pct(c.eco.debt, 0)}: az ország teljesítette a feltételeket.`, country: c.id, tone: 0.5 }); }
+}
+export { theW };
