@@ -68,9 +68,14 @@ const affinity = (n: Nation, a: PartyId, b: PartyId): number => { let s = (party
 const names = (n: Nation, ids: string[]): ElectionRecord['names'] => Object.fromEntries(ids.map((id) => [id, [party(n, id)?.short ?? id, party(n, id)?.color ?? '#888'] as [string, string]]));
 const share = (l: Record<string, number>): Record<string, number> => { const s = Object.values(l).reduce((a, b) => a + b, 0) || 1; return Object.fromEntries(Object.entries(l).map(([k, v]) => [k, Math.round((v / s) * 1e5) / 1e5])); };
 
+/** Egypárti rendszer: a jelölteket az állampárt hagyja jóvá, az összetétel a korábbit követi. Hamis, ha a válság többpárti nyitást kényszerít ki. */
+function controlled(w: World, a: ReturnType<typeof allocateSeats>): boolean {
+  const n = w.nation, c = w.countries[n.id], P = n.government?.parties[0]; if (!P || (c.satisfaction < 24 && c.stability < 0.32)) return false; const tot = c.inst.lower.seats, now: Record<string, number> = {}; for (const m of n.mps) if (m.party) now[m.party] = (now[m.party] ?? 0) + 1;
+  for (const p of Object.keys(a.seats)) a.seats[p] = p === P ? 0 : now[p] ?? 0; a.seats[P] = tot - Object.values(a.seats).reduce((x, y) => x + y, 0); for (const k in a.winners) a.winners[k] = P; a.note = 'Nem versengő választás: a jelölteket az állampárt hagyja jóvá.'; return true;
+}
 export function parliamentaryElection(w: World): ElectionRecord {
   const n = w.nation, r = rngOf(w, 'election'), c = w.countries[n.id], spec = c.inst, before = Object.fromEntries(n.parties.map((p) => [p.id, seatsOf(n, p.id)])), last = n.elections.filter((e) => e.kind === 'parliament').at(-1);
-  const ct = castVotes(w, r), a = allocateSeats(w, ct, r), sh = share(a.list), ids = Object.keys(sh).filter((p) => sh[p] > 0.0005 || a.seats[p]);
+  const ct = castVotes(w, r), a = allocateSeats(w, ct, r); if (spec.system === 'oneparty' && !controlled(w, a)) spec.system = 'parliamentary'; const sh = share(a.list), ids = Object.keys(sh).filter((p) => sh[p] > 0.0005 || a.seats[p]);
   const rec: ElectionRecord = { id: uid(n, 'e'), day: w.day, country: n.id, kind: 'parliament', simulated: true, turnout: ct.turnout, list: Object.fromEntries(ids.map((p) => [p, sh[p]])), seats: Object.fromEntries(Object.entries(a.seats).filter((x) => x[1])), smc: a.smc, listSeats: a.listSeats, fragments: a.fragments, winners: a.winners, shares: Object.fromEntries(n.cons.map((q, i) => [q.id, roundShares(ct.cons[i]?.votes ?? ct.listCons[i])])), names: names(n, ids), valid: Object.values(a.list).reduce((x, y) => x + y, 0), note: a.note };
   for (const e of n.elections.filter((x) => x.kind === 'parliament' && x.simulated).slice(0, -2)) delete e.shares; // a mentés méretének korlátozása
   n.elections.push(rec); closeCampaign(w);

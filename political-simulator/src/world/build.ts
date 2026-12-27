@@ -7,6 +7,7 @@ import { dayOf } from '../core/calendar.ts';
 import type { Rng } from '../core/rng.ts';
 
 import { partyColors } from './partycolors.ts';
+import { HU_SHORT, KNOWN } from './known.ts';
 const PARTY_COLORS = ['#5b8ff0', '#e2703a', '#3fae8e', '#c9a227', '#c86aa8', '#7b6be0', '#d9534f', '#7f9b3f', '#4aa8c9', '#a0785a', '#8d8f96', '#b4b0a4'];
 const v = (x: [number | null, number] | null | undefined, d: number): number => (x && Number.isFinite(x[1]) ? x[1] : d);
 
@@ -55,11 +56,13 @@ export function buildEconomy(r: CountryRow): Economy {
 
 /** Rövid név: két szóig a teljes név, hosszabbnál a kezdőbetűk. */
 const shortName = (n: string): string => { const w = n.replace(/\(.*?\)/g, '').trim().split(/[\s/-]+/).filter((x) => /^[A-ZÁÉÍÓÖÚÜČŠŽÇĐ]/.test(x)); return n.length <= 14 ? n : w.length >= 3 ? w.map((x) => x[0]).join('').slice(0, 6) : (w[0] ?? n).slice(0, 14); };
+/** magyar megszokott név → a névben zárójelben álló rövidítés → a forrás rövidítése → kezdőbetűk */
+const shortOf = (c: string, name: string, ab: string): string => (/^(Other|Independent)/.test(name) ? (name.startsWith('Ind') ? 'Függetlenek' : 'Egyéb') : HU_SHORT[c]?.find(([q]) => q.test(name))?.[1] ?? name.match(/\(([A-ZČŠŽ][A-Za-zČŠŽ/-]{1,8})\)/)?.[1] ?? (ab && !/^[A-Z][a-z]+ [a-z]/.test(ab) ? ab : shortName(name)));
 export function buildCountry(r: CountryRow, rng: Rng, startDay: number): Country {
   const inst = deriveInstitutions(r);
   const ch = r.lower, total = ch?.parties.reduce((a, p) => a + p[2], 0) || 1;
-  const rows = (ch?.parties ?? []).filter((p) => p[2] > 0).slice(0, 10), cols = partyColors(r.id, rows.map((p) => p[0]));
-  let parties: LightParty[] = rows.map((p, i) => ({ id: `${r.id}-${i}`, name: p[0].slice(0, 70), short: p[1] || shortName(p[0]), color: cols[i], seats: p[2], support: p[2] / total, inGov: false, documented: true }));
+  const known = KNOWN[r.id], rows: [string, string, number][] = known ? known.rows : (ch?.parties ?? []).filter((p) => p[2] > 0).slice(0, 10) as [string, string, number][], sum = known ? rows.reduce((a, p) => a + p[2], 0) : total, cols = partyColors(r.id, rows.map((p) => p[0]));
+  let parties: LightParty[] = rows.map((p, i) => ({ id: `${r.id}-${i}`, name: p[0].slice(0, 70), short: shortOf(r.id, p[0], p[1]), color: cols[i], seats: known && !known.doc ? Math.round((p[2] / sum) * inst.lower.seats) : p[2], support: p[2] / sum, inGov: false, documented: known?.doc ?? true }));
   if (!parties.length) parties = [{ id: r.id + '-0', name: 'Kormányzó erők', short: 'Kormány', color: PARTY_COLORS[0], seats: Math.ceil(inst.lower.seats * 0.6), support: 0.6, inGov: true, documented: false }, { id: r.id + '-1', name: 'Egyéb erők', short: 'Egyéb', color: PARTY_COLORS[10], seats: Math.floor(inst.lower.seats * 0.4), support: 0.4, inGov: false, documented: false }];
   // kormánytöbbség: a legnagyobb párttól haladva
   let acc = 0; const need = parties.reduce((a, p) => a + p.seats, 0) / 2;
@@ -72,7 +75,7 @@ export function buildCountry(r: CountryRow, rng: Rng, startDay: number): Country
   const partners: [CountryId, number][] = r.partners.map(([n, w]) => [countryByEnglish(n), w / 100] as [string | undefined, number]).filter((x): x is [string, number] => !!x[0] && x[0] !== r.id);
   return {
     id: r.id, inst, eco, demo, shocks: [], parties, satisfaction: clamp(48 + (eco.growth - 0.02) * 220 - Math.max(0, eco.infl - 0.04) * 90 + rng.range(-6, 6), 15, 75), stability: clamp(0.25 + eco.trust * 0.8, 0.1, 0.97),
-    nextElection: next, lastElection: last ?? startDay - 400, govSince: last ?? startDay - 400, govNo: 1, leader: '', orgs: r.orgs, partners, lever: { rev0: eco.rev }, policyStance: { fiscal: rng.range(-1, 1), reform: rng.range(-1, 1) },
+    nextElection: next, lastElection: last ?? startDay - 400, govSince: last ?? startDay - 400, govNo: 1, leader: '', orgs: [...r.orgs], partners, lever: { rev0: eco.rev }, policyStance: { fiscal: rng.range(-1, 1), reform: rng.range(-1, 1) },
   };
 }
 
