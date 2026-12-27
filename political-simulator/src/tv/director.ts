@@ -21,6 +21,8 @@ export class Troupe {
   private l = new Map<string, Human>(); private r: Renderer; max = 9; constructor(r: Renderer) { this.r = r; }
   has(c: Cast, reg: string): boolean { return this.l.has(this.key(c, reg)); } private key(c: Cast, reg: string): string { return `${c.look}|${c.sex}|${Math.round(c.age / 6)}|${reg}|${c.color ?? ''}`; }
   get(c: Cast, reg: ReturnType<typeof lookRegion>, keep: Human[] = []): Human { const k = this.key(c, reg); let h = this.l.get(k); if (h) { this.l.delete(k); this.l.set(k, h); return h; } while (this.l.size >= this.max) { const o = [...this.l].find(([, q]) => !keep.includes(q)); if (!o) break; o[1].dispose(); this.l.delete(o[0]); } h = new Human(this.r, makeLook(c.look, c.sex, Math.round(c.age / 6) * 6, reg), c.color); this.l.set(k, h); return h; }
+  /** a társulathoz tartozó hálók: díszlet bontásakor ezek nem szabadíthatók fel */
+  owns(): Set<unknown> { return new Set([...this.l.values()].flatMap((h) => h.meshes)); }
   clear(): void { for (const h of this.l.values()) h.dispose(); this.l.clear(); }
 }
 export class Broadcast {
@@ -97,5 +99,5 @@ export class Broadcast {
   }
   private sideT = 0; private topic = ''; private clap = 0;
   liveInfo(): LiveInfo | undefined { return this.live ?? undefined; }
-  dispose(): void { this.play?.stop(); this.snd.ambience(''); for (const q of Object.values(this.sets)) { q.meshes = q.meshes.filter((m) => !this.people.some((h) => h.meshes.includes(m))); if (q !== (this.studio as unknown as Scene)) this.r.dispose(q); } this.people.length = 0; this.ready = false; }
+  dispose(): void { this.play?.stop(); this.snd.ambience(''); const own = this.troupe.owns(); for (const q of Object.values(this.sets)) { q.meshes = q.meshes.filter((m) => !own.has(m)); if (q !== (this.studio as unknown as Scene)) this.r.dispose(q); } this.people.length = 0; this.ready = false; }
 }

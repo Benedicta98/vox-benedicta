@@ -60,7 +60,7 @@ export class Stage {
   }
   private sound(p: Place): void { this.snd.ambience(p === 'parliament' || p === 'press' ? 'hall' : p === 'square' ? 'crowd' : p === 'hq' ? 'crowd' : ''); }
   private attach(s: Set3): void { const mine = s.people.flatMap((p) => p.h.meshes); for (const o of this.sets) if (o !== s) o.scene.meshes = o.scene.meshes.filter((m) => !mine.includes(m)); s.scene.meshes = [...s.scene.meshes.filter((m) => !mine.includes(m)), ...mine]; s.people = s.people.filter((p) => p.h.meshes.length); for (const p of s.people) { const P = p.h.pose; P.root = [...p.spot.p]; P.ry = p.spot.ry; P.sit = p.spot.mode === 'chair' || p.spot.mode === 'desk' ? 1 : 0; P.lean = 0; P.twist = 0; P.head = [0, 0, 0]; P.handL = P.handR = null; p.h.on = true; p.h.face.fill(0); } s.scene.shadowDirty = true; }
-  private drop(s: Set3): void { const mine = s.people.flatMap((p) => p.h.meshes); s.scene.meshes = s.scene.meshes.filter((m) => !mine.includes(m)); this.r.dispose(s.scene); }
+  private drop(s: Set3): void { const own = this.troupe.owns(); s.scene.meshes = s.scene.meshes.filter((m) => !own.has(m)); s.people = []; this.r.dispose(s.scene); }
   /** ország- vagy játszmaváltáskor minden felépített terem felszabadul */
   reset(): void { this.token++; if (this.tv) { this.tv.dispose(); this.tv = null; } for (const s of this.sets) this.drop(s); this.sets = []; this.cur = null; this.troupe?.clear(); }
   private build(place: Place, key: string, w: World, arg: { color?: string; night?: boolean; crowd?: number }): Set3 {
@@ -82,7 +82,7 @@ export class Stage {
   crowdClip(k: number): void { this.cur?.crowd?.clip.fill(k); }
 
   async broadcast(w: World, prog: Program): Promise<Broadcast | null> {
-    if (!this.r || this.failed) return null; const tok = ++this.token; this.tv?.dispose(); this.place = 'tv'; this.cur = null; const B = (this.tv = new Broadcast(this.r, this.snd, w, prog, { troupe: this.troupe, studio: this.studio })); for (const s of this.sets) s.people = []; for (const s of this.sets.splice(0)) this.drop(s);
+    if (!this.r || this.failed) return null; const tok = ++this.token; this.tv?.dispose(); this.place = 'tv'; this.cur = null; const B = (this.tv = new Broadcast(this.r, this.snd, w, prog, { troupe: this.troupe, studio: this.studio })); for (const s of this.sets.splice(0)) this.drop(s);
     const st = await B.prepare(async (d, n, what) => { this.loading = { what, k: d / Math.max(1, n) }; this.onChange(); await this.pause(); await this.pause(); }); if (st) this.studio = st; if (tok !== this.token) { B.dispose(); if (this.tv === B) this.tv = null; return null; } this.loading = null; this.onChange(); return B;
   }
 

@@ -20,7 +20,7 @@ export const BONES = 32, ROWS = 512;
 export class Scene {
   meshes: Mesh[] = []; lights: Light[] = []; exposure = 1; amb: V3 = [0, 0, 0]; fog: [number, number, number, number] = [0, 0, 0, 0]; clear: V3 = [0, 0, 0]; mirrorY: number | null = null; bloom = 0.9; vig = 0.35; envK = 1;
   env = { pos: [0, 2, 0] as V3, min: [-10, 0, -10] as V3, max: [10, 6, 10] as V3 }; grid = { min: [-10, 0, -10] as V3, size: [20, 6, 20] as V3, n: [4, 2, 4] as V3 };
-  baked = false; pr: WebGLTexture[] = []; cube: WebGLTexture | null = null; shadowDirty = true; dynamicShadows = true; near = 0.08; far = 120;
+  baked = false; pr: WebGLTexture[] = []; cube: WebGLTexture | null = null; shadowDirty = true; dynamicShadows = true; shadowStep = 1; near = 0.08; far = 120;
   update: ((t: number, dt: number) => void) | null = null; onDispose: (() => void)[] = []; name = '';
 }
 
@@ -146,7 +146,7 @@ export class Renderer {
   }
   render(s: Scene, c: Camera, t: number): void {
     const gl = this.gl; this.frame++; this.stats.draws = this.stats.tris = 0; if (!s.baked) this.bake(s); const { V, P, near, far } = this.matrices(c, s), vp = mmul(P, V), H = this.hdr!;
-    const sh = this.lights(s); if (s.shadowDirty || (s.dynamicShadows && this.frame % (this.q.msaa > 2 ? 1 : this.q.msaa ? 2 : 4) === 0)) { this.shadows(s, sh); s.shadowDirty = false; } gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true);
+    const sh = this.lights(s); if (s.shadowDirty || (s.dynamicShadows && this.frame % ((this.q.msaa > 2 ? 1 : this.q.msaa ? 2 : 4) * s.shadowStep) === 0)) { this.shadows(s, sh); s.shadowDirty = false; } gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true);
     let mir: WebGLTexture | null = null;
     if (this.mir && s.mirrorY !== null) { const y = s.mirrorY, S = ident(); S[5] = -1; S[13] = 2 * y; gl.bindFramebuffer(gl.FRAMEBUFFER, this.mir.fb); gl.viewport(0, 0, this.mir.w, this.mir.h); gl.clearColor(...s.clear, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); this.scenePass(s, mmul(vp, S), [c.eye[0], 2 * y - c.eye[1], c.eye[2]], { cheap: true, clip: y + 0.002, w: this.mir.w, h: this.mir.h, t }); mir = this.mir.tex[0]; gl.bindTexture(gl.TEXTURE_2D, mir); gl.generateMipmap(gl.TEXTURE_2D); }
     let ao: WebGLTexture | null = null;
