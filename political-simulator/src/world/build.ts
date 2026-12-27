@@ -1,13 +1,13 @@
 /** Kiinduló világ felépítése az adatcsomagokból. Hiányzó adatnál a becslés képlete itt, egy helyen olvasható. */
 import type { Country, CountryId, Demography, Economy, LightParty } from './types.ts';
 import { COUNTRIES, SOVEREIGN, countryByEnglish, type CountryRow } from './data.ts';
-import { deriveInstitutions } from '../institutions/derive.ts';
+import { deriveInstitutions, seatPower } from '../institutions/derive.ts';
 import { clamp, dlog, dpow } from '../core/dmath.ts';
-import { dayOf } from '../core/calendar.ts';
+import { dayOf, parseDay } from '../core/calendar.ts';
 import type { Rng } from '../core/rng.ts';
 
 import { partyColors } from './partycolors.ts';
-import { HU_SHORT, KNOWN } from './known.ts';
+import { GOVERNING, HU_SHORT, KNOWN } from './known.ts';
 const PARTY_COLORS = ['#5b8ff0', '#e2703a', '#3fae8e', '#c9a227', '#c86aa8', '#7b6be0', '#d9534f', '#7f9b3f', '#4aa8c9', '#a0785a', '#8d8f96', '#b4b0a4'];
 const v = (x: [number | null, number] | null | undefined, d: number): number => (x && Number.isFinite(x[1]) ? x[1] : d);
 
@@ -61,14 +61,19 @@ const shortOf = (c: string, name: string, ab: string): string => (/^(Other|Indep
 export function buildCountry(r: CountryRow, rng: Rng, startDay: number): Country {
   const inst = deriveInstitutions(r);
   const ch = r.lower, total = ch?.parties.reduce((a, p) => a + p[2], 0) || 1;
-  const known = KNOWN[r.id], rows: [string, string, number][] = known ? known.rows : (ch?.parties ?? []).filter((p) => p[2] > 0).slice(0, 10) as [string, string, number][], sum = known ? rows.reduce((a, p) => a + p[2], 0) : total, cols = partyColors(r.id, rows.map((p) => p[0]));
-  let parties: LightParty[] = rows.map((p, i) => ({ id: `${r.id}-${i}`, name: p[0].slice(0, 70), short: shortOf(r.id, p[0], p[1]), color: cols[i], seats: known && !known.doc ? Math.round((p[2] / sum) * inst.lower.seats) : p[2], support: p[2] / sum, inGov: false, documented: known?.doc ?? true }));
+  const known = KNOWN[r.id], rows: [string, string, number, number?][] = known ? known.rows : (ch?.parties ?? []).filter((p) => p[2] > 0).slice(0, 10) as [string, string, number][], sum = known ? rows.reduce((a, p) => a + p[2], 0) : total, cols = partyColors(r.id, rows.map((p) => p[0]));
+  let parties: LightParty[] = rows.map((p, i) => ({ id: `${r.id}-${i}`, name: p[0].slice(0, 70), short: known ? p[1] : shortOf(r.id, p[0], p[1]), color: cols[i], seats: known && !known.doc ? Math.round((p[2] / sum) * inst.lower.seats) : p[2], support: p[2] / sum, inGov: false, documented: known?.doc ?? true }));
   if (!parties.length) parties = [{ id: r.id + '-0', name: 'Kormányzó erők', short: 'Kormány', color: PARTY_COLORS[0], seats: Math.ceil(inst.lower.seats * 0.6), support: 0.6, inGov: true, documented: false }, { id: r.id + '-1', name: 'Egyéb erők', short: 'Egyéb', color: PARTY_COLORS[10], seats: Math.floor(inst.lower.seats * 0.4), support: 0.4, inGov: false, documented: false }];
-  // kormánytöbbség: a legnagyobb párttól haladva
+  // szavazatarány: dokumentált, vagy a mandátumokból becsült; a mandátumfegyelem eltérését a párt saját szorzója őrzi
+  const k = seatPower(inst.electoral.kind), all = parties.reduce((a, p) => a + p.seats, 0) || 1, rest = 100 - rows.reduce((a, p) => a + (p[3] ?? 0), 0), open = parties.reduce((a, p, i) => a + (rows[i]?.[3] ? 0 : p.seats), 0), hasVotes = rows.some((p) => p[3]);
+  parties.forEach((p, i) => { const s = p.seats / all; p.support = hasVotes ? (rows[i]?.[3] ?? (Math.max(1.5, rest) * p.seats) / Math.max(1, open)) / 100 : dpow(Math.max(0.0005, s), 1 / k); });
+  const sSum = parties.reduce((a, p) => a + p.support, 0); for (const p of parties) { p.support /= sSum; if (inst.lower.elected) p.bias = dlog(Math.max(0.3, p.seats) / all) - k * dlog(p.support); }
+  // kormánytöbbség: ismert összetétel, ennek híján a legnagyobb párttól haladva
   let acc = 0; const need = parties.reduce((a, p) => a + p.seats, 0) / 2;
-  for (const p of [...parties].sort((a, b) => b.seats - a.seats)) { if (acc > need) break; if (/^(Other|Independent)/i.test(p.name)) continue; p.inGov = true; acc += p.seats; }
-  const term = inst.lower.termMonths * 30.44, last = ch?.last ? parseNext(ch.last) : null;
-  let next = ch?.next ? parseNext(ch.next) : null;
+  const gov = GOVERNING[r.id]; if (gov && parties.some((p) => gov.test(p.short) || gov.test(p.name))) for (const p of parties) p.inGov = gov.test(p.short) || gov.test(p.name);
+  else for (const p of [...parties].sort((a, b) => b.seats - a.seats)) { if (acc > need) break; if (/^(Other|Independent)/i.test(p.name)) continue; p.inGov = true; acc += p.seats; }
+  const term = inst.lower.termMonths * 30.44, last = known?.date ? parseDay(known.date) : ch?.last ? parseNext(ch.last) : null;
+  let next = known?.date ? Math.round(parseDay(known.date) + term) : ch?.next ? parseNext(ch.next) : null;
   if (next == null) next = last != null ? Math.round(last + term) : startDay + Math.round(rng.range(120, term));
   while (next < startDay + 14) next = Math.round(next + term);
   const eco = buildEconomy(r), demo = buildDemography(r);

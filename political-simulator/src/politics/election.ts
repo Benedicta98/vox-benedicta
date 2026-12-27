@@ -1,4 +1,5 @@
 /** Választások lebonyolítása: szavazatszámok, mandátumkiosztás a választási rendszer szerint, archív jegyzőkönyv. */
+import { affinity, runoff } from './runoff.ts';
 import type { ElectionRecord, Nation, PartyId, World } from '../world/types.ts';
 import { actor, isPlayerParty, news, party, politicians, rngOf, seatsOf, shiftSupport, uid } from '../game/context.ts';
 import { tally, activeParties, type Tally } from '../society/model.ts';
@@ -49,9 +50,9 @@ export function allocateSeats(w: World, c: Count, r: Rng): { seats: Record<Party
       return { seats: h.total, winners: win, smc: h.smc, listSeats: h.list, fragments: h.fragments, list };
     }
     case 'fptp': return { seats: count(win), winners: win, smc: count(win), list };
-    case 'tworound': {
-      for (const x of c.cons) { const s = Object.entries(x.votes).sort((a, b) => b[1] - a[1]); if (s.length < 2 || s[0][1] > x.valid / 2) continue; const [a, b] = [s[0][0], s[1][0]]; let va = s[0][1], vb = s[1][1]; for (const [q, v] of s.slice(2)) { const pa = affinity(n, q, a), pb = affinity(n, q, b), k = 1 / (1 + dexp((pb - pa) * 3)); va += v * 0.72 * k; vb += v * 0.72 * (1 - k); } win[x.id] = va + r.n(0, x.valid * 0.01) >= vb ? a : b; }
-      return { seats: count(win), winners: win, smc: count(win), list, note: 'A második forduló szavazatait a pártok közötti közelség alapján osztottuk át.' };
+    case 'irv': case 'tworound': {
+      const irv = e.kind === 'irv'; for (const x of c.cons) { const q = runoff(n, x.votes, x.valid, irv ? 0.97 : 0.72); win[x.id] = q.b && q.margin + r.n(0, 0.008) < 0 ? q.b : q.a; }
+      return { seats: count(win), winners: win, smc: count(win), list, note: irv ? 'A kieső jelöltek szavazatait a további rangsor, itt a pártok közelsége alapján osztottuk át.' : 'A második forduló szavazatait a pártok közötti közelség alapján osztottuk át.' };
     }
     case 'pr': { const t = applyThreshold(votes), m = allocate(t.in.length ? t.in : votes, total, f); return { seats: Object.fromEntries(m), winners: {}, list }; }
     case 'pr_regional': {
@@ -64,7 +65,6 @@ export function allocateSeats(w: World, c: Count, r: Rng): { seats: Record<Party
     default: return { seats: Object.fromEntries(n.parties.filter((p) => seatsOf(n, p.id)).map((p) => [p.id, seatsOf(n, p.id)])), winners: {}, list };
   }
 }
-const affinity = (n: Nation, a: PartyId, b: PartyId): number => { let s = (party(n, a)?.relations[b] ?? 0) / 100; for (const g of n.groups) s -= g.size * Math.abs((g.aff[a] ?? 0) - (g.aff[b] ?? 0)); return s; };
 const names = (n: Nation, ids: string[]): ElectionRecord['names'] => Object.fromEntries(ids.map((id) => [id, [party(n, id)?.short ?? id, party(n, id)?.color ?? '#888'] as [string, string]]));
 const share = (l: Record<string, number>): Record<string, number> => { const s = Object.values(l).reduce((a, b) => a + b, 0) || 1; return Object.fromEntries(Object.entries(l).map(([k, v]) => [k, Math.round((v / s) * 1e5) / 1e5])); };
 

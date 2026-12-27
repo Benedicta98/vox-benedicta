@@ -2,7 +2,7 @@
  * Érvelésgenerátor: a szereplő jelleméből, pártja helyzetéből és a világ mért adataiból állít elő megszólalásokat.
  * Nem találhat ki számot: minden adat a szimuláció állapotából jön.
  */
-import type { Actor, IssueId, Nation, Party, World } from '../world/types.ts';
+import type { Actor, IssueId, Nation, Party, Region, World } from '../world/types.ts';
 import type { Rng } from '../core/rng.ts';
 import { actor, inGov, party } from '../game/context.ts';
 import { cap, fixArt, num, pct, rag, theW, TheW } from '../i18n/hungarian.ts';
@@ -29,16 +29,18 @@ export function facts(w: World, i: IssueId): Fact[] {
     case 'pensions': o.push({ text: `a lakosság ${pct(d.o, 0)}-a hatvanöt évnél idősebb`, good: d.o < 0.19 }); if (b >= 3) o.push({ text: `a nyugdíjakat ${pct(e.infl)}-os infláció terheli`, good: e.infl < 0.035, series: 'infl' }); break;
     case 'family': o.push({ text: `egy nőre átlagosan ${num(d.tfr, 2)} gyermek jut`, good: d.tfr > 1.6 }); { const c = D('pop') * 1000; if (Math.abs(c) >= 1) o.push({ text: `a népesség ${yr} ${num(Math.abs(c), 0)} ezer fővel ${c > 0 ? 'nőtt' : 'fogyott'}`, good: c > 0, series: 'pop' }); } break;
     case 'europe': { const eu = w.countries[n.id].orgs.includes('EU'); o.push({ text: eu ? `az export a GDP ${pct(e.expo, 0)}-a, döntő része az uniós piacra megy` : `az export a GDP ${pct(e.expo, 0)}-a`, good: true }); break; }
-    case 'rural': { const l = [...n.regions].sort((a, b) => b.unemp - a.unemp); if (l.length > 3) o.push({ text: `${l[0].name} munkanélkülisége ${pct(l[0].unemp)}, ${l[l.length - 1].name} esetében ${pct(l[l.length - 1].unemp)}`, good: l[0].unemp - l[l.length - 1].unemp < 0.03 }); break; }
+    case 'rural': { const l = [...n.regions].sort((a, b) => b.unemp - a.unemp), z = l[l.length - 1]; if (l.length > 3) { const hi = regUnemp(w, l[0]), lo = regUnemp(w, z); o.push({ text: `${l[0].name} munkanélkülisége ${pct(hi)}, ${z.name} esetében ${pct(lo)}`, good: hi - lo < 0.03 }); } break; }
     case 'safety': o.push({ text: `a közbiztonsági mutató ${n.perf.safety > 0.55 ? 'stabilan' : 'csak'} ${num(n.perf.safety * 100, 0)} ponton áll`, good: n.perf.safety > 0.55 }); break;
   } return o;
 }
+/** térségi munkanélküliség: a régió az országos rátához viszonyított szorzót tárolja */
+export const regUnemp = (w: World, r: Region): number => r.unemp * w.countries[w.nation.id].eco.unemp;
 export interface Style { hot: boolean; warm: boolean; dry: boolean; honest: boolean }
 export const style = (a: Actor): Style => ({ hot: a.traits.temper > 0.6, warm: a.traits.charisma > 0.6, dry: a.traits.pragmatism > 0.6, honest: a.traits.integrity > 0.55 });
 /** ismétléskerülő választó: egy adáson belül egy fordulat csak egyszer hangzik el */
 export class Pen {
-  private seen = new Set<string>(); r: Rng; constructor(r: Rng) { this.r = r; }
-  pick(l: string[]): string { const f = l.filter((x) => !this.seen.has(x.slice(0, 26))); const x = this.r.pick(f.length ? f : l); this.seen.add(x.slice(0, 26)); return fixArt(x); }
+  private seen = new Set<string>(); r: Rng; /** korábbi adásokban elhangzott mondatok kerülése */ avoid: ((t: string) => boolean) | null = null; constructor(r: Rng) { this.r = r; }
+  pick(l: string[]): string { const f = l.filter((x) => !this.seen.has(x.slice(0, 26))), g = this.avoid ? f.filter((x) => !this.avoid!(fixArt(x))) : f; const x = this.r.pick(g.length ? g : f.length ? f : l); this.seen.add(x.slice(0, 26)); return fixArt(x); }
 }
 /** friss, az ügyhöz tartozó hír a világ archívumából */
 const recent = (w: World, i: IssueId, bad: boolean) => [...w.nation.news].reverse().slice(0, 260).find((x) => w.day - x.day < 420 && x.data?.issue === i && x.w > 0.33 && !x.data?.decision && !/döntése:/.test(x.title) && (bad ? x.tone < -0.1 || ['scandal', 'disaster'].includes(x.topic) : x.topic === 'parliament' && !!x.data?.votes && w.nation.bills.some((b) => b.id === x.data!.bill && b.stage === 'law')));

@@ -120,9 +120,11 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
   const yearsInPower = n.government ? (w.day - n.government.since) / 365 : 0;
   const ruling = 0.045 + 0.020 * clamp(yearsInPower, 0, 14);
   const live = n.parties.filter((p) => p.active);
+  // pártkötődés ereje: kevés nagy párt mellett a választók ritkábban váltanak tábort (1 = laza, sokpárti rendszer)
+  const loose = n.effect.loose ?? 1, wide = loose < 1 ? 0.52 : 0.44, near = Math.sqrt(loose);
   let satN = 0, satW = 0;
   // országos hangulati hullám: minden csoportot együtt mozdít
-  const wave: Record<PartyId, number> = {}; for (const p of live) wave[p.id] = rng.n(0, 0.030) * Math.sqrt(weeks);
+  const wave: Record<PartyId, number> = {}; for (const p of live) wave[p.id] = rng.n(0, 0.030) * near * Math.sqrt(weeks);
   n.effect.turnout0 = approach(n.effect.turnout0, 0.665, 9, dt); // a részvétel hosszú távon a sokéves átlag felé tér vissza
   for (const g of n.groups) {
     let s = 0, tot = 0;
@@ -141,7 +143,7 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
     const dis = (g.sat - 50) / 50;
     for (const p of live) {
       let push: number;
-      const share = n.support[p.id] ?? 0, broad = 0.55 * Math.max(0, share - 0.44); // a nagyon széles tábort nehéz egyben tartani
+      const share = n.support[p.id] ?? 0, broad = 0.55 * Math.max(0, share - wide); // a nagyon széles tábort nehéz egyben tartani
       if (gov.has(p.id)) push = 0.95 * dis - ruling - broad - (govShare > 1 && p.id !== n.government!.parties[0] ? 0.10 : 0);
       else {
         // az ellenzék akkor nyer, ha hitelesen képviseli a csoport rosszul teljesítő ügyét
@@ -151,13 +153,13 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
       let pledge = 0; for (const x of p.pledges) if (x.state === 'open') { const def = POLICIES.find((q) => q.id === x.policy); if (def) pledge += (def.groups[g.id] ?? 0) * ((x.target - n.policy[x.policy]) / (def.max - def.min)); }
       push += 0.55 * p.credibility * dtanh(pledge * 0.8);
       const a = g.aff[p.id] ?? 0;
-      g.aff[p.id] = clamp(a + (0.95 * push - 0.62 * (a - 0)) * dt + rng.n(0, 0.036) * Math.sqrt(weeks) + (wave[p.id] ?? 0), -4, 4);
+      g.aff[p.id] = clamp(a + (0.95 * push * loose - 0.62 * (a - 0)) * dt + rng.n(0, 0.036) * near * Math.sqrt(weeks) + (wave[p.id] ?? 0), -4, 4);
     }
     g.turnout = clamp(approach(g.turnout, clamp(n.effect.turnout0 +  BASE_TURNOUT[g.id] * 0.5 + 0.10 * Math.abs(dis) + (n.campaign ? 0.03 : 0), 0.2, 0.93), 1.2, dt), 0.2, 0.93);
   }
   // hosszú távú átrendeződés: a területi beágyazottság lassan a mindenkori országos átlag felé olvad
   const k = 1 - dexp(-dt / 26);
-  for (const p of live) { let m = 0, e = 0; for (const x of n.cons) { m += (x.base[p.id] ?? -6) * x.electors; e += x.electors; } m /= e; for (const x of n.cons) x.base[p.id] = (x.base[p.id] ?? -6) + (m - (x.base[p.id] ?? -6)) * k; }
+  for (const p of live) { let m = 0, e = 0; for (const x of n.cons) if ((x.base[p.id] ?? -6) > -9) { m += (x.base[p.id] ?? -6) * x.electors; e += x.electors; } if (!e) continue; m /= e; for (const x of n.cons) if ((x.base[p.id] ?? -6) > -9) x.base[p.id] = (x.base[p.id] ?? -6) + (m - (x.base[p.id] ?? -6)) * k; }
   // a kötődések közös része beépül az alapba, különben évtizedek alatt telítődne
   for (const i of ISSUE_IDS) n.media[i] = approach(n.media[i], 0.25, 0.12, dt);
   n.satisfaction = satN / satW;

@@ -11,7 +11,7 @@ export type Provenance = 'documented' | 'estimate' | 'simulated';
 export interface Sourced { value: number; date: string; source: string; status: Provenance }
 
 export type SystemKind = 'parliamentary' | 'monarchy' | 'presidential' | 'semipresidential' | 'directorial' | 'oneparty' | 'absolute' | 'theocratic' | 'transitional';
-export type ElectoralKind = 'hu' | 'fptp' | 'tworound' | 'pr' | 'pr_regional' | 'mmp' | 'parallel' | 'none';
+export type ElectoralKind = 'hu' | 'fptp' | 'tworound' | 'irv' | 'pr' | 'pr_regional' | 'mmp' | 'parallel' | 'none';
 
 export interface ChamberSpec { name: string; seats: number; termMonths: number; elected: boolean }
 export interface InstitutionSpec {
@@ -49,7 +49,7 @@ export type ShockKey = 'demand' | 'supply' | 'energy' | 'infl' | 'confidence' | 
 
 export interface Demography { pop: number; y: number; w: number; o: number; birth: number; death: number; migr: number; tfr: number; life: number; urban: number }
 
-export interface LightParty { id: PartyId; name: string; short: string; color: string; seats: number; support: number; inGov: boolean; documented: boolean }
+export interface LightParty { id: PartyId; name: string; short: string; color: string; seats: number; support: number; inGov: boolean; documented: boolean; /** a szavazat- és mandátumarány eltérése (területi koncentráció) */ bias?: number }
 export interface Country {
   id: CountryId; inst: InstitutionSpec; eco: Economy; demo: Demography; shocks: Shock[];
   parties: LightParty[]; satisfaction: number; stability: number;

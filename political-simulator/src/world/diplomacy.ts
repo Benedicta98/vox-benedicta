@@ -1,4 +1,5 @@
 /** A világ többi része: azonos gazdasági egyenletek minden országban, választások, viszonyok, konfliktusok, szervezetek. */
+import { seatPower } from '../institutions/derive.ts';
 import type { Country, CountryId, World } from './types.ts';
 import { COUNTRIES, ROW, type CountryRow } from './data.ts';
 import { distKm } from './build.ts';
@@ -94,10 +95,10 @@ export const opening = (c: Country): boolean => c.satisfaction < 24 && c.stabili
 function elect(w: World, c: Country, r: Rng, wt: number): void {
   // egypárti rendszer: nincs valódi verseny, amíg tartós válság ki nem kényszeríti a nyitást
   if (c.inst.system === 'oneparty') { c.lastElection = w.day; c.nextElection = w.day + Math.round(c.inst.lower.termMonths * 30.44); if (!opening(c)) return; c.inst.system = 'parliamentary'; news(w, { topic: 'world', w: Math.max(0.5, wt), title: `Többpárti választást ígér a vezetés ${inCountry(NM(c.id))}`, body: 'A tartós gazdasági válság és az elégedetlenség után megszűnik az állampárt kizárólagossága.', country: c.id, tone: 0.2 }); return; }
-  const e = c.inst.electoral, seats = c.inst.lower.seats, k = e.kind === 'fptp' || e.kind === 'tworound' ? 1.9 : e.kind === 'parallel' ? 1.35 : 1.03, was = c.parties.filter((p) => p.inGov).sort((a, b) => b.seats - a.seats)[0]?.id;
+  const e = c.inst.electoral, seats = c.inst.lower.seats, k = seatPower(e.kind), was = c.parties.filter((p) => p.inGov).sort((a, b) => b.seats - a.seats)[0]?.id;
   // tartós vereség után új erő léphet be az utolsó helyett
   if (c.satisfaction < 40 && r.bool(0.35)) { const l = [...c.parties].sort((a, b) => a.support - b.support)[0]; if (c.parties.length > 3) c.parties.splice(c.parties.indexOf(l), 1); const id = `${c.id}-n${c.govNo}`; c.parties.push({ id, name: 'Új Mozgalom ' + (c.govNo + 1), short: 'ÚM' + (c.govNo + 1), color: r.pick(['#d8a13a', '#9a6fd0', '#4fb3a1', '#d4688f', '#8fae4a']), seats: 0, support: r.range(0.06, 0.2), inGov: false, documented: false }); }
-  const v = c.parties.map((p) => ({ id: p.id, votes: dpow(Math.max(0.001, p.support * dexp(r.n(0, 0.05))), k) * 1e6 })), th = v.reduce((a, x) => a + x.votes, 0) * (k > 1.2 ? 0 : e.threshold), ok = v.filter((x) => x.votes >= th), m = largestRemainder(ok.length ? ok : v, seats); for (const p of c.parties) { p.seats = m.get(p.id) ?? 0; p.inGov = false; }
+  const v = c.parties.map((p) => ({ id: p.id, votes: dpow(Math.max(0.001, p.support * dexp(r.n(0, 0.05))), k) * dexp(p.bias ?? 0) * 1e6 })), th = v.reduce((a, x) => a + x.votes, 0) * (k > 1.2 ? 0 : e.threshold), ok = v.filter((x) => x.votes >= th), m = largestRemainder(ok.length ? ok : v, seats); for (const p of c.parties) { p.seats = m.get(p.id) ?? 0; p.inGov = false; }
   const o = [...c.parties].sort((a, b) => b.seats - a.seats); let acc = 0; for (const p of o) { if (acc * 2 > seats) break; if (/^(Other|Independent)/i.test(p.name)) continue; p.inGov = true; acc += p.seats; if (c.inst.system === 'presidential') break; }
   const change = o[0].id !== was; c.lastElection = w.day; c.nextElection = w.day + Math.round(c.inst.lower.termMonths * 30.44) - r.int(0, 25);
   if (change) { c.govSince = w.day; c.govNo++; c.leader = makeName(r, poolOf(c.id, ROW.get(c.id)?.sub), r.bool(0.3) ? 1 : 0); c.policyStance = { fiscal: clamp(c.policyStance.fiscal * 0.2 + r.n(0, 0.6), -1, 1), reform: clamp(c.policyStance.reform * 0.2 + r.n(0, 0.6), -1, 1) }; c.satisfaction = clamp(c.satisfaction + 7, 5, 90); const kk = relKey(w.focus, c.id); w.rel[kk] = clamp((w.rel[kk] ?? 0) * 0.5 + r.n(0, 12), -100, 100); }

@@ -3,7 +3,10 @@ import type { Constituency, Country, Mp, Nation, Party, PartyId, Region } from '
 import { CITIES, ROW, type CountryRow } from './data.ts';
 import { HU_FACTS, HU_INST, HU_REGIONS, SOURCES, type PartySeed, type Scenario } from '../institutions/modules/hungary.ts';
 import oevkJson from '../../data/hu/oevk.json' with { type: 'json' };
-import { regionArea, regionCenter, regionsOf } from '../geo/topology.ts';
+import { regionArea, regionCenter, regionContains, regionsOf } from '../geo/topology.ts';
+import { REG_NAME, REG_POP, REG_SEATS } from './regpop.ts';
+import { HOME, KNOWN } from './known.ts';
+import { runoff } from '../politics/runoff.ts';
 import { BUDGET_LINES, POLICIES, type PostId } from '../gov/policies.ts';
 import { BASE_SALIENCE, BASE_TURNOUT, GROUP_IDS, ISSUE_IDS, calibrate, groupWeights, performance, tally } from '../society/model.ts';
 import { clamp, dlog } from '../core/dmath.ts';
@@ -169,6 +172,19 @@ export function appointAll(n: Nation, r: Rng, pool: string, year: number, day: n
 }
 export const POST_SKILL: Record<PostId, 'economy' | 'law' | 'organisation' | 'diplomacy' | 'policy' | 'media' | 'rhetoric'> = { pm: 'organisation', finance: 'economy', economy: 'economy', interior: 'organisation', justice: 'law', foreign: 'diplomacy', defence: 'organisation', health: 'policy', education: 'policy', social: 'policy', environment: 'policy', transport: 'organisation', agriculture: 'economy', culture: 'media' };
 
+/** Többségi rendszer: a körzeti alapszintek addig igazodnak, míg egyszerre adják vissza a dokumentált mandátumszámot és az országos szavazatarányt. */
+function fitDistricts(n: Nation, r: Rng, seeds: PartySeed[], winners: Record<string, PartyId>): void {
+  const ids = seeds.map((p) => p.id), kind = n.electoral.kind, want = Object.fromEntries(ids.map((p) => [p, seeds.find((q) => q.id === p)!.list / 100])), edge = n.cons.map(() => 0.02 + 0.38 * r.f());
+  for (let it = 0; it < 60; it++) {
+    const t = tally(n, ids, 'smc'); let bad = 0;
+    n.cons.forEach((q, ci) => { const w = winners[q.id]; if (!w) return; const v = Object.fromEntries(ids.map((p, i) => [p, t.cons[ci][i]])); let gap: number;
+      if (kind === 'fptp') { let top = 0; for (const p of ids) if (p !== w && v[p] > top) top = v[p]; gap = dlog(Math.max(1e-6, top) / Math.max(1e-6, v[w])); }
+      else { const x = runoff(n, v, 1, kind === 'irv' ? 0.97 : 0.72), m = x.a === w ? x.margin : x.b === w ? -x.margin : -0.35; gap = -m * 2.2; }
+      if (gap > -edge[ci]) { if (gap > 0) bad++; q.base[w] = Math.min(6, (q.base[w] ?? -6) + (gap + edge[ci]) * 0.7); } });
+    calibrate(n, want); if (!bad && it > 3) break;
+  }
+}
+
 /** Más országok: régiók a térképről, pártok a dokumentált mandátumokból. */
 export function buildGenericNation(c: Country, r: Rng, startDay: number): Nation {
   const row = ROW.get(c.id) as CountryRow, year = ymd(startDay).y, pool = poolOf(c.id, row.sub), e = c.eco;
@@ -176,32 +192,36 @@ export function buildGenericNation(c: Country, r: Rng, startDay: number): Nation
   const geos = regionsOf(c.id), towns = CITIES.filter((t) => t[0] === c.id), popM = c.demo.pop * 1000;
   const centers = geos.map(regionCenter), areas = geos.map(regionArea);
   const cityPop = new Array(geos.length).fill(0), capital = new Array(geos.length).fill(0);
-  for (const t of towns) { let bi = 0, bd = Infinity; centers.forEach((q, i) => { const d = (q[0] - t[2]) ** 2 + (q[1] - t[3]) ** 2 - Math.min(9, areas[i] / 40000) * 0.05; if (d < bd) { bd = d; bi = i; } }); cityPop[bi] += t[4]; if (t[5]) capital[bi] = 1; }
+  for (const t of towns) { let bi = geos.findIndex((g) => regionContains(g, t[2], t[3])), bd = Infinity; if (bi < 0) centers.forEach((q, i) => { const d = (q[0] - t[2]) ** 2 + (q[1] - t[3]) ** 2 - Math.min(9, areas[i] / 40000) * 0.05; if (d < bd) { bd = d; bi = i; } }); cityPop[bi] += t[4]; if (t[5]) capital[bi] = 1; }
   const cityTot = Math.min(popM * 0.75, cityPop.reduce((a, b) => a + b, 0)), k = cityTot / Math.max(1, cityPop.reduce((a, b) => a + b, 0)), areaTot = areas.reduce((a, b) => a + Math.sqrt(b), 0);
-  n.regions = geos.map((g, i) => { const urbanPop = cityPop[i] * k, rural = ((popM - cityTot) * Math.sqrt(areas[i])) / areaTot; const pop = urbanPop + rural; const u = clamp(urbanPop / pop + (c.demo.urban - 0.5) * 0.6, 0.1, 0.98); return { id: g.id, name: g.n, pop: Math.round(pop * 1000), gdpIdx: +(0.62 + 0.75 * u + (capital[i] ? 0.45 : 0)).toFixed(2), unemp: +(1.35 - 0.6 * u).toFixed(2), lon: centers[i][0], lat: centers[i][1], shareOld: c.demo.o, urban: u, head: null, geo: [g.id] }; });
+  const known = REG_POP[c.id], kSum = known ? geos.reduce((a, g) => a + (known[g.id] ?? 0.1), 0) : 1, fixedSeats = REG_SEATS[c.id];
+  n.regions = geos.map((g, i) => { const urbanPop = cityPop[i] * k, rural = ((popM - cityTot) * Math.sqrt(areas[i])) / areaTot; const est = urbanPop + rural, pop = known ? (popM * (known[g.id] ?? 0.1)) / kSum : est; const u = clamp(urbanPop / Math.max(pop, est * 0.5) + (c.demo.urban - 0.5) * 0.6, 0.1, 0.98); return { id: g.id, name: REG_NAME[g.id] ?? g.n, pop: Math.max(50, Math.round(pop * 1000)), gdpIdx: +(0.62 + 0.75 * u + (capital[i] ? 0.45 : 0)).toFixed(2), unemp: +(1.35 - 0.6 * u).toFixed(2), lon: centers[i][0], lat: centers[i][1], shareOld: c.demo.o, urban: u, head: null, geo: [g.id] }; });
   const el = c.inst.electoral, adults = 1 - c.demo.y * 1.2;
   const nCons = el.smcSeats > 0 ? el.smcSeats : 0;
   if (nCons >= n.regions.length) {
-    const seats = largestRemainder(n.regions.map((x) => ({ id: x.id, votes: x.pop })), nCons);
+    const sum = fixedSeats ? Object.values(fixedSeats).reduce((q, v) => q + v, 0) : 0, seats = sum === nCons ? new Map(Object.entries(fixedSeats)) : largestRemainder(n.regions.map((x) => ({ id: x.id, votes: x.pop })), nCons);
     for (const x of n.regions) { const s = Math.max(0, seats.get(x.id)!); for (let i = 0; i < s; i++) { const u = clamp(x.urban + r.n(0, 0.16), 0.1, 1); n.cons.push({ id: `${x.id}#${i + 1}`, region: x.id, name: `${x.name} ${i + 1}.`, seat: x.name, lon: x.lon, lat: x.lat, electors: Math.round((x.pop / s) * adults), groups: groupWeights(u, x.shareOld), base: {}, mp: null }); } }
   } else for (const x of n.regions) n.cons.push({ id: x.id + '#1', region: x.id, name: x.name, seat: x.name, lon: x.lon, lat: x.lat, electors: Math.max(50, Math.round(x.pop * adults)), groups: groupWeights(x.urban, x.shareOld), base: {}, mp: null });
   const seatsAll = c.parties.reduce((a, p) => a + p.seats, 0);
-  const seeds: PartySeed[] = c.parties.map((p) => ({ id: p.id, name: p.name, short: p.short, color: p.color, list: (100 * p.seats) / seatsAll, seats: Math.round((p.seats / seatsAll) * c.inst.lower.seats), urban: r.n(0, 0.55), old: r.n(0, 0.55), founded: year - r.int(5, 60) }));
+  const seeds: PartySeed[] = c.parties.map((p) => ({ id: p.id, name: p.name, short: p.short, color: p.color, list: 100 * p.support, seats: Math.round((p.seats / seatsAll) * c.inst.lower.seats), urban: r.n(0, 0.55), old: r.n(0, 0.55), founded: year - r.int(5, 60) }));
   const diff = c.inst.lower.seats - seeds.reduce((a, p) => a + p.seats, 0); seeds[0].seats += diff;
   n.parties = seeds.map((p) => ({ ...makeParty(p, c.parties.find((q) => q.id === p.id)!.documented, r), threshold: el.threshold }));
   commonSetup(n, c, r, pool, year, startDay);
   for (const p of seeds) staffParty(n, n.parties.find((q) => q.id === p.id)!, r, pool, year, p.seats > 0.15 * c.inst.lower.seats ? 14 : 6);
   seedSupport(n, seeds, r, null, n.cons.length > 60 ? 4.2 : 2);
+  n.effect.loose = clamp(0.2 + 0.27 * (1 / c.parties.reduce((a, p) => a + p.support * p.support, 0) - 2), 0.2, 1);
+  const home = HOME[c.id]; if (home) { for (const p of c.parties) if (home[p.short]) for (const q of n.cons) if (!home[p.short].includes(q.region)) q.base[p.id] = -14; else q.base[p.id] += 1; calibrate(n, Object.fromEntries(seeds.map((p) => [p.id, p.list / 100]))); }
   setBudget(n, c, year, e.rev, clamp(e.deficit, -0.06, 0.10));
   const winners: Record<string, PartyId> = {};
   if (el.smcSeats) { const ids = seeds.map((p) => p.id), t = tally(n, ids, 'smc'), cap = Object.fromEntries(seeds.map((p) => [p.id, p.seats])); const list: [number, string, string][] = []; n.cons.forEach((q, ci) => ids.forEach((p, i) => list.push([t.cons[ci][i], q.id, p]))); list.sort((a, b) => b[0] - a[0] || (a[1] < b[1] ? -1 : 1)); for (const [, q, p] of list) if (!winners[q] && cap[p] > 0) { winners[q] = p; cap[p]--; } }
+  if (el.smcSeats && !el.listSeats) fitDistricts(n, r, seeds, winners);
   seatMps(n, r, pool, Object.fromEntries(seeds.map((p) => [p.id, p.seats])), winners);
-  n.elections.push({ id: 'e0', day: c.lastElection, country: c.id, kind: 'parliament', simulated: false, turnout: 0.64, list: {}, seats: Object.fromEntries(seeds.map((p) => [p.id, p.seats])), winners: {}, names: Object.fromEntries(seeds.map((p) => [p.id, [p.short, p.color]])), source: 'CIA World Factbook', valid: 0, note: 'A mandátumok dokumentáltak, a szavazatarány a mandátumokból becsült.' });
+  n.elections.push({ id: 'e0', day: c.lastElection, country: c.id, kind: 'parliament', simulated: false, turnout: 0.64, list: {}, seats: Object.fromEntries(seeds.map((p) => [p.id, p.seats])), winners: {}, names: Object.fromEntries(seeds.map((p) => [p.id, [p.short, p.color]])), source: KNOWN[c.id]?.src ?? 'CIA World Factbook', valid: 0, note: KNOWN[c.id]?.rows.some((p) => p[3]) ? 'A mandátumok és a nagyobb pártok szavazatarányai dokumentáltak, a körzeti eloszlás becslés.' : 'A mandátumok dokumentáltak, a szavazatarány a mandátumokból becsült.' });
   const govs = c.parties.filter((p) => p.inGov).sort((a, b) => b.seats - a.seats).map((p) => p.id);
   formInitialGovernment(n, r, govs.length ? govs : [seeds[0].id], c.govSince, pool, year);
   const head = createActor(n, r, pool, 'institution', c.inst.head.title, null, year, { fame: 0.7 });
   n.president = { actor: head.id, since: c.govSince, until: startDay + Math.round(c.inst.head.termMonths * 30.4 * 0.6) };
-  n.facts = [{ day: c.lastElection, title: `Legutóbbi választás: ${c.parties.slice(0, 4).map((p) => `${p.short} ${p.seats}`).join(', ')}.`, source: 'CIA World Factbook', url: 'https://github.com/factbook/factbook.json' }];
+  n.facts = [{ day: c.lastElection, title: `Legutóbbi választás: ${c.parties.slice(0, 4).map((p) => `${p.short} ${p.seats}`).join(', ')}.`, source: KNOWN[c.id]?.src ?? 'CIA World Factbook', url: KNOWN[c.id]?.url ?? 'https://github.com/factbook/factbook.json' }];
   void pcOf;
   return n;
 }

@@ -1,12 +1,13 @@
 /** Országmodul előállítása az országadatokból; a kézzel ellenőrzött választási szabályok felülírják a levezetettet. */
 import type { ElectoralKind, InstitutionSpec, SystemKind } from '../world/types.ts';
 import type { CountryRow } from '../world/data.ts';
+import { KNOWN } from '../world/known.ts';
 
 type Rule = [ElectoralKind, number, InstitutionSpec['electoral']['formula'], number?];
 /** Közismert, a választási törvényekben rögzített alapszabályok; [rendszer, küszöb, képlet, egyéni helyek] */
 const RULES: Record<string, Rule> = {
-  DEU: ['mmp', 0.05, 'saintelague', 299], NZL: ['mmp', 0.05, 'saintelague', 72], FRA: ['tworound', 0, 'dhondt'], GBR: ['fptp', 0, 'dhondt'], USA: ['fptp', 0, 'dhondt'],
-  CAN: ['fptp', 0, 'dhondt'], IND: ['fptp', 0, 'dhondt'], AUS: ['fptp', 0, 'dhondt'], ITA: ['parallel', 0.03, 'hare', 147], ESP: ['pr_regional', 0.03, 'dhondt'], PRT: ['pr_regional', 0, 'dhondt'],
+  DEU: ['mmp', 0.05, 'saintelague', 299], NZL: ['mmp', 0.05, 'saintelague', 71], FRA: ['tworound', 0, 'dhondt'], GBR: ['fptp', 0, 'dhondt'], USA: ['fptp', 0, 'dhondt'],
+  CAN: ['fptp', 0, 'dhondt'], IND: ['fptp', 0, 'dhondt'], AUS: ['irv', 0, 'dhondt'], TWN: ['parallel', 0.05, 'hare', 73], ITA: ['parallel', 0.03, 'hare', 147], ESP: ['pr_regional', 0.03, 'dhondt'], PRT: ['pr_regional', 0, 'dhondt'],
   POL: ['pr_regional', 0.05, 'dhondt'], CZE: ['pr_regional', 0.05, 'droop'], SVK: ['pr', 0.05, 'droop'], AUT: ['pr', 0.04, 'dhondt'], ROU: ['pr', 0.05, 'dhondt'], BGR: ['pr', 0.04, 'hare'],
   HRV: ['pr_regional', 0.05, 'dhondt'], SRB: ['pr', 0.03, 'dhondt'], SVN: ['pr', 0.04, 'droop'], NLD: ['pr', 0.0067, 'dhondt'], BEL: ['pr_regional', 0.05, 'dhondt'], SWE: ['pr', 0.04, 'saintelague'],
   DNK: ['pr', 0.02, 'saintelague'], NOR: ['pr', 0.04, 'saintelague'], FIN: ['pr_regional', 0, 'dhondt'], GRC: ['pr', 0.03, 'hare'], TUR: ['pr_regional', 0.07, 'dhondt'], ISR: ['pr', 0.0325, 'dhondt'],
@@ -16,7 +17,7 @@ const RULES: Record<string, Rule> = {
 
 export function deriveInstitutions(r: CountryRow): InstitutionSpec {
   const sys = (r.sys === 'other' ? 'parliamentary' : r.sys) as SystemKind;
-  const seats = Math.max(9, r.lower?.seats ?? 100), term = Math.min(6, Math.max(2, r.lower?.term ?? 4)) * 12;
+  const kn = KNOWN[r.id], seats = Math.max(9, kn?.doc ? kn.rows.reduce((a, p) => a + p[2], 0) : r.lower?.seats ?? 100), term = Math.min(6, Math.max(2, r.lower?.term ?? 4)) * 12;
   const how = r.lower?.how ?? '', es = r.lower?.sys ?? '';
   const elected = sys !== 'absolute' && sys !== 'transitional' && !!r.lower && !/^\(all (appointed|indirectly)/.test(how);
   let rule = RULES[r.id];
@@ -26,7 +27,7 @@ export function deriveInstitutions(r: CountryRow): InstitutionSpec {
     else if (/mixed/.test(es)) rule = ['parallel', 0.05, 'hare', Math.round(seats / 2)];
     else rule = ['fptp', 0, 'dhondt'];
   }
-  const smc = rule[0] === 'fptp' || rule[0] === 'tworound' ? seats : rule[0] === 'pr' || rule[0] === 'pr_regional' || rule[0] === 'none' ? 0 : Math.min(seats, rule[3] ?? Math.round(seats / 2));
+  const smc = rule[0] === 'fptp' || rule[0] === 'tworound' || rule[0] === 'irv' ? seats : rule[0] === 'pr' || rule[0] === 'pr_regional' || rule[0] === 'none' ? 0 : Math.min(seats, rule[3] ?? Math.round(seats / 2));
   const presidential = sys === 'presidential' || sys === 'semipresidential';
   const crown = sys === 'monarchy' || sys === 'absolute';
   return {
@@ -40,3 +41,5 @@ export function deriveInstitutions(r: CountryRow): InstitutionSpec {
     amendment: 'twothirds_all', referendumQuorum: 0.5, localTermMonths: 48,
   };
 }
+/** a szavazatarányt mandátumaránnyá torzító kitevő (többségi rendszerekben a köbszabály enyhébb változata) */
+export const seatPower = (k: ElectoralKind): number => (k === 'fptp' || k === 'tworound' || k === 'irv' ? 1.9 : k === 'parallel' ? 1.35 : 1.03);

@@ -70,6 +70,8 @@ export class App {
     if (!this.w) return; this.setSpeed(0); this.snd.unlock(); this.ui.tvq = p.title; this.go('tv'); const B = await this.stage.broadcast(this.w, p); if (!B) { this.toast(this.stage.failed || 'Az adás nem indult el.', false); return; } B.speed = 150 / this.settings.nightLen; B.onLine = () => this.redraw(); this.onScreen(); this.redraw();
   }
   /** a megnézett adás leirata bekerül a játszma archívumába */
+  /** a korábbi adásokban elhangzott mondatok: a szerkesztő ezek ismeretében nem ismétli magát */
+  aired(): string[] { const d = this.w?.day ?? 0; return this.meta.shows.filter((x) => x.day < d && (x.kind === 'news' || x.kind === 'breaking')).slice(-16).flatMap((x) => x.lines.map((l) => l.text)); }
   logAir(): void { const B = this.stage?.tv; if (!B || !this.w || !B.log.length || this.logged === B) return; this.logged = B; this.meta.shows.push({ id: B.prog.id || `${B.prog.kind}-${this.w.day}`, day: this.w.day, kind: B.prog.kind, title: B.prog.title, lines: B.log.slice() }); if (this.meta.shows.length > 240) this.meta.shows.splice(0, 40); }
   private logged: unknown = null;
   endAir(): void { if (!this.stage.tv || !this.w) return; this.logAir(); void this.stage.go('globe', this.w); this.onScreen(); this.redraw(); }
