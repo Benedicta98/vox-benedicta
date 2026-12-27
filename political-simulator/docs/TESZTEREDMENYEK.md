@@ -4,7 +4,7 @@
 
 ## Automatikus tesztek
 
-`npm test`: 48 teszt, mind sikeres. `npm run check`: nincs típushiba.
+`npm test`: 51 teszt, mind sikeres. `npm run check`: nincs típushiba.
 
 | Terület | Mit ellenőriz |
 |---|---|
@@ -17,6 +17,8 @@
 | Eszközök (6) | magyar utasítások értelmezése; nyelvi modell ténytartása; adatcsomagok; mentéskód |
 
 A hivatalos adatok beépítése egy régebbi hibát is megmutatott: a pártvezetők kezdő népszerűsége eltolta a kiinduló arányokat (a Fidesz–KDNP 2022-ben 59,5%-ról indult a dokumentált 54% helyett). Javítva, teszt őrzi.
+
+Pártok összevonása: 24 országban, 48 játszmában (összesen kb. 245 ezer szimulált nap) 161 véletlen összevonás, kampány és kormányalakítás közben is. Hiba és elveszett képviselő nem volt; az új párt országos aránya négy tizedesjegyig megegyezett a tagpártokéval. A 2018-as magyar helyzetből a teljes ellenzéket összevonva a következő választás nyílt: 12 véletlen futásból 7-szer az ellenzék, 5-ször a kormánypárt szerzett többséget. Ez a modell viselkedése, nem előrejelzés: azzal számol, hogy minden szavazó követi az új pártot.
 
 ## Több évtizedes önálló futás
 

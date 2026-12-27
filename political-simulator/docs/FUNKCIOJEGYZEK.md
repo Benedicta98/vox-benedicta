@@ -35,6 +35,7 @@
 | Tévé | híradó, rendkívüli adás, interjú, vita, sajtótájékoztató, elemzés, parlamenti közvetítés, választási éjszaka; élő ábrák, kameravágás, felirat | a vágás egyszerű szabályokat követ |
 | Hang | saját magyar beszédszintézis, szájmozgás, szignál, taps, teremzaj | gépies hangzás; zeneként csak rövid szignálok vannak |
 | Játékmódok | valóságalapú, alternatív, homokozó, megfigyelő | szabad kezdődátum nincs, négy magyar kiindulópont választható |
+| Pártok összevonása (homokozó) | tetszőleges pártokból egy párt; körzetenként összeadódnak a szavazók, átkerülnek a képviselők, politikusok és folyamatban lévő ügyek | minden szavazó követi az új pártot, lemorzsolódás nincs; egy pártnak számít, így a küszöb 5%, nem a közös listák 10–15%-a; csak új összevonás van, szétválasztás nincs |
 | Világadatok frissítése | verziózott, előnézhető, visszavonható csomagok; automatikus lekérés a Világbanktól | törvény, választási eredmény és tagság automatikus figyelése hiányzik, kézi csomag kell hozzá |
 | Idő és archívum | valós idejű és hetenkénti léptetés, öt sebesség, automatikus mentés, ágak, korábbi állapot, visszanézhető adások | |
 | Nyelv | teljes magyar felület; az angol a főbb feliratokra terjed ki | a generált szövegek csak magyarul készülnek |

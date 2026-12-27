@@ -408,7 +408,7 @@ export const KINDS: Record<string, Kind> = {
 };
 
 /** adatforrásban összevont maradék (egyéb, függetlenek, nemzetiségek): nem szervezet, nem egyesülhet */
-const lumped = (name: string): boolean => /^(Other|Independent)/.test(name);
+export const lumped = (name: string): boolean => /^(Other|Independent)/.test(name);
 function small(w: World) { const n = w.nation, th = n.electoral.threshold; return n.parties.filter((p) => p.active && !['EGYEB', 'NEMZ'].includes(p.id) && !lumped(p.name) && !HOME[n.id]?.[p.short] && (n.support[p.id] ?? 0) < Math.max(0.05, th * 1.5) && (n.support[p.id] ?? 0) > 0.008).sort((a, b) => (n.support[b.id] ?? 0) - (n.support[a.id] ?? 0)); }
 /** Pártok egyesülése: szavazótábor, képviselők és szereplők az első párthoz kerülnek. */
 export function mergeInto(w: World, keep: string, gone: string): void {

@@ -171,10 +171,17 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
   for (const i of ISSUE_IDS) n.media[i] = approach(n.media[i], 0.25, 0.12, dt);
   n.satisfaction = satN / satW;
   n.effect.asp = clamp(approach(n.effect.asp ?? 0, (n.effect.asp ?? 0) + 1.6 * (n.satisfaction - 49.5) / 100, 3.5, dt), -0.2, 0.3); // igényszint: a tartós jólétet természetesnek veszik
-  const ps = live.map((p) => p.id), t = tally(n, ps, 'list', n.campaign?.boost);
-  n.support = t.national; n.turnout = t.votes / t.electors;
+  refreshSupport(w);
   n.approval = clamp(approach(n.approval, clamp(100 * (n.government?.parties.reduce((a, p) => a + (n.support[p] ?? 0), 0) ?? 0.3) * 0.75 + 0.45 * (n.satisfaction - 50) + 12, 5, 85), 0.15, dt), 3, 92);
-  c.satisfaction = n.satisfaction; c.parties = live.map((p) => ({ id: p.id, name: p.name, short: p.short, color: p.color, seats: n.mps.filter((m) => m.party === p.id).length, support: n.support[p.id] ?? 0, inGov: gov.has(p.id), documented: p.real }));
+  c.satisfaction = n.satisfaction;
+}
+/** Mennyire laza a pártkötődés a tényleges pártszám szerint: két nagy tábor mellett 0,2, sokpárti rendszerben 1. */
+export const looseness = (shares: number[]): number => clamp(0.2 + 0.27 * (1 / shares.reduce((a, x) => a + x * x, 0) - 2), 0.2, 1);
+/** A kijelzett támogatottság a szavazói modell pillanatnyi állásából; nem léptet időt és nem használ véletlent. */
+export function refreshSupport(w: World): void {
+  const n = w.nation, c = w.countries[n.id], gov = new Set(n.government?.parties ?? []), t = tally(n, activeParties(n), 'list', n.campaign?.boost);
+  n.support = t.national; n.turnout = t.votes / t.electors;
+  c.parties = n.parties.filter((p) => p.active).map((p) => ({ id: p.id, name: p.name, short: p.short, color: p.color, seats: n.mps.filter((m) => m.party === p.id).length, support: n.support[p.id] ?? 0, inGov: gov.has(p.id), documented: p.real }));
 }
 
 /** Közvélemény-kutatás: mintavételi hiba és intézetenként állandó torzítás. */

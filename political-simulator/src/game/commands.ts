@@ -8,6 +8,7 @@ import { POLICY, POSTS, type PostId, BUDGET_LINES } from '../gov/policies.ts';
 import { norm } from '../gov/effects.ts';
 import { draftBudget, plannedDeficit } from '../gov/agenda.ts';
 import { answerOffer, compat, makeOffer, majority, snapElection } from '../politics/formation.ts';
+import { mergeParties, type MergeSpec } from '../politics/merge.ts';
 import { clamp } from '../core/dmath.ts';
 import { relate, shiftRel } from '../actors/create.ts';
 import { applySandbox, type Sandbox } from './newgame.ts';
@@ -26,6 +27,7 @@ const pay = (w: World, k: number): boolean => { const g = w.nation.government; i
 function run(w: World, c: Command): Outcome {
   const n = w.nation, p = w.player, me = actor(n, p?.actor), P = party(n, p?.party);
   if (c.k === 'sandbox') { if (w.mode !== 'sandbox') return no('Csak homokozó módban érhető el.'); applySandbox(w, c.s as Sandbox); return yes('A világ módosítva.'); }
+  if (c.k === 'merge') { if (w.mode !== 'sandbox') return no('Csak homokozó módban érhető el.'); return mergeParties(w, c as unknown as MergeSpec); }
   if (c.k === 'event') { if (w.mode !== 'sandbox') return no('Csak homokozó módban érhető el.'); const t = startThread(w, String(c.kind), { data: { child: 1 } }); return t ? yes('Az esemény elindult.') : no('Ismeretlen eseményfajta.'); }
   if (!p || !me) return no('Megfigyelő módban nincs beavatkozás.');
   switch (c.k) {

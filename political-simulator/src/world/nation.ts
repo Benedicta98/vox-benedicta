@@ -8,7 +8,7 @@ import { REG_NAME, REG_POP, REG_SEATS } from './regpop.ts';
 import { GOV_SINCE, HEAD_UNTIL, HOME, KNOWN } from './known.ts';
 import { runoff } from '../politics/runoff.ts';
 import { BUDGET_LINES, POLICIES, type PostId } from '../gov/policies.ts';
-import { BASE_SALIENCE, BASE_TURNOUT, GROUP_IDS, ISSUE_IDS, calibrate, groupWeights, performance, tally } from '../society/model.ts';
+import { BASE_SALIENCE, BASE_TURNOUT, GROUP_IDS, ISSUE_IDS, calibrate, groupWeights, performance, tally, looseness } from '../society/model.ts';
 import { clamp, dexp, dlog, dpow } from '../core/dmath.ts';
 import { parseDay, ymd } from '../core/calendar.ts';
 import type { Rng } from '../core/rng.ts';
@@ -240,7 +240,7 @@ export function buildGenericNation(c: Country, r: Rng, startDay: number): Nation
   commonSetup(n, c, r, pool, year, startDay);
   for (const p of seeds) staffParty(n, n.parties.find((q) => q.id === p.id)!, r, pool, year, p.seats > 0.15 * c.inst.lower.seats ? 14 : 6);
   seedSupport(n, seeds, r, null, n.cons.length > 60 ? 4.2 : 2);
-  n.effect.loose = clamp(0.2 + 0.27 * (1 / c.parties.reduce((a, p) => a + p.support * p.support, 0) - 2), 0.2, 1);
+  n.effect.loose = looseness(c.parties.map((p) => p.support));
   const home = HOME[c.id]; if (home) { for (const p of c.parties) if (home[p.short]) for (const q of n.cons) if (!home[p.short].includes(q.region)) q.base[p.id] = -14; else q.base[p.id] += 1; calibrate(n, Object.fromEntries(seeds.map((p) => [p.id, p.list / 100]))); }
   setBudget(n, c, year, e.rev, clamp(e.deficit, -0.06, 0.10));
   const winners: Record<string, PartyId> = {};

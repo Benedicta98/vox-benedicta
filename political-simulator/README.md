@@ -31,7 +31,7 @@ A `dist/index.html` szerver nélkül, dupla kattintással is megnyitható. WebGL
 |---|---|
 | Valóságalapú | a legfrissebb beépített adatokból indul |
 | Alternatív történelem | 2018., 2022. vagy 2026. januári kiindulópont |
-| Homokozó | gazdaság, pártok, választási szabályok és események szabad szerkesztése |
+| Homokozó | gazdaság, pártok, választási szabályok és események szabad szerkesztése, pártok összevonása |
 | Megfigyelő | játékos nélkül futó világ, évtizedes gyorsítással |
 
 ## Parancsok

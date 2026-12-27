@@ -26,7 +26,7 @@ function kpis(a: App): V[] {
 }
 function top(a: App): Child {
   const w = a.w!, turn = a.settings.pace === 'turn' && w.mode !== 'observer', en = getLang() === 'en';
-  return [h('div', { class: 'date' }, h('b', null, fmtDate(w.day, getLang())), h('small', null, `${(en ? EN_DAYS : HU_DAYS)[weekday(w.day)]} · ${ROW.get(w.focus)?.[en ? 'en' : 'hu']}`)),
+  return [h('div', { class: 'date' }, h('b', { class: 'full' }, fmtDate(w.day, getLang())), h('b', { class: 'brief' }, fmtDate(w.day, getLang(), true).replace(/ (?=\S+$)/, '\u00a0')), h('small', null, `${(en ? EN_DAYS : HU_DAYS)[weekday(w.day)]} · ${ROW.get(w.focus)?.[en ? 'en' : 'hu']}`)),
     h('div', { class: 'time' }, turn ? [btn(t('Hét lezárása'), () => a.week(), { kind: 'pri', small: true, off: a.speed > 0 }), iconBtn('next', t('Következő esemény'), () => a.nextEvent()), a.speed ? iconBtn('pause', t('Szünet'), () => a.setSpeed(0)) : null] : [iconBtn(a.speed ? 'pause' : 'play', a.speed ? t('Szünet') : t('Indul'), () => a.toggle(), !!a.speed), [1, 2, 3, 4, 5].map((s) => h('button', { key: s, type: 'button', class: `spd${a.speed === s ? ' on' : ''}`, 'aria-label': `${s}. sebesség`, title: ['', 'lassú: napok követhetően', 'négy nap másodpercenként', 'két hét másodpercenként', 'két hónap másodpercenként', 'a gép teljes sebessége'][s], onclick: () => a.setSpeed(s) }, s === 5 ? 'max' : `${[0, 1, 4, 15, 60][s]}×`)), iconBtn('next', t('Következő esemény'), () => a.nextEvent())]),
     h('div', { class: 'kpis' }, kpis(a)),
     h('div', { class: 'topr' }, w.mode === 'sandbox' ? iconBtn('box', t('Homokozó'), () => a.go('sandbox'), a.screen === 'sandbox') : null, iconBtn('save', t('Mentés'), () => void a.save(a.meta.name)), iconBtn('gear', t('Beállítás'), () => a.go('settings'), a.screen === 'settings'))];
