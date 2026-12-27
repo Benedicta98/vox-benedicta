@@ -64,7 +64,7 @@ Ezek a modell tulajdonságai, nem jóslatok.
 
 Képernyőképen átnézve: kezdőlap, földgömb, választókerületi térkép, minden panel, nyolc helyszín, minden műsortípus, választási éjszaka, 1440×860, 960×600 és 400×800 képpontos méretben. Programhiba nem maradt. A Világbank-lekérés élesben, a játék felületéről is lefutott (1387 érték, 0 eltérés a beépítettől).
 
-Az utolsó körben javított hibák: arcot eltakaró kézmozdulat, egymásra csúszó névcímkék, túlexponált pártközpont, „−0,0” változásjelzés, idegen nyelvű városnevek, üresnek tűnő nagy ülésterem.
+Az utolsó körben javított hibák: túlexponált arcok az irodában, levágott pártnevek a tévés grafikán, képből kilógó országtérkép, arcot eltakaró kézmozdulat, egymásra csúszó névcímkék, túlexponált pártközpont, „−0,0” változásjelzés, idegen nyelvű városnevek, üresnek tűnő nagy ülésterem.
 
 ## Amit nem lehetett ellenőrizni
 
