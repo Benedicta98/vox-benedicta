@@ -115,6 +115,7 @@ export function formGovernment(w: World, parties: PartyId[], pmId: string, offer
   for (const m of old?.ministers ?? []) { const a = actor(n, m.actor); if (a && a.id !== pmId && !(same && a.party === F.id)) a.role = 'volt miniszter'; }
   pm.role = spec.pmTitle; pm.since = w.day; pm.fame = Math.max(pm.fame, 0.85); pm.approval = clamp(pm.approval + 5, 40, 75);
   const coh = parties.length > 1 ? parties.slice(1).reduce((a, p) => a + compat(n, F, party(n, p)!), 0) / (parties.length - 1) : 0.4;
+  if (old) (n.govs ??= []).push({ no: old.no, pm: oldPm?.name ?? '', actor: old.pm, parties: old.parties.map((p) => party(n, p)?.short ?? p), since: old.since, until: w.day });
   n.government = { no: (old?.no ?? 0) + 1, pm: pmId, parties, since: w.day, ministers: same ? old!.ministers.filter((m) => m.party === F.id && actor(n, m.actor)?.active && m.output > 0.45 && !offers.some((o) => o.posts.includes(m.post))) : [], agreement: offers.flatMap((o) => o.policies.map((x) => ({ ...x, party: o.party }))), coherence: clamp(0.62 + 0.28 * coh, 0.2, 0.92), caretaker: false, political: 70 };
   for (const m of n.government.ministers) m.delegated = true;
   appointAll(n, r, poolOf(n.id, ROW.get(n.id)?.sub), ymd(w.day).y, w.day, offers.flatMap((o) => o.posts.map((post) => ({ post: post as PostId, party: o.party }))));

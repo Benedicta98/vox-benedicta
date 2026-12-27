@@ -136,7 +136,7 @@ export interface Nation {
   groups: { id: GroupId; size: number; income: number; sat: number; turnout: number; aff: Record<PartyId, number>; salience: Record<IssueId, number>; ref: Record<IssueId, number> }[];
   perf: Record<IssueId, number>; media: Record<IssueId, number>;
   policy: Record<string, number>; effect: Record<string, number>; capacity: number;
-  bills: Bill[]; budget: Budget; nextBudget: Budget | null; government: Government | null; president: { actor: ActorId; since: number; until: number };
+  bills: Bill[]; budget: Budget; nextBudget: Budget | null; government: Government | null; /** lezárult kormányok a történeti archívumhoz */ govs?: { no: number; pm: string; actor: ActorId; parties: string[]; since: number; until: number }[]; president: { actor: ActorId; since: number; until: number };
   campaign: Campaign | null; polls: Poll[]; elections: ElectionRecord[]; situations: Situation[]; threads: Thread[]; news: News[];
   support: Record<PartyId, number>; turnout: number; localControl: Record<string, PartyId>;
   schedule: { day: number; what: string; data?: Record<string, unknown> }[];

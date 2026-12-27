@@ -6,6 +6,7 @@ import { clamp, dlog, dpow } from '../core/dmath.ts';
 import { dayOf } from '../core/calendar.ts';
 import type { Rng } from '../core/rng.ts';
 
+import { partyColors } from './partycolors.ts';
 const PARTY_COLORS = ['#5b8ff0', '#e2703a', '#3fae8e', '#c9a227', '#c86aa8', '#7b6be0', '#d9534f', '#7f9b3f', '#4aa8c9', '#a0785a', '#8d8f96', '#b4b0a4'];
 const v = (x: [number | null, number] | null | undefined, d: number): number => (x && Number.isFinite(x[1]) ? x[1] : d);
 
@@ -57,7 +58,8 @@ const shortName = (n: string): string => { const w = n.replace(/\(.*?\)/g, '').t
 export function buildCountry(r: CountryRow, rng: Rng, startDay: number): Country {
   const inst = deriveInstitutions(r);
   const ch = r.lower, total = ch?.parties.reduce((a, p) => a + p[2], 0) || 1;
-  let parties: LightParty[] = (ch?.parties ?? []).filter((p) => p[2] > 0).slice(0, 10).map((p, i) => ({ id: `${r.id}-${i}`, name: p[0].slice(0, 70), short: p[1] || shortName(p[0]), color: PARTY_COLORS[i % PARTY_COLORS.length], seats: p[2], support: p[2] / total, inGov: false, documented: true }));
+  const rows = (ch?.parties ?? []).filter((p) => p[2] > 0).slice(0, 10), cols = partyColors(r.id, rows.map((p) => p[0]));
+  let parties: LightParty[] = rows.map((p, i) => ({ id: `${r.id}-${i}`, name: p[0].slice(0, 70), short: p[1] || shortName(p[0]), color: cols[i], seats: p[2], support: p[2] / total, inGov: false, documented: true }));
   if (!parties.length) parties = [{ id: r.id + '-0', name: 'Kormányzó erők', short: 'Kormány', color: PARTY_COLORS[0], seats: Math.ceil(inst.lower.seats * 0.6), support: 0.6, inGov: true, documented: false }, { id: r.id + '-1', name: 'Egyéb erők', short: 'Egyéb', color: PARTY_COLORS[10], seats: Math.floor(inst.lower.seats * 0.4), support: 0.4, inGov: false, documented: false }];
   // kormánytöbbség: a legnagyobb párttól haladva
   let acc = 0; const need = parties.reduce((a, p) => a + p.seats, 0) / 2;

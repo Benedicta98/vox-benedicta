@@ -8,7 +8,7 @@ const flat = (c: Child[], out: (V | string)[] = []): (V | string)[] => { for (co
 function setProp(el: HTMLElement | SVGElement, k: string, v: unknown, old: unknown): void {
   if (k === 'key' || k === 'ref') return; const e = el as unknown as Record<string, unknown>;
   if (k.startsWith('on')) { e[k] = v ?? null; return; }
-  if (k === 'value') { if (document.activeElement !== el || el.tagName === 'SELECT' || (el as HTMLInputElement).type === 'range' ? e.value !== String(v ?? '') : v === '' && old !== '' && old !== undefined) e.value = String(v ?? ''); return; }
+  if (k === 'value') { if (document.activeElement !== el || el.tagName === 'SELECT' || (el as HTMLInputElement).type === 'range' ? e.value !== String(v ?? '') : v === '' && e.value !== '') e.value = String(v ?? ''); return; }
   if (k === 'checked' || k === 'disabled' || k === 'selected' || k === 'open') { e[k] = !!v; return; }
   if (v === old) return; if (k === 'html') { el.innerHTML = String(v ?? ''); return; }
   if (v === null || v === undefined || v === false) el.removeAttribute(k === 'class' ? 'class' : k); else el.setAttribute(k, v === true ? '' : String(v));
