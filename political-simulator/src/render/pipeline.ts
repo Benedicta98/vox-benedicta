@@ -160,7 +160,7 @@ export class Renderer {
   resolve(): void { const gl = this.gl; if (!this.ms) return; gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.ms.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.hdr!.fb); gl.blitFramebuffer(0, 0, this.w, this.h, 0, 0, this.w, this.h, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST); }
   /** a földgömb is ezt a HDR-puffert használja */
   beginHdr(clear: V3): void { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, this.ms?.fb ?? this.hdr!.fb); gl.viewport(0, 0, this.w, this.h); gl.depthMask(true); gl.clearColor(...clear, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); }
-  post(c: Camera, o: { exp: number; bloom: number; vig: number; near: number; far: number; t: number; grain?: number }): void {
+  post(c: Camera, o: { exp: number; bloom: number; vig: number; near: number; far: number; t: number; grain?: number; tone?: number }): void {
     const gl = this.gl, H = this.hdr!; gl.disable(gl.DEPTH_TEST); let src = H.tex[0];
     if (this.dofT && c.aperture && c.focus) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.dofT.fb); gl.viewport(0, 0, this.w, this.h); this.P.dof.use().tex('uA', 0, gl.TEXTURE_2D, src).tex('uD', 1, gl.TEXTURE_2D, H.depth as WebGLTexture).v2('uPx', 1 / this.w, 1 / this.h).v2('uNF', o.near, o.far).f('uFocus', c.focus).f('uAp', c.aperture * this.h).f('uMax', this.h * 0.012); quad(gl); src = this.dofT.tex[0]; }
     if (this.q.bloom && o.bloom > 0) {
@@ -168,7 +168,7 @@ export class Renderer {
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = this.bl.length - 1; i > 0; i--) { const t = this.bl[i - 1], u = this.bl[i]; gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.viewport(0, 0, t.w, t.h); this.P.up.use().tex('uA', 0, gl.TEXTURE_2D, u.tex[0]).v2('uPx', 1 / u.w, 1 / u.h).f('uK', 0.8); quad(gl); } gl.disable(gl.BLEND);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
-    this.P.final.use().tex('uA', 0, gl.TEXTURE_2D, src).tex('uB', 1, gl.TEXTURE_2D, this.bl[0]?.tex[0] ?? this.white).f('uExp', o.exp).f('uBloom', this.q.bloom && this.bl.length ? 0.11 * o.bloom : 0).f('uTime', o.t % 10).f('uGrain', o.grain ?? 0.022).f('uVig', o.vig).f('uFade', this.fade).f('uFx', this.ms ? 0 : 1).v2('uPx', 1 / this.w, 1 / this.h); quad(gl); gl.enable(gl.DEPTH_TEST);
+    this.P.final.use().tex('uA', 0, gl.TEXTURE_2D, src).tex('uB', 1, gl.TEXTURE_2D, this.bl[0]?.tex[0] ?? this.white).f('uExp', o.exp).f('uBloom', this.q.bloom && this.bl.length ? 0.11 * o.bloom : 0).f('uTime', o.t % 10).f('uGrain', o.grain ?? 0.022).f('uTone', o.tone ?? 1).f('uVig', o.vig).f('uFade', this.fade).f('uFx', this.ms ? 0 : 1).v2('uPx', 1 / this.w, 1 / this.h); quad(gl); gl.enable(gl.DEPTH_TEST);
   }
 }
 /** példánymátrix írása a 20 lebegőpontos rekordba */

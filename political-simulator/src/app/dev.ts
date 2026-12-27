@@ -3,12 +3,14 @@ import { type Camera, QUALITY, Renderer, type Scene } from '../render/pipeline.t
 import { parliament } from '../scenes/parliament.ts';
 import { portraitSet } from '../scenes/portrait.ts';
 import { Crowd, Human, makeLook } from '../characters/human.ts';
+import { Globe } from '../globe/globe.ts';
 import { studio } from '../scenes/studio.ts';
 import { citySquare, headquarters, meetingRoom, office, pressRoom, type Room } from '../scenes/rooms.ts';
 const P = new URLSearchParams(location.hash.slice(1)), c = document.createElement('canvas'), W = +(P.get('w') ?? 1280), H = +(P.get('h') ?? 720); c.width = W; c.height = H; document.getElementById('app')!.append(c);
 const w = window as unknown as Record<string, unknown>;
-try {
+async function main(): Promise<void> {
   const r = new Renderer(c); r.q = { ...QUALITY[(P.get('q') ?? 'high') as 'high'] }; r.resize(W, H); let s: Scene, tick = (_t: number) => {}; const seed = +(P.get('seed') ?? 1);
+  if (P.get('s') === 'globe') { const g = new Globe(r), t0 = performance.now(); await g.build(); console.log(`gömb: ${Math.round(performance.now() - t0)} ms`); if (P.get('sel')) g.select(P.get('sel')); g.oevk = P.get('oevk') === '1'; if (P.get('th')) g.paint((i) => { const q = (Math.sin(i * 12.9) * 43758.5) % 1; return [40 + 160 * Math.abs(q), 90, 200 - 120 * Math.abs(q)]; }); if (P.get('hov')) g.hover(+P.get('hov')!, false); g.themeK = g.themeGoal; w.shot = (cam: { eye: number[] }) => { const t1 = performance.now(); g.view = { lon: cam.eye[0], lat: cam.eye[1], dist: cam.eye[2] }; g.goal = { ...g.view }; g.draw(1, 0.016); const px = new Uint8Array(4); r.gl.readPixels(0, 0, 1, 1, r.gl.RGBA, r.gl.UNSIGNED_BYTE, px); return [performance.now() - t1, 0, 0]; }; w.r = r; w.globe = g; w.ready = true; return; }
   const put = (l: { p: [number, number, number]; ry: number; sit: boolean }[], desk: number) => { const hs = l.map((q, i) => { const h = new Human(r, makeLook(seed + i, ((seed + i) % 2) as 0 | 1, 38 + ((i * 11) % 25), 'eu')); h.pose.root = q.p; h.pose.ry = q.ry; h.pose.sit = q.sit ? 1 : 0; if (desk) { h.pose.handL = [-0.17, 0.79, 0.4]; h.pose.handR = [0.13, 0.79, 0.42]; h.pose.palmL = h.pose.palmR = [0, -1.2, 0]; } s.meshes.push(...h.meshes); return h; }); tick = (t) => hs.forEach((h) => h.update(t)); };
   switch (P.get('s') ?? 'parliament') {
     case 'portrait': { s = portraitSet(r); const n = +(P.get('n') ?? 1), t0 = performance.now(), hs = Array.from({ length: n }, (_, i) => { const L = makeLook(seed + i, (P.get('sex') ? +P.get('sex')! : (seed + i) % 2) as 0 | 1, +(P.get('age') ?? 45) + ((i * 7) % 23) - (n > 1 ? 10 : 0), (P.get('reg') ?? 'eu') as 'eu'); if (P.get('st')) L.style = +P.get('st')!; const h = new Human(r, L); h.pose.root = [(i - (n - 1) / 2) * 0.62, 0, 0]; const f = P.get('face')?.split(',').map(Number); if (f) h.face.set(f); if (P.get('desk')) { h.pose.sit = 1; h.pose.handL = [-0.16, 0.78, 0.38]; h.pose.handR = [0.2, 1.05, 0.42]; h.pose.palmL = [0, -1.2, 0]; h.pose.palmR = [0.3, -0.5, 0]; } if (P.get('pal')) { const q = P.get('pal')!.split(';')[i].split(',').map(Number); h.pose.handL = [-0.05, 1.34, 0.36]; h.pose.handR = [0.05, 1.36, 0.35]; h.pose.palmL = q.slice(0, 3) as [number, number, number]; h.pose.palmR = q.slice(0, 3) as [number, number, number]; h.pose.curlL = h.pose.curlR = 0.1; } h.pose.ry = +(P.get('ry') ?? 0); s.meshes.push(...h.meshes); return h; }); console.log(`arc: ${Math.round(performance.now() - t0)} ms`); w.ms = performance.now() - t0; tick = (t) => { for (const h of hs) { h.update(t); if (f0) h.face.set(f0); } }; const f0 = P.get('face')?.split(',').map(Number); break; }
@@ -17,4 +19,5 @@ try {
     default: s = parliament(r, +(P.get('n') ?? 199), P.get('c') ?? 'HUN');
   }
   w.shot = (cam: Camera) => { const t0 = performance.now(); tick(1); r.render(s, cam, 1); const px = new Uint8Array(4); r.gl.readPixels(0, 0, 1, 1, r.gl.RGBA, r.gl.UNSIGNED_BYTE, px); return [performance.now() - t0, r.stats.tris, r.stats.draws]; }; w.r = r; w.scene = s; w.ready = true;
-} catch (e) { w.error = String((e as Error).stack ?? e); }
+}
+main().catch((e) => { w.error = String((e as Error).stack ?? e); });
