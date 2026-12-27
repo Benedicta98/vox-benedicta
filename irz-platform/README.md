@@ -46,6 +46,7 @@ Mintafiókok, csak fejlesztéshez: `tanar@pelda.hu`, `anna@pelda.hu`, `bence@pel
 cd server && ./gradlew test            # jogosultság, elkülönítés, mentés, útvonal, AI-kapu
 cd web && npm test && npm run check    # felületi logika, a két nyelv egyezése, típusok
 cd web && node e2e/lesson.mjs          # egy teljes óra két böngészőben, futó „dev” szerver mellett
+cd web && npm run build && node e2e/clock.mjs   # a gyakorlás órája a valódi időhöz mérve, szerver nélkül
 ```
 
 ## Betűtípusok

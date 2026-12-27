@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, fileUrl, get, newKey, post, query, upload } from '../api';
 import { useT } from '../i18n';
-import { clock, useRecorder } from '../recorder';
+import { clock, useRecorder, useStopwatch } from '../recorder';
 import { back, go, usePlace } from '../route';
 import { Notation } from '../score/Notation';
 import { Pdf } from '../score/Pdf';
@@ -89,10 +89,9 @@ function References({ world, work }: { world: World; work: Work | null }) {
 function StudentSide({ world, work, step, thread, kind, perspective, setPerspective, place, setPlace, level, open, setOpen, refresh, home }: {
   world: World; work: Work | null; step: Step | null; thread?: string; kind: Kind | null; perspective: Perspective | null; setPerspective: (p: Perspective) => void; place: Place | null; setPlace: (p: Place | null) => void; level?: string; open: boolean; setOpen: (o: boolean) => void; refresh: () => Promise<void>; home: string;
 }) {
-  const t = useT(), [key] = useState(newKey), [began] = useState(Date.now), [seconds, setSeconds] = useState(0), [going, setGoing] = useState(true), [f, set] = useState({ feel: null as number | null, note: '', discovery: '', private: false }), [finish, setFinish] = useState(true);
+  const t = useT(), [key] = useState(newKey), [began] = useState(Date.now), [going, setGoing] = useState(true), [f, set] = useState({ feel: null as number | null, note: '', discovery: '', private: false }), [finish, setFinish] = useState(true);
   const [quiz, setQuiz] = useState({ correct: 0, total: 0 }), [ended, setEnded] = useState<'sent' | 'kept' | null>(null), [busy, run] = useAct(), done = useRef(false);
-  useEffect(() => { if (!going || ended) return; let last = Date.now(); const id = setInterval(() => { const now = Date.now(); setSeconds(s => s + (now - last) / 1000); last = now; }, 1000); return () => clearInterval(id); }, [going, ended]);
-  const minutes = Math.max(seconds > 20 ? 1 : 0, Math.round(seconds / 60));
+  const seconds = useStopwatch(going && !ended), minutes = Math.max(seconds > 20 ? 1 : 0, Math.round(seconds / 60));
   const entry = (draft: boolean): EntryIn => ({ clientKey: key, workId: work?.id ?? null, stepId: step?.id ?? null, kind, perspective, at: began, minutes, startBar: place?.from ?? null, endBar: place?.to ?? null, ...f, correct: quiz.total ? quiz.correct : null, total: quiz.total || null, draft, finishStep: !draft && finish && !!step });
   // Whatever happens (a dead battery, a closed page), what was written stays, as a private draft.
   const latest = useRef(entry); latest.current = entry;
