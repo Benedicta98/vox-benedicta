@@ -1,0 +1,32 @@
+import { after, before, test } from 'node:test'; import assert from 'node:assert/strict'; import type { AddressInfo } from 'node:net'; import type { Server } from 'node:http'; import http from 'node:http'; import { execFileSync } from 'node:child_process';
+import { buildShow, buildState, condense, DEMO_SEED, simulate } from '../src/show.ts'; import { testShow } from '../src/testdata.ts'; import { seatMap } from '../src/map.ts'; import { createBridge, frameAt } from '../src/server.ts'; import type { Show } from '../src/contract.ts';
+const { w, e } = simulate(), snap = JSON.stringify(w), night = buildShow(w, e), demo = condense(night);
+
+function check(s: Show, name: string): void {
+  const P = new Set(s.parties.map((p) => p.id)), C = new Set(s.constituencies.map((c) => c.id));
+  assert.equal(s.format, 'gps-studio'); assert.equal(s.version, 1); assert.ok(s.source.label && s.source.note, name + ': hiányzik az adatjelölés');
+  for (const p of s.parties) assert.match(p.color, /^#[0-9a-f]{6}$/i);
+  let pc = -1, pt = -1; for (const f of s.frames) { assert.ok(f.t > pt && f.counted >= pc - 1e-9 && f.counted <= 1, `${name}: visszalépő számlálás ${f.t}`); pt = f.t; pc = f.counted; assert.ok(f.rows.reduce((a, r) => a + r.seats, 0) <= s.seatsTotal); const sum = f.rows.reduce((a, r) => a + r.share, 0); assert.ok(sum === 0 || Math.abs(sum - 1) < 0.02, `${name}: arányösszeg ${sum}`); for (const r of f.rows) assert.ok(P.has(r.partyId)); }
+  assert.equal(new Set(s.calls.map((c) => c.seatId)).size, s.constituencies.length); for (const c of s.calls) assert.ok(C.has(c.seatId) && P.has(c.partyId) && c.t <= s.duration);
+  let end = 0; for (const c of s.cues) { assert.ok(c.t >= end - 0.02, `${name}: átfedő megszólalás ${c.t}`); end = c.t + c.dur; assert.ok(c.text.trim() && c.dur > 1 && s.cast[c.speaker], `${name}: hibás megszólalás ${c.t}`); } assert.ok(end <= s.duration + 0.01);
+  s.cues.forEach((c, i) => { if (i) assert.notEqual(c.camera, s.cues[i - 1].camera, `${name}: egymás utáni azonos kamera`); });
+}
+test('a teljes este, a bemutató és a tesztadat is megfelel a szerződésnek', () => { check(night, 'este'); check(demo, 'bemutató'); check(testShow(), 'teszt'); assert.ok(demo.duration >= 30, 'a bemutató legalább 30 másodperc'); assert.equal(testShow().source.status, 'test'); assert.equal(night.source.status, 'simulated'); });
+test('a végállás pontosan a motor végeredménye', () => { for (const s of [night, demo]) { const l = s.frames[s.frames.length - 1]; for (const r of l.rows) { assert.equal(r.seats, e.seats[r.partyId] ?? 0); assert.ok(Math.abs(r.share - (e.list[r.partyId] ?? 0)) < 1e-3); } for (const c of s.calls) assert.equal(c.partyId, e.winners![c.seatId]); } });
+test('a bemutató minden kimondott száma egyezik a képernyő akkori állásával', () => {
+  for (const s of [night, demo]) for (const c of s.cues) { const m = /feldolgozása után: (.+)\.$/.exec(c.text), k = /^Már (\d+) körzet/.exec(c.text), f = frameAt(s, c.t); if (m) { const top = [...f.rows].sort((a, b) => b.share - a.share)[0], said = Number(/([\d,]+) százalék/.exec(m[1])![1].replace(',', '.')); assert.ok(Math.abs(said - top.share * 100) < 1.5, `${s.duration}/${c.t}: ${said} – ${top.share}`); } if (k) assert.ok(Math.abs(Number(k[1]) - f.calledSeats) <= 6, `${s.duration}/${c.t}: ${k[1]} – ${f.calledSeats}`); }
+});
+test('a híd nem módosítja a szimulációt és determinisztikus', () => { assert.equal(JSON.stringify(w), snap); buildState(w); assert.equal(JSON.stringify(w), snap); const b = simulate(); assert.deepEqual(condense(buildShow(b.w, b.e)), demo); });
+test('más magokkal is érvényes műsor készül, holtversenyben nincs győztes', () => { for (const seed of ['este-6', 'este-19', 'este-26']) { const q = simulate({ seed }), s = buildShow(q.w, q.e); check(s, seed); check(condense(s), seed + ' röviden'); assert.ok(s.cues.some((c) => c.place === 'hq'), seed); } assert.equal(DEMO_SEED, 'este-4'); assert.equal(e.seats.FIDESZ, e.seats.TISZA); assert.ok(!night.cues.some((c) => c.place === 'hq')); });
+test('a térkép és a parlament hiánytalan', () => { const m = seatMap(); assert.deepEqual(m.seats.map((x) => x.id).sort(), night.constituencies.map((c) => c.id).sort()); for (const x of m.seats) { assert.ok(x.rings.length && x.rings.every((r) => r.length >= 6 && r.every((v) => v >= 0 && v <= 1))); assert.ok(x.cx > 0 && x.cx < 1 && x.cy > 0 && x.cy < 1); } assert.equal(buildState(w).chamber.members.length, 199); });
+test('a meglévő alkalmazás fájljai változatlanok', () => { const o = execFileSync('git', ['status', '--porcelain', '--', '../../political-simulator'], { cwd: import.meta.dirname + '/..', encoding: 'utf8' }); assert.equal(o.trim(), ''); });
+
+let srv: Server, port = 0, clock = 1_000_000;
+before(async () => { srv = createBridge({ now: () => clock }); await new Promise<void>((r) => srv.listen(0, '127.0.0.1', r)); port = (srv.address() as AddressInfo).port; }); after(() => srv.close());
+const call = (path: string, method = 'GET', headers: Record<string, string> = {}): Promise<{ code: number; body: any }> => new Promise((ok, no) => { const q = http.request({ port, host: '127.0.0.1', path, method, headers }, (r) => { let t = ''; r.setEncoding('utf8'); r.on('data', (d) => (t += d)); r.on('end', () => ok({ code: r.statusCode!, body: JSON.parse(t) })); }); q.on('error', no); q.end(); });
+test('HTTP: lista, műsor, pillanat, élő óra', async () => {
+  assert.equal((await call('/v1')).body.shows.length, 3); assert.deepEqual((await call('/v1/show?id=demo')).body, JSON.parse(JSON.stringify(demo)));
+  const m = (await call('/v1/moment?id=demo&t=20')).body; assert.deepEqual(m.frame, JSON.parse(JSON.stringify(frameAt(demo, 20)))); assert.ok(m.hasCue && m.source.label === 'SZIMULÁCIÓ');
+  assert.equal((await call('/v1/live')).body.t, 0); await call('/v1/live/start?id=demo', 'POST'); clock += 12_500; assert.equal((await call('/v1/live')).body.t, 12.5); clock += 9e6; assert.equal((await call('/v1/live')).body.t, demo.duration);
+});
+test('HTTP: hibás és idegen kérések elutasítva', async () => { assert.equal((await call('/v1/show?id=__proto__')).code, 404); assert.equal((await call('/v1/moment?t=abc')).code, 404); assert.equal((await call('/nincs')).code, 404); assert.equal((await call('/v1/live/start')).code, 404); assert.equal((await call('/v1', 'GET', { host: 'gonosz.example' })).code, 403); assert.equal((await call('/v1/live/stop', 'POST', { origin: 'https://gonosz.example' })).code, 403); });

@@ -1,0 +1,1 @@
+{ "extends": "../../political-simulator/tsconfig.json", "compilerOptions": { "typeRoots": ["../../political-simulator/node_modules/@types"] }, "include": ["src", "tests"] }

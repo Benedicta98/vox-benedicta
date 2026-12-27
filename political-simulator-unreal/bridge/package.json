@@ -1,0 +1,13 @@
+{
+  "name": "gps-unreal-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Híd a Global Political Simulator motorja és az Unreal Engine között",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "export": "node src/export.ts",
+    "serve": "node src/server.ts",
+    "test": "node --test --test-reporter=spec \"tests/*.test.ts\""
+  }
+}
