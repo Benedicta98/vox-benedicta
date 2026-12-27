@@ -54,9 +54,11 @@ export class Renderer {
     const skin = 'j' in g && !!g.j; if (skin) { up(4, 4, g.j!, gl.UNSIGNED_BYTE, false); up(5, 4, g.w!, gl.UNSIGNED_BYTE, true); if (g.ma) up(6, 4, g.ma, gl.UNSIGNED_BYTE, true); if (g.mb) up(7, 4, g.mb, gl.UNSIGNED_BYTE, true); }
     let inst: Mesh['inst'] = null; if (o.inst) { const b = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, o.inst, gl.DYNAMIC_DRAW); for (let k = 0; k < 5; k++) { gl.enableVertexAttribArray(8 + k); gl.vertexAttribPointer(8 + k, 4, gl.FLOAT, false, 80, k * 16); gl.vertexAttribDivisor(8 + k, 1); } bufs.push(b); inst = { buf: b, n: o.inst.length / 20, data: o.inst }; }
     const ib = gl.createBuffer()!; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.ix instanceof Uint32Array ? g.ix : new Uint32Array(g.ix), gl.STATIC_DRAW); bufs.push(ib); gl.bindVertexArray(null);
-    return { vao, count: g.ix.length, mat, model: o.model ?? ident(), skin, inst, shadow: o.shadow ?? true, gi: o.gi ?? !skin, on: true, row: 0, face: null, anat: o.anat ?? null, bufs, mirror: o.mirror ?? true, tris: g.ix.length / 3 };
+    if (this.probe && !skin) this.probe(g.p, g.ix, o.model ?? null, o.inst ?? null); return { vao, count: g.ix.length, mat, model: o.model ?? ident(), skin, inst, shadow: o.shadow ?? true, gi: o.gi ?? !skin, on: true, row: 0, face: null, anat: o.anat ?? null, bufs, mirror: o.mirror ?? true, tris: g.ix.length / 3 };
   }
   /** ugyanaz a geometria új példányokkal (közös pufferek) */
+  /** járhatósági térképhez: minden feltöltött háló geometriáját megkapja */
+  probe: ((p: ArrayLike<number>, ix: ArrayLike<number>, model: M4 | null, inst: Float32Array | null) => void) | null = null;
   updateInst(m: Mesh, n = m.inst?.n ?? 0): void { const gl = this.gl; if (!m.inst) return; m.inst.n = n; if (!n) return; gl.bindBuffer(gl.ARRAY_BUFFER, m.inst.buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, m.inst.data, 0, n * 20); }
   freeMesh(m: Mesh): void { for (const b of m.bufs) this.gl.deleteBuffer(b); this.gl.deleteVertexArray(m.vao); }
   dispose(s: Scene): void { for (const m of s.meshes) this.freeMesh(m); for (const t of s.pr) this.gl.deleteTexture(t); if (s.cube) this.gl.deleteTexture(s.cube); for (const f of s.onDispose) f(); s.meshes = []; }
