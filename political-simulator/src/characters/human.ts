@@ -1,6 +1,6 @@
 /** Kész szereplő: hálók, anyagok, pózok, arcmozgás. A főszereplők finom, a képviselők tömege egyszerűbb hálóból áll. */
-import { BONES, DET, KIND, type Mat, type Mesh, type Renderer, ROWS } from '../render/pipeline.ts';
-import { hex, type M4, type V3 } from '../render/math.ts';
+import { BONES, type Camera, DET, KIND, type Mat, type Mesh, type Renderer, ROWS } from '../render/pipeline.ts';
+import { hex, type M4, unit, type V3 } from '../render/math.ts';
 import { buildBody } from './body.ts';
 import { buildHead, EYE, hairRgb, type Look, makeLook, skinRgb } from './head.ts';
 import { HEAD0, type Pose, rest, solve } from './rig.ts';
@@ -45,18 +45,27 @@ export function crowdClips(r: Renderer): void {
     solve(p, data, (c * FR + i) * BONES * 12);
   } r.setBones(CROWD0, data);
 }
+/** egy alkatváltozat három részletességgel: közeli, távoli, valamint csak árnyékot vető háló */
+interface Kind { ids: number[]; src: Float32Array; tie: Float32Array; near: Mesh[]; far: Mesh[]; cast: Mesh[] }
 export class Crowd {
-  meshes: Mesh[] = []; private seats: { set: Mesh[]; i: number; ph: number }[] = []; private r: Renderer; clip: Uint8Array; speed: Float32Array; private last = -1;
+  meshes: Mesh[] = []; private kinds: Kind[] = []; private r: Renderer; clip: Uint8Array; speed: Float32Array; private last = -1; private seats: CrowdSeat[]; private row: Float32Array;
   constructor(r: Renderer, seats: CrowdSeat[], region: 'eu' | 'af' | 'as' | 'me' | 'la' | 'sa') {
-    this.r = r; crowdClips(r); this.clip = new Uint8Array(seats.length); this.speed = new Float32Array(seats.length).map((_, i) => 0.14 + 0.1 * ((i * 0.618) % 1)); const V = [0, 1, 2, 3].flatMap((k) => ([0, 1] as const).map((sex) => { const L = makeLook(101 + k * 37 + sex, sex, 38 + k * 9, region); L.style = sex ? k : [0, 1, 2, 5][k]; return L; }));
+    this.r = r; this.seats = seats; crowdClips(r); this.clip = new Uint8Array(seats.length); this.row = new Float32Array(seats.length); this.speed = new Float32Array(seats.length).map((_, i) => 0.14 + 0.1 * ((i * 0.618) % 1)); const V = [0, 1, 2, 3].flatMap((k) => ([0, 1] as const).map((sex) => { const L = makeLook(101 + k * 37 + sex, sex, 38 + k * 9, region); L.style = sex ? k : [0, 1, 2, 5][k]; return L; }));
     V.forEach((L, v) => {
-      const mine = seats.map((s, i) => ({ s, i })).filter(({ s }) => s.sex === L.sex && s.seed % 4 === v >> 1); if (!mine.length) return; const h = buildHead(L, 'crowd'), b = buildBody(L, 'crowd'); const inst = new Float32Array(mine.length * 20);
-      mine.forEach(({ s }, k) => { const q = makeLook(s.seed, s.sex, 34 + (s.seed % 35), region), o = outfit(q, s.accent), sc = q.height / 1.76, a = hex(o.suit), c = hairRgb(q); for (let e = 0; e < 3; e++) { inst[k * 20 + e * 4] = s.m[e] * sc; inst[k * 20 + e * 4 + 1] = s.m[4 + e]; inst[k * 20 + e * 4 + 2] = s.m[8 + e] * sc; inst[k * 20 + e * 4 + 3] = s.m[12 + e]; } inst.set([...a, q.skin, ...c, CROWD0], k * 20 + 12); });
-      const tie = new Float32Array(inst); mine.forEach(({ s }, k) => { const t = hex(s.accent); tie.set(t, k * 20 + 12); }); const set: Mesh[] = [], add = (s: Skin | null, m: Mat, I = inst) => { if (!s || !s.ix.length) return; const x = r.mesh(s, m, { inst: I.slice(), gi: false, mirror: false }); set.push(x); };
-      add(shift(h.skin), { base: [0.68, 0.44, 0.33], rough: 0.5, kind: KIND.skin, tint: 3 }); add(h.hair && shift(h.hair), { base: [1, 1, 1], rough: 0.6, kind: KIND.std, tint: 2 }); add(b.jacket, cloth('#ffffff', { tint: 1, det: undefined })); add(b.shirt, cloth('#e3e5e8', { det: undefined })); add(b.tie, cloth('#ffffff', { tint: 1, det: undefined, rough: 0.55 }), tie); add(b.pants, cloth('#ffffff', { tint: 1, det: undefined })); add(b.hands, { base: [0.68, 0.44, 0.33], rough: 0.5, kind: KIND.skin, tint: 3 });
-      this.meshes.push(...set); mine.forEach(({ i }, k) => { this.seats[i] = { set, i: k, ph: (seats[i].seed * 0.7548) % 1 }; });
+      const ids = seats.map((_, i) => i).filter((i) => seats[i].sex === L.sex && seats[i].seed % 4 === v >> 1), n = ids.length; if (!n) return; const src = new Float32Array(n * 20), tie = new Float32Array(n * 3);
+      ids.forEach((i, k) => { const s = seats[i], q = makeLook(s.seed, s.sex, 34 + (s.seed % 35), region), o = outfit(q, s.accent), sc = q.height / 1.76, a = hex(o.suit), c = hairRgb(q); for (let e = 0; e < 3; e++) { src[k * 20 + e * 4] = s.m[e] * sc; src[k * 20 + e * 4 + 1] = s.m[4 + e]; src[k * 20 + e * 4 + 2] = s.m[8 + e] * sc; src[k * 20 + e * 4 + 3] = s.m[12 + e]; } src.set([...a, q.skin, ...c, CROWD0], k * 20 + 12); tie.set(hex(s.accent), k * 3); });
+      const K: Kind = { ids, src, tie, near: [], far: [], cast: [] };
+      for (const lod of ['near', 'far', 'cast'] as const) { const q = lod === 'near' ? 'crowd' : 'far', h = buildHead(L, q), b = buildBody(L, q), out = K[lod], add = (s: Skin | null, m: Mat, t = false) => { if (!s || !s.ix.length) return; const x = r.mesh(s, m, { inst: src.slice(), gi: false, mirror: false, shadow: lod === 'cast' }); x.cast = lod === 'cast'; out.push(x); (x as Mesh & { tie?: boolean }).tie = t; };
+        add(shift(h.skin), { base: [0.68, 0.44, 0.33], rough: 0.5, kind: KIND.skin, tint: 3 }); add(h.hair && shift(h.hair), { base: [1, 1, 1], rough: 0.6, kind: KIND.std, tint: 2 }); add(b.jacket, cloth('#ffffff', { tint: 1, det: undefined })); add(b.pants, cloth('#ffffff', { tint: 1, det: undefined })); if (lod !== 'cast') { add(b.shirt, cloth('#e3e5e8', { det: undefined })); add(b.tie, cloth('#ffffff', { tint: 1, det: undefined, rough: 0.55 }), true); add(b.hands, { base: [0.68, 0.44, 0.33], rough: 0.5, kind: KIND.skin, tint: 3 }); } this.meshes.push(...out); }
+      this.kinds.push(K);
     });
   }
-  update(t: number): void { const f = Math.floor(t * 15); if (f === this.last) return; this.last = f; this.seats.forEach((s, i) => { const c = this.clip[i], sp = c >= 2 ? 0.8 : this.speed[i], fr = Math.floor(((t * sp + s.ph) % 1) * FR); for (const m of s.set) m.inst!.data[s.i * 20 + 19] = CROWD0 + c * FR + fr; }); for (const m of this.meshes) this.r.updateInst(m); }
+  /** mozgásfázis és láthatóság: a kamerán kívüli ülések kimaradnak, a távoliak egyszerűbb hálót kapnak */
+  update(t: number, cam?: Camera, aspect = 1.78): void {
+    const f = Math.floor(t * 15), step = f !== this.last; if (!step && !cam) return; this.last = f; if (step) this.seats.forEach((s, i) => { const c = this.clip[i], sp = c >= 2 ? 0.8 : this.speed[i]; this.row[i] = CROWD0 + c * FR + Math.floor(((t * sp + ((s.seed * 0.7548) % 1)) % 1) * FR); });
+    let vis: ((x: number, y: number, z: number) => number) | null = null; if (cam) { const d = unit([cam.to[0] - cam.eye[0], cam.to[1] - cam.eye[1], cam.to[2] - cam.eye[2]]), th = Math.tan((cam.fov * Math.PI) / 360) * Math.hypot(1, aspect), cs = Math.sqrt(1 + th * th); vis = (x, y, z) => { const a = x - cam.eye[0], b = y + 0.9 - cam.eye[1], c = z - cam.eye[2], q = a * d[0] + b * d[1] + c * d[2], l = Math.sqrt(Math.max(0, a * a + b * b + c * c - q * q)); return q > -1.3 && l < Math.max(0, q) * th + 1.3 * cs ? Math.hypot(a, b, c) * th : -1; }; }
+    for (const K of this.kinds) { const near: number[] = [], far: number[] = []; K.ids.forEach((i, k) => { K.src[k * 20 + 19] = this.row[i]; const q = vis ? vis(K.src[k * 20 + 3], K.src[k * 20 + 7], K.src[k * 20 + 11]) : 5; if (q >= 0) (q < 2.6 ? near : far).push(k); });
+      const put = (ms: Mesh[], l: number[]): void => { for (const m of ms) { const D = m.inst!.data, T = (m as Mesh & { tie?: boolean }).tie; l.forEach((k, j) => { for (let e = 0; e < 20; e++) D[j * 20 + e] = K.src[k * 20 + e]; if (T) { D[j * 20 + 12] = K.tie[k * 3]; D[j * 20 + 13] = K.tie[k * 3 + 1]; D[j * 20 + 14] = K.tie[k * 3 + 2]; } }); this.r.updateInst(m, l.length); } }; put(K.near, near); put(K.far, far); if (step) put(K.cast, K.ids.map((_, k) => k)); }
+  }
 }
 export const lookRegion = (cont: string, sub: string): 'eu' | 'af' | 'as' | 'me' | 'la' | 'sa' => (/Southern Asia/.test(sub) ? 'sa' : /Western Asia|Northern Africa/.test(sub) ? 'me' : cont === 'Africa' ? 'af' : cont === 'Asia' ? (/Central/.test(sub) ? 'me' : 'as') : /Oceania/.test(cont) && !/Australia/.test(sub) ? 'la' : /South America|Central America|Caribbean/.test(sub) ? 'la' : 'eu');

@@ -7,7 +7,7 @@ import * as SH from './shaders.ts';
 export const DET = { paint: 0, wood: 1, leather: 2, fabric: 3, carpet: 4, marble: 5, plaster: 6, brushed: 7, skin: 8, hair: 9, ashlar: 10, cobble: 11 } as const;
 export const KIND = { std: 0, skin: 1, cloth: 2, glass: 3, screen: 4, hair: 5, eye: 6, print: 7 } as const;
 export interface Mat { base: V3; rough: number; metal?: number; mirror?: number; clear?: number; det?: number; ds?: number; dn?: number; da?: number; emis?: V3; kind?: number; tint?: number; alpha?: number; tex?: WebGLTexture; uv?: [number, number, number, number] }
-export interface Mesh { vao: WebGLVertexArrayObject; count: number; mat: Mat; model: M4; skin: boolean; inst: { buf: WebGLBuffer; n: number; data: Float32Array } | null; shadow: boolean; gi: boolean; on: boolean; row: number; face: Float32Array | null; anat: { eye: V3; mouth: V3 } | null; bufs: WebGLBuffer[]; mirror: boolean; tris: number }
+export interface Mesh { vao: WebGLVertexArrayObject; count: number; mat: Mat; model: M4; skin: boolean; inst: { buf: WebGLBuffer; n: number; data: Float32Array } | null; shadow: boolean; gi: boolean; on: boolean; row: number; face: Float32Array | null; anat: { eye: V3; mouth: V3 } | null; bufs: WebGLBuffer[]; mirror: boolean; tris: number; /** csak árnyékot vet, a képen nem látszik */ cast?: boolean }
 export interface Light { type: 'spot' | 'dir' | 'point'; pos: V3; to: V3; color: V3; power: number; range?: number; inner?: number; outer?: number; shadow?: boolean; soft?: number; size?: number; on?: boolean; extent?: number; near?: number }
 export interface Camera { eye: V3; to: V3; fov: number; roll?: number; focus?: number; aperture?: number; near?: number; far?: number }
 export interface Quality { scale: number; msaa: number; shadow: number; ao: boolean; mirror: boolean; dof: boolean; bloom: boolean; lights: number }
@@ -57,7 +57,7 @@ export class Renderer {
     return { vao, count: g.ix.length, mat, model: o.model ?? ident(), skin, inst, shadow: o.shadow ?? true, gi: o.gi ?? !skin, on: true, row: 0, face: null, anat: o.anat ?? null, bufs, mirror: o.mirror ?? true, tris: g.ix.length / 3 };
   }
   /** ugyanaz a geometria új példányokkal (közös pufferek) */
-  updateInst(m: Mesh): void { const gl = this.gl; if (!m.inst) return; gl.bindBuffer(gl.ARRAY_BUFFER, m.inst.buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, m.inst.data); }
+  updateInst(m: Mesh, n = m.inst?.n ?? 0): void { const gl = this.gl; if (!m.inst) return; m.inst.n = n; if (!n) return; gl.bindBuffer(gl.ARRAY_BUFFER, m.inst.buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, m.inst.data, 0, n * 20); }
   freeMesh(m: Mesh): void { for (const b of m.bufs) this.gl.deleteBuffer(b); this.gl.deleteVertexArray(m.vao); }
   dispose(s: Scene): void { for (const m of s.meshes) this.freeMesh(m); for (const t of s.pr) this.gl.deleteTexture(t); if (s.cube) this.gl.deleteTexture(s.cube); for (const f of s.onDispose) f(); s.meshes = []; }
   setBones(row: number, m: Float32Array): void { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, this.bones); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, row, BONES * 3, m.length / (BONES * 12), gl.RGBA, gl.FLOAT, m); }
@@ -74,7 +74,7 @@ export class Renderer {
     }); return sh;
   }
   private bindInst(m: Mesh, p: Prog): void { p.i('uInst', m.inst ? 1 : 0).m4('uModel', m.model); if (!m.inst) this.gl.vertexAttrib4f(12, 1, 1, 1, m.row); }
-  private geo(m: Mesh): void { const gl = this.gl; gl.bindVertexArray(m.vao); if (m.inst) gl.drawElementsInstanced(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0, m.inst.n); else gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0); this.stats.draws++; this.stats.tris += m.tris * (m.inst?.n ?? 1); }
+  private geo(m: Mesh): void { const gl = this.gl; if (m.inst && !m.inst.n) return; gl.bindVertexArray(m.vao); if (m.inst) gl.drawElementsInstanced(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0, m.inst.n); else gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0); this.stats.draws++; this.stats.tris += m.tris * (m.inst?.n ?? 1); }
   private face(m: Mesh, p: Prog): void { if (!m.skin) return; const f = m.face, a = m.anat; p.v4('uF0', f?.[0] ?? 0, f?.[1] ?? 0, f?.[2] ?? 0, f?.[3] ?? 0).v4('uF1', f?.[4] ?? 0, f?.[5] ?? 0, f?.[6] ?? 0, f?.[7] ?? 0).v3('uEye', a?.eye ?? [0.03, 0, 0]).v3('uMouth', a?.mouth ?? [0, 0, 0]).tex('uBones', 9, this.gl.TEXTURE_2D, this.bones); }
   private shadows(s: Scene, sh: Light[], dyn = true): void {
     const gl = this.gl; this.shadowAlloc(this.q.shadow); gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFb); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.viewport(0, 0, this.shadowSize, this.shadowSize); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.6, 3);
@@ -84,7 +84,7 @@ export class Renderer {
   private scenePass(s: Scene, vp: M4, eye: V3, o: { cheap?: boolean; gi?: boolean; clip?: number; ao?: WebGLTexture | null; mirror?: WebGLTexture | null; w: number; h: number; t: number; noAmb?: boolean }): void {
     const gl = this.gl;
     for (const pass of [0, 1]) for (const skin of [false, true]) {
-      if (o.gi && skin) continue; const ms = s.meshes.filter((m) => m.on && m.skin === skin && (!o.gi || m.gi) && (o.clip === undefined || m.mirror) && (pass === 1) === (m.mat.kind === KIND.glass)); if (!ms.length) continue;
+      if (o.gi && skin) continue; const ms = s.meshes.filter((m) => m.on && !m.cast && m.skin === skin && (!o.gi || m.gi) && (o.clip === undefined || m.mirror) && (pass === 1) === (m.mat.kind === KIND.glass)); if (!ms.length) continue;
       if (pass) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); }
       const p = this.P[o.cheap && !skin ? 'cheap' : skin ? 'mainS' : 'main'].use();
       p.m4('uVP', vp).v3('uCam', eye).f('uTime', o.t).f('uClip', o.clip ?? -100).i('uNL', this.nL).v4s('uL0', this.L0).v4s('uL1', this.L1).v4s('uL2', this.L2).v4s('uL3', this.L3).f('uShadowPx', 1 / this.shadowSize * (this.shadowSize / 1024)).v3('uAmb', s.amb).v4('uFog', ...s.fog).f('uEnvK', s.envK);
@@ -144,13 +144,13 @@ export class Renderer {
   }
   render(s: Scene, c: Camera, t: number): void {
     const gl = this.gl; this.frame++; this.stats.draws = this.stats.tris = 0; if (!s.baked) this.bake(s); const { V, P, near, far } = this.matrices(c, s), vp = mmul(P, V), H = this.hdr!;
-    const sh = this.lights(s); if (s.shadowDirty || s.dynamicShadows) { this.shadows(s, sh); s.shadowDirty = false; } gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true);
+    const sh = this.lights(s); if (s.shadowDirty || (s.dynamicShadows && this.frame % (this.q.msaa > 2 ? 1 : this.q.msaa ? 2 : 4) === 0)) { this.shadows(s, sh); s.shadowDirty = false; } gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true);
     let mir: WebGLTexture | null = null;
     if (this.mir && s.mirrorY !== null) { const y = s.mirrorY, S = ident(); S[5] = -1; S[13] = 2 * y; gl.bindFramebuffer(gl.FRAMEBUFFER, this.mir.fb); gl.viewport(0, 0, this.mir.w, this.mir.h); gl.clearColor(...s.clear, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); this.scenePass(s, mmul(vp, S), [c.eye[0], 2 * y - c.eye[1], c.eye[2]], { cheap: true, clip: y + 0.002, w: this.mir.w, h: this.mir.h, t }); mir = this.mir.tex[0]; gl.bindTexture(gl.TEXTURE_2D, mir); gl.generateMipmap(gl.TEXTURE_2D); }
     let ao: WebGLTexture | null = null;
     if (this.pre) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.pre.fb); gl.viewport(0, 0, this.pre.w, this.pre.h); gl.clearColor(0.5, 0.5, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      for (const skin of [false, true]) { const p = this.P[skin ? 'depthS' : 'depth'].use().m4('uVP', vp); for (const m of s.meshes) if (m.on && m.skin === skin && m.mat.kind !== KIND.glass) { this.bindInst(m, p); this.face(m, p); this.geo(m); } }
+      for (const skin of [false, true]) { const p = this.P[skin ? 'depthS' : 'depth'].use().m4('uVP', vp); for (const m of s.meshes) if (m.on && !m.cast && m.skin === skin && m.mat.kind !== KIND.glass) { this.bindInst(m, p); this.face(m, p); this.geo(m); } }
       gl.disable(gl.DEPTH_TEST); const D = this.pre.depth as WebGLTexture, A = this.aoA!, B = this.aoB!; gl.bindFramebuffer(gl.FRAMEBUFFER, A.fb); this.P.ssao.use().tex('uD', 0, gl.TEXTURE_2D, D).tex('uN', 1, gl.TEXTURE_2D, this.pre.tex[0]).m4('uIP', invert(P)).m4('uP', P).m4('uV', V).v2('uPx', 1 / A.w, 1 / A.h).f('uRad', 0.45); quad(gl);
       for (const [f, to, x, y] of [[A, B, 1, 0], [B, A, 0, 1]] as const) { gl.bindFramebuffer(gl.FRAMEBUFFER, to.fb); this.P.aob.use().tex('uA', 0, gl.TEXTURE_2D, f.tex[0]).tex('uD', 1, gl.TEXTURE_2D, D).v2('uPx', 1 / A.w, 1 / A.h).v2('uDir', x, y).v2('uNF', near, far); quad(gl); } ao = A.tex[0]; gl.enable(gl.DEPTH_TEST);
     }

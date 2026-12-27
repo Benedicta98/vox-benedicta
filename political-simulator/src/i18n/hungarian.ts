@@ -69,3 +69,5 @@ export const withCountry = (c: string): string => rag(ART.test(c) ? theW(c) : c,
 export const theCountry = (c: string): string => (ART.test(c) ? theW(c) : c);
 /** A sablonokból adódó „a” névelő igazítása magánhangzós szó előtt. */
 export const fixArt = (t: string): string => t.replace(/(^|[\s„(–])([Aa]) („?)(?=(\S+))/g, (m, p, a, q, w) => (the(w) === 'az' ? `${p}${a}z ${q}` : m));
+/** napok ragozva: „30-án”, „1-jén” */
+export const onDay = (d: number): string => (d === 1 ? '1-jén' : d + (/[4579]$|1$|10$/.test(String(d)) || d === 10 ? '-én' : '-án'));

@@ -6,10 +6,26 @@ import { Crowd, Human, makeLook } from '../characters/human.ts';
 import { Globe } from '../globe/globe.ts';
 import { studio } from '../scenes/studio.ts';
 import { citySquare, headquarters, meetingRoom, office, pressRoom, type Room } from '../scenes/rooms.ts';
+import { Broadcast, Troupe } from '../tv/director.ts';
+import * as R from '../tv/rundown.ts';
+import { draw } from '../tv/gfx.ts';
+import { silent } from '../audio/speech.ts';
+import type { Sound } from '../audio/sound.ts';
+import { newGame } from '../game/newgame.ts';
+import { tick as step } from '../game/tick.ts';
+import wght from '@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2';
+import ext from '@fontsource-variable/archivo/files/archivo-latin-ext-standard-normal.woff2';
 const P = new URLSearchParams(location.hash.slice(1)), c = document.createElement('canvas'), W = +(P.get('w') ?? 1280), H = +(P.get('h') ?? 720); c.width = W; c.height = H; document.getElementById('app')!.append(c);
 const w = window as unknown as Record<string, unknown>;
 async function main(): Promise<void> {
   const r = new Renderer(c); r.q = { ...QUALITY[(P.get('q') ?? 'high') as 'high'] }; r.resize(W, H); let s: Scene, tick = (_t: number) => {}; const seed = +(P.get('seed') ?? 1);
+  if (P.get('s') === 'tv') {
+    for (const [u, rg] of [[wght, 'U+0000-00FF,U+2000-206F,U+2212'], [ext, 'U+0100-02BA']]) { const f = new FontFace('Archivo', `url(${u})`, { weight: '100 900', stretch: '62% 125%', unicodeRange: rg }); await f.load(); document.fonts.add(f); }
+    const W0 = newGame({ seed: P.get('seed') ?? 'tv1', mode: 'observer', scenario: 'hu-2026-12', country: P.get('c') ?? 'HUN' }), n = W0.nation, kind = P.get('p') ?? 'news'; const days = +(P.get('days') ?? 200); for (let i = 0; i < days; i++) step(W0); if (kind === 'election') while (!n.elections.some((e) => e.kind === 'parliament' && e.simulated)) step(W0);
+    const lead = n.actors[n.parties[0].leader], x = n.news.filter((q) => q.w > 0.5).pop()!, prog = kind === 'debate' ? R.debateProgram(W0) : kind === 'interview' ? R.interviewProgram(W0, lead) : kind === 'press' ? R.pressProgram(W0, lead, x) : kind === 'analysis' ? R.analysisProgram(W0) : kind === 'house' ? R.houseProgram(W0, n.bills.filter((b) => b.votes).pop() ?? n.bills[0]) : kind === 'breaking' ? R.breakingProgram(W0, x) : kind === 'election' ? { id: '', kind: 'election' as const, title: '', day: W0.day, set: 'news' as const, cast: [], lines: [], ticker: [], refs: [], election: n.elections.filter((e) => e.kind === 'parliament').pop()!.id } : R.newsProgram(W0);
+    let B: Broadcast; const snd = { jingle: () => 0, gavel() {}, room() {}, ambience() {}, applause() {}, say: (t: string) => { const q = silent(t), t0 = B.time; return { ...q, start: 0, done: false, now: () => B.time - t0, stop() {} }; } } as unknown as Sound; B = new Broadcast(r, snd, W0, prog, { troupe: new Troupe(r), studio: null }); const t0 = performance.now(); await B.prepare(async () => {}); console.log(`stúdió: ${Math.round(performance.now() - t0)} ms, ${B.prog.lines.length} sor`); const ov = document.createElement('canvas'); ov.width = W; ov.height = H; const x2 = ov.getContext('2d')!;
+    w.shot = (cam: { eye: number[] }) => { const t1 = performance.now(); while (B.time < cam.eye[0]) B.update(1 / 24); r.render(B.scene, B.cam, B.time); x2.drawImage(c, 0, 0, W, H); if (B.full && B.g) { x2.fillStyle = 'rgba(27,27,29,.96)'; x2.fillRect(0, 0, W, H); draw(x2, W * 0.07, H * 0.09, W * 0.86, H * 0.72, B.g, B.gT, B.liveInfo()); } x2.fillStyle = '#fff'; x2.font = '14px sans-serif'; x2.fillText(`${B.idx} ${B.line?.text.slice(0, 150) ?? ''}`, 10, H - 10); return [performance.now() - t1, r.stats.tris, r.stats.draws]; }; w.composite = () => ov; w.r = r; w.ready = true; return;
+  }
   if (P.get('s') === 'globe') { const g = new Globe(r), t0 = performance.now(); await g.build(); console.log(`gömb: ${Math.round(performance.now() - t0)} ms`); if (P.get('sel')) g.select(P.get('sel')); g.oevk = P.get('oevk') === '1'; if (P.get('th')) g.paint((i) => { const q = (Math.sin(i * 12.9) * 43758.5) % 1; return [40 + 160 * Math.abs(q), 90, 200 - 120 * Math.abs(q)]; }); if (P.get('hov')) g.hover(+P.get('hov')!, false); g.themeK = g.themeGoal; w.shot = (cam: { eye: number[] }) => { const t1 = performance.now(); g.view = { lon: cam.eye[0], lat: cam.eye[1], dist: cam.eye[2] }; g.goal = { ...g.view }; g.draw(1, 0.016); const px = new Uint8Array(4); r.gl.readPixels(0, 0, 1, 1, r.gl.RGBA, r.gl.UNSIGNED_BYTE, px); return [performance.now() - t1, 0, 0]; }; w.r = r; w.globe = g; w.ready = true; return; }
   const put = (l: { p: [number, number, number]; ry: number; sit: boolean }[], desk: number) => { const hs = l.map((q, i) => { const h = new Human(r, makeLook(seed + i, ((seed + i) % 2) as 0 | 1, 38 + ((i * 11) % 25), 'eu')); h.pose.root = q.p; h.pose.ry = q.ry; h.pose.sit = q.sit ? 1 : 0; if (desk) { h.pose.handL = [-0.17, 0.79, 0.4]; h.pose.handR = [0.13, 0.79, 0.42]; h.pose.palmL = h.pose.palmR = [0, -1.2, 0]; } s.meshes.push(...h.meshes); return h; }); tick = (t) => hs.forEach((h) => h.update(t)); };
   switch (P.get('s') ?? 'parliament') {

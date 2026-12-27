@@ -41,7 +41,7 @@ void main(){
   // arcmozgás: az állkapocs, az ajkak, a szemhéj és a szemöldök analitikus alakváltozása súlyokkal
   { float jw=aMa.x*2.-1.; // −1..0: felső ajak, 0..1: alsó állkapocs
     float jaw=uF0.x; float low=max(jw,0.); float a=-jaw*.30*low; vec3 q=p-vec3(0.,uMouth.y+.030,uMouth.z-.085); float ca=cos(a),sa=sin(a); vec3 q2=vec3(q.x,ca*q.y+sa*q.z,-sa*q.y+ca*q.z); p=mix(p,p+q2-q,step(1e-4,low));
-    p.y+=uF0.w*max(-jw,0.); // felső ajak emelése
+    p.y+=uF0.w*max(-jw,0.)*.006; // felső ajak emelése
     float lip=aMa.y; p.x+= (p.x-uMouth.x)*lip*(uF0.y*.24-uF0.z*.34); p.z+=lip*uF0.z*.0075-lip*uF0.y*.003;
     float cor=aMa.z; p.y+=cor*uF1.z*.0055; p.x+=sign(p.x)*cor*uF1.z*.0022; p.z-=cor*uF1.z*.002;
     float br=aMa.w; p.y+=br*uF1.x*.0065; p.y-=br*uF1.y*.004; p.x-=sign(p.x)*br*uF1.y*.0018;

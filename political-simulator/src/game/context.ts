@@ -18,7 +18,7 @@ export const isPlayerPm = (w: World): boolean => !!w.player && w.nation.governme
 export const playerInGov = (w: World): boolean => !!w.player && inGov(w.nation, w.player.party);
 
 export function news(w: World, x: { topic: NewsTopic; title: string; body: string; w: number; actors?: ActorId[]; country?: string; region?: string; cause?: string; thread?: string; tone?: number; data?: Record<string, unknown> }): News {
-  const n = w.nation, item: News = { id: uid(n, 'n'), day: w.day, tone: 0, actors: [], ...x }; item.title = cap(fixArt(item.title)); item.body = fixArt(item.body);
+  const n = w.nation, item: News = { id: uid(n, 'n'), day: w.day, tone: 0, actors: [], ...x }; item.title = cap(fixArt(item.title)); item.body = fixArt(item.body).replace(/([.!?])\.(?!\.)/g, '$1');
   n.news.push(item);
   n.used.push(hashString(item.title.replace(/\d+/g, '#')) >>> 0); if (n.used.length > 900) n.used.splice(0, 200);
   return item;
