@@ -17,3 +17,10 @@ for (const seed of ['w1', 'w2']) test(`30 év világgazdaság: véges, korlátos
   for (const c of C) { const e = c.eco; for (const [k, v] of Object.entries(e)) if (typeof v === 'number') assert.ok(Number.isFinite(v), c.id + k); assert.ok(e.debt >= 0 && e.debt < 5, `${c.id} adósság ${e.debt}`); assert.ok(e.unemp > 0 && e.unemp < 0.56, c.id); assert.ok(e.infl < 2 && e.infl > -0.031, `${c.id} infl ${e.infl}`); assert.ok(c.demo.pop > 0 && c.demo.life < 100, c.id); }
   const g = (C.reduce((a, c) => a + c.eco.real, 0) / g0) ** (1 / 30) - 1; assert.ok(g > 0.012 && g < 0.04, `világnövekedés ${g}`);
 });
+test('külföldi ország: 25 éves pályán az államháztartás nem fut el, válságból is van visszaút', () => {
+  for (const id of ['BRA', 'IDN', 'ZAF']) {
+    const w = newGame({ seed: 'allam' + id, mode: 'observer', country: id } as never), e = w.countries[id].eco; let top = 0, worst = 0;
+    for (let d = 0; d < 365 * 25; d++) { tick(w); if (d % 30 === 0) { top = Math.max(top, e.debt); worst = Math.max(worst, e.deficit); assert.ok(Number.isFinite(e.debt + e.deficit + e.growth + e.infl), id); } }
+    assert.ok(top < 2.6, `${id}: adósság ${(top * 100).toFixed(0)}%`); assert.ok(worst < 0.32, `${id}: hiány ${(worst * 100).toFixed(0)}%`); assert.ok(e.deficit < 0.2, `${id}: a végén ${(e.deficit * 100).toFixed(0)}%`);
+  }
+});

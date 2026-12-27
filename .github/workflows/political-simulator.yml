@@ -1,0 +1,26 @@
+name: Politikai szimulátor (web)
+
+on:
+  push:
+    paths: ["political-simulator/**", ".github/workflows/political-simulator.yml"]
+  pull_request:
+    paths: ["political-simulator/**"]
+  workflow_dispatch:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: political-simulator } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "24", cache: npm, cache-dependency-path: political-simulator/package-lock.json }
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: node tools/soak.ts HUN,DEU,USA 25
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: politikai-szimulator
+          path: political-simulator/dist/index.html

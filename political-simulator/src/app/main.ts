@@ -1,4 +1,5 @@
 /** Belépési pont: betűk, színpad, felület összekötése, képernyő → helyszín. */
+import { autoCheck } from '../ui/datapage.ts';
 import css from '../ui/style.css';
 import wght from '@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2';
 import ext from '@fontsource-variable/archivo/files/archivo-latin-ext-standard-normal.woff2';
@@ -43,5 +44,6 @@ async function main(): Promise<void> {
   addEventListener('keydown', (e) => { if (!app.w || (e.target as Element).closest?.('input,textarea,select,button') || e.ctrlKey || e.metaKey || e.altKey || stage.walking) return; if (e.key === ' ') { e.preventDefault(); if (stage.tv) stage.tv.setPaused(!stage.tv.paused); else app.toggle(); app.redraw(); } else if (/^[1-5]$/.test(e.key) && !stage.tv) app.setSpeed(+e.key); });
   addEventListener('pointerdown', () => app.snd.unlock(), { once: true }); addEventListener('pagehide', () => { if (app.w) void app.autosave('kilépés'); }); setInterval(() => { app.fps = stage.ema > 0 ? 1000 / stage.ema : 0; }, 1000); setInterval(() => { if (app.w || stage.tv) app.redraw(); }, 1000);
   if (stage.quality !== 'off') await stage.start(async (s, k) => { app.boot = { what: s, k }; app.draw(); await new Promise((r) => setTimeout(r, 0)); }); stage.setQuality(app.settings.quality); app.boot = null; if (stage.globe) { stage.globe.goal.dist = 3.4; stage.globe.spin = 2.2; } app.redraw(); requestAnimationFrame(app.frame);
+  void autoCheck(app);
 }
 void main();

@@ -9,6 +9,8 @@ import { cap, fixArt, num, pct, rag, theW, TheW } from '../i18n/hungarian.ts';
 import { ISSUES, POLICY } from '../gov/policies.ts';
 import { ymd } from '../core/calendar.ts';
 
+/** a 12 havi visszatekintés megnevezése; egy évnél rövidebb játszmában a kezdetet mondja */
+export const overYear = (n: Nation): string => ((n.series.v.sat?.length ?? 0) > 12 ? 'egy év alatt' : 'a kezdet óta');
 export const last = (n: Nation, k: string, back = 0): number => { const v = n.series.v[k]; return v?.length ? v[Math.max(0, v.length - 1 - back)] : 0; };
 export const len = (n: Nation, k: string): number => n.series.v[k]?.length ?? 0;
 export interface Fact { text: string; good: boolean; series?: string }

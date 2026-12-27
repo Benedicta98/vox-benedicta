@@ -3,7 +3,7 @@ import type { Bill, Nation, Party, PartyId, World } from '../world/types.ts';
 import { actor, addShock, inGov, isPlayerParty, news, party, remember, rngOf, seatsOf, shiftSupport, uid } from '../game/context.ts';
 import { clamp, dexp, dtanh } from '../core/dmath.ts';
 import { BUDGET_LINES, POLICY, POLICIES } from './policies.ts';
-import { norm } from './effects.ts';
+import { balance, norm } from './effects.ts';
 import { passes } from '../institutions/electoral.ts';
 import { relate } from '../actors/create.ts';
 import { cap, num, theW, TheW } from '../i18n/hungarian.ts';
@@ -11,6 +11,8 @@ import { say } from '../events/text.ts';
 import type { Rng } from '../core/rng.ts';
 import { startThread } from '../events/threads.ts';
 
+/** szabályozási érték mértékegységgel, magyar írásmóddal */
+const amount = (unit: string, v: number): string => num(v, frac(v)) + (unit === 'index' ? ' pont' : unit.startsWith('%') ? '%' : ` ${unit}`);
 export const house = (w: World): string => w.countries[w.focus].inst.lower.name;
 /** A párt táborának társadalmi összetétele (Σ = 1). */
 export function electorate(n: Nation, p: PartyId): number[] {
@@ -43,6 +45,10 @@ export function partyLine(w: World, b: Bill, p: PartyId): number {
   }
   else if (inGov(n, b.by)) s += inGov(n, p) ? 1.0 * (0.4 + (g?.coherence ?? 0.6)) + (p === main ? 0.7 : 0.1) : -0.55 - 0.4 * (L ? L.traits.temper - 0.5 : 0) + 0.7 * ((L?.traits.pragmatism ?? 0.5) - 0.5) + (P.relations[main ?? ''] ?? 0) / 90;
   else s += p === b.by ? 1.6 : inGov(n, p) ? -0.9 : 0.35 + (P.relations[b.by] ?? 0) / 80;
+  if (!b.special && b.changes.length) { // fedezet: magas hiánynál a képviselők a költséges javaslatoktól húzódoznak, a megtakarítást könnyebben támogatják
+    const over = clamp((w.countries[n.id].eco.deficit - 0.045) * 100, 0, 8), net = b.changes.reduce((a, c) => { const d = POLICY.get(c.policy); return a + (d ? balance(n, d, c.from, c.to) : 0); }, 0);
+    s += net * over * (net < 0 ? 0.32 : 0.2) * (p === b.by ? 0.6 : 1);
+  }
   for (const a of g?.agreement ?? []) if (inGov(n, p) && a.party === p) for (const c of b.changes) if (c.policy === a.policy) s += Math.sign((a.target - c.from) * (c.to - c.from)) * 1.2;
   return dtanh(s);
 }
@@ -86,7 +92,7 @@ export function stepBills(w: World): void {
       case 'draft': b.stage = 'committee'; b.next = w.day + r.int(8, 18);
         if (!b.special && (b.changes.some((c) => Math.abs(norm(c.policy, c.to) - norm(c.policy, c.from)) > 0.1) || r.bool(0.4))) {
           const P = party(n, b.by), d = POLICY.get(b.changes[0]?.policy ?? '');
-          news(w, { topic: 'parliament', w: 0.34, title: say(n, r, [`Benyújtották: ${b.title}`, `${b.title}: megérkezett a javaslat az ${house(w) === 'Országgyűlés' ? 'Országgyűléshez' : 'elnökséghez'}`, `Új törvényjavaslat a ${P?.short} részéről: ${b.title}`]), body: d ? say(n, r, [`A változás tárgya: ${d.name.toLowerCase()}, ${num(b.changes[0].from, frac(b.changes[0].from))} helyett ${num(b.changes[0].to, frac(b.changes[0].to))} ${d.unit}.`, `Az indoklás szerint a jelenlegi ${num(b.changes[0].from, frac(b.changes[0].from))} ${d.unit} helyett ${num(b.changes[0].to, frac(b.changes[0].to))} ${d.unit} lenne az új érték (${d.name.toLowerCase()}).`]) : 'A bizottságok a jövő héten kezdik a tárgyalást.', actors: b.actor ? [b.actor] : [], data: { bill: b.id, issue: d?.issue } });
+          news(w, { topic: 'parliament', w: 0.34, title: say(n, r, [`Benyújtották: ${b.title}`, `${b.title}: megérkezett a javaslat az ${house(w) === 'Országgyűlés' ? 'Országgyűléshez' : 'elnökséghez'}`, `Új törvényjavaslat a ${P?.short} részéről: ${b.title}`]), body: d ? say(n, r, [`A változás tárgya: ${d.name.toLowerCase()}, ${amount(d.unit, b.changes[0].from)} helyett ${amount(d.unit, b.changes[0].to)}.`, `Az indoklás szerint a jelenlegi ${amount(d.unit, b.changes[0].from)} helyett ${amount(d.unit, b.changes[0].to)} lenne az új érték (${d.name.toLowerCase()}).`]) : 'A bizottságok a jövő héten kezdik a tárgyalást.', actors: b.actor ? [b.actor] : [], data: { bill: b.id, issue: d?.issue } });
         }
         break;
       case 'committee': {

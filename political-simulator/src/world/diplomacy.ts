@@ -8,7 +8,9 @@ import { clamp, dexp, dlog, dpow } from '../core/dmath.ts';
 import { news, relKey, rngOf, addShock, shiftSupport } from '../game/context.ts';
 import { largestRemainder } from '../institutions/electoral.ts';
 import { makeName, poolOf } from '../actors/names.ts';
-import { nationFiscal, stepPolicies, channel } from '../gov/effects.ts';
+import { balance, nationFiscal, stepPolicies, channel } from '../gov/effects.ts';
+import { POLICIES } from '../gov/policies.ts';
+import { snap } from '../gov/parliament.ts';
 import { say } from '../events/text.ts';
 import { cap, inCountry, num, pct, theW } from '../i18n/hungarian.ts';
 import type { Rng } from '../core/rng.ts';
@@ -45,7 +47,7 @@ export function stepWorld(w: World): void {
     let wg = 0, tw = 0; for (const [p, s] of c.partners) if (gaps[p] !== undefined) { wg += gaps[p] * s; tw += s; } wg = tw ? wg / tw : 0;
     const env: Environment = { worldGap: 0.75 * wg + G.cycle, energy: G.energy, frontier, techWave: G.tech * (0.35 + 0.65 * c.eco.tech), instability: clamp(0.45 - c.stability, 0, 0.45) * 0.9 + (w.wars.some((x) => x.a === c.id || x.b === c.id) ? 0.35 : 0), emu: c.orgs.includes('EMU') ? emu : undefined };
     const noise = { d: r.n(0, 0.0018), s: r.n(0, 0.0014 + 0.04 * Math.max(0, c.eco.infl - 0.03) * 0.3), fx: r.n(0, c.orgs.includes('EMU') ? 0.012 : 0.016 + 0.05 * Math.max(0, 0.5 - c.eco.cred)) };
-    if (c.id === w.focus) { stepPolicies(w.nation, dt); w.nation.effect.worldTech += 0.5 * G.tech * dt; stepEconomy(c, nationFiscal(c, w.nation), env, noise); if (debtCrisis(w, c, r, 0.07)) { const n = w.nation, e = c.eco; n.satisfaction -= 4; for (const g of n.groups) g.sat = clamp(g.sat - 7, 2, 98); if (n.government) n.government.coherence = clamp(n.government.coherence - 0.25, 0.05, 1); for (const q of n.government?.parties ?? []) shiftSupport(n, q, -0.22); const tot = Object.values(n.budget.spend).reduce((a, b) => a + b, 0), cut = clamp((e.deficit - 0.02) * 60, 0.5, 3.5); for (const k in n.budget.spend) n.budget.spend[k] = Math.max(0.6 * (n.effect['base:' + k] ?? 0), Math.round(n.budget.spend[k] * (1 - cut / tot) * 100) / 100); news(w, { topic: 'economy', w: 1, title: 'Államadósság-válság: átütemezés és hitelprogram', body: `A kamatkiadás elérte a GDP ${pct(e.interest / 0.7 / 0.55)}-át. A hitelezők a követelések közel felét leírják, cserébe a program ${num(cut, 1)} pontos azonnali kiigazítást ír elő.`, tone: -0.9 }); } }
+    if (c.id === w.focus) { stepPolicies(w.nation, dt); w.nation.effect.worldTech += 0.5 * G.tech * dt; stepEconomy(c, nationFiscal(c, w.nation), env, noise); if (debtCrisis(w, c, r, 0.07)) { const n = w.nation, e = c.eco; n.satisfaction -= 4; for (const g of n.groups) g.sat = clamp(g.sat - 7, 2, 98); if (n.government) n.government.coherence = clamp(n.government.coherence - 0.25, 0.05, 1); for (const q of n.government?.parties ?? []) shiftSupport(n, q, -0.22); const tot = Object.values(n.budget.spend).reduce((a, b) => a + b, 0), cut = clamp((e.deficit - 0.02) * 60, 0.5, 3.5); for (const k in n.budget.spend) n.budget.spend[k] = Math.max(0.6 * (n.effect['base:' + k] ?? 0), Math.round(n.budget.spend[k] * (1 - cut / tot) * 100) / 100); const back = POLICIES.filter((d) => !d.cardinal && balance(n, d, d.base, n.policy[d.id]) < -0.2).sort((x, y) => balance(n, x, x.base, n.policy[x.id]) - balance(n, y, y.base, n.policy[y.id])).slice(0, 4); for (const d of back) { const v = n.policy[d.id], u = snap(d, v + (d.base - v) * 0.6); n.policy[d.id] = u; n.effect['chg:' + d.id] = w.day; } news(w, { topic: 'economy', w: 1, title: 'Államadósság-válság: átütemezés és hitelprogram', body: `A kamatkiadás elérte a GDP ${pct(e.interest / 0.7 / 0.55)}-át. A hitelezők a követelések közel felét leírják, cserébe a program ${num(cut, 1)} pontos azonnali kiigazítást ír elő.${back.length ? ` Visszafordítandó intézkedések: ${back.map((d) => d.name.toLowerCase()).join(', ')}.` : ''}`, tone: -0.9 }); } }
     else {
       const e = c.eco; stepEconomy(c, autoFiscal(c), env, noise);
       // intézményi és emberi tőke lassú változása a jövedelemmel
@@ -80,7 +82,7 @@ function conflicts(w: World, r: Rng): void {
 }
 /** Átütemezés: ha a kamatteher vagy az adósság elszabadul, a hitelezők veszteséget viselnek. */
 function debtCrisis(w: World, c: Country, r: Rng, p: number): boolean {
-  const e = c.eco, int0 = (c.lever.int0 ??= e.interest); if (!(e.interest > Math.max(0.14, 1.7 * int0) || e.debt > 2.4 * (c.lever.tol ?? 1)) || r.f() >= p) return false;
+  const e = c.eco, int0 = (c.lever.int0 ??= e.interest); if (!(e.interest > Math.max(0.14, 1.7 * int0) || e.debt > 2.4 * (c.lever.tol ?? 1) || (e.deficit > 0.15 && e.debt > 0.9)) || r.f() >= p) return false;
   e.debt *= 0.55; e.costOfDebt *= 0.7; e.interest = e.costOfDebt * e.debt; addShock(w, 'confidence', -0.16, 10, c.id); addShock(w, 'demand', -0.012, 9, c.id); c.lever.tol = Math.max(0.5, e.debt); return true;
 }
 /** Külföldi választások, kormányváltások, zavargások. */

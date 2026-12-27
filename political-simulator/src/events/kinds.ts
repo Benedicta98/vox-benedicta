@@ -5,7 +5,7 @@ import { appr, capital, cost, foreign, issue, mem, pty, rel, resign, shock, supp
 import { ask, gov, inst, mainParty, opposition, pickActor, pickRegion, press, region, season, startThread, tell, type Ctx, type Kind } from './threads.ts';
 import { actor, addShock, inGov, isPlayerParty, mediaPush, party, politicians, relKey, remember, seatsOf, shiftSupport } from '../game/context.ts';
 import { at, cap, from, rag, the } from './text.ts';
-import { inCountry, num, pct, theW, withCountry } from '../i18n/hungarian.ts';
+import { inCountry, num, pct, theCountry, theW, withCountry } from '../i18n/hungarian.ts';
 import { clamp, clamp01, dlog } from '../core/dmath.ts';
 import { ROW, COUNTRIES } from '../world/data.ts';
 import { distKm } from '../world/build.ts';
@@ -345,7 +345,7 @@ export const KINDS: Record<string, Kind> = {
     start: (c) => { const { w, t, r } = c; const L = Object.values(w.countries).filter((x) => x.id !== w.focus && x.eco.gdp > 60); t.country = r.weighted(L, (x) => Math.sqrt(x.eco.gdp) * (1 + (w.rel[relKey(w.focus, x.id)] ?? 0) / 100) * (neighbours(w).includes(x.id) ? 3 : 1))!.id; t.data.topic = r.pick(['energiaegyüttműködés', 'közös egyetemi program', 'beruházásvédelmi egyezmény', 'vasúti összeköttetés', 'gyógyszeripari együttműködés', 'védelmi ipari közös vállalat', 'digitális kereskedelem', 'vízgazdálkodási partnerség']); return true; },
     step: (c) => {
       const { w, t, r } = c, C = ctry(t.country!);
-      if (t.stage === 0) { tell(c, [`${C} együttműködést ajánl: ${t.data.topic}`, `Csúcstalálkozó készül: ${C} és a két ország terve`], [[`A téma: ${t.data.topic}.`], ['A tárgyalások előkészítése hetek óta folyik.', 'A megállapodás mindkét fél exportjának kedvezhet.']], 0.4, 0.3); const big = w.countries[t.country!].eco.gdp > 1500 ? 2 : 1; ask(c, 'foreign', `Ajánlat: ${C} – ${t.data.topic}`, 'Milyen mélységű együttműködésre törekszünk?', [
+      if (t.stage === 0) { tell(c, [`${cap(theCountry(C))} együttműködést ajánl: ${t.data.topic}`, `Csúcstalálkozó készül ${withCountry(C)}: ${t.data.topic}`], [[`A téma: ${t.data.topic}.`], ['A tárgyalások előkészítése hetek óta folyik.', 'A megállapodás mindkét fél exportjának kedvezhet.']], 0.4, 0.3); const big = w.countries[t.country!].eco.gdp > 1500 ? 2 : 1; ask(c, 'foreign', `Ajánlat: ${C} – ${t.data.topic}`, 'Milyen mélységű együttműködésre törekszünk?', [
         o('deep', 'Átfogó megállapodás', 'A felek többéves egyezményt írtak alá.', [foreign(t.country!, 16), shock('trade', 0.0012 * big, 40), shock('tfp', 0.0003 * big, 60), cost(0.03)], { ambition: 0.5, openness: 0.7 }, 0.03),
         o('pilot', 'Kísérleti program', 'Kisebb közös projekttel indul az együttműködés.', [foreign(t.country!, 7), shock('trade', 0.0005 * big, 30)], { patience: 0.5, pragmatism: 0.4 }),
         o('decline', 'Udvarias elutasítás', 'A kormány más irányokat tart fontosabbnak.', [foreign(t.country!, -6)], { openness: -0.7 }),

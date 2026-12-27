@@ -15,8 +15,8 @@ import { setLang, type Lang } from '../i18n/ui.ts';
 import type { AiConfig } from '../ai/adapter.ts';
 
 export type ScreenId = 'start' | 'world' | 'country' | 'office' | 'party' | 'house' | 'gov' | 'eco' | 'dipl' | 'people' | 'tv' | 'archive' | 'settings' | 'sandbox' | 'more';
-export interface Settings { lang: Lang; quality: Quality; volume: number; voice: VoiceMode; music: boolean; subs: boolean; pace: 'live' | 'turn'; stops: Record<'decision' | 'election' | 'government' | 'debate', boolean>; autosave: number; nightLen: number; ai: AiConfig }
-const DEF: Settings = { lang: 'hu', quality: 'auto', volume: 0.7, voice: 'auto', music: true, subs: true, pace: 'live', stops: { decision: true, election: true, government: true, debate: true }, autosave: 3, nightLen: 150, ai: { kind: 'none', url: '', model: '', key: '', keep: false } };
+export interface Settings { lang: Lang; quality: Quality; volume: number; voice: VoiceMode; music: boolean; subs: boolean; pace: 'live' | 'turn'; stops: Record<'decision' | 'election' | 'government' | 'debate', boolean>; autosave: number; autoData: boolean; nightLen: number; ai: AiConfig }
+const DEF: Settings = { lang: 'hu', quality: 'auto', volume: 0.7, voice: 'auto', music: true, subs: true, pace: 'live', stops: { decision: true, election: true, government: true, debate: true }, autosave: 3, autoData: true, nightLen: 150, ai: { kind: 'none', url: '', model: '', key: '', keep: false } };
 /** nap/másodperc az öt sebességfokozatban; az utolsó annyi, amennyit a gép bír */
 export const SPEEDS = [0, 0.8, 4, 15, 60, 4000];
 export interface Msg { who: 'me' | 'ai'; text: string; acts?: { label: string; f: () => void }[] }

@@ -3,7 +3,7 @@ import type { Bill, Budget, Nation, World } from '../world/types.ts';
 import { actor, addShock, inGov, isPlayerPm, news, party, rngOf, seatsOf } from '../game/context.ts';
 import { clamp, dexp } from '../core/dmath.ts';
 import { BUDGET_LINES, ISSUE_POST, POLICIES, POLICY, POSTS, type PolicyDef, type PostId } from './policies.ts';
-import { norm, policyCost } from './effects.ts';
+import { balance, norm, policyCost } from './effects.ts';
 import { billTitle, createBill, electorate, govShare, snap, whip } from './parliament.ts';
 import { POST_SKILL, appointAll } from '../world/nation.ts';
 import { ISSUE_IDS } from '../society/model.ts';
@@ -27,7 +27,7 @@ export function policyValue(w: World, d: PolicyDef, steps: number): number {
   const el = electorate(n, main); n.groups.forEach((q, i) => { s += (0.6 * el[i] + 0.4 * q.size) * (d.groups[q.id] ?? 0) * dn * 7; });
   let sal = 0; for (const q of n.groups) sal += q.size * q.salience[d.issue];
   s += Math.sign(steps) * helps(d) * sal * 13 * clamp(0.58 - n.perf[d.issue], -0.25, 0.5) * (d.issue === P.focusIssue ? 1.5 : 1);
-  const bal = (d.bal * (to - from)) / d.step, press = Math.max(0, e.deficit - 0.028) * 100; // %pont a GDP-ben
+  const bal = balance(n, d, from, to), press = Math.max(0, e.deficit - 0.028) * 100; // %pont a GDP-ben
   s += bal * (bal < 0 ? 0.55 + 0.62 * press : 0.12 + 0.55 * press) * (0.7 + 0.6 * pm.traits.patience);
   if (d.cardinal && d.issue === 'integrity') s += Math.sign(steps) * (pm.traits.integrity - 0.36) * 2.4 * (govShare(n) > 0.66 ? 1.2 : 0.6);
   const since = w.day - (n.effect['chg:' + d.id] ?? -9999); s -= 2.2 * dexp(-since / 380);
@@ -44,8 +44,8 @@ export function pickReform(w: World, post?: PostId, noise = 0.6): Bill['changes'
   }
   if (!best || best.v < 0.75) return null;
   // kiadással járó csomag mellé ellentételezés
-  const c0 = best.c[0], d0 = POLICY.get(c0.policy)!, bal = (d0.bal * (c0.to - c0.from)) / d0.step;
-  if (bal < -0.25 && w.countries[n.id].eco.deficit > 0.04 && r.bool(0.55)) { let o: { v: number; c: Bill['changes'][0] } | null = null; for (const d of POLICIES) { if (d.id === d0.id || (d.cardinal && govShare(n) < 0.67)) continue; for (const k of [-1, 1, 2]) { const from = n.policy[d.id], to = snap(d, from + k * d.step), b = (d.bal * (to - from)) / d.step; if (b < 0.1) continue; const v = policyValue(w, d, k); if (!o || v > o.v) o = { v, c: { policy: d.id, from, to } }; } } if (o && o.v > -0.6) best.c.push(o.c); }
+  const c0 = best.c[0], d0 = POLICY.get(c0.policy)!, bal = balance(n, d0, c0.from, c0.to);
+  if (bal < -0.25 && w.countries[n.id].eco.deficit > 0.04 && r.bool(0.55)) { let o: { v: number; c: Bill['changes'][0] } | null = null; for (const d of POLICIES) { if (d.id === d0.id || (d.cardinal && govShare(n) < 0.67)) continue; for (const k of [-1, 1, 2]) { const from = n.policy[d.id], to = snap(d, from + k * d.step), b = balance(n, d, from, to); if (b < 0.1) continue; const v = policyValue(w, d, k); if (!o || v > o.v) o = { v, c: { policy: d.id, from, to } }; } } if (o && o.v > -0.6) best.c.push(o.c); }
   return best.c;
 }
 const popular = (n: Nation, ch: Bill['changes']): number => { let s = 0; for (const c of ch) { const d = POLICY.get(c.policy)!; for (const g of n.groups) s += g.size * (d.groups[g.id] ?? 0) * (norm(d.id, c.to) - norm(d.id, c.from)) * 3; } return s; };
@@ -120,7 +120,7 @@ export function stepBudget(w: World): void {
     if (n.nextBudget.adopted) { n.budget = { ...n.nextBudget, day: w.day }; n.nextBudget = null; }
     else { news(w, { topic: 'economy', w: 0.55, title: 'Nincs elfogadott költségvetés: átmeneti gazdálkodás kezdődött', body: 'A minisztériumok a tavalyi keretek időarányos részét használhatják fel.', tone: -0.4 }); addShock(w, 'confidence', -0.02, 5); n.budget.year = t.y; n.nextBudget = null;
       // túlzott hiánynál a törvényi adósságfék elfogadott büdzsé nélkül is arányos zárolást ír elő
-      const e = w.countries[n.id].eco; if (e.deficit > 0.06 && e.debt > 0.6) { const cut = clamp((e.deficit - 0.05) * 0.25, 0.002, 0.008) * 100, tot = sum(n.budget.spend); for (const k in n.budget.spend) n.budget.spend[k] = Math.max(Math.round(n.budget.spend[k] * (1 - cut / tot) * 100) / 100, 0.75 * (n.effect['base:' + k] ?? 0)); news(w, { topic: 'economy', w: 0.6, title: `Életbe lépett az adósságfék: ${pct(cut / 100)} zárolás`, body: `A hiány ${pct(e.deficit)}, az adósság a GDP ${pct(e.debt, 0)}-a. Költségvetés híján minden fejezet arányosan kevesebbet költhet.`, tone: -0.5 }); } }
+      const e = w.countries[n.id].eco; if (e.deficit > 0.06 && e.debt > 0.6) { const cut = clamp((e.deficit - 0.05) * 0.25, 0.002, 0.02) * 100, tot = sum(n.budget.spend); for (const k in n.budget.spend) n.budget.spend[k] = Math.max(Math.round(n.budget.spend[k] * (1 - cut / tot) * 100) / 100, 0.75 * (n.effect['base:' + k] ?? 0)); news(w, { topic: 'economy', w: 0.6, title: `Életbe lépett az adósságfék: ${pct(cut / 100)} zárolás`, body: `A hiány ${pct(e.deficit)}, az adósság a GDP ${pct(e.debt, 0)}-a. Költségvetés híján minden fejezet arányosan kevesebbet költhet.`, tone: -0.5 }); } }
   }
 }
 function topLine(n: Nation, b: Budget, s: number): string { const k = Object.keys(b.spend).sort((x, y) => s * (b.spend[y] - n.budget.spend[y] - (b.spend[x] - n.budget.spend[x])))[0]; return BUDGET_LINES[k].name.toLowerCase(); }
