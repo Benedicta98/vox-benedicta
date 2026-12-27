@@ -13,7 +13,7 @@
     "check": "tsc --noEmit",
     "test": "node --test --test-reporter=spec \"tests/*.test.ts\"",
     "soak": "node tools/soak.ts",
-    "data": "node tools/data/geo.mjs && node tools/data/countries.mjs"
+    "data": "node tools/data/geo.mjs && node tools/data/countries.mjs && node tools/data/worldbank.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/archivo": "^6.0.1",
