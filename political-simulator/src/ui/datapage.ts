@@ -8,6 +8,9 @@ import { COUNTRY_META, GEO } from '../world/data.ts';
 import { type DataPackage, diff, fetchWorldBank, validate, versionOf } from '../data/packages.ts';
 import { copyText } from './saves.ts';
 import { t } from '../i18n/ui.ts';
+import { KNOWN } from '../world/known.ts';
+import { ROW } from '../world/data.ts';
+import { fmtDate, parseDay } from '../core/calendar.ts';
 const link = (title: string, url: string): V => h('a', { href: url, target: '_blank', rel: 'noopener' }, title);
 export function dataPage(a: App): V[] {
   const src = new Map(SOURCES.map((s) => [s.id, s])), pend = a.v<DataPackage | null>('dp.new', null), d = pend ? diff(pend) : [], all = a.v('dp.all', false);
@@ -19,6 +22,7 @@ export function dataPage(a: App): V[] {
       a.packs.length ? h('div', { class: 'list' }, a.packs.map((p) => h('div', { key: p.pkg.id, class: 'li' }, h('span', { class: 'm' }, h('b', null, p.pkg.title), h('small', null, `${p.pkg.patches.length} érték · ${p.active ? 'érvényben' : 'visszavonva'}`)), btn(p.active ? 'Visszavonás' : 'Visszakapcsolás', () => a.setPacks(a.packs.map((q) => (q === p ? { ...q, active: !q.active } : q))), { small: true }), btn('Kód', () => { void copyText(JSON.stringify(p.pkg)).then((ok) => a.toast(ok ? 'A csomag a vágólapon van.' : 'A vágólap nem elérhető.', ok)); }, { small: true, kind: 'quiet' })))) : null),
     sec('Magyarország: dokumentált tények', h('div', { class: 'list' }, HU_FACTS.map((f, i) => { const s = src.get(f.src); return h('div', { key: i, class: 'nw' }, h('b', null, f.title), h('small', null, f.date, ' · ', s ? link(s.title, s.url) : f.src)); }))),
     sec('Források', h('div', { class: 'list' }, SOURCES.map((s) => h('div', { key: s.id, class: 'nw' }, link(s.title, s.url), h('small', null, `lekérdezve: ${s.date}`))), h('div', { class: 'nw' }, link(COUNTRY_META.source, COUNTRY_META.url), h('small', null, `országadatok, kiadás: ${COUNTRY_META.retrieved}`)), h('div', { class: 'nw' }, link('Natural Earth', 'https://www.naturalearthdata.com/'), h('small', null, GEO.source)))),
-    sec('Mi becslés', note('A választókerületi határok sematikus rajzok, a kerületi erőviszonyok az országos listás eredményből becsült területi mintázatok. A vármegyei gazdasági mutatók, a 2018-as és 2022-es makroadatok kerekítések. A szereplők, a hangjuk és az arcuk kitalált. Ami a kezdőnap után történik, szimuláció.')),
+    sec('Más országok: friss választási eredmények', note('Ahol nincs friss sor, a World Factbook adata érvényes. A mandátumok dokumentáltak, a tartományi megoszlás becslés.'), h('div', { class: 'list' }, Object.entries(KNOWN).filter(([, k]) => k.date).sort((x, y) => (y[1].date! < x[1].date! ? -1 : 1)).map(([id, k]) => h('div', { key: id, class: 'nw' }, h('b', null, `${ROW.get(id)?.hu ?? id}: ${k.rows.slice(0, 3).map((r) => `${r[1]} ${r[2]}`).join(', ')}`), h('small', null, `${fmtDate(parseDay(k.date!))} · `, k.url ? link(k.src, k.url) : k.src))))),
+    sec('Mi becslés', note('A választókerületi határok sematikus rajzok, a kerületi erőviszonyok az országos listás eredményből becsült területi mintázatok. Külföldön a körzetek, a pártok területi ereje és a kiemelten nem forrásolt kormányösszetételek levezetett értékek. A vármegyei gazdasági mutatók, a 2018-as és 2022-es makroadatok kerekítések. A szereplők, a hangjuk és az arcuk kitalált. Ami a kezdőnap után történik, szimuláció.')),
   ];
 }

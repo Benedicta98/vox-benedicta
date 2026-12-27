@@ -39,7 +39,7 @@ export const KNOWN: Record<string, KnownChamber> = {
 export const GOVERNING: Record<string, RegExp> = {
   AUT: /^(ÖVP|SPÖ|NEOS)$/, BEL: /^(N-VA|MR|Vooruit|CD&V)$|ENGAG/, HRV: /^(HDZ|DP)$/, CZE: /^(ANO|SPD|AUTO)$/, EST: /^(Reformpárt|Eesti 200)$/, FIN: /^(KOK|PS)$/, FRA: /^(Ensemble|LR)$/, DEU: /^(CDU|CSU|SPD)$/, GRC: /^ND$/, IRL: /^(Fianna Fáil|Fine Gael)$/,
   ITA: /^FdI/, LTU: /^(LSDP|PPNA|LVŽS)$/, LUX: /^(CSV|PD\/DP)$/, MLT: /^LP$/, NLD: /^(D66|VVD|CDA)$/, POL: /^(KO|Harmadik Út|Nowa Lewica)$/, PRT: /PPD|CDS/, ROU: /^PSD$/, SVK: /^(Smer-SD|Hlas|SNS)$/, ESP: /^(PSOE|SUMAR)$/, NOR: /^Munkáspárt$/, CHE: /^(SVP|SP|Közép|FDP)/, UKR: /^A Nép/, MDA: /^PAS$/, ALB: /^PS$/,
-  GBR: /^Munkáspárt$/, CAN: /^Liberálisok$/, AUS: /^Munkáspárt$/, IND: /^(BJP|TDP|JD\(U\))$/, USA: /^Republikánusok$/, KOR: /^Demokrata Párt$/, JPN: /^(LDP|Ishin)$/, ARG: /^LLA$/, BRA: /^PT/, MEX: /^(MORENA|PVEM|PT)$/, TUR: /^(Ak Party|MHP)$/, ZAF: /^(ANC|DA|IFP|PA|VF\+)$/, IDN: /^(Gerindra|Golkar|PKB|PAN|PD|PKS|NasDem)$/, PAK: /^(PML-N|PPPP|MQMP)$/,
+  GBR: /^Munkáspárt$/, CAN: /^Liberálisok$/, AUS: /^Munkáspárt$/, IND: /^(BJP|TDP|JD\(U\))$/, USA: /^Republikánusok$/, KOR: /^Demokrata Párt$/, JPN: /^(LDP|Ishin)$/, ARG: /^LLA$/, BRA: /^PT/, MEX: /^(MORENA|PVEM|PT)$/, TUR: /^(AKP|MHP)$/, ZAF: /^(ANC|DA|IFP|PA|VF\+)$/, IDN: /^(Gerindra|Golkar|PKB|PAN|PD|PKS|NasDem)$/, PAK: /^(PML-N|PPPP|MQMP)$/,
   SVN: /^(SDS|NSi–SLS–Fokus|Demokrati)$/, SWE: /^(Moderátok|KD|Liberálisok|Centrumpárt)$/, DNK: /^(Szociáldemokraták|SF|M|RV)$/, BGR: /^Progresszív/, SRB: /^Diáklista$/, LVA: /^(AS|NA)$/, ISR: /^(Likud|UTJ|Otzma|Shas|RZ)$/, NZL: /^(Nemzeti Párt|ACT|NZ First)$/, RUS: /^Egységes/, THA: /^Bhumjaithai$/, ISL: /^(SDA|LRP)$|People/, MKD: /VMRO|VLEN|ZNAM/,
 };
 /** Területi pártok: csak a megadott tartományokban indulnak, ezért ott erősek, máshol nincs jelöltjük. */
@@ -54,4 +54,6 @@ export const HU_SHORT: Record<string, [RegExp, string][]> = {
   BEL: [[/Belang/, 'VB'], [/ENGAG/, 'Les Engagés'], [/Workers/, 'PTB–PVDA']], CZE: [[/Pirate/, 'Kalózok']], ISL: [[/Liberal Reform/, 'Viðreisn'], [/People/, 'People’s Party'], [/^Center/, 'Középpárt']], PRT: [[/PPD/, 'AD']], NLD: [[/Green Left/, 'GL–PvdA']], MKD: [[/Your Mac/, 'VMRO–DPMNE'], [/European Front/, 'Európai Front'], [/European Future/, 'Európai Jövő']], SVK: [[/OĽaNO/, 'Szlovákia Mozgalom']],
 };
 /** Hivatalban lévő államfő megbízatásának vége, ahol eltér a parlamenti ciklustól. */
-export const HEAD_UNTIL: Record<string, string> = { USA: '2029-01-20', FRA: '2027-05-13' };
+export const HEAD_UNTIL: Record<string, string> = { USA: '2029-01-20', BRA: '2031-01-05', KOR: '2030-06-03', MEX: '2030-09-30', ARG: '2027-12-10', FRA: '2027-05-13' };
+/** Hivatalba lépés napja, ahol a kormány nem a legutóbbi parlamenti választással alakult. */
+export const GOV_SINCE: Record<string, string> = { USA: '2025-01-20', BRA: '2023-01-01', ARG: '2023-12-10', MEX: '2024-10-01', KOR: '2025-06-04' };

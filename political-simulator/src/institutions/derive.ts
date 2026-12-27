@@ -15,6 +15,9 @@ const RULES: Record<string, Rule> = {
   ZAF: ['pr', 0, 'droop'], RUS: ['parallel', 0.05, 'hare', 225], IDN: ['pr_regional', 0.04, 'saintelague'], EST: ['pr', 0.05, 'dhondt'], LVA: ['pr', 0.05, 'saintelague'], LTU: ['parallel', 0.05, 'hare', 71], ISL: ['pr', 0.05, 'dhondt'], CHE: ['pr_regional', 0, 'droop'],
 };
 
+/** A törvényhozás (alsóház) magyar neve: ahol van meghonosodott név, azt használja, különben a típusnév fordítását. */
+const HOUSE: Record<string, string> = { DEU: 'Bundestag', AUT: 'Nemzeti Tanács', CHE: 'Nemzeti Tanács', SVK: 'Nemzeti Tanács', POL: 'Szejm', RUS: 'Állami Duma', DNK: 'Folketing', SWE: 'Riksdag', NOR: 'Storting', ISL: 'Althing', ISR: 'Kneszet', IND: 'Lok Szabha', IRL: 'Dáil', GBR: 'Alsóház', CAN: 'Alsóház', FRA: 'Nemzetgyűlés', KOR: 'Nemzetgyűlés', VNM: 'Nemzetgyűlés', BGR: 'Nemzetgyűlés', SRB: 'Nemzetgyűlés', SVN: 'Nemzetgyűlés', NLD: 'Második Kamara', UKR: 'Legfelsőbb Rada', TUR: 'Nagy Nemzetgyűlés', HRV: 'Szábor', LVA: 'Saeima', LTU: 'Szejmasz', EST: 'Riigikogu', PRT: 'Köztársasági Gyűlés', CHN: 'Országos Népi Gyűlés', PRK: 'Legfelsőbb Népi Gyűlés', CUB: 'Nemzetgyűlés', IRN: 'Medzslisz' };
+export const houseName = (id: string, en: string): string => HOUSE[id] ?? (/National Assembly|National People|Assembly of People/.test(en) ? 'Nemzetgyűlés' : /National Council/.test(en) ? 'Nemzeti Tanács' : /Shura/.test(en) ? 'Súra Tanács' : /Legislative Assembly/.test(en) ? 'Törvényhozó Gyűlés' : /Representatives|Deputies|House of|Legislative Chamber|Delegates/.test(en) ? 'Képviselőház' : 'Parlament');
 /** államfői megbízatás hónapban, ahol nem öt év */
 const HEAD_TERM: Record<string, number> = { USA: 48, BRA: 48, ARG: 48, CHL: 48, COL: 48, NGA: 48, GHA: 48, HND: 48, GTM: 48, ECU: 48, CRI: 48, DOM: 48, TWN: 48, MEX: 72, PHL: 72, FIN: 72, AUT: 72, VEN: 72, LBN: 72, RUS: 72, EGY: 72, IRL: 84, ITA: 84, ISR: 84, KAZ: 84, ISL: 48, IRN: 48, ROU: 60, LVA: 48 };
 export function deriveInstitutions(r: CountryRow): InstitutionSpec {
@@ -34,7 +37,7 @@ export function deriveInstitutions(r: CountryRow): InstitutionSpec {
   const crown = sys === 'monarchy' || sys === 'absolute';
   return {
     version: '2026.12', source: RULES[r.id] ? 'választási törvény alapszabályai + World Factbook' : 'World Factbook „electoral system” mező (levezetett)', system: sys, federal: !!r.federal,
-    lower: { name: r.lower?.name || 'Parlament', seats, termMonths: term, elected },
+    lower: { name: houseName(r.id, r.lower?.name ?? ''), seats, termMonths: term, elected },
     upper: r.upper ? { name: r.upper.name || 'Felsőház', seats: r.upper.seats ?? 50, termMonths: (r.upper.term ?? 6) * 12, elected: /elected/.test(r.upper.how ?? '') } : null,
     electoral: { kind: rule[0], threshold: rule[1], formula: rule[2], smcSeats: smc, listSeats: seats - smc, winnerCompensation: false },
     head: { title: crown ? 'uralkodó' : 'elnök', by: crown ? 'hereditary' : presidential ? 'people' : 'parliament', termMonths: crown ? 1200 : HEAD_TERM[r.id] ?? 60, veto: sys === 'presidential' ? 'strong' : crown ? 'none' : 'suspensive' },

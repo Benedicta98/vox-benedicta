@@ -5,7 +5,7 @@ import { HU_FACTS, HU_INST, HU_REGIONS, SOURCES, type PartySeed, type Scenario }
 import oevkJson from '../../data/hu/oevk.json' with { type: 'json' };
 import { regionArea, regionCenter, regionContains, regionsOf } from '../geo/topology.ts';
 import { REG_NAME, REG_POP, REG_SEATS } from './regpop.ts';
-import { HEAD_UNTIL, HOME, KNOWN } from './known.ts';
+import { GOV_SINCE, HEAD_UNTIL, HOME, KNOWN } from './known.ts';
 import { runoff } from '../politics/runoff.ts';
 import { BUDGET_LINES, POLICIES, type PostId } from '../gov/policies.ts';
 import { BASE_SALIENCE, BASE_TURNOUT, GROUP_IDS, ISSUE_IDS, calibrate, groupWeights, performance, tally } from '../society/model.ts';
@@ -152,7 +152,10 @@ export function formInitialGovernment(n: Nation, r: Rng, parties: PartyId[], sin
   const main = n.parties.find((p) => p.id === parties[0])!, pm = n.actors[main.leader];
   pm.role = 'miniszterelnök'; pm.since = since;
   n.government = { no: 1, pm: pm.id, parties: [...parties], since, ministers: [], agreement: [], coherence: 0.75, caretaker: false, political: 60 };
-  appointAll(n, r, pool, year, since);
+  // a tárcák a kormánypártok mandátumai szerint oszlanak el (D'Hondt), a vezető párt választ először
+  const POSTS: PostId[] = ['finance', 'interior', 'foreign', 'economy', 'defence', 'health', 'justice', 'education', 'social', 'transport', 'environment', 'agriculture', 'culture'];
+  const got: Record<string, number> = {}, seats = (id: string): number => n.mps.filter((m) => m.party === id).length || (n.support[id] ?? 0.01) * 100;
+  appointAll(n, r, pool, year, since, POSTS.map((post) => { const p = parties.reduce((a, b) => (seats(b) / ((got[b] ?? 0) + 1) > seats(a) / ((got[a] ?? 0) + 1) ? b : a)); got[p] = (got[p] ?? 0) + 1; return { post, party: p }; }));
 }
 /** Üres tárcák feltöltése: a kormánypártok legjobb szakpolitikusai, hiány esetén független szakember. */
 export function appointAll(n: Nation, r: Rng, pool: string, year: number, day: number, posts?: { post: PostId; party: PartyId }[]): void {
@@ -218,6 +221,7 @@ export function buildGenericNation(c: Country, r: Rng, startDay: number): Nation
   seatMps(n, r, pool, Object.fromEntries(seeds.map((p) => [p.id, p.seats])), winners);
   n.elections.push({ id: 'e0', day: c.lastElection, country: c.id, kind: 'parliament', simulated: false, turnout: 0.64, list: {}, seats: Object.fromEntries(seeds.map((p) => [p.id, p.seats])), winners: {}, names: Object.fromEntries(seeds.map((p) => [p.id, [p.short, p.color]])), source: KNOWN[c.id]?.src ?? 'CIA World Factbook', valid: 0, note: KNOWN[c.id]?.rows.some((p) => p[3]) ? 'A mandátumok és a nagyobb pártok szavazatarányai dokumentáltak, a körzeti eloszlás becslés.' : 'A mandátumok dokumentáltak, a szavazatarány a mandátumokból becsült.' });
   const govs = c.parties.filter((p) => p.inGov).sort((a, b) => b.seats - a.seats).map((p) => p.id);
+  if (GOV_SINCE[c.id]) c.govSince = parseDay(GOV_SINCE[c.id]);
   formInitialGovernment(n, r, govs.length ? govs : [seeds[0].id], c.govSince, pool, year);
   // elnöki rendszerben az államfő vezeti a kormányt; a mandátuma a következő (nem félidős) választásig tart
   const pres = c.inst.system === 'presidential', head = pres ? null : createActor(n, r, pool, 'institution', c.inst.head.title, null, year, { fame: 0.7 });
