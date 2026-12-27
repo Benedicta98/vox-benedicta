@@ -5,7 +5,7 @@ import { HU_FACTS, HU_INST, HU_REGIONS, SOURCES, type PartySeed, type Scenario }
 import oevkJson from '../../data/hu/oevk.json' with { type: 'json' };
 import { regionArea, regionCenter, regionContains, regionsOf } from '../geo/topology.ts';
 import { REG_NAME, REG_POP, REG_SEATS } from './regpop.ts';
-import { HOME, KNOWN } from './known.ts';
+import { HEAD_UNTIL, HOME, KNOWN } from './known.ts';
 import { runoff } from '../politics/runoff.ts';
 import { BUDGET_LINES, POLICIES, type PostId } from '../gov/policies.ts';
 import { BASE_SALIENCE, BASE_TURNOUT, GROUP_IDS, ISSUE_IDS, calibrate, groupWeights, performance, tally } from '../society/model.ts';
@@ -219,8 +219,9 @@ export function buildGenericNation(c: Country, r: Rng, startDay: number): Nation
   n.elections.push({ id: 'e0', day: c.lastElection, country: c.id, kind: 'parliament', simulated: false, turnout: 0.64, list: {}, seats: Object.fromEntries(seeds.map((p) => [p.id, p.seats])), winners: {}, names: Object.fromEntries(seeds.map((p) => [p.id, [p.short, p.color]])), source: KNOWN[c.id]?.src ?? 'CIA World Factbook', valid: 0, note: KNOWN[c.id]?.rows.some((p) => p[3]) ? 'A mandátumok és a nagyobb pártok szavazatarányai dokumentáltak, a körzeti eloszlás becslés.' : 'A mandátumok dokumentáltak, a szavazatarány a mandátumokból becsült.' });
   const govs = c.parties.filter((p) => p.inGov).sort((a, b) => b.seats - a.seats).map((p) => p.id);
   formInitialGovernment(n, r, govs.length ? govs : [seeds[0].id], c.govSince, pool, year);
-  const head = createActor(n, r, pool, 'institution', c.inst.head.title, null, year, { fame: 0.7 });
-  n.president = { actor: head.id, since: c.govSince, until: startDay + Math.round(c.inst.head.termMonths * 30.4 * 0.6) };
+  // elnöki rendszerben az államfő vezeti a kormányt; a mandátuma a következő (nem félidős) választásig tart
+  const pres = c.inst.system === 'presidential', head = pres ? null : createActor(n, r, pool, 'institution', c.inst.head.title, null, year, { fame: 0.7 });
+  n.president = { actor: head?.id ?? n.government!.pm, since: c.govSince, until: HEAD_UNTIL[c.id] ? parseDay(HEAD_UNTIL[c.id]) : pres ? c.nextElection + 45 : startDay + Math.round(c.inst.head.termMonths * 30.4 * 0.6) };
   n.facts = [{ day: c.lastElection, title: `Legutóbbi választás: ${c.parties.slice(0, 4).map((p) => `${p.short} ${p.seats}`).join(', ')}.`, source: KNOWN[c.id]?.src ?? 'CIA World Factbook', url: KNOWN[c.id]?.url ?? 'https://github.com/factbook/factbook.json' }];
   void pcOf;
   return n;

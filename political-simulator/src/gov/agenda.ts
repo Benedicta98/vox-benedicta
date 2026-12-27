@@ -118,7 +118,9 @@ export function stepBudget(w: World): void {
   if (t.m === 11 && t.d === 12 && n.nextBudget && !n.nextBudget.adopted && n.government && !n.government.caretaker) { n.nextBudget.deficitPlan = plannedDeficit(w, n.nextBudget); createBill(w, { by: n.government.parties[0], actor: n.government.ministers.find((m) => m.post === 'finance')?.actor, title: `${n.nextBudget.year}. évi központi költségvetés`, special: 'budget', payload: { budget: n.nextBudget }, rule: 'present' }); }
   if (t.m === 1 && t.d === 1 && n.nextBudget) {
     if (n.nextBudget.adopted) { n.budget = { ...n.nextBudget, day: w.day }; n.nextBudget = null; }
-    else { news(w, { topic: 'economy', w: 0.55, title: 'Nincs elfogadott költségvetés: átmeneti gazdálkodás kezdődött', body: 'A minisztériumok a tavalyi keretek időarányos részét használhatják fel.', tone: -0.4 }); addShock(w, 'confidence', -0.02, 5); n.budget.year = t.y; n.nextBudget = null; }
+    else { news(w, { topic: 'economy', w: 0.55, title: 'Nincs elfogadott költségvetés: átmeneti gazdálkodás kezdődött', body: 'A minisztériumok a tavalyi keretek időarányos részét használhatják fel.', tone: -0.4 }); addShock(w, 'confidence', -0.02, 5); n.budget.year = t.y; n.nextBudget = null;
+      // túlzott hiánynál a törvényi adósságfék elfogadott büdzsé nélkül is arányos zárolást ír elő
+      const e = w.countries[n.id].eco; if (e.deficit > 0.06 && e.debt > 0.6) { const cut = clamp((e.deficit - 0.05) * 0.25, 0.002, 0.008) * 100, tot = sum(n.budget.spend); for (const k in n.budget.spend) n.budget.spend[k] = Math.max(Math.round(n.budget.spend[k] * (1 - cut / tot) * 100) / 100, 0.75 * (n.effect['base:' + k] ?? 0)); news(w, { topic: 'economy', w: 0.6, title: `Életbe lépett az adósságfék: ${pct(cut / 100)} zárolás`, body: `A hiány ${pct(e.deficit)}, az adósság a GDP ${pct(e.debt, 0)}-a. Költségvetés híján minden fejezet arányosan kevesebbet költhet.`, tone: -0.5 }); } }
   }
 }
 function topLine(n: Nation, b: Budget, s: number): string { const k = Object.keys(b.spend).sort((x, y) => s * (b.spend[y] - n.budget.spend[y] - (b.spend[x] - n.budget.spend[x])))[0]; return BUDGET_LINES[k].name.toLowerCase(); }

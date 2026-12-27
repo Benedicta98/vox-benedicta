@@ -1,3 +1,5 @@
+/** A kockázati felár szorzója a tartalékvalutát kibocsátó országoknál (becslés). */
+const RESERVE: Record<string, number> = { USA: 0.3, JPN: 0.25, CHE: 0.4, GBR: 0.55, DEU: 0.5, CAN: 0.6, AUS: 0.6 };
 /**
  * Havi léptetésű makromodell. Ugyanazok az egyenletek futnak minden országban; a politika a
  * `Fiscal` bemeneten és az `eco` szerkezeti változóin (emberi tőke, infrastruktúra, bizalom…) hat.
@@ -65,7 +67,8 @@ export function stepEconomy(c: Country, f: Fiscal, env: Environment, noise: { d:
   const miss = Math.abs(e.infl - e.target);
   e.cred = clamp(approach(e.cred, clamp(1.02 - 5.5 * Math.max(0, miss - 0.012), 0.12, 0.96), 4.5, dt), 0.1, 0.97);
   const tol = (c.lever.tol ??= Math.max(0.62, e.debt * 0.97)); // a piac által megszokott adósságszint
-  e.premium = clamp(0.045 * Math.max(0, e.debt - tol) * (env.emu ? 0.35 : 1) + 0.16 * Math.max(0, e.deficit - 0.035) + 0.022 * env.instability + 0.030 * Math.max(0, 0.5 - e.cred) + S('premium'), 0, 0.16);
+  const deep = RESERVE[c.id] ?? 1; // tartalékvaluta és mély állampapírpiac: a befektetők ugyanazt a pályát kisebb felárral finanszírozzák
+  e.premium = clamp(deep * (0.045 * Math.max(0, e.debt - tol) * (env.emu ? 0.35 : 1) + 0.16 * Math.max(0, e.deficit - 0.035) + 0.022 * env.instability + 0.030 * Math.max(0, 0.5 - e.cred)) + S('premium') * Math.sqrt(deep), 0, 0.16);
   const taylor = env.emu ? env.emu.rate : e.neutral + e.infl + 0.5 * (e.infl - e.target) + 0.45 * gap + 0.35 * e.premium;
   e.rate = clamp(approach(e.rate, taylor, env.emu ? 0.15 : 0.45, dt), -0.005, 1.2);
 

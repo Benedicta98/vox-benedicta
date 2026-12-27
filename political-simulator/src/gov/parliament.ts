@@ -36,7 +36,11 @@ export function partyLine(w: World, b: Bill, p: PartyId): number {
   if (b.special === 'president') return ((b.payload?.nominee as string) && p === b.by) ? 1 : inGov(n, p) === inGov(n, b.by) ? 0.8 : -0.5 + (deals[p] ?? 0);
   let s = 1.1 * pledgeFit(P, b.changes) + 1.5 * fit(n, p, b.changes) + (deals[p] ?? 0);
   if (b.special === 'constitution') s += inGov(n, p) ? 1 : -1.1;
-  if (b.special === 'budget') s += g && inGov(n, p) ? 1.6 : -1.3;
+  if (b.special === 'budget') {
+    // kisebbségi kormánynál vagy elnöki rendszerben a büdzséről alkudni kell: a növekvő adósságteher és a leállás kockázata engedményre készteti az ellenzéket
+    const own = (g?.parties ?? []).reduce((a, q) => a + seatsOf(n, q), 0), short = own * 2 <= n.mps.length, eco = w.countries[n.id].eco, pres = w.countries[n.id].inst.noConfidence === 'none';
+    s += g && inGov(n, p) ? 1.6 : !short ? -1.3 : (pres ? 0.1 : -0.5) + 0.8 * ((L?.traits.pragmatism ?? 0.5) - 0.4) + 6 * Math.max(0, eco.deficit - 0.05) + 0.4 * (n.effect.noBudget ?? 0) + (P.relations[main ?? ''] ?? 0) / 70;
+  }
   else if (inGov(n, b.by)) s += inGov(n, p) ? 1.0 * (0.4 + (g?.coherence ?? 0.6)) + (p === main ? 0.7 : 0.1) : -0.55 - 0.4 * (L ? L.traits.temper - 0.5 : 0) + 0.7 * ((L?.traits.pragmatism ?? 0.5) - 0.5) + (P.relations[main ?? ''] ?? 0) / 90;
   else s += p === b.by ? 1.6 : inGov(n, p) ? -0.9 : 0.35 + (P.relations[b.by] ?? 0) / 80;
   for (const a of g?.agreement ?? []) if (inGov(n, p) && a.party === p) for (const c of b.changes) if (c.policy === a.policy) s += Math.sign((a.target - c.from) * (c.to - c.from)) * 1.2;

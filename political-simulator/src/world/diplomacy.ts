@@ -5,7 +5,7 @@ import { COUNTRIES, ROW, type CountryRow } from './data.ts';
 import { distKm } from './build.ts';
 import { stepDemography, stepEconomy, autoFiscal, type Environment } from '../economy/model.ts';
 import { clamp, dexp, dlog, dpow } from '../core/dmath.ts';
-import { news, relKey, rngOf, addShock } from '../game/context.ts';
+import { news, relKey, rngOf, addShock, shiftSupport } from '../game/context.ts';
 import { largestRemainder } from '../institutions/electoral.ts';
 import { makeName, poolOf } from '../actors/names.ts';
 import { nationFiscal, stepPolicies, channel } from '../gov/effects.ts';
@@ -45,13 +45,12 @@ export function stepWorld(w: World): void {
     let wg = 0, tw = 0; for (const [p, s] of c.partners) if (gaps[p] !== undefined) { wg += gaps[p] * s; tw += s; } wg = tw ? wg / tw : 0;
     const env: Environment = { worldGap: 0.75 * wg + G.cycle, energy: G.energy, frontier, techWave: G.tech * (0.35 + 0.65 * c.eco.tech), instability: clamp(0.45 - c.stability, 0, 0.45) * 0.9 + (w.wars.some((x) => x.a === c.id || x.b === c.id) ? 0.35 : 0), emu: c.orgs.includes('EMU') ? emu : undefined };
     const noise = { d: r.n(0, 0.0018), s: r.n(0, 0.0014 + 0.04 * Math.max(0, c.eco.infl - 0.03) * 0.3), fx: r.n(0, c.orgs.includes('EMU') ? 0.012 : 0.016 + 0.05 * Math.max(0, 0.5 - c.eco.cred)) };
-    if (c.id === w.focus) { stepPolicies(w.nation, dt); w.nation.effect.worldTech += 0.5 * G.tech * dt; stepEconomy(c, nationFiscal(c, w.nation), env, noise); }
+    if (c.id === w.focus) { stepPolicies(w.nation, dt); w.nation.effect.worldTech += 0.5 * G.tech * dt; stepEconomy(c, nationFiscal(c, w.nation), env, noise); if (debtCrisis(w, c, r, 0.07)) { const n = w.nation, e = c.eco; n.satisfaction -= 4; for (const g of n.groups) g.sat = clamp(g.sat - 7, 2, 98); if (n.government) n.government.coherence = clamp(n.government.coherence - 0.25, 0.05, 1); for (const q of n.government?.parties ?? []) shiftSupport(n, q, -0.22); const tot = Object.values(n.budget.spend).reduce((a, b) => a + b, 0), cut = clamp((e.deficit - 0.02) * 60, 0.5, 3.5); for (const k in n.budget.spend) n.budget.spend[k] = Math.max(0.6 * (n.effect['base:' + k] ?? 0), Math.round(n.budget.spend[k] * (1 - cut / tot) * 100) / 100); news(w, { topic: 'economy', w: 1, title: 'Államadósság-válság: átütemezés és hitelprogram', body: `A kamatkiadás elérte a GDP ${pct(e.interest / 0.7 / 0.55)}-át. A hitelezők a követelések közel felét leírják, cserébe a program ${num(cut, 1)} pontos azonnali kiigazítást ír elő.`, tone: -0.9 }); } }
     else {
       const e = c.eco; stepEconomy(c, autoFiscal(c), env, noise);
       // intézményi és emberi tőke lassú változása a jövedelemmel
       const rich = clamp(dlog((e.real / c.demo.pop) / 1.2) / dlog(75 / 1.2), 0, 1); e.human += (clamp(0.12 + 0.68 * rich, 0.05, 0.95) - e.human) * dt / 22; e.health += (clamp((c.demo.life - 50) / 36, 0.05, 0.97) - e.health) * dt / 6; e.infra += (clamp(0.15 + 0.7 * rich, 0.05, 0.95) - e.infra) * dt / 18; e.tech += (clamp(0.05 + 0.8 * rich * rich + 6 * G.tech, 0.03, 0.95) - e.tech) * dt / 15; e.energy.clean = clamp(e.energy.clean + 0.006 * (0.5 + e.tech) * dt * (1 - e.energy.clean) * 2, 0, 0.98); e.trust = clamp(e.trust + (0.18 + 0.52 * rich + 0.03 * c.policyStance.reform - e.trust) * dt / 25, 0.05, 0.95);
-      const int0 = (c.lever.int0 ??= e.interest); if ((e.interest > Math.max(0.14, 1.7 * int0) || e.debt > 2.4 * (c.lever.tol ?? 1)) && r.f() < 0.04) { // átütemezés: a hitelezők veszteséget viselnek
-        e.debt *= 0.55; e.costOfDebt *= 0.7; addShock(w, 'confidence', -0.16, 10, c.id); addShock(w, 'demand', -0.012, 9, c.id); c.satisfaction = clamp(c.satisfaction - 8, 5, 90); c.lever.tol = Math.max(0.5, e.debt); news(w, { topic: 'world', w: weightOf(w, c.id) + 0.08, title: say(w.nation, r, [`Államcsőd ${inCountry(NM(c.id))}`, `Átütemezi az adósságát: ${NM(c.id)}`]), body: `A kamatkiadás elérte a GDP ${pct(e.interest, 0)}-át. A hitelezők a követeléseik közel felét elengedik.`, country: c.id, tone: -0.7 });
+      if (debtCrisis(w, c, r, 0.04)) { c.satisfaction = clamp(c.satisfaction - 8, 5, 90); news(w, { topic: 'world', w: weightOf(w, c.id) + 0.08, title: say(w.nation, r, [`Államcsőd ${inCountry(NM(c.id))}`, `Átütemezi az adósságát: ${NM(c.id)}`]), body: `A kamatkiadás elérte a GDP ${pct(e.interest, 0)}-át. A hitelezők a követeléseik közel felét elengedik.`, country: c.id, tone: -0.7 });
       }
       c.satisfaction = clamp(c.satisfaction + (clamp(49 + 300 * (e.growth - 0.019) - 130 * Math.max(0, e.infl - e.target - 0.012) - 120 * (e.unemp - e.nairu) - 9 * clamp((w.day - c.govSince) / 2200, 0, 1), 8, 82) - c.satisfaction) * 0.07 + r.n(0, 0.7), 5, 90);
     }
@@ -78,6 +77,11 @@ function conflicts(w: World, r: Rng): void {
   }
   w.wars = w.wars.filter((x) => x.intensity > 0);
   for (let i = 0; i < 40; i++) { const a = r.pick(l).id, b = r.pick(neighbours(a)); const A = w.countries[a], B = w.countries[b]; if (!A || !B || a === w.focus || b === w.focus) continue; if (A.orgs.includes('NATO') && B.orgs.includes('NATO') || A.orgs.includes('EU') && B.orgs.includes('EU')) continue; const R = relation(w, a, b); if (R > -38 || w.wars.some((x) => [x.a, x.b].includes(a) || [x.a, x.b].includes(b)) || w.wars.length > 5) continue; if (r.f() < 0.010 * (-R / 60) * (1.3 - Math.min(A.stability, B.stability)) * (0.5 + w.global.tension)) { w.wars.push({ a, b, since: w.day, intensity: r.range(0.3, 0.9) }); w.global.tension = clamp(w.global.tension + 0.12, 0, 1); w.global.energy += 0.06; news(w, { topic: 'world', w: Math.max(0.55, weightOf(w, a), weightOf(w, b)), title: say(w.nation, r, [`Fegyveres konfliktus tört ki: ${NM(a)} és ${NM(b)}`, `Harcok ${NM(a)} és ${NM(b)} határán`]), body: `A két ország viszonya hónapok óta romlott. A nemzetközi szervezetek azonnali tűzszünetet követelnek.`, country: a, tone: -0.9 }); } }
+}
+/** Átütemezés: ha a kamatteher vagy az adósság elszabadul, a hitelezők veszteséget viselnek. */
+function debtCrisis(w: World, c: Country, r: Rng, p: number): boolean {
+  const e = c.eco, int0 = (c.lever.int0 ??= e.interest); if (!(e.interest > Math.max(0.14, 1.7 * int0) || e.debt > 2.4 * (c.lever.tol ?? 1)) || r.f() >= p) return false;
+  e.debt *= 0.55; e.costOfDebt *= 0.7; e.interest = e.costOfDebt * e.debt; addShock(w, 'confidence', -0.16, 10, c.id); addShock(w, 'demand', -0.012, 9, c.id); c.lever.tol = Math.max(0.5, e.debt); return true;
 }
 /** Külföldi választások, kormányváltások, zavargások. */
 function foreignPolitics(w: World, r: Rng): void {

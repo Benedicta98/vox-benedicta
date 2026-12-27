@@ -1,4 +1,5 @@
 /** Szálfajták. A gyakoriságok évi várható értékek; a kiváltó feltételek a szimuláció valódi állapotváltozói. */
+import { HOME } from '../world/known.ts';
 import type { Actor, Effect, IssueId, Option, Trait, World } from '../world/types.ts';
 import { appr, capital, cost, foreign, issue, mem, pty, rel, resign, shock, support, thread } from './apply.ts';
 import { ask, gov, inst, mainParty, opposition, pickActor, pickRegion, press, region, season, startThread, tell, type Ctx, type Kind } from './threads.ts';
@@ -406,7 +407,9 @@ export const KINDS: Record<string, Kind> = {
   },
 };
 
-function small(w: World) { const n = w.nation, th = n.electoral.threshold; return n.parties.filter((p) => p.active && !['EGYEB', 'NEMZ'].includes(p.id) && (n.support[p.id] ?? 0) < Math.max(0.05, th * 1.5) && (n.support[p.id] ?? 0) > 0.008).sort((a, b) => (n.support[b.id] ?? 0) - (n.support[a.id] ?? 0)); }
+/** adatforrásban összevont maradék (egyéb, függetlenek, nemzetiségek): nem szervezet, nem egyesülhet */
+const lumped = (name: string): boolean => /^(Other|Independent)/.test(name);
+function small(w: World) { const n = w.nation, th = n.electoral.threshold; return n.parties.filter((p) => p.active && !['EGYEB', 'NEMZ'].includes(p.id) && !lumped(p.name) && !HOME[n.id]?.[p.short] && (n.support[p.id] ?? 0) < Math.max(0.05, th * 1.5) && (n.support[p.id] ?? 0) > 0.008).sort((a, b) => (n.support[b.id] ?? 0) - (n.support[a.id] ?? 0)); }
 /** Pártok egyesülése: szavazótábor, képviselők és szereplők az első párthoz kerülnek. */
 export function mergeInto(w: World, keep: string, gone: string): void {
   const n = w.nation, a = party(n, keep)!, b = party(n, gone)!; const sa = n.support[keep] ?? 0.01, sb = n.support[gone] ?? 0.01, f = 0.72; // a tábor egy része elvész

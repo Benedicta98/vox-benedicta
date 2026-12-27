@@ -60,8 +60,8 @@ export function tally(n: Nation, parties: PartyId[], mode: 'list' | 'smc', extra
   const P = parties.length, cons: Float64Array[] = [], turnout = new Float64Array(n.cons.length);
   // csoport × párt kötődések előre
   const G = n.groups.map((g) => { const a = new Float64Array(P); for (let i = 0; i < P; i++) a[i] = g.aff[parties[i]] ?? 0; return a; });
-  const L = new Float64Array(P);
-  for (let i = 0; i < P; i++) { const pt = n.parties.find((x) => x.id === parties[i])!; const ld = n.actors[pt.leader]; L[i] = ld ? 0.0068 * (ld.approval - 50) + 0.22 * (pt.org - 0.5) + 0.12 * (pt.cohesion - 0.6) : 0; }
+  const L = new Float64Array(P), nearL = Math.sqrt(n.effect.loose ?? 1);
+  for (let i = 0; i < P; i++) { const pt = n.parties.find((x) => x.id === parties[i])!; const ld = n.actors[pt.leader]; L[i] = ld ? nearL * (0.0068 * (ld.approval - 50) + 0.22 * (pt.org - 0.5) + 0.12 * (pt.cohesion - 0.6)) : 0; }
   const nat = new Float64Array(P); let votes = 0, electors = 0;
   const u = new Float64Array(P), e = new Float64Array(P);
   for (let ci = 0; ci < n.cons.length; ci++) {
@@ -142,6 +142,8 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
     g.sat = approach(g.sat, goalSat, 0.28, dt); satN += g.sat * g.size; satW += g.size;
     const dis = (g.sat - 50) / 50;
     for (const p of live) {
+      // gyűjtősorok (egyéb, független, nemzetiségi): sok önálló szereplő, nem mozognak egy táborként
+      if (p.id === 'EGYEB' || p.id === 'NEMZ') { const a = g.aff[p.id] ?? 0; g.aff[p.id] = clamp(a * dexp(-0.62 * dt) + rng.n(0, 0.012) * Math.sqrt(weeks), -4, 4); continue; }
       let push: number;
       const share = n.support[p.id] ?? 0, broad = 0.55 * Math.max(0, share - wide); // a nagyon széles tábort nehéz egyben tartani
       if (gov.has(p.id)) push = 0.95 * dis - ruling - broad - (govShare > 1 && p.id !== n.government!.parties[0] ? 0.10 : 0);
@@ -160,6 +162,8 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
   // hosszú távú átrendeződés: a területi beágyazottság lassan a mindenkori országos átlag felé olvad
   const k = 1 - dexp(-dt / 26);
   for (const p of live) { let m = 0, e = 0; for (const x of n.cons) if ((x.base[p.id] ?? -6) > -9) { m += (x.base[p.id] ?? -6) * x.electors; e += x.electors; } if (!e) continue; m /= e; for (const x of n.cons) if ((x.base[p.id] ?? -6) > -9) x.base[p.id] = (x.base[p.id] ?? -6) + (m - (x.base[p.id] ?? -6)) * k; }
+  // két nagy tábor: a vesztes a középhez igazodik, a tartós fölény évek alatt elolvad
+  if (loose < 0.6) for (const p of live) { const s = n.support[p.id] ?? 0; if (s > 0.25 && Math.abs(s - 0.47) > 0.02) { const v = -0.4 * (s - 0.47) * dt; for (const x of n.cons) x.base[p.id] = (x.base[p.id] ?? -6) + v; } }
   // a kötődések közös része beépül az alapba, különben évtizedek alatt telítődne
   for (const i of ISSUE_IDS) n.media[i] = approach(n.media[i], 0.25, 0.12, dt);
   n.satisfaction = satN / satW;

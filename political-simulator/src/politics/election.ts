@@ -87,7 +87,12 @@ export function parliamentaryElection(w: World): ElectionRecord {
   aftermath(w, before, rec, r);
   // törvényjavaslatok a ciklussal megszűnnek
   for (const b of n.bills) if (!['law', 'rejected', 'withdrawn'].includes(b.stage)) { b.stage = 'withdrawn'; b.note = 'a ciklus vége'; }
-  if (spec.system === 'presidential') presidentialGov(w, r, rec); else startFormation(w);
+  if (spec.system !== 'presidential') startFormation(w);
+  else if (n.president.until - w.day < 270 || !n.government) presidentialGov(w, r, rec);
+  else { // félidős választás: az elnök marad, a törvényhozási erőviszony változik
+    const g = n.government, s = rec.seats[g.parties[0]] ?? 0; g.caretaker = false; g.coherence = clamp(g.coherence + (s * 2 > n.mps.length ? 0.06 : -0.06), 0.1, 1);
+    news(w, { topic: 'election', w: 0.86, title: s * 2 > n.mps.length ? 'Félidős választás: az elnök pártja többségben' : 'Félidős választás: ellenzéki többség az elnökkel szemben', body: `${actor(n, g.pm)?.name ?? 'Az elnök'} pártja ${s} helyet szerzett a ${n.mps.length} közül. ${s * 2 > n.mps.length ? 'A kormány a saját szavazataival is átviheti a javaslatait.' : 'A következő években minden törvényhez és a költségvetéshez is alku kell.'}`, actors: [g.pm], data: { election: rec.id } });
+  }
   return rec;
 }
 const roundShares = (v: Record<string, number>): Record<string, number> => { const s = Object.values(v).reduce((a, b) => a + b, 0) || 1; return Object.fromEntries(Object.entries(v).filter((x) => x[1] / s > 0.002).map(([k, x]) => [k, Math.round((x / s) * 1e4) / 1e4])); };
@@ -106,9 +111,10 @@ function aftermath(w: World, before: Record<string, number>, rec: ElectionRecord
     if (!s && v < 0.006 && r.bool(0.35) && !isPlayerParty(w, p.id) && p.id !== 'NEMZ') { p.active = false; news(w, { topic: 'party', w: 0.4, title: `Megszűnik a ${p.short}`, body: `A párt ${pct(v, 2)}-os eredménye után kimondta feloszlását.`, actors: [], tone: -0.2 }); }
   }
 }
-function presidentialGov(w: World, r: Rng, rec: ElectionRecord): void {
-  const n = w.nation, res = presidentVote(w, r); const P = res.winner, L = actor(n, party(n, P)!.leader)!; n.president = { actor: L.id, since: w.day, until: w.day + Math.round(w.countries[n.id].inst.head.termMonths * 30.44) };
-  news(w, { topic: 'election', w: 0.98, title: `${L.name} az új elnök`, body: `${res.rounds > 1 ? 'A második fordulóban' : 'Már az első fordulóban'} a szavazatok ${pct(res.final)}-ával győzött. Pártja ${rec.seats[P] ?? 0} képviselői helyet szerzett.`, actors: [L.id], data: { election: rec.id } });
+/** Elnöki rendszer: az elnök maga alakít kormányt. `rec`: az egyidejű parlamenti választás, ha van. */
+function presidentialGov(w: World, r: Rng, rec: ElectionRecord | null): void {
+  const n = w.nation, res = presidentVote(w, r); const P = res.winner, L = actor(n, party(n, P)!.leader)!; n.president = { actor: L.id, since: w.day, until: w.day + Math.round(w.countries[n.id].inst.head.termMonths * 30.44) + 75 }; // a beiktatás hetekkel a választás után van
+  news(w, { topic: 'election', w: 0.98, title: `${L.name} az új elnök`, body: `${res.rounds > 1 ? 'A második fordulóban' : 'Már az első fordulóban'} a szavazatok ${pct(res.final)}-ával győzött. Pártjának ${rec ? rec.seats[P] ?? 0 : seatsOf(n, P)} képviselői helye van.`, actors: [L.id], data: rec ? { election: rec.id } : {} });
   n.government!.caretaker = false; formGovernment(w, [P], L.id);
 }
 export function presidentVote(w: World, r: Rng): { winner: PartyId; final: number; rounds: number; first: Record<PartyId, number> } {
@@ -120,6 +126,7 @@ export function presidentVote(w: World, r: Rng): { winner: PartyId; final: numbe
 
 /** Államfőválasztás: parlamenti (Magyarország: kétharmad, majd egyszerű többség) vagy közvetlen. */
 export function headElection(w: World): void {
+  const c0 = w.countries[w.nation.id]; if (c0.inst.system === 'presidential') { if (c0.nextElection - w.day < 200) w.nation.president.until = c0.nextElection + 45; else presidentialGov(w, rngOf(w, 'election'), null); return; }
   const n = w.nation, r = rngOf(w, 'election'), spec = w.countries[n.id].inst; if (spec.head.by === 'hereditary' || spec.head.by === 'appointed') { n.president.until = w.day + 99999; return; }
   const old = actor(n, n.president.actor), g = n.government; let who = '', body = '';
   const cand = Object.values(n.actors).filter((a) => a.active && a.id !== old?.id && a.id !== g?.pm && a.kind !== 'journalist' && a.id !== w.player?.actor && ymd(w.day).y - a.born > 40).sort((a, b) => b.fame + b.traits.integrity - a.fame - a.traits.integrity).slice(0, 8);

@@ -15,6 +15,8 @@ const RULES: Record<string, Rule> = {
   ZAF: ['pr', 0, 'droop'], RUS: ['parallel', 0.05, 'hare', 225], IDN: ['pr_regional', 0.04, 'saintelague'], EST: ['pr', 0.05, 'dhondt'], LVA: ['pr', 0.05, 'saintelague'], LTU: ['parallel', 0.05, 'hare', 71], ISL: ['pr', 0.05, 'dhondt'], CHE: ['pr_regional', 0, 'droop'],
 };
 
+/** államfői megbízatás hónapban, ahol nem öt év */
+const HEAD_TERM: Record<string, number> = { USA: 48, BRA: 48, ARG: 48, CHL: 48, COL: 48, NGA: 48, GHA: 48, HND: 48, GTM: 48, ECU: 48, CRI: 48, DOM: 48, TWN: 48, MEX: 72, PHL: 72, FIN: 72, AUT: 72, VEN: 72, LBN: 72, RUS: 72, EGY: 72, IRL: 84, ITA: 84, ISR: 84, KAZ: 84, ISL: 48, IRN: 48, ROU: 60, LVA: 48 };
 export function deriveInstitutions(r: CountryRow): InstitutionSpec {
   const sys = (r.sys === 'other' ? 'parliamentary' : r.sys) as SystemKind;
   const kn = KNOWN[r.id], seats = Math.max(9, kn?.doc ? kn.rows.reduce((a, p) => a + p[2], 0) : r.lower?.seats ?? 100), term = Math.min(6, Math.max(2, r.lower?.term ?? 4)) * 12;
@@ -35,7 +37,7 @@ export function deriveInstitutions(r: CountryRow): InstitutionSpec {
     lower: { name: r.lower?.name || 'Parlament', seats, termMonths: term, elected },
     upper: r.upper ? { name: r.upper.name || 'Felsőház', seats: r.upper.seats ?? 50, termMonths: (r.upper.term ?? 6) * 12, elected: /elected/.test(r.upper.how ?? '') } : null,
     electoral: { kind: rule[0], threshold: rule[1], formula: rule[2], smcSeats: smc, listSeats: seats - smc, winnerCompensation: false },
-    head: { title: crown ? 'uralkodó' : 'elnök', by: crown ? 'hereditary' : presidential ? 'people' : 'parliament', termMonths: crown ? 1200 : 60, veto: sys === 'presidential' ? 'strong' : crown ? 'none' : 'suspensive' },
+    head: { title: crown ? 'uralkodó' : 'elnök', by: crown ? 'hereditary' : presidential ? 'people' : 'parliament', termMonths: crown ? 1200 : HEAD_TERM[r.id] ?? 60, veto: sys === 'presidential' ? 'strong' : crown ? 'none' : 'suspensive' },
     pmTitle: sys === 'presidential' ? 'elnök' : r.id === 'DEU' || r.id === 'AUT' ? 'kancellár' : 'miniszterelnök',
     investiture: sys === 'presidential' ? 'none' : 'all', noConfidence: sys === 'presidential' ? 'none' : ['DEU', 'ESP', 'BEL', 'POL', 'SVN'].includes(r.id) ? 'constructive' : 'simple',
     amendment: 'twothirds_all', referendumQuorum: 0.5, localTermMonths: 48,
