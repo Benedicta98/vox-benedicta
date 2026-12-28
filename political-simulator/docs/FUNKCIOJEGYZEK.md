@@ -253,6 +253,8 @@ Részletek: [NEMZETKOZI_KAPCSOLATOK.md](NEMZETKOZI_KAPCSOLATOK.md). A megrendel�
 
 Az egyik ország változása más országokra is hat: a táblázatot lásd a részletes leírásban („Hogyan hat egy ország a többire”).
 
+Történelmi kezdőpontok: a később csatlakozó országok bővítési folyamata a dokumentált belépési napból visszaszámolt, „bizonytalan adat” jelölésű állapotból indul (például 2002-ben a tíz 2004-es belépő tárgyaló ország), és a belépésről a játék tanácsi szavazásai döntenek. Felvételt a gazdaságilag az Unióra utalt európai állam is kér.
+
 Közben javított hibák: elnöki rendszerben a pártelnökváltás leválthatta a közvetlenül választott elnököt; a kétoldalú viszonyok kiindulópontja egy folyamaton belüli gyorsítótárból jött, ezért egy korábban futtatott játszma befolyásolhatta a következőt, és a mentésből új programindítás után folytatott játék eltérhetett a megszakítás nélkülitől (a kiinduló érték most a mentés része).
 
 Hiányzik vagy közelítés: a kiinduló tényeket a gyűjtés nem tudta elsődleges forrásból megnyitva ellenőrizni; a viszonyok alapja a szervezeti tagság, történelmi szembenállás csak egy rövid, bizonytalanként jelölt listán keresztül jelenik meg; a tagállamok álláspontja képlet, nem a valós kormányoké; a történelmi kezdőpontokon csak az akkor már érvényes dokumentált tételek töltődnek be, a korabeli soros elnökség 2024 előtt modellérték; a kapcsolati háló megjelenítése (gráf) nem készült el.

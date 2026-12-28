@@ -125,6 +125,7 @@ A nemzetközi állapot a mentés része (`World.intl`), négy év után nagyjáb
 ## Ismert korlátok
 
 - **A viszonyok alapja a szervezeti tagság.** Történelmi szembenállás csak a rövid, bizonytalanként jelölt listán keresztül jelenik meg, és a motor középértékhez húzása miatt mintegy tíz év alatt elhalványul.
+- **A tanácsi szavazás szabálya minden kezdőponton a mai:** a kettős többség (a tagállamok 55, a népesség 65 százaléka) 2014 óta érvényes; a korábbi évek súlyozott szavazatait a játék nem modellezi. A soros elnökség a dokumentált beosztás előtti évekre a modell körforgása, a felület így is jelöli.
 - **A történelmi kezdőpontokon a világ a mai országokból áll:** a kilencvenes években is külön állam például Szerbia, Montenegró vagy Bosznia-Hercegovina, és kérhetik a felvételüket; az akkori államszövetségek és a délszláv háborúk nincsenek modellezve. A régi kezdőpontokon a szankciók és a megállapodások közül csak az szerepel, amelynek a kezdőnapja a gyűjtésben megvan.
 - **A felkészültség alig különbözteti meg a tagjelölteket:** a motor bizalmi és stabilitási mutatói a legtöbb jelöltnél hasonlók, ezért a bővítés sorrendjét főleg a kiinduló állapot és a tagállamok hozzáállása adja.
 - **Néhány ország tartósan a stabilitási mutató alsó határán áll** (a motor korábbi viselkedése): náluk ismétlődik a hatalomváltás, a szankció és az elvándorlás.
