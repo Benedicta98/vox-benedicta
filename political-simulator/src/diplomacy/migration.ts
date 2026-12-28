@@ -89,7 +89,9 @@ export function stepMigration(w: World): void {
   for (const o of Object.keys(I.away).sort()) {
     const O = w.countries[o], aw = I.away[o]; if (!O) { delete I.away[o]; continue; }
     const back = pushRate(w, O) < 0.001 && O.stability > 0.4;
-    for (const d of Object.keys(aw).sort()) { if (back && w.countries[d]) { const x = aw[d] * 0.02; move(d, o, x); aw[d] -= x; } aw[d] *= 0.997; if (aw[d] < 0.0005) delete aw[d]; }
+    // a visszatérők havonta a kint élők 2 százaléka, de évente legfeljebb az otthoni népesség 1 százaléka (a befogadás korlátjával azonos modellfeltevés)
+    let all = 0; if (back) for (const d in aw) if (w.countries[d]) all += aw[d] * 0.02; const capO = O.demo.pop * CAP_IN / 12, f = all > capO ? capO / all : 1;
+    for (const d of Object.keys(aw).sort()) { if (back && w.countries[d]) { const x = aw[d] * 0.02 * f; move(d, o, x); aw[d] -= x; } aw[d] *= 0.997; if (aw[d] < 0.0005) delete aw[d]; }
     if (!Object.keys(aw).length) delete I.away[o];
   }
   // 3. a népesség azonnal változik; a fogadó országban költség és feszültség, később munkaerő-többlet

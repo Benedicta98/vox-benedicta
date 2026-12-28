@@ -372,7 +372,7 @@
     },
     {
      "label": "Akác",
-     "value": "40,4%",
+     "value": "40,3%",
      "note": "−8,0 pont"
     },
     {
@@ -401,8 +401,8 @@
      {
       "label": "Akác",
       "color": "#8fae4a",
-      "value": 40.35,
-      "delta": -7.96
+      "value": 40.34,
+      "delta": -7.97
      },
      {
       "label": "Új Falak",
@@ -426,8 +426,8 @@
    "t": 60.84,
    "dur": 14.08,
    "speaker": 1,
-   "text": "A legtöbbet ez a párt erősödött: Új Falak, 4,4 százalékponttal, 11,0%-ra. A legnagyobb vesztes Akác: 8,0 százalékpontot veszített, és 40,4%-on áll. Az év végén az élen Menta Fórum áll 41,7%-kal.",
-   "say": "A legtöbbet ez a párt erősödött: Új Falak, négy egész négy tized százalékponttal, tizenegy egész nulla tized százalékra. A legnagyobb vesztes Akác: nyolc egész nulla tized százalékpontot veszített, és negyven egész négy tized százalékon áll. Az év végén az élen Menta Fórum áll negyvenegy egész hét tized százalékkal.",
+   "text": "A legtöbbet ez a párt erősödött: Új Falak, 4,4 százalékponttal, 11,0%-ra. A legnagyobb vesztes Akác: 8,0 százalékpontot veszített, és 40,3%-on áll. Az év végén az élen Menta Fórum áll 41,7%-kal.",
+   "say": "A legtöbbet ez a párt erősödött: Új Falak, négy egész négy tized százalékponttal, tizenegy egész nulla tized százalékra. A legnagyobb vesztes Akác: nyolc egész nulla tized százalékpontot veszített, és negyven egész három tized százalékon áll. Az év végén az élen Menta Fórum áll negyvenegy egész hét tized százalékkal.",
    "lowerName": "Torday Kristóf",
    "lowerRole": "politikai elemző",
    "screen": "bars",
@@ -441,7 +441,7 @@
     },
     {
      "label": "Akác",
-     "value": "40,4%",
+     "value": "40,3%",
      "note": "−8,0 pont"
     },
     {
@@ -470,8 +470,8 @@
      {
       "label": "Akác",
       "color": "#8fae4a",
-      "value": 40.35,
-      "delta": -7.96
+      "value": 40.34,
+      "delta": -7.97
      },
      {
       "label": "Új Falak",
@@ -541,26 +541,26 @@
      2.764,
      2.557,
      2.287,
-     2.589,
+     2.59,
      2.353,
      1.005,
-     1.191,
+     1.192,
      0.932,
      1.23,
      1.43,
      1.961,
      1.995,
      2.572,
-     2.941,
+     2.94,
      3.424,
      3.706,
-     3.37,
+     3.369,
      2.914,
-     3.506,
-     2.829,
+     3.505,
+     2.828,
      2.567,
      2.249,
-     1.75,
+     1.749,
      1.877,
      2.044,
      1.659,
@@ -716,6 +716,7 @@
  "ticker": [
   "Két negyedéve zsugorodik a gazdaság",
   "Fordult az állás: élen a Menta Fórum",
+  "Rendeződött a vita: Lengyelország és Oroszország",
   "Országos szűrőprogram: megérkezett a javaslat az Országgyűléshez",
   "Háziorvosi program: megérkezett a javaslat az Országgyűléshez",
   "126 igennel átment: Minimálbér-emelés",

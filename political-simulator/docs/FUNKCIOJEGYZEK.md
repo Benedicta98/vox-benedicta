@@ -234,3 +234,25 @@ Részletek: [ELEMZO_UZEMMOD.md](ELEMZO_UZEMMOD.md). A főmenüből nyílik, a j�
 Részletek: [TORTENELMI_KEZDOPONTOK.md](TORTENELMI_KEZDOPONTOK.md). A kezdőnap adatai forrásból valók (választási eredmény, kormány, képviselők, korabeli választási szabály), utána a történelem szabadon alakul. A Modulok fül minden történelmi játszmában felsorolja, mi igazolt és mi hiányzik.
 
 Hiányzik: a külföldi világ a mai (a korabeli nemzetközi környezet nincs betöltve); 2014 előtt nincs önkormányzati adat; a NATO- és az uniós csatlakozás nincs lejátszva; korabeli arcképek nincsenek; a teljes modell a régi rendszer második fordulóját közelítéssel számolja, ezért a kezdő választás újrajátszva eltér a hivatalos mandátumszámoktól.
+
+## 2.0: dinamikus nemzetközi kapcsolatok
+
+Részletek: [NEMZETKOZI_KAPCSOLATOK.md](NEMZETKOZI_KAPCSOLATOK.md). A megrendelés kilenc eleme és az állapotuk:
+
+| Elem | Állapot |
+|---|---|
+| Nemzetközi csúcstalálkozók | kész: Európai Tanács, G7, G20, NATO, ENSZ-közgyűlés, éghajlati konferencia, BRICS; dokumentált házigazdák és időpontok, a napirend a világ állapotából, a döntéseknek következménye van |
+| Kereskedelmi megállapodások | kész: a dokumentált megállapodások betöltve; új tárgyalások, aláírás, megerősítés, megszakadás; az uniós megállapodásról a Tanács dönt |
+| Diplomáciai konfliktusok | kész: három fokozatú viták a két ország helyzetéből (kereskedelem, energia, vándorlás, biztonság, szomszédság); a játszott ország vitájáról a kormány dönt |
+| Nemzetközi szervezetek | részben: az uniós intézmények részletesen; az ENSZ Biztonsági Tanácsa (az állandó tagok vétójával), a G7, a G20, a NATO és a BRICS a csúcsaikon keresztül; együttműködési formátumok összetartással. A többi szervezet (WTO, OECD és társaik) továbbra is csak tagságként szerepel |
+| Európai uniós döntéshozatal | kész: minősített többség és egyhangúság a tényleges szabályokkal, vétó, alkuk, soros elnökség, többéves pénzügyi keret, bővítés, mentőcsomag; a játékos kormányfőként szavaz. Az Európai Parlament és a Bizottság nincs külön modellezve |
+| Szankciók | kész: három szint, uniós és nemzeti rendszerek, meghosszabbítás és lejárat, fokozatos enyhítés; játékosparancs a kezdeményezésre és a feloldásra |
+| Gazdasági válságok | kész: adósságválság átterjedéssel, világgazdasági visszaesés, energiaár-válság, kereskedelmi háború |
+| Migrációs és demográfiai folyamatok | kész a válságok miatti vándorlásra és a csatlakozás utáni munkavállalásra: megmaradó áramlás, befogadási korlát, visszatérés, a népesség mindkét oldalon változik |
+| Nemzetközi politikai együttműködések | kész: kétoldalú együttműködési megállapodások és együttműködési formátumok |
+
+Az egyik ország változása más országokra is hat: a táblázatot lásd a részletes leírásban („Hogyan hat egy ország a többire”).
+
+Közben javított hibák: elnöki rendszerben a pártelnökváltás leválthatta a közvetlenül választott elnököt; a kétoldalú viszonyok kiindulópontja egy folyamaton belüli gyorsítótárból jött, ezért egy korábban futtatott játszma befolyásolhatta a következőt, és a mentésből új programindítás után folytatott játék eltérhetett a megszakítás nélkülitől (a kiinduló érték most a mentés része).
+
+Hiányzik vagy közelítés: a kiinduló tényeket a gyűjtés nem tudta elsődleges forrásból megnyitva ellenőrizni; a viszonyok alapja a szervezeti tagság, történelmi szembenállás csak egy rövid, bizonytalanként jelölt listán keresztül jelenik meg; a tagállamok álláspontja képlet, nem a valós kormányoké; a történelmi kezdőpontokon csak az akkor már érvényes dokumentált tételek töltődnek be, a korabeli soros elnökség 2024 előtt modellérték; a kapcsolati háló megjelenítése (gráf) nem készült el.

@@ -414,7 +414,7 @@ export const KINDS: Record<string, Kind> = {
           o('mediate', 'Közvetítő felkérése', 'A kormány egy harmadik felet kér fel közvetítésre.', [capital(-1)], { pragmatism: 0.7, patience: 0.4 }),
           o('concede', 'Engedmény a megegyezésért', 'A kormány enged a vitatott kérdésben; a vita lezárul, de itthon gyengeségnek látszhat.', [support(P, -0.010, ['rural', 'elderly']), foreign(other, 6)], { pragmatism: 0.5, temper: -0.6 }),
           o('counter', 'Gazdasági ellenlépések', 'A kormány korlátozza a másik ország áruinak forgalmát; a kétoldalú kereskedelem visszaesik.', [support(P, 0.012, ['rural', 'elderly', 'workers'])], { temper: 0.9, openness: -0.5 }),
-        ], 10);
+        ], 10, true); // az elhúzódó vita sorsáról a kormányfő dönt akkor is, ha a külügyeket a miniszterére bízta
       } else {
         if (x === 'concede') { settle(w, d, 'A kormány engedett a vitatott kérdésben.', 4); return end(c); }
         if (x === 'counter') { while (d.st < 3) escalate(w, d); return leave(); }

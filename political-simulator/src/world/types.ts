@@ -261,6 +261,7 @@ export interface World {
   day: number; start: number; rng: Record<string, RngState>;
   focus: CountryId; countries: Record<CountryId, Country>; nation: Nation; player: Player | null;
   /** kétoldalú viszony eltérése az alaptól: 'AAA|BBB' (ábécérendben) */
+  /** az intézményi bizalom kiinduló értéke országonként: a kétoldalú viszony levezetett kiindulópontja ebből számol (régi mentésnél az első használatkor rögzül) */ trust0?: Record<CountryId, number>;
   rel: Record<string, number>; treaties: { kind: string; a: CountryId; b: CountryId; day: number; v: number }[];
   orgs: Record<string, CountryId[]>; global: { energy: number; cycle: number; tech: number; temp: number; trade: number; tension: number };
   /** un: a Biztonsági Tanács határozata (1 elfogadták, −1 megvétózták); régi mentésekben hiányzik */

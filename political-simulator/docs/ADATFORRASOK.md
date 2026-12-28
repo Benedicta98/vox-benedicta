@@ -271,3 +271,14 @@ Ezek nem adatok, hanem a szimuláció szabályai; a hosszú próbajátékok alap
 - Tartós fölény alatt a többségi elemű rendszerben az ellenzéki pártok összefognak; dokumentált pártok akkor, ha rokonok, vagy a szavazótáboruk közel áll egymáshoz és a viszonyuk nem ellenséges.
 - A kormányfő megválasztásán és a bizalmatlansági indítványról szóló szavazáson minden képviselő jelen van. A kormányfőválasztás nyílt szavazás, kivéve a német kancellárválasztást, amely titkos (a Bundestag ügyrendje szerint; a szöveget nem nyitottam meg, a szabály közismert).
 - Megismételt választás után a pártok eltűrik a legnagyobb párt kisebbségi kormányát.
+
+## Nemzetközi kapcsolatok: kiinduló tények
+
+Részletek és a tételes megbízhatósági megjegyzések: [NEMZETKOZI_KAPCSOLATOK.md](NEMZETKOZI_KAPCSOLATOK.md), `data/intl/source/seed-verified.md`.
+
+- **Forrásfájl:** `data/intl/source/seed-verified.json`, a 2026. december 28-i gyűjtés eredménye, tételenként forráscímmel és állapottal (megerősített, javított, meg nem erősített). A gyűjtés az elsődleges oldalakat nem tudta megnyitni: a megerősítés keresési találatok összefoglalóin alapul.
+- **Játékadat:** `data/intl/seed.json`, a forrásfájlból a `python3 -I tools/intl/mkseed.py data/intl/source/seed-verified.json data/intl/seed.json` paranccsal készül.
+- **Tartalma:** az uniós szavazási szabályok; a soros elnökségek beosztása 2024-től 2030-ig; a többéves pénzügyi keretek időszakai; az Oroszország elleni uniós és nemzeti szankciós rendszerek a kezdő és a lejárati napokkal; szabadkereskedelmi megállapodások (hatályos, ideiglenesen alkalmazott, aláírt, tárgyalás alatt); az uniós tagjelöltek állapota; a G7, a G20, a NATO, a BRICS és az éghajlati konferencia ismert házigazdái és időpontjai; együttműködési formátumok tagsága; a nettó energiaexportőrök listája.
+- **Bizonytalan adatként jelölve (általános ismeret, a gyűjtés nem ellenőrizte):** Koszovó el nem ismerése öt tagállam részéről; a tartós szembenállások listája; a nettó energiaexportőrök egy része; néhány napra pontos dátum.
+- **Szárazföldi határok:** `data/intl/borders.json`, a játék világtérképének topológiájából (`python3 -I tools/intl/mkborders.py data/geo/world.json data/intl/borders.json`); a térkép felbontásától függő közelítés.
+- **Modellértékek (nem adatok):** a szankciós szintek kereskedelmi hatása, a megállapodások és a csatlakozás kereskedelembővítő hatása, a befogadás éves felső korlátja, a tagállamok álláspontját adó képlet, a válságküszöbök, a csúcsok házigazdái és időpontjai a dokumentált éveken túl.

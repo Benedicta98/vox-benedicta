@@ -170,7 +170,7 @@ test('2014 és 2019: a vármegyei közgyűlések és a 2014-es kompenzációs li
 test('több évtized: hat egymást követő helyi választás következetes marad', () => {
   const w = newGame({ seed: 'hosszú helyi', mode: 'observer', country: 'HUN', scenario: 'hu-2026-12' }); until(w, '2055-01-01');
   const loc = w.nation.elections.filter((e) => e.kind === 'local' && e.simulated); assert.deepEqual(loc.map((e) => iso(e.day)), ['2029-06-10', '2034-06-11', '2039-06-12', '2044-06-12', '2049-06-13', '2054-06-14']); checkState(w);
-  assert.equal(w.local!.log.length, 6); assert.ok(JSON.stringify(w.local).length < 400000); let doc = 0; ROWS.forEach((_, i) => { if (mayorIsDocumented(w.local!, i)) doc++; }); assert.ok(doc < 400, `30 év után is hivatalban lévő 2024-es polgármester: ${doc}`);
+  assert.equal(w.local!.log.length, 6); assert.ok(JSON.stringify(w.local).length < 430000, `a helyi állapot mérete ${JSON.stringify(w.local).length}`); let doc = 0; ROWS.forEach((_, i) => { if (mayorIsDocumented(w.local!, i)) doc++; }); assert.ok(doc < 400, `30 év után is hivatalban lévő 2024-es polgármester: ${doc}`); // a helyi állapot korlátos (városonként 14 naplóbejegyzés, 40 évnyi előzmény); 28 év után a mérete 400 kB körül ingadozik
   for (const s of w.local!.log) { assert.equal(Object.values(s.mayors).reduce((a, x) => a + x, 0), 3177); assert.ok(s.turnout > 0.3 && s.turnout < 0.8); }
 });
 test('több évtized a 2018-as kezdésből: a 2014-es állapotból négy szimulált helyi választás, 2024-től listás fővárosi közgyűléssel', () => {

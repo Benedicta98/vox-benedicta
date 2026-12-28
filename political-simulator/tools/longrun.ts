@@ -26,6 +26,8 @@ export interface LongRun {
   /** a különböző hírcímek aránya (a számokat nem számítva) */ titles: number; /** a leggyakoribb hírcímminta előfordulása ezer hírre */ topTitle: number;
   /** a leghosszabb idő napokban működő (nem ügyvezető) kormány nélkül */ noGov: number; /** egy naptári évben tartott legtöbb parlamenti választás */ maxPerYear: number;
   activeParties: number; allParties: number;
+  /** nemzetközi kapcsolatok: a krónika fajtánként, az Unió, szankciók, viták, válságok, vándorlás, kereskedelem */
+  intl?: { log: Record<string, number>; eu: number; joined: string[]; votes: number; vetoes: number; sanc: number; sancNew: number; disputes: number; hard: number; tradewars: number; debt: number; recMonths: number; enMonths: number; trade: [number, number]; pair: [number, number]; migrIn: number; migrOut: number; movedM: number; newsShare: number; kb: number; summits: number; pacts: number };
 }
 
 /** A világ szerkezeti ellenőrzése: minden hivatkozás élő szereplőre és pártra mutat, a mandátumok száma állandó. */
@@ -48,6 +50,8 @@ export function longRun(country: string, years: number, seed: string, scenario?:
   const track = (k: string, v: number): void => { const x = (range[k] ??= [v, v]); x[0] = Math.min(x[0], v); x[1] = Math.max(x[1], v); if (!Number.isFinite(v)) faults.push(`${k} nem véges szám (${iso(w.day)})`); };
   // a parlament létszáma a hatályos szabályt követi: ha egy dokumentált reform megváltoztatja (Magyarország, 2011: 386 → 199), az nem hiba
   let size = n.mps.length, rule = w.countries[country].inst.lower.seats;
+  const euStart = new Set(Object.values(w.countries).filter((c) => c.orgs.includes('EU')).map((c) => c.id)); let recMonths = 0, enMonths = 0, migrIn = 0, migrOut = 0, movedM = 0; const tradeR: [number, number] = [1, 1], pairR: [number, number] = [1, 1];
+  const badNum = (x: unknown, p: string): string | null => { if (typeof x === 'number') return Number.isFinite(x) ? null : p; if (!x || typeof x !== 'object') return null; for (const k of Object.keys(x)) { const b = badNum((x as Record<string, unknown>)[k], p + '.' + k); if (b) return b; } return null; };
   let el = n.elections.length, lead = n.government?.parties[0] ?? '', leadChanges = 0, newLed = false, gap = 0, noGov = 0, snaps = (n.chron ?? []).filter((c) => c.kind === 'snap').length;
   for (let d = 0; d < 365.25 * years && faults.length < 6; d++) {
     tick(w); { const now = w.countries[country].inst.lower.seats; if (now !== rule) { rule = now; size = now; } }
@@ -60,15 +64,31 @@ export function longRun(country: string, years: number, seed: string, scenario?:
       elections.push({ day: x.day, win: top[0], name: x.names[top[0]]?.[0] ?? top[0], seats: top[1] / S, votes: x.list[top[0]] ?? 0, enpv: 1 / Object.values(x.list).reduce((a, b) => a + b * b, 0), enpp: 1 / Object.values(x.seats).reduce((a, b) => a + (b / S) ** 2, 0), snap: sn > snaps }); snaps = sn;
     }
     if (d % 30 === 0) { for (const k of ['growth', 'infl', 'unemp', 'debt', 'deficit'] as const) track(k, e[k] * 100); track('sat', n.satisfaction); for (const f of audit(w, size)) faults.push(`${iso(w.day)}: ${f}`); }
+    if (d % 30 === 15 && w.intl) {
+      const I = w.intl; if (I.crises.some((x) => x.kind === 'recession' && !x.end)) recMonths++; if (I.crises.some((x) => x.kind === 'energy' && !x.end)) enMonths++;
+      tradeR[0] = Math.min(tradeR[0], w.global.trade); tradeR[1] = Math.max(tradeR[1], w.global.trade); for (const k in I.trade) { pairR[0] = Math.min(pairR[0], I.trade[k]); pairR[1] = Math.max(pairR[1], I.trade[k]); }
+      for (const k in I.migr) { migrIn = Math.max(migrIn, I.migr[k]); migrOut = Math.min(migrOut, I.migr[k]); } let fl = 0; for (const k in I.flow) fl += I.flow[k]; movedM = Math.max(movedM, fl / 1000);
+      if (I.disputes.filter((x) => !x.over).length > 12) faults.push(`${iso(w.day)}: tizenkettőnél több nyitott diplomáciai vita`);
+      if (d % 360 === 15) { const b = badNum(I, 'intl'); if (b) faults.push(`${iso(w.day)}: nem véges szám a nemzetközi állapotban (${b})`); }
+    }
   }
   for (const [k, [a, b]] of Object.entries(range)) if (a < LIMITS[k][1] || b > LIMITS[k][2]) faults.push(`${LIMITS[k][0]} a tartományon kívül: ${a.toFixed(1)}…${b.toFixed(1)}`);
   let flips = 0, streak = elections.length ? 1 : 0, run = 1; for (let i = 1; i < elections.length; i++) { if (elections[i].win !== elections[i - 1].win) { flips++; run = 1; } else run++; streak = Math.max(streak, run); }
   const chron: Record<string, number> = {}; for (const c of n.chron ?? []) chron[c.kind] = (chron[c.kind] ?? 0) + 1;
+  let intl: LongRun['intl']; const I = w.intl;
+  if (I) {
+    const log: Record<string, number> = {}; for (const x of I.log) log[x.k] = (log[x.k] ?? 0) + 1; const kb = JSON.stringify(I).length / 1024;
+    if (pairR[0] < 0.04 || pairR[1] > 1.9) faults.push(`kétoldalú kereskedelmi szorzó a tartományon kívül: ${pairR[0].toFixed(2)}…${pairR[1].toFixed(2)}`); if (tradeR[0] < 0.8 || tradeR[1] > 1.25) faults.push(`a világkereskedelem mutatója a tartományon kívül: ${tradeR[0].toFixed(3)}…${tradeR[1].toFixed(3)}`);
+    if (kb > 700) faults.push(`a nemzetközi állapot mérete ${kb.toFixed(0)} kB`); if (migrIn > 0.021) faults.push(`az érkezők és a visszatérők együttes éves üteme ${(migrIn * 1000).toFixed(1)}‰, a két felső korlát összege fölött`);
+    intl = { log, eu: Object.values(w.countries).filter((c) => c.orgs.includes('EU')).length, joined: Object.values(w.countries).filter((c) => c.orgs.includes('EU') && !euStart.has(c.id)).map((c) => c.id), votes: I.eu.votes.length, vetoes: I.eu.votes.filter((v) => !v.ok).length, sanc: I.sanctions.filter((x) => !x.ended).length, sancNew: I.sanctions.filter((x) => !x.doc).length,
+      disputes: I.disputes.length, hard: I.disputes.filter((x) => x.st >= 3).length, tradewars: I.crises.filter((x) => x.kind === 'tradewar').length, debt: I.crises.filter((x) => x.kind === 'debt').length, recMonths, enMonths, trade: tradeR, pair: pairR, migrIn, migrOut, movedM,
+      newsShare: n.news.filter((x) => (x.data as { intl?: string } | undefined)?.intl).length / Math.max(1, n.news.length), kb, summits: I.summits.length, pacts: I.pacts.filter((x) => x.kind === 'fta' && !x.doc && x.st === 'force').length };
+  }
   const pat = n.news.map((x) => x.title.replace(/\d+([,.]\d+)?/g, '#')), cnt = new Map<string, number>(); for (const t of pat) cnt.set(t, (cnt.get(t) ?? 0) + 1);
   return {
     country, years, seed, secs: (performance.now() - t0) / 1000, saveMb: JSON.stringify(w).length / 1048576, range, faults, elections, flips, streak, leadChanges, govs: n.government?.no ?? 0,
     oldShare: n.mps.filter((m) => start.has(m.party)).length / Math.max(1, n.mps.length), newLed, chron, titles: new Set(n.news.map((x) => x.title)).size / Math.max(1, n.news.length), topTitle: (1000 * Math.max(0, ...cnt.values())) / Math.max(1, pat.length),
-    noGov, maxPerYear: Math.max(0, ...Object.values(perYear)), activeParties: n.parties.filter((p) => p.active).length, allParties: n.parties.length,
+    noGov, maxPerYear: Math.max(0, ...Object.values(perYear)), activeParties: n.parties.filter((p) => p.active).length, allParties: n.parties.length, ...(intl ? { intl } : {}),
   };
 }
 
@@ -83,6 +103,8 @@ export function describe(r: LongRun): string {
     `  a kezdő pártok mandátumaránya a végén ${Math.round(r.oldShare * 100)}%, új párt adott kormányfőt: ${r.newLed ? 'igen' : 'nem'}, pártok ${r.activeParties} aktív / ${r.allParties} összes`,
     `  krónika: ${Object.entries(r.chron).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${HU[k] ?? k} ${v}`).join(', ')}`,
     `  eltérő hírcím ${Math.round(r.titles * 100)}%, a leggyakoribb címminta ${r.topTitle.toFixed(1)}/1000 hír, leghosszabb idő működő kormány nélkül ${r.noGov} nap, legtöbb választás egy évben ${r.maxPerYear}`,
+    ...(r.intl ? [`  nemzetközi: EU ${r.intl.eu} tag${r.intl.joined.length ? ` (+${r.intl.joined.join(', ')})` : ''}, tanácsi szavazás ${r.intl.votes} (elbukott ${r.intl.vetoes}), szankció ${r.intl.sanc} él / ${r.intl.sancNew} új, vita ${r.intl.disputes} (ellenlépésig ${r.intl.hard}), kereskedelmi háború ${r.intl.tradewars}, adósságválság ${r.intl.debt}, visszaesés ${r.intl.recMonths} hó, energiaválság ${r.intl.enMonths} hó, új szabadkereskedelmi megállapodás ${r.intl.pacts}, csúcs ${r.intl.summits}`,
+      `  világkereskedelem ${r.intl.trade[0].toFixed(3)}…${r.intl.trade[1].toFixed(3)}, kétoldalú szorzó ${r.intl.pair[0].toFixed(2)}…${r.intl.pair[1].toFixed(2)}, vándorlás: legnagyobb befogadás ${(r.intl.migrIn * 1000).toFixed(1)}‰/év, legnagyobb elvándorlás ${(r.intl.migrOut * 1000).toFixed(1)}‰/év, csúcsév ${r.intl.movedM.toFixed(2)} M fő; nemzetközi hírek aránya ${Math.round(r.intl.newsShare * 100)}%, állapot ${r.intl.kb.toFixed(0)} kB; események: ${Object.entries(r.intl.log).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ')}`] : []),
   ].join('\n');
 }
 

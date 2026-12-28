@@ -50,7 +50,8 @@ export const bigOnes = (w: World, n: number): Country[] => Object.values(w.count
 
 // ---------- kereskedelmi súlyok ----------
 const g0 = (r: CountryRow): number => Math.max(0.05, r.gdp?.[1] ?? (r.ppp?.[1] ?? 2) * 0.45);
-const shareCache = new Map<string, number>(), normCache = new Map<string, number>();
+/** A becsült részesedések gyorsítótára világonként külön él: a történelmi kezdőpontok országlistája és partnerei eltérnek. */
+const shareCaches = new WeakMap<World, { share: Map<string, number>; norm: Map<string, number> }>();
 /**
  * b részesedése a kivitelében. A forrás öt legnagyobb partnere dokumentált; a többi pár becslés:
  * a maradék kivitel a gazdaság méretével egyenes, a távolsággal fordított arányban oszlik el (gravitációs közelítés).
@@ -59,11 +60,12 @@ const shareCache = new Map<string, number>(), normCache = new Map<string, number
 export function share(w: World, a: CountryId, b: CountryId): number {
   const A = w.countries[a]; if (!A || a === b || !w.countries[b]) return 0;
   const l = A.partners.find((x) => x[0] === b); if (l) return l[1];
+  let cc = shareCaches.get(w); if (!cc) { cc = { share: new Map(), norm: new Map() }; shareCaches.set(w, cc); } const shareCache = cc.share, normCache = cc.norm;
   const k = a + '>' + b, h = shareCache.get(k); if (h !== undefined) return h;
   const ra = ROW.get(a), rb = ROW.get(b); if (!ra || !rb) return 0;
   const listed = A.partners.reduce((s, x) => s + x[1], 0), rest = clamp(1 - listed, 0.08, 1), low = A.partners.reduce((s, x) => Math.min(s, x[1]), 1);
   let G = normCache.get(a);
-  if (G === undefined) { G = 0; const L = new Set(A.partners.map((x) => x[0])); for (const r of SOV) if (r.id !== a && !L.has(r.id)) G += g0(r) / Math.max(400, distKm(ra, r)); normCache.set(a, G); }
+  if (G === undefined) { G = 0; const L = new Set(A.partners.map((x) => x[0])); for (const r of SOV) if (r.id !== a && !L.has(r.id) && w.countries[r.id]) G += g0(r) / Math.max(400, distKm(ra, r)); normCache.set(a, G); }
   const v = G > 0 ? Math.min(low, (rest * (g0(rb) / Math.max(400, distKm(ra, rb)))) / G) : 0;
   shareCache.set(k, v); return v;
 }

@@ -21,14 +21,21 @@ import type { Rng } from '../core/rng.ts';
 import { onDefault } from '../diplomacy/crises.ts';
 
 const BLOCS: [string, number][] = [['EU', 26], ['NATO', 16], ['EMU', 5], ['Mercosur', 12], ['ASEAN', 12], ['AU', 4], ['CSTO', 14], ['GCC', 16], ['AL', 8], ['BRICS', 6], ['G-7', 8], ['ECOWAS', 9], ['SCO', 5], ['CIS', 5]];
-const baseCache = new Map<string, number>();
+/** A gyorsítótár világonként külön él, és csak olyan adatból számol, amely a mentés része: két játszma nem hat egymásra, és a mentésből folytatott játék ugyanoda jut. */
+const baseCaches = new WeakMap<World, Map<string, number>>();
+/** A kiinduló intézményi bizalom: a viszony kiindulópontja ehhez igazodik, nem a pillanatnyi értékhez, különben az eredmény attól függne, mikor kérdezik le először. */
+function trust0(w: World, c: Country): number {
+  const T = (w.trust0 ??= Object.fromEntries(Object.values(w.countries).map((x) => [x.id, Math.round(x.eco.trust * 1e4) / 1e4])));
+  return (T[c.id] ??= Math.round(c.eco.trust * 1e4) / 1e4);
+}
 /** Kiinduló kétoldalú viszony: közös szervezetek, kereskedelem, intézményi hasonlóság. Nem valós viszonyminősítés, hanem levezetett kiindulópont. */
 export function baseRel(w: World, a: CountryId, b: CountryId): number {
-  const k = relKey(a, b) + w.countries[a]?.orgs.length + '/' + w.countries[b]?.orgs.length, h = baseCache.get(k); if (h !== undefined) return h;
-  const A = w.countries[a], B = w.countries[b]; if (!A || !B) return 0; let s = 0;
-  for (const [o, v] of BLOCS) if (A.orgs.includes(o) && B.orgs.includes(o)) s += v;
-  const tr = (A.partners.find((x) => x[0] === b)?.[1] ?? 0) + (B.partners.find((x) => x[0] === a)?.[1] ?? 0); s += 34 * Math.min(0.6, tr); s -= 26 * Math.abs(A.eco.trust - B.eco.trust) - 6;
-  const v = clamp(s, -40, 80); if (baseCache.size > 60000) baseCache.clear(); baseCache.set(k, v); return v;
+  const A = w.countries[a], B = w.countries[b]; if (!A || !B) return 0;
+  let cache = baseCaches.get(w); if (!cache) { cache = new Map(); baseCaches.set(w, cache); }
+  const k = relKey(a, b) + A.orgs.length + '/' + B.orgs.length, h = cache.get(k); if (h !== undefined) return h;
+  let s = 0; for (const [o, v] of BLOCS) if (A.orgs.includes(o) && B.orgs.includes(o)) s += v;
+  const tr = (A.partners.find((x) => x[0] === b)?.[1] ?? 0) + (B.partners.find((x) => x[0] === a)?.[1] ?? 0); s += 34 * Math.min(0.6, tr); s -= 26 * Math.abs(trust0(w, A) - trust0(w, B)) - 6;
+  const v = clamp(s, -40, 80); cache.set(k, v); return v;
 }
 export const relation = (w: World, a: CountryId, b: CountryId): number => clamp(baseRel(w, a, b) + (w.rel[relKey(a, b)] ?? 0), -100, 100);
 let nbCache: Map<string, string[]> | null = null;

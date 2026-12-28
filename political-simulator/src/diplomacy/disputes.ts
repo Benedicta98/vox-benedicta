@@ -22,9 +22,9 @@ export const STAGE = ['', 'jegyzékváltás', 'a nagykövet hazarendelése', 'ga
 export interface Friction { v: number; topic: string; what: string }
 const flow = (w: World, a: CountryId, b: CountryId): number => w.intl?.flow[a + '>' + b] ?? 0;
 
-let gdpDay = -1, gdpAll = 1;
-/** A világ összes GDP-je (naponta egyszer számolva). */
-function worldGdp(w: World): number { if (gdpDay !== w.day || !(gdpAll > 1)) { gdpAll = 0; for (const c of Object.values(w.countries)) gdpAll += c.eco.gdp; gdpDay = w.day; } return gdpAll; }
+/** A világ összes GDP-je (naponta egyszer számolva). A gyorsítótár világonként külön él: két játszma nem hathat egymásra. */
+const gdpCache = new WeakMap<World, { day: number; all: number }>();
+function worldGdp(w: World): number { let h = gdpCache.get(w); if (!h || h.day !== w.day) { let all = 0; for (const c of Object.values(w.countries)) all += c.eco.gdp; h = { day: w.day, all }; gdpCache.set(w, h); } return h.all; }
 /** Szomszédok-e: közös szárazföldi határ, vagy egymáshoz nagyon közeli fővárosok (tengeri szomszédság). */
 export const nextTo = (a: CountryId, b: CountryId): boolean => landNb(a, b) || dist(a, b) < 600;
 /**
@@ -117,7 +117,7 @@ export function stepDisputes(w: World, r: Rng): void {
     const tot = cand.reduce((s, x) => s + x[2].v, 0);
     // a súrlódás összege adja meg, mekkora eséllyel tör ki a hónapban vita; hogy hol, azt a párok súrlódása súlyozza
     I.m.fr = Math.round(tot * 100) / 100;
-    for (let i = 0; i < 2; i++) if (cand.length && r.f() < clamp(HAZARD * tot, 0, 0.4)) { const x = r.weighted(cand, (q) => q[2].v * q[2].v)!; if (!openOf(w, x[0], x[1])) openDispute(w, x[0], x[1], x[2], r); }
+    for (let i = 0; i < 2; i++) if (cand.length && r.f() < clamp(HAZARD * tot, 0, 0.4)) { const x = r.weighted(cand, (q) => q[2].v * q[2].v)!; if (!openOf(w, x[0], x[1]) && I.disputes.filter((d) => !d.over).length < 12) openDispute(w, x[0], x[1], x[2], r); }
   }
   if (I.disputes.length > 160) I.disputes = I.disputes.filter((d) => !d.over || w.day - d.over < 2200);
 }
