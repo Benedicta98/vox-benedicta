@@ -1,5 +1,6 @@
 /** Közös felületi elemek: gombok, fülek, mérőszámok, ikonok, színek. */
 import { type Child, h, type V } from './vdom.ts';
+import { atlasStyle, creditOf, portraitOf } from '../people/portraits.ts';
 import { num, pct } from '../i18n/hungarian.ts';
 import type { Actor, Nation, Party } from '../world/types.ts';
 
@@ -35,6 +36,10 @@ export const money = (n: Nation, v: number): string => (Math.abs(v) >= 1000 ? `$
 export const ptag = (p: Party | undefined, f?: () => void): V => (p ? h(f ? 'button' : 'span', { class: 'ptag', onclick: f, type: f ? 'button' : undefined }, dot(p.color), p.short) : h('span', { class: 'ptag' }, 'független'));
 export const pp = (d: number, dg = 1): string => `${d > 0 ? '+' : d < 0 ? '−' : '±'}${num(Math.abs(d) * 100, dg)} pont`;
 /** monogram: a szereplők arca a 3D arcképen látható, a listákban a párt színe és kezdőbetűk jelölik őket */
-export const avatar = (a: Actor, color?: string): V => h('span', { class: 'av', style: `--c:${color ?? '#77736a'}` }, a.name.split(/[\s-]+/).slice(0, 2).map((x) => x[0]).join(''));
+/** Arckép vagy monogram: ha a személyről van szabad licencű portré, a kivágott kép látszik, különben a név kezdőbetűi. */
+export const face = (name: string, q?: string | null, color?: string, unknown = false): V => { const p = portraitOf(q); return p ? h('span', { class: 'av pic', style: `--c:${color ?? '#77736a'};${atlasStyle(p)}`, role: 'img', 'aria-label': `${name} arcképe`, title: `Kép: ${creditOf(p)}` }) : h('span', { class: 'av', style: `--c:${color ?? '#77736a'}` }, unknown ? '?' : name.replace(/(^|\s)(dr|ifj|id|özv|prof)\.?(?=\s)/gi, ' ').trim().split(/[\s-]+/).slice(0, 2).map((x) => x[0]).join('')); };
+export const avatar = (a: Actor, color?: string): V => face(a.name, a.q, color);
+/** Nagy arckép a forrásmegjelöléssel; ha nincs kép, semmit sem ad. */
+export const portrait = (name: string, q?: string | null): V | null => { const p = portraitOf(q); return p ? h('figure', { class: 'portrait' }, h('span', { class: 'pimg', style: atlasStyle(p), role: 'img', 'aria-label': `${name} arcképe` }), h('figcaption', null, 'Kép: ', h('a', { href: p.page, target: '_blank', rel: 'noopener' }, p.author), ' · ', p.licUrl ? h('a', { href: p.licUrl, target: '_blank', rel: 'noopener' }, p.lic) : p.lic, ' · Wikimedia Commons. Kivágott, átméretezett változat.')) : null; };
 export const relWord = (v: number): string => (v > 55 ? 'szövetséges' : v > 25 ? 'jó' : v > 8 ? 'kedvező' : v > -8 ? 'semleges' : v > -25 ? 'hűvös' : v > -55 ? 'rossz' : 'ellenséges');
 export { num, pct };

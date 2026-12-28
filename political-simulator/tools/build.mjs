@@ -3,7 +3,7 @@ import { build } from 'esbuild'; import fs from 'node:fs'; import path from 'nod
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), dev = process.argv.includes('--dev'), serve = process.argv.includes('--serve');
 export async function make() {
   const t0 = performance.now(), entry = dev ? 'src/app/dev.ts' : 'src/app/main.ts';
-  const js = await build({ entryPoints: [path.join(root, entry)], bundle: true, minify: !dev, format: 'iife', target: 'es2022', write: false, legalComments: 'none', loader: { '.png': 'dataurl', '.json': 'json', '.woff2': 'dataurl', '.css': 'text' }, logLevel: 'warning' });
+  const js = await build({ entryPoints: [path.join(root, entry)], bundle: true, minify: !dev, format: 'iife', target: 'es2022', write: false, legalComments: 'none', loader: { '.png': 'dataurl', '.webp': 'dataurl', '.json': 'json', '.woff2': 'dataurl', '.css': 'text' }, logLevel: 'warning' });
   const safe = js.outputFiles[0].text.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--'), html = fs.readFileSync(path.join(root, 'src/app/index.html'), 'utf8').replace('<!--APP-->', () => `<script>${safe}</script>`);
   fs.mkdirSync(path.join(root, 'dist'), { recursive: true }); const out = path.join(root, 'dist', dev ? 'dev.html' : 'index.html'); fs.writeFileSync(out, html); console.log(`${path.relative(root, out)}  ${(html.length / 1048576).toFixed(2)} MB  ${Math.round(performance.now() - t0)} ms`); return html;
 }

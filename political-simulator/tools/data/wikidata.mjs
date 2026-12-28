@@ -1,6 +1,7 @@
 /** Közös segédek a Wikidata lekérdezéséhez: gyorsítótár, udvarias ütemezés, egyszerű eredménysorok. */
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
-export const UA = 'GPS-data-builder/2.0 (open-source political simulation; data tool)';
+/** A Wikimedia a gépi kliensektől kapcsolattartási címet kér; ez a projekt nyilvános címe (a felhasználó jóváhagyásával). */
+export const UA = 'GPS-data-builder/2.0 (https://github.com/Benedicta98/vox-benedicta; open-source political simulation data tool)';
 export const cacheDir = process.env.GPS_CACHE ?? path.join(process.env.TMPDIR ?? '/tmp', 'gps-wd'); fs.mkdirSync(cacheDir, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function cached(key, make) { const f = path.join(cacheDir, crypto.createHash('sha1').update(key).digest('hex') + '.json'); if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, 'utf8')); const v = await make(); fs.writeFileSync(f, JSON.stringify(v)); return v; }

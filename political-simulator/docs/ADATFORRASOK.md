@@ -202,3 +202,12 @@ Telepítés előtt minden eltérés látható. A program elutasítja a forrás v
 ## Korábbi kiindulópontok
 
 A 2018-as és a 2022-es játszma Magyarországot az akkori adatokból indítja, a külföldet viszont a mai pártösszetétellel és mutatókkal. A külföldi választások naptára a kiindulóponthoz igazodik.
+
+## Politikusportrék
+
+- **Forrás:** Wikimedia Commons. Csak az a kép kerül be, amelyet a személy Wikidata-eleme arcképként rögzít (P18); más forrásból, keresésből vagy generálásból nem származik kép. A személyazonosság ellenőrzése ezen a hozzárendelésen alapul, kézi ellenőrzés nem történt.
+- **Licenc:** a letöltő (`tools/data/portraits.mjs`) a Commons saját licencadatát olvassa ki, és csak szabad licencű képet fogad el (Creative Commons Nevezd meg, Nevezd meg – Így add tovább, CC0, közkincs és hasonlók). Licencadat nélküli vagy nem szabad kép kimarad. A szerző, a licenc és a forrásoldal képenként bekerül a jegyzékbe (`data/people/portraits.json`).
+- **Feldolgozás:** az atlaszkészítő (`tools/data/portraits-atlas.mjs`) a képet négyzetre vágja és átméretezi (magyar szereplők: 96, külföldiek: 64 képpont). A képeken más változtatás nincs: nincs retusálás, színezés, arccsere vagy generált tartalom.
+- **Megjelenítés:** a szereplők listáiban és adatlapján; az adatlapon a kép alatt áll a szerző és a licenc a forrásoldalra mutató hivatkozással, a teljes jegyzék a Beállítás Adatok fülén. A televíziós adásban és a 3D-s jelenetekben nem szerepel fénykép; ott a szereplők stilizált játékfigurák.
+- **Kapcsolattartási cím:** a Wikimedia a gépi kliensektől kapcsolattartási címet kér. A kérések kliensneve ezért tartalmazza a projekt nyilvános GitHub-címét (a felhasználó jóváhagyásával).
+- **Futtatás:** `node tools/data/portraits.mjs && node tools/data/portraits-atlas.mjs`. A felhőkörnyezet megosztott hálózati címéről a Wikimedia a kéréseket elutasítja, ezért a letöltést a felhasználó gépén kell futtatni. Amíg nem futott le, a jegyzék üres, és a felület monogramot mutat.
