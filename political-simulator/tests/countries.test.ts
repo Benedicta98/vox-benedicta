@@ -11,6 +11,7 @@ import { blockedCommand } from '../src/institutions/country.ts';
 import { exec } from '../src/game/commands.ts';
 import { upcoming } from '../src/politics/calendar.ts';
 import { moduleStatus } from '../src/institutions/status.ts';
+import { SCENARIOS } from '../src/institutions/modules/hungary.ts';
 import type { Country, World } from '../src/world/types.ts';
 
 /** A jogszabályokból kézzel felvett elvárások (a modulfájloktól függetlenül leírva): a legutóbbi dokumentált választás utáni rendes választás napja és hétnapja, a választási rendszer, a házak létszáma, a kormányalakítás és -buktatás szabálya. */
@@ -141,6 +142,17 @@ test('a világ választásai magyar játék közben: szabály szerinti napok, ar
   assert.deepEqual(archiveOf(w, 'USA').filter((x) => x.kind === 'lower' && x.sim).map((x) => iso(x.day)), ['2028-11-07', '2030-11-05', '2032-11-02']); assert.deepEqual(archiveOf(w, 'USA').filter((x) => x.kind === 'head').map((x) => iso(x.day)), ['2028-11-07', '2032-11-02']);
   assert.equal(JSON.stringify(run().archive), JSON.stringify(w.archive), 'a világ választásai nem determinisztikusak');
   assert.equal(JSON.parse(JSON.stringify(w)).archive.USA.length, w.archive!.USA.length, 'az archívum egyszerű JSON');
+});
+
+test('korábbi kezdőnap: a naptár a szabályból indul, a nem korhű összetétel jelölve van, a világ választásai lefutnak', (t) => {
+  const sc = SCENARIOS.find((x) => x.start < '2025-01-01'); if (!sc) return t.skip('nincs korábbi kezdőnap a forgatókönyvek között');
+  const w = newGame({ seed: 'korabbi', mode: 'observer', country: 'HUN', scenario: sc.id }), us = w.countries.USA, y = ymd(w.day).y, nov = (yy: number): number => { let d = parseDay(`${yy}-11-01`); while (weekday(d) !== 1) d++; return d + 1; };
+  const first = [y, y + 1, y + 2].map((k) => k % 2 === 0 ? nov(k) : 0).find((d) => d > w.day)!;
+  assert.equal(iso(us.nextElection), iso(first), 'az Egyesült Államok első választása a rögzített napon'); assert.equal(iso(us.headUntil!).slice(5), '01-20');
+  for (const id of MODULE_IDS) { const c = w.countries[id], R = c.inst.rules!; assert.ok(c.nextElection > w.day, `${id}: a következő választás a kezdőnap után van`); assert.equal(weekday(c.nextElection), R.cal.weekday, `${id}: a választás hétnapja`); const r0 = archiveOf(w, id)[0]; assert.ok(r0.day <= w.day); if (!r0.sim && /nem korhű/.test(r0.note ?? '')) assert.equal(r0.est, true, `${id}: a nem korhű kezdősor jelölése`); }
+  for (let d = 0; d < 365 * 3; d++) tick(w);
+  const rows = archiveOf(w, 'USA').filter((x) => x.sim && x.kind === 'lower'); assert.ok(rows.length >= 1, 'nem volt képviselőházi választás'); for (const x of rows) { const q = ymd(x.day); assert.equal(q.y % 2, 0); assert.equal(q.m, 11); assert.equal(weekday(x.day), 2); }
+  JSON.stringify(w);
 });
 
 test('régi mentés: a modul nélküli állapot betölthető, a szabályok az első napon pótlódnak', () => {
