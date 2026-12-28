@@ -10,7 +10,7 @@ function follow(cfg: Parameters<typeof newGame>[0], years: number): { hit: strin
   const w = newGame(cfg), n = w.nation, c = w.countries[n.id], hit: string[] = [], miss: string[] = [], end = w.day + Math.round(years * 365.25);
   while (w.day < end) {
     const up = upcoming(w), today = up.filter((u) => u.day === w.day + 1), before = n.elections.length, pres = n.president.until, sched = c.nextElection; tick(w);
-    for (const u of today) { const tag = `${u.kind} ${fmtDate(w.day, 'hu', true)}`; if (u.kind === 'parliament' && sched !== u.day) continue; const ok = u.kind === 'president' ? n.president.until > pres : n.elections.slice(before).some((e) => e.kind === u.kind && e.day === w.day); (ok ? hit : miss).push(tag); }
+    for (const u of today) { const tag = `${u.kind} ${fmtDate(w.day, 'hu', true)}`; if (u.kind === 'parliament' && sched !== u.day) continue; const he = c.headElect, ok = u.kind === 'president' ? n.president.until > pres || he?.day1 === w.day || he?.day2 === w.day : u.kind === 'upper' ? (w.archive?.[n.id] ?? []).some((x) => x.kind === 'upper' && x.day === w.day) : n.elections.slice(before).some((e) => e.kind === u.kind && e.day === w.day); (ok ? hit : miss).push(tag); }
     for (const e of n.elections.slice(before)) if (e.kind !== 'referendum' && !(e.kind === 'president') && !today.some((u) => u.kind === e.kind) && !(e.kind === 'parliament')) miss.push(`váratlan ${e.kind} ${fmtDate(e.day, 'hu', true)}`);
   }
   return { hit, miss };

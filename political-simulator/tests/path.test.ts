@@ -96,7 +96,7 @@ test('kormányzati tisztség: felkérés és kérés a súly alapján; a miniszt
   const mine = POLICIES.find((d) => d.post === m.post), other = POLICIES.find((d) => d.post !== m.post)!; p.influence = 60; assert.equal(exec(w, { k: 'nbill', changes: [{ policy: other.id, to: other.max }] }).ok, false);
   if (mine) { const to = n.policy[mine.id] + mine.step <= mine.max ? n.policy[mine.id] + mine.step : n.policy[mine.id] - mine.step, r = exec(w, { k: 'nbill', changes: [{ policy: mine.id, to }] }); assert.ok(r.ok, r.text); const b = n.bills.at(-1)!; assert.equal(b.by, bloc); assert.equal(b.actor, p.actor); }
   // egy év miniszterség: a tárca megmarad, a havi kormányzati léptetés a játékost nem menti fel
-  for (let d = 0; d < 365; d++) tick(w); assert.equal(postOf()?.kind, 'minister'); assert.ok(g.ministers.some((x) => x.actor === p.actor)); assert.ok(me.fame > 0.15);
+  const f0 = me.fame; for (let d = 0; d < 365; d++) tick(w); assert.equal(postOf()?.kind, 'minister'); assert.ok(g.ministers.some((x) => x.actor === p.actor)); assert.ok(me.fame > f0 + 0.03, `a miniszter ismertsége nő: ${f0.toFixed(3)} → ${me.fame.toFixed(3)}`);
   assert.ok(exec(w, { k: 'nresign', what: 'post' }).ok); assert.equal(postOf(), undefined); assert.equal(n.government!.ministers.length, 13); assert.ok(!n.government!.ministers.some((x) => x.actor === p.actor)); assert.equal(me.role, 'országgyűlési képviselő');
 });
 
@@ -119,7 +119,10 @@ test('a képviselő, aki helyi tisztséget szerez, elveszíti a mandátumát; a 
 
 test('a pártelnöki tisztújítás esélye a súlyból következik; a pálya lépcsői követik az állapotot', () => {
   const w = fork(), p = w.player!, c0 = leadChance(w)!; assert.ok(c0.pm, 'a párt elnöke a hivatalban lévő miniszterelnök'); assert.ok(c0.ch <= 0.1, `polgármesterként a miniszterelnökkel szemben alig van esély: ${c0.ch}`);
-  natOf(p).standing = 0.9; natOf(p).mp = { since: w.day, cid: null, ticket: 'TISZA' }; const c1 = leadChance(w)!; assert.ok(c1.ch >= c0.ch); w.nation.actors[p.actor].fame = 0.9; assert.ok(leadChance(w)!.ch > c1.ch); delete p.nat!.mp;
+  natOf(p).standing = 0.9; natOf(p).mp = { since: w.day, cid: null, ticket: 'TISZA' }; const c1 = leadChance(w)!; assert.ok(c1.ch >= c0.ch);
+  // az ismertség hatása ott mérhető, ahol az esély nem a határértéken áll: nyitott tisztújításon (az elnök távozott) az esély az ismertséggel nő
+  { const o = fork(), me = o.nation.actors[o.player!.actor], P = o.nation.parties.find((x) => x.id === 'TISZA')!; o.nation.actors[P.leader].active = false; natOf(o.player!).standing = 0.3; const ch = [0.1, 0.3, 0.5, 0.7, 0.9].map((f) => { me.fame = f; const c = leadChance(o)!; assert.equal(c.open, true); return c.ch; }); assert.ok(ch.every((x, i) => !i || x >= ch[i - 1]), ch.join(' ')); assert.ok(ch[4] > ch[0], ch.join(' ')); }
+  w.nation.actors[p.actor].fame = 0.9; assert.ok(leadChance(w)!.ch >= c1.ch); delete p.nat!.mp;
   const L = ladder(w); assert.deepEqual(L.map((s) => s.id), ['local', 'councillor', 'mayor', 'mp', 'statesec', 'minister', 'chair', 'pm']); assert.equal(L.find((s) => s.id === 'mayor')!.state, 'now'); assert.equal(L.find((s) => s.id === 'pm')!.state, 'open'); assert.match(nextStep(w), /jelölését|függetlenként/);
 });
 

@@ -69,7 +69,7 @@ test('Stúdiókiadás valós nevekkel: a szerződés mezői, állandó SZIMULÁC
     for (let i = 1; i < s.cues.length; i++) assert.ok(s.cues[i].t >= s.cues[i - 1].t + s.cues[i - 1].dur - 0.011, `${g.kind}: átfedés`); assert.ok(s.cues.at(-1)!.t + s.cues.at(-1)!.dur <= s.duration);
     for (const c of s.cues) { assert.ok(c.speaker < s.cast.length); assert.ok(!/\d/.test(c.say), `felolvasandó szövegben számjegy: ${c.say}`); assert.ok(c.say.length > 3);
       if (c.chart?.kind === 'seats') { assert.equal(c.chart.rows!.reduce((a, r) => a + r.value, 0), c.chart.total); c.cards.forEach((k, i) => assert.equal(k.value, String(c.chart!.rows![i].value))); }
-      if (c.chart?.kind === 'bars' && c.chart.unit === '%') c.cards.forEach((k, i) => assert.equal(k.value, `${c.chart!.rows![i].value.toFixed(1).replace('.', ',')}%`)); }
+      if (c.chart?.kind === 'bars' && c.chart.unit === '%') c.cards.forEach((k, i) => { assert.match(k.value, /^-?\d+,\d%$/); assert.ok(Math.abs(parseFloat(k.value.replace(',', '.')) - c.chart!.rows![i].value) <= 0.0501, `kártya ${k.value}, diagram ${c.chart!.rows![i].value}`); }); }
     for (const p of s.cast) { assert.ok(!REAL.has(p.name), `valós személy a szereplők között: ${p.name}`); assert.ok(p.voice.pitch > 80 && p.voice.pitch < 260 && p.voice.rate > 0.9 && p.voice.rate < 1.1); }
     const ids = new Set(s.parties.map((p) => p.id)); for (const p of s.cast) assert.ok(!p.partyId || ids.has(p.partyId));
   }

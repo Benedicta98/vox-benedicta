@@ -2,6 +2,7 @@
 import type { ElectoralKind, InstitutionSpec, SystemKind } from '../world/types.ts';
 import type { CountryRow } from '../world/data.ts';
 import { KNOWN } from '../world/known.ts';
+import { MODULES } from './modules/index.ts';
 
 export type Rule = [ElectoralKind, number, InstitutionSpec['electoral']['formula'], number?];
 /** Közismert, a választási törvényekben rögzített alapszabályok; [rendszer, küszöb, képlet, egyéni helyek] */
@@ -20,7 +21,23 @@ const HOUSE: Record<string, string> = { DEU: 'Bundestag', AUT: 'Nemzeti Tanács'
 export const houseName = (id: string, en: string): string => HOUSE[id] ?? (/National Assembly|National People|Assembly of People/.test(en) ? 'Nemzetgyűlés' : /National Council/.test(en) ? 'Nemzeti Tanács' : /Shura/.test(en) ? 'Súra Tanács' : /Legislative Assembly/.test(en) ? 'Törvényhozó Gyűlés' : /Representatives|Deputies|House of|Legislative Chamber|Delegates/.test(en) ? 'Képviselőház' : 'Parlament');
 /** államfői megbízatás hónapban, ahol nem öt év */
 const HEAD_TERM: Record<string, number> = { USA: 48, BRA: 48, ARG: 48, CHL: 48, COL: 48, NGA: 48, GHA: 48, HND: 48, GTM: 48, ECU: 48, CRI: 48, DOM: 48, TWN: 48, MEX: 72, PHL: 72, FIN: 72, AUT: 72, VEN: 72, LBN: 72, RUS: 72, EGY: 72, IRL: 84, ITA: 84, ISR: 84, KAZ: 84, ISL: 48, IRN: 48, ROU: 60, LVA: 48 };
-export function deriveInstitutions(r: CountryRow): InstitutionSpec {
+/** Országmodul ráépítése a levezetett alapra: a kézzel rögzített szabályok felülírják a levezetettet. A mandátumszám a dokumentált eredményből marad, ha van. */
+function withModule(spec: InstitutionSpec, id: string): InstitutionSpec {
+  const M = MODULES[id]; if (!M) return spec;
+  const by = M.rules.head.by;
+  // a választási rendszer, a létszám és a megbízatás hossza a beépített szabálytáblából és az adatcsomagokból jön (a modul ugyanazt rögzíti; a frissebb, forrásolt adatcsomag az erősebb)
+  return {
+    ...spec, source: 'országmodul: alkotmány és választási törvény, jogszabályhely szerint (src/institutions/modules)', federal: M.federal,
+    lower: { name: M.lower.name, seats: spec.lower.seats || M.lower.seats, termMonths: spec.lower.termMonths || M.lower.termMonths, elected: true },
+    upper: M.upper ? { name: M.upper.name, seats: M.upper.seats, termMonths: M.upper.termMonths, elected: M.upper.elected } : null,
+    head: { title: M.head.title, by: by === 'hereditary' ? 'hereditary' : by === 'assembly' ? 'parliament' : 'people', termMonths: M.head.termMonths, veto: M.head.veto },
+    pmTitle: M.gov.pmTitle, investiture: M.gov.investiture, noConfidence: M.gov.noConfidence, rules: JSON.parse(JSON.stringify(M.rules)) as typeof M.rules, // másolat: két játszma nem osztozhat módosítható adaton
+  };
+}
+/** Régi mentés országának intézményi adatai a modul szerint; a mandátumszám a mentésé marad. */
+export const moduleSpec = (spec: InstitutionSpec, id: string): InstitutionSpec => withModule(spec, id);
+export function deriveInstitutions(r: CountryRow): InstitutionSpec { return withModule(deriveBase(r), r.id); }
+function deriveBase(r: CountryRow): InstitutionSpec {
   const sys = (r.sys === 'other' ? 'parliamentary' : r.sys) as SystemKind;
   const kn = KNOWN[r.id], seats = Math.max(9, kn?.doc ? kn.rows.reduce((a, p) => a + p[2], 0) : r.lower?.seats ?? 100), term = Math.min(6, Math.max(2, r.lower?.term ?? 4)) * 12;
   const how = r.lower?.how ?? '', es = r.lower?.sys ?? '';

@@ -10,6 +10,7 @@ import { ROW } from '../world/data.ts';
 import { ymd } from '../core/calendar.ts';
 import { say } from '../events/text.ts';
 import { startThread } from '../events/threads.ts';
+import { headTakesOffice } from '../institutions/country.ts';
 
 export function stepParties(w: World): void {
   const n = w.nation, r = rngOf(w, 'parties');
@@ -66,5 +67,6 @@ function retire(w: World, a: Actor, dead: boolean): void {
   const n = w.nation, r = rngOf(w, 'actors'), age = ymd(w.day).y - a.born; a.active = false;
   if (a.fame > 0.45) news(w, { topic: 'politics', w: 0.35 + 0.35 * a.fame, title: dead ? `Elhunyt ${a.name}` : say(n, r, [`Visszavonul ${a.name}`, `${a.name} lezárja közéleti pályáját`]), body: `${a.ageEst ? 'Bejelentette a döntést.' : `${age} éves volt${dead ? '.' : ', amikor bejelentette a döntést.'}`} Utolsó tisztsége: ${a.role}.${a.q ? ' (Szimulált esemény.)' : ''}`, actors: [a.id], tone: dead ? -0.4 : 0 });
   a.role = 'volt ' + a.role.replace(/^volt /, ''); const g = n.government; if (g) { g.ministers = g.ministers.filter((m) => m.actor !== a.id); if (g.pm === a.id) { const P = party(n, g.parties[0])!; const c = politicians(n, P.id).filter((x) => x.id !== a.id).sort((x, z) => z.fame - x.fame)[0]; if (c) { g.pm = c.id; c.role = w.countries[n.id].inst.pmTitle; c.since = w.day; if (P.leader === a.id) P.leader = c.id; news(w, { topic: 'politics', w: 0.85, title: `${c.name} veszi át a kormány vezetését`, body: `${a.name} távozása után a ${P.short} ${c.name} mellett döntött.`, actors: [c.id] }); } } }
-  if (n.president.actor === a.id) n.president.until = Math.min(n.president.until, w.day + 45);
+  // az államfő távozása: öröklésnél az utód azonnal trónra lép, másutt 45 napon belül új államfőt választanak
+  if (n.president.actor === a.id) { if (w.countries[n.id].inst.head.by === 'hereditary') { n.president.until = w.day; headTakesOffice(w); } else n.president.until = Math.min(n.president.until, w.day + 45); }
 }

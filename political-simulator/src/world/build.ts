@@ -3,11 +3,14 @@ import type { Country, CountryId, Demography, Economy, LightParty } from './type
 import { COUNTRIES, SOVEREIGN, countryByEnglish, type CountryRow } from './data.ts';
 import { deriveInstitutions, seatPower } from '../institutions/derive.ts';
 import { clamp, dlog, dpow } from '../core/dmath.ts';
-import { dayOf, parseDay } from '../core/calendar.ts';
+import { dayOf, iso, parseDay } from '../core/calendar.ts';
 import type { Rng } from '../core/rng.ts';
 
 import { partyColors } from './partycolors.ts';
-import { GOVERNING, HU_SHORT, KNOWN } from './known.ts';
+import { GOVERNING, HEAD_UNTIL, HU_SHORT, KNOWN } from './known.ts';
+import { MODULES } from '../institutions/modules/index.ts';
+import { headTermAt, nextRegular, onOrBefore } from '../institutions/rules.ts';
+import { initUpper } from './archive.ts';
 const PARTY_COLORS = ['#5b8ff0', '#e2703a', '#3fae8e', '#c9a227', '#c86aa8', '#7b6be0', '#d9534f', '#7f9b3f', '#4aa8c9', '#a0785a', '#8d8f96', '#b4b0a4'];
 const v = (x: [number | null, number] | null | undefined, d: number): number => (x && Number.isFinite(x[1]) ? x[1] : d);
 
@@ -90,9 +93,27 @@ export function buildCountry(r: CountryRow, rng: Rng, startDay: number): Country
   };
 }
 
+/**
+ * Országmodul alkalmazása a felépített országra: a következő választás napja a naptárszabályból, az államfő megbízatásának vége
+ * a dokumentált hivatalba lépésből, a felsőház kezdő összetétele becslésből. Modul nélküli országot nem érint.
+ */
+export function applyModule(c: Country, startDay: number): Country {
+  const M = MODULES[c.id], R = c.inst.rules; if (!M || !R) return c;
+  // a legutóbbi dokumentált választás napja: a beépített eredménytábla (adatcsomaggal frissülhet) és a modul közül a kezdőnap előtti legkésőbbi
+  const dates = [M.lastElection?.date, KNOWN[c.id]?.date].filter((x): x is string => !!x).map((x) => parseDay(x)).filter((d) => d <= startDay); let last = dates.length ? Math.max(...dates) : null;
+  if (last != null) { let next = nextRegular(c, last); while (next < startDay + 14) { last = next; next = nextRegular(c, last); } c.lastElection = Math.min(last, startDay); c.nextElection = next; }
+  // korábbi kezdőnap: a dokumentált választás még a jövőben van; rögzített naptárnál a szabály adja a napot, másutt a becsült nap a szabály hétnapjára kerül
+  else if (R.cal.rule === 'fixed_date' && !R.cal.pick?.startsWith('third')) c.nextElection = nextRegular(c, startDay);
+  else { const d = onOrBefore(c.nextElection, R.cal.weekday); c.nextElection = d >= startDay + 14 ? d : d + 7; }
+  const fixed = HEAD_UNTIL[c.id] ? parseDay(HEAD_UNTIL[c.id]) : null, h = R.head.by === 'hereditary' ? null : headTermAt(c.id, c.inst, iso(startDay), startDay, parseDay);
+  // a kézzel rögzített megbízatási határidő csak akkor érvényes, ha a kezdőnapon hivatalban lévő államfőé (korábbi kezdőnapnál nem az)
+  if (R.head.by !== 'hereditary') { const u = fixed != null && h && Math.abs(fixed - h.until) <= 5 ? fixed : h?.until ?? (fixed != null && fixed > startDay && fixed - startDay < c.inst.head.termMonths * 31 ? fixed : null); if (u != null) { c.headUntil = u; c.headTerms = h?.terms ?? 1; } }
+  initUpper(c, startDay);
+  return c;
+}
 export function buildCountries(rng: Rng, startDay: number): Record<CountryId, Country> {
   const out: Record<CountryId, Country> = {};
-  for (const r of SOVEREIGN) out[r.id] = buildCountry(r, rng, startDay);
+  for (const r of SOVEREIGN) out[r.id] = applyModule(buildCountry(r, rng, startDay), startDay);
   return out;
 }
 
