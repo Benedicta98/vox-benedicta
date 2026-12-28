@@ -49,6 +49,8 @@ A szárazföldi szomszédságot a játék a saját világtérképének topológi
 - **Soros elnökség:** 2030 végéig a dokumentált beosztás; utána a tagállamok körforgása (modellfeltevés, a felület jelöli).
 - **Többéves pénzügyi keret:** a javaslat a GNI százalékában; a nettó befizetők kisebbet, a kedvezményezettek nagyobbat akarnak. Minden elbukott forduló után a javaslat félúton közeledik a tagállamok középértékéhez.
 - **Bővítés:** kérelmező → tagjelölt → tárgyaló → tag; minden lépcsőhöz egyhangúság kell. A tárgyalások a jelölt felkészültségétől és a tagállamok hozzáállásától függő ütemben haladnak (a teljes folyamat nagyjából egy évtized), a csatlakozási szerződés megerősítése után a belépés a kereskedelmet nyolc év alatt mintegy 25 százalékkal bővíti a többi tagállammal. Az új kormány a jelölt országban felfüggesztheti a folyamatot.
+- **Ki kér felvételt:** az az európai állam, amelynek jó a viszonya az Unióval, vagy amelynek a kivitele legalább harmadrészt az Unióba megy (gazdasági ráutaltság). A feltételek teljesülése után a kérelem nem azonnal, hanem hónapok vagy néhány év alatt érkezik meg; a korábban csatlakozást elutasító gazdag országoknál és az Egyesült Királyságnál ehhez tartósan Unió-barát külpolitika is kell.
+- **Történelmi kezdőpontok:** a ma tagállamnak számító országok egykori csatlakozási folyamatának dátumai (kérelem, tagjelöltség, tárgyalások megnyitása) nincsenek a gyűjtésben, csak a belépés dokumentált napja (Wikidata). A kiinduló állapot ebből **visszaszámolt becslés, „bizonytalan adat” jelöléssel**: ha a belépés a kezdőnaptól számítva hat éven belül történt, a tárgyalások már folynak (annál előrehaladottabban, minél közelebb volt a belépés), nyolc éven belül az ország tagjelölt, tíz éven belül kérelmező. A belépés napja a játékban nem előre rögzített: a tanácsi szavazások és a jelölt állapota dönti el, ezért eltérhet a valóságostól (a próbákban a 2002-es kezdésből a tíz 2004-es belépő 2006–2007-ben, az 1990-es kezdésből Ausztria, Finnország és Svédország 1999-ben csatlakozott).
 
 ## Szankciók
 
@@ -123,6 +125,7 @@ A nemzetközi állapot a mentés része (`World.intl`), négy év után nagyjáb
 ## Ismert korlátok
 
 - **A viszonyok alapja a szervezeti tagság.** Történelmi szembenállás csak a rövid, bizonytalanként jelölt listán keresztül jelenik meg, és a motor középértékhez húzása miatt mintegy tíz év alatt elhalványul.
+- **A történelmi kezdőpontokon a világ a mai országokból áll:** a kilencvenes években is külön állam például Szerbia, Montenegró vagy Bosznia-Hercegovina, és kérhetik a felvételüket; az akkori államszövetségek és a délszláv háborúk nincsenek modellezve. A régi kezdőpontokon a szankciók és a megállapodások közül csak az szerepel, amelynek a kezdőnapja a gyűjtésben megvan.
 - **A felkészültség alig különbözteti meg a tagjelölteket:** a motor bizalmi és stabilitási mutatói a legtöbb jelöltnél hasonlók, ezért a bővítés sorrendjét főleg a kiinduló állapot és a tagállamok hozzáállása adja.
 - **Néhány ország tartósan a stabilitási mutató alsó határán áll** (a motor korábbi viselkedése): náluk ismétlődik a hatalomváltás, a szankció és az elvándorlás.
 - **A tagállamok álláspontja képlet,** nem a valós kormányok ismert álláspontja. Egy valós vétó vagy alku csak akkor áll elő, ha a képlet tényezői is abba az irányba mutatnak.

@@ -10,6 +10,7 @@ import { dayOf, iso, parseDay, ymd } from '../core/calendar.ts';
 import { clamp } from '../core/dmath.ts';
 import { rngOf } from '../game/context.ts';
 import seedJson from '../../data/intl/seed.json' with { type: 'json' };
+import histJson from '../../data/hu/history/world.json' with { type: 'json' };
 import bordersJson from '../../data/intl/borders.json' with { type: 'json' };
 
 export interface SeedFormat { id: string; hu: string; since: number; m: CountryId[]; council?: boolean; u?: boolean; src: string[] }
@@ -23,6 +24,8 @@ interface Seed {
   sanctions: SeedSanction[]; pacts: SeedPact[]; candidates: SeedCand[]; shy: { ids: CountryId[]; note: string }; norec: Record<CountryId, { ids: CountryId[]; u?: boolean; note: string }>; rivals: { u?: boolean; note: string; list: [CountryId, CountryId, string, number, string][] }; mff: { periods: [number, number][]; agreed: number; src: string[]; note: string };
 }
 export const SEED = seedJson as unknown as Seed;
+/** Dokumentált csatlakozási napok (Wikidata, a történelmi kezdőpontok adatfájlja): [szervezet, ország, tag ettől a naptól]. */
+const JOINED = (histJson as unknown as { membership: [string, string, string | null, string | null][] }).membership;
 /** A legnagyobb nettó kőolaj- és földgázexportőrök: az ellenük hozott ágazati szankció megmozdítja a világpiaci energiaárat. */
 export const ENERGY = new Set<CountryId>(SEED.energy.ids);
 /** Együttműködési formátumok. council: a tagok az EU Tanácsában egyeztetik az álláspontjukat. */
@@ -102,6 +105,14 @@ export function seedIntl(w: World, I: Intl): void {
     // az előrehaladás a rögzítés napjára (asOf) vonatkozik: korábbi kezdőnapnál időarányosan kisebb
     const asOf = c.asOf ? parseDay(c.asOf) : w.start, prog = st === 2 ? (c.prog ?? 0) * clamp((w.start - since) / Math.max(1, asOf - since), 0, 1) : 0;
     I.eu.cand[c.id] = { st, since, prog: Math.round(prog * 1000) / 1000, doc: true, ...(c.frozen && (c.id !== 'TUR' || d0 >= '2018-06-26') ? { wait: w.start + 1095 } : {}), ...(c.u ? { u: true } : {}) };
+  }
+  // Történelmi kezdőpont: a mai tagállamok korábbi csatlakozási folyamatának dátumai nincsenek a gyűjtésben, csak a belépés dokumentált napja.
+  // A kiinduló állapot ebből visszaszámolt becslés (bizonytalan adatként jelölve): hat éven belüli belépésnél a tárgyalások már folynak,
+  // nyolc éven belül az ország tagjelölt, tíz éven belül kérelmező. A belépés napja nem előre rögzített: a folyamat a játékban dől el.
+  if (nEU >= 6) for (const [org, id, from] of JOINED) {
+    if (org !== 'EU' || !from || from <= d0 || !w.countries[id] || eu(id) || I.eu.cand[id]) continue;
+    const T = (parseDay(from) - w.start) / 365.25; if (T > 10) continue;
+    I.eu.cand[id] = T <= 6 ? { st: 2, since: w.start - Math.round(365 * clamp(6 - T, 0.3, 5)), prog: Math.round(clamp(1 - T / 6.5, 0.08, 0.97) * 1000) / 1000, doc: true, u: true } : { st: T <= 8 ? 1 : 0, since: w.start - 400, prog: 0, doc: true, u: true };
   }
   // a többéves pénzügyi keret: a kezdőnapon futó időszak elfogadott, a következőről a játékban születik döntés
   const [from, to] = mffAt(ymd(w.start).y); I.eu.mff = { from, to, size: 1.1, round: 0, done: true };

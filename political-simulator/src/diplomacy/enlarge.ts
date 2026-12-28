@@ -14,7 +14,7 @@ import { fmtDate, ymd } from '../core/calendar.ts';
 import type { Rng } from '../core/rng.ts';
 import { ROW } from '../world/data.ts';
 import { num } from '../i18n/hungarian.ts';
-import { NM, atWar, bump, euList, fp, intlOf, isEU, relS, tellI } from './state.ts';
+import { atWar, bump, euList, fp, intlOf, isEU, link, NM, relS, tellI } from './state.ts';
 import { SEED, SHY, mffAt } from './seed.ts';
 import { idealBudget, openDossier, positions, readiness, richOf, tallyText, type Tally } from './council.ts';
 
@@ -37,6 +37,7 @@ function accede(w: World, c: Country): void {
 export function enlargeOutcome(w: World, d: Dossier, t: Tally, r: Rng): void {
   const I = intlOf(w), id = d.on!, x = I.eu.cand[id]; if (!x) return; const lvl = d.lvl ?? 1;
   if (t.ok) {
+    delete x.doc; delete x.u; // a játékban megszavazott lépcső már szimulált állapot, nem a kezdőnapi dokumentált tény
     if (lvl === 1) { x.st = 1; x.since = w.day; tellI(w, 'eu', `Tagjelölt lett: ${NM(id)}`, tallyText(w, d, t), { c: ['EU', id], tone: 0.4 }); }
     else if (lvl === 2) { x.st = 2; x.since = w.day; x.prog = 0; tellI(w, 'eu', `Megnyíltak a csatlakozási tárgyalások: ${NM(id)}`, `${tallyText(w, d, t)} A tárgyalások üteme az ország felkészültségétől és a tagállamok egyetértésétől függ.`, { c: ['EU', id], tone: 0.4 }); }
     else { x.join = w.day + r.int(400, 620); tellI(w, 'eu', `Aláírták a csatlakozási szerződést: ${NM(id)}`, `${tallyText(w, d, t)} A szerződést minden tagállamnak meg kell erősítenie; a belépés kitűzött napja ${fmtDate(x.join)}.`, { c: ['EU', id], w: 0.6, tone: 0.5 }); }
@@ -58,7 +59,9 @@ export function stepEnlarge(w: World, r: Rng): void {
   for (const c of Object.values(w.countries).sort((a, b) => (a.id < b.id ? -1 : 1))) {
     if (C[c.id] || !eligible(w, c)) continue;
     const need = SHY.has(c.id) || c.id === 'GBR' ? 0.6 : -0.2;
-    if (relS(w, 'EU', c.id) > 25 && fp(w, c.id) >= need && c.eco.trust > 0.3 && w.day - c.govSince > 180 && !w.wars.some((x) => x.intensity > 0 && [x.a, x.b].includes(c.id) && (isEU(w.countries[x.a]) || isEU(w.countries[x.b])))) {
+    // a kérelem oka a jó viszony vagy a gazdasági ráutaltság: akinek a kivitele legalább harmadrészt az Unióba megy, annak akkor is érdeke a tagság, ha még nincs közös szervezetük
+    const R = relS(w, 'EU', c.id), wants = R > 25 || (R > -5 && link(w, c.id, 'EU') > 0.3);
+    if (wants && fp(w, c.id) >= need && c.eco.trust > 0.3 && w.day - c.govSince > 180 && !w.wars.some((x) => x.intensity > 0 && [x.a, x.b].includes(c.id) && (isEU(w.countries[x.a]) || isEU(w.countries[x.b]))) && r.bool(0.03)) {
       C[c.id] = { st: 0, since: w.day, prog: 0 };
       tellI(w, 'eu', `${NM(c.id)} kérte felvételét az Európai Unióba`, 'A kérelemről a Bizottság véleménye után a Tanács dönt; a tagjelölti státuszhoz és minden további lépéshez egyhangúság kell.', { c: ['EU', c.id], tone: 0.3 });
     }

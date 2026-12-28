@@ -164,6 +164,15 @@ test('két játszma egy folyamatban nem hat egymásra (a gyorsítótárak világ
   const x = obs('intl-iso'), z = obs('intl-iso-masik', 'DEU'); for (let i = 0; i < 400; i++) { tick(z); tick(x); } // ugyanazokon a napokon lépnek
   assert.equal(stateHash(x), h, 'a közben futó másik játszma nem változtat az eredményen');
 });
+test('történelmi kezdőpont: a később csatlakozó országok folyamata a dokumentált belépési napból indul, és a bővítés a játékban megtörténik', () => {
+  const w = obs('intl-2002', 'HUN', 'hu-2002-05'), C = w.intl!.eu.cand, n0 = euList(w).length; assert.equal(n0, 15, 'tizenöt tagállam 2002-ben');
+  for (const id of ['HUN', 'POL', 'CZE', 'SVK', 'SVN', 'EST', 'LVA', 'LTU', 'CYP', 'MLT']) { assert.equal(C[id]?.st, 2, `${id} tárgyal`); assert.ok(C[id].u, `${id}: a tárgyalás állása visszaszámolt becslés, bizonytalan adatként jelölve`); assert.ok(C[id].prog > 0.5 && C[id].prog < 1, `${id}: a tárgyalás előrehaladott, de nem lezárt`); }
+  assert.ok(C.BGR?.st === 2 && C.BGR.prog < C.HUN.prog, 'a később belépő ország tárgyalása kevésbé előrehaladott'); assert.ok(!w.countries.HUN.orgs.includes('EU'), 'a kezdőnapon Magyarország még nem tag');
+  run(w, 8 * 365); const n1 = euList(w).length; assert.ok(n1 >= 22 && n1 <= 28, `nyolc év alatt lezajlik a nagy bővítés (${n1} tag)`);
+  const joined = w.intl!.log.filter((x) => x.k === 'eu' && /csatlakozott/.test(x.text)).length; assert.ok(joined >= 7, 'a csatlakozások a krónikában szimulált eseményként szerepelnek');
+  // 1990-ben a tíz évnél távolabbi belépőknek még nincs folyamatuk
+  const o = obs('intl-1990', 'HUN', 'hu-1990-05').intl!.eu.cand; assert.ok(!o.HUN && !o.POL, 'a kilencvenes évek elején még nincs kérelem'); assert.equal(o.AUT?.st, 2, 'Ausztria (1995) folyamata már tart');
+});
 test('régi mentés (nemzetközi állapot nélkül) betölthető: az állapot a dokumentált tényekből jön létre', () => {
   const w = obs('intl-old'); run(w, 45); const s = JSON.parse(JSON.stringify(w)) as World; delete s.intl; for (const x of s.wars) delete x.un;
   assert.doesNotThrow(() => run(s, 120)); const I = s.intl!; assert.ok(I, 'az állapot létrejött'); assert.ok(I.sanctions.some((x) => x.by === 'EU' && x.on === 'RUS' && x.doc)); assert.ok(I.eu.cand.UKR); assert.equal(finite(I), null);

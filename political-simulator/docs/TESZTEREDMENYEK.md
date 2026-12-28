@@ -4,7 +4,7 @@
 
 ## Automatikus tesztek
 
-`npm test`: 222 teszt 26 fájlban, mind sikeres. `npm run check`: nincs típushiba. (A táblázat első tizenhat sora a korábbi szakaszok tesztjeit írja le; a második szakasz új tesztjei alatta állnak.)
+`npm test`: 244 teszt 27 fájlban, mind sikeres. `npm run check`: nincs típushiba. (A táblázat első tizenhat sora a korábbi szakaszok tesztjeit írja le; a második szakasz új tesztjei alatta állnak.)
 
 | Terület | Mit ellenőriz |
 |---|---|
@@ -33,6 +33,7 @@
 | Elemző üzemmód (17) | hivatalos adatokból a kihirdetett eredmény; Monte-Carlo-futások ismételhetősége; visszamérés; a játék állapotától való függetlenség |
 | Stúdiókiadás (10) | minden műsor ugyanabban a formátumban; valós személy nem szólal meg; a fiktív változatban egyetlen valós név vagy pártnév sem marad, a számok változatlanok |
 | Illesztések (6) | kitalált szereplő nem kap ismert valós nevet (30 ezer generált név és egy húszéves játék); történelmi világban a fiktív kiadás nem tartalmaz korabeli nevet; EP-választás csak uniós tagországban; ellenséges pártok nem egyesülnek; a területi szórás ötven éven át megmarad; a kormányfőválasztáson nincs hiányzó |
+| Nemzetközi kapcsolatok (22) | a minősített többség és az egyhangúság szabályai számpéldákon (55% és 65%, négytagú blokkoló kisebbség, a tartózkodás hatása); a kiinduló állapot csak dokumentált tételekből áll, mindegyikhez van forrás, a krónika üres; Koszovó ügyében az öt el nem ismerő tagállam nemmel szavaz; a csúcsnaptár a dokumentált házigazdákat és napokat követi, 2027-ben nincs NATO-csúcs; a szankció visszafogja, a feloldás lassan helyreállítja a kétoldalú kereskedelmet; energiaexportőr elleni szankció árat emel; egyetlen vétó elég az uniós rendszer lejártához; a játékos szankciót csak kiváltó okkal kezdeményezhet, uniós tagként a Tanács dönt, kívülállóként nemzeti rendszer lép életbe; a kormányfő vétója megakasztja az egyhangú döntést és rontja a viszonyt; a játszott ország vitájáról a kormány két körben dönt; a vita három fokozata és lezárása; uniós tagállam kereskedelmi vitája a többi tagállamot is érinti; az államcsőd átterjed a partnerekre és a sérülékeny országokra; a vándorlásban a világ népessége nem változik, a befogadás korlátja érvényesül; háború után ENSZ-szavazás és szankció következik; azonos mag azonos történetet ad, mentésből folytatva is; két egyidejű játszma nem hat egymásra; a régi mentés és két történelmi kezdőpont betölthető; a 2002-es kezdőponton a tíz 2004-es belépő tárgyaló országként indul (becsült, bizonytalanként jelölt állapot), és nyolc év alatt lezajlik a nagy bővítés; négy szimulált év egyetlen nemzetközi szövegében sincs valós személy neve |
 
 A hivatalos adatok beépítése egy régebbi hibát is megmutatott: a pártvezetők kezdő népszerűsége eltolta a kiinduló arányokat (a Fidesz–KDNP 2022-ben 59,5%-ról indult a dokumentált 54% helyett). Javítva, teszt őrzi.
 

@@ -51,6 +51,7 @@ export function longRun(country: string, years: number, seed: string, scenario?:
   // a parlament létszáma a hatályos szabályt követi: ha egy dokumentált reform megváltoztatja (Magyarország, 2011: 386 → 199), az nem hiba
   let size = n.mps.length, rule = w.countries[country].inst.lower.seats;
   const euStart = new Set(Object.values(w.countries).filter((c) => c.orgs.includes('EU')).map((c) => c.id)); let recMonths = 0, enMonths = 0, migrIn = 0, migrOut = 0, movedM = 0; const tradeR: [number, number] = [1, 1], pairR: [number, number] = [1, 1];
+  const S = (): Set<string> => new Set<string>(), seen = { disp: S(), hard: S(), tw: S(), debt: S(), other: S(), sanc: S(), fta: S(), vote: S(), veto: S(), summit: S() };
   const badNum = (x: unknown, p: string): string | null => { if (typeof x === 'number') return Number.isFinite(x) ? null : p; if (!x || typeof x !== 'object') return null; for (const k of Object.keys(x)) { const b = badNum((x as Record<string, unknown>)[k], p + '.' + k); if (b) return b; } return null; };
   let el = n.elections.length, lead = n.government?.parties[0] ?? '', leadChanges = 0, newLed = false, gap = 0, noGov = 0, snaps = (n.chron ?? []).filter((c) => c.kind === 'snap').length;
   for (let d = 0; d < 365.25 * years && faults.length < 6; d++) {
@@ -69,6 +70,10 @@ export function longRun(country: string, years: number, seed: string, scenario?:
       tradeR[0] = Math.min(tradeR[0], w.global.trade); tradeR[1] = Math.max(tradeR[1], w.global.trade); for (const k in I.trade) { pairR[0] = Math.min(pairR[0], I.trade[k]); pairR[1] = Math.max(pairR[1], I.trade[k]); }
       for (const k in I.migr) { migrIn = Math.max(migrIn, I.migr[k]); migrOut = Math.min(migrOut, I.migr[k]); } let fl = 0; for (const k in I.flow) fl += I.flow[k]; movedM = Math.max(movedM, fl / 1000);
       if (I.disputes.filter((x) => !x.over).length > 12) faults.push(`${iso(w.day)}: tizenkettőnél több nyitott diplomáciai vita`);
+      // a tárolt listák korlátosak (a régi tételek kiesnek), ezért az összesítés havonta gyűjti, ami a játék során valaha előfordult
+      for (const x of I.disputes) { seen.disp.add(x.id); if (x.st >= 3) seen.hard.add(x.id); } for (const x of I.crises) (x.kind === 'tradewar' ? seen.tw : x.kind === 'debt' ? seen.debt : seen.other).add(x.id);
+      for (const x of I.sanctions) if (!x.doc) seen.sanc.add(x.id); for (const x of I.pacts) if (x.kind === 'fta' && !x.doc && x.st === 'force') seen.fta.add(x.id);
+      for (const v of I.eu.votes) { const k = v.day + '|' + v.title; seen.vote.add(k); if (!v.ok) seen.veto.add(k); } for (const x of I.summits) seen.summit.add(x.day + '|' + x.f);
       if (d % 360 === 15) { const b = badNum(I, 'intl'); if (b) faults.push(`${iso(w.day)}: nem véges szám a nemzetközi állapotban (${b})`); }
     }
   }
@@ -80,9 +85,9 @@ export function longRun(country: string, years: number, seed: string, scenario?:
     const log: Record<string, number> = {}; for (const x of I.log) log[x.k] = (log[x.k] ?? 0) + 1; const kb = JSON.stringify(I).length / 1024;
     if (pairR[0] < 0.04 || pairR[1] > 1.9) faults.push(`kétoldalú kereskedelmi szorzó a tartományon kívül: ${pairR[0].toFixed(2)}…${pairR[1].toFixed(2)}`); if (tradeR[0] < 0.8 || tradeR[1] > 1.25) faults.push(`a világkereskedelem mutatója a tartományon kívül: ${tradeR[0].toFixed(3)}…${tradeR[1].toFixed(3)}`);
     if (kb > 700) faults.push(`a nemzetközi állapot mérete ${kb.toFixed(0)} kB`); if (migrIn > 0.021) faults.push(`az érkezők és a visszatérők együttes éves üteme ${(migrIn * 1000).toFixed(1)}‰, a két felső korlát összege fölött`);
-    intl = { log, eu: Object.values(w.countries).filter((c) => c.orgs.includes('EU')).length, joined: Object.values(w.countries).filter((c) => c.orgs.includes('EU') && !euStart.has(c.id)).map((c) => c.id), votes: I.eu.votes.length, vetoes: I.eu.votes.filter((v) => !v.ok).length, sanc: I.sanctions.filter((x) => !x.ended).length, sancNew: I.sanctions.filter((x) => !x.doc).length,
-      disputes: I.disputes.length, hard: I.disputes.filter((x) => x.st >= 3).length, tradewars: I.crises.filter((x) => x.kind === 'tradewar').length, debt: I.crises.filter((x) => x.kind === 'debt').length, recMonths, enMonths, trade: tradeR, pair: pairR, migrIn, migrOut, movedM,
-      newsShare: n.news.filter((x) => (x.data as { intl?: string } | undefined)?.intl).length / Math.max(1, n.news.length), kb, summits: I.summits.length, pacts: I.pacts.filter((x) => x.kind === 'fta' && !x.doc && x.st === 'force').length };
+    intl = { log, eu: Object.values(w.countries).filter((c) => c.orgs.includes('EU')).length, joined: Object.values(w.countries).filter((c) => c.orgs.includes('EU') && !euStart.has(c.id)).map((c) => c.id), votes: seen.vote.size, vetoes: seen.veto.size, sanc: I.sanctions.filter((x) => !x.ended).length, sancNew: seen.sanc.size,
+      disputes: seen.disp.size, hard: seen.hard.size, tradewars: seen.tw.size, debt: seen.debt.size, recMonths, enMonths, trade: tradeR, pair: pairR, migrIn, migrOut, movedM,
+      newsShare: n.news.filter((x) => (x.data as { intl?: string } | undefined)?.intl).length / Math.max(1, n.news.length), kb, summits: seen.summit.size, pacts: seen.fta.size };
   }
   const pat = n.news.map((x) => x.title.replace(/\d+([,.]\d+)?/g, '#')), cnt = new Map<string, number>(); for (const t of pat) cnt.set(t, (cnt.get(t) ?? 0) + 1);
   return {
