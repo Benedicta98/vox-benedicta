@@ -81,6 +81,14 @@ Az utolsó körben javított hibák: túlexponált arcok az irodában, levágott
 
 A 2018-as kezdésből, 1440×900 és 390×800 képpontos méretben: Önkormányzatok áttekintés, településlap változással (Hódmezővásárhely), betöltetlen tisztséggel (Budapest VIII. kerület) és változás nélkül (Debrecen, Szeged), Főváros, az Archívum fül mindhárom évre, Szabályok; a játék 2019. október 14-ig futtatva, utána a szimulált választás áttekintése és az önkormányzati választás éjszakája a Meridiánon. Programhiba nem volt. A képek alapján javított hibák: a hat fül nem fért ki a panelbe (az utolsó nem látszott), az élő adás órája rálógott a stúdiófal grafikájának címére, a kerületeket sorszámmal nem lehetett megtalálni, levágott felirat a jelmagyarázatban, kilógó táblázatfejléc. A szimulált 2019-es műsor szövegét teljes egészében végigolvastam két véletlen maggal.
 
+## Böngészős ellenőrzés: országmodulok és polgármesterlista (2.0, 8. lépés eleje)
+
+1440×900 és 390×800 képpontos ablakban, programhiba nélkül:
+
+- Világ → Modulok: 21 soros táblázat görgetés nélkül kifér; Spanyolországnál „Elavult” jelzés a 2026. novemberi választás miatt; Németország adatlapján a forrás és a becsült arányok megnevezve.
+- Politikusok → Polgármesterek (2027-es kezdés): 3177 település, 3145 dokumentált polgármester, 32 helyen betöltetlen vagy nem megállapítható; keresés névre (Karácsony) és településre (Szeged); a debreceni sorra kattintva a település adatlapja nyílik meg.
+- 2018-as kezdés, a szimulált 2019-es választás után: 2441 dokumentált és 736 kitalált polgármester, külön jelöléssel.
+
 ## Amit nem lehetett ellenőrizni
 
 - **Az időközi választások teljes köre.** A 2014 és 2025 közötti polgármester-váltásokról nincs teljes, géppel olvasható hivatalos forrásom; a Wikidatából átvett adatokat a nagyobb városoknál szúrópróbával (Hódmezővásárhely, Salgótarján, Győr, Budapest VIII. kerület) vetettem össze a köztudott tényekkel, a többit nem.

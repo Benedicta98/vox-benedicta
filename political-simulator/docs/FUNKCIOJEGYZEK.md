@@ -64,6 +64,12 @@
 | 9. Fotorealisztikus helyszínek | nincs kész; csak a felhasználó gépén végezhető |
 | 10. A világ többi országa | nincs kész |
 
+### Politikusok: polgármesterek
+
+- A Politikusok menü „Polgármesterek” szűrője mind a 3177 település és a főváros vezetőjét mutatja, névre és településre kereshetően, jelölő szerint szűrhetően. A dokumentált valós személy és a játékban megválasztott kitalált szereplő külön jelölést kap; a sorra kattintva a település adatlapja nyílik meg.
+- A lista mindig a játék aktuális állapotát adja: a kezdőnapon a legutóbbi hivatalos választás (és a forrásolt változások) szerinti neveket, egy szimulált választás után az új, kitalált polgármestereket is.
+- Hiányzik: a polgármesterek életrajza és korábbi tisztségei (a hivatalos választási adat csak nevet és jelölőt ad), a képviselő-testületek tagjainak neve.
+
 ### Országmodulok: mi működik
 
 - **Állapot a játékban:** a Saját ország menü Modul füle nyolc területen mutatja, mi kész, mi részleges és mi hiányzik (választási szabályok, legutóbbi eredmény, korábbi kezdőnapok, állam- és kormányfő, miniszterek és képviselők, kormánypártok, területi szint, országspecifikus intézmények). A Világ menü Modulok füle az első hullám húsz országát és Magyarországot egy táblázatban adja. Az új játék országválasztója is kiírja a besorolást.
