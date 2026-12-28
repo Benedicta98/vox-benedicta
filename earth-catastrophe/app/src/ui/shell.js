@@ -149,7 +149,7 @@ export class Shell {
     if (!sim) return;
     setText(this.t.date, fmtDate(sim.date, { short: true }));
     const hh = String(sim.hour).padStart(2, '0');
-    setText(this.t.sub, `${hh}:00 ${t('shell.utc')} · ${t('shell.day', { n: fmtInt(Math.floor(sim.day) + 1) })}${this.game.lagging ? ' · ⚠' : ''}`);
+    setText(this.t.sub, `${hh}:00 ${t('shell.utc')} · ${t('shell.day', { n: fmtInt(Math.floor(sim.elapsedDays) + 1) })}${this.game.lagging ? ' · ⚠' : ''}`);
     this.t.sub.title = this.game.lagging ? t('shell.lagging') : '';
     let pop = 0, deaths = 0;
     const K = sim.countries;

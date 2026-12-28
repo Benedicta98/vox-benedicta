@@ -1,6 +1,7 @@
 // A small invented world in data-pack format, for fast unit tests of the engine itself.
 // (Module tests use the real data pack.) Two continents, seven countries, a plate boundary.
 import { encodeTyped } from '../core/codec.js';
+import { dcos, dhypot } from '../core/dmath.js';
 
 export function makeSyntheticWorldData() {
   const w = 360, h = 180, n = w * h;
@@ -19,7 +20,7 @@ export function makeSyntheticWorldData() {
       const i = r * w + c;
       elevation[i] = -4000; elevMax[i] = -3800;
       plate[i] = lon < 60 ? 0 : 1;
-      boundaryDistKm[i] = Math.min(65535, Math.round(Math.abs(lon - 60) * 111 * Math.cos((lat * Math.PI) / 180)));
+      boundaryDistKm[i] = Math.min(65535, Math.round(Math.abs(lon - 60) * 111 * dcos((lat * Math.PI) / 180)));
       boundaryType[i] = lat > 20 ? 1 : lat > -10 ? 4 : 3; // subduction in the north, transform, then a spreading ridge
       let coast = 3000;
       for (const [s, nn, ww, e, id] of boxes) {
@@ -32,7 +33,7 @@ export function makeSyntheticWorldData() {
           coast = Math.min(coast, edge * 111);
         } else {
           const dLat = Math.max(s - lat, 0, lat - nn), dLon = Math.max(ww - lon, 0, lon - e);
-          coast = Math.min(coast, Math.hypot(dLat, dLon) * 111);
+          coast = Math.min(coast, dhypot(dLat, dLon) * 111);
         }
       }
       coastDistKm[i] = Math.round(coast);

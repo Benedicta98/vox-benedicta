@@ -1,5 +1,7 @@
 // Spherical geometry helpers and the global lat/lon grid.
 
+import { dsin, dcos, dasin, datan2, sq } from './dmath.js';
+
 export const EARTH_RADIUS_KM = 6371.0088;
 export const DEG = Math.PI / 180;
 export const KM_PER_DEG = EARTH_RADIUS_KM * DEG; // ≈ 111.195 km per degree of latitude
@@ -29,24 +31,24 @@ export function wrapLon(lon) {
 export function haversineKm(lat1, lon1, lat2, lon2) {
   const p1 = lat1 * DEG, p2 = lat2 * DEG;
   const dp = p2 - p1, dl = (lon2 - lon1) * DEG;
-  const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
-  return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(a)));
+  const a = sq(dsin(dp / 2)) + dcos(p1) * dcos(p2) * sq(dsin(dl / 2));
+  return 2 * EARTH_RADIUS_KM * dasin(Math.min(1, Math.sqrt(a)));
 }
 
 /** Initial bearing from point 1 to point 2, degrees clockwise from north in [0, 360). */
 export function bearingDeg(lat1, lon1, lat2, lon2) {
   const p1 = lat1 * DEG, p2 = lat2 * DEG, dl = (lon2 - lon1) * DEG;
-  const y = Math.sin(dl) * Math.cos(p2);
-  const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
-  return (Math.atan2(y, x) / DEG + 360) % 360;
+  const y = dsin(dl) * dcos(p2);
+  const x = dcos(p1) * dsin(p2) - dsin(p1) * dcos(p2) * dcos(dl);
+  return (datan2(y, x) / DEG + 360) % 360;
 }
 
 /** Point reached from (lat, lon) travelling distKm along the given bearing. Returns [lat, lon]. */
 export function destination(lat, lon, bearing, distKm) {
   const d = distKm / EARTH_RADIUS_KM, b = bearing * DEG, p1 = lat * DEG, l1 = lon * DEG;
-  const sinP2 = Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(b);
-  const p2 = Math.asin(clamp(sinP2, -1, 1));
-  const l2 = l1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * sinP2);
+  const sinP2 = dsin(p1) * dcos(d) + dcos(p1) * dsin(d) * dcos(b);
+  const p2 = dasin(clamp(sinP2, -1, 1));
+  const l2 = l1 + datan2(dsin(b) * dsin(d) * dcos(p1), dcos(d) - dsin(p1) * sinP2);
   return [p2 / DEG, wrapLon(l2 / DEG)];
 }
 
@@ -67,8 +69,8 @@ export class Grid {
     this.rowCellWidthKm = new Float64Array(h);
     for (let r = 0; r < h; r++) {
       const latN = (90 - r * cellDeg) * DEG, latS = (90 - (r + 1) * cellDeg) * DEG;
-      this.rowAreaKm2[r] = EARTH_RADIUS_KM * EARTH_RADIUS_KM * (cellDeg * DEG) * (Math.sin(latN) - Math.sin(latS));
-      this.rowCellWidthKm[r] = KM_PER_DEG * cellDeg * Math.cos(this.latOfRow(r) * DEG);
+      this.rowAreaKm2[r] = EARTH_RADIUS_KM * EARTH_RADIUS_KM * (cellDeg * DEG) * (dsin(latN) - dsin(latS));
+      this.rowCellWidthKm[r] = KM_PER_DEG * cellDeg * dcos(this.latOfRow(r) * DEG);
     }
   }
 
@@ -135,7 +137,7 @@ export class Grid {
     const w = this.w;
     for (let r = r0; r <= r1; r++) {
       const clat = this.latOfRow(r);
-      const cosLat = Math.cos(clat * DEG);
+      const cosLat = dcos(clat * DEG);
       // Longitude half-span that can contain points within the radius on this row.
       let span;
       if (cosLat < 1e-6 || Math.abs(clat) + dLat >= 89.5) span = w; // near a pole: scan the whole row

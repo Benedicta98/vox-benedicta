@@ -95,7 +95,7 @@ export const GRID_FIELDS = {
 export const GLOBALS = {
   globalTempAnom:  { init: 0, owner: 'atmosphere.climate', doc: 'Global mean temperature anomaly vs the start of the run, °C.' },
   ghgForcing:      { init: 0, owner: 'atmosphere.climate', doc: 'Long-term greenhouse warming trend applied so far, °C.' },
-  aerosolCooling:  { init: 0, owner: 'atmosphere.climate (volcano/impact add via sim.addGlobal)', doc: 'Stratospheric aerosol / dust cooling, °C (positive = colder).' },
+  aerosolCooling:  { init: 0, owner: 'atmosphere.climate (volcano and impact modules add to it directly)', doc: 'Stratospheric aerosol / dust cooling, °C (positive = colder).' },
   sunlight:        { init: 1, owner: 'atmosphere.climate', doc: 'Fraction of normal sunlight reaching the surface.' },
   ozoneLoss:       { init: 0, owner: 'cosmic.astro', doc: 'Ozone layer depletion 0..1.' },
   kp:              { init: 1, owner: 'cosmic.solar', doc: 'Planetary geomagnetic index 0..9.' },

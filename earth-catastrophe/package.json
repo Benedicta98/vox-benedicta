@@ -9,13 +9,15 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test --test-reporter=dot \"tests/**/*.test.js\"",
-    "test:verbose": "node --test \"tests/**/*.test.js\"",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-reporter=dot \"tests/**/*.test.js\"",
+    "test:verbose": "node --disable-warning=ExperimentalWarning --test \"tests/**/*.test.js\"",
     "bench": "node tools/bench.js",
     "sim": "node tools/cli.js",
     "dev": "node tools/dev-server.js",
     "build": "node tools/build.js",
-    "geodata": "python3 tools/geodata/build_world.py"
+    "geodata": "python3 tools/geodata/build_world.py",
+    "foundation": "node --disable-warning=ExperimentalWarning tools/sync-foundation.js",
+    "foundation:check": "node --disable-warning=ExperimentalWarning tools/sync-foundation.js --check"
   },
   "devDependencies": {
     "lucide-static": "^1.96.0",

@@ -4,6 +4,11 @@ This document is the binding contract between the workstreams. The code in `sim/
 the source of truth; where this text and the code disagree, the code wins and this file
 gets fixed.
 
+**The foundation of this game is the Global Political Simulator** (`political-simulator/`,
+the owner's other project): the same kernel, the same country ids, the same shock / news /
+studio vocabulary, so that the two can run as one game later. §15 is the contract for that;
+it applies to every workstream.
+
 ## 1. Layers
 
 ```
@@ -39,11 +44,16 @@ never writes simulation state: it reads state and issues **commands**.
 ## 2. Determinism
 
 Same world pack + same module list + same seed + same commands ⇒ bit-identical state
-(`sim.hash()`), on the same JS engine. Rules for all code under `sim/core` and `sim/modules`:
+(`sim.hash()`) in Node and in every browser. Rules for **all code under `sim/`**:
 
 * No `Math.random()`, `Date.now()`, `new Date()` without an argument, `performance.now()`
   (except the opt-in profiler in the engine), timers, or I/O.
-* Random numbers only from `sim.rng('<moduleId>[.<purpose>]')`.
+* Random numbers only from `sim.rng('<moduleId>[.<purpose>]')`. The generator is the
+  political simulator's (`sim/foundation/rng.js`); a stream offers both method families:
+  `next()` / `f()` uniform [0,1), `range(a, b)`, `int(n)` → [0, n) and `int(a, b)` → [a, b]
+  inclusive, `chance(p)` / `bool(p)`, `pick(arr)`, `weighted(weights)` → index and
+  `weighted(items, fn)` → item, `normal(mean, sd)` / `n(mean, sd)`, `exp(rate)`,
+  `poisson(lambda)`, `powerLaw(min, max, alpha)`, `shuffle(arr)`. Seeds are strings.
 * Iterate arrays and typed arrays in index order. Do not rely on `Map`/`Set` iteration
   unless insertion order is itself deterministic. Sort with a total order (add an id
   tie-break).
@@ -53,13 +63,23 @@ Same world pack + same module list + same seed + same commands ⇒ bit-identical
 * Anything a module needs to remember goes into its private state object
   (`state.modules[id]`), never into module-level variables. Derived, static, recomputable
   data goes into `world.derived[id]` via `buildStatic(world)`.
-* `Math.sin/exp/log…` may differ in the last bit between JS engines; cross-engine equality
-  is therefore not guaranteed, same-engine equality is (and is tested).
+* **Deterministic maths only.** `Math.exp/log/pow/sin/cos/…` may differ in the last bit
+  between JS engines, so they are banned in `sim/`, together with the `**` operator and
+  `Math.hypot/cbrt`. Import from `sim/core/dmath.js` instead: `dexp, dlog, dlog10, dlog2,
+  dpow, dsqrt, dsin, dcos, dtan, datan, datan2, dasin, dacos, dtanh, dcbrt, dhypot, sigmoid,
+  logit, clamp, clamp01, lerp, approach, sq, gauss, smoothstep, PI, TWO_PI, DEG2RAD,
+  RAD2DEG` (angles in radians). Note `dpow(a, b)` returns 0 for `a <= 0`. Write `x * x`
+  for squares. Allowed directly: `Math.sqrt, abs, min, max, floor, ceil, round, trunc, sign,
+  imul, fround, PI`. `tests/core/foundation.test.js` scans `sim/` and fails on a violation.
+  Presentation code (`app/`) is free to use `Math.*`.
 
 ## 3. Time
 
-One tick = one simulated hour. `sim.tick` (hours since start), `sim.day`, `sim.date`
-(UTC `Date`), `sim.year`, `sim.hour` (UTC), `sim.dayOfYear`, `sim.yearFrac` (0..1).
+One tick = one simulated hour. `sim.tick` (hours since start), `sim.elapsedDays`
+(fractional days since start), `sim.day` (**the political simulator's day number**: whole
+days since 1970-01-01, see `sim/foundation/calendar.js` — `iso(day)`, `fmtDate(day, 'hu')`,
+`parseDay('2030-01-01')`), `sim.date` (UTC `Date`), `sim.year`, `sim.hour` (UTC),
+`sim.dayOfYear`, `sim.yearFrac` (0..1). One political day = 24 ticks.
 Modules choose a `cadence` in ticks (1 = hourly, 24 = daily, 168 = weekly) and optionally
 an `offset`; `step` runs when `tick % cadence === offset`.
 
@@ -343,4 +363,64 @@ simulation fact behind it. All fictional broadcasts and maps carry a visible
   continuity test, behaviour tests with plausibility bounds, and a cascade test where it
   takes part in one.
 * Code and comments in English. Player-facing text in Hungarian and English.
+* The fictional television channel is **Meridián** — the political simulator's channel
+  (`CHANNEL` in `sim/foundation/contract.js`); never hard-code another brand.
 * Units: SI, km for distances on the globe, °C, m/s, USD, people as (fractional) numbers.
+
+## 15. Political foundation (link to the Global Political Simulator)
+
+The political simulator lives in `political-simulator/` (TypeScript; world = one JSON state;
+`tick(w)` = one day; `exec(w, command)`; `rngOf(w, stream)`; 197 sovereign countries with a
+monthly macro-economy, parties, governments, diplomacy; the Meridián television system).
+**It is never modified from this project.** Earth: Catastrophe builds on it as follows.
+
+**Kernel — `sim/foundation/` (generated, do not edit).** `tools/sync-foundation.js` reads the
+political simulator (a checkout in `$GPS_DIR` or `../political-simulator`, or the git ref
+`origin/claude/gps-2-0`), strips the TypeScript types and writes `rng.js`, `dmath.js`,
+`calendar.js`, `hash.js` verbatim, plus `contract.js` (`SHOCK_KEYS`, `NEWS_TOPICS`, `ISSUES`,
+`CHANNEL`, `STUDIO_FORMAT`, `STUDIO_VERSION`, `SPEECH_CHARS_PER_SEC`, `GPS_WORLD_FORMAT`,
+`GPS_DATA_VERSION`) and `countries.js` (`GPS_COUNTRY`: id → `{ id, iso2, hu, en, sovereign }`).
+`SOURCE.json` records the commit. A test fails when the snapshot is stale.
+
+**Seed and streams.** An Earth stream `sim.rng(name)` is exactly the political stream
+`rngOf(w, 'earth:' + name)`: state `[a, b, c, d]` (plain array) under
+`state.rng['earth:' + name]`, seeded from `seed + '/earth:' + name`. A world seed therefore
+produces the same catastrophes standalone and inside the political simulator.
+
+**Countries.** Every country of the data pack carries `gpsId` (the political simulator's id,
+`null` for the ten entities it does not know), `sovereign`, and its Hungarian name
+(`nameHu`) from the political simulator. `world.byGps[id]` → country index. Four codes
+differ: XKX→KOS, PSE→PSX, ESH→SAH, SSD→SDS (`sim/link/countries.js`).
+
+**politics → Earth: `sim.politics(countryIndex)`** returns
+`{ linked, governance, trust, stability, health, infra, war }` (all 0..1). When a political
+world is linked these are its values (`politicalSnapshot(w)` → logged command
+`link:political` → `state.politics`); otherwise a stand-in derived from the data pack.
+Modules must take the *political* inputs of their models from here, not invent their own:
+* `society.economy` — starting value and drift target of `countries.trust` / `stability`;
+  war (`war > 0`) depresses trade and stability;
+* `crisis.response` — how fast and how well an AI government reacts scales with `governance`;
+* `health.system` — surge capacity and care quality scale with `health`;
+* `epidemic.policy` — compliance with measures scales with `trust`;
+* `society.recovery` — rebuilding speed scales with `governance` and `infra`.
+
+**Earth → politics: `PoliticalFeed`** (`sim/link/political.js`) turns each day into
+`{ day, shocks: [{ country, key, v, hl, src: 'earth' }], news: [{ topic, title, body, w,
+tone, country, data }], deaths: [{ country, deaths }], decisions: [{ country, kind, type,
+sev }], global }` — `shocks` are the arguments of the political simulator's `addShock()`,
+`news` of its `news()`. `SHOCK_MODEL` maps the country columns (`lossUsd`, `deaths`,
+`deathsEpi`, `displaced`, `power`, `transport`, `health`, `airTraffic`, `trade`, `labor`,
+`agri`, `food`, `npi`, `epiPrev`, `hospLoad/hospCap`, `trust`) to the 17 shock channels;
+keep those columns meaningful. `applyFeed(w, feed, { addShock, news })` applies a feed.
+
+**Joint run: `EarthLink`.** `EarthLink.create({ w, world, modules, createSimulation })`
+starts an Earth simulation on the political seed and day; `link.day(w, host)` after each
+political `tick(w)` advances 24 Earth ticks and applies the feed; `toIsland()` /
+`fromIsland()` give the Earth part of a joint save (`World.earth`). Tested against the real
+political simulator in `tests/link/gps-live.test.js`.
+
+**Television.** One channel, Meridián. The news desk writes its programmes so that they
+can be released in the political simulator's studio format (`STUDIO_FORMAT` `gps-studio`,
+version 1, `kind: 'program'`: people, cues with `say` text, screens `title | cards | bars |
+map | quote | line`, permanent SIMULATION label) and played by the same external studio.
+

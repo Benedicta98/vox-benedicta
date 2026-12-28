@@ -3,6 +3,8 @@
 
 import { Grid, haversineKm, clamp, KM_PER_DEG } from '../core/geo.js';
 import { decodeTyped, hashValue } from '../core/codec.js';
+import { dexp, dlog10 } from '../core/dmath.js';
+import { applyPoliticalIdentity } from '../link/countries.js';
 
 /** Lower-cases and strips accents, for name search. */
 export function foldName(s) {
@@ -39,6 +41,8 @@ export class World {
       this.layers[name] = arr;
     }
     this.countries = data.countries;
+    /** Political simulator id → country index (see sim/link/countries.js). */
+    this.byGps = applyPoliticalIdentity(this.countries);
     this.cities = data.cities;
     this.plates = data.plates || [];
     this.plateBoundaries = data.plateBoundaries || [];
@@ -72,7 +76,7 @@ export class World {
       const c = this.countries[i];
       const pc = c.pop > 0 ? c.gdpUsd / c.pop : 0;
       this.gdpPerCap[i] = pc;
-      this.resilience[i] = clamp((Math.log10(Math.max(pc, 1)) - 2.5) / 2.4, 0, 1);
+      this.resilience[i] = clamp((dlog10(Math.max(pc, 1)) - 2.5) / 2.4, 0, 1);
       this.byIso3[c.iso3] = i;
     }
 
@@ -128,7 +132,7 @@ export class World {
         for (const id of cityIds) {
           const c = this.cities[id];
           const d = haversineKm(lat, lon, c.lat, c.lon);
-          if (d < 600) near += Math.sqrt(c.pop / 1e6) * Math.exp(-d / 180);
+          if (d < 600) near += Math.sqrt(c.pop / 1e6) * dexp(-d / 180);
         }
         wgt *= 0.15 + near;
         weights[i] = wgt;

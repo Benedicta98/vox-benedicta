@@ -5,7 +5,7 @@
 // no wall clock, no Math.random. The same seed, world, modules and commands always produce
 // the same state (see docs/ARCHITECTURE.md → Determinism).
 
-import { RngStream, seedStreamState, normalizeSeed } from './rng.js';
+import { RngStream, seedStreamState, normalizeSeed, streamKey } from './rng.js';
 import { CITY_COLUMNS, COUNTRY_COLUMNS, GRID_FIELDS, GLOBALS } from './schema.js';
 import { EVENT_TYPES, normalizeParams } from './event-types.js';
 import { EventStore, createEventsState } from './events.js';
@@ -147,6 +147,7 @@ export class Simulation {
       moduleVersions: {},
       metrics: createMetricsState(world),
       commands: { seq: 0, pending: [], log: [] },
+      politics: null,
     };
     const sim = new Simulation(world, modules, state);
     for (const m of modules) {
@@ -191,13 +192,18 @@ export class Simulation {
   }
 
   /** Days since the start of the run (fractional). */
-  get day() {
+  get elapsedDays() {
     return this.state.tick / TICKS_PER_DAY;
   }
 
   /** Simulated time as epoch milliseconds (UTC). */
   get epochMs() {
     return this.state.startEpochMs + this.state.tick * MS_PER_TICK;
+  }
+
+  /** Day number as the political simulator counts it (1970-01-01 = 0); one day = 24 ticks. */
+  get day() {
+    return Math.floor(this.epochMs / 86400000);
   }
 
   /** Simulated time as a Date (use the getUTC* accessors). */
@@ -226,12 +232,37 @@ export class Simulation {
   rng(name) {
     let stream = this._rng.get(name);
     if (!stream) {
-      let s = this.state.rng[name];
-      if (!s) s = this.state.rng[name] = seedStreamState(this.state.seed, name);
+      const key = streamKey(name);
+      let s = this.state.rng[key];
+      if (!s) s = this.state.rng[key] = seedStreamState(this.state.seed, name);
       stream = new RngStream(s);
       this._rng.set(name, stream);
     }
     return stream;
+  }
+
+  // ---- political foundation --------------------------------------------------------------
+
+  /**
+   * Political conditions of a country: the values of the linked political simulator when a
+   * `link:political` snapshot is present, otherwise a stand-in derived from the data pack.
+   * @param {number} country  country index
+   * @returns {{ linked: boolean, governance: number, trust: number, stability: number, health: number, infra: number, war: number }}
+   *   all 0..1; `governance` = capacity of the state to organise a response, `war` = intensity of an ongoing war
+   */
+  politics(country) {
+    let cache = this._politics;
+    if (!cache) cache = this._politics = new Array(this.world.countries.length).fill(null);
+    let p = cache[country];
+    if (p) return p;
+    const snap = this.state.politics, c = this.world.countries[country];
+    const row = snap && c && c.gpsId ? snap.countries[c.gpsId] : null;
+    if (row) p = { linked: true, governance: row.governance, trust: row.trust, stability: row.stability, health: row.health, infra: row.infra, war: row.war || 0 };
+    else {
+      const r = this.world.resilience[country] || 0;
+      p = { linked: false, governance: r, trust: 0.45 + 0.3 * r, stability: 0.55 + 0.4 * r, health: r, infra: r, war: 0 };
+    }
+    return (cache[country] = p);
   }
 
   // ---- modules --------------------------------------------------------------------------
@@ -273,7 +304,8 @@ export class Simulation {
   spawn(type, params, opts) {
     const owner = this._owners.get(type);
     if (!owner || !owner.spawn) return null;
-    const ev = owner.spawn(this, this.state.modules[owner.id], normalizeParams(type, params || {}), opts || {});
+    // The type is passed as a fifth argument so that modules owning several types know which one is meant.
+    const ev = owner.spawn(this, this.state.modules[owner.id], normalizeParams(type, params || {}), opts || {}, type);
     return ev || null;
   }
 
@@ -318,6 +350,13 @@ export class Simulation {
     if (type === 'spawn') {
       const ev = this.spawn(payload.eventType, payload.params, { lat: payload.lat, lon: payload.lon, name: payload.name });
       return ev ? { ok: true, eventId: ev.id } : { ok: false, error: 'not_spawned' };
+    }
+    if (type === 'link:political') {
+      // State of the political world (sim/link/political.js → politicalSnapshot); read through sim.politics().
+      this.state.politics = payload && payload.countries ? JSON.parse(JSON.stringify(payload)) : null;
+      this._politics = null;
+      this.emit('politics:changed', { linked: !!this.state.politics });
+      return { ok: true };
     }
     if (type === 'config') {
       for (const k of Object.keys(payload)) this.state.config[k] = payload[k];

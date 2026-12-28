@@ -15,8 +15,9 @@
 // Intensity units per hazard are listed in HAZARDS below.
 
 import { clamp } from './geo.js';
+import { dlog10, dpow, sigmoid } from './dmath.js';
 
-const sigmoid = (x) => 1 / (1 + Math.exp(-x));
+
 
 /**
  * Vulnerability table.
@@ -82,7 +83,7 @@ export const HAZARDS = {
   ashfall: {
     mode: 'peak', unit: 'mm deposited', felt: 1,
     dmg: (I, r) => sigmoid((I - (180 + 260 * r)) / 60),
-    inf: (I) => clamp(Math.log10(1 + I) / 2.3, 0, 1),
+    inf: (I) => clamp(dlog10(1 + I) / 2.3, 0, 1),
     L: 0.004, p: 1, inj: 6, warn: [0.7, 0.4, 0.2],
     sys: { power: 0.7, comms: 0.4, water: 0.7, transport: 1, health: 0.3 },
   },
@@ -152,12 +153,12 @@ export const HAZARDS = {
   // ---- rate hazards: `intensity` is degrees beyond what the place is used to, per day of exposure
   heat: {
     mode: 'rate', unit: '°C above the local heat threshold', felt: 3,
-    rate: (I, r) => 8e-7 * Math.pow(I, 1.5) * (1.6 - r),
+    rate: (I, r) => 8e-7 * dpow(I, 1.5) * (1.6 - r),
     inj: 6, warn: [0.85, 0.65, 0.55], powerSensitive: 1.0,
   },
   cold: {
     mode: 'rate', unit: '°C below the local cold threshold', felt: 3,
-    rate: (I, r) => 5e-7 * Math.pow(I, 1.5) * (1.6 - r),
+    rate: (I, r) => 5e-7 * dpow(I, 1.5) * (1.6 - r),
     inj: 4, warn: [0.85, 0.65, 0.55], powerSensitive: 2.0,
   },
 };
@@ -242,7 +243,7 @@ export class ImpactService {
     }
 
     // people
-    let deathFrac = H.L * (Math.pow(d1, H.p) - Math.pow(d0, H.p)) * warnMul * lethality;
+    let deathFrac = H.L * (dpow(d1, H.p) - dpow(d0, H.p)) * warnMul * lethality;
     if (deathFrac < 0) deathFrac = 0;
     const deaths = Math.min(present, present * deathFrac);
     const injured = Math.min(present - deaths, deaths * H.inj + present * dInc * 0.02);
@@ -293,7 +294,7 @@ export class ImpactService {
     const d1 = H.dmg(intensity, r) * exposure;
     const d0 = prev > 0 ? H.dmg(prev, r) * exposure : 0;
     const dInc = Math.max(0, d1 - d0);
-    let deathFrac = H.L * (Math.pow(d1, H.p) - Math.pow(d0, H.p)) * lethality;
+    let deathFrac = H.L * (dpow(d1, H.p) - dpow(d0, H.p)) * lethality;
     if (deathFrac < 0) deathFrac = 0;
     const deaths = present * deathFrac;
     const injured = deaths * H.inj + present * dInc * 0.02;
