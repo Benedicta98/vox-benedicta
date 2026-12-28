@@ -230,3 +230,21 @@ export interface World {
   local?: LocalState;
 }
 export interface Command { k: string; [x: string]: unknown }
+
+// --- Helyi és országos pálya összekapcsolása, önkormányzati élet (minden mező választható: a régi mentésekben nincs) ---
+/** Országgyűlési egyéni jelöltség helyi pályáról. state: asp = jelentkezett, nom = a párt jelöltje, list = csak listás hely, reg = nyilvántartásba vett független jelölt, fail = meghiúsult. */
+export interface NatRun { cons: number; how: 'party' | 'ind'; day: number; state: 'asp' | 'nom' | 'list' | 'reg' | 'fail'; rank?: number; note?: string }
+/** A helyi pályáról induló játékos országos pályája: jelöltség, képviselői munka, kormányzati tisztség. Minden értéke szimulált. */
+export interface NatCareer {
+  run?: NatRun;
+  /** képviselői mandátum: mióta, melyik egyéni körzetben (null = listás), milyen színekben (FUGG = független) */ mp?: { since: number; cid: string | null; ticket: string };
+  /** parlamenti tekintély, körzeti beágyazottság, viszony a frakció és a párt vezetésével (0–1) */ standing: number; home: number; loyal: number;
+  post?: { kind: 'statesec' | 'minister'; post: string; since: number };
+  offer?: { kind: 'statesec' | 'minister'; post: string; day: number; due: number };
+  /** a legutóbbi saját kérés napja; megszerzett képviselői mandátumok száma; a pályán már betöltött tisztségek */ asked?: number; terms?: number; held?: string[];
+  last?: { day: number; cons: number; ticket: string; share: number; place: number; won: boolean; via?: 'smc' | 'list'; rank?: number; reach?: number };
+}
+export interface Player { /** országos pálya helyi indulásból */ nat?: NatCareer }
+/** Megüresedett országgyűlési egyéni mandátum: időközi választással kell betölteni. */
+export interface SeatVacancy { cid: string; party: PartyId; name: string; day: number; why: string }
+export interface Nation { /** megüresedett egyéni mandátumok */ vacant?: SeatVacancy[] }

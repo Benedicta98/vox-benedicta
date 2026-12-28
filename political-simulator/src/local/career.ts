@@ -15,6 +15,7 @@ import { ROWS, fullName, isMixed } from './data.ts';
 import { AREAS, CAPITAL_KEY, DEV, NQ, PROJECT, TAX_MAX, ensureGov, govOf, keyOf, startProject, townName, townPop, type Finance, type Outcome } from './gov.ts';
 import type { CharacterSpec, PartySpec } from '../game/player.ts';
 import { foundParty } from '../game/player.ts';
+import { afterFailedBid, incompatible, leadChance, natRole, stepNational, vacateParliamentSeat } from '../career/national.ts';
 
 export interface LocalSpec { town: number; bloc: string }
 const FOCUS: Record<CharacterSpec['focus'], Partial<Actor['skills']>> = { orator: { rhetoric: 0.78, media: 0.7 }, organiser: { organisation: 0.8, policy: 0.55 }, expert: { economy: 0.72, policy: 0.75, law: 0.6 }, diplomat: { diplomacy: 0.8, rhetoric: 0.6 } };
@@ -146,16 +147,18 @@ export function goNational(w: World, how: string, ps: PartySpec = {}): Outcome {
   const p = w.player, lc = p?.local, n = w.nation; if (!p || !lc) return no('Nincs helyi pályád.'); if (p.party) return no('Már országos pártot vezetsz.'); const me = actor(n, p.actor)!, r = rngOf(w, 'player');
   const led = lc.office === 'mayor' || lc.office === 'capital';
   if (how === 'found') {
-    if (!led && lc.terms < 1 && lc.known < 0.6) return no('Országos párt alapításához polgármesteri múlt vagy nagy helyi ismertség kell.'); if (p.influence < 12) return no('Ehhez 12 befolyás kell.'); p.influence -= 12;
+    if (!led && lc.terms < 1 && lc.known < 0.6 && !p.nat?.mp) return no('Országos párt alapításához polgármesteri múlt, képviselői mandátum vagy nagy helyi ismertség kell.'); if (p.influence < 12) return no('Ehhez 12 befolyás kell.'); p.influence -= 12;
     const pid = foundParty(w, me, { ...ps, issue: ps.issue ?? me.issue }, r, { cons: ROWS[lc.town].o, boost: 0.5 + 0.9 * lc.known + (lc.office === 'capital' ? 0.4 : 0) }); p.party = pid; p.founded = true; lc.bloc = led ? lc.bloc : pid;
+    for (const m of n.mps) if (m.actor === me.id) { m.party = pid; const c = n.cons.find((x) => x.id === m.cid); if (c?.mp) c.mp.party = pid; } // a mandátum a képviselővel együtt az új párthoz kerül
     p.delegate = { formation: false, programme: false, campaign: false, debate: false, lines: true, ...p.delegate }; me.fame = clamp01(Math.max(me.fame, 0.3)); me.goals = [{ kind: 'leadership', w: 1 }];
     return log(w, `Országos pártot alapítottál: ${party(n, pid)!.name}. Mostantól a Politikai karrier menüben az országos teendőid is megjelennek.`);
   }
   if (how === 'lead') {
     const P = party(n, lc.bloc), L = actor(n, P?.leader); if (!P || !P.active) return no('Nem vagy országos párt tagja.'); const last = n.effect['llead'] ?? -9999; if (w.day - last < 365) return no('A legutóbbi tisztújítás óta nem telt el egy év.'); if (p.influence < 15) return no('Ehhez 15 befolyás kell.'); p.influence -= 15; n.effect['llead'] = w.day;
-    const ch = clamp(0.08 + 1.3 * (me.fame - (L?.fame ?? 0.5)) + 0.25 * lc.chapter + (lc.office === 'capital' ? 0.2 : led ? 0.1 : 0) + 0.5 * clamp(1 - (n.support[P.id] ?? 0) / Math.max(0.01, n.effect['sup0:' + P.id] ?? 0.1), -0.3, 0.6), 0.02, 0.85);
-    if (!r.bool(ch)) { news(w, { topic: 'party', w: 0.4, title: `${P.short}: a tisztújításon ${L?.name ?? 'az elnök'} maradt a párt élén`, body: `${me.name} kihívóként indult, de a küldöttek többsége a jelenlegi vezetést támogatta.`, actors: [me.id, ...(L ? [L.id] : [])], tone: -0.1 }); return log(w, `A tisztújításon alulmaradtál (az esélyed ${Math.round(ch * 100)}% volt). Egy év múlva újra megpróbálhatod.`); }
-    if (L) { L.role = 'alelnök'; L.fame = clamp01(L.fame - 0.05); } me.party = P.id; me.role = 'pártelnök'; me.fame = clamp01(Math.max(me.fame, 0.45)); me.goals = [{ kind: 'leadership', w: 1 }]; P.leader = me.id; p.party = P.id; p.delegate = { formation: false, programme: false, campaign: false, debate: false, lines: true, ...p.delegate };
+    const x = leadChance(w)!, ch = x.ch;
+    if (!r.bool(ch)) { news(w, { topic: 'party', w: 0.4, title: x.open ? `${P.short}: ${me.name} alulmaradt a tisztújításon` : `${P.short}: a tisztújításon ${L?.name ?? 'az elnök'} maradt a párt élén`, body: x.open ? `${me.name} is indult az elnöki tisztségért, de a küldöttek többsége más jelöltet támogatott.` : `${me.name} kihívóként indult, de a küldöttek többsége a jelenlegi vezetést támogatta.`, actors: [me.id, ...(L && !x.open ? [L.id] : [])], tone: -0.1 }); afterFailedBid(w, ch, x.open); return log(w, `A tisztújításon alulmaradtál (az esélyed ${Math.round(ch * 100)}% volt). Egy év múlva újra megpróbálhatod.`); }
+    if (L) { L.role = x.open ? 'volt pártelnök' : 'alelnök'; L.fame = clamp01(L.fame - 0.05); } for (const t of n.threads) if (!t.over && t.kind === 'leadership' && t.data.party === P.id) t.over = true;
+    me.party = P.id; me.role = 'pártelnök'; me.fame = clamp01(Math.max(me.fame, 0.45)); me.goals = [{ kind: 'leadership', w: 1 }]; P.leader = me.id; p.party = P.id; p.delegate = { formation: false, programme: false, campaign: false, debate: false, lines: true, ...p.delegate };
     news(w, { topic: 'party', w: 0.7, title: `Új elnök a ${P.short} élén: ${me.name}`, body: `A tisztújító kongresszus ${fullName(ROWS[lc.town])} ${OFFICE_HU[lc.office]}${lc.office ? 'ét' : 'át'} választotta elnökké.`.replace('politikusét', 'politikusát'), actors: [me.id], tone: 0.2 });
     return log(w, `Megválasztottak a ${P.short} elnökévé. Mostantól a Politikai karrier menüben az országos teendőid is megjelennek.`);
   }
@@ -165,6 +168,7 @@ export function goNational(w: World, how: string, ps: PartySpec = {}): Outcome {
 /** Napi léptetés: ismertség, hírnév, helyi ügyek. wd: a hét napja (1 = hétfő). */
 export function stepLocalCareer(w: World, wd: number): void {
   const p = w.player, lc = p?.local; if (!p || !lc) return; const me = actor(w.nation, p.actor); if (!me) return; const g = myGov(w), led = lc.office === 'mayor' || lc.office === 'capital';
+  stepNational(w, wd);
   if (led && isPlayerPm(w)) { leaveOffice(w, 'Miniszterelnökként lemondtál a polgármesteri tisztségről; a település vezetését az alpolgármester vette át.'); return; }
   if (wd === 1) {
     lc.known = clamp01(lc.known * 0.9975 + (led ? 0.012 * (0.8 - lc.known) : lc.office === 'councillor' ? 0.004 * (0.4 - Math.min(0.4, lc.known)) : 0)); lc.chapter = clamp01(lc.chapter * 0.998);
@@ -175,13 +179,13 @@ export function stepLocalCareer(w: World, wd: number): void {
   if (led && g && !lc.pending && w.day % 30 === 11) { const r = rngOf(w, 'localgov'); if (r.bool(0.16 * (w.settings.events ?? 1))) { const c = LOCAL_EVENTS.filter((e) => !e.when || e.when(g)), e = r.pick(c); if (e) { lc.pending = { kind: e.kind, day: w.day, due: w.day + 21 }; p.inbox++; } } }
 }
 /** A tisztség megszűnése (vereség, lemondás): a hivatal újra önállóan dönt. */
-export function leaveOffice(w: World, text: string): void {
+export function leaveOffice(w: World, text: string, why = 'resign'): void {
   const p = w.player, lc = p?.local, st = w.local; if (!p || !lc || !st) return; const key = ledKey(w), g = key ? st.gov?.[key] : undefined; if (g) delete g.you;
   if (lc.office === 'mayor' || lc.office === 'capital') { const r = rngOf(w, 'player'), nm = createName(w, r); if (lc.office === 'capital' && st.capital) { st.capital.name = nm; st.capital.since = ymd(w.day).y; } else { st.names[lc.town] = nm; st.since[lc.town] = ymd(w.day).y; } }
   lc.office = ''; delete lc.pending; p.log.push({ day: w.day, text }); setRole(w);
 }
 /** A szereplő megnevezése a tisztségéhez igazodik, amíg nincs országos tisztsége. */
-function setRole(w: World): void { const p = w.player, lc = p?.local, me = p ? actor(w.nation, p.actor) : undefined; if (p && lc && me && !p.party) me.role = OFFICE_HU[lc.office]; }
+function setRole(w: World): void { const p = w.player, lc = p?.local, me = p ? actor(w.nation, p.actor) : undefined; if (p && lc && me && !p.party) me.role = natRole(p) ?? OFFICE_HU[lc.office]; }
 const createName = (w: World, r: Rng): string => { const pool = poolOf('HUN'), sex = r.bool(0.3) ? 1 : 0, a = createActor(w.nation, r, pool, 'politician', 'polgármester', null, ymd(w.day).y, {}); const nm = a.name; delete w.nation.actors[a.id]; void sex; return nm; };
 
 /** A játékos indulása a mostani választáson, a választási motor számára. k: a jelölő párt sorszáma a pártlistában (−1 = független). */
@@ -212,6 +216,8 @@ export function applyResult(w: World, y: PlayerRun, res: PlayerResult): void {
   } else if (was) { lc.office = ''; text = 'Nem indultál a választáson; a megbízatásod lejárt.'; }
   if (res.alt && !res.won && (res.office === 'mayor')) { if (res.alt.won) { lc.office = 'councillor'; if (was !== 'councillor') lc.since = w.day; lc.terms++; text += res.alt.via === 'list' ? ' A kompenzációs listáról viszont bejutottál a képviselő-testületbe.' : ` A ${lc.ward + 1}. választókerületet viszont megnyerted (${Math.round(res.alt.share / 10)}%), így képviselő lettél.`; } else text += ` A ${lc.ward + 1}. választókerületben sem szereztél mandátumot (${Math.round(res.alt.share / 10)}%).`; }
   if (res.county) text += ' A vármegyei közgyűlésbe is bejutottál.';
+  // összeférhetetlenség: a helyi tisztséget szerző országgyűlési képviselő mandátuma megszűnik
+  if ((lc.office || lc.county) && p.nat?.mp && incompatible(w.day)) { const i = w.nation.mps.findIndex((m) => m.actor === p.actor); if (i >= 0) { const smc = !!w.nation.mps[i].cid; vacateParliamentSeat(w, i, 'összeférhetetlenség: helyi önkormányzati tisztség'); text += ` Az új helyi megbízatásod összeférhetetlen a képviselői mandátummal, ezért az megszűnt${smc ? '; a körzetben időközi választás lesz' : ''}.`; } }
   lc.run = ''; delete lc.pending; if (text) { p.log.push({ day: w.day, text }); p.inbox++; } setRole(w); void year; void y;
 }
 export const townOf = (lc: LocalCareer): string => (lc.office === 'capital' ? townName(CAPITAL_KEY) : fullName(ROWS[lc.town]));
