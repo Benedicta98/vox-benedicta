@@ -23,7 +23,7 @@ export const art = (n: number): string => (n === 1 || n === 5 || (n >= 50 && n <
 const COLORS = ['#c94f3d', '#d98324', '#c9a227', '#6f9140', '#2f8f6b', '#2f9fb0', '#3f78c9', '#7a63c7', '#b2559b', '#8c6a4f'];
 
 /** A hivatal megnevezése a pálya fejlécében. */
-export const localRole = (w: World, lc: LocalCareer): string => { const r = w.player ? natRole(w.player) : null; return `${r && !lc.office ? r : OFFICE_HU[lc.office]}, ${lc.office === 'capital' ? 'Budapest' : fullName(ROWS[lc.town])}`; };
+export const localRole = (w: World, lc: LocalCareer): string => { const p = w.player, r = p && !p.party ? natRole(p) : null, town = lc.office === 'capital' ? 'Budapest' : fullName(ROWS[lc.town]); return p?.party && !lc.office ? town : `${r && !lc.office ? r : OFFICE_HU[lc.office]}, ${town}`; };
 
 /** Egy település (vagy -1: a főváros) költségvetése, feladatai, beruházásai és helyi eseményei. Ha a játékos vezeti, a döntések itt hozhatók meg. */
 export function govPanel(a: App, i: number): Child { return [govOf(a.w!.local, i) ? govDetail(a, i) : null, townLife(a, i)]; }
