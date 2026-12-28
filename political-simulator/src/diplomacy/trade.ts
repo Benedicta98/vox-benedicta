@@ -9,13 +9,13 @@
  * A kezdőnapon már hatályos (dokumentált) megállapodások és szankciók hatását a kiinduló adatok tartalmazzák, ezek szorzója 1.
  */
 import type { Country, CountryId, Dossier, Pact, Sanction, World } from '../world/types.ts';
-import { neighbours, relation } from '../world/diplomacy.ts';
+import { relation } from '../world/diplomacy.ts';
 import { addShock, isPlayerPm, relKey } from '../game/context.ts';
 import { clamp } from '../core/dmath.ts';
 import type { Rng } from '../core/rng.ts';
 import { fmtDate } from '../core/calendar.ts';
 import { NM, affinity, bigOnes, bump, dist, euList, fp, intlOf, isEU, link, membersOf, relS, share, tellI, uidI } from './state.ts';
-import { ENERGY, SANC_MULT } from './seed.ts';
+import { ENERGY, SANC_MULT, landNbs } from './seed.ts';
 import { openDossier, tallyText, type Tally } from './council.ts';
 
 export const PACT_GAIN = 0.2, PACT_YEARS = 8, JOIN_GAIN = 0.25;
@@ -130,7 +130,7 @@ export function stepPacts(w: World, r: Rng): void {
   if (I.pacts.filter((p) => p.kind === 'fta' && (p.st === 'talks' || p.st === 'signed')).length < 7) {
     const S = sides(w), c: [string, string, number][] = [];
     for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) {
-      const A = S[i], B = S[j]; if (covered(w, A, B) || blocked(w, A, B)) continue; const R = relS(w, A, B); if (R < 12) continue;
+      const A = S[i], B = S[j]; if (covered(w, A, B) || blocked(w, A, B)) continue; const R = relS(w, A, B); if (R < 18) continue;
       const sc = 0.4 * (R / 100) + 5 * (link(w, A, B) + link(w, B, A)) + 0.2 * (sfp(w, A) + sfp(w, B)) - 0.42 - (rec ? 0.15 : 0); if (sc > 0) c.push([A, B, sc]);
     }
     const tot = c.reduce((s, x) => s + x[2], 0), x = c.length ? r.weighted(c, (q) => q[2]) : undefined;
@@ -158,7 +158,7 @@ export function coopTopic(w: World, A: Country, B: Country): { topic: string; fx
 function stepCoop(w: World, r: Rng): void {
   const I = intlOf(w); if (!r.bool(0.5)) return;
   const C = bigOnes(w, 70).filter((c) => c.id !== w.focus), set = new Set(C.map((c) => c.id)), cand: [Country, Country, number][] = [];
-  for (const A of C) for (const b of new Set([...neighbours(A.id), ...A.partners.slice(0, 3).map((x) => x[0])])) {
+  for (const A of C) for (const b of new Set([...landNbs(A.id), ...A.partners.slice(0, 3).map((x) => x[0])])) {
     const B = w.countries[b]; if (!B || b === w.focus || b === A.id || (set.has(b) && b < A.id)) continue;
     const R = relation(w, A.id, b); if (R < 32) continue; const aff = affinity(w, A.id, b); if (aff < 0.15) continue;
     if (I.pacts.some((p) => p.kind === 'coop' && w.day - p.day < 2200 && ((p.a === A.id && p.b === b) || (p.a === b && p.b === A.id)))) continue;

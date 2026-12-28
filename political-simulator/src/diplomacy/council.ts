@@ -19,10 +19,10 @@ import { isPlayerPm, minister, rngOf } from '../game/context.ts';
 import { startThread } from '../events/threads.ts';
 import { ROW } from '../world/data.ts';
 import { NM, atWar, dist, euList, fp, intlOf, isEU, names, pcOf, share, uidI } from './state.ts';
-import { ENERGY, FORMATS } from './seed.ts';
+import { ENERGY, FORMATS, landNb, noRec } from './seed.ts';
 import { applyOutcome } from './outcomes.ts';
 
-export interface Tally { yes: number; no: number; abst: number; pop: number; ok: boolean; against: CountryId[]; deals: CountryId[]; votes: Record<CountryId, number> }
+export interface Tally { yes: number; no: number; abst: number; pop: number; ok: boolean; against: CountryId[]; deals: CountryId[]; votes: Record<CountryId, number>; /** a játszott ország kormányának saját döntése, ha volt */ you?: number }
 /** Megvan-e a minősített többség: igen szavazatok száma, a szavazó tagállamok száma, az igenek és az összes tagállam népessége. */
 export const qmv = (yes: number, n: number, popYes: number, popAll: number): boolean => (yes >= Math.ceil(0.55 * n - 1e-9) && popYes >= 0.65 * popAll - 1e-9) || n - yes < 4;
 
@@ -52,7 +52,9 @@ export function position(w: World, m: Country, d: Dossier, M: Country[] = euList
       if (!on) return 0; const S = I.sanctions.find((s) => s.id === d.ref && !s.ended), yrs = S ? (w.day - S.since) / 365 : 0, victim = S?.ref ?? (d.kind === 'sanction' ? d.ref : undefined), lvl = d.lvl ?? S?.lvl ?? 2;
       const Rt = relation(w, m.id, on.id) / 100, Rv = victim && w.countries[victim] ? relation(w, m.id, victim) / 100 : 0, near = dist(m.id, on.id);
       const dep = 2.2 * share(w, m.id, on.id) * clamp(m.eco.expo, 0.1, 1.2) + (ENERGY.has(on.id) ? 0.5 * Math.max(0, m.eco.energy.importDep) * dexp(-near / 1800) * dexp(-yrs / 4) : 0);
-      let p = 0.34 + 0.5 * Rv - 0.7 * Rt - (1.2 + 0.6 * lvl) * dep + 0.3 * F + (near < 1600 && Rt < 0 ? 0.12 : 0);
+      // a támadó szárazföldi szomszédai fenyegetve érzik magukat: ők a legkeményebbek
+      const threat = victim && landNb(m.id, on.id) ? 0.3 : near < 1600 && Rt < 0 ? 0.12 : 0;
+      let p = 0.34 + 0.5 * Rv - 0.7 * Rt - (1.2 + 0.6 * lvl) * dep + 0.3 * F + threat;
       if (d.kind === 'renew') { const war = S?.why !== 'war' || w.wars.some((x) => x.intensity > 0 && x.a === on.id && (!S?.ref || x.b === S.ref)); p += 0.12 - 0.02 * yrs - (war ? 0 : 0.45); }
       return clamp(p, -1, 1);
     }
@@ -60,7 +62,7 @@ export function position(w: World, m: Country, d: Dossier, M: Country[] = euList
       if (!on) return 0; const step = d.lvl ?? 1, popEU = M.reduce((s, c) => s + c.demo.pop, 0);
       const cost = clamp((on.demo.pop / popEU) * 6 * clamp(1 - pcOf(on) / avg, 0, 1), 0, 0.5) * (rich > 1 ? 1 : 0.4);
       const quarrel = I.disputes.some((x) => !x.over && ((x.a === m.id && x.b === on.id) || (x.b === m.id && x.a === on.id)));
-      return clamp(-0.02 + 0.5 * relation(w, m.id, on.id) / 100 + 0.8 * (readiness(w, on) - 0.45) - (step === 3 ? 1 : 0.4) * cost + 0.2 * F + (dist(m.id, on.id) < 900 ? 0.15 : 0) - (quarrel ? 0.9 : 0) - (step === 3 && atWar(w, on.id) ? 0.6 : 0), -1, 1);
+      return clamp(-0.02 + 0.5 * relation(w, m.id, on.id) / 100 + 0.8 * (readiness(w, on) - 0.45) - (step === 3 ? 1 : 0.4) * cost + 0.2 * F + (dist(m.id, on.id) < 900 ? 0.15 : 0) - (quarrel ? 0.9 : 0) - (step === 3 && atWar(w, on.id) ? 0.6 : 0) - (noRec(on.id, m.id) ? 1.5 : 0), -1, 1);
     }
     case 'trade': {
       const P = I.pacts.find((x) => x.id === d.ref); if (!P) return 0; const other = P.a === 'EU' ? P.b : P.a, part = P.multi?.filter((x) => !isEU(w.countries[x])) ?? [other];
@@ -98,7 +100,7 @@ export function voteOn(w: World, d: Dossier, r: Rng): Tally {
     if (v < 0 && d.rule === 'unan' && x > -0.4 && deals.length < 4) { deals.push(c.id); return 0; }
     return v;
   }, d.rule);
-  t.deals = deals; return t;
+  t.deals = deals; if (you !== undefined) t.you = you; return t;
 }
 /** A játszott ország szavazata, ha a kormány (a játékos vagy megbízottja) már döntött a döntési helyzetben. */
 export function playerVote(w: World, d: Dossier): number | undefined {

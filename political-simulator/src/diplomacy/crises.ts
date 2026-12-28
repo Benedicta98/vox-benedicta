@@ -14,6 +14,11 @@ import { NM, bump, dist, euList, intlOf, isEU, names, share, tellI, uidI } from 
 import { ENERGY } from './seed.ts';
 import { openDossier, tallyText, type Tally } from './council.ts';
 
+/**
+ * Küszöbértékek, a gazdasági modell saját eloszlásához hangolva (40 éves futásokon a világ GDP-vel súlyozott növekedésének középértéke 2,2–2,3%,
+ * alsó 5 százaléka 1,6–1,8%; az energiaár-mutató felső 5 százaléka 0,45–0,7): visszaesés, ha a növekedés három hónapig az alsó sávban van.
+ */
+export const REC_IN = 0.0165, REC_OUT = 0.021, EN_IN = 0.7, EN_OUT = 0.35;
 /** Egy ország pénzügyi sérülékenysége (0–1,4): magas adósság és drága finanszírozás. */
 export const vulnerable = (c: Country): number => clamp((c.eco.debt - 0.6) * 0.8, 0, 0.8) + clamp((c.eco.interest - 0.03) * 8, 0, 0.6);
 
@@ -56,20 +61,20 @@ export function energyOutcome(w: World, d: Dossier, t: Tally): void {
 export function stepCrises(w: World): void {
   const I = intlOf(w), G = w.global, cs = Object.values(w.countries), m = I.m;
   let g = 0, s = 0; for (const c of cs) { g += c.eco.gdp; s += c.eco.gdp * c.eco.growth; } const gw = g ? s / g : 0.03;
-  m.gw = Math.round(gw * 1e5) / 1e5; m.low = gw < 0.008 ? m.low + 1 : 0; m.high = gw > 0.022 ? m.high + 1 : 0;
+  m.gw = Math.round(gw * 1e5) / 1e5; m.low = gw < REC_IN ? m.low + 1 : 0; m.high = gw > REC_OUT ? m.high + 1 : 0;
   const rec = I.crises.find((x) => x.kind === 'recession' && !x.end);
   if (!rec && m.low >= 3) {
     I.crises.push({ id: uidI(I, 'cr'), kind: 'recession', day: w.day }); G.energy = clamp(G.energy - 0.08, -0.55, 2.2); I.next['G20!'] = w.day + 35;
-    tellI(w, 'crisis', 'Világgazdasági visszaesés', `A világgazdaság növekedése három hónapja ${pct(Math.max(0, gw), 1)} körül van. A kereslet esése a kereskedelmi kapcsolatokon át országról országra terjed; a kormányok hajlamosabbak a piacvédő lépésekre, a kereskedelmi tárgyalások lelassulnak.`, { w: 0.7, tone: -0.7 });
+    tellI(w, 'crisis', 'Világgazdasági visszaesés', `A világgazdaság növekedése három hónapja ${pct(Math.max(0, gw), 1)} körül van, jóval a szokásos ütem alatt. A kereslet esése a kereskedelmi kapcsolatokon át országról országra terjed; a kormányok hajlamosabbak a piacvédő lépésekre, a kereskedelmi tárgyalások lelassulnak.`, { w: 0.7, tone: -0.7 });
   } else if (rec && m.high >= 3) { rec.end = w.day; tellI(w, 'crisis', 'Véget ért a világgazdasági visszaesés', `A világgazdaság növekedése ismét ${pct(gw, 1)}. A visszaesés ${Math.round((w.day - rec.day) / 30.4)} hónapig tartott.`, { w: 0.55, tone: 0.5 }); }
-  m.en = G.energy > 0.85 ? (m.en ?? 0) + 1 : 0;
+  m.en = G.energy > EN_IN ? (m.en ?? 0) + 1 : 0;
   const en = I.crises.find((x) => x.kind === 'energy' && !x.end);
   if (!en && (m.en ?? 0) >= 2) {
     I.crises.push({ id: uidI(I, 'cr'), kind: 'energy', day: w.day });
     for (const id of ENERGY) if (w.countries[id]) { addShock(w, 'demand', 0.003, 12, id); addShock(w, 'deficit', -0.003, 12, id); }
     if (euList(w).length >= 6) openDossier(w, { kind: 'energy', title: 'közös fellépés az energiaárak ellen', days: 35 });
     tellI(w, 'crisis', 'Energiaár-válság', 'A világpiaci energiaár tartósan a szokásos szint közel kétszerese. A behozatalra utalt országokban nő az infláció és romlik a külső egyensúly, a nagy exportőrök bevétele megugrik.', { w: 0.68, tone: -0.6, topic: 'economy' });
-  } else if (en && G.energy < 0.45) { en.end = w.day; tellI(w, 'crisis', 'Enyhült az energiaár-válság', 'A világpiaci energiaár visszatért a szokásos sáv közelébe.', { w: 0.45, tone: 0.4, topic: 'economy' }); }
+  } else if (en && G.energy < EN_OUT) { en.end = w.day; tellI(w, 'crisis', 'Enyhült az energiaár-válság', 'A világpiaci energiaár visszatért a szokásos sáv közelébe.', { w: 0.45, tone: 0.4, topic: 'economy' }); }
   for (const x of I.crises) if (x.kind === 'debt' && !x.end && w.day - x.day > 540) x.end = w.day;
   if (I.crises.length > 80) I.crises = I.crises.filter((x) => !x.end || w.day - x.end < 5500);
 }

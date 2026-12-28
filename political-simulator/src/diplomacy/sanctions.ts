@@ -1,5 +1,5 @@
 /**
- * Szankciók: uniós rendszerek (egyhangú tanácsi döntés, hathavonta megújítandó) és nemzeti rendszerek.
+ * Szankciók: uniós rendszerek (egyhangú tanácsi döntés; a háború miatti rendszert hathavonta, a többit évente kell megújítani) és nemzeti rendszerek.
  *
  * A kiváltó ok mindig a világ állapota: fegyveres támadás (a háborút indító ország ellen), erőszakos hatalomváltás, vagy elmérgesedett vita.
  * A hatás a kereskedelmi szorzókon fut át (trade.ts): a célország és a küldők kivitele egyaránt csökken, a nagy energiaexportőr elleni
@@ -40,7 +40,7 @@ export function nationalScore(w: World, c: Country, on: CountryId, victim?: Coun
 export function impose(w: World, x: { by: string; on: CountryId; lvl: number; why: Sanction['why']; ref?: CountryId; exempt?: CountryId[]; text?: string }): Sanction {
   const I = intlOf(w), old = active(w, x.by, x.on), was = old?.lvl ?? 0;
   const s: Sanction = old ?? { id: uidI(I, 'sa'), by: x.by, on: x.on, lvl: x.lvl, since: w.day, why: x.why, review: w.day + (x.by === 'EU' ? 183 : 365) };
-  if (!old) { if (x.ref) s.ref = x.ref; I.sanctions.push(s); } else { s.lvl = Math.max(s.lvl, x.lvl); s.review = w.day + (x.by === 'EU' ? 183 : 365); }
+  if (!old) { if (x.ref) s.ref = x.ref; if (x.by === 'EU' && x.why !== 'war') { s.period = 365; s.review = w.day + 365; } I.sanctions.push(s); } else { s.lvl = Math.max(s.lvl, x.lvl); s.review = w.day + (x.by === 'EU' ? s.period ?? 183 : 365); }
   if (x.exempt?.length) s.exempt = x.exempt; else delete s.exempt;
   const S = sendersOf(w, s), top = S.map((id) => w.countries[id]).sort((a, b) => b.eco.gdp - a.eco.gdp).slice(0, 8), up = s.lvl - was;
   for (const m of top) bump(w, m.id, x.on, -(2 + 3 * up));
@@ -50,7 +50,7 @@ export function impose(w: World, x: { by: string; on: CountryId; lvl: number; wh
     for (const id of S) { const m = w.countries[id], v = 0.04 * Math.max(0, m.eco.energy.importDep) * dexp(-dist(id, x.on) / 1800) * up; if (v > 0.002) addShock(w, 'energy', v, 18, id); }
   }
   const who = x.by === 'EU' ? 'Az Európai Unió' : NM(x.by);
-  tellI(w, 'sanction', old ? `${who} szigorítja a szankciókat: ${NM(x.on)}` : `${who} ${LVL[s.lvl]} szankciókat vezet be: ${NM(x.on)}`, x.text ?? `${x.why === 'war' ? `Az ok a fegyveres támadás${x.ref ? ` (${NM(x.ref)} ellen)` : ''}.` : x.why === 'coup' ? 'Az ok az erőszakos hatalomváltás.' : 'Az ok az elmérgesedett kétoldalú vita.'} A korlátozások a két fél kereskedelmét fokozatosan visszafogják.`, { c: [x.by, x.on, ...(x.ref ? [x.ref] : [])], tone: -0.5, w: x.by === 'EU' ? undefined : Math.max(0.3, Math.min(0.6, (w.countries[x.by]?.eco.gdp ?? 0) / 20000 + 0.3)) });
+  tellI(w, 'sanction', old ? `${who} szigorítja a szankciókat: ${NM(x.on)}` : `${who} ${LVL[s.lvl]} szankciókat vezet be: ${NM(x.on)}`, x.text ?? `${x.why === 'war' ? `Az ok a fegyveres támadás${x.ref ? ` (${NM(x.ref)} ellen)` : ''}.` : x.why === 'coup' ? 'Az ok az erőszakos hatalomváltás.' : 'Az ok az elmérgesedett kétoldalú vita.'} A korlátozások a két fél kereskedelmét fokozatosan visszafogják.`, { c: [x.by, x.on, ...(x.ref ? [x.ref] : [])], tone: -0.5, pair: x.by !== 'EU' });
   return s;
 }
 /** Egy rendszer megszüntetése. */
@@ -71,10 +71,12 @@ export function sanctionOutcome(w: World, d: Dossier, t: Tally): void {
     tellI(w, 'eu', `Vétó a Tanácsban: nem lesz uniós szankció (${NM(on)})`, tallyText(w, d, t), { c: ['EU', on, ...t.against], tone: -0.4 });
   }
 }
+/** Vita nélküli, egyhangú döntés, amelyben a játszott ország kormánya nem kapott külön döntési helyzetet: a krónikába kerül, hír nem lesz belőle. */
+const routine = (w: World, t: Tally): boolean => !t.against.length && !t.deals.length && t.you === undefined;
 /** A Tanács döntése egy uniós rendszer meghosszabbításáról: egyetlen nem szavazat elég ahhoz, hogy lejárjon. */
 export function renewOutcome(w: World, d: Dossier, t: Tally): void {
   const s = intlOf(w).sanctions.find((x) => x.id === d.ref); if (!s || s.ended) return;
-  if (t.ok) { const per = s.period ?? 183; s.review = Math.max(s.review, w.day) + per; if (s.review - w.day > per + 60) s.review = w.day + per; tellI(w, 'eu', `Meghosszabbították az uniós szankciókat: ${NM(s.on)}`, tallyText(w, d, t), { c: ['EU', s.on], quiet: t.against.length === 0 && !t.deals.length && t.votes[w.focus] === undefined }); }
+  if (t.ok) { const per = s.period ?? 183, eased = !causeAlive(w, s) && s.lvl > 1; if (eased) s.lvl--; s.review = Math.max(s.review, w.day) + per; if (s.review - w.day > per + 60) s.review = w.day + per; tellI(w, 'eu', eased ? `Enyhébb formában hosszabbították meg az uniós szankciókat: ${NM(s.on)}` : `Meghosszabbították az uniós szankciókat: ${NM(s.on)}`, `${tallyText(w, d, t)}${eased ? ` A kiváltó ok megszűnt, ezért a korlátozások ${LVL[s.lvl]} szintre csökkennek.` : ''}`, { c: ['EU', s.on], w: routine(w, t) ? 0.3 : undefined }); }
   else { for (const v of t.against) { bump(w, v, s.on, 5); if (s.ref) bump(w, v, s.ref, -6); } lift(w, s, `Lejártak az uniós szankciók: ${NM(s.on)}`, `A meghosszabbításhoz egyhangúság kellett volna. ${tallyText(w, d, t)}`); }
 }
 
@@ -101,7 +103,7 @@ export function stepSanctions(w: World, r: Rng): void {
   for (const c of Object.values(w.countries)) {
     const cp = c.lever.coup; if (cp === undefined || w.day - cp > 31 || w.day < cp) continue;
     if (hasEU && !isEU(c) && !active(w, 'EU', c.id) && (dist(c.id, 'BEL') < 6500 || link(w, 'EU', c.id) > 0.004) && support(w, { kind: 'sanction', on: c.id, lvl: 1 }) > 0.05) openDossier(w, { kind: 'sanction', title: `célzott szankciók ${NM(c.id)} ellen`, on: c.id, lvl: 1, days: 21 });
-    for (const b of big.slice(0, 3)) if (b.id !== c.id && !active(w, b.id, c.id) && relation(w, b.id, c.id) < 35 && nationalScore(w, b, c.id) > 0.25) impose(w, { by: b.id, on: c.id, lvl: 1, why: 'coup' });
+    for (const b of big) if (b.orgs.includes('G-7') && b.id !== c.id && !active(w, b.id, c.id) && relation(w, b.id, c.id) < 35 && nationalScore(w, b, c.id) > 0.3 && (dist(b.id, c.id) < 6500 || share(w, b.id, c.id) > 0.004 || share(w, c.id, b.id) > 0.05)) impose(w, { by: b.id, on: c.id, lvl: 1, why: 'coup' });
   }
   // 3. felülvizsgálat
   for (const s of I.sanctions) {
@@ -114,7 +116,11 @@ export function stepSanctions(w: World, r: Rng): void {
     } else {
       const c = w.countries[s.by]; if (!c) { s.ended = w.day; continue; }
       if (s.why === 'dispute') { if (!alive) lift(w, s, `${NM(s.by)} feloldja a korlátozásokat: ${NM(s.on)}`, 'A vita lezárult.'); else s.review = w.day + 183; continue; }
-      if (!alive || nationalScore(w, c, s.on, s.ref) < (s.doc ? -0.35 : -0.1)) lift(w, s, `${NM(s.by)} feloldja a szankciókat: ${NM(s.on)}`, alive ? 'Az új kormány felülvizsgálta a korábbi döntést.' : s.why === 'war' ? 'A harcok véget értek.' : 'Az országban választást tartottak.'); else s.review = w.day + 365;
+      const sc = nationalScore(w, c, s.on, s.ref);
+      if (alive && sc >= (s.doc ? -0.35 : -0.1)) { s.review = w.day + 365; continue; }
+      // ha az ok megszűnt, a feloldás fokozatos: évente egy szinttel enyhül, hacsak a viszony gyorsan nem rendeződik
+      if (!alive && s.lvl > 1 && relation(w, s.by, s.on) < 0) { s.lvl--; s.review = w.day + 365; tellI(w, 'sanction', `${NM(s.by)} enyhíti a szankciókat: ${NM(s.on)}`, `${s.why === 'war' ? 'A harcok véget értek' : 'A kiváltó ok megszűnt'}; a korlátozások ${LVL[s.lvl]} szintre csökkennek, a teljes feloldás a viszony rendeződésétől függ.`, { c: [s.by, s.on], pair: true, tone: 0.2 }); continue; }
+      lift(w, s, `${NM(s.by)} feloldja a szankciókat: ${NM(s.on)}`, alive ? 'Az új kormány felülvizsgálta a korábbi döntést.' : s.why === 'war' ? 'A harcok véget értek.' : 'Az országban választást tartottak.');
     }
   }
   if (I.sanctions.length > 120) I.sanctions = I.sanctions.filter((s) => !s.ended || s.base || w.day - s.ended < 3650);

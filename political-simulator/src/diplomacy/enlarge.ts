@@ -53,7 +53,7 @@ export function enlargeGov(w: World, id: CountryId, now: number): void {
   tellI(w, 'eu', `${NM(id)} új kormánya felfüggeszti a csatlakozási folyamatot`, 'Az új kormány külpolitikai iránya eltávolodott az európai integrációtól; a tárgyalások legalább négy évre leállnak.', { c: ['EU', id], tone: -0.4 });
 }
 
-export function stepEnlarge(w: World): void {
+export function stepEnlarge(w: World, r: Rng): void {
   const I = intlOf(w), M = euList(w); if (M.length < 6) return; const C = I.eu.cand;
   for (const c of Object.values(w.countries).sort((a, b) => (a.id < b.id ? -1 : 1))) {
     if (C[c.id] || !eligible(w, c)) continue;
@@ -69,13 +69,15 @@ export function stepEnlarge(w: World): void {
     if (x.join !== undefined) { if (w.day >= x.join) accede(w, c); continue; }
     if ((x.wait ?? 0) > w.day) continue;
     const rd = readiness(w, c), since = w.day - x.since;
-    if (x.st === 0) { if (since > 365 && rd > 0.3 && avg(pos(w, id, 1)) > 0) openDossier(w, { kind: 'enlarge', title: `tagjelölti státusz: ${NM(id)}`, on: id, lvl: 1, days: 35 }); }
-    else if (x.st === 1) { if (since > 540 && rd > 0.4 && avg(pos(w, id, 2)) > 0.05) openDossier(w, { kind: 'enlarge', title: `a csatlakozási tárgyalások megnyitása: ${NM(id)}`, on: id, lvl: 2, days: 35 }); }
+    // a Bizottság véleménye és a tanácsi napirend időzítése bizonytalan: ha a feltételek adottak, havonta nagyjából 1:8 eséllyel kerül a Tanács elé
+    if (x.st === 0) { if (since > 365 && rd > 0.3 && avg(pos(w, id, 1)) > 0 && r.bool(0.12)) openDossier(w, { kind: 'enlarge', title: `tagjelölti státusz: ${NM(id)}`, on: id, lvl: 1, days: 35 }); }
+    else if (x.st === 1) { if (since > 540 && rd > 0.4 && avg(pos(w, id, 2)) > 0.05 && r.bool(0.12)) openDossier(w, { kind: 'enlarge', title: `a csatlakozási tárgyalások megnyitása: ${NM(id)}`, on: id, lvl: 2, days: 35 }); }
     else if (x.prog >= 1) openDossier(w, { kind: 'enlarge', title: `csatlakozási szerződés: ${NM(id)}`, on: id, lvl: 3, days: 120, summit: true });
     else {
       // fejezetet nyitni és zárni csak a tagállamok egyetértésével lehet: egyetlen határozott ellenző megállítja a haladást
       const v = pos(w, id, 2), ok = avg(v) > 0 && Math.min(...v) > -0.45;
-      if (ok) x.prog = Math.min(1, Math.round((x.prog + (0.004 + 0.012 * rd) * (1 + 0.5 * fp(w, id))) * 1e4) / 1e4);
+      // hangolt ütem: jó felkészültség mellett a tárgyalás nagyjából egy évtizedig tart (a dokumentált folyamatok 6–14 évesek)
+      if (ok) x.prog = Math.min(1, Math.round((x.prog + (0.0035 + 0.004 * rd) * (1 + 0.5 * fp(w, id))) * 1e4) / 1e4);
     }
   }
   stepMff(w);
@@ -103,7 +105,7 @@ export function budgetOutcome(w: World, d: Dossier, t: Tally): void {
   } else {
     m.round++; I.eu.last.budgetNext = w.day + 50;
     if (late && !I.eu.last.mffLate) { I.eu.last.mffLate = w.day; for (const c of M) if (richOf(c, M) < 0.9) addShock(w, 'confidence', -0.012, 9, c.id); }
-    tellI(w, 'eu', `Nincs megállapodás az uniós pénzügyi keretről (${m.from}–${m.to})`, `${tallyText(w, d, t)} ${late ? 'Az új időszak megállapodás nélkül indult: ideiglenes költségvetés van érvényben, az új programok kifizetései csúsznak.' : 'A következő fordulóra a javaslat a tagállami álláspontok középértéke felé mozdul.'}`, { c: ['EU', ...t.against], w: isEU(w.countries[w.focus]) ? 0.58 : 0.36, tone: -0.4 });
+    tellI(w, 'eu', `Nincs megállapodás az uniós pénzügyi keretről (${m.from}–${m.to}): ${m.round}. sikertelen forduló`, `${tallyText(w, d, t)} ${late ? 'Az új időszak megállapodás nélkül indult: ideiglenes költségvetés van érvényben, az új programok kifizetései csúsznak.' : 'A következő fordulóra a javaslat a tagállami álláspontok középértéke felé mozdul.'}`, { c: ['EU', ...t.against], w: isEU(w.countries[w.focus]) ? 0.58 : 0.36, tone: -0.4 });
   }
   if (m.done) delete I.eu.last.mffLate;
 }

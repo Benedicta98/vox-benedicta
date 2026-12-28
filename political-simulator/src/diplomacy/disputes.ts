@@ -9,28 +9,40 @@
  * a közös szervezetek és az együttműködési formátumok közvetítése alakítja.
  */
 import type { Country, CountryId, Dispute, World } from '../world/types.ts';
-import { neighbours, relation } from '../world/diplomacy.ts';
+import { relation } from '../world/diplomacy.ts';
 import { clamp, dexp } from '../core/dmath.ts';
 import type { Rng } from '../core/rng.ts';
 import { startThread } from '../events/threads.ts';
 import { NM, bigOnes, bump, dist, fp, intlOf, share, tellI, uidI } from './state.ts';
-import { ENERGY, FORMATS } from './seed.ts';
+import { ENERGY, FORMATS, landNb, landNbs } from './seed.ts';
 
+/** Mekkora eséllyel lesz a világ összes súrlódásából egy hónapban nyílt vita (hangolt érték: évente nagyjából 4–8 új vita a világban). */
+const HAZARD = 0.007;
 export const STAGE = ['', 'jegyzékváltás', 'a nagykövet hazarendelése', 'gazdasági ellenlépések'];
 export interface Friction { v: number; topic: string; what: string }
 const flow = (w: World, a: CountryId, b: CountryId): number => w.intl?.flow[a + '>' + b] ?? 0;
 
-/** A súrlódás mértéke és legerősebb forrása két ország között, a világ pillanatnyi állapotából. */
+let gdpDay = -1, gdpAll = 1;
+/** A világ összes GDP-je (naponta egyszer számolva). */
+function worldGdp(w: World): number { if (gdpDay !== w.day || !(gdpAll > 1)) { gdpAll = 0; for (const c of Object.values(w.countries)) gdpAll += c.eco.gdp; gdpDay = w.day; } return gdpAll; }
+/** Szomszédok-e: közös szárazföldi határ, vagy egymáshoz nagyon közeli fővárosok (tengeri szomszédság). */
+export const nextTo = (a: CountryId, b: CountryId): boolean => landNb(a, b) || dist(a, b) < 600;
+/**
+ * A súrlódás mértéke és legerősebb forrása két ország között, a világ pillanatnyi állapotából.
+ * Kereskedelmi vita ott érik, ahol a kétoldalú forgalom mindkét félnek számít és mindkét gazdaság jelentős;
+ * szomszédsági vita ott, ahol közös a határ, és legalább az egyik ország ingatag vagy a viszony rossz.
+ */
 export function friction(w: World, A: Country, B: Country): Friction {
-  const G = w.global, R = relation(w, A.id, B.id), near = dist(A.id, B.id), nb = near < 1100 || neighbours(A.id).includes(B.id) || neighbours(B.id).includes(A.id);
+  const G = w.global, R = relation(w, A.id, B.id), near = dist(A.id, B.id), nb = nextTo(A.id, B.id);
   const rec = !!w.intl?.crises.some((x) => x.kind === 'recession' && !x.end);
-  const tb = share(w, A.id, B.id) * clamp(A.eco.expo, 0.05, 1.2) + share(w, B.id, A.id) * clamp(B.eco.expo, 0.05, 1.2), press = Math.max(0, A.eco.unemp - A.eco.nairu - 0.015) + Math.max(0, B.eco.unemp - B.eco.nairu - 0.015);
+  const sA = share(w, A.id, B.id) * clamp(A.eco.expo, 0.05, 1.2), sB = share(w, B.id, A.id) * clamp(B.eco.expo, 0.05, 1.2), tb = Math.sqrt(sA * sB), press = Math.max(0, A.eco.unemp - A.eco.nairu - 0.015) + Math.max(0, B.eco.unemp - B.eco.nairu - 0.015);
+  const sz = clamp(Math.sqrt(Math.min(A.eco.gdp, B.eco.gdp) / (0.004 * worldGdp(w))), 0.08, 1);
   const c: [number, string, string][] = [];
-  c.push([5 * tb * (1 + 30 * press) * (rec ? 1.6 : 1), 'kereskedelem', 'a védővámok és az állami támogatások']);
-  for (const [E, M] of [[A, B], [B, A]]) if (ENERGY.has(E.id) && M.eco.energy.importDep > 0.35) c.push([0.5 * Math.max(0, G.energy) * M.eco.energy.importDep * dexp(-near / 3500), 'energia', 'a szállítási díjak és az energiaárak']);
-  const mg = Math.max(flow(w, A.id, B.id) / (1000 * B.demo.pop), flow(w, B.id, A.id) / (1000 * A.demo.pop)); if (mg > 0.0008) c.push([90 * mg, 'vándorlás', 'a határátlépések és a visszafogadás']);
-  if (R < -8) c.push([(-R / 100) * (0.5 + G.tension) * (nb ? 1 : 0.35), 'biztonság', nb ? 'a határ menti csapatmozgások' : 'a katonai jelenlét és a fegyverszállítások']);
-  if (nb) { const st = Math.min(A.stability, B.stability); c.push([0.12 + 0.5 * Math.max(0, 0.5 - st), G.temp > 1.45 && near < 1500 ? 'vízhasználat' : 'szomszédság', G.temp > 1.45 && near < 1500 ? 'egy közös folyó vízhasználata' : st < 0.4 ? 'a határ menti kisebbség jogai' : 'a határforgalom korlátozása']); }
+  c.push([6 * tb * sz * (1 + 30 * press) * (rec ? 1.6 : 1), 'kereskedelem', 'a védővámok és az állami támogatások']);
+  for (const [E, M] of [[A, B], [B, A]]) if (ENERGY.has(E.id) && M.eco.energy.importDep > 0.35) c.push([0.5 * Math.max(0, G.energy) * M.eco.energy.importDep * dexp(-near / 3500) * sz, 'energia', 'a szállítási díjak és az energiaárak']);
+  const mg = Math.max(flow(w, A.id, B.id) / (1000 * B.demo.pop), flow(w, B.id, A.id) / (1000 * A.demo.pop)); if (mg > 0.0008) c.push([60 * mg, 'vándorlás', 'a határátlépések és a visszafogadás']);
+  if (R < -8) c.push([(-R / 100) * (0.5 + G.tension) * (nb ? 1 : 0.35 * sz), 'biztonság', nb ? 'a határ menti csapatmozgások' : 'a katonai jelenlét és a fegyverszállítások']);
+  if (nb) { const st = Math.min(A.stability, B.stability), water = G.temp > 1.45 && landNb(A.id, B.id); c.push([0.06 + 0.5 * Math.max(0, 0.5 - st), water ? 'vízhasználat' : 'szomszédság', water ? 'egy közös folyó vízhasználata' : st < 0.4 ? 'a határ menti kisebbség jogai' : 'a határforgalom korlátozása']); }
   c.sort((x, y) => y[0] - x[0]);
   const both = (o: string): boolean => A.orgs.includes(o) && B.orgs.includes(o), sum = c.reduce((s, x) => s + x[0], 0);
   return { v: sum * clamp(1 - R / 80, 0.15, 2) * (both('EU') || both('NATO') ? 0.6 : 1), topic: c[0][1], what: c[0][2] };
@@ -81,22 +93,25 @@ export function stepDisputes(w: World, r: Rng): void {
     if (d.wait) { if (w.nation.threads.some((t) => t.kind === 'dispute' && t.data.id === d.id && !t.over)) continue; delete d.wait; d.next = w.day + 30; }
     if (d.next > w.day) continue;
     const c = calm(w, d), esc = clamp(0.25 + 0.3 * (-relation(w, d.a, d.b) / 100) + 0.1 * w.global.tension, 0.05, 0.6), u = r.f();
-    if (u < 0.6 * c) settle(w, d, d.st >= 3 ? 'A felek visszavonták a korlátozásokat, és vegyes bizottságot állítottak fel.' : 'A két külügyminisztérium megegyezett a nyitott kérdésekről.');
+    const tired = d.st >= 3 ? Math.min(0.3, 0.06 * (w.day - d.day) / 365) : 0; // a tartós gazdasági ellenlépések mindkét félnek egyre többe kerülnek
+    if (u < 0.6 * c + tired) settle(w, d, d.st >= 3 ? 'A felek visszavonták a korlátozásokat, és vegyes bizottságot állítottak fel.' : 'A két külügyminisztérium megegyezett a nyitott kérdésekről.');
     else if (u > 1 - esc && d.st < 3) { escalate(w, d); d.next = w.day + r.int(30, 70); }
     else if (w.day - d.day > 540 && d.st < 3) { d.over = w.day; d.how = 'A vita megoldás nélkül elcsendesedett.'; }
     else d.next = w.day + r.int(30, 60);
   }
-  // új viták: minden ország a szomszédaival és a legfontosabb kereskedelmi partnereivel
-  if (I.disputes.filter((d) => !d.over).length < 14) {
-    const cs = Object.values(w.countries).sort((x, y) => (x.id < y.id ? -1 : 1)), seen = new Set<string>(), cand: [CountryId, CountryId, Friction][] = [];
-    for (const A of cs) for (const b of [...neighbours(A.id), ...A.partners.slice(0, 4).map((x) => x[0])]) {
-      const B = w.countries[b]; if (!B || b === A.id) continue; const k = A.id < b ? A.id + '|' + b : b + '|' + A.id; if (seen.has(k)) continue; seen.add(k);
-      if (openOf(w, A.id, b) || I.disputes.some((d) => d.over && w.day - d.over < 540 && ((d.a === A.id && d.b === b) || (d.a === b && d.b === A.id))) || w.wars.some((x) => x.intensity > 0 && [x.a, x.b].includes(A.id) && [x.a, x.b].includes(b))) continue;
-      const f = friction(w, A, B); if (f.v > 0.05) cand.push([A.id, b, f]);
+  // új viták: szárazföldi szomszédok, a legfontosabb kereskedelmi partnerek és a legnagyobb gazdaságok egymás közt (törpeállamok nélkül)
+  if (I.disputes.filter((d) => !d.over).length < 12) {
+    const ok = (c: Country | undefined): c is Country => !!c && (c.demo.pop >= 0.4 || c.id === w.focus);
+    const cs = Object.values(w.countries).filter(ok).sort((x, y) => (x.id < y.id ? -1 : 1)), top = bigOnes(w, 12).map((c) => c.id), seen = new Set<string>(), cand: [CountryId, CountryId, Friction][] = [];
+    for (const A of cs) for (const b of [...landNbs(A.id), ...A.partners.slice(0, 4).map((x) => x[0]), ...(top.includes(A.id) ? top : [])]) {
+      const B = w.countries[b]; if (!ok(B) || b === A.id) continue; const k = A.id < b ? A.id + '|' + b : b + '|' + A.id; if (seen.has(k)) continue; seen.add(k);
+      if (openOf(w, A.id, b) || I.disputes.some((d) => d.over && w.day - d.over < 730 && ((d.a === A.id && d.b === b) || (d.a === b && d.b === A.id))) || w.wars.some((x) => x.intensity > 0 && [x.a, x.b].includes(A.id) && [x.a, x.b].includes(b))) continue;
+      const f = friction(w, A, B); if (f.v > 0.06) cand.push([A.id, b, f]);
     }
     const tot = cand.reduce((s, x) => s + x[2].v, 0);
     // a súrlódás összege adja meg, mekkora eséllyel tör ki a hónapban vita; hogy hol, azt a párok súrlódása súlyozza
-    for (let i = 0; i < 2; i++) if (cand.length && r.f() < clamp(0.0035 * tot, 0, 0.45)) { const x = r.weighted(cand, (q) => q[2].v * q[2].v)!; if (!openOf(w, x[0], x[1])) openDispute(w, x[0], x[1], x[2], r); }
+    I.m.fr = Math.round(tot * 100) / 100;
+    for (let i = 0; i < 2; i++) if (cand.length && r.f() < clamp(HAZARD * tot, 0, 0.4)) { const x = r.weighted(cand, (q) => q[2].v * q[2].v)!; if (!openOf(w, x[0], x[1])) openDispute(w, x[0], x[1], x[2], r); }
   }
   if (I.disputes.length > 160) I.disputes = I.disputes.filter((d) => !d.over || w.day - d.over < 2200);
 }

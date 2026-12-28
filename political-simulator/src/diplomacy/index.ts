@@ -56,7 +56,7 @@ export function stepIntl(w: World): void {
   const p = presidency(w); if (p) I.eu.pres = p; else delete I.eu.pres;
   stepFormats(w);
   for (const x of w.wars) if (x.intensity > 0 && x.un === undefined && x.since >= w.start) { unVote(w, x); if (euList(w).length >= 6 && (dist(x.b, 'BEL') < 3500 || dist(x.a, 'BEL') < 3500)) I.next['EUCO!'] = w.day + 12; }
-  stepSanctions(w, r); stepDisputes(w, r); stepPacts(w, r); stepCrises(w); stepMigration(w); stepEnlarge(w); stepTrade(w);
+  stepSanctions(w, r); stepDisputes(w, r); stepPacts(w, r); stepCrises(w); stepMigration(w); stepEnlarge(w, r); stepTrade(w);
 }
 /** Napi lépés. */
 export function dayIntl(w: World): void {

@@ -1268,6 +1268,95 @@
    "note": "Potential candidate. Application of 15 December 2022 still pending: the Council has not asked the Commission for an opinion; the Commission says it is ready to prepare one if asked. Progress is tied to the EU-facilitated Belgrade-Pristina dialogue; five EU members do not recognise Kosovo."
   }
  ],
+ "rivals": {
+  "u": true,
+  "note": "Tartós, közismert szembenállások (megszakított vagy fel sem vett diplomáciai kapcsolat, fegyverszünet békeszerződés nélkül, kereskedelmi háború). Ebben a gyűjtésben nem ellenőrzött általános ismeret, a 2026 közepén ismert állapot szerint; a játék csak a kiinduló viszonyt állítja be belőle, a folytatás a szimuláció eredménye.",
+  "list": [
+   [
+    "USA",
+    "CHN",
+    "2018-07-06",
+    28,
+    "kereskedelmi háború és technológiai korlátozások"
+   ],
+   [
+    "USA",
+    "IRN",
+    "1980-04-07",
+    34,
+    "megszakított diplomáciai kapcsolat"
+   ],
+   [
+    "USA",
+    "PRK",
+    "1950-06-25",
+    34,
+    "nincs diplomáciai kapcsolat"
+   ],
+   [
+    "ISR",
+    "IRN",
+    "1979-02-18",
+    36,
+    "megszakított diplomáciai kapcsolat"
+   ],
+   [
+    "IND",
+    "PAK",
+    "1947-10-22",
+    30,
+    "a kasmíri konfliktus"
+   ],
+   [
+    "KOR",
+    "PRK",
+    "1950-06-25",
+    34,
+    "fegyverszünet békeszerződés nélkül"
+   ],
+   [
+    "SRB",
+    "KOS",
+    "2008-02-17",
+    30,
+    "Szerbia nem ismeri el Koszovó függetlenségét"
+   ],
+   [
+    "CHN",
+    "TWN",
+    "1949-12-07",
+    26,
+    "nincs hivatalos kapcsolat"
+   ],
+   [
+    "USA",
+    "CUB",
+    "1962-02-07",
+    24,
+    "kereskedelmi embargó"
+   ],
+   [
+    "MAR",
+    "DZA",
+    "2021-08-24",
+    26,
+    "megszakított diplomáciai kapcsolat"
+   ]
+  ]
+ },
+ "norec": {
+  "KOS": {
+   "ids": [
+    "CYP",
+    "ESP",
+    "GRC",
+    "ROU",
+    "SVK"
+   ],
+   "u": true,
+   "note": "Az öt uniós tagállam, amely nem ismeri el Koszovó függetlenségét (a 2026 közepén ismert állapot; ebben a gyűjtésben nem ellenőrzött általános ismeret). Amíg ez fennáll, a csatlakozási folyamat lépéseihez nincs meg az egyhangúság."
+  }
+ },
  "shy": {
   "ids": [
    "CHE",

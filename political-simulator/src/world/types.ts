@@ -337,6 +337,6 @@ export interface Intl {
   /** együttműködési formátumok: összetartás (0–1) és az, hogy működik-e */
   groups: Record<string, { act: number; on: boolean }>;
   /** a kezdőnapi népesség (millió fő) */ pop0: Record<CountryId, number>;
-  /** havi mérőszámok a válságfigyeléshez: a világgazdaság növekedése, a gyenge és az erős hónapok száma */ m: { gw: number; low: number; high: number; en?: number };
+  /** havi mérőszámok a válságfigyeléshez: a világgazdaság növekedése, a gyenge és az erős hónapok száma */ m: { gw: number; low: number; high: number; en?: number; /** a világ összes súrlódása a vitamodellben */ fr?: number };
 }
 export interface World { intl?: Intl }

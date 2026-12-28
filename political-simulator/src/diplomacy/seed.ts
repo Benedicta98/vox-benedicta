@@ -8,7 +8,9 @@
 import type { CountryId, Intl, Pact, Sanction, World } from '../world/types.ts';
 import { dayOf, iso, parseDay, ymd } from '../core/calendar.ts';
 import { clamp } from '../core/dmath.ts';
+import { rngOf } from '../game/context.ts';
 import seedJson from '../../data/intl/seed.json' with { type: 'json' };
+import bordersJson from '../../data/intl/borders.json' with { type: 'json' };
 
 export interface SeedFormat { id: string; hu: string; since: number; m: CountryId[]; council?: boolean; u?: boolean; src: string[] }
 interface SeedSanction { by: string; on: CountryId; lvl: number; since: string; until?: string; why: Sanction['why']; ref?: CountryId; needs?: 'war'; hold?: boolean; renew?: string[]; fixed?: [string, string, number][]; u?: boolean; src: string[]; note?: string }
@@ -18,7 +20,7 @@ interface Seed {
   version: string; note: string; energy: { ids: CountryId[]; unsure: CountryId[]; src: string[]; note: string }; formats: SeedFormat[]; p5: CountryId[]; g7order: CountryId[];
   presidency: { list: [string, CountryId][]; src: string[]; note: string }; hosts: Record<string, Record<string, CountryId>>; dates: Record<string, Record<string, string>>; skip: Record<string, number[]>; unsureDates: string[];
   bricsOrder: CountryId[]; brics: { id: CountryId; since: string; u?: boolean }[]; natoNext: CountryId; summitSrc: Record<string, string[]>;
-  sanctions: SeedSanction[]; pacts: SeedPact[]; candidates: SeedCand[]; shy: { ids: CountryId[]; note: string }; mff: { periods: [number, number][]; agreed: number; src: string[]; note: string };
+  sanctions: SeedSanction[]; pacts: SeedPact[]; candidates: SeedCand[]; shy: { ids: CountryId[]; note: string }; norec: Record<CountryId, { ids: CountryId[]; u?: boolean; note: string }>; rivals: { u?: boolean; note: string; list: [CountryId, CountryId, string, number, string][] }; mff: { periods: [number, number][]; agreed: number; src: string[]; note: string };
 }
 export const SEED = seedJson as unknown as Seed;
 /** A legnagyobb nettó kőolaj- és földgázexportőrök: az ellenük hozott ágazati szankció megmozdítja a világpiaci energiaárat. */
@@ -29,6 +31,14 @@ export const FORMATS: SeedFormat[] = SEED.formats;
 export const P5: CountryId[] = SEED.p5;
 /** Gazdag európai országok, amelyek korábban elutasították vagy visszavonták a csatlakozást. */
 export const SHY = new Set<CountryId>(SEED.shy.ids);
+/** Tagállamok, amelyek a megadott jelöltet nem ismerik el államként (dokumentált állapot; bizonytalan jelöléssel). */
+export const noRec = (cand: CountryId, member: CountryId): boolean => !!SEED.norec?.[cand]?.ids.includes(member);
+const BORDERS = (bordersJson as unknown as { pairs: Record<CountryId, CountryId[]> }).pairs;
+/** Van-e a két országnak közös szárazföldi határa (a világtérkép közös határíveiből számított adat). */
+export const landNb = (a: CountryId, b: CountryId): boolean => !!BORDERS[a]?.includes(b);
+export const landNbs = (a: CountryId): CountryId[] => BORDERS[a] ?? [];
+/** Tartós szembenállás a két ország között a kiinduló adatok szerint (a felület jelöléséhez). */
+export const rivalDoc = (a: CountryId, b: CountryId): string | undefined => SEED.rivals?.list.find((x) => (x[0] === a && x[1] === b) || (x[0] === b && x[1] === a))?.[4];
 /** A kétoldalú kereskedelem célszorzója szankciós szintenként (0: nincs, 1: célzott, 2: ágazati, 3: átfogó). A modell feltevése. */
 export const SANC_MULT = [1, 0.92, 0.6, 0.3];
 
@@ -57,7 +67,7 @@ export function mffAt(y: number): [number, number] {
 export function seedIntl(w: World, I: Intl): void {
   const d0 = iso(w.start), eu = (id: string): boolean => !!w.countries[id]?.orgs.includes('EU'), nEU = Object.values(w.countries).filter((c) => c.orgs.includes('EU')).length;
   const has = (id: string): boolean => (id === 'EU' ? nEU >= 6 : !!w.countries[id]);
-  let k = 0;
+  let k = 0; const r0 = rngOf(w, 'intl0');
   for (const s of SEED.sanctions) {
     if (s.since > d0 || (s.until && s.until <= d0) || !has(s.by) || !w.countries[s.on] || (s.by !== 'EU' && eu(s.by))) continue;
     // a háborúhoz kötött rendszer csak akkor töltődik be, ha a háború a játék kezdőnapján is tart
@@ -69,14 +79,17 @@ export function seedIntl(w: World, I: Intl): void {
     else if (s.renew) x.review = s.renew.map((md) => parseDay(`${t.y}-${md}`)).concat(s.renew.map((md) => parseDay(`${t.y + 1}-${md}`))).filter((d) => d > w.start + 20).sort((a, b) => a - b)[0];
     else x.review = w.start + 120 + ((k++ * 53) % 240);
     I.sanctions.push(x);
+    // a hatályos szankció a rossz viszony dokumentált jele: a kiinduló viszony ennek megfelelően alacsonyabb (uniós rendszernél tagállamonként kisebb mértékben)
+    for (const m of s.by === 'EU' ? Object.keys(w.countries).filter(eu) : [s.by]) { if (m === s.on) continue; const key = m < s.on ? m + '|' + s.on : s.on + '|' + m; w.rel[key] = clamp((w.rel[key] ?? 0) - (s.by === 'EU' ? 8 : 12) * s.lvl, -100, 100); }
   }
-  k = 0;
+  // tartós szembenállások: csak a kiinduló viszonyt állítják be (bizonytalan jelölésű általános ismeret), a folytatás a szimuláció eredménye
+  for (const [a, b, since, v] of SEED.rivals?.list ?? []) if (since <= d0 && w.countries[a] && w.countries[b] && w.focus !== a && w.focus !== b) { const key = a < b ? a + '|' + b : b + '|' + a; w.rel[key] = clamp((w.rel[key] ?? 0) - v, -100, 100); }
   for (const p of SEED.pacts) {
     const day = p.force ?? p.signed; if (!day || day > d0 || (p.until && p.until <= d0)) continue;
     const add = (a: string, b: string, multi?: CountryId[], from = day): void => {
       const x: Pact = { id: 'pa' + I.seq++, kind: 'fta', name: p.name, a, b, st: 'force', day: parseDay(from), prog: 1, doc: true }; if (multi) x.multi = multi; if (p.u) x.u = true; if (p.note) x.note = p.note;
-      if (p.st === 'signed') { x.st = 'signed'; x.force = w.start + 150 + ((k++ * 97) % 330); } // az aláírás dokumentált, a hatálybalépés napja a szimuláció eredménye
-      else if (p.st === 'talks') { x.st = 'talks'; x.prog = Math.min(0.999, p.prog ?? 0.5); }
+      if (p.st === 'signed') { x.st = 'signed'; x.force = w.start + r0.int(120, 600); } // az aláírás dokumentált, a hatálybalépés napja a szimuláció eredménye
+      else if (p.st === 'talks') { x.st = 'talks'; x.prog = Math.min(0.97, (p.prog ?? 0.5) - r0.range(0, 0.08)); } // a tárgyalások hátralévő ideje a szimuláció eredménye
       else x.force = parseDay(from);
       I.pacts.push(x);
     };
