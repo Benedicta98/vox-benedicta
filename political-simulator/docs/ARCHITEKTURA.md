@@ -71,6 +71,15 @@ A geometria távolságmezőkből, forgástestekből és söprésekből készül.
 
 A választási éjszakákat egy-egy szerkesztő (`Desk`) írja: a `t ∈ [0,1]` pillanat állásából mondatot és hozzá tartozó ábrát ad. A parlamenti választásé a `NightDesk` (`rundown.ts`), az önkormányzatié a `LocalDesk` (`local-desk.ts`), amely a `src/local/night.ts` számlálási modelljére épül. A rendező (`director.ts`) a mondat pillanatát (`snap`) megjegyzi, és az ábra, valamint a kiírt feldolgozottság ehhez az álláshoz tartozik, nem a közben tovább futó órához. A `night.ts` a végeredményt nem számolja újra: a `w.local.last` mezőből (a szimulált választás részletei) csak a beérkezés sorrendjét és a részeredmények alakulását vezeti le, determinisztikusan.
 
+## Önkormányzatok: dokumentált kiindulás és szimuláció
+
+- **Három hivatalos eredmény** (`data/hu/local-2014.json`, `local-2019.json`, `local-2024.json`) közös szerkezetben érhető el (`Doc`, `src/local/data.ts`): `docOf(év)` adja az adott választást, `docAt(nap)` a megadott nap előtti legutóbbit.
+- **Kiinduló állapot** (`initLocal`, `src/local/sim.ts`): a játék kezdőnapja előtti legutóbbi választás (`LocalState.src` őrzi az évét). A későbbi valós eredmény soha nem kerül a játékállapotba; az Archívum fül közvetlenül az adatfájlokból olvas.
+- **Változások a választás és a kezdőnap között** (`data/hu/local-changes.json`): `holderAt(év, település, nap)` megmondja, hogy a kezdőnapon ismert-e utód (`e`), vagy a tisztség betöltője nem állapítható meg. Egy változás `from` napjától már bekövetkezhetett, `sure` napjától biztosan érvényes; utódot a játék csak `sure ≤ kezdőnap` esetén vesz át. `LocalState.real` jelöli, hogy a `names`-ben álló név dokumentált személyé (1: NVI időközi eredmény, 2: Wikidata).
+- **Megerősítés:** `confirmed(év, település)` igaz, ha a Wikidata szerint a győztes a ciklusban végig hivatalban volt. A műsor (`LocalDesk`) valós személyt csak akkor nevez meg, ha `mayorIsConfirmed` igaz.
+- **Szimulált választás** (`runLocal`): a szerkezeti adatokat (kerületek, a helyi szervezetek ereje) a kiinduló választásból veszi, a testületi létszámot is; a fővárosi szabály a választás napja szerint vált (`capitalRule`, `capitalCompSeats`).
+- **Régi mentés:** a `src` nélküli mentés a 2024-es állapotként viselkedik; a `real` hiánya azt jelenti, hogy minden dokumentált név az általános választás győztese.
+
 ## Új országmodul
 
 1. Másold le a `src/institutions/modules/hungary.ts` szerkezetét (`InstitutionSpec`, `SCENARIOS`, térségek, `SOURCES`).

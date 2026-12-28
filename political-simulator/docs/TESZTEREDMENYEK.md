@@ -4,7 +4,7 @@
 
 ## Automatikus tesztek
 
-`npm test`: 79 teszt, mind sikeres. `npm run check`: nincs típushiba.
+`npm test`: 83 teszt, mind sikeres. `npm run check`: nincs típushiba.
 
 | Terület | Mit ellenőriz |
 |---|---|
@@ -16,9 +16,9 @@
 | Televízió és hang (4) | minden műsortípus négy országban; húsz híradó ismétlődése; beszédszintézis és szájmozgás |
 | Eszközök (6) | magyar utasítások értelmezése; nyelvi modell ténytartása; adatcsomagok; mentéskód |
 | Valós személyek (8) | az adatbázis következetessége (egyedi azonosító, érvényes időszak, forrás); a négy kezdőnapon egy kormányfő és egy államfő; a kezdő kormány, képviselők és intézményvezetők a dokumentált tisztségviselők; valós személynek nincs jellemvonása; 24 éves futásban valós személy nem lesz visszaélési ügy alanya és nem kap halálhírt; mentésből folytatva azonos eredmény |
-| Önkormányzatok (8) | a 3177 település adatainak következetessége (szavazatszámok, testületi helyek, kerületi győztesek); a 166 kompenzációs kiosztás, a 19 vármegyei és a fővárosi lista hivatalos mandátumainak újraszámolása; testületi és közgyűlési létszám a lakosságszámból; a főváros időben változó szabálya és a választás napja; a szimulált választás megismételhetősége, mentés utáni folytatása és érzékenysége az országos erőviszonyokra; a 2018-as kezdésnél nincs visszavetített állapot; hat egymást követő választás 2054-ig |
+| Önkormányzatok (11) | a 3177 település adatainak következetessége (szavazatszámok, testületi helyek, kerületi győztesek); a hivatalos mandátumok újraszámolása a szavazatokból: 19 vármegyei lista 2014-ben, 2019-ben és 2024-ben, a települési kompenzációs listák 2014-ben (169) és 2024-ben (166), a fővárosi kompenzációs lista 2014-ben (d'Hondt), a fővárosi lista 2024-ben; a 2014-es és a 2019-es eredmény hivatalos ellenőrző pontjai (főpolgármester, részvétel, közgyűlési helyek); testületi és közgyűlési létszám a lakosságszámból; a főváros időben változó szabálya és a választás napja; a szimulált választás megismételhetősége, mentés utáni folytatása és érzékenysége az országos erőviszonyokra; a 2018-as kezdés a 2014-es, a 2022-es a 2019-es hivatalos állapotból indul, későbbi valós adat nélkül; az ismert polgármester-változások a kezdőállapotban (utód, betöltetlen tisztség, időközi eredmény) és a változásfájl következetessége; hat egymást követő választás 2054-ig, és négy a 2018-as kezdésből 2034-ig |
 | Választási naptár és tagságok (7) | a naptárban jelzett napokon a játék valóban megtartja a parlamenti, európai parlamenti, önkormányzati és államfőválasztást (Magyarország 2027–2031, Németország, Franciaország, Egyesült Államok, Lengyelország); a 2018-as kezdés dátumai; az EU-, NATO- és euróövezeti tagság a kezdőnap szerint |
-| Önkormányzati választási éjszaka (5) | a feldolgozottság csak nő, kimondott eredmény nem változik, a végén pontosan a szimulált végeredmény áll; minden mondat számai megegyeznek a mellé kerülő grafika adataival; a műsor megismételhető és mentés után is ugyanaz; régi mentéshez és más választáshoz nem indul; 2019-es játékbeli választásnál a fővárosi szabály és az előzmény nélküli megfogalmazás; névelő a betűszavak előtt |
+| Önkormányzati választási éjszaka (6) | a feldolgozottság csak nő, kimondott eredmény nem változik, a végén pontosan a szimulált végeredmény áll; minden mondat számai megegyeznek a mellé kerülő grafika adataival; a műsor megismételhető és mentés után is ugyanaz; régi mentéshez és más választáshoz nem indul; a 2019-es játékbeli választás a 2014-es hivatalos állapothoz mér, a napon hatályos fővárosi szabállyal, a kezdőnap utáni valós választásra nem hivatkozik; valós polgármester neve csak igazolt kezdőnapi tisztséggel hangzik el; névelő a betűszavak előtt |
 
 A hivatalos adatok beépítése egy régebbi hibát is megmutatott: a pártvezetők kezdő népszerűsége eltolta a kiinduló arányokat (a Fidesz–KDNP 2022-ben 59,5%-ról indult a dokumentált 54% helyett). Javítva, teszt őrzi.
 
@@ -76,8 +76,13 @@ Az utolsó körben javított hibák: túlexponált arcok az irodában, levágott
 
 Új arculat: sötét és világos téma, széles és keskeny oldalmenü, mobil nézet, játékosként és megfigyelőként, 1440×860 és 390×800 képpontos méretben; programhiba nem volt. Az önkormányzati választás éjszakája a böngészőben végigfutott (2029-es szimulált választás, 15 képkocka asztali, 6 mobil méretben), utána a parlamenti választás éjszakája is (2030), programhiba nélkül. A képek alapján javított hibák: a vezérlőgombok takarták a feliratot, a térkép jelmagyarázata kilógott a képből, mobilon az ábra a csatorna feliratai alá csúszott, a városi eredménykártyán két felirat egymásra írt, a beállítások ikonja a témaváltóra hasonlított.
 
+### 2.0, 3. lépés (2014-es és 2019-es eredmény, polgármester-változások)
+
+A 2018-as kezdésből, 1440×900 és 390×800 képpontos méretben: Önkormányzatok áttekintés, településlap változással (Hódmezővásárhely), betöltetlen tisztséggel (Budapest VIII. kerület) és változás nélkül (Debrecen, Szeged), Főváros, az Archívum fül mindhárom évre, Szabályok; a játék 2019. október 14-ig futtatva, utána a szimulált választás áttekintése és az önkormányzati választás éjszakája a Meridiánon. Programhiba nem volt. A képek alapján javított hibák: a hat fül nem fért ki a panelbe (az utolsó nem látszott), az élő adás órája rálógott a stúdiófal grafikájának címére, a kerületeket sorszámmal nem lehetett megtalálni, levágott felirat a jelmagyarázatban, kilógó táblázatfejléc. A szimulált 2019-es műsor szövegét teljes egészében végigolvastam két véletlen maggal.
+
 ## Amit nem lehetett ellenőrizni
 
+- **Az időközi választások teljes köre.** A 2014 és 2025 közötti polgármester-váltásokról nincs teljes, géppel olvasható hivatalos forrásom; a Wikidatából átvett adatokat a nagyobb városoknál szúrópróbával (Hódmezővásárhely, Salgótarján, Győr, Budapest VIII. kerület) vetettem össze a köztudott tényekkel, a többit nem.
 - **Képsebesség valódi videokártyán.** A környezetben csak szoftveres megjelenítés van; a minőségválasztó automatika éles gépen nem volt kipróbálva.
 - **Valódi telefon és Safari.** Mobilon csak emulált nézetet láttam.
 - **A beszédhang minősége.** A hullámformát mérésekkel ellenőriztem, meghallgatni nem tudtam.

@@ -63,7 +63,7 @@ export const samePerson = (a: string, b: string): boolean => { const x = key(a),
 export const ROWS = LOCAL.rows, GROUPS = LOCAL.groups, COUNTIES = LOCAL.counties;
 export const KIND_HU: Record<number, string> = { 1: 'fővárosi kerület', 2: 'megyei jogú város', 3: 'város', 4: 'község' };
 /** A jelölőcsoportok országos tömbjeinek neve. */
-export const BLOC_HU: Record<string, string> = { FUGG: 'Független', CIV: 'Helyi szervezet', FIDESZ: 'Fidesz–KDNP', TISZA: 'Tisza', MH: 'Mi Hazánk', DK: 'DK', MSZP: 'MSZP', MOM: 'Momentum', JOBBIK: 'Jobbik', LMP: 'LMP', PM: 'Párbeszéd', MKKP: 'MKKP', MEMO: 'MEMO', MMN: 'Mindenki Magyarországa', '2RK': 'Második Reformkor', ELL: 'Ellenzéki összefogás', EGYUTT: 'Együtt', MLP: 'Liberálisok', NA: 'Jelölő szervezete nincs betöltve' };
+export const BLOC_HU: Record<string, string> = { FUGG: 'Független', CIV: 'Helyi szervezet', FIDESZ: 'Fidesz–KDNP', TISZA: 'Tisza', MH: 'Mi Hazánk', DK: 'DK', MSZP: 'MSZP', MOM: 'Momentum', JOBBIK: 'Jobbik', LMP: 'LMP', PM: 'Párbeszéd', MKKP: 'MKKP', MEMO: 'MEMO', MMN: 'Mindenki Magyarországa', '2RK': 'Második Reformkor', ELL: 'Ellenzéki összefogás', EGYUTT: 'Együtt', MLP: 'Liberálisok', NA: 'Jelölő nincs betöltve' };
 export const BLOC_COLOR: Record<string, string> = { FUGG: '#8d8f96', CIV: '#b79a5a', FIDESZ: '#f58d42', TISZA: '#1ba8b8', MH: '#5d7a3a', DK: '#2f6fd0', MSZP: '#d8352a', MOM: '#8c5fd0', JOBBIK: '#3d8f7a', LMP: '#6cae3a', PM: '#3fae6c', MKKP: '#c44a8a', MEMO: '#2d9fd8', MMN: '#4b6fa8', '2RK': '#c79a2a', ELL: '#4a7fd6', EGYUTT: '#2aa39a', MLP: '#d6a21e', NA: '#6f7480' };
 export const blocOf = (g: number): string => GROUPS[g]?.[1] ?? 'CIV';
 /** Olvasható név a csupa nagybetűs hivatalos megnevezésből; a pártok rövidítése megmarad. */

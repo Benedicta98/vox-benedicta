@@ -14,13 +14,25 @@ import { chamberGfx } from '../tv/rundown.ts';
 import { ISSUES } from '../gov/policies.ts';
 import { cap } from '../i18n/hungarian.ts';
 import type { Party } from '../world/types.ts';
+
+/** Fülsor: ha nem fér ki, az aktív fül látszódjon, és a jobb szélen halványulás jelezze, hogy van még fül. */
+let tabSig = '';
+const tabMore = (s: HTMLElement): void => { s.dataset.more = String((s.scrollLeft + s.clientWidth < s.scrollWidth - 4 ? 1 : 0) + (s.scrollLeft > 4 ? 2 : 0)); };
+function tabStrip(): void {
+  const s = document.querySelector<HTMLElement>('.tabs'); if (!s) { tabSig = ''; return; }
+  const t = s.querySelector<HTMLElement>('.on'), sig = `${s.textContent}|${t?.textContent ?? ''}`;
+  if (t && sig !== tabSig && s.scrollWidth > s.clientWidth) { const l = t.offsetLeft - s.offsetLeft, r = l + t.offsetWidth; if (l < s.scrollLeft + 8) s.scrollLeft = Math.max(0, l - 28); else if (r > s.scrollLeft + s.clientWidth - 8) s.scrollLeft = r - s.clientWidth + 28; }
+  tabSig = sig; tabMore(s);
+}
+if (typeof document !== 'undefined') document.addEventListener('wheel', (e) => { const s = (e.target as HTMLElement | null)?.closest?.('.tabs') as HTMLElement | null; if (s && s.scrollWidth > s.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { s.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+if (typeof document !== 'undefined') document.addEventListener('scroll', (e) => { const s = e.target as HTMLElement; if (s?.classList?.contains('tabs')) tabMore(s); }, true);
 const wallOf = (p?: Party, issue?: string) => (p ? { k: 'party' as const, id: p.id, name: p.name, short: p.short, color: p.color, line: cap(ISSUES[(issue ?? p.focusIssue) as keyof typeof ISSUES] ?? '') } : undefined);
 
 const mk = (id: string): HTMLElement => { const d = document.createElement(id === 'nav' ? 'nav' : id === 'top' ? 'header' : id === 'stage' ? 'main' : 'div'); d.id = id; return d; };
 async function main(): Promise<void> {
   const st = document.createElement('style'); st.textContent = css; document.head.append(st); const root = document.getElementById('app')!, box = Object.fromEntries(['top', 'kp', 'nav', 'stage', 'panel'].map((k) => [k, mk(k)])); root.append(...Object.values(box)); box.stage.append(mk('hud')); document.body.append(mk('tip')); box.nav.setAttribute('aria-label', 'Képernyők');
   await Promise.all([[wght, 'U+0000-00FF,U+2000-206F,U+2212'], [ext, 'U+0100-02BA']].map(async ([u, r]) => { try { const f = new FontFace('Archivo', `url(${u})`, { weight: '100 900', stretch: '62% 125%', unicodeRange: r }); await f.load(); document.fonts.add(f); } catch { /* rendszerbetűvel is működik */ } }));
-  const app = new App(), stage = new Stage(box.stage, app.snd); app.stage = stage; (window as unknown as Record<string, unknown>).sim = app; stage.quality = app.settings.quality; app.draw = () => { renderAll(app); }; stage.onChange = () => app.redraw(); app.draw();
+  const app = new App(), stage = new Stage(box.stage, app.snd); app.stage = stage; (window as unknown as Record<string, unknown>).sim = app; stage.quality = app.settings.quality; app.draw = () => { renderAll(app); tabStrip(); }; stage.onChange = () => app.redraw(); app.draw();
   const lmap = new LocalMap(box.stage, document.getElementById('hud')); app.lmap = lmap; lmap.onView = () => {};
   app.applyTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => app.applyTheme());
   void app.store.open().then(() => app.refreshSaves());
