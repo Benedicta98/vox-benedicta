@@ -8,15 +8,16 @@ import { actor, isPlayerPm, news, party, politicians, rngOf, seatsOf, uid } from
 import { formGovernment, snapElection } from '../politics/formation.ts';
 import { presidentVote } from '../politics/election.ts';
 import { stepElections } from '../world/diplomacy.ts';
-import { record, renewUpper, upperBalance } from '../world/archive.ts';
-import { ymd } from '../core/calendar.ts';
+import { initUpper, record, renewUpper, upperBalance } from '../world/archive.ts';
+import { iso, parseDay, ymd } from '../core/calendar.ts';
 import { clamp, dexp } from '../core/dmath.ts';
 import { cap, pct, rag, The, theW, TheW } from '../i18n/hungarian.ts';
-import { MODULES } from './modules/index.ts';
+import { MODULES, MODULE_IDS } from './modules/index.ts';
+import { moduleSpec } from './derive.ts';
 import { createActor } from '../actors/create.ts';
 import { poolOf } from '../actors/names.ts';
 import { ROW } from '../world/data.ts';
-import { addMonths, blockedKinds, headDay, headTermEnd, localize, nextRegular, nextUpper, snapDay } from './rules.ts';
+import { addMonths, blockedKinds, headTermAt, headTermEnd, headVoteDay, localize, nextRegular, nextUpper, onOrBefore, snapDay } from './rules.ts';
 
 const DONE = new Set(['law', 'rejected', 'withdrawn']);
 const short = (n: Nation, id: string): string => party(n, id)?.short ?? id;
@@ -26,8 +27,18 @@ const govNames = (n: Nation): string => (n.government?.parties ?? []).map((p) =>
 /** a játszott ország szabályai; régi mentésben a modulból pótolja */
 function ctx(w: World): { n: Nation; c: Country; R: CountryRules } | null {
   const n = w.nation, c = w.countries[n.id]; if (!c || n.id === 'HUN') return null;
-  if (!c.inst.rules && MODULES[n.id]) c.inst.rules = MODULES[n.id].rules;
+  if (!c.inst.rules && MODULES[n.id]) upgrade(w);
   return c.inst.rules ? { n, c, R: c.inst.rules } : null;
+}
+/** Régi mentés: a modullal rendelkező országok szabályainak pótlása az első napon, amikor az új motor fut (a folyamatban lévő előrehozott választás napja megmarad). */
+function upgrade(w: World): void {
+  for (const id of MODULE_IDS) {
+    const c = w.countries[id]; if (!c || c.inst.rules) continue;
+    c.inst = moduleSpec(c.inst, id); const R = c.inst.rules!, d = nextRegular(c, c.lastElection);
+    if (c.nextElection > w.day + 7) c.nextElection = d > w.day + 7 && c.nextElection > d - 60 ? d : Math.max(w.day + 7, onOrBefore(c.nextElection, R.cal.weekday));
+    if (id !== w.focus) { const h = headTermAt(id, c.inst, iso(w.day), w.day, parseDay); if (h) { c.headUntil = h.until; c.headTerms = h.terms; } }
+    initUpper(c, w.day);
+  }
 }
 
 /** A nap eleje: az országban értelmetlen eseményszálak tiltása, a választás napjának szabályhoz igazítása, kinevezés, államfőválasztás, előrehozott választás. */
@@ -54,7 +65,7 @@ function tidyNews(w: World, n: Nation, c: Country): void {
 }
 /** A nap vége: a mai választások utókezelése (felsőház, archívum), társbérlet, a világ többi választása, a hírszövegek országhoz igazítása. */
 export function dayEnd(w: World): void {
-  stepElections(w);
+  upgrade(w); stepElections(w);
   const x = ctx(w); if (!x) return; const { n, c, R } = x;
   fixElectionDay(w, n, c, R);
   const e = n.elections.at(-1);
@@ -63,7 +74,7 @@ export function dayEnd(w: World): void {
   const g = n.government;
   if (g && (n.effect.cmGov ?? -1) !== g.no) {
     const first = n.effect.cmGov === undefined; n.effect.cmGov = g.no;
-    if (!first) { const l = w.archive?.[c.id], last = l && [...l].reverse().find((r) => r.kind === 'lower'); if (last) { last.gov = govNames(n); last.leader = actor(n, g.pm)?.name; }
+    if (!first) { const l = w.archive?.[c.id], last = l && [...l].reverse().find((r) => r.kind === 'lower'); if (last && last.gov === undefined) { last.gov = govNames(n); last.leader = actor(n, g.pm)?.name; } else if (last) last.note = `${last.note ? last.note + '; ' : ''}kormányváltás a ciklus közben: ${govNames(n)} (${actor(n, g.pm)?.name ?? ''})`.slice(0, 300);
       if (R.gov.cohab && c.headParty && !g.parties.includes(c.headParty) && party(n, c.headParty)?.active) news(w, { topic: 'politics', w: 0.55, title: 'Társbérlet: az államfő és a kormány más oldalon áll', body: `${TheW(c.inst.head.title)} ${theW(short(n, c.headParty))} jelöltjeként került hivatalba, a kormányt ${govNames(n)} adja. A törvényekhez és a kinevezésekhez egyeztetniük kell.`, actors: [n.president.actor, g.pm], tone: -0.1 }); }
   }
   tidyNews(w, n, c);
@@ -83,6 +94,8 @@ function appointing(w: World, n: Nation, c: Country, R: CountryRules): void {
   const f = n.formation; if (!f) return;
   const alone = seatsOf(n, f.formateur) * 2 > n.mps.length;
   if (R.gov.minority && !f.done && !alone && w.day - f.day >= 3 && seatsOf(n, f.formateur) === Math.max(...n.parties.filter((p) => p.active).map((p) => seatsOf(n, p.id)))) { f.done = true; f.partners = []; f.offers = {}; f.deadline = w.day + 2; news(w, { topic: 'politics', w: 0.6, title: `Kisebbségi kormányra készül ${theW(short(n, f.formateur))}`, body: 'Egyik párt sem szerzett többséget; a legnagyobb párt a szokás szerint egyedül alakít kormányt, és törvényenként keres támogatást.', actors: [party(n, f.formateur)?.leader ?? ''] }); }
+  // egyedül többséget szerző párt vezetőjét tárgyalás nélkül, a választás után két nappal nevezik ki (a játékos maga dönt)
+  if (c.inst.investiture === 'none' && alone && f.round === 0 && f.day === w.day - 1 && f.deadline > w.day + 1 && !(w.player?.party === f.formateur && party(n, f.formateur)?.leader === w.player.actor)) { f.done = true; f.partners = []; f.offers = {}; f.deadline = w.day + 1; }
   if (!f.done || w.day < f.deadline || c.inst.investiture !== 'none') return;
   const F = party(n, f.formateur), L = actor(n, F?.leader); n.formation = null; if (!F || !L) return;
   const by = R.head.rep ?? c.inst.head.title, ps = [f.formateur, ...f.partners];
@@ -112,7 +125,7 @@ function earlyByGovernment(w: World, n: Nation, c: Country, R: CountryRules): vo
 
 /** Az alsóházi választás utókezelése: a vele együtt megújuló felsőház, a választási archívum sorai. */
 function afterLower(w: World, n: Nation, c: Country, R: CountryRules, e: ElectionRecord): void {
-  record(w, c.id, { day: w.day, kind: 'lower', sim: true, seats: rows(n, e.seats), shares: Object.entries(e.list).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([p, s]) => [short(n, p), s]), gov: R.head.by === 'college' ? govNames(n) : undefined, leader: R.head.by === 'college' ? actor(n, n.government?.pm)?.name : undefined });
+  record(w, c.id, { day: w.day, kind: 'lower', sim: true, seats: rows(n, e.seats), shares: Object.entries(e.list).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([p, s]) => [short(n, p), s]), gov: R.head.by === 'college' && !c.headElect ? govNames(n) : undefined, leader: R.head.by === 'college' && !c.headElect ? actor(n, n.government?.pm)?.name : undefined });
   const U = R.upper; if (!U || (U.mode !== 'with_lower' && U.mode !== 'staggered') || !renewUpper(c, Object.entries(e.list))) return;
   upperNews(w, n, c, U.mode === 'staggered');
 }
@@ -140,15 +153,15 @@ function candidate(w: World, n: Nation, p: PartyId): Actor | undefined {
 function headSteps(w: World, n: Nation, c: Country, R: CountryRules): void {
   const e = c.headElect, until = n.president.until, title = c.inst.head.title;
   if (e) { if (!e.told && w.day >= e.day2) { e.told = true; const a = actor(n, e.winner); headRecord(w, n, c, e, `második forduló: ${pct(e.final)}`); news(w, { topic: 'election', w: 0.9, title: `${a?.name ?? 'A győztes'} nyerte az elnökválasztás második fordulóját`, body: `A szavazatok ${pct(e.final)}-át kapta. ${ymd(until).y}. ${ymd(until).m}. ${ymd(until).d}-án lép hivatalba mint ${title}.`, actors: a ? [a.id] : [], tone: 0.1 }); } return; }
-  if (w.day < headDay(R, until) || w.day >= until) return;
+  if (w.day !== headVoteDay(R, until, w.day) || w.day >= until) return;
   const r = rngOf(w, 'election'), old = actor(n, n.president.actor), g = n.government;
   if (R.head.by === 'direct') {
     // a hivatalban lévő, újraválasztható államfő, akinek pártja nem ismert (a kezdőnapi államfő), függetlenként indul
     const solo = !c.headParty && old?.active && eligible(n, R) && r.bool(clamp(0.5 + (old.approval - 50) / 60, 0.2, 0.8)), res = presidentVote(w, r);
     const again = !solo && c.headParty === res.winner && old?.active && eligible(n, R), a = solo || again ? old! : candidate(w, n, res.winner); if (!a) return;
     const first = Object.entries(res.first).sort((p, q) => q[1] - p[1]).slice(0, 6), two = !solo && res.rounds > 1, final = solo ? clamp(0.5 + (old!.approval - 40) / 200, 0.505, 0.68) : res.final;
-    c.headElect = { day1: w.day, day2: two ? w.day + R.head.runoff : w.day, winner: a.id, party: solo ? '' : res.winner, final, rounds: two ? 2 : 1, first, told: !two };
-    if (two) { news(w, { topic: 'election', w: 0.85, title: `Elnökválasztás: második forduló jön, ${short(n, first[0][0])} és ${short(n, first[1][0])} jelöltje között`, body: `Az első fordulóban ${first.slice(0, 4).map(([p, s]) => `${short(n, p)} jelöltje ${pct(s)}`).join(', ')}. Abszolút többséget senki sem szerzett; a második forduló ${R.head.runoff} nap múlva lesz.`, actors: [a.id], tone: 0 }); return; }
+    c.headElect = { day1: w.day, day2: two ? Math.min(w.day + R.head.runoff, Math.max(w.day + 1, until - 1)) : w.day, winner: a.id, party: solo ? '' : res.winner, final, rounds: two ? 2 : 1, first, told: !two };
+    if (two) { news(w, { topic: 'election', w: 0.85, title: `Elnökválasztás: második forduló jön, ${short(n, first[0][0])} és ${short(n, first[1][0])} jelöltje között`, body: `Az első fordulóban ${first.slice(0, 4).map(([p, s]) => `${short(n, p)} jelöltje ${pct(s)}`).join(', ')}. Abszolút többséget senki sem szerzett; a második forduló ${c.headElect.day2 - w.day} nap múlva lesz.`, actors: [a.id], tone: 0 }); return; }
     headRecord(w, n, c, c.headElect, 'az első fordulóban eldőlt');
     news(w, { topic: 'election', w: 0.9, title: solo || again ? `Újraválasztották: ${a.name} marad ${theW(title)}` : `Már az első fordulóban eldőlt: ${a.name} lesz ${theW(title)}`, body: `A szavazatok ${pct(final)}-át kapta${solo ? ', független jelöltként' : ''}. ${ymd(until).y}. ${ymd(until).m}. ${ymd(until).d}-án ${solo || again ? 'kezdi meg újabb megbízatását' : 'lép hivatalba'}.`, actors: [a.id], tone: 0.1 }); return;
   }
@@ -217,7 +230,9 @@ export function headTakesOffice(w: World): boolean {
     news(w, { topic: 'politics', w: 0.7, title: `${a.name} tölti ki az elnöki megbízatást`, body: `Az elnöki tisztség megüresedése után az utód a megbízatás végéig, ${ymd(end).y}. ${ymd(end).m}. ${ymd(end).d}-ig marad hivatalban; rendkívüli elnökválasztás nincs.`, actors: [a.id], tone: 0 }); return true;
   }
   if (!e.told) { e.told = true; headRecord(w, n, c, e, `második forduló: ${pct(e.final)}`); }
-  const a = actor(n, e.winner), old = actor(n, n.president.actor), title = c.inst.head.title; delete c.headElect; if (!a) { n.president.until = w.day + 30; return true; }
+  let a = actor(n, e.winner); const old = actor(n, n.president.actor), title = c.inst.head.title; delete c.headElect;
+  if (a && !a.active) a = e.party ? candidate(w, n, e.party) : undefined; // a megválasztott jelölt időközben kiesett: a pártja másik jelöltje lép a helyére
+  if (!a) { n.president.until = w.day + 30; return true; }
   const same = old?.id === a.id; if (old) n.effect['hterm:' + old.id] = termsOf(n, old.id); n.effect['hterm:' + a.id] = termsOf(n, a.id) + 1; n.effect.presTerms = n.effect['hterm:' + a.id]; c.headParty = e.party || undefined; if (!e.party) delete c.headParty;
   if (R.head.by === 'college') {
     n.president = { actor: a.id, since: w.day, until: headTermEnd(c.inst, w.day) }; n.effect.cmTermEnd = n.president.until;

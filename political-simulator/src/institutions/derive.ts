@@ -34,6 +34,8 @@ function withModule(spec: InstitutionSpec, id: string, documented: boolean): Ins
     pmTitle: M.gov.pmTitle, investiture: M.gov.investiture, noConfidence: M.gov.noConfidence, rules: M.rules,
   };
 }
+/** Régi mentés országának intézményi adatai a modul szerint; a mandátumszám a mentésé marad. */
+export const moduleSpec = (spec: InstitutionSpec, id: string): InstitutionSpec => withModule(spec, id, true);
 export function deriveInstitutions(r: CountryRow): InstitutionSpec { return withModule(deriveBase(r), r.id, !!KNOWN[r.id]?.doc); }
 function deriveBase(r: CountryRow): InstitutionSpec {
   const sys = (r.sys === 'other' ? 'parliamentary' : r.sys) as SystemKind;

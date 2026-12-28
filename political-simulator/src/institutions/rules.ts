@@ -53,6 +53,11 @@ export function snapDay(R: CountryRules, from: number, want = 75): number {
 }
 /** az államfőválasztás (első forduló vagy a választógyűlés) napja a megbízatás végéből */
 export const headDay = (R: CountryRules, until: number): number => (R.head.by === 'direct' ? onOrBefore(until - R.head.lead, R.head.weekday) : until - R.head.lead);
+/** Az államfőválasztás (első forduló vagy a választógyűlés ülése) tényleges napja: rendes esetben a szabály szerinti nap; megüresedéskor a megbízatás vége előtti utolsó szabályos nap, amely után a második forduló még belefér (modell). */
+export function headVoteDay(R: CountryRules, until: number, today: number): number {
+  const d = headDay(R, until); if (d >= today) return d;
+  return Math.max(today, R.head.by === 'direct' ? onOrBefore(until - R.head.runoff - 3, R.head.weekday) : until - 10);
+}
 /** a megbízatás vége a hivatalba lépés napjából: rögzített beiktatási nap (január 20.) vagy a megbízatás hossza */
 export function headTermEnd(inst: InstitutionSpec, since: number): number {
   const R = inst.rules, e = addMonths(since, inst.head.termMonths);
@@ -66,8 +71,9 @@ export function headTermEnd(inst: InstitutionSpec, since: number): number {
 export function headTermAt(id: string, inst: InstitutionSpec, startIso: string, startDay: number, parse: (s: string) => number): { until: number; terms: number } | null {
   const rows = (WORLD.offices[id] ?? []).filter((r) => r[0] === 'hos' && r[2] <= startIso), cur = rows.filter((r) => !r[3] || r[3] > startIso).sort((a, b) => (a[2] < b[2] ? 1 : -1))[0]; if (!cur) return null;
   const term = inst.head.termMonths, from = parse(cur[2] as string); let until = addMonths(from, term), k = 1; while (until <= startDay) { until = addMonths(until, term); k++; }
-  // ugyanannak a személynek a korábbi, megszakított hivatali időszakai is ciklusnak számítanak
-  for (const r of rows) if (r !== cur && r[1] === cur[1] && r[3]) k += Math.max(1, Math.round((parse(r[3] as string) - parse(r[2] as string)) / (term * 30.44)));
+  // ugyanannak a személynek a korábbi, megszakított hivatali időszakai is ciklusnak számítanak; elnöki rendszerben az államfő egyben kormányfő, ott a kormányfői sorok is ezt mutatják
+  const seen = new Set<string>([cur[2] as string]), pres = inst.system === 'presidential';
+  for (const r of WORLD.offices[id] ?? []) if ((r[0] === 'hos' || (pres && r[0] === 'hog')) && r[1] === cur[1] && r[3] && (r[3] as string) <= (cur[2] as string) && !seen.has(r[2] as string)) { seen.add(r[2] as string); k += Math.max(1, Math.round((parse(r[3] as string) - parse(r[2] as string)) / (term * 30.44))); }
   return { until, terms: k };
 }
 /** a felsőház saját naptárú (az alsóháztól független) választásának következő napja */

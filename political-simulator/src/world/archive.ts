@@ -37,9 +37,10 @@ export function initUpper(c: Country, startDay: number): void {
 export function renewUpper(c: Country, shares: [string, number][]): boolean {
   const U = c.inst.upper, R = c.inst.rules?.upper; if (!U?.elected || !R || !shares.length) return false;
   const k = R.classes ?? 1, up = (c.upper ??= { seats: {} });
-  if (k > 1) { const cl = up.classes ?? split(U.seats, k).map((n) => allot(shares, n, 1)), size = split(U.seats, k), i = cl.length; cl.push(allot(shares, size[(up.classes ? i : 0) % k], R.pow, R.threshold)); cl.shift(); up.classes = cl; up.seats = total(cl); }
-  else up.seats = allot(shares, U.seats, R.pow, R.threshold);
-  delete up.est; return true;
+  // lépcsőzetes megújulás: a legrégebbi osztály helyére ugyanannyi új hely kerül; a becslés jelölése addig marad, amíg minden osztály meg nem újult
+  if (k > 1) { const cl = up.classes ?? split(U.seats, k).map((n) => allot(shares, n, 1)), gone = cl.shift()!; cl.push(allot(shares, Object.values(gone).reduce((a, b) => a + b, 0), R.pow, R.threshold)); up.classes = cl; up.seats = total(cl); up.renewed = (up.renewed ?? 0) + 1; if (up.renewed >= k) delete up.est; }
+  else { up.seats = allot(shares, U.seats, R.pow, R.threshold); delete up.est; }
+  return true;
 }
 /** kormánytöbbség a felsőházban: a kormánypártok helyei és az összes hely */
 export function upperBalance(c: Country, gov: string[]): [number, number] { const s = c.upper?.seats ?? {}; return [gov.reduce((a, p) => a + (s[p] ?? 0), 0), Object.values(s).reduce((a, b) => a + b, 0)]; }

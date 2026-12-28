@@ -83,7 +83,7 @@ export interface Country {
   lever: Record<string, number>;
   policyStance: { fiscal: number; reform: number };
   /** országmodul: a felsőház összetétele pártonként (est: a kezdő összetétel becslés), osztályonkénti bontás a lépcsőzetes megújuláshoz, a következő saját naptárú választás napja */
-  upper?: { seats: Record<string, number>; classes?: Record<string, number>[]; next?: number; est?: boolean };
+  upper?: { seats: Record<string, number>; classes?: Record<string, number>[]; next?: number; est?: boolean; /** a játék kezdete óta megújult osztályok száma */ renewed?: number };
   /** az államfő megbízatásának vége, pártja, ciklusainak száma; a folyamatban lévő államfőválasztás állapota (második forduló, beiktatásra váró győztes) */
   headUntil?: number; headParty?: string; headTerms?: number; headElect?: { day1: number; day2: number; winner: string; party: string; final: number; rounds: number; first: [string, number][]; told?: boolean; votes?: number[] };
 }
