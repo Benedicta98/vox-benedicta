@@ -1,6 +1,6 @@
 /** Szálfajták. A gyakoriságok évi várható értékek; a kiváltó feltételek a szimuláció valódi állapotváltozói. */
 import { HOME } from '../world/known.ts';
-import type { Actor, Effect, IssueId, Option, Trait, World } from '../world/types.ts';
+import type { Actor, Effect, IssueId, Nation, Option, Party, Trait, World } from '../world/types.ts';
 import { appr, capital, cost, foreign, issue, mem, pty, rel, resign, shock, support, thread } from './apply.ts';
 import { ask, gov, inst, mainParty, opposition, pickActor, pickRegion, press, region, season, startThread, tell, type Ctx, type Kind } from './threads.ts';
 import { actor, addShock, inGov, isPlayerParty, mediaPush, party, politicians, relKey, remember, seatsOf, shiftSupport, unseatParty } from '../game/context.ts';
@@ -13,7 +13,7 @@ import { relate, createActor } from '../actors/create.ts';
 import { ISSUES, ISSUE_POST, POLICY, POSTS, type PostId } from '../gov/policies.ts';
 import { holdDebate, topIssues } from '../politics/campaign.ts';
 import { makeParty, staffParty } from '../world/nation.ts';
-import { kindred } from '../politics/formation.ts';
+import { compat, kindred } from '../politics/formation.ts';
 import { poolOf } from '../actors/names.ts';
 import { ymd } from '../core/calendar.ts';
 
@@ -312,8 +312,8 @@ export const KINDS: Record<string, Kind> = {
     },
   },
   alliance: {
-    topic: 'party', issue: 'integrity', cool: 1.6, hazard: (w) => { const c = w.countries[w.focus], d = c.nextElection - w.day; return d > 60 && d < 420 && small(w).length >= 2 ? 2.2 : 0; }, start: (c) => small(c.w).length >= 2,
-    step: (c) => { const { w, t, r } = c, n = w.nation, s = small(w); if (s.length < 2) return end(c); if (t.stage === 0) { t.data.a = s[0].id; t.data.b = s[1].id; t.actors = [s[0].leader, s[1].leader]; tell(c, [`Összefogásról tárgyal a ${s[0].short} és a ${s[1].short}`, `Közös indulásról egyeztet két kisebb párt`], [[`Külön-külön egyik pártnak sincs biztos esélye a bejutásra.`]], 0.4, 0.1); wait(c, 15, 45); } else { const a = party(n, String(t.data.a)), b = party(n, String(t.data.b)); if (!a?.active || !b?.active) return end(c); const la = actor(n, a.leader)!, lb = actor(n, b.leader)!; const ok = !isPlayerParty(w, a.id) && !isPlayerParty(w, b.id) && (!a.real || !b.real || kindred(n, a, b)) && r.bool(clamp(0.45 + relate(la, lb) / 120 + 0.3 * (la.traits.pragmatism - 0.5), 0.08, 0.9)); if (ok) { mergeInto(w, a.id, b.id); tell(c, [`Egyesült a ${a.short} és a ${b.short}`, `Közös listán indul a ${a.short} és a ${b.short}`], [[`Az elnöki tisztséget ${la.name} tölti be.`]], 0.55, 0.3); } else tell(c, [`Megszakadtak a tárgyalások a ${a.short} és a ${b.short} között`], [[`${lb.name} szerint a másik fél nem egyenrangú partnerként kezelte őket.`]], 0.38, -0.2); end(c); } },
+    topic: 'party', issue: 'integrity', cool: 1.6, hazard: (w) => { const c = w.countries[w.focus], d = c.nextElection - w.day; return d > 60 && d < 420 && small(w).length >= 2 ? 2.2 : 0; }, start: (c) => !!closePair(c.w),
+    step: (c) => { const { w, t, r } = c, n = w.nation, s = closePair(w); if (t.stage === 0 && !s) return end(c); if (t.stage === 0 && s) { t.data.a = s[0].id; t.data.b = s[1].id; t.actors = [s[0].leader, s[1].leader]; tell(c, [`Összefogásról tárgyal a ${s[0].short} és a ${s[1].short}`, `Közös indulásról egyeztet két kisebb párt`], [[`Külön-külön egyik pártnak sincs biztos esélye a bejutásra.`]], 0.4, 0.1); wait(c, 15, 45); } else { const a = party(n, String(t.data.a)), b = party(n, String(t.data.b)); if (!a?.active || !b?.active) return end(c); const la = actor(n, a.leader)!, lb = actor(n, b.leader)!; const ok = !isPlayerParty(w, a.id) && !isPlayerParty(w, b.id) && close(n, a, b) && r.bool(clamp(0.45 + relate(la, lb) / 120 + 0.3 * (la.traits.pragmatism - 0.5), 0.08, 0.9)); if (ok) { mergeInto(w, a.id, b.id); tell(c, [`Egyesült a ${a.short} és a ${b.short}`, `Közös listán indul a ${a.short} és a ${b.short}`], [[`Az elnöki tisztséget ${la.name} tölti be.`]], 0.55, 0.3); } else tell(c, [`Megszakadtak a tárgyalások a ${a.short} és a ${b.short} között`], [[`${lb.name} szerint a másik fél nem egyenrangú partnerként kezelte őket.`]], 0.38, -0.2); end(c); } },
   },
   ministerrow: {
     topic: 'politics', issue: 'taxes', cool: 0.9, hazard: (w) => { const g = gov(w); return g && !g.caretaker ? 0.5 + 0.8 * Math.max(0, eco(w).deficit - 0.035) * 20 : 0; },
@@ -421,6 +421,10 @@ export const KINDS: Record<string, Kind> = {
 /** adatforrásban összevont maradék (egyéb, függetlenek, nemzetiségek): nem szervezet, nem egyesülhet */
 export const lumped = (name: string): boolean => /^(Other|Independent)/.test(name);
 function small(w: World) { const n = w.nation, th = n.electoral.threshold; return n.parties.filter((p) => p.active && !['EGYEB', 'NEMZ'].includes(p.id) && !lumped(p.name) && !HOME[n.id]?.[p.short] && (n.support[p.id] ?? 0) < Math.max(0.05, th * 1.5) && (n.support[p.id] ?? 0) > 0.008).sort((a, b) => (n.support[b.id] ?? 0) - (n.support[a.id] ?? 0)); }
+/** Két párt elég közel áll-e egy összefogáshoz: rokon pártok, vagy a táboruk és a vezetőik viszonya ezt megengedi; ellenséges viszonyban soha. */
+const close = (n: Nation, a: Party, b: Party): boolean => (a.relations[b.id] ?? 0) + (b.relations[a.id] ?? 0) > -20 && (kindred(n, a, b) || compat(n, a, b) > 0.15);
+/** A küszöb körüli pártok közül az egymáshoz legközelebb álló pár (ha van ilyen). */
+function closePair(w: World): [Party, Party] | null { const n = w.nation, s = small(w); let best: [Party, Party] | null = null, bv = -Infinity; for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) { if (!close(n, s[i], s[j])) continue; const v = compat(n, s[i], s[j]); if (v > bv) { bv = v; best = [s[i], s[j]]; } } return best; }
 /** Pártok egyesülése: szavazótábor, képviselők és szereplők az első párthoz kerülnek. */
 export function mergeInto(w: World, keep: string, gone: string, rename = true): void {
   const n = w.nation, a = party(n, keep)!, b = party(n, gone)!; const sa = n.support[keep] ?? 0.01, sb = n.support[gone] ?? 0.01, f = 0.72; // a tábor egy része elvész

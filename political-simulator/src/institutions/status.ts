@@ -23,7 +23,7 @@ export const GRADE_NOTE: Record<Grade, string> = {
   derived: 'Az intézmények és a pártok a nyilvános országadatokból levezetett közelítések. Az ország játszható, de a modul nem ellenőrzött.',
 };
 export const LEVEL_HU: Record<Level, string> = { ok: 'kész', part: 'részben', none: 'hiányzik' };
-const KIND_HU: Record<string, string> = { hu: 'vegyes rendszer', fptp: 'egyéni kerületek, relatív többség', tworound: 'kétfordulós egyéni kerületek', irv: 'rangsoroló szavazás', pr: 'arányos listás', pr_regional: 'arányos, területi listákkal', mmp: 'vegyes arányos', parallel: 'vegyes, két külön ágon', none: 'nincs versengő választás' };
+const KIND_HU: Record<string, string> = { hu: 'vegyes rendszer', hu89: 'vegyes rendszer (1989. évi XXXIV. törvény)', fptp: 'egyéni kerületek, relatív többség', tworound: 'kétfordulós egyéni kerületek', irv: 'rangsoroló szavazás', pr: 'arányos listás', pr_regional: 'arányos, területi listákkal', mmp: 'vegyes arányos', parallel: 'vegyes, két külön ágon', none: 'nincs versengő választás' };
 
 const HEAD_BY: Record<string, string> = { direct: 'közvetlen választás, szükség esetén második fordulóval', college: 'elektori testület, államonként a legtöbb szavazatot kapó jelölt viszi az elektorokat', assembly: 'választógyűlés', hereditary: 'örökletes tisztség, választás nincs' };
 /**

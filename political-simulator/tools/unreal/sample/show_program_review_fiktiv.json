@@ -17,7 +17,7 @@
  "channel": "Meridián",
  "title": "Évkönyv 2030",
  "date": "2030-12-31",
- "duration": 122,
+ "duration": 108,
  "set": "interview",
  "parties": [
   {
@@ -34,15 +34,9 @@
   },
   {
    "id": "p3",
-   "name": "Akác Szövetség",
-   "short": "Akác",
-   "color": "#8fae4a"
-  },
-  {
-   "id": "p4",
-   "name": "Új Falak",
-   "short": "Új Falak",
-   "color": "#5fa8d3"
+   "name": "Platán Szövetség",
+   "short": "Platán",
+   "color": "#b9a26b"
   }
  ],
  "cast": [
@@ -93,10 +87,10 @@
   },
   {
    "t": 10.49,
-   "dur": 8.01,
+   "dur": 6.98,
    "speaker": 1,
-   "text": "2030 krónikájában 6 politikai esemény szerepel: 2 a választásokhoz, 1 a kormányhoz, 3 a pártokhoz kötődik.",
-   "say": "kétezer-harminc krónikájában hat politikai esemény szerepel: kettő a választásokhoz, egy a kormányhoz, három a pártokhoz kötődik.",
+   "text": "2030 krónikájában 4 politikai esemény szerepel: 2 a választásokhoz, 2 a kormányhoz kötődik.",
+   "say": "kétezer-harminc krónikájában négy politikai esemény szerepel: kettő a választásokhoz, kettő a kormányhoz kötődik.",
    "lowerName": "Torday Kristóf",
    "lowerRole": "politikai elemző",
    "screen": "cards",
@@ -110,12 +104,12 @@
     },
     {
      "label": "Kormány",
-     "value": "1",
+     "value": "2",
      "note": "esemény"
     },
     {
      "label": "Pártok",
-     "value": "3",
+     "value": "0",
      "note": "esemény"
     }
    ],
@@ -125,7 +119,7 @@
    "place": "studio"
   },
   {
-   "t": 18.5,
+   "t": 17.47,
    "dur": 4.42,
    "speaker": 0,
    "text": "Országgyűlési választást tartottak 2030. április 7-én.",
@@ -134,46 +128,35 @@
    "lowerRole": "műsorvezető",
    "screen": "seats",
    "title": "Választás, 2030. április 7.",
-   "sub": "részvétel: 78,7% · szimulált eredmény",
+   "sub": "részvétel: 79,3% · szimulált eredmény",
    "cards": [
     {
-     "label": "Akác",
-     "value": "134",
+     "label": "Platán",
+     "value": "158",
      "note": "mandátum"
     },
     {
      "label": "Menta Fórum",
-     "value": "59",
-     "note": "mandátum"
-    },
-    {
-     "label": "Nyír",
-     "value": "6",
+     "value": "41",
      "note": "mandátum"
     }
    ],
    "chart": {
     "kind": "seats",
     "title": "Választás, 2030. április 7.",
-    "note": "részvétel: 78,7% · szimulált eredmény",
+    "note": "részvétel: 79,3% · szimulált eredmény",
     "unit": "mandátum",
     "rows": [
      {
-      "label": "Akác",
-      "color": "#8fae4a",
-      "value": 134,
+      "label": "Platán",
+      "color": "#b9a26b",
+      "value": 158,
       "delta": null
      },
      {
       "label": "Menta Fórum",
       "color": "#6d8fe8",
-      "value": 59,
-      "delta": null
-     },
-     {
-      "label": "Nyír",
-      "color": "#9a6fd0",
-      "value": 6,
+      "value": 41,
       "delta": null
      }
     ],
@@ -185,55 +168,44 @@
    "place": "studio"
   },
   {
-   "t": 22.92,
-   "dur": 14.01,
+   "t": 21.89,
+   "dur": 14.15,
    "speaker": 1,
-   "text": "A legtöbb mandátumot ez a párt szerezte: Akác, 134 helyet a 199 közül, ez kétharmados többség. A második Menta Fórum lett 59 mandátummal. A részvétel 78,7% volt. 3 párt jutott be a parlamentbe.",
-   "say": "A legtöbb mandátumot ez a párt szerezte: Akác, százharmincnégy helyet a százkilencvenkilenc közül, ez kétharmados többség. A második Menta Fórum lett ötvenkilenc mandátummal. A részvétel hetvennyolc egész hét tized százalék volt. három párt jutott be a parlamentbe.",
+   "text": "A legtöbb mandátumot ez a párt szerezte: Platán, 158 helyet a 199 közül, ez kétharmados többség. A második Menta Fórum lett 41 mandátummal. A részvétel 79,3% volt. 2 párt jutott be a parlamentbe.",
+   "say": "A legtöbb mandátumot ez a párt szerezte: Platán, százötvennyolc helyet a százkilencvenkilenc közül, ez kétharmados többség. A második Menta Fórum lett negyvenegy mandátummal. A részvétel hetvenkilenc egész három tized százalék volt. kettő párt jutott be a parlamentbe.",
    "lowerName": "Torday Kristóf",
    "lowerRole": "politikai elemző",
    "screen": "seats",
    "title": "Választás, 2030. április 7.",
-   "sub": "részvétel: 78,7% · szimulált eredmény",
+   "sub": "részvétel: 79,3% · szimulált eredmény",
    "cards": [
     {
-     "label": "Akác",
-     "value": "134",
+     "label": "Platán",
+     "value": "158",
      "note": "mandátum"
     },
     {
      "label": "Menta Fórum",
-     "value": "59",
-     "note": "mandátum"
-    },
-    {
-     "label": "Nyír",
-     "value": "6",
+     "value": "41",
      "note": "mandátum"
     }
    ],
    "chart": {
     "kind": "seats",
     "title": "Választás, 2030. április 7.",
-    "note": "részvétel: 78,7% · szimulált eredmény",
+    "note": "részvétel: 79,3% · szimulált eredmény",
     "unit": "mandátum",
     "rows": [
      {
-      "label": "Akác",
-      "color": "#8fae4a",
-      "value": 134,
+      "label": "Platán",
+      "color": "#b9a26b",
+      "value": 158,
       "delta": null
      },
      {
       "label": "Menta Fórum",
       "color": "#6d8fe8",
-      "value": 59,
-      "delta": null
-     },
-     {
-      "label": "Nyír",
-      "color": "#9a6fd0",
-      "value": 6,
+      "value": 41,
       "delta": null
      }
     ],
@@ -245,7 +217,7 @@
    "place": "studio"
   },
   {
-   "t": 36.93,
+   "t": 36.04,
    "dur": 6.36,
    "speaker": 1,
    "text": "Időközi választást 1 körzetben tartottak, mindenütt a korábbi párt jelöltje nyert.",
@@ -258,7 +230,7 @@
    "cards": [
     {
      "label": "2030. 09. 08.",
-     "value": "Bács-Kiskun 5.: Akác megtartotta a körzetet",
+     "value": "Csongrád-Csanád 2.: Platán megtartotta a körzetet",
      "note": ""
     }
    ],
@@ -268,7 +240,7 @@
    "place": "studio"
   },
   {
-   "t": 43.29,
+   "t": 42.4,
    "dur": 2.42,
    "speaker": 0,
    "text": "Nézzük a kormányzat évét.",
@@ -281,7 +253,7 @@
    "cards": [
     {
      "label": "2030. 04. 30.",
-     "value": "Megalakult Egri Csaba kormánya: Akác",
+     "value": "Megalakult Egri Csaba kormánya: Platán",
      "note": ""
     }
    ],
@@ -291,11 +263,11 @@
    "place": "studio"
   },
   {
-   "t": 45.71,
-   "dur": 4.29,
+   "t": 44.82,
+   "dur": 7.73,
    "speaker": 1,
-   "text": "Április 30-án: Megalakult Egri Csaba kormánya: Akác.",
-   "say": "Április harminc-án: Megalakult Egri Csaba kormánya: Akác.",
+   "text": "Április 30-án: Megalakult Egri Csaba kormánya: Platán. Az év során 1 miniszteri poszton történt csere.",
+   "say": "Április harminc-án: Megalakult Egri Csaba kormánya: Platán. Az év során egy miniszteri poszton történt csere.",
    "lowerName": "Torday Kristóf",
    "lowerRole": "politikai elemző",
    "screen": "cards",
@@ -304,7 +276,7 @@
    "cards": [
     {
      "label": "2030. 04. 30.",
-     "value": "Megalakult Egri Csaba kormánya: Akác",
+     "value": "Megalakult Egri Csaba kormánya: Platán",
      "note": ""
     }
    ],
@@ -314,57 +286,7 @@
    "place": "studio"
   },
   {
-   "t": 50,
-   "dur": 2.4,
-   "speaker": 0,
-   "text": "És a pártok világa?",
-   "say": "És a pártok világa?",
-   "lowerName": "Hernádi Beáta",
-   "lowerRole": "műsorvezető",
-   "screen": "cards",
-   "title": "",
-   "sub": "",
-   "cards": [],
-   "chart": null,
-   "fullscreen": false,
-   "camera": "CAM_ANCHOR",
-   "place": "studio"
-  },
-  {
-   "t": 52.4,
-   "dur": 16.01,
-   "speaker": 1,
-   "text": "Megalakult: Új Falak (elnök: Hegyi Barnabás). Megszűnt: Ciprus Kör. Menta Fórum: Dobai Richárd az új pártelnök, elődje Szalontai Gergő; nemzedékváltás. Egyszerre születtek és tűntek el pártok: a pártrendszer mozgásban van.",
-   "say": "Megalakult: Új Falak (elnök: Hegyi Barnabás). Megszűnt: Ciprus Kör. Menta Fórum: Dobai Richárd az új pártelnök, elődje Szalontai Gergő; nemzedékváltás. Egyszerre születtek és tűntek el pártok: a pártrendszer mozgásban van.",
-   "lowerName": "Torday Kristóf",
-   "lowerRole": "politikai elemző",
-   "screen": "cards",
-   "title": "Pártok",
-   "sub": "",
-   "cards": [
-    {
-     "label": "2030. 04. 12.",
-     "value": "Megalakult: Új Falak (elnök: Hegyi Barnabás)",
-     "note": ""
-    },
-    {
-     "label": "2030. 07. 01.",
-     "value": "Megszűnt: Ciprus Kör",
-     "note": ""
-    },
-    {
-     "label": "2030. 07. 02.",
-     "value": "Menta Fórum: Dobai Richárd az új pártelnök, elődje Szalontai Gergő; nemzedékváltás",
-     "note": ""
-    }
-   ],
-   "chart": null,
-   "fullscreen": false,
-   "camera": "CAM_TWO",
-   "place": "studio"
-  },
-  {
-   "t": 68.41,
+   "t": 52.55,
    "dur": 3.46,
    "speaker": 0,
    "text": "Ki erősödött és ki gyengült az év során?",
@@ -376,24 +298,19 @@
    "sub": "változás 2030 eleje óta · szimulált adatok",
    "cards": [
     {
-     "label": "Akác",
-     "value": "43,9%",
-     "note": "−12,2 pont"
+     "label": "Platán",
+     "value": "62,1%",
+     "note": "+6,1 pont"
     },
     {
      "label": "Menta Fórum",
-     "value": "40,8%",
-     "note": "+4,8 pont"
+     "value": "32,2%",
+     "note": "−6,2 pont"
     },
     {
      "label": "Nyír",
-     "value": "7,7%",
-     "note": "+0,8 pont"
-    },
-    {
-     "label": "Új Falak",
-     "value": "7,6%",
-     "note": "+7,6 pont"
+     "value": "5,7%",
+     "note": "+0,1 pont"
     }
    ],
    "chart": {
@@ -403,28 +320,22 @@
     "unit": "%",
     "rows": [
      {
-      "label": "Akác",
-      "color": "#8fae4a",
-      "value": 43.93,
-      "delta": -12.23
+      "label": "Platán",
+      "color": "#b9a26b",
+      "value": 62.12,
+      "delta": 6.09
      },
      {
       "label": "Menta Fórum",
       "color": "#6d8fe8",
-      "value": 40.78,
-      "delta": 4.83
+      "value": 32.21,
+      "delta": -6.18
      },
      {
       "label": "Nyír",
       "color": "#9a6fd0",
-      "value": 7.72,
-      "delta": 0.84
-     },
-     {
-      "label": "Új Falak",
-      "color": "#5fa8d3",
-      "value": 7.57,
-      "delta": 7.57
+      "value": 5.67,
+      "delta": 0.09
      }
     ]
    },
@@ -433,11 +344,11 @@
    "place": "studio"
   },
   {
-   "t": 71.87,
-   "dur": 13.6,
+   "t": 56.01,
+   "dur": 14.08,
    "speaker": 1,
-   "text": "A legtöbbet ez a párt erősödött: Új Falak, 7,6 százalékponttal, 7,6%-ra. A legnagyobb vesztes Akác: 12,2 százalékpontot veszített, és 43,9%-on áll. Az év végén az élen Akác áll 43,9%-kal.",
-   "say": "A legtöbbet ez a párt erősödött: Új Falak, hét egész hat tized százalékponttal, hét egész hat tized százalékra. A legnagyobb vesztes Akác: tizenkettő egész kettő tized százalékpontot veszített, és negyvenhárom egész kilenc tized százalékon áll. Az év végén az élen Akác áll negyvenhárom egész kilenc tized százalékkal.",
+   "text": "A legtöbbet ez a párt erősödött: Platán, 6,1 százalékponttal, 62,1%-ra. A legnagyobb vesztes Menta Fórum: 6,2 százalékpontot veszített, és 32,2%-on áll. Az év végén az élen Platán áll 62,1%-kal.",
+   "say": "A legtöbbet ez a párt erősödött: Platán, hat egész egy tized százalékponttal, hatvankettő egész egy tized százalékra. A legnagyobb vesztes Menta Fórum: hat egész kettő tized százalékpontot veszített, és harminckettő egész kettő tized százalékon áll. Az év végén az élen Platán áll hatvankettő egész egy tized százalékkal.",
    "lowerName": "Torday Kristóf",
    "lowerRole": "politikai elemző",
    "screen": "bars",
@@ -445,24 +356,19 @@
    "sub": "változás 2030 eleje óta · szimulált adatok",
    "cards": [
     {
-     "label": "Akác",
-     "value": "43,9%",
-     "note": "−12,2 pont"
+     "label": "Platán",
+     "value": "62,1%",
+     "note": "+6,1 pont"
     },
     {
      "label": "Menta Fórum",
-     "value": "40,8%",
-     "note": "+4,8 pont"
+     "value": "32,2%",
+     "note": "−6,2 pont"
     },
     {
      "label": "Nyír",
-     "value": "7,7%",
-     "note": "+0,8 pont"
-    },
-    {
-     "label": "Új Falak",
-     "value": "7,6%",
-     "note": "+7,6 pont"
+     "value": "5,7%",
+     "note": "+0,1 pont"
     }
    ],
    "chart": {
@@ -472,28 +378,22 @@
     "unit": "%",
     "rows": [
      {
-      "label": "Akác",
-      "color": "#8fae4a",
-      "value": 43.93,
-      "delta": -12.23
+      "label": "Platán",
+      "color": "#b9a26b",
+      "value": 62.12,
+      "delta": 6.09
      },
      {
       "label": "Menta Fórum",
       "color": "#6d8fe8",
-      "value": 40.78,
-      "delta": 4.83
+      "value": 32.21,
+      "delta": -6.18
      },
      {
       "label": "Nyír",
       "color": "#9a6fd0",
-      "value": 7.72,
-      "delta": 0.84
-     },
-     {
-      "label": "Új Falak",
-      "color": "#5fa8d3",
-      "value": 7.57,
-      "delta": 7.57
+      "value": 5.67,
+      "delta": 0.09
      }
     ]
    },
@@ -502,7 +402,7 @@
    "place": "studio"
   },
   {
-   "t": 85.47,
+   "t": 70.09,
    "dur": 2.77,
    "speaker": 0,
    "text": "Milyen éve volt a gazdaságnak?",
@@ -515,7 +415,7 @@
    "cards": [
     {
      "label": "Most",
-     "value": "1,6%",
+     "value": "0,2%",
      "note": ""
     },
     {
@@ -561,24 +461,24 @@
      2.992,
      2.504,
      2.141,
-     2.904,
-     2.791,
-     2.498,
-     2.586,
-     2.415,
-     1.324,
-     0.778,
-     -0.151,
-     0.778,
-     1.369,
-     1.335,
-     2.314,
-     1.498,
-     1.42,
-     1.593,
-     1.4,
-     1.076,
-     1.571
+     2.591,
+     2.492,
+     2.233,
+     2.471,
+     2.428,
+     2.424,
+     3.15,
+     2.489,
+     2.847,
+     2.872,
+     2.47,
+     2.887,
+     1.629,
+     1.648,
+     1.645,
+     0.869,
+     -0.516,
+     0.226
     ],
     "from": "2027-01-01"
    },
@@ -587,11 +487,11 @@
    "place": "studio"
   },
   {
-   "t": 88.24,
-   "dur": 14.08,
+   "t": 72.86,
+   "dur": 14.29,
    "speaker": 1,
-   "text": "A növekedés az év elején 1,3%, a végén 1,6% volt. Az infláció 2,2%-ról 4,2%-ra emelkedett, a munkanélküliség 4,1%-ról 4,4%-ra nőtt. A kormány elfogadottsága 58 százalékról 47 százalékra romlott.",
-   "say": "A növekedés az év elején egy egész három tized százalék, a végén egy egész hat tized százalék volt. Az infláció kettő egész kettő tized százalékról négy egész kettő tized százalékra emelkedett, a munkanélküliség négy egész egy tized százalékról négy egész négy tized százalékra nőtt. A kormány elfogadottsága ötvennyolc százalékról negyvenhét százalékra romlott.",
+   "text": "A növekedés az év elején 2,4%, a végén 0,2% volt. Az infláció 2,2%-ról 4,1%-ra emelkedett, a munkanélküliség 4,1%-ról 4,0%-ra módosult. A kormány elfogadottsága 56 százalékról 61 százalékra javult.",
+   "say": "A növekedés az év elején kettő egész négy tized százalék, a végén nulla egész kettő tized százalék volt. Az infláció kettő egész kettő tized százalékról négy egész egy tized százalékra emelkedett, a munkanélküliség négy egész egy tized százalékról négy egész nulla tized százalékra módosult. A kormány elfogadottsága ötvenhat százalékról hatvanegy százalékra javult.",
    "lowerName": "Torday Kristóf",
    "lowerRole": "politikai elemző",
    "screen": "cards",
@@ -600,17 +500,17 @@
    "cards": [
     {
      "label": "Növekedés",
-     "value": "1,6%",
-     "note": "év elején: 1,3%"
+     "value": "0,2%",
+     "note": "év elején: 2,4%"
     },
     {
      "label": "Infláció",
-     "value": "4,2%",
+     "value": "4,1%",
      "note": "év elején: 2,2%"
     },
     {
      "label": "Munkanélküliség",
-     "value": "4,4%",
+     "value": "4,0%",
      "note": "év elején: 4,1%"
     }
    ],
@@ -620,7 +520,7 @@
    "place": "studio"
   },
   {
-   "t": 102.32,
+   "t": 87.15,
    "dur": 3.73,
    "speaker": 0,
    "text": "Hogyan foglalná össze egy mondatban az évet?",
@@ -637,7 +537,7 @@
    "place": "studio"
   },
   {
-   "t": 106.05,
+   "t": 90.88,
    "dur": 8.63,
    "speaker": 1,
    "text": "A választás éve volt: a szavazók újraosztották a lapokat. A következő országgyűlési választásig 1155 nap van hátra.",
@@ -649,24 +549,19 @@
    "sub": "Közhang Intézet, 2031. 02. 06. · 1000 fő · biztos szavazó pártválasztók",
    "cards": [
     {
-     "label": "Akác",
-     "value": "44,2%",
-     "note": "+0,2 pont"
+     "label": "Platán",
+     "value": "62,7%",
+     "note": "−1,7 pont"
     },
     {
      "label": "Menta Fórum",
-     "value": "43,2%",
-     "note": "+1,1 pont"
+     "value": "31,6%",
+     "note": "+1,7 pont"
     },
     {
      "label": "Nyír",
-     "value": "8,2%",
-     "note": "+0,8 pont"
-    },
-    {
-     "label": "Új Falak",
-     "value": "4,4%",
-     "note": "−2,1 pont"
+     "value": "5,7%",
+     "note": "+0,0 pont"
     }
    ],
    "chart": {
@@ -676,28 +571,22 @@
     "unit": "%",
     "rows": [
      {
-      "label": "Akác",
-      "color": "#8fae4a",
-      "value": 44.2,
-      "delta": 0.2
+      "label": "Platán",
+      "color": "#b9a26b",
+      "value": 62.7,
+      "delta": -1.7
      },
      {
       "label": "Menta Fórum",
       "color": "#6d8fe8",
-      "value": 43.2,
-      "delta": 1.1
+      "value": 31.6,
+      "delta": 1.7
      },
      {
       "label": "Nyír",
       "color": "#9a6fd0",
-      "value": 8.2,
-      "delta": 0.8
-     },
-     {
-      "label": "Új Falak",
-      "color": "#5fa8d3",
-      "value": 4.4,
-      "delta": -2.1
+      "value": 5.7,
+      "delta": 0
      }
     ]
    },
@@ -706,11 +595,11 @@
    "place": "studio"
   },
   {
-   "t": 114.68,
-   "dur": 5.11,
+   "t": 99.51,
+   "dur": 6.08,
    "speaker": 0,
-   "text": "Köszönöm az elemzést, önöknek pedig a figyelmet. Viszontlátásra!",
-   "say": "Köszönöm az elemzést, önöknek pedig a figyelmet. Viszontlátásra!",
+   "text": "Ez volt az Évkönyv, 2030 összefoglalója. Köszönöm a figyelmet, viszontlátásra!",
+   "say": "Ez volt az Évkönyv, kétezer-harminc összefoglalója. Köszönöm a figyelmet, viszontlátásra!",
    "lowerName": "Hernádi Beáta",
    "lowerRole": "műsorvezető",
    "screen": "title",
@@ -719,20 +608,15 @@
    "cards": [],
    "chart": null,
    "fullscreen": false,
-   "camera": "CAM_JIB",
+   "camera": "CAM_CLOSE",
    "place": "studio"
   }
  ],
  "ticker": [
-  "Túlárazott közbeszerzés? Kínos kérdések Újhelyi Flórához",
-  "Tisztázta magát Újhelyi Flóra",
-  "132 igennel átment: Korhatáremelés",
-  "Új törvényjavaslat a Menta Fórum részéről: Szűkebb vendégmunkás-keret",
-  "Megszavazta az Országgyűlés: Országos szűrőprogram",
-  "Egri Csaba döntése: kiállás a politikus mellett – Botrány: Újhelyi Flóra",
-  "Megszavazta az Országgyűlés: Bérlakásprogram",
-  "Kizárták a vezetésből: Lukácsy Krisztina",
-  "Hatályba lépett: Bérlakásprogram",
-  "Infláció 4,2% · alapkamat 5,27% · munkanélküliség 4,4%"
+  "Ónos eső pusztít Tolna vármegyében",
+  "Két negyedéve zsugorodik a gazdaság",
+  "800 millió euró sorsa dőlhet el Brüsszelben",
+  "Benyújtották: Élelmiszeráfa-csökkentés",
+  "Infláció 4,1% · alapkamat 5,89% · munkanélküliség 4,0%"
  ]
 }

@@ -1,5 +1,6 @@
 /** Kitalált nevek készlete kultúrkörönként. Ismert valós politikusok névalakjai ki vannak zárva. */
 import type { Rng } from '../core/rng.ts';
+import { knownRealNames } from '../people/realnames.ts';
 
 const s = (x: string) => x.split(' ');
 interface Pool { m: string[]; f: string[]; l: string[]; order: 'east' | 'west'; fem?: (l: string) => string }
@@ -46,7 +47,7 @@ export function makeName(r: Rng, pool: string, sex: 0 | 1, taken?: Set<string>):
     const g = r.pick(sex ? p.f : p.m), l = r.pick(p.l);
     const double = pool === 'hu' && r.bool(0.05) ? r.pick(p.l) + '-' : '';
     const n = p.order === 'east' ? `${double}${l} ${g}` : `${g} ${l}`;
-    if (BLOCK.has(n) || taken?.has(n)) continue;
+    if (BLOCK.has(n) || taken?.has(n) || knownRealNames().has(n)) continue; // ismert valós személy nevét kitalált szereplő nem kaphatja
     taken?.add(n);
     return n;
   }

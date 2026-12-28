@@ -46,8 +46,8 @@ const COUNTY_HU: Record<string, string> = { BU: 'Budapest', BA: 'Baranya', BK: '
 export const districtName = (c: string): string => (c[0] >= 'a' ? `${c.slice(0, 2) === 'cs' ? 'Csongrád' : COUNTY_HU[c.slice(0, 2).toUpperCase()] ?? c.slice(0, 2)} ${+c.slice(2)}. sz. körzet (2011 előtti beosztás)` : `${COUNTY_HU[c.slice(0, 2)] ?? c.slice(0, 2)} ${+c.slice(2)}. sz. körzet`);
 /** Betöltött életév az adott napon (éééé-hh-nn), ha a születési dátum ismert. */
 let names: Set<string> | null = null;
-/** A személyi adatbázisokban (mai és történelmi) szereplő valós személyek neve: kitalált szereplő ilyen nevet ne kapjon. */
-export const realNames = (): Set<string> => (names ??= new Set([...HU.people, ...HIST_PEOPLE].map((p) => p.n)));
+/** A személyi adatbázisokban (mai és történelmi magyar politikusok, a világ vezetői) szereplő valós személyek neve, minden ismert névalakkal: kitalált szereplő ilyen nevet ne kapjon. */
+export const realNames = (): Set<string> => (names ??= new Set([...HU.people, ...HIST_PEOPLE, ...WORLD.people].flatMap((p) => [p.n, (p as Person).an, p.en].filter((x): x is string => !!x))));
 /** A személy dokumentált tisztségei közül azok, amelyek a megadott napig megkezdődtek (történelmi kezdőpontnál a későbbi pálya nem jelenhet meg tényként). */
 export const recordsUntil = (p: Person, d: string): Rec[] => p.o.filter((r) => r[1] <= d);
 export const ageOn = (p: Person, d: string): number | null => (p.b ? +d.slice(0, 4) - +p.b.slice(0, 4) - (d.slice(5) < p.b.slice(5) ? 1 : 0) : null);

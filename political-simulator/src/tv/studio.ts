@@ -17,7 +17,7 @@ import { iso } from '../core/calendar.ts';
 import { makeName, poolOf } from '../actors/names.ts';
 import { ROW } from '../world/data.ts';
 import { rag, the } from '../i18n/hungarian.ts';
-import { GROUP_HU, HU, WORLD } from '../people/db.ts';
+import { GROUP_HU, HIST_PEOPLE, HU, WORLD } from '../people/db.ts';
 import { BLOC_HU, DOCS } from '../local/data.ts';
 import { speakable } from '../audio/hungarian-g2p.ts';
 import { CHANNEL, type Cast, type Gfx, type Line, type Program, type ProgramKind } from './rundown.ts';
@@ -155,7 +155,7 @@ let REAL: { names: Map<string, 0 | 1 | undefined>; iso: Map<string, string> } | 
 function realPeople(): NonNullable<typeof REAL> {
   if (REAL) return REAL;
   const names = new Map<string, 0 | 1 | undefined>(), isoOf = new Map<string, string>(), add = (s: string | undefined, x?: 0 | 1): void => { const t = s?.trim(); if (t && (t.includes(' ') || t.length >= 5) && !names.has(t)) names.set(t, x); };
-  for (const p of HU.people) { add(p.n, p.x); add(p.an, p.x); add(p.en, p.x); }
+  for (const p of [...HU.people, ...HIST_PEOPLE]) { add(p.n, p.x); add(p.an, p.x); add(p.en, p.x); }
   const qIso = new Map<string, string>(); for (const [c, l] of Object.entries(WORLD.offices)) for (const o of l) qIso.set(o[1], c);
   for (const p of WORLD.people) { add(p.n, p.x); add(p.en, p.x); const c = qIso.get(p.q); if (c) { isoOf.set(p.n, c); if (p.en) isoOf.set(p.en, c); } }
   for (const d of DOCS) for (const r of d.rows) if (r?.pm) add(String(r.pm[0]));
