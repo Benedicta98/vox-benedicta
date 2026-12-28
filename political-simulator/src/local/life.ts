@@ -42,19 +42,22 @@ const mine = (w: World, key: string): boolean => !!w.player?.local && (keyOf(w.p
 const note = (w: World, key: string, text: string): void => { const g = w.local?.gov?.[key]; if (g) { g.log.push({ day: w.day, text }); while (g.log.length > (g.you ? 14 : 11)) g.log.shift(); } };
 /** Hír a nagyobb városokról és a játékos településéről. */
 const tell = (w: World, key: string, title: string, body: string): void => { const T = isSmall(idx(key)) ? 3 : townType(key); if (T !== 0 && T !== 2 && !mine(w, key)) return; news(w, { topic: 'local', w: T === 0 ? 0.5 : mine(w, key) ? 0.42 : 0.3, title, body, tone: 0 }); };
+/** A megüresedés oka: a mentésben rövid kód áll, a szöveg innen való. */
+export const WHY_BY: Record<string, string> = { res: 'a polgármester lemondott', fin: 'a polgármester a település pénzügyi helyzete miatt lemondott', crisis: 'a polgármester a település válsága miatt lemondott', dead: 'a polgármester elhunyt', mp: 'a polgármestert országgyűlési képviselővé választották', cres: 'a képviselő lemondott', cmp: 'a képviselőt országgyűlési képviselővé választották', cmayor: 'a képviselőt polgármesterré választották', diss: 'a képviselő-testület a költségvetési holtpont miatt kimondta a feloszlását' };
+export const whyText = (code: string): string => WHY_BY[code] ?? code;
 export const KIND_BY: Record<LocalBy['kind'], string> = { mayor: 'polgármester-választás', ward: 'egyéni választókerületi választás', council: 'testület- és polgármester-választás' };
 
 /**
  * Megüresedés: a tisztség betöltetlen lesz, és időközi választás következik (a napja a modell szerint).
  * null, ha időközi választás nem tartható (az általános választás előbb lesz, vagy a településen már folyamatban van egy teljes választás).
  */
-export function callBy(w: World, key: string, kind: LocalBy['kind'], why: string, ward = -1): LocalBy | null {
-  const st = w.local; if (!st) return null; const i = idx(key), list = (st.by ??= []), day = sunday(w.day + BY_RULES.lag.v), g = st.gov?.[key], prev = kind === 'ward' ? st.wards[i]?.[ward] ?? '' : mayorOf(st, i);
+export function callBy(w: World, key: string, kind: LocalBy['kind'], code: string, ward = -1): LocalBy | null {
+  const st = w.local; if (!st) return null; const why = whyText(code), i = idx(key), list = (st.by ??= []), day = sunday(w.day + BY_RULES.lag.v), g = st.gov?.[key], prev = kind === 'ward' ? st.wards[i]?.[ward] ?? '' : mayorOf(st, i);
   if (kind === 'mayor') { if (i < 0) { if (st.capital) st.capital.name = VACANT; } else { st.names[i] = VACANT; if (st.real) delete st.real[i]; } if (g) { lifeOf(g).vacant = w.day; delete g.you; } }
   if (list.some((b) => b.key === key && (b.kind === 'council' || (b.kind === kind && b.ward === ward)))) return null;
   if (nextLocalDay(w.day) <= day) { if (mine(w, key)) note(w, key, `Megüresedés (${why}): az általános választásig időközi választás már nem tartható.`); return null; }
   if (kind === 'council') st.by = list.filter((b) => b.key !== key);
-  const b: LocalBy = { key, kind, ward, day, called: w.day, why, prev }; st.by!.push(b);
+  const b: LocalBy = { key, kind, ward, day, called: w.day, why: code, prev }; st.by!.push(b);
   if (mine(w, key)) note(w, key, `Időközi választás lesz (${ymd(day).y}. ${ymd(day).m}. ${ymd(day).d}.): ${why}.`);
   tell(w, key, `${placeName(key)}: időközi választás lesz`, `${why.charAt(0).toUpperCase() + why.slice(1)}. Az időközi ${KIND_BY[kind]} napja ${ymd(day).y}. ${ymd(day).m}. ${ymd(day).d}. (Szimulált esemény.)`);
   return b;
@@ -90,14 +93,14 @@ function holdBy(w: World, b: LocalBy, listCons: Record<string, number>[]): void 
   if (here && lc && p && (me || cand)) {
     const res = out.me!, town = placeName(b.key); delete lc.byRun; let text = '';
     if (b.kind === 'ward') { if (res.won) { lc.office = 'councillor'; lc.via = 'ward'; lc.since = w.day; lc.terms++; text = `Megnyerted az időközi választást a ${b.ward + 1}. választókerületben (${Math.round(res.share / 10)}%): önkormányzati képviselő lettél.`; } else text = `Az időközi választáson a ${res.place}. helyen végeztél (${Math.round(res.share / 10)}%).`; }
-    else if (res.won) { const was = lc.office; lc.office = i < 0 ? 'capital' : 'mayor'; if (!led) { lc.since = w.day; lc.terms++; } if (g) g.you = true; text = led ? `Az időközi választáson újraválasztottak ${town} polgármesterévé (${Math.round(res.share / 10)}%).` : `Megnyerted az időközi választást: ${town} polgármestere lettél (${Math.round(res.share / 10)}%).`; if (was === 'councillor' && lc.via === 'ward') callBy(w, b.key, 'ward', 'a képviselőt polgármesterré választották', lc.ward); }
+    else if (res.won) { const was = lc.office; lc.office = i < 0 ? 'capital' : 'mayor'; if (!led) { lc.since = w.day; lc.terms++; } if (g) g.you = true; text = led ? `Az időközi választáson újraválasztottak ${town} polgármesterévé (${Math.round(res.share / 10)}%).` : `Megnyerted az időközi választást: ${town} polgármestere lettél (${Math.round(res.share / 10)}%).`; if (was === 'councillor' && lc.via === 'ward') callBy(w, b.key, 'ward', 'cmayor', lc.ward); }
     else { if (led) lc.office = ''; text = `Az időközi polgármester-választáson a ${res.place}. helyen végeztél (${Math.round(res.share / 10)}%).${led ? ' Elveszítetted a tisztségedet.' : ''}`; }
     if (lc.office && p.nat?.mp && incompatible(w.day)) { const k = w.nation.mps.findIndex((m) => m.actor === p.actor); if (k >= 0) { vacateParliamentSeat(w, k, 'összeférhetetlenség: helyi önkormányzati tisztség'); text += ' Az új helyi megbízatásod összeférhetetlen a képviselői mandátummal, ezért az megszűnt.'; } }
     p.log.push({ day: w.day, text }); p.inbox++; syncRole(w);
   }
   const done: LocalByDone = { ...b, win: out.win, name: who, race: out.race }; if (out.me && here) done.you = out.me; (st.byDone ??= []).push(done); while (st.byDone.length > 6 && !(st.byDone[0].you && st.byDone.length <= 12)) st.byDone.shift();
   const wl = blocLabel(w, out.win), txt = b.kind === 'ward' ? `A ${b.ward + 1}. választókerület új képviselője: ${wl} jelöltje (${Math.round(out.share / 10)}%).` : `Az új polgármester ${who} (${wl}), a szavazatok ${Math.round(out.share / 10)} százalékával.`;
-  note(w, b.key, `Időközi választás: ${b.kind === 'ward' ? txt : `az új polgármester ${who} (${wl}, ${Math.round(out.share / 10)}%).`}`); tell(w, b.key, `${placeName(b.key)}: időközi választás`, `${txt} Az ok: ${b.why}. (Szimulált választás.)`);
+  note(w, b.key, `Időközi választás: ${b.kind === 'ward' ? txt : `az új polgármester ${who} (${wl}, ${Math.round(out.share / 10)}%).`}`); tell(w, b.key, `${placeName(b.key)}: időközi választás`, `${txt} Az ok: ${whyText(b.why)}. (Szimulált választás.)`);
 }
 
 // --- Testület, koalíció, szavazás ---
@@ -138,6 +141,12 @@ export function councilVote(w: World, key: string, what: string, title: string, 
   return v;
 }
 const renorm = (s: number[]): number[] => { const t = s.reduce((a, v) => a + v, 0) || 1; return s.map((v) => v / t); };
+/** A kiadások megoszlása úgy, hogy minden megállapodott terület megkapja az alsó határát; a többi terület arányosan osztozik a maradékon. */
+export function withFloors(spend: number[], fl: { a: number; f: number }[]): number[] {
+  let s = spend.slice(); const need = new Map<number, number>(); for (const c of fl) need.set(c.a, Math.max(need.get(c.a) ?? 0, c.f));
+  for (let it = 0; it < 3; it++) { const low = [...need].filter(([a, f]) => s[a] < f - 1e-9); if (!low.length) break; const pin = new Map<number, number>([...need].filter(([a, f]) => s[a] <= f + 1e-9)); let fixed = 0; for (const f of pin.values()) fixed += f; const rest = s.reduce((x, v, k) => x + (pin.has(k) ? 0 : v), 0) || 1, room = Math.max(0.05, 1 - fixed); s = renorm(s.map((v, k) => pin.get(k) ?? (v * room) / rest)); }
+  return s;
+}
 /** Koalíciós megállapodás: a partner területe azonnal nagyobb részt kap, és ez alá a megállapodás alatt nem mehet. */
 export function makeCoalition(w: World, key: string, b: string): Outcome {
   const g = w.local?.gov?.[key]; if (!g || !bodyOf(w.local!, idx(key)).some((x) => x[0] === b) || b === mayorOf(w.local!, idx(key))) return { ok: false, text: 'Ezzel a csoporttal nem köthető megállapodás.' }; const L = lifeOf(g); if (L.coal?.[b]) return { ok: false, text: 'Már a partnered.' };
@@ -155,12 +164,12 @@ export const budgetBlocked = (g: TownGov): boolean => !!g.life?.fy && !g.life.fy
 export function voteBudget(w: World, key: string, push = 0): CouncilVote | null {
   const st = w.local!, g = st.gov?.[key]; if (!g || !mayorOf(st, idx(key)) || g.life?.vacant !== undefined) return null; const y = ymd(w.day).y, L = lifeOf(g); if (!L.fy || L.fy.year !== y) L.fy = { year: y, ok: false, tries: 0, day: 0 }; const fy = L.fy; if (fy.ok) return null;
   if (push) fy.push = (fy.push ?? 0) + push; const v = councilVote(w, key, 'budget', `${y}. évi költségvetés`, budgetTilt(g) + 0.08 * fy.tries + (fy.push ?? 0) + (L.forced ? 0.4 : 0)); fy.tries++; fy.day = w.day;
-  if (v.ok) { fy.ok = true; if (!g.you) { delete L.fy; if (!L.votes?.some((x) => !x.ok)) delete L.votes; trim(g); } if (g.you || fy.tries > 1) note(w, key, `A testület ${v.yes}:${v.no} arányban elfogadta a ${y}. évi költségvetést.`); return v; }
+  if (v.ok) { fy.ok = true; if (!g.you) { delete L.fy; delete L.votes; trim(g); } if (g.you) note(w, key, `A testület ${v.yes}:${v.no} arányban elfogadta a ${y}. évi költségvetést.`); return v; }
   g.sat = clamp(g.sat - 1, 5, 95); if (g.you) note(w, key, `A testület ${v.yes}:${v.no} arányban elutasította a ${y}. évi költségvetést.`); if (fy.tries === 1) tell(w, key, `${placeName(key)}: nincs költségvetés`, `A képviselő-testület ${v.yes}:${v.no} arányban elutasította a polgármester ${y}. évi költségvetési javaslatát. (Szimulált esemény.)`);
   if (fy.tries >= 3) {
     // holtpont: válságban lévő településen a testület a feloszlásáról szavaz; máskülönben a többség a saját módosításával fogadja el a költségvetést
     const i = idx(key), d = g.sat < 38 && i >= 0 && isMixed(ROWS[i]) ? councilVote(w, key, 'dissolve', 'A testület feloszlása', 0, true) : null;
-    if (d?.ok && callBy(w, key, 'council', 'a képviselő-testület a költségvetési holtpont miatt kimondta a feloszlását')) { if (g.you && w.player) { w.player.log.push({ day: w.day, text: 'A testület kimondta a feloszlását: időközi választáson új testületet és polgármestert választanak. Hivatalban lévő polgármesterként indulsz.' }); w.player.inbox++; } }
+    if (d?.ok && callBy(w, key, 'council', 'diss')) { if (g.you && w.player) { w.player.log.push({ day: w.day, text: 'A testület kimondta a feloszlását: időközi választáson új testületet és polgármestert választanak. Hivatalban lévő polgármesterként indulsz.' }); w.player.inbox++; } }
     else {
       const m = mayorOf(st, i), C = coalOf(w, key), top = bodyOf(st, i).filter(([b]) => b !== m && !C[b]).sort((x, y) => y[1] - x[1])[0]?.[0] ?? '', pr = partnerPrice(w, key, top); g.tax = Math.min(g.tax, 1.5); g.res = Math.min(g.res, 0.6);
       if (!L.forced) { const s = g.spend.slice(); s[pr.a] += 0.08; g.spend = renorm(s); L.forced = { a: pr.a, f: Math.round((g.spend[pr.a] - 0.004) * 1000) / 1000 }; }
@@ -185,21 +194,23 @@ export function stepLocalLife(w: World): void {
   const st = w.local; if (!st || w.nation.id !== 'HUN') return; const t = ymd(w.day), p = w.player, lc = p?.local;
   if (lc?.byRun && !lc.byRun.reg) { const b = bysOf(w, keyOf(lc.town)).find((x) => x.day === lc.byRun!.day); if (!b) delete lc.byRun; else if (w.day >= b.day - BY_RULES.reg.v) { const q = needBy(w, lc.byRun.kind); if (q.got >= q.need) { lc.byRun.reg = true; p!.log.push({ day: w.day, text: `Összegyűlt a szükséges ${q.need} ajánlás: a választási bizottság nyilvántartásba vett az időközi választás jelöltjeként.` }); } else { delete lc.byRun; p!.log.push({ day: w.day, text: `Nem gyűlt össze a szükséges ${q.need} ajánlás (${q.got} lett), ezért nem lettél jelölt az időközi választáson.` }); p!.inbox++; } } }
   const due = (st.by ?? []).filter((b) => b.day <= w.day); if (due.length) { const ct = castVotes(w, rngOf(w, 'localby'), { shift: -0.22, swing: 0.06, smc: false }); st.by = st.by!.filter((b) => b.day > w.day); for (const b of due) holdBy(w, b, ct.listCons); }
-  if (t.d !== 2 || !st.gov) return;
+  if (t.d !== 1 || !st.gov) return; // a hónap első napján, a gazdálkodás havi lépése után
   const r = rngOf(w, 'locallife');
-  if (t.m === 1) { const sd = seedOf(w); // kistelepülések: évente egyszer a kitalált polgármester megbízatása megszűnhet (lemondás, haláleset)
-    ROWS.forEach((_, i) => { if (!isSmall(i) || !st.mayor[i] || st.names[i] === VACANT || mayorIsDocumented(st, i)) return; const u = r.f(); if (u >= 0.09) return; const sat = smallView(w, i, sd)?.sat ?? 50; if (u < 0.003) callBy(w, String(i), 'mayor', 'a polgármester elhunyt'); else if (u < 0.003 + (sat < 32 ? 0.08 : 0.004)) callBy(w, String(i), 'mayor', sat < 32 ? 'a polgármester a település pénzügyi helyzete miatt lemondott' : 'a polgármester lemondott'); }); }
+  { const sd = seedOf(w); // kistelepülések: minden település évente egyszer kerül sorra (havonta a tizenketted részük); a kitalált polgármester megbízatása megszűnhet
+    ROWS.forEach((_, i) => { if (i % 12 !== t.m - 1 || !isSmall(i) || !st.mayor[i] || st.names[i] === VACANT || mayorIsDocumented(st, i)) return; const u = r.f(); if (u >= 0.09) return; const sat = smallView(w, i, sd)?.sat ?? 50; if (u < 0.003) callBy(w, String(i), 'mayor', 'dead'); else if (u < 0.003 + (sat < 32 ? 0.08 : 0.004)) callBy(w, String(i), 'mayor', sat < 32 ? 'fin' : 'res'); }); }
   for (const key of Object.keys(st.gov)) {
     const g = st.gov[key], i = idx(key), m = mayorOf(st, i), you = !!g.you && ledKey(w) === key; if (g.life?.vacant !== undefined || !m) continue;
     // a megállapodás ára: a hivatal betartja, a játékos megszegheti; a testület módosítása mindenkit köt
     if (!you && g.life?.coal) delete g.life.coal;
-    for (const [b, c] of Object.entries(coalOf(w, key))) { if (you && !bodyOf(st, i).some((x) => x[0] === b)) { delete g.life!.coal![b]; continue; } if (g.spend[c.a] < c.f - 0.01) { if (you) { endCoalition(w, key, b, 'a kiemelt terület a megállapodottnál kevesebbet kapott'); p!.log.push({ day: w.day, text: `Megszegted a megállapodást: ${blocLabel(w, b)} kilépett a koalícióból.` }); p!.inbox++; } else { const s = g.spend.slice(); s[c.a] = c.f; g.spend = renorm(s); } } }
-    const F = g.life?.forced; if (F && g.spend[F.a] < F.f - 0.01) { const s = g.spend.slice(); s[F.a] = F.f; g.spend = renorm(s); if (you) note(w, key, 'A testület módosítása érvényben van: a kiadások megoszlását a hivatal ahhoz igazította.'); }
+    const C = coalOf(w, key), F = g.life?.forced;
+    if (you) for (const [b, c] of Object.entries(C)) { if (!bodyOf(st, i).some((x) => x[0] === b)) delete g.life!.coal![b]; else if (g.spend[c.a] < c.f - 0.01) { endCoalition(w, key, b, 'a kiemelt terület a megállapodottnál kevesebbet kapott'); p!.log.push({ day: w.day, text: `Megszegted a megállapodást: ${blocLabel(w, b)} kilépett a koalícióból.` }); p!.inbox++; } }
+    else g.spend = withFloors(g.spend, Object.values(C));
+    if (F && g.spend[F.a] < F.f - 0.01) { g.spend = withFloors(g.spend, [F, ...(you ? Object.values(coalOf(w, key)) : Object.values(C))]); if (you) note(w, key, 'A testület módosítása érvényben van: a kiadások megoszlását a hivatal ahhoz igazította.'); }
     const fy = g.life?.fy, open = !!fy && fy.year === t.y && !fy.ok;
     if (you ? t.m >= 2 && (!fy || fy.year !== t.y || (open && w.day - fy.day >= 25)) : t.m === 2 || open) { if (you && (!fy || fy.year !== t.y)) p!.log.push({ day: w.day, text: 'A hivatal a határidő miatt beterjesztette a költségvetést a testület elé.' }); const v = voteBudget(w, key); if (you && v && !v.ok) p!.inbox++; }
     if (budgetBlocked(g)) g.sat = clamp(g.sat - 0.5, 5, 95);
     // a kitalált polgármester megbízatása megszűnhet: lemondás a település válsága miatt, vagy haláleset
-    const fict = i < 0 ? !capitalIsDocumented(st) : !mayorIsDocumented(st, i); if (fict && !g.you) { const u = r.f(), crisis = g.sat < 28 && (g.debt > 0.4 || budgetBlocked(g)); if (u < 0.0004) callBy(w, key, 'mayor', 'a polgármester elhunyt'); else if (u < 0.0004 + (crisis ? 0.05 : 0.0006)) callBy(w, key, 'mayor', crisis ? 'a polgármester a település válsága miatt lemondott' : 'a polgármester lemondott'); }
+    const fict = i < 0 ? !capitalIsDocumented(st) : !mayorIsDocumented(st, i); if (fict && !g.you) { const u = r.f(), crisis = g.sat < 28 && (g.debt > 0.4 || budgetBlocked(g)); if (u < 0.0004) callBy(w, key, 'mayor', 'dead'); else if (u < 0.0004 + (crisis ? 0.05 : 0.0006)) callBy(w, key, 'mayor', crisis ? 'crisis' : 'res'); }
     trim(g);
   }
 }

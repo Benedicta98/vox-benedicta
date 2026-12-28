@@ -184,7 +184,7 @@ export function resignLocal(w: World): Outcome { const lc = w.player?.local; if 
 /** A tisztség megszűnése (vereség, lemondás): a hivatal újra önállóan dönt. */
 export function leaveOffice(w: World, text: string, why = 'resign'): void {
   const p = w.player, lc = p?.local, st = w.local; if (!p || !lc || !st) return; const key = ledKey(w), g = key ? st.gov?.[key] : undefined; if (g) delete g.you;
-  const cause = why === 'incompat' ? (lc.office === 'councillor' ? 'a képviselőt országgyűlési képviselővé választották' : 'a polgármestert országgyűlési képviselővé választották') : lc.office === 'councillor' ? 'a képviselő lemondott' : 'a polgármester lemondott';
+  const cause = why === 'incompat' ? (lc.office === 'councillor' ? 'cmp' : 'mp') : lc.office === 'councillor' ? 'cres' : 'res';
   if (lc.office === 'mayor' || lc.office === 'capital') { const b = callBy(w, key!, 'mayor', cause); text += b ? ` A tisztséget időközi választás tölti be (${ymd(b.day).y}. ${ymd(b.day).m}. ${ymd(b.day).d}.).` : ' A tisztség az általános választásig betöltetlen marad.'; }
   else if (lc.office === 'councillor') { if (lc.via === 'ward') { const b = callBy(w, keyOf(lc.town), 'ward', cause, lc.ward); text += b ? ` A választókerületben időközi választás lesz (${ymd(b.day).y}. ${ymd(b.day).m}. ${ymd(b.day).d}.).` : ''; } else text += ' A helyedre a kompenzációs lista soron következő jelöltje lép.'; }
   lc.office = ''; delete lc.pending; p.log.push({ day: w.day, text }); setRole(w);
