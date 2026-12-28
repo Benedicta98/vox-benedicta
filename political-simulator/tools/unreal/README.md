@@ -39,7 +39,63 @@ A kiadásnak két változata van, ugyanabból a szimulált választásból:
 
 Videóba kiírt (a játékból kikerülő) felvételhez a nevek nélküli változat az óvatosabb választás; melyik készüljön, azt a felhasználó dönti el. A két fájl számai azonosak, a mondatok hossza miatt az időpontok legfeljebb egy-két másodperccel térnek el. A mintafájlokat teszt őrzi: ha a motor változik, a `tests/unrealshow.test.ts` jelzi, hogy újra kell őket készíteni.
 
-## Amit a kiadás garantál (tesztek: `tests/unrealshow.test.ts`)
+## Általános műsorok (`kind: "program"`)
+
+A Meridián többi műsora egyetlen, közös szerkezetű fájlban adható ki: Híradó (`news`), Rendkívüli adás (`breaking`), Mérleg
+(`economy`, gazdasági jelentés), Világtükör (`world`, külpolitika), Súlypont (`analysis`), Évkönyv (`review`, politikai
+évösszefoglaló), Sajtótájékoztató (`press`), interjú (`interview`), vita (`debate`). A műsort a szimuláció strukturált adataiból
+ugyanaz a generátor állítja össze, amely a böngészős adást (`src/tv/programs.ts`: `program(w, műfaj)`); a kiadást a
+`src/tv/studio.ts` készíti (`studioShow(w, műfaj, { names })`).
+
+```
+node tools/unreal/show.ts <műfaj|mind> [mag] [forgatókönyv] [napok] [kimenet.json|mappa] [fiktiv]
+npm run unreal:show -- economy musor hu-2026-12 1500 tools/unreal/sample/show_program_economy.json
+npm run unreal:show -- review musor hu-2026-12 1500 tools/unreal/sample/show_program_review_fiktiv.json fiktiv
+```
+
+A játékban ugyanez a Tévé → Stúdiókiadás fülön érhető el (letöltés vagy vágólap). Ha egy műfajhoz az adott napon nincs miből
+műsort készíteni (például nincs súlyos friss hír), a parancs ezt kiírja, és nem készít fájlt.
+
+A fájl mezői:
+
+- `format: "gps-studio"`, `version: 1`, `kind: "program"`, `genre` (a fenti műfajkódok egyike), `channel`, `title`, `date`,
+  `duration` (másodperc), `set` (`news` / `interview` / `debate` / `press`: melyik díszlet), `ticker` (hírcsík sorai).
+- `source`: `status: "simulated"`, `label: "SZIMULÁCIÓ"`, `permanent: true` (a feliratnak a műsor teljes hossza alatt látszania
+  kell), `names` (`real` vagy `fictional`), `publicExport` (csak a fiktív változatban `true`), `note` (kiírható magyarázat),
+  `seed`, `scenario`.
+- `parties[]`: `id`, `name`, `short`, `color`.
+- `cast[]`: `name`, `role`, `sex` (`m`/`f`), `age`, `host` (a csatorna munkatársa-e), `partyId`, `voice` (`id`: `m1…`/`f1…`
+  hangkarakter, `pitch`: alaphang Hz-ben, `rate`: beszédtempó szorzója). A hang gépi narráció; valós ember hangját utánozni
+  nem szabad, és a fájl ehhez nem is ad adatot.
+- `cues[]`: `t` és `dur` (másodperc; a megszólalások nem fedik egymást), `speaker` (a `cast` sorszáma), `text` (felirat),
+  `say` (felolvasandó szöveg: a számok és jelek betűvel kiírva), `lowerName` és `lowerRole` (névinzert), `screen`
+  (`title` / `cards` / `bars` / `seats` / `map` / `quote` / `line` / `vote`), `title`, `sub`, `cards[]` (`label`, `value`, `note`),
+  `chart` (a grafika nyers adatai, lásd lent), `fullscreen`, `camera` (`CAM_CRANE` nyitókép, `CAM_ANCHOR`, `CAM_CLOSE`,
+  `CAM_TWO`, `CAM_ANALYST`, `CAM_WALL`, `CAM_WIDE`, `CAM_JIB`), `place` (melyik helyszínen hangzik el a mondat).
+- `chart`: `kind` (`line` / `bars` / `seats` / `vote` / `map`), `title`, `note`, `unit`; vonaldiagramnál `points[]` és `from`
+  (az első pont dátuma); sáv- és mandátumdiagramnál `rows[]` (`label`, `value`, `color`), mandátumnál `total` és `majority`;
+  szavazásnál `vote` (`yes`, `no`, `abstain`, `need`, `total`, `passed`). A kártyákon ugyanaz az érték áll, mint a diagramon.
+
+### Két névváltozat
+
+- **Valós nevekkel** (`names: "real"`, alapértelmezés): a játékon belüli műsorhoz. A szimulált világ pártjai és politikusai a
+  valós nevükön szerepelnek, ezért a SZIMULÁCIÓ felirat állandó, és a felvétel nem való nyilvános közzétételre
+  (`publicExport: false`).
+- **Fiktív szereplőkkel** (`names: "fictional"`, a parancs utolsó paramétere `fiktiv`): nyilvános videóhoz. Minden valós
+  személy és párt neve kitalált névre cserélődik (a hazai pártok fanevet, a külföldiek ásványnevet kapnak), a ragok az új
+  névhez igazodnak, a pártok belső azonosítója semleges sorszám (`p1`, `p2`…). A számok, a grafikák és a műsor szerkezete
+  ugyanaz. A kiadás csak akkor készül el, ha az ellenőrzés egyetlen ismert valós nevet sem talál a fájlban; különben hibával
+  megáll. A csere a játék adatbázisában szereplő nevekre terjed ki (magyar és külföldi politikusok, polgármesterek, pártok);
+  az országok, a települések és az intézmények neve megmarad.
+
+Egyik változatban sem szólal meg valós személy, és nem kap a szájába adott mondatot: a dokumentált politikus helyett kitalált
+szóvivő áll a pulpitusnál (kormányszóvivő, pártszóvivő, vezérszónok), a stáb többi tagja a csatorna kitalált munkatársa.
+Kitalált botrány vagy bűnügyi szál valós személyhez nem kapcsolódik.
+
+Minták: `sample/show_program_economy.json` (valós nevekkel), `sample/show_program_review_fiktiv.json` (fiktív szereplőkkel);
+mindkettőt teszt őrzi (`tests/studio.test.ts`).
+
+## Amit a kiadás garantál (tesztek: `tests/unrealshow.test.ts`, `tests/studio.test.ts`)
 
 - A mondatokat és a grafikák adatait ugyanaz a kód adja, amely a böngészős adást: a kártyákon ugyanaz a szám áll, mint a
   mondatban, és mindkettő a megszólalás pillanatának feldolgozottságához tartozik.
@@ -50,6 +106,11 @@ Videóba kiírt (a játékból kikerülő) felvételhez a nevek nélküli válto
 - Ugyanabból az állapotból mindig ugyanaz a fájl készül.
 
 ## Ami nincs kész
+
+Az általános műsorok (`kind: "program"`) lejátszása az Unreal oldalán nincs bekötve: a műsorvezetők mozgatása, a gépi
+narráció a `say` és a `voice` mezőkből, a diagramok kirajzolása a `chart` adataiból. A választási éjszaka visszajátszása
+ebben a közös szerkezetben még nem adható ki; arra a két külön kiadás (országgyűlési, önkormányzati) szolgál.
+
 
 Az Unreal-jelenet, amely ezt a fájlt lejátssza, nincs elkészítve: ehhez az Unreal Engine-t futtató gép kell. A meglévő stúdió
 az országgyűlési műsor mezőit olvassa; az önkormányzati műsorhoz a feliratokat (`units`), a települések térképét
