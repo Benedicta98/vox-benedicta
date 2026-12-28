@@ -1,6 +1,6 @@
 /** Kormányalakítás: felkérés, ajánlatok, tárcák és programpontok alkuja, bizalmi szavazás, bukás. */
 import type { CoalitionOffer, Formation, Nation, Party, PartyId, World } from '../world/types.ts';
-import { actor, addShock, inGov, isPlayerParty, news, party, politicians, rngOf, seatsOf, shiftSupport } from '../game/context.ts';
+import { actor, addShock, chron, inGov, isPlayerParty, news, party, politicians, rngOf, seatsOf, shiftSupport } from '../game/context.ts';
 import { clamp, dtanh } from '../core/dmath.ts';
 import { relate } from '../actors/create.ts';
 import { ISSUE_POST, POLICY, POSTS, type PostId } from '../gov/policies.ts';
@@ -23,6 +23,15 @@ export function compat(n: Nation, a: Party, b: Party): number {
   const ea = electorate(n, a.id), eb = electorate(n, b.id); let d = 0; ea.forEach((x, i) => { d += Math.abs(x - eb[i]); }); s += 0.35 - 1.1 * d;
   for (const x of a.pledges) for (const y of b.pledges) if (x.policy === y.policy && x.state === 'open' && y.state === 'open') s += Math.sign((x.target - n.policy[x.policy]) * (y.target - n.policy[y.policy])) * 0.16;
   return dtanh(s);
+}
+/**
+ * Rokonság két párt között: szakadással elvált pártok, évek óta együtt kormányzó szövetségesek, vagy a játékban alakult, azonos ügyre épülő pártok.
+ * A modellben nincs ideológiai skála, ezért egyesülést és átülést csak ilyen, az állapotból kiolvasható kapcsolat alapozhat meg.
+ */
+export function kindred(n: Nation, a: Party, b: Party): boolean {
+  if (a.from === b.id || b.from === a.id || (!!a.from && a.from === b.from)) return true;
+  if (((a.relations[b.id] ?? 0) + (b.relations[a.id] ?? 0)) / 2 > 30) return true;
+  return !a.real && !b.real && a.focusIssue === b.focusIssue && compat(n, a, b) > 0.2;
 }
 export function startFormation(w: World, first?: PartyId): void {
   const n = w.nation, r = rngOf(w, 'formation'), S = n.mps.length;
@@ -96,6 +105,7 @@ export function snapElection(w: World, why: string, days = 75): void {
   let d = w.day + days; while (((d + 4) % 7 + 7) % 7) d++; c.nextElection = d;
   if (n.government) n.government.caretaker = true;
   n.campaign = null; n.effect.snap = (n.effect.snap ?? 0) + 1;
+  chron(w, 'snap', `Előrehozott választást írtak ki. ${why}`);
   news(w, { topic: 'election', w: 0.9, title: say(n, rngOf(w, 'formation'), ['Előrehozott választást írtak ki', 'Az urnák döntenek: előrehozott választás jön']), body: `${why} A szavazás ${Math.round((d - w.day) / 7)} hét múlva lesz.`, tone: -0.2 });
 }
 /** Beiktatás: a képviselők megválasztják a kormányfőt, feláll a kabinet. */
@@ -131,9 +141,9 @@ export function noConfidence(w: World, by: PartyId, cand: string): void {
   const n = w.nation, r = rngOf(w, 'formation'), spec = w.countries[n.id].inst, P = party(n, by), C = actor(n, cand); if (!P || !C || !n.government || n.government.caretaker || spec.noConfidence === 'none') return;
   const b = createBill(w, { by, actor: cand, title: spec.noConfidence === 'constructive' ? `Konstruktív bizalmatlansági indítvány – jelölt: ${C.name}` : 'Bizalmatlansági indítvány', special: 'noconfidence', payload: { by, candidate: cand }, rule: 'all', urgent: true });
   const ok = decideVote(w, b, r), v = b.votes!, pm = actor(n, n.government.pm)!;
-  if (!ok) { news(w, { topic: 'parliament', w: 0.7, title: say(n, r, [`Megállta a bizalmi próbát ${pm.name} kormánya`, 'Elbukott a bizalmatlansági indítvány']), body: `${v.yes} igen, ${v.no} nem, ${v.abstain} tartózkodás. A kormány hivatalban marad.`, actors: [pm.id, cand], data: { bill: b.id, votes: [v.yes, v.no, v.abstain] } }); n.government.political = clamp(n.government.political + 4, 0, 100); return; }
+  if (!ok) { news(w, { topic: 'parliament', w: 0.7, title: say(n, r, [`Megállta a bizalmi próbát ${pm.name} kormánya`, 'Elbukott a bizalmatlansági indítvány']), body: `${v.yes} igen, ${v.no} nem, ${v.abstain} tartózkodás. A kormány hivatalban marad.`, actors: [pm.id, cand], data: { bill: b.id, votes: [v.yes, v.no, v.abstain] } }); n.government.political = clamp(n.government.political + 4, 0, 100); chron(w, 'confidence', `${pm.name} kormánya megállta a bizalmi próbát (${v.yes} igen, ${v.no} nem)`, { party: by, actors: [pm.id, cand] }); return; }
   news(w, { topic: 'parliament', w: 0.97, title: say(n, r, [`Megbukott ${pm.name} kormánya`, 'Bizalmatlanság: elbukott a kormány']), body: `${v.yes} képviselő támogatta az indítványt.${spec.noConfidence === 'constructive' ? ` Az új miniszterelnök ${C.name}.` : ' Új kormányalakítás kezdődik.'}`, actors: [pm.id, cand], tone: -0.5, data: { bill: b.id, votes: [v.yes, v.no, v.abstain] } });
-  pm.approval = clamp(pm.approval - 6, 5, 95);
+  pm.approval = clamp(pm.approval - 6, 5, 95); chron(w, 'govfall', `Bizalmatlansági szavazáson megbukott ${pm.name} kormánya (${v.yes} igen)`, { party: by, actors: [pm.id, cand] });
   if (spec.noConfidence === 'constructive') { const sup = n.parties.filter((p) => p.id !== by && (b.lines[p.id] ?? 0) > 0.14 && seatsOf(n, p.id) > 0 && !SPLINTER.has(p.id)).map((p) => p.id); formGovernment(w, [by, ...sup], cand); } else startFormation(w);
 }
 export { politicians, theW };

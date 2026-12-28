@@ -40,7 +40,7 @@ export function mergeParties(w: World, s: MergeSpec): { ok: boolean; text: strin
   a.pollMemory = Array.from({ length: Math.max(...ps.map((p) => p.pollMemory.length)) }, (_, i) => Math.round(ps.reduce((q, p) => q + (p.pollMemory.at(-1 - i) ?? 0), 0) * 1000) / 1000).reverse();
   for (const q of n.parties) if (q.active && !all.has(q.id)) { q.relations[K] = mean((p) => q.relations[p.id] ?? 0); a.relations[q.id] = mean((p) => p.relations[q.id] ?? 0); for (const id of out) delete q.relations[id]; } for (const id of out) delete a.relations[id];
   a.name = (s.name ?? '').trim().slice(0, 50) || shorts.join(' – ').slice(0, 80); a.short = (s.short ?? '').trim().slice(0, 16) || (shorts.join('–').length <= 16 ? shorts.join('–') : a.short); if (/^#[0-9a-f]{6}$/i.test(s.color ?? '')) a.color = s.color!;
-  for (const p of gone) p.active = false;
+  for (const p of gone) { p.active = false; p.into = K; }
 
   // 3. képviselők, politikusok, helyi vezetők
   for (const m of n.mps) m.party = to(m.party);

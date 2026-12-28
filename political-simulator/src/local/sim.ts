@@ -137,7 +137,9 @@ export function runLocal(w: World, r: Rng, listCons: Record<PartyId, number>[], 
   // az időközi választáson megválasztott polgármester, akinek a jelölő szervezete nincs betöltve, a játékban független jelöltként indul újra
   st.mayor.forEach((b, i) => { if (b === 'NA') st.mayor[i] = 'FUGG'; });
   const tk = turnout / S.nat, prevMayor = st.mayor.slice(), drawParty = (s: number[]): string => { const wt = s.map((x, j) => x ** 1.5 * org[j]), k = r.weighted(wt.map((_, j) => j), (j) => wt[j]); return k === undefined ? 'FUGG' : ids[k]; };
-  const newName = (i: number): void => { st.names[i] = makeName(r, pool, r.bool(0.24) ? 1 : 0); st.since[i] = year; if (st.real) delete st.real[i]; };
+  // kitalált polgármester nem kaphatja meg egy dokumentált, valós polgármester nevét
+  const taken = new Set<string>([...D.rows.map((x) => x?.pm?.[0] ?? ''), ...Object.values(st.names ?? {}).map((x) => x ?? ''), st.capital?.name ?? ''].filter(Boolean));
+  const newName = (i: number): void => { st.names[i] = makeName(r, pool, r.bool(0.24) ? 1 : 0, taken); st.since[i] = year; if (st.real) delete st.real[i]; };
   const cityVotes = ids.map(() => 0), cityFrag = ids.map(() => 0), cityMayors: string[] = [], countyVotes: Record<string, number[]> = {}; let flips = 0;
   const last: LocalLast = { prev: {}, race: {}, inc: {}, lists: {}, capital: null };
   // a helyi pályán lévő játékos jelöltként indulhat: pártjelöltként a párt jelöltjének helyén, függetlenként külön jelöltként
@@ -212,7 +214,7 @@ export function runLocal(w: World, r: Rng, listCons: Record<PartyId, number>[], 
     if (capitalRule(w.day) === 'list') { const res = capitalListSeats(cityVotes.map((x) => ({ votes: Math.round(x) }))); seats = merge(ids.map((id, k) => [id, res.seats[k]])); }
     else { const win: Record<string, number> = {}; for (const b of cityMayors) add(win, b); m.votes.forEach((q, k) => { if (k !== m.win && k < ids.length) cityFrag[k] += (q / sum) * cv; }); const res = capitalCompSeats(cityFrag.map((x) => ({ votes: Math.round(x) }))); res.seats.forEach((k, q) => { if (k) add(win, ids[q], k); }); seats = merge(Object.entries(win)); }
     const o = order(c, m.votes, m.win, 4); last.capital = { prev: cap?.bloc ?? '', inc: o.pos, race: o.l, list: merge(ids.map((id, k) => [id, Math.round(1000 * sh[k])])) };
-    st.capital = { bloc: c[m.win].b, name: same ? cap!.name : makeName(r, pool, r.bool(0.3) ? 1 : 0), share: Math.round((1000 * m.votes[m.win]) / sum), since: same ? cap!.since : year, seats }; if (meC >= 0 && m.win === meC) st.capital.name = you!.name; st.counties['01'] = seats; const t = top(seats); if (t) lead['HU-BU'] = t;
+    st.capital = { bloc: c[m.win].b, name: same ? cap!.name : makeName(r, pool, r.bool(0.3) ? 1 : 0, taken), share: Math.round((1000 * m.votes[m.win]) / sum), since: same ? cap!.since : year, seats }; if (meC >= 0 && m.win === meC) st.capital.name = you!.name; st.counties['01'] = seats; const t = top(seats); if (t) lead['HU-BU'] = t;
   }
   if (you) { if (you.countyList && you.k >= 0) { const sc = (st.counties[ROWS[you.town].m] ?? []).find((x) => x[0] === ids[you.k])?.[1] ?? 0; countyWon = sc >= (you.chapter >= 0.6 ? 1 : 3); } const res: PlayerResult = mine ?? { office: you.office, won: false, share: 0, place: 0 }; res.county = countyWon; last.you = res; }
   st.last = last;

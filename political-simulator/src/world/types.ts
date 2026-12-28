@@ -74,6 +74,8 @@ export interface Party {
   strategy: string; focusIssue: IssueId; stanceGov: number;
   relations: Record<PartyId, number>; pollMemory: number[];
   factions: { name: string; share: number; issue: IssueId; loyalty: number; head: ActorId }[];
+  /** szakadással létrejött párt: melyik pártból vált ki */ from?: PartyId;
+  /** megszűnt vagy beolvadt párt: a megszűnés napja és (beolvadásnál) a befogadó párt */ ended?: number; into?: PartyId;
 }
 export interface Pledge { policy: string; target: number; day: number; due: number; state: 'open' | 'kept' | 'broken'; to?: string; /** a vállaláskori szint */ from?: number }
 
@@ -100,7 +102,17 @@ export interface Constituency { id: string; region: string; name: string; seat: 
 export interface Region { id: string; name: string; pop: number; gdpIdx: number; unemp: number; lon: number; lat: number; shareOld: number; urban: number; head: { party: PartyId; name: string } | null; geo: string[] }
 
 /** q: valós személy azonosítója; approx: a körzeti besorolás közelítő; unknown: a mandátum birtokosáról nincs adat */
-export interface Mp { name: string; party: PartyId; seat: number; cid: string | null; loyalty: number; actor?: ActorId; q?: string; approx?: boolean; unknown?: boolean }
+export interface Mp { name: string; party: PartyId; seat: number; cid: string | null; loyalty: number; actor?: ActorId; q?: string; approx?: boolean; unknown?: boolean; /** betöltetlen hely: időközi választásra vár, nem szavaz */ vacant?: boolean }
+
+/** A politikai krónika egy bejegyzése: a játékban történt (szimulált) szerkezeti változás. A szöveg a neveket is tartalmazza, mert a régen kilépett szereplők törlődhetnek. */
+export type ChronKind = 'election' | 'gov' | 'govfall' | 'confidence' | 'pm' | 'coalition' | 'minister' | 'reshuffle' | 'leader' | 'founded' | 'split' | 'merged' | 'dissolved' | 'defect' | 'byelection' | 'snap' | 'head' | 'generation';
+export interface Chron { day: number; kind: ChronKind; text: string; party?: PartyId; actors?: ActorId[]; n?: number }
+/** A krónika figyelőjének előző napi pillanatképe (src/politics/life.ts). */
+export interface Watch { lead: Record<PartyId, ActorId>; gov: number; pm: ActorId; gp: PartyId[]; min: Record<string, ActorId>; el: number; head: ActorId }
+/** Megüresedett egyéni mandátum, amelyre időközi választást tűztek ki. */
+export interface Vacancy { cid: string; party: PartyId; name: string; day: number; due: number; why: string }
+/** Megtartott időközi választás jegyzőkönyve. */
+export interface ByElection { day: number; cid: string; prev: PartyId; winner: PartyId; name: string; turnout: number; shares: Record<PartyId, number> }
 
 export type BillStage = 'draft' | 'committee' | 'debate' | 'vote' | 'signature' | 'court' | 'law' | 'rejected' | 'withdrawn';
 export interface Bill {
@@ -209,6 +221,7 @@ export interface Nation {
   support: Record<PartyId, number>; turnout: number; localControl: Record<string, PartyId>;
   schedule: { day: number; what: string; data?: Record<string, unknown> }[];
   formation: Formation | null; series: Series; satisfaction: number; approval: number; democracy: number;
+  /** politikai krónika, a figyelő pillanatképe, betöltetlen mandátumok és időközi választások; régebbi mentésekben hiányoznak */ chron?: Chron[]; watch?: Watch; vacant?: Vacancy[]; byel?: ByElection[];
   used: number[]; seq: number; broadcastsSeen: number; facts: { day: number; title: string; source: string; url: string }[]; electoral: InstitutionSpec['electoral'];
 }
 export interface Formation { day: number; round: number; formateur: PartyId; deadline: number; offers: Record<PartyId, CoalitionOffer>; partners: PartyId[]; done: boolean; log: string[] }

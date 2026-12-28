@@ -33,7 +33,7 @@ const pledgeFit = (P: Party, ch: Bill['changes']): number => {
 export function partyLine(w: World, b: Bill, p: PartyId): number {
   const n = w.nation, P = party(n, p); if (!P) return 0;
   const g = n.government, main = g?.parties[0], L = actor(n, P.leader), deals = (b.payload?.deals ?? {}) as Record<string, number>;
-  if (b.special === 'noconfidence') { const by = String(b.payload?.by ?? ''); return p === by ? 1 : inGov(n, p) ? -1 : dtanh(0.7 + relate(L!, actor(n, String(b.payload?.candidate)) ?? L!) / 60 + (n.satisfaction < 45 ? 0.6 : 0) + (deals[p] ?? 0)); }
+  if (b.special === 'noconfidence') { const by = String(b.payload?.by ?? ''); return p === by ? 1 : inGov(n, p) ? -1 : dtanh(0.7 + (L ? relate(L, actor(n, String(b.payload?.candidate)) ?? L) / 60 : 0) + (n.satisfaction < 45 ? 0.6 : 0) + (deals[p] ?? 0)); }
   if (b.special === 'investiture') { const ps = (b.payload?.parties ?? []) as string[]; return ps.includes(p) ? 1 : dtanh(-0.8 + (deals[p] ?? 0)); }
   if (b.special === 'president') return ((b.payload?.nominee as string) && p === b.by) ? 1 : inGov(n, p) === inGov(n, b.by) ? 0.8 : -0.5 + (deals[p] ?? 0);
   let s = 1.1 * pledgeFit(P, b.changes) + 1.5 * fit(n, p, b.changes) + (deals[p] ?? 0);
@@ -57,6 +57,7 @@ export function takeVote(w: World, b: Bill, r: Rng): NonNullable<Bill['votes']> 
   const n = w.nation, by: Record<string, [number, number, number]> = {}; let yes = 0, no = 0, abstain = 0, seats = '';
   const secret = b.special === 'president' || b.special === 'investiture' || b.special === 'noconfidence';
   for (const m of n.mps) {
+    if (m.vacant) { seats += '-'; continue; } // betöltetlen hely
     const L = b.lines[m.party] ?? 0, P = party(n, m.party), disc = clamp(m.loyalty * 0.75 + 0.35 * (P?.cohesion ?? 0.6), 0.2, 1.1);
     const x = L * (0.45 + 0.85 * disc) + r.n(0, 0.05 + 0.46 * (1 - clamp(disc, 0, 1)) * (secret ? 1.35 : 1)), t = (by[m.party] ??= [0, 0, 0]);
     if (r.f() < 0.018) { seats += '-'; continue; } // hiányzó képviselő

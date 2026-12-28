@@ -28,6 +28,8 @@ export const BASE_SALIENCE: Record<GroupId, Record<IssueId, number>> = {
 };
 export const BASE_TURNOUT: Record<GroupId, number> = { young: -0.25, families: 0.05, workers: -0.12, graduates: 0.28, rural: -0.05, elderly: 0.12 };
 
+/** A választási rendszer többségi elemének súlya 0–1: ennyire éri meg a választóknak az esélyes jelöltre összpontosítani. */
+export const majoritarian = (n: Nation): number => { const k = n.electoral.kind; return k === 'fptp' || k === 'tworound' || k === 'irv' ? 1 : k === 'hu' || k === 'parallel' ? 0.6 : 0; };
 export const activeParties = (n: Nation): PartyId[] => n.parties.filter((p) => p.active).map((p) => p.id);
 
 /** Teljesítménymutatók 0–1 között, a gazdaság és a politika állapotából. */
@@ -120,12 +122,15 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
   const target = performance(c, n);
   for (const i of ISSUE_IDS) n.perf[i] = approach(n.perf[i], target[i], 0.22, dt);
   const gov = new Set(n.government?.parties ?? []), govShare = n.government ? n.government.parties.length : 0;
-  const yearsInPower = n.government ? (w.day - n.government.since) / 365 : 0;
-  const ruling = 0.045 + 0.020 * clamp(yearsInPower, 0, 14);
+  // a kormányzás kopása a vezető kormánypárt megszakítás nélküli hatalmi idejével nő: az első ciklus végén még mérsékelt, a harmadikban már súlyos
+  const yearsInPower = n.government ? (w.day - (n.effect.leadSince ?? n.government.since)) / 365 : 0;
+  const ruling = 0.004 + 0.012 * clamp(yearsInPower, 0, 14);
   const live = n.parties.filter((p) => p.active);
   // pártkötődés ereje: kevés nagy párt mellett a választók ritkábban váltanak tábort (1 = laza, sokpárti rendszer)
   const loose = n.effect.loose ?? 1, wide = loose < 1 ? 0.52 : 0.44, near = Math.sqrt(loose);
   let satN = 0, satW = 0;
+  // többségi elemű rendszerben az ellenzéki szavazók az esélyes kihívó felé húznak (átszavazás az országos erőviszony láttán)
+  const mj = majoritarian(n), oppTop = Math.max(0, ...live.filter((p) => !gov.has(p.id) && p.id !== 'EGYEB' && p.id !== 'NEMZ').map((p) => n.support[p.id] ?? 0));
   // országos hangulati hullám: minden csoportot együtt mozdít
   const wave: Record<PartyId, number> = {}; for (const p of live) wave[p.id] = rng.n(0, 0.030) * near * Math.sqrt(weeks);
   n.effect.turnout0 = approach(n.effect.turnout0, 0.665, 9, dt); // a részvétel hosszú távon a sokéves átlag felé tér vissza
@@ -154,6 +159,7 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
         // az ellenzék akkor nyer, ha hitelesen képviseli a csoport rosszul teljesítő ügyét
         const iss = p.focusIssue, own = (g.salience[iss] / tot) * 13 * (0.35 + p.credibility) * clamp(1 + 3 * (g.ref[iss] - n.perf[iss]), 0.4, 2);
         push = -0.38 * dis + 0.24 * (own - 0.75) + 0.30 * (p.credibility - 0.5) - broad + (share < 0.12 ? 0.10 * Math.max(0, -dis) : 0);
+        if (mj > 0 && oppTop > 0.06) push += 0.12 * mj * clamp(share / oppTop - 0.6, -0.6, 0.2);
       }
       let pledge = 0; for (const x of p.pledges) if (x.state === 'open') { const def = POLICIES.find((q) => q.id === x.policy); if (def) pledge += (def.groups[g.id] ?? 0) * ((x.target - n.policy[x.policy]) / (def.max - def.min)); }
       push += 0.55 * p.credibility * dtanh(pledge * 0.8);

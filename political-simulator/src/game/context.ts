@@ -1,5 +1,5 @@
 /** Közös segédek: véletlenfolyamok, hírek, emlékek, sokkok, politikai tőke. */
-import type { Actor, ActorId, Effect, Memory, Nation, News, NewsTopic, Party, PartyId, Shock, ShockKey, World } from '../world/types.ts';
+import type { Actor, ActorId, Chron, ChronKind, Effect, Memory, Nation, News, NewsTopic, Party, PartyId, Shock, ShockKey, World } from '../world/types.ts';
 import { Rng, hashString, seedState } from '../core/rng.ts';
 import { clamp } from '../core/dmath.ts';
 import { cap, fixArt } from '../i18n/hungarian.ts';
@@ -22,6 +22,20 @@ export function news(w: World, x: { topic: NewsTopic; title: string; body: strin
   n.news.push(item);
   n.used.push(hashString(item.title.replace(/\d+/g, '#')) >>> 0); if (n.used.length > 900) n.used.splice(0, 200);
   return item;
+}
+/** Megszűnt vagy beolvadt párt kivezetése a kormányból és a folyamatban lévő kormányalakításból; beolvadáskor a helyére a befogadó párt lép. */
+export function unseatParty(n: Nation, gone: PartyId, into?: PartyId): void {
+  const sw = (l: PartyId[]): PartyId[] => [...new Set(l.map((p) => (p === gone ? into ?? '' : p)).filter(Boolean))];
+  const g = n.government;
+  if (g && g.parties.includes(gone) && (into || g.parties.length > 1)) { g.parties = sw(g.parties); for (const m of g.ministers) if (m.party === gone) m.party = into ?? g.parties[0]; for (const a of g.agreement) if (a.party === gone) a.party = into ?? g.parties[0]; }
+  const f = n.formation;
+  if (f) { f.partners = sw(f.partners); if (f.formateur === gone && into) f.formateur = into; if (f.offers[gone]) { if (into && !f.offers[into]) f.offers[into] = { ...f.offers[gone], party: into }; delete f.offers[gone]; } }
+}
+/** Bejegyzés a politikai krónikába: szerkezeti változás (kormány, pártvezetés, pártok születése és megszűnése, mandátumok). */
+export function chron(w: World, kind: ChronKind, text: string, o: { party?: PartyId; actors?: (ActorId | null | undefined)[]; n?: number } = {}): void {
+  const c: Chron = { day: w.day, kind, text: cap(fixArt(text)) }, a = (o.actors ?? []).filter(Boolean) as ActorId[];
+  if (o.party) c.party = o.party; if (a.length) c.actors = a; if (o.n !== undefined) c.n = o.n;
+  (w.nation.chron ??= []).push(c);
 }
 /** A régi, kis jelentőségű hírek kikerülnek az archívumból; a fontosak végig megmaradnak. */
 export function trimNews(w: World): void {

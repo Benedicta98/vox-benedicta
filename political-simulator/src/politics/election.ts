@@ -3,7 +3,7 @@ import { affinity, runoff } from './runoff.ts';
 import { runLocal } from '../local/sim.ts';
 import { BLOC_HU } from '../local/data.ts';
 import type { ElectionRecord, Nation, PartyId, World } from '../world/types.ts';
-import { actor, isPlayerParty, news, party, politicians, rngOf, seatsOf, shiftSupport, uid } from '../game/context.ts';
+import { actor, isPlayerParty, news, party, politicians, rngOf, seatsOf, shiftSupport, uid, unseatParty } from '../game/context.ts';
 import { tally, activeParties, type Tally } from '../society/model.ts';
 import { allocate, applyThreshold, countPlurality, hungarian, largestRemainder, mmp, type ConstituencyResult, type Formula } from '../institutions/electoral.ts';
 import { clamp, dexp } from '../core/dmath.ts';
@@ -110,7 +110,7 @@ function aftermath(w: World, before: Record<string, number>, rec: ElectionRecord
     for (const x of p.pledges) if (x.state === 'open' && !n.government?.parties.includes(p.id)) x.day = w.day;
     if (n.government?.parties.includes(p.id)) { for (const x of p.pledges) if (x.state === 'open' && x.day < n.government.since + 60) { x.state = 'broken'; } }
     const L = actor(n, p.leader); if (L) { L.approval = clamp(L.approval + clamp((d / n.mps.length) * 60, -14, 12), 5, 90); if (d < -0.25 * (before[p.id] ?? 0) && (before[p.id] ?? 0) > 3 && !isPlayerParty(w, p.id) && r.bool(0.35 + 0.35 * L.traits.integrity)) n.schedule.push({ day: w.day + r.int(1, 5), what: 'stepdown', data: { party: p.id } }); }
-    if (!s && v < 0.006 && r.bool(0.35) && !isPlayerParty(w, p.id) && p.id !== 'NEMZ') { p.active = false; news(w, { topic: 'party', w: 0.4, title: `Megszűnik a ${p.short}`, body: `A párt ${pct(v, 2)}-os eredménye után kimondta feloszlását.`, actors: [], tone: -0.2 }); }
+    if (!s && v < 0.006 && r.bool(0.35) && !isPlayerParty(w, p.id) && p.id !== 'NEMZ') { unseatParty(n, p.id); p.active = false; news(w, { topic: 'party', w: 0.4, title: `Megszűnik a ${p.short}`, body: `A párt ${pct(v, 2)}-os eredménye után kimondta feloszlását.`, actors: [], tone: -0.2 }); }
   }
 }
 /** Elnöki rendszer: az elnök maga alakít kormányt. `rec`: az egyidejű parlamenti választás, ha van. */
