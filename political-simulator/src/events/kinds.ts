@@ -16,6 +16,8 @@ import { makeParty, staffParty } from '../world/nation.ts';
 import { compat, kindred } from '../politics/formation.ts';
 import { poolOf } from '../actors/names.ts';
 import { ymd } from '../core/calendar.ts';
+import { councilBrief, dossierOf } from '../diplomacy/council.ts';
+import { STAGE, calm, disputeOf, escalate, settle } from '../diplomacy/disputes.ts';
 
 const eco = (w: World) => w.countries[w.focus].eco;
 const o = (id: string, label: string, detail: string, fx: Effect[], lean: Partial<Record<Trait, number>>, cst?: number): Option => ({ id, label, detail, fx, lean, cost: cst });
@@ -339,7 +341,7 @@ export const KINDS: Record<string, Kind> = {
     },
   },
   neighbour: {
-    topic: 'diplomacy', issue: 'europe', cool: 1.1, hazard: () => 0.55,
+    topic: 'diplomacy', issue: 'europe', cool: 1.1, hazard: (w) => (w.intl ? 0 : 0.55), // a vitákat a nemzetközi modul indítja a két ország helyzetéből (dispute)
     start: (c) => { const { w, t, r } = c, nb = neighbours(w); if (!nb.length) return false; t.country = r.weighted(nb, (x) => 1.2 - (w.rel[relKey(w.focus, x)] ?? 0) / 100)!; t.data.topic = r.pick(['egy határ menti hulladéklerakó', 'a kisebbségi iskolák finanszírozása', 'egy közös folyó vízszintje', 'a teherforgalom korlátozása', 'egy kiadatási ügy', 'egy vitatott történelmi emlékmű', 'a határellenőrzés visszaállítása', 'a mezőgazdasági behozatal tilalma']); t.actors = [inst(w, 'nagykövet')?.id ?? '']; return true; },
     step: (c) => {
       const { w, t, r } = c, C = ctry(t.country!), A = actor(w.nation, t.actors[0]);
@@ -365,13 +367,56 @@ export const KINDS: Record<string, Kind> = {
     },
   },
   refugees: {
-    topic: 'world', issue: 'safety', cool: 3, hazard: (w) => 0.05 + 0.5 * Math.min(1, w.wars.length * 0.25) + 0.15 * w.global.temp, start: (c) => { c.t.data.n = c.r.int(4, 60); return true; },
+    topic: 'world', issue: 'safety', cool: 3, hazard: (w) => (w.intl ? 0 : 0.05 + 0.5 * Math.min(1, w.wars.length * 0.25) + 0.15 * w.global.temp), start: (c) => { if (!c.t.data.n) c.t.data.n = c.r.int(4, 60); return true; }, // a nemzetközi modul a tényleges vándorlási áramlásból indítja (n: ezer fő, from: a legnagyobb kibocsátó ország)
     step: (c) => {
-      const { w, t } = c; if (t.stage === 0) { tell(c, [`Menekülthullám: ${num(+t.data.n)} ezren érkezhetnek`, 'Megnőtt a nyomás a határokon'], [[w.wars.length ? `A fegyveres konfliktusok elől egyre többen indulnak útnak.` : 'Az aszály és a gazdasági összeomlás hajtja el az embereket otthonukból.']], 0.6, -0.4); ask(c, 'interior', 'Menekülthullám', `${num(+t.data.n)} ezer ember ellátásáról és eljárásáról kell dönteni.`, [
-        o('host', 'Befogadás és gyors elhelyezés', 'Ideiglenes szállásokat nyitnak, a gyerekek iskolába járhatnak.', [cost(0.004 * +t.data.n), { t: 'flag', k: 'euRel', v: 5 }, shock('migr', 0.0004 * +t.data.n / 10, 12), support(mainParty(w), -0.015, ['rural', 'elderly']), support(mainParty(w), 0.012, ['graduates', 'young'])], { openness: 0.9, integrity: 0.4 }, 0.004 * +t.data.n),
+      const { w, t } = c; if (t.stage === 0) { tell(c, [`Menekülthullám: ${num(+t.data.n)} ezren érkezhetnek`, 'Megnőtt a nyomás a határokon'], [[t.data.from ? `Az elmúlt évben a legtöbben innen érkeztek: ${ctry(String(t.data.from))}.` : w.wars.length ? `A fegyveres konfliktusok elől egyre többen indulnak útnak.` : 'Az aszály és a gazdasági összeomlás hajtja el az embereket otthonukból.']], 0.6, -0.4); ask(c, 'interior', 'Menekülthullám', `${num(+t.data.n)} ezer ember ellátásáról és eljárásáról kell dönteni.`, [
+        o('host', 'Befogadás és gyors elhelyezés', 'Ideiglenes szállásokat nyitnak, a gyerekek iskolába járhatnak.', [cost(0.004 * +t.data.n), { t: 'flag', k: 'euRel', v: 5 }, { t: 'flag', k: 'border', v: 0.6 }, ...(t.data.real ? [] : [shock('migr', 0.0004 * +t.data.n / 10, 12)]), support(mainParty(w), -0.015, ['rural', 'elderly']), support(mainParty(w), 0.012, ['graduates', 'young'])], { openness: 0.9, integrity: 0.4 }, 0.004 * +t.data.n),
         o('share', 'Közös európai elosztás kezdeményezése', 'A kormány tehermegosztást javasolt.', [cost(0.002 * +t.data.n), { t: 'flag', k: 'euRel', v: 7 }], { pragmatism: 0.6, patience: 0.4 }, 0.002 * +t.data.n),
-        o('close', 'A határ lezárása', 'Megerősítették a határvédelmet.', [cost(0.05), { t: 'flag', k: 'euRel', v: -8 }, support(mainParty(w), 0.022, ['rural', 'elderly', 'workers']), support(mainParty(w), -0.02, ['graduates', 'young'])], { openness: -0.9, temper: 0.4 }, 0.05),
+        o('close', 'A határ lezárása', 'Megerősítették a határvédelmet.', [cost(0.05), { t: 'flag', k: 'euRel', v: -8 }, { t: 'flag', k: 'border', v: -0.8 }, support(mainParty(w), 0.022, ['rural', 'elderly', 'workers']), support(mainParty(w), -0.02, ['graduates', 'young'])], { openness: -0.9, temper: 0.4 }, 0.05),
       ], 6, true); } else { tell(c, ['Csökkent az érkezők száma', 'Lassan rendeződik a helyzet a határon'], [['A segélyszervezetek a téli ellátásra készülnek.', 'A menedékkérelmek elbírálása hónapokig tart.']], 0.32, 0.1); end(c); }
+    },
+  },
+  // --- nemzetközi kapcsolatok: a szálat a nemzetközi modul indítja, a helyzetet a világ állapota írja le ---
+  council: {
+    topic: 'diplomacy', issue: 'europe', cool: 0.1, hazard: () => 0, start: () => true,
+    step: (c) => {
+      const { w, t } = c, d = dossierOf(w, String(t.data.id));
+      if (t.stage === 0) {
+        if (!d) return end(c); const b = councilBrief(w, d), un = d.rule === 'unan', P = mainParty(w);
+        ask(c, 'foreign', b.title, b.body, [
+          o('yes', 'Igen szavazat', 'A kormány támogatja a javaslatot.', [{ t: 'flag', k: 'euRel', v: 2 }], { pragmatism: 0.5, openness: 0.4 }),
+          o('abst', 'Tartózkodás', un ? 'A kormány nem akadályozza meg a döntést, de nem is áll mögé.' : 'A kormány nem támogatja a javaslatot, de nem is szavaz ellene.', [], { patience: 0.5 }),
+          o('no', un ? 'Vétó' : 'Nem szavazat', un ? 'A kormány megakasztja a döntést; a javaslatot támogató tagállamokkal romlik a viszony.' : 'A kormány a javaslat ellen szavaz.', [support(P, 0.008, ['rural', 'elderly']), support(P, -0.008, ['graduates', 'young']), capital(-2)], { temper: 0.7, openness: -0.6 }),
+        ], Math.max(3, Math.min(10, d.due - w.day - 2)), true);
+      } else { const x = ch(c); if (d && x) d.you = x === 'yes' ? 1 : x === 'no' ? -1 : 0; end(c); }
+    },
+  },
+  dispute: {
+    topic: 'diplomacy', issue: 'europe', cool: 0.1, hazard: () => 0, start: () => true,
+    step: (c) => {
+      const { w, t, r } = c, d = disputeOf(w, String(t.data.id)); if (!d || d.over) return end(c);
+      const other = d.a === w.focus ? d.b : d.a, C = ctry(other), P = mainParty(w), x = ch(c), leave = () => { delete d.wait; d.next = w.day + 30; end(c); }; t.country = other;
+      if (t.stage === 0) {
+        tell(c, [`Diplomáciai vita: ${C}`, `Jegyzékváltás ${withCountry(C)}`], [[`A vita tárgya ${d.what}.`], [`${inCountry(C)} is belpolitikai üggyé vált a kérdés.`, 'A külügyminisztérium bekérette a nagykövetet.']], 0.46, -0.4);
+        ask(c, 'foreign', `Vita ${withCountry(C)}`, `A vita tárgya ${d.what}. A megbékélés esélye a két ország viszonyán és a kormányok külpolitikai irányán múlik.`, [
+          o('quiet', 'Csendes diplomácia', 'A két külügyminisztérium zárt körben egyeztet.', [], { patience: 0.9, temper: -0.4 }),
+          o('meet', 'Kormányfői találkozó', 'A két kormányfő személyesen tárgyal; a megegyezés esélye nagyobb, de a kudarc is látványosabb.', [capital(-3)], { openness: 0.6, ambition: 0.4 }),
+          o('hard', 'Nyilvános tiltakozás, a nagykövet hazarendelése', 'A kormány keményen lép fel; a vita mélyül.', [support(P, 0.010, ['rural', 'elderly'])], { temper: 0.8 }),
+        ], 10);
+      } else if (t.stage === 1) {
+        if (x === 'hard') escalate(w, d);
+        else if (r.bool(clamp(calm(w, d) + (x === 'meet' ? 0.4 : 0.25), 0.05, 0.95))) { settle(w, d, x === 'meet' ? 'A két kormányfő találkozóján megállapodás született.' : 'A csendes egyeztetés eredményt hozott.'); return end(c); }
+        ask(c, 'foreign', `Elhúzódó vita ${withCountry(C)}`, `A vita tárgya ${d.what}; a jelenlegi fokozat: ${STAGE[d.st]}.`, [
+          o('mediate', 'Közvetítő felkérése', 'A kormány egy harmadik felet kér fel közvetítésre.', [capital(-1)], { pragmatism: 0.7, patience: 0.4 }),
+          o('concede', 'Engedmény a megegyezésért', 'A kormány enged a vitatott kérdésben; a vita lezárul, de itthon gyengeségnek látszhat.', [support(P, -0.010, ['rural', 'elderly']), foreign(other, 6)], { pragmatism: 0.5, temper: -0.6 }),
+          o('counter', 'Gazdasági ellenlépések', 'A kormány korlátozza a másik ország áruinak forgalmát; a kétoldalú kereskedelem visszaesik.', [support(P, 0.012, ['rural', 'elderly', 'workers'])], { temper: 0.9, openness: -0.5 }),
+        ], 10);
+      } else {
+        if (x === 'concede') { settle(w, d, 'A kormány engedett a vitatott kérdésben.', 4); return end(c); }
+        if (x === 'counter') { while (d.st < 3) escalate(w, d); return leave(); }
+        if (r.bool(clamp(calm(w, d) + 0.3, 0.05, 0.95))) { settle(w, d, 'A közvetítés eredményt hozott.'); return end(c); }
+        leave();
+      }
     },
   },
   gap: {

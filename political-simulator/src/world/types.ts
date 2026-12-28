@@ -263,7 +263,8 @@ export interface World {
   /** kétoldalú viszony eltérése az alaptól: 'AAA|BBB' (ábécérendben) */
   rel: Record<string, number>; treaties: { kind: string; a: CountryId; b: CountryId; day: number; v: number }[];
   orgs: Record<string, CountryId[]>; global: { energy: number; cycle: number; tech: number; temp: number; trade: number; tension: number };
-  wars: { a: CountryId; b: CountryId; since: number; intensity: number }[];
+  /** un: a Biztonsági Tanács határozata (1 elfogadták, −1 megvétózták); régi mentésekben hiányzik */
+  wars: { a: CountryId; b: CountryId; since: number; intensity: number; un?: number }[];
   commands: { day: number; c: Command }[]; settings: { drift: number; events: number; difficulty: number };
   /** magyar önkormányzatok; régi mentésekben nincs */
   local?: LocalState;
@@ -300,3 +301,42 @@ export interface TownGov { life?: TownLife }
 export interface LocalCamp { year: number; fund: number; msg: number; door: number; media: number; debate?: number }
 export interface LocalCareer { via?: 'ward' | 'list'; byRun?: { kind: 'mayor' | 'ward'; day: number; reg?: boolean }; camp?: LocalCamp }
 export interface LocalState { by?: LocalBy[]; byDone?: LocalByDone[]; rivals?: { town: number; year: number; c: Record<string, LocalCamp> } }
+
+// --- Nemzetközi kapcsolatok (src/diplomacy). A régi mentésekben nincs, az első hónapban létrejön. Ami a játékban keletkezik, szimulált; a kezdőnapon betöltött, forrással igazolt tételek jele: doc. ---
+/** Szankciós rendszer. by: 'EU' vagy országkód; lvl: 1 célzott (személyek, fegyverembargó), 2 ágazati, 3 átfogó; why: a kiváltó ok; ref: háborúnál a megtámadott ország; review: a következő felülvizsgálat napja. */
+export interface Sanction { id: string; by: string; on: CountryId; lvl: number; since: number; why: 'war' | 'coup' | 'dispute'; ref?: CountryId; review: number; doc?: boolean; exempt?: CountryId[]; ended?: number; /** base: a dokumentált rendszer kezdőnapi szintje (a kiinduló adatok ezt már tartalmazzák); hold: a kiváltó ok háború nélkül is fennáll */ base?: number; hold?: boolean; /** period: a meghosszabbítás időtartama napban (alapértelmezés: uniós 183, nemzeti 365); u: a dokumentált adat egy része bizonytalan */ period?: number; u?: boolean }
+/** Megállapodás két fél között ('EU' vagy országkód; többoldalúnál multi a részes országok listája). st: talks = tárgyalás, signed = aláírva, megerősítésre vár, force = hatályos, failed = meghiúsult. */
+export interface Pact { id: string; kind: 'fta' | 'coop'; topic?: string; name?: string; a: string; b: string; multi?: CountryId[]; st: 'talks' | 'signed' | 'force' | 'failed'; day: number; prog: number; force?: number; tries?: number; doc?: boolean; note?: string; u?: boolean }
+/** Kétoldalú diplomáciai vita. st: 1 jegyzékváltás, 2 a nagykövet hazarendelése, 3 gazdasági ellenlépések; over: a lezárás napja; how: a lezárás módja. */
+export interface Dispute { id: string; a: CountryId; b: CountryId; topic: string; what: string; st: number; day: number; next: number; over?: number; how?: string; wait?: boolean }
+export type DossierKind = 'sanction' | 'renew' | 'enlarge' | 'trade' | 'budget' | 'migration' | 'energy' | 'rescue' | 'aid';
+/** Az Európai Unió Tanácsa (vagy az Európai Tanács) elé kerülő ügy. rule: unan = egyhangúság, qmv = minősített többség; you: a játszott ország szavazata (1 igen, 0 tartózkodás, −1 nem), ha a kormány már döntött. */
+export interface Dossier { id: string; kind: DossierKind; rule: 'unan' | 'qmv'; title: string; on?: CountryId; ref?: string; lvl?: number; day: number; due: number; tries: number; you?: number; asked?: boolean; summit?: boolean }
+/** Lezárt tanácsi szavazás. pop: az igennel szavazók népességaránya; against: a nemmel szavazó tagállamok; deals: akik engedmény fejében tartózkodtak. */
+export interface EuVote { day: number; kind: DossierKind; title: string; rule: 'unan' | 'qmv'; yes: number; no: number; abst: number; pop: number; ok: boolean; against: CountryId[]; deals?: CountryId[]; you?: number; on?: CountryId; note?: string }
+/** Lezajlott csúcstalálkozó. f: formátum; ok: az egység mértéke (0–1); extra: rendkívüli ülés. */
+export interface SummitRec { day: number; f: string; host?: CountryId; topic: string; ok: number; text: string; extra?: boolean }
+/** Válság: államadósság (c), világgazdasági visszaesés, energiaár-válság, kereskedelmi háború (c és b között). */
+export interface Crisis { id: string; kind: 'debt' | 'recession' | 'energy' | 'tradewar'; c?: CountryId; b?: CountryId; day: number; end?: number; note?: string }
+export type IntlKind = 'sanction' | 'pact' | 'dispute' | 'summit' | 'eu' | 'crisis' | 'migr' | 'org' | 'coop' | 'un';
+/** A nemzetközi krónika egy bejegyzése (szimulált esemény). */
+export interface IntlLog { day: number; k: IntlKind; text: string; c?: CountryId[]; w: number }
+export interface Intl {
+  v: number; seq: number;
+  sanctions: Sanction[]; pacts: Pact[]; disputes: Dispute[]; crises: Crisis[]; log: IntlLog[];
+  /** az EU Tanácsa: függő ügyek, lezárt szavazások, tagjelöltek (st: 0 kérelmező, 1 tagjelölt, 2 tárgyal, 3 a játék során csatlakozott; join: a csatlakozás kitűzött napja; wait: eddig áll a folyamat; prog: a tárgyalások előrehaladása 0–1), a többéves pénzügyi keret, a soros elnök, a szolidaritási mechanizmus vége, ügyfajtánként a legutóbbi döntés napja */
+  eu: { dossiers: Dossier[]; votes: EuVote[]; cand: Record<CountryId, { st: number; since: number; prog: number; doc?: boolean; wait?: number; join?: number; u?: boolean }>; mff: { from: number; to: number; size: number; round: number; done: boolean }; pres?: CountryId; solid?: number; last: Record<string, number> };
+  /** csúcstalálkozók: a következő rendes ülés napja formátumonként és a lezajlottak */
+  next: Record<string, number>; summits: SummitRec[];
+  /** a kétoldalú kereskedelem szorzója a kiinduló szinthez képest ('AAA|BBB' → szorzó; ami hiányzik, az 1) */
+  trade: Record<string, number>;
+  /** a kormányok külpolitikai iránya (−1 különutas … +1 a közös fellépés híve; a kezdő kormányoké adat híján 0) és a legutóbb látott kormány sorszáma */
+  fp: Record<CountryId, number>; gov: Record<CountryId, number>;
+  /** vándorlás: a válságok miatti éves nettó ráta országonként; az elmúlt nagyjából 12 hónap áramlásai ('AAA>BBB' → ezer fő); a külföldön élő menekültek (millió fő): honnan → hová */
+  migr: Record<CountryId, number>; flow: Record<string, number>; away: Record<CountryId, Record<CountryId, number>>;
+  /** együttműködési formátumok: összetartás (0–1) és az, hogy működik-e */
+  groups: Record<string, { act: number; on: boolean }>;
+  /** a kezdőnapi népesség (millió fő) */ pop0: Record<CountryId, number>;
+  /** havi mérőszámok a válságfigyeléshez: a világgazdaság növekedése, a gyenge és az erős hónapok száma */ m: { gw: number; low: number; high: number; en?: number };
+}
+export interface World { intl?: Intl }

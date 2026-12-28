@@ -21,6 +21,7 @@ import { stepLocalCareer } from '../local/career.ts';
 import { stepLife, stepVacancies, watchPolitics } from '../politics/life.ts';
 import { stepLocalLife } from '../local/life.ts';
 import { dayEnd, dayStart } from '../institutions/country.ts';
+import { dayIntl, stepIntl } from '../diplomacy/index.ts';
 
 export type Pause = 'election' | 'decision' | 'government' | 'debate' | null;
 export function tick(w: World): Pause {
@@ -44,6 +45,7 @@ export function tick(w: World): Pause {
   } else if (w.day >= n.president.until) n.president.until += 3650;
   // --- napi folyamatok ---
   stepFormation(w); stepBills(w); stepSituations(w); stepThreads(w); maybeDebate(w);
+  dayIntl(w); // nemzetközi kapcsolatok: tanácsi szavazások, csúcstalálkozók
   const wd = (((w.day + 4) % 7) + 7) % 7;
   if (wd === 0) { if (n.campaign) stepCampaign(w); stepSociety(w, rngOf(w, 'society')); }
   if (wd === 4 && (n.campaign || t.d <= 7 || (t.d > 14 && t.d <= 21))) makePoll(w, rngOf(w, 'polls'), Math.floor(w.day / 7));
@@ -60,7 +62,7 @@ export function tick(w: World): Pause {
 }
 function monthly(w: World): void {
   const n = w.nation, e0 = w.countries[w.focus].eco, k = 'wage12:', t = ymd(w.day); void k;
-  stepWorld(w); stepCabinet(w); stepParties(w); stepActors(w); stepLife(w); if (n.id === 'HUN') stepLocalGov(w, rngOf(w, 'localgov'));
+  stepWorld(w); stepIntl(w); stepCabinet(w); stepParties(w); stepActors(w); stepLife(w); if (n.id === 'HUN') stepLocalGov(w, rngOf(w, 'localgov'));
   // 12 hónappal korábbi reálbér a megélhetési mutatóhoz
   const S = n.series; if (!S.from) S.from = w.day; const push = (key: string, v: number) => { (S.v[key] ??= []).push(Math.round(v * 1e5) / 1e5); };
   const c = w.countries[w.focus], e = c.eco; push('wage', e.wage); const l = S.v.wage; n.effect.wage12 = l[Math.max(0, l.length - 13)];

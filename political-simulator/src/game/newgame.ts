@@ -15,6 +15,7 @@ import { ROW } from '../world/data.ts';
 import { createPlayer, type CharacterSpec, type PartySpec } from './player.ts';
 import { rngOf } from './context.ts';
 import { DATA_VERSION } from '../data/version.ts';
+import { initIntl } from '../diplomacy/index.ts';
 import { partyPull, stepSociety } from '../society/model.ts';
 import { POLICY } from '../gov/policies.ts';
 import { dlog } from '../core/dmath.ts';
@@ -43,6 +44,7 @@ export function newGame(o: NewGame): World {
   { const since = sc && LEAD_SINCE[sc.id]; if (since && n.government?.parties[0] === since[0] && parseDay(since[1]) < start) n.effect.leadSince = parseDay(since[1]); }
   // dokumentált kiinduló tény: a 2022. február 24-én kezdődött háború a kezdőnapok mindegyikén tartott (kivéve 2018)
   if (start >= parseDay('2022-02-24') && o.country !== 'UKR' && o.country !== 'RUS') { w.wars.push({ a: 'RUS', b: 'UKR', since: parseDay('2022-02-24'), intensity: 0.7 }); w.rel['RUS|UKR'] = -100; w.global.tension = 0.5; }
+  initIntl(w); // nemzetközi kapcsolatok: a kezdőnapon érvényes dokumentált szankciók, megállapodások, tagjelöltek
   initLocal(w);
   if (o.sandbox) applySandbox(w, o.sandbox);
   initialPerf(c, n); const r = rngOf(w, 'setup'), pull = new Map(n.parties.map((p) => [p.id, partyPull(n, p.id)]));
