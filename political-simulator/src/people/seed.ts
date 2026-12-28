@@ -7,7 +7,7 @@ import type { Rng } from '../core/rng.ts';
 import { clamp } from '../core/dmath.ts';
 import { parseDay } from '../core/calendar.ts';
 import { ISSUE_IDS } from '../society/model.ts';
-import { GROUP_HU, HU, chairs, holders, meta, seatOf, type Person, type Rec } from './db.ts';
+import { GROUP_HU, HU, chairs, holders, meta, person, seatOf, type Person, type Rec } from './db.ts';
 import { prominence, realActor, realize } from './model.ts';
 
 /** a valós frakció vagy párt → a kezdőpont pártja */
@@ -20,6 +20,12 @@ export const GROUPS: Record<string, Record<string, PartyId>> = {
 export const hasRealPeople = (scId: string): boolean => !!GROUPS[scId];
 /** Történelmi kezdőpontok (a történelmi modul tölti fel): saját személylista; `old`: a 2018 előtti tárcanevek megfeleltetése is érvényes, és dokumentált elnök híján a párt élére nem kerül valós személy. */
 export const HISTORIC: Record<string, { people: Person[]; old: boolean }> = {};
+const histQ = new Map<string, Map<string, Person>>();
+/** Személy a kezdőpont saját személylistájából (történelmi kezdőpontnál a korabeli tisztségeket tartalmazó bejegyzés), egyébként a közös adatbázisból. */
+export function personIn(scId: string | undefined, q?: string | null): Person | undefined {
+  const H = scId ? HISTORIC[scId] : undefined; if (!H || !q) return person(q);
+  let m = histQ.get(scId!); if (!m) { m = new Map(H.people.map((p) => [p.q, p])); histQ.set(scId!, m); } return m.get(q) ?? person(q);
+}
 const listOf = (scId: string): Person[] => HISTORIC[scId]?.people ?? HU.people;
 export interface Seated { p: Person; r: Rec; party: PartyId; district: string | null }
 

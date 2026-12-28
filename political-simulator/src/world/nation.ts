@@ -1,7 +1,7 @@
 /** A részletesen szimulált fókuszország felépítése: Magyarország saját modulból, a többi az országadatokból. */
 import type { Constituency, Country, Mp, Nation, Party, PartyId, Region } from './types.ts';
 import { govReal, hasRealPeople, officialsReal, POSTS_ALL, seatReal, staffReal } from '../people/seed.ts';
-import { chairs, HU, person } from '../people/db.ts';
+import { chairs, person, realNames } from '../people/db.ts';
 import { HISTORIC } from '../people/seed.ts';
 import { COUNTY_NAMES, HU89_INST, histScenario, huMemberFrom, type HistScenario } from '../institutions/modules/hu-history.ts';
 import { CITIES, ROW, type CountryRow } from './data.ts';
@@ -221,7 +221,10 @@ function buildHungaryHistoric(c: Country, sc: HistScenario, r: Rng, startDay: nu
   // listás szavazatok → a kezdőpont pártjai; a közös lista megosztása az adatfájl szerinti (becslés), a többi az „Egyéb” csoporté
   const toParties = (v: Record<string, number>): Record<string, number> => { const o: Record<string, number> = Object.fromEntries(ids.map((p) => [p, 0])); let t = 0; for (const [k, x] of Object.entries(v)) { const sp = s.split[k]; t += x; if (!sp) o.EGYEB = (o.EGYEB ?? 0) + x; else for (const [p, w] of Object.entries(sp)) o[p] = (o[p] ?? 0) + x * w; } for (const p of ids) o[p] = Math.max(1e-4, o[p] / (t || 1)); return o; };
   if (old) {
-    const rows = f.oevk!;
+    // a térkép a mai körzethatárokat rajzolja: az első 106 helyre az a korabeli körzet kerül, amelyiknek a székhelye a megfelelő mai körzethez a megyén belül a legközelebb esik (megjelenítési közelítés)
+    const all0 = f.oevk!, rows: typeof all0 = [], used = new Set<string>();
+    for (const o of OEVK.rows) { let best: (typeof all0)[number] | null = null, bd = Infinity; for (const q of all0) if (q.region === o.region && !used.has(q.id)) { const d = ((q.lon ?? 0) - o.lon) ** 2 * 0.46 + ((q.lat ?? 0) - o.lat) ** 2; if (d < bd) { bd = d; best = q; } } if (best) { used.add(best.id); rows.push(best); } }
+    for (const q of all0) if (!used.has(q.id)) rows.push(q);
     n.cons = rows.map((o) => {
       const reg = HU_REGIONS.find((q) => q.id === o.region)!, R = n.regions.find((q) => q.id === o.region)!, big = rows.filter((q) => q.region === o.region && q.seat === o.seat).length > 1 || o.no === 1, urban = o.region === 'HU-BU' ? 1 : clamp(reg.urban + (big ? 0.22 : -0.12), 0.2, 0.97), bp = /^BUDAPEST (\d+)$/.exec(o.seat ?? '');
       perCons[o.id] = toParties(o.list); winners[o.id] = o.win;
@@ -270,7 +273,7 @@ function buildHungaryHistoric(c: Country, sc: HistScenario, r: Rng, startDay: nu
   if (!n.president.actor) { const pres = createActor(n, r, pool, 'institution', 'köztársasági elnök', null, year, { fame: 0.7 }); n.president = { actor: pres.id, since: c.govSince, until: parseDay(sc.presidentUntil) }; }
   n.effect.postal = 1; for (const [k, v] of Object.entries(s.postal)) n.effect['postal:' + k] = v;
   // kitalált szereplő nem viselheti dokumentált személy nevét
-  { const realNames = new Set<string>([...L.map((p) => p.n), ...HU.people.map((p) => p.n)]), taken = new Set<string>([...realNames, ...Object.values(n.actors).map((a) => a.name)]); for (const a of Object.values(n.actors)) if (!a.q && realNames.has(a.name)) a.name = makeName(r, pool, a.sex, taken); }
+  { const real = realNames(), taken = new Set<string>([...real, ...Object.values(n.actors).map((a) => a.name)]); for (const a of Object.values(n.actors)) if (!a.q && real.has(a.name)) a.name = makeName(r, pool, a.sex, taken); }
   return n;
 }
 

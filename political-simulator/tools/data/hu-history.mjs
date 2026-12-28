@@ -173,7 +173,7 @@ function election(y) {
   return {
     national: { electors, voted, valid, turnout: voted / electors, listValid: total, secondRound: { held: kinds.second + kinds.vacant, electors: e2, voted: v2, turnout: e2 ? v2 / e2 : 0 }, smcRounds: kinds,
       lists: Object.entries(lists).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ key: k, name: [...names[k]].join(' / '), votes: v, share: v / total, members: mem[k] })) },
-    counties, oevk, computed: { ...(gaps ? { missingRows: gaps, inferredWinners: inferred } : {}), smc: sortObj(smcWin), regional: sortObj(h.regional), national: sortObj(h.national), moved: h.moved, nationalSeats: h.nationalSeats, fragments: sortObj(h.fragments), qualified: h.qualified, diff, thresholdBounds: { smallestSeated: lowIn, largestUnseated: highOut } },
+    counties, oevk, computed: { ...(gaps ? { missingRows: gaps, inferredWinners: inferred } : {}), smc: sortObj(smcWin), regional: sortObj(h.regional), national: sortObj(h.national), moved: h.moved, nationalSeats: h.nationalSeats, fragments: sortObj(h.fragments), smcFragments: sortObj(Object.fromEntries(Object.entries(frag).map(([k, v]) => [k, Math.round(v)]))), qualified: h.qualified, diff, thresholdBounds: { smallestSeated: lowIn, largestUnseated: highOut } },
   };
 }
 
@@ -319,6 +319,8 @@ function scenario(y) {
   const pm = holders('pm', start, src)[0], mins = holders('min', start, src), pres = holders('pres', start, src)[0], spk = holders('spk', start, src)[0];
   if (!pm || !pres) throw new Error(`${y}: nincs miniszterelnök vagy államfő a kezdőnapon`);
   const partyOf = (p) => { const r = seat(p); return r ? G[r[4] ?? 'FUGG'] ?? null : null; }, gp = {}; for (const m of [pm, ...mins]) { const q = partyOf(m.p); if (q && q !== 'EGYEB') add(gp, q); }
+  // akinek a kezdőnapon nincs frakciója a forrásban, de ugyanebben a ciklusban később lett egy frakció tagja, annak a pártja kormánypártként számít (következtetés, a notes mezőben jelölve)
+  for (const m of mins) if (!partyOf(m.p)) { const r = m.p.o.filter((x) => x[0] === 'mp' && x[3] === String(y) && x[1] > start && x[4] && x[4] !== 'FUGG').sort((a, b) => (a[1] < b[1] ? -1 : 1))[0], q = r ? G[r[4]] : null; if (q && q !== 'EGYEB' && ids.includes(q) && !gp[q]) { add(gp, q); notes.push(`${PARTY[q][0]}: kormánypártként szerepel, mert ${m.p.n} miniszter a forrás szerint ${r[1]}-tól a párt frakciójának tagja ugyanebben a ciklusban (következtetés; a kezdőnapon frakciótagsága nincs a forrásban).`); } }
   const lead = partyOf(pm.p) && partyOf(pm.p) !== 'EGYEB' ? partyOf(pm.p) : Object.entries(gp).sort((a, b) => b[1] - a[1])[0]?.[0];
   const gov = [lead, ...Object.keys(gp).filter((q) => q !== lead).sort((a, b) => (seats[b] ?? 0) - (seats[a] ?? 0))];
   const chairs = holders('lead', start, src).filter((x) => ids.includes(x.r[3]) && G[x.r[3]] === x.r[3]), sure = chairs.filter((x) => !(x.r[4]?.y && (x.r[1].slice(0, 4) === start.slice(0, 4) || (x.r[2] ?? '').slice(0, 4) === start.slice(0, 4))));
@@ -330,12 +332,12 @@ function scenario(y) {
   const M = macro(y), v = (k) => M.values[k]?.v ?? null, estM = Object.values(M.values).some((x) => x && x.year !== M.year);
   const mac = { growth: v('growth') / 100, infl: v('infl') / 100, rate: v('deposit') / 100, unemp: v('unemp') / 100, debt: v('debt') / 100, deficit: -v('bal') / 100, rev: v('rev') / 100, gdpUsd: Math.round(v('gdp') / 1e8) / 10, fx: Math.round(v('fx') * 100) / 100, pop: v('pop'), old: v('old') / 100, young: v('young') / 100, status: 'estimate', src: 'wbh', exactYear: !estM };
   const out = {
-    status: 'Hivatalos választási eredmény (NVI) és dokumentált tisztségviselők (Wikidata); a becslések és a modellfeltevések külön jelölve.', year: y, retrieved: today,
+    status: 'Előkészítve, hiányos. Hivatalos választási eredmény (NVI) és dokumentált tisztségviselők (Wikidata); a becslések és a modellfeltevések külön jelölve, a hiányok a missing mezőben.', year: y, retrieved: today,
     sources: [
       { id: 'nvi', title: `NVI: Választási eredmények 1990–2024 – ${y}. évi országgyűlési választás, jegyzőkönyvi adatok`, url: NVI_ZIP },
       { id: 'seats', title: `NVI: a ${y}. évi országgyűlési választás mandátumösszesítője`, url: off.url },
       { id: 'dates', title: DATES[y].src, url: DATES[y].url },
-      ...(is14 ? [{ id: 'law', title: '2011. évi CCIII. törvény az országgyűlési képviselők választásáról', url: 'https://njt.hu/jogszabaly/2011-203-00-00' }] : [{ id: 'law', title: '1989. évi XXXIV. törvény az országgyűlési képviselők választásáról (az NVI által közzétett, 2002-ben hatályos szöveg)', url: LAW_URL }]),
+      ...(is14 ? [{ id: 'law', title: '2011. évi CCIII. törvény: a 106 egyéni és a 93 listás mandátumot az NVI 2014. évi összesítője igazolja; a kiosztás a játék meglévő szabálykészlete (a törvényszöveg ebben az adatépítésben nem volt megnyitható)', url: off.url }] : [{ id: 'law', title: '1989. évi XXXIV. törvény az országgyűlési képviselők választásáról (az NVI által közzétett, 2002-ben hatályos szöveg)', url: LAW_URL }]),
       { id: 'wd', title: 'Wikidata (CC0): képviselők, frakciók, tisztségviselők, pártelnökök', url: 'https://www.wikidata.org/' },
       { id: 'wbh', title: `Világbank nyílt adatok: Magyarország, ${M.year}. évi mutatók`, url: M.url },
     ],
