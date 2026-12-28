@@ -69,7 +69,9 @@ export function headTermEnd(inst: InstitutionSpec, since: number): number {
  * a megbízatás a legutóbbi hivatalba lépés évfordulóin újul meg. Ha nincs dokumentált adat, null.
  */
 export function headTermAt(id: string, inst: InstitutionSpec, startIso: string, startDay: number, parse: (s: string) => number): { until: number; terms: number } | null {
-  const rows = (WORLD.offices[id] ?? []).filter((r) => r[0] === 'hos' && r[2] <= startIso), cur = rows.filter((r) => !r[3] || r[3] > startIso).sort((a, b) => (a[2] < b[2] ? 1 : -1))[0]; if (!cur) return null;
+  // elnöki rendszerben az államfő egyben kormányfő: ha az államfői sor hiányzik (korábbi kezdőnap), a kormányfői sor adja a megbízatást
+  const at = (k: string) => (WORLD.offices[id] ?? []).filter((r) => r[0] === k && r[2] <= startIso && (!r[3] || r[3] > startIso)).sort((a, b) => (a[2] < b[2] ? 1 : -1))[0];
+  const cur = at('hos') ?? (inst.system === 'presidential' ? at('hog') : undefined); if (!cur) return null;
   const term = inst.head.termMonths, from = parse(cur[2] as string); let until = addMonths(from, term), k = 1; while (until <= startDay) { until = addMonths(until, term); k++; }
   // ugyanannak a személynek a korábbi, megszakított hivatali időszakai is ciklusnak számítanak; elnöki rendszerben az államfő egyben kormányfő, ott a kormányfői sorok is ezt mutatják
   const seen = new Set<string>([cur[2] as string]), pres = inst.system === 'presidential';

@@ -6,7 +6,7 @@ import type { Country, CountryId, ElectRec, World } from './types.ts';
 import { dpow } from '../core/dmath.ts';
 import { largestRemainder } from '../institutions/electoral.ts';
 import { nextUpper } from '../institutions/rules.ts';
-import { NEWER } from './known.ts';
+import { KNOWN, NEWER } from './known.ts';
 import { iso } from '../core/calendar.ts';
 
 export const seatRows = (c: Country): [string, number][] => [...c.parties].filter((p) => p.seats > 0).sort((a, b) => b.seats - a.seats).map((p) => [p.short, p.seats]);
@@ -14,8 +14,9 @@ export const seatRows = (c: Country): [string, number][] => [...c.parties].filte
 export function record(w: World, id: CountryId, rec: ElectRec): void { const c = w.countries[id], l = ((w.archive ??= {})[id] ??= c ? [startRow(c, w.start)] : []); l.push(rec); if (l.length > 30) l.splice(1, l.length - 30); }
 /** A kezdő sor: a játék kezdetén (régi mentésnél a betöltéskor) érvényes alsóházi összetétel és kormány. */
 export function startRow(c: Country, start: number): ElectRec {
-  const sim = c.lastElection > start, old = NEWER[c.id] && NEWER[c.id].date <= iso(start) ? NEWER[c.id] : null;
-  return { day: Math.min(c.lastElection, start), kind: 'lower', sim, seats: seatRows(c), gov: c.parties.filter((p) => p.inGov).map((p) => p.short).join(' – '), leader: c.leader, note: sim ? 'a mentés betöltésekor érvényes összetétel' : old ? `elavult összetétel: ${old.note}` : c.parties.some((p) => p.documented) ? 'a kezdőnapon érvényes, dokumentált összetétel' : 'a kezdőnapi összetétel becslés' };
+  const sim = c.lastElection > start, old = NEWER[c.id] && NEWER[c.id].date <= iso(start) ? NEWER[c.id] : null, doc = c.parties.some((p) => p.documented), kd = KNOWN[c.id]?.date, later = !sim && !!kd && kd > iso(start);
+  const note = sim ? 'a mentés betöltésekor érvényes összetétel' : later ? `nem korhű: a ${kd}-i választás összetétele; a kezdőnapra nincs dokumentált adat` : old ? `elavult összetétel: ${old.note}` : doc ? 'a kezdőnapon érvényes, dokumentált összetétel' : 'a kezdőnapi összetétel becslés';
+  return { day: Math.min(c.lastElection, start), kind: 'lower', sim, seats: seatRows(c), gov: c.parties.filter((p) => p.inGov).map((p) => p.short).join(' – '), leader: c.leader, note, ...(later || old || !doc ? { est: true } : {}) };
 }
 /** Egy ország választási archívuma: a kezdő sor, majd a játék közben tartott választások. */
 export function archiveOf(w: World, id: CountryId): ElectRec[] { const c = w.countries[id]; return !c ? [] : w.archive?.[id] ?? [startRow(c, w.start)]; }
