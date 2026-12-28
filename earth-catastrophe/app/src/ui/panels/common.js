@@ -5,7 +5,7 @@
 import { h, setText } from '../dom.js';
 import { iconSvg } from '../icons.js';
 import { t, L, registerStrings, placeName, getLang, fmtInt, fmtNum, fmtCompact, fmtPct, fmtUsd, fmtDate, fmtDuration } from '../../i18n.js';
-import { CATEGORIES, EVENT_TYPES, PHASES, eventTypeInfo } from '../../../sim/core/event-types.js';
+import { CATEGORIES, EVENT_TYPES, PHASES, eventTypeInfo } from '../../../../sim/core/event-types.js';
 
 registerStrings('common', {
   hu: {
