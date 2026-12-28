@@ -207,7 +207,9 @@ export function stepLocalLife(w: World): void {
     else g.spend = withFloors(g.spend, Object.values(C));
     if (F && g.spend[F.a] < F.f - 0.01) { g.spend = withFloors(g.spend, [F, ...(you ? Object.values(coalOf(w, key)) : Object.values(C))]); if (you) note(w, key, 'A testület módosítása érvényben van: a kiadások megoszlását a hivatal ahhoz igazította.'); }
     const fy = g.life?.fy, open = !!fy && fy.year === t.y && !fy.ok;
-    if (you ? t.m >= 2 && (!fy || fy.year !== t.y || (open && w.day - fy.day >= 25)) : t.m === 2 || open) { if (you && (!fy || fy.year !== t.y)) p!.log.push({ day: w.day, text: 'A hivatal a határidő miatt beterjesztette a költségvetést a testület elé.' }); const v = voteBudget(w, key); if (you && v && !v.ok) p!.inbox++; }
+    // aki év közben lett polgármester, annak az elődje alatt elfogadott költségvetés van érvényben
+    if (you && t.m > 3 && (!fy || fy.year !== t.y)) lifeOf(g).fy = { year: t.y, ok: true, tries: 0, day: w.day };
+    else if (you ? t.m >= 2 && (!fy || fy.year !== t.y || (open && w.day - fy.day >= 25)) : t.m === 2 || open) { if (you && (!fy || fy.year !== t.y)) p!.log.push({ day: w.day, text: 'A hivatal a határidő miatt beterjesztette a költségvetést a testület elé.' }); const v = voteBudget(w, key); if (you && v && !v.ok) p!.inbox++; }
     if (budgetBlocked(g)) g.sat = clamp(g.sat - 0.5, 5, 95);
     // a kitalált polgármester megbízatása megszűnhet: lemondás a település válsága miatt, vagy haláleset
     const fict = i < 0 ? !capitalIsDocumented(st) : !mayorIsDocumented(st, i); if (fict && !g.you) { const u = r.f(), crisis = g.sat < 28 && (g.debt > 0.4 || budgetBlocked(g)); if (u < 0.0004) callBy(w, key, 'mayor', 'dead'); else if (u < 0.0004 + (crisis ? 0.05 : 0.0006)) callBy(w, key, 'mayor', crisis ? 'crisis' : 'res'); }

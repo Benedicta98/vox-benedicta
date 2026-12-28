@@ -12,6 +12,7 @@ import { LOCAL_ACTIONS, OFFICE_HU, blocLabel, collects, councilSupport, eventDef
 import type { LocalCareer, TownGov, World } from '../world/types.ts';
 import { leadChance, natRole } from '../career/national.ts';
 import { ladderPanel, mpPanel, offerCard, postPanel, seatPanel } from './s-path.ts';
+import { byPanel, campPanel, townLife } from './s-town.ts';
 
 const md = (v: number): string => `${num(v, v < 10 ? 2 : 1)} milliárd Ft`;
 const relWord = (v: number): string => (v > 0.3 ? 'jó' : v > 0.08 ? 'kedvező' : v > -0.08 ? 'semleges' : v > -0.3 ? 'hűvös' : 'feszült');
@@ -25,9 +26,10 @@ const COLORS = ['#c94f3d', '#d98324', '#c9a227', '#6f9140', '#2f8f6b', '#2f9fb0'
 export const localRole = (w: World, lc: LocalCareer): string => { const r = w.player ? natRole(w.player) : null; return `${r && !lc.office ? r : OFFICE_HU[lc.office]}, ${lc.office === 'capital' ? 'Budapest' : fullName(ROWS[lc.town])}`; };
 
 /** Egy település (vagy -1: a főváros) költségvetése, feladatai, beruházásai és helyi eseményei. Ha a játékos vezeti, a döntések itt hozhatók meg. */
-export function govPanel(a: App, i: number): Child {
+export function govPanel(a: App, i: number): Child { return [govOf(a.w!.local, i) ? govDetail(a, i) : null, townLife(a, i)]; }
+function govDetail(a: App, i: number): Child {
   const w = a.w!, st = w.local, g = govOf(st, i);
-  if (!g) return sec('Helyi ügyek', note('A játék a tízezer lakosnál népesebb települések, a fővárosi kerületek és a főváros költségvetését és helyi döntéseit modellezi. Ennél a településnél ilyen modell nincs.'));
+  if (!g) return null;
   const key = keyOf(i), b = budgetOf(w, key, g), mine = ledKey(w) === key, year = ymd(w.day).y, sup = mine ? councilSupport(w, i) : 0;
   return [
     sec('Költségvetés és helyi ügyek (szimuláció)', note('Modellszámítás, nem a település valós költségvetése: a játék a lakosságszámból, a településtípusból és a vármegye gazdasági mutatójából számol. A szabályok valósak: az iparűzési adó kulcsa legfeljebb 2 százalék, a működési költségvetés nem lehet hiányos, a hitelfelvételhez a Kormány hozzájárulása kell.'),
@@ -72,8 +74,12 @@ export function localCareer(a: App): Child {
     offerCard(a), ladderPanel(a),
     sec('Hol tartasz', kv('Település', h('button', { type: 'button', class: 'lnk', onclick: () => a.go('local', { 'loc.sel': lc.town, 'tab.local': 'set' }) }, fullName(r)), `${num(r.p ?? 0)} lakos`), kv('Hovatartozás', P ? h('span', { class: 'ptag' }, dot(P.color), P.short) : blocLabel(w, lc.bloc), P ? 'párttag, országos tisztség nélkül' : 'pártoktól független'), kv('Helyi tisztség', lc.office ? OFFICE_HU[lc.office] : p.nat?.mp ? 'nincs' : OFFICE_HU[lc.office], lc.office ? `${fmtDate(lc.since, 'hu', true)} óta${lc.terms > 1 ? `, ${lc.terms}. ciklus` : ''}` : p.nat?.mp ? 'képviselőként nem tölthetsz be helyi tisztséget' : 'még nincs megválasztott tisztséged'), lc.county ? kv('Vármegyei közgyűlés', 'tag', 'a pályázatoknál és a hitelkérelmeknél számít') : null, natRole(p) && !p.party ? kv('Országos tisztség', natRole(p)!, p.nat?.post ? undefined : 'a részletek lejjebb, az Országgyűlési munka alatt') : null,
       led && g ? [kv('A település hangulata', `${num(g.sat)} pont`, satWord(g.sat)), h('div', { class: 'acts', style: 'margin-top:8px' }, btn('Költségvetés és beruházások', () => a.set('tab.office', 'town'), { small: true, kind: 'pri' }))] : null,
+      lc.office ? h('div', { class: 'acts', style: 'margin-top:8px' }, a.v('lc.rs', false) ? [btn('Igen, lemondok', () => { a.do({ k: 'lresign' }); a.set('lc.rs', false); }, { small: true, kind: 'danger' }), btn('Mégsem', () => a.set('lc.rs', false), { small: true, kind: 'ghost' })] : btn('Lemondás a helyi tisztségről', () => a.set('lc.rs', true), { small: true, kind: 'ghost' })) : null,
+      lc.office && a.v('lc.rs', false) ? note(lc.office === 'councillor' && lc.via !== 'ward' ? 'A helyedre a kompenzációs lista soron következő jelöltje lép.' : 'A megüresedő tisztséget időközi választás tölti be.') : null,
+      lc.county ? note('Vármegyei döntések: hiányzó modul. A vármegyei közgyűlés hatásköreit a törvény (Mötv.) szövegének megnyitása nélkül a játék nem modellezi; a közgyűlési tagság egyelőre csak a pályázatok és a hitelkérelmek esélyét javítja (modell).') : null,
       note('A karaktered kitalált szereplő; a pályája a játék szimulációja.')),
     mpPanel(a), postPanel(a),
+    byPanel(a, keyOf(lc.town)), campPanel(a),
     natFirst ? seatPanel(a) : null,
     sec('Következő önkormányzati választás', kv('Időpont', fmtDate(E, 'hu', true), `${num(E - w.day)} nap múlva`), kv('Jelöltséged', lc.run === 'councillor' ? `képviselőjelölt ${art(lc.ward + 1)} ${lc.ward + 1}. választókerületben` : lc.run === 'mayor' ? `polgármesterjelölt${led ? '' : ` (és képviselőjelölt ${art(lc.ward + 1)} ${lc.ward + 1}. választókerületben)`}` : lc.run === 'capital' ? 'főpolgármester-jelölt' : led ? 'hivatalban lévőként újraindulsz' : lc.office === 'councillor' ? 'képviselőként újraindulsz' : 'még nem jelentkeztél', lc.countyList ? 'a vármegyei listán is szerepelsz' : undefined),
       kv('Ajánlások képviselőjelöltséghez', `${num(Math.min(hasW, needW * 9))} / ${num(needW)}`, hasW >= needW ? 'megvan' : 'még kevés'), kv('Ajánlások polgármester-jelöltséghez', `${num(Math.min(hasM, needM * 9))} / ${num(needM)}`, hasM >= needM ? 'megvan' : 'még kevés'),
