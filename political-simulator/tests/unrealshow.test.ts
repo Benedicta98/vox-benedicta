@@ -57,3 +57,11 @@ test('Unreal-kiadás: a meg nem erősített valós polgármester neve sem a szö
   S.constituencies.forEach((t) => { const i = ROWS.findIndex((r) => `${r.m}-${r.t}` === t.id), c = S.calls.find((x) => x.seatId === t.id)!; if (mayorIsDocumented(st, i) && !mayorIsConfirmed(st, i)) { hidden++; assert.equal(c.shown, 'a hivatalban lévő polgármester'); assert.ok(!all.includes(mayorName(st, i)), `${t.name}: ${mayorName(st, i)}`); } else assert.equal(c.shown, mayorName(st, i)); });
   assert.ok(hidden > 0, 'van meg nem erősített, hivatalban maradt polgármester a mintában');
 });
+
+test('Unreal-kiadás: a vármegyék véglegessé válásának időpontja és a holtverseny az adatokból kiolvasható, a végeredmény 100 százaléknál hangzik el', () => {
+  assert.equal(S.counties.length, 19); for (const c of S.counties) { assert.ok(c.finalAt > 0 && c.finalAt <= S.duration, `${c.name}: ${c.finalAt}`); assert.equal(c.tied, c.seats.length > 1 && c.seats[0].seats === c.seats[1].seats); }
+  for (const f of S.frames) assert.equal(f.countiesFinal, S.counties.filter((c) => c.finalAt <= f.t).length, `t = ${f.t}`);
+  const fin = S.cues.find((c) => c.text.startsWith('Megvan a végeredmény')); assert.ok(fin); assert.ok(fin!.counted >= 0.9995, `a végeredmény bemondásakor a feldolgozottság ${fin!.counted}`);
+  // a vármegyetérkép mondata ugyanannyi holtversenyt említ, amennyi abban a pillanatban az adatok szerint fennáll
+  for (const c of S.cues.filter((q) => q.screen === 'map' && (q.title ?? '').startsWith('Vármegyei közgyűlések'))) { const done = S.counties.filter((q) => q.finalAt <= c.t), tied = done.filter((q) => q.tied).length; assert.equal(c.text.includes('holtverseny'), tied > 0, c.text); if (tied) assert.ok(c.text.includes(`${tied} vármegyében holtverseny`), c.text); }
+});

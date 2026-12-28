@@ -9,6 +9,7 @@ import { norm } from '../gov/effects.ts';
 import { draftBudget, plannedDeficit } from '../gov/agenda.ts';
 import { answerOffer, compat, makeOffer, majority, snapElection } from '../politics/formation.ts';
 import { mergeParties, type MergeSpec } from '../politics/merge.ts';
+import { goNational, localAct, mayorBudget, mayorProject, resolveLocalEvent, setCandidacy } from '../local/career.ts';
 import { clamp } from '../core/dmath.ts';
 import { relate, shiftRel } from '../actors/create.ts';
 import { applySandbox, type Sandbox } from './newgame.ts';
@@ -33,6 +34,13 @@ function run(w: World, c: Command): Outcome {
   switch (c.k) {
     case 'decide': return resolveSituation(w, String(c.id), String(c.opt), 'player') ? yes('Döntés rögzítve.') : no('Ez a helyzet már lezárult.');
     case 'act': return act(w, String(c.id), c as never);
+    // helyi pálya
+    case 'lact': return localAct(w, String(c.id), { area: c.area as number | undefined });
+    case 'lrun': return setCandidacy(w, String(c.office ?? ''), +(c.ward as number) || 0, !!c.county);
+    case 'lbudget': return mayorBudget(w, { tax: c.tax as number | undefined, res: c.res as number | undefined, spend: c.spend as number[] | undefined });
+    case 'lproj': return mayorProject(w, String(c.id), String(c.fin));
+    case 'levent': return resolveLocalEvent(w, +(c.opt as number) || 0);
+    case 'lnational': return goNational(w, String(c.how), (c.party ?? {}) as never);
     case 'delegate': p.delegate[String(c.key)] = !!c.v; return yes(c.v ? 'Átadva a munkatársaknak.' : 'Mostantól te döntesz.');
     case 'line': { const b = n.bills.find((x) => x.id === c.bill); if (!b || !P || ['law', 'rejected', 'withdrawn'].includes(b.stage)) return no('A javaslat már lezárult.'); b.lines[P.id] = clamp(+(c.v as number), -1, 1); return yes(`Frakcióálláspont: ${b.lines[P.id] > 0.14 ? 'igen' : b.lines[P.id] < -0.14 ? 'nem' : 'tartózkodás'}.`); }
     case 'deal': { // egyeztetés egy másik frakcióval a javaslat támogatásáról

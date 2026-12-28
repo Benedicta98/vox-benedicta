@@ -6,6 +6,7 @@ import { type Child, h, type V } from './vdom.ts';
 import { btn, dot, empty, field, iconBtn, kv, note, num, pct, sec, select, stat, tabs } from './kit.ts';
 import { bars, gradient, rgb, seq, stack, table } from './charts.ts';
 import { fold } from './match.ts';
+import { govPanel } from './s-career.ts';
 import { fmtDate, parseDay, ymd } from '../core/calendar.ts';
 import { inYear } from '../i18n/hungarian.ts';
 import { BLOC_COLOR, BLOC_HU, CHANGES, COUNTIES, COUNTY_OF, DOCS, KIND_HU, LOCAL, ROWS, blocOf, docOf, fullName, holderAt, isMixed, type Change, type Doc, type Settlement } from '../local/data.ts';
@@ -153,7 +154,7 @@ function sheet(a: App, i: number): Child {
     D?.year === 2024 && r.l?.length ? sec(r.m === '01' ? 'Fővárosi listás szavazatok itt, 2024' : 'Vármegyei listás szavazatok itt, 2024', bars(r.l.slice().sort((x, y) => y[1] - x[1]).slice(0, 7).map(([g, v]) => ({ name: G(g), color: col(g), v: v / (r.lv || 1), val: pct(v / (r.lv || 1)) })), Math.max(0.4, ...r.l.map((x) => x[1] / (r.lv || 1)))), note(`${num(r.lv ?? 0)} érvényes szavazat.`)) : null,
     history(a, i),
     sec('Következő választás', kv('Általános önkormányzati választás', fmtDate(nextLocal(w.day), 'hu', true)), kv('A lakosságszám szerinti testület', `${councilShape(r.p ?? 0).size} fő`, 'a KSH 2024-es lakónépességével számolva; a törvény a lakcímnyilvántartást használja')),
-    sec('Helyi ügyek', note('A település költségvetése, helyi döntései és helyi eseményei még nem részei a játéknak.'))];
+    govPanel(a, i)];
 }
 function counties(a: App): Child {
   const w = a.w!, n = w.nation, st = w.local!, open = a.v('loc.cty', ''), D = base(a), doc = st.kind === 'doc' && !!D;
@@ -178,6 +179,7 @@ function capital(a: App): Child {
   return [sec('Főpolgármester', kv(cap.name, btag(n, cap.bloc), origin(D && capitalIsDocumented(st) ? D.year : 0, cap.since)), kv('Szavazataránya', pct(cap.share / 1000)), kv(D && capitalIsDocumented(st) ? 'Első megválasztása a betöltött adatokban' : 'Hivatalban', D && capitalIsDocumented(st) ? String(cap.since) : `${cap.since} óta`, D && capitalIsDocumented(st) ? (capitalIsConfirmed(st) ? 'a Wikidata szerint a ciklusban végig hivatalban volt' : undefined) : 'kitalált szereplő, a játékban megválasztva'),
       doc ? [table({ head: ['Jelölt', 'Jelölő', 'Szavazat', 'Arány'], rows: D!.bp.c.map(([nm, g, v]) => [nm, gShort(D!, g), num(v), pct(v / D!.bp.valid, 2)]) }), note(`Részvétel: ${pct(D!.bp.cast / D!.bp.v)}. Forrás: Nemzeti Választási Iroda.`)] : null),
     sec('Fővárosi Közgyűlés', comp(n, cap.seats, cap.seats.reduce((x, y) => x + y[1], 0)), note(RULE_NOTE[rule]), doc ? assembly(D!) : null),
+    govPanel(a, -1),
     sec('A 23 kerület', h('div', { class: 'list' }, bp.map(([r, i]) => h('button', { key: i, type: 'button', class: 'li', onclick: () => pickRow(a, i) }, h('span', { class: 'm' }, h('b', null, fullName(r)), h('small', null, `${mayorName(st, i) || 'nincs adat'} · ${num(r.p ?? 0)} lakos`)), st.mayor[i] ? btag(n, st.mayor[i]) : null))))];
 }
 /** A hivatalos eredmények archívuma: a három betöltött általános választás, a játék állapotától függetlenül. */

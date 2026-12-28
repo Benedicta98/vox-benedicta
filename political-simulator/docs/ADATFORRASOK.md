@@ -68,6 +68,23 @@ A 106 választókerület határvonala az NVI adataiból való, egyszerűsített 
 
 A jelölő szervezetek országos csoportba sorolása a szervezetek hivatalos nevéből történik: egy országos párt önálló jelöltje a párt csoportjába, legalább két ellenzéki párt közös jelöltje az „ellenzéki összefogás”, minden más szervezet jelöltje a „helyi szervezet” csoportba kerül. A település országgyűlési választókerülete a település középpontjából számított besorolás (32 településnél a legközelebbi kerület).
 
+## Önkormányzati kormányzás és helyi pálya: mi valós szabály, mi modell
+
+**Valós szabályok, amelyeket a játék betart (jogszabályból):**
+
+- A helyi iparűzési adó kulcsa legfeljebb 2 százalék (1990. évi C. törvény a helyi adókról, 40. § (1) bekezdés).
+- Az önkormányzat költségvetési rendeletében működési hiány nem tervezhető (2011. évi CLXXXIX. törvény Magyarország helyi önkormányzatairól, 111. § (4) bekezdés).
+- Az adósságot keletkeztető ügylethez a Kormány előzetes hozzájárulása kell (2011. évi CXCIV. törvény Magyarország gazdasági stabilitásáról, 10. §; 353/2011. (XII. 30.) Korm. rendelet).
+- A helyi feladatok köre (településfejlesztés, településüzemeltetés, helyi közösségi közlekedés, kulturális szolgáltatás és a többi): a 2011. évi CLXXXIX. törvény 13. § (1) bekezdése alapján.
+- A jelöltséghez szükséges ajánlások száma (2010. évi L. törvény): egyéni választókerületi jelöltnek a kerület választópolgárainak 1%-a; polgármesterjelöltnek tízezer lakosig a választópolgárok 3%-a, százezer lakosig 300, fölötte 500; főpolgármester-jelöltnek 5000 fővárosi választópolgár.
+
+**Modell (nem mért adat, a játékban így jelölve):**
+
+- A települések költségvetése: az országos GDP rögzített hányadából (5,5%: modellparaméter, nem statisztikai adat), a lakosságszámból, a településtípusból és a vármegye gazdasági mutatójából számolt érték. Nem a település valós költségvetése.
+- A bevételek megoszlása, a feladatok szükséglete, az állapotmutatók változási sebessége, a beruházások ára és hatása, az elégedettség képlete, a kormánnyal való viszony hatása a pályázatokra és a hitelengedélyre.
+- A játékos által összegyűjthető ajánlások száma, a személyes ismertség hatása a szavazatokra, a tisztújítás esélye.
+- A helyi ügyek (csőtörés, betelepülő cég, viharkár és a többi) kitalált események.
+
 ## Valós személyek
 
 A `data/people/hu.json` és a `data/people/world.json` csak dokumentált tényt tartalmaz: név, születési dátum, tisztség, annak kezdete és vége, forrás.

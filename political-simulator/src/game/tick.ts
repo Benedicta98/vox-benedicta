@@ -16,6 +16,8 @@ import { learn } from '../actors/decide.ts';
 import { clamp } from '../core/dmath.ts';
 import { stepPlayer } from './player.ts';
 import { macroNews } from '../events/macro.ts';
+import { stepLocalGov } from '../local/gov.ts';
+import { stepLocalCareer } from '../local/career.ts';
 
 export type Pause = 'election' | 'decision' | 'government' | 'debate' | null;
 export function tick(w: World): Pause {
@@ -44,13 +46,13 @@ export function tick(w: World): Pause {
   stepBudget(w);
   if (t.d === 1) monthly(w);
   if (n.effect.goneAt === w.day) snapElection(w, 'A kormányfő az Országgyűlés feloszlását kezdeményezte.');
-  stepPlayer(w, wd);
-  if (n.elections.length > el0) pause = 'election'; else if (gov0 !== n.government?.no) pause = 'government'; else if (n.situations.filter((s) => s.mine).length > before) pause = 'decision';
+  stepPlayer(w, wd); if (w.player?.local) stepLocalCareer(w, wd);
+  if (n.elections.length > el0) pause = 'election'; else if (gov0 !== n.government?.no) pause = 'government'; else if (n.situations.filter((s) => s.mine).length > before || w.player?.local?.pending?.day === w.day) pause = 'decision';
   void r; return pause;
 }
 function monthly(w: World): void {
   const n = w.nation, e0 = w.countries[w.focus].eco, k = 'wage12:', t = ymd(w.day); void k;
-  stepWorld(w); stepCabinet(w); stepParties(w); stepActors(w);
+  stepWorld(w); stepCabinet(w); stepParties(w); stepActors(w); if (n.id === 'HUN') stepLocalGov(w, rngOf(w, 'localgov'));
   // 12 hónappal korábbi reálbér a megélhetési mutatóhoz
   const S = n.series; if (!S.from) S.from = w.day; const push = (key: string, v: number) => { (S.v[key] ??= []).push(Math.round(v * 1e5) / 1e5); };
   const c = w.countries[w.focus], e = c.eco; push('wage', e.wage); const l = S.v.wage; n.effect.wage12 = l[Math.max(0, l.length - 13)];

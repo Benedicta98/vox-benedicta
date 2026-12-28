@@ -37,7 +37,7 @@ export interface LocalCall { t: number; seatId: string; partyId: string; margin:
 export interface CapitalFrame { counted: number; called: boolean; rows: { partyId: string; share: number }[]; seats: { partyId: string; seats: number }[] }
 /** pillanatkép: rows = megválasztott polgármesterek jelölő szerint (seats = darab, share = az eldőlt székek aránya) */
 export interface LocalFrame { t: number; counted: number; calledSeats: number; leader: string; majority: string; rows: Row[]; mayorsDone: number; townsDone: number; districtsDone: number; flips: number; countiesFinal: number; capital: CapitalFrame | null }
-export interface CountyResult { id: string; name: string; size: number; seats: { partyId: string; seats: number }[] }
+export interface CountyResult { id: string; name: string; size: number; seats: { partyId: string; seats: number }[]; /** az az időpont (mp), amelytől a közgyűlés összetétele végleges; a térkép ettől kezdve színezhető */ finalAt: number; /** az élen holtverseny van-e (az első két lista ugyanannyi helyet szerzett) */ tied: boolean }
 /**
  * Önkormányzati választási műsor. Az országgyűlési műsor mezőinek itteni jelentése:
  *  - parties: jelölő szervezetek és tömbök (a független és a helyi szervezet is);
@@ -113,14 +113,15 @@ export function buildLocalShow(w: World, e: ElectionRecord, o: LocalShowOptions 
     cues.push({ t: r2(t), dur, speaker: l.who, text: l.text, lowerName: l.lower?.[0] ?? who?.name ?? '', lowerRole: l.lower?.[1] ?? who?.role ?? '', ...g, fullscreen: !!l.full, camera: cam, place: 'studio', counted: r4(N.view(prog(t)).counted) }); t += dur;
   }
   const end = Math.max(Math.ceil(count), Math.ceil(t + 2)), frames: LocalFrame[] = [], calls: LocalCall[] = [], seen = new Set<number>();
+  const finalAt: Record<string, number> = {};
   for (let x = 0; x <= end + 1e-6; x += step) {
-    const p = prog(x), S = N.view(p), rows = rowsOf(S.mayors, old?.mayors, oldAll), C = S.capital;
+    const p = prog(x), S = N.view(p), rows = rowsOf(S.mayors, old?.mayors, oldAll), C = S.capital; for (const c of S.counties) if (c.final && finalAt[c.m] === undefined) finalAt[c.m] = r2(x);
     for (const i of S.called) if (!seen.has(i)) { seen.add(i); const R = N.race(i, 1), b = st.mayor[i]; note(b); calls.push({ t: r2(x), seatId: seatId(i), partyId: b, margin: r4(((R.c[0]?.[1] ?? 0) - (R.c[1]?.[1] ?? 0)) / 1000), flip: N.isFlip(i), kept: N.kept(i), shown: N.named(i) ? N.name(i) : 'a hivatalban lévő polgármester', share: r4((R.c[0]?.[1] ?? 0) / 1000) }); }
     frames.push({ t: r2(x), counted: r4(S.counted), calledSeats: S.townsDone, leader: S.done ? rows[0]?.partyId ?? '' : '', majority: '', rows, mayorsDone: S.done, townsDone: S.townsDone, districtsDone: S.districtsDone, flips: S.flips.length, countiesFinal: S.counties.filter((c) => c.final).length,
       capital: C ? { counted: r4(C.p), called: C.called, rows: C.c.map(([b, v]) => { note(b); return { partyId: b, share: r4(v / 1000) }; }), seats: (C.seats ?? []).map(([b, k]) => { note(b); return { partyId: b, seats: k }; }) } : null });
   }
   const F = N.view(1), cap = st.capital, capRace = F.capital?.c ?? [];
-  const counties: CountyResult[] = COUNTIES.filter((c) => c.m !== '01').map((c) => ({ id: c.m, name: c.n, size: (st.counties[c.m] ?? []).reduce((a, x) => a + x[1], 0), seats: (st.counties[c.m] ?? []).map(([b, k]) => { note(b); return { partyId: b, seats: k }; }) }));
+  const counties: CountyResult[] = COUNTIES.filter((c) => c.m !== '01').map((c) => ({ id: c.m, name: c.n, size: (st.counties[c.m] ?? []).reduce((a, x) => a + x[1], 0), seats: (st.counties[c.m] ?? []).map(([b, k]) => { note(b); return { partyId: b, seats: k }; }), finalAt: finalAt[c.m] ?? r2(count), tied: (st.counties[c.m]?.[1]?.[1] ?? -1) === (st.counties[c.m]?.[0]?.[1] ?? 0) }));
   const towns: SeatInfo[] = N.mixed.map((i) => { const r = ROWS[i], [lon, lat] = center(i), pb = N.prev(i); note(pb); return { id: seatId(i), name: fullName(r), region: r.m === '01' ? 'Budapest' : COUNTY_OF.get(r.m)?.n ?? '', town: r.n, lon: r4(lon), lat: r4(lat), previous: pb }; });
   const result = rowsOf(F.mayors, old?.mayors, oldAll), prevRows = old ? rowsOf(old.mayors) : [];
   const parties: PartyInfo[] = [...ids].sort().map((b) => ({ id: b, name: blocName(n, b), short: blocName(n, b), color: blocColor(n, b) }));

@@ -137,6 +137,32 @@ export interface LocalState {
   capital: { bloc: string; name: string; share: number; since: number; seats: [string, number][] } | null;
   log: LocalSummary[];
   /** az utolsó, játékban tartott választás részletei a választási műsorhoz; régebbi mentésekben hiányzik */ last?: LocalLast;
+  /** helyi gazdálkodás (src/local/gov.ts): kulcs a település sorszáma, a főváros kulcsa 'bp'; régebbi mentésekben hiányzik, a következő hónapban létrejön */ gov?: Record<string, TownGov>;
+}
+/**
+ * Egy település gazdálkodása a játékban. Szimulációs állapot, nem hivatalos adat.
+ * tax: iparűzési adó kulcsa százalékban (0–2); res: lakossági helyi adók szintje (0–1); spend: a hét kiadási terület aránya (összeg 1);
+ * q: hat állapotmutató (0–1): üzemeltetés, infrastruktúra, tömegközlekedés, közterületek, kultúra, közszolgáltatások; biz: a helyi gazdaság ereje (1 = kiinduló szint);
+ * debt: adósság az éves költségvetés arányában; sat: a lakosság elégedettsége (0–100); rel: viszony a kormánnyal (−1…1).
+ */
+export interface TownGov {
+  tax: number; res: number; spend: number[]; q: number[]; biz: number; debt: number; sat: number; rel: number;
+  /** futó beruházások (hátralévő hónapok, finanszírozás) és az elkészültek (átadás éve); elutasított kérelem után a várakozás vége (nap) */
+  proj: { id: string; left: number; fin: 'grant' | 'loan' | 'own' }[]; done: Record<string, number>; wait: Record<string, number>;
+  /** az elégedettség évenként; a település eseménynaplója */ hist: number[]; log: { day: number; text: string }[];
+  /** a polgármester pártjának helyi támogatottságára gyakorolt, mostani hatás (visszavonható eltolás) és a párt */ push: number; pushTo?: string;
+  /** a játékos vezeti a települést: a hivatal nem dönt helyette */ you?: boolean;
+  /** egyeztetésből származó, lassan elmúló javulás a kormánnyal való viszonyban; az idei állami forrás csökkentése (arány) */ relBoost?: number; cut?: number;
+}
+/**
+ * A játékos helyi pályája. town: a település sorszáma; bloc: a jelölő párt azonosítója vagy 'FUGG' (független);
+ * office: betöltött helyi tisztség; run: mire jelentkezett a következő választáson; ward: az egyéni választókerület sorszáma;
+ * known: helyi ismertség (0–1); chapter: a helyi szervezet ereje (0–1); county: vármegyei közgyűlési tag.
+ */
+export interface LocalCareer {
+  town: number; bloc: string; office: '' | 'councillor' | 'mayor' | 'capital'; since: number; run: '' | 'councillor' | 'mayor' | 'capital'; ward: number; known: number; chapter: number; terms: number;
+  county?: boolean; countyList?: boolean;
+  /** döntésre váró helyi ügy */ pending?: { kind: string; day: number; due: number };
 }
 /** Egy szimulált önkormányzati választás részletei. A jelöltek [tömb, szavazatarány ezrelékben], a győztes elöl. */
 export interface LocalLast {
@@ -145,6 +171,7 @@ export interface LocalLast {
   /** a hivatalban lévő polgármester helye a jelöltek sorában (0 = újraválasztották); hiányzik, ha nem indult vagy nem került az első háromba */ inc: Record<number, number>;
   /** a vármegyei listák */ lists: Record<string, [string, number][]>;
   /** a főpolgármester-választás és a fővárosi lista; inc: a hivatalban lévő főpolgármester helye a sorban, -1 = nem indult */ capital: { prev: string; inc: number; race: [string, number][]; list: [string, number][] } | null;
+  /** a játékos eredménye, ha helyi pályán indult: tisztség, győzött-e, szavazatarány (ezrelék), helyezés */ you?: { office: string; won: boolean; share: number; place: number; via?: 'ward' | 'list'; county?: boolean; note?: string; /** a polgármesterjelölt eredménye a saját választókerületében */ alt?: { won: boolean; share: number; place: number; via?: 'ward' | 'list' } };
 }
 
 export interface LocalSummary {
@@ -187,7 +214,7 @@ export interface Nation {
 export interface Formation { day: number; round: number; formateur: PartyId; deadline: number; offers: Record<PartyId, CoalitionOffer>; partners: PartyId[]; done: boolean; log: string[] }
 export interface CoalitionOffer { party: PartyId; posts: string[]; policies: { policy: string; target: number }[]; accepted: boolean | null; reason?: string; asks: { posts: string[]; policies: { policy: string; target: number }[] } }
 
-export interface Player { actor: ActorId; party: PartyId | null; capital: number; influence: number; actions: number; delegate: Record<string, boolean>; log: { day: number; text: string }[]; inbox: number; founded?: boolean }
+export interface Player { actor: ActorId; party: PartyId | null; capital: number; influence: number; actions: number; delegate: Record<string, boolean>; log: { day: number; text: string }[]; inbox: number; founded?: boolean; /** helyi politikai pálya (Magyarország) */ local?: LocalCareer }
 export interface WorldEvent { day: number; title: string; body: string; country?: CountryId; w: number; topic: NewsTopic }
 
 export interface World {

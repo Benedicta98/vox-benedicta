@@ -13,6 +13,8 @@ import { ymd } from '../core/calendar.ts';
 import { makeName, poolOf } from '../actors/names.ts';
 import { BLOC_COLOR, BLOC_HU, COUNTIES, DOCS, MAZ, ROWS, capitalConfirmed, confirmed, docAt, docOf, holderAt, isMixed, samePerson, type Doc, type DocRow, type Settlement } from './data.ts';
 import { capitalCompSeats, capitalListSeats, capitalRule, compSeats, countyListSeats } from './rules.ts';
+import { incumbentFactor } from './gov.ts';
+import { applyResult, ownShare, personalFactor, playerRun, type PlayerResult } from './career.ts';
 
 const LOCALS = new Set(['FUGG', 'CIV', '']);
 export const isLocalBloc = (b: string): boolean => LOCALS.has(b);
@@ -138,6 +140,8 @@ export function runLocal(w: World, r: Rng, listCons: Record<PartyId, number>[], 
   const newName = (i: number): void => { st.names[i] = makeName(r, pool, r.bool(0.24) ? 1 : 0); st.since[i] = year; if (st.real) delete st.real[i]; };
   const cityVotes = ids.map(() => 0), cityFrag = ids.map(() => 0), cityMayors: string[] = [], countyVotes: Record<string, number[]> = {}; let flips = 0;
   const last: LocalLast = { prev: {}, race: {}, inc: {}, lists: {}, capital: null };
+  // a helyi pályán lévő játékos jelöltként indulhat: pártjelöltként a párt jelöltjének helyén, függetlenként külön jelöltként
+  const you = playerRun(w, ids); let mine: PlayerResult | null = null, countyWon = false;
   /** a legtöbb szavazatot kapott k jelölt, a győztes elöl; pos: a hivatalban lévő jelölt helye ebben a sorban (-1 = nincs benne) */
   const order = (c: Cand[], votes: number[], win: number, k: number): { l: [string, number][]; pos: number } => { const sum = votes.reduce((a, q) => a + q, 0) || 1, o = votes.map((q, j) => ({ j, x: Math.round((1000 * q) / sum) })).filter((x) => x.j !== win).sort((a, b) => b.x - a.x).slice(0, k - 1), q = o.findIndex((x) => c[x.j].inc); return { l: [[c[win].b, Math.round((1000 * votes[win]) / sum)], ...o.map((x) => [c[x.j].b, x.x] as [string, number])], pos: c[win].inc ? 0 : q >= 0 ? q + 1 : -1 }; };
   ROWS.forEach((row, i) => {
@@ -168,15 +172,25 @@ export function runLocal(w: World, r: Rng, listCons: Record<PartyId, number>[], 
       l1 = clamp(l1 * k1, 0, 0.8); l2 = clamp(l2 * (1 - pinc) * dexp(r.n(0, 0.2)), 0, 0.9 - l1 - pinc);
       const sj = localShares(S, i, base[row.o] ?? base[0], fi, d), c: Cand[] = sj.map((q, k) => ({ b: ids[k], v: q * (1 - l1 - l2 - pinc) * vj * (k === hp ? 1.12 : 1), camp: camp[k] }));
       if (l1 > 0) c.push({ b: b1, v: l1 * vj, camp: 2 }); if (l2 > 0) c.push({ b: b2, v: l2 * vj, camp: 2 }); if (own) c.push({ b: h, v: pinc * vj, camp: 2 });
+      let meW = -1; if (you && you.town === i && (you.office === 'councillor' || (you.office === 'mayor' && !you.mayorNow)) && you.ward === j) { /* a polgármesterjelölt a választókerületében is indul */ if (you.k >= 0) { c[you.k].v *= personalFactor(you); meW = you.k; } else { const tot = c.reduce((a, x) => a + x.v, 0); c.push({ b: 'FUGG', v: ownShare(you) * tot, camp: 2 }); meW = c.length - 1; } }
       const res = contest(r, c, 0.4, 0.1), b = c[res.win].b; wards[j] = b; add(seat, b); res.votes.forEach((q, k) => { if (k !== res.win && c[k].b !== 'FUGG') add(frag, c[k].b, q); });
+      if (meW >= 0) { const sum = res.votes.reduce((a, q) => a + q, 0) || 1; mine = { office: 'councillor', won: res.win === meW, share: Math.round((1000 * res.votes[meW]) / sum), place: 1 + res.votes.filter((q) => q > res.votes[meW]).length, via: 'ward' }; }
     });
     const lists = Object.entries(frag).map(([id, v]) => ({ id, votes: Math.round(v) })).filter((l) => l.votes > 0).sort((a, b) => b.votes - a.votes || (a.id < b.id ? -1 : 1)), cs = compSeats(lists, own ? dr!.s[2] : row.s[2]); cs.seats.forEach((k, q) => { if (k) add(seat, lists[q].id, k); });
+    if (you && you.town === i && you.k >= 0 && you.chapter >= 0.4) { const mw = mine as PlayerResult | null; if (mw && mw.office === 'councillor' && !mw.won) { const q = lists.findIndex((l) => l.id === ids[you.k]); if (q >= 0 && cs.seats[q] > 0) { mw.won = true; mw.via = 'list'; } } }
     st.wards[i] = wards; st.council[i] = merge(Object.entries(seat));
     // polgármester: pártjelöltek, a hivatalban lévő helyi vagy személyes jelölt, illetve egy új helyi jelölt
-    const runs = !!inc && !leaves(r, terms), self = inc !== '' && ip < 0, fatigue = 0.04 * Math.max(0, terms - 2), was = clamp((st.share[i] || 400) / 1000, 0.25, 0.65);
-    const loc = self ? (runs ? was * (isLocalBloc(inc) || inc === 'CIV' ? 0.8 : 0.62) * (1.12 - fatigue) : inc === 'CIV' ? was * 0.5 : S.loc[i] * 0.5) : S.loc[i] * 0.5;
-    const c: Cand[] = s.map((q, k) => ({ b: ids[k], v: q * (1 - loc) * (k === ip && runs ? 1.2 - fatigue : 1), camp: camp[k], inc: k === ip && runs })); if (loc > 0) c.push({ b: self && (runs || inc === 'CIV') ? inc : locLabel, v: loc, camp: 2, inc: self && runs });
+    const meHere = !!you && you.town === i && you.mayorNow, left = !!inc && leaves(r, terms), runs = !!inc && (meHere ? you!.office === 'mayor' : !left), self = inc !== '' && ip < 0, fatigue = 0.04 * Math.max(0, terms - 2), was = clamp((st.share[i] || 400) / 1000, 0.25, 0.65), rec = incumbentFactor(st, i);
+    const loc = self ? (runs ? Math.min(0.9, was * (isLocalBloc(inc) || inc === 'CIV' ? 0.8 : 0.62) * (1.12 - fatigue) * rec) : inc === 'CIV' ? was * 0.5 : S.loc[i] * 0.5) : S.loc[i] * 0.5;
+    const c: Cand[] = s.map((q, k) => ({ b: ids[k], v: q * (1 - loc) * (k === ip && runs ? (1.2 - fatigue) * rec : 1), camp: camp[k], inc: k === ip && runs })); if (loc > 0) c.push({ b: self && (runs || inc === 'CIV') ? inc : locLabel, v: loc, camp: 2, inc: self && runs });
+    let meM = -1; const alt: PlayerResult | null = mine;
+    if (you && you.town === i && you.office === 'mayor') {
+      if (you.mayorNow) { meM = c.findIndex((x) => x.inc); if (meM >= 0) c[meM].v *= 0.9 + 0.3 * you.known; }
+      else if (you.k >= 0) { if (c[you.k].inc && you.chapter < 0.5) mine = { office: 'mayor', won: false, share: 0, place: 0, alt: alt ?? undefined, note: 'A párt a hivatalban lévő polgármestert indította, ezért nem lettél polgármesterjelölt. Erősebb helyi szervezettel megszerezheted a jelölést.' }; else { c[you.k].inc = false; c[you.k].v = s[you.k] * (1 - loc) * personalFactor(you); meM = you.k; } }
+      else { const tot = c.reduce((a, x) => a + x.v, 0); c.push({ b: 'FUGG', v: ownShare(you) * tot, camp: 2 }); meM = c.length - 1; }
+    }
     const m = contest(r, c, 0.6, 0.11), sum = m.votes.reduce((a, q) => a + q, 0) || 1; st.mayor[i] = c[m.win].b; if (!c[m.win].inc) newName(i); st.share[i] = Math.round((1000 * m.votes[m.win]) / sum);
+    if (meM >= 0) { const won = m.win === meM; mine = { office: 'mayor', won, share: Math.round((1000 * m.votes[meM]) / sum), place: 1 + m.votes.filter((q) => q > m.votes[meM]).length, alt: alt ?? undefined }; if (won) { st.names[i] = you!.name; if (st.real) delete st.real[i]; } }
     { const o = order(c, m.votes, m.win, 3); last.prev[i] = inc; last.race[i] = o.l; if (o.pos >= 0) last.inc[i] = o.pos; }
     if (row.m === '01') { cityMayors.push(st.mayor[i]); m.votes.forEach((q, k) => { if (k !== m.win && k < ids.length) cityFrag[k] += (q / sum) * valid; }); }
   });
@@ -185,15 +199,24 @@ export function runLocal(w: World, r: Rng, listCons: Record<PartyId, number>[], 
   const lead: Record<string, PartyId> = {}, top = (l: [string, number][]): PartyId | undefined => l.find((x) => ids.includes(x[0]))?.[0];
   for (const c of COUNTIES) if (c.m !== '01') { const v = countyVotes[c.m] ?? ids.map(() => 0), res = countyListSeats(v.map((x) => ({ votes: Math.round(x) })), D.counties[c.m]?.s ?? c.s); st.counties[c.m] = merge(ids.map((id, k) => [id, res.seats[k]])); const t = top(st.counties[c.m]); if (t) lead['HU-' + MAZ[c.m]] = t; const sv = v.reduce((a, x) => a + x, 0) || 1; last.lists[c.m] = merge(ids.map((id, k) => [id, Math.round((1000 * v[k]) / sv)])); }
   // főváros: főpolgármester és közgyűlés a napon hatályos szabály szerint
-  { const cap = st.capital, ip = cap ? cur(cap.bloc) : -1, cv = cityVotes.reduce((a, x) => a + x, 0) || 1, sh = cityVotes.map((x) => x / cv), terms = cap ? Math.max(0, Math.floor((year - cap.since) / 5)) : 0, runs = !!cap && !leaves(r, terms), own = !!cap && ip < 0, fatigue = 0.04 * Math.max(0, terms - 2), was = cap ? clamp(cap.share / 1000, 0.25, 0.6) : 0;
-    const loc = own && runs ? was * (isLocalBloc(cap!.bloc) || cap!.bloc === 'CIV' ? 0.8 : 0.62) * (1.12 - fatigue) : 0.03, c: Cand[] = sh.map((q, k) => ({ b: ids[k], v: q * (1 - loc) * (k === ip && runs ? 1.18 - fatigue : 1), camp: camp[k], inc: k === ip && runs })); c.push({ b: own && runs ? cap!.bloc : 'FUGG', v: loc, camp: 2, inc: own && runs });
+  { const cap = st.capital, ip = cap ? cur(cap.bloc) : -1, cv = cityVotes.reduce((a, x) => a + x, 0) || 1, sh = cityVotes.map((x) => x / cv), terms = cap ? Math.max(0, Math.floor((year - cap.since) / 5)) : 0, left = !!cap && leaves(r, terms), runs = !!cap && (you?.capitalNow ? you.office === 'capital' : !left), own = !!cap && ip < 0, fatigue = 0.04 * Math.max(0, terms - 2), was = cap ? clamp(cap.share / 1000, 0.25, 0.6) : 0;
+    const rec = incumbentFactor(st, -1), loc = own && runs ? Math.min(0.9, was * (isLocalBloc(cap!.bloc) || cap!.bloc === 'CIV' ? 0.8 : 0.62) * (1.12 - fatigue) * rec) : 0.03, c: Cand[] = sh.map((q, k) => ({ b: ids[k], v: q * (1 - loc) * (k === ip && runs ? (1.18 - fatigue) * rec : 1), camp: camp[k], inc: k === ip && runs })); c.push({ b: own && runs ? cap!.bloc : 'FUGG', v: loc, camp: 2, inc: own && runs });
+    let meC = -1;
+    if (you && you.office === 'capital') {
+      if (you.capitalNow) { meC = c.findIndex((x) => x.inc); if (meC >= 0) c[meC].v *= 0.9 + 0.3 * you.known; }
+      else if (you.k >= 0) { if (c[you.k].inc && you.chapter < 0.5) mine = { office: 'capital', won: false, share: 0, place: 0, note: 'A párt a hivatalban lévő főpolgármestert indította, ezért nem lettél jelölt.' }; else { c[you.k].inc = false; c[you.k].v = sh[you.k] * (1 - loc) * personalFactor(you); meC = you.k; } }
+      else { const tot = c.reduce((a, x) => a + x.v, 0); c.push({ b: 'FUGG', v: 0.6 * ownShare(you) * tot, camp: 2 }); meC = c.length - 1; }
+    }
     const m = contest(r, c, 0.6, 0.08), sum = m.votes.reduce((a, q) => a + q, 0) || 1, same = !!c[m.win].inc; let seats: [string, number][];
+    if (meC >= 0) mine = { office: 'capital', won: m.win === meC, share: Math.round((1000 * m.votes[meC]) / sum), place: 1 + m.votes.filter((q) => q > m.votes[meC]).length };
     if (capitalRule(w.day) === 'list') { const res = capitalListSeats(cityVotes.map((x) => ({ votes: Math.round(x) }))); seats = merge(ids.map((id, k) => [id, res.seats[k]])); }
     else { const win: Record<string, number> = {}; for (const b of cityMayors) add(win, b); m.votes.forEach((q, k) => { if (k !== m.win && k < ids.length) cityFrag[k] += (q / sum) * cv; }); const res = capitalCompSeats(cityFrag.map((x) => ({ votes: Math.round(x) }))); res.seats.forEach((k, q) => { if (k) add(win, ids[q], k); }); seats = merge(Object.entries(win)); }
     const o = order(c, m.votes, m.win, 4); last.capital = { prev: cap?.bloc ?? '', inc: o.pos, race: o.l, list: merge(ids.map((id, k) => [id, Math.round(1000 * sh[k])])) };
-    st.capital = { bloc: c[m.win].b, name: same ? cap!.name : makeName(r, pool, r.bool(0.3) ? 1 : 0), share: Math.round((1000 * m.votes[m.win]) / sum), since: same ? cap!.since : year, seats }; st.counties['01'] = seats; const t = top(seats); if (t) lead['HU-BU'] = t;
+    st.capital = { bloc: c[m.win].b, name: same ? cap!.name : makeName(r, pool, r.bool(0.3) ? 1 : 0), share: Math.round((1000 * m.votes[m.win]) / sum), since: same ? cap!.since : year, seats }; if (meC >= 0 && m.win === meC) st.capital.name = you!.name; st.counties['01'] = seats; const t = top(seats); if (t) lead['HU-BU'] = t;
   }
+  if (you) { if (you.countyList && you.k >= 0) { const sc = (st.counties[ROWS[you.town].m] ?? []).find((x) => x[0] === ids[you.k])?.[1] ?? 0; countyWon = sc >= (you.chapter >= 0.6 ? 1 : 3); } const res: PlayerResult = mine ?? { office: you.office, won: false, share: 0, place: 0 }; res.county = countyWon; last.you = res; }
   st.last = last;
+  if (you && last.you) applyResult(w, you, last.you as PlayerResult);
   st.kind = 'sim'; st.day = w.day; const summary = summarize(st, turnout, flips); st.log.push(summary); if (st.log.length > 12) st.log.shift();
   return { summary, lead };
 }

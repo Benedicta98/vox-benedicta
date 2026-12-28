@@ -27,7 +27,7 @@ egysége megegyezik az országgyűlési választási műsoréval (`show_night.js
 | `frames[]` | pillanatkép másodpercenként: `counted`, `rows` (megválasztott polgármesterek jelölő szerint: `seats` = darab, `share` = az eldőlt székek aránya), `mayorsDone`, `townsDone`, `districtsDone`, `flips`, `countiesFinal`, `capital` (a főpolgármester-választás részeredménye és a közgyűlés becsült helyei) |
 | `calls[]` | a nagyobb települések eldőlt polgármester-választásai: időpont, település, jelölő, különbség, `flip` (más tömb nyert), `kept` (maradt a polgármester), `shown` (a képernyőre írható név) |
 | `cues[]` | megszólalások: szöveg, beszélő, ajánlott kamera, képernyő (`screen`), cím, alcím, kártyák; `counted` = a feldolgozottság a megszólalás pillanatában |
-| `capital`, `counties` | a főváros és a tizenkilenc vármegyei közgyűlés végeredménye |
+| `capital`, `counties` | a főváros és a tizenkilenc vármegyei közgyűlés végeredménye; a vármegyéknél `finalAt` az az időpont (mp), amelytől a közgyűlés összetétele végleges (a térkép ettől kezdve színezhető), `tied` pedig azt jelzi, hogy az élen holtverseny van (az első két lista ugyanannyi helyet szerzett: ilyenkor a vármegye egyik lista színét sem kapja) |
 | `previous` | az előző választás: ha az is a játékban zajlott, a megoszlással; különben csak a hivatalos részvétel |
 
 ## Amit a kiadás garantál (tesztek: `tests/unrealshow.test.ts`)

@@ -83,3 +83,18 @@ test('valós személyt a műsor csak akkor nevez meg hivatalban maradóként, ha
 test('névelő a betűszavak előtt: az MSZP, az LMP, de a NATO, a Fidesz', () => {
   assert.deepEqual(['MSZP–P', 'LMP', 'MKKP', 'MTA', 'SZDSZ', 'NATO', 'MÁV', 'Fidesz–KDNP', 'DK', 'Tisza', 'Ellenzéki összefogás'].map(the), ['az', 'az', 'az', 'az', 'az', 'a', 'a', 'a', 'a', 'a', 'az']);
 });
+
+test('műsor: a vármegyei holtverseny nem számít egyik lista javára, és a végeredmény csak a számlálás végén hangzik el', () => {
+  let maps = 0, ties = 0;
+  for (const [sc, seed, day] of [['hu-2026-12', 'ejszaka', '2029-06-11'], ['hu-2026-12', 'holtverseny', '2029-06-11'], ['hu-2018-05', 'ejszaka', '2019-10-14']] as const) {
+    const { w, e } = sc === 'hu-2026-12' && seed === 'ejszaka' ? G : game(sc, seed, day), D = new LocalDesk(w, e), L = air(D);
+    const fin = L.find((x) => x.l.text.startsWith('Megvan a végeredmény')); assert.ok(fin, 'a végeredmény elhangzik'); assert.ok(D.N.view(fin!.t).counted >= 0.9995, `a végeredmény bemondásakor a feldolgozottság ${pct(D.N.view(fin!.t).counted, 2)}`);
+    for (const { t, l } of L) { const g = l.g as Gfx; if (g.k !== 'map' || !g.title.startsWith('Vármegyei közgyűlések')) continue; maps++;
+      const S = D.N.view(t), done = S.counties.filter((c) => c.final && c.seats[0]), tied = done.filter((c) => c.seats[1] && c.seats[1][1] === c.seats[0][1]), lead: Record<string, number> = {}; for (const c of done) if (!tied.includes(c)) lead[c.seats[0][0]] = (lead[c.seats[0][0]] ?? 0) + 1; ties += tied.length;
+      assert.equal(g.legend!.reduce((a, x) => a + (x[2] ?? 0), 0), done.length, 'a jelmagyarázat minden végleges vármegyét egyszer számol'); const tl = g.legend!.find((x) => x[0].startsWith('Holtverseny')); assert.equal(tl?.[2] ?? 0, tied.length);
+      for (const [b, k] of Object.entries(lead)) { assert.ok(g.legend!.some((x) => x[0] === `${blocName(w.nation, b)} · ${k}`), `${b}: ${k}`); assert.ok(l.text.includes(`${k} vármegyében`), l.text); }
+      assert.equal(l.text.includes('holtverseny'), tied.length > 0, l.text); if (tied.length) assert.ok(l.text.includes(`${tied.length} vármegyében holtverseny`) || l.text.toLowerCase().startsWith(num(tied.length)), l.text);
+    }
+  }
+  assert.ok(maps >= 3, `vármegyetérkép ${maps} alkalommal`); assert.ok(ties >= 0);
+});

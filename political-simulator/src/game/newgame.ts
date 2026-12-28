@@ -2,6 +2,8 @@
 import { applyMembership } from '../world/membership.ts';
 import type { Mode, World } from '../world/types.ts';
 import { initLocal } from '../local/sim.ts';
+import { ensureGov } from '../local/gov.ts';
+import { createLocalPlayer, type LocalSpec } from '../local/career.ts';
 import { leadersAt } from '../people/db.ts';
 import { Rng, seedState } from '../core/rng.ts';
 import { SCENARIOS } from '../institutions/modules/hungary.ts';
@@ -18,7 +20,7 @@ import { dlog } from '../core/dmath.ts';
 import { bestIssue, pledgesFor } from '../politics/campaign.ts';
 
 export interface Sandbox { startYear?: number; parties?: { id: string; support?: number; color?: string; name?: string; short?: string }[]; eco?: Partial<Record<'growth' | 'infl' | 'unemp' | 'debt' | 'deficit' | 'rate' | 'trust' | 'human' | 'health' | 'infra', number>>; policy?: Record<string, number>; electoral?: Partial<World['nation']['electoral']>; events?: number; drift?: number }
-export interface NewGame { seed: string; mode: Mode; scenario?: string; country: string; startDay?: number; character?: CharacterSpec; party?: PartySpec; sandbox?: Sandbox; events?: number }
+export interface NewGame { seed: string; mode: Mode; scenario?: string; country: string; startDay?: number; character?: CharacterSpec; party?: PartySpec; /** helyi pálya (Magyarország): a település sorszáma és a jelölő párt vagy 'FUGG' */ local?: LocalSpec; sandbox?: Sandbox; events?: number }
 export const FORMAT = 3;
 
 export function newGame(o: NewGame): World {
@@ -40,8 +42,8 @@ export function newGame(o: NewGame): World {
   for (const p of n.parties) if (!['EGYEB', 'NEMZ'].includes(p.id)) pledgesFor(w, p, r, n.government?.parties.includes(p.id) ? 4 : 3);
   // a vezetők kezdő népszerűsége ne mozdítsa el a dokumentált kiinduló arányokat
   for (const p of n.parties) { const d = partyPull(n, p.id) - pull.get(p.id)!; for (const x of n.cons) if (x.base[p.id] !== undefined) x.base[p.id] -= d; }
-  n.series.from = start; stepSociety(w, r, 0.001);
-  if (o.character && o.mode !== 'observer') createPlayer(w, o.character, o.party ?? {});
+  n.series.from = start; stepSociety(w, r, 0.001); ensureGov(w);
+  if (o.character && o.mode !== 'observer') { if (o.local && o.country === 'HUN') createLocalPlayer(w, o.character, o.local); else createPlayer(w, o.character, o.party ?? {}); }
   return w;
 }
 export function applySandbox(w: World, s: Sandbox): void {
