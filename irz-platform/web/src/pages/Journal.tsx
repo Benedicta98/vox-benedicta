@@ -3,7 +3,7 @@ import { get, newKey, query } from '../api';
 import { date, dayOf, useLocale, useT, when } from '../i18n';
 import { remembered, useSignal, useWorld, waiting, writeEntry } from '../store';
 import type { Entry, World } from '../types';
-import { EntryRow } from '../ui/entry';
+import { EntryRow, GoOn } from '../ui/entry';
 import { EntryForm, type Who } from '../ui/forms';
 import { Icon } from '../ui/Icon';
 import { Busy, Empty, say, Trouble, useAct, useLoad } from '../ui/kit';
@@ -15,7 +15,7 @@ export function Journal() {
   return (
     <main>
       <div className="pagehead"><h1 className="title">{t.journal.title}</h1><button className="btn main" onClick={() => setAdd(newKey())}><Icon name="plus" size={19} />{t.journal.add}</button></div>
-      {wait.length > 0 && <section className="card stack s" role="status" style={{ marginBottom: 22 }}><h2 className="small strong">{t.n.waiting(wait.length)}</h2>{wait.map(e => <p key={e.clientKey} className="small">{[world.works.find(w => w.id === e.workId)?.title, e.kind && t.kind[e.kind], e.minutes ? t.n.min(e.minutes) : null, e.note || e.discovery].filter(Boolean).join(' · ')}</p>)}</section>}
+      {wait.length > 0 && <section className="card stack s" role="status" style={{ marginBottom: 22 }}><h2 className="small strong">{t.n.waiting(wait.length)}</h2>{wait.map(e => <p key={e.clientKey} className="small">{[world.works.find(w => w.id === e.workId)?.title, e.kind && t.kind[e.kind], e.minutes ? t.n.min(e.minutes) : null, e.note || e.discovery].filter(Boolean).join(' · ')} <GoOn entry={e} /></p>)}</section>}
       <JournalList who="me" world={world} own round={round} />
       {add && <EntryForm world={world} entry={{ clientKey: add }} onClose={() => setAdd(null)} onSave={async e => { const r = await writeEntry(e); say(r === 'sent' ? t.bench.saved : t.bench.kept); again(n => n + 1); }} />}
     </main>

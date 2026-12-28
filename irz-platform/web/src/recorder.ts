@@ -28,15 +28,15 @@ export function useRecorder() {
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /**
- * Whole seconds that have passed while [on]. Always read off the wall clock and never added up tick by tick:
- * a page that is slow, in the background or asleep with the phone's screen loses nothing.
+ * Whole seconds that have passed while [on], counted on from [from]. Always read off the wall clock and never added up
+ * tick by tick: a page that is slow, in the background or asleep with the phone's screen loses nothing.
  */
-export function useStopwatch(on: boolean): number {
-  const [seconds, setSeconds] = useState(0), sum = useRef(0);
+export function useStopwatch(on: boolean, from = 0): number {
+  const [seconds, setSeconds] = useState(Math.floor(from)), sum = useRef(from);
   useEffect(() => {
     if (!on) return;
-    const from = Date.now(), before = sum.current;
-    const read = () => { sum.current = Math.max(sum.current, before + (Date.now() - from) / 1000); setSeconds(Math.floor(sum.current)); };
+    const since = Date.now(), before = sum.current;
+    const read = () => { sum.current = Math.max(sum.current, before + (Date.now() - since) / 1000); setSeconds(Math.floor(sum.current)); };
     const id = setInterval(read, 250);
     return () => { clearInterval(id); read(); };
   }, [on]);

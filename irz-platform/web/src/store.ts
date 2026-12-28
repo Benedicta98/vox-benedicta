@@ -1,7 +1,7 @@
 import { createStore, delMany, entries, get as load, set as save, setMany } from 'idb-keyval';
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { ApiError, get, put, whenSignedOut, whenWaking } from './api';
-import type { EntryIn, Pulse, Session, Today, World } from './types';
+import type { Entry, EntryIn, Pulse, Session, Today, World } from './types';
 
 /** A value the whole app can watch. */
 export class Signal<T> {
@@ -47,6 +47,7 @@ export async function refreshSession(): Promise<Session> {
 /** Signing out (or being signed out) takes everything about the person off this device. */
 export async function forget() {
   worlds.clear();
+  written.clear();
   await quiet(entries(cache).then(l => delMany(l.map(([k]) => k), cache)));
   await quiet(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('irz-files')).map(k => caches.delete(k)))));
 }
@@ -146,15 +147,35 @@ export function flush(): Promise<void> {
   return flushing;
 }
 
+/** What this device itself wrote last, by the entry's key. */
+const written = new Map<string, EntryIn>();
+
 /** Writes an entry on this device first, then to the server. Never fails for lack of a connection. */
 export async function writeEntry(entry: EntryIn): Promise<'sent' | 'kept'> {
   const user = session.value?.user?.id;
   if (!user) throw new ApiError(401, 'signed_out');
-  await setMany([[entry.clientKey, { user, entry: { at: Date.now(), ...entry }, since: Date.now() + Math.random() } satisfies Waiting]], outbox);
+  const full = { at: Date.now(), ...entry };
+  written.set(entry.clientKey, full);
+  await setMany([[entry.clientKey, { user, entry: full, since: Date.now() + Math.random() } satisfies Waiting]], outbox);
   await flushing;
   await flush();
   const left = await load(entry.clientKey, outbox);
   return left ? 'kept' : 'sent';
+}
+
+/**
+ * An entry as it stands now, for going on with it: what still waits here to be sent, else what the server knows.
+ * Without a connection this device's own last word counts for more than an answer remembered from earlier.
+ */
+export async function entryNow(key: string): Promise<EntryIn | null> {
+  await flushing;
+  const waits = (await mine()).find(([k]) => k === key)?.[1].entry;
+  if (waits) return waits;
+  let fresh = true;
+  try {
+    const list = await remembered('journal:me:0', get<Entry[]>('/world/me/journal').catch(e => { fresh = false; throw e; }));
+    return (fresh ? undefined : written.get(key)) ?? list.find(e => e.clientKey === key) ?? null;
+  } catch { return written.get(key) ?? null; }
 }
 
 /** Keeps the app fresh while it is looked at: on return, on reconnecting, and once a minute. */

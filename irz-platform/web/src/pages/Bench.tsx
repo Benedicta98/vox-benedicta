@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, fileUrl, get, newKey, post, query, upload } from '../api';
-import { useT } from '../i18n';
+import { dayOf, useT } from '../i18n';
 import { clock, useRecorder, useStopwatch } from '../recorder';
 import { back, go, usePlace } from '../route';
 import { Notation } from '../score/Notation';
 import { Pdf } from '../score/Pdf';
 import { Player } from '../score/player';
-import { session, useSignal, useWorld, writeEntry } from '../store';
+import { entryNow, session, useSignal, useWorld, writeEntry } from '../store';
 import type { Ear, EntryIn, Kind, Material, Perspective, Playable, Step, Work, World } from '../types';
 import { PERSPECTIVES } from '../types';
 import { Bars, keepPlace, pick, type Place, placeOf, placeText } from '../ui/Bars';
@@ -19,22 +19,30 @@ import { benchPath, stepName } from './Today';
 
 /** The place where the work is done: score, sound, clock, recorder and a few words afterwards. */
 export default function Bench({ workId }: { workId: number | null }) {
-  const q = usePlace().query, who: Who = Number(q.get('who')) || 'me', seen = useWorld(who), t = useT();
+  const q = usePlace().query, who: Who = Number(q.get('who')) || 'me', seen = useWorld(who), t = useT(), key = who === 'me' ? q.get('go') : null;
+  // An entry that is taken up again is read afresh: the list it was picked from may be older than what was written since.
+  const taken = useLoad(async () => ({ entry: key ? await entryNow(key) : null }), 'go:' + (key ?? ''));
   if (!seen.world) return seen.error ? <main><Trouble error={seen.error} again={seen.refresh} /></main> : <Busy />;
+  if (key && !taken.data && !taken.error) return <Busy />;
+  // Only on its own day does an entry go on; later the same work begins a new one, so that every day keeps its own minutes.
+  const entry = key ? taken.data?.entry ?? null : null, resumed = entry && dayOf(entry.at ?? 0) === dayOf(Date.now()) ? entry : null;
   const work = seen.world.works.find(w => w.id === workId) ?? null;
   if (workId && !work) return <main className="narrow"><div className="empty"><p>{t.err.not_found}</p><button className="btn" onClick={() => go('/')}>{t.g.back}</button></div></main>;
-  return <Desk key={q.get('step') ?? ''} who={who} world={seen.world} work={work} refresh={seen.refresh} />;
+  return <Desk key={(q.get('step') ?? '') + (resumed?.clientKey ?? '')} who={who} world={seen.world} work={work} resumed={resumed} refresh={seen.refresh} />;
 }
 
 const EARS: Kind[] = ['RECOGNISE'];
 const phone = () => matchMedia('(max-width: 899px)').matches;
 
-function Desk({ who, world, work, refresh }: { who: Who; world: World; work: Work | null; refresh: () => Promise<void> }) {
+function Desk({ who, world, work, resumed, refresh }: { who: Who; world: World; work: Work | null; resumed: EntryIn | null; refresh: () => Promise<void> }) {
   const t = useT(), q = usePlace().query, me = useSignal(session)!.user!, teacher = me.role === 'TEACHER', n = (k: string) => q.get(k) !== null ? Number(q.get(k)) : null;
-  const step = world.steps.find(s => s.id === n('step')) ?? null, thread = world.threads.find(x => x.id === step?.threadId);
-  const kind = (step?.kind ?? q.get('kind')) as Kind | null;
-  const [perspective, setPerspective] = useState<Perspective | null>((step?.perspective ?? q.get('p')) as Perspective | null);
-  const [place, setPlaceState] = useState<Place | null>(() => { const f = step ? step.startBar : n('from'), to = step ? step.endBar : n('to'); return f !== null ? { from: f, to: to ?? f } : step || !work ? null : placeOf(work.id); });
+  const step = world.steps.find(s => s.id === (resumed ? resumed.stepId ?? null : n('step'))) ?? null, thread = world.threads.find(x => x.id === step?.threadId);
+  const kind = (step?.kind ?? (resumed ? resumed.kind ?? null : q.get('kind'))) as Kind | null;
+  const [perspective, setPerspective] = useState<Perspective | null>((resumed?.perspective ?? step?.perspective ?? q.get('p')) as Perspective | null);
+  const [place, setPlaceState] = useState<Place | null>(() => {
+    const f = resumed ? resumed.startBar ?? null : step ? step.startBar : n('from'), to = resumed ? resumed.endBar ?? null : step ? step.endBar : n('to');
+    return f !== null ? { from: f, to: to ?? f } : step || resumed || !work ? null : placeOf(work.id);
+  });
   const setPlace = (p: Place | null) => { setPlaceState(p); if (work) keepPlace(work.id, p); };
 
   // Which score lies on the desk: the one asked for, else that of the level, else the original.
@@ -68,7 +76,7 @@ function Desk({ who, world, work, refresh }: { who: Who; world: World; work: Wor
         <div className="foot"><div ref={setFoot} />{playable && work && <Sound key={playable.id} material={playable} work={work} place={place} onBar={setHere} />}</div>
       </div>
       <div className={'side' + (open ? '' : ' shut')} role="complementary" aria-label={step?.title ?? t.work.practise}>
-        {teacher ? <TeacherSide {...{ who, work, world, place, step, level: level?.name }} /> : <StudentSide {...{ world, work, step, thread: thread?.title, kind, perspective, setPerspective, place, setPlace, level: level?.name, open, setOpen, refresh, home }} />}
+        {teacher ? <TeacherSide {...{ who, work, world, place, step, level: level?.name }} /> : <StudentSide {...{ world, work, step, thread: thread?.title, kind, perspective, setPerspective, place, setPlace, level: level?.name, open, setOpen, refresh, home, resumed }} />}
       </div>
     </div>
   );
@@ -86,12 +94,15 @@ function References({ world, work }: { world: World; work: Work | null }) {
 
 // ---------------------------------------------------------------- the learner's side
 
-function StudentSide({ world, work, step, thread, kind, perspective, setPerspective, place, setPlace, level, open, setOpen, refresh, home }: {
+function StudentSide({ world, work, step, thread, kind, perspective, setPerspective, place, setPlace, level, open, setOpen, refresh, home, resumed: r }: {
   world: World; work: Work | null; step: Step | null; thread?: string; kind: Kind | null; perspective: Perspective | null; setPerspective: (p: Perspective) => void; place: Place | null; setPlace: (p: Place | null) => void; level?: string; open: boolean; setOpen: (o: boolean) => void; refresh: () => Promise<void>; home: string;
+  /** The entry that goes on here: its key, its minutes and its words, instead of a new one. */
+  resumed: EntryIn | null;
 }) {
-  const t = useT(), [key] = useState(newKey), [began] = useState(Date.now), [going, setGoing] = useState(true), [f, set] = useState({ feel: null as number | null, note: '', discovery: '', private: false }), [finish, setFinish] = useState(true);
-  const [quiz, setQuiz] = useState({ correct: 0, total: 0 }), [ended, setEnded] = useState<'sent' | 'kept' | null>(null), [busy, run] = useAct(), done = useRef(false);
-  const seconds = useStopwatch(going && !ended), minutes = Math.max(seconds > 20 ? 1 : 0, Math.round(seconds / 60));
+  const t = useT(), [key] = useState(() => r?.clientKey ?? newKey()), [began] = useState(() => r?.at ?? Date.now()), [going, setGoing] = useState(true), [finish, setFinish] = useState(true);
+  const [f, set] = useState({ feel: r?.feel ?? null, note: r?.note ?? '', discovery: r?.discovery ?? '', private: r?.private ?? false });
+  const [quiz, setQuiz] = useState({ correct: r?.correct ?? 0, total: r?.total ?? 0 }), [ended, setEnded] = useState<'sent' | 'kept' | null>(null), [busy, run] = useAct(), done = useRef(false);
+  const seconds = useStopwatch(going && !ended, (r?.minutes ?? 0) * 60), minutes = Math.max(seconds > 20 ? 1 : 0, Math.round(seconds / 60));
   const entry = (draft: boolean): EntryIn => ({ clientKey: key, workId: work?.id ?? null, stepId: step?.id ?? null, kind, perspective, at: began, minutes, startBar: place?.from ?? null, endBar: place?.to ?? null, ...f, correct: quiz.total ? quiz.correct : null, total: quiz.total || null, draft, finishStep: !draft && finish && !!step });
   // Whatever happens (a dead battery, a closed page), what was written stays, as a private draft.
   const latest = useRef(entry); latest.current = entry;
@@ -106,6 +117,7 @@ function StudentSide({ world, work, step, thread, kind, perspective, setPerspect
       <h2 className="head">{ended === 'sent' ? t.bench.saved : t.bench.kept}</h2>
       {next && work ? <div className={'stack s ' + next.perspective}><span className="tag"><Icon name={next.perspective} size={17} />{t.bench.nextStep}</span><strong>{stepName(t, next)}</strong><button className="btn main" onClick={() => go(benchPath(work.id, { stepId: next.id }), true)}>{t.g.next}</button></div> : null}
       <button className={'btn' + (next ? '' : ' main')} onClick={() => go(home, true)}>{t.bench.enough}</button>
+      <button className="btn plain" onClick={() => { done.current = false; setEnded(null); }}>{t.bench.goOn}</button>
     </div>
   );
   const name = step ? stepName(t, step) : kind ? t.kind[kind] : work ? t.work.practise : t.bench.free, how = step?.body || (kind ? t.kindHow[kind] : '');

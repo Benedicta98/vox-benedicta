@@ -1,13 +1,20 @@
 import { useState } from 'react';
-import { del } from '../api';
-import { moment, useLocale, useT } from '../i18n';
-import { A } from '../route';
+import { del, query } from '../api';
+import { dayOf, moment, useLocale, useT } from '../i18n';
+import { A, go } from '../route';
 import { refreshWorld, writeEntry } from '../store';
-import type { Entry, World } from '../types';
+import type { Entry, EntryIn, World } from '../types';
 import { placeText } from './Bars';
 import { EntryForm } from './forms';
 import { Icon } from './Icon';
 import { Sure } from './kit';
+
+/** Back to the desk with what an entry was about. On its own day the entry itself goes on; later a new one begins with the same work. */
+export function GoOn({ entry: e }: { entry: EntryIn }) {
+  const t = useT(), same = dayOf(e.at ?? 0) === dayOf(Date.now());
+  const path = (e.workId ? `/munka/${e.workId}` : '/munka') + query({ go: same ? e.clientKey : null, step: e.stepId, kind: e.kind, p: e.perspective, from: e.startBar, to: e.endBar });
+  return <button className="linkish small" style={{ justifySelf: 'start' }} onClick={() => go(path)}>{same ? t.journal.goOn : t.journal.goOnToday}</button>;
+}
 
 /** One thing that happened. The learner can rewrite it; a teacher can answer it. */
 export function EntryRow({ entry: e, world, own, workBase, onChange, onAnswer, hideWork, timeOnly }: { timeOnly?: boolean; entry: Entry; world: World | null; own: boolean; workBase: string; onChange?: () => void; onAnswer?: () => void; hideWork?: boolean }) {
@@ -23,6 +30,7 @@ export function EntryRow({ entry: e, world, own, workBase, onChange, onAnswer, h
         {e.total ? <div className="small">{t.journal.result}: <strong className="num">{t.bench.earResult(e.correct ?? 0, e.total)}</strong></div> : null}
         {e.note && <p className="prose">{e.note}</p>}
         {e.discovery && <p className="prose"><span className="soft">{t.bench.discovery} </span>{e.discovery}</p>}
+        {own && world && <GoOn entry={e} />}
         {onAnswer && <button className="linkish small" style={{ justifySelf: 'start' }} onClick={onAnswer}>{t.talk.reply}</button>}
       </div>
       {own && world && <><button className="ib" aria-label={t.g.edit} onClick={() => setEdit(true)}><Icon name="edit" size={19} /></button><button className="ib" aria-label={t.g.remove} onClick={() => setGone(true)}><Icon name="trash" size={19} /></button></>}
