@@ -127,3 +127,59 @@ export function passes(yes: number, no: number, abstain: number, seats: number, 
   const quorate = present > seats * quorum - 1e-9;
   return { ok: quorate && yes >= needed, needed, quorate };
 }
+
+/**
+ * A 2011 előtti magyar választási rendszer listás ága (1989. évi XXXIV. törvény 8–9. §, 4. számú melléklet; a 2002-ben hatályos szöveg alapján).
+ * Területi listák: az egy mandátumhoz szükséges szavazatszám az összes érvényes szavazat osztva (mandátumok + 1)-gyel; az egész hányados a mandátum,
+ * a maradék helyeket a töredékszavazatok csökkenő sorrendjében kapják a listák, de csak a kétharmados határ fölött; a be nem töltött hely az országos listára kerül.
+ * Aki a szükségesnél kevesebb szavazattal jut mandátumhoz, annak a hiányát az országos töredékszavazataiból le kell vonni [8. § (4)].
+ * Országos lista: 58 hely és a területi listákon be nem töltött helyek, a töredékszavazatok arányában, legnagyobb hányadosokkal (d'Hondt).
+ * A küszöb alatti listák nem kapnak mandátumot, és töredékszavazatuk sincs. Az egyéni ág (két forduló) eredményét a hívó adja át.
+ * Egyszerűsítés: a listakapcsolást nem kezeli; a közös lista egyetlen listaként szerepel, a `members` a listát állító pártok száma.
+ */
+export interface Hu89Input {
+  /** területi választókerületek: megszerezhető mandátum és a listákra leadott érvényes szavazatok */
+  counties: { id: string; seats: number; votes: Record<string, number> }[];
+  /** az egyéni választókerületekben keletkezett töredékszavazatok országos listánként */
+  smcFragments: Record<string, number>;
+  /** küszöb: önálló listánál ezt meg kell haladni; a két párt közös listájánál legalább `joint2`, három vagy több pártnál legalább `joint3` kell */
+  threshold: number; joint2?: number; joint3?: number;
+  /** a listát állító pártok száma (alapértelmezés: 1) */
+  members?: Record<string, number>;
+  /** az országos listán kiosztható mandátumok alapszáma (58) */
+  nationalSeats: number;
+  /** gyűjtősorok (pl. „egyéb pártok”): a szavazatuk beleszámít az összes érvényes szavazatba, de mandátumot nem kaphatnak */ barred?: string[];
+}
+export interface Hu89Result {
+  qualified: string[]; share: Record<string, number>;
+  regional: Record<string, number>; national: Record<string, number>;
+  /** területi választókerületenként a listák mandátumai */ byCounty: Record<string, Record<string, number>>;
+  /** az országos listára átkerült (területi listán be nem töltött) helyek száma */ moved: number; nationalSeats: number;
+  /** töredékszavazatok országos listánként: egyéni és területi rész */ fragments: Record<string, number>; regionalFragments: Record<string, number>;
+}
+export function hungarian89(inp: Hu89Input): Hu89Result {
+  const tot: Record<string, number> = {}; let all = 0;
+  for (const c of inp.counties) for (const [p, v] of Object.entries(c.votes)) { tot[p] = (tot[p] ?? 0) + v; all += v; }
+  const share = Object.fromEntries(Object.entries(tot).map(([p, v]) => [p, all ? v / all : 0]));
+  const passes = (p: string): boolean => { if (inp.barred?.includes(p)) return false; const m = inp.members?.[p] ?? 1, s = share[p] ?? 0; return m <= 1 ? s > inp.threshold : m === 2 ? s >= (inp.joint2 ?? 2 * inp.threshold) : s >= (inp.joint3 ?? 3 * inp.threshold); };
+  const qualified = Object.keys(tot).filter(passes).sort();
+  const regional: Record<string, number> = {}, regionalFragments: Record<string, number> = Object.fromEntries(qualified.map((p) => [p, 0])), byCounty: Record<string, Record<string, number>> = {}; let moved = 0;
+  for (const c of inp.counties) {
+    const valid = Object.values(c.votes).reduce((a, b) => a + b, 0), won: Record<string, number> = {}; byCounty[c.id] = won; if (!valid || !c.seats) { moved += c.seats; continue; }
+    const quota = valid / (c.seats + 1), limit = (quota * 2) / 3; let left = c.seats;
+    const rest: { p: string; r: number; v: number }[] = [];
+    for (const p of qualified) { const v = c.votes[p] ?? 0, k = Math.min(left, Math.floor(v / quota)); won[p] = k; left -= k; rest.push({ p, r: v - k * quota, v }); }
+    // a maradék helyek a töredékszavazatok csökkenő sorrendjében, a kétharmados határ fölött
+    rest.sort((a, b) => b.r - a.r || b.v - a.v || (a.p < b.p ? -1 : 1));
+    for (const x of rest) { if (!left || x.r <= limit) break; won[x.p]++; left--; x.r -= quota; }
+    moved += left;
+    for (const x of rest) { regionalFragments[x.p] += x.r; if (won[x.p]) regional[x.p] = (regional[x.p] ?? 0) + won[x.p]; }
+  }
+  const fragments: Record<string, number> = {};
+  for (const p of qualified) fragments[p] = Math.max(0, Math.round(regionalFragments[p] + (inp.smcFragments[p] ?? 0)));
+  // az egyéni ágról olyan országos lista is kaphat töredékszavazatot, amelynek a pártja átlépte a küszöböt (a hívó dönti el, mit ad át)
+  for (const [p, v] of Object.entries(inp.smcFragments)) if (!(p in fragments) && passes(p)) fragments[p] = Math.round(v);
+  const nationalSeats = inp.nationalSeats + moved, national: Record<string, number> = {};
+  for (const [p, k] of dhondt(Object.entries(fragments).map(([id, votes]) => ({ id, votes })), nationalSeats)) if (k) national[p] = k;
+  return { qualified, share, regional, national, byCounty, moved, nationalSeats, fragments, regionalFragments };
+}
