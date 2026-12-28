@@ -248,3 +248,17 @@ export interface Player { /** országos pálya helyi indulásból */ nat?: NatCa
 /** Megüresedett országgyűlési egyéni mandátum: időközi választással kell betölteni. */
 export interface SeatVacancy { cid: string; party: PartyId; name: string; day: number; why: string }
 export interface Nation { /** megüresedett egyéni mandátumok */ vacant?: SeatVacancy[] }
+// --- Önkormányzati élet: időközi választások, testületi szavazások, koalíció, éves költségvetés, kampány, kistelepülések (minden mező választható) ---
+/** Kitűzött időközi önkormányzati választás. key: a település kulcsa ('bp' = főváros); ward: az egyéni választókerület sorszáma (−1, ha nem kerületi). */
+export interface LocalBy { key: string; kind: 'mayor' | 'ward' | 'council'; ward: number; day: number; called: number; why: string; prev: string }
+/** Megtartott időközi választás eredménye: a győztes tömb, a (kitalált) megválasztott neve, a jelöltek aránya ezrelékben. Szimuláció. */
+export interface LocalByDone extends LocalBy { win: string; name: string; race: [string, number][]; you?: { won: boolean; share: number; place: number } }
+/** Testületi szavazás: tömbönként [tömb, igen, összes]; a polgármester szavazata az igenek között van. */
+export interface CouncilVote { day: number; what: string; title: string; yes: number; no: number; ok: boolean; by: [string, number, number][] }
+/** Egy település testületi élete: koalíciós partnerek (ár: a partner kiemelt területének alsó határa a kiadásokban), szavazások, az idei költségvetés állapota. */
+export interface TownLife { /** a: a terület sorszáma, f: az alsó határ a kiadások arányában */ coal?: Record<string, { a: number; f: number }>; broke?: Record<string, number>; forced?: { a: number; f: number }; votes?: CouncilVote[]; fy?: { year: number; ok: boolean; tries: number; day: number; push?: number }; vacant?: number }
+export interface TownGov { life?: TownLife }
+/** Helyi kampány: pénz (ezer Ft, modell), üzenet (terület sorszáma), személyes és médiajelenlét, vita eredménye (−1…1). */
+export interface LocalCamp { year: number; fund: number; msg: number; door: number; media: number; debate?: number }
+export interface LocalCareer { via?: 'ward' | 'list'; byRun?: { kind: 'mayor' | 'ward'; day: number; reg?: boolean }; camp?: LocalCamp }
+export interface LocalState { by?: LocalBy[]; byDone?: LocalByDone[]; rivals?: { town: number; year: number; c: Record<string, LocalCamp> } }
