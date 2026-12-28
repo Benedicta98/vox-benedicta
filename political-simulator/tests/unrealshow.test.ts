@@ -65,3 +65,21 @@ test('Unreal-kiadás: a vármegyék véglegessé válásának időpontja és a h
   // a vármegyetérkép mondata ugyanannyi holtversenyt említ, amennyi abban a pillanatban az adatok szerint fennáll
   for (const c of S.cues.filter((q) => q.screen === 'map' && (q.title ?? '').startsWith('Vármegyei közgyűlések'))) { const done = S.counties.filter((q) => q.finalAt <= c.t), tied = done.filter((q) => q.tied).length; assert.equal(c.text.includes('holtverseny'), tied > 0, c.text); if (tied) assert.ok(c.text.includes(`${tied} vármegyében holtverseny`), c.text); }
 });
+
+test('Unreal-kiadás nevek nélkül: egyetlen dokumentált (valós) polgármester neve sem szerepel, a számok változatlanok', () => {
+  const st = w.local!, P = buildLocalShow(w, e, { names: 'none' }), all = JSON.stringify(P); let real = 0;
+  ROWS.forEach((r, i) => { if (!mayorIsDocumented(st, i)) return; const nm = mayorName(st, i); if (nm.length < 6) return; real++; assert.ok(!all.includes(nm), `${r.n}: ${nm}`); });
+  assert.ok(real > 1000, `dokumentált polgármester a mintában: ${real}`);
+  if (P.capital && S.capital?.named) { assert.equal(P.capital.named, false); assert.ok(!all.includes(S.capital.name)); assert.ok(P.cues.some((c) => /hivatalban lévő főpolgármester/.test(c.text))); }
+  for (const c of P.calls) if (c.kept && mayorIsDocumented(st, ROWS.findIndex((r) => `${r.m}-${r.t}` === c.seatId))) assert.equal(c.shown, 'a hivatalban lévő polgármester');
+  // ugyanaz a választás: a végeredmény egyezik az alapkiadással (a mondatok hossza más, ezért a műsor ideje eltérhet)
+  assert.deepEqual(P.result, S.result); assert.deepEqual(P.counties.map((c) => [c.id, c.seats, c.tied]), S.counties.map((c) => [c.id, c.seats, c.tied])); assert.equal(P.cues.length, S.cues.length);
+  assert.deepEqual(P.frames.at(-1)!.rows, S.frames.at(-1)!.rows); assert.deepEqual(P.calls.map((c) => [c.seatId, c.partyId, c.share]).sort(), S.calls.map((c) => [c.seatId, c.partyId, c.share]).sort());
+  for (const c of P.cues) { const f = P.frames.reduce((a, x) => (Math.abs(x.t - c.t) < Math.abs(a.t - c.t) ? x : a)); assert.ok(Math.abs(f.counted - c.counted) < 0.02, `t = ${c.t}`); }
+});
+
+test('Unreal-kiadás: a tárolt mintafájlok a jelenlegi motorból pontosan újra előállíthatók', async () => {
+  const fs = await import('node:fs'), dir = new URL('../tools/unreal/sample/', import.meta.url), { w: w2, e: e2 } = simulateLocal({ seed: 'onk-este', scenario: 'hu-2026-12' });
+  for (const [file, names] of [['show_local_night.json', 'documented'], ['show_local_night_nevek_nelkul.json', 'none']] as const)
+    assert.equal(JSON.stringify(buildLocalShow(w2, e2, { names })), fs.readFileSync(new URL(file, dir), 'utf8'), `${file} elavult: futtasd újra a tools/unreal/local-show.ts kiadást`);
+});

@@ -9,7 +9,8 @@
  * minden megszólalás (cue) ahhoz a feldolgozottsághoz tartozik, amelyet az ugyanarra az időpontra eső képkocka (frame) mutat.
  * A motort csak olvassa. Politikus nem szólal meg; a hivatalban maradt valós személyt csak akkor nevezi meg, ha adat igazolja.
  *
- *   node tools/unreal/local-show.ts [mag] [forgatókönyv] [kimenet.json]
+ *   node tools/unreal/local-show.ts [mag] [forgatókönyv] [kimenet.json] [nevek-nelkul]
+ *   (a negyedik paraméterrel a kiadásban egyetlen valós személy neve sem szerepel)
  */
 import fs from 'node:fs';
 import { iso, ymd } from '../../src/core/calendar.ts';
@@ -98,9 +99,9 @@ function cameraFor(l: Line, i: number, prev: string): string {
   return pool.find((c) => c !== prev) ?? pool[0];
 }
 
-export interface LocalShowOptions { /** a számlálás hossza másodpercben; alapérték: a műsor saját hossza */ count?: number; step?: number }
+export interface LocalShowOptions { /** a számlálás hossza másodpercben; alapérték: a műsor saját hossza */ count?: number; step?: number; /** 'none': valós személy neve sehol nem szerepel (a hivatalban maradt polgármesterek helyett általános megfogalmazás); alapérték: az adattal igazolt, hivatalban maradt polgármester neve elhangzik */ names?: 'documented' | 'none' }
 export function buildLocalShow(w: World, e: ElectionRecord, o: LocalShowOptions = {}): LocalShow {
-  const n = w.nation, desk = new LocalDesk(w, e), N = desk.N; if (!N.ok || !w.local) throw new Error('Ehhez a választáshoz nincs részletes önkormányzati eredmény.');
+  const n = w.nation, desk = new LocalDesk(w, e, { real: o.names !== 'none' }), N = desk.N; if (!N.ok || !w.local) throw new Error('Ehhez a választáshoz nincs részletes önkormányzati eredmény.');
   const st = w.local, count = o.count ?? desk.prog.dur ?? 330, step = o.step ?? 1, prog = (t: number): number => Math.min(1, Math.max(0, t / count));
   const ids = new Set<string>(), note = (b: string): void => { if (b) ids.add(b); };
   const rowsOf = (m: Record<string, number>, prev?: Record<string, number>, prevAll = 0): Row[] => { const all = Object.values(m).reduce((a, b) => a + b, 0) || 1; return Object.entries(m).map(([b, k]) => { note(b); return { partyId: b, share: r4(k / all), seats: k, delta: prev && prevAll ? r4(k / all - (prev[b] ?? 0) / prevAll) : 0 }; }).sort((a, b) => b.seats - a.seats || (a.partyId < b.partyId ? -1 : 1)); };
@@ -138,7 +139,7 @@ export function buildLocalShow(w: World, e: ElectionRecord, o: LocalShowOptions 
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const [seed, scenario, out] = process.argv.slice(2), { w, e } = simulateLocal({ ...(seed ? { seed } : {}), ...(scenario ? { scenario: scenario as NewGame['scenario'] } : {}) }), s = buildLocalShow(w, e), file = out ?? 'show_local_night.json';
+  const [seed, scenario, out, names] = process.argv.slice(2), { w, e } = simulateLocal({ ...(seed ? { seed } : {}), ...(scenario ? { scenario: scenario as NewGame['scenario'] } : {}) }), s = buildLocalShow(w, e, { names: names === 'nevek-nelkul' ? 'none' : 'documented' }), file = out ?? 'show_local_night.json';
   fs.writeFileSync(file, JSON.stringify(s));
   console.log(`${file}: ${s.title}, ${s.date} (${ymd(e.day).y}); ${s.cues.length} megszólalás, ${s.frames.length} képkocka, ${s.calls.length} eldőlt nagyobb település, ${s.duration} másodperc, ${(fs.statSync(file).size / 1024).toFixed(0)} kB.`);
 }

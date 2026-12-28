@@ -20,8 +20,8 @@ const sorted = (o: Record<string, number>): [string, number][] => Object.entries
 export class LocalDesk implements Desk {
   readonly local = true; prog: Program; readonly N: LocalNight;
   private w: World; private e: ElectionRecord; private pen: Pen; private said = new Set<string>(); private turn = 0; private cities = 0; private watched = 0; private countySaid = 0;
-  constructor(w: World, e: ElectionRecord) {
-    this.w = w; this.e = e; this.pen = penOf(w, 'local' + e.id); this.N = new LocalNight(w, e); const H = hosts(w);
+  constructor(w: World, e: ElectionRecord, o: { /** hamis: valós személy neve nem hangzik el */ real?: boolean } = {}) {
+    this.w = w; this.e = e; this.pen = penOf(w, 'local' + e.id); this.N = new LocalNight(w, e); this.N.real = o.real !== false; const H = hosts(w);
     this.prog = { id: 'el-' + e.id, kind: 'election', title: `${LOCAL_SHOW} ${ymd(e.day).y}`, day: e.day, set: 'news', cast: [H.anchor, H.analyst], lines: [], ticker: tickerOf(w, 9, e.day), election: e.id, dur: 330, refs: w.nation.news.filter((q) => q.data?.election === e.id).map((q) => q.id) };
   }
   state(t: number): NightView { return this.N.view(t); }

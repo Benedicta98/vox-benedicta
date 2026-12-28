@@ -30,6 +30,15 @@ egysége megegyezik az országgyűlési választási műsoréval (`show_night.js
 | `capital`, `counties` | a főváros és a tizenkilenc vármegyei közgyűlés végeredménye; a vármegyéknél `finalAt` az az időpont (mp), amelytől a közgyűlés összetétele végleges (a térkép ettől kezdve színezhető), `tied` pedig azt jelzi, hogy az élen holtverseny van (az első két lista ugyanannyi helyet szerzett: ilyenkor a vármegye egyik lista színét sem kapja) |
 | `previous` | az előző választás: ha az is a játékban zajlott, a megoszlással; különben csak a hivatalos részvétel |
 
+### Valós személyek neve a kiadásban
+
+A kiadásnak két változata van, ugyanabból a szimulált választásból:
+
+- `sample/show_local_night.json` (alapértelmezés): a hivatalban maradt polgármester neve csak akkor szerepel, ha adat igazolja, hogy a játék kezdőnapján hivatalban volt; a többi helyen „a hivatalban lévő polgármester” áll. Az új (szimulált) polgármesterek kitalált szereplők.
+- `sample/show_local_night_nevek_nelkul.json`: egyetlen valós személy neve sem szerepel benne (a főpolgármesteré sem). Ez készül a negyedik paraméterrel: `node tools/unreal/local-show.ts onk-este hu-2026-12 kimenet.json nevek-nelkul`.
+
+Videóba kiírt (a játékból kikerülő) felvételhez a nevek nélküli változat az óvatosabb választás; melyik készüljön, azt a felhasználó dönti el. A két fájl számai azonosak, a mondatok hossza miatt az időpontok legfeljebb egy-két másodperccel térnek el. A mintafájlokat teszt őrzi: ha a motor változik, a `tests/unrealshow.test.ts` jelzi, hogy újra kell őket készíteni.
+
 ## Amit a kiadás garantál (tesztek: `tests/unrealshow.test.ts`)
 
 - A mondatokat és a grafikák adatait ugyanaz a kód adja, amely a böngészős adást: a kártyákon ugyanaz a szám áll, mint a

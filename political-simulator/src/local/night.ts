@@ -40,6 +40,7 @@ export class LocalNight {
   /** van-e a műsorhoz elég adat: a w.local állapot épp ennek a választásnak az eredménye */ readonly ok: boolean;
   readonly st: LocalState; readonly n: Nation; readonly day: number; readonly mixed: number[] = []; private last: LocalLast;
   private at: Float64Array; private len: Float64Array; private small: number[] = []; private totalV = 0; private capV = 0; private cache: NightView | null = null;
+  /** megnevezhető-e a műsorban a dokumentált (valós) polgármester; hamis értéknél minden valós személy helyett általános megfogalmazás áll */ real = true;
   constructor(w: World, e: ElectionRecord) {
     const st = w.local; this.n = w.nation; this.day = e.day; this.ok = !!st && e.kind === 'local' && st.kind === 'sim' && st.day === e.day && !!st.last; this.st = st!; this.last = st?.last ?? { prev: {}, race: {}, inc: {}, lists: {}, capital: null };
     this.at = new Float64Array(ROWS.length); this.len = new Float64Array(ROWS.length); if (!this.ok) return;
@@ -64,9 +65,9 @@ export class LocalNight {
   get capPrev(): string { return this.last.capital?.prev ?? ''; }
   get capDocumented(): boolean { return capitalIsDocumented(this.st) && this.capKept; }
   /** megnevezhető-e a megválasztott főpolgármester: kitalált szereplő, vagy olyan valós személy, akinek a kezdőnapi tisztsége adattal igazolt */
-  get capNamed(): boolean { return !capitalIsDocumented(this.st) || capitalIsConfirmed(this.st); }
+  get capNamed(): boolean { return !capitalIsDocumented(this.st) || this.real && capitalIsConfirmed(this.st); }
   /** megnevezhető-e a megválasztott polgármester: kitalált szereplő, vagy olyan valós személy, akinek a kezdőnapi tisztsége adattal igazolt */
-  named(i: number): boolean { return !mayorIsDocumented(this.st, i) || mayorIsConfirmed(this.st, i); }
+  named(i: number): boolean { return !mayorIsDocumented(this.st, i) || this.real && mayorIsConfirmed(this.st, i); }
   prev(i: number): string { return this.last.prev[i] ?? ''; }
   name(i: number): string { return mayorName(this.st, i); }
   /** a megválasztott polgármester valós, dokumentált személy-e (a kiinduló hivatalos eredmény győztese) */
