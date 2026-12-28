@@ -1,5 +1,6 @@
 /** Naptárvezérelt világléptetés. Egy hívás = egy nap; ugyanabból az állapotból mindig ugyanaz következik. */
 import type { World } from '../world/types.ts';
+import { localElectionDay } from '../local/rules.ts';
 import { ymd } from '../core/calendar.ts';
 import { actor, isPlayerPm, news, party, rngOf, trimNews } from './context.ts';
 import { stepThreads, stepSituations, startThread } from '../events/threads.ts';
@@ -28,7 +29,8 @@ export function tick(w: World): Pause {
     if (left <= 56 && left > 3 && n.campaign?.kind !== 'parliament') openCampaign(w, 'parliament', c.nextElection);
     if (left <= 0) parliamentaryElection(w);
     else if (n.id === 'HUN' || c.orgs.includes('EU')) {
-      const ep = sundayIn(t.y, 6, 2); if (t.y % 5 === 4 && t.m >= 4) { if (w.day === ep - 42 && !n.campaign) openCampaign(w, 'ep', ep); if (w.day === ep) { epElection(w); if (n.id === 'HUN') localElection(w); } }
+      const ep = sundayIn(t.y, 6, 2); if (t.y % 5 === 4 && t.m >= 4) { if (w.day === ep - 42 && !n.campaign) openCampaign(w, 'ep', ep); if (w.day === ep) { epElection(w); if (n.id === 'HUN' && localElectionDay(t.y) === ep) localElection(w); } }
+      if (n.id === 'HUN' && localElectionDay(t.y) === w.day && w.day !== ep) localElection(w);
     }
     if (n.id !== 'HUN' && t.m === 9 && t.d === 20 && (t.y + n.id.charCodeAt(0)) % 4 === 0) localElection(w);
     if (w.day >= n.president.until) headElection(w); else if (n.id === 'HUN' && w.day === n.president.until - 90) news(w, { topic: 'politics', w: 0.4, title: 'Államfőválasztás közeleg', body: 'A köztársasági elnök megbízatása három hónap múlva lejár. A jelöléshez a képviselők egyötödének támogatása kell.', tone: 0 });

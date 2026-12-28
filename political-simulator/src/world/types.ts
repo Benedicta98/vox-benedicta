@@ -121,6 +121,26 @@ export interface Effect { t: 'shock' | 'issue' | 'support' | 'rel' | 'mem' | 'pa
 export interface Option { id: string; label: string; detail: string; fx: Effect[]; by?: string; lean: Partial<Record<Trait, number>>; cost?: number }
 export interface Situation { id: string; thread: string; day: number; due: number; office: string; actor: ActorId | null; title: string; body: string; options: Option[]; cause?: string; mine: boolean; issue: IssueId }
 
+/**
+ * A magyar települések szimulált állapota. A tömbök sorrendje a data/hu/local-2024.json sorrendje.
+ * kind: 'doc' = a hivatalos 2024-es eredmény van érvényben, 'sim' = a játékban tartott választás óta, 'none' = a kezdőnaphoz nincs betöltött hivatalos adat.
+ * A tömb (bloc) vagy a játék egy pártjának azonosítója, vagy 'FUGG' (független), 'CIV' (helyi szervezet), vagy a 2024-es jelölőcsoport országos tömbje.
+ */
+export interface LocalState {
+  kind: 'doc' | 'sim' | 'none'; day: number;
+  /** polgármester: tömb ('' = betöltetlen), az első megválasztás éve, szavazatarány ezrelékben */ mayor: string[]; since: number[]; share: number[];
+  /** a játékban megválasztott (kitalált) polgármesterek neve; ahol nincs, ott a hivatalos adat neve érvényes */ names: Record<number, string>;
+  /** vegyes rendszerű települések: az egyéni kerületek győztes tömbjei és a teljes testület */ wards: Record<number, string[]>; council: Record<number, [string, number][]>;
+  /** vármegyei közgyűlések (kulcs: vármegyekód) és a főváros */ counties: Record<string, [string, number][]>;
+  capital: { bloc: string; name: string; share: number; since: number; seats: [string, number][] } | null;
+  log: LocalSummary[];
+}
+export interface LocalSummary {
+  day: number; turnout: number; /** polgármesterek száma tömbönként: mind, illetve a 166 vegyes rendszerű településen */ mayors: Record<string, number>; towns: Record<string, number>;
+  /** a vegyes rendszerű települések testületi helyei és a vármegyei közgyűlési helyek tömbönként */ seats: Record<string, number>; county: Record<string, number>;
+  /** a legnagyobb frakció vármegyénként */ lead: Record<string, string>; /** gazdát cserélt polgármesteri székek */ flips: number; capital: { bloc: string; name: string; share: number };
+}
+
 export interface Thread { id: string; kind: string; stage: number; heat: number; day: number; next: number; actors: ActorId[]; region?: string; country?: CountryId; cause?: string; data: Record<string, number | string>; over: boolean }
 
 export type NewsTopic = 'politics' | 'economy' | 'society' | 'world' | 'election' | 'parliament' | 'scandal' | 'disaster' | 'tech' | 'diplomacy' | 'party';
@@ -128,6 +148,7 @@ export interface News { id: string; day: number; topic: NewsTopic; title: string
 
 export interface ElectionRecord {
   id: string; day: number; country: CountryId; kind: 'parliament' | 'local' | 'ep' | 'president' | 'referendum';
+  /** önkormányzati választás települési összesítője (Magyarország) */ local?: LocalSummary;
   simulated: boolean; turnout: number; list: Record<PartyId, number>; seats: Record<PartyId, number>; smc?: Record<PartyId, number>; listSeats?: Record<PartyId, number>;
   fragments?: Record<PartyId, number>; winners?: Record<string, PartyId>; shares?: Record<string, Record<PartyId, number>>; names: Record<PartyId, [string, string]>; source?: string; note?: string; valid: number;
 }
@@ -166,5 +187,7 @@ export interface World {
   orgs: Record<string, CountryId[]>; global: { energy: number; cycle: number; tech: number; temp: number; trade: number; tension: number };
   wars: { a: CountryId; b: CountryId; since: number; intensity: number }[];
   commands: { day: number; c: Command }[]; settings: { drift: number; events: number; difficulty: number };
+  /** magyar önkormányzatok; régi mentésekben nincs */
+  local?: LocalState;
 }
 export interface Command { k: string; [x: string]: unknown }

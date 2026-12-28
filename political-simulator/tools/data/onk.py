@@ -176,9 +176,14 @@ for t in tel:
     # egyéni választókerületek és kompenzációs lista
     if '4' in ball:
         wards = []
-        byw = {x['tevk']: x for x in d.get('tevk_csoport', [])}
+        # a kerületek többször szerepelnek (polgármesteri, egyéni és listás eredmény külön bejegyzésben): az egyéni választás eredménye kell
+        byw = {}
+        for x in d.get('tevk_csoport', []):
+            for q in x.get('eredmenyek', []):
+                if q['valaltip'] == '4':
+                    byw[x['tevk']] = q
         for w in ball['4']['tevk_csoport']:
-            e = next((x for x in byw.get(w['tevk'], {}).get('eredmenyek', []) if x['valaltip'] == '4'), None)
+            e = byw.get(w['tevk'])
             if not e:
                 wards.append(None)
                 continue
@@ -213,6 +218,35 @@ for m in mazs:
         e, tt = res['2'], tally(res['2'])
         c = sorted(ball['2']['jeloltek'], key=lambda j: -tt.get(j['szavlap_sorsz'], {}).get('szavazat', 0))
         bp = {'v': e['vp_osszes'], 'cast': e['vp_megjelent'], 'valid': e['szl_ervenyes'], 'c': [[person(j), g(j['jlcs_id']), tt.get(j['szavlap_sorsz'], {}).get('szavazat', 0), j.get('mandatum', 0)] for j in c if tt.get(j['szavlap_sorsz'], {}).get('szavazat', 0) > 0]}
+
+# ---- országgyűlési egyéni választókerület (a játék 2026-os beosztása) a település középpontja alapján ----
+MAZ = {'01': 'BU', '02': 'BA', '03': 'BK', '04': 'BE', '05': 'BZ', '06': 'CS', '07': 'FE', '08': 'GS', '09': 'HB', '10': 'HE', '11': 'JN', '12': 'KE', '13': 'NO', '14': 'PE', '15': 'SO', '16': 'SZ', '17': 'TO', '18': 'VA', '19': 'VE', '20': 'ZA'}
+oevk = json.load(open(os.path.join(ROOT, 'data', 'hu', 'oevk.json'), encoding='utf-8'))['rows']
+
+
+def inside(x, y, ring):
+    c, n = False, len(ring)
+    for i in range(n):
+        (x1, y1), (x2, y2) = ring[i], ring[i - 1]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            c = not c
+    return c
+
+
+cent = {}
+for m in mazs:
+    for x in load(f'Topo-{m}.json')['list']:
+        la, lo = x['centrum'].split(' ')
+        cent[(x['maz'], x['taz'])] = (float(lo), float(la))
+near = 0
+for r in rows:
+    lon, lat = cent[(r['m'], r['t'])]
+    cand = [i for i, o in enumerate(oevk) if o['id'][:2] == MAZ[r['m']]]
+    hit = [i for i in cand if any(inside(lon, lat, ring) for ring in oevk[i]['geo'])]
+    if not hit:
+        near += 1
+        hit = [min(cand, key=lambda i: (oevk[i]['lon'] - lon) ** 2 + ((oevk[i]['lat'] - lat) * 1.47) ** 2)]
+    r['o'] = hit[0]
 
 gen = load('SzeredmMegye-01.json')['OvEpHeader']['generated'][:10]
 out = {'status': 'documented', 'source': 'Nemzeti Választási Iroda: a 2024. június 9-i helyi önkormányzati választás jogerős eredménye', 'url': 'https://vtr.valasztas.hu/onk2024', 'election': '2024-06-09', 'final': gen,
@@ -284,5 +318,6 @@ for r in rows:
 print('települések:', len(rows), '|', ', '.join(f'{kinds[k]} {v}' for k, v in cnt.items()))
 print('polgármester:', sum(mayors.values()), dict(sorted(mayors.items(), key=lambda x: -x[1])), '| eredmény nélkül:', len(no_mayor), '| sorsolással eldőlt:', ties)
 print('vegyes rendszerű település:', sum(1 for r in rows if r['s'][1]), '| egyéni választókerület:', sum(r['s'][1] for r in rows), '| kompenzációs mandátum:', sum(r['s'][2] for r in rows), '| egyéni listás mandátum:', sum(r['s'][0] for r in rows if not r['s'][1]))
+print('választókerületbe sorolva:', len(rows), '| a legközelebbi kerület alapján:', near)
 print('jelölőcsoport:', len(groups), '| KSH-adat nélkül:', len(miss_ksh), miss_ksh[:8])
 print(f'local-2024.json {os.path.getsize(p) // 1024} KB | telep-geo.json {os.path.getsize(p2) // 1024} KB, {npts} pont ({raw} helyett)')

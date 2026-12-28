@@ -4,6 +4,7 @@
  * A korábbi választások eredményei érintetlenek; az `allianceOf` alapján az összehasonlítások a tagpártok együttes számaihoz mérnek.
  */
 import type { Nation, Party, PartyId, World } from '../world/types.ts';
+import { renameBloc } from '../local/sim.ts';
 import { actor, inGov, isPlayerParty, news, party, seatsOf } from '../game/context.ts';
 import { lumped } from '../events/kinds.ts';
 import { activeParties, calibrate, looseness, refreshSupport, tally } from '../society/model.ts';
@@ -46,7 +47,7 @@ export function mergeParties(w: World, s: MergeSpec): { ok: boolean; text: strin
   for (const c of n.cons) { if (c.mp) c.mp.party = to(c.mp.party); c.base[K] = Math.max(...ps.map((p) => c.base[p.id] ?? -6)); for (const id of out) delete c.base[id]; }
   for (const x of Object.values(n.actors)) if (x.party && out.has(x.party)) { x.party = K; if (x.role === 'pártelnök') x.role = 'alelnök'; else if (x.role === 'frakcióvezető' || x.role === 'pártigazgató') x.role = 'szakpolitikus'; }
   for (const x of n.regions) if (x.head) x.head.party = to(x.head.party);
-  for (const [k, v] of Object.entries(n.localControl)) n.localControl[k] = to(v);
+  for (const [k, v] of Object.entries(n.localControl)) n.localControl[k] = to(v); if (w.local) renameBloc(w.local, to);
 
   // 4. kormány, kormányalakítás, törvényhozás
   const g = n.government; if (g) { g.parties = uniq(g.parties.map(to)); for (const m of g.ministers) if (m.party) m.party = to(m.party); for (const x of g.agreement) x.party = to(x.party); }

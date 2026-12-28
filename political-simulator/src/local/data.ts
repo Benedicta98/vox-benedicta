@@ -12,6 +12,7 @@ export interface Settlement {
   /** vármegyekód (01 = Budapest) és településkód az NVI szerint */ m: string; t: string; /** név */ n: string; /** 1 fővárosi kerület, 2 megyei jogú város, 3 város, 4 község */ k: 1 | 2 | 3 | 4;
   /** választópolgárok száma */ v: number; /** testület: [összes, egyéni kerület, kompenzációs] a polgármester nélkül */ s: [number, number, number];
   /** KSH: lakónépesség, terület (hektár), helységkód */ p?: number; a?: number; c?: string;
+  /** az országgyűlési egyéni választókerület sorszáma a játék körzetlistájában (a település középpontja alapján) */ o: number;
   pm?: MayorRow; /** a testület összetétele: [jelölőcsoport, mandátum] */ b: [number, number][];
   /** a településen leadott listás szavazatok (vármegyei vagy fővárosi lista): [jelölőcsoport, szavazat], és az érvényes szavazatok száma */ l?: [number, number][]; lv?: number;
   /** egyéni választókerületek és a kompenzációs listák: [jelölőcsoport, töredékszavazat, mandátum, szervezetek száma] */ w?: (Ward | null)[]; x?: [number, number, number, number][];

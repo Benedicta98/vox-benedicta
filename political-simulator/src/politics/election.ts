@@ -1,5 +1,7 @@
 /** Választások lebonyolítása: szavazatszámok, mandátumkiosztás a választási rendszer szerint, archív jegyzőkönyv. */
 import { affinity, runoff } from './runoff.ts';
+import { runLocal } from '../local/sim.ts';
+import { BLOC_HU } from '../local/data.ts';
 import type { ElectionRecord, Nation, PartyId, World } from '../world/types.ts';
 import { actor, isPlayerParty, news, party, politicians, rngOf, seatsOf, shiftSupport, uid } from '../game/context.ts';
 import { tally, activeParties, type Tally } from '../society/model.ts';
@@ -143,10 +145,13 @@ export function headElection(w: World): void {
 /** Önkormányzati választás: régiónkénti többség, a helyi beágyazottság erősebb, a részvétel alacsonyabb. */
 export function localElection(w: World): void {
   const n = w.nation, r = rngOf(w, 'election'), ct = castVotes(w, r, { shift: -0.16, swing: 0.06, smc: false }), won: Record<string, number> = {}, winners: Record<string, string> = {}, prev = { ...n.localControl };
-  for (const x of n.regions) { const v: Record<string, number> = {}; n.cons.forEach((c, i) => { if (c.region === x.id) for (const [p, k] of Object.entries(ct.listCons[i])) if (!MINOR.has(p)) v[p] = (v[p] ?? 0) + k * (0.6 + 0.8 * (party(n, p)?.org ?? 0.3)) * (n.localControl[x.id] === p ? 1.18 : 1); }); const top = Object.entries(v).sort((a, b) => b[1] - a[1])[0]?.[0]; if (!top) continue; winners[x.id] = top; won[top] = (won[top] ?? 0) + 1; n.localControl[x.id] = top; const a = r.pick(politicians(n, top)) ?? null; x.head = { party: top, name: a?.name ?? party(n, top)!.short }; }
+  // Magyarországon a települési szintű választás dönt (src/local); a régió vezető pártja a vármegyei, illetve a fővárosi közgyűlés legnagyobb frakciója
+  const det = runLocal(w, rngOf(w, 'local'), ct.listCons, ct.turnout);
+  for (const x of n.regions) { const v: Record<string, number> = {}; n.cons.forEach((c, i) => { if (c.region === x.id) for (const [p, k] of Object.entries(ct.listCons[i])) if (!MINOR.has(p)) v[p] = (v[p] ?? 0) + k * (0.6 + 0.8 * (party(n, p)?.org ?? 0.3)) * (n.localControl[x.id] === p ? 1.18 : 1); }); const top = det?.lead[x.id] ?? Object.entries(v).sort((a, b) => b[1] - a[1])[0]?.[0]; if (!top) continue; winners[x.id] = top; won[top] = (won[top] ?? 0) + 1; n.localControl[x.id] = top; const a = det ? null : r.pick(politicians(n, top).filter((q) => !q.q)) ?? null; x.head = { party: top, name: a?.name ?? party(n, top)!.short }; }
   const sh = share(ct.list), ids = Object.keys(sh).filter((p) => sh[p] > 0.002), o = Object.entries(won).sort((a, b) => b[1] - a[1]), flips = Object.keys(winners).filter((k) => prev[k] && prev[k] !== winners[k]);
   n.elections.push({ id: uid(n, 'e'), day: w.day, country: n.id, kind: 'local', simulated: true, turnout: ct.turnout, list: Object.fromEntries(ids.map((p) => [p, sh[p]])), seats: won, winners, names: names(n, ids), valid: ct.valid }); closeCampaign(w);
   for (const [p, k] of o) { const P = party(n, p)!; P.org = clamp(P.org + 0.04 * (k / n.regions.length), 0.05, 0.97); shiftSupport(n, p, 0.015); }
+  if (det) { const S = det.summary, nm = (b: string): string => party(n, b)?.short ?? BLOC_HU[b] ?? b, ls = (o: Record<string, number>, k = 3): string => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, k).map(([b, c]) => `${nm(b)} ${num(c)}`).join(', '); n.elections.at(-1)!.local = S; news(w, { topic: 'election', w: 0.86, title: say(n, r, [`Önkormányzati választás: a nagyobb városok élén ${ls(S.towns)}`, `Döntöttek a települések: ${num(S.flips)} polgármesteri szék cserélt gazdát`]), body: `Polgármesterek jelölő szervezet szerint: ${ls(S.mayors, 4)}. A főpolgármester ${S.capital.name} (${nm(S.capital.bloc)}). Vármegyei közgyűlési helyek: ${ls(S.county, 4)}. A részvétel ${pct(ct.turnout)}.`, data: { election: n.elections.at(-1)!.id } }); return; }
   news(w, { topic: 'election', w: 0.82, title: say(n, r, [`Önkormányzati választás: ${o.map(([p, k]) => `${party(n, p)?.short} ${k}`).slice(0, 3).join(', ')} régió`, `Döntöttek a helyi vezetőkről: ${party(n, o[0][0])?.short} az élen`]), body: `${flips.length ? `${flips.length} régió vezetése cserélt gazdát: ${flips.slice(0, 4).map((k) => n.regions.find((x) => x.id === k)?.name).join(', ')}.` : 'Egyetlen régió vezetése sem cserélt gazdát.'} A részvétel ${pct(ct.turnout)}.`, data: { election: n.elections.at(-1)!.id } });
 }
 /** Európai parlamenti választás: országos lista, d'Hondt, 5%. */
