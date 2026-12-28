@@ -10,7 +10,7 @@
 "homeValid":6031138,
 "mailValid":335595,
 "urls":["https://vtr.valasztas.hu/ogy2026","https://vtr.valasztas.hu/ogy2026/data/04112100/ver/OevkAdatok.json","https://vtr.valasztas.hu/ogy2026/data/04112100/ver/EgyeniJeloltek.json","https://vtr.valasztas.hu/ogy2026/data/04112100/ver/ListakEsJeloltek.json","https://vtr.valasztas.hu/ogy2026/data/05071600/szavossz/OevkJkv.json","https://vtr.valasztas.hu/ogy2026/data/05071600/szavossz/ListasJkv.json","https://vtr.valasztas.hu/ogy2026/data/05071600/szavossz/HatarszamEredmenye.json","https://vtr.valasztas.hu/ogy2026/data/05071600/szavossz/Patko.json","https://vtr.valasztas.hu/ogy2026/data/05071600/szavossz/SzervezetekEredmenye.json"],
-"notes":[],
+"notes":["Körzetenkénti listás szavazat ehhez a választáshoz nincs egy fájlban közzétéve (csak településenként), ezért hiányzik."],
 "official":{"smc":{"TISZA":96,"FIDESZ":10},"list":{"TISZA":45,"FIDESZ":42,"MH":6},"total":{"TISZA":141,"FIDESZ":52,"MH":6},"fragments":{"DK":65302,"MH":345252,"FIDESZ":1982535,"TISZA":1364783,"MKKP":38924},"pref":[],"listSeats":93,"prefQuota":26712,"thr5":318337,"thr10":636674,"thr15":955010},
 "orgs":{"TISZA":"TISZA","FIDESZ":"FIDESZ-KDNP","MH":"Mi Hazánk","MKKP":"MKKP","DK":"DK","SZOLIPARTJMUNKA":"A SZOLIDARITÁS PÁRTJA-Munkáspárt","JOBBIK":"Jobbik","NEP":"NÉP","LMPZOLDEK":"LMP – Zöldek","NEEM":"NEEM","KOZEPPART":"Középpárt","IRANYPART":"IRÁNY Párt","MAGYIGAZELETPART":"Magyar Igazság és Élet Pártja"},
 "lists":[
