@@ -1,7 +1,7 @@
 /**
  * Visszamérés: egy korábbi választás körzeti mintájából és a vizsgált választás tényleges országos listás eredményéből
  * számolt körzeti eredmény és mandátumszám összevetése a hivatalos végeredménnyel; ebből becsüljük a körzeti eltérés szórását.
- * Csak azonos választókerületi beosztású választások vethetők össze (2014 → 2018, 2018 → 2022).
+ * Csak azonos választókerületi beosztású választások vethetők össze (2014 → 2018, 2018 → 2022); a 2026-os beosztás eltér.
  */
 import { central, prepare, simulate, spread, type Central, type Kind, type McResult, type Prep } from './model.ts';
 import { electionOf, homeParty, partyLists, regionOf } from './data.ts';
@@ -19,7 +19,7 @@ export const BACKTESTS: BacktestSpec[] = [
   { id: '2022', label: '2018 → 2022', base: 2018, target: 2022, map: M22, calib: true, notes: ['A 2022-es közös lista (DK–Jobbik–Momentum–MSZP–LMP–Párbeszéd) hat pártja 2018-ban öt listán indult (Jobbik, MSZP–Párbeszéd, DK, LMP, Momentum): a közös lista ezek együttes körzeti mintáját örökli.', 'Az Együtt 2018-as listáját nem soroltuk a közös lista forrásai közé: a párt a 2022-es lista hivatalos nevében nem szerepel.', 'A Mi Hazánk és a MEMO 2018-ban nem állított listát: körzeti mintájuk nincs, minden körzetben az országos arányukkal számolunk.'] },
 ];
 /** Amiért a 2026-os választás nem mérhető vissza. */
-export const NO_BACKTEST_2026 = 'A 2026-os választás új választókerületi beosztással zajlott (a körzetek határai megváltoztak), a 2022-es körzeti eredmények ezért nem feleltethetők meg a 2026-os körzeteknek. Ehhez szavazóköri szintű átszámítás kellene, amely ebben a változatban nincs meg, ezért a 2022 → 2026 visszamérés hiányzik.';
+export const NO_BACKTEST_2026 = 'A 2026-os választás más választókerületi beosztással zajlott, mint a 2022-es (a hivatalos adat szerint Budapesten 18 helyett 16, Pest vármegyében 12 helyett 14 körzet volt), ezért a 2022-es körzeti eredmények nem feleltethetők meg a 2026-os körzeteknek. Ehhez szavazóköri szintű átszámítás kellene, amely ebben a változatban nincs meg: a 2022 → 2026 visszamérés hiányzik.';
 
 /** A célválasztás tényleges országos eredményéből felépített forgatókönyv (arányok, levélszavazatok, nemzetiségi listák, szavazatszám). */
 export function actualScenario(sp: BacktestSpec, swing: Record<string, Swing> = {}): Scenario {

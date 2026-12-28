@@ -35,11 +35,11 @@ export function assumptionsOf(P: Prep, u: Uncertainty, source: string): { user: 
   for (const p of s.parties) if (p.id.includes('+')) user.push(`Közös lista: ${p.name} (${p.parties} párt, ${p.parties >= 3 ? 15 : p.parties === 2 ? 10 : 5} százalékos küszöb).`);
   if ((s.turnout ?? 1) !== 1) user.push(`Az érvényes szavazatok száma a ${s.base}. évi ${pc(s.turnout ?? 1, 0)} százaléka. A modell nem tételez fel összefüggést a részvétel és a pártok aránya között: a részvétel csak a levélszavazatok és a nemzetiségi listák súlyát változtatja.`);
   if ((s.mailScale ?? 1) !== 1) user.push(`A levélszavazatok száma a ${s.base}. évi ${pc(s.mailScale ?? 1, 0)} százaléka.`);
-  const cg = Math.abs(u.g - cal.g) + Math.abs(u.r - cal.r) + Math.abs(u.l - cal.l) > 1e-9; if (cg) user.push('A körzeti eltérés szórását a becsült értékről átállítottad.');
+  const cg = Math.abs(u.g - cal.g) + Math.abs(u.r - cal.r) + Math.abs(u.l - cal.l) > 1e-9; if (cg) user.push(`A körzeti eltérés szórását a becsült értékről (${pc(cal.g)} / ${pc(cal.r)} / ${pc(cal.l)}) átállítottad.`);
   model.push(`Körzeti minta: a ${s.base}. évi választás ${P.pattern === 'list' ? 'körzetenkénti listás szavazatai' : 'egyéni jelöltjeinek szavazatai (körzetenkénti listás adat ehhez a választáshoz nincs közzétéve egy fájlban)'}.`);
   model.push(`Inga pártonként: ${s.parties.map((p, i) => `${p.name}: ${KIND[P.kind[i]]}`).join('; ')}.`);
   model.push('A jelölt a körzetben a pártja listás arányát kapja; független és a felsorolásban nem szereplő jelölt nem nyerhet körzetet.');
   model.push(`A levélszavazatok megoszlása és a nemzetiségi listák szavazatszáma a ${s.base}. évi; a közös jelölt töredékszavazatai a tagok országos aránya szerint oszlanak meg.`);
-  estimated.push(`A jelöltek körzeti eltérése a visszamérésekből becsült (országos összetevő ${pc(u.g)}, megyei ${pc(u.r)}, körzeti ${pc(u.l)} szabványosított egység; ${cal.n} körzeti megfigyelés két választásból). A becslés kevés választáson alapul.`);
+  estimated.push(`A jelöltek körzeti eltérése a visszamérésekből becsült: országos összetevő ${pc(u.g)}, megyei ${pc(u.r)}, körzeti ${pc(u.l)} százalékpont egy 50 százalékos jelöltnél (${cal.n} körzeti megfigyelés két választásból). A becslés kevés választáson alapul, és a jelöltállítás szerkezetének változását nem tartalmazza.`);
   return { user, model, estimated };
 }

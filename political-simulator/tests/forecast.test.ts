@@ -29,7 +29,10 @@ test('az adatfájl önmagában is ellenőrizhető: forrás, lekérdezés napja, 
 });
 test('a körzetenkénti listás szavazatok pártonként kiadják az országos belföldi szavazatot; 2026-ra ez az adat hiányzik, és ezt a fájl jelzi', () => {
   for (const y of [2014, 2018, 2022]) { const e = F.electionOf(y); assert.ok(F.hasConList(e)); for (const l of F.partyLists(e)) assert.equal(sum(e.cons.map((c) => c.list![l.id] ?? 0)), l.home, `${y} ${l.id}`); }
-  const e26 = F.electionOf(2026); assert.equal(F.hasConList(e26), false); assert.ok(e26.notes.some((n) => /listás szavazat.*hiányzik/.test(n))); assert.equal(e26.map, 'oevk-2024'); assert.equal(F.electionOf(2022).map, 'oevk-2011');
+  const e26 = F.electionOf(2026); assert.equal(F.hasConList(e26), false); assert.ok(e26.notes.some((n) => /listás szavazat.*hiányzik/.test(n))); assert.equal(e26.map, 'oevk-2026'); assert.equal(F.electionOf(2022).map, 'oevk-2014');
+  // azonos beosztás: azonos körzetek és székhelyek; a 2026-os beosztásban Budapesten 16, Pest vármegyében 14 körzet van (2022-ben 18 és 12)
+  const key = (y: number): string => F.electionOf(y).cons.map((c) => `${c.id}|${c.seat}`).join(';'), per = (y: number, r: string): number => F.electionOf(y).cons.filter((c) => F.regionOf(c.id) === r).length;
+  assert.equal(key(2014), key(2018)); assert.equal(key(2018), key(2022)); assert.notEqual(key(2022), key(2026)); assert.deepEqual([per(2022, 'BU'), per(2026, 'BU'), per(2022, 'PE'), per(2026, 'PE')], [18, 16, 12, 14]);
 });
 
 // ---- 2. elkülönítés a játéktól ----

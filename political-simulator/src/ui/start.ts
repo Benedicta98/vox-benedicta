@@ -20,6 +20,7 @@ import { snap } from '../gov/parliament.ts';
 import { fold } from './match.ts';
 import { ROWS, fullName } from '../local/data.ts';
 import { canStartIn } from '../local/career.ts';
+import { forecastEntry, forecastScreen } from './s-forecast.ts';
 
 interface Draft { mode: Mode; country: string; scenario: string; seed: string; name: string; sex: 0 | 1; age: number; look: number; focus: 'orator' | 'organiser' | 'expert' | 'diplomat'; issue: IssueId; own: boolean; party: string; pname: string; pshort: string; color: string; urban: number; pledges: { policy: string; target: number }[]; events: number; drift: number; eco: { growth: number; infl: number; unemp: number; debt: number } | null; q: string; /** helyi pálya: település, hovatartozás, kereső */ local: boolean; town: number; bloc: string; tq: string }
 type Step = 'menu' | 'mode' | 'where' | 'who' | 'party' | 'load' | 'data';
@@ -29,9 +30,11 @@ const FOC: [Draft['focus'], string][] = [['orator', 'Szónok'], ['organiser', 'S
 const fresh = (): Draft => { const seed = Math.random().toString(36).slice(2, 8); return { mode: 'real', country: 'HUN', scenario: 'hu-2026-12', seed, name: '', sex: Math.random() < 0.5 ? 1 : 0, age: 44, look: 300 + Math.floor(Math.random() * 6000), focus: 'orator', issue: 'health', own: true, party: '', pname: '', pshort: '', color: COLORS[5], urban: 0, pledges: [], events: 1, drift: 1, eco: null, q: '', local: false, town: -1, bloc: 'FUGG', tq: '' }; };
 const probe = new Map<string, World>(); const base = (d: Draft): World => { const k = d.country + d.scenario; let w = probe.get(k); if (!w) { if (probe.size > 3) probe.clear(); w = newGame({ seed: 'elonezet', mode: 'observer', country: d.country, scenario: d.scenario }); probe.set(k, w); } return w; };
 export function startScreen(a: App): V {
+  if (a.v('fc.open', false)) return forecastScreen(a); // elemző üzemmód: külön képernyő, játékvilág nélkül
   const step = a.v<Step>('st', 'menu'), d = a.v<Draft | null>('draft', null) ?? fresh(); a.ui.draft = d; const up = (x: Partial<Draft>): void => { Object.assign(d, x); a.redraw(); }, go = (s: Step): void => { a.ui['st.pick'] = s === 'where'; if (s === 'who' || s === 'party') preview(a, d); else if (a.stage.place !== 'globe') void a.stage.go('globe', null); if (s === 'where') { flyTo(a, d.country); a.stage.globe?.select(d.country); } else if (s === 'menu' || s === 'mode') { a.stage.globe?.select(null); if (a.stage.globe) { a.stage.globe.goal.dist = 3.4; a.stage.globe.spin = 2.2; } } a.set('st', s); };
   const order: Step[] = d.mode === 'observer' ? ['mode', 'where'] : ['mode', 'where', 'who', 'party'], i = order.indexOf(step), bar = i >= 0 ? h('div', { class: 'steps', 'aria-label': `${i + 1}. lépés, összesen ${order.length}` }, order.map((s, k) => h('i', { key: s, class: k <= i ? 'on' : '' }))) : null;
   const body = step === 'menu' ? menu(a, go) : step === 'mode' ? mode(d, up) : step === 'where' ? where(a, d, up) : step === 'who' ? who(a, d, up) : step === 'party' ? party(d, up) : step === 'load' ? [h('h2', null, t('Betöltés')), savesList(a)] : [h('h2', null, t('Adatok és források')), dataPage(a)];
+  if (step === 'menu') (body as unknown[]).splice(-1, 0, forecastEntry(a));
   const lastStep = i === order.length - 1; return h('div', { class: 'st', key: 'st' }, h('div', null, h('div', { class: 'in', key: step }, bar, body), step === 'menu' ? null : h('div', { class: 'ft' }, btn(t('Vissza'), () => go(i > 0 ? order[i - 1] : 'menu'), { kind: 'ghost' }), i >= 0 ? btn(lastStep ? t('Indítás') : t('Tovább'), () => (lastStep ? launch(a, d) : go(order[i + 1])), { kind: 'pri', off: !!a.busy }) : null)));
 }
 function preview(a: App, d: Draft): void { const r = ROW.get(d.country)!; void a.stage.go('portrait', null, { cast: { name: d.name || 'Karakter', role: '', sex: d.sex, age: d.age, look: d.look, color: d.own ? d.color : undefined }, reg: lookRegion(r.cont, r.sub) }); }
