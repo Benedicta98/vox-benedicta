@@ -274,8 +274,10 @@ export function buildGenericNation(c: Country, r: Rng, startDay: number): Nation
   if (GOV_SINCE[c.id]) c.govSince = parseDay(GOV_SINCE[c.id]);
   formInitialGovernment(n, r, govs.length ? govs : [seeds[0].id], c.govSince, pool, year);
   // elnöki rendszerben az államfő vezeti a kormányt; a mandátuma a következő (nem félidős) választásig tart
-  const pres = c.inst.system === 'presidential', head = pres ? null : createActor(n, r, pool, 'institution', c.inst.head.title, null, year, { fame: 0.7 });
+  const pres = c.inst.system === 'presidential', head = pres ? null : createActor(n, r, pool, 'institution', c.inst.head.title, null, year, c.inst.rules?.head.by === 'hereditary' ? { fame: 0.7, sex: 0 } : { fame: 0.7 });
   n.president = { actor: head?.id ?? n.government!.pm, since: c.govSince, until: HEAD_UNTIL[c.id] ? parseDay(HEAD_UNTIL[c.id]) : pres ? c.nextElection + 45 : startDay + Math.round(c.inst.head.termMonths * 30.4 * 0.6) };
+  // országmodul: a kormányfő tisztségneve, az államfő megbízatásának dokumentált vége és megkezdett ciklusai
+  if (c.inst.rules) { const pm = n.actors[n.government!.pm]; if (pm) pm.role = c.inst.pmTitle; if (c.headUntil != null) { n.president.until = c.headUntil; n.effect.presTerms = c.headTerms ?? 1; n.effect.cmTermEnd = c.headUntil; } else if (c.inst.rules.head.by === 'hereditary') n.president.until = startDay + 99999; }
   n.facts = [{ day: c.lastElection, title: `Legutóbbi választás: ${c.parties.slice(0, 4).map((p) => `${p.short} ${p.seats}`).join(', ')}.`, source: KNOWN[c.id]?.src ?? 'CIA World Factbook', url: KNOWN[c.id]?.url ?? 'https://github.com/factbook/factbook.json' }];
   void pcOf;
   return n;

@@ -18,6 +18,8 @@ import { num, pct, theW, translative } from '../i18n/hungarian.ts';
 import { ymd } from '../core/calendar.ts';
 import { POLICY } from '../gov/policies.ts';
 import { norm } from '../gov/effects.ts';
+import { nextRegular } from '../institutions/rules.ts';
+import { collegeElection, headTakesOffice } from '../institutions/country.ts';
 
 const MINOR = new Set(['EGYEB', 'NEMZ']);
 export interface Count { cons: ConstituencyResult[]; list: Record<PartyId, number>; listCons: Record<PartyId, number>[]; turnout: number; valid: number; tally: Tally }
@@ -82,14 +84,15 @@ export function parliamentaryElection(w: World): ElectionRecord {
   for (const e of n.elections.filter((x) => x.kind === 'parliament' && x.simulated).slice(0, -2)) delete e.shares; // a mentés méretének korlátozása
   n.elections.push(rec); closeCampaign(w);
   seatMps(n, r, poolOf(n.id, ROW.get(n.id)?.sub), a.seats, a.winners, ymd(w.day).y);
-  c.lastElection = w.day; let nx = w.day + Math.round(spec.lower.termMonths * 30.4375); if (n.id === 'HUN') { const y = ymd(w.day).y + 4; nx = sundayIn(y, 4, 2); } c.nextElection = nx;
+  c.lastElection = w.day; let nx = w.day + Math.round(spec.lower.termMonths * 30.4375); if (n.id === 'HUN') { const y = ymd(w.day).y + 4; nx = sundayIn(y, 4, 2); } else if (spec.rules) nx = nextRegular(c, w.day); /* országmodul: a naptárszabály szerinti nap */ c.nextElection = nx;
   const o = Object.entries(rec.seats).sort((x, y) => y[1] - x[1]), W = party(n, o[0][0])!, L = actor(n, W.leader), prevTop = last ? Object.entries(last.seats).sort((x, y) => y[1] - x[1])[0]?.[0] : '', ps = Object.entries(rec.list).sort((x, y) => y[1] - x[1]);
   const S = n.mps.length, maj = o[0][1] * 2 > S, sup = o[0][1] * 3 >= S * 2;
-  news(w, { topic: 'election', w: 1, title: say(n, r, prevTop !== W.id ? [`Fordulat: ${W.short} nyerte a választást`, `Új győztes: ${W.short}`] : [`Ismét ${W.short} nyert`, `Megtartotta első helyét a ${W.short}`]), body: `${o.map(([p, s]) => `${party(n, p)?.short} ${s}`).join(', ')} mandátum. A listás szavazatok: ${ps.slice(0, 5).map(([p, s]) => `${party(n, p)?.short} ${pct(s, 2)}`).join(', ')}. A részvétel ${pct(ct.turnout)}. ${sup ? 'A győztes kétharmados többséget szerzett.' : maj ? 'A győztes egyedül is kormányt alakíthat.' : 'Egyik párt sem szerzett abszolút többséget.'}`, actors: L ? [L.id] : [], tone: 0.1, data: { election: rec.id } });
+  news(w, { topic: 'election', w: 1, title: say(n, r, prevTop !== W.id ? [`Fordulat: ${W.short} nyerte a választást`, `Új győztes: ${W.short}`] : [`Ismét ${W.short} nyert`, `Megtartotta első helyét a ${W.short}`]), body: `${o.map(([p, s]) => `${party(n, p)?.short} ${s}`).join(', ')} mandátum. A listás szavazatok: ${ps.slice(0, 5).map(([p, s]) => `${party(n, p)?.short} ${pct(s, 2)}`).join(', ')}. A részvétel ${pct(ct.turnout)}. ${spec.system === 'presidential' ? (maj ? 'A győztes pártnak többsége van a házban.' : 'Egyik pártnak sincs többsége a házban.') : sup ? 'A győztes kétharmados többséget szerzett.' : maj ? 'A győztes egyedül is kormányt alakíthat.' : 'Egyik párt sem szerzett abszolút többséget.'}`, actors: L ? [L.id] : [], tone: 0.1, data: { election: rec.id } });
   aftermath(w, before, rec, r);
   // törvényjavaslatok a ciklussal megszűnnek
   for (const b of n.bills) if (!['law', 'rejected', 'withdrawn'].includes(b.stage)) { b.stage = 'withdrawn'; b.note = 'a ciklus vége'; }
   if (spec.system !== 'presidential') startFormation(w);
+  else if (collegeElection(w, rec)) { /* országmodul: elektori elnökválasztás, a győztes a beiktatás napján lép hivatalba */ }
   else if (n.president.until - w.day < 270 || !n.government) presidentialGov(w, r, rec);
   else { // félidős választás: az elnök marad, a törvényhozási erőviszony változik
     const g = n.government, s = rec.seats[g.parties[0]] ?? 0; g.caretaker = false; g.coherence = clamp(g.coherence + (s * 2 > n.mps.length ? 0.06 : -0.06), 0.1, 1);
@@ -128,6 +131,7 @@ export function presidentVote(w: World, r: Rng): { winner: PartyId; final: numbe
 
 /** Államfőválasztás: parlamenti (Magyarország: kétharmad, majd egyszerű többség) vagy közvetlen. */
 export function headElection(w: World): void {
+  if (headTakesOffice(w)) return; // országmodul: a szabály szerint megválasztott államfő hivatalba lépése
   const c0 = w.countries[w.nation.id]; if (c0.inst.system === 'presidential') { if (c0.nextElection - w.day < 200) w.nation.president.until = c0.nextElection + 45; else presidentialGov(w, rngOf(w, 'election'), null); return; }
   const n = w.nation, r = rngOf(w, 'election'), spec = w.countries[n.id].inst; if (spec.head.by === 'hereditary' || spec.head.by === 'appointed') { n.president.until = w.day + 99999; return; }
   const old = actor(n, n.president.actor), g = n.government; let who = '', body = '';
@@ -144,6 +148,7 @@ export function headElection(w: World): void {
 
 /** Önkormányzati választás: régiónkénti többség, a helyi beágyazottság erősebb, a részvétel alacsonyabb. */
 export function localElection(w: World): void {
+  if (w.nation.id !== 'HUN' && w.countries[w.nation.id].inst.rules) return; // országmodul: a területi választások nincsenek kidolgozva, kitalált naptár szerint nem tartunk választást
   const n = w.nation, r = rngOf(w, 'election'), ct = castVotes(w, r, { shift: -0.16, swing: 0.06, smc: false }), won: Record<string, number> = {}, winners: Record<string, string> = {}, prev = { ...n.localControl };
   // Magyarországon a települési szintű választás dönt (src/local); a régió vezető pártja a vármegyei, illetve a fővárosi közgyűlés legnagyobb frakciója
   const det = runLocal(w, rngOf(w, 'local'), ct.listCons, ct.turnout);
