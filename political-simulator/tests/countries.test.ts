@@ -5,8 +5,10 @@ import { newGame } from '../src/game/newgame.ts';
 import { tick } from '../src/game/tick.ts';
 import { dayOf, iso, parseDay, weekday, ymd } from '../src/core/calendar.ts';
 import { MODULES, MODULE_IDS } from '../src/institutions/modules/index.ts';
-import { addMonths, blockedKinds, canCitizenReferendum, canJudicialReview, canNoConfidence, formationRule, headVoteDay, localize, nextRegular, snapDay, term } from '../src/institutions/rules.ts';
+import { addMonths, blockedKinds, canCitizenReferendum, canDissolve, canJudicialReview, canNoConfidence, formationRule, headVoteDay, localize, nextRegular, snapDay, term } from '../src/institutions/rules.ts';
 import { archiveOf } from '../src/world/archive.ts';
+import { blockedCommand } from '../src/institutions/country.ts';
+import { exec } from '../src/game/commands.ts';
 import { upcoming } from '../src/politics/calendar.ts';
 import { moduleStatus } from '../src/institutions/status.ts';
 import type { Country, World } from '../src/world/types.ts';
@@ -80,19 +82,20 @@ test('intézménynevek: a hírszöveg az ország saját intézményeit nevezi me
 });
 
 /** 12 éves megfigyelő játék egy országban; a saját ország híreit és a választásokat gyűjti */
-function play(id: string, years = 12): { w: World; own: { day: number; title: string; body: string; topic: string }[]; heads: { day: number; actor: string }[]; govs: number[] } {
-  const w = newGame({ seed: 'orszag' + id, mode: 'observer', country: id }), n = w.nation, seen = new Set<string>(), own: { day: number; title: string; body: string; topic: string }[] = [], heads: { day: number; actor: string }[] = [], govs: number[] = [];
+function play(id: string, years = 12): { w: World; own: { day: number; title: string; body: string; topic: string }[]; heads: { day: number; actor: string }[]; govs: number[]; special: Set<string> } {
+  const w = newGame({ seed: 'orszag' + id, mode: 'observer', country: id }), n = w.nation, seen = new Set<string>(), own: { day: number; title: string; body: string; topic: string }[] = [], heads: { day: number; actor: string }[] = [], govs: number[] = [], special = new Set<string>();
   let h = n.president.actor, g = n.government?.no;
   for (let d = 0; d < Math.round(365.25 * years); d++) { tick(w);
     for (let k = n.news.length - 1; k >= 0 && k >= n.news.length - 80; k--) { const x = n.news[k]; if (seen.has(x.id)) continue; seen.add(x.id); if (!x.country || x.country === id) own.push(x); }
+    for (let k = n.bills.length - 1; k >= 0 && k >= n.bills.length - 12; k--) if (n.bills[k].special) special.add(n.bills[k].special!);
     if (n.president.actor !== h) { h = n.president.actor; heads.push({ day: w.day, actor: h }); } if (n.government?.no !== g) { g = n.government?.no; govs.push(w.day); } }
   // a hírek szövege a nap végén kapja meg végső alakját: a gyűjtött tételek ugyanazok az objektumok
-  return { w, own, heads, govs };
+  return { w, own, heads, govs, special };
 }
 const HU_ONLY = /Országgyűlés|országgyűlési|forint|vármegy|Kúria|Alaptörvény|Sándor-palot|főpolgármester|Nemzeti Választási|kétharmados többséget szerzett|200 000 aláírás|kétszázezer aláírás/;
 
 for (const id of IDS) test(`${id}: 12 éves játék hiba nélkül, a választások a szabály szerinti napokon, magyar intézménynevek nélkül`, () => {
-  const { w, own, heads } = play(id), n = w.nation, c = w.countries[id], i = c.inst, R = i.rules!, W = WANT[id], end = w.day;
+  const { w, own, heads, govs, special } = play(id), n = w.nation, c = w.countries[id], i = c.inst, R = i.rules!, W = WANT[id], end = w.day;
   const par = n.elections.filter((e) => e.kind === 'parliament' && e.simulated), pres = n.elections.filter((e) => e.kind === 'president' && e.simulated);
   assert.ok(par.length >= Math.floor(144 / W.term) - 1, `kevés választás: ${par.length}`);
   let prev = par.length && n.elections.find((e) => e.kind === 'parliament' && !e.simulated)?.day || parseDay(W.next) - 1;
@@ -102,6 +105,10 @@ for (const id of IDS) test(`${id}: 12 éves játék hiba nélkül, a választás
   if (W.by === 'direct') { assert.ok(pres.length >= 1, 'nem volt közvetlen államfőválasztás'); for (const e of pres) assert.equal(weekday(e.day), R.head.weekday, `államfőválasztás ${iso(e.day)}`); assert.ok(heads.length >= 1 || archiveOf(w, id).some((x) => x.kind === 'head')); }
   if (W.by === 'assembly') assert.ok(archiveOf(w, id).filter((x) => x.kind === 'head').length >= 1, 'a választógyűlés nem ült össze');
   if (W.by === 'hereditary') { assert.equal(pres.length, 0); assert.ok(n.president.until > end + 20000); assert.equal(n.actors[n.president.actor].role.replace(/^volt /, ''), W.head); }
+  // kormányalakítás és -buktatás: beiktatási szavazás csak ott, ahol az ország szabálya előírja; elnöki rendszerben bizalmi kérdés sincs
+  assert.ok(govs.length >= 1, 'nem alakult új kormány'); assert.equal(special.has('investiture'), W.inv !== 'none', `beiktatási szavazás (${[...special].join(', ')})`);
+  if (W.inv === 'none' && W.by !== 'college') assert.ok(own.some((x) => /^Kinevezte /.test(x.title)), 'a kormányfő kinevezéséről nem jelent meg hír');
+  if (W.nc === 'none') assert.ok(!special.has('noconfidence') && !special.has('confidence'), 'bizalmi szavazás elnöki rendszerben');
   assert.ok(!n.elections.some((e) => e.kind === 'local'), 'kitalált naptárú helyi választás');
   assert.ok(!own.some((x) => x.topic === 'politics' && /népszavazás/i.test(x.title) && /aláírás/.test(x.body)), 'magyar szabályú népszavazási kezdeményezés');
   const bad = own.filter((x) => HU_ONLY.test(x.title + ' ' + x.body) || (W.head !== 'köztársasági elnök' && /öztársasági elnök/.test(x.title + ' ' + x.body)) || (W.pm !== 'miniszterelnök' && /(?<![a-záéíóöőúüű-])[Mm]iniszterelnök(?![a-záéíóöőúüű-])/.test(x.title + ' ' + x.body)) || (!/lkotmánybíróság/.test(R.t.court) && /lkotmánybíróság/.test(x.title + ' ' + x.body)));
@@ -112,6 +119,15 @@ for (const id of IDS) test(`${id}: 12 éves játék hiba nélkül, a választás
   if (id === 'CZE' || id === 'JPN') for (const x of arch.filter((x) => x.kind === 'upper')) { const t = ymd(x.day); assert.equal(weekday(x.day), id === 'CZE' ? 6 : 0); assert.equal(t.m, id === 'CZE' ? 10 : 7); assert.equal(t.y % (id === 'CZE' ? 2 : 3), 0); }
   // a naptár a szabály szerinti következő napot mutatja
   const up = upcoming(w); assert.ok(up.some((u) => u.kind === 'parliament' && weekday(u.day) === W.wd)); assert.ok(!up.some((u) => u.kind === 'local'));
+});
+
+test('játékosparancsok: amit az ország szabálya nem enged meg, azt a játék indoklással elutasítja', () => {
+  const g = (id: string): World => newGame({ seed: 'parancs' + id, mode: 'observer', country: id });
+  const us = g('USA'), gb = g('GBR'), de = g('DEU'), fr = g('FRA'), hu = g('HUN');
+  assert.match(blockedCommand(us, 'snap'), /rögzített/); assert.match(blockedCommand(us, 'noconf'), /Elnöki rendszerben/); assert.match(blockedCommand(us, 'confidence'), /Elnöki rendszerben/);
+  assert.equal(blockedCommand(gb, 'snap'), ''); assert.equal(blockedCommand(gb, 'noconf'), ''); assert.match(blockedCommand(de, 'snap'), /válság után/); assert.equal(blockedCommand(de, 'confidence'), ''); assert.match(blockedCommand(fr, 'snap'), /köztársasági elnök dönt/);
+  for (const k of ['snap', 'noconf', 'confidence', 'decide']) assert.equal(blockedCommand(hu, k), '', 'Magyarországon a modul nem szól bele');
+  assert.equal(exec(us, { k: 'snap' } as Parameters<typeof exec>[1]).ok, false); assert.equal(canDissolve(us), false); assert.equal(canDissolve(gb), true); assert.equal(canDissolve(hu), true);
 });
 
 test('a világ választásai magyar játék közben: szabály szerinti napok, archívum, hírek, azonos magból azonos eredmény', () => {

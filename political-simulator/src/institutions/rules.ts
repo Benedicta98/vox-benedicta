@@ -87,6 +87,8 @@ export function nextUpper(R: CountryRules, after: number): number | null {
 
 // --- kormány, bizalom, események ---
 /** benyújtható-e bizalmatlansági indítvány (elnöki rendszerben nem) */
+/** Kiírhat-e a kormányfő a saját döntéséből előrehozott választást? (Modul nélküli országban igen: az általános szabály.) */
+export const canDissolve = (x: Who): boolean => (rulesOf(x)?.cal.early ?? 'pm') === 'pm';
 export const canNoConfidence = (x: Who): boolean => (countryOf(x)?.inst.noConfidence ?? 'simple') !== 'none';
 /** van-e a magyarhoz hasonló, aláírásgyűjtéssel kikényszeríthető országos népszavazás */
 export const canCitizenReferendum = (x: Who): boolean => rulesOf(x)?.ref ?? true;

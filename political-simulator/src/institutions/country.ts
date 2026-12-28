@@ -55,6 +55,13 @@ export function dayStart(w: World): void {
   if (c.upper?.next === w.day) ownUpperElection(w, n, c, R);
 }
 
+/** Játékosparancs előtt: amit az ország szabálya nem enged meg (feloszlatás a kormányfő döntéséből, bizalmi szavazás elnöki rendszerben), azt indoklással elutasítja. Üres szöveg: a parancs mehet. */
+export function blockedCommand(w: World, k: string): string {
+  const x = ctx(w); if (!x) return ''; const { c, R } = x, title = c.inst.head.title;
+  if (k === 'snap') return R.cal.early === 'pm' ? '' : R.cal.early === 'none' ? 'Itt a választás napja rögzített: a törvényhozás nem oszlatható fel.' : R.cal.early === 'head' ? `A feloszlatásról ${theW(title)} dönt; a kormányfő nem írhat ki előrehozott választást.` : 'A törvényhozás csak kormányalakítási vagy bizalmi válság után oszlatható fel; a kormányfő egyedül nem írhat ki előrehozott választást.';
+  if ((k === 'confidence' || k === 'noconf') && c.inst.noConfidence === 'none') return 'Elnöki rendszerben a kormány nem függ a törvényhozás bizalmától: nincs bizalmi szavazás és bizalmatlansági indítvány.';
+  return '';
+}
 /** Játékosparancs után: a parancs keltette hírek intézménynevei és az esetleg kiírt előrehozott választás napja azonnal a szabályhoz igazodik. */
 export function afterCommand(w: World): void {
   const x = ctx(w); if (!x) return; const { n, c, R } = x;
@@ -236,7 +243,7 @@ export function headTakesOffice(w: World): boolean {
   const same = old?.id === a.id; if (old) n.effect['hterm:' + old.id] = termsOf(n, old.id); n.effect['hterm:' + a.id] = termsOf(n, a.id) + 1; n.effect.presTerms = n.effect['hterm:' + a.id]; c.headParty = e.party || undefined; if (!e.party) delete c.headParty;
   if (R.head.by === 'college') {
     n.president = { actor: a.id, since: w.day, until: headTermEnd(c.inst, w.day) }; n.effect.cmTermEnd = n.president.until;
-    news(w, { topic: 'politics', w: 0.9, title: same ? `${a.name} megkezdte újabb elnöki megbízatását` : `Beiktatták: ${a.name} az új elnök`, body: `Az eskütétellel ${same ? 'újabb' : 'új'} négyéves megbízatás kezdődött; az elnök a miniszterek kinevezéséhez a felsőház hozzájárulását kéri.`, actors: [a.id], tone: 0.2 });
+    news(w, { topic: 'politics', w: 0.9, title: same ? `${a.name} megkezdte újabb elnöki megbízatását` : `Beiktatták: ${a.name} az új elnök`, body: `Az eskütétellel ${same ? 'újabb' : 'új'} négyéves megbízatás kezdődött; az elnök a miniszterek kinevezéséhez ${c.inst.upper ? `${theW(c.inst.upper.name)} hozzájárulását` : 'a törvényhozás hozzájárulását'} kéri.`, actors: [a.id], tone: 0.2 });
     n.government!.caretaker = false; formGovernment(w, [e.party], a.id); return true;
   }
   if (old && !same) old.role = 'volt államfő';

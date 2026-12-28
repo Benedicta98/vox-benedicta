@@ -7,7 +7,7 @@ import { billTitle, createBill, partyLine, snap } from '../gov/parliament.ts';
 import { POLICY, POSTS, type PostId, BUDGET_LINES } from '../gov/policies.ts';
 import { norm } from '../gov/effects.ts';
 import { draftBudget, plannedDeficit } from '../gov/agenda.ts';
-import { afterCommand } from '../institutions/country.ts';
+import { afterCommand, blockedCommand } from '../institutions/country.ts';
 import { answerOffer, compat, makeOffer, majority, snapElection } from '../politics/formation.ts';
 import { mergeParties, type MergeSpec } from '../politics/merge.ts';
 import { goNational, localAct, mayorBudget, mayorProject, resolveLocalEvent, setCandidacy } from '../local/career.ts';
@@ -21,6 +21,7 @@ import { POST_SKILL } from '../world/nation.ts';
 
 const no = (text: string): Outcome => ({ ok: false, text }), yes = (text: string): Outcome => ({ ok: true, text });
 export function exec(w: World, c: Command): Outcome {
+  { const stop = blockedCommand(w, c.k); if (stop) return no(stop); } // országmodul: amit az ország szabálya nem enged meg
   const out = run(w, c); if (out.ok) { w.commands.push({ day: w.day, c }); if (w.commands.length > 20000) w.commands.splice(0, 5000); }
   if (out.ok) afterCommand(w); // országmodul: a parancs híreinek intézménynevei, az előrehozott választás napja
   return out;
