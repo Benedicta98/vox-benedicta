@@ -33,11 +33,14 @@ const gShort = (g: number): string => { const b = blocOf(g), nm = groupName(g); 
 const LIST_BLOCS = ((): string[] => { const v: Record<string, number> = {}; for (const c of COUNTIES) for (const [g, k] of c.l) { const b = blocOf(g); if (b !== 'CIV' && b !== 'FUGG') v[b] = (v[b] ?? 0) + k; } return Object.entries(v).sort((a, b) => b[1] - a[1]).map((x) => x[0]); })();
 // ---------- térkép ----------
 export const LOC_THEMES: [string, string][] = [['mayor', 'Polgármester jelölő szervezete'], ['council', 'A testület legnagyobb csoportja'], ['share', 'A polgármester szavazataránya'], ['list', '2024: a legerősebb lista'], ['lshare', '2024: egy lista aránya'], ['turnout', '2024: részvétel'], ['pop', 'Népesség'], ['dens', 'Népsűrűség']];
-const NONE = '#3a3b40';
+let NONE = '#343b48';
 interface Paint { colors: string[]; cat?: [string, string, number][]; scale?: [string, string, string]; note?: string; value: (i: number) => string }
-const classes = (v: number[], lo: number, hi: number, log = false): string[] => v.map((x) => { if (!Number.isFinite(x)) return NONE; const t = log ? (Math.log(Math.max(x, lo)) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) : (x - lo) / (hi - lo); return rgb(seq(Math.round(Math.max(0, Math.min(1, t)) * 6) / 6)); });
+/** Világos felületen a sötétebb jelenti a többet, sötéten a világosabb: a skála a témával fordul. */
+let lightRamp = false; const ramp = (t: number): [number, number, number] => seq(lightRamp ? 1 - t : t);
+const classes = (v: number[], lo: number, hi: number, log = false): string[] => v.map((x) => { if (!Number.isFinite(x)) return NONE; const t = log ? (Math.log(Math.max(x, lo)) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) : (x - lo) / (hi - lo); return rgb(ramp(Math.round(Math.max(0, Math.min(1, t)) * 6) / 6)); });
 const themesOf = (a: App): [string, string][] => (has24(a) ? LOC_THEMES : LOC_THEMES.filter(([k]) => !['list', 'lshare', 'turnout'].includes(k)));
 export function localPaint(a: App): Paint {
+  lightRamp = a.theme === 'light'; NONE = lightRamp ? '#c6ccd6' : '#343b48';
   const w = a.w!, n = w.nation, st = w.local!, id0 = a.v<string>('loc.theme', 'mayor'), id = themesOf(a).some(([k]) => k === id0) ? id0 : 'mayor', cnt: Record<string, number> = {}, cat = (b: string[]): Paint['cat'] => { for (const x of b) cnt[x] = (cnt[x] ?? 0) + 1; return sorted(cnt).map(([k, c]) => [k ? blocName(n, k) : 'nincs adat', k ? blocColor(n, k) : NONE, c]); };
   if (id === 'mayor' || id === 'council' || id === 'share') {
     if (st.kind === 'none') return { colors: ROWS.map(() => NONE), note: 'A kezdőnaphoz nincs betöltött hivatalos eredmény; a térkép az első, játékban tartott választás után színeződik.', value: () => 'nincs adat' };
@@ -64,7 +67,7 @@ export function localHud(a: App): Child {
   return [h('div', { class: 'hl', key: 'lhl' }, h('div', { class: 'box' }, h('div', { class: 'fr', style: 'flex-wrap:nowrap;gap:6px' }, select(themesOf(a).some(([k]) => k === th) ? th : 'mayor', themesOf(a), (v) => a.set('loc.theme', v), 'Térképi téma'), narrow ? iconBtn(open ? 'up' : 'down', open ? 'Jelmagyarázat elrejtése' : 'Jelmagyarázat', () => a.set('loc.leg', !open), open) : null),
     has24(a) && th === 'lshare' && open ? h('div', { style: 'margin-top:8px' }, select(a.v<string>('loc.bloc', LIST_BLOCS[0]), LIST_BLOCS.slice(0, 8).map((b) => [b, BLOC_HU[b] ?? b] as [string, string]), (v) => a.set('loc.bloc', v), 'Lista')) : null,
     open && p.cat ? h('div', { class: 'leg sq' }, p.cat.slice(0, 9).map(([l, c, k]) => h('span', { key: l }, dot(c), `${l} ${num(k)}`))) : null,
-    open && p.scale ? h('div', null, h('div', { class: 'grad', style: `background:${gradient(seq)}` }), h('div', { class: 'gl' }, p.scale.map((x, i) => h('span', { key: i }, x)))) : null, open && p.note ? h('p', { class: 'note', style: 'max-width:300px' }, p.note) : null)),
+    open && p.scale ? h('div', null, h('div', { class: 'grad', style: `background:${gradient(ramp)}` }), h('div', { class: 'gl' }, p.scale.map((x, i) => h('span', { key: i }, x)))) : null, open && p.note ? h('p', { class: 'note', style: 'max-width:300px' }, p.note) : null)),
     h('div', { class: 'hr', key: 'lhr' }, iconBtn('up', 'Nagyítás', () => m.zoomBy(1.7)), iconBtn('down', 'Kicsinyítés', () => m.zoomBy(1 / 1.7)), iconBtn('expand', 'Egész ország', () => m.home()), sel >= 0 && !narrow ? iconBtn('search', 'A kijelölt település', () => m.focusRow(sel)) : null)];
 }
 

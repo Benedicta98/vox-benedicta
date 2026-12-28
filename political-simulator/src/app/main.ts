@@ -22,6 +22,7 @@ async function main(): Promise<void> {
   await Promise.all([[wght, 'U+0000-00FF,U+2000-206F,U+2212'], [ext, 'U+0100-02BA']].map(async ([u, r]) => { try { const f = new FontFace('Archivo', `url(${u})`, { weight: '100 900', stretch: '62% 125%', unicodeRange: r }); await f.load(); document.fonts.add(f); } catch { /* rendszerbetűvel is működik */ } }));
   const app = new App(), stage = new Stage(box.stage, app.snd); app.stage = stage; (window as unknown as Record<string, unknown>).sim = app; stage.quality = app.settings.quality; app.draw = () => { renderAll(app); }; stage.onChange = () => app.redraw(); app.draw();
   const lmap = new LocalMap(box.stage, document.getElementById('hud')); app.lmap = lmap; lmap.onView = () => {};
+  app.applyTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => app.applyTheme());
   void app.store.open().then(() => app.refreshSaves());
   stage.labels = globeLabels(app); stage.onHover = (x, y, e) => globeHover(app, x, y, e); stage.onTag = (id) => { if (app.w && !stage.tv) app.go('people', { actor: id }); };
   stage.onPick = (x, y) => { if (app.v('st.pick', false)) { const c = globePick(app, x, y); if (c) app.v<(id: string) => void>('st.onpick', () => {})(c); return; } if (!app.w) return; const c = globePick(app, x, y); if (app.v('mapHome', false) && app.v<string>('oevk', '')) { if (app.screen !== 'country') app.go('country'); app.set('tab.country', 'reg'); return; } if (c) { if (app.screen !== 'world') app.go('world'); pickCountry(app, c); } };
@@ -29,11 +30,11 @@ async function main(): Promise<void> {
   app.onScreen = () => {
     lmap.show(app.screen === 'local' && !!app.w?.local && !stage.tv); if (lmap.visible) { syncLocalMap(app); const i = app.v('loc.sel', -1); if (i >= 0) lmap.focusRow(i); }
     const w = app.w; if (!w) { void stage.go('globe', null); stage.globe?.select(null); paintGlobe(app, true); return; } const n = w.nation, s = app.screen; if (stage.tv && s === 'tv') return; app.logAir();
-    if (s !== 'country' && app.v('autoHome', false)) { app.ui.autoHome = false; app.ui.mapHome = false; }
+    const homey = s === 'country' || s === 'elections' || s === 'society'; if (!homey && app.v('autoHome', false)) { app.ui.autoHome = false; app.ui.mapHome = false; }
     switch (s) {
-      case 'country': case 'archive': if (s === 'country') { if (!app.v('mapHome', false)) { app.ui.mapHome = true; app.ui.autoHome = true; } } void globe().then(() => { if (s === 'country') flyTo(app, w.focus); }); break;
+      case 'country': case 'archive': case 'elections': case 'society': if (homey) { if (!app.v('mapHome', false)) { app.ui.mapHome = true; app.ui.autoHome = true; } const th = app.v<string>('homeTheme', 'winner'), pol = th === 'winner' || th === 'party'; if (s === 'elections' && !pol) app.ui.homeTheme = 'winner'; if (s === 'society' && pol) app.ui.homeTheme = 'old'; } void globe().then(() => { if (homey) flyTo(app, w.focus); }); break;
       case 'dipl': app.ui.theme = 'rel'; void globe().then(() => flyTo(app, null)); break;
-      case 'office': { const r = app.v<{ issue: string } | null>('rally', null); if (r && w.player) { app.ui.rally = null; const P = n.parties.find((p) => p.id === w.player!.party); void stage.go('square', w, { actors: [w.player.actor], color: P?.color, title: wallOf(P, r.issue) }); break; } const c = Object.values(n.actors).find((x) => x.active && x.role === 'kabinetfőnök'), q = n.situations.find((x) => x.mine && x.actor && x.actor !== w.player?.actor)?.actor; void stage.go('office', w, { actors: [c?.id, q].filter((x): x is string => !!x) }); break; }
+      case 'office': { if (!w.player) { void globe(); break; } const r = app.v<{ issue: string } | null>('rally', null); if (r && w.player) { app.ui.rally = null; const P = n.parties.find((p) => p.id === w.player!.party); void stage.go('square', w, { actors: [w.player.actor], color: P?.color, title: wallOf(P, r.issue) }); break; } const c = Object.values(n.actors).find((x) => x.active && x.role === 'kabinetfőnök'), q = n.situations.find((x) => x.mine && x.actor && x.actor !== w.player?.actor)?.actor; void stage.go('office', w, { actors: [c?.id, q].filter((x): x is string => !!x) }); break; }
       case 'party': { const P = n.parties.find((p) => p.id === app.v('partySel', w.player?.party ?? n.parties[0].id)); void stage.go('hq', w, { actors: P ? [P.leader] : [], color: P?.color, title: wallOf(P), crowd: 40 }); break; }
       case 'local': void globe(); break;
       case 'house': void stage.go('parliament', w, { title: chamberGfx(w) }); break;

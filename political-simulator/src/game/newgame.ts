@@ -1,4 +1,5 @@
 /** Új játék: világ felépítése forgatókönyvből vagy országválasztásból, játékossal vagy megfigyelőként. */
+import { applyMembership } from '../world/membership.ts';
 import type { Mode, World } from '../world/types.ts';
 import { initLocal } from '../local/sim.ts';
 import { leadersAt } from '../people/db.ts';
@@ -26,6 +27,7 @@ export function newGame(o: NewGame): World {
   const nation = sc ? buildHungary(c, sc, b, start) : buildGenericNation(c, b, start);
   // a világ dokumentált állam- és kormányfői a kezdőnapon (a saját ország általános modulja még kitalált szereplőkkel indul)
   for (const x of Object.values(countries)) if (x.id !== o.country || sc) { const L = leadersAt(x.id, iso(start)), p = L.hog ?? L.hos; if (p && !(x.id === o.country && x.leader)) { x.leader = p.n; x.leaderQ = p.q; } if (L.hos && L.hos !== p) { x.head = L.hos.n; x.headQ = L.hos.q; } }
+  applyMembership(countries, iso(start));
   const orgs: World['orgs'] = {}; for (const x of Object.values(countries)) for (const g of x.orgs) (orgs[g] ??= []).push(x.id);
   const w: World = { format: FORMAT, dataVersion: DATA_VERSION, seed: o.seed, mode: o.mode, scenario: sc?.id ?? 'world-2027', id: hash(o.seed + iso(start) + o.country), parent: null, day: start, start, rng: {}, focus: o.country, countries, nation, player: null, rel: {}, treaties: [], orgs, global: { energy: 0, cycle: 0, tech: 0.0005, temp: 0, trade: 1, tension: 0.35 }, wars: [], commands: [], settings: { drift: o.sandbox?.drift ?? 1, events: o.sandbox?.events ?? o.events ?? 1, difficulty: 1 } };
   const n = w.nation; for (const x of Object.values(countries)) for (const s of x.shocks) s.from = start;

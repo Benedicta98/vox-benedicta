@@ -57,12 +57,22 @@
 | 2. Portrék | előkészítve, nincs kész: a letöltő megvan, de a Wikimedia kapcsolattartási címet kér, ehhez a felhasználó döntése kell |
 | 3. Önkormányzati választási motor | kész a 2024-es hivatalos eredményre és a 2024 utáni szimulált választásokra; hiányzik a 2014-es és a 2019-es hivatalos eredmény (a letöltésükhöz szükséges két NVI-cím nincs engedélyezve) |
 | 4. Önkormányzati felület és térkép | kész: Önkormányzatok menü, nagyítható és kattintható településtérkép, települési adatlap, vármegyék, főváros, szabályok; hiányzik: a választókerületek határa, költségvetés, helyi döntések és események, helyi pálya a játékosnak |
-| 5. Új arculat és navigáció | nincs kész |
+| 5. Új arculat és navigáció | kész: új stíluslap sötét és világos megjelenéssel, 15 pontos, csoportosított főmenü, Választások és Társadalom menü, pályaoldal megfigyelőknek, homokozó-ág bármely játszmából; hiányzik: az egyes lapok belső elrendezésének átdolgozása, az új feliratok angol fordítása a menün túl, a 3D-s jelenetek megújítása |
 | 6. Meridián TV az új adatokkal | nincs kész |
 | 7. Önkormányzati közvetítés Unrealben | nincs kész; csak a felhasználó gépén végezhető |
 | 8. Nemzetközi országmodulok | nincs kész |
 | 9. Fotorealisztikus helyszínek | nincs kész; csak a felhasználó gépén végezhető |
 | 10. A világ többi országa | nincs kész |
+
+### Arculat és navigáció: mi működik
+
+- **Főmenü:** Világ, Saját ország, Politikai karrier, Parlament, Kormány, Önkormányzatok, Választások, Gazdaság, Társadalom, Diplomácia, Politikusok, Meridián TV, Történelmi archívum, Sandbox, Beállítások. Asztali nézetben széles, feliratos oldalmenü öt csoportban, ami ikonsávvá szűkíthető; mobilon alsó sáv és „Több” lap az összes menüponttal.
+- **Megjelenés:** sötét és világos téma, a rendszer beállítását követi vagy kézzel váltható (felső sáv, Beállítások). A települési térkép és a színskálák a témával együtt váltanak; a 3D-s jelenetek és az adásgrafika mindkét témában azonosak.
+- **Választások:** naptár a kitűzött választásokkal (parlamenti, európai parlamenti, önkormányzati, államfő), friss közvélemény-kutatás és idősor, pártok listája, eredmények, a választási rendszer. A naptár ugyanabból a szabályból számol, amely szerint a játék a választást megtartja; ezt teszt őrzi.
+- **Társadalom:** közérzet idősorral, választói csoportok, népesedés.
+- **Politikai karrier:** játékosként az iroda és a saját párt egy helyen; megfigyelőként a lap megmondja, mit tartalmaz a pálya, és mi hiányzik belőle.
+- **Sandbox:** bármely játszmából nyitható homokozó-ág; az eredeti játszma változatlan marad.
+- **Időhű tagságok:** az EU, a NATO és az euróövezet tagjai a kezdőnap szerint (például az Egyesült Királyság 2020. január 31-ig EU-tag, Finnország 2023-tól, Svédország 2024-től NATO-tag).
 
 ### Önkormányzatok: mi működik
 

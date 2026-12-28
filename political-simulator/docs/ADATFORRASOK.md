@@ -137,6 +137,8 @@ A Balaton körvonala kézi közelítés.
 
 **Vitatott területek.** A játék egyszerűsített, technikai besorolást használ: a Krím Ukrajnához, Szomáliföld Szomáliához, Észak-Ciprus Ciprushoz tartozik. Ez nem állásfoglalás.
 
+**Nemzetközi tagságok időben.** A World Factbook egyetlen pillanatfelvétel, ezért az EU, a NATO és az euróövezet tagságát a játék a kezdőnaphoz igazítja (`src/world/membership.ts`): az Egyesült Királyság 2020. január 31-ig EU-tag (kilépési megállapodás, HL L 29, 2020. 01. 31.); NATO: Montenegró 2017. 06. 05., Észak-Macedónia 2020. 03. 27., Finnország 2023. 04. 04., Svédország 2024. 03. 07.; euróövezet: Litvánia 2015, Horvátország 2023, Bulgária 2026; Svédország nem tagja az euróövezetnek. A többi szervezet tagsága a forrás állapotát mutatja, időbeli változás nélkül.
+
 ## A beépített adatok újraépítése
 
 Hálózati proxy mögött `NODE_USE_ENV_PROXY=1` kell a parancsok elé.

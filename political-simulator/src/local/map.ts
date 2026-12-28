@@ -7,8 +7,8 @@ import { ROWS, borders, center, ring, shortName } from './data.ts';
 const LON0 = 19.5, LAT0 = 47.2, COS = Math.cos((LAT0 * Math.PI) / 180), BOUNDS = [16.05, 45.7, 22.95, 48.62];
 export interface MapView { lon: number; lat: number; /** képpont egy szélességi fokra */ k: number }
 export interface MapPalette { bg: string; line: string; county: string; nation: string; text: string; halo: string; sel: string; tipBg: string; tipLine: string; dim: string }
-export const DARK: MapPalette = { bg: '#0f1012', line: '#0b0c0e', county: '#e8e6df', nation: '#f4f2ec', text: '#f2f0ea', halo: '#101113', sel: '#ffffff', tipBg: '#1b1c1fee', tipLine: '#3a3b40', dim: '#a9a79f' };
-export const LIGHT: MapPalette = { bg: '#e9e6df', line: '#fbfaf7', county: '#3a3833', nation: '#1f1e1b', text: '#1d1c19', halo: '#fbfaf7', sel: '#111111', tipBg: '#fffffff2', tipLine: '#c9c5ba', dim: '#5c5a54' };
+export const DARK: MapPalette = { bg: '#090c11', line: '#090c11', county: '#dfe5ee', nation: '#f2f5f9', text: '#f2f5f9', halo: '#0b0e13', sel: '#ffffff', tipBg: '#161b24f2', tipLine: '#343d4d', dim: '#a5afbf' };
+export const LIGHT: MapPalette = { bg: '#dfe4ea', line: '#f7f9fb', county: '#2c3542', nation: '#141a23', text: '#141a23', halo: '#f7f9fb', sel: '#0b0f15', tipBg: '#fffffff5', tipLine: '#c3cad5', dim: '#566172' };
 const X = (lon: number): number => (lon - LON0) * COS, Y = (lat: number): number => -(lat - LAT0);
 
 export class LocalMap {
@@ -54,6 +54,7 @@ export class LocalMap {
   setColors(col: string[]): void {
     const sig = col.join(''); if (sig === this.sig) return; this.sig = sig; this.groups.clear(); col.forEach((c, i) => { let p = this.groups.get(c); if (!p) { p = new Path2D(); this.groups.set(c, p); } p.addPath(this.paths[i]); }); this.invalidate();
   }
+  setTheme(t: 'dark' | 'light'): void { this.setPalette(t === 'light' ? LIGHT : DARK); }
   setPalette(p: MapPalette): void { if (p !== this.pal) { this.pal = p; this.invalidate(); } }
   invalidate(): void { if (!this.visible || this.raf) return; this.raf = requestAnimationFrame((t) => { this.raf = 0; this.frame(t); }); }
   /** A képernyőpont alatti település sorszáma, vagy −1. */
