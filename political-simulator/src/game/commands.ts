@@ -1,4 +1,7 @@
 /** Minden játékosi beavatkozás parancs: naplózzuk, így a játszma a maggal és a parancslistával pontosan visszajátszható. */
+import { euList, intlOf, isEU } from '../diplomacy/state.ts';
+import { openDossier } from '../diplomacy/council.ts';
+import { LVL, impose, lift } from '../diplomacy/sanctions.ts';
 import type { Bill, CampaignPlan, Command, IssueId, World } from '../world/types.ts';
 import { actor, inGov, isPlayerPm, news, party, politicians, rngOf, seatsOf, shiftSupport, relKey } from './context.ts';
 import { resolveSituation, startThread } from '../events/threads.ts';
@@ -100,14 +103,36 @@ function run(w: World, c: Command): Outcome {
   }
   return no('Ismeretlen parancs.');
 }
-export const FOREIGN_ACTS: Record<string, { name: string; hint: string; cost: number }> = { visit: { name: 'Hivatalos látogatás', hint: 'Javítja a viszonyt.', cost: 6 }, trade: { name: 'Kereskedelmi egyezmény', hint: 'Jó viszony kell hozzá; lassan növeli a kereskedelmet.', cost: 12 }, protest: { name: 'Tiltakozó jegyzék', hint: 'Rontja a viszonyt, itthon népszerű lehet.', cost: 3 }, mediate: { name: 'Béketeremtő közvetítés', hint: 'Fegyveres konfliktusban lévő országnál.', cost: 15 }, aid: { name: 'Segélycsomag', hint: 'Költséges, de tartós rokonszenvet hoz.', cost: 5 } };
+export const FOREIGN_ACTS: Record<string, { name: string; hint: string; cost: number }> = { visit: { name: 'Hivatalos látogatás', hint: 'Javítja a viszonyt.', cost: 6 }, trade: { name: 'Kereskedelmi egyezmény', hint: 'Jó viszony kell hozzá; lassan növeli a kereskedelmet.', cost: 12 }, protest: { name: 'Tiltakozó jegyzék', hint: 'Rontja a viszonyt, itthon népszerű lehet.', cost: 3 }, mediate: { name: 'Béketeremtő közvetítés', hint: 'Fegyveres konfliktusban lévő országnál.', cost: 15 }, aid: { name: 'Segélycsomag', hint: 'Költséges, de tartós rokonszenvet hoz.', cost: 5 }, sanction: { name: 'Szankció kezdeményezése', hint: 'Csak kiváltó okkal: fegyveres támadás vagy erőszakos hatalomváltás. Uniós tagállamként a javaslat a Tanács elé kerül, és egyhangúság kell hozzá.', cost: 8 }, unsanction: { name: 'A szankciók feloldása', hint: 'A saját nemzeti szankciós rendszer megszüntetése.', cost: 4 } };
+/** Van-e kiváltó ok szankcióra a megadott ország ellen: fegyveres támadás (a megtámadott ország azonosítója), vagy egy éven belüli erőszakos hatalomváltás ('coup'). */
+export function sanctionCause(w: World, id: string): string | null {
+  const x = w.wars.find((q) => q.intensity > 0 && q.a === id); if (x) return x.b;
+  const cp = w.countries[id]?.lever.coup; return cp !== undefined && w.day >= cp && w.day - cp < 365 ? 'coup' : null;
+}
+/** Van-e a játszott országnak saját (nemzeti) szankciós rendszere a megadott ország ellen. */
+export const ownSanction = (w: World, id: string): boolean => !!w.intl?.sanctions.some((s) => !s.ended && s.by === w.focus && s.on === id);
 function foreignAct(w: World, id: string, a: string): Outcome {
   const n = w.nation, C = w.countries[id], d = FOREIGN_ACTS[a]; if (!C || !d || id === w.focus) return no('Válassz országot.'); if (!isPlayerPm(w)) return no('A külpolitikát a kormányfő irányítja.'); if (!pay(w, d.cost)) return no(`Ehhez ${d.cost} politikai tőke kell.`);
   const k = relKey(w.focus, id), R = relation(w, w.focus, id), r = rngOf(w, 'player'), nm = ROW.get(id)!.hu, me = actor(n, w.player!.actor)!, up = (v: number) => { w.rel[k] = clamp((w.rel[k] ?? 0) + v, -100, 100); };
+  const refund = (): void => { const g = n.government; if (g) g.political += d.cost; }; // a meg nem tett lépés politikai tőkéje visszajár
   const use = (n.effect['fx:' + a + id] ?? -999), fresh = clamp((w.day - use) / 240, 0.1, 1); n.effect['fx:' + a + id] = w.day;
   switch (a) {
     case 'visit': up((6 + 9 * me.skills.diplomacy) * fresh); news(w, { topic: 'diplomacy', w: 0.4, title: `Hivatalos látogatás: ${me.name} ${inCountry(nm)}`, body: `A két ország viszonya ${R > 25 ? 'kiegyensúlyozott' : R > -10 ? 'óvatos' : 'feszült'}; a felek a kapcsolatok bővítéséről tárgyaltak.`, actors: [me.id], country: id, tone: 0.3 }); return yes(`A látogatás javította a viszonyt (${nm}).`);
     case 'trade': { if (w.treaties.some((t) => t.kind === 'trade' && [t.a, t.b].includes(id) && [t.a, t.b].includes(w.focus))) return no('Már van élő egyezmény.'); if (R + r.n(0, 10) < 8) return yes(`${nm} kitért az ajánlat elől: a viszony még nem elég jó.`); w.treaties.push({ kind: 'trade', a: w.focus, b: id, day: w.day, v: 2 }); const sz = clamp(Math.sqrt(C.eco.gdp / 4000), 0.05, 1.6); w.countries[w.focus].shocks.push({ key: 'trade', v: 0.0022 * sz, hl: 40, from: w.day }, { key: 'tfp', v: 0.0006 * sz, hl: 80, from: w.day }); up(8); news(w, { topic: 'diplomacy', w: 0.55, title: `Kereskedelmi egyezmény ${withCountry(nm)}`, body: 'A megállapodás fokozatosan bontja le a piacra jutás akadályait.', actors: [me.id], country: id, tone: 0.5 }); return yes('Az egyezményt aláírták.'); }
+    case 'sanction': {
+      const cause = sanctionCause(w, id); if (!cause) { refund(); return no('Szankcióhoz kiváltó ok kell: fegyveres támadás vagy erőszakos hatalomváltás.'); }
+      const I = intlOf(w), ref = cause === 'coup' ? undefined : cause;
+      if (isEU(w.countries[w.focus]) && euList(w).length >= 6) {
+        const cur = I.sanctions.find((s) => !s.ended && s.by === 'EU' && s.on === id), lvl = Math.min(3, (cur?.lvl ?? (ref ? 1 : 0)) + 1);
+        if (cur && cur.lvl >= 3) { refund(); return no('Az Unió már átfogó szankciókat tart fenn.'); }
+        if (I.eu.dossiers.some((q) => q.kind === 'sanction' && q.on === id)) { refund(); return no('Az ügy már a Tanács előtt van.'); }
+        const q = openDossier(w, { kind: 'sanction', title: `${cur ? 'a szankciók szigorítása' : `${LVL[lvl]} szankciók`} ${nm} ellen`, on: id, ref, lvl, days: 21, you: 1 }); if (!q) { refund(); return no('A javaslatot most nem lehet napirendre venni.'); }
+        news(w, { topic: 'diplomacy', w: 0.5, title: `${ROW.get(w.focus)!.hu} szankciót kezdeményez a Tanácsban: ${nm}`, body: 'A javaslatról a tagállamok három héten belül szavaznak; a döntéshez egyhangúság kell.', actors: [me.id], country: id, tone: -0.2 }); return yes('A javaslat a Tanács elé került; a döntéshez egyhangúság kell.');
+      }
+      const own = I.sanctions.find((s) => !s.ended && s.by === w.focus && s.on === id); if (own && own.lvl >= 3) { refund(); return no('Már átfogó szankciók vannak érvényben.'); }
+      impose(w, { by: w.focus, on: id, lvl: (own?.lvl ?? 0) + 1, why: ref ? 'war' : 'coup', ref }); return yes(`A szankciók életbe léptek (${nm}); a kétoldalú kereskedelem fokozatosan visszaesik.`);
+    }
+    case 'unsanction': { const own = intlOf(w).sanctions.find((s) => !s.ended && s.by === w.focus && s.on === id); if (!own) { refund(); return no('Nincs érvényben saját szankció.'); } lift(w, own, `${ROW.get(w.focus)!.hu} feloldja a szankciókat: ${nm}`, 'A kormány felülvizsgálta a korábbi döntést.'); return yes(`A szankciók megszűntek (${nm}).`); }
     case 'protest': up(-14); shiftSupport(n, w.player!.party!, 0.008, ['rural', 'elderly']); return yes(`Tiltakozó jegyzék átadva (${nm}).`);
     case 'aid': up(14 * fresh); w.countries[w.focus].shocks.push({ key: 'deficit', v: 0.0004, hl: 7, from: w.day }); return yes(`Segélycsomag elküldve (${nm}).`);
     case 'mediate': { const x = w.wars.find((q) => q.a === id || q.b === id); if (!x) return no('Ez az ország most nem áll háborúban.'); const other = x.a === id ? x.b : x.a, ch = clamp(0.06 + 0.25 * me.skills.diplomacy + (relation(w, w.focus, id) + relation(w, w.focus, other)) / 500 + 0.04 * ((w.day - x.since) / 365), 0.03, 0.55); if (r.bool(ch)) { x.intensity = 0; me.fame = 1; me.approval = clamp(me.approval + 6, 0, 95); w.rel[relKey(x.a, x.b)] = -20; news(w, { topic: 'diplomacy', w: 0.95, title: `Tűzszünet ${me.name} közvetítésével`, body: `${ROW.get(x.a)!.hu} és ${ROW.get(x.b)!.hu} a ${w.nation.regions[0].name}i tárgyalások után tette le a fegyvert.`.replace('vármegyei', ''), actors: [me.id], country: id, tone: 0.8 }); return yes('Áttörés: a felek tűzszünetet kötöttek!'); } up(3); return yes('A felek meghallgattak, de még nem hajlandók leülni egymással.'); }

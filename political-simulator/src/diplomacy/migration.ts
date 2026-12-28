@@ -46,7 +46,7 @@ export function destinations(w: World, c: Country): [CountryId, number][] {
   for (const q of Object.values(w.countries)) {
     if (q.id === c.id || q.stability < 0.3 || q.demo.pop < 0.05 || (euOnly && !isEU(q)) || w.wars.some((x) => x.intensity > 0 && [x.a, x.b].includes(c.id) && [x.a, x.b].includes(q.id))) continue;
     const open = q.id === w.focus ? 1 + 0.5 * clamp(w.nation.effect.border ?? 0, -1, 1) : 1;
-    l.push([q.id, dpow(q.demo.pop, 0.5) * dexp(-dist(c.id, q.id) / 1800) * dpow(clamp(pcOf(q) / Math.max(1e-6, pc), 0.3, 6), 0.6) * clamp(1 + relation(w, c.id, q.id) / 150, 0.4, 1.6) * open]);
+    l.push([q.id, dpow(q.demo.pop, 0.4) * dexp(-dist(c.id, q.id) / 1200) * dpow(clamp(pcOf(q) / Math.max(1e-6, pc), 0.3, 6), 0.6) * clamp(1 + relation(w, c.id, q.id) / 150, 0.4, 1.6) * open]);
   }
   l.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)); const top = l.slice(0, 8), s = top.reduce((a, x) => a + x[1], 0);
   return s > 0 ? top.map((x) => [x[0], x[1] / s] as [CountryId, number]) : [];

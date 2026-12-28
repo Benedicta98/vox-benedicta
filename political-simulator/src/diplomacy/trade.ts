@@ -17,6 +17,7 @@ import { fmtDate } from '../core/calendar.ts';
 import { NM, affinity, bigOnes, bump, dist, euList, fp, intlOf, isEU, link, membersOf, relS, share, tellI, uidI } from './state.ts';
 import { ENERGY, SANC_MULT, landNbs } from './seed.ts';
 import { openDossier, tallyText, type Tally } from './council.ts';
+import { tradeSides } from './disputes.ts';
 
 export const PACT_GAIN = 0.2, PACT_YEARS = 8, JOIN_GAIN = 0.25;
 /** Egy szankciós rendszer küldő országai. */
@@ -41,7 +42,12 @@ export function targets(w: World): Map<string, number> {
   }
   // a játékban csatlakozott uniós tagállam: a belső piac fokozatosan bővíti a kereskedelmét a többi tagállammal
   for (const [id, c] of Object.entries(I.eu.cand)) if (c.st === 3 && isEU(w.countries[id])) { const f = 1 + JOIN_GAIN * clamp((w.day - c.since) / (PACT_YEARS * 365), 0, 1); for (const m of euList(w)) mul(id, m.id, f); }
-  for (const d of I.disputes) if (!d.over && d.st >= 3) mul(d.a, d.b, I.crises.some((x) => x.kind === 'tradewar' && !x.end && ((x.c === d.a && x.b === d.b) || (x.c === d.b && x.b === d.a))) ? 0.78 : 0.88);
+  for (const d of I.disputes) if (!d.over && d.st >= 3) {
+    const S = tradeSides(w, d), war = I.crises.some((x) => x.kind === 'tradewar' && !x.end && ((x.c === S[0] && x.b === S[1]) || (x.c === S[1] && x.b === S[0])));
+    mul(d.a, d.b, war ? 0.78 : 0.88);
+    // uniós tagállam kereskedelmi vitájában a közös kereskedelempolitika miatt a többi tagállam forgalma is csökken, kisebb mértékben
+    if (S[0] === 'EU' || S[1] === 'EU') { const m0 = isEU(w.countries[d.a]) ? d.a : d.b, other = m0 === d.a ? d.b : d.a; for (const m of euList(w)) if (m.id !== m0) mul(m.id, other, war ? 0.86 : 0.95); }
+  }
   for (const x of w.wars) if (x.intensity > 0) mul(x.a, x.b, 0.15);
   return T;
 }

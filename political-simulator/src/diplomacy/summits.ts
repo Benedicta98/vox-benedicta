@@ -16,7 +16,7 @@ import { NM, bigOnes, dist, euList, intlOf, isEU, names, tellI } from './state.t
 import { SEED, dateDoc, hostDoc, skipDoc } from './seed.ts';
 import { stepCouncil } from './council.ts';
 import { cohesion } from './formats.ts';
-import { calm, settle } from './disputes.ts';
+import { calm, settle, tradeSides } from './disputes.ts';
 import { impose, nationalScore } from './sanctions.ts';
 
 export type Summit = 'EUCO' | 'G7' | 'G20' | 'NATO' | 'UNGA' | 'COP' | 'BRICS';
@@ -89,7 +89,7 @@ export function hold(w: World, f: Summit, extra = false): void {
     G.tension = clamp(G.tension - 0.02 * (ok - 0.4), 0.05, 1);
   } else if (f === 'G20') {
     if (has(w, 'recession')) { decided = true; G.cycle = clamp(G.cycle + 0.006 * ok, -0.05, 0.04); out.push(ok > 0.45 ? 'közös élénkítő csomagot hirdettek' : 'a közös fellépés a nagyhatalmi ellentétek miatt elmaradt'); }
-    for (const c of I.crises) if (c.kind === 'tradewar' && !c.end && P.some((p) => p.id === c.c) && P.some((p) => p.id === c.b)) { const d = I.disputes.find((q) => !q.over && ((q.a === c.c && q.b === c.b) || (q.a === c.b && q.b === c.c))); if (d && ok > 0.5 && calm(w, d) > 0.35) { decided = true; settle(w, d, 'A G20-csúcson a két fél megállapodott a vámok kölcsönös visszavonásáról.', 9); out.push(`${NM(d.a)} és ${NM(d.b)} lezárta a kereskedelmi háborút`); } else if (d) out.push(`${NM(d.a)} és ${NM(d.b)} kereskedelmi háborújában nem volt áttörés`); }
+    for (const c of I.crises) if (c.kind === 'tradewar' && !c.end) { const d = I.disputes.find((q) => { if (q.over || q.st < 3) return false; const S = tradeSides(w, q); return (S[0] === c.c && S[1] === c.b) || (S[0] === c.b && S[1] === c.c); }); if (d && !(P.some((p) => p.id === d.a) && P.some((p) => p.id === d.b))) continue; if (d && ok > 0.5 && calm(w, d) > 0.35) { decided = true; settle(w, d, 'A G20-csúcson a két fél megállapodott a vámok kölcsönös visszavonásáról.', 9); out.push(`${NM(d.a)} és ${NM(d.b)} lezárta a kereskedelmi háborút`); } else if (d) out.push(`${NM(d.a)} és ${NM(d.b)} kereskedelmi háborújában nem volt áttörés`); }
     const debt = I.crises.filter((c) => c.kind === 'debt' && !c.end && c.c && w.countries[c.c]); if (debt.length && ok > 0.45) { decided = true; for (const c of debt) addShock(w, 'premium', -0.002, 24, c.c!); out.push(`adósságkönnyítés: ${names(debt.map((c) => c.c!), 3)}`); }
   } else if (f === 'NATO') {
     if (G.tension > 0.45) { decided = true; for (const c of P) addShock(w, 'deficit', 0.0006, 24, c.id); G.tension = clamp(G.tension - 0.03 * ok, 0.05, 1); out.push('a tagok a védelmi kiadások emeléséről döntöttek'); } else out.push('a tehermegosztásról egyeztettek');

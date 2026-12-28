@@ -6,7 +6,7 @@
  * Uniós tagállamnál a Tanács egyhangúlag dönt mentőcsomagról; máshol a Nemzetközi Valutaalap programja jön, kiigazítási feltételekkel.
  * Világgazdasági visszaesés és energiaár-válság: a világ állapotának küszöbértékeiből következik, nem sorsolásból.
  */
-import type { Country, Dossier, World } from '../world/types.ts';
+import type { Country, Crisis, Dossier, World } from '../world/types.ts';
 import { addShock } from '../game/context.ts';
 import { clamp } from '../core/dmath.ts';
 import { pct } from '../i18n/hungarian.ts';
@@ -19,6 +19,8 @@ import { openDossier, tallyText, type Tally } from './council.ts';
  * alsó 5 százaléka 1,6–1,8%; az energiaár-mutató felső 5 százaléka 0,45–0,7): visszaesés, ha a növekedés három hónapig az alsó sávban van.
  */
 export const REC_IN = 0.0165, REC_OUT = 0.021, EN_IN = 0.7, EN_OUT = 0.35;
+/** Egy válság rövid megnevezése. */
+export const crisisName = (c: Crisis): string => (c.kind === 'debt' ? `adósságválság (${NM(c.c ?? '')})` : c.kind === 'recession' ? 'világgazdasági visszaesés' : c.kind === 'energy' ? 'energiaár-válság' : `kereskedelmi háború (${NM(c.c ?? '')} – ${NM(c.b ?? '')})`);
 /** Egy ország pénzügyi sérülékenysége (0–1,4): magas adósság és drága finanszírozás. */
 export const vulnerable = (c: Country): number => clamp((c.eco.debt - 0.6) * 0.8, 0, 0.8) + clamp((c.eco.interest - 0.03) * 8, 0, 0.6);
 

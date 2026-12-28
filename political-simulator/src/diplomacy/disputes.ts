@@ -13,7 +13,7 @@ import { relation } from '../world/diplomacy.ts';
 import { clamp, dexp } from '../core/dmath.ts';
 import type { Rng } from '../core/rng.ts';
 import { startThread } from '../events/threads.ts';
-import { NM, bigOnes, bump, dist, fp, intlOf, share, tellI, uidI } from './state.ts';
+import { NM, bigOnes, bump, dist, fp, intlOf, isEU, share, sideOf, tellI, uidI } from './state.ts';
 import { ENERGY, FORMATS, landNb, landNbs } from './seed.ts';
 
 /** Mekkora eséllyel lesz a világ összes súrlódásából egy hónapban nyílt vita (hangolt érték: évente nagyjából 4–8 új vita a világban). */
@@ -56,22 +56,28 @@ export function calm(w: World, d: Dispute): number {
   let med = 0; for (const f of FORMATS) { const g = I.groups[f.id]; if (g?.on && f.m.includes(d.a) && f.m.includes(d.b)) med = Math.max(med, 0.15 * g.act); }
   return clamp(0.35 + 0.004 * relation(w, d.a, d.b) + 0.15 * (fp(w, d.a) + fp(w, d.b)) + (both('EU') || both('NATO') ? 0.2 : 0) + med - 0.1 * (d.st - 1) - 0.15 * w.global.tension, 0.05, 0.9);
 }
-const big2 = (w: World, d: Dispute): boolean => { const top = bigOnes(w, 12).map((c) => c.id); return top.includes(d.a) && top.includes(d.b); };
+/** Kereskedelmi ügyben az uniós tagállam mögött az Unió közös kereskedelempolitikája áll: a vita felei ilyenkor az Unió és a harmadik ország. */
+export function tradeSides(w: World, d: Dispute): [string, string] {
+  return d.topic === 'kereskedelem' && isEU(w.countries[d.a]) !== isEU(w.countries[d.b]) ? [sideOf(w, d.a), sideOf(w, d.b)] : [d.a, d.b];
+}
+const sameSides = (c: { c?: string; b?: string }, x: [string, string]): boolean => (c.c === x[0] && c.b === x[1]) || (c.c === x[1] && c.b === x[0]);
+const big2 = (w: World, d: Dispute): boolean => { const top = bigOnes(w, 12).map((c) => c.id), S = tradeSides(w, d); return (S[0] === 'EU' || top.includes(d.a)) && (S[1] === 'EU' || top.includes(d.b)); };
 
 /** A vita lezárása. */
 export function settle(w: World, d: Dispute, how: string, up = 7): void {
   const I = intlOf(w); d.over = w.day; d.how = how; delete d.wait; bump(w, d.a, d.b, up);
-  for (const c of I.crises) if (c.kind === 'tradewar' && !c.end && ((c.c === d.a && c.b === d.b) || (c.c === d.b && c.b === d.a))) c.end = w.day;
+  for (const c of I.crises) if (c.kind === 'tradewar' && !c.end && sameSides(c, tradeSides(w, d))) c.end = w.day;
   for (const s of I.sanctions) if (!s.ended && s.why === 'dispute' && ((s.by === d.a && s.on === d.b) || (s.by === d.b && s.on === d.a))) s.ended = w.day;
   tellI(w, 'dispute', `Rendeződött a vita: ${NM(d.a)} és ${NM(d.b)}`, `${how} A vita tárgya ${d.what} volt, és ${Math.max(1, Math.round((w.day - d.day) / 30.4))} hónapig tartott.`, { c: [d.a, d.b], pair: true, tone: 0.4 });
 }
 /** A vita eggyel magasabb fokozatba lép. */
 export function escalate(w: World, d: Dispute): void {
   const I = intlOf(w); if (d.st >= 3) return; d.st++; bump(w, d.a, d.b, d.st === 2 ? -8 : -10);
-  if (d.st === 3 && big2(w, d) && !I.crises.some((c) => c.kind === 'tradewar' && !c.end && ((c.c === d.a && c.b === d.b) || (c.c === d.b && c.b === d.a)))) {
-    I.crises.push({ id: uidI(I, 'cr'), kind: 'tradewar', c: d.a, b: d.b, day: w.day });
-    tellI(w, 'crisis', `Kereskedelmi háború: ${NM(d.a)} és ${NM(d.b)}`, `A két nagy gazdaság kölcsönös vámokat és kiviteli korlátozásokat vezetett be; a vita tárgya ${d.what}. A lépések mindkét fél kivitelét visszafogják, és a világkereskedelmet is lassítják.`, { c: [d.a, d.b], w: 0.62, tone: -0.6 });
-  } else tellI(w, 'dispute', d.st === 2 ? `${NM(d.a)} hazarendelte nagykövetét: mélyül a vita (${NM(d.b)})` : `Gazdasági ellenlépések: ${NM(d.a)} és ${NM(d.b)}`, d.st === 2 ? `A jegyzékváltás nem hozott megoldást; a vita tárgya ${d.what}.` : `A felek korlátozzák egymás áruinak és szolgáltatásainak forgalmát; a vita tárgya ${d.what}. A kétoldalú kereskedelem visszaesik.`, { c: [d.a, d.b], pair: true, tone: -0.5 });
+  const S = tradeSides(w, d), euSide = S[0] === 'EU' || S[1] === 'EU';
+  if (d.st === 3 && big2(w, d) && !I.crises.some((c) => c.kind === 'tradewar' && !c.end && sameSides(c, S))) {
+    I.crises.push({ id: uidI(I, 'cr'), kind: 'tradewar', c: S[0], b: S[1], day: w.day });
+    tellI(w, 'crisis', `Kereskedelmi háború: ${NM(S[0])} és ${NM(S[1])}`, `A két nagy gazdaság kölcsönös vámokat és kiviteli korlátozásokat vezetett be; a vita tárgya ${d.what}${euSide ? ` (a vita ${NM(isEU(w.countries[d.a]) ? d.a : d.b)} ügyéből indult)` : ''}. A lépések mindkét fél kivitelét visszafogják, és a világkereskedelmet is lassítják.`, { c: [S[0], S[1], d.a, d.b], w: 0.62, tone: -0.6 });
+  } else tellI(w, 'dispute', d.st === 2 ? `${NM(d.a)} hazarendelte nagykövetét: mélyül a vita (${NM(d.b)})` : `Gazdasági ellenlépések: ${NM(d.a)} és ${NM(d.b)}`, d.st === 2 ? `A jegyzékváltás nem hozott megoldást; a vita tárgya ${d.what}.` : `A felek korlátozzák egymás áruinak és szolgáltatásainak forgalmát; a vita tárgya ${d.what}. A kétoldalú kereskedelem visszaesik.${euSide ? ' A tagállam ügyében az Unió közös kereskedelempolitikája lép, ezért a korlátozások kisebb mértékben a többi tagállam forgalmát is érintik.' : ''}`, { c: [d.a, d.b], pair: true, tone: -0.5 });
 }
 
 /** Új vita megnyitása (a játszott ország esetén a kormánya döntési helyzetet kap). */
@@ -92,7 +98,7 @@ export function stepDisputes(w: World, r: Rng): void {
     // a játszott ország vitáját a kormány döntési helyzete viszi, amíg az tart
     if (d.wait) { if (w.nation.threads.some((t) => t.kind === 'dispute' && t.data.id === d.id && !t.over)) continue; delete d.wait; d.next = w.day + 30; }
     if (d.next > w.day) continue;
-    const c = calm(w, d), esc = clamp(0.25 + 0.3 * (-relation(w, d.a, d.b) / 100) + 0.1 * w.global.tension, 0.05, 0.6), u = r.f();
+    const c = calm(w, d), esc = clamp(0.08 + 0.3 * Math.max(0, -relation(w, d.a, d.b) / 100) + 0.12 * w.global.tension, 0.03, 0.4), u = r.f(); // a legtöbb vita csendben rendeződik; elmérgesedni ott szokott, ahol a viszony eleve rossz
     const tired = d.st >= 3 ? Math.min(0.3, 0.06 * (w.day - d.day) / 365) : 0; // a tartós gazdasági ellenlépések mindkét félnek egyre többe kerülnek
     if (u < 0.6 * c + tired) settle(w, d, d.st >= 3 ? 'A felek visszavonták a korlátozásokat, és vegyes bizottságot állítottak fel.' : 'A két külügyminisztérium megegyezett a nyitott kérdésekről.');
     else if (u > 1 - esc && d.st < 3) { escalate(w, d); d.next = w.day + r.int(30, 70); }
