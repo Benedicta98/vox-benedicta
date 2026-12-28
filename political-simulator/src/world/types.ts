@@ -182,7 +182,7 @@ export interface LocalSummary {
 
 export interface Thread { id: string; kind: string; stage: number; heat: number; day: number; next: number; actors: ActorId[]; region?: string; country?: CountryId; cause?: string; data: Record<string, number | string>; over: boolean }
 
-export type NewsTopic = 'politics' | 'economy' | 'society' | 'world' | 'election' | 'parliament' | 'scandal' | 'disaster' | 'tech' | 'diplomacy' | 'party';
+export type NewsTopic = 'politics' | 'economy' | 'society' | 'world' | 'election' | 'parliament' | 'scandal' | 'disaster' | 'tech' | 'diplomacy' | 'party' | 'local';
 export interface News { id: string; day: number; topic: NewsTopic; title: string; body: string; w: number; actors: ActorId[]; country?: CountryId; region?: string; cause?: string; thread?: string; tone: number; data?: Record<string, unknown> }
 
 export interface ElectionRecord {

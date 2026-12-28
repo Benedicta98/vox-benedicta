@@ -14,6 +14,8 @@ import type { Rng } from '../core/rng.ts';
 import { clamp } from '../core/dmath.ts';
 import { ymd } from '../core/calendar.ts';
 import { MAZ, ROWS, isMixed, type Settlement } from './data.ts';
+import { news } from '../game/context.ts';
+import { the } from '../i18n/hungarian.ts';
 
 export type AreaId = 'ops' | 'infra' | 'transit' | 'space' | 'culture' | 'services' | 'dev';
 export interface AreaDef { id: AreaId; name: string; hint: string; /** a mutató követési ideje években (0 = nincs saját mutató) */ tau: number }
@@ -129,6 +131,10 @@ export function ensureGov(w: World): boolean {
   st.gov = {}; for (const key of governedKeys()) st.gov[key] = newTown(w, key); return true;
 }
 const note = (w: World, g: TownGov, text: string): void => { g.log.push({ day: w.day, text }); if (g.log.length > 14) g.log.shift(); };
+const low = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
+/** Helyi hír az országos hírfolyamba (és így a híradóba): a főváros, a megyei jogú városok és a játékos által vezetett település ügyei. Szimulált esemény. */
+function localNews(w: World, key: string, g: TownGov, title: string, body: string, tone: number): void { const T = townType(key); if (T !== 0 && T !== 2 && !g.you) return; news(w, { topic: 'local', w: T === 0 ? 0.5 : g.you ? 0.42 : 0.3, title, body, region: regionOf(w.nation, key)?.id, tone }); }
+const kindOf = (key: string): string => ['A főváros', 'A kerület', 'A város', 'A város'][townType(key)];
 
 export interface Outcome { ok: boolean; text: string }
 /** Beruházás indítható-e most; ha nem, miért nem. */
@@ -145,7 +151,7 @@ export const financeChance = (g: TownGov, fin: Finance, extra = 0): number => (f
 export function startProject(w: World, key: string, g: TownGov, id: string, fin: Finance, r: Rng, extra = 0): Outcome {
   const why = projectBlock(w, key, g, id); if (why) return { ok: false, text: why }; const d = PROJECT.get(id)!;
   if (fin === 'loan' && g.debt + d.cost > 0.9) return { ok: false, text: 'Ekkora adósság mellett újabb hitel nem vehető fel.' };
-  if (!r.bool(financeChance(g, fin, extra))) { g.wait[id] = w.day + 365; const t = fin === 'grant' ? `${d.name}: a pályázat nem nyert.` : `${d.name}: a Kormány nem járult hozzá a hitelfelvételhez.`; note(w, g, t); return { ok: true, text: t }; }
+  if (!r.bool(financeChance(g, fin, extra))) { g.wait[id] = w.day + 365; const t = fin === 'grant' ? `${d.name}: a pályázat nem nyert.` : `${d.name}: a Kormány nem járult hozzá a hitelfelvételhez.`; note(w, g, t); if (fin === 'loan') localNews(w, key, g, `A Kormány nem járult hozzá ${townName(key)} hitelfelvételéhez`, `${kindOf(key)} fejlesztési hitelt kért erre: ${low(d.name)}. A kérelem egy év múlva nyújtható be újra.`, -0.15); return { ok: true, text: t }; }
   if (fin === 'loan') g.debt += d.cost; g.proj.push({ id, left: d.months, fin }); const t = `Elindult: ${d.name} (${FINANCE_HU[fin]}, ${Math.round(d.months / 12 * 10) / 10} év).`; note(w, g, t); return { ok: true, text: t };
 }
 /** A polgármesteri hivatal döntései, amikor nem a játékos vezeti a települést: évente egyszer, a költségvetés elfogadásakor. Pártsemleges szabályok. */
@@ -171,7 +177,7 @@ export function stepLocalGov(w: World, r: Rng): void {
     g.debt = Math.max(0, g.debt * (1 - dt / 12)); if (g.debt < 0.002) g.debt = 0;
     g.rel = clamp(g.rel + (relTarget(n, bloc) + (g.relBoost ?? 0) - g.rel) * dt, -1, 1); if (g.relBoost) { g.relBoost *= 1 - dt / 3; if (Math.abs(g.relBoost) < 0.01) delete g.relBoost; }
     g.sat = clamp(g.sat + ((satTarget(w, key, g) - g.sat) * dt) / 1.2 + r.n(0, 0.35), 5, 95);
-    for (const p of g.proj) p.left--; const fin = g.proj.filter((p) => p.left <= 0); if (fin.length) { g.proj = g.proj.filter((p) => p.left > 0); for (const p of fin) { g.done[p.id] = t.y; note(w, g, `Elkészült: ${PROJECT.get(p.id)?.name ?? p.id}.`); g.sat = clamp(g.sat + 2, 5, 95); } }
+    for (const p of g.proj) p.left--; const fin = g.proj.filter((p) => p.left <= 0); if (fin.length) { g.proj = g.proj.filter((p) => p.left > 0); for (const p of fin) { const d = PROJECT.get(p.id); g.done[p.id] = t.y; note(w, g, `Elkészült: ${d?.name ?? p.id}.`); g.sat = clamp(g.sat + 2, 5, 95); if (d) localNews(w, key, g, `${townName(key)}: elkészült ${the(low(d.name))} ${low(d.name)}`, `${d.hint} A beruházás ${p.fin === 'own' ? 'saját forrásból' : p.fin === 'loan' ? 'fejlesztési hitelből' : 'pályázati forrásból'} valósult meg.`, 0.2); } }
     // a helyi kormányzás visszahat az országos politikára: a pártjelölt polgármester megítélése a párt helyi támogatottságát kis mértékben mozdítja
     const P = n.parties.find((p) => p.id === bloc && p.active), ci = key === CAPITAL_KEY ? -1 : ROWS[+key].o, c = ci >= 0 ? n.cons[ci] : undefined, want = P && c ? 0.1 * clamp((g.sat - 50) / 30, -1, 1) * Math.min(1, townPop(key) / Math.max(1, c.electors * 1.25)) : 0;
     if (c && (g.pushTo ?? '') !== (P?.id ?? '')) { if (g.pushTo && g.push && c.base[g.pushTo] !== undefined) c.base[g.pushTo] -= g.push; g.push = 0; if (P) g.pushTo = P.id; else delete g.pushTo; }

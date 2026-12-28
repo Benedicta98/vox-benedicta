@@ -7,6 +7,7 @@ import type { Actor, LocalCareer, PartyId, TownGov, World } from '../world/types
 import type { Rng } from '../core/rng.ts';
 import { clamp, clamp01, dexp } from '../core/dmath.ts';
 import { ymd } from '../core/calendar.ts';
+import { cap } from '../i18n/hungarian.ts';
 import { actor, isPlayerPm, news, party, rngOf } from '../game/context.ts';
 import { createActor } from '../actors/create.ts';
 import { poolOf } from '../actors/names.ts';
@@ -203,7 +204,7 @@ export function applyResult(w: World, y: PlayerRun, res: PlayerResult): void {
   let text = '';
   if (res.note && !res.won) { lc.office = ''; text = res.note; }
   else if (res.office === 'mayor' || res.office === 'capital') {
-    if (res.won) { lc.office = res.office; if (was !== res.office) { lc.since = w.day; lc.terms = 0; } lc.terms++; const g = govOf(st, res.office === 'capital' ? -1 : lc.town); if (g) g.you = true; text = `${res.office === 'capital' ? 'Budapest főpolgármesterévé' : `${town} polgármesterévé`} választottak (${Math.round(res.share / 10)}%).`; }
+    if (res.won) { lc.office = res.office; if (was !== res.office) { lc.since = w.day; lc.terms = 0; } lc.terms++; const g = govOf(st, res.office === 'capital' ? -1 : lc.town); if (g) g.you = true; text = `${res.office === 'capital' ? 'Budapest főpolgármesterévé' : `${town} polgármesterévé`} választottak (${Math.round(res.share / 10)}%).`; if (was !== res.office) { const me = actor(w.nation, p.actor); if (me) news(w, { topic: 'local', w: res.office === 'capital' ? 0.7 : 0.42, title: res.office === 'capital' ? `Budapest új főpolgármestere ${me.name}` : `${town} új polgármestere ${me.name}`, body: `${blocLabel(w, lc.bloc) === 'független' ? 'A független jelölt' : `${cap(blocLabel(w, lc.bloc))} jelöltje`} a szavazatok ${Math.round(res.share / 10)} százalékával nyerte meg a választást.`, actors: [me.id], tone: 0.2 }); } }
     else { lc.office = ''; text = `${res.office === 'capital' ? 'A főpolgármester-választáson' : 'A polgármester-választáson'} a ${res.place}. helyen végeztél (${Math.round(res.share / 10)}%).${was === 'mayor' || was === 'capital' ? ' Elveszítetted a tisztségedet.' : ''}`; }
   } else if (res.office === 'councillor') {
     if (res.won) { lc.office = 'councillor'; if (was !== 'councillor') lc.since = w.day; lc.terms++; text = res.via === 'list' ? `A kompenzációs listáról bejutottál ${town} képviselő-testületébe.` : `Megnyerted a ${lc.ward + 1}. választókerületet (${Math.round(res.share / 10)}%): önkormányzati képviselő lettél.`; }

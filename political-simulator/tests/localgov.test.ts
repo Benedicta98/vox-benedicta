@@ -73,3 +73,10 @@ test('régi mentés (a kormányzási adatok nélkül) betöltve is működik', (
   const w = obs('gov-old'); years(w, 0.3); delete w.local!.gov; const old = JSON.parse(JSON.stringify(w)) as World; assert.equal(old.local!.gov, undefined);
   for (let d = 0; d < 45; d++) tick(old); assert.ok(old.local!.gov && Object.keys(old.local!.gov).length === governedKeys().length); assert.ok(ensureGov(old));
 });
+
+test('helyi hírek: a főváros, a megyei jogú városok és a játékos településének ügyei bekerülnek a hírfolyamba, a többieké nem', () => {
+  const w = obs('gov-news'), seen: string[] = []; let last = 0; for (let d = 0; d < 365 * 9; d++) { tick(w); const n = w.nation.news; for (let k = Math.max(0, n.length - 6); k < n.length; k++) if (n[k].topic === 'local' && n[k].day === w.day && !seen.includes(n[k].title)) seen.push(n[k].title); last = n.length; }
+  assert.ok(seen.length >= 3, `helyi hírek kilenc év alatt: ${seen.length}`); assert.ok(last > 0);
+  const big = new Set(['Budapest', ...ROWS.filter((r) => r.k === 2).map((r) => r.n)]); for (const t of seen) assert.ok([...big].some((nm) => t.includes(nm)), `csak nagyváros vagy a főváros: ${t}`);
+  assert.ok(seen.some((t) => /elkészült (a|az) /.test(t)), seen.slice(0, 3).join(' | '));
+});
