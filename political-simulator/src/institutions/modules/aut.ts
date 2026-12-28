@@ -23,6 +23,6 @@ export const AUT: CountryModule = {
     seen('B-VG 60. cikk: a szövetségi elnök közvetlen választása hat évre, egyszeri újraválasztás', 'https://www.ris.bka.gv.at/eli/bgbl/1930/1/A60/NOR40235171'),
   ],
   unverified: ['B-VG 70. cikk: a kancellár kinevezése', 'B-VG 74. cikk: bizalmatlansági szavazás', 'B-VG 29. cikk: feloszlatás az elnök által, illetve önfeloszlatás', 'B-VG 26. cikk: a szavazás vasárnap vagy ünnepnapon', 'NRWO: 4 százalékos küszöb, alapmandátum', 'A szövetségi elnök választásának napja és a második forduló időpontja (Bundespräsidentenwahlgesetz)'],
-  model: ['A rendes választás napja az előző választás ötödik évfordulója előtti utolsó vasárnap.', 'Az elnökválasztás első fordulója a megbízatás lejárta előtt mintegy 100 nappal, a második négy héttel később van.', 'Az önfeloszlatást a modell a kormánytöbbség döntéseként kezeli, a ciklus második felében.'],
+  model: ['Az előrehozott választás a kiírás utáni 65–90. napon van: ez modellfeltevés, a határidő jogszabályhelye nincs rögzítve.', 'A rendes választás napja az előző választás ötödik évfordulója előtti utolsó vasárnap.', 'Az elnökválasztás első fordulója a megbízatás lejárta előtt mintegy 100 nappal, a második négy héttel később van.', 'Az önfeloszlatást a modell a kormánytöbbség döntéseként kezeli, a ciklus második felében.'],
   missing: ['A Szövetségi Tanács összetétele (a tartományi választásoktól függ)', 'Tartományi választások', 'Az elnök kormányfelmentési jogköre', 'Népi kezdeményezés és népszavazás'],
 };

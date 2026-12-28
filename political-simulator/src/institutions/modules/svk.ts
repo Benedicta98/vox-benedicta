@@ -22,6 +22,6 @@ export const SVK: CountryModule = {
     seen('Az elnöki hivatal által közzétett alkotmányszöveg', 'https://www.prezident.sk/upload-files/36982.pdf'),
   ],
   unverified: ['88. cikk: a bizalom megvonása az összes képviselő abszolút többségével', '113. cikk: bizalmi szavazás 30 napon belül', '102. cikk: a feloszlatás esetei; a 2023-as módosítás szerinti megbízatás-rövidítés háromötöddel', '95. és 98. cikk: népszavazás 350 000 aláírással, érvényességi küszöb', '180/2014. törvény: szombati szavazás, 5 százalékos küszöb, koalíciós küszöbök'],
-  model: ['A rendes választás napja az előző választás negyedik évfordulója előtti utolsó szombat.', 'Az elnökválasztás első fordulója a megbízatás lejárta előtt mintegy 12 héttel, a második két héttel később van.'],
+  model: ['Az előrehozott választás a kiírás utáni 60–110. napon van: ez modellfeltevés, a határidő jogszabályhelye nincs rögzítve.', 'A rendes választás napja az előző választás negyedik évfordulója előtti utolsó szombat.', 'Az elnökválasztás első fordulója a megbízatás lejárta előtt mintegy 12 héttel, a második két héttel később van.'],
   missing: ['Népszavazás (a motor a magyar szabályt használná, ezért itt ki van kapcsolva)', 'A megbízatás háromötödös megrövidítése', 'Kerületi (megyei) választások', 'Koalíciós küszöbök'],
 };
