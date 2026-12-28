@@ -2,7 +2,7 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { parseDay } from '../src/core/calendar.ts';
 import { newGame } from '../src/game/newgame.ts'; import { tick } from '../src/game/tick.ts';
-import { LocalNight } from '../src/local/night.ts'; import { ROWS } from '../src/local/data.ts'; import { blocName } from '../src/local/sim.ts';
+import { LocalNight } from '../src/local/night.ts'; import { ROWS, isMixed } from '../src/local/data.ts'; import { blocName, capitalIsConfirmed, mayorIsConfirmed, mayorIsDocumented, mayorName } from '../src/local/sim.ts';
 import { LocalDesk } from '../src/tv/local-desk.ts'; import type { Gfx, Line } from '../src/tv/rundown.ts';
 import { num, pct, the } from '../src/i18n/hungarian.ts';
 import type { ElectionRecord, World } from '../src/world/types.ts';
@@ -38,7 +38,7 @@ test('műsor: minden mondat és a mellé kerülő grafika ugyanabból az állás
     const S = D.N.view(t), g = l.g as Gfx; assert.ok(l.who === 0 || l.who === 1, 'csak a csatorna munkatársai beszélnek'); assert.ok(g, 'minden mondathoz tartozik grafika');
     if (g.k === 'bars' && g.title === 'Megválasztott polgármesterek') { checked++; assert.deepEqual(g.rows.map((r) => [r[0], r[2]]), sorted(S.mayors).slice(0, 6).map(([b, k]) => [nm(b), k])); assert.ok(l.text.includes(num(S.done)) && g.note!.includes(`${num(S.done)} / ${num(S.total)}`) && g.note!.includes(pct(S.counted, 1))); for (const [, k] of sorted(S.mayors).slice(0, 4)) assert.ok(l.text.includes(num(k)), l.text); }
     if (g.k === 'bars' && g.title.startsWith('Főpolgármester-választás')) { checked++; const C = S.capital!; assert.deepEqual(g.rows.map((r) => [r[0], Math.round(r[2] * 1000)]), C.c.map(([b, x]) => [nm(b), x])); assert.ok(l.text.includes(num(C.c[0][1] / 10, 1)) && g.note!.includes(pct(C.p, 0))); assert.equal(g.title.endsWith('részeredmény'), !C.called); }
-    if (g.k === 'cards' && g.title.endsWith('polgármester-választás')) { checked++; const i = ROWS.findIndex((r) => g.title.startsWith(r.n + ' ·')), R = D.N.race(i, t); assert.ok(R.called && S.called.includes(i)); assert.equal(g.rows[0][1], D.N.name(i)); assert.ok(g.rows[0][2].includes(num(R.c[0][1] / 10, 1)) && l.text.includes(num(R.c[0][1] / 10, 1)) && l.text.includes(D.N.name(i))); assert.equal(l.text.includes('marad a polgármester'), D.N.kept(i)); assert.equal(l.text.includes('Fordulat'), D.N.isFlip(i)); }
+    if (g.k === 'cards' && g.title.endsWith('polgármester-választás')) { checked++; const i = ROWS.findIndex((r) => g.title.startsWith(r.n + ' ·')), R = D.N.race(i, t); assert.ok(R.called && S.called.includes(i)); const shown = D.N.named(i) ? D.N.name(i) : 'a hivatalban lévő polgármester'; assert.equal(g.rows[0][1], shown); assert.ok(g.rows[0][2].includes(num(R.c[0][1] / 10, 1)) && l.text.includes(num(R.c[0][1] / 10, 1)) && l.text.includes(shown)); assert.equal(/marad a polgármester|marad a hivatalban lévő polgármester/.test(l.text), D.N.kept(i)); assert.equal(l.text.includes('Fordulat'), D.N.isFlip(i)); }
     if (g.k === 'seats' && g.title.endsWith('közgyűlése')) { checked++; const c = S.counties.find((q) => g.title.startsWith(q.name))!; assert.ok(c.final); assert.deepEqual(g.rows.map((r) => [r[0], r[2]]), c.seats.map(([b, k]) => [nm(b), k])); assert.equal(g.total, c.size); }
     if (g.k === 'map') { checked++; const fin = S.counties.filter((q) => q.final); assert.equal(g.legend.reduce((a, r) => a + r[2], 0), fin.length); assert.ok(l.text.includes(fin.length === 19 ? 'mindegyik' : String(fin.length)) || l.text.includes('tizenkilenc')); }
     // az adatot mutató grafikán rajta van, hogy szimuláció
@@ -59,10 +59,25 @@ test('műsor: megismételhető, mentés után is ugyanaz, más választáshoz é
   const w3 = JSON.parse(JSON.stringify(w)) as World; delete w3.local!.last; assert.equal(new LocalNight(w3, w3.nation.elections.find((q) => q.id === e.id)!).ok, false); assert.equal(new LocalDesk(w3, w3.nation.elections.find((q) => q.id === e.id)!).next(0), null);
 });
 
-test('2019-es szimulált választás: a főváros a kerületi polgármesterekből áll össze, előzmény nélkül nincs „új” és „fordulat”', () => {
-  const { w, e } = game('hu-2018-05', 'regi', '2019-10-14'), D = new LocalDesk(w, e), L = air(D), all = L.map((x) => x.l.text).join(' '); assert.ok(D.N.ok); assert.equal(w.local!.capital!.seats.reduce((a, x) => a + x[1], 0), 32);
-  assert.ok(!/Fordulat|az új polgármester|Az új főpolgármester|marad a/.test(all), 'előzmény nélkül nincs összehasonlítás'); assert.ok(all.includes('a megválasztott polgármester') || all.includes('megválasztott főpolgármester'));
-  assert.ok(all.includes('huszonhárom kerületi polgármester'), 'a 2019-ben hatályos fővárosi szabály'); assert.ok(!all.includes('2024-ben'));
+test('2019-es szimulált választás a 2018-as kezdésből: a 2014-es hivatalos állapothoz mér, a főváros a kerületi polgármesterekből áll össze', () => {
+  const { w, e } = game('hu-2018-05', 'regi', '2019-10-14'), D = new LocalDesk(w, e), L = air(D), all = L.map((x) => x.l.text).join(' '), st = w.local!; assert.ok(D.N.ok); assert.equal(st.src, 2014); assert.equal(st.capital!.seats.reduce((a, x) => a + x[1], 0), 32);
+  assert.ok(all.includes('huszonhárom kerületi polgármester'), 'a 2019-ben hatályos fővárosi szabály'); assert.ok(/mint 2014-ben|a 2014-es aránnyal/.test(all), 'a részvételt a 2014-es hivatalos adathoz méri'); assert.ok(!all.includes('2024'), 'a kezdőnap utáni valós választásra nem hivatkozik');
+  // van előzmény (a 2014-es állapot), ezért a műsor beszélhet maradó és új polgármesterről
+  assert.ok(/marad a|az új polgármester|Az új főpolgármester/.test(all));
+});
+
+test('valós személyt a műsor csak akkor nevez meg hivatalban maradóként, ha a kezdőnapi tisztsége adattal igazolt', () => {
+  for (const [sc, seed, day] of [['hu-2018-05', 'regi', '2019-10-14'], ['hu-2026-12', 'ejszaka', '2029-06-11']] as const) {
+    const { w, e } = sc === 'hu-2026-12' ? G : game(sc, seed, day), D = new LocalDesk(w, e), L = air(D), st = w.local!, all = L.map((x) => x.l.text).join(' '), cards = L.map((x) => JSON.stringify(x.l.g ?? '')).join(' ');
+    let unconfirmed = 0, confirmedKept = 0;
+    ROWS.forEach((r, i) => { if (!isMixed(r) || !mayorIsDocumented(st, i)) return; const nm = mayorName(st, i); assert.ok(D.N.kept(i), `${r.n}: dokumentált polgármester csak hivatalban maradóként szerepelhet`);
+      if (mayorIsConfirmed(st, i)) { confirmedKept++; assert.ok(D.N.named(i)); } else { unconfirmed++; assert.ok(!D.N.named(i)); assert.ok(!all.includes(nm) && !cards.includes(nm), `${r.n}: ${nm} neve igazolás nélkül hangzott el`); } });
+    assert.ok(unconfirmed > 15 && confirmedKept > 15, `${sc}: igazolatlan ${unconfirmed}, igazolt ${confirmedKept}`);
+    // a főpolgármester: ha maradt és igazolt, név szerint; a kitalált utód mindig név szerint
+    assert.ok(all.includes(st.capital!.name)); assert.equal(D.N.capNamed, true);
+  }
+  // igazolás nélkül a főpolgármester sem hangzik el név szerint
+  const { w, e } = game('hu-2018-05', 'regi', '2019-10-14'), N = new LocalNight(w, e); if (N.capKept) { assert.ok(capitalIsConfirmed(w.local!)); }
 });
 
 test('névelő a betűszavak előtt: az MSZP, az LMP, de a NATO, a Fidesz', () => {

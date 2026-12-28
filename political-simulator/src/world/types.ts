@@ -123,11 +123,13 @@ export interface Situation { id: string; thread: string; day: number; due: numbe
 
 /**
  * A magyar települések szimulált állapota. A tömbök sorrendje a data/hu/local-2024.json sorrendje.
- * kind: 'doc' = a hivatalos 2024-es eredmény van érvényben, 'sim' = a játékban tartott választás óta, 'none' = a kezdőnaphoz nincs betöltött hivatalos adat.
- * A tömb (bloc) vagy a játék egy pártjának azonosítója, vagy 'FUGG' (független), 'CIV' (helyi szervezet), vagy a 2024-es jelölőcsoport országos tömbje.
+ * kind: 'doc' = a kezdőnapon érvényes hivatalos eredmény (2014, 2019 vagy 2024) van érvényben, 'sim' = a játékban tartott választás óta, 'none' = a kezdőnaphoz nincs betöltött hivatalos adat.
+ * A tömb (bloc) vagy a játék egy pártjának azonosítója, vagy 'FUGG' (független), 'CIV' (helyi szervezet), vagy a hivatalos jelölőcsoport országos tömbje.
  */
 export interface LocalState {
   kind: 'doc' | 'sim' | 'none'; day: number;
+  /** a kiinduló hivatalos eredmény éve (2014, 2019 vagy 2024): innen származnak a dokumentált nevek és a szimuláció szerkezeti adatai; régi mentésben hiányzik */ src?: number;
+  /** azok a települések, ahol a names-ben álló név valós, dokumentált személyé: 1 = időközi választás hivatalos eredménye (NVI), 2 = a Wikidata szerinti utód */ real?: Record<number, 1 | 2>;
   /** polgármester: tömb ('' = betöltetlen), az első megválasztás éve, szavazatarány ezrelékben */ mayor: string[]; since: number[]; share: number[];
   /** a játékban megválasztott (kitalált) polgármesterek neve; ahol nincs, ott a hivatalos adat neve érvényes */ names: Record<number, string>;
   /** vegyes rendszerű települések: az egyéni kerületek győztes tömbjei és a teljes testület */ wards: Record<number, string[]>; council: Record<number, [string, number][]>;

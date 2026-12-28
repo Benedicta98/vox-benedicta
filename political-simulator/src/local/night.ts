@@ -7,9 +7,9 @@
  */
 import type { ElectionRecord, LocalLast, LocalState, Nation, World } from '../world/types.ts';
 import { clamp } from '../core/dmath.ts';
-import { COUNTIES, LOCAL, ROWS, isMixed } from './data.ts';
+import { COUNTIES, ROWS, isMixed } from './data.ts';
 import { capitalListSeats, capitalRule, countyListSeats } from './rules.ts';
-import { mayorIsDocumented, mayorName, partyOfBloc } from './sim.ts';
+import { capitalIsConfirmed, capitalIsDocumented, mayorIsConfirmed, mayorIsDocumented, mayorName, partyOfBloc } from './sim.ts';
 
 /** Egy polgármester-választás állása: jelöltek [tömb, ezrelék], az élen álló elöl. */
 export interface Race { i: number; p: number; c: [string, number][]; called: boolean }
@@ -62,10 +62,14 @@ export class LocalNight {
   get capKept(): boolean { return this.last.capital?.inc === 0; }
   get capLost(): boolean { return (this.last.capital?.inc ?? -1) > 0; }
   get capPrev(): string { return this.last.capital?.prev ?? ''; }
-  get capDocumented(): boolean { return !!this.st.capital && this.st.capital.name === LOCAL.bp.c[0]?.[0] && this.capKept; }
+  get capDocumented(): boolean { return capitalIsDocumented(this.st) && this.capKept; }
+  /** megnevezhető-e a megválasztott főpolgármester: kitalált szereplő, vagy olyan valós személy, akinek a kezdőnapi tisztsége adattal igazolt */
+  get capNamed(): boolean { return !capitalIsDocumented(this.st) || capitalIsConfirmed(this.st); }
+  /** megnevezhető-e a megválasztott polgármester: kitalált szereplő, vagy olyan valós személy, akinek a kezdőnapi tisztsége adattal igazolt */
+  named(i: number): boolean { return !mayorIsDocumented(this.st, i) || mayorIsConfirmed(this.st, i); }
   prev(i: number): string { return this.last.prev[i] ?? ''; }
   name(i: number): string { return mayorName(this.st, i); }
-  /** a megválasztott polgármester valós, dokumentált személy-e (a 2024-es hivatalos eredmény győztese) */
+  /** a megválasztott polgármester valós, dokumentált személy-e (a kiinduló hivatalos eredmény győztese) */
   documented(i: number): boolean { return mayorIsDocumented(this.st, i); }
   /** egy nagyobb település polgármester-választásának állása a t pillanatban */
   race(i: number, t: number): Race {
@@ -85,9 +89,9 @@ export class LocalNight {
       const b = st.mayor[i]; done++; townsDone++; add(mayors, b); add(towns, b); called.push(i); if (r.k === 1) { districtsDone++; add(districts, b); } if (this.isFlip(i)) flips.push(i);
     }
     const counties: CountyView[] = COUNTIES.filter((c) => c.m !== '01').map((c) => {
-      const q = cv[c.m] ?? [0, 1], p = q[1] ? q[0] / q[1] : 0, fin = this.last.lists[c.m] ?? [], final = p >= 0.9995, list = lead(partial(fin, p, 0.12, 5000 + +c.m));
-      const seats = final ? st.counties[c.m] ?? [] : p > 0 ? merge(countyListSeats(list.map(([, x]) => ({ votes: x })), c.s).seats.map((k, j) => [list[j][0], k])) : [];
-      return { m: c.m, name: c.n, p, list: final ? fin : list, seats, size: c.s, final };
+      const q = cv[c.m] ?? [0, 1], p = q[1] ? q[0] / q[1] : 0, fin = this.last.lists[c.m] ?? [], final = p >= 0.9995, list = lead(partial(fin, p, 0.12, 5000 + +c.m)), size = (st.counties[c.m] ?? []).reduce((a, x) => a + x[1], 0) || c.s;
+      const seats = final ? st.counties[c.m] ?? [] : p > 0 ? merge(countyListSeats(list.map(([, x]) => ({ votes: x })), size).seats.map((k, j) => [list[j][0], k])) : [];
+      return { m: c.m, name: c.n, p, list: final ? fin : list, seats, size, final };
     });
     let capital: NightView['capital'] = null; const L = this.last.capital;
     if (L && st.capital) {

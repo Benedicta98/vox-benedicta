@@ -73,3 +73,8 @@ export const theCountry = (c: string): string => (ART.test(c) ? theW(c) : c);
 export const fixArt = (t: string): string => t.replace(/(^|[\s„(–])([Aa]) („?)(?=(\S+))/g, (m, p, a, q, w) => (the(w) === 'az' ? `${p}${a}z ${q}` : m));
 /** napok ragozva: „30-án”, „1-jén” */
 export const onDay = (d: number): string => (d === 1 ? '1-jén' : d + (/[4579]$|1$|10$/.test(String(d)) || d === 10 ? '-én' : '-án'));
+/** Évszám -ban/-ben raggal a kiejtés szerint: 2016-ban, 2017-ben, 2020-ban, 2024-ben. */
+export function inYear(y: number): string {
+  const u = y % 10, t = Math.floor(y / 10) % 10, back = u ? [3, 6, 8].includes(u) : t ? [2, 3, 6, 8].includes(t) : false;
+  return `${y}-${back ? 'ban' : 'ben'}`;
+}

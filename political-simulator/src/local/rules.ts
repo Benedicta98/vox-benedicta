@@ -1,6 +1,6 @@
 /**
  * A magyar helyi önkormányzati választás szabályai (2010. évi L. törvény), az adott napon hatályos változat szerint.
- * Tiszta függvények: a létszámok és a mandátumkiosztás a hivatalos 2024-es eredményeken ellenőrzöttek (tests/local.test.ts).
+ * Tiszta függvények: a létszámok és a mandátumkiosztás a hivatalos 2014-es, 2019-es és 2024-es eredményeken ellenőrzöttek (tests/local.test.ts).
  * A törvény a lakcímnyilvántartás szerinti lakosságszámmal számol; a KSH lakónépessége ettől a küszöbök közelében eltérhet.
  */
 import { parseDay } from '../core/calendar.ts';
@@ -47,6 +47,12 @@ export type CapitalRule = 'list' | 'mayors';
 export const capitalRule = (day: number): CapitalRule => (day >= D2014 && day < D2024 ? 'mayors' : 'list');
 export const CAPITAL_LIST_SEATS = 32, CAPITAL_COMP_SEATS = 9;
 export const capitalListSeats = (lists: ListVotes[]): { seats: number[]; tie: boolean; passed: boolean[] } => listSeats(lists, CAPITAL_LIST_SEATS, DHONDT, false);
+/**
+ * Fővárosi kompenzációs lista (2014–2019): a kerületi polgármesterjelöltek és a főpolgármester-jelöltek töredékszavazatai alapján 9 hely,
+ * d'Hondt-módszerrel (1–2–3… osztósor) – nem a települési kompenzációs listák 1–3–5 osztósorával. A 2014-es hivatalos kiosztáson ellenőrizve.
+ * A küszöb alkalmazása itt modellfeltevés: a 2014-es eredményben minden lista meghaladta, ezért az adatból nem ellenőrizhető.
+ */
+export const capitalCompSeats = (lists: ListVotes[]): { seats: number[]; tie: boolean; passed: boolean[] } => listSeats(lists, CAPITAL_COMP_SEATS, DHONDT, true);
 /** Az általános választás napja: 2019-ig október második vasárnapja, 2024-től az európai parlamenti választás napja (június második vasárnapja). Ötévente. */
 export function localElectionDay(year: number): number | null {
   if (year < 2014 || (year - 2014) % 5 !== 0) return null; const m = year < 2024 ? 10 : 6; let d = Math.floor(Date.UTC(year, m - 1, 1) / 864e5); while ((((d + 4) % 7) + 7) % 7) d++; return d + 7;
