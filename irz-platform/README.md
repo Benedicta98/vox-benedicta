@@ -47,7 +47,10 @@ cd server && ./gradlew test            # jogosultság, elkülönítés, mentés,
 cd web && npm test && npm run check    # felületi logika, a két nyelv egyezése, típusok
 cd web && node e2e/lesson.mjs          # egy teljes óra két böngészőben, futó „dev” szerver mellett
 cd web && npm run build && node e2e/clock.mjs   # a gyakorlás órája a valódi időhöz mérve, szerver nélkül
+cd web && npm run build && node e2e/update.mjs  # így ér el egy új változat egy eszközt, amelyen még a régi van
 ```
+
+Minden kiadáskor emeld a `web/package.json` verzióját: a Beállítások alján ez látszik, ebből tudható, melyik változat fut egy eszközön.
 
 ## Betűtípusok
 

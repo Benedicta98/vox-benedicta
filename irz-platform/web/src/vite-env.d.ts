@@ -5,3 +5,5 @@ interface ImportMetaEnv {
   readonly VITE_SITE?: string;
 }
 interface ImportMeta { readonly env: ImportMetaEnv }
+/** The app's version, from package.json. */
+declare const __VERSION__: string;

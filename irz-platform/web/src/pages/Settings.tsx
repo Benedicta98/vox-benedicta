@@ -53,6 +53,7 @@ export function Settings({ user }: { user: User }) {
           <button className="btn bad" style={{ justifySelf: 'start' }} onClick={() => setDialog('erase')}>{t.set.erase}</button>
         </section>
         {!learner && <section className="sheet stack s"><h2 className="head">{t.set.ai}</h2><p>{s.ai?.on ? t.set.aiOn : t.set.aiOff}</p>{s.ai?.on && <p className="small soft num">{t.n.left(s.ai.left)}{user.admin && s.ai.monthLimitMicros > 0 && ` · $${(s.ai.monthMicros / 1e6).toFixed(2)} / $${(s.ai.monthLimitMicros / 1e6).toFixed(0)}`}</p>}</section>}
+        <p className="small soft num" style={{ textAlign: 'center' }}>{t.set.version} {__VERSION__}</p>
       </div>
       {dialog === 'password' && <ChangePassword onClose={() => { setDialog(null); devices.again(); }} />}
       {dialog === 'erase' && <Erase onClose={() => setDialog(null)} />}

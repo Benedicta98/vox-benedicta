@@ -19,10 +19,12 @@
 
 - **Ma**: megmondod, mennyi időd van, és kapsz egy utat, indoklással. A „Mást ajánlj” mindig ott van. Ha csak leülnél játszani, ott a szabad gyakorlás.
 - **Művek**: a térképen minden virág egy mű. Arra húz, amerről a legtöbbet jártál benne, és minél távolabb van a közepétől, annál többet fedeztél fel. Lista is van belőle.
-- **Munkaasztal**: kotta, lejátszó állítható tempóval és ismétléssel, csendes óra, felvétel, hallásjáték. Ha kijelölsz egy helyet, az szintváltáskor is megmarad.
-- **Napló**: minden gyakorlás ide kerül. Egy szó is elég, vagy semmi. A „Csak én látom” bejegyzést a tanár sem látja.
+- **Munkaasztal**: kotta, lejátszó állítható tempóval és ismétléssel, csendes óra, felvétel, hallásjáték. Ha kijelölsz egy helyet, az szintváltáskor is megmarad. Az óra a valódi időt méri, lezárt képernyőnél is: ha abbahagyod, állítsd meg, vagy fejezd be a gyakorlást.
+- **Napló**: minden gyakorlás ide kerül. Egy szó is elég, vagy semmi. A „Csak én látom” bejegyzést a tanár sem látja. A perceket és a szöveget utólag is átírhatod.
+- **Folytatás**: befejezés után a „Folytatom”, a naplóban a bejegyzés alatti „Folytatás” ugyanazt a bejegyzést viszi tovább: az óra onnan megy, ahol megállt, és a jegyzeted is ott van. Ez aznap működik így. Korábbi napnál a „Folytatás ma” új bejegyzést kezd ugyanazzal a művel és hellyel, hogy minden nap a saját perceit őrizze.
 - **Tanárom**: beszélgetés, kérdés, hangüzenet, mindig a mű adott helyéhez kötve.
 - **Kapcsolat nélkül** is naplózhatsz: a bejegyzés az eszközön marad, és magától elküldődik, amint lesz internet.
+- **Új változat**: megnyitáskor magától bejön. Ha közben érkezik, amíg dolgozol, semmi nem cserélődik ki a kezed alatt: fent megjelenik az „Új változat érkezett” sor, és a „Frissítés” gombbal válthatsz. Hogy melyik változat fut az eszközödön, a Beállítások alján látod.
 
 ### Telepítés telefonra
 

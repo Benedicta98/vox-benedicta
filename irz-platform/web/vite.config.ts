@@ -30,6 +30,8 @@ function precache(): Plugin {
 
 export default defineConfig({
   base: BASE,
+  // Shown at the foot of the settings, so that anyone can tell which version a device runs. Raise it in package.json with every release.
+  define: { __VERSION__: JSON.stringify(JSON.parse(readFileSync(join(import.meta.dirname, 'package.json'), 'utf8')).version) },
   plugins: [react(), precache()],
   build: { target: 'es2022', chunkSizeWarningLimit: 1600, assetsInlineLimit: 0 },
   server: { proxy: { [BASE + 'api']: { target: 'http://localhost:8080', rewrite: p => p.slice(BASE.length - 1) } } },
