@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Earth: Catastrophe</title>
+  <meta name="claude:search" content="Earth: Catastrophe is a fictional global disaster and civilization simulator played on an interactive 3D globe. The player starts earthquakes, storms, eruptions, epidemics and other events, manages crises, watches cascading consequences on live maps and a timeline, and follows a fictional news channel. Dark operations-room interface in Hungarian and English; a sandbox world simulation, strategy and crisis management game.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./app/styles/base.css">
+  <link rel="stylesheet" href="./app/styles/panels.css">
+  <link rel="stylesheet" href="./app/styles/globe.css">
+  <link rel="stylesheet" href="./app/styles/local.css">
+  <script type="importmap">
+    { "imports": { "three": "./app/vendor/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <div id="globe-host"></div>
+      <div id="local-host" hidden></div>
+    </div>
+    <div id="boot">
+      <div>
+        <div class="boot-title">EARTH: <b>CATASTROPHE</b></div>
+        <div class="boot-status" id="boot-status">Betöltés…</div>
+        <div class="boot-bar"><i id="boot-bar"></i></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./app/src/main.js"></script>
+</body>
+</html>

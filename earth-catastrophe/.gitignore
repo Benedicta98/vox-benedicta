@@ -1,0 +1,7 @@
+node_modules/
+tools/geodata/.cache/
+dist/
+tests/visual/out/
+*.log
+.venv/
+__pycache__/
