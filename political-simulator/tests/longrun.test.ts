@@ -34,7 +34,7 @@ test('25 év: négy játék négy különböző történet; van kormányváltás
 test('50 év: a világ fél évszázad után is működik, a pártrendszer átrendeződött, a gazdaság nem szaladt el', () => {
   const r = longRun('HUN', 50, 'vilag2'); sane(r); const info = describe(r);
   assert.ok(r.allParties >= 12 && r.oldShare < 0.95, info); assert.ok(Object.keys(r.chron).length >= 13, info);
-  assert.ok((r.chron.defect ?? 0) >= 3 && (r.chron.reshuffle ?? 0) >= 1 && (r.chron.byelection ?? 0) >= 15 && (r.chron.leader ?? 0) >= 8, info);
+  assert.ok((r.chron.defect ?? 0) >= 3 && (r.chron.reshuffle ?? 0) + (r.chron.minister ?? 0) >= 10 && (r.chron.byelection ?? 0) >= 15 && (r.chron.leader ?? 0) >= 8, info);
   assert.ok(r.flips >= 4 && r.streak <= 9, info);
   assert.ok(r.range.debt[1] < 160 && r.range.infl[1] < 25 && r.range.unemp[1] < 20, info);
 });

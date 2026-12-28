@@ -115,7 +115,7 @@ for (const id of IDS) test(`${id}: 12 éves játék hiba nélkül, a választás
   const bad = own.filter((x) => HU_ONLY.test(x.title + ' ' + x.body) || (W.head !== 'köztársasági elnök' && /öztársasági elnök/.test(x.title + ' ' + x.body)) || (W.pm !== 'miniszterelnök' && /(?<![a-záéíóöőúüű-])[Mm]iniszterelnök(?![a-záéíóöőúüű-])/.test(x.title + ' ' + x.body)) || (!/lkotmánybíróság/.test(R.t.court) && /lkotmánybíróság/.test(x.title + ' ' + x.body)));
   assert.deepEqual(bad.slice(0, 3).map((x) => `${iso(x.day)} ${x.title} — ${x.body}`.slice(0, 200)), []);
   // archívum és felsőház
-  const arch = archiveOf(w, id); assert.equal(arch.filter((x) => x.kind === 'lower' && x.sim).length, par.length); for (const x of arch.filter((x) => x.kind === 'lower' && x.sim && x.day < end - 120)) assert.ok(x.gov, `${iso(x.day)}: a választás utáni kormány hiányzik az archívumból`);
+  const arch = archiveOf(w, id); assert.equal(arch.filter((x) => x.kind === 'lower' && x.sim).length, par.length); for (const x of arch.filter((x) => x.kind === 'lower' && x.sim && x.day < end - 120)) assert.ok(x.gov || /nem alakult kormány/.test(x.note ?? ''), `${iso(x.day)}: a választás utáni kormány hiányzik az archívumból`);
   if (W.upper?.[1]) { assert.equal(sum(c.upper!.seats), W.upper[0]); assert.ok(arch.some((x) => x.kind === 'upper'), 'nem volt felsőházi választás'); }
   if (id === 'CZE' || id === 'JPN') for (const x of arch.filter((x) => x.kind === 'upper')) { const t = ymd(x.day); assert.equal(weekday(x.day), id === 'CZE' ? 6 : 0); assert.equal(t.m, id === 'CZE' ? 10 : 7); assert.equal(t.y % (id === 'CZE' ? 2 : 3), 0); }
   // a naptár a szabály szerinti következő napot mutatja

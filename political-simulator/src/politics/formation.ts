@@ -106,6 +106,7 @@ export function snapElection(w: World, why: string, days = 75): void {
   const n = w.nation, c = w.countries[n.id]; if (c.nextElection - w.day < days + 20 && c.nextElection > w.day) return;
   let d = w.day + days; while (((d + 4) % 7 + 7) % 7) d++; c.nextElection = d;
   if (n.government) n.government.caretaker = true;
+  { const last = [...(w.archive?.[c.id] ?? [])].reverse().find((r) => r.kind === 'lower'); if (last?.sim && last.gov === undefined) last.note = `${last.note ? last.note + '; ' : ''}a választás után nem alakult kormány, előrehozott választás következett`; }
   n.campaign = null; n.effect.snap = (n.effect.snap ?? 0) + 1;
   chron(w, 'snap', `Előrehozott választást írtak ki. ${why}`);
   news(w, { topic: 'election', w: 0.9, title: say(n, rngOf(w, 'formation'), ['Előrehozott választást írtak ki', 'Az urnák döntenek: előrehozott választás jön']), body: `${why} A szavazás ${Math.round((d - w.day) / 7)} hét múlva lesz.`, tone: -0.2 });

@@ -58,3 +58,15 @@ test('Pártok összefogása: csak egymáshoz közel álló pártok egyesülnek, 
     assert.ok(merged >= 0);
   }
 });
+
+test('Területi átrendeződés: a körzetek közti különbség fél évszázad alatt sem olvad el, többségi rendszerben nincs tarolás szűk győzelemből', () => {
+  const sd = (a: number[]): number => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length); };
+  const w = newGame({ seed: 'terulet', mode: 'observer', country: 'USA' } as never), n = w.nation, two = (): number => { const [A, B] = Object.entries(n.support).sort((a, b) => b[1] - a[1]).map((x) => x[0]); return sd(n.cons.map((c) => (c.base[A] ?? -6) - (c.base[B] ?? -6))); };
+  const s0 = two(), order0 = n.cons.map((c, i) => [i, (c.base['USA-0'] ?? -6) - (c.base['USA-1'] ?? -6)] as const).sort((a, b) => a[1] - b[1]).map((x) => x[0]); let el = n.elections.length; const rows: [number, number][] = [];
+  for (let d = 0; d < 365.25 * 50; d++) { tick(w); for (; el < n.elections.length; el++) { const e = n.elections[el]; if (e.kind !== 'parliament') continue; const S = Object.values(e.seats).reduce((a, b) => a + b, 0), top = Object.entries(e.seats).sort((a, b) => b[1] - a[1])[0]; rows.push([e.list[top[0]] ?? 0, top[1] / S]); } }
+  const s1 = two(); assert.ok(s1 > 0.6 * s0 && s1 < 1.6 * s0, `a körzetek közti szórás ${s0.toFixed(3)} → ${s1.toFixed(3)}`);
+  assert.ok(rows.length >= 24); for (const [v, s] of rows) assert.ok(v > 0.6 || s < 0.9, `tarolás: ${(v * 100).toFixed(0)}% szavazattal a mandátumok ${(s * 100).toFixed(0)}%-a`);
+  // a mintázat közben átalakul: a körzetek sorrendje ötven év után már nem a kezdeti
+  const rank = new Map(order0.map((i, k) => [i, k])), now = n.cons.map((c, i) => [i, (c.base['USA-0'] ?? -6) - (c.base['USA-1'] ?? -6)] as const).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+  const moved = now.filter((i, k) => Math.abs(rank.get(i)! - k) > n.cons.length / 4).length / n.cons.length; assert.ok(moved > 0.1 && moved < 0.9, `a körzetek ${(moved * 100).toFixed(0)}%-a került messze a kezdeti helyétől`);
+});

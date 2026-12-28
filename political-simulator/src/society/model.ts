@@ -29,7 +29,7 @@ export const BASE_SALIENCE: Record<GroupId, Record<IssueId, number>> = {
 export const BASE_TURNOUT: Record<GroupId, number> = { young: -0.25, families: 0.05, workers: -0.12, graduates: 0.28, rural: -0.05, elderly: 0.12 };
 
 /** A választási rendszer többségi elemének súlya 0–1: ennyire éri meg a választóknak az esélyes jelöltre összpontosítani. */
-export const majoritarian = (n: Nation): number => { const k = n.electoral.kind; return k === 'fptp' || k === 'tworound' || k === 'irv' ? 1 : k === 'hu' || k === 'parallel' ? 0.6 : 0; };
+export const majoritarian = (n: Nation): number => { const k = n.electoral.kind; return k === 'fptp' || k === 'tworound' || k === 'irv' ? 1 : k === 'hu' || k === 'hu89' || k === 'parallel' ? 0.6 : 0; };
 export const activeParties = (n: Nation): PartyId[] => n.parties.filter((p) => p.active).map((p) => p.id);
 
 /** Teljesítménymutatók 0–1 között, a gazdaság és a politika állapotából. */
@@ -168,12 +168,20 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
     }
     g.turnout = clamp(approach(g.turnout, clamp(n.effect.turnout0 +  BASE_TURNOUT[g.id] * 0.5 + 0.10 * Math.abs(dis) + (n.campaign ? 0.03 : 0), 0.2, 0.93), 1.2, dt), 0.2, 0.93);
   }
-  // hosszú távú átrendeződés: a területi beágyazottság lassan a mindenkori országos átlag felé olvad
-  const k = 1 - dexp(-dt / 26);
-  for (const p of live) { let m = 0, e = 0; for (const x of n.cons) if ((x.base[p.id] ?? -6) > -9) { m += (x.base[p.id] ?? -6) * x.electors; e += x.electors; } if (!e) continue; m /= e; for (const x of n.cons) if ((x.base[p.id] ?? -6) > -9) x.base[p.id] = (x.base[p.id] ?? -6) + (m - (x.base[p.id] ?? -6)) * k; }
+  // hosszú távú átrendeződés: a területi beágyazottság lassan átalakul. A régi mintázat 26 éves időállandóval halványul, a helyére új,
+  // részben régiónként közös eltérések lépnek, így a körzetek közti különbség mértéke megmarad. (Ha a mintázat csak halványulna, az ország
+  // évtizedek alatt egyformává válna, és többségi rendszerben a győztes 55–60%-kal minden körzetet elvinne.)
+  const rho = dexp(-dt / 26), mix = Math.sqrt(1 - rho * rho);
+  for (const p of live) {
+    let m = 0, e = 0; for (const x of n.cons) { const b = x.base[p.id] ?? -6; if (b > -9) { m += b * x.electors; e += x.electors; } } if (!e) continue; m /= e;
+    let v = 0; for (const x of n.cons) { const b = x.base[p.id] ?? -6; if (b > -9) v += (b - m) ** 2 * x.electors; } const s = Math.sqrt(v / e), reg: Record<string, number> = {};
+    for (const x of n.cons) { const b = x.base[p.id] ?? -6; if (b <= -9) continue; const z = 0.75 * (reg[x.region] ??= rng.n(0, 1)) + 0.66 * rng.n(0, 1); x.base[p.id] = m + (b - m) * rho + mix * s * z; }
+  }
   // két nagy tábor: a vesztes a középhez igazodik, a tartós fölény évek alatt elolvad
   if (loose < 0.6) for (const p of live) { const s = n.support[p.id] ?? 0; if (s > 0.25 && Math.abs(s - 0.47) > 0.02) { const v = -0.4 * (s - 0.47) * dt; for (const x of n.cons) x.base[p.id] = (x.base[p.id] ?? -6) + v; } }
-  // a kötődések közös része beépül az alapba, különben évtizedek alatt telítődne
+  // tartós fölény sokpárti rendszerben: a nyolc évnél régebben megszakítás nélkül vezető kormánypárt területi beágyazottsága évről évre kopik,
+  // amíg a támogatottsága 38% felett van; különben a kezdőnapi erőviszony örökre beépítve maradna, és a világ egyhangúvá válna
+  if (loose >= 0.6 && n.government && yearsInPower > 8) { const id = n.government.parties[0], s = n.support[id] ?? 0; if (s > 0.38) { const v = -0.5 * (s - 0.38) * clamp((yearsInPower - 8) / 6, 0, 1) * dt; for (const x of n.cons) if (x.base[id] !== undefined) x.base[id] += v; } }
   for (const i of ISSUE_IDS) n.media[i] = approach(n.media[i], 0.25, 0.12, dt);
   n.satisfaction = satN / satW;
   n.effect.asp = clamp(approach(n.effect.asp ?? 0, (n.effect.asp ?? 0) + 1.6 * (n.satisfaction - 49.5) / 100, 3.5, dt), -0.2, 0.3); // igényszint: a tartós jólétet természetesnek veszik

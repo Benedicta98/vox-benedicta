@@ -24,6 +24,9 @@ export interface Sandbox { startYear?: number; parties?: { id: string; support?:
 export interface NewGame { seed: string; mode: Mode; scenario?: string; country: string; startDay?: number; character?: CharacterSpec; party?: PartySpec; /** helyi pálya (Magyarország): a település sorszáma és a jelölő párt vagy 'FUGG' */ local?: LocalSpec; sandbox?: Sandbox; events?: number }
 export const FORMAT = 3;
 
+/** A kormányt vezető párt megszakítás nélküli kormányzásának kezdete azokon a kezdőpontokon, ahol ez korábbi, mint a hivatalban lévő kabinet beiktatása:
+ *  a Medgyessy-kormány 2002. május 27-én, a második Orbán-kormány 2010. május 29-én lépett hivatalba. */
+const LEAD_SINCE: Record<string, [string, string]> = { 'hu-2006-06': ['MSZP', '2002-05-27'], 'hu-2014-06': ['FIDESZ', '2010-05-29'], 'hu-2018-05': ['FIDESZ', '2010-05-29'], 'hu-2022-05': ['FIDESZ', '2010-05-29'], 'hu-2026-01': ['FIDESZ', '2010-05-29'] };
 export function newGame(o: NewGame): World {
   { const h = withHistoric(o.country === 'HUN' ? o.scenario : undefined, () => newGame(o)); if (h) return h; } // történelmi kezdőpont (1990–2014): ugyanez az út, a kezdőpont a hívás idejére kerül a listába
   const sc = o.country === 'HUN' ? SCENARIOS.find((s) => s.id === o.scenario) ?? SCENARIOS[0] : null, start = sc ? parseDay(sc.start) : o.startDay ?? parseDay('2027-01-01');
@@ -36,6 +39,8 @@ export function newGame(o: NewGame): World {
   const orgs: World['orgs'] = {}; for (const x of Object.values(countries)) for (const g of x.orgs) (orgs[g] ??= []).push(x.id);
   const w: World = { format: FORMAT, dataVersion: DATA_VERSION, seed: o.seed, mode: o.mode, scenario: sc?.id ?? 'world-2027', id: hash(o.seed + iso(start) + o.country), parent: null, day: start, start, rng: {}, focus: o.country, countries, nation, player: null, rel: {}, treaties: [], orgs, global: { energy: 0, cycle: 0, tech: 0.0005, temp: 0, trade: 1, tension: 0.35 }, wars: [], commands: [], settings: { drift: o.sandbox?.drift ?? 1, events: o.sandbox?.events ?? o.events ?? 1, difficulty: 1 } };
   const n = w.nation; for (const x of Object.values(countries)) for (const s of x.shocks) s.from = start;
+  // dokumentált kiinduló tény: mióta vezeti megszakítás nélkül ugyanaz a párt a kormányt (a kormányzás kopása ebből számol, nem az éppen hivatalban lévő kabinet beiktatásától)
+  { const since = sc && LEAD_SINCE[sc.id]; if (since && n.government?.parties[0] === since[0] && parseDay(since[1]) < start) n.effect.leadSince = parseDay(since[1]); }
   // dokumentált kiinduló tény: a 2022. február 24-én kezdődött háború a kezdőnapok mindegyikén tartott (kivéve 2018)
   if (start >= parseDay('2022-02-24') && o.country !== 'UKR' && o.country !== 'RUS') { w.wars.push({ a: 'RUS', b: 'UKR', since: parseDay('2022-02-24'), intensity: 0.7 }); w.rel['RUS|UKR'] = -100; w.global.tension = 0.5; }
   initLocal(w);

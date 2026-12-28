@@ -52,7 +52,8 @@ export function mergeParties(w: World, s: MergeSpec): { ok: boolean; text: strin
   // 4. kormány, kormányalakítás, törvényhozás
   const g = n.government; if (g) { g.parties = uniq(g.parties.map(to)); for (const m of g.ministers) if (m.party) m.party = to(m.party); for (const x of g.agreement) x.party = to(x.party); }
   const f = n.formation; if (f) { const ok = ps.map((p) => f.offers[p.id]).filter((x) => x?.accepted); f.formateur = to(f.formateur); f.partners = uniq(f.partners.map(to)).filter((x) => x !== f.formateur); for (const id of all) delete f.offers[id]; if (ok.length && f.formateur !== K) f.offers[K] = { ...ok[0], party: K, posts: uniq(ok.flatMap((x) => x.posts)), policies: ok.flatMap((x) => x.policies) }; }
-  for (const b of n.bills) if (!['law', 'rejected', 'withdrawn'].includes(b.stage)) { b.by = to(b.by); for (const id of all) if (id !== K || !isPlayerParty(w, K)) delete b.lines[id]; const d = b.payload?.deals as Record<PartyId, number> | undefined; if (d) gather(d); }
+  for (const b of n.bills) if (!['law', 'rejected', 'withdrawn'].includes(b.stage)) { b.by = to(b.by); for (const id of all) if (id !== K || !isPlayerParty(w, K)) delete b.lines[id]; const d = b.payload?.deals as Record<PartyId, number> | undefined; if (d) gather(d);
+    const v = b.votes?.byParty; if (v && [...all].some((id) => v[id])) { const s: [number, number, number] = [0, 0, 0]; for (const id of all) { const x = v[id]; if (x) { s[0] += x[0]; s[1] += x[1]; s[2] += x[2]; delete v[id]; } } v[K] = s; } }
 
   // 5. kampány, felmérések, idősorok
   const C = n.campaign; if (C) { const pl = ps.map((p) => C.plans[p.id]).find((x) => x); if (!C.plans[K] && pl) C.plans[K] = pl; for (const id of out) delete C.plans[id]; gather(C.spent); for (const b of Object.values(C.boost)) { const v = mean((p) => b[p.id] ?? 0); for (const id of out) delete b[id]; b[K] = v; } }

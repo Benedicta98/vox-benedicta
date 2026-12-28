@@ -44,11 +44,13 @@ export function audit(w: World, size: number): string[] {
 
 export function longRun(country: string, years: number, seed: string, scenario?: string): LongRun {
   const w = newGame({ seed, mode: 'observer', country, ...(scenario ? { scenario } : {}) } as NewGame), n = w.nation, e = w.countries[country].eco, t0 = performance.now();
-  const start = new Set(n.parties.filter((p) => p.active).map((p) => p.id)), size = n.mps.length, range: Record<string, [number, number]> = {}, faults: string[] = [], elections: LongRun['elections'] = [], perYear: Record<number, number> = {};
+  const start = new Set(n.parties.filter((p) => p.active).map((p) => p.id)), range: Record<string, [number, number]> = {}, faults: string[] = [], elections: LongRun['elections'] = [], perYear: Record<number, number> = {};
   const track = (k: string, v: number): void => { const x = (range[k] ??= [v, v]); x[0] = Math.min(x[0], v); x[1] = Math.max(x[1], v); if (!Number.isFinite(v)) faults.push(`${k} nem véges szám (${iso(w.day)})`); };
+  // a parlament létszáma a hatályos szabályt követi: ha egy dokumentált reform megváltoztatja (Magyarország, 2011: 386 → 199), az nem hiba
+  let size = n.mps.length, rule = w.countries[country].inst.lower.seats;
   let el = n.elections.length, lead = n.government?.parties[0] ?? '', leadChanges = 0, newLed = false, gap = 0, noGov = 0, snaps = (n.chron ?? []).filter((c) => c.kind === 'snap').length;
   for (let d = 0; d < 365.25 * years && faults.length < 6; d++) {
-    tick(w);
+    tick(w); { const now = w.countries[country].inst.lower.seats; if (now !== rule) { rule = now; size = now; } }
     const g = n.government; if (!g || g.caretaker) { gap++; noGov = Math.max(noGov, gap); } else { gap = 0; if (g.parties[0] !== lead) { leadChanges++; lead = g.parties[0]; } if (!start.has(g.parties[0])) newLed = true; }
     for (; el < n.elections.length; el++) {
       const x = n.elections[el]; if (x.kind !== 'parliament') continue;

@@ -134,10 +134,17 @@ export function stepLife(w: World): void {
   if (mj > 0 && g0 && !quiet && ev > 0 && left > 150 && left < 720 && w.day - (n.effect.bloc ?? -9999) > 400) {
     const sup = (p: Party): number => n.support[p.id] ?? 0, opp = n.parties.filter((p) => p.active && !isLump(p) && !inGov(n, p.id)).sort((a, b) => sup(b) - sup(a)), lead = n.support[g0.parties[0]] ?? 0, top = opp[0] ? sup(opp[0]) : 0;
     const mid = opp.filter((p) => sup(p) > 0.025 && sup(p) < 0.17 && !isPlayerParty(w, p.id) && !HOME[n.id]?.[p.short]);
-    if (opp.length >= 3 && mid.length >= 2 && top > 0 && lead > 1.5 * top) {
+    // tartós fölény (a kormány fő pártja két ciklusnál régebben vezet): a legnagyobb ellenzéki párt is a tömörülés magja lehet, és a mérce enyhül
+    const long = (w.day - (n.effect.leadSince ?? g0.since)) / 365 > 7, o0 = opp[0], core = long && o0 && !mid.includes(o0) && !isPlayerParty(w, o0.id) && !HOME[n.id]?.[o0.short] ? [o0, ...mid] : mid;
+    if (opp.length >= 3 && core.length >= 2 && mid.length >= 1 && top > 0 && lead > 1.5 * top) {
       let best: { a: Party; b: Party; v: number } | null = null;
-      for (let i = 0; i < mid.length; i++) for (let j = i + 1; j < mid.length; j++) { const a = mid[i], b = mid[j]; if (a.real && b.real && !kindred(n, a, b)) continue; const v = compat(n, a, b) + (a.focusIssue === b.focusIssue ? 0.3 : 0) + 0.004 * ((a.relations[b.id] ?? 0) + (b.relations[a.id] ?? 0)); if (!best || v > best.v) best = { a, b, v }; }
-      if (best && best.v > -0.15 && r.bool(clamp(0.04 + 0.12 * mj * (lead / top - 1.5), 0.03, 0.22) * ev)) { n.effect.bloc = w.day; absorb(w, best.a, best.b, true); }
+      for (let i = 0; i < core.length; i++) for (let j = i + 1; j < core.length; j++) {
+        const a = core[i], b = core[j], rel = (a.relations[b.id] ?? 0) + (b.relations[a.id] ?? 0), c0 = compat(n, a, b);
+        // dokumentált pártok csak akkor fognak össze, ha rokonok, vagy a táboruk közel áll egymáshoz és a viszonyuk nem ellenséges
+        if (a.real && b.real && !kindred(n, a, b) && !(c0 > (long ? 0.2 : 0.3) && rel > -10)) continue;
+        const v = c0 + (a.focusIssue === b.focusIssue ? 0.3 : 0) + 0.004 * rel; if (!best || v > best.v) best = { a, b, v };
+      }
+      if (best && best.v > -0.15 && r.bool(clamp(0.04 + 0.12 * mj * (lead / top - 1.5) + (long ? 0.05 : 0), 0.03, long ? 0.3 : 0.22) * ev)) { n.effect.bloc = w.day; absorb(w, sup(best.a) >= sup(best.b) ? best.a : best.b, sup(best.a) >= sup(best.b) ? best.b : best.a, true); }
     }
   }
   cabinet(w, r, ev, left);
