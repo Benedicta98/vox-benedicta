@@ -15,11 +15,13 @@ registerStrings('boot', {
     world: 'Világadatok betöltése…', modules: 'Szimulációs modulok indítása…', globe: 'Földgömb felépítése…',
     ui: 'Kezelőfelület…', failed: 'Az indítás nem sikerült: {msg}', missing: 'Hiányzó összetevő: {name}',
     noWebgl: 'A 3D megjelenítés nem indult el ezen az eszközön (WebGL nem érhető el). A szimuláció és a panelek működnek.',
+    synthetic: 'A valós világadatcsomag nem érhető el, ezért egyszerűsített tesztvilág töltődött be.',
   },
   en: {
     world: 'Loading world data…', modules: 'Starting simulation modules…', globe: 'Building the globe…',
     ui: 'Interface…', failed: 'Start-up failed: {msg}', missing: 'Missing component: {name}',
     noWebgl: '3D rendering could not start on this device (WebGL unavailable). The simulation and panels still work.',
+    synthetic: 'The real world data pack is not available, so a simplified test world was loaded.',
   },
 });
 
@@ -58,9 +60,24 @@ async function boot() {
   setLang(lang);
 
   progress('boot.world', 0.1);
-  const res = await fetch('./data/world/world.json');
-  if (!res.ok) throw new Error(`world.json: HTTP ${res.status}`);
-  const world = new World(await res.json());
+  // The real data pack is built by tools/geodata. Without it (fresh checkout, or ?world=synthetic)
+  // the small synthetic test world is used so the game still starts.
+  let worldData = null;
+  const notes = [];
+  if (opts.world !== 'synthetic') {
+    try {
+      const res = await fetch('./data/world/world.json');
+      if (res.ok) worldData = await res.json();
+    } catch (err) {
+      console.warn('[boot] world.json could not be loaded:', err && err.message);
+    }
+  }
+  if (!worldData) {
+    const { makeSyntheticWorldData } = await import('../../sim/world/synthetic.js');
+    worldData = makeSyntheticWorldData();
+    if (opts.world !== 'synthetic') notes.push(t('boot.synthetic'));
+  }
+  const world = new World(worldData);
 
   progress('boot.modules', 0.35);
   const [news, assistant, scenarios] = await Promise.all([
@@ -79,12 +96,12 @@ async function boot() {
   game.newGame({
     seed: opts.seed !== undefined ? opts.seed : 2030,
     scenarioId: opts.scenario || null,
+    variantId: opts.variant || null,
     config: opts.mode ? { mode: opts.mode } : {},
   });
 
   progress('boot.globe', 0.55);
   const ctx = { game, world, globe: null, local: null };
-  const notes = [];
   const globeMod = await optional('./globe/index.js', 'globe');
   if (globeMod && globeMod.GlobeView) {
     try {

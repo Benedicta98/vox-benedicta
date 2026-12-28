@@ -105,7 +105,12 @@ a { color: var(--data); }
   color: var(--accent); border: 1px solid rgba(255, 180, 84, 0.45); border-radius: 3px; padding: 2px 6px; white-space: nowrap;
 }
 .topbar-group { display: flex; align-items: center; gap: 8px; }
-.topbar-spacer { flex: 1 1 auto; min-width: 0; }
+#topbar > * { flex: none; }
+#topbar .seg { flex-wrap: nowrap; max-width: none; }
+@media (max-width: 1500px) { #topbar .seg[role="group"] button span { display: none; } }
+@media (max-width: 1280px) { #topbar { gap: 10px; } .fiction-tag { font-size: 9.5px; padding: 2px 6px; } .topstat:nth-of-type(n+2) { display: none; } }
+@media (max-width: 1060px) { .topstat { display: none; } .clock { min-width: 0; } }
+#topbar > .topbar-spacer { flex: 1 1 auto; min-width: 0; }
 .clock { display: flex; flex-direction: column; line-height: 1.1; min-width: 150px; }
 .clock-date { font-family: var(--font-display); font-size: 19px; font-weight: 600; letter-spacing: 0.03em; white-space: nowrap; }
 .clock-sub { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-faint); letter-spacing: 0.06em; white-space: nowrap; }

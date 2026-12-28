@@ -21,11 +21,11 @@ import { SaveStore } from './storage.js';
 import { Timeline, createSimulation, restoreSimulation, defaultModules, TICKS_PER_DAY } from '../../sim/index.js';
 
 export const SPEEDS = [
-  { id: 'h1', ticksPerSec: 1, label: { hu: '1 óra/mp', en: '1 h/s' } },
-  { id: 'h6', ticksPerSec: 6, label: { hu: '6 óra/mp', en: '6 h/s' } },
-  { id: 'd1', ticksPerSec: 24, label: { hu: '1 nap/mp', en: '1 d/s' } },
-  { id: 'w1', ticksPerSec: 168, label: { hu: '1 hét/mp', en: '1 wk/s' } },
-  { id: 'm1', ticksPerSec: 720, label: { hu: '1 hónap/mp', en: '1 mo/s' } },
+  { id: 'h1', ticksPerSec: 1, short: { hu: '1 óra', en: '1 h' }, label: { hu: '1 óra másodpercenként', en: '1 hour per second' } },
+  { id: 'h6', ticksPerSec: 6, short: { hu: '6 óra', en: '6 h' }, label: { hu: '6 óra másodpercenként', en: '6 hours per second' } },
+  { id: 'd1', ticksPerSec: 24, short: { hu: '1 nap', en: '1 d' }, label: { hu: '1 nap másodpercenként', en: '1 day per second' } },
+  { id: 'w1', ticksPerSec: 168, short: { hu: '1 hét', en: '1 wk' }, label: { hu: '1 hét másodpercenként', en: '1 week per second' } },
+  { id: 'm1', ticksPerSec: 720, short: { hu: '1 hónap', en: '1 mo' }, label: { hu: '1 hónap másodpercenként', en: '1 month per second' } },
 ];
 
 const FRAME_BUDGET_MS = 14;
@@ -53,6 +53,7 @@ export class Game extends Emitter {
     this.desk = null;
     this.assistant = null;
     this.scenario = null;
+    this.variantId = null;
 
     this.speedIndex = 2;
     this.paused = true;
@@ -79,13 +80,15 @@ export class Game extends Emitter {
 
   /**
    * Starts a new game.
-   * @param {object} o { seed, startDate, config, scenarioId }
+   * @param {object} o { seed, startDate, config, scenarioId, variantId }
+   *   scenarioId picks a definition from sim/scenarios; variantId one of its alternative-history variants.
    */
-  newGame({ seed = 1, startDate, config = {}, scenarioId = null } = {}) {
+  newGame({ seed = 1, startDate, config = {}, scenarioId = null, variantId = null } = {}) {
     let sim;
     this.scenario = scenarioId ? this.scenarios.find((s) => s.id === scenarioId) || null : null;
+    this.variantId = this.scenario ? variantId : null;
     if (this.scenario && this._applyScenario) {
-      sim = this._applyScenario(this.scenario, { world: this.world, modules: this.modules, seed, config });
+      sim = this._applyScenario(this.scenario, { world: this.world, modules: this.modules, seed, startDate, config, variantId: this.variantId });
     } else {
       sim = createSimulation({ world: this.world, modules: this.modules, seed, startDate, config });
     }
@@ -257,6 +260,7 @@ export class Game extends Emitter {
       version: 1,
       name,
       scenarioId: this.scenario ? this.scenario.id : null,
+      variantId: this.variantId || null,
       tick: sim.tick,
       date: sim.date.toISOString(),
       mode: sim.config.mode,
@@ -270,6 +274,7 @@ export class Game extends Emitter {
     if (!bundle || bundle.format !== BUNDLE_FORMAT) throw new Error('not_a_save');
     const timeline = Timeline.restore(bundle.timeline, { world: this.world, modules: this.modules });
     this.scenario = bundle.scenarioId ? this.scenarios.find((s) => s.id === bundle.scenarioId) || null : null;
+    this.variantId = this.scenario ? bundle.variantId || null : null;
     this.setPaused(true);
     this._install(timeline, 'load');
     if (this.desk && bundle.desk && this.desk.restore) {

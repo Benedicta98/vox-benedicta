@@ -23,7 +23,7 @@ import { SPEEDS } from '../game.js';
 registerStrings('shell', {
   hu: {
     fiction: 'Fiktív szimuláció',
-    pause: 'Szünet', play: 'Indítás', step: 'Egy nap előre',
+    pause: 'Szünet', play: 'Indítás', step: 'Egy nap előre', speed: 'Időgyorsítás',
     population: 'Népesség', deaths: 'Áldozatok', events: 'Aktív események', branch: 'Idővonal-ág',
     close: 'Bezárás', language: 'Nyelv', fullscreen: 'Teljes képernyő',
     globeView: 'Globális nézet', localView: 'Helyi nézet',
@@ -34,7 +34,7 @@ registerStrings('shell', {
   },
   en: {
     fiction: 'Fictional simulation',
-    pause: 'Pause', play: 'Play', step: 'One day forward',
+    pause: 'Pause', play: 'Play', step: 'One day forward', speed: 'Time acceleration',
     population: 'Population', deaths: 'Deaths', events: 'Active events', branch: 'Timeline branch',
     close: 'Close', language: 'Language', fullscreen: 'Full screen',
     globeView: 'Global view', localView: 'Local view',
@@ -99,7 +99,7 @@ export class Shell {
     this.t.sub = h('div.clock-sub', '');
     this.t.play = h('button.icon-btn', { type: 'button', onclick: () => g.togglePause() });
     this.t.step = h('button.icon-btn', { type: 'button', title: t('shell.step'), 'aria-label': t('shell.step'), html: iconSvg('step-forward'), onclick: () => g.advance(24) });
-    this.t.speeds = h('div.seg', { role: 'group' }, SPEEDS.map((s, i) => h('button', { type: 'button', dataset: { i: String(i) }, onclick: () => { g.setSpeed(i); g.setPaused(false); } }, L(s.label))));
+    this.t.speeds = h('div.seg', { role: 'group', 'aria-label': t('shell.speed') }, SPEEDS.map((s, i) => h('button', { type: 'button', title: L(s.label), dataset: { i: String(i) }, onclick: () => { g.setSpeed(i); g.setPaused(false); } }, L(s.short))));
     this.t.pop = h('div.topstat-value.num', '—');
     this.t.deaths = h('div.topstat-value.num', '—');
     this.t.events = h('div.topstat-value.num', '—');
