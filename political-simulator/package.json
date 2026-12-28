@@ -13,6 +13,7 @@
     "check": "tsc --noEmit",
     "test": "node --test --test-reporter=spec \"tests/*.test.ts\"",
     "soak": "node tools/soak.ts",
+    "unreal:local": "node tools/unreal/local-show.ts",
     "data": "node tools/data/geo.mjs && node tools/data/countries.mjs && node tools/data/worldbank.mjs"
   },
   "devDependencies": {

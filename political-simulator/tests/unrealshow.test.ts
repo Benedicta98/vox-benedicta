@@ -1,0 +1,59 @@
+/** Az önkormányzati választási éjszaka kiadása az Unreal-stúdiónak: a szerződés alakja, és hogy a szöveg, a grafika és az állás ugyanazt mondja. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ROWS } from '../src/local/data.ts';
+import { LocalNight } from '../src/local/night.ts';
+import { blocName, mayorIsConfirmed, mayorIsDocumented, mayorName } from '../src/local/sim.ts';
+import { buildLocalShow, simulateLocal } from '../tools/unreal/local-show.ts';
+
+const { w, e } = simulateLocal({ seed: 'unreal-onk', scenario: 'hu-2018-05' }), S = buildLocalShow(w, e);
+
+test('Unreal-kiadás: a szerződés mezői megvannak, a fájl szimulációként jelölt és ismételhető', () => {
+  assert.equal(S.format, 'gps-studio'); assert.equal(S.version, 1); assert.equal(S.kind, 'local-election-night');
+  assert.equal(S.source.status, 'simulated'); assert.equal(S.source.label, 'SZIMULÁCIÓ'); assert.match(S.source.note, /Nem előrejelzés/);
+  assert.equal(S.date, '2019-10-13'); assert.match(S.title, /önkormányzati választás/i); assert.equal(S.units.seats, 'polgármester');
+  // a 2018-as kezdés előzménye a 2014-es hivatalos eredmény
+  assert.equal(S.previous.status, 'documented'); assert.equal(S.previous.date, '2014');
+  assert.deepEqual(JSON.parse(JSON.stringify(S)), S, 'nincs benne JSON-ban elvesző érték');
+  assert.equal(JSON.stringify(buildLocalShow(w, e)), JSON.stringify(S), 'ugyanabból az állapotból ugyanaz a fájl');
+  // csak a csatorna kitalált munkatársai szerepelnek, politikus nem szólal meg
+  assert.equal(S.cast.length, 2); assert.ok(S.cast.every((c) => c.partyId === '')); assert.ok(S.cues.every((c) => c.speaker < S.cast.length && c.place === 'studio'));
+  const ids = new Set(S.parties.map((p) => p.id)); for (const r of [...S.result, ...S.frames.flatMap((f) => f.rows)]) assert.ok(ids.has(r.partyId), r.partyId); for (const c of S.calls) assert.ok(ids.has(c.partyId)); for (const t of S.constituencies) assert.ok(!t.previous || ids.has(t.previous));
+});
+
+test('Unreal-kiadás: a megszólalások egymás után következnek, a számlálás 0-ról 100 százalékra jut, a végeredmény a játék állapota', () => {
+  assert.ok(S.cues.length >= 20, `megszólalások: ${S.cues.length}`);
+  for (let i = 1; i < S.cues.length; i++) assert.ok(S.cues[i].t >= S.cues[i - 1].t + S.cues[i - 1].dur - 0.011, `átfedés a ${i}. megszólalásnál`);
+  assert.ok(S.cues.at(-1)!.t + S.cues.at(-1)!.dur <= S.duration);
+  assert.equal(S.frames[0].counted, 0); assert.equal(S.frames.at(-1)!.counted, 1);
+  for (let i = 1; i < S.frames.length; i++) { assert.ok(S.frames[i].counted >= S.frames[i - 1].counted); assert.ok(S.frames[i].mayorsDone >= S.frames[i - 1].mayorsDone); assert.ok(S.frames[i].townsDone >= S.frames[i - 1].townsDone); }
+  const st = w.local!, fin = S.frames.at(-1)!;
+  assert.deepEqual(fin.rows, S.result); assert.equal(S.result.reduce((a, r) => a + r.seats, 0), S.seatsTotal); assert.equal(S.seatsTotal, st.mayor.filter((b) => b).length);
+  const by: Record<string, number> = {}; for (const b of st.mayor) if (b) by[b] = (by[b] ?? 0) + 1; for (const r of S.result) assert.equal(r.seats, by[r.partyId]);
+  // minden nagyobb település választása eldől, mindegyik pontosan egyszer
+  assert.equal(S.calls.length, S.constituencies.length); assert.equal(new Set(S.calls.map((c) => c.seatId)).size, S.calls.length); assert.equal(fin.townsDone, S.constituencies.length);
+  for (const c of S.calls) { const i = ROWS.findIndex((r) => `${r.m}-${r.t}` === c.seatId); assert.equal(c.partyId, st.mayor[i]); assert.ok(c.share > 0 && c.share <= 1 && c.margin >= 0); }
+  assert.equal(S.capital!.partyId, st.capital!.bloc); assert.equal(S.capital!.seats.reduce((a, x) => a + x.seats, 0), st.capital!.seats.reduce((a, x) => a + x[1], 0)); assert.equal(fin.capital!.called, true);
+  assert.equal(S.counties.length, 19); for (const c of S.counties) assert.equal(c.seats.reduce((a, x) => a + x.seats, 0), c.size);
+});
+
+test('Unreal-kiadás: a bemondott számok és a grafika ugyanahhoz a feldolgozottsághoz tartoznak, mint az állás', () => {
+  const N = new LocalNight(w, e); let checked = 0;
+  for (const c of S.cues) {
+    const V = N.view(Math.min(1, c.t / S.count)); assert.ok(Math.abs(V.counted - c.counted) < 1e-4);
+    if (c.title === 'Megválasztott polgármesterek') {
+      // a kártyák a pillanatnyi állás legnagyobb tömbjei, ugyanazokkal a darabszámokkal
+      const all = Object.entries(V.mayors).sort((a, b) => b[1] - a[1]);
+      assert.deepEqual(c.cards.map((x) => +x.value).sort((a, b) => b - a), all.slice(0, c.cards.length).map((x) => x[1])); for (const x of c.cards) assert.ok(all.some(([b, k]) => blocName(w.nation, b) === x.label && k === +x.value), `${x.label} ${x.value}`); checked++;
+    }
+    // a szövegben kimondott feldolgozottság a képkocka értéke
+    const m = /^feldolgozottság ([\d,]+)%/.exec(c.sub); if (m) { assert.ok(Math.abs(parseFloat(m[1].replace(',', '.')) / 100 - c.counted) < 0.0006, `${c.sub} ↔ ${c.counted}`); checked++; }
+  }
+  assert.ok(checked >= 5, `ellenőrzött grafikák: ${checked}`);
+});
+
+test('Unreal-kiadás: a meg nem erősített valós polgármester neve sem a szövegben, sem a grafikán, sem az adatokban nem szerepel', () => {
+  const st = w.local!, all = JSON.stringify(S); let hidden = 0;
+  S.constituencies.forEach((t) => { const i = ROWS.findIndex((r) => `${r.m}-${r.t}` === t.id), c = S.calls.find((x) => x.seatId === t.id)!; if (mayorIsDocumented(st, i) && !mayorIsConfirmed(st, i)) { hidden++; assert.equal(c.shown, 'a hivatalban lévő polgármester'); assert.ok(!all.includes(mayorName(st, i)), `${t.name}: ${mayorName(st, i)}`); } else assert.equal(c.shown, mayorName(st, i)); });
+  assert.ok(hidden > 0, 'van meg nem erősített, hivatalban maradt polgármester a mintában');
+});
