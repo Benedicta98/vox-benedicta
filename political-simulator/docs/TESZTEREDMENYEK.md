@@ -4,7 +4,7 @@
 
 ## Automatikus tesztek
 
-`npm test`: 221 teszt 26 fájlban, mind sikeres. `npm run check`: nincs típushiba. (A táblázat első tizenhat sora a korábbi szakaszok tesztjeit írja le; a második szakasz új tesztjei alatta állnak.)
+`npm test`: 222 teszt 26 fájlban, mind sikeres. `npm run check`: nincs típushiba. (A táblázat első tizenhat sora a korábbi szakaszok tesztjeit írja le; a második szakasz új tesztjei alatta állnak.)
 
 | Terület | Mit ellenőriz |
 |---|---|
