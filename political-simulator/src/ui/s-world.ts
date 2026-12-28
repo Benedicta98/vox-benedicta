@@ -103,7 +103,7 @@ function electionsSec(a: App, c: string): Child {
 /** A Világ menü Modulok füle: az első hullám húsz országa és Magyarország, állapot szerint. */
 function modules(a: App): Child {
   const w = a.w!, d = iso(w.start), l = ['HUN', ...FIRST_WAVE].filter((id) => w.countries[id]).map((id) => moduleStatus(id, d));
-  return [note('A részletes országmodul egyelőre Magyarországra készült el. Az első hullám húsz országa játszható, de a moduljuk hiányos: az alábbi táblázat megmutatja, melyik területen mi van meg. A többi ország levezetett modullal fut.'),
+  return [note('A részletes országmodul egyelőre Magyarországra készült el. Tizennégy ország a saját alkotmányos szabályai szerint játszható (választási naptár, államfőválasztás, kormányalakítás és -buktatás, második kamara), de a moduljuk hiányos: az alábbi táblázat megmutatja, melyik területen mi van meg. A többi ország levezetett modullal fut.'),
     h('div', { class: 'modtbl' }, table({ head: ['Ország', 'Modul', 'Kész', 'Részben', 'Hiányzik'], rows: l.map((m) => [h('button', { type: 'button', class: 'lnk', onclick: () => a.set('modSel', a.v('modSel', '') === m.id ? '' : m.id) }, hu(m.id)), { detailed: 'részletes', basic: 'alap', derived: 'levezetett' }[m.grade], m.ok, m.part, m.none]) })), note('Részletes: hivatalos adatokból épített modul. Alap: kézzel rögzített alapszabályok és forrásolt legutóbbi eredmény. Levezetett: a nyilvános országadatokból számított közelítés.'),
     a.v('modSel', '') && w.countries[a.v('modSel', '')] ? [h('h3', { style: 'margin:16px 0 0' }, hu(a.v('modSel', ''))), moduleSec(a, a.v('modSel', ''))] : note('Kattints egy országra a részletekért.')];
 }

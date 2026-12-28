@@ -55,12 +55,15 @@ export function partyLine(w: World, b: Bill, p: PartyId): number {
 /** Névre szóló szavazás; a hűség és a frakciófegyelem dönti el a kiszavazást. */
 export function takeVote(w: World, b: Bill, r: Rng): NonNullable<Bill['votes']> {
   const n = w.nation, by: Record<string, [number, number, number]> = {}; let yes = 0, no = 0, abstain = 0, seats = '';
-  const secret = b.special === 'president' || b.special === 'investiture' || b.special === 'noconfidence';
+  // titkos szavazás: államfőválasztás és bizalmatlansági indítvány; a kormányfő megválasztása nyílt, kivéve a német kancellárválasztást (titkos szavazólappal)
+  const secret = b.special === 'president' || b.special === 'noconfidence' || (b.special === 'investiture' && n.id === 'DEU');
+  // a kormány sorsáról döntő szavazásokon mindenki jelen van: egy-két hiányzó miatt nem bukik el a kormányfőválasztás, és nem jön miatta új választás
+  const full = b.special === 'investiture' || b.special === 'noconfidence';
   for (const m of n.mps) {
     if (m.vacant) { seats += '-'; continue; } // betöltetlen hely
     const L = b.lines[m.party] ?? 0, P = party(n, m.party), disc = clamp(m.loyalty * 0.75 + 0.35 * (P?.cohesion ?? 0.6), 0.2, 1.1);
     const x = L * (0.45 + 0.85 * disc) + r.n(0, 0.05 + 0.46 * (1 - clamp(disc, 0, 1)) * (secret ? 1.35 : 1)), t = (by[m.party] ??= [0, 0, 0]);
-    if (r.f() < 0.018) { seats += '-'; continue; } // hiányzó képviselő
+    if (r.f() < 0.018 && !full) { seats += '-'; continue; } // hiányzó képviselő
     if (x > 0.14) { yes++; t[0]++; seats += 'i'; } else if (x < -0.14) { no++; t[1]++; seats += 'n'; } else { abstain++; t[2]++; seats += 't'; }
   }
   return { yes, no, abstain, byParty: by, seats };

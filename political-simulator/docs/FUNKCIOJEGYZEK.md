@@ -60,7 +60,7 @@
 | 5. Új arculat és navigáció | kész: új stíluslap sötét és világos megjelenéssel, 15 pontos, csoportosított főmenü, Választások és Társadalom menü, pályaoldal megfigyelőknek, homokozó-ág bármely játszmából; hiányzik: az egyes lapok belső elrendezésének átdolgozása, az új feliratok angol fordítása a menün túl, a 3D-s jelenetek megújítása |
 | 6. Meridián TV az új adatokkal | kész: az önkormányzati választás éjszakája élő adásban a szimulált választás települési, vármegyei és fővárosi eredményéből (a vármegyei holtversenyek külön szerepelnek, a végeredmény a számlálás végén hangzik el); helyi hírek az országos hírfolyamban és így a napi híradóban (a főváros, a megyei jogú városok és a játékos településének beruházásai, elutasított hitelkérelmei, a játékos megválasztása); hiányzik: kampányműsor és vita a helyi választás előtt, helyszíni kapcsolás, a valós politikusok portréi az adásban |
 | 7. Önkormányzati választási közvetítés az Unreal Engine-ben | a felhasználó gépén futó munkamenet jelentése szerint elkészült, de a GitHubra nincs feltöltve, ezért innen nem ellenőrizhető: külön pálya (`L_OnkormanyzatiEste`) a teljes műsorral, településtérképpel és a fővárossal; 61 időpontban 1154 számösszevetés az adatfájllal, eltérés nélkül; egyperces videórészlet és öt kiírt képkocka a gépen. A jelentés szerint hiányzik: látható műsorvezető és hang, a teljes műsor videója. A jelenet a minta-adásfájl korábbi változatából készült; a fájl azóta változott (vármegyei holtversenyek, a végeredmény időpontja, a vármegyék véglegessé válásának ideje), ezért a gépen újra kell építeni |
-| 8. Nemzetközi országmodulok | elkezdve: az első hullám húsz országából tizennyolcnak forrásolt legutóbbi választási eredménye és kézzel rögzített választási alapszabálya van (alapmodul), a kezdőnapra dokumentált állam- és kormányfővel; a játék országonként megmutatja a modul állapotát és hiányait. Hiányzik mindenhol: országspecifikus intézmények és részletszabályok, korábbi kezdőnapok, miniszterek és képviselők, területi szint. Spanyolország adata elavult (2026. novemberi választás), Kínára nincs versengő választás |
+| 8. Nemzetközi országmodulok | tizennégy ország (Egyesült Államok, Egyesült Királyság, Németország, Franciaország, Olaszország, Spanyolország, Lengyelország, Ausztria, Románia, Szlovákia, Csehország, Kanada, Japán, Ausztrália) a saját alkotmányos szabályai szerint játszható: választási naptár, államfőválasztás, kormányalakítás és -buktatás, második kamara, saját intézménynevek. A moduljuk hiányos, a játék országonként megmutatja, mi van meg; részletek, források és hiányok: [ORSZAGMODULOK.md](ORSZAGMODULOK.md). Hiányzik mindenhol: külföldi miniszterek, képviselők és pártvezetők valós személyként, területi és helyi szint, választókerületi eredmények |
 | 9. Fotorealisztikus helyszínek | nincs kész; csak a felhasználó gépén végezhető |
 | 10. A világ többi országa | nincs kész |
 
@@ -175,3 +175,62 @@
 - a tízezer lakos alatti települések költségvetése és helyi pályája;
 - valós költségvetési adatok: a számok a lakosságszámból és a vármegye gazdasági mutatójából számolt modellértékek;
 - a helyi pálya 3D-s helyszínei (városháza, testületi ülés): a játékos a meglévő irodában látszik.
+
+## 2.0, második szakasz: önállóan fejlődő politikai világ
+
+A szakasz hét feladata a megrendelés sorrendjében. Minden pontnál külön áll, ami hiányzik.
+
+| # | Feladat | Állapot |
+|---|---|---|
+| 1 | Élő politikai eseménymotor | kész, kipróbálható |
+| 2 | A helyi és az országos pálya összekapcsolása | kész a játékos pályáján; a gépi szereplők helyi és országos pályája nincs összekötve |
+| 3 | Az első külföldi országok játszhatósága | tizennégy ország saját szabályokkal játszható; a moduljuk hiányos |
+| 4 | Meridián TV hanggal és műsorvezetővel | a böngészős rész kész (három új műsor, egységes stúdiókiadás két névváltozattal); az Unreal-oldali rész ebben a szakaszban nem készült el |
+| 5 | Hosszú távú automatikus próbajátékok | kész: 10, 25 és 50 éves futások, eredmények a [TESZTEREDMENYEK.md](TESZTEREDMENYEK.md) fájlban |
+| 6 | Elemző és előrejelző üzemmód | az első prototípus kész |
+| 7 | Történelmi kezdőpontok | 1990, 1994, 1998, 2002, 2006, 2010 és 2014 „előkészítve, hiányos” állapotban játszható; 2018, 2022 és 2026 a korábbi forgatókönyvekkel |
+
+### 1. Élő politikai eseménymotor
+
+A politikai változások a világ állapotából következnek, nem eseménysablonokból: minden hónapban a pártok támogatottsága, összetartása, áramlatai, a kormány helyzete és a szereplők tulajdonságai döntik el, mi történhet.
+
+- Pártok: elnökváltás (tisztújítás, lemondás, nemzedékváltás), frakcióváltás, szakadás (az elégedetlen áramlat saját pártot alapít), új párt, beolvadás, ellenzéki tömörülés, megszűnés.
+- Kormány: minisztercsere, kormányátalakítás, kormányfőváltás cikluson belül, koalícióváltozás, bizalmi szavazás, kormánybukás, előrehozott választás.
+- Mandátumok: megüresedés (lemondás, összeférhetetlenség, visszavonulás) és időközi választás a körzetben; a listás hely a pártnál marad.
+- Krónika: minden ilyen esemény bekerül a játék krónikájába (18 fajta). Az Archívum „Idővonal” füle ebből rajzolja a pártrendszer alakulását és az események listáját; a politikusok és a pártok adatlapján a játékbeli pálya ebből áll össze.
+- A valós és a szimulált adat külön van: a dokumentált pálya forrással, a játékban történtek „a játékban” felirattal. Kitalált botrány és bűncselekményre utaló történetszál csak kitalált szereplőhöz kapcsolódhat; valós nevet kitalált szereplő nem kaphat (a névgenerátor az adatbázis minden ismert nevét kizárja).
+- A hosszú próbajátékok alapján javított gyengeségek: a körzetek közti különbség évtizedek alatt elolvadt (többségi rendszerben 57 százalék szavazat a mandátumok 99–100 százalékát adta), a 2022-es kezdőponton a széttagolt ellenzék 24 évig nem tudott váltani, és ritkán három választás is követte egymást egy éven belül. A részletek a teszteredmények között vannak.
+
+Hiányzik: világnézeti tengely a pártoknál (a pártok közelségét a szavazótábor összetétele, a programvállalások és a viszonyuk adja, ezért előfordulhat a valóságban valószínűtlen egyesülés); nemzetközi események hatása a belpolitikára a meglévő gazdasági és bizalmi hatásokon túl; csúcstalálkozók, szankciók, uniós döntéshozatal külön mechanikaként.
+
+### 2. Helyi és országos pálya
+
+Részletek: [HELYI_ES_ORSZAGOS_PALYA.md](HELYI_ES_ORSZAGOS_PALYA.md). A játékos végigjárhatja a helyi képviselő, polgármester, országgyűlési képviselő, államtitkár, miniszter, pártelnök, miniszterelnök utat; van helyi kampány, testületi ülés és szavazás, helyi koalíció, éves költségvetés, időközi helyi választás, lemondás, összeférhetetlenség (2014-től).
+
+Hiányzik: vármegyei szintű döntések; a gépi szereplők mozgása a helyi és az országos szint között; a fővárosi időközi választás a játékosnak; a szabályok egy része modellérték, mert a jogszabálytár innen nem volt elérhető (a dokumentum tételesen jelöli).
+
+### 3. Külföldi országok
+
+Részletek: [ORSZAGMODULOK.md](ORSZAGMODULOK.md). A választások a világ minden országában a játékostól függetlenül megtörténnek; a tizennégy országban a saját naptáruk és szabályaik szerint.
+
+Hiányzik vagy közelítés: az amerikai elektori testület becsült területi megoszlásból számol; a nem választott felsőházak csak megnevezve; a többlépcsős eljárások egy szavazásként futnak; a külföldi pártok vezetői, a miniszterek és a képviselők kitalált szereplők; Spanyolország a 2023-as összetételből indul (a játék elavultként jelöli); Japánban a kormánypárt a próbajátékokban szinte mindig nyer.
+
+### 4. Meridián TV
+
+- Új műsorok a böngészős stúdióban: Mérleg (gazdasági jelentés), Világtükör (külpolitikai összefoglaló), Évkönyv (politikai évértékelő a krónikából). A meglévők: választási éjszaka, önkormányzati választási éjszaka, híradó, rendkívüli adás, vita, Súlypont, sajtótájékoztató, parlamenti közvetítés.
+- Egységes műsorgeneráló: minden műsor ugyanabból a szerkezetből áll (megszólalások, grafikák, szereplők), a szimuláció adataiból, kézi szöveg nélkül.
+- Valós személy nem szólal meg: a sajtótájékoztatón és az interjúban a kitalált szóvivő beszél.
+- Stúdiókiadás (Tévé → Stúdiókiadás): egy JSON-fájl a külső stúdiónak, időzített megszólalásokkal, felolvasható szöveggel, hangbeállítással, kameraállásokkal és grafikai adatokkal. Két névváltozat: valós nevekkel (játékon belüli műsor, állandó SZIMULÁCIÓ felirattal) és fiktív szereplőkkel (nyilvános videóhoz; a pártok, a személyek és a párthoz köthető nevek mind kitaláltak, a számok változatlanok).
+- Hang: a böngészőben a gép beszédhangja olvassa fel a szöveget; hangklónozás nincs.
+
+Hiányzik: az Unreal-oldal (a kiadás lejátszása, műsorvezető-figurák, narráció, filmes kamera, fotorealisztikus stúdió): a felhasználó gépe ebben a szakaszban nem volt csatlakoztatva, ezért ehhez nem nyúltam; a választási éjszaka visszajátszása az egységes kiadási formátumban (a két választási műsornak saját, korábbi formátuma van).
+
+### 6. Elemző üzemmód
+
+Részletek: [ELEMZO_UZEMMOD.md](ELEMZO_UZEMMOD.md). A főmenüből nyílik, a játéktól független: hivatalos választási adatok (2014, 2018, 2022, 2026), saját kutatási adatok bevitele, Monte-Carlo-futások, mandátumbecslés sávval, visszamérés korábbi választásokon, forgatókönyvek összehasonlítása. A játék kitalált eseményeit és paramétereit nem használja.
+
+### 7. Történelmi kezdőpontok
+
+Részletek: [TORTENELMI_KEZDOPONTOK.md](TORTENELMI_KEZDOPONTOK.md). A kezdőnap adatai forrásból valók (választási eredmény, kormány, képviselők, korabeli választási szabály), utána a történelem szabadon alakul. A Modulok fül minden történelmi játszmában felsorolja, mi igazolt és mi hiányzik.
+
+Hiányzik: a külföldi világ a mai (a korabeli nemzetközi környezet nincs betöltve); 2014 előtt nincs önkormányzati adat; a NATO- és az uniós csatlakozás nincs lejátszva; korabeli arcképek nincsenek; a teljes modell a régi rendszer második fordulóját közelítéssel számolja, ezért a kezdő választás újrajátszva eltér a hivatalos mandátumszámoktól.

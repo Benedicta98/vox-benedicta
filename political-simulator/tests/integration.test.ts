@@ -70,3 +70,15 @@ test('Területi átrendeződés: a körzetek közti különbség fél évszázad
   const rank = new Map(order0.map((i, k) => [i, k])), now = n.cons.map((c, i) => [i, (c.base['USA-0'] ?? -6) - (c.base['USA-1'] ?? -6)] as const).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
   const moved = now.filter((i, k) => Math.abs(rank.get(i)! - k) > n.cons.length / 4).length / n.cons.length; assert.ok(moved > 0.1 && moved < 0.9, `a körzetek ${(moved * 100).toFixed(0)}%-a került messze a kezdeti helyétől`);
 });
+
+test('Kormányfőválasztás: minden képviselő jelen van, ezért a többségi kormány nem bukik el hiányzók miatt', async () => {
+  const { createBill, decideVote } = await import('../src/gov/parliament.ts'); const { rngOf } = await import('../src/game/context.ts');
+  const w = newGame({ seed: 'beiktat', mode: 'observer', scenario: 'hu-2026-12', country: 'HUN' }), n = w.nation, g = n.government!, own = n.mps.filter((m) => !m.vacant && g.parties.includes(m.party)).length;
+  assert.ok(own * 2 > n.mps.length, 'a kezdő kormánynak többsége van'); let away = 0, lost = 0, ordinary = 0;
+  for (let k = 0; k < 60; k++) {
+    const b = createBill(w, { by: g.parties[0], actor: g.pm, title: 'próbaszavazás a kormányfőről', special: 'investiture', payload: { parties: g.parties }, rule: 'all', urgent: true });
+    if (!decideVote(w, b, rngOf(w, 'proba'))) lost++; away += [...(b.votes!.seats ?? '')].filter((c) => c === '-').length - n.mps.filter((m) => m.vacant).length;
+    const c = createBill(w, { by: g.parties[0], actor: g.pm, title: 'közönséges javaslat', changes: [], rule: 'present', urgent: true }); decideVote(w, c, rngOf(w, 'proba')); ordinary += [...(c.votes!.seats ?? '')].filter((x) => x === '-').length;
+  }
+  assert.equal(away, 0, 'hiányzó a kormányfőválasztáson'); assert.equal(lost, 0, 'a többségi kormány jelöltje elbukott'); assert.ok(ordinary > 60, 'a közönséges szavazásokon továbbra is vannak hiányzók');
+});

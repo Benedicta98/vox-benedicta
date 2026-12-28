@@ -243,3 +243,31 @@ A 2018-as és a 2022-es játszma Magyarországot az akkori adatokból indítja, 
 - **Kapcsolattartási cím:** a Wikimedia a gépi kliensektől kapcsolattartási címet kér. A kérések kliensneve ezért tartalmazza a projekt nyilvános GitHub-címét (a felhasználó jóváhagyásával). A letöltő betartja a kiszolgáló által kért várakozási időt.
 - **Futtatás:** `node tools/data/portraits.mjs && python3 -I tools/data/portraits_faces.py <gyorsítótár> && node tools/data/portraits-atlas.mjs`. Az arckereséshez az OpenCV 4-es kiadása kell; ha a lépés kimarad, a kivágás a kép alakja szerint történik.
 - **Ismert hiány:** a polgármesterekről, a helyi képviselőkről és a pártokról (logók) nincs kép; a kivágás minőségét csak a teljes képtábla átnézése ellenőrizte, képenkénti kézi ellenőrzés nem volt.
+
+## 2.0, második szakasz: források és modellfeltevések
+
+A szakasz négy részterületének forrásjegyzéke külön dokumentumban van; mindegyik tételesen megjelöli, mit sikerült forrásból igazolni, és mi modellérték:
+
+- [ELEMZO_UZEMMOD.md](ELEMZO_UZEMMOD.md): az elemző üzemmód adatai (Nemzeti Választási Iroda: a 2014., 2018., 2022. és 2026. évi országgyűlési választás hivatalos eredményei).
+- [HELYI_ES_ORSZAGOS_PALYA.md](HELYI_ES_ORSZAGOS_PALYA.md): a helyi és az országos pálya szabályai (összeférhetetlenség, időközi választás, jelöltség).
+- [ORSZAGMODULOK.md](ORSZAGMODULOK.md): a tizennégy ország alkotmányos és választási szabályai, országonként a forrás bizonyítási szintjével.
+- [TORTENELMI_KEZDOPONTOK.md](TORTENELMI_KEZDOPONTOK.md): az 1990 és 2014 közötti választások hivatalos eredményei, a korabeli kormányok és képviselők, az 1989. évi XXXIV. törvény.
+
+### Időközi országgyűlési választás
+
+- A megüresedő egyéni mandátum betöltésének rendje (időközi választás a körzetben; a listás hely a jelölő szervezetnél marad) a választási eljárásról és az országgyűlési képviselők választásáról szóló törvényen alapul. A törvény szövegét a jogszabálytárból nem tudtam megnyitni; a szabályt a Nemzeti Választási Iroda tájékoztató oldalai (`https://www.valasztas.hu/idokozi-orszaggyulesi-kepviselo-valasztas1`) és sajtóbeszámolók alapján rögzítettem: Telex, 2026. május 5. és 2023. május 18.; Economx, 2025. május 27.; Pénzcentrum, 2026. május 6.
+- **Modellfeltevés:** a kitűzés időzítése (a megüresedés utáni 95. napot követő vasárnap), a 2024 előtti és a külföldi szabályok, az időközi választás részvétele és a kormánypárt időközi hátránya.
+
+### A kormányt vezető párt megszakítás nélküli kormányzásának kezdete
+
+A kormányzás kopása attól a naptól számol, amióta ugyanaz a párt vezeti a kormányt. Két dátum kézzel rögzített, a politikus-adatbázis (Wikidata) miniszterelnöki hivatali idői szerint: a Medgyessy-kormány 2002. május 27-én (a 2006-os kezdőponthoz), a második Orbán-kormány 2010. május 29-én lépett hivatalba (a 2014-es, 2018-as, 2022-es és 2026. januári kezdőponthoz). A többi kezdőponton a hivatalban lévő kormány beiktatása a kezdet.
+
+### Modellfeltevések a politikai eseménymotorban
+
+Ezek nem adatok, hanem a szimuláció szabályai; a hosszú próbajátékok alapján állítottam be őket, mérésük a TESZTEREDMENYEK.md fájlban van.
+
+- A körzetek közti különbség 26 éves időállandóval átalakul, a szórása megmarad; az új eltérések részben régiónként közösek.
+- Nyolc évnyi megszakítás nélküli kormányzás után a vezető kormánypárt területi beágyazottsága kopik, amíg a támogatottsága 38 százalék felett van.
+- Tartós fölény alatt a többségi elemű rendszerben az ellenzéki pártok összefognak; dokumentált pártok akkor, ha rokonok, vagy a szavazótáboruk közel áll egymáshoz és a viszonyuk nem ellenséges.
+- A kormányfő megválasztásán és a bizalmatlansági indítványról szóló szavazáson minden képviselő jelen van. A kormányfőválasztás nyílt szavazás, kivéve a német kancellárválasztást, amely titkos (a Bundestag ügyrendje szerint; a szöveget nem nyitottam meg, a szabály közismert).
+- Megismételt választás után a pártok eltűrik a legnagyobb párt kisebbségi kormányát.
