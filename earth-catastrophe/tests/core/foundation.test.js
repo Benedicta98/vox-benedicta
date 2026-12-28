@@ -84,10 +84,10 @@ test('foundation: the shared vocabulary is present', () => {
 });
 
 test('foundation: sim/foundation matches the political simulator it was generated from', async (t) => {
-  const { locateSource, generate, diffAgainstDisk } = await import('../../tools/sync-foundation.js');
+  const { locateSource, staleSources } = await import('../../tools/sync-foundation.js');
   const src = locateSource();
   if (!src) return t.skip('the political simulator is not reachable from this checkout');
-  assert.deepEqual(diffAgainstDisk(generate(src)), [], `sim/foundation is out of date against ${src.where}; run: node tools/sync-foundation.js`);
+  assert.deepEqual(staleSources(src), [], `sim/foundation is out of date against ${src.where}; run: node tools/sync-foundation.js`);
 });
 
 // ---- determinism lint -----------------------------------------------------------------------

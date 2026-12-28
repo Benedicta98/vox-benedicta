@@ -177,6 +177,17 @@ export * from './countries.js';
   return files;
 }
 
+/**
+ * Source files of the political simulator whose content differs from what sim/foundation was
+ * generated from (by content hash, so it also works on a copy that is not a git checkout).
+ */
+export function staleSources(src) {
+  const p = join(OUT, 'SOURCE.json');
+  if (!existsSync(p)) return ['SOURCE.json missing'];
+  const recorded = JSON.parse(readFileSync(p, 'utf8')).sha256_16 || {};
+  return [...KERNEL, ...READ].filter((f) => recorded[f] !== sha(src.read(f)));
+}
+
 /** Compares the generated files with sim/foundation/. Returns the names that differ. */
 export function diffAgainstDisk(files) {
   const out = [];
@@ -194,13 +205,14 @@ function main() {
     console.error(`The political simulator is not reachable (tried --dir, $GPS_DIR, ../${GPS_PATH} and git ref ${o.ref || DEFAULT_REF}).`);
     process.exit(o.check ? 0 : 2);
   }
-  const files = generate(src);
-  const changed = diffAgainstDisk(files);
   if (o.check) {
-    if (changed.length) { console.error(`sim/foundation is out of date against ${src.where} (${src.commit}): ${changed.join(', ')}`); process.exit(1); }
+    const stale = staleSources(src);
+    if (stale.length) { console.error(`sim/foundation is out of date against ${src.where} (${src.commit}): ${stale.join(', ')}`); process.exit(1); }
     if (!o.quiet) console.log(`sim/foundation is in sync with ${src.where} (${src.commit}).`);
     return;
   }
+  const files = generate(src);
+  const changed = diffAgainstDisk(files);
   mkdirSync(OUT, { recursive: true });
   for (const name of changed) writeFileSync(join(OUT, name), files[name]);
   if (!o.quiet) console.log(`sim/foundation ← ${src.where} (${src.commit}): ${changed.length ? changed.join(', ') : 'no change'}`);
