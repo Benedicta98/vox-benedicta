@@ -167,6 +167,8 @@ const SYSTEMS = ['power', 'comms', 'water', 'transport', 'health'];
 const INT_COLS = { power: 'powerInt', comms: 'commsInt', water: 'waterInt', transport: 'transportInt', health: 'healthInt' };
 /** Physical capital at risk per resident, as a multiple of GDP per capita. */
 const CAPITAL_PER_GDP = 3.2;
+/** Share of a city's warning and evacuation effect that reaches the surrounding countryside. */
+const RURAL_REACH = 0.6;
 
 export class ImpactService {
   constructor(sim) {
@@ -272,12 +274,21 @@ export class ImpactService {
     const exposure = opts && opts.exposure !== undefined ? clamp(opts.exposure, 0, 1) : 1;
     const lethality = opts && opts.lethality !== undefined ? opts.lethality : 1;
     const pop0 = world.countries[country].pop;
-    const present = base * (pop0 > 0 ? K.pop[country] / pop0 : 0);
+    let present = base * (pop0 > 0 ? K.pop[country] / pop0 : 0);
+    // Warnings and evacuation orders of the nearest city of the same country reach the
+    // countryside too, less completely.
+    let warnMul = 1;
+    const wc = world.cellWarnCity[cell];
+    if (wc >= 0) {
+      const C = sim.cities, alert = C.alert[wc], cityPop = C.pop[wc];
+      if (alert > 0) warnMul = 1 - RURAL_REACH * (1 - H.warn[alert - 1]);
+      if (cityPop > 0 && C.evacuated[wc] > 0) present *= 1 - RURAL_REACH * Math.min(1, C.evacuated[wc] / cityPop);
+    }
 
     if (H.mode === 'rate') {
       const days = opts && opts.days !== undefined ? opts.days : 1;
       const powerMul = 1 + H.powerSensitive * (1 - K.power[country]);
-      const frac = Math.min(0.2, H.rate(intensity, r) * days * powerMul * lethality);
+      const frac = Math.min(0.2, H.rate(intensity, r) * days * powerMul * warnMul * lethality);
       const deaths = present * exposure * frac;
       this._book(ev, -1, country, deaths, deaths * H.inj, 0, 0);
       return { deaths, injured: deaths * H.inj, displaced: 0, lossUsd: 0 };
@@ -294,7 +305,7 @@ export class ImpactService {
     const d1 = H.dmg(intensity, r) * exposure;
     const d0 = prev > 0 ? H.dmg(prev, r) * exposure : 0;
     const dInc = Math.max(0, d1 - d0);
-    let deathFrac = H.L * (dpow(d1, H.p) - dpow(d0, H.p)) * lethality;
+    let deathFrac = H.L * (dpow(d1, H.p) - dpow(d0, H.p)) * warnMul * lethality;
     if (deathFrac < 0) deathFrac = 0;
     const deaths = present * deathFrac;
     const injured = deaths * H.inj + present * dInc * 0.02;
@@ -354,10 +365,25 @@ export class ImpactService {
   /**
    * Books casualties that a module computed itself (country level, optionally in a city).
    * Use for effects that have no local intensity (famine, hospital overload, …).
+   * `{ spread: true }` marks a country-wide cause: the cities lose their share of the dead.
    */
   casualties(ev, country, deaths, o) {
     const city = o && o.city !== undefined ? o.city : -1;
+    if (o && o.spread && city < 0) this.thinCities(country, deaths);
     this._book(ev, city, country, Math.max(0, deaths), (o && o.injured) || 0, (o && o.displaced) || 0, (o && o.lossUsd) || 0);
+  }
+
+  /**
+   * Country-wide mortality that is not tied to a place (an epidemic, a famine): takes the
+   * cities' share of the dead out of the city populations, so that city and country totals
+   * stay consistent. Books nothing — call it before the caller lowers countries.pop itself.
+   */
+  thinCities(country, deaths) {
+    const sim = this.sim, pop = sim.countries.pop[country];
+    if (!(deaths > 0) || !(pop > 0)) return;
+    const keep = 1 - Math.min(1, deaths / pop), P = sim.cities.pop;
+    const list = sim.world.countryCities[country];
+    for (let i = 0; i < list.length; i++) P[list[i]] *= keep;
   }
 
   /** Books a direct economic loss without casualties. */

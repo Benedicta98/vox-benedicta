@@ -104,3 +104,58 @@ test('impact: every hazard curve is monotonic and bounded', () => {
     }
   }
 });
+
+test('impact: a city\'s warning and evacuation reach the countryside around it, less completely', () => {
+  const pick = (sim) => {
+    const w = sim.world;
+    let cell = -1;
+    for (let i = 0; i < w.grid.size; i++) if (w.cellWarnCity[i] >= 0 && w.cellRuralPop[i] > 1000) { cell = i; break; }
+    assert.ok(cell >= 0, 'the synthetic world has rural cells near a city');
+    assert.equal(w.cityCountry[w.cellWarnCity[cell]], w.layers.country[cell], 'the warning comes from a city of the same country');
+    return cell;
+  };
+  const run = (prepare) => {
+    const sim = mk(), cell = pick(sim), city = sim.world.cellWarnCity[cell];
+    if (prepare) prepare(sim, city);
+    return sim.impact.cell(blank(sim), 'tsunami', cell, 6).deaths;
+  };
+  const none = run(null);
+  const warned = run((sim, c) => { sim.cities.alert[c] = 3; });
+  const evacuated = run((sim, c) => { sim.cities.evacuated[c] = sim.cities.pop[c] * 0.8; });
+  assert.ok(none > 0);
+  const w3 = HAZARDS.tsunami.warn[2];
+  assert.ok(Math.abs(warned / none - (1 - 0.6 * (1 - w3))) < 1e-6, 'warning at 60 % of the city effect');
+  assert.ok(Math.abs(evacuated / none - (1 - 0.6 * 0.8)) < 1e-6, 'evacuation at 60 % of the city share');
+  // a cell with no city of its own country in reach is not helped
+  const sim = mk(), w = sim.world;
+  let far = -1;
+  for (let i = 0; i < w.grid.size; i++) if (w.cellWarnCity[i] < 0 && w.cellRuralPop[i] > 0) { far = i; break; }
+  if (far >= 0) {
+    const a = sim.impact.cell(blank(sim), 'tsunami', far, 6).deaths;
+    for (let c = 0; c < w.cities.length; c++) sim.cities.alert[c] = 3;
+    const sim2 = mk();
+    for (let c = 0; c < w.cities.length; c++) sim2.cities.alert[c] = 3;
+    assert.equal(sim2.impact.cell(blank(sim2), 'tsunami', far, 6).deaths, a);
+  }
+});
+
+test('impact: country-wide mortality thins the cities in proportion', () => {
+  const sim = mk(), w = sim.world, K = sim.countries, C = sim.cities;
+  const k = w.cityCountry[cityId(sim, 'Gammatown')];
+  const list = w.countryCities[k];
+  const before = list.map((c) => C.pop[c]);
+  const pop = K.pop[k], dead = pop * 0.1;
+  sim.impact.casualties(null, k, dead, { spread: true });
+  assert.ok(Math.abs(K.pop[k] - pop * 0.9) < 1e-3 * pop);
+  list.forEach((c, i) => assert.ok(Math.abs(C.pop[c] / before[i] - 0.9) < 1e-6));
+  assert.ok(Math.abs(K.deaths[k] - dead) < 1e-3 * dead);
+  // without `spread` the cities are left alone
+  const sim2 = mk();
+  sim2.impact.casualties(null, k, dead);
+  assert.equal(sim2.cities.pop[list[0]], before[0]);
+  // thinCities books nothing itself
+  const sim3 = mk();
+  sim3.impact.thinCities(k, dead);
+  assert.equal(sim3.countries.pop[k], pop);
+  assert.ok(Math.abs(sim3.cities.pop[list[0]] / before[0] - 0.9) < 1e-6);
+});

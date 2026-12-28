@@ -84,7 +84,7 @@ function step(sim, st) {
     if (cov < 1 && base > 0) {
       const dead = Math.min(K.pop[k], base * (1 - cov) * HEALTH.excess * dt);
       if (dead > 0) {
-        sim.impact.casualties(activeEvent(sim, st.event[k]), k, dead);
+        sim.impact.casualties(activeEvent(sim, st.event[k]), k, dead, { spread: true });
         st.excess[k] += dead;
       }
     }
@@ -130,7 +130,7 @@ function treat(sim, st, dt, cover) {
     if (rural > 0.5) {
       outcome(rural, cover[k] * 0.85 * K.transport[k], sim.politics(k).health);
       const dead = Math.min(K.pop[k], S.dead);
-      if (dead > 0) sim.impact.casualties(null, k, dead);
+      if (dead > 0) sim.impact.casualties(null, k, dead, { spread: true });
       st.lost[k] += dead;
       left = S.left < 0.5 ? 0 : S.left;
     }

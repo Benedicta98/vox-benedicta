@@ -290,7 +290,7 @@ function step(sim, st) {
   const at = (st.histDay % HISTORY_DAYS) * n;
   for (let k = 0; k < n; k++) {
     const d = Math.min(s.dead[k], K.pop[k]);
-    if (d > 0) { K.pop[k] -= d; K.deathsEpi[k] += d; }
+    if (d > 0) { sim.impact.thinCities(k, d); K.pop[k] -= d; K.deathsEpi[k] += d; }
     st.histCases[at + k] = s.cases[k]; st.histDeaths[at + k] = d;
     const dpm = K.pop[k] > 0 ? (s.burden[k] / K.pop[k]) * 1e6 : 0;
     st.dpm[k] += (Math.min(dpm, 1000) - st.dpm[k]) / 7;

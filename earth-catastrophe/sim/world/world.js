@@ -6,6 +6,9 @@ import { decodeTyped, hashValue } from '../core/codec.js';
 import { dexp, dlog10 } from '../core/dmath.js';
 import { applyPoliticalIdentity } from '../link/countries.js';
 
+/** How far from a listed city its warnings and evacuation orders still reach the countryside. */
+const RURAL_WARNING_KM = 350;
+
 /** Lower-cases and strips accents, for name search. */
 export function foldName(s) {
   return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -139,6 +142,20 @@ export class World {
         sum += wgt;
       }
       if (sum > 0) for (const i of cells) this.cellRuralPop[i] = (rural * weights[i]) / sum;
+    }
+
+    // The countryside hears warnings through the nearest city of its own country.
+    /** For each cell with rural population: the listed city whose alert and evacuation status reaches it, or -1. */
+    this.cellWarnCity = new Int32Array(grid.size).fill(-1);
+    for (let i = 0; i < grid.size; i++) {
+      if (!(this.cellRuralPop[i] > 0)) continue;
+      const k = L.country[i];
+      let best = -1, bestD = Infinity;
+      this.forCitiesWithin(grid.latOf(i), grid.lonOf(i), RURAL_WARNING_KM, (id, d) => {
+        if (this.cityCountry[id] !== k) return;
+        if (d < bestD || (d === bestD && id < best)) { bestD = d; best = id; }
+      });
+      this.cellWarnCity[i] = best;
     }
   }
 

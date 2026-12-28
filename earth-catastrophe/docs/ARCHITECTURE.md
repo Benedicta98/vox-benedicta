@@ -233,7 +233,16 @@ consequences), so a module may simply call every tick with the current intensity
 Rate hazards (`heat`, `cold`) accrue per day: pass `{ days }`. `opts.exposure` (0..1) is
 the share of the city actually reached (tsunami inundation zone, tornado path …);
 `opts.lethality` scales deaths. Warnings (`cities.alert`) and evacuation
-(`cities.evacuated`) reduce casualties automatically.
+(`cities.evacuated`) reduce casualties automatically — in the city itself, and at 60 % of
+their effect in the rural cells whose nearest city of the same country (within 350 km,
+`world.cellWarnCity`) it is. Hazard modules must therefore not model rural warnings
+themselves.
+
+Country-wide mortality that has no place (an epidemic, a famine) goes through
+`sim.impact.casualties(ev, country, deaths, { spread: true })`, or — for a module that owns
+its own death column — `sim.impact.thinCities(country, deaths)` before it lowers
+`countries.pop`: both take the cities' share out of `cities.pop`, so city and country
+totals stay consistent.
 
 Hazard modules never write `cities.damage`, `*Int`, `pop`, `deaths` … themselves.
 
