@@ -60,9 +60,24 @@
 | 5. Új arculat és navigáció | kész: új stíluslap sötét és világos megjelenéssel, 15 pontos, csoportosított főmenü, Választások és Társadalom menü, pályaoldal megfigyelőknek, homokozó-ág bármely játszmából; hiányzik: az egyes lapok belső elrendezésének átdolgozása, az új feliratok angol fordítása a menün túl, a 3D-s jelenetek megújítása |
 | 6. Meridián TV az új adatokkal | kész az önkormányzati választás éjszakája: élő adás a szimulált választás települési, vármegyei és fővárosi eredményéből; hiányzik: helyi hírek a napi híradóban, kampányműsor és vita a helyi választás előtt, helyszíni kapcsolás, a valós politikusok portréi az adásban |
 | 7. Önkormányzati közvetítés Unrealben | nincs kész; csak a felhasználó gépén végezhető |
-| 8. Nemzetközi országmodulok | nincs kész |
+| 8. Nemzetközi országmodulok | elkezdve: az első hullám húsz országából tizennyolcnak forrásolt legutóbbi választási eredménye és kézzel rögzített választási alapszabálya van (alapmodul), a kezdőnapra dokumentált állam- és kormányfővel; a játék országonként megmutatja a modul állapotát és hiányait. Hiányzik mindenhol: országspecifikus intézmények és részletszabályok, korábbi kezdőnapok, miniszterek és képviselők, területi szint. Spanyolország adata elavult (2026. novemberi választás), Kínára nincs versengő választás |
 | 9. Fotorealisztikus helyszínek | nincs kész; csak a felhasználó gépén végezhető |
 | 10. A világ többi országa | nincs kész |
+
+### Országmodulok: mi működik
+
+- **Állapot a játékban:** a Saját ország menü Modul füle nyolc területen mutatja, mi kész, mi részleges és mi hiányzik (választási szabályok, legutóbbi eredmény, korábbi kezdőnapok, állam- és kormányfő, miniszterek és képviselők, kormánypártok, területi szint, országspecifikus intézmények). A Világ menü Modulok füle az első hullám húsz országát és Magyarországot egy táblázatban adja. Az új játék országválasztója is kiírja a besorolást.
+- **Három besorolás:** részletes (csak Magyarország), alap (kézzel rögzített alapszabály és forrásolt legutóbbi eredmény), levezetett (a nyilvános országadatokból számított közelítés). Hiányos modul nem kaphat „részletes” címkét; ezt teszt őrzi.
+- **Első hullám, alapmodul (18):** Egyesült Államok, Egyesült Királyság, Franciaország, Németország, Olaszország, Ausztria, Lengyelország, Szlovákia, Csehország, Románia, Kanada, Japán, Dél-Korea, Ausztrália, India, Brazília, Oroszország, Ukrajna. Levezetett: Spanyolország (a betöltött eredmény elavult), Kína (nincs versengő választás).
+- **Időhű vezetők:** a külföldi állam- és kormányfő a játék kezdőnapja szerinti valós személy (például a 2018-as kezdésnél más, mint a 2027-esnél).
+
+### Országmodulok: ismert hiányok
+
+- Egyik külföldi ország sem „kész”: nincs országspecifikus intézményrendszer (elektori kollégium, előválasztás, második kamara, szövetségi tagállamok), nincs választókerületi eredmény, nincsenek korábbi kezdőnapok, a miniszterek, képviselők és pártvezetők kitalált szereplők.
+- A választási alapszabályok (rendszer, küszöb, képlet) nincsenek hivatalos eredményen visszamérve.
+- Németországnál a CSU és az SSW szavazataránya, Ukrajnánál a kisebb pártoké becsült; Dél-Koreánál nincs szavazatarány; Romániánál a 19 nemzetiségi hely nem szerepel.
+- A spanyol 2026. novemberi választás végleges eredménye nincs betöltve.
+- A kormánypártok listája kézi, a tárcák elosztása nincs meg.
 
 ### Arculat és navigáció: mi működik
 

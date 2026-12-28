@@ -118,3 +118,5 @@ button,input,select,textarea{font:inherit;color:inherit;font-stretch:inherit}but
 @media (max-width:440px){.time .spd{min-width:27px;padding:0 3px}}
 @media (max-width:400px){.time .spd:nth-of-type(n+5){display:none}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}.crawl div{animation:none;padding-left:14px}}
+.modtbl .tblw{max-height:none}.modtbl td:first-child{white-space:nowrap}
+@media (max-width:520px){.modtbl th,.modtbl td{padding-left:6px;padding-right:6px}}

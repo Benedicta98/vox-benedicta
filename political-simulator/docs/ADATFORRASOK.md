@@ -95,6 +95,14 @@ Becslés és feltevés ezen a területen:
 |---|---|---|
 | Dél-afrikai Köztársaság | 2024-05-29 | Electoral Commission of South Africa, 2024. május 29. (kézi rögzítés, link nélkül, ellenőrizendő) |
 | Kínai Köztársaság | 2024-01-13 | Central Election Commission, 2024. január 13. (kézi rögzítés, link nélkül, ellenőrizendő) |
+| Németország | 2025-02-23 | [Bundeswahlleiterin: végleges eredmény](https://www.bundeswahlleiterin.de/info/presse/mitteilungen/bundestagswahl-2025/29_25_endgueltiges-ergebnis.html); a CDU-n kívüli mandátumszámok a World Factbookból (az összeg egyezik a hivatalos 630-cal), a CSU és az SSW aránya becsült |
+| Ausztria | 2024-09-29 | [Bundesministerium für Inneres: végleges mandátumtükör](https://www.bmi.gv.at/412/nationalratswahlen/nationalratswahl_2024/files/endgueltiger_mandatsspiegel_bf_24102024.pdf); szavazatarány a BMI adatából (Statista) |
+| Lengyelország | 2023-10-15 | [Państwowa Komisja Wyborcza (RMF24)](https://www.rmf24.pl/raporty/raport-wybory-parlamentarne-2023/news-100-proc-glosow-w-wyborach-do-sejmu-oto-wyniki,nId,7092635) |
+| Szlovákia | 2023-09-30 | [Štatistický úrad SR (International IDEA, NDI)](https://idea.int/democracytracker/report/slovakia/september-2023) |
+| Csehország | 2025-10-04 | [Český statistický úřad; a képviselőház parlamenti intézete](https://psp.cz/eknih/cdrom/ic/pdf/03_parlamentni_volby_12_2025.pdf) |
+| Románia | 2024-12-01 | [Biroul Electoral Central, Autoritatea Electorală Permanentă (Agerpres)](https://agerpres.ro/english/2024/12/02/parliamentaryelection2024-aep---final-results-for-chamber-of-deputies-psd---21-96-aur---18-01-pnl-----1397191); a 19 nemzetiségi képviselő nélkül; az RMDSZ aránya a források között 6,33 és 6,38 százalék között szór |
+| Dél-Korea | 2024-04-10 | [National Election Commission (CSIS)](https://www.csis.org/analysis/south-koreas-2024-general-election-results-and-implications); szavazatarány nélkül, a két nagy párt a listás szövetségesével együtt |
+| Ukrajna | 2019-07-21 | [Központi Választási Bizottság (RFE/RL)](https://www.rferl.org/amp/final-ukraine-election-results-confirm-zelenskiy-landslide/30076731.html); 424 betöltött mandátum; a kisebb pártok mandátumszáma a World Factbookból, arányuk becsült; a hadiállapot miatt azóta nem volt választás |
 | Egyesült Királyság | 2024-07-04 | [UK Parliament, Election Results](https://www.electionguide.org/elections/id/4446) |
 | Amerikai Egyesült Államok | 2026-11-03 | [Roll Call, NBC News: a képviselőház végleges összetétele](https://rollcall.com/2026/12/12/louisiana-republicans-runoff-elections-miguez-firment) |
 | Kanada | 2025-04-28 | [Elections Canada](https://en.wikipedia.org/wiki/Results_breakdown_of_the_2025_Canadian_federal_election) |
@@ -119,6 +127,10 @@ Becslés és feltevés ezen a területen:
 | Argentína | 2025-10-26 | [Buenos Aires Times, frakciólétszámok](https://www.batimes.com.ar/news/argentina/milei-in-pole-position-as-la-libertad-avanza-claims-first-minority-in-congress.phtml) |
 
 A többi ország parlamenti összetétele a CIA World Factbook utolsó kiadásából való (2026. február), ezért elavult lehet.
+
+**Elavult, jelölve:** Spanyolországban 2026. november 29-én előrehozott választást tartottak. A fellelt források (Wikipedia, LSE European Politics) a mandátumszámokban eltérnek, a külföldi szavazatok összesítése még folyt, ezért a végleges eredmény nincs betöltve: a játék a 2023-as összetétellel számol, és ezt az ország moduljánál „Elavult” jelzéssel kimondja (`NEWER`, `src/world/known.ts`).
+
+**Az országmodulok állapota a játékban.** A Saját ország menü Modul füle és a Világ menü Modulok füle területenként megmutatja, mi kész, mi részleges és mi hiányzik (`src/institutions/status.ts`). A besorolás nem kézi címke: abból következik, hogy az országra van-e kézzel rögzített választási alapszabály, forrásolt legutóbbi eredmény, a kezdőnapra dokumentált állam- és kormányfő, kormánypárt-lista.
 
 **Becslés vagy bizonytalan:**
 
