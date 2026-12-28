@@ -45,5 +45,37 @@
 ## Tudatos korlátok
 
 - A szimuláció nem előrejelzés, és pártokat nem minősít.
-- Valós személy nem szerepel; a kormányfők és pártvezetők is kitaláltak.
+- Valós személy csak a magyar kezdőnapokon és a világ állam- és kormányfői között szerepel, dokumentált tisztségekkel. A játék róluk nem állít jellemvonást, visszaélést vagy halálesetet; ami a kezdőnap után történik velük, szimuláció.
 - A kampány összevont, kitalált csoportokra hat, személyes adatot nem kezel.
+
+## 2.0: állapot lépésenként
+
+| Lépés | Állapot |
+|---|---|
+| Technikai felmérés | kész: [FELMERES_2_0.md](FELMERES_2_0.md) |
+| 1. Valós politikus-adatbázis | kész a magyar országos szint (529 személy, 2014–2026) és a világ állam- és kormányfői (839 személy, 226 ország); hiányzik: polgármesterek és helyi politikusok, külföldi miniszterek és képviselők, nemzetközi szervezetek vezetői |
+| 2. Portrék | előkészítve, nincs kész: a letöltő megvan, de a Wikimedia kapcsolattartási címet kér, ehhez a felhasználó döntése kell |
+| 3. Önkormányzati választási motor | nincs kész |
+| 4. Önkormányzati felület és térkép | nincs kész |
+| 5. Új arculat és navigáció | nincs kész |
+| 6. Meridián TV az új adatokkal | nincs kész |
+| 7. Önkormányzati közvetítés Unrealben | nincs kész; csak a felhasználó gépén végezhető |
+| 8. Nemzetközi országmodulok | nincs kész |
+| 9. Fotorealisztikus helyszínek | nincs kész; csak a felhasználó gépén végezhető |
+| 10. A világ többi országa | nincs kész |
+
+### Valós személyek: mi működik
+
+- A négy magyar kezdőnapon a kormányfő, a miniszterek, az államfő, a házelnök, a pártelnökök, a jegybankelnök, a legfőbb ügyész, az Alkotmánybíróság elnöke és a 199 képviselőből 197–199 valós személy.
+- Minden személynek adatlapja van: dokumentált pálya forrással, külön lapon a játékbeli adatok.
+- A képviselők listája körzettel, „valós” és „kitalált” jelöléssel, kereséssel.
+- A világ országainál a kezdőnapon hivatalban lévő kormányfő és államfő neve.
+- A játék menetében a valós személyek pártot vezetnek, kormányoznak, veszítenek, visszavonulnak; helyükre idővel kitalált szereplők lépnek.
+
+### Valós személyek: ismert hiányok
+
+- A 2018-as és 2022-es kezdőnap a 2026-os körzetbeosztást használja, ezért 17–18 képviselő körzete közelítő. A 2018-as ciklusra nincs gépi hivatalos ellenőrzés.
+- Kezdőnaponként legfeljebb két mandátumról nincs adat (betöltetlen hely vagy hiányos forrás).
+- A számvevőszéki elnök és az érdekképviseletek vezetői kitaláltak maradtak.
+- 78 személy születési dátuma hiányzik a forrásból.
+- A külföldi vezetők csak névvel szerepelnek, saját szereplő és pálya nélkül.

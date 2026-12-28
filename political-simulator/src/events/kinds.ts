@@ -29,6 +29,16 @@ const oppName = (w: World) => party(w.nation, opposition(w))?.short ?? 'az ellen
 const worst = (w: World, l: IssueId[]): IssueId => [...l].sort((a, b) => w.nation.perf[a] - w.nation.perf[b])[0];
 const DATA = { sector: ['autóipari beszállító', 'elektronikai összeszerelő', 'húsfeldolgozó', 'gumiipari', 'gyógyszeripari', 'bútorgyártó', 'akkumulátorgyártó', 'textilipari', 'acélipari', 'vegyipari', 'tejipari', 'gépgyártó'], newSector: ['félvezető-tokozó', 'orvostechnikai', 'akkumulátor-újrahasznosító', 'drónfejlesztő', 'gyógyszerkutató', 'adatközpont-üzemeltető', 'vasútijármű-gyártó', 'napelem-összeszerelő', 'hidrogéntechnológiai', 'élelmiszeripari', 'robotikai', 'repülőgép-karbantartó'], owner: ['német', 'dél-koreai', 'francia', 'japán', 'osztrák', 'amerikai', 'kínai', 'olasz', 'svéd', 'hazai'] };
 
+/**
+ * A visszaélésről szóló történetek alanya mindig kitalált szereplő: valós személyről a játék nem állít jogsértést vagy erkölcsi vétséget.
+ * Ha egy pártban nincs elég kitalált politikus, új háttérszereplő jön létre.
+ */
+function fictional(c: Ctx): Actor[] {
+  const n = c.w.nation, l = politicians(n).filter((x) => !x.q && x.role !== 'politikai elemző' && x.id !== c.w.player?.actor); if (l.length >= 8 || !politicians(n).some((x) => x.q)) return politicians(n).filter((x) => !x.q && x.role !== 'politikai elemző');
+  const P = c.r.weighted(n.parties.filter((p) => p.active && seatsOf(n, p.id) > 0), (p) => (inGov(n, p.id) ? 2 : 1) * (0.2 + (n.support[p.id] ?? 0)));
+  if (P) { const a = createActor(n, c.r, poolOf(n.id, ROW.get(n.id)?.sub), 'politician', inGov(n, P.id) ? 'államtitkár' : 'szakpolitikus', P.id, ymd(c.w.day).y); a.fame = c.r.range(0.2, 0.45); l.push(a); }
+  return l;
+}
 export const KINDS: Record<string, Kind> = {
   // ------------------------------------------------ gazdaság
   layoffs: {
@@ -213,7 +223,7 @@ export const KINDS: Record<string, Kind> = {
   // ------------------------------------------------ politika
   scandal: {
     topic: 'scandal', issue: 'integrity', cool: 0.8, hazard: (w) => { const g = gov(w); return clamp(0.5 + 1.6 * (0.6 - eco(w).trust) + (g ? 0.05 * ((w.day - g.since) / 365) : 0) + 0.8 * (w.nation.effect['p:media'] ?? 0), 0.2, 2); },
-    start: (c) => { const { w, t, r } = c, n = w.nation; const a = pickActor(r, politicians(n).filter((x) => !['politikai elemző'].includes(x.role)), (x) => (0.05 + x.exposure ** 2) * (0.3 + x.fame) * (inGov(n, x.party) ? 2 : 1)); const j = press(w, r); if (!a || !j) return false; t.actors = [a.id, j.id]; const K: [string, string][] = [['túlárazott közbeszerzés', 'egy baráti cég rendre nyert a tárca közbeszerzésein'], ['eltitkolt vagyon', 'a vagyonnyilatkozatból egy külföldi ingatlan hiányzik'], ['plágium', 'a doktori disszertáció több fejezete idézet nélkül átvett szöveg'], ['összeférhetetlenség', 'a döntéseiből a családja vállalkozása is profitált'], ['kiszivárgott hangfelvétel', 'egy felvételen a választókról lekicsinylően beszél'], ['szolgálati visszaélés', 'magáncélra használta az intézményi keretet'], ['befolyással üzérkedés', 'pénzért ígért kedvező elbírálást']]; const k = r.pick(K); t.data.what = k[0]; t.data.txt = k[1]; t.data.guilt = r.f() < 0.25 + 0.7 * a.exposure ? 1 : 0; return true; },
+    start: (c) => { const { w, t, r } = c, n = w.nation; const a = pickActor(r, fictional(c), (x) => (0.05 + x.exposure ** 2) * (0.3 + x.fame) * (inGov(n, x.party) ? 2 : 1)); const j = press(w, r); if (!a || !j) return false; t.actors = [a.id, j.id]; const K: [string, string][] = [['túlárazott közbeszerzés', 'egy baráti cég rendre nyert a tárca közbeszerzésein'], ['eltitkolt vagyon', 'a vagyonnyilatkozatból egy külföldi ingatlan hiányzik'], ['plágium', 'a doktori disszertáció több fejezete idézet nélkül átvett szöveg'], ['összeférhetetlenség', 'a döntéseiből a családja vállalkozása is profitált'], ['kiszivárgott hangfelvétel', 'egy felvételen a választókról lekicsinylően beszél'], ['szolgálati visszaélés', 'magáncélra használta az intézményi keretet'], ['befolyással üzérkedés', 'pénzért ígért kedvező elbírálást']]; const k = r.pick(K); t.data.what = k[0]; t.data.txt = k[1]; t.data.guilt = r.f() < 0.25 + 0.7 * a.exposure ? 1 : 0; return true; },
     step: (c) => {
       const { w, t, r } = c, n = w.nation, a = actor(n, t.actors[0]), j = actor(n, t.actors[1]); if (!a || !j || !a.party) return end(c);
       const P = party(n, a.party)!, g = inGov(n, a.party), lead = actor(n, P.leader);

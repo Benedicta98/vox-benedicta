@@ -4,7 +4,7 @@
 
 ## Automatikus tesztek
 
-`npm test`: 51 teszt, mind sikeres. `npm run check`: nincs típushiba.
+`npm test`: 59 teszt, mind sikeres. `npm run check`: nincs típushiba.
 
 | Terület | Mit ellenőriz |
 |---|---|
@@ -15,6 +15,7 @@
 | Események és szövegek (4) | 20 év eseményváltozatossága három maggal, ok-okozati láncok; magyar toldalékolás |
 | Televízió és hang (4) | minden műsortípus négy országban; húsz híradó ismétlődése; beszédszintézis és szájmozgás |
 | Eszközök (6) | magyar utasítások értelmezése; nyelvi modell ténytartása; adatcsomagok; mentéskód |
+| Valós személyek (8) | az adatbázis következetessége (egyedi azonosító, érvényes időszak, forrás); a négy kezdőnapon egy kormányfő és egy államfő; a kezdő kormány, képviselők és intézményvezetők a dokumentált tisztségviselők; valós személynek nincs jellemvonása; 24 éves futásban valós személy nem lesz visszaélési ügy alanya és nem kap halálhírt; mentésből folytatva azonos eredmény |
 
 A hivatalos adatok beépítése egy régebbi hibát is megmutatott: a pártvezetők kezdő népszerűsége eltolta a kiinduló arányokat (a Fidesz–KDNP 2022-ben 59,5%-ról indult a dokumentált 54% helyett). Javítva, teszt őrzi.
 

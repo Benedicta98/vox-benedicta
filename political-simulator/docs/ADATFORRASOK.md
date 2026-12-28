@@ -51,6 +51,27 @@ Az NVI jelölteket is közöl. A letöltő (`tools/data/hu-official.mjs`) neveke
 
 A 106 választókerület határvonala az NVI adataiból való, egyszerűsített rajzolattal.
 
+## Valós személyek
+
+A `data/people/hu.json` és a `data/people/world.json` csak dokumentált tényt tartalmaz: név, születési dátum, tisztség, annak kezdete és vége, forrás.
+
+| Adat | Forrás | Megjegyzés |
+|---|---|---|
+| Országgyűlési képviselők, 2014–2026 négy ciklusa | Wikidata (CC0), „országgyűlési képviselő” tisztség ciklus, frakció és körzet szerint | 529 személy |
+| Egyéni győztesek, 2022 és 2026 | NVI, vtr.valasztas.hu | ellenőrzés: 2022-ben 106-ból 104, 2026-ban 102 egyezett elsőre; 4 körzetszámot és 1 nevet a hivatalos adat javított, 1 mandátumot pótolt |
+| Kormányfő, miniszterek, államfő, házelnök, jegybankelnök, legfőbb ügyész, az Alkotmánybíróság és a Kúria elnöke | Wikidata | az Alkotmánybíróság 2016–2024 közötti elnöke sajtóforrásból |
+| Pártelnökök | Wikidata; ahol hiányos vagy csak évre pontos, sajtóforrás | a kézi sorok forrása a játék adatoldalán egyenként látszik |
+| A világ állam- és kormányfői 2017-től | Wikidata, „államfő” és „kormányfő” állítások | 226 ország, 839 személy |
+
+Amit a builder kiszűr: a kezdeténél korábban végződő időszakot (1 sor), a szervezet nélküli, semmitmondó megnevezéseket („alelnök”, „szóvivő”), a nem személyre mutató bejegyzéseket.
+
+Becslés és feltevés ezen a területen:
+
+- A játék a 2026-os körzetbeosztást használja minden kezdőnapon. Akinek a korábbi körzete más pártnál van a játékban, az a pártja egy másik (lehetőleg azonos vármegyei) körzetébe kerül, „közelítő besorolás” jelöléssel.
+- A 2014-es és 2018-as ciklusra nincs gépi hivatalos ellenőrzés; egy körzetütközést a 2022-es hivatalos adat alapján oldott fel a builder.
+- A készségek és az ismertség játékparaméterek: csak a dokumentált tisztségekből, mindenkire azonos szabállyal készülnek (`src/people/model.ts`).
+- Ha a születési dátum hiányzik, a szimuláció 50 éves kort feltételez a kezdőnapon; ez a felületen nem jelenik meg.
+
 ## Külföldi választási eredmények
 
 | Ország | Választás | Forrás |
@@ -113,6 +134,7 @@ Hálózati proxy mögött `NODE_USE_ENV_PROXY=1` kell a parancsok elé.
 | `node tools/data/hu-official.mjs` | NVI: körzethatárok, eredmények. Hibával leáll, ha nem 96 + 10 győztes jön ki |
 | `node tools/data/ksh.mjs` | KSH: vármegyei táblák |
 | `node tools/data/worldbank.mjs` | Világbank: országmutatók; csak azonos vagy újabb évű értéket vesz át |
+| `node tools/data/people.mjs` | Wikidata: magyar képviselők, tisztségviselők, pártelnökök, a világ állam- és kormányfői; NVI: a 2022-es és 2026-os egyéni győztesek ellenőrzéshez |
 
 Az államadósságot nem veszi át a Világbanktól, mert az csak a központi kormányzat adósságát közli.
 

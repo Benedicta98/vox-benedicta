@@ -49,7 +49,7 @@ export function stepActors(w: World): void {
     for (const m of a.mem) m.w *= 0.985; // az emlék halványul, de a súlyosak megmaradnak
     if (a.mem.length > 24) a.mem = a.mem.filter((m) => Math.abs(m.v * m.w) > 0.08);
     for (const k in a.rel) { const o = n.actors[k]; if (!o || !o.active) { delete a.rel[k]; continue; } a.rel[k] *= 0.992; }
-    const age = y - a.born, me = w.player?.actor === a.id; const quit = dexp((age - 78) * 0.16) * 0.045 * (lead ? 0.6 : 1), dead = dexp((age - 92) * 0.09) * 0.03;
+    const age = y - a.born, me = w.player?.actor === a.id; const top = !!lead || n.government?.pm === a.id || n.president.actor === a.id, quit = dexp((age - 80) * 0.22) * 0.05 * (top ? 0.5 : 1), dead = a.q ? 0 : dexp((age - 92) * 0.09) * 0.03;
     if (!me && r.f() < quit + dead) retire(w, a, r.f() < dead / (quit + dead));
     else if (!a.party && a.kind === 'politician' && a.role === 'volt miniszter' && r.bool(0.03)) a.active = false;
   }
@@ -64,7 +64,7 @@ export function stepActors(w: World): void {
 const ROLES: [string, Actor['kind']][] = [['jegybankelnök', 'institution'], ['legfőbb ügyész', 'institution'], ['az alkotmánybíróság elnöke', 'institution'], ['számvevőszéki elnök', 'institution'], ['szakszervezeti vezető', 'institution'], ['egyetemi rektor', 'institution'], ['civil szervezet vezetője', 'institution'], ['EU-főtárgyaló', 'diplomat'], ['nagykövet', 'diplomat'], ['műsorvezető', 'journalist'], ['oknyomozó újságíró', 'journalist'], ['főszerkesztő', 'journalist'], ['politikai elemző', 'journalist'], ['kabinetfőnök', 'adviser'], ['kommunikációs tanácsadó', 'adviser'], ['gazdasági tanácsadó', 'adviser'], ['jogi tanácsadó', 'adviser'], ['kamarai elnök', 'institution']];
 function retire(w: World, a: Actor, dead: boolean): void {
   const n = w.nation, r = rngOf(w, 'actors'), age = ymd(w.day).y - a.born; a.active = false;
-  if (a.fame > 0.45) news(w, { topic: 'politics', w: 0.35 + 0.35 * a.fame, title: dead ? `Elhunyt ${a.name}` : say(n, r, [`Visszavonul ${a.name}`, `${a.name} lezárja közéleti pályáját`]), body: `${age} éves volt${dead ? '.' : ', amikor bejelentette a döntést.'} Utolsó tisztsége: ${a.role}.`, actors: [a.id], tone: dead ? -0.4 : 0 });
+  if (a.fame > 0.45) news(w, { topic: 'politics', w: 0.35 + 0.35 * a.fame, title: dead ? `Elhunyt ${a.name}` : say(n, r, [`Visszavonul ${a.name}`, `${a.name} lezárja közéleti pályáját`]), body: `${a.ageEst ? 'Bejelentette a döntést.' : `${age} éves volt${dead ? '.' : ', amikor bejelentette a döntést.'}`} Utolsó tisztsége: ${a.role}.${a.q ? ' (Szimulált esemény.)' : ''}`, actors: [a.id], tone: dead ? -0.4 : 0 });
   a.role = 'volt ' + a.role.replace(/^volt /, ''); const g = n.government; if (g) { g.ministers = g.ministers.filter((m) => m.actor !== a.id); if (g.pm === a.id) { const P = party(n, g.parties[0])!; const c = politicians(n, P.id).filter((x) => x.id !== a.id).sort((x, z) => z.fame - x.fame)[0]; if (c) { g.pm = c.id; c.role = w.countries[n.id].inst.pmTitle; c.since = w.day; if (P.leader === a.id) P.leader = c.id; news(w, { topic: 'politics', w: 0.85, title: `${c.name} veszi át a kormány vezetését`, body: `${a.name} távozása után a ${P.short} ${c.name} mellett döntött.`, actors: [c.id] }); } } }
   if (n.president.actor === a.id) n.president.until = Math.min(n.president.until, w.day + 45);
 }

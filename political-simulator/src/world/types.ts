@@ -54,6 +54,8 @@ export interface Country {
   id: CountryId; inst: InstitutionSpec; eco: Economy; demo: Demography; shocks: Shock[];
   parties: LightParty[]; satisfaction: number; stability: number;
   nextElection: number; lastElection: number; govSince: number; govNo: number; leader: string;
+  /** a vezető (kormányfő) és az államfő dokumentált személy-e a kezdőnapon; a szimulációban hivatalba lépő vezetőknél nincs */
+  leaderQ?: string; head?: string; headQ?: string;
   orgs: string[]; partners: [CountryId, number][];
   /** politikaváltozók eltolása a kiinduló értékhez képest (fókuszországban a törvények írják) */
   lever: Record<string, number>;
@@ -88,12 +90,17 @@ export interface Actor {
   traits: Record<Trait, number>; skills: Record<Skill, number>; goals: Goal[]; issue: IssueId;
   mem: Memory[]; rel: Record<ActorId, number>; learn: Record<string, { n: number; v: number }>;
   fame: number; approval: number; exposure: number; since: number; active: boolean; look: number; energy: number;
+  /** valós személy azonosítója a politikus-adatbázisban; a kitalált szereplőknél nincs. A születési év (born) 0, ha nem dokumentált. */
+  q?: string;
+  /** valós személy, akinek a születési dátuma nincs az adatbázisban: a születési év csak szimulációs feltevés, a felület nem mutatja */
+  ageEst?: boolean;
 }
 
-export interface Constituency { id: string; region: string; name: string; seat: string; lon: number; lat: number; electors: number; groups: number[]; /** log-alap pártonként */ base: Record<PartyId, number>; mp: { party: PartyId; name: string; actor?: ActorId } | null }
+export interface Constituency { id: string; region: string; name: string; seat: string; lon: number; lat: number; electors: number; groups: number[]; /** log-alap pártonként */ base: Record<PartyId, number>; mp: { party: PartyId; name: string; actor?: ActorId; q?: string } | null }
 export interface Region { id: string; name: string; pop: number; gdpIdx: number; unemp: number; lon: number; lat: number; shareOld: number; urban: number; head: { party: PartyId; name: string } | null; geo: string[] }
 
-export interface Mp { name: string; party: PartyId; seat: number; cid: string | null; loyalty: number; actor?: ActorId }
+/** q: valós személy azonosítója; approx: a körzeti besorolás közelítő; unknown: a mandátum birtokosáról nincs adat */
+export interface Mp { name: string; party: PartyId; seat: number; cid: string | null; loyalty: number; actor?: ActorId; q?: string; approx?: boolean; unknown?: boolean }
 
 export type BillStage = 'draft' | 'committee' | 'debate' | 'vote' | 'signature' | 'court' | 'law' | 'rejected' | 'withdrawn';
 export interface Bill {
@@ -106,7 +113,8 @@ export interface Bill {
 
 export interface Budget { year: number; spend: Record<string, number>; adopted: boolean; day: number; deficitPlan: number }
 
-export interface Minister { post: string; actor: ActorId; since: number; delegated: boolean; output: number; party: PartyId | null }
+/** title: a tárca dokumentált megnevezése, ha valós kormánytag tölti be */
+export interface Minister { post: string; actor: ActorId; since: number; delegated: boolean; output: number; party: PartyId | null; title?: string }
 export interface Government { no: number; pm: ActorId; parties: PartyId[]; since: number; ministers: Minister[]; agreement: { policy: string; target: number; party: PartyId }[]; coherence: number; caretaker: boolean; political: number }
 
 export interface Effect { t: 'shock' | 'issue' | 'support' | 'rel' | 'mem' | 'party' | 'approval' | 'thread' | 'cost' | 'foreign' | 'policy' | 'pledge' | 'resign' | 'capital' | 'flag'; [k: string]: unknown }

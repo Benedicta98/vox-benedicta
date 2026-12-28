@@ -53,6 +53,7 @@ A `dist/index.html` szerver nélkül, dupla kattintással is megnyitható. WebGL
 - [Megvalósított és hiányzó funkciók](docs/FUNKCIOJEGYZEK.md)
 - [Teszteredmények](docs/TESZTEREDMENYEK.md)
 - [Fejlesztési terv](docs/FEJLESZTESI_TERV.md)
+- [Technikai felmérés a 2.0 előtt](docs/FELMERES_2_0.md)
 
 ## Nyelvi modell (nem kötelező)
 

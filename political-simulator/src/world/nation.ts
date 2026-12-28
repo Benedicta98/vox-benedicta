@@ -1,5 +1,7 @@
 /** A részletesen szimulált fókuszország felépítése: Magyarország saját modulból, a többi az országadatokból. */
 import type { Constituency, Country, Mp, Nation, Party, PartyId, Region } from './types.ts';
+import { govReal, hasRealPeople, officialsReal, POSTS_ALL, seatReal, staffReal } from '../people/seed.ts';
+import { person } from '../people/db.ts';
 import { CITIES, ROW, type CountryRow } from './data.ts';
 import { HU_FACTS, HU_INST, HU_REGIONS, SOURCES, type PartySeed, type Scenario } from '../institutions/modules/hungary.ts';
 import oevkJson from '../../data/hu/oevk.json' with { type: 'json' };
@@ -101,22 +103,38 @@ function setBudget(n: Nation, c: Country, year: number, revPct: number, deficit:
 }
 
 /** A választási eredményhez tartozó képviselők: kitalált nevek, a körzeti győztesek a legerősebb körzeteikből. */
-export function seatMps(n: Nation, r: Rng, pool: string, seats: Record<PartyId, number>, winners: Record<string, PartyId>): void {
-  const mps: Mp[] = [], left: Record<PartyId, number> = { ...seats }, taken = new Set<string>();
-  const roster: Record<PartyId, string[]> = {};
-  for (const p of n.parties) roster[p.id] = Object.values(n.actors).filter((a) => a.active && a.party === p.id && a.kind === 'politician').sort((a, b) => b.fame - a.fame).map((a) => a.id);
-  const make = (party: PartyId, cid: string | null): Mp => {
-    left[party] = (left[party] ?? 0) - 1;
-    const aid = cid ? undefined : roster[party]?.shift(), a = aid ? n.actors[aid] : null, pt = n.parties.find((x) => x.id === party);
-    return { name: a?.name ?? makeName(r, pool, r.bool(0.34) ? 1 : 0, taken), party, seat: 0, cid, loyalty: clamp((pt?.cohesion ?? 0.6) + r.n(0.12, 0.12), 0.2, 1), actor: aid };
-  };
-  for (const c of n.cons) { const w = winners[c.id]; if (!w) { c.mp = null; continue; } const m = make(w, c.id); mps.push(m); c.mp = { party: w, name: m.name }; }
-  for (const p of n.parties) while ((left[p.id] ?? 0) > 0) mps.push(make(p.id, null));
-  // ülésrend: pártonként összefüggő ék, a pártok kiinduló sorrendje a választói súlypontjuk (város–vidék) szerint
+/** Ülésrend: pártonként összefüggő ék, a pártok sorrendje a választói súlypontjuk (város–vidék) szerint. */
+function orderSeats(n: Nation, mps: Mp[], seats: Record<PartyId, number>): void {
   const order = [...n.parties].filter((p) => seats[p.id]).sort((a, b) => lean(n, a.id) - lean(n, b.id)).map((p) => p.id);
   mps.sort((a, b) => order.indexOf(a.party) - order.indexOf(b.party));
   mps.forEach((m, i) => { m.seat = i; });
   n.mps = mps;
+}
+/**
+ * Mandátumok kiosztása választás után. Az a körzeti képviselő, akinek a pártja megtartja a körzetet, a helyén marad
+ * (kivéve, ha visszavonul); a listás helyekre a párt szereplői, majd a korábbi képviselői kerülnek. Az új belépők kitalált személyek.
+ */
+export function seatMps(n: Nation, r: Rng, pool: string, seats: Record<PartyId, number>, winners: Record<string, PartyId>, year = 0): void {
+  const mps: Mp[] = [], left: Record<PartyId, number> = { ...seats }, taken = new Set<string>(n.mps.map((m) => m.name)), prev = n.mps.filter((m) => !m.unknown);
+  const stays = (m: Mp): boolean => { const a = m.actor ? n.actors[m.actor] : null; if (a && !a.active) return false; const born = a?.born || (m.q ? +(person(m.q)?.b?.slice(0, 4) ?? 0) : 0); return !(year && born && year - born >= 76) && !r.bool(0.12); };
+  const keep = new Map<string, Mp>(); for (const m of prev) if (m.cid && winners[m.cid] === m.party && stays(m)) keep.set(m.cid, m);
+  const used = new Set<Mp>(keep.values());
+  const roster: Record<PartyId, string[]> = {}, seatedActors = new Set([...used].map((m) => m.actor).filter(Boolean));
+  for (const p of n.parties) roster[p.id] = Object.values(n.actors).filter((a) => a.active && a.party === p.id && a.kind === 'politician' && !seatedActors.has(a.id)).sort((a, b) => b.fame - a.fame).map((a) => a.id);
+  const old: Record<PartyId, Mp[]> = {}; for (const m of prev) if (!used.has(m) && !m.actor) (old[m.party] ??= []).push(m);
+  const make = (party: PartyId, cid: string | null): Mp => {
+    left[party] = (left[party] ?? 0) - 1;
+    const pt = n.parties.find((x) => x.id === party), loyalty = clamp((pt?.cohesion ?? 0.6) + r.n(0.12, 0.12), 0.2, 1), k = cid ? keep.get(cid) : undefined;
+    if (k) return { ...k, seat: 0, cid, loyalty: k.loyalty };
+    const aid = cid ? undefined : roster[party]?.shift(), a = aid ? n.actors[aid] : null;
+    if (a) return { name: a.name, party, seat: 0, cid, loyalty, actor: aid, q: a.q };
+    const o = cid ? undefined : old[party]?.shift();
+    if (o && (!o.q || !year || !(+(person(o.q)?.b?.slice(0, 4) ?? 0)) || year - +(person(o.q)!.b!.slice(0, 4)) < 76)) return { name: o.name, party, seat: 0, cid: null, loyalty, q: o.q };
+    return { name: makeName(r, pool, r.bool(0.34) ? 1 : 0, taken), party, seat: 0, cid, loyalty };
+  };
+  for (const c of n.cons) { const w = winners[c.id]; if (!w) { c.mp = null; continue; } const m = make(w, c.id); mps.push(m); c.mp = { party: w, name: m.name, q: m.q, actor: m.actor }; }
+  for (const p of n.parties) while ((left[p.id] ?? 0) > 0) mps.push(make(p.id, null));
+  orderSeats(n, mps, seats);
 }
 const lean = (n: Nation, p: PartyId): number => { let s = 0, t = 0; for (const c of n.cons) { const d = dlog(1) + (c.base[p] ?? -6); s += d * (c.groups[4] - c.groups[3]) * c.electors; t += c.electors; } return s / t; };
 
@@ -136,7 +154,8 @@ export function buildHungary(c: Country, sc: Scenario, r: Rng, startDay: number)
   { const all = HU_REGIONS.reduce((a, q) => a + q.pop, 0); for (const x of n.regions) x.pop = Math.round((HU_REGIONS.find((q) => q.id === x.id)!.pop / all) * c.demo.pop * 1e6); }
   n.parties = sc.parties.map((p) => makeParty(p, true, r));
   commonSetup(n, c, r, pool, year, startDay);
-  for (const p of sc.parties) staffParty(n, n.parties.find((q) => q.id === p.id)!, r, pool, year, p.seats > 40 ? 14 : p.seats > 5 ? 9 : 5);
+  const people = hasRealPeople(sc.id);
+  for (const p of sc.parties) { const P = n.parties.find((q) => q.id === p.id)!, size = p.seats > 40 ? 14 : p.seats > 5 ? 9 : 5; if (!people || !staffReal(n, P, sc.id, r, sc.start, startDay, size)) staffParty(n, P, r, pool, year, size); }
   const real = sc.id === 'hu-2026-12'; seedSupport(n, sc.parties, r, real ? pattern26(sc.parties.map((p) => p.id)) : pattern22(n, sc.parties, sc.id));
   setBudget(n, c, year, m.rev, m.deficit);
   // induló képviselők: a legerősebb körzetek a dokumentált egyéni mandátumszám szerint
@@ -147,19 +166,21 @@ export function buildHungary(c: Country, sc: Scenario, r: Rng, startDay: number)
     // a közös ellenzéki jelöltek egyéni mandátumai a frakcióméretek arányában
     const miss = 106 - Object.values(cap).reduce((a, b) => a + b, 0), join = sc.parties.filter((p) => !p.smc && p.seats > 9), all = join.reduce((a, p) => a + p.seats, 0); let left = miss; if (all) for (const p of join) { cap[p.id] = Math.floor((miss * p.seats) / all); left -= cap[p.id]; }
     for (const p of [...join].sort((a, b) => ((miss * b.seats) / all) % 1 - ((miss * a.seats) / all) % 1 || (a.id < b.id ? -1 : 1)).slice(0, left)) cap[p.id]++;
-    const lost = sc.lastElection === '2022-04-03' ? lost22(miss) : null;
+    const lost = sc.lastElection === '2022-04-03' ? lost22(106 - (cap.FIDESZ ?? 0)) : null;
     const cand: [number, string, string][] = []; n.cons.forEach((q, ci) => sc.parties.forEach((p, i) => { if (cap[p.id] && (!lost || lost.has(q.id) !== (p.id === 'FIDESZ'))) cand.push([t.cons[ci][i] - Math.max(...t.cons[ci].filter((_, j) => j !== i)), q.id, p.id]); }));
     // a kisebb pártok kapják először a legjobb körzeteiket
     const small = Object.entries(cap).filter((x) => x[1]).sort((a, b) => a[1] - b[1]);
     for (const [p, k] of small) { let left = k; for (const x of cand.filter((q) => q[2] === p).sort((a, b) => b[0] - a[0] || (a[1] < b[1] ? -1 : 1))) { if (!left) break; if (!winners[x[1]]) { winners[x[1]] = p; left--; } } }
   }
-  seatMps(n, r, pool, Object.fromEntries(sc.parties.map((p) => [p.id, p.seats])), winners);
+  const seats = Object.fromEntries(sc.parties.map((p) => [p.id, p.seats]));
+  if (people) orderSeats(n, seatReal(n, sc.id, r, sc.start, seats, winners), seats); else seatMps(n, r, pool, seats, winners);
   n.facts = HU_FACTS.filter((f) => parseDay(f.date) <= startDay).map((f) => { const s = SOURCES.find((q) => q.id === f.src)!; return { day: parseDay(f.date), title: f.title, source: s.title, url: s.url }; });
   n.elections.push({ id: 'e0', day: parseDay(sc.lastElection), country: 'HUN', kind: 'parliament', simulated: false, turnout: sc.id === 'hu-2026-01' ? 0.6959 : sc.turnout, list: sc.id === 'hu-2026-01' ? {} : Object.fromEntries(sc.parties.map((p) => [p.id, p.list / 100])), seats: Object.fromEntries(sc.parties.filter((p) => p.seats).map((p) => [p.id, p.seats])), winners, names: Object.fromEntries(sc.parties.map((p) => [p.id, [p.short, p.color]])), source: 'NVI / NVB', shares: real ? Object.fromEntries(Object.entries(OEVK.results.smc26).map(([id, v]) => [id, Object.fromEntries(Object.keys(v).filter((p) => p !== 'EGYEB').map((p) => [p, share(v, p)]))])) : undefined, note: real ? undefined : 'Az országos eredmény dokumentált; a körzetenkénti kiosztás a 2022-es egyéni eredmények területi mintájából készült becslés.', valid: sc.valid });
   c.lastElection = parseDay(sc.lastElection); c.nextElection = parseDay(sc.electionDay); c.govSince = parseDay(sc.govSince);
-  formInitialGovernment(n, r, sc.gov, c.govSince, pool, year);
-  const pres = createActor(n, r, pool, 'institution', 'köztársasági elnök', null, year, { fame: 0.7 });
-  n.president = { actor: pres.id, since: c.govSince, until: parseDay(sc.presidentUntil) };
+  if (people && govReal(n, sc.id, sc.gov, sc.start, c.govSince, startDay)) { if (n.government!.ministers.length < POSTS_ALL.length) appointAll(n, r, pool, year, c.govSince); else setCapacity(n); c.leader = n.actors[n.government!.pm].name; }
+  else formInitialGovernment(n, r, sc.gov, c.govSince, pool, year);
+  if (people) officialsReal(n, sc.start, startDay, parseDay(sc.presidentUntil), c.govSince);
+  if (!n.president.actor) { const pres = createActor(n, r, pool, 'institution', 'köztársasági elnök', null, year, { fame: 0.7 }); n.president = { actor: pres.id, since: c.govSince, until: parseDay(sc.presidentUntil) }; }
   n.effect.postal = 1; for (const [k, v] of Object.entries(sc.postal)) n.effect['postal:' + k] = v;
   return n;
 }
@@ -199,8 +220,9 @@ export function appointAll(n: Nation, r: Rng, pool: string, year: number, day: n
     a.role = 'miniszter'; a.since = day; a.skills[need] = Math.max(a.skills[need], 0.35);
     g.ministers.push({ post, actor: a.id, since: day, delegated: true, output: 0.5, party: a.party });
   }
-  n.capacity = clamp(g.ministers.reduce((s, m) => s + n.actors[m.actor].skills[POST_SKILL[m.post as PostId]], 0) / Math.max(1, g.ministers.length) * 0.8 + 0.15, 0.2, 0.95);
+  setCapacity(n);
 }
+function setCapacity(n: Nation): void { const g = n.government!; n.capacity = clamp(g.ministers.reduce((s, m) => s + n.actors[m.actor].skills[POST_SKILL[m.post as PostId]], 0) / Math.max(1, g.ministers.length) * 0.8 + 0.15, 0.2, 0.95); }
 export const POST_SKILL: Record<PostId, 'economy' | 'law' | 'organisation' | 'diplomacy' | 'policy' | 'media' | 'rhetoric'> = { pm: 'organisation', finance: 'economy', economy: 'economy', interior: 'organisation', justice: 'law', foreign: 'diplomacy', defence: 'organisation', health: 'policy', education: 'policy', social: 'policy', environment: 'policy', transport: 'organisation', agriculture: 'economy', culture: 'media' };
 
 /** Többségi rendszer: a körzeti alapszintek addig igazodnak, míg egyszerre adják vissza a dokumentált mandátumszámot és az országos szavazatarányt. */

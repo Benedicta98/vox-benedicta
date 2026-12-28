@@ -1,7 +1,8 @@
 /**
  * Magyarország országmodulja. Minden tényadat mellett ott a forrása és az érvényességi dátuma.
  * A modul pártsemleges: csak hivatalos eredményt, hatályos szabályt és makroadatot tartalmaz, pártértékelést nem.
- * A játékban szereplő politikusok kitaláltak; valós személy csak a dokumentált tények között fordul elő.
+ * A kezdőnapok kormánya, államfője, pártelnökei és képviselői valós személyek a dokumentált tisztségeikkel (src/people, data/people);
+ * a játék róluk nem állít jellemvonást vagy visszaélést, és minden, ami a kezdőnap után történik velük, szimuláció. A többi szereplő kitalált.
  */
 import counties from '../../../data/hu/counties.json' with { type: 'json' };
 import type { InstitutionSpec, Provenance } from '../../world/types.ts';
@@ -67,12 +68,12 @@ export const SCENARIOS: Scenario[] = [
     parties: [
       { id: 'FIDESZ', name: 'Fidesz–KDNP', short: 'Fidesz–KDNP', color: '#f28c28', list: 39.5, seats: 135, smc: 87, urban: -0.75, old: 0.6, threshold: 0.1, founded: 1988 },
       { id: 'TISZA', name: 'Tisztelet és Szabadság Párt', short: 'Tisza', color: '#2f9fb0', list: 48.5, seats: 0, urban: 0.4, old: -0.5, founded: 2020 },
-      { id: 'DK', name: 'DK–MSZP–Párbeszéd', short: 'DK', color: '#4a7fd6', list: 3.0, seats: 31, urban: 0.9, old: 0.9, founded: 2011 },
+      { id: 'DK', name: 'DK–MSZP–Párbeszéd', short: 'DK', color: '#4a7fd6', list: 3.0, seats: 31, smc: 13, urban: 0.9, old: 0.9, founded: 2011 },
       { id: 'MH', name: 'Mi Hazánk Mozgalom', short: 'Mi Hazánk', color: '#6f9140', list: 5.0, seats: 6, urban: -0.35, old: -0.2, founded: 2018 },
-      { id: 'MOM', name: 'Momentum Mozgalom', short: 'Momentum', color: '#8a63d2', list: 0.4, seats: 10, urban: 1.0, old: -1.0, founded: 2017 },
+      { id: 'MOM', name: 'Momentum Mozgalom', short: 'Momentum', color: '#8a63d2', list: 0.4, seats: 9, smc: 4, urban: 1.0, old: -1.0, founded: 2017 },
       { id: 'MKKP', name: 'Magyar Kétfarkú Kutya Párt', short: 'MKKP', color: '#c8527a', list: 2.6, seats: 0, urban: 1.1, old: -1.2, founded: 2014 },
-      { id: 'JOBBIK', name: 'Jobbik – Konzervatívok', short: 'Jobbik', color: '#b0a14a', list: 0.5, seats: 10, urban: -0.3, old: 0, founded: 2003 },
-      { id: 'EGYEB', name: 'Független és egyéb képviselők', short: 'Egyéb', color: '#8d8f96', list: 0.5, seats: 7, urban: 0.3, old: 0, founded: 2013, est: true },
+      { id: 'JOBBIK', name: 'Jobbik – Konzervatívok', short: 'Jobbik', color: '#b0a14a', list: 0.5, seats: 7, urban: -0.3, old: 0, founded: 2003 },
+      { id: 'EGYEB', name: 'Független és egyéb képviselők', short: 'Egyéb', color: '#8d8f96', list: 0.5, seats: 11, smc: 2, urban: 0.3, old: 0, founded: 2013, est: true },
     ], gov: ['FIDESZ'], valid: 5400000, turnout: 0.70,
     macro: { growth: 0.007, infl: 0.038, rate: 0.065, unemp: 0.045, debt: 0.746, deficit: 0.047, rev: 0.425, gdpUsd: 240, status: 'estimate', src: 'ec, mnb' },
     postal: { FIDESZ: 240000, TISZA: 30000, MH: 8000 },
@@ -82,14 +83,15 @@ export const SCENARIOS: Scenario[] = [
     id: 'hu-2022-05', label: '2022. május – infláció és háború árnyékában', en: 'May 2022 – inflation and war', mode: 'alt', start: '2022-05-24', electionDay: '2026-04-12', lastElection: '2022-04-03', govSince: '2022-05-24', presidentUntil: '2027-05-10', localLast: '2019-10-13',
     parties: [
       { id: 'FIDESZ', name: 'Fidesz–KDNP', short: 'Fidesz–KDNP', color: '#f28c28', list: 54.13, seats: 135, smc: 87, urban: -0.75, old: 0.4, threshold: 0.1, founded: 1988 },
-      { id: 'DK', name: 'Demokratikus Koalíció', short: 'DK', color: '#4a7fd6', list: 11.5, seats: 15, urban: 0.8, old: 0.9, founded: 2011, est: true },
+      { id: 'DK', name: 'Demokratikus Koalíció', short: 'DK', color: '#4a7fd6', list: 11.5, seats: 15, smc: 4, urban: 0.8, old: 0.9, founded: 2011, est: true },
       { id: 'JOBBIK', name: 'Jobbik', short: 'Jobbik', color: '#b0a14a', list: 6.0, seats: 10, urban: -0.3, old: 0, founded: 2003, est: true },
-      { id: 'MSZP', name: 'Magyar Szocialista Párt', short: 'MSZP', color: '#d1495b', list: 6.0, seats: 10, urban: 0.5, old: 1.2, founded: 1989, est: true },
-      { id: 'MOM', name: 'Momentum Mozgalom', short: 'Momentum', color: '#8a63d2', list: 6.0, seats: 11, urban: 1.0, old: -1.0, founded: 2017, est: true },
-      { id: 'LMP', name: 'LMP–Párbeszéd (Zöldek)', short: 'Zöldek', color: '#3fae7a', list: 4.94, seats: 11, urban: 0.9, old: -0.4, founded: 2009, est: true },
+      { id: 'MSZP', name: 'Magyar Szocialista Párt', short: 'MSZP', color: '#d1495b', list: 6.0, seats: 10, smc: 5, urban: 0.5, old: 1.2, founded: 1989, est: true },
+      { id: 'MOM', name: 'Momentum Mozgalom', short: 'Momentum', color: '#8a63d2', list: 6.0, seats: 10, smc: 4, urban: 1.0, old: -1.0, founded: 2017, est: true },
+      { id: 'LMP', name: 'LMP–Párbeszéd (Zöldek)', short: 'Zöldek', color: '#3fae7a', list: 4.94, seats: 11, smc: 5, urban: 0.9, old: -0.4, founded: 2009, est: true },
       { id: 'MH', name: 'Mi Hazánk Mozgalom', short: 'Mi Hazánk', color: '#6f9140', list: 5.88, seats: 6, urban: -0.35, old: -0.2, founded: 2018 },
       { id: 'MKKP', name: 'Magyar Kétfarkú Kutya Párt', short: 'MKKP', color: '#c8527a', list: 3.27, seats: 0, urban: 1.1, old: -1.2, founded: 2014 },
       { id: 'NEMZ', name: 'Nemzetiségi képviselő (MNOÖ)', short: 'Nemz.', color: '#8d8f96', list: 0.44, seats: 1, urban: 0, old: 0, founded: 1995 },
+      { id: 'EGYEB', name: 'Független képviselő', short: 'Független', color: '#8d8f96', list: 0.3, seats: 1, smc: 1, urban: 0.9, old: 0, founded: 2022, est: true },
     ], gov: ['FIDESZ'], valid: 5648855, turnout: 0.6959,
     macro: { growth: 0.043, infl: 0.107, rate: 0.054, unemp: 0.036, debt: 0.762, deficit: 0.062, rev: 0.416, gdpUsd: 177, status: 'estimate', src: 'fb, ec' },
     postal: { FIDESZ: 250000, DK: 8000 },

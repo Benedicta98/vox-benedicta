@@ -79,7 +79,7 @@ export function parliamentaryElection(w: World): ElectionRecord {
   const rec: ElectionRecord = { id: uid(n, 'e'), day: w.day, country: n.id, kind: 'parliament', simulated: true, turnout: ct.turnout, list: Object.fromEntries(ids.map((p) => [p, sh[p]])), seats: Object.fromEntries(Object.entries(a.seats).filter((x) => x[1])), smc: a.smc, listSeats: a.listSeats, fragments: a.fragments, winners: a.winners, shares: Object.fromEntries(n.cons.map((q, i) => [q.id, roundShares(ct.cons[i]?.votes ?? ct.listCons[i])])), names: names(n, ids), valid: Object.values(a.list).reduce((x, y) => x + y, 0), note: a.note };
   for (const e of n.elections.filter((x) => x.kind === 'parliament' && x.simulated).slice(0, -2)) delete e.shares; // a mentés méretének korlátozása
   n.elections.push(rec); closeCampaign(w);
-  seatMps(n, r, poolOf(n.id, ROW.get(n.id)?.sub), a.seats, a.winners);
+  seatMps(n, r, poolOf(n.id, ROW.get(n.id)?.sub), a.seats, a.winners, ymd(w.day).y);
   c.lastElection = w.day; let nx = w.day + Math.round(spec.lower.termMonths * 30.4375); if (n.id === 'HUN') { const y = ymd(w.day).y + 4; nx = sundayIn(y, 4, 2); } c.nextElection = nx;
   const o = Object.entries(rec.seats).sort((x, y) => y[1] - x[1]), W = party(n, o[0][0])!, L = actor(n, W.leader), prevTop = last ? Object.entries(last.seats).sort((x, y) => y[1] - x[1])[0]?.[0] : '', ps = Object.entries(rec.list).sort((x, y) => y[1] - x[1]);
   const S = n.mps.length, maj = o[0][1] * 2 > S, sup = o[0][1] * 3 >= S * 2;
