@@ -104,7 +104,7 @@ async function y2018() {
   return { id: 'ogy-2018', year: 2018, date: '2018-04-08', map: 'oevk-2014', electorate: { home: cons.reduce((a, c) => a + c.electors, 0), mail: mailEl }, validList, homeValid: validList - mailValid, mailValid, lists,
     official: { ...off, listSeats: +head['KIOSZTANDÓ_LISTÁS_MANDÁTUM'], prefQuota: +head['Nemzetiségi_kedv_kvóta'], thr5: +head['5%-os_határ'], thr10: +head['10%-os_határ'], thr15: +head['15%-os_határ'] },
     orgs, cons, urls: [ZIP_PAGE, ZIP + ' → 2018_parlamenti.zip (Egyéni_szavazás_erjkv.csv, Orsz_listás_erjkv1.csv, Levélben_szavazás_jkv.csv, Listás_szavazás_szkjkv.csv)'],
-    notes: ['A közös listát állító pártok száma (5, 10, 15 százalékos küszöb) a lista hivatalos nevében felsorolt pártok száma.', 'A nulla szavazattal szereplő jelölő szervezet jelöltje a szavazólapon maradt, de visszalépett.', 'A körzeti listás szavazat a szavazóköri jegyzőkönyvek összege.'] };
+    notes: ['A közös listát állító pártok száma (5, 10, 15 százalékos küszöb) a lista hivatalos nevében felsorolt pártok száma.', `A forrásban ${cons.reduce((a, c) => a + Object.values(c.smc).filter((v) => v === 0).length, 0)} jelölt mellett 0 szavazat áll (a jelölt a szavazás előtt kiesett); a kiesés okát a forrás nem közli.`, 'A körzeti listás szavazat a szavazóköri jegyzőkönyvek összege.'] };
 }
 // ---- 2022, 2026: a választási eredményoldal adatszolgáltatása (JSON) ----
 async function vtr(year, date, map) {
