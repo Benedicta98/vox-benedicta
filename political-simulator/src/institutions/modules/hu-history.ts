@@ -46,7 +46,7 @@ export const REGIONAL_SEATS: Record<string, number> = Object.fromEntries((FILES[
 export const COUNTY_NAMES: Record<string, string> = Object.fromEntries((FILES[0].counties ?? []).map((c) => [c.id, c.name ?? c.id]));
 /** A kezdőnapot követő első országgyűlési választás a játék saját szabálya szerint: a negyedik év áprilisának második vasárnapja. */
 const nextElection = (last: string): string => { const y = +last.slice(0, 4) + 4; let d = Math.floor(Date.UTC(y, 3, 1) / 864e5); while ((((d + 4) % 7) + 7) % 7) d++; return new Date((d + 7) * 864e5).toISOString().slice(0, 10); };
-const COMMON_MISSING = ['a helyi önkormányzati réteg nincs betöltve (korabeli települési adat nincs); az első szimulált önkormányzati választás 2014-ben van', 'a külvilág (országok, gazdaságuk, vezetőik) a mai állapot pillanatfelvétele; csak az EU-, a NATO- és az eurótagság, valamint a később alapított szervezetek igazodnak a kezdőnaphoz', 'Magyarország NATO- és EU-csatlakozása a szimulációban nem történik meg (nincs rá mechanika); európai parlamenti választás csak akkor van, ha az ország a kezdőnapon már tag', 'a megyék gazdasági és népességszerkezeti mutatói mai KSH-adatok (korabeli megyei adat nincs betöltve)'];
+const COMMON_MISSING = ['a helyi önkormányzati réteg nincs betöltve (korabeli települési adat nincs); az első szimulált önkormányzati választás 2014-ben van', 'a külvilág a mai országokból és mai gazdasági adataikból áll (a korabeli államok, határok és gazdasági adatok nincsenek betöltve); a külföldi vezetők közül csak az szerepel névvel, akinek a hivatali ideje a kezdőnapra dokumentált', 'a nemzetközi szervezetek közül a külföldi országoknál csak az EU-, a NATO- és az eurótagság van betöltve a kezdőnap szerint; a többi szervezet tagsága nem szerepel', 'Magyarország NATO- és EU-csatlakozása a szimulációban nem történik meg (nincs rá mechanika); európai parlamenti választás csak akkor van, ha az ország a kezdőnapon már tag', 'a megyék gazdasági és népességszerkezeti mutatói mai KSH-adatok (korabeli megyei adat nincs betöltve)'];
 function make(f: HistFile): HistScenario {
   const s = f.scenario, old = s.cons === 'h89', g = f.government, y = f.year, mo = MONTH[+s.start.slice(5, 7) - 1], c = f.election.computed;
   const chairs = g.chairs.length ? `${g.chairs.length} dokumentált pártelnök` : 'dokumentált pártelnök nincs';
@@ -81,23 +81,38 @@ export function withHistoric<T>(id: string | undefined, run: () => T): T | null 
   SCENARIOS.push(sc); try { return run(); } finally { SCENARIOS.splice(SCENARIOS.indexOf(sc), 1); }
 }
 
+/**
+ * Dokumentált együttműködések a kezdőnapon, pártpáronként: közös kormányzás a kezdőnapon, közös jelöltek vagy közös lista a legutóbbi választáson,
+ * közös kormányzás az előző betöltött kezdőnapon. Az együttműködés ténye forrásból származik, a hozzá rendelt viszonyszám modellérték.
+ */
+export function historicRelations(id?: string | null): [string, string, number][] {
+  const i = HIST_SCENARIOS.findIndex((s) => s.id === id); if (i < 0) return [];
+  const f = HIST_SCENARIOS[i].hist, ids = new Set(f.scenario.parties.map((p) => p.id)), out = new Map<string, number>();
+  const pairs = (l: string[], v: number): void => { const m = [...new Set(l)].filter((p) => ids.has(p) && p !== 'EGYEB'); for (const a of m) for (const b of m) if (a < b) out.set(a + '|' + b, Math.max(out.get(a + '|' + b) ?? 0, v)); };
+  if (i > 0) pairs(HIST_SCENARIOS[i - 1].hist.scenario.gov, 20);
+  const keys = new Set<string>([...f.election.lists.map((l) => l.key), ...f.election.official.rows.map((r) => r.key), ...(f.oevk ?? []).flatMap((o) => Object.keys(o.smc))]);
+  for (const k of keys) if (k.includes('+')) pairs(k.split('+'), 30);
+  pairs(f.scenario.gov, 40);
+  return [...out].map(([k, v]) => { const [a, b] = k.split('|'); return [a, b, v]; });
+}
+/** A dokumentált együttműködések beírása a pártok kezdő viszonyaiba (a véletlen kezdőérték fele megmarad). */
+export function applyHistoricRelations(parties: { id: string; relations: Record<string, number> }[], id?: string | null): void {
+  for (const [a, b, v] of historicRelations(id)) for (const [x, y] of [[a, b], [b, a]]) { const p = parties.find((q) => q.id === x); if (p) p.relations[y] = Math.round((0.5 * (p.relations[y] ?? 0) + v) * 100) / 100; }
+}
+
 interface WorldFile { membership: [string, string, string, string | null][]; inception: Record<string, string>; hungary: Record<string, string> }
 const WORLD = worldJson as unknown as WorldFile;
 /** Magyarország dokumentált csatlakozási napja a szervezethez (ha a táblában szerepel). */
 export const huMemberFrom = (org: string): string | undefined => WORLD.hungary[org];
-/** A meglévő tagsági tábla 2015-től fed le változásokat; ennél korábbi kezdőnapnál ez a tábla veszi el a később keletkezett tagságokat. */
+/** A meglévő tagsági tábla 2015-től fed le változásokat; ennél korábbi kezdőnapnál ez a tábla adja meg a tagságokat. */
 export const HISTORIC_BEFORE = '2015-01-01';
 /**
- * Nemzetközi tagságok a történelmi kezdőnapon. Csak elvesz: a később alapított szervezet, a később kezdődött EU-, NATO- és eurótagság,
- * valamint Magyarország később kezdődött tagságai kerülnek le. A táblában nem szereplő tagságok a mai állapot szerint maradnak (ellenőrizetlen).
+ * Nemzetközi tagságok a történelmi kezdőnapon: csak az marad, amit a tábla az adott napra igazol.
+ * Külföldi országoknál az EU-, a NATO- és az eurótagság (országonkénti csatlakozási nappal), Magyarországnál a saját, dokumentált csatlakozásai.
+ * A többi szervezet országonkénti tagsága a történelmi kezdőpontokon nincs betöltve (a mai taglista nem vetíthető vissza).
  */
 export function applyHistoricWorld(countries: Record<string, Country>, day: string): void {
   if (day >= HISTORIC_BEFORE) return;
-  const drop = (c: Country | undefined, org: string): void => { if (c && c.orgs.includes(org)) c.orgs = c.orgs.filter((o) => o !== org); };
-  for (const [org, from] of Object.entries(WORLD.inception)) if (day < from) for (const c of Object.values(countries)) drop(c, org);
-  // amelyik szervezet alapítási napja nincs a táblában, annak a tagságai nem igazolhatók a kezdőnapra: lekerülnek (az EU-tagság országonként szerepel)
-  for (const c of Object.values(countries)) for (const org of [...c.orgs]) if (org !== 'EU' && !WORLD.inception[org]) drop(c, org);
   const first = new Map<string, string>(); for (const [org, id, from] of WORLD.membership) { const k = org + '|' + id; if (!first.has(k) || from < first.get(k)!) first.set(k, from); }
-  for (const [k, from] of first) { const [org, id] = k.split('|'); if (day < from) drop(countries[id], org); }
-  for (const [org, from] of Object.entries(WORLD.hungary)) if (day < from) drop(countries.HUN, org);
+  for (const [id, c] of Object.entries(countries)) c.orgs = c.orgs.filter((o) => (id === 'HUN' ? (WORLD.hungary[o] ?? '9999') <= day : (first.get(o + '|' + id) ?? '9999') <= day && (WORLD.inception[o] ?? '0000') <= day));
 }

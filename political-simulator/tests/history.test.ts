@@ -66,7 +66,8 @@ test('kezdőnapi világ: korabeli pártok, mandátumok, kormány és tagságok; 
     assert.equal(has('NATO'), s.start >= '1999-03-12'); assert.equal(has('EU'), s.start >= '2004-05-01'); assert.equal(has('OECD'), s.start >= '1996-05-07'); assert.equal(has('WTO'), s.start >= '1995-01-01'); assert.ok(has('UN'));
     assert.equal(Object.values(w.countries).filter((x) => x.orgs.includes('EU')).length, eu[s.id], `${s.id}: EU-tagok száma`);
     if (s.start < '1999-01-01') assert.equal(Object.values(w.countries).filter((x) => x.orgs.includes('EMU')).length, 0, `${s.id}: euróövezet 1999 előtt`);
-    assert.ok(!Object.values(w.countries).some((x) => x.orgs.includes('BRICS')) || s.start >= '2009-06-16');
+    for (const [id, x] of Object.entries(w.countries)) if (id !== 'HUN') assert.ok(x.orgs.every((o) => ['EU', 'NATO', 'EMU'].includes(o)), `${s.id}: ${id} nem igazolt tagsága: ${x.orgs.join(', ')}`);
+    assert.equal(Object.values(w.countries).filter((x) => x.orgs.includes('NATO')).length, s.start < '1999-03-12' ? 16 : s.start < '2004-03-29' ? 19 : s.start < '2009-04-01' ? 26 : 28, `${s.id}: NATO-tagok száma`);
     // helyi réteg: nincs betöltve, és ez látszik
     assert.equal(w.local?.kind, 'none'); assert.ok(n.facts.some((x) => /hiányos történelmi kezdőpont/.test(x.title)) && n.facts.every((x) => x.day <= w.day && x.url));
     assert.ok(n.elections.length === 1 && !n.elections[0].simulated && sum(n.elections[0].seats) === f.rules.seats);

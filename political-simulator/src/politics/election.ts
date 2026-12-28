@@ -86,14 +86,16 @@ export function allocateSeats(w: World, c: Count, r: Rng): { seats: Record<Party
 /**
  * Második forduló az 1989. évi XXXIV. törvény szerint: a legalább 15 százalékot elért, de legalább a három legtöbb szavazatot kapott jelölt indulhat, relatív többség dönt.
  * Modell: a kiesők szavazóinak 72 százaléka szavaz tovább a pártok közelsége szerint; a harmadik és további helyről indulók szavazóinak fele a két első jelölt egyikére szavaz át.
- * Egyszerűsítés: jelölt-visszalépés, a második forduló érvényességi küszöbe (25%) és érvénytelen első forduló utáni teljes újraindulás nincs külön modellezve.
+ * Visszalépés (modell): a harmadik vagy hátrébb álló jelölt visszalép, ha a pártja szoros viszonyban (legalább 25 pont) van a két első jelölt valamelyikének pártjával; szavazóinak 80 százaléka a szövetségesre szavaz.
+ * Egyszerűsítés: közös jelöltek, a második forduló érvényességi küszöbe (25%) és érvénytelen első forduló utáni teljes újraindulás nincs külön modellezve.
  */
 function secondRound(n: Nation, votes: Record<PartyId, number>, valid: number, r: Rng): PartyId {
   const s = Object.entries(votes).sort((a, b) => b[1] - a[1]); if (s.length < 2) return s[0][0];
   const k = Math.max(Math.min(3, s.length), s.filter((x) => x[1] >= 0.15 * valid).length), In = s.slice(0, k), v: Record<string, number> = Object.fromEntries(In);
   const give = (q: PartyId, x: number, to: [string, number][]): void => { const wt = to.map(([p]) => dexp(3 * affinity(n, q, p))), ws = wt.reduce((a, b) => a + b, 0) || 1; to.forEach(([p], i) => { v[p] += (x * wt[i]) / ws; }); };
+  const allyOf = (q: PartyId): string | undefined => { const rel = party(n, q)?.relations ?? {}; return In.slice(0, 2).filter(([p]) => (rel[p] ?? 0) >= 25).sort((a, b) => (rel[b[0]] ?? 0) - (rel[a[0]] ?? 0))[0]?.[0]; };
   for (const [q, x] of s.slice(k)) give(q, x * 0.72, In);
-  for (const [q, x] of In.slice(2)) { v[q] -= x * 0.5; give(q, x * 0.5, In.slice(0, 2)); }
+  for (const [q, x] of In.slice(2)) { const al = allyOf(q); if (al) { v[q] = 0; v[al] += x * 0.8; } else { v[q] -= x * 0.5; give(q, x * 0.5, In.slice(0, 2)); } }
   const o = Object.entries(v).sort((a, b) => b[1] - a[1]); return (o[0][1] - o[1][1]) / valid + r.n(0, 0.008) < 0 ? o[1][0] : o[0][0];
 }
 /** Dokumentált jogszabályváltozás a 2011 előtti szabályokkal indult játékban: a 2011. évi CCIII. törvény az első, 2012 utáni általános választástól érvényes. */

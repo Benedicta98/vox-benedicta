@@ -7,7 +7,7 @@ import { createLocalPlayer, type LocalSpec } from '../local/career.ts';
 import { leadersAt } from '../people/db.ts';
 import { Rng, seedState } from '../core/rng.ts';
 import { SCENARIOS } from '../institutions/modules/hungary.ts';
-import { applyHistoricWorld, withHistoric } from '../institutions/modules/hu-history.ts';
+import { applyHistoricRelations, applyHistoricWorld, withHistoric } from '../institutions/modules/hu-history.ts';
 import { buildCountries } from '../world/build.ts';
 import { buildGenericNation, buildHungary, initialPerf } from '../world/nation.ts';
 import { iso, parseDay } from '../core/calendar.ts';
@@ -42,6 +42,7 @@ export function newGame(o: NewGame): World {
   if (o.sandbox) applySandbox(w, o.sandbox);
   initialPerf(c, n); const r = rngOf(w, 'setup'), pull = new Map(n.parties.map((p) => [p.id, partyPull(n, p.id)]));
   for (const p of n.parties) { p.focusIssue = bestIssue(w, p, r); n.effect['sup0:' + p.id] = Math.max(0.01, n.support[p.id] ?? 0.01); for (const q of n.parties) if (q !== p) p.relations[q.id] = r.n(0, 10); const L = n.actors[p.leader]; if (L) L.approval = 34 + 34 * Math.min(1, (n.support[p.id] ?? 0) * 1.3) + r.n(0, 4); }
+  applyHistoricRelations(n.parties, sc?.id);
   for (const p of n.parties) if (!['EGYEB', 'NEMZ'].includes(p.id)) pledgesFor(w, p, r, n.government?.parties.includes(p.id) ? 4 : 3);
   // a vezetők kezdő népszerűsége ne mozdítsa el a dokumentált kiinduló arányokat
   for (const p of n.parties) { const d = partyPull(n, p.id) - pull.get(p.id)!; for (const x of n.cons) if (x.base[p.id] !== undefined) x.base[p.id] -= d; }
