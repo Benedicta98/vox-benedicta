@@ -33,7 +33,7 @@ export interface Program { id: string; kind: ProgramKind; title: string; day: nu
 export const CHANNEL = 'Meridián';
 export const SHOW: Record<ProgramKind, string> = { news: 'Meridián Híradó', breaking: 'Rendkívüli adás', election: 'A választás éjszakája', debate: 'Szemben egymással', interview: 'Kérdések órája', press: 'Sajtótájékoztató', analysis: 'Súlypont', speech: 'Élő kapcsolás' };
 
-const penOf = (w: World, k: string): Pen => new Pen(new Rng(seedState(`${w.seed}/tv/${k}`)));
+export const penOf = (w: World, k: string): Pen => new Pen(new Rng(seedState(`${w.seed}/tv/${k}`)));
 /** a csatorna állandó, kitalált munkatársai */
 export function hosts(w: World): { anchor: Cast; second: Cast; analyst: Cast; reporter: Cast } {
   const r = new Rng(seedState(w.seed + '/tv/staff')), row = ROW.get(w.focus), pool = poolOf(w.focus, row?.sub ?? ''), S = Math.floor(r.f() * 9000) + 200, t = new Set<string>(), m = (sex: 0 | 1, role: string, age: number, k: number): Cast => { const name = makeName(r, pool, sex, t); t.add(name); return { name, role, sex, age, look: S + k * 41, host: true }; };
@@ -143,8 +143,10 @@ export function houseProgram(w: World, b: Bill): Program {
   if (b.votes) { const v = b.votes, need = neededFor(n, b), ok = !['rejected'].includes(b.stage); lines.push({ who: 0, text: 'A vitát lezárom. Kérem, szavazzanak!' }, { who: 0, text: `Megállapítom, hogy a Ház a javaslatot ${v.yes} igen szavazattal, ${v.no} nem ellenében, ${v.abstain} tartózkodás mellett ${ok ? 'elfogadta' : 'elutasította'}.`, g: { k: 'vote', title: b.title, yes: v.yes, no: v.no, abstain: v.abstain, need, total: n.mps.length, ok }, full: true, cheer: ok }); } else lines.push({ who: 0, text: pen.pick(['A vitát lezárom. A szavazásra később kerül sor.', 'Köszönöm a hozzászólásokat. Az előterjesztésről a következő ülésen döntünk.']) });
   return { id: `hz-${b.id}-${b.stage}`, kind: 'speech', title: `${w.countries[n.id].inst.lower.name}: ${b.title}`, day: w.day, set: 'parliament', cast, lines: tidy(lines), ticker: tickerOf(w), refs: [] };
 }
+/** Egy választási éjszaka szerkesztője: a t ∈ [0,1] pillanat állásából mondatot és hozzá tartozó grafikát ad. */
+export interface Desk { prog: Program; /** önkormányzati választás: a grafika a mondattal együtt, kész adatokkal érkezik */ local?: boolean; next(t: number): Line | null; state(t: number): { counted: number }; winner(): Cast | null }
 /** Választási éjszaka: a bemondó mondatai a feldolgozottság pillanatnyi állásából készülnek. */
-export class NightDesk {
+export class NightDesk implements Desk {
   private w: World; private e: ElectionRecord; private pen: Pen; private said = new Set<string>(); private turn = 0; private calledN = 0; prog: Program; private prev: Record<string, string>; private lead = '';
   constructor(w: World, e: ElectionRecord) { this.w = w; this.e = e; this.pen = penOf(w, 'night' + e.id); const H = hosts(w), n = w.nation, B = [...n.elections].filter((q) => q.kind === 'parliament' && q.day < e.day && q.winners).pop(); this.prev = { ...B?.winners }; for (const p of n.parties) if (p.allianceOf) { const m = new Set(members(n, e, p.id)); for (const [k, v] of Object.entries(this.prev)) if (m.has(v)) this.prev[k] = p.id; } this.prog = { id: 'el-' + e.id, kind: 'election', title: `${SHOW.election} ${ymd(e.day).y}`, day: e.day, set: 'news', cast: [H.anchor, H.analyst], lines: [], ticker: tickerOf(w, 9, e.day), election: e.id, dur: 170, refs: n.news.filter((q) => q.data?.election === e.id).map((q) => q.id) }; }
   state(t: number): ReturnType<typeof nightState> { return nightState(this.w.nation, this.e, t); }

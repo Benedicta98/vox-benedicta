@@ -134,7 +134,17 @@ export interface LocalState {
   /** vármegyei közgyűlések (kulcs: vármegyekód) és a főváros */ counties: Record<string, [string, number][]>;
   capital: { bloc: string; name: string; share: number; since: number; seats: [string, number][] } | null;
   log: LocalSummary[];
+  /** az utolsó, játékban tartott választás részletei a választási műsorhoz; régebbi mentésekben hiányzik */ last?: LocalLast;
 }
+/** Egy szimulált önkormányzati választás részletei. A jelöltek [tömb, szavazatarány ezrelékben], a győztes elöl. */
+export interface LocalLast {
+  /** a vegyes rendszerű (10 ezer lakos fölötti) településeken és a fővárosi kerületekben: az előző polgármester tömbje és a legtöbb szavazatot kapott jelöltek */
+  prev: Record<number, string>; race: Record<number, [string, number][]>;
+  /** a hivatalban lévő polgármester helye a jelöltek sorában (0 = újraválasztották); hiányzik, ha nem indult vagy nem került az első háromba */ inc: Record<number, number>;
+  /** a vármegyei listák */ lists: Record<string, [string, number][]>;
+  /** a főpolgármester-választás és a fővárosi lista; inc: a hivatalban lévő főpolgármester helye a sorban, -1 = nem indult */ capital: { prev: string; inc: number; race: [string, number][]; list: [string, number][] } | null;
+}
+
 export interface LocalSummary {
   day: number; turnout: number; /** polgármesterek száma tömbönként: mind, illetve a 166 vegyes rendszerű településen */ mayors: Record<string, number>; towns: Record<string, number>;
   /** a vegyes rendszerű települések testületi helyei és a vármegyei közgyűlési helyek tömbönként */ seats: Record<string, number>; county: Record<string, number>;

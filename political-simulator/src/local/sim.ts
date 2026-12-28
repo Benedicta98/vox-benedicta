@@ -5,12 +5,12 @@
  * Modellfeltevések (nem tények): a hivatalban lévő polgármester előnye, a függetlenek aránya településméret szerint
  * (a 2024-es eredményből számítva), a kis pártok szavazóinak átszavazása.
  */
-import type { LocalState, LocalSummary, Nation, PartyId, World } from '../world/types.ts';
+import type { LocalLast, LocalState, LocalSummary, Nation, PartyId, World } from '../world/types.ts';
 import type { Rng } from '../core/rng.ts';
 import { clamp, dexp, logit, sigmoid } from '../core/dmath.ts';
 import { parseDay, ymd } from '../core/calendar.ts';
 import { makeName, poolOf } from '../actors/names.ts';
-import { COUNTIES, LOCAL, MAZ, ROWS, blocOf, isMixed, type Settlement } from './data.ts';
+import { BLOC_COLOR, BLOC_HU, COUNTIES, LOCAL, MAZ, ROWS, blocOf, isMixed, type Settlement } from './data.ts';
 import { CAPITAL_COMP_SEATS, capitalListSeats, capitalRule, compSeats, countyListSeats } from './rules.ts';
 
 const DOC_DAY = parseDay(LOCAL.election), LOCALS = new Set(['FUGG', 'CIV', '']);
@@ -30,6 +30,8 @@ interface Struct {
 let ST: Struct | null = null;
 const CLASS = (r: Settlement): number => (isMixed(r) ? 4 : (r.p ?? 0) < 500 ? 0 : (r.p ?? 0) < 1500 ? 1 : (r.p ?? 0) < 5000 ? 2 : 3);
 /** A 2024-es eredmény szerkezete: csak a hivatalos adatból számolt arányok. */
+/** A 2024-es hivatalos országos részvétel (megjelentek / választópolgárok). */
+export const turnout2024 = (): number => struct().nat;
 function struct(): Struct {
   if (ST) return ST; const f: number[] = [], wgt: number[] = [], loc: number[] = [], civ: boolean[] = [], turnout: number[] = [], cls = ROWS.map(CLASS); let cast = 0, el = 0;
   ROWS.forEach((r, i) => {
@@ -107,6 +109,9 @@ export function runLocal(w: World, r: Rng, listCons: Record<PartyId, number>[], 
   const tk = turnout / S.nat, prevMayor = st.mayor.slice(), drawParty = (s: number[]): string => { const wt = s.map((x, j) => x ** 1.5 * org[j]), k = r.weighted(wt.map((_, j) => j), (j) => wt[j]); return k === undefined ? 'FUGG' : ids[k]; };
   const newName = (i: number): void => { st.names[i] = makeName(r, pool, r.bool(0.24) ? 1 : 0); st.since[i] = year; };
   const cityVotes = ids.map(() => 0), cityFrag = ids.map(() => 0), cityMayors: string[] = [], countyVotes: Record<string, number[]> = {}; let flips = 0;
+  const last: LocalLast = { prev: {}, race: {}, inc: {}, lists: {}, capital: null };
+  /** a legtöbb szavazatot kapott k jelölt, a győztes elöl; pos: a hivatalban lévő jelölt helye ebben a sorban (-1 = nincs benne) */
+  const order = (c: Cand[], votes: number[], win: number, k: number): { l: [string, number][]; pos: number } => { const sum = votes.reduce((a, q) => a + q, 0) || 1, o = votes.map((q, j) => ({ j, x: Math.round((1000 * q) / sum) })).filter((x) => x.j !== win).sort((a, b) => b.x - a.x).slice(0, k - 1), q = o.findIndex((x) => c[x.j].inc); return { l: [[c[win].b, Math.round((1000 * votes[win]) / sum)], ...o.map((x) => [c[x.j].b, x.x] as [string, number])], pos: c[win].inc ? 0 : q >= 0 ? q + 1 : -1 }; };
   ROWS.forEach((row, i) => {
     const s = localShares(i, base[row.o] ?? base[0], fi), valid = Math.max(1, Math.round(row.v * clamp((Number.isNaN(S.turnout[i]) ? S.nat : S.turnout[i]) * tk, 0.12, 0.95) * 0.98)), inc = st.mayor[i] ?? '', ip = cur(inc), terms = inc ? Math.max(0, Math.floor((year - (st.since[i] || year)) / 5)) : 0;
     if (row.k !== 2 && row.m !== '01') { const cv = (countyVotes[row.m] ??= ids.map(() => 0)); s.forEach((x, j) => { cv[j] += x * valid; }); }
@@ -142,20 +147,23 @@ export function runLocal(w: World, r: Rng, listCons: Record<PartyId, number>[], 
     const loc = own ? (runs ? was * (isLocalBloc(inc) || inc === 'CIV' ? 0.8 : 0.62) * (1.12 - fatigue) : inc === 'CIV' ? was * 0.5 : S.loc[i] * 0.5) : S.loc[i] * 0.5;
     const c: Cand[] = s.map((q, k) => ({ b: ids[k], v: q * (1 - loc) * (k === ip && runs ? 1.2 - fatigue : 1), camp: camp[k], inc: k === ip && runs })); if (loc > 0) c.push({ b: own && (runs || inc === 'CIV') ? inc : locLabel, v: loc, camp: 2, inc: own && runs });
     const m = contest(r, c, 0.6, 0.11), sum = m.votes.reduce((a, q) => a + q, 0) || 1; st.mayor[i] = c[m.win].b; if (!c[m.win].inc) newName(i); st.share[i] = Math.round((1000 * m.votes[m.win]) / sum);
+    { const o = order(c, m.votes, m.win, 3); last.prev[i] = inc; last.race[i] = o.l; if (o.pos >= 0) last.inc[i] = o.pos; }
     if (row.m === '01') { cityMayors.push(st.mayor[i]); m.votes.forEach((q, k) => { if (k !== m.win && k < ids.length) cityFrag[k] += (q / sum) * valid; }); }
   });
   ROWS.forEach((_, i) => { const a = prevMayor[i] ?? '', b = st.mayor[i]; if (a && a !== b && !(partyOfBloc(n, a) && partyOfBloc(n, a) === b)) flips++; });
   // vármegyei közgyűlések
   const lead: Record<string, PartyId> = {}, top = (l: [string, number][]): PartyId | undefined => l.find((x) => ids.includes(x[0]))?.[0];
-  for (const c of COUNTIES) if (c.m !== '01') { const v = countyVotes[c.m] ?? ids.map(() => 0), res = countyListSeats(v.map((x) => ({ votes: Math.round(x) })), c.s); st.counties[c.m] = merge(ids.map((id, k) => [id, res.seats[k]])); const t = top(st.counties[c.m]); if (t) lead['HU-' + MAZ[c.m]] = t; }
+  for (const c of COUNTIES) if (c.m !== '01') { const v = countyVotes[c.m] ?? ids.map(() => 0), res = countyListSeats(v.map((x) => ({ votes: Math.round(x) })), c.s); st.counties[c.m] = merge(ids.map((id, k) => [id, res.seats[k]])); const t = top(st.counties[c.m]); if (t) lead['HU-' + MAZ[c.m]] = t; const sv = v.reduce((a, x) => a + x, 0) || 1; last.lists[c.m] = merge(ids.map((id, k) => [id, Math.round((1000 * v[k]) / sv)])); }
   // főváros: főpolgármester és közgyűlés a napon hatályos szabály szerint
   { const cap = st.capital, ip = cap ? cur(cap.bloc) : -1, cv = cityVotes.reduce((a, x) => a + x, 0) || 1, sh = cityVotes.map((x) => x / cv), terms = cap ? Math.max(0, Math.floor((year - cap.since) / 5)) : 0, runs = !!cap && !leaves(r, terms), own = !!cap && ip < 0, fatigue = 0.04 * Math.max(0, terms - 2), was = cap ? clamp(cap.share / 1000, 0.25, 0.6) : 0;
     const loc = own && runs ? was * (isLocalBloc(cap!.bloc) || cap!.bloc === 'CIV' ? 0.8 : 0.62) * (1.12 - fatigue) : 0.03, c: Cand[] = sh.map((q, k) => ({ b: ids[k], v: q * (1 - loc) * (k === ip && runs ? 1.18 - fatigue : 1), camp: camp[k], inc: k === ip && runs })); c.push({ b: own && runs ? cap!.bloc : 'FUGG', v: loc, camp: 2, inc: own && runs });
     const m = contest(r, c, 0.6, 0.08), sum = m.votes.reduce((a, q) => a + q, 0) || 1, same = !!c[m.win].inc; let seats: [string, number][];
     if (capitalRule(w.day) === 'list') { const res = capitalListSeats(cityVotes.map((x) => ({ votes: Math.round(x) }))); seats = merge(ids.map((id, k) => [id, res.seats[k]])); }
     else { const win: Record<string, number> = {}; for (const b of cityMayors) add(win, b); m.votes.forEach((q, k) => { if (k !== m.win && k < ids.length) cityFrag[k] += (q / sum) * cv; }); const res = compSeats(cityFrag.map((x) => ({ votes: Math.round(x) })), CAPITAL_COMP_SEATS); res.seats.forEach((k, q) => { if (k) add(win, ids[q], k); }); seats = merge(Object.entries(win)); }
+    const o = order(c, m.votes, m.win, 4); last.capital = { prev: cap?.bloc ?? '', inc: o.pos, race: o.l, list: merge(ids.map((id, k) => [id, Math.round(1000 * sh[k])])) };
     st.capital = { bloc: c[m.win].b, name: same ? cap!.name : makeName(r, pool, r.bool(0.3) ? 1 : 0), share: Math.round((1000 * m.votes[m.win]) / sum), since: same ? cap!.since : year, seats }; st.counties['01'] = seats; const t = top(seats); if (t) lead['HU-BU'] = t;
   }
+  st.last = last;
   st.kind = 'sim'; st.day = w.day; const summary = summarize(st, turnout, flips); st.log.push(summary); if (st.log.length > 12) st.log.shift();
   return { summary, lead };
 }
@@ -168,4 +176,8 @@ export function renameBloc(st: LocalState, to: (id: string) => string): void {
   st.mayor = st.mayor.map((b) => (b ? to(b) : b)); for (const k of Object.keys(st.wards)) st.wards[+k] = st.wards[+k].map((b) => (b ? to(b) : b));
   const m = (l: [string, number][]): [string, number][] => merge(l.map(([b, k]) => [to(b), k])); for (const k of Object.keys(st.council)) st.council[+k] = m(st.council[+k]); for (const k of Object.keys(st.counties)) st.counties[k] = m(st.counties[k]);
   if (st.capital) { st.capital.bloc = to(st.capital.bloc); st.capital.seats = m(st.capital.seats); }
+  const L = st.last; if (L) { const q = (l: [string, number][]): [string, number][] => l.map(([b, k]) => [to(b), k]); for (const k of Object.keys(L.prev)) { L.prev[+k] = L.prev[+k] ? to(L.prev[+k]) : ''; L.race[+k] = q(L.race[+k] ?? []); } for (const k of Object.keys(L.lists)) L.lists[k] = m(L.lists[k]); if (L.capital) { L.capital.prev = L.capital.prev ? to(L.capital.prev) : ''; L.capital.race = q(L.capital.race); L.capital.list = m(L.capital.list); } }
 }
+/** Egy tömb megjelenített neve és színe: a játék pártjáé, különben a 2024-es jelölőcsoporté. */
+export const blocName = (n: Nation, b: string): string => n.parties.find((p) => p.id === b)?.short ?? BLOC_HU[b] ?? b;
+export const blocColor = (n: Nation, b: string): string => n.parties.find((p) => p.id === b)?.color ?? BLOC_COLOR[b] ?? '#8d8f96';

@@ -4,7 +4,7 @@
 
 ## Automatikus tesztek
 
-`npm test`: 74 teszt, mind sikeres. `npm run check`: nincs típushiba.
+`npm test`: 79 teszt, mind sikeres. `npm run check`: nincs típushiba.
 
 | Terület | Mit ellenőriz |
 |---|---|
@@ -18,6 +18,7 @@
 | Valós személyek (8) | az adatbázis következetessége (egyedi azonosító, érvényes időszak, forrás); a négy kezdőnapon egy kormányfő és egy államfő; a kezdő kormány, képviselők és intézményvezetők a dokumentált tisztségviselők; valós személynek nincs jellemvonása; 24 éves futásban valós személy nem lesz visszaélési ügy alanya és nem kap halálhírt; mentésből folytatva azonos eredmény |
 | Önkormányzatok (8) | a 3177 település adatainak következetessége (szavazatszámok, testületi helyek, kerületi győztesek); a 166 kompenzációs kiosztás, a 19 vármegyei és a fővárosi lista hivatalos mandátumainak újraszámolása; testületi és közgyűlési létszám a lakosságszámból; a főváros időben változó szabálya és a választás napja; a szimulált választás megismételhetősége, mentés utáni folytatása és érzékenysége az országos erőviszonyokra; a 2018-as kezdésnél nincs visszavetített állapot; hat egymást követő választás 2054-ig |
 | Választási naptár és tagságok (7) | a naptárban jelzett napokon a játék valóban megtartja a parlamenti, európai parlamenti, önkormányzati és államfőválasztást (Magyarország 2027–2031, Németország, Franciaország, Egyesült Államok, Lengyelország); a 2018-as kezdés dátumai; az EU-, NATO- és euróövezeti tagság a kezdőnap szerint |
+| Önkormányzati választási éjszaka (5) | a feldolgozottság csak nő, kimondott eredmény nem változik, a végén pontosan a szimulált végeredmény áll; minden mondat számai megegyeznek a mellé kerülő grafika adataival; a műsor megismételhető és mentés után is ugyanaz; régi mentéshez és más választáshoz nem indul; 2019-es játékbeli választásnál a fővárosi szabály és az előzmény nélküli megfogalmazás; névelő a betűszavak előtt |
 
 A hivatalos adatok beépítése egy régebbi hibát is megmutatott: a pártvezetők kezdő népszerűsége eltolta a kiinduló arányokat (a Fidesz–KDNP 2022-ben 59,5%-ról indult a dokumentált 54% helyett). Javítva, teszt őrzi.
 
@@ -70,6 +71,10 @@ Ezek a modell tulajdonságai, nem jóslatok.
 Képernyőképen átnézve: kezdőlap, földgömb, választókerületi térkép, minden panel, nyolc helyszín, minden műsortípus, választási éjszaka, 1440×860, 960×600 és 400×800 képpontos méretben. Programhiba nem maradt. A Világbank-lekérés élesben, a játék felületéről is lefutott (1387 érték, 0 eltérés a beépítettől).
 
 Az utolsó körben javított hibák: túlexponált arcok az irodában, levágott pártnevek a tévés grafikán, képből kilógó országtérkép, arcot eltakaró kézmozdulat, egymásra csúszó névcímkék, túlexponált pártközpont, „−0,0” változásjelzés, idegen nyelvű városnevek, üresnek tűnő nagy ülésterem.
+
+### 2.0, 5–6. lépés
+
+Új arculat: sötét és világos téma, széles és keskeny oldalmenü, mobil nézet, játékosként és megfigyelőként, 1440×860 és 390×800 képpontos méretben; programhiba nem volt. Az önkormányzati választás éjszakája a böngészőben végigfutott (2029-es szimulált választás, 15 képkocka asztali, 6 mobil méretben), utána a parlamenti választás éjszakája is (2030), programhiba nélkül. A képek alapján javított hibák: a vezérlőgombok takarták a feliratot, a térkép jelmagyarázata kilógott a képből, mobilon az ábra a csatorna feliratai alá csúszott, a városi eredménykártyán két felirat egymásra írt, a beállítások ikonja a témaváltóra hasonlított.
 
 ## Amit nem lehetett ellenőrizni
 

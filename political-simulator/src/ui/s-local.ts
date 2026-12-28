@@ -9,11 +9,10 @@ import { fold } from './match.ts';
 import { fmtDate, parseDay, ymd } from '../core/calendar.ts';
 import { BLOC_COLOR, BLOC_HU, COUNTIES, COUNTY_OF, KIND_HU, LOCAL, ROWS, blocOf, fullName, groupName, isMixed, type Settlement } from '../local/data.ts';
 import { capitalRule, councilShape, localElectionDay, threshold } from '../local/rules.ts';
-import { mayorIsDocumented, mayorName, summarize } from '../local/sim.ts';
+import { blocColor, blocName, mayorIsDocumented, mayorName, summarize } from '../local/sim.ts';
 
 type Tab = 'ov' | 'set' | 'cty' | 'bp' | 'rule';
-export const blocName = (n: Nation, b: string): string => n.parties.find((p) => p.id === b)?.short ?? BLOC_HU[b] ?? b;
-export const blocColor = (n: Nation, b: string): string => n.parties.find((p) => p.id === b)?.color ?? BLOC_COLOR[b] ?? '#8d8f96';
+export { blocColor, blocName };
 const btag = (n: Nation, b: string): V => h('span', { class: 'ptag' }, dot(blocColor(n, b)), blocName(n, b));
 const origin = (doc: boolean, year: number): V => h('span', { class: `orig ${doc ? 'real' : 'fict'}`, title: doc ? 'A Nemzeti Választási Iroda jogerős eredménye' : 'A játékban tartott, szimulált választás eredménye' }, doc ? 'dokumentált · NVI 2024' : `szimuláció · ${year}`);
 const countyName = (m: string): string => (m === '01' ? 'Budapest' : COUNTY_OF.get(m)?.n ?? '');

@@ -9,7 +9,8 @@ import { mouthAt, voiceOf } from '../audio/speech.ts';
 import type { Playing, Sound } from '../audio/sound.ts';
 import type { World } from '../world/types.ts';
 import { ROW } from '../world/data.ts';
-import { type Cast, CHANNEL, type Gfx, type Line, NightDesk, type Program, type SetId } from './rundown.ts';
+import { type Cast, CHANNEL, type Desk, type Gfx, type Line, NightDesk, type Program, type SetId } from './rundown.ts';
+import { LocalDesk } from './local-desk.ts';
 import { type LiveInfo, wall } from './gfx.ts';
 
 type Shot = { n: string; eye: V3; to: V3; fov: number; focus?: V3; ap?: number; move?: V3; side?: -1 | 1 };
@@ -28,9 +29,9 @@ export class Troupe {
 export class Broadcast {
   /** az aktuális beállítás főszereplője: keskeny képen ő kerül középre */
   focusAt: V3 | null = null;
-  prog: Program; line: Line | null = null; idx = -1; time = 0; paused = false; done = false; ready = false; night: NightDesk | null = null; nt = 0; speed = 1; lineT = 0; g: Gfx | null = null; gT = 0; full = false; cam: Camera = { eye: [0, 2, 6], to: [0, 1, 0], fov: 40 }; log: { who: string; text: string }[] = []; onLine: ((l: Line) => void) | null = null;
+  prog: Program; line: Line | null = null; idx = -1; time = 0; paused = false; done = false; ready = false; night: Desk | null = null; nt = 0; /** a legutóbbi mondat pillanata: a grafika és a kiírt feldolgozottság ehhez az álláshoz tartozik */ snap = 0; speed = 1; lineT = 0; g: Gfx | null = null; gT = 0; full = false; cam: Camera = { eye: [0, 2, 6], to: [0, 1, 0], fov: 40 }; log: { who: string; text: string }[] = []; onLine: ((l: Line) => void) | null = null;
   private r: Renderer; private snd: Sound; private w: World; private sets: Partial<Record<SetId, Scene>> = {}; private studio: Studio | null = null; private people: Human[] = []; private spots: Spot[] = []; private set: SetId; private shot: Shot | null = null; private shotT = 0; private play: Playing | null = null; private gap = 0; private wallT = 0; private energy = new Float32Array(8); private yaw = new Float32Array(8); private crowd: Crowd | null = null; private hqCrowd: Crowd | null = null; private winner: Cast | null = null; private side: -1 | 1 = -1; private T0 = 0; private lastShots: string[] = []; private live: LiveInfo | null = null;
-  constructor(r: Renderer, snd: Sound, w: World, prog: Program, kit: { troupe: Troupe; studio: Studio | null }) { this.r = r; this.snd = snd; this.w = w; this.prog = prog; this.set = prog.set; this.troupe = kit.troupe; this.studio = kit.studio; if (prog.kind === 'election') { const e = w.nation.elections.find((q) => q.id === prog.election); if (e) { this.night = new NightDesk(w, e); this.prog = this.night.prog; this.winner = this.night.winner(); } } }
+  constructor(r: Renderer, snd: Sound, w: World, prog: Program, kit: { troupe: Troupe; studio: Studio | null }) { this.r = r; this.snd = snd; this.w = w; this.prog = prog; this.set = prog.set; this.troupe = kit.troupe; this.studio = kit.studio; if (prog.kind === 'election') { const e = w.nation.elections.find((q) => q.id === prog.election); if (e) { this.night = e.kind === 'local' ? new LocalDesk(w, e) : new NightDesk(w, e); this.prog = this.night.prog; this.winner = this.night.winner(); } } }
   private troupe: Troupe; private house: House | null = null;
   /** díszlet és szereplők felépítése lépésenként, hogy a felület közben élő maradjon */
   async prepare(step: (done: number, total: number, what: string) => Promise<void>): Promise<Studio | null> {
@@ -65,12 +66,12 @@ export class Broadcast {
   private begin(l: Line): void {
     const want = l.set ?? this.prog.set; if (want !== this.set && this.sets[want]) this.enter(want); this.line = l; this.lineT = 0; const who = this.set === 'hq' ? 0 : l.who; if (l.g) { if (JSON.stringify(l.g) !== JSON.stringify(this.g)) { this.g = l.g; this.gT = 0; } this.full = !!l.full; } else this.full = false; const c = this.set === 'hq' ? this.winner! : this.prog.cast[l.who]; if (this.set === 'parliament') { this.people.forEach((h, j) => { h.on = j === 0 || j === l.who; }); if (this.idx === 0 || /szavazz/i.test(l.text)) this.snd.gavel(); } this.play?.stop(); this.play = this.snd.say(l.text, voiceOf(c.look, c.sex, c.age), Math.max(-0.35, Math.min(0.35, this.headOf(who)[0] * 0.18))); if (l.cheer && this.set === 'hq') this.snd.applause(3.5, 0.35); this.cut(who, l.to, this.idx === 0 || (this.idx > 0 && Math.random() < 0.08)); this.gap = 0.28 + (l.cheer ? 1.8 : 0); this.log.push({ who: c.name, text: l.text }); this.onLine?.(l);
   }
-  next(): void { this.play?.stop(); this.idx++; const l = this.night ? this.night.next(this.nt) : this.prog.lines[this.idx] ?? null; if (!l) { this.done = true; this.line = null; this.play = null; return; } this.begin(l); }
+  next(): void { this.play?.stop(); this.idx++; if (this.night) this.snap = this.nt; const l = this.night ? this.night.next(this.nt) : this.prog.lines[this.idx] ?? null; if (!l) { this.done = true; this.line = null; this.play = null; return; } this.begin(l); }
   jump(i: number): void { if (this.night) return; this.idx = i - 1; this.done = false; this.T0 = 0; this.next(); }
   setPaused(p: boolean): void { if (p === this.paused) return; this.paused = p; if (p) this.play?.stop(); else if (this.line) { const l = this.line; this.begin(l); } }
   update(dt: number): void {
     if (!this.ready) return; this.time += dt; const t = this.time; if (!this.paused) { this.gT += dt; this.shotT += dt; this.lineT += dt; }
-    if (this.night) { const L = this.prog.dur ?? 160; if (!this.paused && this.idx >= 0) this.nt = Math.min(1, this.nt + (dt * this.speed) / L); this.live = { s: this.night.state(this.nt), e: this.w.nation.elections.find((q) => q.id === this.prog.election)!, n: this.w.nation, prev: {} }; } else this.live ??= this.g?.k === 'map' ? ({ n: this.w.nation } as LiveInfo) : null;
+    if (this.night) { const L = this.prog.dur ?? 160; if (!this.paused && this.idx >= 0) this.nt = Math.min(1, this.nt + (dt * this.speed) / L); this.live = this.night.local ? ({ n: this.w.nation } as LiveInfo) : { s: (this.night as NightDesk).state(this.snap), e: this.w.nation.elections.find((q) => q.id === this.prog.election)!, n: this.w.nation, prev: {} }; } else this.live ??= this.g?.k === 'map' ? ({ n: this.w.nation } as LiveInfo) : null;
     if (!this.done && !this.paused) { if (this.idx < 0) { if (!this.shot) this.cut(0, undefined, true); if (t > this.T0) this.next(); } else if (this.play && this.play.now() > this.play.dur + this.gap) this.next(); else if (this.shotT > 9 && this.line) this.cut(this.set === 'hq' ? 0 : this.line.who, this.line.to); }
     // --- szereplők ---
     const l = this.line, sp = l ? (this.set === 'hq' ? 0 : l.who) : -1, pt = this.play ? this.play.now() : 0, spk = !!this.play && !this.paused && pt < this.play.dur;

@@ -58,7 +58,7 @@
 | 3. Önkormányzati választási motor | kész a 2024-es hivatalos eredményre és a 2024 utáni szimulált választásokra; hiányzik a 2014-es és a 2019-es hivatalos eredmény (a letöltésükhöz szükséges két NVI-cím nincs engedélyezve) |
 | 4. Önkormányzati felület és térkép | kész: Önkormányzatok menü, nagyítható és kattintható településtérkép, települési adatlap, vármegyék, főváros, szabályok; hiányzik: a választókerületek határa, költségvetés, helyi döntések és események, helyi pálya a játékosnak |
 | 5. Új arculat és navigáció | kész: új stíluslap sötét és világos megjelenéssel, 15 pontos, csoportosított főmenü, Választások és Társadalom menü, pályaoldal megfigyelőknek, homokozó-ág bármely játszmából; hiányzik: az egyes lapok belső elrendezésének átdolgozása, az új feliratok angol fordítása a menün túl, a 3D-s jelenetek megújítása |
-| 6. Meridián TV az új adatokkal | nincs kész |
+| 6. Meridián TV az új adatokkal | kész az önkormányzati választás éjszakája: élő adás a szimulált választás települési, vármegyei és fővárosi eredményéből; hiányzik: helyi hírek a napi híradóban, kampányműsor és vita a helyi választás előtt, helyszíni kapcsolás, a valós politikusok portréi az adásban |
 | 7. Önkormányzati közvetítés Unrealben | nincs kész; csak a felhasználó gépén végezhető |
 | 8. Nemzetközi országmodulok | nincs kész |
 | 9. Fotorealisztikus helyszínek | nincs kész; csak a felhasználó gépén végezhető |
@@ -73,6 +73,17 @@
 - **Politikai karrier:** játékosként az iroda és a saját párt egy helyen; megfigyelőként a lap megmondja, mit tartalmaz a pálya, és mi hiányzik belőle.
 - **Sandbox:** bármely játszmából nyitható homokozó-ág; az eredeti játszma változatlan marad.
 - **Időhű tagságok:** az EU, a NATO és az euróövezet tagjai a kezdőnap szerint (például az Egyesült Királyság 2020. január 31-ig EU-tag, Finnország 2023-tól, Svédország 2024-től NATO-tag).
+
+### Meridián TV: az önkormányzati választás éjszakája
+
+- **Honnan indul:** a játékban tartott önkormányzati választás utáni értesítésből („Az önkormányzati választás éjszakája élőben”) és a Meridián TV menüből. Mindig a legutóbbi szimulált helyi választásról szól; hivatalos (2024-es) eredményről nem készül „élő” adás.
+- **Miből készül:** a települési szimuláció tényleges végeredményéből (3177 polgármester, a 166 nagyobb település és kerület versenyei, 19 vármegyei közgyűlés, főpolgármester, Fővárosi Közgyűlés). A műsor csak azt adja hozzá, milyen sorrendben érkeznek be az eredmények: a kis községek korán, a városok később, Budapest a végén.
+- **Szöveg és grafika együtt:** minden mondat és a mellé kerülő ábra ugyanabból a pillanatfelvételből készül, a képernyő sarkában kiírt feldolgozottság is ehhez tartozik. Ezt automatikus teszt őrzi. Ugyanez a szabály mostantól a parlamenti választás éjszakájára is érvényes.
+- **Amit mutat:** részvétel (2024 után a hivatalos adathoz, később az előző szimulált választáshoz mérve), megválasztott polgármesterek szervezet szerint, megyei jogú városok eredménye (marad, új polgármester, fordulat), nyitott versenyek, a főpolgármester-választás részeredményei és kimondása, kerületi polgármesterek, vármegyei közgyűlések egyenként és térképen, mandátumbecslés a listákból, végeredmény.
+- **Szabályok időben:** 2019-es játékbeli választásnál a Fővárosi Közgyűlés a kerületi polgármesterekből áll össze, 2024-től listáról; a műsor a napon hatályos szabályt mondja.
+- **Valós személyek:** a műsorban csak a csatorna kitalált munkatársai beszélnek, politikus nem szólal meg. A 2024-ben megválasztott, dokumentált polgármesterek neve elhangzik, ha a szimulált választáson maradnak; minden adatot mutató ábrán és az élő jelzés mellett ott a „szimuláció” felirat.
+- **Mobilon:** adás közben nagyobb a kép, a vezérlők a panelbe kerülnek, az ábra nem csúszik a feliratok alá.
+- **Korlát:** a részeredmények a végeredmény körüli, a feldolgozottsággal eltűnő ingadozásból készülnek, nem szavazókörönkénti számlálásból. A jelöltek közül csak a győztesnek van neve.
 
 ### Önkormányzatok: mi működik
 

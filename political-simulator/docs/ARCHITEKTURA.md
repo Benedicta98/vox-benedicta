@@ -25,7 +25,8 @@ world ── institutions ── politics ── gov ── economy ── socie
 | Globális világmodell | `src/world`, `src/game/tick.ts` |
 | Földrajzi és térképmotor | `src/geo`, `src/globe`, `src/ui/globeview.ts` |
 | Intézményi és választási motor | `src/institutions`, `src/politics/election.ts`, `runoff.ts` |
-| Önkormányzatok | `src/local/rules.ts` (szabályok), `data.ts` (hivatalos adat), `sim.ts` (szimulált választás), `map.ts` (településtérkép), `src/ui/s-local.ts` |
+| Önkormányzatok | `src/local/rules.ts` (szabályok), `data.ts` (hivatalos adat), `sim.ts` (szimulált választás), `night.ts` (a számlálás menete a műsorhoz), `map.ts` (településtérkép), `src/ui/s-local.ts` |
+| Választások, naptár | `src/politics/calendar.ts` (a kitűzött választások a léptető szabályaiból), `src/world/membership.ts` (EU-, NATO-, euróövezeti tagság a kezdőnap szerint), `src/ui/s-elect.ts` |
 | Gazdasági szimuláció | `src/economy/model.ts`, `src/gov/effects.ts` |
 | Társadalmi szimuláció | `src/society/model.ts` |
 | Szereplők döntéshozatala | `src/actors`, `src/politics/parties.ts`, `campaign.ts`, `formation.ts`, `src/gov/agenda.ts` |
@@ -67,6 +68,8 @@ A geometria távolságmezőkből, forgástestekből és söprésekből készül.
 ## Televízió
 
 `rundown.ts` a szimuláció archívumából adásmenetet ír, `gfx.ts` élőben rajzolja az ábrákat, `director.ts` díszletet, kamerát és gesztusokat vezérel, `audio/speech.ts` pedig kiejtésből számított formánsszintézissel beszél. Felvett hang vagy videó nincs benne.
+
+A választási éjszakákat egy-egy szerkesztő (`Desk`) írja: a `t ∈ [0,1]` pillanat állásából mondatot és hozzá tartozó ábrát ad. A parlamenti választásé a `NightDesk` (`rundown.ts`), az önkormányzatié a `LocalDesk` (`local-desk.ts`), amely a `src/local/night.ts` számlálási modelljére épül. A rendező (`director.ts`) a mondat pillanatát (`snap`) megjegyzi, és az ábra, valamint a kiírt feldolgozottság ehhez az álláshoz tartozik, nem a közben tovább futó órához. A `night.ts` a végeredményt nem számolja újra: a `w.local.last` mezőből (a szimulált választás részletei) csak a beérkezés sorrendjét és a részeredmények alakulását vezeti le, determinisztikusan.
 
 ## Új országmodul
 
