@@ -4,7 +4,7 @@
 
 ## Automatikus tesztek
 
-`npm test`: 113 teszt, mind sikeres. `npm run check`: nincs típushiba.
+`npm test`: 114 teszt, mind sikeres. `npm run check`: nincs típushiba.
 
 | Terület | Mit ellenőriz |
 |---|---|
@@ -15,7 +15,7 @@
 | Események és szövegek (4) | 20 év eseményváltozatossága három maggal, ok-okozati láncok; magyar toldalékolás |
 | Televízió és hang (4) | minden műsortípus négy országban; húsz híradó ismétlődése; beszédszintézis és szájmozgás |
 | Eszközök (6) | magyar utasítások értelmezése; nyelvi modell ténytartása; adatcsomagok; mentéskód |
-| Valós személyek (8) | az adatbázis következetessége (egyedi azonosító, érvényes időszak, forrás); a négy kezdőnapon egy kormányfő és egy államfő; a kezdő kormány, képviselők és intézményvezetők a dokumentált tisztségviselők; valós személynek nincs jellemvonása; 24 éves futásban valós személy nem lesz visszaélési ügy alanya és nem kap halálhírt; mentésből folytatva azonos eredmény |
+| Valós személyek (9) | az adatbázis következetessége (egyedi azonosító, érvényes időszak, forrás); a négy kezdőnapon egy kormányfő és egy államfő; a kezdő kormány, képviselők és intézményvezetők a dokumentált tisztségviselők; valós személynek nincs jellemvonása; 24 éves futásban valós személy nem lesz visszaélési ügy alanya és nem kap halálhírt; mentésből folytatva azonos eredmény; a világ vezetőinél minden személynek van neve, az első hullám országaiban minden kezdőnapon van dokumentált vezető, a 2018-as kezdés az akkori vezetőket mutatja, az átfedő bejegyzések közül a lezárt számít, az ügyvivő és a bizonytalan adat jelölve van |
 | Önkormányzatok (11) | a 3177 település adatainak következetessége (szavazatszámok, testületi helyek, kerületi győztesek); a hivatalos mandátumok újraszámolása a szavazatokból: 19 vármegyei lista 2014-ben, 2019-ben és 2024-ben, a települési kompenzációs listák 2014-ben (169) és 2024-ben (166), a fővárosi kompenzációs lista 2014-ben (d'Hondt), a fővárosi lista 2024-ben; a 2014-es és a 2019-es eredmény hivatalos ellenőrző pontjai (főpolgármester, részvétel, közgyűlési helyek); testületi és közgyűlési létszám a lakosságszámból; a főváros időben változó szabálya és a választás napja; a szimulált választás megismételhetősége, mentés utáni folytatása és érzékenysége az országos erőviszonyokra; a 2018-as kezdés a 2014-es, a 2022-es a 2019-es hivatalos állapotból indul, későbbi valós adat nélkül; az ismert polgármester-változások a kezdőállapotban (utód, betöltetlen tisztség, időközi eredmény) és a változásfájl következetessége; hat egymást követő választás 2054-ig, és négy a 2018-as kezdésből 2034-ig |
 | Választási naptár és tagságok (7) | a naptárban jelzett napokon a játék valóban megtartja a parlamenti, európai parlamenti, önkormányzati és államfőválasztást (Magyarország 2027–2031, Németország, Franciaország, Egyesült Államok, Lengyelország); a 2018-as kezdés dátumai; az EU-, NATO- és euróövezeti tagság a kezdőnap szerint |
 | Portrék (3) | a jegyzék mind az 1014 képe az adatbázis egy személyéhez tartozik, és a Wikidata szerinti arcképe; a licenc szabad, van szerző és forrásoldal; az atlaszkészítő mesterséges tesztképeken egységes méretre vág, a megadott arcra igazít, a többarcú és az arc nélküli fekvő képet kihagyja, a hiányzó képet jelenti; az atlaszbeli hely háttérpozícióként helyesen számolódik |

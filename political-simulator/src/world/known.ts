@@ -71,5 +71,5 @@ export const GOV_SINCE: Record<string, string> = { USA: '2025-01-20', BRA: '2023
  * mandátumszámai még nincsenek meg. A játék a régebbi összetétellel számol, és ezt az ország moduljánál jelzi.
  */
 export const NEWER: Record<string, { date: string; note: string }> = {
-  ESP: { date: '2026-11-29', note: '2026. november 29-én előrehozott választást tartottak. A források a mandátumszámokban eltérnek (a külföldi szavazatok összesítése még folyt), ezért a végleges eredmény nincs betöltve; a játék a 2023-as összetétellel számol.' },
+  ESP: { date: '2026-11-29', note: '2026. november 29-én előrehozott választást tartottak. Az ideiglenes összesítés szerint (sajtóforrások, 99,99%-os feldolgozottság) a Néppárt 132, a PSOE 116, a Vox 52 mandátumot szerzett; a kisebb pártok teljes mandátumlistája és a hivatalos végeredmény nincs betöltve, ezért a játék a 2023-as összetétellel számol.' },
 };

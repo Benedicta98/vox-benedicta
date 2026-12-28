@@ -55,7 +55,7 @@ export interface Country {
   parties: LightParty[]; satisfaction: number; stability: number;
   nextElection: number; lastElection: number; govSince: number; govNo: number; leader: string;
   /** a vezető (kormányfő) és az államfő dokumentált személy-e a kezdőnapon; a szimulációban hivatalba lépő vezetőknél nincs */
-  leaderQ?: string; head?: string; headQ?: string;
+  leaderQ?: string; head?: string; headQ?: string; /** ügyvivő (ideiglenesen eljáró) államfő vagy kormányfő: a megjegyzés szövege */ headActing?: string; leaderActing?: string; /** a forrás több, egymást átfedő bejegyzést ad a tisztségre: az adat bizonytalan */ headDoubt?: boolean; leaderDoubt?: boolean;
   orgs: string[]; partners: [CountryId, number][];
   /** politikaváltozók eltolása a kiinduló értékhez képest (fókuszországban a törvények írják) */
   lever: Record<string, number>;

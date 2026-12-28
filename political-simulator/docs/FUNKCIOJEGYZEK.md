@@ -151,7 +151,8 @@
 - Kezdőnaponként legfeljebb két mandátumról nincs adat (betöltetlen hely vagy hiányos forrás).
 - A számvevőszéki elnök és az érdekképviseletek vezetői kitaláltak maradtak.
 - 78 személy születési dátuma hiányzik a forrásból.
-- A külföldi vezetők csak névvel szerepelnek, saját szereplő és pálya nélkül.
+- A külföldi vezetők csak névvel szerepelnek, saját szereplő és pálya nélkül; az első hullámon kívüli országok vezetőit nem ellenőriztem második forrásból, a forrás szerint bizonytalan adatot a játék megjelöli.
+- Külföldi pártelnökök nincsenek: a Wikidata erre vonatkozó adata a próbán részben elavultnak bizonyult (részletek: ADATFORRASOK.md).
 
 ## 2.0: helyi politikai karrier és önkormányzati kormányzás
 

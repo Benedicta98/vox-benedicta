@@ -11,7 +11,7 @@ export type Rec = [string, string, string | null, ...unknown[]];
 export interface RecMeta { src?: string; co?: boolean; y?: boolean; approx?: boolean; note?: string; manual?: boolean; fix?: string }
 export interface Person { q: string; n: string; en?: string; an?: string; b?: string; d?: string; x?: 0 | 1; img?: string; wiki?: string; o: Rec[] }
 interface HuFile { status: string; source: string; url: string; retrieved: string; note: string; terms: Record<string, [string, string | null]>; checks: Record<string, { districts: number; matched: number; moved: string[]; alias: string[]; added: string[] }>; people: Person[] }
-interface WorldFile { status: string; source: string; url: string; retrieved: string; offices: Record<string, [string, string, string, string | null][]>; people: Omit<Person, 'o'>[] }
+interface WorldFile { status: string; source: string; url: string; retrieved: string; offices: Record<string, [string, string, string, string | null, { act?: 1; note?: string; src?: string }?][]>; people: Omit<Person, 'o'>[] }
 export const HU = huJson as unknown as HuFile;
 export const WORLD = worldJson as unknown as WorldFile;
 
@@ -50,8 +50,17 @@ export function describeRec(r: Rec): [string, string, string] {
   }
 }
 /** A világ állam- és kormányfői az adott napon. */
-export function leadersAt(iso: string, d: string): { hos?: Person; hog?: Person } {
-  const o: { hos?: Person; hog?: Person } = {};
-  for (const [k, q, s, e] of WORLD.offices[iso] ?? []) if (s <= d && (!e || e > d)) { const p = person(q); if (p) o[k as 'hos' | 'hog'] = p; }
+export interface Leaders { hos?: Person; hog?: Person; /** ügyvivő (hivatalból, ideiglenesen eljáró) tisztségviselő: a megjegyzés szövege */ hosActing?: string; hogActing?: string; /** a forrásban ugyanarra a napra több lezáratlan bejegyzés áll: a legutóbb kezdődő szerepel, de az adat bizonytalan */ hosDoubt?: boolean; hogDoubt?: boolean }
+/**
+ * A d napon hivatalban lévő állam- és kormányfő. Ha a forrás több bejegyzést ad ugyanarra a napra (a Wikidata gyakran nem zárja le az elődöt),
+ * a záródátummal rendelkező bejegyzés előnyt élvez a lezáratlannal szemben, azonos esetben a később kezdődő számít.
+ */
+export function leadersAt(iso: string, d: string): Leaders {
+  const o: Leaders = {};
+  for (const k of ['hos', 'hog'] as const) {
+    const c = (WORLD.offices[iso] ?? []).filter((r) => r[0] === k && r[2] <= d && (!r[3] || r[3] > d) && person(r[1])); if (!c.length) continue;
+    const closed = c.filter((r) => r[3]), best = (closed.length ? closed : c).reduce((a, b) => (b[2] >= a[2] ? b : a)), open = c.filter((r) => !r[3]).length;
+    o[k] = person(best[1]); const act = best[4]?.act ? best[4].note ?? 'ügyvivő' : undefined; if (act) o[k === 'hos' ? 'hosActing' : 'hogActing'] = act; if (open > 1 || (closed.length && open)) o[k === 'hos' ? 'hosDoubt' : 'hogDoubt'] = true;
+  }
   return o;
 }

@@ -127,10 +127,17 @@ console.log('magyar személyek:', people.length, '| születési dátummal', peop
 // ---- a világ állam- és kormányfői ----
 const hd = await sparql(`SELECT ?iso ?k ?p ?s ?e WHERE { ?c wdt:P298 ?iso . { ?c p:P35 ?st . ?st ps:P35 ?p . BIND("hos" AS ?k) } UNION { ?c p:P6 ?st . ?st ps:P6 ?p . BIND("hog" AS ?k) } OPTIONAL { ?st pq:P580 ?s } OPTIONAL { ?st pq:P582 ?e } FILTER(!BOUND(?e) || ?e >= "2017-01-01T00:00:00Z"^^xsd:dateTime) }`);
 const wid = [...new Set(hd.filter((x) => date(x.s) && /^Q\d+$/.test(x.p)).map((x) => x.p))], wdet = [];
-for (const c of chunks(wid, 150)) wdet.push(...await sparql(`SELECT ?p ?pLabel ?en ?born ?sex ?img WHERE { VALUES ?p { ${V(c)} } ?p wdt:P31 wd:Q5 . OPTIONAL { ?p wdt:P569 ?born } OPTIONAL { ?p wdt:P21 ?sex } OPTIONAL { ?p wdt:P18 ?img } OPTIONAL { ?p rdfs:label ?en . FILTER(LANG(?en) = "en") } ${LABEL} }`));
+for (const c of chunks(wid, 150)) wdet.push(...await sparql(`SELECT ?p ?pLabel ?en ?born ?sex ?img WHERE { VALUES ?p { ${V(c)} } ?p wdt:P31 wd:Q5 . OPTIONAL { ?p wdt:P569 ?born } OPTIONAL { ?p wdt:P21 ?sex } OPTIONAL { ?p wdt:P18 ?img } OPTIONAL { ?p rdfs:label ?en . FILTER(LANG(?en) = "en") } SERVICE wikibase:label { bd:serviceParam wikibase:language "hu,en,mul". } }`));
+// a Wikidata a személynevek egy részét a többnyelvű (mul) címkében tárolja: a magyar és az angol után ez a tartalék
 const W = new Map(); for (const d of wdet) { const o = W.get(d.p) ?? { q: d.p, n: d.pLabel }; if (d.en && d.en !== o.n) o.en = d.en; if (date(d.born) && (!o.b || d.born < o.b)) o.b = d.born; if (d.sex) o.x = d.sex === 'Q6581072' ? 1 : 0; if (d.img && !o.img) o.img = decodeURIComponent(d.img.split('/Special:FilePath/')[1] ?? ''); W.set(d.p, o); }
 const offices = {}; for (const x of hd) if (date(x.s) && !(date(x.e) && x.e < x.s) && W.has(x.p) && !/^Q\d+$/.test(W.get(x.p).n)) { const l = (offices[x.iso] ??= []); if (!l.some((r) => r[0] === x.k && r[1] === x.p && r[2] === x.s)) l.push([x.k, x.p, x.s, date(x.e)]); }
-for (const l of Object.values(offices)) l.sort((a, b) => (a[2] < b[2] ? -1 : 1));
+for (const l of Object.values(offices)) l.sort((a, b) => (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : 1));
+// ügyvivők: a Wikidata nem különbözteti meg az ideiglenesen (hivatalból) eljáró tisztségviselőt; a sajtóforrásból ellenőrzött esetek jelölést kapnak
+const ACTING = [
+  ['SRB', 'hos', '2026-09-27', 'a Nemzetgyűlés elnökeként az államfő lemondása után', 'https://www.b92.net/english/politics/271404/vucic-hands-over-presidential-duties-to-ana-brnabic-photosvideo/vest'],
+  ['SRB', 'hos', '2026-11-19', 'a Nemzetgyűlés elnökeként; az elnökválasztást 2026. december 27-re írták ki', 'https://n1info.rs/english/news/serbian-parliament-speaker-cupic-calls-presidential-election-for-december-27/'],
+];
+for (const [iso, k, s, note, src] of ACTING) { const r = (offices[iso] ?? []).find((x) => x[0] === k && x[2] === s); if (r) r[4] = { act: 1, note, src }; else console.warn('ügyvivő bejegyzés nem található:', iso, k, s); }
 const used = new Set(Object.values(offices).flat().map((r) => r[1]));
 fs.writeFileSync('data/people/world.json', JSON.stringify({ status: 'documented', source: 'Wikidata (CC0): államfő (P35) és kormányfő (P6) állítások kezdő- és záródátummal', url: 'https://www.wikidata.org', retrieved: today, offices, people: [...W.values()].filter((p) => used.has(p.q)).sort((a, b) => a.q.localeCompare(b.q)) }));
 console.log('világ: országok', Object.keys(offices).length, '| személyek', used.size, '| képpel', [...W.values()].filter((p) => used.has(p.q) && p.img).length, '|', Math.round(fs.statSync('data/people/world.json').size / 1024), 'KB');

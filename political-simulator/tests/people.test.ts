@@ -4,7 +4,7 @@ import { newGame } from '../src/game/newgame.ts'; import { tick } from '../src/g
 import { HU, WORLD, person, holders, seatOf, chairs, leadersAt, describeRec, ageOn, type Rec } from '../src/people/db.ts';
 import { simParams } from '../src/people/model.ts';
 import { SCENARIOS } from '../src/institutions/modules/hungary.ts'; import { TRAITS } from '../src/actors/create.ts';
-import { iso } from '../src/core/calendar.ts';
+import { iso } from '../src/core/calendar.ts'; import { FIRST_WAVE } from '../src/institutions/status.ts';
 import type { World } from '../src/world/types.ts';
 
 const DATE = /^\d{4}-\d\d-\d\d$/, KINDS = ['mp', 'lead', 'min', 'dpm', 'pm', 'pres', 'spk', 'lmayor', 'cb', 'pg', 'cc', 'sc', 'sao', 'oth'];
@@ -66,4 +66,18 @@ test('hosszú futás valós személyekkel: 24 év, 199 képviselő minden válas
   elections = n.elections.filter((e) => e.kind === 'parliament' && e.simulated).length; assert.ok(elections >= 5, `választások: ${elections}`); assert.ok(scandals > 0, 'a hosszú futásban nem volt visszaélési ügy, a védőkorlát nem próbálódott ki');
   for (const e of n.elections.filter((x) => x.kind === 'parliament' && x.simulated)) assert.equal(Object.values(e.seats).reduce((a, x) => a + x, 0), 199);
   const y = +iso(w.day).slice(0, 4); assert.ok(y >= 2042); assert.ok(n.mps.filter((m) => m.q).length < 150, 'két évtized után is szinte csak a kezdő képviselők ülnek'); assert.ok(Object.values(n.actors).filter((a) => a.active && !a.q && a.kind === 'politician').length > 10);
+});
+
+test('világ vezetői: név minden személynél, az első hullám országaiban minden kezdőnapon van dokumentált vezető, az átfedő bejegyzések kezelése', () => {
+  assert.equal(WORLD.people.filter((p) => /^Q\d+$/.test(p.n) || !p.n.trim()).length, 0, 'azonosító áll név helyett');
+  // a többnyelvű (mul) címkéből visszakerült személyek
+  assert.equal(leadersAt('ITA', '2027-01-01').hog?.n, 'Giorgia Meloni'); assert.equal(leadersAt('ITA', '2022-05-24').hog?.n, 'Mario Draghi'); assert.equal(leadersAt('MEX', '2027-01-01').hos?.n, 'Claudia Sheinbaum'); assert.equal(leadersAt('GBR', '2023-01-01').hog?.n, 'Rishi Sunak');
+  for (const d of ['2018-05-18', '2022-05-24', '2026-01-05', '2027-01-01']) for (const iso of FIRST_WAVE) { const L = leadersAt(iso, d); assert.ok(L.hog || L.hos, `${iso} ${d}: nincs vezető`); }
+  // lezáratlan elődök: a záródátumos bejegyzés előnyt élvez, a bizonytalanság jelölve van
+  const a22 = leadersAt('AUS', '2022-05-24'); assert.equal(a22.hos?.n, 'II. Erzsébet'); assert.equal(a22.hosDoubt, true); assert.equal(leadersAt('AUS', '2027-01-01').hos?.n, 'III. Károly brit király'); assert.equal(leadersAt('DEU', '2027-01-01').hogDoubt, undefined);
+  // ügyvivő államfő: forrással jelölve, és a játék országadatába is átkerül
+  const s = leadersAt('SRB', '2027-01-01'); assert.ok(s.hos && s.hosActing); const m = WORLD.offices.SRB.find((r) => r[1] === s.hos!.q && !r[3])!; assert.ok(m[4]?.act && /^https:\/\//.test(m[4].src ?? ''));
+  const w = newGame({ seed: 'vezetok', mode: 'observer', country: 'HUN', scenario: 'hu-2026-12' }); assert.equal(w.countries.SRB.head, s.hos!.n); assert.ok(w.countries.SRB.headActing); assert.equal(w.countries.ITA.leader, 'Giorgia Meloni'); assert.equal(w.countries.ITA.leaderDoubt, undefined); assert.equal(w.countries.THA.leaderDoubt, true);
+  // egy 2018-ban induló játék nem a 2026-os vezetőket mutatja
+  const w18 = newGame({ seed: 'vezetok', mode: 'observer', country: 'HUN', scenario: 'hu-2018-05' }); assert.equal(w18.countries.GBR.leader, 'Theresa May'); assert.equal(w18.countries.DEU.leader, 'Angela Merkel'); assert.equal(w18.countries.ITA.leader === 'Giorgia Meloni', false);
 });
