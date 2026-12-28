@@ -220,6 +220,10 @@ function buildHungaryHistoric(c: Country, sc: HistScenario, r: Rng, startDay: nu
   const ids = s.parties.map((p) => p.id), perCons: Votes = {}, winners: Record<string, PartyId> = {};
   // listás szavazatok → a kezdőpont pártjai; a közös lista megosztása az adatfájl szerinti (becslés), a többi az „Egyéb” csoporté
   const toParties = (v: Record<string, number>): Record<string, number> => { const o: Record<string, number> = Object.fromEntries(ids.map((p) => [p, 0])); let t = 0; for (const [k, x] of Object.entries(v)) { const sp = s.split[k]; t += x; if (!sp) o.EGYEB = (o.EGYEB ?? 0) + x; else for (const [p, w] of Object.entries(sp)) o[p] = (o[p] ?? 0) + x * w; } for (const p of ids) o[p] = Math.max(1e-4, o[p] / (t || 1)); return o; };
+  // ahol az első forduló érvénytelen volt, ott a hivatalos listás eredmény a második fordulóé, amelyhez körzeti bontás nincs: az első fordulós körzeti arányok a megye hivatalos eredményéhez igazodnak (becslés)
+  const adj: Record<string, Record<string, number>> = {};
+  for (const cy of old ? f.counties ?? [] : []) if (cy.round === 2) { const sum: Record<string, number> = {}; for (const q of f.oevk!) if (q.region === cy.id) for (const [k, v] of Object.entries(q.list)) sum[k] = (sum[k] ?? 0) + v; const T = Object.values(sum).reduce((a, b) => a + b, 0), V = Object.values(cy.votes).reduce((a, b) => a + b, 0); adj[cy.id] = Object.fromEntries(Object.keys(sum).map((k) => [k, sum[k] > 0 && T > 0 && V > 0 ? (cy.votes[k] ?? 0) / V / (sum[k] / T) : 0])); }
+  const listIn = (o: { region: string; list: Record<string, number> }): Record<string, number> => (adj[o.region] ? Object.fromEntries(Object.entries(o.list).map(([k, v]) => [k, v * (adj[o.region][k] ?? 0)])) : o.list);
   if (old) {
     // a térkép a mai körzethatárokat rajzolja: az első 106 helyre az a korabeli körzet kerül, amelyiknek a székhelye a megfelelő mai körzethez a megyén belül a legközelebb esik (megjelenítési közelítés)
     const all0 = f.oevk!, rows: typeof all0 = [], used = new Set<string>();
@@ -227,7 +231,7 @@ function buildHungaryHistoric(c: Country, sc: HistScenario, r: Rng, startDay: nu
     for (const q of all0) if (!used.has(q.id)) rows.push(q);
     n.cons = rows.map((o) => {
       const reg = HU_REGIONS.find((q) => q.id === o.region)!, R = n.regions.find((q) => q.id === o.region)!, big = rows.filter((q) => q.region === o.region && q.seat === o.seat).length > 1 || o.no === 1, urban = o.region === 'HU-BU' ? 1 : clamp(reg.urban + (big ? 0.22 : -0.12), 0.2, 0.97), bp = /^BUDAPEST (\d+)$/.exec(o.seat ?? '');
-      perCons[o.id] = toParties(o.list); winners[o.id] = o.win;
+      perCons[o.id] = toParties(listIn(o)); winners[o.id] = o.win;
       return { id: o.id, region: o.region, name: `${COUNTY_NAMES[o.region] ?? o.region} ${o.no}.`, seat: bp ? `Budapest ${+bp[1]}. kerület` : titleCase(o.seat ?? R.name), lon: o.lon ?? R.lon, lat: o.lat ?? R.lat, electors: o.electors, groups: groupWeights(urban, reg.old), base: {}, mp: null } satisfies Constituency;
     });
     // a megyék népessége a hivatalos választói létszám arányában

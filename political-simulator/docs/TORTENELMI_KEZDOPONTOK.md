@@ -134,7 +134,7 @@ Visszamérés: a kezdőnapi világban (amelynek körzetenkénti támogatottsága
 |---|---|
 | 1990 | MDF 165 → 161,1 (−3,9); SZDSZ 94 → 89,6 (−4,4); FKGP 44 → 54,4 (+10,4); MSZP 34 → 31,4 (−2,6); Fidesz 22 → 24,0 (+2,0); KDNP 21 → 24,5 (+3,5); egyéb 5 → 0 |
 | 1994 | MSZP 209 → 220,5 (+11,5); SZDSZ 69 → 68,9 (−0,1); MDF 38 → 33,6 (−4,4); FKGP 26 → 25,8; KDNP 22 → 18,1 (−3,9); Fidesz 20 → 19,1 |
-| 1998 | MSZP 134 → 134,1; Fidesz 149 → 174,0 (+25,0); MDF 16 → 0 (−16); FKGP 48 → 46,5; SZDSZ 24 → 18,4 (−5,6); MIÉP 14 → 13,0. A Fidesz és az MDF együtt 165 → 174. |
+| 1998 | MSZP 134 → 136,6 (+2,6); Fidesz 149 → 177,8 (+28,8); MDF 16 → 0 (−16); FKGP 48 → 41,4 (−6,6); SZDSZ 24 → 17,4 (−6,6); MIÉP 14 → 12,9. A Fidesz és az MDF együtt 165 → 177,8. |
 | 2002 | MSZP 178 → 201,4 (+23,4); Fidesz 164 → 161,6; MDF 23 → 8,3 (−14,7); SZDSZ 20 → 14,8 (−5,2) |
 | 2006 | MSZP 190 → 193,0; Fidesz–KDNP 164 → 172,5 (+8,5); SZDSZ 20 → 14,1 (−5,9); MDF 11 → 6,4 (−4,6) |
 | 2010 | Fidesz–KDNP 263 → 264,6; MSZP 59 → 55,6; Jobbik 47 → 48,1; LMP 16 → 17,6 |
@@ -167,12 +167,14 @@ Csak az 1990–2010-es kezdőpontokra:
 - Az alkotmányos szabályok (az államfő választása és vétója, a kormányfő megválasztása, a bizalmatlansági indítvány, az alkotmánymódosítás) a mai modulból átvett modellfeltevések; a korabeli alkotmányszöveggel nincsenek ellenőrizve.
 - A 176 körzet határai nincsenek betöltve: a térkép a mai körzethatárokat rajzolja, mindegyiken a hozzá legközelebbi korabeli körzet eredményével.
 - Korabeli portré nincs; akinek a mai adatbázisban van képe, annál mai fénykép jelenik meg.
+- A kezdőnapi országos támogatottság a körzetenkénti hivatalos listás arányokból a modell részvételi súlyaival összegzett érték, ezért pártonként néhány tized százalékponttal eltér a hivatalos országos listás eredménytől (a legnagyobb mért eltérés 0,44 százalékpont: SZDSZ, 1990). A kezdőnapi választási jegyzőkönyv (Választások képernyő) a hivatalos számokat mutatja.
+- 1998: Hajdú-Bihar és Szabolcs-Szatmár-Bereg megyében az első forduló érvénytelen volt, a hivatalos listás eredmény ott a második fordulóé. Ehhez körzeti bontás nincs az archívumban, ezért e két megye körzeti kiinduló arányai az első fordulós körzeti arányoknak a megyei hivatalos eredményhez igazított változatai (becslés).
 - 1990: a második forduló napja nincs a megnyitott forrásokban. A KDNP azért szerepel kormánypártként, mert Surján László miniszter a forrás szerint 1990-09-11-től a párt frakciójának tagja (következtetés). 1990-ben az érvényes küszöb értéke nincs megerősítve.
 - A képviselői helyek közül néhányhoz a forrás nem ad a kezdőnapra érvényes megbízatást (évenként 0–7 hely): ezeken „nincs adat” áll, kitalált képviselő nem kerül a helyükre.
 
 Csak a 2014-es kezdőpontra:
 
-- A körzetenkénti kiinduló támogatottság megyei szintről becsült; az archívum listás állománya a nemzetiségi listák szavazatait nem tartalmazza, ezért a listás arányok a pártlistákra leadott szavazatok arányai.
+- A körzetenkénti kiinduló támogatottság megyei szintről becsült, ezért a kezdőnapi országos támogatottság pártonként legfeljebb 1,2 százalékponttal eltér a hivatalos listás aránytól; az archívum listás állománya a nemzetiségi listák szavazatait nem tartalmazza, ezért a listás arányok a pártlistákra leadott szavazatok arányai.
 - A törvényszöveget ebben az adatépítésben nem lehetett megnyitni; a 106 + 93 mandátumot a hivatalos összesítő igazolja, a kiosztás a játék meglévő szabálykészlete.
 
 Ismert korlátok a felületen (a történelmi kezdőpontok saját fájljain kívül eső képernyők):
