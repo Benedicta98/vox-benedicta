@@ -5,17 +5,18 @@ import { BLOC_HU } from '../local/data.ts';
 import type { ElectionRecord, Nation, PartyId, World } from '../world/types.ts';
 import { actor, isPlayerParty, news, party, politicians, rngOf, seatsOf, shiftSupport, uid } from '../game/context.ts';
 import { tally, activeParties, type Tally } from '../society/model.ts';
-import { allocate, applyThreshold, countPlurality, hungarian, largestRemainder, mmp, type ConstituencyResult, type Formula } from '../institutions/electoral.ts';
+import { allocate, applyThreshold, countPlurality, hungarian, hungarian89, largestRemainder, mmp, type ConstituencyResult, type Formula } from '../institutions/electoral.ts';
+import { HISTORIC_BEFORE, REFORM_FROM, REGIONAL_SEATS } from '../institutions/modules/hu-history.ts';
 import { clamp, dexp } from '../core/dmath.ts';
 import type { Rng } from '../core/rng.ts';
 import { poolOf } from '../actors/names.ts';
 import { ROW } from '../world/data.ts';
-import { seatMps } from '../world/nation.ts';
+import { reformHungary2011, seatMps } from '../world/nation.ts';
 import { closeCampaign } from './campaign.ts';
 import { formGovernment, startFormation } from './formation.ts';
 import { say } from '../events/text.ts';
 import { num, pct, theW, translative } from '../i18n/hungarian.ts';
-import { ymd } from '../core/calendar.ts';
+import { iso, parseDay, ymd } from '../core/calendar.ts';
 import { POLICY } from '../gov/policies.ts';
 import { norm } from '../gov/effects.ts';
 
@@ -51,6 +52,21 @@ export function allocateSeats(w: World, c: Count, r: Rng): { seats: Record<Party
       if (!e.winnerCompensation) { const g = hungarian({ lists: Object.entries(list).filter(([p]) => p !== 'EGYEB').map(([id, v]) => ({ id, votes: v, threshold: party(n, id)?.threshold ?? 0.05, minority: id === 'NEMZ' })), constituencies: c.cons, listSeats: e.listSeats, fragments: h.losing }); return { seats: g.total, winners: win, smc: g.smc, listSeats: g.list, fragments: g.fragments, list }; }
       return { seats: h.total, winners: win, smc: h.smc, listSeats: h.list, fragments: h.fragments, list };
     }
+    case 'hu89': {
+      // 1989. évi XXXIV. törvény: kétfordulós egyéni választás, húsz területi lista, országos kompenzációs lista a töredékszavazatokból
+      const frag: Record<string, number> = {}; let second = 0;
+      c.cons.forEach((x, i) => {
+        const o = Object.entries(x.votes).sort((a, b) => b[1] - a[1]); if (!o.length) return; let wn = o[0][0];
+        // az első forduló érvényes, ha a választók több mint fele szavazott, és eredményes, ha egy jelölt megszerzi az érvényes szavazatok több mint felét
+        if (!(c.tally.turnout[i] > 0.5 && o[0][1] * 2 > x.valid)) { second++; wn = secondRound(n, x.votes, x.valid, r); }
+        win[x.id] = wn; for (const [p, v] of o) if (p !== wn) frag[p] = (frag[p] ?? 0) + v;
+      });
+      const per: Record<string, Record<string, number>> = {}; n.cons.forEach((q, i) => { const o = (per[q.region] ??= {}); for (const [p, v] of Object.entries(c.listCons[i])) o[p] = (o[p] ?? 0) + v; });
+      const thr = (p: string): number => party(n, p)?.threshold ?? e.threshold, reg = n.regions.map((x) => ({ id: x.id, seats: REGIONAL_SEATS[x.id] ?? 0, votes: per[x.id] ?? {} }));
+      const h = hungarian89({ counties: reg, smcFragments: frag, threshold: e.threshold, joint2: 2 * e.threshold, joint3: 3 * e.threshold, members: Object.fromEntries(Object.keys(list).map((p) => [p, thr(p) >= 3 * e.threshold - 1e-9 ? 3 : thr(p) >= 2 * e.threshold - 1e-9 ? 2 : 1])), barred: [...MINOR], nationalSeats: Math.max(0, total - e.smcSeats - reg.reduce((a, x) => a + x.seats, 0)) });
+      const smc = count(win), ls: Record<string, number> = {}, seats: Record<string, number> = { ...smc }; for (const o of [h.regional, h.national]) for (const [p, k] of Object.entries(o)) { ls[p] = (ls[p] ?? 0) + k; seats[p] = (seats[p] ?? 0) + k; }
+      return { seats, winners: win, smc, listSeats: ls, fragments: h.fragments, list, note: `Az 1989. évi XXXIV. törvény szerint: kétfordulós egyéni választás (${second} körzetben volt második forduló), területi listák, országos kompenzációs lista. A második forduló átszavazásai a pártok közelségéből számított modellértékek.` };
+    }
     case 'fptp': return { seats: count(win), winners: win, smc: count(win), list };
     case 'irv': case 'tworound': {
       const irv = e.kind === 'irv'; for (const x of c.cons) { const q = runoff(n, x.votes, x.valid, irv ? 0.97 : 0.72); win[x.id] = q.b && q.margin + r.n(0, 0.008) < 0 ? q.b : q.a; }
@@ -67,6 +83,25 @@ export function allocateSeats(w: World, c: Count, r: Rng): { seats: Record<Party
     default: return { seats: Object.fromEntries(n.parties.filter((p) => seatsOf(n, p.id)).map((p) => [p.id, seatsOf(n, p.id)])), winners: {}, list };
   }
 }
+/**
+ * Második forduló az 1989. évi XXXIV. törvény szerint: a legalább 15 százalékot elért, de legalább a három legtöbb szavazatot kapott jelölt indulhat, relatív többség dönt.
+ * Modell: a kiesők szavazóinak 72 százaléka szavaz tovább a pártok közelsége szerint; a harmadik és további helyről indulók szavazóinak fele a két első jelölt egyikére szavaz át.
+ * Egyszerűsítés: jelölt-visszalépés, a második forduló érvényességi küszöbe (25%) és érvénytelen első forduló utáni teljes újraindulás nincs külön modellezve.
+ */
+function secondRound(n: Nation, votes: Record<PartyId, number>, valid: number, r: Rng): PartyId {
+  const s = Object.entries(votes).sort((a, b) => b[1] - a[1]); if (s.length < 2) return s[0][0];
+  const k = Math.max(Math.min(3, s.length), s.filter((x) => x[1] >= 0.15 * valid).length), In = s.slice(0, k), v: Record<string, number> = Object.fromEntries(In);
+  const give = (q: PartyId, x: number, to: [string, number][]): void => { const wt = to.map(([p]) => dexp(3 * affinity(n, q, p))), ws = wt.reduce((a, b) => a + b, 0) || 1; to.forEach(([p], i) => { v[p] += (x * wt[i]) / ws; }); };
+  for (const [q, x] of s.slice(k)) give(q, x * 0.72, In);
+  for (const [q, x] of In.slice(2)) { v[q] -= x * 0.5; give(q, x * 0.5, In.slice(0, 2)); }
+  const o = Object.entries(v).sort((a, b) => b[1] - a[1]); return (o[0][1] - o[1][1]) / valid + r.n(0, 0.008) < 0 ? o[1][0] : o[0][0];
+}
+/** Dokumentált jogszabályváltozás a 2011 előtti szabályokkal indult játékban: a 2011. évi CCIII. törvény az első, 2012 utáni általános választástól érvényes. */
+function reform2011(w: World): void {
+  const n = w.nation; if (n.id !== 'HUN' || n.electoral.kind !== 'hu89' || iso(w.day) < REFORM_FROM) return;
+  reformHungary2011(n, w.countries[n.id]);
+  news(w, { topic: 'politics', w: 0.7, title: 'Új választási szabályok: 199 képviselő, 106 egyéni választókerület', body: 'A 2011. évi CCIII. törvény szerint ez az első választás az új rendszerben: egy forduló, 106 egyéni választókerület és 93 országos listás mandátum a korábbi 386 helyett. A jogszabályváltozás dokumentált tény; a választókerületek a mai beosztás szerint szerepelnek.', actors: [], tone: 0 });
+}
 const names = (n: Nation, ids: string[]): ElectionRecord['names'] => Object.fromEntries(ids.map((id) => [id, [party(n, id)?.short ?? id, party(n, id)?.color ?? '#888'] as [string, string]]));
 const share = (l: Record<string, number>): Record<string, number> => { const s = Object.values(l).reduce((a, b) => a + b, 0) || 1; return Object.fromEntries(Object.entries(l).map(([k, v]) => [k, Math.round((v / s) * 1e5) / 1e5])); };
 
@@ -77,6 +112,7 @@ function controlled(w: World, a: ReturnType<typeof allocateSeats>): boolean {
 }
 export function parliamentaryElection(w: World): ElectionRecord {
   const n = w.nation, r = rngOf(w, 'election'), c = w.countries[n.id], spec = c.inst, before = Object.fromEntries(n.parties.map((p) => [p.id, seatsOf(n, p.id)])), last = n.elections.filter((e) => e.kind === 'parliament').at(-1);
+  reform2011(w);
   const ct = castVotes(w, r), a = allocateSeats(w, ct, r); if (spec.system === 'oneparty' && !controlled(w, a)) spec.system = 'parliamentary'; const sh = share(a.list), ids = Object.keys(sh).filter((p) => sh[p] > 0.0005 || a.seats[p]);
   const rec: ElectionRecord = { id: uid(n, 'e'), day: w.day, country: n.id, kind: 'parliament', simulated: true, turnout: ct.turnout, list: Object.fromEntries(ids.map((p) => [p, sh[p]])), seats: Object.fromEntries(Object.entries(a.seats).filter((x) => x[1])), smc: a.smc, listSeats: a.listSeats, fragments: a.fragments, winners: a.winners, shares: Object.fromEntries(n.cons.map((q, i) => [q.id, roundShares(ct.cons[i]?.votes ?? ct.listCons[i])])), names: names(n, ids), valid: Object.values(a.list).reduce((x, y) => x + y, 0), note: a.note };
   for (const e of n.elections.filter((x) => x.kind === 'parliament' && x.simulated).slice(0, -2)) delete e.shares; // a mentés méretének korlátozása
@@ -144,6 +180,7 @@ export function headElection(w: World): void {
 
 /** Önkormányzati választás: régiónkénti többség, a helyi beágyazottság erősebb, a részvétel alacsonyabb. */
 export function localElection(w: World): void {
+  reform2011(w);
   const n = w.nation, r = rngOf(w, 'election'), ct = castVotes(w, r, { shift: -0.16, swing: 0.06, smc: false }), won: Record<string, number> = {}, winners: Record<string, string> = {}, prev = { ...n.localControl };
   // Magyarországon a települési szintű választás dönt (src/local); a régió vezető pártja a vármegyei, illetve a fővárosi közgyűlés legnagyobb frakciója
   const det = runLocal(w, rngOf(w, 'local'), ct.listCons, ct.turnout);
@@ -156,6 +193,7 @@ export function localElection(w: World): void {
 }
 /** Európai parlamenti választás: országos lista, d'Hondt, 5%. */
 export function epElection(w: World): void {
+  if (w.nation.id === 'HUN' && w.start < parseDay(HISTORIC_BEFORE) && !w.countries.HUN.orgs.includes('EU')) { closeCampaign(w); return; } // történelmi kezdőpont: a csatlakozás előtt nincs európai parlamenti választás
   const n = w.nation, r = rngOf(w, 'election'), seats = n.id === 'HUN' ? 21 : Math.max(6, Math.round(6 + Math.sqrt(w.countries[n.id].demo.pop) * 9)), ct = castVotes(w, r, { shift: -0.12, swing: 0.05, smc: false }), l = Object.entries(ct.list).map(([id, votes]) => ({ id, votes, threshold: 0.05 })), t = applyThreshold(l), m = Object.fromEntries(allocate(t.in.length ? t.in : l, Math.min(96, seats), 'dhondt')), sh = share(ct.list), ids = Object.keys(sh).filter((p) => sh[p] > 0.002), o = Object.entries(sh).sort((a, b) => b[1] - a[1]);
   n.elections.push({ id: uid(n, 'e'), day: w.day, country: n.id, kind: 'ep', simulated: true, turnout: ct.turnout, list: Object.fromEntries(ids.map((p) => [p, sh[p]])), seats: m, names: names(n, ids), valid: ct.valid }); closeCampaign(w); shiftSupport(n, o[0][0], 0.02);
   news(w, { topic: 'election', w: 0.8, title: say(n, r, [`EP-választás: ${party(n, o[0][0])?.short} az első helyen`, `Európai voksolás: így oszlik meg a ${Math.min(96, seats)} mandátum`]), body: `${Object.entries(m).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).map(([p, s]) => `${party(n, p)?.short} ${s}`).join(', ')} hely. A részvétel ${pct(ct.turnout)}.`, data: { election: n.elections.at(-1)!.id } });

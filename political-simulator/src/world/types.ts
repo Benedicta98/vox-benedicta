@@ -11,7 +11,7 @@ export type Provenance = 'documented' | 'estimate' | 'simulated';
 export interface Sourced { value: number; date: string; source: string; status: Provenance }
 
 export type SystemKind = 'parliamentary' | 'monarchy' | 'presidential' | 'semipresidential' | 'directorial' | 'oneparty' | 'absolute' | 'theocratic' | 'transitional';
-export type ElectoralKind = 'hu' | 'fptp' | 'tworound' | 'irv' | 'pr' | 'pr_regional' | 'mmp' | 'parallel' | 'none';
+export type ElectoralKind = 'hu' | /** a 2011 előtti magyar rendszer (1989. évi XXXIV. törvény) */ 'hu89' | 'fptp' | 'tworound' | 'irv' | 'pr' | 'pr_regional' | 'mmp' | 'parallel' | 'none';
 
 export interface ChamberSpec { name: string; seats: number; termMonths: number; elected: boolean }
 export interface InstitutionSpec {

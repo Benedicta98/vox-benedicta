@@ -148,6 +148,7 @@ export interface Hu89Input {
   members?: Record<string, number>;
   /** az országos listán kiosztható mandátumok alapszáma (58) */
   nationalSeats: number;
+  /** gyűjtősorok (pl. „egyéb pártok”): a szavazatuk beleszámít az összes érvényes szavazatba, de mandátumot nem kaphatnak */ barred?: string[];
 }
 export interface Hu89Result {
   qualified: string[]; share: Record<string, number>;
@@ -160,7 +161,7 @@ export function hungarian89(inp: Hu89Input): Hu89Result {
   const tot: Record<string, number> = {}; let all = 0;
   for (const c of inp.counties) for (const [p, v] of Object.entries(c.votes)) { tot[p] = (tot[p] ?? 0) + v; all += v; }
   const share = Object.fromEntries(Object.entries(tot).map(([p, v]) => [p, all ? v / all : 0]));
-  const passes = (p: string): boolean => { const m = inp.members?.[p] ?? 1, s = share[p] ?? 0; return m <= 1 ? s > inp.threshold : m === 2 ? s >= (inp.joint2 ?? 2 * inp.threshold) : s >= (inp.joint3 ?? 3 * inp.threshold); };
+  const passes = (p: string): boolean => { if (inp.barred?.includes(p)) return false; const m = inp.members?.[p] ?? 1, s = share[p] ?? 0; return m <= 1 ? s > inp.threshold : m === 2 ? s >= (inp.joint2 ?? 2 * inp.threshold) : s >= (inp.joint3 ?? 3 * inp.threshold); };
   const qualified = Object.keys(tot).filter(passes).sort();
   const regional: Record<string, number> = {}, regionalFragments: Record<string, number> = Object.fromEntries(qualified.map((p) => [p, 0])), byCounty: Record<string, Record<string, number>> = {}; let moved = 0;
   for (const c of inp.counties) {

@@ -1,7 +1,9 @@
 /** A részletesen szimulált fókuszország felépítése: Magyarország saját modulból, a többi az országadatokból. */
 import type { Constituency, Country, Mp, Nation, Party, PartyId, Region } from './types.ts';
 import { govReal, hasRealPeople, officialsReal, POSTS_ALL, seatReal, staffReal } from '../people/seed.ts';
-import { person } from '../people/db.ts';
+import { chairs, HU, person } from '../people/db.ts';
+import { HISTORIC } from '../people/seed.ts';
+import { COUNTY_NAMES, HU89_INST, histScenario, huMemberFrom, type HistScenario } from '../institutions/modules/hu-history.ts';
 import { CITIES, ROW, type CountryRow } from './data.ts';
 import { HU_FACTS, HU_INST, HU_REGIONS, SOURCES, type PartySeed, type Scenario } from '../institutions/modules/hungary.ts';
 import oevkJson from '../../data/hu/oevk.json' with { type: 'json' };
@@ -139,6 +141,7 @@ export function seatMps(n: Nation, r: Rng, pool: string, seats: Record<PartyId, 
 const lean = (n: Nation, p: PartyId): number => { let s = 0, t = 0; for (const c of n.cons) { const d = dlog(1) + (c.base[p] ?? -6); s += d * (c.groups[4] - c.groups[3]) * c.electors; t += c.electors; } return s / t; };
 
 export function buildHungary(c: Country, sc: Scenario, r: Rng, startDay: number): Nation {
+  { const hs = histScenario(sc.id); if (hs) return buildHungaryHistoric(c, hs, r, startDay); }
   const n = blank('HUN', 'Ft', 330), year = ymd(startDay).y, pool = 'hu', m = sc.macro, e = c.eco;
   c.inst = structuredClone(HU_INST); n.electoral = c.inst.electoral;
   const g = m.growth;
@@ -182,6 +185,92 @@ export function buildHungary(c: Country, sc: Scenario, r: Rng, startDay: number)
   if (people) officialsReal(n, sc.start, startDay, parseDay(sc.presidentUntil), c.govSince);
   if (!n.president.actor) { const pres = createActor(n, r, pool, 'institution', 'köztársasági elnök', null, year, { fame: 0.7 }); n.president = { actor: pres.id, since: c.govSince, until: parseDay(sc.presidentUntil) }; }
   n.effect.postal = 1; for (const [k, v] of Object.entries(sc.postal)) n.effect['postal:' + k] = v;
+  return n;
+}
+
+/**
+ * A 2011. évi CCIII. törvény életbe lépése egy 2011 előtti szabályokkal indult játékban: 199 mandátum, 106 egyéni választókerület (a mai beosztás szerint), országos lista.
+ * A pártok körzeti alapszintje a megyén belüli régi körzetek választókkal súlyozott átlaga, a választók száma megyénként változatlan (modell).
+ */
+export function reformHungary2011(n: Nation, c: Country): void {
+  const old = n.cons, ps = n.parties.map((p) => p.id);
+  c.inst.lower.seats = HU_INST.lower.seats; c.inst.electoral = structuredClone(HU_INST.electoral); n.electoral = c.inst.electoral; c.inst.version = HU_INST.version; c.inst.source = HU_INST.source;
+  n.cons = OEVK.rows.map((o) => {
+    const reg = HU_REGIONS.find((q) => q.id === o.region)!, R = n.regions.find((q) => q.id === o.region), same = old.filter((q) => q.region === o.region), W = same.reduce((a, q) => a + q.electors, 0), all = OEVK.rows.filter((q) => q.region === o.region), big = all.filter((q) => q.seat === o.seat).length > 1 || o.no === 1, urban = o.region === 'HU-BU' ? 1 : clamp(reg.urban + (big ? 0.22 : -0.12), 0.2, 0.97), base: Record<string, number> = {};
+    for (const p of ps) { let s = 0, ws = 0; for (const q of same) if (q.base[p] !== undefined) { s += q.base[p] * q.electors; ws += q.electors; } if (ws) base[p] = s / ws; }
+    return { id: o.id, region: o.region, name: `${(R?.name ?? reg.name).replace(/ (vár)?megye$/, '')} ${o.no}.`, seat: o.seat, lon: o.lon, lat: o.lat, electors: W ? Math.round((W * o.electors) / all.reduce((a, q) => a + q.electors, 0)) : o.electors, groups: groupWeights(urban, reg.old), base, mp: null } satisfies Constituency;
+  });
+  for (const m of n.mps) m.cid = null;
+}
+const titleCase = (x: string): string => x.toLocaleLowerCase('hu').replace(/(^|[\s-])(\p{L})/gu, (_, a: string, b: string) => a + b.toLocaleUpperCase('hu'));
+/**
+ * Történelmi kezdőpont (1990–2014) az évhez tartozó adatfájlból: korabeli pártok, mandátumok, kormány, államfő és dokumentált képviselők.
+ * 2011 előtt a 176 egyéni választókerület a hivatalos körzeti listás eredménnyel és a hivatalos győztesekkel; 2014-ben a mai körzetbeosztás,
+ * megyei szintről becsült körzeti mintával. Ahol a forrásban nincs pártelnök vagy miniszter, kitalált szereplő áll – valós személy nem kap nem dokumentált tisztséget.
+ */
+function buildHungaryHistoric(c: Country, sc: HistScenario, r: Rng, startDay: number): Nation {
+  const f = sc.hist, s = f.scenario, old = s.cons === 'h89', m = s.macro, n = blank('HUN', 'Ft', m.fx), year = ymd(startDay).y, pool = 'hu', e = c.eco, L = HISTORIC[sc.id].people;
+  c.inst = structuredClone(old ? HU89_INST : HU_INST); n.electoral = c.inst.electoral;
+  // a munkanélküliség egyensúlyi szintjének 3 százalékos alsó korlátja modellfeltevés (1990-ben a mért ráta 1,7%)
+  Object.assign(e, { growth: m.growth, infl: m.infl, inflExp: 0.6 * m.infl + 0.4 * 0.03, target: 0.03, cred: 0.8, rate: m.rate, neutral: 0.017, unemp: m.unemp, nairu: Math.max(0.03, m.unemp * 0.98), debt: m.debt, gdp: m.gdpUsd, costOfDebt: clamp(0.03 + 0.42 * m.rate, 0.02, 0.07), premium: 0.012, trust: 0.50, human: 0.60, health: 0.60, infra: 0.62, housing: 0.42, tech: 0.55, pot: e.real * 1.008 });
+  e.interest = e.costOfDebt * e.debt; c.lever = { rev0: m.rev };
+  c.demo.pop = m.pop / 1e6; c.demo.o = m.old; c.demo.y = m.young; c.demo.w = 1 - m.old - m.young;
+  n.turnout = s.turnout;
+  n.regions = HU_REGIONS.map((x) => { const cen = regionCenter(regionsOf('HUN').find((q) => q.id === x.id)!), nm = COUNTY_NAMES[x.id] ?? x.name; return { id: x.id, name: x.id === 'HU-BU' ? nm : nm + ' megye', pop: 0, gdpIdx: x.gdpIdx, unemp: x.unemp, lon: cen[0], lat: cen[1], shareOld: x.old, urban: x.urban, head: null, geo: [x.id] } satisfies Region; });
+  const ids = s.parties.map((p) => p.id), perCons: Votes = {}, winners: Record<string, PartyId> = {};
+  // listás szavazatok → a kezdőpont pártjai; a közös lista megosztása az adatfájl szerinti (becslés), a többi az „Egyéb” csoporté
+  const toParties = (v: Record<string, number>): Record<string, number> => { const o: Record<string, number> = Object.fromEntries(ids.map((p) => [p, 0])); let t = 0; for (const [k, x] of Object.entries(v)) { const sp = s.split[k]; t += x; if (!sp) o.EGYEB = (o.EGYEB ?? 0) + x; else for (const [p, w] of Object.entries(sp)) o[p] = (o[p] ?? 0) + x * w; } for (const p of ids) o[p] = Math.max(1e-4, o[p] / (t || 1)); return o; };
+  if (old) {
+    const rows = f.oevk!;
+    n.cons = rows.map((o) => {
+      const reg = HU_REGIONS.find((q) => q.id === o.region)!, R = n.regions.find((q) => q.id === o.region)!, big = rows.filter((q) => q.region === o.region && q.seat === o.seat).length > 1 || o.no === 1, urban = o.region === 'HU-BU' ? 1 : clamp(reg.urban + (big ? 0.22 : -0.12), 0.2, 0.97), bp = /^BUDAPEST (\d+)$/.exec(o.seat ?? '');
+      perCons[o.id] = toParties(o.list); winners[o.id] = o.win;
+      return { id: o.id, region: o.region, name: `${COUNTY_NAMES[o.region] ?? o.region} ${o.no}.`, seat: bp ? `Budapest ${+bp[1]}. kerület` : titleCase(o.seat ?? R.name), lon: o.lon ?? R.lon, lat: o.lat ?? R.lat, electors: o.electors, groups: groupWeights(urban, reg.old), base: {}, mp: null } satisfies Constituency;
+    });
+    // a megyék népessége a hivatalos választói létszám arányában
+    const el: Record<string, number> = {}; let all = 0; for (const o of rows) { el[o.region] = (el[o.region] ?? 0) + o.electors; all += o.electors; } for (const x of n.regions) x.pop = Math.round(((el[x.id] ?? 0) / all) * m.pop);
+  } else {
+    const county = Object.fromEntries(f.counties.map((q) => [q.id, toParties(q.votes)]));
+    n.cons = OEVK.rows.map((o) => { const reg = HU_REGIONS.find((q) => q.id === o.region)!, big = OEVK.rows.filter((q) => q.region === o.region && q.seat === o.seat).length > 1 || o.no === 1, urban = o.region === 'HU-BU' ? 1 : clamp(reg.urban + (big ? 0.22 : -0.12), 0.2, 0.97); perCons[o.id] = county[o.region]; return { id: o.id, region: o.region, name: `${COUNTY_NAMES[o.region] ?? o.region} ${o.no}.`, seat: o.seat, lon: o.lon, lat: o.lat, electors: o.electors, groups: groupWeights(urban, reg.old), base: {}, mp: null } satisfies Constituency; });
+    const all = HU_REGIONS.reduce((a, q) => a + q.pop, 0); for (const x of n.regions) x.pop = Math.round((HU_REGIONS.find((q) => q.id === x.id)!.pop / all) * m.pop);
+  }
+  n.parties = s.parties.map((p) => makeParty(p, true, r));
+  commonSetup(n, c, r, pool, year, startDay);
+  if (sc.start < (huMemberFrom('EU') ?? '')) for (const a of Object.values(n.actors)) if (a.role === 'EU-főtárgyaló') a.role = 'integrációs főtárgyaló';
+  for (const p of s.parties) {
+    const P = n.parties.find((q) => q.id === p.id)!, size = p.seats > 0.2 * f.rules.seats ? 14 : p.seats > 5 ? 9 : 5, doc = chairs(p.id, sc.start, L).length > 0;
+    // dokumentált pártelnök híján a párt élén kitalált szereplők állnak; a valós képviselők mellettük, a saját dokumentált tisztségükkel szerepelnek
+    if (!doc) staffParty(n, P, r, pool, year, p.seats ? 3 : size);
+    staffReal(n, P, sc.id, r, sc.start, startDay, size, !doc);
+  }
+  seedSupport(n, s.parties.map((p) => ({ ...p, seats: (p.seats * 199) / f.rules.seats })), r, perCons);
+  setBudget(n, c, year, m.rev, m.deficit);
+  if (!old) { // 2014: a legerősebb körzetek a dokumentált egyéni mandátumszám szerint, a kisebb pártok választanak először
+    const t = tally(n, ids, 'smc'), cap = Object.fromEntries(s.parties.map((p) => [p.id, p.smc ?? 0])), cand: [number, string, string][] = [];
+    n.cons.forEach((q, ci) => s.parties.forEach((p, i) => { if (cap[p.id]) cand.push([t.cons[ci][i] - Math.max(...t.cons[ci].filter((_, j) => j !== i)), q.id, p.id]); }));
+    for (const [p, k] of Object.entries(cap).filter((x) => x[1]).sort((a, b) => a[1] - b[1])) { let left = k; for (const x of cand.filter((q) => q[2] === p).sort((a, b) => b[0] - a[0] || (a[1] < b[1] ? -1 : 1))) { if (!left) break; if (!winners[x[1]]) { winners[x[1]] = p; left--; } } }
+  }
+  const seats = Object.fromEntries(s.parties.map((p) => [p.id, p.seats]));
+  orderSeats(n, seatReal(n, sc.id, r, sc.start, seats, winners), seats);
+  const src = (id: string): { title: string; url: string } => f.sources.find((q) => q.id === id) ?? f.sources[0], g = f.government, top = [...s.parties].filter((p) => p.seats).sort((a, b) => b.seats - a.seats).slice(0, 4).map((p) => `${p.short} ${p.seats}`).join(', ');
+  n.facts = [
+    ...HU_FACTS.filter((q) => parseDay(q.date) <= startDay).map((q) => { const x = SOURCES.find((y) => y.id === q.src)!; return { day: parseDay(q.date), title: q.title, source: x.title, url: x.url }; }),
+    { day: parseDay(s.lastElection), title: `Országgyűlési választás (első forduló): ${top} mandátum; a közös listák és jelöltek megosztása a kezdőnapi frakciók szerint.`, source: src('seats').title, url: src('seats').url },
+    { day: parseDay(g.pm.since), title: `${g.pm.name} miniszterelnök hivatalba lépett.`, source: src('wd').title, url: src('wd').url },
+    { day: startDay, title: 'Előkészített, hiányos történelmi kezdőpont: a betöltött és a hiányzó adatok listája a kezdőképernyőn és a docs/TORTENELMI_KEZDOPONTOK.md fájlban olvasható. A kezdőnap utáni események a szimuláció termékei.', source: 'A játék adatkészlete (data/hu/history)', url: src('nvi').url },
+  ].sort((a, b) => a.day - b.day);
+  n.elections.push({ id: 'e0', day: parseDay(s.lastElection), country: 'HUN', kind: 'parliament', simulated: false, turnout: s.turnout, list: Object.fromEntries(s.parties.map((p) => [p.id, p.list / 100])), seats: Object.fromEntries(s.parties.filter((p) => p.seats).map((p) => [p.id, p.seats])), smc: Object.fromEntries(s.parties.filter((p) => p.smc).map((p) => [p.id, p.smc!])), winners, names: Object.fromEntries(s.parties.map((p) => [p.id, [p.short, p.color]])), source: 'NVI (hivatalos jegyzőkönyvi adatok)', shares: Object.fromEntries(Object.entries(perCons).map(([id, v]) => [id, Object.fromEntries(Object.entries(v).filter((x) => x[1] > 0.002).map(([k, x]) => [k, Math.round(x * 1e4) / 1e4]))])), note: old ? 'Az országos, a megyei és a választókerületi listás eredmény hivatalos; a közös listák megosztása a tagpártok között becslés.' : 'Az országos és a megyei eredmény hivatalos; a körzetenkénti megoszlás megyei szintről készült becslés a mai körzetbeosztásra.', valid: s.valid });
+  c.lastElection = parseDay(sc.lastElection); c.nextElection = parseDay(sc.electionDay); c.govSince = parseDay(sc.govSince);
+  if (govReal(n, sc.id, s.gov, sc.start, c.govSince, startDay)) {
+    // a játék azon tárcáira, amelyekhez a forrásban nincs miniszter, kitalált (párton kívüli) szereplő kerül – valós képviselő nem kap nem dokumentált tisztséget
+    const G = n.government!; for (const post of POSTS_ALL) if (!G.ministers.some((q) => q.post === post)) { const a = createActor(n, r, pool, 'politician', 'miniszter', null, year, {}); a.since = c.govSince; G.ministers.push({ post, actor: a.id, since: c.govSince, delegated: true, output: 0.5, party: null }); }
+    setCapacity(n); c.leader = n.actors[G.pm].name;
+  } else formInitialGovernment(n, r, s.gov, c.govSince, pool, year);
+  officialsReal(n, sc.start, startDay, parseDay(sc.presidentUntil), c.govSince, L);
+  if (!n.president.actor) { const pres = createActor(n, r, pool, 'institution', 'köztársasági elnök', null, year, { fame: 0.7 }); n.president = { actor: pres.id, since: c.govSince, until: parseDay(sc.presidentUntil) }; }
+  n.effect.postal = 1; for (const [k, v] of Object.entries(s.postal)) n.effect['postal:' + k] = v;
+  // kitalált szereplő nem viselheti dokumentált személy nevét
+  { const realNames = new Set<string>([...L.map((p) => p.n), ...HU.people.map((p) => p.n)]), taken = new Set<string>([...realNames, ...Object.values(n.actors).map((a) => a.name)]); for (const a of Object.values(n.actors)) if (!a.q && realNames.has(a.name)) a.name = makeName(r, pool, a.sex, taken); }
   return n;
 }
 

@@ -7,6 +7,7 @@ import { createLocalPlayer, type LocalSpec } from '../local/career.ts';
 import { leadersAt } from '../people/db.ts';
 import { Rng, seedState } from '../core/rng.ts';
 import { SCENARIOS } from '../institutions/modules/hungary.ts';
+import { applyHistoricWorld, withHistoric } from '../institutions/modules/hu-history.ts';
 import { buildCountries } from '../world/build.ts';
 import { buildGenericNation, buildHungary, initialPerf } from '../world/nation.ts';
 import { iso, parseDay } from '../core/calendar.ts';
@@ -24,12 +25,14 @@ export interface NewGame { seed: string; mode: Mode; scenario?: string; country:
 export const FORMAT = 3;
 
 export function newGame(o: NewGame): World {
+  { const h = withHistoric(o.country === 'HUN' ? o.scenario : undefined, () => newGame(o)); if (h) return h; } // történelmi kezdőpont (1990–2014): ugyanez az út, a kezdőpont a hívás idejére kerül a listába
   const sc = o.country === 'HUN' ? SCENARIOS.find((s) => s.id === o.scenario) ?? SCENARIOS[0] : null, start = sc ? parseDay(sc.start) : o.startDay ?? parseDay('2027-01-01');
   const b = new Rng(seedState(o.seed + '/build')); const countries = buildCountries(b, start), c = countries[o.country]; if (!c) throw new Error('Ismeretlen ország: ' + o.country);
   const nation = sc ? buildHungary(c, sc, b, start) : buildGenericNation(c, b, start);
   // a világ dokumentált állam- és kormányfői a kezdőnapon (a saját ország általános modulja még kitalált szereplőkkel indul)
   for (const x of Object.values(countries)) if (x.id !== o.country || sc) { const L = leadersAt(x.id, iso(start)), p = L.hog ?? L.hos; if (p && !(x.id === o.country && x.leader)) { x.leader = p.n; x.leaderQ = p.q; const act = L.hog ? L.hogActing : L.hosActing; if (act) x.leaderActing = act; if (L.hog ? L.hogDoubt : L.hosDoubt) x.leaderDoubt = true; } if (L.hos && L.hos !== p) { x.head = L.hos.n; x.headQ = L.hos.q; if (L.hosActing) x.headActing = L.hosActing; if (L.hosDoubt) x.headDoubt = true; } }
   applyMembership(countries, iso(start));
+  applyHistoricWorld(countries, iso(start));
   const orgs: World['orgs'] = {}; for (const x of Object.values(countries)) for (const g of x.orgs) (orgs[g] ??= []).push(x.id);
   const w: World = { format: FORMAT, dataVersion: DATA_VERSION, seed: o.seed, mode: o.mode, scenario: sc?.id ?? 'world-2027', id: hash(o.seed + iso(start) + o.country), parent: null, day: start, start, rng: {}, focus: o.country, countries, nation, player: null, rel: {}, treaties: [], orgs, global: { energy: 0, cycle: 0, tech: 0.0005, temp: 0, trade: 1, tension: 0.35 }, wars: [], commands: [], settings: { drift: o.sandbox?.drift ?? 1, events: o.sandbox?.events ?? o.events ?? 1, difficulty: 1 } };
   const n = w.nation; for (const x of Object.values(countries)) for (const s of x.shocks) s.from = start;
