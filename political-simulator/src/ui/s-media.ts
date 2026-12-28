@@ -9,6 +9,7 @@ import { analysisProgram, breakingProgram, CHANNEL, debateProgram, houseProgram,
 import { actor, isPlayerPm } from '../game/context.ts';
 import { fmtDate } from '../core/calendar.ts';
 import { LOCAL_SHOW } from '../tv/local-desk.ts';
+import { timeline } from './s-timeline.ts';
 import { house } from '../gov/parliament.ts';
 import { members, together } from '../politics/merge.ts';
 import { newsItem } from './s-office.ts';
@@ -28,7 +29,7 @@ export function tv(a: App): Page {
 function shows(a: App): Child { const l = [...a.meta.shows].reverse(), op = a.v('sh.open', -1); return l.length ? h('div', { class: 'list' }, l.map((s, i) => h('div', { key: l.length - i }, h('button', { type: 'button', class: 'li', onclick: () => a.set('sh.open', op === i ? -1 : i) }, h('span', { class: 'm' }, h('b', null, s.title), h('small', null, `${fmtDate(s.day)} · ${s.lines.length} megszólalás`))), op === i ? h('div', { style: 'padding:6px 0 14px' }, s.lines.map((x, j) => h('p', { key: j, class: 'nw' }, h('b', null, x.who), ' ', x.text))) : null))) : empty('A megnézett adások leirata ide kerül.'); }
 // ---------- archívum ----------
 export function archive(a: App): Page {
-  const w = a.w!, tab = a.v<string>('tab.archive', 'el'); return { title: t('Archívum'), sub: `A világ krónikája ${fmtDate(w.start, 'hu', true)} óta`, tabs: tabs([['el', t('Választások')], ['gov', t('Kormányok')], ['law', t('Törvények')], ['ev', t('Események')], ['sh', t('Adások')], ['sv', t('Mentések')]], tab, (x) => a.set('tab.archive', x)), body: tab === 'gov' ? govs(a) : tab === 'law' ? laws(a) : tab === 'ev' ? events(a) : tab === 'sh' ? shows(a) : tab === 'sv' ? [h('div', { class: 'acts', style: 'margin:0 0 14px' }, btn(t('Mentés'), () => void a.save(a.meta.name), { kind: 'pri', small: true, ico: 'save' }), btn('Elágazás a mostani állapotból', () => void a.branch(null, a.v('sv.fresh', true)), { small: true, ico: 'branch' })), savesList(a)] : electionResults(a) };
+  const w = a.w!, tab = a.v<string>('tab.archive', 'el'); return { title: t('Archívum'), sub: `A világ krónikája ${fmtDate(w.start, 'hu', true)} óta`, tabs: tabs([['el', t('Választások')], ['tl', 'Idővonal'], ['gov', t('Kormányok')], ['law', t('Törvények')], ['ev', t('Események')], ['sh', t('Adások')], ['sv', t('Mentések')]], tab, (x) => a.set('tab.archive', x)), body: tab === 'tl' ? timeline(a) : tab === 'gov' ? govs(a) : tab === 'law' ? laws(a) : tab === 'ev' ? events(a) : tab === 'sh' ? shows(a) : tab === 'sv' ? [h('div', { class: 'acts', style: 'margin:0 0 14px' }, btn(t('Mentés'), () => void a.save(a.meta.name), { kind: 'pri', small: true, ico: 'save' }), btn('Elágazás a mostani állapotból', () => void a.branch(null, a.v('sv.fresh', true)), { small: true, ico: 'branch' })), savesList(a)] : electionResults(a) };
 }
 const nm = (n: Nation, e: ElectionRecord, p: string): [string, string] => e.names?.[p] ?? [n.parties.find((x) => x.id === p)?.short ?? p, n.parties.find((x) => x.id === p)?.color ?? '#777'];
 export function electionResults(a: App): Child {

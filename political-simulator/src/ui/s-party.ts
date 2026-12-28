@@ -3,6 +3,7 @@ import type { App } from '../app/app.ts';
 import type { Page } from './shell.ts';
 import { type Child, h, type V } from './vdom.ts';
 import { avatar, btn, dot, empty, kv, money, note, num, pct, relWord, row, sec, select, slider, stat, tabs, trend } from './kit.ts';
+import { partyHistory } from './s-timeline.ts';
 import { figure, lineChart, seriesTable, stack } from './charts.ts';
 import { pollChart } from './s-world.ts';
 import { actor, inGov, politicians, seatsOf } from '../game/context.ts';
@@ -31,7 +32,7 @@ function main(a: App, P: Party, own: boolean): Child {
     sec('Állapot', row('Szervezettség', P.org, num(P.org * 100)), row('Egység', P.cohesion, num(P.cohesion * 100)), row('Hitelesség', P.credibility, num(P.credibility * 100)), L ? h('button', { type: 'button', class: 'li', onclick: () => a.go('people', { actor: L.id }) }, avatar(L, P.color), h('span', { class: 'm' }, h('b', null, L.name), h('small', null, L.role))) : null, kv('Fő téma', cap(ISSUES[P.focusIssue]))),
     sec('Kik támogatják?', n.groups.map((g) => { const all = Object.entries(g.aff), m = Math.max(...all.map((x) => x[1])), e = all.map(([p, x]) => [p, Math.exp(Math.max(-9, x - m))] as const), s = e.reduce((q, x) => q + x[1], 0), sh = (e.find((x) => x[0] === P.id)?.[1] ?? 0) / s; return row(cap(GROUPS[g.id]), sh, relVal(sh, e.length)); }), note('A sáv azt mutatja, mennyire áll közel a párt a csoporthoz a többi párthoz képest.')), P.factions.length ? sec('Áramlatok', P.factions.map((x) => h('button', { key: x.name, type: 'button', class: 'li', onclick: () => a.go('people', { actor: x.head }) }, h('span', { class: 'm' }, h('b', null, cap(x.name)), h('small', null, `${pct(x.share, 0)} · ${ISSUES[x.issue]} · ${n.actors[x.head]?.name ?? ''}`)), h('span', { class: 'e' }, h('b', null, num(x.loyalty * 100)), 'hűség')))) : null,
     own ? null : P.pledges.filter((x) => x.state === 'open').length ? sec(t('Program'), P.pledges.filter((x) => x.state === 'open').slice(0, 8).map((x) => kv(POLICY.get(x.policy)?.name ?? x.policy, `→ ${f1(x.policy, x.target)} ${POLICY.get(x.policy)?.unit}`))) : null, sec('Viszony a többi párthoz', n.parties.filter((q) => q.active && q !== P && q.id !== 'EGYEB' && q.id !== 'NEMZ').map((q) => row(h('span', null, dot(q.color), q.short), ((P.relations[q.id] ?? 0) + 100) / 200, relWord(P.relations[q.id] ?? 0), undefined, 0.5))),
-    el.length ? sec('Választások', el.map((e) => kv(`${fmtDate(e.day, 'hu', true)}`, pct(together(e.list, ids)!, 2), together(e.seats, ids) ? `${together(e.seats, ids)} mandátum` : undefined)), P.allianceOf ? note('Az összevonás előtti számok a tagpártok együttes eredményei.') : null) : null, own ? null : pollChart(a)];
+    el.length ? sec('Választások', el.map((e) => kv(`${fmtDate(e.day, 'hu', true)}`, pct(together(e.list, ids)!, 2), together(e.seats, ids) ? `${together(e.seats, ids)} mandátum` : undefined)), P.allianceOf ? note('Az összevonás előtti számok a tagpártok együttes eredményei.') : null) : null, partyHistory(a, P), own ? null : pollChart(a)];
 }
 const relVal = (s: number, k: number): string => (s > 2.2 / k ? 'erős' : s > 1.2 / k ? 'jó' : s > 0.6 / k ? 'közepes' : 'gyenge');
 function programme(a: App, P: Party): Child {
