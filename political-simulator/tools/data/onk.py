@@ -279,33 +279,128 @@ def simplify(pts, tol):
     return [p for p, k in zip(pts, keep) if k]
 
 
-geo, npts, raw = [], 0, 0
-TOL = float(os.environ.get('GPS_GEO_TOL', '0.0011'))
+# Topológiát őrző egyszerűsítés: a gyűrűket a szomszédváltásoknál ívekre bontjuk, minden ívet egyszer egyszerűsítünk,
+# így a szomszédos települések közös határa pontosan egyezik (nincs rés és átfedés). A vármegye- és az országhatár az ívekből adódik.
+TOL = float(os.environ.get('GPS_GEO_TOL', '0.0011')) * 1e4
+order = {(r['m'], r['t']): i for i, r in enumerate(rows)}
+rings, cents, raw = [None] * len(rows), [None] * len(rows), 0
 for m in mazs:
     for x in load(f'Topo-{m}.json')['list']:
-        ring = [(float(b), float(a) * 0.68) for a, b in (q.split(' ') for q in x['poligon'].split(','))]  # (hossz., szél.·cos φ) a távolságméréshez
+        ring = [(round(float(b) * 1e4), round(float(a) * 1e4)) for a, b in (q.split(' ') for q in x['poligon'].split(','))]
         raw += len(ring)
+        ring = [q for i, q in enumerate(ring) if i == 0 or q != ring[i - 1]]
         if ring[0] == ring[-1]:
             ring = ring[:-1]
-        # két távoli pontnál kettévágva egyszerűsítünk, hogy a zárt gyűrű ne essen össze
-        far = max(range(len(ring)), key=lambda i: (ring[i][0] - ring[0][0]) ** 2 + (ring[i][1] - ring[0][1]) ** 2)
-        s = simplify(ring[:far + 1], TOL)[:-1] + simplify(ring[far:] + [ring[0]], TOL)[:-1]
-        q = [(round(a * 1e4), round(b / 0.68 * 1e4)) for a, b in s]
-        q = [p for i, p in enumerate(q) if i == 0 or p != q[i - 1]]
-        if len(q) < 3:
-            q = [(round(a * 1e4), round(b / 0.68 * 1e4)) for a, b in ring[:: max(1, len(ring) // 6)]]
-        flat = [q[0][0], q[0][1]] + [v for i in range(1, len(q)) for v in (q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1])]
         la, lo = x['centrum'].split(' ')
-        geo.append([x['maz'], x['taz'], round(float(lo) * 1e4), round(float(la) * 1e4), flat])
-        npts += len(q)
-ids = {(r['m'], r['t']) for r in rows}
-assert {(x[0], x[1]) for x in geo} == ids, 'a határok és a települések listája eltér'
-order = {(r['m'], r['t']): i for i, r in enumerate(rows)}
-geo.sort(key=lambda x: order[(x[0], x[1])])
+        i = order[(x['maz'], x['taz'])]
+        rings[i], cents[i] = ring, (round(float(lo) * 1e4), round(float(la) * 1e4))
+assert all(r is not None for r in rings), 'a határok és a települések listája eltér'
+edge = {}
+for i, ring in enumerate(rings):
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        edge.setdefault((a, b) if a < b else (b, a), []).append(i)
+
+
+def dp(pts):
+    """Douglas–Peucker; a hosszúságot cos φ-vel arányosítva mérjük."""
+    q = simplify([(x * 0.68, y) for x, y in pts], TOL)
+    back = {(x * 0.68, y): (x, y) for x, y in pts}
+    return [back[v] for v in q]
+
+
+def dp_closed(pts):
+    """Zárt ív (első pont = utolsó pont): a legtávolabbi pontnál kettévágva, hogy ne essen össze."""
+    far = max(range(len(pts)), key=lambda i: (pts[i][0] - pts[0][0]) ** 2 + (pts[i][1] - pts[0][1]) ** 2)
+    if far in (0, len(pts) - 1):
+        return pts
+    return dp(pts[:far + 1])[:-1] + dp(pts[far:])
+
+
+done, geo, npts, county_arcs, nation_arcs, seen_border = {}, [], 0, [], [], set()
+for i, ring in enumerate(rings):
+    n = len(ring)
+    nb = []
+    for k in range(n):
+        a, b = ring[k], ring[(k + 1) % n]
+        o = [j for j in edge[(a, b) if a < b else (b, a)] if j != i]
+        nb.append(o[0] if o else -1)
+    junc = [k for k in range(n) if nb[k - 1] != nb[k]]
+    arcs = []
+    if not junc:
+        k0 = min(range(n), key=lambda k: ring[k])
+        arcs.append((ring[k0:] + ring[:k0] + [ring[k0]], nb[0], True))
+    else:
+        for q, k in enumerate(junc):
+            e = junc[(q + 1) % len(junc)]
+            seq = ring[k:e + 1] if e > k else ring[k:] + ring[:e + 1]
+            arcs.append((seq, nb[k], False))
+    out = []
+    for seq, other, loop in arcs:
+        fwd = True
+        if loop:
+            if seq[1] > seq[-2]:
+                seq, fwd = seq[::-1], False
+        elif seq[0] > seq[-1] or (seq[0] == seq[-1] and seq[1] > seq[-2]):
+            seq, fwd = seq[::-1], False
+        key = tuple(seq)
+        if key not in done:
+            done[key] = dp_closed(seq) if seq[0] == seq[-1] else dp(seq)
+        sm = done[key]
+        if other < 0 or rows[other]['m'] != rows[i]['m']:
+            if key not in seen_border:
+                seen_border.add(key)
+                (nation_arcs if other < 0 else county_arcs).append(sm)
+        out += (sm if fwd else sm[::-1])[:-1]
+    out = [q for k, q in enumerate(out) if q != out[k - 1]] if len(out) > 1 else out
+    if len(out) < 3:
+        out = ring[:: max(1, len(ring) // 6)]
+    npts += len(out)
+    geo.append(out)
+
+
+def delta(q):
+    return [q[0][0], q[0][1]] + [v for k in range(1, len(q)) for v in (q[k][0] - q[k - 1][0], q[k][1] - q[k - 1][1])]
+
+
+def chain(arcs):
+    """Az íveket a közös végpontoknál hosszabb vonalakká fűzi (kevesebb külön vonal a rajzoláshoz)."""
+    ends = {}
+    for k, a in enumerate(arcs):
+        ends.setdefault(a[0], []).append(k)
+        ends.setdefault(a[-1], []).append(k)
+    used, lines = set(), []
+    for k, a in enumerate(arcs):
+        if k in used:
+            continue
+        used.add(k)
+        line = list(a)
+        for tail in (True, False):
+            while True:
+                p = line[-1] if tail else line[0]
+                c = [j for j in ends.get(p, []) if j not in used]
+                if len(ends.get(p, [])) != 2 or not c:
+                    break
+                j = c[0]
+                used.add(j)
+                nxt = arcs[j] if arcs[j][0] == p else arcs[j][::-1]
+                line = line + nxt[1:] if tail else nxt[::-1][:-1] + line
+        lines.append(line)
+    return lines
+
+
+# ellenőrzés: a szomszédos települések közös élei az egyszerűsítés után is párosával egyeznek
+chk = {}
+for i, q in enumerate(geo):
+    for a, b in zip(q, q[1:] + q[:1]):
+        chk[(a, b) if a < b else (b, a)] = chk.get((a, b) if a < b else (b, a), 0) + 1
+shared = sum(1 for v in chk.values() if v == 2)
+assert all(v <= 2 for v in chk.values()), 'egy él kettőnél több településhez tartozik'
+cl, nl = chain(county_arcs), chain(nation_arcs)
 p2 = os.path.join(ROOT, 'data', 'hu', 'telep-geo.json')
-json.dump({'status': 'documented', 'source': 'Nemzeti Választási Iroda: településhatárok (egyszerűsítve)', 'url': 'https://vtr.valasztas.hu/onk2024', 'retrieved': datetime.date.today().isoformat(), 'scale': 1e4, 'tolerance_deg': TOL,
-           'note': 'Soronként: [hosszúság, szélesség] a középpontra, majd a határ első pontja és a további pontok különbségei, 1e-4 fokban. A sorrend a local-2024.json sorrendje.',
-           'rows': [[x[2], x[3], x[4]] for x in geo]}, open(p2, 'w', encoding='utf-8'), separators=(',', ':'))
+json.dump({'status': 'documented', 'source': 'Nemzeti Választási Iroda: településhatárok (egyszerűsítve)', 'url': 'https://vtr.valasztas.hu/onk2024', 'retrieved': datetime.date.today().isoformat(), 'scale': 1e4, 'tolerance_deg': TOL / 1e4,
+           'note': 'Soronként: [hosszúság, szélesség] a középpontra, majd a határ első pontja és a további pontok különbségei, 1e-4 fokban. A sorrend a local-2024.json sorrendje. A szomszédos települések közös határa azonos pontokból áll. county: vármegyehatárok, nation: országhatár (vonalak, ugyanebben a kódolásban).',
+           'rows': [[cents[i][0], cents[i][1], delta(q)] for i, q in enumerate(geo)], 'county': [delta(q) for q in cl], 'nation': [delta(q) for q in nl]}, open(p2, 'w', encoding='utf-8'), separators=(',', ':'))
+print(f'határok: {npts} pont ({raw} helyett), közös él {shared}, külső él {sum(1 for v in chk.values() if v == 1)} | vármegyehatár {len(cl)} vonal, {sum(map(len, cl))} pont | országhatár {len(nl)} vonal, {sum(map(len, nl))} pont')
 
 # ---- összesítő ----
 kinds = {1: 'fővárosi kerület', 2: 'megyei jogú város', 3: 'város', 4: 'község'}
@@ -320,4 +415,4 @@ print('polgármester:', sum(mayors.values()), dict(sorted(mayors.items(), key=la
 print('vegyes rendszerű település:', sum(1 for r in rows if r['s'][1]), '| egyéni választókerület:', sum(r['s'][1] for r in rows), '| kompenzációs mandátum:', sum(r['s'][2] for r in rows), '| egyéni listás mandátum:', sum(r['s'][0] for r in rows if not r['s'][1]))
 print('választókerületbe sorolva:', len(rows), '| a legközelebbi kerület alapján:', near)
 print('jelölőcsoport:', len(groups), '| KSH-adat nélkül:', len(miss_ksh), miss_ksh[:8])
-print(f'local-2024.json {os.path.getsize(p) // 1024} KB | telep-geo.json {os.path.getsize(p2) // 1024} KB, {npts} pont ({raw} helyett)')
+print(f'local-2024.json {os.path.getsize(p) // 1024} KB | telep-geo.json {os.path.getsize(p2) // 1024} KB')

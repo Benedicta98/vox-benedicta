@@ -25,6 +25,7 @@ world ── institutions ── politics ── gov ── economy ── socie
 | Globális világmodell | `src/world`, `src/game/tick.ts` |
 | Földrajzi és térképmotor | `src/geo`, `src/globe`, `src/ui/globeview.ts` |
 | Intézményi és választási motor | `src/institutions`, `src/politics/election.ts`, `runoff.ts` |
+| Önkormányzatok | `src/local/rules.ts` (szabályok), `data.ts` (hivatalos adat), `sim.ts` (szimulált választás), `map.ts` (településtérkép), `src/ui/s-local.ts` |
 | Gazdasági szimuláció | `src/economy/model.ts`, `src/gov/effects.ts` |
 | Társadalmi szimuláció | `src/society/model.ts` |
 | Szereplők döntéshozatala | `src/actors`, `src/politics/parties.ts`, `campaign.ts`, `formation.ts`, `src/gov/agenda.ts` |

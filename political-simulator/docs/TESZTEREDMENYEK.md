@@ -4,7 +4,7 @@
 
 ## Automatikus tesztek
 
-`npm test`: 59 teszt, mind sikeres. `npm run check`: nincs típushiba.
+`npm test`: 67 teszt, mind sikeres. `npm run check`: nincs típushiba.
 
 | Terület | Mit ellenőriz |
 |---|---|
@@ -16,6 +16,7 @@
 | Televízió és hang (4) | minden műsortípus négy országban; húsz híradó ismétlődése; beszédszintézis és szájmozgás |
 | Eszközök (6) | magyar utasítások értelmezése; nyelvi modell ténytartása; adatcsomagok; mentéskód |
 | Valós személyek (8) | az adatbázis következetessége (egyedi azonosító, érvényes időszak, forrás); a négy kezdőnapon egy kormányfő és egy államfő; a kezdő kormány, képviselők és intézményvezetők a dokumentált tisztségviselők; valós személynek nincs jellemvonása; 24 éves futásban valós személy nem lesz visszaélési ügy alanya és nem kap halálhírt; mentésből folytatva azonos eredmény |
+| Önkormányzatok (8) | a 3177 település adatainak következetessége (szavazatszámok, testületi helyek, kerületi győztesek); a 166 kompenzációs kiosztás, a 19 vármegyei és a fővárosi lista hivatalos mandátumainak újraszámolása; testületi és közgyűlési létszám a lakosságszámból; a főváros időben változó szabálya és a választás napja; a szimulált választás megismételhetősége, mentés utáni folytatása és érzékenysége az országos erőviszonyokra; a 2018-as kezdésnél nincs visszavetített állapot; hat egymást követő választás 2054-ig |
 
 A hivatalos adatok beépítése egy régebbi hibát is megmutatott: a pártvezetők kezdő népszerűsége eltolta a kiinduló arányokat (a Fidesz–KDNP 2022-ben 59,5%-ról indult a dokumentált 54% helyett). Javítva, teszt őrzi.
 

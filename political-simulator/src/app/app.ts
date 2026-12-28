@@ -1,5 +1,6 @@
 /** Alkalmazásmag: idő, parancsok, mentés, képernyőváltás. A szimulációt csak a tick() és az exec() módosítja. */
 import type { Command, World } from '../world/types.ts';
+import type { LocalMap } from '../local/map.ts';
 import { ensureLocal } from '../local/sim.ts';
 import { tick, type Pause } from '../game/tick.ts';
 import { exec } from '../game/commands.ts';
@@ -15,14 +16,14 @@ import { applyAll, type Installed, versionOf } from '../data/packages.ts';
 import { setLang, type Lang } from '../i18n/ui.ts';
 import type { AiConfig } from '../ai/adapter.ts';
 
-export type ScreenId = 'start' | 'world' | 'country' | 'office' | 'party' | 'house' | 'gov' | 'eco' | 'dipl' | 'people' | 'tv' | 'archive' | 'settings' | 'sandbox' | 'more';
+export type ScreenId = 'start' | 'world' | 'country' | 'local' | 'office' | 'party' | 'house' | 'gov' | 'eco' | 'dipl' | 'people' | 'tv' | 'archive' | 'settings' | 'sandbox' | 'more';
 export interface Settings { lang: Lang; quality: Quality; volume: number; voice: VoiceMode; music: boolean; subs: boolean; pace: 'live' | 'turn'; stops: Record<'decision' | 'election' | 'government' | 'debate', boolean>; autosave: number; autoData: boolean; nightLen: number; ai: AiConfig }
 const DEF: Settings = { lang: 'hu', quality: 'auto', volume: 0.7, voice: 'auto', music: true, subs: true, pace: 'live', stops: { decision: true, election: true, government: true, debate: true }, autosave: 3, autoData: true, nightLen: 150, ai: { kind: 'none', url: '', model: '', key: '', keep: false } };
 /** nap/másodperc az öt sebességfokozatban; az utolsó annyi, amennyit a gép bír */
 export const SPEEDS = [0, 0.8, 4, 15, 60, 4000];
 export interface Msg { who: 'me' | 'ai'; text: string; acts?: { label: string; f: () => void }[] }
 export class App {
-  w: World | null = null; meta: Meta = { name: '', created: 0, shows: [], notes: [] }; screen: ScreenId = 'start'; speed = 0; lastSpeed = 2; settings: Settings; store = new Store(); snd = new Sound(); stage!: Stage; ui: Record<string, unknown> = {}; toasts: { id: number; text: string; ok: boolean }[] = []; panel: 'open' | 'closed' | 'full' = 'open'; saves: SaveHead[] = []; packs: Installed[] = []; paused: { why: Exclude<Pause, null>; day: number } | null = null; chat: Msg[] = []; boot: { what: string; k: number } | null = { what: 'Indulás', k: 0 }; busy = ''; target: { day: number; stop: boolean } | null = null; onScreen: () => void = () => {}; onTick: () => void = () => {}; draw: () => void = () => {};
+  w: World | null = null; meta: Meta = { name: '', created: 0, shows: [], notes: [] }; screen: ScreenId = 'start'; speed = 0; lastSpeed = 2; settings: Settings; store = new Store(); snd = new Sound(); stage!: Stage; lmap: LocalMap | null = null; ui: Record<string, unknown> = {}; toasts: { id: number; text: string; ok: boolean }[] = []; panel: 'open' | 'closed' | 'full' = 'open'; saves: SaveHead[] = []; packs: Installed[] = []; paused: { why: Exclude<Pause, null>; day: number } | null = null; chat: Msg[] = []; boot: { what: string; k: number } | null = { what: 'Indulás', k: 0 }; busy = ''; target: { day: number; stop: boolean } | null = null; onScreen: () => void = () => {}; onTick: () => void = () => {}; draw: () => void = () => {};
   private acc = 0; private dirty = true; private lastDraw = 0; private lastT = 0; private tid = 1; private lastAuto = 0; fps = 0; simRate = 0; private simAcc = 0; private simT = 0;
   constructor() { let s: Partial<Settings> = {}; try { s = JSON.parse(kv.get('gps.settings') ?? '{}'); } catch { /* sérült beállítás: alapértékek */ } this.settings = { ...DEF, ...s, stops: { ...DEF.stops, ...s.stops }, ai: { ...DEF.ai, ...s.ai } }; setLang(this.settings.lang); this.snd.mode = this.settings.voice; this.snd.music = this.settings.music; this.snd.setVolume(this.settings.volume); try { this.packs = JSON.parse(kv.get('gps.data') ?? '[]'); applyAll(this.packs); } catch { this.packs = []; } }
   saveSettings(): void { const c = { ...this.settings, ai: { ...this.settings.ai, key: this.settings.ai.keep ? this.settings.ai.key : '' } }; kv.set('gps.settings', JSON.stringify(c)); setLang(this.settings.lang); this.snd.mode = this.settings.voice; this.snd.music = this.settings.music; this.snd.setVolume(this.settings.volume); this.redraw(); }

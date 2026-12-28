@@ -51,6 +51,18 @@ Az NVI jelölteket is közöl. A letöltő (`tools/data/hu-official.mjs`) neveke
 
 A 106 választókerület határvonala az NVI adataiból való, egyszerűsített rajzolattal.
 
+## Önkormányzatok
+
+| Adat | Forrás | Állapot |
+|---|---|---|
+| A 2024. június 9-i önkormányzati választás eredménye: polgármesterek, testületek, egyéni választókerületek, kompenzációs listák, vármegyei listák, főpolgármester, fővárosi lista | Nemzeti Választási Iroda, vtr.valasztas.hu/onk2024, jogerős eredmény | dokumentált; `data/hu/local-2024.json` |
+| Településhatárok, vármegyehatárok, országhatár | Nemzeti Választási Iroda, a választási térkép határai, 100 méter körüli pontosságra egyszerűsítve | dokumentált; `data/hu/telep-geo.json` |
+| Lakónépesség és terület településenként | KSH, Magyarország helységnévtára, 2024. január 1. | dokumentált |
+| A választás szabályai | 2010. évi L. törvény | a szöveg ebből a környezetből nem volt letölthető (a Nemzeti Jogszabálytár nem válaszolt); a szabályok a hivatalos eredmények újraszámolásával ellenőrzöttek |
+| A 2014-es és a 2019-es eredmény | Nemzeti Választási Iroda | **nincs betöltve**: a két letöltési cím nincs engedélyezve ebben a környezetben |
+
+A jelölő szervezetek országos csoportba sorolása a szervezetek hivatalos nevéből történik: egy országos párt önálló jelöltje a párt csoportjába, legalább két ellenzéki párt közös jelöltje az „ellenzéki összefogás”, minden más szervezet jelöltje a „helyi szervezet” csoportba kerül. A település országgyűlési választókerülete a település középpontjából számított besorolás (32 településnél a legközelebbi kerület).
+
 ## Valós személyek
 
 A `data/people/hu.json` és a `data/people/world.json` csak dokumentált tényt tartalmaz: név, születési dátum, tisztség, annak kezdete és vége, forrás.
@@ -135,6 +147,7 @@ Hálózati proxy mögött `NODE_USE_ENV_PROXY=1` kell a parancsok elé.
 | `node tools/data/ksh.mjs` | KSH: vármegyei táblák |
 | `node tools/data/worldbank.mjs` | Világbank: országmutatók; csak azonos vagy újabb évű értéket vesz át |
 | `node tools/data/people.mjs` | Wikidata: magyar képviselők, tisztségviselők, pártelnökök, a világ állam- és kormányfői; NVI: a 2022-es és 2026-os egyéni győztesek ellenőrzéshez |
+| `python3 tools/data/onk.py` | NVI: a 2024-es önkormányzati eredmények és a településhatárok; KSH: helységnévtár. Hibával leáll, ha a listás mandátumok összege nem egyezik a közgyűlések létszámával |
 
 Az államadósságot nem veszi át a Világbanktól, mert az csak a központi kormányzat adósságát közli.
 

@@ -41,7 +41,7 @@ export const COUNTY_OF = new Map(COUNTIES.map((c) => [c.m, c]));
 /** Vármegyekód → a játék régióazonosítójának betűjele (a körzetkódok előtagja). */
 export const MAZ: Record<string, string> = { '01': 'BU', '02': 'BA', '03': 'BK', '04': 'BE', '05': 'BZ', '06': 'CS', '07': 'FE', '08': 'GS', '09': 'HB', '10': 'HE', '11': 'JN', '12': 'KE', '13': 'NO', '14': 'PE', '15': 'SO', '16': 'SZ', '17': 'TO', '18': 'VA', '19': 'VE', '20': 'ZA' };
 
-interface GeoFile { scale: number; rows: [number, number, number[]][] }
+interface GeoFile { scale: number; rows: [number, number, number[]][]; county: number[][]; nation: number[][] }
 const GEO = geoJson as unknown as GeoFile;
 /** A település középpontja: [hosszúság, szélesség]. */
 export const center = (i: number): [number, number] => [GEO.rows[i][0] / GEO.scale, GEO.rows[i][1] / GEO.scale];
@@ -51,3 +51,10 @@ export function ring(i: number): number[] {
   let r = rings[i]; if (r) return r; const f = GEO.rows[i][2], k = GEO.scale; r = [f[0] / k, f[1] / k]; let x = f[0], y = f[1];
   for (let j = 2; j < f.length; j += 2) { x += f[j]; y += f[j + 1]; r.push(x / k, y / k); } rings[i] = r; return r;
 }
+const unpack = (f: number[]): number[] => { const k = GEO.scale, r = [f[0] / k, f[1] / k]; let x = f[0], y = f[1]; for (let j = 2; j < f.length; j += 2) { x += f[j]; y += f[j + 1]; r.push(x / k, y / k); } return r; };
+/** Vármegyehatárok és az országhatár vonalai, lapos [hosszúság, szélesség, …] tömbökként. */
+export const borders = (): { county: number[][]; nation: number[][] } => ({ county: GEO.county.map(unpack), nation: GEO.nation.map(unpack) });
+/** A település rövid térképi neve: a fővárosi kerületeknél római szám. */
+const ROMAN = ['', 'I.', 'II.', 'III.', 'IV.', 'V.', 'VI.', 'VII.', 'VIII.', 'IX.', 'X.', 'XI.', 'XII.', 'XIII.', 'XIV.', 'XV.', 'XVI.', 'XVII.', 'XVIII.', 'XIX.', 'XX.', 'XXI.', 'XXII.', 'XXIII.'];
+export const shortName = (r: Settlement): string => (r.k === 1 ? ROMAN[+r.n.replace(/\D/g, '')] ?? r.n : r.n);
+export const fullName = (r: Settlement): string => (r.k === 1 ? `Budapest ${ROMAN[+r.n.replace(/\D/g, '')] ?? ''} kerület` : r.n);

@@ -55,14 +55,33 @@
 | Technikai felmérés | kész: [FELMERES_2_0.md](FELMERES_2_0.md) |
 | 1. Valós politikus-adatbázis | kész a magyar országos szint (529 személy, 2014–2026) és a világ állam- és kormányfői (839 személy, 226 ország); hiányzik: polgármesterek és helyi politikusok, külföldi miniszterek és képviselők, nemzetközi szervezetek vezetői |
 | 2. Portrék | előkészítve, nincs kész: a letöltő megvan, de a Wikimedia kapcsolattartási címet kér, ehhez a felhasználó döntése kell |
-| 3. Önkormányzati választási motor | nincs kész |
-| 4. Önkormányzati felület és térkép | nincs kész |
+| 3. Önkormányzati választási motor | kész a 2024-es hivatalos eredményre és a 2024 utáni szimulált választásokra; hiányzik a 2014-es és a 2019-es hivatalos eredmény (a letöltésükhöz szükséges két NVI-cím nincs engedélyezve) |
+| 4. Önkormányzati felület és térkép | kész: Önkormányzatok menü, nagyítható és kattintható településtérkép, települési adatlap, vármegyék, főváros, szabályok; hiányzik: a választókerületek határa, költségvetés, helyi döntések és események, helyi pálya a játékosnak |
 | 5. Új arculat és navigáció | nincs kész |
 | 6. Meridián TV az új adatokkal | nincs kész |
 | 7. Önkormányzati közvetítés Unrealben | nincs kész; csak a felhasználó gépén végezhető |
 | 8. Nemzetközi országmodulok | nincs kész |
 | 9. Fotorealisztikus helyszínek | nincs kész; csak a felhasználó gépén végezhető |
 | 10. A világ többi országa | nincs kész |
+
+### Önkormányzatok: mi működik
+
+- **Hivatalos adat:** a 2024. június 9-i választás jogerős eredménye mind a 3177 településre (köztük a 23 fővárosi kerületre): polgármester névvel, jelölő szervezettel és szavazatszámmal, a testület összetétele, az 1586 egyéni választókerület eredménye, a kompenzációs listák, a 19 vármegyei közgyűlés, a főpolgármester és a Fővárosi Közgyűlés. Népesség és terület a KSH helységnévtárából.
+- **Szabályok az adott napon:** testületi létszám a lakosságszámból, 5–10–15 százalékos küszöb, kompenzációs kiosztás 1–3–5 osztósorral, vármegyei és fővárosi lista d'Hondt-módszerrel, a Fővárosi Közgyűlés 2014–2019 közötti és 2024-től érvényes összetétele, a választás napja (2019-ig október, 2024-től az EP-választással együtt).
+- **Ellenőrzés:** a 166 kompenzációs kiosztás, a 19 vármegyei lista és a fővárosi lista mandátumai a hivatalos szavazatokból újraszámolva egyeznek a hivatalos eredménnyel.
+- **Szimuláció:** a játékban ötévente általános választás mind a 3177 településen; az eredmény az országos erőviszonyokat követi, a hivatalban lévők előnnyel indulnak. A 2024-ben megválasztott polgármesterek neve dokumentált, az utánuk következők kitalált szereplők.
+- **Térkép:** országos, vármegyei, települési és fővárosi kerületi szint egy nagyítható térképen; hét téma (polgármester jelölője, a testület legnagyobb csoportja, a polgármester szavazataránya, a 2024-es listák, részvétel, népesség, népsűrűség); rámutatásra buborék, kattintásra adatlap. A szomszédos települések határa pontosan illeszkedik.
+- **Adatlap:** polgármester, testület, kerületek, kompenzációs listák, listás szavazatok, a következő választás napja; mindenhol jelölve, hogy dokumentált adat vagy szimuláció.
+- **Időhűség:** a 2024 előtt induló játékban a 2024-es eredmény nem jelenik meg; az első, játékban tartott választásig a települések „nincs adat” állapotban vannak.
+
+### Önkormányzatok: ismert hiányok
+
+- A 2014-es és a 2019-es hivatalos eredmény nincs betöltve, ezért a 2018-as és a 2022-es kezdőnapon nincs kiinduló polgármester és testület.
+- A választókerületek határa nincs a térképen (az NVI szavazóköri címjegyzéket közöl; a szavazókörök közelítő körvonala letölthető, de nem illeszkedik egymáshoz).
+- Nincs időközi választás, nincs települési költségvetés, nincsenek helyi döntések és helyi események, a játékos nem indulhat helyi tisztségért.
+- A szimulált testületekben a helyi szervezetek egy csoportként szerepelnek; a közös listák magasabb küszöbe a szimulációban nem érvényesül, mert a játékban minden párt önállóan indul.
+- A helyi jelöltek ereje a 2024-es szerkezethez igazodik; a modell paraméterei a 2019-es eredményen nincsenek ellenőrizve.
+- Nemzetiségi önkormányzatok nincsenek.
 
 ### Valós személyek: mi működik
 
