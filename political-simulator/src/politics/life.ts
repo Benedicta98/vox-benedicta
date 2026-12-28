@@ -265,18 +265,19 @@ export function vacate(w: World, m: Mp, why: string): void {
   const n = w.nation, i = n.mps.indexOf(m); if (i < 0 || m.vacant) return;
   const c = w.countries[n.id], r = rngOf(w, 'life'), P = party(n, m.party), cc = m.cid ? n.cons.find((x) => x.id === m.cid) : undefined;
   const fill = (): string => { const nm = makeName(r, pool(n), r.bool(0.35) ? 1 : 0, new Set(n.mps.map((x) => x.name))); n.mps[i] = { name: nm, party: m.party, seat: m.seat, cid: m.cid, loyalty: clamp((P?.cohesion ?? 0.6) + r.n(0.12, 0.1), 0.2, 1) }; if (cc) cc.mp = { party: m.party, name: nm }; return nm; };
-  if (!cc || !P?.active || isLump(P) || !c.inst.lower.elected || !byKinds.has(n.electoral.kind)) { fill(); return; }
-  if (blackout(w)) { const nm = fill(); news(w, { topic: 'parliament', w: 0.3, title: `Listáról töltik be a megüresedett mandátumot: ${seatName(cc.name)}`, body: `${m.name} (${P.short}) ${why}. Az általános választás közelsége miatt időközi választás nem tartható; a helyet ${nm} veszi át.${m.q ? ' (Szimulált esemény.)' : ''}`, tone: 0 }); return; }
+  const tag = P?.short ?? 'független', indep = !P && m.party === 'FUGG'; // a pártonkívüli képviselő (src/career/national.ts: IND) helyéről is a körzet dönt
+  if (!cc || (!indep && (!P?.active || isLump(P))) || !c.inst.lower.elected || !byKinds.has(n.electoral.kind)) { fill(); return; }
+  if (blackout(w)) { const nm = fill(); news(w, { topic: 'parliament', w: 0.3, title: `Listáról töltik be a megüresedett mandátumot: ${seatName(cc.name)}`, body: `${m.name} (${tag}) ${why}. Az általános választás közelsége miatt időközi választás nem tartható; a helyet ${nm} veszi át.${m.q ? ' (Szimulált esemény.)' : ''}`, tone: 0 }); return; }
   let due = w.day + 95; while (weekday(due)) due++;
   n.mps[i] = { name: 'betöltetlen hely', party: '', seat: m.seat, cid: m.cid, loyalty: 0, unknown: true, vacant: true }; cc.mp = null;
   (n.vacant ??= []).push({ cid: cc.id, party: m.party, name: m.name, day: w.day, due, why });
-  news(w, { topic: 'parliament', w: 0.44, title: `Időközi választás lesz: ${seatName(cc.name)}`, body: `${m.name} (${P.short}) ${why}. A megüresedett egyéni mandátumról ${fmtDate(due)} szavaznak a körzet választói.${m.q ? ' (Szimulált esemény.)' : ''}`, tone: -0.1, region: cc.region });
+  news(w, { topic: 'parliament', w: 0.44, title: `Időközi választás lesz: ${seatName(cc.name)}`, body: `${m.name} (${tag}) ${why}. A megüresedett egyéni mandátumról ${fmtDate(due)} szavaznak a körzet választói.${m.q ? ' (Szimulált esemény.)' : ''}`, tone: -0.1, region: cc.region });
 }
 /** Naponta: az esedékes időközi választások megtartása. Az általános választás a kitűzött időközit tárgytalanná teszi. */
 export function stepVacancies(w: World): void {
   const n = w.nation; if (!n.vacant?.length) return;
   const last = n.elections.filter((e) => e.kind === 'parliament').at(-1)?.day ?? -1e9;
-  for (const v of [...n.vacant]) { if (v.day <= last) { n.vacant = n.vacant.filter((x) => x !== v); continue; } if (v.due <= w.day) { n.vacant = n.vacant.filter((x) => x !== v); byElection(w, v); } }
+  for (const v of [...n.vacant]) { if (v.day < last) { n.vacant = n.vacant.filter((x) => x !== v); continue; } if (v.due <= w.day) { n.vacant = n.vacant.filter((x) => x !== v); byElection(w, v); } }
 }
 /**
  * Időközi választás egy körzetben. A pártok ereje a társadalmi modell körzeti állapotából jön; az időközin a részvétel alacsonyabb,
@@ -297,5 +298,5 @@ export function byElection(w: World, v: Vacancy): void {
   const flip = win !== v.party, now = govSeats(n), lost = was * 2 > S && now * 2 <= S, sup = was * 3 >= S * 2 && now * 3 < S * 2, P = party(n, v.party);
   shiftSupport(n, win, 0.02); if (flip && gov.has(v.party) && n.government) { n.government.political = clamp(n.government.political - 4, 0, 100); if (P) P.cohesion = clamp(P.cohesion - 0.015, 0.15, 0.95); }
   news(w, { topic: 'election', w: lost ? 0.9 : sup ? 0.82 : flip ? 0.62 : 0.5, title: flip ? `Időközi választás: a ${W.short} elhódította a körzetet (${cc.name})` : `Időközi választás: a ${W.short} megtartotta a körzetet (${cc.name})`, body: `${top.map(([p, x]) => `${party(n, p)?.short ?? p} ${pct(x)}`).join(', ')}. A részvétel ${pct(turnout)} volt. Az új képviselő ${nm}.${lost ? ' A kormány mögött ezzel nincs többség a parlamentben.' : sup ? ' A kormányoldal ezzel elvesztette a kétharmados többségét.' : ''}`, tone: flip && gov.has(v.party) ? -0.3 : 0.1, region: cc.region, data: { cid: v.cid } });
-  chron(w, 'byelection', `Időközi választás, ${cc.name}: ${W.short} ${flip ? `elhódította a körzetet (korábban: ${P?.short ?? v.party})` : 'megtartotta a körzetet'}${lost ? '; a kormány elvesztette a többségét' : sup ? '; a kormányoldal elvesztette a kétharmadát' : ''}`, { party: win, n: Math.round((shares[win] ?? 0) * 1000) });
+  chron(w, 'byelection', `Időközi választás, ${cc.name}: ${W.short} ${flip ? `elhódította a körzetet (korábban: ${P?.short ?? (v.party === 'FUGG' ? 'független' : v.party)})` : 'megtartotta a körzetet'}${lost ? '; a kormány elvesztette a többségét' : sup ? '; a kormányoldal elvesztette a kétharmadát' : ''}`, { party: win, n: Math.round((shares[win] ?? 0) * 1000) });
 }

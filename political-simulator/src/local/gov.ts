@@ -117,6 +117,8 @@ function satTarget(w: World, key: string, g: TownGov): number {
   return clamp(s + 12 * (g.biz - 1) - 9 * (g.res - 0.5) - 14 * Math.max(0, g.debt - 0.35) + 0.2 * ((w.nation.satisfaction ?? 50) - 50), 5, 95);
 }
 const defaults = (key: string): number[] => NEED[townType(key)].slice();
+/** A településtípus szokásos kiadási megoszlása (a koalíciós ár viszonyítási alapja a hivatal vezette településen). */
+export const defaultSpend = (key: string): number[] => norm(defaults(key));
 const norm = (s: number[]): number[] => { const t = s.reduce((a, v) => a + Math.max(0, v), 0) || 1; return s.map((v) => Math.max(0, v) / t); };
 
 /** Kiinduló állapot: a modell egyensúlya az alapértelmezett döntésekkel. Nem mért adat: a vármegye gazdasági mutatójából és a típusból következik. */
@@ -141,6 +143,7 @@ export interface Outcome { ok: boolean; text: string }
 export function projectBlock(w: World, key: string, g: TownGov, id: string): string {
   const d = PROJECT.get(id), y = ymd(w.day).y; if (!d) return 'Nincs ilyen beruházás.';
   if (d.types && !d.types.includes(townType(key))) return 'Ez a beruházás nem ennek a településtípusnak a feladata.'; if (d.minPop && townPop(key) < d.minPop) return 'Ehhez a település túl kicsi.';
+  if (g.life?.fy && !g.life.fy.ok && g.life.fy.tries > 0) return 'Elfogadott idei költségvetés nélkül új beruházás nem indítható.';
   if (g.proj.some((p) => p.id === id)) return 'Már folyamatban van.'; if (g.proj.length >= 2) return 'Egyszerre legfeljebb két beruházás futhat.';
   if (g.done[id] !== undefined && y - g.done[id] < AGAIN) return `Legutóbb ${g.done[id]}-ben készült el; ${AGAIN} évig nem időszerű újra.`; if ((g.wait[id] ?? 0) > w.day) return 'A legutóbbi kérelmet elutasították; egy évig nem adható be újra.';
   return '';

@@ -18,6 +18,7 @@ import { num, pct, theW, translative } from '../i18n/hungarian.ts';
 import { ymd } from '../core/calendar.ts';
 import { POLICY } from '../gov/policies.ts';
 import { norm } from '../gov/effects.ts';
+import { afterParliamentElection, candidacyVotes } from '../career/national.ts';
 
 const MINOR = new Set(['EGYEB', 'NEMZ']);
 export interface Count { cons: ConstituencyResult[]; list: Record<PartyId, number>; listCons: Record<PartyId, number>[]; turnout: number; valid: number; tally: Tally }
@@ -78,6 +79,7 @@ function controlled(w: World, a: ReturnType<typeof allocateSeats>): boolean {
 export function parliamentaryElection(w: World): ElectionRecord {
   const n = w.nation, r = rngOf(w, 'election'), c = w.countries[n.id], spec = c.inst, before = Object.fromEntries(n.parties.map((p) => [p.id, seatsOf(n, p.id)])), last = n.elections.filter((e) => e.kind === 'parliament').at(-1);
   const ct = castVotes(w, r), a = allocateSeats(w, ct, r); if (spec.system === 'oneparty' && !controlled(w, a)) spec.system = 'parliamentary'; const sh = share(a.list), ids = Object.keys(sh).filter((p) => sh[p] > 0.0005 || a.seats[p]);
+  if (candidacyVotes(w, ct)) Object.assign(a, allocateSeats(w, ct, r)); // a játékos egyéni jelöltsége a saját körzetében
   const rec: ElectionRecord = { id: uid(n, 'e'), day: w.day, country: n.id, kind: 'parliament', simulated: true, turnout: ct.turnout, list: Object.fromEntries(ids.map((p) => [p, sh[p]])), seats: Object.fromEntries(Object.entries(a.seats).filter((x) => x[1])), smc: a.smc, listSeats: a.listSeats, fragments: a.fragments, winners: a.winners, shares: Object.fromEntries(n.cons.map((q, i) => [q.id, roundShares(ct.cons[i]?.votes ?? ct.listCons[i])])), names: names(n, ids), valid: Object.values(a.list).reduce((x, y) => x + y, 0), note: a.note };
   for (const e of n.elections.filter((x) => x.kind === 'parliament' && x.simulated).slice(0, -2)) delete e.shares; // a mentés méretének korlátozása
   n.elections.push(rec); closeCampaign(w);
@@ -87,6 +89,7 @@ export function parliamentaryElection(w: World): ElectionRecord {
   const S = n.mps.length, maj = o[0][1] * 2 > S, sup = o[0][1] * 3 >= S * 2;
   news(w, { topic: 'election', w: 1, title: say(n, r, prevTop !== W.id ? [`Fordulat: ${W.short} nyerte a választást`, `Új győztes: ${W.short}`] : [`Ismét ${W.short} nyert`, `Megtartotta első helyét a ${W.short}`]), body: `${o.map(([p, s]) => `${party(n, p)?.short} ${s}`).join(', ')} mandátum. A listás szavazatok: ${ps.slice(0, 5).map(([p, s]) => `${party(n, p)?.short} ${pct(s, 2)}`).join(', ')}. A részvétel ${pct(ct.turnout)}. ${sup ? 'A győztes kétharmados többséget szerzett.' : maj ? 'A győztes egyedül is kormányt alakíthat.' : 'Egyik párt sem szerzett abszolút többséget.'}`, actors: L ? [L.id] : [], tone: 0.1, data: { election: rec.id } });
   aftermath(w, before, rec, r);
+  afterParliamentElection(w, rec); // a játékos mandátuma és az összeférhetetlenség
   // törvényjavaslatok a ciklussal megszűnnek
   for (const b of n.bills) if (!['law', 'rejected', 'withdrawn'].includes(b.stage)) { b.stage = 'withdrawn'; b.note = 'a ciklus vége'; }
   if (spec.system !== 'presidential') startFormation(w);

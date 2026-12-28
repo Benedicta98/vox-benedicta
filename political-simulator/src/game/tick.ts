@@ -19,6 +19,7 @@ import { macroNews } from '../events/macro.ts';
 import { stepLocalGov } from '../local/gov.ts';
 import { stepLocalCareer } from '../local/career.ts';
 import { stepLife, stepVacancies, watchPolitics } from '../politics/life.ts';
+import { stepLocalLife } from '../local/life.ts';
 
 export type Pause = 'election' | 'decision' | 'government' | 'debate' | null;
 export function tick(w: World): Pause {
@@ -49,6 +50,7 @@ export function tick(w: World): Pause {
   if (n.effect.goneAt === w.day) snapElection(w, 'A kormányfő az Országgyűlés feloszlását kezdeményezte.');
   stepPlayer(w, wd); if (w.player?.local) stepLocalCareer(w, wd);
   stepVacancies(w); watchPolitics(w);
+  stepLocalLife(w);
   if (n.elections.length > el0) pause = 'election'; else if (gov0 !== n.government?.no) pause = 'government'; else if (n.situations.filter((s) => s.mine).length > before || w.player?.local?.pending?.day === w.day) pause = 'decision';
   void r; return pause;
 }

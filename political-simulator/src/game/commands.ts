@@ -10,6 +10,10 @@ import { draftBudget, plannedDeficit } from '../gov/agenda.ts';
 import { answerOffer, compat, makeOffer, majority, snapElection } from '../politics/formation.ts';
 import { mergeParties, type MergeSpec } from '../politics/merge.ts';
 import { goNational, localAct, mayorBudget, mayorProject, resolveLocalEvent, setCandidacy } from '../local/career.ts';
+import { answerPostOffer, askPost, ministerBill, mpAct, resign, seekSeat } from '../career/national.ts';
+import { mayorSession, runInBy } from '../local/life.ts';
+import { campAct } from '../local/camp.ts';
+import { resignLocal } from '../local/career.ts';
 import { clamp } from '../core/dmath.ts';
 import { relate, shiftRel } from '../actors/create.ts';
 import { applySandbox, type Sandbox } from './newgame.ts';
@@ -41,6 +45,17 @@ function run(w: World, c: Command): Outcome {
     case 'lproj': return mayorProject(w, String(c.id), String(c.fin));
     case 'levent': return resolveLocalEvent(w, +(c.opt as number) || 0);
     case 'lnational': return goNational(w, String(c.how), (c.party ?? {}) as never);
+    // országos pálya helyi indulásból
+    case 'nrun': return seekSeat(w, String(c.how ?? ''));
+    case 'nact': return mpAct(w, String(c.id));
+    case 'nask': return askPost(w, String(c.kind), String(c.post ?? ''));
+    case 'noffer': return answerPostOffer(w, !!c.ok);
+    case 'nresign': return resign(w, String(c.what));
+    case 'nbill': return ministerBill(w, (c.changes ?? []) as { policy: string; to: number }[]);
+    case 'lby': return runInBy(w, String(c.kind ?? ''));
+    case 'lsess': return mayorSession(w, { what: String(c.what ?? ''), bloc: c.bloc as string | undefined, push: !!c.push });
+    case 'lcamp': return campAct(w, String(c.id ?? ''), { area: c.area as number | undefined });
+    case 'lresign': return resignLocal(w);
     case 'delegate': p.delegate[String(c.key)] = !!c.v; return yes(c.v ? 'Átadva a munkatársaknak.' : 'Mostantól te döntesz.');
     case 'line': { const b = n.bills.find((x) => x.id === c.bill); if (!b || !P || ['law', 'rejected', 'withdrawn'].includes(b.stage)) return no('A javaslat már lezárult.'); b.lines[P.id] = clamp(+(c.v as number), -1, 1); return yes(`Frakcióálláspont: ${b.lines[P.id] > 0.14 ? 'igen' : b.lines[P.id] < -0.14 ? 'nem' : 'tartózkodás'}.`); }
     case 'deal': { // egyeztetés egy másik frakcióval a javaslat támogatásáról

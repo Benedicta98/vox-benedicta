@@ -243,3 +243,32 @@ export interface World {
   local?: LocalState;
 }
 export interface Command { k: string; [x: string]: unknown }
+
+// --- Helyi és országos pálya összekapcsolása, önkormányzati élet (minden mező választható: a régi mentésekben nincs) ---
+/** Országgyűlési egyéni jelöltség helyi pályáról. state: asp = jelentkezett, nom = a párt jelöltje, list = csak listás hely, reg = nyilvántartásba vett független jelölt, fail = meghiúsult. */
+export interface NatRun { cons: number; how: 'party' | 'ind'; day: number; state: 'asp' | 'nom' | 'list' | 'reg' | 'fail'; rank?: number; note?: string }
+/** A helyi pályáról induló játékos országos pályája: jelöltség, képviselői munka, kormányzati tisztség. Minden értéke szimulált. */
+export interface NatCareer {
+  run?: NatRun;
+  /** képviselői mandátum: mióta, melyik egyéni körzetben (null = listás), milyen színekben (FUGG = független) */ mp?: { since: number; cid: string | null; ticket: string };
+  /** parlamenti tekintély, körzeti beágyazottság, viszony a frakció és a párt vezetésével (0–1) */ standing: number; home: number; loyal: number;
+  post?: { kind: 'statesec' | 'minister'; post: string; since: number };
+  offer?: { kind: 'statesec' | 'minister'; post: string; day: number; due: number };
+  /** a legutóbbi saját kérés napja; megszerzett képviselői mandátumok száma; a pályán már betöltött tisztségek */ asked?: number; terms?: number; held?: string[];
+  last?: { day: number; cons: number; ticket: string; share: number; place: number; won: boolean; via?: 'smc' | 'list'; rank?: number; reach?: number };
+}
+export interface Player { /** országos pálya helyi indulásból */ nat?: NatCareer }
+// --- Önkormányzati élet: időközi választások, testületi szavazások, koalíció, éves költségvetés, kampány, kistelepülések (minden mező választható) ---
+/** Kitűzött időközi önkormányzati választás. key: a település kulcsa ('bp' = főváros); ward: az egyéni választókerület sorszáma (−1, ha nem kerületi). */
+export interface LocalBy { key: string; kind: 'mayor' | 'ward' | 'council'; ward: number; day: number; called: number; why: string; prev: string }
+/** Megtartott időközi választás eredménye: a győztes tömb, a (kitalált) megválasztott neve, a jelöltek aránya ezrelékben. Szimuláció. */
+export interface LocalByDone extends LocalBy { win: string; name: string; race: [string, number][]; you?: { won: boolean; share: number; place: number } }
+/** Testületi szavazás: tömbönként [tömb, igen, összes]; a polgármester szavazata az igenek között van. */
+export interface CouncilVote { day: number; what: string; title: string; yes: number; no: number; ok: boolean; by: [string, number, number][] }
+/** Egy település testületi élete: koalíciós partnerek (ár: a partner kiemelt területének alsó határa a kiadásokban), szavazások, az idei költségvetés állapota. */
+export interface TownLife { /** a: a terület sorszáma, f: az alsó határ a kiadások arányában */ coal?: Record<string, { a: number; f: number }>; broke?: Record<string, number>; forced?: { a: number; f: number }; votes?: CouncilVote[]; fy?: { year: number; ok: boolean; tries: number; day: number; push?: number }; vacant?: number }
+export interface TownGov { life?: TownLife }
+/** Helyi kampány: pénz (ezer Ft, modell), üzenet (terület sorszáma), személyes és médiajelenlét, vita eredménye (−1…1). */
+export interface LocalCamp { year: number; fund: number; msg: number; door: number; media: number; debate?: number }
+export interface LocalCareer { via?: 'ward' | 'list'; byRun?: { kind: 'mayor' | 'ward'; day: number; reg?: boolean }; camp?: LocalCamp }
+export interface LocalState { by?: LocalBy[]; byDone?: LocalByDone[]; rivals?: { town: number; year: number; c: Record<string, LocalCamp> } }

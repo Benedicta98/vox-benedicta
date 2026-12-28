@@ -396,8 +396,8 @@
      {
       "label": "Nyír",
       "color": "#9a6fd0",
-      "value": 7.7,
-      "delta": 1
+      "value": 7.71,
+      "delta": 1.01
      }
     ]
    },
@@ -454,8 +454,8 @@
      {
       "label": "Nyír",
       "color": "#9a6fd0",
-      "value": 7.7,
-      "delta": 1
+      "value": 7.71,
+      "delta": 1.01
      }
     ]
    },
