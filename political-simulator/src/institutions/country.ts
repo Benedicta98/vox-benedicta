@@ -68,8 +68,8 @@ export function dayEnd(w: World): void {
   upgrade(w); stepElections(w);
   const x = ctx(w); if (!x) return; const { n, c, R } = x;
   fixElectionDay(w, n, c, R);
-  const e = n.elections.at(-1);
-  if (e && e.day === w.day && e.kind === 'parliament' && n.effect.cmLast !== w.day) { n.effect.cmLast = w.day; afterLower(w, n, c, R, e); }
+  let e: ElectionRecord | undefined; for (let k = n.elections.length - 1; k >= 0 && n.elections[k].day === w.day; k--) if (n.elections[k].kind === 'parliament') e = n.elections[k]; // a mai alsóházi választás (elnökválasztási évben nem az utolsó sor)
+  if (e && n.effect.cmLast !== w.day) { n.effect.cmLast = w.day; afterLower(w, n, c, R, e); }
   defeated(w, n, c, R);
   const g = n.government;
   if (g && (n.effect.cmGov ?? -1) !== g.no) {

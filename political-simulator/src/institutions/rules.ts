@@ -121,13 +121,15 @@ export function term(x: Who, key: TermKey): string {
 }
 
 const SUFFIX: Record<string, Parameters<typeof rag>[1]> = { hoz: 'hoz', hez: 'hoz', höz: 'hoz', on: 'n', en: 'n', ön: 'n', nak: 'nak', nek: 'nak', tól: 'tol', től: 'tol', ot: 't', et: 't', öt: 't', gal: 'val', kel: 'val', ról: 'rol', ről: 'rol', ban: 'ban', ben: 'ban', ba: 'ba', be: 'ba', ból: 'bol', ből: 'bol', ra: 'ra', re: 'ra', ért: 'ert', ig: 'ig', ként: 'kent', t: 't' };
+/** rendhagyóan ragozott idegen szavak */
+const IRREG: Record<string, Record<string, string>> = { zloty: { t: 'zlotyt', val: 'zlotyval' } };
 const lower1 = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1), upper1 = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 /** egy szóalak cseréje: névelő, kis- és nagybetű, rag megtartásával */
 function swap(text: string, re: RegExp, to: string, o: { proper?: boolean; keepArticle?: boolean } = {}): string {
   return text.replace(re, (_m, art: string | undefined, head: string, suf: string | undefined) => {
     const cap = head.charAt(0) !== head.charAt(0).toLowerCase(), base = o.proper ? to : cap ? upper1(to) : lower1(to);
     let word = base;
-    if (suf === 'i') word = base + 'i'; else if (suf === 'ké' || suf === 'vá' || suf === 'vé') word = translative(base); else if (suf && SUFFIX[suf]) word = rag(base, SUFFIX[suf]); else if (suf) word = base + suf;
+    if (suf === 'i') word = base + 'i'; else if (suf === 'ké' || suf === 'vá' || suf === 'vé') word = translative(base); else if (suf && SUFFIX[suf]) word = IRREG[base]?.[SUFFIX[suf]] ?? rag(base, SUFFIX[suf]); else if (suf) word = base + suf;
     if (!art) return word;
     const a = art.trim(), A = a.charAt(0) === 'A'; return `${A ? The(base) : the(base)} ${word}`;
   });
@@ -141,7 +143,7 @@ export function localize(text: string, c: Country | undefined): string {
   let s = text; const i = c.inst;
   if (R.t.court !== 'Alkotmánybíróság') s = swap(s, /(\b[Aa]z? )?(?<!Szövetségi |szövetségi )([Aa]lkotmánybíróság)(hoz|on|nak|tól|ot|gal|ról|ban|ba|ra|ig)?(?![a-záéíóöőúüű])/g, R.t.court, { proper: true });
   if (R.t.currency !== 'forint') s = swap(s, /(\b[Aa]z? )?(forint)(ot|ban|ba|ra|ról|tól|ig|ért|nak)?(?![a-záéíóöőúüű])/g, R.t.currency);
-  if (i.head.title !== 'köztársasági elnök') s = swap(s, /(\b[Aa]z? )?([Kk]öztársasági elnök)(i|öt|nek|kel|höz|től|ről|ként)?(?![a-záéíóöőúüű])/g, i.head.title);
+  if (i.head.title !== 'köztársasági elnök') s = swap(s, /(\b[Aa]z? )?([Kk]öztársasági elnök)(i|öt|nek|kel|höz|től|ről|ként)?(?![a-záéíóöőúüű])/g, R.head.rep ?? i.head.title); // ahol az uralkodó nevében képviselő jár el, az ő tisztsége áll a szövegben
   if (i.pmTitle !== 'miniszterelnök') s = swap(s, /(\b[Aa]z? )?(?<![a-záéíóöőúüű-])([Mm]iniszterelnök)(i|öt|nek|kel|höz|től|ről|ként|ké)?(?![a-záéíóöőúüű-])/g, i.pmTitle);
   s = s.replace(/országgyűlési képviselő/g, R.t.mp).replace(/Országgyűlési képviselő/g, upper1(R.t.mp));
   s = swap(s, /(\b[Aa]z? )?(Országgyűlés)(hez|ben|nek|ből|től|ről|t|be|re)?(?![a-záéíóöőúüű])/g, i.lower.name, { proper: true });

@@ -7,6 +7,7 @@ import { KNOWN, NEWER } from '../src/world/known.ts';
 import { ROW, SOVEREIGN } from '../src/world/data.ts';
 import { leadersAt } from '../src/people/db.ts';
 import { newGame } from '../src/game/newgame.ts';
+import { MODULES } from '../src/institutions/modules/index.ts';
 import { iso } from '../src/core/calendar.ts';
 
 test('országmodulok: az első hullám húsz országa létezik, a besorolás az adatokból következik, hiányos modul nem kap „részletes” címkét', () => {
@@ -14,7 +15,7 @@ test('országmodulok: az első hullám húsz országa létezik, a besorolás az 
   const hu = moduleStatus('HUN', '2027-01-01'); assert.equal(hu.grade, 'detailed'); assert.equal(hu.none, 0); assert.ok(hu.items.every((x) => x.level === 'ok'));
   for (const r of SOVEREIGN) {
     const m = moduleStatus(r.id, '2027-01-01'); assert.equal(m.grade, gradeOf(r.id)); assert.equal(m.ok + m.part + m.none, m.items.length); assert.ok(m.items.every((x) => x.text.length > 20 && !/undefined|NaN/.test(x.text)), r.id);
-    if (r.id !== 'HUN') { assert.notEqual(m.grade, 'detailed'); assert.ok(m.none >= 4, `${r.id}: a hiányzó területek jelölve vannak`); assert.ok(GRADE_HU[m.grade].includes('hiányos')); for (const k of ['history', 'people', 'local', 'rules2']) assert.equal(m.items.find((x) => x.k === k)!.level, 'none'); }
+    if (r.id !== 'HUN') { const mod = !!MODULES[r.id]; assert.notEqual(m.grade, 'detailed'); assert.ok(m.none >= (mod ? 3 : 4), `${r.id}: a hiányzó területek jelölve vannak`); assert.ok(GRADE_HU[m.grade].includes('hiányos')); for (const k of ['history', 'people', 'local']) assert.equal(m.items.find((x) => x.k === k)!.level, 'none'); assert.equal(m.items.find((x) => x.k === 'rules2')!.level, mod ? 'part' : 'none'); }
     assert.equal(m.items.find((x) => x.k === 'rules')!.level, r.id === 'HUN' ? 'ok' : RULES[r.id] ? 'part' : 'none'); assert.equal(m.items.find((x) => x.k === 'result')!.level, r.id === 'HUN' ? 'ok' : KNOWN[r.id] ? 'part' : 'none');
   }
   // az első hullámban minden ország legalább alapmodul, kivéve ahol a legutóbbi eredmény nincs forrásolva – ezek név szerint látszanak

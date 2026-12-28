@@ -3,7 +3,8 @@ import { seatPower } from '../institutions/derive.ts';
 import type { Country, CountryId, World } from './types.ts';
 import { addMonths, headDay, nextRegular, nextUpper, snapDay } from '../institutions/rules.ts';
 import { ymd } from '../core/calendar.ts';
-import { record, renewUpper, seatRows, upperBalance, upperRows } from './archive.ts';
+import { record, renewUpper, seatRows, startRow, upperBalance, upperRows } from './archive.ts';
+import { MODULE_IDS } from '../institutions/modules/index.ts';
 import { COUNTRIES, ROW, type CountryRow } from './data.ts';
 import { distKm } from './build.ts';
 import { stepDemography, stepEconomy, autoFiscal, type Environment } from '../economy/model.ts';
@@ -186,6 +187,8 @@ function spill(w: World, c: Country, r: Rng): void {
 /** Napi lépés: a modullal rendelkező országok a szabály szerinti napon választanak alsóházat, felsőházat és államfőt, a játszott országtól függetlenül. */
 export function stepElections(w: World): void {
   let r: Rng | null = null;
+  // az archívum kezdő sorai: az első napon, amíg a kezdő összetétel még érintetlen
+  for (const id of MODULE_IDS) if (w.countries[id] && !w.archive?.[id]) (w.archive ??= {})[id] = [startRow(w.countries[id], w.start)];
   for (const c of Object.values(w.countries)) {
     const R = c.inst.rules; if (!R || c.id === w.focus) continue;
     const head = R.head.by !== 'hereditary' && R.head.by !== 'college' && c.headUntil != null && w.day === headDay(R, c.headUntil), lower = w.day === c.nextElection && c.inst.lower.elected, upper = c.upper?.next === w.day;
