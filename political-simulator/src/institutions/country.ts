@@ -196,8 +196,8 @@ function headRecord(w: World, n: Nation, c: Country, e: NonNullable<Country['hea
 export function collegeElection(w: World, rec: ElectionRecord): boolean {
   const n = w.nation, c = w.countries[n.id], R = c.inst.rules; if (R?.head.by !== 'college' || !n.government || n.president.until - w.day >= 270) return false;
   const r = rngOf(w, 'election'), ids = n.parties.filter((p) => p.active && p.id !== 'EGYEB' && p.id !== 'NEMZ').map((p) => p.id);
-  // a jelölt hatása a pártja képviselőházi szavazataira (ugyanaz a képlet, mint a közvetlen elnökválasztásnál)
-  const pull = Object.fromEntries(ids.map((p) => { const L = actor(n, party(n, p)!.leader); return [p, dexp(((L?.approval ?? 45) - 48) * 0.02 + 0.5 * ((L?.traits.charisma ?? 0.5) - 0.5) + r.n(0, 0.06))]; }));
+  // a jelölt hatása a pártja képviselőházi szavazataira (modell): az elnöki arány legfeljebb néhány százalékponttal tér el a képviselőházitól
+  const pull = Object.fromEntries(ids.map((p) => { const L = actor(n, party(n, p)!.leader); return [p, dexp(clamp(((L?.approval ?? 45) - 48) * 0.006 + 0.12 * ((L?.traits.charisma ?? 0.5) - 0.5) + r.n(0, 0.03), -0.1, 0.1))]; }));
   const ev: Record<string, number> = {}, pop: Record<string, number> = {}; let all = 0;
   for (const x of n.regions) {
     const cs = n.cons.filter((q) => q.region === x.id); if (!cs.length) continue; const v: Record<string, number> = {};
