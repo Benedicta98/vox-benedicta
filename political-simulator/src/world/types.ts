@@ -26,7 +26,29 @@ export interface InstitutionSpec {
   investiture: 'all' | 'present' | 'none'; noConfidence: 'constructive' | 'simple' | 'none';
   amendment: 'twothirds_all' | 'all' | 'fourfifths_all';
   referendumQuorum: number; localTermMonths: number;
+  /** országmodulból (src/institutions/modules) származó, a motort vezérlő szabályok; a levezetett országoknál és régi mentésekben hiányzik */
+  rules?: CountryRules;
 }
+/** Országmodul szabályai gépi alakban: választási naptár, államfőválasztás, kormányalakítás és -buktatás, felsőház, intézménynevek. */
+export interface CountryRules {
+  /** a modul verziója */ v: string;
+  /** naptár: `fixed_date` rögzített naptári nap (USA, Kanada), `fixed_term` kötött megbízatás szűk ablakkal (Németország), `max_term` legfeljebb ennyi, előbb is feloszlatható;
+   *  weekday: a szavazás napja (0 = vasárnap); early: ki írhat ki előrehozott választást; snap: a feloszlatás és a szavazás közti napok [legalább, legfeljebb] */
+  cal: { rule: 'fixed_date' | 'fixed_term' | 'max_term'; weekday: number; pick?: 'tueAfterFirstMon' | 'thirdMon'; month?: number; everyYears?: number; early: 'none' | 'pm' | 'head' | 'deadlock'; snap: [number, number] };
+  /** államfő: közvetlen választás, elektori testület, választógyűlés vagy öröklés; lead: az első forduló ennyi nappal a megbízatás vége előtt; runoff: a második forduló ennyi nappal később;
+   *  fixed: a beiktatás naptári napja [hónap, nap]; rep: a koronát képviselő tisztség; dissolves: a megválasztott államfő feloszlathatja az alsóházat; neutral: hivatalba lépve kilép a pártpolitikából */
+  head: { by: 'direct' | 'college' | 'assembly' | 'hereditary'; body?: string; rule?: string; size?: number; lead: number; runoff: number; weekday: number; maxTerms: number; fixed?: [number, number]; rep?: string; dissolves?: boolean; neutral: boolean };
+  /** kormány: ki nevezi ki a kormányfőt; onDefeat: a megbuktatott kormány után új kormányalakítás jön, vagy a kormányfő választhatja a feloszlatást; cohab: az államfő és a kormánytöbbség különbözhet (társbérlet) */
+  gov: { appoint: string; onDefeat: 'formation' | 'dissolve_or_resign'; cohab?: boolean; /** többség híján a legnagyobb párt egyedül, kisebbségben kormányoz (szokás) */ minority?: boolean; /** a feloszlatás hírszövege */ dissolveText?: string };
+  /** felsőház: megújulás módja, osztályok száma, saját naptár [hónap, hányadik hétnap, évciklus, fázis], jogköre és a mandátumkiosztás torzítása */
+  upper?: { mode: 'with_lower' | 'staggered' | 'own' | 'indirect' | 'delegated' | 'appointed'; classes?: number; own?: [number, number, number, number]; power: 'equal' | 'override' | 'delay' | 'consent'; pow: number; threshold?: number };
+  /** van-e a magyarhoz hasonló, választópolgári kezdeményezésű, kötelező országos népszavazás; megsemmisíthet-e törvényt bíróság */
+  ref: boolean; review: boolean;
+  /** magyar intézménynevek a generált szövegekhez */
+  t: { court: string; currency: string; legislature: string; mp: string };
+}
+/** Egy ország választási archívumának sora (alsóház, felsőház vagy államfő); a játék közben keletkezett sorok szimuláltak. */
+export interface ElectRec { day: number; kind: 'lower' | 'upper' | 'head'; sim: boolean; seats?: [string, number][]; shares?: [string, number][]; gov?: string; leader?: string; note?: string }
 
 /** Évesített arányok tizedes törtként (0.03 = 3%). */
 export interface Economy {
@@ -60,6 +82,10 @@ export interface Country {
   /** politikaváltozók eltolása a kiinduló értékhez képest (fókuszországban a törvények írják) */
   lever: Record<string, number>;
   policyStance: { fiscal: number; reform: number };
+  /** országmodul: a felsőház összetétele pártonként (est: a kezdő összetétel becslés), osztályonkénti bontás a lépcsőzetes megújuláshoz, a következő saját naptárú választás napja */
+  upper?: { seats: Record<string, number>; classes?: Record<string, number>[]; next?: number; est?: boolean };
+  /** az államfő megbízatásának vége, pártja, ciklusainak száma; a folyamatban lévő államfőválasztás állapota (második forduló, beiktatásra váró győztes) */
+  headUntil?: number; headParty?: string; headTerms?: number; headElect?: { day1: number; day2: number; winner: string; party: string; final: number; rounds: number; first: [string, number][]; told?: boolean; votes?: number[] };
 }
 
 export interface Party {
@@ -228,5 +254,7 @@ export interface World {
   commands: { day: number; c: Command }[]; settings: { drift: number; events: number; difficulty: number };
   /** magyar önkormányzatok; régi mentésekben nincs */
   local?: LocalState;
+  /** országonkénti választási archívum (alsóház, felsőház, államfő); régi mentésekben nincs */
+  archive?: Record<CountryId, ElectRec[]>;
 }
 export interface Command { k: string; [x: string]: unknown }
