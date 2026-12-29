@@ -241,6 +241,7 @@ export interface ElectionRecord {
   /** önkormányzati választás települési összesítője (Magyarország) */ local?: LocalSummary;
   simulated: boolean; turnout: number; list: Record<PartyId, number>; seats: Record<PartyId, number>; smc?: Record<PartyId, number>; listSeats?: Record<PartyId, number>;
   fragments?: Record<PartyId, number>; winners?: Record<string, PartyId>; shares?: Record<string, Record<PartyId, number>>; names: Record<PartyId, [string, string]>; source?: string; note?: string; valid: number;
+  /** másodrendű (félidős) választás: az államfő pártjára ható szavazási eltolás és az oka (szimuláció) */ second?: { party: PartyId; shift: number; why: string };
 }
 export interface Poll { day: number; house: string; n: number; shares: Record<PartyId, number>; undecided: number }
 

@@ -27,10 +27,10 @@ const MINOR = new Set(['EGYEB', 'NEMZ']);
 export interface Count { cons: ConstituencyResult[]; list: Record<PartyId, number>; listCons: Record<PartyId, number>[]; turnout: number; valid: number; tally: Tally }
 
 /** A szavazatok „leadása”: a modell arányaihoz körzeti és országos bizonytalanság társul. */
-export function castVotes(w: World, r: Rng, o: { shift?: number; swing?: number; smc?: boolean } = {}): Count {
+export function castVotes(w: World, r: Rng, o: { shift?: number; swing?: number; smc?: boolean; party?: Record<PartyId, number> } = {}): Count {
   const n = w.nation, ps = activeParties(n), extra = n.campaign?.boost, sw = o.swing ?? 0.035;
   const nat = Object.fromEntries(ps.map((p) => [p, r.n(0, sw)])); const boost: Record<string, Record<string, number>> = {};
-  for (const x of n.regions) boost[x.id] = Object.fromEntries(ps.map((p) => [p, (extra?.[x.id]?.[p] ?? 0) + nat[p] + r.n(0, 0.03)]));
+  for (const x of n.regions) boost[x.id] = Object.fromEntries(ps.map((p) => [p, (extra?.[x.id]?.[p] ?? 0) + nat[p] + r.n(0, 0.03) + (o.party?.[p] ?? 0)]));
   const shift = (o.shift ?? 0) + r.n(0, 0.012), L = tally(n, ps, 'list', boost, shift), S = o.smc === false ? null : tally(n, ps, 'smc', boost, shift);
   const cons: ConstituencyResult[] = [], listCons: Record<PartyId, number>[] = [], list: Record<PartyId, number> = Object.fromEntries(ps.map((p) => [p, 0])); let valid = 0, el = 0;
   n.cons.forEach((c, ci) => {
@@ -115,12 +115,26 @@ function controlled(w: World, a: ReturnType<typeof allocateSeats>): boolean {
   const n = w.nation, c = w.countries[n.id], P = n.government?.parties[0]; if (!P || (c.satisfaction < 24 && c.stability < 0.32)) return false; const tot = c.inst.lower.seats, now: Record<string, number> = {}; for (const m of n.mps) if (m.party) now[m.party] = (now[m.party] ?? 0) + 1;
   for (const p of Object.keys(a.seats)) a.seats[p] = p === P ? 0 : now[p] ?? 0; a.seats[P] = tot - Object.values(a.seats).reduce((x, y) => x + y, 0); for (const k in a.winners) a.winners[k] = P; a.note = 'Nem versengő választás: a jelölteket az állampárt hagyja jóvá.'; return true;
 }
+/**
+ * Másodrendű választás: elnöki rendszerben az a törvényhozási választás, amely nem esik egybe az államfő megválasztásával, nem dönt a végrehajtó
+ * hatalomról. Ilyenkor az államfő pártjára kiegyensúlyozó szavazás hat (a választók a törvényhozásban ellensúlyt adnak a hivatalban lévő elnöknek),
+ * amelyet a kormány megítélése erősít vagy gyengít: népszerűtlen elnök pártja sokat veszít, népszerűé keveset vagy semmit. A szabály minden elnöki
+ * rendszerre érvényes; null, ha a választás a végrehajtó hatalomról is dönt (parlamentáris rendszer, egy napon tartott elnökválasztás).
+ * A `shift` a párt szavazói hasznosságának eltolása ezen az egy szavazáson; a támogatottságot magát nem változtatja meg.
+ */
+export function secondOrder(w: World): { party: PartyId; shift: number; why: string } | null {
+  const n = w.nation, g = n.government; if (w.countries[n.id].inst.system !== 'presidential' || !g || n.president.until - w.day < 270) return null;
+  // nagyságrend: 45%-os megítélésnél kb. három százalékpont az országos szavazatarányból (a félidős veszteség dokumentált átlaga), 35%-nál kb. öt és fél
+  const shift = clamp(-0.07 - 0.010 * (50 - n.approval), -0.28, 0.05), a = Math.round(n.approval);
+  return { party: g.parties[0], shift, why: shift < -0.005 ? `félidős szavazás az elnök pártja ellen: a törvényhozásban ellensúlyt kereső és a kormánnyal elégedetlen választók (a kormány megítélése ${a}%)` : `a kormány megítélése kedvező (${a}%), ezért az elnök pártját a félidőben nem sújtotta ellenszavazás` };
+}
 export function parliamentaryElection(w: World): ElectionRecord {
   const n = w.nation, r = rngOf(w, 'election'), c = w.countries[n.id], spec = c.inst, before = Object.fromEntries(n.parties.map((p) => [p.id, seatsOf(n, p.id)])), last = n.elections.filter((e) => e.kind === 'parliament').at(-1);
   reform2011(w);
-  const ct = castVotes(w, r), a = allocateSeats(w, ct, r); if (spec.system === 'oneparty' && !controlled(w, a)) spec.system = 'parliamentary'; const sh = share(a.list), ids = Object.keys(sh).filter((p) => sh[p] > 0.0005 || a.seats[p]);
+  const so = secondOrder(w), ct = castVotes(w, r, so ? { party: { [so.party]: so.shift } } : {}), a = allocateSeats(w, ct, r); if (spec.system === 'oneparty' && !controlled(w, a)) spec.system = 'parliamentary'; const sh = share(a.list), ids = Object.keys(sh).filter((p) => sh[p] > 0.0005 || a.seats[p]);
   if (candidacyVotes(w, ct)) Object.assign(a, allocateSeats(w, ct, r)); // a játékos egyéni jelöltsége a saját körzetében
   const rec: ElectionRecord = { id: uid(n, 'e'), day: w.day, country: n.id, kind: 'parliament', simulated: true, turnout: ct.turnout, list: Object.fromEntries(ids.map((p) => [p, sh[p]])), seats: Object.fromEntries(Object.entries(a.seats).filter((x) => x[1])), smc: a.smc, listSeats: a.listSeats, fragments: a.fragments, winners: a.winners, shares: Object.fromEntries(n.cons.map((q, i) => [q.id, roundShares(ct.cons[i]?.votes ?? ct.listCons[i])])), names: names(n, ids), valid: Object.values(a.list).reduce((x, y) => x + y, 0), note: a.note };
+  if (so) rec.second = { party: so.party, shift: Math.round(so.shift * 1e4) / 1e4, why: so.why }; // a félidős hatás visszakövethető: melyik pártra, mekkora és miért
   for (const e of n.elections.filter((x) => x.kind === 'parliament' && x.simulated).slice(0, -2)) delete e.shares; // a mentés méretének korlátozása
   n.elections.push(rec); closeCampaign(w);
   seatMps(n, r, poolOf(n.id, ROW.get(n.id)?.sub), a.seats, a.winners, ymd(w.day).y);
@@ -137,7 +151,7 @@ export function parliamentaryElection(w: World): ElectionRecord {
   else if (n.president.until - w.day < 270 || !n.government) presidentialGov(w, r, rec);
   else { // félidős választás: az elnök marad, a törvényhozási erőviszony változik
     const g = n.government, s = rec.seats[g.parties[0]] ?? 0; g.caretaker = false; g.coherence = clamp(g.coherence + (s * 2 > n.mps.length ? 0.06 : -0.06), 0.1, 1);
-    news(w, { topic: 'election', w: 0.86, title: s * 2 > n.mps.length ? 'Félidős választás: az elnök pártja többségben' : 'Félidős választás: ellenzéki többség az elnökkel szemben', body: `${actor(n, g.pm)?.name ?? 'Az elnök'} pártja ${s} helyet szerzett a ${n.mps.length} közül. ${s * 2 > n.mps.length ? 'A kormány a saját szavazataival is átviheti a javaslatait.' : 'A következő években minden törvényhez és a költségvetéshez is alku kell.'}`, actors: [g.pm], data: { election: rec.id } });
+    news(w, { topic: 'election', w: 0.86, title: s * 2 > n.mps.length ? 'Félidős választás: az elnök pártja többségben' : 'Félidős választás: ellenzéki többség az elnökkel szemben', body: `${actor(n, g.pm)?.name ?? 'Az elnök'} pártja ${s} helyet szerzett a ${n.mps.length} közül. ${s * 2 > n.mps.length ? 'A kormány a saját szavazataival is átviheti a javaslatait.' : 'A következő években minden törvényhez és a költségvetéshez is alku kell.'}${so ? ` Az eredmény egyik oka: ${so.why}.` : ''}`, actors: [g.pm], data: { election: rec.id } });
   }
   return rec;
 }

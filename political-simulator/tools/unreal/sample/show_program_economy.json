@@ -17,7 +17,7 @@
  "channel": "Meridián",
  "title": "Mérleg",
  "date": "2031-02-09",
- "duration": 132,
+ "duration": 134,
  "set": "interview",
  "parties": [
   {
@@ -99,7 +99,7 @@
    "cards": [
     {
      "label": "Most",
-     "value": "1,2%",
+     "value": "0,7%",
      "note": ""
     },
     {
@@ -151,18 +151,18 @@
      1.65,
      0.696,
      0.709,
-     1.13,
-     0.868,
-     0.876,
-     0.887,
-     0.255,
-     1.297,
-     2.094,
-     2.174,
-     2.227,
-     2.891,
-     1.021,
-     1.241
+     1.171,
+     0.938,
+     1.03,
+     1.102,
+     0.498,
+     1.456,
+     2.256,
+     2.328,
+     2.342,
+     2.718,
+     1.653,
+     0.733
     ],
     "from": "2027-01-01"
    },
@@ -172,10 +172,10 @@
   },
   {
    "t": 15.33,
-   "dur": 11.46,
+   "dur": 11.87,
    "speaker": 1,
-   "text": "A gazdaság éves növekedése 1,2%. Egy éve 0,7% volt, vagyis a lendület erősödött. A gazdaság a lehetőségei alatt teljesít, vannak kihasználatlan kapacitások.",
-   "say": "A gazdaság éves növekedése egy egész kettő tized százalék. Egy éve nulla egész hét tized százalék volt, vagyis a lendület erősödött. A gazdaság a lehetőségei alatt teljesít, vannak kihasználatlan kapacitások.",
+   "text": "A gazdaság éves növekedése 0,7%. Ez lényegében megegyezik azzal, amit egy éve mértünk. A gazdaság a lehetőségei alatt teljesít, vannak kihasználatlan kapacitások.",
+   "say": "A gazdaság éves növekedése nulla egész hét tized százalék. Ez lényegében megegyezik azzal, amit egy éve mértünk. A gazdaság a lehetőségei alatt teljesít, vannak kihasználatlan kapacitások.",
    "lowerName": "Vadász Erika",
    "lowerRole": "gazdasági elemző",
    "screen": "line",
@@ -184,7 +184,7 @@
    "cards": [
     {
      "label": "Most",
-     "value": "1,2%",
+     "value": "0,7%",
      "note": ""
     },
     {
@@ -236,18 +236,18 @@
      1.65,
      0.696,
      0.709,
-     1.13,
-     0.868,
-     0.876,
-     0.887,
-     0.255,
-     1.297,
-     2.094,
-     2.174,
-     2.227,
-     2.891,
-     1.021,
-     1.241
+     1.171,
+     0.938,
+     1.03,
+     1.102,
+     0.498,
+     1.456,
+     2.256,
+     2.328,
+     2.342,
+     2.718,
+     1.653,
+     0.733
     ],
     "from": "2027-01-01"
    },
@@ -256,7 +256,7 @@
    "place": "studio"
   },
   {
-   "t": 26.79,
+   "t": 27.2,
    "dur": 2.56,
    "speaker": 0,
    "text": "Mit érzünk ebből a boltban?",
@@ -269,7 +269,7 @@
    "cards": [
     {
      "label": "Most",
-     "value": "2,6%",
+     "value": "3,2%",
      "note": ""
     },
     {
@@ -321,18 +321,18 @@
      3.799,
      3.725,
      3.752,
-     3.657,
-     3.602,
-     3.393,
-     3.011,
-     2.916,
-     2.798,
-     2.7,
-     2.758,
-     2.398,
-     2.291,
-     2.565,
-     2.644
+     3.658,
+     3.604,
+     3.397,
+     3.018,
+     2.926,
+     2.809,
+     2.712,
+     2.838,
+     2.533,
+     2.461,
+     2.77,
+     3.187
     ],
     "from": "2027-01-01"
    },
@@ -341,11 +341,11 @@
    "place": "studio"
   },
   {
-   "t": 29.35,
-   "dur": 12.77,
+   "t": 29.76,
+   "dur": 11.73,
    "speaker": 1,
-   "text": "Az infláció 2,6%, a jegybank célja 3,0%. Az áremelkedés a cél közelében van. Az alapkamat 4,31%, egy éve 5,78% volt. A reálkamat pozitív, a hitel drága, a megtakarítás megéri.",
-   "say": "Az infláció kettő egész hat tized százalék, a jegybank célja három egész nulla tized százalék. Az áremelkedés a cél közelében van. Az alapkamat négy egész harmincegy század százalék, egy éve öt egész hetvennyolc század százalék volt. A reálkamat pozitív, a hitel drága, a megtakarítás megéri.",
+   "text": "Az infláció 3,2%, a jegybank célja 3,0%. Az áremelkedés a cél közelében van. Az alapkamat 4,55%, egy éve 5,78% volt. A kamat nagyjából az infláció szintjén áll.",
+   "say": "Az infláció három egész kettő tized százalék, a jegybank célja három egész nulla tized százalék. Az áremelkedés a cél közelében van. Az alapkamat négy egész ötvenöt század százalék, egy éve öt egész hetvennyolc század százalék volt. A kamat nagyjából az infláció szintjén áll.",
    "lowerName": "Vadász Erika",
    "lowerRole": "gazdasági elemző",
    "screen": "line",
@@ -354,7 +354,7 @@
    "cards": [
     {
      "label": "Most",
-     "value": "2,6%",
+     "value": "3,2%",
      "note": ""
     },
     {
@@ -406,18 +406,18 @@
      3.799,
      3.725,
      3.752,
-     3.657,
-     3.602,
-     3.393,
-     3.011,
-     2.916,
-     2.798,
-     2.7,
-     2.758,
-     2.398,
-     2.291,
-     2.565,
-     2.644
+     3.658,
+     3.604,
+     3.397,
+     3.018,
+     2.926,
+     2.809,
+     2.712,
+     2.838,
+     2.533,
+     2.461,
+     2.77,
+     3.187
     ],
     "from": "2027-01-01"
    },
@@ -426,7 +426,7 @@
    "place": "studio"
   },
   {
-   "t": 42.12,
+   "t": 41.49,
    "dur": 2.98,
    "speaker": 0,
    "text": "Van-e munka, és mit ér a fizetés?",
@@ -439,7 +439,7 @@
    "cards": [
     {
      "label": "Most",
-     "value": "5,0%",
+     "value": "4,8%",
      "note": ""
     },
     {
@@ -491,18 +491,18 @@
      4.978,
      5.002,
      5.025,
-     5.034,
-     5.052,
-     5.068,
-     5.086,
-     5.124,
-     5.127,
-     5.101,
-     5.071,
-     5.04,
-     4.985,
-     4.993,
-     5.001
+     5.006,
+     5,
+     4.987,
+     4.976,
+     4.99,
+     4.976,
+     4.936,
+     4.894,
+     4.852,
+     4.799,
+     4.782,
+     4.797
     ],
     "from": "2027-01-01"
    },
@@ -511,11 +511,11 @@
    "place": "studio"
   },
   {
-   "t": 45.1,
-   "dur": 8.49,
+   "t": 44.47,
+   "dur": 11.46,
    "speaker": 1,
-   "text": "A munkanélküliség 5,0%. Ez a gazdaság szerkezetének megfelelő szint. A reálbér egy év alatt 1,2 százalékkal nőtt.",
-   "say": "A munkanélküliség öt egész nulla tized százalék. Ez a gazdaság szerkezetének megfelelő szint. A reálbér egy év alatt egy egész kettő tized százalékkal nőtt.",
+   "text": "A munkanélküliség 4,8%, egy év alatt 0,2 százalékponttal csökkent. Ez a gazdaság szerkezetének megfelelő szint. A reálbér egy év alatt 1,3 százalékkal nőtt.",
+   "say": "A munkanélküliség négy egész nyolc tized százalék, egy év alatt nulla egész kettő tized százalékponttal csökkent. Ez a gazdaság szerkezetének megfelelő szint. A reálbér egy év alatt egy egész három tized százalékkal nőtt.",
    "lowerName": "Vadász Erika",
    "lowerRole": "gazdasági elemző",
    "screen": "line",
@@ -524,7 +524,7 @@
    "cards": [
     {
      "label": "Most",
-     "value": "105,2",
+     "value": "105,3",
      "note": "index"
     },
     {
@@ -576,18 +576,18 @@
      103.6903,
      103.7778,
      103.8618,
-     103.9517,
-     104.0396,
-     104.1216,
-     104.2132,
-     104.2988,
-     104.3945,
-     104.5052,
-     104.6244,
-     104.7475,
-     104.8824,
-     105.0004,
-     105.1508
+     103.9579,
+     104.053,
+     104.1583,
+     104.2734,
+     104.3803,
+     104.4981,
+     104.6261,
+     104.7488,
+     104.8764,
+     105.0133,
+     105.1438,
+     105.2578
     ],
     "from": "2027-01-01"
    },
@@ -596,7 +596,7 @@
    "place": "studio"
   },
   {
-   "t": 53.59,
+   "t": 55.93,
    "dur": 2.49,
    "speaker": 0,
    "text": "Hogyan áll az államkassza?",
@@ -609,17 +609,17 @@
    "cards": [
     {
      "label": "Nyugdíjak",
-     "value": "7,4%",
+     "value": "7,5%",
      "note": "a GDP arányában"
     },
     {
      "label": "Egészségügy",
-     "value": "5,2%",
+     "value": "5,3%",
      "note": "a GDP arányában"
     },
     {
      "label": "Köznevelés",
-     "value": "3,6%",
+     "value": "3,7%",
      "note": "a GDP arányában"
     }
    ],
@@ -629,11 +629,11 @@
    "place": "studio"
   },
   {
-   "t": 56.08,
+   "t": 58.42,
    "dur": 19.94,
    "speaker": 1,
-   "text": "Az államháztartás hiánya a GDP 3,7%-a, az államadósság 80%. A hiány a szokásos sávban van. A kamatkiadás a GDP 4,5%-át viszi el, ez már az oktatásra vagy az egészségügyre szánt összegekkel vetekszik. A 2031. évi költségvetést a parlament elfogadta, a legnagyobb tétel: nyugdíjak.",
-   "say": "Az államháztartás hiánya a gédépé három egész hét tized százaléka, az államadósság nyolcvan százalék. A hiány a szokásos sávban van. A kamatkiadás a gédépé négy egész öt tized százalékát viszi el, ez már az oktatásra vagy az egészségügyre szánt összegekkel vetekszik. A kétezer-harmincegy évi költségvetést a parlament elfogadta, a legnagyobb tétel: nyugdíjak.",
+   "text": "Az államháztartás hiánya a GDP 3,2%-a, az államadósság 80%. A hiány a szokásos sávban van. A kamatkiadás a GDP 4,5%-át viszi el, ez már az oktatásra vagy az egészségügyre szánt összegekkel vetekszik. A 2031. évi költségvetést a parlament elfogadta, a legnagyobb tétel: nyugdíjak.",
+   "say": "Az államháztartás hiánya a gédépé három egész kettő tized százaléka, az államadósság nyolcvan százalék. A hiány a szokásos sávban van. A kamatkiadás a gédépé négy egész öt tized százalékát viszi el, ez már az oktatásra vagy az egészségügyre szánt összegekkel vetekszik. A kétezer-harmincegy évi költségvetést a parlament elfogadta, a legnagyobb tétel: nyugdíjak.",
    "lowerName": "Vadász Erika",
    "lowerRole": "gazdasági elemző",
    "screen": "line",
@@ -642,7 +642,7 @@
    "cards": [
     {
      "label": "Most",
-     "value": "80,3%",
+     "value": "80,0%",
      "note": ""
     },
     {
@@ -694,18 +694,18 @@
      79.031,
      79.412,
      79.425,
-     79.294,
-     79.45,
-     79.53,
-     79.636,
-     80.037,
-     79.773,
-     79.561,
-     79.6,
+     79.25,
+     79.363,
+     79.371,
+     79.409,
+     79.752,
+     79.474,
+     79.218,
+     79.227,
+     79.277,
+     79.212,
      79.664,
-     79.523,
-     80.291,
-     80.254
+     80.01
     ],
     "from": "2027-01-01"
    },
@@ -714,7 +714,7 @@
    "place": "studio"
   },
   {
-   "t": 76.02,
+   "t": 78.36,
    "dur": 3.67,
    "speaker": 0,
    "text": "És mit lát mindebből egy átlagos háztartás?",
@@ -731,11 +731,11 @@
    "place": "studio"
   },
   {
-   "t": 79.69,
+   "t": 82.03,
    "dur": 12.98,
    "speaker": 1,
-   "text": "A reálbér egy év alatt 1,2%-kal nőtt; a megélhetés könnyebb lett: a bérek gyorsabban nőttek a kiadásoknál; a lakhatás megfizethetősége mindössze 38 pont a százból, és nem mozdul.",
-   "say": "A reálbér egy év alatt egy egész kettő tized százalékkal nőtt; a megélhetés könnyebb lett: a bérek gyorsabban nőttek a kiadásoknál; a lakhatás megfizethetősége mindössze harmincnyolc pont a százból, és nem mozdul.",
+   "text": "A reálbér egy év alatt 1,3%-kal nőtt; a megélhetés könnyebb lett: a bérek gyorsabban nőttek a kiadásoknál; a lakhatás megfizethetősége mindössze 38 pont a százból, és nem mozdul.",
+   "say": "A reálbér egy év alatt egy egész három tized százalékkal nőtt; a megélhetés könnyebb lett: a bérek gyorsabban nőttek a kiadásoknál; a lakhatás megfizethetősége mindössze harmincnyolc pont a százból, és nem mozdul.",
    "lowerName": "Vadász Erika",
    "lowerRole": "gazdasági elemző",
    "screen": "line",
@@ -744,7 +744,7 @@
    "cards": [
     {
      "label": "Most",
-     "value": "105,2",
+     "value": "105,3",
      "note": "index"
     },
     {
@@ -796,18 +796,18 @@
      103.6903,
      103.7778,
      103.8618,
-     103.9517,
-     104.0396,
-     104.1216,
-     104.2132,
-     104.2988,
-     104.3945,
-     104.5052,
-     104.6244,
-     104.7475,
-     104.8824,
-     105.0004,
-     105.1508
+     103.9579,
+     104.053,
+     104.1583,
+     104.2734,
+     104.3803,
+     104.4981,
+     104.6261,
+     104.7488,
+     104.8764,
+     105.0133,
+     105.1438,
+     105.2578
     ],
     "from": "2027-01-01"
    },
@@ -816,7 +816,7 @@
    "place": "studio"
   },
   {
-   "t": 92.67,
+   "t": 95.01,
    "dur": 3.32,
    "speaker": 0,
    "text": "Hogyan állunk a partnereinkhez képest?",
@@ -829,27 +829,27 @@
    "cards": [
     {
      "label": "Magyarország",
-     "value": "1,2%",
+     "value": "0,7%",
      "note": ""
     },
     {
      "label": "Németország",
-     "value": "2,1%",
+     "value": "2,0%",
      "note": ""
     },
     {
      "label": "Olaszország",
-     "value": "3,2%",
+     "value": "3,1%",
      "note": ""
     },
     {
      "label": "Románia",
-     "value": "1,8%",
+     "value": "1,6%",
      "note": ""
     },
     {
      "label": "Egyesült Államok",
-     "value": "1,6%",
+     "value": "1,5%",
      "note": ""
     }
    ],
@@ -862,31 +862,31 @@
      {
       "label": "Magyarország",
       "color": "#e0b34a",
-      "value": 1.24,
+      "value": 0.73,
       "delta": null
      },
      {
       "label": "Németország",
       "color": "#7f8a99",
-      "value": 2.13,
+      "value": 2.02,
       "delta": null
      },
      {
       "label": "Olaszország",
       "color": "#7f8a99",
-      "value": 3.15,
+      "value": 3.05,
       "delta": null
      },
      {
       "label": "Románia",
       "color": "#7f8a99",
-      "value": 1.76,
+      "value": 1.64,
       "delta": null
      },
      {
       "label": "Egyesült Államok",
       "color": "#7f8a99",
-      "value": 1.59,
+      "value": 1.51,
       "delta": null
      }
     ]
@@ -896,11 +896,11 @@
    "place": "studio"
   },
   {
-   "t": 95.99,
+   "t": 98.33,
    "dur": 19.11,
    "speaker": 1,
-   "text": "A legfontosabb kereskedelmi partnerek átlagos növekedése 2,2%, a hazai 1,2%. A hazai gazdaság lemarad a partnerek mögött. A legnagyobb partner, Németország gazdasága 2,1 százalékkal nő. Az export a GDP 68%-a, ezért a külső kereslet közvetlenül hat a hazai termelésre.",
-   "say": "A legfontosabb kereskedelmi partnerek átlagos növekedése kettő egész kettő tized százalék, a hazai egy egész kettő tized százalék. A hazai gazdaság lemarad a partnerek mögött. A legnagyobb partner, Németország gazdasága kettő egész egy tized százalékkal nő. Az export a gédépé hatvannyolc százaléka, ezért a külső kereslet közvetlenül hat a hazai termelésre.",
+   "text": "A legfontosabb kereskedelmi partnerek átlagos növekedése 2,1%, a hazai 0,7%. A hazai gazdaság lemarad a partnerek mögött. A legnagyobb partner, Németország gazdasága 2,0 százalékkal nő. Az export a GDP 68%-a, ezért a külső kereslet közvetlenül hat a hazai termelésre.",
+   "say": "A legfontosabb kereskedelmi partnerek átlagos növekedése kettő egész egy tized százalék, a hazai nulla egész hét tized százalék. A hazai gazdaság lemarad a partnerek mögött. A legnagyobb partner, Németország gazdasága kettő egész nulla tized százalékkal nő. Az export a gédépé hatvannyolc százaléka, ezért a külső kereslet közvetlenül hat a hazai termelésre.",
    "lowerName": "Vadász Erika",
    "lowerRole": "gazdasági elemző",
    "screen": "bars",
@@ -909,27 +909,27 @@
    "cards": [
     {
      "label": "Magyarország",
-     "value": "1,2%",
+     "value": "0,7%",
      "note": ""
     },
     {
      "label": "Németország",
-     "value": "2,1%",
+     "value": "2,0%",
      "note": ""
     },
     {
      "label": "Olaszország",
-     "value": "3,2%",
+     "value": "3,1%",
      "note": ""
     },
     {
      "label": "Románia",
-     "value": "1,8%",
+     "value": "1,6%",
      "note": ""
     },
     {
      "label": "Egyesült Államok",
-     "value": "1,6%",
+     "value": "1,5%",
      "note": ""
     }
    ],
@@ -942,31 +942,31 @@
      {
       "label": "Magyarország",
       "color": "#e0b34a",
-      "value": 1.24,
+      "value": 0.73,
       "delta": null
      },
      {
       "label": "Németország",
       "color": "#7f8a99",
-      "value": 2.13,
+      "value": 2.02,
       "delta": null
      },
      {
       "label": "Olaszország",
       "color": "#7f8a99",
-      "value": 3.15,
+      "value": 3.05,
       "delta": null
      },
      {
       "label": "Románia",
       "color": "#7f8a99",
-      "value": 1.76,
+      "value": 1.64,
       "delta": null
      },
      {
       "label": "Egyesült Államok",
       "color": "#7f8a99",
-      "value": 1.59,
+      "value": 1.51,
       "delta": null
      }
     ]
@@ -976,7 +976,7 @@
    "place": "studio"
   },
   {
-   "t": 115.1,
+   "t": 117.44,
    "dur": 3.39,
    "speaker": 0,
    "text": "Mire figyeljünk a következő hónapokban?",
@@ -993,11 +993,11 @@
    "place": "studio"
   },
   {
-   "t": 118.49,
-   "dur": 7.04,
+   "t": 120.83,
+   "dur": 7.25,
    "speaker": 1,
-   "text": "A mutatók most nem jeleznek komoly feszültséget. A kérdés az, mennyire tartós ez a nyugalom.",
-   "say": "A mutatók most nem jeleznek komoly feszültséget. A kérdés az, mennyire tartós ez a nyugalom.",
+   "text": "A legfőbb kockázat: a drága energia. Ezek közül bármelyik gyorsan átírhatja a mostani számokat.",
+   "say": "A legfőbb kockázat: a drága energia. Ezek közül bármelyik gyorsan átírhatja a mostani számokat.",
    "lowerName": "Vadász Erika",
    "lowerRole": "gazdasági elemző",
    "screen": "cards",
@@ -1006,22 +1006,22 @@
    "cards": [
     {
      "label": "Növekedés",
-     "value": "1,2%",
+     "value": "0,7%",
      "note": "éves"
     },
     {
      "label": "Infláció",
-     "value": "2,6%",
+     "value": "3,2%",
      "note": "cél: 3,0%"
     },
     {
      "label": "Munkanélküliség",
-     "value": "5,0%",
+     "value": "4,8%",
      "note": ""
     },
     {
      "label": "Hiány",
-     "value": "3,7%",
+     "value": "3,2%",
      "note": "a GDP arányában"
     },
     {
@@ -1036,7 +1036,7 @@
    "place": "studio"
   },
   {
-   "t": 125.53,
+   "t": 128.08,
    "dur": 3.87,
    "speaker": 0,
    "text": "Ennyi volt a mai Mérleg. Köszönöm a figyelmet!",
@@ -1054,15 +1054,12 @@
   }
  ],
  "ticker": [
-  "Menesztették: Tarr Zoltán",
-  "Ónos eső Heves vármegyében",
-  "Megkezdődött a helyreállítás Heves vármegyében",
-  "Elfogadták: Önkormányzati forráselvonás",
+  "Átlépte a GDP 80%-át az államadósság",
   "Gazdasági ellenlépések: Japán és Tajvan",
-  "Benyújtották: Szűkebb vendégmunkás-keret",
-  "Megszavazta az Országgyűlés: Társaságiadó-emelés",
-  "Pósfai Gábor döntése: teljes mozgósítás és azonnali kártérítés – Ónos eső Heves vármegyében",
-  "Leszavazták az ellenzéki javaslatot: Bérlakásprogram",
-  "Infláció 2,6% · alapkamat 4,31% · munkanélküliség 5,0%"
+  "Új törvényjavaslat a Tisza részéről: Önkormányzati forráselvonás",
+  "Új törvényjavaslat a Fidesz–KDNP részéről: Háziorvosi program",
+  "Hatályba lépett: Kutatási források elvonása",
+  "Elfogadták: Kutatási források elvonása",
+  "Infláció 3,2% · alapkamat 4,55% · munkanélküliség 4,8%"
  ]
 }
