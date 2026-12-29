@@ -23,7 +23,7 @@ import { WORLD, person } from '../people/db.ts';
 import { news, rngOf } from '../game/context.ts';
 import { D, ND, extreme, label } from './dims.ts';
 import { bornLight, makeIdeo, snapIdeo } from './seed.ts';
-import { addI, centreOf, evI, flushI } from './regime.ts';
+import { addI, centreOf, crisisOf, evI, flushI } from './regime.ts';
 
 /** a kitalált szereplők hét jellemzője (0…1), ebben a sorrendben */
 export const TRAITS = ['ambition', 'loyalty', 'charisma', 'competence', 'integrity', 'negotiation', 'leadership'] as const;
@@ -47,6 +47,8 @@ const along = (a: number[], v: number[], from: number[]): number => { let s = 0,
 const lump = (p: LightParty): boolean => p.id === 'EGYEB' || p.id === 'NEMZ' || /^(Other|Independent|Egyéb)/i.test(p.name);
 /** helykitöltő tömb ott, ahol a pártrendszerről nincs adat: nem valódi párt, ezért nincs elnöke és áramlata */
 const placeholder = (p: LightParty): boolean => !p.documented && /^(Kormányzó erők|Egyéb erők)/.test(p.name);
+/** a párt változásnaplójának hossza: a jelentősebb pártoké hosszabb (az állapot mérete miatt) */
+export const logCap = (p: LightParty): number => (p.support >= 0.1 ? 8 : 5);
 /** a pártnak lehetnek szereplői */
 export const eligible = (p: LightParty): boolean => !lump(p) && !placeholder(p);
 const sysPres = (c: Country): boolean => c.inst.system === 'presidential' || c.inst.rules?.head.by === 'college';
@@ -105,6 +107,14 @@ const figsOf = (E: Elite, pid: string): Pol[] => { const l: Pol[] = []; for (con
 const wantFigs = (s: number): number => (s < 0.08 ? 2 : s < 0.2 ? 3 : s < 0.35 ? 4 : 5);
 const shares = (fac: LightFaction[]): void => { const s = fac.reduce((a, f) => a + f.share, 0) || 1; for (const f of fac) f.share = r3(f.share / s); };
 const cohOf = (fac: LightFaction[]): number => r3(fac.reduce((a, f) => a + f.share * f.loyalty, 0));
+/**
+ * A párt szereplőkhöz tartozó mezői egyszerre, mindig ugyanabban a sorrendben jönnek létre, és később sem törlődnek: így a pártobjektumok alakja egységes marad,
+ * és a pártokon futó ciklusok (választói modell, sodródás) nem lassulnak le. (Mérve: a szórványosan, eltérő sorrendben hozzáadott mezők a teljes futást 10–15%-kal lassították.)
+ */
+function initParty(p: LightParty): void {
+  if (p.lm !== undefined) return;
+  p.leader ??= ''; p.fac ??= []; p.coh ??= 0.7; p.pk ??= r4(p.support); p.lb ??= 0; p.la ??= 0; p.lc ??= 0; p.fd ??= 0; p.sd ??= 0; p.lm ??= 0;
+}
 /** új vezető politikus a pártban (utánpótlás): az adott áramlat irányában */
 function rise(w: World, c: Country, p: LightParty, r: Rng, lean?: number[], taken?: Set<string>): Pol {
   const E = c.elite!, a = mkPol(E, c, r, { party: p.id, role: 'F', day: w.day, taken }); profile(a, p.ideo!.v, r, lean, 1); a.fame = figFame(p, a, r); E.s.rise = (E.s.rise ?? 0) + 1; return a;
@@ -112,7 +122,7 @@ function rise(w: World, c: Country, p: LightParty, r: Rng, lean?: number[], take
 
 /** Egy párt szereplői: elnök, vezető politikusok és 1–3 áramlat (az élükön kitalált szereplők). A párt mérete adja a számukat. */
 function seedParty(w: World, c: Country, E: Elite, p: LightParty, r: Rng, o: { k: number; leader?: Pol; taken?: Set<string>; figs?: number; old?: boolean }): void {
-  const x = p.ideo!, v = x.v, s = p.support, nf = s < 0.06 ? 1 : s < 0.22 ? 2 : 3;
+  initParty(p); const x = p.ideo!, v = x.v, s = p.support, nf = s < 0.06 ? 1 : s < 0.22 ? 2 : 3;
   const L = o.leader ?? mkPol(E, c, r, { party: p.id, role: 'L', day: o.old ? w.day - 30 * r.int(3, 90) : w.day, now: w.day, lead: true, taken: o.taken });
   L.party = p.id; L.role = 'L'; if (!L.pos) profile(L, v, r, undefined, o.k); L.fame = r2(clamp(0.35 + 0.9 * s + 0.2 * (L.t![T.cha] - 0.5), 0.2, 0.95)); p.leader = L.id;
   const fac: LightFaction[] = [{ name: 'derékhad', share: r.range(0.5, 0.66), loyalty: r3(r.range(0.68, 0.85)), head: '', lean: [0, 0, 0, 0] }];
@@ -153,7 +163,7 @@ function ensureLeader(w: World, c: Country, p: LightParty, r: Rng): Pol {
   v[D.amb] = clamp(0.45 + 0.3 * a.t![T.amb], 0.2, 0.95); x.v0 = [...v]; x.hist = [snapIdeo(w.day, v)]; x.lab = label(v); delete x.an;
   seedParty(w, c, E, p, r, { k: 1, leader: a, figs: 2 });
   const why = [`elégedettség: ${Math.round(c.satisfaction)}/100`, `az alapító (${fict(a)}) saját irányvonala: ${x.lab}`];
-  evI(x, { d: w.day, k: 'founded', t: `Alapító: ${fict(a)}`, why }, 8); logE(w, c, 'founded', `Új párt: ${p.name} – alapítója ${fict(a)}`, why, p.id, [a.id]);
+  evI(x, { d: w.day, k: 'founded', t: `Alapító: ${fict(a)}`, why }, logCap(p)); logE(w, c, 'founded', `Új párt: ${p.name} – alapítója ${fict(a)}`, why, p.id, [a.id]);
   return a;
 }
 
@@ -246,10 +256,10 @@ function retire(w: World, c: Country, a: Pol, why: string[], centre: number[], r
 }
 
 const wf0 = (fac: LightFaction[], a: Pol): string => { const f = fac.find((q) => q.head === a.id); return f ? `${f.name}, súlya ${p100(f.share)}%` : ''; };
-export interface Ctx { why: string[]; /** a hivatalban lévő elnök nem indul */ resign: boolean; centre: number[]; /** a legtöbbet nyerő versenytárs profilja: oda távoztak a szavazók */ rival?: number[]; /** a vereség súlya 0…1 */ sev?: number; out?: Pol }
+export interface Ctx { why: string[]; /** a hivatalban lévő elnök nem indul */ resign: boolean; centre: number[]; /** a legtöbbet nyerő versenytárs profilja: oda távoztak a szavazók */ rival?: number[]; /** a vereség súlya 0…1 */ sev?: number; /** felhatalmazás az irányváltásra 0…1: mekkora vereség vagy visszaesés után választ a párt */ mand?: number; out?: Pol }
 /**
  * Elnökválasztás egy pártban. A jelöltek a párt legambiciózusabb vezető politikusai (és a hivatalban lévő elnök, ha nem mondott le). A párt testülete dönt:
- * a tagság súlypontjához (az áramlatok súlyával számolt középhez) való közelség és a választhatóság (közelség ahhoz, ahová a párt szavazói távoztak, ennek híján a választói középhez)
+ * a tagság súlypontjához (az áramlatok súlyával számolt, a párt saját irányában kissé kijjebb eső középhez) való közelség és a választhatóság (közelség ahhoz, ahová a párt szavazói távoztak, ennek híján a választói középhez)
  * között a párt gyakorlatiassága és kormányzati ambíciója súlyoz; ehhez jön a karizma, a vezetői képesség, az ismertség és a saját áramlat súlya. Rögzített irány nincs:
  * hogy a párt mérséklődik vagy élesebb hangra vált, az a győztes saját álláspontjából és stílusából következik. Visszatérési érték: az irány, ha új elnök lett; különben null.
  */
@@ -257,11 +267,14 @@ export function contest(w: World, c: Country, p: LightParty, r: Rng, o: Ctx): 'm
   const E = c.elite!, x = p.ideo!, v = x.v, fac = p.fac ?? [], cur = p.leader ? E.p[p.leader] : undefined, old = cur && cur.role === 'L' && cur.party === p.id ? cur : o.out;
   let figs = figsOf(E, p.id); if (!figs.length) figs = [rise(w, c, p, r)];
   const cand = figs.sort((a, b) => b.t![T.amb] * (0.5 + b.fame) - a.t![T.amb] * (0.5 + a.fame) || (a.id < b.id ? -1 : 1)).slice(0, 3); if (old && !o.resign && old.role === 'L') cand.push(old);
-  const mem = AX.map((j) => v[j] + fac.reduce((s, f) => s + f.share * (f.lean?.[j] ?? 0), 0)), tgt = o.rival ? AX.map((j) => v[j] + 0.5 * (o.rival![j] - v[j])) : o.centre;
+  // a tagság súlypontja: az áramlatok súlyával számolt közép, a párt saját irányában valamivel kijjebb (a tagság elvhűbb a párt nyilvános vonalánál – annál inkább, minél kevésbé gyakorlatias és minél radikálisabb a párt);
+  // a tagság a párt hangjánál élesebbet vár, ha mély az elégedetlenség, szelídebbet, ha nyugodt az ország
+  const K = crisisOf(c), act = 0.02 + 0.07 * (1 - v[D.prag]) + 0.05 * v[D.rad]; let on = 0; for (const j of AX) on += (v[j] - o.centre[j]) ** 2; on = Math.sqrt(on) + 0.05;
+  const mem = AX.map((j) => v[j] + fac.reduce((s, f) => s + f.share * (f.lean?.[j] ?? 0), 0) + act * (v[j] - o.centre[j]) / on), mRad = v[D.rad] + 0.4 * act + 0.12 * (K - 0.3), tgt = o.rival ? AX.map((j) => v[j] + 0.5 * (o.rival![j] - v[j])) : o.centre;
   let mr = 0, ms = 0; for (const q of c.parties) if (q.ideo) { mr += q.support * q.ideo.v[D.rad]; ms += q.support; }
   const tRad = o.rival ? v[D.rad] + 0.5 * (o.rival[D.rad] - v[D.rad]) : ms ? mr / ms : v[D.rad], wM = 0.35 + 1.1 * (1 - v[D.prag]), wE = 0.25 + 0.8 * v[D.prag] + 0.5 * v[D.amb] * (p.inGov ? 0.6 : 1);
   const sc = cand.map((a) => { const f = fac.find((q) => q.head === a.id), inc = a === old;
-    const m = -4 * wM * d4(a.pos!, mem), e = -4 * wE * (d4(a.pos!, tgt) + 0.5 * Math.abs(a.st![0] - tRad)), per = 0.5 * a.t![T.cha] + 0.4 * a.t![T.lead] + 0.2 * a.fame, back = inc ? 0.4 * (fac[0]?.share ?? 0.5) + 0.3 * (standing(a, w.day) - 0.5) - 0.35 * (o.sev ?? 0.3) : f ? 0.6 * f.share : 0;
+    const m = -4 * wM * (d4(a.pos!, mem) + 0.5 * Math.abs(a.st![0] - mRad)), e = -4 * wE * (d4(a.pos!, tgt) + 0.5 * Math.abs(a.st![0] - tRad)), per = 0.5 * a.t![T.cha] + 0.4 * a.t![T.lead] + 0.2 * a.fame, back = inc ? 0.4 * (fac[0]?.share ?? 0.5) + 0.3 * (standing(a, w.day) - 0.5) - 0.35 * (o.sev ?? 0.3) : f ? 0.6 * f.share : 0;
     return { a, m, e, per, back, s: m + e + per + back + r.n(0, 0.07) }; }).sort((a, b) => b.s - a.s);
   const win = sc[0].a, second = sc[1]; p.lc = w.day; E.s.contest = (E.s.contest ?? 0) + 1;
   if (win === old) { // a kihívott elnök megvédte a tisztségét
@@ -271,7 +284,9 @@ export function contest(w: World, c: Country, p: LightParty, r: Rng, o: Ctx): 'm
   }
   if (old && old.role === 'L') { car(old, w.day, 'l'); tenure(E, old, w.day); old.role = 'F'; old.since = w.day; if (!o.resign) old.gr = w.day; }
   if (second && second.a !== old) { second.a.gr = w.day; car(second.a, w.day, 'C'); }
-  win.role = 'L'; win.since = w.day; win.el = [0, 0]; delete win.gr; car(win, w.day, 'L'); win.fame = r2(clamp(win.fame + 0.2, 0, 0.95)); p.leader = win.id;
+  win.role = 'L'; win.since = w.day; win.el = [0, 0]; if (win.gr) win.gr = 0; car(win, w.day, 'L'); win.fame = r2(clamp(win.fame + 0.2, 0, 0.95)); p.leader = win.id;
+  // vereség vagy tartós visszaesés után az új elnök felhatalmazást kap az irányváltásra: a megbízatása első két évében erősebben húzza a pártot (stepElite)
+  if (o.mand && o.mand > 0.05) p.lm = r2(o.mand); else if (p.lm) p.lm = 0; // (a pártok mezőit nem töröljük: a törlés lassú elérésűvé tenné az objektumot)
   // a stílus alapvonala az új elnökével együtt mozdul; a korábbi irányváltás lendülete megszűnik
   const an = (x.an ??= [x.v0[D.rad], x.v0[D.pop]]); an[0] = clamp(an[0] + 0.6 * (win.st![0] - v[D.rad]), 0.05, 0.95); an[1] = clamp(an[1] + 0.6 * (win.st![1] - v[D.pop]), 0.05, 0.95); if (x.mo) { delete x.mo; delete x.mt; }
   // az áramlatok: a győztesé megerősödik, a tőle távol állók hűsége csökken
@@ -281,9 +296,9 @@ export function contest(w: World, c: Country, p: LightParty, r: Rng, o: Ctx): 'm
   const turn = win.st![0] - v[D.rad] + along(win.pos!, v, o.centre), kind = turn > 0.035 ? 'rad' : turn < -0.035 ? 'mod' : 'same';
   // a döntő szempont: miben volt a legnagyobb az előnye a második helyezetthez képest
   const dm = second ? sc[0].m - second.m : 0, de = second ? sc[0].e - second.e : 0, dp = second ? sc[0].per - second.per : 0, db = second ? sc[0].back - second.back : 0, top = Math.max(dm, de, dp, db);
-  const why = [...o.why, !second ? 'egyetlen jelöltként választották meg' : top === dp ? `személyes tekintélye döntött (karizma ${p100(win.t![T.cha])}/100, vezetői képesség ${p100(win.t![T.lead])}/100, ismertség ${p100(win.fame)}/100)` : top === db ? `a párt legerősebb szervezett áramlata állt mögötte${wf0(fac, win) ? ` (${wf0(fac, win)})` : ''}` : top === dm ? `a tagság súlypontjához ő állt a legközelebb (${v[D.prag] < 0.45 ? 'elvhű, alkura kevéssé hajló párt' : 'az áramlatok erőviszonya'})` : o.rival ? 'a testület a választhatóságot kereste: ő áll a legközelebb ahhoz, ahová a párt szavazói távoztak' : 'a testület a választhatóságot kereste: ő áll a legközelebb a választói középhez'];
+  const why = [...o.why, !second ? 'egyetlen jelöltként választották meg' : top === dp ? `személyes tekintélye döntött (karizma ${p100(win.t![T.cha])}/100, vezetői képesség ${p100(win.t![T.lead])}/100, ismertség ${p100(win.fame)}/100)` : top === db ? `a párt legerősebb szervezett áramlata állt mögötte${wf0(fac, win) ? ` (${wf0(fac, win)})` : ''}` : top === dm ? `a tagság súlypontjához ő állt a legközelebb (${v[D.prag] < 0.45 ? 'elvhű, alkura kevéssé hajló párt' : K > 0.5 ? 'mély elégedetlenség: a tagság élesebb hangot vár' : 'az áramlatok erőviszonya'})` : o.rival ? 'a választhatóság döntött: ő áll a legközelebb ahhoz, ahová a párt szavazói távoztak' : 'a választhatóság döntött: ő áll a legközelebb a választói középhez'];
   const dir = kind === 'mod' ? ' – mérsékeltebb irány' : kind === 'rad' ? ' – élesebb hang, a saját tábor felé' : '';
-  evI(x, { d: w.day, k: 'leader', t: `Új pártelnök: ${fict(win)}${dir}`, why: [why[0], why[why.length - 1]] }, 8);
+  evI(x, { d: w.day, k: 'leader', t: `Új pártelnök: ${fict(win)}${dir}`, why: [why[0], why[why.length - 1]] }, logCap(p));
   logE(w, c, 'leader', `${p.short}: az új pártelnök ${fict(win)}${dir}`, why, p.id, old ? [win.id, old.id] : [win.id]); E.s[kind] = (E.s[kind] ?? 0) + 1;
   if (p.support >= 0.2) tell(w, c, 0.5, `${cap(NM(c.id))}: új elnök ${p.short} élén`, why);
   // a kormány vezető pártjának új elnöke veszi át a kormányt, ha addig is a párt elnöke volt a kormányfő (elnöki rendszerben az elnök megbízatása a választásig szól)
@@ -300,15 +315,15 @@ function splitOff(w: World, c: Country, p: LightParty, f: LightFaction, r: Rng, 
   const nm = NEWP[bi], hi = lean[bi] > 0 ? 2 : 0, take = clamp(f.share * (0.7 + 0.6 * head.fame + 0.4 * (head.t![T.cha] - 0.5)), 0.08, 0.45);
   let id = `${c.id}-s${y}${c.parties.length}`, short = nm[hi + 1]; while (c.parties.some((q) => q.id === id)) id += '0'; for (let i = 2; c.parties.some((q) => q.short === short); i++) short = nm[hi + 1] + i;
   const fnd = `Kiválás ${p.short} pártból: ${f.name}, ${fict(head)} vezetésével`;
-  const q: LightParty = { id, name: `${nm[hi]} (${p.short})`, short, color: r.pick(COLORS), seats: 0, support: p.support * take, inGov: false, documented: false, ideo: { v, s: 'e'.repeat(ND), ref: `a szimulációban alakult: kivált ${p.short} pártból`, v0: [...v], hist: [snapIdeo(w.day, v)], log: [{ d: w.day, k: 'founded', t: fnd, why }], lab: label(v) }, leader: head.id, coh: 0.8 };
-  c.parties.push(q); p.support *= 1 - take; q.pk = r4(q.support); p.sd = w.day;
-  head.party = id; head.role = 'L'; head.since = w.day; head.el = [0, 0]; delete head.gr; car(head, w.day, 'S', id); head.fame = r2(clamp(head.fame + 0.15, 0, 0.95)); q.lb = r4(appeal(head, w.day));
+  const q: LightParty = { id, name: `${nm[hi]} (${p.short})`, short, color: r.pick(COLORS), seats: 0, support: p.support * take, inGov: false, documented: false, ideo: { v, s: 'e'.repeat(ND), ref: `a szimulációban alakult: kivált ${p.short} pártból`, v0: [...v], hist: [snapIdeo(w.day, v)], log: [{ d: w.day, k: 'founded', t: fnd, why }], lab: label(v) } };
+  initParty(q); q.leader = head.id; q.coh = 0.8; c.parties.push(q); p.support *= 1 - take; p.sd = w.day;
+  head.party = id; head.role = 'L'; head.since = w.day; head.el = [0, 0]; if (head.gr) head.gr = 0; car(head, w.day, 'S', id); head.fame = r2(clamp(head.fame + 0.15, 0, 0.95)); q.lb = r4(appeal(head, w.day));
   // akik közelebb állnak az új párthoz, vele tartanak (legfeljebb ketten); a szülőpártban az áramlat megszűnik
   const movers = figsOf(E, p.id).filter((a) => a.id !== head.id && !(p.fac ?? []).some((g) => g.head === a.id) && d4(a.pos!, v) + 0.03 < d4(a.pos!, x.v)).slice(0, 2); for (const a of movers) { a.party = id; car(a, w.day, 'D', id); }
   q.fac = [{ name: 'derékhad', share: 1, loyalty: 0.8, head: (movers[0] ?? rise(w, c, q, r)).id, lean: [0, 0, 0, 0] }];
   p.fac = (p.fac ?? []).filter((g) => g !== f); for (const g of p.fac) g.loyalty = r3(clamp(g.loyalty + 0.05, 0.05, 0.95)); shares(p.fac); p.coh = cohOf(p.fac);
   for (const j of AX) addI(x, 'faction', j, -0.4 * f.share * lean[j]);
-  evI(x, { d: w.day, k: 'split', t: `Pártszakadás: kivált ${f.name} (${fict(head)})`, why }, 8);
+  evI(x, { d: w.day, k: 'split', t: `Pártszakadás: kivált ${f.name} (${fict(head)})`, why }, logCap(p));
   logE(w, c, 'split', `Pártszakadás ${inCountry(NM(c.id))}: ${p.short} pártból kivált ${f.name}, ${fict(head)} új pártot alapított (${q.name})`, why, p.id, [head.id]);
   tell(w, c, 0.4, `Pártszakadás ${inCountry(NM(c.id))}: kettévált ${p.short}`, why);
   return true;
@@ -320,7 +335,7 @@ function fold(w: World, c: Country, p: LightParty, r: Rng): void {
   let moved = 0; for (const id in E.p) { const a = E.p[id]; if (a.party !== p.id || a.role === 'X' || id === E.hog || id === E.hos) continue;
     if (q && a.t && a.pos && moved < 2 && (a.role === 'L' || d4(a.pos, q.ideo!.v) < 0.12)) { if (a.role === 'L') { car(a, w.day, 'l'); tenure(E, a, w.day); } a.party = q.id; a.role = 'F'; a.since = w.day; car(a, w.day, 'D', q.id); moved++; }
     else { a.role = 'X'; a.out = w.day; car(a, w.day, 'X'); E.s.retire = (E.s.retire ?? 0) + 1; } }
-  if (q) { q.support += p.support; evI(q.ideo!, { d: w.day, k: 'merge', t: `Beolvadt: ${p.short}`, why }, 8); }
+  if (q) { q.support += p.support; evI(q.ideo!, { d: w.day, k: 'merge', t: `Beolvadt: ${p.short}`, why }, logCap(q)); }
   c.parties.splice(c.parties.indexOf(p), 1); prune(E); void r;
   logE(w, c, 'merge', q ? `${p.name} beolvadt: ${q.short} része lett` : `${p.name} megszűnt`, why, q?.id ?? null);
 }
@@ -361,7 +376,7 @@ export function eliteAfterElection(w: World, c: Country, p: LightParty, o: { was
   const resign = r.f() < clamp(0.25 + 0.5 * sev + 0.3 * (L.t[T.int] - 0.5) - 0.4 * (L.t[T.amb] - 0.5) + (o.lostGov ? 0.15 : 0), 0.1, 0.9);
   const top = o.gains.filter((q) => q.id !== p.id && q.ideo && q.gain > 0.015).sort((a, b) => b.gain - a.gain)[0];
   const why = [defeat ? `választási vereség ${o.year}: ${pc(o.was)} → ${pc(p.support)}` : `a párt ${o.year}-ben kikerült a kormányból`, ...(defeat && o.lostGov ? ['a párt elvesztette a kormányzást'] : []), ...(lost >= 2 ? ['ismételt vereség'] : []), resign ? `${fict(L)} lemondott` : `${fict(L)} nem mondott le, kihívója akadt (a párt egysége ${p100(coh)}/100)`];
-  const kind = contest(w, c, p, r, { why, resign, centre: o.centre, rival: top?.ideo?.v, sev });
+  const kind = contest(w, c, p, r, { why, resign, centre: o.centre, rival: top?.ideo?.v, sev, mand: defeat ? sev : 0.3 });
   if (!kind) return null;
   if (defeat) x.lost = lost;
   // a vesztes oldal: az új elnöktől távol álló, hűségét vesztett áramlat a vezetője mögött kiválhat
@@ -392,9 +407,12 @@ function careers(w: World, c: Country, E: Elite, centre: number[]): void {
   for (const a of Object.values(E.p)) { if (a.q || a.role === 'X' || !a.t) continue;
     if (a.party && !ids.has(a.party)) { if (a.id === E.hog || a.id === E.hos) { a.party = null; if (a.role !== 'H') a.role = 'G'; } else retire(w, c, a, ['a pártja megszűnt (kiesett a pártrendszerből)'], centre, r); continue; }
     if (a.role === 'H' || a.role === 'G') continue; // a hivatal a megbízatás végéig vagy a kormányváltásig szól
-    const age = y - a.born, bitter = a.gr !== undefined && w.day - a.gr < 800, h = 0.07 * clamp((age - 58) / 14, 0, 1.6) ** 2 + (bitter ? 0.03 + 0.06 * (1 - a.t[T.amb]) : 0);
+    const age = y - a.born, bitter = !!a.gr && w.day - a.gr < 800, h = 0.07 * clamp((age - 58) / 14, 0, 1.6) ** 2 + (bitter ? 0.03 + 0.06 * (1 - a.t[T.amb]) : 0);
     if (h > 0 && r.f() < h) retire(w, c, a, [...(age > 58 ? [`${age} éves`] : []), ...(bitter ? ['alulmaradt a párt vezetéséért folyó versenyben'] : [])], centre, r);
     else if (a.pos && a.role === 'F') { const v = c.parties.find((p) => p.id === a.party)?.ideo?.v; if (v) for (const j of AX) a.pos[j] = r2(c01(a.pos[j] + 0.04 * a.t[T.loy] * (v[j] - a.pos[j]))); } // a hűséges szereplő lassan a párt vonalához igazodik
+    else if (a.st && a.role === 'L' && w.day - a.since >= 730) { // a megbízatása első két évében a párt követi az elnökét; később az elnök hangja is alkalmazkodik a pártja hangulatához: az ambiciózusé gyorsabban, az elveihez ragaszkodóé (magas integritás) lassabban
+      const v = c.parties.find((p) => p.id === a.party)?.ideo?.v, q = 0.25 * clamp(0.5 + 0.8 * (a.t[T.amb] - 0.5) - 0.8 * (a.t[T.int] - 0.5), 0.1, 1);
+      if (v) { a.st[0] = r2(c01(a.st[0] + q * (v[D.rad] - a.st[0]))); a.st[1] = r2(c01(a.st[1] + q * (v[D.pop] - a.st[1]))); } }
   }
   const by = new Map<string, Pol[]>(); for (const id in E.p) { const a = E.p[id]; if (a.party && a.role === 'F' && a.t) { const l = by.get(a.party); if (l) l.push(a); else by.set(a.party, [a]); } }
   for (const p of [...c.parties]) { const x = p.ideo; if (!x || !p.leader) continue; const L = E.p[p.leader]; if (!L?.t) continue;
@@ -409,7 +427,7 @@ function careers(w: World, c: Country, E: Elite, centre: number[]): void {
       const ten = (w.day - L.since) / 365, opp = p.inGov ? 0 : Math.min(ten, (x.og ?? 0) / 12), S = standing(L, w.day);
       const pCh = clamp(0.5 * Math.max(0, decline - 0.2) + 0.25 * (0.6 - coh) + 0.12 * (amb - 0.55) - 0.3 * (S - 0.5) + 0.04 * clamp((ten - 5) / 5, 0, 2) + 0.04 * clamp((opp - 4) / 4, 0, 2), 0, 0.5);
       if (pCh > 0 && r.f() < pCh) { const why = [decline > 0.2 ? `tartós visszaesés: a támogatottság ${pc(pk)} → ${pc(p.support)}` : opp > 4 ? `${Math.round(opp)} éve ellenzékben a mostani elnökkel` : `${Math.round(ten)} éve vezeti a pártot, tekintélye ${p100(S)}/100`, `a párt egysége ${p100(coh)}/100`, `a legambiciózusabb vetélytárs ambíciója ${p100(amb)}/100`];
-        contest(w, c, p, r, { why, resign: false, centre, sev: clamp(decline * 1.5, 0.3, 1) }); continue; } }
+        contest(w, c, p, r, { why, resign: false, centre, sev: clamp(decline * 1.5, 0.3, 1), mand: clamp(decline * 1.5, 0, 1) }); continue; } }
     // új áramlat: vesztes vagy megosztott pártban, befolyásos, a vonaltól eltérő, ambiciózus politikus körül
     const trouble = decline + 0.25 * Math.min(2, x.lost ?? 0) + (coh < 0.55 ? 0.15 : 0);
     if (trouble > 0.1 && fac.length < 4 && w.day - (p.fd ?? -99999) > 700) { let b: Pol | undefined, bs = 0; for (const a of figs) if (!heads.has(a.id)) { const s = (a.t![T.amb] - 0.45) * d4(a.pos!, v) * (0.5 + a.fame); if (s > bs) { bs = s; b = a; } }
@@ -417,45 +435,50 @@ function careers(w: World, c: Country, E: Elite, centre: number[]): void {
         const nm = FAC[bi][lean[bi] > 0 ? 1 : 0], share = clamp(0.08 + 0.25 * b.fame + 0.1 * (b.t![T.cha] - 0.5), 0.08, 0.28); for (const f of fac) f.share *= 1 - share;
         fac.push({ name: fac.some((f) => f.name === nm) ? nm + ' (új)' : nm, share, loyalty: 0.5, head: b.id, lean, by: b.id, since: w.day }); shares(fac); p.fac = fac; p.coh = cohOf(fac); p.fd = w.day; car(b, w.day, 'A'); b.fame = r2(clamp(b.fame + 0.1, 0, 0.95));
         const why = [decline > 0.1 ? `a párt visszaesése: ${pc(pk)} → ${pc(p.support)}` : (x.lost ?? 0) > 0 ? 'választási vereség után' : `megosztott párt (egység ${p100(coh)}/100)`, `${fict(b)} álláspontja eltér a párt vonalától (távolság ${p100(dev)}/100), ambíciója ${p100(b.t![T.amb])}/100`];
-        evI(x, { d: w.day, k: 'faction', t: `Új áramlat: ${nm} (${fict(b)})`, why }, 8); logE(w, c, 'faction', `${p.short}: új áramlat szerveződött – ${nm}, ${fict(b)} körül`, why, p.id, [b.id]); heads.add(b.id); } } }
+        evI(x, { d: w.day, k: 'faction', t: `Új áramlat: ${nm} (${fict(b)})`, why }, logCap(p)); logE(w, c, 'faction', `${p.short}: új áramlat szerveződött – ${nm}, ${fict(b)} körül`, why, p.id, [b.id]); heads.add(b.id); } } }
     // szakadás: tartósan hűtlen, elég nagy áramlat a vezetője mögött kiválik
     const f = weakest(E, p, 0.18);
     if (f && f.loyalty < 0.3 && w.day - (p.sd ?? -99999) > 1000 && w.day - (f.since ?? -99999) > 360) { const h = E.p[f.head];
       if (r.f() < clamp(1.2 * (0.3 - f.loyalty) + 0.3 * (h.t![T.amb] - 0.5) - 0.3 * (h.t![T.loy] - 0.5), 0, 0.5) * viable(c, p, f) && splitOff(w, c, p, f, r, [`${f.name} hűsége a párthoz ${p100(f.loyalty)}/100 (súlya ${p100(f.share)}%)`, decline > 0.1 ? `a párt visszaesése: ${pc(pk)} → ${pc(p.support)}` : `az elnök (${fict(L)}) iránya távol áll az áramlatétól`])) continue; }
     // átlépés: sérelmet hordozó, kevéssé hűséges politikus a hozzá közelebb álló pártba megy
-    for (const a of figs) { if (a.party !== p.id) continue; const hf = fac.find((g) => g.head === a.id), gr = (a.gr !== undefined && w.day - a.gr < 1100 ? 1 : 0) + (decline > 0.3 ? 0.5 : 0) + (hf && hf.loyalty < 0.35 ? 0.5 : 0); if (!gr) continue;
+    for (const a of figs) { if (a.party !== p.id) continue; const hf = fac.find((g) => g.head === a.id), gr = (!!a.gr && w.day - a.gr < 1100 ? 1 : 0) + (decline > 0.3 ? 0.5 : 0) + (hf && hf.loyalty < 0.35 ? 0.5 : 0); if (!gr) continue;
       let q: LightParty | undefined, qd = d4(a.pos!, v) - 0.02; for (const o of c.parties) if (o !== p && o.ideo && o.leader && eligible(o) && o.support >= 0.03) { const d = d4(a.pos!, o.ideo.v); if (d < qd) { qd = d; q = o; } }
       if (!q || r.f() >= clamp(0.25 * gr * (1 - a.t![T.loy]) * ((d4(a.pos!, v) - qd) / 0.05), 0, 0.25)) continue;
-      const take = 0.02 * a.fame * p.support, why = [`álláspontja közelebb áll ${q.short} vonalához (távolság ${p100(2 * qd)}/100), mint a saját pártjáéhoz (${p100(2 * d4(a.pos!, v))}/100)`, a.gr !== undefined && w.day - a.gr < 1100 ? 'alulmaradt a párt vezetéséért folyó versenyben' : hf ? `áramlata (${hf.name}) elvesztette a hűségét a párthoz` : `a párt visszaesése: ${pc(pk)} → ${pc(p.support)}`];
+      const take = 0.02 * a.fame * p.support, why = [`álláspontja közelebb áll ${q.short} vonalához (távolság ${p100(2 * qd)}/100), mint a saját pártjáéhoz (${p100(2 * d4(a.pos!, v))}/100)`, !!a.gr && w.day - a.gr < 1100 ? 'alulmaradt a párt vezetéséért folyó versenyben' : hf ? `áramlata (${hf.name}) elvesztette a hűségét a párthoz` : `a párt visszaesése: ${pc(pk)} → ${pc(p.support)}`];
       if (hf) { if (hf.share < 0.2 || fac.length <= 1) rehead(w, c, p, hf, r); else { p.fac = fac.filter((g) => g !== hf); shares(p.fac); p.coh = cohOf(p.fac); } }
-      a.party = q.id; delete a.gr; car(a, w.day, 'D', q.id); p.support -= take; q.support += take;
+      a.party = q.id; if (a.gr) a.gr = 0; car(a, w.day, 'D', q.id); p.support -= take; q.support += take;
       logE(w, c, 'defect', `${fict(a)} átlépett: ${p.short} → ${q.short}`, why, p.id, [a.id]); break; }
   }
 }
 
 /**
- * Havi lépés egy országban (a pártprofilok havi sodródása előtt): az elnök a saját álláspontja, stílusa és elkötelezettsége felé húzza a pártját (erősebben, ha nagy a tekintélye és egységes a párt,
- * és a megbízatása első két évében); az áramlatok hűsége az elnök irányától, a párt sorsától és az elnök tárgyalókészségétől függ; megosztott pártot az áramlatok a saját súlypontjuk felé visznek.
+ * Lépés egy országban (a pártprofilok havi sodródása előtt). Havonta: a tisztségek és a nevek egyeztetése, elnök az új pártoknak. Negyedévente (országonként eltolva): az elnök a saját álláspontja,
+ * stílusa és elkötelezettsége felé húzza a pártját (erősebben, ha nagy a tekintélye és egységes a párt, a megbízatása első két évében, és ha vereség után kapott felhatalmazást);
+ * az áramlatok hűsége az elnök irányától, a párt sorsától és az elnök tárgyalókészségétől függ; megosztott pártot az áramlatok a saját súlypontjuk felé visznek. Félévente: pályák (careers).
  */
 export function stepElite(w: World, c: Country, centre: number[]): void {
   const E = c.elite; if (!E) return; sync(w, c, E);
+  const mi = Math.round((w.day - w.start) / 30.44) + hashString(c.id), qt = mi % 3 === 0;
   for (const p of c.parties) { const x = p.ideo; if (!x || (!p.leader && !eligible(p))) continue;
-    let L = p.leader ? E.p[p.leader] : undefined; if (!L || L.party !== p.id || L.role !== 'L') L = ensureLeader(w, c, p, rngOf(w, 'elite'));
-    const v = x.v, pk = (p.pk = r4(Math.max(p.support, (p.pk ?? p.support) * 0.994))), fac = p.fac, coh0 = p.coh ?? 0.7, pos = L.pos;
-    if (pos && L.st && L.cm) { const k = 0.011 * (0.4 + 0.6 * standing(L, w.day)) * (0.5 + 0.5 * coh0) * (w.day - L.since < 730 ? 2.4 : 1), h = 0.5 * k; let d = 0;
+    let L = p.leader ? E.p[p.leader] : undefined; if (!L || L.party !== p.id || L.role !== 'L') L = ensureLeader(w, c, p, rngOf(w, 'elite')); if (!qt) continue;
+    const v = x.v, pk = (p.pk = r4(Math.max(p.support, (p.pk ?? p.support) * 0.982))), fac = p.fac, coh0 = p.coh ?? 0.7, pos = L.pos;
+    if (pos && L.st && L.cm) { const young = w.day - L.since < 730; if (!young && p.lm) p.lm = 0;
+      // a hang (radikalizmus, populizmus) az elnökével együtt gyorsan változik, a program ugyanilyen ütemben, a demokratikus és jogállami elkötelezettség feleolyan gyorsan
+      const k = 0.033 * (0.4 + 0.6 * standing(L, w.day)) * (0.5 + 0.5 * coh0) * (young ? 2.4 + 5 * (p.lm ?? 0) : 1), h = 0.5 * k; let d = 0;
       for (let j = 0; j < 4; j++) { d = pos[j] - v[j]; if (d > 0.012 || d < -0.012) addI(x, 'leader', j, k * d); }
-      d = L.st[0] - v[D.rad]; if (d > 0.015 || d < -0.015) addI(x, 'leader', D.rad, h * d); d = L.st[1] - v[D.pop]; if (d > 0.015 || d < -0.015) addI(x, 'leader', D.pop, h * d);
+      d = L.st[0] - v[D.rad]; if (d > 0.015 || d < -0.015) addI(x, 'leader', D.rad, k * d); d = L.st[1] - v[D.pop]; if (d > 0.015 || d < -0.015) addI(x, 'leader', D.pop, k * d);
       d = L.cm[0] - v[D.dem]; if (d > 0.015 || d < -0.015) addI(x, 'leader', D.dem, h * d); d = L.cm[1] - v[D.law]; if (d > 0.015 || d < -0.015) addI(x, 'leader', D.law, h * d); }
     if (fac?.length) { const decline = clamp(1 - p.support / pk, 0, 0.6), neg = L.t ? L.t[T.neg] - 0.5 : 0, gov = p.inGov ? 0.05 : 0; let coh = 0, px = 0, py = 0, pz = 0, pw = 0;
       for (const f of fac) { const ln = f.lean ?? Z4, n2 = ln[0] * ln[0] + ln[1] * ln[1] + ln[2] * ln[2] + ln[3] * ln[3]; let base = 0.74 + 0.25 * neg - 0.5 * decline + gov;
         if (n2 >= 1e-5) { let dot = 0, m2 = 0; if (pos) for (let j = 0; j < 4; j++) { const d = pos[j] - v[j]; dot += d * ln[j]; m2 += d * d; }
           base = 0.62 + 0.25 * neg + 0.15 * (m2 > 1e-5 ? dot / Math.sqrt(n2 * m2) : 0) - 0.7 * decline - Math.sqrt(n2) + gov;
           if (coh0 < 0.6) { const q = f.share * (1.3 - f.loyalty); px += q * ln[0]; py += q * ln[1]; pz += q * ln[2]; pw += q * ln[3]; } }
-        f.loyalty = r3(clamp(f.loyalty + 0.03 * (base - f.loyalty), 0.05, 0.95)); coh += f.share * f.loyalty; }
-      p.coh = r3(coh); if (coh0 < 0.6) { const q = 0.05 * (0.6 - coh0); addI(x, 'faction', 0, q * px); addI(x, 'faction', 1, q * py); addI(x, 'faction', 2, q * pz); addI(x, 'faction', 3, q * pw); } }
-    if (L.t) { const tg = appeal(L, w.day), lb = p.lb ?? tg, la = r4(0.15 * (tg - lb)); if (la) { p.la = la; p.lb = r4(lb + la); } else { delete p.la; p.lb ??= r4(lb); } }
+        f.loyalty = r3(clamp(f.loyalty + 0.09 * (base - f.loyalty), 0.05, 0.95)); coh += f.share * f.loyalty; }
+      p.coh = r3(coh); if (coh0 < 0.6) { const q = 0.15 * (0.6 - coh0); addI(x, 'faction', 0, q * px); addI(x, 'faction', 1, q * py); addI(x, 'faction', 2, q * pz); addI(x, 'faction', 3, q * pw); } }
+    // az elnök személyéből eredő támogatottsági többlet: a következő három hónapban havonta `la` érvényesül (regime.ts: lightAppeal)
+    if (L.t) { const tg = appeal(L, w.day), lb = p.lb ?? tg, la = r4(0.14 * (tg - lb)); if (la) { p.la = la; p.lb = r4(lb + 3 * la); } else { if (p.la) p.la = 0; p.lb ??= r4(lb); } }
   }
-  if ((Math.round((w.day - w.start) / 30.44) + hashString(c.id)) % 6 === 0) careers(w, c, E, centre);
+  if (mi % 6 === 0) careers(w, c, E, centre);
 }
 
 /**
@@ -470,15 +493,15 @@ export function hogBlend(c: Country, g: Gov): Gov {
   return out;
 }
 
-/** A sodródás naplózása (flushI) úgy, hogy közben a radikalizmus és a populizmus naplózott elmozdulása okonként összegződik (`Ideo.dr`, a mérésekhez). */
+/**
+ * A sodródás naplózása (flushI) úgy, hogy közben a radikalizmus és a populizmus naplózott elmozdulása a fő oka szerint összegződik (`Ideo.dr`, a mérésekhez):
+ * minden frissen naplózott elmozdulás a bejegyzésben elsőként megnevezett (legnagyobb) okhoz adódik.
+ */
 export function flushT(x: Ideo, day: number, max: number): string | null {
-  const cum = x.cum; let sr: [string, number][] | undefined, sp: [string, number][] | undefined;
-  if (cum) { let tr = 0, tp = 0; for (const k in cum) { const a = cum[k]; tr += a[6]; tp += a[7]; } // 6: radikalizmus, 7: populizmus
-    if (tr > 0.05 || tr < -0.05) sr = Object.keys(cum).map((k) => [k, cum[k][D.rad]]); if (tp > 0.05 || tp < -0.05) sp = Object.keys(cum).map((k) => [k, cum[k][D.pop]]); }
-  const out = flushI(x, day, max);
-  for (const [l, j, col] of [[sr, 0, D.rad], [sp, 1, D.pop]] as [[string, number][] | undefined, number, number][]) { if (!l || !cum) continue; let z = true; for (const k in cum) if (cum[k][col]) z = false;
-    if (z) for (const [k, d] of l) if (d) { const a = ((x.dr ??= {})[k] ??= [0, 0]); a[j] = r3(a[j] + d); } }
-  // a naplózáshoz gyűjtött, még ki nem írt elmozdulás öt tizedesre kerekítve marad az állapotban (a mentés mérete miatt; a profilt nem érinti); elég ritkábban, a napok negyedében
-  if (cum && day % 4 === 0) for (const k in cum) { const a = cum[k]; for (let i = 0; i < ND; i++) if (a[i]) a[i] = r5(a[i]); }
+  const log = x.log, last = log[log.length - 1], out = flushI(x, day, max);
+  for (let i = log.length - 1; i >= 0 && log[i] !== last && log[i].d === day; i--) { const e = log[i], dv = e.dv?.[0]; if (e.k !== 'drift' || !dv || (dv[0] !== D.rad && dv[0] !== D.pop)) continue;
+    const a = ((x.dr ??= {})[e.why?.[0] ?? 'egyéb'] ??= [0, 0]), j = dv[0] === D.rad ? 0 : 1; a[j] = r3(a[j] + dv[1]); }
+  // a naplózáshoz gyűjtött, még ki nem írt elmozdulás öt tizedesre kerekítve marad az állapotban, az üres (már naplózott) okok kikerülnek belőle (a mentés mérete miatt; a profilt nem érinti); elég ritkábban, a napok negyedében
+  const cum = x.cum; if (cum && day % 4 === 0) for (const k in cum) { const a = cum[k]; let any = false; for (let i = 0; i < ND; i++) if (a[i]) { a[i] = r5(a[i]); if (a[i]) any = true; } if (!any) delete cum[k]; }
   return out;
 }

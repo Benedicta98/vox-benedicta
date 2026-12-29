@@ -117,8 +117,9 @@ export function eliteStats(w: World): EliteStats {
   for (const c of Object.values(w.countries)) { const E = c.elite; if (!E) continue; countries++; for (const k in E.s) s[k] = (s[k] ?? 0) + E.s[k];
     for (const a of Object.values(E.p)) { if (a.role === 'X') continue; persons++; if (a.q) real++; }
     for (const p of c.parties) { const x = p.ideo; if (!x) continue; if (p.leader) parties++; factions += p.fac?.length ?? 0; const d = x.v[D.rad] - x.v0[D.rad]; if (Math.abs(d) < 0.08) continue;
-      const by: Record<string, number> = {}; for (const [k, a] of Object.entries(x.dr ?? {})) by[k] = (by[k] ?? 0) + a[0]; for (const [k, a] of Object.entries(x.cum ?? {})) by[k] = (by[k] ?? 0) + a[D.rad];
-      const top = Object.entries(by).filter(([, v]) => v * d > 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0], name = top ? DRIVERS[top[0]] ?? top[0] : 'nem azonosítható';
+      // a naplózott elmozdulások a fő okuk szerint (Ideo.dr), hozzá a még nem naplózott rész okonként
+      const by: Record<string, number> = {}; for (const [k, a] of Object.entries(x.dr ?? {})) by[k] = (by[k] ?? 0) + a[0]; for (const [k, a] of Object.entries(x.cum ?? {})) { const n = DRIVERS[k] ?? k; by[n] = (by[n] ?? 0) + a[D.rad]; }
+      const top = Object.entries(by).filter(([, v]) => v * d > 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0], name = top ? top[0] : 'nem azonosítható';
       if (d > 0) { up++; upBy[name] = (upBy[name] ?? 0) + 1; } else { down++; downBy[name] = (downBy[name] ?? 0) + 1; } } }
   const g = (k: string): number => s[k] ?? 0, tn = g('tn');
   return { countries, persons, real, fictional: persons - real, parties, factions, leaders: g('leader'), contests: g('contest'), defended: g('challenge'), splits: g('split'), defections: g('defect'), newFactions: g('faction'), retirements: g('retire'), rises: g('rise'), founded: g('founded'), merges: g('merge'), hogs: g('hog'), exits: g('exit'),

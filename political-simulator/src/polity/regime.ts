@@ -19,7 +19,7 @@ import { cap, inCountry } from '../i18n/hungarian.ts';
 import { makeName, poolOf } from '../actors/names.ts';
 import { AXES, D, DIM, DIMS, I, IND, INDS, ND, NI, REGIMES, classify, dist, extreme, fmtDelta, isDem, label, scores } from './dims.ts';
 import { ensurePolity, jit, snapIdeo } from './seed.ts';
-import { eliteAfterElection, flushT, hogBlend, splitWing, stepElite } from './elite.ts';
+import { eliteAfterElection, flushT, hogBlend, logCap, splitWing, stepElite } from './elite.ts';
 
 const c01 = (x: number): number => clamp(x, 0.02, 0.98), ci = (x: number): number => clamp(x, 0.005, 0.99);
 /** a mutató mennyire a demokratikus (1), illetve a jogállami (0) elkötelezettségtől függ */
@@ -386,7 +386,7 @@ function stepLight(w: World, c: Country, r: Rng): void {
   stepElite(w, c, centre); // személyek: az elnök húzása, az áramlatok, pályák (elite.ts)
   for (const p of c.parties) { const x = p.ideo; if (!x) continue;
     momentum(x, 'defeat'); climate(x, { inGov: p.inGov, K, elect: P.i[I.elect], R, E: scores(P.i).E, share: g.share, tenure: g.tenure, tension, centre });
-    flushT(x, w.day, 8);
+    flushT(x, w.day, logCap(p));
     if (jan && odd) { x.hist.push(snapIdeo(w.day, x.v)); if (x.hist.length > 32) x.hist.shift(); }
   }
 }
