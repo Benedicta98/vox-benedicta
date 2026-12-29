@@ -17,7 +17,8 @@ it applies to every workstream.
 │   app/        browser preview: 3D globe, map layers, local cinematic view,   │
 │               HUD, timeline, news channel, assistant chat                    │
 │   unreal/     Unreal Engine 5 project + bridge plugin (final cinematic       │
-│               renderer), fed by tools/bridge-server.js                       │
+│               renderer), fed by tools/bridge-server.js: HTTP/JSON + SSE on   │
+│               127.0.0.1:8792 (docs/BRIDGE_PROTOCOL.md)                       │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Observers (pure, deterministic, no state changes in the simulation)          │
 │   sim/news/       news desk: simulation facts → stories → text (hu/en)       │
