@@ -35,6 +35,11 @@ export interface Evolve {
   /** dimenziónkénti medián abszolút elmozdulás a futás végén (econ, soc, nat, dem, rad, pop) */ moveDim: number[];
   /** a jelleg változása a futás végén a kezdőnapi pártoknál (két pontnál nagyobb elmozdulások száma) */ style: Record<string, number>;
   /** az átlagos demokráciaindex évtizedenként */ dem: number[];
+  /** a pártrendszer megújulása a dokumentált mércével (V-Party) azonos mértékben, a megadott évek után: a kezdőnapon legalább 5%-os pártok közül hány százalék
+   *  legalább 5%-os ekkor is [minden ország, csak a kezdőnapi demokráciák], és a kezdőnapon még nem létező pártok aránya a legalább 5%-os pártok szavazatai között (országok mediánja, felső kvartilise) */
+  renew: Record<string, { n: number; keep: number; keepDem: number; newMed: number; newQ3: number }>;
+  /** a demokráciaindex abszolút elmozdulása a kezdőnaphoz képest a megadott évek után: az összes ország kvartilisei és 90%-a, majd a kiinduló rezsim szerint [medián, 90%] */
+  demMove: Record<string, { all: number[]; by: number[][]; up: number; down: number }>;
 }
 
 export function evolveRun(country: string, years: number, seed: string, scenario?: string): Evolve {
@@ -42,6 +47,8 @@ export function evolveRun(country: string, years: number, seed: string, scenario
   for (let i = 0; i < 35; i++) tick(w); // a politikai profilok az első hónap végére készülnek el
   const start = w.day, end = start + Math.round(years * 365.25), L = sov(w), r0 = new Map(L.map((c) => [c.id, c.pol!.regime]));
   const v0 = new Map<string, number[]>(), ids0 = new Set<string>(); for (const c of L) for (const p of c.parties) { ids0.add(c.id + '/' + p.id); if (p.ideo && p.support > 0.03) v0.set(c.id + '/' + p.id, [...p.ideo.v]); }
+  const big0 = new Map(L.map((c) => [c.id, new Set(c.parties.filter((p) => p.support >= 0.05).map((p) => p.id))])), all0 = new Map(L.map((c) => [c.id, new Set(c.parties.map((p) => p.id))])), renew: Evolve['renew'] = {};
+  const dem0 = new Map(L.map((c) => [c.id, scores(c.pol!.i).dem])), demMove: Evolve['demMove'] = {};
   const seen = new Set(ids0), lead = new Map(L.map((c) => [c.id, [leadOf(c)]])), lastEl = new Map(L.map((c) => [c.id, { day: c.lastElection ?? 0, sh: Object.fromEntries(c.parties.map((p) => [p.id, p.support])) }]));
   const volL: number[][] = [[], [], [], [], [], []], hd = new Map(L.map((c) => [c.id, { name: c.leader, ch: 0 }])), fm = new Map(L.map((c) => [c.id, { form: c.pol!.form, sys: c.inst.system as string }]));
   const forms: Evolve['forms'] = [], regimes: number[][] = [], enpL: number[] = [], dem: number[] = [], move: Evolve['move'] = {}, marks = [10, 20, 30, 50, 75, 100].filter((y) => y <= years);
@@ -55,7 +62,13 @@ export function evolveRun(country: string, years: number, seed: string, scenario
       const h = hd.get(c.id)!; if (c.leader !== h.name) { h.name = c.leader; h.ch++; }
       const f = fm.get(c.id)!; if (c.pol!.form !== f.form) { forms.push([c.id, y, 'form', f.form, c.pol!.form]); f.form = c.pol!.form; } if (c.inst.system !== f.sys) { forms.push([c.id, y, 'system', f.sys, c.inst.system]); f.sys = c.inst.system; } }
     if (w.day >= nextDec) { count(); nextDec += 3652.5; }
-    if (mi < marks.length && w.day >= start + 365.25 * marks[mi]) { const l: number[] = []; for (const c of sov(w)) for (const p of c.parties) if (p.ideo && v0.has(c.id + '/' + p.id)) l.push(dist(c.id + '/' + p.id, p.ideo.v)); move[String(marks[mi++])] = [l.length, q(l, 0.25), q(l, 0.5), q(l, 0.75), q(l, 0.9)]; }
+    if (mi < marks.length && w.day >= start + 365.25 * marks[mi]) { const l: number[] = []; for (const c of sov(w)) for (const p of c.parties) if (p.ideo && v0.has(c.id + '/' + p.id)) l.push(dist(c.id + '/' + p.id, p.ideo.v)); { let n = 0, k = 0, nd = 0, kd = 0; const nw: number[] = [];
+        for (const c of sov(w)) { const b0 = big0.get(c.id), a0 = all0.get(c.id); if (!b0 || !a0 || !b0.size) continue; const now = c.parties.filter((p) => p.support >= 0.05); if (!now.length) continue; const ids = new Set(now.map((p) => p.id)), dem = (r0.get(c.id) ?? 9) <= 1;
+          for (const id of b0) { n++; if (dem) nd++; if (ids.has(id)) { k++; if (dem) kd++; } } const tot = now.reduce((a, p) => a + p.support, 0); nw.push(now.filter((p) => !a0.has(p.id)).reduce((a, p) => a + p.support, 0) / tot); }
+        renew[String(marks[mi])] = { n, keep: Math.round((100 * k) / Math.max(1, n)), keepDem: Math.round((100 * kd) / Math.max(1, nd)), newMed: Math.round(100 * q(nw, 0.5)), newQ3: Math.round(100 * q(nw, 0.75)) }; }
+      { const all: number[] = [], by: number[][] = [[], [], [], [], [], []]; let up = 0, down = 0; for (const c of sov(w)) { const a = dem0.get(c.id); if (a === undefined) continue; const dd = scores(c.pol!.i).dem - a; all.push(Math.abs(dd)); by[r0.get(c.id)!].push(Math.abs(dd)); if (dd > 0.02) up++; else if (dd < -0.02) down++; }
+        demMove[String(marks[mi])] = { all: [q(all, 0.25), q(all, 0.5), q(all, 0.75), q(all, 0.9)], by: by.map((l) => [q(l, 0.5), q(l, 0.9)]), up, down }; }
+      move[String(marks[mi++])] = [l.length, q(l, 0.25), q(l, 0.5), q(l, 0.75), q(l, 0.9)]; }
   }
   if (regimes.length < 1 + Math.floor(years / 10)) count();
   const trans: Record<string, number> = {}, changes: Evolve['changes'] = [], paths: Record<string, string> = {};
@@ -70,7 +83,7 @@ export function evolveRun(country: string, years: number, seed: string, scenario
   const per: number[][] = K6.map(() => []), style: Record<string, number> = { radUp: 0, radDown: 0, popUp: 0, popDown: 0, demUp: 0, demDown: 0, lawUp: 0, lawDown: 0, n: 0 };
   for (const c of sov(w)) for (const p of c.parties) { const a = v0.get(c.id + '/' + p.id); if (!a || !p.ideo) continue; style.n++; K6.forEach((k, i) => per[i].push(Math.abs(p.ideo!.v[k] - a[k])));
     for (const [nm, k] of [['rad', D.rad], ['pop', D.pop], ['dem', D.dem], ['law', D.law]] as [string, number][]) { const d = p.ideo.v[k] - a[k]; if (d > 0.02) style[nm + 'Up']++; else if (d < -0.02) style[nm + 'Down']++; } }
-  return { country, seed, years, secs: Math.round((Date.now() - t0) / 1000), regimes, trans, changes, paths, forms, turnover, vol: volL.map((l) => q(l, 0.5)), heads, enp: enpL, parties: { start: ids0.size, survive, born, bornAlive }, move, moveDim: per.map((l) => q(l, 0.5)), style, dem };
+  return { country, seed, years, secs: Math.round((Date.now() - t0) / 1000), regimes, trans, changes, paths, forms, turnover, vol: volL.map((l) => q(l, 0.5)), heads, enp: enpL, parties: { start: ids0.size, survive, born, bornAlive }, move, moveDim: per.map((l) => q(l, 0.5)), style, dem, renew, demMove };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -88,5 +101,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log('pártok tényleges száma a demokráciákban:', r.enp.join(' → '), '| pártok: kezdő', r.parties.start, 'megmaradt', r.parties.survive, 'született', r.parties.born, 'közülük él', r.parties.bornAlive);
     console.log('elmozdulás (n, kvartilisek, 90%):', Object.entries(r.move).map(([y, v]) => `${y} év: ${v.slice(1).join(' / ')} (n=${v[0]})`).join(' | '));
     console.log('jelleg:', JSON.stringify(r.style), '| demokráciaindex:', r.dem.join(' → '));
+    console.log('a demokráciaindex elmozdulása (kvartilisek, 90%; javult/romlott):', Object.entries(r.demMove).map(([y, v]) => `${y} év: ${v.all.join(' / ')} (${v.up}/${v.down})`).join(' | '));
+    console.log('pártrendszer megújulása (a kezdő ≥5%-os pártokból megvan; új pártok aránya, medián / felső kvartilis):', Object.entries(r.renew).map(([y, v]) => `${y} év: ${v.keep}% (demokráciák: ${v.keepDem}%), új: ${v.newMed}% / ${v.newQ3}%`).join(' | '));
   }
 }
