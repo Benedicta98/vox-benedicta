@@ -62,13 +62,35 @@ A játszott ország pártjainak profilja havonta mozog. A mozgás okai (`ideolog
 7. **A választói közép követése.** A kormányra törő, gyakorlatias ellenzéki párt lassan igazodik.
 8. **Szakadás, egyesülés, alapítás.** A kiváló párt a szülőpárt elkötelezettségét örökli, az irányát a kiváló áramlat, illetve az alapító adja. Szülőpárt nélküli új szerveződés elkötelezettsége az ország intézményi szintjéből és az alapító jelleméből jön; a radikális vagy erősen populista alapítás gyengébbről indul.
 
-A többi ország pártjait a szimuláció egyszerűsítve követi: ott nincsenek áramlatok és politikusok, a profil a választási eredményre, a válságra, a kormányzati szerepre és a verseny tisztaságára válaszol.
+A többi ország pártjainak profilja ugyanezekre válaszol (választási eredmény, válság, kormányzati szerep, a verseny tisztasága), és ott is személyek állnak a pártok élén: elnökök, vezető politikusok és áramlatok, lásd a „Szereplők a többi országban” szakaszt. A választói modell ott egyszerűbb, mint a játszott országban.
 
 Minden érdemi elmozdulás naplóba kerül az okával együtt (a párt lapján: „Változások és okaik”), a profil évenkénti állapota pedig megőrződik (a többi országban kétévente).
 
 ## Politikusok
 
 A kitalált szereplők nyolc jellemzője: ambíció, lojalitás, karizma, szakmai kompetencia, integritás, tárgyalókészség, vezetői képesség, politikai befolyás. Saját álláspontjuk van a négy fő tengelyen, amely eltérhet a pártjukétól, és lassan követi a párt mozgását (a hűségeseké gyorsabban). A párton belüli pályájuk a játék korábbi mechanikáira épül: platformot vezethetnek, kihívhatják a pártelnököt, kiléphetnek, pártot alapíthatnak; ezekre mostantól az álláspontjuk és az áramlatuk is hat.
+
+## Szereplők a többi országban
+
+A játszott országon kívül is személyek vezetik a pártokat, az áramlatokat, a kormányt és az államot (`src/polity/elite.ts`). A játszott országban továbbra is a fenti, teljes modell fut.
+
+**Kik a szereplők.**
+- Valós személy csak a kezdőnapon dokumentált kormány- és államfő (név, tisztség, a hivatal kezdete, születési év a Wikidata-kivonatból). Jellemvonást, saját álláspontot és pártállást a program nem rendel hozzájuk (a forrás a pártállásukat nem tartalmazza), ezért párt nélkül szerepelnek. Velük egyetlen szimulált esemény történhet: „távozott hivatalából (szimulált esemény)”. Dokumentált nyilvános álláspontot jelenleg egyetlen valós személyhez sem tölt be a program (`stanceOfReal` üres); ha lesz ilyen forrás, ide köthető be.
+- Minden más szereplő kitalált, és a szövegek így jelölik („kitalált szereplő”). Pártonként egy elnök, két–öt vezető politikus és egy–három áramlat van (a derékhad, és a nagyobb pártokban a párt legjellegzetesebb tengelyén eltérő szárnyak), az áramlatok élén a párt kitalált politikusai állnak. A kitalált szereplőnek hét jellemzője (ambíció, lojalitás, karizma, szakmai kompetencia, integritás, tárgyalókészség, vezetői képesség), saját álláspontja a négy fő tengelyen, saját hangja (radikalizmus, populizmus) és saját demokratikus, illetve jogállami elkötelezettsége van.
+- A nevek az ország névkészletéből származnak, egy országon belül nem ismétlődnek, és ismert valós személy nevét nem kaphatják. Ugyanaz a véletlenmag ugyanazokat a szereplőket adja, más mag másokat. Régi mentésben a réteg betöltéskor pótlódik, ugyanazzal az eredménnyel, mintha a kezdőnapon jött volna létre.
+- A gyűjtőpártoknak („Egyéb”, „Függetlenek”) és a pártrendszer adatai nélküli országok helykitöltő tömbjeinek („Kormányzó erők”, „Egyéb erők”; 35 ország) nincs elnökük és áramlatuk: ott csak a dokumentált tisztségviselők és a kormányváltáskor hivatalba lépő kitalált kormányfő szerepel.
+
+**Mi történik velük.** Minden esély az állapotból számolt érték; a véletlen csak a kimenetek között dönt, és minden esemény okai ugyanebből az állapotból származnak.
+1. *Az elnök húzása.* Az elnök a saját álláspontja, hangja és elkötelezettsége felé húzza a pártját: erősebben, ha nagy a tekintélye (karizma, vezetői képesség, választási mérleg) és egységes a párt; a megbízatása első két évében többszörös erővel, és még erősebben, ha vereség vagy tartós visszaesés után kapott felhatalmazást az irányváltásra. A hang gyorsan változik az elnökkel, a program ugyanilyen ütemben, a demokratikus és jogállami elkötelezettség feleolyan gyorsan. Két év után az elnök hangja is alkalmazkodik a pártja hangulatához (az ambiciózusé gyorsabban, az elveihez ragaszkodóé lassabban). A párt naplójában az ok: „a pártelnök irányvonala”.
+2. *Áramlatok.* Az áramlat hűsége attól függ, mennyire esik egybe az iránya az elnökével, mennyit esett a párt a csúcsához képest, kormányon van-e, és mennyire jó tárgyaló az elnök. Megosztott pártot (60/100 alatti egység) az áramlatok a saját súlypontjuk felé visznek. Vesztes vagy megosztott pártban a vonaltól eltérő, ambiciózus politikus körül új áramlat szerveződhet.
+3. *Elnökválasztás.* Világos vereség vagy a kormány elvesztése után az elnök lemondhat, vagy kihívója akad; az esély a vereség súlyából, az ismételt vereségből, az elnök tekintélyéből és a párt egységéből adódik. Választástól függetlenül is lehet kihívás: tartós visszaesés, megosztottság, hosszú hivatali idő, hosszú ellenzéki lét és ambiciózus vetélytárs együtt adja az esélyét. A jelöltek a párt legambiciózusabb vezető politikusai (és az elnök, ha nem mondott le). A testület két szempont között súlyoz: a tagság súlypontja (az áramlatok súlyával számolt közép, a párt saját irányában valamivel kijjebb; mély elégedetlenség idején élesebb hanggal) és a választhatóság (közelség ahhoz, ahová a párt szavazói távoztak, ennek híján a választói középhez). Az elvhű pártban az első, a gyakorlatias, kormányra törő pártban a második számít többet; ehhez jön a karizma, a vezetői képesség, az ismertség és a jelölt saját áramlatának súlya. Rögzített irány nincs: hogy a párt mérséklődik vagy élesebb hangra vált, az a győztes személyéből következik. Ahol a vereség után elnököt választ a párt, a korábbi személytelen válasz (6. pont fent) helyébe ez lép; ahol nincs elnökválasztás, a személytelen válasz marad.
+4. *Szakadás, átlépés, beolvadás.* A hűségét vesztett, elég nagy áramlat a vezetője mögött kiválhat: az új párt az áramlat irányát és a támogatottság egy részét viszi magával, a szülőpárt elkötelezettségét örökli, elnöke az áramlat vezetője. Kis pártból, illetve a bejutási küszöb alatti várható támogatottsággal ritkán válik ki áramlat. A sérelmet hordozó, kevéssé lojális politikus átléphet a hozzá közelebb álló pártba. A szimulációban alakult, képviselet nélkül maradt, 3% alatti párt beolvadhat a hozzá legközelebb állóba, vagy megszűnhet. A szimulációban frissen megjelenő pártnak alapítója van, és a párt az ő irányát veszi fel.
+5. *Pályák.* A kitalált szereplők öregszenek; 58 év fölött növekvő eséllyel visszavonulnak, ahogy az is, aki alulmaradt a párt vezetéséért folyó versenyben. Helyükre új vezető politikusok lépnek. Valós személyről a program sem életkorra, sem egészségre utaló eseményt nem készít: a dokumentált kormányfő távozásának esélye a hivatali időből és a kormány vezető pártjának visszaeséséből adódik, a szöveg pedig csak ennyi: „távozott hivatalából (szimulált esemény)”.
+6. *Kormányfő és államfő.* Kormányváltáskor a kormány vezető pártjának elnöke lesz a kormányfő (nem új, véletlen név), és ugyanaz a személy marad, amíg hivatalban van; ha a kormány vezető pártja elnököt cserél, parlamentáris rendszerben az új elnök veszi át a kormányt. Az államfőválasztáson a pártok egy-egy vezető politikusukat jelölik; a közvetlen választáson a jelölt karizmája és kompetenciája korlátos mértékben számít. Az elnöki rendszer hivatalban lévő elnökének újraindulása a közhangulattól és a pártja támogatottságának alakulásától függ.
+7. *A kormányfő személye számít.* A kitalált kormányfő saját elkötelezettsége és hangja beleszámít a kormányoldal mandátummal súlyozott értékébe (20–50%-os súllyal, a vezetői képességétől függően; elnöki rendszerben jobban), és innen hat az intézményi dinamikára. Ha az eltérés érdemi, a rendszerváltás okai között szövegesen megjelenik: „a kormányfő (név, kitalált szereplő) elkötelezettsége gyengébb a pártjáénál”. Valós kormányfőnél csak a pártok értékei számítanak.
+8. *A pártelnök és a támogatottság.* Az elnök karizmája, kompetenciája és vezetői képessége korlátos (legfeljebb néhány százalékpontnyi), lassan érvényesülő többletet vagy hátrányt ad a pártjának; az új elnök kezdeti lendülete másfél év alatt elfogy, a hat évnél hosszabb vezetés kopik.
+
+Minden ország szereplőinek van krónikája (a legutóbbi nyolc esemény az okokkal), és minden szereplőnek pályája (pártelnök lett, áramlatot szervezett, pártot váltott, kormányfő lett, visszavonult). A felület számára a `src/polity/view.ts` adja az adatokat: `elitesOf`, `lightFactions`, `careerOf`, `eliteLog`, `eliteStats`.
 
 ## Az országok intézményi mutatói
 
@@ -194,6 +216,35 @@ A versengő autoriter rendszerek száma csökken: ez a típus a modellben a legk
 
 Tizenkét 25 éves játszmában a győztes öt választásból 1–4 alkalommal váltott (összesen 30/60), a leghosszabb győzelmi sor 2–5 választás; a pártrendszer négy játszmában alakult át (a kezdő pártok kisebbségbe kerültek, vagy új párt adott kormányfőt). Nyolc 50 éves játszmában a győztes 11 választásból 2–8 alkalommal váltott (összesen 40/88), a leghosszabb győzelmi sor 2–8 választás. (Ezt a húsz játszmát a megsemmisített választás szabályának javítása előtt mértem; a javítás utáni teljes, 98 játszmás sorozat a TESZTEREDMENYEK.md-ben van: ott a mai Magyarország nyolc 25 éves játszmájában 22/40, nyolc 50 éves játszmájában 54/88 a győztesváltás, a leghosszabb győzelmi sor 4 választás.)
 
+### Szereplők a többi országban (négy 30 éves futás)
+
+Négy független, 30 éves, játékos nélküli futás (Németország, Magyarország, Franciaország, Brazília nézőpontjából, más-más véletlenmaggal), a szereplők rétegével; az összehasonlítás alapja ugyanez a négy futás a réteg nélkül. A számok a réteg első változatára vonatkoznak, a pártok hosszú távú mozgásának újrahangolása előtt.
+
+| Mutató (a 196 nem játszott országban együtt) | Futásonként |
+|---|---|
+| Szereplők a kezdőnapon | 3056, közülük 317 valós tisztségviselő; 620 pártnak van elnöke, 1423 áramlat |
+| Pártelnökváltás | 1935–2045 |
+| Elnökválasztás (ebből a hivatalban lévő megvédte a tisztségét) | 3212–3369 (1277–1383) |
+| Az új elnök iránya: mérsékeltebb / élesebb / folytonos | 699–785 / 606–644 / 585–626 |
+| Személy vezette pártszakadás | 87–113 |
+| Új áramlat | 617–674 |
+| Átlépés másik pártba | 107–142 |
+| Visszavonulás (kitalált szereplők) | 2684–2826 |
+| Kormányfőváltás; ebből valós személy távozása | 814–854; 168–183 |
+| A lezárult pártelnöki megbízatások átlagos hossza | 8,5–8,9 év |
+| A megbízatások megoszlása (2 évnél rövidebb / 2–5 / 5–10 / 10 évnél hosszabb) | 13–15% / 24–27% / 23–26% / 35–37% |
+| Okkal ellátott események aránya | 100% (7784–8086 eseményből) |
+
+A külföldi pártok közül azok, amelyek radikalizmusa 30 év alatt legalább 8 ponttal változott (a kezdőnapon is létező pártok, 617–634 futásonként):
+
+| | A réteg nélkül | A réteggel |
+|---|---|---|
+| radikalizálódott / mérséklődött | 109/166, 115/157, 142/142, 124/167 | 64/100, 57/97, 62/84, 70/85 |
+| populizmusa nőtt / csökkent | 49/123, 56/109, 80/105, 62/118 | 70/69, 84/69, 77/74, 76/80 |
+| demokratikus elkötelezettsége nőtt / csökkent | 22/40, 24/44, 25/41, 22/42 | 22/29, 26/26, 30/29, 32/26 |
+
+A radikalizálódó pártoknál a leggyakoribb fő ok a pártelnök irányvonala (27–44 párt futásonként), utána a tartós kirekesztettség (10–18), a vereség utáni irányváltás (8–18) és a válság (5–7); a mérséklődőknél a pártelnök irányvonala (45–52), a vereség utáni irányváltás (26–31), a kormányképesség keresése (6–15) és a kormányzati felelősség (2–11). A pártok hat dimenzión (gazdasági, társadalmi, nemzeti, demokratikus elkötelezettség, radikalizmus, populizmus) mért elmozdulásának mediánja egy futásban 10, 20 és 30 év után 0,020, 0,039 és 0,052 (a réteg nélkül 0,009, 0,035 és 0,048); a három álláspont-tengelyen 0,017, 0,033 és 0,043 (a réteg nélkül 0,000, 0,008 és 0,022).
+
 ### Amit a mérések alapján javítottam
 
 - **Menetrendszerű kormányváltás.** A hangolás előtti nyolc futásban a játszott országokban a győztes a választások 76%-án váltott (68/90), a kormány élén álló párt pedig 98 választásra 86-szor. Az ok: az ellenzéki pártok a saját ügyük képviseletéért folyamatos előnyt kaptak, a kormánypártok nem. Most a kormánypárt is részesül a saját ügyéből, ha a teljesítmény a megszokottnál jobb, és veszít, ha romlik; az előny a hivatali idővel halványul.
@@ -208,7 +259,13 @@ Tizenkét 25 éves játszmában a győztes öt választásból 1–4 alkalommal 
 - **A zárt diktatúrák nagyon stabilak.** Oroszország, Belarusz, Irán és Szaúd-Arábia nyolc futásból egyben sem változott; Kína egyben, Egyiptom kettőben (mindkettő totalitárius irányba), Kuba kettőben.
 - **Az államforma ritkán változik.** A köztársasággá alakulás csak uralkodói vagy vallási vezetés elleni sikeres felkelésből következik; a mért futásokban ilyen nem volt. Köztársaságból monarchia nem lehet.
 - **A becsült pártprofilok** (a külföldi pártok 46%-a) nem forrásadatok; a belőlük következő rendszerváltások ennyivel bizonytalanabbak. A középértékkel becsült kormánypártok például sosem semmisítenek meg választást, mert a modell nem feltételez róluk gyenge elkötelezettséget.
-- **Valós személyhez a program nem rendel jellemvonást**, ezért a vezetőváltás ideológiai hatása csak kitalált pártvezetőknél érvényesül; a valós vezetőjű pártok a kezdeti években csak a többi mozgatórugó hatására változnak.
+- **Valós személyhez a program nem rendel jellemvonást**, ezért a vezetőváltás ideológiai hatása csak kitalált pártvezetőknél érvényesül; a játszott országban a valós vezetőjű pártok a kezdeti években csak a többi mozgatórugó hatására változnak.
+- **A többi ország pártelnökei a kezdőnaptól kitalált szereplők.** A forrás csak a kormány- és az államfőt dokumentálja, a pártelnököket és a pártállást nem; ezért a dokumentált kormányfő párt nélkül szerepel, és amikor távozik, a kormány vezető pártjának kitalált elnöke lép a helyére. Valós államfő csak ott távozik, ahol az országmodul államfőválasztást tart.
+- **A szereplők rétege kevesebb pártot mozdít ki a radikalizmus tengelyén, mint a korábbi személytelen modell** (30 év alatt a pártok 24–26%-a mozdult legalább 8 pontot, korábban 43–46%), mert ahol a párt a vereség után elnököt választ, a személytelen irányváltás helyébe az új elnök – többnyire kisebb – húzása lép. A populizmus és a demokratikus elkötelezettség változása kiegyenlítettebb lett; a radikalizmusnál a mérséklődés továbbra is gyakoribb (1,2–1,7-szeres).
+- **Az Egyesült Királyság, India, Lengyelország és Szingapúr első lépése a szereplők rétegével is minden mért futásban ugyanaz**, hasonló évben (2033–2037, 2038–2039, 2030–2032, 2037–2042): ezeket az utakat a kiinduló kormányoldal és a választói modell határozza meg, nem a személyek.
+- **A zárt rendszerek uralkodó köre nincs személyekre bontva**: ott a vezetőváltás továbbra is a rendszerszintű utódlási szabályból következik, a szereplők rétege csak a nevet és a tisztséget követi. Az uralkodói kormányzású országok helykitöltő tömbjeinek („Kormány”, „Egyéb”) nincs pártvezetése.
+- **A pártelnöki megbízatások harmada tíz évnél hosszabb**; a kihívás esélye a tartós visszaesésből, a megosztottságból és a hosszú hivatali időből adódik, de a stabil, egységes pártok elnökei ritkán távoznak.
+- **A szereplők és a krónikák az állapot méretét növelik**: 50 év után 1,9–2,0 MB-tal (két futásban 5,3 → 7,2 és 5,6 → 7,6 MB), ebből a személyek 0,8 MB, a krónikák 0,3 MB, az áramlatok 0,2 MB, a pártok hosszabb változásnaplója 0,2 MB; a mentés tömörítve tárolódik. Egy tízéves futás ideje azonos terhelés mellett, párban mérve 5–12%-kal nőtt (a processzoridő 17–26%-kal).
 - A mérések két-két véletlenmagot használnak országonként; ritka események (államforma-váltás, totalitárius fordulat) gyakoriságáról ennyiből nem lehet megbízhatóan nyilatkozni.
 
 ## Megismétlés
@@ -218,4 +275,5 @@ Tizenkét 25 éves játszmában a győztes öt választásból 1–4 alkalommal 
 | `npm run polity -- HUN 50 mag hu-2026-12` | 50 éves önálló futás összesítése (ország, évek, véletlenmag, forgatókönyv vagy `-`) |
 | `node tools/polity.ts DEU 50 mag - --json` | ugyanez géppel olvasható alakban |
 | `node --test tests/polity.test.ts tests/polity50.test.ts` | a réteg tesztjei, köztük három 50 éves futás |
+| `node --test tests/elite.test.ts` | a többi ország szereplőinek tesztjei |
 | `python3 -I tools/data/vdem.py <pyreadr mappa> <vdem.RData> <vparty.RData> data/world` | az adatfájlok újraépítése a letöltött V-Dem csomagból (a program fejléce leírja a lépéseket) |

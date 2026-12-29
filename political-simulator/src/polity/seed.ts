@@ -9,6 +9,7 @@ import { clamp } from '../core/dmath.ts';
 import { hashString } from '../core/rng.ts';
 import { ymd } from '../core/calendar.ts';
 import { AXES, D, I, INDS, ND, NI, classify, extreme, label, scores } from './dims.ts';
+import { ensureElite } from './elite.ts';
 
 const c01 = (x: number): number => clamp(x, 0.02, 0.98);
 /** névből származó, ismételhető szórás −1…1 (nem fogyasztja a szimuláció véletlenszám-folyamait) */
@@ -181,6 +182,7 @@ export function ensurePolity(w: World): void {
     ensureFactions(n, P);
   }
   for (const a of Object.values(n.actors)) if (a.kind === 'politician' && a.active && !a.q && !a.pos && a.party) { const P = n.parties.find((x) => x.id === a.party); if (P?.ideo) a.pos = personalPos(P, a); }
+  ensureElite(w); // a többi ország szereplői (elnökök, vezető politikusok, áramlatok, kormány- és államfő): elite.ts
 }
 /** A szimulációban alakult párt (játszott ország): a kiváló áramlat, illetve az alapító saját álláspontja adja az irányt. */
 function bornParty(n: Nation, P: Party, c: Country): Seed {
@@ -196,7 +198,7 @@ function bornParty(n: Nation, P: Party, c: Country): Seed {
   return { v, s: 'e'.repeat(ND), ref: old ? `a szimulációban alakult: kivált ${old.short} pártból` : 'a szimulációban alakult párt' };
 }
 /** A szimulációban megjelent új erő egy másik országban: a kormány fő pártjával szemközti oldalról, a válság mélységéhez mért populizmussal. */
-function bornLight(c: Country, p: LightParty): Seed {
+export function bornLight(c: Country, p: LightParty): Seed {
   const g = [...c.parties].filter((q) => q.inGov && q.ideo).sort((a, b) => b.seats - a.seats)[0]?.ideo?.v, key = c.id + '/' + p.id, K = clamp((46 - c.satisfaction) / 22, 0, 1), v = new Array<number>(ND).fill(0.5);
   const { E, L } = scores(c.pol!.i);
   AXES.forEach((k, j) => { v[D[k]] = c01(g ? 0.5 - 0.55 * (g[D[k]] - 0.5) + 0.16 * jit(key, j) : 0.5 + 0.2 * jit(key, j)); });

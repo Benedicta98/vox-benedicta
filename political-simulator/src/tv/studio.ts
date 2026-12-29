@@ -207,7 +207,9 @@ export function fictionalWorld(w: World): { world: World; names: ReturnType<type
   for (const e of n.elections) for (const key of Object.keys(e.names ?? {})) { const v = e.names[key]; e.names[key] = [H(v[0]), N.partyColor[key] && /^#/.test(v[1]) ? N.partyColor[key] : H(v[1])]; }
   for (const v of n.byel ?? []) v.name = H(v.name);
   for (const v of n.vacant ?? []) v.name = H(v.name);
-  for (const c of Object.values(f.countries)) { c.leader = A(c.leader); delete c.leaderQ; delete c.leaderActing; delete c.leaderDoubt; if (c.head) c.head = A(c.head); delete c.headQ; delete c.headActing; delete c.headDoubt; if (c.id !== f.focus) for (const p of c.parties) { p.name = A(p.name); p.short = A(p.short); } else for (const p of c.parties) { p.name = H(p.name); p.short = H(p.short); } }
+  for (const c of Object.values(f.countries)) { c.leader = A(c.leader); delete c.leaderQ; delete c.leaderActing; delete c.leaderDoubt; if (c.head) c.head = A(c.head); delete c.headQ; delete c.headActing; delete c.headDoubt;
+    if (c.elite) { for (const a of Object.values(c.elite.p)) if (a.q) { a.name = A(a.name); delete a.q; a.born = 0; } for (const e of c.elite.log) { e.t = A(e.t); e.why = e.why.map(A); } } // a szereplők között a valós tisztségviselők is kitalált nevet kapnak
+    if (c.id !== f.focus) for (const p of c.parties) { p.name = A(p.name); p.short = A(p.short); } else for (const p of c.parties) { p.name = H(p.name); p.short = H(p.short); } }
   if (f.local) { for (const key of Object.keys(f.local.names)) f.local.names[+key] = H(f.local.names[+key]); if (f.local.capital) f.local.capital.name = H(f.local.capital.name); }
   return { world: f, names: N };
 }
