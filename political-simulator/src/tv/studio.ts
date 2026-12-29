@@ -202,7 +202,8 @@ export function fictionalWorld(w: World): { world: World; names: ReturnType<type
   for (const c of n.cons) if (c.mp) { c.mp.name = H(c.mp.name); delete c.mp.q; }
   for (const g of n.regions) if (g.head) g.head.name = H(g.head.name);
   for (const x of n.news) { const fx = x.topic === 'world' || x.topic === 'diplomacy' ? A : H; x.title = fx(x.title); x.body = fx(x.body); }
-  for (const x of n.chron ?? []) x.text = H(x.text);
+  for (const x of n.chron ?? []) { x.text = H(x.text); if (x.why) x.why = x.why.map(H); } // az okok szövegében is szerepelhet párt- vagy személynév
+  for (const x of Object.values(n.because ?? {})) x.w = x.w.map(H);
   for (const b of n.bills) b.title = H(b.title);
   for (const e of n.elections) for (const key of Object.keys(e.names ?? {})) { const v = e.names[key]; e.names[key] = [H(v[0]), N.partyColor[key] && /^#/.test(v[1]) ? N.partyColor[key] : H(v[1])]; }
   for (const v of n.byel ?? []) v.name = H(v.name);

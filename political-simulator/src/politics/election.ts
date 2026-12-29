@@ -3,8 +3,9 @@ import { affinity, runoff } from './runoff.ts';
 import { runLocal } from '../local/sim.ts';
 import { BLOC_HU } from '../local/data.ts';
 import type { ElectionRecord, Nation, PartyId, World } from '../world/types.ts';
-import { actor, isPlayerParty, news, party, politicians, rngOf, seatsOf, shiftSupport, uid, unseatParty } from '../game/context.ts';
-import { tally, activeParties, type Tally } from '../society/model.ts';
+import { actor, because, forget, isPlayerParty, news, party, politicians, rngOf, seatsOf, shiftSupport, uid, unseatParty } from '../game/context.ts';
+import { tally, activeParties, partyPull, type Tally } from '../society/model.ts';
+import { ledgerElection } from '../society/ledger.ts';
 import { allocate, applyThreshold, countPlurality, hungarian, hungarian89, largestRemainder, mmp, type ConstituencyResult, type Formula } from '../institutions/electoral.ts';
 import { HISTORIC_BEFORE, REFORM_FROM, REGIONAL_SEATS } from '../institutions/modules/hu-history.ts';
 import { clamp, dexp } from '../core/dmath.ts';
@@ -16,7 +17,7 @@ import { closeCampaign } from './campaign.ts';
 import { formGovernment, startFormation } from './formation.ts';
 import { say } from '../events/text.ts';
 import { num, pct, theW, translative } from '../i18n/hungarian.ts';
-import { iso, parseDay, ymd } from '../core/calendar.ts';
+import { fmtDate, iso, parseDay, ymd } from '../core/calendar.ts';
 import { POLICY } from '../gov/policies.ts';
 import { norm } from '../gov/effects.ts';
 import { afterParliamentElection, candidacyVotes } from '../career/national.ts';
@@ -135,6 +136,7 @@ export function parliamentaryElection(w: World): ElectionRecord {
   if (candidacyVotes(w, ct)) Object.assign(a, allocateSeats(w, ct, r)); // a játékos egyéni jelöltsége a saját körzetében
   const rec: ElectionRecord = { id: uid(n, 'e'), day: w.day, country: n.id, kind: 'parliament', simulated: true, turnout: ct.turnout, list: Object.fromEntries(ids.map((p) => [p, sh[p]])), seats: Object.fromEntries(Object.entries(a.seats).filter((x) => x[1])), smc: a.smc, listSeats: a.listSeats, fragments: a.fragments, winners: a.winners, shares: Object.fromEntries(n.cons.map((q, i) => [q.id, roundShares(ct.cons[i]?.votes ?? ct.listCons[i])])), names: names(n, ids), valid: Object.values(a.list).reduce((x, y) => x + y, 0), note: a.note };
   if (so) rec.second = { party: so.party, shift: Math.round(so.shift * 1e4) / 1e4, why: so.why }; // a félidős hatás visszakövethető: melyik pártra, mekkora és miért
+  ledgerElection(w, rec, ct.tally.national, partyPull, so); // az okbontás a kampány lezárása előtt készül: mi mozgatta a pártok támogatottságát az előző választás óta (rec.causes)
   for (const e of n.elections.filter((x) => x.kind === 'parliament' && x.simulated).slice(0, -2)) delete e.shares; // a mentés méretének korlátozása
   n.elections.push(rec); closeCampaign(w);
   seatMps(n, r, poolOf(n.id, ROW.get(n.id)?.sub), a.seats, a.winners, ymd(w.day).y);
@@ -146,11 +148,12 @@ export function parliamentaryElection(w: World): ElectionRecord {
   afterParliamentElection(w, rec); // a játékos mandátuma és az összeférhetetlenség
   // törvényjavaslatok a ciklussal megszűnnek
   for (const b of n.bills) if (!['law', 'rejected', 'withdrawn'].includes(b.stage)) { b.stage = 'withdrawn'; b.note = 'a ciklus vége'; }
+  forget(w, 'gov'); because(w, 'gov', [`a ${fmtDate(w.day).replace(/\.$/, '')}-i választás eredménye: ${o.slice(0, 4).map(([p, s]) => `${party(n, p)?.short ?? p} ${s}`).join(', ')} mandátum a ${S}-ból`], 200); // a választás utáni kormány első oka maga az eredmény
   if (spec.system !== 'presidential') startFormation(w);
   else if (collegeElection(w, rec)) { /* országmodul: elektori elnökválasztás, a győztes a beiktatás napján lép hivatalba */ }
   else if (n.president.until - w.day < 270 || !n.government) presidentialGov(w, r, rec);
   else { // félidős választás: az elnök marad, a törvényhozási erőviszony változik
-    const g = n.government, s = rec.seats[g.parties[0]] ?? 0; g.caretaker = false; g.coherence = clamp(g.coherence + (s * 2 > n.mps.length ? 0.06 : -0.06), 0.1, 1);
+    forget(w, 'gov'); const g = n.government, s = rec.seats[g.parties[0]] ?? 0; g.caretaker = false; g.coherence = clamp(g.coherence + (s * 2 > n.mps.length ? 0.06 : -0.06), 0.1, 1);
     news(w, { topic: 'election', w: 0.86, title: s * 2 > n.mps.length ? 'Félidős választás: az elnök pártja többségben' : 'Félidős választás: ellenzéki többség az elnökkel szemben', body: `${actor(n, g.pm)?.name ?? 'Az elnök'} pártja ${s} helyet szerzett a ${n.mps.length} közül. ${s * 2 > n.mps.length ? 'A kormány a saját szavazataival is átviheti a javaslatait.' : 'A következő években minden törvényhez és a költségvetéshez is alku kell.'}${so ? ` Az eredmény egyik oka: ${so.why}.` : ''}`, actors: [g.pm], data: { election: rec.id } });
   }
   return rec;
@@ -167,14 +170,17 @@ function aftermath(w: World, before: Record<string, number>, rec: ElectionRecord
     p.cohesion = clamp(p.cohesion + (d > 0 ? 0.05 : -0.10 * clamp(-d / Math.max(8, before[p.id] ?? 8), 0, 1)), 0.2, 0.95);
     for (const x of p.pledges) if (x.state === 'open' && !n.government?.parties.includes(p.id)) x.day = w.day;
     if (n.government?.parties.includes(p.id)) { for (const x of p.pledges) if (x.state === 'open' && x.day < n.government.since + 60) { x.state = 'broken'; } }
-    const L = actor(n, p.leader); if (L) { L.approval = clamp(L.approval + clamp((d / n.mps.length) * 60, -14, 12), 5, 90); if (d < -0.25 * (before[p.id] ?? 0) && (before[p.id] ?? 0) > 3 && !isPlayerParty(w, p.id) && r.bool(0.35 + 0.35 * L.traits.integrity)) n.schedule.push({ day: w.day + r.int(1, 5), what: 'stepdown', data: { party: p.id } }); }
-    if (!s && v < 0.006 && r.bool(0.35) && !isPlayerParty(w, p.id) && p.id !== 'NEMZ') { unseatParty(n, p.id); p.active = false; news(w, { topic: 'party', w: 0.4, title: `Megszűnik a ${p.short}`, body: `A párt ${pct(v, 2)}-os eredménye után kimondta feloszlását.`, actors: [], tone: -0.2 }); }
+    const L = actor(n, p.leader); if (L) { L.approval = clamp(L.approval + clamp((d / n.mps.length) * 60, -14, 12), 5, 90); if (d < -0.25 * (before[p.id] ?? 0) && (before[p.id] ?? 0) > 3 && !isPlayerParty(w, p.id) && r.bool(0.35 + 0.35 * L.traits.integrity)) { n.schedule.push({ day: w.day + r.int(1, 5), what: 'stepdown', data: { party: p.id } }); because(w, 'leader:' + p.id, [`a ${p.short} a ${fmtDate(w.day).replace(/\.$/, '')}-i választáson ${before[p.id]} helyett ${s} mandátumot szerzett (listás eredménye ${pct(v)})`, 'a pártelnök a választási eredmény után távozott a párt éléről'], 8); } }
+    if (!s && v < 0.006 && r.bool(0.35) && !isPlayerParty(w, p.id) && p.id !== 'NEMZ') { unseatParty(n, p.id); p.active = false; because(w, 'party:' + p.id, [`a párt a ${fmtDate(w.day).replace(/\.$/, '')}-i választáson ${pct(v, 2)}-ot ért el, és nem szerzett mandátumot`, 'a párt a választás után kimondta a feloszlását']); news(w, { topic: 'party', w: 0.4, title: `Megszűnik a ${p.short}`, body: `A párt ${pct(v, 2)}-os eredménye után kimondta feloszlását.`, actors: [], tone: -0.2 }); }
   }
 }
 /** Elnöki rendszer: az elnök maga alakít kormányt. `rec`: az egyidejű parlamenti választás, ha van. */
 function presidentialGov(w: World, r: Rng, rec: ElectionRecord | null): void {
   const n = w.nation, res = presidentVote(w, r); const P = res.winner, L = actor(n, party(n, P)!.leader)!; n.president = { actor: L.id, since: w.day, until: w.day + Math.round(w.countries[n.id].inst.head.termMonths * 30.44) + 75 }; // a beiktatás hetekkel a választás után van
   news(w, { topic: 'election', w: 0.98, title: `${L.name} az új elnök`, body: `${res.rounds > 1 ? 'A második fordulóban' : 'Már az első fordulóban'} a szavazatok ${pct(res.final)}-ával győzött. Pártjának ${rec ? rec.seats[P] ?? 0 : seatsOf(n, P)} képviselői helye van.`, actors: [L.id], data: rec ? { election: rec.id } : {} });
+  const fr = Object.entries(res.first).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([p, v]) => `${party(n, p)?.short ?? p} ${pct(v)}`).join(', '), how = `${res.rounds > 1 ? 'a második fordulóban' : 'már az első fordulóban'} a szavazatok ${pct(res.final)}-ával győzött`;
+  because(w, 'head', [`elnökválasztás: a ${party(n, P)!.short} jelöltje ${how}`, `a jelöltek aránya az első fordulóban (jelölő párt szerint): ${fr}`, 'az elnökjelöltek esélyét pártjuk támogatottsága és a jelöltek megítélése adja (véletlen taggal)']);
+  forget(w, 'gov'); because(w, 'gov', [`elnöki rendszer: a kormányt a megválasztott elnök alakítja; a ${party(n, P)!.short} jelöltje ${how}`, `a jelöltek aránya az első fordulóban (jelölő párt szerint): ${fr}`, `az elnök pártjának ${rec ? rec.seats[P] ?? 0 : seatsOf(n, P)} helye van a törvényhozásban`], 2);
   n.government!.caretaker = false; formGovernment(w, [P], L.id);
 }
 export function presidentVote(w: World, r: Rng): { winner: PartyId; final: number; rounds: number; first: Record<PartyId, number> } {
@@ -191,12 +197,15 @@ export function headElection(w: World): void {
   const n = w.nation, r = rngOf(w, 'election'), spec = w.countries[n.id].inst; if (spec.head.by === 'hereditary' || spec.head.by === 'appointed') { n.president.until = w.day + 99999; return; }
   const old = actor(n, n.president.actor), g = n.government; let who = '', body = '';
   const cand = Object.values(n.actors).filter((a) => a.active && a.id !== old?.id && a.id !== g?.pm && a.kind !== 'journalist' && a.id !== w.player?.actor && ymd(w.day).y - a.born > 40).sort((a, b) => b.fame + b.traits.integrity - a.fame - a.traits.integrity).slice(0, 8);
-  if (spec.head.by === 'people') { const res = presidentVote(w, r); who = party(n, res.winner)!.leader; const second = politicians(n, res.winner).filter((a) => a.id !== who).sort((a, b) => b.fame - a.fame)[0]; if (g?.pm === who && second) who = second.id; body = `${res.rounds > 1 ? 'A második fordulóban' : 'Az első fordulóban'} ${pct(res.final)}-os eredménnyel győzött.`; n.elections.push({ id: uid(n, 'e'), day: w.day, country: n.id, kind: 'president', simulated: true, turnout: n.turnout, list: res.first, seats: {}, names: names(n, Object.keys(res.first)), valid: 0 }); }
+  if (spec.head.by === 'people') { const res = presidentVote(w, r); who = party(n, res.winner)!.leader; const second = politicians(n, res.winner).filter((a) => a.id !== who).sort((a, b) => b.fame - a.fame)[0]; if (g?.pm === who && second) who = second.id; body = `${res.rounds > 1 ? 'A második fordulóban' : 'Az első fordulóban'} ${pct(res.final)}-os eredménnyel győzött.`; n.elections.push({ id: uid(n, 'e'), day: w.day, country: n.id, kind: 'president', simulated: true, turnout: n.turnout, list: res.first, seats: {}, names: names(n, Object.keys(res.first)), valid: 0 });
+    because(w, 'election:president', ['közvetlen választás az államfői tisztség betöltésére', `a győztes a ${party(n, res.winner)!.short} jelöltje: ${res.rounds > 1 ? 'a második fordulóban' : 'az első fordulóban'} ${pct(res.final)}`, 'a jelöltek esélyét pártjuk támogatottsága és a jelöltek megítélése adja (véletlen taggal)']);
+    because(w, 'head', [`közvetlen államfőválasztás: a ${party(n, res.winner)!.short} jelöltje ${res.rounds > 1 ? 'a második fordulóban' : 'az első fordulóban'} ${pct(res.final)}-os eredménnyel győzött`, g?.pm === party(n, res.winner)!.leader && second ? 'a győztes párt elnöke kormányfő, ezért a tisztséget a párt másik politikusa tölti be' : '']); }
   else {
     const reelect = old && old.active && (n.effect.presTerms ?? 1) < 2 && r.bool(0.35 + 0.3 * (old.approval - 50) / 25); const c = reelect ? old : r.weighted(cand, (a) => 0.1 + a.fame * (a.party && g?.parties.includes(a.party) ? 1.4 : a.party ? 0.15 : 1)); if (!c) return; who = c.id; n.effect.presTerms = reelect ? 2 : 1;
     const gs = g ? g.parties.reduce((a, p) => a + seatsOf(n, p), 0) : 0, yes = Math.round(gs * r.range(0.95, 1)) + Math.round((n.mps.length - gs) * clamp(c.traits.integrity - 0.45, 0, 0.5)); body = yes * 3 >= n.mps.length * 2 ? `Már az első fordulóban megkapta a kétharmadot (${yes} szavazat).` : `A második fordulóban ${yes} szavazattal, egyszerű többséggel választották meg.`;
+    because(w, 'head', ['az államfőt a parlament választja', `${yes} szavazatot kapott a ${n.mps.length}-ból: ${yes * 3 >= n.mps.length * 2 ? 'az első fordulóban megvolt a kétharmad' : 'a második fordulóban egyszerű többséggel választották meg'}`, `a kormánypártoknak ${gs} mandátuma van`, c.party && g?.parties.includes(c.party) ? 'a jelöltet a kormányoldal állította' : !c.party ? 'pártonkívüli jelölt' : '']);
   }
-  const a = actor(n, who)!; if (old && old.id !== who) old.role = 'volt államfő'; if (spec.head.by === 'parliament') { a.role = spec.head.title; a.party = null; a.kind = 'institution'; if (g) g.ministers = g.ministers.filter((m) => m.actor !== who); for (const p of n.parties) if (p.leader === who) n.schedule.push({ day: w.day + 2, what: 'stepdown', data: { party: p.id } }); } else a.role = spec.head.title;
+  const a = actor(n, who)!; if (old && old.id !== who) old.role = 'volt államfő'; if (spec.head.by === 'parliament') { a.role = spec.head.title; a.party = null; a.kind = 'institution'; if (g) g.ministers = g.ministers.filter((m) => m.actor !== who); for (const p of n.parties) if (p.leader === who) { n.schedule.push({ day: w.day + 2, what: 'stepdown', data: { party: p.id } }); because(w, 'leader:' + p.id, ['a párt elnökét államfővé választották; az államfői tisztség pártelnökséggel nem fér össze'], 4); } } else a.role = spec.head.title;
   a.fame = Math.max(a.fame, 0.6); n.president = { actor: who, since: w.day, until: w.day + Math.round(spec.head.termMonths * 30.4375) };
   news(w, { topic: 'politics', w: 0.8, title: old?.id === who ? `Újraválasztották: ${a.name} marad ${theW(spec.head.title)}` : `${a.name} lett ${theW(spec.head.title)}`, body, actors: [who], tone: 0.1 });
 }
@@ -211,6 +220,7 @@ export function localElection(w: World): void {
   for (const x of n.regions) { const v: Record<string, number> = {}; n.cons.forEach((c, i) => { if (c.region === x.id) for (const [p, k] of Object.entries(ct.listCons[i])) if (!MINOR.has(p)) v[p] = (v[p] ?? 0) + k * (0.6 + 0.8 * (party(n, p)?.org ?? 0.3)) * (n.localControl[x.id] === p ? 1.18 : 1); }); const top = det?.lead[x.id] ?? Object.entries(v).sort((a, b) => b[1] - a[1])[0]?.[0]; if (!top) continue; winners[x.id] = top; won[top] = (won[top] ?? 0) + 1; n.localControl[x.id] = top; const a = det ? null : r.pick(politicians(n, top).filter((q) => !q.q)) ?? null; x.head = { party: top, name: a?.name ?? party(n, top)!.short }; }
   const sh = share(ct.list), ids = Object.keys(sh).filter((p) => sh[p] > 0.002), o = Object.entries(won).sort((a, b) => b[1] - a[1]), flips = Object.keys(winners).filter((k) => prev[k] && prev[k] !== winners[k]);
   n.elections.push({ id: uid(n, 'e'), day: w.day, country: n.id, kind: 'local', simulated: true, turnout: ct.turnout, list: Object.fromEntries(ids.map((p) => [p, sh[p]])), seats: won, winners, names: names(n, ids), valid: ct.valid }); closeCampaign(w);
+  because(w, 'election:local', ['a választási naptár szerint esedékes önkormányzati választás', 'a modell a parlamenti választásnál alacsonyabb részvétellel számol, a helyi vezetésnél a pártok szervezettsége és a hivatalban lévő vezetés előnye is számít', `a régiók élén: ${o.slice(0, 4).map(([p, k]) => `${party(n, p)?.short ?? p} ${k}`).join(', ')}${flips.length ? `; ${flips.length} régió vezetése cserélt gazdát` : '; egyetlen régió vezetése sem cserélt gazdát'}`]);
   for (const [p, k] of o) { const P = party(n, p)!; P.org = clamp(P.org + 0.04 * (k / n.regions.length), 0.05, 0.97); shiftSupport(n, p, 0.015); }
   if (det) { const S = det.summary, nm = (b: string): string => party(n, b)?.short ?? BLOC_HU[b] ?? b, ls = (o: Record<string, number>, k = 3): string => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, k).map(([b, c]) => `${nm(b)} ${num(c)}`).join(', '); n.elections.at(-1)!.local = S; news(w, { topic: 'election', w: 0.86, title: say(n, r, [`Önkormányzati választás: a nagyobb városok élén ${ls(S.towns)}`, `Döntöttek a települések: ${num(S.flips)} polgármesteri szék cserélt gazdát`]), body: `Polgármesterek jelölő szervezet szerint: ${ls(S.mayors, 4)}. A főpolgármester ${S.capital.name} (${nm(S.capital.bloc)}). Vármegyei közgyűlési helyek: ${ls(S.county, 4)}. A részvétel ${pct(ct.turnout)}.`, data: { election: n.elections.at(-1)!.id } }); return; }
   news(w, { topic: 'election', w: 0.82, title: say(n, r, [`Önkormányzati választás: ${o.map(([p, k]) => `${party(n, p)?.short} ${k}`).slice(0, 3).join(', ')} régió`, `Döntöttek a helyi vezetőkről: ${party(n, o[0][0])?.short} az élen`]), body: `${flips.length ? `${flips.length} régió vezetése cserélt gazdát: ${flips.slice(0, 4).map((k) => n.regions.find((x) => x.id === k)?.name).join(', ')}.` : 'Egyetlen régió vezetése sem cserélt gazdát.'} A részvétel ${pct(ct.turnout)}.`, data: { election: n.elections.at(-1)!.id } });
@@ -220,6 +230,7 @@ export function epElection(w: World): void {
   if (w.nation.id === 'HUN' && w.start < parseDay(HISTORIC_BEFORE) && !w.countries.HUN.orgs.includes('EU')) { closeCampaign(w); return; } // történelmi kezdőpont: a csatlakozás előtt nincs európai parlamenti választás
   const n = w.nation, r = rngOf(w, 'election'), seats = n.id === 'HUN' ? 21 : Math.max(6, Math.round(6 + Math.sqrt(w.countries[n.id].demo.pop) * 9)), ct = castVotes(w, r, { shift: -0.12, swing: 0.05, smc: false }), l = Object.entries(ct.list).map(([id, votes]) => ({ id, votes, threshold: 0.05 })), t = applyThreshold(l), m = Object.fromEntries(allocate(t.in.length ? t.in : l, Math.min(96, seats), 'dhondt')), sh = share(ct.list), ids = Object.keys(sh).filter((p) => sh[p] > 0.002), o = Object.entries(sh).sort((a, b) => b[1] - a[1]);
   n.elections.push({ id: uid(n, 'e'), day: w.day, country: n.id, kind: 'ep', simulated: true, turnout: ct.turnout, list: Object.fromEntries(ids.map((p) => [p, sh[p]])), seats: m, names: names(n, ids), valid: ct.valid }); closeCampaign(w); shiftSupport(n, o[0][0], 0.02);
+  because(w, 'election:ep', ['a választási naptár szerint esedékes európai parlamenti választás', 'országos listás szavazás 5%-os küszöbbel; a modell a parlamenti választásnál alacsonyabb részvétellel számol', `a mandátumok: ${Object.entries(m).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([p, k]) => `${party(n, p)?.short ?? p} ${k}`).join(', ')}`]);
   news(w, { topic: 'election', w: 0.8, title: say(n, r, [`EP-választás: ${party(n, o[0][0])?.short} az első helyen`, `Európai voksolás: így oszlik meg a ${Math.min(96, seats)} mandátum`]), body: `${Object.entries(m).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).map(([p, s]) => `${party(n, p)?.short} ${s}`).join(', ')} hely. A részvétel ${pct(ct.turnout)}.`, data: { election: n.elections.at(-1)!.id } });
 }
 /** Népszavazás: a kérdés tartalma, a kormány megítélése és a részvételi küszöb dönt. */
@@ -229,6 +240,7 @@ export function referendum(w: World, d: { policy: string; dir: number; by: strin
   const T = clamp(turn / size, 0.1, 0.92), Y = yes / tot, spec = w.countries[n.id].inst, valid = T >= spec.referendumQuorum, ok = valid && Y > 0.5;
   n.elections.push({ id: uid(n, 'e'), day: w.day, country: n.id, kind: 'referendum', simulated: true, turnout: T, list: { igen: Y, nem: 1 - Y }, seats: {}, names: { igen: ['Igen', '#00a888'], nem: ['Nem', '#e76624'] }, valid: 0, note: d.title });
   if (ok) { n.policy[p.id] = to; n.effect['chg:' + p.id] = w.day; if (d.by) shiftSupport(n, d.by, 0.05); if (g) shiftSupport(n, g, -0.04); }
+  because(w, 'election:referendum', [`a népszavazás kérdése: ${d.title}${party(n, d.by) ? `; kezdeményezte: ${party(n, d.by)!.short}` : ''}`, `az igenek aránya ${pct(Y)}, a részvétel ${pct(T)} (az érvényességhez ${pct(spec.referendumQuorum, 0)} kell)`, !valid ? 'érvénytelen: a részvétel nem érte el a küszöböt' : ok ? 'érvényes és eredményes: a döntés kötelező' : 'érvényes, de a nemek győztek: a szabályozás nem változik', 'a társadalmi csoportok szavazatát a kérdés rájuk gyakorolt hatása, az elégedettségük és a kormányt vezető párthoz való kötődésük adta (véletlen taggal)']);
   news(w, { topic: 'election', w: 0.88, title: say(n, r, !valid ? [`Érvénytelen a népszavazás: ${d.title}`, 'Kevesen mentek el: érvénytelen a népszavazás'] : ok ? [`Az igenek győztek: ${d.title}`, `Érvényes és eredményes népszavazás: ${d.title}`] : [`A nemek győztek: ${d.title}`]), body: `A részvétel ${pct(T)}, az igenek aránya ${pct(Y)}. ${ok ? `Az eredmény kötelező: ${theW(p.name.toLowerCase())} ${num(to, 1)} ${p.unit} lesz.` : valid ? 'A jelenlegi szabályozás marad.' : `Az érvényességhez ${pct(spec.referendumQuorum, 0)}-os részvétel kellett volna.`}`, cause: d.cause, data: { election: n.elections.at(-1)!.id, issue: p.issue } });
 }
 

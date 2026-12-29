@@ -5,7 +5,7 @@
  */
 import type { Nation, Party, PartyId, World } from '../world/types.ts';
 import { renameBloc } from '../local/sim.ts';
-import { actor, inGov, isPlayerParty, news, party, seatsOf } from '../game/context.ts';
+import { actor, because, inGov, isPlayerParty, news, party, seatsOf } from '../game/context.ts';
 import { lumped } from '../events/kinds.ts';
 import { activeParties, calibrate, looseness, refreshSupport, tally } from '../society/model.ts';
 import { clamp, dexp, dlog } from '../core/dmath.ts';
@@ -40,7 +40,7 @@ export function mergeParties(w: World, s: MergeSpec): { ok: boolean; text: strin
   a.pollMemory = Array.from({ length: Math.max(...ps.map((p) => p.pollMemory.length)) }, (_, i) => Math.round(ps.reduce((q, p) => q + (p.pollMemory.at(-1 - i) ?? 0), 0) * 1000) / 1000).reverse();
   for (const q of n.parties) if (q.active && !all.has(q.id)) { q.relations[K] = mean((p) => q.relations[p.id] ?? 0); a.relations[q.id] = mean((p) => p.relations[q.id] ?? 0); for (const id of out) delete q.relations[id]; } for (const id of out) delete a.relations[id];
   a.name = (s.name ?? '').trim().slice(0, 50) || shorts.join(' – ').slice(0, 80); a.short = (s.short ?? '').trim().slice(0, 16) || (shorts.join('–').length <= 16 ? shorts.join('–') : a.short); if (/^#[0-9a-f]{6}$/i.test(s.color ?? '')) a.color = s.color!;
-  for (const p of gone) { p.active = false; p.into = K; }
+  for (const p of gone) { p.active = false; p.into = K; because(w, 'party:' + p.id, ['a játékos döntése: pártok összevonása (homokozó mód)', `az összevont párt: ${a.name}; a tagpártok szavazótábora körzetenként összeadódik`], 2); }
 
   // 3. képviselők, politikusok, helyi vezetők
   for (const m of n.mps) m.party = to(m.party);

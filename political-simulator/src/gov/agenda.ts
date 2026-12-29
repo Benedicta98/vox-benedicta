@@ -1,7 +1,7 @@
 /** Kormányzati napirend: a kabinet és a miniszterek törvényjavaslatai, éves költségvetés, politikai tőke, átalakítás. */
 import type { Bill, Budget, Nation, World } from '../world/types.ts';
 import { policyLean } from '../polity/ideology.ts';
-import { actor, addShock, inGov, isPlayerPm, news, party, rngOf, seatsOf } from '../game/context.ts';
+import { actor, addShock, because, inGov, isPlayerPm, news, party, rngOf, seatsOf } from '../game/context.ts';
 import { clamp, dexp } from '../core/dmath.ts';
 import { BUDGET_LINES, ISSUE_POST, POLICIES, POLICY, POSTS, type PolicyDef, type PostId } from './policies.ts';
 import { balance, norm, policyCost } from './effects.ts';
@@ -85,6 +85,10 @@ export function stepCabinet(w: World): void {
   if (!isPlayerPm(w) && !g.caretaker) {
     const pm = actor(n, g.pm)!, bad = [...g.ministers].filter((m) => m.actor !== w.player?.actor).sort((a, b) => a.output - b.output)[0];
     if (bad && bad.output < 0.42 && w.day - bad.since > 240 && r.bool(0.10 + 0.25 * pm.traits.temper)) {
+      // valós személynél a szöveg a tárcáról szól, minősítés és a „menesztés” szó nélkül
+      because(w, 'minister:' + bad.post, actor(n, bad.actor)?.q
+        ? [`a tárca mért teljesítménye ${num(bad.output, 2)}: a kormány tárcái közül a legalacsonyabb (a csere mércéje 0,42)`, `az előző miniszter ${Math.round((w.day - bad.since) / 30.4)} hónapja vezette a tárcát`, 'a kormányfő új minisztert nevezett ki a tárca élére']
+        : [`a tárca mért teljesítménye ${num(bad.output, 2)}: a kormány leggyengébb tárcája (a menesztés mércéje 0,42)`, `az előző miniszter ${Math.round((w.day - bad.since) / 30.4)} hónapja vezette a tárcát`, 'a kormányfő menesztette, és új minisztert nevezett ki']);
       const a = actor(n, bad.actor)!; g.ministers = g.ministers.filter((m) => m !== bad); a.role = 'volt miniszter'; a.active = false;
       appointAll(n, r, poolOf(n.id, ROW.get(n.id)?.sub), ymd(w.day).y, w.day, [{ post: bad.post as PostId, party: bad.party ?? g.parties[0] }]);
       a.active = true; const b = actor(n, g.ministers.find((m) => m.post === bad.post)?.actor);

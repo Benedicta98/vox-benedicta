@@ -1,6 +1,6 @@
 /** Deklaratív hatások értelmezése. A döntések adatként tárolódnak, így mentés után is változatlanul lefutnak. */
 import type { Effect, IssueId, ShockKey, World } from '../world/types.ts';
-import { addShock, actor, mediaPush, party, relKey, remember, shiftSupport } from '../game/context.ts';
+import { addShock, actor, because, mediaPush, party, relKey, remember, shiftSupport } from '../game/context.ts';
 import { shiftRel } from '../actors/create.ts';
 import { clamp } from '../core/dmath.ts';
 import { POLICY } from '../gov/policies.ts';
@@ -34,7 +34,10 @@ export function apply(w: World, fx: Effect[], cause?: string): void {
     case 'foreign': { const k = relKey(n.id, e.c as string); w.rel[k] = clamp((w.rel[k] ?? 0) + (e.v as number), -100, 100); break; }
     case 'policy': { const p = POLICY.get(e.id as string); if (p) n.policy[p.id] = clamp(n.policy[p.id] + (e.v as number) * p.step, p.min, p.max); break; }
     case 'capital': if (n.government) n.government.political = clamp(n.government.political + (e.v as number), 0, 100); break;
-    case 'resign': { const a = actor(n, e.a as string); if (a) a.role = a.role === 'miniszter' ? 'volt miniszter' : a.role; if (n.government) n.government.ministers = n.government.ministers.filter((m) => m.actor !== e.a); break; }
+    case 'resign': { const a = actor(n, e.a as string);
+      // ok a krónikához: a hatást a botrányszál „azonnali menesztés” döntése használja; a tárca megüresedésének okát a betöltésig őrizzük (valós személyről indok nélkül)
+      { const m = n.government?.ministers.find((x) => x.actor === e.a); if (a && m) because(w, 'minister:' + m.post, [a.q ? 'az előző miniszter távozott a tisztségből' : `az előző miniszter (${a.name}) távozott a tárca éléről: a pártja megvált tőle, miután a sajtóban gyanú merült fel vele szemben (kitalált szereplő, kitalált ügy)`], 240); }
+      if (a) a.role = a.role === 'miniszter' ? 'volt miniszter' : a.role; if (n.government) n.government.ministers = n.government.ministers.filter((m) => m.actor !== e.a); break; }
     case 'flag': n.effect[e.k as string] = (n.effect[e.k as string] ?? 0) + (e.v as number); break;
   }
 }

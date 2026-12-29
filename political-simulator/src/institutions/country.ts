@@ -4,12 +4,12 @@
  * A napi léptetés két ponton hívja (dayStart, dayEnd); modul nélküli országban és Magyarországon semmit sem tesz.
  */
 import type { Actor, Country, CountryRules, ElectionRecord, Nation, PartyId, World } from '../world/types.ts';
-import { actor, isPlayerPm, news, party, politicians, rngOf, seatsOf, uid } from '../game/context.ts';
+import { actor, because, forget, isPlayerPm, news, party, politicians, rngOf, seatsOf, uid } from '../game/context.ts';
 import { formGovernment, snapElection } from '../politics/formation.ts';
 import { presidentVote } from '../politics/election.ts';
 import { stepElections } from '../world/diplomacy.ts';
 import { initUpper, record, renewUpper, upperBalance } from '../world/archive.ts';
-import { iso, parseDay, ymd } from '../core/calendar.ts';
+import { fmtDate, iso, parseDay, ymd } from '../core/calendar.ts';
 import { clamp, dexp } from '../core/dmath.ts';
 import { cap, pct, rag, The, theW, TheW } from '../i18n/hungarian.ts';
 import { MODULES, MODULE_IDS } from './modules/index.ts';
@@ -90,7 +90,8 @@ export function dayEnd(w: World): void {
 /** Az előrehozott választás napja a szabály szerinti ablakba és hétnapra kerül; ahol nincs feloszlatás (rögzített naptár), a kiírás érvénytelen. */
 function fixElectionDay(w: World, n: Nation, c: Country, R: CountryRules): void {
   const sn = n.effect.snap ?? 0; if (sn === (n.effect.cmSnap ?? 0)) return; n.effect.cmSnap = sn;
-  if (R.cal.early === 'none') { c.nextElection = nextRegular(c, c.lastElection); if (n.government) n.government.caretaker = false; n.news = n.news.filter((x) => !(x.day === w.day && x.topic === 'election' && /lőrehozott választás/.test(x.title))); return; }
+  if (R.cal.early === 'none') { forget(w, 'election:parliament'); const row = [...(n.chron ?? [])].reverse().find((x) => x.day === w.day && x.kind === 'snap'); if (row) (row.why ??= []).push('az ország szabályai szerint a törvényhozás nem oszlatható fel (rögzített naptár): a kiírás érvénytelen, a választás a rendes időpontban lesz');
+    c.nextElection = nextRegular(c, c.lastElection); if (n.government) n.government.caretaker = false; n.news = n.news.filter((x) => !(x.day === w.day && x.topic === 'election' && /lőrehozott választás/.test(x.title))); return; }
   const d = snapDay(R, w.day, c.nextElection - w.day); if (d === c.nextElection) return;
   c.nextElection = d; const weeks = Math.max(1, Math.round((d - w.day) / 7));
   for (const it of n.news) if (it.day === w.day && it.topic === 'election') it.body = it.body.replace(/A szavazás \d+ hét múlva lesz\./, `A szavazás ${weeks} hét múlva lesz.`);
@@ -100,13 +101,15 @@ function fixElectionDay(w: World, n: Nation, c: Country, R: CountryRules): void 
 function appointing(w: World, n: Nation, c: Country, R: CountryRules): void {
   const f = n.formation; if (!f) return;
   const alone = seatsOf(n, f.formateur) * 2 > n.mps.length;
-  if (R.gov.minority && !f.done && !alone && w.day - f.day >= 3 && seatsOf(n, f.formateur) === Math.max(...n.parties.filter((p) => p.active).map((p) => seatsOf(n, p.id)))) { f.done = true; f.partners = []; f.offers = {}; f.deadline = w.day + 2; news(w, { topic: 'politics', w: 0.6, title: `Kisebbségi kormányra készül ${theW(short(n, f.formateur))}`, body: 'Egyik párt sem szerzett többséget; a legnagyobb párt a szokás szerint egyedül alakít kormányt, és törvényenként keres támogatást.', actors: [party(n, f.formateur)?.leader ?? ''] }); }
+  if (R.gov.minority && !f.done && !alone && w.day - f.day >= 3 && seatsOf(n, f.formateur) === Math.max(...n.parties.filter((p) => p.active).map((p) => seatsOf(n, p.id)))) { forget(w, 'gov'); because(w, 'gov', [`egyik párt sem szerzett többséget: a legnagyobb párt, ${theW(short(n, f.formateur))} (${seatsOf(n, f.formateur)} mandátum a ${n.mps.length}-ból) az ország szokása szerint egyedül alakít kisebbségi kormányt, és törvényenként keres támogatást`], 200);
+    f.done = true; f.partners = []; f.offers = {}; f.deadline = w.day + 2; news(w, { topic: 'politics', w: 0.6, title: `Kisebbségi kormányra készül ${theW(short(n, f.formateur))}`, body: 'Egyik párt sem szerzett többséget; a legnagyobb párt a szokás szerint egyedül alakít kormányt, és törvényenként keres támogatást.', actors: [party(n, f.formateur)?.leader ?? ''] }); }
   // egyedül többséget szerző párt vezetőjét tárgyalás nélkül, a választás után két nappal nevezik ki (a játékos maga dönt)
   if (c.inst.investiture === 'none' && alone && f.round === 0 && f.day === w.day - 1 && f.deadline > w.day + 1 && !(w.player?.party === f.formateur && party(n, f.formateur)?.leader === w.player.actor)) { f.done = true; f.partners = []; f.offers = {}; f.deadline = w.day + 1; }
   if (!f.done || w.day < f.deadline || c.inst.investiture !== 'none') return;
   const F = party(n, f.formateur), L = actor(n, F?.leader); n.formation = null; if (!F || !L) return;
   const by = R.head.rep ?? c.inst.head.title, ps = [f.formateur, ...f.partners];
   news(w, { topic: 'politics', w: 0.6, title: `Kinevezte ${theW(by)}: ${L.name} alakíthat kormányt`, body: `${The(by)} ${by} ${L.name} személyében nevezte ki ${theW(rag(c.inst.pmTitle, 't'))}. Beiktatási szavazás nincs: a kormány addig marad hivatalban, amíg ${theW(c.inst.lower.name)} többsége meg nem vonja tőle a bizalmat.`, actors: [L.id], tone: 0.1 });
+  because(w, 'gov', [`beiktatási szavazás nincs: a kormányfőt ${theW(by)} nevezte ki; a kormány addig marad, amíg a többség meg nem vonja tőle a bizalmat`], 2);
   formGovernment(w, ps, L.id, Object.values(f.offers).filter((o) => o.accepted));
 }
 
@@ -116,6 +119,7 @@ function defeated(w: World, n: Nation, c: Country, R: CountryRules): void {
   if (!n.bills.some((b) => b.special === 'noconfidence' && b.day === w.day)) return; n.effect.cmDefeat = w.day;
   const lead = g.parties[0], best = Math.max(0, ...n.parties.filter((p) => p.active && !g.parties.includes(p.id)).map((p) => n.support[p.id] ?? 0));
   if (isPlayerPm(w) || (n.support[lead] ?? 0) < best * 0.9 || c.nextElection - w.day < 120 || !rngOf(w, 'country').bool(0.65)) return;
+  because(w, 'snap', ['a kormány bizalmi szavazást vesztett; a kormányfő a lemondás helyett feloszlatást kért (az ország szabályai ezt megengedik)', `a kormányt vezető ${short(n, lead)} támogatottsága ${pct(n.support[lead] ?? 0)}, a legerősebb ellenzéki párté ${pct(best)}`]);
   n.formation = null; snapElection(w, `${R.gov.dissolveText ?? 'A kormányfő feloszlatást kért.'} A kormányfő a bizalmi vereség után nem mondott le, hanem a választókhoz fordult.`, R.cal.snap[0]);
   fixElectionDay(w, n, c, R);
 }
@@ -126,6 +130,7 @@ function earlyByGovernment(w: World, n: Nation, c: Country, R: CountryRules): vo
   const since = w.day - c.lastElection, term = c.inst.lower.termMonths * 30.44; if (since < 0.55 * term || c.nextElection - w.day < 150 || w.day - g.since < 365) return;
   const lead = g.parties[0], last = n.elections.filter((e) => e.kind === 'parliament').at(-1)?.list[lead] ?? c.parties.find((p) => p.id === lead)?.support, now = n.support[lead] ?? 0;
   if (last === undefined || now < last + 0.02 || !rngOf(w, 'country').bool(0.3)) return;
+  because(w, 'snap', [`a kormányt vezető ${short(n, lead)} támogatottsága ${pct(now)}, a legutóbbi választáson ${pct(last)} volt (a feloszlatáshoz legalább 2 pontos javulás kell a modellben)`, `a ciklus ${Math.round((since / term) * 100)}%-a eltelt; az ország szabályai szerint a kormányfő kérheti a feloszlatást`, `a rendes választásig ${c.nextElection - w.day} nap volt hátra`]);
   snapElection(w, R.gov.dissolveText ?? 'A kormányfő a ciklus vége előtt kért új felhatalmazást.', R.cal.snap[0]);
   fixElectionDay(w, n, c, R);
 }
@@ -184,7 +189,8 @@ function headSteps(w: World, n: Nation, c: Country, R: CountryRules): void {
 }
 function headRecord(w: World, n: Nation, c: Country, e: NonNullable<Country['headElect']>, note: string): void {
   const a = actor(n, e.winner), list = Object.fromEntries(e.first);
-  if (e.first.length) n.elections.push({ id: uid(n, 'e'), day: w.day, country: n.id, kind: 'president', simulated: true, turnout: n.turnout, list, seats: {}, names: names(n, Object.keys(list)), valid: 0, note });
+  if (e.first.length) { n.elections.push({ id: uid(n, 'e'), day: w.day, country: n.id, kind: 'president', simulated: true, turnout: n.turnout, list, seats: {}, names: names(n, Object.keys(list)), valid: 0, note });
+    because(w, 'election:president', ['közvetlen választás az államfői tisztség betöltésére', e.party ? `a győztes ${theW(short(n, e.party))} jelöltje, a szavazatok ${pct(e.final)}-ával` : `a győztes független jelölt, a szavazatok ${pct(e.final)}-ával`, 'a jelöltek esélyét pártjuk támogatottsága és a jelöltek megítélése adja (véletlen taggal)']); }
   record(w, c.id, { day: w.day, kind: 'head', sim: true, shares: e.first.length ? e.first.slice(0, 5).map(([p, s]) => [short(n, p), s]) : undefined, leader: a?.name, note: `${note}${e.party ? `; ${short(n, e.party)} jelöltje` : ''}` });
 }
 
@@ -212,6 +218,7 @@ export function collegeElection(w: World, rec: ElectionRecord): boolean {
   c.headElect = { day1: w.day, day2: w.day, winner: a.id, party: W, final: o[0][1] / size, rounds: 1, first, told: true, votes: [o[0][1], size] };
   n.elections.push({ id: uid(n, 'e'), day: w.day, country: n.id, kind: 'president', simulated: true, turnout: rec.turnout, list, seats: ev, names: names(n, Object.keys(list)), valid: 0, note: `Elektori szavazatok: ${o.map(([p, k]) => `${short(n, p)} ${k}`).join(', ')} (összesen ${size}, a győzelemhez ${Math.floor(size / 2) + 1} kell).` });
   record(w, c.id, { day: w.day, kind: 'head', sim: true, seats: o.map(([p, k]) => [short(n, p), k]), shares: first.slice(0, 4).map(([p, s]) => [short(n, p), s]), leader: a.name, note: `elektori szavazatok; ${short(n, W)} jelöltje` });
+  because(w, 'election:president', ['elektori elnökválasztás az alsóházi választással egy napon: az elnök megbízatása a következő beiktatási napon lejár', 'az elektorokat államonként a legtöbb szavazatot kapó párt jelöltje viszi; az elnöki szavazatarány a párt képviselőházi arányából és a jelölt megítéléséből adódik (véletlen taggal)']);
   news(w, { topic: 'election', w: 0.98, title: again ? `Újraválasztották: ${a.name} marad az elnök` : `${a.name} nyerte az elnökválasztást`, body: `${o.map(([p, k]) => `${short(n, p)} jelöltje ${k}`).join(', ')} elektori szavazatot szerzett az ${size}-ból; az országos szavazatarány ${first.slice(0, 2).map(([p, s]) => `${short(n, p)} ${pct(s)}`).join(', ')}. ${again ? 'Az újabb megbízatás' : 'A megválasztott elnök megbízatása'} ${ymd(u).y}. ${ymd(u).m}. ${ymd(u).d}-án kezdődik; addig a hivatalban lévő kormány marad.`, actors: [a.id], tone: 0.1, data: { election: rec.id } });
   return true;
 }
@@ -224,7 +231,7 @@ export function headTakesOffice(w: World): boolean {
   const x = ctx(w); if (!x) return false; const { n, c, R } = x;
   if (R.head.by === 'hereditary') { // öröklés: megüresedéskor a (kitalált) örökös lép trónra
     const old = actor(n, n.president.actor); n.president.until = w.day + 99999;
-    if (old && !old.active) { const heir = createActor(n, rngOf(w, 'country'), poolOf(n.id, ROW.get(n.id)?.sub), 'institution', c.inst.head.title, null, ymd(w.day).y, { fame: 0.7, sex: 0 }); n.president = { actor: heir.id, since: w.day, until: w.day + 99999 }; news(w, { topic: 'politics', w: 0.8, title: `Trónra lépett az új ${c.inst.head.title}: ${heir.name}`, body: 'A trónöröklés rendje szerint az örökös vette át az államfői tisztséget. (Kitalált szereplő.)', actors: [heir.id], tone: 0 }); }
+    if (old && !old.active) { const heir = createActor(n, rngOf(w, 'country'), poolOf(n.id, ROW.get(n.id)?.sub), 'institution', c.inst.head.title, null, ymd(w.day).y, { fame: 0.7, sex: 0 }); n.president = { actor: heir.id, since: w.day, until: w.day + 99999 }; because(w, 'head', ['a trónöröklés rendje szerint az örökös lépett trónra (kitalált szereplő)']); news(w, { topic: 'politics', w: 0.8, title: `Trónra lépett az új ${c.inst.head.title}: ${heir.name}`, body: 'A trónöröklés rendje szerint az örökös vette át az államfői tisztséget. (Kitalált szereplő.)', actors: [heir.id], tone: 0 }); }
     return true;
   }
   if (!c.headElect && R.head.by !== 'college') headSteps(w, n, c, R);
@@ -234,28 +241,33 @@ export function headTakesOffice(w: World): boolean {
     // elnöki rendszer, megüresedés a ciklus közben: az elnök helyére lépő utód (modell: az alelnök) kitölti a megbízatást
     const end = n.effect.cmTermEnd, g = n.government; if (!end || end <= w.day || !g) return false;
     const a = actor(n, g.pm); if (!a) return false; n.president = { actor: a.id, since: w.day, until: end }; n.effect['hterm:' + a.id] = termsOf(n, a.id) + 1;
+    because(w, 'head', [`az elnöki tisztség a ciklus közben megüresedett: az utód a megbízatás végéig, ${fmtDate(end).replace(/\.$/, '')}-ig tölti ki; rendkívüli elnökválasztás nincs`]);
     news(w, { topic: 'politics', w: 0.7, title: `${a.name} tölti ki az elnöki megbízatást`, body: `Az elnöki tisztség megüresedése után az utód a megbízatás végéig, ${ymd(end).y}. ${ymd(end).m}. ${ymd(end).d}-ig marad hivatalban; rendkívüli elnökválasztás nincs.`, actors: [a.id], tone: 0 }); return true;
   }
   // elnöki rendszer, megüresedés a választás és a beiktatás között: a megválasztott elnök nem lép hivatalba idő előtt, a hátralévő napokat az utód tölti ki
   if (R.head.by === 'college') { const end = n.effect.cmTermEnd, g = n.government, sub = g ? actor(n, g.pm) : undefined;
     if (end && end > w.day + 1 && sub && sub.active && sub.id !== n.president.actor) { n.president = { actor: sub.id, since: w.day, until: end }; n.effect['hterm:' + sub.id] = termsOf(n, sub.id) + 1;
+      because(w, 'head', [`az elnöki tisztség a választás és a beiktatás között megüresedett: a hátralévő napokat ${fmtDate(end).replace(/\.$/, '')}-ig az utód tölti ki; a megválasztott elnököt azon a napon iktatják be`]);
       news(w, { topic: 'politics', w: 0.7, title: `${sub.name} tölti ki az elnöki megbízatást`, body: `Az elnöki tisztség megüresedése után az utód a megbízatás végéig, ${ymd(end).y}. ${ymd(end).m}. ${ymd(end).d}-ig marad hivatalban; a megválasztott elnököt ezen a napon iktatják be.`, actors: [sub.id], tone: 0 }); return true; } }
   if (!e.told) { e.told = true; headRecord(w, n, c, e, `második forduló: ${pct(e.final)}`); }
   let a = actor(n, e.winner); const old = actor(n, n.president.actor), title = c.inst.head.title; delete c.headElect;
   if (a && !a.active) a = e.party ? candidate(w, n, e.party) : undefined; // a megválasztott jelölt időközben kiesett: a pártja másik jelöltje lép a helyére
   if (!a) { n.president.until = w.day + 30; return true; }
+  const how = e.votes ? `${R.head.by === 'college' ? 'elektori szavazás' : R.head.body ?? 'a választógyűlés'}: ${e.votes[0]} szavazat a ${e.votes[1]}-ból` : `közvetlen választás: ${e.rounds > 1 ? 'a második fordulóban' : 'az első fordulóban'} a szavazatok ${pct(e.final)}-a`;
+  because(w, 'head', [`megválasztva ${fmtDate(e.day2)}: ${how}`, a.id !== e.winner ? 'a megválasztott jelölt időközben kiesett: a pártja másik jelöltje lépett a helyére' : '', e.party ? `${theW(short(n, e.party))} jelöltje` : 'pártonkívüli jelölt', e.first.length ? `a jelöltek aránya az első fordulóban (jelölő párt szerint): ${e.first.slice(0, 3).map(([p, s]) => `${short(n, p)} ${pct(s)}`).join(', ')}` : '']);
   const same = old?.id === a.id; if (old) n.effect['hterm:' + old.id] = termsOf(n, old.id); n.effect['hterm:' + a.id] = termsOf(n, a.id) + 1; n.effect.presTerms = n.effect['hterm:' + a.id]; c.headParty = e.party || undefined; if (!e.party) delete c.headParty;
   if (R.head.by === 'college') {
     n.president = { actor: a.id, since: w.day, until: headTermEnd(c.inst, w.day) }; n.effect.cmTermEnd = n.president.until;
     news(w, { topic: 'politics', w: 0.9, title: same ? `${a.name} megkezdte újabb elnöki megbízatását` : `Beiktatták: ${a.name} az új elnök`, body: `Az eskütétellel ${same ? 'újabb' : 'új'} négyéves megbízatás kezdődött; az elnök a miniszterek kinevezéséhez ${c.inst.upper ? `${theW(c.inst.upper.name)} hozzájárulását` : 'a törvényhozás hozzájárulását'} kéri.`, actors: [a.id], tone: 0.2 });
+    because(w, 'gov', [`elnöki rendszer: a megválasztott elnök a beiktatás napján kormányt alakít (${how}; ${theW(short(n, e.party))} jelöltje)`], 2);
     n.government!.caretaker = false; formGovernment(w, [e.party], a.id); return true;
   }
   if (old && !same) old.role = 'volt államfő';
-  if (!same) { a.role = title; if (R.head.neutral) { a.party = null; a.kind = 'institution'; } if (n.government) n.government.ministers = n.government.ministers.filter((m) => m.actor !== a.id); for (const p of n.parties) if (p.leader === a.id) n.schedule.push({ day: w.day + 2, what: 'stepdown', data: { party: p.id } }); }
+  if (!same) { a.role = title; if (R.head.neutral) { a.party = null; a.kind = 'institution'; } if (n.government) n.government.ministers = n.government.ministers.filter((m) => m.actor !== a.id); for (const p of n.parties) if (p.leader === a.id) { n.schedule.push({ day: w.day + 2, what: 'stepdown', data: { party: p.id } }); because(w, 'leader:' + p.id, ['a párt elnökét államfővé választották; az államfői tisztség pártelnökséggel nem fér össze'], 4); } }
   a.fame = Math.max(a.fame, 0.6); n.president = { actor: a.id, since: w.day, until: addMonths(w.day, c.inst.head.termMonths) };
   news(w, { topic: 'politics', w: 0.7, title: same ? `${a.name} megkezdte újabb megbízatását` : `Hivatalba lépett ${a.name}, az új ${title}`, body: `A megbízatás ${Math.round(c.inst.head.termMonths / 12)} évre szól.${e.party && !same ? ` ${TheW(short(n, e.party))} jelöltjeként választották meg.` : ''}`, actors: [a.id], tone: 0.1 });
   // az új államfő feloszlathatja az alsóházat, ha a kormány más oldalon áll, és az előző feloszlatás óta eltelt egy év
   const g = n.government;
-  if (!same && R.head.dissolves && e.party && g && !g.parties.includes(e.party) && !n.formation && c.nextElection - w.day > 150 && w.day - (n.effect.cmDissolved ?? -9999) > 365 && rngOf(w, 'country').bool(0.8)) { n.effect.cmDissolved = w.day; snapElection(w, `${R.gov.dissolveText ?? 'Az államfő feloszlatta az alsóházat.'} Az új államfő saját többséget kér a választóktól.`, R.cal.snap[0] + 10); fixElectionDay(w, n, c, R); }
+  if (!same && R.head.dissolves && e.party && g && !g.parties.includes(e.party) && !n.formation && c.nextElection - w.day > 150 && w.day - (n.effect.cmDissolved ?? -9999) > 365 && rngOf(w, 'country').bool(0.8)) { n.effect.cmDissolved = w.day; because(w, 'snap', [`az új államfő (${theW(short(n, e.party))} jelöltje) feloszlatta az alsóházat: a kormány (${govNames(n)}) más oldalon áll`, 'az ország szabályai szerint az államfő feloszlathatja az alsóházat, ha az előző feloszlatás óta eltelt egy év']); snapElection(w, `${R.gov.dissolveText ?? 'Az államfő feloszlatta az alsóházat.'} Az új államfő saját többséget kér a választóktól.`, R.cal.snap[0] + 10); fixElectionDay(w, n, c, R); }
   return true;
 }
