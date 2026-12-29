@@ -33,10 +33,11 @@ import { dlog10, dpow, sigmoid } from './dmath.js';
 export const HAZARDS = {
   shaking: {
     mode: 'peak', unit: 'MMI', felt: 6,
-    dmg: (I, r) => sigmoid((I - (7.8 + 2.2 * r)) / 0.7),
+    // Engineered building stock (the upper half of the resilience range) takes strong shaking with little damage.
+    dmg: (I, r) => sigmoid((I - (7.8 + 2.2 * r + 2.4 * (r > 0.5 ? (r - 0.5) * (r - 0.5) : 0))) / 0.7),
     inf: (I, r) => sigmoid((I - (7.2 + 1.8 * r)) / 0.8),
     // Robust building stock rarely kills below heavy damage; fragile stock collapses on its occupants.
-    L: (r) => 0.2 - 0.16 * r, p: (r) => 2 + 1.6 * r, inj: 4, warn: [1, 0.9, 0.85],
+    L: (r) => 0.2 - 0.14 * r, p: (r) => 2 + 1.2 * r, inj: 4, warn: [1, 0.9, 0.85],
     sys: { power: 0.9, comms: 0.6, water: 0.9, transport: 0.7, health: 0.7 },
   },
   wind: {
