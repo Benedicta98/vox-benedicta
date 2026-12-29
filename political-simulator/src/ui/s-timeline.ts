@@ -20,12 +20,17 @@ const GROUPS: [string, string, ChronKind[]][] = [
   ['gov', 'Kormány', ['gov', 'govfall', 'confidence', 'pm', 'coalition', 'minister', 'reshuffle', 'head']],
   ['el', 'Választások', ['election', 'snap', 'byelection']],
 ];
+/**
+ * A bejegyzés okai: a szimuláció állapotából feljegyzett tényezők (src/game/context.ts: because, chron). Rövid oklista egy sorban, a hosszabb
+ * (például a választás okmérlege) tételenként külön sorban jelenik meg; régi mentés sorainál nincs ok, ott a rész elmarad.
+ */
+const whyLine = (c: Chron): V | null => (!c.why?.length ? null : c.why.length > 3 ? h('small', { class: 'why' }, 'Okok:', c.why.map((x, i) => h('span', { key: i }, `– ${x}`))) : h('small', { class: 'why' }, `Okok: ${c.why.join('; ')}.`));
 const lump = (p: Party): boolean => p.id === 'EGYEB' || p.id === 'NEMZ' || /^(Other|Independent)/.test(p.name);
 const color = (n: Nation, id?: string): string => n.parties.find((p) => p.id === id)?.color ?? 'var(--dim)';
 
 function entry(a: App, c: Chron, i: number): V {
   const n = a.w!.nation, who = (c.actors ?? []).map((id) => n.actors[id]).find((x) => x), go = who ? () => a.go('people', { actor: who.id }) : c.party && n.parties.some((p) => p.id === c.party) ? () => a.go('party', { partySel: c.party }) : undefined;
-  return h(go ? 'button' : 'div', { key: `${c.day}-${i}`, type: go ? 'button' : undefined, class: 'li', onclick: go }, h('span', { class: 'm' }, h('b', null, c.text), h('small', null, c.party ? dot(color(n, c.party)) : null, ` ${KIND[c.kind]} · ${fmtDate(c.day, 'hu', true)}`)));
+  return h(go ? 'button' : 'div', { key: `${c.day}-${i}`, type: go ? 'button' : undefined, class: 'li', onclick: go }, h('span', { class: 'm' }, h('b', null, c.text), h('small', null, c.party ? dot(color(n, c.party)) : null, ` ${KIND[c.kind]} · ${fmtDate(c.day, 'hu', true)}`), whyLine(c)));
 }
 
 /** A pártok életútja a játék kezdete óta: sávonként egy párt, a kiválás és a beolvadás összekötő vonallal, a parlamenti választások függőleges jelöléssel. */
@@ -73,7 +78,7 @@ export function timeline(a: App): Child {
 /** Egy szereplő játékbeli pályája: a krónika őt érintő bejegyzései. Valós személynél a dokumentált pályától elkülönítve jelenik meg. */
 export function simCareer(a: App, x: Actor): Child {
   const n = a.w!.nation, l = (n.chron ?? []).filter((c) => c.actors?.includes(x.id)).reverse();
-  return [note(x.q ? 'Szimulált események a játékban. Nem a valós személy életrajzi adatai.' : 'A szereplő pályája a játék kezdete óta.'), l.length ? h('div', { class: 'list' }, l.slice(0, 60).map((c, i) => h('div', { key: i, class: 'li' }, h('span', { class: 'm' }, h('b', null, c.text), h('small', null, `${KIND[c.kind]} · ${fmtDate(c.day, 'hu', true)}`))))) : empty('A játék kezdete óta nem történt vele feljegyzett változás.')];
+  return [note(x.q ? 'Szimulált események a játékban. Nem a valós személy életrajzi adatai.' : 'A szereplő pályája a játék kezdete óta.'), l.length ? h('div', { class: 'list' }, l.slice(0, 60).map((c, i) => h('div', { key: i, class: 'li' }, h('span', { class: 'm' }, h('b', null, c.text), h('small', null, `${KIND[c.kind]} · ${fmtDate(c.day, 'hu', true)}`), whyLine(c))))) : empty('A játék kezdete óta nem történt vele feljegyzett változás.')];
 }
 export const simCareerCount = (n: Nation, x: Actor): number => (n.chron ?? []).filter((c) => c.actors?.includes(x.id)).length;
 
@@ -84,5 +89,5 @@ export function partyHistory(a: App, P: Party): Child {
   const link = (p: Party): V => h('button', { type: 'button', class: 'ptag', onclick: () => a.go('party', { partySel: p.id }) }, dot(p.color), p.short);
   return sec('Története a játékban', from ? kv('Eredete', ['kivált: ', link(from)]) : null, kids.length ? kv('Kivált belőle', kids.map((p) => [link(p), ' '])) : null, joined.length ? kv('Beolvadt', joined.map((p) => [link(p), ' '])) : null,
     !P.active ? kv('Sorsa', into ? ['beolvadt: ', link(into)] : 'megszűnt', P.ended ? fmtDate(P.ended, 'hu', true) : undefined) : null,
-    l.length ? h('div', { class: 'list' }, l.slice(0, 14).map((c, i) => h('div', { key: i, class: 'li' }, h('span', { class: 'm' }, h('b', null, c.text), h('small', null, `${KIND[c.kind]} · ${fmtDate(c.day, 'hu', true)}`))))) : null, note('Szimulált események.'));
+    l.length ? h('div', { class: 'list' }, l.slice(0, 14).map((c, i) => h('div', { key: i, class: 'li' }, h('span', { class: 'm' }, h('b', null, c.text), h('small', null, `${KIND[c.kind]} · ${fmtDate(c.day, 'hu', true)}`), whyLine(c))))) : null, note('Szimulált események.'));
 }

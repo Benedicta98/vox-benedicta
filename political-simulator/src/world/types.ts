@@ -405,3 +405,19 @@ export interface Constitution {
   /** folyamatban lévő eljárás */
   pr?: ConProcess;
 }
+/** A krónikabejegyzés okai: a szimuláció állapotából vett tényezők, amelyek az eseményt előidézték (régebbi mentésben hiányzik; lásd src/game/context.ts: because, chron). */
+export interface Chron { why?: string[] }
+/** Okjegyzék egy tétele: `u` napig érvényes okok, amíg a krónika figyelője át nem veszi őket. */
+export interface Cause { u: number; w: string[] }
+/**
+ * Választási okmérleg (src/society/ledger.ts): a legutóbbi parlamenti választás (vagy a követés kezdete) óta pártonként felhalmozott logaritmikus
+ * támogatottság-változás a választói modell tagjai szerint. `d` a kezdőnap, `el` 1, ha választás napján indult; `s0` a kezdő támogatottság, `n0` a ciklus közben
+ * megjelent párt első mérésének napja, `a` a tagonkénti összeg, `c` a kötődés összetevői pártonként (csoport × összetevő, a tagok saját lecsengésének követéséhez); `p` az előző mérés pillanatképe
+ * (log-támogatottság, a kampány szinthatása, csoportonkénti kötődés, vezetői vonzerő).
+ */
+export interface Ledger { d: number; el?: 1; s0: Record<PartyId, number>; n0?: Record<PartyId, number>; a: Record<PartyId, number[]>; c: Record<PartyId, number[]>; p: { s: Record<PartyId, number>; c: Record<PartyId, number>; g: Record<PartyId, number[]>; l: Record<PartyId, number> } }
+/** Egy párt választási okbontása: támogatottság a mérleg kezdetén (`a`) és a választás előtt (`b`), a listás eredmény (`r`), a modell tagjai százalékpontban (`t`, a sorrend: LEDGER_TERMS) és a választás napi tagok (`e`: félidős szavazás, választásnapi ingadozás, levélszavazat és kerekítés). */
+export interface PartyCauses { a: number; b: number; r: number; t: number[]; e: [number, number, number]; n0?: number }
+/** Az ElectionRecord kiegészítése: a parlamenti választás okbontása pártonként (`from`: a mérleg kezdőnapja, `el`: az előző választás napján indult-e, `lead`: a kormányt vezető párt, `sat`, `yrs`: elégedettség és a vezető kormánypárt hatalmi ideje a választáskor). */
+export interface ElectionRecord { causes?: { from: number; el?: 1; lead?: PartyId; sat: number; yrs: number; p: Record<PartyId, PartyCauses> } }
+export interface Nation { /** okjegyzék és választási okmérleg; régebbi mentésben hiányoznak, az első lépés pótolja */ because?: Record<string, Cause>; ledger?: Ledger }

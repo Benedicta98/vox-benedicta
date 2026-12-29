@@ -32,11 +32,32 @@ export function unseatParty(n: Nation, gone: PartyId, into?: PartyId): void {
   if (f) { f.partners = sw(f.partners); if (f.formateur === gone && into) f.formateur = into; if (f.offers[gone]) { if (into && !f.offers[into]) f.offers[into] = { ...f.offers[gone], party: into }; delete f.offers[gone]; } }
 }
 /** Bejegyzés a politikai krónikába: szerkezeti változás (kormány, pártvezetés, pártok születése és megszűnése, mandátumok). */
-export function chron(w: World, kind: ChronKind, text: string, o: { party?: PartyId; actors?: (ActorId | null | undefined)[]; n?: number } = {}): void {
-  const c: Chron = { day: w.day, kind, text: cap(fixArt(text)) }, a = (o.actors ?? []).filter(Boolean) as ActorId[];
+export function chron(w: World, kind: ChronKind, text: string, o: { party?: PartyId; actors?: (ActorId | null | undefined)[]; n?: number; why?: Why } = {}): void {
+  const c: Chron = { day: w.day, kind, text: cap(fixArt(text)) }, a = (o.actors ?? []).filter(Boolean) as ActorId[], y = tidyWhy(o.why ?? []);
   if (o.party) c.party = o.party; if (a.length) c.actors = a; if (o.n !== undefined) c.n = o.n;
+  c.why = y.length ? y.slice(0, 20) : [NO_WHY]; // ok nélküli bejegyzés nem készülhet
   (w.nation.chron ??= []).push(c);
 }
+/** Okok listája; a hamis értékű elemek kimaradnak, így a feltételes okok egy sorban felsorolhatók. */
+export type Why = (string | false | null | undefined | 0)[];
+/** Ha egy változás okát sem a döntés helye, sem a figyelő nem tudta megnevezni, a bejegyzés ezt mondja ki (a tesztek szerint nem fordulhat elő). */
+export const NO_WHY = 'a kiváltó tényezőt a modell nem jegyezte fel (a napi állapotváltozásból rögzített esemény)';
+const tidyWhy = (l: Why): string[] => [...new Set(l.filter(Boolean).map((x) => fixArt(String(x)).trim()).filter(Boolean))];
+/**
+ * Okjegyzék: a változást előidéző kód a döntés pillanatában feljegyzi, mely állapotértékek vezettek oda; a krónika figyelője (watchPolitics) a bejegyzés
+ * írásakor veszi át. Kulcsok: `leader:<párt>`, `gov`, `pm`, `coalition:<párt>`, `minister:<tárca>`, `cabinet`, `party:<párt>`, `founder:<szereplő>`, `head`,
+ * `snap`, `confidence`, `election:<fajta>`, `out:<szereplő>` (miért távozott a tisztségeiből; állítmány, amelyet a figyelő „az előző <tisztség> (Név)” mögé illeszt),
+ * `choice:<szál>` (a játékos döntése egy helyzetben), `was:<tárca>` (a megüresedett tárca előző vezetőjének azonosítója). `keep`: hány napig érvényes, ha a változás csak később válik láthatóvá (pl. a megüresedett tárca betöltése).
+ * Csak könyvelés: a szimuláció kimenetelét nem befolyásolja, véletlent nem használ.
+ */
+export function because(w: World, key: string, why: Why, keep = 0): void {
+  const l = tidyWhy(why); if (!l.length) return; const B = (w.nation.because ??= {}), c = B[key];
+  if (c && c.u >= w.day) { for (const x of l) if (!c.w.includes(x) && c.w.length < 12) c.w.push(x); c.u = Math.max(c.u, w.day + keep); } else B[key] = { u: w.day + keep, w: l };
+}
+/** A kulcshoz feljegyzett, még érvényes okok; alapesetben a tétel törlődik (egy változáshoz egyszer használható fel). */
+export function whyOf(w: World, key: string, take = true): string[] { const B = w.nation.because, c = B?.[key]; if (!c) return []; if (take) delete B![key]; return c.u >= w.day ? [...c.w] : []; }
+/** Tárgytalanná vált feljegyzések törlése (kulcs vagy kulcselőtag szerint); `day` megadásakor csak a lejártaké. */
+export function forget(w: World, key: string, day?: number): void { const B = w.nation.because; if (B) for (const k of Object.keys(B)) if ((k === key || (key.endsWith(':') && k.startsWith(key)) || key === '') && (day === undefined || B[k].u < day)) delete B[k]; }
 /** A régi, kis jelentőségű hírek kikerülnek az archívumból; a fontosak végig megmaradnak. */
 export function trimNews(w: World): void {
   const n = w.nation, cut = w.day - 540;

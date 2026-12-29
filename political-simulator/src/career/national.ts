@@ -9,7 +9,7 @@ import type { Outcome } from '../local/gov.ts';
 import { countPlurality } from '../institutions/electoral.ts';
 import { clamp, clamp01, dexp } from '../core/dmath.ts';
 import { fmtDate, ymd } from '../core/calendar.ts';
-import { actor, inGov, isPlayerPm, news, party, politicians, rngOf } from '../game/context.ts';
+import { actor, because, inGov, isPlayerPm, news, party, politicians, rngOf } from '../game/context.ts';
 import { makeName, poolOf } from '../actors/names.ts';
 import { ROWS, fullName } from '../local/data.ts';
 import { govOf, keyOf, townPop } from '../local/gov.ts';
@@ -211,14 +211,16 @@ export const STATESEC_MIN = 0.5, STATESEC_DAYS = 365, ASK_DAYS = 180;
 export const canServe = (w: World): boolean => { const p = w.player, lc = p?.local, g = w.nation.government; return !!p && !!lc && !!p.nat?.mp && !p.party && !!g && !g.caretaker && inGov(w.nation, lc.bloc) && !isPlayerPm(w); };
 function appoint(w: World, kind: 'statesec' | 'minister', post: string): void {
   const p = w.player!, lc = p.local!, n = w.nation, g = n.government!, me = actor(n, p.actor)!, nat = natOf(p); nat.post = { kind, post, since: w.day }; delete nat.offer;
-  if (kind === 'minister') { const old = g.ministers.find((m) => m.post === post), o = actor(n, old?.actor); if (o) o.role = 'volt miniszter'; g.ministers = g.ministers.filter((m) => m !== old); g.ministers.push({ post, actor: me.id, since: w.day, delegated: true, output: 0.5, party: lc.bloc }); me.since = w.day; }
+  if (kind === 'minister') { because(w, 'minister:' + post, ['a kormányfő a játékos szereplőjét kérte fel a tárca élére', 'a játékos döntése: elfogadta a felkérést'], 2);
+    const old = g.ministers.find((m) => m.post === post), o = actor(n, old?.actor); if (o) o.role = 'volt miniszter'; g.ministers = g.ministers.filter((m) => m !== old); g.ministers.push({ post, actor: me.id, since: w.day, delegated: true, output: 0.5, party: lc.bloc }); me.since = w.day; }
   setNatRole(w); news(w, { topic: 'politics', w: kind === 'minister' ? 0.5 : 0.3, title: kind === 'minister' ? `Új miniszter: ${me.name}` : `Új államtitkár: ${me.name}`, body: `${POSTS[post as PostId]}: ${kind === 'minister' ? 'a tárca élén' : 'államtitkárként'} ${me.name} folytatja a munkát.`, actors: [me.id, g.pm] });
   log(w, kind === 'minister' ? `Kineveztek miniszternek: ${POSTS[post as PostId]}. A tárca döntései mostantól hozzád kerülnek.` : `Államtitkár lettél: ${POSTS[post as PostId]}.`, true);
 }
 /** A megbízatás vége; miniszternél a tárcát a kormány újra betölti. */
 function endPost(w: World, text: string): void {
   const p = w.player!, n = w.nation, g = n.government, nat = natOf(p), post = nat.post; if (!post) return; delete nat.post;
-  if (g && g.ministers.some((m) => m.actor === p.actor)) { g.ministers = g.ministers.filter((m) => m.actor !== p.actor); appointAll(n, rngOf(w, 'career'), poolOf(n.id), ymd(w.day).y, w.day, [{ post: post.post as PostId, party: g.parties[0] }]); }
+  if (g && g.ministers.some((m) => m.actor === p.actor)) { because(w, 'minister:' + post.post, [/^Lemondtál/.test(text) ? 'a játékos döntése: a játékos szereplője lemondott a miniszteri megbízatásáról' : /kikerült a kormányból/.test(text) ? 'a játékos szereplőjének pártja kikerült a kormányból, miniszteri megbízatása megszűnt' : 'a játékos szereplőjének miniszteri megbízatása megszűnt', 'a tárcát a kormányfő újra betöltötte'], 2);
+    g.ministers = g.ministers.filter((m) => m.actor !== p.actor); appointAll(n, rngOf(w, 'career'), poolOf(n.id), ymd(w.day).y, w.day, [{ post: post.post as PostId, party: g.parties[0] }]); }
   log(w, text, true); setNatRole(w);
 }
 /** A miniszterelnök havi mérlegelése: felkéri-e a játékost államtitkárnak vagy miniszternek. */
@@ -320,7 +322,7 @@ export function stepNational(w: World, wd: number): void {
   if (nat.mp && !nat.run && !p.party && left === 120) log(w, 'A következő országgyűlési választás 120 nap múlva lesz. A mandátumod csak akkor folytatódhat, ha újra jelölt leszel: kérd a jelölést a Politikai karrier lapon.', true);
   // a mandátum és a megbízatás követése: a világ más folyamatai (kormányváltás, átalakítás) is megszüntethetik
   const m = n.mps.find((x) => x.actor === me.id); if (nat.mp && !m) { delete nat.mp; log(w, 'A képviselői mandátumod megszűnt.', true); } else if (m && !nat.mp) nat.mp = { since: w.day, cid: m.cid, ticket: m.party }; else if (m && nat.mp) { nat.mp.cid = m.cid; nat.mp.ticket = m.party; }
-  if (nat.post) { const g = n.government; if (isPlayerPm(w) || p.party) { const was = nat.post; delete nat.post; if (g && isPlayerPm(w) && g.ministers.some((x) => x.actor === me.id)) { g.ministers = g.ministers.filter((x) => x.actor !== me.id); appointAll(n, rngOf(w, 'career'), poolOf(n.id), ymd(w.day).y, w.day, [{ post: was.post as PostId, party: g.parties[0] }]); } }
+  if (nat.post) { const g = n.government; if (isPlayerPm(w) || p.party) { const was = nat.post; delete nat.post; if (g && isPlayerPm(w) && g.ministers.some((x) => x.actor === me.id)) { because(w, 'minister:' + was.post, ['a tárca korábbi vezetője (a játékos szereplője) kormányfő lett; a tárca élére új miniszter került'], 2); g.ministers = g.ministers.filter((x) => x.actor !== me.id); appointAll(n, rngOf(w, 'career'), poolOf(n.id), ymd(w.day).y, w.day, [{ post: was.post as PostId, party: g.parties[0] }]); } }
     else if (!g || !inGov(n, lc.bloc)) endPost(w, 'A pártod kikerült a kormányból: a megbízatásod megszűnt.'); else if (nat.post.kind === 'minister' && !g.ministers.some((x) => x.actor === me.id)) endPost(w, 'A kormány átalakításakor a tárcát más kapta: a miniszteri megbízatásod megszűnt.'); else if (nat.post.kind === 'statesec' && g.since > nat.post.since && !nat.mp) endPost(w, 'Az új kormány más államtitkárt nevezett ki.'); }
   if (nat.offer && (w.day > nat.offer.due || !canServe(w))) { delete nat.offer; log(w, 'A felkérés lejárt; a miniszterelnök mást kért fel.'); }
   const h = (nat.held ??= []), mark = (id: string, on: boolean): void => { if (on && !h.includes(id)) h.push(id); }; mark('councillor', lc.office === 'councillor'); mark('mayor', lc.office === 'mayor' || lc.office === 'capital'); mark('mp', !!nat.mp); mark('statesec', nat.post?.kind === 'statesec'); mark('minister', nat.post?.kind === 'minister'); mark('chair', !!p.party); mark('pm', isPlayerPm(w));

@@ -148,7 +148,8 @@ export function stepIdeology(w: World): void {
     }
     // 9. napló, pillanatkép, címkeváltás
     const turn = flushI(x, w.day);
-    if (turn && (n.support[P.id] ?? 0) > 0.05 && !mine) { news(w, { topic: 'party', w: 0.45, title: `${P.short} irányt vált: ${turn}`, body: `${(x.log.filter((e) => e.k === 'drift').slice(-2).map((e) => `${e.t}${e.why?.length ? ' – ' + e.why.join(', ') : ''}`).join('; ')) || 'Fokozatos elmozdulás az elmúlt években'}. (Szimulált esemény; a címke a program besorolása.)`, tone: 0 }); chron(w, 'leader', `${P.short} irányváltása: ${turn}`, { party: P.id }); }
+    if (turn && (n.support[P.id] ?? 0) > 0.05 && !mine) { news(w, { topic: 'party', w: 0.45, title: `${P.short} irányt vált: ${turn}`, body: `${(x.log.filter((e) => e.k === 'drift').slice(-2).map((e) => `${e.t}${e.why?.length ? ' – ' + e.why.join(', ') : ''}`).join('; ')) || 'Fokozatos elmozdulás az elmúlt években'}. (Szimulált esemény; a címke a program besorolása.)`, tone: 0 }); { const tv = x.log.filter((e) => e.k === 'turn').at(-1), dr = x.log.filter((e) => e.k === 'drift').slice(-2); // az irányváltás okai: a pártprofil naplójából (src/polity/regime.ts), a legutóbbi elmozdulásokkal
+      chron(w, 'leader', `${P.short} irányváltása: ${turn}`, { party: P.id, why: ['a párt programjának besorolása (címkéje) a profil elmozdulása miatt változott meg', ...(tv?.why ?? []), ...dr.map((e) => `elmozdulás – ${e.t}`)] }); } }
     if (t.m === 1) { x.hist.push(snapIdeo(w.day, x.v)); if (x.hist.length > 90) x.hist.shift(); }
   }
   // a kitalált politikusok álláspontja lassan követi a pártjuk mozgását (a hűségesebbeké gyorsabban)

@@ -1,6 +1,6 @@
 /** A játékos pályája: saját szereplő, pártalapítás, heti cselekvések, ígéretek, tárgyalás. */
 import type { Actor, IssueId, World } from '../world/types.ts';
-import { actor, inGov, isPlayerPm, mediaPush, news, party, politicians, remember, rngOf, seatsOf, shiftSupport } from './context.ts';
+import { actor, because, inGov, isPlayerPm, mediaPush, news, party, politicians, remember, rngOf, seatsOf, shiftSupport } from './context.ts';
 import { clamp, clamp01, dexp } from '../core/dmath.ts';
 import { createActor, relate, shiftRel } from '../actors/create.ts';
 import { makeParty, staffParty } from '../world/nation.ts';
@@ -24,6 +24,7 @@ export function foundParty(w: World, a: Actor, ps: PartySpec, r = rngOf(w, 'play
   const nm = (ps.name ?? 'Új Párt').trim().slice(0, 50) || 'Új Párt', P = makeParty({ id: pid, name: nm, short: (ps.short || nm).slice(0, 16), color: ps.color ?? '#d8a13a', founded: y }, false, r); P.org = 0.2; P.funds = 260; P.members = 900; P.credibility = 0.55; P.focusIssue = ps.issue ?? a.issue; n.parties.push(P); a.party = pid; a.role = 'pártelnök'; staffParty(n, P, r, pool, y, 6); const d = actor(n, P.leader); if (d) d.role = 'alelnök'; P.leader = a.id; if (P.factions[0]) P.factions[0].head = a.id;
   const u = clamp(ps.urban ?? 0, -1, 1); for (const c of n.cons) c.base[pid] = Math.max(...n.parties.filter((p) => p.active && p.id !== pid).map((p) => c.base[p.id] ?? -9)) - 2.75 + 0.8 * u * (c.groups[3] - c.groups[4]) * 2 + r.n(0, 0.14); for (const g of n.groups) g.aff[pid] = (g.salience[P.focusIssue] - 0.08) * 3.2;
   if (local && n.cons[local.cons]) { const home = n.cons[local.cons]; for (const c of n.cons) c.base[pid] += c === home ? local.boost : c.region === home.region ? local.boost * 0.4 : 0; }
+  because(w, 'party:' + pid, ['a játékos döntése: új pártot alapított', `a párt fő ügye: ${ISSUES[P.focusIssue]}`], 2);
   news(w, { topic: 'party', w: 0.62, title: `Új párt alakult: ${nm}`, body: `Az elnök ${a.name}, a fő téma: ${ISSUES[P.focusIssue]}.`, actors: [a.id], tone: 0.2 });
   return pid;
 }
@@ -34,7 +35,7 @@ export function createPlayer(w: World, ch: CharacterSpec, ps: PartySpec): void {
   Object.assign(a.skills, FOCUS[ch.focus]); a.traits.ambition = Math.max(0.6, a.traits.ambition); Object.assign(a.traits, ch.traits ?? {}); a.exposure = 0.15; a.goals = [{ kind: 'leadership', w: 1 }];
   let pid = ps.id;
   if (pid && party(n, pid)) { // meglévő párt élére lép: a korábbi (kitalált) elnök alelnök lesz
-    const P = party(n, pid)!, old = actor(n, P.leader); if (old) { old.role = 'alelnök'; old.fame = clamp01(old.fame - 0.1); } a.party = pid; a.fame = Math.max(0.62, (old?.fame ?? 0.6)); P.leader = a.id;
+    const P = party(n, pid)!, old = actor(n, P.leader); if (old) { old.role = 'alelnök'; old.fame = clamp01(old.fame - 0.1); } a.party = pid; a.fame = Math.max(0.62, (old?.fame ?? 0.6)); P.leader = a.id; because(w, 'leader:' + pid, ['a játékos döntése: a játékos szereplője lépett a párt élére; a korábbi (kitalált) elnök alelnök lett'], 2);
     if (n.government?.pm === old?.id && n.government) { n.government.pm = a.id; a.role = w.countries[n.id].inst.pmTitle; w.countries[n.id].leader = a.name; delete w.countries[n.id].leaderQ; delete w.countries[n.id].leaderActing; delete w.countries[n.id].leaderDoubt; }
     const m = n.mps.find((x) => x.actor === old?.id) ?? n.mps.find((x) => x.party === pid && !x.actor); if (m) { m.actor = a.id; m.name = a.name; }
   } else { pid = foundParty(w, a, ps, r); w.player = null; }

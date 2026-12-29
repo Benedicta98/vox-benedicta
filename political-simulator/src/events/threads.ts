@@ -8,7 +8,7 @@ import type { Actor, IssueId, NewsTopic, Option, Situation, Thread, World } from
 import { Rng } from '../core/rng.ts';
 import { clamp, clamp01, dexp } from '../core/dmath.ts';
 import { ymd } from '../core/calendar.ts';
-import { actor, inGov, isPlayerPm, minister, news, party, politicians, rngOf, seatsOf, uid } from '../game/context.ts';
+import { because, actor, inGov, isPlayerPm, minister, news, party, politicians, rngOf, seatsOf, uid } from '../game/context.ts';
 import { backRef, region, say } from './text.ts';
 import { decide } from '../actors/decide.ts';
 import { apply } from './apply.ts';
@@ -80,7 +80,7 @@ export function resolveSituation(w: World, id: string, opt: string, by: 'player'
   n.situations.splice(i, 1);
   apply(w, o.fx, s.cause);
   const t = n.threads.find((x) => x.id === s.thread);
-  if (t) { t.data.choice = o.id; t.next = w.day + 5; }
+  if (t) { t.data.choice = o.id; t.next = w.day + 5; if (by === 'player') because(w, 'choice:' + t.id, [`a játékos döntése: ${o.label.charAt(0).toLowerCase() + o.label.slice(1)}`], 40); }
   const a = actor(n, s.actor);
   if (a) { const key = 'opt:' + leanKey(o); n.schedule.push({ day: w.day + 56, what: 'learn', data: { actor: a.id, key, base: a.approval } }); }
   if (by === 'player' && w.player) w.player.log.push({ day: w.day, text: `${s.title} – ${o.label}` });
