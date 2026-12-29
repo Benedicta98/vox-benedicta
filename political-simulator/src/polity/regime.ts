@@ -15,11 +15,13 @@ import { clamp, dexp } from '../core/dmath.ts';
 import { ymd } from '../core/calendar.ts';
 import { ROW } from '../world/data.ts';
 import { NM } from '../diplomacy/state.ts';
-import { cap, inCountry } from '../i18n/hungarian.ts';
+import { cap, inCountry, pct } from '../i18n/hungarian.ts';
 import { makeName, poolOf } from '../actors/names.ts';
 import { AXES, D, DIM, DIMS, I, IND, INDS, ND, NI, REGIMES, classify, dist, extreme, fmtDelta, isDem, label, scores } from './dims.ts';
 import { ensurePolity, jit, snapIdeo } from './seed.ts';
 import { adoptParties, eliteAfterElection, flushT, hogBlend, logCap, splitWing, stepElite } from './elite.ts';
+import { stepConstitution } from './constitution.ts';
+import { contest, SOFT, type ContestOut } from './contest.ts';
 
 const c01 = (x: number): number => clamp(x, 0.02, 0.98), ci = (x: number): number => clamp(x, 0.005, 0.99);
 /** a mutató mennyire a demokratikus (1), illetve a jogállami (0) elkötelezettségtől függ */
@@ -29,10 +31,15 @@ const ERODE = [0.05, 0.045, 0.03, 0.035, 0.04, 0.03, 0.03, 0.025, 0, 0.05], REPA
 /** alkotmányos erejű változás: nagy többség nélkül lassabb */
 const SUPER = new Set([I.courts, I.elect, I.checks]);
 const BAND = 0.06;
+/** A többi országban: szűkebb holtsáv; a kormány magatartásán múló mutatók (contest.ts: SOFT) helyreállítása ennyiszer gyorsabb; a hatalomféltő átalakítás esélyének szorzója.
+ *  FIRM: e felett a kormányoldal nem fog hatalomféltő átalakításba; REF: a reformlendület esélyének szorzója.
+ *  Mind a dokumentált ütemhez igazított modellfeltevés (docs/POLITIKAI_RENDSZER.md: „Az intézményi változás üteme”). */
+const BAND_W = 0.04, SOFT_UP = 4, OPP = 0.4, FIRM = 0.92, REF = 0.04;
 /** Dokumentált kormányváltás éve ott, ahol a játék saját forrásolt adatai szerint az intézményi adatsor utolsó éve után más politikai erő került kormányra (Magyarország: 2026. május 12.). */
 const TURNED: Record<string, number> = { HUN: 2026 };
 export const DRIVERS: Record<string, string> = {
   reform: 'alkotmányreform',
+  presid: 'áttérés elnöki rendszerre', parlt: 'áttérés parlamentáris rendszerre', theocr: 'teokratikus fordulat', secular: 'a vallási vezetés főhatalmának megszüntetése', crown: 'monarchia kikiáltása', // alkotmányos réteg (constitution.ts)
   'gov-': 'a kormányoldal hatalomkoncentrációja', 'gov+': 'a kormányoldal intézmény-helyreállítása', law: 'törvénymódosítás', civil: 'a civil társadalom változása', repress: 'a jogok szűkítése visszaszorította a civil szervezeteket',
   coup: 'katonai hatalomátvétel', opening: 'megnyitás a válság nyomán', restore: 'visszatérés a polgári kormányzáshoz', revolt: 'tömegtüntetések kényszerítették ki a változást', crack: 'megtorlás a tiltakozók ellen', emergency: 'rendkívüli jogrend és elhalasztott választás', annul: 'megsemmisített választás',
   thaw: 'enyhülés a vezetőváltás után', purge: 'az új vezetés szigorítása', squeeze: 'a verseny szűkítése vitatott választás után', breakthrough: 'ellenzéki győzelem egyenlőtlen feltételek mellett', tenure: 'hosszú, megszakítás nélküli kormányzás', clean: 'korrupcióellenes intézkedések',
@@ -79,8 +86,12 @@ export const coupFactor = (c: Country): number => (!c.pol ? 1 : c.pol.junta ? 0 
 const add = (P: Polity, why: string, k: number, d: number): void => { if (!d) return; const b = P.i[k]; P.i[k] = ci(b + d); ((P.cum ??= {})[why] ??= new Array<number>(NI).fill(0))[k] += P.i[k] - b; };
 const lift = (P: Polity, why: string, k: number, to: number): void => { if (P.i[k] < to) add(P, why, k, to - P.i[k]); };
 const cut = (P: Polity, why: string, k: number, f: number): void => add(P, why, k, P.i[k] * (f - 1));
+const MINOR = new Set(['drive-', 'drive+', 'stall', 'newparty', 'inparl']);
 export function logEv(w: World, c: Country, e: Omit<PolityEvent, 'd'>, weight = 0.5, tone = 0): void {
-  const P = c.pol!; P.log.push({ d: w.day, ...e }); if (P.log.length > 40) P.log.splice(0, P.log.length - 40); (P.last ??= {})[e.k] = w.day;
+  const P = c.pol!; P.log.push({ d: w.day, ...e });
+  // a napló két rétege: a gyakori, kisebb súlyú bejegyzésekből (átalakítási kísérletek, új pártok) a legutóbbi 14 marad meg, hogy ne szorítsák ki a ritka fordulatokat
+  if (MINOR.has(e.k)) { let n = 0; for (const x of P.log) if (MINOR.has(x.k)) n++; if (n > 14) P.log.splice(P.log.findIndex((x) => MINOR.has(x.k)), 1); }
+  if (P.log.length > 40) P.log.splice(0, P.log.length - 40); (P.last ??= {})[e.k] = w.day;
   const wt = c.id === w.focus ? 0.9 : clamp(weight * (0.5 + 0.9 * wOf(w, c)), 0.2, 0.95);
   if (wt > 0.34 || c.id === w.focus) news(w, { topic: c.id === w.focus ? 'politics' : 'world', w: wt, title: e.t, body: `${e.why.length ? 'Okok: ' + e.why.join('; ') + '. ' : ''}${e.fx.length ? 'Következmények: ' + e.fx.join('; ') + '.' : ''} (Szimulált esemény.)`, country: c.id, tone });
 }
@@ -88,6 +99,7 @@ const wOf = (w: World, c: Country): number => clamp(0.1 + 0.07 * Math.log(1 + c.
 const since = (P: Polity, k: string, day: number): number => day - (P.last?.[k] ?? -99999);
 const fresh = (r: Rng, c: Country): string => makeName(r, poolOf(c.id, ROW.get(c.id)?.sub), r.bool(0.25) ? 1 : 0);
 function newLeader(c: Country, r: Rng): void { c.leader = fresh(r, c); delete c.leaderQ; delete c.leaderActing; delete c.leaderDoubt; c.govNo++; }
+export { add as addInd, lift as liftInd, cut as cutInd, fresh as freshName, elected as isElected }; // az alkotmányos réteg (constitution.ts) ugyanezekkel a segédekkel dolgozik
 
 /** Mely okok mozdították el leginkább a mutatókat a legutóbbi besorolásváltás óta. */
 function whyOf(P: Polity, dir: number, names: string): string[] {
@@ -217,21 +229,42 @@ function stepCountry(w: World, c: Country, r: Rng): void {
     const turned = P.y !== undefined && far > 0.2 && (focus ? ymd(since).y > P.y : (TURNED[c.id] ?? 0) > P.y && ymd(w.start).y > TURNED[c.id]);
     P.c0 = !g.party || turned ? abs : own; }
   // 1. a kormányoldal és az intézmények: gyengítés, ha a kormány kevesebb korlátot akar, mint amennyi van; helyreállítás, ha többet
-  let lost = 0;
-  if (!P.tr || P.tr.k !== 'emergency') for (let k = 0; k < NI; k++) {
+  let lost = 0; const base = new Array<number>(NI).fill(0), live = !P.tr || P.tr.k !== 'emergency', band = focus ? BAND : BAND_W;
+  if (live) for (let k = 0; k < NI; k++) {
     if (k === I.corr) continue;
     // A kormányoldal szándéka két mérce szerint: a kiinduló állapothoz képest (mennyivel elkötelezettebb vagy kevésbé elkötelezett, mint az a kormányzat, amely alatt a szint kialakult),
     // és önmagában (milyen szintű korlátokat fogad el egyáltalán). Leépítés csak akkor indul, ha mindkét mérce szerint kevesebb korlátot akar a meglévőnél; helyreállítás csak akkor,
     // ha mindkettő szerint többet. Így két, a meglévő szinttel egyaránt összeférő párt váltakozása nem mozgatja az intézményeket; a korlátokat el nem fogadó kormány igen.
     const own = WD[k] * g.dem + (1 - WD[k]) * g.law, rel = P.i0[k] + 1.1 * (own - P.c0[k]), abs = 0.08 + 1.1 * own;
     const want = g.party ? clamp(rel < x[k] && abs < x[k] ? Math.max(rel, abs) : rel > x[k] && abs > x[k] ? Math.min(rel, abs) : x[k], 0.04, 0.97) : x[k], gap = want - x[k]; let d = 0;
-    if (gap < -BAND) d = ERODE[k] * (gap + BAND) * power * (1 - resist) * (SUPER.has(k) && g.share < 0.6 ? 0.45 : 1) * (focus && (k === I.courts || k === I.press) ? 0.6 : 1);
-    else if (gap > BAND) d = REPAIR[k] * (gap - BAND) * (0.45 + 0.55 * clamp(g.share / 0.6, 0, 1.2)) * (SUPER.has(k) && g.share < 0.6 ? 0.6 : 1) * (P.tr?.k === 'opening' ? 1.5 : 1);
-    // a tiltakozást a szándékos leépítés váltja ki, nem a mutatók apró, irány nélküli ingadozása
-    if (d < 0 && [I.press, I.courts, I.elect, I.opp, I.rights].includes(k)) lost -= d;
-    d += r.n(0, 0.0022);
-    add(P, d < 0 ? 'gov-' : 'gov+', k, d);
+    if (gap < -band) d = ERODE[k] * (gap + band) * power * (1 - resist) * (SUPER.has(k) && g.share < 0.6 ? 0.45 : 1) * (focus && (k === I.courts || k === I.press) ? 0.6 : 1);
+    else if (gap > band) d = REPAIR[k] * (!focus && SOFT.has(k) ? SOFT_UP : 1) * (gap - band) * (0.45 + 0.55 * clamp(g.share / 0.6, 0, 1.2)) * (SUPER.has(k) && g.share < 0.6 ? 0.6 : 1) * (P.tr?.k === 'opening' ? 1.5 : 1);
+    base[k] = d;
   }
+  // A szándékból (base) annyi valósul meg, amennyit a politikai küzdelem enged: a többi országban a változás vitatott átalakításokban megy végbe, amelyek el is bukhatnak
+  // (contest.ts); a játszott országban, ahol a törvényhozás a játék része, a mutatók folyamatosan követik a kormányoldalt.
+  if (live) { let C: ContestOut | null = null;
+    if (!focus && g.party) {
+      // hatalomféltő átalakítás esélye az állapotból: gyenge elkötelezettség, erő, gyenge ellenállás, fenyegetettség (zuhanó támogatottság, válság), és az, hogy van-e még mit leépíteni
+      // (a korlátok iránt erősen elkötelezett kormányoldal – FIRM felett – nem fog bele; alatta az esély az elkötelezettség hiányával arányos)
+      const commit = (g.dem + g.law) / 2, u = clamp((FIRM - commit) / FIRM, 0, 1), sup = c.parties.reduce((a, p) => a + (p.inGov ? p.support : 0), 0), threat = clamp((0.44 - sup) / 0.16, 0, 1);
+      let lvl = 0; for (let k = 0; k < NI; k++) if (k !== I.corr) lvl += x[k] / (NI - 1);
+      const left = lvl / 0.6, opp = elected(c) ? OPP * u * power * (1 - resist) * (0.6 + 0.9 * threat + 0.5 * K) * clamp(left * Math.sqrt(left), 0, 1.2) : 0;
+      const oppWhy = [`a kormányoldal (${g.names}) gyengén elkötelezett a hatalmi korlátok iránt (${Math.round(100 * commit)}/100); mandátumaránya ${pct(g.share, 0)}, ${Math.round(g.tenure)} éve kormányoz`,
+        threat > 0.3 ? `a támogatottsága ${pct(sup, 0)}: a hatalom megtartása forog kockán` : K > 0.4 ? `válsághelyzet (${Math.round(100 * K)}/100), amely rendkívüli lépésekre ad hivatkozási alapot` : `az erőviszonyok megengedik: az intézményi ellenállás ${Math.round(100 * resist)}/100`];
+      // reformlendület esélye az állapotból: a kormányoldal a fennállónál erősebb korlátokat fogad el (a saját mércéje szerinti szint a mutatók felett van), valóban elkötelezett,
+      // és van, ami a reform mellett szól: mozgósítás, uniós csatlakozási folyamat, a hivatalba lépés utáni évek
+      const tgt = x.map((v, k) => (k === I.corr ? v : clamp(0.08 + 1.1 * (WD[k] * g.dem + (1 - WD[k]) * g.law), 0.04, 0.97))); let room = 0; for (let k = 0; k < NI; k++) room += Math.max(0, tgt[k] - x[k]) / (NI - 1);
+      const joining = !!cand && cand.st >= 1 && !c.orgs.includes('EU'), fresh = g.tenure < 3;
+      const ref = elected(c) ? REF * clamp(room / 0.25, 0, 1) * clamp((commit - 0.5) / 0.3, 0, 1) * (0.4 + 1.5 * P.mob + (joining ? 0.6 : 0) + (fresh ? 0.6 : 0)) : 0;
+      const refWhy = [`a kormányoldal (${g.names}) a fennállónál erősebb korlátokat fogad el: elkötelezettsége ${Math.round(100 * commit)}/100, az intézmények átlagos szintje ${Math.round(100 * lvl)}/100`,
+        P.mob > 0.25 ? `a tiltakozó mozgósítás reformot követel (${Math.round(100 * P.mob)}/100)` : joining ? 'az uniós csatlakozási folyamat feltételei' : fresh ? 'új kormány: a hivatalba lépés utáni évek a reformok ideje' : `mandátumaránya ${pct(g.share, 0)}`];
+      C = contest(w, c, { base, names: g.names, share: g.share, power, resist, commit, eu, hog: g.hog, hd: g.hd, opp, oppWhy, ref, refWhy, tgt }, (e, wt, tone) => logEv(w, c, e, wt, tone)); }
+    for (let k = 0; k < NI; k++) { if (k === I.corr) continue; let d = base[k] * (C ? C.mult[k] : 1) + (C ? C.extra[k] : 0);
+      // a tiltakozást a szándékos leépítés váltja ki, nem a mutatók apró, irány nélküli ingadozása
+      if (d < 0 && [I.press, I.courts, I.elect, I.opp, I.rights].includes(k)) lost -= d;
+      d += r.n(0, 0.0022);
+      add(P, d < 0 ? 'gov-' : 'gov+', k, d); } }
   // 2. civil társadalom: a jogok szűkítése visszaszorítja, a szabadság lassan erősíti
   if (x[I.rights] < x[I.civil] - 0.15) add(P, 'repress', I.civil, -0.004); else if (x[I.rights] > x[I.civil] + 0.2 && isDem(P.regime)) add(P, 'civil', I.civil, 0.002);
   // 3. korrupció: a kiinduló szinthez képest az ellenőrző intézmények gyengülésével és a hosszú kormányzással nő
@@ -244,6 +277,7 @@ function stepCountry(w: World, c: Country, r: Rng): void {
   if (!focus && P.mob > 0.2) for (const p of c.parties) if (p.inGov) p.support *= dexp(-0.012 * P.mob);
   // 6. fordulópontok: az esélyt az állapot adja
   if (!focus) turning(w, c, r, g, K, resist);
+  stepConstitution(w, c); // 7. alkotmányos réteg: államforma és kormányforma (constitution.ts)
   if (P.tr && w.day > P.tr.until) delete P.tr;
   reclass(w, c, g);
   if (t.m === 1) { P.ser.push(snapIdeo(w.day, x)); if (P.ser.length > 90) P.ser.shift(); }

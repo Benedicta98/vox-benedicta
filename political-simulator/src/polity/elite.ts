@@ -143,7 +143,7 @@ function seedElite(w: World, c: Country): void {
   let pre: Pol | undefined;
   if (c.leader) { if (c.leaderQ) E.hog = real(E, c, c.leader, c.leaderQ, 'G', w).id; else { pre = mkPol(E, c, r, { party: govP?.id ?? null, role: govP ? 'L' : 'G', day: Math.min(c.govSince, w.day), now: w.day, lead: true, name: c.leader }); E.hog = pre.id; } }
   if (c.head && c.head !== c.leader) E.hos = (c.headQ ? real(E, c, c.head, c.headQ, 'H', w) : mkPol(E, c, r, { party: null, role: 'H', day: w.day, lead: true, name: c.head })).id;
-  else if (c.head ? c.head === c.leader : sysPres(c)) E.hos = E.hog;
+  else if ((c.head ? c.head === c.leader : sysPres(c)) && E.hog) E.hos = E.hog; // meghatározatlan értékű kulcs nem maradhat: a mentés kihagyja, és a visszatöltött világ kulcssorrendje eltérne
   let left = 34; for (const p of ps) { const n0 = E.n; seedParty(w, c, E, p, r, { k: 0.45, leader: p === govP ? pre : undefined, taken, figs: Math.max(1, left - 1), old: true }); left -= E.n - n0; }
 }
 /** Kezdőnap és régi mentés: minden országnak (a játszott kivételével, ott a teljes modell fut) legyenek szereplői. */
@@ -227,7 +227,7 @@ function sync(w: World, c: Country, E: Elite): void {
   }
   const h = E.hos ? E.p[E.hos] : undefined;
   if (c.head && h?.name !== c.head) {
-    if (c.head === c.leader) E.hos = E.hog;
+    if (c.head === c.leader) { if (E.hog) E.hos = E.hog; else delete E.hos; }
     else { let a: Pol | undefined; for (const id in E.p) if (E.p[id].name === c.head && E.p[id].role !== 'X') a = E.p[id];
       a ??= c.headQ ? real(E, c, c.head, c.headQ, 'H', w) : mkPol(E, c, rngOf(w, 'elite'), { party: null, role: 'H', day: w.day, lead: true, name: c.head });
       if (h && h.id !== E.hog) vacate(w, c, h, 'h', ['változás az államfői tisztségben'], true); a.role = 'H'; E.hos = a.id; }

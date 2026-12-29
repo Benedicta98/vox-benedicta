@@ -3,6 +3,7 @@
  * a változás mindkét irányban lehetséges és okokkal naplózott, valós személyhez a program nem rendel jellemvonást vagy egyéni irányvonalat.
  */
 import { test } from 'node:test'; import assert from 'node:assert/strict';
+import { AREAS } from '../src/polity/contest.ts';
 import { newGame } from '../src/game/newgame.ts'; import { tick } from '../src/game/tick.ts'; import { stateHash } from '../src/core/hash.ts';
 import { ROW, VDEM, VPARTY } from '../src/world/data.ts'; import { electionWhy } from '../src/world/diplomacy.ts';
 import { classify, D, DIMS, FORMS, I, INDS, isDem, label, ND, NI, REGIMES, scores } from '../src/polity/dims.ts';
@@ -143,25 +144,36 @@ test('a profil ténylegesen hat a koalíciós hajlandóságra, a programra és a
 });
 
 test('a változás mindkét irányban a kormányoldal elkötelezettségéből és az intézmények ellenállásából következik', () => {
-  // azonos világ három változatban: változatlan, gyengén elkötelezett, illetve erősen elkötelezett kormányoldallal
+  // A többi országban az intézményi változás vitatott átalakításokban megy végbe, amelyek el is bukhatnak (contest.ts): egy-egy világ pályája ezért a véletlenen is múlik.
+  // A teszt három világ együttes képét nézi. Mindegyikben elszánt leépítő kormányoldal van a többségi kormányú Egyesült Királyságban és a kisebbségi kormányú Svédországban,
+  // és elkötelezett helyreállító kormányoldal Törökországban. A negyedik világ változatlan (összehasonlítási alap).
   const set = (w: World, id: string, dem: number, law: number): void => { for (const p of w.countries[id].parties) if (p.inGov && p.ideo) { p.ideo.v[D.dem] = dem; p.ideo.v[D.law] = law; p.ideo.v0[D.dem] = dem; p.ideo.v0[D.law] = law; } };
   const IDS = ['GBR', 'SWE', 'TUR'], hold = (w: World): void => { for (const id of IDS) { const c = w.countries[id]; c.nextElection = w.day + 99999; c.stability = Math.max(c.stability, 0.7); } };
-  const a = world('irány'), b = world('irány'), c = world('irány'); for (const w of [a, b, c]) { run(w, 40); hold(w); }
-  const d0 = Object.fromEntries(IDS.map((id) => [id, scores(a.countries[id].pol!.i).dem])); assert.equal(a.countries.GBR.pol!.regime, 0); assert.ok(govOf(a, a.countries.GBR).share > 0.55); assert.ok(govOf(a, a.countries.SWE).share < 0.5);
-  set(b, 'GBR', 0.3, 0.1); set(b, 'SWE', 0.3, 0.1); set(c, 'TUR', 0.9, 0.9);
-  for (const w of [a, b, c]) { const end = w.day + 365 * 7; while (w.day < end) { tick(w); hold(w); } }
-  const dem = (w: World, id: string): number => scores(w.countries[id].pol!.i).dem;
-  assert.equal(a.countries.GBR.pol!.regime, 0, 'változatlan kormányoldallal a stabil demokrácia stabil marad'); assert.ok(Math.abs(dem(a, 'GBR') - d0.GBR) < 0.05); assert.ok(Math.abs(dem(a, 'SWE') - d0.SWE) < 0.05);
-  const bs = b.countries.GBR.pol!; assert.ok(dem(b, 'GBR') < d0.GBR - 0.15, `leépülés: ${d0.GBR.toFixed(2)} → ${dem(b, 'GBR').toFixed(2)}`); assert.ok(bs.regime >= 1, REGIMES[bs.regime].name);
+  const dem = (w: World, id: string): number => scores(w.countries[id].pol!.i).dem, mean = (l: number[]): number => l.reduce((a, b) => a + b, 0) / l.length;
+  const ctl = world('irány'), T = ['irány', 'irány2', 'irány3'].map((s) => world(s)); for (const w of [ctl, ...T]) { run(w, 40); hold(w); }
+  const c0 = Object.fromEntries(IDS.map((id) => [id, dem(ctl, id)])), D0 = T.map((w) => Object.fromEntries(IDS.map((id) => [id, dem(w, id)]))), i0 = T.map((w) => [...w.countries.GBR.pol!.i]);
+  assert.equal(ctl.countries.GBR.pol!.regime, 0); assert.ok(govOf(ctl, ctl.countries.GBR).share > 0.55); assert.ok(govOf(ctl, ctl.countries.SWE).share < 0.5);
+  for (const w of T) { set(w, 'GBR', 0.3, 0.1); set(w, 'SWE', 0.3, 0.1); set(w, 'TUR', 0.9, 0.9); }
+  for (const w of [ctl, ...T]) { const end = w.day + 365 * 7; while (w.day < end) { tick(w); hold(w); } }
+  assert.equal(ctl.countries.GBR.pol!.regime, 0, 'változatlan kormányoldallal a stabil demokrácia stabil marad'); assert.ok(Math.abs(dem(ctl, 'GBR') - c0.GBR) < 0.05 && Math.abs(dem(ctl, 'SWE') - c0.SWE) < 0.05, `GBR ${c0.GBR.toFixed(2)} → ${dem(ctl, 'GBR').toFixed(2)}, SWE ${c0.SWE.toFixed(2)} → ${dem(ctl, 'SWE').toFixed(2)}`);
+  // leépülés a többségi kormány alatt: átlagosan érdemi, a legmélyebb világban rezsimváltásig jut, naplózott okokkal
+  const fall = T.map((w, k) => D0[k].GBR - dem(w, 'GBR')), small = T.map((w, k) => D0[k].SWE - dem(w, 'SWE')), txt = `többségi: ${fall.map((x) => x.toFixed(2)).join(', ')}; kisebbségi: ${small.map((x) => x.toFixed(2)).join(', ')}`;
+  assert.ok(mean(fall) > 0.08 && Math.max(...fall) > 0.1 && Math.min(...fall) > 0, `leépülés – ${txt}`);
+  const deep = fall.indexOf(Math.max(...fall)), bs = T[deep].countries.GBR.pol!; assert.ok(bs.regime >= 1, REGIMES[bs.regime].name);
   const down = bs.log.find((e) => e.k === 'down')!; assert.ok(down, 'a leépülés naplózott'); assert.match(down.why.join(' '), /hatalomkoncentráció/); assert.ok(down.fx.length > 0);
-  assert.ok(bs.i[I.courts] < bs.i0[I.courts] - 0.05 && bs.i[I.press] < bs.i0[I.press] - 0.05, 'több terület együtt romlik');
-  assert.equal(b.countries.GBR.pol!.form, 'monarchy', 'az államforma a rezsimváltástól független');
-  // kisebbségi kormány ugyanazzal a szándékkal sokkal kevesebbet tud leépíteni: a parlamenti többség hiánya fék
-  assert.ok(d0.SWE - dem(b, 'SWE') < 0.6 * (d0.GBR - dem(b, 'GBR')), `kisebbségi: ${(d0.SWE - dem(b, 'SWE')).toFixed(2)}, többségi: ${(d0.GBR - dem(b, 'GBR')).toFixed(2)}`);
-  const ct = c.countries.TUR.pol!; assert.ok(dem(c, 'TUR') > d0.TUR + 0.1, `helyreállítás: ${d0.TUR.toFixed(2)} → ${dem(c, 'TUR').toFixed(2)}`); assert.ok(ct.regime < ct.r0, 'a rezsim besorolása javult');
-  const up = ct.log.find((e) => e.k === 'up')!; assert.match(up.why.join(' '), /intézmény-helyreállítás/);
-  // a rombolás gyorsabb, mint az építés
-  assert.ok(d0.GBR - dem(b, 'GBR') > 0, 'aszimmetria');
+  const hit = new Set<number>(); AREAS.forEach((A, a) => { if (A.ks.some((k) => bs.i[k] < i0[deep][k] - 0.05)) hit.add(a); }); assert.ok(hit.size >= 2, `több terület is romlik: ${[...hit].map((a) => AREAS[a].key).join(', ')}`);
+  for (const w of T) assert.equal(w.countries.GBR.pol!.form, 'monarchy', 'az államforma a rezsimváltástól független');
+  // kisebbségi kormány ugyanazzal a szándékkal sokkal kevesebbet tud leépíteni: a parlamenti többség hiánya fék, a kísérletei gyakrabban akadnak el
+  assert.ok(mean(small) < 0.6 * mean(fall), txt);
+  // helyreállítás az elkötelezett kormányoldal alatt
+  const rise = T.map((w, k) => dem(w, 'TUR') - D0[k].TUR); assert.ok(mean(rise) > 0.04 && Math.max(...rise) > 0.06, `helyreállítás: ${rise.map((x) => x.toFixed(2)).join(', ')}`);
+  const best = rise.indexOf(Math.max(...rise)), ct = T[best].countries.TUR.pol!; assert.ok(ct.regime < ct.r0, 'a rezsim besorolása javult'); const up = ct.log.find((e) => e.k === 'up')!; assert.match(up.why.join(' '), /intézmény-helyreállítás/);
+  // minden átalakításnak és minden bukásnak van oka és következménye; a három világ útja nem azonos; a játszott országban a mechanizmus nem működik
+  const ev = T.map((w) => IDS.flatMap((id) => w.countries[id].pol!.log.filter((e) => /^drive|^stall/.test(e.k)))); assert.ok(ev.every((l) => l.length >= 2));
+  for (const e of ev.flat()) assert.ok(e.why.length >= 2 && e.why.every((x) => x.length > 8) && e.fx.length >= 1, `${e.t}: ${e.why.join(' | ')}`);
+  assert.ok(ev.flat().some((e) => e.k === 'stall') && ev.flat().some((e) => e.k === 'drive-') && ev.flat().some((e) => e.k === 'drive+'));
+  assert.equal(new Set(T.map((w) => w.countries.GBR.pol!.log.filter((e) => /^drive|^stall/.test(e.k)).map((e) => e.k + e.t).join())).size, 3, 'három világ, három út');
+  for (const w of T) assert.ok(!w.countries.DEU.pol!.cg && !w.countries.DEU.pol!.log.some((e) => /^drive|^stall/.test(e.k)));
 });
 
 test('egyenlőtlen feltételek: a hivatalban lévők előnye a választás tisztaságától és a sajtótól függ', () => {

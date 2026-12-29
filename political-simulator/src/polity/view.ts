@@ -126,3 +126,5 @@ export function eliteStats(w: World): EliteStats {
     events: g('ev'), withWhy: g('evw'), whyShare: g('ev') ? g('evw') / g('ev') : 1, tenure: { n: tn, mean: tn ? g('tm') / tn / 12 : 0, dist: [g('t0'), g('t1'), g('t2'), g('t3')] }, turn: { mod: g('mod'), rad: g('rad'), same: g('same') }, rad: { up, down, upBy, downBy } };
 }
 export { INDS };
+/** az alkotmányos réteg nézetei: alkotmánytörténet, folyamatban lévő eljárás, a korona elfogadottsága a mozgatóival (constitution.ts) */
+export { constitutionOf, crownOf, pendingOf, worldConstitution, CON_KIND } from './constitution.ts';

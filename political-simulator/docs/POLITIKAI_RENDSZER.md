@@ -154,6 +154,64 @@ A tíz mutató havonta mozog (`regime.ts`). A mozgatórugók:
 
 Előre megírt végkifejlet nincs: a szabályok minden országra ugyanazok, a kimenetel a kiinduló adatokból és a játszma menetéből jön.
 
+## Alkotmányos réteg: az államforma és a kormányforma változása
+
+Az államforma (köztársaság, monarchia, teokratikus állam) és a kormányforma (parlamentáris, elnöki, félelnöki) a szimuláció saját folyamataiból is megváltozhat (`src/polity/constitution.ts`). Forgatókönyv, naptári időzítés vagy célszám nincs: minden lépés esélye az ország állapotából következik, a kimenetel nyitott, és minden esemény megnevezi az okait (számokkal) és a következményeit. Minden ilyen esemény szimuláció; az új államfők, uralkodók és vezetők kitalált szereplők. Valós személyről a réteg csak azt rögzíti, hogy a tisztsége megszűnt vagy más töltötte be; az okát nem állítja.
+
+### A korona elfogadottsága
+
+Minden monarchiának van egy 0 és 1 közötti mutatója, a korona elfogadottsága. Felmérési adat a játék adatai között nincs, ezért a kezdőérték modellbecslés: a stabilitásból, a korrupcióból, a közhangulatból és a demokrácia megszilárdultságából számolt szint, a becslés bizonytalanságával (országonként néhány pont véletlen eltérés). Ahol az uralkodó más országban székel (közös korona: ugyanaz a dokumentált személy több ország államfője, a székhely a legnépesebb közülük), a szint 13 ponttal alacsonyabb. Havonta a mutatót ezek mozgatják:
+
+- a stabilitás a megszokotthoz képest (a viszonyítási alap tizenöt év alatt követi a ténylegeset: a tartós állapot megszokottá válik), a korrupció, a közhangulat, a nemzetközi feszültség és a demokrácia megszilárdultsága a kezdőnapihoz képest;
+- a kormányoldal irányultsága: a progresszív értékrendű, a rendszerrel szemben álló, illetve (közös koronánál) a nemzeti szuverenitást hangsúlyozó pártok köztársaságpártibbak; a kormányoldal a közbeszédet lassan a saját irányába viszi, legfeljebb néhány ponttal;
+- a közvélemény lassú, saját ingadozása;
+- a trónváltás: az uralkodás hosszával járó személyes kötődés (legfeljebb öt pont) elvész és az új uralkodó alatt újra felépül, az új uralkodó megítélése pedig néhány ponttal jobb vagy rosszabb lehet. Alkotmányos monarchiában a trónváltás esélye az uralkodás hosszából jön (az okát a modell nem állítja), uralkodói kormányzásnál a meglévő utódlási esemény számít; közös koronánál a székhelyen dől el, és minden érintett országban érvényes. A játszott ország trónöröklését a saját intézményi kódja végzi, a réteg csak a hatását vezeti át.
+
+### Folyamatok
+
+| Folyamat | Mikor érik meg | Hogyan dől el | Siker | Kudarc |
+|---|---|---|---|---|
+| Köztársaság kikiáltása | alkotmányos monarchia, liberális vagy választási demokrácia; a korona elfogadottsága tartósan 56/100 alatt, a kormányoldal köztársaságpárti | népszavazás (igen-arány a korona elfogadottságából, a kormány megítéléséből, a változtatással szembeni óvatosságból és a kampányból); parlamenti út csak kétharmados köztársaságpárti parlament és 42/100 alatti elfogadottság mellett | köztársaság, parlamentáris kormányforma, a parlament által választott (kitalált) államfő | a kérdés 8–15 évre lekerül a napirendről, a kormány megítélése romlik, a korona megerősödik |
+| A monarchia visszaállítása | a játszma során megszűnt, saját (nem közös) korona emléke negyven éven belül, és az utána jövő köztársaság kudarca: mély válság és megingott stabilitás | szabad versenyben népszavazás, egyébként a vezetés döntése | alkotmányos monarchia kitalált uralkodóval | a kérdés 10–20 évre lekerül a napirendről |
+| Monarchia kikiáltása | zárt önkényuralom kitalált vezetővel, legalább tíz éve megszakítás nélküli, személyhez kötött, szilárd uralom; nagyon ritka | a vezető körének és a fegyveres erőknek az elfogadása | örökletes jogcímű uralkodói kormányzás, tovább gyengülő parlament | megrendülő stabilitás, erősödő tiltakozás |
+| Teokratikus fordulat | népmozgalom vagy katonai hatalomátvétel után, ha a megdöntött hatalom pártján kívüli legtámogatottabb erő erősen hagyományelvű vallási párt | esély a párt támogatottságából, profiljából és a civil társadalom szervezettségéből | teokratikus államrend kitalált vallási vezetővel, szűkülő jogok | mélyülő megosztottság, az államforma marad |
+| A teokratikus rend megszüntetése | választott parlamenttel működő teokratikus állam; tartós tiltakozás vagy elégedetlenség, reformpárti kormányoldal | alkotmányozás; a vallási vezetés ellenállásán és a tiltakozás erején múlik | köztársaság, szabadabb verseny, alapító választás | megtorlás, a reformpárti oldal meggyengül, tíz évre lezárt kérdés |
+| Áttérés elnöki rendszerre | parlamentáris vagy félelnöki köztársaság (választási demokráciától versengő autoriter rendszerig); legalább négy éve kormányzó, meghatározó párt nagy többséggel, gyenge jogállami elkötelezettséggel, népre hivatkozó stílussal, népszerű időszakban | kétharmad fölött a parlament (független bíróságok megsemmisíthetik), különben népszavazás | közvetlenül választott elnök vezeti a végrehajtó hatalmat, nincs bizalmi szavazás, koalíció és előrehozott választás; gyengülő parlament és fékek | a kormány megítélése romlik, erősödő tiltakozás, 10–15 évre lezárt kérdés |
+| Áttérés parlamentáris rendszerre | elnöki vagy félelnöki köztársaság; az egy kézben összpontosuló hatalmi rendszer vége (alapító választás, ellenzéki áttörés, javuló besorolás önkényuralmi szintről) utáni hat évben, elkötelezett új többséggel; vagy nagyon tartós társbérlet után (csak ahol az államfő pártja ismert: a félelnöki országmodulok) | kétharmad fölött a parlament, különben népszavazás | a kormány a parlamentnek felel, az államfőt a parlament választja, erősödő parlament | a kormány megítélése romlik, nyolc évre lezárt kérdés |
+
+**Az eljárás menete.** A feltételek fennállása nyomást gyűjt; a kérdés akkor érik meg, amikor a nyomás eléri a szükséges mérték harmadát. Utána az eljárás havonta a pillanatnyi nyomással arányos eséllyel indul el: az elhatározás időpontja nem következik egyértelműen az állapotból, ezért ugyanaz az ország különböző futásokban más-más évben (vagy egyáltalán nem) jut el idáig. A kiírástól a döntésig 4–14 hónap telik el; ha közben a kezdeményező kormány megbukik, katonai hatalomátvétel történik vagy a kérdés más úton eldől, az eljárás lekerül a napirendről. A más kód által végrehajtott változásokat (népmozgalom, megnyitás, alkotmányreform) a réteg rögzíti, és pótolja, ami hiányzott: az új köztársaság államfőjét a parlament választja.
+
+**Következmények.** A váltás átírja az intézményi leírást (kormányforma, az államfő címe és választásának módja, a kormányfő címe, a bizalmi szabályok), ezért a választások, a kormányalakítás és az államfőválasztás az új rend szerint folyik tovább: elnöki rendszerben egypárti kormány alakul, előrehozott választás nincs; parlamentáris rendszerben koalíció alakulhat, a kormány megbuktatható, az államfőt öt évre a parlament választja (legfeljebb két megbízatás). Az országmodullal rendelkező országokban a modul szabályai (`inst.rules`) helyben igazodnak: az államfőválasztás módja (választógyűlés, közvetlen választás vagy öröklés), a kormány kinevezője, az előrehozott választás lehetősége és a társbérlet. A választási rendszer és a választási naptár nem változik. Az államfőválasztások az archívumba kerülnek; az alkotmánytörténet (`constitutionOf`), a folyamatban lévő eljárás (`pendingOf`) és a korona elfogadottsága a mozgatóival (`crownOf`) a nézetekből kérdezhető le.
+
+**A játszott ország.** A réteg a játszott országban csak figyel: vezeti a korona elfogadottságát, rögzíti a más úton történt változást, és a trónváltás hatását átvezeti a közös korona többi országára. Eljárást (népszavazást, kormányforma-váltást) ott nem indít, mert a játszott ország államfője, kormányalakítása és államfőválasztása külön, részletes kódban él, amelyet a váltáshoz át kellene alakítani.
+
+### Mérés
+
+Hat független, 50 éves (Magyarország, Németország, Brazília, Japán, Egyesült Államok, Egyesült Királyság nézőpontjából) és két 100 éves (Franciaország, India) játékos nélküli futás, 197 szuverén ország:
+
+| | 50 év, hat futás összesen | futásonként | 100 év (két futás) |
+|---|---|---|---|
+| Köztársasági eljárás indult / siker / kudarc | 41 / 17 / 24 | 4–11 / 1–7 / 1–7 | 11 / 5 / 6 és 13 / 5 / 8 |
+| Áttérés elnöki rendszerre: indult / siker / kudarc | 12 / 9 / 3 | 1–4 / 0–3 / 0–2 | 4 / 2 / 2 és 1 / 1 / 0 |
+| Áttérés parlamentáris rendszerre: indult / siker / kudarc | 12 / 10 / 2 | 1–3 / 1–3 / 0–1 | 4 / 3 / 1 és 5 / 4 / 1 |
+| Monarchia kikiáltása: kísérlet / siker | 0 | 0 | 1 / 0 és 0 |
+| Visszaállítás, teokratikus fordulat, a teokratikus rend megszüntetése | 0 | 0 | 0 |
+| Más folyamat által végrehajtott kormányforma-váltás | 28 | 4–6 | 6 és 5 |
+| Változatlan államformájú és kormányformájú ország | | 185–190 (94–96%) | 183 és 182 |
+
+A váltás utáni szerkezeti ellenőrzés (friss választás, kormánypárt, az államfői tisztség következetessége, ok és következmény minden eseménynél, a játszott ország szerkezete) egyik futásban sem talált hibát. A valósággal összevetve: 1975 óta a világon évtizedenként néhány ilyen változás történt (köztársasággá vált például Mauritius 1992-ben, Nepál 2008-ban, Barbados 2021-ben; elbukott a köztársasági népszavazás Ausztráliában 1999-ben, Tuvalun 2008-ban, Saint Vincenten 2009-ben; elnöki rendszerre tért át Törökország 2017-ben, a parlament felé mozdult Örményország 2015-ben és Grúzia 2010 és 2017 között). A szimulációban 50 év alatt átlagosan három monarchia lesz köztársaság és négy ilyen kísérlet bukik el, másfél ország tér át elnöki, kettő parlamentáris rendszerre: a nagyságrend egyezik, az elnöki irányú váltás valamivel ritkább a valóságosnál.
+
+A gyakoriságot ezek az állapotváltozók adják. A köztársasági népszavazások a közös korona országaiban sűrűsödnek (a hat futásban minden sikeres váltás ott történt, leggyakrabban Saint Kitts és Nevisben: négy futásban, 2033 és 2063 között), mert ott a korona elfogadottsága 13 ponttal alacsonyabbról indul; a saját koronájú európai és ázsiai monarchiákban ötven év alatt nem volt sikeres váltás, száz év alatt egy (Thaiföld, miután választási demokrácia lett). Az elnöki rendszerre áttérők köre szűk, mert kevés parlamentáris köztársaságban van egyszerre meghatározó párt, nagy többség és gyenge jogállami elkötelezettség: Etiópia és Kuba (a megnyitása után) három-három, India két futásban tért át, mindig más évben (2032 és 2075 között). A parlamentáris irányú váltás az alapmodell ellenzéki áttöréseit és alapító választásait követi.
+
+### Korlátok
+
+- **Négy folyamat a mért futásokban nem vagy alig fordult elő.** Teokratikus fordulathoz népmozgalom vagy hatalomátvétel és erős vallási párt kell: a mért futásokban sikeres népmozgalom nem volt, és a pártadatokban a vallásosság nem külön dimenzió (a kezdőnapon négy párt felel meg a feltételnek, három országban). A monarchia visszaállítása csak a játszma során megszűnt koronára vonatkozik (a korábban megszűnt uralkodóházakról nincs adat), a monarchia kikiáltása pedig csak kitalált vezetővel lehetséges, ezért az első évtizedekben kizárt. Ezeket a folyamatokat előkészített állapotból induló tesztek fedik le.
+- **A közös korona hátránya modellfeltevés,** nem felmérési adat; a köztársasági váltások földrajzi megoszlása ebből következik.
+- **Kevés a jelölt, ezért ugyanazok az országok térnek vissza.** Az időpont futásról futásra változik, de például Etiópia a futások felében elnöki rendszerre tér át, Venezuela három futásban 2066 és 2068 között lett parlamentáris köztársaság (az ottani választási naptár és az alapmodell eseményei nyomán).
+- **A társbérlet csak három országban mérhető** (Franciaország, Lengyelország, Románia), mert másutt az államfő pártja nem ismert.
+- **A játszott országban nincs alkotmányos eljárás** (lásd fent).
+- **A váltás a választási rendszert és a naptárat nem érinti;** az elnöki rendszerre áttérő országban az elnököt nem külön választás, hanem a parlamenti választáson győztes párt adja.
+
 ## A felületen
 
 ![Ideológiai térkép: a pártok helye két választható dimenzió mentén, a kijelölt párt profiljával](kepek/ideologiai-terkep.jpg)
@@ -257,7 +315,7 @@ A radikalizálódó pártoknál a leggyakoribb fő ok a pártelnök irányvonala
 - **A külföldi kormánypártok támogatottsága tartós elégedetlenség mellett gyorsan olvad** (Indiában az egyik futásban hat év alatt 37%-ról 11%-ra); ez a külföldi országok egyszerűbb pártmodelljének sajátja.
 - **A mérséklődés gyakoribb, mint a radikalizálódás** (nagyjából másfélszer), és a demokratikus elkötelezettség többször csökken, mint nő. Mindkét irány minden futásban előfordul, de az arány nem kiegyenlített.
 - **A zárt diktatúrák nagyon stabilak.** Oroszország, Belarusz, Irán és Szaúd-Arábia nyolc futásból egyben sem változott; Kína egyben, Egyiptom kettőben (mindkettő totalitárius irányba), Kuba kettőben.
-- **Az államforma ritkán változik.** A köztársasággá alakulás csak uralkodói vagy vallási vezetés elleni sikeres felkelésből következik; a mért futásokban ilyen nem volt. Köztársaságból monarchia nem lehet.
+- **Az államforma ritkán változik.** Az alkotmányos réteg óta népszavazás vagy parlamenti döntés is megváltoztathatja (lásd „Alkotmányos réteg”); uralkodói vagy vallási vezetés elleni sikeres felkelés a mért futásokban nem volt.
 - **A becsült pártprofilok** (a külföldi pártok 46%-a) nem forrásadatok; a belőlük következő rendszerváltások ennyivel bizonytalanabbak. A középértékkel becsült kormánypártok például sosem semmisítenek meg választást, mert a modell nem feltételez róluk gyenge elkötelezettséget.
 - **Valós személyhez a program nem rendel jellemvonást**, ezért a vezetőváltás ideológiai hatása csak kitalált pártvezetőknél érvényesül; a játszott országban a valós vezetőjű pártok a kezdeti években csak a többi mozgatórugó hatására változnak.
 - **A többi ország pártelnökei a kezdőnaptól kitalált szereplők.** A forrás csak a kormány- és az államfőt dokumentálja, a pártelnököket és a pártállást nem; ezért a dokumentált kormányfő párt nélkül szerepel, és amikor távozik, a kormány vezető pártjának kitalált elnöke lép a helyére. Valós államfő csak ott távozik, ahol az országmodul államfőválasztást tart.
@@ -276,4 +334,6 @@ A radikalizálódó pártoknál a leggyakoribb fő ok a pártelnök irányvonala
 | `node tools/polity.ts DEU 50 mag - --json` | ugyanez géppel olvasható alakban |
 | `node --test tests/polity.test.ts tests/polity50.test.ts` | a réteg tesztjei, köztük három 50 éves futás |
 | `node --test tests/elite.test.ts` | a többi ország szereplőinek tesztjei |
+| `node tools/constitution.ts HUN 50 a1 hu-2026-12` | az alkotmányos réteg mérése: változások, kísérletek és szerkezeti ellenőrzés (`--json`: géppel olvasható alak). A fenti táblázat futásai: `HUN 50 a1 hu-2026-12`, `DEU 50 a2 -`, `BRA 50 a3 -`, `JPN 50 a4 -`, `USA 50 a5 -`, `GBR 50 a6 -`, `FRA 100 c1 -`, `IND 100 c2 -` |
+| `node --test tests/constitution.test.ts` | az alkotmányos réteg tesztjei |
 | `python3 -I tools/data/vdem.py <pyreadr mappa> <vdem.RData> <vparty.RData> data/world` | az adatfájlok újraépítése a letöltött V-Dem csomagból (a program fejléce leírja a lépéseket) |

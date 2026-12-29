@@ -12,14 +12,18 @@ const one = async (args: string[]): Promise<Out> => JSON.parse((await exec(proce
 const RUNS = [['HUN', '50', 'ötven-a', 'hu-2026-12'], ['DEU', '50', 'ötven-b', '-'], ['BRA', '50', 'ötven-c', '-']];
 let cache: Promise<Out[]> | null = null; const runs = (): Promise<Out[]> => (cache ??= Promise.all(RUNS.map(one)));
 
-test('50 év, három független futás: a világ rendszerei mindkét irányban változnak, de a többség stabil', async () => {
+// A „változatlan" országok aránya: a dokumentált múltban (V-Dem v16, a játék besorolásával és tehetetlenségével számolva) 2000–2025 között, 25 év alatt az országok 44%-ának
+// nem változott a besorolása (liberális demokráciák 80%, választási demokráciák 39%, hibrid rendszerek 9%, versengő autokráciák 17%, zárt autokráciák 43%), 1990–2025 között
+// 31%-ának. A korábbi elvárás (50 év alatt legalább 55% változatlan) ennél jóval mozdulatlanabb világot írt elő: a modell intézményi rétege a dokumentáltnál 5–10-szer
+// lassabban változott. A vitatott átalakítások (contest.ts) óta az elvárás a dokumentált sávhoz igazodik: se mozdulatlan, se szétesett világ.
+test('50 év, három független futás: a világ rendszerei mindkét irányban változnak; se mozdulatlan, se felbolydult világ', async () => {
   for (const r of await runs()) { const tag = `${r.country}/${r.seed}`, n = r.moved + r.stable;
     assert.ok(r.up >= 8 && r.down >= 8, `${tag}: javulás ${r.up}, romlás ${r.down}`);
     assert.ok(r.up < 5 * r.down && r.down < 5 * r.up, `${tag}: egyoldalú világ (javulás ${r.up}, romlás ${r.down})`);
-    assert.ok(r.stable / n >= 0.55, `${tag}: változatlan ${r.stable}/${n}`); assert.ok(r.moved >= 20, `${tag}: mozdulatlan világ`);
+    assert.ok(r.stable / n >= 0.25 && r.stable / n <= 0.75, `${tag}: változatlan ${r.stable}/${n}`); assert.ok(r.moved >= 20, `${tag}: mozdulatlan világ`);
     assert.ok(Math.abs(r.dem[2] - r.dem[0]) < 0.08, `${tag}: átlagos demokráciaindex ${r.dem.map((x) => x.toFixed(3)).join(' → ')}`);
     for (const k of [0, 1, 2, 4]) assert.ok(r.counts[2][k] >= 8, `${tag}: eltűnt egy rezsimtípus (${r.counts[2].join('/')})`);
-    assert.equal(r.noWhy, 0, `${tag}: ok nélküli rendszerváltás`); assert.equal(r.formChanged, 0);
+    assert.equal(r.noWhy, 0, `${tag}: ok nélküli rendszerváltás`); assert.ok(r.formChanged <= 10, `${tag}: ${r.formChanged} országban változott az államforma (az alkotmányos réteg óta előfordulhat, de ritka: legfeljebb az országok huszada)`);
     for (const k of ['up', 'down', 'disputed', 'breakthrough']) assert.ok((r.events[k] ?? 0) > 0, `${tag}: nincs ${k} esemény`);
     assert.ok(r.bytes < 30e6, `${tag}: az állapot mérete ${(r.bytes / 1e6).toFixed(1)} MB`);
   }

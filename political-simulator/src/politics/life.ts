@@ -119,8 +119,8 @@ export function stepLife(w: World): void {
     if (press > 0.2 && seats > 1 && !quiet && ev > 0) {
       const safe = new Set([p.leader, n.government?.pm, w.player?.actor, ...(n.government?.ministers.map((m) => m.actor) ?? [])]), cap = Math.max(1, Math.round(seats * 0.03)), out: [Mp, Party][] = [], was = govSeats(n);
       for (const m of n.mps) {
-        if (m.party !== p.id || m.vacant) continue; m.loyalty = clamp(m.loyalty - 0.006 * press, 0.05, 1);
-        if (out.length >= cap || (m.actor && (safe.has(m.actor) || (n.actors[m.actor]?.fame ?? 0) > 0.55)) || m.loyalty > 0.25 + 0.3 * press || r.f() >= 0.025 * ev * press * (1.1 - m.loyalty)) continue;
+        if (m.party !== p.id || m.vacant) continue; m.loyalty = clamp(m.loyalty - 0.012 * press, 0.05, 1);
+        if (out.length >= cap || (m.actor && (safe.has(m.actor) || (n.actors[m.actor]?.fame ?? 0) > 0.55)) || m.loyalty > 0.35 + 0.4 * press || r.f() >= 0.025 * ev * press * (1.1 - m.loyalty)) continue;
         const to = defect(w, m, p, r); if (to) out.push([m, to]);
       }
       if (out.length) tellDefect(w, p, out, was, fall, r);
@@ -250,7 +250,7 @@ function reshuffle(w: World, out: Minister[], d6: number, r: Rng): void {
   const fresh = out.map((m) => { const b = actor(n, g.ministers.find((x) => x.post === m.post)?.actor); return b ? `${b.name} (${POSTS[m.post as PostId]})` : ''; }).filter(Boolean);
   n.effect.reshuffle = w.day; g.political = clamp(g.political + 3, 0, 100); if (out.some((m) => m.party && m.party !== g.parties[0])) g.coherence = clamp(g.coherence - 0.03, 0.05, 0.98);
   lead.cohesion = clamp(lead.cohesion - 0.008 * out.length, 0.15, 0.95); shiftSupport(n, lead.id, 0.012);
-  news(w, { topic: 'politics', w: 0.64, title: say(n, r, [`Kormányátalakítás: ${out.length} tárca élén csere`, `${pm.name} átalakítja a kormányát`]), body: `Távozik: ${gone.map((a) => a.name).join(', ')}. Az új miniszterek: ${fresh.join(', ')}. ${d6 > 0.025 ? `A ${lead.short} támogatottsága fél év alatt ${num(d6 * 100, 1)} százalékponttal csökkent.` : `A kormány munkájával a megkérdezettek ${num(Math.round(n.approval))} százaléka elégedett.`}${gone.some((a) => a.q) ? ' (Szimulált esemény.)' : ''}`, actors: [pm.id, ...gone.map((a) => a.id)], tone: -0.1 });
+  news(w, { topic: 'politics', w: 0.64, title: say(n, r, [`Kormányátalakítás: ${out.length} tárca élén csere`, `${pm.name} átalakítja a kormányát`]), body: `Távozik: ${gone.map((a) => a.name).join(', ')}. Az új miniszterek: ${fresh.join(', ')}. ${d6 > 0.025 ? `A ${lead.short} támogatottsága fél év alatt ${num(d6 * 100, 1)} százalékponttal csökkent.` : `A kormány munkájával a megkérdezettek ${num(Math.round(n.approval))} százaléka elégedett.`}${pm.q || gone.some((a) => a.q) ? ' (Szimulált esemény.)' : ''}`, actors: [pm.id, ...gone.map((a) => a.id)], tone: -0.1 });
 }
 
 /** Januárban: ahol a párt élvonala elöregedett, egy tehetséges fiatal kerül a vezetésbe. */

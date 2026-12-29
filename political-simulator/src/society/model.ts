@@ -15,6 +15,7 @@ import { shockSum } from '../economy/model.ts';
 import { channel } from '../gov/effects.ts';
 import { POLICIES } from '../gov/policies.ts';
 import type { Rng } from '../core/rng.ts';
+import { fluidity } from '../world/data.ts';
 
 export const GROUP_IDS: GroupId[] = ['young', 'families', 'workers', 'graduates', 'rural', 'elderly'];
 export const ISSUE_IDS: IssueId[] = ['living', 'jobs', 'health', 'education', 'housing', 'safety', 'integrity', 'pensions', 'energy', 'europe', 'family', 'rural', 'taxes'];
@@ -122,13 +123,16 @@ export function groupWeights(urban: number, old: number): number[] {
 export const HABIT = 0.1;
 /**
  * A „két nagy tábor" versenyének súlya (0…1) és a két tábor. A súly akkor teljes, ha a pártkötődés erős (kezdőnapi `loose` 0,2) és a két
- * legnagyobb szervezett párt együtt a szavazók legalább 90%-át adja; 70% alatt vagy laza, sokpárti rendszerben nulla. A gyűjtősorok nem táborok.
+ * legnagyobb szervezett párt együtt a szavazók legalább 90%-át adja; 70% alatt vagy laza, sokpárti rendszerben nulla, és nulla ott is, ahol a pártrendszer a dokumentált
+ * választási ingadozás szerint képlékeny (data/world/partysys.json). A gyűjtősorok nem táborok.
  */
 export function twoCamps(n: Nation, loose = n.effect.loose ?? 1): { w: number; ids: PartyId[]; mid: number } {
   const top = n.parties.filter((p) => p.active && p.id !== 'EGYEB' && p.id !== 'NEMZ').map((p) => [p.id, n.support[p.id] ?? 0] as [PartyId, number]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 2);
   if (top.length < 2) return { w: 0, ids: [], mid: 0 };
   const duo = top[0][1] + top[1][1];
-  return { w: clamp((0.6 - loose) / 0.4, 0, 1) * clamp((duo - 0.7) / 0.2, 0, 1), ids: [top[0][0], top[1][0]], mid: duo / 2 };
+  // A szabály a régóta rögzült kétpártrendszerek sajátja: ahol a dokumentált választási ingadozás nagy (a pártok cserélődnek, a szavazók vándorolnak), ott két nagy párt
+  // pillanatnyi fölénye nem jelent két tartós tábort (Magyarországon 2026 végén a két nagy párt egyike kétéves).
+  return { w: clamp((0.6 - loose) / 0.4, 0, 1) * clamp((duo - 0.7) / 0.2, 0, 1) * clamp((0.45 - fluidity(n.id)) / 0.3, 0, 1), ids: [top[0][0], top[1][0]], mid: duo / 2 };
 }
 export function stepSociety(w: World, rng: Rng, weeks = 1): void {
   const n = w.nation, c = w.countries[n.id], dt = weeks / 52;

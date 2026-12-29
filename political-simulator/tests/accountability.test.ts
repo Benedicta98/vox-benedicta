@@ -73,7 +73,9 @@ test('nincs rögzített célarány: a meggyengült domináns párt körzeti alap
 });
 test('megszokás: a tartósan jobban megítélt párt beágyazottsága nő, a többieké csökken; rögzített küszöb nélkül, a kötődés arányában', () => {
   const make = (extra: number): World => { const w = base('HUN'), n = w.nation, p = lead(w); for (const g of n.groups) g.aff[p] = (g.aff[p] ?? 0) + extra; refreshSupport(w); return w; };
-  const ctl = make(0), one = make(0.6), two = make(1.2), p = lead(ctl), q = ctl.nation.parties.filter((x) => x.active && x.id !== p && x.id !== 'EGYEB' && x.id !== 'NEMZ').sort((a, b) => ctl.nation.support[b.id] - ctl.nation.support[a.id])[0].id;
+  // A többlet 0,3 és 0,6: ebben a sávban a vezető párt nem válik egyeduralkodóvá (63, illetve 69%). Ennél nagyobb többletnél (1,2: 80%) a beépülés lassul, mert a mérce a
+  // támogatottsággal súlyozott átlag, amelyet ekkor már szinte egyedül ez a párt ad (mért beépülés 0,3 / 0,6 / 1,2 többletre: 0,014 / 0,025 / 0,040).
+  const ctl = make(0), one = make(0.3), two = make(0.6), p = lead(ctl), q = ctl.nation.parties.filter((x) => x.active && x.id !== p && x.id !== 'EGYEB' && x.id !== 'NEMZ').sort((a, b) => ctl.nation.support[b.id] - ctl.nation.support[a.id])[0].id;
   for (const w of [ctl, one, two]) society(w, 104, 50);
   const up1 = meanBase(one, p) - meanBase(ctl, p), up2 = meanBase(two, p) - meanBase(ctl, p), down = meanBase(two, q) - meanBase(ctl, q);
   assert.ok(up1 > 0.008 && up2 > 1.6 * up1, `a nagyobb tartós előnyből több épül be: ${up1.toFixed(3)}, ${up2.toFixed(3)}`);

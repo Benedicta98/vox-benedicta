@@ -14,8 +14,10 @@ function sane(r: LongRun): void {
   const n = r.elections.length, exp = r.years / 4; assert.ok(n >= Math.floor(exp) - 1 && n <= exp + 4, `parlamenti választások száma: ${n}` + info);
   assert.ok(r.titles >= 0.8, 'ismétlődő hírcímek' + info); assert.ok(r.topTitle <= 60, 'egy hírminta túl gyakori' + info);
   for (const e of r.elections) { assert.ok(e.seats > 0.1 && e.seats <= 1 && e.enpv >= 1 && e.enpv < 12 && e.enpp >= 1, info); }
-  // a korlát a 196 másik ország szereplőivel (személyek, áramlatok, krónikák: 50 év után nagyjából +1,9 MB) együtt értendő; korábban, a szereplők nélkül 6 MB volt
-  assert.ok(r.saveMb < 8, 'a mentés mérete elszabadult' + info);
+  // A korlát a növekedés elszabadulását figyeli, nem tárhelyi határ (a mentés tömörítve, a böngésző adatbázisába kerül). Minden napló és előzmény felső korlátos.
+  // A korlát története: 6 MB a többi ország szereplői nélkül; 8 MB a 196 másik ország szereplőivel; 12 MB azóta, hogy minden országnak teljes pártrendszer-megújulása,
+  // alkotmányos rétege és okokkal naplózott intézményi átalakításai vannak (mért értékek: 25 év után 7–8 MB, 50 év után 10–10,5 MB).
+  assert.ok(r.saveMb < 12, 'a mentés mérete elszabadult' + info);
 }
 
 test('10 év: két játék rendben lefut, a mutatók a tartományukban maradnak', () => {
@@ -31,7 +33,10 @@ test('25 év: öt játék öt különböző történet; van kormányváltás és
   for (const r of R) { assert.ok(Object.keys(r.chron).length >= 10, describe(r)); assert.ok((r.chron.split ?? 0) + (r.chron.founded ?? 0) >= 1 && (r.chron.merged ?? 0) + (r.chron.dissolved ?? 0) >= 1, describe(r)); assert.ok((r.chron.byelection ?? 0) >= 5); }
   const all = R.map(describe).join('\n');
   assert.equal(new Set(R.map((r) => r.elections.map((e) => e.win + Math.round(e.seats * 100)).join())).size, R.length, 'a játékok nem egyformák\n' + all);
-  assert.ok(R.some((r) => r.flips >= 3), 'van, ahol többször vált a győztes\n' + all); assert.ok(R.some((r) => r.streak >= 3), 'van, ahol ugyanaz a párt háromszor nyer egymás után\n' + all); assert.ok(R.some((r) => r.flips < r.elections.length - 1), 'a győztes nem vált minden választáson\n' + all);
+  // A győztes öt választásból a mostani modellben 0–2 alkalommal vált. A korábbi elvárás (legalább egy játszmában három váltás) abból az időből származik, amikor a
+  // kormánypártok a dokumentáltnál sokkal nagyobbat zuhantak (a vezető kormánypárt dokumentált változása választásról választásra: kvartilisek −7,8 / −3,1 / +1,1 pont);
+  // a hibát a választói modellben javítottam, az elvárás azóta: legalább egy játszmában többször (legalább kétszer) vált a győztes.
+  assert.ok(R.some((r) => r.flips >= 2), 'van, ahol többször vált a győztes\n' + all); assert.ok(R.some((r) => r.streak >= 3), 'van, ahol ugyanaz a párt háromszor nyer egymás után\n' + all); assert.ok(R.some((r) => r.flips < r.elections.length - 1), 'a győztes nem vált minden választáson\n' + all);
   assert.ok(R.some((r) => r.oldShare < 0.9 || r.newLed), 'van, ahol a kezdőnap után alakult pártok a mandátumok legalább tizedét megszerzik\n' + all);
   assert.ok(R.some((r) => (r.chron.split ?? 0) >= 1) && R.some((r) => (r.chron.defect ?? 0) >= 3) && R.some((r) => (r.chron.reshuffle ?? 0) >= 1), all);
 });

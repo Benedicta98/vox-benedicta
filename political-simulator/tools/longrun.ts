@@ -21,7 +21,7 @@ export interface LongRun {
   elections: { day: number; win: string; name: string; seats: number; votes: number; enpv: number; enpp: number; snap: boolean }[];
   /** hányszor nyert más párt, mint az előző választáson */ flips: number; /** a leghosszabb sorozat, amelyben ugyanaz a párt nyert */ streak: number;
   /** hányszor került más párt a kormány élére */ leadChanges: number; govs: number;
-  /** a kezdőnapon létező pártok mandátumaránya a játék végén */ oldShare: number; /** a kezdőnap után alakult párt adott-e kormányfőt */ newLed: boolean;
+  /** a kezdőnapon létező pártok mandátumaránya a játék végén */ oldShare: number; /** a kezdőnapon létező pártok listás szavazataránya az utolsó parlamenti választáson */ oldVotes: number; /** a kezdőnap után alakult párt adott-e kormányfőt */ newLed: boolean;
   /** krónikabejegyzések száma fajtánként */ chron: Record<string, number>;
   /** a különböző hírcímek aránya (a számokat nem számítva) */ titles: number; /** a leggyakoribb hírcímminta előfordulása ezer hírre */ topTitle: number;
   /** a leghosszabb idő napokban működő (nem ügyvezető) kormány nélkül */ noGov: number; /** egy naptári évben tartott legtöbb parlamenti választás */ maxPerYear: number;
@@ -92,7 +92,7 @@ export function longRun(country: string, years: number, seed: string, scenario?:
   const pat = n.news.map((x) => x.title.replace(/\d+([,.]\d+)?/g, '#')), cnt = new Map<string, number>(); for (const t of pat) cnt.set(t, (cnt.get(t) ?? 0) + 1);
   return {
     country, years, seed, secs: (performance.now() - t0) / 1000, saveMb: JSON.stringify(w).length / 1048576, range, faults, elections, flips, streak, leadChanges, govs: n.government?.no ?? 0,
-    oldShare: n.mps.filter((m) => start.has(m.party)).length / Math.max(1, n.mps.length), newLed, chron, titles: new Set(n.news.map((x) => x.title)).size / Math.max(1, n.news.length), topTitle: (1000 * Math.max(0, ...cnt.values())) / Math.max(1, pat.length),
+    oldShare: n.mps.filter((m) => start.has(m.party)).length / Math.max(1, n.mps.length), oldVotes: ((): number => { const e = [...n.elections].reverse().find((x) => x.kind === 'parliament' && x.simulated); if (!e) return 1; let o = 0, t = 0; for (const k in e.list) { t += e.list[k]; if (start.has(k)) o += e.list[k]; } return t > 0 ? o / t : 1; })(), newLed, chron, titles: new Set(n.news.map((x) => x.title)).size / Math.max(1, n.news.length), topTitle: (1000 * Math.max(0, ...cnt.values())) / Math.max(1, pat.length),
     noGov, maxPerYear: Math.max(0, ...Object.values(perYear)), activeParties: n.parties.filter((p) => p.active).length, allParties: n.parties.length, ...(intl ? { intl } : {}),
   };
 }
@@ -105,7 +105,7 @@ export function describe(r: LongRun): string {
     '  ' + Object.entries(r.range).map(([k, v]) => `${LIMITS[k][0]} ${v[0].toFixed(1)}…${v[1].toFixed(1)}`).join(' | '),
     `  választások: ${r.elections.map((x) => `${new Date(x.day * 864e5).getUTCFullYear()}${x.snap ? '*' : ''} ${x.name.slice(0, 14)} ${Math.round(x.seats * 100)}%`).join(' · ')}`,
     `  győztesváltás ${r.flips}/${Math.max(0, r.elections.length - 1)}, leghosszabb győzelmi sor ${r.streak}, váltás a kormány élén ${r.leadChanges}, kormányok ${r.govs}, pártok tényleges száma (szavazat) ${med(r.elections.map((x) => x.enpv))}, (mandátum) ${med(r.elections.map((x) => x.enpp))}`,
-    `  a kezdő pártok mandátumaránya a végén ${Math.round(r.oldShare * 100)}%, új párt adott kormányfőt: ${r.newLed ? 'igen' : 'nem'}, pártok ${r.activeParties} aktív / ${r.allParties} összes`,
+    `  a kezdő pártok mandátumaránya a végén ${Math.round(r.oldShare * 100)}%, szavazataránya az utolsó választáson ${Math.round(r.oldVotes * 100)}%, új párt adott kormányfőt: ${r.newLed ? 'igen' : 'nem'}, pártok ${r.activeParties} aktív / ${r.allParties} összes`,
     `  krónika: ${Object.entries(r.chron).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${HU[k] ?? k} ${v}`).join(', ')}`,
     `  eltérő hírcím ${Math.round(r.titles * 100)}%, a leggyakoribb címminta ${r.topTitle.toFixed(1)}/1000 hír, leghosszabb idő működő kormány nélkül ${r.noGov} nap, legtöbb választás egy évben ${r.maxPerYear}`,
     ...(r.intl ? [`  nemzetközi: EU ${r.intl.eu} tag${r.intl.joined.length ? ` (+${r.intl.joined.join(', ')})` : ''}, tanácsi szavazás ${r.intl.votes} (elbukott ${r.intl.vetoes}), szankció ${r.intl.sanc} él / ${r.intl.sancNew} új, vita ${r.intl.disputes} (ellenlépésig ${r.intl.hard}), kereskedelmi háború ${r.intl.tradewars}, adósságválság ${r.intl.debt}, visszaesés ${r.intl.recMonths} hó, energiaválság ${r.intl.enMonths} hó, új szabadkereskedelmi megállapodás ${r.intl.pacts}, csúcs ${r.intl.summits}`,
