@@ -17,7 +17,7 @@
  "channel": "Meridián",
  "title": "Évkönyv 2030",
  "date": "2030-12-31",
- "duration": 112,
+ "duration": 131,
  "set": "interview",
  "parties": [
   {
@@ -37,6 +37,18 @@
    "name": "Akác Szövetség",
    "short": "Akác",
    "color": "#8fae4a"
+  },
+  {
+   "id": "p4",
+   "name": "Új Falak",
+   "short": "Új Falak",
+   "color": "#9a6fd0"
+  },
+  {
+   "id": "p5",
+   "name": "Gyógyuló Ország",
+   "short": "Gyógyuló Ország",
+   "color": "#4fb3a1"
   }
  ],
  "cast": [
@@ -89,8 +101,8 @@
    "t": 10.49,
    "dur": 8.01,
    "speaker": 1,
-   "text": "2030 krónikájában 5 politikai esemény szerepel: 2 a választásokhoz, 1 a kormányhoz, 2 a pártokhoz kötődik.",
-   "say": "kétezer-harminc krónikájában öt politikai esemény szerepel: kettő a választásokhoz, egy a kormányhoz, kettő a pártokhoz kötődik.",
+   "text": "2030 krónikájában 9 politikai esemény szerepel: 2 a választásokhoz, 2 a kormányhoz, 5 a pártokhoz kötődik.",
+   "say": "kétezer-harminc krónikájában kilenc politikai esemény szerepel: kettő a választásokhoz, kettő a kormányhoz, öt a pártokhoz kötődik.",
    "lowerName": "Torday Kristóf",
    "lowerRole": "politikai elemző",
    "screen": "cards",
@@ -104,12 +116,12 @@
     },
     {
      "label": "Kormány",
-     "value": "1",
+     "value": "2",
      "note": "esemény"
     },
     {
      "label": "Pártok",
-     "value": "2",
+     "value": "5",
      "note": "esemény"
     }
    ],
@@ -128,46 +140,46 @@
    "lowerRole": "műsorvezető",
    "screen": "seats",
    "title": "Választás, 2030. április 7.",
-   "sub": "részvétel: 76,8% · szimulált eredmény",
+   "sub": "részvétel: 77,5% · szimulált eredmény",
    "cards": [
     {
      "label": "Akác",
-     "value": "145",
+     "value": "165",
      "note": "mandátum"
     },
     {
      "label": "Menta Fórum",
-     "value": "47",
+     "value": "29",
      "note": "mandátum"
     },
     {
-     "label": "Nyír",
-     "value": "7",
+     "label": "Új Falak",
+     "value": "5",
      "note": "mandátum"
     }
    ],
    "chart": {
     "kind": "seats",
     "title": "Választás, 2030. április 7.",
-    "note": "részvétel: 76,8% · szimulált eredmény",
+    "note": "részvétel: 77,5% · szimulált eredmény",
     "unit": "mandátum",
     "rows": [
      {
       "label": "Akác",
       "color": "#8fae4a",
-      "value": 145,
+      "value": 165,
       "delta": null
      },
      {
       "label": "Menta Fórum",
       "color": "#6d8fe8",
-      "value": 47,
+      "value": 29,
       "delta": null
      },
      {
-      "label": "Nyír",
+      "label": "Új Falak",
       "color": "#9a6fd0",
-      "value": 7,
+      "value": 5,
       "delta": null
      }
     ],
@@ -182,52 +194,52 @@
    "t": 22.92,
    "dur": 14.01,
    "speaker": 1,
-   "text": "A legtöbb mandátumot ez a párt szerezte: Akác, 145 helyet a 199 közül, ez kétharmados többség. A második Menta Fórum lett 47 mandátummal. A részvétel 76,8% volt. 3 párt jutott be a parlamentbe.",
-   "say": "A legtöbb mandátumot ez a párt szerezte: Akác, száznegyvenöt helyet a százkilencvenkilenc közül, ez kétharmados többség. A második Menta Fórum lett negyvenhét mandátummal. A részvétel hetvenhat egész nyolc tized százalék volt. három párt jutott be a parlamentbe.",
+   "text": "A legtöbb mandátumot ez a párt szerezte: Akác, 165 helyet a 199 közül, ez kétharmados többség. A második Menta Fórum lett 29 mandátummal. A részvétel 77,5% volt. 3 párt jutott be a parlamentbe.",
+   "say": "A legtöbb mandátumot ez a párt szerezte: Akác, százhatvanöt helyet a százkilencvenkilenc közül, ez kétharmados többség. A második Menta Fórum lett huszonkilenc mandátummal. A részvétel hetvenhét egész öt tized százalék volt. három párt jutott be a parlamentbe.",
    "lowerName": "Torday Kristóf",
    "lowerRole": "politikai elemző",
    "screen": "seats",
    "title": "Választás, 2030. április 7.",
-   "sub": "részvétel: 76,8% · szimulált eredmény",
+   "sub": "részvétel: 77,5% · szimulált eredmény",
    "cards": [
     {
      "label": "Akác",
-     "value": "145",
+     "value": "165",
      "note": "mandátum"
     },
     {
      "label": "Menta Fórum",
-     "value": "47",
+     "value": "29",
      "note": "mandátum"
     },
     {
-     "label": "Nyír",
-     "value": "7",
+     "label": "Új Falak",
+     "value": "5",
      "note": "mandátum"
     }
    ],
    "chart": {
     "kind": "seats",
     "title": "Választás, 2030. április 7.",
-    "note": "részvétel: 76,8% · szimulált eredmény",
+    "note": "részvétel: 77,5% · szimulált eredmény",
     "unit": "mandátum",
     "rows": [
      {
       "label": "Akác",
       "color": "#8fae4a",
-      "value": 145,
+      "value": 165,
       "delta": null
      },
      {
       "label": "Menta Fórum",
       "color": "#6d8fe8",
-      "value": 47,
+      "value": 29,
       "delta": null
      },
      {
-      "label": "Nyír",
+      "label": "Új Falak",
       "color": "#9a6fd0",
-      "value": 7,
+      "value": 5,
       "delta": null
      }
     ],
@@ -252,7 +264,7 @@
    "cards": [
     {
      "label": "2030. 09. 08.",
-     "value": "Fejér 2.: Akác megtartotta a körzetet",
+     "value": "Jász-Nagykun-Szolnok 3.: Akác megtartotta a körzetet",
      "note": ""
     }
    ],
@@ -286,10 +298,10 @@
   },
   {
    "t": 45.71,
-   "dur": 4.29,
+   "dur": 7.6,
    "speaker": 1,
-   "text": "Április 30-án: Megalakult Egri Csaba kormánya: Akác.",
-   "say": "Április harminc-án: Megalakult Egri Csaba kormánya: Akác.",
+   "text": "Április 30-án: Megalakult Egri Csaba kormánya: Akác. Az év során 1 miniszteri poszton történt csere.",
+   "say": "Április harminc-án: Megalakult Egri Csaba kormánya: Akác. Az év során egy miniszteri poszton történt csere.",
    "lowerName": "Torday Kristóf",
    "lowerRole": "politikai elemző",
    "screen": "cards",
@@ -308,7 +320,7 @@
    "place": "studio"
   },
   {
-   "t": 50,
+   "t": 53.31,
    "dur": 2.4,
    "speaker": 0,
    "text": "És a pártok világa?",
@@ -325,11 +337,11 @@
    "place": "studio"
   },
   {
-   "t": 52.4,
-   "dur": 9.67,
+   "t": 55.71,
+   "dur": 21.25,
    "speaker": 1,
-   "text": "Akác: Darvas-Mohácsi Erika (41 éves) alelnök lett, a vezetés fiatalít. Megszűnt: Borsmenta Mozgalom. A kisebb pártok tere szűkült.",
-   "say": "Akác: Darvas-Mohácsi Erika (negyvenegy éves) alelnök lett, a vezetés fiatalít. Megszűnt: Borsmenta Mozgalom. A kisebb pártok tere szűkült.",
+   "text": "Megszűnt: Ciprus Kör. Nyír: Somogyvári-Baráth Csaba az új pártelnök, elődje Vértesi Csaba. Menta Fórum: Dobai Richárd az új pártelnök, elődje Szalontai Gergő; nemzedékváltás. Megalakult: Gyógyuló Ország (elnök: Vértesi Sándor). Egyszerre születtek és tűntek el pártok: a pártrendszer mozgásban van.",
+   "say": "Megszűnt: Ciprus Kör. Nyír: Somogyvári-Baráth Csaba az új pártelnök, elődje Vértesi Csaba. Menta Fórum: Dobai Richárd az új pártelnök, elődje Szalontai Gergő; nemzedékváltás. Megalakult: Gyógyuló Ország (elnök: Vértesi Sándor). Egyszerre születtek és tűntek el pártok: a pártrendszer mozgásban van.",
    "lowerName": "Torday Kristóf",
    "lowerRole": "politikai elemző",
    "screen": "cards",
@@ -337,13 +349,18 @@
    "sub": "",
    "cards": [
     {
-     "label": "2030. 01. 01.",
-     "value": "Akác: Darvas-Mohácsi Erika (41 éves) alelnök lett, a vezetés fiatalít",
+     "label": "2030. 04. 07.",
+     "value": "Megszűnt: Ciprus Kör",
      "note": ""
     },
     {
-     "label": "2030. 09. 01.",
-     "value": "Megszűnt: Borsmenta Mozgalom",
+     "label": "2030. 04. 22.",
+     "value": "Nyír: Somogyvári-Baráth Csaba az új pártelnök, elődje Vértesi Csaba",
+     "note": ""
+    },
+    {
+     "label": "2030. 04. 23.",
+     "value": "Menta Fórum: Dobai Richárd az új pártelnök, elődje Szalontai Gergő; nemzedékváltás",
      "note": ""
     }
    ],
@@ -353,7 +370,7 @@
    "place": "studio"
   },
   {
-   "t": 62.07,
+   "t": 76.96,
    "dur": 3.46,
    "speaker": 0,
    "text": "Ki erősödött és ki gyengült az év során?",
@@ -366,18 +383,28 @@
    "cards": [
     {
      "label": "Akác",
-     "value": "55,7%",
-     "note": "+0,9 pont"
+     "value": "52,6%",
+     "note": "−7,4 pont"
     },
     {
      "label": "Menta Fórum",
-     "value": "34,0%",
-     "note": "+0,1 pont"
+     "value": "24,9%",
+     "note": "−2,8 pont"
+    },
+    {
+     "label": "Új Falak",
+     "value": "9,7%",
+     "note": "+2,9 pont"
     },
     {
      "label": "Nyír",
-     "value": "9,4%",
-     "note": "−0,2 pont"
+     "value": "6,6%",
+     "note": "+1,5 pont"
+    },
+    {
+     "label": "Gyógyuló Ország",
+     "value": "6,3%",
+     "note": "+6,3 pont"
     }
    ],
    "chart": {
@@ -389,20 +416,32 @@
      {
       "label": "Akác",
       "color": "#8fae4a",
-      "value": 55.72,
-      "delta": 0.86
+      "value": 52.58,
+      "delta": -7.36
      },
      {
       "label": "Menta Fórum",
       "color": "#6d8fe8",
-      "value": 34.01,
-      "delta": 0.14
+      "value": 24.85,
+      "delta": -2.84
+     },
+     {
+      "label": "Új Falak",
+      "color": "#9a6fd0",
+      "value": 9.67,
+      "delta": 2.93
      },
      {
       "label": "Nyír",
       "color": "#9a6fd0",
-      "value": 9.37,
-      "delta": -0.25
+      "value": 6.64,
+      "delta": 1.5
+     },
+     {
+      "label": "Gyógyuló Ország",
+      "color": "#4fb3a1",
+      "value": 6.25,
+      "delta": 6.25
      }
     ]
    },
@@ -411,11 +450,11 @@
    "place": "studio"
   },
   {
-   "t": 65.53,
-   "dur": 9.25,
+   "t": 80.42,
+   "dur": 14.01,
    "speaker": 1,
-   "text": "Egyik párt sem erősödött számottevően. Komoly visszaesést egyik pártnál sem mértünk. Az év végén az élen Akác áll 55,7%-kal.",
-   "say": "Egyik párt sem erősödött számottevően. Komoly visszaesést egyik pártnál sem mértünk. Az év végén az élen Akác áll ötvenöt egész hét tized százalékkal.",
+   "text": "A legtöbbet ez a párt erősödött: Gyógyuló Ország, 6,3 százalékponttal, 6,3%-ra. A legnagyobb vesztes Akác: 7,4 százalékpontot veszített, és 52,6%-on áll. Az év végén az élen Akác áll 52,6%-kal.",
+   "say": "A legtöbbet ez a párt erősödött: Gyógyuló Ország, hat egész három tized százalékponttal, hat egész három tized százalékra. A legnagyobb vesztes Akác: hét egész négy tized százalékpontot veszített, és ötvenkettő egész hat tized százalékon áll. Az év végén az élen Akác áll ötvenkettő egész hat tized százalékkal.",
    "lowerName": "Torday Kristóf",
    "lowerRole": "politikai elemző",
    "screen": "bars",
@@ -424,18 +463,28 @@
    "cards": [
     {
      "label": "Akác",
-     "value": "55,7%",
-     "note": "+0,9 pont"
+     "value": "52,6%",
+     "note": "−7,4 pont"
     },
     {
      "label": "Menta Fórum",
-     "value": "34,0%",
-     "note": "+0,1 pont"
+     "value": "24,9%",
+     "note": "−2,8 pont"
+    },
+    {
+     "label": "Új Falak",
+     "value": "9,7%",
+     "note": "+2,9 pont"
     },
     {
      "label": "Nyír",
-     "value": "9,4%",
-     "note": "−0,2 pont"
+     "value": "6,6%",
+     "note": "+1,5 pont"
+    },
+    {
+     "label": "Gyógyuló Ország",
+     "value": "6,3%",
+     "note": "+6,3 pont"
     }
    ],
    "chart": {
@@ -447,20 +496,32 @@
      {
       "label": "Akác",
       "color": "#8fae4a",
-      "value": 55.72,
-      "delta": 0.86
+      "value": 52.58,
+      "delta": -7.36
      },
      {
       "label": "Menta Fórum",
       "color": "#6d8fe8",
-      "value": 34.01,
-      "delta": 0.14
+      "value": 24.85,
+      "delta": -2.84
+     },
+     {
+      "label": "Új Falak",
+      "color": "#9a6fd0",
+      "value": 9.67,
+      "delta": 2.93
      },
      {
       "label": "Nyír",
       "color": "#9a6fd0",
-      "value": 9.37,
-      "delta": -0.25
+      "value": 6.64,
+      "delta": 1.5
+     },
+     {
+      "label": "Gyógyuló Ország",
+      "color": "#4fb3a1",
+      "value": 6.25,
+      "delta": 6.25
      }
     ]
    },
@@ -469,7 +530,7 @@
    "place": "studio"
   },
   {
-   "t": 74.78,
+   "t": 94.43,
    "dur": 2.77,
    "speaker": 0,
    "text": "Milyen éve volt a gazdaságnak?",
@@ -482,7 +543,7 @@
    "cards": [
     {
      "label": "Most",
-     "value": "1,2%",
+     "value": "0,4%",
      "note": ""
     },
     {
@@ -506,46 +567,46 @@
      2.23,
      2.353,
      2.46,
-     2.058,
-     2.06,
-     0.908,
-     1.611,
-     1.515,
-     1.053,
-     1.255,
-     1.104,
-     1.278,
-     1.554,
-     1.926,
-     1.482,
-     1.514,
-     1.312,
-     0.066,
-     0.22,
-     -0.474,
-     0.633,
-     1.507,
-     2.085,
-     2.044,
-     1.682,
-     1.716,
-     0.854,
-     1.294,
-     1.65,
-     0.696,
-     0.709,
-     1.13,
-     0.868,
-     0.876,
-     0.887,
-     0.255,
-     1.297,
-     2.094,
-     2.174,
-     2.227,
-     2.891,
-     1.021,
-     1.241
+     2.059,
+     2.061,
+     1.185,
+     1.724,
+     2.017,
+     2.288,
+     2.324,
+     2.212,
+     2.456,
+     2.394,
+     1.586,
+     1.602,
+     2.189,
+     2.714,
+     0.969,
+     1.796,
+     1.76,
+     1.628,
+     1.052,
+     1.002,
+     1.227,
+     0.73,
+     0.364,
+     0.506,
+     0.443,
+     0.839,
+     -0.396,
+     -0.592,
+     -0.265,
+     -1.212,
+     -0.621,
+     0.52,
+     0.678,
+     1.811,
+     3.675,
+     2.959,
+     2.822,
+     1.999,
+     0.494,
+     0.425
     ],
     "from": "2027-01-01"
    },
@@ -554,11 +615,11 @@
    "place": "studio"
   },
   {
-   "t": 77.55,
-   "dur": 14.63,
+   "t": 97.2,
+   "dur": 14.29,
    "speaker": 1,
-   "text": "A növekedés az év elején 0,7%, a végén 1,2% volt. Az infláció 3,8%-ról 2,6%-ra mérséklődött, a munkanélküliség 5,0%-ról 5,0%-ra módosult. A kormány elfogadottsága 56 százalékról 56 százalékra változott.",
-   "say": "A növekedés az év elején nulla egész hét tized százalék, a végén egy egész kettő tized százalék volt. Az infláció három egész nyolc tized százalékról kettő egész hat tized százalékra mérséklődött, a munkanélküliség öt egész nulla tized százalékról öt egész nulla tized százalékra módosult. A kormány elfogadottsága ötvenhat százalékról ötvenhat százalékra változott.",
+   "text": "A növekedés az év elején −0,6%, a végén 0,4% volt. Az infláció 3,9%-ról 3,2%-ra mérséklődött, a munkanélküliség 4,9%-ról 5,2%-ra nőtt. A kormány elfogadottsága 58 százalékról 56 százalékra romlott.",
+   "say": "A növekedés az év elején mínusz nulla egész hat tized százalék, a végén nulla egész négy tized százalék volt. Az infláció három egész kilenc tized százalékról három egész kettő tized százalékra mérséklődött, a munkanélküliség négy egész kilenc tized százalékról öt egész kettő tized százalékra nőtt. A kormány elfogadottsága ötvennyolc százalékról ötvenhat százalékra romlott.",
    "lowerName": "Torday Kristóf",
    "lowerRole": "politikai elemző",
    "screen": "cards",
@@ -567,18 +628,18 @@
    "cards": [
     {
      "label": "Növekedés",
-     "value": "1,2%",
-     "note": "év elején: 0,7%"
+     "value": "0,4%",
+     "note": "év elején: −0,6%"
     },
     {
      "label": "Infláció",
-     "value": "2,6%",
-     "note": "év elején: 3,8%"
+     "value": "3,2%",
+     "note": "év elején: 3,9%"
     },
     {
      "label": "Munkanélküliség",
-     "value": "5,0%",
-     "note": "év elején: 5,0%"
+     "value": "5,2%",
+     "note": "év elején: 4,9%"
     }
    ],
    "chart": null,
@@ -587,7 +648,7 @@
    "place": "studio"
   },
   {
-   "t": 92.18,
+   "t": 111.49,
    "dur": 3.73,
    "speaker": 0,
    "text": "Hogyan foglalná össze egy mondatban az évet?",
@@ -604,7 +665,7 @@
    "place": "studio"
   },
   {
-   "t": 95.91,
+   "t": 115.22,
    "dur": 8.63,
    "speaker": 1,
    "text": "A választás éve volt: a szavazók újraosztották a lapokat. A következő országgyűlési választásig 1155 nap van hátra.",
@@ -617,18 +678,28 @@
    "cards": [
     {
      "label": "Akác",
-     "value": "54,4%",
-     "note": "−7,3 pont"
+     "value": "52,1%",
+     "note": "−6,7 pont"
     },
     {
      "label": "Menta Fórum",
-     "value": "33,8%",
-     "note": "+6,1 pont"
+     "value": "22,5%",
+     "note": "−0,5 pont"
+    },
+    {
+     "label": "Új Falak",
+     "value": "13,0%",
+     "note": "+5,5 pont"
+    },
+    {
+     "label": "Gyógyuló Ország",
+     "value": "6,3%",
+     "note": "−0,6 pont"
     },
     {
      "label": "Nyír",
-     "value": "11,7%",
-     "note": "+1,9 pont"
+     "value": "6,2%",
+     "note": "+2,4 pont"
     }
    ],
    "chart": {
@@ -640,20 +711,32 @@
      {
       "label": "Akác",
       "color": "#8fae4a",
-      "value": 54.4,
-      "delta": -7.3
+      "value": 52.1,
+      "delta": -6.7
      },
      {
       "label": "Menta Fórum",
       "color": "#6d8fe8",
-      "value": 33.8,
-      "delta": 6.1
+      "value": 22.5,
+      "delta": -0.5
+     },
+     {
+      "label": "Új Falak",
+      "color": "#9a6fd0",
+      "value": 13,
+      "delta": 5.5
+     },
+     {
+      "label": "Gyógyuló Ország",
+      "color": "#4fb3a1",
+      "value": 6.3,
+      "delta": -0.6
      },
      {
       "label": "Nyír",
       "color": "#9a6fd0",
-      "value": 11.7,
-      "delta": 1.9
+      "value": 6.2,
+      "delta": 2.4
      }
     ]
    },
@@ -662,7 +745,7 @@
    "place": "studio"
   },
   {
-   "t": 104.54,
+   "t": 123.85,
    "dur": 5.11,
    "speaker": 0,
    "text": "Köszönöm az elemzést, önöknek pedig a figyelmet. Viszontlátásra!",
@@ -680,15 +763,7 @@
   }
  ],
  "ticker": [
-  "Menesztették: Perényi Márton",
-  "Ónos eső Heves vármegyében",
-  "Megkezdődött a helyreállítás Heves vármegyében",
-  "Elfogadták: Önkormányzati forráselvonás",
-  "Gazdasági ellenlépések: Japán és Tajvan",
-  "Benyújtották: Szűkebb vendégmunkás-keret",
-  "Megszavazta az Országgyűlés: Társaságiadó-emelés",
-  "Fábri Zsombor döntése: teljes mozgósítás és azonnali kártérítés – Ónos eső Heves vármegyében",
-  "Leszavazták az ellenzéki javaslatot: Bérlakásprogram",
-  "Infláció 2,6% · alapkamat 4,31% · munkanélküliség 5,0%"
+  "Benyújtották: Járulékcsökkentés",
+  "Infláció 3,2% · alapkamat 5,03% · munkanélküliség 5,2%"
  ]
 }
