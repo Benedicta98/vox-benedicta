@@ -11,7 +11,7 @@ import { annul, blame, govOf, noContest, openUp, regimeCounts, tilt, wear } from
 import { billLean, deviation, ideoCompat, PERSONA, persona, policyLean, posOf } from '../src/polity/ideology.ts';
 import { POLICY } from '../src/gov/policies.ts';
 import { polityRun } from '../tools/polity.ts';
-import { changesOf, countryRows, dimTrail, partiesOf, regimeYears, track, worldChanges } from '../src/polity/view.ts'; import { ymd } from '../src/core/calendar.ts';
+import { changesOf, countryRows, dimTrail, factionHead, partiesOf, regimeYears, track, worldChanges } from '../src/polity/view.ts'; import { ymd } from '../src/core/calendar.ts';
 import type { Country, Party, World } from '../src/world/types.ts';
 
 const hun = (seed = 'rend'): World => newGame({ seed, mode: 'observer', country: 'HUN', scenario: 'hu-2026-12' });
@@ -114,6 +114,12 @@ test('valós személyhez a program nem rendel jellemvonást és egyéni irányvo
   const g = run(world('szereplők'), 200), m = g.nation, fl = Object.values(m.actors).filter((x) => !x.q && x.party && x.active); let dev = 0;
   for (const x of fl) { const pr = persona(m, x)!; assert.ok(pr.influence >= 0 && pr.influence <= 1); if (deviation(m, x).some((d) => Math.abs(d) > 0.02)) dev++; }
   assert.ok(fl.length >= 20, `kitalált politikus: ${fl.length}`); assert.ok(dev >= fl.length * 0.6, `eltérő álláspont: ${dev}/${fl.length}`);
+  // áramlat élén a felület csak kitalált, a pártban tevékeny szereplőt nevez meg: valós személyhez nem tartozik áramlat
+  let realHeads = 0; for (const P of n.parties) for (const f of P.factions) { const a = n.actors[f.head], hd = factionHead(n, P, f); if (a?.q) { realHeads++; assert.equal(hd, undefined, `${P.short}/${f.name}: valós személy nem jelenhet meg áramlat élén`); } else if (hd) assert.ok(!hd.q && hd.active && hd.party === P.id); }
+  assert.ok(realHeads >= 3, `a valós adatokból felépített pártok áramlatainak nincs megnevezhető vezetője: ${realHeads}`);
+  let shown = 0; for (const P of m.parties) for (const f of P.factions) { const hd = factionHead(m, P, f); if (hd) { shown++; assert.equal(hd.id, f.head); } }
+  assert.ok(shown >= 3, `kitalált szereplőkkel van megnevezett áramlatvezető: ${shown}`);
+  { const P = m.parties.find((p) => p.factions.some((f) => factionHead(m, p, f)))!, f = P.factions.find((x) => factionHead(m, P, x))!, a = m.actors[f.head]; a.active = false; assert.equal(factionHead(m, P, f), undefined, 'a visszavonult szereplő nem vezet áramlatot'); a.active = true; a.party = null; assert.equal(factionHead(m, P, f), undefined, 'a pártból kilépett szereplő sem'); }
 });
 
 test('a profil ténylegesen hat a koalíciós hajlandóságra, a programra és a szavazásra', () => {

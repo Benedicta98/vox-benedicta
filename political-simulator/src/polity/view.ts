@@ -3,7 +3,7 @@
  * és a többi ország egyszerűsített pártjai egy alakban), a dokumentált és a szimulált idősorok külön, a rendszerváltások
  * országonként és világszinten. Itt nincs DOM: a függvények tesztből is hívhatók.
  */
-import type { Ideo, PolityEvent, World } from '../world/types.ts';
+import type { Actor, Ideo, Nation, Party, PolityEvent, World } from '../world/types.ts';
 import { ROW } from '../world/data.ts';
 import { ymd } from '../core/calendar.ts';
 import { inGov, seatsOf } from '../game/context.ts';
@@ -68,5 +68,9 @@ export function regimeYears(w: World): { years: number[]; n: number[][] } {
 export function countryRows(w: World): { c: string; name: string; regime: number; r0: number; dem: number; dem0: number; est: boolean }[] {
   const out = []; for (const c of Object.values(w.countries)) { const P = c.pol; if (!P || !ROW.get(c.id)?.sov) continue; out.push({ c: c.id, name: ROW.get(c.id)!.hu, regime: P.regime, r0: P.r0, dem: scores(P.i).dem, dem0: scores(P.i0).dem, est: P.src !== 'vdem' }); }
   return out.sort((a, b) => b.dem - a.dem || (a.name < b.name ? -1 : 1));
+}
+/** Akit a felület egy áramlat élén megnevezhet: kizárólag kitalált, a pártban ma is tevékeny szereplő. Valós személyhez a program nem rendel áramlatot (az áramlat iránya egyéni álláspontot sugallna). */
+export function factionHead(n: Nation, P: Party, f: Party['factions'][number]): Actor | undefined {
+  const a = n.actors[f.head]; return a && !a.q && a.active && a.party === P.id ? a : undefined;
 }
 export { INDS };
