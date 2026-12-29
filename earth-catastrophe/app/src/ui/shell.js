@@ -23,7 +23,7 @@ import { SPEEDS } from '../game.js';
 registerStrings('shell', {
   hu: {
     fiction: 'Fiktív szimuláció',
-    pause: 'Szünet', play: 'Indítás', step: 'Egy nap előre', speed: 'Időgyorsítás',
+    pause: 'Szünet', play: 'Indítás', step: 'Egy nap előre', speed: 'Időgyorsítás', mainBranch: 'Fő idővonal', altBranch: 'elágazás', newBranch: '{n}. elágazás',
     population: 'Népesség', deaths: 'Áldozatok', events: 'Aktív események', branch: 'Idővonal-ág',
     close: 'Bezárás', language: 'Nyelv', fullscreen: 'Teljes képernyő',
     globeView: 'Globális nézet', localView: 'Helyi nézet',
@@ -34,7 +34,7 @@ registerStrings('shell', {
   },
   en: {
     fiction: 'Fictional simulation',
-    pause: 'Pause', play: 'Play', step: 'One day forward', speed: 'Time acceleration',
+    pause: 'Pause', play: 'Play', step: 'One day forward', speed: 'Time acceleration', mainBranch: 'Main timeline', altBranch: 'branch', newBranch: 'Branch {n}',
     population: 'Population', deaths: 'Deaths', events: 'Active events', branch: 'Timeline branch',
     close: 'Close', language: 'Language', fullscreen: 'Full screen',
     globeView: 'Global view', localView: 'Local view',
@@ -44,6 +44,14 @@ registerStrings('shell', {
     loading: 'Loading…',
   },
 });
+
+/** Player-facing name of a timeline branch (the engine names them 'main', 'main · alt 2', 'branch 3'). */
+function branchName(name) {
+  return String(name || '')
+    .replace(/^main\b/, t('shell.mainBranch'))
+    .replace(/ · alt (\d+)/g, (m, n) => ` · ${t('shell.altBranch')} ${n}`)
+    .replace(/^branch (\d+)$/, (m, n) => t('shell.newBranch', { n }));
+}
 
 export class Shell {
   /**
@@ -118,9 +126,9 @@ export class Shell {
       h('div.clock', this.t.date, this.t.sub),
       this.t.branch,
       h('div.topbar-spacer'),
-      h('div.topstat', h('div.topstat-label', t('shell.population')), this.t.pop),
-      h('div.topstat', h('div.topstat-label', t('shell.deaths')), this.t.deaths),
-      h('div.topstat', h('div.topstat-label', t('shell.events')), this.t.events),
+      h('div.topstat.topstat--pop', h('div.topstat-label', t('shell.population')), this.t.pop),
+      h('div.topstat.topstat--deaths', h('div.topstat-label', t('shell.deaths')), this.t.deaths),
+      h('div.topstat.topstat--events', h('div.topstat-label', t('shell.events')), this.t.events),
       this.t.view,
       this.t.lang,
       this.t.full,
@@ -161,7 +169,7 @@ export class Shell {
     const tl = this.game.timeline;
     const multi = tl && tl.branches.length > 1;
     this.t.branch.hidden = !multi;
-    if (multi) { this.t.branch.innerHTML = iconSvg('git-branch', { size: 13 }); this.t.branch.append(tl.current.name); this.t.branch.title = t('shell.branch'); }
+    if (multi) { this.t.branch.innerHTML = iconSvg('git-branch', { size: 13 }); this.t.branch.append(h('span', branchName(tl.current.name))); this.t.branch.title = t('shell.branch'); }
   }
 
   _switchLang() {
@@ -401,6 +409,7 @@ export class Shell {
     g.on('select', () => { this._syncRight(); this._updatePanels(); });
     g.on('branches', () => this._syncClock());
     g.on('toast', ({ text, kind }) => this.toast(text, kind));
+    g.on('command', () => this._updatePanels()); // while paused no tick arrives to refresh the panels
     g.on('lang', () => this._remountAll());
 
     document.addEventListener('keydown', (e) => {

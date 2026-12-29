@@ -453,7 +453,8 @@ export class Simulation {
       if (tick % TICKS_PER_DAY === 0) {
         this.events.housekeeping();
         this.metrics.sample(false);
-        if (this._signals.length) this._flushSignals();
+        this.emit('day', { tick }); // lets observers work day by day however many ticks one call advances
+        this._flushSignals();
       }
       if (this._outbox.length) this._deliverOutbox();
     }

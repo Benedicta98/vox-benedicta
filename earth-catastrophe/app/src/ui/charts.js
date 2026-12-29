@@ -99,11 +99,13 @@ export function drawSeriesChart(canvas, o) {
     if (o.startEpochMs === undefined) return `${Math.round(t / 24)}`;
     return fmtDate(new Date(o.startEpochMs + t * 3600000), { short: true });
   };
-  ctx.textAlign = 'left';
-  ctx.fillText(xLabel(tMin), padL, h - 5);
+  // only the labels that fit side by side: the end always, then the start, then the middle
+  const xs = xLabel(tMin), xm = xLabel((tMin + tMax) / 2), xe = xLabel(tMax);
+  const ws = ctx.measureText(xs).width, wm = ctx.measureText(xm).width, we = ctx.measureText(xe).width;
   ctx.textAlign = 'right';
-  ctx.fillText(xLabel(tMax), w - padR, h - 5);
-  if (pw > 260) { ctx.textAlign = 'center'; ctx.fillText(xLabel((tMin + tMax) / 2), padL + pw / 2, h - 5); }
+  ctx.fillText(xe, w - padR, h - 5);
+  if (pw > ws + we + 14) { ctx.textAlign = 'left'; ctx.fillText(xs, padL, h - 5); }
+  if (pw / 2 > wm / 2 + Math.max(ws, we) + 14) { ctx.textAlign = 'center'; ctx.fillText(xm, padL + pw / 2, h - 5); }
 
   // series
   series.forEach((s, k) => {

@@ -116,19 +116,20 @@ export class Timeline {
     const b = this.current;
     tick = Math.max(0, Math.floor(tick));
     if (tick === b.sim.tick) return;
-    if (tick > b.sim.tick) {
+    let kf = b.keyframes[0];
+    for (const k of b.keyframes) if (k.tick <= tick) kf = k;
+    if (tick > b.sim.tick && kf.tick <= b.sim.tick) {
+      // no stored state between here and there: simulate forward
       this.advance(tick - b.sim.tick);
       return;
     }
-    let kf = b.keyframes[0];
-    for (const k of b.keyframes) if (k.tick <= tick) kf = k;
     const sim = Simulation.restore(kf.save, { world: this.world, modules: this.modules });
     // Re-queue commands that were issued after the keyframe was taken.
     for (const c of b.future) {
       if (c.issued >= kf.tick) sim._requeue(c);
     }
     b.sim = sim;
-    if (tick > sim.tick) sim.step(tick - sim.tick);
+    if (tick > sim.tick) this.advance(tick - sim.tick);
     this._changed();
   }
 

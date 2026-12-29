@@ -13,6 +13,7 @@
 //   'layer'    { layer }            active map layer id
 //   'lang'     { lang }
 //   'branches' { timeline }         branch list changed
+//   'command'  { command }          the player queued an order (also while paused)
 //   'toast'    { text, kind }       transient message for the player
 //   'saves'    {}                   save list changed
 
@@ -185,6 +186,7 @@ export class Game extends Emitter {
     const before = this.timeline.current.id;
     const cmd = this.timeline.command(type, payload, opts);
     if (this.timeline.current.id !== before) this.emit('branches', { timeline: this.timeline });
+    this.emit('command', { command: cmd });
     return cmd;
   }
 
@@ -195,7 +197,9 @@ export class Game extends Emitter {
 
   seek(tick) {
     this.setPaused(true);
-    this.timeline.seek(tick);
+    // Orders replayed on the way must not announce themselves again.
+    this._replaying = true;
+    try { this.timeline.seek(tick); } finally { this._replaying = false; }
     if (this.timeline.sim.tick !== this._lastSeekTick) this._afterAdvance(0);
     this._lastSeekTick = this.timeline.sim.tick;
   }
@@ -248,6 +252,7 @@ export class Game extends Emitter {
   }
 
   toast(text, kind = 'info') {
+    if (this._replaying) return;
     this.emit('toast', { text, kind });
   }
 

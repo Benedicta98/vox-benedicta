@@ -19,6 +19,7 @@ registerStrings('settings', {
     text: 'Szöveges mentés', textHint: 'A mentés egyetlen szöveg: másold ki, és tedd el bárhová. Beillesztve bármelyik eszközön folytathatod vele a játékot.', make: 'Szöveg készítése', copy: 'Másolás', copied: 'A mentés szövege a vágólapra került.', copyFail: 'A másolás nem sikerült – jelöld ki a szöveget, és másold ki kézzel.', size: '{n} MB', paste: 'Ide illeszd be a mentés szövegét', loadText: 'Betöltés szövegből', working: 'Készül…',
     err: { not_a_save: 'ez nem az Earth: Catastrophe mentése', save_not_found: 'a mentés nem található', bad_json: 'a szöveg hiányos vagy sérült' },
     perf: 'Teljesítmény', fps: 'Képkocka másodpercenként', rate2: 'Szimulált idő másodpercenként', lag: 'Tartja a kért sebességet', modules: 'Futó szimulációs modul', events: 'Aktív / archivált esemény', world: 'Ország / város', hours: '{n} óra', days: '{n} nap', triangles: 'Háromszög a képen', calls: 'Rajzolási hívás',
+    sources: 'Adatforrások és licencek', sourcesLoading: 'Betöltés…', sourcesFail: 'A forráslista nem tölthető be; a teljes jegyzék a docs/ADATFORRASOK.md fájlban van.', software: 'Szoftver: three.js (MIT licenc), Lucide ikonok (ISC licenc); betűk: Saira Condensed és IBM Plex (SIL Open Font License 1.1).', sourcesMore: 'A mezőnkénti eredet, az adatok vonatkozási éve és a becsült értékek jegyzéke: docs/ADATFORRASOK.md.',
     about: 'A játékról', a1: 'Minden, amit itt látsz, kitalált szimuláció: az események, a számok, a hírek és a térképek a játék modelljeiből adódnak. Nem előrejelzés, nem valós riasztás, és döntésekhez nem használható.',
     a2: 'A játék a Global Political Simulator magjára épül: közös a véletlenszám-előállítás, a naptár, az országok azonosítása és a Meridián hírcsatorna, így a két világ később egy játékként futhat.', a3: 'A kórokozók kitaláltak, és csak játékmechanikai jellemzőik vannak. A történelmi forgatókönyvek absztrakt, oktatási célú rekonstrukciók; az adatok forrása a forgatókönyveknél olvasható.', real: 'Valódi vészhelyzetben kövesd a helyi hatóságok utasításait.',
   },
@@ -31,6 +32,7 @@ registerStrings('settings', {
     text: 'Save as text', textHint: 'The save is a single text: copy it and keep it anywhere. Paste it on any device to go on with the game.', make: 'Make the text', copy: 'Copy', copied: 'The text of the save is on the clipboard.', copyFail: 'Copying failed – select the text and copy it by hand.', size: '{n} MB', paste: 'Paste the text of a save here', loadText: 'Load from text', working: 'Working…',
     err: { not_a_save: 'this is not an Earth: Catastrophe save', save_not_found: 'the save was not found', bad_json: 'the text is incomplete or damaged' },
     perf: 'Performance', fps: 'Frames per second', rate2: 'Simulated time per second', lag: 'Keeps the requested speed', modules: 'Running simulation modules', events: 'Active / archived events', world: 'Countries / cities', hours: '{n} hours', days: '{n} days', triangles: 'Triangles in view', calls: 'Draw calls',
+    sources: 'Data sources and licences', sourcesLoading: 'Loading…', sourcesFail: 'The source list could not be loaded; the full register is in docs/ADATFORRASOK.md.', software: 'Software: three.js (MIT licence), Lucide icons (ISC licence); typefaces: Saira Condensed and IBM Plex (SIL Open Font License 1.1).', sourcesMore: 'Per-field provenance, reference years and the list of estimated values: docs/ADATFORRASOK.md.',
     about: 'About the game', a1: 'Everything you see here is a fictional simulation: the events, figures, news and maps come from the game\'s models. It is not a forecast or a real warning and must not be used for decisions.',
     a2: 'The game is built on the kernel of the Global Political Simulator: it shares its random numbers, calendar, country identities and the Meridián news channel, so that the two worlds can later run as one game.', a3: 'Pathogens are invented and have gameplay traits only. Historical scenarios are abstract, educational reconstructions; the sources of the figures are listed with each scenario.', real: 'In a real emergency follow the instructions of your local authorities.',
   },
@@ -168,7 +170,7 @@ function mount(root, ctx) {
     const now = performance.now(), dt = (now - t0) / 1000, sim = game.sim;
     const perSec = ticks / dt;
     let info = null;
-    try { info = ctx.globe && (typeof ctx.globe.getStats === 'function' ? ctx.globe.getStats() : ctx.globe.renderer && ctx.globe.renderer.info && ctx.globe.renderer.info.render); } catch { info = null; }
+    try { info = ctx.globe && (ctx.globe.renderer && ctx.globe.renderer.info && ctx.globe.renderer.info.render); } catch { info = null; }
     perf.set([
       [t('settings.fps'), fmtInt(frames / dt)],
       [t('settings.rate2'), perSec >= 48 ? t('settings.days', { n: fmtInt(perSec / 24) }) : t('settings.hours', { n: fmtInt(perSec) })],
@@ -183,12 +185,27 @@ function mount(root, ctx) {
   };
   const perfTimer = setInterval(measure, 1000);
 
+  // ---- data sources (several licences require visible attribution) ----
+  const credits = h('div.stack', h('p.faint', t('settings.sourcesLoading')));
+  fetch(new URL('../../../../data/world/world.meta.json', import.meta.url)).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))).then((meta) => {
+    if (disposed) return;
+    const seen = new Set(), rows = [];
+    for (const src of meta.sources || []) {
+      const name = src.name || src.id;
+      if (!name || seen.has(name)) continue;
+      seen.add(name);
+      rows.push(h('div.credit', h('div', h('strong', name), src.licence ? h('span.dim', ` — ${src.licence}`) : null), src.attribution ? h('p.faint', src.attribution) : null));
+    }
+    credits.replaceChildren(...rows, h('p.faint', t('settings.software')), h('p.faint', t('settings.sourcesMore')));
+  }).catch(() => { if (!disposed) credits.replaceChildren(h('p.faint', t('settings.sourcesFail')), h('p.faint', t('settings.software'))); });
+
   add(root,
     section(t('settings.game'), h('label.field', h('span.field-label', t('settings.mode')), mode), roleHost, natural.el, rate.el, warming.el, ai.el, seedKv.el, h('p.faint', t('settings.applies'))),
     section(t('settings.display'), h('div.field', h('span.field-label', t('settings.lang')), langSeg), h('label.field', h('span.field-label', t('settings.speed')), speed), quality),
     section(t('settings.saves'), volatile, h('div.ps-inline', saveName, saveBtn), saveHost),
     section(t('settings.text'), h('p.faint', t('settings.textHint')), area, h('div.cluster', makeBtn, copyBtn, loadText, size)),
     section(t('settings.perf'), perf.el),
+    section(t('settings.sources'), credits),
     section(t('settings.about'), h('p', t('settings.a1')), h('p.dim', t('settings.a2')), h('p.dim', t('settings.a3')), h('div.note.is-warn', t('settings.real'))));
   measure();
   drawSaves();

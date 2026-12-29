@@ -108,7 +108,12 @@ a { color: var(--data); }
 #topbar > * { flex: none; }
 #topbar .seg { flex-wrap: nowrap; max-width: none; }
 @media (max-width: 1500px) { #topbar .seg[role="group"] button span { display: none; } }
-@media (max-width: 1280px) { #topbar { gap: 10px; } .fiction-tag { font-size: 9.5px; padding: 2px 6px; } .topstat:nth-of-type(n+2) { display: none; } }
+@media (max-width: 1280px) { #topbar { gap: 10px; } .fiction-tag { font-size: 9.5px; padding: 2px 6px; } .topstat--pop, .topstat--events { display: none; } }
+#topbar > .chip { max-width: 190px; overflow: hidden; }
+#topbar > .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+/* the branch chip takes the room of the least important figure */
+@media (max-width: 1620px) { #topbar:has(> .chip:not([hidden])) .topstat--events { display: none; } }
+@media (max-width: 1440px) { #topbar:has(> .chip:not([hidden])) .topstat--pop { display: none; } }
 @media (max-width: 1060px) { .topstat { display: none; } .clock { min-width: 0; } }
 #topbar > .topbar-spacer { flex: 1 1 auto; min-width: 0; }
 .clock { display: flex; flex-direction: column; line-height: 1.1; min-width: 150px; }
@@ -122,7 +127,8 @@ a { color: var(--data); }
 #dock {
   position: absolute; top: var(--topbar-h); bottom: var(--bottom-h); left: 0; width: var(--dock-w); z-index: 25;
   display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0;
-  background: linear-gradient(90deg, rgba(6, 10, 17, 0.9), rgba(6, 10, 17, 0.55));
+  background: linear-gradient(90deg, rgba(6, 10, 17, 0.96), rgba(6, 10, 17, 0.88));
+  backdrop-filter: blur(8px);
   border-right: 1px solid var(--line);
   overflow-y: auto; scrollbar-width: none;
 }
@@ -288,7 +294,7 @@ button.row:hover { background: var(--ink-3); border-color: var(--line-strong); }
 .meter.is-warn i { background: var(--warn); }
 .meter.is-bad i { background: var(--bad); }
 
-.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.tabs { display: flex; flex: none; gap: 2px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs button {
   background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 7px 11px; color: var(--text-dim);
@@ -316,8 +322,17 @@ table.table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .spread { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
 
 @media (max-width: 760px) {
-  :root { --sheet-w: calc(100vw - var(--dock-w) - 20px); --dock-w: 48px; }
-  .brand span, .topstat, .clock-sub { display: none; }
+  /* Two rows: identity and view switch above, time controls below. The date is on the timeline strip. */
+  :root { --sheet-w: calc(100vw - var(--dock-w) - 20px); --dock-w: 48px; --topbar-h: 88px; }
+  #topbar { flex-wrap: wrap; align-content: center; gap: 4px 8px; padding: 4px 8px; }
+  .brand { font-size: 17px; }
+  .brand span, .topstat, #topbar .clock, #topbar > .icon-btn { display: none; }
+  #topbar > .chip { max-width: 96px; }
+  #topbar .topbar-group { order: 10; flex: 1 1 100%; min-width: 0; gap: 6px; }
+  #topbar .topbar-group .seg { flex: 1 1 auto; min-width: 0; }
+  #topbar .topbar-group .seg button { flex: 1 1 auto; padding-inline: 4px; white-space: nowrap; }
+  #toasts { top: calc(var(--topbar-h) + 6px); width: calc(100vw - 24px); }
+  .toast { max-width: 100%; }
   #sheet-right { top: auto; bottom: calc(var(--bottom-h) + 10px); left: calc(var(--dock-w) + 10px); width: auto; max-height: 46%; }
 }
 @media (prefers-reduced-motion: reduce) {

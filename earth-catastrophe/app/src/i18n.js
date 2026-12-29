@@ -87,6 +87,12 @@ export function fmtNum(n, digits = 1) {
 export function fmtCompact(n) {
   const a = Math.abs(n || 0);
   if (a < 1000) return nf({ maximumFractionDigits: a < 10 && a % 1 ? 1 : 0 }).format(n || 0);
+  if (lang === 'hu') {
+    // The standard Hungarian short forms ("E", "B") are easy to misread; spell the scale out.
+    const [div, unit] = a < 1e6 ? [1e3, 'ezer'] : a < 1e9 ? [1e6, 'M'] : a < 1e12 ? [1e9, 'Mrd'] : [1e12, 'ezer Mrd'];
+    const v = n / div, av = Math.abs(v);
+    return `${nf({ maximumFractionDigits: av < 10 ? 1 : 0 }).format(v)}\u00a0${unit}`;
+  }
   return nf({ notation: 'compact', maximumFractionDigits: a < 1e4 ? 1 : a < 1e6 ? 0 : 1 }).format(n);
 }
 

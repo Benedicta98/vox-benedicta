@@ -319,7 +319,9 @@ flood starts after days to weeks, supply shocks travel along trade links).
   document; unknown keys default sensibly.
 * Signals: `sim.emit(name, payload)`; modules subscribe via `signals`, outside listeners
   via `sim.on(name | '*', fn)`. Engine signals: `event:created`, `event:phase`,
-  `event:log`, `event:ended` (`{ event, … }`), `command:applied`, `config:changed`.
+  `event:log`, `event:ended` (`{ event, … }`), `command:applied`, `config:changed`,
+  `politics:changed`, and `day` (`{ tick }`, at every midnight — for observers that must not
+  depend on how many ticks one `step()` call advances).
   Module signals are namespaced (`epi:scope`, `grid:cascade` …) and documented by the module.
 
 ## 10. Metrics, saves, timeline

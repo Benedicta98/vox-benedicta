@@ -140,8 +140,8 @@ async function boot() {
     last = now;
     try {
       game.frame(dt);
-      if (game.view === 'local' && ctx.local && ctx.local.isOpen) ctx.local.update(dt / 1000);
-      else if (ctx.globe) ctx.globe.update(dt / 1000);
+      if (game.view === 'local' && ctx.local && ctx.local.isOpen) ctx.local.update(dt);
+      else if (ctx.globe) ctx.globe.update(dt);
     } catch (err) {
       console.error('[frame]', err);
       game.setPaused(true);

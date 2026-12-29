@@ -25,6 +25,7 @@ const INCLUDE = [
   ['app/assets', () => true],
   ['sim', (p) => p.endsWith('.js') || p.endsWith('.json')],
   ['data/world/world.json', () => true],
+  ['data/world/world.meta.json', () => true],   // source and licence register shown in the settings panel
 ];
 
 function walk(abs, out) {
