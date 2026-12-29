@@ -1,0 +1,5 @@
+# Pinned so that re-runs on the same cache are byte-identical.
+numpy==2.5.5
+Pillow==13.0.0
+scipy==1.18.1
+shapely==2.2.0
