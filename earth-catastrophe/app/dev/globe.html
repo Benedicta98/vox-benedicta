@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Globe harness</title>
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/globe.css">
+  <script type="importmap">{ "imports": { "three": "../vendor/three.module.js" } }</script>
+  <style>#host { position: fixed; inset: 0; } #hud { position: fixed; left: 8px; bottom: 6px; font: 11px monospace; color: #9ab; pointer-events: none; z-index: 5; }</style>
+</head>
+<body>
+  <div id="host"></div><div id="hud"></div>
+  <script type="module" src="./globe-harness.js"></script>
+</body>
+</html>

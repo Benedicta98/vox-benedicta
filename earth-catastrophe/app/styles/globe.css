@@ -1,0 +1,13 @@
+/* Globe view: WebGL canvas, text overlay, interaction cursors. */
+.globe-view { position: absolute; inset: 0; overflow: hidden; background: #03060b; user-select: none; -webkit-user-select: none; }
+.globe-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.globe-view .globe-gl { touch-action: none; cursor: grab; outline: none; }
+.globe-view .globe-gl.is-dragging { cursor: grabbing !important; }
+.globe-view.is-placing .globe-gl { cursor: crosshair !important; }
+.globe-view .globe-gl:focus-visible { box-shadow: inset 0 0 0 2px var(--accent, #ffb454); }
+.globe-view .globe-text { pointer-events: none; }
+.globe-view.is-lost::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 50%;
+  border: 2px solid rgba(150, 180, 215, 0.25); border-top-color: #ffb454; animation: globe-spin 1s linear infinite;
+}
+@keyframes globe-spin { to { transform: rotate(1turn); } }
