@@ -14,7 +14,8 @@ function sane(r: LongRun): void {
   const n = r.elections.length, exp = r.years / 4; assert.ok(n >= Math.floor(exp) - 1 && n <= exp + 4, `parlamenti választások száma: ${n}` + info);
   assert.ok(r.titles >= 0.8, 'ismétlődő hírcímek' + info); assert.ok(r.topTitle <= 60, 'egy hírminta túl gyakori' + info);
   for (const e of r.elections) { assert.ok(e.seats > 0.1 && e.seats <= 1 && e.enpv >= 1 && e.enpv < 12 && e.enpp >= 1, info); }
-  assert.ok(r.saveMb < 6, 'a mentés mérete elszabadult' + info);
+  // a korlát a 196 másik ország szereplőivel (személyek, áramlatok, krónikák: 50 év után nagyjából +1,9 MB) együtt értendő; korábban, a szereplők nélkül 6 MB volt
+  assert.ok(r.saveMb < 8, 'a mentés mérete elszabadult' + info);
 }
 
 test('10 év: két játék rendben lefut, a mutatók a tartományukban maradnak', () => {
