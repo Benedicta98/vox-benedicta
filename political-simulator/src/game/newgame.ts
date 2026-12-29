@@ -12,6 +12,7 @@ import { buildCountries } from '../world/build.ts';
 import { buildGenericNation, buildHungary, initialPerf } from '../world/nation.ts';
 import { iso, parseDay } from '../core/calendar.ts';
 import { ROW } from '../world/data.ts';
+import { LEAD_PARTY_SINCE } from '../world/known.ts';
 import { createPlayer, type CharacterSpec, type PartySpec } from './player.ts';
 import { rngOf } from './context.ts';
 import { DATA_VERSION } from '../data/version.ts';
@@ -44,6 +45,8 @@ export function newGame(o: NewGame): World {
   const n = w.nation; for (const x of Object.values(countries)) for (const s of x.shocks) s.from = start;
   // dokumentált kiinduló tény: mióta vezeti megszakítás nélkül ugyanaz a párt a kormányt (a kormányzás kopása ebből számol, nem az éppen hivatalban lévő kabinet beiktatásától)
   { const since = sc && LEAD_SINCE[sc.id]; if (since && n.government?.parties[0] === since[0] && parseDay(since[1]) < start) n.effect.leadSince = parseDay(since[1]); }
+  // ugyanez a többi országban: a dokumentált táblázat a párt rövid nevével azonosít, és csak a kabinet megalakulásánál korábbi dátum számít
+  { const since = sc ? undefined : LEAD_PARTY_SINCE[o.country], g = n.government, lead = g && n.parties.find((p) => p.id === g.parties[0]); if (since && g && lead?.short === since[0] && parseDay(since[1]) < g.since) n.effect.leadSince = parseDay(since[1]); }
   // dokumentált kiinduló tény: a 2022. február 24-én kezdődött háború a kezdőnapok mindegyikén tartott (kivéve 2018)
   if (start >= parseDay('2022-02-24') && o.country !== 'UKR' && o.country !== 'RUS') { w.wars.push({ a: 'RUS', b: 'UKR', since: parseDay('2022-02-24'), intensity: 0.7 }); w.rel['RUS|UKR'] = -100; w.global.tension = 0.5; }
   w.trust0 = Object.fromEntries(Object.values(w.countries).map((c) => [c.id, Math.round(c.eco.trust * 1e4) / 1e4])); // a kétoldalú viszonyok kiindulópontja a kezdőnapi állapotból számol

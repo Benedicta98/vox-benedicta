@@ -67,6 +67,18 @@ export const HEAD_UNTIL: Record<string, string> = { USA: '2029-01-20', BRA: '203
 /** Hivatalba lépés napja, ahol a kormány nem a legutóbbi parlamenti választással alakult. */
 export const GOV_SINCE: Record<string, string> = { USA: '2025-01-20', BRA: '2023-01-01', ARG: '2023-12-10', MEX: '2024-10-01', KOR: '2025-06-04' };
 /**
+ * Mióta vezeti megszakítás nélkül ugyanaz a párt a kormányt ott, ahol ez régebbi a legutóbbi választásnál: [a párt rövid neve, a nap].
+ * Dokumentált tények (a kormányfők hivatali ideje: Wikidata P6, lásd data/people/world.json; a pártjuk: a választási eredmények forrásai).
+ * A kormányzás kopása ebből az időből számol, nem a legutóbbi kabinet megalakulásától; csak akkor érvényes, ha a kezdőnapon is ez a párt vezeti a kormányt.
+ * Japán: a második Abe-kormány óta LDP-s kormányfő; Kanada: Trudeau, majd Carney; Dél-Afrika: 1994 óta ANC-s elnök; Mexikó: 2018 óta MORENA-elnök;
+ * Törökország: 2002 óta AKP-kormány; Észtország: Kallas, majd Michal; a többi országban a hivatalban lévő kormányfő beiktatása.
+ */
+export const LEAD_PARTY_SINCE: Record<string, [string, string]> = {
+  JPN: ['LDP', '2012-12-26'], CAN: ['Liberálisok', '2015-11-04'], AUS: ['Munkáspárt', '2022-05-23'], ESP: ['PSOE', '2018-06-02'], IND: ['BJP', '2014-05-26'], ZAF: ['ANC', '1994-05-10'],
+  DNK: ['Szociáldemokraták', '2019-06-27'], NOR: ['Munkáspárt', '2021-10-14'], SWE: ['Moderátok', '2022-10-18'], NZL: ['Nemzeti Párt', '2023-11-27'], HRV: ['HDZ', '2016-10-19'],
+  EST: ['Reformpárt', '2021-01-26'], TUR: ['AKP', '2002-11-18'], MEX: ['MORENA', '2018-12-01'],
+};
+/**
  * Országok, ahol a betöltött eredménynél újabb választást tartottak, de annak végleges, egymással egyező forrásokból ellenőrizhető
  * mandátumszámai még nincsenek meg. A játék a régebbi összetétellel számol, és ezt az ország moduljánál jelzi.
  */
