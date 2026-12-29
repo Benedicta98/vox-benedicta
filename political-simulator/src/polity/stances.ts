@@ -35,7 +35,8 @@ export interface StanceSrc { id: string; hu: string; en: string; kind: 'ideológ
  * (egyetlen tételre támaszkodó érték gyenge alap); pop, rad: 0…1, csak ha a tételek maguk populizmust, illetve radikalizmust vagy mérsékletet jelölnek; src: a dokumentált tételek a kijelzéshez.
  */
 export interface Stance { v: (number | null)[]; n: number[]; pop?: number; rad?: number; src: StanceSrc[] }
-export interface PartyStance extends Stance { party: { id: string; name: string; since?: string; until?: string } }
+/** party.former: a tagság a forrás szerint már lezárult (a megadott nap előtt, nap nélkül: a lekérdezés előtt); ilyenkor a párt a személy LEGUTÓBBI, nem a jelenlegi pártja. */
+export interface PartyStance extends Stance { party: { id: string; name: string; since?: string; until?: string; former?: true } }
 
 export const ideologyDef = (id: string): IdeologyDef | undefined => (Object.hasOwn(STANCES.ideologies, id) ? STANCES.ideologies[id] : undefined);
 /**
@@ -68,10 +69,12 @@ export function stanceOfReal(q: string | null | undefined, day?: string): Stance
 }
 /**
  * Pártszintű háttér: a személy Wikidata szerinti jelenlegi vagy legutóbbi pártjának dokumentált besorolása. Ez NEM a személy saját álláspontja,
- * és a párt mai besorolását tükrözi. `undefined`, ha nincs ilyen adat, vagy ha a megadott nap a dokumentált belépés előtti.
+ * és a párt mai besorolását tükrözi (történelmi kezdőnapra nem feltétlenül érvényes). `undefined`, ha nincs ilyen adat, vagy ha a megadott nap a dokumentált belépés előtti.
+ * Lezárult tagságnál az eredmény `party.former` jelzést kap: a hívó döntse el, megjeleníti-e a legutóbbi pártot.
  */
 export function partyStanceOfReal(q: string | null | undefined, day?: string): PartyStance | undefined {
   const m = q && Object.hasOwn(STANCES.party, q) ? STANCES.party[q] : undefined, p = m && Object.hasOwn(STANCES.parties, m.p) ? STANCES.parties[m.p] : undefined;
   if (!m || !p || (day && m.s && day < m.s)) return undefined;
-  const s = stanceFrom(p.i, day); return s ? { ...s, party: { id: m.p, name: p.n, ...(m.s ? { since: m.s } : {}), ...(m.e ? { until: m.e } : {}) } } : undefined;
+  const s = stanceFrom(p.i, day), former = !!m.e && (!day || day > m.e);
+  return s ? { ...s, party: { id: m.p, name: p.n, ...(m.s ? { since: m.s } : {}), ...(m.e ? { until: m.e } : {}), ...(former ? { former: true as const } : {}) } } : undefined;
 }

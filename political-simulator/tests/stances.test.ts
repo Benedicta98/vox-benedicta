@@ -113,6 +113,10 @@ test('partyStanceOfReal: pártszintű háttér a párt megnevezésével; a dokum
   assert.ok(s); assert.equal(s.party.id, m.p); assert.equal(s.party.name, p.n); assert.equal(s.party.since, m.s); assert.deepEqual(s.v, stanceFrom(p.i)!.v); assert.ok(s.src.length > 0);
   assert.equal(partyStanceOfReal(q, '0001-01-01'), undefined); assert.ok(partyStanceOfReal(q, '2999-01-01'));
   const without = HU.people.find((x) => !STANCES.party[x.q]); if (without) assert.equal(partyStanceOfReal(without.q), undefined);
+  // lezárult tagság: a párt a személy legutóbbi pártja, és ezt jelzés mutatja; a tagság ideje alatti napra nincs jelzés
+  const ended = Object.entries(STANCES.party).find(([, x]) => x.e && x.s && x.s < x.e && STANCES.parties[x.p].i.some((it) => !it.s && !it.e && !it.t));
+  if (ended) { assert.equal(partyStanceOfReal(ended[0])!.party.former, true); assert.equal(partyStanceOfReal(ended[0])!.party.until, ended[1].e); assert.equal(partyStanceOfReal(ended[0], ended[1].s)!.party.former, undefined); }
+  assert.equal(s.party.former, m.e ? true : undefined);
   // a pártszintű adat nem keveredik a személy saját besorolásával
   const both = Object.keys(STANCES.people).find((x) => STANCES.party[x]); if (both) assert.notEqual(stanceOfReal(both)?.src, partyStanceOfReal(both)?.src);
 });
