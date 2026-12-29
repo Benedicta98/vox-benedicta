@@ -5,7 +5,10 @@ Gép: felhős Linux-konténer, 4 processzormag, 15 GB memória, Node 22, videok�
 
 ## 1. Automata tesztek
 
-`npm test` — **254 teszt, 254 sikeres**, 31 tesztfájl, kb. 63 másodperc.
+`npm test` — 254 teszt 31 fájlban, kb. egy perc. Önmagában futtatva **251 sikeres, 3
+kihagyott, 0 hibás**: a három kihagyott teszt a valódi politikai szimulátor kódját
+igényli. Annak elérési útját megadva (`GPS_DIR=…/political-simulator npm test`) **mind a
+254 sikeres**.
 
 | Terület | Mit igazol |
 | --- | --- |
@@ -35,6 +38,17 @@ nap, mind a 17 panel megnyitása, adatforrás-lista ellenőrzése, helyi nézet 
 | --- | --- |
 | 1440×900 | Betöltés 3,7 s. Konzolhiba nincs. 822 hír keletkezett; a földrengés szökőárat keltett (kb. 255 ezer és 201 ezer áldozat). |
 | 412×915, érintéssel | Konzolhiba nincs. A felső sáv két sorban elfér, a panelek alulról nyílnak. |
+
+A végigjátszás végén a lap újratöltését is ellenőrzi: a mag és a naplózott parancsok
+alapján a futás bitre azonos állapotban tér vissza (asztali és telefonos méretben is).
+
+További böngészős ellenőrzések:
+
+| Szkript | Eredmény |
+| --- | --- |
+| `tests/visual/local-life.mjs` | A helyi nézet életciklusa: nincs erőforrás-szivárgás újranyitáskor, megszakított felépítés, nyelvváltás, hiányzó képek, érintéses forgatás és nagyítás, megnyitás a valódi játékból mindkét méretben. Minden ellenőrzés sikeres. |
+| `tests/visual/local.mjs` | 39 kép a helyi nézetről (nyugodt és éjszakai jelenetek, mind a kilenc veszélytípus, mind a hat kamera). Konzolhiba nincs. |
+| `tests/visual/globe-behaviour.mjs` | A földgömb kezelése: kijelölés, húzás, görgő, érintés, rétegek, jelmagyarázat. 12-ből 12 sikeres. |
 
 A képernyőképek a `tests/visual/out/` mappába kerülnek (a tárolóban nincsenek benne).
 

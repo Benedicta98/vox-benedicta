@@ -93,7 +93,7 @@ szimuláció állapotából következik, nincs előre megírva.
 | Forgatható, nagyítható 3D földgömb | Kész, részben tesztelt | Csak szoftveres megjelenítővel próbáltam. 300 km alatt a felszín életlen (a felvétel kb. 10 km/képpont). |
 | Tíz térképréteg | Kész, részben tesztelt | Természetes, politikai, időjárás, földtan, járvány, népesség, infrastruktúra, egészségügy, gazdaság, veszély. |
 | Események a földgömbön | Kész, részben tesztelt | Pályák, előrejelzési kúpok, hullámfrontok, fenyegetett városok. A globális események közül csak a nap- és geomágneses vihar látszik. |
-| Helyi filmes nézet hat kamerával | Kész, részben tesztelt | Műhold, légi, utca, radar, híradó, szabad kamera. A város a szimuláció adataiból, eljárásosan épül fel. Szoftveres megjelenítővel próbálva. |
+| Helyi filmes nézet hat kamerával | Kész, részben tesztelt | Műhold, légi, utca, radar, híradó, szabad kamera. A domborzat, a város, a tenger és az időjárás a szimuláció adataiból, eljárásosan épül fel; földrengés, szökőár, árvíz, vihar, ciklon, kitörés, erdőtűz, becsapódás és tornádó látványa. Szoftveres megjelenítővel, a legalacsonyabb minőségi fokozaton próbálva; a közepes és magas fokozat hiba nélkül lefordul, de csak négy képen néztem meg. A kitelepítési forgalom, a menekülttáborok és a hőremegés kódja megvan, képen nem igazoltam. Közelről a fák és az autók egyszerű formák. |
 | Váltás egy kattintással a két nézet között | Kész és tesztelt | |
 | Asztali és telefonos elrendezés | Kész, részben tesztelt | 1440×900 és 412×915; valódi telefonon nem próbáltam. |
 | Unreal Engine: végső filmes megjelenítés | **Megírva, egyszer sem futott** | Projekt, C++ hídbővítmény, Python jelenetépítő, két mintajelenet-leíró. Nincs lefordítva, nincs megnyitva, renderelt kép nem készült. |
