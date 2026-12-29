@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local view harness</title>
+  <base href="../../">
+  <link rel="stylesheet" href="./app/styles/base.css">
+  <link rel="stylesheet" href="./app/styles/local.css">
+  <script type="importmap">{ "imports": { "three": "./app/vendor/three.module.js" } }</script>
+</head>
+<body>
+  <!-- Development harness of the local view: a bare simulation with hand-written test state. -->
+  <div id="app">
+    <div id="stage"><div id="local-host"></div></div>
+    <div id="topbar"><b>TEST HARNESS</b><span id="pick" class="cluster"></span></div><div id="dock"></div><div id="bottom"></div>
+  </div>
+  <script type="module">
+    import { World } from './sim/world/world.js';
+    import { Simulation } from './sim/core/engine.js';
+    import { LocalView } from './app/src/cinematic/index.js';
+    import { setLang } from './app/src/i18n.js';
+
+    const q = new URLSearchParams(location.search);
+    setLang(q.get('lang') || 'hu');
+    const world = new World(await (await fetch('./data/world/world.json')).json());
+    const city = (name) => world.cities.find((c) => c.name === name);
+    const cells = (sim, lat, lon, km, fn) => world.grid.forCellsWithin(lat, lon, km, (i, d) => fn(i, d, sim.fields));
+
+    /** Creates a simulation whose clock shows `hour` local solar time at the place. */
+    function make(lon, hour, day = '2030-06-12') {
+      const start = Date.parse(`${day}T00:00:00Z`) + Math.round(hour - lon / 15) * 3600000;
+      const sim = Simulation.create({ world, modules: [], seed: 7, startDate: start });
+      const F = sim.fields;
+      for (let i = 0; i < world.grid.size; i++) {
+        const la = Math.abs(world.grid.latOf(i));
+        F.temp[i] = 31 - la * la * 0.0055; F.precip[i] = 1; F.windU[i] = 4; F.windV[i] = 1; F.soil[i] = 0.5;
+      }
+      return sim;
+    }
+    const sev = { severity: 0.6 };
+    /** Test situations: id → () => { sim, open } */
+    const S = {
+      calm: (n = 'Budapest', h = 15) => { const c = city(n); return { sim: make(c.lon, h), cityId: c.id }; },
+      night: (n = 'Tokyo') => { const c = city(n); return { sim: make(c.lon, 21), cityId: c.id }; },
+      blackout: (n = 'Tokyo') => {
+        const c = city(n), sim = make(c.lon, 21), ev = sim.events.create('blackout', { ...sev, lat: c.lat, lon: c.lon, radiusKm: 200, phase: 'peak', params: { radiusKm: 200, severity: 0.9, peopleAffected: 28e6 } });
+        sim.cities.power[c.id] = 0.08; return { sim, eventId: ev.id };
+      },
+      quake: (n = 'Lisbon', phase = 'peak') => {
+        const c = city(n), sim = make(c.lon, 10), ev = sim.events.create('earthquake', { ...sev, lat: c.lat - 0.2, lon: c.lon - 0.2, radiusKm: 250, phase, params: { magnitude: 7.8, depthKm: 14, maxMmi: 9.4 } });
+        sim.impact.city(ev, 'shaking', c.id, 9.2);
+        sim.cities.damage[c.id] = 0.5; sim.cities.power[c.id] = 0.2; sim.cities.transport[c.id] = 0.4; sim.cities.displaced[c.id] = c.pop * 0.18;
+        cells(sim, c.lat, c.lon, 250, (i, d, F) => { F.shake[i] = Math.max(0, 9.4 - d / 45); }); return { sim, eventId: ev.id };
+      },
+      tsunami: (n = 'Lisbon', eta = 0) => {
+        const c = city(n), sim = make(c.lon, 11), ev = sim.events.create('tsunami', { ...sev, lat: c.lat - 2, lon: c.lon - 3, radiusKm: 400, phase: 'onset', params: { sourceAmplitudeM: 8, maxRunupM: 14 } });
+        ev.threats = [{ city: c.id, eta, level: 0.9, hazard: 'tsunami' }]; sim.cities.alert[c.id] = 3; sim.cities.evacuated[c.id] = c.pop * 0.3;
+        if (eta <= 0) { cells(sim, c.lat, c.lon, 60, (i, d, F) => { F.flood[i] = 5; }); sim.cities.damage[c.id] = 0.2; } return { sim, eventId: ev.id };
+      },
+      flood: (n = 'Budapest') => {
+        const c = city(n), sim = make(c.lon, 17), ev = sim.events.create('flood', { ...sev, lat: c.lat, lon: c.lon, radiusKm: 150, phase: 'peak', params: { kind: 'river', depthM: 4, radiusKm: 150, areaKm2: 4100 } });
+        cells(sim, c.lat, c.lon, 150, (i, d, F) => { F.flood[i] = 3; F.precip[i] = 45; }); sim.cities.evacuated[c.id] = c.pop * 0.2; sim.cities.alert[c.id] = 3; return { sim, eventId: ev.id };
+      },
+      cyclone: (n = 'Miami', off = 0.45) => {
+        const c = city(n), sim = make(c.lon, 14, '2030-09-08'), ev = sim.events.create('tropical_cyclone', { ...sev, name: 'Alma', lat: c.lat - off, lon: c.lon + off, radiusKm: 260, phase: 'peak', params: { category: 4, maxWindMs: 62, radiusKm: 260, pressureHpa: 938 } });
+        cells(sim, ev.lat, ev.lon, 330, (i, d, F) => { F.precip[i] = 160 * Math.exp(-d / 160); }); sim.cities.damage[c.id] = 0.08; sim.cities.power[c.id] = 0.35; return { sim, eventId: ev.id };
+      },
+      volcano: (n = 'Catania', h = 16) => {
+        const c = city(n), v = world.volcanoes.find((x) => x.name === 'Mount Etna') || world.volcanoes[0], sim = make(c.lon, h), ev = sim.events.create('volcanic_eruption', { ...sev, lat: v.lat, lon: v.lon, radiusKm: 60, phase: 'peak', params: { vei: 4, volcanoId: v.id, volcanoName: v.name, durationDays: 20, plumeKm: 15 } });
+        cells(sim, v.lat, v.lon, 200, (i, d, F) => { F.ash[i] = 9 * Math.exp(-d / 90); F.ashAir[i] = 0.22 * Math.exp(-d / 160); }); return { sim, eventId: ev.id };
+      },
+      wildfire: (n = 'Los Angeles', h = 18) => {
+        const c = city(n), sim = make(c.lon, h, '2030-08-20'), ev = sim.events.create('wildfire', { ...sev, lat: c.lat + 0.27, lon: c.lon - 0.05, radiusKm: 12, phase: 'peak', params: { ignition: 'human', areaKm2: 170 } });
+        cells(sim, ev.lat, ev.lon, 160, (i, d, F) => { F.smoke[i] = 0.35 * Math.exp(-d / 80); F.soil[i] = 0.12; }); cells(sim, ev.lat, ev.lon, 60, (i, d, F) => { F.fire[i] = 0.015; }); return { sim, eventId: ev.id };
+      },
+      snow: (n = 'Kathmandu') => { const c = city(n), sim = make(c.lon, 11, '2030-01-14'); cells(sim, c.lat, c.lon, 200, (i, d, F) => { F.temp[i] = -5; F.snow[i] = 18; F.precip[i] = 14; }); return { sim, cityId: c.id }; },
+      mountain: (n = 'Kathmandu') => { const c = city(n), sim = make(c.lon, 8, '2030-10-14'); return { sim, cityId: c.id }; },
+      ocean: () => ({ sim: make(-38, 17), lat: 31, lon: -38 }),
+      wild: () => ({ sim: make(24.5, 9), lat: 46.6, lon: 24.9 }),
+      desert: () => ({ sim: make(5, 9), lat: 24.6, lon: 5.2 }),
+      meteor: (n = 'Budapest') => {
+        const c = city(n), sim = make(c.lon, 13), ev = sim.events.create('meteor_impact', { severity: 0.8, lat: c.lat + 0.08, lon: c.lon + 0.12, radiusKm: 60, phase: 'onset', params: { diameterM: 150, velocityKms: 19, angleDeg: 40, energyMt: 60, craterKm: 2.4, airburst: false } });
+        return { sim, eventId: ev.id };
+      },
+      tornado: (n = 'New Orleans') => {
+        const c = city(n), sim = make(c.lon, 16), ev = sim.events.create('tornado_outbreak', { ...sev, lat: c.lat, lon: c.lon, radiusKm: 30, phase: 'peak', params: { maxEf: 4, count: 3 } }); return { sim, eventId: ev.id };
+      },
+      storm: (n = 'Budapest') => {
+        const c = city(n), sim = make(c.lon, 20), ev = sim.events.create('thunderstorm', { ...sev, lat: c.lat, lon: c.lon, radiusKm: 120, phase: 'peak', params: { gustMs: 32, hailCm: 3, rainMmH: 60, radiusKm: 120 } });
+        cells(sim, c.lat, c.lon, 120, (i, d, F) => { F.precip[i] = 60; }); return { sim, eventId: ev.id };
+      },
+      aurora: () => { const c = world.cities.find((x) => x.lat > 63 && x.lat < 66.5) || city('Oslo'); const sim = make(c.lon, 23, '2030-12-20'); sim.globals.kp = 8.5; cells(sim, c.lat, c.lon, 300, (i, d, F) => { F.temp[i] = -9; F.snow[i] = 25; F.precip[i] = 0; }); return { sim, cityId: c.id }; },
+    };
+    const view = new LocalView(document.getElementById('local-host'), { world, assetsBase: './app/assets/' });
+    let last = performance.now(), exits = 0;
+    view.onExit = () => { exits++; view.close(); };
+    const frame = (now) => { const dt = now - last; last = now; if (!h.manual) view.update(dt); requestAnimationFrame(frame); };
+    const h = window.__h = {
+      view, world, S, manual: false, get exits() { return exits; },
+      /** show('quake', 'aerial', 'Lisbon', …) resolves when the scene is up */
+      async show(id, cam = 'aerial', ...args) {
+        const o = S[id](...args.filter((a) => a != null));
+        view.setCamera(cam);
+        view.open(o);
+        while (!view.ready) await new Promise((r) => setTimeout(r, 30));
+        return view.describe();
+      },
+    };
+    requestAnimationFrame(frame);
+    window.addEventListener('resize', () => view.resize());
+    const pick = document.getElementById('pick');
+    for (const id of Object.keys(S)) { const b = document.createElement('button'); b.className = 'btn btn--sm'; b.textContent = id; b.onclick = () => h.show(id, view.cameraMode); pick.appendChild(b); }
+    if (q.get('s')) h.show(q.get('s'), q.get('cam') || 'aerial', q.get('city'));
+    h.up = true;
+  </script>
+</body>
+</html>
