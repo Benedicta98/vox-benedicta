@@ -78,44 +78,44 @@ Ez a vizsgálat találta meg az államháztartási hibát: Brazíliában és Ind
 
 ## Hosszú távú próbajátékok az egyesített motoron (10, 25 és 50 év)
 
-`npm run longrun -- <ország> <évek> <magok száma> [forgatókönyv]`, játékos nélkül. A program minden játékban havonta ellenőrzi a világ szerkezetét (minden hivatkozás élő szereplőre és pártra mutat, a mandátumok száma a hatályos szabály szerinti), a fő mutatók korlátait, és hibakóddal áll le, ha egy szabály sérül. Összesen 98 játék futott: 24 a mai Magyarországról (8–8 mag 10, 25 és 50 évre), 26 a többi magyar kezdőpontról, 48 a tizennégy külföldi országról. **Hibás játék nem volt.** A 98 játékban nagyjából 700 parlamenti választás zajlott; egyik játékban sem volt három választás egy éven belül, és a leghosszabb idő működő kormány nélkül 130 nap volt.
+`npm run longrun -- <ország> <évek> <magok száma> [forgatókönyv]`, játékos nélkül. A program minden játékban havonta ellenőrzi a világ szerkezetét (minden hivatkozás élő szereplőre és pártra mutat, a mandátumok száma a hatályos szabály szerinti), a fő mutatók korlátait, és hibakóddal áll le, ha egy szabály sérül. Összesen 98 játék futott: 24 a mai Magyarországról (8–8 mag 10, 25 és 50 évre), 26 a többi magyar kezdőpontról, 48 a tizennégy külföldi országról. **Hibás játék nem volt.** A 98 játékban nagyjából 710 parlamenti választás zajlott; egyik játékban sem volt három választás egy éven belül, és a leghosszabb idő működő kormány nélkül 124 nap volt. A sorozatot 2026. december 29-én, a nemzetközi kapcsolatok motorjának beépítése és a játszmák elkülönítését érintő javítás után teljes egészében újrafuttattam; a táblázat ezt az állapotot mutatja. (A javítás minden játszma pályáját megváltoztatta, ezért az egyes sorok nem egyeznek a korábbi futásokéval; a tartományok hasonlók maradtak.)
 
 A növekedés, az infláció és a hiány éves érték százalékban, az adósság és a hiány a GDP arányában; a tartományok a játékok szélső értékei.
 
 | Kezdőpont | Játék | Győztesváltás | Leghosszabb győzelmi sor | Kormányok | A kezdő pártok mandátumaránya a végén | Új párt adott kormányfőt | Pártok a végén / összesen | Növekedés | Infláció | Adósság | Hiány | Eltérő hírcím | Leghosszabb idő működő kormány nélkül (nap) | Legtöbb választás egy évben |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Magyarország, 2026. december (10 év) | 8 | 5/8 | 2 | 3–4 | 85–99% | 0/8 | 3–8 / 10 | −3,3 … 6,6 | 1,0 … 7,9 | 71,5–82,2 | 0,7 … 6,7 | 86% | 31 | 1 |
-| Magyarország, 2026. december (25 év) | 8 | 31/40 | 2 | 7–9 | 34–89% | 5/8 | 5–10 / 17 | −3,3 … 6,6 | 0,9 … 8,2 | 62,9–82,2 | 0,7 … 7,2 | 93% | 32 | 1 |
-| Magyarország, 2026. december (50 év) | 8 | 68/89 | 4 | 14–19 | 27–74% | 7/8 | 8–11 / 23 | −3,3 … 6,7 | 0,4 … 8,2 | 57,4–82,2 | 0,7 … 11,9 | 88% | 130 | 2 |
-| Magyarország, 1990 (25 év) | 2 | 10/10 | 1 | 7–8 | 34–69% | 2/2 | 10–11 / 17 | −1,3 … 7,6 | 1,0 … 17,1 | 59,2–77,1 | 1,7 … 8,8 | 88% | 32 | 1 |
-| Magyarország, 1990 (50 év) | 2 | 21/22 | 2 | 16–16 | 17–30% | 2/2 | 11–11 / 22 | −1,8 … 7,6 | 1,0 … 17,1 | 56,3–77,1 | 1,7 … 8,8 | 89% | 32 | 1 |
-| Magyarország, 1994 (25 év) | 2 | 9/10 | 2 | 8–9 | 75–77% | 1/2 | 8–9 / 18 | −4,6 … 6,3 | 0,8 … 22,5 | 66,9–88,5 | 2,2 … 13,2 | 87% | 30 | 1 |
-| Magyarország, 1998 (25 év) | 2 | 10/10 | 1 | 8–8 | 59–67% | 0/2 | 8–9 / 17 | −3,0 … 4,8 | 1,0 … 18,3 | 59,5–73,8 | 3,1 … 7,0 | 93% | 29 | 1 |
-| Magyarország, 2002 (25 év) | 2 | 10/10 | 1 | 7–7 | 17–31% | 2/2 | 9–11 / 18 | −1,5 … 5,7 | 1,5 … 9,1 | 57,7–67,3 | 2,4 … 6,5 | 89% | 32 | 1 |
-| Magyarország, 2006 (25 év) | 2 | 10/10 | 1 | 7–7 | 73–78% | 0/2 | 8–9 / 14 | −1,8 … 4,7 | 1,4 … 8,0 | 65,0–78,8 | 1,8 … 7,5 | 93% | 31 | 1 |
-| Magyarország, 2010 (25 év) | 2 | 6/10 | 3 | 7–8 | 59–89% | 2/2 | 9–9 / 14 | −6,7 … 5,1 | 1,7 … 6,8 | 63,9–83,3 | 0,9 … 6,6 | 94% | 32 | 1 |
-| Magyarország, 2014 (25 év) | 2 | 7/10 | 3 | 8–9 | 65–93% | 1/2 | 8–11 / 12 | −3,0 … 6,6 | 1,1 … 7,3 | 74,0–99,0 | 1,8 … 10,1 | 93% | 32 | 1 |
-| Magyarország, 2018 (25 év) | 2 | 4/10 | 6 | 7–10 | 22–72% | 2/2 | 6–8 / 13 | −1,4 … 6,7 | 1,2 … 7,2 | 61,2–74,6 | 0,8 … 7,5 | 92% | 32 | 1 |
-| Magyarország, 2022 (25 év) | 4 | 9/20 | 4 | 7–8 | 72–94% | 0/4 | 8–10 / 19 | −1,8 … 6,0 | 1,6 … 10,7 | 64,1–76,6 | 1,3 … 8,1 | 93% | 30 | 1 |
-| Magyarország, 2026. január (25 év) | 2 | 7/13 | 4 | 8–9 | 11–86% | 1/2 | 7–8 / 17 | −2,1 … 5,5 | 1,5 … 8,2 | 65,6–78,3 | 1,7 … 6,4 | 94% | 124 | 2 |
-| Egyesült Államok (25 év) | 3 | 8/33 | 9 | 7–7 | 100–100% | 0/3 | 2–2 / 4 | −2,1 … 6,5 | −0,1 … 5,2 | 107,9–131,7 | 2,2 … 10,6 | 85% | 0 | 1 |
-| Egyesült Államok (50 év) | 2 | 13/48 | 9 | 13–13 | 100–100% | 0/2 | 2–2 / 6 | −0,6 … 7,1 | −0,1 … 5,4 | 98,0–142,1 | 2,6 … 10,5 | 87% | 0 | 1 |
-| Egyesült Királyság (25 év) | 3 | 7/12 | 4 | 6–11 | 51–98% | 1/3 | 9–11 / 17 | −1,3 … 5,8 | 0,4 … 5,0 | 90,8–140,8 | 1,1 … 12,1 | 89% | 43 | 1 |
-| Egyesült Királyság (50 év) | 2 | 9/18 | 9 | 14–20 | 61–84% | 1/2 | 11–11 / 19 | −2,3 … 8,8 | 0,2 … 6,0 | 90,8–140,8 | 1,2 … 13,8 | 85% | 43 | 1 |
-| Németország (25 év) | 3 | 11/15 | 3 | 7–8 | 67–87% | 0/3 | 9–11 / 14 | −1,2 … 5,3 | 0,6 … 6,3 | 62,5–89,9 | 1,7 … 8,5 | 89% | 26 | 1 |
-| Németország (50 év) | 2 | 18/22 | 3 | 13–16 | 60–62% | 0/2 | 8–10 / 19 | −1,2 … 5,3 | −0,0 … 6,3 | 63,2–105,3 | 1,6 … 8,1 | 92% | 30 | 1 |
-| Franciaország (25 év) | 3 | 10/13 | 4 | 6–8 | 95–100% | 0/3 | 5–9 / 12 | −1,0 … 5,3 | 0,6 … 5,5 | 72,3–101,5 | 1,6 … 6,1 | 89% | 46 | 1 |
-| Franciaország (50 év) | 2 | 15/18 | 4 | 11–13 | 67–80% | 0/2 | 9–10 / 20 | −2,4 … 5,8 | 0,7 … 5,1 | 69,2–101,5 | 1,4 … 12,3 | 89% | 46 | 1 |
-| Olaszország (25 év) | 3 | 5/12 | 5 | 6–6 | 100–100% | 0/3 | 5–7 / 10 | −1,0 … 4,9 | 1,0 … 5,3 | 81,1–136,1 | 1,1 … 7,4 | 89% | 30 | 1 |
-| Spanyolország (25 év) | 3 | 10/15 | 2 | 14–15 | 100–100% | 0/3 | 5–6 / 9 | −0,8 … 5,8 | 0,7 … 6,1 | 77,2–110,3 | 0,8 … 7,5 | 86% | 75 | 1 |
-| Lengyelország (25 év) | 3 | 7/18 | 6 | 8–10 | 94–100% | 0/3 | 5–7 / 9 | −0,5 … 4,6 | −0,7 … 5,5 | 50,6–87,1 | 1,7 … 6,5 | 89% | 32 | 1 |
-| Ausztria (25 év) | 3 | 9/12 | 3 | 7–8 | 77–100% | 0/3 | 8–10 / 13 | −1,3 … 4,9 | 0,7 … 7,9 | 69,4–84,9 | 0,9 … 6,6 | 88% | 24 | 1 |
-| Románia (25 év) | 3 | 10/15 | 3 | 8–9 | 64–93% | 0/3 | 8–9 / 14 | −0,1 … 6,7 | 0,4 … 7,2 | 50,9–116,7 | 2,5 … 13,9 | 88% | 36 | 1 |
-| Szlovákia (25 év) | 3 | 15/18 | 2 | 9–9 | 51–86% | 1/3 | 10–11 / 15 | −0,6 … 6,0 | 0,2 … 7,3 | 60,6–83,2 | 1,4 … 8,2 | 88% | 28 | 1 |
-| Csehország (25 év) | 3 | 8/15 | 5 | 7–8 | 91–95% | 0/3 | 6–7 / 13 | −1,3 … 6,1 | 0,1 … 6,9 | 36,8–94,1 | 2,0 … 9,2 | 89% | 32 | 1 |
-| Kanada (25 év) | 3 | 10/18 | 3 | 8–11 | 99–100% | 0/3 | 4–4 / 8 | 0,1 … 5,6 | 0,4 … 6,1 | 53,9–72,0 | −0,8 … 6,1 | 86% | 43 | 1 |
-| Japán (25 év) | 3 | 1/15 | 6 | 7–7 | 100–100% | 0/3 | 5–6 / 9 | −1,2 … 4,0 | 0,3 … 5,4 | 112,1–215,9 | 0,3 … 7,4 | 85% | 56 | 1 |
-| Ausztrália (25 év) | 3 | 13/21 | 3 | 9–10 | 82–100% | 0/3 | 7–11 / 12 | 0,5 … 4,9 | −0,5 … 5,3 | 55,7–69,9 | 1,2 … 5,9 | 90% | 13 | 1 |
+| Magyarország, 2026. december (10 év) | 8 | 5/8 | 2 | 3–3 | 81–100% | 0/8 | 3–6 / 9 | −2,6 … 5,1 | 1,0 … 7,8 | 70,5–83,9 | 0,5 … 6,5 | 96% | 31 | 1 |
+| Magyarország, 2026. december (25 év) | 8 | 23/40 | 5 | 7–9 | 35–89% | 2/8 | 5–9 / 14 | −2,7 … 5,6 | 0,4 … 7,8 | 61,3–84,3 | 0,5 … 6,7 | 86% | 32 | 1 |
+| Magyarország, 2026. december (50 év) | 8 | 61/88 | 5 | 14–22 | 4–69% | 7/8 | 7–11 / 24 | −3,7 … 7,7 | 0,4 … 10,2 | 53,6–95,1 | 0,5 … 12,8 | 80% | 35 | 1 |
+| Magyarország, 1990 (25 év) | 2 | 8/10 | 2 | 7–8 | 72–77% | 0/2 | 10–11 / 16 | −2,1 … 6,2 | 1,0 … 17,1 | 58,0–71,0 | 1,7 … 6,5 | 93% | 31 | 1 |
+| Magyarország, 1990 (50 év) | 2 | 15/22 | 3 | 15–16 | 55–55% | 1/2 | 9–10 / 23 | −2,1 … 6,9 | 0,2 … 17,1 | 58,0–74,0 | 1,1 … 10,2 | 87% | 31 | 1 |
+| Magyarország, 1994 (25 év) | 2 | 6/10 | 3 | 8–8 | 83–85% | 1/2 | 7–11 / 16 | −4,4 … 5,5 | 1,5 … 22,5 | 70,4–94,3 | 2,9 … 14,4 | 91% | 32 | 1 |
+| Magyarország, 1998 (25 év) | 2 | 9/10 | 2 | 8–8 | 44–91% | 0/2 | 9–11 / 17 | −2,7 … 5,7 | 1,6 … 18,3 | 59,0–72,9 | 1,5 … 7,0 | 91% | 32 | 1 |
+| Magyarország, 2002 (25 év) | 2 | 9/10 | 2 | 7–7 | 78–80% | 0/2 | 7–8 / 15 | −1,1 … 4,9 | 2,0 … 9,1 | 58,9–65,8 | 1,7 … 6,9 | 92% | 32 | 1 |
+| Magyarország, 2006 (25 év) | 2 | 10/10 | 1 | 7–8 | 80–91% | 0/2 | 5–6 / 12 | −2,7 … 5,8 | 0,7 … 6,7 | 65,8–90,7 | 1,5 … 11,7 | 93% | 32 | 1 |
+| Magyarország, 2010 (25 év) | 2 | 7/10 | 3 | 7–7 | 48–86% | 0/2 | 9–10 / 15 | −6,7 … 6,4 | 1,4 … 9,0 | 64,6–83,2 | 1,2 … 7,2 | 90% | 32 | 1 |
+| Magyarország, 2014 (25 év) | 2 | 8/10 | 3 | 8–8 | 58–80% | 0/2 | 8–10 / 13 | −3,3 … 4,8 | 0,1 … 7,6 | 74,0–99,3 | 1,1 … 7,5 | 91% | 33 | 1 |
+| Magyarország, 2018 (25 év) | 2 | 2/10 | 5 | 7–7 | 82–85% | 0/2 | 7–10 / 14 | −1,3 … 5,3 | 0,3 … 6,6 | 60,0–76,4 | 0,6 … 6,7 | 92% | 32 | 1 |
+| Magyarország, 2022 (25 év) | 4 | 12/20 | 4 | 7–8 | 34–89% | 3/4 | 9–11 / 17 | −2,2 … 5,3 | 1,0 … 10,7 | 61,5–76,9 | 0,5 … 7,3 | 91% | 31 | 1 |
+| Magyarország, 2026. január (25 év) | 2 | 6/12 | 3 | 8–9 | 27–56% | 2/2 | 6–7 / 15 | −1,5 … 5,5 | −0,1 … 5,6 | 69,5–77,5 | 0,9 … 6,7 | 91% | 32 | 1 |
+| Egyesült Államok (25 év) | 3 | 10/33 | 12 | 7–7 | 100–100% | 0/3 | 2–2 / 4 | −0,9 … 5,3 | 1,1 … 4,5 | 103,9–141,0 | 2,3 … 12,3 | 84% | 0 | 1 |
+| Egyesült Államok (50 év) | 2 | 18/48 | 12 | 13–13 | 100–100% | 0/2 | 2–2 / 7 | −1,0 … 7,1 | 0,8 … 4,4 | 103,9–177,7 | 3,0 … 12,6 | 77% | 0 | 1 |
+| Egyesült Királyság (25 év) | 3 | 8/12 | 3 | 7–8 | 48–98% | 1/3 | 10–11 / 14 | −0,7 … 4,8 | 0,1 … 6,6 | 88,9–140,6 | 1,5 … 7,2 | 88% | 42 | 1 |
+| Egyesült Királyság (50 év) | 2 | 14/18 | 3 | 12–16 | 69–96% | 1/2 | 10–11 / 17 | −0,7 … 6,4 | 0,1 … 5,3 | 85,6–140,6 | 1,6 … 11,7 | 87% | 31 | 1 |
+| Németország (25 év) | 3 | 9/15 | 4 | 8–11 | 63–88% | 0/3 | 10–11 / 16 | −0,8 … 4,7 | 0,9 … 6,7 | 63,2–89,9 | 1,8 … 7,1 | 91% | 32 | 1 |
+| Németország (50 év) | 2 | 13/23 | 7 | 15–17 | 63–67% | 1/2 | 11–11 / 21 | −0,8 … 5,4 | 0,7 … 6,7 | 63,3–113,6 | 1,8 … 11,2 | 79% | 90 | 2 |
+| Franciaország (25 év) | 3 | 11/13 | 2 | 7–7 | 70–92% | 1/3 | 8–10 / 12 | 0,0 … 6,5 | −0,1 … 5,9 | 69,9–102,3 | 0,3 … 5,9 | 90% | 45 | 1 |
+| Franciaország (50 év) | 2 | 18/20 | 2 | 15–15 | 65–72% | 1/2 | 11–11 / 19 | −1,0 … 7,6 | 0,3 … 5,9 | 66,9–102,3 | 1,2 … 12,4 | 82% | 53 | 2 |
+| Olaszország (25 év) | 3 | 5/12 | 5 | 6–6 | 96–100% | 0/3 | 7–7 / 11 | −1,4 … 4,9 | 0,2 … 5,9 | 87,3–135,9 | 0,5 … 7,1 | 91% | 32 | 1 |
+| Spanyolország (25 év) | 3 | 10/16 | 3 | 9–13 | 96–100% | 0/3 | 4–6 / 9 | −0,2 … 5,4 | 0,6 … 5,3 | 77,8–107,3 | 1,9 … 6,9 | 87% | 98 | 1 |
+| Lengyelország (25 év) | 3 | 8/18 | 6 | 8–9 | 93–100% | 0/3 | 7–8 / 12 | −0,4 … 5,4 | 0,1 … 6,1 | 50,6–77,7 | 1,0 … 6,2 | 88% | 21 | 1 |
+| Ausztria (25 év) | 3 | 10/12 | 2 | 6–8 | 83–95% | 0/3 | 6–9 / 12 | −1,0 … 5,3 | 0,5 … 5,5 | 67,9–85,5 | 1,6 … 8,8 | 91% | 27 | 1 |
+| Románia (25 év) | 3 | 9/15 | 4 | 8–10 | 67–85% | 0/3 | 10–11 / 15 | −1,0 … 6,3 | 0,4 … 7,2 | 50,9–124,7 | 1,4 … 13,7 | 90% | 33 | 1 |
+| Szlovákia (25 év) | 3 | 16/19 | 4 | 8–10 | 63–80% | 0/3 | 9–10 / 18 | −0,5 … 5,3 | 0,4 … 7,4 | 58,6–85,3 | 1,1 … 9,8 | 89% | 124 | 2 |
+| Csehország (25 év) | 3 | 10/15 | 4 | 7–7 | 85–100% | 0/3 | 6–7 / 10 | −1,1 … 6,6 | 0,2 … 6,2 | 36,8–89,8 | 1,8 … 10,0 | 90% | 32 | 1 |
+| Kanada (25 év) | 3 | 5/18 | 7 | 8–8 | 99–100% | 0/3 | 4–6 / 8 | −0,1 … 4,5 | 0,9 … 5,3 | 55,0–72,7 | −0,5 … 5,8 | 90% | 40 | 1 |
+| Japán (25 év) | 3 | 0/16 | 7 | 7–8 | 99–100% | 0/3 | 4–5 / 7 | −0,9 … 4,6 | −0,9 … 5,4 | 133,1–216,1 | −0,1 … 7,6 | 92% | 54 | 1 |
+| Ausztrália (25 év) | 3 | 14/21 | 3 | 9–9 | 100–100% | 0/3 | 6–7 / 13 | 0,1 … 5,4 | 0,5 … 6,0 | 55,7–69,8 | 1,2 … 5,6 | 90% | 21 | 1 |
 
 **Amit a futások megmutattak, és amit ezután javítottam** (a táblázat már a javított állapotot mutatja):
 
@@ -127,14 +127,63 @@ A növekedés, az infláció és a hiány éves érték százalékban, az adóss
 **Ami gyenge maradt:**
 
 - Az Egyesült Királyságban a győztes mandátumaránya széttagolt mezőnyben túl nagy (35 százalék szavazatból a helyek 93 százaléka; a valóságban 2024-ben 34 százalékból 63 százalék lett). A kisebb pártoknak a modellben nincs elég erős területi bázisuk.
-- Japánban a kormánypárt 15 választásból 14-et megnyert, az Egyesült Államokban egy párt akár kilenc képviselőházi választást is nyer egymás után. Ezek nem lehetetlenek, de egyhangúak.
+- Japánban a három játék egyikében sem volt győztesváltás (16 választás), az Egyesült Államokban egy párt akár tizenkét képviselőházi választást is nyer egymás után. Ezek nem lehetetlenek, de egyhangúak.
 - A pártoknak nincs világnézeti tengelyük: az összefogást a szavazótábor összetétele, a programvállalások és a pártok viszonya dönti el, ezért előfordulhat a valóságban valószínűtlen páros.
-- A történelmi kezdőpontokon a külföldi világ a mai; a futások ezért csak a magyar belpolitika alakulását mérik.
+- A történelmi kezdőpontokon a külföldi világ országai és gazdasági adatai a maiak (a szervezeti tagságok és a bővítési folyamat a kezdőnaphoz igazodnak); a futások ezért elsősorban a magyar belpolitika alakulását mérik.
 - A játékok száma kezdőpontonként 2–8: ez hibakeresésre elég, eloszlások pontos becslésére nem.
 
 ### Böngészős ellenőrzés az egyesített builden
 
 1440 × 900-as és 390 × 800-as nézetben, szoftveres megjelenítéssel, oldalhiba nélkül: a mai magyar játék négy év után (Világ, Ország, Parlament, Kormány, Választási naptár, Idővonal, Archívum, Modulok, Politikusok, Tévé, Önkormányzatok, Stúdiókiadás), az Egyesült Államok három év után, az 1998-as kezdőpont két év után (a Modulok fül „Történelmi kezdőpont” szakaszával és egy korabeli politikus adatlapjával), valamint az Elemző üzemmód mind a hat füle. Vízszintes túlcsordulás egyik nézetben sem volt.
+
+## Nemzetközi kapcsolatok: hosszú távú mutatók
+
+Ugyanaz a 98 játék; a program a nemzetközi állapotot is havonta ellenőrzi (legfeljebb tizenkét nyitott vita, véges számok, a kétoldalú kereskedelmi szorzó 0,04 és 1,9 között, a világkereskedelem mutatója 0,8 és 1,25 között, a befogadás éves üteme a két felső korlát összegén belül, az állapot mérete 700 kB alatt). **Egyik ellenőrzés sem jelzett hibát.** Az események száma a játék teljes hosszára vonatkozik (a mentésben tárolt listák korlátosak, ezért a program havonta gyűjti, ami valaha előfordult).
+
+| Kezdőpont | Játék | Uniós tagállam a végén | Tanácsi szavazás (ebből elbukott) | Új szankciós rendszer | Vita évente (ellenlépésig jutott, összesen) | Kereskedelmi háború | Adósságválság | Visszaesés (a hónapok aránya) | Energiaár-válság (a hónapok aránya) | Új szabadkereskedelmi megállapodás | Legkisebb kétoldalú kereskedelmi szorzó | Legnagyobb éves befogadás | Legnagyobb éves elvándorlás | Nemzetközi hírek aránya | A nemzetközi állapot mérete (kB) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Magyarország, 2026. december (10 év) | 8 | 28–29 | 33–40 (4–9) | 3–8 | 4,7–5,7 (6–13) | 0–2 | 2–4 | 0–18% | 0–28% | 3–7 | 0,15 | 10,0‰ | −11,4‰ | 11–17% | 108–117 |
+| Magyarország, 2026. december (25 év) | 8 | 33–35 | 105–125 (21–31) | 4–16 | 4,2–5,3 (15–27) | 0–3 | 11–13 | 0–19% | 0–18% | 8–11 | 0,15 | 10,0‰ | −19,7‰ | 14–23% | 192–221 |
+| Magyarország, 2026. december (50 év) | 8 | 36–39 | 150–227 (46–69) | 4–17 | 4,1–4,7 (35–46) | 0–4 | 17–22 | 0–27% | 0–23% | 8–14 | 0,15 | 10,0‰ | −19,7‰ | 17–24% | 210–229 |
+| Tizennégy külföldi ország (25 év) | 42 | 32–36 | 87–138 (15–30) | 3–12 | 4,1–5,8 (13–32) | 0–2 | 10–14 | 0–25% | 0–26% | 6–12 | 0,15 | 10,0‰ | −19,3‰ | 10–24% | 186–222 |
+| Négy külföldi ország (50 év) | 8 | 37–38 | 144–219 (36–65) | 6–20 | 4,2–5,2 (31–59) | 1–2 | 18–22 | 0–14% | 0–11% | 9–19 | 0,14 | 10,0‰ | −19,1‰ | 12–25% | 208–229 |
+| Magyarország, 1990 (25 év) | 2 | 25–27 | 131–142 (11–15) | 3 | 6,1–6,2 (24–31) | 0 | 11–14 | 6–16% | 7–16% | 5–6 | 0,88 | 10,0‰ | −18,1‰ | 13–14% | 204–205 |
+| Magyarország, 1990 (50 év) | 2 | 35 | 198–214 (41–45) | 3–4 | 5,1–5,6 (51–52) | 0 | 20 | 3–15% | 9–10% | 10–12 | 0,88 | 10,0‰ | −18,1‰ | 16% | 217–225 |
+| Magyarország, 1994 (25 év) | 2 | 30 | 149–172 (11) | 3–4 | 5,6–6,0 (27–28) | 0–1 | 11–13 | 0–2% | 0–0% | 7–8 | 0,88 | 10,0‰ | −18,8‰ | 14–15% | 208–218 |
+| Magyarország, 1998 (25 év) | 2 | 30 | 116–119 (16) | 3 | 6,1–6,4 (28–30) | 1 | 11–13 | 16–28% | 9–15% | 7–9 | 0,78 | 10,0‰ | −17,8‰ | 13–15% | 210–212 |
+| Magyarország, 2002 (25 év) | 2 | 32–34 | 128–147 (12–15) | 3–4 | 5,6–6,2 (21–35) | 0–1 | 11–12 | 5–14% | 7–12% | 7–11 | 0,78 | 10,0‰ | −19,4‰ | 15–17% | 218–220 |
+| Magyarország, 2006 (25 év) | 2 | 33 | 114–123 (16–27) | 3–4 | 6,0–6,2 (32–36) | 0–1 | 10–12 | 9–14% | 6–12% | 6–10 | 0,88 | 10,0‰ | −19,3‰ | 16–18% | 213–214 |
+| Magyarország, 2010 (25 év) | 2 | 33–35 | 110–142 (17–21) | 3–4 | 4,8–5,8 (20–22) | 0 | 11–12 | 5–16% | 11–17% | 8–10 | 0,88 | 10,0‰ | −16,4‰ | 15–18% | 190–215 |
+| Magyarország, 2014 (25 év) | 2 | 33–35 | 99–132 (12–17) | 3–4 | 5,6–5,6 (27) | 1 | 11–12 | 10–27% | 6–7% | 6 | 0,78 | 10,0‰ | −19,2‰ | 16% | 197–207 |
+| Magyarország, 2018 (25 év) | 2 | 33–35 | 125 (14–16) | 9–10 | 4,5–5,4 (16–25) | 0 | 11 | 2–31% | 7–8% | 10–12 | 0,88 | 10,0‰ | −19,3‰ | 15–16% | 197–212 |
+| Magyarország, 2022 (25 év) | 4 | 32–36 | 100–137 (14–26) | 6–9 | 4,4–5,4 (22–25) | 0–1 | 10–14 | 0–17% | 0–14% | 6–10 | 0,15 | 10,0‰ | −19,1‰ | 14–16% | 192–195 |
+| Magyarország, 2026. január (25 év) | 2 | 36 | 103–107 (13–22) | 10 | 4,5–5,1 (18–21) | 0–2 | 10–12 | 4–11% | 0–0% | 8–9 | 0,15 | 10,0‰ | −18,6‰ | 14–16% | 191–218 |
+
+Amit a számok mutatnak:
+
+- **Az Unió bővül, de nem automatikusan:** a mai kezdésből tíz év alatt egy-két, huszonöt év alatt hat-nyolc új tag lép be; a tanácsi szavazások nagyjából tizede-harmada elbukik (vétó vagy hiányzó minősített többség).
+- **A viták többsége nem mérgesedik el:** évente négy-hat új vita nyílik a világban, ezek hatoda-negyede jut gazdasági ellenlépésekig, és huszonöt év alatt legfeljebb három kereskedelmi háború alakul ki.
+- **A szankció és a feloldása látszik a kereskedelemben:** a legkisebb kétoldalú szorzó 0,15 körüli (átfogó szankció alatt álló pár); a világkereskedelem mutatója minden játékban 0,99 és 1,06 között maradt.
+- **A vándorlás korlátos:** egy ország egy évben a népessége legfeljebb 1 százalékát fogadja be, és legfeljebb 2 százalékát veszíti el.
+- **A mentés mérete nem nő korlátlanul:** a nemzetközi állapot ötven év után is 230 kB alatt marad.
+
+Amit a futások megmutattak, és amit ezután javítottam:
+
+- **Egymásra ható játszmák.** A kétoldalú viszonyok kiindulópontja egy programon belüli gyorsítótárból jött, ezért ugyanabban a programban egymás után futtatott játszmák közül a korábbi befolyásolta a későbbit, és a mentésből új programindítás után folytatott játék máshová jutott, mint a megszakítás nélküli. A hiba a nemzetközi motor előtt is megvolt. A kiinduló érték most a mentés része, a gyorsítótárak játszmánként külön élnek; teszt őrzi (két egyidejű játszma, valamint mentés és folytatás külön programban).
+- **Tizenkettőnél több nyitott vita** egy hónapon belüli két megnyitás után, és **a befogadási korlátot meghaladó visszatérés** egy válság lezárulta után (13,5 ezrelék egy évben): mindkettőt a havi ellenőrzés találta meg; a korlát most minden megnyitásnál érvényes, a hazatérők üteme is korlátos.
+- **Elmaradó bővítés a történelmi kezdőpontokon.** Az első sorozatban az 1990-es kezdésből az Unió huszonöt év után is tizenkét tagú maradt: a később csatlakozó országoknak nem volt folyamatuk, és új kérelemhez közös szervezeti tagság kellett volna. A folyamat most a dokumentált belépési napból visszaszámolt, bizonytalanként jelölt állapotból indul, és a gazdaságilag az Unióra utalt európai állam is kér felvételt.
+- **A játszott ország elhúzódó vitájáról a külügyminiszter döntött** akkor is, ha a játékos volt a kormányfő; a második kör most a kormányfőhöz kerül.
+
+Ami gyenge maradt:
+
+- **A bővítés a valóságosnál gyorsabb.** A 2002-es kezdésből 2027-re 32–34 tagállam lett (a valóságban 27): a tagjelöltek felkészültségét a motor bizalmi és stabilitási mutatói adják, ezek a legtöbb jelöltnél hasonlók és magasak, a tagállamok fenntartásai pedig ritkán tartanak ki egy évtizedig. A belépések sorrendje és éve ezért nem egyezik a valóságossal (a 2004-es bővítés a próbákban 2006–2007-re esett).
+- **A világgazdasági visszaesés gyakorisága játékról játékra nagyon eltér** (a hónapok 0–31 százaléka). A küszöb a világ növekedésének szokásos sávjához igazodik; az értéket valós adatsorral nem vetettem össze.
+- **A hírcímek változatossága a leghosszabb játékokban csökkent** (az Egyesült Államok ötvenéves játékaiban 77 százalék az eltérő cím, korábban 87): a rendszeresen ismétlődő nemzetközi események (szankciók meghosszabbítása, rendes csúcsok) címe hasonló.
+- **A kiinduló tények** keresési találatok kivonataiból származnak, az elsődleges oldalakat a gyűjtés nem nyitotta meg; a bizonytalan tételek jelölve vannak (lásd NEMZETKOZI_KAPCSOLATOK.md).
+
+### Böngészős ellenőrzés: nemzetközi felület
+
+1440 × 900-as nézetben, szoftveres megjelenítéssel, oldalhiba és vízszintes túlcsordulás nélkül: a mai magyar játék négy év után (a Diplomácia oldal mind a tizenegy füle, Oroszország, Ukrajna és Szerbia országlapja, a világhelyzet oldal), valamint a 2002-es kezdőpont egy év után (ugyanezek a fülek; Magyarország és Lengyelország országlapján „tárgyal, bizonytalan adat” jelöléssel). A képernyőképeken ellenőriztem, hogy a játékban keletkezett tételek mellett ott a „szimuláció”, a kezdőnapi tények mellett a „dokumentált” vagy a „bizonytalan adat” jelölés. Nem próbáltam ki böngészőben: a játékos szankciós parancsát és a tanácsi szavazás döntési helyzetét kormányfőként (ezeket az automatikus tesztek fedik le), a mobilnézetet az új füleken.
 
 ## Kimenetelek szórása
 
