@@ -90,6 +90,8 @@ export interface Country {
   lever: Record<string, number>;
   /** pártkötődés: a pártok szerkezeti tábora (arány, összegük 1); a támogatottság e felé húz vissza, a tartós eltérés lassan beépül. Régi mentésben hiányzik: az első hónapban a pillanatnyi támogatottságból indul. */
   base?: Record<string, number>;
+  /** a vezető kormánypárt támogatottságának változása okonként a legutóbbi választás (vagy kormányváltás) óta: [teljesítmény, kopás, megítélés, vonzerő, tábor, egyedi ügyek, kezdő támogatottság, kormánysorszám] */
+  acc?: number[];
   policyStance: { fiscal: number; reform: number };
   /** országmodul: a felsőház összetétele pártonként (est: a kezdő összetétel becslés), osztályonkénti bontás a lépcsőzetes megújuláshoz, a következő saját naptárú választás napja */
   upper?: { seats: Record<string, number>; classes?: Record<string, number>[]; next?: number; est?: boolean; /** a játék kezdete óta megújult osztályok száma */ renewed?: number };
@@ -354,3 +356,5 @@ export interface Intl {
 export interface World { intl?: Intl }
 /** Az Ideo kiegészítése: a kormányra lépéskori elkötelezettség [demokratikus, jogállami] és a kormány addigi ideje hónapban (a kezdőnapon már kormányzó pártnál); a hatalom kísértése ehhez képest számít. */
 export interface Ideo { pe?: [number, number, number]; /** a legutóbbi vereség utáni irányváltás: 1 radikalizálódás, −1 mérséklődés; győzelem törli. Ha újabb vereség követi, a másik irány felé billenti a vitát. */ lr?: number; /** 1, ha a mostani ellenzéki időszak a szimulációban kezdődött (a párt kormányról került ellenzékbe) */ sp?: number }
+/** Az ElectRec kiegészítése: mi mozgatta a vezető kormánypárt támogatottságát az előző választás óta (a külföldi választói modell tagjai szerint, nagyság szerint rendezve). */
+export interface ElectRec { why?: string[] }

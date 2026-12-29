@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { newGame } from '../src/game/newgame.ts'; import { tick } from '../src/game/tick.ts'; import { stateHash } from '../src/core/hash.ts';
-import { ROW, VDEM, VPARTY } from '../src/world/data.ts';
+import { ROW, VDEM, VPARTY } from '../src/world/data.ts'; import { electionWhy } from '../src/world/diplomacy.ts';
 import { classify, D, DIMS, FORMS, I, INDS, isDem, label, ND, NI, REGIMES, scores } from '../src/polity/dims.ts';
 import { ensurePolity, validIdeo, validPolity, vdemAt } from '../src/polity/seed.ts';
 import { annul, blame, govOf, noContest, openUp, regimeCounts, tilt, wear } from '../src/polity/regime.ts'; import { rngOf } from '../src/game/context.ts';
@@ -226,6 +226,24 @@ test('tizenkét év játékos nélkül: érvényes állapot, nincs tömeges átr
   assert.ok(r.changes.length >= 3, 'tizenkét év alatt van rendszerváltás a világban'); assert.equal(r.focus.regime.length, 13);
   assert.ok(Math.abs(w.nation.democracy - scores(w.countries.HUN.pol!.i).dem) < 1e-9, 'a játszott ország demokráciamutatója az intézményi mutatókból számolódik');
   for (const p of w.nation.parties) if (p.ideo) for (const e of p.ideo.log) { assert.ok(e.t.length > 3); if (e.k === 'drift' || e.k === 'defeat') assert.ok((e.why ?? []).length > 0, `${p.short}: ${e.t}`); }
+});
+
+test('külföldi választás: a vezető kormánypárt támogatottságának változása okokra bontható, és az okok összege a tényleges változást adja', () => {
+  // a bontás számtana: a tagok pontértékének összege a kezdő és a záró támogatottság különbsége
+  const lead = { short: 'A', support: 0.4 * Math.exp(0.1 - 0.3 + 0.05 + 0.02) }, c = { acc: [0.1, -0.3, 0, 0, 0.05, 0.02, 0.4, 3], govNo: 3, govSince: 0, satisfaction: 44 } as unknown as Country;
+  const why = electionWhy(c, lead as never, 365 * 6)!; assert.match(why[0], /40,0% → 35,1%/);
+  const sum = why.slice(1).reduce((x, t) => x + Number(/([+−])(\d+,\d) pont$/.exec(t)!.slice(1).join('').replace('−', '-').replace(',', '.')), 0);
+  assert.ok(Math.abs(sum - 100 * (lead.support - 0.4)) < 0.25, `a tagok összege ${sum.toFixed(2)}, a változás ${(100 * (lead.support - 0.4)).toFixed(2)} pont`);
+  assert.equal(electionWhy({ ...c, govNo: 4 } as Country, lead as never, 1), undefined, 'kormányváltás után a korábbi kormány bontása nem öröklődik');
+  // tizenkét év alatt a világ választásainak túlnyomó többségéhez tartozik bontás (kivétel: a játék első hónapjának választása és a félidős választás)
+  const w = run12().w; let n = 0, m = 0;
+  for (const [id, l] of Object.entries(w.archive ?? {})) { if (id === w.focus) continue; assert.equal(l[0].why, undefined);
+    for (const r of l.slice(1)) if (r.kind === 'lower' && r.sim && r.note !== 'félidős választás') { n++; if (r.why) { m++; assert.ok(r.why.length >= 2 && r.why.every((t) => t.length > 8), `${id}: ${r.why.join(' | ')}`); } } }
+  assert.ok(n > 300 && m >= 0.97 * n, `külföldi választás: ${n}, okbontással: ${m}`);
+  // a kezdő sor a kezdőnapi összetételt mutatja, nem az első szimulált választásét
+  const w0 = newGame({ seed: 'arch', mode: 'observer', country: 'HUN', scenario: 'hu-2026-12' }), before = Object.fromEntries(Object.values(w0.countries).map((x) => [x.id, x.parties.filter((q) => q.seats > 0).length]));
+  for (let i = 0; i < 400; i++) tick(w0);
+  for (const [id, l] of Object.entries(w0.archive ?? {})) if (id !== w0.focus && before[id] !== undefined) { assert.equal(l[0].sim, false, id); assert.equal(l[0].seats!.length, before[id], `${id}: a kezdő sor a kezdőnapi összetétel`); }
 });
 
 test('a felület nézetrétege: a dokumentált múlt és a szimuláció külön idősor, a számlálások egyeznek az állapottal', () => {

@@ -5,7 +5,6 @@ import type { Country, CountryId, World } from './types.ts';
 import { addMonths, headDay, nextRegular, nextUpper, snapDay } from '../institutions/rules.ts';
 import { ymd } from '../core/calendar.ts';
 import { record, renewUpper, seatRows, startRow, upperBalance, upperRows } from './archive.ts';
-import { MODULE_IDS } from '../institutions/modules/index.ts';
 import { COUNTRIES, ROW, fluidity, type CountryRow } from './data.ts';
 import { distKm } from './build.ts';
 import { stepDemography, stepEconomy, autoFiscal, type Environment } from '../economy/model.ts';
@@ -102,6 +101,25 @@ function debtCrisis(w: World, c: Country, r: Rng, p: number): boolean {
   e.debt *= 0.55; e.costOfDebt *= 0.7; e.interest = e.costOfDebt * e.debt; addShock(w, 'confidence', -0.16, 10, c.id); addShock(w, 'demand', -0.012, 9, c.id); c.lever.tol = Math.max(0.5, e.debt); return true;
 }
 /** Külföldi választások, kormányváltások, zavargások. */
+/** az éppen zajló választás okbontása (az elektori úton választó országok ága innen veszi át) */
+let pendingWhy: string[] | undefined;
+/** a kormány vezető pártja: a legtöbb mandátumú kormánypárt */
+const leadOf = (c: Country): Country['parties'][number] | undefined => { let l: Country['parties'][number] | undefined; for (const p of c.parties) if (p.inGov && (!l || p.seats > l.seats)) l = p; return l; };
+/**
+ * Mi mozgatta a vezető kormánypárt támogatottságát az előző választás óta? A havi modell tagjainak összege (c.acc) nagyság szerint, szövegesen; a választási archívum sora ezt őrzi meg.
+ * A „megítélés” a kormány megítélésének lassan változó összetevője (a vezető személye, ügyek, az ellenzék állapota), az „egyedi ügyek” a havi véletlen ingadozás: ezeket a modell nem bontja tovább.
+ */
+export function electionWhy(c: Country, lead: Country['parties'][number] | undefined, day: number): string[] | undefined {
+  const A = c.acc; if (!A || !lead || A[7] !== c.govNo) return undefined;
+  // a logaritmikus változás tagjait a kezdő és a záró érték logaritmikus közepe váltja százalékpontra: így a tagok összege a tényleges változást adja
+  const a = Math.max(0.004, A[6]), b = Math.max(0.004, lead.support), lm = Math.abs(b - a) < 1e-9 ? a : (b - a) / dlog(b / a), pts = (x: number): number => 100 * lm * x;
+  const fmt = (x: number): string => `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(1).replace('.', ',')} pont`, yrs = Math.max(0, (day - c.govSince) / 365.25);
+  const L: [number, string][] = [[A[0], `a kormány teljesítményének megítélése (elégedettség: ${Math.round(c.satisfaction)}/100)`], [A[1], `a kormányzás kopása${yrs >= 1 ? ` (${Math.round(yrs)} éve hivatalban)` : ''}`], [A[2], 'a kormány megítélésének hullámzása'],
+    [A[3], 'a pártok irányvonalának vonzereje a közhangulatban'], [A[4], A[4] >= 0 ? 'a törzsszavazók visszatérése' : 'visszarendeződés a párt megszokott szintjére'], [A[5], 'egyedi ügyek, hírek (a modell véletlen tagja)']];
+  const out = L.filter(([x]) => Math.abs(pts(x)) >= 0.5).sort((x, y) => Math.abs(y[0]) - Math.abs(x[0])).slice(0, 4).map(([x, t]) => `${t}: ${fmt(pts(x))}`);
+  const pc = (x: number): string => (100 * x).toFixed(1).replace('.', ',');
+  return [`${lead.short} támogatottsága a választás előtt: ${pc(a)}% → ${pc(b)}%`, ...(out.length ? out : ['érdemi elmozdulás nem volt'])];
+}
 /** A külföldi választói modell állandói (havi lépés): a tábor visszahúzó ereje, a kormányzás kopása, az átrendeződés sebessége. */
 export const WEAR = 0.009;
 /** A pártkötődés ereje az ország pártrendszerének dokumentált mozgékonyságából (0 = rögzült, 1 = képlékeny): visszahúzó erő, havi véletlen ingadozás, az átrendeződés sebessége, a kezdő tábor becslése. */
@@ -125,8 +143,13 @@ function foreignPolitics(w: World, r: Rng): void {
     // ha a tábor elfogy (rossz teljesítmény, válság, szakadás, új versenytárs).
     // A közhangulatból a kormányzás idejével járó fáradás (lásd az elégedettség képletét) itt nem számít még egyszer: azt a kopás (wear) képviseli.
     let s = 0, sb = 0; const B = (c.base ??= seedBase(c)), PS = partySystem(c.id), strain0 = (c.satisfaction + 9 * clamp((w.day - c.govSince) / 2200, 0, 1) - 50) / 50, strain = strain0 < 0 ? strain0 * blame(c) : strain0;
-    for (const p of c.parties) { const b = (B[p.id] ??= p.support);
-      p.support = Math.max(0.004, p.support * dexp((p.inGov ? 0.055 * strain - WEAR * wear(c) + 0.012 * md : -0.022 * strain) + lightAppeal(c, p) + PS.pull * dlog(Math.max(0.004, b) / Math.max(0.004, p.support)) + r.n(0, PS.noise))); s += p.support; }
+    // a vezető kormánypárt mozgását okonként is vezetjük: a következő választás eredménye így visszakövethető (lásd electionWhy)
+    // (minden tag a pártok támogatottsággal súlyozott átlagához viszonyítva számít: ami minden pártot egyformán ér, az az arányokat nem változtatja)
+    const lead = leadOf(c), s0 = lead?.support ?? 0, T: number[][] = [], mean = [0, 0, 0, 0, 0, 0]; if (c.acc && c.acc[7] !== c.govNo) delete c.acc;
+    for (const p of c.parties) { const b = (B[p.id] ??= p.support), t = [p.inGov ? 0.055 * strain : -0.022 * strain, p.inGov ? -WEAR * wear(c) : 0, p.inGov ? 0.012 * md : 0, lightAppeal(c, p), PS.pull * dlog(Math.max(0.004, b) / Math.max(0.004, p.support)), r.n(0, PS.noise)];
+      T.push(t); for (let k = 0; k < 6; k++) mean[k] += p.support * t[k];
+      p.support = Math.max(0.004, p.support * dexp(t[0] + t[1] + t[2] + t[3] + t[4] + t[5])); s += p.support; }
+    if (lead) { const A = (c.acc ??= [0, 0, 0, 0, 0, 0, s0, c.govNo]), t = T[c.parties.indexOf(lead)]; for (let k = 0; k < 6; k++) A[k] += t[k] - mean[k]; }
     for (const p of c.parties) { p.support /= s; B[p.id] += PS.realign * (p.support - B[p.id]); sb += B[p.id]; } for (const p of c.parties) B[p.id] /= sb;
     if (Object.keys(B).length > c.parties.length) for (const k of Object.keys(B)) if (!c.parties.some((p) => p.id === k)) delete B[k];
     if (c.inst.electoral.kind !== 'none' && c.inst.lower.elected && w.day >= c.nextElection) elect(w, c, r, wt);
@@ -142,6 +165,7 @@ function elect(w: World, c: Country, r: Rng, wt: number): void {
   if (c.inst.system === 'oneparty') { c.lastElection = w.day; c.nextElection = w.day + Math.round(c.inst.lower.termMonths * 30.44); if (!opening(c)) return; openOneParty(w, c, r); return; }
   // diktatúrában a választás nem valódi verseny: a hatalom nem ezen dől el
   if (noContest(c)) { c.lastElection = w.day; c.nextElection = c.inst.rules ? nextRegular(c, w.day) : w.day + Math.round(c.inst.lower.termMonths * 30.44); return; }
+  const whyEl = (pendingWhy = electionWhy(c, leadOf(c), w.day));
   const before: Record<string, number> = Object.fromEntries(c.parties.map((p) => [p.id, p.support])), seats0: Record<string, number> = Object.fromEntries(c.parties.map((p) => [p.id, p.seats])), wasGov = c.parties.filter((p) => p.inGov).map((p) => p.id), outGov = govOf(w, c), tl = tilt(c);
   const e = c.inst.electoral, seats = c.inst.lower.seats, k = seatPower(e.kind), was = c.parties.filter((p) => p.inGov).sort((a, b) => b.seats - a.seats)[0]?.id;
   // tartós vereség után új erő léphet be az utolsó helyett
@@ -156,7 +180,7 @@ function elect(w: World, c: Country, r: Rng, wt: number): void {
   if (change && annul(w, c, outGov)) { for (const p of c.parties) { p.seats = seats0[p.id] ?? 0; p.inGov = wasGov.includes(p.id); } return; }
   if (change) { c.lever.mood = 0; c.govSince = w.day; c.govNo++; delete c.leaderQ; delete c.leaderActing; delete c.leaderDoubt; c.leader = makeName(r, poolOf(c.id, ROW.get(c.id)?.sub), r.bool(0.3) ? 1 : 0); c.policyStance = { fiscal: clamp(c.policyStance.fiscal * 0.2 + r.n(0, 0.6), -1, 1), reform: clamp(c.policyStance.reform * 0.2 + r.n(0, 0.6), -1, 1) }; c.satisfaction = clamp(c.satisfaction + 7, 5, 90); const kk = relKey(w.focus, c.id); w.rel[kk] = clamp((w.rel[kk] ?? 0) * 0.5 + r.n(0, 12), -100, 100); }
   const up = R ? upperAfterLower(c, shares) : '';
-  record(w, c.id, { day: w.day, kind: 'lower', sim: true, seats: seatRows(c), gov: c.parties.filter((p) => p.inGov).map((p) => p.short).join(' – '), leader: c.leader });
+  record(w, c.id, { day: w.day, kind: 'lower', sim: true, seats: seatRows(c), gov: c.parties.filter((p) => p.inGov).map((p) => p.short).join(' – '), leader: c.leader, ...(whyEl ? { why: whyEl } : {}) }); delete c.acc;
   if (wt > 0.3 || R) news(w, { topic: 'world', w: R ? Math.max(wt, 0.36) : wt, title: say(w.nation, r, change ? [`Kormányváltás ${inCountry(NM(c.id))}`, `Új többség ${inCountry(NM(c.id))}: ${o[0].short} az élen`] : [`Hivatalban maradhat a kormány ${inCountry(NM(c.id))}`, `Megerősítették a vezetést ${inCountry(NM(c.id))}`]), body: `${R ? o[0].short : o[0].name} a legerősebb párt ${o[0].seats} képviselői hellyel a ${seats} közül. Az ország gazdasága ${pct(c.eco.growth)}-kal ${c.eco.growth >= 0 ? 'nő' : 'változik'}, az infláció ${pct(c.eco.infl)}.${change && c.leader ? ` Az új kormányfő (kitalált szereplő) ${c.leader}.` : ''}${up}`, country: c.id, tone: 0 });
   if (change && R) spill(w, c, r);
   afterElection(w, c, r, { change, stolen: !change && tl > 1.12 && !!fairTop && !wasGov.includes(fairTop), before, wasGov });
@@ -189,7 +213,7 @@ function electCollege(w: World, c: Country, r: Rng, wt: number, o: Country['part
   win.inGov = true; c.headParty = win.id; c.headTerms = same ? (c.headTerms ?? 1) + 1 : 1; c.headUntil = addMonths(old, c.inst.head.termMonths);
   if (!same) { c.govSince = old; c.govNo++; delete c.leaderQ; delete c.leaderActing; delete c.leaderDoubt; delete c.headQ; delete c.headActing; delete c.headDoubt; c.leader = makeName(r, poolOf(c.id, ROW.get(c.id)?.sub), r.bool(0.3) ? 1 : 0); c.head = c.leader; if (win.id !== inc.id) { c.policyStance = { fiscal: clamp(c.policyStance.fiscal * 0.2 + r.n(0, 0.6), -1, 1), reform: clamp(c.policyStance.reform * 0.2 + r.n(0, 0.6), -1, 1) }; c.satisfaction = clamp(c.satisfaction + 7, 5, 90); const kk = relKey(w.focus, c.id); w.rel[kk] = clamp((w.rel[kk] ?? 0) * 0.5 + r.n(0, 12), -100, 100); spill(w, c, r); } }
   const up = upperAfterLower(c, shares), t = ymd(old);
-  record(w, c.id, { day: w.day, kind: 'lower', sim: true, seats: seatRows(c), gov: win.short, leader: c.leader });
+  record(w, c.id, { day: w.day, kind: 'lower', sim: true, seats: seatRows(c), gov: win.short, leader: c.leader, ...(pendingWhy ? { why: pendingWhy } : {}) }); delete c.acc;
   record(w, c.id, { day: w.day, kind: 'head', sim: true, shares: cand.slice(0, 4).map((x) => [x.p.short, x.v / sum]), leader: c.leader, note: `${win.short} jelöltje; hivatalba lép: ${t.y}. ${t.m}. ${t.d}.` });
   news(w, { topic: 'world', w: Math.max(wt, 0.5), title: same ? `Újraválasztották az elnököt ${inCountry(NM(c.id))}` : `Elnökválasztás ${inCountry(NM(c.id))}: ${win.short} jelöltje nyert`, body: `${same ? 'A hivatalban lévő elnök' : `${c.leader} (kitalált szereplő)`} ${t.y} januárjában kezdi meg a megbízatását. A képviselőházban ${o[0].short} a legerősebb ${o[0].seats} hellyel a ${seats} közül.${same && c.leaderQ ? ' (Szimulált esemény.)' : ''}${up}`, country: c.id, tone: 0 });
 }
@@ -228,7 +252,8 @@ function spill(w: World, c: Country, r: Rng): void {
 export function stepElections(w: World): void {
   let r: Rng | null = null;
   // az archívum kezdő sorai: az első napon, amíg a kezdő összetétel még érintetlen
-  for (const id of MODULE_IDS) if (w.countries[id] && !w.archive?.[id]) (w.archive ??= {})[id] = [startRow(w.countries[id], w.start)];
+  // (minden országnak: a később, az első választáskor készülő kezdő sor már a választás utáni összetételt mutatná)
+  for (const id in w.countries) if (!w.archive?.[id]) (w.archive ??= {})[id] = [startRow(w.countries[id], w.start)];
   for (const c of Object.values(w.countries)) {
     const R = c.inst.rules; if (!R || c.id === w.focus) continue;
     const head = R.head.by !== 'hereditary' && R.head.by !== 'college' && c.headUntil != null && w.day === headDay(R, c.headUntil), lower = w.day === c.nextElection && c.inst.lower.elected, upper = c.upper?.next === w.day;
