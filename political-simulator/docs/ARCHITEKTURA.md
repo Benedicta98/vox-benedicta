@@ -32,7 +32,7 @@ world ── institutions ── politics ── gov ── economy ── socie
 | Szereplők döntéshozatala | `src/actors`, `src/politics/parties.ts`, `campaign.ts`, `formation.ts`, `src/gov/agenda.ts` |
 | Eseménygenerátor | `src/events` |
 | Diplomácia | `src/world/diplomacy.ts` |
-| Pártprofilok, ideológiai változás, államrendszerek | `src/polity/dims.ts` (dimenziók, mutatók, rezsimbesorolás), `seed.ts` (kiinduló értékek a V-Dem- és a V-Party-kivonatból, becslések jelölve), `regime.ts` (intézményi dinamika, fordulópontok, a többi ország pártjai), `ideology.ts` (a játszott ország pártjai, áramlatok, politikusok; a profil hatása a döntésekre), `view.ts` (a felület adatai, csak olvas), `src/ui/s-ideo.ts` (képernyő); leírás: [POLITIKAI_RENDSZER.md](POLITIKAI_RENDSZER.md) |
+| Pártprofilok, ideológiai változás, államrendszerek | `src/polity/dims.ts` (dimenziók, mutatók, rezsimbesorolás), `seed.ts` (kiinduló értékek a V-Dem- és a V-Party-kivonatból, becslések jelölve), `regime.ts` (intézményi dinamika, fordulópontok, a többi ország pártjai), `elite.ts` (a többi ország szereplői: pártelnökök, vezető politikusok, áramlatok, elnökválasztás, szakadás, a kormányfő személye), `ideology.ts` (a játszott ország pártjai, áramlatok, politikusok; a profil hatása a döntésekre), `view.ts` (a felület adatai, csak olvas), `src/ui/s-ideo.ts` (képernyő); leírás: [POLITIKAI_RENDSZER.md](POLITIKAI_RENDSZER.md) |
 | Kapcsolati háló | `src/net/graph.ts` (csomópontok, élek, eredetjelölés, elrendezés, feliratozás; tiszta függvények, az állapotot csak olvassák), `src/ui/s-net.ts` (képernyő) |
 | Valós idejű megjelenítő | `src/render` |
 | Procedurális környezetek | `src/scenes` |
