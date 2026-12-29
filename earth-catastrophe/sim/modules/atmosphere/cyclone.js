@@ -245,9 +245,19 @@ function impacts(sim, ev) {
       if (list) for (const c of list) {
         const ct = world.cities[c];
         if (!ct.coastal) continue;
+        // a city gets the water of its own shore, not of the middle of its grid cell
+        const rc = haversineKm(d.lat, d.lon, ct.lat, ct.lon);
+        const sideC = 0.68 + 0.32 * h * dsin((bearingDeg(d.lat, d.lon, ct.lat, ct.lon) - d.head) * DEG2RAD);
+        const vc = d.V * dpow(d.rmw / Math.max(d.rmw, rc - 25), 0.8);
+        const here = 0.00115 * vc * vc * sh * sideC;
+        if (here < 0.5) continue;
+        if (here > d.maxSurge) d.maxSurge = here;
         const low = clamp(1.35 - ct.elev / 14, 0.04, 1);   // share of the city on the low shore
-        const defended = water < 3.5 * res ? 0.25 : 1;     // sea walls of rich cities hold moderate surges
-        sim.impact.city(ev, 'surge', c, water, exposed('surge', 0.08 * low * (1.35 - 0.8 * res) * defended, 0.4));
+        const held = here < 3 * res;                       // sea walls of rich cities hold moderate surges
+        // a city lying barely above the sea floods widely once the water is over its defences
+        const flat = clamp(1 - ct.elev / 9, 0, 1);
+        const basin = held ? 0 : 0.9 * flat * Math.sqrt(flat);
+        sim.impact.city(ev, 'surge', c, here, exposed('surge', 0.08 * low * (1.35 - 0.8 * res) * (held ? 0.25 : 1) + basin, 0.4));
       }
     });
     if (any) sim.emit('cyclone:surge', { eventId: ev.id });
@@ -420,8 +430,10 @@ export default {
     const i = sim.world.grid.index(lat, lon);
     // a storm called up at full strength is one of the well-ventilated ones
     const eff = clamp((V + 2) / Math.max(30, potential(sim.fields.temp[i])), 0.55, 1.05);
+    let size = rng.range(0.95, 1.2);
+    if (typeof params.sizeFactor === 'number') size = clamp(params.sizeFactor, 0.6, 2);
     return create(sim, st, {
-      lat, lon, V, eff, size: rng.range(0.95, 1.2), head, speed: rng.range(5.2, 6.2), cause: opts.cause,
+      lat, lon, V, eff, size, head, speed: rng.range(5.2, 6.2), cause: opts.cause,
       name: opts.name || params.name || '', params, rng,
     });
   },

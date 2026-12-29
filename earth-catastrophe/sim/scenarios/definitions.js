@@ -260,7 +260,7 @@ export const SCENARIOS = [
     config: { mode: 'observer', naturalHazards: false, aiGovernments: false },
     focus: { lat: 5, lon: 92, altitudeKm: 7000 },
     steps: [
-      { day: 1 + 1 / 24, spawn: 'earthquake', lat: 3.316, lon: 95.854, params: { magnitude: 9.1, depthKm: 30, faultType: 'thrust' } },
+      { day: 1 + 1 / 24, spawn: 'earthquake', lat: 3.316, lon: 95.854, params: { magnitude: 9.1, depthKm: 30, faultType: 'thrust', ruptureKm: 1300, strikeDeg: 338, ruptureShare: 0.95 } },
     ],
     facts: [
       f('Időpont', 'Time', '2004. december 26., 00:58 UTC', '26 December 2004, 00:58 UTC'),
@@ -307,7 +307,7 @@ export const SCENARIOS = [
     config: { mode: 'observer', naturalHazards: false, aiGovernments: true },
     focus: { lat: 38.3, lon: 141.5, altitudeKm: 2400 },
     steps: [
-      { day: 1 + 6 / 24, spawn: 'earthquake', lat: 38.297, lon: 142.373, params: { magnitude: 9.1, depthKm: 29, faultType: 'thrust' } },
+      { day: 1 + 6 / 24, spawn: 'earthquake', lat: 38.297, lon: 142.373, params: { magnitude: 9.1, depthKm: 29, faultType: 'thrust', ruptureKm: 450, strikeDeg: 200, ruptureShare: 0.55 } },
     ],
     facts: [
       f('Időpont', 'Time', '2011. március 11., 05:46 UTC', '11 March 2011, 05:46 UTC'),
@@ -403,7 +403,7 @@ export const SCENARIOS = [
     config: { mode: 'observer', naturalHazards: false, aiGovernments: true },
     focus: { lat: 15.13, lon: 120.35, altitudeKm: 2200 },
     steps: [
-      { day: 7.25, spawn: 'volcanic_eruption', lat: 15.13, lon: 120.35, params: { vei: 6, durationDays: 9 } },
+      { day: 1, spawn: 'volcanic_eruption', lat: 15.13, lon: 120.35, params: { vei: 6, durationDays: 9, unrestDays: 5.25 } },
     ],
     facts: [
       f('Csúcskitörés', 'Climactic eruption', '1991. június 15.', '15 June 1991'),
@@ -491,7 +491,7 @@ export const SCENARIOS = [
     config: { mode: 'observer', naturalHazards: false, aiGovernments: true },
     focus: { lat: 28, lon: -89.5, altitudeKm: 2600 },
     steps: [
-      { day: 1.5, spawn: 'tropical_cyclone', lat: 26.3, lon: -88.6, params: { category: 5, headingDeg: 352 } },
+      { day: 1.5, spawn: 'tropical_cyclone', lat: 26.3, lon: -89.05, params: { category: 5, headingDeg: 352, sizeFactor: 1.6 } },
     ],
     facts: [
       f('Partot érés', 'Landfall', '2005. augusztus 29., Louisiana (3-as kategória)', '29 August 2005, Louisiana (category 3)'),
@@ -725,7 +725,7 @@ export const SCENARIOS = [
     config: { mode: 'observer', naturalHazards: true, hazardRate: 0.5, aiGovernments: true },
     focus: { lat: -8.25, lon: 118, altitudeKm: 4200 },
     steps: [
-      { day: 9, spawn: 'volcanic_eruption', lat: -8.25, lon: 118.0, params: { vei: 7, durationDays: 12 } },
+      { day: 4, spawn: 'volcanic_eruption', lat: -8.25, lon: 118.0, params: { vei: 7, durationDays: 12, unrestDays: 5 } },
     ],
     facts: [
       f('Csúcskitörés', 'Climactic eruption', '1815. április 10–11.', '10–11 April 1815'),
@@ -837,7 +837,7 @@ export const SCENARIOS = [
     config: { mode: 'observer', naturalHazards: true, hazardRate: 0.5, aiGovernments: true },
     focus: { lat: 2.6, lon: 98.8, altitudeKm: 6500 },
     steps: [
-      { day: 6, spawn: 'volcanic_eruption', lat: 2.59, lon: 98.83, params: { vei: 8, durationDays: 14 } },
+      { day: 2, spawn: 'volcanic_eruption', lat: 2.59, lon: 98.83, params: { vei: 8, durationDays: 14, unrestDays: 4 } },
     ],
     facts: [
       f('Időpont', 'Date', 'kb. 74 000 évvel ezelőtt', 'about 74,000 years ago'),

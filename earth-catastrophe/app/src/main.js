@@ -94,7 +94,7 @@ async function boot() {
   });
   game.on('lang', ({ lang: l }) => { try { localStorage.setItem('ec.lang', l); } catch { /* ignore */ } });
   game.newGame({
-    seed: opts.seed !== undefined ? opts.seed : 2030,
+    seed: opts.seed !== undefined ? opts.seed : opts.scenario ? undefined : 2030,
     scenarioId: opts.scenario || null,
     variantId: opts.variant || null,
     config: opts.mode ? { mode: opts.mode } : {},

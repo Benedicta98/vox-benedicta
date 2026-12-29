@@ -82,15 +82,16 @@ export class Game extends Emitter {
    * Starts a new game.
    * @param {object} o { seed, startDate, config, scenarioId, variantId }
    *   scenarioId picks a definition from sim/scenarios; variantId one of its alternative-history variants.
+   *   A scenario brings its own seed and start date; values given here override them.
    */
-  newGame({ seed = 1, startDate, config = {}, scenarioId = null, variantId = null } = {}) {
+  newGame({ seed, startDate, config = {}, scenarioId = null, variantId = null } = {}) {
     let sim;
     this.scenario = scenarioId ? this.scenarios.find((s) => s.id === scenarioId) || null : null;
     this.variantId = this.scenario ? variantId : null;
     if (this.scenario && this._applyScenario) {
       sim = this._applyScenario(this.scenario, { world: this.world, modules: this.modules, seed, startDate, config, variantId: this.variantId });
     } else {
-      sim = createSimulation({ world: this.world, modules: this.modules, seed, startDate, config });
+      sim = createSimulation({ world: this.world, modules: this.modules, seed: seed ?? 1, startDate, config });
     }
     this._install(new Timeline({ sim }), 'new');
     this.paused = true;

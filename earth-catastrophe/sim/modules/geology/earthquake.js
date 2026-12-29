@@ -203,11 +203,14 @@ function spawnQuake(sim, st, params, opts) {
   const cause = opts.cause || null;
   const fromImpact = !!cause && cause.type === 'meteor_impact';
   const D = defaults(sim, S, rng, params, lat, lon);
+  if (typeof params.strikeDeg === 'number') D.strike = params.strikeDeg;
   const model = mmiModel(magnitude);
   const top = topDepthKm(magnitude, depthKm);
-  const lenKm = fromImpact ? 1 : Math.min(1300, ruptureLengthKm(magnitude));
+  const given = typeof params.ruptureKm === 'number';
+  const lenKm = fromImpact ? 1 : given ? clamp(params.ruptureKm, 5, 1600) : Math.min(1300, ruptureLengthKm(magnitude));
   // The rupture runs along the fault from the hypocentre, mostly to one side (directivity).
-  const share = rng.range(0.15, 0.85);
+  let share = rng.range(0.15, 0.85);
+  if (typeof params.ruptureShare === 'number') share = clamp(params.ruptureShare, 0, 1);
   const a = destination(lat, lon, D.strike, lenKm * share), b = destination(lat, lon, D.strike + 180, lenKm * (1 - share));
   const rupture = { lat1: a[0], lon1: a[1], lat2: b[0], lon2: b[1] };
   const maxMmi = Math.max(1, mmiAt(model, top));
@@ -217,6 +220,8 @@ function spawnQuake(sim, st, params, opts) {
   };
   const isAftershock = Number.isInteger(params.aftershockOf);
   if (isAftershock) p.aftershockOf = params.aftershockOf;
+  if (given) p.ruptureKm = Math.round(lenKm);
+  if (typeof params.strikeDeg === 'number') p.strikeDeg = params.strikeDeg;
   const reach = radiusForMmi(model, SHAKE_CUTOFF);
   const surf = Math.sqrt(Math.max(0, reach * reach - top * top));
   const ev = sim.events.create('earthquake', {

@@ -15,7 +15,7 @@ export const VOLCANO_ID = 'geology.volcano';
 const RATE = [0, 0, 5, 2.6, 0.65, 0.085, 0.014, 0.0017, 0.00002]; // eruptions per year
 const RATE_SUM = RATE.reduce((a, b) => a + b, 0);
 const PLUME = [0.5, 2, 5, 10, 17, 25, 33, 41, 46];                // km
-const REACH = [0, 0.5, 1, 3, 7, 14, 28, 55, 120];                 // pyroclastic flows, km
+const REACH = [0, 0.5, 1, 3, 6, 10, 18, 45, 110];                 // pyroclastic flows, km
 const ASH_ZONE = [0, 5, 15, 35, 70, 160, 320, 650, 1300];         // km with serious ash fall
 const COOLING = [0, 0, 0, 0.002, 0.02, 0.09, 0.45, 1.3, 5];       // °C, global mean, at full aerosol load
 const SEVERITY = [0.02, 0.04, 0.08, 0.15, 0.3, 0.48, 0.66, 0.84, 0.97];
@@ -100,7 +100,8 @@ function daily(sim, st) {
 // ---- start of an eruption -----------------------------------------------------------------------
 
 function spawn(sim, st, params, opts) {
-  return start(sim, st, params, opts, 0);
+  // `unrestDays` gives a scripted eruption the warning time real volcanoes usually give.
+  return start(sim, st, params, opts, params.unrestDays > 0 ? Math.round(params.unrestDays * 24) : 0);
 }
 
 function start(sim, st, params, opts, unrestH) {
@@ -198,13 +199,19 @@ function climax(sim, st, ev) {
       const covered = clamp((reach * reach) / ((R + 0.5 * d) * (R + 0.5 * d)), 0, 1) * (d < R ? 0.6 : 1);
       sim.impact.city(ev, 'pyroclastic', city, I, { exposure: covered, lethality: 0.45 });
     });
-    // Rural people: the share of each cell inside the flows; most leave when the mountain wakes.
+    // Rural people: the share of each cell inside the flows. The upper flanks are thinly settled,
+    // and a mountain that has rumbled for days empties its surroundings even without an order —
+    // more completely where the authorities are trusted and organised.
+    const leadH = sim.tick - ev.startTick;
     world.grid.forCellsWithin(ev.lat, ev.lon, Math.max(reach, 80), (cell, d) => {
       if (!(world.cellRuralPop[cell] > 0)) return;
       const own = cell === world.grid.index(ev.lat, ev.lon);
       const area = world.grid.cellAreaKm2(cell);
       const share = own ? Math.min(1, (0.5 * PI * reach * reach) / area) : d < reach ? 0.5 * (1 - d / reach) : 0;
-      if (share > 0) sim.impact.cell(ev, 'pyroclastic', cell, 1, { exposure: share, lethality: (vei >= 6 ? 0.18 : 0.12) * (1.2 - world.resilience[world.layers.country[cell]]) });
+      if (!(share > 0)) return;
+      const k = world.layers.country[cell];
+      const stay = 1 - clamp(leadH / 72, 0, 1) * (0.8 + 0.19 * sim.politics(k).governance);
+      sim.impact.cell(ev, 'pyroclastic', cell, 1, { exposure: share, lethality: (vei >= 6 ? 0.18 : 0.12) * (1.2 - world.resilience[k]) * stay });
     });
   }
 

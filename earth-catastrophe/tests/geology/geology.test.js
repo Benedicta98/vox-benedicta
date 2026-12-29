@@ -127,7 +127,7 @@ test('cascade: M9.1 off Sumatra → tsunami with travel times, regional losses, 
   const eta = (name) => (arrivals.find((a) => a.city !== undefined && sim.world.cities[a.city].name === name) || {}).eta - sim.tick;
   assert.ok(eta('Banda Aceh') <= 2, `Banda Aceh ${eta('Banda Aceh')} h`);
   assert.ok(eta('Colombo') >= 2 && eta('Colombo') <= 4, `Colombo ${eta('Colombo')} h (about 2 h in 2004)`);
-  assert.ok(wave.threats.length > 5 && wave.threats.length <= 40);
+  assert.ok(wave.threats.length >= 4 && wave.threats.length <= 40, `${wave.threats.length} threatened cities`); // sheltered harbours no longer count
   for (let i = 1; i < wave.threats.length; i++) assert.ok(wave.threats[i].eta >= wave.threats[i - 1].eta);
   const before = wave.impact.deaths;
   sim.stepDays(15);

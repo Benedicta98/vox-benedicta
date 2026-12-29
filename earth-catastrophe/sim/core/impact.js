@@ -24,7 +24,7 @@ import { dlog10, dpow, sigmoid } from './dmath.js';
  *  unit      what `intensity` means
  *  dmg(I,r)  building damage ratio 0..1 for intensity I and country resilience r (0 fragile … 1 robust)
  *  inf(I,r)  infrastructure damage ratio 0..1 (networks usually fail earlier than buildings)
- *  L, p      deaths among exposed people = L · dmg^p
+ *  L, p      deaths among exposed people = L · dmg^p (numbers, or functions of the resilience r)
  *  inj       injured per death
  *  warn      [x1, x2, x3] death multipliers at alert level 1, 2, 3 (people sheltering / prepared)
  *  sys       how strongly each infrastructure system is hit by `inf`
@@ -35,7 +35,8 @@ export const HAZARDS = {
     mode: 'peak', unit: 'MMI', felt: 6,
     dmg: (I, r) => sigmoid((I - (7.8 + 2.2 * r)) / 0.7),
     inf: (I, r) => sigmoid((I - (7.2 + 1.8 * r)) / 0.8),
-    L: 0.08, p: 2, inj: 4, warn: [1, 0.9, 0.85],
+    // Robust building stock rarely kills below heavy damage; fragile stock collapses on its occupants.
+    L: (r) => 0.2 - 0.16 * r, p: (r) => 2 + 1.6 * r, inj: 4, warn: [1, 0.9, 0.85],
     sys: { power: 0.9, comms: 0.6, water: 0.9, transport: 0.7, health: 0.7 },
   },
   wind: {
@@ -68,9 +69,10 @@ export const HAZARDS = {
   },
   surge: {
     mode: 'peak', unit: 'm water depth', felt: 0.5,
-    dmg: (I, r) => sigmoid((I - (1.8 + 2.4 * r)) / 0.8),
+    dmg: (I, r) => sigmoid((I - (1.7 + 1.8 * r)) / 0.8),
     inf: (I, r) => sigmoid((I - (1.0 + 1.5 * r)) / 0.6),
-    L: 0.05, p: 1.3, inj: 2, warn: [0.6, 0.3, 0.12],
+    // Where houses are light and shelters few, a surge drowns many of those it reaches.
+    L: (r) => 0.3 - 0.2 * r, p: 1.3, inj: 2, warn: [0.6, 0.35, 0.25],   // those who stay behind are the least able to help themselves
     sys: { power: 0.8, comms: 0.5, water: 1, transport: 0.9, health: 0.6 },
   },
   tsunami: {
@@ -245,7 +247,8 @@ export class ImpactService {
     }
 
     // people
-    let deathFrac = H.L * (dpow(d1, H.p) - dpow(d0, H.p)) * warnMul * lethality;
+    const p = typeof H.p === 'function' ? H.p(r) : H.p, L = typeof H.L === 'function' ? H.L(r) : H.L;
+    let deathFrac = L * (dpow(d1, p) - dpow(d0, p)) * warnMul * lethality;
     if (deathFrac < 0) deathFrac = 0;
     const deaths = Math.min(present, present * deathFrac);
     const injured = Math.min(present - deaths, deaths * H.inj + present * dInc * 0.02);
@@ -305,7 +308,8 @@ export class ImpactService {
     const d1 = H.dmg(intensity, r) * exposure;
     const d0 = prev > 0 ? H.dmg(prev, r) * exposure : 0;
     const dInc = Math.max(0, d1 - d0);
-    let deathFrac = H.L * (dpow(d1, H.p) - dpow(d0, H.p)) * warnMul * lethality;
+    const p = typeof H.p === 'function' ? H.p(r) : H.p, L = typeof H.L === 'function' ? H.L(r) : H.L;
+    let deathFrac = L * (dpow(d1, p) - dpow(d0, p)) * warnMul * lethality;
     if (deathFrac < 0) deathFrac = 0;
     const deaths = present * deathFrac;
     const injured = deaths * H.inj + present * dInc * 0.02;

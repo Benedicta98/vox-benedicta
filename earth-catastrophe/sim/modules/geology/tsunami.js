@@ -64,7 +64,9 @@ function buildStatic(world) {
     };
     look(home);
     if (s < 0) grid.forNeighbors(home, look, true);
-    if (s >= 0) { cities.push(c.id); citySea.push(s); cityOpen.push(openness(s)); }
+    // The grid cannot see a bay; the data pack's `seaOpen` (share of directions with open ocean) can.
+    const bay = typeof c.seaOpen === 'number' ? clamp(0.12 + 2.2 * c.seaOpen, 0.12, 1) : 1;
+    if (s >= 0) { cities.push(c.id); citySea.push(s); cityOpen.push(openness(s) * bay); }
   }
   return {
     sea, slow, shelf, cells, cellSea, cities, citySea, cityOpen,

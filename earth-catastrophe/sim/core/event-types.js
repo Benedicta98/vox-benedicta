@@ -48,6 +48,10 @@ export const EVENT_TYPES = {
       depthKm: num('Fészekmélység', 'Focal depth', 'km', 3, 650, 15),
       faultType: choice('Vetőtípus', 'Fault type', ['thrust', 'normal', 'strike-slip'], 'thrust'),
       aftershockOf: { kind: 'eventId', label: { hu: 'Főrengés', en: 'Mainshock' }, sandbox: false }, // set on aftershocks
+      // Optional rupture geometry for reconstructions; derived from magnitude and the plate boundary if omitted.
+      ruptureKm: { kind: 'number', label: { hu: 'Törés hossza', en: 'Rupture length' }, unit: 'km', min: 5, max: 1600, sandbox: false },
+      strikeDeg: { kind: 'number', label: { hu: 'Törés csapásiránya', en: 'Rupture strike' }, unit: '°', min: 0, max: 360, sandbox: false },
+      ruptureShare: { kind: 'number', label: { hu: 'A törés csapásirányba eső része', en: 'Share of the rupture along strike' }, min: 0, max: 1, sandbox: false },
       submarine: { kind: 'bool', label: { hu: 'Tenger alatti', en: 'Submarine' }, derived: true },   // derived from the location
       maxMmi: { kind: 'number', label: { hu: 'Legnagyobb intenzitás', en: 'Maximum intensity' }, unit: 'MMI', derived: true },
     },
@@ -61,6 +65,7 @@ export const EVENT_TYPES = {
       volcanoId: { kind: 'volcanoId', label: { hu: 'Vulkán', en: 'Volcano' } },                     // nearest known volcano if omitted
       volcanoName: { kind: 'string', label: { hu: 'Vulkán neve', en: 'Volcano name' }, derived: true },
       durationDays: num('Időtartam', 'Duration', 'd', 1, 400, 20),
+      unrestDays: num('Előjelek ideje a kitörés előtt', 'Unrest before the eruption', 'd', 0, 120, 0),
       plumeKm: { kind: 'number', label: { hu: 'Kitörési felhő magassága', en: 'Plume height' }, unit: 'km', derived: true },
     },
   },
@@ -106,6 +111,8 @@ export const EVENT_TYPES = {
       pressureHpa: { kind: 'number', label: { hu: 'Legalacsonyabb légnyomás', en: 'Minimum pressure' }, unit: 'hPa', derived: true },
       radiusKm: { kind: 'number', label: { hu: 'Viharos szél sugara', en: 'Gale radius' }, unit: 'km', derived: true },
       headingDeg: num('Haladási irány', 'Heading', '°', 0, 360, 300),
+      // Optional: size of the wind field relative to a typical storm of that strength (drawn at random if omitted).
+      sizeFactor: { kind: 'number', label: { hu: 'Méret a szokásoshoz képest', en: 'Size relative to typical' }, min: 0.6, max: 2, sandbox: false },
       name: text('Név', 'Name'),
       landfalls: { kind: 'number', label: { hu: 'Partot érések', en: 'Landfalls' }, derived: true },
     },

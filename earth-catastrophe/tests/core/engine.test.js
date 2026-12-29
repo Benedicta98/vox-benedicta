@@ -161,7 +161,7 @@ test('timeline: a fork diverges from its parent and runs can be compared', () =>
   assert.equal(cmp[0].branches.length, 2);
   const [a, b] = cmp[0].branches;
   assert.equal(a.final, 0);
-  assert.ok(b.final > 1000, `fork deaths ${b.final}`);
+  assert.ok(b.final > 100, `fork deaths ${b.final}`);
   // round trip
   const restored = Timeline.restore(JSON.parse(JSON.stringify(tl.serialize())), { world: syntheticWorld(), modules: [toyQuake] });
   assert.equal(restored.branches.length, 2);

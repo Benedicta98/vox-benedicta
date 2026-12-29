@@ -183,7 +183,8 @@ function watchThreats(sim, st) {
       }
       const D = t.hazard === 'tsunami' ? P.delayTsunamiHours : P.delayHours;
       const delay = (D[1] + (D[0] - D[1]) * gov) * (1 + 0.6 * (1 - C.comms[c]));
-      if (tick - s.t < delay) continue;
+      // This module runs at the end of the hour, so an hour has passed since a threat that appeared in this tick.
+      if (tick + 1 - s.t < delay) continue;
       const level = t.level * s.j;
       const until = Math.max(tick + 12, t.eta + P.holdHours);
       const stay = STAY[t.hazard];
