@@ -236,6 +236,10 @@ export function headTakesOffice(w: World): boolean {
     const a = actor(n, g.pm); if (!a) return false; n.president = { actor: a.id, since: w.day, until: end }; n.effect['hterm:' + a.id] = termsOf(n, a.id) + 1;
     news(w, { topic: 'politics', w: 0.7, title: `${a.name} tölti ki az elnöki megbízatást`, body: `Az elnöki tisztség megüresedése után az utód a megbízatás végéig, ${ymd(end).y}. ${ymd(end).m}. ${ymd(end).d}-ig marad hivatalban; rendkívüli elnökválasztás nincs.`, actors: [a.id], tone: 0 }); return true;
   }
+  // elnöki rendszer, megüresedés a választás és a beiktatás között: a megválasztott elnök nem lép hivatalba idő előtt, a hátralévő napokat az utód tölti ki
+  if (R.head.by === 'college') { const end = n.effect.cmTermEnd, g = n.government, sub = g ? actor(n, g.pm) : undefined;
+    if (end && end > w.day + 1 && sub && sub.active && sub.id !== n.president.actor) { n.president = { actor: sub.id, since: w.day, until: end }; n.effect['hterm:' + sub.id] = termsOf(n, sub.id) + 1;
+      news(w, { topic: 'politics', w: 0.7, title: `${sub.name} tölti ki az elnöki megbízatást`, body: `Az elnöki tisztség megüresedése után az utód a megbízatás végéig, ${ymd(end).y}. ${ymd(end).m}. ${ymd(end).d}-ig marad hivatalban; a megválasztott elnököt ezen a napon iktatják be.`, actors: [sub.id], tone: 0 }); return true; } }
   if (!e.told) { e.told = true; headRecord(w, n, c, e, `második forduló: ${pct(e.final)}`); }
   let a = actor(n, e.winner); const old = actor(n, n.president.actor), title = c.inst.head.title; delete c.headElect;
   if (a && !a.active) a = e.party ? candidate(w, n, e.party) : undefined; // a megválasztott jelölt időközben kiesett: a pártja másik jelöltje lép a helyére

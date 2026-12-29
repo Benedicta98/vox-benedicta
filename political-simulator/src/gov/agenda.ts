@@ -1,5 +1,6 @@
 /** Kormányzati napirend: a kabinet és a miniszterek törvényjavaslatai, éves költségvetés, politikai tőke, átalakítás. */
 import type { Bill, Budget, Nation, World } from '../world/types.ts';
+import { policyLean } from '../polity/ideology.ts';
 import { actor, addShock, inGov, isPlayerPm, news, party, rngOf, seatsOf } from '../game/context.ts';
 import { clamp, dexp } from '../core/dmath.ts';
 import { BUDGET_LINES, ISSUE_POST, POLICIES, POLICY, POSTS, type PolicyDef, type PostId } from './policies.ts';
@@ -29,7 +30,9 @@ export function policyValue(w: World, d: PolicyDef, steps: number): number {
   s += Math.sign(steps) * helps(d) * sal * 13 * clamp(0.58 - n.perf[d.issue], -0.25, 0.5) * (d.issue === P.focusIssue ? 1.5 : 1);
   const bal = balance(n, d, from, to), press = Math.max(0, e.deficit - 0.028) * 100; // %pont a GDP-ben
   s += bal * (bal < 0 ? 0.55 + 0.62 * press : 0.12 + 0.55 * press) * (0.7 + 0.6 * pm.traits.patience);
-  if (d.cardinal && d.issue === 'integrity') s += Math.sign(steps) * (pm.traits.integrity - 0.36) * 2.4 * (govShare(n) > 0.66 ? 1.2 : 0.6);
+  // intézményi karok: valós személy jellemvonása nem számít; a kormány fő pártjának jogállami elkötelezettsége dönt (kitalált kormányfőnél a saját integritása is)
+  if (d.cardinal && d.issue === 'integrity') s += Math.sign(steps) * (pm.q ? 0.14 : pm.traits.integrity - 0.36) * 2.4 * (govShare(n) > 0.66 ? 1.2 : 0.6);
+  s += 0.8 * Math.sign(steps) * policyLean(P.ideo, d); // a párt iránya: baloldali vagy jobboldali, szabadelvű vagy rendpárti, nyitott vagy szuverenista lépés
   const since = w.day - (n.effect['chg:' + d.id] ?? -9999); s -= 2.2 * dexp(-since / 380);
   s -= 0.5 * Math.max(0, Math.abs(norm(d.id, to)) - 0.45) * 6;
   return s;

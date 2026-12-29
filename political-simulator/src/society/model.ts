@@ -9,6 +9,7 @@
  * örökké működő optimális politika.
  */
 import type { Constituency, Country, GroupId, IssueId, Nation, PartyId, World } from '../world/types.ts';
+import { fitShift, voterShift } from '../polity/ideology.ts';
 import { approach, clamp, clamp01, dexp, dlog, dtanh } from '../core/dmath.ts';
 import { shockSum } from '../economy/model.ts';
 import { channel } from '../gov/effects.ts';
@@ -134,7 +135,9 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
   // országos hangulati hullám: minden csoportot együtt mozdít
   const wave: Record<PartyId, number> = {}; for (const p of live) wave[p.id] = rng.n(0, 0.030) * near * Math.sqrt(weeks);
   n.effect.turnout0 = approach(n.effect.turnout0, 0.665, 9, dt); // a részvétel hosszú távon a sokéves átlag felé tér vissza
-  for (const g of n.groups) {
+  // egyenlőtlen versenyfeltételek: ahol a sajtó és az ellenzék mozgástere szűk, a hivatalban lévők előnyben vannak. Szabad nyilvánosságban a tag nulla.
+  const pol = c.pol, instTilt = pol ? 0.3 * Math.max(0, 0.62 - pol.i[0]) + 0.2 * Math.max(0, 0.66 - pol.i[6]) : 0;
+  for (let gi = 0; gi < n.groups.length; gi++) { const g = n.groups[gi];
     let s = 0, tot = 0;
     for (const i of ISSUE_IDS) {
       const d = n.perf[i] - g.ref[i];
@@ -149,6 +152,7 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
     const goalSat = 100 * clamp01(0.495 - (n.effect.asp ?? 0) + 1.05 * (s / tot) + 0.16 * dtanh((mat - 0.8 * seen) * 0.7) + 0.10 * (n.perf.living - 0.5));
     g.sat = approach(g.sat, goalSat, 0.28, dt); satN += g.sat * g.size; satW += g.size;
     const dis = (g.sat - 50) / 50;
+    let fa = 0, fs = 0; for (const p of live) { const sh = n.support[p.id] ?? 0; fa += sh * fitShift(p, g.id, gi); fs += sh; } const favg = fs > 0 ? fa / fs : 0;
     for (const p of live) {
       // gyűjtősorok (egyéb, független, nemzetiségi): sok önálló szereplő, nem mozognak egy táborként
       if (p.id === 'EGYEB' || p.id === 'NEMZ') { const a = g.aff[p.id] ?? 0; g.aff[p.id] = clamp(a * dexp(-0.62 * dt) + rng.n(0, 0.012) * Math.sqrt(weeks), -4, 4); continue; }
@@ -163,6 +167,7 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
       }
       let pledge = 0; for (const x of p.pledges) if (x.state === 'open') { const def = POLICIES.find((q) => q.id === x.policy); if (def) pledge += (def.groups[g.id] ?? 0) * ((x.target - n.policy[x.policy]) / (def.max - def.min)); }
       push += 0.55 * p.credibility * dtanh(pledge * 0.8);
+      push += voterShift(p, g.id, gi, dis, favg) + (gov.has(p.id) ? instTilt : -0.5 * instTilt); // a párt ideológiai elmozdulása a kezdőnap óta és az egyenlőtlen versenyfeltételek
       const a = g.aff[p.id] ?? 0;
       g.aff[p.id] = clamp(a + (0.95 * push * loose - 0.62 * (a - 0)) * dt + rng.n(0, 0.036) * near * Math.sqrt(weeks) + (wave[p.id] ?? 0), -4, 4);
     }

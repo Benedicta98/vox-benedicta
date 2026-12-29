@@ -13,12 +13,13 @@ import { maybeDebate, openCampaign, stepCampaign } from '../politics/campaign.ts
 import { epElection, headElection, localElection, parliamentaryElection, referendum, sundayIn } from '../politics/election.ts';
 import { stepActors, stepParties } from '../politics/parties.ts';
 import { learn } from '../actors/decide.ts';
-import { clamp } from '../core/dmath.ts';
 import { stepPlayer } from './player.ts';
 import { macroNews } from '../events/macro.ts';
 import { stepLocalGov } from '../local/gov.ts';
 import { stepLocalCareer } from '../local/career.ts';
 import { stepLife, stepVacancies, watchPolitics } from '../politics/life.ts';
+import { stepIdeology } from '../polity/ideology.ts';
+import { stepPolity } from '../polity/regime.ts';
 import { stepLocalLife } from '../local/life.ts';
 import { dayEnd, dayStart } from '../institutions/country.ts';
 import { dayIntl, stepIntl } from '../diplomacy/index.ts';
@@ -72,7 +73,7 @@ function monthly(w: World): void {
   if (t.m === 1) { // éves archívum más országokról
     const A = ((w.nation.effect.years ?? 0) as number) + 1; n.effect.years = A;
   }
-  n.democracy = clamp(0.5 * e.trust + 0.25 * ((n.policy.media ?? 5) / 10) + 0.25 * ((n.policy.courts ?? 6) / 10), 0, 1);
+  stepIdeology(w); stepPolity(w); // pártprofilok, intézményi mutatók, rezsimbesorolás; a demokráciaindexet is ez számolja
 }
 function runScheduled(w: World, what: string, d: Record<string, unknown>): void {
   const n = w.nation;

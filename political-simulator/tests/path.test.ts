@@ -127,7 +127,9 @@ test('a pártelnöki tisztújítás esélye a súlyból következik; a pálya l�
 });
 
 test('régi mentés és országos indulás: az új mezők nélkül is fut a világ, az országos pályán induló játékost nem érinti', () => {
-  const nat = newGame({ seed: 'path-n', mode: 'real', country: 'HUN', scenario: 'hu-2026-12', character: { name: 'Próba Klára', sex: 1, age: 41, focus: 'expert', issue: 'health' }, party: { id: 'FIDESZ' } }); until(nat, E(nat) + 1);
+  // a mag olyan játszma, amelyben a (tétlen) játékost a választásig nem váltják le a párt éléről: a tisztújítási kihívás a játék része, a listás mandátum feltétele viszont a pártelnökség
+  const nat = newGame({ seed: 'path-n2', mode: 'real', country: 'HUN', scenario: 'hu-2026-12', character: { name: 'Próba Klára', sex: 1, age: 41, focus: 'expert', issue: 'health' }, party: { id: 'FIDESZ' } }); until(nat, E(nat) + 1);
+  assert.equal(nat.nation.parties.find((p) => p.id === 'FIDESZ')!.leader, nat.player!.actor, 'a próbához a játékosnak pártelnöknek kell maradnia');
   assert.equal(nat.player!.nat, undefined); assert.equal(nat.player!.local, undefined); assert.equal(nat.nation.mps.length, 199); assert.ok(nat.nation.mps.some((m) => m.actor === nat.player!.actor), 'a pártelnök a listáról mandátumot kap');
   const w = fork(); exec(w, { k: 'nrun', how: 'party' }); const old = JSON.parse(JSON.stringify(w)) as World; delete old.player!.nat; delete old.nation.vacant; until(old, E(old) + 30); assert.ok(old.player!.nat, 'a hiányzó mező a futás közben létrejön'); assert.equal(old.nation.mps.length, 199);
   // azonos kiindulás és parancsok: azonos világ

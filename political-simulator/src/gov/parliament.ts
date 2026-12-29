@@ -1,5 +1,6 @@
 /** Törvényhozás: benyújtás → bizottság → vita → képviselőnkénti szavazás → államfő / alkotmánybíróság → hatály. */
 import type { Bill, Nation, Party, PartyId, World } from '../world/types.ts';
+import { billLean } from '../polity/ideology.ts';
 import { actor, addShock, inGov, isPlayerParty, news, party, remember, rngOf, seatsOf, shiftSupport, uid } from '../game/context.ts';
 import { clamp, dexp, dtanh } from '../core/dmath.ts';
 import { BUDGET_LINES, POLICY, POLICIES } from './policies.ts';
@@ -36,7 +37,8 @@ export function partyLine(w: World, b: Bill, p: PartyId): number {
   if (b.special === 'noconfidence') { const by = String(b.payload?.by ?? ''); return p === by ? 1 : inGov(n, p) ? -1 : dtanh(0.7 + (L ? relate(L, actor(n, String(b.payload?.candidate)) ?? L) / 60 : 0) + (n.satisfaction < 45 ? 0.6 : 0) + (deals[p] ?? 0)); }
   if (b.special === 'investiture') { const ps = (b.payload?.parties ?? []) as string[]; return ps.includes(p) ? 1 : dtanh(-0.8 + (deals[p] ?? 0)); }
   if (b.special === 'president') return ((b.payload?.nominee as string) && p === b.by) ? 1 : inGov(n, p) === inGov(n, b.by) ? 0.8 : -0.5 + (deals[p] ?? 0);
-  let s = 1.1 * pledgeFit(P, b.changes) + 1.5 * fit(n, p, b.changes) + (deals[p] ?? 0);
+  let s = 1.1 * pledgeFit(P, b.changes) + 1.5 * fit(n, p, b.changes) + (deals[p] ?? 0) + 0.9 * billLean(P, b.changes);
+  if (P.ideo && !inGov(n, p) && inGov(n, b.by)) s += 0.5 * (P.ideo.v[8] - 0.5) - 0.4 * (P.ideo.v[6] - 0.4); // alkukész ellenzéki párt könnyebben támogat kormányjavaslatot, a radikális nehezebben
   if (b.special === 'constitution') s += inGov(n, p) ? 1 : -1.1;
   if (b.special === 'budget') {
     // kisebbségi kormánynál vagy elnöki rendszerben a büdzséről alkudni kell: a növekvő adósságteher és a leállás kockázata engedményre készteti az ellenzéket

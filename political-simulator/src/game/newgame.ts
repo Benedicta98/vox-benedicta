@@ -18,6 +18,8 @@ import { DATA_VERSION } from '../data/version.ts';
 import { initIntl } from '../diplomacy/index.ts';
 import { partyPull, stepSociety } from '../society/model.ts';
 import { POLICY } from '../gov/policies.ts';
+import { ensurePolity } from '../polity/seed.ts';
+import { scores } from '../polity/dims.ts';
 import { dlog } from '../core/dmath.ts';
 import { bestIssue, pledgesFor } from '../politics/campaign.ts';
 
@@ -54,6 +56,7 @@ export function newGame(o: NewGame): World {
   for (const p of n.parties) if (!['EGYEB', 'NEMZ'].includes(p.id)) pledgesFor(w, p, r, n.government?.parties.includes(p.id) ? 4 : 3);
   // a vezetők kezdő népszerűsége ne mozdítsa el a dokumentált kiinduló arányokat
   for (const p of n.parties) { const d = partyPull(n, p.id) - pull.get(p.id)!; for (const x of n.cons) if (x.base[p.id] !== undefined) x.base[p.id] -= d; }
+  ensurePolity(w); n.democracy = scores(c.pol!.i).dem; // intézményi mutatók és pártprofilok a kezdőnapon (dokumentált adatból, ahol van)
   n.series.from = start; stepSociety(w, r, 0.001); ensureGov(w);
   if (o.character && o.mode !== 'observer') { if (o.local && o.country === 'HUN') createLocalPlayer(w, o.character, o.local); else createPlayer(w, o.character, o.party ?? {}); }
   return w;

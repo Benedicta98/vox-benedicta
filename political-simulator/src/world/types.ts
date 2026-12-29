@@ -71,8 +71,15 @@ export type ShockKey = 'demand' | 'supply' | 'energy' | 'infl' | 'confidence' | 
 
 export interface Demography { pop: number; y: number; w: number; o: number; birth: number; death: number; migr: number; tfr: number; life: number; urban: number }
 
-export interface LightParty { id: PartyId; name: string; short: string; color: string; seats: number; support: number; inGov: boolean; documented: boolean; /** a szavazat- és mandátumarány eltérése (területi koncentráció) */ bias?: number }
+export interface LightParty { id: PartyId; name: string; short: string; color: string; seats: number; support: number; inGov: boolean; documented: boolean; /** a szavazat- és mandátumarány eltérése (területi koncentráció) */ bias?: number; /** politikai profil (src/polity); régi mentésben hiányzik, az első hónapban pótlódik */ ideo?: Ideo }
+/** Politikai profil: 11 dimenzió 0…1 (src/polity/dims.ts sorrendje). `s`: dimenziónként a kiinduló érték eredete: d = dokumentált (V-Party szakértői felmérés), c = dokumentált tételekből származtatott, e = modellbecslés. */
+export interface Ideo { /** a párt stílusának alapvonala [radikalizmus, populizmus]: a választás utáni irányváltás tartósan elmozdítja, a közhangulat csak ideiglenesen térít el tőle */ an?: [number, number]; /** a válságmutató értéke, amikor a párt profilja rögzült: a közhangulat változása ehhez képest számít */ k0?: number; v: number[]; s: string; ref?: string; /** kezdőérték */ v0: number[]; /** a legutóbb látott pártelnök */ ld?: string; /** évenkénti pillanatkép: [nap, 11 érték százalékban] */ hist: number[][]; log: IdeoEvent[]; /** a változások oka szerinti halmozott elmozdulás a következő naplóbejegyzésig */ cum?: Record<string, number[]>; /** a választói csoportok kezdő távolsága (a kalibrált kiinduló arányok megőrzéséhez) */ f0?: number[]; /** a legutóbbi címke */ lab?: string; /** a legutóbb feldolgozott választás [nap, arány] */ e?: [number, number]; /** hónapok ellenzékben, illetve kormányon megszakítás nélkül */ og?: number; ig?: number; /** egymást követő vereségek száma */ lost?: number; /** irányváltás lendülete: [cél-dimenziók eltolása…] a következő hónapokra */ mo?: number[]; mt?: number }
+export interface IdeoEvent { d: number; k: 'leader' | 'defeat' | 'win' | 'drift' | 'turn' | 'faction' | 'split' | 'founded' | 'merge'; t: string; why?: string[]; dv?: [number, number][] }
+/** Az ország politikai rendszere (src/polity): tíz intézményi mutató 0…1 és a belőlük számolt rezsimtípus. Az államforma (`form`) ettől független. */
+export interface Polity { i: number[]; i0: number[]; src: 'vdem' | 'est'; /** a kiinduló adat éve */ y?: number; /** a V-Dem saját besorolása a kiinduló évben (0–3), összevetéshez */ row?: number; regime: number; r0: number; since: number; pend?: [number, number]; /** [nap, honnan, hová] */ hist: [number, number, number][]; log: PolityEvent[]; /** évenkénti pillanatkép: [nap, 10 érték százalékban] */ ser: number[][]; cum?: Record<string, number[]>; /** tiltakozó mozgósítás 0…1 */ mob: number; form: 'republic' | 'monarchy' | 'theocracy'; /** a végrehajtó hatalom nem választáson dől el (uralkodói kormányzás): a besorolás legfeljebb versengő autoriter, amíg megnyitás nem történik */ unel?: 1; /** viszonyítási alap: az a kormányzati elkötelezettség mutatónként, amely mellett a kiinduló szint kialakult */ c0?: number[]; /** a mutatók a katonai hatalomátvétel előtt (a polgári kormányzás visszaállításának mércéje) */ pre?: number[]; /** katonai vagy ideiglenes vezetés kezdete */ junta?: number; /** folyamatban lévő átmenet */ tr?: { k: 'opening' | 'emergency'; until: number }; /** az utolsó nagy esemény napja fajtánként */ last?: Record<string, number>; /** a kormányoldal elkötelezettsége (megjelenítéshez) */ g?: [number, number] }
+export interface PolityEvent { d: number; k: string; t: string; why: string[]; fx: string[]; from?: number; to?: number }
 export interface Country {
+  /** politikai rendszer: intézményi mutatók és rezsimtípus (src/polity); régi mentésben hiányzik, betöltéskor pótlódik */ pol?: Polity;
   id: CountryId; inst: InstitutionSpec; eco: Economy; demo: Demography; shocks: Shock[];
   parties: LightParty[]; satisfaction: number; stability: number;
   nextElection: number; lastElection: number; govSince: number; govNo: number; leader: string;
@@ -89,6 +96,7 @@ export interface Country {
 }
 
 export interface Party {
+  /** politikai profil (src/polity); régi mentésben hiányzik */ ideo?: Ideo;
   id: PartyId; name: string; short: string; color: string; founded: number;
   /** a pártot valós dokumentált eredmény alapján vettük-e fel */
   real: boolean; active: boolean; allianceOf?: string[]; threshold: number;
@@ -99,7 +107,7 @@ export interface Party {
   learn: Record<string, { n: number; v: number }>;
   strategy: string; focusIssue: IssueId; stanceGov: number;
   relations: Record<PartyId, number>; pollMemory: number[];
-  factions: { name: string; share: number; issue: IssueId; loyalty: number; head: ActorId }[];
+  factions: { name: string; share: number; issue: IssueId; loyalty: number; head: ActorId; /** eltérés a párt irányvonalától a négy fő tengelyen (gazdaság, értékrend, rend, nemzet) */ lean?: number[]; /** szimulációban, egy politikus körül alakult */ by?: ActorId; since?: number }[];
   /** szakadással létrejött párt: melyik pártból vált ki */ from?: PartyId;
   /** megszűnt vagy beolvadt párt: a megszűnés napja és (beolvadásnál) a befogadó párt */ ended?: number; into?: PartyId;
 }
@@ -114,6 +122,7 @@ export type Skill = 'rhetoric' | 'organisation' | 'economy' | 'law' | 'media' | 
 export interface Memory { day: number; kind: string; who: ActorId | PartyId | 'player'; v: number; w: number; ref?: string }
 export interface Goal { kind: 'leadership' | 'ministry' | 'policy' | 'wealth' | 'legacy' | 'unity' | 'truth' | 'career'; target?: string; w: number }
 export interface Actor {
+  /** saját ideológiai álláspont a négy fő tengelyen; csak kitalált szereplőnek van, valós személy a pártja irányvonalán áll */ pos?: number[];
   id: ActorId; name: string; sex: 0 | 1; born: number; kind: ActorKind; party: PartyId | null; role: string; region: string;
   traits: Record<Trait, number>; skills: Record<Skill, number>; goals: Goal[]; issue: IssueId;
   mem: Memory[]; rel: Record<ActorId, number>; learn: Record<string, { n: number; v: number }>;

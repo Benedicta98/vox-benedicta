@@ -3,6 +3,7 @@ import type { CoalitionOffer, Formation, Nation, Party, PartyId, World } from '.
 import { actor, addShock, chron, inGov, isPlayerParty, news, party, politicians, rngOf, seatsOf, shiftSupport } from '../game/context.ts';
 import { clamp, dtanh } from '../core/dmath.ts';
 import { relate } from '../actors/create.ts';
+import { ideoClose, ideoCompat } from '../polity/ideology.ts';
 import { ISSUE_POST, POLICY, POSTS, type PostId } from '../gov/policies.ts';
 import { norm } from '../gov/effects.ts';
 import { createBill, decideVote, electorate, house } from '../gov/parliament.ts';
@@ -22,16 +23,17 @@ export function compat(n: Nation, a: Party, b: Party): number {
   s += (a.relations[b.id] ?? 0) / 110;
   const ea = electorate(n, a.id), eb = electorate(n, b.id); let d = 0; ea.forEach((x, i) => { d += Math.abs(x - eb[i]); }); s += 0.35 - 1.1 * d;
   for (const x of a.pledges) for (const y of b.pledges) if (x.policy === y.policy && x.state === 'open' && y.state === 'open') s += Math.sign((x.target - n.policy[x.policy]) * (y.target - n.policy[y.policy])) * 0.16;
+  s += ideoCompat(a, b); // ideológiai közelség, alkukészség, a rendszerellenes partner elutasítása
   return dtanh(s);
 }
 /**
  * Rokonság két párt között: szakadással elvált pártok, évek óta együtt kormányzó szövetségesek, vagy a játékban alakult, azonos ügyre épülő pártok.
- * A modellben nincs ideológiai skála, ezért egyesülést és átülést csak ilyen, az állapotból kiolvasható kapcsolat alapozhat meg.
+ * Rokonnak számít az is, ha a két párt profilja (src/polity) nagyon közel áll egymáshoz, és a viszonyuk jó.
  */
 export function kindred(n: Nation, a: Party, b: Party): boolean {
   if (a.from === b.id || b.from === a.id || (!!a.from && a.from === b.from)) return true;
   if (((a.relations[b.id] ?? 0) + (b.relations[a.id] ?? 0)) / 2 > 30) return true;
-  return !a.real && !b.real && a.focusIssue === b.focusIssue && compat(n, a, b) > 0.2;
+  return (!a.real && !b.real && a.focusIssue === b.focusIssue && compat(n, a, b) > 0.2) || (ideoClose(a, b) && compat(n, a, b) > 0.25);
 }
 export function startFormation(w: World, first?: PartyId): void {
   const n = w.nation, r = rngOf(w, 'formation'), S = n.mps.length;

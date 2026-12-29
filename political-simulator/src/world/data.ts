@@ -1,6 +1,8 @@
 /** Beépített, verziózott adatcsomagok betöltése. */
 import countriesJson from '../../data/world/countries.json' with { type: 'json' };
 import citiesJson from '../../data/geo/cities.json' with { type: 'json' };
+import vdemJson from '../../data/world/vdem.json' with { type: 'json' };
+import vpartyJson from '../../data/world/vparty.json' with { type: 'json' };
 import worldGeo from '../../data/geo/world.json' with { type: 'json' };
 
 export interface ChamberRow { name: string; seats: number | null; how: string; sys: string; term: number | null; last: string; next: string; parties: [string, string, number][] }
@@ -17,6 +19,10 @@ export const COUNTRY_META = { source: countriesJson.source, url: countriesJson.u
 export const COUNTRIES = countriesJson.rows as unknown as CountryRow[];
 for (const [id, hu] of Object.entries({ TWN: 'Tajvan', USA: 'Egyesült Államok', SWZ: 'Eszvatini', GBR: 'Egyesült Királyság' })) { const r = COUNTRIES.find((x) => x.id === id); if (r) r.hu = hu; }
 export const ROW = new Map(COUNTRIES.map((r) => [r.id, r]));
+/** V-Dem országos idősorok (intézményi mutatók 0–100, évente y0…y1) és V-Party pártprofilok; forrás és licenc a fájlok fejében. */
+export const VDEM = vdemJson as unknown as { source: string; url: string; license: string; cite: string; retrieved: string; vars: Record<string, string>; y0: number; y1: number; rows: Record<string, Record<string, (number | null)[]>> };
+export interface VPartyEntry { n: string; t: (number | null)[][] }
+export const VPARTY = vpartyJson as unknown as { source: string; url: string; license: string; cite: string; retrieved: string; dims: string[]; hu: Record<string, VPartyEntry>; rows: Record<string, Record<string, VPartyEntry>> };
 export const SOVEREIGN = COUNTRIES.filter((r) => r.sov);
 export interface GeoRegion { c: string; id: string; n: string; a: number[][][] }
 export const GEO = worldGeo as unknown as { source: string; transform: { scale: [number, number]; translate: [number, number] }; arcs: string; regions: GeoRegion[] };
