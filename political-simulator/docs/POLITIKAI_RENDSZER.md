@@ -183,16 +183,16 @@ A versengő autoriter rendszerek száma csökken: ez a típus a modellben a legk
 
 ### Külföldi választások (két 40 éves futás)
 
-| A választás idején érvényes rezsimtípus | Választás | A vezető kormánypárt váltott | Leghosszabb sorozat |
+| A választás idején érvényes rezsimtípus | Választás (futásonként) | A vezető kormánypárt váltott | Leghosszabb sorozat |
 |---|---|---|---|
-| liberális demokrácia | 498 | 51–53% | 11 |
-| választási demokrácia | 440 | 50–51% | 11 |
-| hibrid rendszer | 216 | 37–40% | 7–8 |
-| versengő autoriter rendszer | 193 | 28–30% | 14–15 |
+| liberális demokrácia | 497 | 49–58% | 11–14 |
+| választási demokrácia | 441–444 | 50–52% | 11 |
+| hibrid rendszer | 215–217 | 41–45% | 8 |
+| versengő autoriter rendszer | 189–190 | 28–34% | 14–15 |
 
 ### A mai Magyarország hosszabb sorozaton
 
-Tizenkét 25 éves játszmában a győztes öt választásból 1–4 alkalommal váltott (összesen 30/60), a leghosszabb győzelmi sor 2–5 választás; a pártrendszer négy játszmában alakult át (a kezdő pártok kisebbségbe kerültek, vagy új párt adott kormányfőt). Nyolc 50 éves játszmában a győztes 11 választásból 2–8 alkalommal váltott (összesen 40/88), a leghosszabb győzelmi sor 2–8 választás.
+Tizenkét 25 éves játszmában a győztes öt választásból 1–4 alkalommal váltott (összesen 30/60), a leghosszabb győzelmi sor 2–5 választás; a pártrendszer négy játszmában alakult át (a kezdő pártok kisebbségbe kerültek, vagy új párt adott kormányfőt). Nyolc 50 éves játszmában a győztes 11 választásból 2–8 alkalommal váltott (összesen 40/88), a leghosszabb győzelmi sor 2–8 választás. (Ezt a húsz játszmát a megsemmisített választás szabályának javítása előtt mértem; a javítás utáni teljes, 98 játszmás sorozat a TESZTEREDMENYEK.md-ben van: ott a mai Magyarország nyolc 25 éves játszmájában 22/40, nyolc 50 éves játszmájában 54/88 a győztesváltás, a leghosszabb győzelmi sor 4 választás.)
 
 ### Amit a mérések alapján javítottam
 
