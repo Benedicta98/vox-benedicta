@@ -4,7 +4,7 @@ import { newGame, type NewGame } from '../src/game/newgame.ts'; import { tick } 
 import { ROWS, isMixed } from '../src/local/data.ts';
 import { keyOf } from '../src/local/gov.ts';
 import { isPlayerPm, minister } from '../src/game/context.ts';
-import { IND, NAT_ACTIONS, NAT_RULES, STATESEC_MIN, bestPost, canServe, collectsCons, homeCons, incompatible, ladder, leadChance, listRank, natOf, nextStep, nomination, personalVote, postScore, vacateParliamentSeat } from '../src/career/national.ts';
+import { IND, NAT_ACTIONS, NAT_RULES, STATESEC_MIN, holderValue, bestPost, canServe, collectsCons, homeCons, incompatible, ladder, leadChance, listRank, natOf, nextStep, nomination, personalVote, postScore, vacateParliamentSeat } from '../src/career/national.ts';
 import { POLICIES } from '../src/gov/policies.ts';
 import type { World } from '../src/world/types.ts';
 
@@ -90,7 +90,12 @@ test('kormányzati tisztség: felkérés és kérés a súly alapján; a miniszt
   const post = bestPost(w); assert.ok(postScore(w, post) < STATESEC_MIN, 'frissen megválasztva még kevés a súly'); p.influence = 30; const o1 = exec(w, { k: 'nask', kind: 'statesec' }); assert.ok(o1.ok); assert.equal(postOf(), undefined, o1.text); assert.equal(exec(w, { k: 'nask', kind: 'statesec' }).ok, false, 'fél éven belül nem kérhető újra');
   // tekintéllyel a miniszterelnök maga kér fel (havi mérlegelés)
   nat.standing = 0.75; nat.loyal = 0.8; nat.asked = undefined; for (let d = 0; d < 40 && !nat.offer; d++) tick(w); assert.equal(nat.offer?.kind, 'statesec'); assert.match(nextStep(w), /Felkérést kaptál/); assert.ok(exec(w, { k: 'noffer', ok: true }).ok); assert.equal(postOf()?.kind, 'statesec'); assert.equal(me.role, 'államtitkár'); assert.equal(n.government!.ministers.length, 13);
-  p.actions = 5; assert.ok(exec(w, { k: 'nact', id: 'ministry' }).ok); assert.equal(exec(w, { k: 'nask', kind: 'minister' }).ok, true); assert.equal(postOf()?.kind, 'minister', 'magas tekintéllyel azonnal is kérhető, ha a súly meghaladja a miniszterét');
+  p.actions = 5; assert.ok(exec(w, { k: 'nact', id: 'ministry' }).ok);
+  // A kérés a súlyok összevetésén múlik, a tárca vezetőjének szakértelme és teljesítménye pedig a játék állásától függ: a próba ezért a szabály mindkét ágát kimondja.
+  { const t0 = postOf()!.post, hold = n.government!.ministers.find((x) => x.post === t0)!;
+    if (postScore(w, t0) <= holderValue(w, t0) + 0.05) { assert.equal(exec(w, { k: 'nask', kind: 'minister' }).ok, true); assert.equal(postOf()?.kind, 'statesec', 'amíg a tárca vezetőjének súlya nagyobb, a miniszterelnök nem cserél'); hold.output = 0; nat.standing = 0.9; nat.asked = undefined; p.influence = Math.max(p.influence, 10); }
+    assert.ok(postScore(w, t0) > holderValue(w, t0) + 0.05, `a játékos súlya ${postScore(w, t0).toFixed(2)}, a miniszteré ${holderValue(w, t0).toFixed(2)}`); }
+  assert.equal(exec(w, { k: 'nask', kind: 'minister' }).ok, true); assert.equal(postOf()?.kind, 'minister', 'magas tekintéllyel azonnal is kérhető, ha a súly meghaladja a miniszterét');
   const g = n.government!, m = g.ministers.find((x) => x.actor === p.actor)!; assert.ok(m, 'a játékos a kormány tagja'); assert.equal(g.ministers.length, 13); assert.equal(g.ministers.filter((x) => x.post === m.post).length, 1); assert.equal(minister(n, m.post)?.id, p.actor); assert.equal(me.role, 'miniszter'); assert.notEqual(g.pm, p.actor); assert.equal(isPlayerPm(w), false);
   // miniszterként saját területén törvényjavaslatot nyújthat be; más tárca területén nem
   const mine = POLICIES.find((d) => d.post === m.post), other = POLICIES.find((d) => d.post !== m.post)!; p.influence = 60; assert.equal(exec(w, { k: 'nbill', changes: [{ policy: other.id, to: other.max }] }).ok, false);
