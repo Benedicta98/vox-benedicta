@@ -66,7 +66,11 @@ type Seed = { v: number[]; s: string; ref: string };
 function compose(key: string, doc: (number | null)[] | null, est: { e: number; s: number; n: number; dem: number; law: number; pop: number; rad?: number }, o: { seatShare: number; inGov: boolean }): { v: number[]; s: string } {
   const v = new Array<number>(ND).fill(0.5), s = new Array<string>(ND).fill('e');
   const put = (k: number, x: number | null | undefined, alt: number): void => { if (x != null) { v[k] = c01(x / 100); s[k] = 'd'; } else v[k] = c01(alt); };
-  put(D.econ, doc?.[0], est.e); put(D.soc, doc?.[1], est.s); put(D.nat, doc?.[2], est.n); put(D.dem, doc?.[3], est.dem); put(D.law, doc?.[4], est.law); put(D.pop, doc?.[6], est.pop);
+  put(D.econ, doc?.[0], est.e); put(D.soc, doc?.[1], est.s); put(D.nat, doc?.[2], est.n); put(D.dem, doc?.[3], est.dem); put(D.pop, doc?.[6], est.pop);
+  // Jogállami (intézményi) elkötelezettség: a V-Party saját összetett antipluralizmus-indexének fordítottja (négy tétel: pluralizmus, kisebbségi jogok, az erőszak elutasítása,
+  // az ellenfél tisztelete). Egyetlen tétel (a kisebbségi jogok) önmagában félrevezet: a többségi elvű parlamenti hagyomány pártjait jogállam-ellenesnek mutatná, miközben az index
+  // szerint nem azok, és a dokumentált intézményi adatsor szerint kormányon sem építették le a korlátokat. Ahol az index hiányzik, a kisebbségi jogok tétele marad.
+  put(D.law, doc?.[7] != null ? 100 - doc[7]! : doc?.[4], est.law);
   const ex = extreme(v), rd = doc?.[5];
   v[D.rad] = c01(rd != null ? 0.55 * (rd / 100) + 0.45 * ex : est.rad ?? 0.15 + 0.7 * ex); s[D.rad] = rd != null ? 'c' : 'e';
   v[D.auth] = c01(0.4 * v[D.soc] + 0.25 * v[D.nat] + 0.35 * (1 - (v[D.dem] + v[D.law]) / 2)); s[D.auth] = doc ? 'c' : 'e';

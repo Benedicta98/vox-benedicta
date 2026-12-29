@@ -215,11 +215,16 @@ function stepCountry(w: World, c: Country, r: Rng): void {
   let lost = 0;
   if (!P.tr || P.tr.k !== 'emergency') for (let k = 0; k < NI; k++) {
     if (k === I.corr) continue;
-    const want = g.party ? clamp(P.i0[k] + 1.1 * (WD[k] * g.dem + (1 - WD[k]) * g.law - P.c0[k]), 0.04, 0.97) : x[k], gap = want - x[k]; let d = 0;
+    // A kormányoldal szándéka két mérce szerint: a kiinduló állapothoz képest (mennyivel elkötelezettebb vagy kevésbé elkötelezett, mint az a kormányzat, amely alatt a szint kialakult),
+    // és önmagában (milyen szintű korlátokat fogad el egyáltalán). Leépítés csak akkor indul, ha mindkét mérce szerint kevesebb korlátot akar a meglévőnél; helyreállítás csak akkor,
+    // ha mindkettő szerint többet. Így két, a meglévő szinttel egyaránt összeférő párt váltakozása nem mozgatja az intézményeket; a korlátokat el nem fogadó kormány igen.
+    const own = WD[k] * g.dem + (1 - WD[k]) * g.law, rel = P.i0[k] + 1.1 * (own - P.c0[k]), abs = 0.08 + 1.1 * own;
+    const want = g.party ? clamp(rel < x[k] && abs < x[k] ? Math.max(rel, abs) : rel > x[k] && abs > x[k] ? Math.min(rel, abs) : x[k], 0.04, 0.97) : x[k], gap = want - x[k]; let d = 0;
     if (gap < -BAND) d = ERODE[k] * (gap + BAND) * power * (1 - resist) * (SUPER.has(k) && g.share < 0.6 ? 0.45 : 1) * (focus && (k === I.courts || k === I.press) ? 0.6 : 1);
     else if (gap > BAND) d = REPAIR[k] * (gap - BAND) * (0.45 + 0.55 * clamp(g.share / 0.6, 0, 1.2)) * (SUPER.has(k) && g.share < 0.6 ? 0.6 : 1) * (P.tr?.k === 'opening' ? 1.5 : 1);
-    d += r.n(0, 0.0022);
+    // a tiltakozást a szándékos leépítés váltja ki, nem a mutatók apró, irány nélküli ingadozása
     if (d < 0 && [I.press, I.courts, I.elect, I.opp, I.rights].includes(k)) lost -= d;
+    d += r.n(0, 0.0022);
     add(P, d < 0 ? 'gov-' : 'gov+', k, d);
   }
   // 2. civil társadalom: a jogok szűkítése visszaszorítja, a szabadság lassan erősíti
@@ -298,11 +303,17 @@ export function flushI(x: Ideo, day: number, cap = 16): string | null {
   if (cum) for (let k = 0; k < ND; k++) {
     let tot = 0; for (const a of Object.values(cum)) tot += a[k];
     if (Math.abs(tot) < (k < 4 ? 0.07 : k === D.prag || k === D.amb || k === D.comp ? 0.14 : 0.09)) continue;
-    const why = Object.entries(cum).filter(([, a]) => a[k] * tot > 0.004).sort((a, b) => Math.abs(b[1][k]) - Math.abs(a[1][k])).slice(0, 2).map(([d]) => DRIVERS[d] ?? d);
+    // okok: az elmozdulás irányába ható tényezők nagyság szerint; a legnagyobb mindig szerepel, a többi csak akkor, ha érdemi része van benne (ok nélküli bejegyzés nem készülhet)
+    const same = Object.entries(cum).filter(([, a]) => a[k] * tot > 0).sort((a, b) => Math.abs(b[1][k]) - Math.abs(a[1][k]));
+    const why = same.filter(([, a], n) => n === 0 || Math.abs(a[k]) > 0.2 * Math.abs(tot)).slice(0, 3).map(([d]) => DRIVERS[d] ?? d);
     const dm = DIM[DIMS[k]]; evI(x, { d: day, k: 'drift', t: `${dm.name}: ${tot > 0 ? dm.hi : dm.lo} irányba (${fmtDelta(tot)})`, why, dv: [[k, Math.round(tot * 100) / 100]] }, cap);
     for (const a of Object.values(cum)) a[k] = 0;
   }
-  const lab = label(x.v); if (x.lab && lab !== x.lab && sideOf(lab) !== sideOf(x.lab)) { turn = `${x.lab} → ${lab}`; evI(x, { d: day, k: 'turn', t: `Irányváltás: ${turn}` }, cap); } x.lab = lab;
+  const lab = label(x.v);
+  if (x.lab && lab !== x.lab && sideOf(lab) !== sideOf(x.lab)) { // az irányváltás a legutóbbi elmozdulások eredője: az okai azoknak az okai
+    const why: string[] = []; for (const e of [...x.log].reverse()) { if (e.k === 'turn') break; for (const y of e.why ?? []) if (!/^\d{4}: /.test(y) && !why.includes(y)) why.push(y); if (why.length >= 3) break; }
+    turn = `${x.lab} → ${lab}`; evI(x, { d: day, k: 'turn', t: `Irányváltás: ${turn}`, why: why.length ? why.slice(0, 3) : ['több kis elmozdulás összeadódása a címke határa közelében'] }, cap); }
+  x.lab = lab;
   return turn;
 }
 const sideOf = (l: string): string => l.split(' ').pop() ?? l;

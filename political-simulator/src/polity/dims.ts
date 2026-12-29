@@ -17,7 +17,7 @@ export const DIM: Record<Dim, { name: string; lo: string; hi: string; axis: bool
   auth: { name: 'Szabadság és rend', lo: 'libertárius', hi: 'autoriter', axis: true, note: 'egyéni szabadság, illetve erős állam, rend és tekintély' },
   nat: { name: 'Nemzet és világ', lo: 'internacionalista', hi: 'nacionalista', axis: true, note: 'nemzetközi együttműködés és nyitottság, illetve szuverenitás és nemzeti elsőbbség' },
   dem: { name: 'Demokratikus elkötelezettség', lo: 'gyenge', hi: 'erős', axis: false, note: 'többpárti választás, szólás- és gyülekezési szabadság melletti kiállás' },
-  law: { name: 'Jogállami elkötelezettség', lo: 'gyenge', hi: 'erős', axis: false, note: 'a többség akarata sem írhatja felül az intézményi korlátokat és a kisebbségi jogokat' },
+  law: { name: 'Jogállami elkötelezettség', lo: 'gyenge', hi: 'erős', axis: false, note: 'a párt elfogadja a hatalmát korlátozó intézményeket, az ellenfél jogait és a kisebbségi jogokat (forrás: a V-Party antipluralizmus-indexének fordítottja)' },
   rad: { name: 'Radikalizmus', lo: 'mérsékelt', hi: 'radikális', axis: false, note: 'szélső álláspontok, éles hangnem, a fennálló rend elutasítása' },
   pop: { name: 'Populizmus', lo: 'alacsony', hi: 'magas', axis: false, note: 'elitellenesség, a „nép” nevében beszélés' },
   comp: { name: 'Kompromisszumkészség', lo: 'alacsony', hi: 'magas', axis: false, note: 'alku és megegyezés más pártokkal' },
