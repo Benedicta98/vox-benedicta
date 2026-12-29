@@ -34,7 +34,7 @@ const BAND = 0.06;
 /** A többi országban: szűkebb holtsáv; a kormány magatartásán múló mutatók (contest.ts: SOFT) helyreállítása ennyiszer gyorsabb; a hatalomféltő átalakítás esélyének szorzója.
  *  FIRM: e felett a kormányoldal nem fog hatalomféltő átalakításba; REF: a reformlendület esélyének szorzója.
  *  Mind a dokumentált ütemhez igazított modellfeltevés (docs/POLITIKAI_RENDSZER.md: „Az intézményi változás üteme”). */
-const BAND_W = 0.04, SOFT_UP = 4, OPP = 0.4, FIRM = 0.92, REF = 0.04;
+const BAND_W = 0.04, SOFT_UP = 4, OPP = 1.3, FIRM = 0.92, REF = 0.05;
 /** Dokumentált kormányváltás éve ott, ahol a játék saját forrásolt adatai szerint az intézményi adatsor utolsó éve után más politikai erő került kormányra (Magyarország: 2026. május 12.). */
 const TURNED: Record<string, number> = { HUN: 2026 };
 export const DRIVERS: Record<string, string> = {
@@ -247,16 +247,17 @@ function stepCountry(w: World, c: Country, r: Rng): void {
     if (!focus && g.party) {
       // hatalomféltő átalakítás esélye az állapotból: gyenge elkötelezettség, erő, gyenge ellenállás, fenyegetettség (zuhanó támogatottság, válság), és az, hogy van-e még mit leépíteni
       // (a korlátok iránt erősen elkötelezett kormányoldal – FIRM felett – nem fog bele; alatta az esély az elkötelezettség hiányával arányos)
+      // az intézményi ellenállás négyzetesen számít: erős ellensúlyok mellett (liberális demokráciák) a kísérlet ritka, gyenge ellensúlyok mellett gyakori
       const commit = (g.dem + g.law) / 2, u = clamp((FIRM - commit) / FIRM, 0, 1), sup = c.parties.reduce((a, p) => a + (p.inGov ? p.support : 0), 0), threat = clamp((0.44 - sup) / 0.16, 0, 1);
       let lvl = 0; for (let k = 0; k < NI; k++) if (k !== I.corr) lvl += x[k] / (NI - 1);
-      const left = lvl / 0.6, opp = elected(c) ? OPP * u * power * (1 - resist) * (0.6 + 0.9 * threat + 0.5 * K) * clamp(left * Math.sqrt(left), 0, 1.2) : 0;
+      const left = lvl / 0.6, opp = elected(c) ? OPP * u * power * (1 - resist) * (1 - resist) * (0.6 + 0.9 * threat + 0.5 * K) * clamp(left * Math.sqrt(left), 0, 1.2) : 0;
       const oppWhy = [`a kormányoldal (${g.names}) gyengén elkötelezett a hatalmi korlátok iránt (${Math.round(100 * commit)}/100); mandátumaránya ${pct(g.share, 0)}, ${Math.round(g.tenure)} éve kormányoz`,
         threat > 0.3 ? `a támogatottsága ${pct(sup, 0)}: a hatalom megtartása forog kockán` : K > 0.4 ? `válsághelyzet (${Math.round(100 * K)}/100), amely rendkívüli lépésekre ad hivatkozási alapot` : `az erőviszonyok megengedik: az intézményi ellenállás ${Math.round(100 * resist)}/100`];
       // reformlendület esélye az állapotból: a kormányoldal a fennállónál erősebb korlátokat fogad el (a saját mércéje szerinti szint a mutatók felett van), valóban elkötelezett,
       // és van, ami a reform mellett szól: mozgósítás, uniós csatlakozási folyamat, a hivatalba lépés utáni évek
       const tgt = x.map((v, k) => (k === I.corr ? v : clamp(0.08 + 1.1 * (WD[k] * g.dem + (1 - WD[k]) * g.law), 0.04, 0.97))); let room = 0; for (let k = 0; k < NI; k++) room += Math.max(0, tgt[k] - x[k]) / (NI - 1);
       const joining = !!cand && cand.st >= 1 && !c.orgs.includes('EU'), fresh = g.tenure < 3;
-      const ref = elected(c) ? REF * clamp(room / 0.25, 0, 1) * clamp((commit - 0.5) / 0.3, 0, 1) * (0.4 + 1.5 * P.mob + (joining ? 0.6 : 0) + (fresh ? 0.6 : 0)) : 0;
+      const ref = elected(c) ? REF * clamp(room / 0.25, 0, 1) * clamp((commit - 0.4) / 0.3, 0, 1) * (0.4 + 1.5 * P.mob + (joining ? 0.6 : 0) + (fresh ? 1.2 : 0)) : 0;
       const refWhy = [`a kormányoldal (${g.names}) a fennállónál erősebb korlátokat fogad el: elkötelezettsége ${Math.round(100 * commit)}/100, az intézmények átlagos szintje ${Math.round(100 * lvl)}/100`,
         P.mob > 0.25 ? `a tiltakozó mozgósítás reformot követel (${Math.round(100 * P.mob)}/100)` : joining ? 'az uniós csatlakozási folyamat feltételei' : fresh ? 'új kormány: a hivatalba lépés utáni évek a reformok ideje' : `mandátumaránya ${pct(g.share, 0)}`];
       C = contest(w, c, { base, names: g.names, share: g.share, power, resist, commit, eu, hog: g.hog, hd: g.hd, opp, oppWhy, ref, refWhy, tgt }, (e, wt, tone) => logEv(w, c, e, wt, tone)); }

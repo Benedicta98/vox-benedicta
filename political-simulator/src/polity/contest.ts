@@ -46,9 +46,9 @@ export const IDLE = 0.2, BOOST = 5;
 /** havi szándék (a terület mutatóinak összege), amely mellett az átalakítás elindulásának havi esélye a legnagyobb (H0) */
 const FULL = 0.004, H0 = 0.1;
 /** hatalomféltő átalakítás: a terület mutatóinak havi arányos esése (az erőviszonyoktól függő mélységgel szorozva), és a siker utáni lendület szorzója és ideje (nap) */
-export const RATE = 0.03, MOM = 5, MOM_DAYS = 1100;
+export const RATE = 0.03, MOM = 7, MOM_DAYS = 1100;
 /** reformlendület: a terület mutatói havonta a kormányoldal által elfogadott szinttől való elmaradásuk ekkora részével emelkednek (a többség nagyságától függő mélységgel szorozva) */
-export const RATE_UP = 0.03;
+export const RATE_UP = 0.05;
 /** a kormány magatartásán múló mutatók: a helyreállításukhoz nem kell reform */
 export const SOFT = new Set<number>([I.press, I.civil, I.opp, I.rights, I.elect]);
 interface Area { key: string; ks: number[]; down: string; up: string; downFx: string; upFx: string }
@@ -98,14 +98,14 @@ export function contest(w: World, c: Country, o: ContestIn, log: (e: { k: string
   const dir = kind === 1 || (kind === 0 && S[a] < 0) ? -1 : 1;
   const A = AREAS[a], lvl = A.ks.reduce((s, k) => s + P.i[k], 0) / A.ks.length, sup = A.ks.some((k) => k === I.courts || k === I.elect || k === I.checks) && o.share < 0.6;
   // az esély az erőviszonyokból: leépítésnél a kormányoldal ereje az intézmények ellenállásával szemben; helyreállításnál a többség nagysága és a mozgósítás a vétószereplőkkel szemben
-  const ps = dir < 0 ? clamp(0.62 + 0.5 * (o.power - 0.6) - 0.7 * (o.resist - 0.4), 0.1, 0.95) : clamp(0.5 + 0.7 * (o.share - 0.5) + 0.25 * P.mob - (sup ? 0.15 : 0), 0.1, 0.95);
+  const ps = dir < 0 ? clamp(0.62 + 0.5 * (o.power - 0.6) - 1.0 * (o.resist - 0.4), 0.1, 0.95) : clamp(0.5 + 0.7 * (o.share - 0.5) + 0.25 * P.mob - (sup ? 0.15 : 0), 0.1, 0.95);
   const why = kind === 1 ? [...(o.oppWhy ?? []), ...(P.cm?.o === 1 ? ['a korábbi átalakítás sikere felbátorította'] : [])]
     : kind === 2 ? [...(o.refWhy ?? []), ...(P.cm?.o === 2 ? ['a korábbi reform sikere lendületet adott'] : [])]
     : dir < 0 ? [`a kormányoldal (${o.names}) kevesebb korlátot fogad el, mint amennyi fennáll: elkötelezettsége ${p100(o.commit)}, a terület mostani szintje ${p100(lvl)}`, `mandátumaránya ${pct(o.share, 0)}`]
     : [`a kormányoldal (${o.names}) erősebb korlátokat akar a fennállónál: elkötelezettsége ${p100(o.commit)}, a terület mostani szintje ${p100(lvl)}`, `mandátumaránya ${pct(o.share, 0)}`];
   if (o.hog && (o.hd ?? 0) * dir > 0) why.push(o.hog);
   if (r.f() < ps) {
-    P.cg = { gn, a, dir, from: day, until: day + 30 * r.int(8, 24), ...(own ? { o: kind as 1 | 2 } : {}) };
+    P.cg = { gn, a, dir, from: day, until: day + 30 * r.int(8, 24), ...(own ? { o: kind as 1 | 2 } : dir > 0 ? { o: 2 as const } : {}) };
     why.push(dir < 0 ? `az intézményi ellenállás nem volt elég a megállításához (${p100(o.resist)})` : sup ? 'a szükséges többséget megszerezte hozzá' : 'a többsége elég hozzá');
     log({ k: dir < 0 ? 'drive-' : 'drive+', t: `${dir < 0 ? 'Átalakítás' : 'Reform'} ${inCountry(NM(c.id))}: ${dir < 0 ? A.down : A.up}`, why, fx: [dir < 0 ? A.downFx : A.upFx, 'a változás a következő egy-két évben megy végbe, ha a kormány addig hivatalban marad'] }, 0.5, dir < 0 ? -0.3 : 0.3);
     return run();

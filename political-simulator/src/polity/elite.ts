@@ -303,6 +303,10 @@ export function contest(w: World, c: Country, p: LightParty, r: Rng, o: Ctx): 'm
   if (p.support >= 0.2) tell(w, c, 0.5, `${cap(NM(c.id))}: új elnök ${p.short} élén`, why);
   // a kormány vezető pártjának új elnöke veszi át a kormányt, ha addig is a párt elnöke volt a kormányfő (elnöki rendszerben az elnök megbízatása a választásig szól)
   if (old && E.hog === old.id && p.inGov && !sysPres(c) && leadGov(c) === p) seatHog(w, c, win, [`a kormány vezető pártjának (${p.short}) új elnöke lett`]);
+  // parlamentáris rendszerben a kezdőnap óta hivatalban lévő (dokumentált) kormányfő megbízatása is a pártjáé: ha a kormányt vezető párt a visszaesése vagy a veresége miatt
+  // választ új elnököt, az új elnök veszi át a kormányt (a távozás semleges, szimulációként jelölt esemény; a pártelnök életkor miatti visszavonulása nem érinti a kormányfőt)
+  else if (o.mand !== undefined && p.inGov && leadGov(c) === p && (c.inst.system === 'parliamentary' || c.inst.system === 'monarchy') && E.hog && E.p[E.hog]?.q && !E.p[E.hog].party)
+    seatHog(w, c, win, [`a kormányt vezető párt (${p.short}) a visszaesése után új elnököt választott`, 'parlamentáris rendszerben a kormányfő a pártja bizalmából van hivatalban']);
   return kind;
 }
 

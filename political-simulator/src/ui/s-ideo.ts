@@ -25,7 +25,10 @@ import { actor } from '../game/context.ts';
 import { AXES, D, DIM, type Dim, DIMS, fmtDelta, FORMS, I, IND, type Ind, INDS, label, REGIMES, ROW_NAMES, scores, SYSTEMS } from '../polity/dims.ts';
 import { centreOf, govOf } from '../polity/regime.ts';
 import { voterCentre } from '../polity/ideology.ts';
-import { type Change, changesOf, countryRows, dimTrail, factionHead, partiesOf, type PView, regimeYears, track, worldChanges } from '../polity/view.ts';
+import { careerOf, type Change, changesOf, CON_KIND, constitutionOf, countryRows, crownOf, dimTrail, eliteLog, type EliteRow, elitesOf, factionHead, lightFactions, partiesOf, pendingOf, type PView, regimeYears, track, worldChanges, worldConstitution } from '../polity/view.ts';
+import { partyStanceOfReal, type Stance, stanceOfReal } from '../polity/stances.ts';
+import { NM } from '../diplomacy/state.ts';
+import type { ConEvent } from '../world/types.ts';
 
 type Tab = 'map' | 'sys' | 'world';
 const TABS: [Tab, string][] = [['map', 'Pártok'], ['sys', 'Intézmények'], ['world', 'Világ']];
@@ -209,7 +212,40 @@ function sysTab(a: App): Child {
     sec('Mi mozgatja?', g.party ? [kv('Kormányoldal', g.names || '–'), kv('Demokratikus elkötelezettsége', p100(g.dem)), kv('Jogállami elkötelezettsége', p100(g.law)), kv('Mandátumaránya', pct(g.share, 0), g.share >= 0.6 ? 'minősített többség közelében' : g.share < 0.5 ? 'kisebbségben kormányoz' : undefined), kv('Hivatalban', `${num(g.tenure, 1)} éve`)] : kv('Kormányzás', 'nem pártok versenyén alapul'), kv('Tiltakozó mozgósítás', p100(P.mob)), kv('Közelégedettség', num(C.satisfaction, 0)),
       note('Az intézmények akkor gyengülnek, ha a kormányoldal elkötelezettsége elmarad a fennálló szinttől, és ehhez megvan a többsége; akkor erősödnek, ha meghaladja. Az erős ellensúlyok, az uniós tagság és a mozgósítás lassítják a leépítést. A rombolás gyorsabb, mint a helyreállítás.')),
     sec('Fordulatok és okaik', log.length ? log.map((e, i) => eventRow(a, e, i)) : empty('A kezdőnap óta nem történt naplózott fordulat: a rendszer stabil.'), note('Szimulált események, a szimuláció állapotából következnek. A napló a legutóbbi 40 bejegyzést őrzi.')),
-    c !== w.focus ? electLog(a, c) : null];
+    conSec(a, c), c !== w.focus ? electLog(a, c) : null, c !== w.focus ? eliteSec(a, c) : null];
+}
+
+// ---------------------------------------------------------------- Alkotmányos rend, szereplők és áramlatok (minden ország)
+const CON_R: Record<string, string> = { start: 'eljárás indult', ok: 'megvalósult', fail: 'elbukott', drop: 'lekerült a napirendről', ext: 'más folyamat hajtotta végre', throne: 'trónváltás' };
+const ROUTE: Record<string, string> = { referendum: 'népszavazás dönt', parliament: 'a törvényhozás dönt', decree: 'rendeleti úton' };
+const conRow = (e: ConEvent, key: number | string, where?: string): V => h('div', { key, class: 'nw' }, h('b', null, where ? `${where}: ` : '', e.t), h('small', null, `${fmtDate(e.d, 'hu', true)} · ${CON_R[e.r] ?? 'alkotmányos esemény'}${e.yes !== undefined ? ` · igen: ${pct(e.yes, 0)}` : ''}`),
+  e.f && e.f[0] !== e.f[1] ? h('p', null, h('b', null, 'Államforma: '), `${FORMS[e.f[0]] ?? e.f[0]} → ${FORMS[e.f[1]] ?? e.f[1]}`) : null, e.s && e.s[0] !== e.s[1] ? h('p', null, h('b', null, 'Kormányforma: '), `${SYSTEMS[e.s[0]] ?? e.s[0]} → ${SYSTEMS[e.s[1]] ?? e.s[1]}`) : null,
+  e.why.length ? h('p', null, h('b', null, 'Okok: '), e.why.join('; '), '.') : null, e.fx.length ? h('p', null, h('b', null, 'Következmények: '), e.fx.join('; '), '.') : null);
+/** Az államforma és a kormányforma története: a korona elfogadottsága (monarchiában), a folyamatban lévő eljárás, a változások és kísérletek okokkal. */
+function conSec(a: App, c: string): Child {
+  const w = a.w!, K = constitutionOf(w, c); if (!K) return null; const cr = crownOf(w, c), pr = pendingOf(w, c), ev = [...K.events].reverse(), more = a.v('ideo.conmore', false);
+  if (!ev.length && !cr && !pr && !K.changed) return null;
+  return sec('Alkotmányos rend és története', K.changed ? kv('A kezdőnapon', `${FORMS[K.form0] ?? K.form0}, ${SYSTEMS[K.system0] ?? K.system0}`, ` ma: ${FORMS[K.form] ?? K.form}, ${SYSTEMS[K.system] ?? K.system}`) : null,
+    cr ? [kv('A korona elfogadottsága', p100(cr.v), ` modellbecslés; ${Math.abs(cr.v - cr.v0) < 0.005 ? 'a kezdőnap óta változatlan' : `${fmtDelta(cr.v - cr.v0)} a kezdőnap óta`}${cr.shared && cr.seat ? `; közös korona, a székhelye: ${NM(cr.seat)}` : ''}`),
+      cr.drivers.length ? kv('Mi mozgatta?', cr.drivers.slice(0, 4).map((d) => `${d.name} ${fmtDelta(d.d)}`).join('; ')) : null] : null,
+    pr ? kv('Folyamatban lévő eljárás', cap(pr.name), ` ${ROUTE[pr.route] ?? pr.route}; a döntés várható ideje: ${fmtDate(pr.due, 'hu', true)}${pr.why.length ? `; okok: ${pr.why.join('; ')}` : ''}`) : null,
+    ev.slice(0, more ? 40 : 4).map((e, i) => conRow(e, i)), ev.length > 4 && !more ? h('div', { class: 'acts' }, btn(`Mind a ${ev.length} mutatása`, () => a.set('ideo.conmore', true), { small: true })) : null,
+    note(`${cr ? 'A korona elfogadottsága a modell becslése az ország állapotából (stabilitás, elégedettség, korrupció, a kormányoldal irányultsága), nem közvélemény-kutatási adat. ' : ''}Az államforma és a kormányforma változásai, a kísérletek és a trónváltások szimulált események; a szimulációban trónra lépő uralkodók kitalált szereplők.`));
+}
+/** Egy ország szereplői, áramlatai és a szereplők krónikája. Valós személynél csak dokumentált adat áll: a forrás szerinti besorolás (ha van) és a szimulációban történt, semleges pályaállomások. */
+function eliteSec(a: App, c: string): Child {
+  const w = a.w!, rows = elitesOf(w, c); if (!rows.length) return null; const more = a.v('ideo.elitemore', false), act = rows.filter((x) => x.role !== 'X'), gone = rows.length - act.length, log = eliteLog(w, c), names = (q: Stance): string => q.src.map((e) => e.hu).join(', ');
+  const one = (x: EliteRow): V => { const own = x.q ? stanceOfReal(x.q) : undefined, ctx = x.q ? partyStanceOfReal(x.q) : undefined, car = careerOf(w, c, x.id);
+    return h('div', { key: x.id, class: 'nw' }, h('b', null, x.name), h('small', null, [x.roleName, x.partyShort, x.age !== null ? `${x.age} éves` : '', x.real ? 'valós személy' : 'kitalált szereplő'].filter(Boolean).join(' · ')),
+      x.real ? [own ? h('p', null, h('b', null, 'Dokumentált besorolása: '), cap(names(own)), ' (forrás: Wikidata)') : null, ctx ? h('p', null, h('b', null, ctx.party.former ? 'Legutóbbi pártjának besorolása: ' : 'Pártjának dokumentált besorolása: '), cap(names(ctx)), ` (${ctx.party.name}; forrás: Wikidata; a párt besorolása, nem a személy saját álláspontja)`) : null]
+        : [x.pos ? h('p', null, h('b', null, 'Álláspontja: '), AXES.map((k, j) => `${DIM[k].name.toLowerCase()} ${p100(x.pos![j])}`).join(', ')) : null,
+          x.traits.length ? h('p', null, h('b', null, 'Jellemzői: '), [...x.traits].sort((p, q) => q.v - p.v).slice(0, 3).map((t) => `${t.name.toLowerCase()} ${p100(t.v)}`).join(', ')) : null, x.faction ? h('p', null, h('b', null, 'Áramlata: '), x.faction) : null],
+      car.length ? h('p', null, h('b', null, 'Pályája a szimulációban: '), car.map((q) => `${ymd(q.d).y}: ${q.text}${q.party ? ` (${q.party})` : ''}`).join('; ')) : null); };
+  const facs = partiesOf(w, c).filter((p) => !p.full).map((p) => ({ p, f: lightFactions(w, c, p.id) })).filter((x) => x.f.length > 1).slice(0, 5);
+  return [sec(`Szereplők (${act.length})`, act.slice(0, more ? 60 : 6).map(one), act.length > 6 && !more ? h('div', { class: 'acts' }, btn(`Mind a ${Math.min(60, act.length)} mutatása`, () => a.set('ideo.elitemore', true), { small: true })) : null,
+      note(`Valós személyhez a program nem rendel jellemvonást, saját álláspontot és stílust: nála csak a forrásban dokumentált besorolás (ha van ilyen) és a szimulációban történt pályaállomások szerepelnek. A kitalált szereplők jellemzői és álláspontja 0–100 közötti modellértékek.${gone ? ` ${gone} szereplő már visszavonult.` : ''}`)),
+    facs.length ? sec('Párton belüli áramlatok', facs.map((x) => kv(h('span', null, dot(x.p.color), x.p.short), x.f.map((f) => `${f.name} ${pct(f.share, 0)}${f.head ? ` (${f.head.name}, kitalált szereplő)` : ''}`).join(' · '))), note('Az áramlatok súlya a párton belül, a szimuláció állása szerint. Vezetőt csak ott nevezünk meg, ahol kitalált szereplő áll az áramlat élén.')) : null,
+    log.length ? sec('A szereplők krónikája', log.slice(0, 8).map((e, i) => h('div', { key: i, class: 'nw' }, h('b', null, e.t), h('small', null, `${fmtDate(e.d, 'hu', true)} · szimulált esemény`), e.why.length ? h('p', null, h('b', null, 'Okok: '), e.why.join('; '), '.') : null))) : null];
 }
 
 // ---------------------------------------------------------------- Világ
@@ -222,7 +258,16 @@ function worldTab(a: App): Child {
     sec('Megoszlás rezsimtípus szerint', stack(REGIMES.map((r, i): [string, string, number] => [cap(r.short), regColor(a, i), now[i]]), rows.length), h('div', { style: 'height:8px' }), table({ head: ['Rezsimtípus', 'Kezdőnap', 'Most', 'Változás'], rows: REGIMES.map((r, i) => [regTag(a, i), was[i], now[i], now[i] === was[i] ? '±0' : `${now[i] > was[i] ? '+' : '−'}${Math.abs(now[i] - was[i])}`]) }), note(`${rows.length} szuverén ország. A földgömb most ezt a besorolást mutatja; egy országra kattintva az intézményi mutatói nyílnak meg.`)),
     RY.years.length > 2 ? sec('Időbeli alakulás', figure('Országok száma rezsimtípusonként', { legend: ser.map((s) => [s.name, s.color]), chart: lineChart({ series: ser, from: w.start, step: 365.25, unit: '', dg: 0, h: 200, zero: true }), table: tbl, open: a.v('t.ideow', false), toggle: () => a.set('t.ideow', !a.v('t.ideow', false)), note: 'Szimulált értékek, évente.' })) : null,
     sec(`Rendszerváltások a világban (${all.length})`, seg([['all', `Mind (${all.length})`], ['up', `Javulás (${all.filter((x) => x.to < x.from).length})`], ['down', `Romlás (${all.filter((x) => x.to > x.from).length})`]] as [string, string][], flt, (v) => a.set('ideo.wf', v), 'Szűrő'), list.length ? [list.slice(0, more ? 200 : 20).map(line), list.length > 20 && !more ? h('div', { class: 'acts' }, btn(`Mind a ${Math.min(200, list.length)} mutatása`, () => a.set('ideo.more', true), { small: true })) : null] : empty(all.length ? 'Ebben a szűrésben nincs váltás.' : 'A kezdőnap óta egyetlen ország besorolása sem változott.'), note('Szimulált események. Egy sorra kattintva az ország intézményi mutatói és a fordulat részletei nyílnak meg.')),
+    conWorld(a),
     sec('Országok', h('div', { class: 'tblw nettbl itbl' }, h('table', null, h('thead', null, h('tr', null, ['Ország', 'Rezsimtípus', 'Index', 'Változás'].map((x) => h('th', { key: x }, x)))), h('tbody', null, rows.map((x) => h('tr', { key: x.c }, h('td', null, h('button', { type: 'button', class: 'lnk', onclick: () => openIdeo(a, 'sys', x.c) }, x.name), x.est ? h('small', null, ' (becsült kiindulás)') : null), h('td', null, regTag(a, x.regime)), h('td', null, p100(x.dem)), h('td', null, Math.abs(x.dem - x.dem0) < 0.005 ? '±0' : fmtDelta(x.dem - x.dem0))))))), note('A demokrácia-index a tíz intézményi mutatóból számolt 0–100 közötti összesítés. A kiinduló értékek forrása a V-Dem; ahol nincs adat, becslés áll.'))];
+}
+
+/** Az állam- és kormányforma megvalósult változásai és elbukott kísérletei a világban, a legújabbal kezdve. */
+function conWorld(a: App): Child {
+  const w = a.w!, all = worldConstitution(w).filter((e) => e.r !== 'start' && e.r !== 'throne').reverse(), done = all.filter((e) => e.r === 'ok' || e.r === 'ext').length, more = a.v('ideo.cwmore', false);
+  return sec(`Állam- és kormányforma-változások (${done})`, all.length ? [all.slice(0, more ? 60 : 6).map((e, i) => h('button', { key: i, type: 'button', class: 'nw', onclick: () => openIdeo(a, 'sys', e.c) }, h('b', null, e.t), h('small', null, `${fmtDate(e.d, 'hu', true)} · ${cap(CON_KIND[e.k] ?? 'alkotmányos esemény')} · ${CON_R[e.r] ?? ''}`), e.why.length ? h('p', null, `Okok: ${e.why.join('; ')}.`) : null)),
+    all.length > 6 && !more ? h('div', { class: 'acts' }, btn(`Mind a ${Math.min(60, all.length)} mutatása`, () => a.set('ideo.cwmore', true), { small: true })) : null] : empty('A kezdőnap óta egyetlen országban sem változott az államforma vagy a kormányforma, és kísérlet sem volt rá.'),
+    note('Szimulált események: köztársaság kikiáltása, monarchia visszaállítása, áttérés elnöki vagy parlamentáris rendszerre, valamint az elbukott kísérletek. Egy sorra kattintva az ország alkotmánytörténete nyílik meg.'));
 }
 
 export function ideo(a: App): Page {
