@@ -74,3 +74,5 @@ export function factionHead(n: Nation, P: Party, f: Party['factions'][number]): 
   const a = n.actors[f.head]; return a && !a.q && a.active && a.party === P.id ? a : undefined;
 }
 export { INDS };
+/** az alkotmányos réteg nézetei: alkotmánytörténet, folyamatban lévő eljárás, a korona elfogadottsága a mozgatóival (constitution.ts) */
+export { constitutionOf, crownOf, pendingOf, worldConstitution, CON_KIND } from './constitution.ts';

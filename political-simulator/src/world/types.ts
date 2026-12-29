@@ -354,3 +354,28 @@ export interface Intl {
 export interface World { intl?: Intl }
 /** Az Ideo kiegészítése: a kormányra lépéskori elkötelezettség [demokratikus, jogállami] és a kormány addigi ideje hónapban (a kezdőnapon már kormányzó pártnál); a hatalom kísértése ehhez képest számít. */
 export interface Ideo { pe?: [number, number, number]; /** a legutóbbi vereség utáni irányváltás: 1 radikalizálódás, −1 mérséklődés; győzelem törli. Ha újabb vereség követi, a másik irány felé billenti a vitát. */ lr?: number; /** 1, ha a mostani ellenzéki időszak a szimulációban kezdődött (a párt kormányról került ellenzékbe) */ sp?: number }
+/** A Polity kiegészítése: alkotmányos réteg (src/polity/constitution.ts). Régi mentésben hiányzik, az első havi lépés pótolja. */
+export interface Polity { con?: Constitution }
+export type ConKind = 'republic' | 'restoration' | 'dynasty' | 'theocracy' | 'secular' | 'presidential' | 'parliamentary';
+/** Folyamatban lévő alkotmányos eljárás: a kiírástól a döntésig hónapok telnek el. `gn`: az eljárást indító kormány sorszáma (ha közben más kormány alakul, az eljárás lekerülhet a napirendről). */
+export interface ConProcess { k: ConKind; from: number; due: number; route: 'referendum' | 'parliament' | 'decree'; by: string; gn: number; why: string[] }
+/** Az alkotmánytörténet egy sora. `r`: start = eljárás indult, ok = a változás megtörtént, fail = elbukott, drop = lekerült a napirendről, ext = más folyamat (népmozgalom, reform) hajtotta végre, throne = trónváltás. */
+export interface ConEvent { d: number; k: ConKind | 'throne' | 'ext'; r: 'start' | 'ok' | 'fail' | 'drop' | 'ext' | 'throne'; t: string; why: string[]; fx: string[]; /** államforma, illetve kormányforma: [előtte, utána] */ f?: [string, string]; s?: [string, string]; route?: string; /** az igen szavazatok aránya */ yes?: number }
+export interface Constitution {
+  /** az utolsó havi lépés napja; az ekkor látott államforma és kormányforma (a más kód által végrehajtott váltás észleléséhez); a kormányforma az első lépéskor */
+  at: number; sf: [string, string]; s0?: string;
+  /** az alkotmányos változások és kísérletek teljes története (a Polity.log csak az utolsó 40 eseményt őrzi) */
+  h: ConEvent[];
+  /** a korona elfogadottsága 0…1 (csak monarchiában), a kezdőérték, a kezdőnapi állapotból becsült szint, az állapot viszonyítási alapja
+   *  [stabilitás (lassan követi a ténylegeset), korrupció, elégedettség, feszültség, demokráciaindex, az uralkodás hosszából eredő kötődés],
+   *  és a tartós eltolások okonként: [kezdő becslés bizonytalansága, a kormányoldal irányultsága, a közvélemény lassú ingadozása, trónváltás, népszavazás megerősítő hatása, a közös korona székhelye] */
+  cl?: number; cl0?: number; lv?: number; b0?: number[]; co?: number[]; co0?: number;
+  /** közös korona: a székhely ország azonosítója (a székhelyen önmaga); az uralkodás kezdete (nap); a kormányoldal köztársasági irányultsága és a köztársaságpárti pártok mandátumaránya */
+  seat?: string; rs?: number; g?: [number, number];
+  /** a megszűnt monarchia emléke: a korona elfogadottsága a megszűnéskor, a megszűnés napja, közös korona volt-e */
+  old?: { cl: number; d: number; sh?: 1 };
+  /** felgyűlt nyomás folyamatonként („nyomáshónap”); a lezárt kérdések: eddig a napig nem kerülhetnek újra napirendre */
+  q?: Record<string, number>; shut?: Record<string, number>;
+  /** folyamatban lévő eljárás */
+  pr?: ConProcess;
+}

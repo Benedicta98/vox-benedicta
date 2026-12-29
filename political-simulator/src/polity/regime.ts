@@ -19,6 +19,7 @@ import { cap, inCountry } from '../i18n/hungarian.ts';
 import { makeName, poolOf } from '../actors/names.ts';
 import { AXES, D, DIM, DIMS, I, IND, INDS, ND, NI, REGIMES, classify, dist, extreme, fmtDelta, isDem, label, scores } from './dims.ts';
 import { ensurePolity, jit, snapIdeo } from './seed.ts';
+import { stepConstitution } from './constitution.ts';
 
 const c01 = (x: number): number => clamp(x, 0.02, 0.98), ci = (x: number): number => clamp(x, 0.005, 0.99);
 /** a mutató mennyire a demokratikus (1), illetve a jogállami (0) elkötelezettségtől függ */
@@ -32,6 +33,7 @@ const BAND = 0.06;
 const TURNED: Record<string, number> = { HUN: 2026 };
 export const DRIVERS: Record<string, string> = {
   reform: 'alkotmányreform',
+  presid: 'áttérés elnöki rendszerre', parlt: 'áttérés parlamentáris rendszerre', theocr: 'teokratikus fordulat', secular: 'a vallási vezetés főhatalmának megszüntetése', crown: 'monarchia kikiáltása', // alkotmányos réteg (constitution.ts)
   'gov-': 'a kormányoldal hatalomkoncentrációja', 'gov+': 'a kormányoldal intézmény-helyreállítása', law: 'törvénymódosítás', civil: 'a civil társadalom változása', repress: 'a jogok szűkítése visszaszorította a civil szervezeteket',
   coup: 'katonai hatalomátvétel', opening: 'megnyitás a válság nyomán', restore: 'visszatérés a polgári kormányzáshoz', revolt: 'tömegtüntetések kényszerítették ki a változást', crack: 'megtorlás a tiltakozók ellen', emergency: 'rendkívüli jogrend és elhalasztott választás', annul: 'megsemmisített választás',
   thaw: 'enyhülés a vezetőváltás után', purge: 'az új vezetés szigorítása', squeeze: 'a verseny szűkítése vitatott választás után', breakthrough: 'ellenzéki győzelem egyenlőtlen feltételek mellett', tenure: 'hosszú, megszakítás nélküli kormányzás', clean: 'korrupcióellenes intézkedések',
@@ -87,6 +89,7 @@ const wOf = (w: World, c: Country): number => clamp(0.1 + 0.07 * Math.log(1 + c.
 const since = (P: Polity, k: string, day: number): number => day - (P.last?.[k] ?? -99999);
 const fresh = (r: Rng, c: Country): string => makeName(r, poolOf(c.id, ROW.get(c.id)?.sub), r.bool(0.25) ? 1 : 0);
 function newLeader(c: Country, r: Rng): void { c.leader = fresh(r, c); delete c.leaderQ; delete c.leaderActing; delete c.leaderDoubt; c.govNo++; }
+export { add as addInd, lift as liftInd, cut as cutInd, logEv, fresh as freshName, elected as isElected }; // az alkotmányos réteg (constitution.ts) ugyanezekkel a segédekkel dolgozik
 
 /** Mely okok mozdították el leginkább a mutatókat a legutóbbi besorolásváltás óta. */
 function whyOf(P: Polity, dir: number, names: string): string[] {
@@ -242,6 +245,7 @@ function stepCountry(w: World, c: Country, r: Rng): void {
   if (!focus && P.mob > 0.2) for (const p of c.parties) if (p.inGov) p.support *= dexp(-0.012 * P.mob);
   // 6. fordulópontok: az esélyt az állapot adja
   if (!focus) turning(w, c, r, g, K, resist);
+  stepConstitution(w, c); // 7. alkotmányos réteg: államforma és kormányforma (constitution.ts)
   if (P.tr && w.day > P.tr.until) delete P.tr;
   reclass(w, c, g);
   if (t.m === 1) { P.ser.push(snapIdeo(w.day, x)); if (P.ser.length > 90) P.ser.shift(); }

@@ -19,7 +19,7 @@ test('50 év, három független futás: a világ rendszerei mindkét irányban v
     assert.ok(r.stable / n >= 0.55, `${tag}: változatlan ${r.stable}/${n}`); assert.ok(r.moved >= 20, `${tag}: mozdulatlan világ`);
     assert.ok(Math.abs(r.dem[2] - r.dem[0]) < 0.08, `${tag}: átlagos demokráciaindex ${r.dem.map((x) => x.toFixed(3)).join(' → ')}`);
     for (const k of [0, 1, 2, 4]) assert.ok(r.counts[2][k] >= 8, `${tag}: eltűnt egy rezsimtípus (${r.counts[2].join('/')})`);
-    assert.equal(r.noWhy, 0, `${tag}: ok nélküli rendszerváltás`); assert.equal(r.formChanged, 0);
+    assert.equal(r.noWhy, 0, `${tag}: ok nélküli rendszerváltás`); assert.ok(r.formChanged <= 10, `${tag}: ${r.formChanged} országban változott az államforma (az alkotmányos réteg óta előfordulhat, de ritka: legfeljebb az országok huszada)`);
     for (const k of ['up', 'down', 'disputed', 'breakthrough']) assert.ok((r.events[k] ?? 0) > 0, `${tag}: nincs ${k} esemény`);
     assert.ok(r.bytes < 30e6, `${tag}: az állapot mérete ${(r.bytes / 1e6).toFixed(1)} MB`);
   }
