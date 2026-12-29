@@ -44,14 +44,23 @@ const HEAD = { P1075: 'rektor', P1037: 'igazgató', P488: 'elnök' };
  * Kézi sorok: az intézmény vezetői 1875-től. A Wikidata egyetlen rektori állítást tartalmaz (Vigh Andrea, 2013-tól), a többit ez a tábla pótolja.
  * [név, tisztség, kezdő év, záró év, {born: születési év az azonos nevűek megkülönböztetésére, approx: közelítő évszám}]
  */
+/**
+ * Kézi sorok: az intézmény vezetői a magyar Wikipédia „Liszt Ferenc Zeneművészeti Egyetem” szócikkének „Igazgatók, főigazgatók és rektorok” listája szerint.
+ * A névsor és az évszámok a listából valók; a tisztség megnevezése a szócikk szövegét követi, ahol az megadja, másutt a lista címének megfelelő korszakos megnevezés.
+ * Liszt Ferenc elnöksége (1875–1886) a szócikk történeti fejezetéből való. Jelölések: born – születési év a személy azonosításához; closes – a Wikidata záró dátum nélküli
+ * sorát zárja le; nowd – a személynek nincs azonosítható Wikidata-eleme, ezért kézi személyként kerül a fájlba (csak a listában közölt adatokkal).
+ */
 const MANUAL = [
-  ['Liszt Ferenc', 'elnök', '1875', '1886'], ['Erkel Ferenc', 'igazgató', '1875', '1887'], ['Mihalovich Ödön', 'igazgató', '1887', '1919'], ['Hubay Jenő', 'főigazgató', '1919', '1934'],
-  ['Dohnányi Ernő', 'főigazgató', '1934', '1943'], ['Zathureczky Ede', 'főigazgató', '1943', '1957'], ['Szabó Ferenc', 'főigazgató', '1958', '1967', { born: 1902 }],
-  ['Kovács Dénes', 'rektor', '1967', '1980', { born: 1930 }], ['Ujfalussy József', 'rektor', '1980', '1988'], ['Soproni József', 'rektor', '1988', '1994'],
-  ['Lantos István', 'rektor', '1994', '1997', { born: 1949, approx: true }], ['Falvai Sándor', 'rektor', '1997', '2004', { born: 1949 }], ['Batta András', 'rektor', '2004', '2013', { born: 1953 }],
-  ['Farkas Gábor', 'rektor', '2023', null, { born: 1981, approx: true }],
+  ['Liszt Ferenc', 'elnök', '1875', '1886'], ['Erkel Ferenc', 'igazgató', '1875', '1887'], ['Mihalovich Ödön', 'igazgató', '1887', '1919'], ['Dohnányi Ernő', 'főigazgató', '1919', '1919'],
+  ['Hubay Jenő', 'főigazgató', '1919', '1934'], ['Dohnányi Ernő', 'főigazgató', '1934', '1943'], ['Zathureczky Ede', 'igazgató', '1943', '1957'],
+  ['Szabolcsi Bence', 'az igazgatótanács elnöke', '1957', '1958'], ['Szabó Ferenc', 'az igazgatótanács tagja', '1957', '1958', { born: 1902 }], ['Kadosa Pál', 'az igazgatótanács tagja', '1957', '1958'],
+  ['Szabó Ferenc', 'főigazgató', '1958', '1967', { born: 1902 }], ['Kovács Dénes', 'rektor', '1967', '1980', { born: 1930 }], ['Ujfalussy József', 'rektor', '1980', '1988'], ['Soproni József', 'rektor', '1988', '1994'],
+  ['Lantos István', 'rektor', '1994', '1997', { born: 1949 }], ['Falvai Sándor', 'rektor', '1997', '2004', { born: 1949 }], ['Batta András', 'rektor', '2004', '2013', { born: 1953 }],
+  ['Vigh Andrea', 'rektor', '2013', '2023', { born: 1962, closes: true }], ['Kutnyánszky Csaba', 'rektori feladatokkal megbízott rektorhelyettes', '2023', '2025'],
+  ['Farkas Gábor', 'rektor', '2025', null, { nowd: 'hu-farkas-gabor-zongoramuvesz', x: 0, occ: ['zongoraművész'], maj: ['piano'] }],
 ];
-const MANUAL_SRC = 'kézi sor: közismert intézménytörténeti adat, a hivatalos intézménytörténettel egyeztetendő';
+const MANUAL_URL = 'https://hu.wikipedia.org/wiki/Liszt_Ferenc_Zeneművészeti_Egyetem';
+const MANUAL_SRC = 'kézi sor: a magyar Wikipédia „Liszt Ferenc Zeneművészeti Egyetem” szócikkének vezetőlistája szerint (lekérdezve: 2026-12-29)';
 
 // ---- dátumok: napra pontos érték éééé-hh-nn, évre vagy hónapra pontos éééé; az évnél durvább (évtized, század) kimarad ----
 const DATE = /^\d{4}-\d\d-\d\d$/;
@@ -176,11 +185,12 @@ await loadCore([...lfzeIds]);
 // kézi sorok azonosítása: előbb az LFZE-hez kötött személyek magyar címkéje, aztán pontos címke szerinti keresés a zenei foglalkozású emberek között
 const manualHit = [];
 { const music = (q) => majOf(q).length > 0, fit = (q, hint) => CORE.get(q) && (!hint?.born || CORE.get(q).b?.slice(0, 4) === String(hint.born));
-  const found = MANUAL.map(([name, , , , hint]) => [...lfzeIds].filter((q) => CORE.get(q)?.n === name && fit(q, hint)));
-  const rest = MANUAL.filter((m, i) => found[i].length !== 1).map((m) => m[0]);
+  const found = MANUAL.map(([name, , , , hint]) => (hint?.nowd ? [] : [...lfzeIds].filter((q) => CORE.get(q)?.n === name && fit(q, hint))));
+  const rest = uniq(MANUAL.filter((m, i) => !m[4]?.nowd && found[i].length !== 1).map((m) => m[0]));
   const cand = rest.length ? await ask(`SELECT ?p ?n WHERE { VALUES ?n { ${rest.map((n) => `"${n}"@hu`).join(' ')} } ?p rdfs:label ?n ; wdt:P31 wd:Q5 }`) : [];
   await loadCore([...lfzeIds, ...cand.map((x) => x.p)]); await loadLab([...lfzeIds, ...cand.map((x) => x.p)].sort(byQ), 'oigm');
   MANUAL.forEach(([name, , , , hint], i) => {
+    if (hint?.nowd) { manualHit.push(null); return; }
     let hit = found[i];
     if (hit.length !== 1) hit = uniq([...found[i], ...cand.filter((x) => x.n === name).map((x) => x.p)]).filter((q) => fit(q, hint) && music(q));
     if (hit.length > 1 && hit.some((q) => lfzeIds.has(q))) hit = hit.filter((q) => lfzeIds.has(q));
@@ -214,7 +224,19 @@ console.log('   pálya: tanulmányok, munkahelyek, tisztségek, díjak, tanárok
 await loadLab(lfzeList, 'oigm');
 const R1 = await records(lfzeList, {});
 // kézi sorok és a hozzájuk tartozó ellenőrző tábla
-const manualTable = MANUAL.map(([name, title, from, to, hint], i) => { const q = manualHit[i]; if (q && inLfze.has(q)) R1.get(q).pos.push(['pos', title, from, to, { of: LFZE, manual: true, y: true, src: MANUAL_SRC, ...(hint?.approx ? { approx: true } : {}) }]); return { name, title, from, to, q: q && inLfze.has(q) ? q : null, approx: !!hint?.approx }; });
+const manualTable = MANUAL.map(([name, title, from, to, hint], i) => {
+  const q = manualHit[i], ok = !!q && inLfze.has(q), row = { name, title, from, to, q: ok ? q : null, nowd: !!hint?.nowd, closed: false };
+  if (!ok) return row;
+  const o = R1.get(q), open = (r, t, org) => !r[3] && t === title && org === LFZE && (r[2] ?? '').slice(0, 4) === from;
+  if (hint?.closes) {
+    // a Wikidata nyitott végű sora megmarad (a pontos kezdőnappal), csak a záró évet kapja meg a kézi forrásból
+    for (const r of o.pos) if (open(r, r[1], r[4]?.of)) { r[3] = to; r[4] = { ...r[4], endManual: true, src: MANUAL_SRC }; row.closed = true; }
+    // ugyanez a tény munkahelyi sorként (a tisztség megnevezésével): a munkaviszony nyitva marad, a tisztség vége kerül mellé
+    for (const r of o.emp) if (open(r, r[4]?.role, r[1])) r[4] = { ...r[4], roleTo: to, endManual: true, src: MANUAL_SRC };
+  }
+  if (!row.closed) o.pos.push(['pos', title, from, to, { of: LFZE, manual: true, y: true, src: MANUAL_SRC, ...(hint?.approx ? { approx: true } : {}) }]);
+  return row;
+});
 for (const o of R1.values()) o.pos.sort((a, b) => cmp(a[2] ?? a[3] ?? '9999', b[2] ?? b[3] ?? '9999') || a[1].localeCompare(b[1], 'hu'));
 const orgs1 = await orgLabels([...R1.values()].flatMap((o) => [...o.edu, ...o.emp].map((r) => r[1]).concat(o.pos.map((r) => r[4]?.of).filter(Boolean))));
 let unlabeled = 0; for (const o of R1.values()) for (const k of ['edu', 'emp']) { const n = o[k].length; o[k] = o[k].filter((r) => orgs1[r[1]]); unlabeled += n - o[k].length; }
@@ -225,6 +247,8 @@ const occOf = (q) => { const m = majOf(q), rank = (x) => Math.min(99, ...codesOf
 const personOf = (q, o, full) => { const c = CORE.get(q), L = LAB.get(q), occ = hu(occOf(q), 6), gen = hu(L.g, 4), mem = hu(L.m, 5).map((m) => ['mem', m]);
   return { q, n: c.n, ...(c.en ? { en: c.en } : {}), ...(c.b ? { b: c.b } : {}), ...(c.d ? { d: c.d } : {}), ...(c.x === undefined ? {} : { x: c.x }), sl: c.sl, maj: majOf(q), ...(full ? { occ } : {}), ...(full && gen.length ? { gen } : {}), o: [...o.edu, ...o.emp, ...o.pos, ...o.awd, ...o.stu, ...(full ? mem : [])] }; };
 const people1 = lfzeList.map((q) => personOf(q, R1.get(q), true));
+const manualPeople = MANUAL.filter((m) => m[4]?.nowd).map(([name, title, from, to, h]) => ({ q: h.nowd, n: name, x: h.x, sl: 0, maj: h.maj, occ: h.occ, nowd: true, o: [['pos', title, from, to, { of: LFZE, manual: true, y: true, src: MANUAL_SRC }]] }));
+people1.push(...manualPeople);
 const others = Object.fromEntries(uniq(people1.flatMap((p) => p.o.filter((r) => r[0] === 'stu').map((r) => r[1]))).filter((q) => !inLfze.has(q)).sort(byQ).map((q) => { const c = CORE.get(q); return [q, { n: c.n, ...(c.b ? { b: c.b.slice(0, 4) } : {}), ...(c.d ? { d: c.d.slice(0, 4) } : {}) }]; }));
 
 // ---- 3. a külföldi intézmények: a tanárok, a legtöbb wikiszócikkel rendelkező növendékek és az intézmény elemén rögzített vezetők ----
@@ -250,7 +274,7 @@ const rows = (l) => '[\n' + l.map((x) => '    ' + JSON.stringify(x)).join(',\n')
 const count = (people) => { const c = { people: people.length, edu: 0, emp: 0, stu: 0, awd: 0, pos: 0 }; for (const p of people) for (const r of p.o) if (r[0] in c) c[r[0]]++; return c; };
 const write = (file, head, tail) => { fs.mkdirSync(file.replace(/\/[^/]+$/, ''), { recursive: true }); fs.writeFileSync(file, '{\n' + [...Object.entries(head).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`), ...Object.entries(tail).map(([k, v]) => `  ${JSON.stringify(k)}: ${v}`)].join(',\n') + '\n}\n'); return Math.round(fs.statSync(file).size / 1024); };
 const SRC = { status: 'dokumentált', source: 'Wikidata (CC0)', url: 'https://www.wikidata.org/', retrieved: today };
-const kb1 = write('data/people/lfze.json', { ...SRC, inst: LFZE, note: 'Mindenki, akit a Wikidata a Liszt Ferenc Zeneművészeti Egyetemhez köt (ott tanult: P69, ott dolgozott: P108), továbbá az intézmény kézi sorokkal pótolt vezetői. Dokumentált tények: név, dátumok, nem, foglalkozás, hangszer, tanulmányok, munkahelyek, tisztségek, díjak, tanár–tanítvány kapcsolatok, tagságok, műfajok. A „maj” szakkód a foglalkozás- és hangszernevekből képzett besorolás. Személyiségjegy, értékelés, játékmechanikai érték nincs benne; nem nyilvános hallgatói adat sincs: csak nyilvános Wikidata-elemmel rendelkező személyek szerepelnek. A „manual” jelölésű tisztségsorok nem a Wikidatából származnak, a hivatalos intézménytörténettel egyeztetendők.', counts: count(people1) }, { orgs: table(orgs1), others: table(others), people: rows(people1) });
+const kb1 = write('data/people/lfze.json', { ...SRC, inst: LFZE, note: 'Mindenki, akit a Wikidata a Liszt Ferenc Zeneművészeti Egyetemhez köt (ott tanult: P69, ott dolgozott: P108), továbbá az intézmény kézi sorokkal pótolt vezetői. Dokumentált tények: név, dátumok, nem, foglalkozás, hangszer, tanulmányok, munkahelyek, tisztségek, díjak, tanár–tanítvány kapcsolatok, tagságok, műfajok. A „maj” szakkód a foglalkozás- és hangszernevekből képzett besorolás. Személyiségjegy, értékelés, játékmechanikai érték nincs benne; nem nyilvános hallgatói adat sincs: csak nyilvános Wikidata-elemmel rendelkező személyek szerepelnek. A „manual” jelölésű tisztségsorok és az „endManual” jelölésű záró évek nem a Wikidatából származnak: forrásuk a magyar Wikipédia Liszt Ferenc Zeneművészeti Egyetem szócikkének vezetőlistája (a sor „src” mezője szerint). A „nowd” jelölésű személynek nincs azonosítható Wikidata-eleme: róla csak a listában közölt adat szerepel.', counts: count(people1) }, { orgs: table(orgs1), others: table(others), people: rows(people1) });
 const kb2 = write('data/people/intl.json', { ...SRC, note: `A tizenöt külföldi intézmény tanárai (P108), intézményenként a ${TOP} legtöbb wikiszócikkel rendelkező növendék (P69) és az intézmény elemén rögzített vezetők. A több művészeti ágat felölelő intézményekből (mdw, moz, juil, cnsmdp, hmt, udk, hamu, geidai) csak a zenei pályájúak; latin betűs címke nélküli személy nem szerepel. Aki az lfze.json-ban szerepel, itt nem ismétlődik. Az o-sorok csak a felsorolt intézményekre mutató tanulmányokat, munkahelyeket és tisztségeket, a fájlokban szereplő tanárokat és legfeljebb három (a legtöbb wikiszócikkel rendelkező, egymástól különböző) díjat tartalmazzák. Az „orgs” az intézmények elemeit nevezi meg; a másodlagos elemeket (alt) az institutions.json rendeli az intézményhez. Csak nyilvános Wikidata-elemmel rendelkező személyek szerepelnek.`, counts: count(people2) }, { orgs: table(orgs2), people: rows(people2) });
 const kb3 = write('data/inst/institutions.json', { status: 'dokumentált', source: 'Wikidata (CC0)', url: 'https://www.wikidata.org/', retrieved: today, note: 'Törzsadatok a Wikidatából: címke, alapítás (P571, a legkorábbi év), koordináta (P625), honlap (P856), hallgatói létszám (P2196, a legfrissebb keltezett érték) és alkalmazotti létszám (P1128). Az „iso” és a város rögzített; „cityManual”, ha a Wikidata helymegjelölése a várost nem igazolja. A „people” a Wikidatában az intézményhez kötött emberek száma (edu: P69, emp: P108), a másodlagos elemmel (alt) együtt; a prágai akadémia tágabb eleméből csak a zenei pályájúak.' }, { list: rows(institutions) });
 
@@ -265,5 +289,5 @@ console.log('\nintézmények:'); for (const i of institutions) { const qs = [i.q
 for (const [name, people, kb] of [['lfze.json', people1, kb1], ['intl.json', people2, kb2]]) { const c = count(people), e = dated(people, 'edu'), m = dated(people, 'emp'); console.log(`${name}: ${kb} KB | személy ${c.people} | tanulmány ${c.edu} (keltezett ${e[1]}) | munkahely ${c.emp} (keltezett ${m[1]}) | tisztség ${c.pos} | díj ${c.awd} | tanár–tanítvány ${c.stu} | szakkód nélkül ${people.filter((p) => !p.maj.length).length} | születési dátummal ${people.filter((p) => p.b).length}`); }
 { const e = dated(people1, 'edu', [LFZE]), m = dated(people1, 'emp', [LFZE]); console.log(`LFZE-sorok: tanulmány ${e[0]} (keltezett ${e[1]}), munkahely ${m[0]} (keltezett ${m[1]}) | más tanárok (others) ${Object.keys(others).length} | szervezetek ${Object.keys(orgs1).length} | névtelen szervezet miatt kimaradt sor ${unlabeled} | fordított időszak miatt dátum nélkül ${reversed}`); }
 console.log(`institutions.json: ${kb3} KB | intézmény ${institutions.length}`);
-console.log('\nkézi sorok (ellenőrzendők a hivatalos intézménytörténettel):'); for (const m of manualTable) console.log(`  ${m.name.padEnd(18)} ${m.title.padEnd(11)} ${m.from}–${m.to ?? ''}${m.approx ? ' ~' : ''}`.padEnd(48) + (m.q ? `${m.q}  ${CORE.get(m.q).n}${CORE.get(m.q).b ? ' (' + CORE.get(m.q).b.slice(0, 4) + (CORE.get(m.q).d ? '–' + CORE.get(m.q).d.slice(0, 4) : '') + ')' : ''}` : 'nem azonosított'));
-const missing = manualTable.filter((m) => !m.q); if (missing.length) console.warn('nem azonosított:', missing.map((m) => m.name).join(', '));
+console.log('\nkézi sorok (forrás: ' + MANUAL_URL + '):'); for (const m of manualTable) console.log(`  ${m.name.padEnd(18)} ${m.title.slice(0, 26).padEnd(26)} ${m.from}–${m.to ?? ''}${m.closed ? ' (Wikidata-sor lezárva)' : ''}`.padEnd(78) + (m.nowd ? 'kézi személy, Wikidata-elem nélkül' : m.q ? `${m.q}  ${CORE.get(m.q).n}${CORE.get(m.q).b ? ' (' + CORE.get(m.q).b.slice(0, 4) + (CORE.get(m.q).d ? '–' + CORE.get(m.q).d.slice(0, 4) : '') + ')' : ''}` : 'nem azonosított'));
+const missing = manualTable.filter((m) => !m.q && !m.nowd); if (missing.length) console.warn('nem azonosított:', missing.map((m) => m.name).join(', '));

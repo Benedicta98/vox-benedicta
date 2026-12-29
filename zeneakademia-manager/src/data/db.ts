@@ -1,8 +1,8 @@
 /**
- * Dokumentált valós személyek és intézmények. Forrás: Wikidata (CC0); néhány intézménytörténeti sor kézi, a rekordban jelölve.
+ * Dokumentált valós személyek és intézmények. Forrás: Wikidata (CC0); a Liszt Ferenc Zeneművészeti Egyetem vezetőinek sorai kéziek (a magyar Wikipédia szócikkének vezetőlistája szerint), a rekordban jelölve.
  * Csak tény szerepel itt: név, születési és halálozási dátum, szak, tanulmányok, alkalmazás, tisztség, díj, tanár–tanítvány kapcsolat.
  * A játékbeli paraméterek (képességek, ismertség) külön, a model.ts-ben készülnek átlátható szabályokkal, és nem tényállítások.
- * A nem nyilvános hallgatói adatok nem szerepelnek: csak az kerül ide, akinek nyilvános Wikidata-eleme van.
+ * A nem nyilvános hallgatói adatok nem szerepelnek: csak az kerül ide, akinek nyilvános Wikidata-eleme van, továbbá az a vezető, akit a kézi forrás megnevez (nowd jelöléssel, csak az ott közölt adatokkal).
  */
 import lfzeJson from '../../data/people/lfze.json' with { type: 'json' };
 import intlJson from '../../data/people/intl.json' with { type: 'json' };
@@ -11,8 +11,8 @@ import type { Major } from '../sim/dims.ts';
 
 /** [fajta, …]: edu/emp: szervezet, kezdet, vég, meta | pos: megnevezés, kezdet, vég, meta | awd: díj, év | stu: a tanár azonosítója | mem: szervezet */
 export type Rec = [string, ...unknown[]];
-export interface RecMeta { of?: string; role?: string; deg?: string; maj?: string; manual?: boolean; y?: boolean; approx?: boolean; src?: string }
-export interface RealPerson { q: string; n: string; en?: string; b?: string; d?: string; x?: 0 | 1; sl?: number; maj: Major[]; occ?: string[]; gen?: string[]; o: Rec[] }
+export interface RecMeta { of?: string; role?: string; deg?: string; maj?: string; manual?: boolean; y?: boolean; approx?: boolean; src?: string; /** a záró év kézi forrásból való (a sor többi része Wikidata) */ endManual?: boolean; /** a munkahelyi sorban megnevezett tisztség vége */ roleTo?: string }
+export interface RealPerson { q: string; n: string; en?: string; b?: string; d?: string; x?: 0 | 1; sl?: number; maj: Major[]; occ?: string[]; gen?: string[]; /** nincs azonosítható Wikidata-eleme: kézi személy, csak a kézi forrásban közölt adatokkal */ nowd?: boolean; o: Rec[] }
 export interface RealInst { id: string; q: string; n: string; en: string; city: string; cityEn?: string; iso: string; founded: number; lat?: number; lon?: number; web?: string; students: number | null; studentsYear?: number | null; staff: number | null; people: { edu: number; emp: number }; alt?: string[] }
 interface PeopleFile { status: string; source: string; url: string; retrieved: string; note: string; inst?: string; counts?: Record<string, number>; orgs: Record<string, string>; others?: Record<string, { n: string; b?: string; d?: string }>; people: RealPerson[] }
 interface InstFile { status: string; source: string; retrieved: string; note: string; list: RealInst[] }
@@ -32,6 +32,8 @@ const ORGS: Record<string, string> = { ...INTL.orgs, ...LFZE.orgs };
 const OTHERS: Record<string, { n: string; b?: string; d?: string }> = { ...(INTL.others ?? {}), ...(LFZE.others ?? {}) };
 
 export const person = (q?: string | null): RealPerson | undefined => (q ? byQ.get(q) : undefined);
+/** A kézi sorok forrása (a felület forrásmegjelöléséhez). */
+export const MANUAL_SOURCE = { name: 'a magyar Wikipédia „Liszt Ferenc Zeneművészeti Egyetem” szócikkének vezetőlistája', url: 'https://hu.wikipedia.org/wiki/Liszt_Ferenc_Zeneművészeti_Egyetem' };
 export const allPeople = (): RealPerson[] => [...byQ.values()];
 export const realInst = (q?: string | null): RealInst | undefined => (q ? instByQ.get(q) : undefined);
 export const realInstById = (id: string): RealInst | undefined => REAL_INSTS.find((i) => i.id === id);
@@ -82,16 +84,21 @@ export function studySpan(p: RealPerson, inst: RealInst): Span | null {
 }
 export const aliveIn = (p: RealPerson, y: number): boolean => { const b = bornYear(p), d = diedYear(p); return (b === null || b <= y) && (d === null || d >= y); };
 const LEAD = /rektor|igazgató|elnök|director|president|principal|rector/i;
+/** Vezetői megnevezés-e: a helyettes és a testületi tag nem az, kivéve a vezetői feladatokkal megbízott helyettest. */
+const isLead = (t: unknown): boolean => { const x = String(t); return LEAD.test(x) && (!/helyettes|tagja/i.test(x) || /feladatokkal megbízott/i.test(x)); };
 /** Végrehajtó vezetői cím: ha ugyanarra az évre testületi elnök és rektor vagy igazgató is dokumentált, az utóbbi az intézmény vezetője. */
 const EXEC = /rektor|igazgató|director|principal|rector/i;
 /** Ennyi évig fogadható el a kezdőnapon érvényes tényként egy záró dátum nélküli vezetői bejegyzés (két szokásos négyéves ciklus). A régebbi lezáratlan adat a forrás lekérdezéskori állapotát tükrözi, nem a kezdőnapét: az ilyen intézmény élére generált szereplő kerül. */
 export const OPEN_MAX = 8;
-/** Az intézmény dokumentált vezetője az adott évben (rektor, igazgató, elnök), ha a forrás vagy a kézi sor megnevezi. */
-export function leaderIn(inst: RealInst, y: number): { p: RealPerson; r: Rec } | null {
+/** A játszmák kezdőnapja az adott évben (hónap-nap): szeptember 1. A napra pontos kezdetű tisztség csak akkor számít, ha eddig a napig megkezdődött. */
+export const START_MD = '09-01';
+/** Az intézmény dokumentált vezetője az adott év kezdőnapján (rektor, igazgató, elnök), ha a forrás vagy a kézi sor megnevezi. */
+export function leaderIn(inst: RealInst, y: number, md: string = START_MD): { p: RealPerson; r: Rec } | null {
   let best: { p: RealPerson; r: Rec; s: number } | null = null;
   for (const p of byQ.values()) for (const r of p.o) {
-    if (r[0] !== 'pos' || !same(meta(r).of, inst) || !LEAD.test(String(r[1])) || /helyettes/i.test(String(r[1]))) continue;
+    if (r[0] !== 'pos' || !same(meta(r).of, inst) || !isLead(r[1])) continue;
     const s = yearOf(r[2]), e = yearOf(r[3]); if (s === null || s > y || (e !== null && e < y)) continue; if (e === null && diedYear(p) !== null && diedYear(p)! < y) continue;
+    if (s === y && typeof r[2] === 'string' && r[2].length >= 10 && r[2].slice(5) > md) continue; // az év későbbi napján kezdődik
     if (e === null && y - s > OPEN_MAX) continue; // lezáratlan, régi bejegyzés: a forrás valószínűleg nem követte a váltást
     const k = s + (EXEC.test(String(r[1])) ? 10000 : 0); if (!best || k > best.s) best = { p, r, s: k };
   }
@@ -101,7 +108,7 @@ export function leaderIn(inst: RealInst, y: number): { p: RealPerson; r: Rec } |
 export function staleLeaderIn(inst: RealInst, y: number): { p: RealPerson; r: Rec } | null {
   if (leaderIn(inst, y)) return null; let best: { p: RealPerson; r: Rec; s: number } | null = null;
   for (const p of byQ.values()) for (const r of p.o) {
-    if (r[0] !== 'pos' || !same(meta(r).of, inst) || !LEAD.test(String(r[1])) || /helyettes/i.test(String(r[1]))) continue;
+    if (r[0] !== 'pos' || !same(meta(r).of, inst) || !isLead(r[1])) continue;
     const s = yearOf(r[2]); if (s === null || s > y || yearOf(r[3]) !== null || y - s <= OPEN_MAX || (diedYear(p) !== null && diedYear(p)! < y)) continue;
     if (!best || s > best.s) best = { p, r, s };
   }
@@ -110,16 +117,16 @@ export function staleLeaderIn(inst: RealInst, y: number): { p: RealPerson; r: Re
 /** Az intézmény dokumentált vezetőinek sora időrendben. */
 export function leadersOf(inst: RealInst): { p: RealPerson; r: Rec }[] {
   const l: { p: RealPerson; r: Rec }[] = [];
-  for (const p of byQ.values()) for (const r of p.o) if (r[0] === 'pos' && same(meta(r).of, inst) && LEAD.test(String(r[1])) && !/helyettes/i.test(String(r[1]))) l.push({ p, r });
+  for (const p of byQ.values()) for (const r of p.o) if (r[0] === 'pos' && same(meta(r).of, inst) && isLead(r[1])) l.push({ p, r });
   return l.sort((a, b) => (yearOf(a.r[2]) ?? 0) - (yearOf(b.r[2]) ?? 0));
 }
 const span = (a: unknown, b: unknown): string => { const s = typeof a === 'string' ? a.slice(0, 4) : '', e = typeof b === 'string' ? b.slice(0, 4) : ''; return s || e ? `${s}–${e}` : 'évszám nélkül'; };
 /** Egy pályaállomás olvasható leírása: [megnevezés, időszak, forrás]. */
 export function describeRec(r: Rec): [string, string, string] {
-  const m = meta(r), src = m.manual ? 'kézi sor, ellenőrizendő' : 'Wikidata';
+  const m = meta(r), src = m.manual ? 'kézi sor (magyar Wikipédia)' : m.endManual ? 'Wikidata; a záró év kézi sor (magyar Wikipédia)' : 'Wikidata';
   switch (r[0]) {
     case 'edu': return [`tanulmányok: ${orgName(String(r[1]))}${m.maj ? ` (${m.maj})` : ''}${m.deg ? `, ${m.deg}` : ''}`, span(r[2], r[3]), src];
-    case 'emp': return [`${m.role ? m.role + ': ' : 'alkalmazásban: '}${orgName(String(r[1]))}`, span(r[2], r[3]), src];
+    case 'emp': return [`${m.role ? m.role + (m.roleTo ? ` (a tisztség ${m.roleTo}-ig)` : '') + ': ' : 'alkalmazásban: '}${orgName(String(r[1]))}`, span(r[2], r[3]), src];
     case 'pos': return [`${String(r[1])}${m.of ? ` (${orgName(m.of)})` : ''}`, span(r[2], r[3]) + (m.approx ? ' (közelítő)' : ''), src];
     case 'awd': return [String(r[1]), r[2] ? String(r[2]).slice(0, 4) : 'évszám nélkül', src];
     case 'stu': return [`tanára: ${nameOf(String(r[1]))}`, '', src];

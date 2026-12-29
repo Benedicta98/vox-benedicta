@@ -1,7 +1,7 @@
 /** A valós személyekre vonatkozó szabályok: a dokumentált adat és a szimuláció szétválasztása. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LFZE, INTL, leaderIn, OPEN_MAX, realInstById, staleLeaderIn } from '../src/data/db.ts';
+import { LFZE, INTL, describeRec, leaderIn, leadersOf, OPEN_MAX, realInstById, staleLeaderIn } from '../src/data/db.ts';
 import { newWorld } from '../src/sim/newgame.ts';
 import { tick } from '../src/sim/tick.ts';
 import { liveInsts, teachersOf } from '../src/sim/core.ts';
@@ -23,9 +23,10 @@ test('a kezdőnapon a dokumentált vezető áll az intézmény élén, máshol g
   const h = newWorld({ seed: 'real', year: 1990 }), L90 = leaderIn(realInstById('lfze')!, 1990)!; assert.equal(h.people[h.insts.lfze.rector!].q, L90.p.q);
 });
 test('régi, záró dátum nélküli vezetői adatot a játék nem állít a kezdőnapon érvényes tényként', () => {
-  const R = realInstById('lfze')!, st = staleLeaderIn(R, 2026); assert.equal(leaderIn(R, 2026), null, 'LFZE 2026: nincs elfogadható friss vezetői adat');
-  assert.ok(st && 2026 - +String(st.r[2]).slice(0, 4) > OPEN_MAX && !st.r[3], 'a lezáratlan 2013-as bejegyzés régiként jelenik meg');
-  const m = newWorld({ seed: 'real', year: 2026 }), rec = m.people[m.insts.lfze.rector!]; assert.ok(!rec.q, 'LFZE 2026: generált vezető');
+  // Bécs: a forrás egyetlen, 2015-ös, záró dátum nélküli rektori bejegyzést ismer
+  const R = realInstById('mdw')!, st = staleLeaderIn(R, 2026); assert.equal(leaderIn(R, 2026), null, 'mdw 2026: nincs elfogadható friss vezetői adat');
+  assert.ok(st && 2026 - +String(st.r[2]).slice(0, 4) > OPEN_MAX && !st.r[3], 'a lezáratlan 2015-ös bejegyzés régiként jelenik meg');
+  const m = newWorld({ seed: 'real', year: 2026 }), rec = m.people[m.insts.mdw.rector!]; assert.ok(!rec.q, 'mdw 2026: generált vezető');
   const was = Object.values(m.people).find((p) => p.q === st!.p.q); if (was) assert.ok(!was.t?.office, 'a régi bejegyzés szereplője nem kap tisztséget a kezdőnapon');
   for (const i of [realInstById('lfze')!, realInstById('mdw')!]) for (const y of [1990, 2013, 2026]) { const l = leaderIn(i, y); if (l && !l.r[3]) assert.ok(y - +String(l.r[2]).slice(0, 4) <= OPEN_MAX); }
 });
@@ -60,4 +61,17 @@ test('az adatbázis kézi sorai jelöltek, és a Wikidata-sorok forrása megneve
   assert.equal(LFZE.status, 'dokumentált'); assert.match(LFZE.source, /Wikidata/);
   const manual = LFZE.people.flatMap((p) => p.o.filter((r) => r[0] === 'pos' && (r[4] as { manual?: boolean } | undefined)?.manual));
   for (const r of manual) assert.ok((r[4] as { src?: string }).src, 'a kézi sor forrásmegjelölése');
+});
+test('az LFZE vezetői sora a kézi forrás szerint: lezárt 2013-as megbízás, megbízott vezető, 2025-től új rektor', () => {
+  const R = realInstById('lfze')!, at = (y: number): string | undefined => leaderIn(R, y)?.p.n;
+  assert.deepEqual([1875, 1907, 1925, 1945, 1957, 1965, 1990, 2013, 2020, 2024, 2026].map(at), ['Erkel Ferenc', 'Mihalovich Ödön', 'Hubay Jenő', 'Zathureczky Ede', 'Szabolcsi Bence', 'Szabó Ferenc', 'Soproni József', 'Batta András', 'Vigh Andrea', 'Kutnyánszky Csaba', 'Farkas Gábor']);
+  // 2013: a napra pontos kezdet (november 1.) a szeptemberi kezdőnapon még nem érvényes; az év végén már igen
+  assert.equal(leaderIn(R, 2013, '12-31')?.p.n, 'Vigh Andrea'); assert.equal(staleLeaderIn(R, 2026), null);
+  const va = leaderIn(R, 2020)!; assert.equal(va.r[3], '2023'); assert.equal(describeRec(va.r)[2], 'Wikidata; a záró év kézi sor (magyar Wikipédia)');
+  // az igazgatótanács tagja és a rektorhelyettes nem vezető; a rektori feladatokkal megbízott helyettes az
+  assert.ok(!leadersOf(R).some((x) => /tagja/.test(String(x.r[1]))), 'a testületi tag nem vezető'); assert.ok(leadersOf(R).some((x) => /feladatokkal megbízott/.test(String(x.r[1]))));
+  // a Wikidata-elem nélküli vezető: csak a kézi forrás adatai, jellem és becsült születési év tényként nincs
+  const fg = leaderIn(R, 2026)!.p; assert.ok(fg.nowd && !fg.b && fg.o.length === 1 && !/^Q\d+$/.test(fg.q));
+  const m = newWorld({ seed: 'real', year: 2026 }), rec = m.people[m.insts.lfze.rector!]; assert.equal(rec.q, fg.q); assert.ok(rec.ageEst, 'a születési év nem dokumentált: szimulációs feltevésként jelölve');
+  const h = newWorld({ seed: 'real', year: 2013 }); assert.equal(h.people[h.insts.lfze.rector!].name, 'Batta András');
 });

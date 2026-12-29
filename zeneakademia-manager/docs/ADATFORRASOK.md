@@ -11,9 +11,9 @@ Lekérdezés napja: **2026-12-29**.
 | Forrás | Mit ad | Licenc |
 |---|---|---|
 | [Wikidata](https://www.wikidata.org/) SPARQL-végpontja (`query.wikidata.org`) | minden személyi és intézményi adat | CC0 1.0 (közkincs) |
-| Kézi sorok (`MANUAL` tábla a `tools/data/people.mjs` fájlban) | a Liszt Ferenc Zeneművészeti Egyetem vezetői 1875-től, mert a Wikidata csak egyetlen rektori állítást tartalmaz | saját összeállítás, **ellenőrizendő** (lásd 6. pont) |
+| Kézi sorok (`MANUAL` tábla a `tools/data/people.mjs` fájlban) | a Liszt Ferenc Zeneművészeti Egyetem vezetői 1875-től, mert a Wikidata csak egyetlen rektori állítást tartalmaz | a magyar Wikipédia „Liszt Ferenc Zeneművészeti Egyetem” szócikkének „Igazgatók, főigazgatók és rektorok” listája (CC BY-SA 4.0), lekérdezve 2026-12-29 (lásd 6. pont) |
 
-A Wikipédia szövegét a folyamat nem használja. A Wikidata adatai CC0 alatt állnak, forrásmegjelölés nélkül is felhasználhatók; a fájlok fejléce ennek ellenére megnevezi a forrást és a lekérdezés napját.
+A Wikipédia szövegét a folyamat gépi úton nem használja; egyetlen helyen kézzel vettünk át belőle adatot: a Zeneakadémia vezetőinek névsorát és évszámait a magyar szócikk listájából (6. pont), forrásmegjelöléssel. A Wikidata adatai CC0 alatt állnak, forrásmegjelölés nélkül is felhasználhatók; a fájlok fejléce ennek ellenére megnevezi a forrást és a lekérdezés napját.
 
 **Nem nyilvános hallgatói adatot a folyamat nem gyűjt.** Csak az szerepel, akinek nyilvános Wikidata-eleme van; hallgatói névsor, tanulmányi nyilvántartás vagy más zárt forrás nem kerül be. A hiányzó szereplőket a játék generált karakterekkel pótolja.
 
@@ -21,7 +21,7 @@ A Wikipédia szövegét a folyamat nem használja. A Wikidata adatai CC0 alatt �
 
 | Fájl | Tartalom | Méret | Személy | Tanulmány (`edu`) | Munkahely (`emp`) | Tisztség (`pos`) | Díj (`awd`) | Tanár–tanítvány (`stu`) |
 |---|---|---|---|---|---|---|---|---|
-| `data/people/lfze.json` | mindenki, akit a Wikidata a Liszt Ferenc Zeneművészeti Egyetemhez (Q847099) köt, és az intézmény kézi sorokkal pótolt vezetői | 508 149 bájt | 1482 | 2225 | 482 | 76 | 1735 | 993 |
+| `data/people/lfze.json` | mindenki, akit a Wikidata a Liszt Ferenc Zeneművészeti Egyetemhez (Q847099) köt, és az intézmény kézi sorokkal pótolt vezetői | 510 909 bájt | 1484 | 2225 | 482 | 82 | 1735 | 993 |
 | `data/people/intl.json` | a tizenöt külföldi intézmény tanárai, legismertebb növendékei és vezetői | 1 077 619 bájt | 5006 | 3250 | 3740 | 49 | 4059 | 1813 |
 | `data/inst/institutions.json` | a tizenhat intézmény törzsadatai | 5 735 bájt | – | – | – | – | – | – |
 
@@ -29,11 +29,11 @@ A két személyi fájl nem fed át: aki az `lfze.json`-ban szerepel, az `intl.js
 
 ### A Liszt Ferenc Zeneművészeti Egyetem köre (`lfze.json`)
 
-- 1482 személy: 1436 főnél van „itt tanult” (P69), 146 főnél „itt dolgozott” (P108) állítás, 102 főnél mindkettő; két személy (Ujfalussy József, Mihalovich Ödön) csak a kézi vezetői sor révén szerepel.
-- Születési dátum 1451 főnél van (1365 napra pontos), halálozási 895 főnél; nem: 1024 férfi, 458 nő.
+- 1484 személy: 1436 főnél van „itt tanult” (P69), 146 főnél „itt dolgozott” (P108) állítás, 102 főnél mindkettő; négy személy (Ujfalussy József, Mihalovich Ödön, Kutnyánszky Csaba, Farkas Gábor) csak a kézi vezetői sor révén szerepel, közülük Farkas Gábornak nincs azonosítható Wikidata-eleme (`nowd`).
+- Születési dátum 1451 főnél van (1365 napra pontos), halálozási 895 főnél; nem: 1026 férfi, 458 nő.
 - Tanulmánysor összesen 2225, ebből keltezett (van kezdő vagy záró dátuma) 1570, keltezetlen 655. Az egyetemre mutató tanulmánysor 1469: keltezett 1096, keltezetlen 373. Fokozat vagy szak megjelölése 215 soron van.
 - Munkahelysor összesen 482, ebből keltezett 191, keltezetlen 291. Az egyetemre mutató munkahelysor 147: keltezett 39, **keltezetlen 108**. Szerepkör 15 soron van.
-- Tisztségsor 76, ebből 13 kézi (az egyetem vezetői) és 1 a Wikidata rektori állítása.
+- Tisztségsor 82, ebből 19 kézi (az egyetem vezetői) és 1 a Wikidata rektori állítása, amelynek a záró éve kézi forrásból való.
 - Díj 1735 (1656 évszámmal), 630 személynél.
 - Tanár–tanítvány kapcsolat 993, 449 személynél: 701 kapcsolat a fájlban szereplő tanárra mutat, 292 a fájlon kívülire (ők az `others` táblában vannak: 215 fő).
 - Tagság 223, hivatkozott szervezet (`orgs`) 370.
@@ -111,7 +111,7 @@ Pályasorok (az ismeretlen dátum `null`):
 
 - `["edu", iskola eleme, kezdet, vég, {deg, maj}]` – tanulmány; az ötödik elem csak akkor van, ha a fokozat (`deg`) vagy a szak (`maj`) ismert. Ha az állításon csak időpont (P585) van, az kezdet és vég egyaránt; ha kezdet és időpont van, az időpont a vég (az oklevél éve).
 - `["emp", szervezet eleme, kezdet, vég, {role}]` – munkahely; az ötödik elem csak ismert szerepkörnél.
-- `["pos", a tisztség neve, kezdet, vég, {of, …}]` – tisztség; `of` a szervezet eleme, ha ismert. A kézi sorok jelölése: `manual: true`, `y: true` (csak évre pontos), `src`, és ahol az évszám közelítő, `approx: true`.
+- `["pos", a tisztség neve, kezdet, vég, {of, …}]` – tisztség; `of` a szervezet eleme, ha ismert. A kézi sorok jelölése: `manual: true`, `y: true` (csak évre pontos), `src` (a forrás megnevezése). Ha a sor a Wikidatából való, de a záró éve kézi forrásból, a jelölés `endManual: true` és `src`; a tisztséget megnevező munkahelysoron ilyenkor `roleTo` adja meg a tisztség végét, a munkaviszony maga nyitva marad. A Wikidata-elem nélküli személy rekordján `nowd: true` áll, az azonosítója nem Q-szám.
 - `["awd", a díj neve, év]`.
 - `["stu", a tanár eleme]` – a személy tanára.
 - `["mem", a szervezet neve]` – tagság, legfeljebb öt (csak az `lfze.json`-ban).
@@ -130,28 +130,44 @@ A sorrend rögzített szabályt követ, mert a SPARQL-végpont nem adja vissza a
 
 A besorolás tehát gépi: az első kód jó közelítése a fő szaknak, de nem dokumentált tény.
 
-## 6. Kézi sorok – ellenőrizendők
+## 6. Kézi sorok – a Zeneakadémia vezetői
 
-A Wikidata az egyetem vezetői közül egyetlen állítást tartalmaz: Vigh Andrea rektor 2013. november 1-jétől (ez rendes, nem kézi sorként szerepel). A többi vezetőt az alábbi tábla pótolja. **Ezek a sorok közismert intézménytörténeti adatokon alapuló kézi összeállítás részei, nem ellenőrzött forrásból származnak: a hivatalos intézménytörténettel egyeztetendők.** Minden sor jelölése: `{"of": "Q847099", "manual": true, "y": true, "src": "kézi sor: közismert intézménytörténeti adat, a hivatalos intézménytörténettel egyeztetendő"}`; a közelítő évszámú sorokon ezen felül `"approx": true`.
+A Wikidata az egyetem vezetői közül egyetlen állítást tartalmaz: Vigh Andrea rektor 2013. november 1-jétől, záró dátum nélkül. A teljes vezetői sort ezért kézi tábla adja (`MANUAL`, `tools/data/people.mjs`).
+
+**Forrás.** A magyar Wikipédia „Liszt Ferenc Zeneművészeti Egyetem” szócikkének „Igazgatók, főigazgatók és rektorok” listája (<https://hu.wikipedia.org/wiki/Liszt_Ferenc_Zeneművészeti_Egyetem>, CC BY-SA 4.0), lekérdezve 2026. december 29-én. A névsor és az évszámok a listából valók. A tisztség megnevezése a szócikk szövegét követi, ahol az megadja (Erkel: igazgató; Dohnányi 1934-től: főigazgató; Zathureczky: igazgató; Ujfalussytól: rektor); a többi sorban a lista címének megfelelő korszakos megnevezés áll, ezt a lista személyenként nem közli. Liszt Ferenc elnöksége a szócikk történeti fejezetéből való.
+
+Minden kézi sor jelölése: `{"of": "Q847099", "manual": true, "y": true, "src": "kézi sor: a magyar Wikipédia „Liszt Ferenc Zeneművészeti Egyetem” szócikkének vezetőlistája szerint (lekérdezve: 2026-12-29)"}`.
 
 | Név | Tisztség | Időszak | Wikidata-elem | Megjegyzés |
 |---|---|---|---|---|
-| Liszt Ferenc | elnök | 1875–1886 | Q41309 | |
+| Liszt Ferenc | elnök | 1875–1886 | Q41309 | testületi elnök; az intézmény vezetőjének ugyanarra az évre az igazgató számít |
 | Erkel Ferenc | igazgató | 1875–1887 | Q316820 | |
 | Mihalovich Ödön | igazgató | 1887–1919 | Q294066 | a Wikidata nem köti az egyetemhez |
+| Dohnányi Ernő | főigazgató | 1919 | Q78532 | |
 | Hubay Jenő | főigazgató | 1919–1934 | Q709178 | |
 | Dohnányi Ernő | főigazgató | 1934–1943 | Q78532 | |
-| Zathureczky Ede | főigazgató | 1943–1957 | Q1415302 | |
+| Zathureczky Ede | igazgató | 1943–1957 | Q1415302 | |
+| Szabolcsi Bence | az igazgatótanács elnöke | 1957–1958 | Q43855 | háromtagú igazgatótanács; a játékban az elnök számít vezetőnek |
+| Szabó Ferenc | az igazgatótanács tagja | 1957–1958 | Q898138 | testületi tag, nem vezetői sor |
+| Kadosa Pál | az igazgatótanács tagja | 1957–1958 | Q389262 | testületi tag, nem vezetői sor |
 | Szabó Ferenc | főigazgató | 1958–1967 | Q898138 | zeneszerző (1902–1969) |
 | Kovács Dénes | rektor | 1967–1980 | Q463003 | hegedűművész (1930–2005) |
 | Ujfalussy József | rektor | 1980–1988 | Q246358 | a Wikidata nem köti az egyetemhez |
 | Soproni József | rektor | 1988–1994 | Q607696 | |
-| Lantos István | rektor | 1994–1997 | Q4254034 | közelítő évszámok (`approx`) |
+| Lantos István | rektor | 1994–1997 | Q4254034 | |
 | Falvai Sándor | rektor | 1997–2004 | Q368112 | |
-| Batta András | rektor | 2004–2013 | Q791364 | |
-| Farkas Gábor | rektor | 2023– | **nem azonosított** | ellenőrizetlen, közelítő évszámú adat; a sor **nem került be** a fájlba |
+| Batta András | rektor | 2004–2013 | Q791364 | a szócikk szerint 2013 őszéig |
+| Vigh Andrea | rektor | 2013–2023 | Q13360943 | nem új sor: a Wikidata 2013. november 1-jén kezdődő, nyitott végű sora kapta meg a záró évet (`endManual`) |
+| Kutnyánszky Csaba | rektori feladatokkal megbízott rektorhelyettes | 2023–2025 | Q85969931 | a Wikidata-elemen nincs születési dátum, és az egyetemhez sem köti |
+| Farkas Gábor | rektor | 2025– | nincs azonosítható elem | kézi személy (`nowd`), lásd alább |
 
-A személyek azonosítása név szerint történt: előbb az egyetemhez kötött személyek magyar címkéje (ahol kellett, a születési évvel szűkítve), aztán pontos címke szerinti keresés a zenei foglalkozású emberek között. Farkas Gábor zongoraművészt (1981) nem sikerült megbízhatóan azonosítani: a Wikidatában ilyen névvel botanikus, építész, politikus, történész, író és egy adat nélküli elem található, ezért a sor nem került be a fájlba.
+**Azonosítás.** A személyeket név szerint kerestük: előbb az egyetemhez kötött személyek magyar címkéje között (ahol kellett, a születési évvel szűkítve), aztán pontos címke szerint a zenei foglalkozású emberek között.
+
+**Farkas Gábor.** A lista szerint 2025-től ő az egyetem rektora; a szócikk a kinevezésről egy 2025. május 15-i sajtóhírre hivatkozik. A Wikidatában ilyen névvel botanikus, építész, politikus, történész, író, zenei producer és egy adat nélküli elem található; a zongoraművészt egyikkel sem lehet megbízhatóan azonosítani, és a magyar Wikipédián sincs róla szócikk. Ezért kézi személyként szerepel, kizárólag a listában közölt adatokkal: név, szakterület (zongoraművész) és a tisztség. Születési éve nincs az adatbázisban; a játék az életkorát szimulációs feltevésként kezeli, és az adatlapon így is jelöli.
+
+**A 2013-as váltás.** A játszmák szeptember 1-jén indulnak. A napra pontos kezdetű tisztség csak akkor számít, ha a kezdőnapig megkezdődött, ezért a 2013-as kezdőévben az egyetem élén Batta András áll (a szócikk szerint 2013 őszéig volt rektor), Vigh Andrea megbízatása pedig csak november 1-jén kezdődik.
+
+**Amit ez az egyeztetés nem fed le.** A forrás lexikonszócikk, nem az intézmény hivatalos története; azzal nem vetettük össze. A szócikk változatának azonosítóját nem rögzítettük, csak a lekérdezés napját. A tisztségek pontos megnevezése több sorban korszakos megnevezés, nem forrásból vett adat.
 
 ## 7. A nemzetközi kör válogatása
 
@@ -211,10 +227,10 @@ Két intézménynek két Wikidata-eleme van (`alt`):
 
 ## 8. Ismert hiányok és korlátok
 
-- **Az egyetem vezetői.** A Wikidatában egyetlen rektori állítás van (Vigh Andrea, 2013. november 1-jétől; az állítás forrása az intézmény 2013-as híre), záró dátum nélkül. A Wikidata tehát azt rögzíti, hogy a megbízatás 2013-ban elkezdődött, azt nem, hogy meddig tartott. A kézi összeállítás szerint 2023-tól új rektor van hivatalban (Farkas Gábor zongoraművész), de ezt ellenőrzött forrásból nem sikerült megerősíteni, és a Wikidata-elemét sem sikerült azonosítani, ezért a sor nem került be. **2013 utánra a vezetői sor hiányos.** A játék ezt így kezeli: záró dátum nélküli vezetői bejegyzést legfeljebb nyolc évig (két szokásos négyéves ciklus) fogad el a kezdőnapon érvényes tényként (`OPEN_MAX`, `src/data/db.ts`); a régebbi lezáratlan adat helyett generált vezető áll az intézmény élén, és a felület megmondja, mi az adatbázis utolsó vezetői adata, és miért nem használja. A 2026-os kezdőévben ez a Zeneakadémián kívül három intézményt érint (Bécs: 2015-ös, Prága: 2013-as, Tokió: 2016-os lezáratlan bejegyzés); a szabály óvatos, ezért olyan vezetőt is kihagyhat, aki a valóságban ma is hivatalban van. A 2013 előtti vezetők kézi sorok, ellenőrizendők.
+- **Az egyetem vezetői.** A Wikidatában egyetlen rektori állítás van (Vigh Andrea, 2013. november 1-jétől; az állítás forrása az intézmény 2013-as híre), záró dátum nélkül. A vezetői sort ezért kézi sorok adják a magyar Wikipédia szócikkének listája szerint (6. pont); ez lexikonforrás, a hivatalos intézménytörténettel nem vetettük össze. A jelenlegi rektornak nincs azonosítható Wikidata-eleme: róla csak a név, a szakterület és a tisztség szerepel. A többi intézménynél a vezetői adat továbbra is csak a Wikidatából jön, ezért ott él az óvatossági szabály: záró dátum nélküli vezetői bejegyzést a játék legfeljebb nyolc évig (két szokásos négyéves ciklus) fogad el a kezdőnapon érvényes tényként (`OPEN_MAX`, `src/data/db.ts`); a régebbi lezáratlan adat helyett generált vezető áll az intézmény élén, és a felület megmondja, mi az adatbázis utolsó vezetői adata, és miért nem használja. A 2026-os kezdőévben ez három intézményt érint (Bécs: 2015-ös, Prága: 2013-as, Tokió: 2016-os lezáratlan bejegyzés); a szabály olyan vezetőt is kihagyhat, aki a valóságban ma is hivatalban van.
 - **Keltezetlen munkaviszonyok.** Az egyetemre mutató 147 munkahelysorból 108-nak nincs dátuma, a nemzetközi fájl 3740 munkahelysorából 3322-nek. A tanári pálya időbeli elhelyezéséhez a születési és halálozási dátum, illetve a tanulmányok ideje ad támpontot.
 - **Keltezetlen tanulmányok.** Az egyetemre mutató 1469 tanulmánysorból 373 keltezetlen; a külföldi intézményeknél az arány sokkal rosszabb (3250 sorból 2830 keltezetlen).
-- **Tisztségek.** Tanszékvezetői, dékáni, rektorhelyettesi megbízatásokat a Wikidata alig rögzít; a 76 tisztségsor nagy része országgyűlési képviselőség vagy dátum nélküli „egyetemi tanár”.
+- **Tisztségek.** Tanszékvezetői, dékáni, rektorhelyettesi megbízatásokat a Wikidata alig rögzít; a 82 tisztségsor nagy része országgyűlési képviselőség vagy dátum nélküli „egyetemi tanár”.
 - **Létszámadatok.** Az egyetemnek nincs hallgatói és alkalmazotti létszáma a Wikidatában (`students`, `staff`: `null`). Több intézmény adata régi (Moszkva: 1900; Tokió: 2009) vagy keltezetlen.
 - **Lefedettség.** A Wikidata azt tartalmazza, akiről valaki elemet készített: a régebbi nemzedékek, a szólisták és a zeneszerzők felülreprezentáltak, a zenekari művészek, a tanárok és a közelmúlt végzősei alul. A 146 dokumentált oktató a valós tanári karnak töredéke.
 - **Foglalkozások.** A Wikidata foglalkozáslistái egyenetlenek (előadóknál gyakori a „zeneszerző”, „hangszerelő” megjelölés), ezért a `maj` első kódja nem mindig a valós főszak.

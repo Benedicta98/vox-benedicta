@@ -1,7 +1,7 @@
 /** Képernyők: nemzetközi kapcsolatok, pedagógiai térkép, történelmi archívum. */
 import { bars, box, btn, CAT, dimRow, DOC, dt, empty, esc, ev, grid, h, head, hover, kv, meter, note, pc, pts, sec, seg, select, stat, tabs, tag, tbl, yearFig, yr, type Child } from './kit.ts';
 import { ser, who, worldMean, yfig } from './view.ts';
-import { describeRec, INTL, leadersOf, LFZE, realInstById, rosterIn, yearOf as recYear } from '../data/db.ts';
+import { describeRec, INTL, leadersOf, LFZE, MANUAL_SOURCE, realInstById, rosterIn, yearOf as recYear } from '../data/db.ts';
 import { countryName, relation, VDEM_INFO } from '../sim/context.ts';
 import { headcount, liveDepts, liveInsts, teachersOf, yearOf } from '../sim/core.ts';
 import { NPD, PATHS, PD, PDIM, PDIMS, plabel } from '../sim/dims.ts';
@@ -82,7 +82,7 @@ export function archive(a: App): Child {
       const L = leadersOf(R), ro = rosterIn(R, y0), byQ = new Map<string, string>(); for (const p of Object.values(m.people)) if (p.q) byQ.set(p.q, p.id);
       const nm = (q: string, n: string): Child => (byQ.has(q) ? who(a, byQ.get(q)) : n);
       return grid(sec('Dokumentált vezetők', box('doc', 'A nyilvános adatbázis szerint', L.length ? L.map(({ p, r }, k) => { const d = describeRec(r), s = recYear(r[2]); return h('div', { key: k }, kv(nm(p.q, p.n), d[1], [d[0], d[2] !== 'Wikidata' ? ` · ${d[2]}` : '', s !== null && s > y0 ? ' · a kezdőév utáni valós tisztség: a szimuláció ettől eltérhet' : ''])); }) : h('p', null, 'Az adatbázis ehhez az intézményhez nem ismer vezetői tisztséget; a kezdőnapon generált szereplő áll az élén.')),
-          note('A kézi sorok közismert intézménytörténeti adatok, a hivatalos intézménytörténettel egyeztetendők. A nyitott végű tisztségek a Wikidata lekérdezéskori állapotát tükrözik, amely a valóságtól elmaradhat.')),
+          note(`${L.some(({ r }) => describeRec(r)[2] !== 'Wikidata') ? `A kézi sorok forrása ${MANUAL_SOURCE.name}; a névsor és az évszámok onnan valók, a tisztség megnevezése a szócikk szövegét követi, ahol az megadja. ` : ''}A nyitott végű tisztségek a forrás lekérdezéskori állapotát tükrözik, amely a valóságtól elmaradhat.`)),
         sec(`Dokumentált oktatók a kezdőévben (${y0})`, box('doc', `${ro.teachers.length} személy`, ro.teachers.length ? h('p', null, ro.teachers.slice(0, 60).map(({ p, s }, k) => [k ? ', ' : '', nm(p.q, p.n), s.est ? '*' : ''])) : h('p', null, 'Nincs dokumentált oktató erre az évre.'), ro.teachers.length > 60 ? h('p', { class: 'note' }, `…és további ${ro.teachers.length - 60} fő.`) : null), note('* az időszakot a forrás nem közli: az itt-tanítás éveit átlátható szabály becsüli a születési évből és a pálya többi adatából.')),
         sec(`Dokumentált növendékek a kezdőévben (${y0})`, box('doc', `${ro.students.length} személy`, ro.students.length ? h('p', null, ro.students.slice(0, 60).map(({ p }, k) => [k ? ', ' : '', nm(p.q, p.n)])) : h('p', null, 'Nincs dokumentált növendék erre az évre.')), note('Csak olyan egykori növendékek, akiknek a tanulmányai nyilvános forrásban szerepelnek. Ma tanuló hallgatók adatait a játék nem tartalmazza.'))); }
     if (tab === 'world') { const Y = m.ser.year ?? [], tot = PATHS.reduce((s, d) => s + (m.stats['path:' + d.id] ?? 0), 0), P = PATHS.map((d) => ({ d, n: m.stats['path:' + d.id] ?? 0, s: (m.stats['pn:' + d.id] ?? 0) ? (m.stats['ps:' + d.id] ?? 0) / m.stats['pn:' + d.id] : null })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n), [o1, t1] = a.fig('w-st'), [o2, t2] = a.fig('w-dv');

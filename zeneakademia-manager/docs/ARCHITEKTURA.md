@@ -28,7 +28,7 @@ zeneakademia-manager/
     ui/            a felület: tiszta függvények az állapotból a virtuális DOM-ba
     app/           belépési pontok: önálló (main.ts) és összekapcsolt (main-linked.ts)
   tools/           build, hosszú futás, adatépítés
-  tests/           31 teszt
+  tests/           32 teszt
   docs/            dokumentáció és a hosszú futások jelentései
 ```
 
@@ -103,7 +103,7 @@ A szabályok egy helyen, a `src/sim/people.ts` és a `src/data/db.ts` fájlban v
 - A képességek az egyetemi oktató szakmai alapszintjéről indulnak, vagyis önmagukban nem minősítenek. Az ismertség a dokumentált pályából (díjak, tisztségek, tanítványok) számolódik; a pedagógiai készség a dokumentált tanítás éveivel és a dokumentált tanítványok számával, a vezetői képesség a dokumentált vezetői tisztségekkel nő. Ezek játékparaméterek, nem a személyről szóló állítások.
 - Nincs hozzájuk rendelt haláleset, botrány, fegyelmi ügy, személyes konfliktus; két valós személy között nincs személyes viszony.
 - Pedagógiai iskolának nem tagjai és nem vezetői; javaslatot csak hivatalból (rektorként) terjesztenek elő.
-- A kezdőnapon tisztséget csak az kap, akinek a vezetői megbízatását a forrás a kezdőévre megnevezi. Záró dátum nélküli vezetői adatot a játék legfeljebb nyolc évig fogad el; a régebbi lezáratlan bejegyzés helyett generált vezető áll az intézmény élén, és a felület ezt megmondja.
+- A kezdőnapon tisztséget csak az kap, akinek a vezetői megbízatását a forrás a kezdőévre megnevezi. Napra pontos kezdetű megbízatás csak akkor számít, ha a kezdőnapig (szeptember 1.) megkezdődött. Záró dátum nélküli vezetői adatot a játék legfeljebb nyolc évig fogad el; a régebbi lezáratlan bejegyzés helyett generált vezető áll az intézmény élén, és a felület ezt megmondja.
 - A kezdőnap után a pályájuk a szimulációé: megválaszthatják őket, átigazolhatnak, nyugdíjba mehetnek. Ezek szimulált események, a felület így is jelöli őket.
 
 ## A felület (`src/ui`)

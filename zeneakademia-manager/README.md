@@ -15,7 +15,7 @@ cd zeneakademia-manager && npm ci
 npm run build      # dist/index.html (önálló) és dist/kozos.html (összekapcsolt)
 npm run dev        # fejlesztői kiszolgáló: http://localhost:5179 (összekapcsolt: /kozos)
 npm run check      # típusellenőrzés
-npm test           # 31 teszt, nagyjából 45 másodperc
+npm test           # 32 teszt, nagyjából 45 másodperc
 npm run longrun -- --from 2026 --years 50     # önálló hosszú futás, jelentéssel
 npm run data       # a valós adatbázis újraépítése a Wikidatából
 ```
@@ -66,5 +66,5 @@ A részletek: [docs/ADATFORRASOK.md](docs/ADATFORRASOK.md).
 - A tanévrend egységes modellnaptár: minden ország intézményei ugyanazt a ritmust követik.
 - A kiemelt intézményen kívül a többi intézmény szereplői mintával futnak (egy szereplő több embert képvisel).
 - A pénzügyi nagyságrendek, a fizetések és a tandíjak modellértékek, nem az intézmények valós költségvetései.
-- A valós adatbázis a Wikidata lefedettségét tükrözi: a régebbi nemzedékek, a szólisták és a zeneszerzők felülreprezentáltak; tanszékvezetői, dékáni megbízatások alig szerepelnek benne. A Zeneakadémia vezetőinek sora 2013 előttre megjelölt kézi sorokból áll, 2013 utánra hiányos (lásd az adatforrások leírását).
+- A valós adatbázis a Wikidata lefedettségét tükrözi: a régebbi nemzedékek, a szólisták és a zeneszerzők felülreprezentáltak; tanszékvezetői, dékáni megbízatások alig szerepelnek benne. A Zeneakadémia vezetőinek sora megjelölt kézi sorokból áll: forrásuk a magyar Wikipédia szócikkének vezetőlistája, a hivatalos intézménytörténettel nem vetettük össze. A jelenlegi rektornak nincs azonosítható Wikidata-eleme, ezért róla csak a név, a szakterület és a tisztség szerepel (lásd az adatforrások leírását).
 - Az összekapcsolt módban a politikai világ megfigyelő módban, magától él: a két játék egyszerre, egy felületről még nem játszható.

@@ -54,7 +54,7 @@ export function newWorld(o: NewGame = {}): MWorld {
   if (y >= 1920) for (const i of all) { const n = Math.round(1 + 3 * i.pos[PD.intl]); for (let k = i.partners.length; k < n; k++) { const C = all.filter((x) => x.id !== i.id && !i.partners.some((p) => p.with === x.id) && relation(m, i.iso, x.iso) > 0); const x = r.weighted(C, (x) => Math.max(0.01, 0.5 * (1 - Math.abs(x.prestige - i.prestige) * 2) + 0.3 * fit(i.pos, x.pos) + 0.003 * relation(m, i.iso, x.iso))); if (!x) break; i.partners.push({ with: x.id, kind: 'exchange', since: y, v: 0.35 }); if (!x.partners.some((p) => p.with === i.id)) x.partners.push({ with: i.id, kind: 'exchange', since: y, v: 0.35 }); } }
   m.rank = all.map((i): [string, number] => [i.id, i.prestige]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
   const f = m.insts[focus];
-  chron(m, 'found', `A szimuláció kezdete: ${fmtDate(day)}. Kiemelt intézmény: ${f.name} (${f.city}). ${lead.length ? `A dokumentált vezető a kezdőévben: ${lead[0]}. ` : ''}Innen minden esemény a szimuláció terméke, nem dokumentált történet.`, { inst: focus, w: 1 });
+  chron(m, 'found', `A szimuláció kezdete: ${fmtDate(day)} Kiemelt intézmény: ${f.name} (${f.city}). ${lead.length ? `A dokumentált vezető a kezdőévben: ${lead[0]}. ` : ''}Innen minden esemény a szimuláció terméke, nem dokumentált történet.`, { inst: focus, w: 1 });
   if (o.role && o.role !== 'observer') { makePlayer(m, f, o.role, o); assignTeachers(m, f); }
   feedbackYear(m); recordYear(m);
   return m;
