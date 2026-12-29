@@ -1,0 +1,72 @@
+/** Pártok és szereplők havi élete: pénz, szervezet, témaválasztás, viszonyok, ambíciók, generációváltás. */
+import type { Actor, World } from '../world/types.ts';
+import { actor, inGov, isPlayerParty, news, party, politicians, remember, rngOf, seatsOf, shiftSupport } from '../game/context.ts';
+import { clamp, clamp01, dexp } from '../core/dmath.ts';
+import { bestIssue, pledgesFor } from './campaign.ts';
+import { POLICY } from '../gov/policies.ts';
+import { createActor, relate, shiftRel } from '../actors/create.ts';
+import { poolOf } from '../actors/names.ts';
+import { ROW } from '../world/data.ts';
+import { ymd } from '../core/calendar.ts';
+import { say } from '../events/text.ts';
+import { startThread } from '../events/threads.ts';
+import { headTakesOffice } from '../institutions/country.ts';
+
+export function stepParties(w: World): void {
+  const n = w.nation, r = rngOf(w, 'parties');
+  for (const p of n.parties) {
+    if (!p.active) continue; const s = n.support[p.id] ?? 0, seats = seatsOf(n, p.id), L = actor(n, p.leader), prev = p.pollMemory.at(-1) ?? s;
+    p.pollMemory.push(Math.round(s * 1000) / 1000); if (p.pollMemory.length > 30) p.pollMemory.shift();
+    // állami támogatás + tagdíj + adomány − működés
+    p.funds = Math.max(0, Math.round(p.funds + 0.35 * seats + 26 * s + p.members * 0.0011 + 9 * s * (0.4 + (L?.fame ?? 0.3)) - 4 - 16 * p.org * (0.3 + s)));
+    p.org = clamp(p.org + 0.02 * (clamp(0.16 + 1.15 * s + (p.funds > 150 ? 0.10 : -0.05), 0.08, 0.92) - p.org), 0.05, 0.97);
+    p.members = Math.max(100, Math.round(p.members * (1 + 0.25 * (s - prev) + r.n(0, 0.004)))); p.stanceGov = inGov(n, p.id) ? 1 : -1;
+    p.cohesion = clamp(p.cohesion + 0.05 * (0.63 + 0.12 * ((L?.approval ?? 45) - 45) / 20 + 0.9 * clamp(s - prev, -0.05, 0.05) - 0.10 * Math.max(0, seats / Math.max(1, n.mps.length) - 0.55) - p.cohesion) + r.n(0, 0.008), 0.15, 0.95);
+    p.credibility = clamp(p.credibility + 0.018 * (0.5 - p.credibility), 0.08, 0.95);
+    for (const q of n.parties) if (q !== p && q.active) p.relations[q.id] = clamp((p.relations[q.id] ?? 0) * 0.975 + (inGov(n, p.id) === inGov(n, q.id) ? (inGov(n, p.id) ? 1.2 : 0.35) : -0.7) + r.n(0, 0.9), -100, 100);
+    // témaválasztás tanulással: ha a téma nem hoz szavazót, vált
+    if (!isPlayerParty(w, p.id) && ymd(w.day).m % 3 === (p.id.charCodeAt(0) % 3)) {
+      const back = p.pollMemory.at(-4) ?? s, l = (p.learn['issue:' + p.focusIssue] ??= { n: 0, v: 0 }); l.n = Math.min(20, l.n + 1); l.v += (clamp((s - back) * 25, -1, 1) - l.v) / Math.min(6, l.n + 1);
+      const i = bestIssue(w, p, r); if (i !== p.focusIssue) p.focusIssue = i; if (r.bool(0.3)) pledgesFor(w, p, r, 3);
+    }
+    // más által már teljesített vállalás lezárul; a lejártakat számon kérik
+    for (const x of p.pledges) if (x.state === 'open' && x.from !== undefined && (x.target - x.from) * (n.policy[x.policy] - x.target) >= 0) { x.state = 'kept'; if (inGov(n, p.id)) { p.credibility = clamp(p.credibility + 0.015, 0.1, 0.95); const t = actor(n, x.to); if (t) remember(n, t, { day: w.day, kind: 'betartott ígéret', who: p.leader, v: 0.9 }); } }
+    for (const x of p.pledges) if (x.state === 'open' && x.due < w.day) { const d = POLICY.get(x.policy)!; if (inGov(n, p.id)) { x.state = 'broken'; p.credibility = clamp(p.credibility - 0.03, 0.08, 0.95); shiftSupport(n, p.id, -0.018); if (r.bool(0.6)) news(w, { topic: 'politics', w: 0.42, title: say(n, r, [`Elmaradt ígéret: ${d.name.toLowerCase()}`, `Nem teljesült a ${p.short} vállalása: ${d.name.toLowerCase()}`]), body: `${p.short} korábban vállalta: ${x.target > n.policy[x.policy] ? d.up : d.down}. A határidő eredmény nélkül telt el.`, actors: [p.leader], tone: -0.4, data: { issue: d.issue } }); const t = actor(n, x.to); if (t) remember(n, t, { day: w.day, kind: 'megszegett ígéret', who: p.leader, v: -0.95 }); } else x.due = w.day + 900; }
+    // belső áramlatok: a mellőzött csoport feszültsége
+    for (const f of p.factions) { f.loyalty = clamp(f.loyalty + (f.issue === p.focusIssue ? 0.015 : -0.006) + r.n(0, 0.012), 0.1, 0.95); if (!actor(n, f.head)?.active) { const c = politicians(n, p.id); if (c.length) f.head = r.pick(c).id; } }
+    const f0 = p.factions.find((f) => f.loyalty < 0.22 && f.share > 0.12); if (f0 && !n.threads.some((t) => !t.over && t.kind === 'leadership') && w.day - (n.effect['lead:' + p.id] ?? -9999) > 1300 && w.day - (n.effect['last:leadership'] ?? -9999) > 200 && r.bool(0.08)) { const h = actor(n, f0.head); if (h && h.id !== p.leader) { startThread(w, 'leadership', { actors: [h.id, p.leader], data: { party: p.id, issue: f0.issue } }); f0.loyalty = 0.4; } }
+    if (!L?.active || L.party !== p.id) { const c = politicians(n, p.id).sort((a, b) => b.fame - a.fame); if (c.length && !n.threads.some((t) => !t.over && t.kind === 'leadership' && t.data.party === p.id)) startThread(w, 'leadership', { actors: ['', p.leader], data: { party: p.id, child: 1, forced: 1 } }); else if (!c.length) { const a = createActor(n, r, poolOf(n.id, ROW.get(n.id)?.sub), 'politician', 'pártelnök', p.id, ymd(w.day).y, { fame: 0.35 }); p.leader = a.id; } }
+  }
+}
+
+/** Szereplők havi lépése: ismertség és népszerűség, viszonyok elhalványulása, visszavonulás, új tehetségek. */
+export function stepActors(w: World): void {
+  const n = w.nation, r = rngOf(w, 'actors'), y = ymd(w.day).y;
+  for (const a of Object.values(n.actors)) {
+    if (!a.active) continue; const lead = n.parties.find((p) => p.active && p.leader === a.id);
+    const base = lead ? 34 + 34 * clamp01((n.support[lead.id] ?? 0) * 1.3) + 14 * (a.traits.charisma - 0.5) + (inGov(n, lead.id) ? 0.22 * (n.satisfaction - 50) : 0) : 44 + 16 * (a.traits.charisma - 0.5);
+    a.approval = clamp(a.approval + 0.10 * (base - a.approval) + r.n(0, 1.1), 5, 92);
+    a.fame = clamp01(a.fame + (lead ? 0.02 * (0.85 - a.fame) : -0.004 * a.fame) + r.n(0, 0.004)); a.energy = clamp01(a.energy + 0.1);
+    for (const m of a.mem) m.w *= 0.985; // az emlék halványul, de a súlyosak megmaradnak
+    if (a.mem.length > 24) a.mem = a.mem.filter((m) => Math.abs(m.v * m.w) > 0.08);
+    for (const k in a.rel) { const o = n.actors[k]; if (!o || !o.active) { delete a.rel[k]; continue; } a.rel[k] *= 0.992; }
+    const age = y - a.born, me = w.player?.actor === a.id; const top = !!lead || n.government?.pm === a.id || n.president.actor === a.id, quit = dexp((age - 80) * 0.22) * 0.05 * (top ? 0.5 : 1), dead = a.q ? 0 : dexp((age - 92) * 0.09) * 0.03;
+    if (!me && r.f() < quit + dead) retire(w, a, r.f() < dead / (quit + dead));
+    else if (!a.party && a.kind === 'politician' && a.role === 'volt miniszter' && r.bool(0.03)) a.active = false;
+  }
+  // utánpótlás
+  for (const p of n.parties) if (p.active) { const k = politicians(n, p.id).length, want = Math.round(4 + 12 * clamp01((n.support[p.id] ?? 0) * 2)); if (k < want && r.bool(0.5)) { const a = createActor(n, r, poolOf(n.id, ROW.get(n.id)?.sub), 'politician', 'szakpolitikus', p.id, y, { born: y - r.int(28, 48) }); if (r.bool(0.08)) { a.fame = 0.45; a.traits.charisma = Math.max(a.traits.charisma, 0.75); news(w, { topic: 'party', w: 0.36, title: say(n, r, [`Feltörekvő arc a ${p.short} soraiban: ${a.name}`, `${a.name}: egy új nemzedék hangja`]), body: `${y - a.born} éves, szakterülete ${a.issue === p.focusIssue ? 'a párt fő témája' : 'eltér a párt fő témájától'}.`, actors: [a.id], tone: 0.2 }); } } }
+  for (const [role, kind] of ROLES) if (!Object.values(n.actors).some((a) => a.active && a.role === role)) createActor(n, r, poolOf(n.id, ROW.get(n.id)?.sub), kind, role, null, y);
+  const l = Object.values(n.actors).filter((a) => a.active); for (let i = 0; i < 6; i++) { const a = r.pick(l), b = r.pick(l); if (a !== b) shiftRel(a, b, r.n(0, 5) + 0.03 * (relate(b, a) - relate(a, b))); }
+  // régen kilépett szereplők törlése, ha senki sem hivatkozik rájuk
+  const keep = new Set([n.president.actor, n.government?.pm, w.player?.actor, ...n.parties.map((p) => p.leader), ...(n.government?.ministers.map((m) => m.actor) ?? [])]);
+  if (Object.keys(n.actors).length > 260) for (const a of Object.values(n.actors)) if (!a.active && a.fame < 0.5 && !keep.has(a.id)) delete n.actors[a.id];
+}
+const ROLES: [string, Actor['kind']][] = [['jegybankelnök', 'institution'], ['legfőbb ügyész', 'institution'], ['az alkotmánybíróság elnöke', 'institution'], ['számvevőszéki elnök', 'institution'], ['szakszervezeti vezető', 'institution'], ['egyetemi rektor', 'institution'], ['civil szervezet vezetője', 'institution'], ['EU-főtárgyaló', 'diplomat'], ['nagykövet', 'diplomat'], ['műsorvezető', 'journalist'], ['oknyomozó újságíró', 'journalist'], ['főszerkesztő', 'journalist'], ['politikai elemző', 'journalist'], ['kabinetfőnök', 'adviser'], ['kommunikációs tanácsadó', 'adviser'], ['gazdasági tanácsadó', 'adviser'], ['jogi tanácsadó', 'adviser'], ['kamarai elnök', 'institution']];
+function retire(w: World, a: Actor, dead: boolean): void {
+  const n = w.nation, r = rngOf(w, 'actors'), age = ymd(w.day).y - a.born; a.active = false;
+  if (a.fame > 0.45) news(w, { topic: 'politics', w: 0.35 + 0.35 * a.fame, title: dead ? `Elhunyt ${a.name}` : say(n, r, [`Visszavonul ${a.name}`, `${a.name} lezárja közéleti pályáját`]), body: `${a.ageEst ? 'Bejelentette a döntést.' : `${age} éves volt${dead ? '.' : ', amikor bejelentette a döntést.'}`} Utolsó tisztsége: ${a.role}.${a.q ? ' (Szimulált esemény.)' : ''}`, actors: [a.id], tone: dead ? -0.4 : 0 });
+  a.role = 'volt ' + a.role.replace(/^volt /, ''); const g = n.government; if (g) { g.ministers = g.ministers.filter((m) => m.actor !== a.id); if (g.pm === a.id) { const P = party(n, g.parties[0])!; const c = politicians(n, P.id).filter((x) => x.id !== a.id).sort((x, z) => z.fame - x.fame)[0]; if (c) { g.pm = c.id; c.role = w.countries[n.id].inst.pmTitle; c.since = w.day; if (P.leader === a.id) P.leader = c.id; news(w, { topic: 'politics', w: 0.85, title: `${c.name} veszi át a kormány vezetését`, body: `${a.name} távozása után a ${P.short} ${c.name} mellett döntött.`, actors: [c.id] }); } } }
+  // az államfő távozása: öröklésnél az utód azonnal trónra lép, másutt 45 napon belül új államfőt választanak
+  if (n.president.actor === a.id) { if (w.countries[n.id].inst.head.by === 'hereditary') { n.president.until = w.day; headTakesOffice(w); } else n.president.until = Math.min(n.president.until, w.day + 45); }
+}

@@ -1,0 +1,1407 @@
+{
+ "version": "2026-12-28",
+ "note": "Dokumentált kiinduló tények a nemzetközi kapcsolatok szimulációjához. Az adatok keresési találatok kivonatain alapulnak (az elsődleges oldalak a gyűjtéskor nem voltak megnyithatók); az u: true jelű tételek egy része nem volt megerősíthető. A szankciós szintek és a csatlakozási előrehaladás (prog) a modell saját mérőszámai, nem hivatalos adatok. Ami a játék kezdőnapja után történik, az szimuláció.",
+ "rules": {
+  "qmv": {
+   "states": 0.55,
+   "pop": 0.65,
+   "block": 4,
+   "src": [
+    "https://www.legislation.gov.uk/eut/teu/article/16/data.html",
+    "https://www.consilium.europa.eu/en/council-eu/voting-system/qualified-majority/",
+    "https://eur-lex.europa.eu/EN/legal-content/glossary/qualified-majority.html"
+   ]
+  }
+ },
+ "energy": {
+  "ids": [
+   "ARE",
+   "AUS",
+   "AZE",
+   "BRA",
+   "CAN",
+   "DZA",
+   "IDN",
+   "IRN",
+   "IRQ",
+   "KAZ",
+   "KWT",
+   "MYS",
+   "NGA",
+   "NOR",
+   "OMN",
+   "QAT",
+   "RUS",
+   "SAU",
+   "TKM",
+   "USA"
+  ],
+  "unsure": [
+   "AGO",
+   "GUY",
+   "LBY",
+   "TTO",
+   "VEN"
+  ],
+  "src": [
+   "https://www.iea.org/reports/key-world-energy-statistics-2020/transformation",
+   "https://www.iea.org/reports/key-world-energy-statistics-2021/transformation",
+   "https://en.trend.az/business/energy/3482304.html",
+   "https://www.energyinst.org/statistical-review"
+  ],
+  "note": "A legnagyobb nettó kőolaj- és földgázexportőrök; a sorrend közelítő, a lista a 2019–2025-ös adatokon alapul."
+ },
+ "formats": [
+  {
+   "id": "V4",
+   "hu": "Visegrádi Négyek",
+   "since": 1991,
+   "m": [
+    "CZE",
+    "HUN",
+    "POL",
+    "SVK"
+   ],
+   "src": [
+    "https://www.visegradfund.org/news/30th-anniversary-visegrad-group",
+    "https://www.gov.pl/web/diplomacy/visegrad-group"
+   ],
+   "council": true
+  },
+  {
+   "id": "BENELUX",
+   "hu": "Benelux Unió",
+   "since": 1958,
+   "m": [
+    "BEL",
+    "LUX",
+    "NLD"
+   ],
+   "src": [
+    "https://www.benelux.int/en/information-for-citizens/benelux-union/about-us/benelux-treaty/",
+    "https://treatydatabase.overheid.nl/en/Treaty/Details/011744"
+   ],
+   "council": true
+  },
+  {
+   "id": "NORDIC",
+   "hu": "Északi Tanács",
+   "since": 1952,
+   "m": [
+    "DNK",
+    "FIN",
+    "ISL",
+    "NOR",
+    "SWE"
+   ],
+   "src": [
+    "https://Norden.org/en/information/history-nordic-council",
+    "https://nordics.info/show/artikel/nordic-council-and-nordic-council-of-ministers"
+   ],
+   "council": true
+  },
+  {
+   "id": "BALTIC",
+   "hu": "Balti Közgyűlés",
+   "since": 1991,
+   "m": [
+    "EST",
+    "LTU",
+    "LVA"
+   ],
+   "src": [
+    "https://www.baltasam.org/en/history/pre-history",
+    "https://Wikipedia.com/wiki/Baltic_Assembly"
+   ],
+   "council": true
+  },
+  {
+   "id": "WEIMAR",
+   "hu": "Weimari Háromszög",
+   "since": 1991,
+   "m": [
+    "DEU",
+    "FRA",
+    "POL"
+   ],
+   "src": [
+    "https://www.iiea.com/images/uploads/resources/An_Overview_of_Sub-Regional_Groupings_in_the_EU.pdf"
+   ],
+   "council": true
+  },
+  {
+   "id": "B9",
+   "hu": "Bukaresti Kilencek",
+   "since": 2015,
+   "m": [
+    "BGR",
+    "CZE",
+    "EST",
+    "HUN",
+    "LTU",
+    "LVA",
+    "POL",
+    "ROU",
+    "SVK"
+   ],
+   "src": [
+    "https://www.gmfus.org/event/bucharest-nine-enhancing-security-natos-eastern-flank",
+    "https://Www.Wikipedia.org/wiki/Bucharest_Nine"
+   ],
+   "council": true
+  },
+  {
+   "id": "3SI",
+   "hu": "Három Tenger Kezdeményezés",
+   "since": 2015,
+   "m": [
+    "AUT",
+    "BGR",
+    "CZE",
+    "EST",
+    "GRC",
+    "HRV",
+    "HUN",
+    "LTU",
+    "LVA",
+    "POL",
+    "ROU",
+    "SVK",
+    "SVN"
+   ],
+   "src": [
+    "https://3seas.eu/about/past-summits/dubrovnik-summit-2016",
+    "https://www.mfa.gov.lv/en/three-seas-initiative"
+   ]
+  },
+  {
+   "id": "QUAD",
+   "hu": "Quad (négyoldalú biztonsági párbeszéd)",
+   "since": 2007,
+   "m": [
+    "AUS",
+    "IND",
+    "JPN",
+    "USA"
+   ],
+   "src": [
+    "https://fiia.fi/en/publication/the-us-japan-india-australia-quadrilateral-security-dialogue",
+    "https://www.aspistrategist.org.au/aspis-decades-quad-1-0-and-quad-2-0/"
+   ]
+  },
+  {
+   "id": "AUKUS",
+   "hu": "AUKUS",
+   "since": 2021,
+   "m": [
+    "AUS",
+    "GBR",
+    "USA"
+   ],
+   "src": [
+    "https://www.deccanherald.com/india/quad-aukus-and-indias-balancing-act-1036712.html",
+    "https://research.nus.edu.sg/eai/wp-content/uploads/2022/07/EAIBB-No.-1611-Australia-and-the-Quad-2.pdf"
+   ]
+  },
+  {
+   "id": "G7",
+   "hu": "G7",
+   "since": 1975,
+   "m": [
+    "CAN",
+    "DEU",
+    "FRA",
+    "GBR",
+    "ITA",
+    "JPN",
+    "USA"
+   ],
+   "src": [
+    "https://www.bundesregierung.de/breg-en/service/archive/archive/the-history-of-the-g7-397438",
+    "https://www.g7.utoronto.ca/summit/1975rambouillet/index.html"
+   ]
+  },
+  {
+   "id": "MED9",
+   "hu": "MED9 (dél-európai uniós tagállamok)",
+   "since": 2013,
+   "m": [
+    "CYP",
+    "ESP",
+    "FRA",
+    "GRC",
+    "HRV",
+    "ITA",
+    "MLT",
+    "PRT",
+    "SVN"
+   ],
+   "src": [
+    "https://www.gov.si/en/registries/projects/slovenian-presidency-of-med9/",
+    "https://en.wikipedia.org/wiki/EU_Med_Group"
+   ],
+   "council": true
+  }
+ ],
+ "p5": [
+  "CHN",
+  "FRA",
+  "GBR",
+  "RUS",
+  "USA"
+ ],
+ "g7order": [
+  "FRA",
+  "USA",
+  "GBR",
+  "DEU",
+  "JPN",
+  "ITA",
+  "CAN"
+ ],
+ "presidency": {
+  "list": [
+   [
+    "2010-01",
+    "ESP"
+   ],
+   [
+    "2010-07",
+    "BEL"
+   ],
+   [
+    "2011-01",
+    "HUN"
+   ],
+   [
+    "2011-07",
+    "POL"
+   ],
+   [
+    "2012-01",
+    "DNK"
+   ],
+   [
+    "2012-07",
+    "CYP"
+   ],
+   [
+    "2013-01",
+    "IRL"
+   ],
+   [
+    "2013-07",
+    "LTU"
+   ],
+   [
+    "2014-01",
+    "GRC"
+   ],
+   [
+    "2014-07",
+    "ITA"
+   ],
+   [
+    "2015-01",
+    "LVA"
+   ],
+   [
+    "2015-07",
+    "LUX"
+   ],
+   [
+    "2016-01",
+    "NLD"
+   ],
+   [
+    "2016-07",
+    "SVK"
+   ],
+   [
+    "2017-01",
+    "MLT"
+   ],
+   [
+    "2017-07",
+    "EST"
+   ],
+   [
+    "2018-01",
+    "BGR"
+   ],
+   [
+    "2018-07",
+    "AUT"
+   ],
+   [
+    "2019-01",
+    "ROU"
+   ],
+   [
+    "2019-07",
+    "FIN"
+   ],
+   [
+    "2020-01",
+    "HRV"
+   ],
+   [
+    "2020-07",
+    "DEU"
+   ],
+   [
+    "2021-01",
+    "PRT"
+   ],
+   [
+    "2021-07",
+    "SVN"
+   ],
+   [
+    "2022-01",
+    "FRA"
+   ],
+   [
+    "2022-07",
+    "CZE"
+   ],
+   [
+    "2023-01",
+    "SWE"
+   ],
+   [
+    "2023-07",
+    "ESP"
+   ],
+   [
+    "2024-01",
+    "BEL"
+   ],
+   [
+    "2024-07",
+    "HUN"
+   ],
+   [
+    "2025-01",
+    "POL"
+   ],
+   [
+    "2025-07",
+    "DNK"
+   ],
+   [
+    "2026-01",
+    "CYP"
+   ],
+   [
+    "2026-07",
+    "IRL"
+   ],
+   [
+    "2027-01",
+    "LTU"
+   ],
+   [
+    "2027-07",
+    "GRC"
+   ],
+   [
+    "2028-01",
+    "ITA"
+   ],
+   [
+    "2028-07",
+    "LVA"
+   ],
+   [
+    "2029-01",
+    "LUX"
+   ],
+   [
+    "2029-07",
+    "NLD"
+   ],
+   [
+    "2030-01",
+    "SVK"
+   ],
+   [
+    "2030-07",
+    "MLT"
+   ]
+  ],
+  "src": [
+   "https://eur-lex.europa.eu/eli/dec/2016/1316/oj/eng",
+   "https://eur-lex.europa.eu/eli/dec/2009/908/2021-12-13/eng"
+  ],
+  "note": "A 2016/1316 tanácsi határozat 2030 végéig rögzíti a sorrendet; utána a modell a legutóbbi teljes kört ismétli (feltevés)."
+ },
+ "hosts": {
+  "G7": {
+   "2024": "ITA",
+   "2025": "CAN",
+   "2026": "FRA",
+   "2027": "USA"
+  },
+  "G20": {
+   "2024": "BRA",
+   "2025": "ZAF",
+   "2026": "USA",
+   "2027": "GBR",
+   "2028": "KOR"
+  },
+  "NATO": {
+   "2024": "USA",
+   "2025": "NLD",
+   "2026": "TUR"
+  },
+  "COP": {
+   "2024": "AZE",
+   "2025": "BRA",
+   "2026": "TUR",
+   "2027": "ETH"
+  },
+  "BRICS": {
+   "2024": "RUS",
+   "2025": "BRA",
+   "2026": "IND"
+  }
+ },
+ "dates": {
+  "G7": {
+   "2024": "2024-06-13",
+   "2025": "2025-06-15",
+   "2026": "2026-06-15"
+  },
+  "G20": {
+   "2024": "2024-11-18",
+   "2025": "2025-11-22",
+   "2026": "2026-12-14",
+   "2027": "2027-11-27"
+  },
+  "NATO": {
+   "2024": "2024-07-09",
+   "2025": "2025-06-24",
+   "2026": "2026-07-07"
+  },
+  "COP": {
+   "2024": "2024-11-11",
+   "2025": "2025-11-10",
+   "2026": "2026-11-09",
+   "2027": "2027-11-08"
+  },
+  "BRICS": {
+   "2024": "2024-10-22",
+   "2025": "2025-07-06",
+   "2026": "2026-09-12"
+  },
+  "UNGA": {
+   "2026": "2026-09-22"
+  }
+ },
+ "skip": {
+  "NATO": [
+   2027
+  ]
+ },
+ "unsureDates": [
+  "G20 2027",
+  "COP 2027"
+ ],
+ "bricsOrder": [
+  "BRA",
+  "RUS",
+  "IND",
+  "CHN",
+  "ZAF"
+ ],
+ "brics": [
+  {
+   "id": "BRA",
+   "since": "2009"
+  },
+  {
+   "id": "RUS",
+   "since": "2009"
+  },
+  {
+   "id": "IND",
+   "since": "2009"
+  },
+  {
+   "id": "CHN",
+   "since": "2009"
+  },
+  {
+   "id": "ZAF",
+   "since": "2010"
+  },
+  {
+   "id": "EGY",
+   "since": "2024-01-01"
+  },
+  {
+   "id": "ETH",
+   "since": "2024-01-01"
+  },
+  {
+   "id": "IRN",
+   "since": "2024-01-01"
+  },
+  {
+   "id": "ARE",
+   "since": "2024-01-01"
+  },
+  {
+   "id": "SAU",
+   "since": "2024-01-01",
+   "u": true
+  },
+  {
+   "id": "IDN",
+   "since": "2025-01-06"
+  }
+ ],
+ "natoNext": "ALB",
+ "summitSrc": {
+  "G7": [
+   "https://www.international.gc.ca/world-monde/international_relations-relations_internationales/g7/index.aspx?lang=eng",
+   "https://g7.canada.ca/en/g7-information/about/"
+  ],
+  "G20": [
+   "https://www.gov.br/g20/en/news/brasil-hands-over-g20-presidency-to-south-africa",
+   "https://g20.utoronto.ca/summits/index.html"
+  ],
+  "NATO": [
+   "https://www.nato.int/cps/en/natohq/events_226992.htm",
+   "https://www.nato.int/cps/en/natohq/226799.htm"
+  ],
+  "COP": [
+   "https://unfccc.int/sites/default/files/resource/cop2024_L9E.pdf",
+   "https://wmo.int/zh-hans/node/25038"
+  ],
+  "BRICS": [
+   "https://en.wikipedia.org/wiki/Member_states_of_BRICS",
+   "https://www.brics-info.org/649da13d56b878ab6485f8d4c6ce4ca4/"
+  ],
+  "UNGA": [
+   "https://un.org/en/ga/81/meetings",
+   "https://www.un.org/en/high-level-week-2026"
+  ]
+ },
+ "sanctions": [
+  {
+   "by": "EU",
+   "on": "RUS",
+   "lvl": 2,
+   "since": "2014-07-31",
+   "until": "2022-02-25",
+   "why": "war",
+   "ref": "UKR",
+   "hold": true,
+   "renew": [
+    "01-31",
+    "07-31"
+   ],
+   "src": [
+    "https://eur-lex.europa.eu/eli/reg/2014/833/oj",
+    "https://www.clearygottlieb.com/news-and-insights/publication-listing/eu-imposes-wide-ranging-sectoral-sanctions-against-russia28"
+   ],
+   "note": "Az első ágazati szankciók elfogadásának napja (2014. augusztus 1-jétől alkalmazandók). Hathavonta, egyhangúsággal hosszabbították meg."
+  },
+  {
+   "by": "EU",
+   "on": "RUS",
+   "lvl": 3,
+   "since": "2022-02-25",
+   "why": "war",
+   "ref": "UKR",
+   "needs": "war",
+   "renew": [
+    "01-31",
+    "07-31"
+   ],
+   "fixed": [
+    [
+     "2026-06-25",
+     "2027-07-31",
+     365
+    ],
+    [
+     "2026-12-17",
+     "2029-12-31",
+     1095
+    ]
+   ],
+   "src": [
+    "https://finance.ec.europa.eu/news/eu-adopts-first-package-sanctions-against-russia-its-illegal-war-against-ukraine-2022-02-23_lt",
+    "https://finance.ec.europa.eu/news/eu-adopts-2nd-package-sanctions-against-russia-its-illegal-war-against-ukraine-2022-02-25_en",
+    "https://www.consilium.europa.eu/en/press/press-releases/2026/06/25/russia-s-war-of-aggression-against-ukraine-council-extends-economic-sanctions-for-another-year/",
+    "https://www.consilium.europa.eu/en/press/press-releases/2026/12/17/22nd-package-of-sanctions-eu-extends-sanctions-for-three-more-years-and-cuts-off-russia-s-financial-networks-revenue-streams-and-access-to-the-eu/"
+   ],
+   "u": true,
+   "note": "A 2022. február 25-i második csomagtól. 2026 közepéig hathavonta hosszabbították meg; 2026. június 25-én 12 hónapra, 2026. december 17-én 36 hónapra (2029 decemberének végéig). A lejárat pontos napja és az évenkénti felülvizsgálat szavazási rendje nem volt megerősíthető, ezért a modell a lejáratkor szavaztat."
+  },
+  {
+   "by": "USA",
+   "on": "RUS",
+   "lvl": 3,
+   "since": "2022-02-25",
+   "why": "war",
+   "ref": "UKR",
+   "needs": "war",
+   "src": [
+    "https://www.mcdermottlaw.com/insights/us-uk-and-eu-launch-coordinated-sanctions-on-russias-oil-giants/",
+    "https://www.legal500.com/intelligence/global/international-law/russia-ukraine-sanctions-update-month-of-november-2026"
+   ],
+   "sinceApprox": true,
+   "note": "A szint a modell besorolása; a kezdőnap a 2022. február végi első intézkedések közelítő napja."
+  },
+  {
+   "by": "GBR",
+   "on": "RUS",
+   "lvl": 3,
+   "since": "2022-02-25",
+   "why": "war",
+   "ref": "UKR",
+   "needs": "war",
+   "src": [
+    "https://gov.uk/government/news/uk-clamps-down-on-shady-networks-supplying-putins-illegal-war-with-new-sanctions-package",
+    "https://www.kharon.com/brief/russia-sanctions-ukraine-war-anniversary-uk-australia-canada"
+   ],
+   "sinceApprox": true,
+   "note": "A szint a modell besorolása; a kezdőnap a 2022. február végi első intézkedések közelítő napja."
+  },
+  {
+   "by": "CAN",
+   "on": "RUS",
+   "lvl": 3,
+   "since": "2022-02-25",
+   "why": "war",
+   "ref": "UKR",
+   "needs": "war",
+   "src": [
+    "https://www.canada.ca/en/global-affairs/news/2026/11/minister-anand-announces-additional-sanctions-to-reduce-russias-missile-capabilities-and-raise-economic-costs.html",
+    "https://www.canada.ca/en/global-affairs/news/2026/03/minister-anand-announces-additional-sanctions-against-russia.html"
+   ],
+   "sinceApprox": true,
+   "note": "A szint a modell besorolása; a kezdőnap a 2022. február végi első intézkedések közelítő napja."
+  },
+  {
+   "by": "JPN",
+   "on": "RUS",
+   "lvl": 2,
+   "since": "2022-02-25",
+   "why": "war",
+   "ref": "UKR",
+   "needs": "war",
+   "src": [
+    "https://www.themoscowtimes.com/2026/11/21/britain-japan-and-new-zealand-tighten-sanctions-on-russia",
+    "https://sanctionsnews.bakermckenzie.com/australia-japan-align-with-eu-and-uk-and-introduce-further-sanctions-against-russia-alongside-further-uk-and-eu-sanctions-developments/"
+   ],
+   "sinceApprox": true,
+   "note": "A szint a modell besorolása; a kezdőnap a 2022. február végi első intézkedések közelítő napja."
+  },
+  {
+   "by": "AUS",
+   "on": "RUS",
+   "lvl": 3,
+   "since": "2022-02-25",
+   "why": "war",
+   "ref": "UKR",
+   "needs": "war",
+   "src": [
+    "https://www.kharon.com/brief/russia-sanctions-ukraine-war-anniversary-uk-australia-canada",
+    "https://sanctionsnews.bakermckenzie.com/australia-japan-align-with-eu-and-uk-and-introduce-further-sanctions-against-russia-alongside-further-uk-and-eu-sanctions-developments/"
+   ],
+   "sinceApprox": true,
+   "note": "A szint a modell besorolása; a kezdőnap a 2022. február végi első intézkedések közelítő napja."
+  },
+  {
+   "by": "CHE",
+   "on": "RUS",
+   "lvl": 3,
+   "since": "2022-02-25",
+   "why": "war",
+   "ref": "UKR",
+   "needs": "war",
+   "src": [
+    "https://www.seco.admin.ch/en/newnsb/Byvj7-WGL93MiOgIL-f2p",
+    "https://seco.admin.ch/seco/en/home/seco/nsb-news.msg-id-87386.html"
+   ],
+   "sinceApprox": true,
+   "note": "A szint a modell besorolása; a kezdőnap a 2022. február végi első intézkedések közelítő napja."
+  },
+  {
+   "by": "NOR",
+   "on": "RUS",
+   "lvl": 3,
+   "since": "2022-02-25",
+   "why": "war",
+   "ref": "UKR",
+   "needs": "war",
+   "src": [
+    "https://www.regjeringen.no/no/aktuelt/nye-sanksjoner-mot-russland-innfort-i-norsk-rett/id3169107/",
+    "https://globaltradealert.org/state-act/101301-norway-further-sanctions-against-russia-in-line-with-the-eu-s-21st-package-october-2026"
+   ],
+   "sinceApprox": true,
+   "note": "A szint a modell besorolása; a kezdőnap a 2022. február végi első intézkedések közelítő napja."
+  },
+  {
+   "by": "NZL",
+   "on": "RUS",
+   "lvl": 2,
+   "since": "2022-02-25",
+   "why": "war",
+   "ref": "UKR",
+   "needs": "war",
+   "src": [
+    "https://www.mfat.govt.nz/en/countries-and-regions/europe/ukraine/russian-invasion-of-ukraine/sanctions/latest-updates",
+    "https://www.legislation.govt.nz/secondary-legislation/pco-drafted/2026/11/en/latest"
+   ],
+   "sinceApprox": true,
+   "note": "A szint a modell besorolása; a kezdőnap a 2022. február végi első intézkedések közelítő napja."
+  },
+  {
+   "by": "KOR",
+   "on": "RUS",
+   "lvl": 1,
+   "since": "2022-02-25",
+   "why": "war",
+   "ref": "UKR",
+   "needs": "war",
+   "src": [
+    "https://www.koreatimes.co.kr/foreignaffairs/20261008/korea-says-no-confirmed-fuel-exports-to-russia-vows-strict-enforcement-of-export-controls",
+    "https://practiceguides.chambers.com/practice-guides/sanctions-2025/south-korea"
+   ],
+   "sinceApprox": true,
+   "note": "A szint a modell besorolása; a kezdőnap a 2022. február végi első intézkedések közelítő napja."
+  }
+ ],
+ "pacts": [
+  {
+   "name": "EU–Japán gazdasági partnerségi megállapodás",
+   "src": [
+    "https://www.eeas.europa.eu/delegations/japan/eu-japan-economic-partnership-agreement-epa_en",
+    "https://www.europarl.europa.eu/legislative-train/package-other-fta/file-eu-japan-epa"
+   ],
+   "a": "EU",
+   "b": "JPN",
+   "force": "2019-02-01"
+  },
+  {
+   "name": "EU–Kanada átfogó gazdasági és kereskedelmi megállapodás (CETA)",
+   "src": [
+    "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/canada/eu-canada-agreements_en",
+    "https://www.euronews.com/2026/09/21/what-is-ceta-and-why-is-the-eu-canada-trade-deal-still-in-limbo"
+   ],
+   "a": "EU",
+   "b": "CAN",
+   "force": "2017-09-21",
+   "note": "Ideiglenesen alkalmazott megállapodás: a megadott nap az ideiglenes alkalmazás kezdete."
+  },
+  {
+   "name": "EU–Dél-Korea szabadkereskedelmi megállapodás",
+   "src": [
+    "https://globalimportblog.bakermckenzie.com/2015/11/30/eu-korea-fta-to-enter-into-force-on-13-december-2015/",
+    "https://treatydatabase.overheid.nl/en/Treaty/Details/012403"
+   ],
+   "a": "EU",
+   "b": "KOR",
+   "force": "2011-07-01"
+  },
+  {
+   "name": "EU–Egyesült Királyság kereskedelmi és együttműködési megállapodás",
+   "src": [
+    "https://commission.europa.eu/strategy-and-policy/relations-united-kingdom/eu-uk-trade-and-cooperation-agreement_en",
+    "https://eur-lex.europa.eu/eli/dec/2021/356/oj"
+   ],
+   "a": "EU",
+   "b": "GBR",
+   "force": "2021-01-01"
+  },
+  {
+   "name": "EU–Szingapúr szabadkereskedelmi megállapodás",
+   "src": [
+    "https://taxation-customs.ec.europa.eu/news/free-trade-agreement-between-european-union-and-singapore-has-entered-force-21-november-2019-2019-11-22_en",
+    "https://www.mti.gov.sg/Trade/Free-Trade-Agreements/EUSFTA"
+   ],
+   "a": "EU",
+   "b": "SGP",
+   "force": "2019-11-21"
+  },
+  {
+   "name": "EU–Vietnám szabadkereskedelmi megállapodás",
+   "src": [
+    "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/viet-nam_en",
+    "https://trade.ec.europa.eu/access-to-markets/en/content/eu-vietnam-free-trade-agreement"
+   ],
+   "a": "EU",
+   "b": "VNM",
+   "force": "2020-08-01"
+  },
+  {
+   "name": "EU–Új-Zéland szabadkereskedelmi megállapodás",
+   "src": [
+    "https://trade.ec.europa.eu/access-to-markets/en/news/application-eu-nz-fta-agreement-1-may-2024",
+    "https://www.eeas.europa.eu/delegations/aotearoa-new-zealand/nz-eu-free-trade-agreement-now-live_en"
+   ],
+   "a": "EU",
+   "b": "NZL",
+   "force": "2024-05-01"
+  },
+  {
+   "name": "EU–Mexikó globális megállapodás",
+   "src": [
+    "https://sice.oas.org/TPD/MEX_EU/MEX_EU_e.asp",
+    "https://rtais.wto.org/UI/PublicShowMemberRTAIDCard.aspx?rtaid=73"
+   ],
+   "a": "EU",
+   "b": "MEX",
+   "force": "2000-10-01"
+  },
+  {
+   "name": "EU–Chile társulási megállapodás",
+   "src": [
+    "https://eur-lex.europa.eu/EN/legal-content/summary/eu-chile-advanced-framework-agreement.html",
+    "https://trade.ec.europa.eu/access-to-markets/en/news/application-eu-chile-interim-agreement-1-february-2025"
+   ],
+   "u": true,
+   "a": "EU",
+   "b": "CHL",
+   "until": "2025-02-01",
+   "force": "2003-02-01"
+  },
+  {
+   "name": "EU–Chile ideiglenes kereskedelmi megállapodás",
+   "src": [
+    "https://trade.ec.europa.eu/access-to-markets/en/content/eu-chile-interim-trade-agreement",
+    "https://eur-lex.europa.eu/eli/notice/2025/67/oj"
+   ],
+   "a": "EU",
+   "b": "CHL",
+   "force": "2025-02-01"
+  },
+  {
+   "name": "EU–Mercosur ideiglenes kereskedelmi megállapodás",
+   "src": [
+    "https://www.mfa.gov.lv/en/article/1-may-2026-provisional-application-eu-mercosur-interim-trade-agreement",
+    "https://www.whitecase.com/insight-alert/eu-provisionally-apply-eu-mercosur-interim-trade-agreement-pending-cjeu-opinion"
+   ],
+   "a": "EU",
+   "bs": [
+    "ARG",
+    "BRA",
+    "PRY",
+    "URY"
+   ],
+   "force": "2026-05-01",
+   "note": "Ideiglenesen alkalmazott megállapodás: a megadott nap az ideiglenes alkalmazás kezdete."
+  },
+  {
+   "name": "EU–Törökország vámunió",
+   "src": [
+    "https://eur-lex.europa.eu/eli/dec/1995/1(5)/oj/eng",
+    "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/turkiye_en"
+   ],
+   "u": true,
+   "a": "EU",
+   "b": "TUR",
+   "force": "1995-12-31"
+  },
+  {
+   "name": "Európai Gazdasági Térség (EGT)",
+   "src": [
+    "https://www.efta.int/EEA",
+    "https://eur-lex.europa.eu/eli/dec/1995/1(3)/oj"
+   ],
+   "a": "EU",
+   "bs": [
+    "ISL",
+    "LIE",
+    "NOR"
+   ],
+   "force": "1994-01-01",
+   "joined": {
+    "LIE": "1995-05-01"
+   }
+  },
+  {
+   "name": "EU–Svájc szabadkereskedelmi megállapodás",
+   "src": [
+    "https://www.dfae.admin.ch/europa/en/home/bilateraler-weg/ueberblick/inkrafttreten.html",
+    "https://www.seco.admin.ch/en/free-trade-agreement-ec"
+   ],
+   "a": "EU",
+   "b": "CHE",
+   "force": "1973-01-01"
+  },
+  {
+   "name": "EU–India szabadkereskedelmi megállapodás",
+   "src": [
+    "https://www.consilium.europa.eu/en/press/press-releases/2026/12/09/eu-india-council-greenlights-signature-of-historic-free-trade-agreement/",
+    "https://www.wam.ae/en/article/c3spuoy-eu-india-sign-free-trade-agreement-liberalise-over"
+   ],
+   "a": "EU",
+   "b": "IND",
+   "signed": "2026-12-16",
+   "st": "signed",
+   "note": "Aláírva, de a kezdőnapon nem hatályos; a hatálybalépés időpontja a játékban a szimuláció eredménye."
+  },
+  {
+   "name": "EU–Indonézia átfogó gazdasági partnerségi megállapodás",
+   "src": [
+    "https://www.europarl.europa.eu/legislative-train/theme-a-stronger-europe-in-the-world/file-eu-indonesia-fta",
+    "https://www.brusselstimes.com/eu-affairs/2414366/eu-council-gives-nod-to-trade-and-investment-deals-with-indonesia"
+   ],
+   "u": true,
+   "a": "EU",
+   "b": "IDN",
+   "signed": "2026-11-21",
+   "st": "signed",
+   "note": "Aláírva, de a kezdőnapon nem hatályos; a hatálybalépés időpontja a játékban a szimuláció eredménye."
+  },
+  {
+   "name": "EU–Ausztrália szabadkereskedelmi megállapodás",
+   "src": [
+    "https://policy.trade.ec.europa.eu/news/commission-presents-council-landmark-eu-australia-trade-agreement-2026-12-17_en",
+    "https://commission.europa.eu/topics/trade/eu-australia-trade-agreement_en"
+   ],
+   "a": "EU",
+   "b": "AUS",
+   "signed": "2026-03-24",
+   "st": "talks",
+   "prog": 1,
+   "note": "A tárgyalások lezárultak, az aláírás és a tanácsi döntés a kezdőnapon még hátravan; a folytatás a játékban a szimuláció eredménye."
+  },
+  {
+   "name": "Egyesült Államok–Mexikó–Kanada megállapodás (USMCA)",
+   "src": [
+    "https://ustr.gov/about-us/policy-offices/press-office/press-releases/2020/april/usmca-enter-force-july-1-after-united-states-takes-final-procedural-steps-implementation",
+    "https://www.whitecase.com/insight-alert/usmca-2026-joint-review-united-states-declines-extend-agreement-triggering-annual"
+   ],
+   "multi": [
+    "CAN",
+    "MEX",
+    "USA"
+   ],
+   "force": "2020-07-01"
+  },
+  {
+   "name": "Átfogó és előremutató csendes-óceáni partnerség (CPTPP)",
+   "src": [
+    "https://www.abf.gov.au/importing-exporting-and-manufacturing/fta/free-trade-agreements/comprehensive-and-progressive-agreement-for-trans-pacific-partnership",
+    "https://rtais.wto.org/UI/PublicShowRTAIDCard.aspx?rtaid=1218"
+   ],
+   "multi": [
+    "AUS",
+    "BRN",
+    "CAN",
+    "CHL",
+    "GBR",
+    "JPN",
+    "MEX",
+    "MYS",
+    "NZL",
+    "PER",
+    "SGP",
+    "VNM"
+   ],
+   "force": "2018-12-30",
+   "joined": {
+    "VNM": "2019-01-14",
+    "PER": "2021-09-19",
+    "MYS": "2022-11-29",
+    "CHL": "2023-02-21",
+    "BRN": "2023-07-12",
+    "GBR": "2024-12-15"
+   }
+  },
+  {
+   "name": "Regionális átfogó gazdasági partnerség (RCEP)",
+   "src": [
+    "https://www.abf.gov.au/importing-exporting-and-manufacturing/fta/free-trade-agreements/regional-comprehensive-economic-partnership-agreement",
+    "https://www.meti.go.jp/english/press/2021/1206_002.html"
+   ],
+   "multi": [
+    "AUS",
+    "BRN",
+    "CHN",
+    "IDN",
+    "JPN",
+    "KHM",
+    "KOR",
+    "LAO",
+    "MMR",
+    "MYS",
+    "NZL",
+    "PHL",
+    "SGP",
+    "THA",
+    "VNM"
+   ],
+   "force": "2022-01-01",
+   "joined": {
+    "KOR": "2022-02-01",
+    "MMR": "2022-03-04",
+    "MYS": "2022-03-18",
+    "IDN": "2023-01-02",
+    "PHL": "2023-06-02"
+   }
+  },
+  {
+   "name": "Egyesült Államok–Dél-Korea szabadkereskedelmi megállapodás (KORUS)",
+   "src": [
+    "https://ustr.gov/issue-areas/industry-manufacturing/industrial-tariffs/free-trade-agreements",
+    "https://sice.oas.org/ctyindex/USA/USAagreements_e.asp"
+   ],
+   "a": "USA",
+   "b": "KOR",
+   "force": "2012-03-15"
+  },
+  {
+   "name": "Ausztrália–Egyesült Államok szabadkereskedelmi megállapodás",
+   "src": [
+    "https://www.dfat.gov.au/trade/agreements/in-force",
+    "https://www.agriculture.gov.au/market-access-trade/fta/ftas-inforce"
+   ],
+   "a": "USA",
+   "b": "AUS",
+   "force": "2005-01-01"
+  },
+  {
+   "name": "Kína–Ausztrália szabadkereskedelmi megállapodás",
+   "src": [
+    "https://www.dfat.gov.au/trade/agreements/chafta/Pages/australia-china-fta",
+    "https://www.agriculture.gov.au/market-access-trade/fta/ftas-inforce"
+   ],
+   "a": "CHN",
+   "b": "AUS",
+   "force": "2015-12-20"
+  },
+  {
+   "name": "Japán–Ausztrália gazdasági partnerségi megállapodás",
+   "src": [
+    "https://www.dfat.gov.au/trade/agreements/in-force/jaepa/news/Pages/jaepa-enters-into-force",
+    "https://www.abf.gov.au/importing-exporting-and-manufacturing/fta/free-trade-agreements/japan"
+   ],
+   "a": "JPN",
+   "b": "AUS",
+   "force": "2015-01-15"
+  },
+  {
+   "name": "Egyesült Királyság–Japán átfogó gazdasági partnerségi megállapodás",
+   "src": [
+    "https://www.gov.uk/government/publications/monitoring-report-uk-australia-uk-new-zealand-and-uk-japan-ftas",
+    "https://www.gov.uk/guidance/uk-trade-agreements-with-non-eu-countries"
+   ],
+   "a": "GBR",
+   "b": "JPN",
+   "force": "2021-01-01"
+  },
+  {
+   "name": "Egyesült Királyság–Ausztrália szabadkereskedelmi megállapodás",
+   "src": [
+    "https://www.gov.uk/government/publications/monitoring-report-uk-australia-uk-new-zealand-and-uk-japan-ftas",
+    "https://www.ey.com/en_gl/technical/tax-alerts/uk-australia-and-new-zealand-free-trade-agreements-enter-into-fo"
+   ],
+   "a": "GBR",
+   "b": "AUS",
+   "force": "2023-05-31"
+  },
+  {
+   "name": "Egyesült Királyság–Új-Zéland szabadkereskedelmi megállapodás",
+   "src": [
+    "https://www.gov.uk/government/publications/monitoring-report-uk-australia-uk-new-zealand-and-uk-japan-ftas",
+    "https://www.ey.com/en_gl/technical/tax-alerts/uk-australia-and-new-zealand-free-trade-agreements-enter-into-fo"
+   ],
+   "a": "GBR",
+   "b": "NZL",
+   "force": "2023-05-31"
+  },
+  {
+   "name": "Egyesült Királyság–India átfogó gazdasági és kereskedelmi megállapodás",
+   "src": [
+    "https://questions-statements.parliament.uk/written-statements/detail/2026-07-15/hcws262",
+    "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2274280&reg=48&lang=2"
+   ],
+   "a": "GBR",
+   "b": "IND",
+   "force": "2026-07-15"
+  },
+  {
+   "name": "Kanada–Dél-Korea szabadkereskedelmi megállapodás",
+   "src": [
+    "https://international.gc.ca/trade-commerce/trade-agreements-accords-commerciaux/agr-acc/korea-coree/index.aspx?lang=eng",
+    "https://www.canada.ca/en/news/archive/2015/01/canada-south-korea-celebrate-entry-into-force-free-trade-agreement.html"
+   ],
+   "a": "CAN",
+   "b": "KOR",
+   "force": "2015-01-01"
+  }
+ ],
+ "candidates": [
+  {
+   "id": "ALB",
+   "applied": "2009-04-28",
+   "src": [
+    "https://www.consilium.europa.eu/en/policies/albania/",
+    "https://www.upi.com/Top_News/2009/04/28/Albania-applies-to-join-European-Union/75671240943179/"
+   ],
+   "candidate": "2014-06-27",
+   "talks": "2022-07-19",
+   "prog": 0.33,
+   "asOf": "2026-12-28",
+   "u": true,
+   "note": "Negotiating. All 6 clusters / 33 chapters open; interim benchmarks of the fundamentals cluster met (26 May 2026); 7 chapters provisionally closed (25, 26, 30 on 14 July 2026; 20 on 13 October; 7 and 13 on 15 December; 21 on 18 December 2026). Commission still calls concluding talks by end-2027 'realistic' despite a slowdown from political instability."
+  },
+  {
+   "id": "BIH",
+   "applied": "2016-02-15",
+   "src": [
+    "https://www.eeas.europa.eu/delegations/bosnia-and-herzegovina/key-dates_en",
+    "https://www.consilium.europa.eu/en/policies/enlargement/bosnia-herzegovina/"
+   ],
+   "candidate": "2022-12-15",
+   "note": "Candidate; the European Council decided on 21 March 2024 to open negotiations, but no negotiating framework has been adopted and no first intergovernmental conference held. Preconditions (judicial laws, chief negotiator) unmet; 2026 Commission report records backsliding; general elections held October 2026."
+  },
+  {
+   "id": "GEO",
+   "applied": "2022-03-03",
+   "src": [
+    "https://www.consilium.europa.eu/en/policies/georgia/",
+    "https://enlargement.ec.europa.eu/countries/georgia_en"
+   ],
+   "candidate": "2023-12-14",
+   "frozen": true,
+   "note": "Process halted. The European Council found the accession process 'de facto halted' on 27 June 2024 (reaffirmed 17 October 2024); the Georgian government then announced it would not pursue opening talks until 2028. The 2026 enlargement package calls Georgia a candidate 'in name only'."
+  },
+  {
+   "id": "MDA",
+   "applied": "2022-03-03",
+   "src": [
+    "https://www.consilium.europa.eu/en/press/news/20261218-moldova-and-ukraine-accession-conferences/",
+    "https://www.consilium.europa.eu/en/press/press-releases/2026/12/18/enlargement-eu-and-moldova-open-negotiations-on-two-remaining-clusters/"
+   ],
+   "candidate": "2022-06-23",
+   "talks": "2024-06-25",
+   "prog": 0.15,
+   "asOf": "2026-12-28",
+   "note": "Negotiating. All six clusters (33 chapters) opened during 2026: cluster 1 on 15 June, cluster 6 on 14 July, clusters 2 and 3 on 13 October, clusters 4 and 5 on 18 December 2026. No chapters closed yet. Commissioner Kos hopes for an accession treaty in 2028."
+  },
+  {
+   "id": "MNE",
+   "applied": "2008-12-15",
+   "src": [
+    "https://www.consilium.europa.eu/en/policies/montenegro/",
+    "https://www.consilium.europa.eu/en/meetings/international-ministerial-meetings/2026/12/15/montenegro/"
+   ],
+   "candidate": "2010-12-17",
+   "talks": "2012-06-29",
+   "prog": 0.845,
+   "asOf": "2026-12-28",
+   "note": "Front-runner. All 33 chapters open; 27 provisionally closed after the 32nd accession conference on 15 December 2026 (chapters 9 and 14); 11 of them closed under the Irish presidency (2026-H2). Six chapters remain (Croatia reportedly blocks 31 and 15). The end-2026 target for closing everything was missed; work on the accession treaty has started."
+  },
+  {
+   "id": "MKD",
+   "applied": "2004-03-22",
+   "src": [
+    "https://www.consilium.europa.eu/en/policies/republic-north-macedonia/",
+    "https://enlargement.ec.europa.eu/countries/north-macedonia_en"
+   ],
+   "candidate": "2005-12-16",
+   "talks": "2022-07-19",
+   "prog": 0.0,
+   "asOf": "2026-12-28",
+   "frozen": true,
+   "note": "Negotiations formally opened (first intergovernmental conference 19 July 2022) but frozen: no cluster can open until North Macedonia amends its constitution to include Bulgarians among the recognised communities (condition of the 2022 negotiating framework). The amendment lacks a two-thirds majority; Bulgaria rejected a deferred-effect compromise in October 2026."
+  },
+  {
+   "id": "SRB",
+   "applied": "2009-12-22",
+   "src": [
+    "https://www.consilium.europa.eu/en/policies/serbia/",
+    "https://enlargement.ec.europa.eu/countries/serbia_en"
+   ],
+   "candidate": "2012-03-01",
+   "talks": "2014-01-21",
+   "prog": 0.143,
+   "asOf": "2026-12-28",
+   "note": "Stalled. 22 of 35 chapters opened, 2 provisionally closed; no new cluster since cluster 4 in December 2021. The Commission says cluster 3 is technically ready, but member states (eight opposed in July 2026) block it over rule-of-law/democratic backsliding and foreign-policy alignment."
+  },
+  {
+   "id": "TUR",
+   "applied": "1987-04-14",
+   "src": [
+    "https://www.consilium.europa.eu/en/policies/turkiye/",
+    "https://enlargement.ec.europa.eu/countries/turkiye_en"
+   ],
+   "candidate": "1999-12-11",
+   "talks": "2005-10-03",
+   "prog": 0.093,
+   "asOf": "2026-12-28",
+   "frozen": true,
+   "u": true,
+   "note": "Negotiations frozen: at a standstill since the Council conclusions of June 2018; no chapter can be opened or closed. Still formally a candidate; the 2026 Commission report (4 November 2026) repeats the standstill."
+  },
+  {
+   "id": "UKR",
+   "applied": "2022-02-28",
+   "src": [
+    "https://www.consilium.europa.eu/en/press/news/20261218-moldova-and-ukraine-accession-conferences/",
+    "https://www.consilium.europa.eu/en/meetings/international-ministerial-meetings/2026/12/18/ukraine/"
+   ],
+   "candidate": "2022-06-23",
+   "talks": "2024-06-25",
+   "prog": 0.15,
+   "asOf": "2026-12-28",
+   "note": "Negotiating. After Hungary's new government lifted its veto in June 2026, all six clusters (33 chapters) were opened: cluster 1 on 15 June, cluster 6 on 14 July, clusters 2 and 3 on 13 October, clusters 4 and 5 on 18 December 2026 (fifth accession conference). No chapters closed; closing needs a positive assessment on the fundamentals, which Kyiv targets for 2027-H1. Hungary still signals a possib"
+  },
+  {
+   "id": "KOS",
+   "applied": "2022-12-15",
+   "src": [
+    "https://data.europarl.europa.eu/distribution/doc/TA-10-2026-0220_en.pdf",
+    "https://europeanwesternbalkans.com/2026/11/09/the-one-in-which-brussels-tries-to-make-amends/"
+   ],
+   "u": true,
+   "note": "Potential candidate. Application of 15 December 2022 still pending: the Council has not asked the Commission for an opinion; the Commission says it is ready to prepare one if asked. Progress is tied to the EU-facilitated Belgrade-Pristina dialogue; five EU members do not recognise Kosovo."
+  }
+ ],
+ "rivals": {
+  "u": true,
+  "note": "Tartós, közismert szembenállások (megszakított vagy fel sem vett diplomáciai kapcsolat, fegyverszünet békeszerződés nélkül, kereskedelmi háború). Ebben a gyűjtésben nem ellenőrzött általános ismeret, a 2026 közepén ismert állapot szerint; a játék csak a kiinduló viszonyt állítja be belőle, a folytatás a szimuláció eredménye.",
+  "list": [
+   [
+    "USA",
+    "CHN",
+    "2018-07-06",
+    28,
+    "kereskedelmi háború és technológiai korlátozások"
+   ],
+   [
+    "USA",
+    "IRN",
+    "1980-04-07",
+    34,
+    "megszakított diplomáciai kapcsolat"
+   ],
+   [
+    "USA",
+    "PRK",
+    "1950-06-25",
+    34,
+    "nincs diplomáciai kapcsolat"
+   ],
+   [
+    "ISR",
+    "IRN",
+    "1979-02-18",
+    36,
+    "megszakított diplomáciai kapcsolat"
+   ],
+   [
+    "IND",
+    "PAK",
+    "1947-10-22",
+    30,
+    "a kasmíri konfliktus"
+   ],
+   [
+    "KOR",
+    "PRK",
+    "1950-06-25",
+    34,
+    "fegyverszünet békeszerződés nélkül"
+   ],
+   [
+    "SRB",
+    "KOS",
+    "2008-02-17",
+    30,
+    "Szerbia nem ismeri el Koszovó függetlenségét"
+   ],
+   [
+    "CHN",
+    "TWN",
+    "1949-12-07",
+    26,
+    "nincs hivatalos kapcsolat"
+   ],
+   [
+    "USA",
+    "CUB",
+    "1962-02-07",
+    24,
+    "kereskedelmi embargó"
+   ],
+   [
+    "MAR",
+    "DZA",
+    "2021-08-24",
+    26,
+    "megszakított diplomáciai kapcsolat"
+   ]
+  ]
+ },
+ "norec": {
+  "KOS": {
+   "ids": [
+    "CYP",
+    "ESP",
+    "GRC",
+    "ROU",
+    "SVK"
+   ],
+   "u": true,
+   "note": "Az öt uniós tagállam, amely nem ismeri el Koszovó függetlenségét (a 2026 közepén ismert állapot; ebben a gyűjtésben nem ellenőrzött általános ismeret). Amíg ez fennáll, a csatlakozási folyamat lépéseihez nincs meg az egyhangúság."
+  }
+ },
+ "shy": {
+  "ids": [
+   "CHE",
+   "ISL",
+   "NOR"
+  ],
+  "u": true,
+  "note": "Gazdag európai országok, amelyek korábban elutasították vagy visszavonták a csatlakozást; a modell feltevése, hogy csak erősen integrációpárti kormány adja be újra a kérelmet. Ebben a gyűjtésben nem ellenőrzött általános ismeret."
+ },
+ "mff": {
+  "periods": [
+   [
+    1988,
+    1992
+   ],
+   [
+    1993,
+    1999
+   ],
+   [
+    2000,
+    2006
+   ],
+   [
+    2007,
+    2013
+   ],
+   [
+    2014,
+    2020
+   ],
+   [
+    2021,
+    2027
+   ],
+   [
+    2028,
+    2034
+   ]
+  ],
+  "agreed": 2021,
+  "src": [
+   "https://hiia.hu/en/why-the-2028-2034-eu-budget-negotiations-are-stalled-and-the-road-to-2028/",
+   "https://era.gv.at/news-items/council-negotiations-on-next-mff-to-be-postponed-to-january-2027/"
+  ],
+  "note": "Not agreed. Commission proposal of July 2025; special European Council of 26 November 2026 ended without a deal; the December 2026 discussion was postponed to the second half of January 2027."
+ }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "global-political-simulator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Kódalapú, dinamikus, háromdimenziós politikai világ- és kormányzásszimulátor",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --serve",
+    "check": "tsc --noEmit",
+    "test": "node --test --test-reporter=spec \"tests/*.test.ts\"",
+    "soak": "node tools/soak.ts",
+    "longrun": "node tools/longrun.ts",
+    "polity": "node tools/polity.ts",
+    "unreal:local": "node tools/unreal/local-show.ts",
+    "unreal:show": "node tools/unreal/show.ts",
+    "data": "node tools/data/geo.mjs && node tools/data/countries.mjs && node tools/data/worldbank.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "mapshaper": "^0.8.35",
+    "sharp": "^0.34.5",
+    "typescript": "^7.1.2"
+  }
+}

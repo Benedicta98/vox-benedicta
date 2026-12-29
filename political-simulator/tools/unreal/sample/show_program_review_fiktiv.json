@@ -1,0 +1,694 @@
+{
+ "format": "gps-studio",
+ "version": 1,
+ "kind": "program",
+ "genre": "review",
+ "source": {
+  "engine": "political-simulator",
+  "scenario": "hu-2026-12",
+  "seed": "musor",
+  "status": "simulated",
+  "label": "SZIMULÁCIÓ",
+  "permanent": true,
+  "names": "fictional",
+  "publicExport": true,
+  "note": "Szimulált műsor kitalált szereplőkkel: a valós személyek és pártok nevét a kiadás kitalált névre cserélte. Nem előrejelzés, nem valós hír és nem valós eredmény."
+ },
+ "channel": "Meridián",
+ "title": "Évkönyv 2030",
+ "date": "2030-12-31",
+ "duration": 112,
+ "set": "interview",
+ "parties": [
+  {
+   "id": "p1",
+   "name": "Menta Fórum",
+   "short": "Menta Fórum",
+   "color": "#6d8fe8"
+  },
+  {
+   "id": "p2",
+   "name": "Nyír Unió",
+   "short": "Nyír",
+   "color": "#9a6fd0"
+  },
+  {
+   "id": "p3",
+   "name": "Akác Szövetség",
+   "short": "Akác",
+   "color": "#8fae4a"
+  }
+ ],
+ "cast": [
+  {
+   "name": "Hernádi Beáta",
+   "role": "műsorvezető",
+   "sex": "f",
+   "age": 41,
+   "host": true,
+   "partyId": "",
+   "voice": {
+    "id": "f1",
+    "pitch": 217,
+    "rate": 1.01
+   }
+  },
+  {
+   "name": "Torday Kristóf",
+   "role": "politikai elemző",
+   "sex": "m",
+   "age": 55,
+   "host": true,
+   "partyId": "",
+   "voice": {
+    "id": "m2",
+    "pitch": 112,
+    "rate": 1.01
+   }
+  }
+ ],
+ "cues": [
+  {
+   "t": 2,
+   "dur": 8.49,
+   "speaker": 0,
+   "text": "Jó estét kívánok! Ez az Évkönyv: visszatekintünk 2030 politikai évére. Velem van Torday Kristóf politikai elemző.",
+   "say": "Jó estét kívánok! Ez az Évkönyv: visszatekintünk kétezer-harminc politikai évére. Velem van Torday Kristóf politikai elemző.",
+   "lowerName": "Hernádi Beáta",
+   "lowerRole": "műsorvezető",
+   "screen": "title",
+   "title": "Évkönyv 2030",
+   "sub": "a szimulált év eseményei",
+   "cards": [],
+   "chart": null,
+   "fullscreen": false,
+   "camera": "CAM_CRANE",
+   "place": "studio"
+  },
+  {
+   "t": 10.49,
+   "dur": 8.01,
+   "speaker": 1,
+   "text": "2030 krónikájában 5 politikai esemény szerepel: 2 a választásokhoz, 1 a kormányhoz, 2 a pártokhoz kötődik.",
+   "say": "kétezer-harminc krónikájában öt politikai esemény szerepel: kettő a választásokhoz, egy a kormányhoz, kettő a pártokhoz kötődik.",
+   "lowerName": "Torday Kristóf",
+   "lowerRole": "politikai elemző",
+   "screen": "cards",
+   "title": "2030 számokban",
+   "sub": "",
+   "cards": [
+    {
+     "label": "Választás",
+     "value": "2",
+     "note": "esemény"
+    },
+    {
+     "label": "Kormány",
+     "value": "1",
+     "note": "esemény"
+    },
+    {
+     "label": "Pártok",
+     "value": "2",
+     "note": "esemény"
+    }
+   ],
+   "chart": null,
+   "fullscreen": false,
+   "camera": "CAM_TWO",
+   "place": "studio"
+  },
+  {
+   "t": 18.5,
+   "dur": 4.42,
+   "speaker": 0,
+   "text": "Országgyűlési választást tartottak 2030. április 7-én.",
+   "say": "Országgyűlési választást tartottak kétezer-harminc április hetedikén.",
+   "lowerName": "Hernádi Beáta",
+   "lowerRole": "műsorvezető",
+   "screen": "seats",
+   "title": "Választás, 2030. április 7.",
+   "sub": "részvétel: 76,8% · szimulált eredmény",
+   "cards": [
+    {
+     "label": "Akác",
+     "value": "145",
+     "note": "mandátum"
+    },
+    {
+     "label": "Menta Fórum",
+     "value": "47",
+     "note": "mandátum"
+    },
+    {
+     "label": "Nyír",
+     "value": "7",
+     "note": "mandátum"
+    }
+   ],
+   "chart": {
+    "kind": "seats",
+    "title": "Választás, 2030. április 7.",
+    "note": "részvétel: 76,8% · szimulált eredmény",
+    "unit": "mandátum",
+    "rows": [
+     {
+      "label": "Akác",
+      "color": "#8fae4a",
+      "value": 145,
+      "delta": null
+     },
+     {
+      "label": "Menta Fórum",
+      "color": "#6d8fe8",
+      "value": 47,
+      "delta": null
+     },
+     {
+      "label": "Nyír",
+      "color": "#9a6fd0",
+      "value": 7,
+      "delta": null
+     }
+    ],
+    "total": 199,
+    "majority": 100
+   },
+   "fullscreen": false,
+   "camera": "CAM_ANCHOR",
+   "place": "studio"
+  },
+  {
+   "t": 22.92,
+   "dur": 14.01,
+   "speaker": 1,
+   "text": "A legtöbb mandátumot ez a párt szerezte: Akác, 145 helyet a 199 közül, ez kétharmados többség. A második Menta Fórum lett 47 mandátummal. A részvétel 76,8% volt. 3 párt jutott be a parlamentbe.",
+   "say": "A legtöbb mandátumot ez a párt szerezte: Akác, száznegyvenöt helyet a százkilencvenkilenc közül, ez kétharmados többség. A második Menta Fórum lett negyvenhét mandátummal. A részvétel hetvenhat egész nyolc tized százalék volt. három párt jutott be a parlamentbe.",
+   "lowerName": "Torday Kristóf",
+   "lowerRole": "politikai elemző",
+   "screen": "seats",
+   "title": "Választás, 2030. április 7.",
+   "sub": "részvétel: 76,8% · szimulált eredmény",
+   "cards": [
+    {
+     "label": "Akác",
+     "value": "145",
+     "note": "mandátum"
+    },
+    {
+     "label": "Menta Fórum",
+     "value": "47",
+     "note": "mandátum"
+    },
+    {
+     "label": "Nyír",
+     "value": "7",
+     "note": "mandátum"
+    }
+   ],
+   "chart": {
+    "kind": "seats",
+    "title": "Választás, 2030. április 7.",
+    "note": "részvétel: 76,8% · szimulált eredmény",
+    "unit": "mandátum",
+    "rows": [
+     {
+      "label": "Akác",
+      "color": "#8fae4a",
+      "value": 145,
+      "delta": null
+     },
+     {
+      "label": "Menta Fórum",
+      "color": "#6d8fe8",
+      "value": 47,
+      "delta": null
+     },
+     {
+      "label": "Nyír",
+      "color": "#9a6fd0",
+      "value": 7,
+      "delta": null
+     }
+    ],
+    "total": 199,
+    "majority": 100
+   },
+   "fullscreen": true,
+   "camera": "CAM_WALL",
+   "place": "studio"
+  },
+  {
+   "t": 36.93,
+   "dur": 6.36,
+   "speaker": 1,
+   "text": "Időközi választást 1 körzetben tartottak, mindenütt a korábbi párt jelöltje nyert.",
+   "say": "Időközi választást egy körzetben tartottak, mindenütt a korábbi párt jelöltje nyert.",
+   "lowerName": "Torday Kristóf",
+   "lowerRole": "politikai elemző",
+   "screen": "cards",
+   "title": "Időközi választások",
+   "sub": "",
+   "cards": [
+    {
+     "label": "2030. 09. 08.",
+     "value": "Fejér 2.: Akác megtartotta a körzetet",
+     "note": ""
+    }
+   ],
+   "chart": null,
+   "fullscreen": false,
+   "camera": "CAM_TWO",
+   "place": "studio"
+  },
+  {
+   "t": 43.29,
+   "dur": 2.42,
+   "speaker": 0,
+   "text": "Nézzük a kormányzat évét.",
+   "say": "Nézzük a kormányzat évét.",
+   "lowerName": "Hernádi Beáta",
+   "lowerRole": "műsorvezető",
+   "screen": "cards",
+   "title": "A kormány éve",
+   "sub": "",
+   "cards": [
+    {
+     "label": "2030. 04. 30.",
+     "value": "Megalakult Egri Csaba kormánya: Akác",
+     "note": ""
+    }
+   ],
+   "chart": null,
+   "fullscreen": false,
+   "camera": "CAM_ANCHOR",
+   "place": "studio"
+  },
+  {
+   "t": 45.71,
+   "dur": 4.29,
+   "speaker": 1,
+   "text": "Április 30-án: Megalakult Egri Csaba kormánya: Akác.",
+   "say": "Április harminc-án: Megalakult Egri Csaba kormánya: Akác.",
+   "lowerName": "Torday Kristóf",
+   "lowerRole": "politikai elemző",
+   "screen": "cards",
+   "title": "A kormány éve",
+   "sub": "",
+   "cards": [
+    {
+     "label": "2030. 04. 30.",
+     "value": "Megalakult Egri Csaba kormánya: Akác",
+     "note": ""
+    }
+   ],
+   "chart": null,
+   "fullscreen": false,
+   "camera": "CAM_TWO",
+   "place": "studio"
+  },
+  {
+   "t": 50,
+   "dur": 2.4,
+   "speaker": 0,
+   "text": "És a pártok világa?",
+   "say": "És a pártok világa?",
+   "lowerName": "Hernádi Beáta",
+   "lowerRole": "műsorvezető",
+   "screen": "cards",
+   "title": "",
+   "sub": "",
+   "cards": [],
+   "chart": null,
+   "fullscreen": false,
+   "camera": "CAM_ANCHOR",
+   "place": "studio"
+  },
+  {
+   "t": 52.4,
+   "dur": 9.67,
+   "speaker": 1,
+   "text": "Akác: Darvas-Mohácsi Erika (41 éves) alelnök lett, a vezetés fiatalít. Megszűnt: Borsmenta Mozgalom. A kisebb pártok tere szűkült.",
+   "say": "Akác: Darvas-Mohácsi Erika (negyvenegy éves) alelnök lett, a vezetés fiatalít. Megszűnt: Borsmenta Mozgalom. A kisebb pártok tere szűkült.",
+   "lowerName": "Torday Kristóf",
+   "lowerRole": "politikai elemző",
+   "screen": "cards",
+   "title": "Pártok",
+   "sub": "",
+   "cards": [
+    {
+     "label": "2030. 01. 01.",
+     "value": "Akác: Darvas-Mohácsi Erika (41 éves) alelnök lett, a vezetés fiatalít",
+     "note": ""
+    },
+    {
+     "label": "2030. 09. 01.",
+     "value": "Megszűnt: Borsmenta Mozgalom",
+     "note": ""
+    }
+   ],
+   "chart": null,
+   "fullscreen": false,
+   "camera": "CAM_TWO",
+   "place": "studio"
+  },
+  {
+   "t": 62.07,
+   "dur": 3.46,
+   "speaker": 0,
+   "text": "Ki erősödött és ki gyengült az év során?",
+   "say": "Ki erősödött és ki gyengült az év során?",
+   "lowerName": "Hernádi Beáta",
+   "lowerRole": "műsorvezető",
+   "screen": "bars",
+   "title": "Támogatottság 2030 végén",
+   "sub": "változás 2030 eleje óta · szimulált adatok",
+   "cards": [
+    {
+     "label": "Akác",
+     "value": "55,7%",
+     "note": "+0,9 pont"
+    },
+    {
+     "label": "Menta Fórum",
+     "value": "34,0%",
+     "note": "+0,1 pont"
+    },
+    {
+     "label": "Nyír",
+     "value": "9,4%",
+     "note": "−0,2 pont"
+    }
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Támogatottság 2030 végén",
+    "note": "változás 2030 eleje óta · szimulált adatok",
+    "unit": "%",
+    "rows": [
+     {
+      "label": "Akác",
+      "color": "#8fae4a",
+      "value": 55.72,
+      "delta": 0.86
+     },
+     {
+      "label": "Menta Fórum",
+      "color": "#6d8fe8",
+      "value": 34.01,
+      "delta": 0.14
+     },
+     {
+      "label": "Nyír",
+      "color": "#9a6fd0",
+      "value": 9.37,
+      "delta": -0.25
+     }
+    ]
+   },
+   "fullscreen": false,
+   "camera": "CAM_ANCHOR",
+   "place": "studio"
+  },
+  {
+   "t": 65.53,
+   "dur": 9.25,
+   "speaker": 1,
+   "text": "Egyik párt sem erősödött számottevően. Komoly visszaesést egyik pártnál sem mértünk. Az év végén az élen Akác áll 55,7%-kal.",
+   "say": "Egyik párt sem erősödött számottevően. Komoly visszaesést egyik pártnál sem mértünk. Az év végén az élen Akác áll ötvenöt egész hét tized százalékkal.",
+   "lowerName": "Torday Kristóf",
+   "lowerRole": "politikai elemző",
+   "screen": "bars",
+   "title": "Támogatottság 2030 végén",
+   "sub": "változás 2030 eleje óta · szimulált adatok",
+   "cards": [
+    {
+     "label": "Akác",
+     "value": "55,7%",
+     "note": "+0,9 pont"
+    },
+    {
+     "label": "Menta Fórum",
+     "value": "34,0%",
+     "note": "+0,1 pont"
+    },
+    {
+     "label": "Nyír",
+     "value": "9,4%",
+     "note": "−0,2 pont"
+    }
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Támogatottság 2030 végén",
+    "note": "változás 2030 eleje óta · szimulált adatok",
+    "unit": "%",
+    "rows": [
+     {
+      "label": "Akác",
+      "color": "#8fae4a",
+      "value": 55.72,
+      "delta": 0.86
+     },
+     {
+      "label": "Menta Fórum",
+      "color": "#6d8fe8",
+      "value": 34.01,
+      "delta": 0.14
+     },
+     {
+      "label": "Nyír",
+      "color": "#9a6fd0",
+      "value": 9.37,
+      "delta": -0.25
+     }
+    ]
+   },
+   "fullscreen": true,
+   "camera": "CAM_WALL",
+   "place": "studio"
+  },
+  {
+   "t": 74.78,
+   "dur": 2.77,
+   "speaker": 0,
+   "text": "Milyen éve volt a gazdaságnak?",
+   "say": "Milyen éve volt a gazdaságnak?",
+   "lowerName": "Hernádi Beáta",
+   "lowerRole": "műsorvezető",
+   "screen": "line",
+   "title": "Gazdasági növekedés, éves",
+   "sub": "",
+   "cards": [
+    {
+     "label": "Most",
+     "value": "1,2%",
+     "note": ""
+    },
+    {
+     "label": "Az időszak elején",
+     "value": "1,7%",
+     "note": "2027-01-01"
+    }
+   ],
+   "chart": {
+    "kind": "line",
+    "title": "Gazdasági növekedés, éves",
+    "note": "",
+    "unit": "%",
+    "points": [
+     1.652,
+     1.499,
+     1.488,
+     1.467,
+     1.393,
+     1.666,
+     2.23,
+     2.353,
+     2.46,
+     2.058,
+     2.06,
+     0.908,
+     1.611,
+     1.515,
+     1.053,
+     1.255,
+     1.104,
+     1.278,
+     1.554,
+     1.926,
+     1.482,
+     1.514,
+     1.312,
+     0.066,
+     0.22,
+     -0.474,
+     0.633,
+     1.507,
+     2.085,
+     2.044,
+     1.682,
+     1.716,
+     0.854,
+     1.294,
+     1.65,
+     0.696,
+     0.709,
+     1.13,
+     0.868,
+     0.876,
+     0.887,
+     0.255,
+     1.297,
+     2.094,
+     2.174,
+     2.227,
+     2.891,
+     1.021,
+     1.241
+    ],
+    "from": "2027-01-01"
+   },
+   "fullscreen": false,
+   "camera": "CAM_TWO",
+   "place": "studio"
+  },
+  {
+   "t": 77.55,
+   "dur": 14.63,
+   "speaker": 1,
+   "text": "A növekedés az év elején 0,7%, a végén 1,2% volt. Az infláció 3,8%-ról 2,6%-ra mérséklődött, a munkanélküliség 5,0%-ról 5,0%-ra módosult. A kormány elfogadottsága 56 százalékról 56 százalékra változott.",
+   "say": "A növekedés az év elején nulla egész hét tized százalék, a végén egy egész kettő tized százalék volt. Az infláció három egész nyolc tized százalékról kettő egész hat tized százalékra mérséklődött, a munkanélküliség öt egész nulla tized százalékról öt egész nulla tized százalékra módosult. A kormány elfogadottsága ötvenhat százalékról ötvenhat százalékra változott.",
+   "lowerName": "Torday Kristóf",
+   "lowerRole": "politikai elemző",
+   "screen": "cards",
+   "title": "2030 gazdasága",
+   "sub": "",
+   "cards": [
+    {
+     "label": "Növekedés",
+     "value": "1,2%",
+     "note": "év elején: 0,7%"
+    },
+    {
+     "label": "Infláció",
+     "value": "2,6%",
+     "note": "év elején: 3,8%"
+    },
+    {
+     "label": "Munkanélküliség",
+     "value": "5,0%",
+     "note": "év elején: 5,0%"
+    }
+   ],
+   "chart": null,
+   "fullscreen": true,
+   "camera": "CAM_WALL",
+   "place": "studio"
+  },
+  {
+   "t": 92.18,
+   "dur": 3.73,
+   "speaker": 0,
+   "text": "Hogyan foglalná össze egy mondatban az évet?",
+   "say": "Hogyan foglalná össze egy mondatban az évet?",
+   "lowerName": "Hernádi Beáta",
+   "lowerRole": "műsorvezető",
+   "screen": "cards",
+   "title": "",
+   "sub": "",
+   "cards": [],
+   "chart": null,
+   "fullscreen": false,
+   "camera": "CAM_TWO",
+   "place": "studio"
+  },
+  {
+   "t": 95.91,
+   "dur": 8.63,
+   "speaker": 1,
+   "text": "A választás éve volt: a szavazók újraosztották a lapokat. A következő országgyűlési választásig 1155 nap van hátra.",
+   "say": "A választás éve volt: a szavazók újraosztották a lapokat. A következő országgyűlési választásig ezerszázötvenöt nap van hátra.",
+   "lowerName": "Torday Kristóf",
+   "lowerRole": "politikai elemző",
+   "screen": "bars",
+   "title": "Pártpreferencia",
+   "sub": "Közhang Intézet, 2031. 02. 06. · 1000 fő · biztos szavazó pártválasztók",
+   "cards": [
+    {
+     "label": "Akác",
+     "value": "54,4%",
+     "note": "−7,3 pont"
+    },
+    {
+     "label": "Menta Fórum",
+     "value": "33,8%",
+     "note": "+6,1 pont"
+    },
+    {
+     "label": "Nyír",
+     "value": "11,7%",
+     "note": "+1,9 pont"
+    }
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Pártpreferencia",
+    "note": "Közhang Intézet, 2031. 02. 06. · 1000 fő · biztos szavazó pártválasztók",
+    "unit": "%",
+    "rows": [
+     {
+      "label": "Akác",
+      "color": "#8fae4a",
+      "value": 54.4,
+      "delta": -7.3
+     },
+     {
+      "label": "Menta Fórum",
+      "color": "#6d8fe8",
+      "value": 33.8,
+      "delta": 6.1
+     },
+     {
+      "label": "Nyír",
+      "color": "#9a6fd0",
+      "value": 11.7,
+      "delta": 1.9
+     }
+    ]
+   },
+   "fullscreen": false,
+   "camera": "CAM_ANCHOR",
+   "place": "studio"
+  },
+  {
+   "t": 104.54,
+   "dur": 5.11,
+   "speaker": 0,
+   "text": "Köszönöm az elemzést, önöknek pedig a figyelmet. Viszontlátásra!",
+   "say": "Köszönöm az elemzést, önöknek pedig a figyelmet. Viszontlátásra!",
+   "lowerName": "Hernádi Beáta",
+   "lowerRole": "műsorvezető",
+   "screen": "title",
+   "title": "Évkönyv 2030",
+   "sub": "szimulált események",
+   "cards": [],
+   "chart": null,
+   "fullscreen": false,
+   "camera": "CAM_JIB",
+   "place": "studio"
+  }
+ ],
+ "ticker": [
+  "Menesztették: Perényi Márton",
+  "Ónos eső Heves vármegyében",
+  "Megkezdődött a helyreállítás Heves vármegyében",
+  "Elfogadták: Önkormányzati forráselvonás",
+  "Gazdasági ellenlépések: Japán és Tajvan",
+  "Benyújtották: Szűkebb vendégmunkás-keret",
+  "Megszavazta az Országgyűlés: Társaságiadó-emelés",
+  "Fábri Zsombor döntése: teljes mozgósítás és azonnali kártérítés – Ónos eső Heves vármegyében",
+  "Leszavazták az ellenzéki javaslatot: Bérlakásprogram",
+  "Infláció 2,6% · alapkamat 4,31% · munkanélküliség 5,0%"
+ ]
+}

@@ -1,0 +1,2471 @@
+{
+  "eu_presidency": {
+    "legal_basis": {
+      "act": "Council Decision (EU) 2016/1316 of 26 July 2016 amending Decision 2009/908/EU",
+      "fixed_through": "2030-H2",
+      "fixed_through_date": "2030-12-31",
+      "status": "confirmed",
+      "src": [
+        "https://eur-lex.europa.eu/eli/dec/2016/1316/oj/eng",
+        "https://eur-lex.europa.eu/eli/dec/2009/908/2021-12-13/eng",
+        "https://agenceurope.eu/en/bulletin/article/11602/4/order-of-rotating-presidencies-revised"
+      ],
+      "note": "Draft belief confirmed: the order is fixed from 1 July 2017 until 31 December 2030. The Council must decide the order from 1 January 2031 before 31 December 2029. The 2016 decision moved every presidency forward by six months from 2017-H2 (UK gave up its 2017-H2 slot) and inserted Croatia (2020-H1)."
+    },
+    "schedule": [
+      {
+        "period": "2024-H1",
+        "from": "2024-01-01",
+        "to": "2024-06-30",
+        "country": "BEL",
+        "status": "confirmed",
+        "src": [
+          "https://www.dfae.admin.ch/europa/en/home/europaeische-union/politische-systeme/ratspraesidentschaft-eu.html",
+          "https://www.consilium.europa.eu/en/council-eu/presidency-council-eu/"
+        ]
+      },
+      {
+        "period": "2024-H2",
+        "from": "2024-07-01",
+        "to": "2024-12-31",
+        "country": "HUN",
+        "status": "confirmed",
+        "src": [
+          "https://www.eurofound.europa.eu/about/what-we-do/eu-presidencies/hungarian-presidency-of-the-council-july-december-2024-",
+          "https://www.eulisa.europa.eu/news-and-events/news/hungary-takes-over-presidency-council-eu"
+        ]
+      },
+      {
+        "period": "2025-H1",
+        "from": "2025-01-01",
+        "to": "2025-06-30",
+        "country": "POL",
+        "status": "confirmed",
+        "src": [
+          "https://sites.unimi.it/cde/en/?p=6580",
+          "https://www.consilium.europa.eu/en/council-eu/presidency-council-eu/"
+        ]
+      },
+      {
+        "period": "2025-H2",
+        "from": "2025-07-01",
+        "to": "2025-12-31",
+        "country": "DNK",
+        "status": "confirmed",
+        "src": [
+          "https://sites.unimi.it/cde/en/?p=6580",
+          "https://www.consilium.europa.eu/en/council-eu/presidency-council-eu/"
+        ]
+      },
+      {
+        "period": "2026-H1",
+        "from": "2026-01-01",
+        "to": "2026-06-30",
+        "country": "CYP",
+        "status": "confirmed",
+        "src": [
+          "https://www.eesc.europa.eu/initiatives/cyprus-presidency-council-eu",
+          "https://www.consilium.europa.eu/en/council-eu/presidency-council-eu/"
+        ]
+      },
+      {
+        "period": "2026-H2",
+        "from": "2026-07-01",
+        "to": "2026-12-31",
+        "country": "IRL",
+        "status": "confirmed",
+        "src": [
+          "https://irish-presidency.consilium.europa.eu/en/presidency/presidency-of-the-council-of-the-eu/",
+          "https://irish-presidency.consilium.europa.eu/en/programme/trio-programme-1-july-2026-31-december-2027/"
+        ],
+        "note": "Presidency in office on the game's default start date (December 2026)."
+      },
+      {
+        "period": "2027-H1",
+        "from": "2027-01-01",
+        "to": "2027-06-30",
+        "country": "LTU",
+        "status": "confirmed",
+        "src": [
+          "https://irish-presidency.consilium.europa.eu/en/programme/trio-programme-1-july-2026-31-december-2027/",
+          "https://www.ulb.tu-darmstadt.de/media/ulb/die_bibliothek/edz/presidencies-until-2030.pdf"
+        ]
+      },
+      {
+        "period": "2027-H2",
+        "from": "2027-07-01",
+        "to": "2027-12-31",
+        "country": "GRC",
+        "status": "confirmed",
+        "src": [
+          "https://irish-presidency.consilium.europa.eu/en/programme/trio-programme-1-july-2026-31-december-2027/",
+          "https://www.ulb.tu-darmstadt.de/media/ulb/die_bibliothek/edz/presidencies-until-2030.pdf"
+        ]
+      },
+      {
+        "period": "2028-H1",
+        "from": "2028-01-01",
+        "to": "2028-06-30",
+        "country": "ITA",
+        "status": "confirmed",
+        "src": [
+          "https://www.ulb.tu-darmstadt.de/media/ulb/die_bibliothek/edz/presidencies-until-2030.pdf",
+          "https://www.dfae.admin.ch/europa/en/home/europaeische-union/politische-systeme/ratspraesidentschaft-eu.html",
+          "https://eur-lex.europa.eu/eli/dec/2016/1316/oj/eng"
+        ]
+      },
+      {
+        "period": "2028-H2",
+        "from": "2028-07-01",
+        "to": "2028-12-31",
+        "country": "LVA",
+        "status": "confirmed",
+        "src": [
+          "https://www.ulb.tu-darmstadt.de/media/ulb/die_bibliothek/edz/presidencies-until-2030.pdf",
+          "https://eur-lex.europa.eu/eli/dec/2016/1316/oj/eng"
+        ]
+      },
+      {
+        "period": "2029-H1",
+        "from": "2029-01-01",
+        "to": "2029-06-30",
+        "country": "LUX",
+        "status": "confirmed",
+        "src": [
+          "https://www.ulb.tu-darmstadt.de/media/ulb/die_bibliothek/edz/presidencies-until-2030.pdf",
+          "https://www.dfae.admin.ch/europa/en/home/europaeische-union/politische-systeme/ratspraesidentschaft-eu.html",
+          "https://eur-lex.europa.eu/eli/dec/2016/1316/oj/eng"
+        ]
+      },
+      {
+        "period": "2029-H2",
+        "from": "2029-07-01",
+        "to": "2029-12-31",
+        "country": "NLD",
+        "status": "confirmed",
+        "src": [
+          "https://www.ulb.tu-darmstadt.de/media/ulb/die_bibliothek/edz/presidencies-until-2030.pdf",
+          "https://www.consilium.europa.eu/en/council-eu/presidency-council-eu/",
+          "https://eur-lex.europa.eu/eli/dec/2016/1316/oj/eng"
+        ]
+      },
+      {
+        "period": "2030-H1",
+        "from": "2030-01-01",
+        "to": "2030-06-30",
+        "country": "SVK",
+        "status": "confirmed",
+        "src": [
+          "https://www.ulb.tu-darmstadt.de/media/ulb/die_bibliothek/edz/presidencies-until-2030.pdf",
+          "https://spectator.sme.sk/politics-and-society/c/slovakia-to-take-second-eu-presidency-in-2030",
+          "https://eur-lex.europa.eu/eli/dec/2016/1316/oj/eng"
+        ]
+      },
+      {
+        "period": "2030-H2",
+        "from": "2030-07-01",
+        "to": "2030-12-31",
+        "country": "MLT",
+        "status": "confirmed",
+        "src": [
+          "https://www.ulb.tu-darmstadt.de/media/ulb/die_bibliothek/edz/presidencies-until-2030.pdf",
+          "https://www.consilium.europa.eu/en/council-eu/presidency-council-eu/",
+          "https://eur-lex.europa.eu/eli/dec/2016/1316/oj/eng"
+        ]
+      }
+    ],
+    "earlier": {
+      "status": "confirmed",
+      "src": [
+        "https://eur-lex.europa.eu/eli/dec/2007/5(1)/oj",
+        "https://mvcr.cz/soubor/poradi-predsednictvi.aspx",
+        "https://eur-lex.europa.eu/eli/dec/2016/1316/oj/eng",
+        "https://eur-lex.europa.eu/eli/dec/2009/908/2021-12-13/eng",
+        "https://eu-projektbuero.desy.de/helpful_information/index_eng.html",
+        "https://www.cvce.eu/en/obj/the_presidencies_of_the_council_of_the_european_union_1958_2018-en-4ecee143-25fe-485e-beba-026805d7a045.html"
+      ],
+      "note": "2010-H1..2017-H1 follow Council Decision 2007/5/EC (repeated in 2009/908/EU); 2017-H2 onward follows Decision (EU) 2016/1316 (Estonia took the slot the UK relinquished). Search snippets explicitly showed 2010 (ESP, BEL), 2011-2013 (HUN, POL, DNK, CYP, IRL), 2014-H1 (GRC), 2017-H1 (MLT), 2017-H2..2019-H2 and 2020-2023; the 2013-H2..2016-H2 entries (LTU, ITA, LVA, LUX, NLD, SVK) were visible only as the table sequence, not with explicit dates.",
+      "list": [
+        {
+          "period": "2010-H1",
+          "country": "ESP"
+        },
+        {
+          "period": "2010-H2",
+          "country": "BEL"
+        },
+        {
+          "period": "2011-H1",
+          "country": "HUN"
+        },
+        {
+          "period": "2011-H2",
+          "country": "POL"
+        },
+        {
+          "period": "2012-H1",
+          "country": "DNK"
+        },
+        {
+          "period": "2012-H2",
+          "country": "CYP"
+        },
+        {
+          "period": "2013-H1",
+          "country": "IRL"
+        },
+        {
+          "period": "2013-H2",
+          "country": "LTU"
+        },
+        {
+          "period": "2014-H1",
+          "country": "GRC"
+        },
+        {
+          "period": "2014-H2",
+          "country": "ITA"
+        },
+        {
+          "period": "2015-H1",
+          "country": "LVA"
+        },
+        {
+          "period": "2015-H2",
+          "country": "LUX"
+        },
+        {
+          "period": "2016-H1",
+          "country": "NLD"
+        },
+        {
+          "period": "2016-H2",
+          "country": "SVK"
+        },
+        {
+          "period": "2017-H1",
+          "country": "MLT"
+        },
+        {
+          "period": "2017-H2",
+          "country": "EST"
+        },
+        {
+          "period": "2018-H1",
+          "country": "BGR"
+        },
+        {
+          "period": "2018-H2",
+          "country": "AUT"
+        },
+        {
+          "period": "2019-H1",
+          "country": "ROU"
+        },
+        {
+          "period": "2019-H2",
+          "country": "FIN"
+        },
+        {
+          "period": "2020-H1",
+          "country": "HRV"
+        },
+        {
+          "period": "2020-H2",
+          "country": "DEU"
+        },
+        {
+          "period": "2021-H1",
+          "country": "PRT"
+        },
+        {
+          "period": "2021-H2",
+          "country": "SVN"
+        },
+        {
+          "period": "2022-H1",
+          "country": "FRA"
+        },
+        {
+          "period": "2022-H2",
+          "country": "CZE"
+        },
+        {
+          "period": "2023-H1",
+          "country": "SWE"
+        },
+        {
+          "period": "2023-H2",
+          "country": "ESP"
+        }
+      ]
+    }
+  },
+  "eu_rules": {
+    "a_qualified_majority": {
+      "rule": "A qualified majority needs at least 55% of the members of the Council, comprising at least 15 of them, representing member states with at least 65% of the EU population. A blocking minority must include at least four Council members (representing more than 35% of the population); otherwise the qualified majority is deemed attained. Abstentions count as votes against under QMV.",
+      "threshold_states_eu27": 15,
+      "threshold_population_share": 0.65,
+      "blocking_minority_min_members": 4,
+      "treaty_refs": [
+        "Art. 16(3) TEU (QMV is the default rule)",
+        "Art. 16(4) TEU",
+        "Art. 238(3)(a) TFEU (same test among participating members when not all vote)"
+      ],
+      "status": "confirmed",
+      "src": [
+        "https://www.legislation.gov.uk/eut/teu/article/16/data.html",
+        "https://www.consilium.europa.eu/en/council-eu/voting-system/qualified-majority/",
+        "https://eur-lex.europa.eu/EN/legal-content/glossary/qualified-majority.html"
+      ],
+      "note": "Draft confirmed."
+    },
+    "b_reinforced_qualified_majority": {
+      "rule": "When the Council does NOT act on a proposal from the Commission or from the High Representative, the qualified majority is at least 72% of the members of the Council (20 of 27) representing at least 65% of the EU population.",
+      "threshold_states_eu27": 20,
+      "threshold_population_share": 0.65,
+      "applies_when": "Acts adopted on a member-state initiative or on a recommendation rather than a Commission/HR proposal: e.g. CFSP decisions taken by QMV at a member state's initiative, some justice-and-home-affairs initiatives of member states, decisions on ECB/Commission recommendations in EMU, certain appointments, and the Art. 7(3) TEU sanction vote (via Art. 354 TFEU).",
+      "treaty_refs": [
+        "Art. 238(2) TFEU",
+        "Art. 238(3)(b) TFEU (when not all members participate)"
+      ],
+      "status": "confirmed",
+      "src": [
+        "https://eur-lex.europa.eu/eli/treaty/tfeu_2016/art_238/oj/eng",
+        "https://www.consilium.europa.eu/en/council-eu/voting-system/qualified-majority/",
+        "https://eur-lex.europa.eu/EN/legal-content/glossary/qualified-majority.html"
+      ],
+      "note": "The 72% + 65% rule and its trigger were confirmed in search snippets; the list of example cases is from general knowledge of the Treaties and was not snippet-checked item by item."
+    },
+    "c_decision_rules": [
+      {
+        "decision": "CFSP sanctions (restrictive measures) - adoption",
+        "rule": "unanimity",
+        "detail": "Two-step procedure. (1) A CFSP Council Decision under Art. 29 TEU, adopted unanimously (Art. 31(1) TEU). (2) For economic/financial measures, a Council Regulation under Art. 215 TFEU, adopted by QMV on a joint proposal from the High Representative and the Commission - politically this follows the unanimous CFSP decision. Art. 31(2) TEU allows QMV for acts implementing an earlier unanimous decision, with an 'emergency brake' for vital national policy reasons; a member may also constructively abstain.",
+        "treaty_refs": [
+          "Art. 29 TEU",
+          "Art. 31(1)-(2) TEU",
+          "Art. 215 TFEU"
+        ],
+        "status": "confirmed",
+        "src": [
+          "https://eur-lex.europa.eu/eli/treaty/teu_2016/art_31/oj/eng",
+          "https://www.auswaertiges-amt.de/en/newsroom/news/qualified-majority-voting/2601328",
+          "https://www.consilium.europa.eu/en/policies/sanctions-against-russia-explained/"
+        ]
+      },
+      {
+        "decision": "CFSP sanctions - renewal / prolongation",
+        "rule": "unanimity",
+        "detail": "Sanctions decisions are time-limited and lapse unless the Council unanimously prolongs the underlying CFSP decision (same legal basis as adoption). One member state can therefore let a regime expire. Exception worth modelling: on 12 December 2025 the Council used Art. 122 TFEU (QMV) to immobilise Russian central-bank assets indefinitely, removing that item from the six-monthly unanimity roll-over.",
+        "treaty_refs": [
+          "Art. 29 TEU",
+          "Art. 31(1) TEU",
+          "Art. 122 TFEU (2025 central-bank asset immobilisation only)"
+        ],
+        "status": "confirmed",
+        "src": [
+          "https://eur-lex.europa.eu/eli/treaty/teu_2016/art_31/oj/eng",
+          "https://www.mfa.gov.lv/en/article/eu-member-states-agree-extend-sanctions-against-russia-0",
+          "https://www.euronews.com/my-europe/2025/12/11/eu-triggers-emergency-clause-to-indefinitely-immobilise-russian-assets",
+          "https://sieps.se/publikationer/2025/article-122-tfeu-the-legal-workaround-to-freeze-russian-assets-and-possible-repercussions/"
+        ],
+        "note": "On 6 October 2026 the Commission ('Preparing for a wider Union') suggested passerelle clauses to move sanctions to QMV; this is a proposal only - no adoption found."
+      },
+      {
+        "decision": "Accession of a new member state (every step)",
+        "rule": "unanimity",
+        "detail": "Art. 49 TEU: the Council decides on the application unanimously after consulting the Commission and after the consent of the European Parliament (majority of its component members); the accession treaty is concluded between the member states and the applicant and must be ratified by all of them under national procedures. In practice every intermediate step also needs all member states: candidate status (European Council, consensus), the decision to open negotiations, the negotiating framework, opening and closing of each cluster/chapter (EU common positions in the intergovernmental conference), closing the negotiations and signing the treaty.",
+        "treaty_refs": [
+          "Art. 49 TEU",
+          "Art. 15(4) TEU (European Council consensus)"
+        ],
+        "status": "confirmed",
+        "src": [
+          "https://www.europarl.europa.eu/factsheets/en/sheet/24/rada-evropske-unie",
+          "https://www.europarl.europa.eu/factsheets/en/sheet/167/the-enlargement-of-the-union",
+          "https://www.euronews.com/2026/07/08/eight-member-states-oppose-the-opening-of-serbias-next-eu-accession-cluster",
+          "https://enlargement.ec.europa.eu/news/preparing-wider-union-2026-10-06_en"
+        ],
+        "note": "On 6 October 2026 the Commission suggested using QMV for opening negotiating clusters and other intermediate steps. As of the latest sources found this is NOT adopted: unanimity still applies (see Serbia cluster 3 and the Hungarian holds on Ukraine in 2026)."
+      },
+      {
+        "decision": "Multiannual financial framework (MFF regulation)",
+        "rule": "unanimity",
+        "detail": "Art. 312(2) TFEU: the Council adopts the MFF regulation unanimously after obtaining the consent of the European Parliament (majority of its component members). The European Council may unanimously authorise the Council to act by QMV (passerelle, never used). The own-resources decision (Art. 311 TFEU) also needs unanimity plus ratification by every member state.",
+        "treaty_refs": [
+          "Art. 312(2) TFEU",
+          "Art. 311 TFEU"
+        ],
+        "status": "confirmed",
+        "src": [
+          "https://www.legislation.gov.uk/eut/teec/article/312/data.html",
+          "https://hiia.hu/en/why-the-2028-2034-eu-budget-negotiations-are-stalled-and-the-road-to-2028/"
+        ],
+        "note": "Art. 311 detail is from the treaty text (general knowledge), not from a search snippet."
+      },
+      {
+        "decision": "Conclusion of trade agreements - EU-only agreement",
+        "rule": "qualified majority (with unanimity exceptions)",
+        "detail": "Art. 207(4) and Art. 218(8) TFEU: the Council acts by QMV throughout (mandate, signature, provisional application, conclusion); European Parliament consent is required (Art. 218(6)(a)). Unanimity applies where the agreement covers a field for which unanimity is required internally - trade in services, commercial aspects of IP and FDI in such cases; cultural and audiovisual services where linguistic/cultural diversity is at risk; social, education and health services - and for association agreements (Art. 217 TFEU).",
+        "treaty_refs": [
+          "Art. 207(4) TFEU",
+          "Art. 218(6) and 218(8) TFEU",
+          "Art. 217 TFEU"
+        ],
+        "status": "confirmed",
+        "src": [
+          "https://eur-lex.europa.eu/eli/treaty/tfeu_2016/art_218/oj/eng",
+          "https://www.instituteforgovernment.org.uk/explainers/future-relationship-article-218",
+          "https://www.whitecase.com/insight-alert/eu-provisionally-apply-eu-mercosur-interim-trade-agreement-pending-cjeu-opinion"
+        ],
+        "note": "Art. 218(8) wording confirmed in snippet; the Art. 207(4) exception list is from the treaty text (general knowledge). Example: the EU-Mercosur and EU-Mexico 'interim trade agreements' were split off as EU-only instruments precisely so that QMV + EP consent suffice."
+      },
+      {
+        "decision": "Conclusion of trade agreements - mixed agreement",
+        "rule": "unanimity in practice (common accord) + ratification by every member state",
+        "detail": "A mixed agreement (EU and member-state competences) is signed and concluded by the EU and by each member state; the Council decision is taken by consensus in practice and the agreement enters fully into force only after every member state ratifies under its national procedure (parliaments, sometimes regional parliaments). The EU-competence parts can be applied provisionally by Council decision before that (CETA since 21 September 2017).",
+        "treaty_refs": [
+          "Art. 218(5), 218(6), 218(8) TFEU",
+          "Art. 207 TFEU"
+        ],
+        "status": "confirmed",
+        "src": [
+          "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/canada/eu-canada-agreements_en",
+          "https://www.euronews.com/2026/09/21/what-is-ceta-and-why-is-the-eu-canada-trade-deal-still-in-limbo",
+          "https://eur-lex.europa.eu/eli/treaty/tfeu_2016/art_218/oj/eng"
+        ]
+      },
+      {
+        "decision": "Excessive deficit procedure decisions",
+        "rule": "qualified majority (member state concerned does not vote)",
+        "detail": "Art. 126 TFEU: the Council decides whether an excessive deficit exists on a Commission proposal (126(6)) and adopts recommendations, notices and sanctions on a Commission recommendation (126(7)-(12)), by QMV. Under Art. 126(13) the vote of the member state concerned is not counted, and the qualified majority of the other members is defined by Art. 238(3)(a) TFEU. For euro-area members only euro-area members vote on the coercive steps (Art. 139(4) TFEU). Fines under Regulation (EU) No 1173/2011 use reverse QMV.",
+        "treaty_refs": [
+          "Art. 126(6)-(13) TFEU",
+          "Art. 139(4) TFEU",
+          "Art. 238(3)(a) TFEU"
+        ],
+        "status": "confirmed",
+        "src": [
+          "https://eur-lex.europa.eu/eli/treaty/tfeu_2016/art_126/oj/eng",
+          "https://www.legislation.gov.uk/eut/teec/article/126/data.html",
+          "https://economy-finance.ec.europa.eu/economic-governance-framework/stability-and-growth-pact/corrective-arm-excessive-deficit-procedure/excessive-deficit-procedures-overview_en"
+        ],
+        "note": "Search snippets showed only the first sentence of Art. 126(13) (Council acts on a Commission recommendation). The 'member state concerned does not vote' and Art. 139(4) parts are from the treaty text (general knowledge) - treat as confirmed by the cited article but not snippet-verified."
+      },
+      {
+        "decision": "Asylum / migration legislation",
+        "rule": "qualified majority (ordinary legislative procedure, with the European Parliament)",
+        "detail": "Arts. 78(2) and 79(2) TFEU: ordinary legislative procedure, i.e. QMV in the Council plus European Parliament co-decision. Demonstrated on 14 May 2024 when the Council adopted the Pact on Migration and Asylum by QMV against the votes of Hungary and Poland. Emergency provisional measures under Art. 78(3) TFEU: Council on a Commission proposal after consulting the Parliament (QMV). Denmark has an opt-out; Ireland has an opt-in.",
+        "treaty_refs": [
+          "Art. 78(2)-(3) TFEU",
+          "Art. 79(2) TFEU",
+          "Art. 77(2) TFEU"
+        ],
+        "status": "confirmed",
+        "src": [
+          "https://www.euronews.com/my-europe/2024/05/14/eu-completes-reform-of-migration-rules-despite-poland-and-hungary-voting-against",
+          "https://data.consilium.europa.eu/doc/document/ST-10093-2024-INIT/en/pdf",
+          "https://www.europarl.europa.eu/factsheets/en/sheet/8/the-ordinary-legislative-procedure"
+        ],
+        "note": "Art. 78(3) and the Danish/Irish protocols are from general knowledge of the Treaties."
+      },
+      {
+        "decision": "Energy emergency measures under Art. 122 TFEU",
+        "rule": "qualified majority (Council alone, on a Commission proposal; no European Parliament vote)",
+        "detail": "Art. 122(1) TFEU: the Council, on a proposal from the Commission, may decide 'in a spirit of solidarity' on measures appropriate to the economic situation, in particular if severe difficulties arise in the supply of certain products, notably in the area of energy. No special voting rule is stated, so the default QMV of Art. 16(3) TEU applies; the Parliament is not a co-legislator. Used for the 2022 emergency regulations, e.g. (EU) 2022/1369 (gas demand reduction) and (EU) 2022/1854 (emergency intervention on high energy prices); Hungary and Poland contested the legal basis. Measures must be temporary.",
+        "treaty_refs": [
+          "Art. 122(1) TFEU",
+          "Art. 16(3) TEU"
+        ],
+        "status": "confirmed",
+        "src": [
+          "https://www.clearygottlieb.com/news-and-insights/publication-listing/article-122-tfeu-as-a-legal-basis-for-energy-emergency-measures",
+          "https://verfassungsblog.de/wp-content/uploads/publishgoods-pdf/70525/the-rise-of-article-122-tfeu.pdf",
+          "https://www.europarl.europa.eu/RegData/etudes/BRIE/2025/769579/EPRS_BRI(2025)769579_EN.pdf"
+        ]
+      }
+    ],
+    "d_european_council_meetings": {
+      "rule": "The European Council meets twice every six months (i.e. at least four ordinary meetings a year), convened by its President; when the situation so requires the President convenes a special meeting. Decisions are taken by consensus unless the Treaties provide otherwise (Art. 15(4) TEU).",
+      "ordinary_meetings_per_year": 4,
+      "treaty_refs": [
+        "Art. 15(3) TEU",
+        "Art. 15(4) TEU"
+      ],
+      "status": "confirmed",
+      "src": [
+        "https://eur-lex.europa.eu/eli/treaty/teu_2016/art_15/oj/eng/pdf",
+        "https://www.legislation.gov.uk/eut/teu/title/III/data.html"
+      ],
+      "note": "In practice the ordinary meetings fall in March, June, October and December, plus informal/special meetings (typical months are general knowledge, not snippet-verified)."
+    },
+    "e_constructive_abstention": {
+      "rule": "Art. 31(1) second subparagraph TEU: a member state abstaining in a CFSP vote may qualify its abstention by a formal declaration. It is then not obliged to apply the decision but accepts that the decision commits the Union, and in a spirit of mutual solidarity must refrain from any action likely to conflict with or impede Union action. If the members abstaining in this way represent at least one third of the member states comprising at least one third of the Union's population, the decision is not adopted.",
+      "treaty_refs": [
+        "Art. 31(1) TEU"
+      ],
+      "status": "confirmed",
+      "src": [
+        "https://eur-lex.europa.eu/eli/treaty/teu_2016/art_31/oj/eng",
+        "https://eur-lex.europa.eu/EN/legal-content/glossary/abstention-constructive-positive-abstention.html",
+        "https://www.legislation.gov.uk/eut/teu/article/31/data.html"
+      ]
+    }
+  },
+  "eu_russia_sanctions": {
+    "a_first_sectoral_sanctions": {
+      "adopted": "2014-07-31",
+      "in_force": "2014-08-01",
+      "acts": [
+        "Council Decision 2014/512/CFSP",
+        "Council Regulation (EU) No 833/2014"
+      ],
+      "status": "confirmed",
+      "src": [
+        "https://eur-lex.europa.eu/eli/reg/2014/833/oj",
+        "https://www.clearygottlieb.com/news-and-insights/publication-listing/eu-imposes-wide-ranging-sectoral-sanctions-against-russia28",
+        "https://www.whitecase.com/sites/default/files/files/download/publications/alert-New-Russia-sanctions-31-July-2014.pdf"
+      ],
+      "note": "Draft date confirmed for the sectoral ('phase three') economic sanctions: adopted 31 July 2014, applicable from 1 August 2014. They were not the first restrictive measures: individual asset freezes/travel bans date from March 2014 (Decision 2014/145/CFSP) and the Crimea/Sevastopol trade ban from June 2014 (Regulation 692/2014)."
+    },
+    "a_expansion_2022": {
+      "first_package": "2022-02-23",
+      "second_package": "2022-02-25",
+      "packages_adopted_by_2026_12": 22,
+      "recent_packages": [
+        {
+          "package": 20,
+          "adopted": "2026-04-23"
+        },
+        {
+          "package": 21,
+          "adopted": "2026-07-23"
+        },
+        {
+          "package": 22,
+          "adopted": "2026-12-17"
+        }
+      ],
+      "status": "confirmed",
+      "src": [
+        "https://finance.ec.europa.eu/news/eu-adopts-first-package-sanctions-against-russia-its-illegal-war-against-ukraine-2022-02-23_lt",
+        "https://finance.ec.europa.eu/news/eu-adopts-2nd-package-sanctions-against-russia-its-illegal-war-against-ukraine-2022-02-25_en",
+        "https://www.consilium.europa.eu/en/press/press-releases/2026/07/23/21st-package-of-sanctions-eu-hits-russian-energy-financial-services-and-crypto-hard/",
+        "https://www.consilium.europa.eu/en/press/press-releases/2026/12/17/22nd-package-of-sanctions-eu-extends-sanctions-for-three-more-years-and-cuts-off-russia-s-financial-networks-revenue-streams-and-access-to-the-eu/"
+      ],
+      "note": "Draft confirmed: first package 23 February 2022 (after recognition of the Donetsk/Luhansk entities), second package 25 February 2022 (after the full-scale invasion of 24 February)."
+    },
+    "b_renewal_rhythm_economic": {
+      "draft_value": "every six months, to 31 January and 31 July, by unanimity",
+      "historical_rule_until_2026_06": "Six-monthly prolongation by unanimity, expiring 31 January / 31 July (last six-month roll-over: 22 December 2025, to 31 July 2026).",
+      "current_rule_2026_12": "No longer six-monthly. 25 June 2026: prolonged for 12 months to 31 July 2027 (first 12-month extension). 17 December 2026 (22nd package, reported as Council Decision (CFSP) 2026/2847): prolonged for 36 months until December 2029, with a review at least every 12 months.",
+      "current_expiry": "2029-12",
+      "decision_rule": "unanimity (CFSP decision, Art. 29 / 31(1) TEU)",
+      "status": "corrected",
+      "src": [
+        "https://www.consilium.europa.eu/en/press/press-releases/2026/06/25/russia-s-war-of-aggression-against-ukraine-council-extends-economic-sanctions-for-another-year/",
+        "https://www.consilium.europa.eu/en/press/press-releases/2026/12/17/22nd-package-of-sanctions-eu-extends-sanctions-for-three-more-years-and-cuts-off-russia-s-financial-networks-revenue-streams-and-access-to-the-eu/",
+        "https://www.eeas.europa.eu/delegations/ukraine/22nd-package-sanctions-eu-extends-sanctions-three-more-years-and-cuts-russias-financial-networks_en",
+        "https://www.dlapiper.com/en/insights/publications/global-sanctions-alert/2026/eu-adopts-22nd-package-of-sanctions-against-russia",
+        "https://www.cov.com/en/news-and-insights/insights/2026/12/eu-adopts-22nd-russia-sanctions-package-and-related-belarus-sanctions",
+        "https://www.government.se/press-releases/2026/12/eu-ensures-continued-pressure-on-russia-through-22nd-sanctions-package/",
+        "https://www.globalsecurity.org/wmd/library/news/russia/2025/12/russia-251222-ec02.htm",
+        "https://www.eurointegration.com.ua/eng/news/2026/12/17/7252352/",
+        "https://data.consilium.europa.eu/doc/document/ST-10634-2026-INIT/en/pdf"
+      ],
+      "unconfirmed_fields": [
+        "exact expiry day in December 2029",
+        "voting rule for the 12-monthly review"
+      ],
+      "note": "CORRECTION: the six-month / 31 Jan / 31 Jul rhythm was right until mid-2026 but is outdated on the game's start date. Exact new expiry day is inconsistent across sources: the Council press release says 'until the end of December 2029'; several law-firm summaries quote 19 December 2029 - day not confirmed, hence YYYY-MM. Whether the 12-monthly 'review' itself needs unanimity to keep the measures alive was not confirmed (a prolongation beyond 2029 would)."
+    },
+    "b_renewal_rhythm_individual_listings": {
+      "draft_value": "15 March / 15 September",
+      "historical_rule_until_2026_09": "Six-monthly prolongation by unanimity, expiring 15 March / 15 September (last six-month roll-over: March 2026, to 15 September 2026).",
+      "current_rule_2026_12": "On 22 September 2026 the Council prolonged the individual listings (Decision 2014/145/CFSP regime, roughly 2,600-3,000 persons and entities) for three years.",
+      "current_expiry": "2029-09-22",
+      "decision_rule": "unanimity",
+      "status": "corrected",
+      "src": [
+        "https://www.consilium.europa.eu/en/press/press-releases/2026/09/22/ukraine-s-territorial-integrity-eu-extends-individual-listings-for-further-three-years/",
+        "https://euneighbourseast.eu/news/latest-news/ukraines-territorial-integrity-eu-extends-individual-listings-for-three-years/",
+        "https://en.interfax.com.ua/news/general/1208316.html",
+        "https://www.pravda.com.ua/eng/news/2026/03/14/8025534"
+      ],
+      "unconfirmed_fields": [
+        "how the 15-22 September 2026 gap was bridged"
+      ],
+      "note": "CORRECTION: historically right, but since 22 September 2026 the listings run to 22 September 2029 (three-year cycle). Not confirmed: how the gap between the previous expiry (15 September 2026) and the 22 September 2026 decision was bridged."
+    },
+    "c_in_force_2026_12": {
+      "in_force": true,
+      "latest_renewal": "2026-12-17",
+      "latest_renewal_detail": "22nd sanctions package (reported legal acts: Council Regulation (EU) 2026/2846 and Council Decision (CFSP) 2026/2847): economic sanctions prolonged 36 months (to the end of December 2029); about 160 new listings (161 or 163 depending on the source); new energy, banking, crypto and visa measures.",
+      "previous_renewals": [
+        "2025-12-22 (to 2026-07-31)",
+        "2026-06-25 (to 2027-07-31)"
+      ],
+      "status": "confirmed",
+      "src": [
+        "https://www.consilium.europa.eu/en/press/press-releases/2026/12/17/22nd-package-of-sanctions-eu-extends-sanctions-for-three-more-years-and-cuts-off-russia-s-financial-networks-revenue-streams-and-access-to-the-eu/",
+        "https://www.consilium.europa.eu/en/press/press-releases/2026/06/25/russia-s-war-of-aggression-against-ukraine-council-extends-economic-sanctions-for-another-year/",
+        "https://www.consilium.europa.eu/en/policies/sanctions-against-russia/timeline-sanctions-against-russia/",
+        "https://www.lexology.com/library/detail.aspx?g=68b0a293-e141-4d34-b1bb-120609ff6e6b"
+      ]
+    },
+    "d_non_eu_sanctioning_states": [
+      {
+        "country": "USA",
+        "status": "confirmed",
+        "src": [
+          "https://www.mcdermottlaw.com/insights/us-uk-and-eu-launch-coordinated-sanctions-on-russias-oil-giants/",
+          "https://www.legal500.com/intelligence/global/international-law/russia-ukraine-sanctions-update-month-of-november-2026"
+        ],
+        "note": "Broad sanctions framework still in place in December 2026 (Rosneft and Lukoil designated 22 October 2025; OFAC issues time-limited general licences rather than lifting). Commentary describes weak enforcement and few new designations under the Trump administration."
+      },
+      {
+        "country": "GBR",
+        "status": "confirmed",
+        "src": [
+          "https://gov.uk/government/news/uk-clamps-down-on-shady-networks-supplying-putins-illegal-war-with-new-sanctions-package",
+          "https://www.kharon.com/brief/russia-sanctions-ukraine-war-anniversary-uk-australia-canada"
+        ],
+        "note": "Own regime; ~300 new designations on 24 February 2026, further package 16 June 2026."
+      },
+      {
+        "country": "CAN",
+        "status": "confirmed",
+        "src": [
+          "https://www.canada.ca/en/global-affairs/news/2026/11/minister-anand-announces-additional-sanctions-to-reduce-russias-missile-capabilities-and-raise-economic-costs.html",
+          "https://www.canada.ca/en/global-affairs/news/2026/03/minister-anand-announces-additional-sanctions-against-russia.html"
+        ],
+        "note": "New rounds in February, March and November 2026."
+      },
+      {
+        "country": "JPN",
+        "status": "confirmed",
+        "src": [
+          "https://www.themoscowtimes.com/2026/11/21/britain-japan-and-new-zealand-tighten-sanctions-on-russia",
+          "https://sanctionsnews.bakermckenzie.com/australia-japan-align-with-eu-and-uk-and-introduce-further-sanctions-against-russia-alongside-further-uk-and-eu-sanctions-developments/"
+        ],
+        "note": "G7-aligned asset freezes, export bans and oil price cap. The November 2026 tightening is known from a headline only (article text not read)."
+      },
+      {
+        "country": "AUS",
+        "status": "confirmed",
+        "src": [
+          "https://www.kharon.com/brief/russia-sanctions-ukraine-war-anniversary-uk-australia-canada",
+          "https://sanctionsnews.bakermckenzie.com/australia-japan-align-with-eu-and-uk-and-introduce-further-sanctions-against-russia-alongside-further-uk-and-eu-sanctions-developments/"
+        ],
+        "note": "Largest package since 2022 announced February 2026; 150+ shadow-fleet vessels listed."
+      },
+      {
+        "country": "CHE",
+        "status": "confirmed",
+        "src": [
+          "https://www.seco.admin.ch/en/newnsb/Byvj7-WGL93MiOgIL-f2p",
+          "https://seco.admin.ch/seco/en/home/seco/nsb-news.msg-id-87386.html"
+        ],
+        "note": "Adopts EU packages autonomously (first on 28 February 2022); 20th package adopted 19 August 2026, 21st on 4 November 2026. Adoption of the 22nd not yet found."
+      },
+      {
+        "country": "NOR",
+        "status": "confirmed",
+        "src": [
+          "https://www.regjeringen.no/no/aktuelt/nye-sanksjoner-mot-russland-innfort-i-norsk-rett/id3169107/",
+          "https://globaltradealert.org/state-act/101301-norway-further-sanctions-against-russia-in-line-with-the-eu-s-21st-package-october-2026"
+        ],
+        "note": "Aligns with EU packages via national regulation; 21st package implemented October 2026."
+      },
+      {
+        "country": "NZL",
+        "status": "confirmed",
+        "src": [
+          "https://www.mfat.govt.nz/en/countries-and-regions/europe/ukraine/russian-invasion-of-ukraine/sanctions/latest-updates",
+          "https://www.legislation.govt.nz/secondary-legislation/pco-drafted/2026/11/en/latest"
+        ],
+        "note": "Russia Sanctions Act 2022; amendment regulations in February and August 2026; import bans on Russian gold, luxury goods, coal/oil/gas."
+      },
+      {
+        "country": "KOR",
+        "status": "confirmed",
+        "src": [
+          "https://www.koreatimes.co.kr/foreignaffairs/20261008/korea-says-no-confirmed-fuel-exports-to-russia-vows-strict-enforcement-of-export-controls",
+          "https://practiceguides.chambers.com/practice-guides/sanctions-2025/south-korea"
+        ],
+        "note": "Confirmed as a sanctioning state, but narrower than the G7: export controls (1,402 controlled items for Russia/Belarus, still enforced October 2026) plus financial restrictions adopted in 2022; no ban on Russian energy imports. The 2026 status of the financial measures was not separately verified - 'broad' is a stretch for KOR."
+      }
+    ],
+    "d_other_sanctioning_states_not_in_draft": {
+      "countries": [
+        "SGP",
+        "TWN",
+        "ISL",
+        "LIE"
+      ],
+      "status": "unconfirmed",
+      "src": [
+        "https://en.wikipedia.com/wiki/Sanctions_against_Russia_for_the_invasion_of_Ukraine"
+      ],
+      "note": "Singapore (targeted financial/export measures from 28 February 2022) and Taiwan appeared in a search snippet; Iceland and Liechtenstein (EEA alignment with EU sanctions) are from general knowledge only. Not individually verified for 2026."
+    },
+    "e_war_status_2026_12": {
+      "state": "ongoing",
+      "peace_agreement": null,
+      "general_ceasefire": null,
+      "summary": "As of 28 December 2026 the Russia-Ukraine war is ongoing; there is no comprehensive ceasefire and no peace agreement. US-led trilateral talks are deadlocked: the last round was in Abu Dhabi on 10-11 November 2026 (only a prisoner exchange) and the Kremlin said on 7 December that no new round was planned before 2027.",
+      "limited_truces_2026": [
+        {
+          "name": "Orthodox Easter truce",
+          "from": "2026-04-11",
+          "to": "2026-04-13"
+        },
+        {
+          "name": "Victory Day truce",
+          "from": "2026-05",
+          "to": "2026-05",
+          "note": "exact days not confirmed"
+        },
+        {
+          "name": "Christmas truce (US-brokered, 48 h)",
+          "from": "2026-12-23",
+          "to": "2026-12-25",
+          "note": "21:01 GMT 23 Dec to 21:01 GMT 25 Dec; mutual violation claims; Russia rejected Ukrainian/European calls to extend it; strikes on Kyiv resumed afterwards."
+        },
+        {
+          "name": "New Year truce (US-brokered, 48 h)",
+          "from": "2026-12-31",
+          "to": "2027-01",
+          "note": "scheduled; exact hours not confirmed"
+        },
+        {
+          "name": "Orthodox Christmas truce (US-brokered, 48 h)",
+          "from": "2027-01",
+          "to": "2027-01-08",
+          "note": "scheduled; last pause ends 8 January 2027"
+        }
+      ],
+      "status": "confirmed",
+      "src": [
+        "https://www.aljazeera.com/news/2026/12/24/russia-ukraine-begin-christmas-ceasefire-after-a-day-of-deadly-strikes",
+        "https://www.rte.ie/news/ukraine/2026/1225/1604026-ukraine-russia/",
+        "https://www.intellinews.com/kremlin-says-no-new-ukraine-peace-talks-are-planned-before-2027/",
+        "https://www.indiatvnews.com/news/world/russia-ukraine-war-explosions-heard-in-kyiv-after-christmas-ceasefire-ends-peace-talks-deadlocked-2026-12-26-1062891",
+        "https://en.wikipedia.org/wiki/April_2026_Russo-Ukrainian_truce"
+      ],
+      "note": "Latest reporting found is dated 25-26 December 2026. For the game's default start (December 2026) model the war as active with short, fragile holiday truces - not as a ceasefire."
+    }
+  },
+  "eu_enlargement": {
+    "countries": [
+      {
+        "country": "ALB",
+        "applied": "2009-04-28",
+        "candidate_status": "2014-06-27",
+        "negotiations_opened": "2022-07-19",
+        "status_2026_12": "Negotiating. All 6 clusters / 33 chapters open; interim benchmarks of the fundamentals cluster met (26 May 2026); 7 chapters provisionally closed (25, 26, 30 on 14 July 2026; 20 on 13 October; 7 and 13 on 15 December; 21 on 18 December 2026). Commission still calls concluding talks by end-2027 'realistic' despite a slowdown from political instability.",
+        "chapters_opened": 33,
+        "chapters_provisionally_closed": 7,
+        "status": "confirmed",
+        "src": [
+          "https://www.consilium.europa.eu/en/policies/albania/",
+          "https://www.upi.com/Top_News/2009/04/28/Albania-applies-to-join-European-Union/75671240943179/",
+          "https://europeanwesternbalkans.com/2026/12/15/albania-closes-two-more-chapters-in-eu-accession-talks/",
+          "https://enlargement.ec.europa.eu/news/enlargement-eu-and-albania-provisionally-close-negotiations-intellectual-property-law-and-fisheries-2026-12-15_en",
+          "https://enlargement.ec.europa.eu/news/2026-enlargement-package-shows-reform-commitment-delivers-progress-towards-eu-membership-2026-11-04_en"
+        ],
+        "unconfirmed_fields": [
+          "applied (day: 24 vs 28 April 2009)",
+          "candidate_status (day)"
+        ],
+        "note": "Application date: contemporaneous reports and the EU Delegation timeline give 28 April 2009 (handed over in Prague); the Council's country page says 24 April 2009. Candidate status: snippets confirmed 'June 2014'; 27 June 2014 is the European Council endorsement date (day from general knowledge). The 7-chapter count rests on the Council page/Wikipedia; the Commission release of 15 December still said 6."
+      },
+      {
+        "country": "BIH",
+        "applied": "2016-02-15",
+        "candidate_status": "2022-12-15",
+        "negotiations_opened": null,
+        "decision_to_open_negotiations": "2024-03-21",
+        "status_2026_12": "Candidate; the European Council decided on 21 March 2024 to open negotiations, but no negotiating framework has been adopted and no first intergovernmental conference held. Preconditions (judicial laws, chief negotiator) unmet; 2026 Commission report records backsliding; general elections held October 2026.",
+        "status": "confirmed",
+        "src": [
+          "https://www.eeas.europa.eu/delegations/bosnia-and-herzegovina/key-dates_en",
+          "https://www.consilium.europa.eu/en/policies/enlargement/bosnia-herzegovina/",
+          "https://www.intellinews.com/bosnia-backslid-on-eu-reforms-in-year-of-missed-opportunities-report-finds-483567",
+          "https://newunionpost.eu/2026/10/05/bosnia-erzegovina-2026-elections-eu/"
+        ],
+        "note": "No source dated late December 2026 was found; status is as of October-November 2026 reporting."
+      },
+      {
+        "country": "GEO",
+        "applied": "2022-03-03",
+        "candidate_status": "2023-12-14",
+        "negotiations_opened": null,
+        "status_2026_12": "Process halted. The European Council found the accession process 'de facto halted' on 27 June 2024 (reaffirmed 17 October 2024); the Georgian government then announced it would not pursue opening talks until 2028. The 2026 enlargement package calls Georgia a candidate 'in name only'.",
+        "status": "confirmed",
+        "src": [
+          "https://www.consilium.europa.eu/en/policies/georgia/",
+          "https://enlargement.ec.europa.eu/countries/georgia_en",
+          "https://enlargement.ec.europa.eu/news/2026-enlargement-package-shows-reform-commitment-delivers-progress-towards-eu-membership-2026-11-04_en"
+        ]
+      },
+      {
+        "country": "MDA",
+        "applied": "2022-03-03",
+        "candidate_status": "2022-06-23",
+        "negotiations_opened": "2024-06-25",
+        "status_2026_12": "Negotiating. All six clusters (33 chapters) opened during 2026: cluster 1 on 15 June, cluster 6 on 14 July, clusters 2 and 3 on 13 October, clusters 4 and 5 on 18 December 2026. No chapters closed yet. Commissioner Kos hopes for an accession treaty in 2028.",
+        "clusters_opened": 6,
+        "chapters_provisionally_closed": 0,
+        "status": "confirmed",
+        "src": [
+          "https://www.consilium.europa.eu/en/press/news/20261218-moldova-and-ukraine-accession-conferences/",
+          "https://www.consilium.europa.eu/en/press/press-releases/2026/12/18/enlargement-eu-and-moldova-open-negotiations-on-two-remaining-clusters/",
+          "https://www.consilium.europa.eu/en/press/press-releases/2026/06/15/enlargement-eu-and-moldova-reach-a-milestone-in-accession-talks-with-opening-of-the-first-negotiation-cluster/",
+          "https://www.consilium.europa.eu/en/policies/eu-moldova-relations/"
+        ],
+        "note": "'0 chapters closed' is inferred from the reporting (opening phase only); not stated explicitly in a snippet."
+      },
+      {
+        "country": "MNE",
+        "applied": "2008-12-15",
+        "candidate_status": "2010-12-17",
+        "negotiations_opened": "2012-06-29",
+        "status_2026_12": "Front-runner. All 33 chapters open; 27 provisionally closed after the 32nd accession conference on 15 December 2026 (chapters 9 and 14); 11 of them closed under the Irish presidency (2026-H2). Six chapters remain (Croatia reportedly blocks 31 and 15). The end-2026 target for closing everything was missed; work on the accession treaty has started.",
+        "chapters_opened": 33,
+        "chapters_provisionally_closed": 27,
+        "status": "confirmed",
+        "src": [
+          "https://www.consilium.europa.eu/en/policies/montenegro/",
+          "https://www.consilium.europa.eu/en/meetings/international-ministerial-meetings/2026/12/15/montenegro/",
+          "https://enlargement.ec.europa.eu/news/enlargement-eu-and-montenegro-provisionally-close-accession-negotiations-financial-services-and-2026-12-15_en",
+          "https://www.bta.bg/en/news/balkans/1267839-montenegro-closes-two-more-eu-accession-negotiation-chapters",
+          "https://enlargement.ec.europa.eu/news/2026-enlargement-package-shows-reform-commitment-delivers-progress-towards-eu-membership-2026-11-04_en"
+        ],
+        "note": "Which six chapters remain, and the Croatian blocks, come from a secondary aggregator. An indicative roadmap with treaty signature in mid-2027 is reported only via Wikipedia - unconfirmed."
+      },
+      {
+        "country": "MKD",
+        "applied": "2004-03-22",
+        "candidate_status": "2005-12-16",
+        "negotiations_opened": "2022-07-19",
+        "status_2026_12": "Negotiations formally opened (first intergovernmental conference 19 July 2022) but frozen: no cluster can open until North Macedonia amends its constitution to include Bulgarians among the recognised communities (condition of the 2022 negotiating framework). The amendment lacks a two-thirds majority; Bulgaria rejected a deferred-effect compromise in October 2026.",
+        "clusters_opened": 0,
+        "status": "confirmed",
+        "src": [
+          "https://www.consilium.europa.eu/en/policies/republic-north-macedonia/",
+          "https://enlargement.ec.europa.eu/countries/north-macedonia_en",
+          "https://europeanwesternbalkans.com/2026/11/24/what-would-constitutional-change-unlock-for-north-macedonia/",
+          "https://www.euronews.com/2026/11/03/north-macedonia-leader-hits-back-at-bulgarias-demands-for-constitutional-change"
+        ],
+        "note": "Candidate status: European Council of 15-16 December 2005 (Commission timeline: 16-12-2005; some sources write 17 December)."
+      },
+      {
+        "country": "SRB",
+        "applied": "2009-12-22",
+        "candidate_status": "2012-03-01",
+        "negotiations_opened": "2014-01-21",
+        "status_2026_12": "Stalled. 22 of 35 chapters opened, 2 provisionally closed; no new cluster since cluster 4 in December 2021. The Commission says cluster 3 is technically ready, but member states (eight opposed in July 2026) block it over rule-of-law/democratic backsliding and foreign-policy alignment.",
+        "chapters_opened": 22,
+        "chapters_provisionally_closed": 2,
+        "status": "confirmed",
+        "src": [
+          "https://www.consilium.europa.eu/en/policies/serbia/",
+          "https://enlargement.ec.europa.eu/countries/serbia_en",
+          "https://www.euronews.com/2026/07/08/eight-member-states-oppose-the-opening-of-serbias-next-eu-accession-cluster",
+          "https://www.intellinews.com/serbia-s-cluster-three-talks-stalled-over-democratic-backsliding-kos-says-479981/"
+        ],
+        "note": "No source dated late December 2026 was found; nothing suggests cluster 3 was opened."
+      },
+      {
+        "country": "TUR",
+        "applied": "1987-04-14",
+        "candidate_status": "1999-12-11",
+        "negotiations_opened": "2005-10-03",
+        "status_2026_12": "Negotiations frozen: at a standstill since the Council conclusions of June 2018; no chapter can be opened or closed. Still formally a candidate; the 2026 Commission report (4 November 2026) repeats the standstill.",
+        "status": "confirmed",
+        "src": [
+          "https://www.consilium.europa.eu/en/policies/turkiye/",
+          "https://enlargement.ec.europa.eu/countries/turkiye_en",
+          "https://enlargement.ec.europa.eu/news/2026-enlargement-package-shows-reform-commitment-delivers-progress-towards-eu-membership-2026-11-04_en"
+        ],
+        "unconfirmed_fields": [
+          "applied (day)",
+          "candidate_status (day)"
+        ],
+        "note": "Snippets confirmed 'April 1987', 'December 1999 (Helsinki European Council)' and '3 October 2005'. The day values 14 April 1987 and 11 December 1999 (Helsinki European Council, 10-11 December) are from general knowledge. 16 chapters opened / 1 provisionally closed is general knowledge, not verified this session."
+      },
+      {
+        "country": "UKR",
+        "applied": "2022-02-28",
+        "candidate_status": "2022-06-23",
+        "negotiations_opened": "2024-06-25",
+        "status_2026_12": "Negotiating. After Hungary's new government lifted its veto in June 2026, all six clusters (33 chapters) were opened: cluster 1 on 15 June, cluster 6 on 14 July, clusters 2 and 3 on 13 October, clusters 4 and 5 on 18 December 2026 (fifth accession conference). No chapters closed; closing needs a positive assessment on the fundamentals, which Kyiv targets for 2027-H1. Hungary still signals a possible veto/referendum at the end of the process.",
+        "clusters_opened": 6,
+        "chapters_provisionally_closed": 0,
+        "status": "confirmed",
+        "src": [
+          "https://www.consilium.europa.eu/en/press/news/20261218-moldova-and-ukraine-accession-conferences/",
+          "https://www.consilium.europa.eu/en/meetings/international-ministerial-meetings/2026/12/18/ukraine/",
+          "https://eu-ua.kmu.gov.ua/en/news/ukrayina-vidkryla-peregovory-pro-vstup-do-yes-za-vsima-shistma-klasteramy/",
+          "https://commission.europa.eu/topics/eu-solidarity-ukraine/ukraines-path-towards-eu-accession_en",
+          "https://www.euronews.com/2026/06/03/hungary-lifts-veto-on-ukraines-eu-accession-ending-two-year-deadlock"
+        ]
+      },
+      {
+        "country": "XKX",
+        "applied": "2022-12-15",
+        "candidate_status": "potential candidate",
+        "negotiations_opened": null,
+        "status_2026_12": "Potential candidate. Application of 15 December 2022 still pending: the Council has not asked the Commission for an opinion; the Commission says it is ready to prepare one if asked. Progress is tied to the EU-facilitated Belgrade-Pristina dialogue; five EU members do not recognise Kosovo.",
+        "status": "confirmed",
+        "src": [
+          "https://data.europarl.europa.eu/distribution/doc/TA-10-2026-0220_en.pdf",
+          "https://europeanwesternbalkans.com/2026/11/09/the-one-in-which-brussels-tries-to-make-amends/",
+          "https://n1info.rs/kosovo-unlikely-to-secure-eu-candidate-status-by-end-of-2026-analyst-says/",
+          "https://enlargement.ec.europa.eu/news/2026-enlargement-package-shows-reform-commitment-delivers-progress-towards-eu-membership-2026-11-04_en"
+        ],
+        "note": "XKX is a user-assigned code, not an official ISO 3166-1 code. The five non-recognisers (ESP, GRC, CYP, ROU, SVK) are general knowledge, not verified this session."
+      }
+    ],
+    "mff": {
+      "current_period": "2021-2027",
+      "current_ends": "2027-12-31",
+      "next_period": "2028-2034",
+      "next_status_2026_12": "Not agreed. Commission proposal of July 2025; special European Council of 26 November 2026 ended without a deal; the December 2026 discussion was postponed to the second half of January 2027.",
+      "status": "confirmed",
+      "src": [
+        "https://hiia.hu/en/why-the-2028-2034-eu-budget-negotiations-are-stalled-and-the-road-to-2028/",
+        "https://era.gv.at/news-items/council-negotiations-on-next-mff-to-be-postponed-to-january-2027/",
+        "https://agenceurope.eu/en/bulletin/article/14001/1/mff-2028-2034-surprise-postponement-of-17-december-european-council-summit-deepens-uncertainty-over-budget-timetable"
+      ],
+      "note": "Draft confirmed (2021-2027 and 2028-2034). The exact proposal date (16 July 2025) is general knowledge, not snippet-verified."
+    }
+  },
+  "summits": {
+    "a_g7": {
+      "rotation_order": [
+        "FRA",
+        "USA",
+        "GBR",
+        "DEU",
+        "JPN",
+        "ITA",
+        "CAN"
+      ],
+      "rotation_status": "confirmed",
+      "rotation_src": [
+        "https://www.international.gc.ca/world-monde/international_relations-relations_internationales/g7/index.aspx?lang=eng",
+        "https://g7.canada.ca/en/g7-information/about/"
+      ],
+      "hosts": [
+        {
+          "year": 2024,
+          "presidency": "ITA",
+          "place": "Borgo Egnazia, Apulia, Italy",
+          "from": "2024-06-13",
+          "to": "2024-06-15",
+          "status": "confirmed",
+          "src": [
+            "https://www.g7.utoronto.ca/summit/2024apulia/index.html",
+            "https://www.cfr.org/councilofcouncils/global-memo/global-perspectives-on-the-g7-summit-significant-achievements-but-uncertainty-abounds"
+          ]
+        },
+        {
+          "year": 2025,
+          "presidency": "CAN",
+          "place": "Kananaskis, Alberta, Canada",
+          "from": "2025-06-15",
+          "to": "2025-06-17",
+          "status": "confirmed",
+          "src": [
+            "https://g7.canada.ca/en"
+          ]
+        },
+        {
+          "year": 2026,
+          "presidency": "FRA",
+          "place": "Evian-les-Bains, France",
+          "from": "2026-06-15",
+          "to": "2026-06-17",
+          "status": "confirmed",
+          "src": [
+            "https://www.consilium.europa.eu/en/meetings/international-summit/2026/06/15-17/",
+            "https://us.diplomatie.gouv.fr/en/outcomes-evian-g7-summit",
+            "https://www.euronews.com/my-europe/2026/06/17/six-takeaways-from-the-g7-summit-in-evian"
+          ],
+          "note": "Originally announced for 14-16 June 2026 and moved by one day; some pages still show 14-16 June."
+        },
+        {
+          "year": 2027,
+          "presidency": "USA",
+          "place": null,
+          "from": null,
+          "to": null,
+          "status": "unconfirmed",
+          "src": [
+            "https://groupofnations.com/g7-usa-2027/",
+            "https://www.congress.gov/crs-product/R40977"
+          ],
+          "note": "US presidency from 1 January 2027 is confirmed by the rotation; venue and dates not officially announced as far as found (re-checked late December 2026; one CRS product mentions Trump National Doral, Florida - unconfirmed). Model as 'USA, date TBA'."
+        }
+      ]
+    },
+    "b_g20": [
+      {
+        "year": 2024,
+        "presidency": "BRA",
+        "place": "Rio de Janeiro, Brazil",
+        "from": "2024-11-18",
+        "to": "2024-11-19",
+        "status": "confirmed",
+        "src": [
+          "https://www.gov.br/g20/en/news/brasil-hands-over-g20-presidency-to-south-africa",
+          "https://g20.utoronto.ca/summits/index.html"
+        ]
+      },
+      {
+        "year": 2025,
+        "presidency": "ZAF",
+        "place": "Johannesburg, South Africa",
+        "from": "2025-11-22",
+        "to": "2025-11-23",
+        "status": "confirmed",
+        "src": [
+          "https://g20.utoronto.ca/2025/251122-declaration.html",
+          "https://g20.utoronto.ca/summits/index.html"
+        ],
+        "note": "The United States boycotted the summit; a declaration was nevertheless adopted."
+      },
+      {
+        "year": 2026,
+        "presidency": "USA",
+        "place": "Miami, Florida, USA (Trump National Doral)",
+        "from": "2026-12-14",
+        "to": "2026-12-15",
+        "status": "confirmed",
+        "src": [
+          "https://en.wikipedia.org/wiki/2026_G20_Miami_summit",
+          "https://www.mdctaxcollector.gov/g20-summit-in-miami-dade-guide-to-road",
+          "https://www.wri.org/news/statement-g20-leaders-summit-concludes-uk-takes-next-presidency"
+        ]
+      },
+      {
+        "year": 2027,
+        "presidency": "GBR",
+        "place": "Manchester, United Kingdom (Manchester Central)",
+        "from": "2027-11-27",
+        "to": "2027-11-28",
+        "status": "confirmed",
+        "unconfirmed_fields": [
+          "place",
+          "from",
+          "to"
+        ],
+        "src": [
+          "https://sdg.iisd.org/events/g20-leaders-summit-2027/",
+          "https://focus2030.org/en/g20-2027-the-u-k-presidency-and-the-urgent-challenges-of-debt-and-development-financing/",
+          "https://manchesterabid.com/what-we-do/conference-business-events/g20-summit-confirmed/",
+          "https://www.international.gc.ca/world-monde/international_relations-relations_internationales/g20/2025-11-23-south-africa-afrique-sud.aspx?lang=eng"
+        ],
+        "note": "UK presidency in 2027 is confirmed by the Johannesburg declaration and the hand-over at Miami (15 December 2026). Venue and dates come from secondary sources citing a GOV.UK announcement of 23 September 2026 (one source says December 2027) - treat the exact dates as medium confidence."
+      },
+      {
+        "year": 2028,
+        "presidency": "KOR",
+        "place": null,
+        "from": null,
+        "to": null,
+        "status": "confirmed",
+        "src": [
+          "https://www.dawn.com/news/1956997",
+          "https://www.koreatimes.co.kr/foreignaffairs/20251123/korea-vows-to-host-2028-g20-summit-with-profound-sense-of-responsibility"
+        ],
+        "note": "Presidency confirmed in the Johannesburg declaration (November 2025); venue/dates not announced."
+      }
+    ],
+    "c_nato": {
+      "summits": [
+        {
+          "year": 2024,
+          "city": "Washington, D.C.",
+          "country": "USA",
+          "from": "2024-07-09",
+          "to": "2024-07-11",
+          "status": "confirmed",
+          "src": [
+            "https://www.nato.int/cps/en/natohq/events_226992.htm",
+            "https://www.nato.int/cps/en/natohq/226799.htm"
+          ]
+        },
+        {
+          "year": 2025,
+          "city": "The Hague",
+          "country": "NLD",
+          "from": "2025-06-24",
+          "to": "2025-06-25",
+          "status": "confirmed",
+          "src": [
+            "https://www.nato.int/en/about-us/official-texts-and-resources/official-texts/2025/06/25/the-hague-summit-declaration",
+            "https://www.nato.int/en/news-and-events/articles/news/2025/06/27/nato-concludes-historic-summit-in-the-hague"
+          ]
+        },
+        {
+          "year": 2026,
+          "city": "Ankara",
+          "country": "TUR",
+          "from": "2026-07-07",
+          "to": "2026-07-08",
+          "status": "confirmed",
+          "src": [
+            "https://www.nato.int/en/news-and-events/events/2026/07/overview---2026-nato-summit-in-ankara-",
+            "https://en.wikipedia.org/wiki/2026_Ankara_NATO_summit"
+          ]
+        },
+        {
+          "year": 2027,
+          "city": null,
+          "country": null,
+          "from": null,
+          "to": null,
+          "status": "corrected",
+          "src": [
+            "https://www.usnews.com/news/world/articles/2026-11-15/nato-to-skip-a-leaders-summit-in-albania-next-year-as-high-level-meetings-are-scaled-back",
+            "https://www.washingtonpost.com/world/2026/11/15/nato-summit-meetings-trump-spending-cuts-rutte/1779b9de-e0b2-11f1-912c-4fbb80d73f7f_story.html",
+            "https://www.tiranatimes.com/nato-summit-off-for-2027-raising-questions-about-albanias-ambitions/"
+          ],
+          "note": "No NATO leaders' summit is planned for 2027 (AP, 15 November 2026). Albania (Tirana) had been announced as the 2027 host and remains the designated host of the next summit, date undecided - PM Rama: 'for sure not in 2027'; possibly 2028. The Ankara declaration named neither Albania nor a date."
+        }
+      ],
+      "defence_spending_target_2025": {
+        "target": "5% of GDP annually by 2035: at least 3.5% of GDP on core defence requirements plus up to 1.5% on defence- and security-related investment (infrastructure, resilience, industry). Replaces the 2% benchmark of 2014.",
+        "total_share_gdp": 0.05,
+        "core_share_gdp": 0.035,
+        "related_share_gdp": 0.015,
+        "deadline_year": 2035,
+        "agreed": "2025-06-25",
+        "status": "confirmed",
+        "src": [
+          "https://www.nato.int/en/about-us/official-texts-and-resources/official-texts/2025/06/25/the-hague-summit-declaration",
+          "https://www.pm.gc.ca/en/news/statements/2025/06/25/hague-summit"
+        ],
+        "note": "Spain disputed the target, saying it can meet capability targets at about 2%."
+      }
+    },
+    "d_cop": [
+      {
+        "cop": "COP29",
+        "city": "Baku",
+        "country": "AZE",
+        "from": "2024-11-11",
+        "to": "2024-11-22",
+        "status": "confirmed",
+        "src": [
+          "https://unfccc.int/sites/default/files/resource/cop2024_L9E.pdf",
+          "https://wmo.int/zh-hans/node/25038"
+        ],
+        "note": "Official dates 11-22 November; talks overran to 24 November 2024."
+      },
+      {
+        "cop": "COP30",
+        "city": "Belem",
+        "country": "BRA",
+        "from": "2025-11-10",
+        "to": "2025-11-21",
+        "status": "confirmed",
+        "src": [
+          "https://www.unfccc.int/process-and-meetings/conferences/past-conferences/un-climate-change-conference-belem-november-2025/the-road-to-belem",
+          "https://cop30.br/en/calendar"
+        ],
+        "note": "Official dates 10-21 November; overran by about a day."
+      },
+      {
+        "cop": "COP31",
+        "city": "Antalya",
+        "country": "TUR",
+        "from": "2026-11-09",
+        "to": "2026-11-20",
+        "status": "confirmed",
+        "src": [
+          "https://www.unfccc.int/cop31/the-road-to-antalya",
+          "https://www.pm.gov.au/media/cop-be-hosted-turkiye-australia-leading-negotiations",
+          "https://www.carbonbrief.org/cop31-key-outcomes-agreed-at-the-un-climate-talks-in-antalya-",
+          "https://www.wri.org/insights/cop31-climate-summit-key-outcomes-next-steps"
+        ],
+        "note": "Hosted and presided by Turkiye (COP President Murat Kurum) with Australia as 'President of Negotiations' (Chris Bowen). Official dates 9-20 November; closed 22 November 2026. Reported to have ended without an agreed cover decision ('Antalya Pact')."
+      },
+      {
+        "cop": "COP32",
+        "city": "Addis Ababa",
+        "country": "ETH",
+        "from": "2027-11-08",
+        "to": "2027-11-19",
+        "status": "confirmed",
+        "unconfirmed_fields": [
+          "from",
+          "to"
+        ],
+        "src": [
+          "https://en.wikipedia.org/wiki/2027_United_Nations_Climate_Change_Conference",
+          "https://www.wri.org/insights/cop31-climate-summit-key-outcomes-next-steps"
+        ],
+        "note": "Host confirmed (Ethiopia, first least-developed-country host). The dates 8-19 November 2027 come from secondary sources and were not checked against a UNFCCC page - medium confidence."
+      }
+    ],
+    "e_brics": {
+      "members": [
+        {
+          "country": "BRA",
+          "since": "2009",
+          "status": "confirmed",
+          "note": "founding member (first BRIC summit 2009)"
+        },
+        {
+          "country": "RUS",
+          "since": "2009",
+          "status": "confirmed",
+          "note": "founding member"
+        },
+        {
+          "country": "IND",
+          "since": "2009",
+          "status": "confirmed",
+          "note": "founding member"
+        },
+        {
+          "country": "CHN",
+          "since": "2009",
+          "status": "confirmed",
+          "note": "founding member"
+        },
+        {
+          "country": "ZAF",
+          "since": "2010",
+          "status": "confirmed",
+          "note": "joined at the end of 2010 / first summit 2011 (year from general knowledge)"
+        },
+        {
+          "country": "EGY",
+          "since": "2024-01-01",
+          "status": "confirmed"
+        },
+        {
+          "country": "ETH",
+          "since": "2024-01-01",
+          "status": "confirmed"
+        },
+        {
+          "country": "IRN",
+          "since": "2024-01-01",
+          "status": "confirmed"
+        },
+        {
+          "country": "ARE",
+          "since": "2024-01-01",
+          "status": "confirmed"
+        },
+        {
+          "country": "SAU",
+          "since": "2024-01-01",
+          "status": "unconfirmed",
+          "note": "Listed as a full member since 1 January 2024 by BRICS chairs (incl. India in 2026), but Riyadh has never unequivocally confirmed accession; Reuters described it in September 2026 as having 'yet to join'."
+        },
+        {
+          "country": "IDN",
+          "since": "2025-01-06",
+          "status": "confirmed"
+        }
+      ],
+      "members_src": [
+        "https://en.wikipedia.org/wiki/Member_states_of_BRICS",
+        "https://www.brics-info.org/649da13d56b878ab6485f8d4c6ce4ca4/",
+        "https://www.riotimesonline.com/brics-2026-complete-guide/"
+      ],
+      "members_note": "11 members on the official count (10 if Saudi Arabia is excluded). Argentina was invited in 2023 but declined. About 10 'partner countries' exist (category created at Kazan 2024); no new full members were admitted in 2026 (single source).",
+      "summits": [
+        {
+          "year": 2024,
+          "host": "RUS",
+          "city": "Kazan",
+          "from": "2024-10-22",
+          "to": "2024-10-24",
+          "status": "confirmed",
+          "src": [
+            "https://brics.unipr.it/it/brics-summits/156/",
+            "https://tass.com/world/1985917/amp"
+          ]
+        },
+        {
+          "year": 2025,
+          "host": "BRA",
+          "city": "Rio de Janeiro",
+          "from": "2025-07-06",
+          "to": "2025-07-07",
+          "status": "confirmed",
+          "src": [
+            "https://brics.br/en/news/brics-summit-will-be-held-in-rio-de-janeiro-on-july-6-7",
+            "https://pib.gov.in/PressReleasePage.aspx?PRID=2142786"
+          ]
+        },
+        {
+          "year": 2026,
+          "host": "IND",
+          "city": "New Delhi",
+          "from": "2026-09-12",
+          "to": "2026-09-13",
+          "status": "confirmed",
+          "src": [
+            "https://en.wikipedia.org/wiki/18th_BRICS_summit",
+            "https://www.ebc.com/forex/which-countries-want-to-join-brics-updated-list-2026"
+          ],
+          "note": "18th summit, Bharat Mandapam; New Delhi Declaration adopted. Actual leader attendance not verified."
+        }
+      ]
+    },
+    "f_unga_general_debate": {
+      "usual_month": "September",
+      "example_2026": {
+        "session": 81,
+        "from": "2026-09-22",
+        "to": "2026-09-28",
+        "note": "22-26 and 28 September 2026; session opened 8 September 2026"
+      },
+      "status": "confirmed",
+      "src": [
+        "https://un.org/en/ga/81/meetings",
+        "https://www.un.org/en/high-level-week-2026",
+        "https://www.aljazeera.com/news/2026/9/29/unga-81-five-key-takeaways-from-general-debate"
+      ],
+      "note": "The general debate opens on the Tuesday of the high-level week in the second half of September each year."
+    }
+  },
+  "trade_agreements": [
+    {
+      "name": "EU-Japan Economic Partnership Agreement",
+      "parties": [
+        "EU",
+        "JPN"
+      ],
+      "entry_into_force": "2019-02-01",
+      "date_kind": "entry into force",
+      "status_2026_12": "in force",
+      "status": "confirmed",
+      "src": [
+        "https://www.eeas.europa.eu/delegations/japan/eu-japan-economic-partnership-agreement-epa_en",
+        "https://www.europarl.europa.eu/legislative-train/package-other-fta/file-eu-japan-epa"
+      ]
+    },
+    {
+      "name": "EU-Canada Comprehensive Economic and Trade Agreement (CETA)",
+      "parties": [
+        "EU",
+        "CAN"
+      ],
+      "provisional_application": "2017-09-21",
+      "entry_into_force": null,
+      "date_kind": "provisional application",
+      "status_2026_12": "provisionally applied (most of the agreement); not fully in force - nine or ten EU member states have still not ratified (BEL, BGR, CYP, FRA, GRC, HUN, IRL, ITA, POL, and per some sources SVN). Investment-court provisions not applied.",
+      "status": "confirmed",
+      "src": [
+        "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/canada/eu-canada-agreements_en",
+        "https://www.euronews.com/2026/09/21/what-is-ceta-and-why-is-the-eu-canada-trade-deal-still-in-limbo",
+        "https://carleton.ca/tradenetwork/research-publications/ceta-ratification-tracker/"
+      ],
+      "note": "Mixed agreement. Exact count of outstanding ratifications (9 vs 10) differs between the Commission page and Canadian sources."
+    },
+    {
+      "name": "EU-South Korea Free Trade Agreement",
+      "parties": [
+        "EU",
+        "KOR"
+      ],
+      "provisional_application": "2011-07-01",
+      "entry_into_force": "2015-12-13",
+      "date_kind": "provisional application, then entry into force",
+      "status_2026_12": "in force",
+      "status": "confirmed",
+      "src": [
+        "https://globalimportblog.bakermckenzie.com/2015/11/30/eu-korea-fta-to-enter-into-force-on-13-december-2015/",
+        "https://treatydatabase.overheid.nl/en/Treaty/Details/012403",
+        "https://oeil.europarl.europa.eu/oeil/en/document-summary?id=1445325"
+      ]
+    },
+    {
+      "name": "EU-UK Trade and Cooperation Agreement",
+      "parties": [
+        "EU",
+        "GBR"
+      ],
+      "provisional_application": "2021-01-01",
+      "entry_into_force": "2021-05-01",
+      "date_kind": "provisional application, then entry into force",
+      "status_2026_12": "in force",
+      "status": "confirmed",
+      "src": [
+        "https://commission.europa.eu/strategy-and-policy/relations-united-kingdom/eu-uk-trade-and-cooperation-agreement_en",
+        "https://eur-lex.europa.eu/eli/dec/2021/356/oj"
+      ],
+      "note": "Signed 30 December 2020; Euratom is also a party on the EU side."
+    },
+    {
+      "name": "EU-Singapore Free Trade Agreement",
+      "parties": [
+        "EU",
+        "SGP"
+      ],
+      "entry_into_force": "2019-11-21",
+      "date_kind": "entry into force",
+      "status_2026_12": "in force (the separate Investment Protection Agreement still awaits member-state ratifications; an EU-Singapore Digital Trade Agreement entered into force in early 2026)",
+      "status": "confirmed",
+      "src": [
+        "https://taxation-customs.ec.europa.eu/news/free-trade-agreement-between-european-union-and-singapore-has-entered-force-21-november-2019-2019-11-22_en",
+        "https://www.mti.gov.sg/Trade/Free-Trade-Agreements/EUSFTA",
+        "https://policy.trade.ec.europa.eu/news/eu-singapore-digital-trade-agreement-enters-force-2026-02-02_en"
+      ]
+    },
+    {
+      "name": "EU-Vietnam Free Trade Agreement",
+      "parties": [
+        "EU",
+        "VNM"
+      ],
+      "entry_into_force": "2020-08-01",
+      "date_kind": "entry into force",
+      "status_2026_12": "in force (Investment Protection Agreement pending ratification)",
+      "status": "confirmed",
+      "src": [
+        "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/viet-nam_en",
+        "https://trade.ec.europa.eu/access-to-markets/en/content/eu-vietnam-free-trade-agreement"
+      ]
+    },
+    {
+      "name": "EU-New Zealand Free Trade Agreement",
+      "parties": [
+        "EU",
+        "NZL"
+      ],
+      "entry_into_force": "2024-05-01",
+      "date_kind": "entry into force",
+      "status_2026_12": "in force",
+      "status": "confirmed",
+      "src": [
+        "https://trade.ec.europa.eu/access-to-markets/en/news/application-eu-nz-fta-agreement-1-may-2024",
+        "https://www.eeas.europa.eu/delegations/aotearoa-new-zealand/nz-eu-free-trade-agreement-now-live_en"
+      ]
+    },
+    {
+      "name": "EU-Mexico Global Agreement (Economic Partnership, Political Coordination and Cooperation Agreement)",
+      "parties": [
+        "EU",
+        "MEX"
+      ],
+      "entry_into_force": "2000-10-01",
+      "trade_in_goods_applied": "2000-07-01",
+      "trade_in_services_applied": "2001-03-01",
+      "date_kind": "entry into force (trade in goods applied earlier via Joint Council Decision 2/2000; services via Decision 2/2001)",
+      "status_2026_12": "in force (to be replaced by the modernised agreement)",
+      "status": "confirmed",
+      "src": [
+        "https://sice.oas.org/TPD/MEX_EU/MEX_EU_e.asp",
+        "https://rtais.wto.org/UI/PublicShowMemberRTAIDCard.aspx?rtaid=73",
+        "https://data.consilium.europa.eu/doc/document/ST-12460-2025-INIT/en/pdf"
+      ],
+      "note": "The WTO RTA database lists 1 October 2000 for the services part; SICE/Garrigues give 1 March 2001."
+    },
+    {
+      "name": "EU-Mexico Modernised Global Agreement (MGA) and interim Trade Agreement (iTA)",
+      "parties": [
+        "EU",
+        "MEX"
+      ],
+      "signed": "2026-05-22",
+      "entry_into_force": null,
+      "date_kind": "signature only",
+      "status_2026_12": "signed, not yet in force as far as could be established. EU side done for the iTA (European Parliament consent 8 July 2026; Council conclusion by Decision (EU) 2026/1742 of 14 July 2026). The iTA enters into force on the first day of the second month after both sides notify completion; Mexico's Senate approval was still pending in every source found (latest dated July 2026; one Mexican headline says the Senate expects ratification in 2027). Until then trade runs under the 2000 agreement. The full MGA additionally needs ratification by all EU member states.",
+      "status": "unconfirmed",
+      "src": [
+        "https://commission.europa.eu/topics/trade/eu-mexico-trade-agreements_en",
+        "https://oeil.europarl.europa.eu/oeil/en/procedure-document-summary/pdf?id=1910905",
+        "https://www.hklaw.com/en/insights/publications/2026/07/mexico-y-la-union-europea-avanzan-hacia-la-entrada-en-vigor",
+        "https://www.brusselstimes.com/eu-affairs/2229938/eu-seals-interim-trade-pact-with-mexico-sweeping-changes-for-exporters-ahead",
+        "https://www.boe.es/doue/2026/1742/L00001-00002.pdf",
+        "https://www.cronica.com.mx/nacional/2026/07/14/falta-aval-del-congreso-en-mexico-para-arranque-del-nuevo-acuerdo-comercial-con-la-ue/",
+        "https://amp.milenio.com/negocios/senado-preve-ratificacion-de-acuerdo-con-la-ue-para-2027"
+      ],
+      "unconfirmed_fields": [
+        "entry_into_force"
+      ],
+      "note": "Signature date confirmed (8th EU-Mexico summit, Mexico City). UNCONFIRMED: whether the interim Trade Agreement has entered into force by December 2026 (depends on Mexican Senate ratification)."
+    },
+    {
+      "name": "EU-Chile Association Agreement (2002)",
+      "parties": [
+        "EU",
+        "CHL"
+      ],
+      "provisional_application": "2003-02-01",
+      "entry_into_force": "2005-03-01",
+      "date_kind": "trade part applied from 2003; full agreement in force 2005",
+      "status_2026_12": "trade pillar replaced by the Interim Trade Agreement since 1 February 2025; remainder to be replaced by the Advanced Framework Agreement",
+      "status": "confirmed",
+      "src": [
+        "https://eur-lex.europa.eu/EN/legal-content/summary/eu-chile-advanced-framework-agreement.html",
+        "https://trade.ec.europa.eu/access-to-markets/en/news/application-eu-chile-interim-agreement-1-february-2025"
+      ],
+      "unconfirmed_fields": [
+        "provisional_application (day)",
+        "entry_into_force (day)"
+      ],
+      "note": "Snippets confirmed the years (FTA applied 2003; 'Association Agreement of 2005'). The exact days 1 February 2003 and 1 March 2005 are general knowledge, not snippet-verified."
+    },
+    {
+      "name": "EU-Chile Interim Trade Agreement (ITA) / Advanced Framework Agreement (AFA)",
+      "parties": [
+        "EU",
+        "CHL"
+      ],
+      "signed": "2023-12-13",
+      "entry_into_force": "2025-02-01",
+      "date_kind": "entry into force of the Interim Trade Agreement",
+      "status_2026_12": "ITA in force since 1 February 2025. AFA (mixed agreement) signed 13 December 2023, ratified by Chile, still awaiting ratification by all EU member states - not in force as far as found; it will replace the ITA when it enters into force.",
+      "status": "confirmed",
+      "src": [
+        "https://trade.ec.europa.eu/access-to-markets/en/content/eu-chile-interim-trade-agreement",
+        "https://eur-lex.europa.eu/eli/notice/2025/67/oj",
+        "https://www.eeas.europa.eu/delegations/chile/eu-chile-interim-trade-agreement-enters-force_en",
+        "https://treatydatabase.overheid.nl/en/Treaty/Details/013884_w"
+      ],
+      "note": "AFA ratification count in the EU as of December 2026 not verified."
+    },
+    {
+      "name": "EU-Mercosur Partnership Agreement (EMPA) and Interim Trade Agreement (ITA)",
+      "parties": [
+        "EU",
+        "ARG",
+        "BRA",
+        "PRY",
+        "URY"
+      ],
+      "signed": "2026-01-17",
+      "provisional_application": "2026-05-01",
+      "entry_into_force": null,
+      "date_kind": "provisional application of the Interim Trade Agreement",
+      "status_2026_12": "Signed 17 January 2026 (Asuncion). The Interim Trade Agreement (EU-exclusive trade pillar) has been provisionally applied since 1 May 2026 with all four Mercosur founders, which completed ratification in February-March 2026. Not concluded: the European Parliament referred the agreement to the Court of Justice (vote 334-324) and its consent is on hold until the Court's opinion, which had no date as of 22 December 2026. The full partnership agreement (mixed) is not in force.",
+      "status": "confirmed",
+      "src": [
+        "https://www.mfa.gov.lv/en/article/1-may-2026-provisional-application-eu-mercosur-interim-trade-agreement",
+        "https://www.whitecase.com/insight-alert/eu-provisionally-apply-eu-mercosur-interim-trade-agreement-pending-cjeu-opinion",
+        "https://www.euronews.com/2026/03/23/eu-says-mercosur-deal-set-for-provisional-application-from-1-may",
+        "https://www.intereconomics.eu/contents/year/2026/number/3/article/eu-mercosur-trade-agreement-from-negotiations-to-application.html",
+        "https://www.riotimesonline.com/eu-mercosur-deal-court-referral-status-2026/"
+      ],
+      "note": "Bolivia (Mercosur member since 2024) is not a party. Paraguay's ratification date differs by source (17 vs 30 March 2026)."
+    },
+    {
+      "name": "EU-Turkey Customs Union",
+      "parties": [
+        "EU",
+        "TUR"
+      ],
+      "entry_into_force": "1995-12-31",
+      "effective_from": "1996-01-01",
+      "date_kind": "Decision No 1/95 of the EC-Turkey Association Council (22 December 1995); final phase of the customs union effective 1 January 1996",
+      "status_2026_12": "in force; covers industrial goods and processed agricultural products only; modernisation talks blocked",
+      "status": "confirmed",
+      "src": [
+        "https://eur-lex.europa.eu/eli/dec/1995/1(5)/oj/eng",
+        "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/turkiye_en",
+        "https://www.wipo.int/wipolex/en/treaties/details/20168",
+        "https://www.eeas.europa.eu/delegations/t%C3%BCrkiye/customs-union_en"
+      ],
+      "unconfirmed_fields": [
+        "entry_into_force (31 December 1995)"
+      ],
+      "note": "Snippets confirm the decision date (22 December 1995) and the 1 January 1996 start. 31 December 1995 as the decision's formal entry into force is from the decision text (general knowledge), not snippet-verified - use 1996-01-01 if a single date is needed."
+    },
+    {
+      "name": "Agreement on the European Economic Area (EEA)",
+      "parties": [
+        "EU",
+        "ISL",
+        "LIE",
+        "NOR"
+      ],
+      "entry_into_force": "1994-01-01",
+      "date_kind": "entry into force (Liechtenstein: 1995-05-01)",
+      "status_2026_12": "in force",
+      "status": "confirmed",
+      "src": [
+        "https://www.efta.int/EEA",
+        "https://eur-lex.europa.eu/eli/dec/1995/1(3)/oj",
+        "https://www.efta.int/EEA/news/Liechtenstein-celebrates-25-years-EEA-membership-517806"
+      ],
+      "note": "Signed in Porto on 2 May 1992. EU member states are also individual contracting parties. Switzerland signed but did not ratify."
+    },
+    {
+      "name": "EU-Switzerland Free Trade Agreement (1972)",
+      "parties": [
+        "EU",
+        "CHE"
+      ],
+      "signed": "1972-07-22",
+      "entry_into_force": "1973-01-01",
+      "date_kind": "entry into force",
+      "status_2026_12": "in force (industrial goods and processed agricultural products)",
+      "status": "confirmed",
+      "src": [
+        "https://www.dfae.admin.ch/europa/en/home/bilateraler-weg/ueberblick/inkrafttreten.html",
+        "https://www.seco.admin.ch/en/free-trade-agreement-ec",
+        "https://rtais.wto.org/UI/PublicShowMemberRTAIDCard.aspx?rtaid=144"
+      ]
+    },
+    {
+      "name": "EU-India Free Trade Agreement",
+      "parties": [
+        "EU",
+        "IND"
+      ],
+      "negotiations_concluded": "2026-01-27",
+      "signed": "2026-12-16",
+      "entry_into_force": null,
+      "date_kind": "signature only",
+      "status_2026_12": "signed (Brussels, 16 December 2026; Council authorised signature and provisional application on 9 December 2026); NOT in force. Still needs European Parliament consent, Council conclusion and Indian ratification; Brussels reportedly works towards application in the first half of 2027. The separate investment protection agreement was not finalised.",
+      "status": "confirmed",
+      "src": [
+        "https://www.consilium.europa.eu/en/press/press-releases/2026/12/09/eu-india-council-greenlights-signature-of-historic-free-trade-agreement/",
+        "https://www.wam.ae/en/article/c3spuoy-eu-india-sign-free-trade-agreement-liberalise-over",
+        "https://en.wikipedia.org/wiki/India%E2%80%93European_Union_Free_Trade_Agreement",
+        "https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/negotiations-and-agreements_en"
+      ]
+    },
+    {
+      "name": "EU-Indonesia Comprehensive Economic Partnership Agreement (CEPA) and Investment Protection Agreement",
+      "parties": [
+        "EU",
+        "IDN"
+      ],
+      "signed": "2026-11",
+      "entry_into_force": null,
+      "date_kind": "signature only",
+      "status_2026_12": "signed, not in force. Commission proposals 29 June 2026; Council authorised signature and provisional application on 18 November 2026; European Parliament consent on 16 December 2026 (CEPA 471-91-80). Remaining: Council conclusion and Indonesian ratification; application starts the first day of the month after both sides notify. Indonesia leaves the EU GSP on 1 January 2027.",
+      "status": "confirmed",
+      "src": [
+        "https://www.europarl.europa.eu/legislative-train/theme-a-stronger-europe-in-the-world/file-eu-indonesia-fta",
+        "https://www.brusselstimes.com/eu-affairs/2414366/eu-council-gives-nod-to-trade-and-investment-deals-with-indonesia",
+        "https://jakartaglobe.id/business/eu-lawmakers-approve-indonesia-trade-deal-to-cut-china-dependence",
+        "https://policy.trade.ec.europa.eu/news/commission-presents-council-ambitious-indonesia-agreements-2026-06-29_en"
+      ],
+      "unconfirmed_fields": [
+        "signed (day)"
+      ],
+      "note": "Exact signature day reported as 21 November 2026 by one source only (EP Legislative Train) - hence YYYY-MM. Negotiations were concluded in 2025 (general knowledge)."
+    },
+    {
+      "name": "EU-Australia Free Trade Agreement",
+      "parties": [
+        "EU",
+        "AUS"
+      ],
+      "negotiations_concluded": "2026-03-24",
+      "signed": null,
+      "entry_into_force": null,
+      "date_kind": "negotiations concluded",
+      "status_2026_12": "negotiations concluded 24 March 2026; on 17 December 2026 the Commission sent the Council its proposals for signature and conclusion (plus a wine agreement). Not signed, not in force.",
+      "status": "confirmed",
+      "src": [
+        "https://policy.trade.ec.europa.eu/news/commission-presents-council-landmark-eu-australia-trade-agreement-2026-12-17_en",
+        "https://commission.europa.eu/topics/trade/eu-australia-trade-agreement_en",
+        "https://kpmg.com/au/en/insights/tax/trade-tariffs/australia-seals-eu-free-trade-deal.html"
+      ]
+    },
+    {
+      "name": "United States-Mexico-Canada Agreement (USMCA / CUSMA / T-MEC)",
+      "parties": [
+        "USA",
+        "MEX",
+        "CAN"
+      ],
+      "entry_into_force": "2020-07-01",
+      "date_kind": "entry into force",
+      "status_2026_12": "in force, but at the first joint review (1 July 2026) the United States declined to confirm the 16-year extension, so the agreement is now under annual joint reviews and expires on 1 July 2036 unless all three confirm an extension. US-Mexico talks continue; no deal announced by December 2026.",
+      "status": "confirmed",
+      "src": [
+        "https://ustr.gov/about-us/policy-offices/press-office/press-releases/2020/april/usmca-enter-force-july-1-after-united-states-takes-final-procedural-steps-implementation",
+        "https://www.whitecase.com/insight-alert/usmca-2026-joint-review-united-states-declines-extend-agreement-triggering-annual",
+        "https://mayo.law/articles/updates/usmca-joint-review/"
+      ]
+    },
+    {
+      "name": "Comprehensive and Progressive Agreement for Trans-Pacific Partnership (CPTPP)",
+      "parties": [
+        "AUS",
+        "BRN",
+        "CAN",
+        "CHL",
+        "JPN",
+        "MYS",
+        "MEX",
+        "NZL",
+        "PER",
+        "SGP",
+        "VNM",
+        "GBR"
+      ],
+      "entry_into_force": "2018-12-30",
+      "date_kind": "entry into force (staggered per party)",
+      "members": [
+        {
+          "country": "AUS",
+          "in_force": "2018-12-30"
+        },
+        {
+          "country": "CAN",
+          "in_force": "2018-12-30"
+        },
+        {
+          "country": "JPN",
+          "in_force": "2018-12-30"
+        },
+        {
+          "country": "MEX",
+          "in_force": "2018-12-30"
+        },
+        {
+          "country": "NZL",
+          "in_force": "2018-12-30"
+        },
+        {
+          "country": "SGP",
+          "in_force": "2018-12-30"
+        },
+        {
+          "country": "VNM",
+          "in_force": "2019-01-14"
+        },
+        {
+          "country": "PER",
+          "in_force": "2021-09-19"
+        },
+        {
+          "country": "MYS",
+          "in_force": "2022-11-29"
+        },
+        {
+          "country": "CHL",
+          "in_force": "2023-02-21"
+        },
+        {
+          "country": "BRN",
+          "in_force": "2023-07-12"
+        },
+        {
+          "country": "GBR",
+          "in_force": "2024-12-15",
+          "note": "UK accession protocol in force 15 December 2024 with BRN, CHL, JPN, MYS, NZL, PER, SGP, VNM; with AUS from 24 December 2024; per the WTO RTA database with MEX from 22 June 2026 and CAN from 1 September 2026 (single source)."
+        }
+      ],
+      "status_2026_12": "12 parties. Costa Rica's accession negotiations were substantially concluded on 5-6 May 2026 but it is not a party (and a late-October 2026 report says its new government shelved the bid - unconfirmed). Uruguay's accession working group is under way; preparatory talks opened with IDN, PHL and ARE (June 2026).",
+      "status": "confirmed",
+      "src": [
+        "https://www.abf.gov.au/importing-exporting-and-manufacturing/fta/free-trade-agreements/comprehensive-and-progressive-agreement-for-trans-pacific-partnership",
+        "https://rtais.wto.org/UI/PublicShowRTAIDCard.aspx?rtaid=1218",
+        "https://www.gov.uk/government/publications/conclusion-of-costa-ricas-cptpp-accession-working-group/joint-ministerial-statement-on-costa-ricas-accession-process-to-the-cptpp-6-may-2026",
+        "https://www.international.gc.ca/trade-commerce/trade-agreements-accords-commerciaux/agr-acc/cptpp-ptpgp/view_timeline-consultez_chronologie.aspx?lang=eng",
+        "https://aftinet.org.au/costa-rica-shelves-cptpp-bid"
+      ]
+    },
+    {
+      "name": "Regional Comprehensive Economic Partnership (RCEP)",
+      "parties": [
+        "AUS",
+        "BRN",
+        "KHM",
+        "CHN",
+        "IDN",
+        "JPN",
+        "KOR",
+        "LAO",
+        "MYS",
+        "MMR",
+        "NZL",
+        "PHL",
+        "SGP",
+        "THA",
+        "VNM"
+      ],
+      "entry_into_force": "2022-01-01",
+      "date_kind": "entry into force (staggered per party)",
+      "members": [
+        {
+          "country": "AUS",
+          "in_force": "2022-01-01"
+        },
+        {
+          "country": "BRN",
+          "in_force": "2022-01-01"
+        },
+        {
+          "country": "KHM",
+          "in_force": "2022-01-01"
+        },
+        {
+          "country": "CHN",
+          "in_force": "2022-01-01"
+        },
+        {
+          "country": "JPN",
+          "in_force": "2022-01-01"
+        },
+        {
+          "country": "LAO",
+          "in_force": "2022-01-01"
+        },
+        {
+          "country": "NZL",
+          "in_force": "2022-01-01"
+        },
+        {
+          "country": "SGP",
+          "in_force": "2022-01-01"
+        },
+        {
+          "country": "THA",
+          "in_force": "2022-01-01"
+        },
+        {
+          "country": "VNM",
+          "in_force": "2022-01-01"
+        },
+        {
+          "country": "KOR",
+          "in_force": "2022-02-01"
+        },
+        {
+          "country": "MMR",
+          "in_force": "2022-03-04",
+          "note": "date per Singapore MTI only; several parties do not apply RCEP to Myanmar - treat as unconfirmed"
+        },
+        {
+          "country": "MYS",
+          "in_force": "2022-03-18"
+        },
+        {
+          "country": "IDN",
+          "in_force": "2023-01-02"
+        },
+        {
+          "country": "PHL",
+          "in_force": "2023-06-02"
+        }
+      ],
+      "status_2026_12": "in force for 15 signatories (signed 15 November 2020; India withdrew before signature). No new members: accession working groups for Bangladesh, Chile, Hong Kong and Sri Lanka were set up on 21 September 2026.",
+      "status": "confirmed",
+      "src": [
+        "https://www.abf.gov.au/importing-exporting-and-manufacturing/fta/free-trade-agreements/regional-comprehensive-economic-partnership-agreement",
+        "https://www.meti.go.jp/english/press/2021/1206_002.html",
+        "https://www.mti.gov.sg/trade-international-economic-relations/agreements/free-trade-agreements-fta/rcep/",
+        "https://jakartaglobe.id/business/hong-kong-chile-a-step-closer-to-rcep-mega-trade-pact",
+        "https://www.news.gov.hk/eng/2026/09/20260921/20260921_213720_001.html"
+      ]
+    },
+    {
+      "name": "United States-Korea Free Trade Agreement (KORUS)",
+      "parties": [
+        "USA",
+        "KOR"
+      ],
+      "entry_into_force": "2012-03-15",
+      "date_kind": "entry into force",
+      "status_2026_12": "in force",
+      "status": "confirmed",
+      "src": [
+        "https://ustr.gov/issue-areas/industry-manufacturing/industrial-tariffs/free-trade-agreements",
+        "https://sice.oas.org/ctyindex/USA/USAagreements_e.asp"
+      ],
+      "note": "Signed 30 June 2007; amended 2019 (amendment detail is general knowledge)."
+    },
+    {
+      "name": "Australia-United States Free Trade Agreement (AUSFTA)",
+      "parties": [
+        "USA",
+        "AUS"
+      ],
+      "entry_into_force": "2005-01-01",
+      "date_kind": "entry into force",
+      "status_2026_12": "in force",
+      "status": "confirmed",
+      "src": [
+        "https://www.dfat.gov.au/trade/agreements/in-force",
+        "https://www.agriculture.gov.au/market-access-trade/fta/ftas-inforce"
+      ]
+    },
+    {
+      "name": "China-Australia Free Trade Agreement (ChAFTA)",
+      "parties": [
+        "CHN",
+        "AUS"
+      ],
+      "entry_into_force": "2015-12-20",
+      "date_kind": "entry into force",
+      "status_2026_12": "in force",
+      "status": "confirmed",
+      "src": [
+        "https://www.dfat.gov.au/trade/agreements/chafta/Pages/australia-china-fta",
+        "https://www.agriculture.gov.au/market-access-trade/fta/ftas-inforce"
+      ]
+    },
+    {
+      "name": "Japan-Australia Economic Partnership Agreement (JAEPA)",
+      "parties": [
+        "JPN",
+        "AUS"
+      ],
+      "entry_into_force": "2015-01-15",
+      "date_kind": "entry into force",
+      "status_2026_12": "in force",
+      "status": "confirmed",
+      "src": [
+        "https://www.dfat.gov.au/trade/agreements/in-force/jaepa/news/Pages/jaepa-enters-into-force",
+        "https://www.abf.gov.au/importing-exporting-and-manufacturing/fta/free-trade-agreements/japan"
+      ]
+    },
+    {
+      "name": "UK-Japan Comprehensive Economic Partnership Agreement (CEPA)",
+      "parties": [
+        "GBR",
+        "JPN"
+      ],
+      "entry_into_force": "2021-01-01",
+      "date_kind": "entry into force",
+      "status_2026_12": "in force",
+      "status": "confirmed",
+      "src": [
+        "https://www.gov.uk/government/publications/monitoring-report-uk-australia-uk-new-zealand-and-uk-japan-ftas",
+        "https://www.gov.uk/guidance/uk-trade-agreements-with-non-eu-countries"
+      ]
+    },
+    {
+      "name": "UK-Australia Free Trade Agreement",
+      "parties": [
+        "GBR",
+        "AUS"
+      ],
+      "entry_into_force": "2023-05-31",
+      "date_kind": "entry into force",
+      "status_2026_12": "in force",
+      "status": "confirmed",
+      "src": [
+        "https://www.gov.uk/government/publications/monitoring-report-uk-australia-uk-new-zealand-and-uk-japan-ftas",
+        "https://www.ey.com/en_gl/technical/tax-alerts/uk-australia-and-new-zealand-free-trade-agreements-enter-into-fo"
+      ]
+    },
+    {
+      "name": "UK-New Zealand Free Trade Agreement",
+      "parties": [
+        "GBR",
+        "NZL"
+      ],
+      "entry_into_force": "2023-05-31",
+      "date_kind": "entry into force",
+      "status_2026_12": "in force",
+      "status": "confirmed",
+      "src": [
+        "https://www.gov.uk/government/publications/monitoring-report-uk-australia-uk-new-zealand-and-uk-japan-ftas",
+        "https://www.ey.com/en_gl/technical/tax-alerts/uk-australia-and-new-zealand-free-trade-agreements-enter-into-fo"
+      ]
+    },
+    {
+      "name": "UK-India Comprehensive Economic and Trade Agreement (CETA)",
+      "parties": [
+        "GBR",
+        "IND"
+      ],
+      "signed": "2025-07-24",
+      "entry_into_force": "2026-07-15",
+      "date_kind": "entry into force",
+      "status_2026_12": "in force since 15 July 2026 (together with the Double Contribution Convention on social security)",
+      "status": "confirmed",
+      "src": [
+        "https://questions-statements.parliament.uk/written-statements/detail/2026-07-15/hcws262",
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2274280&reg=48&lang=2",
+        "https://odi.org/en/insights/historic-uk-india-trade-deal-enters-into-force-now-comes-implementation/"
+      ]
+    },
+    {
+      "name": "Canada-Korea Free Trade Agreement (CKFTA)",
+      "parties": [
+        "CAN",
+        "KOR"
+      ],
+      "entry_into_force": "2015-01-01",
+      "date_kind": "entry into force",
+      "status_2026_12": "in force",
+      "status": "confirmed",
+      "src": [
+        "https://international.gc.ca/trade-commerce/trade-agreements-accords-commerciaux/agr-acc/korea-coree/index.aspx?lang=eng",
+        "https://www.canada.ca/en/news/archive/2015/01/canada-south-korea-celebrate-entry-into-force-free-trade-agreement.html"
+      ],
+      "note": "Signed 22 September 2014."
+    },
+    {
+      "name": "African Continental Free Trade Area (AfCFTA)",
+      "parties": [],
+      "parties_note": "African Union member states - 54 of the 55 AU members have signed (all except Eritrea); the list and number of ratifying state parties was NOT verified this session, so no ISO3 array is given.",
+      "entry_into_force": "2019-05-30",
+      "start_of_trading": "2021-01-01",
+      "date_kind": "agreement in force 30 May 2019; start of trading 1 January 2021",
+      "status_2026_12": "in force; trading under the agreement officially started 1 January 2021 (delayed from 1 July 2020 by COVID-19), with limited practical uptake at first",
+      "status": "confirmed",
+      "src": [
+        "https://au.int/en/newsevents/20210101/afcfta-start-trading-ceremony-webinar",
+        "https://africarenewal.un.org/en/magazine/africas-free-trade-area-opens-business",
+        "https://uneca.org/node/1900"
+      ]
+    }
+  ],
+  "formats": [
+    {
+      "name": "Visegrad Group (V4)",
+      "members": [
+        "CZE",
+        "HUN",
+        "POL",
+        "SVK"
+      ],
+      "founded": 1991,
+      "founded_date": "1991-02-15",
+      "status": "confirmed",
+      "src": [
+        "https://www.visegradfund.org/news/30th-anniversary-visegrad-group",
+        "https://www.gov.pl/web/diplomacy/visegrad-group"
+      ],
+      "note": "Founded by Czechoslovakia, Hungary and Poland; four members since the 1993 split of Czechoslovakia."
+    },
+    {
+      "name": "Benelux Union",
+      "members": [
+        "BEL",
+        "LUX",
+        "NLD"
+      ],
+      "founded": 1958,
+      "founded_date": "1958-02-03",
+      "status": "confirmed",
+      "src": [
+        "https://www.benelux.int/en/information-for-citizens/benelux-union/about-us/benelux-treaty/",
+        "https://treatydatabase.overheid.nl/en/Treaty/Details/011744",
+        "https://www.cvce.eu/en/obj/signature_of_the_treaty_establishing_the_benelux_union_the_hague_17_june_2008-en-a161918b-6c1e-4286-8628-5c55faed0ad2.html",
+        "https://www.wikipedia.com/wiki/Benelux"
+      ],
+      "note": "Treaty establishing the Benelux Economic Union signed in The Hague on 3 February 1958, in force 1 November 1960 (50-year term). Replaced by the Treaty instituting the Benelux Union, signed 17 June 2008, in force 1 January 2012 per the Benelux Union and the Dutch treaty database (Wikipedia says 2010). The precursor customs convention of 1944 (in force 1948) is general knowledge, not snippet-verified; use 1944 instead if the game wants the origin of the grouping."
+    },
+    {
+      "name": "Nordic Council",
+      "members": [
+        "DNK",
+        "FIN",
+        "ISL",
+        "NOR",
+        "SWE"
+      ],
+      "founded": 1952,
+      "status": "confirmed",
+      "src": [
+        "https://Norden.org/en/information/history-nordic-council",
+        "https://nordics.info/show/artikel/nordic-council-and-nordic-council-of-ministers"
+      ],
+      "note": "Sovereign members only; Finland joined in 1955. The Faroe Islands, Greenland and Aland also participate."
+    },
+    {
+      "name": "Baltic Assembly",
+      "members": [
+        "EST",
+        "LVA",
+        "LTU"
+      ],
+      "founded": 1991,
+      "founded_date": "1991-11-08",
+      "status": "confirmed",
+      "src": [
+        "https://www.baltasam.org/en/history/pre-history",
+        "https://Wikipedia.com/wiki/Baltic_Assembly"
+      ],
+      "note": "Created in Tallinn on 8 November 1991 (one infobox cites 1 December 1990 for the preparatory decision). Its governmental counterpart, the Baltic Council of Ministers, dates from 1994 (general knowledge)."
+    },
+    {
+      "name": "Weimar Triangle",
+      "members": [
+        "DEU",
+        "FRA",
+        "POL"
+      ],
+      "founded": 1991,
+      "status": "confirmed",
+      "src": [
+        "https://www.iiea.com/images/uploads/resources/An_Overview_of_Sub-Regional_Groupings_in_the_EU.pdf"
+      ],
+      "note": "Founded at a foreign ministers' meeting in Weimar in August 1991 (month is general knowledge)."
+    },
+    {
+      "name": "Bucharest Nine (B9)",
+      "members": [
+        "BGR",
+        "CZE",
+        "EST",
+        "HUN",
+        "LVA",
+        "LTU",
+        "POL",
+        "ROU",
+        "SVK"
+      ],
+      "founded": 2015,
+      "founded_date": "2015-11-04",
+      "status": "confirmed",
+      "src": [
+        "https://www.gmfus.org/event/bucharest-nine-enhancing-security-natos-eastern-flank",
+        "https://Www.Wikipedia.org/wiki/Bucharest_Nine",
+        "https://neweasterneurope.eu/2026/03/31/why-expanding-the-bucharest-9-format-will-not-add-more-security-to-natos-eastern-flank/"
+      ],
+      "note": "Initiative of Romania and Poland. Enlargement of the format (e.g. with Nordic states) was being debated in 2026; membership remains nine as far as found."
+    },
+    {
+      "name": "Three Seas Initiative (3SI)",
+      "members": [
+        "AUT",
+        "BGR",
+        "HRV",
+        "CZE",
+        "EST",
+        "GRC",
+        "HUN",
+        "LVA",
+        "LTU",
+        "POL",
+        "ROU",
+        "SVK",
+        "SVN"
+      ],
+      "founded": 2015,
+      "status": "confirmed",
+      "associated_participants": [
+        "UKR",
+        "MDA",
+        "ALB",
+        "MNE"
+      ],
+      "strategic_partners": [
+        "USA",
+        "DEU",
+        "JPN",
+        "TUR",
+        "ESP",
+        "ITA",
+        "European Commission"
+      ],
+      "src": [
+        "https://3seas.eu/about/past-summits/dubrovnik-summit-2016",
+        "https://www.mfa.gov.lv/en/three-seas-initiative",
+        "https://www.atlanticcouncil.org/in-depth-research-reports/issue-brief/looking-to-a-decade-of-delivery-the-three-seas-initiative-charts-its-course-forward/",
+        "https://odessa-journal.com/duda-announced-the-accession-of-several-more-countries-to-the-three-seas-initiative"
+      ],
+      "note": "Launched in 2015 by Poland and Croatia; first summit Dubrovnik 25-26 August 2016 with 12 states. Greece joined as 13th participating state in 2023. Associated participants: Ukraine (2022/2023) and Moldova (2023), Albania and Montenegro (2025). Italy became a strategic partner in April 2026; Turkiye and Spain in 2025. No change in core membership at the Dubrovnik summit of 28-29 April 2026. The strategic-partner list (USA, DEU, JPN, European Commission) is partly general knowledge."
+    },
+    {
+      "name": "Quad (Quadrilateral Security Dialogue)",
+      "members": [
+        "AUS",
+        "IND",
+        "JPN",
+        "USA"
+      ],
+      "founded": 2007,
+      "status": "confirmed",
+      "src": [
+        "https://fiia.fi/en/publication/the-us-japan-india-australia-quadrilateral-security-dialogue",
+        "https://www.aspistrategist.org.au/aspis-decades-quad-1-0-and-quad-2-0/"
+      ],
+      "note": "First meeting May 2007; lapsed in 2008; revived November 2017; leader-level summits since March 2021."
+    },
+    {
+      "name": "AUKUS",
+      "members": [
+        "AUS",
+        "GBR",
+        "USA"
+      ],
+      "founded": 2021,
+      "founded_date": "2021-09-15",
+      "status": "confirmed",
+      "src": [
+        "https://www.deccanherald.com/india/quad-aukus-and-indias-balancing-act-1036712.html",
+        "https://research.nus.edu.sg/eai/wp-content/uploads/2022/07/EAIBB-No.-1611-Australia-and-the-Quad-2.pdf"
+      ],
+      "note": "Announced 15 September 2021 (16 September in Australian time)."
+    },
+    {
+      "name": "G7",
+      "members": [
+        "CAN",
+        "FRA",
+        "DEU",
+        "ITA",
+        "JPN",
+        "GBR",
+        "USA"
+      ],
+      "founded": 1975,
+      "status": "confirmed",
+      "src": [
+        "https://www.bundesregierung.de/breg-en/service/archive/archive/the-history-of-the-g7-397438",
+        "https://www.g7.utoronto.ca/summit/1975rambouillet/index.html",
+        "https://www.international.gc.ca/world-monde/international_relations-relations_internationales/g7/index.aspx?lang=eng"
+      ],
+      "note": "First summit of six at Rambouillet, 15-17 November 1975; Canada joined in 1976 (G7). The EU takes part (since 1977, regularly since 1981) but holds no presidency. Russia was part of a G8 from 1998 to 2014 (general knowledge)."
+    },
+    {
+      "name": "EU MED9 (EuroMed 9)",
+      "members": [
+        "HRV",
+        "CYP",
+        "FRA",
+        "GRC",
+        "ITA",
+        "MLT",
+        "PRT",
+        "SVN",
+        "ESP"
+      ],
+      "founded": 2013,
+      "status": "confirmed",
+      "src": [
+        "https://www.gov.si/en/registries/projects/slovenian-presidency-of-med9/",
+        "https://en.wikipedia.org/wiki/EU_Med_Group",
+        "https://mvep.gov.hr/foreign-policy/med9-277938/277938"
+      ],
+      "note": "Informally established 17 December 2013 as a group of seven; Croatia and Slovenia joined in 2021 (renamed MED9). Croatia holds the rotating presidency in 2026."
+    },
+    {
+      "name": "UN Security Council permanent members (P5)",
+      "members": [
+        "CHN",
+        "FRA",
+        "RUS",
+        "GBR",
+        "USA"
+      ],
+      "founded": 1945,
+      "status": "confirmed",
+      "src": [
+        "https://www.un.org/securitycouncil/content/current-members"
+      ],
+      "note": "Art. 23 UN Charter. General knowledge; the cited UN page was not opened and did not appear in a search snippet this session."
+    }
+  ],
+  "energy_exporters": {
+    "definition": "Major NET exporters of crude oil (incl. condensate/products where the source combines them) and/or natural gas (pipeline + LNG), recent years (2019-2025 data). Ranks are approximate; membership of the list matters more than order.",
+    "crude_oil_net_exporters": [
+      {
+        "country": "SAU",
+        "status": "confirmed"
+      },
+      {
+        "country": "RUS",
+        "status": "confirmed"
+      },
+      {
+        "country": "IRQ",
+        "status": "confirmed"
+      },
+      {
+        "country": "CAN",
+        "status": "confirmed"
+      },
+      {
+        "country": "ARE",
+        "status": "confirmed"
+      },
+      {
+        "country": "KWT",
+        "status": "confirmed"
+      },
+      {
+        "country": "IRN",
+        "status": "confirmed",
+        "note": "sanctions-constrained; seaborne exports reportedly collapsed during the 2026 Hormuz crisis"
+      },
+      {
+        "country": "NGA",
+        "status": "confirmed"
+      },
+      {
+        "country": "KAZ",
+        "status": "confirmed",
+        "note": "about 1.4 mb/d of crude exports in 2024, 9th-largest exporter (OPEC data relayed by a secondary list)"
+      },
+      {
+        "country": "NOR",
+        "status": "confirmed",
+        "note": "second-largest crude exporter in Europe after Russia (secondary source; no volume retrieved)"
+      },
+      {
+        "country": "BRA",
+        "status": "confirmed",
+        "note": "net crude exporter overall (secondary source; no volume retrieved)"
+      },
+      {
+        "country": "OMN",
+        "status": "confirmed",
+        "note": "only an old figure retrieved (about 0.84 mb/d, CIA World Factbook, 2015)"
+      },
+      {
+        "country": "DZA",
+        "status": "confirmed",
+        "note": "only old figures retrieved (0.76 mb/d in 2015 per CIA World Factbook; 0.45 mb/d in 2021 per OPEC) - a second-tier oil exporter, more important for gas"
+      },
+      {
+        "country": "AGO",
+        "status": "unconfirmed"
+      },
+      {
+        "country": "LBY",
+        "status": "unconfirmed"
+      },
+      {
+        "country": "VEN",
+        "status": "unconfirmed",
+        "note": "exports have fallen sharply over the past decade"
+      },
+      {
+        "country": "QAT",
+        "status": "unconfirmed"
+      },
+      {
+        "country": "AZE",
+        "status": "unconfirmed"
+      },
+      {
+        "country": "GUY",
+        "status": "unconfirmed"
+      }
+    ],
+    "crude_oil_note": "First eight: IEA Key World Energy Statistics net-exporter table seen in a search snippet (2019 data: SAU 368 Mt, RUS 260, IRQ 190, CAN 148, ARE 125, IRN 106, KWT 105, NGA 93). KAZ, NOR, BRA, OMN, DZA: confirmed only as significant crude exporters by weaker secondary snippets (see per-item notes). 'unconfirmed' = well-known net exporters from general knowledge whose figures were not retrieved this session. World crude exports were about 43 mb/d in 2024, of which OPEC members 19.0 mb/d (19.85 mb/d in 2025). The USA is the largest GROSS exporter of crude+products (9.8 mb/d in 2025 per the EI Statistical Review 2026) and a net petroleum exporter since 2020, but still a net CRUDE importer - excluded from the crude list. Mexico is roughly balanced (crude exporter, product importer) - excluded.",
+    "natural_gas_net_exporters": [
+      {
+        "country": "RUS",
+        "status": "confirmed"
+      },
+      {
+        "country": "QAT",
+        "status": "confirmed"
+      },
+      {
+        "country": "NOR",
+        "status": "confirmed"
+      },
+      {
+        "country": "AUS",
+        "status": "confirmed"
+      },
+      {
+        "country": "USA",
+        "status": "confirmed"
+      },
+      {
+        "country": "TKM",
+        "status": "confirmed"
+      },
+      {
+        "country": "CAN",
+        "status": "confirmed"
+      },
+      {
+        "country": "DZA",
+        "status": "confirmed"
+      },
+      {
+        "country": "NGA",
+        "status": "confirmed"
+      },
+      {
+        "country": "MYS",
+        "status": "confirmed"
+      },
+      {
+        "country": "AZE",
+        "status": "confirmed"
+      },
+      {
+        "country": "IDN",
+        "status": "confirmed"
+      },
+      {
+        "country": "OMN",
+        "status": "unconfirmed"
+      },
+      {
+        "country": "TTO",
+        "status": "unconfirmed"
+      }
+    ],
+    "natural_gas_note": "'confirmed' = IEA KWES top-10 net exporters, 2020 data as relayed by Trend (RUS 230 bcm, QAT 127, NOR 111, AUS 103, USA 77, TKM 56, CAN 47, DZA 41, NGA 27, MYS 22); IDN from the KWES 2015-data top-10; AZE from Enerdata (net exports +15% in 2024). By 2024 gross exports were led by USA 218 bcm, RUS 148, NOR 126, QAT 126, AUS 106 (Energy Institute data via Statbase); the USA, Qatar and Australia supplied 63% of world LNG in 2025 (EIA). OMN and TTO are from general knowledge only.",
+    "combined_major_net_exporters_iso3": [
+      "SAU",
+      "RUS",
+      "IRQ",
+      "CAN",
+      "ARE",
+      "KWT",
+      "IRN",
+      "NGA",
+      "KAZ",
+      "NOR",
+      "BRA",
+      "OMN",
+      "DZA",
+      "QAT",
+      "AUS",
+      "USA",
+      "TKM",
+      "MYS",
+      "AZE",
+      "IDN"
+    ],
+    "combined_additional_unverified_iso3": [
+      "AGO",
+      "LBY",
+      "VEN",
+      "GUY",
+      "TTO"
+    ],
+    "status": "confirmed",
+    "src": [
+      "https://www.iea.org/reports/key-world-energy-statistics-2020/transformation",
+      "https://www.iea.org/reports/key-world-energy-statistics-2021/transformation",
+      "https://en.trend.az/business/energy/3482304.html",
+      "https://www.energyinst.org/statistical-review",
+      "https://dieselnet.com/news/2026/07energyreview.php",
+      "https://statbase.org/data/are-gas-exports/",
+      "https://yearbook.enerdata.net/natural-gas/balance-trade-world-data.html",
+      "https://www.eia.gov/todayinenergy/detail.php?id=67864",
+      "https://www.eia.gov/todayinenergy/detail.php?id=64844",
+      "https://upstox.com/news/business-news/latest-updates/worlds-10-largest-oil-exporting-countries/webstory-187380",
+      "https://en.wikipedia.org/wiki/List_of_countries_by_oil_exports",
+      "https://www.cia.gov/the-world-factbook/about/archives/2021/field/crude-oil-exports",
+      "https://www.opec.org/pr-detail/1784601-29-april-2026.html"
+    ],
+    "note": "Overall status 'confirmed' refers to the core of the list (top ~8 oil, top ~12 gas); items individually marked 'unconfirmed' rest on general knowledge. Precise recent net-export volumes per country could not be retrieved (the EI/IEA tables did not come through search snippets and direct page fetches were blocked).",
+    "context_2026": {
+      "status": "confirmed",
+      "src": [
+        "https://www.aljazeera.com/news/2026/4/28/uae-leaves-opec-and-opec",
+        "https://www.ogj.com/general-interest/news/55386033/uae-exits-opec-highlights-strategic-value-of-fujairah-exports-amid-strait-of-hormuz-disruption",
+        "https://en.wikipedia.org/wiki/2026_Strait_of_Hormuz_crisis",
+        "https://boereport.com/2026/12/17/has-the-oil-industry-cracked-the-hormuz-chokepoint-bousso/",
+        "https://www.eia.gov/todayinenergy/detail.php?id=67864"
+      ],
+      "note": "2026 shock relevant to a December 2026 start: the Strait of Hormuz has been closed/severely restricted since 28 February 2026 (war involving Iran); Qatari LNG and Gulf crude exports (QAT, KWT, IRQ, ARE, SAU, IRN) were heavily disrupted, with Gulf crude exports partly recovering via bypass routes by December 2026 while the strait itself remained restricted. The UAE left OPEC and OPEC+ effective 1 May 2026. Exact current state of the strait was not established beyond tracker sites."
+    }
+  }
+}

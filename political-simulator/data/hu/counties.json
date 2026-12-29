@@ -1,0 +1,228 @@
+{
+ "source": "Központi Statisztikai Hivatal, STADAT",
+ "retrieved": "2026-12-27",
+ "tables": {
+  "gdp": {
+   "title": "21.1.2.2. Egy főre jutó bruttó hazai termék megye és régió szerint",
+   "url": "https://www.ksh.hu/stadat_files/gdp/hu/gdp0078.html",
+   "year": "2025"
+  },
+  "unemp": {
+   "title": "20.1.2.8. Munkanélküliségi ráta, vármegye és régió szerint",
+   "url": "https://www.ksh.hu/stadat_files/mun/hu/mun0083.html",
+   "year": "2022",
+   "section": ""
+  },
+  "age": {
+   "title": "22.1.2.2. A lakónépesség korcsoport, vármegye és régió szerint, január 1.",
+   "url": "https://www.ksh.hu/stadat_files/nep/hu/nep0035.html",
+   "year": "2026"
+  },
+  "settle": {
+   "title": "8.1.2.2. A települések száma és népessége jogállás szerint, 2026. január 1.",
+   "url": "https://www.ksh.hu/stadat_files/fol/hu/fol0007.html"
+  }
+ },
+ "rows": {
+  "HU-BU": {
+   "name": "Budapest",
+   "gdpIdx": 2.192,
+   "unempRate": 2.3,
+   "unemp": 0.639,
+   "pop": 1675777,
+   "old": 0.2084,
+   "settle": 1,
+   "urban": 1
+  },
+  "HU-PE": {
+   "name": "Pest",
+   "gdpIdx": 0.852,
+   "unempRate": 2.2,
+   "unemp": 0.611,
+   "pop": 1338870,
+   "old": 0.1811,
+   "settle": 187,
+   "urban": 0.6943
+  },
+  "HU-FE": {
+   "name": "Fejér",
+   "gdpIdx": 0.838,
+   "unempRate": 2.2,
+   "unemp": 0.611,
+   "pop": 416993,
+   "old": 0.2079,
+   "settle": 108,
+   "urban": 0.5941
+  },
+  "HU-KE": {
+   "name": "Komárom-Esztergom",
+   "gdpIdx": 0.928,
+   "unempRate": 1.4,
+   "unemp": 0.389,
+   "pop": 297853,
+   "old": 0.2016,
+   "settle": 76,
+   "urban": 0.6628
+  },
+  "HU-VE": {
+   "name": "Veszprém",
+   "gdpIdx": 0.76,
+   "unempRate": 1.3,
+   "unemp": 0.361,
+   "pop": 330401,
+   "old": 0.2303,
+   "settle": 217,
+   "urban": 0.5986
+  },
+  "HU-GS": {
+   "name": "Győr-Moson-Sopron",
+   "gdpIdx": 0.986,
+   "unempRate": 2,
+   "unemp": 0.556,
+   "pop": 470174,
+   "old": 0.1966,
+   "settle": 183,
+   "urban": 0.5703
+  },
+  "HU-VA": {
+   "name": "Vas",
+   "gdpIdx": 0.783,
+   "unempRate": 1.6,
+   "unemp": 0.444,
+   "pop": 243728,
+   "old": 0.2236,
+   "settle": 216,
+   "urban": 0.6084
+  },
+  "HU-ZA": {
+   "name": "Zala",
+   "gdpIdx": 0.703,
+   "unempRate": 4,
+   "unemp": 1.111,
+   "pop": 255696,
+   "old": 0.2552,
+   "settle": 258,
+   "urban": 0.5441
+  },
+  "HU-BA": {
+   "name": "Baranya",
+   "gdpIdx": 0.674,
+   "unempRate": 4.3,
+   "unemp": 1.194,
+   "pop": 348781,
+   "old": 0.2326,
+   "settle": 301,
+   "urban": 0.6545
+  },
+  "HU-SO": {
+   "name": "Somogy",
+   "gdpIdx": 0.626,
+   "unempRate": 5.9,
+   "unemp": 1.639,
+   "pop": 286675,
+   "old": 0.2454,
+   "settle": 246,
+   "urban": 0.5135
+  },
+  "HU-TO": {
+   "name": "Tolna",
+   "gdpIdx": 0.707,
+   "unempRate": 3.7,
+   "unemp": 1.028,
+   "pop": 202161,
+   "old": 0.2375,
+   "settle": 109,
+   "urban": 0.5613
+  },
+  "HU-BZ": {
+   "name": "Borsod-Abaúj-Zemplén",
+   "gdpIdx": 0.615,
+   "unempRate": 6.7,
+   "unemp": 1.861,
+   "pop": 604493,
+   "old": 0.2035,
+   "settle": 358,
+   "urban": 0.5755
+  },
+  "HU-HE": {
+   "name": "Heves",
+   "gdpIdx": 0.719,
+   "unempRate": 3.7,
+   "unemp": 1.028,
+   "pop": 280211,
+   "old": 0.2231,
+   "settle": 121,
+   "urban": 0.4623
+  },
+  "HU-NO": {
+   "name": "Nógrád",
+   "gdpIdx": 0.478,
+   "unempRate": 8.5,
+   "unemp": 2.361,
+   "pop": 176903,
+   "old": 0.2263,
+   "settle": 131,
+   "urban": 0.3974
+  },
+  "HU-HB": {
+   "name": "Hajdú-Bihar",
+   "gdpIdx": 0.758,
+   "unempRate": 5,
+   "unemp": 1.389,
+   "pop": 519652,
+   "old": 0.1988,
+   "settle": 82,
+   "urban": 0.8046
+  },
+  "HU-JN": {
+   "name": "Jász-Nagykun-Szolnok",
+   "gdpIdx": 0.626,
+   "unempRate": 5,
+   "unemp": 1.389,
+   "pop": 346466,
+   "old": 0.2202,
+   "settle": 78,
+   "urban": 0.7251
+  },
+  "HU-SZ": {
+   "name": "Szabolcs-Szatmár-Bereg",
+   "gdpIdx": 0.591,
+   "unempRate": 8.4,
+   "unemp": 2.333,
+   "pop": 516799,
+   "old": 0.1899,
+   "settle": 229,
+   "urban": 0.553
+  },
+  "HU-BK": {
+   "name": "Bács-Kiskun",
+   "gdpIdx": 0.737,
+   "unempRate": 4,
+   "unemp": 1.111,
+   "pop": 485336,
+   "old": 0.2222,
+   "settle": 119,
+   "urban": 0.6779
+  },
+  "HU-BE": {
+   "name": "Békés",
+   "gdpIdx": 0.569,
+   "unempRate": 6.5,
+   "unemp": 1.806,
+   "pop": 303119,
+   "old": 0.2446,
+   "settle": 75,
+   "urban": 0.7725
+  },
+  "HU-CS": {
+   "name": "Csongrád-Csanád",
+   "gdpIdx": 0.778,
+   "unempRate": 2,
+   "unemp": 0.556,
+   "pop": 388340,
+   "old": 0.2233,
+   "settle": 60,
+   "urban": 0.7477
+  }
+ }
+}
