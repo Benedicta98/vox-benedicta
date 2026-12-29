@@ -128,3 +128,7 @@ export function eliteStats(w: World): EliteStats {
 export { INDS };
 /** az alkotmányos réteg nézetei: alkotmánytörténet, folyamatban lévő eljárás, a korona elfogadottsága a mozgatóival (constitution.ts) */
 export { constitutionOf, crownOf, pendingOf, worldConstitution, CON_KIND } from './constitution.ts';
+
+// ---- a hatalmi kör (court.ts) a felületnek: tömbök súllyal, hűséggel és iránnyal, a vezetés szorítása és összetevői, a társadalmi változás, a folyamatban lévő utódlási válság, krónika ----
+export { courtOf as courtView, courtStats, blocName, GRIP as GRIP_LABELS } from './court.ts';
+export type { CourtView } from './court.ts';

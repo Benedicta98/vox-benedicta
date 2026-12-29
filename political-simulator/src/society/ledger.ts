@@ -183,11 +183,13 @@ export function electionCauses(w: World, e: ElectionRecord | undefined = w.natio
   const out: ElectionCauses = { party: id, short: e.names[id]?.[0] ?? w.nation.parties.find((p) => p.id === id)?.short ?? id, lead, from: C.from, el: !!C.el, a: x.a, b: x.b, r: x.r, terms, day }; if (x.n0) out.since = x.n0;
   return out;
 }
-const pc = (x: number): string => num(100 * x, 1), pts = (x: number): string => `${Math.abs(x) < 0.05 ? '±' : x > 0 ? '+' : '−'}${num(Math.abs(x), 1)} pont`;
+/** tizedre kerekítés előjelhelyesen (a negatív és a pozitív érték ugyanúgy kerekedik): a megjelenített szám és az összegzéshez használt szám mindig ugyanaz */
+const t1 = (x: number): number => Math.sign(x) * Math.round(Math.abs(x) * 10 + 1e-9) / 10;
+const pc = (x: number): string => num(100 * x, 1), pts = (x: number): string => { const v = t1(x); return `${v === 0 ? '±' : v > 0 ? '+' : '−'}${num(Math.abs(v), 1)} pont`; };
 /** Tizedre kerekített sorok, amelyek összege a kerekített végösszeget adja: a legalább `min` pontos tagok külön sorok (nagyság szerint, legfeljebb `max`), a többi és a kerekítés egy közös sorba kerül. */
 function lines(l: CauseLine[], total: number, min = 0.5, max = 12): string[] {
-  const big = l.filter((q) => Math.abs(q.pts) >= min).slice(0, max), rest = Math.round(total * 10) / 10 - big.reduce((s, q) => s + Math.round(q.pts * 10) / 10, 0);
-  return [...big.map((q) => `${q.label}: ${pts(q.pts)}`), ...(Math.abs(rest) >= 0.05 ? [`kisebb tagok és kerekítés együtt: ${pts(rest)}`] : [])];
+  const big = l.filter((q) => Math.abs(q.pts) >= min).slice(0, max), rest = t1(t1(total) - big.reduce((s, q) => s + t1(q.pts), 0));
+  return [...big.map((q) => `${q.label}: ${pts(q.pts)}`), ...(rest !== 0 ? [`kisebb tagok és kerekítés együtt: ${pts(rest)}`] : [])];
 }
 /**
  * A parlamenti választás okai szövegesen, a krónika sorához: az első elem a kormányt vezető párt támogatottsága az előző választás előtt és e választás

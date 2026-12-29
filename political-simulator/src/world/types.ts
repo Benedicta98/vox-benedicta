@@ -421,3 +421,23 @@ export interface PartyCauses { a: number; b: number; r: number; t: number[]; e: 
 /** Az ElectionRecord kiegészítése: a parlamenti választás okbontása pártonként (`from`: a mérleg kezdőnapja, `el`: az előző választás napján indult-e, `lead`: a kormányt vezető párt, `sat`, `yrs`: elégedettség és a vezető kormánypárt hatalmi ideje a választáskor). */
 export interface ElectionRecord { causes?: { from: number; el?: 1; lead?: PartyId; sat: number; yrs: number; p: Record<PartyId, PartyCauses> } }
 export interface Nation { /** okjegyzék és választási okmérleg; régebbi mentésben hiányoznak, az első lépés pótolja */ because?: Record<string, Cause>; ledger?: Ledger }
+// --- A hatalmi kör (src/polity/court.ts): ahol a végrehajtó hatalom nem szabad és tisztességes versenyben dől el. Minden értéke modellbecslés, illetve szimulált állapot. ---
+/**
+ * Hatalmi tömb. `k`: sec biztonsági szolgálatok, army hadsereg, party párt- és államapparátus, tech gazdasági elit és technokraták, clergy vallási vezetés, dyn uralkodóház, reg helyi és törzsi előkelők.
+ * `w`: súly (összegük 1); `loy`: hűség a hatalom birtokosához 0…1; `st`: irány 0 (keményvonalas) … 1 (reformpárti); `head`: a tömb vezetője (kitalált szereplő az ország szereplői között);
+ * `m`: a tömb és a vezetés viszonyának lassan változó egyedi összetevője; `fear`: tisztogatás utáni fegyelem (gyorsan múlik); `res`: sérelem (lassan múlik, gyenge vezetésnél üt vissza).
+ */
+export interface Bloc { k: string; w: number; loy: number; st: number; head: string; m: number; fear: number; res: number }
+/**
+ * Egy ország hatalmi köre. `seat`: a hatalom tényleges birtokosa az államfő (H) vagy a kormányfő (G); `r`: a személye (hiányzik, ha a kezdőnapi adat nem nevezi meg); `since`: hivatalának kezdete
+ * (valós személynél a dokumentált nap); `rs`: a kitalált hatalombirtokos saját iránya (annak a tömbnek az iránya, amelyből jött; valós személyhez a program nem rendel ilyet);
+ * `own`: a hatalombirtokos távozásáról ez a modell dönt (nem a választás); `g`: a vezetés szorítása 0…1; `gd`: az összetevői [a tömbök súlyozott hűsége, gazdaság és közhangulat, stabilitás,
+ * külső nyomás, mozgósítás, hivatali idő]; `per`: a hatalom személyhez kötöttsége 0 (intézményesített, kollektív) … 1 (személyi uralom); `course`: a vezetés irányvonala 0 (keményvonalas) … 1 (reformpárti);
+ * `soc`: a részvétel iránti társadalmi igény 0…1 (lassan változik); `rep`: a megtorlás emléke; `kx`: a válság megszokott szintje (a tartós nehézség emléke);
+ * `cr`: folyamatban lévő utódlási válság (kezdet, eltelt hónapok, a tömbök igényének ereje a `b` sorrendjében, az ideiglenes vezető tömbje); `ref`: felülről indított reformfolyamat (kezdet, a mutatók induló értéke);
+ * `hard`: szigorodó irányvonal kezdete; `stale`: hány hónapja áll patthelyzetben a vezetés és a mozgósított társadalom; `pm`: a kormányátalakítások halványuló száma (a biztonsági szelep kopása);
+ * `ch`: az ellenzék mandátumaránya a parlamentben ott, ahol a kormányt nem a parlament adja; `fh`: a megnyitás előtti államfő még hivatalban van (az alapító választásig);
+ * `sig`: a tömbszerkezet alapja; `s`: számlálók a mérésekhez (események és vezetőváltások fajtánként); `d`: az utolsó lépés napja.
+ */
+export interface Court { b: Bloc[]; seat: 'H' | 'G'; r?: string; since: number; rs?: number; own?: 1; g: number; gd: number[]; per: number; course: number; /** az irányvonal viszonyítási szintje (a kezdőnapon, illetve a legutóbbi megnyitás után) és a mutatókra eddig érvényesített, ezzel arányos eltolás */ c0?: number; off?: number; soc: number; rep: number; kx: number; cr?: { d: number; n: number; c: number[]; k: string }; ref?: { d: number; i: number[] }; hard?: number; stale: number; pm: number; ch?: number; fh?: 1; sig: string; s: Record<string, number>; d: number }
+export interface Polity { /** a hatalmi kör (court.ts); régi mentésben hiányzik, az első havi lépésben jön létre */ rc?: Court }

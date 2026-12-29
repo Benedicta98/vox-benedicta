@@ -25,7 +25,7 @@ import { actor } from '../game/context.ts';
 import { AXES, D, DIM, type Dim, DIMS, fmtDelta, FORMS, I, IND, type Ind, INDS, label, REGIMES, ROW_NAMES, scores, SYSTEMS } from '../polity/dims.ts';
 import { centreOf, govOf } from '../polity/regime.ts';
 import { voterCentre } from '../polity/ideology.ts';
-import { careerOf, type Change, changesOf, CON_KIND, constitutionOf, countryRows, crownOf, dimTrail, eliteLog, type EliteRow, elitesOf, factionHead, lightFactions, partiesOf, pendingOf, type PView, regimeYears, track, worldChanges, worldConstitution } from '../polity/view.ts';
+import { careerOf, type Change, changesOf, CON_KIND, constitutionOf, countryRows, courtView, crownOf, dimTrail, eliteLog, type EliteRow, elitesOf, factionHead, lightFactions, partiesOf, pendingOf, type PView, regimeYears, track, worldChanges, worldConstitution } from '../polity/view.ts';
 import { partyStanceOfReal, type Stance, stanceOfReal } from '../polity/stances.ts';
 import { NM } from '../diplomacy/state.ts';
 import type { ConEvent } from '../world/types.ts';
@@ -186,7 +186,8 @@ function histChart(o: { doc: [number, number][]; sim: [number, number][]; name: 
 /** jelmagyarázat a kétféle vonalhoz: a szimulált szakasz mintája is szaggatott */
 const histLegend = (marks: boolean): V => { const ln = (dash?: string): V => h('svg', { viewBox: '0 0 26 8', width: 26, height: 8, 'aria-hidden': 'true', style: 'margin-right:6px;flex:none' }, h('path', { d: 'M1 4H25', fill: 'none', stroke: CAT[0], 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-dasharray': dash })); return h('div', { class: 'leg' }, h('span', null, ln(), 'dokumentált (V-Dem)'), h('span', null, ln('5 4'), 'szimuláció'), marks ? h('span', null, h('svg', { viewBox: '0 0 8 12', width: 8, height: 12, 'aria-hidden': 'true', style: 'margin-right:6px;flex:none' }, h('line', { x1: 4, x2: 4, y1: 0, y2: 12, stroke: 'currentColor', 'stroke-width': 1.4, 'stroke-dasharray': '1.5 2.5' })), 'besorolásváltás') : null); };
 const EV: Record<string, string> = { up: 'javuló besorolás', down: 'romló besorolás', coup: 'hatalomátvétel', restore: 'visszatérés az alkotmányos rendhez', opening: 'nyitás', revolt: 'népmozgalom', crack: 'megtorlás', thaw: 'enyhülés', purge: 'szigorítás', succ: 'utódlás', reform: 'alkotmányreform', disputed: 'vitatott választás', breakthrough: 'ellenzéki áttörés', founding: 'alapító választás', emergency: 'rendkívüli jogrend', annul: 'megsemmisített választás',
-  newparty: 'új párt', inparl: 'új párt a törvényhozásban', 'drive-': 'átalakítás', 'drive+': 'reform', stall: 'elakadt átalakítás', conref: 'alkotmányos eljárás indul', conch: 'alkotmányos változás', confail: 'elbukott alkotmányos változás', throne: 'trónváltás' };
+  newparty: 'új párt', inparl: 'új párt a törvényhozásban', 'drive-': 'átalakítás', 'drive+': 'reform', stall: 'elakadt átalakítás', conref: 'alkotmányos eljárás indul', conch: 'alkotmányos változás', confail: 'elbukott alkotmányos változás', throne: 'trónváltás',
+  protest: 'tiltakozási hullám', concede: 'engedmények', palace: 'hatalomváltás a hatalmi körben', plot: 'meghiúsult hatalomátvétel', cpurge: 'leváltás a hatalmi körben', personal: 'hatalomkoncentráció', reformc: 'felülről indított reform', reverse: 'visszafordított reform', harden: 'szigorodó irányvonal', crisis: 'utódlási válság', defect: 'átállás az ellenzékhez', reshuffle: 'kormányátalakítás', chamber: 'ellenzéki többség a parlamentben', entrench: 'berendezkedő katonai vezetés', pact: 'megegyezéses átmenet' };
 function eventRow(a: App, e: PolityEvent, key: number | string, where?: string): V {
   const ch = e.from !== undefined && e.to !== undefined && e.from !== e.to, up = ch && e.to! < e.from!;
   return h('div', { key, class: 'nw' }, h('b', null, where ? `${where}: ` : '', e.t), h('small', null, `${fmtDate(e.d, 'hu', true)} · ${EV[e.k] ?? 'fordulat'}`), ch ? h('p', { class: 'rch' }, h('span', { class: `trend ${up ? 'good' : 'bad'}` }, icon(up ? 'up' : 'down', 14)), regTag(a, e.from!), '→', regTag(a, e.to!)) : null, e.why.length ? h('p', null, h('b', null, 'Okok: '), e.why.join('; '), '.') : null, e.fx.length ? h('p', null, h('b', null, 'Következmények: '), e.fx.join('; '), '.') : null);
@@ -212,7 +213,7 @@ function sysTab(a: App): Child {
     sec('Mi mozgatja?', g.party ? [kv('Kormányoldal', g.names || '–'), kv('Demokratikus elkötelezettsége', p100(g.dem)), kv('Jogállami elkötelezettsége', p100(g.law)), kv('Mandátumaránya', pct(g.share, 0), g.share >= 0.6 ? 'minősített többség közelében' : g.share < 0.5 ? 'kisebbségben kormányoz' : undefined), kv('Hivatalban', `${num(g.tenure, 1)} éve`)] : kv('Kormányzás', 'nem pártok versenyén alapul'), kv('Tiltakozó mozgósítás', p100(P.mob)), kv('Közelégedettség', num(C.satisfaction, 0)),
       note('Az intézmények akkor gyengülnek, ha a kormányoldal elkötelezettsége elmarad a fennálló szinttől, és ehhez megvan a többsége; akkor erősödnek, ha meghaladja. Az erős ellensúlyok, az uniós tagság és a mozgósítás lassítják a leépítést. A rombolás gyorsabb, mint a helyreállítás.')),
     sec('Fordulatok és okaik', log.length ? log.map((e, i) => eventRow(a, e, i)) : empty('A kezdőnap óta nem történt naplózott fordulat: a rendszer stabil.'), note('Szimulált események, a szimuláció állapotából következnek. A napló a legutóbbi 40 bejegyzést őrzi.')),
-    conSec(a, c), c !== w.focus ? electLog(a, c) : null, c !== w.focus ? eliteSec(a, c) : null];
+    c !== w.focus ? courtSec(a, c) : null, conSec(a, c), c !== w.focus ? electLog(a, c) : null, c !== w.focus ? eliteSec(a, c) : null];
 }
 
 // ---------------------------------------------------------------- Alkotmányos rend, szereplők és áramlatok (minden ország)
@@ -232,11 +233,22 @@ function conSec(a: App, c: string): Child {
     ev.slice(0, more ? 40 : 4).map((e, i) => conRow(e, i)), ev.length > 4 && !more ? h('div', { class: 'acts' }, btn(`Mind a ${ev.length} mutatása`, () => a.set('ideo.conmore', true), { small: true })) : null,
     note(`${cr ? 'A korona elfogadottsága a modell becslése az ország állapotából (stabilitás, elégedettség, korrupció, a kormányoldal irányultsága), nem közvélemény-kutatási adat. ' : ''}Az államforma és a kormányforma változásai, a kísérletek és a trónváltások szimulált események; a szimulációban trónra lépő uralkodók kitalált szereplők.`));
 }
+/** A hatalmi kör ott, ahol a végrehajtó hatalom nem szabad és tisztességes versenyben dől el: a vezetés szorítása, a tömbök és az esetleges utódlási válság. */
+function courtSec(a: App, c: string): Child {
+  const w = a.w!, V = courtView(w, c); if (!V || !V.active) return null; const dr = V.drivers.filter((d) => Math.abs(d.v) >= 0.02).sort((x, y) => Math.abs(y.v) - Math.abs(x.v)).slice(0, 4);
+  return sec('Hatalmi kör', kv(V.seat === 'H' ? 'A tényleges vezető (államfő)' : 'A tényleges vezető (kormányfő)', V.ruler.name || 'nincs megnevezve', ` ${V.ruler.note}${V.ruler.name ? `; ${num(V.ruler.years, 1)} éve áll az ország élén` : ''}`), kv('A rendszer jellege', cap(V.kind)),
+    row('A vezetés szorítása', V.grip, p100(V.grip)), dr.length ? kv('Mi alakítja a szorítást?', dr.map((d) => `${d.label} ${fmtDelta(d.v)}`).join('; ')) : null,
+    row('A hatalom személyhez kötöttsége', V.personal, p100(V.personal)), kv('Irányvonal', cap(V.courseLabel)), row('Társadalmi változás (városiasodás, képzettség, nyitottság)', V.social, p100(V.social)),
+    V.crisis ? kv('Utódlási válság', `${V.crisis.months} hónapja tart`, ` a tömbök esélyei: ${V.crisis.contenders.slice(0, 3).map((x) => `${x.name} ${pct(x.share, 0)}`).join(', ')}`) : null,
+    V.reform ? kv('Felülről indított reformfolyamat', `${fmtDate(V.reform, 'hu', true)} óta`) : null, V.hardening ? kv('Szigorodó irányvonal', `${fmtDate(V.hardening, 'hu', true)} óta`) : null,
+    h('div', { style: 'height:8px' }), table({ head: ['Tömb', 'Súly', 'Hűség', 'Irány', 'Vezetője'], rows: V.blocs.map((b) => [cap(b.name), pct(b.weight, 0), p100(b.loyalty), b.lean, b.head ? `${b.head} (kitalált szereplő)` : '–']) }),
+    note(`${V.note} A tényleges vezetőről a program nem feltételez jellemvonást vagy szándékot: valós személynél csak a hivatali idő számít. Az események a „Fordulatok és okaik” szakaszban olvashatók.`));
+}
 /** Egy ország szereplői, áramlatai és a szereplők krónikája. Valós személynél csak dokumentált adat áll: a forrás szerinti besorolás (ha van) és a szimulációban történt, semleges pályaállomások. */
 function eliteSec(a: App, c: string): Child {
   const w = a.w!, rows = elitesOf(w, c); if (!rows.length) return null; const more = a.v('ideo.elitemore', false), act = rows.filter((x) => x.role !== 'X'), gone = rows.length - act.length, log = eliteLog(w, c), names = (q: Stance): string => q.src.map((e) => e.hu).join(', ');
   const one = (x: EliteRow): V => { const own = x.q ? stanceOfReal(x.q) : undefined, ctx = x.q ? partyStanceOfReal(x.q) : undefined, car = careerOf(w, c, x.id);
-    return h('div', { key: x.id, class: 'nw' }, h('b', null, x.name), h('small', null, [x.roleName, x.partyShort, x.age !== null ? `${x.age} éves` : '', x.real ? 'valós személy' : 'kitalált szereplő'].filter(Boolean).join(' · ')),
+    return h('div', { key: x.id, class: 'nw' }, h('b', null, x.name), h('small', null, [x.roleName, x.partyShort, x.age !== null ? `${x.age} éves` : '', x.real ? (x.role === 'X' ? 'valós személy; a szimulációban távozott hivatalából' : 'valós személy; a kezdőnapon hivatalban (dokumentált)') : 'kitalált szereplő'].filter(Boolean).join(' · ')),
       x.real ? [own ? h('p', null, h('b', null, 'Dokumentált besorolása: '), cap(names(own)), ' (forrás: Wikidata)') : null, ctx ? h('p', null, h('b', null, ctx.party.former ? 'Legutóbbi pártjának besorolása: ' : 'Pártjának dokumentált besorolása: '), cap(names(ctx)), ` (${ctx.party.name}; forrás: Wikidata; a párt besorolása, nem a személy saját álláspontja)`) : null]
         : [x.pos ? h('p', null, h('b', null, 'Álláspontja: '), AXES.map((k, j) => `${DIM[k].name.toLowerCase()} ${p100(x.pos![j])}`).join(', ')) : null,
           x.traits.length ? h('p', null, h('b', null, 'Jellemzői: '), [...x.traits].sort((p, q) => q.v - p.v).slice(0, 3).map((t) => `${t.name.toLowerCase()} ${p100(t.v)}`).join(', ')) : null, x.faction ? h('p', null, h('b', null, 'Áramlata: '), x.faction) : null],
