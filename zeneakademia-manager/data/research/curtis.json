@@ -1,0 +1,8284 @@
+{
+ "inst": "curtis",
+ "researched": "2026-12-29",
+ "sources": [
+  {
+   "id": "about",
+   "url": "https://www.curtis.edu/about/",
+   "title": "About - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "hist",
+   "url": "https://www.curtis.edu/about/history/",
+   "title": "History - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "admin",
+   "url": "https://www.curtis.edu/about/administration",
+   "title": "Administration - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "diaz",
+   "url": "https://www.curtis.edu/person/roberto-diaz/",
+   "title": "Roberto Díaz - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "wen",
+   "url": "https://en.wikipedia.org/wiki/Curtis_Institute_of_Music",
+   "title": "Curtis Institute of Music - Wikipedia",
+   "publisher": "Wikipedia",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "fac",
+   "url": "https://www.curtis.edu/learn/our-faculty/",
+   "title": "Our Faculty - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "strings",
+   "url": "https://www.curtis.edu/studio/strings/",
+   "title": "Strings - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "brass",
+   "url": "https://www.curtis.edu/studio/brass/",
+   "title": "Brass - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "ww",
+   "url": "https://www.curtis.edu/studio/woodwinds/",
+   "title": "Woodwinds - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "piano",
+   "url": "https://www.curtis.edu/studio/piano/",
+   "title": "Piano - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "comp",
+   "url": "https://www.curtis.edu/studio/composition/",
+   "title": "Composition - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "cond",
+   "url": "https://www.curtis.edu/studio/conducting/",
+   "title": "Conducting - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "guitar",
+   "url": "https://www.curtis.edu/studio/guitar/",
+   "title": "Guitar - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "harp",
+   "url": "https://www.curtis.edu/studio/harp/",
+   "title": "Harp - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "organ",
+   "url": "https://www.curtis.edu/studio/organ/",
+   "title": "Organ - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "sq",
+   "url": "https://www.curtis.edu/studio/string-quartet/",
+   "title": "String Quartet - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "perc",
+   "url": "https://www.curtis.edu/studio/timpani-and-percussion/",
+   "title": "Timpani and Percussion - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "voc",
+   "url": "https://www.curtis.edu/studio/vocal-studies/",
+   "title": "Vocal Studies - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "deg",
+   "url": "https://www.curtis.edu/learn/degrees-diplomas/",
+   "title": "Degree and Diploma Programs - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "curr",
+   "url": "https://www.curtis.edu/learn/curriculum/",
+   "title": "Curriculum - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "why",
+   "url": "https://www.curtis.edu/apply/why-curtis/",
+   "title": "Why Curtis? - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "aid",
+   "url": "https://www.curtis.edu/apply/financial-aid/",
+   "title": "Financial Aid - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "faq",
+   "url": "https://www.curtis.edu/apply/faq/",
+   "title": "Frequently Asked Questions - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "apply",
+   "url": "https://www.curtis.edu/apply/applying/",
+   "title": "How to Apply - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "nces1",
+   "url": "https://nces.ed.gov/globallocator/col_info_popup.asp?ID=211893",
+   "title": "Curtis Institute of Music - College",
+   "publisher": "National Center for Education Statistics (NCES)",
+   "kind": "register",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "nces2",
+   "url": "https://nces.ed.gov/collegenavigator/?q=Curtis+Institute+of+Music&s=all&id=211893",
+   "title": "College Navigator - Curtis Institute of Music",
+   "publisher": "National Center for Education Statistics (NCES)",
+   "kind": "register",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "wbok",
+   "url": "https://en.wikipedia.org/wiki/Mary_Louise_Curtis",
+   "title": "Mary Louise Curtis - Wikipedia",
+   "publisher": "Wikipedia",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "whof",
+   "url": "https://en.wikipedia.org/wiki/Josef_Hofmann",
+   "title": "Josef Hofmann - Wikipedia",
+   "publisher": "Wikipedia",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "wtho",
+   "url": "https://en.wikipedia.org/wiki/Randall_Thompson",
+   "title": "Randall Thompson - Wikipedia",
+   "publisher": "Wikipedia",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "wzim",
+   "url": "https://en.wikipedia.org/wiki/Efrem_Zimbalist",
+   "title": "Efrem Zimbalist - Wikipedia",
+   "publisher": "Wikipedia",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "wser",
+   "url": "https://en.wikipedia.org/wiki/Rudolf_Serkin",
+   "title": "Rudolf Serkin - Wikipedia",
+   "publisher": "Wikipedia",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "wdel",
+   "url": "https://en.wikipedia.org/wiki/John_de_Lancie_(oboist)",
+   "title": "John de Lancie (oboist) - Wikipedia",
+   "publisher": "Wikipedia",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "wgra",
+   "url": "https://en.wikipedia.org/wiki/Gary_Graffman",
+   "title": "Gary Graffman - Wikipedia",
+   "publisher": "Wikipedia",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "wde",
+   "url": "https://de.wikipedia.org/wiki/Curtis_Institute_of_Music",
+   "title": "Curtis Institute of Music – Wikipedia",
+   "publisher": "Wikipedia",
+   "kind": "encyclopedia",
+   "lang": "de",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "ngra",
+   "url": "https://www.curtis.edu/news/remembering-gary-graffman/",
+   "title": "Gary Graffman: 1928–2025 - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": "2025-12-28",
+   "archiveOf": null
+  },
+  {
+   "id": "pdib",
+   "url": "https://www.curtis.edu/person/nick-diberardino/",
+   "title": "Nick DiBerardino - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "ndean",
+   "url": "https://www.curtis.edu/news/nick-diberardino-appointed-dean-of-curtis",
+   "title": "Nick DiBerardino Appointed Dean of Curtis - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": "2023-08-28",
+   "archiveOf": null
+  },
+  {
+   "id": "ntmc",
+   "url": "https://www.curtis.edu/?p=18638",
+   "title": "Ed Gazouleas (Viola '84) Appointed Director of the Tanglewood Music Center - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": "2023-09-29",
+   "archiveOf": null
+  },
+  {
+   "id": "nprov",
+   "url": "https://www.curtis.edu/?p=14796",
+   "title": "Ed Gazouleas (Viola '84) Named Curtis's First Provost - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": "2022-10-14",
+   "archiveOf": null
+  },
+  {
+   "id": "lpiano",
+   "url": "https://www.curtis.edu/about/history/legacy-of-piano",
+   "title": "Legacy of Piano - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "nfirst",
+   "url": "https://www.curtis.edu/?p=2559",
+   "title": "From Our First Faculty - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": "2020-10-30",
+   "archiveOf": null
+  },
+  {
+   "id": "lviolin",
+   "url": "https://www.curtis.edu/about/history/legacy-of-violin",
+   "title": "Legacy of Violin - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "lcond",
+   "url": "https://www.curtis.edu/about/history/legacy-of-conducting",
+   "title": "Legacy of Conducting - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "lcomp",
+   "url": "https://www.curtis.edu/about/history/legacy-of-composition",
+   "title": "Legacy of Composition - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "loboe",
+   "url": "https://www.curtis.edu/about/history/legacy-of-oboe",
+   "title": "Legacy of Oboe - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "lorgan",
+   "url": "https://www.curtis.edu/about/history/legacy-of-organ",
+   "title": "Legacy of Organ - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "lharp",
+   "url": "https://www.curtis.edu/about/history/legacy-of-harp/",
+   "title": "Legacy of Harp - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "lflute",
+   "url": "https://www.curtis.edu/about/history/legacy-of-flute",
+   "title": "Legacy of Flute - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "lcello",
+   "url": "https://www.curtis.edu/about/history/legacy-of-cello",
+   "title": "Legacy of Cello - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "lviola",
+   "url": "https://www.curtis.edu/about/history/legacy-of-viola",
+   "title": "Legacy of Viola - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "lbass",
+   "url": "https://www.curtis.edu/about/history/legacy-of-double-bass",
+   "title": "Legacy of Double Bass - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "lsq",
+   "url": "https://www.curtis.edu/about/history/legacy-of-string-quartet",
+   "title": "Legacy of String Quartet - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "lclar",
+   "url": "https://www.curtis.edu/about/history/legacy-of-clarinet",
+   "title": "Legacy of Clarinet - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "lbsn",
+   "url": "https://www.curtis.edu/about/history/legacy-of-bassoon",
+   "title": "Legacy of Bassoon - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "lhorn",
+   "url": "https://www.curtis.edu/about/history/legacy-of-horn",
+   "title": "Legacy of Horn - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "ltrp",
+   "url": "https://www.curtis.edu/about/history/legacy-of-trumpet",
+   "title": "Legacy of Trumpet - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "ltbn",
+   "url": "https://www.curtis.edu/about/history/legacy-of-trombone-and-tuba",
+   "title": "Legacy of Trombone and Tuba - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "lperc",
+   "url": "https://www.curtis.edu/about/history/legacy-of-timpani-and-percussion",
+   "title": "Legacy of Timpani and Percussion - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "lhpsd",
+   "url": "https://www.curtis.edu/about/history/legacy-of-harpsichord",
+   "title": "Legacy of Harpsichord - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "lguit",
+   "url": "https://www.curtis.edu/about/history/legacy-of-guitar/",
+   "title": "Legacy of Guitar - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "nthom",
+   "url": "https://www.curtis.edu/news/good-lord-a-harvard-man/",
+   "title": "Bernstein: Good Lord! A Harvard Man - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": "2018-02-28",
+   "archiveOf": null
+  },
+  {
+   "id": "alum",
+   "url": "https://www.curtis.edu/about/our-alumni/",
+   "title": "Our Alumni - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "mus",
+   "url": "https://www.curtis.edu/learn/curriculum/musical-studies/",
+   "title": "Musical Studies - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "car",
+   "url": "https://www.curtis.edu/learn/curriculum/career-studies/",
+   "title": "Career Studies - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "lib",
+   "url": "https://www.curtis.edu/learn/curriculum/liberal-arts/",
+   "title": "Liberal Arts - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "home",
+   "url": "https://www.curtis.edu/",
+   "title": "Home - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "plink",
+   "url": "https://www.curtis.edu/person/joel-link/",
+   "title": "Joel Link - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "pblee",
+   "url": "https://www.curtis.edu/person/bryan-lee/",
+   "title": "Bryan Lee - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "pjlee",
+   "url": "https://www.curtis.edu/person/julianne-lee/",
+   "title": "Julianne Lee - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "pshaw",
+   "url": "https://www.curtis.edu/person/camden-shaw/",
+   "title": "Camden Shaw - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "pgeo",
+   "url": "https://www.curtis.edu/person/brandon-patrick-george/",
+   "title": "Brandon Patrick George - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "pgla",
+   "url": "https://www.curtis.edu/person/mekhi-gladden/",
+   "title": "Mekhi Gladden - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "pdov",
+   "url": "https://www.curtis.edu/person/mark-dover/",
+   "title": "Mark Dover - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "pnew",
+   "url": "https://www.curtis.edu/person/kevin-newton/",
+   "title": "Kevin Newton - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "pell",
+   "url": "https://www.curtis.edu/person/monica-ellis/",
+   "title": "Monica Ellis - Curtis Institute of Music",
+   "publisher": "Curtis Institute of Music",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  }
+ ],
+ "names": [
+  {
+   "name": "Curtis Institute of Music",
+   "from": "1924",
+   "to": null,
+   "src": [
+    "hist",
+    "about",
+    "wen"
+   ],
+   "quote": "Curtis Institute of Music opened on October 13, 1924."
+  }
+ ],
+ "leaders": [
+  {
+   "name": "Mary Louise Curtis Bok",
+   "nameLatin": null,
+   "title": "President",
+   "from": "1924",
+   "to": "1969",
+   "acting": false,
+   "src": [
+    "wen",
+    "hist",
+    "wbok"
+   ],
+   "quote": "Mary Bok became the conservatory’s first president, a position she would hold until 1969.",
+   "note": "Founder of the school (official history page: \"The school, founded by Mary Louise Curtis Bok\"). The title \"president\" and its end year come from English Wikipedia only; the official obituary of Gary Graffman calls him \"Curtis' first president\" (1995). The school was run artistically by the directors listed below. See conflicts."
+  },
+  {
+   "name": "Johann Grolle",
+   "nameLatin": null,
+   "title": "Director",
+   "from": "1924",
+   "to": "1925",
+   "acting": false,
+   "src": [
+    "wen",
+    "wde"
+   ],
+   "quote": "Johann Grolle served as the first school director for one year, William E. Walter became director in 1925 and Josef Hofmann , head of the piano department, became director in 1927.",
+   "note": "Not named on the fetched official pages; English and German Wikipedia agree (de: \"1924–1925 Johann Grolle\")."
+  },
+  {
+   "name": "William E. Walter",
+   "nameLatin": null,
+   "title": "Director",
+   "from": "1925",
+   "to": "1927",
+   "acting": false,
+   "src": [
+    "wen",
+    "wde"
+   ],
+   "quote": "Johann Grolle served as the first school director for one year, William E. Walter became director in 1925 and Josef Hofmann , head of the piano department, became director in 1927.",
+   "note": "Not named on the fetched official pages; German Wikipedia: \"1925–1927 William E. Walter\"."
+  },
+  {
+   "name": "Josef Hofmann",
+   "nameLatin": null,
+   "title": "Director",
+   "from": "1927",
+   "to": "1938",
+   "acting": false,
+   "src": [
+    "whof",
+    "lviolin",
+    "wen",
+    "wde",
+    "hist"
+   ],
+   "quote": "he became the institute's director in 1927 and remained so until 1938",
+   "note": "Official pages confirm him as director in 1927 (Legacy of Violin: \"In 1927 the director of Curtis, Josef Hofmann\") and in 1928 (history timeline); the end year 1938 is from Wikipedia (en, de)."
+  },
+  {
+   "name": "Randall Thompson",
+   "nameLatin": null,
+   "title": "Director",
+   "from": "1939",
+   "to": "1941",
+   "acting": false,
+   "src": [
+    "nthom",
+    "wen",
+    "wde"
+   ],
+   "quote": "When Randall Thompson accepted the directorship of Curtis in the spring of 1939",
+   "note": "Official news article: accepted the directorship in spring 1939, arrived October 1939, left in spring 1941. English Wikipedia (Randall Thompson) gives 1941/1942: see conflicts."
+  },
+  {
+   "name": "Efrem Zimbalist",
+   "nameLatin": null,
+   "title": "Director",
+   "from": "1941",
+   "to": "1968",
+   "acting": false,
+   "src": [
+    "lviolin",
+    "hist",
+    "wzim",
+    "wde"
+   ],
+   "quote": "He joined the Curtis violin faculty in 1928, served as the school’s director from 1941 to 1968, and married Curtis founder Mary Louise Curtis Bok in 1943.",
+   "note": ""
+  },
+  {
+   "name": "Rudolf Serkin",
+   "nameLatin": null,
+   "title": "Director",
+   "from": "1968",
+   "to": "1976",
+   "acting": false,
+   "src": [
+    "wser",
+    "hist",
+    "wde"
+   ],
+   "quote": "From 1968 to 1976 he served as the Institute's director.",
+   "note": "Official timeline: \"1968 Rudolf Serkin is appointed director\"; the end year 1976 is from Wikipedia (en, de)."
+  },
+  {
+   "name": "John de Lancie",
+   "nameLatin": null,
+   "title": "Director",
+   "from": "1977",
+   "to": "1985",
+   "acting": false,
+   "src": [
+    "wdel",
+    "hist",
+    "loboe",
+    "wde"
+   ],
+   "quote": "served as its director from 1977 to 1985",
+   "note": "Official timeline: \"1977 John de Lancie becomes director\"; the end year 1985 is from Wikipedia (en, de)."
+  },
+  {
+   "name": "Gary Graffman",
+   "nameLatin": null,
+   "title": "Director (from 1995 also President)",
+   "from": "1986",
+   "to": "2006",
+   "acting": false,
+   "src": [
+    "ngra",
+    "wgra",
+    "hist",
+    "lpiano",
+    "wde"
+   ],
+   "quote": "In 1986, he was named director, and in 1995, became Curtis’ first president.",
+   "note": "End year 2006: Wikipedia (\"serving in both capacities until 2006, when he retired\") and the official Legacy of Piano page (\"Director ’86–’06\")."
+  },
+  {
+   "name": "Roberto Díaz",
+   "nameLatin": null,
+   "title": "President and CEO",
+   "from": "2006",
+   "to": null,
+   "acting": false,
+   "src": [
+    "hist",
+    "admin",
+    "diaz",
+    "wde"
+   ],
+   "quote": "2006 Roberto Díaz becomes president",
+   "note": "Current title on the administration page: \"president and chief executive officer\" (also Nina von Maltzahn President's Chair). Start year 2006 per the official timeline and German Wikipedia; English Wikipedia says 2007: see conflicts. No exact start date found."
+  }
+ ],
+ "officers": [
+  {
+   "name": "Nick DiBerardino",
+   "title": "Provost and Dean of the Conservatory",
+   "role": "provost",
+   "unit": "Provost's Office",
+   "from": "2024",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin",
+    "ntmc",
+    "pdib"
+   ],
+   "quote": "Nick DiBerardino , provost and dean of the conservatory"
+  },
+  {
+   "name": "Nick DiBerardino",
+   "title": "Dean",
+   "role": "dean",
+   "unit": null,
+   "from": "2023",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "ndean"
+   ],
+   "quote": "Nick DiBerardino (Composition ’18) has been appointed to the position of Dean beginning with the 2023–24 academic year"
+  },
+  {
+   "name": "Nick DiBerardino",
+   "title": "Chair of Composition Studies; Rock Chair in Composition Studies; Director, Curtis New Music Ensemble",
+   "role": "head",
+   "unit": "Composition",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "comp",
+    "lcomp",
+    "pdib"
+   ],
+   "quote": "— Nick DiBerardino, chair of composition studies"
+  },
+  {
+   "name": "David Bahanovich",
+   "title": "Associate Provost",
+   "role": "vice",
+   "unit": "Provost's Office",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin",
+    "fac"
+   ],
+   "quote": "David Bahanovich , associate provost"
+  },
+  {
+   "name": "Meg Townsend",
+   "title": "Chief of Staff to the Provost",
+   "role": "other",
+   "unit": "Provost's Office",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin"
+   ],
+   "quote": "Meg Townsend , chief of staff to the provost"
+  },
+  {
+   "name": "Julie Moerschel",
+   "title": "Chief of Staff",
+   "role": "other",
+   "unit": "President's Office",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin"
+   ],
+   "quote": "Julie Moerschel , chief of staff"
+  },
+  {
+   "name": "Jeanne M. McGinn",
+   "title": "Senior Associate Dean of Academics; Ruth W. and A. Morris Williams Jr. Chair of Liberal Arts",
+   "role": "dean",
+   "unit": "Liberal Arts",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin",
+    "fac"
+   ],
+   "quote": "Jeanne M. McGinn , senior associate dean of academics, Ruth W. and A. Morris Williams Jr. Chair of Liberal Arts"
+  },
+  {
+   "name": "Patricia Carpino",
+   "title": "Senior Associate Dean of Student Services; Ombuds",
+   "role": "dean",
+   "unit": "Admissions and Student Services",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin"
+   ],
+   "quote": "Patricia Carpino , senior associate dean of student services, ombuds"
+  },
+  {
+   "name": "Kei Fukuda",
+   "title": "Director of Admissions",
+   "role": "other",
+   "unit": "Admissions and Student Services",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin"
+   ],
+   "quote": "Kei Fukuda , director of admissions"
+  },
+  {
+   "name": "Paul Bryan",
+   "title": "Director of Assessment and Accreditation; Musician Lifecycle Consultant",
+   "role": "other",
+   "unit": "Admissions and Student Services",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin"
+   ],
+   "quote": "Paul Bryan , director of assessment and accreditation; musician lifecycle consultant"
+  },
+  {
+   "name": "Mary Javian",
+   "title": "Director and Chair of the Curtis Center for Leadership, Innovation, and Partnership",
+   "role": "head",
+   "unit": "Curtis Center for Leadership, Innovation, and Partnership",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin",
+    "fac"
+   ],
+   "quote": "Mary Javian , director and chair of the Curtis Center for Leadership, Innovation, and Partnership"
+  },
+  {
+   "name": "Miloš Repický",
+   "title": "Director and Hirsig Family Chair of Vocal Studies and Opera",
+   "role": "head",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin",
+    "voc",
+    "fac"
+   ],
+   "quote": "Miloš Repický , director and Hirsig Family Chair of vocal studies and opera"
+  },
+  {
+   "name": "James Ross",
+   "title": "Director of Orchestral Studies",
+   "role": "head",
+   "unit": "Orchestral Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "cond",
+    "fac",
+    "admin"
+   ],
+   "quote": "James Ross Director of Orchestral Studies"
+  },
+  {
+   "name": "Amy Yang",
+   "title": "Director of Chamber Music and Piano Studies",
+   "role": "head",
+   "unit": "Piano",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin",
+    "piano",
+    "fac"
+   ],
+   "quote": "Amy Yang , director of chamber music and piano studies"
+  },
+  {
+   "name": "Yannick Nézet-Séguin",
+   "title": "Head of Conducting",
+   "role": "head",
+   "unit": "Conducting",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "cond",
+    "fac"
+   ],
+   "quote": "— Yannick Nézet-Séguin, Head of Conducting"
+  },
+  {
+   "name": "Alan Morrison",
+   "title": "Head of the organ department; Haas Charitable Trust Chair in Organ Studies",
+   "role": "head",
+   "unit": "Organ",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "lorgan",
+    "organ"
+   ],
+   "quote": "The department’s current head is the preeminent American organist Alan Morrison, a student of Weaver who was appointed to the faculty in 2002 and holds the Haas Charitable Trust Chair in Organ Studies."
+  },
+  {
+   "name": "Elizabeth Hainen",
+   "title": "Head of the harp department; Maryjane Mayhew Barton Chair in Harp Studies",
+   "role": "head",
+   "unit": "Harp",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "lharp",
+    "harp"
+   ],
+   "quote": "Today, the harp department is headed by Elizabeth Hainen."
+  },
+  {
+   "name": "Thomas Weaver",
+   "title": "Associate Chair of Musical Studies",
+   "role": "head",
+   "unit": "Musical Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac"
+   ],
+   "quote": "Thomas Weaver Associate Chair of Musical Studies"
+  },
+  {
+   "name": "Julia Zavadsky",
+   "title": "Associate Chair of Musical Studies",
+   "role": "head",
+   "unit": "Musical Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac"
+   ],
+   "quote": "Julia Zavadsky Associate Chair of Musical Studies"
+  },
+  {
+   "name": "Peter Williams",
+   "title": "Director of the Rock Resource Center",
+   "role": "library",
+   "unit": "Rock Resource Center (Library and Archives)",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin"
+   ],
+   "quote": "Peter Williams , director of the Rock Resource Center"
+  },
+  {
+   "name": "Emily Butler Waters",
+   "title": "Associate Dean, John de Lancie Library",
+   "role": "library",
+   "unit": "Rock Resource Center (Library and Archives)",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin"
+   ],
+   "quote": "Emily Butler Waters , associate dean, John de Lancie Library"
+  },
+  {
+   "name": "Tim McGarrity",
+   "title": "Chief Financial Officer",
+   "role": "finance",
+   "unit": "Finance",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin"
+   ],
+   "quote": "Tim McGarrity , chief financial officer"
+  },
+  {
+   "name": "Matthew Sware",
+   "title": "Senior Vice President for Advancement",
+   "role": "other",
+   "unit": "Advancement",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin"
+   ],
+   "quote": "Matthew Sware , senior vice president for advancement"
+  },
+  {
+   "name": "Vince Ford",
+   "title": "Senior Vice President of Digital Strategy and Innovation; Executive Director of the Performance Innovation Lab; Field-McFadden Chair in Digital Studies",
+   "role": "other",
+   "unit": "Digital Strategy and Innovation",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin",
+    "fac"
+   ],
+   "quote": "Vince Ford , senior vice president of digital strategy and innovation, executive director of the Performance Innovation Lab, Field-McFadden Chair in Digital Studies"
+  },
+  {
+   "name": "Andrew Lane",
+   "title": "Vice President, Touring and Artist Management",
+   "role": "other",
+   "unit": "Touring and Artist Management",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin"
+   ],
+   "quote": "Andrew Lane , vice president, touring and artist management"
+  },
+  {
+   "name": "Patricia K. Johnson",
+   "title": "Vice President of Communications and Public Affairs",
+   "role": "other",
+   "unit": "Communications",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin"
+   ],
+   "quote": "Patricia K. Johnson , vice president of communications and public affairs"
+  },
+  {
+   "name": "Kimberly Gould",
+   "title": "Vice President, Administration and Operations; Title IX Coordinator",
+   "role": "other",
+   "unit": "People and Culture",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin"
+   ],
+   "quote": "Kimberly Gould , vice president, administration and operations; Title IX coordinator"
+  },
+  {
+   "name": "Deborah M. Fretz",
+   "title": "Chair of the Board of Trustees",
+   "role": "other",
+   "unit": "Board of Trustees",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin"
+   ],
+   "quote": "Deborah M. Fretz, chair"
+  },
+  {
+   "name": "Victoria Bok",
+   "title": "Vice Chair of the Board of Trustees",
+   "role": "other",
+   "unit": "Board of Trustees",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin"
+   ],
+   "quote": "Victoria Bok, vice chair"
+  },
+  {
+   "name": "Edward A. Montgomery",
+   "title": "Vice Chair of the Board of Trustees",
+   "role": "other",
+   "unit": "Board of Trustees",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin"
+   ],
+   "quote": "Edward A. Montgomery, vice chair"
+  },
+  {
+   "name": "Ed Gazouleas",
+   "title": "Provost; Gie and Lisa Liem Artistic Director",
+   "role": "provost",
+   "unit": "Provost's Office",
+   "from": "2022",
+   "to": "2024",
+   "asOf": null,
+   "src": [
+    "nprov",
+    "ntmc"
+   ],
+   "quote": "Ed Gazouleas (Viola ’84), the Gie and Lisa Liem Artistic Director, would also become the school’s first-ever Provost."
+  },
+  {
+   "name": "Josef Hofmann",
+   "title": "Head of the piano department",
+   "role": "head",
+   "unit": "Piano",
+   "from": "1924",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "whof",
+    "wen"
+   ],
+   "quote": "In 1924, he became the first head of the piano department at the inception of the Curtis Institute of Music"
+  },
+  {
+   "name": "Carl Flesch",
+   "title": "Head of the violin department",
+   "role": "head",
+   "unit": "Violin department",
+   "from": "1924",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ],
+   "quote": "Curtis was fortunate to recruit Carl Flesch as the first head of the violin department in 1924."
+  },
+  {
+   "name": "Efrem Zimbalist",
+   "title": "Head of the violin department",
+   "role": "head",
+   "unit": "Violin department",
+   "from": "1930",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "wen"
+   ],
+   "quote": "Violinist Efrem Zimbalist , who had become the head of the violin department in 1930 at Curtis, replaced Thompson as director in 1941."
+  },
+  {
+   "name": "Lynnwood Farnam",
+   "title": "Head of the organ department",
+   "role": "head",
+   "unit": "Organ",
+   "from": "1927",
+   "to": "1930",
+   "asOf": null,
+   "src": [
+    "lorgan"
+   ],
+   "quote": "Canadian-born Lynnwood Farnam, who held positions at prominent churches in Boston and New York, suffered an early death three years after his appointment."
+  },
+  {
+   "name": "Fernando Germani",
+   "title": "Head of the organ department",
+   "role": "head",
+   "unit": "Organ",
+   "from": "1931",
+   "to": "1933",
+   "asOf": null,
+   "src": [
+    "lorgan"
+   ],
+   "quote": "His successor, Fernando Germani, was an Italian organ virtuoso who spent two years at Curtis before joining the faculties of prestigious academies in Rome and Siena."
+  },
+  {
+   "name": "Alexander McCurdy",
+   "title": "Head of the organ department",
+   "role": "head",
+   "unit": "Organ",
+   "from": "1935",
+   "to": "1971",
+   "asOf": null,
+   "src": [
+    "lorgan"
+   ],
+   "quote": "Farnam’s student Alexander McCurdy was appointed in 1935 and served in the position for 37 years. Among his notable students was John Weaver, who succeeded him as chair in 1971 and held the position until 2003."
+  },
+  {
+   "name": "John Weaver",
+   "title": "Chair of the organ department",
+   "role": "head",
+   "unit": "Organ",
+   "from": "1971",
+   "to": "2003",
+   "asOf": null,
+   "src": [
+    "lorgan"
+   ],
+   "quote": "Among his notable students was John Weaver, who succeeded him as chair in 1971 and held the position until 2003."
+  },
+  {
+   "name": "Herbert Graf",
+   "title": "Head of the opera department",
+   "role": "head",
+   "unit": "Opera",
+   "from": "1950",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "hist"
+   ],
+   "quote": "Herbert Graf, Metropolitan Opera stage director, becomes head of Curtis opera department"
+  },
+  {
+   "name": "William Smith",
+   "title": "Head of the orchestra",
+   "role": "head",
+   "unit": "Orchestra",
+   "from": "1953",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "hist"
+   ],
+   "quote": "William Smith, a leading figure in music education, becomes head of Curtis’ orchestra"
+  },
+  {
+   "name": "Otto-Werner Mueller",
+   "title": "Director of the orchestra and head of conducting studies",
+   "role": "head",
+   "unit": "Conducting",
+   "from": "1986",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "lcond"
+   ],
+   "quote": "Conducting at Curtis entered a new era in 1986 with the appointment of Otto-Werner Mueller as director of the orchestra and head of conducting studies."
+  }
+ ],
+ "units": [
+  {
+   "name": "Strings",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "violin",
+    "viola",
+    "cello",
+    "double bass"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "strings"
+   ],
+   "quote": "The Curtis strings department integrates new students into the full musical life of the school from the moment they arrive."
+  },
+  {
+   "name": "Brass",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "horn",
+    "trumpet",
+    "trombone",
+    "bass trombone",
+    "tuba"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "brass"
+   ],
+   "quote": "The Curtis brass department integrates new students into the full musical life of the school from the moment they arrive."
+  },
+  {
+   "name": "Woodwinds",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "flute",
+    "oboe",
+    "clarinet",
+    "bassoon"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "ww"
+   ],
+   "quote": "The Curtis woodwind department integrates new students into the full musical life of the school from the moment they arrive."
+  },
+  {
+   "name": "Piano",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "piano"
+   ],
+   "from": "1924",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "piano",
+    "lpiano"
+   ],
+   "quote": "Since 1924, the Curtis Institute of Music’s piano department has been recognized as one of the best in the world."
+  },
+  {
+   "name": "Composition",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "composition"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "comp"
+   ],
+   "quote": "With unparalleled performance opportunities and a strong culture of team teaching, the Curtis composition department encourages its students to lean into their individual passions and idiosyncrasies."
+  },
+  {
+   "name": "Conducting",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "conducting"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "cond"
+   ],
+   "quote": "The Curtis conducting program provides young artists with the skills and experience to build rich and vibrant careers in the worlds of orchestra and opera."
+  },
+  {
+   "name": "Guitar",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "guitar"
+   ],
+   "from": "2010",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "guitar",
+    "hist",
+    "lguit"
+   ],
+   "quote": "The youngest of Curtis’ applied music departments, the guitar program was inaugurated in 2010"
+  },
+  {
+   "name": "Harp",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "harp"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "harp"
+   ],
+   "quote": "The Curtis harp department integrates new students into the full musical life of the school from the moment they arrive."
+  },
+  {
+   "name": "Organ",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "organ",
+    "harpsichord",
+    "improvisation"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "organ"
+   ],
+   "quote": "The Curtis organ department is limited to a maximum of five students"
+  },
+  {
+   "name": "String Quartet",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "string quartet",
+    "chamber music"
+   ],
+   "from": "2013",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "sq"
+   ],
+   "quote": "The quartet program was established in 2013"
+  },
+  {
+   "name": "Timpani and Percussion",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "timpani",
+    "percussion"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "perc"
+   ],
+   "quote": "The Curtis timpani and percussion department integrates new students into the full musical life of the school from the moment they arrive."
+  },
+  {
+   "name": "Vocal Studies",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "voice",
+    "opera"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc"
+   ],
+   "quote": "The Curtis vocal studies department integrates new students into the full musical life of the school from the moment they arrive."
+  },
+  {
+   "name": "Musical Studies",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "music theory",
+    "counterpoint",
+    "harmony",
+    "ear training",
+    "solfège",
+    "keyboard studies",
+    "music history"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "deg",
+    "curr",
+    "mus"
+   ],
+   "quote": "These performance experiences are augmented by courses in the musical studies, career studies, and liberal arts departments"
+  },
+  {
+   "name": "Liberal Arts",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "liberal arts",
+    "literature",
+    "languages",
+    "philosophy",
+    "history"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "deg",
+    "lib"
+   ],
+   "quote": "These performance experiences are augmented by courses in the musical studies, career studies, and liberal arts departments"
+  },
+  {
+   "name": "Career Studies",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "career studies",
+    "entrepreneurship",
+    "social practice",
+    "recording technology"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "car",
+    "deg"
+   ],
+   "quote": "The mission of the career studies department dovetails with the mission of Curtis"
+  },
+  {
+   "name": "Curtis Center for Leadership, Innovation, and Partnership",
+   "kind": "centre",
+   "parent": null,
+   "fieldsEn": [
+    "career studies",
+    "leadership",
+    "community engagement"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin",
+    "fac"
+   ],
+   "quote": "director and chair of the Curtis Center for Leadership, Innovation, and Partnership"
+  },
+  {
+   "name": "Provost's Office",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [],
+   "from": "2022",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "nprov",
+    "admin"
+   ],
+   "quote": "Alongside this appointment, Curtis also announced two significant new positions in the Provost’s Office"
+  },
+  {
+   "name": "Rock Resource Center (Library and Archives)",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [
+    "library",
+    "archives"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "admin",
+    "wen"
+   ],
+   "quote": "Rock Resource Center (Library and Archives)"
+  },
+  {
+   "name": "Preparatory division",
+   "kind": "division",
+   "parent": null,
+   "fieldsEn": [],
+   "from": "1924",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "wen"
+   ],
+   "quote": "When the institute opened, it included two distinct divisions: a preparatory division for 400 students and a conservatory for 200 students."
+  },
+  {
+   "name": "Conservatory (division)",
+   "kind": "division",
+   "parent": null,
+   "fieldsEn": [],
+   "from": "1924",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "wen"
+   ],
+   "quote": "When the institute opened, it included two distinct divisions: a preparatory division for 400 students and a conservatory for 200 students."
+  },
+  {
+   "name": "Violin department",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "violin"
+   ],
+   "from": "1924",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ],
+   "quote": "Curtis was fortunate to recruit Carl Flesch as the first head of the violin department in 1924."
+  },
+  {
+   "name": "Opera department",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "opera"
+   ],
+   "from": "1950",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "hist"
+   ],
+   "quote": "Herbert Graf, Metropolitan Opera stage director, becomes head of Curtis opera department"
+  },
+  {
+   "name": "Conducting program (until 1941)",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "conducting"
+   ],
+   "from": null,
+   "to": "1941",
+   "asOf": null,
+   "src": [
+    "lcond"
+   ],
+   "quote": "Reiner was forced to leave Curtis in 1941, when financial constraints brought about by the war led to the discontinuation of the conducting program and suspension of the orchestra."
+  }
+ ],
+ "figures": [
+  {
+   "what": "students",
+   "value": 160,
+   "unit": "fő",
+   "year": 2026,
+   "scope": "institution",
+   "src": [
+    "why",
+    "about"
+   ],
+   "quote": "We are a small school by design, with a student body of 160.",
+   "note": "Undated current figure on the official site; year = year of access. The About page shows \"160 Students\"."
+  },
+  {
+   "what": "students",
+   "value": 161,
+   "unit": "fő",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "nces2",
+    "nces1"
+   ],
+   "quote": "Total enrollment | 161",
+   "note": "IPEDS, Fall 2024: 109 undergraduate and 52 graduate students."
+  },
+  {
+   "what": "students",
+   "value": 357,
+   "unit": "fő",
+   "year": 1924,
+   "scope": "institution",
+   "src": [
+    "wen"
+   ],
+   "quote": "Tuition was five hundred dollars, and the school opened with 357 students.",
+   "note": "Opening enrolment according to English Wikipedia (preparatory division and conservatory together)."
+  },
+  {
+   "what": "students",
+   "value": 223,
+   "unit": "fő",
+   "year": 1937,
+   "scope": "institution",
+   "src": [
+    "wen"
+   ],
+   "quote": "Due to the war, enrollment decreased from 223 in 1937 to 100 in 1942."
+  },
+  {
+   "what": "students",
+   "value": 100,
+   "unit": "fő",
+   "year": 1942,
+   "scope": "institution",
+   "src": [
+    "wen"
+   ],
+   "quote": "Due to the war, enrollment decreased from 223 in 1937 to 100 in 1942."
+  },
+  {
+   "what": "teaching_staff",
+   "value": 113,
+   "unit": "fő",
+   "year": 2026,
+   "scope": "institution",
+   "src": [
+    "fac"
+   ],
+   "quote": "Curtis’ 113-member faculty also includes highly credentialed instructors in musical studies, liberal arts, and career studies.",
+   "note": "Undated current figure on the official faculty page; year = year of access. The \"Why Curtis?\" page says \"approximately 120\"."
+  },
+  {
+   "what": "teaching_staff",
+   "value": 35,
+   "unit": "fő (full-time instructional faculty)",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "nces2"
+   ],
+   "quote": "Total faculty | 35 | 84",
+   "note": "IPEDS, Fall 2024: 35 full-time and 84 part-time faculty (separate entries; all instructional)."
+  },
+  {
+   "what": "teaching_staff",
+   "value": 84,
+   "unit": "fő (part-time instructional faculty)",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "nces2"
+   ],
+   "quote": "Total faculty | 35 | 84",
+   "note": "IPEDS, Fall 2024: 35 full-time and 84 part-time faculty (separate entries; all instructional)."
+  },
+  {
+   "what": "intl_share_pct",
+   "value": 50,
+   "unit": "%",
+   "year": 2026,
+   "scope": "institution",
+   "src": [
+    "why"
+   ],
+   "quote": "As much as fifty percent of the student body comes to Curtis from outside the United States, and 20 nations are represented by the student body in a typical year.",
+   "note": "Upper bound stated by the school (\"as much as\"); undated, year = year of access."
+  },
+  {
+   "what": "intl_share_pct",
+   "value": 45.9,
+   "unit": "% (undergraduates only)",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "nces1"
+   ],
+   "quote": "Non-resident alien: | 45.9%",
+   "note": "IPEDS, Fall 2024: share of non-resident aliens among the 109 undergraduates only."
+  },
+  {
+   "what": "applicants",
+   "value": 568,
+   "unit": "fő (undergraduate applicants)",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "nces2"
+   ],
+   "quote": "Number of applicants | 568 | 318 | 227",
+   "note": "IPEDS undergraduate admissions, Fall 2024 (total | male | female)."
+  },
+  {
+   "what": "admitted",
+   "value": 5,
+   "unit": "% (acceptance rate of undergraduate applicants; not a head count)",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "nces2"
+   ],
+   "quote": "Percent admitted | 5% | 4% | 5%",
+   "note": "A rate, not a head count: IPEDS gives only the percentage admitted (Fall 2024, undergraduate; total | male | female)."
+  },
+  {
+   "what": "admitted",
+   "value": 4,
+   "unit": "% (acceptance rate; not a head count)",
+   "year": 2026,
+   "scope": "institution",
+   "src": [
+    "about",
+    "wen"
+   ],
+   "quote": "4% Acceptance Rate",
+   "note": "A rate, not a head count; undated figure on the official About page, year = year of access."
+  },
+  {
+   "what": "tuition",
+   "value": 0,
+   "unit": "USD/tanév",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "nces2",
+    "aid"
+   ],
+   "quote": "Tuition | $0",
+   "note": "IPEDS: average graduate tuition 2024-2025 is $0; the school charges no tuition (full-tuition scholarship for every student, see methods). Students pay fees and living costs."
+  }
+ ],
+ "teachers": [
+  {
+   "name": "Shmuel Ashkenasi",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "2007",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "strings",
+    "fac",
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Benjamin Beilman",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "2022",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "strings",
+    "fac",
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Noah Bendix-Balgley",
+   "title": null,
+   "fieldEn": "strings",
+   "field": "Strings (visiting faculty; instrument not stated in the directory)",
+   "unit": "Strings",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "strings",
+    "fac"
+   ]
+  },
+  {
+   "name": "Pamela Frank",
+   "title": "Herbert R. and Evelyn Axelrod Chair in Violin Studies",
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1996",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "strings",
+    "fac",
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Midori",
+   "title": "Dorothy Richard Starling Chair in Violin Studies",
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "2018",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "strings",
+    "fac",
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Ida Kavafian",
+   "title": "Nina von Maltzahn Chair in Violin Studies",
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1998",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "strings",
+    "fac",
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Erin Keefe",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "2022",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "strings",
+    "fac",
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Teng Li",
+   "title": null,
+   "fieldEn": "viola",
+   "field": "Viola",
+   "unit": "Strings",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "strings",
+    "fac"
+   ]
+  },
+  {
+   "name": "Roberto Díaz",
+   "title": "James and Betty Matarese Chair in Viola Studies",
+   "fieldEn": "viola",
+   "field": "Viola; Orchestral Repertoire (Strings)",
+   "unit": "Strings",
+   "from": "1997",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "strings",
+    "fac",
+    "diaz",
+    "lviola"
+   ]
+  },
+  {
+   "name": "Ed Gazouleas",
+   "title": null,
+   "fieldEn": "viola",
+   "field": "Viola",
+   "unit": "Strings",
+   "from": "2017",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "strings",
+    "fac",
+    "ntmc",
+    "lviola"
+   ],
+   "note": "Joined the Curtis faculty in 2017 (official news, 2023); the Legacy of Viola timeline lists \"Edward Gazouleas, Viola — 2019-Present\"."
+  },
+  {
+   "name": "Nicholas Canellakis",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Strings",
+   "from": "2024",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "strings",
+    "fac",
+    "lcello"
+   ]
+  },
+  {
+   "name": "Yumi Kendall",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Strings",
+   "from": "2024",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "strings",
+    "fac",
+    "lcello"
+   ]
+  },
+  {
+   "name": "Christine Jeonghyoun Lee",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Strings",
+   "from": "2024",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "strings",
+    "fac",
+    "lcello"
+   ]
+  },
+  {
+   "name": "Peter Wiley",
+   "title": "Bruce Jay Gould, M.D. Chair, in honor of Orlando Cole",
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Strings",
+   "from": "1996",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "strings",
+    "fac",
+    "lcello"
+   ]
+  },
+  {
+   "name": "Edgar Meyer",
+   "title": null,
+   "fieldEn": "double bass",
+   "field": "Double Bass",
+   "unit": "Strings",
+   "from": "2003",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "strings",
+    "fac",
+    "lbass"
+   ]
+  },
+  {
+   "name": "Harold Hall Robinson",
+   "title": "A. Margaret Bok Chair in Double Bass Studies",
+   "fieldEn": "double bass",
+   "field": "Double Bass",
+   "unit": "Strings",
+   "from": "1995",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "strings",
+    "fac",
+    "lbass"
+   ]
+  },
+  {
+   "name": "Joel Link",
+   "title": "Dover Quartet",
+   "fieldEn": "violin",
+   "field": "String Quartet; Chamber Music (violinist of the Dover Quartet)",
+   "unit": "String Quartet",
+   "from": "2020",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "sq",
+    "plink",
+    "fac"
+   ]
+  },
+  {
+   "name": "Bryan Lee",
+   "title": "Dover Quartet",
+   "fieldEn": "violin",
+   "field": "String Quartet; Chamber Music (violinist of the Dover Quartet)",
+   "unit": "String Quartet",
+   "from": "2020",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "sq",
+    "pblee",
+    "fac"
+   ]
+  },
+  {
+   "name": "Julianne Lee",
+   "title": "Dover Quartet",
+   "fieldEn": "viola",
+   "field": "String Quartet; Chamber Music (violist of the Dover Quartet)",
+   "unit": "String Quartet",
+   "from": "2023",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "sq",
+    "pjlee",
+    "fac"
+   ]
+  },
+  {
+   "name": "Camden Shaw",
+   "title": "Dover Quartet",
+   "fieldEn": "cello",
+   "field": "String Quartet; Chamber Music (cellist of the Dover Quartet)",
+   "unit": "String Quartet",
+   "from": "2020",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "sq",
+    "pshaw",
+    "fac"
+   ]
+  },
+  {
+   "name": "Michael Sachs",
+   "title": null,
+   "fieldEn": "trumpet",
+   "field": "Trumpet",
+   "unit": "Brass",
+   "from": "2024",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "brass",
+    "fac",
+    "ltrp"
+   ]
+  },
+  {
+   "name": "Conrad Jones",
+   "title": null,
+   "fieldEn": "trumpet",
+   "field": "Trumpet",
+   "unit": "Brass",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "brass",
+    "fac"
+   ]
+  },
+  {
+   "name": "Jeffrey Lang",
+   "title": null,
+   "fieldEn": "horn",
+   "field": "Horn",
+   "unit": "Brass",
+   "from": "2012",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "brass",
+    "fac",
+    "lhorn"
+   ]
+  },
+  {
+   "name": "Jennifer Montone",
+   "title": null,
+   "fieldEn": "horn",
+   "field": "Horn",
+   "unit": "Brass",
+   "from": "2007",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "brass",
+    "fac",
+    "lhorn"
+   ]
+  },
+  {
+   "name": "Nitzan Haroz",
+   "title": null,
+   "fieldEn": "trombone",
+   "field": "Trombone",
+   "unit": "Brass",
+   "from": "1998",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "brass",
+    "fac",
+    "ltbn"
+   ]
+  },
+  {
+   "name": "Matthew Vaughn",
+   "title": null,
+   "fieldEn": "trombone",
+   "field": "Trombone",
+   "unit": "Brass",
+   "from": "2012",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "brass",
+    "fac",
+    "ltbn"
+   ]
+  },
+  {
+   "name": "Blair Bollinger",
+   "title": null,
+   "fieldEn": "bass trombone",
+   "field": "Bass Trombone",
+   "unit": "Brass",
+   "from": "1997",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "brass",
+    "fac",
+    "ltbn"
+   ]
+  },
+  {
+   "name": "Craig Knox",
+   "title": null,
+   "fieldEn": "tuba",
+   "field": "Tuba",
+   "unit": "Brass",
+   "from": "2014",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "brass",
+    "fac",
+    "ltbn"
+   ]
+  },
+  {
+   "name": "Paul Krzywicki",
+   "title": null,
+   "fieldEn": "tuba",
+   "field": "Tuba",
+   "unit": "Brass",
+   "from": "1972",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "brass",
+    "fac",
+    "ltbn"
+   ]
+  },
+  {
+   "name": "Jeffrey Khaner",
+   "title": null,
+   "fieldEn": "flute",
+   "field": "Flute",
+   "unit": "Woodwinds",
+   "from": "1985",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "ww",
+    "fac",
+    "lflute"
+   ]
+  },
+  {
+   "name": "Chelsea Knox",
+   "title": null,
+   "fieldEn": "flute",
+   "field": "Flute",
+   "unit": "Woodwinds",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "ww",
+    "fac"
+   ]
+  },
+  {
+   "name": "Katherine Needleman",
+   "title": null,
+   "fieldEn": "oboe",
+   "field": "Oboe",
+   "unit": "Woodwinds",
+   "from": "2022",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "ww",
+    "fac",
+    "loboe"
+   ]
+  },
+  {
+   "name": "Philippe Tondre",
+   "title": null,
+   "fieldEn": "oboe",
+   "field": "Oboe",
+   "unit": "Woodwinds",
+   "from": "2022",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "ww",
+    "fac",
+    "loboe"
+   ]
+  },
+  {
+   "name": "Anthony McGill",
+   "title": "William R. and Hyunah Yu Brody Distinguished Chair",
+   "fieldEn": "clarinet",
+   "field": "Clarinet",
+   "unit": "Woodwinds",
+   "from": "2015",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "ww",
+    "home",
+    "fac",
+    "lclar"
+   ]
+  },
+  {
+   "name": "YaoGuang Zhai",
+   "title": null,
+   "fieldEn": "clarinet",
+   "field": "Clarinet",
+   "unit": "Woodwinds",
+   "from": "2024",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "ww",
+    "fac",
+    "lclar"
+   ]
+  },
+  {
+   "name": "Michael Rusinek",
+   "title": null,
+   "fieldEn": "clarinet",
+   "field": "Clarinet; Chamber Music",
+   "unit": "Woodwinds",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "ww",
+    "fac"
+   ]
+  },
+  {
+   "name": "Daniel Matsukawa",
+   "title": null,
+   "fieldEn": "bassoon",
+   "field": "Bassoon",
+   "unit": "Woodwinds",
+   "from": "2002",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "ww",
+    "fac",
+    "lbsn"
+   ]
+  },
+  {
+   "name": "Julia Harguindey",
+   "title": null,
+   "fieldEn": "bassoon",
+   "field": "Bassoon; Center for Leadership, Innovation, and Partnership",
+   "unit": "Woodwinds",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "ww",
+    "fac"
+   ]
+  },
+  {
+   "name": "Brandon Patrick George",
+   "title": "Imani Winds",
+   "fieldEn": "flute",
+   "field": "Wind Quintet; Chamber Music (flutist of Imani Winds)",
+   "unit": "Woodwinds",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "ww",
+    "pgeo",
+    "fac"
+   ]
+  },
+  {
+   "name": "Mekhi Gladden",
+   "title": "Imani Winds",
+   "fieldEn": "oboe",
+   "field": "Wind Quintet; Chamber Music (oboist of Imani Winds)",
+   "unit": "Woodwinds",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "ww",
+    "pgla",
+    "fac"
+   ]
+  },
+  {
+   "name": "Mark Dover",
+   "title": "Imani Winds",
+   "fieldEn": "clarinet",
+   "field": "Wind Quintet; Chamber Music (clarinetist of Imani Winds)",
+   "unit": "Woodwinds",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "ww",
+    "pdov",
+    "fac"
+   ]
+  },
+  {
+   "name": "Kevin Newton",
+   "title": "Imani Winds",
+   "fieldEn": "horn",
+   "field": "Wind Quintet; Chamber Music (horn player of Imani Winds)",
+   "unit": "Woodwinds",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "ww",
+    "pnew",
+    "fac"
+   ]
+  },
+  {
+   "name": "Monica Ellis",
+   "title": "Imani Winds",
+   "fieldEn": "bassoon",
+   "field": "Wind Quintet; Chamber Music (bassoonist of Imani Winds)",
+   "unit": "Woodwinds",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "ww",
+    "pell",
+    "fac"
+   ]
+  },
+  {
+   "name": "Yefim Bronfman",
+   "title": "Neubauer Family Chair in Piano Studies",
+   "fieldEn": "piano",
+   "field": "Piano (visiting faculty)",
+   "unit": "Piano",
+   "from": "2020",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "piano",
+    "fac",
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Michelle Cann",
+   "title": "Eleanor Sokoloff Chair in Piano Studies",
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "2020",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "piano",
+    "fac",
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Robert McDonald",
+   "title": "Penelope P. Watkins Chair in Piano Studies",
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "2007",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "piano",
+    "fac",
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Ignat Solzhenitsyn",
+   "title": "Sondra F. Matesky Chair in Piano Studies",
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "2004",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "piano",
+    "fac",
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Amy Yang",
+   "title": "Director of Chamber Music and Piano Studies",
+   "fieldEn": "piano",
+   "field": "Piano; Chamber Music",
+   "unit": "Piano",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "piano",
+    "fac"
+   ]
+  },
+  {
+   "name": "Nick DiBerardino",
+   "title": "Rock Chair in Composition Studies",
+   "fieldEn": "composition",
+   "field": "Composition",
+   "unit": "Composition",
+   "from": "2019",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "comp",
+    "fac",
+    "pdib",
+    "ndean",
+    "lcomp"
+   ],
+   "note": "Joined the Curtis faculty in 2019 (musical studies) and the composition faculty in 2022 (official news, 2023)."
+  },
+  {
+   "name": "Jonathan Bailey Holland",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "Composition",
+   "unit": "Composition",
+   "from": "2022",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "comp",
+    "fac",
+    "lcomp"
+   ]
+  },
+  {
+   "name": "Amy Beth Kirsten",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "Composition",
+   "unit": "Composition",
+   "from": "2022",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "comp",
+    "fac",
+    "lcomp"
+   ]
+  },
+  {
+   "name": "Steven Mackey",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "Composition",
+   "unit": "Composition",
+   "from": "2022",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "comp",
+    "fac",
+    "lcomp"
+   ]
+  },
+  {
+   "name": "Elijah Smith",
+   "title": "Manager of New Music Activities",
+   "fieldEn": "contemporary music",
+   "field": "New Music Activities (listed with the composition faculty)",
+   "unit": "Composition",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "comp",
+    "fac"
+   ]
+  },
+  {
+   "name": "Christopher Rogerson",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "Composition; Musical Studies",
+   "unit": "Musical Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac"
+   ]
+  },
+  {
+   "name": "Yannick Nézet-Séguin",
+   "title": "Head of Conducting",
+   "fieldEn": "conducting",
+   "field": "Conducting",
+   "unit": "Conducting",
+   "from": "2013",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "cond",
+    "fac",
+    "lcond"
+   ]
+  },
+  {
+   "name": "James Ross",
+   "title": "Director of Orchestral Studies",
+   "fieldEn": "conducting",
+   "field": "Orchestral Studies; Conducting",
+   "unit": "Conducting",
+   "from": "2023",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "cond",
+    "fac",
+    "lcond"
+   ]
+  },
+  {
+   "name": "Teddy Abrams",
+   "title": null,
+   "fieldEn": "conducting",
+   "field": "Conductor (Instructional)",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac"
+   ]
+  },
+  {
+   "name": "David Starobin",
+   "title": "Fondation Charidu Chair in Guitar Studies",
+   "fieldEn": "guitar",
+   "field": "Guitar",
+   "unit": "Guitar",
+   "from": "2010",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "guitar",
+    "fac",
+    "lguit"
+   ]
+  },
+  {
+   "name": "Jason Vieaux",
+   "title": null,
+   "fieldEn": "guitar",
+   "field": "Guitar",
+   "unit": "Guitar",
+   "from": "2010",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "guitar",
+    "fac",
+    "lguit"
+   ]
+  },
+  {
+   "name": "Elizabeth Hainen",
+   "title": "Maryjane Mayhew Barton Chair in Harp Studies",
+   "fieldEn": "harp",
+   "field": "Harp",
+   "unit": "Harp",
+   "from": "2005",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "harp",
+    "fac",
+    "lharp"
+   ]
+  },
+  {
+   "name": "Noël Wan",
+   "title": null,
+   "fieldEn": "harp",
+   "field": "Harp; Center for Leadership, Innovation, and Partnership",
+   "unit": "Harp",
+   "from": "2025",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "harp",
+    "fac",
+    "lharp"
+   ]
+  },
+  {
+   "name": "Alan Morrison",
+   "title": "Haas Charitable Trust Chair in Organ Studies",
+   "fieldEn": "organ",
+   "field": "Organ",
+   "unit": "Organ",
+   "from": "2002",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "organ",
+    "fac",
+    "lorgan"
+   ]
+  },
+  {
+   "name": "Jeffrey Brillhart",
+   "title": null,
+   "fieldEn": "organ improvisation",
+   "field": "Organ Improvisation",
+   "unit": "Organ",
+   "from": "2024",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "organ",
+    "fac",
+    "lorgan"
+   ]
+  },
+  {
+   "name": "Leon Schelhase",
+   "title": null,
+   "fieldEn": "harpsichord",
+   "field": "Harpsichord",
+   "unit": "Organ",
+   "from": "2012",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "organ",
+    "fac",
+    "lhpsd"
+   ]
+  },
+  {
+   "name": "Ji Su Jung",
+   "title": null,
+   "fieldEn": "percussion",
+   "field": "Percussion",
+   "unit": "Timpani and Percussion",
+   "from": "2022",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "perc",
+    "fac",
+    "lperc"
+   ]
+  },
+  {
+   "name": "Don Liuzzi",
+   "title": null,
+   "fieldEn": "timpani",
+   "field": "Percussion, Timpani and Percussion",
+   "unit": "Timpani and Percussion",
+   "from": "1994",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "perc",
+    "fac",
+    "lperc"
+   ],
+   "note": "Printed as \"Don Luizzi\" on the Legacy of Timpani and Percussion timeline."
+  },
+  {
+   "name": "Eric Millstein",
+   "title": null,
+   "fieldEn": "percussion",
+   "field": "Percussion (orchestral percussion)",
+   "unit": "Timpani and Percussion",
+   "from": "2014",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "perc",
+    "fac",
+    "lperc"
+   ]
+  },
+  {
+   "name": "Rolando Morales-Matos",
+   "title": null,
+   "fieldEn": "percussion",
+   "field": "Percussion (Latin percussion)",
+   "unit": "Timpani and Percussion",
+   "from": "2001",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "perc",
+    "fac",
+    "lperc"
+   ]
+  },
+  {
+   "name": "Joe Nero",
+   "title": null,
+   "fieldEn": "percussion",
+   "field": "Percussion (drum set)",
+   "unit": "Timpani and Percussion",
+   "from": "2018",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "perc",
+    "fac",
+    "lperc"
+   ],
+   "note": "Printed as \"Joseph Nero\" on the Legacy of Timpani and Percussion timeline."
+  },
+  {
+   "name": "Miloš Repický",
+   "title": "Director and Hirsig Family Chair of Vocal Studies and Opera",
+   "fieldEn": "opera",
+   "field": "Vocal Studies and Opera (director; listed with the coaches)",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Karen Slack",
+   "title": "Creative Advisor for Vocal Studies and Opera",
+   "fieldEn": "voice",
+   "field": "Vocal Studies and Opera",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Amanda Majeski",
+   "title": "Pedagogical Advisor for Voice and Opera",
+   "fieldEn": "voice",
+   "field": "Voice and Opera (voice instructor)",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "John Matsumoto Giampietro",
+   "title": "Dramatic Advisor and Resident Stage Director",
+   "fieldEn": "stage direction",
+   "field": "Voice and Opera (dramatic advisor, stage director)",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "John Relyea",
+   "title": null,
+   "fieldEn": "voice",
+   "field": "Voice instructor (visiting faculty)",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "J'Nai Bridges",
+   "title": null,
+   "fieldEn": "voice",
+   "field": "Voice instructor (visiting faculty; mezzo-soprano)",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac",
+    "home"
+   ]
+  },
+  {
+   "name": "Julia Faulkner",
+   "title": null,
+   "fieldEn": "voice",
+   "field": "Voice instructor (visiting faculty)",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Dolora Zajick",
+   "title": null,
+   "fieldEn": "voice",
+   "field": "Voice and Opera (voice instructor)",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Jack Li Vigni",
+   "title": null,
+   "fieldEn": "voice",
+   "field": "Voice and Opera (voice instructor)",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Alan Held",
+   "title": null,
+   "fieldEn": "voice",
+   "field": "Voice and Opera (voice instructor)",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Elliot Madore",
+   "title": null,
+   "fieldEn": "voice",
+   "field": "Voice and Opera (voice instructor)",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Patrick Carfizzi",
+   "title": null,
+   "fieldEn": "voice",
+   "field": "Voice and Opera (voice instructor)",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Mark Schnaible",
+   "title": null,
+   "fieldEn": "voice",
+   "field": "Voice and Opera (voice instructor)",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Jennifer Rowley",
+   "title": null,
+   "fieldEn": "voice",
+   "field": "Voice and Opera (voice instructor)",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Harold Meers",
+   "title": null,
+   "fieldEn": "voice",
+   "field": "Voice and Opera (voice instructor)",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Francesca Rachel Mondanaro",
+   "title": null,
+   "fieldEn": "voice",
+   "field": "Voice and Opera (voice instructor)",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Susan Nowicki",
+   "title": "Master Opera Coach",
+   "fieldEn": "vocal coach",
+   "field": "Opera coach",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Grant Loehnig",
+   "title": "Master Opera Coach",
+   "fieldEn": "vocal coach",
+   "field": "Opera coach",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Reese Revak",
+   "title": "Opera and Voice Coach",
+   "fieldEn": "vocal coach",
+   "field": "Opera and voice coach",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Stefano Baldasseroni",
+   "title": null,
+   "fieldEn": "vocal coach",
+   "field": "Voice and Opera (listed with the coaches)",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Julian Grabarek",
+   "title": "Staff Pianist",
+   "fieldEn": "collaborative piano",
+   "field": "Staff pianist (listed with the vocal studies coaches)",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Ting Ting Wong",
+   "title": "Staff Pianist",
+   "fieldEn": "collaborative piano",
+   "field": "Staff pianist (listed with the vocal studies coaches)",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Jin Hyun Park",
+   "title": "Staff Accompanist",
+   "fieldEn": "collaborative piano",
+   "field": "Piano, Voice and Opera (staff accompanist)",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Matthieu Cognet",
+   "title": "French Diction Coach",
+   "fieldEn": "diction",
+   "field": "French diction",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Lynn Baker",
+   "title": "English Diction Coach",
+   "fieldEn": "diction",
+   "field": "English diction",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Ulrike Shapiro",
+   "title": "German Diction Coach",
+   "fieldEn": "diction",
+   "field": "German diction",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Nikolay Verevkin",
+   "title": "Russian Diction Coach",
+   "fieldEn": "diction",
+   "field": "Russian diction",
+   "unit": "Vocal Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc",
+    "fac"
+   ]
+  },
+  {
+   "name": "Elena Jivaeva",
+   "title": "Staff Accompanist",
+   "fieldEn": "collaborative piano",
+   "field": "Staff Accompanists",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac"
+   ]
+  },
+  {
+   "name": "Ke-Chia Chen",
+   "title": null,
+   "fieldEn": "musical studies (music theory, ear training, music history)",
+   "field": "Musical Studies",
+   "unit": "Musical Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac",
+    "curr"
+   ]
+  },
+  {
+   "name": "Ashley Hsu",
+   "title": null,
+   "fieldEn": "musical studies (music theory, ear training, music history)",
+   "field": "Musical Studies",
+   "unit": "Musical Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac",
+    "curr"
+   ]
+  },
+  {
+   "name": "Andrew Hsu",
+   "title": null,
+   "fieldEn": "musical studies (music theory, ear training, music history)",
+   "field": "Musical Studies",
+   "unit": "Musical Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac",
+    "curr"
+   ]
+  },
+  {
+   "name": "Ben Price",
+   "title": null,
+   "fieldEn": "musical studies (music theory, ear training, music history)",
+   "field": "Musical Studies",
+   "unit": "Musical Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac",
+    "curr"
+   ]
+  },
+  {
+   "name": "Harvey Sachs",
+   "title": null,
+   "fieldEn": "musical studies (music theory, ear training, music history)",
+   "field": "Musical Studies",
+   "unit": "Musical Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac",
+    "curr"
+   ]
+  },
+  {
+   "name": "Keiko Sato",
+   "title": null,
+   "fieldEn": "musical studies (music theory, ear training, music history)",
+   "field": "Musical Studies",
+   "unit": "Musical Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac",
+    "curr"
+   ]
+  },
+  {
+   "name": "Manuel Sosa",
+   "title": null,
+   "fieldEn": "musical studies (music theory, ear training, music history)",
+   "field": "Musical Studies",
+   "unit": "Musical Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac",
+    "curr"
+   ]
+  },
+  {
+   "name": "Eric Wen",
+   "title": null,
+   "fieldEn": "musical studies (music theory, ear training, music history)",
+   "field": "Musical Studies",
+   "unit": "Musical Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac",
+    "curr"
+   ]
+  },
+  {
+   "name": "Thomas Weaver",
+   "title": "Associate Chair of Musical Studies",
+   "fieldEn": "musical studies (music theory, ear training, music history)",
+   "field": "Musical Studies",
+   "unit": "Musical Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac",
+    "curr"
+   ]
+  },
+  {
+   "name": "Julia Zavadsky",
+   "title": "Associate Chair of Musical Studies",
+   "fieldEn": "musical studies (music theory, ear training, music history)",
+   "field": "Musical Studies",
+   "unit": "Musical Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac",
+    "curr"
+   ]
+  },
+  {
+   "name": "Adrian Wong",
+   "title": null,
+   "fieldEn": "musical studies (music theory, ear training, music history)",
+   "field": "Center for Leadership, Innovation, and Partnership; Musical Studies",
+   "unit": "Musical Studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac",
+    "curr"
+   ]
+  },
+  {
+   "name": "Jeanne M. McGinn",
+   "title": "Ruth W. and A. Morris Williams Jr. Chair of Liberal Arts",
+   "fieldEn": "liberal arts",
+   "field": "Liberal Arts",
+   "unit": "Liberal Arts",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac",
+    "admin"
+   ]
+  },
+  {
+   "name": "Norman Ellman",
+   "title": null,
+   "fieldEn": "liberal arts",
+   "field": "Liberal Arts",
+   "unit": "Liberal Arts",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac"
+   ]
+  },
+  {
+   "name": "Tim Fitts",
+   "title": null,
+   "fieldEn": "liberal arts",
+   "field": "Liberal Arts",
+   "unit": "Liberal Arts",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac"
+   ]
+  },
+  {
+   "name": "Gordana-Dana Grozdanic",
+   "title": null,
+   "fieldEn": "liberal arts",
+   "field": "Liberal Arts",
+   "unit": "Liberal Arts",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac"
+   ]
+  },
+  {
+   "name": "Mei Lu",
+   "title": null,
+   "fieldEn": "liberal arts",
+   "field": "Liberal Arts",
+   "unit": "Liberal Arts",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac"
+   ]
+  },
+  {
+   "name": "Joseph P. McGinn",
+   "title": null,
+   "fieldEn": "liberal arts",
+   "field": "Liberal Arts",
+   "unit": "Liberal Arts",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac"
+   ]
+  },
+  {
+   "name": "Caroline Meline",
+   "title": null,
+   "fieldEn": "liberal arts",
+   "field": "Liberal Arts",
+   "unit": "Liberal Arts",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac"
+   ]
+  },
+  {
+   "name": "Carla Puppin",
+   "title": null,
+   "fieldEn": "liberal arts",
+   "field": "Liberal Arts",
+   "unit": "Liberal Arts",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac"
+   ]
+  },
+  {
+   "name": "Jeffrey Stein",
+   "title": null,
+   "fieldEn": "liberal arts",
+   "field": "Liberal Arts",
+   "unit": "Liberal Arts",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac"
+   ]
+  },
+  {
+   "name": "Eva-Maria Swidler",
+   "title": null,
+   "fieldEn": "liberal arts",
+   "field": "Liberal Arts",
+   "unit": "Liberal Arts",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac"
+   ]
+  },
+  {
+   "name": "Mary Javian",
+   "title": "Director and Chair of the Curtis Center for Leadership, Innovation, and Partnership",
+   "fieldEn": "career studies",
+   "field": "Center for Leadership, Innovation, and Partnership",
+   "unit": "Curtis Center for Leadership, Innovation, and Partnership",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac",
+    "admin"
+   ]
+  },
+  {
+   "name": "Paul Bryan",
+   "title": null,
+   "fieldEn": "career studies",
+   "field": "Center for Leadership, Innovation, and Partnership (Instructional)",
+   "unit": "Curtis Center for Leadership, Innovation, and Partnership",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac"
+   ]
+  },
+  {
+   "name": "Christine Witkowski",
+   "title": null,
+   "fieldEn": "career studies",
+   "field": "Center for Leadership, Innovation, and Partnership",
+   "unit": "Curtis Center for Leadership, Innovation, and Partnership",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac"
+   ]
+  },
+  {
+   "name": "Vince Ford",
+   "title": "Field-McFadden Chair in Digital Studies",
+   "fieldEn": "digital studies",
+   "field": "Digital Studies; Performance Innovation Lab",
+   "unit": "Digital Strategy and Innovation",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "fac",
+    "admin"
+   ]
+  },
+  {
+   "name": "Bertha Bert",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1925",
+   "to": "1925",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Austin Conradi",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1924",
+   "to": "1925",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Isadore Freed",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1924",
+   "to": "1925",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "George Boyle",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1924",
+   "to": "1926",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Josef Hofmann",
+   "title": "Head of the piano department (from 1927 director of the institute)",
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1924",
+   "to": "1938",
+   "asOf": null,
+   "src": [
+    "lpiano",
+    "whof"
+   ]
+  },
+  {
+   "name": "David Saperton",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1924",
+   "to": "1941",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Harry Kaufman",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano (accompanying)",
+   "unit": "Piano",
+   "from": "1924",
+   "to": "1941",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Isabelle Vengerova",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1924",
+   "to": "1956",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Wilhelm Backhaus",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1925",
+   "to": "1926",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Benno Moiseiwitsch",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1926",
+   "to": "1927",
+   "asOf": null,
+   "src": [
+    "lpiano",
+    "whof"
+   ],
+   "note": "The official timeline spells the name \"Benno Moiselwitsch\"; spelling here follows Wikipedia (Josef Hofmann)."
+  },
+  {
+   "name": "Moriz Rosenthal",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1926",
+   "to": "1928",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Alexander Lambert",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1928",
+   "to": "1930",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Mieczysław Munz",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1930",
+   "to": "1932",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Mieczysław Munz",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1941",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Eleanor Sokoloff",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1936",
+   "to": "2020",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Vladimir Sokoloff",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano (accompanying; also chamber music)",
+   "unit": "Piano",
+   "from": "1938",
+   "to": "1994",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Vera Brodsky Lawrence",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano (also chamber music)",
+   "unit": "Piano",
+   "from": "1937",
+   "to": "1938",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Harold Triggs",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano (also chamber music)",
+   "unit": "Piano",
+   "from": "1937",
+   "to": "1938",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Rudolf Serkin",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1939",
+   "to": "1976",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Jorge Bolet",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1939",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Jorge Bolet",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1977",
+   "to": "1986",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Mieczysław Horszowski",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1942",
+   "to": "1993",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Lee Luvisi",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1956",
+   "to": "1962",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Seymour Lipkin",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1969",
+   "to": "2015",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Gary Graffman",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1980",
+   "to": "2021",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Leon Fleisher",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1986",
+   "to": "2011",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Claude Frank",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1988",
+   "to": "2014",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Peter Serkin",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "1992",
+   "to": "2002",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Meng-Chieh Liu",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano (also chamber music)",
+   "unit": "Piano",
+   "from": "1993",
+   "to": "2025",
+   "asOf": null,
+   "src": [
+    "lpiano"
+   ]
+  },
+  {
+   "name": "Jonathan Biss",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "Piano",
+   "unit": "Piano",
+   "from": "2011",
+   "to": "2021",
+   "asOf": null,
+   "src": [
+    "lpiano",
+    "alum"
+   ],
+   "note": "Printed as \"Jonathan Bailey Biss\" on the official timeline; the official alumni page has \"Jonathan Biss\"."
+  },
+  {
+   "name": "Carl Flesch",
+   "title": "Head of the violin department (from 1924)",
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1924",
+   "to": "1928",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Carl Flesch",
+   "title": "Head of the violin department (from 1924)",
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1941",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Frank Gittelson",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1924",
+   "to": "1927",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Sacha Jacobinoff",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1924",
+   "to": "1927",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Michael Press",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1924",
+   "to": "1925",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Emanuel Zetlin",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1924",
+   "to": "1928",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Richard Hartzer",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1925",
+   "to": "1928",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Lea Luboshutz",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1927",
+   "to": "1947",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Leopold Auer",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1928",
+   "to": "1930",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Efrem Zimbalist",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1928",
+   "to": "1968",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ],
+   "note": "Director of the institute 1941–1968."
+  },
+  {
+   "name": "Edwin Bachmann",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1928",
+   "to": "1932",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Albert Meiff",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1928",
+   "to": "1932",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Vera Brodsky Fonaroff",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1929",
+   "to": "1932",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Leonid Bolotine",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1929",
+   "to": "1930",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Alexander Hilsberg",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1930",
+   "to": "1931",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Alexander Hilsberg",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1935",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Judith Poska",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1930",
+   "to": "1932",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Ruvin Heifetz",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1936",
+   "to": "1938",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Frederick Vogelgesang",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1939",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Marian Head",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1939",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Veda Reynolds",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1942",
+   "to": "1961",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Ivan Galamian",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1944",
+   "to": "1981",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Toshiya Eto",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1953",
+   "to": "1961",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Oscar Shumsky",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1961",
+   "to": "1965",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Jascha Brodsky",
+   "title": null,
+   "fieldEn": "chamber music",
+   "field": "Chamber Music",
+   "unit": "Strings",
+   "from": "1941",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Jascha Brodsky",
+   "title": null,
+   "fieldEn": "chamber music",
+   "field": "Chamber Music",
+   "unit": "Strings",
+   "from": "1956",
+   "to": "1978",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Jascha Brodsky",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1965",
+   "to": "1997",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Paul Makanowitzsky",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1965",
+   "to": "1971",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Arnold Steinhardt",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1968",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ],
+   "note": "Listed as \"Present\" on the official Legacy timeline, but not in the faculty directory fetched in 2026-12; end year not found."
+  },
+  {
+   "name": "Yumi Ninomiya Scott",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1970",
+   "to": "2016",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Jaime Laredo",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1971",
+   "to": "2004",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Felix Galimir",
+   "title": null,
+   "fieldEn": "chamber music",
+   "field": "Chamber Music",
+   "unit": "Strings",
+   "from": "1972",
+   "to": "1999",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Felix Galimir",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1992",
+   "to": "2000",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Isidore Cohen",
+   "title": null,
+   "fieldEn": "chamber music",
+   "field": "Chamber Music",
+   "unit": "Strings",
+   "from": "1975",
+   "to": "1985",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "David Cerone",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1975",
+   "to": "1985",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Aaron Rosand",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1981",
+   "to": "2019",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Szymon Goldberg",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1981",
+   "to": "1993",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Rafael Druian",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1990",
+   "to": "2001",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Victor Danchenko",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1995",
+   "to": "2011",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Robert Mann",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "1997",
+   "to": "1999",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Joseph Silverstein",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "Violin",
+   "unit": "Strings",
+   "from": "2000",
+   "to": "2015",
+   "asOf": null,
+   "src": [
+    "lviolin"
+   ]
+  },
+  {
+   "name": "Louis Svecenski",
+   "title": null,
+   "fieldEn": "viola",
+   "field": "Viola",
+   "unit": "Strings",
+   "from": "1924",
+   "to": "1925",
+   "asOf": null,
+   "src": [
+    "lviola"
+   ]
+  },
+  {
+   "name": "Louis Bailly",
+   "title": null,
+   "fieldEn": "viola",
+   "field": "Viola",
+   "unit": "Strings",
+   "from": "1925",
+   "to": "1941",
+   "asOf": null,
+   "src": [
+    "lviola"
+   ]
+  },
+  {
+   "name": "Max Aronoff",
+   "title": null,
+   "fieldEn": "viola",
+   "field": "Viola",
+   "unit": "Strings",
+   "from": "1930",
+   "to": "1933",
+   "asOf": null,
+   "src": [
+    "lviola"
+   ]
+  },
+  {
+   "name": "Max Aronoff",
+   "title": null,
+   "fieldEn": "viola",
+   "field": "Viola",
+   "unit": "Strings",
+   "from": "1935",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "lviola"
+   ]
+  },
+  {
+   "name": "Max Aronoff",
+   "title": null,
+   "fieldEn": "viola",
+   "field": "Viola",
+   "unit": "Strings",
+   "from": "1956",
+   "to": "1981",
+   "asOf": null,
+   "src": [
+    "lviola"
+   ]
+  },
+  {
+   "name": "William Primrose",
+   "title": null,
+   "fieldEn": "viola",
+   "field": "Viola",
+   "unit": "Strings",
+   "from": "1942",
+   "to": "1951",
+   "asOf": null,
+   "src": [
+    "lviola"
+   ]
+  },
+  {
+   "name": "Karen Tuttle",
+   "title": null,
+   "fieldEn": "viola",
+   "field": "Viola",
+   "unit": "Strings",
+   "from": "1949",
+   "to": "1956",
+   "asOf": null,
+   "src": [
+    "lviola"
+   ]
+  },
+  {
+   "name": "Karen Tuttle",
+   "title": null,
+   "fieldEn": "viola",
+   "field": "Viola",
+   "unit": "Strings",
+   "from": "1986",
+   "to": "2005",
+   "asOf": null,
+   "src": [
+    "lviola"
+   ]
+  },
+  {
+   "name": "Joseph De Pasquale",
+   "title": null,
+   "fieldEn": "viola",
+   "field": "Viola",
+   "unit": "Strings",
+   "from": "1964",
+   "to": "2015",
+   "asOf": null,
+   "src": [
+    "lviola"
+   ]
+  },
+  {
+   "name": "Michael Tree",
+   "title": null,
+   "fieldEn": "viola",
+   "field": "Viola",
+   "unit": "Strings",
+   "from": "1968",
+   "to": "2017",
+   "asOf": null,
+   "src": [
+    "lviola"
+   ]
+  },
+  {
+   "name": "Misha Amory",
+   "title": null,
+   "fieldEn": "viola",
+   "field": "Viola",
+   "unit": "Strings",
+   "from": "2006",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "lviola"
+   ],
+   "note": "Listed as \"Present\" on the official Legacy timeline, but not in the faculty directory fetched in 2026-12; end year not found."
+  },
+  {
+   "name": "Hsin-Yun Huang",
+   "title": null,
+   "fieldEn": "viola",
+   "field": "Viola",
+   "unit": "Strings",
+   "from": "2011",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "lviola"
+   ],
+   "note": "Listed as \"Present\" on the official Legacy timeline, but not in the faculty directory fetched in 2026-12; end year not found."
+  },
+  {
+   "name": "Horace Britt",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Strings",
+   "from": "1924",
+   "to": "1925",
+   "asOf": null,
+   "src": [
+    "lcello"
+   ]
+  },
+  {
+   "name": "Michael Penha",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Strings",
+   "from": "1924",
+   "to": "1925",
+   "asOf": null,
+   "src": [
+    "lcello"
+   ],
+   "note": "English Wikipedia spells the name \"Michel Penha\"."
+  },
+  {
+   "name": "Felix Salmond",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Strings",
+   "from": "1925",
+   "to": "1943",
+   "asOf": null,
+   "src": [
+    "lcello"
+   ]
+  },
+  {
+   "name": "Stephen De'ak",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Strings",
+   "from": "1930",
+   "to": "1932",
+   "asOf": null,
+   "src": [
+    "lcello"
+   ]
+  },
+  {
+   "name": "Orlando Cole",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Strings",
+   "from": "1939",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "lcello"
+   ]
+  },
+  {
+   "name": "Orlando Cole",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Strings",
+   "from": "1953",
+   "to": "2005",
+   "asOf": null,
+   "src": [
+    "lcello"
+   ]
+  },
+  {
+   "name": "Emanuel Feuermann",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Strings",
+   "from": "1941",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "lcello"
+   ]
+  },
+  {
+   "name": "Gregor Piatigorsky",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Strings",
+   "from": "1942",
+   "to": "1951",
+   "asOf": null,
+   "src": [
+    "lcello"
+   ]
+  },
+  {
+   "name": "Leonard Rose",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Strings",
+   "from": "1951",
+   "to": "1963",
+   "asOf": null,
+   "src": [
+    "lcello"
+   ]
+  },
+  {
+   "name": "Erling Bengtsson",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Strings",
+   "from": "1951",
+   "to": "1953",
+   "asOf": null,
+   "src": [
+    "lcello"
+   ]
+  },
+  {
+   "name": "David Soyer",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Strings",
+   "from": "1968",
+   "to": "2010",
+   "asOf": null,
+   "src": [
+    "lcello"
+   ]
+  },
+  {
+   "name": "Mstislav Rostropovich",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Strings",
+   "from": "1990",
+   "to": "1995",
+   "asOf": null,
+   "src": [
+    "lcello"
+   ]
+  },
+  {
+   "name": "Lynn Harrell",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Strings",
+   "from": "2001",
+   "to": "2002",
+   "asOf": null,
+   "src": [
+    "lcello"
+   ]
+  },
+  {
+   "name": "Carter Brey",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Strings",
+   "from": "2009",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "lcello"
+   ],
+   "note": "Listed as \"Present\" on the official Legacy timeline, but not in the faculty directory fetched in 2026-12; end year not found."
+  },
+  {
+   "name": "Gary Hoffman",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Strings",
+   "from": "2021",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "lcello"
+   ],
+   "note": "Listed as \"Present\" on the official Legacy timeline, but not in the faculty directory fetched in 2026-12; end year not found."
+  },
+  {
+   "name": "Anton Torello",
+   "title": null,
+   "fieldEn": "double bass",
+   "field": "Double Bass",
+   "unit": "Strings",
+   "from": "1925",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "lbass"
+   ]
+  },
+  {
+   "name": "Anton Torello",
+   "title": null,
+   "fieldEn": "double bass",
+   "field": "Double Bass",
+   "unit": "Strings",
+   "from": "1948",
+   "to": "1949",
+   "asOf": null,
+   "src": [
+    "lbass"
+   ]
+  },
+  {
+   "name": "Carl Torello",
+   "title": null,
+   "fieldEn": "double bass",
+   "field": "Double Bass",
+   "unit": "Strings",
+   "from": "1943",
+   "to": "1948",
+   "asOf": null,
+   "src": [
+    "lbass"
+   ]
+  },
+  {
+   "name": "Roger Scott",
+   "title": null,
+   "fieldEn": "double bass",
+   "field": "Double Bass",
+   "unit": "Strings",
+   "from": "1949",
+   "to": "1997",
+   "asOf": null,
+   "src": [
+    "lbass"
+   ]
+  },
+  {
+   "name": "William Kincaid",
+   "title": null,
+   "fieldEn": "flute",
+   "field": "Flute (also chamber music)",
+   "unit": "Woodwinds",
+   "from": "1924",
+   "to": "1967",
+   "asOf": null,
+   "src": [
+    "lflute",
+    "nfirst"
+   ]
+  },
+  {
+   "name": "Alfred Mann",
+   "title": null,
+   "fieldEn": "recorder",
+   "field": "Recorder",
+   "unit": "Woodwinds",
+   "from": "1939",
+   "to": "1941",
+   "asOf": null,
+   "src": [
+    "lflute"
+   ]
+  },
+  {
+   "name": "John Krell",
+   "title": null,
+   "fieldEn": "flute",
+   "field": "Flute",
+   "unit": "Woodwinds",
+   "from": "1967",
+   "to": "1971",
+   "asOf": null,
+   "src": [
+    "lflute"
+   ]
+  },
+  {
+   "name": "John Krell",
+   "title": null,
+   "fieldEn": "flute",
+   "field": "Flute",
+   "unit": "Woodwinds",
+   "from": "1980",
+   "to": "1985",
+   "asOf": null,
+   "src": [
+    "lflute"
+   ]
+  },
+  {
+   "name": "Murray W. Panitz",
+   "title": null,
+   "fieldEn": "flute",
+   "field": "Flute",
+   "unit": "Woodwinds",
+   "from": "1969",
+   "to": "1980",
+   "asOf": null,
+   "src": [
+    "lflute"
+   ]
+  },
+  {
+   "name": "Julius Baker",
+   "title": null,
+   "fieldEn": "flute",
+   "field": "Flute",
+   "unit": "Woodwinds",
+   "from": "1980",
+   "to": "2003",
+   "asOf": null,
+   "src": [
+    "lflute"
+   ]
+  },
+  {
+   "name": "David Cramer",
+   "title": null,
+   "fieldEn": "flute",
+   "field": "Flute (chamber music only)",
+   "unit": "Woodwinds",
+   "from": "2016",
+   "to": "2018",
+   "asOf": null,
+   "src": [
+    "lflute"
+   ]
+  },
+  {
+   "name": "Marcel Tabuteau",
+   "title": null,
+   "fieldEn": "oboe",
+   "field": "Oboe (also chamber music)",
+   "unit": "Woodwinds",
+   "from": "1924",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "loboe"
+   ]
+  },
+  {
+   "name": "Marcel Tabuteau",
+   "title": null,
+   "fieldEn": "oboe",
+   "field": "Oboe (also chamber music)",
+   "unit": "Woodwinds",
+   "from": "1943",
+   "to": "1954",
+   "asOf": null,
+   "src": [
+    "loboe"
+   ]
+  },
+  {
+   "name": "John de Lancie",
+   "title": null,
+   "fieldEn": "oboe",
+   "field": "Oboe (also chamber music and orchestral repertoire)",
+   "unit": "Woodwinds",
+   "from": "1954",
+   "to": "1985",
+   "asOf": null,
+   "src": [
+    "loboe"
+   ],
+   "note": "Director of the institute 1977–1985."
+  },
+  {
+   "name": "Richard Woodhams",
+   "title": null,
+   "fieldEn": "oboe",
+   "field": "Oboe (also orchestral repertoire)",
+   "unit": "Woodwinds",
+   "from": "1985",
+   "to": "2022",
+   "asOf": null,
+   "src": [
+    "loboe"
+   ]
+  },
+  {
+   "name": "Daniel Bonade",
+   "title": null,
+   "fieldEn": "clarinet",
+   "field": "Clarinet",
+   "unit": "Woodwinds",
+   "from": "1924",
+   "to": "1928",
+   "asOf": null,
+   "src": [
+    "lclar"
+   ]
+  },
+  {
+   "name": "Daniel Bonade",
+   "title": null,
+   "fieldEn": "clarinet",
+   "field": "Clarinet",
+   "unit": "Woodwinds",
+   "from": "1931",
+   "to": "1933",
+   "asOf": null,
+   "src": [
+    "lclar"
+   ]
+  },
+  {
+   "name": "Daniel Bonade",
+   "title": null,
+   "fieldEn": "clarinet",
+   "field": "Clarinet",
+   "unit": "Woodwinds",
+   "from": "1940",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "lclar"
+   ]
+  },
+  {
+   "name": "Lucien Cailliet",
+   "title": null,
+   "fieldEn": "clarinet",
+   "field": "Clarinet",
+   "unit": "Woodwinds",
+   "from": "1928",
+   "to": "1930",
+   "asOf": null,
+   "src": [
+    "lclar"
+   ]
+  },
+  {
+   "name": "Louis de Santis",
+   "title": null,
+   "fieldEn": "clarinet",
+   "field": "Clarinet",
+   "unit": "Woodwinds",
+   "from": "1930",
+   "to": "1931",
+   "asOf": null,
+   "src": [
+    "lclar"
+   ]
+  },
+  {
+   "name": "Robert McGinnis",
+   "title": null,
+   "fieldEn": "clarinet",
+   "field": "Clarinet",
+   "unit": "Woodwinds",
+   "from": "1934",
+   "to": "1940",
+   "asOf": null,
+   "src": [
+    "lclar"
+   ]
+  },
+  {
+   "name": "Bernard Portnoy",
+   "title": null,
+   "fieldEn": "clarinet",
+   "field": "Clarinet",
+   "unit": "Woodwinds",
+   "from": "1943",
+   "to": "1947",
+   "asOf": null,
+   "src": [
+    "lclar"
+   ]
+  },
+  {
+   "name": "Ralph McLane",
+   "title": null,
+   "fieldEn": "clarinet",
+   "field": "Clarinet",
+   "unit": "Woodwinds",
+   "from": "1947",
+   "to": "1951",
+   "asOf": null,
+   "src": [
+    "lclar"
+   ]
+  },
+  {
+   "name": "Anthony Gigliotti",
+   "title": null,
+   "fieldEn": "clarinet",
+   "field": "Clarinet (also chamber music)",
+   "unit": "Woodwinds",
+   "from": "1951",
+   "to": "1980",
+   "asOf": null,
+   "src": [
+    "lclar"
+   ]
+  },
+  {
+   "name": "Anthony Gigliotti",
+   "title": null,
+   "fieldEn": "clarinet",
+   "field": "Clarinet (also chamber music)",
+   "unit": "Woodwinds",
+   "from": "1985",
+   "to": "2002",
+   "asOf": null,
+   "src": [
+    "lclar"
+   ]
+  },
+  {
+   "name": "Donald Montanaro",
+   "title": null,
+   "fieldEn": "clarinet",
+   "field": "Clarinet (also chamber music)",
+   "unit": "Woodwinds",
+   "from": "1980",
+   "to": "2014",
+   "asOf": null,
+   "src": [
+    "lclar"
+   ]
+  },
+  {
+   "name": "Ricardo Morales",
+   "title": null,
+   "fieldEn": "clarinet",
+   "field": "Clarinet (also chamber music)",
+   "unit": "Woodwinds",
+   "from": "2008",
+   "to": "2015",
+   "asOf": null,
+   "src": [
+    "lclar"
+   ]
+  },
+  {
+   "name": "Michael Rusinek",
+   "title": null,
+   "fieldEn": "clarinet",
+   "field": "Clarinet (also chamber music)",
+   "unit": "Woodwinds",
+   "from": "2012",
+   "to": "2015",
+   "asOf": null,
+   "src": [
+    "lclar"
+   ]
+  },
+  {
+   "name": "Walter Guetter",
+   "title": null,
+   "fieldEn": "bassoon",
+   "field": "Bassoon",
+   "unit": "Woodwinds",
+   "from": "1925",
+   "to": "1932",
+   "asOf": null,
+   "src": [
+    "lbsn"
+   ]
+  },
+  {
+   "name": "Ferdinand del Negro",
+   "title": null,
+   "fieldEn": "bassoon",
+   "field": "Bassoon",
+   "unit": "Woodwinds",
+   "from": "1928",
+   "to": "1939",
+   "asOf": null,
+   "src": [
+    "lbsn"
+   ]
+  },
+  {
+   "name": "Ferdinand del Negro",
+   "title": null,
+   "fieldEn": "bassoon",
+   "field": "Bassoon",
+   "unit": "Woodwinds",
+   "from": "1944",
+   "to": "1946",
+   "asOf": null,
+   "src": [
+    "lbsn"
+   ]
+  },
+  {
+   "name": "Simon Kovar",
+   "title": null,
+   "fieldEn": "bassoon",
+   "field": "Bassoon",
+   "unit": "Woodwinds",
+   "from": "1939",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "lbsn"
+   ]
+  },
+  {
+   "name": "Sol Schoenbach",
+   "title": null,
+   "fieldEn": "bassoon",
+   "field": "Bassoon (also chamber music)",
+   "unit": "Woodwinds",
+   "from": "1943",
+   "to": "1944",
+   "asOf": null,
+   "src": [
+    "lbsn"
+   ]
+  },
+  {
+   "name": "Sol Schoenbach",
+   "title": null,
+   "fieldEn": "bassoon",
+   "field": "Bassoon (also chamber music)",
+   "unit": "Woodwinds",
+   "from": "1946",
+   "to": "1977",
+   "asOf": null,
+   "src": [
+    "lbsn"
+   ]
+  },
+  {
+   "name": "Sol Schoenbach",
+   "title": null,
+   "fieldEn": "bassoon",
+   "field": "Bassoon (also chamber music)",
+   "unit": "Woodwinds",
+   "from": "1980",
+   "to": "1985",
+   "asOf": null,
+   "src": [
+    "lbsn"
+   ]
+  },
+  {
+   "name": "Bernard Garfield",
+   "title": null,
+   "fieldEn": "bassoon",
+   "field": "Bassoon",
+   "unit": "Woodwinds",
+   "from": "1975",
+   "to": "1980",
+   "asOf": null,
+   "src": [
+    "lbsn"
+   ]
+  },
+  {
+   "name": "Bernard Garfield",
+   "title": null,
+   "fieldEn": "bassoon",
+   "field": "Bassoon",
+   "unit": "Woodwinds",
+   "from": "1985",
+   "to": "2009",
+   "asOf": null,
+   "src": [
+    "lbsn"
+   ]
+  },
+  {
+   "name": "Adrian Morejon",
+   "title": null,
+   "fieldEn": "bassoon",
+   "field": "Bassoon (chamber music only)",
+   "unit": "Woodwinds",
+   "from": "2017",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "lbsn"
+   ],
+   "note": "Listed as \"Present\" on the official Legacy timeline, but not in the faculty directory fetched in 2026-12; end year not found."
+  },
+  {
+   "name": "Anton Horner",
+   "title": null,
+   "fieldEn": "horn",
+   "field": "Horn",
+   "unit": "Brass",
+   "from": "1924",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "lhorn",
+    "nfirst"
+   ]
+  },
+  {
+   "name": "James Chambers",
+   "title": null,
+   "fieldEn": "horn",
+   "field": "Horn",
+   "unit": "Brass",
+   "from": "1942",
+   "to": "1946",
+   "asOf": null,
+   "src": [
+    "lhorn"
+   ]
+  },
+  {
+   "name": "Mason Jones",
+   "title": null,
+   "fieldEn": "horn",
+   "field": "Horn (also chamber music and orchestral repertoire)",
+   "unit": "Brass",
+   "from": "1946",
+   "to": "1995",
+   "asOf": null,
+   "src": [
+    "lhorn"
+   ]
+  },
+  {
+   "name": "Myron Bloom",
+   "title": null,
+   "fieldEn": "horn",
+   "field": "Horn",
+   "unit": "Brass",
+   "from": "1982",
+   "to": "1999",
+   "asOf": null,
+   "src": [
+    "lhorn"
+   ]
+  },
+  {
+   "name": "Jerome Ashby",
+   "title": null,
+   "fieldEn": "horn",
+   "field": "Horn",
+   "unit": "Brass",
+   "from": "2000",
+   "to": "2007",
+   "asOf": null,
+   "src": [
+    "lhorn"
+   ]
+  },
+  {
+   "name": "Saul Caston",
+   "title": null,
+   "fieldEn": "trumpet",
+   "field": "Trumpet",
+   "unit": "Brass",
+   "from": "1924",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "ltrp"
+   ]
+  },
+  {
+   "name": "Samuel Krauss",
+   "title": null,
+   "fieldEn": "trumpet",
+   "field": "Trumpet",
+   "unit": "Brass",
+   "from": "1947",
+   "to": "1968",
+   "asOf": null,
+   "src": [
+    "ltrp"
+   ]
+  },
+  {
+   "name": "Gilbert Johnson",
+   "title": null,
+   "fieldEn": "trumpet",
+   "field": "Trumpet (also chamber music)",
+   "unit": "Brass",
+   "from": "1969",
+   "to": "1975",
+   "asOf": null,
+   "src": [
+    "ltrp"
+   ]
+  },
+  {
+   "name": "Frank Kaderabek",
+   "title": null,
+   "fieldEn": "trumpet",
+   "field": "Trumpet (also chamber music)",
+   "unit": "Brass",
+   "from": "1975",
+   "to": "2007",
+   "asOf": null,
+   "src": [
+    "ltrp"
+   ]
+  },
+  {
+   "name": "David Bilger",
+   "title": null,
+   "fieldEn": "trumpet",
+   "field": "Trumpet (also chamber music and orchestral repertoire)",
+   "unit": "Brass",
+   "from": "1997",
+   "to": "2024",
+   "asOf": null,
+   "src": [
+    "ltrp"
+   ]
+  },
+  {
+   "name": "Jeffrey Curnow",
+   "title": null,
+   "fieldEn": "trumpet",
+   "field": "Trumpet (chamber music only)",
+   "unit": "Brass",
+   "from": "2003",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "ltrp"
+   ],
+   "note": "Listed as \"Present\" on the official Legacy timeline, but not in the faculty directory fetched in 2026-12; end year not found."
+  },
+  {
+   "name": "Gardell Simons",
+   "title": null,
+   "fieldEn": "trombone",
+   "field": "Trombone",
+   "unit": "Brass",
+   "from": "1924",
+   "to": "1930",
+   "asOf": null,
+   "src": [
+    "ltbn"
+   ]
+  },
+  {
+   "name": "Paul Lotz",
+   "title": null,
+   "fieldEn": "trombone",
+   "field": "Trombone",
+   "unit": "Brass",
+   "from": "1925",
+   "to": "1926",
+   "asOf": null,
+   "src": [
+    "ltbn"
+   ]
+  },
+  {
+   "name": "Charles Gerhard",
+   "title": null,
+   "fieldEn": "trombone",
+   "field": "Trombone",
+   "unit": "Brass",
+   "from": "1931",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "ltbn"
+   ]
+  },
+  {
+   "name": "Charles Gusikoff",
+   "title": null,
+   "fieldEn": "trombone",
+   "field": "Trombone, Tuba (also chamber music)",
+   "unit": "Brass",
+   "from": "1947",
+   "to": "1966",
+   "asOf": null,
+   "src": [
+    "ltbn"
+   ]
+  },
+  {
+   "name": "Henry Charles Smith III",
+   "title": null,
+   "fieldEn": "trombone",
+   "field": "Trombone, Tuba (also chamber music)",
+   "unit": "Brass",
+   "from": "1966",
+   "to": "1967",
+   "asOf": null,
+   "src": [
+    "ltbn"
+   ]
+  },
+  {
+   "name": "M. Dee Stewart",
+   "title": null,
+   "fieldEn": "trombone",
+   "field": "Trombone",
+   "unit": "Brass",
+   "from": "1967",
+   "to": "1980",
+   "asOf": null,
+   "src": [
+    "ltbn"
+   ]
+  },
+  {
+   "name": "Glenn Dodson",
+   "title": null,
+   "fieldEn": "trombone",
+   "field": "Trombone (also chamber music)",
+   "unit": "Brass",
+   "from": "1969",
+   "to": "1988",
+   "asOf": null,
+   "src": [
+    "ltbn"
+   ]
+  },
+  {
+   "name": "Charles Vernon",
+   "title": null,
+   "fieldEn": "trombone",
+   "field": "Trombone, Bass Trombone",
+   "unit": "Brass",
+   "from": "1983",
+   "to": "1987",
+   "asOf": null,
+   "src": [
+    "ltbn"
+   ]
+  },
+  {
+   "name": "Philip Donatelli",
+   "title": null,
+   "fieldEn": "tuba",
+   "field": "Tuba",
+   "unit": "Brass",
+   "from": "1925",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "ltbn"
+   ]
+  },
+  {
+   "name": "Abe Torchinsky",
+   "title": null,
+   "fieldEn": "tuba",
+   "field": "Tuba",
+   "unit": "Brass",
+   "from": "1967",
+   "to": "1972",
+   "asOf": null,
+   "src": [
+    "ltbn"
+   ]
+  },
+  {
+   "name": "Carol Jantsch",
+   "title": null,
+   "fieldEn": "tuba",
+   "field": "Tuba",
+   "unit": "Brass",
+   "from": "2008",
+   "to": "2014",
+   "asOf": null,
+   "src": [
+    "ltbn"
+   ]
+  },
+  {
+   "name": "Oscar Schwar",
+   "title": null,
+   "fieldEn": "timpani, percussion",
+   "field": "Timpani and Percussion",
+   "unit": "Timpani and Percussion",
+   "from": "1925",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "lperc",
+    "nfirst"
+   ]
+  },
+  {
+   "name": "Leonard Schulman",
+   "title": null,
+   "fieldEn": "timpani, percussion",
+   "field": "Timpani and Percussion",
+   "unit": "Timpani and Percussion",
+   "from": "1947",
+   "to": "1950",
+   "asOf": null,
+   "src": [
+    "lperc"
+   ]
+  },
+  {
+   "name": "David Grupp",
+   "title": null,
+   "fieldEn": "timpani, percussion",
+   "field": "Timpani and Percussion",
+   "unit": "Timpani and Percussion",
+   "from": "1950",
+   "to": "1953",
+   "asOf": null,
+   "src": [
+    "lperc"
+   ]
+  },
+  {
+   "name": "Fred Hinger",
+   "title": null,
+   "fieldEn": "timpani, percussion",
+   "field": "Timpani and Percussion",
+   "unit": "Timpani and Percussion",
+   "from": "1953",
+   "to": "1968",
+   "asOf": null,
+   "src": [
+    "lperc"
+   ]
+  },
+  {
+   "name": "Gerald Carlyss",
+   "title": null,
+   "fieldEn": "timpani, percussion",
+   "field": "Timpani and Percussion",
+   "unit": "Timpani and Percussion",
+   "from": "1968",
+   "to": "1987",
+   "asOf": null,
+   "src": [
+    "lperc"
+   ]
+  },
+  {
+   "name": "Michael Bookspan",
+   "title": null,
+   "fieldEn": "timpani, percussion",
+   "field": "Timpani and Percussion (also orchestral repertoire)",
+   "unit": "Timpani and Percussion",
+   "from": "1980",
+   "to": "2002",
+   "asOf": null,
+   "src": [
+    "lperc"
+   ]
+  },
+  {
+   "name": "Scott Robinson",
+   "title": null,
+   "fieldEn": "percussion",
+   "field": "Drum Set",
+   "unit": "Timpani and Percussion",
+   "from": "2001",
+   "to": "2019",
+   "asOf": null,
+   "src": [
+    "lperc"
+   ]
+  },
+  {
+   "name": "Christopher Deviney",
+   "title": null,
+   "fieldEn": "percussion",
+   "field": "Orchestral Percussion",
+   "unit": "Timpani and Percussion",
+   "from": "2008",
+   "to": "2009",
+   "asOf": null,
+   "src": [
+    "lperc"
+   ]
+  },
+  {
+   "name": "Robert van Sice",
+   "title": null,
+   "fieldEn": "percussion",
+   "field": "Marimba, Contemporary Percussion (also chamber music)",
+   "unit": "Timpani and Percussion",
+   "from": "2008",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "lperc"
+   ],
+   "note": "Listed as \"Present\" on the official Legacy timeline, but not in the faculty directory fetched in 2026-12; end year not found."
+  },
+  {
+   "name": "Alan Abel",
+   "title": null,
+   "fieldEn": "percussion",
+   "field": "Orchestral Percussion",
+   "unit": "Timpani and Percussion",
+   "from": "2009",
+   "to": "2013",
+   "asOf": null,
+   "src": [
+    "lperc"
+   ]
+  },
+  {
+   "name": "Carlos Salzedo",
+   "title": null,
+   "fieldEn": "harp",
+   "field": "Harp",
+   "unit": "Harp",
+   "from": "1924",
+   "to": "1961",
+   "asOf": null,
+   "src": [
+    "lharp"
+   ]
+  },
+  {
+   "name": "Marilyn Costello",
+   "title": null,
+   "fieldEn": "harp",
+   "field": "Harp",
+   "unit": "Harp",
+   "from": "1961",
+   "to": "1998",
+   "asOf": null,
+   "src": [
+    "lharp"
+   ]
+  },
+  {
+   "name": "Judy Loman",
+   "title": null,
+   "fieldEn": "harp",
+   "field": "Harp",
+   "unit": "Harp",
+   "from": "1998",
+   "to": "2014",
+   "asOf": null,
+   "src": [
+    "lharp"
+   ]
+  },
+  {
+   "name": "Lynnwood Farnam",
+   "title": "Head of the organ department",
+   "fieldEn": "organ",
+   "field": "Organ",
+   "unit": "Organ",
+   "from": "1927",
+   "to": "1930",
+   "asOf": null,
+   "src": [
+    "lorgan"
+   ],
+   "note": "The timeline on the page prints \"Lynwood Farnam\"; the narrative on the same page has \"Lynnwood Farnam\"."
+  },
+  {
+   "name": "Fernando Germani",
+   "title": "Head of the organ department",
+   "fieldEn": "organ",
+   "field": "Organ",
+   "unit": "Organ",
+   "from": "1931",
+   "to": "1933",
+   "asOf": null,
+   "src": [
+    "lorgan"
+   ]
+  },
+  {
+   "name": "Alexander McCurdy",
+   "title": "Head of the organ department",
+   "fieldEn": "organ",
+   "field": "Organ",
+   "unit": "Organ",
+   "from": "1935",
+   "to": "1972",
+   "asOf": null,
+   "src": [
+    "lorgan"
+   ]
+  },
+  {
+   "name": "John Weaver",
+   "title": "Chair of the organ department",
+   "fieldEn": "organ",
+   "field": "Organ",
+   "unit": "Organ",
+   "from": "1971",
+   "to": "2003",
+   "asOf": null,
+   "src": [
+    "lorgan"
+   ]
+  },
+  {
+   "name": "Matthew Glandorf",
+   "title": null,
+   "fieldEn": "organ",
+   "field": "Organ (improvisation and career studies)",
+   "unit": "Organ",
+   "from": "1995",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "lorgan"
+   ],
+   "note": "Listed as \"Present\" on the official Legacy timeline, but not in the faculty directory fetched in 2026-12; end year not found."
+  },
+  {
+   "name": "Wanda Landowska",
+   "title": null,
+   "fieldEn": "harpsichord",
+   "field": "Harpsichord",
+   "unit": "Organ",
+   "from": "1925",
+   "to": "1928",
+   "asOf": null,
+   "src": [
+    "lhpsd",
+    "whof"
+   ]
+  },
+  {
+   "name": "Lionel Party",
+   "title": null,
+   "fieldEn": "harpsichord",
+   "field": "Harpsichord",
+   "unit": "Organ",
+   "from": "1989",
+   "to": "2011",
+   "asOf": null,
+   "src": [
+    "lhpsd"
+   ]
+  },
+  {
+   "name": "Leopold Stokowski",
+   "title": null,
+   "fieldEn": "conducting",
+   "field": "Conducting",
+   "unit": "Conducting",
+   "from": "1924",
+   "to": "1927",
+   "asOf": null,
+   "src": [
+    "lcond",
+    "wen"
+   ]
+  },
+  {
+   "name": "Thaddeus Rich",
+   "title": null,
+   "fieldEn": "conducting",
+   "field": "Conducting",
+   "unit": "Conducting",
+   "from": "1925",
+   "to": "1926",
+   "asOf": null,
+   "src": [
+    "lcond"
+   ]
+  },
+  {
+   "name": "Artur Rodziński",
+   "title": null,
+   "fieldEn": "conducting",
+   "field": "Conducting",
+   "unit": "Conducting",
+   "from": "1926",
+   "to": "1929",
+   "asOf": null,
+   "src": [
+    "lcond"
+   ]
+  },
+  {
+   "name": "Emil Młynarski",
+   "title": null,
+   "fieldEn": "conducting",
+   "field": "Conducting",
+   "unit": "Conducting",
+   "from": "1929",
+   "to": "1931",
+   "asOf": null,
+   "src": [
+    "lcond"
+   ]
+  },
+  {
+   "name": "Alexander Hilsberg",
+   "title": null,
+   "fieldEn": "conducting",
+   "field": "Conducting",
+   "unit": "Conducting",
+   "from": "1930",
+   "to": "1953",
+   "asOf": null,
+   "src": [
+    "lcond"
+   ]
+  },
+  {
+   "name": "Fritz Reiner",
+   "title": "Conductor of the Curtis Orchestra",
+   "fieldEn": "conducting",
+   "field": "Conducting",
+   "unit": "Conducting",
+   "from": "1931",
+   "to": "1941",
+   "asOf": null,
+   "src": [
+    "lcond",
+    "wen"
+   ]
+  },
+  {
+   "name": "William R. Smith",
+   "title": null,
+   "fieldEn": "conducting",
+   "field": "Conducting",
+   "unit": "Conducting",
+   "from": "1953",
+   "to": "1993",
+   "asOf": null,
+   "src": [
+    "lcond",
+    "hist"
+   ],
+   "note": "Official timeline: \"1953 William Smith ... becomes head of Curtis’ orchestra\"."
+  },
+  {
+   "name": "Max Rudolf",
+   "title": null,
+   "fieldEn": "conducting",
+   "field": "Conducting",
+   "unit": "Conducting",
+   "from": "1970",
+   "to": "1973",
+   "asOf": null,
+   "src": [
+    "lcond"
+   ]
+  },
+  {
+   "name": "Max Rudolf",
+   "title": null,
+   "fieldEn": "conducting",
+   "field": "Conducting",
+   "unit": "Conducting",
+   "from": "1983",
+   "to": "1986",
+   "asOf": null,
+   "src": [
+    "lcond"
+   ]
+  },
+  {
+   "name": "Barbara Yahr",
+   "title": null,
+   "fieldEn": "conducting",
+   "field": "Conducting",
+   "unit": "Conducting",
+   "from": "1985",
+   "to": "1990",
+   "asOf": null,
+   "src": [
+    "lcond"
+   ]
+  },
+  {
+   "name": "Otto-Werner Mueller",
+   "title": "Director of the orchestra and head of conducting studies",
+   "fieldEn": "conducting",
+   "field": "Conducting",
+   "unit": "Conducting",
+   "from": "1986",
+   "to": "2013",
+   "asOf": null,
+   "src": [
+    "lcond"
+   ]
+  },
+  {
+   "name": "David Hayes",
+   "title": null,
+   "fieldEn": "conducting",
+   "field": "Conducting",
+   "unit": "Conducting",
+   "from": "1990",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "lcond"
+   ],
+   "note": "Listed as \"Present\" on the official Legacy timeline, but not in the faculty directory fetched in 2026-12; end year not found."
+  },
+  {
+   "name": "Rosario Scalero",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "Composition",
+   "unit": "Composition",
+   "from": "1924",
+   "to": "1933",
+   "asOf": null,
+   "src": [
+    "lcomp"
+   ]
+  },
+  {
+   "name": "Rosario Scalero",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "Composition",
+   "unit": "Composition",
+   "from": "1935",
+   "to": "1946",
+   "asOf": null,
+   "src": [
+    "lcomp"
+   ]
+  },
+  {
+   "name": "Deems Taylor",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "Composition",
+   "unit": "Composition",
+   "from": "1925",
+   "to": "1926",
+   "asOf": null,
+   "src": [
+    "lcomp"
+   ]
+  },
+  {
+   "name": "Randall Thompson",
+   "title": "Director",
+   "fieldEn": "composition",
+   "field": "Composition; orchestration",
+   "unit": "Composition",
+   "from": "1939",
+   "to": "1941",
+   "asOf": null,
+   "src": [
+    "lcomp",
+    "nthom",
+    "wtho"
+   ],
+   "note": "Director of the institute 1939–1941 and orchestration instructor (official news article)."
+  },
+  {
+   "name": "Constant Vauclain",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "Composition",
+   "unit": "Composition",
+   "from": "1939",
+   "to": "1963",
+   "asOf": null,
+   "src": [
+    "lcomp"
+   ]
+  },
+  {
+   "name": "Gian Carlo Menotti",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "Composition",
+   "unit": "Composition",
+   "from": "1941",
+   "to": "1955",
+   "asOf": null,
+   "src": [
+    "lcomp"
+   ]
+  },
+  {
+   "name": "Gian Carlo Menotti",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "Composition",
+   "unit": "Composition",
+   "from": "1965",
+   "to": "1971",
+   "asOf": null,
+   "src": [
+    "lcomp"
+   ]
+  },
+  {
+   "name": "Bohuslav Martinů",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "Composition",
+   "unit": "Composition",
+   "from": "1955",
+   "to": "1956",
+   "asOf": null,
+   "src": [
+    "lcomp"
+   ]
+  },
+  {
+   "name": "Vittorio Gianniini",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "Composition",
+   "unit": "Composition",
+   "from": "1956",
+   "to": "1964",
+   "asOf": null,
+   "src": [
+    "lcomp"
+   ],
+   "note": "Spelling as printed on the official timeline."
+  },
+  {
+   "name": "Samuel Barber",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "Composition",
+   "unit": "Composition",
+   "from": "1965",
+   "to": "1971",
+   "asOf": null,
+   "src": [
+    "lcomp"
+   ]
+  },
+  {
+   "name": "Myron Fink",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "Composition",
+   "unit": "Composition",
+   "from": "1970",
+   "to": "1976",
+   "asOf": null,
+   "src": [
+    "lcomp"
+   ]
+  },
+  {
+   "name": "David Loeb",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "Composition",
+   "unit": "Composition",
+   "from": "1973",
+   "to": "2000",
+   "asOf": null,
+   "src": [
+    "lcomp"
+   ]
+  },
+  {
+   "name": "Ned Rorem",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "Composition",
+   "unit": "Composition",
+   "from": "1980",
+   "to": "2001",
+   "asOf": null,
+   "src": [
+    "lcomp"
+   ]
+  },
+  {
+   "name": "Jennifer Higdon",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "Composition",
+   "unit": "Composition",
+   "from": "1994",
+   "to": "2021",
+   "asOf": null,
+   "src": [
+    "lcomp"
+   ]
+  },
+  {
+   "name": "Richard Danielpour",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "Composition",
+   "unit": "Composition",
+   "from": "1997",
+   "to": "2025",
+   "asOf": null,
+   "src": [
+    "lcomp"
+   ]
+  },
+  {
+   "name": "David Serkin Ludwig",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "Composition",
+   "unit": "Composition",
+   "from": "2002",
+   "to": "2021",
+   "asOf": null,
+   "src": [
+    "lcomp"
+   ]
+  },
+  {
+   "name": "Marcella Sembrich",
+   "title": null,
+   "fieldEn": "voice",
+   "field": "Singer (original faculty)",
+   "unit": "Vocal Studies",
+   "from": "1924",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "wen",
+    "hist"
+   ]
+  },
+  {
+   "name": "Andreas Dippel",
+   "title": null,
+   "fieldEn": "voice",
+   "field": "Singer (original faculty)",
+   "unit": "Vocal Studies",
+   "from": "1924",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "wen"
+   ]
+  },
+  {
+   "name": "Eugene Ormandy",
+   "title": null,
+   "fieldEn": "conducting",
+   "field": "Orchestra",
+   "unit": "Conducting",
+   "from": "1968",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "lcond",
+    "hist"
+   ],
+   "note": "Appointed in 1968 (Legacy of Conducting); not on the conducting faculty timeline."
+  }
+ ],
+ "alumni": [
+  {
+   "name": "Yuja Wang",
+   "fieldEn": "piano",
+   "from": null,
+   "to": "2008",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2008 (official alumni page)"
+  },
+  {
+   "name": "Lang Lang",
+   "fieldEn": "piano",
+   "from": null,
+   "to": "2002",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2002 (official alumni page)"
+  },
+  {
+   "name": "Yefim Bronfman",
+   "fieldEn": "piano",
+   "from": null,
+   "to": "1977",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1977 (official alumni page)"
+  },
+  {
+   "name": "Leonard Bernstein",
+   "fieldEn": "conducting",
+   "from": null,
+   "to": "1941",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1941 (official alumni page)"
+  },
+  {
+   "name": "Paavo Järvi",
+   "fieldEn": "conducting",
+   "from": null,
+   "to": "1988",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1988 (official alumni page)"
+  },
+  {
+   "name": "Alan Gilbert",
+   "fieldEn": "conducting",
+   "from": null,
+   "to": "1992",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1992 (official alumni page)"
+  },
+  {
+   "name": "Hilary Hahn",
+   "fieldEn": "violin",
+   "from": null,
+   "to": "1999",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1999 (official alumni page)"
+  },
+  {
+   "name": "Ray Chen",
+   "fieldEn": "violin",
+   "from": null,
+   "to": "2010",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2010 (official alumni page)"
+  },
+  {
+   "name": "Jennifer Koh",
+   "fieldEn": "violin",
+   "from": null,
+   "to": "2002",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2002 (official alumni page)"
+  },
+  {
+   "name": "Samuel Barber",
+   "fieldEn": "composition",
+   "from": null,
+   "to": "1934",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1934 (official alumni page)"
+  },
+  {
+   "name": "Jennifer Higdon",
+   "fieldEn": "composition",
+   "from": null,
+   "to": "1988",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1988 (official alumni page)"
+  },
+  {
+   "name": "George Walker",
+   "fieldEn": "composition",
+   "from": null,
+   "to": "1945",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1945 (official alumni page)"
+  },
+  {
+   "name": "Roberto Díaz",
+   "fieldEn": "viola",
+   "from": null,
+   "to": "1984",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1984 (official alumni page)"
+  },
+  {
+   "name": "Nicholas Canellakis",
+   "fieldEn": "cello",
+   "from": null,
+   "to": "2006",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2006 (official alumni page)"
+  },
+  {
+   "name": "Anthony McGill",
+   "fieldEn": "clarinet",
+   "from": null,
+   "to": "2000",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2000 (official alumni page)"
+  },
+  {
+   "name": "Demarre McGill",
+   "fieldEn": "flute",
+   "from": null,
+   "to": "1996",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1996 (official alumni page)"
+  },
+  {
+   "name": "Mary Elizabeth Bowden",
+   "fieldEn": "trumpet",
+   "from": null,
+   "to": "2004",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2004 (official alumni page)"
+  },
+  {
+   "name": "Mason Jones",
+   "fieldEn": "horn",
+   "from": null,
+   "to": "1938",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1938 (official alumni page)"
+  },
+  {
+   "name": "Eric Owens",
+   "fieldEn": "voice",
+   "from": null,
+   "to": "1995",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1995 (official alumni page)"
+  },
+  {
+   "name": "Juan Diego Flórez",
+   "fieldEn": "voice",
+   "from": null,
+   "to": "1996",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1996 (official alumni page)"
+  },
+  {
+   "name": "Anna Moffo",
+   "fieldEn": "voice",
+   "from": null,
+   "to": "1954",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1954 (official alumni page)"
+  },
+  {
+   "name": "Paul Kowert",
+   "fieldEn": "double bass",
+   "from": null,
+   "to": "2009",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2009 (official alumni page)"
+  },
+  {
+   "name": "Amanda Majeski",
+   "fieldEn": "opera",
+   "from": null,
+   "to": "2009",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2009 (official alumni page)"
+  },
+  {
+   "name": "Lambert Orkis",
+   "fieldEn": "piano",
+   "from": null,
+   "to": "1965",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1965 (official alumni page)"
+  },
+  {
+   "name": "Karina Canellakis",
+   "fieldEn": "violin",
+   "from": null,
+   "to": "2004",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2004 (official alumni page)"
+  },
+  {
+   "name": "J'Nai Bridges",
+   "fieldEn": "opera",
+   "from": null,
+   "to": "2012",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2012 (official alumni page)"
+  },
+  {
+   "name": "Teddy Abrams",
+   "fieldEn": "conducting",
+   "from": null,
+   "to": "2008",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2008 (official alumni page)"
+  },
+  {
+   "name": "Steve Hackman",
+   "fieldEn": "conducting",
+   "from": null,
+   "to": "2004",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2004 (official alumni page)"
+  },
+  {
+   "name": "Miguel Harth-Bedoya",
+   "fieldEn": "conducting",
+   "from": null,
+   "to": "1991",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1991 (official alumni page)"
+  },
+  {
+   "name": "Jonathan Biss",
+   "fieldEn": "piano",
+   "from": null,
+   "to": "2001",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2001 (official alumni page)"
+  },
+  {
+   "name": "Eric Lu",
+   "fieldEn": "piano",
+   "from": null,
+   "to": "2020",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2020 (official alumni page)"
+  },
+  {
+   "name": "Jasmine Choi",
+   "fieldEn": "flute",
+   "from": null,
+   "to": "2004",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2004 (official alumni page)"
+  },
+  {
+   "name": "Ned Rorem",
+   "fieldEn": "composition",
+   "from": null,
+   "to": "1944",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1944 (official alumni page)"
+  },
+  {
+   "name": "Gian Carlo Menotti",
+   "fieldEn": "composition",
+   "from": null,
+   "to": "1933",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1933 (official alumni page)"
+  },
+  {
+   "name": "Julius Eastman",
+   "fieldEn": "composition",
+   "from": null,
+   "to": "1963",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1963 (official alumni page)"
+  },
+  {
+   "name": "Paul Jacobs",
+   "fieldEn": "organ",
+   "from": null,
+   "to": "2000",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2000 (official alumni page)"
+  },
+  {
+   "name": "Alan Morrison",
+   "fieldEn": "organ",
+   "from": null,
+   "to": "1991",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 1991 (official alumni page)"
+  },
+  {
+   "name": "Nick Kendall",
+   "fieldEn": "violin",
+   "from": null,
+   "to": "2001",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2001 (official alumni page)"
+  },
+  {
+   "name": "Jiji Kim",
+   "fieldEn": "guitar",
+   "from": null,
+   "to": "2015",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2015 (official alumni page)"
+  },
+  {
+   "name": "Yumi Kendall",
+   "fieldEn": "cello",
+   "from": null,
+   "to": "2004",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2004 (official alumni page)"
+  },
+  {
+   "name": "Joseph Conyers",
+   "fieldEn": "double bass",
+   "from": null,
+   "to": "2004",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2004 (official alumni page)"
+  },
+  {
+   "name": "Ranaan Meyer",
+   "fieldEn": "double bass",
+   "from": null,
+   "to": "2003",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2003 (official alumni page)"
+  },
+  {
+   "name": "James Vaughen",
+   "fieldEn": "trumpet",
+   "from": null,
+   "to": "2024",
+   "src": [
+    "alum"
+   ],
+   "note": "Class of 2024 (official alumni page)"
+  },
+  {
+   "name": "Nathan Laube",
+   "fieldEn": "organ",
+   "from": null,
+   "to": "2009",
+   "src": [
+    "lorgan",
+    "alum"
+   ],
+   "note": "Class of 2009; the official alumni page prints \"Nathan Laub\", the official Legacy of Organ page \"Nathan Laube\"."
+  }
+ ],
+ "programs": [
+  {
+   "name": "Diploma",
+   "level": "diploma",
+   "credits": 70,
+   "years": null,
+   "fieldEn": "bass, bass trombone, bassoon, cello, clarinet, composition, flute, guitar, harp, horn, oboe, organ, percussion, piano, trombone, trumpet, tuba, viola, violin, voice",
+   "asOf": "2026-12",
+   "src": [
+    "deg"
+   ],
+   "quote": "The Diploma is given upon completion of a minimum of 70 semester hours. A minimum two-year residency is required.",
+   "note": "Credits are semester hours. \"The Diploma program for post-secondary-school students lasts two to four years.\" Students aged 17 or younger without a high school diploma are Diploma candidates."
+  },
+  {
+   "name": "Bachelor of Music",
+   "level": "bachelor",
+   "credits": 133,
+   "years": null,
+   "fieldEn": "bass, bass trombone, bassoon, cello, clarinet, composition, flute, guitar, harp, horn, oboe, organ, percussion, piano, trombone, trumpet, tuba, viola, violin, voice",
+   "asOf": "2026-12",
+   "src": [
+    "deg"
+   ],
+   "quote": "The Bachelor of Music degree is given upon completion of a minimum of 133 semester hours.",
+   "note": "Credits are semester hours; minimum three-year residency; \"The Bachelor of Music program requires three to five years.\""
+  },
+  {
+   "name": "Post-Baccalaureate Diploma",
+   "level": "postgraduate",
+   "credits": 36,
+   "years": 2,
+   "fieldEn": "bass, bassoon, bass trombone, cello, clarinet, composition, guitar, harp, horn, oboe, opera, organ, percussion, piano, trombone, trumpet, tuba, viola, violin, conducting, string quartet",
+   "asOf": "2026-12",
+   "src": [
+    "deg"
+   ],
+   "quote": "The post-baccalaureate diploma requires a minimum of 36 semester hours. The program takes two years to complete.",
+   "note": "Credits are semester hours; an undergraduate degree or equivalent is required for admission."
+  },
+  {
+   "name": "Master of Music",
+   "level": "master",
+   "credits": 40,
+   "years": 2,
+   "fieldEn": "bass, bassoon, bass trombone, cello, clarinet, composition, guitar, harp, horn, oboe, opera, organ, percussion, piano, trombone, trumpet, tuba, viola, violin",
+   "asOf": "2026-12",
+   "src": [
+    "deg"
+   ],
+   "quote": "The Master of Music degree requires a minimum of 40 semester hours. The program takes two years to complete.",
+   "note": "Credits are semester hours; an undergraduate degree or equivalent is required for admission."
+  },
+  {
+   "name": "Professional Studies Certificate (Opera)",
+   "level": "other",
+   "credits": null,
+   "years": 2,
+   "fieldEn": "opera",
+   "asOf": "2026-12",
+   "src": [
+    "deg"
+   ],
+   "quote": "This two-year, nondegree Certificate of Professional Studies Program parallels the Master of Music course of study in opera."
+  },
+  {
+   "name": "Post-Baccalaureate Diploma in Conducting (Rita E. Hauser Conducting Fellows)",
+   "level": "postgraduate",
+   "credits": 36,
+   "years": 2,
+   "fieldEn": "conducting",
+   "asOf": "2026-12",
+   "src": [
+    "cond"
+   ],
+   "quote": "The Rita E. Hauser Conducting Fellows are taught and mentored by Yannick Nézet-Séguin, music director of The Philadelphia Orchestra and the Metropolitan Opera, and James Ross, Director of Orchestral Studies"
+  },
+  {
+   "name": "Nina von Maltzahn String Quartet Program (Post-Baccalaureate Diploma)",
+   "level": "postgraduate",
+   "credits": null,
+   "years": 2,
+   "fieldEn": "string quartet",
+   "asOf": "2026-12",
+   "src": [
+    "sq"
+   ],
+   "quote": "In addition to the two-year Post-Baccalaureate Diploma, Curtis offers a 10-day summer workshop for advanced string quartets."
+  },
+  {
+   "name": "Harpsichord certificate",
+   "level": "other",
+   "credits": null,
+   "years": null,
+   "fieldEn": "harpsichord",
+   "asOf": "2026-12",
+   "src": [
+    "organ"
+   ],
+   "quote": "Organists and pianists at Curtis have the opportunity to earn a harpsichord certificate studying with Leon Schelhase"
+  },
+  {
+   "name": "Community Artist Fellowship",
+   "level": "postgraduate",
+   "credits": null,
+   "years": 1,
+   "fieldEn": "community engagement",
+   "asOf": "2026-12",
+   "src": [
+    "diaz"
+   ],
+   "quote": "the post-graduate Community Artist Fellowship program, which gives recent Curtis graduates the opportunity to dedicate a year of arts-based service to the community"
+  }
+ ],
+ "methods": [
+  {
+   "what": "Tuition-free policy: since 1928 every student receives a full-tuition scholarship regardless of financial situation",
+   "kind": "reform",
+   "person": null,
+   "from": "1928",
+   "to": null,
+   "src": [
+    "aid",
+    "hist",
+    "wen"
+   ],
+   "quote": "Since 1928, Curtis Institute of Music has provided full-tuition scholarships to all students , regardless of their financial situation."
+  },
+  {
+   "what": "Full-tuition scholarship policy (current): merit-based full-tuition scholarships for all students; separate need-based aid for living expenses",
+   "kind": "requirement",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "aid"
+   ],
+   "quote": "All students at Curtis Institute of Music receive merit-based, full-tuition scholarships regardless of their financial situation. While these scholarships cover educational expenses, Curtis also offers need-based financial aid to help cover living expenses."
+  },
+  {
+   "what": "Stated annual value of the full-tuition scholarship for 2027-28: $57,563 (undergraduate), $71,473 (graduate)",
+   "kind": "requirement",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "aid"
+   ],
+   "quote": "For the 2027-28 school year, the annual value of this scholarship is $57,563 for undergraduate students and $71,473 for graduate students."
+  },
+  {
+   "what": "The full-tuition scholarship applies to all students accepted by audition, including international students; it does not cover living expenses",
+   "kind": "requirement",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "faq"
+   ],
+   "quote": "All students who are accepted by audition into all degree programs receive a merit based full-tuition scholarship to attend Curtis."
+  },
+  {
+   "what": "The 1928 model under Josef Hofmann and Mary Louise Curtis Bok: tuition-free, one-to-one instruction, ample performance opportunities",
+   "kind": "reform",
+   "person": null,
+   "from": "1928",
+   "to": null,
+   "src": [
+    "hist"
+   ],
+   "quote": "Under the leadership of Josef Hofmann and founder Mary Louise Curtis Bok, Curtis’ groundbreaking model comes into focus: tuition-free, one-to-one instruction, ample performance opportunities to launch careers"
+  },
+  {
+   "what": "Hofmann as director reduced enrolment so that students receive individualised attention",
+   "kind": "reform",
+   "person": "Josef Hofmann",
+   "from": "1927",
+   "to": null,
+   "src": [
+    "wen"
+   ],
+   "quote": "Hofmann reduced enrollment to ensure that students would receive individualized attention."
+  },
+  {
+   "what": "Thompson as director introduced mandatory weekly music-history lectures and programmes for more interdisciplinary learning",
+   "kind": "reform",
+   "person": "Randall Thompson",
+   "from": "1939",
+   "to": "1941",
+   "src": [
+    "wen",
+    "nthom"
+   ],
+   "quote": "Thompson introduced mandatory weekly lectures providing an overview of music history."
+  },
+  {
+   "what": "Under Zimbalist the institute concentrated on training soloists; orchestra, opera and chamber music were cut back during the war years",
+   "kind": "reform",
+   "person": "Efrem Zimbalist",
+   "from": "1941",
+   "to": null,
+   "src": [
+    "wen"
+   ],
+   "quote": "Under Zimbalist, the institute focused more on training soloists and cutting down on costs, which became especially necessary during the war years"
+  },
+  {
+   "what": "In 2020 the school ended the practice of keeping students enrolled at the discretion of their major teacher",
+   "kind": "reform",
+   "person": null,
+   "from": "2020",
+   "to": null,
+   "src": [
+    "wen"
+   ],
+   "quote": "the school ended its practice of keeping students enrolled \"at the discretion of their major instrument teacher\""
+  },
+  {
+   "what": "Admission solely by audition (demonstrated musical promise)",
+   "kind": "requirement",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "apply"
+   ],
+   "quote": "Admission to Curtis is based solely upon demonstration of exceptional musical promise in the audition process."
+  },
+  {
+   "what": "Admission is a two-step process: application with prescreening materials, then live audition (February and March, in person in Philadelphia)",
+   "kind": "requirement",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "apply"
+   ],
+   "quote": "Admission is a two-step process: applying and auditioning."
+  },
+  {
+   "what": "No minimum or maximum age for application or admission; no pre-college programme (younger students apply to the Diploma programme)",
+   "kind": "requirement",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "faq"
+   ],
+   "quote": "Curtis sets no minimum or maximum age for application or admission."
+  },
+  {
+   "what": "English proficiency for non-native speakers is tested only after acceptance, for placement into a degree programme",
+   "kind": "requirement",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "faq"
+   ],
+   "quote": "Test scores are not required for admission to Curtis. Once a student is accepted, test scores will be required to determine placement into a degree program ."
+  },
+  {
+   "what": "Small by design: enrolment sized to one symphony orchestra and one opera programme plus select programmes",
+   "kind": "method",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "why"
+   ],
+   "quote": "With an enrollment of around 160, Curtis accepts just enough students to support a full symphony orchestra and opera program, along with select programs in piano, guitar, composition, conducting, and organ."
+  },
+  {
+   "what": "\"Learn-by-doing\" as a stated institutional value",
+   "kind": "method",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "about"
+   ],
+   "quote": "Embraced as a value, the Curtis “learn-by-doing” approach promotes lifelong learning, student wellness, pedagogical support, time for reflection, educational relationships, and a curriculum that develops not just performance skills but musical leadership, innovation, artist-citizenship, and individual voice."
+  },
+  {
+   "what": "No teaching assistants; small classes; most students have access to several teachers on their major instrument",
+   "kind": "method",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "why"
+   ],
+   "quote": "Most students have access to multiple teachers on their major instrument. There are no teaching assistants at Curtis."
+  },
+  {
+   "what": "Major lessons: one lesson per week with the major instructor (younger students may receive two)",
+   "kind": "curriculum",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "curr"
+   ],
+   "quote": "One lesson/equivalent per week with the student’s major instructor. Younger students may receive two lessons per week."
+  },
+  {
+   "what": "Orchestra participation required of all orchestral instrument majors aged sixteen and older",
+   "kind": "curriculum",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "curr"
+   ],
+   "quote": "Participation in the Curtis Symphony Orchestra, as well as the Curtis Chamber Orchestra. Required of all orchestral instrument majors sixteen years of age and older."
+  },
+  {
+   "what": "Chamber music required of all piano and orchestral instrument majors",
+   "kind": "curriculum",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "curr"
+   ],
+   "quote": "Required of all piano and orchestral instrument majors with specific repertoire requirements for each semester."
+  },
+  {
+   "what": "Supplementary piano required for two years of all undergraduates not exempted by examination",
+   "kind": "curriculum",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "curr",
+    "mus"
+   ],
+   "quote": "Required for two years of all undergraduates who are not exempted from the supplementary piano requirement by examination."
+  },
+  {
+   "what": "Musical Studies: seminar programme, one-on-one Applied Musicianship Tutorial, Capstone Tutorial; solfège with individual instruction",
+   "kind": "curriculum",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "mus"
+   ],
+   "quote": "The Applied Musicianship Tutorial, conducted one-on-one, is uniquely designed to address the specific needs of Curtis’ international and pan-cultural student body."
+  },
+  {
+   "what": "Liberal arts requirements for the Bachelor of Music: four semesters of core requirements and six semesters of electives",
+   "kind": "curriculum",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "lib"
+   ],
+   "quote": "Students in the Bachelor of Music program must take six semesters of electives."
+  },
+  {
+   "what": "Career studies begin with a required course in Social Entrepreneurship",
+   "kind": "curriculum",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "car"
+   ],
+   "quote": "Career studies coursework begins with a required course in Social Entrepreneurship."
+  },
+  {
+   "what": "The All-School Project: an annual interdepartmental examination of one musical theme",
+   "kind": "curriculum",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "curr"
+   ],
+   "quote": "The All-School Project is an annual, interdepartmental examination of a musical theme across all curricula."
+  },
+  {
+   "what": "Composition: team teaching (every composer works with all composition faculty) and a yearly premiere with the Curtis Symphony Orchestra",
+   "kind": "method",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "comp"
+   ],
+   "quote": "Every Curtis composer works with all members of the composition faculty; if a composer chooses, they can elect to do additional intensive work with one faculty member each semester."
+  },
+  {
+   "what": "Vocal studies: students study with a voice teacher of their own choosing",
+   "kind": "method",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "voc"
+   ],
+   "quote": "Curtis Vocal Studies students have the unique opportunity to study with a voice teacher of their choosing."
+  },
+  {
+   "what": "Guitar: all guitarists work with both faculty members",
+   "kind": "method",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "guitar"
+   ],
+   "quote": "All guitarists work with both faculty members."
+  },
+  {
+   "what": "Organ: department limited to five students; at least two years of improvisation training",
+   "kind": "curriculum",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "organ"
+   ],
+   "quote": "Organ students at Curtis receive a minimum of two full years of improvisation training."
+  },
+  {
+   "what": "\"Curtis brackets\": a method of grouping notes used by William Kincaid to teach phrasing",
+   "kind": "method",
+   "person": "William Kincaid",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "nfirst"
+   ],
+   "quote": "Among these are the so-called “Curtis brackets,” a method of grouping notes which Kincaid used to teach phrasing"
+  },
+  {
+   "what": "Community Artist Program: project-based weekly course on entrepreneurship and social practice",
+   "kind": "curriculum",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "car",
+    "diaz"
+   ],
+   "quote": "A weekly course on entrepreneurship and social practice, students learn methods of design thinking and a human-centered approach to innovation."
+  }
+ ],
+ "history": [
+  {
+   "year": 1924,
+   "to": null,
+   "what": "The Commonwealth of Pennsylvania charters the Curtis Institute (18 April 1924)",
+   "kind": "status",
+   "src": [
+    "wen"
+   ],
+   "quote": "The Commonwealth of Pennsylvania chartered the Curtis Institute on April 18, 1924"
+  },
+  {
+   "year": 1924,
+   "to": null,
+   "what": "The Curtis Institute of Music, founded by Mary Louise Curtis Bok, opens on 13 October 1924",
+   "kind": "founding",
+   "src": [
+    "hist",
+    "about",
+    "why"
+   ],
+   "quote": "Curtis Institute of Music opened on October 13, 1924."
+  },
+  {
+   "year": 1924,
+   "to": null,
+   "what": "The school is named after the founder's father, the publisher Cyrus Curtis",
+   "kind": "founding",
+   "src": [
+    "wen",
+    "wbok"
+   ],
+   "quote": "named the new school after her father, publishing magnate Cyrus Curtis"
+  },
+  {
+   "year": 1924,
+   "to": null,
+   "what": "The founder buys three mansions that form the basis of the Rittenhouse Square campus",
+   "kind": "building",
+   "src": [
+    "hist",
+    "wbok"
+   ],
+   "quote": "She purchased three historic mansions that would form the foundation of the Rittenhouse Square campus."
+  },
+  {
+   "year": 1925,
+   "to": null,
+   "what": "A library with over 5,000 volumes is added",
+   "kind": "building",
+   "src": [
+    "wen"
+   ],
+   "quote": "The institute added a library in 1925 with over 5,000 volumes."
+  },
+  {
+   "year": 1927,
+   "to": null,
+   "what": "Josef Hofmann, head of the piano department, becomes director",
+   "kind": "leadership",
+   "src": [
+    "wen",
+    "whof"
+   ],
+   "quote": "Josef Hofmann , head of the piano department, became director in 1927."
+  },
+  {
+   "year": 1928,
+   "to": null,
+   "what": "A gift from Mrs. Bok enlarges the endowment to $12 million and the school introduces its tuition-free policy",
+   "kind": "reform",
+   "src": [
+    "hist"
+   ],
+   "quote": "In 1928, with a gift from Mrs. Bok that enlarged the school’s endowment to $12 million, the school inaugurated its signature tuition-free policy."
+  },
+  {
+   "year": 1932,
+   "to": 1981,
+   "what": "The Curtis String Quartet is active (concerts between 1932 and 1981)",
+   "kind": "other",
+   "src": [
+    "lsq"
+   ],
+   "quote": "The Curtis String Quartet performed thousands of concerts around the United States between 1932 and 1981"
+  },
+  {
+   "year": 1929,
+   "to": null,
+   "what": "Weekly radio broadcasts through CBS begin",
+   "kind": "other",
+   "src": [
+    "wen"
+   ],
+   "quote": "Curtis initiated weekly radio broadcasts through CBS in 1929."
+  },
+  {
+   "year": 1931,
+   "to": null,
+   "what": "American premiere of Berg's Wozzeck, staged with the Philadelphia Grand Opera",
+   "kind": "other",
+   "src": [
+    "hist"
+   ],
+   "quote": "Curtis collaborates with Philadelphia Grand Opera to stage the American premiere of Alban Berg’s Wozzeck"
+  },
+  {
+   "year": 1937,
+   "to": null,
+   "what": "Premiere of Menotti's Amelia Goes to the Ball at Curtis",
+   "kind": "other",
+   "src": [
+    "hist"
+   ],
+   "quote": "Curtis premieres Menotti’s Amelia Goes to the Ball, dedicated to Mary Louise Curtis Bok; the next year it debuts at the Metropolitan Opera"
+  },
+  {
+   "year": 1938,
+   "to": null,
+   "what": "Josef Hofmann resigns as director",
+   "kind": "leadership",
+   "src": [
+    "wen",
+    "whof"
+   ],
+   "quote": "Josef Hoffman resigned in 1938 and was succeeded by Randall Thompson , who became director in 1939 and held the post for two years."
+  },
+  {
+   "year": 1939,
+   "to": null,
+   "what": "Randall Thompson becomes director (accepted in spring 1939, arrived in October 1939)",
+   "kind": "leadership",
+   "src": [
+    "nthom",
+    "wen"
+   ],
+   "quote": "When Randall Thompson accepted the directorship of Curtis in the spring of 1939"
+  },
+  {
+   "year": 1941,
+   "to": null,
+   "what": "Efrem Zimbalist becomes director",
+   "kind": "leadership",
+   "src": [
+    "hist",
+    "lviolin"
+   ],
+   "quote": "Efrem Zimbalist becomes director"
+  },
+  {
+   "year": 1941,
+   "to": null,
+   "what": "The conducting programme is discontinued and the orchestra suspended because of wartime financial constraints",
+   "kind": "closure",
+   "src": [
+    "lcond"
+   ],
+   "quote": "Reiner was forced to leave Curtis in 1941, when financial constraints brought about by the war led to the discontinuation of the conducting program and suspension of the orchestra."
+  },
+  {
+   "year": 1943,
+   "to": null,
+   "what": "The founder Mary Louise Curtis Bok marries the director Efrem Zimbalist",
+   "kind": "other",
+   "src": [
+    "lviolin",
+    "wbok"
+   ],
+   "quote": "married Curtis founder Mary Louise Curtis Bok in 1943"
+  },
+  {
+   "year": 1945,
+   "to": null,
+   "what": "The orchestra is reassembled",
+   "kind": "other",
+   "src": [
+    "lcond"
+   ],
+   "quote": "In 1945, the orchestra was reassembled, but it performed only occasionally until the appointment of Eugene Ormandy, music director of the Philadelphia Orchestra, in 1968."
+  },
+  {
+   "year": 1949,
+   "to": null,
+   "what": "25th anniversary gala",
+   "kind": "other",
+   "src": [
+    "hist"
+   ],
+   "quote": "Curtis celebrates 25 years with a gala featuring Efrem Zimbalist, Gregor Piatigorsky, and members of the Philadelphia Orchestra."
+  },
+  {
+   "year": 1950,
+   "to": null,
+   "what": "Herbert Graf becomes head of the opera department",
+   "kind": "leadership",
+   "src": [
+    "hist"
+   ],
+   "quote": "Herbert Graf, Metropolitan Opera stage director, becomes head of Curtis opera department"
+  },
+  {
+   "year": 1953,
+   "to": null,
+   "what": "William Smith becomes head of the orchestra",
+   "kind": "leadership",
+   "src": [
+    "hist"
+   ],
+   "quote": "William Smith, a leading figure in music education, becomes head of Curtis’ orchestra"
+  },
+  {
+   "year": 1968,
+   "to": null,
+   "what": "Rudolf Serkin is appointed director",
+   "kind": "leadership",
+   "src": [
+    "hist",
+    "wser"
+   ],
+   "quote": "Rudolf Serkin is appointed director"
+  },
+  {
+   "year": 1968,
+   "to": null,
+   "what": "The members of the Guarneri Quartet join the Curtis faculty",
+   "kind": "other",
+   "src": [
+    "lsq"
+   ],
+   "quote": "With its members joining the Curtis faculty in 1968"
+  },
+  {
+   "year": 1969,
+   "to": null,
+   "what": "Tradition of Philadelphia Orchestra guest conductors working with the Curtis orchestra begins; connection with the Marlboro Music Festival",
+   "kind": "other",
+   "src": [
+    "hist"
+   ],
+   "quote": "Curtis strengthens its ties to the Philadelphia Orchestra, beginning a tradition of guest conductors working with Curtis’ orchestra; Curtis also builds connection with the Marlboro Music Festival"
+  },
+  {
+   "year": 1970,
+   "to": null,
+   "what": "Max Rudolf is appointed to revive the conducting programme",
+   "kind": "reform",
+   "src": [
+    "lcond"
+   ],
+   "quote": "Two years later, Curtis appointed Max Rudolf to revive the conducting program."
+  },
+  {
+   "year": 1970,
+   "to": null,
+   "what": "Death of the founder Mary Louise Curtis Bok (Zimbalist) on 4 January 1970",
+   "kind": "other",
+   "src": [
+    "wbok",
+    "lpiano"
+   ],
+   "quote": "Mary Louise Curtis (August 6, 1876 – January 4, 1970)"
+  },
+  {
+   "year": 1975,
+   "to": null,
+   "what": "50th anniversary gala; the Curtis Orchestra plays the Kennedy Center",
+   "kind": "other",
+   "src": [
+    "hist"
+   ],
+   "quote": "Curtis celebrates 50 years with a gala including Eugene Ormandy, Governor Milton J. Shapp, and National Endowment for the Arts Chair Nancy Hanks—and 300 alumni"
+  },
+  {
+   "year": 1977,
+   "to": null,
+   "what": "John de Lancie becomes director",
+   "kind": "leadership",
+   "src": [
+    "hist",
+    "wdel"
+   ],
+   "quote": "John de Lancie becomes director"
+  },
+  {
+   "year": 1984,
+   "to": null,
+   "what": "Sergiu Celibidache makes his American debut with the Curtis Symphony Orchestra at Carnegie Hall",
+   "kind": "other",
+   "src": [
+    "hist"
+   ],
+   "quote": "In 1984, Sergiu Celibidache made his American debut leading the Curtis Symphony Orchestra in a Carnegie Hall concert"
+  },
+  {
+   "year": 1986,
+   "to": null,
+   "what": "Gary Graffman becomes director; Otto-Werner Mueller is appointed director of the orchestra and head of conducting studies",
+   "kind": "leadership",
+   "src": [
+    "hist",
+    "ngra",
+    "lcond"
+   ],
+   "quote": "Gary Graffman becomes director"
+  },
+  {
+   "year": 1994,
+   "to": null,
+   "what": "Formal partnership with the Opera Company of Philadelphia",
+   "kind": "other",
+   "src": [
+    "hist"
+   ],
+   "quote": "Curtis enters formal partnership with Opera Company of Philadelphia; innovative Curtis opera productions flourish under Mikael Eliasen"
+  },
+  {
+   "year": 1995,
+   "to": null,
+   "what": "Gary Graffman, director since 1986, becomes \"Curtis' first president\" (official wording)",
+   "kind": "leadership",
+   "src": [
+    "ngra",
+    "wgra",
+    "wde"
+   ],
+   "quote": "In 1986, he was named director, and in 1995, became Curtis’ first president."
+  },
+  {
+   "year": 2006,
+   "to": null,
+   "what": "Roberto Díaz becomes president",
+   "kind": "leadership",
+   "src": [
+    "hist",
+    "wde"
+   ],
+   "quote": "2006 Roberto Díaz becomes president"
+  },
+  {
+   "year": 2008,
+   "to": null,
+   "what": "Curtis on Tour formally launches",
+   "kind": "other",
+   "src": [
+    "hist"
+   ],
+   "quote": "In 2008, Curtis on Tour formally launched, later endowed through a $55 million gift from Baroness Nina von Maltzahn."
+  },
+  {
+   "year": 2010,
+   "to": null,
+   "what": "The guitar programme (department) is inaugurated",
+   "kind": "reform",
+   "src": [
+    "hist",
+    "guitar",
+    "lguit"
+   ],
+   "quote": "the guitar program was inaugurated in 2010 and immediately established itself as a leading force in the training of the next generation of classical guitarists"
+  },
+  {
+   "year": 2013,
+   "to": null,
+   "what": "The string quartet programme is established",
+   "kind": "reform",
+   "src": [
+    "sq"
+   ],
+   "quote": "The quartet program was established in 2013"
+  },
+  {
+   "year": 2013,
+   "to": null,
+   "what": "Yannick Nézet-Séguin is appointed mentor conductor of the conducting fellowship programme and director of the Curtis Symphony Orchestra",
+   "kind": "leadership",
+   "src": [
+    "lcond"
+   ],
+   "quote": "Those ties were strengthened further in 2013 when Curtis appointed Yannick Nézet-Séguin"
+  },
+  {
+   "year": 2013,
+   "to": null,
+   "what": "Curtis becomes the first classical music conservatory to offer free online classes through Coursera",
+   "kind": "other",
+   "src": [
+    "diaz"
+   ],
+   "quote": "In the fall of 2013 Curtis became the first classical music conservatory to offer free online classes through Coursera."
+  },
+  {
+   "year": 2016,
+   "to": null,
+   "what": "Nina von Maltzahn String Quartet residency begins; Curtis becomes a Kimmel Center resident company",
+   "kind": "other",
+   "src": [
+    "hist"
+   ],
+   "quote": "Nina von Maltzahn String Quartet residency, teaching, and learning program begins; Curtis becomes a Kimmel Center (now Ensemble Arts Philly) resident company"
+  },
+  {
+   "year": 2020,
+   "to": null,
+   "what": "Curtis Artist Management is launched; the Dover Quartet joins the faculty as Penelope P. Watkins Ensemble in Residence",
+   "kind": "other",
+   "src": [
+    "hist"
+   ],
+   "quote": "Curtis launches Curtis Artist Management and brings the Dover Quartet on faculty as the Penelope P. Watkins Ensemble in Residence"
+  },
+  {
+   "year": 2020,
+   "to": null,
+   "what": "After an independent investigation of abuse allegations, the school ends the practice of enrolment at the discretion of the major teacher",
+   "kind": "reform",
+   "src": [
+    "wen"
+   ],
+   "quote": "In 2020, following credible allegations of abuse at the hands of past faculty, the school ended its practice of keeping students enrolled \"at the discretion of their major instrument teacher\"."
+  },
+  {
+   "year": 2021,
+   "to": null,
+   "what": "An anonymous gift (October 2021) makes the organ department comprehensively endowed",
+   "kind": "other",
+   "src": [
+    "organ",
+    "lorgan"
+   ],
+   "quote": "Through an anonymous gift made in October 2021, the Curtis organ department became the only comprehensively endowed organ program in the United States."
+  },
+  {
+   "year": 2022,
+   "to": null,
+   "what": "The office of provost is created: Ed Gazouleas becomes the first provost",
+   "kind": "status",
+   "src": [
+    "nprov"
+   ],
+   "quote": "At the start of the 2022–23 school year, the Curtis Institute of Music announced that Ed Gazouleas (Viola ’84), the Gie and Lisa Liem Artistic Director, would also become the school’s first-ever Provost."
+  },
+  {
+   "year": 2022,
+   "to": null,
+   "what": "The Innovation Lab presents Immersive Scheherazade; Curtis Studio releases its first recording; four new composition faculty members",
+   "kind": "other",
+   "src": [
+    "hist",
+    "lcomp"
+   ],
+   "quote": "Curtis’ Innovation Lab debuts Immersive Scheherazade, and Curtis Studio releases the performance as its first recording"
+  },
+  {
+   "year": 2023,
+   "to": null,
+   "what": "Nick DiBerardino is appointed dean from the 2023–24 academic year",
+   "kind": "leadership",
+   "src": [
+    "ndean"
+   ],
+   "quote": "Nick DiBerardino (Composition ’18) has been appointed to the position of Dean beginning with the 2023–24 academic year"
+  },
+  {
+   "year": 2024,
+   "to": null,
+   "what": "Nick DiBerardino succeeds Ed Gazouleas as provost (announced as effective 31 May 2024)",
+   "kind": "leadership",
+   "src": [
+    "ntmc"
+   ],
+   "quote": "Effective May 31, 2024, Curtis's Gie and Lisa Liem Artistic Director and provost will step into a new leadership role at TMC and Dean Nick DiBerardino will become the school's provost."
+  },
+  {
+   "year": 2025,
+   "to": null,
+   "what": "A multi-year fundraising drive ends, having raised $255 million for the endowment between 2011 and 2025",
+   "kind": "other",
+   "src": [
+    "wen"
+   ],
+   "quote": "The school completed a multi-year fundraising drive in 2025, enabling Curtis to maintain its tuition-free status by raising $255 million for its endowment between 2011 and 2025."
+  },
+  {
+   "year": 2025,
+   "to": null,
+   "what": "The Arts Alliance building on Rittenhouse Square, bought by Curtis, is badly damaged by fire (4 July 2025)",
+   "kind": "building",
+   "src": [
+    "wen"
+   ],
+   "quote": "The Arts Alliance building was significantly damaged in a fire July 4, 2025."
+  },
+  {
+   "year": 2025,
+   "to": null,
+   "what": "Installation of the Dobson Opus 100 organ in Field Concert Hall begins (July 2025)",
+   "kind": "building",
+   "src": [
+    "organ"
+   ],
+   "quote": "The instrument’s installation began in July 2025, when the components arrived from Dobson’s workshop in Lake City, Iowa"
+  },
+  {
+   "year": 2025,
+   "to": null,
+   "what": "Death of the former director and president Gary Graffman",
+   "kind": "other",
+   "src": [
+    "ngra",
+    "wgra"
+   ],
+   "quote": "Gary Graffman (Piano ’46), former faculty and president of Curtis dies at age 97."
+  }
+ ],
+ "partners": [
+  {
+   "name": "University of Pennsylvania",
+   "kind": "bilateral",
+   "from": null,
+   "asOf": "2026-12",
+   "src": [
+    "deg"
+   ],
+   "quote": "students who have completed Curtis’s liberal arts requirements for the Bachelor of Music degree may enroll at no cost at the University of Pennsylvania for additional courses not available at Curtis, under the reciprocal agreement between the two schools"
+  },
+  {
+   "name": "The Philadelphia Orchestra",
+   "kind": "other",
+   "from": null,
+   "asOf": "2026-12",
+   "src": [
+    "hist",
+    "ntmc"
+   ],
+   "quote": "In the 1950s and 1960s, Curtis strengthened its ties to the Philadelphia Orchestra, beginning a tradition of having its guest conductors lead the Curtis Symphony."
+  },
+  {
+   "name": "Opera Philadelphia (formerly Opera Company of Philadelphia)",
+   "kind": "other",
+   "from": "1994",
+   "asOf": "2026-12",
+   "src": [
+    "hist"
+   ],
+   "quote": "Curtis enters formal partnership with Opera Company of Philadelphia"
+  },
+  {
+   "name": "Ensemble Arts Philly (Kimmel Center): resident company",
+   "kind": "other",
+   "from": "2016",
+   "asOf": "2026-12",
+   "src": [
+    "hist"
+   ],
+   "quote": "Curtis becomes a Kimmel Center (now Ensemble Arts Philly) resident company"
+  },
+  {
+   "name": "WHYY (public radio, formerly WUHY)",
+   "kind": "other",
+   "from": null,
+   "asOf": "2026-12",
+   "src": [
+    "hist"
+   ],
+   "quote": "Curtis began its partnership with public radio station WUHY (now WHYY), airing weekly recordings and live performances"
+  },
+  {
+   "name": "Evian Festival",
+   "kind": "other",
+   "from": "1983",
+   "asOf": "2026-12",
+   "src": [
+    "hist"
+   ],
+   "quote": "Curtis debuts at the Evian Festival, beginning a long and fruitful partnership"
+  },
+  {
+   "name": "Marlboro Music Festival",
+   "kind": "other",
+   "from": "1969",
+   "asOf": "2026-12",
+   "src": [
+    "hist"
+   ],
+   "quote": "Curtis also builds connection with the Marlboro Music Festival"
+  },
+  {
+   "name": "Coursera (free online classes)",
+   "kind": "other",
+   "from": "2013",
+   "asOf": "2026-12",
+   "src": [
+    "diaz"
+   ],
+   "quote": "In the fall of 2013 Curtis became the first classical music conservatory to offer free online classes through Coursera."
+  },
+  {
+   "name": "Penn Memory Center (Creative Expression Through Music)",
+   "kind": "other",
+   "from": null,
+   "asOf": "2026-12",
+   "src": [
+    "pdib"
+   ],
+   "quote": "a partnership between the Curtis Institute of Music and the Penn Memory Center"
+  },
+  {
+   "name": "Middle States Commission on Higher Education (institutional accreditation)",
+   "kind": "other",
+   "from": "1993",
+   "asOf": "2026-12",
+   "src": [
+    "nces2"
+   ],
+   "quote": "Middle States Commission on Higher Education | Accredited since ( (!) 07/01/1993)"
+  },
+  {
+   "name": "National Association of Schools of Music (accreditation)",
+   "kind": "network",
+   "from": "1979",
+   "asOf": "2026-12",
+   "src": [
+    "nces2"
+   ],
+   "quote": "National Association of Schools of Music, Commission on Accreditation | Accredited since ( (!) 09/01/1979)"
+  }
+ ],
+ "gaps": [
+  "No complete official list of directors and presidents was found on www.curtis.edu: the first two directors (Johann Grolle 1924–25, William E. Walter 1925–27) and the end years of Hofmann (1938), Serkin (1976) and de Lancie (1985) rest on English and German Wikipedia only. Whether there was an acting head between Hofmann (resigned 1938) and Thompson (1939), and between de Lancie (1985) and Graffman (1986), was not found.",
+  "Exact start date (day, month) of Roberto Díaz as president was not found; the official timeline gives only the year 2006. The date on which the title became \"President and CEO\" was not found.",
+  "Exact date on which Nick DiBerardino took over as provost: only the announcement (effective 31 May 2024) was found, recorded as from 2024.",
+  "The official site names no department chairs for Strings, Brass, Woodwinds, Timpani and Percussion or Guitar, and no chair (only two associate chairs) of Musical Studies.",
+  "For classroom teachers the faculty directory gives only the department (Musical Studies, Liberal Arts, Center for Leadership, Innovation, and Partnership), not the subject taught; their fieldEn therefore names the department (for Musical Studies with the subjects the official curriculum page lists for that department).",
+  "Total staff (non-teaching) and budget figures were not found (the annual report page was not fetched). Endowment figures are not part of the schema (English Wikipedia: $253.2 million in 2019).",
+  "International share for the whole student body: only the school's \"as much as fifty percent\" and the IPEDS figure for undergraduates (45.9% non-resident, Fall 2024) were found. No head count of international students.",
+  "Number of admitted students is not published as a head count: IPEDS gives 568 undergraduate applicants and 5% admitted for Fall 2024; graduate admissions figures were not found.",
+  "Teachers (331 entries): the current faculty directory (about 125 names) is covered in full; for Noah Bendix-Balgley the directory gives only \"Visiting Faculty\" under Strings, so the instrument is not recorded. Historical faculty (about 200 entries with years) come from the official Legacy \"Faculty Timeline\" lists for piano, violin, viola, cello, double bass, flute, oboe, clarinet, bassoon, horn, trumpet, trombone and tuba, timpani and percussion, harp, organ, harpsichord, guitar, conducting and composition. Two-digit end years on these timelines (for example \"1936-20\") were expanded to four digits. No historical list was found for voice and opera (the Legacy page is marked \"coming soon\"), chamber music coaches, musical studies or liberal arts.",
+  "No membership in international networks (e.g. AEC) and no student exchange programme is named on the fetched official pages; only the reciprocal course agreement with the University of Pennsylvania and local or festival partnerships were found.",
+  "Opening year of Lenfest Hall (the new building that doubled the campus) and the start year of the Master of Music programme are not stated on the fetched pages.",
+  "The pages https://www.curtis.edu/learn/degrees-diplomas/pre-college/ and the artist-management pages for the Dover Quartet and Imani Winds returned \"not found\"; instruments of these ensemble members were taken from their individual faculty pages.",
+  "The schema has no field for an acceptance rate: the two \"admitted\" figures are percentages (unit says so), not head counts.",
+  "Wikidata (Q60450) was not consulted."
+ ],
+ "conflicts": [
+  {
+   "what": "Year in which Ed Gazouleas joined the faculty",
+   "a": "\"he joined the Curtis faculty in 2017\" (official news articles of 2022 and 2023, sources nprov, ntmc)",
+   "b": "\"Edward Gazouleas, Viola — 2019-Present\" (official Legacy of Viola timeline, source lviola)",
+   "resolution": "Teacher entry dated from 2017 (explicit statement); the timeline may count the viola studio only."
+  },
+  {
+   "what": "Faculty still marked \"Present\" on the Legacy timelines",
+   "a": "Legacy timelines list Arnold Steinhardt (violin), Misha Amory and Hsin-Yun Huang (viola), Carter Brey and Gary Hoffman (cello), Adrian Morejon (bassoon), Jeffrey Curnow (trumpet), Robert van Sice (percussion), Matthew Glandorf (organ) and David Hayes (conducting) as \"Present\"",
+   "b": "None of them appears in the current faculty directory or on the department pages (source fac, fetched 2026-12)",
+   "resolution": "Recorded as historical teachers with a start year, no end year and no asOf date; the Legacy pages appear to be partly out of date."
+  },
+  {
+   "what": "End of Alexander McCurdy's tenure as head of the organ department",
+   "a": "\"appointed in 1935 and served in the position for 37 years\" and timeline \"Organ — 1935-72\" (source lorgan)",
+   "b": "John Weaver \"succeeded him as chair in 1971\" (same page)",
+   "resolution": "Headship dated 1935–1971, teaching 1935–1972, as the page states."
+  },
+  {
+   "what": "Start of Oscar Schwar at Curtis",
+   "a": "Founding faculty in 1924 according to the official article \"From Our First Faculty\" (source nfirst)",
+   "b": "Faculty timeline: \"Timpani and Percussion — 1925-42\" (source lperc)",
+   "resolution": "Followed the dated timeline (1925–1942)."
+  },
+  {
+   "what": "Start of Roberto Díaz as president",
+   "a": "2006: \"2006 Roberto Díaz becomes president\" (official history timeline, source hist; German Wikipedia: \"2006–\")",
+   "b": "2007: \"Violist Roberto Díaz became President of Curtis in 2007, succeeding Gary Graffman who led the school from 1986 to 2006\" (English Wikipedia, source wen)",
+   "resolution": "Followed the official timeline (2006)."
+  },
+  {
+   "what": "Opening date of the school",
+   "a": "13 October 1924 (official About and History pages)",
+   "b": "\"opened October 1925\" (English Wikipedia, source wen; the same article says the school was founded in 1924)",
+   "resolution": "Followed the official pages (1924-10-13)."
+  },
+  {
+   "what": "Directorship of Randall Thompson",
+   "a": "1939–1941: accepted the directorship in spring 1939 and left in spring 1941 (official news article, source nthom; also wen and wde)",
+   "b": "\"serving as its Director 1941/1942\" (English Wikipedia article on Randall Thompson, source wtho)",
+   "resolution": "Followed the official article and the two Wikipedia articles on the institute (1939–1941)."
+  },
+  {
+   "what": "First president of Curtis",
+   "a": "Gary Graffman \"in 1995, became Curtis’ first president\" (official obituary, source ngra)",
+   "b": "\"Mary Bok became the conservatory’s first president, a position she would hold until 1969\" (English Wikipedia, source wen)",
+   "resolution": "Both recorded: Bok as founder with the Wikipedia title and a note; the directors are treated as heads of the school, and the title of president for the head of the school is dated from 1995 following the official source."
+  },
+  {
+   "what": "Year of the guitar department",
+   "a": "2010: \"the guitar program was inaugurated in 2010\" (official History page, Guitar department page and Legacy of Guitar page; the faculty timeline lists both guitar teachers from 2010)",
+   "b": "2011: \"Curtis creates new guitar department\" (timeline entry on the official History page, source hist)",
+   "resolution": "Followed 2010 (three official statements and the faculty timeline against one timeline entry)."
+  },
+  {
+   "what": "Launch of Curtis on Tour",
+   "a": "2008: \"In 2008, Curtis on Tour formally launched\" (official history page; the timeline repeats the entry under 2014)",
+   "b": "2007: \"Since founding Curtis on Tour in 2007\" (official biography of Roberto Díaz, source diaz)",
+   "resolution": "History entry uses 2008 (formal launch per the history page)."
+  },
+  {
+   "what": "Endowment after the 1928 gift",
+   "a": "$12 million (official history page; Wikipedia article on Mary Louise Curtis)",
+   "b": "$12.5 million (English Wikipedia, source wen)",
+   "resolution": "Followed the official page."
+  },
+  {
+   "what": "Size of the faculty and student-faculty ratio",
+   "a": "\"113-member faculty\" (official faculty page, source fac); \"nearly 1:1 student-to-faculty ratio\" (About page)",
+   "b": "\"approximately 120\" and \"student-faculty ratio of 4:3\" (official Why Curtis page, source why); IPEDS Fall 2024: 35 full-time + 84 part-time faculty, ratio \"2 to 1\" (source nces2)",
+   "resolution": "All figures recorded with their sources; they use different counting bases and dates."
+  },
+  {
+   "what": "Acceptance rate",
+   "a": "4% (official About page, undated; also English Wikipedia)",
+   "b": "5% of 568 undergraduate applicants, Fall 2024 (IPEDS, source nces2)",
+   "resolution": "Both recorded with year and scope."
+  },
+  {
+   "what": "Founding of the Curtis String Quartet",
+   "a": "Official Legacy of String Quartet page: the quartet performed \"between 1932 and 1981\" (source lsq)",
+   "b": "\"The Curtis String Quartet was established in 1928 and lasted until 1981\" (English Wikipedia, source wen); \"1933 wurde das „Curtis String Quartet“ gegründet\" (German Wikipedia, source wde)",
+   "resolution": "History entry follows the official page (1932–1981)."
+  },
+  {
+   "what": "First recording of the Curtis Symphony Orchestra",
+   "a": "Timeline entry under 1990: \"Curtis Symphony Orchestra releases its first recording, with André Previn conducting\" (source hist)",
+   "b": "Narrative on the same page: the orchestra \"released its first recording 10 years later\" than the 1984 Carnegie Hall concert, i.e. 1994 (source hist)",
+   "resolution": "Not recorded as a dated history entry because the official page contradicts itself."
+  },
+  {
+   "what": "Current piano faculty",
+   "a": "Piano department page and Legacy of Piano timeline: Meng-Chieh Liu taught 1993–2025 and is no longer listed (sources piano, lpiano)",
+   "b": "Narrative of the Legacy of Piano page: \"Today, Curtis’s primary piano faculty comprises five esteemed performers ... Meng-Chieh Liu\" (source lpiano)",
+   "resolution": "Followed the current department page and the dated timeline; the narrative text is older."
+  }
+ ]
+}

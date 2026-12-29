@@ -8,7 +8,8 @@ A Zeneakadémia Manager a Global Political Simulator 2.0 felépítését követi
 - **Két belépési pont.** `tick(m)` egy napot léptet; `exec(m, parancs)` a játékos döntését hajtja végre. A felület csak ezeket hívja.
 - **Determinizmus.** Azonos magból azonos világ lesz. Minden alrendszernek saját, a mentésben tárolt véletlenfolyama van, a számítás a közös motor platformfüggetlen matematikájával történik.
 - **A szimuláció nem tud a külvilágról.** Sem a felületről, sem a politikai szimulátorról: a környezetet egyetlen adatszerkezeten (`Ctx`) keresztül kapja.
-- **Dokumentált és szimulált külön.** A valós adatbázis (`data/`) csak olvasható; a szimuláció a kezdőnapon másolatot készít belőle, és soha nem írja vissza. A `q` mező jelöli a dokumentált valós személyt és intézményt.
+- **Dokumentált, becsült és szimulált külön.** A valós adatbázis (`data/`) csak olvasható; a szimuláció a kezdőnapon másolatot készít belőle, és soha nem írja vissza. A `q` mező jelöli a dokumentált valós személyt és intézményt. A dokumentált adatból szabállyal számított értékek (kezdőlétszám, becsült életkor, képességek) modellértékek, és a felület így jelöli őket. A három réteg elkülönítését a [KUTATAS.md](KUTATAS.md) írja le.
+- **Forrásrangsor.** A dokumentált adatok elsődleges rétege a többforrású kutatás (`data/research/`): hivatalos forrás → több független forrás → egy forrás. A Wikidata-alapú adatbázis (`data/people/`) ott ad adatot, ahol a kutatás nem talált forrást.
 - **A napsorszám negatív lehet.** A nap az 1970. január 1. óta eltelt napok száma, 1970 előtt negatív: sehol nem szolgál igaz–hamis jelzőként.
 
 ## Mappák
@@ -16,19 +17,22 @@ A Zeneakadémia Manager a Global Political Simulator 2.0 felépítését követi
 ```
 zeneakademia-manager/
   data/            a valós adatbázis (csak dokumentált tény)
-    people/        lfze.json, intl.json – személyek
+    research/      a többforrású kutatás: intézményenként kézzel összeállított, forrásolt adatfájlok (<id>.json, <id>-<rész>.json) és a belőlük épített index.json
+    people/        lfze.json, intl.json – személyek (Wikidata; kiegészítő réteg)
     inst/          institutions.json – a tizenhat intézmény törzsadatai
     ctx/           vdem-mini.json – autonómia- és szabadságmutatók (V-Dem)
   src/
     engine/        a közös motor homlokzata (a GPS alaprétege)
-    data/db.ts     az adatbázis olvasása: ki tanított, ki tanult, ki vezetett hol és mikor
+    data/research.ts  a kutatási réteg olvasása: érvényesség a kezdőévben, korhű név, vezető, cím, szerkezet, a létszám támpontjai
+    data/db.ts     a két réteg egyesítése a forrásrangsor szerint: ki tanított, ki tanult, ki vezetett hol és mikor
     sim/           a szimuláció (lásd lent)
     link/gps.ts    összekapcsolás a politikai szimulátor világával
     save/store.ts  mentés: IndexedDB, tömörítés, kivitel és behozatal
     ui/            a felület: tiszta függvények az állapotból a virtuális DOM-ba
     app/           belépési pontok: önálló (main.ts) és összekapcsolt (main-linked.ts)
   tools/           build, hosszú futás, adatépítés
-  tests/           32 teszt
+    research/      letöltő (fetch.mjs), idézetellenőrző (check.mjs), indexépítő (build.mjs), a fájlformátum leírása (UTMUTATO.md)
+  tests/           39 teszt
   docs/            dokumentáció és a hosszú futások jelentései
 ```
 
@@ -103,7 +107,9 @@ A szabályok egy helyen, a `src/sim/people.ts` és a `src/data/db.ts` fájlban v
 - A képességek az egyetemi oktató szakmai alapszintjéről indulnak, vagyis önmagukban nem minősítenek. Az ismertség a dokumentált pályából (díjak, tisztségek, tanítványok) számolódik; a pedagógiai készség a dokumentált tanítás éveivel és a dokumentált tanítványok számával, a vezetői képesség a dokumentált vezetői tisztségekkel nő. Ezek játékparaméterek, nem a személyről szóló állítások.
 - Nincs hozzájuk rendelt haláleset, botrány, fegyelmi ügy, személyes konfliktus; két valós személy között nincs személyes viszony.
 - Pedagógiai iskolának nem tagjai és nem vezetői; javaslatot csak hivatalból (rektorként) terjesztenek elő.
-- A kezdőnapon tisztséget csak az kap, akinek a vezetői megbízatását a forrás a kezdőévre megnevezi. Napra pontos kezdetű megbízatás csak akkor számít, ha a kezdőnapig (szeptember 1.) megkezdődött. Záró dátum nélküli vezetői adatot a játék legfeljebb nyolc évig fogad el; a régebbi lezáratlan bejegyzés helyett generált vezető áll az intézmény élén, és a felület ezt megmondja.
+- A kezdőnapon tisztséget csak az kap, akinek a megbízatását a forrás a kezdőévre megnevezi (rektor, rektorhelyettes, dékán, tanszékvezető). Napra pontos kezdetű megbízatás csak akkor számít, ha a kezdőnapig (szeptember 1.) megkezdődött. A kutatási réteg nyitott végű vezetői sora a következő dokumentált vezetőig érvényes, a tisztségviselői sor legfeljebb négy évig; a Wikidata záró dátum nélküli vezetői adatát a játék legfeljebb nyolc évig fogadja el. Ahol nincs érvényes dokumentált vezető, generált vezető áll az intézmény élén, és a felület ezt megmondja.
+- A tanszékvezető csak azt a tanszéket vezeti, amelyik a forrás szerinti nevén szerepel a játékban; a betöltetlen tisztségeket a szimuláció tölti be az első hónapokban.
+- Akinek a születési éve nem dokumentált, annak az életkora a beosztásából becsült modellérték (`ageEst`), az adatlapon jelölve.
 - A kezdőnap után a pályájuk a szimulációé: megválaszthatják őket, átigazolhatnak, nyugdíjba mehetnek. Ezek szimulált események, a felület így is jelöli őket.
 
 ## A felület (`src/ui`)

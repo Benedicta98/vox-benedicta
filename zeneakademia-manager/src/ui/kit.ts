@@ -15,7 +15,7 @@ export const pts = (x: number): string => String(Math.round(x * 100));
 export const dt = (d: number): string => fmtDate(d, 'hu', true);
 export const yr = (d: number): number => ymd(d).y;
 export const tag = (text: string, kind: 'doc' | 'sim' | 'you' | '' = '', hint?: string): V => h('span', { class: `tg ${kind}`, title: hint }, text);
-export const DOC = (): V => tag('dokumentált', 'doc', 'Nyilvános forrásból (Wikidata) származó, dokumentált adat.');
+export const DOC = (): V => tag('dokumentált', 'doc', 'Nyilvános forrásból származó, dokumentált adat (hivatalos intézményi forrás, nyilvántartás, sajtó, lexikon vagy Wikidata); a forrás az adat mellett megnyitható.');
 export const SIM = (): V => tag('szimulált', 'sim', 'A szimuláció eredménye: nem valós adat és nem előrejelzés.');
 export const box = (kind: 'doc' | 'sim' | 'mod', title: string, ...c: Child[]): V => h('div', { class: `box ${kind}` }, h('h4', null, title), c);
 export const head = (title: Child, sub?: Child, extra?: Child): V => h('div', { class: 'ph' }, h('h2', null, title), sub ? h('p', null, sub) : null, extra);

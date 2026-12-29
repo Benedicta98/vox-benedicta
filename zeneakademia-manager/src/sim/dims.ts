@@ -108,6 +108,17 @@ export const DEPTS: DeptDef[] = [
   { id: 'jaz', name: 'Jazz Tanszék', majors: ['jazz'], fac: 'open', share: 0.05, lean: { canon: 0.2, creat: 0.34, auton: 0.14 }, from: 1965 },
   { id: 'ear', name: 'Régizene Tanszék', majors: ['early'], fac: 'open', share: 0.02, lean: { canon: 0.12, creat: 0.12, integ: 0.06 }, from: 1975 },
 ];
+/**
+ * Az első számú vezető megnevezése. Alapértelmezés a rektor; ahol a kutatási réteg a kezdőévre más korabeli címet dokumentál (igazgató, főigazgató, elnök, dékán),
+ * ott a játék szövegei azt használják. A cím a játszma végéig az intézmény kezdőnapi megnevezése marad: a kezdés utáni valós címváltást a szimuláció nem veszi át.
+ */
+export const HEAD_FORMS: Record<string, { acc: string; va: string; nak: string; adj: string }> = {
+  rektor: { acc: 'rektort', va: 'rektorrá', nak: 'rektorának', adj: 'rektori' }, igazgató: { acc: 'igazgatót', va: 'igazgatóvá', nak: 'igazgatójának', adj: 'igazgatói' },
+  főigazgató: { acc: 'főigazgatót', va: 'főigazgatóvá', nak: 'főigazgatójának', adj: 'főigazgatói' }, elnök: { acc: 'elnököt', va: 'elnökké', nak: 'elnökének', adj: 'elnöki' }, dékán: { acc: 'dékánt', va: 'dékánná', nak: 'dékánjának', adj: 'dékáni' },
+};
+export const headOf = (i?: { head?: string } | null): string => (i?.head && HEAD_FORMS[i.head] ? i.head : 'rektor');
+export const headForm = (i: { head?: string } | null | undefined, k: 'acc' | 'va' | 'nak' | 'adj'): string => HEAD_FORMS[headOf(i)][k];
+export const capFirst = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 export const FACS: Record<string, string> = { inst: 'Hangszeres Kar', voc: 'Vokális és Karmesteri Kar', theo: 'Elméleti és Alkotóművészeti Kar', open: 'Nyitott Műfajok Kara' };
 /** A szak melyik stíluskörökhöz húz (kiinduló érdeklődés). */
 export const MAJOR_STYLE: Partial<Record<Major, Partial<Record<Style, number>>>> = { voice: { opera: 0.5 }, choir: { opera: 0.2, early: 0.15 }, church: { early: 0.45 }, folk: { folk: 0.7 }, jazz: { jazz: 0.7 }, early: { early: 0.7 }, harpsichord: { early: 0.5 }, organ: { early: 0.3 }, composition: { contemp: 0.4, modern: 0.2 }, cimbalom: { folk: 0.35 }, sax: { jazz: 0.3 }, perc: { contemp: 0.2 }, guitar: { early: 0.1 } };

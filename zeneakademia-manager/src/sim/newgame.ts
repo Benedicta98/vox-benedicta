@@ -4,7 +4,8 @@
  * A kezdőnap után minden esemény a szimuláció terméke.
  */
 import { dayOf, fmtDate, hashString } from '../engine/index.ts';
-import { DATA_VERSION, realInstById } from '../data/db.ts';
+import { DATA_VERSION, leaderIn, realInstById } from '../data/db.ts';
+import { RESEARCH_VERSION, factYear, partnersIn } from '../data/research.ts';
 import { PD, type Major } from './dims.ts';
 import { chron, fit, rngOf, teachersOf, ymdOf } from './core.ts';
 import { ECON, initCtx, initRelations, relation } from './context.ts';
@@ -32,12 +33,14 @@ export function newWorld(o: NewGame = {}): MWorld {
   const y = Math.round(o.year ?? 2026), seed = o.seed ?? 'zm-' + y, L = realInstsAt(y), want = o.focus ?? 'lfze', focus = L.some((x) => x.id === want) ? want : L.some((x) => x.id === 'lfze') ? 'lfze' : L[0]?.id;
   if (!focus) throw new Error(`A(z) ${y}. évben még egyetlen intézmény sem működik az adatbázisban.`);
   const F = realInstById(focus)!, day = F.founded === y ? dayOf(y, 11, 15) : dayOf(y, 9, 1); // 1970 előtt a napsorszám negatív: itt nem szabad nullával összevetni
-  const m: MWorld = { format: FORMAT, dataVersion: DATA_VERSION, seed, id: 'z' + hashString(seed + '|' + y + '|' + focus).toString(36), parent: null, mode: 'observer', day, start: day, rng: {}, focus, insts: {}, people: {}, ctx: {}, rel: {},
+  const m: MWorld = { format: FORMAT, dataVersion: `${DATA_VERSION}+${RESEARCH_VERSION}`, seed, id: 'z' + hashString(seed + '|' + y + '|' + focus).toString(36), parent: null, mode: 'observer', day, start: day, rng: {}, focus, insts: {}, people: {}, ctx: {}, rel: {},
     trend: trendAt(y), methods: initMethods(), ensembles: [], works: [], chron: [], threads: [], feedback: {}, ser: {}, rank: [], stats: {}, player: null, commands: [], settings: { events: o.events ?? 1, pause: true }, seq: 1 };
   for (const iso of Object.keys(ECON)) m.ctx[iso] = initCtx(m, iso, y); initRelations(m);
-  const lead: string[] = [];
+  const lead: string[] = [], reserved = new Map<string, string>();
+  // az intézmények dokumentált vezetői a saját intézményükhöz tartoznak: más intézmény névsora nem viheti el őket (két intézmény közös vezetőjét a sorrendben első kapja)
+  for (const R of [...L].sort((a, b) => (a.id === focus ? -1 : b.id === focus ? 1 : 0))) { const x = leaderIn(R, y, F.founded === y ? '11-15' : '09-01'); if (x && !reserved.has(x.p.q)) reserved.set(x.p.q, R.id); }
   for (const R of [...L].sort((a, b) => (a.id === focus ? -1 : b.id === focus ? 1 : 0))) {
-    const X = modelOf(R.id)!, i = makeInst(m, R, X, y, R.id === focus); m.insts[i.id] = i; const res = populate(m, i, R, y, R.id === focus);
+    const X = modelOf(R.id)!, i = makeInst(m, R, X, y, R.id === focus); m.insts[i.id] = i; const res = populate(m, i, R, y, R.id === focus, reserved);
     // A kezdőnapon a régebb óta ismert, az intézmény profiljához közel álló módszereket az intézmény már támogatja (legfeljebb négyet),
     // és az oktatók ennek megfelelően választottak: a világ nem egy átmenet közepén indul.
     const near = (x: Method): number => 1 - 2.2 * Math.sqrt(mpos(x).slice(0, 5).reduce((s, c, k) => s + (c - i.pos[k]) * (c - i.pos[k]), 0) / 5);
@@ -51,6 +54,9 @@ export function newWorld(o: NewGame = {}): MWorld {
   }
   // kiinduló partnerségek: jó viszonyú országok hasonló rangú, hasonló felfogású intézményei között
   const all = Object.values(m.insts), r = rngOf(m, 'init');
+  // a kezdőévre dokumentált kétoldalú együttműködések (kutatási réteg) partnerségként indulnak; a többi kiinduló partnerség modellfeltevés
+  for (const i of all) for (const f of partnersIn(i.id, y)) { const o = m.insts[f.inst!]; if (!o || o.id === i.id) continue; const kind = f.kind === 'joint-program' ? 'joint' as const : 'exchange' as const, since = Math.min(y, factYear(f.from) ?? y);
+    for (const [u, v] of [[i, o], [o, i]] as const) if (!u.partners.some((p) => p.with === v.id && p.kind === kind)) u.partners.push({ with: v.id, kind, since, v: 0.5 }); }
   if (y >= 1920) for (const i of all) { const n = Math.round(1 + 3 * i.pos[PD.intl]); for (let k = i.partners.length; k < n; k++) { const C = all.filter((x) => x.id !== i.id && !i.partners.some((p) => p.with === x.id) && relation(m, i.iso, x.iso) > 0); const x = r.weighted(C, (x) => Math.max(0.01, 0.5 * (1 - Math.abs(x.prestige - i.prestige) * 2) + 0.3 * fit(i.pos, x.pos) + 0.003 * relation(m, i.iso, x.iso))); if (!x) break; i.partners.push({ with: x.id, kind: 'exchange', since: y, v: 0.35 }); if (!x.partners.some((p) => p.with === i.id)) x.partners.push({ with: i.id, kind: 'exchange', since: y, v: 0.35 }); } }
   m.rank = all.map((i): [string, number] => [i.id, i.prestige]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
   const f = m.insts[focus];

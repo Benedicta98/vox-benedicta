@@ -13,7 +13,9 @@
     "check": "tsc --noEmit",
     "test": "node --test --test-reporter=spec \"tests/*.test.ts\"",
     "longrun": "node tools/longrun.ts",
-    "data": "node tools/data/people.mjs"
+    "data": "node tools/data/people.mjs",
+    "research:check": "node tools/research/check.mjs",
+    "research:build": "node tools/research/build.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/archivo": "^6.0.1",

@@ -1,7 +1,7 @@
 /** Megjelenítési segédek, amelyek az alkalmazás állapotát is ismerik: hivatkozások személyekre és intézményekre, idősorok, szerepek. */
 import { DOC, h, tag, yearFig, type Child, type V, type YSer } from './kit.ts';
 import { liveInsts } from '../sim/core.ts';
-import { MAJOR_HU, NPD, PATH, PROG_HU, RANKS } from '../sim/dims.ts';
+import { headOf, MAJOR_HU, NPD, PATH, PROG_HU, RANKS } from '../sim/dims.ts';
 import { VICE_HU } from '../sim/gov.ts';
 import type { App } from './app.ts';
 import type { Inst, MWorld, P } from '../sim/types.ts';
@@ -14,7 +14,7 @@ export const OFFICE_HU: Record<string, string> = { rector: 'rektor', vice: 'rekt
 /** A szereplő jelenlegi helyzete egy sorban (a szimuláció állapota). */
 export function roleText(m: MWorld, p: P): string {
   const i = m.insts[p.inst ?? ''];
-  if (p.kind === 'teacher' && p.t) return [p.t.office ? (p.t.office === 'vice' ? VICE_HU[p.t.of ?? '']?.toLowerCase() ?? 'rektorhelyettes' : OFFICE_HU[p.t.office]) : null, RANKS[p.t.rank] ?? 'oktató', MAJOR_HU[p.major], i?.short].filter(Boolean).join(', ');
+  if (p.kind === 'teacher' && p.t) return [p.t.office ? (p.t.office === 'vice' ? VICE_HU[p.t.of ?? '']?.toLowerCase() ?? 'rektorhelyettes' : p.t.office === 'rector' ? headOf(i) : OFFICE_HU[p.t.office]) : null, RANKS[p.t.rank] ?? 'oktató', MAJOR_HU[p.major], i?.short].filter(Boolean).join(', ');
   if (p.kind === 'student' && p.s) return `hallgató, ${PROG_HU[p.s.prog]} ${p.s.year}. évfolyam, ${MAJOR_HU[p.major]}${i ? ', ' + i.short : ''}`;
   if (p.kind === 'alum' && p.a) return `${PATH[p.a.path]?.name.toLowerCase() ?? 'végzett'} (${MAJOR_HU[p.major]})`;
   return p.end ? p.end[1] : 'már nem szerepel a szimulációban';

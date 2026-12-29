@@ -1,6 +1,8 @@
 # Adatforrások – Zeneakadémia Manager
 
-Ez a dokumentum azt rögzíti, honnan származnak a játék valós (dokumentált) adatai, mit tartalmaznak, mit nem, és hogyan építhetők újra.
+Ez a dokumentum a játék **kiegészítő, Wikidata-alapú** adatbázisát írja le: honnan származik, mit tartalmaz, mit nem, és hogyan építhető újra.
+
+> **A dokumentált adatok elsődleges rétege a többforrású kutatás** (hivatalos intézményi lapok és dokumentumok, nyilvántartások, sajtó, lexikon; minden adat forrással, lekérési nappal, érvényességi időszakkal és szó szerinti idézettel). Ezt a [KUTATAS.md](KUTATAS.md) és a [kutatas/lefedettseg.md](kutatas/lefedettseg.md) írja le. A játék a forrásrangsor szerint dolgozik: hivatalos forrás → több független forrás → egy forrás → az itt leírt kézi sorok → Wikidata. Ahol a kutatási rétegnek és a Wikidatának ugyanarról a tényről van sora, a kutatott sor érvényes.
 
 A dokumentált adat és a játék által generált tartalom külön él. A `data/` könyvtár alábbi fájljai kizárólag dokumentált tényt tartalmaznak (`"status": "dokumentált"`): személyiségjegy, képességérték, értékelés, játékmechanikai szám nincs bennük. Ezeket a szimuláció állítja elő, és nem tényként kezeli.
 
@@ -10,10 +12,11 @@ Lekérdezés napja: **2026-12-29**.
 
 | Forrás | Mit ad | Licenc |
 |---|---|---|
-| [Wikidata](https://www.wikidata.org/) SPARQL-végpontja (`query.wikidata.org`) | minden személyi és intézményi adat | CC0 1.0 (közkincs) |
+| Többforrású kutatás (`data/research/`) | vezetők, tisztségviselők, szervezeti egységek, létszámok, oktatók, képzések, módszerek, történet, partnerek mind a tizenhat intézményről | a források a sajátjuk; a tárolóban az adat, a forrás adatai és rövid idézet van (lásd [KUTATAS.md](KUTATAS.md)) |
+| [Wikidata](https://www.wikidata.org/) SPARQL-végpontja (`query.wikidata.org`) | az e dokumentumban leírt személyi és intézményi törzsadatok (születési adat, tanulmányok, munkahelyek, díjak, tanár–tanítvány kapcsolatok) | CC0 1.0 (közkincs) |
 | Kézi sorok (`MANUAL` tábla a `tools/data/people.mjs` fájlban) | a Liszt Ferenc Zeneművészeti Egyetem vezetői 1875-től, mert a Wikidata csak egyetlen rektori állítást tartalmaz | a magyar Wikipédia „Liszt Ferenc Zeneművészeti Egyetem” szócikkének „Igazgatók, főigazgatók és rektorok” listája (CC BY-SA 4.0), lekérdezve 2026-12-29 (lásd 6. pont) |
 
-A Wikipédia szövegét a folyamat gépi úton nem használja; egyetlen helyen kézzel vettünk át belőle adatot: a Zeneakadémia vezetőinek névsorát és évszámait a magyar szócikk listájából (6. pont), forrásmegjelöléssel. A Wikidata adatai CC0 alatt állnak, forrásmegjelölés nélkül is felhasználhatók; a fájlok fejléce ennek ellenére megnevezi a forrást és a lekérdezés napját.
+A Wikidata-alapú folyamat (`npm run data`) a Wikipédia szövegét gépi úton nem használja; egyetlen helyen kézzel vettünk át belőle adatot: a Zeneakadémia vezetőinek névsorát és évszámait a magyar szócikk listájából (6. pont), forrásmegjelöléssel. A Wikidata adatai CC0 alatt állnak, forrásmegjelölés nélkül is felhasználhatók; a fájlok fejléce ennek ellenére megnevezi a forrást és a lekérdezés napját.
 
 **Nem nyilvános hallgatói adatot a folyamat nem gyűjt.** Csak az szerepel, akinek nyilvános Wikidata-eleme van; hallgatói névsor, tanulmányi nyilvántartás vagy más zárt forrás nem kerül be. A hiányzó szereplőket a játék generált karakterekkel pótolja.
 
@@ -212,6 +215,8 @@ Két intézménynek két Wikidata-eleme van (`alt`):
 
 ### Dokumentált intézményvezetők a külföldi intézményeknél
 
+Az alábbi tábla azt mutatja, mit ad a Wikidata önmagában. A játék a vezetőket a kutatási rétegből veszi: ott mind a tizenhat intézménynek van forrásolt vezetői sora (összesen több mint háromszáz megbízás), a Wikidata-sorok csak a kutatás által le nem fedett időszakokban érvényesek.
+
 | id | Vezetők a fájlban | Időszak |
 |---|---|---|
 | `mdw` | 3 rektor, 1 igazgató | igazgató 1893-tól (záró év nélkül); rektorok 1996–2002, 2002–2015, 2015-től |
@@ -227,7 +232,7 @@ Két intézménynek két Wikidata-eleme van (`alt`):
 
 ## 8. Ismert hiányok és korlátok
 
-- **Az egyetem vezetői.** A Wikidatában egyetlen rektori állítás van (Vigh Andrea, 2013. november 1-jétől; az állítás forrása az intézmény 2013-as híre), záró dátum nélkül. A vezetői sort ezért kézi sorok adják a magyar Wikipédia szócikkének listája szerint (6. pont); ez lexikonforrás, a hivatalos intézménytörténettel nem vetettük össze. A jelenlegi rektornak nincs azonosítható Wikidata-eleme: róla csak a név, a szakterület és a tisztség szerepel. A többi intézménynél a vezetői adat továbbra is csak a Wikidatából jön, ezért ott él az óvatossági szabály: záró dátum nélküli vezetői bejegyzést a játék legfeljebb nyolc évig (két szokásos négyéves ciklus) fogad el a kezdőnapon érvényes tényként (`OPEN_MAX`, `src/data/db.ts`); a régebbi lezáratlan adat helyett generált vezető áll az intézmény élén, és a felület megmondja, mi az adatbázis utolsó vezetői adata, és miért nem használja. A 2026-os kezdőévben ez három intézményt érint (Bécs: 2015-ös, Prága: 2013-as, Tokió: 2016-os lezáratlan bejegyzés); a szabály olyan vezetőt is kihagyhat, aki a valóságban ma is hivatalban van.
+- **Az egyetem vezetői.** (A játék a vezetői sort a kutatási rétegből veszi, a hivatalos intézménytörténeti lappal egyeztetve; az alábbi a Wikidata-alapú rétegre vonatkozik.) A Wikidatában egyetlen rektori állítás van (Vigh Andrea, 2013. november 1-jétől; az állítás forrása az intézmény 2013-as híre), záró dátum nélkül. A vezetői sort ezért kézi sorok adják a magyar Wikipédia szócikkének listája szerint (6. pont); ez lexikonforrás, a hivatalos intézménytörténettel nem vetettük össze. A jelenlegi rektornak nincs azonosítható Wikidata-eleme: róla csak a név, a szakterület és a tisztség szerepel. A többi intézménynél a vezetői adat továbbra is csak a Wikidatából jön, ezért ott él az óvatossági szabály: záró dátum nélküli vezetői bejegyzést a játék legfeljebb nyolc évig (két szokásos négyéves ciklus) fogad el a kezdőnapon érvényes tényként (`OPEN_MAX`, `src/data/db.ts`); a régebbi lezáratlan adat helyett generált vezető áll az intézmény élén, és a felület megmondja, mi az adatbázis utolsó vezetői adata, és miért nem használja. A 2026-os kezdőévben ez három intézményt érint (Bécs: 2015-ös, Prága: 2013-as, Tokió: 2016-os lezáratlan bejegyzés); a szabály olyan vezetőt is kihagyhat, aki a valóságban ma is hivatalban van.
 - **Keltezetlen munkaviszonyok.** Az egyetemre mutató 147 munkahelysorból 108-nak nincs dátuma, a nemzetközi fájl 3740 munkahelysorából 3322-nek. A tanári pálya időbeli elhelyezéséhez a születési és halálozási dátum, illetve a tanulmányok ideje ad támpontot.
 - **Keltezetlen tanulmányok.** Az egyetemre mutató 1469 tanulmánysorból 373 keltezetlen; a külföldi intézményeknél az arány sokkal rosszabb (3250 sorból 2830 keltezetlen).
 - **Tisztségek.** Tanszékvezetői, dékáni, rektorhelyettesi megbízatásokat a Wikidata alig rögzít; a 82 tisztségsor nagy része országgyűlési képviselőség vagy dátum nélküli „egyetemi tanár”.

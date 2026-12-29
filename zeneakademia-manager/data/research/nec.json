@@ -1,0 +1,3563 @@
+{
+ "inst": "nec",
+ "researched": "2026-12-29",
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://en.wikipedia.org/wiki/New_England_Conservatory_of_Music",
+   "title": "New England Conservatory of Music - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s2",
+   "url": "https://nces.ed.gov/collegenavigator/?id=167057",
+   "title": "College Navigator - The New England Conservatory of Music (IPEDS ID 167057)",
+   "publisher": "National Center for Education Statistics (NCES)",
+   "kind": "register",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s3",
+   "url": "https://nces.ed.gov/globallocator/col_info_popup.asp?ID=167057",
+   "title": "The New England Conservatory of Music - College (NCES Global Locator)",
+   "publisher": "National Center for Education Statistics (NCES)",
+   "kind": "register",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s4",
+   "url": "https://ru.wikipedia.org/wiki/Консерватория_Новой_Англии",
+   "title": "Консерватория Новой Англии — Википедия",
+   "publisher": "Wikipedia (Russian)",
+   "kind": "encyclopedia",
+   "lang": "ru",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s5",
+   "url": "https://de.wikipedia.org/wiki/New_England_Conservatory_of_Music",
+   "title": "New England Conservatory of Music – Wikipedia",
+   "publisher": "Wikipedia (German)",
+   "kind": "encyclopedia",
+   "lang": "de",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s6",
+   "url": "https://ja.wikipedia.org/wiki/ニューイングランド音楽院",
+   "title": "ニューイングランド音楽院 - Wikipedia",
+   "publisher": "Wikipedia (Japanese)",
+   "kind": "encyclopedia",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s7",
+   "url": "https://fr.wikipedia.org/wiki/Conservatoire_de_musique_de_la_Nouvelle-Angleterre",
+   "title": "Conservatoire de musique de la Nouvelle-Angleterre — Wikipédia",
+   "publisher": "Wikipedia (French)",
+   "kind": "encyclopedia",
+   "lang": "fr",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s8",
+   "url": "https://www.wikidata.org/wiki/Q1347162",
+   "title": "New England Conservatory - Wikidata (Q1347162)",
+   "publisher": "Wikidata",
+   "kind": "other",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s9",
+   "url": "https://en.wikipedia.org/wiki/Carl_Faelten",
+   "title": "Carl Faelten - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s10",
+   "url": "https://en.wikipedia.org/wiki/George_Whitefield_Chadwick",
+   "title": "George Whitefield Chadwick - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s11",
+   "url": "https://en.wikipedia.org/wiki/Quincy_Porter",
+   "title": "Quincy Porter - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s12",
+   "url": "https://en.wikipedia.org/wiki/Harrison_Keller",
+   "title": "Harrison Keller - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s13",
+   "url": "https://en.wikipedia.org/wiki/Gunther_Schuller",
+   "title": "Gunther Schuller - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s14",
+   "url": "https://en.wikipedia.org/wiki/Third_stream",
+   "title": "Third stream - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s15",
+   "url": "https://en.wikipedia.org/wiki/Robert_Freeman_(musician)",
+   "title": "Robert Freeman (musician) - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s16",
+   "url": "https://en.wikipedia.org/wiki/2018_in_classical_music",
+   "title": "2018 in classical music - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s17",
+   "url": "https://de.wikipedia.org/wiki/Laurence_Lesser",
+   "title": "Laurence Lesser – Wikipedia",
+   "publisher": "Wikipedia (German)",
+   "kind": "encyclopedia",
+   "lang": "de",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s18",
+   "url": "https://ru.wikipedia.org/wiki/Турже,_Эбен",
+   "title": "Турже, Эбен — Википедия",
+   "publisher": "Wikipedia (Russian)",
+   "kind": "encyclopedia",
+   "lang": "ru",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s19",
+   "url": "https://ru.wikipedia.org/wiki/Фельтен,_Карл",
+   "title": "Фельтен, Карл — Википедия",
+   "publisher": "Wikipedia (Russian)",
+   "kind": "encyclopedia",
+   "lang": "ru",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s20",
+   "url": "https://ru.wikipedia.org/wiki/Гудрич,_Уоллес",
+   "title": "Гудрич, Уоллес — Википедия",
+   "publisher": "Wikipedia (Russian)",
+   "kind": "encyclopedia",
+   "lang": "ru",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s21",
+   "url": "https://ru.wikipedia.org/wiki/Чедуик,_Джордж_Уайтфилд",
+   "title": "Чедуик, Джордж Уайтфилд — Википедия",
+   "publisher": "Wikipedia (Russian)",
+   "kind": "encyclopedia",
+   "lang": "ru",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s22",
+   "url": "https://ru.wikipedia.org/wiki/Портер,_Куинси",
+   "title": "Портер, Куинси — Википедия",
+   "publisher": "Wikipedia (Russian)",
+   "kind": "encyclopedia",
+   "lang": "ru",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s23",
+   "url": "https://ru.wikipedia.org/wiki/Шуллер,_Гунтер",
+   "title": "Шуллер, Гунтер — Википедия",
+   "publisher": "Wikipedia (Russian)",
+   "kind": "encyclopedia",
+   "lang": "ru",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s24",
+   "url": "https://ru.wikipedia.org/wiki/Стайнер,_Дэниел",
+   "title": "Стайнер, Дэниел — Википедия",
+   "publisher": "Wikipedia (Russian)",
+   "kind": "encyclopedia",
+   "lang": "ru",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s25",
+   "url": "https://en.wikipedia.org/wiki/Jordan_Hall_(Boston)",
+   "title": "Jordan Hall (Boston) - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s26",
+   "url": "https://en.wikipedia.org/wiki/Ran_Blake",
+   "title": "Ran Blake - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s27",
+   "url": "https://en.wikipedia.org/wiki/George_Russell_(composer)",
+   "title": "George Russell (composer) - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s28",
+   "url": "https://en.wikipedia.org/wiki/Jaki_Byard",
+   "title": "Jaki Byard - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s29",
+   "url": "https://en.wikipedia.org/wiki/Hankus_Netsky",
+   "title": "Hankus Netsky - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s30",
+   "url": "https://en.wikipedia.org/wiki/Ken_Schaphorst",
+   "title": "Ken Schaphorst - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s31",
+   "url": "https://en.wikipedia.org/wiki/Hugh_Wolff",
+   "title": "Hugh Wolff - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s32",
+   "url": "https://en.wikipedia.org/wiki/Michael_Gandolfi",
+   "title": "Michael Gandolfi - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s33",
+   "url": "https://en.wikipedia.org/wiki/Kim_Kashkashian",
+   "title": "Kim Kashkashian - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s34",
+   "url": "https://en.wikipedia.org/wiki/Miriam_Fried",
+   "title": "Miriam Fried - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s35",
+   "url": "https://en.wikipedia.org/wiki/Paul_Katz",
+   "title": "Paul Katz - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s36",
+   "url": "https://en.wikipedia.org/wiki/Donald_Weilerstein",
+   "title": "Donald Weilerstein - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s37",
+   "url": "https://en.wikipedia.org/wiki/Benjamin_Zander",
+   "title": "Benjamin Zander - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s38",
+   "url": "https://en.wikipedia.org/wiki/Phi_Mu_Alpha_Sinfonia",
+   "title": "Phi Mu Alpha Sinfonia - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s39",
+   "url": "https://en.wikipedia.org/wiki/The_New_England_Ragtime_Ensemble",
+   "title": "New England Ragtime Ensemble - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s40",
+   "url": "https://en.wikipedia.org/wiki/Bruce_Brubaker",
+   "title": "Bruce Brubaker - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s41",
+   "url": "https://en.wikipedia.org/wiki/Marc-André_Hamelin",
+   "title": "Marc-André Hamelin - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s42",
+   "url": "https://en.wikipedia.org/wiki/Dang_Thai_Son",
+   "title": "Đặng Thái Sơn - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s43",
+   "url": "https://en.wikipedia.org/wiki/Jane_Eaglen",
+   "title": "Jane Eaglen - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s44",
+   "url": "https://en.wikipedia.org/wiki/Borromeo_String_Quartet",
+   "title": "Borromeo String Quartet - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s45",
+   "url": "https://en.wikipedia.org/wiki/Jason_Moran_(musician)",
+   "title": "Jason Moran (musician) - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s46",
+   "url": "https://en.wikipedia.org/wiki/Dominique_Eade",
+   "title": "Dominique Eade - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s47",
+   "url": "https://en.wikipedia.org/wiki/Kati_Agócs",
+   "title": "Kati Agócs - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s48",
+   "url": "https://en.wikipedia.org/wiki/Eliot_Fisk",
+   "title": "Eliot Fisk - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s49",
+   "url": "https://en.wikipedia.org/wiki/Paula_Robison",
+   "title": "Paula Robison - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s51",
+   "url": "https://en.wikipedia.org/wiki/List_of_New_England_Conservatory_people",
+   "title": "List of New England Conservatory people - Wikipedia",
+   "publisher": "Wikipedia (English)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s50",
+   "url": "https://aec-music.eu/member/new-england-conservatory",
+   "title": "New England Conservatory | AEC (member details)",
+   "publisher": "Association Européenne des Conservatoires (AEC)",
+   "kind": "register",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  }
+ ],
+ "names": [
+  {
+   "name": "New England Conservatory of Music",
+   "from": "1867",
+   "to": null,
+   "src": [
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "quote": "both the National Historic Landmark and the National Register of Historic Places nominations designate \"New England Conservatory of Music\" as the name listed in these registries",
+   "note": "The US national register (NCES/IPEDS) lists the institution as \"The New England Conservatory of Music\". No fetched source dates a formal change of name; the start year is the year of opening."
+  },
+  {
+   "name": "New England Conservatory",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1",
+    "s50",
+    "s8"
+   ],
+   "quote": "Although the institution is known today as New England Conservatory",
+   "note": "Name in present-day use (abbreviation: NEC), also the form of the institution's own entry in the AEC member directory; the sources do not say since when."
+  }
+ ],
+ "leaders": [
+  {
+   "name": "Eben Tourjée",
+   "nameLatin": null,
+   "title": "Director",
+   "from": "1867",
+   "to": "1890",
+   "acting": false,
+   "src": [
+    "s4",
+    "s18",
+    "s1",
+    "s6"
+   ],
+   "quote": "Эбен Турже (1867—1890)",
+   "note": "Founder. Years from the Russian Wikipedia list \"Руководители консерватории\" (heads of the conservatory), which gives years only and no titles. The Russian biography says he led the conservatory until 1890; the Japanese article gives 1867–1891 (see conflicts). Title: the Russian article on Faelten calls Faelten the second director; a reference in the English article labels Tourjée \"Director/President\"."
+  },
+  {
+   "name": "Carl Faelten",
+   "nameLatin": null,
+   "title": "Director",
+   "from": "1890",
+   "to": "1897",
+   "acting": false,
+   "src": [
+    "s9",
+    "s4",
+    "s19"
+   ],
+   "quote": "He was music director of the New England Conservatory from 1890 to 1897.",
+   "note": "The English biography says \"music director\"; the Russian biography says he became the second director («вторым директором») in 1890 and left the post in 1897. Russian list: Карл Фельтен (1890—1897)."
+  },
+  {
+   "name": "George Whitefield Chadwick",
+   "nameLatin": null,
+   "title": "Director",
+   "from": "1897",
+   "to": "1930",
+   "acting": false,
+   "src": [
+    "s10",
+    "s4",
+    "s21",
+    "s1"
+   ],
+   "quote": "In 1897, Chadwick was appointed director of New England Conservatory.",
+   "note": "End year 1930 only from the Russian list: Джордж Уайтфилд Чедуик (1897—1930)."
+  },
+  {
+   "name": "Wallace Goodrich",
+   "nameLatin": null,
+   "title": "Director",
+   "from": "1931",
+   "to": "1942",
+   "acting": false,
+   "src": [
+    "s20",
+    "s4",
+    "s10"
+   ],
+   "quote": "в 1931—1942 гг. был директором консерватории",
+   "note": "Sources are Russian-language only (biography: «директор»; list: Уоллес Гудрич (1931—1942)); the Russian biography gives his English name as John Wallace Goodrich."
+  },
+  {
+   "name": "Quincy Porter",
+   "nameLatin": null,
+   "title": "Director",
+   "from": "1942",
+   "to": "1946",
+   "acting": false,
+   "src": [
+    "s11",
+    "s4",
+    "s22"
+   ],
+   "quote": "Porter became dean (1938–42) and then director (1942–46) of the New England Conservatory of Music",
+   "note": "Russian list: Куинси Портер (1942—1946)."
+  },
+  {
+   "name": "Harrison Keller",
+   "nameLatin": null,
+   "title": "Director",
+   "from": "1946",
+   "to": "1952",
+   "acting": false,
+   "src": [
+    "s12",
+    "s4"
+   ],
+   "quote": "From 1947 to 1952, he served as the conservatory’s sixth director; and from 1952 to 1958, president of its board of directors.",
+   "note": "Start year: the Russian list gives 1946—1958 and the English biography cites the conservatory archives record group \"Records of Harrison Keller, Director/President, 1946 -1958\", while its running text says director from 1947 (New York Times, 6 May 1947: elected director). 1946 is followed here; see conflicts."
+  },
+  {
+   "name": "Harrison Keller",
+   "nameLatin": null,
+   "title": "President",
+   "from": "1952",
+   "to": "1958",
+   "acting": false,
+   "src": [
+    "s12",
+    "s1",
+    "s4"
+   ],
+   "quote": "Biographical sketch, RG 1.4: Records of Harrison Keller, Director/President, 1946 -1958.",
+   "note": "The English article on the conservatory calls him \"president Harrison Keller\" for the 1950s; his biography words the 1952–1958 post as \"president of its board of directors\". The change of title in 1952 is taken from that sentence."
+  },
+  {
+   "name": "Джеймс Элифирис",
+   "nameLatin": "James Aliferis",
+   "title": "руководитель консерватории",
+   "from": "1958",
+   "to": "1962",
+   "acting": false,
+   "src": [
+    "s4"
+   ],
+   "quote": "Джеймс Элифирис (1958—1962)",
+   "note": "Only source: the Russian Wikipedia list \"Руководители консерватории\" (heads of the conservatory), which gives years only and no titles. The Latin form is a back-transcription of the Russian spelling and is not confirmed by any fetched page; the title of the time (probably President) is not stated."
+  },
+  {
+   "name": "Честер Уильямс",
+   "nameLatin": "Chester Williams",
+   "title": "руководитель консерватории",
+   "from": "1962",
+   "to": "1967",
+   "acting": false,
+   "src": [
+    "s4"
+   ],
+   "quote": "Честер Уильямс (1962—1967)",
+   "note": "Only source: the Russian Wikipedia list \"Руководители консерватории\" (heads of the conservatory), which gives years only and no titles. The Latin form is a back-transcription of the Russian spelling and is not confirmed by any fetched page; the title of the time (probably President) is not stated."
+  },
+  {
+   "name": "Gunther Schuller",
+   "nameLatin": null,
+   "title": "President",
+   "from": "1967",
+   "to": "1977",
+   "acting": false,
+   "src": [
+    "s1",
+    "s14",
+    "s4",
+    "s13",
+    "s23"
+   ],
+   "quote": "In 1967, composer, conductor, and author Gunther Schuller was selected President of NEC, just as the school was celebrating its centennial.",
+   "note": "End year from the article \"Third stream\" (\"when he was the president from 1967 to 1977\") and the Russian list: Гунтер Шуллер (1967—1977). The Russian biography says 1966—1977 (see conflicts)."
+  },
+  {
+   "name": "Стенли Боллинджер",
+   "nameLatin": "Stanley Ballinger",
+   "title": "руководитель консерватории",
+   "from": "1977",
+   "to": "1982",
+   "acting": false,
+   "src": [
+    "s4"
+   ],
+   "quote": "Стенли Боллинджер (1977—1982)",
+   "note": "Only source: the Russian Wikipedia list \"Руководители консерватории\" (heads of the conservatory), which gives years only and no titles. The Latin form is a back-transcription of the Russian spelling and is not confirmed by any fetched page; the title of the time (probably President) is not stated."
+  },
+  {
+   "name": "Laurence Lesser",
+   "nameLatin": null,
+   "title": "President",
+   "from": "1983",
+   "to": "1996",
+   "acting": false,
+   "src": [
+    "s17",
+    "s1",
+    "s4"
+   ],
+   "quote": "1983 wurde er Präsident des Konservatoriums und hatte diese Position bis 1996 inne.",
+   "note": "The English article on the conservatory also says the school was headed by Laurence Lesser from 1983 to 1996. The Russian list gives 1982—1996 (see conflicts)."
+  },
+  {
+   "name": "Robert Freeman",
+   "nameLatin": null,
+   "title": "President",
+   "from": "1996",
+   "to": "1999",
+   "acting": false,
+   "src": [
+    "s15",
+    "s4"
+   ],
+   "quote": "From the fall of 1996 through the spring of 1999 he served as president of the New England Conservatory",
+   "note": "The Russian list gives Роберт Фримен (1997—1999) (see conflicts)."
+  },
+  {
+   "name": "Daniel Steiner",
+   "nameLatin": null,
+   "title": "President",
+   "from": "1999",
+   "to": "2006",
+   "acting": false,
+   "src": [
+    "s1",
+    "s24",
+    "s4"
+   ],
+   "quote": "During his tenure from 1999 to 2006",
+   "note": "Russian biography: became president in 1999 («в 1999 году возглавил консерваторию как президент»); he died on 11 June 2006. Russian list: Дэниел Стайнер (1999—2006)."
+  },
+  {
+   "name": "Tony Woodcock",
+   "nameLatin": null,
+   "title": "President",
+   "from": "2007",
+   "to": "2015",
+   "acting": false,
+   "src": [
+    "s1",
+    "s4"
+   ],
+   "quote": "In 2007, Tony Woodcock took the helm and served as NEC's president until 2015.",
+   "note": "Russian list: Тони Вудкок (с 2007 года)."
+  },
+  {
+   "name": "Andrea Kalyn",
+   "nameLatin": null,
+   "title": "President",
+   "from": "2019-01",
+   "to": null,
+   "acting": false,
+   "src": [
+    "s1",
+    "s16",
+    "s6"
+   ],
+   "quote": "In January 2019, Andrea Kalyn became NEC's 17th and first female president.",
+   "note": "Appointment announced on 1 August 2018, \"effective January 2019\" (2018 in classical music). Still shown as President in the English infobox and as current head (現学長) in the Japanese article at the time of access (2026-12-29). No fetched source names the head between 2015 and January 2019."
+  }
+ ],
+ "officers": [
+  {
+   "name": "Richard Giarusso",
+   "title": "Dean (Academic)",
+   "role": "dean",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Dean | Richard Giarusso (Academic) and Hank Mou (Artistic)",
+   "note": "Wikipedia infobox only; the official site could not be read to confirm the exact title."
+  },
+  {
+   "name": "Hank Mou",
+   "title": "Dean (Artistic)",
+   "role": "dean",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Dean | Richard Giarusso (Academic) and Hank Mou (Artistic)",
+   "note": "Wikipedia infobox only; the official site could not be read to confirm the exact title."
+  },
+  {
+   "name": "Ken Schaphorst",
+   "title": "Chairman of the Jazz Studies Department",
+   "role": "head",
+   "unit": "Jazz Studies Department",
+   "from": "2001",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s30"
+   ],
+   "quote": "returning to Boston to become Chairman of the Jazz Studies Department at New England Conservatory of Music in 2001"
+  },
+  {
+   "name": "Hankus Netsky",
+   "title": "Chair, Contemporary Improvisation Department",
+   "role": "head",
+   "unit": "Contemporary Improvisation Department (renamed Contemporary Musical Arts in 2022)",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s29",
+    "s14"
+   ],
+   "quote": "He chairs the Contemporary Improvisation Department at the New England Conservatory .",
+   "note": "As stated by Wikipedia at the time of access; the biography still uses the department name from before 2022 and may be out of date."
+  },
+  {
+   "name": "Michael Gandolfi",
+   "title": "Chair of the composition department",
+   "role": "head",
+   "unit": "Composition department",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s32"
+   ],
+   "quote": "He chairs the composition department at the New England Conservatory of Music (NEC)."
+  },
+  {
+   "name": "Hugh Wolff",
+   "title": "Director of orchestras",
+   "role": "head",
+   "unit": "Orchestras",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s31",
+    "s1"
+   ],
+   "quote": "Wolff is director of orchestras and teaches orchestral conducting at the New England Conservatory of Music in Boston, Massachusetts."
+  },
+  {
+   "name": "Bruce Brubaker",
+   "title": "Chair of Piano",
+   "role": "head",
+   "unit": "Piano",
+   "from": "2005",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s40"
+   ],
+   "quote": "In 2005, Brubaker became Chair of Piano at New England Conservatory.",
+   "note": "The same biography says he also serves as Curator of Piano Programming."
+  },
+  {
+   "name": "Wallace Goodrich",
+   "title": "Dean",
+   "role": "dean",
+   "unit": null,
+   "from": "1907",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s20"
+   ],
+   "quote": "в 1907 году занял пост декана",
+   "note": "The source says he took the post of dean in 1907 and was director in 1931–1942; the end of the deanship is not stated."
+  },
+  {
+   "name": "Quincy Porter",
+   "title": "Dean",
+   "role": "dean",
+   "unit": null,
+   "from": "1938",
+   "to": "1942",
+   "asOf": null,
+   "src": [
+    "s11"
+   ],
+   "quote": "Porter became dean (1938–42) and then director (1942–46) of the New England Conservatory of Music"
+  },
+  {
+   "name": "Harrison Keller",
+   "title": "Head of the violin department",
+   "role": "head",
+   "unit": "Violin department",
+   "from": "1921",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s12"
+   ],
+   "quote": "Keller joined the faculty of New England Conservatory of Music in 1921 as head of the violin department.",
+   "note": "According to the same source he was head of the string department from 1922 to 1946; an end of the violin-department post is not stated."
+  },
+  {
+   "name": "Harrison Keller",
+   "title": "Head of the string department",
+   "role": "head",
+   "unit": "String department",
+   "from": "1922",
+   "to": "1946",
+   "asOf": null,
+   "src": [
+    "s12"
+   ],
+   "quote": "From 1922 to 1946, Keller was head of the string department."
+  },
+  {
+   "name": "Ran Blake",
+   "title": "Community Services Director",
+   "role": "other",
+   "unit": "Community Services department",
+   "from": "1967",
+   "to": "1973",
+   "asOf": null,
+   "src": [
+    "s26"
+   ],
+   "quote": "recruited Blake to fill a faculty position as the Conservatory's Community Services Director."
+  },
+  {
+   "name": "Ran Blake",
+   "title": "Chair of the Third Stream Department",
+   "role": "head",
+   "unit": "Third Stream Department (later Contemporary Improvisation)",
+   "from": "1973",
+   "to": "2005",
+   "asOf": null,
+   "src": [
+    "s14",
+    "s26"
+   ],
+   "quote": "appointing pianist-composer Ran Blake as department chair in 1973",
+   "note": "Both sources say he led the department until 2005."
+  },
+  {
+   "name": "Laurence Lesser",
+   "title": "Leiter des Cello-Departments (head of the cello department)",
+   "role": "head",
+   "unit": "Cello department",
+   "from": "1974",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s17"
+   ],
+   "quote": "Im Jahr 1974 lud ihn Gunther Schuller ein, die Leitung des Cello-Departments am New England Conservatory zu übernehmen.",
+   "note": "End not stated; he became President in 1983."
+  }
+ ],
+ "units": [
+  {
+   "name": "Preparatory School (NEC Prep)",
+   "kind": "school",
+   "parent": null,
+   "fieldsEn": [
+    "pre-college",
+    "music theory",
+    "composition",
+    "chamber music",
+    "orchestra",
+    "jazz",
+    "early music",
+    "early childhood music education"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1",
+    "s5"
+   ],
+   "quote": "New England Conservatory's Preparatory School is an open-enrollment institution for pre-college students, with over 225 faculty members and 1,300 students ages 0–18."
+  },
+  {
+   "name": "School of Continuing Education",
+   "kind": "school",
+   "parent": null,
+   "fieldsEn": [
+    "continuing education"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1",
+    "s5"
+   ],
+   "quote": "1,500 more in its Preparatory School and School of Continuing Education"
+  },
+  {
+   "name": "Jazz Studies Department",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "jazz",
+    "jazz composition"
+   ],
+   "from": "1969",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s27",
+    "s1",
+    "s30",
+    "s6",
+    "s50"
+   ],
+   "quote": "appointed Russell to teach the Lydian Concept in the newly created jazz studies department",
+   "note": "The English article on the conservatory dates the first jazz degree programme to 1969; Ken Schaphorst became chairman of the Jazz Studies Department in 2001."
+  },
+  {
+   "name": "Third Stream Department",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "third stream",
+    "jazz",
+    "improvisation"
+   ],
+   "from": "1973",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s14",
+    "s26",
+    "s1"
+   ],
+   "quote": "Gunther Schuller established a Third Stream Department with associated degree programs, appointing pianist-composer Ran Blake as department chair in 1973.",
+   "note": "Later renamed Contemporary Improvisation; the year of that first renaming is not given in the fetched sources."
+  },
+  {
+   "name": "Contemporary Improvisation Department",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "improvisation",
+    "jazz",
+    "world music"
+   ],
+   "from": null,
+   "to": "2022",
+   "asOf": null,
+   "src": [
+    "s1",
+    "s14"
+   ],
+   "quote": "Eventually, it gained its own department and degree program, first renamed Contemporary Improvisation, and renamed again in 2022 to Contemporary Musical Arts (CMA)."
+  },
+  {
+   "name": "Contemporary Musical Arts (CMA) department",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "improvisation",
+    "world music",
+    "jazz",
+    "aural traditions"
+   ],
+   "from": "2022",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1",
+    "s26",
+    "s6",
+    "s50"
+   ],
+   "quote": "The CMA department incorporates a wide variety of global and ethnic musical traditions, aural traditions, and improvisation into the conservatory's traditionally classical roots."
+  },
+  {
+   "name": "Institute for Concert Artists and Professional Programs",
+   "kind": "institute",
+   "parent": null,
+   "fieldsEn": [
+    "performance"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s50"
+   ],
+   "quote": "the musicians in the Conservatory’s tuition-free Institute for Concert Artists and Professional Programs",
+   "note": "From the institution's own text in the AEC member directory."
+  },
+  {
+   "name": "Expanded Education Department",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "pre-college",
+    "continuing education"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s50"
+   ],
+   "quote": "Through its Expanded Education Department, NEC also nurtures the youngest among us and those who are returning to or just discovering music",
+   "note": "From the institution's own text in the AEC member directory; the page does not say how this department relates to the Preparatory School and the School of Continuing Education named by Wikipedia."
+  },
+  {
+   "name": "Composition department",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "composition"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s32",
+    "s47",
+    "s6"
+   ],
+   "quote": "He chairs the composition department at the New England Conservatory of Music (NEC)."
+  },
+  {
+   "name": "Community Performances and Partnerships department",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "community engagement"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "creating the Community Services department, known today as the Community Performances and Partnerships department",
+   "note": "Created as the Community Services department under Gunther Schuller (President 1967–1977)."
+  },
+  {
+   "name": "Center for Cultural Equity and Belonging (CEB)",
+   "kind": "centre",
+   "parent": null,
+   "fieldsEn": [],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "founded the Center for Cultural Equity and Belonging (CEB) to shape, support, and advance institutional practices relative to equity, diversity, inclusion, and belonging",
+   "note": "Founded by President Andrea Kalyn (in office from January 2019); the year is not given."
+  },
+  {
+   "name": "Strings (弦楽器)",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [
+    "violin",
+    "viola",
+    "cello",
+    "double bass",
+    "harp",
+    "guitar"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s6",
+    "s2"
+   ],
+   "quote": "弦楽器 （ ヴァイオリン 、 ヴィオラ 、 チェロ 、 コントラバス 、 ハープ 、 ギター ）",
+   "note": "Area of study in which degree and diploma courses are offered according to the Japanese Wikipedia article (which cites the conservatory's website); whether it is an organisational department could not be checked on the official site. Composition, jazz and contemporary musical arts from the same list are recorded as departments above."
+  },
+  {
+   "name": "Woodwinds (木管楽器)",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [
+    "flute",
+    "oboe",
+    "clarinet",
+    "bassoon",
+    "saxophone"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s6",
+    "s2"
+   ],
+   "quote": "木管楽器 （ フルート 、 オーボエ 、 クラリネット 、 ファゴット 、 サクソフォーン ）",
+   "note": "Area of study in which degree and diploma courses are offered according to the Japanese Wikipedia article (which cites the conservatory's website); whether it is an organisational department could not be checked on the official site. Composition, jazz and contemporary musical arts from the same list are recorded as departments above."
+  },
+  {
+   "name": "Brass (金管楽器)",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [
+    "horn",
+    "trumpet",
+    "trombone",
+    "euphonium",
+    "tuba"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s6",
+    "s2"
+   ],
+   "quote": "金管楽器 （ ホルン 、 トランペット 、 トロンボーン 、 ユーフォニアム 、 テューバ ）",
+   "note": "Area of study in which degree and diploma courses are offered according to the Japanese Wikipedia article (which cites the conservatory's website); whether it is an organisational department could not be checked on the official site. Composition, jazz and contemporary musical arts from the same list are recorded as departments above."
+  },
+  {
+   "name": "Percussion (打楽器)",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [
+    "percussion"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s6",
+    "s2"
+   ],
+   "quote": "打楽器 ピアノ ・ フォルテピアノ ・ コラボレイティブ・ピアノ",
+   "note": "Area of study in which degree and diploma courses are offered according to the Japanese Wikipedia article (which cites the conservatory's website); whether it is an organisational department could not be checked on the official site. Composition, jazz and contemporary musical arts from the same list are recorded as departments above."
+  },
+  {
+   "name": "Piano, fortepiano and collaborative piano (ピアノ・フォルテピアノ・コラボレイティブ・ピアノ)",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [
+    "piano",
+    "fortepiano",
+    "collaborative piano"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s6",
+    "s40",
+    "s2"
+   ],
+   "quote": "ピアノ ・ フォルテピアノ ・ コラボレイティブ・ピアノ",
+   "note": "Area of study in which degree and diploma courses are offered according to the Japanese Wikipedia article (which cites the conservatory's website); whether it is an organisational department could not be checked on the official site. Composition, jazz and contemporary musical arts from the same list are recorded as departments above."
+  },
+  {
+   "name": "Voice and opera (声楽・オペラ)",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [
+    "voice",
+    "opera"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s6",
+    "s2"
+   ],
+   "quote": "声楽 ・ オペラ 室内楽 作曲",
+   "note": "Area of study in which degree and diploma courses are offered according to the Japanese Wikipedia article (which cites the conservatory's website); whether it is an organisational department could not be checked on the official site. Composition, jazz and contemporary musical arts from the same list are recorded as departments above."
+  },
+  {
+   "name": "Chamber music (室内楽)",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [
+    "chamber music"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s6"
+   ],
+   "quote": "声楽 ・ オペラ 室内楽 作曲",
+   "note": "Area of study in which degree and diploma courses are offered according to the Japanese Wikipedia article (which cites the conservatory's website); whether it is an organisational department could not be checked on the official site. Composition, jazz and contemporary musical arts from the same list are recorded as departments above."
+  },
+  {
+   "name": "Conducting: orchestral, choral, wind ensemble (指揮)",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [
+    "conducting",
+    "orchestral conducting",
+    "choral conducting",
+    "wind ensemble conducting"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s6",
+    "s2"
+   ],
+   "quote": "指揮 （ オーケストラ ・ 合唱 ・ 吹奏楽 ）",
+   "note": "Area of study in which degree and diploma courses are offered according to the Japanese Wikipedia article (which cites the conservatory's website); whether it is an organisational department could not be checked on the official site. Composition, jazz and contemporary musical arts from the same list are recorded as departments above."
+  },
+  {
+   "name": "Musicology and music theory (音楽学・音楽理論)",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [
+    "musicology",
+    "music theory"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s6",
+    "s2"
+   ],
+   "quote": "音楽学 ・ 音楽理論",
+   "note": "Area of study in which degree and diploma courses are offered according to the Japanese Wikipedia article (which cites the conservatory's website); whether it is an organisational department could not be checked on the official site. Composition, jazz and contemporary musical arts from the same list are recorded as departments above."
+  },
+  {
+   "name": "Violin department",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "violin"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "1921",
+   "src": [
+    "s12"
+   ],
+   "quote": "Keller joined the faculty of New England Conservatory of Music in 1921 as head of the violin department."
+  },
+  {
+   "name": "String department",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "violin",
+    "viola",
+    "cello",
+    "double bass",
+    "strings"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "1922",
+   "src": [
+    "s12"
+   ],
+   "quote": "From 1922 to 1946, Keller was head of the string department.",
+   "note": "Documented for 1922–1946 under Harrison Keller; fieldsEn is a generic gloss of \"string department\"."
+  },
+  {
+   "name": "Cello department",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "cello"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "1974",
+   "src": [
+    "s17"
+   ],
+   "quote": "die Leitung des Cello-Departments am New England Conservatory zu übernehmen"
+  },
+  {
+   "name": "Academic studies department",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "academic studies",
+    "music theory"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "1958",
+   "src": [
+    "s1"
+   ],
+   "quote": "Keller also established an academic studies department and developed a full four-year theory curriculum.",
+   "note": "Established under Harrison Keller in the 1950s (he headed the school until 1958); the exact year is not given."
+  },
+  {
+   "name": "Department of Music for Young People",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "pre-college"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "1958",
+   "src": [
+    "s1"
+   ],
+   "quote": "Keller later founded the Department of Music for Young People, the precursor to NEC's present-day Preparatory School",
+   "note": "Founded by Harrison Keller (head of the school until 1958); the exact year is not given."
+  },
+  {
+   "name": "Community Services department",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "community engagement"
+   ],
+   "from": "1967",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s26",
+    "s1"
+   ],
+   "quote": "In 1967, Schuller, president of the New England Conservatory , recruited Blake to fill a faculty position as the Conservatory's Community Services Director.",
+   "note": "Today the Community Performances and Partnerships department."
+  },
+  {
+   "name": "Music education department",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "music education"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "1977",
+   "src": [
+    "s1"
+   ],
+   "quote": "Additional changes to the curriculum included a new program in early musical performance, as well as an overhaul of the music education department.",
+   "note": "Mentioned for Gunther Schuller's presidency (1967–1977); no founding year given. The conservatory offered a course in public school music already in its first years (same source)."
+  }
+ ],
+ "figures": [
+  {
+   "what": "students",
+   "value": 853,
+   "unit": "fő (total enrollment, Fall 2024)",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "s2",
+    "s3"
+   ],
+   "quote": "Total enrollment | 853"
+  },
+  {
+   "what": "students",
+   "value": 421,
+   "unit": "fő (undergraduate enrollment, Fall 2024)",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "s2",
+    "s3"
+   ],
+   "quote": "Undergraduate enrollment | 421",
+   "part": true,
+   "note": "[Részadat: csak az alapképzés]"
+  },
+  {
+   "what": "students",
+   "value": 432,
+   "unit": "fő (graduate enrollment, Fall 2024)",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "s2"
+   ],
+   "quote": "Graduate enrollment | 432",
+   "part": true,
+   "note": "[Részadat: csak a mester- és posztgraduális képzés]"
+  },
+  {
+   "what": "teaching_staff",
+   "value": 116,
+   "unit": "fő (full-time instructional faculty, Fall 2024)",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "s2"
+   ],
+   "quote": "Total faculty | 116 | 266",
+   "note": "Table \"Faculty and graduate assistants by primary function, Fall 2024\": columns Full time | Part time. The register also gives a student-to-faculty ratio of 5 to 1."
+  },
+  {
+   "what": "teaching_staff",
+   "value": 266,
+   "unit": "fő (part-time instructional faculty, Fall 2024)",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "s2"
+   ],
+   "quote": "Total faculty | 116 | 266",
+   "note": "Table \"Faculty and graduate assistants by primary function, Fall 2024\": columns Full time | Part time."
+  },
+  {
+   "what": "staff_total",
+   "value": 595,
+   "unit": "fő (employees, September 2020)",
+   "year": 2020,
+   "scope": "institution",
+   "src": [
+    "s8"
+   ],
+   "quote": "employees 595 point in time September 2020",
+   "note": "Wikidata statement, with the Integrated Postsecondary Education Data System (IPEDS) given as its reference."
+  },
+  {
+   "what": "intl_share_pct",
+   "value": 41.3,
+   "unit": "% (non-resident alien share of undergraduate enrollment, Fall 2024)",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "s3"
+   ],
+   "quote": "Non-resident alien: | 41.3%"
+  },
+  {
+   "what": "applicants",
+   "value": 1112,
+   "unit": "fő (undergraduate applicants, Fall 2024)",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "s2"
+   ],
+   "quote": "Number of applicants | 1,112 | 452 | 469",
+   "note": "Columns: Total | Male | Female."
+  },
+  {
+   "what": "admitted",
+   "value": 41,
+   "unit": "% of undergraduate applicants admitted (Fall 2024)",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "s2"
+   ],
+   "quote": "Percent admitted | 41% | 48% | 38%",
+   "note": "The register gives a percentage, not a head count; 30% of those admitted enrolled (\"Percent admitted who enrolled | 30% | 29% | 29%\")."
+  },
+  {
+   "what": "tuition",
+   "value": 60750,
+   "unit": "USD/év (tuition and fees, full-time beginning undergraduates, 2024-2025)",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "s2"
+   ],
+   "quote": "Tuition and fees | $53,730 | $55,910 | $58,550 | $60,750 | 3.8%",
+   "note": "Columns: 2021-2022 | 2022-2023 | 2023-2024 | 2024-2025. The NCES Global Locator page labels the same amounts one academic year later (see conflicts)."
+  },
+  {
+   "what": "tuition",
+   "value": 58550,
+   "unit": "USD/év (tuition and fees, full-time beginning undergraduates, 2023-2024)",
+   "year": 2023,
+   "scope": "institution",
+   "src": [
+    "s2"
+   ],
+   "quote": "Tuition and fees | $53,730 | $55,910 | $58,550 | $60,750 | 3.8%",
+   "note": "Columns: 2021-2022 | 2022-2023 | 2023-2024 | 2024-2025."
+  },
+  {
+   "what": "tuition",
+   "value": 58910,
+   "unit": "USD/év (average graduate tuition, 2024-2025; fees $1,840 extra)",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "s2"
+   ],
+   "quote": "Average graduate student tuition and fees for academic year | 2024-2025 Tuition | $58,910 Fees | $1,840"
+  },
+  {
+   "what": "students",
+   "value": 1212,
+   "unit": "fő (students enrolled by the end of 1868)",
+   "year": 1868,
+   "scope": "institution",
+   "src": [
+    "s1"
+   ],
+   "quote": "By the end of 1868, the conservatory had grown from its original seven rooms to twenty-five, with 1,212 students enrolled."
+  },
+  {
+   "what": "students",
+   "value": 2300,
+   "unit": "fő (\"over 2,300 students\")",
+   "year": 1946,
+   "scope": "institution",
+   "src": [
+    "s1"
+   ],
+   "quote": "by 1946, enrollment had doubled to over 2,300 students",
+   "note": "According to the source, fifty percent of those degree candidates were enrolled through the G.I. Bill."
+  }
+ ],
+ "teachers": [
+  {
+   "name": "Kim Kashkashian",
+   "title": null,
+   "fieldEn": "viola",
+   "field": "viola and chamber music",
+   "unit": null,
+   "from": "2000",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s33",
+    "s5",
+    "s51"
+   ],
+   "quote": "began teaching viola and chamber music at New England Conservatory in Boston in fall 2000"
+  },
+  {
+   "name": "Paul Katz",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "cello",
+   "unit": null,
+   "from": "2001",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s35",
+    "s5",
+    "s51"
+   ],
+   "quote": "Since 2001 Katz has taught at the New England Conservatory"
+  },
+  {
+   "name": "Donald Weilerstein",
+   "title": "Dorothy Richard Starling Chair in Violin Studies",
+   "fieldEn": "violin",
+   "field": "violin",
+   "unit": null,
+   "from": "2004",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s36",
+    "s5"
+   ],
+   "quote": "Since 2004, he has been the Dorothy Richard Starling Chair in Violin Studies at New England Conservatory of Music"
+  },
+  {
+   "name": "Miriam Fried",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "violin",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s34",
+    "s5"
+   ],
+   "quote": "She is a member of the faculty of the New England Conservatory ."
+  },
+  {
+   "name": "Hugh Wolff",
+   "title": "Director of orchestras",
+   "fieldEn": "conducting",
+   "field": "orchestral conducting",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s31",
+    "s5",
+    "s51"
+   ],
+   "quote": "Wolff is director of orchestras and teaches orchestral conducting at the New England Conservatory of Music"
+  },
+  {
+   "name": "Michael Gandolfi",
+   "title": "Chair of the composition department",
+   "fieldEn": "composition",
+   "field": "composition",
+   "unit": "Composition department",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s32",
+    "s5",
+    "s51"
+   ],
+   "quote": "He chairs the composition department at the New England Conservatory of Music (NEC)."
+  },
+  {
+   "name": "Ken Schaphorst",
+   "title": "Chairman of the Jazz Studies Department",
+   "fieldEn": "jazz",
+   "field": "jazz studies (composition, arranging)",
+   "unit": "Jazz Studies Department",
+   "from": "2001",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s30",
+    "s51"
+   ],
+   "quote": "Chairman of the Jazz Studies Department at New England Conservatory of Music in 2001"
+  },
+  {
+   "name": "Hankus Netsky",
+   "title": "Chair, Contemporary Improvisation Department",
+   "fieldEn": "improvisation",
+   "field": "jazz and contemporary improvisation",
+   "unit": "Contemporary Improvisation Department",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s29",
+    "s51"
+   ],
+   "quote": "He is currently an instructor in jazz and contemporary improvisation at the New England Conservatory in Boston ."
+  },
+  {
+   "name": "Bruce Brubaker",
+   "title": "Chair of Piano",
+   "fieldEn": "piano",
+   "field": "piano",
+   "unit": "Piano",
+   "from": "2004",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s40",
+    "s51"
+   ],
+   "quote": "Since 2004, Brubaker has been a faculty member at Boston's New England Conservatory"
+  },
+  {
+   "name": "Marc-André Hamelin",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "piano",
+   "unit": "Piano",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s41"
+   ],
+   "quote": "He is on the faculty of the New England Conservatory of Music ."
+  },
+  {
+   "name": "Đặng Thái Sơn",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "piano",
+   "unit": "Piano",
+   "from": "2020",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s42"
+   ],
+   "quote": "Dang joined the piano faculty at the Oberlin Conservatory of Music in 2018 and then the New England Conservatory in the Fall of 2020."
+  },
+  {
+   "name": "Jane Eaglen",
+   "title": null,
+   "fieldEn": "voice",
+   "field": "voice",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s43"
+   ],
+   "quote": "she teaches at New England Conservatory of Music"
+  },
+  {
+   "name": "Paula Robison",
+   "title": "Donna Hieken Flute Chair",
+   "fieldEn": "flute",
+   "field": "flute",
+   "unit": null,
+   "from": "1973",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s49",
+    "s5",
+    "s4",
+    "s51"
+   ],
+   "quote": "Ms. Robison joined the New England Conservatory faculty in 1973"
+  },
+  {
+   "name": "Eliot Fisk",
+   "title": null,
+   "fieldEn": "guitar",
+   "field": "classical guitar",
+   "unit": null,
+   "from": "1996",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s48",
+    "s5",
+    "s6",
+    "s51"
+   ],
+   "quote": "in 1996 at the New England Conservatory of Music in Boston",
+   "note": "Listed as teacher of the classical guitar section in the Japanese article."
+  },
+  {
+   "name": "Kati Agócs",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "composition",
+   "unit": "Composition department",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s47",
+    "s51"
+   ],
+   "quote": "a member of the composition faculty at the New England Conservatory of Music in Boston, Massachusetts"
+  },
+  {
+   "name": "Jason Moran",
+   "title": null,
+   "fieldEn": "jazz piano",
+   "field": "jazz",
+   "unit": null,
+   "from": "2010",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s45",
+    "s51"
+   ],
+   "quote": "Moran has been on the faculty of the New England Conservatory of Music since 2010, where he coaches two ensembles, teaches lessons, and gives masterclasses."
+  },
+  {
+   "name": "Ran Blake",
+   "title": null,
+   "fieldEn": "jazz piano",
+   "field": "jazz piano, third stream / contemporary improvisation",
+   "unit": "Third Stream Department",
+   "from": "1967",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26",
+    "s5",
+    "s51"
+   ],
+   "quote": "He is a faculty member at the New England Conservatory.",
+   "note": "Recruited to the faculty in 1967; chair of the Third Stream Department 1973–2005."
+  },
+  {
+   "name": "George Russell",
+   "title": null,
+   "fieldEn": "jazz",
+   "field": "jazz theory (Lydian Concept)",
+   "unit": "Jazz Studies Department",
+   "from": "1969",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s27",
+    "s1",
+    "s5",
+    "s51"
+   ],
+   "quote": "appointed Russell to teach the Lydian Concept in the newly created jazz studies department, a position he held for many years"
+  },
+  {
+   "name": "Jaki Byard",
+   "title": null,
+   "fieldEn": "jazz piano",
+   "field": "jazz",
+   "unit": null,
+   "from": "1969",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s28",
+    "s1",
+    "s51"
+   ],
+   "quote": "where Byard had taught from 1969"
+  },
+  {
+   "name": "Benjamin Zander",
+   "title": null,
+   "fieldEn": "conducting",
+   "field": "conducting",
+   "unit": null,
+   "from": "1966",
+   "to": "2012",
+   "asOf": null,
+   "src": [
+    "s37",
+    "s5",
+    "s51"
+   ],
+   "quote": "In 1966, Zander joined the faculty of the New England Conservatory of Music .",
+   "note": "Named faculty emeritus in July 2012 (same source)."
+  },
+  {
+   "name": "Laurence Lesser",
+   "title": "Leiter des Cello-Departments",
+   "fieldEn": "cello",
+   "field": "Cello",
+   "unit": "Cello department",
+   "from": "1974",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s17",
+    "s5",
+    "s1"
+   ],
+   "quote": "Im Jahr 1974 lud ihn Gunther Schuller ein, die Leitung des Cello-Departments am New England Conservatory zu übernehmen."
+  },
+  {
+   "name": "Harrison Keller",
+   "title": "Head of the violin department; head of the string department (1922–1946)",
+   "fieldEn": "violin",
+   "field": "violin",
+   "unit": "String department",
+   "from": "1921",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s12",
+    "s51"
+   ],
+   "quote": "Keller joined the faculty of New England Conservatory of Music in 1921 as head of the violin department."
+  },
+  {
+   "name": "George Whitefield Chadwick",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "composition",
+   "unit": null,
+   "from": "1882",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s1",
+    "s5"
+   ],
+   "quote": "a well-known composer who had been on the faculty since 1882",
+   "note": "Director from 1897; the end of his teaching is not stated."
+  },
+  {
+   "name": "Carl Faelten",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "piano",
+   "unit": null,
+   "from": "1885",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s9",
+    "s19"
+   ],
+   "quote": "at the New England Conservatory in Boston from 1885 until 1887",
+   "note": "The English biography says he was engaged at the conservatory from 1885 until 1887 and was its music director from 1890 to 1897; the Russian biography says he moved to the conservatory in 1885 and left in 1897."
+  },
+  {
+   "name": "Wallace Goodrich",
+   "title": null,
+   "fieldEn": "organ",
+   "field": "organ",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "1907",
+   "src": [
+    "s20"
+   ],
+   "quote": "где преподавал игру на органе, в 1907 году занял пост декана",
+   "note": "Taught organ after his return to the United States (the source gives no start year); dean from 1907."
+  },
+  {
+   "name": "George E. Whiting",
+   "title": null,
+   "fieldEn": "organ",
+   "field": "organ",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "1872",
+   "src": [
+    "s10"
+   ],
+   "quote": "Chadwick studied organ with George E. Whiting (1840–1923), piano with Carlyle Petersilea (1844–1903), and theory with Stephen A. Emery (1841–1891)",
+   "note": "Teacher of G. W. Chadwick, who entered the conservatory in 1872."
+  },
+  {
+   "name": "Carlyle Petersilea",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "piano",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "1872",
+   "src": [
+    "s10"
+   ],
+   "quote": "Chadwick studied organ with George E. Whiting (1840–1923), piano with Carlyle Petersilea (1844–1903), and theory with Stephen A. Emery (1841–1891)",
+   "note": "Teacher of G. W. Chadwick, who entered the conservatory in 1872."
+  },
+  {
+   "name": "Stephen A. Emery",
+   "title": null,
+   "fieldEn": "music theory",
+   "field": "theory",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "1872",
+   "src": [
+    "s10"
+   ],
+   "quote": "Chadwick studied organ with George E. Whiting (1840–1923), piano with Carlyle Petersilea (1844–1903), and theory with Stephen A. Emery (1841–1891)",
+   "note": "Teacher of G. W. Chadwick, who entered the conservatory in 1872."
+  }
+ ],
+ "alumni": [
+  {
+   "name": "Florence Price",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1",
+    "s10",
+    "s6",
+    "s51"
+   ],
+   "note": "Named among the conservatory's African American alumni; pupil of G. W. Chadwick."
+  },
+  {
+   "name": "Coretta Scott King",
+   "fieldEn": "voice",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1",
+    "s5",
+    "s6",
+    "s51"
+   ],
+   "note": "Honorary degree 1971 (English article)."
+  },
+  {
+   "name": "J. Rosamond Johnson",
+   "fieldEn": null,
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Cecil Taylor",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1",
+    "s5",
+    "s6",
+    "s51"
+   ],
+   "note": ""
+  },
+  {
+   "name": "D. Antoinette Handy",
+   "fieldEn": "flute",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1",
+    "s51"
+   ],
+   "note": ""
+  },
+  {
+   "name": "McHenry Boatwright",
+   "fieldEn": null,
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Denyce Graves",
+   "fieldEn": "voice",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1",
+    "s5",
+    "s6",
+    "s51"
+   ],
+   "note": "Mezzo-soprano."
+  },
+  {
+   "name": "Rachel M. Washington",
+   "fieldEn": "voice",
+   "from": null,
+   "to": "1872",
+   "src": [
+    "s1"
+   ],
+   "note": "First African American to receive a diploma from the conservatory (diploma in voice, 1872)."
+  },
+  {
+   "name": "Jesus Maria Sanroma",
+   "fieldEn": "piano",
+   "from": null,
+   "to": "1920",
+   "src": [
+    "s1"
+   ],
+   "note": "Diploma 1920."
+  },
+  {
+   "name": "George Whitefield Chadwick",
+   "fieldEn": "composition",
+   "from": "1872",
+   "to": null,
+   "src": [
+    "s10",
+    "s21"
+   ],
+   "note": "Entered as a \"special student\" in 1872; later director."
+  },
+  {
+   "name": "Wallace Goodrich",
+   "fieldEn": "organ",
+   "from": "1888",
+   "to": null,
+   "src": [
+    "s10",
+    "s20"
+   ],
+   "note": "Studied organ and composition from 1888 (Russian biography); pupil of Chadwick; later dean and director."
+  },
+  {
+   "name": "William Grant Still",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5",
+    "s10",
+    "s1"
+   ],
+   "note": "Pupil of G. W. Chadwick; honorary degree 1973."
+  },
+  {
+   "name": "Frederick Shepherd Converse",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": "Listed as Frederick S. Converse among Chadwick's pupils in the English Chadwick article."
+  },
+  {
+   "name": "Herbert Blomstedt",
+   "fieldEn": "conducting",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5",
+    "s4",
+    "s51"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Sarah Caldwell",
+   "fieldEn": "conducting",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5",
+    "s4",
+    "s51"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Colin Carr",
+   "fieldEn": "cello",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5",
+    "s4",
+    "s51"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Louis Krasner",
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5",
+    "s4",
+    "s51"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Michael Gandolfi",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "s32",
+    "s5",
+    "s4",
+    "s51"
+   ],
+   "note": "Bachelor's and master's degrees; now chair of the composition department."
+  },
+  {
+   "name": "Regina Carter",
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5",
+    "s51"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Phyllis Curtin",
+   "fieldEn": "voice",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5",
+    "s51"
+   ],
+   "note": "Soprano."
+  },
+  {
+   "name": "Richard Danielpour",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Roberto Diaz",
+   "fieldEn": "viola",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5",
+    "s51"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Fred Hersch",
+   "fieldEn": "jazz piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5",
+    "s51"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Adolph Herseth",
+   "fieldEn": "trumpet",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Alan Hovhaness",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5",
+    "s51"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Stefan Jackiw",
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Eleanor Steber",
+   "fieldEn": "voice",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5",
+    "s51"
+   ],
+   "note": "Soprano."
+  },
+  {
+   "name": "Lara St. John",
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5",
+    "s51"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Bernie Worrell",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5",
+    "s51"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Zitkala-Ša",
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Marty Ehrlich",
+   "fieldEn": "saxophone",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5",
+    "s51"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Everett Firth",
+   "fieldEn": "percussion",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Christopher O'Riley",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s25",
+    "s5",
+    "s51"
+   ],
+   "note": ""
+  },
+  {
+   "name": "John Medeski",
+   "fieldEn": "jazz piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5",
+    "s26",
+    "s6",
+    "s51"
+   ],
+   "note": "Studied with Ran Blake."
+  },
+  {
+   "name": "Don Byron",
+   "fieldEn": "clarinet",
+   "from": null,
+   "to": null,
+   "src": [
+    "s14",
+    "s26",
+    "s6",
+    "s51"
+   ],
+   "note": "Third Stream Department; studied with Ran Blake."
+  },
+  {
+   "name": "Dominique Eade",
+   "fieldEn": "jazz voice",
+   "from": null,
+   "to": "1984",
+   "src": [
+    "s46",
+    "s14",
+    "s5"
+   ],
+   "note": "Finished her degree in 1984; Third Stream Department alumna; has also taught at the conservatory."
+  },
+  {
+   "name": "Lukáš Vondráček",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s40"
+   ],
+   "note": "Named among pianists who studied at the conservatory after 2005."
+  },
+  {
+   "name": "George Li",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s40"
+   ],
+   "note": "Named among pianists who studied at the conservatory after 2005."
+  },
+  {
+   "name": "Eric Lu",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s40"
+   ],
+   "note": "Named among pianists who studied at the conservatory after 2005."
+  },
+  {
+   "name": "Yunchan Lim",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s40",
+    "s51"
+   ],
+   "note": "Named among pianists who studied at the conservatory after 2005."
+  },
+  {
+   "name": "Dave Holland",
+   "fieldEn": "jazz double bass",
+   "from": null,
+   "to": null,
+   "src": [
+    "s51"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Luciana Souza",
+   "fieldEn": "jazz voice",
+   "from": null,
+   "to": null,
+   "src": [
+    "s51"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Zhu Xiao-Mei",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s51"
+   ],
+   "note": ""
+  },
+  {
+   "name": "Nobu Kōda",
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "src": [
+    "s51"
+   ],
+   "note": "Japanese violinist, educator and composer."
+  }
+ ],
+ "programs": [
+  {
+   "name": "Bachelor's degrees (Bachelor of Music)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "instrumental and vocal performance, contemporary musical arts, composition, jazz studies, music history, music theory",
+   "asOf": "2026-12",
+   "src": [
+    "s1",
+    "s2"
+   ],
+   "quote": "NEC offers bachelor's degrees in instrumental and vocal classical music performance, contemporary musical arts, composition , jazz studies, music history, and music theory",
+   "note": "The register lists \"Bachelor's degree\" among the awards offered; 94 bachelor's degrees were conferred in 2024-2025."
+  },
+  {
+   "name": "Graduate degrees (Master of Music)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "collaborative piano, conducting, musicology and the performance fields",
+   "asOf": "2026-12",
+   "src": [
+    "s1",
+    "s2"
+   ],
+   "quote": "as well as graduate degrees in collaborative piano, conducting , and musicology",
+   "note": "The register lists \"Master's degree\" among the awards offered; 146 master's degrees were conferred in 2024-2025. Master's degree programmes had been added by the 1950s (English article)."
+  },
+  {
+   "name": "Doctor of Musical Arts (DMA)",
+   "level": "doctoral",
+   "credits": null,
+   "years": null,
+   "fieldEn": "solo performance, composition, collaborative piano, chamber music for piano, conducting, jazz performance and composition, contemporary musical arts, music theory",
+   "asOf": "2026-12",
+   "src": [
+    "s1",
+    "s2"
+   ],
+   "quote": "The DMA degree is offered in all areas of solo performance, composition, collaborative piano, chamber music for piano, conducting, jazz performance and composition, contemporary musical arts, and music theory. NEC enrolls a small class of 8–12 students each year",
+   "note": "Instituted under President Laurence Lesser (1983–1996). Register: \"Doctor's degree - research/scholarship\"; 11 doctorates conferred in 2024-2025."
+  },
+  {
+   "name": "Artist Diploma (AD)",
+   "level": "diploma",
+   "credits": null,
+   "years": 2,
+   "fieldEn": "performance",
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "The AD program typically lasts two years, and students are awarded a full-tuition scholarship and a living stipend for both years of the program",
+   "note": "Initiated under Harrison Keller in the 1950s \"for a small number of highly gifted performers\" (same source)."
+  },
+  {
+   "name": "Harvard/NEC dual-degree program (Bachelor of Arts from Harvard, Master of Music from NEC)",
+   "level": "master",
+   "credits": null,
+   "years": 5,
+   "fieldEn": "music performance",
+   "asOf": "2026-12",
+   "src": [
+    "s1",
+    "s6"
+   ],
+   "quote": "Students in the Harvard/NEC dual-degree program receive a Bachelor of Arts from Harvard and a Master of Music from NEC over 5 years of study."
+  },
+  {
+   "name": "Tufts/NEC dual-degree program (BA or BS from Tufts, Bachelor of Music from NEC)",
+   "level": "bachelor",
+   "credits": null,
+   "years": 5,
+   "fieldEn": "music performance",
+   "from": null,
+   "to": "2023",
+   "asOf": null,
+   "src": [
+    "s1"
+   ],
+   "quote": "The Tufts/NEC program was terminated in the fall of 2023.",
+   "note": "Five years of study; the starting year of the programme is not given."
+  },
+  {
+   "name": "Preparatory School Certificate Program",
+   "level": "pre-college",
+   "credits": null,
+   "years": null,
+   "fieldEn": "instrumental and vocal performance, music theory",
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Students enrolled in NEC Prep may participate in the Certificate Program, allowing students to achieve their optimum performance skills and demonstrate competence in music theory, literature, and solo repertoire."
+  },
+  {
+   "name": "Minors in Liberal Arts and Music Theory; concentration in Music Technology",
+   "level": "other",
+   "credits": null,
+   "years": null,
+   "fieldEn": "liberal arts, music theory, music technology",
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "NEC also offers minors in Liberal Arts and Music Theory, as well as a concentration in Music Technology."
+  },
+  {
+   "name": "Postbaccalaureate certificate",
+   "level": "postgraduate",
+   "credits": null,
+   "years": null,
+   "fieldEn": "music performance",
+   "asOf": "2025",
+   "src": [
+    "s2"
+   ],
+   "quote": "Category total | 0 | 35 | 94 | 146 | 11",
+   "note": "Awards offered according to the register: less than one year certificate, two but less than 4 years certificate, bachelor's degree, postbaccalaureate certificate, master's degree, doctor's degree - research/scholarship. Completions 2024-2025 (all in Visual and Performing Arts): undergraduate certificate 0, postgraduate certificate 35, bachelor 94, master 146, doctor 11."
+  },
+  {
+   "name": "Stringed Instruments (IPEDS programme category)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "strings",
+   "asOf": "2025",
+   "src": [
+    "s2"
+   ],
+   "quote": "Stringed Instruments | 0 | 11 | 32 | 36 | 1",
+   "note": "Completions 2024-2025, columns: Undergraduate Certificate | Postgraduate Certificate | Bachelor | Master | Doctor (\"-\" = not offered at this level). Largest programme by completions."
+  },
+  {
+   "name": "Keyboard Instruments (IPEDS programme category)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "piano",
+   "asOf": "2025",
+   "src": [
+    "s2"
+   ],
+   "quote": "Keyboard Instruments | 0 | 11 | 5 | 27 | 3",
+   "note": "Completions 2024-2025, columns: Undergraduate Certificate | Postgraduate Certificate | Bachelor | Master | Doctor (\"-\" = not offered at this level). "
+  },
+  {
+   "name": "Woodwind Instruments (IPEDS programme category)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "woodwind",
+   "asOf": "2025",
+   "src": [
+    "s2"
+   ],
+   "quote": "Woodwind Instruments | 0 | 5 | 13 | 11 | 1",
+   "note": "Completions 2024-2025, columns: Undergraduate Certificate | Postgraduate Certificate | Bachelor | Master | Doctor (\"-\" = not offered at this level). "
+  },
+  {
+   "name": "Brass Instruments (IPEDS programme category)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "brass",
+   "asOf": "2025",
+   "src": [
+    "s2"
+   ],
+   "quote": "Brass Instruments | 0 | 2 | 7 | 9 | -",
+   "note": "Completions 2024-2025, columns: Undergraduate Certificate | Postgraduate Certificate | Bachelor | Master | Doctor (\"-\" = not offered at this level). "
+  },
+  {
+   "name": "Percussion Instruments (IPEDS programme category)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "percussion",
+   "asOf": "2025",
+   "src": [
+    "s2"
+   ],
+   "quote": "Percussion Instruments | 0 | 0 | 2 | 6 | -",
+   "note": "Completions 2024-2025, columns: Undergraduate Certificate | Postgraduate Certificate | Bachelor | Master | Doctor (\"-\" = not offered at this level). "
+  },
+  {
+   "name": "Voice and Opera (IPEDS programme category)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "voice",
+   "asOf": "2025",
+   "src": [
+    "s2"
+   ],
+   "quote": "Voice and Opera | 0 | 2 | 12 | 15 | 0",
+   "note": "Completions 2024-2025, columns: Undergraduate Certificate | Postgraduate Certificate | Bachelor | Master | Doctor (\"-\" = not offered at this level). "
+  },
+  {
+   "name": "Jazz/Jazz Studies (IPEDS programme category)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "jazz",
+   "asOf": "2025",
+   "src": [
+    "s2"
+   ],
+   "quote": "Jazz/Jazz Studies | 0 | 1 | 11 | 18 | 4",
+   "note": "Completions 2024-2025, columns: Undergraduate Certificate | Postgraduate Certificate | Bachelor | Master | Doctor (\"-\" = not offered at this level). "
+  },
+  {
+   "name": "Music Theory and Composition (IPEDS programme category)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "composition",
+   "asOf": "2025",
+   "src": [
+    "s2"
+   ],
+   "quote": "Music Theory and Composition | - | 1 | 7 | 14 | 1",
+   "note": "Completions 2024-2025, columns: Undergraduate Certificate | Postgraduate Certificate | Bachelor | Master | Doctor (\"-\" = not offered at this level). "
+  },
+  {
+   "name": "Music Performance, General (IPEDS programme category)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "music performance",
+   "asOf": "2025",
+   "src": [
+    "s2"
+   ],
+   "quote": "Music Performance, General | - | 2 | 5 | 5 | 1",
+   "note": "Completions 2024-2025, columns: Undergraduate Certificate | Postgraduate Certificate | Bachelor | Master | Doctor (\"-\" = not offered at this level). "
+  },
+  {
+   "name": "Conducting (IPEDS programme category)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "conducting",
+   "asOf": "2025",
+   "src": [
+    "s2"
+   ],
+   "quote": "Conducting | - | 0 | - | 5 | 0",
+   "note": "Completions 2024-2025, columns: Undergraduate Certificate | Postgraduate Certificate | Bachelor | Master | Doctor (\"-\" = not offered at this level). Not offered at bachelor level."
+  },
+  {
+   "name": "Music History, Literature, and Theory (IPEDS programme category)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "musicology",
+   "asOf": "2025",
+   "src": [
+    "s2"
+   ],
+   "quote": "Music History, Literature, and Theory | - | - | 0 | - | -",
+   "note": "Completions 2024-2025, columns: Undergraduate Certificate | Postgraduate Certificate | Bachelor | Master | Doctor (\"-\" = not offered at this level). Offered at bachelor level only; no completions in 2024-2025."
+  },
+  {
+   "name": "Musicology and Ethnomusicology (IPEDS programme category)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "musicology",
+   "asOf": "2025",
+   "src": [
+    "s2"
+   ],
+   "quote": "Musicology and Ethnomusicology | - | - | - | 0 | -",
+   "note": "Completions 2024-2025, columns: Undergraduate Certificate | Postgraduate Certificate | Bachelor | Master | Doctor (\"-\" = not offered at this level). Offered at master level only; no completions in 2024-2025."
+  },
+  {
+   "name": "Music Pedagogy (IPEDS programme category)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "music education",
+   "asOf": "2025",
+   "src": [
+    "s2"
+   ],
+   "quote": "Music Pedagogy | - | - | - | 0 | 0",
+   "note": "Completions 2024-2025, columns: Undergraduate Certificate | Postgraduate Certificate | Bachelor | Master | Doctor (\"-\" = not offered at this level). Offered at master and doctoral level; no completions in 2024-2025."
+  }
+ ],
+ "methods": [
+  {
+   "what": "Admission by audition: a pre-screening recorded video audition followed by a live audition.",
+   "kind": "requirement",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "is based primarily on a pre-screening recorded video audition followed by a competitive live audition"
+  },
+  {
+   "what": "Undergraduate admission considerations (Fall 2024, register): secondary school GPA and record, recommendations, a formal demonstration of competencies, a personal statement or essay and an English proficiency test are required; SAT/ACT scores are not considered.",
+   "kind": "requirement",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2024",
+   "src": [
+    "s2"
+   ],
+   "quote": "Formal demonstration of competencies | X",
+   "note": "In the register table an X directly after the label stands in the column \"Required to be considered\"; \"SAT / ACT | | | X\" stands in the column \"Not considered (Test Blind)\". Undergraduate application fee 2024-2025: $125."
+  },
+  {
+   "what": "Under director George W. Chadwick the conservatory was reshaped on the model of German conservatories: performing ensembles were established and students had to take more music theory and history classes.",
+   "kind": "reform",
+   "person": "George Whitefield Chadwick",
+   "from": "1897",
+   "to": "1930",
+   "asOf": null,
+   "src": [
+    "s10"
+   ],
+   "quote": "He established a variety of performing ensembles, and students were required to take more music theory and history classes."
+  },
+  {
+   "what": "Chadwick assembled the first complete orchestral ensemble and established the first opera program of the conservatory.",
+   "kind": "reform",
+   "person": "George Whitefield Chadwick",
+   "from": "1897",
+   "to": "1930",
+   "asOf": null,
+   "src": [
+    "s1"
+   ],
+   "quote": "Chadwick assembled the first complete orchestral ensemble and established the first opera program at NEC."
+  },
+  {
+   "what": "Shift of the curriculum from occasional lessons for casual students to diploma studies and, from 1926, baccalaureate degrees.",
+   "kind": "reform",
+   "person": "George Whitefield Chadwick",
+   "from": "1897",
+   "to": "1930",
+   "asOf": null,
+   "src": [
+    "s1"
+   ],
+   "quote": "Chadwick ultimately shifted the focus of NEC's curriculum from casual music students interested in occasional lessons or courses to prioritizing students who wished to earn college diplomas and, beginning in 1926, baccalaureate degrees."
+  },
+  {
+   "what": "Under Harrison Keller the original diploma programme was reduced in favour of degree programmes (by then including master's degrees); an academic studies department and a full four-year theory curriculum were set up, and the Artist Diploma was introduced.",
+   "kind": "reform",
+   "person": "Harrison Keller",
+   "from": "1946",
+   "to": "1958",
+   "asOf": null,
+   "src": [
+    "s1"
+   ],
+   "quote": "He minimized the original diploma program by encouraging students to enroll into degree programs instead—which, by this time, had also expanded to include master's degree programs."
+  },
+  {
+   "what": "Full four-year theory curriculum (developed under Harrison Keller).",
+   "kind": "curriculum",
+   "person": "Harrison Keller",
+   "from": null,
+   "to": null,
+   "asOf": "1958",
+   "src": [
+    "s1"
+   ],
+   "quote": "Keller also established an academic studies department and developed a full four-year theory curriculum.",
+   "note": "Dated by the source only to the 1950s."
+  },
+  {
+   "what": "First fully accredited jazz degree programme in the United States, established by President Gunther Schuller.",
+   "kind": "reform",
+   "person": "Gunther Schuller",
+   "from": "1969",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s1",
+    "s6"
+   ],
+   "quote": "In 1969, he established the first fully-accredited jazz degree program in the United States"
+  },
+  {
+   "what": "\"Third Stream\" studies (the synthesis of jazz and classical music) introduced into the curriculum; a Third Stream Department with degree programmes followed in 1973.",
+   "kind": "curriculum",
+   "person": "Gunther Schuller",
+   "from": "1973",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s1",
+    "s14"
+   ],
+   "quote": "\"Third Stream\" was the term coined by Schuller to describe the synthesis of jazz and classical music.",
+   "note": "The English article says Third Stream studies were introduced \"a few years later\" than 1969; the department chair was appointed in 1973."
+  },
+  {
+   "what": "Third Stream / Contemporary Improvisation teaching under Ran Blake centred on the \"primacy of the ear\", the development of a personal style and improvisation.",
+   "kind": "method",
+   "person": "Ran Blake",
+   "from": "1973",
+   "to": "2005",
+   "asOf": null,
+   "src": [
+    "s14"
+   ],
+   "quote": "broadening the concept to center on the \"primacy of the ear\", development of personal style, and improvisation, drawing on inspiration from all musics of the world"
+  },
+  {
+   "what": "George Russell taught his Lydian Concept in the jazz studies department.",
+   "kind": "method",
+   "person": "George Russell",
+   "from": "1969",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s27",
+    "s6"
+   ],
+   "quote": "appointed Russell to teach the Lydian Concept in the newly created jazz studies department"
+  },
+  {
+   "what": "Under Schuller: a new programme in early music performance and an overhaul of the music education department.",
+   "kind": "reform",
+   "person": "Gunther Schuller",
+   "from": "1967",
+   "to": "1977",
+   "asOf": null,
+   "src": [
+    "s1"
+   ],
+   "quote": "Additional changes to the curriculum included a new program in early musical performance, as well as an overhaul of the music education department."
+  },
+  {
+   "what": "Under Laurence Lesser the Doctorate of Musical Arts (DMA) and a number of further graduate programmes were instituted.",
+   "kind": "reform",
+   "person": "Laurence Lesser",
+   "from": "1983",
+   "to": "1996",
+   "asOf": null,
+   "src": [
+    "s1"
+   ],
+   "quote": "instituted the Doctorate of Musical Arts (DMA) degree along with a considerable number of additional graduate school offerings"
+  },
+  {
+   "what": "Under Daniel Steiner: joint-degree programme with Harvard and a chamber music training programme.",
+   "kind": "reform",
+   "person": "Daniel Steiner",
+   "from": "1999",
+   "to": "2006",
+   "asOf": null,
+   "src": [
+    "s1"
+   ],
+   "quote": "Steiner established a joint-degree program with Harvard and a chamber music training program, boosted financial aid resources"
+  },
+  {
+   "what": "Under Tony Woodcock: programmes for Sistema Fellows and Entrepreneurial Musicianship.",
+   "kind": "reform",
+   "person": "Tony Woodcock",
+   "from": "2007",
+   "to": "2015",
+   "asOf": null,
+   "src": [
+    "s1"
+   ],
+   "quote": "He instituted both of the programs for Sistema Fellows and Entrepreneurial Musicianship"
+  },
+  {
+   "what": "Integrative Curriculum: a project-based and experiential curriculum linking the practice studio, the concert hall and the classroom.",
+   "kind": "curriculum",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s50"
+   ],
+   "quote": "the Conservatory’s bold, project-based and experiential Integrative Curriculum connects the practice studio to the concert hall and the classroom",
+   "note": "From the institution's own text in the AEC member directory; no starting year given."
+  },
+  {
+   "what": "Preparatory School: Early Childhood Music Education with Eurhythmics and Suzuki Strings (violin, viola, cello) for ages 0–6.",
+   "kind": "method",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Early Childhood Music Education, including Eurhythmics and Suzuki Strings for violin, viola, and cello, is available for younger students, ages 0–6"
+  }
+ ],
+ "history": [
+  {
+   "year": 1853,
+   "to": null,
+   "what": "First, unsuccessful attempt of Eben Tourjée to found a conservatory in Boston.",
+   "kind": "other",
+   "src": [
+    "s1"
+   ],
+   "quote": "In June 1853, a nineteen-year-old music teacher from Providence, Rhode Island named Eben Tourjée made his first attempt to found a music conservatory in Boston"
+  },
+  {
+   "year": 1867,
+   "to": null,
+   "what": "The New England Conservatory opened on 18 February 1867 in seven rented rooms above the Boston Music Hall; founder: Eben Tourjée.",
+   "kind": "founding",
+   "src": [
+    "s1",
+    "s50",
+    "s4",
+    "s5",
+    "s6",
+    "s7",
+    "s8"
+   ],
+   "quote": "officially opened on February 18, 1867",
+   "note": "The institution's own text in the AEC member directory speaks of \"its founding in 1867\". The German article names the pianist and composer Robert Goldbeck as co-founder."
+  },
+  {
+   "year": 1873,
+   "to": null,
+   "what": "Tourjée also became head of the music college of Boston University (the English article mentions an affiliation of the conservatory with Boston University and Tourjée as its dean until 1891).",
+   "kind": "other",
+   "src": [
+    "s18",
+    "s1"
+   ],
+   "quote": "В 1873 году возглавил также музыкальный колледж Бостонского университета"
+  },
+  {
+   "year": 1881,
+   "to": null,
+   "what": "At the founding of the Boston Symphony Orchestra, 19 members of the conservatory faculty were engaged as section leaders.",
+   "kind": "other",
+   "src": [
+    "s1",
+    "s5",
+    "s4"
+   ],
+   "quote": "When Henry Higginson founded the Boston Symphony Orchestra in 1881, he called on 19 members of NEC faculty to serve as section leaders."
+  },
+  {
+   "year": 1882,
+   "to": 1902,
+   "what": "Move from the Boston Music Hall to the former St. James Hotel in Franklin Square (South End), the conservatory's home until 1902.",
+   "kind": "building",
+   "src": [
+    "s1"
+   ],
+   "quote": "By 1882, NEC had outgrown the rooms in the Boston Music Hall and moved operations to the St. James Hotel in Franklin Square in Boston's South End."
+  },
+  {
+   "year": 1886,
+   "to": null,
+   "what": "Sleeper Hall, the new recital hall beside the St. James Hotel, opened on 13 January 1886.",
+   "kind": "building",
+   "src": [
+    "s1"
+   ],
+   "quote": "Sleeper Hall opened on January 13, 1886"
+  },
+  {
+   "year": 1898,
+   "to": null,
+   "what": "The Sinfonia Club (later the fraternity Phi Mu Alpha Sinfonia) was founded at the conservatory on 6 October 1898.",
+   "kind": "other",
+   "src": [
+    "s38"
+   ],
+   "quote": "It was founded as the Sinfonia Club at the New England Conservatory of Music on October 6, 1898, by Ossian Everett Mills"
+  },
+  {
+   "year": 1901,
+   "to": null,
+   "what": "Construction of the new building with concert hall at 290 Huntington Avenue began (architects Wheelwright & Haven; gift of trustee Eben D. Jordan Jr.).",
+   "kind": "building",
+   "src": [
+    "s1",
+    "s25"
+   ],
+   "quote": "in 1901, construction began on a new concert hall at 290 Huntington Ave"
+  },
+  {
+   "year": 1902,
+   "to": null,
+   "what": "The Jordan Hall building on Huntington Avenue opened for students.",
+   "kind": "building",
+   "src": [
+    "s1",
+    "s5"
+   ],
+   "quote": "The Jordan Hall building opened for students beginning in 1902"
+  },
+  {
+   "year": 1903,
+   "to": null,
+   "what": "Jordan Hall inaugurated on 20 October 1903 with a concert of the Boston Symphony Orchestra.",
+   "kind": "building",
+   "src": [
+    "s1",
+    "s25",
+    "s4"
+   ],
+   "quote": "the official inauguration of the concert hall took place on October 20, 1903, with a grand performance by the Boston Symphony Orchestra"
+  },
+  {
+   "year": 1908,
+   "to": null,
+   "what": "When Boston received its first full opera company, the conservatory supplied the manager, conductors, soloists, orchestra, chorus, library and venues.",
+   "kind": "other",
+   "src": [
+    "s5"
+   ],
+   "quote": "Als Boston 1908 seine erste vollbesetzte Operntruppe erhielt, stellte das NEC den Manager, die Dirigenten, Solisten, Orchester, Chor, Bibliothek und die Aufführungsstätten."
+  },
+  {
+   "year": 1926,
+   "to": null,
+   "what": "Baccalaureate degrees awarded from 1926 (previously diplomas).",
+   "kind": "status",
+   "src": [
+    "s1"
+   ],
+   "quote": "beginning in 1926, baccalaureate degrees"
+  },
+  {
+   "year": 1928,
+   "to": 2014,
+   "what": "Accredited by the National Association of Schools of Music, Commission on Accreditation (1 September 1928 – 31 August 2014).",
+   "kind": "status",
+   "src": [
+    "s2"
+   ],
+   "quote": "National Association of Schools of Music, Commission on Accreditation | Accredited (09/01/1928 - 08/31/2014)"
+  },
+  {
+   "year": 1951,
+   "to": null,
+   "what": "Accredited by the New England Commission of Higher Education since 1 December 1951 (next review 30 June 2029).",
+   "kind": "status",
+   "src": [
+    "s2"
+   ],
+   "quote": "New England Commission of Higher Education | Accredited since (12/01/1951) | 06/30/2029"
+  },
+  {
+   "year": 1960,
+   "to": null,
+   "what": "A new dormitory opened (built under Harrison Keller).",
+   "kind": "building",
+   "src": [
+    "s1"
+   ],
+   "quote": "also oversaw construction of a new dormitory which opened in 1960"
+  },
+  {
+   "year": 1967,
+   "to": null,
+   "what": "Centennial of the conservatory; Gunther Schuller selected President.",
+   "kind": "leadership",
+   "src": [
+    "s1"
+   ],
+   "quote": "In 1967, composer, conductor, and author Gunther Schuller was selected President of NEC, just as the school was celebrating its centennial."
+  },
+  {
+   "year": 1969,
+   "to": null,
+   "what": "First fully accredited jazz degree programme in the United States established.",
+   "kind": "reform",
+   "src": [
+    "s1",
+    "s6"
+   ],
+   "quote": "In 1969, he established the first fully-accredited jazz degree program in the United States"
+  },
+  {
+   "year": 1971,
+   "to": null,
+   "what": "Gunther Schuller formed the New England Conservatory Ragtime Ensemble.",
+   "kind": "other",
+   "src": [
+    "s1",
+    "s39"
+   ],
+   "quote": "He formed the New England Conservatory Ragtime Ensemble in 1971.",
+   "note": "The article on the ensemble gives 1972 (see conflicts)."
+  },
+  {
+   "year": 1973,
+   "to": null,
+   "what": "Third Stream Department established, with Ran Blake as chair.",
+   "kind": "reform",
+   "src": [
+    "s14",
+    "s26"
+   ],
+   "quote": "Gunther Schuller established a Third Stream Department with associated degree programs, appointing pianist-composer Ran Blake as department chair in 1973."
+  },
+  {
+   "year": 1980,
+   "to": null,
+   "what": "The main building (with Jordan Hall) entered in the National Register of Historic Places on 14 May 1980, under the name \"New England Conservatory of Music\".",
+   "kind": "status",
+   "src": [
+    "s5",
+    "s1",
+    "s25",
+    "s8"
+   ],
+   "quote": "Das NEC wurde am 14. Mai 1980 unter der Nummer 80000672 in das National Register of Historic Places eingetragen."
+  },
+  {
+   "year": 1994,
+   "to": null,
+   "what": "The main building designated a National Historic Landmark (19 April 1994).",
+   "kind": "status",
+   "src": [
+    "s5",
+    "s25",
+    "s6",
+    "s8"
+   ],
+   "quote": "Seit dem 19. April 1994 ist es als National Historic Landmark anerkannt."
+  },
+  {
+   "year": 1992,
+   "to": null,
+   "what": "The Borromeo String Quartet has been quartet in residence at the conservatory since 1992.",
+   "kind": "other",
+   "src": [
+    "s44"
+   ],
+   "quote": "in residence at the New England Conservatory since 1992"
+  },
+  {
+   "year": 1994,
+   "to": 1995,
+   "what": "Restoration of Jordan Hall (1994–95), funded by a capital campaign under President Laurence Lesser.",
+   "kind": "building",
+   "src": [
+    "s1",
+    "s25"
+   ],
+   "quote": "Lesser shepherded a major capital campaign to fund the 1994–95 restoration of Jordan Hall"
+  },
+  {
+   "year": 1999,
+   "to": 2006,
+   "what": "Joint-degree programme with Harvard University established during the presidency of Daniel Steiner (1999–2006).",
+   "kind": "reform",
+   "src": [
+    "s1"
+   ],
+   "quote": "Steiner established a joint-degree program with Harvard and a chamber music training program",
+   "note": "The source gives the presidency (1999–2006), not the exact year."
+  },
+  {
+   "year": 2017,
+   "to": null,
+   "what": "The Student Life and Performance Center (SLPC), the first new building since 1960, opened; it serves as the residence hall.",
+   "kind": "building",
+   "src": [
+    "s1",
+    "s6"
+   ],
+   "quote": "NEC's newest building, the Student Life and Performance Center (SLPC), opened in 2017 and now serves as the NEC Residence Hall."
+  },
+  {
+   "year": 2019,
+   "to": null,
+   "what": "Andrea Kalyn became the 17th and first female president (January 2019).",
+   "kind": "leadership",
+   "src": [
+    "s1",
+    "s16"
+   ],
+   "quote": "In January 2019, Andrea Kalyn became NEC's 17th and first female president."
+  },
+  {
+   "year": 2022,
+   "to": null,
+   "what": "The Contemporary Improvisation department and degree programme renamed Contemporary Musical Arts (CMA).",
+   "kind": "rename",
+   "src": [
+    "s1"
+   ],
+   "quote": "renamed again in 2022 to Contemporary Musical Arts (CMA)"
+  },
+  {
+   "year": 2023,
+   "to": null,
+   "what": "The Tufts/NEC dual-degree programme was terminated (fall 2023).",
+   "kind": "other",
+   "src": [
+    "s1"
+   ],
+   "quote": "The Tufts/NEC program was terminated in the fall of 2023."
+  }
+ ],
+ "partners": [
+  {
+   "name": "Harvard University (Harvard/NEC five-year dual-degree programme)",
+   "kind": "joint-program",
+   "from": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1",
+    "s6"
+   ],
+   "quote": "The conservatory offers five-year joint double-degree programs with Harvard University and Tufts University .",
+   "note": "Established under President Daniel Steiner (1999–2006)."
+  },
+  {
+   "name": "Tufts University (Tufts/NEC five-year dual-degree programme)",
+   "kind": "joint-program",
+   "from": null,
+   "to": "2023",
+   "asOf": null,
+   "src": [
+    "s1",
+    "s6"
+   ],
+   "quote": "The Tufts/NEC program was terminated in the fall of 2023."
+  },
+  {
+   "name": "Association Européenne des Conservatoires, Académies de Musique et Musikhochschulen (AEC)",
+   "kind": "network",
+   "from": null,
+   "asOf": "2026-12",
+   "src": [
+    "s50"
+   ],
+   "quote": "Affiliation Associate members",
+   "note": "AEC member directory entry \"New England Conservatory\" (associate member)."
+  },
+  {
+   "name": "Boston Symphony Orchestra (BSO x NEC Alliance)",
+   "kind": "bilateral",
+   "from": null,
+   "asOf": "2026-12",
+   "src": [
+    "s50",
+    "s1",
+    "s5",
+    "s4"
+   ],
+   "quote": "the Conservatory collaborates in the first-of-its-kind BSO x NEC Alliance",
+   "note": "Ties go back to the founding of the orchestra in 1881, when 19 members of the conservatory faculty became section leaders (English Wikipedia); the starting year of the Alliance is not given. According to the English article, faculty and alumni make up nearly fifty percent of the orchestra."
+  },
+  {
+   "name": "From the Top (weekly radio programme, National Public Radio)",
+   "kind": "other",
+   "from": null,
+   "asOf": "2026-12",
+   "src": [
+    "s5",
+    "s25"
+   ],
+   "quote": "Das NEC ist Mitgründer und Partner von „From the Top“",
+   "note": "Co-founder and partner according to the German article (undated statement); the programme is produced in Jordan Hall."
+  }
+ ],
+ "gaps": [
+  "The official website (necmusic.edu and www.necmusic.edu) answers every request with a \"verifying you are human\" page (HTTP 403) and could not be read; nothing in this file comes from an official institutional page or document. The only text written by the institution itself is its short self-description in the AEC member directory (aec-music.eu, associate member). All other facts rest on the US national register (NCES College Navigator / IPEDS and NCES Global Locator), on Wikipedia (English, Russian, German, Japanese, French) and on Wikidata.",
+  "Therefore thin or missing: current officers (only the two deans named in the Wikipedia infobox; no provost, vice-presidents, board chair or start dates), heads of departments (only those whose Wikipedia biographies say so: jazz studies, contemporary improvisation/musical arts, composition, piano, orchestras), the current organisational structure (no official list of departments; the areas of study are taken from the Japanese Wikipedia article and the register's programme categories), the full faculty list (only 28 teachers with dated statements in Wikipedia biographies; the register counts 116 full-time and 266 part-time faculty in Fall 2024), degree requirements, credits and curricula, and international partners or exchange programmes.",
+  "No official list of directors and presidents was available. The only complete list found is the one in the Russian Wikipedia article (years only, no titles, ends with Tony Woodcock \"since 2007\"). Three heads (1958–1962, 1962–1967, 1977–1982) appear only there, in Cyrillic; their English names and titles could not be confirmed on any fetched page (nameLatin is a back-transcription). The English Wikipedia has no articles on Eben Tourjée (redirect to the conservatory article), Wallace Goodrich, Laurence Lesser, Daniel Steiner, Tony Woodcock or Andrea Kalyn.",
+  "Head of the conservatory between 2015 (end of Tony Woodcock's presidency) and January 2019 (Andrea Kalyn): not named in any fetched source (interim leadership unknown). Kalyn is called the 17th president, while the Russian list has 14 names up to Woodcock; the official numbering could not be checked.",
+  "Exact days of taking and leaving office are not available for any head; for Andrea Kalyn only the month (January 2019). The date on which the title changed from Director to President is not stated explicitly (1952 is taken from the Harrison Keller biography).",
+  "Figures: the register gives only undergraduate applicants and the percentage admitted (no head count of admitted students, no graduate admissions), and the international share only for undergraduates. No time series of enrolment between 1946 and 2024 was found. Wikipedia's \"approximately 750 students\" is undated and was not recorded as a figure. Budget/endowment: only the Wikipedia infobox value ($164.5 million endowment, Financial Report June 2024) and Wikidata (endowment $119,213,753 on 30 June 2020), not recorded as a budget figure.",
+  "Teachers named without dates in Wikipedia lists (for example Luther Whiting Mason, Geri Allen, Carl Atkins, Russell Sherman, Joseph Silverstein, Ferruccio Busoni and most of the about 85 names in the English \"List of New England Conservatory people\" and in the German and Russian \"notable teachers\" lists) were left out because no period could be documented from a fetched page; these lists mix past and present teachers.",
+  "Founding-era structure (departments and courses of 1867–1900) is not documented in the fetched sources beyond the statement that the conservatory was the first US school to offer a course in public school music (undated, taught among others by Luther Whiting Mason).",
+  "NCES College Navigator search page (?q=New+England+Conservatory) timed out; the detail page (?id=167057) and the Global Locator page were fetched instead. The Wikipedia search interface answered HTTP 429 repeatedly, so discovery of further biographies was limited."
+ ],
+ "conflicts": [
+  {
+   "what": "End of Eben Tourjée's directorship",
+   "a": "1890 (Russian Wikipedia list and Russian biography s4, s18: «которой руководил до 1890 года»; Carl Faelten director from 1890: s9, s19)",
+   "b": "1891 (Japanese Wikipedia s6: 1867年 - 1891年; Tourjée died on 12 April 1891)",
+   "resolution": "Followed 1890: three pages agree and the successor's term starts in 1890."
+  },
+  {
+   "what": "Start of Harrison Keller's directorship",
+   "a": "1946 (Russian list s4: 1946—1958; conservatory archives record group cited in s12: \"Director/President, 1946 -1958\"; Quincy Porter director until 1946: s11)",
+   "b": "1947 (English biography s12: \"From 1947 to 1952, he served as the conservatory’s sixth director\", citing The New York Times of 6 May 1947)",
+   "resolution": "Followed 1946, the date range of the conservatory's own archival record group as cited; 1947 is probably the year of his formal election."
+  },
+  {
+   "what": "Harrison Keller's post in 1952–1958",
+   "a": "\"president of its board of directors\" (English biography s12)",
+   "b": "president of the conservatory (\"under the leadership of president Harrison Keller\", s1; \"Director/President, 1946 -1958\", archives reference in s12; head until 1958 in the Russian list s4)",
+   "resolution": "Recorded as President 1952–1958, following the conservatory article and the archives reference."
+  },
+  {
+   "what": "Start of Gunther Schuller's presidency",
+   "a": "1967 (English article s1; \"Third stream\" s14; Russian list s4)",
+   "b": "1966 (Russian biography s23: «В 1966—1977 годах президент»); the George Russell biography (s27) says Schuller \"assumed the presidency\" in 1969",
+   "resolution": "Followed 1967 (three pages agree)."
+  },
+  {
+   "what": "Start of Laurence Lesser's presidency",
+   "a": "1983 (English article s1; German biography s17)",
+   "b": "1982 (Russian list s4: 1982—1996)",
+   "resolution": "Followed 1983 (two pages agree; the predecessor is listed until 1982, so an interim year is possible)."
+  },
+  {
+   "what": "Start of Robert Freeman's presidency",
+   "a": "fall 1996 (English biography s15)",
+   "b": "1997 (Russian list s4: 1997—1999)",
+   "resolution": "Followed 1996, the more detailed statement."
+  },
+  {
+   "what": "Founding year of the New England Conservatory Ragtime Ensemble",
+   "a": "1971 (English article on the conservatory, s1)",
+   "b": "1972 (article on the ensemble, s39: \"created the 12-member student ensemble in 1972\")",
+   "resolution": "Recorded under 1971 as in the conservatory article; unresolved."
+  },
+  {
+   "what": "Number of students",
+   "a": "853 in Fall 2024, of whom 421 undergraduate and 432 graduate (register, s2 and s3)",
+   "b": "\"approximately 750 students\" / 750 (English, Russian, German, Japanese and French Wikipedia and Wikidata, all undated)",
+   "resolution": "Followed the register; the Wikipedia value is an undated round figure."
+  },
+  {
+   "what": "Academic year of the undergraduate tuition and fees of $60,750",
+   "a": "2024-2025 (College Navigator s2: columns 2021-2022 … 2024-2025; the same page gives graduate tuition $58,910 plus fees $1,840 for 2024-2025)",
+   "b": "2025-26 (NCES Global Locator s3: columns 2025-26 | 2024-25 | 2023-24 = $60,750 | $58,550 | $55,910)",
+   "resolution": "Followed College Navigator, the detailed register page; the two NCES pages label the same series one year apart."
+  },
+  {
+   "what": "Founder",
+   "a": "Eben Tourjée alone (English, Russian, Japanese Wikipedia)",
+   "b": "Eben Tourjee together with Robert Goldbeck (German Wikipedia s5)",
+   "resolution": "Tourjée recorded as founder and first director; Goldbeck noted under history."
+  }
+ ]
+}

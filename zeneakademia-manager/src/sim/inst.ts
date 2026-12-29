@@ -3,12 +3,13 @@
  * a játékmodell kiinduló értékei (létszám, pedagógiai kultúra, presztízs, termek, pénzügyek). Az utóbbiak modellfeltevések:
  * a felület és a dokumentáció külön jelöli őket, és a szimuláció az első naptól elmozdítja.
  */
-import { type Rng, clamp, dexp } from '../engine/index.ts';
-import { type RealInst, type RealPerson, REAL_INSTS, leaderIn, pupilsOf, rosterIn } from '../data/db.ts';
+import { type Rng, clamp, dexp, ymd } from '../engine/index.ts';
+import { type RealInst, type RealPerson, type RecMeta, REAL_INSTS, docRows, leaderIn, person, pupilsOf, recMeta, rosterIn } from '../data/db.ts';
+import { type RUnit, factYear, figureNear, foundedLater, headTitleIn, musicStart, nameIn, sizeAnchors, structureIn } from '../data/research.ts';
 import { AR, DEPTS, MAJOR_HU, NAR, NPD, PD, PROG_YEARS, SK, c01, type DeptDef, type Major, type Prog } from './dims.ts';
 import { deptFor, liveDepts, rngOf, teachersOf, studentsOf, influence } from './core.ts';
 import { econOf } from './context.ts';
-import { addReal, audition, enroll, makeStudent, makeTeacher } from './people.ts';
+import { addReal, audition, enroll, mainMajor, makeStudent, makeTeacher } from './people.ts';
 import { ABROAD } from './names.ts';
 import type { Dept, Inst, Infra, MWorld, P, Policy } from './types.ts';
 
@@ -34,8 +35,21 @@ export const MODELS: InstModel[] = [
   { id: 'geidai', short: 'Tokiói Művészeti Egyetem', size: 1200, prestige: 0.7, pos: [0.34, 0.34, 0.26, 0.34, 0.36, 0.84, 0.36, 0.52, 0.38, 0.36], halls: [['Hangversenyterem', 1100]], depts: BASE + ' flk ear', intl: 0.06 },
 ];
 export const modelOf = (id: string): InstModel | undefined => MODELS.find((x) => x.id === id);
-/** A létszám becslése az intézmény korából: az alapítástól fokozatosan éri el a mai méretet. */
-export const sizeAt = (X: InstModel, founded: number, y: number): number => Math.max(24, Math.round(X.size * clamp(0.06 + 0.94 * (1 - dexp(-(y - founded) / 35)), 0.06, 1)));
+/** Korszaktényező a dokumentált létszám nélküli időszakok becsléséhez: a zenei felsőoktatás a 20. században sokszorosára nőtt, ezért a 19. századi intézmény az életkorától függetlenül is kisebb, mint a mai (1875: 0,35; 2000-től 1). */
+const era = (y: number): number => clamp(0.35 + (0.65 * (y - 1875)) / 125, 0.3, 1);
+const growth = (founded: number, y: number): number => clamp(0.06 + 0.94 * (1 - dexp(-(y - founded) / 35)), 0.06, 1);
+/**
+ * A hallgatói létszám a kezdőévben. Dokumentált létszámadat (kutatási réteg) nélkül becslés az intézmény korából: az alapítástól fokozatosan éri el a mai, becsült méretet.
+ * Ahol van dokumentált létszám, a növekedési görbe átmegy a dokumentált értékeken; két dokumentált év között a kettő közti arányos átmenet érvényes.
+ */
+export function sizeAt(X: InstModel, founded: number, y: number): number {
+  const f0 = Math.max(founded, musicStart(X.id) ?? founded), A = sizeAnchors(X.id, X.size).filter((a) => a.year >= founded && a.value > 0), gr = (t: number): number => growth(f0, t) * era(t);
+  if (!A.length) return Math.max(24, Math.round(X.size * gr(y)));
+  const hi = A.findIndex((a) => a.year >= y), g = (a: { year: number; value: number }): number => (a.value * gr(y)) / gr(a.year);
+  // az első támpont előtt és az utolsó után a növekedési görbe arányával; két támpont között egyenes arányú átmenettel
+  const v = hi === 0 ? g(A[0]) : hi < 0 ? g(A[A.length - 1]) : A[hi - 1].value + ((A[hi].value - A[hi - 1].value) * (y - A[hi - 1].year)) / (A[hi].year - A[hi - 1].year);
+  return Math.max(24, Math.round(v));
+}
 /** A pedagógiai kultúra korábbi kezdőpontokon hagyományosabb: a mai becslés eltolása a kezdőév távolsága szerint. */
 export function eraPos(pos: readonly number[], y: number): number[] {
   const d = clamp((2026 - y) / 150, 0, 1), w = [0.2, 0.2, 0.2, 0.2, 0.2, 0, 0.15, 0.32, 0.2, 0.15];
@@ -61,10 +75,44 @@ function makeInfra(X: InstModel, size: number, y: number, r: Rng): Infra {
     lib: Math.round(clamp(r.range(0.5, 0.75) - 0.2 * old, 0.15, 1) * 100) / 100, digital: Math.round(clamp(y < 1985 ? 0 : (y - 1985) / 60 + r.range(0, 0.15), 0, 0.75) * 100) / 100, build: Math.round(r.range(0.55, 0.8) * 100) / 100, projects: [] };
 }
 /** Tanszékek a kezdőnapra: az alapkészletből azok, amelyek a kezdőévben már jellemzők és elég hallgatójuk van; a többiek szakjai a kar első tanszékéhez kerülnek. */
-export function makeDepts(ids: string[], pos: readonly number[], y: number, size: number, founded: number): Dept[] {
-  const out: Dept[] = [], defs = DEPTS.filter((d) => ids.includes(d.id) && (d.from ?? 0) <= y), orphans: DeptDef[] = [];
-  for (const d of defs) { if (d.id === 'chm' ? size >= 250 : d.share * size >= 9 || d.id === 'key') out.push({ id: d.id, name: d.name, majors: [...d.majors], fac: d.fac, head: null, share: d.share, pos: lean(pos, d), founded: Math.max(founded, d.from ?? founded) }); else orphans.push(d); }
-  for (const d of orphans) { const host = out.find((x) => x.fac === d.fac) ?? out[0]; host.majors.push(...d.majors.filter((x) => !host.majors.includes(x))); host.share += d.share; }
+/**
+ * A tanszékek a kezdőnapon. Ahol a kutatási réteg az adott évre dokumentált szervezeti egységeket ad (units), ott azok a tanszékek: a nevük a dokumentált név,
+ * a szakjaik a dokumentált szakterületből képzett szakok (a szűkebb egység választ előbb). A felvételi helyekből való részesedés, a kar és a pedagógiai irány
+ * modellérték: a szakok sablonbeli súlyából és a megfelelő tanszéktípusból adódik. Amit dokumentált egység nem fed le, azt a játék sablontanszékei viszik.
+ */
+const GENRE_MAJ = new Set<Major>(['early', 'jazz', 'church', 'folk']), GENRE_T = new Set(['ear', 'jaz', 'chu', 'flk']), facOfType = (t?: string): string | undefined => DEPTS.find((d) => d.id === t)?.fac;
+export function makeDepts(ids: string[], pos: readonly number[], y: number, size: number, founded: number, units: RUnit[] = [], minShare = 0, full = false): Dept[] {
+  const out: Dept[] = [], defs = DEPTS.filter((d) => ids.includes(d.id) && (d.from ?? 0) <= y), orphans: [DeptDef, Major[], number][] = [], taken = new Set<Major>();
+  const w = new Map<Major, number>(), owner = new Map<Major, string>(); for (const d of DEPTS) { const tot = d.majors.reduce((a, x) => a + MAJ_POP(x), 0); for (const mj of d.majors) { w.set(mj, (d.share * MAJ_POP(mj)) / tot); owner.set(mj, d.id); } }
+  const small = (share: number): boolean => share * size < 9 || share < minShare, typeOf = (d: Dept): string => d.id.replace(/\d+$/, '');
+  if (units.length) {
+    // 1. minden szak ahhoz a saját tanszéktípusához tartozó dokumentált egységhez kerül, amelyik megnevezi (több ilyen közül a szűkebb profilúhoz)
+    const got = new Map<RUnit, Major[]>(units.map((u) => [u, []])), lost = new Map<RUnit, RUnit>(), own = (u: RUnit): Major[] => u.majors.filter((x) => owner.get(x) === u.dept);
+    // (a műfaji szakot az a tanszék is viheti, amelyik a műfaji csoportot befogadja; teljes dokumentált szerkezetnél a több tanszéktípust átfogó, széles egység viszi azt a szakot is, amelyet a típusa szerinti egység nem nevez meg)
+    for (const mj of w.keys()) { let c = units.filter((u) => u.majors.includes(mj) && u.dept === owner.get(mj)); let broad = false; if (!c.length && (GENRE_MAJ.has(mj) || full)) { c = units.filter((u) => u.majors.includes(mj) && (GENRE_MAJ.has(mj) || facOfType(u.dept) === facOfType(owner.get(mj)) || !!u.hints?.includes(owner.get(mj)!))); broad = true; } if (!c.length) continue; const win = c.reduce((a, b) => ((broad ? b.majors.length > a.majors.length : own(b).length < own(a).length) ? b : a)); got.get(win)!.push(mj); taken.add(mj); for (const u of c) if (u !== win && !lost.has(u)) lost.set(u, win); }
+    // 2. amelyik egységnek jutott szak, tanszék lesz; a túl kicsi a típusa legnagyobb dokumentált tanszékébe olvad; amelyiknek nem jutott (párhuzamos, azonos szakú egység), annak a neve a nyertesével együtt szerepel
+    const made = new Map<RUnit, Dept>();
+    for (const u of units) { const def = DEPTS.find((d) => d.id === u.dept), mj = got.get(u)!; if (!def || (def.id === 'chm' ? out.some((d) => d.id === 'chm') || size < 250 : !mj.length)) continue;
+      let id = def.id, n = 1; while (out.some((d) => d.id === id)) id = def.id + ++n;
+      const d: Dept = { id, name: u.name, majors: [...mj], fac: def.fac, head: null, share: mj.reduce((a, x) => a + (w.get(x) ?? 0), 0), pos: lean(pos, def), founded: Math.max(founded, Math.min(y, factYear(u.from) ?? founded)), doc: true }; out.push(d); made.set(u, d); }
+    for (const [u, win] of lost) { const d = made.get(win); if (d && !made.has(u) && u.dept === win.dept && own(u).length === own(win).length && own(u).every((x) => win.majors.includes(x)) && !d.name.includes(' / ')) d.name = `${d.name} / ${u.name}`; }
+    for (const d of out.filter((x) => x.id !== 'chm' && small(x.share))) { const host = out.filter((x) => x !== d && x.id !== 'chm' && !small(x.share) && typeOf(x) === typeOf(d)).sort((a, b) => b.share - a.share)[0] ?? out.filter((x) => x !== d && x.id !== 'chm' && !small(x.share) && x.fac === d.fac).sort((a, b) => b.share - a.share)[0];
+      if (!host) continue; host.majors.push(...d.majors); host.share += d.share; out.splice(out.indexOf(d), 1);
+      // a beolvadó dokumentált egység neve a befogadóéval együtt szerepel (legfeljebb három név, hogy a tanszék neve olvasható maradjon)
+      if (d.doc && host.doc && host.name.split(' / ').length < 3 && !host.name.split(' / ').includes(d.name)) host.name = `${host.name} / ${d.name}`; }
+  }
+  // 3. amit dokumentált egység nem fed le: a típus dokumentált tanszékéhez kerül, ha van ilyen; különben a játék sablontanszéke viszi
+  for (const d of defs) {
+    const rem = d.majors.filter((x) => !taken.has(x)), share = rem.reduce((a, x) => a + (w.get(x) ?? 0), 0);
+    if (d.id === 'chm') { if (size >= 250 && !out.some((x) => x.id === 'chm')) out.push({ id: d.id, name: d.name, majors: [], fac: d.fac, head: null, share: 0, pos: lean(pos, d), founded }); continue; }
+    if (!rem.length) continue;
+    // (műfaji tanszék nem fogad be más szakot, és műfaji szak sem kerül más típusú tanszékhez: a régizene nem a jazz tanszéké)
+    const host = out.filter((x) => x.doc && typeOf(x) === d.id).sort((a, b) => b.share - a.share)[0] ?? (full && !GENRE_T.has(d.id) ? out.filter((x) => x.doc && x.fac === d.fac && x.id !== 'chm' && !GENRE_T.has(typeOf(x))).sort((a, b) => b.share - a.share)[0] : undefined);
+    if (host) { host.majors.push(...rem); host.share += share; continue; }
+    if (share * size >= 9 || (d.id === 'key' && (rem.includes('piano') || !out.length))) out.push({ id: out.some((x) => x.id === d.id) ? d.id + 'x' : d.id, name: d.name, majors: rem, fac: d.fac, head: null, share, pos: lean(pos, d), founded: Math.max(founded, d.from ?? founded) }); else orphans.push([d, rem, share]);
+  }
+  if (!out.length && orphans.length) { const [d, rem, share] = orphans.shift()!; out.push({ id: d.id, name: d.name, majors: rem, fac: d.fac, head: null, share, pos: lean(pos, d), founded }); }
+  for (const [d, rem, share] of orphans) { const plainD = (x: Dept): boolean => x.id !== 'chm' && !GENRE_T.has(x.id.replace(/\d+$/, '')), host = out.find((x) => x.fac === d.fac && plainD(x)) ?? out.find(plainD) ?? out.find((x) => x.fac === d.fac && x.id !== 'chm') ?? out.find((x) => x.id !== 'chm') ?? out[0]; host.majors.push(...rem.filter((x) => !host.majors.includes(x))); host.share += share; }
   const s = out.reduce((a, d) => a + d.share, 0) || 1; for (const d of out) d.share = Math.round((d.share / s) * 1000) / 1000;
   return out;
 }
@@ -76,19 +124,25 @@ export { emptyBudget };
 export function makeInst(m: MWorld, R: RealInst, X: InstModel, y: number, focus: boolean): Inst {
   const r = rngOf(m, 'build:' + X.id), size = sizeAt(X, R.founded, y), pos = eraPos(X.pos, y), E = econOf(R.iso);
   const nS = focus ? Math.min(size, 900) : clamp(Math.round(size * 0.12), Math.min(size, 36), 150), staff = Math.max(6, Math.round(size / 5.6)), nT = focus ? Math.min(staff, 230) : clamp(Math.round(staff * 0.3), Math.min(staff, 14), 64);
-  const young = y - R.founded < 25 ? 0.1 : 0, seats = Math.round(size / 3.1);
+  const young = y - R.founded < 25 ? 0.1 : 0, seats = Math.round(size / 3.1), later = foundedLater(X.id, y), S = structureIn(X.id, y);
   const i: Inst = { id: X.id, name: R.n, short: X.short, city: R.city, iso: R.iso, founded: R.founded, q: R.q, est: true, ...(X.priv ? { priv: true } : {}), ws: size / nS, wt: staff / nT,
-    rector: null, rectorSince: m.day, rectorTerms: 1, nextRector: 0, vices: { edu: null, art: null, intl: null }, deans: {}, depts: makeDepts(X.depts.split(' '), pos, y, size, R.founded), senate: [], senateUntil: 0,
+    rector: null, rectorSince: m.day, rectorTerms: 1, nextRector: 0, vices: { edu: null, art: null, intl: null }, deans: {}, depts: makeDepts(X.depts.split(' ').filter((d) => !later.has(d)), pos, y, size, R.founded, S.units, focus ? 0 : 1.2 / nT, S.full), senate: [], senateUntil: 0,
     pol: policyFrom(pos, R.iso, !!X.priv, seats, y), infra: makeInfra(X, size, y, r), fin: { cash: 0, debt: 0, endow: 0, cur: emptyBudget(), last: null, hist: [] },
     pos: [...pos], pos0: [...pos], schools: [], partners: [], prestige: Math.round(clamp(X.prestige - young, 0.2, 0.97) * 1000) / 1000, quality: Math.round((0.58 + 0.15 * clamp(X.prestige - young, 0.2, 0.97)) * 1000) / 1000, ssat: 0.62, tsat: 0.62, adminQ: { study: 0.6, fin: 0.6 }, norm: 0, wage: E.wage, cur: E.cur,
     proposals: [], elections: [], ser: {}, serFrom: y, students: [], teachers: [], seq: 1, acc: {} };
-  i.pol.adm.intl = Math.round(clamp(X.intl * (y < 1950 ? 0.4 : y < 1990 ? 0.6 : 1), 0.02, 0.7) * 100) / 100;
+  // dokumentált adatok a kutatási rétegből: a külföldi hallgatók aránya (ha a kezdőév közelében ismert), a korabeli név és a vezető korabeli megnevezése
+  const fi = figureNear(X.id, 'intl_share_pct', y, 6);
+  i.pol.adm.intl = Math.round(clamp(fi ? fi.value / 100 : X.intl * (y < 1950 ? 0.4 : y < 1990 ? 0.6 : 1), 0.02, 0.7) * 100) / 100;
+  const dn = nameIn(X.id, y); if (dn && dn.to && /^[\p{Script=Latin}\p{N}\p{P}\p{Zs}]+$/u.test(dn.name)) i.name = dn.name; // a korábbi, latin betűs név; a mai név a magyar megnevezés marad
+  const ht = headTitleIn(X.id, y); if (ht && ht !== 'rektor') i.head = ht;
   for (const f of new Set(i.depts.map((d) => d.fac))) i.deans[f] = null;
   return i;
 }
 /** Külföldi vagy hazai származás sorsolása az intézmény nemzetközi arányából. */
 export function homeOf(r: Rng, i: Inst, share: number): string { if (!r.bool(share)) return i.iso; const l = ABROAD.filter((x) => x !== i.iso); return r.pick(l); }
-const pickMajor = (r: Rng, d: Dept): Major => (d.majors.length ? r.weighted(d.majors, (x) => (['piano', 'violin', 'voice', 'cello', 'flute', 'clarinet'].includes(x) ? 3 : ['viola', 'trumpet', 'horn', 'organ', 'perc', 'oboe', 'guitar', 'conducting', 'choir', 'composition', 'musicology', 'pedagogy'].includes(x) ? 1.6 : 1))! : 'piano');
+/** A szakok egymáshoz mért népszerűsége egy tanszéken belül (modellérték): a zongora, a hegedű, az ének a legnépesebb szakok. */
+const MAJ_POP = (x: Major): number => (['piano', 'violin', 'voice', 'cello', 'flute', 'clarinet'].includes(x) ? 3 : ['viola', 'trumpet', 'horn', 'organ', 'perc', 'oboe', 'guitar', 'conducting', 'choir', 'composition', 'musicology', 'pedagogy'].includes(x) ? 1.6 : 1);
+const pickMajor = (r: Rng, d: Dept): Major => (d.majors.length ? r.weighted(d.majors, MAJ_POP)! : 'piano');
 export { pickMajor };
 /** A tanszék, amelyhez a szak tartozik; ha az intézményben nincs ilyen, a legközelebbi (azonos kar, különben az első). */
 export function deptForMajor(i: Inst, major: Major): Dept { const d = deptFor(i, major); if (d) return d; const def = DEPTS.find((x) => x.majors.includes(major)), l = liveDepts(i); return l.find((x) => x.fac === def?.fac) ?? l[0]; }
@@ -99,16 +153,30 @@ export const PRIOR: Record<Prog, number> = { BA: 0, MA: 30, DLA: 50 };
  * A kezdő névsor: a dokumentált oktatók és hallgatók (az adott évre érvényes vagy becsült időszakkal), a hiányzók generált szereplők.
  * A vezető a dokumentált rektor vagy igazgató, ha a forrás megnevezi; különben a legnagyobb tekintélyű oktató.
  */
-export function populate(m: MWorld, i: Inst, R: RealInst, y: number, focus: boolean): { realT: number; realS: number; leader: RealPerson | null } {
-  const r = rngOf(m, 'build:' + i.id), nT = Math.round((sizeAt(modelOf(i.id)!, R.founded, y) / 5.6) / i.wt), nS = Math.round(sizeAt(modelOf(i.id)!, R.founded, y) / i.ws), ro = rosterIn(R, y), L = leaderIn(R, y);
+/** A játék tanszéke a megnevezett dokumentált egység-e (a két párhuzamos egységből összevont tanszék mindkét nevére igaz). */
+const sameUnit = (d: Dept, unit: string): boolean => !!d.doc && d.name.split(' / ').some((n) => n.toLowerCase() === unit.toLowerCase());
+export function populate(m: MWorld, i: Inst, R: RealInst, y: number, focus: boolean, reserved?: Map<string, string>): { realT: number; realS: number; leader: RealPerson | null } {
+  const r = rngOf(m, 'build:' + i.id), nT = Math.round((sizeAt(modelOf(i.id)!, R.founded, y) / 5.6) / i.wt), nS = Math.round(sizeAt(modelOf(i.id)!, R.founded, y) / i.ws), sd = ymd(m.day), ro = rosterIn(R, y), L = leaderIn(R, y, `${String(sd.m).padStart(2, '0')}-${String(sd.d).padStart(2, '0')}`);
   const byFame = (a: { p: RealPerson }, b: { p: RealPerson }): number => (b.p.sl ?? 0) - (a.p.sl ?? 0) || (a.p.q < b.p.q ? -1 : 1);
-  const realT = ro.teachers.sort(byFame).slice(0, focus ? nT : Math.max(3, Math.round(nT * 0.6))), realS = ro.students.sort(byFame).slice(0, focus ? Math.round(nS * 0.3) : Math.round(nS * 0.25));
-  if (L && !realT.some((x) => x.p.q === L.p.q)) realT.unshift({ p: L.p, s: { from: y, to: y, dated: true, est: false } });
-  const put = (p: P): void => { const d = deptForMajor(i, p.major); p.dept = d.id; if (!d.majors.includes(p.major) && d.majors.length) p.major = p.q ? p.major : d.majors[0]; (p.kind === 'teacher' ? i.teachers : i.students).push(p.id); };
+  // a kutatási rétegben erre az évre dokumentált oktatók és tisztségviselők kerülnek előre (a magasabb beosztásúak elöl), utánuk a Wikidata-alapú névsor az ismertség szerint
+  const docs = (rp: RealPerson): RecMeta[] => docRows(rp, R, y).map(recMeta), rankOf = (rp: RealPerson): number | undefined => { const l = docs(rp); if (!l.length) return undefined; const k = Math.max(-1, ...l.map((x) => (x.orole ? Math.max(2, x.rank ?? 2) : x.rank ?? -1))); return k < 0 ? undefined : k; };
+  const order = (a: { p: RealPerson; doc?: boolean }, b: { p: RealPerson; doc?: boolean }): number => (b.doc ? 1 : 0) - (a.doc ? 1 : 0) || (a.doc && b.doc ? (docs(b.p).some((x) => x.orole) ? 1 : 0) - (docs(a.p).some((x) => x.orole) ? 1 : 0) || (rankOf(b.p) ?? 1) - (rankOf(a.p) ?? 1) : 0) || byFame(a, b);
+  const cand = ro.teachers.sort(order), limit = focus ? nT : Math.max(3, Math.round(nT * 0.6)), realS = ro.students.sort(byFame).slice(0, focus ? Math.round(nS * 0.3) : Math.round(nS * 0.25));
+  // a dokumentált vezető mindig a névsor élén áll (a keret és a létszámhatár őt nem zárhatja ki)
+  if (L) { const k = cand.findIndex((x) => x.p.q === L.p.q); cand.unshift(k >= 0 ? cand.splice(k, 1)[0] : { p: L.p, s: { from: y, to: y, dated: true, est: false } }); }
+  const docDept = (rp: RealPerson): Dept | undefined => { const L = liveDepts(i); for (const x of docs(rp)) { const d = (x.unit ? L.find((z) => sameUnit(z, x.unit!)) : undefined) ?? (x.dept ? L.find((z) => z.id === x.dept) ?? L.find((z) => z.doc && z.id.replace(/\d+$/, '') === x.dept) : undefined); if (d) return d; } return undefined; };
+  const put = (p: P, rp?: RealPerson): void => { const dd = rp ? docDept(rp) : undefined; if (dd && rp && !rp.maj.length && dd.majors.length) p.major = dd.majors[0]; const d = dd ?? deptForMajor(i, p.major); p.dept = d.id; if (!d.majors.includes(p.major) && d.majors.length) p.major = p.q ? p.major : d.majors[0]; (p.kind === 'teacher' ? i.teachers : i.students).push(p.id); };
+  // A névsor tanszékenként a hallgatói arányhoz mért keretig telik meg valós oktatókkal (a tisztségviselők a kereten felül is bekerülnek): a források a híres tanszékeket
+  // sokkal bővebben dokumentálják, és a keret nélkül a kevésbé dokumentált tanszékek oktató nélkül maradnának. A keretből kimaradt dokumentált oktató az adatlapon olvasható.
+  const quota = (d: Dept): number => (d.id === 'chm' ? Math.max(2, Math.round(nT * 0.06)) : Math.max(1, Math.ceil(nT * d.share))), cnt = new Map<string, number>(), realT: typeof cand = [];
+  for (const x of cand) { if (realT.length >= limit) break; const dd = docDept(x.p), d = dd ?? deptForMajor(i, mainMajor(x.p)), n = cnt.get(d.id) ?? 0, officer = (!!L && x.p.q === L.p.q) || docs(x.p).some((z) => !!z.orole && ['vice', 'provost', 'dean', 'head'].includes(z.orole));
+    // akinek a forrás sem tanszékét, sem a játék szakjaihoz köthető szakterületét nem adja meg (például nyelvtanár), az nem sorolható be: az adatlapon marad
+    if (!officer && (n >= quota(d) || (x.doc && !dd && !x.p.maj.length))) continue; cnt.set(d.id, n + 1); realT.push(x); }
   // egy valós személy egyszer szerepel a világban: akit a források ugyanarra az évre két intézményhez (vagy oktatóként és hallgatóként is) kötnek,
-  // az ott marad, ahová előbb került (a kiemelt intézmény névsora készül el elsőként)
-  const have = new Set(Object.values(m.people).map((p) => p.q).filter(Boolean)), fresh = (q: string): boolean => (have.has(q) ? false : (have.add(q), true));
-  for (const x of realT) if (fresh(x.p.q)) put(addReal(m, x.p, i, 'teacher', y, pupilsOf(x.p.q).length, R.iso));
+  // az ott marad, ahová előbb került (a kiemelt intézmény névsora készül el elsőként). Kivétel az intézmény dokumentált vezetője: őt a saját intézménye kapja meg
+  // (reserved), akkor is, ha egy korábban felépülő intézmény névsorában oktatóként szintén szerepel.
+  const have = new Set(Object.values(m.people).map((p) => p.q).filter(Boolean)), fresh = (q: string): boolean => (have.has(q) || (reserved?.get(q) ?? i.id) !== i.id ? false : (have.add(q), true));
+  for (const x of realT) if (fresh(x.p.q)) put(addReal(m, x.p, i, 'teacher', y, pupilsOf(x.p.q).length, R.iso, { rank: L && x.p.q === L.p.q ? 3 : rankOf(x.p) }), x.p);
   for (const x of realS) if (fresh(x.p.q)) put(addReal(m, x.p, i, 'student', y, 0, R.iso));
   // generált oktatók: tanszékenként a hallgatói arány szerint; a kamarazene tanszék tagjai más tanszékek oktatói közül kerülnek ki
   const depts = liveDepts(i), need = Math.max(0, nT - i.teachers.length);
@@ -116,7 +184,11 @@ export function populate(m: MWorld, i: Inst, R: RealInst, y: number, focus: bool
     const cnt = (d: Dept): number => i.teachers.filter((id) => m.people[id].dept === d.id).length, d = depts.filter((x) => x.share > 0).sort((a, b) => cnt(a) / a.share - cnt(b) / b.share)[0] ?? depts[0];
     const p = makeTeacher(m, r, i, pickMajor(r, d), y, homeOf(r, i, i.pol.adm.intl * 0.5), r.int(28, 66), d.pos); p.dept = d.id; i.teachers.push(p.id);
   }
-  const chm = depts.find((d) => d.id === 'chm'); if (chm) for (const p of teachersOf(m, i).filter((p) => !p.q && p.sk[SK.ens] > 0.62 && ['key', 'str', 'wnd'].includes(p.dept ?? '')).slice(0, Math.max(2, Math.round(nT * 0.05)))) p.dept = 'chm';
+  // hallgatót fogadó tanszék sem maradhat oktató nélkül: ha a létszámkeretet a dokumentált oktatók kitöltik, és egy tanszékre a források senkit sem neveznek meg, oda generált oktató kerül
+  for (const d of depts) if (d.share > 0 && !i.teachers.some((id) => m.people[id].dept === d.id)) for (let k = 0; k < Math.max(1, Math.min(3, Math.round(nT * d.share))); k++) { const p = makeTeacher(m, r, i, pickMajor(r, d), y, homeOf(r, i, i.pol.adm.intl * 0.5), r.int(30, 62), d.pos); p.dept = d.id; i.teachers.push(p.id); }
+  // a kamarazene tanszék nem maradhat oktató nélkül: ha a névsor csupa valós oktató (akiket a program nem helyez át), generált kamarazene-tanár kerül oda
+  { const c = depts.find((d) => d.id === 'chm'), ins = depts.filter((d) => d.fac === 'inst' && d.id !== 'chm' && d.majors.length); if (c && ins.length && !teachersOf(m, i).some((p) => p.dept === 'chm' || (!p.q && ins.some((d) => d.id === p.dept)))) for (let k = 0; k < 2; k++) { const d = ins[k % ins.length], p = makeTeacher(m, r, i, pickMajor(r, d), y, homeOf(r, i, i.pol.adm.intl * 0.5), r.int(30, 60), d.pos); p.dept = 'chm'; i.teachers.push(p.id); } }
+  const chm = depts.find((d) => d.id === 'chm'), instr = new Set(depts.filter((d) => d.fac === 'inst' && d.id !== 'chm').map((d) => d.id)); if (chm) for (const p of teachersOf(m, i).filter((p) => !p.q && p.sk[SK.ens] > 0.62 && instr.has(p.dept ?? '')).slice(0, Math.max(0, Math.max(2, Math.round(nT * 0.05)) - teachersOf(m, i).filter((p) => p.dept === 'chm').length))) p.dept = 'chm';
   // generált hallgatók: a mester- és doktori hallgatók is alapképzésről indulnak, a korábbi éveik hozadékát a világépítés bemelegítő lépése adja meg
   const progs: Prog[] = ['BA', 'MA', 'DLA'];
   for (let k = i.students.length; k < nS; k++) {
@@ -130,14 +202,24 @@ export function populate(m: MWorld, i: Inst, R: RealInst, y: number, focus: bool
   // vezetés
   const T = teachersOf(m, i), top = (l: P[], f: (p: P) => number): P | undefined => [...l].sort((a, b) => f(b) - f(a) || (a.id < b.id ? -1 : 1))[0];
   const lead = (p: P): number => p.sk[SK.lead] * 0.5 + p.fame * 0.3 + (p.t!.rank >= 3 ? 0.2 : 0) + (p.born < y - 40 ? 0.05 : 0);
-  // Csak a dokumentált vezető lehet valós személy a kezdőnapon. Ahol a forrás nem nevez meg vezetőt, ott generált szereplő tölti be a tisztséget:
+  // Csak dokumentált tisztségviselő lehet valós személy a kezdőnapon. Ahol a forrás nem nevez meg vezetőt, ott generált szereplő tölti be a tisztséget:
   // a program nem állít valós személyről olyan kinevezést, amelyet a forrás nem igazol. (A kezdés után a szimuláció bárkit megválaszthat.)
-  const G = T.filter((p) => !p.q); if (!G.length) { const d = depts[0], p = makeTeacher(m, r, i, pickMajor(r, d), y, i.iso, r.int(50, 60), d.pos); p.dept = d.id; i.teachers.push(p.id); G.push(p); T.push(p); }
+  const G = T.filter((p) => !p.q); if (!G.length && !(L && T.some((p) => p.q === L.p.q))) { const d = depts[0], p = makeTeacher(m, r, i, pickMajor(r, d), y, i.iso, r.int(50, 60), d.pos); p.dept = d.id; i.teachers.push(p.id); G.push(p); T.push(p); }
   const rector = (L && T.find((p) => p.q === L.p.q)) || top(G, lead);
+  // a vezető megnevezése a dokumentált vezető korabeli címe (magyar köznévi alakban); megbízott vezetőnél az intézmény legutóbbi rendes vezetői címe marad
+  const lm = L ? recMeta(L.r) : null; if (lm?.hu && !lm.acting) { if (lm.hu === 'rektor') delete i.head; else i.head = lm.hu; }
   if (rector) { rector.t!.office = 'rector'; rector.t!.rank = 3; i.rector = rector.id; i.rectorSince = m.day - 365 * (L ? Math.max(0, y - (+String(L.r[2]).slice(0, 4) || y)) : r.int(0, 3)); i.rectorTerms = y - (+String(L?.r[2] ?? y).slice(0, 4) || y) > i.pol.term ? 2 : 1; }
-  for (const d of depts) { const h = top(G.filter((p) => p.dept === d.id && !p.t!.office), lead); if (h) { h.t!.office = 'head'; h.t!.of = d.id; if (h.t!.rank < 2) h.t!.rank = 2; d.head = h.id; } }
-  for (const f of Object.keys(i.deans)) { const c = top(G.filter((p) => !p.t!.office && deptForMajor(i, p.major).fac === f && p.t!.rank >= 2), lead) ?? top(G.filter((p) => !p.t!.office), lead); if (c) { c.t!.office = 'dean'; c.t!.of = f; i.deans[f] = c.id; } }
-  for (const v of Object.keys(i.vices)) { if (T.length < 12 && v !== 'edu') continue; const c = top(G.filter((p) => !p.t!.office && p.t!.rank >= 2), (p) => lead(p) + (v === 'art' ? p.fame * 0.3 : v === 'intl' ? p.sk[SK.net] * 0.3 : p.sk[SK.ped] * 0.3)); if (c) { c.t!.office = 'vice'; c.t!.of = v; i.vices[v] = c.id; } }
+  // a kutatási réteg erre az évre megnevezett rektorhelyettesei, dékánjai és tanszékvezetői: a rektorhelyettes a címéből képzett területet kapja (ha az nem állapítható meg, a még szabad területet),
+  // a dékán a karát (a terület és a kar a játék modelljének fogalma), a tanszékvezető pedig csak azt a tanszéket, amelyik a játékban is a dokumentált nevén szerepel:
+  // egy alcsoport vagy egy más nevű egység vezetőjéből a program nem csinál tanszékvezetőt. A dokumentált cím a személy adatlapján olvasható.
+  const offs = new Map<string, RecMeta[]>(); for (const p of T) { const rp = p.q ? person(p.q) : undefined, l = rp ? docs(rp).filter((x) => x.orole) : []; if (l.length) offs.set(p.id, l); }
+  const docP = (ok: (x: RecMeta) => boolean): P | undefined => T.find((p) => !p.t!.office && (offs.get(p.id) ?? []).some(ok)), isVice = (x: RecMeta): boolean => x.orole === 'vice' || x.orole === 'provost';
+  for (const pass of [0, 1]) for (const v of Object.keys(i.vices)) { if (i.vices[v]) continue; const c = docP((x) => isVice(x) && (pass ? !x.slot || !(x.slot in i.vices) || !!i.vices[x.slot] : x.slot === v)); if (c) { c.t!.office = 'vice'; c.t!.of = v; if (c.t!.rank < 2) c.t!.rank = 2; i.vices[v] = c.id; } }
+  for (const f of Object.keys(i.deans)) { const c = docP((x) => x.orole === 'dean' && x.fac === f); if (c) { c.t!.office = 'dean'; c.t!.of = f; if (c.t!.rank < 2) c.t!.rank = 2; i.deans[f] = c.id; } }
+  for (const d of depts) { const c = docP((x) => x.orole === 'head' && !!x.unit && sameUnit(d, x.unit)); if (c) { c.t!.office = 'head'; c.t!.of = d.id; c.dept = d.id; if (c.t!.rank < 2) c.t!.rank = 2; d.head = c.id; } }
+  for (const d of depts) { if (d.head) continue; const h = top(G.filter((p) => p.dept === d.id && !p.t!.office), lead); if (h) { h.t!.office = 'head'; h.t!.of = d.id; if (h.t!.rank < 2) h.t!.rank = 2; d.head = h.id; } }
+  for (const f of Object.keys(i.deans)) { if (i.deans[f]) continue; const c = top(G.filter((p) => !p.t!.office && deptForMajor(i, p.major).fac === f && p.t!.rank >= 2), lead) ?? top(G.filter((p) => !p.t!.office), lead); if (c) { c.t!.office = 'dean'; c.t!.of = f; i.deans[f] = c.id; } }
+  for (const v of Object.keys(i.vices)) { if (i.vices[v] || (T.length < 12 && v !== 'edu')) continue; const c = top(G.filter((p) => !p.t!.office && p.t!.rank >= 2), (p) => lead(p) + (v === 'art' ? p.fame * 0.3 : v === 'intl' ? p.sk[SK.net] * 0.3 : p.sk[SK.ped] * 0.3)); if (c) { c.t!.office = 'vice'; c.t!.of = v; i.vices[v] = c.id; } }
   for (const p of T) p.fame = Math.round(Math.max(p.fame, p.t!.office === 'rector' ? 0.3 : 0) * 1000) / 1000;
   void influence; void MAJOR_HU; void NPD;
   return { realT: realT.length, realS: realS.length, leader: L?.p ?? null };

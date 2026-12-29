@@ -2,9 +2,10 @@
 import { bars, box, btn, CAT, dimRow, DOC, dt, empty, ev, field, grid, h, head, kv, note, pc, pts, sec, seg, select, spark, stat, tabs, tag, tbl, yr, type Child } from './kit.ts';
 import { instBtn, mean, roleText, ser, who, worldMean, yfig } from './view.ts';
 import { OPEN_MAX, realInstById, staleLeaderIn } from '../data/db.ts';
+import { anchors, researchOf } from '../data/research.ts';
 import { countryName } from '../sim/context.ts';
 import { ageOf, headcount, liveDepts, staffcount, studentsOf, teachersOf } from '../sim/core.ts';
-import { FACS, MAJOR_HU, MAJORS, PAXES, PD, PDIM, plabel, PROG_HU, PROGS, SK, type Major } from '../sim/dims.ts';
+import { capFirst, FACS, headOf, MAJOR_HU, MAJORS, PAXES, PD, PDIM, plabel, PROG_HU, PROGS, SK, type Major } from '../sim/dims.ts';
 import { expenseOf, incomeOf } from '../sim/finance.ts';
 import { fmtM, VICE_HU } from '../sim/gov.ts';
 import { num } from '../engine/index.ts';
@@ -16,7 +17,7 @@ const officeTag = (m: MWorld, i: Inst, p: P | undefined): Child => (!p ? null : 
 const sampled = (i: Inst): Child => (i.ws > 1.01 ? note(`Ezt az intézményt a szimuláció mintával követi: egy szimulált hallgató ${num(i.ws, 1)}, egy oktató ${num(i.wt, 1)} tényleges főt képvisel. Teljes részletességű a kiemelt intézmény.`) : null);
 
 export function overview(a: App): Child {
-  const m = a.m!, i = a.i, R = realInstById(i.id), c = m.ctx[i.iso], rank = m.rank.findIndex((x) => x[0] === i.id) + 1, b = i.fin.last, bal = b ? incomeOf(b) - expenseOf(b) : 0, Y = ser(i, 'year'), wm = worldMean(m), rec = m.people[i.rector ?? ''];
+  const m = a.m!, i = a.i, R = realInstById(i.id), RI = researchOf(i.id), c = m.ctx[i.iso], rank = m.rank.findIndex((x) => x[0] === i.id) + 1, b = i.fin.last, bal = b ? incomeOf(b) - expenseOf(b) : 0, Y = ser(i, 'year'), wm = worldMean(m), rec = m.people[i.rector ?? ''];
   const log = m.chron.filter((x) => x.inst === i.id).slice(-8).reverse(), open = i.proposals.filter((p) => p.state === 'open').length, stale = R ? staleLeaderIn(R, new Date(m.start * 864e5).getUTCFullYear()) : null;
   return [head([i.name, i.q ? DOC() : tag('a játékban alapított', 'sim')], `${i.city}, ${countryName(i.iso)} · alapítva ${i.founded}${i.priv ? ' · magánintézmény' : ''}${i.id === m.focus ? ' · kiemelt intézmény' : ''}`),
     h('div', { class: 'pb', key: 'overview' }, grid(
@@ -24,7 +25,7 @@ export function overview(a: App): Child {
         stat('Hallgatók', num(headcount(i)), i.adm ? `tavaly felvettek: ${num(i.adm.in)}` : undefined, { on: () => a.go('students') }), stat('Oktatók', num(staffcount(i)), `${liveDepts(i).length} tanszék`, { on: () => a.go('teachers') }),
         stat('Presztízs', pts(i.prestige), rank ? `${rank}. a nemzetközi rangsorban` : undefined, { on: () => a.go('intl') }), stat('Hallgatói elégedettség', pts(i.ssat)), stat('Oktatói elégedettség', pts(i.tsat)),
         stat('Tavalyi egyenleg', b ? fmtM(bal, i) : '–', i.fin.austerity ? 'megszorítás van érvényben' : undefined, { on: () => a.go('fin') }), stat('Napirenden', String(open), 'nyitott javaslat', { on: () => a.go('senate') })), sampled(i)),
-      sec('Vezetés', kv('Rektor', [who(a, i.rector), officeTag(m, i, rec)], rec ? `${yr(i.rectorSince)} óta · ${i.rectorTerms}. ciklus` : 'a tisztség betöltetlen'), kv('Következő rektorválasztás', dt(i.nextRector)),
+      sec('Vezetés', kv(capFirst(headOf(i)), [who(a, i.rector), officeTag(m, i, rec)], rec ? `${yr(i.rectorSince)} óta · ${i.rectorTerms}. ciklus${i.head ? ' · a cím a kezdőévre dokumentált megnevezés' : ''}` : 'a tisztség betöltetlen'), kv(`Következő ${headOf(i)}választás`, dt(i.nextRector)),
         Object.entries(i.vices).map(([k, id]) => kv(VICE_HU[k] ?? 'Rektorhelyettes', who(a, id, { tag: true }))), Object.entries(i.deans).map(([k, id]) => kv(`Dékán – ${FACS[k] ?? k}`, who(a, id, { tag: true }))),
         note('A kezdőnap utáni kinevezések és választások a szimuláció eseményei.'), stale ? note(`A nyilvános adatbázis utolsó vezetői adata: ${stale.p.n} (${String(stale.r[1])}, ${String(stale.r[2]).slice(0, 4)}-tól, záró dátum nélkül). ${OPEN_MAX} évnél régebbi lezáratlan adatot a játék nem tekint a kezdőnapon érvényes ténynek, ezért a kezdőnapon generált szereplő került az intézmény élére.`) : null),
       sec(['Pedagógiai profil', btn('Térkép', () => a.go('map'), { small: true, kind: 'ghost' })], h('p', null, h('b', null, plabel(i.pos))), PAXES.map((d) => dimRow(PDIM[d].name, PDIM[d].lo, PDIM[d].hi, i.pos[PD[d]], { ref: wm[PD[d]], from: i.pos0[PD[d]], hint: PDIM[d].note })),
@@ -35,8 +36,8 @@ export function overview(a: App): Child {
         kv('Felsőoktatási autonómia', pts(c.auton)), kv('Kulturális szabadság', pts(c.freedom)), kv('Infláció', pc(c.infl, 1)), kv('Gazdasági növekedés', pc(c.growth, 1)), c.reform ? kv('Legutóbbi oktatáspolitikai reform', dt(c.reform[0]), c.reform[1]) : null,
         note(c.src === 'gps' ? 'Forrás: a politikai szimuláció (Global Political Simulator 2.0) világállapota; havonta frissül.' : `Forrás: a játék saját környezeti modellje${c.doc ? `; a kiinduló szabadság- és autonómiaértékek dokumentált adatok (V-Dem, ${c.doc})` : '; a kiinduló értékek korszakfeltevések'}.`)),
       sec(['Legutóbbi események', btn('Archívum', () => a.go('archive'), { small: true, kind: 'ghost' })], log.length ? log.map((x, k) => h('div', { key: k }, ev(x.day, x.text))) : empty('Még nincs bejegyzés.')),
-      h('section', { class: 'sec zfull' }, R ? box('doc', 'Dokumentált adatok', h('p', null, `Név, város, ország és alapítási év: Wikidata (${R.q}). Az adatbázis ${R.people.edu} egykori növendéket és ${R.people.emp} oktatót ismer az intézményhez kötve.`)) : null,
-        box('mod', 'Becsült és szimulált adatok', h('p', null, i.est ? 'A létszám, a költségvetés, az infrastruktúra állapota és a pedagógiai profil kiinduló értékei modellbecslések; a kezdőnap utáni minden változás a szimuláció eredménye, nem valós adat és nem előrejelzés.' : 'Az intézmény a játékban jött létre: minden adata a szimuláció eredménye.'))))),
+      h('section', { class: 'sec zfull' }, R ? box('doc', 'Dokumentált adatok', h('p', null, RI ? `Többforrású kutatás: ${num(RI.stat.facts)} forrásolt adat ${RI.sources.length} forrásból (vezetők, tisztségviselők, szervezet, oktatók, létszámok, képzések, történet); ebből ${num(RI.stat.hiv)} hivatalos forrásból. ` : '', `Név, város, ország és alapítási év: Wikidata (${R.q}); a Wikidata ${R.people.edu} egykori növendéket és ${R.people.emp} oktatót köt az intézményhez.`), RI ? h('div', { class: 'acts' }, btn('A dokumentált adatok és forrásaik', () => { a.set('a-tab', 'doc'); a.set('d-tab', 'src'); a.go('archive'); }, { small: true, kind: 'ghost' })) : null) : null,
+        box('mod', 'Becsült és szimulált adatok', h('p', null, i.est ? `${RI && anchors(i.id).length ? 'A kezdőlétszám a dokumentált létszámadatokhoz igazított modellérték; a' : 'A létszám, a'} költségvetés, az infrastruktúra állapota és a pedagógiai profil kiinduló értékei modellbecslések; a kezdőnap utáni minden változás a szimuláció eredménye, nem valós adat és nem előrejelzés.` : 'Az intézmény a játékban jött létre: minden adata a szimuláció eredménye.'))))),
   ];
 }
 

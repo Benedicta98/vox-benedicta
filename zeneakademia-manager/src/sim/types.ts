@@ -41,7 +41,7 @@ export interface P {
 export interface Dept {
   id: DeptId; name: string; majors: Major[]; fac: string; head: PersonId | null; /** részesedés a felvételi helyekből */ share: number;
   /** a tanszék pedagógiai profilja (a tagok befolyással súlyozott átlaga) */ pos: number[]; founded: number; /** tantervi eltérés az intézményitől területenként */ cur?: number[];
-  /** a tanszéken támogatott módszer */ method?: string; closed?: number; /** összevonásból vagy átalakulásból: az elődök */ from?: DeptId[];
+  /** a tanszéken támogatott módszer */ method?: string; closed?: number; /** a megnevezés és a szakok dokumentált szervezeti egységből valók (kutatási réteg) */ doc?: boolean; /** összevonásból vagy átalakulásból: az elődök */ from?: DeptId[];
 }
 export interface Policy {
   /** tantervi kreditarányok (AREAS sorrendje, összeg 1) */ cur: number[]; /** heti egyéni óra percben */ lesson: number;
@@ -73,7 +73,7 @@ export interface School { id: string; name: string; head: PersonId | null; pos: 
 export interface Partner { with: InstId; kind: 'exchange' | 'joint'; since: number; /** az együttműködés mélysége 0…1 */ v: number }
 export interface Inst {
   id: InstId; name: string; short: string; city: string; iso: Iso; founded: number; /** dokumentált intézmény azonosítója; a játékban alapítottaknál nincs */ q?: string; /** a játékban alapított intézmény alapítója */ founder?: PersonId;
-  /** a kiinduló létszám- és pénzügyi adatok becslések */ est: boolean; /** magánintézmény: nincs állami normatíva */ priv?: boolean;
+  /** a kiinduló létszám- és pénzügyi adatok becslések */ est: boolean; /** az első számú vezető korabeli, dokumentált megnevezése magyar köznévi alakban (igazgató, főigazgató, elnök, dékán); ha nincs megadva: rektor */ head?: string; /** magánintézmény: nincs állami normatíva */ priv?: boolean;
   /** képviseleti súly: egy szimulált hallgató, illetve oktató ennyi tényleges főt képvisel */ ws: number; wt: number;
   rector: PersonId | null; rectorSince: number; rectorTerms: number; nextRector: number; vices: Record<string, PersonId | null>; deans: Record<string, PersonId | null>;
   depts: Dept[]; senate: PersonId[]; senateUntil: number; pol: Policy; infra: Infra; fin: Fin;

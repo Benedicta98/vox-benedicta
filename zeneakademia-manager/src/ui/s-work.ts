@@ -2,7 +2,7 @@
 import { bars, box, btn, CAT, dt, empty, ev, field, grid, h, head, hemicycle, kv, meter, note, pc, pts, row, sec, seg, select, slider, stat, tabs, tag, tbl, yr, DOC, type Child, type V } from './kit.ts';
 import { ser, who, yfig } from './view.ts';
 import { teachersOf, yearOf } from '../sim/core.ts';
-import { AREA_HU, AREAS, MAJOR_HU, STYLE_HU, STYLES } from '../sim/dims.ts';
+import { AREA_HU, AREAS, capFirst, headForm, headOf, MAJOR_HU, STYLE_HU, STYLES } from '../sim/dims.ts';
 import { ALLOC, BUDGET_HU, EXPENSE, expenseOf, forecast, INCOME, incomeOf, projectNeed, PROJECTS } from '../sim/finance.ts';
 import { fmtM, senators } from '../sim/gov.ts';
 import { available, MDIMS } from '../sim/methods.ts';
@@ -27,7 +27,7 @@ export function senate(a: App): Child {
     h('div', { class: 'pb', key: 'senate' }, grid(
       sec('Összetétel', S.length ? hemicycle([['Vezetők', CAT[0], n[0]], ['Választott oktatók', CAT[1], n[1]], ['Hallgatói képviselők', CAT[2], n[2]]], Math.floor(S.length / 2) + 1, { names: (k) => O[k]?.name ?? '' }) : empty('A szenátus még nem alakult meg.'),
         h('div', { class: 'leg' }, [['Vezetők', n[0]], ['Választott oktatók', n[1]], ['Hallgatói képviselők', n[2]]].map(([l, c], k) => h('span', { key: k }, h('i', { class: 'dot', style: `background:${CAT[k]}` }), `${l}: ${c}`))),
-        kv('Rektor', who(a, i.rector, { tag: true }), `${yr(i.rectorSince)} óta, ${i.rectorTerms}. ciklus`), kv('Következő rektorválasztás', dt(i.nextRector)), kv('Rektori megbízás', `${i.pol.term} év`, `legfeljebb ${i.pol.maxTerms} ciklus`)),
+        kv(capFirst(headOf(i)), who(a, i.rector, { tag: true }), `${yr(i.rectorSince)} óta, ${i.rectorTerms}. ciklus`), kv(`Következő ${headOf(i)}választás`, dt(i.nextRector)), kv(`${capFirst(headForm(i, 'adj'))} megbízás`, `${i.pol.term} év`, `legfeljebb ${i.pol.maxTerms} ciklus`)),
       sec(['Napirenden', open.length ? h('i', { class: 'n' }, String(open.length)) : null], open.length ? open.map((p) => propCard(a, p)) : empty('Nincs nyitott javaslat.'),
         a.member ? box('sim', 'Javaslat a rektori megbízás rendjéről', slider('A megbízás hossza', tm, 2, 8, 1, (v) => a.set('sn-term', v), (v) => `${v} év`), slider('Ciklusok száma legfeljebb', mx, 1, 5, 1, (v) => a.set('sn-max', v), (v) => String(v)), btn('Benyújtom', () => a.propose('term', { term: tm, maxTerms: mx }), { off: tm === i.pol.term && mx === i.pol.maxTerms })) : null,
         note('Tantervi, felvételi, módszertani és szervezeti javaslatot a megfelelő képernyőn lehet benyújtani; szavazati joga a szenátus tagjainak van.')),

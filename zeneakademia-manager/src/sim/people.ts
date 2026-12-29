@@ -5,7 +5,7 @@
  * ismertsége pedig kizárólag a dokumentált pályájából, az itt leírt szabályokkal számolódnak (realParams). Ezek játékparaméterek,
  * nem tényállítások a személyről. A program valós személyhez nem rendel halálesetet, botrányt vagy személyes konfliktust.
  */
-import { type Rng, clamp, dlog } from '../engine/index.ts';
+import { type Rng, clamp, dlog, hashString } from '../engine/index.ts';
 import { type RealPerson, bornYear, recMeta, yearOf as yOf } from '../data/db.ts';
 import { MAJOR_STYLE, NPD, NST, PD, SK, SKILLS, TR, TRAITS, c01, type Major, type Prog } from './dims.ts';
 import { makeName } from './names.ts';
@@ -79,7 +79,7 @@ export const mainMajor = (p: RealPerson): Major => (p.maj.find((x) => PERF_MAJ.h
  */
 export function realParams(p: RealPerson, y: number, pupils: number): { sk: number[]; fame: number } {
   const b = bornYear(p) ?? y - 45, age = y - b, stage = clamp((age - 18) / 28, 0.1, 1), sl = p.sl ?? 1;
-  const awards = p.o.filter((r) => r[0] === 'awd' && (yOf(r[2]) ?? 9999) <= y).length, lead = p.o.filter((r) => r[0] === 'pos' && (yOf(r[2]) ?? 9999) <= y && /rektor|igazgató|elnök|vezető|dékán|director|president|principal|rector|dean/i.test(String(r[1]))).length;
+  const awards = p.o.filter((r) => r[0] === 'awd' && (yOf(r[2]) ?? 9999) <= y).length, lead = p.o.filter((r) => r[0] === 'pos' && (yOf(r[2]) ?? yOf(recMeta(r).asOf) ?? 9999) <= y && (!!recMeta(r).res || /rektor|igazgató|elnök|vezető|dékán|director|president|principal|rector|dean/i.test(String(r[1])))).length;
   const teachY = p.o.filter((r) => r[0] === 'emp' || (r[0] === 'pos' && recMeta(r).of)).reduce((a, r) => { const s = yOf(r[2]); return s !== null && s <= y ? Math.max(a, Math.min(y, yOf(r[3]) ?? y) - s) : a; }, 0) || Math.max(0, age - 32);
   const fame = clamp((0.05 + 0.125 * dlog(1 + sl) / dlog(2) / 1.6) * stage + 0.025 * Math.min(awards, 6), 0.03, 0.97);
   const sk = new Array(SKILLS.length).fill(0.5), has = (x: string): boolean => p.maj.includes(x as Major), perf = p.maj.some((x) => PERF_MAJ.has(x)), B = TEACH_BASE;
@@ -95,12 +95,18 @@ function realTaste(m: MWorld, p: RealPerson, major: Major): number[] {
   for (const x of p.gen ?? []) { if (/jazz/i.test(x)) t[7] += 0.5; else if (/opera/i.test(x)) t[5] += 0.4; else if (/nép|folk|világzene/i.test(x)) t[6] += 0.4; else if (/kortárs|avantg|kísérleti|elektro/i.test(x)) t[4] += 0.4; else if (/barokk|régi|reneszánsz|középkor/i.test(x)) t[0] += 0.4; else if (/romanti/i.test(x)) t[2] += 0.3; }
   const s = t.reduce((a, b) => a + b, 0) || 1; return t.map((x) => r2(x / s));
 }
-/** Valós személy felvétele a világba oktatóként vagy hallgatóként. A jellem semleges; saját pedagógiai álláspont nincs. */
-export function addReal(m: MWorld, rp: RealPerson, i: Inst, as: 'teacher' | 'student', year: number, pupils: number, iso: string): P {
+/**
+ * Életkori feltevés annak a valós oktatónak, akinek a születési éve nem nyilvános: a dokumentált beosztáshoz tartozó jellemző életkor
+ * (tanársegéd 34, adjunktus 41, docens 48, egyetemi tanár 56 év), a névből képzett, legfeljebb ±5 éves eltéréssel, hogy a névsor ne egyszerre vonuljon vissza.
+ * Modellérték, nem tény: a felület „a születési év nem dokumentált” megjegyzéssel jelöli.
+ */
+export const ageGuess = (q: string, rank?: number): number => [34, 41, 48, 56][rank ?? 2] + (hashString(q) % 11) - 5;
+/** Valós személy felvétele a világba oktatóként vagy hallgatóként. A jellem semleges; saját pedagógiai álláspont nincs. A „doc” a kutatási rétegben dokumentált beosztás (ha van). */
+export function addReal(m: MWorld, rp: RealPerson, i: Inst, as: 'teacher' | 'student', year: number, pupils: number, iso: string, doc?: { rank?: number }): P {
   const old = Object.values(m.people).find((x) => x.q === rp.q); if (old) return old;
-  const major = mainMajor(rp), b = bornYear(rp), par = realParams(rp, year, pupils), age = b !== null ? year - b : 45;
-  const p: P = { id: uid(m, 'p'), name: rp.n, sex: rp.x ?? 0, born: b ?? year - 45, ...(b === null ? { ageEst: true } : {}), home: iso, q: rp.q, kind: as, inst: i.id, dept: null, major, sk: par.sk, tr: TRAITS.map(() => 0.5), talent: clamp(0.6 + 0.35 * par.fame, 0, 0.99), taste: realTaste(m, rp, major), fame: par.fame, sat: 0.62, rel: {}, log: [] };
-  if (as === 'teacher') p.t = { rank: age < 32 ? 0 : age < 40 ? 1 : age < 48 && par.fame < 0.4 ? 2 : 3, since: m.day - 365 * Math.max(1, Math.min(age - 28, 20)), rankSince: m.day - 365 * 3, load: 0, method: 'master', mexp: 60, concerts: 0, works: 0, grants: 0 };
+  const major = mainMajor(rp), b = bornYear(rp), par = realParams(rp, year, pupils), age = b !== null ? year - b : ageGuess(rp.q, doc?.rank);
+  const p: P = { id: uid(m, 'p'), name: rp.n, sex: rp.x ?? 0, born: b ?? year - age, ...(b === null ? { ageEst: true } : {}), home: iso, q: rp.q, kind: as, inst: i.id, dept: null, major, sk: par.sk, tr: TRAITS.map(() => 0.5), talent: clamp(0.6 + 0.35 * par.fame, 0, 0.99), taste: realTaste(m, rp, major), fame: par.fame, sat: 0.62, rel: {}, log: [] };
+  if (as === 'teacher') p.t = { rank: doc?.rank ?? (age < 32 ? 0 : age < 40 ? 1 : age < 48 && par.fame < 0.4 ? 2 : 3), since: m.day - 365 * Math.max(1, Math.min(age - 28, 20)), rankSince: m.day - 365 * 3, load: 0, method: 'master', mexp: 60, concerts: 0, works: 0, grants: 0 };
   else { const prog: Prog = age <= 21 ? 'BA' : age <= 24 ? 'MA' : 'DLA'; p.sk = p.sk.map((x, k) => r2(k === SK.ped || k === SK.lead || k === SK.net ? x * 0.5 : x * 0.82)); p.fame = r2(par.fame * 0.4); p.s = { prog, year: clamp(age - (prog === 'BA' ? 17 : prog === 'MA' ? 20 : 23), 1, 3), since: m.day - 300, teacher: null, credits: 0, gpa: 4.2, fee: false, schol: 0.5, stress: 0.3, comps: 0, concerts: 0, works: 0, rep: 0 }; }
   return addPerson(m, p);
 }

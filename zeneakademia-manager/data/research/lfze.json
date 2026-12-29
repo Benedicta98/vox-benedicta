@@ -1,0 +1,6976 @@
+{
+ "inst": "lfze",
+ "researched": "2026-12-29",
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://lfze.hu/szervezeti-egysegek",
+   "title": "Szervezeti egységek és vezetők",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s2",
+   "url": "https://lfze.hu/rolunk/tiszteletbeli-elnokok-es-tanarok-115614",
+   "title": "Tiszteletbeli elnökök és tanárok",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s3",
+   "url": "https://lfze.hu/egyetem-tortenet/liszt-es-erkel-zeneakademiaja-115627",
+   "title": "Történet: Liszt és Erkel Zeneakadémiája (Gádor Ágnes – Szirányi Gábor)",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s4",
+   "url": "https://lfze.hu/egyetem-tortenet/europai-konzervatoriumok-utjan-115621",
+   "title": "Történet: Európai konzervatóriumok útján (Gádor Ágnes – Szirányi Gábor)",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s5",
+   "url": "https://lfze.hu/egyetem-tortenet/ket-vilaghaboru-kozott-115619",
+   "title": "Történet: Két világháború között",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s6",
+   "url": "https://lfze.hu/egyetem-tortenet/foiskolabol-egyetem-115618",
+   "title": "Történet: Főiskolából egyetem",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s7",
+   "url": "https://lfze.hu/egyetem-tortenet/az-ezredfordulo-korul-112321",
+   "title": "Történet: Az ezredforduló körül",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s8",
+   "url": "https://lfze.hu/rolunk/a-liszt-ferenc-zenemuveszeti-egyetem-126629",
+   "title": "A Liszt Ferenc Zeneművészeti Egyetem (bemutatkozás)",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s9",
+   "url": "https://hu.wikipedia.org/wiki/Liszt_Ferenc_Zeneművészeti_Egyetem",
+   "title": "Liszt Ferenc Zeneművészeti Egyetem",
+   "publisher": "Wikipédia",
+   "kind": "encyclopedia",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s10",
+   "url": "https://lfze.hu/hirek/kinevezte-az-allamfo-farkas-gabort-a-zeneakademia-rektorava-126943",
+   "title": "Kinevezte az államfő Farkas Gábort a Zeneakadémia rektorává",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": "2025-05-15",
+   "archiveOf": null
+  },
+  {
+   "id": "s11",
+   "url": "https://lfze.hu/hirek/rektorjeloltet-valasztott-a-zeneakademia-szenatusa-126881",
+   "title": "Rektorjelöltet választott a Zeneakadémia Szenátusa",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": "2025-04-15",
+   "archiveOf": null
+  },
+  {
+   "id": "s12",
+   "url": "https://telex.hu/kult/2025/05/15/farkas-gabor-lett-a-liszt-ferenc-zenemuveszeti-egyetem-rektora-kinevezes",
+   "title": "Kinevezték a Liszt Ferenc Zeneművészeti Egyetem rektorát",
+   "publisher": "Telex",
+   "kind": "press",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": "2025-05-15",
+   "archiveOf": null
+  },
+  {
+   "id": "s13",
+   "url": "https://infostart.hu/belfold/2025/05/15/ismet-van-rektora-a-zeneakademianak",
+   "title": "Ismét van rektora a Zeneakadémiának",
+   "publisher": "Infostart",
+   "kind": "press",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": "2025-05-15",
+   "archiveOf": null
+  },
+  {
+   "id": "s14",
+   "url": "https://eduline.hu/felsooktatas/20250416_megvalasztottak-Zeneakademia-uj-rektor-Farkas-Gabor",
+   "title": "Farkas Gábor lett a Zeneakadémia új rektora",
+   "publisher": "Eduline",
+   "kind": "press",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": "2025-04-16",
+   "archiveOf": null
+  },
+  {
+   "id": "s15",
+   "url": "https://lfze.hu/hirek/orzi-elokelo-helyet-a-qs-szakteruleti-vilagrangsorban-a-zeneakademia-itthon-az-egyetlen-az-elso-szazban-126797",
+   "title": "Őrzi előkelő helyét a QS szakterületi világrangsorban a Zeneakadémia, itthon az egyetlen az első százban",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": "2025-03-14",
+   "archiveOf": null
+  },
+  {
+   "id": "s16",
+   "url": "https://lfze.hu/hirek/dr-vigh-andrea-marad-a-liszt-ferenc-zenemuveszeti-egyetem-rektora-117650",
+   "title": "Dr. Vigh Andrea újabb öt évre kapott rektori megbízást",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": "2018-10-30",
+   "archiveOf": null
+  },
+  {
+   "id": "s17",
+   "url": "https://lfze.hu/hirek/a-zeneakademia-uj-rektora-dr-vigh-andrea-115743",
+   "title": "A Zeneakadémia új rektora: dr. Vigh Andrea",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": "2013-10-31",
+   "archiveOf": null
+  },
+  {
+   "id": "s18",
+   "url": "https://eduline.hu/felsooktatas/20231012_Zeneakademia-Keller-Andras-rektor-palyazat",
+   "title": "Eredménytelen a Liszt Ferenc Zeneművészeti Egyetem rektori pályázata",
+   "publisher": "Eduline",
+   "kind": "press",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": "2023-10-12",
+   "archiveOf": null
+  },
+  {
+   "id": "s19",
+   "url": "https://telex.hu/kult/2024/03/13/zeneakademia-liszt-ferenc-egyetem-felveteli-kotan-attila-kancellar-rektor",
+   "title": "Sütivel fizetett önkéntesek – a Zeneakadémia méltatlan agóniája",
+   "publisher": "Telex",
+   "kind": "press",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": "2024-03-13",
+   "archiveOf": null
+  },
+  {
+   "id": "s20",
+   "url": "https://eduline.hu/felsooktatas/20240313_Egy_eve_nem_jelenik_meg_a_kancellar_a_Zeneakademia_szenatusi_ulesein",
+   "title": "Feszült a hangulat a Zeneakadémián: a kancellár egy éve nem jelenik meg a szenátusi üléseken",
+   "publisher": "Eduline",
+   "kind": "press",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": "2024-03-13",
+   "archiveOf": null
+  },
+  {
+   "id": "s21",
+   "url": "https://telex.hu/belfold/2023/07/04/liszt-ferenc-zenemuveszeti-egyetem-zeneakademia-rektori-palyazat-szenatus-csak-janos-miniszter",
+   "title": "Elutasította a modellváltást a Zeneakadémia szenátusa, most beléjük állt a kormány",
+   "publisher": "Telex",
+   "kind": "press",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": "2023-07-04",
+   "archiveOf": null
+  },
+  {
+   "id": "s22",
+   "url": "https://lfze.hu/hirek/kotan-attila-bertalan-lett-a-zeneakademia-uj-kancellarja-124528",
+   "title": "Kotán Attila Bertalan lett a Zeneakadémia új kancellárja",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": "2023-01-03",
+   "archiveOf": null
+  },
+  {
+   "id": "s23",
+   "url": "https://telex.hu/kult/2024/03/28/tavozik-a-zeneakademia-kancellarja-kotan-attila-kiemelt-miniszteri-feladat",
+   "title": "Távozik Kotán Attila, a Zeneakadémia kancellárja, Csák János veszi maga mellé a minisztériumba",
+   "publisher": "Telex",
+   "kind": "press",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": "2024-03-28",
+   "archiveOf": null
+  },
+  {
+   "id": "s24",
+   "url": "https://infostart.hu/kultura/2025/09/29/kancellar-lett-a-balettmuveszbol",
+   "title": "Kancellár lett a balettművészből",
+   "publisher": "Infostart",
+   "kind": "press",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": "2025-09-29",
+   "archiveOf": null
+  },
+  {
+   "id": "s25",
+   "url": "https://lfze.hu/tanszekek",
+   "title": "Tanszékek",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s26",
+   "url": "https://lfze.hu/egyetemi-kepzesek",
+   "title": "Egyetemi képzések: a képzések listája képzési típusonként és képzési ciklusonként",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s27",
+   "url": "https://lfze.hu/rendkivuli-tehetsegek-kepzoje",
+   "title": "Rendkívüli Tehetségek Képzője",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s28",
+   "url": "https://lfze.hu/oktatas/kodaly-zoltan-zenepedagogiai-intezet-108688",
+   "title": "Kodály Zoltán Zenepedagógiai Intézet (képzések)",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s29",
+   "url": "https://kodaly.hu/kodaly_rolunk/az-intezet-107319",
+   "title": "Az Intézet",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem Kodály Intézete",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s30",
+   "url": "https://kodaly.hu/kodaly_kodaly/kodaly-zoltan-zenepedagogiai-koncepcioja-117202",
+   "title": "Kodály Zoltán zenepedagógiai koncepciója",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem Kodály Intézete",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s31",
+   "url": "https://kodaly.hu/kodaly_hirek/koncerttel-unnepli-fennallasa-50-evfordulojat-a-kodaly-intezet-127089",
+   "title": "Koncerttel ünnepli fennállása 50. évfordulóját a Kodály Intézet",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem Kodály Intézete",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": "2025-07-31",
+   "archiveOf": null
+  },
+  {
+   "id": "s32",
+   "url": "https://lfze.hu/szervezeti-egysegek/bartok-bela-zenemuveszeti-es-hangszereszkepzo-gyakorlo-szakgimnazium-117095",
+   "title": "Bartók Béla Zeneművészeti és Hangszerészképző Gyakorló Szakgimnázium",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s33",
+   "url": "https://lfze.hu/doktori-iskola-felveteli/a-liszt-ferenc-zenemuveszeti-egyetem-doktori-iskolajanak-felveteli-tajekoztatoja-szervezett-dla-nappali-kepzesre-117126",
+   "title": "A Doktori Iskola felvételi tájékoztatója szervezett DLA képzésre",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s34",
+   "url": "https://lfze.hu/erasmus-osztondij",
+   "title": "Erasmus",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s35",
+   "url": "https://aec-music.eu/member/franz-liszt-academy-of-music",
+   "title": "Franz Liszt Academy of Music (member details)",
+   "publisher": "Association Européenne des Conservatoires (AEC)",
+   "kind": "register",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s36",
+   "url": "https://aec-music.eu/project/ecma-pro-2020-2024-creative-europe-cooperation-project/",
+   "title": "ECMA PRO (2020 – 2024) – Creative Europe Cooperation Project",
+   "publisher": "Association Européenne des Conservatoires (AEC)",
+   "kind": "other",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s37",
+   "url": "https://lfze.hu/data/farkas_gabor_zak_rektori_palyazat_2025_jav_1_.pdf",
+   "title": "Dr. Farkas Gábor: Pályázat a Liszt Ferenc Zeneművészeti Egyetem rektori feladatkörének betöltésére (rektori pályázat, az egyetem honlapján közzétéve)",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official-doc",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": "2025-03-17",
+   "archiveOf": null
+  },
+  {
+   "id": "s38",
+   "url": "https://lfze.hu/rolunk/kozerdeku-adatok-es-dokumentumok-108707",
+   "title": "Közérdekű adatok és dokumentumok",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s39",
+   "url": "https://lfze.hu/egyetemi-testuletek/konzisztorium-115683",
+   "title": "Konzisztórium",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s40",
+   "url": "https://lfze.hu/egyetemi-testuletek/szenatus-115686",
+   "title": "Szenátus",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s41",
+   "url": "https://lfze.hu/onkoltseg",
+   "title": "Önköltség",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s42",
+   "url": "https://www.wikidata.org/wiki/Q847099",
+   "title": "Franz Liszt Academy of Music (Q847099)",
+   "publisher": "Wikidata",
+   "kind": "other",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s43",
+   "url": "https://telex.hu/belfold/2025/04/17/masfel-ev-utan-rektor-rektorvalasztas-zeneakademia-otodik-nekifutas",
+   "title": "Ötszöri szavazás után Farkas Gábort választotta rektorjelöltnek a Zeneakadémia szenátusa",
+   "publisher": "Telex",
+   "kind": "press",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": "2025-04-17",
+   "archiveOf": null
+  },
+  {
+   "id": "s44",
+   "url": "https://lfze.hu/egyetemi-testuletek",
+   "title": "Egyetemi testületek",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s45",
+   "url": "https://lfze.hu/data/LFZE.HU/tanulmanyi_osztaly/hallgatoi_teritesi_dijak_a_2026_2027-es_tanevre_elfogadott_20260828.pdf",
+   "title": "Hallgatói térítési díjak a 2026/2027. tanévben (1. sz. melléklet)",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official-doc",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": "2026-08-28",
+   "archiveOf": null
+  },
+  {
+   "id": "s46",
+   "url": "https://lfze.hu/kredithalok",
+   "title": "Kredithálók",
+   "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+   "kind": "official",
+   "lang": "hu",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  }
+ ],
+ "names": [
+  {
+   "name": "Országos Magyar Királyi Zeneakadémia",
+   "from": "1875",
+   "to": "1887",
+   "src": [
+    "s9",
+    "s3"
+   ],
+   "quote": "Országos Magyar Királyi Zeneakadémia (1875–1887)"
+  },
+  {
+   "name": "Országos Magyar Királyi Zene- és Színművészeti Akadémia",
+   "from": "1887",
+   "to": "1893",
+   "src": [
+    "s4",
+    "s9"
+   ],
+   "quote": "az egyesített Szinészeti Iskola és Zeneakadémia, új nevén „Országos Magyar Királyi Zene- és Színművészeti Akadémia” élére Mihalovich Ödönt, a Színészeti Tanoda addigi igazgatóját nevezték ki"
+  },
+  {
+   "name": "Országos Magyar Királyi Zeneakadémia",
+   "from": "1893",
+   "to": "1918",
+   "src": [
+    "s9"
+   ],
+   "quote": "Országos Magyar Királyi Zeneakadémia (1893–1918)"
+  },
+  {
+   "name": "Országos Magyar Zeneművészeti Főiskola",
+   "from": "1918",
+   "to": "1925",
+   "src": [
+    "s5",
+    "s9"
+   ],
+   "quote": "Az oktatási miniszter 1918 őszén az intézet főiskolai jellegét külsőleg is elismerte azzal, hogy feljogosította az „Orsz. Magy. Zeneművészeti Főiskola” cím viselésére."
+  },
+  {
+   "name": "Liszt Ferenc Zeneművészeti Főiskola",
+   "from": "1925",
+   "to": "2000",
+   "src": [
+    "s9",
+    "s5",
+    "s6"
+   ],
+   "quote": "Liszt Ferenc Zeneművészeti Főiskola (1925–2000)",
+   "note": "1925-ben vette fel Liszt nevét (s5); 1971-től egyetemi jellegű intézményként is e néven működött (s6)."
+  },
+  {
+   "name": "Liszt Ferenc Zeneművészeti Egyetem",
+   "from": "2000",
+   "to": null,
+   "src": [
+    "s7",
+    "s9"
+   ],
+   "quote": "Ettől az évtől kezdve nyerte el az intézmény a máig használatos Liszt Ferenc Zeneművészeti Egyetem (LFZE) elnevezést.",
+   "note": "A Wikipédia névlistája szerint 2000–2007 között „Liszt Ferenc Zeneművészeti Főiskola egyetemi ranggal”, és csak 2007-től Egyetem (lásd conflicts)."
+  },
+  {
+   "name": "Zeneakadémia (rövid név: LFZE)",
+   "from": null,
+   "to": null,
+   "src": [
+    "s9",
+    "s8"
+   ],
+   "quote": "A Liszt Ferenc Zeneművészeti Egyetem (röviden: LFZE vagy Zeneakadémia ) a magyar zenei felsőoktatás intézménye",
+   "note": "Közkeletű rövid név; az egyetem saját lapjain is ez szerepel."
+  },
+  {
+   "name": "Franz Liszt Academy of Music",
+   "from": null,
+   "to": null,
+   "src": [
+    "s35"
+   ],
+   "quote": "Budapest, Hungary Franz Liszt Academy of Music",
+   "note": "Angol névalak az AEC tagnyilvántartásában."
+  }
+ ],
+ "leaders": [
+  {
+   "name": "Liszt Ferenc",
+   "nameLatin": null,
+   "title": "elnök",
+   "from": "1875-03-21",
+   "to": "1886-07-31",
+   "acting": false,
+   "src": [
+    "s3",
+    "s2"
+   ],
+   "quote": "Trefort haladéktalanul meg akarta nyitni az intézményt és Liszt már 1875. március 21-én kézhez kapta elnöki, szeptember 2-án pedig Erkel Ferenc igazgatói kinevezését.",
+   "note": "Alapító elnök (s2: „Alapító elnök: Liszt Ferenc”); az intézet igazgatója mellette Erkel Ferenc volt. A végpont Liszt halálának napja (s3)."
+  },
+  {
+   "name": "Erkel Ferenc",
+   "nameLatin": null,
+   "title": "igazgató",
+   "from": "1875-09-02",
+   "to": "1887",
+   "acting": false,
+   "src": [
+    "s2",
+    "s3",
+    "s4",
+    "s9"
+   ],
+   "quote": "Igazgatók, főigazgatók és rektorok: Erkel Ferenc (1875–1887)",
+   "note": "Igazgatói kinevezését 1875. szeptember 2-án kapta (s3); az 1886/87-es tanévben mondott le (s4)."
+  },
+  {
+   "name": "Mihalovich Ödön",
+   "nameLatin": null,
+   "title": "igazgató",
+   "from": "1887",
+   "to": "1919-02-16",
+   "acting": false,
+   "src": [
+    "s4",
+    "s5",
+    "s2",
+    "s9"
+   ],
+   "quote": "Mihalovich Ödön 1887-től 1919-ig, 32 éven keresztül állt az intézmény élén, hosszabb ideig, mint bárki más.",
+   "note": "1919. február 16-án nyugdíjazták (s5); a Wikipédia szerint 1920-ban örökös elnökké nevezték ki."
+  },
+  {
+   "name": "Dohnányi Ernő",
+   "nameLatin": null,
+   "title": "igazgató",
+   "from": "1919-02-16",
+   "to": "1919",
+   "acting": false,
+   "src": [
+    "s5",
+    "s2",
+    "s9"
+   ],
+   "quote": "1919. február 16-án Mihalovich Ödönt nyugdíjba küldték, és Dohnányit nevezték ki igazgatónak, Kodályt pedig aligazgatónak.",
+   "note": "A Wikipédia szerint csak 1919 októberéig, akkor Kodály aligazgatóval együtt felfüggesztették."
+  },
+  {
+   "name": "Hubay Jenő",
+   "nameLatin": null,
+   "title": "igazgató",
+   "from": "1919-11-13",
+   "to": "1934",
+   "acting": false,
+   "src": [
+    "s5",
+    "s2",
+    "s9"
+   ],
+   "quote": "a Svájcba menekült Hubayt pedig hazahívta és november 13-án kinevezte igazgatóvá. Hubay 14 éven keresztül állt a Zeneakadémia élén.",
+   "note": "A Wikipédia a tisztséget főigazgatónak nevezi (lásd conflicts). 1934-től örökös elnök."
+  },
+  {
+   "name": "Dohnányi Ernő",
+   "nameLatin": null,
+   "title": "igazgató",
+   "from": "1934",
+   "to": "1943",
+   "acting": false,
+   "src": [
+    "s5",
+    "s2",
+    "s9"
+   ],
+   "quote": "1934-ben Hubay a Zeneakadémia örökös elnöke cím elnyerésével egy időben nyugdíjba vonult, és Dohnányi, a korszak egyik legnagyobb hatású személyisége követte az igazgatói székben",
+   "note": "A Wikipédia főigazgatóként említi; a hivatalos történet szerint az 1942/43-as tanév végén mondott le (lásd conflicts)."
+  },
+  {
+   "name": "Zathureczky Ede",
+   "nameLatin": null,
+   "title": "igazgató",
+   "from": "1943",
+   "to": "1957-06",
+   "acting": false,
+   "src": [
+    "s5",
+    "s6",
+    "s2",
+    "s9"
+   ],
+   "quote": "Az 1942/43-as tanév végén Dohnányi lemondott az intézmény vezetéséről, de a tanítást tovább folytatta. Utóda a kiváló Hubay-növendék, Zathureczky Ede lett.",
+   "note": "1956. november 18-án külföldre távozott, 1957 júniusában levélben mondott le igazgatói állásáról (s6)."
+  },
+  {
+   "name": "Szabolcsi Bence",
+   "nameLatin": null,
+   "title": "a háromtagú igazgatótanács elnöke",
+   "from": "1957-09-01",
+   "to": "1958-09-01",
+   "acting": true,
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "1957. szeptember 1-én a főiskola vezetését három tagú igazgatótanács vette át Szabolcsi Bence elnökletével.",
+   "note": "Átmeneti testületi vezetés; a Wikipédia szerint a további tagok Szabó Ferenc és Kadosa Pál."
+  },
+  {
+   "name": "Szabó Ferenc",
+   "nameLatin": null,
+   "title": "főigazgató",
+   "from": "1958-09-01",
+   "to": "1967",
+   "acting": false,
+   "src": [
+    "s6",
+    "s2",
+    "s9"
+   ],
+   "quote": "1958. szeptember 1-jén Szabó Ferenc zeneszerzőt nevezték ki a főiskola főigazgatójává.",
+   "note": ""
+  },
+  {
+   "name": "Kovács Dénes",
+   "nameLatin": null,
+   "title": "főigazgató",
+   "from": "1967",
+   "to": "1980",
+   "acting": false,
+   "src": [
+    "s6",
+    "s2",
+    "s9"
+   ],
+   "quote": "1967-ben nyugdíjazták, utóda a főigazgatói székben Kovács Dénes hegedűművész lett.",
+   "note": "A hivatalos névsor szerint 1967–1980 (s2). A letöltött források nem közlik, viselte-e 1971 után a rektori címet."
+  },
+  {
+   "name": "Ujfalussy József",
+   "nameLatin": null,
+   "title": "rektor",
+   "from": "1980",
+   "to": "1988",
+   "acting": false,
+   "src": [
+    "s6",
+    "s2",
+    "s9"
+   ],
+   "quote": "Ujfalussy József zenetudós rektorsága alatt (1980–1988)",
+   "note": ""
+  },
+  {
+   "name": "Soproni József",
+   "nameLatin": null,
+   "title": "rektor",
+   "from": "1988",
+   "to": "1994",
+   "acting": false,
+   "src": [
+    "s6",
+    "s2",
+    "s9"
+   ],
+   "quote": "Az 1988/89-es tanévtől kezdve Soproni József zeneszerző kapott rektori megbízást, aki két cikluson keresztül, 1994-ig töltötte be ezt a posztot.",
+   "note": ""
+  },
+  {
+   "name": "Lantos István",
+   "nameLatin": null,
+   "title": "rektor",
+   "from": "1994",
+   "to": "1997",
+   "acting": false,
+   "src": [
+    "s7",
+    "s2",
+    "s9"
+   ],
+   "quote": "1994-ben Lantos Istvánt választották meg a Zeneakadémia rektorának.",
+   "note": ""
+  },
+  {
+   "name": "Falvai Sándor",
+   "nameLatin": null,
+   "title": "rektor",
+   "from": "1997-09",
+   "to": "2004",
+   "acting": false,
+   "src": [
+    "s7",
+    "s2",
+    "s9"
+   ],
+   "quote": "1997 szeptemberétől Falvai Sándor zongoraművész vette át az egyetem irányítását",
+   "note": ""
+  },
+  {
+   "name": "Batta András",
+   "nameLatin": null,
+   "title": "rektor",
+   "from": "2004",
+   "to": "2013",
+   "acting": false,
+   "src": [
+    "s7",
+    "s2",
+    "s9"
+   ],
+   "quote": "2004-től Batta András zenetörténész professzor vette át a Zeneakadémia vezetését, s két cikluson át, 2013-ig tartó rektorsága idején",
+   "note": "A 2013. október 31-i hivatalos hír szerint „2003-tól” vezette az intézményt (lásd conflicts)."
+  },
+  {
+   "name": "Vigh Andrea",
+   "nameLatin": null,
+   "title": "rektor",
+   "from": "2013-11-01",
+   "to": "2023-10-31",
+   "acting": false,
+   "src": [
+    "s17",
+    "s16",
+    "s2",
+    "s18",
+    "s9",
+    "s42"
+   ],
+   "quote": "A Liszt Ferenc Zeneművészeti Egyetem rektori feladatait 2013. november 1-től látja el dr. Vigh Andrea hárfaművész, egyetemi tanár, a Zeneakadémia korábbi általános rektorhelyettese.",
+   "note": "Két ötéves megbízás: 2013. november 1. – 2018. október 31. (s17) és 2018. november 1. – 2023. október 31. (s16); az intézmény első női vezetője (s7)."
+  },
+  {
+   "name": "Kutnyánszky Csaba",
+   "nameLatin": null,
+   "title": "rektori feladatokat ellátó oktatási rektorhelyettes",
+   "from": "2023",
+   "to": "2025",
+   "acting": true,
+   "src": [
+    "s15",
+    "s9",
+    "s19",
+    "s20"
+   ],
+   "quote": "A rektori feladatokat ellátó Dr. Kutnyánszky Csaba oktatási rektorhelyettes",
+   "note": "Vigh Andrea megbízása 2023. október 31-én járt le, az új rektor megbízása 2025. május 15-én kezdődött; a közbeeső időben az oktatási rektorhelyettes látta el a rektori feladatokat (s19, s20: 2024. március; s15: 2025. március). A Wikipédia megnevezése: „rektori feladatokkal megbízott rektorhelyettes (2023–2025)”. A megbízás pontos kezdőnapját a források nem közlik."
+  },
+  {
+   "name": "Dr. Farkas Gábor",
+   "nameLatin": null,
+   "title": "rektor",
+   "from": "2025-05-15",
+   "to": null,
+   "acting": false,
+   "src": [
+    "s10",
+    "s1",
+    "s12",
+    "s13"
+   ],
+   "quote": "Dr. Farkas Gábor egyetemi tanárt 2025. május 15. napjától 2030. május 14. napjáig terjedő időtartamra megbízta a Liszt Ferenc Zeneművészeti Egyetemen a rektori teendők ellátásával.",
+   "note": "A köztársasági elnök megbízása öt évre, 2030. május 14-ig szól; a szenátus 2025. április 15-én választotta rektorjelöltté (s11)."
+  }
+ ],
+ "officers": [
+  {
+   "name": "Gáspár Emese",
+   "title": "kancellár",
+   "role": "chancellor",
+   "unit": null,
+   "from": "2025-09-15",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1",
+    "s24"
+   ],
+   "quote": "Kancellár: Gáspár Emese",
+   "note": "Megbízása 2025. szeptember 15-től 2030. szeptember 14-ig szól (s24, teljes néven: Gáspár Emese Rita)."
+  },
+  {
+   "name": "Réti Balázs",
+   "title": "általános rektorhelyettes",
+   "role": "vice",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Általános rektorhelyettes: Réti Balázs"
+  },
+  {
+   "name": "Dr. Kutnyánszky Csaba",
+   "title": "oktatási rektorhelyettes",
+   "role": "vice",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1",
+    "s15"
+   ],
+   "quote": "Oktatási rektorhelyettes: Dr. Kutnyánszky Csaba"
+  },
+  {
+   "name": "Seleljo Erzsébet",
+   "title": "nemzetközi és tudományos rektorhelyettes",
+   "role": "vice",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Nemzetközi és tudományos rektorhelyettes: Seleljo Erzsébet"
+  },
+  {
+   "name": "Rasztovich Emese",
+   "title": "kabinetvezető",
+   "role": "other",
+   "unit": "Rektori Kabinet",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "REKTORI KABINET Kabinetvezető: Rasztovich Emese"
+  },
+  {
+   "name": "Fekete Gyula",
+   "title": "rektori tanácsadó",
+   "role": "other",
+   "unit": "Rektori Kabinet",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Rektori tanácsadó: Fekete Gyula"
+  },
+  {
+   "name": "Qi Yue",
+   "title": "kínai-magyar kapcsolatokért felelős tanácsadó",
+   "role": "other",
+   "unit": "Rektori Kabinet",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Kínai-magyar kapcsolatokért felelős tanácsadó: Qi Yue"
+  },
+  {
+   "name": "Rövid Andrea",
+   "title": "kabinetvezető",
+   "role": "other",
+   "unit": "Kancellári Kabinet",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "KANCELLÁRI KABINET Kabinetvezető: Rövid Andrea"
+  },
+  {
+   "name": "Dr. Zelena András",
+   "title": "igazgató",
+   "role": "head",
+   "unit": "Bartók Béla Kollégium",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Bartók Béla Kollégium Igazgató: Dr. Zelena András"
+  },
+  {
+   "name": "Németh Márta",
+   "title": "mb. igazgató",
+   "role": "head",
+   "unit": "Bartók Béla Zeneművészeti és Hangszerészképző Gyakorló Szakgimnázium",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Bartók Béla Zeneművészeti és Hangszerészképző Gyakorló Szakgimnázium Mb. igazgató: Németh Márta"
+  },
+  {
+   "name": "Dr. Kutnyánszky Csaba",
+   "title": "a Doktori Iskola vezetője és az EDT elnöke",
+   "role": "head",
+   "unit": "Doktori Iskola",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Doktori Iskola Vezető és az EDT elnöke: Dr. Kutnyánszky Csaba"
+  },
+  {
+   "name": "Hanyecz Tünde",
+   "title": "igazgató",
+   "role": "finance",
+   "unit": "Gazdasági Igazgatóság",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Gazdasági Igazgatóság Igazgató: Hanyecz Tünde"
+  },
+  {
+   "name": "Dr. Fazekas Ágnes",
+   "title": "igazgató",
+   "role": "other",
+   "unit": "Jogi és Közbeszerzési Igazgatóság",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Jogi és Közbeszerzési Igazgatóság Igazgató: Dr. Fazekas Ágnes"
+  },
+  {
+   "name": "Rajk Judit",
+   "title": "igazgató",
+   "role": "head",
+   "unit": "Kodály Zoltán Zenepedagógiai Intézet",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1",
+    "s31"
+   ],
+   "quote": "Kodály Zoltán Zenepedagógiai Intézet Igazgató: Rajk Judit"
+  },
+  {
+   "name": "Kádár-Csoboth Judit",
+   "title": "igazgató",
+   "role": "other",
+   "unit": "Kommunikációs és Marketing Igazgatóság",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Kommunikációs és Marketing Igazgatóság Igazgató: Kádár-Csoboth Judit"
+  },
+  {
+   "name": "Széll Ágnes",
+   "title": "igazgató",
+   "role": "other",
+   "unit": "Koncert- és Rendezvényközpont",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Koncert- és Rendezvényközpont Igazgató: Széll Ágnes"
+  },
+  {
+   "name": "Dr. Szabó Ferenc János",
+   "title": "mb. igazgató",
+   "role": "library",
+   "unit": "Könyvtár",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Könyvtár Mb. igazgató: Dr. Szabó Ferenc János"
+  },
+  {
+   "name": "Dr. Péteri Lóránt",
+   "title": "kutatási igazgató",
+   "role": "other",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Kutatási igazgató Dr. Péteri Lóránt"
+  },
+  {
+   "name": "Cselényi Máté",
+   "title": "igazgató",
+   "role": "head",
+   "unit": "Liszt Ferenc Emlékmúzeum és Kutatóközpont",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Liszt Ferenc Emlékmúzeum és Kutatóközpont Igazgató: Cselényi Máté"
+  },
+  {
+   "name": "Gáti Attila",
+   "title": "igazgató",
+   "role": "other",
+   "unit": "Műszaki és Vagyongazdálkodási Igazgatóság",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Műszaki és Vagyongazdálkodási Igazgatóság Igazgató: Gáti Attila"
+  },
+  {
+   "name": "Freytag Orsolya",
+   "title": "igazgató",
+   "role": "other",
+   "unit": "Nemzetközi Igazgatóság",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Nemzetközi IGAZGATÓSÁG Igazgató: Freytag Orsolya"
+  },
+  {
+   "name": "Dr. Tötös Krisztina",
+   "title": "mb. igazgató",
+   "role": "registrar",
+   "unit": "Oktatási Igazgatóság",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Oktatási IGAZGATÓSÁG Mb. igazgató: Dr. Tötös Krisztina"
+  },
+  {
+   "name": "Lakatos Gergely",
+   "title": "igazgató",
+   "role": "other",
+   "unit": "Szcenikai és Gyártási Igazgatóság",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Szcenikai és Gyártási Igazgatóság Igazgató: Lakatos Gergely"
+  },
+  {
+   "name": "Dr. Farkas Gábor",
+   "title": "a Szenátus elnöke",
+   "role": "senate",
+   "unit": "Szenátus",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s40"
+   ],
+   "quote": "A Szenátus elnöke: Dr. Farkas Gábor rektor"
+  },
+  {
+   "name": "Sós Lajos",
+   "title": "a konzisztórium delegált tagja",
+   "role": "other",
+   "unit": "Konzisztórium",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s39",
+    "s19"
+   ],
+   "quote": "Sós Lajos , az SL Tanácsadó Kft. ügyvezetője"
+  },
+  {
+   "name": "Devich Márton",
+   "title": "a konzisztórium delegált tagja",
+   "role": "other",
+   "unit": "Konzisztórium",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s39",
+    "s19"
+   ],
+   "quote": "Devich Márton , a Bartók Rádió csatornaigazgatója"
+  },
+  {
+   "name": "Gőz László",
+   "title": "a konzisztórium delegált tagja",
+   "role": "other",
+   "unit": "Konzisztórium",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s39",
+    "s19"
+   ],
+   "quote": "Gőz László harsonaművész, a Budapest Music Center alapítója"
+  },
+  {
+   "name": "id. Ábrányi Kornél",
+   "title": "titkár",
+   "role": "registrar",
+   "unit": null,
+   "from": "1875",
+   "to": "1882",
+   "asOf": null,
+   "src": [
+    "s3",
+    "s9"
+   ],
+   "quote": "Ábrányi Kornél rendkívüli tanár, aki egyben a titkári teendőket is ellátta",
+   "note": "Az 1882/83-as tanévben Peregriny János váltotta a titkári tisztben (s3)."
+  },
+  {
+   "name": "dr. Peregriny János",
+   "title": "titkár",
+   "role": "registrar",
+   "unit": null,
+   "from": "1882",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s3"
+   ],
+   "quote": "Ugyanebben a tanévben nevezték ki Ábrányi helyett dr. Peregriny Jánost titkárrá."
+  },
+  {
+   "name": "Végh János",
+   "title": "alelnök",
+   "role": "vice",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "1886",
+   "src": [
+    "s3"
+   ],
+   "quote": "A gyászszertartáson Mihalovich Ödön képviselte a minisztériumot, Végh János alelnök a Zeneakadémiát."
+  },
+  {
+   "name": "Kodály Zoltán",
+   "title": "aligazgató",
+   "role": "vice",
+   "unit": null,
+   "from": "1919-02-16",
+   "to": "1919",
+   "asOf": null,
+   "src": [
+    "s5",
+    "s9"
+   ],
+   "quote": "Dohnányit nevezték ki igazgatónak, Kodályt pedig aligazgatónak"
+  },
+  {
+   "name": "Isoz Kálmán",
+   "title": "titkár",
+   "role": "registrar",
+   "unit": null,
+   "from": "1934",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s5"
+   ],
+   "quote": "Ugyanekkor Isoz Kálmán, a Nemzeti Múzeum vezetője lett a Zeneakadémia titkára."
+  },
+  {
+   "name": "Dr. Vigh Andrea",
+   "title": "rektorhelyettes",
+   "role": "vice",
+   "unit": null,
+   "from": "2010-09",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s17"
+   ],
+   "quote": "1996 óta tanít a Zeneakadémián, 2007 és 2011 között tanszékvezetői, 2010 szeptemberétől rektorhelyetesi feladatokat is ellátott.",
+   "note": "A 2013. október 31-i hír „a Zeneakadémia korábbi általános rektorhelyettese”-ként említi; a megbízás végét a forrás nem közli."
+  },
+  {
+   "name": "Csonka András",
+   "title": "a Kulturális Igazgatóság vezetője",
+   "role": "other",
+   "unit": "Kulturális Igazgatóság",
+   "from": "2012",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s7"
+   ],
+   "quote": "2012 őszén Csonka András irányításával megalakult a Kulturális Igazgatóság"
+  },
+  {
+   "name": "Szabó Stein Imre",
+   "title": "a Kommunikációs, marketing és médiatartalom-fejlesztési Igazgatóság vezetője",
+   "role": "other",
+   "unit": "Kommunikációs, marketing és médiatartalom-fejlesztési Igazgatóság",
+   "from": "2013",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s7"
+   ],
+   "quote": "2013 tavaszán pedig a Kommunikációs, marketing és médiatartalom-fejlesztési Igazgatóság Szabó Stein Imre vezetésével"
+  },
+  {
+   "name": "Kupper András",
+   "title": "kancellár",
+   "role": "chancellor",
+   "unit": null,
+   "from": null,
+   "to": "2015",
+   "asOf": null,
+   "src": [
+    "s19"
+   ],
+   "quote": "Az első kancellár, Kupper András, 2015-ben öt hónap után távozott",
+   "note": "Kezdőnapját a forrás nem közli (öt hónapig volt hivatalban)."
+  },
+  {
+   "name": "Szentgyörgyvölgyi László",
+   "title": "kancellár",
+   "role": "chancellor",
+   "unit": null,
+   "from": null,
+   "to": "2022-12",
+   "asOf": null,
+   "src": [
+    "s19"
+   ],
+   "quote": "Őt követte Szentgyörgyvölgyi László , aki a gyöngyösi főiskoláról került a Zeneakadémia kancellári székébe.",
+   "note": "2022 decemberében mentette fel a miniszterelnök (s19); kezdőévét a letöltött források nem közlik."
+  },
+  {
+   "name": "Kotán Attila Bertalan",
+   "title": "kancellár",
+   "role": "chancellor",
+   "unit": null,
+   "from": "2023-01-01",
+   "to": "2024-03-31",
+   "asOf": null,
+   "src": [
+    "s22",
+    "s9",
+    "s23"
+   ],
+   "quote": "a kormányfő Kotán Attila Bertalant bízta meg a Liszt Ferenc Zeneművészeti Egyetem kancellári feladatainak ellátásával 2023. január 1-jétől 2027. december 31-ig",
+   "note": "A Wikipédia szerint megbízását 2024. március 31-i hatállyal visszavonták; 2024. április 1-jétől minisztériumi feladatot kapott (s23)."
+  },
+  {
+   "name": "Dóczi Gergely",
+   "title": "a gazdasági, pénzügyi vezetéshez kapcsolódó feladatok ellátója",
+   "role": "finance",
+   "unit": null,
+   "from": "2024-04-01",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s23"
+   ],
+   "quote": "ugyanettől a naptól Dóczi Gergely látja el a Zeneakadémia gazdasági, pénzügyi vezetéséhez kapcsolódó feladatokat",
+   "note": "Sajtóközlés; hivatalos megnevezését és megbízása végét a letöltött források nem közlik."
+  },
+  {
+   "name": "Fekete Gyula",
+   "title": "tudományos és nemzetközi rektorhelyettes",
+   "role": "vice",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "2024-03",
+   "src": [
+    "s19"
+   ],
+   "quote": "Fekete Gyula tudományos és nemzetközi rektorhelyettes közleményében"
+  }
+ ],
+ "units": [
+  {
+   "name": "Billentyűs és Akkordikus Hangszerek Tanszéke",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "piano",
+    "organ",
+    "harpsichord",
+    "harp",
+    "piano accompaniment"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s25",
+    "s1"
+   ],
+   "quote": "Tanszéki csoportok: Zongora Zongora kötelező Zongorakísérő-korrepetitor Orgona Csembaló Hárfa"
+  },
+  {
+   "name": "Egyházzene Tanszék",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "church music"
+   ],
+   "from": "1990",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s6",
+    "s1",
+    "s25"
+   ],
+   "quote": "1990/91-ben pedig újjáéledt az Egyházzene Tanszék tíz szemeszteres képzési idővel",
+   "note": "Az egyházzenei tanszakot 1949 után ideológiai okból megszüntették; 1990/91-ben indult újra (s6)."
+  },
+  {
+   "name": "Ének Tanszék",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "voice",
+    "opera"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1",
+    "s25"
+   ],
+   "quote": "Egyházzene Tanszék Ének Tanszék Fúvós Tanszék"
+  },
+  {
+   "name": "Fúvós Tanszék",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "woodwind",
+    "brass",
+    "flute",
+    "oboe",
+    "clarinet",
+    "bassoon",
+    "horn",
+    "trumpet",
+    "trombone"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s25",
+    "s1"
+   ],
+   "quote": "Tanszéki csoportok: Fafúvós Rézfúvós"
+  },
+  {
+   "name": "Jazz Tanszék",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "jazz"
+   ],
+   "from": "1990",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s6",
+    "s1",
+    "s25"
+   ],
+   "quote": "Ugyanebben a tanévben csatolták a korábban a Bartók Béla Zeneművészeti Szakközépiskola részeként működő Jazz Tanszéket a Tanárképző Intézethez, s ezzel hivatalosan is főiskolai rangot kapott a Gonda János alapította műhely.",
+   "note": "1990/91-től főiskolai rangú (s6); 2008 februárjától a Köztelek utca 8. alatt (s7)."
+  },
+  {
+   "name": "Kamarazene Tanszék",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "chamber music"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1",
+    "s25"
+   ],
+   "quote": "Jazz Tanszék Kamarazene Tanszék Karmester és Karvezető Tanszék"
+  },
+  {
+   "name": "Karmester és Karvezető Tanszék",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "conducting",
+    "choral conducting"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1",
+    "s25"
+   ],
+   "quote": "Kamarazene Tanszék Karmester és Karvezető Tanszék Népzene Tanszék"
+  },
+  {
+   "name": "Népzene Tanszék",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "folk music"
+   ],
+   "from": "2009",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s7",
+    "s1",
+    "s25"
+   ],
+   "quote": "2007-től indultak el a népzenei szakok a Zeneakadémián, először a Pedagógiai Tanszék keretei között, 2009-től pedig önálló tanszékként Richter Pál vezetésével, öt szakiránnyal."
+  },
+  {
+   "name": "Tanárképzési Tanszék",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "music education",
+    "teacher training"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s25",
+    "s1"
+   ],
+   "quote": "Gondozott képzések: 60 kredites tanári képzés pedagógiai tárgyai és iskolai gyakorlatai"
+  },
+  {
+   "name": "Vonós Tanszék",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "violin",
+    "viola",
+    "cello",
+    "double bass",
+    "guitar",
+    "early music"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s25",
+    "s1"
+   ],
+   "quote": "Tanszéki csoportok: Hegedű Mélyhegedű Gordonka Gordon Gitár Régi-zene"
+  },
+  {
+   "name": "Zeneelméleti Tanszék",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "music theory",
+    "solfège"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1",
+    "s25"
+   ],
+   "quote": "Vonós Tanszék Zeneelméleti Tanszék Zeneszerzés Tanszék"
+  },
+  {
+   "name": "Zeneszerzés Tanszék",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "composition",
+    "electronic music"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1",
+    "s25"
+   ],
+   "quote": "Zeneelméleti Tanszék Zeneszerzés Tanszék Zenetudományi Tanszék"
+  },
+  {
+   "name": "Zenetudományi Tanszék",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "musicology",
+    "music history",
+    "ethnomusicology"
+   ],
+   "from": "1951",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s6",
+    "s1",
+    "s25"
+   ],
+   "quote": "Végül is 1951-ben a Zeneművészeti Főiskolán megalakult a zenetudományi tanszak. 1951 és 1953 között Bartha Dénes, 1953-tól haláláig (1973) Szabolcsi Bence volt a tanszékvezető.",
+   "note": "1951-ben zenetudományi tanszakként alakult; a mai lapokon Zenetudományi Tanszék."
+  },
+  {
+   "name": "Zongora tanszéki csoport",
+   "kind": "division",
+   "parent": "Billentyűs és Akkordikus Hangszerek Tanszéke",
+   "fieldsEn": [
+    "piano"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s25"
+   ],
+   "quote": "Tanszéki csoportok: Zongora Zongora kötelező"
+  },
+  {
+   "name": "Zongora kötelező tanszéki csoport",
+   "kind": "division",
+   "parent": "Billentyűs és Akkordikus Hangszerek Tanszéke",
+   "fieldsEn": [
+    "piano"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s25"
+   ],
+   "quote": "Zongora Zongora kötelező Zongorakísérő-korrepetitor"
+  },
+  {
+   "name": "Zongorakísérő-korrepetitor tanszéki csoport",
+   "kind": "division",
+   "parent": "Billentyűs és Akkordikus Hangszerek Tanszéke",
+   "fieldsEn": [
+    "piano accompaniment"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s25"
+   ],
+   "quote": "Zongora kötelező Zongorakísérő-korrepetitor Orgona"
+  },
+  {
+   "name": "Orgona tanszéki csoport",
+   "kind": "division",
+   "parent": "Billentyűs és Akkordikus Hangszerek Tanszéke",
+   "fieldsEn": [
+    "organ"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s25"
+   ],
+   "quote": "Zongorakísérő-korrepetitor Orgona Csembaló"
+  },
+  {
+   "name": "Csembaló tanszéki csoport",
+   "kind": "division",
+   "parent": "Billentyűs és Akkordikus Hangszerek Tanszéke",
+   "fieldsEn": [
+    "harpsichord"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s25"
+   ],
+   "quote": "Orgona Csembaló Hárfa"
+  },
+  {
+   "name": "Hárfa tanszéki csoport",
+   "kind": "division",
+   "parent": "Billentyűs és Akkordikus Hangszerek Tanszéke",
+   "fieldsEn": [
+    "harp"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s25"
+   ],
+   "quote": "Csembaló Hárfa Egyházzene Tanszék"
+  },
+  {
+   "name": "Fafúvós tanszéki csoport",
+   "kind": "division",
+   "parent": "Fúvós Tanszék",
+   "fieldsEn": [
+    "woodwind"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s25"
+   ],
+   "quote": "Tanszéki csoportok: Fafúvós Rézfúvós"
+  },
+  {
+   "name": "Rézfúvós tanszéki csoport",
+   "kind": "division",
+   "parent": "Fúvós Tanszék",
+   "fieldsEn": [
+    "brass"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s25"
+   ],
+   "quote": "Fafúvós Rézfúvós Jazz Tanszék"
+  },
+  {
+   "name": "Hegedű tanszéki csoport",
+   "kind": "division",
+   "parent": "Vonós Tanszék",
+   "fieldsEn": [
+    "violin"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s25"
+   ],
+   "quote": "Tanszéki csoportok: Hegedű Mélyhegedű"
+  },
+  {
+   "name": "Mélyhegedű tanszéki csoport",
+   "kind": "division",
+   "parent": "Vonós Tanszék",
+   "fieldsEn": [
+    "viola"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s25"
+   ],
+   "quote": "Hegedű Mélyhegedű Gordonka"
+  },
+  {
+   "name": "Gordonka tanszéki csoport",
+   "kind": "division",
+   "parent": "Vonós Tanszék",
+   "fieldsEn": [
+    "cello"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s25"
+   ],
+   "quote": "Mélyhegedű Gordonka Gordon"
+  },
+  {
+   "name": "Gordon tanszéki csoport",
+   "kind": "division",
+   "parent": "Vonós Tanszék",
+   "fieldsEn": [
+    "double bass"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s25"
+   ],
+   "quote": "Gordonka Gordon Gitár"
+  },
+  {
+   "name": "Gitár tanszéki csoport",
+   "kind": "division",
+   "parent": "Vonós Tanszék",
+   "fieldsEn": [
+    "guitar"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s25"
+   ],
+   "quote": "Gordon Gitár Régi-zene"
+  },
+  {
+   "name": "Régi-zene tanszéki csoport",
+   "kind": "division",
+   "parent": "Vonós Tanszék",
+   "fieldsEn": [
+    "early music"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s25"
+   ],
+   "quote": "Gitár Régi-zene Zeneelméleti Tanszék"
+  },
+  {
+   "name": "Idegen Nyelvi tanszéki csoport",
+   "kind": "division",
+   "parent": "Zenetudományi Tanszék",
+   "fieldsEn": [
+    "foreign languages"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s25"
+   ],
+   "quote": "Tanszéki csoportok: Idegen Nyelvi"
+  },
+  {
+   "name": "Kodály Zoltán Zenepedagógiai Intézet (Kodály Intézet, Kecskemét)",
+   "kind": "institute",
+   "parent": null,
+   "fieldsEn": [
+    "music education",
+    "Kodály pedagogy",
+    "solfège",
+    "choral conducting"
+   ],
+   "from": "2005",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s31",
+    "s1",
+    "s9"
+   ],
+   "quote": "Az immár húsz éve a Zeneakadémia, azaz a Liszt Ferenc Zeneművészeti Egyetem tanszéki jogállású intézményeként működő kecskeméti Kodály Intézet kétéves előkészületek után 1975 szeptemberében nyílt meg",
+   "note": "1975 szeptemberében nyílt meg; a Wikipédia szerint 2005. január 1. óta az egyetem önálló oktatási egysége. A „from” az egyetemhez tartozás kezdete."
+  },
+  {
+   "name": "Doktori Iskola",
+   "kind": "school",
+   "parent": null,
+   "fieldsEn": [
+    "doctoral studies",
+    "musicology",
+    "performance"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1",
+    "s26"
+   ],
+   "quote": "Doktori Iskola Vezető és az EDT elnöke: Dr. Kutnyánszky Csaba"
+  },
+  {
+   "name": "Rendkívüli Tehetségek Képzője (RTK)",
+   "kind": "school",
+   "parent": null,
+   "fieldsEn": [
+    "pre-college",
+    "violin",
+    "cello",
+    "piano"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s27",
+    "s1"
+   ],
+   "quote": "Az RTK-n hegedű, gordonka és zongora szakon folyik képzés."
+  },
+  {
+   "name": "Bartók Béla Zeneművészeti és Hangszerészképző Gyakorló Szakgimnázium (Bartók Konzervatórium)",
+   "kind": "school",
+   "parent": null,
+   "fieldsEn": [
+    "pre-college",
+    "secondary music school",
+    "instrument making",
+    "jazz"
+   ],
+   "from": "1973",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s32",
+    "s1",
+    "s9"
+   ],
+   "quote": "1948-tól Állami Konzervatórium néven működött tovább az iskola, amely 1966-ban vette fel Bartók Béla nevét, 1973-tól pedig a Liszt Ferenc Zeneművészeti Főiskola gyakorlóiskolájaként működik.",
+   "note": "Jogelődje az 1840-ben alapított Nemzeti Zenede; a lap szerint „több mint 300 hallgató tanul 23 tanszakon”."
+  },
+  {
+   "name": "Liszt Ferenc Emlékmúzeum és Kutatóközpont",
+   "kind": "centre",
+   "parent": null,
+   "fieldsEn": [
+    "museum",
+    "research"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1",
+    "s38",
+    "s9"
+   ],
+   "quote": "Liszt Ferenc Emlékmúzeum és Kutatóközpont Igazgató: Cselényi Máté",
+   "note": "A Wikipédia szerint a régi Zeneakadémia épületében 1986 óta működik emlékmúzeum."
+  },
+  {
+   "name": "Kodály Zoltán Emlékmúzeum",
+   "kind": "centre",
+   "parent": null,
+   "fieldsEn": [
+    "museum"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s38",
+    "s1"
+   ],
+   "quote": "Múzeumok: - Kodály Zoltán Emlékmúzeum - Liszt Ferenc Emlékmúzeum és Kutatóközpont"
+  },
+  {
+   "name": "Könyvtár",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [
+    "library"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Könyvtár Mb. igazgató: Dr. Szabó Ferenc János"
+  },
+  {
+   "name": "Koncert- és Rendezvényközpont",
+   "kind": "centre",
+   "parent": null,
+   "fieldsEn": [
+    "concert organisation"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Koncert- és Rendezvényközpont Igazgató: Széll Ágnes"
+  },
+  {
+   "name": "Bartók Béla Kollégium",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [
+    "student residence"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Bartók Béla Kollégium Igazgató: Dr. Zelena András"
+  },
+  {
+   "name": "Rektori Kabinet",
+   "kind": "division",
+   "parent": null,
+   "fieldsEn": [],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "REKTORI KABINET Kabinetvezető: Rasztovich Emese"
+  },
+  {
+   "name": "Kancellári Kabinet",
+   "kind": "division",
+   "parent": null,
+   "fieldsEn": [],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "KANCELLÁRI KABINET Kabinetvezető: Rövid Andrea"
+  },
+  {
+   "name": "Oktatási Igazgatóság",
+   "kind": "division",
+   "parent": null,
+   "fieldsEn": [],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Oktatási IGAZGATÓSÁG Mb. igazgató: Dr. Tötös Krisztina - Oktatásigazgatási Osztály"
+  },
+  {
+   "name": "Nemzetközi Igazgatóság",
+   "kind": "division",
+   "parent": null,
+   "fieldsEn": [],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Nemzetközi IGAZGATÓSÁG Igazgató: Freytag Orsolya"
+  },
+  {
+   "name": "Gazdasági Igazgatóság",
+   "kind": "division",
+   "parent": null,
+   "fieldsEn": [],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Gazdasági Igazgatóság Igazgató: Hanyecz Tünde - Pénzügyi és Számviteli Osztály"
+  },
+  {
+   "name": "Jogi és Közbeszerzési Igazgatóság",
+   "kind": "division",
+   "parent": null,
+   "fieldsEn": [],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Jogi és Közbeszerzési Igazgatóság Igazgató: Dr. Fazekas Ágnes"
+  },
+  {
+   "name": "Kommunikációs és Marketing Igazgatóság",
+   "kind": "division",
+   "parent": null,
+   "fieldsEn": [],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Kommunikációs és Marketing Igazgatóság Igazgató: Kádár-Csoboth Judit"
+  },
+  {
+   "name": "Műszaki és Vagyongazdálkodási Igazgatóság",
+   "kind": "division",
+   "parent": null,
+   "fieldsEn": [],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Műszaki és Vagyongazdálkodási Igazgatóság Igazgató: Gáti Attila - Hangszerjavító Műhely és Hangszertár"
+  },
+  {
+   "name": "Szcenikai és Gyártási Igazgatóság",
+   "kind": "division",
+   "parent": null,
+   "fieldsEn": [],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "Szcenikai és Gyártási Igazgatóság Igazgató: Lakatos Gergely"
+  },
+  {
+   "name": "Szenátus",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s40",
+    "s44",
+    "s19"
+   ],
+   "quote": "A Szenátus elnöke: Dr. Farkas Gábor rektor A Szenátus oktató-kutató tagjai:",
+   "note": "Testületek az egyetem lapja szerint: Szenátus, Szenátusi bizottságok, Konzisztórium, Doktori Tanács, HÖK, DÖK (s44)."
+  },
+  {
+   "name": "Konzisztórium",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s39",
+    "s44"
+   ],
+   "quote": "A konzisztórium tagja a rektor és a kancellár, három tagot pedig az oktatásért felelős miniszter delegál"
+  },
+  {
+   "name": "gordonka tanszék",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "cello"
+   ],
+   "from": "1886",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s3"
+   ],
+   "quote": "Ugyanennek a tanévnek a végén rendelte el a miniszter a gordonka tanszék felállítását. Tanárának sikerült megnyerni a prágai születésű David Poppert",
+   "note": "Történeti egység; megszűnésének vagy átszervezésének évét a források nem közlik."
+  },
+  {
+   "name": "hegedű tanszak",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "violin"
+   ],
+   "from": "1884",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s3",
+    "s9"
+   ],
+   "quote": "Az 1884/85-ös tanévben indult meg a hegedűoktatás. Az első tanár Huber Károly volt.",
+   "note": "A Wikipédia szerint 1886-tól Hubay Jenő vezette a hegedű tanszakot."
+  },
+  {
+   "name": "hangversenyének tanszak",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "voice",
+    "art song"
+   ],
+   "from": "1908",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s4"
+   ],
+   "quote": "Még az 1908/09-es tanévben hangversenyének tanszak létesült, ami a magánének új, magasabb szintű képzését, a daléneklés fejlesztését tette lehetővé."
+  },
+  {
+   "name": "művészképző tanfolyam",
+   "kind": "school",
+   "parent": null,
+   "fieldsEn": [
+    "artist training",
+    "master class"
+   ],
+   "from": "1912",
+   "to": "1952",
+   "asOf": null,
+   "src": [
+    "s4",
+    "s6"
+   ],
+   "quote": "A javaslat kedvező fogadtatásra lelt és az 1912/13-as tanévben meg is született a művészképző tanfolyam.",
+   "note": "Az 1952-es reform megszüntette az előkészítő, akadémiai és művészképző osztályok hármas tagolódását (s6)."
+  },
+  {
+   "name": "egyházzenei tanszak",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "church music"
+   ],
+   "from": null,
+   "to": "1949",
+   "asOf": null,
+   "src": [
+    "s6"
+   ],
+   "quote": "Ideológiai okokból megszüntették az egyházzenei tanszakot.",
+   "note": "A megszüntetést a forrás az 1949-től kezdődő változások között említi; a pontos év nem szerepel."
+  },
+  {
+   "name": "középiskolai énektanár- és karvezetőképző tanszak",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "music education",
+    "choral conducting"
+   ],
+   "from": "1949",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "ennek érdekében 1949-ben létrehozták a középiskolai énektanár- és karvezetőképző tanszakot"
+  },
+  {
+   "name": "Előkészítő Tagozat",
+   "kind": "school",
+   "parent": null,
+   "fieldsEn": [
+    "pre-college",
+    "piano",
+    "violin",
+    "cello"
+   ],
+   "from": "1967",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "a kivételes tehetségű zongoristák, hegedűsök és gordonkások képzése céljából speciális Előkészítő Tagozatot nyitott a főiskola, ahová már 8 éves kortól vettek föl növendékeket",
+   "note": "Kovács Dénes főigazgatóságának első tanévében (1967/68) indult."
+  },
+  {
+   "name": "Zeneiskolai Tanárképző Intézet (budapesti és hat vidéki tagozat)",
+   "kind": "institute",
+   "parent": null,
+   "fieldsEn": [
+    "music education",
+    "teacher training"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "1971",
+   "src": [
+    "s6",
+    "s7",
+    "s9"
+   ],
+   "quote": "A Zeneiskolai Tanárképző Intézet budapesti és hat vidéki tagozata továbbra is főiskolai szintű képzést adott.",
+   "note": "A vidéki tanárképző karok 1998–2000 között leváltak (s7); a Wikipédia szerint a főiskolai és az egyetemi tagozatot 2007-ben vonták össze."
+  },
+  {
+   "name": "Hangszerészképző Szakközépiskola",
+   "kind": "school",
+   "parent": null,
+   "fieldsEn": [
+    "instrument making"
+   ],
+   "from": "1991",
+   "to": "2014",
+   "asOf": null,
+   "src": [
+    "s32",
+    "s9"
+   ],
+   "quote": "mely 2014 szeptemberében olvadt az intézménybe, melynek neve ekkor Bartók Béla Zeneművészeti és Hangszerészképző Szakközépiskolára módosult"
+  },
+  {
+   "name": "Kulturális Igazgatóság",
+   "kind": "division",
+   "parent": null,
+   "fieldsEn": [
+    "concert organisation"
+   ],
+   "from": "2012",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s7"
+   ],
+   "quote": "2012 őszén Csonka András irányításával megalakult a Kulturális Igazgatóság"
+  }
+ ],
+ "figures": [
+  {
+   "what": "students",
+   "value": 38,
+   "unit": "fő (növendék)",
+   "year": 1875,
+   "src": [
+    "s3",
+    "s9"
+   ],
+   "quote": "A Zeneakadémia 5 tanárral és 38 növendékkel kezdte meg működését november 15-én"
+  },
+  {
+   "what": "teaching_staff",
+   "value": 5,
+   "unit": "fő (tanár)",
+   "year": 1875,
+   "src": [
+    "s3"
+   ],
+   "quote": "A Zeneakadémia 5 tanárral és 38 növendékkel kezdte meg működését november 15-én"
+  },
+  {
+   "what": "tuition",
+   "value": 10,
+   "unit": "forint/félév (továbbá 5 forint beíratási díj)",
+   "year": 1875,
+   "src": [
+    "s9"
+   ],
+   "quote": "félévenkint fizetendő 10-10 forintnyi tandíj mellett részesülnek az oktatásban"
+  },
+  {
+   "what": "students",
+   "value": 71,
+   "unit": "fő (növendék, 1878/79-es tanév)",
+   "year": 1878,
+   "src": [
+    "s9"
+   ],
+   "quote": "Ekkor már 71 növendék tanult az akadémián."
+  },
+  {
+   "what": "students",
+   "value": 109,
+   "unit": "fő (növendék, Mihalovich Ödön 1887-es igazgatói kinevezésekor)",
+   "year": 1887,
+   "src": [
+    "s4"
+   ],
+   "quote": "A Zeneakadémián ekkor 14 tanár oktatott 109 növendéket."
+  },
+  {
+   "what": "teaching_staff",
+   "value": 14,
+   "unit": "fő (tanár, Mihalovich Ödön 1887-es igazgatói kinevezésekor)",
+   "year": 1887,
+   "src": [
+    "s4"
+   ],
+   "quote": "A Zeneakadémián ekkor 14 tanár oktatott 109 növendéket."
+  },
+  {
+   "what": "students",
+   "value": 910,
+   "unit": "fő (növendék, 1948/49-es tanév)",
+   "year": 1948,
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "A főiskola növendékeinek száma éppen ekkor, az 1948/49-es tanévben volt a legmagasabb: 910 fő."
+  },
+  {
+   "what": "students",
+   "value": 445,
+   "unit": "fő (az 1952-es reform után)",
+   "year": 1952,
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "Az új szervezeti felépítés következményeképpen a hallgatók száma 445-re csökkent és minden évben egyre kevesebb lett."
+  },
+  {
+   "what": "students",
+   "value": 340,
+   "unit": "fő (1957/58-as tanév)",
+   "year": 1957,
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "így a főiskola hallgatóinak száma az 1957/58-as tanévben 340-re csökkent"
+  },
+  {
+   "what": "students",
+   "value": 438,
+   "unit": "fő (egyetemi ágazat, 1976/77-es tanév)",
+   "year": 1976,
+   "src": [
+    "s6"
+   ],
+   "quote": "Az 1976/77-es tanévben a hallgatók létszáma az egyetemi ágazaton 438 fő volt."
+  },
+  {
+   "what": "intl_share_pct",
+   "value": 20,
+   "unit": "% (kb.; a forrás szövege: „nagyjából minden ötödik diák külföldi”; a Wikipédia 2019-ben archivált rektori köszöntőre hivatkozik)",
+   "year": 2019,
+   "src": [
+    "s9"
+   ],
+   "quote": "Története során negyvennél több ország növendéke fordult meg a Zeneakadémián, s évről évre nagyjából minden ötödik diák külföldi."
+  },
+  {
+   "what": "students",
+   "value": 900,
+   "unit": "fő (kerekített; a kancellár közlése szerint tíz év alatt 1000 főről csökkent)",
+   "year": 2024,
+   "src": [
+    "s19"
+   ],
+   "quote": "a hallgatói létszám 1000 főről 900 főre – azaz 10 százalékkal csökkent"
+  },
+  {
+   "what": "students",
+   "value": 900,
+   "unit": "fő (körülbelül)",
+   "year": 2025,
+   "src": [
+    "s37",
+    "s19"
+   ],
+   "quote": "a Zeneakadémia jelenlegi, körülbelül 900 főt kitevő hallgatói létszámát tekintve"
+  }
+ ],
+ "teachers": [
+  {
+   "name": "Liszt Ferenc",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "zongora",
+   "unit": null,
+   "from": "1875",
+   "to": "1886",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Erkel Ferenc",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "zongora",
+   "unit": null,
+   "from": "1875",
+   "to": "1885",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Robert Volkmann",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "zeneszerzés",
+   "unit": null,
+   "from": "1875",
+   "to": "1883",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "id. Ábrányi Kornél",
+   "title": null,
+   "fieldEn": "music history",
+   "field": "zenetörténet, zeneesztétika, zeneelmélet, zeneszerzés",
+   "unit": null,
+   "from": "1875",
+   "to": "1888",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Pauli Richárd",
+   "title": null,
+   "fieldEn": "voice",
+   "field": "ének",
+   "unit": null,
+   "from": "1882",
+   "to": "1901",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Hans Koessler",
+   "title": null,
+   "fieldEn": "organ",
+   "field": "orgona, zeneszerzés",
+   "unit": null,
+   "from": "1882",
+   "to": "1908",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Hans Koessler",
+   "title": null,
+   "fieldEn": "organ",
+   "field": "orgona, zeneszerzés",
+   "unit": null,
+   "from": "1920",
+   "to": "1924",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "David Popper",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "gordonka",
+   "unit": null,
+   "from": "1886",
+   "to": "1913",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Hubay Jenő",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "hegedű",
+   "unit": null,
+   "from": "1886",
+   "to": "1919",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Thomán István",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "zongora",
+   "unit": null,
+   "from": "1888",
+   "to": "1906",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Gianicelli Károly",
+   "title": null,
+   "fieldEn": "double bass",
+   "field": "gordon",
+   "unit": null,
+   "from": "1890",
+   "to": "1912",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Szendy Árpád",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "zongora",
+   "unit": null,
+   "from": "1891",
+   "to": "1922",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Bartók Béla",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "zongora",
+   "unit": null,
+   "from": "1907",
+   "to": "1940",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Kodály Zoltán",
+   "title": null,
+   "fieldEn": "music theory",
+   "field": "zeneelmélet, zeneszerzés, népzene",
+   "unit": null,
+   "from": "1907",
+   "to": "1945",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Weiner Leó",
+   "title": null,
+   "fieldEn": "music theory",
+   "field": "zeneelmélet, zeneszerzés, kamarazene",
+   "unit": null,
+   "from": "1908",
+   "to": "1957",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Siklós Albert",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "zeneszerzés, zeneesztétika, zenetörténet",
+   "unit": null,
+   "from": "1910",
+   "to": "1940",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Kerpely Jenő",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "gordonka, kamarazene",
+   "unit": null,
+   "from": "1913",
+   "to": "1919",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Kerpely Jenő",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "gordonka, kamarazene",
+   "unit": null,
+   "from": "1929",
+   "to": "1948",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Dohnányi Ernő",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "zongora, zeneszerzés",
+   "unit": null,
+   "from": "1915",
+   "to": "1934",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Romagnoli Ferenc",
+   "title": null,
+   "fieldEn": "horn",
+   "field": "kürt",
+   "unit": null,
+   "from": "1916",
+   "to": "1959",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Waldbauer Imre",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "hegedű, kamarazene",
+   "unit": null,
+   "from": "1918",
+   "to": "1919",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Waldbauer Imre",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "hegedű, kamarazene",
+   "unit": null,
+   "from": "1927",
+   "to": "1946",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Molnár Antal",
+   "title": null,
+   "fieldEn": "music history",
+   "field": "zenetörténet, zeneesztétika, kamarazene, zeneelmélet",
+   "unit": null,
+   "from": "1918",
+   "to": "1958",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Felix Weingartner",
+   "title": null,
+   "fieldEn": "conducting",
+   "field": "karmester",
+   "unit": null,
+   "from": "1920",
+   "to": "1927",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Harmat Artúr",
+   "title": null,
+   "fieldEn": "choral conducting",
+   "field": "karvezetés, egyházzene",
+   "unit": null,
+   "from": "1924",
+   "to": "1935",
+   "asOf": null,
+   "src": [
+    "s9"
+   ],
+   "note": "A végpont a forrásban „1935 k.” (körülbelül)."
+  },
+  {
+   "name": "Országh Tivadar",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "hegedű",
+   "unit": null,
+   "from": "1927",
+   "to": "1963",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Bárdos Lajos",
+   "title": null,
+   "fieldEn": "church music",
+   "field": "egyházzenei és zeneelméleti tárgyak",
+   "unit": null,
+   "from": "1928",
+   "to": "1966",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Zathureczky Ede",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "hegedű",
+   "unit": null,
+   "from": "1929",
+   "to": "1943",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Ádám Jenő",
+   "title": null,
+   "fieldEn": "solfège",
+   "field": "szolfézs, zeneelmélet, kamaraének, dalirodalom, énekkar",
+   "unit": null,
+   "from": "1929",
+   "to": "1959",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Kókai Rezső",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "zongora, zeneszerzés, zeneelmélet, zeneesztétika, zenetörténet",
+   "unit": null,
+   "from": "1929",
+   "to": "1962",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Maleczky Oszkár",
+   "title": null,
+   "fieldEn": "voice",
+   "field": "ének, színpadi beszéd",
+   "unit": null,
+   "from": "1932",
+   "to": "1962",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Rácz Aladár",
+   "title": null,
+   "fieldEn": "cimbalom",
+   "field": "cimbalom",
+   "unit": null,
+   "from": "1938",
+   "to": "1958",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Pécsi Sebestyén",
+   "title": null,
+   "fieldEn": "organ",
+   "field": "orgona",
+   "unit": null,
+   "from": "1940",
+   "to": "1980",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Gárdonyi Zoltán",
+   "title": null,
+   "fieldEn": "music history",
+   "field": "zenetörténet, zeneelmélet",
+   "unit": null,
+   "from": "1941",
+   "to": "1969",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Vásárhelyi Zoltán",
+   "title": null,
+   "fieldEn": "choral conducting",
+   "field": "karvezetés",
+   "unit": null,
+   "from": "1941",
+   "to": "1977",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Forrai Miklós",
+   "title": null,
+   "fieldEn": "choral conducting",
+   "field": "karvezetés, ének",
+   "unit": null,
+   "from": "1941",
+   "to": "1988",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Szabolcsi Bence",
+   "title": null,
+   "fieldEn": "music history",
+   "field": "zenetörténet, zenetudományi tárgyak",
+   "unit": null,
+   "from": "1945",
+   "to": "1973",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Hernádi Lajos",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "zongora",
+   "unit": null,
+   "from": "1945",
+   "to": "1975",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Bartha Dénes",
+   "title": null,
+   "fieldEn": "musicology",
+   "field": "zenetudományi tárgyak",
+   "unit": null,
+   "from": "1945",
+   "to": "1979",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Kadosa Pál",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "zongora",
+   "unit": null,
+   "from": "1945",
+   "to": "1983",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Nagy Olivér",
+   "title": null,
+   "fieldEn": "music theory",
+   "field": "zeneelmélet, zongora",
+   "unit": null,
+   "from": "1945",
+   "to": "1996",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Ferencsik János",
+   "title": null,
+   "fieldEn": "orchestra",
+   "field": "zenekari gyakorlat",
+   "unit": null,
+   "from": "1946",
+   "to": "1949",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Járdányi Pál",
+   "title": null,
+   "fieldEn": "music theory",
+   "field": "zeneelmélet, népzene",
+   "unit": null,
+   "from": "1946",
+   "to": "1959",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Ferenczy György",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "zongora",
+   "unit": null,
+   "from": "1946",
+   "to": "1974",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Lukács Pál",
+   "title": null,
+   "fieldEn": "viola",
+   "field": "ének, brácsa",
+   "unit": null,
+   "from": "1946",
+   "to": "1981",
+   "asOf": null,
+   "src": [
+    "s9",
+    "s6"
+   ]
+  },
+  {
+   "name": "Rados Dezső",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "hegedű",
+   "unit": null,
+   "from": "1947",
+   "to": "1974",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Gergely Ferenc",
+   "title": null,
+   "fieldEn": "organ",
+   "field": "orgona",
+   "unit": null,
+   "from": "1948",
+   "to": "1976",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Banda Ede",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "gordonka, kamarazene",
+   "unit": null,
+   "from": "1948",
+   "to": "1996",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Solymos Péter",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "zongora",
+   "unit": null,
+   "from": "1948",
+   "to": "1997",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Garay György",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "hegedű",
+   "unit": null,
+   "from": "1949",
+   "to": "1960",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Hartai Ferenc",
+   "title": null,
+   "fieldEn": "flute",
+   "field": "fuvola",
+   "unit": null,
+   "from": "1949",
+   "to": "1968",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Farkas Ferenc",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "zeneszerzés",
+   "unit": null,
+   "from": "1949",
+   "to": "1971",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Maros Rudolf",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "zeneszerzés, zeneelmélet, hangszerelés, fúvós kamarazene",
+   "unit": null,
+   "from": "1949",
+   "to": "1977",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Szervánszky Endre",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "zeneszerzés",
+   "unit": null,
+   "from": "1949",
+   "to": "1977",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Antal István",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "zongora",
+   "unit": null,
+   "from": "1949",
+   "to": "1978",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Mihály András",
+   "title": null,
+   "fieldEn": "chamber music",
+   "field": "kamarazene",
+   "unit": null,
+   "from": "1949",
+   "to": "1992",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Mikó András",
+   "title": null,
+   "fieldEn": "opera",
+   "field": "színpadi gyakorlat",
+   "unit": null,
+   "from": "1949",
+   "to": "1992",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Ligeti György",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "zeneszerzés, ellenpont",
+   "unit": null,
+   "from": "1950",
+   "to": "1956",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Friss Antal",
+   "title": null,
+   "fieldEn": "cello",
+   "field": "gordonka",
+   "unit": null,
+   "from": "1950",
+   "to": "1972",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Szőllősy András",
+   "title": null,
+   "fieldEn": "musicology",
+   "field": "zenetudományi tárgyak",
+   "unit": null,
+   "from": "1950",
+   "to": "1991",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Vincze Imre",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "zeneszerzés",
+   "unit": null,
+   "from": "1951",
+   "to": "1968",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Dávid Gyula",
+   "title": null,
+   "fieldEn": "music theory",
+   "field": "zeneelmélet, fúvós hangszerelés, fúvós kamarazene",
+   "unit": null,
+   "from": "1951",
+   "to": "1974",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Kistétényi Melinda",
+   "title": null,
+   "fieldEn": "solfège",
+   "field": "szolfézs",
+   "unit": null,
+   "from": "1955",
+   "to": "1989",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Ujfalussy József",
+   "title": null,
+   "fieldEn": "music aesthetics",
+   "field": "zeneesztétika, zenetörténet, zeneelmélet",
+   "unit": null,
+   "from": "1955",
+   "to": "2010",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Kórodi András",
+   "title": null,
+   "fieldEn": "conducting",
+   "field": "zenekari vezénylés",
+   "unit": null,
+   "from": "1957",
+   "to": "1982",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Kovács Dénes",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "hegedű",
+   "unit": null,
+   "from": "1957",
+   "to": "2005",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Lukács Ervin",
+   "title": null,
+   "fieldEn": "conducting",
+   "field": "zenekari vezénylés",
+   "unit": null,
+   "from": "1957",
+   "to": "1959",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Lukács Ervin",
+   "title": null,
+   "fieldEn": "conducting",
+   "field": "zenekari vezénylés",
+   "unit": null,
+   "from": "1982",
+   "to": "1998",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Sándor Frigyes",
+   "title": null,
+   "fieldEn": "chamber music",
+   "field": "kamarazene",
+   "unit": null,
+   "from": "1958",
+   "to": "1975",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Szőnyi Erzsébet",
+   "title": null,
+   "fieldEn": "choral conducting",
+   "field": "karvezetés",
+   "unit": null,
+   "from": "1960",
+   "to": "1981",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Kroó György",
+   "title": null,
+   "fieldEn": "music history",
+   "field": "zenetörténet",
+   "unit": null,
+   "from": "1961",
+   "to": "1997",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Bächer Mihály",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "zongora",
+   "unit": null,
+   "from": "1962",
+   "to": "1993",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Halász Ferenc",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "hegedű",
+   "unit": null,
+   "from": "1962",
+   "to": "1994",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Zempléni Kornél",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "zongora",
+   "unit": null,
+   "from": "1964",
+   "to": "1989",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Pernye András",
+   "title": null,
+   "fieldEn": "music theory",
+   "field": "zeneelmélet, zenetörténet",
+   "unit": null,
+   "from": "1965",
+   "to": "1980",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Máthé Klára",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "zongora",
+   "unit": "Előkészítő Tagozat",
+   "from": "1966",
+   "to": "1985",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Kurtág György",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "zongora, kamarazene",
+   "unit": null,
+   "from": "1967",
+   "to": "1993",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Pongrácz Péter",
+   "title": null,
+   "fieldEn": "oboe",
+   "field": "oboa",
+   "unit": null,
+   "from": "1967",
+   "to": "2001",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Rados Ferenc",
+   "title": null,
+   "fieldEn": "chamber music",
+   "field": "kamarazene",
+   "unit": null,
+   "from": "1968",
+   "to": "1996",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Petrovics Emil",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "zeneszerzés",
+   "unit": null,
+   "from": "1968",
+   "to": "2002",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Kiss András",
+   "title": null,
+   "fieldEn": "violin",
+   "field": "hegedű",
+   "unit": null,
+   "from": "1968",
+   "to": "2005",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Simon Albert",
+   "title": null,
+   "fieldEn": "orchestra",
+   "field": "zenekar",
+   "unit": null,
+   "from": "1968",
+   "to": "1986",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Dobszay László",
+   "title": null,
+   "fieldEn": "church music",
+   "field": "egyházzenei tárgyak",
+   "unit": null,
+   "from": "1970",
+   "to": "2011",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Vikár László",
+   "title": null,
+   "fieldEn": "folk music",
+   "field": "népzene",
+   "unit": null,
+   "from": "1970",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s9"
+   ],
+   "note": "A forrásban a végpont ismeretlen („1970–?”)."
+  },
+  {
+   "name": "Durkó Zsolt",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "zeneszerzés",
+   "unit": null,
+   "from": "1971",
+   "to": "1977",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Kocsis Zoltán",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "zongora",
+   "unit": null,
+   "from": "1973",
+   "to": "1990",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Ránki Dezső",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "zongora",
+   "unit": null,
+   "from": "1973",
+   "to": "1997",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Ittzés Mihály",
+   "title": null,
+   "fieldEn": "solfège",
+   "field": "szolfézs, zeneelmélet, zeneirodalom, népzene, karvezetés",
+   "unit": "Kodály Intézet",
+   "from": "1973",
+   "to": "2018",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Rajeczky Benjamin",
+   "title": null,
+   "fieldEn": "musicology",
+   "field": "paleográfia, népzeneelmélet, népzenei bibliográfia",
+   "unit": null,
+   "from": "1974",
+   "to": "1989",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Schiff András",
+   "title": null,
+   "fieldEn": "piano",
+   "field": "zongora",
+   "unit": null,
+   "from": "1975",
+   "to": "1983",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Lehotka Gábor",
+   "title": null,
+   "fieldEn": "organ",
+   "field": "orgona",
+   "unit": null,
+   "from": "1975",
+   "to": "2008",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Prőhle Henrik",
+   "title": null,
+   "fieldEn": "flute",
+   "field": "fuvola",
+   "unit": null,
+   "from": "1975",
+   "to": "2011",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Bozay Attila",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "zeneszerzés",
+   "unit": null,
+   "from": "1979",
+   "to": "1999",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Balassa Sándor",
+   "title": null,
+   "fieldEn": "orchestration",
+   "field": "hangszerelés",
+   "unit": null,
+   "from": "1981",
+   "to": "1995",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Devich Sándor",
+   "title": null,
+   "fieldEn": "chamber music",
+   "field": "kamarazene",
+   "unit": null,
+   "from": "1981",
+   "to": "2014",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Devich János",
+   "title": null,
+   "fieldEn": "chamber music",
+   "field": "kamarazene",
+   "unit": null,
+   "from": "1986",
+   "to": "2017",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Babos Gyula",
+   "title": null,
+   "fieldEn": "jazz guitar",
+   "field": "jazz-gitár",
+   "unit": null,
+   "from": "1997",
+   "to": "2018",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Gyöngyösi Zoltán",
+   "title": null,
+   "fieldEn": "flute",
+   "field": "fuvola",
+   "unit": null,
+   "from": "2001",
+   "to": "2011",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Párkai István",
+   "title": null,
+   "fieldEn": "choral conducting",
+   "field": "karvezetés",
+   "unit": null,
+   "from": "1953",
+   "to": "2017",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  },
+  {
+   "name": "Szokolay Sándor",
+   "title": null,
+   "fieldEn": "composition",
+   "field": "zeneszerzés",
+   "unit": null,
+   "from": "1966",
+   "to": "1994",
+   "asOf": null,
+   "src": [
+    "s9"
+   ]
+  }
+ ],
+ "alumni": [
+  {
+   "name": "Bartók Béla",
+   "fieldEn": "composition",
+   "from": null,
+   "to": "1903",
+   "src": [
+    "s3",
+    "s4"
+   ],
+   "note": "A hivatalos történet Koessler zeneszerzés-növendékei között sorolja fel. Thomán István zongora- és Koessler zeneszerzés-növendéke; tanulmányait 1903-ban fejezte be (s4)."
+  },
+  {
+   "name": "Kodály Zoltán",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "s3"
+   ],
+   "note": "A hivatalos történet Koessler zeneszerzés-növendékei között sorolja fel."
+  },
+  {
+   "name": "Dohnányi Ernő",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "s3"
+   ],
+   "note": "A hivatalos történet Koessler zeneszerzés-növendékei között sorolja fel."
+  },
+  {
+   "name": "Weiner Leó",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "s3"
+   ],
+   "note": "A hivatalos történet Koessler zeneszerzés-növendékei között sorolja fel."
+  },
+  {
+   "name": "Huszka Jenő",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "s3"
+   ],
+   "note": "A hivatalos történet Koessler zeneszerzés-növendékei között sorolja fel."
+  },
+  {
+   "name": "Jacobi Viktor",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "s3"
+   ],
+   "note": "A hivatalos történet Koessler zeneszerzés-növendékei között sorolja fel."
+  },
+  {
+   "name": "Szirmai Albert",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "s3"
+   ],
+   "note": "A hivatalos történet Koessler zeneszerzés-növendékei között sorolja fel."
+  },
+  {
+   "name": "Szendy Árpád",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s3"
+   ],
+   "note": "Liszt növendéke, később az intézet tanára (s3); Koessler növendékei között is szerepel."
+  },
+  {
+   "name": "Thomán István",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s3",
+    "s9"
+   ],
+   "note": "Liszt növendéke, később az intézet tanára."
+  },
+  {
+   "name": "Szigeti József",
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": "A hivatalos történet a Hubay-iskola, illetve Hubay mesterosztályának növendékei között sorolja fel."
+  },
+  {
+   "name": "Geyer Stefi",
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": "A hivatalos történet a Hubay-iskola, illetve Hubay mesterosztályának növendékei között sorolja fel."
+  },
+  {
+   "name": "Arányi Jelly",
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": "A hivatalos történet a Hubay-iskola, illetve Hubay mesterosztályának növendékei között sorolja fel."
+  },
+  {
+   "name": "Vecsey Ferenc",
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": "A hivatalos történet a Hubay-iskola, illetve Hubay mesterosztályának növendékei között sorolja fel."
+  },
+  {
+   "name": "Telmányi Emil",
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": "A hivatalos történet a Hubay-iskola, illetve Hubay mesterosztályának növendékei között sorolja fel."
+  },
+  {
+   "name": "Székely Zoltán",
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": "A hivatalos történet a Hubay-iskola, illetve Hubay mesterosztályának növendékei között sorolja fel."
+  },
+  {
+   "name": "Zathureczky Ede",
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": "A hivatalos történet a Hubay-iskola, illetve Hubay mesterosztályának növendékei között sorolja fel. Később az intézmény tanára és igazgatója."
+  },
+  {
+   "name": "Gertler Endre",
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": "A hivatalos történet a Hubay-iskola, illetve Hubay mesterosztályának növendékei között sorolja fel."
+  },
+  {
+   "name": "Fenyves Loránd",
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": "A hivatalos történet a Hubay-iskola, illetve Hubay mesterosztályának növendékei között sorolja fel."
+  },
+  {
+   "name": "Végh Sándor",
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5",
+    "s8"
+   ],
+   "note": "A hivatalos történet a Hubay-iskola, illetve Hubay mesterosztályának növendékei között sorolja fel. Az egyetem bemutatkozó lapja a „világhíres diákok” között nevezi meg."
+  },
+  {
+   "name": "Bárdos Lajos",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": "A hivatalos történet a „Kodály-iskola” (1908–1940) növendékei között sorolja fel."
+  },
+  {
+   "name": "Doráti Antal",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5",
+    "s8"
+   ],
+   "note": "A hivatalos történet a „Kodály-iskola” (1908–1940) növendékei között sorolja fel. Az egyetem bemutatkozó lapja a „világhíres diákok” között nevezi meg."
+  },
+  {
+   "name": "Lajtha László",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": "A hivatalos történet a „Kodály-iskola” (1908–1940) növendékei között sorolja fel."
+  },
+  {
+   "name": "Seiber Mátyás",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": "A hivatalos történet a „Kodály-iskola” (1908–1940) növendékei között sorolja fel."
+  },
+  {
+   "name": "Veress Sándor",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": "A hivatalos történet a „Kodály-iskola” (1908–1940) növendékei között sorolja fel."
+  },
+  {
+   "name": "Szőllősy András",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": "A hivatalos történet a „Kodály-iskola” (1908–1940) növendékei között sorolja fel."
+  },
+  {
+   "name": "Földes Andor",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": "A hivatalos történet Dohnányi zongora mesterosztályának végzettjei között sorolja fel."
+  },
+  {
+   "name": "Fischer Annie",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s5"
+   ],
+   "note": "A hivatalos történet Dohnányi zongora mesterosztályának végzettjei között sorolja fel."
+  },
+  {
+   "name": "Anda Géza",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s9"
+   ],
+   "note": "A Wikipédia Dohnányi tanítványai között említi, akik az ő irányításával indultak el."
+  },
+  {
+   "name": "Solti György",
+   "fieldEn": "conducting",
+   "from": null,
+   "to": null,
+   "src": [
+    "s8",
+    "s9"
+   ],
+   "note": "Az egyetem bemutatkozó lapja a „világhíres diákok” között nevezi meg. A Wikipédia szerint Dohnányinál zeneszerzést tanult, és a karmesterek között említi."
+  },
+  {
+   "name": "Vásáry Tamás",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s8",
+    "s9"
+   ],
+   "note": "Az egyetem bemutatkozó lapja a „világhíres diákok” között nevezi meg. A Wikipédia zongoristaként említi."
+  },
+  {
+   "name": "Pauk György",
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "src": [
+    "s8",
+    "s9"
+   ],
+   "note": "Az egyetem bemutatkozó lapja a „világhíres diákok” között nevezi meg. A Wikipédia a hegedűművészek között említi."
+  },
+  {
+   "name": "Kurtág György",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s6"
+   ],
+   "note": "A hivatalos történet Kadosa Pál zongoranövendékei között sorolja fel. (az 1950-es években)"
+  },
+  {
+   "name": "Kocsis Zoltán",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s6",
+    "s8"
+   ],
+   "note": "A hivatalos történet Kadosa Pál zongoranövendékei között sorolja fel. (az 1970-es években) Az egyetem bemutatkozó lapja a „világhíres diákok” között nevezi meg."
+  },
+  {
+   "name": "Ránki Dezső",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s6",
+    "s8"
+   ],
+   "note": "A hivatalos történet Kadosa Pál zongoranövendékei között sorolja fel. (az 1970-es években) Az egyetem bemutatkozó lapja a „világhíres diákok” között nevezi meg."
+  },
+  {
+   "name": "Schiff András",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "s6",
+    "s8"
+   ],
+   "note": "A hivatalos történet Kadosa Pál zongoranövendékei között sorolja fel. (az 1970-es években) Az egyetem bemutatkozó lapja a „világhíres diákok” között nevezi meg."
+  },
+  {
+   "name": "Basilides Mária",
+   "fieldEn": "voice",
+   "from": null,
+   "to": null,
+   "src": [
+    "s4"
+   ],
+   "note": "A hivatalos történet a Zeneakadémián képzett énekesnők között említi (Mihalovich igazgatósága idején)."
+  },
+  {
+   "name": "Sándor Erzsi",
+   "fieldEn": "voice",
+   "from": null,
+   "to": null,
+   "src": [
+    "s4"
+   ],
+   "note": "A hivatalos történet a Zeneakadémián képzett énekesnők között említi (Mihalovich igazgatósága idején)."
+  },
+  {
+   "name": "Szabó Ferenc",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "s6"
+   ],
+   "note": "A hivatalos történet szerint Weiner Leó, Siklós Albert és Kodály tanítványa volt a Zeneakadémián; később főigazgató."
+  },
+  {
+   "name": "Farkas Gábor",
+   "fieldEn": "piano",
+   "from": null,
+   "to": "2005",
+   "src": [
+    "s10"
+   ],
+   "note": "A hivatalos hír szerint 2005-ben diplomázott a Zeneakadémián, doktori fokozatát is itt szerezte 2014-ben; 2025-től rektor."
+  },
+  {
+   "name": "Vigh Andrea",
+   "fieldEn": "harp",
+   "from": null,
+   "to": "1986",
+   "src": [
+    "s17"
+   ],
+   "note": "A hivatalos hír szerint 1986-ban szerzett diplomát a Zeneakadémián hárfaművész-tanári és zeneelmélet tanári szakon; 2013–2023 között rektor."
+  }
+ ],
+ "programs": [
+  {
+   "name": "alapképzés (Bachelor of Arts, BA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": 3,
+   "fieldEn": null,
+   "from": "2007",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s7",
+    "s26"
+   ],
+   "quote": "a hároméves alapképzést – Bachelor of Arts, BA – kisdiploma zárja",
+   "note": "A kétlépcsős (bolognai) rendszer 2007-ben váltotta fel az ötéves egyetemi képzést."
+  },
+  {
+   "name": "művész mesterképzés (Master of Arts, MA)",
+   "level": "master",
+   "credits": 120,
+   "years": 2,
+   "fieldEn": null,
+   "from": "2007",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s7",
+    "s26"
+   ],
+   "quote": "a kétéves, vagyis 120 kredites művész mesterképzésen"
+  },
+  {
+   "name": "60 kredites zeneművésztanári mesterképzés (tanári kiegészítő képzés)",
+   "level": "master",
+   "credits": 60,
+   "years": null,
+   "fieldEn": "music education",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26",
+    "s7",
+    "s25"
+   ],
+   "quote": "60 = 60 kredites zeneművésztanári mesterképzés"
+  },
+  {
+   "name": "10 féléves osztatlan zenetanári képzés (O10, 4+1 év)",
+   "level": "master",
+   "credits": null,
+   "years": 5,
+   "fieldEn": "music education",
+   "from": "2013",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26",
+    "s7"
+   ],
+   "quote": "O10 = 10 féléves osztatlan zenetanári képzés",
+   "note": "A 2013/2014-es tanévtől; az utolsó év összefüggő iskolai tanítási gyakorlat (s7)."
+  },
+  {
+   "name": "12 féléves osztatlan zeneművésztanári képzés (O12, 5+1 év)",
+   "level": "master",
+   "credits": null,
+   "years": 6,
+   "fieldEn": "music education",
+   "from": "2013",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26",
+    "s7"
+   ],
+   "quote": "O12 = 12 féléves osztatlan zeneművésztanári képzés"
+  },
+  {
+   "name": "DLA doktori képzés (szervezett, négyéves)",
+   "level": "doctoral",
+   "credits": null,
+   "years": 4,
+   "fieldEn": "performance, composition, church music, music theory",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s33",
+    "s26",
+    "s7"
+   ],
+   "quote": "A 2027. évi szervezett (négyéves) doktori felvételi eljáráshoz szükséges diplomaelismertetési kérelmeket",
+   "note": "DLA programok: billentyűs és akkordikus, egyházzene, ének, fúvós, jazz, karvezetés, népzene, ütő, vonós, zeneelmélet, zeneszerzés, zongorakísérő és korrepetitor (s33). Az előadói DLA programok 1998 őszén indultak (s7)."
+  },
+  {
+   "name": "PhD doktori képzés (zenetudomány)",
+   "level": "doctoral",
+   "credits": null,
+   "years": null,
+   "fieldEn": "musicology",
+   "from": "1995",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26",
+    "s7"
+   ],
+   "quote": "DLA/PHD = doktori képzés (PhD: csak muzikológia, a többi esetben DLA)",
+   "note": "A zenetudományi doktori program (PhD) 1995-ben indult, akkor hároméves képzésként (s7)."
+  },
+  {
+   "name": "zongora (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "zongora • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "zongorakísérő-korrepetitor (Klasszikus hangszerek; szintek: MA, DLA)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "piano accompaniment",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "zongorakísérő-korrepetitor • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "orgona (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "organ",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "orgona • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "csembaló (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "harpsichord",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "csembaló • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "hárfa (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "harp",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "hárfa • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "gitár (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "guitar",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "gitár • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "harmonika (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "accordion",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "harmonika • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "cimbalom (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "cimbalom",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "cimbalom • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "hegedű (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "hegedű • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "mélyhegedű (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "viola",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "mélyhegedű • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "gordonka (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "cello",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "gordonka • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "gordon (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "double bass",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "gordon • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "fuvola (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "flute",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "fuvola • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "oboa (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "oboe",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "oboa • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "klarinét (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "clarinet",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "klarinét • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "szaxofon (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "saxophone",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "szaxofon • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "fagott (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "bassoon",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "fagott • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "kürt (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "horn",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "kürt • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "trombita (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "trumpet",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "trombita • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "harsona (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "trombone",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "harsona • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "tuba (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "tuba",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "tuba • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "ütőhangszerek (Klasszikus hangszerek; szintek: BA, MA, 60 kredites tanári, O10, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "percussion",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "ütőhangszerek • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "ének (Klasszikus ének; szintek: BA, MA, 60 kredites tanári, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "voice",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "(MA-ban operaének, valamint oratórium- és dalének szakirányokra válik szét) • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "egyházzene (Egyházzene; szintek: BA, MA, 60 kredites tanári, O12, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "church music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "egyházzene • • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "zenekarvezetés / karmester (Karmester, karvezetés; szintek: BA, MA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "conducting",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "zenekarvezetés / karmester • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "kórusvezetés / kóruskarnagy (Karmester, karvezetés; szintek: BA, MA, O12, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "choral conducting",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "kórusvezetés / kóruskarnagy • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "régizene – csembaló (Régizene; szintek: MA, 60 kredites tanári)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "early music (harpsichord)",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "régizene – csembaló • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "régizene – fortepiano (Régizene; szintek: MA)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "early music (fortepiano)",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "régizene – fortepiano •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "régizene – barokk hegedű (Régizene; szintek: MA)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "early music (baroque violin)",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "régizene – barokk hegedű •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "régizene – barokk fuvola (Régizene; szintek: MA)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "early music (baroque flute)",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "régizene – barokk fuvola •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "régizene – barokk oboa (Régizene; szintek: MA)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "early music (baroque oboe)",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "régizene – barokk oboa •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "jazz-zongora (Jazz; szintek: BA, MA, 60 kredites tanári, O10)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "jazz piano",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "jazz-zongora • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "jazzgitár (Jazz; szintek: BA, O10)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "jazz guitar",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "jazzgitár • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "jazzbasszusgitár (Jazz; szintek: BA, O10)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "jazz bass guitar",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "jazzbasszusgitár • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "jazzbőgő (Jazz; szintek: BA, O10)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "jazz double bass",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "jazzbőgő • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "jazzszaxofon (Jazz; szintek: BA, MA, 60 kredites tanári, O10)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "jazz saxophone",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "jazzszaxofon • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "jazztrombita (Jazz; szintek: BA, O10)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "jazz trumpet",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "jazztrombita • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "jazzharsona (Jazz; szintek: BA, O10)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "jazz trombone",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "jazzharsona • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "jazzdob (Jazz; szintek: BA, O10)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "jazz drums",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "jazzdob • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "jazzének (Jazz; szintek: BA, O10)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "jazz voice",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "jazzének • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "jazz-zeneszerzés (Jazz; szintek: BA, MA, 60 kredites tanári, O10)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "jazz composition",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "jazz-zeneszerzés • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "népi vonós (hegedű) (Népzene; szintek: BA, O12, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "folk music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "népi vonós (hegedű) • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "népi vonós (brácsa) (Népzene; szintek: BA, O12, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "folk music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "népi vonós (brácsa) • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "népi vonós (cselló-bőgő) (Népzene; szintek: BA, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "folk music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "népi vonós (cselló-bőgő) • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "népi fúvós (furulya) (Népzene; szintek: BA, O12, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "folk music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "népi fúvós (furulya) • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "népi fúvós (duda-furulya) (Népzene; szintek: BA, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "folk music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "népi fúvós (duda-furulya) • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "népi fúvós (klarinét-tárogató) (Népzene; szintek: BA, O12, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "folk music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "népi fúvós (klarinét-tárogató) • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "népi pengetős (citera-tekerő) (Népzene; szintek: DLA)",
+   "level": "doctoral",
+   "credits": null,
+   "years": null,
+   "fieldEn": "folk music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "népi pengetős (citera-tekerő) •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "népi pengetős (citera-koboz) (Népzene; szintek: BA, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "folk music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "népi pengetős (citera-koboz) • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "népi bőgő-/cselló-/ütőgardon-/tamburabőgő (Népzene; szintek: O12, DLA)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "folk music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "népi bőgő-/cselló-/ütőgardon-/tamburabőgő • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "népi citera (Népzene; szintek: O12, DLA)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "folk music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "népi citera • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "népi koboz (Népzene; szintek: O12, DLA)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "folk music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "népi koboz • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "népi tekerő (Népzene; szintek: O12, DLA)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "folk music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "népi tekerő • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "tambura (Népzene; szintek: BA, O12, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "folk music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "tambura • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "népi duda (Népzene; szintek: O12, DLA)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "folk music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "népi duda • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "népi harmonika (Népzene; szintek: O12, DLA)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "folk music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "népi harmonika • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "népi cimbalom (Népzene; szintek: BA, O12, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "folk music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "népi cimbalom • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "népi ének (Népzene; szintek: BA, O12, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "folk music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "népi ének • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "népzeneelmélet (Népzene; szintek: O12, DLA)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "folk music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "népzeneelmélet • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "zeneszerzés („Elméleti” képzések; szintek: BA, MA, 60 kredites tanári, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "zeneszerzés • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "alkalmazott zeneszerzés („Elméleti” képzések; szintek: BA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "applied composition",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "alkalmazott zeneszerzés •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "elektronikus zenei médiaművészet („Elméleti” képzések; szintek: BA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "electronic music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "elektronikus zenei médiaművészet •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "muzikológia („Elméleti” képzések; szintek: BA, MA, 60 kredites tanári, DLA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "musicology",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "muzikológia • • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "zeneelmélet („Elméleti” képzések; szintek: 60 kredites tanári, O12, DLA)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "music theory",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "zeneelmélet • • •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "zeneismeret („Elméleti” képzések; szintek: BA)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "general music studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "zeneismeret •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "ének-zene („Elméleti” képzések; szintek: O12)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "music education",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "ének-zene •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "Kodály-zenepedagógia („Elméleti” képzések; szintek: MA)",
+   "level": "master",
+   "credits": null,
+   "years": null,
+   "fieldEn": "Kodály music pedagogy",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s26"
+   ],
+   "quote": "Kodály-zenepedagógia •",
+   "note": "A „level” a legalacsonyabb meghirdetett szint; a név felsorolja az összes szintet a hivatalos táblázat szerint (BA, MA, 60 kredites tanári, O10, O12, DLA/PhD)."
+  },
+  {
+   "name": "Kodály zenepedagógia szakértő mesterképzés (MA in Kodály Music Pedagogy, Kecskemét)",
+   "level": "master",
+   "credits": null,
+   "years": 2,
+   "fieldEn": "Kodály music pedagogy",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s28",
+    "s29",
+    "s26"
+   ],
+   "quote": "Kodály Zenepedagógia Szakértő mesterképzési szak MA in Kodály Music Pedagogy (kétéves képzés)",
+   "note": "A Kodály Intézet lapja 60 kredites Kodály zenepedagógiai szakértő mesterképzést is említ magyar hallgatók számára (s29)."
+  },
+  {
+   "name": "zeneismeret alapszak (BA in General Music Studies with Kodály Emphasis, Kecskemét)",
+   "level": "bachelor",
+   "credits": null,
+   "years": 2,
+   "fieldEn": "general music studies",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s28",
+    "s26"
+   ],
+   "quote": "BA zeneismeret szak BA in General Music Studies with Kodály Emphasis (kétéves képzés)",
+   "note": "A képzési táblázat szerint a BA 2014-től csak Kecskeméten indul, önköltséges képzésben, elsősorban külföldi hallgatók számára (s26)."
+  },
+  {
+   "name": "zeneismeret tanár mesterképzés (Kodály Intézet)",
+   "level": "master",
+   "credits": 120,
+   "years": null,
+   "fieldEn": "music education",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s29"
+   ],
+   "quote": "120 kredites zeneismeret tanár, 150 kredites zeneismeret és ének-zene tanári mesterképzés, valamint egy 60 kredites Kodály zenepedagógiai szakértő mesterképzés"
+  },
+  {
+   "name": "zeneismeret és ének-zene tanári mesterképzés (Kodály Intézet)",
+   "level": "master",
+   "credits": 150,
+   "years": null,
+   "fieldEn": "music education",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s29"
+   ],
+   "quote": "150 kredites zeneismeret és ének-zene tanári mesterképzés"
+  },
+  {
+   "name": "Nemzetközi Kodály Szeminárium (Kecskemét)",
+   "level": "other",
+   "credits": null,
+   "years": null,
+   "fieldEn": "music education",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s29",
+    "s28",
+    "s9"
+   ],
+   "quote": "Rendszeresen meghirdetett kurzusok: zenepedagógia, karvezetés, zongora, magánének.",
+   "note": "Intenzív tanfolyam külföldi és magyar zenepedagógusoknak, egyetemi hallgatóknak."
+  },
+  {
+   "name": "Rendkívüli Tehetségek Képzője (RTK)",
+   "level": "pre-college",
+   "credits": null,
+   "years": null,
+   "fieldEn": "violin, cello, piano",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s27"
+   ],
+   "quote": "Az RTK-ra a jelentkezési határidő napján legalább 10. életévét, legfeljebb 15. életévét betöltött, középiskolai tanulmányait még meg nem kezdett tanuló jelentkezhet."
+  },
+  {
+   "name": "Bartók Konzervatórium (középfokú zeneművészeti képzés a gyakorlóiskolában)",
+   "level": "pre-college",
+   "credits": null,
+   "years": null,
+   "fieldEn": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s32"
+   ],
+   "quote": "A „Bartók konziban\" jelenleg több mint 300 hallgató tanul 23 tanszakon."
+  },
+  {
+   "name": "hangszerész szakképzés (Hangszerészképző)",
+   "level": "other",
+   "credits": null,
+   "years": 3,
+   "fieldEn": "instrument making",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s32"
+   ],
+   "quote": "érettségivel rendelkező fiatalok, maximum 50 fő hároméves, nappali tagozatos OKJ-s szakképzése folyik"
+  },
+  {
+   "name": "Zenei mentor- és gyakorlatvezető tanár szakirányú továbbképzés",
+   "level": "postgraduate",
+   "credits": null,
+   "years": null,
+   "fieldEn": "music education",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s46"
+   ],
+   "quote": "Zenei mentor- és gyakorlatvezető tanár ajánlott tanterv:",
+   "note": "A kredithálók (ajánlott tantervek) hivatalos listájában szereplő képzés."
+  },
+  {
+   "name": "Zongoraművész-szólista szakirányú továbbképzés",
+   "level": "postgraduate",
+   "credits": null,
+   "years": null,
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s46"
+   ],
+   "quote": "Zongoraművész-szólista ajánlott tanterv:",
+   "note": "A kredithálók (ajánlott tantervek) hivatalos listájában szereplő képzés."
+  },
+  {
+   "name": "Kamarazene-művész szakirányú továbbképzés",
+   "level": "postgraduate",
+   "credits": null,
+   "years": null,
+   "fieldEn": "chamber music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s46"
+   ],
+   "quote": "Kamarazene-művész ajánlott tanterv:",
+   "note": "A kredithálók (ajánlott tantervek) hivatalos listájában szereplő képzés."
+  },
+  {
+   "name": "Historikus művész szakirányú továbbképzés",
+   "level": "postgraduate",
+   "credits": null,
+   "years": null,
+   "fieldEn": "early music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s46"
+   ],
+   "quote": "Historikus művész ajánlott tanterv:",
+   "note": "A kredithálók (ajánlott tantervek) hivatalos listájában szereplő képzés."
+  },
+  {
+   "name": "osztatlan zenetanári képzés (10 féléves, kétszakos)",
+   "level": "master",
+   "credits": null,
+   "years": 5,
+   "fieldEn": "music education",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s46"
+   ],
+   "quote": "Osztatlan zenetanári (10 féléves, kétszakos) ajánlott tanterv:",
+   "note": "A kredithálók (ajánlott tantervek) hivatalos listájában szereplő képzés."
+  },
+  {
+   "name": "osztatlan népzeneművész-tanári képzés (12 féléves)",
+   "level": "master",
+   "credits": null,
+   "years": 6,
+   "fieldEn": "folk music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s46"
+   ],
+   "quote": "Osztatlan népzeneművész-tanári (12 féléves) ajánlott tanterv:",
+   "note": "A kredithálók (ajánlott tantervek) hivatalos listájában szereplő képzés."
+  },
+  {
+   "name": "osztatlan egyházzene-tanári képzés (4 féléves)",
+   "level": "master",
+   "credits": null,
+   "years": 2,
+   "fieldEn": "church music",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s46"
+   ],
+   "quote": "Osztatlan egyházzene-tanári (4 féléves) ajánlott tanterv:",
+   "note": "A kredithálók (ajánlott tantervek) hivatalos listájában szereplő képzés."
+  },
+  {
+   "name": "művészképző tanfolyam (mesteriskola)",
+   "level": "postgraduate",
+   "credits": null,
+   "years": null,
+   "fieldEn": null,
+   "from": "1912",
+   "to": "1952",
+   "asOf": null,
+   "src": [
+    "s4",
+    "s6"
+   ],
+   "quote": "tervezetet nyújtott be egy művészképző tagozat, illetve mesteriskola létesítésére"
+  },
+  {
+   "name": "egységes ötéves főiskolai osztály (művésztanári oklevél)",
+   "level": "diploma",
+   "credits": null,
+   "years": 5,
+   "fieldEn": null,
+   "from": "1952",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "helyébe létrehozták az egységes ötéves főiskolai osztályt, amelynek végén a növendék művésztanári oklevelet kapott"
+  },
+  {
+   "name": "ötéves egyetemi képzés",
+   "level": "diploma",
+   "credits": null,
+   "years": 5,
+   "fieldEn": null,
+   "from": null,
+   "to": "2007",
+   "asOf": null,
+   "src": [
+    "s7"
+   ],
+   "quote": "2007-ben az ötéves egyetemi képzést felváltó kétlépcsős, úgynevezett bolognai rendszer"
+  },
+  {
+   "name": "korrepetitorképzés",
+   "level": "other",
+   "credits": null,
+   "years": null,
+   "fieldEn": "piano accompaniment",
+   "from": "1989",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "Az 1989/90-es tanévben elindult a korrepetitorképzés"
+  },
+  {
+   "name": "egyházzene (tíz szemeszteres képzés)",
+   "level": "diploma",
+   "credits": null,
+   "years": 5,
+   "fieldEn": "church music",
+   "from": "1990",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s6"
+   ],
+   "quote": "1990/91-ben pedig újjáéledt az Egyházzene Tanszék tíz szemeszteres képzési idővel"
+  },
+  {
+   "name": "hároméves képzés zenei menedzserek, valamint rádiós és tévés zenei szakemberek számára",
+   "level": "other",
+   "credits": null,
+   "years": 3,
+   "fieldEn": "music management",
+   "from": "1991",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "1991/92-ben hároméves képzés indult zenei menedzserek, valamint rádiós és tévés zenei szakemberek számára."
+  },
+  {
+   "name": "gitár szak",
+   "level": "diploma",
+   "credits": null,
+   "years": null,
+   "fieldEn": "guitar",
+   "from": "2001",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s7"
+   ],
+   "quote": "Ebben az évben indult el a gitár szak Eötvös József vezetésével, a hangszer oktatásának történetében az első magyarországi egyetemi szintű képzésként."
+  },
+  {
+   "name": "hangszeres és énekes népzenészképzés (népzenei szakok)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "folk music",
+   "from": "2007",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s7",
+    "s9"
+   ],
+   "quote": "2007-től indultak el a népzenei szakok a Zeneakadémián"
+  },
+  {
+   "name": "elektronikus zene- és médiaművészet szakirány",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "electronic music",
+   "from": "2010",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s7"
+   ],
+   "quote": "2010-ben létrejött az elektronikus zene- és médiaművészet szakirány, egy évvel később pedig az alkalmazott zeneszerzés szakirány."
+  },
+  {
+   "name": "alkalmazott zeneszerzés szakirány",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "applied composition",
+   "from": "2011",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s7"
+   ],
+   "quote": "2010-ben létrejött az elektronikus zene- és médiaművészet szakirány, egy évvel később pedig az alkalmazott zeneszerzés szakirány."
+  }
+ ],
+ "methods": [
+  {
+   "what": "Az 1875-ös ideiglenes alap- és szervezeti szabály: a tanév október 1-jétől július végéig tart; felvételi vizsgák a tanév előtt",
+   "kind": "requirement",
+   "person": null,
+   "from": "1875",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s9"
+   ],
+   "quote": "Az akadémia tanéve minden év okt. hó 1-én kezdődik, s ünnep és vasárnapokat, valamint a szombati napokat kivéve, a következő év július havának végéig tart."
+  },
+  {
+   "what": "Öt új tantárgy bevezetése az 1882/83-as tanévben: orgona, magánének, karének, magyar nyelv és prozódia, olasz nyelv",
+   "kind": "curriculum",
+   "person": null,
+   "from": "1882",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s3"
+   ],
+   "quote": "az 1882/83-as tanévben öt új tantárggyal bővült az oktatás: orgona, magánének, karének, magyar nyelv és prozódia, olasz nyelv"
+  },
+  {
+   "what": "A hangszeres tanrend kiépítése Mihalovich igazgatósága alatt: nagybőgő (1890/91), kürt és oboa (1894/95), fuvola és klarinét (1895/96), fagott (1896/97), harsona és trombita (1897/98)",
+   "kind": "curriculum",
+   "person": "Mihalovich Ödön",
+   "from": "1890",
+   "to": "1898",
+   "asOf": null,
+   "src": [
+    "s4",
+    "s9"
+   ],
+   "quote": "az 1890/91-es tanévben először a vonóshangszer-oktatást bővítette ki a nagybőgő oktatásával, majd 1894/95-ben megindult a kürt és az oboa, 1895/96-ban a fuvola és a klarinét, a következő tanévben a fagott, 1897/98-ban a harsona és a trombita oktatása"
+  },
+  {
+   "what": "Módszeres tanárképzés és gyakorlóiskolai osztályok megszervezése; a tanárok állami tisztviselői státusza",
+   "kind": "reform",
+   "person": "Mihalovich Ödön",
+   "from": "1887",
+   "to": "1919",
+   "asOf": null,
+   "src": [
+    "s4"
+   ],
+   "quote": "gondja volt a módszeres tanárképzés megteremtésére és ezzel összefüggésben a gyakorló iskolai osztályok megszervezésére"
+  },
+  {
+   "what": "A zongora tanszak tanfolyamainak egymásra épülése: előkészítő, akadémiai és tanárképző tanfolyam, hároméves gyakorlóiskolai tanfolyammal",
+   "kind": "curriculum",
+   "person": null,
+   "from": "1891",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s9"
+   ],
+   "quote": "Az 1891/92-es tanévre kialakult a zongora tanszak tanfolyamainak – az előkészítő, az akadémiai és a tanárképző, illetve az ezekhez szervesen kapcsolódó hároméves gyakorlóiskolai tanfolyam – egymásra épültsége."
+  },
+  {
+   "what": "Művészképző tagozat (mesteriskola) létesítése Hubay Jenő, David Popper és Szendy Árpád 1911-es tervezete alapján",
+   "kind": "reform",
+   "person": null,
+   "from": "1912",
+   "to": "1952",
+   "asOf": null,
+   "src": [
+    "s4"
+   ],
+   "quote": "Hubay Jenő, David Popper és Szendy Árpád tervezetet nyújtott be egy művészképző tagozat, illetve mesteriskola létesítésére. A javaslat kedvező fogadtatásra lelt és az 1912/13-as tanévben meg is született a művészképző tanfolyam."
+  },
+  {
+   "what": "Dohnányi Ernő 1917-es tantervi és strukturális reformterve (az osztályzás és a vizsga eltörlésével); a tantestület elvetette",
+   "kind": "reform",
+   "person": "Dohnányi Ernő",
+   "from": null,
+   "to": null,
+   "asOf": "1917",
+   "src": [
+    "s4",
+    "s9"
+   ],
+   "quote": "Mivel a reformtervezet az osztályzást és a vizsgát is el akarta törölni, a konzervatívabb tanárok ellene fordultak, és bár a legkiválóbbak – köztük Bartók – támogatták, végül is, főképp Mihalovich ellenállása miatt, elvetették."
+  },
+  {
+   "what": "Weiner Leó kamarazene-oktatása az I. világháború után (fúvósegyüttesek, zongoristák és vonósok kamarazenéje, 1928-ban karmester nélküli kamarazenekar): a „magyar kamarazenei iskola”",
+   "kind": "method",
+   "person": "Weiner Leó",
+   "from": null,
+   "to": null,
+   "asOf": "1928",
+   "src": [
+    "s5"
+   ],
+   "quote": "Négy évtizedes munkája nyomán megszületett az az egyedülálló jelenség, amelyet magyar kamarazenei iskolának neveznek."
+  },
+  {
+   "what": "1949 utáni átalakítás: a marxizmus-leninizmus oktatásának bevezetése, az egyházzenei tanszak megszüntetése, a tanárképzés előtérbe helyezése",
+   "kind": "reform",
+   "person": null,
+   "from": "1949",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "Mint minden felsőoktatási intézményben, itt is bevezették a marxizmus-leninizmus oktatását. Ideológiai okokból megszüntették az egyházzenei tanszakot."
+  },
+  {
+   "what": "Az 1952-es oktatási reform: az előkészítő, akadémiai és művészképző osztályok hármas tagolódása helyett egységes ötéves főiskolai osztály, művésztanári oklevéllel",
+   "kind": "reform",
+   "person": null,
+   "from": "1952",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "1952-ben az oktatási reform keretében megszüntették a régi rendszer hármas tagolódását: az előkészítő, akadémiai és művészképző osztályokat, helyébe létrehozták az egységes ötéves főiskolai osztályt"
+  },
+  {
+   "what": "Speciális Előkészítő Tagozat a kivételes tehetségű zongoristák, hegedűsök és gordonkások számára 8 éves kortól; a félévi vizsgák bevezetése; a főiskolai Nagydíj megalapítása",
+   "kind": "reform",
+   "person": null,
+   "from": "1967",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "Ekkor vezették be a félévi vizsgákat is. Megalapították a főiskolai Nagydíjat"
+  },
+  {
+   "what": "Doktori képzés bevezetése: zenetudományi PhD (1995), majd egyházzene, zeneszerzés, 1998 őszén az előadói DLA programok",
+   "kind": "reform",
+   "person": null,
+   "from": "1995",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s7"
+   ],
+   "quote": "1995-ben indult meg a hároméves doktori képzés: elsőként a zenetudományi doktori program (PhD), amelyet az egyházzenei szak, majd a zeneszerzés, és végül 1998 őszén az előadói DLA (Doctor of Liberal Arts) programok követtek"
+  },
+  {
+   "what": "A kreditrendszer bevezetése",
+   "kind": "reform",
+   "person": null,
+   "from": "2003",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s7"
+   ],
+   "quote": "Szintén 2003-ban lépett életbe a kreditrendszer (lényege, hogy minél több felkészülési időt igényel egy tárgy, annál több kreditpontot ér)"
+  },
+  {
+   "what": "A kétlépcsős (bolognai) rendszer bevezetése: hároméves alapképzés (BA) és kétéves mesterképzés (MA) az ötéves egyetemi képzés helyett",
+   "kind": "reform",
+   "person": null,
+   "from": "2007",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s7"
+   ],
+   "quote": "majd 2007-ben az ötéves egyetemi képzést felváltó kétlépcsős, úgynevezett bolognai rendszer"
+  },
+  {
+   "what": "Osztatlan tanárképzés a 2013/2014-es tanévtől: 4+1 éves szakok (alapfokú intézmények) és 5+1 éves tanári szakok (alap- és középfokú intézmények); az utolsó év összefüggő iskolai tanítási gyakorlat",
+   "kind": "reform",
+   "person": null,
+   "from": "2013",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s7",
+    "s26"
+   ],
+   "quote": "A 2013/2014-es tanévtől kezdve ezek mellett új, osztatlan képzések is indultak: a 4+1 éves szakok elvégzésével alapfokú, illetve az 5+1 éves tanári szakok elvégzésével alap- és középfokú intézmények hangszer- illetve elméletoktatására szerezhetnek képesítést a hallgatók"
+  },
+  {
+   "what": "Kreditháló: minden hallgatóra a tanulmányai megkezdésének tanévében érvényes ajánlott tanterv (kreditháló) vonatkozik",
+   "kind": "curriculum",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s46"
+   ],
+   "quote": "Minden hallgatóra az a kreditháló vonatkozik, amelyik tanévben megkezdte a tanulmányait."
+  },
+  {
+   "what": "Kreditalapú önköltség-számítás: egy kredit a féléves önköltség harmincad része (a 2026/2027-es térítési díjak melléklete szerint a többletkreditek díja is így számítandó)",
+   "kind": "curriculum",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s41",
+    "s45"
+   ],
+   "quote": "1 kredit költsége a teljes féléves önköltség 1/30-ad része, kerekítve."
+  },
+  {
+   "what": "Az oktatás formája: a hangszeres és elméleti órák túlnyomó többsége egyéni (magánóra jellegű) vagy kiscsoportos",
+   "kind": "method",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s9",
+    "s19"
+   ],
+   "quote": "a hangszeres és elméleti órák túlnyomó többsége magánóra jellegű, vagy kis csoportokban folyik"
+  },
+  {
+   "what": "Kodály Zoltán zenei nevelési koncepciója (Kodály-koncepció, „Kodály-módszer”): a Kodály Intézet által oktatott és nemzetközileg adaptált zenepedagógia",
+   "kind": "method",
+   "person": "Kodály Zoltán",
+   "from": "1925",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s30",
+    "s29"
+   ],
+   "quote": "Kodály Zoltán zenei nevelési koncepciója ma a magyar zenei köznevelés alapját jelenti, jelentős szerepe van a szakoktatásban is."
+  },
+  {
+   "what": "Kodály-koncepció: relatív szolmizáció a kottaolvasás tanításában",
+   "kind": "method",
+   "person": "Kodály Zoltán",
+   "from": "1937",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s30"
+   ],
+   "quote": "Természetesen csak a relatív szolmizálás, mert itt a hang nevének kiejtésével meghatároztuk szerepét a tonalitásban."
+  },
+  {
+   "what": "Kodály-koncepció: az éneklésre épülő zenei nevelés; a hangszertanulást az ének előzi meg",
+   "kind": "method",
+   "person": "Kodály Zoltán",
+   "from": "1946",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s30"
+   ],
+   "quote": "Akit előbb énekre tanítunk, csak azután hangszerre: hamarabb megfogja a meloszát minden zenének"
+  },
+  {
+   "what": "Kodály-koncepció: a népdal mint tananyag a zenei elemek bemutatására és tudatosítására",
+   "kind": "method",
+   "person": "Kodály Zoltán",
+   "from": "1966",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s30"
+   ],
+   "quote": "a népdal lesz a legmegfelelőbb tananyag, hogy rajta a gyermekeknek az egyes zenei elemeket bemutassuk és tudatosítsuk ezeket"
+  },
+  {
+   "what": "Kodály-koncepció: zenei írás-olvasás mindenkinek",
+   "kind": "method",
+   "person": "Kodály Zoltán",
+   "from": "1944",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s30"
+   ],
+   "quote": "Mindenkinek hozzáférhető a zene megismerésének útja: a zenei írás-olvasás."
+  },
+  {
+   "what": "Kodály-koncepció: a zenészképzés négy követelménye (hallás, értelem, szív, kéz), szolfézs, összhangzattan és formatan, kamarazene és karéneklés",
+   "kind": "method",
+   "person": "Kodály Zoltán",
+   "from": "1953",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s30"
+   ],
+   "quote": "1. kiművelt hallás, 2. kiművelt értelem, 3. kiművelt szív, 4. kiművelt kéz."
+  },
+  {
+   "what": "„Kodály-módszer a XXI. században”: stratégiai szövetség három fővárosi oktatási intézménnyel a Kodály-módszer gyakorlati megújítására és mintatagozat létrehozására",
+   "kind": "reform",
+   "person": null,
+   "from": "2014",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "s7"
+   ],
+   "quote": "„Kodály-módszer a XXI. században” néven három fővárosi oktatási intézménnyel, a Városmajori Gimnáziummal, a Kós Károly Ének-Zene Emeltszintű Általános Iskolával és a Városmajor utcai Óvodával lépett stratégiai szövetségre az intézmény"
+  },
+  {
+   "what": "A Rendkívüli Tehetségek Képzőjének felvételi követelménye: 10–15 éves kor, felvételi vizsga főtárgyból és hallásgyakorlatból",
+   "kind": "requirement",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s27"
+   ],
+   "quote": "A jelentkezőnek főtárgyból és hallásgyakorlatból kell felvételi vizsgát tennie."
+  },
+  {
+   "what": "RTK felvételi anyag zongorából: Bach polifonikus mű, teljes klasszikus szonáta, jelentős romantikus mű, XX. vagy XXI. századi mű, virtuóz etűd",
+   "kind": "requirement",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s27"
+   ],
+   "quote": "J. S. Bach egy polifonikus szerkezetű műve egy teljes klasszikus szonáta egy jelentős romantikus mű egy XX. vagy XXI. századi mű egy virtuóz etűd"
+  },
+  {
+   "what": "DLA doktori felvételi követelmény: legalább jó minősítésű egyetemi diploma, középfokú (B2) komplex nyelvvizsga, műsorterv és kutatási terv",
+   "kind": "requirement",
+   "person": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s33"
+   ],
+   "quote": "kutatási terv/disszertációvázlat (három-öt A/4-es oldal) + bibliográfia"
+  }
+ ],
+ "history": [
+  {
+   "year": 1869,
+   "to": null,
+   "what": "Csengery Antal képviselő a parlamentben felveti egy Színi és Zenei Főiskola alapításának tervét",
+   "kind": "other",
+   "src": [
+    "s3"
+   ],
+   "quote": "1869-ben Csengery Antal képviselő a parlamentben vetette föl egy Színi és Zenei Főiskola alapításának tervét"
+  },
+  {
+   "year": 1875,
+   "to": null,
+   "what": "Liszt Ferenc elnöki (március 21.) és Erkel Ferenc igazgatói (szeptember 2.) kinevezése; az Országos Magyar Királyi Zeneakadémia megnyitója november 14-én, a tanítás november 15-én indul",
+   "kind": "founding",
+   "src": [
+    "s3",
+    "s9"
+   ],
+   "quote": "A felvételi vizsgák elhúzódása miatt a megnyitóra végül is 1875. november 14-én került sor."
+  },
+  {
+   "year": 1875,
+   "to": 1879,
+   "what": "Első székhely: a Hal téri ház (Liszt pesti lakása mellett)",
+   "kind": "building",
+   "src": [
+    "s3",
+    "s9"
+   ],
+   "quote": "A Zeneakadémia 5 tanárral és 38 növendékkel kezdte meg működését november 15-én a Hal tér 4. számú ház 2. emeletén."
+  },
+  {
+   "year": 1879,
+   "to": 1907,
+   "what": "Az intézmény a Sugár (ma Andrássy) úti új épületbe, a mai „régi Zeneakadémiába” költözik",
+   "kind": "building",
+   "src": [
+    "s3",
+    "s9"
+   ],
+   "quote": "Négy évig működött az intézmény a Hal téri épületben (a házat az Erzsébet-híd építésekor lebontották), s 1879 őszén vehette birtokba a Sugár (ma Andrássy) úti új épületet."
+  },
+  {
+   "year": 1880,
+   "to": null,
+   "what": "A vallás- és közoktatásügyi miniszter ideiglenes igazgatótanácsot hív életre a bővítés és a végleges alapszabály előkészítésére",
+   "kind": "status",
+   "src": [
+    "s3"
+   ],
+   "quote": "1880-ban a vallás- és közoktatásügyi miniszter ideiglenes igazgatótanácsot hívott életre"
+  },
+  {
+   "year": 1884,
+   "to": null,
+   "what": "Megindul a hegedűoktatás (első tanár: Huber Károly)",
+   "kind": "reform",
+   "src": [
+    "s3",
+    "s9"
+   ],
+   "quote": "Az 1884/85-ös tanévben indult meg a hegedűoktatás. Az első tanár Huber Károly volt."
+  },
+  {
+   "year": 1886,
+   "to": null,
+   "what": "A gordonka tanszék felállítása (tanára David Popper); Hubay Jenő átveszi a hegedű tanszéket",
+   "kind": "reform",
+   "src": [
+    "s3",
+    "s9"
+   ],
+   "quote": "Ugyanennek a tanévnek a végén rendelte el a miniszter a gordonka tanszék felállítását."
+  },
+  {
+   "year": 1886,
+   "to": null,
+   "what": "Liszt Ferenc alapító elnök halála (július 31., Bayreuth)",
+   "kind": "leadership",
+   "src": [
+    "s3"
+   ],
+   "quote": "1886 augusztusának elsején Mihalovich Ödön távirata hozta Budapestre a hírt, hogy Liszt Ferenc július 31-én Bayreuthban elhunyt."
+  },
+  {
+   "year": 1887,
+   "to": 1893,
+   "what": "Összevonás az Országos Színészeti Iskolával: Országos Magyar Királyi Zene- és Színművészeti Akadémia; Erkel lemondása után Mihalovich Ödön az igazgató",
+   "kind": "merger",
+   "src": [
+    "s4",
+    "s9"
+   ],
+   "quote": "Erkel – magas korára való tekintettel – lemondott az igazgatói állásról, az egyesített Szinészeti Iskola és Zeneakadémia, új nevén „Országos Magyar Királyi Zene- és Színművészeti Akadémia” élére Mihalovich Ödönt"
+  },
+  {
+   "year": 1893,
+   "to": null,
+   "what": "A Színészeti Iskolával való összevonás megszűnik (hat tanév után)",
+   "kind": "status",
+   "src": [
+    "s9"
+   ],
+   "quote": "1887. július 1-én királyi leirat rendelkezett összevonásáról az Országos Színészeti Iskolával – aminek 1881 óta ugyancsak Mihalovich volt az igazgatója – hat tanéven át, 1893-ig."
+  },
+  {
+   "year": 1907,
+   "to": null,
+   "what": "Megnyílik az új, mai épület a Liszt Ferenc téren (május 12.); tervezői Korb Flóris és Giergl Kálmán",
+   "kind": "building",
+   "src": [
+    "s4",
+    "s9"
+   ],
+   "quote": "1907. május 12-én nyílt meg az új, a mai épület, s ekkor kapta a Gyár utca Zeneakadémia előtti, széles szakasza a Liszt Ferenc tér nevet."
+  },
+  {
+   "year": 1907,
+   "to": null,
+   "what": "Kodály Zoltán és Bartók Béla, a következő tanévtől Weiner Leó a Zeneakadémia tanára",
+   "kind": "other",
+   "src": [
+    "s4",
+    "s9"
+   ],
+   "quote": "Ekkor lett többek közt Kodály Zoltán és Bartók Béla, a következő tanévtől Weiner Leó a Zeneakadémia tanára."
+  },
+  {
+   "year": 1907,
+   "to": 1911,
+   "what": "Megalakul az Akadémiai Zenekar (az Orsz. m. kir. zeneakadémiai tanárok zenekari társasága), mintegy 80 taggal",
+   "kind": "other",
+   "src": [
+    "s4",
+    "s9"
+   ],
+   "quote": "Az Akadémiai Zenekar fennállásának négy éve alatt összesen 16 hangversenyt adott"
+  },
+  {
+   "year": 1912,
+   "to": null,
+   "what": "Megindul a művészképző tanfolyam",
+   "kind": "reform",
+   "src": [
+    "s4"
+   ],
+   "quote": "az 1912/13-as tanévben meg is született a művészképző tanfolyam"
+  },
+  {
+   "year": 1918,
+   "to": null,
+   "what": "Az oktatási miniszter feljogosítja az intézetet az Országos Magyar Zeneművészeti Főiskola cím viselésére",
+   "kind": "status",
+   "src": [
+    "s5",
+    "s9"
+   ],
+   "quote": "feljogosította az „Orsz. Magy. Zeneművészeti Főiskola” cím viselésére"
+  },
+  {
+   "year": 1919,
+   "to": null,
+   "what": "Mihalovich Ödön nyugdíjazása (február 16.); Dohnányi Ernő igazgató, Kodály Zoltán aligazgató",
+   "kind": "leadership",
+   "src": [
+    "s5",
+    "s9"
+   ],
+   "quote": "1919. február 16-án Mihalovich Ödönt nyugdíjba küldték, és Dohnányit nevezték ki igazgatónak, Kodályt pedig aligazgatónak."
+  },
+  {
+   "year": 1919,
+   "to": null,
+   "what": "A Tanácsköztársaság bukása utáni fegyelmi vizsgálatok; Kodály, Dohnányi, Kerpely és Waldbauer egyéves szabadságolása; Hubay Jenő igazgatói kinevezése (november 13.)",
+   "kind": "leadership",
+   "src": [
+    "s5"
+   ],
+   "quote": "A minisztérium úgy vélte megoldani a helyzetet, hogy Kodályt, Dohnányit, Kerpelyt és Waldbauert egy évre szabadságolta, a Svájcba menekült Hubayt pedig hazahívta és november 13-án kinevezte igazgatóvá."
+  },
+  {
+   "year": 1925,
+   "to": null,
+   "what": "Az 50. évfordulón az intézet felveszi Liszt Ferenc nevét; Liszt-múzeum alapítása az épületben",
+   "kind": "rename",
+   "src": [
+    "s5",
+    "s9"
+   ],
+   "quote": "Ebből az alkalomból az intézet Hubay kezdeményezésére Liszt Ferenc nevét vette fel, és ugyenekkor Liszt-múzeumot is alapítottak az épületben."
+  },
+  {
+   "year": 1933,
+   "to": null,
+   "what": "Az I. nemzetközi Liszt-verseny megrendezése",
+   "kind": "other",
+   "src": [
+    "s5"
+   ],
+   "quote": "Személyes érdemei közé számítják az 1933-as I. nemzetközi Liszt-verseny megrendezését is."
+  },
+  {
+   "year": 1934,
+   "to": null,
+   "what": "Hubay Jenő nyugdíjba vonul (örökös elnök), Dohnányi Ernő követi az igazgatói székben",
+   "kind": "leadership",
+   "src": [
+    "s5",
+    "s9"
+   ],
+   "quote": "1934-ben Hubay a Zeneakadémia örökös elnöke cím elnyerésével egy időben nyugdíjba vonult"
+  },
+  {
+   "year": 1943,
+   "to": null,
+   "what": "Dohnányi Ernő az 1942/43-as tanév végén lemond; utóda Zathureczky Ede",
+   "kind": "leadership",
+   "src": [
+    "s5",
+    "s9"
+   ],
+   "quote": "Az 1942/43-as tanév végén Dohnányi lemondott az intézmény vezetéséről, de a tanítást tovább folytatta."
+  },
+  {
+   "year": 1949,
+   "to": null,
+   "what": "A középiskolai énektanár- és karvezetőképző tanszak létrehozása; a marxizmus-leninizmus oktatásának bevezetése, az egyházzenei tanszak megszüntetése",
+   "kind": "reform",
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "ennek érdekében 1949-ben létrehozták a középiskolai énektanár- és karvezetőképző tanszakot"
+  },
+  {
+   "year": 1951,
+   "to": null,
+   "what": "A zenetudományi tanszak megalakulása (tanszékvezető 1951–1953: Bartha Dénes, 1953–1973: Szabolcsi Bence)",
+   "kind": "reform",
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "Végül is 1951-ben a Zeneművészeti Főiskolán megalakult a zenetudományi tanszak."
+  },
+  {
+   "year": 1952,
+   "to": null,
+   "what": "Oktatási reform: egységes ötéves főiskolai osztály a hármas tagolódás helyett",
+   "kind": "reform",
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "1952-ben az oktatási reform keretében megszüntették a régi rendszer hármas tagolódását"
+  },
+  {
+   "year": 1956,
+   "to": null,
+   "what": "Zathureczky Ede november 18-án Bécsbe utazik és nem tér haza; 1957 júniusában lemond",
+   "kind": "leadership",
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "1956. november 18-án egy meghívásra Bécsbe utazott és többé nem tért haza."
+  },
+  {
+   "year": 1957,
+   "to": null,
+   "what": "A főiskola vezetését háromtagú igazgatótanács veszi át Szabolcsi Bence elnökletével (szeptember 1.)",
+   "kind": "leadership",
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "1957. szeptember 1-én a főiskola vezetését három tagú igazgatótanács vette át Szabolcsi Bence elnökletével."
+  },
+  {
+   "year": 1958,
+   "to": null,
+   "what": "Szabó Ferenc zeneszerző főigazgatói kinevezése (szeptember 1.)",
+   "kind": "leadership",
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "1958. szeptember 1-jén Szabó Ferenc zeneszerzőt nevezték ki a főiskola főigazgatójává."
+  },
+  {
+   "year": 1966,
+   "to": null,
+   "what": "A Bartók Béla Zeneművészeti Szakközépiskolában működő tanárképzést a főiskolához csatolják",
+   "kind": "merger",
+   "src": [
+    "s9"
+   ],
+   "quote": "működő tanárképzést a főiskolához csatolták, majd 1973-tól teljes egészében az intézmény gyakorlóiskolája lett"
+  },
+  {
+   "year": 1967,
+   "to": null,
+   "what": "Kovács Dénes főigazgató; speciális Előkészítő Tagozat, félévi vizsgák, főiskolai Nagydíj",
+   "kind": "leadership",
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "1967-ben nyugdíjazták, utóda a főigazgatói székben Kovács Dénes hegedűművész lett."
+  },
+  {
+   "year": 1971,
+   "to": null,
+   "what": "Az 1971. évi 20. sz. törvényerejű rendelet értelmében a főiskola egyetemi jellegű felsőoktatási intézmény (a Liszt Ferenc Zeneművészeti Főiskola név megtartásával)",
+   "kind": "status",
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "Az Elnöki Tanács 1971. évi 20. számú törvényerejű rendelete értelmében a főiskola 1971. szeptember elejétől kezdve – a Liszt Ferenc Zeneművészeti Főiskola név megtartásával – egyetemi jellegű felsőoktatási intézményként folytatta működését."
+  },
+  {
+   "year": 1973,
+   "to": null,
+   "what": "A Bartók Béla Zeneművészeti Szakközépiskola a főiskola gyakorlóiskolája lesz",
+   "kind": "status",
+   "src": [
+    "s32",
+    "s9"
+   ],
+   "quote": "1973-tól pedig a Liszt Ferenc Zeneművészeti Főiskola gyakorlóiskolájaként működik"
+  },
+  {
+   "year": 1975,
+   "to": null,
+   "what": "Kecskeméten megnyílik a Kodály Zoltán Zenepedagógiai Intézet (szeptember)",
+   "kind": "founding",
+   "src": [
+    "s31",
+    "s9"
+   ],
+   "quote": "kecskeméti Kodály Intézet kétéves előkészületek után 1975 szeptemberében nyílt meg Kodály Zoltánné Péczely Sarolta kezdeményezésére"
+  },
+  {
+   "year": 1980,
+   "to": null,
+   "what": "Ujfalussy József rektor; a főiskola visszaszerzi a „régi Zeneakadémia” épületét (Andrássy út – Vörösmarty utca sarok)",
+   "kind": "building",
+   "src": [
+    "s9",
+    "s6"
+   ],
+   "quote": "Az Andrássy út sarkán álló régi épület 1980 óta áll ismét a Zeneakadémia kezelésében"
+  },
+  {
+   "year": 1986,
+   "to": null,
+   "what": "A régi Zeneakadémia és a Liszt Ferenc Emlékmúzeum és Kutatóközpont ünnepélyes megnyitása; az 1986. évi 13. tvr. egyetemmé nyilvánítja az intézményt (a hagyományos név megtartásával)",
+   "kind": "status",
+   "src": [
+    "s9",
+    "s6"
+   ],
+   "quote": "a Magyar Népköztársaság felsőoktatási intézményeiről szóló 1986. évi 13. számú tvr. pedig egyetemmé nyilvánította"
+  },
+  {
+   "year": 1988,
+   "to": null,
+   "what": "Soproni József rektori megbízása (1988/89-es tanévtől)",
+   "kind": "leadership",
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "Az 1988/89-es tanévtől kezdve Soproni József zeneszerző kapott rektori megbízást"
+  },
+  {
+   "year": 1990,
+   "to": null,
+   "what": "Újjáéled az Egyházzene Tanszék; a Jazz Tanszéket a Tanárképző Intézethez csatolják",
+   "kind": "reform",
+   "src": [
+    "s6",
+    "s9"
+   ],
+   "quote": "1990/91-ben pedig újjáéledt az Egyházzene Tanszék tíz szemeszteres képzési idővel"
+  },
+  {
+   "year": 1991,
+   "to": null,
+   "what": "Megnyílik a kétéves hangszerészképző iskola; hároméves zenei menedzserképzés indul",
+   "kind": "founding",
+   "src": [
+    "s6",
+    "s32",
+    "s9"
+   ],
+   "quote": "Ugyanennek a tanévnek az elején megnyílt a kétéves hangszerészképző iskola."
+  },
+  {
+   "year": 1994,
+   "to": null,
+   "what": "Lantos István rektorrá választása",
+   "kind": "leadership",
+   "src": [
+    "s7",
+    "s9"
+   ],
+   "quote": "1994-ben Lantos Istvánt választották meg a Zeneakadémia rektorának."
+  },
+  {
+   "year": 1995,
+   "to": null,
+   "what": "Megindul a doktori képzés (zenetudományi PhD); a Wikipédia szerint az intézmény ebben az évben gazdasági csőd közelébe került, kormányzati gyorssegély mentette meg",
+   "kind": "reform",
+   "src": [
+    "s7",
+    "s9"
+   ],
+   "quote": "1995-ben indult meg a hároméves doktori képzés: elsőként a zenetudományi doktori program (PhD)"
+  },
+  {
+   "year": 1997,
+   "to": null,
+   "what": "Falvai Sándor rektor (szeptembertől); megalakul a Liszt Ferenc Zeneakadémia Baráti Köre Egyesület (november 14.)",
+   "kind": "leadership",
+   "src": [
+    "s7",
+    "s9"
+   ],
+   "quote": "1997 szeptemberétől Falvai Sándor zongoraművész vette át az egyetem irányítását"
+  },
+  {
+   "year": 1998,
+   "to": 2000,
+   "what": "A felsőoktatási dezintegráció során leválnak a vidéki tanárképző karok (Miskolc, Debrecen, Győr, 2000-ben Pécs)",
+   "kind": "status",
+   "src": [
+    "s7",
+    "s9"
+   ],
+   "quote": "1998–2000 közt a felsőoktatásban lezajlott dezintegrációs folyamat eredményeképpen leváltak a Zeneakadémiáról a vidéki tanárképző karok"
+  },
+  {
+   "year": 2000,
+   "to": null,
+   "what": "Az intézmény felveszi a Liszt Ferenc Zeneművészeti Egyetem (LFZE) nevet; 125. évforduló",
+   "kind": "rename",
+   "src": [
+    "s7",
+    "s9"
+   ],
+   "quote": "Ettől az évtől kezdve nyerte el az intézmény a máig használatos Liszt Ferenc Zeneművészeti Egyetem (LFZE) elnevezést."
+  },
+  {
+   "year": 2003,
+   "to": null,
+   "what": "Életbe lép a kreditrendszer; kihirdetik a főépület rekonstrukciós tervpályázatának nyerteseit",
+   "kind": "reform",
+   "src": [
+    "s7"
+   ],
+   "quote": "Szintén 2003-ban lépett életbe a kreditrendszer"
+  },
+  {
+   "year": 2004,
+   "to": null,
+   "what": "Batta András rektor (2013-ig)",
+   "kind": "leadership",
+   "src": [
+    "s7",
+    "s9"
+   ],
+   "quote": "2004-től Batta András zenetörténész professzor vette át a Zeneakadémia vezetését"
+  },
+  {
+   "year": 2005,
+   "to": null,
+   "what": "A kecskeméti Kodály Zoltán Zenepedagógiai Intézet integrálása: 2005. január 1-jétől az egyetem oktatási egysége",
+   "kind": "merger",
+   "src": [
+    "s9",
+    "s7",
+    "s31"
+   ],
+   "quote": "2005. január 1. óta az egyetem önálló oktatási egysége a Kodály Zoltán Zenepedagógiai Intézet"
+  },
+  {
+   "year": 2007,
+   "to": null,
+   "what": "A kétlépcsős (bolognai) rendszer bevezetése; megindulnak a népzenei szakok; a kormány dönt a főépület felújításáról",
+   "kind": "reform",
+   "src": [
+    "s7",
+    "s9"
+   ],
+   "quote": "2007-től indultak el a népzenei szakok a Zeneakadémián"
+  },
+  {
+   "year": 2009,
+   "to": null,
+   "what": "A Népzene Tanszék önálló tanszék; épületbúcsúztató fesztivál (november), a Liszt Ferenc téri főépület bezárása a rekonstrukció előtt",
+   "kind": "building",
+   "src": [
+    "s7",
+    "s9"
+   ],
+   "quote": "2009 novemberében három napos rendezvénysorozatot hirdetett az Egyetem Da Capo 2011 – Épületbúcsúztató Fesztivál címmel"
+  },
+  {
+   "year": 2011,
+   "to": null,
+   "what": "A Wesselényi utca 52. alatti új oktatási épület (2011. október 1-től Ligeti György épület) megnyitása; a főépület rekonstrukciójának kezdete",
+   "kind": "building",
+   "src": [
+    "s7",
+    "s9"
+   ],
+   "quote": "A Zeneakadémia Liszt Ferenc téri főépületének rekonstrukciója az előzetesen tervezettnél hosszabbra nyúlt előkészületeket követően 2011-ben, az alapító Liszt Ferenc születésének bicentenáriumi évében kezdődött el"
+  },
+  {
+   "year": 2012,
+   "to": null,
+   "what": "Megalakul a Kulturális Igazgatóság (2012 ősz), majd a Kommunikációs, marketing és médiatartalom-fejlesztési Igazgatóság (2013 tavasz): az intézmény önálló koncertközpontként is működik",
+   "kind": "reform",
+   "src": [
+    "s7",
+    "s8"
+   ],
+   "quote": "2012 őszén Csonka András irányításával megalakult a Kulturális Igazgatóság"
+  },
+  {
+   "year": 2013,
+   "to": null,
+   "what": "A felújított Liszt Ferenc téri főépület újranyitása (október 22.); november 1-jétől Vigh Andrea rektor, az intézmény első női vezetője",
+   "kind": "building",
+   "src": [
+    "s7",
+    "s17",
+    "s9"
+   ],
+   "quote": "A szecessziós zenepalota az „új korszak nyitánya” szlogennel 2013. október 22-én, Liszt születésnapján nyitotta meg újra kapuit, november 1-jétől pedig – első női vezetőként – dr. Vigh Andrea vette át a rektori megbízást."
+  },
+  {
+   "year": 2014,
+   "to": null,
+   "what": "A Hangszerészképző Szakközépiskola beolvad a Bartók Béla gyakorlóiskolába (szeptember); „Kodály-módszer a XXI. században” program",
+   "kind": "merger",
+   "src": [
+    "s32",
+    "s7"
+   ],
+   "quote": "mely 2014 szeptemberében olvadt az intézménybe"
+  },
+  {
+   "year": 2015,
+   "to": null,
+   "what": "Europa Nostra-díj (a 2015-ös kiírás nagydíja) a főépület rekonstrukciójáért; az első kancellár, Kupper András öt hónap után távozik",
+   "kind": "other",
+   "src": [
+    "s7",
+    "s8",
+    "s19"
+   ],
+   "quote": "Az összesen 28 díjazott projekt közül a Zeneakadémia a június 11-i díjátadón Oslóban a 2015-ös kiírás nagydíját is elnyerte."
+  },
+  {
+   "year": 2016,
+   "to": null,
+   "what": "Európai Örökség díj",
+   "kind": "other",
+   "src": [
+    "s8",
+    "s9"
+   ],
+   "quote": "2015-ben Europa Nostra, illetve 2016-ban Európai Örökség díjjal tüntették ki"
+  },
+  {
+   "year": 2018,
+   "to": null,
+   "what": "Vigh Andrea második ötéves rektori megbízása (2018. november 1. – 2023. október 31.)",
+   "kind": "leadership",
+   "src": [
+    "s16"
+   ],
+   "quote": "Áder János köztársasági elnök megbízása alapján továbbra is Dr. Vigh Andrea látja el a Liszt Ferenc Zeneművészeti Egyetem rektori feladatait 2018. november 1. napjától."
+  },
+  {
+   "year": 2022,
+   "to": null,
+   "what": "A szenátus decemberi ülésén nyilatkozatban utasítja el a modellváltást (az alapítványi modellre való átállást); még abban a hónapban a miniszterelnök felmenti Szentgyörgyvölgyi László kancellárt",
+   "kind": "status",
+   "src": [
+    "s19",
+    "s21"
+   ],
+   "quote": "A szenátusi ülés 2022 decemberében volt, Szentgyörgyvölgyit még abban a hónapban, karácsony előtt két nappal mentette fel a miniszterelnök."
+  },
+  {
+   "year": 2023,
+   "to": null,
+   "what": "Kotán Attila Bertalan kancellári megbízása január 1-jétől",
+   "kind": "leadership",
+   "src": [
+    "s22",
+    "s9"
+   ],
+   "quote": "a kormányfő Kotán Attila Bertalant bízta meg a Liszt Ferenc Zeneművészeti Egyetem kancellári feladatainak ellátásával 2023. január 1-jétől 2027. december 31-ig"
+  },
+  {
+   "year": 2023,
+   "to": null,
+   "what": "A Kulturális és Innovációs Minisztérium július 3-i dátummal kiírja a rektori pályázatot (a szenátus szerint a feltételek leszűkítik a pályázók körét); öt pályázat érkezik, a pályázat eredménytelen; Vigh Andrea megbízása október 31-én lejár, a rektori feladatokat az oktatási rektorhelyettes látja el",
+   "kind": "leadership",
+   "src": [
+    "s18",
+    "s21",
+    "s20"
+   ],
+   "quote": "Annak ellenére, hogy Vigh Andrea megbízatása a Zeneakadémia élén 2023. október 31-én lejár, még mindig nem zárult le a Zeneakadémia rektori pályázata."
+  },
+  {
+   "year": 2024,
+   "to": null,
+   "what": "Kotán Attila kancellár távozik (április 1-jétől minisztériumi feladat); a gazdasági, pénzügyi vezetéshez kapcsolódó feladatokat Dóczi Gergely látja el",
+   "kind": "leadership",
+   "src": [
+    "s23",
+    "s9"
+   ],
+   "quote": "Kotán április 1-jén kezd a minisztériumban, ugyanettől a naptól Dóczi Gergely látja el a Zeneakadémia gazdasági, pénzügyi vezetéséhez kapcsolódó feladatokat."
+  },
+  {
+   "year": 2025,
+   "to": null,
+   "what": "QS szakterületi világrangsor 2025: előadó-művészeti kategóriában 24., a zenei kategóriában 12. hely",
+   "kind": "other",
+   "src": [
+    "s15"
+   ],
+   "quote": "előadó-művészeti kategóriában 24. helyezést ért el a Liszt Ferenc Zeneművészeti Egyetem, ezen belül a zenei kategóriában pedig 12. lett"
+  },
+  {
+   "year": 2025,
+   "to": null,
+   "what": "A szenátus április 15-én Farkas Gábort választja rektorjelöltté (további érvényes pályázók: Győriványi Ráth György, Kelemen Barnabás)",
+   "kind": "leadership",
+   "src": [
+    "s11",
+    "s14",
+    "s43"
+   ],
+   "quote": "A Liszt Ferenc Zeneművészeti Egyetem szenátusa többségi szavazással Dr. Farkas Gábor pályázatát támogatta április 15-i rektorjelölt-választó ülésén."
+  },
+  {
+   "year": 2025,
+   "to": null,
+   "what": "A köztársasági elnök május 15-től öt évre Farkas Gábort bízza meg a rektori teendők ellátásával; több mint másfél év után ismét van rektor",
+   "kind": "leadership",
+   "src": [
+    "s10",
+    "s12",
+    "s13"
+   ],
+   "quote": "A köztársasági elnök határozata értelmében május 15-től öt éven át Dr. Farkas Gábor Liszt-díjas világhírű zongoraművész, a Zeneakadémia Billentyűs és Akkordikus Hangszerek tanszékének vezetője látja el az egyetem rektori feladatait."
+  },
+  {
+   "year": 2025,
+   "to": null,
+   "what": "Gáspár Emese Rita kancellári megbízása (2025. szeptember 15. – 2030. szeptember 14.)",
+   "kind": "leadership",
+   "src": [
+    "s24",
+    "s1"
+   ],
+   "quote": "Gáspár Emese Rita kancellári megbízása 2025. szeptember 15-től 2030. szeptember 14-ig szól"
+  },
+  {
+   "year": 2025,
+   "to": null,
+   "what": "A Zeneakadémia 150., a Kodály Intézet 50. évfordulója",
+   "kind": "other",
+   "src": [
+    "s31"
+   ],
+   "quote": "együtt ünnepelhetjük a Kodály Intézet 50., valamint a Zeneakadémia 150. születésnapját"
+  },
+  {
+   "year": 2026,
+   "to": null,
+   "what": "A közzétételi lap szerint az egyetem felügyeleti szerve az Oktatási és Gyermekügyi Minisztérium (a 2025. áprilisi hivatalos hír még a „fenntartó Kulturális és Innovációs Minisztérium”-ot említi)",
+   "kind": "status",
+   "src": [
+    "s38",
+    "s11"
+   ],
+   "quote": "7. A Zeneakadémia felügyeleti szerve Oktatási és Gyermekügyi Minisztérium"
+  }
+ ],
+ "partners": [
+  {
+   "name": "Association Européenne des Conservatoires, Académies de Musique et Musikhochschulen (AEC)",
+   "kind": "network",
+   "from": null,
+   "asOf": "2026-12",
+   "src": [
+    "s35",
+    "s7"
+   ],
+   "quote": "Affiliation Active members",
+   "note": "Az egyetem a felújítás után otthont adott az AEC éves kongresszusának (s7)."
+  },
+  {
+   "name": "Erasmus+ program",
+   "kind": "exchange",
+   "from": null,
+   "asOf": "2026-12",
+   "src": [
+    "s34",
+    "s37"
+   ],
+   "quote": "A Zeneakadémia elkötelezett az Erasmus+ program mellett; célja, hogy az intézmény minél több hallgatója részt vehessen a programban."
+  },
+  {
+   "name": "Erasmus+ KA171 partneregyetemek (Bosznia-Hercegovina, Izrael, Argentína, Chile, Uruguay, Japán, Dél-Korea, Amerikai Egyesült Államok)",
+   "kind": "exchange",
+   "from": null,
+   "asOf": "2026-12",
+   "src": [
+    "s34"
+   ],
+   "quote": "Az LFZE KA171 partneregyetemeinek országai: Bosznia-Hercegovina, Izrael, Argentína, Chile, Uruguay, Japán, Dél-Korea, Amerikai Egyesült Államok"
+  },
+  {
+   "name": "CEEPUS",
+   "kind": "exchange",
+   "from": null,
+   "asOf": "2026-12",
+   "src": [
+    "s34"
+   ],
+   "quote": "Erasmus ösztöndíj CEEPUS A Tempus Közalapítvány ösztöndíjai",
+   "note": "A hallgatói ösztöndíjak menüjében szereplő csereprogram; részletek nélkül."
+  },
+  {
+   "name": "ECMA – European Chamber Music Academy (ECMA PRO, 2020–2024, Creative Europe együttműködési projekt)",
+   "kind": "network",
+   "from": "2020",
+   "asOf": "2024",
+   "src": [
+    "s36"
+   ],
+   "quote": "Fondazione Scuola di Musica di Fiesole Franz Liszt Academy of Music Conservatoire National Supérieur de Musique et de Danse de Paris (CNSMDP)",
+   "note": "Az AEC projektlapja a partnerintézmények között sorolja fel."
+  },
+  {
+   "name": "Jeruzsálemi Zeneakadémia",
+   "kind": "bilateral",
+   "from": null,
+   "asOf": "2025-03",
+   "src": [
+    "s37"
+   ],
+   "quote": "A Jeruzsálemi Zeneakadémiához és a Római Conservatorio di Santa Ceciliához fűződő, régi partneri kapcsolatunk egyaránt kiemelt prioritást képvisel."
+  },
+  {
+   "name": "Conservatorio di Santa Cecilia (Róma)",
+   "kind": "bilateral",
+   "from": null,
+   "asOf": "2025-03",
+   "src": [
+    "s37"
+   ],
+   "quote": "A Jeruzsálemi Zeneakadémiához és a Római Conservatorio di Santa Ceciliához fűződő, régi partneri kapcsolatunk egyaránt kiemelt prioritást képvisel."
+  },
+  {
+   "name": "The Juilliard School (New York)",
+   "kind": "bilateral",
+   "from": null,
+   "asOf": "2025-03",
+   "src": [
+    "s37"
+   ],
+   "quote": "a Juilliard Schoollal és a Peabody Institute-tal már meglévő partnerségi megállapodásunk"
+  },
+  {
+   "name": "Peabody Institute (Baltimore)",
+   "kind": "bilateral",
+   "from": null,
+   "asOf": "2025-03",
+   "src": [
+    "s37"
+   ],
+   "quote": "a Juilliard Schoollal és a Peabody Institute-tal már meglévő partnerségi megállapodásunk"
+  },
+  {
+   "name": "New York University (NYU) – a Kodály Intézet részképzési megállapodása",
+   "kind": "bilateral",
+   "from": "2024",
+   "asOf": "2025-03",
+   "src": [
+    "s37"
+   ],
+   "quote": "a New York-i NYU-val, valamint az ohioi Capital University-vel 2024-ben újrakötött, részképzésre szóló megállapodás"
+  },
+  {
+   "name": "Capital University (Ohio) – a Kodály Intézet részképzési megállapodása",
+   "kind": "bilateral",
+   "from": "2024",
+   "asOf": "2025-03",
+   "src": [
+    "s37"
+   ],
+   "quote": "a New York-i NYU-val, valamint az ohioi Capital University-vel 2024-ben újrakötött, részképzésre szóló megállapodás"
+  },
+  {
+   "name": "China Media Group",
+   "kind": "other",
+   "from": null,
+   "asOf": "2025-03",
+   "src": [
+    "s37"
+   ],
+   "quote": "sikeresen aláírtunk egy partneri együttműködési szerződést. A China Media Group egy olyan konglomerátum",
+   "note": "A 2025. márciusi rektori pályázat szerint a megállapodást „a tavalyi évben” írták alá."
+  },
+  {
+   "name": "Liszt Intézetek (magyar kulturális intézetek külföldön)",
+   "kind": "other",
+   "from": null,
+   "asOf": "2025-03",
+   "src": [
+    "s37"
+   ],
+   "quote": "A világban működő 26 magyar kulturális intézettel – Liszt Intézetekkel – az évek során kialakult partnerségi viszonyt"
+  },
+  {
+   "name": "MTA-LFZE Aktív Zenetanulás Kutatócsoport",
+   "kind": "other",
+   "from": null,
+   "asOf": "2026-12",
+   "src": [
+    "s29"
+   ],
+   "quote": "MTA-LFZE Aktív Zenetanulás Kutatócsoport",
+   "note": "A Kodály Intézet lapján szereplő kutatócsoport (az MTA-val közös)."
+  }
+ ],
+ "gaps": [
+  "A hatályos Szervezeti és Működési Rend (2026. március 1.), az alapító okirat (2023. augusztus 1-től) és az organogram PDF-jei az apps.lfze.hu/netfolder/PublicNet alatt vannak, de az apps.lfze.hu a hálózati proxyn át nem volt letölthető (háromszori próbálkozásra is kapcsolat-megszakadás); a docs.lfze.hu nem engedélyezett gazdagép. A szervezeti felépítés ezért a hivatalos honlap lapjairól (szervezeti egységek, tanszékek, testületek) származik, nem a szabályzat szövegéből.",
+  "Hivatalos, évhez kötött statisztika (hallgatói létszám szakonként, oktatói és dolgozói létszám, külföldi hallgatók száma, jelentkezők és felvettek, költségvetés, önköltség összege) nem volt elérhető: a közérdekű statisztikai dokumentumok az apps.lfze.hu-n vannak, a felvi.hu és az Oktatási Hivatal nyilvántartása nem engedélyezett gazdagép, a whed.net 403-at adott, az AEC-adatlap „Number of Staff and Students” szakasza nem közöl számokat. A mai hallgatói létszámra csak kerekített közlések vannak (kb. 900 fő, 2024–2025).",
+  "A jelenlegi rektorhelyettesek (Réti Balázs, Kutnyánszky Csaba, Seleljo Erzsébet) megbízásának kezdőnapját nem találtam; csak a 2026. decemberi állapot igazolt.",
+  "Kutnyánszky Csaba rektori feladatokat ellátó megbízásának pontos kezdő- és zárónapját, valamint jogi formáját hivatalos dokumentumból nem tudtam igazolni (csak: 2023. október 31. után, 2025. május 15. előtt).",
+  "A kancellári tisztség 2024. április 1. és 2025. szeptember 15. közötti betöltéséről csak sajtóközlés van (Dóczi Gergely a gazdasági, pénzügyi vezetéshez kapcsolódó feladatokat látta el); Szentgyörgyvölgyi László kancellári megbízásának kezdete sem szerepel a letöltött forrásokban.",
+  "A koncert.zeneakademia.hu és az uni.lisztacademy.hu (angol nyelvű egyetemi lapok, „facts and figures”) nem engedélyezett gazdagép, ezért angol nyelvű hivatalos adat nincs a fájlban.",
+  "A jelenlegi teljes oktatói névsort és a tanszékvezetőket nem gyűjtöttem (másik kutató külön fájlban dolgozza fel). A „teachers” szakasz kizárólag a magyar Wikipédia „Jeles tanárok” listájának lezárt időszakú (történeti) tételeit tartalmazza; a „napjainkig” tanító személyeket és a szakterület nélküli tételeket kihagytam. A fieldEn a forrásban elsőként említett tárgy angol megfelelője.",
+  "A kredithálók (ajánlott tantervek) xls/xlsx táblázatok, amelyeket a letöltő eszköz (csak html és pdf) nem alakít szöveggé; ezért az alapképzés összkreditje és a szakonkénti kreditértékek hiányoznak. Csak a 120 kredites művész mesterképzés, a 60 kredites tanári képzés és a Kodály Intézet 120/150/60 kredites képzései igazoltak.",
+  "Az önköltség (tandíj) mai összegei hiányoznak: az egyetem önköltség-lapja a felvi.hu-ra és a tanulmányi tájékoztatóra utal, a 2026/2027-es térítési díjak melléklete pedig csak különeljárási, hangszerbérleti, könyvtári és kollégiumi díjakat tartalmaz.",
+  "Kovács Dénes (1967–1980) tisztségének megnevezése 1971 után (főigazgató vagy rektor) és Szentgyörgyvölgyi, Kupper kancellárok pontos dátumai nem szerepelnek a letöltött forrásokban.",
+  "A nemzetközi partnerintézmények teljes listája (Erasmus-partnerek intézményenként, kettős diplomák) nem volt elérhető; a megnevezett kétoldalú partnerek a 2025. márciusi rektori pályázatból származnak."
+ ],
+ "conflicts": [
+  {
+   "what": "Mikortól szerepel az „Egyetem” szó az intézmény nevében",
+   "a": "2000-től Liszt Ferenc Zeneművészeti Egyetem (forrás: s7, hivatalos történet; a Wikipédia szövege is: „Az Egyetem szót 2000 januárjában vette fel a nevébe”, s9)",
+   "b": "A Wikipédia névlistája: „Liszt Ferenc Zeneművészeti Főiskola egyetemi ranggal (2000–2007)”, „Liszt Ferenc Zeneművészeti Egyetem (2007–)” (forrás: s9)",
+   "resolution": "A hivatalos történetet követtem (2000); a Wikipédia saját szövege is ezt erősíti meg, a névlista 2007-es dátuma valószínűleg a főiskolai és egyetemi tagozat összevonására utal."
+  },
+  {
+   "what": "Batta András rektorságának kezdete",
+   "a": "2004-től (forrás: s7 hivatalos történet; s2 hivatalos névsor: 2004–2013; s9)",
+   "b": "„az előző két ciklusban, 2003-tól vezető dr. Batta András” (forrás: s17, 2013. október 31-i hivatalos hír)",
+   "resolution": "A 2004-es évet követtem, mert a hivatalos névsor, a hivatalos történet és a Wikipédia egybehangzóan ezt közli."
+  },
+  {
+   "what": "Hubay Jenő (1919–1934) és Dohnányi Ernő (1934–1943) tisztségének megnevezése",
+   "a": "igazgató („kinevezte igazgatóvá”, „követte az igazgatói székben”; forrás: s5)",
+   "b": "főigazgató („Hubay Jenő töltötte be a főigazgatói pozíciót”, „Dohnányi Ernő újra a Zeneakadémia főigazgatója lett”; forrás: s9)",
+   "resolution": "A hivatalos történet szóhasználatát (igazgató) vettem fel; a főigazgató megnevezés a Wikipédiából származik."
+  },
+  {
+   "what": "Dohnányi Ernő vezetői megbízásának vége",
+   "a": "az 1942/43-as tanév végén mondott le az intézmény vezetéséről (forrás: s5); a hivatalos névsor: 1934–1943 (s2)",
+   "b": "1941-ben lemondott minden vezető tisztségéről, főigazgatóként 1943. június 30-án nyugdíjazták (forrás: s9)",
+   "resolution": "1943-at vettem fel záró évként, ebben a két forrás megegyezik; a lemondás 1941-es dátuma csak a Wikipédián szerepel."
+  },
+  {
+   "what": "A DLA doktori képzés indulása",
+   "a": "az előadói DLA programok 1998 őszén indultak (forrás: s7)",
+   "b": "Falvai Sándor igazgatásának első évében (1997/98) indult el a DLA-doktorképzés (forrás: s9)",
+   "resolution": "A hivatalos történet 1998 őszi dátumát követtem."
+  },
+  {
+   "what": "Hans Koessler második tanári időszaka",
+   "a": "1920 és 1925 között (forrás: s3)",
+   "b": "1920–1924 (forrás: s9, „Jeles tanárok” lista)",
+   "resolution": "A teachers szakaszban a Wikipédia-lista adata szerepel (az a lista a forrás); a hivatalos történet 1925-öt ír."
+  },
+  {
+   "what": "A miniszteri biztos kinevezésének éve Zathureczky távozása körül",
+   "a": "„A kormányzat május közepén miniszteri biztost nevezett ki” – a szövegösszefüggés szerint 1957 májusában, Zathureczky 1956. novemberi távozása után (forrás: s6)",
+   "b": "„1956. május közepén a kormányzat miniszteri biztost nevezett ki a főiskola élére” (forrás: s9)",
+   "resolution": "Nem vettem fel külön adatként; a hivatalos szöveg sorrendje 1957-re utal, a Wikipédia 1956-ot ír."
+  },
+  {
+   "what": "Az első székhely házszáma a Hal téren",
+   "a": "Hal tér 4. számú ház 2. emelete (forrás: s3)",
+   "b": "az 5. szám alatti Friedrich-ház, Liszt 4. szám alatti lakása mellett (forrás: s9)",
+   "resolution": "A hivatalos történet szövegét idéztem; a házszám bizonytalan."
+  },
+  {
+   "what": "A rektor személye a nyilvános adatbázisokban",
+   "a": "Dr. Farkas Gábor 2025. május 15-től (forrás: s10, s1)",
+   "b": "A magyar Wikipédia infoboxa („Rektor | Vigh Andrea (2013. november 1. – )”, s9) és a Wikidata („rector Andrea Vigh, start time 1 November 2013”, záró dátum nélkül, s42) még Vigh Andreát mutatja",
+   "resolution": "A hivatalos honlapot követtem; a Wikipédia infoboxa és a Wikidata elavult (a Wikipédia vezetőlistája már helyes)."
+  },
+  {
+   "what": "Hányadik szavazásra választott rektorjelöltet a szenátus 2025 áprilisában",
+   "a": "„A választás negyedjére zárult sikerrel” (forrás: s14)",
+   "b": "„Ötszöri szavazás után” (forrás: s43)",
+   "resolution": "Nem vettem fel számot; a hivatalos hír (s11) csak a többségi szavazás tényét közli."
+  },
+  {
+   "what": "A Billentyűs és Akkordikus Hangszerek Tanszékének vezetője",
+   "a": "a tanszéki lap még „Tanszékvezető: Dr. Farkas Gábor egyetemi tanár” megnevezést mutat (forrás: s25)",
+   "b": "Dr. Farkas Gábor 2025. május 15-től rektor (forrás: s10, s1)",
+   "resolution": "A tanszékvezetőket nem vettem fel (másik kutató feladata); a tanszéki lap ezen adata valószínűleg nem frissült."
+  }
+ ]
+}

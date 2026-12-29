@@ -7,7 +7,7 @@
  * szabály, nem jellemrajz), és a szavazata a szimuláció eseménye, nem dokumentált tény.
  */
 import { clamp, num as huNum } from '../engine/index.ts';
-import { AREA_HU, AREAS, DEPTS, FACS, MAJOR_HU, NPD, PD, PDIM, PDIMS, SK, TR, plabel, type Major } from './dims.ts';
+import { AREA_HU, AREAS, DEPTS, FACS, MAJOR_HU, NPD, PD, PDIM, PDIMS, SK, TR, capFirst, headForm, headOf, plabel, type Major } from './dims.ts';
 import { acc, addStat, ageOf, chron, deptOf, dropPerson, fit, headcount, influence, inst, leaveInst, liveDepts, liveInsts, note, posOf, relOf, rngOf, shiftRel, studentsOf, teachersOf, uid, yearOf } from './core.ts';
 import { available, mpos } from './methods.ts';
 import { methodMix, polPos, teacherMean, updateProfile, voterPos } from './profile.ts';
@@ -239,14 +239,15 @@ export function aiProposals(m: MWorld, i: Inst): void {
 export function aiStructure(m: MWorld, i: Inst): void {
   const r = rngOf(m, 'gov:' + i.id), y = yearOf(m), L = liveDepts(i), rec = m.people[i.rector ?? '']; if (!rec || rec.you && m.player && !m.player.auto) return;
   // új tanszék: a korszakban már jellemző terület, amely felé az intézmény profilja nyitott
-  const miss = DEPTS.filter((d) => (d.from ?? 0) <= y && d.majors.length && !L.some((x) => x.id === d.id) && headcount(i) * d.share >= 9);
+  // a dokumentált szerkezetű intézménynél az a terület sem hiányzik, amelyet dokumentált egység visz (más néven vagy több egységre bontva)
+  const miss = DEPTS.filter((d) => (d.from ?? 0) <= y && d.majors.length && !L.some((x) => x.id === d.id || (x.doc && x.id.replace(/\d+$/, '') === d.id)) && !d.majors.every((mj) => L.some((x) => x.doc && x.majors.includes(mj))) && headcount(i) * d.share >= 9);
   for (const d of miss) { const l = d.lean as Record<string, number>, pull = Object.entries(l).reduce((a, [k, v]) => a + v * (i.pos[PD[k as keyof typeof PD]] - 0.42), 0); if (r.bool(clamp(0.05 + 0.5 * pull + 0.1 * (i.pos[PD.reform] - 0.4), 0.01, 0.3))) { propose(m, i, 'dept.new', { name: d.name, majors: d.majors, def: d.id }, rec); return; } }
   // nagy tanszék kettéválása: ha egy szak sok oktatót és hallgatót gyűjtött
   if (r.bool(0.05)) { const big = L.filter((d) => d.majors.length >= 3 && teachersOf(m, i).filter((t) => t.dept === d.id).length >= 14)[0]; if (big) { const cnt = (mj: Major): number => teachersOf(m, i).filter((t) => t.dept === big.id && t.major === mj).length, mj = [...big.majors].sort((a, b) => cnt(b) - cnt(a))[0]; if (cnt(mj) >= 6) { propose(m, i, 'dept.new', { name: `${MAJOR_HU[mj][0].toUpperCase()}${MAJOR_HU[mj].slice(1)} Tanszék`, majors: [mj] }, m.people[big.head ?? ''] ?? rec); return; } } }
   // összevonás: két oktatónál kevesebb maradt
   for (const d of L) { if (d.id === 'chm') continue; const n = teachersOf(m, i).filter((t) => t.dept === d.id).length; if (n < 2 && d.share < 0.035 && L.length > 3 && r.bool(0.4)) { const host = L.find((x) => x.fac === d.fac && x.id !== d.id && x.id !== 'chm') ?? L.find((x) => x.id !== d.id && x.id !== 'chm'); if (host) { propose(m, i, 'dept.merge', { a: host.id, b: d.id }, rec); return; } } }
   // megszorítás idején: a legkisebb tanszék megszüntetése kerülhet napirendre
-  if (i.fin.austerity && y - i.fin.austerity >= 2 && r.bool(0.25) && L.length > 5) { const small = [...L].filter((d) => d.id !== 'key' && d.id !== 'str').sort((a, b) => a.share - b.share)[0]; if (small && small.share < 0.05) propose(m, i, 'dept.close', { id: small.id }, rec); }
+  if (i.fin.austerity && y - i.fin.austerity >= 2 && r.bool(0.25) && L.length > 5) { const small = [...L].filter((d) => d.id !== 'key' && d.id !== 'str' && !(d.doc && (d.majors.includes('piano') || d.majors.includes('violin')))).sort((a, b) => a.share - b.share)[0]; if (small && small.share < 0.05) propose(m, i, 'dept.close', { id: small.id }, rec); }
 }
 
 // ---------------------------------------------------------------- tanszéki szerkezet
@@ -322,13 +323,13 @@ export function rectorElection(m: MWorld, i: Inst): void {
   if (same) { i.rectorTerms++; note(m, w, `Újraválasztották rektornak (${i.short}).`); }
   else {
     if (inc?.t) { delete inc.t.office; delete inc.t.of; note(m, inc, `Lejárt a rektori megbízatása (${i.short}).`); }
-    setOffice(i, w, 'rector'); i.rector = w.id; i.rectorSince = m.day; i.rectorTerms = 1; w.t!.rank = 3; w.fame = clamp(w.fame + 0.04, 0, 1); note(m, w, `Rektorrá választották (${i.short}).`); addStat(m, 'rectorChanges'); acc(i, 'rectorChange');
+    setOffice(i, w, 'rector'); i.rector = w.id; i.rectorSince = m.day; i.rectorTerms = 1; w.t!.rank = 3; w.fame = clamp(w.fame + 0.04, 0, 1); note(m, w, `${capFirst(headForm(i, 'va'))} választották (${i.short}).`); addStat(m, 'rectorChanges'); acc(i, 'rectorChange');
     appointVices(m, i, true);
   }
   for (const c of C) if (c.id !== w.id && !c.q) c.sat = clamp(c.sat - 0.05, 0.03, 0.97);
   if (over) { for (const t of teachersOf(m, i)) if (!t.q) t.sat = clamp(t.sat - 0.05, 0.03, 0.97); i.tsat = Math.max(0.05, i.tsat - 0.05); }
-  chron(m, 'elect', `Rektorválasztás – ${i.name}: ${same ? `a szenátus újraválasztotta ${w.name} rektort` : `az új rektor ${w.name}`} (program: ${plabel(voterPos(m, w))}). Szavazatok: ${tally}.${over ? ' A fenntartó felülbírálta a szenátus döntését.' : ''}`, { inst: i.id, who: [w.id], w: focus ? 0.9 : 0.62 });
-  if (pl) { pl.apps = pl.apps.filter((a) => !(a.kind === 'rector' && a.inst === i.id)); const me = m.people[pl.id]; if (me && C.includes(me)) pl.log.push({ day: m.day, text: w.id === me.id ? `Megválasztottak ${i.short} rektorának.` : `A rektorválasztáson ${w.name} nyert (${tally}).` }); }
+  chron(m, 'elect', `${capFirst(headOf(i))}választás – ${i.name}: ${same ? `a szenátus újraválasztotta ${w.name} ${headForm(i, 'acc')}` : `az új ${headOf(i)} ${w.name}`} (program: ${plabel(voterPos(m, w))}). Szavazatok: ${tally}.${over ? ' A fenntartó felülbírálta a szenátus döntését.' : ''}`, { inst: i.id, who: [w.id], w: focus ? 0.9 : 0.62 });
+  if (pl) { pl.apps = pl.apps.filter((a) => !(a.kind === 'rector' && a.inst === i.id)); const me = m.people[pl.id]; if (me && C.includes(me)) pl.log.push({ day: m.day, text: w.id === me.id ? `Megválasztottak ${i.short} ${headForm(i, 'nak')}.` : `A${/^[aáeéiíoóöőuúüű]/.test(headOf(i)) ? 'z' : ''} ${headOf(i)}választáson ${w.name} nyert (${tally}).` }); }
 }
 /** A rektor megnevezi a helyetteseit: a hozzá közel álló, rátermett oktatók közül (a játékos rektor maga dönt, lásd player.ts). */
 export function appointVices(m: MWorld, i: Inst, fresh: boolean): void {

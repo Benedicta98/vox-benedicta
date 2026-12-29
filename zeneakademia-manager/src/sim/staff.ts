@@ -7,7 +7,7 @@
  * álláspontjuk nincs, személyes viszonyuk egymással nincs, és a program nem rendel hozzájuk halálesetet.
  */
 import { clamp, dexp } from '../engine/index.ts';
-import { MAJOR_HU, NPD, PD, RANKS, SK, TR, c01, pdist, plabel } from './dims.ts';
+import { MAJOR_HU, NPD, PD, RANKS, SK, TR, c01, headForm, headOf, pdist, plabel } from './dims.ts';
 import { acc, ageOf, chron, deptOf, dropPerson, fit, headcount, influence, inst, leaveInst, liveDepts, liveInsts, note, posOf, prefOf, pruneRel, relOf, rngOf, shiftRel, staffcount, teachersOf, uid, yearOf } from './core.ts';
 import { available, mpos } from './methods.ts';
 import { relation, richOf } from './context.ts';
@@ -35,7 +35,7 @@ export function toTeacher(m: MWorld, p: P, i: Inst, d: Dept): void {
 }
 const retire = (m: MWorld, i: Inst, t: P, why: string): void => {
   const was = t.t!.office; note(m, t, `${why} (${i.short}).`);
-  if (was === 'rector') chron(m, 'lead', `${t.name} ${why.replace(/^./, (c) => c.toLowerCase())}; ${i.short} rektori tisztsége megüresedett.`, { inst: i.id, who: [t.id], w: 0.7 });
+  if (was === 'rector') chron(m, 'lead', `${t.name} ${why.replace(/^./, (c) => c.toLowerCase())}; ${i.short} ${headForm(i, 'adj')} tisztsége megüresedett.`, { inst: i.id, who: [t.id], w: 0.7 });
   dropPerson(m, t, why);
 };
 /** Az év végi személyi mozgások egy intézményben; visszaadja a megüresedett helyek számát tanszékenként. */
@@ -48,7 +48,7 @@ function movements(m: MWorld, i: Inst): void {
     if (tt.rank === 4) { if (a >= 76 || r.bool(0.18)) retire(m, i, t, 'Végleg visszavonult a tanítástól'); continue; }
     if (t.you) { if (a >= 72) note(m, t, 'A nyugdíjkorhatár elérése után is hivatalban maradt (a játékos karaktere).'); }
     else if (a >= 70 || (a >= 65 && !tt.office && r.bool(0.22)) || (a >= 62 && t.sat < 0.35 && r.bool(0.3))) {
-      if (tt.rank === 3 && (t.fame > 0.3 || r.bool(0.4)) && a < 75) { const was = tt.office; if (was === 'rector') chron(m, 'lead', `${t.name} a korhatár elérésével távozik a rektori tisztségből.`, { inst: i.id, who: [t.id], w: 0.7 }); leaveOffices(m, i, t); tt.rank = 4; tt.rankSince = m.day; note(m, t, `Professor emeritus (${i.short}).`); }
+      if (tt.rank === 3 && (t.fame > 0.3 || r.bool(0.4)) && a < 75) { const was = tt.office; if (was === 'rector') chron(m, 'lead', `${t.name} a korhatár elérésével távozik a${/^[aáeéiíoóöőuúüű]/.test(headOf(i)) ? 'z' : ''} ${headForm(i, 'adj')} tisztségből.`, { inst: i.id, who: [t.id], w: 0.7 }); leaveOffices(m, i, t); tt.rank = 4; tt.rankSince = m.day; note(m, t, `Professor emeritus (${i.short}).`); }
       else retire(m, i, t, 'Nyugdíjba vonult');
       acc(i, 'retired'); continue;
     }

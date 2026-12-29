@@ -18,7 +18,7 @@ test('az IRZ bevezetése és a tanterv átalakítása öt év alatt mérhetően 
   assert.ok(dc > 0.02, `kreativitás: +${dc.toFixed(3)}`); assert.ok(dt < dc, `a technika nem nő ugyanennyit (cserearány): ${dt.toFixed(3)}`);
 });
 test('felkészületlen tanár kezében az igényes módszer rosszabbul teljesít', () => {
-  const m = newWorld({ seed: 'need', year: 2026 }), i = m.insts.lfze, x = m.methods.irz, T = i.teachers.map((id) => m.people[id]).filter((t) => !t.q);
+  const m = newWorld({ seed: 'need', year: 2026 }), x = m.methods.irz, T = Object.values(m.people).filter((t) => t.t && !t.q && t.inst), i = m.insts[T[0].inst!];
   const good = { ...T[0], sk: T[0].sk.map((v, k) => (k === SK.ped ? 0.9 : v)), t: { ...T[0].t!, mexp: 48 } }, weak = { ...T[0], sk: T[0].sk.map((v, k) => (k === SK.ped ? 0.3 : v)), t: { ...T[0].t!, mexp: 48 } };
   const fg = effectiveFx(x, good, i, i.pol.cur), fw = effectiveFx(x, weak, i, i.pol.cur);
   assert.ok(fg[SK.creat] > fw[SK.creat] && fg[SK.theory] > fw[SK.theory]);

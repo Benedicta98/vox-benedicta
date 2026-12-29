@@ -29,8 +29,8 @@ test('minden képernyő felépül hallgatóként és rektorként', () => { tour(
 test('a kezdőképernyő felépül, és valós személy lapján külön szerepel a dokumentált és a szimulált rész', () => {
   const a = new App(null, () => {}); assert.ok(text(shell(a)).join(' ').includes('Zeneakadémia Manager'));
   a.m = newWorld({ seed: 'ui', year: 2026 }); const rec = a.m.insts.lfze.teachers.map((id) => a.m!.people[id]).find((p) => p.q)!; assert.ok(rec.q); a.sheets = [{ k: 'person', id: rec.id }]; const t = text(shell(a)).join(' ');
-  for (const need of ['Dokumentált pálya', 'A szimulációban', 'Játékértékek (modell)', 'Wikidata', 'dokumentált valós személy']) assert.ok(t.includes(need), need);
+  for (const need of ['Dokumentált pálya', 'A szimulációban', 'Játékértékek (modell)', 'forrás', 'dokumentált valós személy']) assert.ok(t.includes(need), need);
   assert.ok(!t.includes('Szakmai ambíció'), 'valós személy lapján nincs jellemvonás');
-  const gen = a.m.insts.lfze.teachers.map((id) => a.m!.people[id]).find((p) => !p.q)!; a.sheets = [{ k: 'person', id: gen.id }]; const g = text(shell(a)).join(' ');
+  const gen = Object.values(a.m.people).find((p) => !p.q && p.kind === 'teacher')!; a.sheets = [{ k: 'person', id: gen.id }]; const g = text(shell(a)).join(' ');
   assert.ok(g.includes('generált szereplő') && g.includes('Szakmai ambíció') && !g.includes('Dokumentált pálya'));
 });

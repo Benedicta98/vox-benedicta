@@ -1,0 +1,6358 @@
+{
+ "inst": "geidai",
+ "researched": "2026-12-29",
+ "sources": [
+  {
+   "id": "former",
+   "url": "https://www.geidai.ac.jp/outline/introduction/former",
+   "title": "歴代校長及び学長 | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": "2022-04-01",
+   "archiveOf": null
+  },
+  {
+   "id": "officials",
+   "url": "https://www.geidai.ac.jp/outline/organization/officials",
+   "title": "役員等・顧問・学長相談役・参与 | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": "2026-12-01",
+   "archiveOf": null
+  },
+  {
+   "id": "heads",
+   "url": "https://www.geidai.ac.jp/outline/organization/division_head",
+   "title": "部局長・管理職員 | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": "2026-04-01",
+   "archiveOf": null
+  },
+  {
+   "id": "hist",
+   "url": "https://www.geidai.ac.jp/outline/introduction/history",
+   "title": "沿革・歴史 | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "profile",
+   "url": "https://www.geidai.ac.jp/outline/profile",
+   "title": "大学の概要 | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "g26",
+   "url": "https://www.geidai.ac.jp/wp-content/uploads/2017/09/gaiyou2026_nyukou20260820rev.pdf",
+   "title": "東京藝術大学 大学概要 2026",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official-doc",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": "2026-08",
+   "archiveOf": null
+  },
+  {
+   "id": "g25",
+   "url": "https://www.geidai.ac.jp/wp-content/uploads/2017/09/gaiyou2025_20260820rev.pdf",
+   "title": "東京藝術大学 大学概要 2025",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official-doc",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": "2025-08",
+   "archiveOf": null
+  },
+  {
+   "id": "g18",
+   "url": "https://www.geidai.ac.jp/wp-content/uploads/jkikaku/TOKYOGEIDAIoutline2018.pdf",
+   "title": "東京藝術大学 大学概要 2018",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official-doc",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": "2018-07",
+   "archiveOf": null
+  },
+  {
+   "id": "staff",
+   "url": "https://www.geidai.ac.jp/outline/staff",
+   "title": "教員一覧 | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": "2026-10-01",
+   "archiveOf": null
+  },
+  {
+   "id": "staffen",
+   "url": "https://www.geidai.ac.jp/english/about/teaching-staff",
+   "title": "Tokyo University of the Arts | Teaching Staff",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": "2026-10-01",
+   "archiveOf": null
+  },
+  {
+   "id": "musout",
+   "url": "https://www.geidai.ac.jp/department/music/outline",
+   "title": "音楽学部概要 | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "enhist",
+   "url": "https://www.geidai.ac.jp/english/about/a-brief-history-of-the-university",
+   "title": "Tokyo University of the Arts | A Brief History of the University",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "tuition",
+   "url": "https://www.geidai.ac.jp/life/entrance_fee/tuition",
+   "title": "授業料 | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "pres21",
+   "url": "https://www.geidai.ac.jp/wp-content/uploads/2021/01/president_20211126.pdf",
+   "title": "東京藝術大学次期学長候補者の選考について（令和3年11月26日）",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official-doc",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": "2021-11-26",
+   "archiveOf": null
+  },
+  {
+   "id": "yakuin21",
+   "url": "https://www.geidai.ac.jp/wp-content/uploads/2019/09/yakuinjoukyou20211006.pdf",
+   "title": "独立行政法人等の役員に就いている退職公務員等の状況等の公表について（令和3年10月1日現在）",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official-doc",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": "2021-10-01",
+   "archiveOf": null
+  },
+  {
+   "id": "d_inst",
+   "url": "https://www.geidai.ac.jp/department/music/instrumental_music",
+   "title": "器楽科・器楽専攻 | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "d_comp",
+   "url": "https://www.geidai.ac.jp/department/music/composition",
+   "title": "作曲科・作曲専攻 | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "d_voc",
+   "url": "https://www.geidai.ac.jp/department/music/vocal_music",
+   "title": "声楽科・声楽専攻・オペラ専攻 | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "d_cond",
+   "url": "https://www.geidai.ac.jp/department/music/conducting",
+   "title": "指揮科・指揮専攻 | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "d_hog",
+   "url": "https://www.geidai.ac.jp/department/music/traditional_japanese_music",
+   "title": "邦楽科・邦楽専攻 | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "d_mus",
+   "url": "https://www.geidai.ac.jp/department/music/musicology",
+   "title": "楽理科・音楽文化学専攻－音楽学 | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "d_mce",
+   "url": "https://www.geidai.ac.jp/department/music/musical_creativity",
+   "title": "音楽環境創造科 | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "bekka",
+   "url": "https://www.geidai.ac.jp/department/music/practical_music_course",
+   "title": "大学別科 | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "eerc",
+   "url": "https://www.geidai.ac.jp/information/measure/eerc",
+   "title": "早期教育リサーチセンター | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "adm",
+   "url": "https://www.geidai.ac.jp/department/music/admission_policy",
+   "title": "アドミッション・ポリシー（音楽学部） | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "cur",
+   "url": "https://www.geidai.ac.jp/department/music/curriculum_policy",
+   "title": "カリキュラム・ポリシー（音楽学部） | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": "2024-10-10",
+   "archiveOf": null
+  },
+  {
+   "id": "closeup",
+   "url": "https://www.geidai.ac.jp/container/column/closeup_021",
+   "title": "クローズアップ藝大 第二十一回 今村有策 | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "sogaku",
+   "url": "https://www.geidai.ac.jp/news/20260914161650.html",
+   "title": "【9/14更新】東京藝術大学奏楽堂舞台上部天井音響反射板の落下に関する対応について | 東京藝術大学",
+   "publisher": "東京藝術大学 (Tokyo University of the Arts)",
+   "kind": "official",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": "2026-09-14",
+   "archiveOf": null
+  },
+  {
+   "id": "wja",
+   "url": "https://ja.wikipedia.org/wiki/東京芸術大学",
+   "title": "東京芸術大学 - Wikipedia",
+   "publisher": "Wikipedia",
+   "kind": "encyclopedia",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "wtms",
+   "url": "https://ja.wikipedia.org/wiki/東京音楽学校_(旧制)",
+   "title": "東京音楽学校 (旧制) - Wikipedia",
+   "publisher": "Wikipedia",
+   "kind": "encyclopedia",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "wppl",
+   "url": "https://ja.wikipedia.org/wiki/東京芸術大学の人物一覧",
+   "title": "東京芸術大学の人物一覧 - Wikipedia",
+   "publisher": "Wikipedia",
+   "kind": "encyclopedia",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "wen",
+   "url": "https://en.wikipedia.org/wiki/Tokyo_University_of_the_Arts",
+   "title": "Tokyo University of the Arts - Wikipedia",
+   "publisher": "Wikipedia",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "wfukui",
+   "url": "https://ja.wikipedia.org/wiki/福井直俊",
+   "title": "福井直俊 - Wikipedia（「東京芸術大学学長」ナビゲーションテンプレートを含む）",
+   "publisher": "Wikipedia",
+   "kind": "encyclopedia",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "whattori",
+   "url": "https://ja.wikipedia.org/wiki/服部幸三",
+   "title": "服部幸三 - Wikipedia",
+   "publisher": "Wikipedia",
+   "kind": "encyclopedia",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "wishiketa",
+   "url": "https://ja.wikipedia.org/wiki/石桁真礼生",
+   "title": "石桁真礼生 - Wikipedia",
+   "publisher": "Wikipedia",
+   "kind": "encyclopedia",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "wkawai",
+   "url": "https://ja.wikipedia.org/wiki/川井学",
+   "title": "川井学 - Wikipedia",
+   "publisher": "Wikipedia",
+   "kind": "encyclopedia",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "wnoda",
+   "url": "https://ja.wikipedia.org/wiki/野田暉行",
+   "title": "野田暉行 - Wikipedia",
+   "publisher": "Wikipedia",
+   "kind": "encyclopedia",
+   "lang": "ja",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  }
+ ],
+ "names": [
+  {
+   "name": "音楽取調掛",
+   "from": "1879-10",
+   "to": "1887-10",
+   "src": [
+    "hist",
+    "musout"
+   ],
+   "quote": "明治12年10月、文部省に我が国の音楽教育を実施するに当たっての諸事項を調査するため、音楽取調掛を設置し",
+   "note": "Music Investigation Committee of the Ministry of Education, the predecessor of the Tokyo Music School; called 音楽取調所 from February to December 1885."
+  },
+  {
+   "name": "音楽取調所",
+   "from": "1885-02",
+   "to": "1885-12",
+   "src": [
+    "hist"
+   ],
+   "quote": "音楽取調掛は、その後、明治18年2月には音楽取調所、同年12月に音楽取調掛となり、明治20年10月に東京音楽学校と改称し",
+   "note": "Temporary name of the 音楽取調掛 in 1885."
+  },
+  {
+   "name": "東京音楽学校",
+   "from": "1887-10",
+   "to": "1952-03",
+   "src": [
+    "hist",
+    "g26",
+    "wtms"
+   ],
+   "quote": "明治20年10月に東京音楽学校と改称し、明治23年5月西四軒寺跡（現在地）に移転しました",
+   "note": "Tokyo Music School (official English form in the university outline: \"Tokyo Music School\"; ja.wikipedia also gives \"Tokyo Academy of Music\"). Incorporated into Tokyo University of the Arts in May 1949 and formally abolished in March 1952."
+  },
+  {
+   "name": "高等師範学校附属音楽学校",
+   "from": "1893-06",
+   "to": "1899-04",
+   "src": [
+    "wtms",
+    "hist"
+   ],
+   "quote": "1893年 6月 - 高等師範学校附属音楽学校となる。",
+   "note": "Name while the school was attached to the Higher Normal School; the official history page says only that it was temporarily an attached school of the Higher Normal School from 1893 (明治26年) and independent again in April 1899."
+  },
+  {
+   "name": "東京藝術大学",
+   "from": "1949-05",
+   "to": null,
+   "src": [
+    "hist",
+    "profile",
+    "wja"
+   ],
+   "quote": "昭和24年5月 東京藝術大学 創立",
+   "note": "The legal name is written 東京芸術大学 (new character form); the university itself uses 東京藝術大学."
+  },
+  {
+   "name": "東京藝術大学音楽学部",
+   "from": "1949-05",
+   "to": null,
+   "src": [
+    "profile",
+    "musout"
+   ],
+   "quote": "東京音楽学校(明治20年～昭和24年)を経て東京藝術大学音楽学部(昭和24年～現在)に至る",
+   "note": "Faculty of Music: the music side of the university, successor of the Tokyo Music School."
+  },
+  {
+   "name": "国立大学法人東京藝術大学",
+   "from": "2004-04",
+   "to": null,
+   "src": [
+    "hist",
+    "enhist"
+   ],
+   "quote": "法人格を取得し、「国立大学法人東京藝術大学」となり、同時に東京藝術大学を設置",
+   "note": "Name of the national university corporation that has operated the university since April 2004."
+  },
+  {
+   "name": "Tokyo National University of Fine Arts and Music",
+   "from": "1949",
+   "to": "2008-03",
+   "src": [
+    "enhist",
+    "wen"
+   ],
+   "quote": "The merger of these schools, in 1949, formed Tokyo National University of Fine Arts and Music.",
+   "note": "English name until 31 March 2008 (end date from English Wikipedia: the English name was changed on 1 April 2008)."
+  },
+  {
+   "name": "Tokyo University of the Arts",
+   "from": "2008-04-01",
+   "to": null,
+   "src": [
+    "wen",
+    "wja",
+    "g26"
+   ],
+   "quote": "On April 1, 2008, the university changed its English name from \" Tokyo National University of Fine Arts and Music \" to \"Tokyo University of the Arts\".",
+   "note": "Current English name."
+  },
+  {
+   "name": "TOKYO GEIDAI",
+   "from": "2017-10-04",
+   "to": null,
+   "src": [
+    "g26"
+   ],
+   "quote": "東京藝術大学は2017年10月4日に創立130周年 を迎え、新たに大学呼称「TOKYO GEIDAI」を制定",
+   "note": "Short designation adopted as an international brand on the 130th anniversary."
+  }
+ ],
+ "leaders": [
+  {
+   "name": "伊沢 修二",
+   "nameLatin": "Isawa Shuji",
+   "title": "音楽取調掛 御用掛／掛長／音楽取調所長",
+   "from": "1879-10",
+   "to": "1885",
+   "acting": false,
+   "src": [
+    "wfukui",
+    "hist"
+   ],
+   "quote": "御用掛/掛長/所長 伊沢修二 1879-1881/1881-1885/1885",
+   "note": "Head of the Music Investigation Committee (predecessor of the Tokyo Music School): 御用掛 1879-1881, 掛長 1881-1885, 所長 1885 according to the ja.wikipedia navigation template; the official history page states his appointment as 御用掛 in October 1879 (明治12年10月). The official outline spells the name 伊澤 修二 / ISAWA Shuji."
+  },
+  {
+   "name": "青木 保",
+   "nameLatin": null,
+   "title": "音楽取調掛 主幹",
+   "from": "1886",
+   "to": "1886",
+   "acting": false,
+   "src": [
+    "wfukui"
+   ],
+   "quote": "青木保 1886",
+   "note": "Listed between Isawa and Kozu as head of the 音楽取調掛 in the ja.wikipedia navigation template (single source); reading of the name not given by the source."
+  },
+  {
+   "name": "神津 専三郎",
+   "nameLatin": "Kōzu Senzaburō",
+   "title": "音楽取調掛 主幹",
+   "from": "1886",
+   "to": "1887",
+   "acting": false,
+   "src": [
+    "wfukui"
+   ],
+   "quote": "神津専三郎 1886-1887",
+   "note": "Head of the 音楽取調掛 until it became the Tokyo Music School (ja.wikipedia navigation template, single source)."
+  },
+  {
+   "name": "伊沢 修二",
+   "nameLatin": "Isawa Shuji",
+   "title": "校長",
+   "from": "1888-01-27",
+   "to": "1891-06-13",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wtms"
+   ],
+   "quote": "伊沢修二 （1888年1月27日 - 1891年 6月13日 ）",
+   "note": "First principal of the Tokyo Music School. Official list: 伊沢 修二, 校長, 明21～明24 (1888-1891); exact days from ja.wikipedia, which adds that he was de facto head from the renaming of October 1887 and held the post concurrently with that of head of the Ministry's compilation bureau until 1890-06-20."
+  },
+  {
+   "name": "神津 専三郎",
+   "nameLatin": "Kōzu Senzaburō",
+   "title": "校長心得",
+   "from": "1891-06-15",
+   "to": "1891-08-10",
+   "acting": true,
+   "src": [
+    "wtms"
+   ],
+   "quote": "1891年 6月15日 - 8月10日 ：教授 神津専三郎 が校長心得",
+   "note": "Professor acting as principal between Isawa and Muraoka; not in the official list."
+  },
+  {
+   "name": "村岡 範為馳",
+   "nameLatin": "Muraoka Hanichi",
+   "title": "校長",
+   "from": "1891-08-10",
+   "to": "1893-09-11",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wtms"
+   ],
+   "quote": "村岡範為馳 （1891年8月10日 - 1893年 9月11日 ）",
+   "note": "Official list: 校長, 明24～明26 (1891-1893), field 音響学・音楽理論."
+  },
+  {
+   "name": "嘉納 治五郎",
+   "nameLatin": "Kano Jigoro",
+   "title": "校長（高等師範学校長）",
+   "from": "1893-09-20",
+   "to": "1897-08-20",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wtms"
+   ],
+   "quote": "嘉納治五郎 （1893年 9月20日 - 1897年 8月20日 ）",
+   "note": "Principal of the Higher Normal School, to which the music school was attached from 1893 to 1899; the official Geidai list counts him as 校長 明26～明30. Acting (校長心得) 1893-09-13 to 09-20 according to ja.wikipedia."
+  },
+  {
+   "name": "河内 信朝",
+   "nameLatin": "Kochi Nobutomo",
+   "title": "校長（高等師範学校長）",
+   "from": "1897-08-20",
+   "to": "1897-11-19",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wtms"
+   ],
+   "quote": "河内信朝 （1897年8月20日 - 11月19日 ）",
+   "note": "Official list: 校長, 明30 (1897)."
+  },
+  {
+   "name": "嘉納 治五郎",
+   "nameLatin": "Kano Jigoro",
+   "title": "校長（高等師範学校長）",
+   "from": "1897-11-19",
+   "to": "1898-06-20",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wtms"
+   ],
+   "quote": "嘉納治五郎（1897年11月19日 - 1898年 6月20日 ）",
+   "note": "Second term. Official list: 校長, 明30～明31."
+  },
+  {
+   "name": "矢田部 良吉",
+   "nameLatin": "Yatabe Ryokichi",
+   "title": "校長（高等師範学校長）",
+   "from": "1898-06-20",
+   "to": "1899",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wtms"
+   ],
+   "quote": "矢田部 良吉 植物学 校長 明31～明32",
+   "note": "Official list: 校長 1898-1899. ja.wikipedia: principal of the Higher Normal School 1898-06-20 to 1899-08-08; the music school became independent again on 1899-04-04, after which Watanabe Ryusei was acting principal."
+  },
+  {
+   "name": "渡辺 龍聖",
+   "nameLatin": "Watanabe Ryusei",
+   "title": "校長心得",
+   "from": "1899-04-05",
+   "to": "1899-08-04",
+   "acting": true,
+   "src": [
+    "wtms"
+   ],
+   "quote": "1899年4月5日 - 8月4日：校長心得",
+   "note": "Acting principal after the school regained its independence (ja.wikipedia)."
+  },
+  {
+   "name": "渡辺 龍聖",
+   "nameLatin": "Watanabe Ryusei",
+   "title": "校長",
+   "from": "1899-08-04",
+   "to": "1902",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wtms"
+   ],
+   "quote": "渡辺 龍聖 倫理学・哲学・英語 校長 明32～明35",
+   "note": "Official list: 校長 1899-1902 (the outline PDF spells 渡邉 龍聖). ja.wikipedia gives 1899-08-04 as the date of appointment and a formal end on 1909-12-20, because he was on leave in the service of the Chinese government from October 1902; see conflicts."
+  },
+  {
+   "name": "大島 義脩",
+   "nameLatin": "Oshima Yoshinaga",
+   "title": "校長",
+   "from": "1902-10-27",
+   "to": "1904-02-17",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wtms"
+   ],
+   "quote": "大島義脩 （1902年 10月27日 - 1904年 2月17日 ）",
+   "note": "Official list: 校長, 明35～明37. ja.wikipedia: in charge of school affairs (校務代理) from 1902-09-13."
+  },
+  {
+   "name": "高嶺 秀夫",
+   "nameLatin": "Takamine Hideo",
+   "title": "校長",
+   "from": "1904-02-17",
+   "to": "1907-06-21",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wtms"
+   ],
+   "quote": "高嶺秀夫 （1904年2月17日 - 1907年 6月21日 ）",
+   "note": "Official list: 校長, 明37～明40. Held the post concurrently with that of principal of the Women's Higher Normal School (ja.wikipedia)."
+  },
+  {
+   "name": "湯原 元一",
+   "nameLatin": "Yuhara Motoichi",
+   "title": "校長",
+   "from": "1907-06-21",
+   "to": "1917-06-11",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wtms"
+   ],
+   "quote": "湯原元一 （1907年6月21日 - 1917年 6月11日 ）",
+   "note": "Official list: 校長, 明40～大6."
+  },
+  {
+   "name": "茨木 清次郎",
+   "nameLatin": "Ibaraki Seijiro",
+   "title": "校長",
+   "from": "1917-06-11",
+   "to": "1918-09-14",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wtms"
+   ],
+   "quote": "茨木清次郎 （1917年6月11日 - 1918年 9月14日 ）",
+   "note": "Official list: 校長, 大6～7."
+  },
+  {
+   "name": "村上 直次郎",
+   "nameLatin": "Murakami Naojiro",
+   "title": "校長",
+   "from": "1918-09-14",
+   "to": "1928-04-17",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wtms"
+   ],
+   "quote": "村上直次郎 （1918年9月14日 - 1928年 4月17日 ）",
+   "note": "Official list: 校長, 大7～昭3."
+  },
+  {
+   "name": "島崎 赤太郎",
+   "nameLatin": "Shimazaki Akatarō",
+   "title": "校長事務取扱",
+   "from": "1928-04-18",
+   "to": "1928-04-24",
+   "acting": true,
+   "src": [
+    "wtms"
+   ],
+   "quote": "1928年4月18日 - 24日：教授 島崎赤太郎 が校長事務取扱",
+   "note": "Professor in charge of the principal's duties for a week; not in the official list."
+  },
+  {
+   "name": "乗杉 嘉寿",
+   "nameLatin": "Norisugi Kaju",
+   "title": "校長",
+   "from": "1928-04-24",
+   "to": "1945-10-15",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wtms"
+   ],
+   "quote": "乗杉嘉寿 （1928年 4月24日 - 1945年 10月15日 ）",
+   "note": "Official list: 校長, 昭3～昭20 (the outline PDF spells 乗杉 嘉壽)."
+  },
+  {
+   "name": "田中 耕太郎",
+   "nameLatin": "Tanaka Kotaro",
+   "title": "校長",
+   "from": "1945-10-15",
+   "to": "1946-01-26",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wtms"
+   ],
+   "quote": "田中 耕太郎 国際法 校長 昭20～昭21",
+   "note": "Official list: 校長 1945-1946. ja.wikipedia describes him as head of the Ministry's school education bureau in charge of the principal's duties (校長事務取扱) from 1945-10-15 to 1946-01-26; see conflicts."
+  },
+  {
+   "name": "小宮 豊隆",
+   "nameLatin": "Komiya Toyotaka",
+   "title": "校長",
+   "from": "1946-01-26",
+   "to": "1949-06-18",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wtms"
+   ],
+   "quote": "小宮豊隆 （1946年1月26日 - 1949年 6月18日 ）",
+   "note": "Official list: 校長, 昭21～昭24."
+  },
+  {
+   "name": "上野 直昭",
+   "nameLatin": "Ueno Naoteru",
+   "title": "校長事務取扱",
+   "from": "1949-06-18",
+   "to": "1949-07-27",
+   "acting": true,
+   "src": [
+    "former",
+    "g26",
+    "wtms"
+   ],
+   "quote": "1949年6月18日 - 7月27日 ：国立博物館長・東京美術学校長 上野直昭 が校長事務取扱",
+   "note": "Official list: 校長事務取扱, 昭24. At the same time acting president of the new university."
+  },
+  {
+   "name": "加藤 成之",
+   "nameLatin": "Kato Yoshiyuki",
+   "title": "校長兼任",
+   "from": "1949-07-27",
+   "to": "1952-03-31",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wtms"
+   ],
+   "quote": "加藤成之 （1949年7月27日 - 1952年 3月31日 ） [ 17 ] ：兼務（東京芸術大学音楽学部長）",
+   "note": "Last principal of the Tokyo Music School, concurrently dean of the new Faculty of Music. The official list gives only 校長兼任, 昭24 (1949); end date from ja.wikipedia (the school was abolished in March 1952)."
+  },
+  {
+   "name": "上野 直昭",
+   "nameLatin": "Ueno Naoteru",
+   "title": "学長事務取扱",
+   "from": "1949-05-31",
+   "to": "1949-09-30",
+   "acting": true,
+   "src": [
+    "former",
+    "g26",
+    "wfukui"
+   ],
+   "quote": "上野 直昭 美術史 学長事務取扱 昭24年 5月31日～昭24年 9月30日",
+   "note": "Acting president at the foundation of the university; field: art history."
+  },
+  {
+   "name": "上野 直昭",
+   "nameLatin": "Ueno Naoteru",
+   "title": "学長",
+   "from": "1949-10-01",
+   "to": "1961-12-20",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wfukui"
+   ],
+   "quote": "学長 昭24年10月 1日～昭36年12月20日",
+   "note": "First president; field: art history (美術史)."
+  },
+  {
+   "name": "小塚 新一郎",
+   "nameLatin": "Kotsuka Shinichiro",
+   "title": "学長",
+   "from": "1961-12-21",
+   "to": "1969-12-20",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wfukui"
+   ],
+   "quote": "小塚 新一郎 哲学・教育学 学長 昭36年12月21日～昭44年12月20日",
+   "note": "Second president; field: philosophy and pedagogy."
+  },
+  {
+   "name": "福井 直俊",
+   "nameLatin": "Fukui Naotoshi",
+   "title": "学長",
+   "from": "1969-12-21",
+   "to": "1979-12-20",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wfukui"
+   ],
+   "quote": "福井 直俊 ピアノ 学長 昭44年12月21日～昭54年12月20日",
+   "note": "Third president; field: piano (ピアノ); dean of the Faculty of Music from 1963 according to ja.wikipedia."
+  },
+  {
+   "name": "山本 正男",
+   "nameLatin": "Yamamoto Masao",
+   "title": "学長",
+   "from": "1979-12-21",
+   "to": "1985-12-20",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wfukui"
+   ],
+   "quote": "山本 正男 美学 学長 昭54年12月21日～昭60年12月20日",
+   "note": "Fourth president; field: aesthetics."
+  },
+  {
+   "name": "藤本 能道",
+   "nameLatin": "Fujimoto Yoshimichi",
+   "title": "学長",
+   "from": "1985-12-21",
+   "to": "1989-12-20",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wfukui"
+   ],
+   "quote": "藤本 能道 陶芸 学長 昭60年12月21日～平元年12月20日",
+   "note": "Fifth president; field: ceramics."
+  },
+  {
+   "name": "平山 郁夫",
+   "nameLatin": "Hirayama Ikuo",
+   "title": "学長",
+   "from": "1989-12-21",
+   "to": "1995-12-20",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wfukui"
+   ],
+   "quote": "平山 郁夫 日本画 学長 平元年12月21日～平 7年12月20日",
+   "note": "Sixth president; field: Japanese painting."
+  },
+  {
+   "name": "澄川 喜一",
+   "nameLatin": "Sumikawa Kiichi",
+   "title": "学長",
+   "from": "1995-12-21",
+   "to": "2001-12-20",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wfukui"
+   ],
+   "quote": "澄川 喜一 彫刻 学長 平7年12月21日～平13年12月20日",
+   "note": "Seventh president; field: sculpture."
+  },
+  {
+   "name": "平山 郁夫",
+   "nameLatin": "Hirayama Ikuo",
+   "title": "学長",
+   "from": "2001-12-21",
+   "to": "2005-12-20",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wfukui"
+   ],
+   "quote": "平山 郁夫 日本画 学長 平13年12月21日～平17年12月20日",
+   "note": "Eighth president (second term of office)."
+  },
+  {
+   "name": "宮田 亮平",
+   "nameLatin": "Miyata Ryohei",
+   "title": "学長",
+   "from": "2005-12-21",
+   "to": "2016-03-31",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wfukui"
+   ],
+   "quote": "宮田 亮平 鍛金 学長 平17年12月21日～平28年3月31日",
+   "note": "Ninth president; field: metal hammering (鍛金)."
+  },
+  {
+   "name": "澤 和樹",
+   "nameLatin": "Sawa Kazuki",
+   "title": "学長",
+   "from": "2016-04-01",
+   "to": "2022-03-31",
+   "acting": false,
+   "src": [
+    "former",
+    "g26",
+    "wfukui",
+    "yakuin21"
+   ],
+   "quote": "澤 和樹 ヴァイオリン 学長 平28年4月1日～令和4年3月31日",
+   "note": "Tenth president; violinist, dean of the Faculty of Music from April 2014."
+  },
+  {
+   "name": "日比野 克彦",
+   "nameLatin": "Hibino Katsuhiko",
+   "title": "学長",
+   "from": "2022-04-01",
+   "to": null,
+   "acting": false,
+   "src": [
+    "officials",
+    "former",
+    "g26",
+    "pres21",
+    "wfukui"
+   ],
+   "quote": "学長 日比野 克彦 令和4年4月1日",
+   "note": "Current president (as of 2026-12-01); field: inter-media art; dean of the Faculty of Fine Arts from April 2016. Term announced by the president selection council: 2022-04-01 to 2028-03-31."
+  }
+ ],
+ "officers": [
+  {
+   "name": "大塚 直哉",
+   "nameLatin": "Otsuka Naoya",
+   "title": "理事（教育担当）",
+   "role": "vice",
+   "unit": null,
+   "from": "2024-04-01",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "officials",
+    "g26",
+    "staff"
+   ],
+   "quote": "理事 大塚 直哉 令和6年4月1日 平成22年10月 東京藝術大学音楽学部准教授",
+   "note": "Trustee (Education); professor of early music (harpsichord, baroque organ) in the Faculty of Music."
+  },
+  {
+   "name": "岩田 広己",
+   "nameLatin": "Iwata Hiroki",
+   "title": "理事（研究担当）",
+   "role": "vice",
+   "unit": null,
+   "from": "2025-04-01",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "officials",
+    "g26"
+   ],
+   "quote": "理事 岩田 広己 令和7年4月1日",
+   "note": "Trustee (Research); professor of the Faculty of Fine Arts."
+  },
+  {
+   "name": "武藤 弘和",
+   "nameLatin": "Muto Hirokazu",
+   "title": "理事（経営改革・財務担当）",
+   "role": "finance",
+   "unit": null,
+   "from": "2025-08-01",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "officials",
+    "g26"
+   ],
+   "quote": "理事 武藤 弘和 令和7年8月1日",
+   "note": "Trustee (University Administration Reform and Financial); auditor of the university from September 2023."
+  },
+  {
+   "name": "国谷 裕子",
+   "nameLatin": "Kuniya Hiroko",
+   "title": "理事（学長特命担当）",
+   "role": "other",
+   "unit": null,
+   "from": "2022-04-01",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "officials",
+    "g26"
+   ],
+   "quote": "理事 国谷 裕子 （非常勤） 令和4年4月1日",
+   "note": "Part-time trustee (Special Mission); the career table shows she first became a part-time trustee in April 2016."
+  },
+  {
+   "name": "麻生 和子",
+   "nameLatin": "Aso Kazuko",
+   "title": "理事（学長特命担当）",
+   "role": "other",
+   "unit": null,
+   "from": "2022-04-01",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "officials",
+    "g26"
+   ],
+   "quote": "理事 麻生 和子 （非常勤） 令和4年4月1日",
+   "note": "Part-time trustee (Special Mission); first became a part-time trustee in April 2020."
+  },
+  {
+   "name": "君塚 剛",
+   "nameLatin": "Kimizuka Tsuyoshi",
+   "title": "事務局長",
+   "role": "chancellor",
+   "unit": "事務局",
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "officials",
+    "heads",
+    "g26"
+   ],
+   "quote": "事務局長 君塚 剛",
+   "note": "Secretary General (head of the administration office); the 2026 outline (as of 2026-04-01) lists him also as trustee for general affairs and facilities."
+  },
+  {
+   "name": "光井 渉",
+   "nameLatin": "Mitsui Wataru",
+   "title": "副学長（教育担当）",
+   "role": "vice",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "officials",
+    "g26"
+   ],
+   "quote": "副学長（教育担当） 光井 渉",
+   "note": "Vice President (Education)."
+  },
+  {
+   "name": "杉本 和寛",
+   "nameLatin": "Sugimoto Kazuhiro",
+   "title": "副学長（研究担当）",
+   "role": "vice",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "officials",
+    "g26",
+    "staff"
+   ],
+   "quote": "副学長（研究担当） 杉本 和寛",
+   "note": "Vice President (Research); professor of literature in music (Faculty of Music), dean of the Faculty of Music in 2025."
+  },
+  {
+   "name": "毛利 嘉孝",
+   "nameLatin": "Mori Yoshitaka",
+   "title": "副学長（国際連携担当）",
+   "role": "vice",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "officials",
+    "g26"
+   ],
+   "quote": "副学長（国際連携担当） 毛利 嘉孝",
+   "note": "Vice President (International Affairs); also dean of the Graduate School of Global Arts."
+  },
+  {
+   "name": "海老 洋",
+   "nameLatin": "Ebi Yo",
+   "title": "副学長（伝統継承・150周年担当）",
+   "role": "vice",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "officials",
+    "g26",
+    "staff"
+   ],
+   "quote": "副学長（伝統継承・150周年担当） 海老 洋",
+   "note": "Vice President (Inheritance of Tradition / 150th Anniversary); professor of Japanese painting."
+  },
+  {
+   "name": "藤原 道山",
+   "nameLatin": "Fujiwara Dozan",
+   "title": "副学長（伝統継承・150周年担当）",
+   "role": "vice",
+   "unit": null,
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "officials",
+    "g26",
+    "staff"
+   ],
+   "quote": "副学長（伝統継承・150周年担当） 藤原 道山",
+   "note": "Vice President (Inheritance of Tradition / 150th Anniversary); associate professor of shakuhachi in the Department of Traditional Japanese Music."
+  },
+  {
+   "name": "福中 冬子",
+   "nameLatin": "Fukunaka Fuyuko",
+   "title": "音楽学部長",
+   "role": "dean",
+   "unit": "音楽学部",
+   "from": null,
+   "to": null,
+   "asOf": "2026-04",
+   "src": [
+    "heads",
+    "g26",
+    "staff"
+   ],
+   "quote": "音楽学部 学部長 福中 冬子",
+   "note": "Dean of the Faculty of Music (as of 2026-04-01; still in the staff list of 2026-10-01); professor of musicology. The 2025 outline (2025-08-01) still names Sugimoto Kazuhiro, so she took office between August 2025 and April 2026."
+  },
+  {
+   "name": "福中 冬子",
+   "nameLatin": "Fukunaka Fuyuko",
+   "title": "大学院音楽研究科長",
+   "role": "dean",
+   "unit": "大学院音楽研究科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "福中 冬子 教授／音楽学部長・大学院音楽研究科長／早期教育リサーチセンター長",
+   "note": "Dean of the Graduate School of Music and director of the Early Education Research Center, held together with the deanship of the faculty."
+  },
+  {
+   "name": "橋本 和幸",
+   "nameLatin": "Hashimoto Kazuyuki",
+   "title": "美術学部長",
+   "role": "dean",
+   "unit": "美術学部",
+   "from": null,
+   "to": null,
+   "asOf": "2026-04",
+   "src": [
+    "heads",
+    "g26"
+   ],
+   "quote": "美術学部 学部長 橋本 和幸",
+   "note": "Dean of the Faculty of Fine Arts."
+  },
+  {
+   "name": "桐山 孝司",
+   "nameLatin": "Kiriyama Takashi",
+   "title": "大学院映像研究科長",
+   "role": "dean",
+   "unit": "大学院映像研究科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-04",
+   "src": [
+    "heads",
+    "g26"
+   ],
+   "quote": "大学院映像研究科 研究科長 桐山 孝司",
+   "note": "Dean of the Graduate School of Film and New Media."
+  },
+  {
+   "name": "毛利 嘉孝",
+   "nameLatin": "Mori Yoshitaka",
+   "title": "大学院国際芸術創造研究科長",
+   "role": "dean",
+   "unit": "大学院国際芸術創造研究科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-04",
+   "src": [
+    "heads",
+    "g26"
+   ],
+   "quote": "大学院国際芸術創造研究科 研究科長 毛利 嘉孝",
+   "note": "Dean of the Graduate School of Global Arts."
+  },
+  {
+   "name": "東 誠三",
+   "nameLatin": "Azuma Seizo",
+   "title": "附属音楽高等学校長",
+   "role": "head",
+   "unit": "音楽学部附属音楽高等学校",
+   "from": null,
+   "to": null,
+   "asOf": "2026-04",
+   "src": [
+    "heads",
+    "g26",
+    "staff"
+   ],
+   "quote": "附属音楽高等学校 校長 東 誠三",
+   "note": "Principal of the Music High School attached to the Faculty of Music; professor of piano."
+  },
+  {
+   "name": "松下 計",
+   "nameLatin": "Matsushita Kei",
+   "title": "附属図書館長",
+   "role": "library",
+   "unit": "附属図書館",
+   "from": null,
+   "to": null,
+   "asOf": "2026-04",
+   "src": [
+    "heads",
+    "g26"
+   ],
+   "quote": "附属図書館 館長 松下 計",
+   "note": "Director of the University Library."
+  },
+  {
+   "name": "黒川 廣子",
+   "nameLatin": "Kurokawa Hiroko",
+   "title": "大学美術館長",
+   "role": "head",
+   "unit": "大学美術館",
+   "from": null,
+   "to": null,
+   "asOf": "2026-04",
+   "src": [
+    "heads",
+    "g26"
+   ],
+   "quote": "大学美術館 館長 黒川 廣子",
+   "note": "Director of the University Art Museum."
+  },
+  {
+   "name": "亀川 徹",
+   "nameLatin": "Kamekawa Toru",
+   "title": "演奏芸術センター長",
+   "role": "head",
+   "unit": "演奏芸術センター",
+   "from": null,
+   "to": null,
+   "asOf": "2026-04",
+   "src": [
+    "heads",
+    "g26",
+    "staff"
+   ],
+   "quote": "演奏芸術センター センター長 亀川 徹",
+   "note": "Director of the Performing Arts Center; professor in the Department of Musical Creativity and the Environment."
+  },
+  {
+   "name": "侘美 真理",
+   "nameLatin": "Takumi Mari",
+   "title": "言語・音声トレーニングセンター長",
+   "role": "head",
+   "unit": "言語・音声トレーニングセンター",
+   "from": null,
+   "to": null,
+   "asOf": "2026-04",
+   "src": [
+    "heads",
+    "g26",
+    "staff"
+   ],
+   "quote": "言語・音声トレーニングセンター センター長 侘美 真理",
+   "note": "Director of the Training Center for Foreign Languages and Diction."
+  },
+  {
+   "name": "大角 欣矢",
+   "nameLatin": "Osumi Kinya",
+   "title": "未来創造継承センター長",
+   "role": "head",
+   "unit": "未来創造継承センター",
+   "from": null,
+   "to": null,
+   "asOf": "2026-04",
+   "src": [
+    "heads",
+    "g26",
+    "staff"
+   ],
+   "quote": "未来創造継承センター センター長 大角 欣矢",
+   "note": "Director of the Center of Creative Inheritance for the Future; professor of musicology (Western music history)."
+  },
+  {
+   "name": "植村 幸生",
+   "nameLatin": "Uemura Yukio",
+   "title": "音楽総合研究センター長",
+   "role": "head",
+   "unit": "音楽総合研究センター",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "植村 幸生 教授／音楽総合研究センター長",
+   "note": "Director of the Center for Music Research; professor of musicology (Japanese and Asian music history)."
+  },
+  {
+   "name": "田村 文生",
+   "nameLatin": "Tamura Fumio",
+   "title": "アートリエゾンセンター長",
+   "role": "head",
+   "unit": "アートリエゾンセンター",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "田村 文生 教授／アートリエゾンセンター長",
+   "note": "Director of the Art Liaison Center of the Faculty of Music."
+  },
+  {
+   "name": "酒井 敦",
+   "nameLatin": "Sakai Atsushi",
+   "title": "藝大フィルハーモニア管弦楽団事務局長",
+   "role": "head",
+   "unit": "藝大フィルハーモニア管弦楽団",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "酒井 敦 教授／藝大フィルハーモニア管弦楽団事務局長",
+   "note": "Executive Director of the Geidai Philharmonia Orchestra; professor of conducting."
+  },
+  {
+   "name": "迫 昭嘉",
+   "nameLatin": "Sako Akiyoshi",
+   "title": "ジュニア・アカデミー校長",
+   "role": "head",
+   "unit": "東京藝大ジュニア・アカデミー",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "迫 昭嘉 ジュニア・アカデミー校長／名誉教授",
+   "note": "Principal of the Tokyo Geidai Junior Academy; professor emeritus (piano), dean of the Faculty of Music in 2018."
+  },
+  {
+   "name": "杉本 和寛",
+   "nameLatin": "Sugimoto Kazuhiro",
+   "title": "音楽学部長",
+   "role": "dean",
+   "unit": "音楽学部",
+   "from": null,
+   "to": null,
+   "asOf": "2025-08",
+   "src": [
+    "g25"
+   ],
+   "quote": "音楽学部長 杉本 和寛",
+   "note": "Dean of the Faculty of Music according to the 2025 outline (officials as of 2025-08-01); start and end dates not found."
+  },
+  {
+   "name": "迫 昭嘉",
+   "nameLatin": "Sako Akiyoshi",
+   "title": "音楽学部長",
+   "role": "dean",
+   "unit": "音楽学部",
+   "from": null,
+   "to": null,
+   "asOf": "2018-06",
+   "src": [
+    "g18"
+   ],
+   "quote": "音楽学部長 迫 昭嘉",
+   "note": "Dean of the Faculty of Music according to the 2018 outline (officials as of 2018-06-01); start and end dates not found."
+  },
+  {
+   "name": "澤 和樹",
+   "nameLatin": "Sawa Kazuki",
+   "title": "音楽学部長",
+   "role": "dean",
+   "unit": "音楽学部",
+   "from": "2014-04",
+   "to": null,
+   "asOf": "2014-04",
+   "src": [
+    "yakuin21",
+    "g18"
+   ],
+   "quote": "平成２６年 ４月 東京藝術大学音楽学部長",
+   "note": "Dean of the Faculty of Music from April 2014; he became president on 2016-04-01 (the end date of the deanship is not stated)."
+  },
+  {
+   "name": "澤 和樹",
+   "nameLatin": "Sawa Kazuki",
+   "title": "副学長",
+   "role": "vice",
+   "unit": null,
+   "from": "2013-04",
+   "to": null,
+   "asOf": "2013-04",
+   "src": [
+    "yakuin21"
+   ],
+   "quote": "平成２５年 ４月 東京藝術大学副学長",
+   "note": "Vice President from April 2013; vice dean of the Faculty of Music from June 2008 (same career table)."
+  },
+  {
+   "name": "日比野 克彦",
+   "nameLatin": "Hibino Katsuhiko",
+   "title": "美術学部長",
+   "role": "dean",
+   "unit": "美術学部",
+   "from": "2016-04",
+   "to": null,
+   "asOf": "2021-11",
+   "src": [
+    "officials",
+    "g18",
+    "pres21"
+   ],
+   "quote": "平成28年4月 東京藝術大学美術学部長",
+   "note": "Dean of the Faculty of Fine Arts from April 2016; still dean when selected as the next president on 2021-11-26 (president from 2022-04-01)."
+  },
+  {
+   "name": "川井 学",
+   "nameLatin": "Kawai Manabu",
+   "title": "音楽学部長",
+   "role": "dean",
+   "unit": "音楽学部",
+   "from": "2003",
+   "to": null,
+   "asOf": "2003",
+   "src": [
+    "wkawai",
+    "wppl"
+   ],
+   "quote": "2000年 - 2012年 同大学教授（2003年-音楽学部長）。",
+   "note": "Professor of composition 2000-2012; dean of the Faculty of Music from 2003 (ja.wikipedia; end date not given)."
+  },
+  {
+   "name": "野田 暉行",
+   "nameLatin": "Noda Teruyuki",
+   "title": "副学長",
+   "role": "vice",
+   "unit": null,
+   "from": "2002",
+   "to": "2005",
+   "asOf": null,
+   "src": [
+    "wnoda",
+    "wppl"
+   ],
+   "quote": "2002年度から2005年度まで同大学副学長を務めた",
+   "note": "Professor of composition; vice president of the university in the fiscal years 2002 to 2005 (ja.wikipedia)."
+  },
+  {
+   "name": "服部 幸三",
+   "nameLatin": "Hattori Kōzō",
+   "title": "音楽学部長",
+   "role": "dean",
+   "unit": "音楽学部",
+   "from": "1986",
+   "to": "1990-03",
+   "asOf": null,
+   "src": [
+    "whattori",
+    "wppl"
+   ],
+   "quote": "1986年 、東京芸術大学音楽学部長（1990年3月まで）。",
+   "note": "Professor of the Department of Musicology (楽理科); dean of the Faculty of Music from 1986 to March 1990 (ja.wikipedia)."
+  },
+  {
+   "name": "石桁 真礼生",
+   "nameLatin": "Ishiketa Mareo",
+   "title": "音楽学部長",
+   "role": "dean",
+   "unit": "音楽学部",
+   "from": "1974",
+   "to": null,
+   "asOf": "1974",
+   "src": [
+    "wishiketa",
+    "wppl"
+   ],
+   "quote": "1974年には 音楽学部 長を務めた",
+   "note": "Professor of composition; dean of the Faculty of Music in 1974 (ja.wikipedia; end date not given)."
+  },
+  {
+   "name": "福井 直俊",
+   "nameLatin": "Fukui Naotoshi",
+   "title": "音楽学部長",
+   "role": "dean",
+   "unit": "音楽学部",
+   "from": "1963",
+   "to": null,
+   "asOf": "1963",
+   "src": [
+    "wfukui",
+    "wppl"
+   ],
+   "quote": "1963年 、同学部長に就任",
+   "note": "Professor of piano; became dean of the Faculty of Music in 1963 and president of the university on 1969-12-21 (ja.wikipedia; end of the deanship not given)."
+  },
+  {
+   "name": "加藤 成之",
+   "nameLatin": "Kato Yoshiyuki",
+   "title": "音楽学部長",
+   "role": "dean",
+   "unit": "音楽学部",
+   "from": null,
+   "to": null,
+   "asOf": "1949",
+   "src": [
+    "wtms"
+   ],
+   "quote": "加藤成之 （1949年7月27日 - 1952年 3月31日 ） [ 17 ] ：兼務（東京芸術大学音楽学部長）",
+   "note": "First documented dean of the Faculty of Music: held the post while he was also the last principal of the Tokyo Music School (1949-07-27 to 1952-03-31)."
+  },
+  {
+   "name": "上原 六四郎",
+   "nameLatin": "Uehara Rokushirō",
+   "title": "高等師範学校附属音楽学校主事",
+   "role": "head",
+   "unit": "高等師範学校附属音楽学校",
+   "from": "1893-09-11",
+   "to": "1898-04-04",
+   "asOf": null,
+   "src": [
+    "wtms",
+    "wfukui"
+   ],
+   "quote": "上原六四郎 （1893年 9月11日 - 1898年 4月4日 ）",
+   "note": "Director (主事) of the music school while it was attached to the Higher Normal School."
+  },
+  {
+   "name": "矢田部 良吉",
+   "nameLatin": "Yatabe Ryokichi",
+   "title": "高等師範学校附属音楽学校主事",
+   "role": "head",
+   "unit": "高等師範学校附属音楽学校",
+   "from": "1898-04-04",
+   "to": "1898-06-20",
+   "asOf": null,
+   "src": [
+    "wtms",
+    "wfukui"
+   ],
+   "quote": "矢田部良吉（1898年4月4日 - 6月20日）",
+   "note": "Director (主事) of the attached music school before becoming principal of the Higher Normal School."
+  },
+  {
+   "name": "渡辺 龍聖",
+   "nameLatin": "Watanabe Ryusei",
+   "title": "高等師範学校附属音楽学校主事",
+   "role": "head",
+   "unit": "高等師範学校附属音楽学校",
+   "from": "1898-06-22",
+   "to": "1899-04-05",
+   "asOf": null,
+   "src": [
+    "wtms",
+    "wfukui"
+   ],
+   "quote": "渡辺龍聖 （1898年6月22日 - 1899年 4月5日 ）",
+   "note": "Director (主事) of the attached music school; acting principal and then principal of the independent Tokyo Music School from April 1899."
+  }
+ ],
+ "units": [
+  {
+   "name": "音楽学部",
+   "kind": "faculty",
+   "parent": null,
+   "fieldsEn": [
+    "composition",
+    "voice",
+    "piano",
+    "organ",
+    "strings",
+    "winds",
+    "percussion",
+    "early music",
+    "conducting",
+    "hogaku",
+    "traditional Japanese music",
+    "musicology",
+    "music technology"
+   ],
+   "from": "1949-05",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "profile",
+    "g26",
+    "musout"
+   ],
+   "quote": "音楽学部（作曲科・声楽科・器楽科・指揮科・邦楽科・楽理科・音楽環境創造科）の2学部14学科",
+   "note": "Faculty of Music: 7 departments (学科) and 10 courses (講座); successor of the Tokyo Music School."
+  },
+  {
+   "name": "美術学部",
+   "kind": "faculty",
+   "parent": null,
+   "fieldsEn": [
+    "fine arts",
+    "painting",
+    "sculpture",
+    "crafts",
+    "design",
+    "architecture",
+    "intermedia art",
+    "art history"
+   ],
+   "from": "1949-05",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "profile",
+    "g26"
+   ],
+   "quote": "現在は美術学部（絵画科・彫刻科・工芸科・デザイン科・建築科・先端芸術表現科・芸術学科）",
+   "note": "Faculty of Fine Arts (successor of the Tokyo Fine Arts School); recorded as a unit only."
+  },
+  {
+   "name": "大学院音楽研究科",
+   "kind": "school",
+   "parent": null,
+   "fieldsEn": [
+    "composition",
+    "voice",
+    "opera",
+    "instrumental music",
+    "conducting",
+    "hogaku",
+    "musicology",
+    "music education"
+   ],
+   "from": "1963-04",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "hist",
+    "musout",
+    "g26"
+   ],
+   "quote": "昭和38年4月 大学院美術研究科、音楽研究科（修士課程）を設置",
+   "note": "Graduate School of Music: master's programme from 1963, doctoral programme from 1977; master's majors: composition, vocal music, opera, instrumental music, conducting, traditional Japanese music, musicology and music studies."
+  },
+  {
+   "name": "大学院美術研究科",
+   "kind": "school",
+   "parent": null,
+   "fieldsEn": [
+    "fine arts",
+    "conservation"
+   ],
+   "from": "1963-04",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "hist",
+    "g26"
+   ],
+   "quote": "昭和38年4月 大学院美術研究科、音楽研究科（修士課程）を設置",
+   "note": "Graduate School of Fine Arts; recorded as a unit only."
+  },
+  {
+   "name": "大学院映像研究科",
+   "kind": "school",
+   "parent": null,
+   "fieldsEn": [
+    "film",
+    "new media",
+    "animation",
+    "games"
+   ],
+   "from": "2005-04",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "hist",
+    "g26"
+   ],
+   "quote": "大学院映像研究科（修士課程）映画専攻を設置",
+   "note": "Graduate School of Film and New Media (Yokohama campus), opened in April 2005 with the film production major; recorded as a unit only."
+  },
+  {
+   "name": "大学院国際芸術創造研究科",
+   "kind": "school",
+   "parent": null,
+   "fieldsEn": [
+    "arts management",
+    "curation"
+   ],
+   "from": "2016-04",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "hist",
+    "g26"
+   ],
+   "quote": "平成28年4月 大学院国際芸術創造研究科（修士課程）アートプロデュース専攻を設置",
+   "note": "Graduate School of Global Arts (arts studies and curatorial practices)."
+  },
+  {
+   "name": "作曲科",
+   "kind": "department",
+   "parent": "音楽学部",
+   "fieldsEn": [
+    "composition"
+   ],
+   "from": "1949-05",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "d_comp",
+    "g26",
+    "profile"
+   ],
+   "quote": "作曲科は、1931年（昭和6年）",
+   "note": "Department of Composition; one of the five founding departments of the Faculty of Music in 1949, continuing the composition department set up at the Tokyo Music School in 1931. Two undergraduate tracks: composition and écriture (harmony, fugue)."
+  },
+  {
+   "name": "声楽科",
+   "kind": "department",
+   "parent": "音楽学部",
+   "fieldsEn": [
+    "voice",
+    "opera"
+   ],
+   "from": "1949-05",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "d_voc",
+    "g26",
+    "profile"
+   ],
+   "quote": "本学における声楽の始まりは、音楽取調掛の「唱歌伝習」にさかのぼり、東京音楽学校時代の1900（明治33）年、声楽の専門家の育成を目指す「本科声楽部」が置かれました。",
+   "note": "Department of Vocal Music; one of the five founding departments of the Faculty of Music in 1949."
+  },
+  {
+   "name": "器楽科",
+   "kind": "department",
+   "parent": "音楽学部",
+   "fieldsEn": [
+    "instrumental music"
+   ],
+   "from": "1949-05",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "d_inst",
+    "g26",
+    "profile"
+   ],
+   "quote": "｜　 ピアノ 　｜　 オルガン 　｜　 弦楽 　｜　 管楽・打楽 　｜　 室内楽 　｜　 古楽 　｜",
+   "note": "Department of Instrumental Music with the majors piano, organ, strings, wind and percussion, early music, and the chamber music course; one of the five founding departments of 1949."
+  },
+  {
+   "name": "ピアノ専攻",
+   "kind": "division",
+   "parent": "器楽科",
+   "fieldsEn": [
+    "piano"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "d_inst",
+    "staff"
+   ],
+   "quote": "ピアノ専攻は、東京音楽学校創立当初から西洋音楽の吸収、国内への広い普及を目指し",
+   "note": "Piano major of the Department of Instrumental Music."
+  },
+  {
+   "name": "オルガン専攻",
+   "kind": "division",
+   "parent": "器楽科",
+   "fieldsEn": [
+    "organ"
+   ],
+   "from": "1949",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "d_inst",
+    "staff"
+   ],
+   "quote": "オルガン専攻は、音楽学部発足と同時に開設され、ルネッサンス期から現代まで約700年にわたる幅広いレパートリーを学んでいます。",
+   "note": "Organ major, opened together with the Faculty of Music (1949); organ had been a specialised subject at the Tokyo Music School since 1900."
+  },
+  {
+   "name": "弦楽専攻",
+   "kind": "division",
+   "parent": "器楽科",
+   "fieldsEn": [
+    "violin",
+    "viola",
+    "cello",
+    "double bass",
+    "harp"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "d_inst",
+    "staff"
+   ],
+   "quote": "弦楽専攻にはヴァイオリン、ヴィオラ、チェロ、コントラバス、ハープの5つの楽器種があります。",
+   "note": "String major (studios 弦楽第1〜第4研究室)."
+  },
+  {
+   "name": "管楽・打楽",
+   "kind": "division",
+   "parent": "器楽科",
+   "fieldsEn": [
+    "flute",
+    "oboe",
+    "clarinet",
+    "bassoon",
+    "saxophone",
+    "horn",
+    "trumpet",
+    "trombone",
+    "euphonium",
+    "tuba",
+    "percussion"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "d_inst",
+    "staff"
+   ],
+   "quote": "現在、管楽器専攻はフルート、オーボエ、クラリネット、ファゴット、サクソフォーン、ホルン、トランペット、トロンボーン、ユーフォニアム及びチューバと10種の楽器に分かれ",
+   "note": "Wind and percussion major (管打楽; studios 管楽第1・第2研究室 and 打楽器研究室). The first wind students entered the Tokyo Music School in 1935."
+  },
+  {
+   "name": "室内楽講座",
+   "kind": "division",
+   "parent": "器楽科",
+   "fieldsEn": [
+    "chamber music"
+   ],
+   "from": "1978",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "d_inst",
+    "staff"
+   ],
+   "quote": "1978（昭和53）年に、より充実したアンサンブル教育をめざして現在の室内楽講座が開設されました",
+   "note": "Chamber music course; preceded by the ensemble studio of 1964 and the chamber ensemble course of 1972."
+  },
+  {
+   "name": "古楽専攻",
+   "kind": "division",
+   "parent": "器楽科",
+   "fieldsEn": [
+    "early music",
+    "baroque",
+    "recorder",
+    "fortepiano"
+   ],
+   "from": "1999",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "d_inst",
+    "musout",
+    "staff"
+   ],
+   "quote": "学部ではチェンバロ、リコーダー、バロックヴァイオリンの3専攻を、大学院修士課程、博士後期課程、別科ではバロックチェロ、バロック声楽、フォルテピアノ、バロックオルガンを加えた全7専攻を学ぶことが出来ます。",
+   "note": "Early music major, established in 1999 (平成11年) according to the faculty outline: harpsichord, recorder and baroque violin for undergraduates; baroque cello, baroque voice, fortepiano and baroque organ in addition at graduate level."
+  },
+  {
+   "name": "指揮科",
+   "kind": "department",
+   "parent": "音楽学部",
+   "fieldsEn": [
+    "conducting"
+   ],
+   "from": "1949",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "d_cond",
+    "g26"
+   ],
+   "quote": "東京藝術大学が設置された1949年（昭和24年）に指揮科は設置されました。",
+   "note": "Department of Conducting."
+  },
+  {
+   "name": "邦楽科",
+   "kind": "department",
+   "parent": "音楽学部",
+   "fieldsEn": [
+    "hogaku",
+    "traditional Japanese music",
+    "shamisen",
+    "koto",
+    "shakuhachi",
+    "noh",
+    "gagaku"
+   ],
+   "from": "1950-04",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "d_hog",
+    "hist",
+    "g26"
+   ],
+   "quote": "邦楽科では、三味線音楽（長唄、常磐津、清元）、邦楽囃子、日本舞踊、箏曲、尺八、能楽、能楽囃子、雅楽の各専攻に関する実技と演奏理論を研究、教授して",
+   "note": "Department of Traditional Japanese Music; set up in the Faculty of Music in April 1950, continuing the department founded at the Tokyo Music School in 1936."
+  },
+  {
+   "name": "楽理科",
+   "kind": "department",
+   "parent": "音楽学部",
+   "fieldsEn": [
+    "musicology",
+    "music history",
+    "music theory",
+    "ethnomusicology"
+   ],
+   "from": "1949",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "d_mus",
+    "g26"
+   ],
+   "quote": "本学科が設置されたのは、東京音楽学校（1887年創立）が東京藝術大学音楽学部になった1949（昭和24）年ですが",
+   "note": "Department of Musicology; three chairs: music aesthetics and ethnomusicology, Western music history, Japanese and Asian music history."
+  },
+  {
+   "name": "音楽環境創造科",
+   "kind": "department",
+   "parent": "音楽学部",
+   "fieldsEn": [
+    "electronic music",
+    "sound art",
+    "acoustics",
+    "sound recording",
+    "arts management"
+   ],
+   "from": "2002-04",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "d_mce",
+    "hist",
+    "g26"
+   ],
+   "quote": "音楽を中心とした新しい文化環境創造を志す人材の育成をめざし、2002年に設立されました。",
+   "note": "Department of Musical Creativity and the Environment; opened on the Toride campus in 2002, on the Senju campus since September 2006. Project seminars: creation, acoustics, art production."
+  },
+  {
+   "name": "言語芸術講座",
+   "kind": "other",
+   "parent": "音楽学部",
+   "fieldsEn": [
+    "languages",
+    "literature"
+   ],
+   "from": "1999",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "musout",
+    "g26"
+   ],
+   "quote": "平成11年には古楽専攻及び一般教育等改組に伴う言語芸術講座の設置",
+   "note": "Literary Arts: common course (共通講座) of the Faculty of Music, created when general education was reorganised."
+  },
+  {
+   "name": "音楽文化学専攻",
+   "kind": "division",
+   "parent": "大学院音楽研究科",
+   "fieldsEn": [
+    "musicology",
+    "music education",
+    "solfège",
+    "literature in music",
+    "music and sound creation"
+   ],
+   "from": "2006-04",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "hist",
+    "musout",
+    "staff"
+   ],
+   "quote": "大学院音楽研究科（修士課程）音楽学専攻を改組し、音楽文化学専攻を設置",
+   "note": "Master's major Musicology and Music Studies, created in April 2006 by reorganising the musicology major."
+  },
+  {
+   "name": "音楽教育",
+   "kind": "other",
+   "parent": "音楽文化学専攻",
+   "fieldsEn": [
+    "music education"
+   ],
+   "from": "1969",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "musout",
+    "staff"
+   ],
+   "quote": "昭和44年には音楽教育、同51年にはソルフェージュ（ともに音楽学専攻）、平成11年には古楽（器楽専攻）・応用音楽学（音楽学専攻）、平成15年には音楽文芸（音楽学専攻）が新たな研究領域として設けられ、平成18年には音楽音響創造・芸術環境創造の2領域が加わった",
+   "note": "Research field Music Education of the graduate school (since 1969, 昭和44年)."
+  },
+  {
+   "name": "ソルフェージュ",
+   "kind": "other",
+   "parent": "音楽文化学専攻",
+   "fieldsEn": [
+    "solfège"
+   ],
+   "from": "1976",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "musout",
+    "staff"
+   ],
+   "quote": "昭和44年には音楽教育、同51年にはソルフェージュ（ともに音楽学専攻）、平成11年には古楽（器楽専攻）・応用音楽学（音楽学専攻）、平成15年には音楽文芸（音楽学専攻）が新たな研究領域として設けられ、平成18年には音楽音響創造・芸術環境創造の2領域が加わった",
+   "note": "Research field Solfège of the graduate school (since 1976, 昭和51年)."
+  },
+  {
+   "name": "音楽文芸",
+   "kind": "other",
+   "parent": "音楽文化学専攻",
+   "fieldsEn": [
+    "literature in music",
+    "languages"
+   ],
+   "from": "2003",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "musout",
+    "staff"
+   ],
+   "quote": "昭和44年には音楽教育、同51年にはソルフェージュ（ともに音楽学専攻）、平成11年には古楽（器楽専攻）・応用音楽学（音楽学専攻）、平成15年には音楽文芸（音楽学専攻）が新たな研究領域として設けられ、平成18年には音楽音響創造・芸術環境創造の2領域が加わった",
+   "note": "Research field Literature in Music (since 2003, 平成15年); the staff list names it 音楽文芸・言語芸術."
+  },
+  {
+   "name": "音楽音響創造",
+   "kind": "other",
+   "parent": "音楽文化学専攻",
+   "fieldsEn": [
+    "music and sound creation",
+    "acoustics"
+   ],
+   "from": "2006",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "musout",
+    "staff"
+   ],
+   "quote": "昭和44年には音楽教育、同51年にはソルフェージュ（ともに音楽学専攻）、平成11年には古楽（器楽専攻）・応用音楽学（音楽学専攻）、平成15年には音楽文芸（音楽学専攻）が新たな研究領域として設けられ、平成18年には音楽音響創造・芸術環境創造の2領域が加わった",
+   "note": "Research field Musical Creativity and the Environment / music and sound creation (since 2006, 平成18年)."
+  },
+  {
+   "name": "オペラ専攻",
+   "kind": "division",
+   "parent": "大学院音楽研究科",
+   "fieldsEn": [
+    "opera",
+    "voice"
+   ],
+   "from": "2016-04",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "hist",
+    "d_voc",
+    "g26"
+   ],
+   "quote": "平成28年4月 大学院音楽研究科（修士課程）にオペラ専攻を設置",
+   "note": "Opera major of the master's programme, with its own entrance examination."
+  },
+  {
+   "name": "大学別科",
+   "kind": "other",
+   "parent": "音楽学部",
+   "fieldsEn": [
+    "practical music course"
+   ],
+   "from": "1951-04",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "hist",
+    "bekka",
+    "g26"
+   ],
+   "quote": "昭和26年4月 大学別科（音楽）を設置",
+   "note": "Practical Music Course: two-year non-degree course in voice, instruments and traditional Japanese music."
+  },
+  {
+   "name": "音楽学部附属音楽高等学校",
+   "kind": "school",
+   "parent": "音楽学部",
+   "fieldsEn": [
+    "music high school",
+    "pre-college"
+   ],
+   "from": "1954-04",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "hist",
+    "g26"
+   ],
+   "quote": "昭和29年4月 音楽学部附属音楽高等学校を千代田区神田駿河台に設置",
+   "note": "The Music High School attached to the Faculty of Music; moved to the Ueno campus in April 1995."
+  },
+  {
+   "name": "音楽総合研究センター",
+   "kind": "centre",
+   "parent": "音楽学部",
+   "fieldsEn": [
+    "music research",
+    "acoustics"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "音楽総合研究センター、アートリエゾンセンター、早期教育リサーチセンター、附属音楽高等学校、藝大フィルハーモニア管弦楽団",
+   "note": "Center for Music Research of the Faculty of Music, with an acoustics laboratory (音響研究室)."
+  },
+  {
+   "name": "アートリエゾンセンター",
+   "kind": "centre",
+   "parent": "音楽学部",
+   "fieldsEn": [
+    "community liaison"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "音楽総合研究センター、アートリエゾンセンター、早期教育リサーチセンター、附属音楽高等学校、藝大フィルハーモニア管弦楽団",
+   "note": "Art Liaison Center of the Faculty of Music."
+  },
+  {
+   "name": "早期教育リサーチセンター",
+   "kind": "centre",
+   "parent": "音楽学部",
+   "fieldsEn": [
+    "pre-college",
+    "junior academy"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "eerc",
+    "staff"
+   ],
+   "quote": "「早期教育プロジェクト」、「東京藝大ジュニア・アカデミー」の運営で創出しています",
+   "note": "Early Education Research Center: runs the Early Education Project and the Tokyo Geidai Junior Academy."
+  },
+  {
+   "name": "藝大フィルハーモニア管弦楽団",
+   "kind": "other",
+   "parent": "音楽学部",
+   "fieldsEn": [
+    "orchestra"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen",
+    "g26"
+   ],
+   "quote": "音楽総合研究センター、アートリエゾンセンター、早期教育リサーチセンター、附属音楽高等学校、藝大フィルハーモニア管弦楽団",
+   "note": "Geidai Philharmonia Orchestra: listed among the units of the Faculty of Music, with its own secretariat and a solo concertmaster (staff list)."
+  },
+  {
+   "name": "演奏芸術センター",
+   "kind": "centre",
+   "parent": null,
+   "fieldsEn": [
+    "performance",
+    "concert production"
+   ],
+   "from": "1997-04",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "hist",
+    "musout",
+    "g26"
+   ],
+   "quote": "平成9年4月 演奏芸術センターを設置",
+   "note": "Performing Arts Center."
+  },
+  {
+   "name": "言語・音声トレーニングセンター",
+   "kind": "centre",
+   "parent": null,
+   "fieldsEn": [
+    "foreign languages",
+    "diction"
+   ],
+   "from": "1975-04",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "hist",
+    "g26"
+   ],
+   "quote": "昭和50年4月 美術学部工芸科を改組し、工芸科とデザイン科を設置 言語・音声トレーニングセンターを設置",
+   "note": "Training Center for Foreign Languages and Diction."
+  },
+  {
+   "name": "附属図書館",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [
+    "library"
+   ],
+   "from": "1949-05",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "profile",
+    "g26"
+   ],
+   "quote": "2学部10学科と附属図書館が置かれました",
+   "note": "University Library, set up with the university in 1949."
+  },
+  {
+   "name": "大学美術館",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [
+    "art museum"
+   ],
+   "from": "1998-04",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "hist",
+    "g26"
+   ],
+   "quote": "平成10年4月 大学美術館を設置(芸術資料館の転換)",
+   "note": "The University Art Museum (converted from the art collection hall of 1970)."
+  },
+  {
+   "name": "未来創造継承センター",
+   "kind": "centre",
+   "parent": null,
+   "fieldsEn": [
+    "archives"
+   ],
+   "from": "2022-04",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "hist",
+    "g26"
+   ],
+   "quote": "令和4年4月 未来創造継承センターを設置",
+   "note": "Center of Creative Inheritance for the Future."
+  },
+  {
+   "name": "芸術未来研究場",
+   "kind": "centre",
+   "parent": null,
+   "fieldsEn": [
+    "arts research platform"
+   ],
+   "from": "2023-04",
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "hist",
+    "g26"
+   ],
+   "quote": "令和5年4月 芸術未来研究場を設置",
+   "note": "Geidai Platform of Arts and Knowledge for the Future (Geidai PARK)."
+  },
+  {
+   "name": "東京音楽学校 本科 声楽科",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "voice"
+   ],
+   "from": "1900",
+   "to": "1952-03",
+   "asOf": null,
+   "src": [
+    "hist",
+    "d_voc"
+   ],
+   "quote": "当時は、4年制の本科［声楽科、器楽科（ピアノ・オルガン・弦楽器・管楽器・打楽器）、作曲科及び邦楽科（能楽・箏曲・長唄）］と、4年制の師範科、2年制の研究科（声楽部・器楽部・作曲部・邦楽部）並びに簡易な技能教育を目的とした選科（1～5年以内）からなる専門学校でした。",
+   "note": "Vocal department of the four-year main course (本科) of the Tokyo Music School; a main-course vocal section (本科声楽部) existed from 1900."
+  },
+  {
+   "name": "東京音楽学校 本科 器楽科",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "piano",
+    "organ",
+    "strings",
+    "winds",
+    "percussion"
+   ],
+   "from": null,
+   "to": "1952-03",
+   "asOf": null,
+   "src": [
+    "hist"
+   ],
+   "quote": "当時は、4年制の本科［声楽科、器楽科（ピアノ・オルガン・弦楽器・管楽器・打楽器）、作曲科及び邦楽科（能楽・箏曲・長唄）］と、4年制の師範科、2年制の研究科（声楽部・器楽部・作曲部・邦楽部）並びに簡易な技能教育を目的とした選科（1～5年以内）からなる専門学校でした。",
+   "note": "Instrumental department of the main course: piano, organ, string, wind and percussion instruments."
+  },
+  {
+   "name": "東京音楽学校 本科 作曲科",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "composition"
+   ],
+   "from": "1931",
+   "to": "1952-03",
+   "asOf": null,
+   "src": [
+    "hist",
+    "wtms",
+    "d_comp"
+   ],
+   "quote": "当時は、4年制の本科［声楽科、器楽科（ピアノ・オルガン・弦楽器・管楽器・打楽器）、作曲科及び邦楽科（能楽・箏曲・長唄）］と、4年制の師範科、2年制の研究科（声楽部・器楽部・作曲部・邦楽部）並びに簡易な技能教育を目的とした選科（1～5年以内）からなる専門学校でした。",
+   "note": "Composition department of the main course, established on 1931-04-25 (ja.wikipedia; year confirmed by the department page)."
+  },
+  {
+   "name": "東京音楽学校 本科 邦楽科",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "hogaku",
+    "noh",
+    "koto",
+    "nagauta"
+   ],
+   "from": "1936-06",
+   "to": "1952-03",
+   "asOf": null,
+   "src": [
+    "hist",
+    "wtms",
+    "d_hog"
+   ],
+   "quote": "当時は、4年制の本科［声楽科、器楽科（ピアノ・オルガン・弦楽器・管楽器・打楽器）、作曲科及び邦楽科（能楽・箏曲・長唄）］と、4年制の師範科、2年制の研究科（声楽部・器楽部・作曲部・邦楽部）並びに簡易な技能教育を目的とした選科（1～5年以内）からなる専門学校でした。",
+   "note": "Department of traditional Japanese music (noh, koto, nagauta), established in June 1936."
+  },
+  {
+   "name": "東京音楽学校 師範科",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "teacher training",
+    "music education"
+   ],
+   "from": "1889",
+   "to": "1952-03",
+   "asOf": null,
+   "src": [
+    "hist",
+    "wtms"
+   ],
+   "quote": "当時は、4年制の本科［声楽科、器楽科（ピアノ・オルガン・弦楽器・管楽器・打楽器）、作曲科及び邦楽科（能楽・箏曲・長唄）］と、4年制の師範科、2年制の研究科（声楽部・器楽部・作曲部・邦楽部）並びに簡易な技能教育を目的とした選科（1～5年以内）からなる専門学校でした。",
+   "note": "Four-year teacher-training course; set up by the regulations of 1889 (ja.wikipedia), divided into 甲種 and 乙種 in 1900, the latter no longer recruiting after 1928."
+  },
+  {
+   "name": "東京音楽学校 研究科",
+   "kind": "division",
+   "parent": null,
+   "fieldsEn": [
+    "postgraduate"
+   ],
+   "from": "1900",
+   "to": "1952-03",
+   "asOf": null,
+   "src": [
+    "hist",
+    "wtms"
+   ],
+   "quote": "当時は、4年制の本科［声楽科、器楽科（ピアノ・オルガン・弦楽器・管楽器・打楽器）、作曲科及び邦楽科（能楽・箏曲・長唄）］と、4年制の師範科、2年制の研究科（声楽部・器楽部・作曲部・邦楽部）並びに簡易な技能教育を目的とした選科（1～5年以内）からなる専門学校でした。",
+   "note": "Two-year postgraduate course with vocal, instrumental, composition and hogaku sections; one of the five courses of the 1900 regulations."
+  },
+  {
+   "name": "東京音楽学校 選科",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [
+    "elective course"
+   ],
+   "from": "1900",
+   "to": "1952-03",
+   "asOf": null,
+   "src": [
+    "hist",
+    "wtms"
+   ],
+   "quote": "当時は、4年制の本科［声楽科、器楽科（ピアノ・オルガン・弦楽器・管楽器・打楽器）、作曲科及び邦楽科（能楽・箏曲・長唄）］と、4年制の師範科、2年制の研究科（声楽部・器楽部・作曲部・邦楽部）並びに簡易な技能教育を目的とした選科（1～5年以内）からなる専門学校でした。",
+   "note": "Elective course for simple practical training (1 to 5 years)."
+  },
+  {
+   "name": "東京音楽学校 予科",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [
+    "preparatory course"
+   ],
+   "from": "1889",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "wtms"
+   ],
+   "quote": "1889年 - 規則を制定し予科および本科・師範科を設置。",
+   "note": "Preparatory course set up by the regulations of 1889; ja.wikipedia states that by 1946 it had been merged with the main course."
+  },
+  {
+   "name": "邦楽調査掛",
+   "kind": "other",
+   "parent": null,
+   "fieldsEn": [
+    "hogaku",
+    "music research"
+   ],
+   "from": "1907-09",
+   "to": null,
+   "asOf": null,
+   "src": [
+    "wtms"
+   ],
+   "quote": "1907年 9月 - 邦楽調査掛を設置。",
+   "note": "Office for the investigation of traditional Japanese music at the Tokyo Music School (transcription and performance of old repertoire); end date not given."
+  }
+ ],
+ "figures": [
+  {
+   "what": "students",
+   "value": 990,
+   "unit": "fő",
+   "year": 2026,
+   "scope": "music",
+   "src": [
+    "g26"
+   ],
+   "quote": "音楽学部 230 236 233 291 990",
+   "note": "Undergraduate students of the Faculty of Music (7 departments) on 2026-05-01, of whom 632 women; intake quota 237, capacity 948. The 349 students of the Graduate School of Music and the 54 of the Practical Music Course are separate entries; the outline gives no combined music total. [Részadat: csak a Zeneművészeti Kar alapképzéses hallgatói.]",
+   "part": true
+  },
+  {
+   "what": "students",
+   "value": 349,
+   "unit": "fő",
+   "year": 2026,
+   "scope": "music",
+   "src": [
+    "g26"
+   ],
+   "quote": "音楽研究科 109 176 19 12 33 349",
+   "note": "Graduate School of Music on 2026-05-01: 285 master's and 64 doctoral students. [Részadat: csak a mester- és doktori hallgatók.]",
+   "part": true
+  },
+  {
+   "what": "students",
+   "value": 54,
+   "unit": "fő",
+   "year": 2026,
+   "scope": "music",
+   "src": [
+    "g26"
+   ],
+   "quote": "器楽 24 30 54",
+   "note": "Practical Music Course (大学別科, two-year non-degree course; one row for its three divisions voice, instrumental music and hogaku) on 2026-05-01: 24 first-year and 30 second-year students; intake quota 20. [Részadat: a kétéves, oklevelet nem adó gyakorlati tanfolyam hallgatói.]",
+   "part": true
+  },
+  {
+   "what": "students",
+   "value": 2001,
+   "unit": "fő",
+   "year": 2026,
+   "scope": "institution",
+   "src": [
+    "g26"
+   ],
+   "quote": "合計 464 470 466 601 2001",
+   "note": "All undergraduate students (Fine Arts 1,011 and Music 990) on 2026-05-01. [Részadat: az egyetem összes alapképzéses hallgatója (a mester- és doktori hallgatók nélkül).]",
+   "part": true
+  },
+  {
+   "what": "students",
+   "value": 1256,
+   "unit": "fő",
+   "year": 2026,
+   "scope": "institution",
+   "src": [
+    "g26"
+   ],
+   "quote": "438 596 58 39 125 1256",
+   "note": "All graduate students (Fine Arts 690, Music 349, Film and New Media 168, Global Arts 49) on 2026-05-01. [Részadat: az egyetem összes mester- és doktori hallgatója.]",
+   "part": true
+  },
+  {
+   "what": "teaching_staff",
+   "value": 80,
+   "unit": "fő",
+   "year": 2026,
+   "scope": "music",
+   "src": [
+    "g26"
+   ],
+   "quote": "音楽学部 2 47 30 1 80",
+   "note": "Full-time teaching staff of the Faculty of Music on 2026-05-01: 2 vice presidents, 47 professors, 30 associate professors and 1 lecturer or assistant professor (the column cannot be told from the extracted table); project (特任) staff not included. The 12 teachers of the attached high school are a separate row."
+  },
+  {
+   "what": "teaching_staff",
+   "value": 257,
+   "unit": "fő",
+   "year": 2026,
+   "scope": "institution",
+   "src": [
+    "g26"
+   ],
+   "quote": "5 134 71 10 25 12 257",
+   "note": "Full-time teaching staff of the whole university on 2026-05-01 (5 vice presidents, 134 professors, 71 associate professors, 10 lecturers, 25 assistant professors, 12 teachers of the attached high school); project staff not included."
+  },
+  {
+   "what": "intl_students",
+   "value": 52,
+   "unit": "fő",
+   "year": 2026,
+   "scope": "music",
+   "src": [
+    "g26"
+   ],
+   "quote": "合計 115 52 61 24",
+   "note": "International students in music on 2026-05-01: Graduate School of Music 49 (10 doctoral, 27 master's, 12 research students), Faculty of Music 3, Practical Music Course 0; only students with the residence status \"student\". The other numbers of the row are Fine Arts 115, Film and New Media 61, Global Arts 24."
+  },
+  {
+   "what": "intl_students",
+   "value": 252,
+   "unit": "fő",
+   "year": 2026,
+   "scope": "institution",
+   "src": [
+    "g26"
+   ],
+   "quote": "計 37 65 9 4 10 27 12 3 0 2 51 8 12 8 4 101 151 252",
+   "note": "International students of the whole university on 2026-05-01 (101 men, 151 women); from 2026 only students with the residence status \"student\" are counted, so the figure is not comparable with 2025."
+  },
+  {
+   "what": "applicants",
+   "value": 743,
+   "unit": "fő",
+   "year": 2026,
+   "scope": "music",
+   "src": [
+    "g26"
+   ],
+   "quote": "音楽学部 290 453 743 89 139 228",
+   "note": "Applicants to the Faculty of Music for 2026 entry (intake quota 237; international applicants and special selections not included)."
+  },
+  {
+   "what": "admitted",
+   "value": 228,
+   "unit": "fő",
+   "year": 2026,
+   "scope": "music",
+   "src": [
+    "g26"
+   ],
+   "quote": "音楽学部 290 453 743 89 139 228",
+   "note": "Successful applicants to the Faculty of Music for 2026 entry."
+  },
+  {
+   "what": "applicants",
+   "value": 309,
+   "unit": "fő",
+   "year": 2026,
+   "scope": "music",
+   "src": [
+    "g26"
+   ],
+   "quote": "音楽研究科 108 201 309 49 65 114",
+   "note": "Applicants to the Graduate School of Music for 2026 entry (master's and doctoral; international applicants counted separately)."
+  },
+  {
+   "what": "admitted",
+   "value": 114,
+   "unit": "fő",
+   "year": 2026,
+   "scope": "music",
+   "src": [
+    "g26"
+   ],
+   "quote": "音楽研究科 108 201 309 49 65 114",
+   "note": "Successful applicants to the Graduate School of Music for 2026 entry."
+  },
+  {
+   "what": "applicants",
+   "value": 3876,
+   "unit": "fő",
+   "year": 2026,
+   "scope": "institution",
+   "src": [
+    "g26"
+   ],
+   "quote": "小計 1343 2533 3876 171 290 461",
+   "note": "Undergraduate applicants to both faculties for 2026 entry (intake quota 471)."
+  },
+  {
+   "what": "admitted",
+   "value": 461,
+   "unit": "fő",
+   "year": 2026,
+   "scope": "institution",
+   "src": [
+    "g26"
+   ],
+   "quote": "小計 1343 2533 3876 171 290 461",
+   "note": "Successful undergraduate applicants to both faculties for 2026 entry."
+  },
+  {
+   "what": "tuition",
+   "value": 642960,
+   "unit": "JPY",
+   "year": 2026,
+   "scope": "institution",
+   "src": [
+    "tuition"
+   ],
+   "quote": "年額　642,960円",
+   "note": "Annual tuition in yen for undergraduate and Practical Music Course students admitted from 2019 and for graduate students admitted from 2020 (535,800 yen for earlier cohorts)."
+  },
+  {
+   "what": "students",
+   "value": 1001,
+   "unit": "fő",
+   "year": 2025,
+   "scope": "music",
+   "src": [
+    "g25"
+   ],
+   "quote": "音楽学部 236 235 237 293 1001",
+   "note": "Undergraduate students of the Faculty of Music on 2025-05-01. [Részadat: csak a Zeneművészeti Kar alapképzéses hallgatói.]",
+   "part": true
+  },
+  {
+   "what": "students",
+   "value": 340,
+   "unit": "fő",
+   "year": 2025,
+   "scope": "music",
+   "src": [
+    "g25"
+   ],
+   "quote": "音楽研究科 103 175 12 11 39 340",
+   "note": "Graduate School of Music on 2025-05-01 (master's and doctoral students). [Részadat: csak a mester- és doktori hallgatók.]",
+   "part": true
+  },
+  {
+   "what": "students",
+   "value": 2002,
+   "unit": "fő",
+   "year": 2025,
+   "scope": "institution",
+   "src": [
+    "g25"
+   ],
+   "quote": "合計 470 468 469 595 2002",
+   "note": "All undergraduate students on 2025-05-01. [Részadat: az egyetem összes alapképzéses hallgatója.]",
+   "part": true
+  },
+  {
+   "what": "students",
+   "value": 1238,
+   "unit": "fő",
+   "year": 2025,
+   "scope": "institution",
+   "src": [
+    "g25"
+   ],
+   "quote": "414 592 39 50 143 1238",
+   "note": "All graduate students on 2025-05-01. [Részadat: az egyetem összes mester- és doktori hallgatója.]",
+   "part": true
+  },
+  {
+   "what": "teaching_staff",
+   "value": 80,
+   "unit": "fő",
+   "year": 2025,
+   "scope": "music",
+   "src": [
+    "g25"
+   ],
+   "quote": "音楽学部 2 47 30 1 80",
+   "note": "Full-time teaching staff of the Faculty of Music on 2025-05-01."
+  },
+  {
+   "what": "teaching_staff",
+   "value": 254,
+   "unit": "fő",
+   "year": 2025,
+   "scope": "institution",
+   "src": [
+    "g25"
+   ],
+   "quote": "5 131 76 6 24 12 254",
+   "note": "Full-time teaching staff of the whole university on 2025-05-01."
+  },
+  {
+   "what": "intl_students",
+   "value": 56,
+   "unit": "fő",
+   "year": 2025,
+   "scope": "music",
+   "src": [
+    "g25"
+   ],
+   "quote": "合計 164 56 66 35",
+   "note": "International students in music on 2025-05-01 (counting rule of 2025: all enrolled international students except short-term exchange students)."
+  },
+  {
+   "what": "intl_students",
+   "value": 321,
+   "unit": "fő",
+   "year": 2025,
+   "scope": "institution",
+   "src": [
+    "g25"
+   ],
+   "quote": "計 46 86 17 15 13 24 16 3 0 3 59 4 16 8 11 119 202 321",
+   "note": "International students of the whole university on 2025-05-01 (119 men, 202 women)."
+  },
+  {
+   "what": "applicants",
+   "value": 715,
+   "unit": "fő",
+   "year": 2025,
+   "scope": "music",
+   "src": [
+    "g25"
+   ],
+   "quote": "音楽学部 283 432 715 81 155 236",
+   "note": "Applicants to the Faculty of Music for 2025 entry."
+  },
+  {
+   "what": "admitted",
+   "value": 236,
+   "unit": "fő",
+   "year": 2025,
+   "scope": "music",
+   "src": [
+    "g25"
+   ],
+   "quote": "音楽学部 283 432 715 81 155 236",
+   "note": "Successful applicants to the Faculty of Music for 2025 entry."
+  },
+  {
+   "what": "applicants",
+   "value": 308,
+   "unit": "fő",
+   "year": 2025,
+   "scope": "music",
+   "src": [
+    "g25"
+   ],
+   "quote": "音楽研究科 108 200 308 31 69 100",
+   "note": "Applicants to the Graduate School of Music for 2025 entry."
+  },
+  {
+   "what": "admitted",
+   "value": 100,
+   "unit": "fő",
+   "year": 2025,
+   "scope": "music",
+   "src": [
+    "g25"
+   ],
+   "quote": "音楽研究科 108 200 308 31 69 100",
+   "note": "Successful applicants to the Graduate School of Music for 2025 entry."
+  },
+  {
+   "what": "students",
+   "value": 1007,
+   "unit": "fő",
+   "year": 2018,
+   "scope": "music",
+   "src": [
+    "g18"
+   ],
+   "quote": "音楽学部 247 239 241 280 1,007",
+   "note": "Undergraduate students of the Faculty of Music on 2018-05-01. [Részadat: csak a Zeneművészeti Kar alapképzéses hallgatói.]",
+   "part": true
+  },
+  {
+   "what": "students",
+   "value": 378,
+   "unit": "fő",
+   "year": 2018,
+   "scope": "music",
+   "src": [
+    "g18"
+   ],
+   "quote": "音楽研究科 133 296 101 198 12 20 47 378",
+   "note": "Graduate School of Music on 2018-05-01 (master's and doctoral students; the first two numbers of the row are the quota columns). [Részadat: csak a mester- és doktori hallgatók.]",
+   "part": true
+  },
+  {
+   "what": "students",
+   "value": 1995,
+   "unit": "fő",
+   "year": 2018,
+   "scope": "institution",
+   "src": [
+    "g18"
+   ],
+   "quote": "合計 481 473 477 564 1,995",
+   "note": "All undergraduate students on 2018-05-01. [Részadat: az egyetem összes alapképzéses hallgatója.]",
+   "part": true
+  },
+  {
+   "what": "students",
+   "value": 1280,
+   "unit": "fő",
+   "year": 2018,
+   "scope": "institution",
+   "src": [
+    "g18"
+   ],
+   "quote": "合計 413 606 61 61 139 1,280",
+   "note": "All graduate students on 2018-05-01. [Részadat: az egyetem összes mester- és doktori hallgatója.]",
+   "part": true
+  },
+  {
+   "what": "teaching_staff",
+   "value": 83,
+   "unit": "fő",
+   "year": 2018,
+   "scope": "music",
+   "src": [
+    "g18"
+   ],
+   "quote": "音楽学部 学部 46 35 1 1 83",
+   "note": "Full-time teaching staff of the Faculty of Music on 2018-05-01 (46 professors, 35 associate professors and 2 others)."
+  },
+  {
+   "what": "teaching_staff",
+   "value": 253,
+   "unit": "fő",
+   "year": 2018,
+   "scope": "institution",
+   "src": [
+    "g18"
+   ],
+   "quote": "合計 127 77 7 29 13 253",
+   "note": "Full-time teaching staff of the whole university on 2018-05-01."
+  },
+  {
+   "what": "intl_students",
+   "value": 47,
+   "unit": "fő",
+   "year": 2018,
+   "scope": "music",
+   "src": [
+    "g18"
+   ],
+   "quote": "合計 173 47 40 17",
+   "note": "International students in music on 2018-05-01."
+  },
+  {
+   "what": "intl_students",
+   "value": 277,
+   "unit": "fő",
+   "year": 2018,
+   "scope": "institution",
+   "src": [
+    "g18"
+   ],
+   "quote": "110 167 277",
+   "note": "International students of the whole university on 2018-05-01 (110 men, 167 women)."
+  },
+  {
+   "what": "applicants",
+   "value": 895,
+   "unit": "fő",
+   "year": 2018,
+   "scope": "music",
+   "src": [
+    "g18"
+   ],
+   "quote": "音楽学部 275 895",
+   "note": "Applicants to the Faculty of Music for 2018 entry (275 men, 620 women)."
+  },
+  {
+   "what": "admitted",
+   "value": 246,
+   "unit": "fő",
+   "year": 2018,
+   "scope": "music",
+   "src": [
+    "g18"
+   ],
+   "quote": "237 620 86 160 246 3.8",
+   "note": "Successful applicants to the Faculty of Music for 2018 entry (intake quota 237; 3.8 applicants per place)."
+  },
+  {
+   "what": "budget",
+   "value": 9643649,
+   "unit": "thousand JPY",
+   "year": 2025,
+   "scope": "institution",
+   "src": [
+    "g26"
+   ],
+   "quote": "経常費用合計 9,296,700 9,643,649",
+   "note": "Total ordinary expenses of the national university corporation in fiscal year 2025 (令和7年度), in thousand yen (about 9.64 billion yen); ordinary revenue 9,936,910 thousand yen, of which operating grants 5,042,383."
+  },
+  {
+   "what": "budget",
+   "value": 9296700,
+   "unit": "thousand JPY",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "g26",
+    "g25"
+   ],
+   "quote": "経常費用合計 9,296,700 9,643,649",
+   "note": "Total ordinary expenses in fiscal year 2024 (令和6年度), in thousand yen."
+  },
+  {
+   "what": "budget",
+   "value": 8571074,
+   "unit": "thousand JPY",
+   "year": 2023,
+   "scope": "institution",
+   "src": [
+    "g25"
+   ],
+   "quote": "経常費用合計 8,571,074 9,296,700",
+   "note": "Total ordinary expenses in fiscal year 2023 (令和5年度), in thousand yen (2025 outline)."
+  },
+  {
+   "what": "students",
+   "value": 3294,
+   "unit": "fő",
+   "year": 2017,
+   "scope": "institution",
+   "src": [
+    "wen"
+   ],
+   "quote": "Students | 3,294 (2017)",
+   "note": "Total enrolment of the whole university according to the English Wikipedia infobox (2,020 undergraduates and 1,274 postgraduates), citing the university's 2017 admission figures."
+  },
+  {
+   "what": "teaching_staff",
+   "value": 244,
+   "unit": "fő",
+   "year": 2017,
+   "scope": "institution",
+   "src": [
+    "wen"
+   ],
+   "quote": "Academic staff | 244 (2017)",
+   "note": "Academic staff of the whole university according to the English Wikipedia infobox."
+  },
+  {
+   "what": "students",
+   "value": 1339,
+   "year": 2026,
+   "src": [
+    "g26"
+   ],
+   "quote": "音楽学部 230 236 233 291 990",
+   "derived": "sum",
+   "note": "Számított összeg: a Zeneművészeti Kar 990 alapképzéses és a zenei doktori iskola 349 mester- és doktori hallgatója (2026. május 1.); a kétéves, oklevelet nem adó gyakorlati tanfolyam 54 hallgatója nélkül. Az összeadandók külön sorokban, részadatként szerepelnek; az idézet az első összeadandó sora.",
+   "scope": "music",
+   "unit": "fő"
+  },
+  {
+   "what": "students",
+   "value": 1341,
+   "year": 2025,
+   "src": [
+    "g25"
+   ],
+   "quote": "音楽学部 236 235 237 293 1001",
+   "derived": "sum",
+   "note": "Számított összeg: a Zeneművészeti Kar 1001 alapképzéses és 340 mester- és doktori hallgatója (2025. május 1.). Az összeadandók külön sorokban, részadatként szerepelnek; az idézet az első összeadandó sora.",
+   "scope": "music",
+   "unit": "fő"
+  },
+  {
+   "what": "students",
+   "value": 1385,
+   "year": 2018,
+   "src": [
+    "g18"
+   ],
+   "quote": "音楽学部 247 239 241 280 1,007",
+   "derived": "sum",
+   "note": "Számított összeg: a Zeneművészeti Kar 1007 alapképzéses és 378 mester- és doktori hallgatója (2018. május 1.). Az összeadandók külön sorokban, részadatként szerepelnek; az idézet az első összeadandó sora.",
+   "scope": "music",
+   "unit": "fő"
+  }
+ ],
+ "teachers": [
+  {
+   "name": "金子 仁美",
+   "nameLatin": "Hitomi Kaneko",
+   "title": "教授",
+   "fieldEn": "composition",
+   "field": "作曲第1研究室",
+   "unit": "作曲科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "金子 仁美 教授"
+  },
+  {
+   "name": "鈴木 純明",
+   "nameLatin": "Junmei Suzuki",
+   "title": "教授",
+   "fieldEn": "composition",
+   "field": "作曲第1研究室",
+   "unit": "作曲科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "鈴木 純明 教授"
+  },
+  {
+   "name": "林 達也",
+   "nameLatin": "Tatsuya Hayashi",
+   "title": "教授",
+   "fieldEn": "composition",
+   "field": "作曲第1研究室・作曲第2研究室",
+   "unit": "作曲科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "林 達也 教授",
+   "note": "Listed in both composition studios."
+  },
+  {
+   "name": "折笠 敏之",
+   "nameLatin": "Toshiyuki Orikasa",
+   "title": "准教授",
+   "fieldEn": "composition",
+   "field": "作曲第1研究室",
+   "unit": "作曲科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "折笠 敏之 准教授"
+  },
+  {
+   "name": "斉木 由美",
+   "nameLatin": "Yumi Saiki",
+   "title": "准教授",
+   "fieldEn": "composition",
+   "field": "作曲第1研究室",
+   "unit": "作曲科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "斉木 由美 准教授"
+  },
+  {
+   "name": "櫻田 亮",
+   "nameLatin": "Makoto Sakurada",
+   "title": "教授",
+   "fieldEn": "voice, opera",
+   "field": "声楽第1（独唱）",
+   "unit": "声楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "櫻田 亮 教授",
+   "note": "Also listed in the graduate Opera major."
+  },
+  {
+   "name": "小林 厚子",
+   "nameLatin": "Atsuko Kobayashi",
+   "title": "准教授",
+   "fieldEn": "voice, opera",
+   "field": "声楽第1（独唱）",
+   "unit": "声楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "小林 厚子 准教授",
+   "note": "Also listed in the graduate Opera major."
+  },
+  {
+   "name": "菅 英三子",
+   "nameLatin": "Emiko Suga",
+   "title": "教授",
+   "fieldEn": "voice, opera",
+   "field": "声楽第2（独唱）",
+   "unit": "声楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "菅 英三子 教授",
+   "note": "Also listed in the graduate Opera major."
+  },
+  {
+   "name": "中島 郁子",
+   "nameLatin": "Ikuko Nakajima",
+   "title": "准教授",
+   "fieldEn": "voice, opera",
+   "field": "声楽第2（独唱）",
+   "unit": "声楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "中島 郁子 准教授",
+   "note": "Also listed in the graduate Opera major."
+  },
+  {
+   "name": "甲斐 栄次郎",
+   "nameLatin": "Eijiro Kai",
+   "title": "教授",
+   "fieldEn": "voice, opera",
+   "field": "声楽第3（独唱）",
+   "unit": "声楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "甲斐 栄次郎 教授",
+   "note": "Also listed in the graduate Opera major."
+  },
+  {
+   "name": "萩原 潤",
+   "nameLatin": "Jun Hagiwara",
+   "title": "准教授",
+   "fieldEn": "voice, opera",
+   "field": "声楽第3（独唱）",
+   "unit": "声楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "萩原 潤 准教授",
+   "note": "Also listed in the graduate Opera major."
+  },
+  {
+   "name": "与儀 巧",
+   "nameLatin": "Takumi Yogi",
+   "title": "准教授",
+   "fieldEn": "voice, opera",
+   "field": "声楽第3（独唱）",
+   "unit": "声楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "与儀 巧 准教授",
+   "note": "Also listed in the graduate Opera major."
+  },
+  {
+   "name": "吉田 浩之",
+   "nameLatin": "Hiroyuki Yoshida",
+   "title": "教授",
+   "fieldEn": "voice, opera",
+   "field": "声楽第4（独唱）",
+   "unit": "声楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "吉田 浩之 教授",
+   "note": "Also listed in the graduate Opera major."
+  },
+  {
+   "name": "手嶋 眞佐子",
+   "nameLatin": "Masako Teshima",
+   "title": "教授",
+   "fieldEn": "voice, opera",
+   "field": "声楽第4（独唱）",
+   "unit": "声楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "手嶋 眞佐子 教授",
+   "note": "Also listed in the graduate Opera major. The English list gives Professor under Vocal Music but Associate Professor under Opera."
+  },
+  {
+   "name": "木下 美穂子",
+   "nameLatin": "Mihoko Kinoshita",
+   "title": "准教授",
+   "fieldEn": "voice, opera",
+   "field": "声楽第4（独唱）",
+   "unit": "声楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "木下 美穂子 准教授",
+   "note": "Also listed in the graduate Opera major."
+  },
+  {
+   "name": "上江 隼人",
+   "nameLatin": "Hayato Kamie",
+   "title": "准教授",
+   "fieldEn": "voice, opera",
+   "field": "声楽第4（独唱）",
+   "unit": "声楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "上江 隼人 准教授",
+   "note": "Also listed in the graduate Opera major."
+  },
+  {
+   "name": "青柳 晋",
+   "nameLatin": "Susumu Aoyagi",
+   "title": "教授",
+   "fieldEn": "piano",
+   "field": "ピアノ",
+   "unit": "ピアノ専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "青柳 晋 教授"
+  },
+  {
+   "name": "東 誠三",
+   "nameLatin": "Seizo Azuma",
+   "title": "教授／附属音楽高等学校長",
+   "fieldEn": "piano",
+   "field": "ピアノ",
+   "unit": "ピアノ専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "東 誠三 教授",
+   "note": "Also principal of the attached Music High School."
+  },
+  {
+   "name": "有森 博",
+   "nameLatin": "Hiroshi Arimori",
+   "title": "教授",
+   "fieldEn": "piano",
+   "field": "ピアノ",
+   "unit": "ピアノ専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "有森 博 教授"
+  },
+  {
+   "name": "上原 彩子",
+   "nameLatin": "Ayako Uehara",
+   "title": "准教授",
+   "fieldEn": "piano",
+   "field": "ピアノ",
+   "unit": "ピアノ専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "上原 彩子 准教授"
+  },
+  {
+   "name": "江口 玲",
+   "nameLatin": "Akira Eguchi",
+   "title": "教授",
+   "fieldEn": "piano",
+   "field": "ピアノ",
+   "unit": "ピアノ専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "江口 玲 教授"
+  },
+  {
+   "name": "坂井 千春",
+   "nameLatin": "Chiharu Sakai",
+   "title": "教授",
+   "fieldEn": "piano",
+   "field": "ピアノ",
+   "unit": "ピアノ専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "坂井 千春 教授"
+  },
+  {
+   "name": "實川 風",
+   "nameLatin": "Kaoru Jitsukawa",
+   "title": "講師",
+   "fieldEn": "piano",
+   "field": "ピアノ",
+   "unit": "ピアノ専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "實川 風 講師"
+  },
+  {
+   "name": "津田 裕也",
+   "nameLatin": "Yuya Tsuda",
+   "title": "准教授",
+   "fieldEn": "piano",
+   "field": "ピアノ",
+   "unit": "ピアノ専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "津田 裕也 准教授"
+  },
+  {
+   "name": "野原 みどり",
+   "nameLatin": "Midori Nohara",
+   "title": "教授",
+   "fieldEn": "piano",
+   "field": "ピアノ",
+   "unit": "ピアノ専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "野原 みどり 教授",
+   "note": "Also vice director of the Early Education Research Center."
+  },
+  {
+   "name": "萩原 麻未",
+   "nameLatin": "Mami Hagiwara",
+   "title": "准教授",
+   "fieldEn": "piano",
+   "field": "ピアノ",
+   "unit": "ピアノ専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "萩原 麻未 准教授"
+  },
+  {
+   "name": "廣江 理枝",
+   "nameLatin": "Rie Hiroe",
+   "title": "教授",
+   "fieldEn": "organ",
+   "field": "オルガン研究室",
+   "unit": "オルガン専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "廣江 理枝 教授"
+  },
+  {
+   "name": "野々下 由香里",
+   "nameLatin": "Yukari Nonoshita",
+   "title": "教授",
+   "fieldEn": "early music (baroque voice)",
+   "field": "古楽研究室（バロック声楽）",
+   "unit": "古楽専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "野々下 由香里 教授"
+  },
+  {
+   "name": "大塚 直哉",
+   "nameLatin": "Naoya Otsuka",
+   "title": "教授／理事（教育担当）／アートキャリア・オフィス長",
+   "fieldEn": "early music (harpsichord, baroque organ)",
+   "field": "古楽研究室（チェンバロ、バロックオルガン）",
+   "unit": "古楽専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "大塚 直哉 教授",
+   "note": "Also trustee (Education) and director of the Art Career Office."
+  },
+  {
+   "name": "漆原 朝子",
+   "nameLatin": "Asako Urushihara",
+   "title": "教授",
+   "fieldEn": "violin",
+   "field": "弦楽第1、2研究室（ヴァイオリン）",
+   "unit": "弦楽専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "漆原 朝子 教授",
+   "note": "Also teaches violin at the Junior Academy."
+  },
+  {
+   "name": "玉井 菜採",
+   "nameLatin": "Natsumi Tamai",
+   "title": "教授",
+   "fieldEn": "violin",
+   "field": "弦楽第1、2研究室（ヴァイオリン）",
+   "unit": "弦楽専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "玉井 菜採 教授"
+  },
+  {
+   "name": "野口 千代光",
+   "nameLatin": "Chiyoko Noguchi",
+   "title": "教授",
+   "fieldEn": "violin",
+   "field": "弦楽第1、2研究室（ヴァイオリン）",
+   "unit": "弦楽専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "野口 千代光 教授"
+  },
+  {
+   "name": "尾池 亜美",
+   "nameLatin": "Ami Oike",
+   "title": "准教授",
+   "fieldEn": "violin",
+   "field": "弦楽第1、2研究室（ヴァイオリン）",
+   "unit": "弦楽専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "尾池 亜美 准教授"
+  },
+  {
+   "name": "松原 勝也",
+   "nameLatin": "Katsuya Matsubara",
+   "title": "教授",
+   "fieldEn": "violin, chamber music",
+   "field": "弦楽第1、2研究室（ヴァイオリン）・室内楽研究室（ヴァイオリン）",
+   "unit": "弦楽専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "松原 勝也 教授",
+   "note": "Also listed in the chamber music studio."
+  },
+  {
+   "name": "山﨑 貴子",
+   "nameLatin": "Takako Yamasaki",
+   "title": "准教授",
+   "fieldEn": "violin, chamber music",
+   "field": "弦楽第1、2研究室（ヴァイオリン）・室内楽研究室（ヴァイオリン）",
+   "unit": "弦楽専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "山﨑 貴子 准教授",
+   "note": "Also listed in the chamber music studio."
+  },
+  {
+   "name": "市坪 俊彦",
+   "nameLatin": "Toshihiko Ichitubo",
+   "title": "教授",
+   "fieldEn": "viola",
+   "field": "弦楽第3研究室（ヴィオラ）",
+   "unit": "弦楽専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "市坪 俊彦 教授",
+   "note": "Romanised \"Ichitubo\" on the official English list."
+  },
+  {
+   "name": "中木 健二",
+   "nameLatin": "Kenji Nakagi",
+   "title": "准教授",
+   "fieldEn": "cello",
+   "field": "弦楽第4研究室（チェロ）",
+   "unit": "弦楽専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "中木 健二 准教授",
+   "note": "Also vice director of the Early Education Research Center."
+  },
+  {
+   "name": "向山 佳絵子",
+   "nameLatin": "Kaeko Mukouyama",
+   "title": "准教授",
+   "fieldEn": "cello",
+   "field": "弦楽第4研究室（チェロ）",
+   "unit": "弦楽専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "向山 佳絵子 准教授"
+  },
+  {
+   "name": "池松 宏",
+   "nameLatin": "Hiroshi Ikematsu",
+   "title": "教授",
+   "fieldEn": "double bass",
+   "field": "弦楽第4研究室（コントラバス）",
+   "unit": "弦楽専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "池松 宏 教授"
+  },
+  {
+   "name": "吉田 秀",
+   "nameLatin": "Shu Yoshida",
+   "title": "教授",
+   "fieldEn": "double bass",
+   "field": "弦楽第4研究室（コントラバス）",
+   "unit": "弦楽専攻",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "吉田 秀 教授"
+  },
+  {
+   "name": "高木 綾子",
+   "nameLatin": "Ayako Takagi",
+   "title": "准教授",
+   "fieldEn": "flute",
+   "field": "管楽第1研究室（フルート）",
+   "unit": "管楽・打楽",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "高木 綾子 准教授"
+  },
+  {
+   "name": "岡本 正之",
+   "nameLatin": "Masayuki Okamoto",
+   "title": "准教授",
+   "fieldEn": "bassoon",
+   "field": "管楽第1研究室（ファゴット）",
+   "unit": "管楽・打楽",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "岡本 正之 准教授"
+  },
+  {
+   "name": "三界 秀実",
+   "nameLatin": "Hidemi Mikai",
+   "title": "教授",
+   "fieldEn": "clarinet",
+   "field": "管楽第1研究室（クラリネット）",
+   "unit": "管楽・打楽",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "三界 秀実 教授"
+  },
+  {
+   "name": "吉井 瑞穂",
+   "nameLatin": "Mizuho Yoshii",
+   "title": "准教授",
+   "fieldEn": "oboe",
+   "field": "管楽第1研究室（オーボエ）",
+   "unit": "管楽・打楽",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "吉井 瑞穂 准教授"
+  },
+  {
+   "name": "栃本 浩規",
+   "nameLatin": "Hiroki Tochimoto",
+   "title": "教授",
+   "fieldEn": "trumpet",
+   "field": "管楽第2研究室（トランペット）",
+   "unit": "管楽・打楽",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "栃本 浩規 教授"
+  },
+  {
+   "name": "古賀 慎治",
+   "nameLatin": "Shinji Koga",
+   "title": "教授",
+   "fieldEn": "trombone",
+   "field": "管楽第2研究室（トロンボーン）",
+   "unit": "管楽・打楽",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "古賀 慎治 教授",
+   "note": "Also listed in the Art Liaison Center."
+  },
+  {
+   "name": "日髙 剛",
+   "nameLatin": "Takeshi Hidaka",
+   "title": "准教授",
+   "fieldEn": "horn, chamber music",
+   "field": "管楽第2研究室（ホルン）・室内楽研究室（ホルン）",
+   "unit": "管楽・打楽",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "日髙 剛 准教授",
+   "note": "Also listed in the chamber music studio."
+  },
+  {
+   "name": "藤本 隆文",
+   "nameLatin": "Takafumi Fujimoto",
+   "title": "教授",
+   "fieldEn": "percussion",
+   "field": "打楽器研究室",
+   "unit": "管楽・打楽",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "藤本 隆文 教授"
+  },
+  {
+   "name": "山下 一史",
+   "nameLatin": "Kazufumi Yamashita",
+   "title": "教授",
+   "fieldEn": "conducting",
+   "field": "指揮",
+   "unit": "指揮科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "山下 一史 教授"
+  },
+  {
+   "name": "酒井 敦",
+   "nameLatin": "Atsushi Sakai",
+   "title": "教授",
+   "fieldEn": "conducting",
+   "field": "指揮",
+   "unit": "指揮科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "酒井 敦 教授",
+   "note": "Also executive director of the Geidai Philharmonia Orchestra."
+  },
+  {
+   "name": "小久保 綾子",
+   "nameLatin": "Ayako Kokubo",
+   "title": "特任講師",
+   "fieldEn": "conducting",
+   "field": "指揮",
+   "unit": "指揮科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "小久保 綾子 特任講師",
+   "note": "Project lecturer; also deputy executive director and chief librarian of the Geidai Philharmonia Orchestra."
+  },
+  {
+   "name": "柴田 靖代",
+   "nameLatin": "Yasuyo Shibata",
+   "title": "准教授",
+   "fieldEn": "hogaku: nagauta shamisen",
+   "field": "邦楽第1研究室（長唄三味線）",
+   "unit": "邦楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "柴田 靖代 准教授"
+  },
+  {
+   "name": "味見 純",
+   "nameLatin": "Jun Ajimi",
+   "title": "教授",
+   "fieldEn": "hogaku: nagauta",
+   "field": "邦楽第1研究室（長唄）",
+   "unit": "邦楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "味見 純 教授"
+  },
+  {
+   "name": "萩岡 未貴",
+   "nameLatin": "Miki Hagioka",
+   "title": "准教授",
+   "fieldEn": "hogaku: koto (Yamada school)",
+   "field": "邦楽第2研究室（箏曲山田流）",
+   "unit": "邦楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "萩岡 未貴 准教授"
+  },
+  {
+   "name": "帯名 久仁子",
+   "nameLatin": "Kuniko Obina",
+   "title": "准教授",
+   "fieldEn": "hogaku: koto (Ikuta school)",
+   "field": "邦楽第2研究室（箏曲生田流）",
+   "unit": "邦楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "帯名 久仁子 准教授"
+  },
+  {
+   "name": "藤原 道山",
+   "nameLatin": "Dozan Fujiwara",
+   "title": "准教授／副学長（伝統継承・150周年担当）",
+   "fieldEn": "hogaku: shakuhachi",
+   "field": "邦楽第2研究室（尺八）",
+   "unit": "邦楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "藤原 道山 准教授",
+   "note": "Also vice president (Inheritance of Tradition / 150th Anniversary); listed in the Art Liaison Center as 尺八都山流."
+  },
+  {
+   "name": "藤波 重彦",
+   "nameLatin": "Shigehiko Fujinami",
+   "title": "教授",
+   "fieldEn": "hogaku: noh (Kanze school)",
+   "field": "邦楽第3研究室（能楽観世流）",
+   "unit": "邦楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "藤波 重彦 教授"
+  },
+  {
+   "name": "水上 優",
+   "nameLatin": "Yutaka Mizukami",
+   "title": "准教授",
+   "fieldEn": "hogaku: noh (Hosho school)",
+   "field": "邦楽第3研究室（能楽宝生流）",
+   "unit": "邦楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "水上 優 准教授"
+  },
+  {
+   "name": "露木 雅彌",
+   "nameLatin": "Masaya Tsuyuki",
+   "title": "教授",
+   "fieldEn": "hogaku: Japanese traditional dance",
+   "field": "邦楽第4研究室（日本舞踊）",
+   "unit": "邦楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "露木 雅彌 教授"
+  },
+  {
+   "name": "盧 慶順",
+   "nameLatin": "Ro Kyeongsoon",
+   "title": "教授",
+   "fieldEn": "hogaku: hogaku-bayashi",
+   "field": "邦楽第4研究室（邦楽囃子）",
+   "unit": "邦楽科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "盧 慶順 教授",
+   "note": "Professor on the Japanese list, Associate Professor on the English list."
+  },
+  {
+   "name": "福中 冬子",
+   "nameLatin": "Fuyuko Fukunaka",
+   "title": "教授／音楽学部長・大学院音楽研究科長／早期教育リサーチセンター長",
+   "fieldEn": "musicology (systematic musicology)",
+   "field": "音楽学第1研究室（体系的音楽学）",
+   "unit": "楽理科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "福中 冬子 教授",
+   "note": "Dean of the Faculty of Music and of the Graduate School of Music."
+  },
+  {
+   "name": "大角 欣矢",
+   "nameLatin": "Kinya Osumi",
+   "title": "教授／未来創造継承センター長",
+   "fieldEn": "musicology (Western music history)",
+   "field": "音楽学第2研究室（西洋音楽史）",
+   "unit": "楽理科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "大角 欣矢 教授"
+  },
+  {
+   "name": "佐藤 康太",
+   "nameLatin": "Kota Sato",
+   "title": "准教授",
+   "fieldEn": "musicology (Western music history)",
+   "field": "音楽学第2研究室（西洋音楽史）",
+   "unit": "楽理科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "佐藤 康太 准教授"
+  },
+  {
+   "name": "沼口 隆",
+   "nameLatin": "Takashi Numaguchi",
+   "title": "教授",
+   "fieldEn": "musicology (Western music history)",
+   "field": "音楽学第2研究室（西洋音楽史）",
+   "unit": "楽理科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "沼口 隆 教授",
+   "note": "Professor on the Japanese list, Associate Professor on the English list."
+  },
+  {
+   "name": "植村 幸生",
+   "nameLatin": "Yukio Uemura",
+   "title": "教授／音楽総合研究センター長",
+   "fieldEn": "musicology (Japanese and Asian music history)",
+   "field": "音楽学第3研究室（日本・東洋音楽史）",
+   "unit": "楽理科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "植村 幸生 教授"
+  },
+  {
+   "name": "土田 牧子",
+   "nameLatin": "Makiko Tsuchida",
+   "title": "准教授",
+   "fieldEn": "musicology (Japanese and Asian music history)",
+   "field": "音楽学第3研究室（日本・東洋音楽史）",
+   "unit": "楽理科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "土田 牧子 准教授"
+  },
+  {
+   "name": "亀川 徹",
+   "nameLatin": "Toru Kamekawa",
+   "title": "教授／演奏芸術センター長",
+   "fieldEn": "music and sound creation, acoustics",
+   "field": "音楽音響創造・音響研究室",
+   "unit": "音楽環境創造科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "亀川 徹 教授",
+   "note": "Also director of the Performing Arts Center and member of the acoustics laboratory."
+  },
+  {
+   "name": "田村 文生",
+   "nameLatin": "Fumio Tamura",
+   "title": "教授",
+   "fieldEn": "music and sound creation, composition",
+   "field": "音楽音響創造・作曲",
+   "unit": "音楽環境創造科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "田村 文生 教授",
+   "note": "Also director of the Art Liaison Center."
+  },
+  {
+   "name": "後藤 英",
+   "nameLatin": "Suguru Goto",
+   "title": "教授",
+   "fieldEn": "music and sound creation",
+   "field": "音楽音響創造",
+   "unit": "音楽環境創造科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "後藤 英 教授"
+  },
+  {
+   "name": "丸井 淳史",
+   "nameLatin": "Atsushi Marui",
+   "title": "教授",
+   "fieldEn": "music and sound creation, acoustics",
+   "field": "音楽音響創造・音響研究室",
+   "unit": "音楽環境創造科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "丸井 淳史 教授"
+  },
+  {
+   "name": "毛利 嘉孝",
+   "nameLatin": "Yoshitaka Mori",
+   "title": "教授／大学院国際芸術創造研究科長",
+   "fieldEn": "musical creativity and the environment",
+   "field": "音楽環境創造科",
+   "unit": "音楽環境創造科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "毛利 嘉孝 教授",
+   "note": "Also dean of the Graduate School of Global Arts and vice president (International Affairs)."
+  },
+  {
+   "name": "長津 結一郎",
+   "nameLatin": "Yuichiro Nagatsu",
+   "title": "准教授",
+   "fieldEn": "musical creativity and the environment",
+   "field": "音楽環境創造科",
+   "unit": "音楽環境創造科",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "長津 結一郎 准教授"
+  },
+  {
+   "name": "山下 薫子",
+   "nameLatin": "Kaoruko Yamashita",
+   "title": "教授",
+   "fieldEn": "music education",
+   "field": "音楽教育",
+   "unit": "音楽教育",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "山下 薫子 教授"
+  },
+  {
+   "name": "市川 恵",
+   "nameLatin": "Megumi Ichikawa",
+   "title": "准教授",
+   "fieldEn": "music education",
+   "field": "音楽教育",
+   "unit": "音楽教育",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "市川 恵 准教授",
+   "note": "Also listed in the Art Liaison Center."
+  },
+  {
+   "name": "山田 武彦",
+   "nameLatin": "Takehiko Yamada",
+   "title": "准教授",
+   "fieldEn": "solfège",
+   "field": "ソルフェージュ",
+   "unit": "ソルフェージュ",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "山田 武彦 准教授",
+   "note": "Also teaches solfège at the Junior Academy."
+  },
+  {
+   "name": "西尾 洋",
+   "nameLatin": "Yo Nishio",
+   "title": "准教授",
+   "fieldEn": "solfège",
+   "field": "ソルフェージュ",
+   "unit": "ソルフェージュ",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "西尾 洋 准教授"
+  },
+  {
+   "name": "畑 瞬一郎",
+   "nameLatin": "Shunichiro Hata",
+   "title": "教授",
+   "fieldEn": "literature in music, applied musicology",
+   "field": "音楽文芸・言語芸術",
+   "unit": "音楽文芸",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "畑 瞬一郎 教授",
+   "note": "Listed in the Art Liaison Center as 音楽文芸・応用音楽学."
+  },
+  {
+   "name": "杉本 和寛",
+   "nameLatin": "Kazuhiro Sugimoto",
+   "title": "教授／副学長（研究担当）",
+   "fieldEn": "literature in music",
+   "field": "音楽文芸・言語芸術",
+   "unit": "音楽文芸",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "杉本 和寛 教授",
+   "note": "Also vice president (Research)."
+  },
+  {
+   "name": "大森 晋輔",
+   "nameLatin": "Shinsuke Omori",
+   "title": "教授",
+   "fieldEn": "literature in music",
+   "field": "音楽文芸・言語芸術",
+   "unit": "音楽文芸",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "大森 晋輔 教授"
+  },
+  {
+   "name": "侘美 真理",
+   "nameLatin": "Mari Takumi",
+   "title": "教授／言語・音声トレーニングセンター長",
+   "fieldEn": "literature in music",
+   "field": "音楽文芸・言語芸術",
+   "unit": "音楽文芸",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "侘美 真理 教授",
+   "note": "Also director of the Training Center for Foreign Languages and Diction."
+  },
+  {
+   "name": "白鳥 まや",
+   "nameLatin": "Maya Shiratori",
+   "title": "准教授",
+   "fieldEn": "literature in music",
+   "field": "音楽文芸・言語芸術",
+   "unit": "音楽文芸",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "白鳥 まや 准教授"
+  },
+  {
+   "name": "山田 香",
+   "nameLatin": "Kaori Yamada",
+   "title": "准教授",
+   "fieldEn": "acoustics",
+   "field": "音響研究室",
+   "unit": "音楽総合研究センター",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "山田 香 准教授"
+  },
+  {
+   "name": "冨士 素子",
+   "nameLatin": "Motoko Fuji",
+   "title": "准教授／早期教育リサーチセンター副センター長",
+   "fieldEn": "pre-college music education",
+   "field": "早期教育",
+   "unit": "早期教育リサーチセンター",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "冨士 素子 准教授"
+  },
+  {
+   "name": "西岡 瞳",
+   "nameLatin": "Hitomi Nishioka",
+   "title": "特任准教授",
+   "fieldEn": "pre-college music education",
+   "field": "早期教育",
+   "unit": "早期教育リサーチセンター",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "西岡 瞳 特任准教授",
+   "note": "Project associate professor."
+  },
+  {
+   "name": "迫 昭嘉",
+   "nameLatin": "Akiyoshi Sako",
+   "title": "ジュニア・アカデミー校長／名誉教授",
+   "fieldEn": "piano",
+   "field": "ジュニアアカデミー（ピアノ）",
+   "unit": "早期教育リサーチセンター",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "迫 昭嘉 ジュニア・アカデミー校長",
+   "note": "Professor emeritus; principal of the Junior Academy."
+  },
+  {
+   "name": "伊藤 恵",
+   "nameLatin": "Kei Ito",
+   "title": "名誉教授",
+   "fieldEn": "piano",
+   "field": "ジュニアアカデミー（ピアノ）",
+   "unit": "早期教育リサーチセンター",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "伊藤 恵 名誉教授",
+   "note": "Professor emeritus (English list: Former Professor); teaches at the Junior Academy."
+  },
+  {
+   "name": "植村 太郎",
+   "nameLatin": "Taro Uemura",
+   "title": "准教授",
+   "fieldEn": "violin",
+   "field": "ジュニアアカデミー（ヴァイオリン）",
+   "unit": "早期教育リサーチセンター",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "植村 太郎 准教授",
+   "note": "Also solo concertmaster of the Geidai Philharmonia Orchestra; the English list gives Professor in the orchestra entry."
+  },
+  {
+   "name": "照屋 正樹",
+   "nameLatin": "Masaki Teruya",
+   "title": "名誉教授",
+   "fieldEn": "solfège",
+   "field": "ジュニアアカデミー（ソルフェージュ）",
+   "unit": "早期教育リサーチセンター",
+   "from": null,
+   "to": null,
+   "asOf": "2026-10",
+   "src": [
+    "staff",
+    "staffen"
+   ],
+   "quote": "照屋 正樹 名誉教授",
+   "note": "Professor emeritus; teaches at the Junior Academy."
+  }
+ ],
+ "alumni": [
+  {
+   "name": "久野久",
+   "nameLatin": "Kuno Hisa",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "quote": "久野久 - ピアニスト、日本初の「ピアニスト」",
+   "note": "Listed among the notable graduates of the Faculty of Music (performers) in ja.wikipedia's list of people of the university. Also professor of the Tokyo Music School."
+  },
+  {
+   "name": "園田高弘",
+   "nameLatin": "Sonoda Takahiro",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "quote": "園田高弘 - ピアニスト",
+   "note": "Listed among the notable graduates of the Faculty of Music (performers) in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "小山実稚恵",
+   "nameLatin": "Koyama Michie",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "quote": "小山実稚恵 - ピアニスト",
+   "note": "Listed among the notable graduates of the Faculty of Music (performers) in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "舘野泉",
+   "nameLatin": "Tateno Izumi",
+   "fieldEn": "piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "quote": "舘野泉 - ピアニスト",
+   "note": "Listed among the notable graduates of the Faculty of Music (performers) in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "須川展也",
+   "nameLatin": "Sugawa Nobuya",
+   "fieldEn": "saxophone",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "quote": "須川展也 - サクソフォーン 奏者",
+   "note": "Listed among the notable graduates of the Faculty of Music (performers) in ja.wikipedia's list of people of the university. Also listed as visiting professor (saxophone) of the Department of Instrumental Music."
+  },
+  {
+   "name": "葉加瀬太郎",
+   "nameLatin": "Hakase Tarō",
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "quote": "葉加瀬太郎 - ヴァイオリニスト",
+   "note": "Listed among the notable graduates of the Faculty of Music (performers) in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "藤原道山",
+   "nameLatin": "Fujiwara Dōzan",
+   "fieldEn": "hogaku: shakuhachi",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "quote": "藤原道山 - 尺八奏者",
+   "note": "Listed among the notable graduates of the Faculty of Music (performers) in ja.wikipedia's list of people of the university. Today associate professor and vice president of the university."
+  },
+  {
+   "name": "安藤幸",
+   "nameLatin": "Andō Kō",
+   "fieldEn": "violin",
+   "from": null,
+   "to": null,
+   "src": [
+    "wtms",
+    "wppl"
+   ],
+   "quote": "安藤幸 - 講師、東京音楽学校時代の教授（ヴァイオリン）",
+   "note": "In the list of principal graduates of the Tokyo Music School (ja.wikipedia); later professor of violin at the school."
+  },
+  {
+   "name": "藤山一郎",
+   "nameLatin": "Fujiyama Ichirō",
+   "fieldEn": "voice",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl",
+    "wen"
+   ],
+   "note": "Listed under 声楽家 (singers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "三浦環",
+   "nameLatin": "Miura Tamaki",
+   "fieldEn": "voice",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "note": "Listed under 声楽家 (singers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "森麻季",
+   "nameLatin": "Mori Maki",
+   "fieldEn": "voice",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "note": "Listed under 声楽家 (singers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "Mihoko Fujimura",
+   "nameLatin": null,
+   "fieldEn": "voice (mezzo-soprano)",
+   "from": null,
+   "to": null,
+   "src": [
+    "wen"
+   ],
+   "quote": "Mihoko Fujimura (operatic mezzo-soprano)",
+   "note": "Listed among the notable alumni (musicians) in English Wikipedia."
+  },
+  {
+   "name": "瀧廉太郎",
+   "nameLatin": "Taki Rentarō",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl",
+    "wtms",
+    "wen"
+   ],
+   "quote": "瀧廉太郎 ・ 山田耕筰 ・ 信時潔 ら 作曲家 を輩出",
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university. Also in the list of principal graduates of the Tokyo Music School (ja.wikipedia)."
+  },
+  {
+   "name": "山田耕筰",
+   "nameLatin": "Yamada Kōsaku",
+   "fieldEn": "composition, conducting",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl",
+    "wtms",
+    "wen"
+   ],
+   "quote": "瀧廉太郎 ・ 山田耕筰 ・ 信時潔 ら 作曲家 を輩出",
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university. Also listed under conductors."
+  },
+  {
+   "name": "信時潔",
+   "nameLatin": "Nobutoki Kiyoshi",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wtms",
+    "wppl"
+   ],
+   "quote": "瀧廉太郎 ・ 山田耕筰 ・ 信時潔 ら 作曲家 を輩出",
+   "note": "Named by ja.wikipedia among the composers the Tokyo Music School produced; later professor (music theory, cello) in its postgraduate composition section."
+  },
+  {
+   "name": "岡野貞一",
+   "nameLatin": "Okano Teiichi",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university. Also professor (school songs) of the Tokyo Music School."
+  },
+  {
+   "name": "中山晋平",
+   "nameLatin": "Nakayama Shinpei",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "中田喜直",
+   "nameLatin": "Nakada Yoshinao",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "團伊玖磨",
+   "nameLatin": "Dan Ikuma",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl",
+    "wtms",
+    "wen"
+   ],
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university. Also in the list of principal graduates of the Tokyo Music School (ja.wikipedia)."
+  },
+  {
+   "name": "芥川也寸志",
+   "nameLatin": "Akutagawa Yasushi",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl",
+    "wtms",
+    "wen"
+   ],
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university. Also in the list of principal graduates of the Tokyo Music School (ja.wikipedia)."
+  },
+  {
+   "name": "黛敏郎",
+   "nameLatin": "Mayuzumi Toshirō",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl",
+    "wtms",
+    "wen"
+   ],
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university. Also in the list of principal graduates of the Tokyo Music School (ja.wikipedia)."
+  },
+  {
+   "name": "矢代秋雄",
+   "nameLatin": "Yashiro Akio",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl",
+    "wtms",
+    "wen"
+   ],
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university. Also in the list of principal graduates of the Tokyo Music School (ja.wikipedia)."
+  },
+  {
+   "name": "別宮貞雄",
+   "nameLatin": "Bekku Sadao",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wtms"
+   ],
+   "note": "In the list of principal graduates of the Tokyo Music School (ja.wikipedia)."
+  },
+  {
+   "name": "間宮芳生",
+   "nameLatin": "Mamiya Michio",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "林光",
+   "nameLatin": "Hayashi Hikaru",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl",
+    "wen"
+   ],
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "三木稔",
+   "nameLatin": "Miki Minoru",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl",
+    "wen"
+   ],
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "諸井誠",
+   "nameLatin": "Moroi Makoto",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl",
+    "wen"
+   ],
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "池辺晋一郎",
+   "nameLatin": "Ikebe Shin'ichirō",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl",
+    "wen"
+   ],
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "三枝成彰",
+   "nameLatin": "Saegusa Shigeaki",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl",
+    "wen"
+   ],
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "坂本龍一",
+   "nameLatin": "Sakamoto Ryūichi",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl",
+    "wen"
+   ],
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "西村朗",
+   "nameLatin": "Nishimura Akira",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "千住明",
+   "nameLatin": "Senju Akira",
+   "fieldEn": "composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "加古隆",
+   "nameLatin": "Kako Takashi",
+   "fieldEn": "composition, piano",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "山本直純",
+   "nameLatin": "Yamamoto Naozumi",
+   "fieldEn": "composition, conducting",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university. Also listed under conductors."
+  },
+  {
+   "name": "外山雄三",
+   "nameLatin": "Toyama Yūzō",
+   "fieldEn": "conducting, composition",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl",
+    "wen"
+   ],
+   "note": "Listed under 作曲家 (composers) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university. Also listed under conductors."
+  },
+  {
+   "name": "山田一雄",
+   "nameLatin": "Yamada Kazuo",
+   "fieldEn": "conducting",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl",
+    "wen"
+   ],
+   "quote": "山田一雄 - 指揮科教授",
+   "note": "Listed under 指揮者 (conductors) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university. Also professor of the Department of Conducting."
+  },
+  {
+   "name": "渡邉暁雄",
+   "nameLatin": "Watanabe Akeo",
+   "fieldEn": "conducting",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl",
+    "wen"
+   ],
+   "note": "Listed under 指揮者 (conductors) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "岩城宏之",
+   "nameLatin": "Iwaki Hiroyuki",
+   "fieldEn": "conducting",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl",
+    "wen"
+   ],
+   "note": "Listed under 指揮者 (conductors) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "若杉弘",
+   "nameLatin": "Wakasugi Hiroshi",
+   "fieldEn": "conducting",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "note": "Listed under 指揮者 (conductors) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "小林研一郎",
+   "nameLatin": "Kobayashi Ken'ichirō",
+   "fieldEn": "conducting",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl",
+    "wen"
+   ],
+   "quote": "小林研一郎 - 指揮科教授（ 指揮者 ）",
+   "note": "Listed under 指揮者 (conductors) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university. Also professor of the Department of Conducting."
+  },
+  {
+   "name": "小泉和裕",
+   "nameLatin": "Koizumi Kazuhiro",
+   "fieldEn": "conducting",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "note": "Listed under 指揮者 (conductors) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "大野和士",
+   "nameLatin": "Ōno Kazushi",
+   "fieldEn": "conducting",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "note": "Listed under 指揮者 (conductors) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "上岡敏之",
+   "nameLatin": "Kamioka Toshiyuki",
+   "fieldEn": "conducting",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "note": "Listed under 指揮者 (conductors) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "山田和樹",
+   "nameLatin": "Yamada Kazuki",
+   "fieldEn": "conducting",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl"
+   ],
+   "note": "Listed under 指揮者 (conductors) among the notable graduates of the Faculty of Music in ja.wikipedia's list of people of the university."
+  },
+  {
+   "name": "Masaaki Suzuki",
+   "nameLatin": null,
+   "fieldEn": "early music (organ, harpsichord, conducting)",
+   "from": null,
+   "to": null,
+   "src": [
+    "wen"
+   ],
+   "quote": "Masaaki Suzuki (organist / harpsichordist / conductor)",
+   "note": "Listed among the notable alumni (musicians) in English Wikipedia."
+  },
+  {
+   "name": "大賀典雄",
+   "nameLatin": "Ōga Norio",
+   "fieldEn": "voice, conducting",
+   "from": null,
+   "to": null,
+   "src": [
+    "wppl",
+    "wen"
+   ],
+   "quote": "大賀典雄 - 実業家 、 ソニー 名誉会長、指揮者",
+   "note": "Listed under other fields in ja.wikipedia's list; English Wikipedia: former president of Sony, singer, conductor."
+  }
+ ],
+ "programs": [
+  {
+   "name": "音楽学部 作曲科（学士課程）",
+   "level": "bachelor",
+   "credits": null,
+   "years": 4,
+   "fieldEn": "composition",
+   "asOf": "2026-12",
+   "src": [
+    "g26",
+    "d_comp"
+   ],
+   "quote": "作曲科 作曲 作曲実技Ⅰ・Ⅱ、管弦楽法（実習）、楽曲分析、作曲研究、学内演奏（4年次）、ピアノ",
+   "note": "Intake quota 15 per year; tracks: composition and écriture."
+  },
+  {
+   "name": "音楽学部 声楽科（学士課程）",
+   "level": "bachelor",
+   "credits": null,
+   "years": 4,
+   "fieldEn": "voice",
+   "asOf": "2026-12",
+   "src": [
+    "g26",
+    "d_voc"
+   ],
+   "quote": "声楽科 声楽 声楽実技（1〜4年次）、合唱（1〜3年次）、声楽アンサンブル（室内合唱）",
+   "note": "Intake quota 54 per year."
+  },
+  {
+   "name": "音楽学部 器楽科（学士課程）",
+   "level": "bachelor",
+   "credits": null,
+   "years": 4,
+   "fieldEn": "piano, organ, strings, winds, percussion, early music",
+   "asOf": "2026-12",
+   "src": [
+    "g26",
+    "d_inst"
+   ],
+   "quote": "器楽科 伴盤楽器 各専門楽器実技（1〜4年次）",
+   "note": "Majors: piano, organ, strings, wind and percussion, early music (courses: keyboard instruments; string, wind and percussion instruments; early music); intake quota 98 per year; 309 applicants and 96 admitted for 2026 entry."
+  },
+  {
+   "name": "音楽学部 指揮科（学士課程）",
+   "level": "bachelor",
+   "credits": null,
+   "years": 4,
+   "fieldEn": "conducting",
+   "asOf": "2026-12",
+   "src": [
+    "g26",
+    "d_cond"
+   ],
+   "quote": "当初は学部3年次から転科する指揮科編入制度をとりましたが、現在は、学部1年次から入学する制度となっています。",
+   "note": "Intake quota 2 per year."
+  },
+  {
+   "name": "音楽学部 邦楽科（学士課程）",
+   "level": "bachelor",
+   "credits": null,
+   "years": 4,
+   "fieldEn": "hogaku (traditional Japanese music)",
+   "asOf": "2026-12",
+   "src": [
+    "g26",
+    "d_hog"
+   ],
+   "quote": "邦楽科 邦楽 専攻：長唄三味線、常磐津三味線、清元三味線、長唄、常磐津、清元、箏曲山田流、箏曲生田流、現代箏曲、尺八、",
+   "note": "Intake quota 25 per year; majors: nagauta, tokiwazu and kiyomoto (shamisen and voice), koto (Yamada and Ikuta schools, contemporary koto), shakuhachi, noh, noh-hayashi, hogaku-hayashi, contemporary hogaku-hayashi, Japanese dance, gagaku."
+  },
+  {
+   "name": "音楽学部 楽理科（学士課程）",
+   "level": "bachelor",
+   "credits": null,
+   "years": 4,
+   "fieldEn": "musicology",
+   "asOf": "2026-12",
+   "src": [
+    "g26",
+    "d_mus"
+   ],
+   "quote": "楽理科 音楽学 音楽学各分野の概説（西洋音楽史、",
+   "note": "Intake quota 23 per year; ends with a graduation thesis."
+  },
+  {
+   "name": "音楽学部 音楽環境創造科（学士課程）",
+   "level": "bachelor",
+   "credits": null,
+   "years": 4,
+   "fieldEn": "electronic music, sound recording, arts management",
+   "asOf": "2026-12",
+   "src": [
+    "g26",
+    "d_mce"
+   ],
+   "quote": "音楽環境創造科 音楽環境創造 プロジェクト、音楽文化史、音楽環境創造概説、特殊講義、演習、音楽基礎演習、卒業制作",
+   "note": "Intake quota 20 per year; Senju campus."
+  },
+  {
+   "name": "大学院音楽研究科 修士課程",
+   "level": "master",
+   "credits": null,
+   "years": 2,
+   "fieldEn": "composition, voice, opera, instrumental music, conducting, hogaku, musicology",
+   "asOf": "2026-12",
+   "src": [
+    "g26",
+    "musout"
+   ],
+   "quote": "究科が設置されており、それぞれ前期2年の修士課程及び後期3年の博士後期課程があります。",
+   "note": "Master's programme of the Graduate School of Music: majors composition, vocal music, opera, instrumental music, conducting, traditional Japanese music, musicology and music studies; intake quota 113 per year."
+  },
+  {
+   "name": "大学院音楽研究科 博士後期課程（音楽専攻）",
+   "level": "doctoral",
+   "credits": null,
+   "years": 3,
+   "fieldEn": "music (performance, composition, musicology)",
+   "asOf": "2026-12",
+   "src": [
+    "g26",
+    "musout"
+   ],
+   "quote": "大学院音楽研究科は、修士課程が昭和38年に、博士後期課程が昭和 52年に設置され",
+   "note": "Doctoral programme (three years) with the single major Music; intake quota 20 per year."
+  },
+  {
+   "name": "大学院音楽研究科 オペラ専攻（修士課程）",
+   "level": "master",
+   "credits": null,
+   "years": 2,
+   "fieldEn": "opera",
+   "asOf": "2026-12",
+   "src": [
+    "d_voc",
+    "hist"
+   ],
+   "quote": "2016年春にスタートしたオペラ専攻は、カリキュラムやディプロマポリシーを含め、多くは従来どおり声楽科にならっていますが、入学試験を声楽専攻とは別に行います。",
+   "note": "Opera major, started in spring 2016; intake quota 8 per year."
+  },
+  {
+   "name": "大学別科",
+   "level": "other",
+   "credits": null,
+   "years": 2,
+   "fieldEn": "voice, instrumental music, hogaku",
+   "asOf": "2026-12",
+   "src": [
+    "bekka",
+    "g26"
+   ],
+   "quote": "大学別科は、音楽に関する技能を教授する2年制のコースです。",
+   "note": "Practical Music Course (voice, instrumental music, hogaku; individual lessons): non-degree, a certificate of completion is awarded, no credits or teaching licence; intake quota 20 per year."
+  },
+  {
+   "name": "音楽学部附属音楽高等学校",
+   "level": "pre-college",
+   "credits": null,
+   "years": 3,
+   "fieldEn": "composition, piano, strings, winds, percussion, hogaku, musicology",
+   "asOf": "2026-12",
+   "src": [
+    "g26"
+   ],
+   "quote": "将来の優れた音楽家育成のための早期専門教育を目的とし、専門実技・副科実技をはじめ、室内楽・ピアノ初見アンサンブル・オーケストラ・合唱・邦楽合奏などの音",
+   "note": "The Music High School attached to the Faculty of Music: three grades, intake quota 40 per year, 113 pupils on 2026-05-01; majors composition, piano, strings, wind and percussion, hogaku, musicology."
+  },
+  {
+   "name": "東京藝大ジュニア・アカデミー",
+   "level": "pre-college",
+   "credits": null,
+   "years": null,
+   "fieldEn": "piano, violin, solfège",
+   "asOf": "2026-12",
+   "src": [
+    "eerc",
+    "staff",
+    "wja"
+   ],
+   "quote": "「早期教育プロジェクト」、「東京藝大ジュニア・アカデミー」の運営で創出しています",
+   "note": "Pre-college programme run by the Early Education Research Center; started in the 2017 academic year according to ja.wikipedia; the staff list names piano, violin and solfège teachers."
+  },
+  {
+   "name": "スペシャル ソリスト プログラム (SSP)",
+   "level": "bachelor",
+   "credits": null,
+   "years": null,
+   "fieldEn": "instrumental soloists",
+   "asOf": "2026-12",
+   "src": [
+    "wja",
+    "g26"
+   ],
+   "quote": "スペシャル ソリスト プログラム (SSP)（2016年度より開始）",
+   "note": "Special Soloist Program of the Faculty of Music with its own entrance examination (the 2026 outline excludes \"音楽学部 SSP 入試\" from the admission statistics); started in the 2016 academic year according to ja.wikipedia."
+  },
+  {
+   "name": "東京音楽学校 本科",
+   "level": "diploma",
+   "credits": null,
+   "years": 4,
+   "fieldEn": "voice, piano, organ, strings, winds, percussion, composition, hogaku",
+   "asOf": "1952",
+   "src": [
+    "hist"
+   ],
+   "quote": "当時は、4年制の本科［声楽科、器楽科（ピアノ・オルガン・弦楽器・管楽器・打楽器）、作曲科及び邦楽科（能楽・箏曲・長唄）］と、4年制の師範科、2年制の研究科（声楽部・器楽部・作曲部・邦楽部）並びに簡易な技能教育を目的とした選科（1～5年以内）からなる専門学校でした。",
+   "note": "Main course of the Tokyo Music School at the time of its abolition (four years)."
+  },
+  {
+   "name": "東京音楽学校 師範科",
+   "level": "diploma",
+   "credits": null,
+   "years": 4,
+   "fieldEn": "music teacher training",
+   "asOf": "1952",
+   "src": [
+    "hist"
+   ],
+   "quote": "当時は、4年制の本科［声楽科、器楽科（ピアノ・オルガン・弦楽器・管楽器・打楽器）、作曲科及び邦楽科（能楽・箏曲・長唄）］と、4年制の師範科、2年制の研究科（声楽部・器楽部・作曲部・邦楽部）並びに簡易な技能教育を目的とした選科（1～5年以内）からなる専門学校でした。",
+   "note": "Teacher-training course of the Tokyo Music School (four years)."
+  },
+  {
+   "name": "東京音楽学校 研究科",
+   "level": "postgraduate",
+   "credits": null,
+   "years": 2,
+   "fieldEn": "voice, instrumental music, composition, hogaku",
+   "asOf": "1952",
+   "src": [
+    "hist"
+   ],
+   "quote": "当時は、4年制の本科［声楽科、器楽科（ピアノ・オルガン・弦楽器・管楽器・打楽器）、作曲科及び邦楽科（能楽・箏曲・長唄）］と、4年制の師範科、2年制の研究科（声楽部・器楽部・作曲部・邦楽部）並びに簡易な技能教育を目的とした選科（1～5年以内）からなる専門学校でした。",
+   "note": "Postgraduate course of the Tokyo Music School (two years)."
+  }
+ ],
+ "methods": [
+  {
+   "what": "From September 1882 the Music Investigation Committee, after studying foreign conservatoires, introduced a four-year system of specialised music education.",
+   "kind": "reform",
+   "person": null,
+   "from": "1882-09",
+   "to": null,
+   "src": [
+    "hist"
+   ],
+   "quote": "明治15年9月以降は、諸外国の音楽学校の制度を調査した上、4年制の音楽専門教育の学制を施行し"
+  },
+  {
+   "what": "The Music Investigation Committee taught the pupils of the attached primary schools and kindergarten of the Tokyo Normal and Women's Normal Schools and trained music teachers.",
+   "kind": "method",
+   "person": null,
+   "from": "1880-03",
+   "to": null,
+   "src": [
+    "hist"
+   ],
+   "quote": "東京師範及び東京女子師範の附属小学校、幼稚園生徒に授業を行い、また、取調掛にも伝習人を募集して音楽の授業と教員の養成をはじめました"
+  },
+  {
+   "what": "The Tokyo Music School reorganised its courses in 1900 into five: preparatory, main, postgraduate, teacher-training (A and B) and elective; this structure lasted in essence until the post-war reform.",
+   "kind": "reform",
+   "person": null,
+   "from": "1900",
+   "to": null,
+   "src": [
+    "wtms"
+   ],
+   "quote": "1900年 - 規則を改正し予科・本科・研究科・師範科（甲・乙）・選科の5科とする。"
+  },
+  {
+   "what": "Teaching in the Faculty of Music is built on individual lessons: one-to-one tuition is named as the characteristic of specialised education.",
+   "kind": "method",
+   "person": null,
+   "from": null,
+   "to": null,
+   "src": [
+    "g26"
+   ],
+   "quote": "音楽学部においては個人レッスンを中心とした個人指導によって学生の",
+   "asOf": "2026-05"
+  },
+  {
+   "what": "Curriculum policy of the Faculty of Music: principal-study practice in one-to-one or small-group teaching, lectures on arts and culture, solfège and music theory as foundation subjects, foreign languages, and graduation recital or thesis.",
+   "kind": "curriculum",
+   "person": null,
+   "from": "2024-10",
+   "to": null,
+   "src": [
+    "cur"
+   ],
+   "quote": "①マン・ツー・マン、あるいは少人数授業による専攻実技・演習"
+  },
+  {
+   "what": "Admission to the Faculty of Music: results of the national Common Test for University Admissions plus practical examinations set separately by each major (from the 2021 entrance examination).",
+   "kind": "requirement",
+   "person": null,
+   "from": "2021",
+   "to": null,
+   "src": [
+    "adm"
+   ],
+   "quote": "選抜試験においては大学入学共通テストの結果に加え、各専攻別に独自の実技試験を行い、多様な評価方法による選抜を行います。"
+  },
+  {
+   "what": "Composition: two undergraduate tracks, composition and écriture (harmony, fugue and other writing techniques).",
+   "kind": "curriculum",
+   "person": null,
+   "from": null,
+   "to": null,
+   "src": [
+    "d_comp"
+   ],
+   "quote": "学部では、「作曲専攻」と「エクリチュール（和声・フーガなど音 楽書法）専攻」の二つの専攻が設けられています。",
+   "asOf": "2026-12"
+  },
+  {
+   "what": "Piano: at the end of the second year a practical examination of about 40 minutes with a work by Bach and works from at least one other period (baroque, classical, romantic, modern).",
+   "kind": "requirement",
+   "person": null,
+   "from": null,
+   "to": null,
+   "src": [
+    "d_inst"
+   ],
+   "quote": "2年次の後期末にはバッハ作品と、バロック、古典、ロマン、近現代から異なる1つ以上の時代を選択し、約40分のプログラムを演奏する実技試験がそれぞれ課されます。",
+   "asOf": "2026-12"
+  },
+  {
+   "what": "Strings: the master's degree can be completed either with a thesis and a performance examination or with a performance examination alone; the doctorate requires both a performance examination and a dissertation.",
+   "kind": "requirement",
+   "person": null,
+   "from": null,
+   "to": null,
+   "src": [
+    "d_inst"
+   ],
+   "quote": "弦楽専攻では修士課程の修了要件として2つの選択肢があります。修士論文を書いて演奏審査を受ける場合と、演奏審査のみの場合です。",
+   "asOf": "2026-12"
+  },
+  {
+   "what": "Chamber music: compulsory \"Chamber Music I\" for first-year string, wind and percussion students; elective Chamber Music II-IV in self-formed groups (about 70 groups), coached by one or two teachers per group.",
+   "kind": "curriculum",
+   "person": null,
+   "from": null,
+   "to": null,
+   "src": [
+    "d_inst"
+   ],
+   "quote": "音楽学部1年次の管弦打楽器専攻学生を対象として、室内楽の基礎を学ぶ必修科目「室内楽Ⅰ」、2年次からの学生が自主的にグループを組み履修する選択科目「室内楽Ⅱ・Ⅲ・Ⅳ」",
+   "asOf": "2026-12"
+  },
+  {
+   "what": "Conducting: originally students transferred into the department in the third year; now they enter in the first year. In the fourth year they conduct an orchestra in the internal and graduation concerts.",
+   "kind": "curriculum",
+   "person": null,
+   "from": null,
+   "to": null,
+   "src": [
+    "d_cond"
+   ],
+   "quote": "4年次には、実際にオーケストラを指揮して「学内演奏会」や「卒業演奏会」を行います。",
+   "asOf": "2026-12"
+  },
+  {
+   "what": "Musicology: students with outstanding results and the required credits by the end of the second year may graduate in three years.",
+   "kind": "requirement",
+   "person": null,
+   "from": null,
+   "to": null,
+   "src": [
+    "d_mus"
+   ],
+   "quote": "2年次末までの段階で、所定の単位数を修得し、かつきわめて優れた成績を挙げた者については、学部を3年で卒業する途が開かれています。",
+   "asOf": "2026-12"
+  },
+  {
+   "what": "Vocal music: individual lessons throughout the four undergraduate years, with chorus in years 1-3, vocal ensemble and opera classes.",
+   "kind": "curriculum",
+   "person": null,
+   "from": null,
+   "to": null,
+   "src": [
+    "d_voc"
+   ],
+   "quote": "学部4年間を通して、個人レッスンでは、発声などの基礎的な声楽技術を習得すると同時にソリストとして求められる高い音楽表現能力を学びます。",
+   "asOf": "2026-12"
+  },
+  {
+   "what": "Traditional Japanese music: Western solfège is part of the curriculum, alongside individual lessons, ensemble practice in concert form and a public graduation examination.",
+   "kind": "curriculum",
+   "person": null,
+   "from": null,
+   "to": null,
+   "src": [
+    "d_hog"
+   ],
+   "quote": "幅広い音楽の基礎能力を高めるため、洋楽ソルフェージュを取り入れることにより、多様化する音楽に対応できる力を育むことができます。",
+   "asOf": "2026-12"
+  },
+  {
+   "what": "Electronic music course set up in the Department of Composition in 1997; early music major and Literary Arts course in 1999; Department of Musical Creativity and the Environment in 2002.",
+   "kind": "reform",
+   "person": null,
+   "from": "1997",
+   "to": "2002",
+   "src": [
+    "musout"
+   ],
+   "quote": "平成9年には作曲科に電子音楽コースの設置、平成11年には古楽専攻及び一般教育等改組に伴う言語芸術講座の設置、また平成14年には音楽環境創造科の設置など、様々な改革をおこなっている。"
+  },
+  {
+   "what": "Early music education programmes of the Faculty of Music: Early Education Project (from 2014), Special Soloist Program (from 2016), Tokyo Geidai Junior Academy (from 2017).",
+   "kind": "reform",
+   "person": null,
+   "from": "2014",
+   "to": null,
+   "src": [
+    "wja",
+    "eerc"
+   ],
+   "quote": "早期教育プロジェクト (EEP)（2014年度より開始）"
+  },
+  {
+   "what": "Staff reform at the Tokyo Music School in 1946 under the new principal Komiya Toyotaka, involving the dismissal of a large number of teachers.",
+   "kind": "reform",
+   "person": "小宮 豊隆",
+   "from": "1946",
+   "to": null,
+   "src": [
+    "wtms"
+   ],
+   "quote": "新校長 小宮豊隆 の主導で職員の大量罷免を伴う学内改革が行われた"
+  }
+ ],
+ "history": [
+  {
+   "year": 1879,
+   "to": null,
+   "what": "October: the Ministry of Education sets up the Music Investigation Committee (音楽取調掛) with Isawa Shuji as its officer in charge: the origin of the Tokyo Music School.",
+   "kind": "founding",
+   "src": [
+    "hist",
+    "musout",
+    "wja"
+   ],
+   "quote": "明治12年10月、文部省に我が国の音楽教育を実施するに当たっての諸事項を調査するため、音楽取調掛を設置し、御用掛に初代の東京音楽学校校長となった伊澤修二が任命されました。"
+  },
+  {
+   "year": 1880,
+   "to": null,
+   "what": "March: the committee's office opens on Ministry land in Hongo and begins research on Japanese and foreign music and the training of music teachers.",
+   "kind": "other",
+   "src": [
+    "hist"
+   ],
+   "quote": "翌13年3月、本郷の文部省用地に取調官署が置かれ、内外音楽の調査をはじめ多くの事業を開始する"
+  },
+  {
+   "year": 1881,
+   "to": null,
+   "what": "February: ten string instruments (violins, violas, cellos, double basses) ordered by the foreign adviser L. W. Mason arrive from Boston: the beginning of string teaching.",
+   "kind": "other",
+   "src": [
+    "d_inst"
+   ],
+   "quote": "1881（明治14）年2月、お雇い外国人L.W.メーソンの注文により、ボストンから「バイヲリン」「ビヲラ」「ビヲロンセロ」「ダブルベイス」があわせて10挺到着し、音楽取調掛に備え付けられた"
+  },
+  {
+   "year": 1885,
+   "to": null,
+   "what": "The committee is called 音楽取調所 from February and 音楽取調掛 again from December.",
+   "kind": "rename",
+   "src": [
+    "hist"
+   ],
+   "quote": "音楽取調掛は、その後、明治18年2月には音楽取調所、同年12月に音楽取調掛となり"
+  },
+  {
+   "year": 1887,
+   "to": null,
+   "what": "October: the Music Investigation Committee is renamed Tokyo Music School (東京音楽学校); ja.wikipedia dates the renaming to 4 October 1887.",
+   "kind": "founding",
+   "src": [
+    "hist",
+    "wtms",
+    "wja",
+    "enhist"
+   ],
+   "quote": "明治20年10月に東京音楽学校と改称し"
+  },
+  {
+   "year": 1890,
+   "to": null,
+   "what": "May: the school moves to its present site in Ueno Park; the new building with the Sogakudo concert hall is opened on 12 May 1890 (ja.wikipedia).",
+   "kind": "building",
+   "src": [
+    "hist",
+    "wja",
+    "musout"
+   ],
+   "quote": "明治23年5月西四軒寺跡（現在地）に移転しました"
+  },
+  {
+   "year": 1893,
+   "to": 1899,
+   "what": "The school is placed under the Higher Normal School as an attached school (ja.wikipedia: imperial ordinance of 28 June 1893).",
+   "kind": "status",
+   "src": [
+    "hist",
+    "wtms"
+   ],
+   "quote": "明治26年からは一時、高等師範学校の附属学校となったが、同32年4月には再び独立し"
+  },
+  {
+   "year": 1899,
+   "to": null,
+   "what": "April: the Tokyo Music School becomes independent again (ja.wikipedia: 4 April 1899).",
+   "kind": "status",
+   "src": [
+    "hist",
+    "wtms"
+   ],
+   "quote": "明治26年からは一時、高等師範学校の附属学校となったが、同32年4月には再び独立し"
+  },
+  {
+   "year": 1900,
+   "to": null,
+   "what": "A vocal section of the main course (本科声楽部) is set up to train professional singers; organ becomes a specialised subject; an ensemble class is introduced in the postgraduate course.",
+   "kind": "reform",
+   "src": [
+    "d_voc",
+    "d_inst"
+   ],
+   "quote": "東京音楽学校時代の1900（明治33）年、声楽の専門家の育成を目指す「本科声楽部」が置かれました"
+  },
+  {
+   "year": 1907,
+   "to": null,
+   "what": "September: an office for the investigation of traditional Japanese music (邦楽調査掛) is set up.",
+   "kind": "other",
+   "src": [
+    "wtms"
+   ],
+   "quote": "1907年 9月17日 に邦楽調査掛が設置され古邦楽の採譜・演奏が始まった"
+  },
+  {
+   "year": 1931,
+   "to": null,
+   "what": "A composition department is established in the main course of the Tokyo Music School (ja.wikipedia: 25 April 1931).",
+   "kind": "reform",
+   "src": [
+    "d_comp",
+    "wtms"
+   ],
+   "quote": "1931年 - 4月25日本科に作曲科設置（省令）。"
+  },
+  {
+   "year": 1935,
+   "to": null,
+   "what": "The first wind students (flute, oboe, trombone) enter the preparatory course; a student wind band is founded.",
+   "kind": "other",
+   "src": [
+    "d_inst"
+   ],
+   "quote": "東京音楽学校の管楽器専攻第1回生は1935（昭和10）年に予科に入学した3名で、フルート、オーボエ、トロンボーンを専攻しました。"
+  },
+  {
+   "year": 1936,
+   "to": null,
+   "what": "June: a department of traditional Japanese music (邦楽科: noh, koto, nagauta) is established.",
+   "kind": "reform",
+   "src": [
+    "hist",
+    "d_hog",
+    "wtms"
+   ],
+   "quote": "昭和11年6月邦楽科が設置されたのをはじめとして幾度か制度その他の改革を経て、昭和27年3月廃校となりました"
+  },
+  {
+   "year": 1946,
+   "to": null,
+   "what": "Internal reform of the Tokyo Music School under the new principal Komiya Toyotaka, with the dismissal of many teachers.",
+   "kind": "reform",
+   "src": [
+    "wtms"
+   ],
+   "quote": "新校長 小宮豊隆 の主導で職員の大量罷免を伴う学内改革が行われた"
+  },
+  {
+   "year": 1949,
+   "to": null,
+   "what": "May: Tokyo University of the Arts is established under the National School Establishment Law, incorporating the Tokyo Fine Arts School and the Tokyo Music School; the Faculty of Music starts with five departments (composition, vocal music, instrumental music, conducting, musicology).",
+   "kind": "merger",
+   "src": [
+    "profile",
+    "hist",
+    "enhist",
+    "wja"
+   ],
+   "quote": "昭和24年5月に設置され、美術学部（絵画科・彫刻科・工芸科・建築科・芸術学科）、音楽学部（作曲科・声楽科・器楽科・指揮科・楽理科）の2学部10学科と附属図書館が置かれました。"
+  },
+  {
+   "year": 1950,
+   "to": null,
+   "what": "April: a Department of Traditional Japanese Music is set up in the Faculty of Music, after a debate about its continuation during the transition to the new university.",
+   "kind": "reform",
+   "src": [
+    "hist",
+    "d_hog"
+   ],
+   "quote": "昭和25年4月 音楽学部に邦楽科を設置"
+  },
+  {
+   "year": 1951,
+   "to": null,
+   "what": "April: the Practical Music Course (大学別科) is established.",
+   "kind": "reform",
+   "src": [
+    "hist"
+   ],
+   "quote": "昭和26年4月 大学別科（音楽）を設置"
+  },
+  {
+   "year": 1952,
+   "to": null,
+   "what": "March: the Tokyo Fine Arts School and the Tokyo Music School are abolished by an amendment of the National School Establishment Law.",
+   "kind": "closure",
+   "src": [
+    "hist",
+    "wtms"
+   ],
+   "quote": "昭和27年3月 国立学校設置法の改正により、東京美術学校，東京音楽学校を廃止"
+  },
+  {
+   "year": 1954,
+   "to": null,
+   "what": "April: advanced courses (専攻科) in fine arts and music are set up; the Music High School attached to the Faculty of Music opens in Kanda-Surugadai, Chiyoda.",
+   "kind": "reform",
+   "src": [
+    "hist"
+   ],
+   "quote": "昭和29年4月 音楽学部附属音楽高等学校を千代田区神田駿河台に設置"
+  },
+  {
+   "year": 1963,
+   "to": null,
+   "what": "April: the Graduate Schools of Fine Arts and of Music (master's programmes) are established.",
+   "kind": "reform",
+   "src": [
+    "hist",
+    "musout",
+    "enhist"
+   ],
+   "quote": "昭和38年4月 大学院美術研究科、音楽研究科（修士課程）を設置"
+  },
+  {
+   "year": 1964,
+   "to": 1978,
+   "what": "An ensemble studio, the forerunner of the chamber music course, is set up (chamber ensemble course 1972, chamber music course 1978).",
+   "kind": "reform",
+   "src": [
+    "d_inst"
+   ],
+   "quote": "室内楽講座の前身は1964（昭和39）年に設置されたアンサンブル研究室で"
+  },
+  {
+   "year": 1975,
+   "to": null,
+   "what": "April: the Training Center for Foreign Languages and Diction is established.",
+   "kind": "other",
+   "src": [
+    "hist"
+   ],
+   "quote": "昭和50年4月 美術学部工芸科を改組し、工芸科とデザイン科を設置 言語・音声トレーニングセンターを設置"
+  },
+  {
+   "year": 1977,
+   "to": null,
+   "what": "April: doctoral programmes are added to the Graduate Schools of Fine Arts and of Music.",
+   "kind": "reform",
+   "src": [
+    "hist",
+    "musout",
+    "enhist"
+   ],
+   "quote": "昭和52年4月 大学院美術研究科、音楽研究科に博士後期課程を設置"
+  },
+  {
+   "year": 1984,
+   "to": null,
+   "what": "The old Sogakudo concert hall of 1890 is dismantled because of its age; until 1998 concerts are held in a rehearsal hall.",
+   "kind": "building",
+   "src": [
+    "musout"
+   ],
+   "quote": "明治23年創建のコンサートホールである旧奏楽堂が老朽化等のため昭和59年に解体されて以来、学内での演奏会は練習ホールでおこなわれていたが、平成10年には新奏楽堂を開館した。"
+  },
+  {
+   "year": 1987,
+   "to": null,
+   "what": "October: the old Sogakudo of the Tokyo Music School is rebuilt in Ueno Park.",
+   "kind": "building",
+   "src": [
+    "wja"
+   ],
+   "quote": "1987年 （昭和62年）10月： 旧東京音楽学校奏楽堂 が 上野恩賜公園 内に復元完成。"
+  },
+  {
+   "year": 1991,
+   "to": null,
+   "what": "October: the Toride campus (Ibaraki) opens.",
+   "kind": "building",
+   "src": [
+    "hist",
+    "enhist"
+   ],
+   "quote": "平成3年10月 取手校地を開設"
+  },
+  {
+   "year": 1995,
+   "to": null,
+   "what": "April: the attached Music High School moves from Ochanomizu to the Ueno campus.",
+   "kind": "building",
+   "src": [
+    "hist",
+    "wja"
+   ],
+   "quote": "音楽学部附属高等学校を上野校地に移転"
+  },
+  {
+   "year": 1997,
+   "to": null,
+   "what": "April: the Performing Arts Center is established; an electronic music course is set up in the Department of Composition.",
+   "kind": "reform",
+   "src": [
+    "hist",
+    "musout"
+   ],
+   "quote": "平成9年4月 演奏芸術センターを設置"
+  },
+  {
+   "year": 1998,
+   "to": null,
+   "what": "The new Sogakudo concert hall opens on the Ueno campus, with a pipe organ and a movable ceiling for adjusting the acoustics.",
+   "kind": "building",
+   "src": [
+    "musout",
+    "wja"
+   ],
+   "quote": "平成10年には新奏楽堂を開館した。この奏楽堂はパイプオルガンを備え、可動式天井により音響効果を調整できるコンサートホールである。"
+  },
+  {
+   "year": 1999,
+   "to": null,
+   "what": "The early music major and the Literary Arts course are set up in the Faculty of Music; the Faculty of Fine Arts gains the Department of Intermedia Art.",
+   "kind": "reform",
+   "src": [
+    "musout",
+    "hist"
+   ],
+   "quote": "平成11年には古楽専攻及び一般教育等改組に伴う言語芸術講座の設置"
+  },
+  {
+   "year": 2001,
+   "to": null,
+   "what": "April: the post of vice president is created; administration and student offices are unified.",
+   "kind": "status",
+   "src": [
+    "hist",
+    "wja"
+   ],
+   "quote": "平成13年4月 副学長の設置"
+  },
+  {
+   "year": 2002,
+   "to": null,
+   "what": "April: the Department of Musical Creativity and the Environment is established on the Toride campus by reorganising existing departments of the Faculty of Music.",
+   "kind": "reform",
+   "src": [
+    "hist",
+    "d_mce",
+    "musout"
+   ],
+   "quote": "音楽学部の既設学科を改組し、音楽環境創造科を取手校地に設置"
+  },
+  {
+   "year": 2004,
+   "to": null,
+   "what": "April: the university becomes a national university corporation (国立大学法人東京藝術大学).",
+   "kind": "status",
+   "src": [
+    "hist",
+    "enhist",
+    "wja"
+   ],
+   "quote": "法人格を取得し、「国立大学法人東京藝術大学」となり、同時に東京藝術大学を設置"
+  },
+  {
+   "year": 2005,
+   "to": null,
+   "what": "April: the Yokohama campus opens with the Graduate School of Film and New Media.",
+   "kind": "reform",
+   "src": [
+    "hist",
+    "enhist"
+   ],
+   "quote": "平成17年4月 横浜校地を開設 大学院映像研究科（修士課程）映画専攻を設置"
+  },
+  {
+   "year": 2006,
+   "to": null,
+   "what": "April: the master's major in musicology is reorganised into Musicology and Music Studies (音楽文化学専攻). September: the Senju campus opens and the Department of Musical Creativity and the Environment moves there.",
+   "kind": "building",
+   "src": [
+    "hist",
+    "musout",
+    "enhist"
+   ],
+   "quote": "平成18年9月 千住校地を開設 音楽学部音楽環境創造科を千住校地に移転"
+  },
+  {
+   "year": 2008,
+   "to": null,
+   "what": "1 April: the English name is changed from Tokyo National University of Fine Arts and Music to Tokyo University of the Arts.",
+   "kind": "rename",
+   "src": [
+    "wen",
+    "wja"
+   ],
+   "quote": "On April 1, 2008, the university changed its English name from \" Tokyo National University of Fine Arts and Music \" to \"Tokyo University of the Arts\"."
+  },
+  {
+   "year": 2014,
+   "to": null,
+   "what": "September: the university is selected for the Top Global University Project (スーパーグローバル大学創成支援事業).",
+   "kind": "status",
+   "src": [
+    "wja"
+   ],
+   "quote": "2014年 （平成26年）9月： スーパーグローバル大学 創成支援事業に採択。"
+  },
+  {
+   "year": 2016,
+   "to": null,
+   "what": "April: an opera major is added to the master's programme of the Graduate School of Music; the Graduate School of Global Arts is established; Sawa Kazuki (violin) becomes president.",
+   "kind": "reform",
+   "src": [
+    "hist",
+    "d_voc",
+    "former"
+   ],
+   "quote": "平成28年4月 大学院音楽研究科（修士課程）にオペラ専攻を設置"
+  },
+  {
+   "year": 2017,
+   "to": null,
+   "what": "4 October: 130th anniversary; the designation \"TOKYO GEIDAI\" is adopted.",
+   "kind": "other",
+   "src": [
+    "g26"
+   ],
+   "quote": "東京藝術大学は2017年10月4日に創立130周年 を迎え、新たに大学呼称「TOKYO GEIDAI」を制定"
+  },
+  {
+   "year": 2022,
+   "to": null,
+   "what": "1 April: Hibino Katsuhiko becomes president (term to 31 March 2028); the Center of Creative Inheritance for the Future is established; the university joins the Shared Campus network.",
+   "kind": "leadership",
+   "src": [
+    "pres21",
+    "hist",
+    "officials",
+    "closeup"
+   ],
+   "quote": "任 期 ： 令和４年４月１日から令和１０年３月３１日まで"
+  },
+  {
+   "year": 2023,
+   "to": null,
+   "what": "April: the Geidai Platform of Arts and Knowledge for the Future (芸術未来研究場) is established.",
+   "kind": "other",
+   "src": [
+    "hist"
+   ],
+   "quote": "令和5年4月 芸術未来研究場を設置"
+  },
+  {
+   "year": 2026,
+   "to": null,
+   "what": "26 February: the acoustic reflector above the stage of the Sogakudo concert hall falls; the hall is closed, and reopening is planned for the first half of the 2028 academic year after structural reinforcement and replacement of the stage and reflector.",
+   "kind": "building",
+   "src": [
+    "sogaku"
+   ],
+   "quote": "令和8年（2026年）2月26日（木）に発生いたしました東京藝術大学奏楽堂（以下「奏楽堂」）の舞台上部天井音響反射板の落下事故"
+  },
+  {
+   "year": 2026,
+   "to": null,
+   "what": "April: a Games and Interactive Arts major is added to the Graduate School of Film and New Media.",
+   "kind": "reform",
+   "src": [
+    "hist",
+    "g26"
+   ],
+   "quote": "令和8年4月 大学院映像研究科（修士課程）にゲーム・インタラクティブアート専攻を設置"
+  }
+ ],
+ "partners": [
+  {
+   "name": "ミュンヘン音楽演劇大学 (Hochschule für Musik und Theater München)",
+   "kind": "bilateral",
+   "from": "1989-07-31",
+   "asOf": "2026-05",
+   "src": [
+    "g26"
+   ],
+   "quote": "ミュンヘン音楽演劇大学 ドイツ連邦共和国 平成元年 7 月 31 日 音楽学部",
+   "note": "Inter-university exchange agreement; responsible unit: Faculty of Music. Earliest of the 18 agreements involving the Faculty of Music in the 2026 table."
+  },
+  {
+   "name": "シベリウス音楽院 (Sibelius Academy)",
+   "kind": "bilateral",
+   "from": "1992-12-10",
+   "asOf": "2026-05",
+   "src": [
+    "g26",
+    "d_inst"
+   ],
+   "quote": "シベリウス音楽院 フィンランド共和国 平成 4 年 12 月 10 日 音楽学部",
+   "note": "Inter-university exchange agreement; responsible unit: Faculty of Music. The wind department reports student exchange with the Sibelius Academy in 2022 and 2023."
+  },
+  {
+   "name": "中央音楽学院 (Central Conservatory of Music)",
+   "kind": "bilateral",
+   "from": "1993-04-01",
+   "asOf": "2026-05",
+   "src": [
+    "g26"
+   ],
+   "quote": "中央音楽学院 中華人民共和国 平成 5 年 4 月 1 日 音楽学部",
+   "note": "Inter-university exchange agreement; responsible unit: Faculty of Music. "
+  },
+  {
+   "name": "ウィーン国立音楽大学 (University of Music and Performing Arts Vienna)",
+   "kind": "bilateral",
+   "from": "1996-05-27",
+   "asOf": "2026-05",
+   "src": [
+    "g26"
+   ],
+   "quote": "ウィーン国立音楽大学 オーストリア共和国 平成 8 年 5 月 27 日 音楽学部",
+   "note": "Inter-university exchange agreement; responsible unit: Faculty of Music. "
+  },
+  {
+   "name": "パリ国立高等音楽舞踊院 (Conservatoire National Supérieur de Musique et de Danse de Paris)",
+   "kind": "bilateral",
+   "from": "1997-11-10",
+   "asOf": "2026-05",
+   "src": [
+    "g26"
+   ],
+   "quote": "パリ国立高等音楽舞踊院 フランス共和国 平成 9 年 11 月 10 日 音楽学部",
+   "note": "Inter-university exchange agreement; responsible unit: Faculty of Music. "
+  },
+  {
+   "name": "英国王立音楽院 (Royal Academy of Music)",
+   "kind": "bilateral",
+   "from": "1998-05-18",
+   "asOf": "2026-05",
+   "src": [
+    "g26"
+   ],
+   "quote": "英国王立音楽院 英国 平成 10 年 5 月 18 日 音楽学部",
+   "note": "Inter-university exchange agreement; responsible unit: Faculty of Music. "
+  },
+  {
+   "name": "ソウル大学校音楽大学 (College of Music, Seoul National University)",
+   "kind": "bilateral",
+   "from": "2001-04-24",
+   "asOf": "2026-05",
+   "src": [
+    "g26"
+   ],
+   "quote": "ソウル大学校音楽大学 大韓民国 平成 13 年 4 月 24 日 音楽学部",
+   "note": "Inter-university exchange agreement; responsible unit: Faculty of Music. "
+  },
+  {
+   "name": "王立北部音楽院 (Royal Northern College of Music)",
+   "kind": "bilateral",
+   "from": "2001-10-12",
+   "asOf": "2026-05",
+   "src": [
+    "g26"
+   ],
+   "quote": "王立北部音楽院 英国 平成 13 年 10 月 12 日 音楽学部",
+   "note": "Inter-university exchange agreement; responsible unit: Faculty of Music. "
+  },
+  {
+   "name": "ウズベキスタン国立音楽院 (State Conservatory of Uzbekistan)",
+   "kind": "bilateral",
+   "from": "2004-05-05",
+   "asOf": "2026-05",
+   "src": [
+    "g26"
+   ],
+   "quote": "ウズベキスタン国立音楽院 ウズベキスタン共和国 平成 16 年 5 月 5 日 音楽学部",
+   "note": "Inter-university exchange agreement; responsible unit: Faculty of Music. "
+  },
+  {
+   "name": "上海音楽学院 (Shanghai Conservatory of Music)",
+   "kind": "bilateral",
+   "from": "2004-12-16",
+   "asOf": "2026-05",
+   "src": [
+    "g26"
+   ],
+   "quote": "上海音楽学院 中華人民共和国 平成 16 年 12 月 16 日 音楽学部",
+   "note": "Inter-university exchange agreement; responsible unit: Faculty of Music. "
+  },
+  {
+   "name": "新疆芸術学院 (Xinjiang Arts Institute)",
+   "kind": "bilateral",
+   "from": "2005-11-24",
+   "asOf": "2026-05",
+   "src": [
+    "g26"
+   ],
+   "quote": "新疆芸術学院 中華人民共和国 平成 17 年 11 月 24 日 美術学部・音楽学部",
+   "note": "Inter-university exchange agreement; responsible units: Faculties of Fine Arts and Music."
+  },
+  {
+   "name": "韓国芸術綜合学校 (Korea National University of Arts)",
+   "kind": "bilateral",
+   "from": "2005-12-06",
+   "asOf": "2026-05",
+   "src": [
+    "g26"
+   ],
+   "quote": "韓国芸術綜合学校 大韓民国 平成 17 年 12 月 6 日 美術学部・音楽学部",
+   "note": "Inter-university exchange agreement; responsible units: Faculties of Fine Arts and Music."
+  },
+  {
+   "name": "ジュネーヴ音楽大学 (Haute École de Musique de Genève)",
+   "kind": "bilateral",
+   "from": "2014-06-01",
+   "asOf": "2026-05",
+   "src": [
+    "g26"
+   ],
+   "quote": "ジュネーヴ音楽大学 スイス連邦 平成 26 年 6 月 1 日 音楽学部",
+   "note": "Inter-university exchange agreement; responsible unit: Faculty of Music. The English line of the table spells the name \"Haunte Ecole de Musique de Geneve\"."
+  },
+  {
+   "name": "リスト音楽院 (The Liszt Ferenc Academy of Music)",
+   "kind": "bilateral",
+   "from": "2015-07-24",
+   "asOf": "2026-05",
+   "src": [
+    "g26"
+   ],
+   "quote": "リスト音楽院 ハンガリー 平成 27 年 7 月 24 日 音楽学部",
+   "note": "Inter-university exchange agreement; responsible unit: Faculty of Music. English line of the same table: \"The Liszt Ferenc Academy of Music Hungary 24 July, 2015 Music\"."
+  },
+  {
+   "name": "ベルリン芸術大学 (Berlin University of the Arts)",
+   "kind": "bilateral",
+   "from": "2015-10-09",
+   "asOf": "2026-05",
+   "src": [
+    "g26"
+   ],
+   "quote": "ベルリン芸術大学 ドイツ連邦共和国 平成 27 年 10 月 9 日 音楽学部",
+   "note": "Inter-university exchange agreement; responsible unit: Faculty of Music. "
+  },
+  {
+   "name": "アンスバッハ応用科学大学 (Ansbach University of Applied Sciences)",
+   "kind": "bilateral",
+   "from": "2022-08-29",
+   "asOf": "2026-05",
+   "src": [
+    "g26"
+   ],
+   "quote": "アンスバッハ応用科学大学 ドイツ連邦共和国 令和 4 年 8 月 29 日 音楽学部",
+   "note": "Inter-university exchange agreement; responsible unit: Faculty of Music. "
+  },
+  {
+   "name": "モンクット王工科大学ラートクラバン校 IMSE (King Mongkut's Institute of Technology Ladkrabang)",
+   "kind": "bilateral",
+   "from": "2023-02-28",
+   "asOf": "2026-05",
+   "src": [
+    "g26"
+   ],
+   "quote": "モンクット王工科大学ラートクラバン校（IMSE） タイ王国 令和 5 年 2 月 28 日 音楽学部",
+   "note": "Inter-university exchange agreement; responsible unit: Faculty of Music. The English line of the table spells the name \"King Mongkut's Institute of Tecnology Lardkrabang (IMSE)\"."
+  },
+  {
+   "name": "リヨン国立高等音楽院 (Conservatoire national supérieur musique et danse de Lyon)",
+   "kind": "bilateral",
+   "from": "2024-05-17",
+   "asOf": "2026-05",
+   "src": [
+    "g26",
+    "d_inst"
+   ],
+   "quote": "リヨン国立高等音楽院 フランス共和国 令和 6 年 5 月 17 日 音楽学部",
+   "note": "Inter-university exchange agreement; responsible unit: Faculty of Music. The wind department reports a percussion exchange with Lyon in 2023."
+  },
+  {
+   "name": "Shared Campus",
+   "kind": "network",
+   "from": "2022",
+   "asOf": "2026-12",
+   "src": [
+    "closeup"
+   ],
+   "quote": "国谷 藝大はShared Campus*にも参加しています。",
+   "note": "Cooperation platform for international education formats and research networks founded by seven European and Asian arts universities; Geidai has taken part since 2022 according to the same official interview."
+  }
+ ],
+ "gaps": [
+  "Complete list of the deans of the Faculty of Music (音楽学部長) since 1949: not published on www.geidai.ac.jp. Only single terms could be documented (Kato Yoshiyuki 1949-, Fukui Naotoshi from 1963, Ishiketa Mareo 1974, Hattori Kozo 1986-1990, Kawai Manabu from 2003, Sawa Kazuki from 2014-04, Sako Akiyoshi 2018, Sugimoto Kazuhiro 2025, Fukunaka Fuyuko 2026); Shimofusa Kan'ichi and Harada Shigeo are named as former deans in ja.wikipedia without dates and were left out. Wikipedia has no articles for several recent deans.",
+  "Exact start date of Fukunaka Fuyuko as dean of the Faculty of Music: not stated (between 2025-08-01 and 2026-04-01); start dates of the current vice presidents (副学長) are not given on the officials page.",
+  "Heads of the individual departments (科主任 / 専攻主任) of the Faculty of Music are not named on the official pages.",
+  "No official single figure for all music students (undergraduate + graduate + Practical Music Course) or for the whole university; only the separate table rows are quotable (2026: 990 + 349 + 54 in music; 2,001 undergraduates + 1,256 graduates for the university). Sums were not recorded as facts.",
+  "Figures before 2018: only the 2018, 2025 and 2026 editions of the university outline (大学概要) were found on the official site; the publication page links only the current edition and web.archive.org is not reachable. English Wikipedia gives 2017 totals only.",
+  "Total staff (staff_total): the outline gives teaching staff (257) and administrative/technical staff (165 + 9 = 174) in separate tables, no combined figure; not recorded. Budget is recorded as total ordinary expenses of the corporation (no music-only budget exists).",
+  "Share of international students (intl_share_pct): not published; only head counts.",
+  "Part-time lecturers (非常勤講師) and accompanists are not in the official staff list; project staff without a teaching field (international exchange, public relations, concert operations, orchestra stage management) were left out of the teachers list.",
+  "Credits per programme (124 credits etc.) and detailed curricula: not found on the fetched pages; years of study only.",
+  "Network memberships (AEC, ELIA, Asian alliances): no statement found on the fetched official pages; only the Shared Campus participation (2022) and the bilateral exchange agreements are documented. Agreements run by the Fine Arts, Film and Global Arts schools or university-wide agreements were not recorded.",
+  "Tokyo Music School: no student or staff numbers found for 1887-1949; teacher lists of the school were not collected (ja.wikipedia has an unsourced list).",
+  "Reading of the name 青木保 (head of the Music Investigation Committee in 1886) is not given by the source; nameLatin left empty. Latin forms of other historical names not on the official list (Kozu Senzaburo, Shimazaki Akataro, Uehara Rokushiro) are Hepburn romanisations.",
+  "Faculty of Fine Arts, Graduate School of Film and New Media and Graduate School of Global Arts: recorded as units and deans only, as instructed; no teachers or programmes."
+ ],
+ "conflicts": [
+  {
+   "what": "Tanaka Kotaro, head of the Tokyo Music School 1945-1946: principal or acting?",
+   "a": "Official list (www.geidai.ac.jp, 歴代校長及び学長; 大学概要 2026): 田中 耕太郎, 校長, 昭20～昭21.",
+   "b": "ja.wikipedia (東京音楽学校 (旧制)): head of the Ministry's school education bureau acting as 校長事務取扱 from 1945-10-15 to 1946-01-26.",
+   "resolution": "Recorded with the official title 校長 and acting=false, exact days from ja.wikipedia; the discrepancy is mentioned in the note."
+  },
+  {
+   "what": "End of Watanabe Ryusei's term as principal of the Tokyo Music School.",
+   "a": "Official list: 渡辺 龍聖, 校長, 明32～明35 (1899-1902).",
+   "b": "ja.wikipedia: 1899-08-04 to 1909-12-20, on leave in the service of the Chinese government from October 1902 to December 1909, while Oshima Yoshinaga became principal on 1902-10-27.",
+   "resolution": "Followed the official list (to = 1902); the formal end date 1909-12-20 is given in the note."
+  },
+  {
+   "what": "Term of Kato Yoshiyuki, last principal of the Tokyo Music School.",
+   "a": "Official list: 加藤 成之, 校長兼任, 昭24 (1949) only.",
+   "b": "ja.wikipedia: 1949-07-27 to 1952-03-31, concurrently dean of the Faculty of Music.",
+   "resolution": "Recorded 1949-07-27 to 1952-03-31 (the school existed until March 1952 according to the official history page as well); the official list seems to give only the year of appointment."
+  },
+  {
+   "what": "Start of Isawa Shuji as principal and founding date of the Tokyo Music School.",
+   "a": "Official pages: the school was named 東京音楽学校 in October 1887 (明治20年10月); the list of principals gives Isawa as 校長 from 1888 (明21).",
+   "b": "ja.wikipedia: renamed on 4 October 1887, Isawa de facto first principal, formally appointed 1888-01-27.",
+   "resolution": "Founding/renaming recorded as October 1887, Isawa's term from 1888-01-27."
+  },
+  {
+   "what": "Dates of the former names in the English Wikipedia infobox.",
+   "a": "en.wikipedia infobox: Tokyo Music School (1897-1947); Tokyo National University of Fine Arts and Music (1947-2008).",
+   "b": "Official history (Japanese and English): Tokyo Music School founded in 1887, merger and foundation of the university in 1949; ja.wikipedia: 31 May 1949.",
+   "resolution": "Followed the official dates (1887, 1949); only the 2008 change of the English name was taken from Wikipedia."
+  },
+  {
+   "what": "Academic titles differ between the Japanese and the English staff list (both dated 1 October 2026).",
+   "a": "Japanese list (教員一覧): 沼口 隆 教授, 盧 慶順 教授, 手嶋 眞佐子 教授, 植村 太郎 准教授, 伊藤 恵 名誉教授.",
+   "b": "English list (Teaching Staff): Takashi Numaguchi Associate Professor, Ro Kyeongsoon Associate Professor, Masako Teshima Associate Professor (in the Opera list), Taro Uemura Professor (in the orchestra entry), Kei Ito Former Professor.",
+   "resolution": "Followed the Japanese list, which is the primary version."
+  },
+  {
+   "what": "Post of Kimizuka Tsuyoshi.",
+   "a": "大学概要 2026 (officials as of 2026-04-01): 理事（総務・施設担当）・事務局長 君塚 剛.",
+   "b": "Officials web page (as of 2026-12-01): listed only as 事務局長 after the five trustees.",
+   "resolution": "Recorded as 事務局長 (role chancellor) following the more recent page; the trustee portfolio is mentioned in the note."
+  },
+  {
+   "what": "International student numbers 2025 and 2026 are counted differently.",
+   "a": "大学概要 2025: 321 (music 56), all enrolled international students except short-term exchange students, including those not yet arrived or on leave.",
+   "b": "大学概要 2026: 252 (music 52), only students with the residence status \"student\" (留学).",
+   "resolution": "Both recorded with their year; the drop is a change of definition, not necessarily of enrolment."
+  },
+  {
+   "what": "Total enrolment in encyclopedias vs. official tables.",
+   "a": "ja.wikipedia infobox: 学生数 3,217 (no year); en.wikipedia infobox: 3,294 students (2017).",
+   "b": "大学概要 2026: 2,001 undergraduate and 1,256 graduate students on 2026-05-01 (plus the Practical Music Course and the high school).",
+   "resolution": "Official table rows recorded per year; of the encyclopedia values only the dated 2017 figure was kept."
+  }
+ ]
+}

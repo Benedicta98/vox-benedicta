@@ -1,0 +1,771 @@
+{
+ "inst": "ram",
+ "researched": "2026-12-29",
+ "sources": [
+  {
+   "id": "s1",
+   "url": "https://en.wikipedia.org/wiki/Royal_Academy_of_Music",
+   "title": "Royal Academy of Music",
+   "publisher": "Wikipedia (angol)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s2",
+   "url": "https://en.wikipedia.org/wiki/List_of_Royal_Academy_of_Music_people",
+   "title": "List of people associated with the Royal Academy of Music",
+   "publisher": "Wikipedia (angol)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s3",
+   "url": "https://de.wikipedia.org/wiki/Royal_Academy_of_Music",
+   "title": "Royal Academy of Music",
+   "publisher": "Wikipedia (német)",
+   "kind": "encyclopedia",
+   "lang": "de",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  },
+  {
+   "id": "s4",
+   "url": "https://en.wikipedia.org/wiki/Jonathan_Freeman-Attwood",
+   "title": "Jonathan Freeman-Attwood",
+   "publisher": "Wikipedia (angol)",
+   "kind": "encyclopedia",
+   "lang": "en",
+   "accessed": "2026-12-29",
+   "published": null,
+   "archiveOf": null
+  }
+ ],
+ "names": [
+  {
+   "name": "Royal Academy of Music",
+   "from": "1822",
+   "to": null,
+   "src": [
+    "s1",
+    "s3"
+   ],
+   "quote": "is one of the oldest music schools in the United Kingdom, founded in 1822"
+  }
+ ],
+ "leaders": [
+  {
+   "name": "William Crotch",
+   "title": "Principal",
+   "from": "1822",
+   "to": "1832",
+   "src": [
+    "s2",
+    "s3"
+   ],
+   "quote": "William Crotch (1822)",
+   "note": "A záró év a teljesnek jelzett lista következő tételének kezdőéve: a forrás csak a hivatalba lépés évét közli."
+  },
+  {
+   "name": "Cipriani Potter",
+   "title": "Principal",
+   "from": "1832",
+   "to": "1859",
+   "src": [
+    "s2",
+    "s3"
+   ],
+   "quote": "Cipriani Potter (1832)",
+   "note": "A záró év a teljesnek jelzett lista következő tételének kezdőéve: a forrás csak a hivatalba lépés évét közli."
+  },
+  {
+   "name": "Charles Lucas",
+   "title": "Principal",
+   "from": "1859",
+   "to": "1866",
+   "src": [
+    "s2",
+    "s3"
+   ],
+   "quote": "Charles Lucas (1859)",
+   "note": "A záró év a teljesnek jelzett lista következő tételének kezdőéve: a forrás csak a hivatalba lépés évét közli."
+  },
+  {
+   "name": "Sir William Sterndale Bennett",
+   "title": "Principal",
+   "from": "1866",
+   "to": "1876",
+   "src": [
+    "s2",
+    "s3"
+   ],
+   "quote": "Sir William Sterndale Bennett (1866)",
+   "note": "A záró év a teljesnek jelzett lista következő tételének kezdőéve: a forrás csak a hivatalba lépés évét közli."
+  },
+  {
+   "name": "Sir George Macfarren",
+   "title": "Principal",
+   "from": "1876",
+   "to": "1888",
+   "src": [
+    "s2",
+    "s3"
+   ],
+   "quote": "Sir George Macfarren (1876)",
+   "note": "A záró év a teljesnek jelzett lista következő tételének kezdőéve: a forrás csak a hivatalba lépés évét közli."
+  },
+  {
+   "name": "Sir Alexander Mackenzie",
+   "title": "Principal",
+   "from": "1888",
+   "to": "1924",
+   "src": [
+    "s2",
+    "s3"
+   ],
+   "quote": "Sir Alexander Mackenzie (1888)",
+   "note": "A záró év a teljesnek jelzett lista következő tételének kezdőéve: a forrás csak a hivatalba lépés évét közli."
+  },
+  {
+   "name": "Sir John McEwen",
+   "title": "Principal",
+   "from": "1924",
+   "to": "1936",
+   "src": [
+    "s2",
+    "s3"
+   ],
+   "quote": "Sir John McEwen (1924)",
+   "note": "A záró év a teljesnek jelzett lista következő tételének kezdőéve: a forrás csak a hivatalba lépés évét közli."
+  },
+  {
+   "name": "Sir Stanley Marchant",
+   "title": "Principal",
+   "from": "1936",
+   "to": "1949",
+   "src": [
+    "s2",
+    "s3"
+   ],
+   "quote": "Sir Stanley Marchant (1936)",
+   "note": "A záró év a teljesnek jelzett lista következő tételének kezdőéve: a forrás csak a hivatalba lépés évét közli."
+  },
+  {
+   "name": "Sir Reginald Thatcher",
+   "title": "Principal",
+   "from": "1949",
+   "to": "1955",
+   "src": [
+    "s2",
+    "s3"
+   ],
+   "quote": "Sir Reginald Thatcher (1949)",
+   "note": "A záró év a teljesnek jelzett lista következő tételének kezdőéve: a forrás csak a hivatalba lépés évét közli."
+  },
+  {
+   "name": "Sir Thomas Armstrong",
+   "title": "Principal",
+   "from": "1955",
+   "to": "1968",
+   "src": [
+    "s2",
+    "s3"
+   ],
+   "quote": "Sir Thomas Armstrong (1955)",
+   "note": "A záró év a teljesnek jelzett lista következő tételének kezdőéve: a forrás csak a hivatalba lépés évét közli."
+  },
+  {
+   "name": "Sir Anthony Lewis",
+   "title": "Principal",
+   "from": "1968",
+   "to": "1982",
+   "src": [
+    "s2",
+    "s3"
+   ],
+   "quote": "Sir Anthony Lewis (1968)",
+   "note": "A záró év a teljesnek jelzett lista következő tételének kezdőéve: a forrás csak a hivatalba lépés évét közli."
+  },
+  {
+   "name": "Sir David Lumsden",
+   "title": "Principal",
+   "from": "1982",
+   "to": "1993",
+   "src": [
+    "s2",
+    "s3"
+   ],
+   "quote": "Sir David Lumsden (1982)",
+   "note": "A záró év a teljesnek jelzett lista következő tételének kezdőéve: a forrás csak a hivatalba lépés évét közli."
+  },
+  {
+   "name": "Lynn Harrell",
+   "title": "Principal",
+   "from": "1993",
+   "to": "1995",
+   "src": [
+    "s2",
+    "s3"
+   ],
+   "quote": "Lynn Harrell (1993)",
+   "note": "A záró év a teljesnek jelzett lista következő tételének kezdőéve: a forrás csak a hivatalba lépés évét közli."
+  },
+  {
+   "name": "Sir Curtis Price",
+   "title": "Principal",
+   "from": "1995",
+   "to": "2008",
+   "src": [
+    "s2",
+    "s3"
+   ],
+   "quote": "Sir Curtis Price (1995)",
+   "note": "A záró év a teljesnek jelzett lista következő tételének kezdőéve: a forrás csak a hivatalba lépés évét közli."
+  },
+  {
+   "name": "Jonathan Freeman-Attwood",
+   "title": "Principal",
+   "from": "2008-07",
+   "to": null,
+   "src": [
+    "s1",
+    "s4",
+    "s3"
+   ],
+   "quote": "The current principal of the academy is Jonathan Freeman-Attwood , appointed in July 2008."
+  }
+ ],
+ "officers": [
+  {
+   "name": "Jonathan Freeman-Attwood",
+   "title": "vice-principal and director of studies",
+   "role": "vice",
+   "unit": null,
+   "from": "1995",
+   "to": "2008",
+   "src": [
+    "s4"
+   ],
+   "quote": "He served as vice-principal and director of studies at the Royal Academy of Music from 1995 to 2008 under his predecessor, Sir Curtis Price."
+  },
+  {
+   "name": "Jonathan Freeman-Attwood",
+   "title": "dean of undergraduate studies",
+   "role": "dean",
+   "unit": null,
+   "from": "1991",
+   "to": "1995",
+   "src": [
+    "s4"
+   ],
+   "quote": "This followed a period as dean of undergraduate studies between 1991 and 1995"
+  }
+ ],
+ "units": [
+  {
+   "name": "Historical Performance",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "historical performance",
+    "early music"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "There are also departments for historical performance, musical theatre performance and jazz."
+  },
+  {
+   "name": "Jazz",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "jazz"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "There are also departments for historical performance, musical theatre performance and jazz."
+  },
+  {
+   "name": "Musical Theatre",
+   "kind": "department",
+   "parent": null,
+   "fieldsEn": [
+    "musical theatre"
+   ],
+   "from": null,
+   "to": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "There are also departments for historical performance, musical theatre performance and jazz."
+  }
+ ],
+ "figures": [
+  {
+   "what": "students",
+   "value": 775,
+   "unit": "fő",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "s1"
+   ],
+   "quote": "Students | 775 (2024/25)",
+   "note": "2024/25-ös tanév; a szócikk a brit felsőoktatási statisztikai hivatal (HESA) adatára hivatkozik, amely innen nem volt elérhető."
+  },
+  {
+   "what": "students",
+   "value": 860,
+   "unit": "fő",
+   "year": 2019,
+   "scope": "institution",
+   "src": [
+    "s3"
+   ],
+   "quote": "860 (2019/2020)",
+   "note": "2019/2020-as tanév."
+  },
+  {
+   "what": "teaching_staff",
+   "value": 300,
+   "unit": "fő",
+   "year": 2019,
+   "scope": "institution",
+   "src": [
+    "s3"
+   ],
+   "quote": "300 Mitarbeiter (2019/2020)",
+   "note": "A német szócikk „wissenschaftliche Mitarbeiter” (oktatók, kutatók) megjelölésével, 2019/2020."
+  },
+  {
+   "what": "budget",
+   "value": 33.2,
+   "unit": "millió font",
+   "year": 2024,
+   "scope": "institution",
+   "src": [
+    "s1"
+   ],
+   "quote": "Budget | £ 33.2 million (2024/25)"
+  }
+ ],
+ "teachers": [],
+ "alumni": [
+  {
+   "name": "John Barbirolli",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Judith Bingham",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Dennis Brain",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Alan Bush",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Doreen Carwithen",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Rebecca Clarke",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Jacob Collier",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Clifford Curzon",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Edward Gardner",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Lesley Garrett",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Evelyn Glennie",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Dorothy Howell",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Joe Jackson",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Katherine Jenkins",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Elton John",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Annie Lennox",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Kate Loder",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Felicity Lott",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Moura Lympany",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Vanessa-Mae",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Denis Matthews",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Michael Nyman",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Simon Rattle",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Arthur Sullivan",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Eva Turner",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Maxim Vengerov",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Henry Wood",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  },
+  {
+   "name": "Brian Ferneyhough",
+   "from": null,
+   "to": null,
+   "src": [
+    "s1"
+   ]
+  }
+ ],
+ "programs": [
+  {
+   "name": "BMus (University of London)",
+   "level": "bachelor",
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "All undergraduates now take the University of London degree of BMus."
+  },
+  {
+   "name": "LRAM diploma",
+   "level": "diploma",
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "with the senior Academy awarding the LRAM diploma, BMus and higher degrees to PhD / DMus."
+  },
+  {
+   "name": "PhD / DMus",
+   "level": "doctoral",
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "with the senior Academy awarding the LRAM diploma, BMus and higher degrees to PhD / DMus."
+  },
+  {
+   "name": "Junior Academy",
+   "level": "pre-college",
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "The Junior Academy, for pupils under the age of 18, meets every Saturday."
+  }
+ ],
+ "methods": [
+  {
+   "what": "Elsőként a brit konzervatóriumok közül teljesen akkreditált előadóművészeti fokozatot vezetett be (degree in performance studies).",
+   "kind": "reform",
+   "person": null,
+   "from": "1991",
+   "to": null,
+   "src": [
+    "s1",
+    "s3"
+   ],
+   "quote": "In 1991, the academy introduced a fully accredited degree in performance studies"
+  },
+  {
+   "what": "A korábbi GRSM fokozat (egyetemi honours fokozattal egyenértékű) megszűnt; azóta minden alapképzéses hallgató a Londoni Egyetem BMus fokozatát szerzi.",
+   "kind": "curriculum",
+   "person": null,
+   "from": "1990",
+   "to": null,
+   "src": [
+    "s1"
+   ],
+   "quote": "equivalent to a university honours degree and taken by some students, was phased out in the 1990s",
+   "note": "A forrás csak az évtizedet közli (1990-es évek)."
+  }
+ ],
+ "history": [
+  {
+   "year": 1822,
+   "to": null,
+   "what": "Az akadémia megalapítása: John Fane (Lord Burghersh) és Nicolas Bochsa hárfaművész kezdeményezésére.",
+   "kind": "founding",
+   "src": [
+    "s1",
+    "s3"
+   ],
+   "quote": "The academy was founded by John Fane, 11th Earl of Westmorland , in 1822 with the help and ideas of the French harpist and composer Nicolas Bochsa ."
+  },
+  {
+   "year": 1830,
+   "to": null,
+   "what": "Királyi alapítólevél IV. György királytól.",
+   "kind": "status",
+   "src": [
+    "s1",
+    "s3"
+   ],
+   "quote": "It was granted a royal charter by King George IV in 1830."
+  },
+  {
+   "year": 1866,
+   "to": null,
+   "what": "Az akadémiát a bezárás fenyegette; William Sterndale Bennett igazgató rendezte a pénzügyeit.",
+   "kind": "other",
+   "src": [
+    "s1"
+   ],
+   "quote": "The academy faced closure in 1866; this was part of the reason for the founding of the Royal College of Music in South Kensington ."
+  },
+  {
+   "year": 1911,
+   "to": null,
+   "what": "Költözés a Hanover Square melletti Tenterden Streetről a mai Marylebone Road-i épületbe.",
+   "kind": "building",
+   "src": [
+    "s1",
+    "s3"
+   ],
+   "quote": "In 1911 the institution moved to the current premises, designed by Sir Ernest George"
+  },
+  {
+   "year": 1976,
+   "to": null,
+   "what": "Új operaszínház (Sir Jack Lyons Theatre) és új kamaratermek épültek.",
+   "kind": "building",
+   "src": [
+    "s1"
+   ],
+   "quote": "In 1976 the academy acquired the houses situated on the north side and built between them a new opera theatre donated by the philanthropist Sir Jack Lyons"
+  },
+  {
+   "year": 1999,
+   "to": null,
+   "what": "Az akadémia a Londoni Egyetem teljes jogú tagintézménye lett.",
+   "kind": "status",
+   "src": [
+    "s1",
+    "s3"
+   ],
+   "quote": "in September 1999, it became a full constituent college of the University of London"
+  }
+ ],
+ "partners": [
+  {
+   "name": "King's College London",
+   "kind": "bilateral",
+   "from": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "The academy has an established relationship with King's College London , particularly the Department of Music, whose students receive instrumental tuition at the academy."
+  },
+  {
+   "name": "SOCRATES hallgatói és oktatói csereprogram",
+   "kind": "exchange",
+   "from": null,
+   "asOf": "2026-12",
+   "src": [
+    "s1",
+    "s3"
+   ],
+   "quote": "including participating in the SOCRATES student and staff exchange programme"
+  },
+  {
+   "name": "University of London",
+   "kind": "other",
+   "from": "1999",
+   "asOf": "2026-12",
+   "src": [
+    "s1"
+   ],
+   "quote": "It is a constituent college of the University of London and a registered charity under English law."
+  }
+ ],
+ "gaps": [
+  "A hivatalos honlap (www.ram.ac.uk) minden lapja robotellenőrzést ad (HTTP 403), ezért hivatalos forrásból egyetlen adat sem volt ellenőrizhető: a vezetőség (Deputy Principal, dékánok), a tanszékvezetők, a mai oktatói névsor és a képzési követelmények hiányoznak.",
+  "A brit felsőoktatási statisztikai hivatal (www.hesa.ac.uk) lapjai szintén robotellenőrzést adnak: a létszámadat csak a lexikon közlése alapján szerepel.",
+  "Az angol Wikipédia tanárlistája nem közöl időszakot, és a jelenlegi meg a korábbi tanárokat vegyesen sorolja fel, ezért a mai tanszékvezetők és tanárok innen nem vehetők át érvényességgel.",
+  "A történeti hallgatói létszámokra (1822–2000) nem találtam elérhető forrást."
+ ],
+ "conflicts": [
+  {
+   "what": "Hallgatói létszám",
+   "a": "775 fő, 2024/25 (s1: angol Wikipédia, HESA-hivatkozással)",
+   "b": "860 fő, 2019/2020 (s3: német Wikipédia)",
+   "resolution": "Nem ellentmondás, hanem két különböző tanév adata: mindkettő szerepel a saját évével."
+  }
+ ]
+}
