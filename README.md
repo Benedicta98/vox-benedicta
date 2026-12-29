@@ -7,3 +7,4 @@
 | [`repertoire-tracker/`](repertoire-tracker/) | Repertoire Tracker, androidos alkalmazás; a zenepedagógiai magját az IRZ is használja |
 | [`lifequest/`](lifequest/) | LifeQuest, androidos alkalmazás |
 | [`political-simulator/`](political-simulator/README.md) | Global Political Simulator: böngészős, kódból rajzolt 3D-s politikai szimulátor |
+| [`zeneakademia-manager/`](zeneakademia-manager/README.md) | Zeneakadémia Manager: önálló életet élő zenei felsőoktatási világ a politikai szimulátor motorján; önállóan és azzal összekapcsolva is fut |

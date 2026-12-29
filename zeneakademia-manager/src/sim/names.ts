@@ -1,0 +1,62 @@
+/**
+ * Kitalált nevek országonkénti névkészletből. Valós, az adatbázisban szereplő személy nevét generált szereplő nem kaphatja,
+ * így a szimuláció kitalált eseményei névazonosság miatt sem kapcsolódhatnak valós emberhez.
+ */
+import type { Rng } from '../engine/index.ts';
+import { realNames } from '../data/db.ts';
+import type { MWorld } from './types.ts';
+
+interface Pool { m: string[]; f: string[]; l: string[]; east?: boolean; /** női vezetéknév képzése */ fem?: (l: string) => string }
+const W = (s: string): string[] => s.split(' ');
+const POOLS: Record<string, Pool> = {
+  hu: { east: true, m: W('András Bálint Bence Csaba Dániel Dávid Ferenc Gábor Gergely György István János József Kristóf László Levente Márton Máté Mihály Miklós Péter Tamás Zoltán Zsolt Ádám Áron Barnabás Benedek Botond Domonkos Kornél Lőrinc Sándor Tibor Vilmos Géza Imre Ottó Rezső Jenő Béla Ernő Dezső Lajos Károly Ákos Attila Balázs Norbert Richárd Szabolcs Viktor'),
+    f: W('Anna Ágnes Borbála Dóra Emese Eszter Éva Fanni Flóra Hanna Ildikó Júlia Katalin Kinga Klára Lilla Luca Márta Nóra Orsolya Panna Réka Sára Zsófia Zsuzsanna Boglárka Csenge Dorottya Erzsébet Gabriella Judit Krisztina Lívia Magdolna Mária Piroska Rita Tímea Veronika Villő Virág Zita Ilona Margit Etelka Irén Jolán Rózsa Sarolta'),
+    l: W('Ács Albert Almási Bakos Balla Barta Bencze Bíró Bodnár Borsos Csonka Dallos Deák Dobos Erdős Faragó Fodor Füzesi Gergely Gulyás Hajdú Halmos Hegyi Horváth Illés Jakab Kardos Kelemen Kerekes Keszei Kocsis Kónya Lakatos Lengyel Lovas Lukács Madarász Major Mátyás Mészáros Molnár Nemes Novák Oláh Orosz Pásztor Pintér Rácz Révész Sárközi Simon Somogyi Sütő Szalai Szekeres Szűcs Takács Tamási Tóth Török Vadász Vajda Varga Vass Végh Virágh Zsigmond Bartos Berkes Csányi Dénes Egri Fenyő Gál Hidas Kántor Ladányi Markó Nyári Pál Regős Sebők Tordai Udvardi Vámos Zentai Bozsik Csergő Dombi Enyedi Fazekas Göncz Harmat Juhász Kemény Lantai Mohos Németh Ormos Pataki Rónai Soltész Tihanyi Ujvári Váradi Zámbó') },
+  de: { m: W('Alexander Andreas Benedikt Christian Daniel David Elias Fabian Felix Florian Georg Jakob Jan Johannes Jonas Julian Karl Konrad Lukas Markus Martin Matthias Maximilian Michael Moritz Paul Peter Philipp Sebastian Simon Stefan Thomas Tobias Valentin Wolfgang Friedrich Heinrich Otto Ernst Walter Hermann Wilhelm Rudolf Emil Ludwig Franz Josef'),
+    f: W('Anna Barbara Charlotte Clara Elena Elisabeth Emma Eva Franziska Hanna Helena Johanna Julia Katharina Laura Lea Lena Leonie Lisa Magdalena Maria Marie Marlene Martha Miriam Paula Sarah Sophie Theresa Valentina Verena Margarete Gertrud Hildegard Ilse Erika Ursula Ingrid Renate Friederike'),
+    l: W('Achleitner Bauer Baumgartner Berger Brandner Brunner Dietrich Ebner Eder Egger Fischer Fuchs Gruber Haas Hahn Haider Hofer Hofmann Huber Kaiser Kern Koch Köhler König Kraus Lang Lechner Lehner Lindner Maier Mayr Moser Neumann Pichler Reiter Riedl Sattler Schmid Schneider Schober Schuster Schwarz Seidl Stadler Steiner Strobl Wagner Wallner Weber Weiss Wimmer Winkler Wolf Zach Zimmermann Albrecht Böhm Dorn Engel Falk Götz Hartmann Jung Keller Lorenz Menzel Nagel Otto Pohl Richter Sommer Thiel Ulrich Vogel Werner Ziegler') },
+  en: { m: W('Adam Alexander Andrew Benjamin Charles Christopher Daniel David Edward Ethan George Henry Jack James John Jonathan Joseph Joshua Matthew Michael Nathan Nicholas Oliver Patrick Peter Robert Samuel Simon Thomas William Arthur Harold Walter Frederick Ernest Albert Leonard Stanley Howard Russell'),
+    f: W('Abigail Alice Amelia Anna Catherine Charlotte Claire Eleanor Elizabeth Emily Emma Grace Hannah Helen Isabel Jane Julia Katherine Laura Lucy Margaret Mary Naomi Olivia Rachel Rebecca Rose Ruth Sarah Sophie Victoria Dorothy Florence Edith Mildred Frances Beatrice Harriet Louise Marion'),
+    l: W('Abbott Barker Barrett Bennett Bishop Brooks Carter Chapman Clarke Cole Cooper Dawson Dixon Ellis Fisher Fletcher Foster Gibson Graham Grant Harper Hayes Holland Hudson Hunt Jenkins Kendall Lawson Marsh Mason Miles Morton Newman Norris Palmer Parker Pearce Perry Porter Reed Reeves Rhodes Sanders Shaw Spencer Stone Sutton Thornton Tucker Walsh Warren Webb Wells West Whitfield Wood Wright Yates Ashby Blake Crane Drake Farrow Gale Hale Ingram Keane Locke Mercer Nash Oakes Pryce Quinn Rowe Sharpe Trent Vance Wade') },
+  fr: { m: W('Adrien Alexandre Antoine Arthur Baptiste Benoît Charles Clément Damien Étienne François Gabriel Guillaume Hugo Jean Jérôme Julien Laurent Louis Luc Marc Mathieu Nicolas Olivier Paul Philippe Pierre Raphaël Simon Théo Thomas Vincent Yves Henri Émile Gaston Marcel René Fernand'),
+    f: W('Adèle Agathe Alice Amélie Anne Aurélie Camille Cécile Charlotte Claire Clémence Élise Émilie Florence Hélène Isabelle Jeanne Julie Juliette Léa Louise Lucie Madeleine Margaux Marie Mathilde Nathalie Pauline Sophie Valérie Germaine Yvonne Marguerite Simone Odette'),
+    l: W('Arnaud Aubert Barbier Baron Benoit Berger Blanchard Bonnet Boucher Brun Carpentier Chevalier Colin Collet Deschamps Dumas Dupuis Faure Fontaine Gaillard Garnier Gautier Giraud Guerin Hamon Huet Jacob Lacroix Lambert Leclerc Lefebvre Lemoine Leroux Maillard Marchand Masson Mercier Meunier Morel Noel Perrin Picard Renard Rey Rolland Rousseau Roy Sauvage Tessier Vasseur Vidal Voisin') },
+  ru: { m: W('Alekszandr Alekszej Andrej Anton Borisz Dmitrij Fjodor Grigorij Igor Ilja Ivan Jevgenyij Jurij Kirill Konsztantyin Leonyid Makszim Mihail Nyikolaj Oleg Pavel Pjotr Roman Szergej Sztanyiszlav Tyimofej Vagyim Valerij Viktor Vlagyimir'),
+    f: W('Alekszandra Anasztaszija Anna Darja Jekatyerina Jelena Jelizaveta Irina Julija Kszenyija Larisza Ljudmila Marija Marina Nagyezsda Natalja Nyina Olga Polina Szofja Szvetlana Tamara Tatyjana Valentyina Vera Viktorija Zinaida'),
+    l: W('Abramov Beljajev Bogdanov Csernov Gyenyiszov Fedotov Filippov Gavrilov Golubev Grigorjev Iljin Jefimov Jermakov Kalinyin Karpov Kiszeljov Komarov Kozlov Krilov Lazarev Lebegyev Makarov Markov Melnyikov Nazarov Nyikityin Orlov Oszipov Panov Poljakov Romanov Szavin Szemjonov Szorokin Sztyepanov Tarasov Tyihonov Vinogradov Voronyin Zajcev Zsukov'), fem: (l) => (/(ov|ev|jov|in|jin)$/.test(l) ? l + 'a' : l) },
+  fi: { m: W('Aleksi Antti Eero Elias Henrik Ilkka Jari Juha Jukka Kalle Lauri Markus Matti Mikko Olli Paavo Pekka Petri Risto Sami Tapio Timo Tuomas Veikko Ville'), f: W('Aino Anna Eeva Elina Emilia Hanna Heidi Helena Johanna Kaisa Katja Laura Leena Liisa Maija Maria Marja Minna Päivi Riitta Sanna Sari Tiina Tuula Venla'),
+    l: W('Aalto Ahonen Anttila Hakala Heikkinen Heinonen Hirvonen Jokinen Kallio Karjalainen Kinnunen Koskinen Laine Lehtonen Leppänen Manninen Mattila Niemi Nieminen Ojala Rantanen Räsänen Saarinen Salminen Turunen Väisänen Virtanen') },
+  pl: { m: W('Adam Andrzej Bartosz Dawid Filip Grzegorz Jakub Jan Jerzy Kacper Kamil Karol Krzysztof Łukasz Maciej Marcin Marek Mateusz Michał Paweł Piotr Rafał Stanisław Szymon Tomasz Wojciech Zbigniew'), f: W('Agata Agnieszka Aleksandra Anna Barbara Dorota Ewa Halina Iwona Joanna Julia Justyna Katarzyna Krystyna Magdalena Małgorzata Maria Marta Monika Natalia Paulina Teresa Weronika Zofia'),
+    l: W('Adamski Bielecki Borkowski Chmielewski Czarnecki Dudek Gajewski Górski Jabłoński Jasiński Kaczmarek Kalinowski Kubiak Lis Majewski Malinowski Michalski Nowicki Olszewski Ostrowski Pawlak Pietrzak Rutkowski Sadowski Sikora Sobczak Stępień Szulc Urban Walczak Wilk Wróbel Zalewski Ziółkowski'), fem: (l) => (/ski$/.test(l) ? l.slice(0, -1) + 'a' : /cki$/.test(l) ? l.slice(0, -1) + 'a' : l) },
+  cs: { m: W('Adam Aleš David Filip Jakub Jan Jaroslav Jiří Josef Karel Lukáš Marek Martin Michal Milan Ondřej Pavel Petr Radek Tomáš Václav Vojtěch Zdeněk'), f: W('Alena Anna Barbora Dana Eva Hana Ivana Jana Jitka Kateřina Klára Lenka Lucie Marie Markéta Martina Petra Tereza Veronika Zuzana'),
+    l: W('Bartoš Beneš Blažek Čermák Doležal Fiala Hájek Holub Horák Jelínek Kadlec Kolář Konečný Kopecký Kříž Malý Marek Mašek Moravec Navrátil Pokorný Polák Růžička Sedláček Šimek Soukup Urban Vaněk Veselý Zeman'), fem: (l) => (/ý$/.test(l) ? l.slice(0, -1) + 'á' : /[aeo]$/.test(l) ? l.slice(0, -1) + 'ová' : l + 'ová') },
+  ja: { east: true, m: W('Akira Daiki Haruto Hiroshi Kaito Kazuki Kenji Kenta Koji Makoto Masato Naoki Ren Riku Ryo Satoshi Shota Sota Takashi Takumi Tatsuya Yuki Yuto'), f: W('Akari Aoi Asuka Ayaka Chihiro Emi Haruka Hina Kaori Kana Mai Miho Misaki Miyu Nanami Rina Sakura Saori Yui Yuka Yuko'),
+    l: W('Aoki Arai Endo Fujii Fukuda Goto Hara Hasegawa Hirano Imai Ishii Kaneko Kikuchi Kondo Maeda Matsui Miura Mori Murata Nakano Nishimura Noguchi Ogawa Okada Ono Sakai Shibata Sugiyama Takagi Ueda Uchida Wada Yokoyama') },
+  it: { m: W('Alessandro Andrea Antonio Carlo Davide Federico Francesco Giacomo Giovanni Giulio Lorenzo Luca Marco Matteo Michele Paolo Pietro Riccardo Roberto Simone Stefano Tommaso'), f: W('Alessandra Anna Beatrice Chiara Elena Elisa Federica Francesca Giorgia Giulia Laura Lucia Maria Marta Martina Paola Sara Silvia Sofia Valentina'),
+    l: W('Barbieri Bassi Benedetti Bianco Caruso Cattaneo Conti Costa DeLuca Farina Ferri Fontana Galli Gatti Giordano Grasso Leone Longo Marchetti Mariani Martini Monti Moretti Negri Pellegrini Rinaldi Riva Rizzo Sala Santoro Serra Testa Villa Vitale') },
+  es: { m: W('Alejandro Álvaro Andrés Carlos Daniel Diego Eduardo Enrique Fernando Francisco Javier Jorge José Juan Luis Manuel Miguel Pablo Pedro Rafael Sergio'), f: W('Alba Ana Beatriz Carmen Clara Cristina Elena Inés Isabel Laura Lucía María Marta Paula Pilar Rocío Sara Silvia Sofía Teresa'),
+    l: W('Aguilar Blanco Cabrera Campos Cano Castillo Cortés Delgado Domínguez Flores Fuentes Gallego Herrera Iglesias León Marín Medina Molina Navarro Ortega Pascual Prieto Reyes Rubio Santos Serrano Soto Vargas Vega Vidal') },
+  ko: { east: true, m: W('Dong-hyun Hyun-woo Ji-hoon Jun-ho Min-jun Seo-jun Sung-min Tae-yang Woo-jin Young-ho'), f: W('Eun-ji Ha-eun Hye-jin Ji-woo Min-seo Seo-yeon Soo-ah Su-bin Ye-jin Yu-na'), l: W('An Bae Baek Cha Chu Gu Ha Heo Hong Hwang Jang Jeon Ji Jin Kang Ko Kwon Min Nam Noh Oh Ryu Seo Shin Song Woo Yang Yoo') },
+  zh: { east: true, m: W('Bo Chen Hao Jian Jun Lei Ming Peng Tao Wei Xiang Yang Yi Yu Zhen'), f: W('Fang Hui Jing Juan Lan Li Mei Na Qing Ting Xia Xin Yan Ying Yun'), l: W('Bai Cao Cui Deng Ding Du Fan Feng Gao Gong Guo Han He Hou Jia Jiang Kong Lei Liang Lu Luo Ma Meng Mo Pan Qian Qin Ren Shao Shen Shi Song Su Tan Tang Tian Wei Wen Xiao Xie Xiong Xu Yan Yao Ye Yin Yuan Zeng Zhong Zou') },
+};
+const BY_ISO: Record<string, string> = { HUN: 'hu', AUT: 'de', DEU: 'de', CHE: 'de', GBR: 'en', USA: 'en', CAN: 'en', AUS: 'en', IRL: 'en', FRA: 'fr', BEL: 'fr', RUS: 'ru', UKR: 'ru', FIN: 'fi', POL: 'pl', CZE: 'cs', SVK: 'cs', JPN: 'ja', ITA: 'it', ESP: 'es', KOR: 'ko', CHN: 'zh' };
+/** A külföldi hallgatók és oktatók jellemző származási országai (a hazai ország mindig az első). */
+export const ABROAD: string[] = ['DEU', 'ITA', 'ESP', 'KOR', 'CHN', 'JPN', 'FRA', 'POL', 'GBR', 'USA', 'RUS', 'CZE', 'AUT', 'HUN', 'FIN'];
+export const poolOf = (iso: string): string => BY_ISO[iso] ?? 'en';
+const USED = new WeakMap<MWorld, Set<string>>();
+/** A világban élő szereplők nevei. Mindig pontosan a `people` névsora (törléskor a név felszabadul), ezért mentés és betöltés után is ugyanaz. */
+export function usedNames(m: MWorld): Set<string> { let s = USED.get(m); if (!s) { s = new Set(); for (const id in m.people) s.add(m.people[id].name); USED.set(m, s); } return s; }
+/** Név sorsolása; a világban már használt és az ismert valós nevek kimaradnak. */
+export function makeName(m: MWorld, r: Rng, iso: string, sex: 0 | 1): string {
+  const p = POOLS[poolOf(iso)] ?? POOLS.en, real = realNames(), used = usedNames(m);
+  for (let i = 0; i < 80; i++) {
+    const g = r.pick(sex ? p.f : p.m); let l = r.pick(p.l); if (sex && p.fem) l = p.fem(l);
+    const dbl = !p.east && i > 40 ? '-' + r.pick(p.l) : p.east && poolOf(iso) === 'hu' && (i > 40 || r.bool(0.04)) ? r.pick(p.l) + '-' : '';
+    const n = p.east ? `${dbl}${l} ${g}` : `${g} ${l}${dbl}`;
+    if (real.has(n) || used.has(n)) continue;
+    used.add(n); return n;
+  }
+  const n = `N. N. ${m.seq++}`; used.add(n); return n;
+}
+/** Vezetéknév (címsorokhoz, együttesnevekhez). */
+export const surname = (n: string, iso: string): string => { const a = n.split(' '); return POOLS[poolOf(iso)]?.east ? a[0] : a[a.length - 1]; };

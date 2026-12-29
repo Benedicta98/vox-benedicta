@@ -1,0 +1,45 @@
+name: Zeneakadémia Manager (web)
+
+# A Zeneakadémia Manager a politikai szimulátor motorját forrásból használja,
+# ezért a politikai szimulátor forrásának változására is lefut.
+on:
+  push:
+    paths:
+      - "zeneakademia-manager/**"
+      - "political-simulator/src/**"
+      - "political-simulator/package.json"
+      - ".github/workflows/zeneakademia-manager.yml"
+  pull_request:
+    paths:
+      - "zeneakademia-manager/**"
+      - "political-simulator/src/**"
+  workflow_dispatch:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: zeneakademia-manager } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            zeneakademia-manager/package-lock.json
+            political-simulator/package-lock.json
+      - name: A közös motor függőségei
+        run: npm ci
+        working-directory: political-simulator
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - name: Önálló 25 éves futás
+        run: node tools/longrun.ts --from 2026 --years 25 --quiet
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zeneakademia-manager
+          path: |
+            zeneakademia-manager/dist/index.html
+            zeneakademia-manager/dist/kozos.html
