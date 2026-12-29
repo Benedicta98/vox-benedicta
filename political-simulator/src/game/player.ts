@@ -35,7 +35,7 @@ export function createPlayer(w: World, ch: CharacterSpec, ps: PartySpec): void {
   let pid = ps.id;
   if (pid && party(n, pid)) { // meglévő párt élére lép: a korábbi (kitalált) elnök alelnök lesz
     const P = party(n, pid)!, old = actor(n, P.leader); if (old) { old.role = 'alelnök'; old.fame = clamp01(old.fame - 0.1); } a.party = pid; a.fame = Math.max(0.62, (old?.fame ?? 0.6)); P.leader = a.id;
-    if (n.government?.pm === old?.id && n.government) { n.government.pm = a.id; a.role = w.countries[n.id].inst.pmTitle; w.countries[n.id].leader = a.name; }
+    if (n.government?.pm === old?.id && n.government) { n.government.pm = a.id; a.role = w.countries[n.id].inst.pmTitle; w.countries[n.id].leader = a.name; delete w.countries[n.id].leaderQ; delete w.countries[n.id].leaderActing; delete w.countries[n.id].leaderDoubt; }
     const m = n.mps.find((x) => x.actor === old?.id) ?? n.mps.find((x) => x.party === pid && !x.actor); if (m) { m.actor = a.id; m.name = a.name; }
   } else { pid = foundParty(w, a, ps, r); w.player = null; }
   const P = party(n, pid)!; for (const x of ps.pledges ?? []) if (POLICY.has(x.policy)) P.pledges.push({ policy: x.policy, target: snap(POLICY.get(x.policy)!, x.target), from: n.policy[x.policy], day: w.day, due: w.day + 1500, state: 'open' });

@@ -135,7 +135,7 @@ export function formGovernment(w: World, parties: PartyId[], pmId: string, offer
   for (const m of n.government.ministers) m.delegated = true;
   appointAll(n, r, poolOf(n.id, ROW.get(n.id)?.sub), ymd(w.day).y, w.day, offers.flatMap((o) => o.posts.map((post) => ({ post: post as PostId, party: o.party }))));
   for (const p of n.parties) for (const x of p.pledges) if (x.state === 'open') x.due = inGov(n, p.id) ? Math.min(x.due, w.day + 1250) : x.due;
-  c.govSince = w.day; c.govNo++; c.leader = pm.name; n.effect.deadlock = 0;
+  c.govSince = w.day; c.govNo++; c.leader = pm.name; delete c.leaderQ; delete c.leaderActing; delete c.leaderDoubt; n.effect.deadlock = 0;
   const names = parties.map((p) => party(n, p)!.short).join(' – ');
   news(w, { topic: 'politics', w: 0.92, title: say(n, r, [`Megalakult ${pm.name} kormánya`, `${pm.name} az új ${spec.pmTitle}`, `Hivatalban az új kabinet: ${names}`]).replace(/^Hivatalban/, same ? 'Folytatja' : 'Hivatalban'), body: `${votes ? `${TheW(house(w))} ${votes[0]} igen és ${votes[1]} nem szavazattal döntött. ` : ''}Kormánypártok: ${names}. A pénzügyi tárcát ${actor(n, n.government.ministers.find((m) => m.post === 'finance')?.actor)?.name}, a külügyeket ${actor(n, n.government.ministers.find((m) => m.post === 'foreign')?.actor)?.name} vezeti.`, actors: [pmId], tone: 0.3, data: { gov: n.government.no, parties, votes } });
   for (const p of parties) { const P = party(n, p)!; P.cohesion = clamp(P.cohesion + 0.04, 0.2, 0.95); shiftSupport(n, p, 0.03); }
