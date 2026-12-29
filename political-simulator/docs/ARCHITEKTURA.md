@@ -32,6 +32,7 @@ world ── institutions ── politics ── gov ── economy ── socie
 | Szereplők döntéshozatala | `src/actors`, `src/politics/parties.ts`, `campaign.ts`, `formation.ts`, `src/gov/agenda.ts` |
 | Eseménygenerátor | `src/events` |
 | Diplomácia | `src/world/diplomacy.ts` |
+| Kapcsolati háló | `src/net/graph.ts` (csomópontok, élek, eredetjelölés, elrendezés, feliratozás; tiszta függvények, az állapotot csak olvassák), `src/ui/s-net.ts` (képernyő) |
 | Valós idejű megjelenítő | `src/render` |
 | Procedurális környezetek | `src/scenes` |
 | Karakterek és animáció | `src/characters` |

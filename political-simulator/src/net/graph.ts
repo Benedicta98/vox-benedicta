@@ -23,7 +23,7 @@ export type Level = 'ppl' | 'party' | 'world';
 export type EdgeKind =
   | 'member' | 'lead' | 'gov' | 'past' | 'rapport' | 'you'
   | 'coal' | 'prel' | 'vote' | 'line'
-  | 'org' | 'fta' | 'coop' | 'sanc' | 'disp' | 'war' | 'crel' | 'trade';
+  | 'org' | 'cand' | 'fta' | 'coop' | 'sanc' | 'disp' | 'war' | 'crel' | 'trade';
 /** Az él családja a megjelenítéshez: szerkezeti (semleges), előjeles (együttműködés vagy szembenállás), leszármazás (irányított). */
 export type Family = 'struct' | 'sign' | 'line';
 export interface KindInfo { hu: string; fam: Family; /** alapból látszik-e */ def: boolean; /** vonzás az elrendezésben (előjeles élnél az érték előjelével szorozva) */ pull: number; /** rögzített előjel: 1 együttműködés, −1 szembenállás */ sign?: 1 | -1; dir?: boolean; about: string }
@@ -39,6 +39,7 @@ export const KINDS: Record<EdgeKind, KindInfo> = {
   vote: { hu: 'szavazási egyezés', fam: 'sign', def: false, pull: 0.8, about: 'Az elmúlt négy év parlamenti szavazásain mennyiszer szavazott azonosan a két párt.' },
   line: { hu: 'leszármazás', fam: 'line', def: true, pull: 0.6, dir: true, about: 'Szakadás vagy egyesülés a játék során.' },
   org: { hu: 'szervezeti tagság', fam: 'struct', def: true, pull: 0.75, about: 'Az ország a szervezet tagja.' },
+  cand: { hu: 'uniós csatlakozási folyamat', fam: 'struct', def: true, pull: 0.4, dir: true, about: 'Az ország felvételét kérte az Európai Unióba: kérelmező, tagjelölt vagy már tárgyal.' },
   fta: { hu: 'szabadkereskedelmi megállapodás', fam: 'sign', def: true, pull: 0.45, sign: 1, about: 'Hatályos szabadkereskedelmi megállapodás.' },
   coop: { hu: 'együttműködési megállapodás', fam: 'sign', def: false, pull: 0.25, sign: 1, about: 'Hatályos kétoldalú együttműködési megállapodás.' },
   sanc: { hu: 'szankció', fam: 'sign', def: true, pull: 0.35, sign: -1, dir: true, about: 'Érvényben lévő szankciós rendszer; a nyíl a célországra mutat.' },
@@ -50,7 +51,7 @@ export const KINDS: Record<EdgeKind, KindInfo> = {
 export const LEVEL_KINDS: Record<Level, EdgeKind[]> = {
   ppl: ['member', 'lead', 'gov', 'past', 'rapport', 'you'],
   party: ['coal', 'prel', 'vote', 'line'],
-  world: ['org', 'fta', 'coop', 'sanc', 'disp', 'war', 'crel', 'trade'],
+  world: ['org', 'cand', 'fta', 'coop', 'sanc', 'disp', 'war', 'crel', 'trade'],
 };
 export const SCOPES: Record<Level, [string, string][]> = {
   ppl: [['core', 'A politika csúcsa'], ['all', 'Minden szereplő'], ['me', 'Az én kapcsolataim']],
@@ -193,6 +194,7 @@ function partyGraph(w: World, scope: string): Graph {
 // ---------------------------------------------------------------- országok
 const HUBS: [string, string][] = [['EU', 'Európai Unió'], ['NATO', 'NATO'], ['BRICS', 'BRICS'], ['Mercosur', 'Mercosur'], ['ASEAN', 'ASEAN'], ['GCC', 'Öböl-menti Együttműködés'], ['CSTO', 'KBSZSZ'], ['G-7', 'G7']];
 const P5 = ['USA', 'CHN', 'RUS', 'GBR', 'FRA'], CREL_OWN = 25, CREL_OTHER = 55, CREL_BAD = 40, CREL_MAX = 24;
+const CAND = ['kérelmező', 'tagjelölt', 'csatlakozási tárgyalásokat folytat'];
 const LVL = ['', 'célzott', 'ágazati', 'átfogó'], STAGE = ['', 'jegyzékváltás', 'a nagykövet hazarendelése', 'gazdasági ellenlépések'], WHY: Record<string, string> = { war: 'fegyveres támadás', coup: 'erőszakos hatalomváltás', dispute: 'elmérgesedett vita' };
 function worldScope(w: World, scope: string): string[] {
   const C = w.countries, I = w.intl, f = w.focus, ok = (id: string): boolean => !!C[id];
@@ -220,6 +222,11 @@ function worldGraph(w: World, scope: string): Graph {
     const mem = ids.filter((id) => C[id].orgs.includes(org)); if (mem.length < 2 || (mem.length === ids.length && scope !== 'eu')) continue;
     hubs.add(org); nodes.push({ id: oid(org), kind: 'org', label: name, sub: 'nemzetközi szervezet', size: 0.5, ref: org, group: org, real: true, stat: `${Object.values(C).filter((c) => c.orgs.includes(org)).length} tag a világban` });
     for (const id of mem) { const joined = (org === 'EU' && I?.eu.cand[id]?.st === 3) || (org === 'BRICS' && !brics0.has(id)); edges.push({ a: cid(id), b: oid(org), kind: 'org', v: 0.5, why: joined ? `a játék során csatlakozott${org === 'EU' ? ` (${year(I!.eu.cand[id].since)})` : ''}` : 'tag a kezdőnapon', doc: !joined }); }
+  }
+  // uniós csatlakozási folyamat: a jelölt a szervezet csomópontjához kötődik, a lépcső az indoklásban áll
+  if (hubs.has('EU')) for (const id of ids) {
+    const x = I?.eu.cand[id]; if (!x || x.st >= 3 || C[id].orgs.includes('EU')) continue;
+    edges.push({ a: cid(id), b: oid('EU'), kind: 'cand', v: 0.2 + 0.1 * x.st, why: `${CAND[x.st] ?? 'kérelmező'} ${year(x.since)} óta${x.st === 2 ? `, a tárgyalások ${Math.round(x.prog * 100)}%-a lezárult` : ''}${(x.wait ?? 0) > w.day ? '; a folyamat áll' : ''}${x.u ? ' (bizonytalan adat)' : ''}`, doc: !!x.doc && !x.u });
   }
   const end = (x: string): string | null => (x === 'EU' ? (hubs.has('EU') ? oid('EU') : null) : S.has(x) ? cid(x) : null);
   for (const p of I?.pacts ?? []) {
@@ -326,27 +333,32 @@ export function place(g: Graph, pos: Pos, W: number, H: number, o: PlaceOpt = {}
   }
   const out: Record<string, Placed> = {}; g.nodes.forEach((n, i) => { out[n.id] = { x: Math.round(X[i] * 10) / 10, y: Math.round(Y[i] * 10) / 10, r: R[i] }; }); return out;
 }
-export interface Lab { id: string; x: number; y: number; w: number; h: number; text: string; side: 'b' | 't' | 'r' | 'l' }
-export interface LabOpt { /** ezek a csomópontok mindenképp kapnak feliratot, a többiek előtt */ force?: string[]; cw?: number; lh?: number; maxW?: number }
+export interface Lab { id: string; x: number; y: number; w: number; h: number; text: string; side: 'b' | 't' | 'r' | 'l'; /** kötelező felirat, amelynek nem jutott szabad hely: valamit takar, ezért hátteret kap */ over?: boolean }
+export interface LabOpt { /** ezek a csomópontok mindenképp kapnak feliratot, a többiek előtt */ force?: string[]; cw?: number; lh?: number; maxW?: number; /** foglalt téglalapok (bal, felső, jobb, alsó): címdoboz, gombok, jelmagyarázat – ide felirat nem kerül */ avoid?: [number, number, number, number][] }
 /**
  * Feliratok mohó elhelyezése: a fontosabb csomópont választ előbb helyet (alul, felül, jobbra, balra), és csak akkor kap feliratot,
  * ha az nem takar csomópontot vagy korábbi feliratot, és a képen belül marad. A kimaradók neve rámutatásra látszik.
  */
+/** Becsült szövegszélesség képpontban: a betűk szélességi osztályai az átlagos kisbetű (cw) arányában. */
+export function textW(s: string, cw = 6.3): number {
+  let w = 0; for (const ch of s) w += /[iíjlI.,:;'’!|()[\] ]/.test(ch) ? 0.5 : /[ftr\-–]/.test(ch) ? 0.7 : /[MW]/.test(ch) ? 1.75 : /[mw—]/.test(ch) ? 1.5 : /[A-ZÁÉÍÓÖŐÚÜŰ]/.test(ch) ? 1.24 : /[0-9]/.test(ch) ? 1.08 : 1;
+  return w * cw;
+}
 export function labelsFor(g: Graph, P: Record<string, Placed>, W: number, H: number, o: LabOpt = {}): Lab[] {
   const cw = o.cw ?? 6.3, lh = o.lh ?? 15, maxW = o.maxW ?? 150, force = o.force ?? [], fs = new Set(force), by = new Map(g.nodes.map((n) => [n.id, n]));
   const order = [...force.filter((id) => by.has(id) && P[id]), ...g.nodes.filter((n) => !fs.has(n.id) && P[n.id]).sort((a, b) => (b.you ? 1 : 0) - (a.you ? 1 : 0) || (b.kind !== 'person' ? 1 : 0) - (a.kind !== 'person' ? 1 : 0) || b.size - a.size || (a.id < b.id ? -1 : 1)).map((n) => n.id)];
-  const boxes: [number, number, number, number][] = g.nodes.filter((n) => P[n.id]).map((n) => { const p = P[n.id]; return [p.x - p.r + 1, p.y - p.r + 1, p.x + p.r - 1, p.y + p.r - 1]; }), out: Lab[] = [];
+  const boxes: [number, number, number, number][] = g.nodes.filter((n) => P[n.id]).map((n) => { const p = P[n.id]; return [p.x - p.r + 1, p.y - p.r + 1, p.x + p.r - 1, p.y + p.r - 1]; }), out: Lab[] = []; for (const b of o.avoid ?? []) boxes.push(b);
   const hit = (x: number, y: number, w: number, h: number): boolean => { for (const b of boxes) if (x < b[2] && x + w > b[0] && y < b[3] && y + h > b[1]) return true; return false; };
   for (const id of order) {
     const n = by.get(id)!, p = P[id]; if (p.x < -40 || p.x > W + 40 || p.y < -40 || p.y > H + 40) continue;
-    const text = n.label, w = Math.min(maxW, Math.ceil(text.length * cw) + 6), h = lh;
+    const text = n.label, w = Math.min(maxW, Math.ceil(textW(text, cw)) + 8), h = lh;
     const cand: [number, number, Lab['side']][] = [[p.x - w / 2, p.y + p.r + 3, 'b'], [p.x - w / 2, p.y - p.r - 3 - h, 't'], [p.x + p.r + 5, p.y - h / 2, 'r'], [p.x - p.r - 5 - w, p.y - h / 2, 'l']];
     let done = false;
     for (const [x, y, side] of cand) { if (x < 2 || y < 2 || x + w > W - 2 || y + h > H - 2 || hit(x, y, w, h)) continue; out.push({ id, x, y, w, h, text, side }); boxes.push([x, y, x + w, y + h]); done = true; break; }
     if (!done && fs.has(id)) { // kötelező felirat: az a hely, ahol a legkevesebbet takar
       let best: [number, number, Lab['side']] | null = null, bo = Infinity;
       for (const [cx, cy, side] of cand) { const x = clamp(cx, 2, Math.max(2, W - 2 - w)), y = clamp(cy, 2, Math.max(2, H - 2 - h)); let ov = 0; for (const b of boxes) ov += Math.max(0, Math.min(x + w, b[2]) - Math.max(x, b[0])) * Math.max(0, Math.min(y + h, b[3]) - Math.max(y, b[1])); if (ov < bo) { bo = ov; best = [x, y, side]; } }
-      if (best) { out.push({ id, x: best[0], y: best[1], w, h, text, side: best[2] }); boxes.push([best[0], best[1], best[0] + w, best[1] + h]); }
+      if (best) { out.push({ id, x: best[0], y: best[1], w, h, text, side: best[2], ...(bo > 0 ? { over: true } : {}) }); boxes.push([best[0], best[1], best[0] + w, best[1] + h]); }
     }
   }
   return out;

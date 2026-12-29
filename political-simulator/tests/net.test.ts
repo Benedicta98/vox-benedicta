@@ -4,7 +4,7 @@ import { newGame } from '../src/game/newgame.ts'; import { tick } from '../src/g
 import { mergeParties, mergeable } from '../src/politics/merge.ts'; import { relate } from '../src/actors/create.ts'; import { relation } from '../src/world/diplomacy.ts';
 import { personIn } from '../src/people/seed.ts'; import { recordsUntil } from '../src/people/db.ts'; import { iso } from '../src/core/calendar.ts';
 import { rngOf } from '../src/game/context.ts'; import { impose } from '../src/diplomacy/sanctions.ts'; import { openDispute } from '../src/diplomacy/disputes.ts';
-import { asAtStart, coVote, type EdgeKind, type Graph, graphOf, kindCounts, KINDS, labelsFor, layout, type Level, LEVEL_KINDS, place, radiusOf, SCOPES, signOf, tiesOf } from '../src/net/graph.ts';
+import { asAtStart, coVote, type EdgeKind, type Graph, graphOf, kindCounts, KINDS, labelsFor, layout, type Level, LEVEL_KINDS, place, radiusOf, SCOPES, signOf, textW, tiesOf } from '../src/net/graph.ts';
 import type { World } from '../src/world/types.ts';
 
 const hun = (seed = 'háló', scenario = 'hu-2026-12'): World => newGame({ seed, mode: 'observer', country: 'HUN', scenario });
@@ -132,6 +132,11 @@ test('országok hálója: szervezetek csomópontként, szankció iránnyal, vita
   for (const e of ego.edges) if (e.kind === 'crel') { const a = e.a.slice(2), b = e.b.slice(2), v = relation(w, a, b); assert.ok(Math.abs(e.v * 100 - Math.max(-100, Math.min(100, v))) < 1e-6); assert.ok(!e.doc); if (a !== f && b !== f && v > 0) assert.ok(![...ego.nodes].some((h) => h.kind === 'org' && C[a].orgs.includes(h.ref) && C[b].orgs.includes(h.ref)), 'közös szervezet tagjai között a jó viszony nem külön él'); }
   // a dokumentált orosz szankciók: az Európai Unió csomópontjától a célországig, iránnyal
   const eu = all(w, 'world', 'eu'); sound(eu); const euIds = Object.values(C).filter((c) => c.orgs.includes('EU')).map((c) => c.id); for (const id of euIds) assert.ok(node(eu, 'c:' + id), `${id} az uniós nézetben`);
+  // csatlakozási folyamat: a nem tag jelölt az Unió csomópontjához kötődik, a lépcső és az eredet az állapotból jön
+  const cands = Object.entries(w.intl!.eu.cand).filter(([id, x]) => x.st < 3 && !C[id].orgs.includes('EU')); assert.ok(cands.length >= 5, 'a kezdőnapon vannak dokumentált jelöltek');
+  for (const [id, x] of cands) { const e = eu.edges.find((e) => e.kind === 'cand' && e.a === 'c:' + id)!; assert.ok(e && e.b === 'o:EU', `${id}: csatlakozási él`); assert.equal(!!e.doc, !!x.doc && !x.u); assert.match(e.why, /kérelmező|tagjelölt|tárgyalásokat/); assert.ok(!eu.edges.some((o) => o.kind === 'org' && o.a === e.a && o.b === 'o:EU'), 'a jelölt nem tag'); }
+  assert.equal(eu.edges.filter((e) => e.kind === 'cand').length, cands.length);
+  const shown = graphOf(w, 'world', { scope: 'eu' }); for (const [id] of cands) assert.ok(node(shown, 'c:' + id), `${id} az alapnézetben is látszik`);
   const live = w.intl!.sanctions.filter((s) => !s.ended), hot = all(w, 'world', 'hot'); sound(hot); assert.ok(live.length > 0);
   for (const g of [ego, hot]) for (const e of g.edges) if (e.kind === 'sanc') { const s = live.find((x) => (x.by === 'EU' ? 'o:EU' : 'c:' + x.by) === e.a && 'c:' + x.on === e.b)!; assert.ok(s, 'a szankció éle érvényben lévő rendszert jelöl'); assert.equal(!!e.doc, !!s.doc); assert.ok(e.v < 0 && signOf(e) === -1); }
   assert.ok(hot.edges.some((e) => e.kind === 'sanc' && e.doc), 'a feszültséggócok között ott a dokumentált szankció');
@@ -172,10 +177,12 @@ test('elrendezés: megismételhető, a képen belül marad, a csomópontok és a
         for (let j = i + 1; j < L.length; j++) { const b = L[j]; assert.ok(!(a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y), `két felirat fedi egymást: ${a.text} / ${b.text}`); }
         for (const n of g.nodes) { const p = P[n.id]; assert.ok(!(a.x < p.x + p.r - 1 && a.x + a.w > p.x - p.r + 1 && a.y < p.y + p.r - 1 && a.y + a.h > p.y - p.r + 1), `felirat csomóponton: ${a.text} / ${n.label}`); }
       }
+      const box: [number, number, number, number] = [0, 0, Math.round(W * 0.5), pad[1] - 14]; for (const l of labelsFor(g, P, W, H, { maxW: narrow ? 110 : 150, avoid: [box] })) assert.ok(!(l.x < box[2] && l.x + l.w > box[0] && l.y < box[3] && l.y + l.h > box[1]), `felirat a címdoboz helyén: ${l.text}`);
       // nagyítva a távolságok nőnek, a csomópontok mérete nem
       const Z = place(g, pos, W, H, { narrow, pad, k: 2.5 }); for (const n of g.nodes) assert.equal(Z[n.id].r, P[n.id].r);
     }
   }
+  assert.ok(textW('SSW') > textW('ill') * 2.5 && textW('Magyar Péter') > 60 && textW('Magyar Péter') < 90, 'a széles betűk több helyet kapnak');
   // a szerkezet kis változása után az elrendezés alig mozdul: a korábbi helyekről indul
   const g = graphOf(w, 'ppl', { scope: 'core' }), p0 = layout(g), g2 = { ...g, edges: g.edges.slice(0, -1) }, p1 = layout(g2, p0); let move = 0; for (const n of g2.nodes) move += Math.hypot(p1[n.id][0] - p0[n.id][0], p1[n.id][1] - p0[n.id][1]);
   assert.ok(move / g2.nodes.length < 0.08, `átlagos elmozdulás: ${(move / g2.nodes.length).toFixed(3)}`);

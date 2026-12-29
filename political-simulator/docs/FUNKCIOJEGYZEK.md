@@ -257,4 +257,21 @@ Történelmi kezdőpontok: a később csatlakozó országok bővítési folyamat
 
 Közben javított hibák: elnöki rendszerben a pártelnökváltás leválthatta a közvetlenül választott elnököt; a kétoldalú viszonyok kiindulópontja egy folyamaton belüli gyorsítótárból jött, ezért egy korábban futtatott játszma befolyásolhatta a következőt, és a mentésből új programindítás után folytatott játék eltérhetett a megszakítás nélkülitől (a kiinduló érték most a mentés része).
 
-Hiányzik vagy közelítés: a kiinduló tényeket a gyűjtés nem tudta elsődleges forrásból megnyitva ellenőrizni; a viszonyok alapja a szervezeti tagság, történelmi szembenállás csak egy rövid, bizonytalanként jelölt listán keresztül jelenik meg; a tagállamok álláspontja képlet, nem a valós kormányoké; a történelmi kezdőpontokon csak az akkor már érvényes dokumentált tételek töltődnek be, a korabeli soros elnökség 2024 előtt modellérték; a kapcsolati háló megjelenítése (gráf) nem készült el.
+Hiányzik vagy közelítés: a kiinduló tényeket a gyűjtés nem tudta elsődleges forrásból megnyitva ellenőrizni; a viszonyok alapja a szervezeti tagság, történelmi szembenállás csak egy rövid, bizonytalanként jelölt listán keresztül jelenik meg; a tagállamok álláspontja képlet, nem a valós kormányoké; a történelmi kezdőpontokon csak az akkor már érvényes dokumentált tételek töltődnek be, a korabeli soros elnökség 2024 előtt modellérték. (A kapcsolati háló megjelenítése azóta elkészült, lásd a következő szakaszt.)
+
+## 2.0: kapcsolati háló
+
+Részletek: [KAPCSOLATI_HALO.md](KAPCSOLATI_HALO.md). A megrendelés 9. pontjából („Grafikai és felhasználói élmény”) a „politikai kapcsolatrendszerek vizualizációja” készült el.
+
+| Elem | Állapot |
+|---|---|
+| Politikusok hálója | kész: a kormányfő, a miniszterek, a pártelnökök, a platformvezetők, az ismertebb szereplők és a pártjaik; párttagság, pártvezetés, kormánytagság, forrásból ismert korábbi kormányzati kapcsolat, személyes viszony, viszony a saját karakterhez |
+| Pártok hálója | kész: koalíció, pártközi viszony, szavazási egyezés a játszma parlamenti szavazásaiból, szakadás és egyesülés leszármazási nyíllal; a megszűnt pártok is megjeleníthetők |
+| Országok hálója | kész: négy nézet (az országunk környezete, az Európai Unió és a jelöltek, a húsz legnagyobb gazdaság, feszültséggócok); szervezeti tagság, megállapodások, szankciók iránnyal, viták, háborúk, kétoldalú viszony, fő kereskedelmi partnerek |
+| Eredetjelölés | kész: minden kapcsolaton látszik, hogy a kezdőnapon dokumentált tény (folytonos vonal) vagy a szimulációban keletkezett (szaggatott vonal); a táblázatban és a részleteknél szöveges címke is áll |
+| Valós személyek védelme | kész: két valós személy között csak szerkezeti kapcsolat jelenik meg, személyes viszony nem; a pár napos átadási átfedésből nem lesz „közös kormányzás”; az egyesült párt tagsága szimuláció |
+| Kezelés | kész: rámutatás, kijelölés, névkereső, kapcsolatfajták szűrése, nagyítás és mozgatás (görgő, csippentés, gombok), táblázatos nézet, hivatkozás az adatlapokról és vissza; sötét és világos megjelenés; telefonos elrendezés; a 3D-nézet nélkül is működik |
+
+A háló a játék állapotából készül, külön adatot nem tárol: a mentések és a szimuláció változatlanok.
+
+Hiányzik: a 9. pont többi eleme ebben a lépésben nem készült (részletesebb politikusi profilok, interaktív ülésterem, épületek 3D-ben, további térképrétegek, animált diagramok, idővonalak bővítése, Unreal-jelenetek). A hálóban nincs időbeli visszajátszás (csak az aktuális nap állapota látszik), és a képviselők teljes köre nem szerepel, csak a játék szereplői.

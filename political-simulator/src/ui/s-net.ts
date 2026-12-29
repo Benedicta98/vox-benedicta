@@ -24,6 +24,14 @@ const selOf = (a: App, lv: Level): string => a.v<string>(`net.sel.${lv}`, '');
 interface Zoom { k: number; x: number; y: number }
 const zoomOf = (a: App, lv: Level): Zoom => a.v<Zoom>(`net.z.${lv}`, { k: 1, x: 0, y: 0 });
 
+/** Megnyitja a hálót a megadott politikusra, pártra vagy országra: azt a nézetet választja, amelyikben szerepel. */
+export function openNet(a: App, lv: Level, ref: string): void {
+  const w = a.w; if (!w) return; const id = lv === 'ppl' ? ref : lv === 'party' ? `p:${ref}` : `c:${ref}`, scs = scopesOf(a, lv).map((x) => x[0]).filter((x) => x !== 'me');
+  const sc = scs.find((s) => graphOf(w, lv, { scope: s, kinds: kindsOf(a, lv) }).nodes.some((n) => n.id === id)) ?? scs.find((s) => graphOf(w, lv, { scope: s, kinds: kindsOf(a, lv), lone: true }).nodes.some((n) => n.id === id));
+  if (sc) a.ui[`net.sc.${lv}`] = sc; a.ui[`net.sel.${lv}`] = id; a.ui['net.view'] = 'sum'; a.ui['net.hov'] = ''; a.ui['tab.net'] = lv; a.go('net');
+}
+export const netLink = (a: App, lv: Level, ref: string, text = 'Kapcsolatai a hálóban'): V => h('button', { type: 'button', class: 'lnk', onclick: () => openNet(a, lv, ref) }, text);
+
 // ---------------------------------------------------------------- a háló és az elrendezés gyorsítótára
 interface Memo { w: World; key: string; g: Graph; full: Graph; sig: string; pos: Pos; pk: string; P: Record<string, Placed> }
 let memo: Memo | null = null, fresh = false; const lastPos = new Map<string, Pos>();
@@ -91,6 +99,15 @@ function setZoom(a: App, lv: Level, k: number, cx: number, cy: number, W: number
 }
 const clampPan = (z: Zoom, W: number, H: number): Zoom => { const mx = ((z.k - 1) * W) / 2 + 30, my = ((z.k - 1) * H) / 2 + 30; return { k: z.k, x: Math.max(-mx, Math.min(mx, z.x)), y: Math.max(-my, Math.min(my, z.y)) }; };
 
+// a színpad dobozai (címdoboz, nagyítógombok, jelmagyarázat) a tényleges méretükkel: a feliratok kikerülik őket
+let avoid: [number, number, number, number][] = [], avoidKey = '';
+function measureBoxes(a: App): void {
+  requestAnimationFrame(() => {
+    const el = document.querySelector('.net'); if (!el) return; const R = el.getBoundingClientRect();
+    const b = [...el.querySelectorAll('.hl .box, .hr, .nlg')].map((x): [number, number, number, number] => { const r = x.getBoundingClientRect(); return [Math.round(r.left - R.left) - 3, Math.round(r.top - R.top) - 3, Math.round(r.right - R.left) + 3, Math.round(r.bottom - R.top) + 3]; });
+    const k = b.join(';'); if (k !== avoidKey) { avoidKey = k; avoid = b; a.redraw(); }
+  });
+}
 export function netHud(a: App): Child {
   const w = a.w; if (!w) return null; const st = document.getElementById('stage'), W = Math.max(200, st?.clientWidth ?? 800), H = Math.max(160, st?.clientHeight ?? 600), narrow = narrowNow(), light = a.theme === 'light';
   const lv = level(a), m = current(a), g = m.g, z = zoomOf(a, lv), P0 = placed(m, W, H, z.k, narrow), by = new Map(g.nodes.map((n) => [n.id, n]));
@@ -118,7 +135,7 @@ export function netHud(a: App): Child {
       K.dir ? h('path', { class: `ah ${cl}`, d: `M${hx.toFixed(1)} ${hy.toFixed(1)}L${(x1 - ay * 4).toFixed(1)} ${(y1 + ax * 4).toFixed(1)}L${(x1 + ay * 4).toFixed(1)} ${(y1 - ax * 4).toFixed(1)}Z` }) : null,
       h('path', { class: 'hit', d: path, onpointermove: (ev: PointerEvent) => showTip(ev.clientX, ev.clientY, edgeTip(e, nA, nB)), onpointerleave: hideTip, onclick: (ev: Event) => { ev.stopPropagation(); if (!swallow) a.set(`net.sel.${lv}`, selId === e.a ? e.b : e.a); } }));
   });
-  const force = focus ? [focus, ...(near.size <= 16 ? [...near].filter((x) => x !== focus) : [])] : selId ? [selId] : [], labs = labelsFor(g, P, W, H, { force, maxW: narrow ? 110 : 150, cw: narrow ? 5.9 : 6.3 });
+  const force = focus ? [focus, ...(near.size <= 16 ? [...near].filter((x) => x !== focus) : [])] : selId ? [selId] : [], labs = labelsFor(g, P, W, H, { force, maxW: narrow ? 110 : 150, cw: narrow ? 5.9 : 6.3, avoid }); measureBoxes(a);
   const nodes = g.nodes.map((n): V | null => {
     const p = P[n.id]; if (!p || p.x < -40 || p.x > W + 40 || p.y < -40 || p.y > H + 40) return null;
     const pic = n.kind === 'person' ? portraitOf(n.q) : undefined, col = n.kind === 'country' ? (n.you ? 'var(--ink)' : relColor(n.rel ?? 0, light)) : n.color ?? 'var(--neu)', dim = !!focus && !near.has(n.id);
@@ -129,7 +146,7 @@ export function netHud(a: App): Child {
       onpointerenter: (ev: PointerEvent) => { if (ev.pointerType !== 'touch' && !drag && a.v('net.hov', '') !== n.id) a.set('net.hov', n.id); }, onpointermove: (ev: PointerEvent) => { if (ev.pointerType !== 'touch' && !drag) showTip(ev.clientX, ev.clientY, nodeTip(n, deg.get(n.id) ?? 0)); },
       onpointerleave: () => { hideTip(); if (a.v('net.hov', '') === n.id) a.set('net.hov', ''); }, onfocus: () => { if (a.v('net.hov', '') !== n.id) a.set('net.hov', n.id); }, onblur: () => { if (a.v('net.hov', '') === n.id) a.set('net.hov', ''); } }, inner);
   });
-  const labels = labs.map((l) => { const n = by.get(l.id)!; return h('span', { key: `l:${l.id}`, class: `nl ${l.side}${n.kind === 'person' && n.size < 0.5 ? ' s' : ''}${focus && !near.has(l.id) ? ' dim' : ''}`, style: `left:${l.x.toFixed(1)}px;top:${l.y.toFixed(1)}px;width:${l.w}px` }, l.text); });
+  const labels = labs.map((l) => { const n = by.get(l.id)!; return h('span', { key: `l:${l.id}`, class: `nl ${l.side}${l.over ? ' o' : ''}${n.kind === 'person' && n.size < 0.5 ? ' s' : ''}${focus && !near.has(l.id) ? ' dim' : ''}`, style: `left:${l.x.toFixed(1)}px;top:${l.y.toFixed(1)}px;width:${l.w}px` }, l.text); });
   // húzás, görgetés, csippentés
   const rect = (ev: Event): DOMRect => (ev.currentTarget as HTMLElement).getBoundingClientRect();
   const down = (ev: PointerEvent): void => {
@@ -159,7 +176,7 @@ export function netHud(a: App): Child {
     h('svg', { class: 'ne', width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Kapcsolati háló: ${g.nodes.length} csomópont, ${g.edges.length} kapcsolat. A teljes lista a panel táblázatában olvasható.` }, edges),
     nodes, labels,
     g.edges.length ? null : h('div', { class: 'nempty' }, h('b', null, 'Ezzel a szűréssel nincs megjeleníthető kapcsolat.'), h('small', null, 'Kapcsolj be több kapcsolatfajtát a panelen, vagy válassz másik nézetet.')),
-    h('div', { class: 'hl', key: 'nhl', onpointerdown: (ev: Event) => ev.stopPropagation(), onclick: (ev: Event) => ev.stopPropagation() }, h('div', { class: 'box ntt' }, h('div', null, h('b', null, `${LV.find((x) => x[0] === lv)![1]} hálója`), h('small', null, `${g.nodes.length} ${what}, ${g.edges.length} kapcsolat, ebből ${nDoc} dokumentált`)), narrow ? iconBtn(open ? 'down' : 'up', open ? 'Jelmagyarázat elrejtése' : 'Jelmagyarázat', () => a.set('net.leg', !open), open) : null)),
+    h('div', { class: 'hl', key: 'nhl', onpointerdown: (ev: Event) => ev.stopPropagation(), onclick: (ev: Event) => ev.stopPropagation() }, h('div', { class: 'box ntt' }, h('div', null, h('b', null, narrow ? LV.find((x) => x[0] === lv)![1] : `${LV.find((x) => x[0] === lv)![1]} hálója`, w.day > w.start ? h('span', { class: 'orig nsim', title: 'A háló a szimulált játszma mostani állapotát mutatja, nem a valóságot.' }, 'szimuláció') : h('span', { class: 'orig nsim', title: 'A játszma kezdőnapja: a dokumentált kiinduló helyzet.' }, 'kezdőnap')), h('small', null, narrow ? `${g.nodes.length} csomópont, ${g.edges.length} kapcsolat` : `${g.nodes.length} ${what}, ${g.edges.length} kapcsolat, ebből ${nDoc} dokumentált`)), narrow ? iconBtn(open ? 'down' : 'up', open ? 'Jelmagyarázat elrejtése' : 'Jelmagyarázat', () => a.set('net.leg', !open), open) : null)),
     open ? legend : null,
     h('div', { class: 'hr', key: 'nhr', onpointerdown: (ev: Event) => ev.stopPropagation(), onclick: (ev: Event) => ev.stopPropagation() }, iconBtn('plus', 'Nagyítás', () => zb(1.4), false, z.k >= 6), iconBtn('flat', 'Kicsinyítés', () => zb(1 / 1.4), false, z.k <= 1), iconBtn('expand', 'Teljes háló', () => a.set(`net.z.${lv}`, { k: 1, x: 0, y: 0 }), false, z.k === 1)),
     null);
@@ -180,12 +197,19 @@ function detail(a: App, lv: Level, g: Graph, n: NNode): Child {
     n.kind === 'person' && n.real ? note('Valós személy: a háló a pártját, a kormányzati szerepét és a forrásból ismert korábbi tisztségeit köti össze másokkal. Személyes viszonyt két valós személy között nem mutat.') : null,
     sec(`Kapcsolatok (${ties.length})`, ties.length ? h('div', { class: 'list' }, ties.map(({ e, other }) => tieRow(a, lv, e, other))) : empty('A bekapcsolt kapcsolatfajták között nincs kapcsolata.'), hidden > 0 ? note(`További ${hidden} kapcsolata a kikapcsolt kapcsolatfajták között van.`) : null)];
 }
+const fold = (x: string): string => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+/** Névkereső: a háló csomópontjai között keres (ékezet nélkül is), a találat kattintásra kijelölődik. */
+function finder(a: App, lv: Level, g: Graph): Child {
+  const q = a.v<string>('net.q', ''), f = fold(q.trim()), hits = f.length >= 2 ? g.nodes.filter((n) => fold(n.label).includes(f) || fold(n.sub).includes(f)).sort((x, y) => (fold(y.label).startsWith(f) ? 1 : 0) - (fold(x.label).startsWith(f) ? 1 : 0) || y.size - x.size).slice(0, 8) : [];
+  return [h('label', { class: 'field', style: 'margin:12px 0 0' }, h('input', { type: 'text', value: q, placeholder: lv === 'ppl' ? 'Keresés: név, tisztség vagy párt' : lv === 'party' ? 'Keresés: párt' : 'Keresés: ország vagy szervezet', 'aria-label': 'Keresés a háló csomópontjai között', oninput: (e: Event) => a.set('net.q', (e.target as HTMLInputElement).value) })),
+    f.length >= 2 ? (hits.length ? h('div', { class: 'list' }, hits.map((n) => h('button', { key: n.id, type: 'button', class: 'li', onclick: () => { a.ui['net.q'] = ''; a.set(`net.sel.${lv}`, n.id); } }, nodeMark(a, n), h('span', { class: 'm' }, h('b', null, n.label), h('small', null, nodeLine(n)))))) : empty('Nincs ilyen csomópont a háló mostani nézetében.')) : null];
+}
 function overview(a: App, lv: Level, g: Graph): Child {
   const by = new Map(g.nodes.map((n) => [n.id, n])), deg = new Map<string, number>(); for (const e of g.edges) { deg.set(e.a, (deg.get(e.a) ?? 0) + 1); deg.set(e.b, (deg.get(e.b) ?? 0) + 1); }
   const top = [...g.nodes].filter((n) => (deg.get(n.id) ?? 0) > 0).sort((x, y) => (deg.get(y.id) ?? 0) - (deg.get(x.id) ?? 0) || y.size - x.size || (x.id < y.id ? -1 : 1)).slice(0, 6), nDoc = g.edges.filter((e) => e.doc).length;
   const signed = g.edges.filter((e) => signOf(e) !== 0).sort((x, y) => Math.abs(y.v) - Math.abs(x.v)), pos = signed.filter((e) => signOf(e) > 0).slice(0, 4), neg = signed.filter((e) => signOf(e) < 0).slice(0, 4);
   const rowOf = (e: NEdge): V => tieRow(a, lv, e, by.get(e.b)!, by.get(e.a)!);
-  return [h('div', { class: 'stats' }, stat('Csomópont', g.nodes.length), stat('Kapcsolat', g.edges.length), stat('Ebből dokumentált', nDoc, `${g.edges.length - nDoc} a szimulációban keletkezett`)),
+  return [finder(a, lv, g), h('div', { class: 'stats', style: 'margin-top:12px' }, stat('Csomópont', g.nodes.length), stat('Kapcsolat', g.edges.length), stat('Ebből dokumentált', nDoc, `${g.edges.length - nDoc} a szimulációban keletkezett`)),
     sec('A legtöbb kapcsolat', top.length ? h('div', { class: 'list' }, top.map((n) => h('button', { key: n.id, type: 'button', class: 'li', onclick: () => a.set(`net.sel.${lv}`, n.id) }, nodeMark(a, n), h('span', { class: 'm' }, h('b', null, n.label), h('small', null, nodeLine(n))), h('span', { class: 'e' }, h('b', null, deg.get(n.id) ?? 0), h('small', null, ' kapcsolat'))))) : empty('Nincs megjeleníthető kapcsolat.')),
     pos.length ? sec(lv === 'world' ? 'A legszorosabb együttműködések' : 'A legjobb viszonyok', h('div', { class: 'list' }, pos.map(rowOf))) : null,
     neg.length ? sec(lv === 'world' ? 'A legélesebb szembenállások' : 'A legrosszabb viszonyok', h('div', { class: 'list' }, neg.map(rowOf))) : null];
@@ -209,7 +233,7 @@ export function net(a: App): Page {
   const body: Child = [
     scs.length > 3 ? select(sc, scs, (v) => a.set(`net.sc.${lv}`, v), 'Nézet') : seg(scs, sc, (v) => a.set(`net.sc.${lv}`, v), 'Nézet'),
     h('div', { style: 'margin-top:10px' }, seg([['sum', sel ? 'Kijelölt' : 'Áttekintés'], ['flt', `Kapcsolatfajták (${on}/${LEVEL_KINDS[lv].length})`], ['tbl', `Táblázat (${g.edges.length})`]] as [string, string][], view, (v) => a.set('net.view', v), 'A panel tartalma')),
-    view === 'tbl' ? tableView(a, lv, g) : view === 'flt' ? kinds : sel ? detail(a, lv, g, sel) : [selId ? note('A kijelölt csomópont ezzel a szűréssel nincs a hálóban.') : null, overview(a, lv, g)],
+    view === 'tbl' ? tableView(a, lv, g) : view === 'flt' ? kinds : sel ? detail(a, lv, g, sel) : [selId ? [note(m.full.nodes.some((n) => n.id === selId) ? 'A kijelölt csomópontnak a bekapcsolt kapcsolatfajtákkal nincs kapcsolata, ezért most nem látszik.' : 'A kijelölt csomópont ebben a nézetben nincs a hálóban.'), h('div', { class: 'acts' }, m.full.nodes.some((n) => n.id === selId) && !lone ? btn('Mutasd a kapcsolat nélkülieket is', () => a.set('net.lone', true), { small: true }) : null, btn('Kijelölés törlése', () => a.set(`net.sel.${lv}`, ''), { small: true }))] : null, overview(a, lv, g)],
     note(lv === 'ppl' ? 'A párttagság, a kormánytagság és a dokumentált korábbi tisztségek szerkezeti kapcsolatok. A személyes viszony a játék eseményeiből számolt érték: csak akkor jelenik meg, ha legalább az egyik fél kitalált szereplő vagy a saját karaktered.'
       : lv === 'party' ? 'A pártközi viszony játékparaméter, amelyet a játszma eseményei alakítanak; a szavazási egyezés a játszma parlamenti szavazásaiból számolt adat. Egyik sem valós mérés.'
         : 'A szervezeti tagság, a hatályos megállapodások és az érvényben lévő szankciók közül a kezdőnapon is fennállók dokumentált tények; a viszonyszám és a játék során keletkezett kapcsolatok a szimuláció eredményei.'),

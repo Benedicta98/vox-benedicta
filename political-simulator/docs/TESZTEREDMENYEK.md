@@ -1,10 +1,10 @@
 # Teszteredmények
 
-2026. december 28. Környezet: Linux, Node.js 22, Chromium **szoftveres** WebGL-lel. A táblázatok a repóban lévő parancsokkal megismételhetők.
+2026. december 29. Környezet: Linux, Node.js 22, Chromium **szoftveres** WebGL-lel. A táblázatok a repóban lévő parancsokkal megismételhetők.
 
 ## Automatikus tesztek
 
-`npm test`: 244 teszt 27 fájlban, mind sikeres. `npm run check`: nincs típushiba. (A táblázat első tizenhat sora a korábbi szakaszok tesztjeit írja le; a második szakasz új tesztjei alatta állnak.)
+`npm test`: 255 teszt 28 fájlban, mind sikeres. `npm run check`: nincs típushiba. (A táblázat első tizenhat sora a korábbi szakaszok tesztjeit írja le; a második szakasz új tesztjei alatta állnak.)
 
 | Terület | Mit ellenőriz |
 |---|---|
@@ -34,6 +34,7 @@
 | Stúdiókiadás (10) | minden műsor ugyanabban a formátumban; valós személy nem szólal meg; a fiktív változatban egyetlen valós név vagy pártnév sem marad, a számok változatlanok |
 | Illesztések (6) | kitalált szereplő nem kap ismert valós nevet (30 ezer generált név és egy húszéves játék); történelmi világban a fiktív kiadás nem tartalmaz korabeli nevet; EP-választás csak uniós tagországban; ellenséges pártok nem egyesülnek; a területi szórás ötven éven át megmarad; a kormányfőválasztáson nincs hiányzó |
 | Nemzetközi kapcsolatok (22) | a minősített többség és az egyhangúság szabályai számpéldákon (55% és 65%, négytagú blokkoló kisebbség, a tartózkodás hatása); a kiinduló állapot csak dokumentált tételekből áll, mindegyikhez van forrás, a krónika üres; Koszovó ügyében az öt el nem ismerő tagállam nemmel szavaz; a csúcsnaptár a dokumentált házigazdákat és napokat követi, 2027-ben nincs NATO-csúcs; a szankció visszafogja, a feloldás lassan helyreállítja a kétoldalú kereskedelmet; energiaexportőr elleni szankció árat emel; egyetlen vétó elég az uniós rendszer lejártához; a játékos szankciót csak kiváltó okkal kezdeményezhet, uniós tagként a Tanács dönt, kívülállóként nemzeti rendszer lép életbe; a kormányfő vétója megakasztja az egyhangú döntést és rontja a viszonyt; a játszott ország vitájáról a kormány két körben dönt; a vita három fokozata és lezárása; uniós tagállam kereskedelmi vitája a többi tagállamot is érinti; az államcsőd átterjed a partnerekre és a sérülékeny országokra; a vándorlásban a világ népessége nem változik, a befogadás korlátja érvényesül; háború után ENSZ-szavazás és szankció következik; azonos mag azonos történetet ad, mentésből folytatva is; két egyidejű játszma nem hat egymásra; a régi mentés és két történelmi kezdőpont betölthető; a 2002-es kezdőponton a tíz 2004-es belépő tárgyaló országként indul (becsült, bizonytalanként jelölt állapot), és nyolc év alatt lezajlik a nagy bővítés; négy szimulált év egyetlen nemzetközi szövegében sincs valós személy neve |
+| Kapcsolati háló (11) | mindhárom szint minden nézete ép (nincs árva él, hurok, ismétlés), és a háló számítása nem ír az állapotba; **két valós személy között nincs személyes viszonyt jelző él** három kezdőponton, akkor sem, ha a motor 90-es viszonyt tárol köztük; személyes viszony csak tárolt értékből lesz, emléket csak két kitalált szereplőnél idéz; a kezdőnapi párt- és kormánytagság dokumentált, a játékban alakult kormányé és az egyesült párté nem; a „dokumentált kormányzati kapcsolat” minden éle legalább 60 napos, forrásból ismert átfedésből jön, a kormányváltás pár napos átadási átfedéséből nem lesz él, és a 2002-es kezdőponton későbbi évszám nem szivárog be; a saját karakterhez futó élek az adatlapon látható viszonyértéket mutatják; a pártok hálóján a koalíció, a pártközi viszony és a szavazási egyezés a játszma adataival egyezik (Németország, hét párt); az országok hálóján a tagsági élek valódi tagságot jelölnek, a jelöltek az Unió csomópontjához kötődnek, a szankció irányított és az eredete a rendszer jelölését követi, a játékban indított szankció és vita szimuláció; a szűrés és a számlálók; az elrendezés megismételhető, a csomópontok és a feliratok asztali és telefonos méretben sem takarják egymást, és nem lógnak ki; régi mentéssel (nemzetközi állapot és krónika nélkül) is elkészül |
 
 A hivatalos adatok beépítése egy régebbi hibát is megmutatott: a pártvezetők kezdő népszerűsége eltolta a kiinduló arányokat (a Fidesz–KDNP 2022-ben 59,5%-ról indult a dokumentált 54% helyett). Javítva, teszt őrzi.
 
@@ -185,6 +186,18 @@ Ami gyenge maradt:
 
 1440 × 900-as nézetben, szoftveres megjelenítéssel, oldalhiba és vízszintes túlcsordulás nélkül: a mai magyar játék négy év után (a Diplomácia oldal mind a tizenegy füle, Oroszország, Ukrajna és Szerbia országlapja, a világhelyzet oldal), valamint a 2002-es kezdőpont egy év után (ugyanezek a fülek; Magyarország és Lengyelország országlapján „tárgyal, bizonytalan adat” jelöléssel). A képernyőképeken ellenőriztem, hogy a játékban keletkezett tételek mellett ott a „szimuláció”, a kezdőnapi tények mellett a „dokumentált” vagy a „bizonytalan adat” jelölés. A képernyőképek egy régebbi jelölési hibát is megmutattak: a játszott ország lapján a kormányfő „kitalált, a szimulációban lépett hivatalba” feliratot kapott akkor is, ha dokumentált valós személy (a 2002-es kezdőponton és a mai kezdésnél egyaránt). Javítva: valós személynél a felirat „valós személy; a kezdőnapon hivatalban (dokumentált)”, illetve a játékban megalakult kormánynál „valós személy; a tisztségét a szimulációban nyerte el”; böngészőben mindhárom esetet ellenőriztem. Nem próbáltam ki böngészőben: a játékos szankciós parancsát és a tanácsi szavazás döntési helyzetét kormányfőként (ezeket az automatikus tesztek fedik le), a mobilnézetet az új füleken.
 
+### Böngészős ellenőrzés: kapcsolati háló
+
+Szoftveres megjelenítéssel, a 3D-nézet kikapcsolva, oldalhiba nélkül:
+
+- **Asztali nézet (1440 × 900), sötét és világos megjelenés.** A mai magyar játék négy év után megfigyelőként: mindhárom szint minden nézete (politikusok: 38 és 58 csomópont; pártok: 4 és 5; országok: 19, 40, 25 és 16). Minden nézetben mérve: egymást takaró csomópont 0, egymást takaró felirat 0, csomóponton álló felirat 0, a címdobozra, a gombokra vagy a jelmagyarázatra kerülő felirat 0, a képről kilógó csomópont 0, csonkult rövid felirat 0, vízszintes túlcsordulás 0. Kijelölés után a panel a csomópont kapcsolatait mutatja; a táblázatos nézet 58 sora megegyezik az élek számával; minden kapcsolatfajta kikapcsolva 0 él és magyarázó üzenet; nagyítás gombbal és görgővel; az adatlap megnyílik, visszatérve a háló változatlan.
+- **Németország (hét párt) két év után.** A pártok hálója a szavazási egyezéssel együtt 39 éllel, átfedés nélkül; a szereplők kitaláltak, a háló egyetlen kapcsolatukat sem jelöli dokumentáltnak (a pártok kezdőnapi koalíciója igen).
+- **Saját karakter (mai magyar játék, egy év).** „Az én kapcsolataim” nézet 17 csomóponttal; a saját karakter csomópontja megvan, a kormánytagsági élei szimulációként jelöltek (a kormányfő kitalált szereplő). A politikus-, a párt- és az országlapról a „hálóban” hivatkozás a megfelelő szintet és nézetet nyitja meg a kijelölt csomóponttal (Németország: az országunk környezete; Japán: a húsz legnagyobb gazdaság; Ukrajna: az Unió és a jelöltek).
+- **Futó szimuláció nyitott hálóval.** Egy év alatt (36 megmaradó, 1 eltűnő, 6 új csomópont) a megmaradók átlagosan 31, legfeljebb 74 képpontot mozdultak a 722 képpont széles színpadon; hiba nem volt.
+- **Telefonos nézet (390 × 844).** Nyitott panellel a háló 390 × 225 képpontos sávban látszik (35 csomópont, átfedés nélkül, de csak néhány felirattal); zárt panellel a teljes magasságban, 31 felirattal. A címdoboz és a nagyítógombok nem fedik egymást; a jelmagyarázat gombbal nyitható (nyitva a kis sávban csomópontokat takar); a táblázat a panelen vízszintes görgetés nélkül elfér.
+
+A próbák közben talált és javított hibák: a kormányváltás pár napos átadási átfedése „közös kormányzásként” jelent meg (kitalált tény lett volna); az egyesült párt tagsága dokumentáltnak látszott; a tagjelölt országoknak az uniós nézetben nem volt kapcsolatuk, ezért rejtve maradtak; a rövid, széles betűs feliratok csonkultak; telefonon a címdoboz a nagyítógombok alá csúszott; feliratok kerülhettek a címdoboz alá.
+
 ## Kimenetelek szórása
 
 `node tools/montecarlo.ts HUN 30 12`, a 2027. januári kiindulópontból, játékos nélkül.
@@ -235,6 +248,7 @@ Nem próbáltam ki böngészőben: főpolgármester-jelöltség, vármegyei list
 - **A helyi és a külföldi szabályok egy része.** A jogszabálytár innen nem volt elérhető; amit nem tudtam jogszabályszövegből igazolni, azt a HELYI_ES_ORSZAGOS_PALYA.md és az ORSZAGMODULOK.md „modell” vagy „nem igazolt” jelöléssel sorolja fel.
 - **Játék közbeni kézi próba.** Az új felületeket böngészőben megnyitottam és képernyőképen megnéztem; hosszabb, kézzel vezetett játszmát (például egy teljes helyi pályát a felületen végigkattintva) nem játszottam le, azt a tesztek a parancsokon keresztül járják végig.
 - **Képsebesség valódi videokártyán.** A környezetben csak szoftveres megjelenítés van; a minőségválasztó automatika éles gépen nem volt kipróbálva.
-- **Valódi telefon és Safari.** Mobilon csak emulált nézetet láttam.
+- **Valódi telefon és Safari.** Mobilon csak emulált nézetet láttam; a kapcsolati háló csippentéses nagyítását valódi érintőképernyőn nem próbáltam (emulált nézetben a gombos nagyítást és a húzást igen).
+- **A kapcsolati háló képernyőolvasóval.** A csomópontok gombok, szöveges leírással, és van táblázatos nézet, de képernyőolvasóval nem próbáltam végig.
 - **A beszédhang minősége.** A hullámformát mérésekkel ellenőriztem, meghallgatni nem tudtam.
 - **Éles nyelvi modell.** A hálózati hívás utánzott válaszokkal tesztelt.
