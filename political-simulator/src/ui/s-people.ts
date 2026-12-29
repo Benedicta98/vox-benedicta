@@ -1,7 +1,8 @@
 /** Szereplők: lista, adatlap (jellem, célok, emlékezet, kapcsolatok) és beszélgetés. */
 import { netLink } from './s-net.ts';
 import { ideoLink } from './s-ideo.ts';
-import { deviation, influence, partyLabel, PERSONA, PERSONA_HU, persona, posOf } from '../polity/ideology.ts';
+import { deviation, docDeviation, influence, partyLabel, PERSONA, PERSONA_HU, persona, posOf } from '../polity/ideology.ts';
+import { partyStanceOfReal, type Stance, STANCE_NOTE, stanceOfReal } from '../polity/stances.ts';
 import { AXES, DIM, fmtDelta } from '../polity/dims.ts';
 import type { App } from '../app/app.ts';
 import type { Page } from './shell.ts';
@@ -76,10 +77,19 @@ function card(a: App, x: Actor): Child {
   const head = D ? h('p', { style: 'margin:0 0 12px' }, origin(true), bornLine(D, w.day), P ? [' ', ptag(P, () => a.go('party', { partySel: P.id }))] : null) : h('p', { style: 'margin:0 0 12px' }, Object.values(n.actors).some((y) => y.q) ? [origin(false), ' '] : null, `${age} éves. ${cap(describe(x))}.`, P ? [' ', ptag(P, () => a.go('party', { partySel: P.id }))] : null);
   return [D ? portrait(D.n, D.q) : null, head, x.active ? h('p', { style: 'margin:-6px 0 12px' }, netLink(a, 'ppl', x.id)) : null, D ? note('A játék 3D-s jeleneteiben látható alak stilizált játékfigura, nem a személy képmása.') : null, me && !self ? row('Viszonya hozzád', (R + 100) / 200, `${relWord(R)} (${num(R)})`, undefined, 0.5) : null, row('Népszerűség a játékban', x.approval / 100, num(x.approval)), row('Ismertség a játékban', x.fame, num(x.fame * 100)), h('div', { style: 'height:14px' }), tabs([...(D ? [['doc', 'Pálya'] as [string, string]] : []), ['talk', self ? 'Megszólalás' : 'Beszélgetés'], ['who', D ? 'Játékbeli adatok' : 'Jellem'], ['sim', 'A játékban', simCareerCount(n, x) || undefined], ['mem', 'Emlékei', x.mem.length || undefined], ['net', 'Kapcsolatok']], cur, (v) => a.set('ppl.tab', v)), h('div', { style: 'height:14px' }), cur === 'doc' && D ? career(D, w) : cur === 'sim' ? simCareer(a, x) : cur === 'who' ? [D ? params(x) : who(x), stance(a, x)] : cur === 'mem' ? memory(w, x) : cur === 'net' ? network(a, x) : [D ? note('Szimulált beszélgetés. A válaszokat a játék állítja elő a játékbeli helyzetből; nem a valós személy nyilatkozatai.') : null, talk(a, x, me, self)]];
 }
-/** Politikai profil: kitalált szereplőnél személyiségjegyek és saját álláspont; valós személynél csak a pártja irányvonala (a program nem rendel hozzá jellemvonást). */
+/** Politikai profil: kitalált szereplőnél személyiségjegyek és saját álláspont; valós személynél a pártja irányvonala és a forrásban dokumentált ideológiai besorolás (jellemvonást a program nem rendel hozzá). */
 function stance(a: App, x: Actor): Child {
   const w = a.w!, n = w.nation, P = n.parties.find((p) => p.id === x.party), pr = persona(n, x), pos = posOf(n, x), dv = deviation(n, x), link = P?.ideo && P.active ? h('p', { style: 'margin:8px 0 0' }, ideoLink(a, 'map', 'A párt profilja az ideológiai térképen', w.focus, P.id)) : null;
-  if (!pr) return sec('Politikai profil', P?.ideo ? kv('Irányvonal', cap(partyLabel(P)), ' a pártja hivatalos álláspontja') : null, kv('Politikai befolyás a játékban', num(influence(n, x) * 100)), note('Valós személyhez a program nem rendel személyiségjegyeket és egyéni ideológiai álláspontot: a játékban a pártja hivatalos irányvonalát képviseli. A befolyás a játékbeli tisztségből és ismertségből számolt érték, nem a személy értékelése.'), link);
+  if (!pr) {
+    // valós személy: csak dokumentált adat. A saját besorolás és a pártszintű háttér külön sor; a tengelyértékekből számolt eltérés a program becslése.
+    const own = stanceOfReal(x.q), ctx = partyStanceOfReal(x.q), dd = docDeviation(x.q, iso(w.day)), names = (q: Stance): string => q.src.map((e) => e.hu).join(', ');
+    return sec('Politikai profil', P?.ideo ? kv('Irányvonal', cap(partyLabel(P)), ' a pártja hivatalos álláspontja') : null,
+      own ? kv('Dokumentált besorolása', cap(names(own)), ' forrás: Wikidata') : null,
+      dd ? kv('Eltérés a pártja besorolásától', cap(AXES.map((k, j) => (dd[j] ? `${DIM[k].name.toLowerCase()}: ${dd[j] > 0 ? DIM[k].hi : DIM[k].lo} irányba` : '')).filter(Boolean).join('; ')), ' a program becslése a dokumentált besorolásokból') : null,
+      ctx ? kv(ctx.party.former ? 'Legutóbbi pártjának besorolása' : 'Pártjának dokumentált besorolása', cap(names(ctx)), ` ${ctx.party.name}; forrás: Wikidata`) : null,
+      kv('Politikai befolyás a játékban', num(influence(n, x) * 100)),
+      note(`${own ? `${cap(STANCE_NOTE.own)}. ${dd ? 'Az eltérés a személy és a pártja dokumentált besorolásának különbségéből számolt becslés; a játék akkor számol vele, ha a szereplő a szimulációban pártelnök lesz.' : 'A besorolás nem tér el érdemben a pártjáétól: a játékban a pártja hivatalos irányvonalát képviseli.'}` : 'Erről a személyről a forrás (Wikidata) nem közöl saját ideológiai besorolást: a játékban a pártja hivatalos irányvonalát képviseli, egyéni álláspontot a program nem feltételez róla.'}${ctx ? ' A pártszintű besorolás a párt mai besorolása, nem a személy saját álláspontja.' : ''} Személyiségjegyeket a program valós személyhez nem rendel; a befolyás a játékbeli tisztségből és ismertségből számolt érték, nem a személy értékelése.`), link);
+  }
   return sec('Politikai profil', PERSONA.map((k) => row(PERSONA_HU[k], pr[k], num(pr[k] * 100))), pos && P?.ideo ? [h('div', { style: 'height:10px' }), AXES.map((k, j) => kv(DIM[k].name, `${num(pos[j] * 100)} · ${pos[j] < 0.4 ? DIM[k].lo : pos[j] > 0.6 ? DIM[k].hi : 'közép'}`, Math.abs(dv[j]) >= 0.02 ? ` a párt vonalához képest ${fmtDelta(dv[j])}` : ' a párt vonalán'))] : null,
     note('Kitalált szereplő: a személyiségjegyei és a saját álláspontja a játék adatai. Az álláspontja eltérhet a pártja hivatalos irányvonalától; ha pártelnök lesz, a pártot idővel a saját irányába húzza. A befolyás a tisztségéből, ismertségéből és a mögötte álló áramlat súlyából számolt érték.'), link);
 }

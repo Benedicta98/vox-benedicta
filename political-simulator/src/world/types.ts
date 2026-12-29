@@ -358,3 +358,5 @@ export interface World { intl?: Intl }
 export interface Ideo { pe?: [number, number, number]; /** a legutóbbi vereség utáni irányváltás: 1 radikalizálódás, −1 mérséklődés; győzelem törli. Ha újabb vereség követi, a másik irány felé billenti a vitát. */ lr?: number; /** 1, ha a mostani ellenzéki időszak a szimulációban kezdődött (a párt kormányról került ellenzékbe) */ sp?: number }
 /** Az ElectRec kiegészítése: mi mozgatta a vezető kormánypárt támogatottságát az előző választás óta (a külföldi választói modell tagjai szerint, nagyság szerint rendezve). */
 export interface ElectRec { why?: string[] }
+/** A játszott ország pártjánál: a szimulációban hivatalba lépett valós pártelnök dokumentált besorolásából számolt célpont a négy irány-tengelyen (lásd ideology.ts: docDeviation). */
+export interface Ideo { lt?: number[] }

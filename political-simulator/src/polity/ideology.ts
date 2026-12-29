@@ -4,13 +4,15 @@
  * A változás okai az állapotból jönnek: választási vereség vagy siker, gazdasági válság, kormányzás vagy tartós ellenzéki lét,
  * az új pártelnök saját álláspontja, a párton belüli áramlatok erőviszonya, a választói közép elmozdulása. Egyik irány sem kötelező:
  * ugyanaz a vereség az egyik pártot a közép felé, a másikat a saját tábora felé viszi (lásd regime.ts: respond).
- * Valós személy nem kap egyéni ideológiai eltérést: a dokumentált politikus a pártja vonalán áll, és pártelnökként nem húzza el a pártot.
+ * Valós személy a pártja dokumentált vonalán áll. Egyéni eltérése csak akkor van, ha a forrás (Wikidata) róla magáról is közöl ideológiai besorolást,
+ * és az eltér a pártja ugyanott dokumentált besorolásától (lásd docDeviation); jellemvonást a program valós személyhez nem rendel.
  */
 import type { Actor, Bill, Ideo, Nation, Party, World } from '../world/types.ts';
 import type { PolicyDef } from '../gov/policies.ts';
 import { chron, isPlayerParty, news, politicians, rngOf, seatsOf } from '../game/context.ts';
 import { clamp } from '../core/dmath.ts';
-import { ymd } from '../core/calendar.ts';
+import { iso, ymd } from '../core/calendar.ts';
+import { ideologyDef, partyStanceOfReal, stanceOfReal } from './stances.ts';
 import { POLICY } from '../gov/policies.ts';
 import { AXES, D, DIM, I, ND, dist, label, scores } from './dims.ts';
 import { ensurePolity, jit, personalPos, snapIdeo } from './seed.ts';
@@ -45,7 +47,26 @@ export function voterCentre(n: Nation): number[] {
 // ---- politikusok ----
 const real = (a: Actor | undefined): boolean => !a || !!a.q;
 /** A politikus álláspontja a négy fő tengelyen: kitalált szereplőnél saját, valós személynél a pártja irányvonala. */
-export function posOf(n: Nation, a: Actor): number[] | null { const P = n.parties.find((p) => p.id === a.party); if (!P?.ideo) return a.pos ?? null; return !a.q && a.pos ? a.pos : AXES.map((k) => P.ideo!.v[D[k]]); }
+/** A dokumentált besorolás a lekérdezés idejének állapotát írja le (az állítások túlnyomó többsége dátum nélküli): a program legfeljebb tíz évvel korábbi játéknapra alkalmazza. */
+export const DOC_FROM = '2016-12-29';
+/**
+ * Valós személy dokumentált eltérése a saját pártja dokumentált besorolásától a négy irány-tengelyen (null, ha nincs ilyen adat).
+ * Mindkét oldal ugyanabból a forrásból (Wikidata) és ugyanazzal a megfeleltetéssel készül, így a megfeleltetés pontatlansága nagyrészt kiesik.
+ * Egy tengelyen csak akkor van eltérés, ha a személynek van olyan besorolása, amely a pártjánál nem szerepel, és arról a tengelyről szól
+ * (akit a forrás a pártja címkéinek egy részével ír le, annál nincs dokumentált különbség), és a különbség legalább öt pont.
+ * A tengelyértékek becslések; jellemvonás ebből nem következik.
+ */
+export function docDeviation(q: string | null | undefined, dayIso?: string): number[] | null {
+  if (!q || (dayIso && dayIso < DOC_FROM)) return null; const o = stanceOfReal(q), p = partyStanceOfReal(q); if (!o || !p || p.party.former) return null;
+  const shared = new Set(p.src.map((x) => x.id)), own = o.src.filter((x) => !shared.has(x.id)).map((x) => ideologyDef(x.id));
+  const d = o.v.map((x, j) => { const v = x !== null && p.v[j] !== null && own.some((e) => e && e.v[j] !== null) ? +(x - p.v[j]!).toFixed(3) : 0; return Math.abs(v) >= 0.05 ? v : 0; });
+  return d.some((x) => x !== 0) ? d : null;
+}
+/** A szereplő álláspontja a négy irány-tengelyen: kitalált szereplőnél a saját álláspontja; valós személynél a pártja vonala, a dokumentált eltéréssel (ha van ilyen). */
+export function posOf(n: Nation, a: Actor, dayIso?: string): number[] | null {
+  const P = n.parties.find((p) => p.id === a.party); if (!P?.ideo) return a.pos ?? null; if (!a.q && a.pos) return a.pos;
+  const line = AXES.map((k) => P.ideo!.v[D[k]]), dd = a.q ? docDeviation(a.q, dayIso) : null; return dd ? line.map((x, j) => c01(x + dd[j])) : line;
+}
 /** Politikai befolyás 0…1: ismertség, tisztség, áramlatvezetés, népszerűség. Az állapotból számolt érték, nem jellemvonás (valós személynél is számolható). */
 export function influence(n: Nation, a: Actor): number {
   const P = n.parties.find((p) => p.id === a.party), g = n.government, f = P?.factions.find((x) => x.head === a.id);
@@ -60,8 +81,8 @@ export function persona(n: Nation, a: Actor): Record<(typeof PERSONA)[number], n
   return { ambition: t.ambition, loyalty: t.loyalty, charisma: t.charisma, competence: clamp(0.4 * Math.max(s.policy, s.economy, s.law) + 0.6 * (s.policy + s.economy + s.law + s.organisation) / 4, 0, 1), integrity: t.integrity,
     negotiation: clamp(0.5 * s.diplomacy + 0.25 * t.patience + 0.25 * t.openness, 0, 1), leadership: clamp(0.4 * s.organisation + 0.3 * s.rhetoric + 0.3 * t.charisma, 0, 1), influence: influence(n, a) };
 }
-/** Eltérés a párt irányvonalától tengelyenként (kitalált szereplő); valós személynél nulla. */
-export function deviation(n: Nation, a: Actor): number[] { const P = n.parties.find((p) => p.id === a.party), p = posOf(n, a); return P?.ideo && p ? AXES.map((k, j) => p[j] - P.ideo!.v[D[k]]) : [0, 0, 0, 0]; }
+/** Eltérés a párt irányvonalától tengelyenként: kitalált szereplőnél a saját álláspontjából; valós személynél csak dokumentált besorolásból (különben nulla). */
+export function deviation(n: Nation, a: Actor, dayIso?: string): number[] { const P = n.parties.find((p) => p.id === a.party), p = posOf(n, a, dayIso); return P?.ideo && p ? AXES.map((k, j) => p[j] - P.ideo!.v[D[k]]) : [0, 0, 0, 0]; }
 const FAC_NAMES: [string, string][] = [['szociális szárny', 'piacpárti szárny'], ['szabadelvű szárny', 'konzervatív szárny'], ['szabadságjogi kör', 'rendpárti szárny'], ['nyitott, Európa-párti szárny', 'nemzeti szárny']];
 
 function facShares(P: Party): void { const s = P.factions.reduce((a, f) => a + f.share, 0) || 1; for (const f of P.factions) f.share = Math.round((f.share / s) * 1000) / 1000; }
@@ -79,8 +100,12 @@ export function stepIdeology(w: World): void {
   for (const P of live) {
     const x = P.ideo!, L = n.actors[P.leader], mine = isPlayerParty(w, P.id), before = [...x.v];
     // 1. vezetőváltás
-    if (x.ld !== P.leader) { if (x.ld !== undefined && L) evI(x, { d: w.day, k: 'leader', t: `Új pártelnök: ${L.name}`, why: real(L) ? ['valós személy: a program nem rendel hozzá egyéni irányvonalat, a párt vonala a többi októl függően változik'] : [`saját álláspontja ${AXES.map((k, j) => ({ k, d: (L.pos?.[j] ?? x.v[D[k]]) - x.v[D[k]] })).filter((q) => Math.abs(q.d) > 0.05).map((q) => `${DIM[q.k].name.toLowerCase()}: ${q.d > 0 ? DIM[q.k].hi : DIM[q.k].lo} irányba`).join(', ') || 'közel áll a párt vonalához'}`] }); x.ld = P.leader; }
-    // 2. a pártelnök húzása (csak kitalált szereplő, és nem a játékos pártjában: ott a játékos döntései számítanak)
+    const dd = L && real(L) ? docDeviation(L.q, iso(w.day)) : null;
+    if (x.ld !== P.leader) { if (x.ld !== undefined && dd) x.lt = AXES.map((k, j) => c01(x.v[D[k]] + dd[j])); else delete x.lt; if (x.ld !== undefined && L) evI(x, { d: w.day, k: 'leader', t: `Új pártelnök: ${L.name}`, why: real(L) ? (dd ? [`dokumentált besorolása eltér a pártjáétól (forrás: Wikidata; a tengelyértékek becslések): ${AXES.map((k, j) => ({ k, d: dd[j] })).filter((q) => Math.abs(q.d) >= 0.02).map((q) => `${DIM[q.k].name.toLowerCase()}: ${q.d > 0 ? DIM[q.k].hi : DIM[q.k].lo} irányba`).join(', ')}`] : ['valós személy, akiről a forrás nem közöl a pártjáétól eltérő besorolást: a párt vonala a többi októl függően változik']) : [`saját álláspontja ${AXES.map((k, j) => ({ k, d: (L.pos?.[j] ?? x.v[D[k]]) - x.v[D[k]] })).filter((q) => Math.abs(q.d) > 0.05).map((q) => `${DIM[q.k].name.toLowerCase()}: ${q.d > 0 ? DIM[q.k].hi : DIM[q.k].lo} irányba`).join(', ') || 'közel áll a párt vonalához'}`] }); x.ld = P.leader; }
+    // 2. a pártelnök húzása (nem a játékos pártjában: ott a játékos döntései számítanak). Kitalált szereplő a saját álláspontja felé húz.
+    // Valós személy csak akkor, ha a szimulációban lett pártelnök, és dokumentált besorolása eltér a pártjáétól: a cél az átvételkori pártvonal a dokumentált eltéréssel
+    // (aki a kezdőnapon már pártelnök, annak hatását a párt dokumentált profilja már tartalmazza). A húzás ereje itt állandó: jellemvonásból nem számol.
+    if (L && real(L) && x.lt && !mine) AXES.forEach((k, j) => addI(x, 'leader', D[k], 0.021 * (x.lt![j] - x.v[D[k]])));
     if (L && !real(L) && !mine) {
       if (!L.pos) L.pos = personalPos(P, L);
       const k0 = 0.03 * (0.4 + 0.6 * clamp(0.4 * L.skills.organisation + 0.3 * L.skills.rhetoric + 0.3 * L.traits.charisma, 0, 1));

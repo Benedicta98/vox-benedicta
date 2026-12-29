@@ -8,7 +8,7 @@ import { ROW, VDEM, VPARTY } from '../src/world/data.ts'; import { electionWhy }
 import { classify, D, DIMS, FORMS, I, INDS, isDem, label, ND, NI, REGIMES, scores } from '../src/polity/dims.ts';
 import { ensurePolity, validIdeo, validPolity, vdemAt } from '../src/polity/seed.ts';
 import { annul, blame, govOf, noContest, openUp, regimeCounts, tilt, wear } from '../src/polity/regime.ts'; import { rngOf } from '../src/game/context.ts';
-import { billLean, deviation, ideoCompat, PERSONA, persona, policyLean, posOf } from '../src/polity/ideology.ts';
+import { billLean, deviation, docDeviation, ideoCompat, PERSONA, persona, policyLean, posOf } from '../src/polity/ideology.ts'; import { partyStanceOfReal, STANCES, stanceOfReal } from '../src/polity/stances.ts';
 import { POLICY } from '../src/gov/policies.ts';
 import { polityRun } from '../tools/polity.ts';
 import { changesOf, countryRows, dimTrail, factionHead, partiesOf, regimeYears, track, worldChanges } from '../src/polity/view.ts'; import { ymd } from '../src/core/calendar.ts';
@@ -103,13 +103,20 @@ test('minden pártnak van tizenegy dimenziós profilja, és az értékek eredete
   assert.ok(w.countries.PRT.parties[0].ideo!.v[D.econ] > 0.55, 'PSD');
 });
 
-test('valós személyhez a program nem rendel jellemvonást és egyéni irányvonalat; a kitalált szereplőnek van saját profilja', () => {
-  const w = run(hun(), 200), n = w.nation; let real = 0, fict = 0, own = 0;
+test('valós személyhez a program nem rendel jellemvonást; egyéni eltérése csak dokumentált besorolásból van; a kitalált szereplőnek van saját profilja', () => {
+  const w = run(hun(), 200), n = w.nation; let real = 0, fict = 0, own = 0, doc = 0;
   for (const a of Object.values(n.actors)) {
-    if (a.q) { real++; assert.equal(a.pos, undefined, `${a.name}: valós személynek nincs egyéni álláspontja`); assert.equal(persona(n, a), null); assert.deepEqual(deviation(n, a), [0, 0, 0, 0]); }
+    if (a.q) { real++; assert.equal(a.pos, undefined, `${a.name}: valós személyhez a program nem tárol kitalált egyéni álláspontot`); assert.equal(persona(n, a), null);
+      // egyéni eltérése csak annak van, akiről a forrás a pártjáétól eltérő besorolást közöl
+      const dd = docDeviation(a.q), dv = deviation(n, a); if (!dd) assert.deepEqual(dv, [0, 0, 0, 0], a.name); else { doc++; const P = n.parties.find((p) => p.id === a.party); if (P?.ideo) dv.forEach((d, j) => assert.ok(Math.abs(d - dd[j]) < 0.02 || Math.abs(d) < Math.abs(dd[j]), `${a.name}: ${d} ≠ ${dd[j]}`)); } }
     else if (a.party && a.active) { fict++; const p = persona(n, a)!; for (const k of PERSONA) assert.ok(p[k] >= 0 && p[k] <= 1, `${a.name}/${k}`); const q = posOf(n, a); if (q) { assert.equal(q.length, 4); if (deviation(n, a).some((d) => Math.abs(d) > 0.02)) own++; } }
   }
-  assert.ok(real >= 30, `valós: ${real}`); assert.ok(fict >= 5, `kitalált: ${fict}`); assert.ok(own >= fict * 0.5, `saját álláspont: ${own}/${fict}`);
+  assert.ok(real >= 30, `valós: ${real}`); assert.ok(fict >= 5, `kitalált: ${fict}`); assert.ok(doc <= 0.1 * real, `dokumentált egyéni eltérés: ${doc}/${real} (a forrás keveset közöl)`);
+  // a dokumentált eltérés szabályai: forrás nélkül nincs; a besorolás a lekérdezés idejét írja le, ezért korábbi kezdőnapra nem alkalmazzuk; a pártja címkéinek részhalmazával leírt személynél nincs különbség
+  assert.equal(docDeviation(null), null); assert.equal(docDeviation('Q0'), null);
+  { const all = Object.keys(STANCES.people), withDev = all.filter((q) => docDeviation(q)); assert.ok(withDev.length >= 5 && withDev.length < all.length, `dokumentált eltérés: ${withDev.length}/${all.length}`);
+    for (const q of withDev) { const d = docDeviation(q)!; assert.equal(d.length, 4); assert.ok(d.every((x) => x === 0 || (Math.abs(x) >= 0.05 && Math.abs(x) <= 0.4)), `${q}: ${d}`); assert.equal(docDeviation(q, '1998-05-01'), null, 'korábbi időpontra nem alkalmazható'); assert.deepEqual(docDeviation(q, '2031-01-01'), d);
+      const o = stanceOfReal(q)!, p = partyStanceOfReal(q)!, shared = new Set(p.src.map((e) => e.id)); assert.ok(o.src.some((e) => !shared.has(e.id)), `${q}: van a pártjáétól eltérő besorolása`); } } assert.ok(own >= fict * 0.5, `saját álláspont: ${own}/${fict}`);
   // olyan országban, ahol a szereplők kitaláltak, a politikusok többségének saját, a párt vonalától eltérő álláspontja van
   const g = run(world('szereplők'), 200), m = g.nation, fl = Object.values(m.actors).filter((x) => !x.q && x.party && x.active); let dev = 0;
   for (const x of fl) { const pr = persona(m, x)!; assert.ok(pr.influence >= 0 && pr.influence <= 1); if (deviation(m, x).some((d) => Math.abs(d) > 0.02)) dev++; }
@@ -206,6 +213,22 @@ test('új pártelnök (kitalált szereplő) idővel a saját irányába húzza a
   assert.ok(P.ideo!.v[D.econ] < e0 - 0.04, `gazdasági tengely: ${e0.toFixed(2)} → ${P.ideo!.v[D.econ].toFixed(2)}`);
   // évente egy pillanatkép, amíg a párt létezik (egy törpepárt a három év alatt megszűnhet: akkor a megszűnésig)
   assert.ok(P.ideo!.hist.length >= Math.min(3, 1 + Math.floor(alive / 366)), `évenkénti pillanatkép az ideológiai történethez (${P.ideo!.hist.length}, a párt ${alive} napig létezett)`);
+});
+
+test('valós pártelnök: csak a szimulációban hivatalba lépő, a pártjáétól dokumentáltan eltérő besorolású személy húzza a pártot; a kezdőnapi elnök nem', () => {
+  const w = run(hun('valós-elnök'), 60), n = w.nation;
+  // a kezdőnapon hivatalban lévő elnökök: akkor sincs célpont, ha a személyről van dokumentált eltérés (a párt dokumentált profilja már az ő vezetése alatt készült)
+  for (const P of n.parties) if (P.ideo) assert.equal(P.ideo.lt, undefined, P.short);
+  const withDev = Object.values(n.actors).filter((x) => x.q && x.active && x.party && docDeviation(x.q)); assert.ok(withDev.length >= 1, 'kell olyan valós szereplő, akiről a forrás a pártjáétól eltérő besorolást közöl');
+  const a = withDev[0], P = n.parties.find((p) => p.id === a.party)!, x = P.ideo!, dd = docDeviation(a.q)!, was = P.leader;
+  // egy másik valós párttag veszi át az elnökséget (róla a forrás nem közöl eltérő besorolást), majd a vizsgált személy tér vissza: mindkettő szimulált esemény
+  const other = Object.values(n.actors).find((y) => y.q && y.active && y.party === P.id && y.id !== a.id && !docDeviation(y.q))!; assert.ok(other, 'kell másik valós párttag');
+  P.leader = other.id; for (let i = 0; i < 40; i++) tick(w);
+  assert.equal(x.lt, undefined, 'dokumentált eltérés nélkül nincs húzás'); assert.match(x.log.filter((e) => e.k === 'leader').at(-1)!.why!.join(' '), /nem közöl/);
+  const line = [x.v[D.econ], x.v[D.soc], x.v[D.auth], x.v[D.nat]]; P.leader = a.id; for (let i = 0; i < 40; i++) { tick(w); P.leader = a.id; }
+  const lt = (P.ideo as { lt?: number[] }).lt; assert.ok(lt, 'a dokumentált eltérésből célpont lesz'); lt.forEach((v, j) => assert.ok(Math.abs(v - Math.min(0.98, Math.max(0.02, line[j] + dd[j]))) < 0.03, `${j}. tengely: ${v} a várt ${(line[j] + dd[j]).toFixed(3)} helyett`));
+  const ev = x.log.filter((e) => e.k === 'leader').at(-1)!; assert.match(ev.why!.join(' '), /dokumentált besorolása eltér.*Wikidata.*becslések/); assert.doesNotMatch(ev.t + ev.why!.join(' '), /jellem|személyiség/);
+  assert.notEqual(was, undefined);
 });
 
 test('determinisztikus, és a korábbi mentés (profilok nélkül) betöltéskor kiegészül', () => {
