@@ -126,3 +126,7 @@ export function eliteStats(w: World): EliteStats {
     events: g('ev'), withWhy: g('evw'), whyShare: g('ev') ? g('evw') / g('ev') : 1, tenure: { n: tn, mean: tn ? g('tm') / tn / 12 : 0, dist: [g('t0'), g('t1'), g('t2'), g('t3')] }, turn: { mod: g('mod'), rad: g('rad'), same: g('same') }, rad: { up, down, upBy, downBy } };
 }
 export { INDS };
+
+// ---- a hatalmi kör (court.ts) a felületnek: tömbök súllyal, hűséggel és iránnyal, a vezetés szorítása és összetevői, a társadalmi változás, a folyamatban lévő utódlási válság, krónika ----
+export { courtOf as courtView, courtStats, blocName, GRIP as GRIP_LABELS } from './court.ts';
+export type { CourtView } from './court.ts';

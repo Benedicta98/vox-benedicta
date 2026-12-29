@@ -30,8 +30,8 @@ export const TRAITS = ['ambition', 'loyalty', 'charisma', 'competence', 'integri
 export const TRAITS_HU = ['Ambíció', 'Lojalitás', 'Karizma', 'Szakmai kompetencia', 'Integritás', 'Tárgyalókészség', 'Vezetői képesség'];
 const T = { amb: 0, loy: 1, cha: 2, com: 3, int: 4, neg: 5, lead: 6 };
 /** a pálya állomásainak kódjai */
-export const CAREER: Record<string, string> = { L: 'pártelnök lett', l: 'távozott a párt éléről', G: 'kormányfő lett', g: 'távozott a kormány éléről', H: 'államfő lett', h: 'távozott az államfői hivatalból', A: 'áramlatot szervezett a pártjában', S: 'kivált a pártjából, és új pártot alapított', D: 'pártot váltott', N: 'pártot alapított', C: 'alulmaradt a pártelnök-választáson', R: 'a párt vezető politikusa lett', X: 'visszavonult a közélettől' };
-export const ROLES: Record<string, string> = { L: 'pártelnök', F: 'vezető politikus', G: 'kormányfő', H: 'államfő', X: 'visszavonult' };
+export const CAREER: Record<string, string> = { L: 'pártelnök lett', l: 'távozott a párt éléről', G: 'kormányfő lett', g: 'távozott a kormány éléről', H: 'államfő lett', h: 'távozott az államfői hivatalból', A: 'áramlatot szervezett a pártjában', S: 'kivált a pártjából, és új pártot alapított', D: 'pártot váltott', N: 'pártot alapított', C: 'alulmaradt a pártelnök-választáson', R: 'a párt vezető politikusa lett', X: 'visszavonult a közélettől', B: 'egy hatalmi tömb élére került', P: 'kikerült a hatalmi körből', U: 'átvette a hatalmat' };
+export const ROLES: Record<string, string> = { L: 'pártelnök', F: 'vezető politikus', G: 'kormányfő', H: 'államfő', X: 'visszavonult', B: 'a hatalmi kör tagja' };
 const FAC: [string, string][] = [['szociális szárny', 'piacpárti szárny'], ['szabadelvű szárny', 'konzervatív szárny'], ['szabadságjogi kör', 'rendpárti szárny'], ['nyitott szárny', 'nemzeti szárny']];
 /** kiváló áramlatból alakuló (kitalált) párt neve az áramlat fő iránya szerint: [név, rövidítés] a tengely két végére */
 const NEWP: [string, string, string, string][] = [['Szociális Fordulat', 'SZF', 'Polgári Kezdeményezés', 'PK'], ['Szabadelvű Kör', 'SZK', 'Konzervatív Megújulás', 'KM'], ['Szabadságjogi Mozgalom', 'SZJM', 'Rend és Biztonság', 'RB'], ['Nyitott Együttműködés', 'NYE', 'Nemzeti Megújulás', 'NM']];
@@ -234,6 +234,47 @@ function sync(w: World, c: Country, E: Elite): void {
   }
 }
 
+// ---- a hatalmi kör (court.ts) eszközei: a tömbök vezetői és a hatalom birtokosa ennek a rétegnek a (kitalált) szereplői ----
+/** Új kitalált szereplő párt nélkül: hatalmi tömb vezetője (B), kinevezett kormányfő (G) vagy ideiglenes államfő (H). `code`: a pálya első állomása. */
+export function figure(w: World, c: Country, r: Rng, role: 'B' | 'G' | 'H', code?: string): Pol {
+  if (!c.elite) seedElite(w, c); const a = mkPol(c.elite!, c, r, { party: null, role, day: w.day, lead: true }); a.fame = r2(r.range(0.25, 0.55)); if (code) car(a, w.day, code); return a;
+}
+/**
+ * Tisztség betöltése adott szereplővel a választáson kívül (utódlás, hatalomátvétel, kinevezés): G a kormány, H az állam élére. A név és a tisztséget viselő személy együtt változik;
+ * a távozó valós személyről csak semleges, szimulációként jelölt bejegyzés készül (távozott hivatalából), az ok megnevezése nélkül.
+ */
+export function seatRuler(w: World, c: Country, a: Pol, seat: 'G' | 'H', why: string[]): void {
+  if (!c.elite) seedElite(w, c); const E = c.elite!;
+  if (seat === 'G') { const both = !!c.head && c.head === c.leader; seatHog(w, c, a, why); if (both) { c.head = a.name; delete c.headQ; delete c.headActing; delete c.headDoubt; } return; }
+  const old = E.hos ? E.p[E.hos] : undefined; if (old === a) { c.head = a.name; return; }
+  const gone = old && old.id !== E.hog ? vacate(w, c, old, 'h', why) : '';
+  E.hos = a.id; c.head = a.name; delete c.headQ; delete c.headActing; delete c.headDoubt; car(a, w.day, 'H'); if (a.role !== 'L') { a.role = 'H'; a.since = w.day; }
+  logE(w, c, 'head', `${cap(NM(c.id))}: az új ${c.inst.head.title} ${fict(a)}${gone}`, why, a.party, old ? [a.id, old.id] : [a.id]);
+}
+/** Az államfői tisztség megszűnése vagy megüresedése (például az uralkodó távozása köztársaság kikiáltásakor): a név törlődik, a személy semleges bejegyzéssel távozik. */
+export function unseatHead(w: World, c: Country, why: string[]): void {
+  const E = c.elite, old = E?.hos ? E.p[E.hos] : undefined; if (E && old && old.id !== E.hog) vacate(w, c, old, 'h', why, true);
+  if (E) delete E.hos; delete c.head; delete c.headQ; delete c.headActing; delete c.headDoubt;
+}
+/** Kitalált szereplő kikerül a hatalmi körből (leváltás, bukás): visszavonultként marad a krónikában. */
+export function dismiss(w: World, c: Country, a: Pol, why: string[], quiet = false): void {
+  const E = c.elite; if (!E || a.q || a.role === 'X') return; car(a, w.day, 'P'); a.role = 'X'; a.out = w.day;
+  logE(w, c, 'retire', `${fict(a)} kikerült a hatalmi körből`, why, null, [a.id], quiet); prune(E);
+}
+/** A hatalmi kör egy (kitalált) tagja pártpolitikussá válik: csatlakozik a megadott párthoz, vagy – ha annak még nincs elnöke – az élére áll. A saját álláspontja a párt vonala körül alakul ki. */
+export function joinParty(w: World, c: Country, a: Pol, p: LightParty, r: Rng, why: string[]): void {
+  const E = c.elite; if (!E || a.q) return; if (!p.ideo) p.ideo = makeIdeo(bornLight(c, p), w.day);
+  a.party = p.id; a.since = w.day; car(a, w.day, 'D', p.id); profile(a, p.ideo.v, r, undefined, 1.2);
+  if (p.leader && E.p[p.leader]?.party === p.id) { a.role = 'F'; a.fame = r2(clamp(a.fame + 0.15, 0, 0.9)); } else seedParty(w, c, E, p, r, { k: 1, leader: a, figs: 2 });
+  logE(w, c, 'defect', `${fict(a)} a hatalmi körből az ellenzékhez csatlakozott: ${p.short}`, why, p.id, [a.id]);
+}
+
+/** A megnyitáskor alakult (még elnök nélküli) pártok azonnal megkapják az alapítójukat – nem csak a következő havi lépésben: a párt és az elnöke együtt jelenik meg. */
+export function foundLeaders(w: World, c: Country): void {
+  const E = c.elite; if (!E) return; const r = rngOf(w, 'elite');
+  for (const p of c.parties) if (p.ideo && eligible(p)) { const L = p.leader ? E.p[p.leader] : undefined; if (!L || L.party !== p.id || L.role !== 'L') ensureLeader(w, c, p, r); }
+}
+
 /** az áramlat élére új vezető kerül: a hozzá legközelebb álló, áramlatot nem vezető politikus, ennek híján új szereplő */
 function rehead(w: World, c: Country, p: LightParty, f: LightFaction, r: Rng): void {
   const E = c.elite!, v = p.ideo!.v, heads = new Set((p.fac ?? []).map((q) => q.head)), tg = AX.map((j) => v[j] + (f.lean?.[j] ?? 0)); let b: Pol | undefined, bd = 9;
@@ -391,7 +432,7 @@ export function eliteAfterElection(w: World, c: Country, p: LightParty, o: { was
  * Elnöki rendszerben a megbízatás a választásig szól: ott a kérdés csak a választás utáni fél évben dől el (a hosszabb ideje hivatalban lévő elnök nagyobb eséllyel nem folytatja).
  */
 function realExit(w: World, c: Country, E: Elite, r: Rng): void {
-  const g = E.hog ? E.p[E.hog] : undefined, P = c.pol; if (!g?.q || !P || P.junta || P.unel || P.regime > 3 || !elected(c) || c.inst.rules?.head.by === 'college') return;
+  const g = E.hog ? E.p[E.hog] : undefined, P = c.pol; if (!g?.q || !P || P.junta || P.unel || P.regime > 3 || !elected(c) || c.inst.rules?.head.by === 'college' || (P.rc?.own && P.rc.r === g.id)) return; // ahol a hatalom birtokosának távozásáról a hatalmi kör modellje dönt, ott nem ez a szabály érvényes
   const lead = leadGov(c), pres = sysPres(c); if (!lead?.ideo || !eligible(lead) || (pres && w.day - c.lastElection > 200)) return;
   const yrs = (w.day - g.since) / 365, decl = clamp(1 - lead.support / (lead.pk ?? lead.support) - 0.1, 0, 0.5), h = (pres ? 0.1 + 0.35 * clamp((yrs - 3) / 5, 0, 2) : 0.008 + 0.03 * clamp((yrs - 6) / 6, 0, 2) + 0.12 * decl) * (P.regime <= 1 ? 1 : P.regime === 2 ? 0.6 : 0.3);
   if (r.f() >= h) return;
@@ -406,7 +447,7 @@ function careers(w: World, c: Country, E: Elite, centre: number[]): void {
   realExit(w, c, E, r);
   for (const a of Object.values(E.p)) { if (a.q || a.role === 'X' || !a.t) continue;
     if (a.party && !ids.has(a.party)) { if (a.id === E.hog || a.id === E.hos) { a.party = null; if (a.role !== 'H') a.role = 'G'; } else retire(w, c, a, ['a pártja megszűnt (kiesett a pártrendszerből)'], centre, r); continue; }
-    if (a.role === 'H' || a.role === 'G') continue; // a hivatal a megbízatás végéig vagy a kormányváltásig szól
+    if (a.role === 'H' || a.role === 'G' || a.id === c.pol?.rc?.r) continue; // a hivatal a megbízatás végéig vagy a kormányváltásig szól; a hatalmi kör élén állóról a court.ts dönt
     const age = y - a.born, bitter = !!a.gr && w.day - a.gr < 800, h = 0.07 * clamp((age - 58) / 14, 0, 1.6) ** 2 + (bitter ? 0.03 + 0.06 * (1 - a.t[T.amb]) : 0);
     if (h > 0 && r.f() < h) retire(w, c, a, [...(age > 58 ? [`${age} éves`] : []), ...(bitter ? ['alulmaradt a párt vezetéséért folyó versenyben'] : [])], centre, r);
     else if (a.pos && a.role === 'F') { const v = c.parties.find((p) => p.id === a.party)?.ideo?.v; if (v) for (const j of AX) a.pos[j] = r2(c01(a.pos[j] + 0.04 * a.t[T.loy] * (v[j] - a.pos[j]))); } // a hűséges szereplő lassan a párt vonalához igazodik

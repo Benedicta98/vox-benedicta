@@ -15,7 +15,8 @@ function sane(r: LongRun): void {
   assert.ok(r.titles >= 0.8, 'ismétlődő hírcímek' + info); assert.ok(r.topTitle <= 60, 'egy hírminta túl gyakori' + info);
   for (const e of r.elections) { assert.ok(e.seats > 0.1 && e.seats <= 1 && e.enpv >= 1 && e.enpv < 12 && e.enpp >= 1, info); }
   // a korlát a 196 másik ország szereplőivel (személyek, áramlatok, krónikák: 50 év után nagyjából +1,9 MB) együtt értendő; korábban, a szereplők nélkül 6 MB volt
-  assert.ok(r.saveMb < 8, 'a mentés mérete elszabadult' + info);
+  // a hatalmi kör modelljével (tömbök és kitalált vezetőik, a nem demokratikus országok krónikája, a megnyitások után alakult pártok: 50 év után nagyjából +0,8 MB) 9,5 MB
+  assert.ok(r.saveMb < 9.5, 'a mentés mérete elszabadult' + info);
 }
 
 test('10 év: két játék rendben lefut, a mutatók a tartományukban maradnak', () => {
