@@ -262,6 +262,7 @@ Szövetségi elnöki köztársaság. A szabályok állapota: 2026-12-28.
 - A szövetségi kerület három elektorát az országos szavazatok győztese kapja, mert a kerületnek a játékban nincs képviselői körzete.
 - Az elnökválasztás államonkénti eredménye a képviselőházi körzetek szavazataiból áll össze; a jelölt személye ezt legfeljebb néhány százalékponttal mozdítja el. A körzetek földrajza becsült, ezért az elektori és az országos eredmény eltérése nem a valós választási földrajzot tükrözi.
 - A Szenátus kezdő összetétele az alsóházi arányokból becsült, nem dokumentált adat.
+- Félidős választáson az elnök pártját kiegyensúlyozó és tiltakozó szavazás sújtja; a mértéke a kormány megítélésétől függ (45%-os megítélésnél nagyjából három százalékpont), népszerű elnök pártját nem. A nagyságrend modellfeltevés a félidős veszteségek hosszú távú átlaga alapján.
 - Megüresedéskor az elnök helyére a pártja egyik vezető politikusa lép, és kitölti a megbízatást (az alelnök nincs modellezve); rendkívüli elnökválasztás nincs.
 - A hivatalban lévő elnök korábbi megbízatásait a személyadatbázis hivatali sorai adják (2017–2021 és 2025–), ezért a kezdőnapi elnök nem választható újra.
 

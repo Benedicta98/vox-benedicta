@@ -260,7 +260,28 @@ A szakasz négy részterületének forrásjegyzéke külön dokumentumban van; m
 
 ### A kormányt vezető párt megszakítás nélküli kormányzásának kezdete
 
-A kormányzás kopása attól a naptól számol, amióta ugyanaz a párt vezeti a kormányt. Két dátum kézzel rögzített, a politikus-adatbázis (Wikidata) miniszterelnöki hivatali idői szerint: a Medgyessy-kormány 2002. május 27-én (a 2006-os kezdőponthoz), a második Orbán-kormány 2010. május 29-én lépett hivatalba (a 2014-es, 2018-as, 2022-es és 2026. januári kezdőponthoz). A többi kezdőponton a hivatalban lévő kormány beiktatása a kezdet.
+A kormányzás kopása attól a naptól számol, amióta ugyanaz a párt vezeti a kormányt. Két dátum kézzel rögzített, a politikus-adatbázis (Wikidata) miniszterelnöki hivatali idői szerint: a Medgyessy-kormány 2002. május 27-én (a 2006-os kezdőponthoz), a második Orbán-kormány 2010. május 29-én lépett hivatalba (a 2014-es, 2018-as, 2022-es és 2026. januári kezdőponthoz). A többi magyar kezdőponton a hivatalban lévő kormány beiktatása a kezdet.
+
+A többi országban a kezdet alapértelmezés szerint a legutóbbi választás (elnöki rendszerben a hivatalba lépés) napja. Tizennégy országban ennél régebb óta vezeti ugyanaz a párt a kormányt; ezeket a `src/world/known.ts` `LEAD_PARTY_SINCE` táblázata rögzíti, és csak akkor érvényesek, ha a kezdőnapon is az a párt a vezető kormánypárt. A dátum a jelenlegi vagy az azonos párthoz tartozó korábbi kormányfő beiktatásának napja (`data/people/world.json`, Wikidata P6); a kormányfők pártja a választási eredmények forrásaiból ismert, a személyi adatbázis ezt nem tartalmazza.
+
+| Ország | Vezető kormánypárt | Megszakítás nélkül azóta | Alap |
+|---|---|---|---|
+| Japán | LDP | 2012. december 26. | a második Abe-kormány megalakulása; azóta minden kormányfő az LDP elnöke |
+| Kanada | Liberálisok | 2015. november 4. | Justin Trudeau, majd Mark Carney kormánya |
+| Ausztrália | Munkáspárt | 2022. május 23. | Anthony Albanese beiktatása |
+| Spanyolország | PSOE | 2018. június 2. | Pedro Sánchez beiktatása |
+| India | BJP | 2014. május 26. | Narendra Modi beiktatása |
+| Dél-Afrika | ANC | 1994. május 10. | az első demokratikus választás utáni elnöki beiktatás; azóta minden elnök az ANC jelöltje (a dátum nem a személyi adatbázisból való) |
+| Dánia | Szociáldemokraták | 2019. június 27. | Mette Frederiksen beiktatása |
+| Norvégia | Munkáspárt | 2021. október 14. | Jonas Gahr Støre beiktatása |
+| Svédország | Moderátok | 2022. október 18. | Ulf Kristersson beiktatása |
+| Új-Zéland | Nemzeti Párt | 2023. november 27. | Christopher Luxon beiktatása |
+| Horvátország | HDZ | 2016. október 19. | Andrej Plenković beiktatása |
+| Észtország | Reformpárt | 2021. január 26. | Kaja Kallas, majd Kristen Michal kormánya |
+| Törökország | AKP | 2002. november 18. | az első AKP-kormány megalakulása (a dátum nem a személyi adatbázisból való) |
+| Mexikó | MORENA | 2018. december 1. | a párt első elnökének beiktatása; az utódja ugyanennek a pártnak a jelöltje (a dátum nem a személyi adatbázisból való) |
+
+Ahol a kormányváltás óta nem volt újabb választás, vagy a pártok folytonossága nem egyértelmű (ügyvezető kormány, pártszakadás), a táblázat nem tartalmaz sort, és az alapértelmezés érvényes.
 
 ### Modellfeltevések a politikai eseménymotorban
 
