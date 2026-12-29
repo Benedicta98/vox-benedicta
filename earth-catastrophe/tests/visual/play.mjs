@@ -102,6 +102,19 @@ try {
   await page.evaluate(() => window.__ec.game.setView('global'));
   await page.waitForTimeout(1500);
   await shot('05-back');
+  // a reload must bring the same run back (the host hands the page what snapshot() returned)
+  const before = await page.evaluate(() => { const { game } = window.__ec; return { data: game.resumeData(), hash: game.sim.hash(), tick: game.sim.tick }; });
+  const page2 = await browser.newPage({ viewport: { width: size.width, height: size.height } });
+  page2.on('pageerror', (e) => { failed = true; errors.push(`[pageerror on resume] ${String(e.stack || e).slice(0, 400)}`); });
+  await page2.addInitScript((data) => { window.claude = { hot: { data, ready(fn) { setTimeout(() => fn(data), 50); }, snapshot(fn) { window.__snapshot = fn; } } }; }, before.data);
+  const t1 = Date.now();
+  await page2.goto(`http://127.0.0.1:${port}/index.html`);
+  await page2.waitForFunction(() => window.__ec && window.__ec.ready, null, { timeout: 180000 });
+  const after = await page2.evaluate(() => { const { game } = window.__ec; return { hash: game.sim.hash(), tick: game.sim.tick, snap: typeof window.__snapshot === 'function' && window.__snapshot().tick, stories: game.desk.stories.length || 0 }; });
+  const same = after.hash === before.hash && after.tick === before.tick && after.snap === before.tick;
+  console.log(`resume: ${same ? 'identical state' : 'DIFFERENT'} at tick ${after.tick} (${before.data.orders.length} orders, ${Date.now() - t1} ms)`);
+  if (!same) { failed = true; errors.push(`[resume] before ${JSON.stringify({ h: before.hash, t: before.tick })} after ${JSON.stringify(after)}`); }
+  await page2.close();
 } catch (e) {
   failed = true;
   errors.push(`[script] ${String(e.stack || e).slice(0, 800)}`);

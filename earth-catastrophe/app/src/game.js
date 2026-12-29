@@ -87,6 +87,7 @@ export class Game extends Emitter {
    */
   newGame({ seed, startDate, config = {}, scenarioId = null, variantId = null } = {}) {
     let sim;
+    this.startOptions = { config, scenarioId, variantId };
     this.scenario = scenarioId ? this.scenarios.find((s) => s.id === scenarioId) || null : null;
     this.variantId = this.scenario ? variantId : null;
     if (this.scenario && this._applyScenario) {
@@ -193,6 +194,27 @@ export class Game extends Emitter {
   /** Starts an event at a place (sandbox). */
   spawn(eventType, lat, lon, params = {}, name) {
     return this.command('spawn', { eventType, lat, lon, params, name });
+  }
+
+  /**
+   * What is needed to bring this run back after a page reload: the run is reproducible, so the
+   * seed and the logged orders are enough. Plain JSON, small.
+   */
+  resumeData() {
+    const sim = this.sim, st = sim.state, so = this.startOptions || {};
+    const own = (c) => c.by !== 'scenario';
+    const order = (c) => ({ tick: c.tick, type: c.type, payload: c.payload, by: c.by });
+    return {
+      v: 1, seed: String(st.seed), start: st.startEpochMs, scenario: so.scenarioId || null, variant: so.variantId || null,
+      config: so.config || {}, tick: sim.tick,
+      orders: [...st.commands.log.filter(own).map(order), ...st.commands.pending.filter(own).map(order)],
+    };
+  }
+
+  /** Starts the run described by resumeData() and queues its orders; the caller then advances to data.tick. */
+  resume(data) {
+    this.newGame({ seed: data.seed, startDate: new Date(data.start).toISOString(), config: data.config || {}, scenarioId: data.scenario || null, variantId: data.variant || null });
+    for (const o of data.orders || []) this.timeline.command(o.type, o.payload, { atTick: o.tick, by: o.by, fork: false });
   }
 
   seek(tick) {

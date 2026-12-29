@@ -13,12 +13,14 @@ import { setLang, registerStrings, t } from './i18n.js';
 registerStrings('boot', {
   hu: {
     world: 'Világadatok betöltése…', modules: 'Szimulációs modulok indítása…', globe: 'Földgömb felépítése…',
+    resume: 'Az előző futás visszajátszása…', resumeFailed: 'Az előző futást nem sikerült visszaállítani, új játék indult.', resumeLong: 'Az előző futás túl hosszú volt az önműködő visszaállításhoz, új játék indult. A mentéseid megmaradtak.',
     ui: 'Kezelőfelület…', failed: 'Az indítás nem sikerült: {msg}', missing: 'Hiányzó összetevő: {name}',
     noWebgl: 'A 3D megjelenítés nem indult el ezen az eszközön (WebGL nem érhető el). A szimuláció és a panelek működnek.',
     synthetic: 'A valós világadatcsomag nem érhető el, ezért egyszerűsített tesztvilág töltődött be.',
   },
   en: {
     world: 'Loading world data…', modules: 'Starting simulation modules…', globe: 'Building the globe…',
+    resume: 'Replaying the previous run…', resumeFailed: 'The previous run could not be restored; a new game was started.', resumeLong: 'The previous run was too long to restore automatically; a new game was started. Your saves are kept.',
     ui: 'Interface…', failed: 'Start-up failed: {msg}', missing: 'Missing component: {name}',
     noWebgl: '3D rendering could not start on this device (WebGL unavailable). The simulation and panels still work.',
     synthetic: 'The real world data pack is not available, so a simplified test world was loaded.',
@@ -50,7 +52,10 @@ function readOptions() {
   return opt;
 }
 
-async function boot() {
+// A republished page reloads for everyone who has it open; the host keeps what snapshot() returned.
+const RESUME_MAX_TICKS = 24 * 365 * 3;
+
+async function boot(saved = {}) {
   const opts = readOptions();
   let lang = opts.lang === 'en' ? 'en' : 'hu';
   try {
@@ -93,12 +98,31 @@ async function boot() {
     applyScenario: scenarios && scenarios.applyScenario,
   });
   game.on('lang', ({ lang: l }) => { try { localStorage.setItem('ec.lang', l); } catch { /* ignore */ } });
-  game.newGame({
+  const fresh = () => game.newGame({
     seed: opts.seed !== undefined ? opts.seed : opts.scenario ? undefined : 2030,
     scenarioId: opts.scenario || null,
     variantId: opts.variant || null,
     config: opts.mode ? { mode: opts.mode } : {},
   });
+  const resumable = saved && saved.v === 1 && saved.seed !== undefined && Number.isFinite(saved.start) && saved.tick >= 0;
+  if (resumable && saved.tick <= RESUME_MAX_TICKS) {
+    try {
+      game.resume(saved);
+      while (game.sim.tick < saved.tick) {
+        game.advance(Math.min(24 * 5, saved.tick - game.sim.tick));
+        progress('boot.resume', 0.35 + 0.2 * (game.sim.tick / Math.max(1, saved.tick)));
+        await new Promise((r) => setTimeout(r));
+      }
+    } catch (err) {
+      console.warn('[boot] the previous run could not be resumed:', err && err.message);
+      notes.push(t('boot.resumeFailed'));
+      fresh();
+    }
+  } else {
+    if (resumable) notes.push(t('boot.resumeLong'));
+    fresh();
+  }
+  try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => game.resumeData()); } catch { /* no host */ }
 
   progress('boot.globe', 0.55);
   const ctx = { game, world, globe: null, local: null };
@@ -216,8 +240,20 @@ function wire(game, ctx) {
   if (local) local.onExit = () => game.setView('globe');
 }
 
-boot().catch((err) => {
-  console.error('[boot] failed', err);
-  const s = $('boot-status');
-  if (s) s.textContent = t('boot.failed', { msg: err && err.message ? err.message : String(err) });
-});
+let started = false;
+function start(saved) {
+  if (started) return;
+  started = true;
+  boot(saved || {}).catch((err) => {
+    console.error('[boot] failed', err);
+    const s = $('boot-status');
+    if (s) s.textContent = t('boot.failed', { msg: err && err.message ? err.message : String(err) });
+  });
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.ready) {
+  hot.ready(start);
+  setTimeout(() => start(hot.data), 4000); // never wait for the host forever
+} else {
+  start(hot && hot.data);
+}
