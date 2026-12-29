@@ -88,7 +88,7 @@ export function buildCountry(r: CountryRow, rng: Rng, startDay: number): Country
   const eco = buildEconomy(r), demo = buildDemography(r);
   const partners: [CountryId, number][] = r.partners.map(([n, w]) => [countryByEnglish(n), w / 100] as [string | undefined, number]).filter((x): x is [string, number] => !!x[0] && x[0] !== r.id);
   return {
-    id: r.id, inst, eco, demo, shocks: [], parties, satisfaction: clamp(48 + (eco.growth - 0.02) * 220 - Math.max(0, eco.infl - 0.04) * 90 + rng.range(-6, 6), 15, 75), stability: clamp(0.25 + eco.trust * 0.8, 0.1, 0.97),
+    id: r.id, inst, eco, demo, shocks: [], parties, satisfaction: clamp(48 + (eco.growth - 0.02) * 220 - Math.max(0, eco.infl - 0.04) * 90 + rng.range(-6, 6) - 9 * clamp((startDay - (last === null ? startDay - 400 : Math.min(last, Math.round(next - term), startDay))) / 2200, 0, 1), 15, 75) /* a kormányzás idejével járó fáradás a kezdőnapon is számít (ugyanaz a tag, mint a havi képletben) */, stability: clamp(0.25 + eco.trust * 0.8, 0.1, 0.97),
     nextElection: next, lastElection: last === null ? startDay - 400 : Math.min(last, Math.round(next - term), startDay), govSince: last === null ? startDay - 400 : Math.min(last, Math.round(next - term), startDay), govNo: 1, leader: '', orgs: [...r.orgs], partners, lever: { rev0: eco.rev }, policyStance: { fiscal: rng.range(-1, 1), reform: rng.range(-1, 1) },
   };
 }

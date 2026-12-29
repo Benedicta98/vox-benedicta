@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-V-Dem- és V-Party-kivonat a játékhoz: data/world/vdem.json és data/world/vparty.json.
+V-Dem- és V-Party-kivonat a játékhoz: data/world/vdem.json, data/world/vparty.json és data/world/partysys.json.
 
 Mit csinál:
   1. vdem.json – a V-Dem Country-Year Dataset (v16) tizenhárom mutatója országonként, 1990-től a legutolsó évig
@@ -13,6 +13,9 @@ Mit csinál:
      A magyar pártok (`hu`) kézzel, a játék pártazonosítóihoz rendelve; a többi ország pártjai (`rows`) a játék
      pártnevei szerint, óvatos névegyeztetéssel és kézi megfeleltetési táblával. Téves egyezés rosszabb, mint
      a hiányzó: ami kétes, az kimarad (lásd BLOCK), és soha nem kerül más párt a helyére.
+
+  3. partysys.json – a pártrendszer dokumentált mozgékonysága országonként a V-Party választási soraiból: átlagos
+     választási ingadozás (Pedersen-index) és a vezető kormánypárt váltásainak száma 1990–2019 között (lásd build_partysys).
 
 Honnan jön a bemenet:
   a V-Dem Intézet `vdemdata` R-csomagjának két adatfájlja (https://github.com/vdeminstitute/vdemdata, data/ mappa):
@@ -461,6 +464,49 @@ def build_vparty(df, countries, verbose):
     return text, hu, rows, sorted(ids - set(HU))
 
 
+def build_partysys(df, game_ids):
+    """
+    partysys.json – a pártrendszer dokumentált mozgékonysága országonként a V-Party választási soraiból (1990–2019):
+    [átlagos választási ingadozás (Pedersen-index, százalékpont) vagy null, az ehhez használt választáspárok száma,
+     hányszor változott a vezető kormánypárt két egymást követő választás között, hány ilyen választáspárt figyeltünk meg].
+    Ingadozás: a pártok szavazatarány-változásainak fél összege két egymást követő választás között; csak ott számoljuk,
+    ahol a kódolt pártok a szavazatok 60–110%-át lefedik mindkét évben (a szövetségi sorok kettős számolása ellen).
+    Vezető kormánypárt: v2pagovsup = 0 (a kormány vezető ereje a választás után); csak ott, ahol évente pontosan egy ilyen párt van.
+    A pártazonosító folytonossága a V-Party kódolását követi: névváltás és pártegyesülés új azonosítót adhat, ez az ingadozást
+    felfelé torzíthatja – a játék ezért az értéket csak durva besorolásra használja.
+    """
+    num_ = lambda v: None if v is None or (isinstance(v, float) and math.isnan(v)) else float(v)
+    by = {}
+    for rec in df[df['year'] >= Y0][['country_text_id', 'year', 'v2paid', 'v2pavote', 'v2pagovsup']].itertuples(index=False):
+        cid = ID_MAP.get(rec[0], rec[0])
+        if cid in game_ids:
+            by.setdefault(cid, {}).setdefault(int(rec[1]), {})[int(rec[2])] = (num_(rec[3]), num_(rec[4]))
+    rows = {}
+    for cid in sorted(by):
+        ys = by[cid]; years = sorted(ys); vols = []; ch = 0; n = 0
+        for a, b in zip(years, years[1:]):
+            A, B = ys[a], ys[b]
+            sa = sum(v[0] for v in A.values() if v[0] is not None); sb = sum(v[0] for v in B.values() if v[0] is not None)
+            if 60 <= sa <= 110 and 60 <= sb <= 110:
+                vols.append(0.5 * sum(abs((A.get(i, (None,))[0] or 0) / sa - (B.get(i, (None,))[0] or 0) / sb) for i in sorted(set(A) | set(B))) * 100)
+            la = [i for i, v in A.items() if v[1] == 0]; lb = [i for i, v in B.items() if v[1] == 0]
+            if len(la) == 1 and len(lb) == 1:
+                n += 1; ch += la[0] != lb[0]
+        if vols or n:
+            rows[cid] = [round(sum(vols) / len(vols), 1) if vols else None, len(vols), ch, n]
+    head = {
+        'source': 'V-Dem Institute: V-Party Dataset v2 (vdemdata R-csomag); saját számítás a v2pavote és a v2pagovsup változóból',
+        'url': 'https://github.com/vdeminstitute/vdemdata', 'license': 'CC BY-SA 4.0', 'retrieved': RETRIEVED,
+        'cite': 'Lindberg, Staffan I. et al. (2022): Varieties of Party Identity and Organization (V-Party) Dataset V2. Varieties of Democracy (V-Dem) Project.',
+        'note': 'Sorok: [átlagos választási ingadozás (Pedersen-index, százalékpont) vagy null, választáspárok száma, a vezető kormánypárt váltásainak száma, megfigyelt választáspárok száma]; %d–2019.' % Y0,
+    }
+    lines = ['{'] + ['  %s: %s,' % (json.dumps(k), json.dumps(v, ensure_ascii=False)) for k, v in head.items()] + ['  "rows": {']
+    keys = sorted(rows)
+    lines += ['    %s: %s%s' % (json.dumps(k), json.dumps(rows[k], separators=(',', ':')), ',' if i + 1 < len(keys) else '') for i, k in enumerate(keys)]
+    lines += ['  }', '}', '']
+    return '\n'.join(lines), rows
+
+
 def main():
     if len(sys.argv) < 5:
         raise SystemExit(__doc__)
@@ -477,6 +523,12 @@ def main():
         f.write(text)
     print('vparty.json: %d bájt; hu: %d párt (nincs V-Party-adat: %s); rows: %d ország, %d párt' % (
         len(text.encode('utf-8')), len(hu), ', '.join(hu_missing), len(rows), sum(len(r) for r in rows.values())))
+
+    text, prow = build_partysys(vp, game_ids)
+    with open(os.path.join(out_dir, 'partysys.json'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write(text)
+    print('partysys.json: %d bájt; %d ország; ingadozás %d országban, kormánypárt-váltási adat %d országban' % (
+        len(text.encode('utf-8')), len(prow), sum(1 for r in prow.values() if r[0] is not None), sum(1 for r in prow.values() if r[3] > 0)))
 
     vd = pyreadr.read_r(vdem_path)['vdem']
     text, vrows, dropped = build_vdem(vd, game_ids)

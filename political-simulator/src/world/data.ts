@@ -3,6 +3,7 @@ import countriesJson from '../../data/world/countries.json' with { type: 'json' 
 import citiesJson from '../../data/geo/cities.json' with { type: 'json' };
 import vdemJson from '../../data/world/vdem.json' with { type: 'json' };
 import vpartyJson from '../../data/world/vparty.json' with { type: 'json' };
+import partysysJson from '../../data/world/partysys.json' with { type: 'json' };
 import worldGeo from '../../data/geo/world.json' with { type: 'json' };
 
 export interface ChamberRow { name: string; seats: number | null; how: string; sys: string; term: number | null; last: string; next: string; parties: [string, string, number][] }
@@ -31,3 +32,15 @@ export const CITIES = citiesJson.rows as unknown as CityRow[];
 const EN_ALIAS: Record<string, string> = { USA: 'USA', US: 'USA', UK: 'GBR', UAE: 'ARE', Czechia: 'CZE', 'Czech Republic': 'CZE', 'South Korea': 'KOR', 'North Korea': 'PRK', Turkey: 'TUR', 'Turkey (Turkiye)': 'TUR', China: 'CHN', Burma: 'MMR', 'Cote d’Ivoire': 'CIV', "Cote d'Ivoire": 'CIV', DRC: 'COD', Bosnia: 'BIH', Slovakia: 'SVK', Eswatini: 'SWZ', Russia: 'RUS', Netherlands: 'NLD', Ireland: 'IRL', Serbia: 'SRB', Tanzania: 'TZA', Taiwan: 'TWN' };
 const byName = new Map(COUNTRIES.map((r) => [r.en, r.id]));
 export const countryByEnglish = (n: string): string | undefined => EN_ALIAS[n] ?? byName.get(n);
+
+/**
+ * A pártrendszer dokumentált mozgékonysága 0…1 (forrás: data/world/partysys.json, a V-Party 1990–2019 közötti választási sorai): 0 = rögzült (kis választási ingadozás), 1 = képlékeny.
+ * Alapja az átlagos választási ingadozás (Pedersen-index: 5 százalékpont alatt 0, 40 fölött 1); ahol ez nincs, a vezető kormánypárt váltásainak gyakorisága; ahol az sincs, 0,5 (nem ismert).
+ * A külföldi választói modell ebből veszi, mennyire erős a pártkötődés az adott országban (src/world/diplomacy.ts).
+ */
+export const PARTYSYS: Record<string, [number | null, number, number, number]> = (partysysJson as unknown as { rows: Record<string, [number | null, number, number, number]> }).rows;
+export function fluidity(id: string): number {
+  const r = PARTYSYS[id]; if (!r) return 0.5;
+  if (r[0] !== null && r[1] >= 2) return Math.min(1, Math.max(0, (r[0] - 5) / 35));
+  return r[3] >= 3 ? 0.25 + 0.5 * r[2] / r[3] : 0.5;
+}

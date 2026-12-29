@@ -6,7 +6,7 @@ import { addMonths, headDay, nextRegular, nextUpper, snapDay } from '../institut
 import { ymd } from '../core/calendar.ts';
 import { record, renewUpper, seatRows, startRow, upperBalance, upperRows } from './archive.ts';
 import { MODULE_IDS } from '../institutions/modules/index.ts';
-import { COUNTRIES, ROW, type CountryRow } from './data.ts';
+import { COUNTRIES, ROW, fluidity, type CountryRow } from './data.ts';
 import { distKm } from './build.ts';
 import { stepDemography, stepEconomy, autoFiscal, type Environment } from '../economy/model.ts';
 import { clamp, dexp, dlog, dpow } from '../core/dmath.ts';
@@ -102,6 +102,15 @@ function debtCrisis(w: World, c: Country, r: Rng, p: number): boolean {
   e.debt *= 0.55; e.costOfDebt *= 0.7; e.interest = e.costOfDebt * e.debt; addShock(w, 'confidence', -0.16, 10, c.id); addShock(w, 'demand', -0.012, 9, c.id); c.lever.tol = Math.max(0.5, e.debt); return true;
 }
 /** Külföldi választások, kormányváltások, zavargások. */
+/** A külföldi választói modell állandói (havi lépés): a tábor visszahúzó ereje, a kormányzás kopása, az átrendeződés sebessége. */
+export const WEAR = 0.009;
+/** A pártkötődés ereje az ország pártrendszerének dokumentált mozgékonyságából (0 = rögzült, 1 = képlékeny): visszahúzó erő, havi véletlen ingadozás, az átrendeződés sebessége, a kezdő tábor becslése. */
+export const partySystem = (id: string): { pull: number; noise: number; realign: number; shrink: number } => { const f = fluidity(id); return { pull: 0.03 - 0.018 * f, noise: 0.016 + 0.07 * f, realign: 0.004 + 0.008 * f, shrink: 0.9 - 0.3 * f }; };
+/**
+ * A kezdő tábor becslése a pillanatnyi támogatottságból. A legerősebb párt pillanatnyi támogatottsága átlagosan a tábora fölött van (éppen azért ő a legerősebb), a kicsiké alatta:
+ * a becslés ezért a pártok átlaga felé húz (a kitevő 1-nél kisebb), képlékeny pártrendszerben erősebben.
+ */
+function seedBase(c: Country): Record<string, number> { const k = partySystem(c.id).shrink, B: Record<string, number> = {}; let s = 0; for (const p of c.parties) s += (B[p.id] = dpow(Math.max(0.004, p.support), k)); for (const p of c.parties) B[p.id] /= s; return B; }
 function foreignPolitics(w: World, r: Rng): void {
   const rm = rngOf(w, 'mood');
   for (const c of Object.values(w.countries)) {
@@ -110,7 +119,16 @@ function foreignPolitics(w: World, r: Rng): void {
     // Ettől nem menetrend szerint kopik el minden kormány: van, amelyik több cikluson át népszerű marad, és van, amelyik hamar megbukik.
     const md = (c.lever.mood = 0.965 * (c.lever.mood ?? 0) + rm.n(0, 0.26));
     // heti helyett havi lépésben mozgó támogatottság
-    let s = 0; const strain0 = (c.satisfaction - 50) / 50, strain = strain0 < 0 ? strain0 * blame(c) : strain0; for (const p of c.parties) { p.support = Math.max(0.004, p.support * dexp((p.inGov ? 0.055 * strain - 0.009 * wear(c) + 0.012 * md : -0.022 * strain) + lightAppeal(c, p) + r.n(0, 0.022))); s += p.support; } for (const p of c.parties) p.support /= s;
+    // Pártkötődés: minden pártnak szerkezeti tábora van (c.base), amely felé a támogatottsága visszahúz; a kormányzás kopása, a teljesítmény megítélése, a vonzerő és a véletlen ettől
+    // téríti el, a tartós eltérés pedig lassan beépül a táborba (átrendeződés). Visszahúzó erő nélkül minden kormány támogatottsága menetrend szerint, megállás nélkül fogyott:
+    // a váltás csak idő kérdése volt, a nagy táború, tartósan kormányzó párt pedig törvényszerűen megbukott. Így a tartós fölény a tábor erejéből következik, és akkor vész el,
+    // ha a tábor elfogy (rossz teljesítmény, válság, szakadás, új versenytárs).
+    // A közhangulatból a kormányzás idejével járó fáradás (lásd az elégedettség képletét) itt nem számít még egyszer: azt a kopás (wear) képviseli.
+    let s = 0, sb = 0; const B = (c.base ??= seedBase(c)), PS = partySystem(c.id), strain0 = (c.satisfaction + 9 * clamp((w.day - c.govSince) / 2200, 0, 1) - 50) / 50, strain = strain0 < 0 ? strain0 * blame(c) : strain0;
+    for (const p of c.parties) { const b = (B[p.id] ??= p.support);
+      p.support = Math.max(0.004, p.support * dexp((p.inGov ? 0.055 * strain - WEAR * wear(c) + 0.012 * md : -0.022 * strain) + lightAppeal(c, p) + PS.pull * dlog(Math.max(0.004, b) / Math.max(0.004, p.support)) + r.n(0, PS.noise))); s += p.support; }
+    for (const p of c.parties) { p.support /= s; B[p.id] += PS.realign * (p.support - B[p.id]); sb += B[p.id]; } for (const p of c.parties) B[p.id] /= sb;
+    if (Object.keys(B).length > c.parties.length) for (const k of Object.keys(B)) if (!c.parties.some((p) => p.id === k)) delete B[k];
     if (c.inst.electoral.kind !== 'none' && c.inst.lower.elected && w.day >= c.nextElection) elect(w, c, r, wt);
     else if (c.stability < 0.22 && r.f() < 0.012 * (0.4 - c.stability) * 5 * coupFactor(c)) { onCoup(w, c); c.lever.coup = w.day; c.govSince = w.day; c.govNo++; delete c.leaderQ; delete c.leaderActing; delete c.leaderDoubt; c.leader = makeName(r, poolOf(c.id, ROW.get(c.id)?.sub), r.bool(0.2) ? 1 : 0); c.stability = clamp(c.stability - 0.04, 0.03, 1); c.satisfaction = clamp(c.satisfaction + 8, 5, 90); addShock(w, 'confidence', -0.10, 9, c.id); news(w, { topic: 'world', w: wt, title: say(w.nation, r, [`Hatalomváltás ${inCountry(NM(c.id))}: a hadsereg és ideiglenes kormány irányít`, `Megbukott a vezetés ${inCountry(NM(c.id))}`]), body: `A gyenge gazdaság (${pct(c.eco.infl)}-os infláció) és a tartós elégedetlenség után ideiglenes vezetés alakult.`, country: c.id, tone: -0.7 }); }
     else if (c.inst.rules && earlyAbroad(w, c, r, wt)) { /* országmodul: az előrehozott választás a saját szabály szerint */ }
@@ -127,7 +145,7 @@ function elect(w: World, c: Country, r: Rng, wt: number): void {
   const before: Record<string, number> = Object.fromEntries(c.parties.map((p) => [p.id, p.support])), seats0: Record<string, number> = Object.fromEntries(c.parties.map((p) => [p.id, p.seats])), wasGov = c.parties.filter((p) => p.inGov).map((p) => p.id), outGov = govOf(w, c), tl = tilt(c);
   const e = c.inst.electoral, seats = c.inst.lower.seats, k = seatPower(e.kind), was = c.parties.filter((p) => p.inGov).sort((a, b) => b.seats - a.seats)[0]?.id;
   // tartós vereség után új erő léphet be az utolsó helyett
-  if (c.satisfaction < 40 && r.bool(0.35)) { const l = [...c.parties].sort((a, b) => a.support - b.support)[0]; if (c.parties.length > 3) c.parties.splice(c.parties.indexOf(l), 1); const id = `${c.id}-n${c.govNo}`; c.parties.push({ id, name: 'Új Mozgalom ' + (c.govNo + 1), short: 'ÚM' + (c.govNo + 1), color: r.pick(['#d8a13a', '#9a6fd0', '#4fb3a1', '#d4688f', '#8fae4a']), seats: 0, support: r.range(0.06, 0.2), inGov: false, documented: false }); }
+  if (c.satisfaction < 40 && r.bool(0.35)) { const l = [...c.parties].sort((a, b) => a.support - b.support)[0]; if (c.parties.length > 3) c.parties.splice(c.parties.indexOf(l), 1); const id = `${c.id}-n${c.govNo}`; c.parties.push({ id, name: 'Új Mozgalom ' + (c.govNo + 1), short: 'ÚM' + (c.govNo + 1), color: r.pick(['#d8a13a', '#9a6fd0', '#4fb3a1', '#d4688f', '#8fae4a']), seats: 0, support: r.range(0.06, 0.2), inGov: false, documented: false }); (c.base ??= {})[id] = 0.5 * c.parties[c.parties.length - 1].support; }
   const raw = c.parties.map((p) => p.support * dexp(r.n(0, 0.05))), fairTop = c.parties[raw.indexOf(Math.max(...raw))]?.id;
   const v = c.parties.map((p, i) => ({ id: p.id, votes: dpow(Math.max(0.001, raw[i] * (p.inGov ? tl : 1)), k) * dexp(p.bias ?? 0) * 1e6 })), th = v.reduce((a, x) => a + x.votes, 0) * (k > 1.2 ? 0 : e.threshold), ok = v.filter((x) => x.votes >= th), m = largestRemainder(ok.length ? ok : v, seats); for (const p of c.parties) { p.seats = m.get(p.id) ?? 0; p.inGov = false; }
   const o = [...c.parties].sort((a, b) => b.seats - a.seats), R = c.inst.rules, shares: [string, number][] = c.parties.map((p) => [p.id, p.support] as [string, number]);

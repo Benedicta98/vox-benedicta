@@ -197,13 +197,15 @@ test('megsemmisített választás a választási kódon át: a távozó kormány
 
 test('új pártelnök (kitalált szereplő) idővel a saját irányába húzza a pártot; az esemény naplózott', () => {
   const w = run(hun('elnök'), 60), n = w.nation;
-  const a = Object.values(n.actors).find((x) => !x.q && x.active && x.party && x.party !== 'TISZA' && n.parties.some((p) => p.id === x.party && p.active && p.ideo && p.leader !== x.id))!; assert.ok(a, 'kell kitalált politikus egy ellenzéki pártban');
+  // a vizsgált párt a legerősebb olyan ellenzéki párt, amelyben van kitalált politikus: egy törpepárt a három év alatt megszűnhet, és akkor nem a vezető hatását mérnénk
+  const a = Object.values(n.actors).filter((x) => !x.q && x.active && x.party && x.party !== 'TISZA' && n.parties.some((p) => p.id === x.party && p.active && p.ideo && p.leader !== x.id)).sort((x, y) => (n.support[y.party!] ?? 0) - (n.support[x.party!] ?? 0))[0]; assert.ok(a, 'kell kitalált politikus egy ellenzéki pártban');
   const P = n.parties.find((p) => p.id === a.party)!;
   const e0 = P.ideo!.v[D.econ]; a.pos = [0.08, P.ideo!.v[D.soc], P.ideo!.v[D.auth], P.ideo!.v[D.nat]]; a.traits.loyalty = 0; P.leader = a.id;
-  const end = w.day + 365 * 3; while (w.day < end) { tick(w); if (P.active && n.actors[a.id].active) { P.leader = a.id; a.pos[0] = 0.08; } }
+  const end = w.day + 365 * 3; let alive = 0; while (w.day < end) { tick(w); if (P.active) alive++; if (P.active && n.actors[a.id].active) { P.leader = a.id; a.pos[0] = 0.08; } }
   assert.ok(P.ideo!.log.some((e) => e.k === 'leader'), 'a vezetőváltás bekerül a párt történetébe');
   assert.ok(P.ideo!.v[D.econ] < e0 - 0.04, `gazdasági tengely: ${e0.toFixed(2)} → ${P.ideo!.v[D.econ].toFixed(2)}`);
-  assert.ok(P.ideo!.hist.length >= 3, 'évenkénti pillanatkép az ideológiai történethez');
+  // évente egy pillanatkép, amíg a párt létezik (egy törpepárt a három év alatt megszűnhet: akkor a megszűnésig)
+  assert.ok(P.ideo!.hist.length >= Math.min(3, 1 + Math.floor(alive / 366)), `évenkénti pillanatkép az ideológiai történethez (${P.ideo!.hist.length}, a párt ${alive} napig létezett)`);
 });
 
 test('determinisztikus, és a korábbi mentés (profilok nélkül) betöltéskor kiegészül', () => {
