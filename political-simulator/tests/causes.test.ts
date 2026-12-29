@@ -4,7 +4,7 @@ import { newGame, type NewGame } from '../src/game/newgame.ts'; import { tick } 
 import { NO_WHY, because, chron, forget, isPlayerPm, politicians, whyOf } from '../src/game/context.ts';
 import { LEDGER_PARTS, LEDGER_TERMS, TERM_LABEL, electionCauses, electionWhyHome, ledgerShares } from '../src/society/ledger.ts';
 import { activeParties, partyPull, stepSociety, tally } from '../src/society/model.ts'; import { Rng } from '../src/core/rng.ts';
-import { mergeable } from '../src/politics/merge.ts';
+import { mergeable } from '../src/politics/merge.ts'; import { snapElection } from '../src/politics/formation.ts';
 import { fictionalWorld } from '../src/tv/studio.ts';
 import type { Chron, ChronKind, ElectionRecord, World } from '../src/world/types.ts';
 
@@ -125,6 +125,11 @@ test('az okjegyzék: érvényességi idő, átvétel, törlés; a krónika soha 
   because(w, 'minister:health', ['x ok a tárcáról'], 3); because(w, 'minister:finance', ['y ok a tárcáról']); because(w, 'gov', ['z ok a kormányról']); forget(w, 'minister:'); assert.deepEqual(Object.keys(n.because!), ['gov']);
   because(w, 'leader:TISZA', ['rövid életű ok']); run(w, 2); assert.deepEqual(whyOf(w, 'leader:TISZA'), [], 'a lejárt ok nem érvényes'); assert.equal(n.because?.['leader:TISZA'], undefined, 'a figyelő a lejárt feljegyzést törli');
   chron(w, 'pm', 'próbasor ok nélkül'); assert.deepEqual(n.chron!.at(-1)!.why, [NO_WHY]); chron(w, 'pm', 'próbasor okkal', { why: ['a ok', null, 'az ok'] }); assert.deepEqual(n.chron!.at(-1)!.why, ['az ok']);
+  // előrehozott választás a modell döntéséből: a kiírás sora a döntés helyén feljegyzett okot viszi, ennek híján a kiírás közölt indokát; a választás sora hivatkozik rá
+  const d = newGame({ seed: 'jegyzék-dán', mode: 'observer', country: 'DNK' }); run(d, 200); because(d, 'snap', ['a kormányt vezető párt támogatottsága 41,0%, a legutóbbi választáson 33,0% volt']); snapElection(d, 'A kormányfő kérte a feloszlatást.');
+  const s1 = d.nation.chron!.at(-1)!; assert.equal(s1.kind, 'snap'); assert.equal(s1.why![0], 'a kormányt vezető párt támogatottsága 41,0%, a legutóbbi választáson 33,0% volt'); assert.match(s1.why![1], /^a rendes választásig még \d+ nap lett volna hátra$/); assert.equal(s1.why!.length, 2);
+  const el = d.nation.elections.length; while (d.nation.elections.length === el) tick(d); const er = d.nation.chron!.find((c) => c.kind === 'election' && c.day === d.day)!; assert.match(er.why![1], /^előrehozott választás \(kiírva: .*\): a kormányt vezető párt támogatottsága 41,0%/);
+  const f = newGame({ seed: 'jegyzék-dán-2', mode: 'observer', country: 'DNK' }); run(f, 200); snapElection(f, 'Nem sikerült kormányt alakítani.'); assert.equal(f.nation.chron!.at(-1)!.why![0], 'nem sikerült kormányt alakítani');
   // régi mentés: a mezők hiányoznak, a játék megy tovább, és az új sorok már okkal készülnek
   const old = hu(), c = structuredClone(old); delete c.nation.because; delete c.nation.ledger; for (const x of c.nation.chron!) delete x.why; for (const e of c.nation.elections) delete e.causes; const k = c.nation.chron!.length;
   run(c, 800); const fresh = c.nation.chron!.slice(k); assert.ok(fresh.length > 0); for (const x of fresh) assert.ok(x.why?.length && !x.why.includes(NO_WHY), `${x.text} → ${x.why}`);

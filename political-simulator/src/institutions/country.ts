@@ -130,7 +130,7 @@ function earlyByGovernment(w: World, n: Nation, c: Country, R: CountryRules): vo
   const since = w.day - c.lastElection, term = c.inst.lower.termMonths * 30.44; if (since < 0.55 * term || c.nextElection - w.day < 150 || w.day - g.since < 365) return;
   const lead = g.parties[0], last = n.elections.filter((e) => e.kind === 'parliament').at(-1)?.list[lead] ?? c.parties.find((p) => p.id === lead)?.support, now = n.support[lead] ?? 0;
   if (last === undefined || now < last + 0.02 || !rngOf(w, 'country').bool(0.3)) return;
-  because(w, 'snap', [`a kormányt vezető ${short(n, lead)} támogatottsága ${pct(now)}, a legutóbbi választáson ${pct(last)} volt (a feloszlatáshoz legalább 2 pontos javulás kell a modellben)`, `a ciklus ${Math.round((since / term) * 100)}%-a eltelt; az ország szabályai szerint a kormányfő kérheti a feloszlatást`, `a rendes választásig ${c.nextElection - w.day} nap volt hátra`]);
+  because(w, 'snap', [`a kormányt vezető ${short(n, lead)} támogatottsága ${pct(now)}, a legutóbbi választáson ${pct(last)} volt (a feloszlatáshoz legalább 2 pontos javulás kell a modellben)`, `a ciklus ${Math.round((since / term) * 100)}%-a eltelt; az ország szabályai szerint a kormányfő kérheti a feloszlatást`]);
   snapElection(w, R.gov.dissolveText ?? 'A kormányfő a ciklus vége előtt kért új felhatalmazást.', R.cal.snap[0]);
   fixElectionDay(w, n, c, R);
 }

@@ -278,7 +278,7 @@ function cabinet(w: World, r: Rng, ev: number, left: number): void {
   // kedvező pillanat: ahol a kormányfő maga kérheti a feloszlatást (egyszerű bizalmatlansági szabály), a nagy előny új felhatalmazásra csábít
   const last = n.elections.filter((e) => e.kind === 'parliament').at(-1)?.list[g.parties[0]] ?? s;
   if (c.inst.system === 'parliamentary' && c.inst.noConfidence === 'simple' && c.inst.lower.elected && !n.campaign && left > 420 && left < 1000 && govSeats(n) * 2 > n.mps.length && s >= last + 0.06 && s >= 0.36 && pm.traits.ambition > 0.55 && r.bool(0.03 * ev)) {
-    because(w, 'snap', [`a kormányt vezető ${lead?.short ?? 'párt'} támogatottsága ${pct(s)}, a legutóbbi választáson ${pct(last)} volt`, `a kormányoldalnak többsége van: ${govSeats(n)} mandátum a ${n.mps.length}-ból`, 'a kormányfő maga kérheti a feloszlatást (egyszerű bizalmatlansági szabály)', `a rendes választásig ${left} nap volt hátra`]);
+    because(w, 'snap', [`a kormányt vezető ${lead?.short ?? 'párt'} támogatottsága ${pct(s)}, a legutóbbi választáson ${pct(last)} volt`, `a kormányoldalnak többsége van: ${govSeats(n)} mandátum a ${n.mps.length}-ból`, 'a kormányfő maga kérheti a feloszlatást (egyszerű bizalmatlansági szabály)']);
     snapElection(w, 'A kormányfő a kedvező mérések után új felhatalmazást kér a választóktól.'); }
 }
 function reshuffle(w: World, out: Minister[], d6: number, r: Rng): void {
