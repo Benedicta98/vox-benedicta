@@ -74,7 +74,7 @@ test('ismételhetőség: azonos mag azonos szereplőket és történetet ad, má
 
 test('régi mentés: a hiányzó réteg betöltéskor pótlódik, ugyanazzal az eredménnyel', () => {
   const w = game('elit-r'), before = JSON.stringify(w.countries.FRA.elite), facs = JSON.stringify(w.countries.FRA.parties.map((p) => [p.leader, p.fac]));
-  for (const c of Object.values(w.countries)) { delete c.elite; for (const p of c.parties) { delete p.leader; delete p.fac; delete p.coh; delete p.pk; delete p.lb; delete p.la; } }
+  for (const c of Object.values(w.countries)) { delete c.elite; for (const p of c.parties) { for (const k of ['leader', 'fac', 'coh', 'pk', 'lb', 'la', 'lc', 'fd', 'sd', 'lm'] as const) delete p[k]; } }
   ensurePolity(w); invariants(w, 'pótlás');
   assert.equal(JSON.stringify(w.countries.FRA.elite), before); assert.equal(JSON.stringify(w.countries.FRA.parties.map((p) => [p.leader, p.fac])), facs);
   assert.equal(w.countries[w.focus].elite, undefined, 'a játszott országban a teljes modell fut');
@@ -112,15 +112,23 @@ test('elnökválasztás: világos vereségből következik, és a kimenetele a j
   // b) két jelölt: az egyik a tagság súlypontján áll, a másik ott, ahová a szavazók távoztak. Elvhű pártban az első, gyakorlatias, kormányra törő pártban a második nyer.
   const wins = { hard: 0, prag: 0 };
   for (const mode of ['hard', 'prag'] as const) for (let i = 0; i < 6; i++) { const w = game('elit-d' + i), c = w.countries.SWE, p = big(c), E = c.elite!, x = p.ideo!, v = x.v, r = rngOf(w, 'elite');
-    const rival = [...v]; rival[D.econ] = v[D.econ] + 0.3; rival[D.rad] = v[D.rad]; v[D.prag] = mode === 'hard' ? 0.08 : 0.95; v[D.amb] = mode === 'hard' ? 0.2 : 0.95;
+    const centre = centreOf(c.parties), sg = centre[D.econ] >= v[D.econ] ? 1 : -1, rival = [...v]; rival[D.econ] = v[D.econ] + sg * 0.3; rival[D.rad] = v[D.rad]; v[D.prag] = mode === 'hard' ? 0.08 : 0.95; v[D.amb] = mode === 'hard' ? 0.2 : 0.95; // a szavazók a közép felé távoztak
     const fs = figs(c, p).slice(0, 2), [a, b] = fs; for (const o of figs(c, p).slice(2)) o.role = 'X'; for (const f of p.fac!) f.lean = [0, 0, 0, 0];
     for (const o of fs) { o.t = [0.7, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]; o.fame = 0.4; o.st = [v[D.rad], v[D.pop]]; } p.fac = [{ name: 'derékhad', share: 1, loyalty: 0.7, head: '', lean: [0, 0, 0, 0] }];
-    a.pos = [v[0], v[1], v[2], v[3]]; b.pos = [v[0] + 0.15, v[1], v[2], v[3]]; // b félúton a versenytárs felé
-    const kind = contest(w, c, p, r, { why: ['próba'], resign: true, centre: centreOf(c.parties), rival });
+    a.pos = [v[0], v[1], v[2], v[3]]; b.pos = [v[0] + sg * 0.15, v[1], v[2], v[3]]; // b félúton a versenytárs felé
+    const kind = contest(w, c, p, r, { why: ['próba'], resign: true, centre, rival });
     assert.ok(kind !== null); assert.ok([a.id, b.id].includes(p.leader!)); if (p.leader === (mode === 'hard' ? a.id : b.id)) wins[mode]++;
     const ev = eliteLog(w, 'SWE')[0]; assert.equal(ev.k, 'leader'); assert.ok(ev.why.length >= 2 && ev.why[0] === 'próba'); assert.match(ev.t, /kitalált szereplő/);
     assert.equal(E.p[p.leader!].role, 'L'); assert.ok(careerOf(w, 'SWE', p.leader!).some((s) => s.code === 'L')); }
   assert.ok(wins.hard >= 5 && wins.prag >= 5, `elvhű pártban a tagság jelöltje ${wins.hard}/6, gyakorlatias pártban a választható jelölt ${wins.prag}/6`);
+  // b2) mély válságban az elvhű párt tagsága az élesebb hangú jelöltet választja; a gyakorlatias, kormányra törő párt ugyanott a szelídebbet
+  const tone = { hard: 0, prag: 0 };
+  for (const mode of ['hard', 'prag'] as const) for (let i = 0; i < 6; i++) { const w = game('elit-t' + i), c = w.countries.SWE, p = big(c), x = p.ideo!, v = x.v; c.satisfaction = 15; c.eco.unemp = 0.2;
+    v[D.rad] = 0.6; v[D.prag] = mode === 'hard' ? 0.08 : 0.95; v[D.amb] = mode === 'hard' ? 0.2 : 0.95; const [a, b] = figs(c, p); for (const o of figs(c, p).slice(2)) o.role = 'X';
+    for (const o of [a, b]) { o.t = [0.7, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]; o.fame = 0.4; o.pos = [v[0], v[1], v[2], v[3]]; } p.fac = [{ name: 'derékhad', share: 1, loyalty: 0.7, head: '', lean: [0, 0, 0, 0] }];
+    a.st = [0.7, v[D.pop]]; b.st = [0.5, v[D.pop]]; const kind = contest(w, c, p, rngOf(w, 'elite'), { why: ['próba'], resign: true, centre: centreOf(c.parties) });
+    if (p.leader === a.id) { assert.equal(kind, 'rad'); if (mode === 'hard') tone.hard++; } else { assert.equal(kind, 'mod'); if (mode === 'prag') tone.prag++; } }
+  assert.ok(tone.hard >= 5 && tone.prag >= 5, `válságban az elvhű párt élesebb hangú elnököt választott ${tone.hard}/6, a gyakorlatias szelídebbet ${tone.prag}/6`);
   // c) az irány a győztesből következik: a pártjánál szelídebb és a középhez közelebb álló elnök mérsékel, az élesebb és távolabb álló radikalizál
   for (const dir of [-1, 1]) { const w = game('elit-e'), c = w.countries.SWE, p = big(c), x = p.ideo!, v = x.v, centre = centreOf(c.parties), a = figs(c, p)[0]; for (const o of figs(c, p).slice(1)) o.role = 'X';
     a.pos = [0, 1, 2, 3].map((j) => v[j] - dir * 0.6 * (centre[j] - v[j])); a.st = [v[D.rad] + dir * 0.15, v[D.pop]]; const an0 = (x.an ?? [x.v0[D.rad], x.v0[D.pop]])[0];
