@@ -10,6 +10,7 @@ import { ymd } from '../src/core/calendar.ts';
 import { ROW } from '../src/world/data.ts';
 import { D, DIMS, REGIMES, dist, label, scores } from '../src/polity/dims.ts';
 import { regimeCounts } from '../src/polity/regime.ts';
+import { eliteStats } from '../src/polity/view.ts';
 import type { World } from '../src/world/types.ts';
 
 export interface PolityRun {
@@ -67,6 +68,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2), json = args.includes('--json'), [country = 'HUN', years = '50', seed = 'p1', scenario] = args.filter((a) => a !== '--json');
   const r = polityRun(country, +years, seed, scenario && scenario !== '-' ? scenario : undefined);
   if (json) { const { w, ...rest } = r; let noWhy = 0, formChanged = 0; for (const c of Object.values(w.countries)) if (c.pol) { for (const e of c.pol.log) if ((e.k === 'up' || e.k === 'down') && !e.why.length) noWhy++; if (c.pol.f0 && c.pol.f0 !== c.pol.form) formChanged++; }
-    console.log(JSON.stringify({ ...rest, noWhy, formChanged, bytes: JSON.stringify(w).length })); }
+    console.log(JSON.stringify({ ...rest, noWhy, formChanged, bytes: JSON.stringify(w).length, elite: eliteStats(w) })); }
   else console.log(describePolity(r));
 }
