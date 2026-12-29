@@ -1,0 +1,30 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "Earth: Catastrophe Bridge",
+	"Description": "Mirrors a running Earth: Catastrophe simulation over HTTP (tools/bridge-server.js) or plays exported scene files, and binds lighting, terrain, cities, disaster effects, cameras and the broadcast overlay to that data.",
+	"Category": "Simulation",
+	"CreatedBy": "Earth: Catastrophe",
+	"CreatedByURL": "",
+	"DocsURL": "",
+	"MarketplaceURL": "",
+	"SupportURL": "",
+	"CanContainContent": true,
+	"IsBetaVersion": true,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "ECBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "ProceduralMeshComponent",
+			"Enabled": true
+		}
+	]
+}
