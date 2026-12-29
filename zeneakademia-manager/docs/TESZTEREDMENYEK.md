@@ -7,7 +7,7 @@ Ez a dokumentum azt rögzíti, mit ellenőriztünk a Zeneakadémia Manager 1.0 a
 | Mit | Eredmény |
 |---|---|
 | Típusellenőrzés (`npm run check`) | hibátlan |
-| Tesztek (`npm test`) | 30 / 30 teljesült, nagyjából 40 másodperc |
+| Tesztek (`npm test`) | 31 / 31 teljesült, nagyjából 45 másodperc |
 | Önálló hosszú futások (10, 25, 50 év; négy kezdőév, két kiemelt intézmény) | 7 futás, mindegyikben 16 / 16 ellenőrzés teljesült |
 | Böngészős próba (asztali, táblagép, mobil) | minden képernyő felépül, konzolhiba és vízszintes túlcsordulás nélkül |
 | A politikai szimulátor (GPS 2.0) épsége | forrása változatlan; típusellenőrzése hibátlan, 274 / 274 tesztje teljesült |
@@ -16,7 +16,7 @@ Ez a dokumentum azt rögzíti, mit ellenőriztünk a Zeneakadémia Manager 1.0 a
 
 | Fájl | Mit ellenőriz |
 |---|---|
-| `tests/core.test.ts` | azonos magból azonos világ; mentés és betöltés után a futás ugyanúgy folytatódik; az állapot tiszta JSON; mind a nyolc kezdőév felépül és lefut rajta egy tanév; 1970 előtt is zajlanak választások; az 1875-ös világ korhű (csak a már működő intézmények és az akkor létező módszerek) |
+| `tests/core.test.ts` | azonos magból azonos világ; mentés és betöltés után a futás ugyanúgy folytatódik; az állapot tiszta JSON; mind a nyolc kezdőév felépül és lefut rajta egy tanév; 1970 előtt is zajlanak választások; az 1875-ös világ korhű (csak a már működő intézmények és az akkor létező módszerek); a szenátusban a vezetők mellett választott oktatók és hallgatói küldöttek ülnek, a végzett küldöttek helye betöltődik |
 | `tests/real.test.ts` | a kezdőnapon a dokumentált vezető áll az intézmény élén, máshol generált szereplő; régi, záró dátum nélküli vezetői adatot a játék nem állít tényként; valós személynek nincs kitalált jelleme, saját álláspontja, iskolája, és egyszer szerepel; a szabályok tizenkét év szimuláció után is érvényesek; a szimuláció nem írja át az adatbázist; a kézi sorok jelöltek |
 | `tests/play.test.ts` | megfigyelő mód és a kiemelt intézmény váltása; hallgatói pálya (gyakorlás, tanárválasztás, tanév, diploma); oktatói pálya (saját módszer kidolgozása és használata, vezetői pályázat); rektori pálya (rektori döntés, szenátusi javaslat és szavazás, kinevezés); intézményalapítás |
 | `tests/reform.test.ts` | az IRZ bevezetése a tanterv átalakításával öt év alatt mérhetően növeli a hallgatók kreativitását, és ennek ára van más képességekben; felkészületlen tanár kezében az igényes módszer rosszabbul teljesít |
@@ -65,76 +65,77 @@ node tools/longrun.ts --from 2026 --years 25 --seed vegso --focus mdw
 |---|---|---|---|---|---|---|---|
 | Teljesült ellenőrzés | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 |
 | Kezdés: intézmény / szereplő / valós személy | 16 / 3528 / 391 | 16 / 3528 / 391 | 16 / 3528 / 391 | 16 / 3437 / 646 | 14 / 2836 / 522 | 10 / 1391 / 182 | 16 / 3601 / 403 |
-| A végén: intézmény / hallgató / oktató (tényleges fő) | 18 / 19867 / 1106 | 17 / 19459 / 1024 | 19 / 19367 / 1030 | 19 / 19016 / 1036 | 19 / 16056 / 847 | 15 / 10276 / 512 | 18 / 19640 / 1110 |
-| Oktatók: a kezdő karból maradt / a szimulációban végzett | 59% / 25% | 22% / 63% | 0% / 96% | 32% / 54% | 0% / 95% | 0% / 87% | 23% / 62% |
-| Az oktatók átlagéletkora a végén | 49,1 | 48,8 | 53,9 | 50,2 | 48,3 | 48,3 | 49,0 |
-| Rektorválasztás / rektorváltás / fenntartói felülbírálat | 40 / 20 / 0 | 104 / 54 / 2 | 216 / 114 / 3 | 105 / 61 / 0 | 144 / 67 / 4 | 112 / 57 / 1 | 105 / 60 / 1 |
-| Tanszékvezető-váltás / dékánváltás | 117 / 19 | 310 / 93 | 617 / 206 | 287 / 92 | 462 / 138 | 296 / 105 | 325 / 92 |
-| Javaslatok: elfogadott / elutasított | 149 / 57 | 305 / 144 | 569 / 274 | 329 / 117 | 403 / 245 | 269 / 145 | 329 / 135 |
-| Reformmozgalom / ebből sikeres | 12 / 10 | 18 / 14 | 18 / 14 | 17 / 9 | 11 / 6 | 3 / 1 | 16 / 15 |
-| Átlagos elmozdulás / intézmények közti távolság (kezdetben) | 0,02 / 0,12 (0,12) | 0,05 / 0,12 (0,12) | 0,08 / 0,10 (0,12) | 0,04 / 0,15 (0,12) | 0,06 / 0,09 (0,09) | 0,04 / 0,06 (0,07) | 0,05 / 0,13 (0,12) |
-| Tanszék: új / összevont / megszüntetett | 9 / 2 / 1 | 20 / 4 / 2 | 33 / 9 / 7 | 17 / 5 / 3 | 15 / 1 / 8 | 9 / 4 / 5 | 20 / 4 / 4 |
-| 5%-nál nagyobb hiányú intézményi évek / legnagyobb adósság az éves kiadáshoz | 9% / 9% | 10% / 0% | 11% / 35% | 12% / 27% | 10% / 10% | 13% / 0% | 12% / 34% |
-| Intézmény: megszűnt / alakult | 0 / 2 | 2 / 3 | 2 / 5 | 0 / 3 | 0 / 5 | 0 / 5 | 1 / 3 |
-| Pályakezdők / a pályák normált entrópiája | 6005 / 0,86 | 15313 / 0,87 | 30513 / 0,87 | 14837 / 0,86 | 28392 / 0,87 | 13529 / 0,87 | 15289 / 0,87 |
-| Átlagos siker pályánként (legkisebb–legnagyobb) | 0,45–0,66 | 0,49–0,64 | 0,49–0,64 | 0,48–0,62 | 0,43–0,59 | 0,42–0,57 | 0,47–0,63 |
-| Új mű / együttes / verseny | 2221 / 157 / 63 | 6096 / 451 / 158 | 13586 / 831 / 316 | 5863 / 455 / 158 | 7918 / 573 / 317 | 3565 / 418 / 316 | 6105 / 422 / 158 |
-| Intézményváltó hallgató / oktatói átigazolás / részképzés / partnerség | 600 / 13 / 1514 / 50 | 1516 / 18 / 3883 / 53 | 3041 / 54 / 7382 / 61 | 1479 / 19 / 2984 / 56 | 883 / 77 / 6124 / 55 | 491 / 55 / 2867 / 43 | 1531 / 26 / 3672 / 53 |
+| A végén: intézmény / hallgató / oktató (tényleges fő) | 18 / 19754 / 1081 | 18 / 19570 / 1050 | 20 / 19724 / 1056 | 18 / 19168 / 1029 | 18 / 16070 / 834 | 15 / 10294 / 507 | 18 / 19737 / 1111 |
+| Oktatók: a kezdő karból maradt / a szimulációban végzett | 59% / 24% | 22% / 61% | 0% / 97% | 33% / 52% | 0% / 94% | 0% / 85% | 22% / 64% |
+| Az oktatók átlagéletkora a végén | 49,1 | 49,1 | 53,5 | 50,7 | 46,9 | 47,9 | 48,5 |
+| Rektorválasztás / rektorváltás / fenntartói felülbírálat | 41 / 22 / 1 | 106 / 57 / 2 | 220 / 121 / 2 | 105 / 59 / 1 | 138 / 69 / 2 | 116 / 57 / 1 | 103 / 59 / 0 |
+| Tanszékvezető-váltás / dékánváltás | 106 / 20 | 307 / 83 | 605 / 199 | 299 / 87 | 469 / 158 | 307 / 90 | 319 / 96 |
+| Javaslatok: elfogadott / elutasított | 158 / 76 | 328 / 162 | 622 / 297 | 357 / 137 | 382 / 270 | 239 / 182 | 332 / 139 |
+| Elfogadási arány | 68% | 67% | 68% | 72% | 59% | 57% | 70% |
+| Reformmozgalom / ebből sikeres | 14 / 8 | 16 / 9 | 17 / 10 | 18 / 15 | 9 / 6 | 8 / 4 | 15 / 11 |
+| Átlagos elmozdulás / intézmények közti távolság (kezdetben) | 0,03 / 0,12 (0,12) | 0,05 / 0,11 (0,12) | 0,09 / 0,10 (0,12) | 0,05 / 0,15 (0,12) | 0,06 / 0,07 (0,09) | 0,04 / 0,06 (0,07) | 0,05 / 0,14 (0,12) |
+| Tanszék: új / összevont / megszüntetett | 7 / 1 / 3 | 20 / 3 / 4 | 33 / 8 / 9 | 22 / 4 / 4 | 16 / 1 / 4 | 8 / 1 / 5 | 18 / 3 / 6 |
+| 5%-nál nagyobb hiányú intézményi évek / legnagyobb adósság az éves kiadáshoz | 11% / 1% | 12% / 1% | 11% / 30% | 12% / 15% | 10% / 0% | 13% / 0% | 12% / 62% |
+| Intézmény: megszűnt / alakult | 0 / 2 | 1 / 3 | 1 / 5 | 1 / 3 | 1 / 5 | 0 / 5 | 1 / 3 |
+| Pályakezdők / a pályák normált entrópiája | 5982 / 0,87 | 15289 / 0,87 | 30615 / 0,87 | 14908 / 0,87 | 27975 / 0,87 | 13666 / 0,86 | 15305 / 0,87 |
+| Átlagos siker pályánként (legkisebb–legnagyobb) | 0,48–0,64 | 0,49–0,64 | 0,49–0,65 | 0,48–0,63 | 0,43–0,59 | 0,42–0,58 | 0,49–0,65 |
+| Új mű / együttes / verseny | 2286 / 187 / 63 | 6152 / 456 / 158 | 13947 / 802 / 316 | 5777 / 424 / 158 | 8010 / 569 / 317 | 3729 / 363 / 316 | 6259 / 426 / 158 |
+| Intézményváltó hallgató / oktatói átigazolás / részképzés / partnerség | 602 / 10 / 1608 / 49 | 1459 / 21 / 4156 / 57 | 2979 / 38 / 7805 / 66 | 1491 / 18 / 3743 / 53 | 947 / 67 / 5795 / 52 | 448 / 63 / 2810 / 39 | 1485 / 29 / 4513 / 53 |
 | Valós személy / szabálysértő | 391 / 0 | 391 / 0 | 391 / 0 | 646 / 0 | 522 / 0 | 182 / 0 | 403 / 0 |
-| Futásidő / mentés mérete | 11,7 mp / 5,2 MB | 25,1 mp / 6,4 MB | 48,7 mp / 8,0 MB | 24,6 mp / 6,2 MB | 36,9 mp / 6,0 MB | 18,4 mp / 3,5 MB | 29,2 mp / 6,6 MB |
-| Állapotkivonat | `f59a648906a8f654` | `d0897af96120a845` | `362c15fb4b7a18f0` | `6a638cdfd59c4ee0` | `55333c43aabba15a` | `de496dfe9bc0bb19` | `7d95e600f46750cd` |
+| Futásidő / mentés mérete | 7,6 mp / 5,2 MB | 18,1 mp / 6,5 MB | 34,5 mp / 8,3 MB | 16,7 mp / 6,3 MB | 28,3 mp / 5,8 MB | 10,8 mp / 3,6 MB | 18,0 mp / 6,6 MB |
+| Állapotkivonat | `d5279c4afbf6f4d5` | `501c51d2f002def7` | `2ba1be44f00c15d4` | `e6d7c3960dc1ce3b` | `33963c88a93cb428` | `ce338379a9124dbb` | `314832151938d4c8` |
 
 **Tanítási módszerek megoszlása az oktatók között a futás végén**
 
-- 2026–2036: Hagyományos mesteriskola 35%, Elméletben megalapozott képzés 28%, Digitálisan támogatott gyakorlás 19%, Historikus előadói gyakorlat 15%, Rögtönzésközpontú műhely 2%, Versenyfelkészítő műhely 1%
-- 2026–2051: Elméletben megalapozott képzés 38%, Hagyományos mesteriskola 25%, Digitálisan támogatott gyakorlás 19%, Historikus előadói gyakorlat 16%, Rögtönzésközpontú műhely 2%, Versenyfelkészítő műhely 1%
-- 2026–2076: Elméletben megalapozott képzés 39%, Digitálisan támogatott gyakorlás 24%, Historikus előadói gyakorlat 19%, Hagyományos mesteriskola 15%, Rögtönzésközpontú műhely 3%, Integrált Repertoáralapú Zenetanulás (IRZ) 1%, Versenyfelkészítő műhely 0%
-- 1990–2015: Hagyományos mesteriskola 40%, Elméletben megalapozott képzés 38%, Historikus előadói gyakorlat 18%, Versenyfelkészítő műhely 1%, Rögtönzésközpontú műhely 1%, Digitálisan támogatott gyakorlás 1%
-- 1925–1975: Hagyományos mesteriskola 69%, Elméletben megalapozott képzés 29%, Versenyfelkészítő műhely 1%, Rögtönzésközpontú műhely 1%, Historikus előadói gyakorlat 0%
+- 2026–2036: Hagyományos mesteriskola 33%, Elméletben megalapozott képzés 29%, Digitálisan támogatott gyakorlás 20%, Historikus előadói gyakorlat 15%, Rögtönzésközpontú műhely 2%, Versenyfelkészítő műhely 1%
+- 2026–2051: Elméletben megalapozott képzés 40%, Hagyományos mesteriskola 21%, Digitálisan támogatott gyakorlás 20%, Historikus előadói gyakorlat 16%, Rögtönzésközpontú műhely 2%, Versenyfelkészítő műhely 1%, Integrált Repertoáralapú Zenetanulás (IRZ) 0%
+- 2026–2076: Elméletben megalapozott képzés 40%, Digitálisan támogatott gyakorlás 24%, Historikus előadói gyakorlat 19%, Hagyományos mesteriskola 14%, Rögtönzésközpontú műhely 2%, Versenyfelkészítő műhely 0%, Integrált Repertoáralapú Zenetanulás (IRZ) 0%
+- 1990–2015: Hagyományos mesteriskola 41%, Elméletben megalapozott képzés 36%, Historikus előadói gyakorlat 18%, Digitálisan támogatott gyakorlás 2%, Versenyfelkészítő műhely 1%, Rögtönzésközpontú műhely 1%
+- 1925–1975: Hagyományos mesteriskola 71%, Elméletben megalapozott képzés 28%, Versenyfelkészítő műhely 2%, Rögtönzésközpontú műhely 0%
 - 1875–1925: Hagyományos mesteriskola 100%
-- 2026–2051, Bécs: Elméletben megalapozott képzés 41%, Hagyományos mesteriskola 22%, Digitálisan támogatott gyakorlás 19%, Historikus előadói gyakorlat 15%, Rögtönzésközpontú műhely 2%, Versenyfelkészítő műhely 1%, Integrált Repertoáralapú Zenetanulás (IRZ) 0%
+- 2026–2051, Bécs: Elméletben megalapozott képzés 38%, Hagyományos mesteriskola 23%, Digitálisan támogatott gyakorlás 22%, Historikus előadói gyakorlat 15%, Rögtönzésközpontú műhely 3%, Versenyfelkészítő műhely 1%
 
 **A kiemelt intézmény**
 
-- 2026–2036: hallgatók 839 → 896, presztízs 0.72 → 0.74, végzettek minősége 0.69 → 0.62; profil: hagyományőrző mesteriskola → hagyományőrző mesteriskola; legnagyobb elmozdulások: Alkotás +5, Nyitottság −5, Technológia −4, Pályakép +3
-- 2026–2051: hallgatók 839 → 896, presztízs 0.72 → 0.70, végzettek minősége 0.69 → 0.63; profil: hagyományőrző mesteriskola → mesteriskola; legnagyobb elmozdulások: Alkotás +10, Tanítási mód +7, Nyitottság −5, Pályakép +5
-- 2026–2076: hallgatók 839 → 896, presztízs 0.72 → 0.64, végzettek minősége 0.69 → 0.63; profil: hagyományőrző mesteriskola → mesteriskola; legnagyobb elmozdulások: Alkotás +16, Tanítási mód +9, Pályakép +5, Szelektivitás −5
-- 1990–2015: hallgatók 820 → 877, presztízs 0.72 → 0.72, végzettek minősége 0.69 → 0.69; profil: hagyományőrző mesteriskola → hagyományőrző mesteriskola; legnagyobb elmozdulások: Technológia +13, Alkotás +8, Pályakép +6, Szelektivitás −6
-- 1925–1975: hallgatók 659 → 705, presztízs 0.72 → 0.68, végzettek minősége 0.69 → 0.58; profil: hagyományőrző szólistaképző mesteriskola → hagyományőrző mesteriskola; legnagyobb elmozdulások: Szelektivitás −8, Alkotás +5, Repertoár +5, Pályakép +4
-- 1875–1925: hallgatók 51 → 52, presztízs 0.62 → 0.78, végzettek minősége 0.67 → 0.74; profil: hagyományőrző szólistaképző mesteriskola → hagyományőrző szólistaképző mesteriskola; legnagyobb elmozdulások: Nyitottság +9, Pályakép +8, Repertoár +7, Alkotás +6
-- 2026–2051, Bécs: hallgatók 2993 → 3193, presztízs 0.82 → 0.76, végzettek minősége 0.70 → 0.63; profil: hagyományőrző előadóképző iskola → kánonközpontú iskola; legnagyobb elmozdulások: Nyitottság −11, Szelektivitás +6, Alkotás +6, Technológia −5
+- 2026–2036: hallgatók 839 → 896, presztízs 0,72 → 0,75, végzettek minősége 0,69 → 0,62; profil: hagyományőrző mesteriskola → hagyományőrző mesteriskola; legnagyobb elmozdulások: Alkotás +5, Pályakép +3, Technológia −3, Tanítási mód +2
+- 2026–2051: hallgatók 839 → 896, presztízs 0,72 → 0,68, végzettek minősége 0,69 → 0,62; profil: hagyományőrző mesteriskola → mesteriskola; legnagyobb elmozdulások: Alkotás +10, Pályakép +6, Tanítási mód +5, Technológia −4
+- 2026–2076: hallgatók 839 → 896, presztízs 0,72 → 0,65, végzettek minősége 0,69 → 0,61; profil: hagyományőrző mesteriskola → kánonközpontú iskola; legnagyobb elmozdulások: Alkotás +14, Tanítási mód +8, Szelektivitás −5, Pályakép +4
+- 1990–2015: hallgatók 820 → 877, presztízs 0,72 → 0,75, végzettek minősége 0,69 → 0,61; profil: hagyományőrző mesteriskola → hagyományőrző mesteriskola; legnagyobb elmozdulások: Technológia +12, Alkotás +6, Tanítási mód +4, Pályakép +3
+- 1925–1975: hallgatók 659 → 659, presztízs 0,72 → 0,67, végzettek minősége 0,69 → 0,65; profil: hagyományőrző szólistaképző mesteriskola → hagyományőrző mesteriskola; legnagyobb elmozdulások: Alkotás +9, Tanítási mód +5, Pályakép +5, Repertoár +5
+- 1875–1925: hallgatók 51 → 52, presztízs 0,62 → 0,73, végzettek minősége 0,67 → 0,74; profil: hagyományőrző szólistaképző mesteriskola → hagyományőrző szólistaképző mesteriskola; legnagyobb elmozdulások: Repertoár +9, Tanár és hallgató +6, Pályakép +4, Reformkészség +4
+- 2026–2051, Bécs: hallgatók 2993 → 3193, presztízs 0,82 → 0,78, végzettek minősége 0,70 → 0,63; profil: hagyományőrző előadóképző iskola → kánonközpontú iskola; legnagyobb elmozdulások: Alkotás +7, Tanítási mód +5, Pályakép +5, Szelektivitás −4
 
 **A kiemelt intézmény rektorai a szimulációban**
 
-- 2026–2036: 2029: Lovas Kornél; 2033: Major Sándor
-- 2026–2051: 2029: Lovas Kornél; 2033: Major Sándor; 2037: Major Sándor; 2041: Fazekas Balázs; 2045: Fazekas Balázs; 2049: Erdős János
-- 2026–2076: 2029: Lovas Kornél; 2033: Major Sándor; 2037: Major Sándor; 2041: Fazekas Balázs; 2045: Fazekas Balázs; 2049: Erdős János; 2053: Erdős János; 2057: Beatrice Chapman; 2061: Beatrice Chapman; 2065: Balla Zoltán; 2069: Balla Zoltán; 2073: Révész Viktor; 2074: Balla Zoltán
-- 1990–2015: 1992: Soproni József (valós személy, szimulált megválasztás); 1996: Zámbó-Lengyel Zsolt; 2000: Zámbó-Lengyel Zsolt; 2004: Fazekas Balázs; 2008: Fazekas Balázs; 2012: Perényi Miklós (valós személy, szimulált megválasztás)
-- 1925–1975: 1928: Mészáros Ferenc; 1934: Bartók Béla (valós személy, szimulált megválasztás); 1940: Bartók Béla (valós személy, szimulált megválasztás); 1946: Bartók Béla (valós személy, szimulált megválasztás); 1951: Faragó Miklós; 1957: Faragó Miklós; 1963: Dallos Zsuzsanna; 1969: Révész Benedek
-- 1875–1925: 1880: Sebők Csenge; 1886: Ács Kornél; 1892: Ács Kornél; 1898: Zsigmond Sára; 1903: Konrad Hartmann; 1909: Konrad Hartmann; 1915: Konrad Hartmann; 1921: Konrad Hartmann
-- 2026–2051, Bécs: 2027: Sophie Wagner; 2031: Sebastian Jung; 2035: Sebastian Jung; 2039: Elias Werner; 2043: Elias Werner; 2047: Georg Seidl; 2051: Helena Huber
+- 2026–2036: 2029: Lovas Kornél; 2033: Tóth Lívia
+- 2026–2051: 2029: Lovas Kornél; 2033: Tóth Lívia; 2037: Fazekas Balázs; 2041: Fazekas Balázs; 2045: Rónai Sándor; 2049: Rónai Sándor
+- 2026–2076: 2029: Lovas Kornél; 2033: Tóth Lívia; 2037: Fazekas Balázs; 2041: Fazekas Balázs; 2045: Rónai Sándor; 2049: Rónai Sándor; 2053: Kocsis Dávid; 2057: Vámos Dóra; 2061: Vámos Dóra; 2065: Ács Géza; 2069: Ács Géza; 2073: Bozsik Lilla
+- 1990–2015: 1992: Soproni József (valós személy, szimulált megválasztás); 1996: Major Sándor; 2000: Major Sándor; 2004: Fazekas Balázs; 2008: Fazekas Balázs; 2012: Kocsis Dávid
+- 1925–1975: 1928: Mészáros Ferenc; 1934: Kocsis Dávid; 1940: Kocsis Dávid; 1946: Kocsis Dávid; 1952: Kocsis Dávid; 1956: Faragó Miklós; 1962: Faragó Miklós; 1966: Major Rezső; 1972: Vadász Dezső
+- 1875–1925: 1880: Sebők Csenge; 1886: Ács Kornél; 1892: Somogyi Bálint; 1898: Somogyi Bálint; 1904: Somogyi Bálint; 1909: Popper Dávid (valós személy, szimulált megválasztás); 1913: Gergely Péter; 1919: Kerekes Margit; 1925: Kerekes Margit
+- 2026–2051, Bécs: 2027: Sophie Wagner; 2031: Sebastian Jung; 2035: Sebastian Jung; 2039: Hildegard Hofer; 2043: Hildegard Hofer; 2047: Moritz Götz; 2051: Moritz Götz
 
 ### 3.3 Mit mutatnak a futások
 
-**Generációváltás.** Tíz év alatt a kezdő oktatói kar 41%-a, huszonöt év alatt 78%-a cserélődik ki, ötven év alatt a teljes kar. Az új oktatók túlnyomó része a szimulációban végzett hallgatóból lesz tanár: ötven év után 96%. A kar átlagéletkora 48 és 54 év között marad. A dokumentált valós személyek aránya az oktatók között a 2026-os futásban 42%-ról tíz év alatt 19%-ra, huszonöt év alatt 2%-ra, harminc év alatt nullára fogy: a világot fokozatosan a generált szereplők veszik át.
+**Generációváltás.** Tíz év alatt a kezdő oktatói kar 41%-a, huszonöt év alatt 78%-a cserélődik ki, ötven év alatt a teljes kar. Az új oktatók túlnyomó része a szimulációban végzett hallgatóból lesz tanár: ötven év után 97%. A kar átlagéletkora 47 és 54 év között marad. A dokumentált valós személyek aránya az oktatók között a 2026-os futásban 42%-ról tíz év alatt 19%-ra, huszonöt év alatt 3%-ra, harmincöt év alatt nullára fogy: a világot fokozatosan a generált szereplők veszik át.
 
-**Vezetőválasztások.** Minden futásban minden intézmény élén más áll a végén, mint a kezdőnapon. A rektorválasztások nagyjából felében változik a rektor személye, a többiben a hivatalban lévőt választják újra. Fenntartói felülbírálat ritka (futásonként 0–4), és az alacsony autonómiájú környezetekhez kötődik. Valós személyt is megválaszthat a szenátus (az 1925-ös és az 1990-es futásban előfordul); a jelentés és a felület ezt szimulált megválasztásként jelöli.
+**Vezetőválasztások.** Minden futásban minden intézmény élén más áll a végén, mint a kezdőnapon. A rektorválasztások nagyjából felében változik a rektor személye, a többiben a hivatalban lévőt választják újra. Fenntartói felülbírálat ritka (futásonként 0–2), és az alacsony autonómiájú környezetekhez kötődik. Valós személyt is megválaszthat a szenátus (az 1990-es és az 1875-ös futásban előfordul); a jelentés és a felület ezt szimulált megválasztásként jelöli.
 
-**Pedagógiai reformok.** A szenátusok a javaslatok 62–74%-át fogadják el; a többi elbukik. Reformmozgalmak szerveződnek, és nem mind jár sikerrel (az 1925-ös futásban 11-ből 6, az 1875-ösben 3-ból 1). Az intézmények profilja lassan mozdul: ötven év alatt átlagosan 0,08-et a tízdimenziós térben, a Zeneakadémia a 2026-os futásban főként az alkotás (+16 pont) és az integrált tanítási mód (+9 pont) felé. Az intézmények közben nem olvadnak egybe.
+**Pedagógiai reformok.** A szenátusok a javaslatok 57–72%-át fogadják el; a többi elbukik. Reformmozgalmak szerveződnek, és nem mind jár sikerrel (a 2026-os ötvenéves futásban 17-ből 10, az 1875-ösben 8-ból 4). Az intézmények profilja lassan mozdul: ötven év alatt átlagosan 0,09-et a tízdimenziós térben, a Zeneakadémia a 2026-os futásban főként az alkotás (+14 pont) és az integrált tanítási mód (+8 pont) felé. Az intézmények közben nem olvadnak egybe.
 
-**Módszerek.** A módszerek korhűen jelennek meg: 1875 és 1925 között csak a mesteriskola létezik, 1975-re az elméletben megalapozott képzés az oktatók 29%-át adja, a 2026-os futásokban négy módszer él egymás mellett számottevő súllyal. Az IRZ önálló futásban ötven év alatt is 1% körül marad: magától nem terjed el, ahhoz valakinek be kell vezetnie. Hogy a bevezetése mit ér, azt a `tests/reform.test.ts` méri.
+**Módszerek.** A módszerek korhűen jelennek meg: 1875 és 1925 között csak a mesteriskola létezik, 1975-re az elméletben megalapozott képzés az oktatók 28%-át adja, a 2026-os futásokban négy módszer él egymás mellett számottevő súllyal. Az IRZ önálló futásban ötven év alatt is 1% alatt marad: magától nem terjed el, ahhoz valakinek be kell vezetnie. Hogy a bevezetése mit ér, azt a `tests/reform.test.ts` méri.
 
-**Pénzügyek.** Az intézményi évek 9–13%-ában van 5%-nál nagyobb hiány; megszorítások előfordulnak, és el is múlnak. A legnagyobb adósság egy futásban sem haladta meg az éves kiadás 35%-át. Intézmények megszűnnek (három év fizetésképtelenség után) és újak alakulnak: ötven év alatt 2 megszűnés és 5 alapítás a 2026-os futásban.
+**Pénzügyek.** Az intézményi évek 10–13%-ában van 5%-nál nagyobb hiány; megszorítások előfordulnak, és el is múlnak. A legnagyobb adósság hat futásban nem haladta meg az éves kiadás 30%-át; a bécsi kiemelésű futásban egy intézményé elérte a 62%-ot (a küszöb 120%). Intézmények megszűnnek (három év fizetésképtelenség után) és újak alakulnak: ötven év alatt 1 megszűnés és 5 alapítás a 2026-os futásban.
 
-**Életpályák.** A pályakezdők tizennégy pályán oszlanak el, a normált entrópia 0,86–0,87. A zenei pályák közül a leggyakoribb a zeneiskolai és középfokú tanári (17–18%); minden negyedik végzett a zenén kívül helyezkedik el. Az átlagos siker pályánként 0,42 és 0,66 között van, vagyis nem csak a szólistapálya számít sikernek: a tanári, a zenekari és a kulturális vezetői pálya átlaga magasabb a szólistáénál.
+**Életpályák.** A pályakezdők tizennégy pályán oszlanak el, a normált entrópia 0,86–0,87. A zenei pályák közül a leggyakoribb a zeneiskolai és középfokú tanári (17–18%); minden negyedik végzett a zenén kívül helyezkedik el. Az átlagos siker pályánként 0,42 és 0,65 között van, vagyis nem csak a szólistapálya számít sikernek: a tanári, a zenekari és a kulturális vezetői pálya átlaga minden futásban magasabb a szólistáénál.
 
-**Nemzetközi mozgás.** Ötven év alatt háromezer hallgató folytatja más intézményben, hétezer megy részképzésre, 54 oktató igazol át. A partnerségek száma 43 és 61 között mozog.
+**Nemzetközi mozgás.** Ötven év alatt közel háromezer hallgató folytatja más intézményben, közel nyolcezer megy részképzésre, 38 oktató igazol át. A partnerségek száma a futások végén 39 és 66 között van.
 
 ### 3.4 Amit a futások nem igazolnak, és ami feltűnt
 
 - **A kiemelt intézmény létszáma lapos.** A Zeneakadémia létszáma a 2026-os futásokban 896-on áll: a többszörös túljelentkezés miatt mindig a keretszám tölti be, a létszám csak akkor változik, ha a szenátus a keretszámhoz nyúl. Ez a modellben következetes, de egyhangú.
-- **A Zeneakadémia presztízse a 2026-os futásban csökken.** Ötven év alatt 0,72-ről 0,64-re, miközben a világátlag nagyjából szinten marad. A végzettek minőségének mutatója több futásban a kezdő értéknél lejjebb áll be (0,69-ről 0,62–0,63-ra); ez részben a kezdőérték kalibrálásából adódik, nem tartós romlásból (az 1990-es futásban nem változik, az 1875-ösben nő). Az okát nem vizsgáltuk ki részletesen.
-- **A történelmi futások nem a történelmet játsszák újra.** A kezdőnap dokumentált, utána a szimuláció a saját útját járja: az 1925-ös futásban például a szenátus 1934-ben valós személyt választ rektorrá, ami nem történt meg. A háborúk, a rendszerváltások és a tényleges intézménytörténet eseményei nincsenek beépítve; önálló módban a környezetet egyszerű, korszakonként hangolt modell adja.
+- **A Zeneakadémia presztízse a 2026-os futásban csökken.** Ötven év alatt 0,72-ről 0,65-re, miközben a világátlag nagyjából szinten marad (0,77-ről 0,75-re). A végzettek minőségének mutatója a legtöbb futásban a kezdőérték alá áll be (0,69-ről 0,61–0,65-re), az 1875-ös futásban nő. Ez arra utal, hogy a kezdőérték a modell egyensúlyához képest magasra van állítva; az okát nem vizsgáltuk ki részletesen.
+- **A történelmi futások nem a történelmet játsszák újra.** A kezdőnap dokumentált, utána a szimuláció a saját útját járja: az 1875-ös futásban például a szenátus 1909-ben valós személyt választ az intézmény élére, ami a valóságban nem történt meg. A háborúk, a rendszerváltások és a tényleges intézménytörténet eseményei nincsenek beépítve; önálló módban a környezetet egyszerű, korszakonként hangolt modell adja.
 - **A korszakok társadalmi korlátait a modell nem képezi le.** A generált hallgatók nemek szerinti megoszlása nem függ a kortól, és vezetővé bárki válhat: az 1875-ös futásban 1880-ban nő áll a Zeneakadémia élén, ami a korban nem volt lehetséges.
 - **Valós személyek nem halnak meg a szimulációban.** A játék valós személyhez nem rendel halálesetet; az oktatói pályájuk nyugdíjazással ér véget. Ezért egy valós személy a szimulációban tovább lehet aktív, mint a valóságban.
 - **Egyetlen mag.** Minden futás a `vegso` maggal készült (a tesztek más magokkal dolgoznak). Sok maggal végzett, eloszlást mérő sorozat nem készült.
@@ -165,5 +166,5 @@ A Zeneakadémia Manager külön mappában él, és a politikai szimulátor forr�
 ```bash
 cd political-simulator && npm ci && npm run check && npm test
 cd ../zeneakademia-manager && npm ci && npm run check && npm test && npm run build
-node tools/longrun.ts --from 2026 --years 50 --seed vegso     # az állapotkivonat: 362c15fb4b7a18f0
+node tools/longrun.ts --from 2026 --years 50 --seed vegso     # az állapotkivonat: 2ba1be44f00c15d4
 ```

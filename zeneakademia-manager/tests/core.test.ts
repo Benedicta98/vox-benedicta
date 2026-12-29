@@ -40,3 +40,10 @@ test('az 1875-ös világban csak a már működő intézmények szerepelnek, a m
   for (const i of liveInsts(m)) { assert.ok(i.founded <= 1875, i.id); for (const t of teachersOf(m, i)) assert.equal(t.t!.method, 'master'); }
   assert.ok(!m.insts.juil && !m.insts.curtis && !m.insts.geidai);
 });
+test('a szenátusban a vezetők mellett választott oktatók és hallgatói küldöttek is ülnek; a végzett küldöttek helye betöltődik', () => {
+  const m = newWorld({ seed: 'szenatus', year: 2026 });
+  const parts = (id: string): [number, number, number] => { const S = m.insts[id].senate.map((x) => m.people[x]); return [S.filter((p) => p.t?.office).length, S.filter((p) => p.kind === 'teacher' && !p.t?.office).length, S.filter((p) => p.kind === 'student').length]; };
+  for (const id of ['lfze', 'mdw', 'curtis']) { const [off, el, st] = parts(id); assert.ok(off >= 1 && el >= 2 && st >= 1, `${id} a kezdőnapon: ${off} vezető, ${el} választott oktató, ${st} hallgató`); }
+  for (let d = 0; d < 800; d++) tick(m);
+  for (const id of ['lfze', 'mdw', 'curtis']) { const [off, , st] = parts(id), i = m.insts[id]; assert.ok(off >= 1 && st >= 1, `${id} két év után: ${off} vezető, ${st} hallgató`); assert.equal(new Set(i.senate).size, i.senate.length, 'nincs kettőzött tag'); for (const x of i.senate) assert.equal(m.people[x].inst, id); }
+});

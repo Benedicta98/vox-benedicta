@@ -12,7 +12,7 @@ import type { App } from './app.ts';
 import type { Inst, MWorld, P } from '../sim/types.ts';
 
 /** A tisztség forrása: a kezdőnapon dokumentált vezető, vagy a szimulációban megválasztott. */
-const officeTag = (m: MWorld, i: Inst, p: P | undefined): Child => (!p ? null : p.q && i.rectorSince <= m.start ? tag('dokumentált tisztség', 'doc', `A kezdőnapon hivatalban lévő vezető a nyilvános adatbázis szerint (Wikidata vagy megjelölt kézi sor). Záró dátum nélküli adatot a játék legfeljebb ${OPEN_MAX} évig fogad el.`) : tag('szimulált megbízás', 'sim', 'A tisztséget a szimulációban nyerte el: nem valós esemény.'));
+const officeTag = (m: MWorld, i: Inst, p: P | undefined): Child => (!p ? null : p.q && i.rectorSince <= m.start ? tag('dokumentált tisztség', 'doc', `A kezdőnapon hivatalban lévő vezető a nyilvános adatbázis szerint (Wikidata vagy megjelölt kézi sor). Záró dátum nélküli adatot a játék legfeljebb ${OPEN_MAX} évig fogad el.`) : i.rectorSince <= m.start ? tag('generált kezdő vezető', 'sim', 'A kezdőnapra a játék generált szereplőt állított az intézmény élére, mert a nyilvános adatbázis erre a napra nem ad érvényes vezetői adatot.') : tag('szimulált megbízás', 'sim', 'A tisztséget a szimulációban nyerte el: nem valós esemény.'));
 const sampled = (i: Inst): Child => (i.ws > 1.01 ? note(`Ezt az intézményt a szimuláció mintával követi: egy szimulált hallgató ${num(i.ws, 1)}, egy oktató ${num(i.wt, 1)} tényleges főt képvisel. Teljes részletességű a kiemelt intézmény.`) : null);
 
 export function overview(a: App): Child {

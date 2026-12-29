@@ -15,7 +15,7 @@ cd zeneakademia-manager && npm ci
 npm run build      # dist/index.html (önálló) és dist/kozos.html (összekapcsolt)
 npm run dev        # fejlesztői kiszolgáló: http://localhost:5179 (összekapcsolt: /kozos)
 npm run check      # típusellenőrzés
-npm test           # 30 teszt, nagyjából 40 másodperc
+npm test           # 31 teszt, nagyjából 45 másodperc
 npm run longrun -- --from 2026 --years 50     # önálló hosszú futás, jelentéssel
 npm run data       # a valós adatbázis újraépítése a Wikidatából
 ```

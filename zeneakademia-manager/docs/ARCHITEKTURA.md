@@ -28,7 +28,7 @@ zeneakademia-manager/
     ui/            a felület: tiszta függvények az állapotból a virtuális DOM-ba
     app/           belépési pontok: önálló (main.ts) és összekapcsolt (main-linked.ts)
   tools/           build, hosszú futás, adatépítés
-  tests/           30 teszt
+  tests/           31 teszt
   docs/            dokumentáció és a hosszú futások jelentései
 ```
 
@@ -87,7 +87,7 @@ Egy `tick` egy nap. A legtöbb nap csendes (lejáró szavazások, esedékes vál
 
 **Módszerek.** Egy módszert a pedagógiai térben elfoglalt helye ír le; a képességekre gyakorolt hatása ebből egyetlen képlettel számolódik. A játékos saját módszere ezért ugyanazokkal a cserearányokkal dolgozik, mint a beépítettek: ami az alkotásnak és a sokoldalúságnak kedvez, az a technikai gyakorlásból vesz el időt, és fordítva. Az IRZ (egy mű, négy nézőpont: játszom, megírom, rögtönzöm, hallom) akkor hozza a többletét, ha a tanterv mind a négy nézőpontnak helyet ad, és ha a tanár felkészült rá. A módszerek korhoz kötöttek: 1875-ben csak a mesteriskola létezik.
 
-**Döntések.** Három szint: a rektor saját hatáskörben dönt a bérszintről, a tandíjról, az ösztöndíjról, a szabad keret elosztásáról, a beruházásokról és a mesterkurzusokról; a tanszék a saját tantervi súlyairól és módszeréről; minden más (tanterv, felvételi, vizsgarend, módszerek bevezetése, tanszékek alapítása és megszüntetése, partnerségek, a vezetői ciklus hossza) a szenátus elé kerül. A szavazó aszerint dönt, hogy a változás a saját álláspontja felé viszi-e az intézményt, mibe kerül, kit érint, és ki terjesztette elő. A rektort a szenátus választja, több fordulóban; alacsony autonómiájú környezetben a fenntartó felülbírálhatja a választást.
+**Döntések.** Három szint: a rektor saját hatáskörben dönt a bérszintről, a tandíjról, az ösztöndíjról, a szabad keret elosztásáról, a beruházásokról és a mesterkurzusokról; a tanszék a saját tantervi súlyairól és módszeréről; minden más (tanterv, felvételi, vizsgarend, módszerek bevezetése, tanszékek alapítása és megszüntetése, partnerségek, a vezetői ciklus hossza) a szenátus elé kerül. A szavazó aszerint dönt, hogy a változás a saját álláspontja felé viszi-e az intézményt, mibe kerül, kit érint, és ki terjesztette elő. A szenátus tagjai hivatalból a vezetők (rektor, rektorhelyettesek, dékánok, tanszékvezetők), mellettük választott oktatók és hallgatói küldöttek; a testület háromévente újul meg, a végzett küldöttek helye évközben betöltődik. A rektort a szenátus választja, több fordulóban; alacsony autonómiájú környezetben a fenntartó felülbírálhatja a választást.
 
 **Pénzügyek.** Minden összeg millió helyi pénznem, a kezdőév árszintjén. Bevétel: állami finanszírozás, tandíj, az alapítványi vagyon hozama, magántámogatók, koncertbevétel, pályázatok. Kiadás: bérek, üzemeltetés, ösztöndíjak, a szabad keret hat sora, beruházások, kamat. Tartós hiány megszorításhoz, három év fizetésképtelenség az intézmény megszűnéséhez vezet.
 

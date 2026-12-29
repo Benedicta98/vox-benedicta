@@ -23,13 +23,21 @@ const num = (x: unknown, d = 0): number => (typeof x === 'number' && Number.isFi
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 
 // ---------------------------------------------------------------- szenátus
-/** A szenátus összetétele: hivatalból a rektor, a rektorhelyettesek, a dékánok és a tanszékvezetők; választott oktatók; hallgatói küldöttek. */
+/**
+ * A szenátus összetétele: hivatalból a rektor, a rektorhelyettesek, a dékánok és a tanszékvezetők; mellettük választott oktatók
+ * (a keret negyede, legalább kettő) és hallgatói küldöttek (a keret ötöde, legalább egy). A keret az oktatói kar méretével nő.
+ */
+const senateFrame = (m: MWorld, i: Inst): { T: P[]; nEl: number; nStu: number } => { const T = teachersOf(m, i).filter((t) => t.t!.rank < 4 && !t.t!.guest), size = clamp(Math.round(7 + T.length / 9), 7, 31); return { T, nEl: Math.max(2, Math.round(size / 4)), nStu: Math.max(1, Math.round(size / 5)) }; };
+/** A hallgatói küldöttek: a vezetői és kapcsolati készségük szerint legalkalmasabb, nem részképzésen lévő hallgatók. */
+const delegates = (m: MWorld, i: Inst, n: number, skip: ReadonlySet<string>): P[] => (n <= 0 ? [] : studentsOf(m, i).filter((s) => !s.s!.exch && !skip.has(s.id)).sort((a, b) => (b.sk[SK.lead] + b.sk[SK.net] + (b.you ? 0.2 : 0)) - (a.sk[SK.lead] + a.sk[SK.net] + (a.you ? 0.2 : 0)) || (a.id < b.id ? -1 : 1)).slice(0, n));
+/** A végzett vagy távozott hallgatói küldöttek helyére új küldött kerül (a hallgatói önkormányzat évközben is pótolja a helyeit). */
+export function refillDelegates(m: MWorld, i: Inst): void { const have = new Set(i.senate), cur = i.senate.filter((id) => m.people[id]?.kind === 'student').length; for (const s of delegates(m, i, senateFrame(m, i).nStu - cur, have)) i.senate.push(s.id); }
 export function formSenate(m: MWorld, i: Inst, quiet = false): void {
-  const r = rngOf(m, 'gov:' + i.id), T = teachersOf(m, i).filter((t) => t.t!.rank < 4 && !t.t!.guest), size = clamp(Math.round(7 + T.length / 9), 7, 31), S = new Set<string>();
+  const r = rngOf(m, 'gov:' + i.id), { T, nEl, nStu } = senateFrame(m, i), S = new Set<string>();
   for (const t of T) { delete t.t!.senator; if (t.t!.office) S.add(t.id); }
-  const pool = T.filter((t) => !S.has(t.id)); let guard = 0;
-  while (S.size < size - Math.max(1, Math.round(size / 5)) && pool.length && guard++ < 200) { const t = r.weighted(pool, (t) => (0.15 + influence(t)) * (t.t!.rank >= 1 ? 1 : 0.4)); if (!t) break; S.add(t.id); pool.splice(pool.indexOf(t), 1); }
-  const st = studentsOf(m, i).filter((s) => !s.s!.exch).sort((a, b) => (b.sk[SK.lead] + b.sk[SK.net] + (b.you ? 0.2 : 0)) - (a.sk[SK.lead] + a.sk[SK.net] + (a.you ? 0.2 : 0)) || (a.id < b.id ? -1 : 1)).slice(0, Math.max(1, Math.round(size / 5)));
+  const pool = T.filter((t) => !S.has(t.id)); let el = 0;
+  while (el < nEl && pool.length) { const t = r.weighted(pool, (t) => (0.15 + influence(t)) * (t.t!.rank >= 1 ? 1 : 0.4)); if (!t) break; S.add(t.id); pool.splice(pool.indexOf(t), 1); el++; }
+  const st = delegates(m, i, nStu, S);
   for (const s of st) S.add(s.id);
   i.senate = [...S]; for (const id of i.senate) { const p = m.people[id]; if (p?.t) p.t.senator = true; }
   i.senateUntil = m.day + 365 * 3;
@@ -386,7 +394,7 @@ export function contest(m: MWorld, i: Inst, office: 'head' | 'dean', of: string,
 export function govMonth(m: MWorld, teaching: boolean): void {
   for (const i of liveInsts(m)) {
     fillOffices(m, i); if (i.senateUntil <= m.day || i.senate.length < 3) formSenate(m, i);
-    i.senate = i.senate.filter((id) => { const p = m.people[id]; return p && p.inst === i.id && (p.kind === 'teacher' || p.kind === 'student'); });
+    i.senate = i.senate.filter((id) => { const p = m.people[id]; return p && p.inst === i.id && (p.kind === 'teacher' || p.kind === 'student'); }); refillDelegates(m, i);
     if (teaching) aiProposals(m, i);
   }
 }
