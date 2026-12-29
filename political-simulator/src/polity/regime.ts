@@ -19,7 +19,7 @@ import { cap, inCountry } from '../i18n/hungarian.ts';
 import { makeName, poolOf } from '../actors/names.ts';
 import { AXES, D, DIM, DIMS, I, IND, INDS, ND, NI, REGIMES, classify, dist, extreme, fmtDelta, isDem, label, scores } from './dims.ts';
 import { ensurePolity, jit, snapIdeo } from './seed.ts';
-import { eliteAfterElection, flushT, hogBlend, logCap, splitWing, stepElite } from './elite.ts';
+import { adoptParties, eliteAfterElection, flushT, hogBlend, logCap, splitWing, stepElite } from './elite.ts';
 
 const c01 = (x: number): number => clamp(x, 0.02, 0.98), ci = (x: number): number => clamp(x, 0.005, 0.99);
 /** a mutató mennyire a demokratikus (1), illetve a jogállami (0) elkötelezettségtől függ */
@@ -79,7 +79,7 @@ export const coupFactor = (c: Country): number => (!c.pol ? 1 : c.pol.junta ? 0 
 const add = (P: Polity, why: string, k: number, d: number): void => { if (!d) return; const b = P.i[k]; P.i[k] = ci(b + d); ((P.cum ??= {})[why] ??= new Array<number>(NI).fill(0))[k] += P.i[k] - b; };
 const lift = (P: Polity, why: string, k: number, to: number): void => { if (P.i[k] < to) add(P, why, k, to - P.i[k]); };
 const cut = (P: Polity, why: string, k: number, f: number): void => add(P, why, k, P.i[k] * (f - 1));
-function logEv(w: World, c: Country, e: Omit<PolityEvent, 'd'>, weight = 0.5, tone = 0): void {
+export function logEv(w: World, c: Country, e: Omit<PolityEvent, 'd'>, weight = 0.5, tone = 0): void {
   const P = c.pol!; P.log.push({ d: w.day, ...e }); if (P.log.length > 40) P.log.splice(0, P.log.length - 40); (P.last ??= {})[e.k] = w.day;
   const wt = c.id === w.focus ? 0.9 : clamp(weight * (0.5 + 0.9 * wOf(w, c)), 0.2, 0.95);
   if (wt > 0.34 || c.id === w.focus) news(w, { topic: c.id === w.focus ? 'politics' : 'world', w: wt, title: e.t, body: `${e.why.length ? 'Okok: ' + e.why.join('; ') + '. ' : ''}${e.fx.length ? 'Következmények: ' + e.fx.join('; ') + '.' : ''} (Szimulált esemény.)`, country: c.id, tone });
@@ -474,7 +474,7 @@ export function lightCoalition(c: Country, order: LightParty[], seats: number, s
 /** Havi lépés: minden ország intézményei és (a játszott országon kívül) pártprofiljai. */
 export function stepPolity(w: World): void {
   ensurePolity(w); const r = rngOf(w, 'polity');
-  for (const c of Object.values(w.countries)) { if (c.id !== w.focus) stepLight(w, c, r); stepCountry(w, c, r); }
+  for (const c of Object.values(w.countries)) { if (c.id !== w.focus) stepLight(w, c, r); stepCountry(w, c, r); if (c.id !== w.focus) adoptParties(w, c); }
   w.nation.democracy = scores(w.countries[w.focus].pol!.i).dem;
 }
 /** Összesítés a felületnek és a teszteknek: országok száma rezsimtípusonként. */

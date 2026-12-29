@@ -176,6 +176,8 @@ test('kormányváltás: a győztes párt elnöke lesz a kormányfő, ugyanaz a s
 
 test('a kitalált kormányfő saját elkötelezettsége beleszámít a kormányoldaléba, a valósé nem', () => {
   const w = game('elit-g'), c = w.countries.SWE, lead = [...c.parties].filter((p) => p.inGov).sort((a, b) => b.seats - a.seats)[0];
+  // a próba a mechanizmust vizsgálja, nem egy pálya véletlen értékeit: a kormánypártok elkötelezettsége legfeljebb 0,78, hogy az erősebb elkötelezettségű kormányfőnek legyen tere
+  for (const p of c.parties) if (p.inGov && p.ideo) { p.ideo.v[D.dem] = Math.min(p.ideo.v[D.dem], 0.78); p.ideo.v[D.law] = Math.min(p.ideo.v[D.law], 0.78); }
   let s = 0, d = 0, l = 0; for (const p of c.parties) if (p.inGov && p.ideo) { const k = Math.max(1, p.seats); s += k; d += k * p.ideo.v[D.dem]; l += k * p.ideo.v[D.law]; }
   const g0 = govOf(w, c); assert.ok(c.leaderQ, 'a kezdőnapon dokumentált kormányfő'); assert.ok(Math.abs(g0.dem - d / s) < 1e-12 && Math.abs(g0.law - l / s) < 1e-12 && g0.hog === undefined, 'valós kormányfőnél csak a pártok értékei számítanak');
   delete c.leaderQ; c.leader = hogOf(w, c, lead.id, ['próba']); const a = c.elite!.p[c.elite!.hog!]; assert.ok(!a.q && a.cm);

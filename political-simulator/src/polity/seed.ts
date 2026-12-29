@@ -86,7 +86,7 @@ function compose(key: string, doc: (number | null)[] | null, est: { e: number; s
  * A besorolás alapja a párt közismert pártcsaládja vagy európai parlamenti frakciója; az értékek a pártcsalád jellemző helyei, nem mérések.
  * [gazdaság, kultúra, nemzet, populizmus, radikalizmus, demokratikus és jogállami elkötelezettség]
  */
-const ARCH: Record<string, { fam: string; v: [number, number, number]; pop: number; rad: number; dem: number; law: number }> = {
+export const ARCH: Record<string, { fam: string; v: [number, number, number]; pop: number; rad: number; dem: number; law: number }> = {
   radbal: { fam: 'radikális baloldal', v: [0.16, 0.24, 0.38], pop: 0.6, rad: 0.52, dem: 0.82, law: 0.7 },
   bal: { fam: 'baloldal', v: [0.24, 0.3, 0.42], pop: 0.5, rad: 0.38, dem: 0.85, law: 0.74 },
   szocdem: { fam: 'szociáldemokrata balközép', v: [0.33, 0.3, 0.35], pop: 0.3, rad: 0.22, dem: 0.92, law: 0.86 },

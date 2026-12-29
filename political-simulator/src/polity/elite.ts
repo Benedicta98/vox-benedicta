@@ -111,7 +111,7 @@ const cohOf = (fac: LightFaction[]): number => r3(fac.reduce((a, f) => a + f.sha
  * A párt szereplőkhöz tartozó mezői egyszerre, mindig ugyanabban a sorrendben jönnek létre, és később sem törlődnek: így a pártobjektumok alakja egységes marad,
  * és a pártokon futó ciklusok (választói modell, sodródás) nem lassulnak le. (Mérve: a szórványosan, eltérő sorrendben hozzáadott mezők a teljes futást 10–15%-kal lassították.)
  */
-function initParty(p: LightParty): void {
+export function initParty(p: LightParty): void {
   if (p.lm !== undefined) return;
   p.leader ??= ''; p.fac ??= []; p.coh ??= 0.7; p.pk ??= r4(p.support); p.lb ??= 0; p.la ??= 0; p.lc ??= 0; p.fd ??= 0; p.sd ??= 0; p.lm ??= 0;
 }
@@ -329,16 +329,18 @@ function splitOff(w: World, c: Country, p: LightParty, f: LightFaction, r: Rng, 
   return true;
 }
 /** Képviselet nélkül maradt, elenyésző támogatottságú (a szimulációban alakult) párt beolvad a hozzá legközelebb álló pártba; ha ilyen nincs, megszűnik. */
-function fold(w: World, c: Country, p: LightParty, r: Rng): void {
+function fold(w: World, c: Country, p: LightParty, r: Rng, reason = 'a legutóbbi választáson nem szerzett képviselői helyet'): string | null {
   const E = c.elite!, v = p.ideo!.v; let q: LightParty | undefined, qd = 0.12; for (const o of c.parties) if (o !== p && o.ideo && o.leader && eligible(o)) { const d = d4(v, o.ideo.v); if (d < qd) { qd = d; q = o; } }
-  const why = [`támogatottsága ${pc(p.support)}`, 'a legutóbbi választáson nem szerzett képviselői helyet', q ? `a hozzá legközelebb álló párt: ${q.short} (távolság ${p100(2 * qd)}/100)` : 'nincs hozzá közel álló párt'];
+  const why = [`támogatottsága ${pc(p.support)}`, reason, q ? `a hozzá legközelebb álló párt: ${q.short} (távolság ${p100(2 * qd)}/100)` : 'nincs hozzá közel álló párt'];
   let moved = 0; for (const id in E.p) { const a = E.p[id]; if (a.party !== p.id || a.role === 'X' || id === E.hog || id === E.hos) continue;
     if (q && a.t && a.pos && moved < 2 && (a.role === 'L' || d4(a.pos, q.ideo!.v) < 0.12)) { if (a.role === 'L') { car(a, w.day, 'l'); tenure(E, a, w.day); } a.party = q.id; a.role = 'F'; a.since = w.day; car(a, w.day, 'D', q.id); moved++; }
     else { a.role = 'X'; a.out = w.day; car(a, w.day, 'X'); E.s.retire = (E.s.retire ?? 0) + 1; } }
   if (q) { q.support += p.support; evI(q.ideo!, { d: w.day, k: 'merge', t: `Beolvadt: ${p.short}`, why }, logCap(q)); }
   c.parties.splice(c.parties.indexOf(p), 1); prune(E); void r;
-  logE(w, c, 'merge', q ? `${p.name} beolvadt: ${q.short} része lett` : `${p.name} megszűnt`, why, q?.id ?? null);
+  logE(w, c, 'merge', q ? `${p.name} beolvadt: ${q.short} része lett` : `${p.name} megszűnt`, why, q?.id ?? null); return q?.id ?? null;
 }
+/** Tartósan életképtelen párt beolvadása vagy megszűnése (a pártrendszer megújulása hívja: src/polity/renewal.ts); a visszaadott érték a befogadó párt azonosítója. */
+export const foldParty = fold;
 /** Egy párt kiesett a pártrendszerből (a választói modellben új erő lépett a helyére): a szereplői visszavonulnak; a hivatalban lévő kormány- vagy államfő párt nélkül marad a tisztségében. */
 export function partyGone(w: World, c: Country, p: LightParty): void {
   const E = c.elite; if (!E) return;
@@ -456,6 +458,11 @@ function careers(w: World, c: Country, E: Elite, centre: number[]): void {
  * stílusa és elkötelezettsége felé húzza a pártját (erősebben, ha nagy a tekintélye és egységes a párt, a megbízatása első két évében, és ha vereség után kapott felhatalmazást);
  * az áramlatok hűsége az elnök irányától, a párt sorsától és az elnök tárgyalókészségétől függ; megosztott pártot az áramlatok a saját súlypontjuk felé visznek. Félévente: pályák (careers).
  */
+/** A hónap közben született pártok (megnyitás, szakadás, új mozgalom) azonnal elnököt kapnak, hogy a szereplők és a pártok mindig összhangban legyenek. */
+export function adoptParties(w: World, c: Country): void {
+  const E = c.elite; if (!E) return;
+  for (const p of c.parties) if (p.ideo && eligible(p)) { const L = p.leader ? E.p[p.leader] : undefined; if (!L || L.party !== p.id || L.role !== 'L') ensureLeader(w, c, p, rngOf(w, 'elite')); }
+}
 export function stepElite(w: World, c: Country, centre: number[]): void {
   const E = c.elite; if (!E) return; sync(w, c, E);
   const mi = Math.round((w.day - w.start) / 30.44) + hashString(c.id), qt = mi % 3 === 0;

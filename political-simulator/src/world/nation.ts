@@ -160,6 +160,8 @@ export function buildHungary(c: Country, sc: Scenario, r: Rng, startDay: number)
   const people = hasRealPeople(sc.id);
   for (const p of sc.parties) { const P = n.parties.find((q) => q.id === p.id)!, size = p.seats > 40 ? 14 : p.seats > 5 ? 9 : 5; if (!people || !staffReal(n, P, sc.id, r, sc.start, startDay, size)) staffParty(n, P, r, pool, year, size); }
   const real = sc.id === 'hu-2026-12'; seedSupport(n, sc.parties, r, real ? pattern26(sc.parties.map((p) => p.id)) : pattern22(n, sc.parties, sc.id));
+  // a pártkötődés ereje a kezdő pártrendszer koncentráltságából, ahogy minden más országban (e nélkül Magyarországon a választói mozgás zaja és érzékenysége a sokpárti rendszerekének felelt meg, két nagy tábor mellett is)
+  { const t = sc.parties.reduce((a, p) => a + p.list, 0) || 1; n.effect.loose = looseness(sc.parties.map((p) => p.list / t)); }
   setBudget(n, c, year, m.rev, m.deficit);
   // induló képviselők: a legerősebb körzetek a dokumentált egyéni mandátumszám szerint
   const winners: Record<string, PartyId> = {}, t = tally(n, sc.parties.map((p) => p.id), 'smc');
@@ -251,6 +253,7 @@ function buildHungaryHistoric(c: Country, sc: HistScenario, r: Rng, startDay: nu
     staffReal(n, P, sc.id, r, sc.start, startDay, size, !doc);
   }
   seedSupport(n, s.parties.map((p) => ({ ...p, seats: (p.seats * 199) / f.rules.seats })), r, perCons);
+  { const t = s.parties.reduce((a, p) => a + p.list, 0) || 1; n.effect.loose = looseness(s.parties.map((p) => p.list / t)); }
   setBudget(n, c, year, m.rev, m.deficit);
   if (!old) { // 2014: a legerősebb körzetek a dokumentált egyéni mandátumszám szerint, a kisebb pártok választanak először
     const t = tally(n, ids, 'smc'), cap = Object.fromEntries(s.parties.map((p) => [p.id, p.smc ?? 0])), cand: [number, string, string][] = [];

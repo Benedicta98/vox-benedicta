@@ -51,7 +51,10 @@ const EL: Record<string, string> = { local: 'Önkormányzati választás', ep: '
 export function watchPolitics(w: World): void {
   const n = w.nation, now = shot(n), old = n.watch; n.watch = now;
   // mióta vezeti megszakítás nélkül ugyanaz a párt a kormányt (a társadalmi modell ebből számolja a kormányzás kopását)
-  if (n.government && (n.effect.leadSince === undefined || (old && old.gp[0] !== now.gp[0]))) n.effect.leadSince = old ? w.day : n.government.since;
+  if (n.government && (n.effect.leadSince === undefined || (old && old.gp[0] !== now.gp[0]))) {
+    // a leváltott vezető kormánypárt: a társadalmi modell egy ideig még neki tulajdonítja az általa hátrahagyott állapotot (lásd society/model.ts: felelősség)
+    if (old?.gp[0] && old.gp[0] !== now.gp[0]) n.effect['exlead:' + old.gp[0]] = w.day;
+    n.effect.leadSince = old ? w.day : n.government.since; }
   if (!old) return;
   const nm = (id: string): string => actor(n, id)?.name ?? 'ismeretlen', sh = (id: string): string => party(n, id)?.short ?? id;
   for (const e of n.elections.slice(old.el)) {
@@ -83,9 +86,19 @@ export function watchPolitics(w: World): void {
 
 // ------------------------------------------------------------------ havi lépés
 /** A párt válságmutatója 0–1,6 között: a két és fél éves csúcshoz mért visszaesés, a veszélybe került mandátumok és az elnök megítélése. */
+/** A párt listás szavazataránya a legutóbbi országgyűlési választáson (0, ha nem indult). */
+export function lastShare(n: Nation, id: PartyId): number {
+  for (let i = n.elections.length - 1; i >= 0; i--) { const e = n.elections[i]; if (e.kind !== 'parliament') continue; let t = 0; for (const k in e.list) t += e.list[k]; return t > 0 ? (e.list[id] ?? 0) / t : 0; }
+  return 0;
+}
 export function crisis(n: Nation, p: Party): { X: number; fall: number; fear: number } {
   const s = n.support[p.id] ?? 0, ss = seatsOf(n, p.id) / Math.max(1, n.mps.length), peak = Math.max(s, ...p.pollMemory), L = actor(n, p.leader);
-  const fall = peak > 0.04 ? clamp((peak - s) / peak, 0, 1) : 0, fear = ss > 0.02 ? clamp((ss - 1.1 * s) / ss, 0, 1) : 0;
+  // A képviselők félelme a mandátumuk elvesztésétől: ahhoz a szavazatarányhoz mérve, amellyel a párt a helyeit szerezte (többségi elemű rendszerben a
+  // veszteség felnagyítva jelenik meg a mandátumokban). A mandátumarány és a szavazatarány puszta különbsége nem válságjel: többségi rendszerben a győztes
+  // mindig több helyet kap, mint amennyi a szavazataránya – e nélkül minden győztes párt a győzelme napjától „válságban” volna.
+  // Ha a pártnak nincs saját választási eredménye (a ciklus közben, átülésekkel jutott helyekhez), a mandátumaránya a viszonyítási alap.
+  const el = lastShare(n, p.id), ref = el > 0.01 ? el : ss / 1.1;
+  const fall = peak > 0.04 ? clamp((peak - s) / peak, 0, 1) : 0, fear = ss > 0.02 && ref > 0 ? clamp(((ref - s) / ref) * (1 + majoritarian(n)), 0, 1) : 0;
   return { X: clamp(1.1 * fall + 0.5 * fear + 0.012 * Math.max(0, 40 - (L?.approval ?? 45)), 0, 1.6), fall, fear };
 }
 
