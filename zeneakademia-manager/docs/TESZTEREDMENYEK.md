@@ -10,7 +10,8 @@ Ez a dokumentum azt rögzíti, mit ellenőriztünk a Zeneakadémia Manager 1.0 a
 | Tesztek (`npm test`) | 31 / 31 teljesült, nagyjából 45 másodperc |
 | Önálló hosszú futások (10, 25, 50 év; négy kezdőév, két kiemelt intézmény) | 7 futás, mindegyikben 16 / 16 ellenőrzés teljesült |
 | Böngészős próba (asztali, táblagép, mobil) | minden képernyő felépül, konzolhiba és vízszintes túlcsordulás nélkül |
-| A politikai szimulátor (GPS 2.0) épsége | forrása változatlan; típusellenőrzése hibátlan, 274 / 274 tesztje teljesült |
+| A politikai szimulátor (GPS 2.0) épsége | forrása változatlan; típusellenőrzése hibátlan, helyben (Node 22) 274 / 274 tesztje teljesült; a saját CI-ja Node 24 alatt egy, már korábban is hibás tesztet jelez (lásd az 5. pontot) |
+| Környezetfüggetlenség | a zenei szimuláció állapotkivonata Node 22 és Node 24 alatt azonos |
 
 ## 2. Tesztek
 
@@ -156,10 +157,23 @@ Amit a próba nem fed le: valódi érintőképernyős eszköz, Safari és Firefo
 
 A Zeneakadémia Manager külön mappában él, és a politikai szimulátor forrását csak olvassa.
 
-- A `political-simulator/` mappában a munka végén nincs módosított vagy új követett fájl (`git status` üres).
+- A `political-simulator/` mappában a munka végén nincs módosított vagy új követett fájl (`git status` üres); a mappa tartalma azonos a `claude/gps-2-0` ág beolvasztott állapotával (`b497be7`).
 - `npm run check` a politikai szimulátorban: hibátlan.
-- `npm test` a politikai szimulátorban: 274 teszt, 274 teljesült, 0 hiba (536 másodperc).
+- `npm test` a politikai szimulátorban, helyben, Node 22.24 alatt: 274 teszt, 274 teljesült, 0 hiba (536 másodperc).
 - A `tests/link.test.ts` külön ellenőrzi, hogy az összekapcsolt futásban a politikai világ állapota 90 napon át bitre azonos az önálló futáséval.
+
+**Ismert, a Zeneakadémia Managertől független hiba a politikai szimulátor folyamatos integrációjában.** A GitHubon a politikai szimulátor saját munkafolyamata Node 24 alatt fut, és ott egy teszt elbukik (273 / 274): a `tests/longrun.test.ts` huszonöt éves esete, „van, ahol többször vált a győztes” üzenettel. Ugyanez a teszt a politikai szimulátor saját ágán (`claude/gps-2-0`) már a beolvasztott állapotnál (`b497be7`) is elbukott, és a munkafolyamat az azt megelőző két változatnál is hibát jelzett; a hiba tehát a Zeneakadémia Manager előtt keletkezett. Helyben megismételhető: ugyanaz a teszt Node 22.24 alatt teljesül, Node 24.24 alatt elbukik, tehát a politikai szimuláció e futása a Node változatától függően másként alakul. A politikai szimulátor forrásához nem nyúltunk, ezért a hibát nem javítottuk. Lehetséges ok, megerősítés nélkül: a `src/polity/regime.ts` egy helyen a motor saját, platformfüggetlen logaritmusa helyett a beépített `Math.log` függvényt hívja.
+
+## 5/A. Környezetfüggetlenség
+
+A zenei szimuláció a közös motor platformfüggetlen matematikáját és számformázóját használja; a szimulációs kódban nincs beépített transzcendens függvény és nyelvi beállítástól függő formázás.
+
+| Futás | Node 22.24 | Node 24.24 |
+|---|---|---|
+| 2026–2036, `vegso` mag | `d5279c4afbf6f4d5` | `d5279c4afbf6f4d5` |
+| 1925–1975, `vegso` mag | `33963c88a93cb428` | `33963c88a93cb428` |
+
+A Zeneakadémia Manager folyamatos integrációja Node 24 alatt fut (típusellenőrzés, tesztek, huszonöt éves önálló futás, build), és zöld. Böngészők közötti összevetés (Chromium, Firefox, Safari) nem készült.
 
 ## 6. Megismétlés
 

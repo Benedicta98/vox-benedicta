@@ -3,7 +3,7 @@
  * a tanáré a pedagógiai készség, a kamarazenészé az együttjáték, a zeneszerzőé a kreativitás, a közösségi zenészé az együttműködés.
  * A siker tehát nem egyetlen skálán dől el: aki az egyik pályán közepes, a másikon kiváló lehet, és a pálya menet közben váltható.
  */
-import { clamp, sigmoid } from '../engine/index.ts';
+import { clamp, sigmoid, dlog } from '../engine/index.ts';
 import { PATH, PATHS, SK, TR, TRAITS, type PathDef } from './dims.ts';
 import { addStat, ageOf, chron, dropPerson, inst, leaveInst, note, rngOf, yearOf } from './core.ts';
 import type { Grad } from './edu.ts';
@@ -67,6 +67,6 @@ export function stepCareers(m: MWorld): void {
 }
 /** A pályák megoszlásának változatossága (0…1, normált entrópia) az összes eddigi végzettre. */
 export function pathDiversity(m: MWorld): number {
-  const c = PATHS.map((d) => m.stats['path:' + d.id] ?? 0), n = c.reduce((a, b) => a + b, 0); if (!n) return 0; let h = 0; for (const x of c) if (x > 0) h -= (x / n) * Math.log(x / n);
-  return h / Math.log(PATHS.length);
+  const c = PATHS.map((d) => m.stats['path:' + d.id] ?? 0), n = c.reduce((a, b) => a + b, 0); if (!n) return 0; let h = 0; for (const x of c) if (x > 0) h -= (x / n) * dlog(x / n);
+  return h / dlog(PATHS.length);
 }

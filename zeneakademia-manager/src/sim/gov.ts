@@ -6,7 +6,7 @@
  * viszi-e az intézményt, mibe kerül, kit érint, és ki terjesztette elő. Valós személy a tanszéke vonala szerint szavaz (átlátható
  * szabály, nem jellemrajz), és a szavazata a szimuláció eseménye, nem dokumentált tény.
  */
-import { clamp } from '../engine/index.ts';
+import { clamp, num as huNum } from '../engine/index.ts';
 import { AREA_HU, AREAS, DEPTS, FACS, MAJOR_HU, NPD, PD, PDIM, PDIMS, SK, TR, plabel, type Major } from './dims.ts';
 import { acc, addStat, ageOf, chron, deptOf, dropPerson, fit, headcount, influence, inst, leaveInst, liveDepts, liveInsts, note, posOf, relOf, rngOf, shiftRel, studentsOf, teachersOf, uid, yearOf } from './core.ts';
 import { available, mpos } from './methods.ts';
@@ -104,7 +104,9 @@ export function describe(m: MWorld, i: Inst, kind: string, d: D): { title: strin
     default: return null;
   }
 }
-export const fmtM = (v: number, i: Inst): string => { const a = Math.abs(v); return `${a >= 100 ? Math.round(v).toLocaleString('hu-HU') : a >= 1 ? (Math.round(v * 10) / 10).toLocaleString('hu-HU') : a >= 0.001 ? (a >= 0.1 ? Math.round(v * 1000) : Math.round(v * 1e4) / 10).toLocaleString('hu-HU') + ' ezer' : Math.round(v * 1e6).toLocaleString('hu-HU')}${a >= 1 ? ' millió' : a >= 0.001 ? '' : ''} ${i.cur}`.replace('  ', ' '); };
+/** Magyar számalak a motor formázójával: nem függ a futtató környezet nyelvi adataitól, ezért a krónika szövege mindenütt azonos. A záró ,0 elmarad. */
+const hu = (x: number, d = 0): string => (d ? huNum(x, d).replace(/,0+$/, '') : huNum(x));
+export const fmtM = (v: number, i: Inst): string => { const a = Math.abs(v); return `${a >= 100 ? hu(Math.round(v)) + ' millió' : a >= 1 ? hu(Math.round(v * 10) / 10, 1) + ' millió' : a >= 0.1 ? hu(Math.round(v * 1000)) + ' ezer' : a >= 0.001 ? hu(Math.round(v * 1e4) / 10, 1) + ' ezer' : hu(Math.round(v * 1e6))} ${i.cur}`; };
 /** Az indoklás: az előterjesztő álláspontjából a legnagyobb eltérés iránya (modellszöveg). */
 function whyOf(m: MWorld, i: Inst, by: P | null, shift: number[], cost: number): string {
   let k = -1, best = 0.004; for (let j = 0; j < NPD; j++) if (Math.abs(shift[j]) > best) { best = Math.abs(shift[j]); k = j; }
