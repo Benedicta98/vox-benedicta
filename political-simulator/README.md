@@ -42,6 +42,7 @@ A `dist/index.html` szerver nélkül, dupla kattintással is megnyitható. WebGL
 | `npm test` | automatikus tesztek |
 | `npm run soak -- HUN,DEU,USA 30` | több évtizedes önálló futás stabilitási korlátokkal |
 | `node tools/montecarlo.ts HUN 30 12` | kimenetelek szórása sok véletlenmaggal |
+| `npm run polity -- HUN 50 mag hu-2026-12` | 50 éves önálló futás: rezsimváltások, pártok elmozdulása, kormányváltások összesítve |
 | `node tools/update-data.mjs` | friss gazdasági adatcsomag a Világbank nyílt adataiból |
 | `npm run data` | a beépített térkép- és országadatok újraépítése a forrásokból |
 | `node tools/ui.mjs lepesek.mjs 1440 860 kimenet` | böngészős ellenőrzés képernyőképekkel (Playwright kell hozzá) |
@@ -52,6 +53,7 @@ A `dist/index.html` szerver nélkül, dupla kattintással is megnyitható. WebGL
 - [Adatforrások és becslések](docs/ADATFORRASOK.md)
 - [Megvalósított és hiányzó funkciók](docs/FUNKCIOJEGYZEK.md)
 - [Kapcsolati háló](docs/KAPCSOLATI_HALO.md)
+- [Pártprofilok, ideológiai változás, államrendszerek](docs/POLITIKAI_RENDSZER.md)
 - [Teszteredmények](docs/TESZTEREDMENYEK.md)
 - [Fejlesztési terv](docs/FEJLESZTESI_TERV.md)
 - [Technikai felmérés a 2.0 előtt](docs/FELMERES_2_0.md)

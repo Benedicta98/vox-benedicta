@@ -6,7 +6,8 @@ import { cityName } from '../world/citynames.ts';
 import { CITIES, GEO, ROW, SOVEREIGN } from '../world/data.ts';
 import { regionCenter } from '../geo/topology.ts';
 import { relation } from '../world/diplomacy.ts';
-import { div, esc, gradient, hexRgb, hideTip, seq, showTip } from './charts.ts';
+import { div, esc, gradient, hexRgb, hideTip, REG, seq, showTip } from './charts.ts';
+import { REGIMES, scores } from '../polity/dims.ts';
 import { num, pct } from '../i18n/hungarian.ts';
 import { h, type V } from './vdom.ts';
 import { dot, relWord } from './kit.ts';
@@ -20,6 +21,8 @@ const eco = (id: string, name: string, f: (w: World, c: string) => number, a: nu
 export const THEMES: Theme[] = [
   { id: 'relief', name: 'Domborzat', group: 'world', color: () => null },
   { id: 'system', name: 'Kormányforma', group: 'world', color: (c, w) => { const x = w.countries[c]; return x ? cat((SYS[x.inst.system] ?? OTH)[1]) : null; }, val: (c, w) => (w.countries[c] ? (SYS[w.countries[c].inst.system] ?? OTH)[0] : ''), keys: () => [...Object.values(SYS), OTH] },
+  { id: 'regime', name: 'Rezsimtípus (szimuláció)', group: 'world', color: (c, w) => { const p = w.countries[c]?.pol; return p ? cat(REG.light[p.regime]) : null; }, val: (c, w) => { const p = w.countries[c]?.pol; return p ? `${REGIMES[p.regime].short} · index ${num(scores(p.i).dem * 100, 0)}` : 'nincs adat'; }, keys: () => REGIMES.map((r, i): [string, string] => [r.short, REG.light[i]]) },
+  { id: 'demidx', name: 'Demokrácia-index (szimuláció)', group: 'world', color: (c, w) => { const p = w.countries[c]?.pol; return p ? seq(scores(p.i).dem) : null; }, val: (c, w) => { const p = w.countries[c]?.pol; return p ? `${num(scores(p.i).dem * 100, 0)} pont` : 'nincs adat'; }, scale: { f: seq, a: '0', b: '100' } },
   { id: 'rel', name: 'Viszony az országunkhoz', group: 'world', color: (c, w) => (c === w.focus ? cat('#f1ece1') : w.countries[c] ? div(relation(w, w.focus, c) / 75) : null), val: (c, w) => (c === w.focus ? 'a mi országunk' : w.countries[c] ? `${relWord(relation(w, w.focus, c))} (${num(relation(w, w.focus, c))})` : ''), scale: { f: div, a: 'ellenséges', m: 'semleges', b: 'szövetséges', div: true } },
   eco('growth', 'Gazdasági növekedés', (w, c) => w.countries[c].eco.growth * 100, -6, 6, { dv: true, la: '−6%', lb: '+6%' }), eco('gdppc', 'GDP egy főre, vásárlóerőn', (w, c) => (w.countries[c].eco.real / w.countries[c].demo.pop) , 1, 110, { unit: ' ezer USD', dg: 0, log: true }), eco('infl', 'Infláció', (w, c) => w.countries[c].eco.infl * 100, 0, 12, { lb: '12% fölött' }), eco('unemp', 'Munkanélküliség', (w, c) => w.countries[c].eco.unemp * 100, 2, 18), eco('debt', 'Államadósság a GDP-hez', (w, c) => w.countries[c].eco.debt * 100, 10, 140, { dg: 0 }),
   eco('sat', 'Elégedettség', (w, c) => w.countries[c].satisfaction, 20, 75, { unit: ' pont', dg: 0 }), eco('stab', 'Politikai stabilitás', (w, c) => w.countries[c].stability * 100, 15, 95, { unit: ' pont', dg: 0 }), eco('clean', 'Tiszta energia aránya', (w, c) => w.countries[c].eco.energy.clean * 100, 0, 100, { dg: 0 }), eco('popg', 'Népességváltozás évente', (w, c) => (w.countries[c].demo.birth - w.countries[c].demo.death + w.countries[c].demo.migr) * 100, -2, 2, { dv: true, la: '−2%', lb: '+2%' }),

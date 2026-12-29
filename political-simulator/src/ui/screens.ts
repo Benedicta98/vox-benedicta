@@ -8,3 +8,4 @@ export { settings, sandbox, more, career } from './s-system.ts';
 export { local } from './s-local.ts';
 export { elections, society } from './s-elect.ts';
 export { net, netHud } from './s-net.ts';
+export { ideo, ideoHud, ideoTab } from './s-ideo.ts';

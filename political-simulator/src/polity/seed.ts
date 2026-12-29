@@ -169,9 +169,9 @@ export function ensurePolity(w: World): void {
     if (isLumpName(P.id, P.name)) continue;
     if (!P.ideo) {
       const light = c.parties.find((q) => q.id === P.id && q.ideo), mine = n.mps.reduce((a, m) => a + (m.party === P.id ? 1 : 0), 0);
-      if (light?.ideo && !hu) P.ideo = { ...makeIdeo({ v: light.ideo.v0, s: light.ideo.s, ref: light.ideo.ref ?? '' }, w.start) };
+      if (light?.ideo && !hu && (P.real || fresh)) P.ideo = { ...makeIdeo({ v: light.ideo.v0, s: light.ideo.s, ref: light.ideo.ref ?? '' }, w.start) };
       else if (P.real || fresh) P.ideo = makeIdeo(seedFor(c, { key: P.id, name: P.name, id: P.id, seatShare: mine / seats, inGov: gov.has(P.id), long: long && P.id === n.government?.parties[0], year, hu, fict: !P.real }), w.start);
-      else P.ideo = makeIdeo(bornParty(n, P), w.day);
+      else P.ideo = makeIdeo(bornParty(n, P, c), w.day); // a játszma közben alakult párt: a szülőpárt, illetve az alapító iránya (nem az ország átlagából vett becslés)
       P.ideo.ld = P.leader;
     }
     ensureFactions(n, P);
@@ -179,12 +179,16 @@ export function ensurePolity(w: World): void {
   for (const a of Object.values(n.actors)) if (a.kind === 'politician' && a.active && !a.q && !a.pos && a.party) { const P = n.parties.find((x) => x.id === a.party); if (P?.ideo) a.pos = personalPos(P, a); }
 }
 /** A szimulációban alakult párt (játszott ország): a kiváló áramlat, illetve az alapító saját álláspontja adja az irányt. */
-function bornParty(n: Nation, P: Party): Seed {
+function bornParty(n: Nation, P: Party, c: Country): Seed {
   const L = n.actors[P.leader], old = P.from ? n.parties.find((x) => x.id === P.from) : undefined, base = old?.ideo?.v ?? new Array<number>(ND).fill(0.5), v = [...base], key = n.id + '/' + P.id;
   const pos = L && !L.q ? L.pos : undefined;
   AXES.forEach((k, j) => { v[D[k]] = c01(pos ? pos[j] : base[D[k]] + 0.1 * jit(key, j)); });
   if (L && !L.q) { v[D.rad] = c01(0.5 * base[D.rad] + 0.25 * extreme(v) + 0.25 * L.traits.temper); v[D.pop] = c01(0.6 * base[D.pop] + 0.4 * (0.25 + 0.5 * L.traits.charisma)); v[D.comp] = c01(0.5 * base[D.comp] + 0.5 * (0.2 + 0.6 * L.traits.patience)); v[D.prag] = c01(0.5 * base[D.prag] + 0.5 * L.traits.pragmatism); }
   v[D.amb] = clamp(0.45 + 0.3 * (L && !L.q ? L.traits.ambition : 0.5), 0.2, 0.95);
+  // Szülőpárt nélküli, új szerveződés: az elkötelezettsége abból a közegből jön, amelyben létrejön (az ország intézményi szintje), az alapító jellemével árnyalva;
+  // a radikális, illetve erősen populista alapítás gyengébb demokratikus és jogállami elkötelezettséggel indul. (Kiválásnál a szülőpárt értékei öröklődnek.)
+  if (!old && c.pol) { const { E, L: Lw } = scores(c.pol.i), integ = L && !L.q ? L.traits.integrity : 0.5;
+    v[D.dem] = c01(0.4 + 0.45 * E + 0.08 * jit(key, 6) - 0.3 * Math.max(0, v[D.rad] - 0.45)); v[D.law] = c01(0.38 + 0.45 * Lw + 0.08 * jit(key, 7) - 0.3 * Math.max(0, v[D.pop] - 0.5) + 0.15 * (integ - 0.5)); }
   return { v, s: 'e'.repeat(ND), ref: old ? `a szimulációban alakult: kivált ${old.short} pártból` : 'a szimulációban alakult párt' };
 }
 /** A szimulációban megjelent új erő egy másik országban: a kormány fő pártjával szemközti oldalról, a válság mélységéhez mért populizmussal. */

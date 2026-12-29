@@ -282,3 +282,14 @@ Részletek és a tételes megbízhatósági megjegyzések: [NEMZETKOZI_KAPCSOLAT
 - **Bizonytalan adatként jelölve (általános ismeret, a gyűjtés nem ellenőrizte):** Koszovó el nem ismerése öt tagállam részéről; a tartós szembenállások listája; a nettó energiaexportőrök egy része; néhány napra pontos dátum.
 - **Szárazföldi határok:** `data/intl/borders.json`, a játék világtérképének topológiájából (`python3 -I tools/intl/mkborders.py data/geo/world.json data/intl/borders.json`); a térkép felbontásától függő közelítés.
 - **Modellértékek (nem adatok):** a szankciós szintek kereskedelmi hatása, a megállapodások és a csatlakozás kereskedelembővítő hatása, a befogadás éves felső korlátja, a tagállamok álláspontját adó képlet, a válságküszöbök, a csúcsok házigazdái és időpontjai a dokumentált éveken túl.
+
+## Intézményi mutatók és pártprofilok
+
+Részletek: [POLITIKAI_RENDSZER.md](POLITIKAI_RENDSZER.md).
+
+- **Intézményi mutatók:** `data/world/vdem.json`. Forrás: Coppedge, Michael et al. (2026): *V-Dem Country-Year Dataset v16.* Varieties of Democracy (V-Dem) Project. 176 ország 1990 és 2025 közötti idősora, tizenhárom változó (a tíz játékbeli mutató forrásai, a Regimes of the World besorolás, a választási és a liberális demokrácia indexe), 0–100 közötti egész számokra kerekítve. A játék 197 szuverén országából 175-höz van adat; a maradék 22 (többnyire törpe- és kis szigetállamok) kiinduló értéke jelölt modellbecslés.
+- **Pártprofilok:** `data/world/vparty.json`. Forrás: Lindberg, Staffan I. et al. (2022): *Varieties of Party Identity and Organization (V-Party) Dataset V2.* Varieties of Democracy (V-Dem) Project. Szakértői felmérés választásonként, 2019-ig. A játék pártjaihoz név és országkód szerint párosítva: 128 ország 352 pártja, valamint tizenegy magyar párt (DK, Együtt, Fidesz, FKGP, Jobbik, KDNP, LMP, MDF, MIÉP, MSZP, SZDSZ) választásonkénti értékei a történelmi kezdőpontokhoz. A program mindig a kezdőnap előtti legutóbbi felmért választás értékét használja, és a forrás évét kiírja.
+- **Licenc:** mindkét adatkészlet CC BY-SA 4.0; a belőlük készült két kivonat ugyanezen licenc alatt áll. Letöltve 2026. december 29-én a `vdeminstitute/vdemdata` csomagból.
+- **Újraépítés:** `python3 -I tools/data/vdem.py <pyreadr mappa> <vdem.RData> <vparty.RData> data/world`; a két `.RData` fájlt a csomag `data` mappájából kell letölteni, a tárolóban nincsenek benne. A kimenet azonos bemenetre bájtra azonos.
+- **Becslések (nem adatok):** a felmérésben nem szereplő pártok profilja (pártcsalád szerint vagy középérték körül, a felületen „becslés” jelöléssel); minden párt pragmatizmusa és kormányzati ambíciója; a hatfokozatú rezsimbesorolás küszöbei; az intézményi változás sebességei és a fordulópontok esélyei.
+- **Valós személyek:** a program valós személyről nem tárol sem jellemvonást, sem egyéni ideológiai értéket.

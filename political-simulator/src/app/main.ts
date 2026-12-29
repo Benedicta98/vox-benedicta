@@ -11,6 +11,7 @@ import { Stage } from './stage.ts';
 import { renderAll } from '../ui/shell.ts';
 import { flyTo, globeHover, globeLabels, globePick, paintGlobe } from '../ui/globeview.ts';
 import { pickCountry } from '../ui/s-world.ts';
+import { ideoCountry, ideoTab, narrowNow } from '../ui/s-ideo.ts';
 import { chamberGfx } from '../tv/rundown.ts';
 import { ISSUES } from '../gov/policies.ts';
 import { cap } from '../i18n/hungarian.ts';
@@ -38,7 +39,7 @@ async function main(): Promise<void> {
   app.applyTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => app.applyTheme());
   void app.store.open().then(() => app.refreshSaves());
   stage.labels = globeLabels(app); stage.onHover = (x, y, e) => globeHover(app, x, y, e); stage.onTag = (id) => { if (app.w && !stage.tv) app.go('people', { actor: id }); };
-  stage.onPick = (x, y) => { if (app.v('st.pick', false)) { const c = globePick(app, x, y); if (c) app.v<(id: string) => void>('st.onpick', () => {})(c); return; } if (!app.w) return; const c = globePick(app, x, y); if (app.v('mapHome', false) && app.v<string>('oevk', '')) { if (app.screen !== 'country') app.go('country'); app.set('tab.country', 'reg'); return; } if (c) { if (app.screen !== 'world') app.go('world'); pickCountry(app, c); } };
+  stage.onPick = (x, y) => { if (app.v('st.pick', false)) { const c = globePick(app, x, y); if (c) app.v<(id: string) => void>('st.onpick', () => {})(c); return; } if (!app.w) return; const c = globePick(app, x, y); if (app.v('mapHome', false) && app.v<string>('oevk', '')) { if (app.screen !== 'country') app.go('country'); app.set('tab.country', 'reg'); return; } if (c && app.screen === 'ideo' && app.w.countries[c]?.pol) { app.ui['ideo.sel'] = ''; app.ui['ideo.c'] = c; app.set('tab.ideo', 'sys'); return; } if (c) { if (app.screen !== 'world') app.go('world'); pickCountry(app, c); } };
   const globe = async (): Promise<void> => { if (stage.place !== 'globe') await stage.go('globe', app.w); paintGlobe(app); };
   app.onScreen = () => {
     lmap.show(app.screen === 'local' && !!app.w?.local && !stage.tv); if (lmap.visible) { syncLocalMap(app); const i = app.v('loc.sel', -1); if (i >= 0) lmap.focusRow(i); }
@@ -47,6 +48,7 @@ async function main(): Promise<void> {
     switch (s) {
       case 'country': case 'archive': case 'elections': case 'society': if (homey) { if (!app.v('mapHome', false)) { app.ui.mapHome = true; app.ui.autoHome = true; } const th = app.v<string>('homeTheme', 'winner'), pol = th === 'winner' || th === 'party'; if (s === 'elections' && !pol) app.ui.homeTheme = 'winner'; if (s === 'society' && pol) app.ui.homeTheme = 'old'; } void globe().then(() => { if (homey) flyTo(app, w.focus); }); break;
       case 'dipl': app.ui.theme = 'rel'; void globe().then(() => flyTo(app, null)); break;
+      case 'ideo': { const tb = ideoTab(app), nar = narrowNow(); if (tb !== 'map' || nar) { app.ui.theme = 'regime'; app.ui.mapHome = false; } void globe().then(() => { if (tb === 'sys' || (tb === 'map' && nar)) flyTo(app, ideoCountry(app)); else if (tb === 'world') flyTo(app, null); }); break; } // keskeny képernyőn a pártok térképe a panelen van, a színpadon a földgömb marad
       case 'office': { if (!w.player) { void globe(); break; } const r = app.v<{ issue: string } | null>('rally', null); if (r && w.player) { app.ui.rally = null; const P = n.parties.find((p) => p.id === w.player!.party); void stage.go('square', w, { actors: [w.player.actor], color: P?.color, title: wallOf(P, r.issue) }); break; } const c = Object.values(n.actors).find((x) => x.active && x.role === 'kabinetfőnök'), q = n.situations.find((x) => x.mine && x.actor && x.actor !== w.player?.actor)?.actor; void stage.go('office', w, { actors: w.player.party ? [c?.id, q].filter((x): x is string => !!x) : [w.player.actor] }); break; }
       case 'party': { const P = n.parties.find((p) => p.id === app.v('partySel', w.player?.party ?? n.parties[0].id)); void stage.go('hq', w, { actors: P ? [P.leader] : [], color: P?.color, title: wallOf(P), crowd: 40 }); break; }
       case 'local': void globe(); break;
@@ -57,7 +59,7 @@ async function main(): Promise<void> {
     }
   };
   // a kiválasztott szereplő és párt váltásakor a helyszín is vált
-  let sig = ''; const base = app.draw; app.draw = () => { const k = app.w ? `${app.screen}|${app.screen === 'people' ? app.v('actor', '') : app.screen === 'party' ? app.v('partySel', '') : app.screen === 'office' && app.w.player?.local ? `${app.w.player.local.office}${app.w.player.party ?? ''}` : ''}` : ''; if (k !== sig) { const same = sig.split('|')[0] === app.screen; sig = k; if (same) app.onScreen(); } if (app.w && stage.place === 'globe') paintGlobe(app); base(); };
+  let sig = ''; const base = app.draw; app.draw = () => { const k = app.w ? `${app.screen}|${app.screen === 'people' ? app.v('actor', '') : app.screen === 'party' ? app.v('partySel', '') : app.screen === 'ideo' ? `${ideoTab(app)}${ideoTab(app) !== 'world' ? ideoCountry(app) : ''}` : app.screen === 'office' && app.w.player?.local ? `${app.w.player.local.office}${app.w.player.party ?? ''}` : ''}` : ''; if (k !== sig) { const same = sig.split('|')[0] === app.screen; sig = k; if (same) app.onScreen(); } if (app.w && stage.place === 'globe') paintGlobe(app); base(); };
   app.onTick = () => { if (stage.place === 'globe') paintGlobe(app); };
   new ResizeObserver(() => { stage.resize(); stage.poke(); lmap.resize(); }).observe(box.stage); addEventListener('resize', () => app.redraw());
   addEventListener('keydown', (e) => { if (!app.w || (e.target as Element).closest?.('input,textarea,select,button') || e.ctrlKey || e.metaKey || e.altKey || stage.walking) return; if (e.key === ' ') { e.preventDefault(); if (stage.tv) stage.tv.setPaused(!stage.tv.paused); else app.toggle(); app.redraw(); } else if (/^[1-5]$/.test(e.key) && !stage.tv) app.setSpeed(+e.key); });

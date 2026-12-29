@@ -40,5 +40,6 @@ test('50 év: nincs automatikus kormányváltás minden választáson, de van v�
     assert.ok(f.elections >= 10 && f.elections <= 20, `${tag}: ${f.elections} választás`); assert.ok(f.flips >= 2, `${tag}: nincs váltás`); assert.equal(f.regime.length, 51);
     for (const p of f.parties) if (p.move > 0.08 && p.alive) assert.ok(Object.keys(p.events).length > 0, `${tag}/${p.short}: nagy elmozdulás naplózott ok nélkül`);
   }
-  assert.ok(fl / el <= 0.85, `győztesváltás a választások ${(100 * fl / el).toFixed(0)}%-án`); assert.ok(rs.some((r) => r.focus.longest >= 3), 'legalább egy hosszabb győzelmi sorozat');
+  // nyolc független futásban (négy ország, két-két mag) a győztes 99 választásból 44-en váltott, a leghosszabb győzelmi sorozat 3–6 választás volt
+  assert.ok(fl / el <= 0.7 && fl / el >= 0.2, `győztesváltás a választások ${(100 * fl / el).toFixed(0)}%-án`); assert.ok(rs.some((r) => r.focus.longest >= 4), 'legalább egy hosszabb győzelmi sorozat');
 });

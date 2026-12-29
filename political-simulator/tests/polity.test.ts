@@ -7,10 +7,11 @@ import { newGame } from '../src/game/newgame.ts'; import { tick } from '../src/g
 import { ROW, VDEM, VPARTY } from '../src/world/data.ts';
 import { classify, D, DIMS, FORMS, I, INDS, isDem, label, ND, NI, REGIMES, scores } from '../src/polity/dims.ts';
 import { ensurePolity, validIdeo, validPolity, vdemAt } from '../src/polity/seed.ts';
-import { blame, govOf, noContest, regimeCounts, tilt } from '../src/polity/regime.ts';
+import { annul, blame, govOf, noContest, openUp, regimeCounts, tilt, wear } from '../src/polity/regime.ts'; import { rngOf } from '../src/game/context.ts';
 import { billLean, deviation, ideoCompat, PERSONA, persona, policyLean, posOf } from '../src/polity/ideology.ts';
 import { POLICY } from '../src/gov/policies.ts';
 import { polityRun } from '../tools/polity.ts';
+import { changesOf, countryRows, dimTrail, partiesOf, regimeYears, track, worldChanges } from '../src/polity/view.ts'; import { ymd } from '../src/core/calendar.ts';
 import type { Country, Party, World } from '../src/world/types.ts';
 
 const hun = (seed = 'rend'): World => newGame({ seed, mode: 'observer', country: 'HUN', scenario: 'hu-2026-12' });
@@ -18,6 +19,7 @@ const world = (seed = 'rend', country = 'DEU'): World => newGame({ seed, mode: '
 const run = (w: World, days: number): World => { const end = w.day + days; while (w.day < end) tick(w); return w; };
 const sov = (w: World): Country[] => Object.values(w.countries).filter((c) => ROW.get(c.id)?.sov);
 const lump = (name: string): boolean => /^(Other|Independent|Egyéb)/i.test(name);
+let R12: ReturnType<typeof polityRun> | undefined; const run12 = (): ReturnType<typeof polityRun> => (R12 ??= polityRun('HUN', 12, 'tizenkét', 'hu-2026-12')); // egy közös 12 éves futás két teszthez
 
 test('a forrásadatok épek: intézményi idősorok 0–100 között, pártprofilok a megadott dimenziókkal', () => {
   assert.match(VDEM.source, /V-Dem/); assert.match(VDEM.license, /CC BY-SA/); assert.match(VPARTY.source, /V-Party/);
@@ -54,6 +56,37 @@ test('az államforma, a kormányforma és a rezsimtípus külön változó', () 
   const combos = new Set(sov(w).map((c) => `${c.pol!.form}/${c.inst.system}/${c.pol!.regime}`)); assert.ok(combos.size >= 20, `kombinációk: ${combos.size}`);
 });
 
+test('az államforma is változhat: tömegmozgalom kikényszerítette megnyitás uralkodói kormányzás alatt köztársaságot hoz, felülről indított megnyitás nem', () => {
+  const w = world('forma'), r = rngOf(w, 'polity'), sau = w.countries.SAU, omn = w.countries.OMN, tur = w.countries.TUR;
+  assert.equal(sau.pol!.form, 'monarchy'); assert.equal(sau.inst.system, 'absolute'); const reg = sau.pol!.regime;
+  openUp(w, sau, r, 'revolt', ['próba: tartós tömegtüntetések']);
+  assert.equal(sau.pol!.form, 'republic'); assert.equal(sau.pol!.f0, 'monarchy'); assert.equal(sau.pol!.fd, w.day); assert.equal(sau.inst.system, 'parliamentary'); assert.ok(sau.inst.lower.elected);
+  const e = sau.pol!.log[sau.pol!.log.length - 1]; assert.equal(e.k, 'revolt'); assert.ok(e.fx.some((x) => /köztársaság/.test(x)), e.fx.join('; ')); assert.ok(e.why.length > 0);
+  // a rezsimtípus ettől független: a besorolás továbbra is a tíz mutatóból jön, tehetetlenséggel (a megnyitás napján még nem vált)
+  assert.equal(sau.pol!.regime, reg); assert.ok(classify(sau.pol!.i) <= reg, 'a mutatók javultak, a besorolás ezekből számolódik');
+  // felülről indított megnyitás: az uralkodó marad, alkotmányos monarchia jön létre
+  openUp(w, omn, r, 'opening', ['próba: legitimációs válság']); assert.equal(omn.pol!.form, 'monarchy'); assert.equal(omn.pol!.f0, undefined); assert.equal(omn.inst.system, 'monarchy');
+  assert.ok(omn.pol!.log[omn.pol!.log.length - 1].fx.some((x) => /államforma nem változik/.test(x)));
+  // köztársaságban a megnyitás nem érinti az államformát
+  openUp(w, tur, r, 'revolt', ['próba']); assert.equal(tur.pol!.form, 'republic'); assert.equal(tur.pol!.f0, undefined);
+  for (const c of [sau, omn, tur]) assert.ok(validPolity(c.pol), c.id);
+});
+
+test('uralkodói kormányzásból alkotmányos monarchia: a reformot a nyomás hozza el, nem az idő; elkötelezett kormányoldal nélkül nyomás alatt sincs reform', () => {
+  const setup = (seed: string, commit: number): World => { const w = world(seed), c = w.countries.JOR, P = c.pol!; assert.equal(P.unel, 1); assert.equal(P.form, 'monarchy');
+    INDS.forEach((k, n) => { P.i[n] = k === 'corr' ? 0.25 : 0.8; }); P.i0 = [...P.i]; delete P.c0; // a kiinduló szint is ez: a mutatók nem a régi szint felé húznak vissza
+    for (const p of c.parties) if (p.ideo) { p.ideo.v[D.dem] = commit; p.ideo.v[D.law] = commit; p.ideo.v0[D.dem] = commit; p.ideo.v0[D.law] = commit; } return w; };
+  // tíz év, havonta beállított közhangulattal: nyomás = tartós elégedetlenség (a legitimációs válság küszöbe fölött) és utódlás utáni enyhülés
+  const years = (w: World, pressure: boolean): World => { const c = w.countries.JOR, P = c.pol!; for (let m = 0; m < 120; m++) { c.satisfaction = pressure ? 36.5 : 60; if (pressure) (P.last ??= {}).thaw = w.day; run(w, 30); } return w; };
+  const a = years(setup('reform', 0.9), true), A = a.countries.JOR.pol!, ev = A.log.find((e) => e.k === 'reform');
+  assert.ok(ev, `nyomás alatt reform tíz éven belül (rf ${A.rf}, mutatók ${A.i.map((x) => Math.round(x * 100)).join(' ')})`); assert.equal(A.unel, undefined); assert.equal(A.form, 'monarchy'); assert.equal(A.f0, undefined);
+  assert.ok(ev!.why.length >= 3 && ev!.fx.some((x) => /monarchia marad/.test(x))); assert.ok(ev!.d - a.start >= 365 * 2, 'a reformhoz évekig tartó nyomás kell');
+  assert.ok(A.regime <= 1, `a besorolás a reform után a mutatókat követi: ${REGIMES[A.regime].id}`); assert.ok(A.hist.some(([, from, to]) => from >= 3 && to <= 1));
+  // ugyanez nyomás nélkül: az elkötelezett kormányoldal és a szabad verseny önmagában nem hoz reformot
+  const b = years(setup('reform', 0.9), false), B = b.countries.JOR.pol!; assert.ok(!B.log.some((e) => e.k === 'reform'), 'nyomás nélkül nincs reform'); assert.equal(B.unel, 1); assert.ok(B.regime >= 3);
+  // nyomás alatt, de el nem kötelezett kormányoldallal: nincs reform, a besorolás plafonja megmarad
+  const c = years(setup('reform', 0.3), true), C = c.countries.JOR.pol!; assert.ok(!C.log.some((e) => e.k === 'reform')); assert.ok(C.unel === 1 || C.log.some((e) => e.k === 'opening' || e.k === 'revolt'));
+});
 test('minden pártnak van tizenegy dimenziós profilja, és az értékek eredete jelölt', () => {
   const w = hun(); let doc = 0, est = 0;
   for (const c of sov(w)) for (const p of c.parties) { if (lump(p.name) || c.id === w.focus) continue; assert.ok(validIdeo(p.ideo), `${c.id}/${p.name}`); const x = p.ideo!; assert.ok(x.ref && x.ref.length > 5, `${c.id}/${p.name}: nincs forrásmegjelölés`);
@@ -125,6 +158,37 @@ test('egyenlőtlen feltételek: a hivatalban lévők előnye a választás tiszt
   const g = govOf(w, w.countries.HUN); assert.ok(g.party && g.names.includes('Tisza')); assert.ok(g.share > 0.5 && g.dem > 0.7);
 });
 
+test('vesztes választás egyenlőtlen feltételek mellett: az elkötelezett kormányoldal átadja a hatalmat, a gyengén elkötelezett, ellensúlyok nélküli hatalom nem mindig', () => {
+  const w = hun(), c = w.countries.TUR, P = c.pol!; assert.equal(P.regime, 3);
+  // ugyanaz az állapot negyvenszer, kétféle kormányoldallal: a kimenetel esélye az állapotból jön
+  const trial = (commit: number): number => { let n = 0; const v0 = c.parties.map((p) => p.ideo && [...p.ideo.v]);
+    for (const p of c.parties) if (p.inGov && p.ideo) { p.ideo.v[D.dem] = commit; p.ideo.v[D.law] = commit; }
+    for (let k = 0; k < 40; k++) { const keep = structuredClone(P), st = c.stability, shocks = structuredClone(c.shocks);
+      if (annul(w, c)) { n++; const ev = P.log[P.log.length - 1]; assert.equal(ev.k, 'annul'); assert.ok(ev.why.length >= 3 && ev.fx.length >= 2);
+        assert.ok(!c.parties.some((p) => (ev.t + ev.why.join() + ev.fx.join()).includes(p.short)), 'az esemény országszintű, pártot nem nevez meg'); assert.ok(P.i[I.elect] < keep.i[I.elect] - 0.2 && P.mob > keep.mob); }
+      Object.assign(P, keep); for (const key of Object.keys(P) as (keyof typeof P)[]) if (!(key in keep)) delete P[key]; c.stability = st; c.shocks = shocks; }
+    c.parties.forEach((p, i) => { if (p.ideo && v0[i]) p.ideo.v = v0[i] as number[]; }); return n; };
+  assert.equal(trial(0.8), 0, 'elkötelezett kormányoldal átadja a hatalmat'); const weak = trial(0.1); assert.ok(weak >= 8 && weak <= 32, `gyengén elkötelezett hatalom: néha igen, néha nem (${weak}/40)`);
+  // demokráciában és zárt diktatúrában a szabály nem lép működésbe (ott a hatalom nem ezen a választáson dől el)
+  assert.equal(annul(w, w.countries.FRA), false); assert.equal(annul(w, w.countries.RUS), false);
+  assert.equal(wear(w.countries.SWE), 1); assert.ok(wear(w.countries.RUS) < 0.7, 'ahol a nyilvánosság nem szabad, a kormányzás lassabban kopik');
+});
+
+test('megsemmisített választás a választási kódon át: a távozó kormányoldal elkötelezettsége dönt, nem a győztesé', () => {
+  // Törökország (versengő autoriter): az ellenzék nagy fölénnyel nyer, a győztes elkötelezett. Tíz mag, kétféle távozó kormányoldal.
+  const trial = (commit: number, seed: string): 'annul' | 'change' | 'stay' => { const w = hun(seed), c = w.countries.TUR, P = c.pol!; assert.equal(P.regime, 3);
+    const gov = c.parties.filter((p) => p.inGov), opp = c.parties.filter((p) => !p.inGov && p.ideo).sort((a, b) => b.support - a.support), ids = gov.map((p) => p.id).join();
+    for (const p of gov) { if (p.ideo) { p.ideo.v[D.dem] = commit; p.ideo.v[D.law] = commit; } p.support *= 0.25; }
+    for (const p of opp) { p.ideo!.v[D.dem] = 0.9; p.ideo!.v[D.law] = 0.9; } opp[0].support += 0.45; c.stability = 0.7; c.nextElection = w.day + 2; const d0 = w.day, e0 = P.i[I.elect];
+    for (let i = 0; i < 45; i++) tick(w); // a külföldi politika havonta lép
+    const ev = P.log.filter((e) => e.d >= d0).map((e) => e.k), now = c.parties.filter((p) => p.inGov).map((p) => p.id).join();
+    if (ev.includes('annul')) { assert.ok(now.split(',').every((id) => ids.split(',').includes(id)) && now.includes(gov[0].id), `megsemmisítés után a régi kormányoldal marad (${ids} → ${now})`); assert.ok(P.i[I.elect] < e0 - 0.2); return 'annul'; }
+    return now === ids ? 'stay' : 'change'; };
+  const S = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10'], weak = S.map((s) => trial(0.05, s)), firm = S.map((s) => trial(0.8, s));
+  assert.ok(firm.every((x) => x === 'change'), `elkötelezett távozó kormányoldal átadja a hatalmat (${firm.join(' ')})`);
+  const n = weak.filter((x) => x === 'annul').length; assert.ok(n >= 1 && n <= 9 && weak.every((x) => x !== 'stay'), `gyengén elkötelezett távozó hatalom: néha megsemmisíti, néha átadja (${weak.join(' ')})`);
+});
+
 test('új pártelnök (kitalált szereplő) idővel a saját irányába húzza a pártot; az esemény naplózott', () => {
   const w = run(hun('elnök'), 60), n = w.nation;
   const a = Object.values(n.actors).find((x) => !x.q && x.active && x.party && x.party !== 'TISZA' && n.parties.some((p) => p.id === x.party && p.active && p.ideo && p.leader !== x.id))!; assert.ok(a, 'kell kitalált politikus egy ellenzéki pártban');
@@ -147,11 +211,38 @@ test('determinisztikus, és a korábbi mentés (profilok nélkül) betöltéskor
 });
 
 test('tizenkét év játékos nélkül: érvényes állapot, nincs tömeges átrendeződés, a változásoknak oka és következménye van', () => {
-  const r = polityRun('HUN', 12, 'tizenkét', 'hu-2026-12'), w = r.w;
+  const r = run12(), w = r.w;
   for (const c of sov(w)) { const P = c.pol!; assert.ok(validPolity(P), c.id); for (const v of P.i) assert.ok(v >= 0 && v <= 1); for (const e of P.log) { assert.ok(e.t.length > 5); if (e.k === 'up' || e.k === 'down') { assert.ok(e.why.length > 0, `${c.id}: ok nélküli rendszerváltás`); assert.ok(e.fx.length > 0, `${c.id}: következmény nélküli rendszerváltás`); assert.ok(e.from !== undefined && e.to !== undefined); } }
     for (const p of c.parties) if (p.ideo) { assert.ok(validIdeo(p.ideo), `${c.id}/${p.name}`); for (const v of p.ideo.v) assert.ok(v >= 0 && v <= 1); } }
   assert.ok(r.stable >= 150, `változatlan rezsimű ország: ${r.stable}`); assert.ok(Math.abs(r.dem[2] - r.dem[0]) < 0.06, `átlagos demokráciaindex: ${r.dem.map((x) => x.toFixed(3)).join(' → ')}`);
   assert.ok(r.changes.length >= 3, 'tizenkét év alatt van rendszerváltás a világban'); assert.equal(r.focus.regime.length, 13);
   assert.ok(Math.abs(w.nation.democracy - scores(w.countries.HUN.pol!.i).dem) < 1e-9, 'a játszott ország demokráciamutatója az intézményi mutatókból számolódik');
   for (const p of w.nation.parties) if (p.ideo) for (const e of p.ideo.log) { assert.ok(e.t.length > 3); if (e.k === 'drift' || e.k === 'defeat') assert.ok((e.why ?? []).length > 0, `${p.short}: ${e.t}`); }
+});
+
+test('a felület nézetrétege: a dokumentált múlt és a szimuláció külön idősor, a számlálások egyeznek az állapottal', () => {
+  const w = run12().w, all = sov(w), y0 = ymd(w.start).y;
+  // pártok: csak profillal rendelkező, nem gyűjtő tételek, támogatottság szerint; a játszott országé teljes értékű
+  const hp = partiesOf(w, 'HUN'), dp = partiesOf(w, 'DEU'); assert.ok(hp.length >= 2 && dp.length >= 4);
+  assert.ok(hp.every((p) => p.full && !lump(p.name)) && dp.every((p) => !p.full && !lump(p.name)));
+  for (const l of [hp, dp]) for (let i = 1; i < l.length; i++) assert.ok(l[i - 1].support >= l[i].support);
+  // útvonal: időrendben, a vége a mostani érték (a pillanatképek egész százalékra kerekítettek)
+  for (const p of [...hp, ...dp]) for (const k of [D.econ, D.rad, D.dem]) { const t = dimTrail(p.ideo, k, w.day); assert.ok(t.length >= 1); for (let i = 1; i < t.length; i++) assert.ok(t[i][0] >= t[i - 1][0]); assert.ok(Math.abs(t[t.length - 1][1] - p.ideo.v[k]) < 0.011, `${p.short}: ${t[t.length - 1][1]} / ${p.ideo.v[k]}`); assert.ok(t[t.length - 1][0] <= w.day); }
+  // idősor: a dokumentált rész a kiinduló évig tart, a szimulált a kezdőnapon indul; a kettő nem keveredik
+  for (const key of ['dem', I.press, I.corr] as const) { const T = track(w, 'HUN', key), P = w.countries.HUN.pol!;
+    assert.ok(T.doc.length >= 30, 'dokumentált múlt'); assert.ok(T.doc.every(([y, v]) => y <= (T.y0 ?? y0) && y <= y0 && v >= 0 && v <= 1)); assert.equal(Math.floor(T.sim[0][0]), y0);
+    assert.ok(T.sim.every(([y, v], i) => y >= y0 && v >= 0 && v <= 1 && (i === 0 || y > T.sim[i - 1][0])), 'a szimulált szakasz a kezdőnaptól, időrendben'); assert.ok(T.sim.length >= 12);
+    const now = key === 'dem' ? scores(P.i).dem : P.i[key], first = key === 'dem' ? scores(P.i0).dem : P.i0[key]; assert.ok(Math.abs(T.sim[0][1] - first) < 1e-9); assert.ok(Math.abs(T.sim[T.sim.length - 1][1] - now) < 0.011); }
+  const est = all.find((c) => c.pol!.src === 'est'); if (est) { const T = track(w, est.id, 'dem'); assert.equal(T.doc.length, 0, 'becsült kiindulású országnak nincs dokumentált idősora'); assert.ok(T.sim.length >= 1); }
+  // évenkénti megoszlás: minden évben minden szuverén ország pontosan egy rezsimtípusban van; az utolsó év a mostani állapot
+  const Y = regimeYears(w); assert.equal(Y.years.length, 13); assert.equal(Y.years[0], y0); assert.equal(Y.n.length, REGIMES.length);
+  Y.years.forEach((_, i) => assert.equal(Y.n.reduce((s, r) => s + r[i], 0), all.length)); REGIMES.forEach((_, r) => assert.equal(Y.n[r][12], all.filter((c) => c.pol!.regime === r).length));
+  // váltások: a legfrissebb elöl, országonként összefüggő lánc a kiinduló besorolástól a mostaniig
+  const ch = worldChanges(w); assert.equal(ch.length, all.reduce((s, c) => s + c.pol!.hist.length, 0)); assert.ok(ch.length >= 3);
+  for (let i = 1; i < ch.length; i++) assert.ok(ch[i - 1].d >= ch[i].d); for (const x of ch) { assert.notEqual(x.from, x.to); assert.ok(x.name.length > 1 && x.d > w.start && x.d <= w.day); if (x.ev) assert.ok(x.ev.why.length > 0 && x.ev.fx.length > 0, `${x.c}: ok és következmény`); }
+  assert.ok(ch.filter((x) => x.ev).length >= ch.length * 0.8, 'a váltások túlnyomó többségéhez megvan a naplóbejegyzés');
+  for (const c of all) { const l = changesOf(w, c.id), P = c.pol!; let r = P.r0; for (const x of l) { assert.equal(x.from, r, c.id); r = x.to; } assert.equal(r, P.regime, c.id); }
+  // országlista: minden szuverén ország egyszer, index szerint csökkenő sorban
+  const rows = countryRows(w); assert.equal(rows.length, all.length); assert.equal(new Set(rows.map((x) => x.c)).size, all.length);
+  for (let i = 1; i < rows.length; i++) assert.ok(rows[i - 1].dem >= rows[i].dem); for (const x of rows) { assert.equal(x.regime, w.countries[x.c].pol!.regime); assert.equal(x.est, w.countries[x.c].pol!.src !== 'vdem'); }
 });

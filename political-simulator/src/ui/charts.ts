@@ -6,6 +6,8 @@ import { dot } from './kit.ts';
 import { t } from '../i18n/ui.ts';
 
 export const CAT = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
+/** A hat rezsimtípus kétpólusú skálája (kék: demokrácia, semleges szürke: hibrid, meleg: autokrácia); a sötét és a világos felülethez külön lépcsők. A szomszédos lépcsők színtévesztők számára is elválnak; a név mindig ott áll a szín mellett. */
+export const REG = { dark: ['#3a84e6', '#82c0ff', '#868b94', '#f0b24c', '#e2623b', '#a02d1e'], light: ['#2a6fd1', '#63b0ff', '#7a7f88', '#e8a33d', '#d9552e', '#96281b'] };
 const tip = (): HTMLElement => { let e = document.getElementById('tip'); if (!e) { e = document.createElement('div'); e.id = 'tip'; document.body.append(e); } return e; };
 export function showTip(x: number, y: number, html: string): void { const e = tip(); e.innerHTML = html; e.style.display = 'block'; const r = e.getBoundingClientRect(), W = innerWidth, H = innerHeight; e.style.transform = `translate(${Math.round(Math.max(6, Math.min(W - r.width - 6, x + 14)))}px,${Math.round(y - r.height - 12 < 6 ? Math.min(H - r.height - 6, y + 18) : y - r.height - 12)}px)`; }
 export const hideTip = (): void => { tip().style.display = 'none'; };

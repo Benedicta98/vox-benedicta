@@ -125,7 +125,7 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
   const gov = new Set(n.government?.parties ?? []), govShare = n.government ? n.government.parties.length : 0;
   // a kormányzás kopása a vezető kormánypárt megszakítás nélküli hatalmi idejével nő: az első ciklus végén még mérsékelt, a harmadikban már súlyos
   const yearsInPower = n.government ? (w.day - (n.effect.leadSince ?? n.government.since)) / 365 : 0;
-  const ruling = 0.004 + 0.012 * clamp(yearsInPower, 0, 14);
+  const ruling = 0.004 + 0.012 * clamp(yearsInPower, 0, 14); const fresh = clamp(1 - yearsInPower / 16, 0.3, 1);
   const live = n.parties.filter((p) => p.active);
   // pártkötődés ereje: kevés nagy párt mellett a választók ritkábban váltanak tábort (1 = laza, sokpárti rendszer)
   const loose = n.effect.loose ?? 1, wide = loose < 1 ? 0.52 : 0.44, near = Math.sqrt(loose);
@@ -158,7 +158,13 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
       if (p.id === 'EGYEB' || p.id === 'NEMZ') { const a = g.aff[p.id] ?? 0; g.aff[p.id] = clamp(a * dexp(-0.62 * dt) + rng.n(0, 0.012) * Math.sqrt(weeks), -4, 4); continue; }
       let push: number;
       const share = n.support[p.id] ?? 0, broad = 0.55 * Math.max(0, share - wide); // a nagyon széles tábort nehéz egyben tartani
-      if (gov.has(p.id)) push = 0.95 * dis - ruling - broad - (govShare > 1 && p.id !== n.government!.parties[0] ? 0.10 : 0);
+      if (gov.has(p.id)) {
+        // a kormánypárt is részesül a saját ügyéből, mint az ellenzéki: a csoportnak fontos, hitelesen képviselt ügy szavazatot hoz, ha a teljesítmény a megszokottnál jobb,
+        // és visz, ha romlik. E nélkül az ellenzéki lét önmagában előnyt jelentene, és a kormányok menetrendszerűen megbuknának. Az előny a hivatali idővel halványul
+        // (`fresh`): az első ciklusban majdnem teljes, a harmadikra a harmadára csökken; a hosszú kormányzás kopását ez és a `ruling` tag együtt adja.
+        const iss = p.focusIssue, own = (g.salience[iss] / tot) * 13 * (0.35 + p.credibility) * clamp(1 + 3 * (n.perf[iss] - g.ref[iss]), 0.4, 2);
+        push = 0.95 * dis + fresh * (0.24 * (own - 0.75) + 0.30 * (p.credibility - 0.5)) - ruling - broad - (govShare > 1 && p.id !== n.government!.parties[0] ? 0.10 : 0);
+      }
       else {
         // az ellenzék akkor nyer, ha hitelesen képviseli a csoport rosszul teljesítő ügyét
         const iss = p.focusIssue, own = (g.salience[iss] / tot) * 13 * (0.35 + p.credibility) * clamp(1 + 3 * (g.ref[iss] - n.perf[iss]), 0.4, 2);

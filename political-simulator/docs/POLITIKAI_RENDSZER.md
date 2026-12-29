@@ -1,0 +1,221 @@
+# Pártprofilok, ideológiai változás és államrendszerek
+
+A játék minden pártjának többdimenziós, időben változó politikai profilja van, minden szuverén országnak tíz intézményi mutatója, és ezekből számolt rezsimbesorolása. A változások a szimuláció állapotából következnek, játékos nélkül is, minden országban. A képernyő neve „Ideológia és rendszer” (az „Ország és külvilág” csoportban).
+
+Kód: `src/polity/` (`dims.ts` fogalmak és besorolás, `seed.ts` kiinduló értékek, `regime.ts` intézményi dinamika és a többi ország pártjai, `ideology.ts` a játszott ország pártjai és politikusai, `view.ts` a felület adatai), `src/ui/s-ideo.ts` (képernyő).
+
+## Mi adat és mi modell
+
+| Elem | Eredet |
+|---|---|
+| Az országok tíz intézményi mutatója a kezdőnapon, és az 1990-től a kiinduló évig tartó idősor | **dokumentált:** V-Dem Country-Year v16 (2025-ig), 175 országra. 22 országra nincs adat: ott jelölt modellbecslés áll |
+| A pártok kiinduló helye a gazdasági, az értékrendi és a nemzeti tengelyen, a demokratikus és a jogállami elkötelezettségük, a populizmusuk | **dokumentált**, ahol a V-Party v2 szakértői felmérése tartalmazza a pártot (a legutóbbi felmért választás, legfeljebb 2019): a mai magyar játékban a Fidesz–KDNP és a DK, a többi országban 352 párt |
+| A radikalizmus, a szabadság–rend tengely, a kompromisszumkészség | **származtatott:** a felmérés tételeiből számolt érték |
+| A pragmatizmus és a kormányzati ambíció; minden érték ott, ahol a felmérés nem tartalmazza a pártot | **becslés:** pártcsalád szerint (a Tisza, a Mi Hazánk és az MKKP a mai magyar játékban; 106 külföldi párt), ennek híján középérték körüli érték az ország intézményi szintjéhez igazítva (199 külföldi párt) |
+| A rezsimtípus hat fokozata | **modellbesorolás** a tíz mutatóból; a V-Dem saját négyfokú besorolása mellette olvasható |
+| Minden változás a kezdőnap után | **szimuláció** |
+
+A felület minden értéknél jelzi az eredetét („felmérés”, „származtatott”, „becslés”), a forrást névvel és évvel, a becsléseket a térképen szaggatott szegéllyel. A V-Party 2019-ig tart: a felmért érték nem a párt mai állapota, hanem a legutóbbi felmért választásé; ezt a forrásmegjelölés éve mutatja.
+
+**Források.** Coppedge, Michael et al. (2026): *V-Dem Country-Year Dataset v16.* Varieties of Democracy (V-Dem) Project. Lindberg, Staffan I. et al. (2022): *Varieties of Party Identity and Organization (V-Party) Dataset V2.* Varieties of Democracy (V-Dem) Project. Mindkettő a `vdeminstitute/vdemdata` csomagból, CC BY-SA 4.0 licenccel. A játék adatfájljai (`data/world/vdem.json`, `data/world/vparty.json`) ezekből a `tools/data/vdem.py` programmal készülnek, és ugyanezen licenc alatt állnak.
+
+**Valós személyek.** A program valós személyhez nem rendel sem jellemvonást, sem egyéni ideológiai álláspontot: a valós politikus a játékban a pártja hivatalos irányvonalát képviseli, pártelnökként nem húzza el a pártot, és áramlat sem szerveződik köré. Személyiségprofilja és saját álláspontja csak kitalált szereplőnek van. A „politikai befolyás” a játékbeli tisztségből és ismertségből számolt érték, nem a személy értékelése.
+
+## A pártok profilja
+
+Tizenegy dimenzió, mind 0 és 100 közötti modellskála:
+
+| Dimenzió | 0 | 100 |
+|---|---|---|
+| Gazdaság | baloldali | jobboldali |
+| Társadalmi értékrend | progresszív | konzervatív |
+| Szabadság és rend | libertárius | autoriter |
+| Nemzet és világ | internacionalista | nacionalista |
+| Demokratikus elkötelezettség | gyenge | erős |
+| Jogállami (intézményi) elkötelezettség | gyenge | erős |
+| Radikalizmus | mérsékelt | radikális |
+| Populizmus | alacsony | magas |
+| Kompromisszumkészség | alacsony | magas |
+| Pragmatizmus | elvhű | gyakorlatias |
+| Kormányzati ambíció | alacsony | magas |
+
+A profilból a program semleges modellcímkét képez (például „mérsékelt jobbközép”); ez nem a párt önmeghatározása, és a felület így is jelöli.
+
+### A profil hatása a döntésekre
+
+- **Koalíció** (`src/politics/formation.ts`): a közelség és az alkukészség növeli, a távolság csökkenti a hajlandóságot; a demokratikusan elkötelezett párt elutasítja a rendszerellenes partnert, amíg van más többség.
+- **Kormányprogram és törvényjavaslatok** (`src/gov/agenda.ts`): a párt az irányához illő szakpolitikai lépéseket választja (baloldali vagy jobboldali, szabadelvű vagy rendpárti, nyitott vagy szuverenista); az intézményeket érintő lépéseknél a jogállami és a demokratikus elkötelezettség dönt.
+- **Szavazás** (`src/gov/parliament.ts`): az alkukész ellenzéki párt könnyebben támogat kormányjavaslatot, a radikális nehezebben.
+- **Intézmények** (`regime.ts`): a kormányoldal elkötelezettsége a mandátumaival súlyozva dönti el, hogy a kormány gyengíti vagy helyreállítja-e az intézményeket.
+- **Választók** (`ideology.ts`, `src/society/model.ts`): a párt elmozdulása a kezdőnaphoz képest közelíti vagy távolítja a választói csoportokat; a radikalizálódás elégedett csoportban taszít, mélyen elégedetlenben vonz; a populizmus válságban erősít.
+
+## Ideológiai változás
+
+A játszott ország pártjainak profilja havonta mozog. A mozgás okai (`ideology.ts`, `regime.ts`):
+
+1. **Vezetőváltás.** Az új pártelnök, ha kitalált szereplő, idővel a saját álláspontja felé húzza a pártot; a húzás ereje a befolyásától és a párt egységétől függ.
+2. **Áramlatok.** Megosztott pártban a vonal az áramlatok súlyozott közepe felé csúszik. Akinek az irányába mozdul a párt, az hűségesebb lesz; akitől távolodik, az elfordul.
+3. **Új áramlat.** Válságban lévő vagy vesztes pártban áramlat szerveződhet egy befolyásos, a párt vonalától eltérő álláspontú kitalált politikus körül.
+4. **Kormányzás.** A kormányzás gyakorlatiasabbá és visszafogottabb hangúvá tesz. Gyenge ellensúlyok mellett a kormánypárt elkötelezettsége a fennálló rendszer szintje felé kopik (a jogállamilag elkötelezett párté lassabban); a kényelmes többségű, erősen populista kormánypárt egyre kevésbé fogadja el a korlátokat, válságban gyorsabban. Megosztott hatalom vagy szűk többség mellett a populizmus kopik.
+5. **Ellenzéki lét, válság és nyugalom.** Az ellenzéki pártok stílusa (radikalizmus, populizmus) a válság *változását* követi egy lassan igazodó megszokott szinthez képest: romló helyzetben élesedik, javulóban szelídül; a gyakorlatias párt kevésbé mozdul. Működő demokráciában az ellenzéki párt elkötelezettsége visszaépül a saját korábbi szintjére; egyenlőtlen versenyben a tartósan ellenzékben lévő, nem szélsőséges párt a tisztességes verseny híve lesz; a szélsőségbe sodródó párt elkötelezettsége kopik. Nyolc évnél hosszabb ellenzéki lét után a kormányra törő, gyakorlatias párt a közép felé mozdul, az elvhű párt radikalizálódhat. Nemzetközi feszültség a nemzeti irányú pártokat tovább tolja.
+6. **Választási eredmény.** Minden párt a saját eredményére válaszol. Vereség után a kormányra törő, gyakorlatias, egységes párt a közép felé mozdul; az elvhű, radikális vagy megosztott párt a saját tábora felé. Egyik irány sem kötelező, és a válasz csak egyértelmű eredménynél indul el.
+7. **A választói közép követése.** A kormányra törő, gyakorlatias ellenzéki párt lassan igazodik.
+8. **Szakadás, egyesülés, alapítás.** A kiváló párt a szülőpárt elkötelezettségét örökli, az irányát a kiváló áramlat, illetve az alapító adja. Szülőpárt nélküli új szerveződés elkötelezettsége az ország intézményi szintjéből és az alapító jelleméből jön; a radikális vagy erősen populista alapítás gyengébbről indul.
+
+A többi ország pártjait a szimuláció egyszerűsítve követi: ott nincsenek áramlatok és politikusok, a profil a választási eredményre, a válságra, a kormányzati szerepre és a verseny tisztaságára válaszol.
+
+Minden érdemi elmozdulás naplóba kerül az okával együtt (a párt lapján: „Változások és okaik”), a profil évenkénti állapota pedig megőrződik (a többi országban kétévente).
+
+## Politikusok
+
+A kitalált szereplők nyolc jellemzője: ambíció, lojalitás, karizma, szakmai kompetencia, integritás, tárgyalókészség, vezetői képesség, politikai befolyás. Saját álláspontjuk van a négy fő tengelyen, amely eltérhet a pártjukétól, és lassan követi a párt mozgását (a hűségeseké gyorsabban). A párton belüli pályájuk a játék korábbi mechanikáira épül: platformot vezethetnek, kihívhatják a pártelnököt, kiléphetnek, pártot alapíthatnak; ezekre mostantól az álláspontjuk és az áramlatuk is hat.
+
+## Az országok intézményi mutatói
+
+| Mutató | V-Dem-változó |
+|---|---|
+| Sajtószabadság | `v2x_freexp_altinf` |
+| Bírói függetlenség | `v2x_jucon` |
+| Választások tisztasága | `v2xel_frefair` |
+| A parlament tényleges hatalma | `v2xlg_legcon` |
+| Alkotmányos fékek és ellensúlyok | `v2x_liberal` |
+| Civil társadalom | `v2xcs_ccsi` |
+| Ellenzéki jogok | `v2x_frassoc_thick` |
+| Polgári szabadságjogok | `v2x_civlib` |
+| Korrupció (a magasabb rosszabb) | `v2x_corr` |
+| Állami intézmények autonómiája | a `v2clrspct` és a `v2elembaut` változóból számolt érték |
+
+### Rezsimtípus
+
+A besorolás a tíz mutató együtteséből következik, nem a kormánypárt ideológiájából. Két összetett érték számít: a **verseny** (a választások tisztasága, az ellenzéki jogok és a sajtószabadság átlaga, a leggyengébb elemmel súlyozva) és a **korlátok** (bíróságok, parlament, fékek, intézményi autonómia, szabadságjogok átlaga).
+
+| Rezsimtípus | Feltétel (0–100 skálán) |
+|---|---|
+| Liberális demokrácia | verseny ≥ 70, korlátok ≥ 74, fékek ≥ 80, és a választás, a sajtó, a bíróságok, az ellenzéki jogok, a szabadságjogok egyike sem 60 alatti |
+| Választási demokrácia | verseny ≥ 56, választások ≥ 50, ellenzéki jogok ≥ 50 |
+| Hibrid rendszer | verseny ≥ 40, választások ≥ 30 |
+| Versengő autoriter rendszer | verseny ≥ 17, ellenzéki jogok ≥ 18, választások ≥ 10 |
+| Totalitárius rendszer | verseny, civil társadalom, szabadságjogok és sajtó egyaránt a legalsó sávban |
+| Autoriter diktatúra | minden más |
+
+A küszöbök a V-Dem saját demokrácia–autokrácia határához illesztettek; a hat fokozat a program felosztása. A besorolás tehetetlen: a váltáshoz a határt kis ráhagyással és fél éven át át kell lépni (kétfokozatnyi ugrásnál azonnal vált). Ahol a végrehajtó hatalom nem választáson dől el (uralkodói kormányzás), a besorolás legfeljebb versengő autoriter lehet, amíg megnyitás vagy alkotmányreform nem történik.
+
+A **demokrácia-index** a felületen ezek összesítése: a verseny 50, a korlátok 32, a civil társadalom 10, a korrupció hiánya 8 százalékos súllyal.
+
+### Államforma, kormányforma, rezsimtípus: három külön változó
+
+- **Államforma:** köztársaság, monarchia, teokratikus állam.
+- **Kormányforma:** parlamentáris, elnöki, félelnöki, alkotmányos monarchia, abszolút uralkodói, egypártrendszer, teokratikus, átmeneti.
+- **Rezsimtípus:** a fenti hat fokozat.
+
+Egy monarchia lehet liberális demokrácia, egy köztársaság autoriter diktatúra. Az államforma is változhat:
+
+- Ha a megnyitást **tömegmozgalom kényszeríti ki** ott, ahol addig az uralkodó vagy a vallási vezetés kormányzott, a régi államforma megszűnik, köztársaság jön létre.
+- **Felülről indított megnyitásnál** az uralkodó marad, a kormányzás alkotmányos keretek közé kerül (alkotmányos monarchia).
+- **Alkotmányreform:** ahol a végrehajtó hatalom nem választott, de a verseny a mutatók szerint már szabad, és a választott kormányoldal elkötelezett, a reformot nem az idő hozza el, hanem a nyomás: tiltakozó mozgósítás, tartós elégedetlenség, utódlás utáni enyhülés. Tartós nyomás mellett (erős tiltakozásnál nagyjából három év alatt) a kormány a parlamentnek kezd felelni; nyomás nélkül a kérdés lekerül a napirendről. Az államforma marad, a besorolás plafonja megszűnik. Ebben a szabályban nincs véletlen.
+
+## Intézményi dinamika
+
+A tíz mutató havonta mozog (`regime.ts`). A mozgatórugók:
+
+1. **A kormányoldal és az intézmények.** Ha a kormányoldal kevesebb korlátot akar, mint amennyi van, gyengíti az intézményeket; ha többet, helyreállítja őket. A gyengítés ereje a mandátumaránnyal és a hivatali idővel nő; a bíróságok, a fékek és a választási szabályok átalakításához nagy többség kell. A rombolás gyorsabb, mint a helyreállítás.
+2. **Ellenállás.** A működő bíróságok, a parlament, a fékek, a sajtó, a civil társadalom, az uniós tagság és a tiltakozó mozgósítás lassítja a leépítést, de nem zárja ki. Kisebbségi kormány sokkal lassabban tud rombolni, mint a többségi.
+3. **Civil társadalom:** a jogok szűkítése visszaszorítja, a szabadság lassan erősíti.
+4. **Korrupció:** az ellenőrző intézmények (bíróságok, sajtó, intézményi autonómia) gyengülésével és a hosszú, megszakítás nélküli kormányzással nő, az erősödésükkel csökken; a játszott országban a korrupcióellenes szakpolitika is csökkenti.
+5. **A játszott ország törvényei:** a bíróságokról és a közmédiáról szóló módosítás közvetlenül is hat.
+6. **Mozgósítás:** a gyors leépülés és a válság tiltakozást vált ki, ha van, aki szervezze.
+7. **Egyenlőtlen feltételek:** ahol a választás nem tiszta és a sajtó nem szabad, a hivatalban lévők előnyben vannak, a kormány hibái lassabban érnek el a választókhoz, és az elégedetlenséget kevésbé írják a kormány számlájára; szabad nyilvánosságban ezek a tagok nullák.
+
+**Fordulópontok.** Az esélyüket az állapot adja, nem naptár: katonai hatalomátvétel (tartósan összeomlott stabilitás mellett) és a polgári kormányzás visszaállítása; megnyitás legitimációs válságban; tömegtüntetések kikényszerítette megnyitás; megtorlás, ha a vezetés helyzete szilárd; utódlás hosszú uralom után (enyhülés, folytonosság vagy szigorítás); rendkívüli jogrend és elhalasztott választás gyengén elkötelezett, vereség előtt álló kormánynál, ha az intézmények nem állják útját; vitatott választás; ellenzéki áttörés egyenlőtlen feltételek mellett; megsemmisített választás (egyenlőtlen feltételek mellett elvesztett választás után a gyengén elkötelezett, ellensúlyok nélküli hatalom nem mindig adja át a kormányzást; az esély a kormányoldal elkötelezettségétől, az intézményi ellensúlyoktól, a mozgósítástól és a berendezkedés idejétől függ); alapító választás a megnyitás után; alkotmányreform.
+
+**Következmények.** A rezsimváltás hat a befektetői bizalomra és a kockázati felárra, a stabilitásra, a demokráciákkal fenntartott viszonyra; ha egy uniós tagállam a demokráciák közül kikerül, az uniós intézmények jogállamisági vitát kezdenek. Minden váltás naplóbejegyzést kap az okaival (melyik mozgatórugó, mely mutatókat, mennyivel mozdította) és a következményeivel.
+
+Előre megírt végkifejlet nincs: a szabályok minden országra ugyanazok, a kimenetel a kiinduló adatokból és a játszma menetéből jön.
+
+## A felületen
+
+![Ideológiai térkép: a pártok helye két választható dimenzió mentén, a kijelölt párt profiljával](kepek/ideologiai-terkep.jpg)
+
+![Intézmények: a demokrácia-index dokumentált múltja és a szimuláció, alatta a mozgatórugók](kepek/intezmenyek.jpg)
+
+![Világ: a földgömb rezsimtípus szerint színezve és a rendszerváltások idővonala az okokkal](kepek/rendszervaltasok.jpg)
+
+A képek egy 14 éves, játékos nélküli szimuláció állapotát mutatják; minden rajtuk látható változás a szimuláció eredménye.
+
+- **Pártok.** Ideológiai térkép két választható dimenzióval (mind a tizenegy közül): a kör területe a támogatottság, a vonal a párt útja a kezdőnap óta, a szaggatott szegély becsült kiinduló profilt, a külső gyűrű kormánypártot jelöl; a kereszt a választók súlypontja. Rámutatásra részletek, kattintásra a párt lapja: a tizenegy dimenzió a kezdőnapi értékkel és az eredettel, időbeli változás diagramon és táblázatban, a párton belüli áramlatok (súly, lojalitás, vezető, irány), a változások naplója az okokkal. Bármely ország pártjai megnézhetők. Táblázatos nézet is van.
+- **Intézmények.** A rezsimtípus, a demokrácia-index, az államforma és a kormányforma külön; a tíz mutató a kezdőnapi értékkel; idősor, amelyen a dokumentált múlt folytonos, a szimuláció szaggatott vonal, a rezsimváltások jelölve; „Mi mozgatja?” (a kormányoldal elkötelezettsége, mandátumaránya, hivatali ideje, mozgósítás); a fordulatok naplója okokkal és következményekkel.
+- **Világ.** Az országok megoszlása rezsimtípus szerint a kezdőnapon és most; időbeli alakulás; a rendszerváltások szűrhető idővonala; országlista. A földgömb rezsimtípus és demokrácia-index szerint színezhető; egy országra kattintva az intézményi lapja nyílik meg.
+- **Politikusok.** A szereplő lapján „Politikai profil”: kitalált szereplőnél a nyolc jellemző és a saját álláspont a párt vonalához képest; valós személynél csak a pártja irányvonala és a játékbeli befolyás, a magyarázattal együtt.
+- A párt lapjáról, az ország lapjáról és a szereplő lapjáról hivatkozás vezet ide.
+
+A térkép széles képernyőn a színpadon, telefonon a panelen jelenik meg. A rezsimtípusok színskálája (kék–szürke–vörös, semleges középpel) a világos és a sötét megjelenésben külön van megválasztva; a szomszédos fokozatok színtévesztők számára is megkülönböztethetők (ellenőrizve), és a fokozat neve mindig ki van írva, minden adat táblázatban is olvasható.
+
+## Mérési eredmények
+
+Minden szám szimuláció eredménye, nem előrejelzés. A mérés megismételhető (lásd lent); a számok a 2026. december 29-i motorra vonatkoznak.
+
+### Nyolc független, 50 éves, játékos nélküli futás
+
+Négy játszott ország (Magyarország, Németország, Brazília, Lengyelország), kettő-kettő véletlenmaggal; mindegyik futás a teljes világot szimulálja 2026 végétől 2076 végéig.
+
+**A világ rendszerei.** A 197 szuverén országból futásonként 139–148 rezsimtípusa egyszer sem változott. A besorolás futásonként 44–62 alkalommal javult és 28–35 alkalommal romlott. A szuverén országok átlagos demokráciaindexe 0,567-ről 0,572–0,586-ra változott.
+
+| Rezsimtípus | Kezdőnap | 50 év múlva (a nyolc futás szélső értékei) |
+|---|---|---|
+| liberális demokrácia | 54 | 50–55 |
+| választási demokrácia | 49 | 55–64 |
+| hibrid rendszer | 23 | 27–32 |
+| versengő autoriter rendszer | 23 | 7–10 |
+| autoriter diktatúra | 45 | 41–50 |
+| totalitárius rendszer | 3 | 0–4 |
+
+A versengő autoriter rendszerek száma csökken: ez a típus a modellben a legkevésbé tartós, mert egy elvesztett választás után vagy megnyílik, vagy bezárul.
+
+**Átmenetek típus szerint (a nyolc futás együtt).** Liberálisból választási demokrácia 93, vissza 76. Választási demokráciából hibrid rendszer 15, versengő autoriter 9. Hibridből választási demokrácia 86, versengő autoriter 67. Versengő autoriterből hibrid 182, választási demokrácia 15, autoriter diktatúra 53. Autoriter diktatúrából versengő autoriter 53, hibrid 1, totalitárius 7. Totalitáriusból autoriter 18, versengő autoriter 1. Mind a két irány minden szinten előfordul.
+
+**Fordulópontok futásonként.** Vitatott választás 151–180, ellenzéki áttörés egyenlőtlen feltételek mellett 40–54, megsemmisített választás 0–4, katonai hatalomátvétel 8–20, a polgári kormányzás visszaállítása 8–20, utódlás 19–28, enyhülés 7–20, megtorlás 5–13, megnyitás 2–7, alapító választás 11–20, rendkívüli jogrend 0–6, alkotmányreform 1–2, a tüntetések kikényszerítette megnyitás 0–1. Ok nélküli rendszerváltás: 0. Államforma-váltás: 0 (a szabály létezik és tesztelt, de ezekben a futásokban a feltételei nem álltak elő).
+
+**Mennyire más az egyik futás, mint a másik?** 94 ország rezsimtípusa változott legalább egy futásban: 20-é csak egyben, 24-é mind a nyolcban. A mind a nyolcban változó 24 ország közül egy sem járta be mind a nyolc futásban ugyanazt az utat; 17-nél legalább hét különböző út volt. Törökország például négy futásban megnyílt és választási demokrácia lett, négyben előbb bezárult (ebből háromban később újra megnyílt, egyben a végére választási demokrácia lett). Kuba hat futásban nem változott, kettőben többlépcsős átalakuláson ment át; Venezuela háromban nem változott, ötben igen, ebből kettőben választási demokrácia lett; Kína egy futásban totalitárius irányba fordult. Oroszország, Belarusz, Irán és Szaúd-Arábia besorolása egyik futásban sem változott.
+
+**A pártok.** A külföldi pártok közül (nagyjából 600) a radikalizmus 128–149-nél nőtt és 209–227-nél csökkent érdemben (legalább 8 ponttal), a populizmus 70–107-nél nőtt és 158–171-nél csökkent, a demokratikus elkötelezettség 29–35-nél nőtt és 50–62-nél csökkent; a többi nem mozdult érdemben. Futásonként 88–117 új párt alakult. A játszott országban a pártok nagyjából fele mozdult el érdemben; politikus szervezte áramlat futásonként 11–24 alakult.
+
+**A játszott országok.** A 99 parlamenti választás közül 91-nek volt előzménye a játszmában: ezek közül 44-en (48%) nyert más párt, mint az előzőn. A leghosszabb győzelmi sorozat futásonként 3–6 választás. A kormány élén álló párt (a ciklus közbeni váltásokkal együtt) 62-szer változott. Magyarország mindkét futásban hibrid rendszerből választási, majd liberális demokrácia lett, az egyikben közben vissza is esett (index 0,57 → 0,83 és 0,87). Lengyelország mindkét futásban liberálisból választási demokrácia lett (index 0,86 → 0,53 és 0,68). Németország és Brazília végig liberális demokrácia maradt. Az állapot mérete a végén 4,9–5,6 MB.
+
+### Külföldi választások (két 40 éves futás)
+
+| A választás idején érvényes rezsimtípus | Választás | A vezető kormánypárt váltott | Leghosszabb sorozat |
+|---|---|---|---|
+| liberális demokrácia | 498 | 51–53% | 11 |
+| választási demokrácia | 440 | 50–51% | 11 |
+| hibrid rendszer | 216 | 37–40% | 7–8 |
+| versengő autoriter rendszer | 193 | 28–30% | 14–15 |
+
+### A mai Magyarország hosszabb sorozaton
+
+Tizenkét 25 éves játszmában a győztes öt választásból 1–4 alkalommal váltott (összesen 30/60), a leghosszabb győzelmi sor 2–5 választás; a pártrendszer négy játszmában alakult át (a kezdő pártok kisebbségbe kerültek, vagy új párt adott kormányfőt). Nyolc 50 éves játszmában a győztes 11 választásból 2–8 alkalommal váltott (összesen 40/88), a leghosszabb győzelmi sor 2–8 választás.
+
+### Amit a mérések alapján javítottam
+
+- **Menetrendszerű kormányváltás.** A hangolás előtti nyolc futásban a játszott országokban a győztes a választások 76%-án váltott (68/90), a kormány élén álló párt pedig 98 választásra 86-szor. Az ok: az ellenzéki pártok a saját ügyük képviseletéért folyamatos előnyt kaptak, a kormánypártok nem. Most a kormánypárt is részesül a saját ügyéből, ha a teljesítmény a megszokottnál jobb, és veszít, ha romlik; az előny a hivatali idővel halványul.
+- **Egyforma utak.** Több ország (Törökország, Szingapúr, India, Kuba, Jordánia) szinte minden futásban ugyanakkor, ugyanúgy változott. Három ok volt: a külföldi kormánypártok kopása alig függött a véletlentől, a tartósan magas infláció a padlón tartotta az elégedettséget, a jordániai típusú alkotmányreform pedig az eltelt időhöz volt kötve. Most a kormányok népszerűségének van lassan változó, véletlen összetevője; a kopás ott lassabb, ahol a sajtó nem szabad; a tartós inflációt a választók részben megszokják; a reformot a nyomás hozza el.
+- **Elvesztett választás következmény nélkül.** A versengő autoriter rendszerekben az ellenzék győzelme mindig hatalomváltással járt. Most a gyengén elkötelezett, ellensúlyok nélküli hatalom egy része megsemmisíti a választást. (Az első változat hibásan a győztes elkötelezettségét nézte a távozó kormányoldalé helyett, ezért sosem lépett működésbe; a hibát az derítette ki, hogy a nyolc futásban egyetlen ilyen esemény sem volt. A választási kódon átmenő teszt azóta ezt őrzi.)
+
+### Ismert korlátok
+
+- **Néhány ország első lépése a legtöbb futásban ugyanaz.** India nyolcból hét futásban hibrid rendszerből választási demokrácia lett (2038 és 2062 között, ötször 2038–2039-ben), Jordánia mind a nyolcban alkotmányreformot hajtott végre (2039 és 2047 között), Lengyelország nyolcból hétben 2029 és 2036 között került a liberálisból a választási demokráciák közé, az Egyesült Királyság mind a nyolcban (ötször 2036–2037-ben, háromszor 2067–2068-ban), Szingapúr nyolcból hétben 2037 és 2041 között lépett előre. Ezek a kiinduló állapotból következnek (a kormányoldal elkötelezettsége, a támogatottság iránya, tartós elégedetlenség), nem megírt forgatókönyvből, de a kimenetelük így is kevéssé változatos; az időzítés és a folytatás futásonként más.
+- **A külföldi kormánypártok támogatottsága tartós elégedetlenség mellett gyorsan olvad** (Indiában az egyik futásban hat év alatt 37%-ról 11%-ra); ez a külföldi országok egyszerűbb pártmodelljének sajátja.
+- **A mérséklődés gyakoribb, mint a radikalizálódás** (nagyjából másfélszer), és a demokratikus elkötelezettség többször csökken, mint nő. Mindkét irány minden futásban előfordul, de az arány nem kiegyenlített.
+- **A zárt diktatúrák nagyon stabilak.** Oroszország, Belarusz, Irán és Szaúd-Arábia nyolc futásból egyben sem változott; Kína egyben, Egyiptom kettőben (mindkettő totalitárius irányba), Kuba kettőben.
+- **Az államforma ritkán változik.** A köztársasággá alakulás csak uralkodói vagy vallási vezetés elleni sikeres felkelésből következik; a mért futásokban ilyen nem volt. Köztársaságból monarchia nem lehet.
+- **A becsült pártprofilok** (a külföldi pártok 46%-a) nem forrásadatok; a belőlük következő rendszerváltások ennyivel bizonytalanabbak. A középértékkel becsült kormánypártok például sosem semmisítenek meg választást, mert a modell nem feltételez róluk gyenge elkötelezettséget.
+- **Valós személyhez a program nem rendel jellemvonást**, ezért a vezetőváltás ideológiai hatása csak kitalált pártvezetőknél érvényesül; a valós vezetőjű pártok a kezdeti években csak a többi mozgatórugó hatására változnak.
+- A mérések két-két véletlenmagot használnak országonként; ritka események (államforma-váltás, totalitárius fordulat) gyakoriságáról ennyiből nem lehet megbízhatóan nyilatkozni.
+
+## Megismétlés
+
+| Parancs | Mit csinál |
+|---|---|
+| `npm run polity -- HUN 50 mag hu-2026-12` | 50 éves önálló futás összesítése (ország, évek, véletlenmag, forgatókönyv vagy `-`) |
+| `node tools/polity.ts DEU 50 mag - --json` | ugyanez géppel olvasható alakban |
+| `node --test tests/polity.test.ts tests/polity50.test.ts` | a réteg tesztjei, köztük három 50 éves futás |
+| `python3 -I tools/data/vdem.py <pyreadr mappa> <vdem.RData> <vparty.RData> data/world` | az adatfájlok újraépítése a letöltött V-Dem csomagból (a program fejléce leírja a lépéseket) |

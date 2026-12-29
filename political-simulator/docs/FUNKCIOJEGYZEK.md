@@ -275,3 +275,26 @@ Részletek: [KAPCSOLATI_HALO.md](KAPCSOLATI_HALO.md). A megrendelés 9. pontjáb
 A háló a játék állapotából készül, külön adatot nem tárol: a mentések és a szimuláció változatlanok.
 
 Hiányzik: a 9. pont többi eleme ebben a lépésben nem készült (részletesebb politikusi profilok, interaktív ülésterem, épületek 3D-ben, további térképrétegek, animált diagramok, idővonalak bővítése, Unreal-jelenetek). A hálóban nincs időbeli visszajátszás (csak az aktuális nap állapota látszik), és a képviselők teljes köre nem szerepel, csak a játék szereplői.
+
+## 2.0: pártprofilok, ideológiai változás, államrendszerek
+
+Részletek: [POLITIKAI_RENDSZER.md](POLITIKAI_RENDSZER.md). A megrendelés nyolc pontja szerint:
+
+| Pont | Állapot |
+|---|---|
+| 1. Pártok önálló profilja | kész: tizenegy dimenzió minden párton, minden országban; a kiinduló értékek, ahol van, szakértői felmérésből (V-Party), egyébként jelölt becslésből. A profil hat a koalíciós hajlandóságra, a kormányprogramra és a törvényjavaslatokra, a szavazásra, az intézményekkel szembeni magatartásra és a választói támogatásra |
+| 2. Ideológiai változás | kész: vezetőváltás, áramlatok, választási eredmény, válság, kormányzás és ellenzéki lét, a választói közép elmozdulása mozgatja; radikalizálódás, mérséklődés, középre húzódás, a demokratikus elkötelezettség erősödése és gyengülése, irányváltás, szakadás egyaránt előfordul, egyik sem kötelező. Minden érdemi elmozdulás naplózott az okával |
+| 3. Politikusok profilja | részben: a **kitalált** szereplőknek nyolc jellemzőjük és saját álláspontjuk van, amely eltérhet a pártjukétól; áramlat szerveződhet körülöttük, kihívhatják a pártelnököt, kiléphetnek, pártot alapíthatnak, és pártelnökként idővel a saját irányukba húzzák a pártot. **Valós személyhez a program szándékosan nem rendel jellemvonást és egyéni álláspontot:** ő a pártja vonalát képviseli (lásd lent) |
+| 4. Változó államrendszerek | kész: hat rezsimtípus, az átmenet mindkét irányban lehetséges; az államforma (köztársaság, monarchia, teokratikus állam), a kormányforma és a rezsimtípus három külön változó |
+| 5. Intézményi dinamika | kész: tíz külön mutató országonként, a kezdőnapon dokumentált adatból (V-Dem), 1990-től idősorral; a rezsimbesorolás a tíz mutató együtteséből következik |
+| 6. Önálló politikai világ | kész: a mechanikák játékos nélkül, mind a 197 szuverén országban futnak; előre megírt végkifejlet nincs. A játszott országon kívül a pártok élete egyszerűsített (nincsenek áramlatok és politikusok) |
+| 7. Felület | kész: „Ideológia és rendszer” képernyő három füllel (pártok ideológiai térképe és profillapja az áramlatokkal és a változások történetével; intézményi mutatók idősorral és a fordulatok okaival, következményeivel; a világ rendszerváltásainak idővonala és a színezett földgömb), valamint „Politikai profil” a szereplők lapján |
+| 8. Egyensúly | tesztelt és a mérések alapján hangolt: nyolc független, 50 éves önálló futás (és három további a tesztcsomagban), a mai Magyarországról tizenkét 25 éves és nyolc 50 éves játszma, valamint a 98 játszmás hosszú távú sorozat. Nincs menetrendszerű kormányváltás, kötelező demokratizálódás vagy egyirányú radikalizálódás; az eredmények és a megmaradt gyengeségek a POLITIKAI_RENDSZER.md-ben |
+
+Ismert korlátok:
+
+- **Valós személyek.** Mivel valós személy nem kap jellemvonást és egyéni álláspontot, a valós pártelnök alatt a pártot nem a vezető személye, hanem a többi tényező mozgatja; a „vezetőváltás megváltoztatja a párt karakterét” mechanika akkor lép működésbe, amikor a pártot kitalált szereplő vezeti (a magyar játékban az első utódlástól, a többi játszható országban a kezdettől).
+- **Pártadatok.** A V-Party felmérése 2019-ig tart, és nem minden pártot tartalmaz: a mai magyar játékban a Tisza, a Mi Hazánk és az MKKP profilja pártcsalád szerinti becslés; a külföldi pártok nagyjából felének a profilja becslés. A pragmatizmus és a kormányzati ambíció mindenütt becslés.
+- **Államforma.** A monarchia vagy teokratikus állam köztársasággá válhat, és az uralkodói kormányzás alkotmányos monarchiává alakulhat; fordított irányú váltás (köztársaságból monarchia) nincs modellezve.
+- **Totalitárius rendszer.** A besorolás létezik, és a kiinduló adatok szerint néhány ország ide tartozik; új totalitárius rendszer kialakulása a próbákban ritka.
+- **Egyensúly.** A mérések nyomán a játszott ország választói modelljét és a külföldi kormánypártok népszerűségét áthangoltam: a győztes a mért választások 48%-án vált (előtte 76%), a külföldi demokráciákban a vezető kormánypárt a választások felén, a versengő autoriter rendszerekben nagyjából 30%-án. Ami gyenge maradt: néhány ország első lépése a legtöbb futásban ugyanaz (India, Jordánia, Lengyelország, az Egyesült Királyság, Szingapúr; az időzítés és a folytatás más), a zárt diktatúrák pedig nagyon stabilak (Oroszország, Belarusz, Irán és Szaúd-Arábia nyolc 50 éves futásból egyben sem változott). A mérséklődés nagyjából másfélszer gyakoribb, mint a radikalizálódás.

@@ -54,6 +54,7 @@ export function describePolity(r: PolityRun): string {
   L.push(`${r.country} ${r.years} év, mag ${r.seed} (${r.secs.toFixed(0)} mp)`);
   L.push(`  világ rezsimtípusonként [libdem, vál.dem, hibrid, vers.aut, aut, tot]: kezdet ${r.counts[0].join('/')}  félidő ${r.counts[1]?.join('/')}  vég ${r.counts[r.counts.length - 1].join('/')}; átlagos demokráciaindex ${r.dem.map(pc).join(' → ')}`);
   L.push(`  rendszerváltás: ${r.changes.length} (javulás ${r.up}, romlás ${r.down}); érintett ország ${r.moved}, változatlan ${r.stable}; események: ${Object.entries(r.events).map(([k, v]) => `${k} ${v}`).join(', ')}`);
+  const fc = Object.values(r.w.countries).filter((x) => x.pol?.f0 && x.pol.f0 !== x.pol.form); L.push(`  államforma-váltás: ${fc.length}${fc.length ? ` (${fc.map((x) => `${x.id} ${ymd(x.pol!.fd ?? 0).y}: ${x.pol!.f0} → ${x.pol!.form}`).join('; ')})` : ''}`);
   L.push(`  példák: ${r.changes.slice(0, 14).map((x) => `${x[0]} ${x[1]} ${REGIMES[x[2]].id}→${REGIMES[x[3]].id}`).join('; ')}`);
   L.push(`  ${r.country}: rezsim ${[...new Set(f.regime)].length > 1 ? f.regime.map((x) => x).join('') : REGIMES[f.regime[0]].name + ' végig'}; demokráciaindex ${pc(f.dem[0])} → ${pc(f.dem[f.dem.length - 1])} (min ${pc(Math.min(...f.dem))}, max ${pc(Math.max(...f.dem))}); mutatók ${f.i0.map(pc).join(' ')} → ${f.i1.map(pc).join(' ')}`);
   L.push(`  választás ${f.elections}, győztesváltás ${f.flips}, kormányfőpárt-váltás ${f.leadChanges}, leghosszabb győzelmi sorozat ${f.longest}, politikus szervezte áramlat ${f.factions}`);
@@ -65,7 +66,7 @@ export function describePolity(r: PolityRun): string {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2), json = args.includes('--json'), [country = 'HUN', years = '50', seed = 'p1', scenario] = args.filter((a) => a !== '--json');
   const r = polityRun(country, +years, seed, scenario && scenario !== '-' ? scenario : undefined);
-  if (json) { const { w, ...rest } = r; let noWhy = 0, formChanged = 0; for (const c of Object.values(w.countries)) if (c.pol) { for (const e of c.pol.log) if ((e.k === 'up' || e.k === 'down') && !e.why.length) noWhy++; if (c.pol.hist.length && !['republic', 'monarchy', 'theocracy'].includes(c.pol.form)) formChanged++; }
+  if (json) { const { w, ...rest } = r; let noWhy = 0, formChanged = 0; for (const c of Object.values(w.countries)) if (c.pol) { for (const e of c.pol.log) if ((e.k === 'up' || e.k === 'down') && !e.why.length) noWhy++; if (c.pol.f0 && c.pol.f0 !== c.pol.form) formChanged++; }
     console.log(JSON.stringify({ ...rest, noWhy, formChanged, bytes: JSON.stringify(w).length })); }
   else console.log(describePolity(r));
 }
