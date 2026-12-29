@@ -16,6 +16,8 @@ import { type Child, h, type V } from './vdom.ts';
 import { btn, dot, empty, icon, iconBtn, kv, note, num, pct, row, sec, seg, select, stat, tabs, toggle } from './kit.ts';
 import { CAT, esc, figure, hideTip, hover, lineChart, REG, type Ser, showTip, stack, table } from './charts.ts';
 import { origin } from './s-intl.ts';
+import { recKind, recText } from './s-world.ts';
+import { archiveOf } from '../world/archive.ts';
 import { fmtDate, ymd } from '../core/calendar.ts';
 import { ROW, SOVEREIGN } from '../world/data.ts';
 import { cap } from '../i18n/hungarian.ts';
@@ -185,6 +187,13 @@ function eventRow(a: App, e: PolityEvent, key: number | string, where?: string):
   const ch = e.from !== undefined && e.to !== undefined && e.from !== e.to, up = ch && e.to! < e.from!;
   return h('div', { key, class: 'nw' }, h('b', null, where ? `${where}: ` : '', e.t), h('small', null, `${fmtDate(e.d, 'hu', true)} · ${EV[e.k] ?? 'fordulat'}`), ch ? h('p', { class: 'rch' }, h('span', { class: `trend ${up ? 'good' : 'bad'}` }, icon(up ? 'up' : 'down', 14)), regTag(a, e.from!), '→', regTag(a, e.to!)) : null, e.why.length ? h('p', null, h('b', null, 'Okok: '), e.why.join('; '), '.') : null, e.fx.length ? h('p', null, h('b', null, 'Következmények: '), e.fx.join('; '), '.') : null);
 }
+/** Egy ország választásai a kezdőnap óta, a legújabbal kezdve: az eredmény, a kormány és (szimulált választásnál) az okok bontása. */
+function electLog(a: App, c: string): Child {
+  const w = a.w!, C = w.countries[c], l = [...archiveOf(w, c)].reverse(), more = a.v('ideo.elmore', false), sim = l.filter((x) => x.sim).length;
+  return sec(`Választások és okaik (${sim})`, l.slice(0, more ? 30 : 6).map((x) => h('div', { key: x.kind + x.day, class: 'nw' }, h('b', null, `${cap(recKind(C, x))}, ${fmtDate(x.day, 'hu', true)}`), h('small', null, x.sim ? 'szimulált' : x.est ? 'nem korhű vagy becsült' : 'dokumentált'), h('p', null, recText(x)), x.why?.length ? h('p', null, h('b', null, 'Okok: '), x.why.join('; '), '.') : null)),
+    l.length > 6 && !more ? h('div', { class: 'acts' }, btn(`Mind a ${l.length} mutatása`, () => a.set('ideo.elmore', true), { small: true })) : null,
+    note('A szimulált választásoknál az okok azt bontják tényezőkre, mi mozgatta a vezető kormánypárt támogatottságát az előző választás óta: a kormány teljesítményének megítélése, a kormányzás kopása, a megítélés hullámzása, a pártok irányvonalának vonzereje, a törzsszavazók visszarendeződése és a modell véletlen tagja. A tagok összege a tényleges változás.'));
+}
 function sysTab(a: App): Child {
   const w = a.w!, c = ideoCountry(a), C = w.countries[c], P = C.pol!, s = scores(P.i), s0 = scores(P.i0), g = govOf(w, C), key = a.v<string>('ideo.ind', 'dem'), ind = key in I ? (key as Ind) : null, T = track(w, c, ind ? I[ind] : 'dem'), nm = ind ? IND[ind].name : 'Demokrácia-index', ch = changesOf(w, c), yr = (d: number): number => { const q = ymd(d); return q.y + (q.m - 1) / 12; };
   const tbl = (): { head: string[]; rows: (string | number)[][] } => ({ head: ['Év', nm, 'Eredet'], rows: [...T.sim.map((p): (string | number)[] => [Math.floor(p[0]), num(p[1] * 100, 0), 'szimuláció']).reverse(), ...T.doc.map((p): (string | number)[] => [p[0], num(p[1] * 100, 0), 'dokumentált (V-Dem)']).reverse()] });
@@ -198,7 +207,8 @@ function sysTab(a: App): Child {
       figure(nm, { chart: h('div', null, T.doc.length ? histLegend(ch.length > 0) : null, histChart({ doc: T.doc, sim: T.sim, name: nm, marks: ch.map((x) => ({ y: yr(x.d), label: `${REGIMES[x.from].short} → ${REGIMES[x.to].short}` })), start: yr(w.start) })), table: tbl, open: a.v('t.ideos', false), toggle: () => a.set('t.ideos', !a.v('t.ideos', false)), note: T.doc.length ? 'A folytonos vonal a V-Dem dokumentált idősora a kiinduló évig; a szaggatott vonal a szimuláció. A pontozott függőleges jelek a besorolás váltásai.' : 'Dokumentált idősor nincs; a vonal a szimuláció.' })),
     sec('Mi mozgatja?', g.party ? [kv('Kormányoldal', g.names || '–'), kv('Demokratikus elkötelezettsége', p100(g.dem)), kv('Jogállami elkötelezettsége', p100(g.law)), kv('Mandátumaránya', pct(g.share, 0), g.share >= 0.6 ? 'minősített többség közelében' : g.share < 0.5 ? 'kisebbségben kormányoz' : undefined), kv('Hivatalban', `${num(g.tenure, 1)} éve`)] : kv('Kormányzás', 'nem pártok versenyén alapul'), kv('Tiltakozó mozgósítás', p100(P.mob)), kv('Közelégedettség', num(C.satisfaction, 0)),
       note('Az intézmények akkor gyengülnek, ha a kormányoldal elkötelezettsége elmarad a fennálló szinttől, és ehhez megvan a többsége; akkor erősödnek, ha meghaladja. Az erős ellensúlyok, az uniós tagság és a mozgósítás lassítják a leépítést. A rombolás gyorsabb, mint a helyreállítás.')),
-    sec('Fordulatok és okaik', log.length ? log.map((e, i) => eventRow(a, e, i)) : empty('A kezdőnap óta nem történt naplózott fordulat: a rendszer stabil.'), note('Szimulált események, a szimuláció állapotából következnek. A napló a legutóbbi 40 bejegyzést őrzi.'))];
+    sec('Fordulatok és okaik', log.length ? log.map((e, i) => eventRow(a, e, i)) : empty('A kezdőnap óta nem történt naplózott fordulat: a rendszer stabil.'), note('Szimulált események, a szimuláció állapotából következnek. A napló a legutóbbi 40 bejegyzést őrzi.')),
+    c !== w.focus ? electLog(a, c) : null];
 }
 
 // ---------------------------------------------------------------- Világ

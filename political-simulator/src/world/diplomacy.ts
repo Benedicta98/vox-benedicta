@@ -120,7 +120,7 @@ export function electionWhy(c: Country, lead: Country['parties'][number] | undef
   const fmt = (x: number): string => `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(1).replace('.', ',')} pont`, yrs = Math.max(0, (day - c.govSince) / 365.25);
   const L: [number, string][] = [[A[0], `a kormány teljesítményének megítélése (elégedettség: ${Math.round(c.satisfaction)}/100)`], [A[1], `a kormányzás kopása${yrs >= 1 ? ` (${Math.round(yrs)} éve hivatalban)` : ''}`], [A[2], 'a kormány megítélésének hullámzása'],
     [A[3], 'a pártok irányvonalának vonzereje a közhangulatban'], [A[4], A[4] >= 0 ? 'a törzsszavazók visszatérése' : 'visszarendeződés a párt megszokott szintjére'], [A[5], 'egyedi ügyek, hírek (a modell véletlen tagja)']];
-  const out = L.filter(([x]) => Math.abs(pts(x)) >= 0.5).sort((x, y) => Math.abs(y[0]) - Math.abs(x[0])).slice(0, 4).map(([x, t]) => `${t}: ${fmt(pts(x))}`);
+  const out = L.filter(([x]) => Math.abs(pts(x)) >= 0.5).sort((x, y) => Math.abs(y[0]) - Math.abs(x[0])).map(([x, t]) => `${t}: ${fmt(pts(x))}`);
   const pc = (x: number): string => (100 * x).toFixed(1).replace('.', ',');
   return [`${lead.short} támogatottsága a választás előtt: ${pc(a)}% → ${pc(b)}%`, ...(out.length ? out : ['érdemi elmozdulás nem volt'])];
 }
