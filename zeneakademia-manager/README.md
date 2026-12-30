@@ -26,8 +26,10 @@ A build két, egyenként egyetlen HTML-fájlból álló játékot ad. Hálózat 
 
 | Fájl | Mit tartalmaz | Méret |
 |---|---|---|
-| `dist/index.html` | önálló változat, a politikai szimuláció kódja nélkül | 6,3 MB |
-| `dist/kozos.html` | összekapcsolt változat: a kezdőképernyőn választható, hogy a zenei világ a politikai szimulátor világával közös naptárban induljon | 10,9 MB |
+| `dist/index.html` | önálló változat, a politikai szimuláció kódja nélkül | 6,5 MB |
+| `dist/kozos.html` | összekapcsolt változat: a kezdőképernyőn választható, hogy a zenei világ a politikai szimulátor világával közös naptárban induljon | 11,2 MB |
+
+Mindkét fájl beágyazott, homokozóba zárt megjelenítőben is fut (például megosztott weboldalként): külső erőforrást nem tölt be, párbeszédablakot nem nyit. Ha a böngésző tárolója nem érhető el, a mentések a munkamenet memóriájában maradnak; a „Mentés fájlba” ott, ahol a lap maga nem indíthat letöltést, a befogadó felület letöltési szolgáltatását használja (szöveges, `.txt` kiterjesztéssel – a „Betöltés fájlból” ezt is elfogadja); ha a befogadó felület újratölti a lapot, a játék a legutóbbi mentéstől folytatódik.
 
 ## Mit tud
 

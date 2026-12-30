@@ -24,6 +24,8 @@ export class App {
   theme: 'auto' | 'dark' | 'light' = (kv.get('zm-theme') as 'auto' | 'dark' | 'light' | null) ?? 'auto'; autosave = kv.get('zm-autosave') !== '0';
   private acc = 0; private last = 0; private dirty = true; private lastDraw = 0; private savedYear = -1e9;
   readonly link: LinkApi | null; private paint: (a: App) => void;
+  /** A legutóbb mentett vagy betöltött játékállás azonosítója: a befogadó felület ebből folytatja a játékot, ha a lapot újratölti. */
+  resume = ''; onResume: (() => void) | null = null;
   constructor(link: LinkApi | null, paint: (a: App) => void) { this.link = link; this.paint = paint; }
 
   /** a megtekintett intézmény (alapértelmezés: a kiemelt) */
@@ -61,7 +63,8 @@ export class App {
     }, 30);
   }
   private enter(): void { this.view = ''; this.sheets = []; this.speed = 0; this.jump = 0; this.screen = 'overview'; this.savedYear = acadYear(this.m!); this.ui = {}; }
-  quit(): void { this.m = null; this.L = null; this.speed = 0; this.jump = 0; void this.refresh(); this.draw(); }
+  quit(): void { this.m = null; this.L = null; this.speed = 0; this.jump = 0; this.mark(''); void this.refresh(); this.draw(); }
+  private mark(id: string): void { this.resume = id; this.onResume?.(); }
   private stepDay(): void { if (this.L && this.link) this.link.tick(this.L); else tick(this.m!); }
   /** A játékos döntésére vár-e az idő (ha kérte a megállást). */
   blocked(): boolean { const m = this.m!, pl = m.player; return !!pl && !pl.auto && m.settings.pause && (pl.inbox.length > 0 || pending(m)); }
@@ -87,12 +90,25 @@ export class App {
   async refresh(): Promise<void> { try { this.saves = await this.store.list(); } catch { this.saves = []; } this.draw(); }
   async save(auto = false): Promise<void> {
     const m = this.m; if (!m) return; const p = this.me, f = m.insts[m.focus];
-    try { await this.store.put({ id: `${m.id}-${auto ? 'auto' + (acadYear(m) % 8) : Date.now().toString(36)}`, name: `${f.short}, ${acadYear(m)}/${String((acadYear(m) + 1) % 100).padStart(2, '0')}. tanév`, day: m.day, at: Date.now(), auto, inst: f.name, who: p ? p.name : 'megfigyelő', linked: !!this.L, dataVersion: m.dataVersion }, this.body()); const l = await this.store.list(); for (const id of prune(l)) await this.store.del(id); await this.refresh(); if (!auto) this.say('A játékállás elmentve.'); }
+    const id = `${m.id}-${auto ? 'auto' + (acadYear(m) % 8) : Date.now().toString(36)}`;
+    try { await this.store.put({ id, name: `${f.short}, ${acadYear(m)}/${String((acadYear(m) + 1) % 100).padStart(2, '0')}. tanév`, day: m.day, at: Date.now(), auto, inst: f.name, who: p ? p.name : 'megfigyelő', linked: !!this.L, dataVersion: m.dataVersion }, this.body()); const l = await this.store.list(); for (const id of prune(l)) await this.store.del(id); await this.refresh(); if (this.m === m) this.mark(id); if (!auto) this.say('A játékállás elmentve.'); }
     catch (e) { if (!auto) this.say(`A mentés nem sikerült: ${e instanceof Error ? e.message : String(e)}`, true); }
   }
-  async load(id: string): Promise<void> { try { this.restore(await this.store.get(id)); this.say('Betöltve.'); } catch (e) { this.say(e instanceof Error ? e.message : String(e), true); } this.draw(); }
+  async load(id: string): Promise<void> { try { this.restore(await this.store.get(id)); this.mark(id); this.say('Betöltve.'); } catch (e) { this.say(e instanceof Error ? e.message : String(e), true); } this.draw(); }
   async remove(id: string): Promise<void> { await this.store.del(id); await this.refresh(); }
-  async exportFile(): Promise<void> { if (!this.m) return; const t = await this.store.exportText(this.body()), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain' })); a.download = `zeneakademia-${this.m.insts[this.m.focus].id}-${acadYear(this.m)}.zmsave`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+  async exportFile(): Promise<void> {
+    if (!this.m) return; const t = await this.store.exportText(this.body()), base = `zeneakademia-${this.m.insts[this.m.focus].id}-${acadYear(this.m)}`;
+    // Beágyazott megjelenítőben a lap maga nem indíthat letöltést: ott a befogadó felület letöltési szolgáltatása menti a fájlt (szöveges kiterjesztéssel, mert csak azt fogadja el).
+    const host = (globalThis as { claude?: { use?: (n: string) => Promise<{ save(r: { filename: string; data: string }): Promise<unknown> } | null> } }).claude;
+    if (host?.use) {
+      const dl = await Promise.race([host.use('downloads').catch(() => null), new Promise<null>((ok) => setTimeout(() => ok(null), 4000))]);
+      if (!dl) { this.say('Ebben a nézetben a fájlba mentés nem érhető el. A „Mentés most” a böngészőben tárolja a játékállást.', true); return; }
+      try { await dl.save({ filename: `${base}.txt`, data: t }); this.say('A mentésfájl elkészült.'); }
+      catch (e) { const c = (e as { code?: string } | null)?.code; this.say(c === 'declined' ? 'A fájlba mentés megszakítva.' : 'A fájlba mentés ebben a nézetben nem sikerült.', c !== 'declined'); }
+      return;
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain' })); a.download = `${base}.zmsave`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
   async importText(t: string): Promise<void> { try { this.restore(await this.store.importText(t)); this.say('A mentés betöltve.'); } catch (e) { this.say(e instanceof Error ? e.message : String(e), true); } this.draw(); }
   setAutosave(v: boolean): void { this.autosave = v; kv.set('zm-autosave', v ? '1' : '0'); this.draw(); }
 }
