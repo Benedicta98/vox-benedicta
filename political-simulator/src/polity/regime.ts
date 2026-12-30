@@ -123,8 +123,10 @@ export function fragile(w: World, c: Country): { h: number; why: string[] } {
 }
 /** a hirtelen összeomlás havi alapesélye egységnyi válság, közepes jövedelem, átlagos ellensúlyok és megszilárdult rendszer mellett (a dokumentált gyakorisághoz mért állandó: lásd fragile) */
 export const FRAGILE = 0.007;
-/** a havi esély felső korlátja (évente mintegy 30%): biztonsági határ, amely csak a tényezők szélső együttállásakor (mély válság, a legszegényebb ország, a leggyengébb ellensúlyok, friss előzmény) érvényesül */
-export const FRAGILE_MAX = 0.03;
+/** A havi esély felső korlátja (évente mintegy 13%). A dokumentált kereszttábla legmagasabb cellája évi 5,7%; ennek a kétszeresénél nagyobb egyedi esélyre nincs dokumentált alap.
+ * A korábbi, évi 30%-os korlát mellett a tartós válságban induló, szegény, gyenge ellensúlyú országokban (Nigéria, Ukrajna) a hatalomátvétel az első években szinte minden futásban
+ * bekövetkezett: a tényezők szorzata ott hónapról hónapra a korláton állt. */
+export const FRAGILE_MAX = 0.012;
 /** a stabilitás szerkezeti szintje: az intézményi bizalomból következő érték, amely körül a havi képlet (world/diplomacy.ts) mozog; az ettől való elmaradás az akut válság mértéke */
 export const stabBase = (c: Country): number => 0.22 + 0.72 * c.eco.trust;
 /** a névleges és a vásárlóerő-paritásos GDP aránya az első havi lépéskor rögzül (Polity.xr): ezzel váltja a fragile a jövedelmet a kezdőnap névleges dollárjára */
@@ -243,12 +245,18 @@ export function onCoup(w: World, c: Country, why?: string[]): void {
 export function openOneParty(w: World, c: Country, r: Rng): void { if (c.pol) openUp(w, c, r, 'opening', [`tartós gazdasági válság és elégedetlenség (${Math.round(c.satisfaction)}/100)`, 'megingott stabilitás']); }
 
 /** Választás utáni rendszerszintű következmények egy másik országban. `stolen`: a hivatalban lévők csak a torzított feltételek miatt maradtak. */
-export function afterElection(w: World, c: Country, r: Rng, o: { change: boolean; stolen: boolean; before: Record<string, number>; wasGov: string[] }): void {
+export function afterElection(w: World, c: Country, r: Rng, o: { change: boolean; stolen: boolean; before: Record<string, number>; wasGov: string[]; /** elégedettség a választás előtt (a kormányváltás utáni bizalmi többlet nélkül) */ sat?: number }): void {
   const P = c.pol; if (!P) return;
   const founding = P.tr?.k === 'opening';
   if (founding) { delete P.tr; lift(P, 'opening', I.elect, 0.6); logEv(w, c, { k: 'founding', t: `Alapító választás ${inCountry(NM(c.id))}`, why: ['a megnyitás után kiírt első szabad választás'], fx: [o.change ? 'új erők alakítanak kormányt' : 'a korábbi vezetés pártja marad hatalmon'] }, 0.6, 0.2); }
   else if (P.unel) { /* a kormányt nem a parlament adja: a választás a kamarát változtatja meg, a kormányt nem (court.ts: palaceGov); sem ellenzéki áttörés, sem vitatott választás nem történt */ }
-  else if (o.change && P.regime === 3) { P.og = [...o.wasGov]; for (const [k, d] of [[I.opp, 0.06], [I.press, 0.04], [I.elect, 0.06], [I.civil, 0.03]] as [number, number][]) add(P, 'breakthrough', k, d); logEv(w, c, { k: 'breakthrough', t: `Ellenzéki győzelem ${inCountry(NM(c.id))} az egyenlőtlen feltételek ellenére`, why: [`a kormány népszerűtlensége (elégedettség: ${Math.round(c.satisfaction)}/100)`], fx: ['a rendszer sorsa az új kormány elkötelezettségén múlik'] }, 0.7, 0.4); }
+  else if (o.change && P.regime === 3) { P.og = [...o.wasGov];
+    // az okok a választás előtti állapotból: a kormányoldal támogatottsága, a verseny torzítása (amely ennyivel növelte a hivatalban lévők szavazatait), az elégedettség és a mozgósítás
+    const sup = o.wasGov.reduce((a, id) => a + (o.before[id] ?? 0), 0), tl = tilt(c), sat = o.sat ?? c.satisfaction;
+    const why = [`a kormányoldal támogatottsága a választás előtt ${pct(sup, 0)} volt`, `az egyenlőtlen feltételek (a hivatalban lévők szavazatait mintegy ${Math.round(100 * (tl - 1))}%-kal növelő torzítás) sem voltak elegendők a többséghez`,
+      ...(sat < 45 ? [`elégedetlenség a választás előtt (elégedettség: ${Math.round(sat)}/100)`] : []), ...(P.mob > 0.25 ? [`tiltakozó mozgósítás (${Math.round(100 * P.mob)}/100)`] : [])];
+    for (const [k, d] of [[I.opp, 0.06], [I.press, 0.04], [I.elect, 0.06], [I.civil, 0.03]] as [number, number][]) add(P, 'breakthrough', k, d);
+    logEv(w, c, { k: 'breakthrough', t: `Ellenzéki győzelem ${inCountry(NM(c.id))} az egyenlőtlen feltételek ellenére`, why, fx: ['a rendszer sorsa az új kormány elkötelezettségén múlik'] }, 0.7, 0.4); }
   else if (o.stolen) { P.mob = clamp(P.mob + 0.35 * (0.4 + P.i[I.civil]), 0, 1);
     // a megszorongatott hatalom válasza: minél kevésbé elkötelezett és minél gyengébbek az ellensúlyok, annál inkább szűkíti a következő választás előtt a verseny terét
     const g = govOf(w, c), R = (P.i[I.courts] + P.i[I.parl] + P.i[I.checks] + P.i[I.press] + P.i[I.civil]) / 5, sev = clamp(1 - (g.dem + g.law), 0, 1) * clamp(1.1 - 1.4 * R, 0, 1) * (c.stability > 0.4 ? 1 : 0.4), fx = ['tiltakozások, erősödő mozgósítás'];

@@ -49,7 +49,10 @@ test('Unreal-kiadás: a bemondott számok és a grafika ugyanahhoz a feldolgozot
     // a szövegben kimondott feldolgozottság a képkocka értéke
     const m = /^feldolgozottság ([\d,]+)%/.exec(c.sub); if (m) { assert.ok(Math.abs(parseFloat(m[1].replace(',', '.')) / 100 - c.counted) < 0.0006, `${c.sub} ↔ ${c.counted}`); checked++; }
   }
-  assert.ok(checked >= 5, `ellenőrzött grafikák: ${checked}`);
+  // A menet közbeni összefoglalók nem kötelező elemek (a mondatok hosszától függően egy kimaradhat vagy bekerülhet), ezért a darabszámuk a világ állapotával változik:
+  // a 2026. december 30-i motoron hat ellenőrizhető grafika volt, a választáson kívüli rendszerváltások javítása után négy (két polgármester-kártyás és két kimondott
+  // feldolgozottság). Az őr azt biztosítja, hogy az ellenőrzés nem üres: legalább három grafika egyezett a pillanatnyi állással.
+  assert.ok(checked >= 3, `ellenőrzött grafikák: ${checked}`);
 });
 
 test('Unreal-kiadás: a meg nem erősített valós polgármester neve sem a szövegben, sem a grafikán, sem az adatokban nem szerepel', () => {
