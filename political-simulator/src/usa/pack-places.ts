@@ -155,8 +155,14 @@ export interface CountyAreaTable {
    * jelentett rekordokból áll össze (dokumentált), 2 = legalább a fele többségében imputált egységektől származik (becslés).
    */
   fq: string;
-  /** Ugyanezek teljes munkaidős alkalmazottai 10 000 lakosra, 2022. március; dokumentált. */
+  /** Ugyanezek teljes munkaidős alkalmazottai 10 000 lakosra, 2022. március; −1 = nincs dokumentált adat; vegyes státusz: lásd `eq`. */
   emp: IntCol;
+  /**
+   * Megyénként egy számjegy a létszámadat minőségéről: 0 = nincs dokumentált adat (nincs sor; a megyei önkormányzat rekordjában nincs
+   * teljes munkaidős alkalmazott; vagy üres egy a népesség legalább tizedét adó település rekordja), 1 = a létszám többsége nem
+   * imputált tétel (dokumentált), 2 = legalább a fele a Census imputálása (becslés).
+   */
+  eq: string;
   /** Választott megyei tisztségviselők száma, 1992; dokumentált. */
   eoC: IntCol;
   /** Választott települési tisztségviselők száma, 1992; dokumentált. */
@@ -296,6 +302,11 @@ export function countyAreaCol(k: CountyAreaKey): Float64Array { return col(P.ca[
  * az értékek tájékoztató jellegűek.
  */
 export function countyAreaFinanceQuality(i: number): 0 | 1 | 2 { return +P.ca.fq[i] as 0 | 1 | 2; }
+/**
+ * Az `i`. megye létszámadatának (`emp`) minősége: 0 = nincs dokumentált adat, 1 = a teljes munkaidős létszám többsége nem imputált
+ * tétel (dokumentált), 2 = legalább a fele a Census imputálása (becslés). Az érték az egységrekordok összege, tájékoztató jellegű.
+ */
+export function countyAreaEmploymentQuality(i: number): 0 | 1 | 2 { return +P.ca.eq[i] as 0 | 1 | 2; }
 /** Az évek, amelyekre a megyei oszlopok vonatkoznak: darabszámok, pénzügy és létszám, választott tisztségviselők. */
 export function countyAreaYears(): { count: number; fin: number; eo: number } { return { count: P.ca.yCount, fin: P.ca.yFin, eo: P.ca.yEo }; }
 /**

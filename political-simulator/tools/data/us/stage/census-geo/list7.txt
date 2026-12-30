@@ -1,0 +1,5 @@
+tiger2026-sld https://www2.census.gov/geo/tiger/TIGER2026/SLDU/tl_2026_26_sldu.zip
+tiger2026-sld https://www2.census.gov/geo/tiger/TIGER2026/SLDU/tl_2026_27_sldu.zip
+tiger2026-sld https://www2.census.gov/geo/tiger/TIGER2026/SLDU/tl_2026_28_sldu.zip
+tiger2026-sld https://www2.census.gov/geo/tiger/TIGER2026/SLDL/tl_2026_27_sldl.zip
+tiger2026-sld https://www2.census.gov/geo/tiger/TIGER2026/SLDL/tl_2026_28_sldl.zip

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import {
-  PLACE_KIND_HU, SCHOOL_TYPE_HU, countyAreaCol, countyAreaFinanceQuality, countyAreaHost, countyAreaYears, countyElected92, placeCol, placeCount, placeFinance, placeFinanceQuality,
+  PLACE_KIND_HU, SCHOOL_TYPE_HU, countyAreaCol, countyAreaEmploymentQuality, countyAreaFinanceQuality, countyAreaHost, countyAreaYears, countyElected92, placeCol, placeCount, placeFinance, placeFinanceQuality,
   placeFinanceYear, placeGeoid, placeIndexByGeoid, placeIsTown, placeKind, placeNames, placeOwnPop, placeProfile, placeProfiledCount, placeTier, placeTierCount,
   placeXY, placesMeta, placesSourcesOf, schoolCol, schoolCount, schoolNames, schoolType, schoolYear, stateElected92,
 } from '../src/usa/pack-places.ts';
@@ -11,7 +11,7 @@ import type { CountyAreaKey, PlaceProfileKey } from '../src/usa/pack-places.ts';
 // A közös sorrend indexei (stage/spine.json): tagállamok és néhány megye.
 const NY = 32, CA = 4, TX = 43, IL = 13, NJ = 30, AK = 1, HI = 11, VA = 46, CT = 6, AL = 0, PR = 54;
 const C_AUTAUGA = 0, C_LA = 205, C_COOK = 612, C_NEWYORK = 1860, C_BRONX = 1832, C_KINGS = 1853, C_QUEENS = 1870, C_RICHMOND = 1872, C_NASSAU = 1859;
-const C_KALAWAO = 550, C_DC = 321, C_HARRIS = 2625, C_FAIRFAX = 2850, C_PR_FIRST = 3154, C_CT_FIRST = 309, C_MAHONING = 2094;
+const C_KALAWAO = 550, C_DC = 321, C_HARRIS = 2625, C_FAIRFAX = 2850, C_PR_FIRST = 3154, C_CT_FIRST = 309, C_MAHONING = 2094, C_JACKSON_OH = 2084;
 const sum = (a: ArrayLike<number>): number => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i]; return s; };
 const PROFILE: PlaceProfileKey[] = ['wh', 'bl', 'hi', 'as', 'ba', 'inc', 'pov', 'a65'];
 
@@ -23,7 +23,7 @@ test('amerikai települések: méret, fejléc, források, státuszok', () => {
   assert.ok(m.sources.length === 8 && m.sources.every((s) => s.kind === 'official' && s.url.startsWith('https://www2.census.gov/') && s.lic.includes('public domain')));
   const ids = new Set(m.sources.map((s) => s.id));
   for (const [k, v] of Object.entries(m.status)) {
-    assert.equal(v, ['pl.fin.rev', 'pl.fin.exp', 'pl.fin.debt', 'ca.own', 'ca.exp'].includes(k) ? 'mixed' : 'doc', `státusz: ${k}`);
+    assert.equal(v, ['pl.fin.rev', 'pl.fin.exp', 'pl.fin.debt', 'ca.own', 'ca.exp', 'ca.emp'].includes(k) ? 'mixed' : 'doc', `státusz: ${k}`);
     const src = placesSourcesOf(k);
     assert.ok(src.length > 0 && src.every((s) => ids.has(s)), `forrás nélküli oszlop: ${k}`);
   }
@@ -189,14 +189,24 @@ test('amerikai megyei összesítők: önkormányzatok száma, pénzügyei, léts
   assert.equal(countyAreaHost(C_NEWYORK), C_NEWYORK); assert.equal(countyAreaHost(C_LA), C_LA); assert.equal(countyAreaHost(C_KALAWAO), -1); assert.equal(countyAreaHost(C_PR_FIRST), -1);
   // Autauga megye (AL), kézzel a nyers egységfájlból: adók 66 936 + díjak 13 627 + egyéb 6051 ezer $ = 86 614 ezer $; 59 755 fő (2022) → 1449 $/fő
   assert.equal(own[C_AUTAUGA], 1449);
-  const q = [0, 0, 0]; let noArea = 0;
+  const q = [0, 0, 0], e = [0, 0, 0]; let noArea = 0;
   for (let i = 0; i < 3235; i++) {
-    const k = countyAreaFinanceQuality(i); q[k]++;
-    assert.equal(k === 0, own[i] === -1); assert.equal(own[i] === -1, exp[i] === -1);
-    if (emp[i] === -1) { noArea++; assert.ok(own[i] === -1 && c.co[i] === -1); } else assert.ok(emp[i] >= 5 && emp[i] < 5000, `megye ${i}: ${emp[i]}`);
+    const k = countyAreaFinanceQuality(i), ke = countyAreaEmploymentQuality(i); q[k]++; e[ke]++;
+    assert.equal(k === 0, own[i] === -1); assert.equal(own[i] === -1, exp[i] === -1); assert.equal(ke === 0, emp[i] === -1);
+    if (countyAreaHost(i) === -1) { noArea++; assert.ok(own[i] === -1 && emp[i] === -1 && c.co[i] === -1); }
+    if (ke !== 0) assert.ok(emp[i] >= 5 && emp[i] < 5000, `megye ${i}: ${emp[i]}`);
     if (k !== 0) assert.ok(own[i] >= 100 && own[i] < 80000 && exp[i] >= 300 && exp[i] < 80000, `megye ${i}: ${own[i]} / ${exp[i]}`);
   }
   assert.equal(noArea, 92, 'Kalawao megye, Puerto Rico 78 községe és a szigetterületek 13 egysége');
+  // létszám nélkül: a fenti 92 sor és 14 terület (5: a megyei önkormányzat rekordjában nincs teljes munkaidős alkalmazott;
+  // 9: üres egy a népesség legalább tizedét adó település rekordja); 502 területen a létszám legalább fele a Census imputálása
+  assert.deepEqual(e, [92 + 14, 3235 - 92 - 14 - 502, 502]);
+  // Autauga megye, kézzel a nyers létszámfájlból (22empst.txt, 14 egység): megye 171 + Prattville 361 + Autaugaville 14 + iskolakörzet 1082
+  // + kilenc különleges körzet 52 = 1680 teljes munkaidős alkalmazott / 59 755 fő → 281; ebből G jelzővel imputált 171 + 1082 + 5 + 19 = 1277 → becslés
+  assert.equal(emp[C_AUTAUGA], 281); assert.equal(countyAreaEmploymentQuality(C_AUTAUGA), 2);
+  assert.equal(emp[C_LA], 350); assert.equal(countyAreaEmploymentQuality(C_LA), 1); assert.equal(emp[C_NEWYORK], 510); assert.equal(countyAreaEmploymentQuality(C_KINGS), 1);
+  // Jackson megye (OH, 39079): a megyei önkormányzat rekordjában 0 teljes munkaidős (és 7 részmunkaidős) alkalmazott áll → nincs dokumentált létszám
+  assert.equal(emp[C_JACKSON_OH], -1); assert.equal(countyAreaEmploymentQuality(C_JACKSON_OH), 0); assert.ok(c.co[C_JACKSON_OH] === 1);
   // pénzügyi összeg nélkül: a fenti 92 sor és 176 terület, ahol a megyei önkormányzat rekordja hibás vagy hiányzik (120), egy nagy
   // település rekordja hiányos (48), vagy a terület bevétele és kiadása több mint kétszeresen eltér (8);
   // 182 terület bevételének többsége többségében imputált egységektől származik

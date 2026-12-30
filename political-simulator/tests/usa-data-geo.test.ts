@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   GEO_LAYERS, NONE, adjacency, arcCount, arcSides, arcs, borderArcs, countyState, faceCount, faceHost, faceLandKm2, facePolys, facePop20, faceRings, faceUnits,
-  frames, geoBounds, geoMeta, geoTransform, hasShape, insetAt, insets, islandPieces, labelPoint, layerSize, outline, pieceAt, pieceBoxes, pieceContains,
+  frames, geoBounds, geoMeta, geoTransform, hasShape, hostedFaces, insetAt, insets, islandPieces, labelPoint, layerSize, outline, pieceAt, pieceBoxes, pieceContains,
   pieceCount, pieceScale, pieceUnits, project, ringArea, ringHoles, ringPoints, shapeKm2, shapelessFaces, stateFips, stateLabel, unitOutline, unitPieces, unproject,
 } from '../src/usa/pack-geo.ts';
 import type { GeoLayer } from '../src/usa/pack-geo.ts';
@@ -21,7 +21,7 @@ test('amerikai térkép: méret, fejléc, státuszok, elrendezés', () => {
   assert.ok(bytes <= 1150000, `geo.json ${bytes} bájt, a keret 1 150 000`);
   const m = geoMeta();
   assert.equal(m.v, 1); assert.equal(m.asOf, '2026-12-30');
-  assert.deepEqual(m.sources.map((s) => s.id), ['tiger26', 'tiger25cd', 'cb25', 'pl2020', 'bef']);
+  assert.deepEqual(m.sources.map((s) => s.id), ['tiger26', 'tiger25cd', 'cb25', 'pl2020', 'bef', 'grfc']);
   assert.ok(m.sources.every((s) => s.kind === 'official' && s.pub === 'U.S. Census Bureau' && s.url.startsWith('https://www2.census.gov/') && s.got <= m.asOf && s.lic.length > 5));
   assert.ok(Object.values(m.status).every((s) => s === 'doc' || s === 'est'));
   assert.deepEqual(Object.entries(m.status).filter(([, s]) => s === 'est').map(([k]) => k), ['f.lab', 'f.host', 'st.lab']);
@@ -59,6 +59,12 @@ test('laptábla: sorok, népesség- és területösszegek, rétegek', () => {
   assert.equal(pc[ctyOf(at(-103.6, 31.705, '48'))], 64);
   assert.equal(pc[ctyOf(at(-156.98, 21.19, '15'))], 82);
   assert.equal(ctyOf(at(-86.47, 32.46, '01')), 0); assert.equal(pc[0], 58805);
+  // kézzel ellenőrzött sorok (faces_blocks.csv): az első lap Autauga megye 6. kongresszusi, 30. szenátusi, 42. alsóházi körzetbeli része, 11 390 fő, 453,141 km²;
+  // az utolsó lap Yauco (Puerto Rico) vízi lapja; New York megye 39, Laramie megye (Wyoming) 12 lapból áll, utóbbi népessége 100 512 fő
+  assert.equal(pop[0], 11390); assert.ok(Math.abs(land[0] - 453.141) < 1e-9); assert.equal(faceUnits('cty')[0], 0); assert.equal(faceUnits('cd120')[0], 5);
+  assert.equal(pop[NF - 1], 0); assert.equal(land[NF - 1], 0); assert.equal(faceUnits('cty')[NF - 1], 3231); assert.equal(faceUnits('cd120')[NF - 1], 439); assert.equal(faceUnits('sldu')[NF - 1], NONE);
+  assert.equal(unitPieces('cty', ctyOf(at(-73.9855, 40.758, '36'))).length, 39);
+  const laramie = ctyOf(at(-104.82, 41.14, '56')); assert.equal(unitPieces('cty', laramie).length, 12); assert.equal(pc[laramie], 100512);
   assert.equal(pc[ctyOf(at(-73.9855, 40.758, '36'))], 1694251, 'New York megye (Manhattan)');
   assert.equal(pc[ctyOf(at(-95.369, 29.76, '48'))], 4731145, 'Harris megye (Houston)');
   // kongresszusi körzetek: Wyoming egyetlen körzete az utolsó szavazati jogú (434); Montana két körzete; a küldöttek: 435 DC, 439 Puerto Rico
@@ -91,9 +97,9 @@ test('laptábla: sorok, népesség- és területösszegek, rétegek', () => {
 
 test('topológia: ívek, gyűrűk, körüljárás, alakzat nélküli lapok', () => {
   const A = arcs(), [bx0, by0, bx1, by1] = geoBounds();
-  assert.equal(A.length, arcCount()); assert.equal(arcCount(), 46650);
+  assert.equal(A.length, arcCount()); assert.equal(arcCount(), 46647);
   let pts = 0; for (const a of A) { assert.ok(a.length >= 4 && a.length % 2 === 0); pts += a.length / 2; for (let i = 0; i < a.length; i += 2) assert.ok(a[i] >= bx0 && a[i] <= bx1 && a[i + 1] >= by0 && a[i + 1] <= by1); }
-  assert.equal(pts, 263577);
+  assert.equal(pts, 263573);
   // minden ívet pontosan egy darab jár be előre, és legfeljebb egy (másik) visszafelé
   const S = arcSides(), fwd = new Uint8Array(arcCount()), back = new Uint8Array(arcCount());
   let rings = 0, holes = 0;
@@ -119,6 +125,14 @@ test('topológia: ívek, gyűrűk, körüljárás, alakzat nélküli lapok', () 
   assert.equal(sl.length, 290); assert.equal(sl.reduce((s, f) => s + pop[f], 0), 1421);
   for (let f = 0; f < NF; f++) { assert.equal(hasShape(f), !sl.includes(f)); if (hasShape(f)) assert.equal(host[f], f); else assert.ok(host[f] !== f && hasShape(host[f])); }
   for (const f of sl) assert.equal(pieceUnits('st')[host[f]], pieceUnits('st')[f], 'a gazdalap ugyanabban a tagállamban van');
+  // a gazda → vendégek fordított táblája: minden alakzat nélküli lap pontosan egy gazdánál szerepel
+  let guests = 0; for (let f = 0; f < NF; f++) { const g = hostedFaces(f); guests += g.length; for (const q of g) assert.equal(host[q], f); if (!hasShape(f)) assert.equal(g.length, 0); }
+  assert.equal(guests, 290);
+  // kézzel ellenőrzött sor (faces_blocks.csv 9010. sora): a legnépesebb alakzat nélküli lap egy 330 lakosú, 0,02 km²-es manhattani tömb (36061, 12. körzet),
+  // a szomszédos 9009. lap alakzatában jelenik meg (ugyanaz a megye, kongresszusi és szenátusi körzet; más alsóházi körzet)
+  assert.equal(pop[9008], 330); assert.equal(host[9008], 9009); assert.deepEqual(hostedFaces(9009), [9008]); assert.equal(pop[9009], 2510);
+  assert.equal(faceUnits('cty')[9008], faceUnits('cty')[9009]); assert.equal(faceUnits('sldu')[9008], faceUnits('sldu')[9009]); assert.notEqual(faceUnits('sldl')[9008], faceUnits('sldl')[9009]);
+  assert.equal(Math.max(...sl.map((f) => pop[f])), 330);
   // szigetterületi megyék: 13 darab; Rose-sziget és Swains-sziget (Amerikai Szamoa 3. és 4. megyéje) alakzat nélkül
   const isl = islandPieces(); assert.equal(isl.county.length, 13); assert.equal(isl.landKm2.length, 13);
   assert.deepEqual(isl.county.map((_, k) => hasShape(NF + k)), [true, true, false, false, true, true, true, true, true, true, true, true, true]);
@@ -154,7 +168,9 @@ test('területek, határkioltás, határívek', () => {
   assert.equal(unitOutline('st', st('26')).length > 5, true, 'Michigan: két félsziget és szigetek');
   // az egész térkép körvonala pontosan a szemközti darab nélküli (parti és külső) ívekből áll
   const all = Array.from({ length: NP }, (_, i) => i), coast = borderArcs(new Uint8Array(NP));
-  const whole = outline(all); assert.equal(whole.reduce((s, r) => s + r.length, 0), coast.length); assert.equal(coast.length, 1515);
+  const whole = outline(all); assert.equal(whole.reduce((s, r) => s + r.length, 0), coast.length); assert.equal(coast.length, 1512);
+  // a térképben nincs lyuk: a teljes körvonal mind a 352 gyűrűje külső (pozitív területű) – szárazföldek és szigetek
+  assert.equal(whole.length, 352); assert.ok(whole.every((r) => ringArea(ringPoints(r)) > 0));
   assert.deepEqual(outline(all.concat(all)).length, whole.length, 'az ismételt darab nem oltja ki önmagát');
   // két szomszédos lap uniója: a közös ívek kiesnek
   const adj = adjacency(), a0 = at(-104.82, 41.14, '56'), b0 = adj.list[adj.start[a0]];

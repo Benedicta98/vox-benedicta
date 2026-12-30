@@ -1,0 +1,3 @@
+grf2026 https://www2.census.gov/geo/docs/maps-data/data/grf/2026/public_grfc_cur26_11.txt
+grf2026 https://www2.census.gov/geo/docs/maps-data/data/grf/2026/public_grfn_cur26_11.txt
+cenpop2020 https://www2.census.gov/geo/docs/reference/cenpop2020/county/CenPop2020_Mean_CO.txt

@@ -3,18 +3,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   LEAN_LAYERS, LEAN_STATUS_HU, LEAN_VOTE_YEARS, leanAggregate, leanCalibration, leanCoef, leanCoefSeries, leanCountyAlias, leanCountyCount, leanCountyFaceStart,
-  leanCountyFlags, leanCountyLogit, leanCountyResidual, leanCountyResidualFor, leanCountyShare, leanCountyStates, leanCountyStatus, leanCountyTotal, leanCountyTurnout,
+  leanCountyFlags, leanCountyLogit, leanCountyResidual, leanCountyResidualFor, leanCountyShare, leanCountyStates, leanCountyStatus, leanCountyTotal, leanCountyTurnout, leanCountyZ,
   leanCountyVotes, leanDelegates2026, leanDimScale, leanDims, leanDistrictLean, leanDistrictShare, leanEnv2026, leanFaceCount, leanFaceCounty, leanFaceLogit,
-  leanFaceOffset, leanFaceShare, leanFaceVotes, leanFit, leanHouse2026, leanHouse2026National, leanHouse2026Source, leanMeta, leanModelLogit, leanNationalShare,
+  leanFaceOffset, leanFaceShare, leanFaceVotes, leanFit, leanHouse2026, leanHouse2026National, leanHouse2026Source, leanIncomeEstimates, leanMeta, leanModelLogit, leanNationalShare,
   leanNationalTurnout, leanRawDims, leanSourceExceptions, leanStateCountyRange, leanStateDivisions, leanStateShare, leanStateVotes, leanTurnoutModel,
   leanTurnoutModelRate, leanWithinGradient, leanYearSource, leanYears, leanZ,
 } from '../src/usa/pack-lean.ts';
 import type { LeanVoteYear } from '../src/usa/pack-lean.ts';
 
 // Sorok a közös sorrendben (stage/spine.json); a kézzel ellenőrzött értékek mellett a nyers forrás sora áll.
-const CTY = { autauga: 0, losAngeles: 205, broomfield: 252, capitolCt: 309, bridgeportCt: 310, westernCt: 317, dc: 321, kalawao: 550, maui: 552, cook: 612, kings: 1853, newYork: 1860, oglala: 2414, harris: 2625, loving: 2675, adjuntasPr: 3154 };
+const CTY = { autauga: 0, losAngeles: 205, broomfield: 252, capitolCt: 309, bridgeportCt: 310, westernCt: 317, dc: 321, kalawao: 550, maui: 552, cook: 612, deBaca: 1803, kings: 1853, newYork: 1860, oglala: 2414, harris: 2625, loving: 2675, adjuntasPr: 3154 };
 const CD = { al01: 0, ak: 7, ca40: 60, de: 86, fl10: 96, me02: 180, ne02: 234, ny14: 270, nd: 297, pa10: 333, sd: 350, tx15: 374, vt: 402, wy: 434 };
-const ST = { ak: 1, ct: 6, de: 7, dc: 8, nd: 34, sd: 41, vt: 45, wy: 50, pr: 54 };
+const ST = { ak: 1, ct: 6, de: 7, dc: 8, ma: 21, ne: 27, ny: 32, nd: 34, sd: 41, vt: 45, wy: 50, pr: 54 };
 
 const sum = (a: ArrayLike<number>, keep: (i: number) => boolean = () => true): number => { let s = 0; for (let i = 0; i < a.length; i++) if (keep(i) && !Number.isNaN(a[i])) s += a[i]; return s; };
 const nan = (a: ArrayLike<number>): number => { let n = 0; for (let i = 0; i < a.length; i++) if (Number.isNaN(a[i])) n++; return n; };
@@ -40,7 +40,7 @@ test('pártmodell-csomag: méret, fejléc, státuszok', () => {
   assert.ok(m.sources.every((s) => s.got === '2026-12-30' && s.url.startsWith('https://') && s.lic.length > 2 && s.pub.length > 3 && s.title.length > 10));
   assert.ok(Object.values(m.status).every((s) => s === 'doc' || s === 'est' || s === 'mixed'));
   // minden, ami a modellből jön, becslés; a szavazatoszlopok soronként vegyesek
-  for (const k of ['cty.b', 'cty.b16', 'cty.b20', 'cty.t24', 'face.o', 'face.v', 'cd120.s24', 'cd119.s24', 'sldu.s24', 'sldl.d16', 'model.beta', 'model.g', 'h26.env']) assert.equal(m.status[k], 'est', k);
+  for (const k of ['cty.b', 'cty.b16', 'cty.b20', 'cty.t24', 'face.o', 'face.v', 'cd120.s24', 'cd119.s24', 'sldu.s24', 'sldl.d16', 'model.beta', 'model.g', 'model.imp', 'h26.env']) assert.equal(m.status[k], 'est', k);
   for (const k of ['cty.d16', 'cty.r20', 'cty.o24', 'cty.s00', 'cty.s12']) assert.equal(m.status[k], 'mixed', k);
   for (const k of ['cty.q', 'st.d', 'h26.w', 'h26.dp', 'tn.b', 'tn.vap']) assert.equal(m.status[k], 'doc', k);
   assert.deepEqual(leanYears(), [2000, 2004, 2008, 2012, 2016, 2020, 2024]);
@@ -112,10 +112,15 @@ test('megyei eredmények: országos és tagállami összegek', () => {
   }
   // az ismert forráseltérések listája
   const ex = leanSourceExceptions();
-  assert.equal(ex.length, 39);
+  assert.equal(ex.length, 36);
   assert.deepEqual(ex.find((e) => e.year === 2004 && e.st === ST.ak), { year: 2004, st: ST.ak, d: 0.625, r: 0.531, total: 0.563 });
   assert.ok(ex.every((e) => Math.max(Math.abs(e.d), Math.abs(e.r), Math.abs(e.total)) >= 0.004 && leanStateDivisions()[e.st] > 0));
-  assert.deepEqual([2000, 2004, 2008, 2012, 2016, 2020, 2024].map((y) => ex.filter((e) => e.year === y).length), [6, 4, 6, 3, 5, 3, 12]);
+  assert.deepEqual([2000, 2004, 2008, 2012, 2016, 2020, 2024].map((y) => ex.filter((e) => e.year === y).length), [3, 4, 6, 3, 5, 3, 12]);
+  // 2000: a tagállami összeg az érvényes szavazatok összege (MEDSL tagállami fájl, jelöltsorok az üres és érvénytelen sorok nélkül): Nebraska 697 019
+  // (a nyers `totalvotes` mező 967 019-es elírása helyett; a megyék összege 697 019), Massachusetts 2 702 942 (megyék: 2 702 984), New York 6 821 999
+  // (megyék: 6 821 999) → ez a három tagállam nem kivétel; a 2000-es kivételek: Georgia, Iowa, Wyoming (csak az összes szavazat tér el)
+  assert.equal(ex.some((e) => e.year === 2000 && (e.st === ST.ne || e.st === ST.ma || e.st === ST.ny)), false);
+  assert.deepEqual(ex.find((e) => e.year === 2000 && e.st === ST.wy), { year: 2000, st: ST.wy, d: 0, r: 0, total: 0.022 });
 });
 
 test('megyei eredmények: kézzel ellenőrzött értékek a nyers forrásból', () => {
@@ -166,6 +171,15 @@ test('pártmodell: dimenziók, együtthatók, illeszkedés', () => {
   near(z[0], 1, 1e-9, 'z(ba)'); near(z[1], (2 - 2.3192) / 0.73525, 1e-9, 'z(dens)'); near(z[2], 0, 1e-9, 'z(blk)');
   near(leanRawDims({ ba: 0, dens: 0, blk: 0, his: 0, asn: 0, ain: 0, a65: 0, inc: 50000 })[1], Math.log10(0.05), 1e-12, 'a sűrűség alsó vágása');
   assert.ok(Number.isNaN(leanZ({ ba: NaN, dens: 10, blk: 0, his: 0, asn: 0, ain: 0, a65: 0, inc: 50000 })[0]));
+  // hiányzó medián jövedelem: De Baca megye (NM, 35011). ACS 2020–2024: tagállami medián 64 059 $, egy főre jutó jövedelem 34 932 $ (megye) és 36 218 $ (tagállam)
+  assert.deepEqual(leanIncomeEstimates(), [{ row: CTY.deBaca, inc: Math.round((64059 * 34932) / 36218) }]);
+  assert.equal(leanIncomeEstimates()[0].inc, 61784);
+  const noInc = { ba: 200, dens: 0.3, blk: 5, his: 400, asn: 2, ain: 10, a65: 250, inc: NaN };
+  assert.ok(Number.isNaN(leanZ(noInc)[7]));
+  near(leanCountyZ(CTY.deBaca, noInc)[7], (Math.log(61784) - 11.31028) / 0.25656, 1e-9, 'z(inc) a becsült jövedelemmel');
+  assert.ok(leanCountyZ(CTY.deBaca, noInc).every(Number.isFinite));
+  assert.ok(Number.isNaN(leanCountyZ(CTY.autauga, noInc)[7]), 'más megyére nincs becsült jövedelem');
+  assert.deepEqual(leanCountyZ(CTY.deBaca, { ...noInc, inc: 50000 }), leanZ({ ...noInc, inc: 50000 }), 'ha van jövedelem a profilban, azt használja');
   // évenként 8 együttható és 9 körzeti állandó
   for (const y of leanYears()) { const c = leanCoef(y); assert.equal(c.beta.length, 8); assert.equal(c.fe.length, 9); assert.ok([...c.beta, ...c.fe].every((x) => Number.isFinite(x) && Math.abs(x) < 1.5)); }
   // illeszkedés (README): 2024-ben R² 0,838, maradék szórás 0,296 logit, keresztellenőrzés 0,827; 2000-ben R² 0,636

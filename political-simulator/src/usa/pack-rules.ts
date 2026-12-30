@@ -265,7 +265,7 @@ const DELEGATES = { p: 'arányos', w: 'a győztes mindent visz', m: 'a győztes 
 const ST_KEYS = {
   // ---- jogállás
   status: E('status', 'Jogállás', { s: 'tagállam', d: 'szövetségi kerület', t: 'terület' }, 's'),
-  'status.cong': E('status', 'Képviselet a Kongresszusban', { v: 'szavazati jogú képviselők és szenátorok', d: 'szavazati jog nélküli küldött', r: 'szavazati jog nélküli állandó biztos' }, 'v'),
+  'status.cong': E('status', 'Képviselet a Kongresszusban', { v: 'szavazati jogú képviselők és szenátorok', d: 'szavazati jog nélküli küldött', r: 'szavazati jog nélküli állandó biztos', '0': 'nincs képviselet' }, 'v'),
   'status.pres': B('status', 'Elektorokat állít az elnökválasztáson', 1),
   // ---- kormányzó
   'gov.title': E('gov', 'A végrehajtó hatalom vezetője', { g: 'kormányzó', m: 'polgármester' }, 'g'),
@@ -751,10 +751,13 @@ export function stRuleAt(st: number, key: StRuleKey, day: number): RuleAt {
   const k = keyIndex(ST(), key);
   return valueAt(STCH().get(k * 64 + unit(st)), stRuleCell(st, key), ST_KEYS[key].def, day);
 }
+/** A csomag állapotnapjának pillanatképét leíró szövetségi kulcsok: korábbi évre nem vetíthetők vissza. */
+const SNAPSHOT_KEYS: ReadonlySet<string> = new Set(['fund.fy', 'fund.status', 'fund.until', 'npv.members', 'npv.ev']);
 /**
  * Szövetségi szabály értéke egy adott napon. Az adósságplafon két kulcsa (`debt.limit`, `debt.susp`) az OMB dokumentált történetéből áll elő (`debtLimitAt`):
- * felfüggesztés idején a `debt.limit` állapota `na`, az első törvény előtt `none`. A kezdőnapi állapotot leíró kulcsoknak (`fund.*`, `npv.*`) nincs változáslistájuk:
- * korábbi napra a mai értéket adják `back` jelzéssel.
+ * felfüggesztés idején a `debt.limit` állapota `na`, az első törvény előtt `none`. A csomag állapotnapjának pillanatképét leíró kulcsok (`fund.fy`, `fund.status`,
+ * `fund.until`, `npv.members`, `npv.ev`) az évjáratuk előtti napokra `none` állapotot adnak (nincs dokumentált adat; `v` ilyenkor csak a mai érték): a megállapodás
+ * tagjai bármely napra a tagállami `npv` kulcs napra pontos változáslistájából számolhatók. A többi, változási sor nélküli kulcs a mai értéket adja `back` jelzéssel.
  */
 export function fedRuleAt(key: FedRuleKey, day: number): RuleAt {
   if (key === 'debt.limit' || key === 'debt.susp') {
@@ -764,7 +767,8 @@ export function fedRuleAt(key: FedRuleKey, day: number): RuleAt {
     if (key === 'debt.susp') return { v: s.suspended ? 1 : 0, status: known ? 'doc' : 'none', ...tail };
     return { v: s.limit ?? fedRuleValue(key), status: known ? 'doc' : s.suspended ? 'na' : 'none', ...tail };
   }
-  return valueAt(FEDCH().get(keyIndex(FED(), key) * 64 + 63), fedRuleCell(key), FED_KEYS[key].def, day);
+  const a = valueAt(FEDCH().get(keyIndex(FED(), key) * 64 + 63), fedRuleCell(key), FED_KEYS[key].def, day);
+  return a.back && SNAPSHOT_KEYS.has(key) ? { ...a, status: 'none', back: false, proof: null, src: [], asOf: 0 } : a;
 }
 /** A tagállami változáslista sorai (kulcs és egység szerint szűrhető), kulcs, egység, kezdet szerint rendezve. */
 export function stRuleChanges(key?: StRuleKey, st?: number): RuleChange[] {

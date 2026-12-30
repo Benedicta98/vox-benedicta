@@ -184,11 +184,13 @@ const rawDims = (a, dens, inc) => [a.ba / a.p25, dens, a.blk / a.pop, a.his / a.
 const densOf = (pop, km2) => log10(clamp(km2 > 0 ? pop / km2 : 0, 0.05, 40000));
 const SHARE_DIMS = [0, 2, 3, 4, 5, 6]; // a részarány típusú dimenziók indexei
 const cRaw = new Array(NC).fill(null), cAcs = new Array(NC).fill(null);
-let mhiEst = 0;
+let mhiEst = 0; const incImp = []; // [megyesor, becsült medián háztartási jövedelem (dollár)] ott, ahol az ACS nem közöl mediánt
 for (let i = 0; i < NC; i++) {
   const a = acs.county.get(sp.cty[i]); if (!a || !(a.pop > 0)) continue; cAcs[i] = a;
   let mhi = a.mhi;
-  if (!(mhi > 0)) { const s = acs.state.get(sp.cty[i].slice(0, 2)); mhi = (s.mhi * a.pci) / s.pci; mhiEst++; } // hiányzó medián: állami medián × az egy főre jutó jövedelem aránya
+  if (!(mhi > 0)) { // hiányzó medián: tagállami medián × az egy főre jutó jövedelmek aránya, dollárra kerekítve (a modell a kiszállított értékkel számol)
+    const s = acs.state.get(sp.cty[i].slice(0, 2)); mhi = Math.round((s.mhi * a.pci) / s.pci); must(mhi > 0, 'nem becsülhető a medián jövedelem: ' + sp.cty[i]); mhiEst++; if (votes(i)) incImp.push([i, mhi]);
+  }
   a.mhiUse = mhi; cRaw[i] = rawDims(a, densOf(cPop20[i], cLand[i]), dlog(mhi));
 }
 const dimM = new Float64Array(K), dimS = new Float64Array(K);
@@ -201,9 +203,20 @@ const zOf = (raw) => raw.map((x, k) => (x - dimM[k]) / dimS[k]);
 const cZ = cRaw.map((r) => (r ? zOf(r) : null));
 
 // ---------- megyei elnökválasztási eredmények
-const stOff = YEARS.map(() => new Map()); // hivatalos tagállami összesítés (2000: MEDSL/Clerk, 2004–2024: FEC)
+const stOff = YEARS.map(() => new Map()); // hivatalos tagállami összesítés (2000: MEDSL/Clerk – az összes szavazat lent az érvényes szavazatokra javítva; 2004–2024: FEC)
 for (const r of csv(path.join(ER, 'state_president_1976_2024.csv'))) { const yi = YEARS.indexOf(+r.year); if (yi >= 0) stOff[yi].set(r.state, { d: +r.dem, r: +r.rep, t: +r.total }); }
 for (const m of stOff) must(m.size === 51, 'tagállami elnökválasztási tábla: évente 51 egység');
+// 2000: a tagállami tábla összes szavazata a MEDSL nyers fájl `totalvotes` mezője, amely Nebraskában elírt (967 019 a jelöltsorok 697 019-es összege helyett),
+// Massachusetts, Nevada és New York sorában pedig az üres és érvénytelen szavazólapokat is tartalmazza. Az összehasonlításhoz az érvényes szavazatok összege kell:
+// a jelöltsorok összege e sorok nélkül (stage_lean_extras.py → lean_state_total_valid_2000.csv; ugyanez a javítás áll az elections.json `pres.fx` listájában).
+// A D és az R szavazatszám változatlan; a 2000-es összes szavazatot az építő csak az alábbi ellenőrzéshez használja.
+{ const fix = []; let n = 0;
+  for (const r of csv(path.join(ER, 'lean_state_total_valid_2000.csv'))) {
+    const o = stOff[0].get(r.state), tv = +r.total_valid; n++;
+    must(YEARS[0] === 2000 && +r.year === 2000 && !!o && +r.total_staged === o.t && tv <= o.t && tv >= o.d + o.r, 'a 2000-es érvényes tagállami összeg nem illik a tagállami táblához: ' + r.state);
+    if (tv !== o.t) { fix.push(r.state + ':' + (o.t - tv)); o.t = tv; }
+  }
+  must(n === 51 && fix.join() === 'MA:31022,NE:270000,NV:456,NY:138216', 'a 2000-es tagállami összegek javításai megváltoztak: ' + fix.join()); }
 { const tot = (yi, k) => sum([...stOff[yi].values()].map((v) => v[k]));
   must(tot(Y24, 'd') === 75017613 && tot(Y24, 'r') === 77302580 && tot(Y24, 't') === 155238302, 'FEC 2024 országos összeg eltér');
   must(tot(Y20, 'd') === 81283501 && tot(Y20, 'r') === 74223975, 'FEC 2020 országos összeg eltér');
@@ -238,7 +251,7 @@ for (let yi = 0; yi < NY; yi++) {
 }
 
 // --- ellenőrzés: a megyei fájl tagállami összegei a hivatalos tagállami összegekhez képest (0,5 %); az ismert kivételek listája
-const KNOWN_EXC = new Set(['2000 GA', '2000 IA', '2000 MA', '2000 NE', '2000 NY', '2000 WY', '2004 AK', '2004 ME', '2004 MS', '2004 NY', '2008 MT', '2008 NJ', '2008 NY', '2008 PA', '2008 SD', '2008 WY',
+const KNOWN_EXC = new Set(['2000 GA', '2000 IA', '2000 WY', '2004 AK', '2004 ME', '2004 MS', '2004 NY', '2008 MT', '2008 NJ', '2008 NY', '2008 PA', '2008 SD', '2008 WY',
   '2012 CT', '2012 ME', '2012 NY', '2016 AZ', '2016 MA', '2016 ME', '2016 PA', '2016 WA', '2020 AK', '2020 KS', '2020 ME', '2024 AK', '2024 IL', '2024 MA', '2024 MD', '2024 ND', '2024 NE', '2024 NY', '2024 OR',
   '2024 RI', '2024 VT', '2024 WA', '2024 WY']);
 const exc = []; // [év, tagállam indexe, D eltérés, R eltérés, összes eltérés] ezrelékben (megyei összeg a hivataloshoz képest)
@@ -735,6 +748,7 @@ const bd = (k) => Array.from(bRes[k], (x, i) => (Number.isFinite(x) && Number.is
 const sCol = (Lr, yi) => lay[Lr][yi].s.map((s) => (Number.isFinite(s) ? Math.round(s * 1000) : -1));
 const layOut = (Lr) => { const s24 = sCol(Lr, Y24), s20 = sCol(Lr, Y20), s16 = sCol(Lr, Y16);
   return { s24: encInts(s24), d20: encInts(s20.map((s, u) => (s < 0 ? 0 : s - s24[u]))), d16: encInts(s16.map((s, u) => (s < 0 ? 0 : s - s24[u]))) }; };
+must(incImp.length <= 5, 'váratlanul sok megyében hiányzik a medián háztartási jövedelem: ' + incImp.length);
 const GOT = '2026-12-30';
 const SRC = [
   { id: 'medsl-county', pub: 'MIT Election Data and Science Lab', title: 'County Presidential Election Returns 2000–2016 (GitHub-kiadás, 20190722-es változat)', url: 'https://raw.githubusercontent.com/MEDSL/county-returns/master/countypres_2000-2016.csv', got: GOT, lic: 'a tárolóban nincs licencfájl (a Dataverse-kiadás, doi:10.7910/DVN/VOQCHQ, CC0 – nem ellenőrzött)', kind: 'academic' },
@@ -751,15 +765,15 @@ const SRC = [
 ];
 const stCols = ['d16', 'r16', 'o16', 'd20', 'r20', 'o20', 'd24', 'r24', 'o24', 's12', 's08', 's04', 's00'];
 const status = { 'cty.q': 'doc', 'cty.nf': 'doc', 'cty.al': 'doc', 'cty.b': 'est', 'cty.b16': 'est', 'cty.b20': 'est', 'cty.t16': 'est', 'cty.t20': 'est', 'cty.t24': 'est', 'face.o': 'est', 'face.v': 'est',
-  'st.div': 'doc', 'st.nc': 'doc', 'st.d': 'doc', 'st.r': 'doc', 'st.o': 'doc', 'model.m': 'est', 'model.s': 'est', 'model.beta': 'est', 'model.fe': 'est', 'model.fit': 'est', 'model.g': 'est', 'model.cal': 'est', 'model.turn': 'est', 'exc': 'doc',
+  'st.div': 'doc', 'st.nc': 'doc', 'st.d': 'doc', 'st.r': 'doc', 'st.o': 'doc', 'model.m': 'est', 'model.s': 'est', 'model.beta': 'est', 'model.fe': 'est', 'model.fit': 'est', 'model.g': 'est', 'model.cal': 'est', 'model.turn': 'est', 'model.imp': 'est', 'exc': 'doc',
   'h26.w': 'doc', 'h26.dp': 'doc', 'h26.rp': 'doc', 'h26.inc': 'doc', 'h26.fl': 'doc', 'h26.ro': 'doc', 'h26.del': 'doc', 'h26.nat': 'doc', 'h26.env': 'est', 'tn.b': 'doc', 'tn.vap': 'doc' };
 for (const c of stCols) status['cty.' + c] = 'mixed';
 for (const Lr of LAYERS) for (const c of ['s24', 'd20', 'd16']) status[Lr + '.' + c] = 'est';
 const out = {
   meta: { v: 1, asOf: '2026-12-30', sources: SRC, status,
     notes: ['cty szavazat- és trendoszlopok – soronkénti állapot a cty.q-ban: d = dokumentált (2000–2016 medsl-county, tudományos; 2020 és 2024 tonmcg, harmadlagos); n = ugyanez, de az s04 és az s12 a hivatalos tagállami összegre skálázott becslés (fúziós listák); b = a 2000-es érték hiányzik; c = 2024 dokumentált, 2000–2020 modellbecslés; a = minden év modellbecslés (a tagállami összeg hivatalos: fec, medsl-state); k = nincs külön eredmény (a cty.al[1] megyében számolják); x = nincs elnökválasztás',
-      'st.d/r/o: az adott év forrásának (ysrc) megyei sorai összegezve; Alaszka: hivatalos tagállami összeg (fec). exc: két dokumentált forrás számtani különbsége (a megyei fájl tagállami összege a hivatalos tagállami összeghez képest), modell nélkül',
-      'h26: harmadlagos forrás (wiki-house-2026). tn.s soronként: a = tudományos (medsl-state, house-returns), o = hivatalos (fec); tn.vap: cps',
+      'st.d/r/o: az adott év forrásának (ysrc) megyei sorai összegezve; Alaszka: hivatalos tagállami összeg (fec). exc: két dokumentált forrás számtani különbsége (a megyei fájl tagállami összege a hivatalos tagállami összeghez képest; 2000-ben az összes szavazat a medsl-state jelöltsorainak összege az üres és érvénytelen szavazólapok sorai nélkül), modell nélkül',
+      'h26: harmadlagos forrás (wiki-house-2026); a százalékok a forrás 2026-12-30-i állapotát mutatják, egyes tagállamokban még nem hitelesített eredmények. tn.s soronként: a = tudományos (medsl-state, house-returns), o = hivatalos (fec); tn.vap: cps',
       'A körzeti és a face-értékek modellbecslések: a megyei eredményekhez rögzítve és a cook-pvi indexre kalibrálva; a módszer leírása: tools/data/us/README-lean.md'] },
   yrs: YEARS, ysrc: YEARS.map((y) => (y <= 2016 ? 'medsl-county' : 'tonmcg')),
   cty: { q, d16: col3(Y16, 'd'), r16: col3(Y16, 'r'), o16: col3(Y16, 'o'), d20: col3(Y20, 'd'), r20: col3(Y20, 'r'), o20: col3(Y20, 'o'), d24: col3(Y24, 'd'), r24: col3(Y24, 'r'), o24: col3(Y24, 'o'),
@@ -772,7 +786,7 @@ const out = {
   st: { div: stDiv, nc: sp.st.map((_, s) => ctySt.filter((x) => x === s).length), d: stSum.map((a) => a.map((s) => s.d)), r: stSum.map((a) => a.map((s) => s.r)), o: stSum.map((a) => a.map((s) => s.t - s.d - s.r)) },
   model: { dims: DIMS, m: Array.from(dimM), s: Array.from(dimS), beta, fe, fit: { n: fit.map((f) => f.n), r2: fit.map((f) => r4(f.r2)), sd: fit.map((f) => r4(f.sd)), cv: fit.map((f) => r4(f.r2cv)) },
     g: Array.from(gW), cal: { rho: RHO, lam: LAMBDA, rmse: [r4(calBase.rmse), r4(calA.rmse), r4(rms(pviErr))], whole: [wholeCd.length, r4(rms(wholeErr))] },
-    turn: { beta: turnFit.beta, fe: turnFit.fe, r2: r4(turnFit.r2), sd: r4(turnFit.sd) } },
+    turn: { beta: turnFit.beta, fe: turnFit.fe, r2: r4(turnFit.r2), sd: r4(turnFit.sd) }, imp: incImp },
   exc,
   h26: { src: 'wiki-house-2026', w: H.w.join(''), dp: encInts(H.dp), rp: encInts(H.rp), inc: H.inc.join(''), fl: H.fl.join(''), ro: H.ro.join(''), del: { st: sp.del.map((f) => stIdx.get(f)), w: del.map((d) => d.w), p: del.map((d) => d.p) },
     nat: natH, env: { e: r4(bEnv[0]), inc: r4(bEnv[1]), raw: r4(envRaw), med: r4(envMed), nat: r4(envNat), n: cont.length, sd: r4(perfSd) } },
@@ -788,7 +802,7 @@ say('táblaméretek (bájt):', Object.entries(out).map(([k, v]) => `${k} ${sizeO
 say('megyei oszlopok:', Object.entries(out.cty).map(([k, v]) => `${k} ${sizeOf(v)}`).join(', '));
 say('face-oszlopok:', Object.entries(out.face).map(([k, v]) => `${k} ${sizeOf(v)}`).join(', '));
 say(`megyei státuszok (cty.q): ${[...'dnbcakx'].map((c) => `${c} ${[...q].filter((x) => x === c).length}`).join(', ')}`);
-say(`\nstandardizálás (népességgel súlyozott megyei átlag ± szórás, 50 tagállam + DC): ${DIMS.map((d, k) => `${d} ${dimM[k]}±${dimS[k]}`).join(', ')}; becsült medián jövedelem: ${mhiEst} megye`);
+say(`\nstandardizálás (népességgel súlyozott megyei átlag ± szórás, 50 tagállam + DC): ${DIMS.map((d, k) => `${d} ${dimM[k]}±${dimS[k]}`).join(', ')}; becsült medián jövedelem: ${mhiEst} megye (${incImp.map(([i, v]) => `${sp.cty[i]}: ${v} dollár`).join(', ')})`);
 say('\nregresszió (8 dimenzió + 9 körzeti állandó; súly: kétpárti szavazat; csak dokumentált egységek):');
 say('év    n     R²      R²(cv5) szórás(logit) RMSE(arány)  ' + DIMS.map((d) => d.padStart(7)).join(''));
 for (let yi = 0; yi < NY; yi++) say(`${YEARS[yi]}  ${fit[yi].n}  ${fit[yi].r2.toFixed(4)}  ${fit[yi].r2cv.toFixed(4)}   ${fit[yi].sd.toFixed(4)}       ${fit[yi].rmse.toFixed(4)}     ` + beta[yi].map((b) => b.toFixed(3).padStart(7)).join(''));

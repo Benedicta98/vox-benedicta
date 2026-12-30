@@ -133,13 +133,13 @@ export interface HouseTable {
   w: string;
   /** A helyet a választás napján birtokló képviselő pártja: D, R, O vagy `-` (betöltetlen vagy ismeretlen); dokumentált névsorból, azonos körzetszám szerint (az újraosztás utáni első választáson – 2012, 2022 – és az évtized közbeni átrajzolásoknál a körzetszám más területet jelölhet). */
   h: string;
-  /** Jelzők helyenként egy karakter (kód − 48, bitek): 1 a hivatalban lévő indult, 2 és nyert, 4 nincs közölt szavazatszám (egyhangú), 8 második forduló vagy rangsorolásos zárókör döntött, 16 nem indult mindkét nagy párt, 32 kivétel (2018 NC-09: nem hitelesített eredmény). Az 1–2. bit 2012–2022-ben dokumentált (FEC), 2024-ben névegyeztetésből becsült. */
+  /** Jelzők helyenként egy karakter (kód − 48, bitek): 1 a hivatalban lévő indult, 2 és nyert, 4 nincs közölt szavazatszám (egyhangú), 8 a szavazatok a döntő forduló számai (louisianai pótforduló; Maine 2. körzetében 2018-ban és 2024-ben a rangsorolásos számlálás záróköre), 16 nem indult mindkét nagy párt, 32 kivétel (2018 NC-09: nem hitelesített eredmény). Hivatalban lévő: a választás napján ülő képviselő, aki az általános választás (a 8-as jelzőnél a döntő forduló) érdemi jelöltje – az előválasztáson kiesett, 10 % alatt maradt képviselő nem az; helyenként egy jelző. Az 1–2. bit 2012–2022-ben dokumentált (a FEC jelzője, 14 helyen a választás napi névsor alapján javítva), 2024-ben névegyeztetésből becsült. */
   f: string;
-  /** A demokrata jelöltek szavazataránya az összes felsorolt szavazatból, 0,1 %; 0, ha nincs szavazatszám. */
+  /** A demokrata jelöltek szavazataránya a felsorolt jelöltek összes szavazatából (a szórvány beírt szavazatok nélkül), 0,1 %; 0, ha nincs szavazatszám. Dokumentált: FEC (2012–2022), Clerk (2024); kilenc sor a másik hivatalos, illetve az egyetemi forrásból javítva (lásd a fejléc megjegyzéseit). */
   d: IntCol;
   /** A republikánus jelöltek szavazataránya, 0,1 %. */
   r: IntCol;
-  /** A felsorolt jelöltek összes szavazata, darab; 0 = nincs dokumentált adat. */
+  /** A felsorolt jelöltek összes szavazata, darab; 0 = nincs dokumentált adat. A 8-as jelzőnél a döntő forduló szavazatai; 2022-ben Maine 2. körzete és Alaszka az első kör (első helyes szavazatok) számaival szerepel. */
   t: IntCol;
   /** Forrás ciklusonként (`fec`, `clerk`). */
   src: string[];
@@ -158,7 +158,7 @@ export interface SenateTable {
   w: string;
   /** A helyet a választás napján birtokló szenátor pártja vagy `-`. */
   h: string;
-  /** Jelzők (kód − 48, bitek): 1 a hivatalban lévő indult, 2 és nyert, 4 nincs szavazatszám, 8 második forduló döntött, 16 nem indult mindkét nagy párt, 32 időközi választás. */
+  /** Jelzők (kód − 48, bitek): 1 a hivatalban lévő indult, 2 és nyert, 4 nincs szavazatszám, 8 a szavazatok a döntő második forduló számai, 16 nem indult mindkét nagy párt, 32 időközi választás. */
   f: string;
   /** A demokrata szavazatarány, 0,1 %. */
   d: IntCol;
@@ -184,7 +184,7 @@ export interface AggTable {
   vd: number[]; vr: number[]; vo: number[]; vt: number[];
   /** Közölt szavazatszám nélküli (egyhangú) versenyek száma. */
   nov: number[];
-  /** Induló hivatalban lévők száma, illetve közülük az újraválasztottak (státusz az `inc` szerint). */
+  /** Versenyek száma, ahol a választás napján ülő tag az általános választás érdemi jelöltje volt, illetve ahol ülő tag nyert (darab; versenyenként egy – két ülő tag versenye egy indulás és egy győzelem; az előválasztáson kiesettek nem számítanak; státusz az `inc` szerint). */
   ir: number[]; iw: number[];
   /** Pártot váltó helyek száma a választás napján hivatalban lévőhöz képest (betöltetlen hely nem számít). A Képviselőházban azonos körzetszám szerint: az újraosztás utáni első választáson (1982, 1992, 2002, 2012, 2022) felülbecsül, mert a körzetszám más területet jelölhet. */
   fl: number[];
@@ -200,7 +200,7 @@ export interface AggTable {
   swn?: number[];
   /** Csak a Képviselőháznál: a körzeti kilengés szórása (`sw`) és átlaga (`swm`, előjeles: + a demokraták felé), 0,1 százalékpont; becslés. */
   sw?: number[]; swm?: number[];
-  /** Az újraindulási adatok státusza ciklusonként egy karakter: `d` dokumentált (FEC-jelző), `e` névegyeztetésből becsült. */
+  /** Az újraindulási adatok státusza ciklusonként egy karakter: `d` dokumentált (2002–2022: a FEC jelzője, a választás napi névsor alapján tételesen javítva), `e` névegyeztetésből becsült (1976–2000, 2024). */
   inc: string;
   /** Forrás ciklusonként (`medsl`, `fec`, `clerk`). */
   src: string[];

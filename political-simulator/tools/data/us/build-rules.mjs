@@ -64,6 +64,7 @@ src('senate', 'U.S. Senate', 'Powers and procedures pages; veto, cloture and imp
 src('crsGap', 'Congressional Research Service', 'RS20348 Federal Funding Gaps: A Brief Overview, v49 (2026-05-26), summary', 'https://api.congress.gov/v3/crsreport/RS20348', GOT, PD, 'official');
 src('omb27', 'Office of Management and Budget', 'Historical Tables FY2027: introduction and Table 7.3 (statutory debt limits)', 'https://www.whitehouse.gov/omb/information-resources/budget/historical-tables/', GOT, PD, 'official');
 src('cen20', 'U.S. Census Bureau', '2020 Census apportionment table', 'https://www2.census.gov/programs-surveys/decennial/2020/data/apportionment/', GOT, PD, 'official');
+src('cl', 'unitedstates/congress-legislators', 'legislators-current, legislators-historical (YAML): terms of the non-voting members of the House', 'https://github.com/unitedstates/congress-legislators', GOT, 'CC0-1.0', 'tertiary');
 src('scotus', 'Supreme Court of the United States', 'Members of the Court', 'https://www.supremecourt.gov/about/members_text.aspx', GOT, PD, 'official');
 src('wpShut', 'Wikipedia', 'Government shutdowns in the United States', 'https://en.wikipedia.org/w/index.php?oldid=1393098669', GOT, CC, 'tertiary');
 src('wpNom', 'Wikipedia', 'Democratic and Republican Party presidential primaries 2012–2024 (7 pages)', 'https://en.wikipedia.org/wiki/United_States_presidential_primary', GOT, CC, 'tertiary');
@@ -116,7 +117,7 @@ function fromG(key, gkey, parse) {
 const num = (v) => { const t = fn(v); return /^-?\d+(\.\d+)?$/.test(t) ? +t : undefined; };
 
 // --- jogállás
-def('status', 'e', ['s', 'd', 't']); def('status.cong', 'e', ['v', 'd', 'r']); def('status.pres', 'b');
+def('status', 'e', ['s', 'd', 't']); def('status.cong', 'e', ['v', 'd', 'r', '0']); def('status.pres', 'b');
 fromG('status', 'kind', (v) => ({ state: 's', 'federal district': 'd', territory: 't' })[v]);
 for (let i = 0; i < N; i++) {
   const st = USPS[i], kind = cells.status[i]?.v; must(kind, 'hiányzó jogállás: ' + st);
@@ -770,6 +771,34 @@ must(/nine since 1869/.test(ir.judges_tenure.rule), 'kilenc bíró 1869 óta'); 
 must(/Electoral Count Reform Act of 2022/.test(ir.ec_election_day.citation), 'ECRA 2022'); fhist('ec.object', 0, 2022, '1m', 'u', []);
 // az elektorok ülésnapja a 2022-es törvény előtt a december második szerdáját követő hétfő volt: az előkészített táblákban nincs benne (háttértudás: u)
 fhist('ec.meet', 0, 2022, 'dec-mon-after-wed2', 'u', []);
+// Az elektori testület létszámát, a szükséges többséget és a négyéves ciklust a NARA választásonkénti táblái minden választásra rögzítik:
+// ezeknek a celláknak az évjárata az első olyan választás éve, amelytől az érték megszakítás nélkül a mai.
+const NARA_SINCE = {};
+{
+  const E = J('executive-courts-ec/ec_elections.json').elections.slice().sort((a, b) => a.year - b.year);
+  must(E.length === 60 && E[E.length - 1].year === 2024, 'a NARA választási táblája');
+  const since = (ok) => { let y = 0; E.forEach((e, i) => { if (ok(e, E[i - 1])) { if (!y) y = e.year; } else y = 0; }); must(y > 0, 'a NARA táblája nem igazolja a mai értéket'); return y; };
+  NARA_SINCE['ec.size'] = since((e) => e.nara_total === F['ec.size'].v && e.electors_total === F['ec.size'].v);
+  NARA_SINCE['ec.maj'] = since((e) => e.majority === F['ec.maj'].v);
+  NARA_SINCE['pres.term'] = since((e, prev) => !!prev && e.year - prev.year === F['pres.term'].v);
+  for (const k of ['ec.size', 'ec.maj', 'pres.term']) { must(F[k].p === 'o', 'NARA-évjárat csak megnyitott cellára: ' + k); F[k].a = NARA_SINCE[k]; if (!F[k].s.includes('naraEC')) F[k].s = [...F[k].s, 'naraEC']; }
+}
+// A Ház szavazati jog nélküli tagjai: a kongresszusi tagnyilvántartás ciklusai szerint 1981 és 2009 között öt egységnek volt küldötte vagy állandó biztosa,
+// az Északi-Mariana-szigetek első küldöttjének ciklusa 2009. január 6-án kezdődött.
+const DELEG = {};
+{
+  const T = csv(path.join(STAGE, 'congress/terms.csv')).filter((r) => r.type === 'rep' && TERR.concat('DC').includes(r.state));
+  must(T.length > 100, 'kevés küldötti ciklus a tagnyilvántartásban');
+  const seated = (d) => [...new Set(T.filter((r) => r.start <= d && d < r.end).map((r) => r.state))].sort().join(' ');
+  const first = (st) => T.filter((r) => r.state === st).map((r) => r.start).sort()[0];
+  DELEG.mp = first('MP'); DELEG.five = first('AS');
+  must(DELEG.mp === '2009-01-06' && DELEG.five === '1981-01-05', 'a küldöttek első ciklusai: ' + DELEG.mp + ' ' + DELEG.five);
+  for (let y = 1981; y <= 2008; y++) must(seated(y + '-07-01') === 'AS DC GU PR VI', 'öt szavazati jog nélküli tag: ' + y);
+  for (let y = 2009; y <= 2026; y++) must(seated(y + '-07-01') === 'AS DC GU MP PR VI', 'hat szavazati jog nélküli tag: ' + y);
+  must(seated(DELEG.mp) === 'AS DC GU MP PR VI' && !T.some((r) => r.state === 'MP' && r.start < DELEG.mp), 'az Északi-Mariana-szigetek küldöttje');
+  fhist('house.deleg', 0, DELEG.five, null, 'c', ['cl']); fhist('house.deleg', DELEG.five, DELEG.mp, 5, 'c', ['cl']);
+  hist('status.cong', 'MP', 0, DELEG.mp, '0', 'c', ['cl']);
+}
 // az elnöki utódlás rendje (3 U.S.C. §19)
 const SUCC = ['vp', 'spk', 'ppt', 'state', 'treas', 'def', 'ag', 'int', 'agri', 'comm', 'labor', 'hhs', 'hud', 'dot', 'energy', 'edu', 'va', 'dhs'];
 {
@@ -939,6 +968,8 @@ chk('megtartó bírói választás', cnt('jud.ret', (v) => v !== '0').length, 19
   chk('népszavazási minősített többség', got.join(' '), 'CO FL IL NH'); for (const st of got) must(cv('amend.ratify', st) === want[st][0] && ES[st].ballot_measure_supermajority.v.pct === want[st][1], 'megerősítési küszöb: ' + st); }
 // az előválasztási hónapok az FEC-tábla utolsó ciklusaival egyeznek
 for (const [key, y] of [['prim.month.mid', 2026], ['prim.month.pres', 2024]]) for (let i = 0; i < N; i++) { const c = cells[key][i], d = fecc.p[CY.indexOf(y) * N + i]; if (c && !c.na) must(d > 0 && Math.floor(d / 100) === c.v, `előválasztási hónap: ${key} ${USPS[i]}`); else must(!(d > 0), `hiányzó előválasztási hónap: ${key} ${USPS[i]}`); }
+chk('NARA-évjáratok (elektorok száma, többség, elnöki ciklus)', Object.entries(NARA_SINCE).map(([k, y]) => `${k} ${y}`).join(', '), 'ec.size 1964, ec.maj 1964, pres.term 1796');
+chk('a Ház szavazati jog nélküli tagjai: öt egység ettől, hat ettől', DELEG.five + ', ' + DELEG.mp, '1981-01-05, 2009-01-06');
 REP.push(`a helyek és a körzetek egyező számából levezetett egymandátumos szerkezet: felsőház ${smdDerived.u}, alsóház ${smdDerived.l} egység`);
 if (mmdOdd.length) REP.push('többmandátumos cellák, amelyek helyösszege eltér a létszámcellától: ' + mmdOdd.join('; '));
 REP.push('előválasztási hónapok az FEC utolsó ciklusaival egyeznek: félidős ' + cnt('prim.month.mid', () => true).length + ', elnökválasztási ' + cnt('prim.month.pres', () => true).length + ' egység');
@@ -983,7 +1014,7 @@ const out = {
       'A kormányzati cellák többsége a Book of the States 2021 állapota, a helyi szabályoké 1992 (választott tisztségek) és 2012 (megyei testületek, iskolaszékek); az évjárat a forráscsoportban áll.',
       'A 2026-ban elfogadott, szabálycellát módosító népszavazások a szavazás napjától számítanak (a hatálybalépés napja nincs dokumentálva).',
       'A változáslista sorai korábbi értékek: [f, t) időszak ééééhhnn alakban; 0 = ismeretlen kezdet; 00 hónap vagy nap = a forrás csak évet vagy hónapot ad (az olvasó a megnevezett év, illetve hónap végéig a korábbi értéket adja pontatlan jelöléssel, az újat a következő év, illetve hónap első napjától); az üres érték azt jelenti, hogy a korábbi érték nincs dokumentálva.',
-      'Változási sor nélküli cella az évjárata előtti napokra csak visszavetített feltevés: a forrás az évjárat állapotát rögzíti. Az alkotmány szövegéből vett cellák évjárata 1992 (a 27. kiegészítés ratifikálása).',
+      'Változási sor nélküli cella az évjárata előtti napokra csak visszavetített feltevés: a forrás az évjárat állapotát rögzíti. Az alkotmány szövegéből vett cellák évjárata 1992 (a 27. kiegészítés ratifikálása); az elektori testület létszámáé, a szükséges többségé és az elnöki ciklusé az az első választás, amelytől a NARA választásonkénti táblái megszakítás nélkül a mai értéket mutatják.',
       'A leg.u.mmd és a leg.l.mmd kulcs „N x 1” értéke levezetett cella: ott áll, ahol a helyek és a körzetek dokumentált száma megegyezik, vagyis minden körzet egymandátumos.'] },
   st: { u: USPS, keys: encStrs(KEYS), t: KEYS.map((k) => KD[k].t).join(''), dom: encStrs(KEYS.map((k) => (KD[k].dom ? [...KD[k].dom].join(' ') : ''))), v: encStrs(stV), p: stP, s: encInts(stS) },
   ss: ssList.map((x) => [x.a, ...x.ids.map((id) => sI.get(id))]),

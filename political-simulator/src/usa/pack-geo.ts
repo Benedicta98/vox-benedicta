@@ -294,6 +294,19 @@ export function faceHost(): Int32Array {
 }
 /** Az alakzat nélküli lapok indexei (növekvő sorrendben). */
 export function shapelessFaces(): number[] { return Array.from(col(P.f.host.i)); }
+let guestCache: Map<number, number[]> | null = null;
+/**
+ * Azok az alakzat nélküli lapok, amelyeknek a területét ez a lap viseli (a `faceHost` fordítottja, növekvő sorrendben); a legtöbb lapnál üres.
+ * A térképen egy alakzatra mutatva a lap saját sora mellett ezeket is fel kell sorolni, különben a népességük nem látszik sehol.
+ * Csak megjelenítési segédadat: a vendéglapok körzetkódjai eltérhetnek a gazdáétól, ezért az összesítések mindig a laptáblából készüljenek.
+ */
+export function hostedFaces(piece: number): number[] {
+  if (!guestCache) {
+    guestCache = new Map(); const h = faceHost();
+    for (const f of shapelessFaces()) { const l = guestCache.get(h[f]); if (l) l.push(f); else guestCache.set(h[f], [f]); }
+  }
+  return guestCache.get(piece) ?? [];
+}
 
 const invCache = new Map<GeoLayer, { start: Int32Array; list: Int32Array }>();
 /** Az egységek száma a rétegben (a legnagyobb előforduló index + 1): 56 tagállam, 3 235 megye, 441 kongresszusi körzet a küldöttekkel, 1 958 felső- és 4 873 alsóházi körzet. */

@@ -137,6 +137,11 @@ export interface LeanModel {
   cal: { rho: number; lam: number; rmse: number[]; whole: number[] };
   /** Részvételi modell 2024-re: logit(szavazat / CVAP) együtthatói ugyanazokra a dimenziókra, körzeti állandók, R², maradék szórás. */
   turn: { beta: number[]; fe: number[]; r2: number; sd: number };
+  /**
+   * Becsült medián háztartási jövedelem ott, ahol a forrás (ACS) nem közöl értéket: [megyesor, dollár] párok; a tagállami medián ×
+   * a megye és a tagállam egy főre jutó jövedelmének aránya. A modell ezzel az értékkel számolt.
+   */
+  imp: number[][];
 }
 /** A 2026. november 3-i képviselőházi választás körzetenként (a `cd120` sorrendjében); dokumentált, harmadlagos forrásból. */
 export interface LeanHouse2026 {
@@ -193,7 +198,7 @@ export interface LeanPack {
   sldl: LeanDistrictTable;
   st: LeanStateTable;
   model: LeanModel;
-  /** A megyei fájl és a hivatalos tagállami összeg 0,5 %-nál nagyobb eltérései: [év, tagállamindex, D, R, összes eltérés ezrelékben]. */
+  /** A megyei fájl és a hivatalos tagállami összeg 0,5 %-nál nagyobb eltérései: [év, tagállamindex, D, R, összes eltérés ezrelékben]; dokumentált (két forrás különbsége). */
   exc: number[][];
   h26: LeanHouse2026;
   tn: LeanTurnoutSeries;
@@ -291,7 +296,10 @@ export function leanNationalShare(year: LeanVoteYear): number {
 }
 /** A megyei forrás és a hivatalos tagállami összeg 0,5 %-nál nagyobb eltérése egy tagállam-évben (relatív eltérés, pl. −0,016 = −1,6 %). */
 export interface LeanSourceException { year: number; st: number; d: number; r: number; total: number }
-/** Az ismert eltérések listája (a megyei fájl tagállami összege a hivatalos tagállami összeghez képest). Dokumentált források számtani különbsége. */
+/**
+ * Az ismert eltérések listája (a megyei fájl tagállami összege a hivatalos tagállami összeghez képest). Dokumentált források számtani különbsége.
+ * 2000-ben a tagállami összes szavazat az érvényes szavazatok összege (üres és érvénytelen szavazólapok nélkül) – ugyanaz, mint az elections.json-ban.
+ */
 export function leanSourceExceptions(): LeanSourceException[] {
   return memo('exc', () => P.exc.map(([year, st, d, r, t]) => ({ year, st, d: d / 1000, r: r / 1000, total: t / 1000 })));
 }
@@ -392,6 +400,24 @@ export function leanRawDims(p: LeanProfileInput): number[] {
 }
 /** A profil standardizált vektora (z-értékek) a `leanDims()` sorrendjében; hiányzó bemenetnél `NaN`. */
 export function leanZ(p: LeanProfileInput): number[] { return leanRawDims(p).map((x, k) => (x - P.model.m[k]) / P.model.s[k]); }
+/** Egy megye becsült medián háztartási jövedelme (ahol a forrás nem közöl értéket): megyesor és dollár. */
+export interface LeanIncomeEstimate { row: number; inc: number }
+/**
+ * Azok a megyék, amelyekre az ACS nem közöl medián háztartási jövedelmet (a units.json profiljában ezért hiány áll), a modellben
+ * használt becsült értékkel (dollár): tagállami medián × a megye és a tagállam egy főre jutó jövedelmének aránya. Modellbecslés.
+ */
+export function leanIncomeEstimates(): LeanIncomeEstimate[] {
+  return memo('imp', () => P.model.imp.map(([row, inc]) => ({ row, inc })));
+}
+/**
+ * Egy megye standardizált vektora a units.json profiljából: ugyanaz, mint a `leanZ`, de ahol a profilban nincs medián jövedelem
+ * (nem pozitív vagy `NaN`), ott a modell becsült értékével (`leanIncomeEstimates`) számol – így minden szavazó megyére véges vektort ad.
+ */
+export function leanCountyZ(row: number, p: LeanProfileInput): number[] {
+  if (p.inc > 0) return leanZ(p);
+  const e = leanIncomeEstimates().find((x) => x.row === row);
+  return leanZ(e ? { ba: p.ba, dens: p.dens, blk: p.blk, his: p.his, asn: p.asn, ain: p.ain, a65: p.a65, inc: e.inc } : p);
+}
 /** Az adott év együtthatói: `beta` dimenziónként (logit / szórás), `fe` körzetenként (division 1–9; logit). Modellbecslés. */
 export function leanCoef(year: number): { beta: number[]; fe: number[] } { const yi = yearIndex(year); return { beta: P.model.beta[yi], fe: P.model.fe[yi] }; }
 /** Egy dimenzió együtthatójának évsora (2000 … 2024): ez az átrendeződés adata. Modellbecslés. */

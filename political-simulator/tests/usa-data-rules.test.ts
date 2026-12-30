@@ -27,8 +27,8 @@ test('amerikai szabályok: méret, fejléc, források', () => {
   assert.ok(bytes <= 150000, `rules.json ${bytes} bájt, a keret 150 000`);
   const m = rulesMeta();
   assert.equal(m.v, 1); assert.equal(m.asOf, '2026-12-30');
-  assert.equal(m.sources.length, 53);
-  assert.equal(new Set(m.sources.map((s) => s.id)).size, 53);
+  assert.equal(m.sources.length, 54);
+  assert.equal(new Set(m.sources.map((s) => s.id)).size, 54);
   assert.deepEqual([...new Set(m.sources.map((s) => s.kind))].sort(), ['official', 'tertiary']);
   assert.ok(m.sources.every((s) => s.pub.length > 2 && s.title.length > 2 && s.got >= '2026-11-01' && s.got <= m.asOf && s.lic.length >= 3));
   // a két keresési összefoglalónak nincs megnyitott oldala, ezért címe sincs; minden más forrás https-címmel áll
@@ -223,7 +223,7 @@ test('amerikai szabályok: kézzel ellenőrzött tagállami értékek', () => {
 
 test('amerikai szabályok: tagállami változáslista és korábbi állapotok', () => {
   const ch = stRuleChanges();
-  assert.equal(ch.length, 202);
+  assert.equal(ch.length, 203);
   assert.ok(ch.every((r) => r.st >= 0 && r.st < 56 && isStRuleKey(r.key) && r.lo < r.hi && (r.proof === 'o' || r.proof === 'c' || r.proof === 'u')));
   // a sorok kulcsonként és egységenként időrendben állnak, átfedés nélkül; az értékek a kulcs tartományába esnek
   ch.forEach((r, i) => {
@@ -304,7 +304,7 @@ test('amerikai szabályok: tagállami változáslista és korábbi állapotok', 
   assert.deepEqual(atStart, ['AZ gov.succ']);
   // ennyi cella értéke tér el a maitól az öt történelmi kezdőnapon (2001, 2009, 2017, 2021, 2025) a változáslista szerint,
   // és ennyi esik közülük csak évre vagy hónapra ismert változás évébe (2017: Vermont; 2021: kilenc; 2025: tizenegy cella)
-  assert.deepEqual(differ, [153, 141, 114, 75, 26]);
+  assert.deepEqual(differ, [154, 142, 114, 75, 26]);
   assert.deepEqual(inexact, [0, 0, 1, 9, 11]);
 });
 
@@ -318,7 +318,7 @@ test('amerikai szabályok: szövetségi értékek és történetük', () => {
   assert.ok(Math.abs(ruleFraction(f('cloture.leg')) * Number(f('senate.size')) - 60) < 1e-9); assert.ok(Number.isNaN(ruleFraction('1m'))); assert.ok(Number.isNaN(ruleFraction('0')));
   assert.equal(ruleFraction('2/3'), 2 / 3); assert.equal(Math.ceil(ruleFraction(f('amend.ratify')) * Number(f('states'))), 38);
   // változáslista: 1917, 1975, 2013, 2017
-  assert.equal(fedRuleChanges().length, 12);
+  assert.equal(fedRuleChanges().length, 14);
   assert.deepEqual(fat('cloture.leg', '1950-01-01'), ['2/3', 'doc']); assert.deepEqual(fat('cloture.leg', '2001-01-01'), ['3/5', 'doc']); assert.equal(fat('cloture.leg', '1900-01-01')[1], 'none');
   assert.deepEqual(fat('cloture.nom', '2009-01-01'), ['3/5', 'doc']); assert.deepEqual(fat('cloture.nom', '2013-06-01'), ['3/5', 'est']); assert.deepEqual(fat('cloture.nom', '2014-01-01'), ['1/2', 'doc']); assert.deepEqual(fat('cloture.nom', '2017-01-01'), ['1/2', 'doc']);
   assert.deepEqual(fat('cloture.sc', '2017-01-01'), ['3/5', 'doc']); assert.deepEqual(fat('cloture.sc', '2017-05-01'), ['1/2', 'doc']);
@@ -341,7 +341,20 @@ test('amerikai szabályok: szövetségi értékek és történetük', () => {
     if (d === '2027-01-01') { assert.equal(a.v, fedRuleValue(k), k + ': kezdőnapi szövetségi érték'); assert.equal(ruleGrade(a), ruleGrade(fedRuleCell(k))); }
   }
   // a kezdőnapi állapotot leíró kulcs korábbi napra csak visszavetítés
-  const fs = fedRuleAt('fund.status', day('2021-01-01')); assert.deepEqual([fs.v, fs.status, fs.back], ['cr', 'est', true]);
+  // a csomag állapotnapjának pillanatképét leíró kulcsok korábbi évre nem vetíthetők vissza: nincs dokumentált adat
+  const fs = fedRuleAt('fund.status', day('2021-01-01')); assert.deepEqual([fs.v, fs.status, fs.back, fs.proof, fs.asOf], ['cr', 'none', false, null, 0]);
+  for (const k of ['fund.fy', 'fund.until', 'npv.members', 'npv.ev'] as const) { assert.equal(fedRuleAt(k, day('2025-01-01')).status, 'none'); assert.equal(fedRuleAt(k, day('2026-06-01')).status, 'doc'); }
+  // a változási sor nélküli többi kulcs korábbi évre a mai érték visszavetítése (modellfeltevés)
+  const eb = fedRuleAt('ec.bind', day('2017-01-01')); assert.deepEqual([eb.v, eb.status, eb.back], ['b', 'est', true]);
+  // az elektori testület létszáma, a többség és a négyéves ciklus évjárata a NARA választásonkénti tábláiból: 1964, illetve 1796 óta változatlan
+  assert.deepEqual([fedRuleCell('ec.size').asOf, fedRuleCell('ec.maj').asOf, fedRuleCell('pres.term').asOf], [1964, 1964, 1796]);
+  assert.deepEqual(fedRuleCell('pres.term').src, ['usc3', 'naraEC']); assert.deepEqual(fat('ec.size', '2001-01-01'), [538, 'doc']); assert.deepEqual(fat('ec.maj', '1965-01-01'), [270, 'doc']);
+  assert.deepEqual([fedRuleAt('ec.size', day('1960-01-01')).status, fedRuleAt('ec.size', day('1960-01-01')).back], ['est', true]);
+  // a Ház szavazati jog nélküli tagjai: 1981 és 2009 között öten, az Északi-Mariana-szigetek küldöttjének első ciklusa 2009. január 6-án kezdődött
+  assert.deepEqual(fat('house.deleg', '2001-01-01'), [5, 'doc']); assert.deepEqual(fat('house.deleg', '2009-01-05'), [5, 'doc']); assert.deepEqual(fat('house.deleg', '2009-01-06'), [6, 'doc']);
+  assert.equal(fat('house.deleg', '1975-01-01')[1], 'none'); assert.deepEqual(fedRuleAt('house.deleg', day('2001-01-01')).src, ['cl']); assert.equal(ruleGrade(fedRuleAt('house.deleg', day('2001-01-01'))), 't');
+  assert.deepEqual(at('MP', 'status.cong', '2009-01-05'), ['0', 'doc']); assert.deepEqual(at('MP', 'status.cong', '2009-01-06'), ['d', 'est']); assert.deepEqual(at('GU', 'status.cong', '2001-01-01'), ['d', 'est']);
+  assert.equal(ruleLabel(RULE_KEYS['status.cong'], '0'), 'nincs képviselet');
   // dátumminták
   assert.equal(iso(ruleDate(f('ec.day'), 2024)), '2024-11-05'); assert.equal(iso(ruleDate(f('ec.day'), 2026)), '2026-11-03'); assert.equal(iso(ruleDate(f('ec.day'), 2028)), '2028-11-07');
   assert.equal(iso(ruleDate(f('ec.day'), 2032)), '2032-11-02'); assert.equal(weekday(ruleDate(f('ec.day'), 2040)), 2);

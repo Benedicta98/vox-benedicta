@@ -15,7 +15,10 @@
 #                                     land area (P.L. 94-171), and the ACS 5-year 2020-2024 counts the partisan model uses (town level).
 #   lean_sld2024_blockpop.csv         2020 block population of the 2024-vintage legislative districts (the vintage of ACS 2020-2024),
 #                                     to detect districts whose lines differ from the 2026 vintage used by the faces.
-import csv, io, os, sys, zipfile, collections
+#   lean_state_total_valid_2000.csv   2000 presidential election, valid ballots per state from the MEDSL state file: the sum of the candidate
+#                                     rows without blank/void rows. The staged state table carries max(totalvotes field, sum of rows),
+#                                     which has a typo for Nebraska (967019 for 697019) and counts blank ballots in MA, NV and NY.
+import csv, io, os, re, sys, zipfile, collections
 
 RAW, STG = sys.argv[1], sys.argv[2]
 ER = os.path.join(RAW, 'election-results')
@@ -106,3 +109,17 @@ for kind, fn in (('sldl', 'SLDL2024_UR_POPAREA.txt'), ('sldu', 'SLDU2024_UR_POPA
         for r in rd: sld.append([kind, r[0], int(r[1])])
 sld.sort()
 wr('lean_sld2024_blockpop.csv', ['kind', 'geoid', 'pop2020'], sld)
+
+# ---------- MEDSL state file, 2000: valid ballots per state = sum of candidate rows without blank/void rows
+# (rows labelled "Blank Vote", "Blank Vote/Scattering", "Over Vote"; the same rule as tools/data/us/build-elections.mjs)
+BLANK = re.compile(r'^(Blank Vote|Blank Vote/Scattering|Over Vote)$', re.I)
+tv = collections.defaultdict(int); allsum = collections.Counter(); blank = collections.Counter()
+with open(os.path.join(ER, 'medsl-github', 'constituency-returns_1976-2016-president.csv'), encoding='utf8', errors='replace') as fh:
+    for r in csv.DictReader(fh):
+        if r['year'] != '2000': continue
+        st = r['state_po']; v = int(r['candidatevotes']) if r['candidatevotes'].isdigit() else 0
+        allsum[st] += v; tv[st] = max(tv[st], int(r['totalvotes']))
+        if BLANK.match(r['candidate'].strip()): blank[st] += v
+assert len(allsum) == 51, len(allsum)
+wr('lean_state_total_valid_2000.csv', ['year', 'state', 'total_staged', 'total_valid'],
+   [[2000, st, max(tv[st], allsum[st]), allsum[st] - blank[st]] for st in sorted(allsum)])

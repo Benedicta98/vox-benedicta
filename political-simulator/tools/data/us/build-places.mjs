@@ -133,9 +133,9 @@ for (const r of rows) {
 }
 // (a legnagyobb megyében, a kaliforniai San Bernardinóban Chino Hills 174 km-re van a megye belső pontjától)
 must(maxCtyDist < 200, `minden pont 200 km-en belül van a fő megye belső pontjától (legnagyobb: ${maxCtyDist.toFixed(1)} km, ${maxCtyRow})`);
-// önellenőrzés a felderítő proj.mjs-ével és a geo építő frames.mjs-ével, ha elérhetők
+// önellenőrzés a felderítő proj.mjs-ével és a geo építő frames.mjs-ével (a census-geo család másolatai a repóban), ha elérhetők
 const projNotes = [];
-for (const [label, file] of [['proj.mjs', path.join(STAGE, '../tmp/census-geo/proj.mjs')], ['frames.mjs', path.join(import.meta.dirname, 'stage/census-geo/frames.mjs')]]) {
+for (const [label, file] of [['proj.mjs', path.join(import.meta.dirname, 'stage/census-geo/proj.mjs')], ['frames.mjs', path.join(import.meta.dirname, 'stage/census-geo/frames.mjs')]]) {
   if (!fs.existsSync(file)) { projNotes.push(label + ': kihagyva (nincs ilyen fájl)'); continue; }
   const mod = await import(pathToFileURL(file).href); let worst = 0;
   for (const r of rows) { const [x, y] = mod.project(r.st, r.ll[0], r.ll[1]); worst = Math.max(worst, Math.abs(x - r.xy[0]), Math.abs(y - r.xy[1])); }
@@ -391,19 +391,52 @@ const pubFin = csv(S('census-governments/sl_finance_wide_selected.csv')).find((r
 must(pubFin && +pubFin.own_source_gen_rev === 1361918463 && +pubFin.direct_gen_exp === 2079737190, 'a közzétett országos helyi összegek: saját bevétel 1 361 918 463, közvetlen általános kiadás 2 079 737 190 ezer $');
 must(Math.abs(ownSum / +pubFin.own_source_gen_rev - 1) < 0.005 && Math.abs(expSum / +pubFin.direct_gen_exp - 1) < 0.005,
   `a megyei összegek a közzétett országos értékhez illenek (saját bevétel ${(ownSum / +pubFin.own_source_gen_rev).toFixed(4)}, kiadás ${(expSum / +pubFin.direct_gen_exp).toFixed(4)})`);
-const emp = new Map(); let empAll = 0, empNoCounty = 0;
+// Létszám: az egységfájl (2022 COG-E Individual Unit File) tételsorai jelzőt hordoznak (Tech Doc 2.4): jelentett C K R T U V Z,
+// imputált A B D G J P Q X (a nem válaszoló egység előző évi adata növekedési rátával, donoregység adata stb.); az üres jelző
+// ismeretlen eredetű. A megyei terület jelzője (eq): 1 = a teljes munkaidős létszám többsége nem imputált tétel, 2 = legalább
+// a fele imputált. A terület létszáma hiányzó adat (−1, eq = 0), ha kimutathatóan hiányos rekordra épülne:
+//   A) a területen van megyei önkormányzat, de a rekordjában nincs teljes munkaidős alkalmazott;
+//   B) üres (sem teljes, sem részmunkaidős alkalmazottat nem tartalmazó) a rekordja egy olyan településnek (az erős
+//      township-rendszerű tizenkét tagállamban town/townshipnek is), amely a terület népességének legalább tizedét adja.
+const EMP_IMP = new Set('ABDGJPQX'), EMP_REP = new Set('CKRTUVZ ');
+const empFn = new Map(), empImpU = new Map();   // egységazonosító → a funkciósorok teljes munkaidős létszáma, ebből imputált
+for (const l0 of fs.readFileSync(path.join(RAW, 'census-governments/apes/x_2022_COG-E_Individual_Unit_Files/22empst.txt'), 'latin1').split(/\r?\n/)) {
+  if (l0.trim() === '') continue;
+  const l = l0.padEnd(80), item = l.slice(17, 20), pid = l.slice(74, 80), ft = +l.slice(20, 30), fl = l[31];
+  must(/^\d{3}$/.test(item) && /^\d{6}$/.test(pid) && Number.isInteger(ft) && ft >= 0, 'a létszámfájl sora: ' + l0);
+  if (item === '000') continue;   // az egység összesítő sora (jelzője Z: összegzés)
+  must(EMP_IMP.has(fl) || EMP_REP.has(fl), 'ismeretlen jelző a létszámfájlban: ' + JSON.stringify(fl));
+  empFn.set(pid, (empFn.get(pid) ?? 0) + ft); if (EMP_IMP.has(fl)) empImpU.set(pid, (empImpU.get(pid) ?? 0) + ft);
+}
+const emp = new Map(); let empAll = 0, empNoCounty = 0, empImpAll = 0;
 for (const r of csv(S('census-governments/unit_employment_2022.csv'))) {
   if (!'12345'.includes(r.type) || r.type === '') continue;
   const ft = +r.ft_total || 0; empAll += ft;
+  must((empFn.get(r.pid6) ?? 0) === ft, 'a funkciósorok összege az egység teljes munkaidős létszáma: ' + r.pid6 + ' ' + r.name);
+  empImpAll += empImpU.get(r.pid6) ?? 0;
   if (r.co_fips.trim() === '') { empNoCounty += ft; continue; }
-  const k = r.st_fips + r.co_fips; must(ctyIdx.has(k), 'a foglalkoztatási egység megyéje a közös sorrendben van: ' + k); emp.set(k, (emp.get(k) ?? 0) + ft);
+  const k = r.st_fips + r.co_fips; must(ctyIdx.has(k), 'a foglalkoztatási egység megyéje a közös sorrendben van: ' + k);
+  let a = emp.get(k); if (!a) emp.set(k, a = { ft: 0, imp: 0, coFt: 0, empty: false });
+  a.ft += ft; a.imp += empImpU.get(r.pid6) ?? 0;
+  if (r.type === '1') a.coFt += ft;
+  else if ((r.type === '2' || (r.type === '3' && STRONG_MCD.has(r.st_fips))) && ft === 0 && (+r.pt_emp || 0) === 0 && +r.pop_enr_func >= 0.1 * areaPop(k)) a.empty = true;
 }
 must(empAll === 11094794, 'helyi önkormányzatok teljes munkaidős létszáma 2022: 11 094 794, most ' + empAll);
 const pubEmp = csv(S('census-governments/public_employment_by_state.csv')).find((r) => r.year === '2022' && r.st_fips === '00' && r.govtype === '003' && r.func === 'EP0005');
 must(pubEmp && +pubEmp.ft_emp === 11104202 && Math.abs(empAll / +pubEmp.ft_emp - 1) < 0.002, 'az egységfájl létszáma a közzétett országos értékhez (11 104 202) illik');
-for (const [k, ft] of emp) { const pop = areaPop(k); must(pop > 0, 'foglalkoztatási terület népessége: ' + k); for (const f of k === '36061' ? NYC : [k]) CA.emp[ctyIdx.get(f)] = Math.round(ft * 10000 / pop); }
+CA.eq = mk(0); const empBroken = { A: [], B: [] }; let empImpAreas = 0;
+for (const [k, a] of emp) {
+  const pop = areaPop(k), i = ctyIdx.get(k); must(pop > 0, 'foglalkoztatási terület népessége: ' + k);
+  const why = CA.co[i] >= 1 && a.coFt === 0 ? 'A' : a.empty ? 'B' : '';
+  const q = why ? 0 : a.ft > 0 && a.imp / a.ft >= 0.5 ? 2 : 1; if (why) empBroken[why].push(k); else if (q === 2) empImpAreas++;
+  for (const f of k === '36061' ? NYC : [k]) { const j = ctyIdx.get(f); CA.eq[j] = q; CA.emp[j] = q === 0 ? -1 : Math.round(a.ft * 10000 / pop); }
+}
+empBroken.A.sort(); empBroken.B.sort();
+must(empBroken.A.join() === '17071,38043,39079,50013,50019', 'létszám: öt területen nincs teljes munkaidős alkalmazott a megyei önkormányzat rekordjában; most ' + empBroken.A.join());
+must(empBroken.B.join() === '19071,27063,27087,29207,38001,46069,46117,48149,53043', 'létszám: kilenc területen üres egy nagy település rekordja; most ' + empBroken.B.join());
+must(empImpAreas === 502, 'létszám: 502 területen a teljes munkaidős létszám legalább fele imputált; most ' + empImpAreas);
 const nycHost = ctyIdx.get('36061'), nycParts = NYC.slice(1).map((f) => ctyIdx.get(f));
-for (const i of nycParts) must(CA.co[i] === -1 && CA.own[i] === CA.own[nycHost] && CA.emp[i] === CA.emp[nycHost] && CA.fq[i] === CA.fq[nycHost] && CA.fq[nycHost] === 1, 'New York megyéinek sorai');
+for (const i of nycParts) must(CA.co[i] === -1 && CA.own[i] === CA.own[nycHost] && CA.emp[i] === CA.emp[nycHost] && CA.fq[i] === CA.fq[nycHost] && CA.fq[nycHost] === 1 && CA.eq[i] === CA.eq[nycHost] && CA.eq[nycHost] === 1, 'New York megyéinek sorai');
 // 1992: választott tisztségviselők megyei területenként. Átkódolás a mai megyékre: Shannon → Oglala Lakota (SD), Wade Hampton →
 // Kusilvak (AK); a megyébe azóta beolvadt virginiai városok (Bedford, Clifton Forge, South Boston) a megyéjükhöz adva.
 // Nem vihető át: Connecticut nyolc régi megyéje (ma kilenc tervezési régió) és négy, azóta felosztott alaszkai terület.
@@ -433,7 +466,9 @@ must(eoStSum === 493830, '1992: a tagállami sorok összege 493 830');
 const inStates = sp.cty.map((g, i) => [g, i]).filter(([g]) => stIdx.get(g.slice(0, 2)) <= 50);
 must(inStates.length === 3144, 'a tagállamok és a fővárosi kerület megyéinek száma 3144');
 const noCount = inStates.filter(([, i]) => CA.co[i] === -1).map(([g]) => g), noFinCa = inStates.filter(([, i]) => CA.own[i] === -1).map(([g]) => g), noEmp = inStates.filter(([, i]) => CA.emp[i] === -1).map(([g]) => g);
-must(noCount.join() === '15005,36005,36047,36081,36085' && noEmp.join() === '15005', 'megyei lefedettség: csak Kalawao hiányzik (és New York négy megyéjén nincs külön darabszám)');
+must(noCount.join() === '15005,36005,36047,36081,36085', 'megyei lefedettség: csak Kalawao hiányzik (és New York négy megyéjén nincs külön darabszám)');
+must(noEmp.join() === ['15005', ...empBroken.A, ...empBroken.B].sort().join(), 'megyei létszám-lefedettség: Kalawao és a hiányos rekordú területek maradnak adat nélkül');
+for (let i = 0; i < NC; i++) must((CA.eq[i] === 0) === (CA.emp[i] === -1) && (CA.emp[i] === -1 || CA.emp[i] > 0), 'a létszám jelzője és értéke összhangban van: ' + sp.cty[i]);
 must(noFinCa.join() === ['15005', ...caBroken.A, ...caBroken.B, ...caBroken.C].sort().join(), 'megyei pénzügyi lefedettség: Kalawao és a hibás rekordú területek maradnak adat nélkül');
 for (const [g, i] of sp.cty.map((g, i) => [g, i])) if (stIdx.get(g.slice(0, 2)) > 50) must(CA.co[i] === -1 && CA.own[i] === -1 && CA.emp[i] === -1 && CA.eoC[i] === -1, 'a területek megyéin nincs adat: ' + g);
 
@@ -458,12 +493,12 @@ const out = {
       'pl.prof.wh': 'doc', 'pl.prof.bl': 'doc', 'pl.prof.hi': 'doc', 'pl.prof.as': 'doc', 'pl.prof.ba': 'doc', 'pl.prof.inc': 'doc', 'pl.prof.pov': 'doc', 'pl.prof.a65': 'doc',
       'pl.fin.rev': 'mixed', 'pl.fin.exp': 'mixed', 'pl.fin.debt': 'mixed', 'pl.fin.q': 'doc',
       'sd.name': 'doc', 'sd.st': 'doc', 'sd.cty': 'doc', 'sd.enr': 'doc', 'sd.rev': 'doc', 'sd.cur': 'doc', 'sd.typ': 'doc',
-      'ca.co': 'doc', 'ca.mu': 'doc', 'ca.tw': 'doc', 'ca.sp': 'doc', 'ca.si': 'doc', 'ca.sdp': 'doc', 'ca.own': 'mixed', 'ca.exp': 'mixed', 'ca.fq': 'doc', 'ca.emp': 'doc',
+      'ca.co': 'doc', 'ca.mu': 'doc', 'ca.tw': 'doc', 'ca.sp': 'doc', 'ca.si': 'doc', 'ca.sdp': 'doc', 'ca.own': 'mixed', 'ca.exp': 'mixed', 'ca.fq': 'doc', 'ca.emp': 'mixed', 'ca.eq': 'doc',
       'ca.eoC': 'doc', 'ca.eoM': 'doc', 'ca.eoT': 'doc', 'ca.eoS': 'doc', 'ca.eoD': 'doc', 'ca.eoSt': 'doc',
     },
     src: {
       pl: ['pep25'], 'pl.gx': ['gaz26'], 'pl.gy': ['gaz26'], 'pl.prof': ['acs5'], 'pl.fin': ['cog22', 'pep25'], sd: ['f33'],
-      ca: ['gus26'], 'ca.own': ['cog22', 'pep25'], 'ca.exp': ['cog22', 'pep25'], 'ca.fq': ['cog22'], 'ca.emp': ['cog22e', 'pep25'],
+      ca: ['gus26'], 'ca.own': ['cog22', 'pep25'], 'ca.exp': ['cog22', 'pep25'], 'ca.fq': ['cog22'], 'ca.emp': ['cog22e', 'pep25'], 'ca.eq': ['cog22e'],
       'ca.eoC': ['eo92'], 'ca.eoM': ['eo92'], 'ca.eoT': ['eo92'], 'ca.eoS': ['eo92'], 'ca.eoD': ['eo92'], 'ca.eoSt': ['eo92'],
     },
     notes: [
@@ -473,10 +508,11 @@ const out = {
       'pl.gx, pl.gy = a térkép rácsának egységei (x km = x0 + gx·q, y km = y0 + gy·q) az összetett Albers-vásznon; a pont a Gazetteer belső pontja.',
       'pl.prof (az első n12 sorra): arányok 0,1 %-ban, inc dollárban (250001 = a forrás felső kódja: 250 000 dollár fölött); −1 = nincs dokumentált adat.',
       'pl.fin (az első n12 sorra): dollár/fő, 2022-es pénzügyi év, a 2022. július 1-jei becsléssel osztva (összevont város–megye kormányzatnál a megye népességével); rev = általános bevétel minden kormányzatközi bevétellel együtt, exp = közvetlen általános kiadás, debt = fennálló adósság; q: 0 = nincs dokumentált adat (az egységnek nincs sora a forrásban, vagy a rekordja hibás: nulla bevétel vagy kiadás, illetve a kettő több mint háromszoros eltérése; az értékek −1), 1 = a tételek többsége jelentett, 2 = a tételek legalább fele a Census imputálása; debt = −1 q ≠ 0 mellett: a forrás negatív adósságot közöl. Town/township sornál a township saját költségvetése.',
-      'sd: a legalább 10 000 tanulós iskolarendszerek a tanulólétszám csökkenő sorrendjében; rev = összes bevétel tanulónként, cur = folyó kiadás tanulónként (dollár, 2024-es pénzügyi év); typ = a fenntartó kormányzat Census-típusa (0 tagállam, 1 megye, 2 település, 3 township, 5 önálló iskolakörzet).',
+      'sd: a legalább 10 000 tanulós iskolarendszerek a tanulólétszám csökkenő sorrendjében; rev = összes bevétel tanulónként, cur = folyó kiadás tanulónként (dollár, 2024-es pénzügyi év); typ = a fenntartó kormányzat Census-típusa (0 tagállam, 1 megye, 2 település, 3 township, 5 önálló iskolakörzet). A Census a hiányzó tételeket az előző évi adat átvitelével pótolja; tételenkénti jelző a felhasznált fájlban nincs.',
       'ca: a közös megyesorrendben; −1 = nincs dokumentált adat. New York City egyetlen megyei terület: a darabszámok New York megye során állnak (nyc.host), a másik négy megye (nyc.parts) darabszáma −1, az egy főre jutó értékek mind az öt soron azonosak.',
-      'ca.own, ca.exp = a területen működő összes helyi önkormányzat saját bevétele (adók, díjak, egyéb) és közvetlen általános kiadása, dollár/fő, 2022-es pénzügyi év; az egységrekordok összege. fq: 0 = nincs dokumentált adat (nincs sor; a megyei önkormányzat rekordja hibás vagy hiányzik; egy a népesség legalább tizedét adó település rekordja hiányos; vagy a terület bevétele és kiadása több mint kétszeresen eltér; az értékek −1), 1 = az általános bevétel többsége jelentett rekordokból, 2 = legalább a fele többségében imputált egységektől. ca.emp = teljes munkaidős helyi önkormányzati alkalmazott 10 000 lakosra (2022. március).',
-      'Figyelmeztetés (pl.fin, ca.own, ca.exp): a Census az egységszintű pénzügyi rekordokat a tagállami becslések bemeneteként adja közre, egyenként nem ellenőrzi őket, és nagy lehet bennük a nem mintavételi hiba; az egyedi értékek tájékoztató jellegűek, az összegzés az építőé, nem a Census közlése.',
+      'ca.own, ca.exp = a területen működő összes helyi önkormányzat saját bevétele (adók, díjak, egyéb) és közvetlen általános kiadása, dollár/fő, 2022-es pénzügyi év; az egységrekordok összege. fq: 0 = nincs dokumentált adat (nincs sor; a megyei önkormányzat rekordja hibás vagy hiányzik; egy a népesség legalább tizedét adó település rekordja hiányos; vagy a terület bevétele és kiadása több mint kétszeresen eltér; az értékek −1), 1 = az általános bevétel többsége jelentett rekordokból, 2 = legalább a fele többségében imputált egységektől.',
+      'ca.emp = a területen működő helyi önkormányzatok teljes munkaidős alkalmazottai 10 000 lakosra (2022. március); az egységrekordok összege. eq: 0 = nincs dokumentált adat (nincs sor; a megyei önkormányzat rekordjában nincs teljes munkaidős alkalmazott; vagy üres egy a népesség legalább tizedét adó település rekordja; az érték −1), 1 = a létszám többsége nem imputált tétel, 2 = legalább a fele a Census imputálása. A több megyére kiterjedő körzetek a Census szerinti (székhely) megyéjükben számítanak.',
+      'Figyelmeztetés (pl.fin, ca.own, ca.exp, ca.emp): a Census az egységszintű pénzügyi és létszámrekordokat a tagállami becslések bemeneteként adja közre, egyenként nem ellenőrzi őket, és nagy lehet bennük a nem mintavételi hiba; az egyedi értékek tájékoztató jellegűek, az összegzés az építőé, nem a Census közlése.',
       'ca.eo* = választott tisztségviselők száma 1992-ben a kormányzat típusa szerint (megye, település, township, iskolakörzet, különleges körzet); eoSt = ugyanez tagállamonként, a közös tagállamsorrendben.',
     ],
   },
@@ -493,7 +529,7 @@ const out = {
   ca: {
     n: NC, yCount: 2026, yFin: 2022, yEo: 1992, nyc: { host: nycHost, parts: nycParts },
     co: encInts(CA.co), mu: encInts(CA.mu), tw: encInts(CA.tw), sp: encInts(CA.sp), si: encInts(CA.si), sdp: encInts(CA.sdp),
-    own: encInts(CA.own), exp: encInts(CA.exp), fq: CA.fq.join(''), emp: encInts(CA.emp),
+    own: encInts(CA.own), exp: encInts(CA.exp), fq: CA.fq.join(''), emp: encInts(CA.emp), eq: CA.eq.join(''),
     eoC: encInts(CA.eoC), eoM: encInts(CA.eoM), eoT: encInts(CA.eoT), eoS: encInts(CA.eoS), eoD: encInts(CA.eoD), eoSt: EOST,
   },
 };
@@ -518,6 +554,7 @@ console.log(`  megyei (összevont) nevező: ${denNotes.join('; ')}`);
 console.log(`iskolarendszerek: ${sd.length}, ${sd.reduce((s, r) => s + +r.enroll, 0)} tanuló; típus: ${['0', '1', '2', '3', '5'].map((t) => t + ' ' + SD.typ.filter((x) => x === +t).length).join(', ')}`);
 console.log(`megyei területek: ${counts.length} (2026): ${JSON.stringify(cs)}`);
 console.log(`  2022: saját bevétel ${ownSum} ezer $ (közzétett országos: ${pubFin.own_source_gen_rev}), közvetlen általános kiadás ${expSum} ezer $ (közzétett: ${pubFin.direct_gen_exp}), népesség ${popSum}; teljes munkaidős létszám ${empAll} (közzétett: ${pubEmp.ft_emp}), ebből megye nélküli egység ${empNoCounty}`);
+console.log(`  létszám: az imputált tételek aránya országosan ${(empImpAll / empAll * 100).toFixed(1)} %; adat nélkül marad ${empBroken.A.length + empBroken.B.length} terület: a megyei önkormányzat rekordjában nincs teljes munkaidős alkalmazott (${empBroken.A.join(' ')}); üres egy nagy település rekordja (${empBroken.B.join(' ')}); többségében imputált (eq = 2): ${empImpAreas}`);
 console.log(`  pénzügyi összeg nélkül marad ${caBroken.A.length + caBroken.B.length + caBroken.C.length} terület: a megyei önkormányzat rekordja hibás vagy nincs (${caBroken.A.length}); nagy település rekordja hiányos (${caBroken.B.length}); a terület bevétele és kiadása több mint kétszeresen eltér (${caBroken.C.length}): ${caBroken.C.join(' ')}; többségében imputált (fq = 2): ${caImp}`);
 console.log(`  1992: ${eoAll} választott tisztségviselő a megyei sorokban, ebből átvéve ${eoShipped} (${eoHave} megye), kimaradt ${eoDropped} (Connecticut régi megyéi és négy felosztott alaszkai terület)`);
 console.log(`bájt: meta ${sec(out.meta)}, pl ${sec(out.pl)} (név ${sec(out.pl.name)}, pont ${sec(out.pl.gx) + sec(out.pl.gy)}, kép ${sec(out.pl.prof)}, pénzügy ${sec(out.pl.fin)}), sd ${sec(out.sd)}, ca ${sec(out.ca)}; összesen ${bytes} / ${MAX}`);

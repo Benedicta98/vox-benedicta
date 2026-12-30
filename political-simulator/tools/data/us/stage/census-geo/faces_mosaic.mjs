@@ -7,7 +7,7 @@
 // szilánk, kerületi vonallal kettévágott blokk), vagy amelynek lapja vízi (ZZ/ZZZ kód, 0 szárazföld), a szomszédjába olvad:
 // abba a már besorolt szomszédba, amellyel a legtöbb kódja egyezik (a megye a legerősebb), holtversenyben a hosszabb közös határ dönt.
 // Kimenet: stage/census-geo/mosaic/<SS>.json (GeoJSON, a kimeneti rács egész koordinátáiban) és report.json.
-// Használat: node tools/data/us/stage/census-geo/faces_mosaic.mjs [SS …]     (alapértelmezés: mind az 56 egység; kb. 1 perc)
+// Használat: node --max-old-space-size=7000 tools/data/us/stage/census-geo/faces_mosaic.mjs [SS …]     (alapértelmezés: mind az 56 egység; kb. 1,5 perc)
 import fs from 'node:fs';
 import path from 'node:path';
 import mapshaper from 'mapshaper';
@@ -105,7 +105,7 @@ for (const ss of states) {
   }
   fs.writeFileSync(path.join(OUT, ss + '.json'), JSON.stringify({ type: 'FeatureCollection', features: feats }));
   const tab = rows.filter((r) => r[0].startsWith(ss)).length, got = new Set(F.filter((f) => f >= 0)).size;
-  report.states[ss] = { pieces: n, slivers: sliver.length, sliverKm2: +sliverArea.toFixed(3), dropped: left.length, droppedKm2: +lostArea.toFixed(3), rounds, tableFaces: tab, drawn: feats.length, assigned: got, pts: pts0, gridPts: pts1, ms: Date.now() - t0 };
-  console.log(ss, JSON.stringify(report.states[ss]));
+  report.states[ss] = { pieces: n, slivers: sliver.length, sliverKm2: +sliverArea.toFixed(3), dropped: left.length, droppedKm2: +lostArea.toFixed(3), rounds, tableFaces: tab, drawn: feats.length, assigned: got, pts: pts0, gridPts: pts1 };
+  console.log(ss, JSON.stringify(report.states[ss]), Date.now() - t0, 'ms');     // a futási idő csak a naplóba kerül: a report.json újrafuttatva bájtra azonos
 }
 if (!only.length) fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report));

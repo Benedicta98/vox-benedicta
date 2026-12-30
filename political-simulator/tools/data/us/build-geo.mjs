@@ -54,6 +54,51 @@ for (let p = 0; p < NP; p++) {
   }
   polysOf.push(polys);
 }
+// Apró rések bezárása. Rés: a darabok uniójának lyuka, vagyis olyan zárt lánc, amelynek élei mentén csak az egyik oldalon áll darab, és amelyet
+// a darabok élei negatív irányban járnak körül. A rácsra kerekítés hagyhat ilyet ott, ahol három lap találkozik. A GAP_MAX-nál kisebb rést az a
+// szomszédos darab kapja meg, amelyik a leghosszabb élen határos vele (holtversenyben a kisebb indexű): a gyűrűje a rés túloldalán megy tovább.
+const GAP_MAX = 0.02;                                             // km² (ennél kisebb alakzat a legnagyobb nagyításnál sem rajzolható ki)
+function unionLoops() {
+  const edge = new Map();                                         // irányított él 'x1,y1,x2,y2' → [darab, sokszög, gyűrű, pontindex]
+  polysOf.forEach((polys, p) => polys.forEach((rings, pi) => rings.forEach((r, ri) => { for (let i = 0, n = r.length; i < n; i++) { const a = r[i], b = r[(i + 1) % n], k = a[0] + ',' + a[1] + ',' + b[0] + ',' + b[1]; must(!edge.has(k), `két gyűrű ugyanabban az irányban járja be a(z) ${k} élt (átfedő darabok)`); edge.set(k, [p, pi, ri, i]); } })));
+  const from = new Map();                                         // kezdőpont → a pár nélküli (csak egy oldalról határolt) élek
+  for (const [k, own] of edge) { const [x1, y1, x2, y2] = k.split(',').map(Number); if (edge.has(x2 + ',' + y2 + ',' + x1 + ',' + y1)) continue; const e = { a: [x1, y1], b: [x2, y2], own, used: false }, s = key(x1, y1); (from.get(s) ?? from.set(s, []).get(s)).push(e); }
+  const loops = [];
+  for (const list of from.values()) for (const e0 of list) {
+    if (e0.used) continue;
+    const walk = [], at = new Map();                              // a bejárt élek; pont → a belőle induló él helye a bejárásban
+    for (let e = e0; e;) {
+      e.used = true; at.set(key(e.a[0], e.a[1]), walk.length); walk.push(e);
+      const kb = key(e.b[0], e.b[1]);
+      if (at.has(kb)) { const loop = walk.splice(at.get(kb)); for (const q of loop) at.delete(key(q.a[0], q.a[1])); loops.push(loop); }   // a visszatérés pontjánál zárul egy egyszerű kör
+      e = (from.get(kb) ?? []).find((c) => !c.used);
+    }
+    must(!walk.length, 'a pár nélküli élek nem zárt láncok');
+  }
+  return loops.map((l) => ({ edges: l, area: l.reduce((s2, e) => s2 + e.a[0] * e.b[1] - e.b[0] * e.a[1], 0) / 2 * Q * Q }));   // vászon-km², előjeles
+}
+let gapsClosed = 0, gapKm2 = 0;
+for (let round = 0; ; round++) {
+  const gap = unionLoops().find((l) => l.area < 0 && -l.area < GAP_MAX);
+  if (!gap) break;
+  must(round < 100, 'túl sok rés');
+  const L = gap.edges, m = L.length, lenOf = new Map();
+  for (const e of L) lenOf.set(e.own[0], (lenOf.get(e.own[0]) ?? 0) + Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]));
+  let P = -1, bl = -1; for (const [p, l] of lenOf) if (l > bl + 1e-9 || (Math.abs(l - bl) <= 1e-9 && p < P)) { P = p; bl = l; }
+  const mine = L.map((e) => e.own[0] === P), k0 = mine.findIndex((v, k) => v && !mine[(k + m - 1) % m]);
+  must(k0 >= 0, `a rést egyetlen darab (${P}) zárja körül: valódi lyuk, nem rés`);
+  let r = 0; while (r < m && mine[(k0 + r) % m]) r++;
+  const [, pi, ri, i0] = L[k0].own, ring = polysOf[P][pi][ri], n = ring.length;
+  must(mine.filter(Boolean).length === r && L.every((e, k) => !mine[k] || (e.own[1] === pi && e.own[2] === ri)), `a(z) ${P}. darab több szakaszon határos a réssel`);
+  for (let j = 0; j < r; j++) must(L[(k0 + j) % m].own[3] === (i0 + j) % n, 'a rés menti élek nem egymást követik a gyűrűben');
+  const next = []; for (let j = r; j <= n; j++) next.push(ring[(i0 + j) % n]);       // a szakasz végpontjától körbe a kezdőpontjáig
+  for (let k = m - 1; k > r; k--) next.push(L[(k0 + k) % m].a.slice());              // majd a rés túloldalán vissza
+  const before = area2(ring), cleaned = cleanRing(next);
+  must(cleaned && Math.sign(area2(cleaned)) === Math.sign(before) && Math.abs(Math.abs(area2(cleaned) - before) / 2 * Q * Q + gap.area) < 1e-9, 'a rés bezárása nem a rés területével növelte a darabot');
+  polysOf[P][pi][ri] = cleaned; gapsClosed++; gapKm2 -= gap.area;
+}
+const unionHoles = unionLoops().filter((l) => l.area < 0);      // ami marad, az valódi lyuk volna a térképben (nincs ilyen)
+
 const nbr = new Map();
 const addNb = (k, a) => { const v = nbr.get(k); if (v === undefined) nbr.set(k, [a]); else if (v !== true && !v.includes(a)) { if (v.length === 2) nbr.set(k, true); else v.push(a); } };
 for (const polys of polysOf) for (const rings of polys) for (const r of rings) for (let i = 0, n = r.length; i < n; i++) { const k = key(r[i][0], r[i][1]), a = r[(i + n - 1) % n], b = r[(i + 1) % n]; addNb(k, key(a[0], a[1])); addNb(k, key(b[0], b[1])); }
@@ -190,7 +235,7 @@ for (const l of layers) {
 }
 const ctyNoGeo = islCty.filter((_, k) => !islGeo[k]).map(([g]) => g);
 must(ctyNoGeo.join() === '60030,60040', 'alakzat nélküli megyék (várt: csak Rose-sziget és Swains-sziget): ' + ctyNoGeo);
-// tagállami területek: kódolt alakzat ↔ pontos (egyszerűsítés előtti) mozaik ↔ hivatalos terület (TIGER 2026: szárazföld, víz)
+// tagállami területek: kódolt alakzat ↔ pontos (egyszerűsítés előtti) mozaik ↔ hivatalos terület (a 2025-ös kartográfiai államfájl ALAND és AWATER mezője: szárazföld, víz)
 const official = Object.fromEntries(csv(path.join(STAGE, 'census-geo/states.csv')).map((s) => [s.statefp, { land: +s.aland_m2 / 1e6, water: +s.awater_m2 / 1e6 }]));
 const areaRows = sp.st.map((s) => {
   const k2 = frameOf(s.fips).k ** 2; let g = 0, e = 0, b = 0;
@@ -243,6 +288,28 @@ for (const f of INSETS) for (const st of f.fips) {
     const x = gx * Q + X0, y = gy * Q + Y0; must(inPoly(x, y, f.poly), `a(z) ${st} mozaikjának egy pontja kilóg a keretéből: ${x.toFixed(0)}, ${y.toFixed(0)}`);
     if ((gx + gy) % 7 === 0) rawMargin = Math.min(rawMargin, polyDist(x, y, f.poly));
   }
+}
+// síkbeli következetesség: a darabok uniójában nincs lyuk, és az ívek szakaszai csak közös végpontban találkoznak
+// (nincs kereszteződés, nincs pont egy másik szakasz belsejében, nincs egymást fedő szakasz) – így a darabok nem fedhetik egymást
+must(unionHoles.length === 0, `a darabok uniójában ${unionHoles.length} lyuk maradt (${unionHoles.map((l) => (-l.area).toFixed(3)).join(', ')} km²)`);
+let nSeg = 0;
+{
+  const S = []; for (const a of ARC) for (let i = 0; i + 3 < a.length; i += 2) S.push(a[i], a[i + 1], a[i + 2], a[i + 3]);
+  nSeg = S.length / 4;
+  const C = 40, cells = new Map();                                // cella: 40 rácsegység (2 km)
+  for (let s = 0; s < S.length; s += 4) { const cx0 = Math.floor(Math.min(S[s], S[s + 2]) / C), cx1 = Math.floor(Math.max(S[s], S[s + 2]) / C), cy0 = Math.floor(Math.min(S[s + 1], S[s + 3]) / C), cy1 = Math.floor(Math.max(S[s + 1], S[s + 3]) / C); for (let x = cx0; x <= cx1; x++) for (let y = cy0; y <= cy1; y++) { const k = x * 100000 + y; (cells.get(k) ?? cells.set(k, []).get(k)).push(s); } }
+  const sg = (ax, ay, bx, by, px, py) => Math.sign((bx - ax) * (py - ay) - (by - ay) * (px - ax));
+  let bad = 0, first = '';
+  for (const list of cells.values()) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const s = list[i], t = list[j], ax = S[s], ay = S[s + 1], bx = S[s + 2], by = S[s + 3], cx = S[t], cy = S[t + 1], dx = S[t + 2], dy = S[t + 3];
+    if (Math.max(ax, bx) < Math.min(cx, dx) || Math.max(cx, dx) < Math.min(ax, bx) || Math.max(ay, by) < Math.min(cy, dy) || Math.max(cy, dy) < Math.min(ay, by)) continue;
+    const o1 = sg(ax, ay, bx, by, cx, cy), o2 = sg(ax, ay, bx, by, dx, dy), o3 = sg(cx, cy, dx, dy, ax, ay), o4 = sg(cx, cy, dx, dy, bx, by);
+    let hit = false;
+    if (o1 === 0 && o2 === 0 && o3 === 0 && o4 === 0) { const d = Math.abs(bx - ax) >= Math.abs(by - ay) ? 0 : 1, lo = Math.max(Math.min(S[s + d], S[s + 2 + d]), Math.min(S[t + d], S[t + 2 + d])), hi = Math.min(Math.max(S[s + d], S[s + 2 + d]), Math.max(S[t + d], S[t + 2 + d])); hit = hi > lo; }   // egy egyenesen: fedés
+    else if (o1 !== o2 && o3 !== o4) hit = (o1 !== 0 && o2 !== 0 && o3 !== 0 && o4 !== 0) || !((ax === cx && ay === cy) || (ax === dx && ay === dy) || (bx === cx && by === cy) || (bx === dx && by === dy));   // kereszteződés, vagy érintés nem közös végpontban
+    if (hit) { bad++; first ||= `${(ax * Q + X0).toFixed(2)}, ${(ay * Q + Y0).toFixed(2)}`; }
+  }
+  must(bad === 0, `${bad} szakaszpár metszi, érinti vagy fedi egymást (az első: ${first})`);
 }
 // visszaolvasás: a kódolt ívek és gyűrűk pontosan a forrást adják (a src/usa/pack-geo.ts logikájával)
 {
@@ -297,13 +364,14 @@ const out = {
       src('cb25', 'Cartographic Boundary Files 2025: tagállamok, 1:500 000 (partvonal)', 'https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_state_500k.zip'),
       src('pl2020', '2020 Census Redistricting Data (P.L. 94-171): a tömbök népessége és szárazföldi területe', 'https://www2.census.gov/programs-surveys/decennial/2020/data/01-Redistricting_File--PL_94-171/'),
       src('bef', 'Block Equivalency Files: 119. és 120. Kongresszus, 2026-os tagállami törvényhozási körzetek', 'https://www2.census.gov/programs-surveys/decennial/rdo/mapping-files/'),
+      src('grfc', 'Geographic Relationship File – Current (GRF-C) 2026, Connecticut: a 2020-as tömbök mai megyéje (tervezési régiója)', 'https://www2.census.gov/geo/docs/maps-data/data/grf/2026/public_grfc_cur26_09.txt'),
     ],
     status: { arcs: 'doc', rings: 'doc', 'f.cty': 'doc', 'f.cd120': 'doc', 'f.cd119': 'doc', 'f.sldu': 'doc', 'f.sldl': 'doc', 'f.pop20': 'doc', 'f.area': 'doc', 'f.lab': 'est', 'f.host': 'est', 'isl.cty': 'doc', 'isl.area': 'doc', 'st.lab': 'est' },
     notes: [
       'A határok hivatalos TIGER/Line vonalak, változó tűréssel egyszerűsítve, a 2025-ös kartográfiai államfájl partvonalára vágva; a belvizek (tavak, folyók) a lapok alakzatának részei, ezért az alakzat területe nem a szárazföldi terület (az f.area a hivatalos szárazföldi terület).',
       `Tűrés laponként: T = clamp(min(gyök(a lapot tartalmazó legkisebb egység vászon-területe)/${P.D}, gyök(a lap legnagyobb darabja)/${P.F}), ${P.A}, ${P.B}) km; a lap ${P.M}·Te²-nél kisebb különálló darabjai a szomszédba olvadtak, a szabadon álló apró szigetek kimaradtak.`,
-      `Alakzat nélküli lap: ${noGeo.length} (népességük ${popMerged + popByCode} fő); a tábla sora megvan, az f.host mondja meg, melyik lap alakzata viseli a területüket.`,
-      'Ívek: a src/geo/topology.ts kódolása két eltéréssel: a különbséglánc az ívek között nem indul újra, és az előző ív végpontjában kezdődő ív első pontja nincs leírva. A gyűrűk ívlistái varint-jelek (új ívek futása / visszahivatkozás); olvasó: src/usa/pack-geo.ts.',
+      `Alakzat nélküli lap: ${noGeo.length} (népességük ${popMerged + popByCode} fő): vízi vagy szárazföld nélküli lap, illetve a legnagyobb nagyításnál sem rajzolható apró lap. A tábla sora megvan; az f.host mondja meg, melyik lap alakzata viseli a területüket (megjelenítési segédadat: a gazda körzetkódjai eltérhetnek).`,
+      'Ívek: a src/geo/topology.ts kódolásának (base64, varint, zigzag-különbségek) tömörebb változata: az ívszám és az ívfej sima varint (fej = pontszám·2 + folytatás), a különbséglánc az ívek között nem indul újra, és folytatás = 1 esetén az ív első pontja (az előző ív utolsó pontja) nincs leírva. A gyűrűk ívlistái varint-jelek (új ívek futása / visszahivatkozás). Olvasó: src/usa/pack-geo.ts; a src/geo/topology.ts arcs() függvénye ezt a folyamot nem olvassa.',
       'A szigetterületeknek (AS, GU, MP, VI) nincs sora a laptáblában: megyénként egy darab az isl táblában (darabindex = f.n + sorszám). Rose-sziget (60030) és Swains-sziget (60040) alakzat nélkül.',
       'A keretekből kimaradó szigetek: Niihau, Lehua, Kaula és az Északnyugati Hawaii-szigetek (HI); Agrihan, Asuncion, Maug, Farallon de Pajaros (MP); Rose-atoll, Swains-sziget (AS).',
       'Vetület: gömbi Albers keretenként (albers); Amerikai Szamoa kerete dx=-2210, dy=850 (a felderítő proj.mjs-ében -2150, 950), a többi állandó azonos. Az insets és az albers elrendezési állandó, nem forrásadat.',
@@ -341,6 +409,7 @@ const over = areaRows.filter((a) => Math.abs(a.overLand) > 0.02).sort((a, b) => 
 console.log(`darabok: ${NF} lap + ${NI} szigetterületi megye | rajzolható lap: ${NF - noGeo.length}, szigetterületi megye: ${islGeo.filter(Boolean).length}`);
 console.log(`alakzat nélküli lap: ${noGeo.length} | beolvadt a szomszédba: ${hostMerged} (${popMerged} fő) | sosem volt rajzolható, gazda a megyéből: ${hostByCode} (${popByCode} fő)`);
 console.log(`ívek: ${ARC.length} (láncolt kezdőpontú: ${chained}), pontok: ${nPts}, gyűrűk: ${nRings}, elhagyott egyenes pont: ${collinear}, eldobott elfajult gyűrű: ${droppedRings}`);
+console.log(`bezárt apró rés: ${gapsClosed} (${gapKm2.toFixed(4)} km²); lyuk a darabok uniójában: ${unionHoles.length}; síkbeli következetesség: ${nSeg} szakasz, kereszteződés, érintés, fedés nincs`);
 console.log(`bájt: ívek ${arcBytes} (base64 ${b64(arcBytes)}), gyűrűk ${ringBytes} (base64 ${b64(ringBytes)}; visszahivatkozás ${backRefs}), tábla ${JSON.stringify(out.f).length}, fejléc ${JSON.stringify(out.meta).length}`);
 console.log(`címkepont-kivétel (keskeny alakzat): ${labx.length}; ráhagyás: a betétek alakzatai és a saját keretük között legalább ${insetMargin.toFixed(1)} km (az egyszerűsítés előtti mozaiknál ${rawMargin.toFixed(1)} km), a fő keret alakzatai és a betétek között legalább ${mainMargin.toFixed(1)} km`);
 console.log(`terület: kódolt/pontos mozaik eltérés legfeljebb ${(worstSimpl * 100).toFixed(2)} %; tengerpart nélküli ${LANDLOCKED.length} egység: mozaik/hivatalos teljes terület eltérés legfeljebb ${(worstLocked * 100).toFixed(2)} %`);

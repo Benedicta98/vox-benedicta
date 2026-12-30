@@ -201,6 +201,7 @@ test('Képviselőház: az ismert adathibák kezelve, kézzel ellenőrzött körz
   const seat = (y: number, u: string, n: number) => houseSeat(y, houseSeatRange(y, S(u))![0] + n - 1)!;
   const dr = (y: number, u: string, n: number) => { const r = seat(y, u, n); return [r.w, r.d, r.r, r.t, r.noMajor]; };
   assert.deepEqual(dr(2012, 'NM', 2), ['R', 409, 591, 225515, false]);   // Pearce 133 180 (a FEC táblájában 113 180), Erhard 92 162
+  assert.deepEqual(dr(2014, 'IN', 3), ['R', 267, 658, 148793, false]);   // Stutzman 97 892, Kuhnle 39 771, Wise 11 130 (a FEC táblájában 102 889 és 6 133)
   assert.deepEqual(dr(2018, 'AK', 1), ['R', 467, 533, 280978, false]);   // Galvin (a demokrata jelölt) 131 199, Young 149 779
   assert.deepEqual(dr(2020, 'AK', 1), ['R', 454, 546, 351982, false]);   // Galvin 159 856, Young 192 126
   assert.deepEqual(dr(2018, 'WI', 4), ['D', 757, 217, 272748, false]);   // Moore 206 487, Rogers (R) 59 091, Raymond (független) 7 170
@@ -214,6 +215,20 @@ test('Képviselőház: az ismert adathibák kezelve, kézzel ellenőrzött körz
   const odd: string[] = [];
   for (const y of houseCycles()) for (let k = 0; k < HOUSE_SEATS; k++) { const r = houseSeat(y, k)!; if (r.t === 0) continue; assert.ok(r.w === 'D' ? r.d > 0 : r.w === 'R' ? r.r > 0 : true); if ((r.w === 'D' && r.d < r.r) || (r.w === 'R' && r.r < r.d)) odd.push(`${y}:${k}`); }
   assert.deepEqual(odd, [`2022:${houseSeatRange(2022, S('AK'))![0]}`]);
+  // a hivatalban lévők jelzői: a FEC „(I)” jelzője a választás napi névsor alapján javítva
+  const inc = (y: number, u: string, n: number) => { const r = seat(y, u, n); return [r.incRan, r.incWon]; };
+  assert.deepEqual(inc(2016, 'NH', 1), [true, false]);    // az ülő Guinta veszített (a FEC a kihívó Shea-Portert jelöli)
+  assert.deepEqual(inc(2016, 'FL', 26), [true, true]);    // az ülő Curbelo nyert (a FEC a kihívó Garciát jelöli)
+  assert.deepEqual(inc(2016, 'OH', 8), [true, true]);     // Davidson a 2016. júniusi időközi választás óta ülő képviselő
+  assert.deepEqual(inc(2018, 'PA', 2), [true, true]);     // Boyle a 13. körzet ülő képviselője
+  assert.deepEqual(inc(2020, 'CA', 25), [true, true]);    // Garcia a 2020. májusi időközi választás óta ülő képviselő
+  assert.deepEqual(inc(2014, 'MI', 11), [false, false]);  // Bentivolio az előválasztáson kiesett (1 411 beírt szavazat)
+  assert.deepEqual(inc(2014, 'LA', 5), [false, false]);   // McAllister a novemberi első fordulóban kiesett; a sor a decemberi pótforduló
+  assert.deepEqual(inc(2016, 'KS', 1), [false, false]);   // Huelskamp az előválasztáson kiesett (874 beírt szavazat)
+  assert.deepEqual(inc(2018, 'NY', 14), [false, false]);  // Crowley az előválasztáson kiesett (9 348 szavazat kispárti listán)
+  assert.deepEqual(inc(2022, 'PA', 12), [false, false]);  // a FEC a visszavonuló demokrata képviselő republikánus névrokonát jelöli
+  assert.deepEqual(houseCycles().map((y) => { const h = houseAggregate(y)!; return `${h.incRan}/${h.incWon}`; }), ['373/351', '387/374', '388/380', '371/342', '386/373', '367/360', '383/372']);
+  assert.deepEqual([2002, 2004, 2006, 2008, 2010].map((y) => { const h = houseAggregate(y)!; return `${h.incRan}/${h.incWon}`; }), ['386/382', '400/395', '402/380', '399/380', '393/339']);
   // 2020 MI-10: a hely birtokosa a választás napján republikánus volt (a nyers névsor szerint 2020-12-13-ig), ezért nem pártváltás; MI-03 birtokosa valóban nem nagy párti
   const mi = houseSeatRange(2020, S('MI'))![0]; assert.deepEqual([houseSeat(2020, mi + 9)!.w, houseSeat(2020, mi + 9)!.held, houseSeat(2020, mi + 2)!.w, houseSeat(2020, mi + 2)!.held], ['R', 'R', 'R', 'O']);
   // államonként a képviselőházi szavazatok összege nem haladja meg az elnökválasztásét (megkettőzött sorok őre)
@@ -243,6 +258,11 @@ test('Szenátus: versenyek, osztályok, javítások', () => {
   assert.equal(one(2024, 'NE', true).w, 'R'); assert.ok(one(2024, 'NE').noMajor); assert.equal(one(2018, 'ME').w, 'O');
   // 2018, Mississippi időközi (pótforduló): a FEC táblájában párt nélküli jelöltek; az egyetemi kiadás szerint Hyde-Smith (R) 486 769, Espy (D) 420 819
   const ms = one(2018, 'MS', true); assert.deepEqual([ms.w, ms.held, ms.d, ms.r, ms.t, ms.noMajor, ms.runoff], ['R', 'R', 464, 536, 907588, false, true]);
+  // hivatalban lévő szenátorok (indult/nyert): 2002-ben Minnesota (Wellstone a választás előtt meghalt) és New Hampshire (Smith az előválasztáson kiesett) nyílt hely, 2004-ben Murray (WA) nyert
+  assert.deepEqual([2002, 2004, 2006, 2008, 2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024].map((y) => { const a = senateAggregate(y)!; return `${a.incRan}/${a.incWon}`; }), ['27/24', '26/25', '29/23', '30/25', '23/21', '22/21', '28/23', '29/27', '32/27', '31/26', '29/29', '25/22']);
+  assert.deepEqual(senateRaces(2020).filter((r) => r.incRan && !r.incWon).map((r) => r.s), ['AL', 'AZ', 'CO', 'GA', 'GA'].map(S));
+  // 2020, Alaszka: Gross a demokrata jelölt (146 068), Sullivan 191 112, összesen 353 986
+  const ak20 = one(2020, 'AK'); assert.deepEqual([ak20.w, ak20.d, ak20.r, ak20.t, ak20.noMajor], ['R', 413, 540, 353986, false]);
   // egyetlen versenyben sincs a győztes nagy pártnak nulla szavazata; 2010 Alaszka: a beírással győztes Murkowski megtámadott, de érvényes 8 160 szavazata a republikánus oszlopban
   for (const r of all) assert.ok(r.t === 0 || (r.w === 'D' ? r.d > 0 : r.w === 'R' ? r.r > 0 : true), `${r.year} ${USPS[r.s]}`);
   assert.equal(senateAggregate(2010)!.votesTotal - senateAggregate(2010)!.votesD - senateAggregate(2010)!.votesR, senateAggregate(2010)!.votesOther);
@@ -305,7 +325,13 @@ test('félidős mérleg, részvétel, mércék', () => {
   for (const x of m) { assert.equal(x.houseAfter - x.houseBefore, x.house, `${x.year}`); assert.equal(x.senateAfter - x.senateBefore, x.senate, `${x.year}`); }
   const h = m.slice(0, 20).map((x) => x.house), b = benchmarks() as { midterm: Record<string, number>; house: Record<string, unknown>; senate: Record<string, unknown>; turnout: Record<string, number> };
   assert.ok(Math.abs(sum(h) / 20 - b.midterm.house_mean) < 0.051); assert.equal(Math.min(...h), b.midterm.house_min); assert.equal(Math.max(...h), b.midterm.house_max);
-  assert.equal(b.house.inc_reelect_rate_all, 0.9543); assert.equal(b.senate.inc_reelect_rate_all, 0.8556); assert.equal(b.turnout.presidential_mean_votes_per_vap, 55.6);
+  // öt-öt összesítő mérce a csomag saját (javított) soraiból újraszámolva: a szakaszolt 0,9543 és 0,8556 helyett
+  assert.equal(b.house.inc_reelect_rate_all, 0.9548); assert.equal(b.senate.inc_reelect_rate_all, 0.8584); assert.equal(b.turnout.presidential_mean_votes_per_vap, 55.6);
+  { const ys = congressYears(), hs = ys.map((y) => houseAggregate(y)!), ss = ys.map((y) => senateAggregate(y)!), r4 = (x: number) => Math.round(1e4 * x) / 1e4, mean = (a: number[]) => a.reduce((p, c) => p + c, 0) / a.length, tot = (a: number[]) => a.reduce((p, c) => p + c, 0);
+    assert.equal(r4(tot(hs.map((a) => a.incWon)) / tot(hs.map((a) => a.incRan))), b.house.inc_reelect_rate_all); assert.equal(r4(tot(ss.map((a) => a.incWon)) / tot(ss.map((a) => a.incRan))), b.senate.inc_reelect_rate_all);
+    assert.equal(r4(mean(hs.map((a) => a.flips / 435))), b.house.flip_rate_mean); assert.equal(r4(mean(hs.map((a) => a.open / 435))), b.house.open_seat_share_mean);
+    assert.equal(r4(mean(ss.map((a) => a.flips / a.races))), b.senate.flip_rate_mean); assert.equal(r4(mean(ss.map((a) => a.open / (a.races - a.seatOnly)))), b.senate.open_seat_share_mean);
+    assert.deepEqual(b.house.inc_reelect_rate_range, [0.8626, 0.9896]); assert.deepEqual([b.house.flip_rate_mean, b.house.open_seat_share_mean, b.senate.flip_rate_mean, b.senate.open_seat_share_mean], [0.0791, 0.1114, 0.1885, 0.2098]); }
   // évenkénti mércesorok: az elnökválasztási sor az állami táblából újraszámolva ugyanazt adja
   const ps = benchmarkSeries('presStates')!, pc = benchmarkSeries('presCounties')!;
   assert.deepEqual(ps.y, presYears()); assert.deepEqual(pc.y, [2000, 2004, 2008, 2012, 2016, 2020, 2024]);
