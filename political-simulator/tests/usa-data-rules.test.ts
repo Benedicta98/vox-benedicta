@@ -29,7 +29,7 @@ test('amerikai szabályok: méret, fejléc, források', () => {
   assert.equal(m.v, 1); assert.equal(m.asOf, '2026-12-30');
   assert.equal(m.sources.length, 54);
   assert.equal(new Set(m.sources.map((s) => s.id)).size, 54);
-  assert.deepEqual([...new Set(m.sources.map((s) => s.kind))].sort(), ['official', 'tertiary']);
+  assert.deepEqual([...new Set(m.sources.map((s) => s.kind))].sort(), ['academic', 'official', 'tertiary']); assert.equal(ruleSource('cl')?.kind, 'academic');
   assert.ok(m.sources.every((s) => s.pub.length > 2 && s.title.length > 2 && s.got >= '2026-11-01' && s.got <= m.asOf && s.lic.length >= 3));
   // a két keresési összefoglalónak nincs megnyitott oldala, ezért címe sincs; minden más forrás https-címmel áll
   assert.deepEqual(m.sources.filter((s) => !s.url.startsWith('https://')).map((s) => [s.id, s.url, s.kind]), [['wsG', '', 'tertiary'], ['wsE', '', 'tertiary']]);
@@ -101,7 +101,7 @@ test('amerikai szabályok: a katalógus és az adat egyezése', () => {
 test('amerikai szabályok: cellák száma, bizonyítási betűk, státuszok', () => {
   const n = { o: 0, c: 0, u: 0, '-': 0, n: 0 } as Record<string, number>;
   for (const k of stRuleKeys()) { const p = stRuleProofs(k); assert.equal(p.length, 56); for (const ch of p) n[ch]++; }
-  assert.deepEqual(n, { o: 5087, c: 1238, u: 368, '-': 643, n: 336 });
+  assert.deepEqual(n, { o: 5001, c: 1324, u: 368, '-': 643, n: 336 });
   assert.equal(n.o + n.c + n.u + n['-'] + n.n, 137 * 56);
   const f = { o: 0, c: 0, u: 0 } as Record<string, number>;
   for (const k of fedRuleKeys()) { const c = fedRuleCell(k); assert.ok(c.proof !== null && c.v !== null, 'szövetségi cella érték nélkül: ' + k); f[c.proof]++; }
@@ -110,7 +110,7 @@ test('amerikai szabályok: cellák száma, bizonyítási betűk, státuszok', ()
   // az `o` betűhöz hivatalos forrás kell; a nem igazolt cella soha nem dokumentált
   for (const k of stRuleKeys()) for (let st = 0; st < 56; st++) {
     const c = stRuleCell(st, k);
-    if (c.proof === 'o') assert.ok(c.src.some((id) => ruleSource(id)?.kind === 'official'), `o betű hivatalos forrás nélkül: ${U[st]} ${k}`);
+    if (c.proof === 'o') assert.equal(ruleSource(c.src[0])?.kind, 'official', `o betű hivatalos forrás nélkül: ${U[st]} ${k}`);
     if (c.proof === 'u') assert.equal(c.status, 'est'); else if (c.proof !== null) { assert.equal(c.status, 'doc'); assert.ok(c.src.length > 0, `dokumentált cella forrás nélkül: ${U[st]} ${k}`); }
     if (c.v === null) { assert.ok(c.status === 'none' || c.status === 'na'); assert.equal(c.asOf, 0); assert.equal(stRuleValue(st, k), RULE_KEYS[k].def); } else assert.ok(c.asOf >= 1992 && c.asOf <= 2027);
   }
@@ -125,11 +125,14 @@ test('amerikai szabályok: cellák száma, bizonyítási betűk, státuszok', ()
   assert.deepEqual(fedRuleCell('pres.limit'), { v: 2, proof: 'o', status: 'doc', asOf: 1992, src: ['amend'] });
   assert.deepEqual(fedRuleRefs('cloture.leg'), ['cloture_60']); assert.deepEqual(fedRuleRefs('fund.until'), []);
   // forrásminőség a motor betűivel: hivatalos megnyitott, hivatalosra támaszkodó megerősített, csak harmadlagos, nem igazolt
-  assert.equal(ruleGrade(stRuleCell(ix('NH'), 'gov.term')), 'o'); assert.equal(ruleGrade(stRuleCell(ix('GA'), 'gen.runoff')), 't'); assert.equal(ruleGrade(fedRuleCell('house.size')), 'c');
+  assert.equal(ruleGrade(stRuleCell(ix('AL'), 'status.pres')), 'o'); // alkotmány; a Book of the States (CSG) gondozott gyűjtemény, ezért c
+  assert.equal(ruleGrade(stRuleCell(ix('NH'), 'gov.term')), 'c'); assert.equal(ruleGrade(stRuleCell(ix('GA'), 'gen.runoff')), 't'); assert.equal(ruleGrade(fedRuleCell('house.size')), 'c');
   assert.equal(ruleGrade(stRuleCell(ix('LA'), 'prim.type.house')), 'u'); assert.equal(ruleGrade(stRuleCell(ix('GU'), 'prim.type')), null);
   const grades = { o: 0, c: 0, t: 0, u: 0 } as Record<string, number>;
   for (const k of stRuleKeys()) for (let st = 0; st < 56; st++) { const g = ruleGrade(stRuleCell(st, k)); if (g !== null) grades[g]++; }
-  assert.deepEqual(grades, { o: 5087, c: 80, t: 1158, u: 368 });
+  assert.deepEqual(grades, { o: 1269, c: 3739, t: 1317, u: 368 });
+  // a betű az első forrást követi: a FEC csak a pótválasztás napját közli, a küszöb a Wikipédiából való
+  for (const k of ['prim.runoff', 'red.mid'] as const) for (let st = 0; st < 51; st++) { const c = stRuleCell(st, k); if (c.proof !== null && c.proof !== 'u') assert.equal(ruleGrade(c), ruleSource(c.src[0])!.kind === 'tertiary' ? 't' : 'o', `${U[st]} ${k}`); }
 });
 
 test('amerikai szabályok: a forráskatalógusok által igazolt országos számok', () => {
@@ -352,7 +355,7 @@ test('amerikai szabályok: szövetségi értékek és történetük', () => {
   assert.deepEqual([fedRuleAt('ec.size', day('1960-01-01')).status, fedRuleAt('ec.size', day('1960-01-01')).back], ['est', true]);
   // a Ház szavazati jog nélküli tagjai: 1981 és 2009 között öten, az Északi-Mariana-szigetek küldöttjének első ciklusa 2009. január 6-án kezdődött
   assert.deepEqual(fat('house.deleg', '2001-01-01'), [5, 'doc']); assert.deepEqual(fat('house.deleg', '2009-01-05'), [5, 'doc']); assert.deepEqual(fat('house.deleg', '2009-01-06'), [6, 'doc']);
-  assert.equal(fat('house.deleg', '1975-01-01')[1], 'none'); assert.deepEqual(fedRuleAt('house.deleg', day('2001-01-01')).src, ['cl']); assert.equal(ruleGrade(fedRuleAt('house.deleg', day('2001-01-01'))), 't');
+  assert.equal(fat('house.deleg', '1975-01-01')[1], 'none'); assert.deepEqual(fedRuleAt('house.deleg', day('2001-01-01')).src, ['cl']); assert.equal(ruleGrade(fedRuleAt('house.deleg', day('2001-01-01'))), 'c');
   assert.deepEqual(at('MP', 'status.cong', '2009-01-05'), ['0', 'doc']); assert.deepEqual(at('MP', 'status.cong', '2009-01-06'), ['d', 'est']); assert.deepEqual(at('GU', 'status.cong', '2001-01-01'), ['d', 'est']);
   assert.equal(ruleLabel(RULE_KEYS['status.cong'], '0'), 'nincs képviselet');
   // dátumminták

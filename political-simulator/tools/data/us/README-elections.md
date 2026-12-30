@@ -1,7 +1,7 @@
 # `data/usa/elections.json` – választási történet (gazda: `hist`)
 
 Építő: `tools/data/us/build-elections.mjs` · olvasó: `src/usa/pack-elections.ts` (benne az `apportion(pops, seats)`) ·
-teszt: `tests/usa-data-elections.test.ts` · méret: **129 059 bájt** (keret: 230 000) · állapotnap: 2026-12-30.
+teszt: `tests/usa-data-elections.test.ts` · méret: **132 933 bájt** (keret: 230 000) · állapotnap: 2026-12-30.
 
 ```
 node tools/data/us/build-elections.mjs          # 1–2 másodperc; kétszer futtatva bájtra azonos kimenet
@@ -9,10 +9,11 @@ node --test tests/usa-data-elections.test.ts    # 14 teszt
 node_modules/.bin/tsc --noEmit
 ```
 
-Bemenetek (hálózat nélkül): a `codec.mjs` `STAGE` könyvtára (`US_STAGE` felülírja), a 2026-os kutatási táblák a `STAGE/../research`
-könyvtárból (`US_RESEARCH` felülírja), és **egy nyers fájl** a `RAW` könyvtárból (`US_RAW`):
-`election-results/medsl-github/constituency-returns_1976-2016-president.csv` (az 1976–2000-es elnökválasztási összegek javításához,
-lásd 5.8). Minden ellenőrzés `must`: ha bármelyik megbukik, a fájl nem íródik ki.
+Bemenetek (hálózat nélkül): a `codec.mjs` `STAGE` könyvtára (`US_STAGE` felülírja), a 2026-os kutatási táblák a `tools/data/us/research`
+könyvtárból (`US_RESEARCH` felülírja), és **három nyers fájl** a `RAW` könyvtárból (`US_RAW`):
+`election-results/medsl-github/constituency-returns_1976-2016-president.csv` (az 1976–2000-es elnökválasztási összegek, 5.8),
+`…_1976-2018-house.csv` és `…_1976-2018-senate.csv` (a hivatalban lévők és a 2008–2018-as sorok ellenőrzése, 5.10–5.11).
+Minden ellenőrzés `must`: ha bármelyik megbukik, a fájl nem íródik ki.
 
 ## 1. Táblák
 
@@ -25,17 +26,17 @@ soronként egy karakteres szövegek.
 | `ec` | elektori kollégium 1789–2024: évenkénti fejadatok, elnök- és alelnökjelöltek országos szavazatai, államonkénti elnöki és alelnöki szavazatok, eltérések | 60 választás, 160 elnökjelölt-sor, 142 alelnökjelölt-sor, 2 356 állami sor, 2 480 elnöki és 2 349 alelnöki szavazattétel, 136 eltérés | 34 160 |
 | `ea` | elektorok száma helykiosztási időszakonként (az időszak utolsó választásán) | 23 időszak × 51 | 2 066 |
 | `app` | a Ház helykiosztása 1789–2020, kiosztási népesség 1910–2020, a 2020-as hivatalos elsőbbségi lista (51.–445. hely) | 25 × 51, 12 × 51, 395 | 7 585 |
-| `pres` | elnökválasztási szavazatok államonként 1976–2024 (D, R, összes, legnagyobb harmadik jelölt névvel; forrás évenként) | 13 × 51 = 663 | 13 110 |
-| `house` | képviselőházi választás körzetenként 2012–2024 (nyertes pártja, előző birtokos, D és R arány, összes szavazat, jelzők) | 7 × 435 | 37 240 |
+| `pres` | elnökválasztási szavazatok államonként 1976–2024 (D, R, összes, legnagyobb harmadik jelölt névvel; forrás évenként) | 13 × 51 = 663 | 13 122 |
+| `house` | képviselőházi választás körzetenként 2012–2024 (nyertes pártja, előző birtokos, D és R arány, összes szavazat, jelzők) | 7 × 435 | 37 248 |
 | `senate` | szenátusi választás versenyenként 2012–2024 (rendes és időközi, osztállyal) | 244 | 4 372 |
 | `hagg`, `sagg` | országos összesítő ciklusonként 1976–2024: mandátumok, szavazatok, szavazatszám nélküli versenyek, induló és újraválasztott hivatalban lévők, pártváltások, szoros és nagy különbségű versenyek, a Háznál körzeti kilengés | 25 + 25 | 2 604 + 2 318 |
 | `oth` | azonosítható harmadik párti és független győztesek 1976–2024 (név, a forrás címkéje) | 19 | 762 |
 | `y26` | 2026: szenátusi versenyek (35; győztes, második helyezett), kormányzóválasztások (40: 36 állam, DC polgármestere, GU, MP, VI), a Ház helyei egységenként és országos adatai | | 2 828 |
 | `mid` | félidős mérleg 1946–2026 (az elnök pártjának változása a két házban; a Háznál a csomag saját győztesszámaiból is) | 21 | 734 |
 | `turn` | országos részvétel 1976–2024 (legmagasabb tisztségre leadott szavazat, szavazókorú népesség) | 24 (2022 hiányzik) | 881 |
-| `bench` | a `benchmarks.json` értékei (kalibrációs célok): összesítők és évenkénti elnökválasztási, megyei sorok | | 5 656 |
+| `bench` | kalibrációs mércék a `benchmarks.json` kulcsaival, a legtöbb érték a csomag javított soraiból számolva; évenkénti elnökválasztási, megyei és szenátusi–elnökválasztási sorok | | 6 292 |
 | `bm` | a 2026-os tagállami népszavazások | 164 | 4 557 |
-| `meta` | változat, állapotnap, 12 forrás, 171 oszlopstátusz, 15 megjegyzés | | 9 732 |
+| `meta` | változat, állapotnap, 12 forrás, 172 oszlopstátusz, 16 megjegyzés | | 12 504 |
 
 ## 2. Források
 
@@ -126,11 +127,15 @@ Felhasznált kimenet: `house_races_1976_2024.csv`, `senate_races_1976_2024.csv`,
   helyezettje és különbsége egyezik; kormányzók 36 államban 24 D / 12 R, utána 30 D / 20 R; a Ház 260 D / 175 R, egységenként a körzeti
   táblával egyezően.
 - **Félidős sor:** az idézett tábla 20 választásának (1946–2022) átlaga −25,6 (Ház) és −3,4 (Szenátus), mediánja −22 és −2,5 – megegyezik a
-  mércékkel; 1978–2026 között az elnök pártjának választás utáni helyszáma megegyezik a csomag saját győztesszámaival (egyetlen
+  mércékkel, és a 2006-os javítás (−32 → −30) után is ennyi; 1978–2026 között az elnök pártjának választás utáni helyszáma megegyezik a csomag saját győztesszámaival (egyetlen
   kivétel: 2006, lásd 5.9); a szenátusi változás legfeljebb 1-gyel tér el a csomag soraiból számolt nettó pártváltástól.
-- **Mércék:** a javított sorokból újraszámolt képviselőházi újraválasztási arány (0,9543), nyílt helyek aránya (0,1148), pártváltási arány
-  (0,0792 a mérce 0,0813 értékével szemben), körzeti kilengés (legfeljebb 0,20 pont eltérés) és az elnökválasztási állami számok
-  (megnyert államok, 5 pont alatti és 20 pont fölötti különbségek, medián) egyeznek a felderítő értékeivel.
+- **Hivatalban lévők:** ciklusonként rögzített „indult/nyert” számok. Ház 1976–2000: 383/371, 377/358, 395/362, 378/355, 409/393, 391/385,
+  410/403, 406/391, 344/325, 383/349, 382/361, 401/395, 400/394; 2002–2024: 385/381, 400/395, 402/380, 399/380, 393/339, 373/351, 387/374,
+  388/380, 371/342, 386/373, 367/360, 382/371. Szenátus 1976–2000: 25/16, 22/15, 26/16, 30/28, 29/26, 28/21, 27/23, 32/31, 27/23, 26/24, 20/19,
+  29/26, 29/23; 2002–2024: 27/24, 26/25, 29/23, 30/25, 23/21, 22/21, 28/23, 29/27, 32/27, 31/26, 29/29, 25/22.
+- **Mércék:** a csomag soraiból számolt érték eltérése a szakaszolttól korlátos; az eltéréseket az 5.12 pont táblázata adja. A körzeti
+  kilengés legfeljebb 0,20 ponttal tér el; az elnökválasztási állami számok (megnyert államok, 5 pont alatti és 20 pont fölötti különbségek,
+  medián) egyeznek a felderítő értékeivel.
 - **Részvétel:** a számláló megegyezik a csomag saját összegeivel; a szakaszolt sortól csak a javított évek térnek el (1992, 1996, 2000,
   2006).
 - **Népszavazások:** 164 sor, 102 elfogadott, 41 terület.
@@ -153,6 +158,8 @@ A katalógus által megnevezettek:
    1988 PA-09, PA-17; 1990 NY-16, PA-09, PA-10, PA-17; 1992 PA-09, PA-10; 1994 PA-05, PA-09; 1998 FL-22, TX-29. A javított sorok
    szavazatmegosztása becslés (a nyertes szavazata a nyertes arányából, a két nagy párt maradéka a másik párthoz). A javítás után az
    elnök pártjának helyszáma 1978 és 2002 között mind a hét félidős választáson megegyezik a független (idézett) félidős táblával.
+   **1980 PA-01** külön javítás: a nyertes (Foglietta) a forrásban „foglietta (democrat)” saját listanévvel, a demokrata jelölttel szemben nyert, az első
+   ciklusa a névsorban független: a nyertes `O` (a Ház 1980-as mérlege 242 D / 192 R / 1 egyéb).
 
 Az építés közben talált további hibák:
 
@@ -164,7 +171,9 @@ Az építés közben talált további hibák:
    (8-as jelzőbit: zárókör). Ezt a hibát a megkettőzés-őr találta meg.
 6. **Szenátus:** 1978 WY – a két jelölt szavazatai felcserélve (a hivatalba lépő Simpson, R a győztes); 1984 KY – mindkét jelölt
    demokrata címkével (McConnell, R: 644 990; Huddleston, D: 639 721); 2004 WA – egy sorban 5,5 milliós hibás érték (a helyes összeg a
-   FEC „Senate Votes” sora: 2 818 651); 2006 CT – Lieberman saját listán nyert (egyéb, nem D); 2012 VT – Sanders független (a FEC címkéje
+   FEC „Senate Votes” sora: 2 818 651); 2006 CT – Lieberman saját listán nyert (egyéb, nem D); 2010 AK – a beírással
+   győztes Murkowski megtámadott, de érvényes 8 160 szavazata a republikánus oszlopban; 2020 AK – Gross a demokrata jelölt; Mississippi
+   pártcímke nélküli időközi választásain (2008, 2018) a pártot az egyetemi kiadás adja (2008 vesztese ott is párt nélküli: egyéb); 2012 VT – Sanders független (a FEC címkéje
    „D/IND”); 2002 MO és 2020 AZ rendesnek kódolt időközi választás; **1980 ND és 1986 NC rendes választása hiányzik a forrásból**
    (1986 NC-nél csak az azonos napi időközi szerepel) – ezek az összesítőben csak mandátumként számítanak (a nyertes pártja a két évvel
    későbbi névsorból), szavazat nélkül (`so` oszlop). A névsor szerinti pártegyeztetés a javítások után két eltérést hagy, mindkettő
@@ -185,17 +194,56 @@ Az építés közben talált további hibák:
    hivatalos forrású győztesszámokból áll: 232 → 202, −30 (`mid.fx` jelzi). A 2010-es idézett érték (−63, a választás előtti 256
    helyhez mérve) megmaradt; a győztesszámok szerinti változás (−64) a `mid.hw` oszlopban van.
 
+10. **Körzetenkénti sorok, 2012–2024 (FEC, Clerk):** az összevethető sorok ellenőrizve a Clerk tábláival (2016–2022, 1 726 sor) vagy az egyetemi kiadás
+   nyers soraival (2012–2014, 860 sor); a 2 pontnál nagyobb eltérésekből javítva: 2012 NM-02 és 2014 IN-03 (a győztes elírt szavazata),
+   2018 AK és 2020 AK (Galvin a demokrata jelölt), 2018 WI-04 (felcserélt cellák), 2018 ME-02 (a rangsorolásos számlálás záróköre, 8-as
+   jelző), 2022 CA-02 (Brower republikánus), 2024 VT és NY-05 (szakaszolási hiba). A 2020 MI-10 birtokosa a választás napján republikánus
+   volt (a nyers névsor `party_affiliations` mezője szerint; a szakaszolt névsor a ciklus végi pártot közli), ezért nem pártváltás.
+   Montana (1994, 1996) és Dél-Dakota (1988–1992) egyetlen helyét a névsor `01`, a versenysor `00` körzettel közli: a birtokos pártja
+   ezekben üres volt, a névsorból pótolva (emiatt 1996-ban 36 helyett 37 pártváltás).
+11. **Hivatalban lévők jelzői.** Meghatározás: a választás napján ülő tag, aki az általános választás (pótfordulós sorban a pótforduló)
+   jelöltje, legalább a szavazatok 10 %-ával; versenyenként egy jelző (két ülő tag versenye egy indulás és egy győzelem).
+   - *2002–2022 (FEC „(I)” jelző):* 2002-ben 28 New York-i körzet jelzője az összevont listasorokból pótolva; tételes javítás a választás
+     napi névsor alapján: 2002 HI-02, TX-32, VT; 2006 CA-50; 2008 LA-06, MD-04, MS-01; 2010 FL-21; 2014 LA-05, MI-11; 2016 FL-26, KS-01,
+     NH-01, OH-08; 2018 NY-14, OH-12, PA-02, TX-27; 2020 CA-25, MD-07, NY-27; 2022 PA-12; Szenátus: 2002 MN, NH; 2004 WA.
+   - *1976–2000 (a szakaszolás névegyeztetése), a névsor próbája:* a hely két évvel későbbi, januárban kezdődő mandátumú birtokosát a
+     `bioguide` azonosító köti a választás napi névsorhoz. **57 fel nem ismert, újraválasztott képviselő pótolva** (becenév, elírás, eltérő névalak vagy körzetkód); **15 nem ülő győztes törölve** – névrokon utód vagy aznapi időközi
+     választás győztese: 1978 MD-06; 1982 OR-02, WV-01; 1984 NJ-13; 1986 NC-10; 1988 TN-02; 1990 NJ-01, OH-01; 1992 NC-01, NY-08;
+     1996 AR-03, TN-09; 1998 CA-41, TX-20; 2000 MO-01. A teljes listát az építő kiírja és `must` rögzíti.
+   - *13 további tétel,* amelyet a próba nem lát: elírt vagy eltérő nevű ülő tag (1976 OH-02 „Claney”, 1980 MS-04 „Henson”, 1992 NY-14 Green,
+     1994 IN-04 Long, 1994 NE-02 „Hoadland”); a vesztes jelölt csak névrokona az ülő tagnak, a hely nyílt (1980 NM-02, TX-04; 1984 NC-09;
+     1994 KY-03, NY-19; 2000 MO-06); 10 % alatt maradt tag (1994 NY-04, 2000 NY-01).
+   - *2024:* WI-08 győztese az aznapi időközi választáson nyert, nem ülő tag (383/372 helyett 382/371).
+   - *Szenátus:* 1978 IL (Percy) és 1988 RI (Chafee) újraválasztott, 1988 CT (Weicker, a forrásban „Weicher”) vesztes ülő szenátorként pótolva.
+12. **Mércék a javított sorokból** (szakaszolt → csomag):
+
+| mérce | szakaszolt | csomag |
+|---|---|---|
+| Ház: újraválasztási arány / nyílt helyek / pártváltás | 0,9543 / 0,1148 / 0,0813 | 0,9563 / 0,1088 / 0,0792 |
+| Ház: különbség mediánja (mind; 2012–2024), egyéb pártok aránya | 31,58; 28,19; 2,17 | 31,58; 28,18; 2,16 |
+| Ház: az országos kétpárti kilengés szórása | 3,57 | 3,57 |
+| Szenátus: újraválasztási arány / nyílt helyek / pártváltás | 0,8556 / 0,2017 / 0,1843 | 0,8576 / 0,2063 / 0,1885 |
+| Szenátus: különbség mediánja (mind; 2012–2024), egyéb pártok aránya | 17,70; 16,41; 2,78 | 17,50; 16,87; 2,83 |
+| Szenátus és elnökválasztás eltérő győztese (1980, 1984, 2012, 2020) | 0,394; 0,545; 0,212; 0,029 | 0,382; 0,515; 0,242; 0,030 |
+| félidős mérleg (−25,6 / −3,4), részvétel (55,6 / 36,3 %; arány 0,653) | változatlan | változatlan |
+
+   A Szenátusnál a szakaszolt érték csak a rendes versenyekre vonatkozott, a csomagé az időközieket is tartalmazza. A szakaszolt mércék között
+   nem szereplő két együttjárás a csomag soraiból: a szenátusi és az elnökválasztási kétpárti arány államok közötti korrelációja
+   (`senatePresCorr`; 1976–1988: 0,341, 1990–2000: 0,443, 2002–2012: 0,667, 2014–2024: 0,858) és az állami elnökválasztási arány
+   korrelációja a későbbivel (`presStates.lagCorr`; 4 év: 0,944, 8 év: 0,894, 24 év: 0,748, 48 év: 0,370). Ez 51 egység (a fővárossal), súlyozatlanul; a főváros nélküli
+   50 államra a `mean50` sor: 4 év 0,911, 24 év 0,629, 48 év 0,066 – hosszú távú méréshez ezt kell használni.
+
 Nem javított, csak megjelölt sajátosságok: 2018 NC-09 eredményét nem hitelesítették (32-es jelzőbit; a mandátum R-ként számít, ahogy a
-FEC közli); 2018 ME-02 és 2022 AK szavazatai első körös (rangsorolás előtti) számok, ezért a nyertes pártjának aránya kisebb a másik
-nagy pártéénál; az összes szavazat a felsorolt jelöltek összege (a szórvány beírt szavazatok a FEC körzeti összegéhez képest 2–15 %-kal
-kevesebbet adhatnak); a pártváltás és az „előző birtokos” azonos körzetszám szerint értendő, ezért az újraosztás utáni első
-választáson (1982, 1992, 2002, 2012, 2022) a pártváltások száma felülbecsült; 2020 MI-10 előző birtokosa a névsorban független.
+FEC közli); 2022 AK, 2022 ME-02 és 2024 AK szavazatai első körös (rangsorolás előtti) számok, ezért Alaszkában a nyertes pártjának aránya kisebb a
+másik nagy pártéénál; az összes szavazat a felsorolt jelöltek összege (a képviselőházi sorok együtt a FEC körzeti összegeinek 99,92 %-a,
+a legnagyobb hiány 2020 WA-10: 15 %); a pártváltás és az „előző birtokos” azonos körzetszám szerint értendő, ezért az újraosztás utáni
+első választáson (1982, 1992, 2002, 2012, 2022) a pártváltások száma felülbecsült.
 
 Ellenőrzés a körzetenkénti táblán: a 2012–2018-as és a 2022-es győztes pártja minden helyen megegyezik a két évvel későbbi birtokos
-pártjával, hat kivétellel (PA-18 2018; CA-25, MI-3, MI-10, NJ-2 2020; NY-3 2024 – ezekben a helyet a két választás között más párt
-tagja töltötte be vagy a képviselő pártot váltott).
+pártjával, öt kivétellel (PA-18 2018; CA-25, MI-3, NJ-2 2020; NY-3 2024 – ezekben a helyet közben más párt tagja töltötte be, vagy a
+képviselő pártot váltott).
 
-## 6. Oszlopstátuszok (`meta.status`, 171 kulcs: 114 `doc`, 44 `mixed`, 13 `est`)
+## 6. Oszlopstátuszok (`meta.status`, 172 kulcs: 114 `doc`, 44 `mixed`, 14 `est`)
 
 - `doc`: `ec.*`, `ea.*`, `app.*`, `pres.{y,d,r,o3,o3n,names,fx}`, `house.{y,w,h,d,r,t}`, `senate.{y,yi,s,w,h,d,r,t}`, `oth.*`,
   `turn.{y,k,b,vap,sr,sc}`, `mid.{y,pp,sc,sb,sa,fx}`, `y26.*` és `bm.{s,dt,k,res,yes,id,kinds,topics}` (az utóbbi kettő és a `mid`
@@ -204,9 +252,10 @@ tagja töltötte be vagy a képviselő pártot váltott).
   hivatalban lévő” bitek 2012–2022-ben a FEC jelzőjéből dokumentáltak, 2024-ben névegyeztetésből becsültek), `senate.c` (az időközi
   választások osztálya szabállyal levezetett), `hagg.*`, `sagg.*` – kivéve `hagg.y`, `sagg.{y,n,sp}`: `doc` – (1976–2000: egyetemi forrás javított címkékkel; pártonkénti
   szavazatösszeg a forrás címkéi szerint; az `inc` karaktersor ciklusonként jelzi, hogy az újraindulási adat dokumentált (`d`:
-  2002–2022) vagy becsült (`e`)), `mid.{hc,hb,ha}` (idézett tábla, 2006 hivatalos adattal javítva), `mid.hw` (a csomag győztesszámaiból),
+  2002–2022) vagy becsült (`e`: 1976–2000, tételesen javítva, és 2024)), `mid.{hc,hb,ha}` (idézett tábla, 2006 hivatalos adattal javítva), `mid.hw` (a csomag győztesszámaiból),
   `turn.p` (számított arány; a félidős években alsó becslés).
-- `est`: `bench.*` (a felderítő számolta a szakaszolt, javítatlan sorokból; az elnökválasztási országos értékek a javított táblából),
+- `est`: `bench.*` (kalibrációs célok a csomag soraiból; a `presCounties`, a tagállami szenátusi küldöttségek megosztottsága és a
+  `primaries` a felderítő számítása a szakaszolt sorokból),
   `hagg.{sw,swm,swn}` (körzeti kilengés azonos körzetszám szerint), `bm.tp` (témakód a cím kulcsszavaiból), `bm.fl`
   (alkotmánymódosítás / kötvény jelző a címből).
 
@@ -233,9 +282,10 @@ tagja töltötte be vagy a képviselő pártot váltott).
 - **Részvétel:** a számláló a csomag saját összege (elnökválasztási évben az állami elnöki szavazatok, félidős évben a képviselőházi
   szavazatok összege), így összhangban van a `pres` és a `hagg` táblával.
 - **Félidős sor:** a 2026-os sor is szerepel (−45 / −9); a `hw` oszlop a változást a csomag győztesszámaiból adja 1978-tól.
-- **Mércék:** a `benchmarks.json` összesítő számai változatlan kulcsokkal (`house`, `senate`, `midterm`, `presStates`, `turnout`,
-  `splitTicket`, `primaries`) és két évenkénti sor oszlopos alakban (`presStates.byYear`, `presCounties.byYear`); az évenkénti
-  kongresszusi számokat a javított `hagg` / `sagg` táblák váltják ki.
+- **Mércék:** a `benchmarks.json` kulcsai (`house`, `senate`, `midterm`, `presStates`, `turnout`, `splitTicket`, `primaries`), az értékek
+  többsége a csomag javított soraiból újraszámolva (5.12), két új csoporttal (`senatePresCorr`, `presStates.lagCorr`) és évenkénti sorokkal
+  oszlopos alakban. Egy hosszú kulcs rövidült: `no_general_ballot_after_primary` (csak darabszám, ok nélkül). Az évenkénti kongresszusi
+  számokat a javított `hagg` / `sagg` táblák váltják ki.
 - **`apportion`:** lebegőpontos összehasonlítás (osztás, `Math.sqrt`), döntetlen-közelben (10⁻⁹ relatív eltérés alatt) egész népességnél
   pontos `BigInt`-összehasonlítás, pontos döntetlennél a kisebb index; a nem pozitív népességű egység 0 helyet kap; ha a helyek száma
   kisebb a pozitív népességű egységek számánál vagy nem egész, `RangeError`.
@@ -245,13 +295,15 @@ tagja töltötte be vagy a képviselő pártot váltott).
 - **Elektori kollégium:** népszavazati adat nincs (a NARA nem közli); pártkód csak a győztesnél és a fő ellenfélnél (160 jelöltsorból 41
   üres); `sa = 0` államok (1864: 11, 1868: 3, 1872: 2) elektori szavazata nem számított.
 - **Helykiosztás:** kiosztási népesség 1910 előtt nincs; DC-nek és a területeknek nincs helye; 1920-ban nem volt kiosztás.
-- **Elnökválasztás államonként:** 1976 előtt nincs; a területeken nincs elnökválasztás; 40 sorban a harmadik oszlop nem személy
+- **Elnökválasztás államonként:** 1976 előtt nincs; a területeken nincs elnökválasztás; 46 sorban nincs megnevezett harmadik jelölt
   (`o3 = 0`, a szavazat az „egyéb” része); New York 1976-os összege bizonytalan (lásd 5.8).
 - **Képviselőház:** körzetenkénti adat 2012 előtt nincs (csak országos összesítő); `t = 0` (18 hely) – nincs közölt szavazatszám, arány
   nem mutatható; `h = '-'` (47 hely) – a választás napján nem volt azonosítható birtokos (új körzet vagy betöltetlen hely);
-  jelöltnevek nincsenek a fájlban; a 2024-es „induló / újraválasztott” bitek becsültek; körzeti kilengés 1976-ra és az újraosztás
+  jelöltnevek nincsenek a fájlban; a 2024-es és az 1976–2000-es „induló / újraválasztott” adat becsült (az elírt nevű, vesztes ülő
+  tagok felismerése nem igazolható teljes körűen); az összesítő csak a rendes versenyeket számolja, a ciklus közbeni időközi választások hiányoznak; körzeti kilengés 1976-ra és az újraosztás
   utáni első választásokra nincs.
-- **Szenátus:** versenyenkénti adat 2012 előtt nincs; 1980 ND és 1986 NC rendes választásának szavazatai hiányoznak; az 1978, 1984, 1990
+- **Szenátus:** versenyenkénti adat 2012 előtt nincs; csak a novemberi általános választással egy napon tartott időközi választások
+  szerepelnek (pl. az 1992. decemberi észak-dakotai nem); 1980 ND és 1986 NC rendes választásának szavazatai hiányoznak; az 1978, 1984, 1990
   és 1992-es louisianai versenyben nincs közölt szavazatszám.
 - **2026:** versenyenként csak a győztes és a második helyezett aránya, szavazatszám nincs; körzetenkénti képviselőházi eredmény ebben a
   fájlban nincs (csak egységenkénti helymegoszlás); az országos képviselőházi összes szavazat nincs megadva (csak a három pártcsoport
@@ -270,13 +322,15 @@ Minden függvény az első híváskor fejti vissza az oszlopait; ismeretlen évr
 - `STATE_UNITS = 51`, `HOUSE_SEATS = 435`; `electionsMeta()`, `electionsPack()` (a nyers táblák típusokkal);
 - `ecYears()`, `ecElection(year)` (jelöltek, alelnökjelöltek, államonként `votes` és `vp` párok), `ecAnomalies()`,
   `electorCensusYears()`, `electorsByCensus(census)`;
+- `apportionedSeats(census)` (az `apportion()` bemenete: 1910: 433, 1950: 435), `electionSource(tábla)`, `electionSourceKind(tábla)` (a 2026-os
+  táblák, a félidős mérleg és a népszavazások `tertiary` forrásúak), a képviselőházi sorok `firstRound` jelzője (`house.fr`: 2022 AK, 2022 ME-02, 2024 AK).
 - `apportionmentYears()`, `houseSize(census)`, `seatsByCensus(census)`, `apportionmentPopYears()`, `apportionmentPop(census)`,
   `priority2020()`, **`apportion(pops, seats)`**, `apportionOrder(pops, seats)`;
 - `presYears()`, `presState(year, s)`, `presSource(year)`, `presSourceKind(year)`, `presAdjustments()`;
 - `houseCycles()`, `houseCycleCensus(year)`, `houseSeatRange(year, s)`, `houseSeat(year, k)`, `houseWinners(year)`;
 - `senateRaces(year?)`; `congressYears()`, `houseAggregate(year)`, `senateAggregate(year)`, `otherWinners()`;
 - `senate2026()`, `senate2026Totals()`, `governors2026()`, `house2026()`;
-- `midterms()`, `turnout()`, `benchmarks()`, `benchmarkSeries('presStates' | 'presCounties')`; `ballotMeasures2026()`.
+- `midterms()`, `turnout()`, `benchmarks()`, `benchmarkSeries('presStates' | 'presCounties' | 'senatePresCorr')`; `ballotMeasures2026()`.
 
 Tudnivalók az illesztéshez:
 

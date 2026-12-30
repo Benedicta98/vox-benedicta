@@ -6,9 +6,8 @@
 // Minden számítás determinisztikus: saját exp/log (a src/core/dmath.ts másolata), rögzített bejárási sorrend, nincs véletlen.
 import fs from 'node:fs';
 import path from 'node:path';
-import { encInts, csv, spine, write, must, STAGE } from './codec.mjs';
+import { encInts, csv, spine, write, must, STAGE, RESEARCH } from './codec.mjs';
 
-const RESEARCH = process.env.US_RESEARCH ?? path.resolve(STAGE, '../research');
 const ER = path.join(STAGE, 'election-results'), CP = path.join(STAGE, 'census-people');
 const DIAG = process.env.LEAN_DIAG === '1';
 const YEARS = [2000, 2004, 2008, 2012, 2016, 2020, 2024], NY = YEARS.length, Y16 = 4, Y20 = 5, Y24 = 6;
@@ -476,10 +475,8 @@ for (const u of cont) must((H.dp[u] > H.rp[u]) === (H.w[u] === 'D') || H.ro[u] =
 const h26y = cont.map((u) => H.dp[u] / (H.dp[u] + H.rp[u]));
 // országos képviselőházi szavazatösszeg és részvétel a kutatási jegyzetből (Wikipedia-infobox; harmadlagos)
 const natH = (() => {
-  const md = fs.readFileSync(path.join(RESEARCH, 'facts-federal-2026.md'), 'utf8');
-  const m = /\| House national popular vote \| D ([\d,]+) \(([\d.]+)%\), R ([\d,]+) \(([\d.]+)%\)/.exec(md), t = /\| Turnout \| ([\d.]+)% of eligible voters/.exec(md);
-  must(!!m && !!t, 'a kutatási jegyzetben nem található az országos képviselőházi szavazatösszeg vagy a részvétel');
-  return { d: +m[1].replaceAll(',', ''), r: +m[3].replaceAll(',', ''), dp: Math.round(+m[2] * 10), rp: Math.round(+m[4] * 10), turn: Math.round(+t[1] * 10) };
+  const h = JSON.parse(fs.readFileSync(path.join(RESEARCH, 'facts-2026-notes.json'), 'utf8')).house2026;
+  return { d: h.votes.D, r: h.votes.R, dp: Math.round(h.pct.D * 10), rp: Math.round(h.pct.R * 10), turn: Math.round(h.turnout_pct_eligible * 10) };
 })();
 must(natH.d === 67308741 && natH.r === 50342101, '2026: az országos képviselőházi szavazatösszeg megváltozott a kutatási jegyzetben');
 
@@ -727,9 +724,13 @@ const perfSd = Math.sqrt(sum(hdiff.map((x, j) => (x - bEnv[0] - bEnv[1] * hinc[j
 
 // ---------- országos részvételi sor (elnökválasztás / félidő): leadott szavazat a legmagasabb tisztségre és CPS szerinti választókorú népesség
 const bm = JSON.parse(fs.readFileSync(path.join(ER, 'benchmarks.json'), 'utf8')).turnout.by_year;
-const tn = { y: [], k: '', b: [], vap: [], s: '' };
+const tn = { y: [], k: '', b: [], vap: [], s: '', nr: [] };
+// félidőben a szavazatszám a képviselőházi körzetek összege: azok a körzetek, amelyekben az egyetlen jelölt mellett nem közöltek szavazatszámot
+// (nr = a számuk), kimaradnak, ezért a félidős részvétel alsó becslés (elnökválasztási évben az elnökre leadott szavazat teljes: nr = 0)
+const hrRows = csv(path.join(ER, 'house_races_1976_2024.csv')).filter((r) => r.special === '0' && r.territory === '0');
 for (const y of Object.keys(bm).map(Number).sort((a, b) => a - b)) {
   const r = bm[y]; tn.y.push(y); tn.k += r.type === 'presidential' ? 'P' : 'M'; tn.b.push(Math.round(r.ballots_highest_office / 1000)); tn.vap.push(Math.round(r.cps_voting_age_pop_thousands)); tn.s += y <= 2000 ? 'a' : 'o';
+  if (r.type === 'midterm') { const q = hrRows.filter((x) => +x.year === y); must(q.length === 435 && q.reduce((a, x) => a + +x.total_votes, 0) === r.ballots_highest_office, 'félidős szavazatszám = a 435 körzet közölt szavazatainak összege: ' + y); tn.nr.push(q.filter((x) => x.no_vote_reported === '1').length); } else tn.nr.push(0);
   must(r.type === 'presidential' || r.type === 'midterm', 'részvételi sor: ismeretlen választástípus');
   must(Math.abs((r.ballots_highest_office / 1000 / r.cps_voting_age_pop_thousands) * 100 - r.votes_per_vap_pct) < 0.06, 'részvételi sor: az arány nem egyezik');
 }
@@ -766,14 +767,14 @@ const SRC = [
 const stCols = ['d16', 'r16', 'o16', 'd20', 'r20', 'o20', 'd24', 'r24', 'o24', 's12', 's08', 's04', 's00'];
 const status = { 'cty.q': 'doc', 'cty.nf': 'doc', 'cty.al': 'doc', 'cty.b': 'est', 'cty.b16': 'est', 'cty.b20': 'est', 'cty.t16': 'est', 'cty.t20': 'est', 'cty.t24': 'est', 'face.o': 'est', 'face.v': 'est',
   'st.div': 'doc', 'st.nc': 'doc', 'st.d': 'doc', 'st.r': 'doc', 'st.o': 'doc', 'model.m': 'est', 'model.s': 'est', 'model.beta': 'est', 'model.fe': 'est', 'model.fit': 'est', 'model.g': 'est', 'model.cal': 'est', 'model.turn': 'est', 'model.imp': 'est', 'exc': 'doc',
-  'h26.w': 'doc', 'h26.dp': 'doc', 'h26.rp': 'doc', 'h26.inc': 'doc', 'h26.fl': 'doc', 'h26.ro': 'doc', 'h26.del': 'doc', 'h26.nat': 'doc', 'h26.env': 'est', 'tn.b': 'doc', 'tn.vap': 'doc' };
+  'h26.w': 'doc', 'h26.dp': 'doc', 'h26.rp': 'doc', 'h26.inc': 'doc', 'h26.fl': 'doc', 'h26.ro': 'doc', 'h26.del': 'doc', 'h26.nat': 'doc', 'h26.env': 'est', 'tn.b': 'doc', 'tn.vap': 'doc', 'tn.nr': 'doc' };
 for (const c of stCols) status['cty.' + c] = 'mixed';
 for (const Lr of LAYERS) for (const c of ['s24', 'd20', 'd16']) status[Lr + '.' + c] = 'est';
 const out = {
   meta: { v: 1, asOf: '2026-12-30', sources: SRC, status,
     notes: ['cty szavazat- és trendoszlopok – soronkénti állapot a cty.q-ban: d = dokumentált (2000–2016 medsl-county, tudományos; 2020 és 2024 tonmcg, harmadlagos); n = ugyanez, de az s04 és az s12 a hivatalos tagállami összegre skálázott becslés (fúziós listák); b = a 2000-es érték hiányzik; c = 2024 dokumentált, 2000–2020 modellbecslés; a = minden év modellbecslés (a tagállami összeg hivatalos: fec, medsl-state); k = nincs külön eredmény (a cty.al[1] megyében számolják); x = nincs elnökválasztás',
       'st.d/r/o: az adott év forrásának (ysrc) megyei sorai összegezve; Alaszka: hivatalos tagállami összeg (fec). exc: két dokumentált forrás számtani különbsége (a megyei fájl tagállami összege a hivatalos tagállami összeghez képest; 2000-ben az összes szavazat a medsl-state jelöltsorainak összege az üres és érvénytelen szavazólapok sorai nélkül), modell nélkül',
-      'h26: harmadlagos forrás (wiki-house-2026); a százalékok a forrás 2026-12-30-i állapotát mutatják, egyes tagállamokban még nem hitelesített eredmények. tn.s soronként: a = tudományos (medsl-state, house-returns), o = hivatalos (fec); tn.vap: cps',
+      'h26: harmadlagos forrás (wiki-house-2026); a százalékok a forrás 2026-12-30-i állapotát mutatják, egyes tagállamokban még nem hitelesített eredmények. tn.s soronként: a = tudományos (medsl-state, house-returns), o = hivatalos (fec); tn.vap: cps. tn.nr: ennyi körzetben nem közöltek szavazatszámot (egyetlen jelölt); félidőben a tn.b ezek nélküli összeg, tehát a részvétel alsó határa',
       'A körzeti és a face-értékek modellbecslések: a megyei eredményekhez rögzítve és a cook-pvi indexre kalibrálva; a módszer leírása: tools/data/us/README-lean.md'] },
   yrs: YEARS, ysrc: YEARS.map((y) => (y <= 2016 ? 'medsl-county' : 'tonmcg')),
   cty: { q, d16: col3(Y16, 'd'), r16: col3(Y16, 'r'), o16: col3(Y16, 'o'), d20: col3(Y20, 'd'), r20: col3(Y20, 'r'), o20: col3(Y20, 'o'), d24: col3(Y24, 'd'), r24: col3(Y24, 'r'), o24: col3(Y24, 'o'),

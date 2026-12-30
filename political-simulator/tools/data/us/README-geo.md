@@ -84,7 +84,7 @@ A `pl2020`, a `bef` és a `grfc` a közös `stage/faces_blocks.csv`-n keresztül
 ## 3. Az előkészített bemenetek újraépítése a nyers gyorsítótárból
 
 Jelölés: `T` = `tools/data/us/stage/census-geo` (a tároló gyökeréből), `R` = a nyers gyorsítótár (`US_RAW`, alapértelmezés
-`/tmp/claude-0/s/897627055868/scratchpad/us/raw`), `S` = az előkészített fájlok könyvtára (`US_STAGE`, alapértelmezés `…/us/stage`),
+`tools/data/us/.work/raw`), `S` = az előkészített fájlok könyvtára (`US_STAGE`, alapértelmezés `tools/data/us/.work/stage`),
 `W` = tetszőleges munkakönyvtár. Függőségek: Node ≥ 22.18, a tároló `mapshaper` (0.8.35) és `sharp` fejlesztői csomagja, `curl`, `unzip`,
 Python 3 (csak szabványos könyvtár; a letöltött fájlokat olvasó szkriptek `-I` kapcsolóval futnak).
 
@@ -317,7 +317,7 @@ Tudnivalók az illesztéshez:
 ## 11. Ellenőrző képek
 
 A `preview-geo.mjs` a játék olvasóján (visszafejtés, határkioltás, pontkeresés) keresztül rajzol; a képeket megnéztem. Hely:
-`/tmp/claude-0/s/897627055868/scratchpad/us/stage/geo-preview/` (`$S/geo-preview/`).
+`$S/geo-preview/`.
 
 | fájl | tartalom |
 |---|---|

@@ -9,7 +9,7 @@ node --test tests/usa-data-rules.test.ts    # 11 teszt
 node_modules/.bin/tsc --noEmit
 ```
 
-Bemenetek (hálózat nélkül): a `codec.mjs` `STAGE` könyvtára (`US_STAGE` felülírja) és a 2025–2026-os kutatási jegyzetek a `STAGE/../research`
+Bemenetek (hálózat nélkül): a `codec.mjs` `STAGE` könyvtára (`US_STAGE` felülírja) és a 2025–2026-os kutatási jegyzetek a `tools/data/us/research`
 könyvtárból (`US_RESEARCH` felülírja). Nyers fájlt az építő nem olvas. Minden ellenőrzés `must`: ha bármelyik megbukik, a fájl nem íródik ki.
 
 | előkészített fájl | mire való |
@@ -107,15 +107,15 @@ forrásból átvett leíró szöveg nincs benne. A lábjegyzetek és a források
 | `crsGap` | Congressional Research Service | [RS20348 Federal Funding Gaps: A Brief Overview, v49 (2026-05-26), summary](https://api.congress.gov/v3/crsreport/RS20348) | official | közkincs (szövetségi kormányzati mű) |
 | `omb27` | Office of Management and Budget | [Historical Tables FY2027: introduction and Table 7.3 (statutory debt limits)](https://www.whitehouse.gov/omb/information-resources/budget/historical-tables/) | official | közkincs (szövetségi kormányzati mű) |
 | `cen20` | U.S. Census Bureau | [2020 Census apportionment table](https://www2.census.gov/programs-surveys/decennial/2020/data/apportionment/) | official | közkincs (szövetségi kormányzati mű) |
-| `cl` | unitedstates/congress-legislators | [legislators-current, legislators-historical (YAML): terms of the non-voting members of the House](https://github.com/unitedstates/congress-legislators) | tertiary | CC0-1.0 |
+| `cl` | unitedstates/congress-legislators | [legislators-current, legislators-historical (YAML): terms of the non-voting members of the House](https://github.com/unitedstates/congress-legislators) | academic | CC0-1.0 |
 | `scotus` | Supreme Court of the United States | [Members of the Court](https://www.supremecourt.gov/about/members_text.aspx) | official | közkincs (szövetségi kormányzati mű) |
 | `wpShut` | Wikipedia | [Government shutdowns in the United States](https://en.wikipedia.org/w/index.php?oldid=1393098669) | tertiary | CC BY-SA 4.0 (csak tények) |
 | `wpNom` | Wikipedia | [Democratic and Republican Party presidential primaries 2012–2024 (7 pages)](https://en.wikipedia.org/wiki/United_States_presidential_primary) | tertiary | CC BY-SA 4.0 (csak tények) |
 | `rs26` | GPS kutatási jegyzet (Wikipedia, Ballotpedia, AP, NCSL alapján) | [facts-states-2026, facts-federal-2026: 2025–2026 changes](https://en.wikipedia.org/wiki/2026_United_States_ballot_measures) | tertiary | CC BY-SA 4.0 (csak tények) |
 
-- A `kind` két értéke: `official` (22 forrás) és `tertiary` (32 forrás). **Besorolási döntés:** a Book of the States 2021 (`bos21`, a tagállami
+- A `kind` értékei: `official`, `academic` (`cl`, mint a szövetségi személycsomagban) és `tertiary`. **Besorolási döntés:** a Book of the States 2021 (`bos21`, a tagállami
   kormányok tanácsának kiadványa, tagállami hivatalok felméréseiből) és az NGA kormányzói adatai (`nga26`) `official` besorolást kaptak; a Wikipedia,
-  az Open States metaadatai, a `unitedstates/congress-legislators` gyűjtemény, a keresési összefoglalók és a kutatási jegyzet `tertiary`.
+  az Open States metaadatai, a keresési összefoglalók és a kutatási jegyzet `tertiary`.
 - A `wsG` és a `wsE` forrásnak nincs URL-je: a felderítők keresési összefoglalói (NCSL, Ballotpedia, tagállami hivatalok oldalai nem voltak megnyithatók),
   az ezekre támaszkodó cellák betűje legfeljebb `c`.
 - Három helyi tárgyú Wikipedia-oldal letöltési napja korábbi (2026-11-11 … 2026-12-16), a többi forrásé 2026-12-30.
@@ -133,9 +133,11 @@ Minden cellának bizonyítási betűje és forráscsoportja van (`st.p`, `st.s`,
 | `-` | nincs dokumentált adat | `none` | „nincs dokumentált adat”; az érték helyén a katalógus alapértéke áll, modellfeltevésként |
 | `n` | a kulcs az egységben nem értelmezhető (például alsóházi kulcs egykamarás törvényhozásnál) | `na` | nem értelmezhető |
 
-- Az előkészített táblák szintjei így képződnek le: `opened` → `o`, ha a cella forrásai között van hivatalos, különben `c`; `confirmed` → `c`; `unverified` → `u`.
-- A `ruleGrade()` a motor minőségbetűit adja: `o`; `c`, ha a megerősített cella forrásai között van hivatalos; `t`, ha csak harmadlagos; `u`.
-  A mai tagállami cellák megoszlása: o 5 087, c 80, t 1 158, u 368; a szövetségieké: o 46, c 5, t 11, u 4.
+- Az előkészített táblák szintjei így képződnek le: `opened` → `o`, ha a cella **első** forrása (amelyik az értéket kimondja) hivatalos, különben `c`; az ellenőrzésre használt további források nem javítják a betűt
+  (például a `prim.runoff` küszöbe a Wikipédiából való, a FEC csak a pótválasztás napjait közli); `confirmed` → `c`; `unverified` → `u`.
+- A `ruleGrade()` a motor minőségbetűit adja, szintén az első forrás szerint: `o` megnyitott kormányzati forrás; `c` megerősített kormányzati forrás, vagy gondozott gyűjtemény (CSG, NGA, congress-legislators);
+  `t` harmadlagos; `u` nem igazolt. A közös olvasó (`ruleCell`) ugyanezt a függvényt használja.
+  A mai tagállami cellák megoszlása: o 1 269, c 3 739, t 1 317, u 368; a szövetségieké: o 46, c 5, t 11, u 4.
 - **Évjárat** (`asOf`, a forráscsoport első eleme): az az év, amelynek állapotát a forrás rögzíti. A kormányzati cellák többsége 2021-es (Book of the States 2021);
   amit későbbi forrás megerősített vagy módosított, az 2026-os. A helyi szabályok évjárata 1992 (a választott tisztségek népszámlálása) és 2012 (megyei testületek,
   iskolaszékek). Az alkotmány szövegéből kódolt cellák évjárata 1992 (a 27. kiegészítés ratifikálásának éve). Az `ec.size`, az `ec.maj` és a `pres.term`
@@ -150,7 +152,7 @@ Minden cellának bizonyítási betűje és forráscsoportja van (`st.p`, `st.s`,
 A kódok magyar feliratai a katalógusban állnak (`RULE_KEYS[kulcs].dom`); a táblázat csak a kódokat sorolja fel. Típusok: szám (`n`), igen/nem (`b`: 1/0),
 felsorolás (`e`), szabad kód (`x`: évszám, hónap–nap, körzetszerkezet). Az **alapérték** az 50 tagállam leggyakoribb értéke: ez áll a cella helyén, ha nincs
 dokumentált adat. Oszlopok: `o`, `c`, `u` a kitöltött cellák száma betűnként, `–` adat nélkül, `n` nem értelmezhető (összesen 56); „vált.” a változáslista
-sorainak száma. Összesen 6 693 kitöltött cella (o 5 087, c 1 238, u 368), 643 adat nélkül, 336 nem értelmezhető.
+sorainak száma. Összesen 6 693 kitöltött cella (o 5 001, c 1 324, u 368), 643 adat nélkül, 336 nem értelmezhető.
 
 | kulcs | megnevezés | értékek | alap | o | c | u | – | n | évjárat | vált. |
 |---|---|---|---|---:|---:|---:|---:|---:|---|---:|
@@ -467,7 +469,7 @@ Minden dekódolás lusta és gyorsítótárazott; az olvasó nem ír állapotot.
 | `stRuleCell(st, key)`, `fedRuleCell(key)` | a mai cella: `{v, proof, status, asOf, src}` (`v` `null`, ha nincs adat vagy nem értelmezhető) |
 | `stRuleValue(st, key)`, `fedRuleValue(key)` | a mai érték, hiány esetén a katalógus alapértéke |
 | `stRuleAt(st, key, day)`, `fedRuleAt(key, day)` | az érték egy adott napon: `{v, status, exact, alt, back, hist, proof, src, asOf}` |
-| `ruleGrade(cella vagy napi érték)` | a motor minőségbetűje (`o`, `c`, `t`, `u`) vagy `null`, ha nincs forrás |
+| `ruleGrade(cella vagy napi érték)` | a motor minőségbetűje az első forrás szerint (`o`, `c`, `t`, `u`) vagy `null`, ha nincs forrás |
 | `stRuleChanges(key?, st?)`, `fedRuleChanges(key?)` | a változáslista sorai napsorszámos határokkal (`lo`, `hi`, `soft`) |
 | `stRuleColumn(key)`, `stRuleProofs(key)`, `stRuleKeys()`, `fedRuleKeys()`, `isStRuleKey`, `isFedRuleKey`, `fedRuleRefs(key)` | oszlopok, betűk, kulcslisták, az igazoló szövetségi szabályok |
 | `ruleLabel(def, v)`, `ruleFraction(kód)`, `ruleDate(kód, év)`, `sameWeekdayInYear(nap, év)` | magyar felirat; tört számként; dátumminta napsorszámként; ugyanaz a sorszámú hétköznap egy másik évben |
@@ -501,7 +503,8 @@ Tudnivalók az illesztéshez:
 4. **Forrásütközéseknél** az építő egy értéket választ (10. pont); a másik érték nincs a csomagban, csak itt és az építő jelentésében.
 5. **Levezetett cellák:** az egymandátumos körzetszerkezet (`Nx1`) és a `prim.month.*` hónapok az FEC napjaiból; a `house.size.act` és két 2022 előtti
   szövetségi érték háttértudás (`u`).
-6. **Besorolás:** `bos21` és `nga26` `official`; a `kind` csak `official` vagy `tertiary`.
+6. **Besorolás:** `bos21` és `nga26` `official`, `cl` `academic`. A közös olvasó (`src/usa/data.ts`) a CSG és az NGA kiadványait – mert nem kormányzati szervek, hanem
+   a tagállami kormányok szövetségei – gondozott gyűjteményként (`c`) minősíti, hogy ugyanaz a kiadó minden csomagban azonos betűt kapjon.
 7. **Kódolási egyszerűsítések:** Alaszkában a bevételi törvények háromnegyedes vétófelülírása és Illinoisban a csökkentett tételek egyszerű többsége nincs kódolva
   (a `veto.override` az általános szabály); a `leg.tax.super` hatóköre (mely adókra vonatkozik) nincs kódolva; a visszaszámlálási küszöbnél a szavazatszámban
   megadott és a tisztségenként eltérő feltételek kimaradtak (10. pont).

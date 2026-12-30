@@ -1,0 +1,57 @@
+abbr,jurisdiction,kind,incumbent_dec2026,incumbent_party,born,election_2026,winner_2026,winner_party,winner_pct,runner_up_party,runner_up_pct,outcome,winner_status,next_term_starts,next_term_date_confidence,lt_governor_elect_or_current
+AL,Alabama,state,Kay Ivey,Republican,1944-10-15,yes,Tommy Tuberville,Republican,51.8%,Democratic,47.9%,Republican hold,new governor,2027-01-18,B,John Wahl (elect)
+AK,Alaska,state,Jonathan Kreiss-Tomkins,Democratic,1989-02-07,yes,Jonathan Kreiss-Tomkins,Democratic,51.1%,Republican,27.9%,Democratic gain,new governor,2026-12-07 (already in office),A,Zac Johnson
+AZ,Arizona,state,Katie Hobbs,Democratic,1969-12-28,yes,Katie Hobbs,Democratic,55.7%,Republican,42.5%,,incumbent re-elected,2027-01-04,C,John Giles (elect)
+AR,Arkansas,state,Sarah Huckabee Sanders,Republican,1982-08-13,yes,Sarah Huckabee Sanders,Republican,53.8%,Democratic,38.6%,,incumbent re-elected,2027-01-12,C,Leslie Rutledge
+CA,California,state,Gavin Newsom,Democratic,1967-10-10,yes,Xavier Becerra,Democratic,65.7%,Republican,34.3%,Democratic hold,new governor,2027-01-04,B,Fiona Ma (elect)
+CO,Colorado,state,Jared Polis,Democratic,1975-05-12,yes,Phil Weiser,Democratic,61.1%,Republican,33.2%,Democratic hold,new governor,2027-01-12,B,Lesley Dahlkemper (elect)
+CT,Connecticut,state,Ned Lamont,Democratic,1954-01-03,yes,Ned Lamont,Democratic,59.6%,Republican,40.4%,,incumbent re-elected,2027-01-06,B,Susan Bysiewicz
+DE,Delaware,state,Matt Meyer,Democratic,1971-09-29,no,,,,,,,,,,
+FL,Florida,state,Ron DeSantis,Republican,1978-09-14,yes,Byron Donalds,Republican,50.0%,Democratic,48.7%,Republican hold,new governor,2027-01-05,B,Bryan Avila (elect)
+GA,Georgia,state,Brian Kemp,Republican,1963-11-02,yes,Keisha Lance Bottoms,Democratic,54.3%,Republican,45.7%,Democratic gain,new governor,2027-01-12,A,Josh McLaurin (elect)
+HI,Hawaii,state,Josh Green,Democratic,1970-02-11,yes,Josh Green,Democratic,72.6%,Republican,27.4%,,incumbent re-elected,2026-12-07,C,
+ID,Idaho,state,Brad Little,Republican,1954-02-15,yes,Brad Little,Republican,56.9%,Democratic,32.3%,,incumbent re-elected,2027-01-04,C,
+IL,Illinois,state,JB Pritzker,Democratic,1965-01-19,yes,JB Pritzker,Democratic,60.8%,Republican,35.8%,,incumbent re-elected,2027-01-11,C,
+IN,Indiana,state,Mike Braun,Republican,1954-03-24,no,,,,,,,,,,
+IA,Iowa,state,Kim Reynolds,Republican,1959-08-04,yes,Rob Sand,Democratic,55.5%,Republican,44.4%,Democratic gain,new governor,2027-01-12,B,Dave Muhlbauer (elect)
+KS,Kansas,state,Laura Kelly,Democratic,1950-01-24,yes,Cindy Holscher,Democratic,50.5%,Republican,49.5%,Democratic hold,new governor,2027-01-11,B,KC Ohaebosim (elect)
+KY,Kentucky,state,Andy Beshear,Democratic,1977-11-29,no,,,,,,,,,,
+LA,Louisiana,state,Jeff Landry,Republican,1970-12-23,no,,,,,,,,,,
+ME,Maine,state,Janet Mills,Democratic,1947-12-30,yes,Hannah Pingree,Democratic,54.2%,Republican,37.7%,Democratic hold,new governor,2027-01-06,B,
+MD,Maryland,state,Wes Moore,Democratic,1978-10-15,yes,Wes Moore,Democratic,65.4%,Republican,30.3%,,incumbent re-elected,2027-01-20,C,Aruna Miller
+MA,Massachusetts,state,Maura Healey,Democratic,1971-02-08,yes,Maura Healey,Democratic,62.3%,Republican,34.3%,,incumbent re-elected,2027-01-07,C,Kim Driscoll
+MI,Michigan,state,Gretchen Whitmer,Democratic,1971-08-23,yes,Jocelyn Benson,Democratic,54.6%,Republican,43.7%,Democratic hold,new governor,2027-01-01,B,Winnie Brinks (elect)
+MN,Minnesota,state,Tim Walz,Democratic (DFL),1964-04-06,yes,Amy Klobuchar,Democratic (DFL),55.5%,Republican,42.6%,DFL hold,new governor,2027-01-04,B,Ben Schierer (elect)
+MS,Mississippi,state,Tate Reeves,Republican,1974-06-05,no,,,,,,,,,,
+MO,Missouri,state,Mike Kehoe,Republican,1962-01-17,no,,,,,,,,,,
+MT,Montana,state,Greg Gianforte,Republican,1961-04-17,no,,,,,,,,,,
+NE,Nebraska,state,Jim Pillen,Republican,1955-12-31,yes,Jim Pillen,Republican,50.2%,Democratic,42.7%,,incumbent re-elected,2027-01-07,C,Joe Kelly
+NV,Nevada,state,Joe Lombardo,Republican,1962-11-08,yes,Aaron Ford,Democratic,51.7%,Republican,43.9%,Democratic gain,new governor,2027-01-04,B,Sandra Jauregui (elect)
+NH,New Hampshire,state,Kelly Ayotte,Republican,1968-06-27,yes,Kelly Ayotte,Republican,51.3%,Democratic,47.1%,,incumbent re-elected,2027-01-07,C,
+NJ,New Jersey,state,Mikie Sherrill,Democratic,1972-01-19,no,,,,,,,,,,
+NM,New Mexico,state,Michelle Lujan Grisham,Democratic,1959-10-24,yes,Deb Haaland,Democratic,57.4%,Republican,42.6%,Democratic hold,new governor,2027-01-01,B,Stephanie Garcia Richard (elect)
+NY,New York,state,Kathy Hochul,Democratic,1958-08-27,yes,Kathy Hochul,Democratic,60.2%,Republican,39.6%,,incumbent re-elected,2027-01-01,C,
+NC,North Carolina,state,Josh Stein,Democratic,1966-09-13,no,,,,,,,,,,
+ND,North Dakota,state,Kelly Armstrong,Republican,1976-10-08,no,,,,,,,,,,
+OH,Ohio,state,Mike DeWine,Republican,1947-01-05,yes,Amy Acton,Democratic,52.6%,Republican,44.1%,Democratic gain,new governor,2027-01-11,B,David Pepper (elect)
+OK,Oklahoma,state,Kevin Stitt,Republican,1972-12-28,yes,Mike Mazzei,Republican,51.9%,Democratic,45.9%,Republican hold,new governor,2027-01-11,B,T. W. Shannon (elect)
+OR,Oregon,state,Tina Kotek,Democratic,1966-09-30,yes,Tina Kotek,Democratic,53.3%,Republican,43.6%,,incumbent re-elected,2027-01-11,C,
+PA,Pennsylvania,state,Josh Shapiro,Democratic,1973-06-20,yes,Josh Shapiro,Democratic,60.5%,Republican,38.1%,,incumbent re-elected,2027-01-19,C,Austin Davis
+RI,Rhode Island,state,Dan McKee,Democratic,1951-06-16,yes,Helena Foulkes,Democratic,57.7%,Independent,27.8%,Democratic hold,new governor,2027-01-05,B,Sabina Matos
+SC,South Carolina,state,Henry McMaster,Republican,1947-05-27,yes,Alan Wilson,Republican,51.6%,Democratic,47.1%,Republican hold,new governor,2027-01-13,B,Mike Reichenbach (elect)
+SD,South Dakota,state,Larry Rhoden,Republican,1959-02-05,yes,Larry Rhoden,Republican,63.5%,Democratic,36.5%,,incumbent re-elected,2027-01-09,C,Tony Venhuizen
+TN,Tennessee,state,Bill Lee,Republican,1959-10-09,yes,Marsha Blackburn,Republican,45.5%,Democratic,43.0%,Republican hold,new governor,2027-01-16,B,
+TX,Texas,state,Greg Abbott,Republican,1957-11-13,yes,Gina Hinojosa,Democratic,52.8%,Republican,45.6%,Democratic gain,new governor,2027-01-19,A,Vikki Goodwin (elect)
+UT,Utah,state,Spencer Cox,Republican,1975-07-11,no,,,,,,,,,,
+VT,Vermont,state,Phil Scott,Republican,1958-08-04,yes,Phil Scott,Republican,52.4%,Democratic,45.8%,,incumbent re-elected,2027-01-07,C,
+VA,Virginia,state,Abigail Spanberger,Democratic,1979-08-07,no,,,,,,,,,,
+WA,Washington,state,Bob Ferguson,Democratic,1965-02-23,no,,,,,,,,,,
+WV,West Virginia,state,Patrick Morrisey,Republican,1967-12-21,no,,,,,,,,,,
+WI,Wisconsin,state,Tony Evers,Democratic,1951-11-05,yes,David Crowley,Democratic,53.9%,Republican,45.9%,Democratic hold,new governor,2027-01-04,B,Sarah Godlewski (elect)
+WY,Wyoming,state,Mark Gordon,Republican,1957-03-14,yes,Eric Barlow,Republican,68.1%,Constitution,16.7%,Republican hold,new governor,2027-01-04,B,
+DC,District of Columbia,federal_district_mayor,Muriel Bowser,Democratic,1972-08-02,yes,Janeese Lewis George,Democratic,84.0%,Independent,10.3%,Democratic hold,new governor,2027-01-02,B,
+AS,American Samoa,territory,Pula Nikolao Pula,Republican,1955-12-31,no,,,,,,,,,,
+GU,Guam,territory,Lou Leon Guerrero,Democratic,1950-11-08,yes,Vicente Ada,Republican,51.5%,Democratic,48.2%,Republican gain,new governor,2027-01-04,B,Edward Calvo (elect)
+MP,Northern Mariana Islands,territory,David M. Apatang,Independent,1948-07-10,yes,Ralph Torres,Republican,53.1% (runoff),Independent (Democratic-aligned),46.9% (runoff),Republican gain runoff,new governor,2027-01-11,C,Ben Jones (elect)
+PR,Puerto Rico,territory,Jenniffer González-Colón,Republican,1976-08-05,no,,,,,,,,,,
+VI,U.S. Virgin Islands,territory,Albert Bryan Jr.,Democratic,1968-02-21,yes,Stacey Plaskett,Democratic,62.8%,Independent,13.3%,Democratic hold,new governor,2027-01-04,B,Milton Potter (elect)

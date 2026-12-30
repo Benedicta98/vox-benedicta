@@ -24,7 +24,8 @@ test('amerikai területi egységek: méret, fejléc, státuszok', () => {
   assert.deepEqual(m.sources.filter((s) => s.kind !== 'official').map((s) => [s.id, s.kind]), [['wp-terr', 'tertiary']]);
   assert.ok(m.sources.filter((s) => s.kind === 'official').every((s) => s.pub === 'U.S. Census Bureau' && s.url.startsWith('https://www2.census.gov/')));
   assert.ok(m.sources.every((s) => s.got >= '2026-12-01' && s.got <= m.asOf && s.lic.length > 5));
-  assert.ok(Object.values(m.status).every((s) => s === 'doc' || s === 'mixed'));
+  assert.ok(Object.values(m.status).every((s) => s === 'doc' || s === 'mixed' || s === 'edit'));
+  assert.deepEqual(Object.entries(m.status).filter(([, s]) => s === 'edit').map(([k]) => k), ['st.hu'], 'a magyar névalak szerkesztői, nem forrásadat');
   assert.deepEqual(Object.entries(m.status).filter(([, s]) => s === 'mixed').map(([k]) => k), ['st.cap', 'cd.p', 'sldu.p', 'sldl.p']);
 });
 

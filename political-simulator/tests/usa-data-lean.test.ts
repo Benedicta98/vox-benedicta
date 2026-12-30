@@ -349,4 +349,6 @@ test('részvétel: megyei arányok és az országos sor', () => {
   assert.equal(tn.filter((x) => x.kind === 'P').length, 13); assert.equal(tn.filter((x) => x.kind === 'M').length, 11);
   near(mean('P'), 0.556, 0.002, 'elnökválasztási átlag'); near(mean('M'), 0.363, 0.002, 'félidős átlag');
   near(tn[23].rate, 0.596, 0.0005, 'részvétel 2024');
+  // félidőben a közölt szavazat nélküli körzetek száma (kézzel a house_races_1976_2024.csv-ből): a sor ott alsó határ
+  assert.deepEqual(tn.filter((x) => x.kind === 'M').map((x) => x.unreported), [15, 11, 14, 12, 13, 21, 6, 5, 3, 5, 4]); assert.ok(tn.every((x) => x.kind === 'M' || x.unreported === 0));
 });

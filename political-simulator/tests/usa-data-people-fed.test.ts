@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   fedAllTerms, fedCabPosts, fedCabinet, fedCabinetHistory, fedCaucuses, fedCaucusesOf, fedCommittees, fedCommitteesOf, fedCongressDay, fedCourtOn, fedDelegates,
   fedExecTerms, fedFirstOffice, fedHouse, fedJustices, fedLastConfirmedOn, fedLeadPosts, fedLeaderOn, fedLeaderRows, fedLeadership, fedLeadershipHistory, fedMembers, fedMeta,
-  fedMissing, fedNominate, fedParties, fedPending, fedPeople, fedPerson, fedPersonCount, fedPersonKey, fedPersonSources, fedPresidentOn, fedRealNames, fedReconciliation,
+  fedMissing, fedNokkenPoole, fedNominate, fedParties, fedPending, fedPeople, fedPerson, fedPersonCount, fedPersonKey, fedPersonSources, fedPresidentOn, fedRealNames, fedReconciliation,
   fedRowByBioguide, fedRowByKey, fedSeatsOn, fedSenate, fedServiceStart, fedSittingJustices, fedSpecialElections, fedStates, fedTermParty, fedTerms, fedVacancies,
   fedVicePresidentOn, fedVoteviewCitation,
 } from '../src/usa/pack-people-fed.ts';
@@ -507,6 +507,14 @@ test('Legfelsőbb Bíróság: a kilenc bíró és a történeti lista (supremeco
   for (const iso of ['1950-06-01', '1975-06-01', '2001-01-01', '2009-01-01', '2017-01-01', '2021-01-01', '2025-01-01']) { const c = fedCourtOn(D(iso)); assert.equal(c.length, iso === '2017-01-01' ? 8 : 9, iso); assert.equal(c.filter((j) => j.chief).length, 1, iso); assert.equal(new Set(c.map((j) => j.seat)).size, c.length, iso); }
 });
 
+test('Voteview: pótolt pályafutás-pontszámok és kongresszusonkénti Nokken–Poole-pontszám', () => {
+  // HSall_members.csv: Paul Mitchell (icpsr 21737) 0,422 / 0,311; Nokken–Poole 116. Kongresszus: 0,421 (a függetlenként leadott néhány szavazás külön sorát nem használjuk)
+  const pm = fedRowByBioguide('M001201'); assert.deepEqual(fedNominate(pm), [0.422, 0.311]); assert.deepEqual(fedNokkenPoole(pm).map((x) => x.congress), [115, 116]); assert.equal(fedNokkenPoole(pm)[1].score, 0.421);
+  assert.equal(fedPeople().filter((p) => fedNominate(p.row)).length, 1838);
+  let n = 0; for (const p of fedPeople()) { const a = fedNokkenPoole(p.row); n += a.length; for (let i = 0; i < a.length; i++) assert.ok(a[i].congress >= 103 && a[i].congress <= 119 && Math.abs(a[i].score) <= 1 && (i === 0 || a[i].congress > a[i - 1].congress), p.name); }
+  assert.ok(n > 8000, String(n)); for (const s of fedSenate(119)) assert.ok(s.row < 0 || fedNokkenPoole(s.row).length > 0 || fedPerson(s.row).name === 'Alan Armstrong', fedPerson(s.row).name);
+});
+
 test('függőben lévő dokumentált változások 2027-01-01 után', () => {
   const p = fedPending();
   assert.deepEqual(p.map((x) => [x.day, x.kind, x.key, x.office, x.action, name(x.row), x.status, x.conf]), [
@@ -514,13 +522,15 @@ test('függőben lévő dokumentált változások 2027-01-01 után', () => {
     [D('2027-01-03'), 'seat', 's-mn1-out', 'S:MN-1', 'vacate', 'Amy Klobuchar', 'ann', 'B'],
     [D('2027-01-04'), 'seat', 's-mn1-in', 'S:MN-1', 'appoint', 'Kelly Morrison', 'ann', 'B'],
     [D('2027-01-04'), 'seat', 'h-mn3-out', 'H:MN-3', 'vacate', 'Kelly Morrison', 'ann', 'B'],
-    [D('2027-01-17'), 'seat', 's-tn1-out', 'S:TN-1', 'vacate', 'Marsha Blackburn', 'exp', 'C'],
+    [D('2027-01-16'), 'seat', 's-tn1-out', 'S:TN-1', 'vacate', 'Marsha Blackburn', 'exp', 'C'],
   ]);
   const ids = new Set(fedMeta().sources.map((s) => s.id)); for (const x of p) assert.ok(ids.has(x.src), x.key);
   assert.equal(fedPending(D('2027-01-01')).length, 5); assert.equal(fedPending(D('2027-01-04')).length, 3); assert.equal(fedPending(D('2027-01-18')).length, 0);
   // a tisztségkulcsok létező helyekre mutatnak, a távozók ott ülnek a 120. Kongresszus névsorában
   const keys = new Set([...fedHouse(120), ...fedSenate(120)].map((s) => s.key));
   for (const x of p) if (x.kind === 'seat') { assert.ok(keys.has(x.office), x.office); if (x.action === 'vacate') assert.equal(seat([...fedHouse(120), ...fedSenate(120)], x.office).row, x.row, x.key); }
+  // a tennessee-i üresedés napja a kormányzói beiktatás napja; a két forrás eltérése a listában áll
+  assert.ok(fedReconciliation().some((r) => r.key === 'S:TN-1' && r.a.includes('2027-01-16') && r.b.includes('2027-01-17')));
   // a házelnök megválasztása nem szerepel a változások között: a kimenetele nem dokumentált
   assert.ok(!p.some((x) => x.key.includes('spk') || x.office === 'spk'));
 });
@@ -536,10 +546,10 @@ test('valós nevek a kitalált szereplők kizárásához és a forráseltérése
     'Hakeem Jeffries', 'Mike Johnson', 'Nancy Pelosi', 'Chuy García', 'Chuy Garcia', 'Jesús García', 'Jesus Garcia', 'Ketanji Jackson', 'Jessica Steinmann', 'Abraham Lincoln']) assert.ok(set.has(x), `hiányzik: ${x}`);
   // forráseltérések: minden sor megnevezi a kört, a helyet, a mezőt és a két forrás értékét
   const rec = fedReconciliation();
-  assert.equal(rec.length, 39);
+  assert.equal(rec.length, 40);
   for (const r of rec) assert.ok(r.scope && r.key && r.field && r.a && r.b && r.a !== r.b, JSON.stringify(r));
   const count = (scope: string): number => rec.filter((r) => r.scope === scope).length;
-  assert.deepEqual(['H119', 'S119', 'S120', 'H120', 'K119', 'L119', 'CM', 'CAB', 'PEND'].map(count), [9, 0, 2, 9, 6, 1, 9, 2, 1]);
+  assert.deepEqual(['H119', 'S119', 'S120', 'H120', 'K119', 'L119', 'CM', 'CAB', 'PEND'].map(count), [9, 0, 2, 9, 6, 1, 9, 2, 2]);
   // a 119. Kongresszus névsoraiban a Clerk, a senate.gov és a congress-legislators csak az elődök távozási napjában tér el (6 sor);
   // a Clerk szolgálati táblázatához képest pedig három régi, ciklus közben kezdődött mandátum kezdőnapjában (3 sor)
   assert.deepEqual(rec.filter((r) => r.scope === 'H119').map((r) => r.field).sort(), [...Array(3).fill('a jelenlegi szolgálat kezdete'), ...Array(6).fill('az előd távozása')]);

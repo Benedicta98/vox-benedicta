@@ -50,11 +50,11 @@ test('people-state: fejléc, méret, források és státuszok', () => {
   assert.equal(m.status['ch.vin'], 'est');
   assert.equal(m.status['gov.el.s'], 'mixed');
   assert.equal(m.status['lead.p'], 'mixed');
-  assert.equal(Object.keys(m.status).length, 123);     // minden oszlopnak van státusza
+  assert.equal(Object.keys(m.status).length, 124);     // minden oszlopnak van státusza
   assert.deepEqual(Object.entries(m.status).filter((e) => e[1] !== 'doc').map((e) => e[0]).sort(),
-    ['ch.vin', 'city.c', 'cx.cf', 'gov.el.s', 'gov.re.s', 'inc.s', 'lead.p', 'lead.pre', 'ppl.k', 'xd.cty']);
+    ['ch.vin', 'city.c', 'city.cn', 'cx.cf', 'gov.el.s', 'gov.re.s', 'inc.s', 'lead.p', 'lead.pre', 'ppl.k', 'xd.cty']);
   // minden becsült vagy vegyes oszlop módszere szerepel a megjegyzésekben
-  for (const k of ['ppl.k', 'ch.vin', 'xd.cty', 'lead.pre', 'lead.p', 'city.c', 'cx.cf', 'gov.el.s', 'gov.re.s', 'inc.s']) assert.ok(m.notes.some((n) => n.includes(k)), k);
+  for (const k of ['ppl.k', 'ch.vin', 'xd.cty', 'lead.pre', 'lead.p', 'city.c', 'city.cn', 'cx.cf', 'gov.el.s', 'gov.re.s', 'inc.s']) assert.ok(m.notes.some((n) => n.includes(k)), k);
   assert.ok(m.notes.length >= 8);
   for (const code of stateParties()) assert.ok(STATE_PARTY_HU[code], code);
 });
@@ -73,7 +73,8 @@ test('people-state: személytár – csak név, születési év, nem, azonosít�
   }
   assert.ok(born > 4000 && sexed > 7500 && qids > 1000, `${born} ${sexed} ${qids}`);
   const rn = realNames();
-  assert.ok(rn.length <= n && rn.length > 8500);
+  assert.ok(rn.length > 8500); assert.ok(rn.includes('Skip Henderson') && rn.includes('Ted Green'), 'becenévvel képzett alak');
+  for (const p of statePersonNames()) assert.doesNotMatch(p, /^(mayor|dr|hon|rev|mr|mrs|ms|the honorable)\b\.?\s/i, p);
   assert.equal(new Set(rn).size, rn.length);
   for (const who of ['Tommy Tuberville', 'Cindy Holscher', 'Zohran Mamdani', 'Kathy Hochul', 'Janeese Lewis George']) assert.ok(rn.includes(who), who);
 });
@@ -238,18 +239,22 @@ test('people-state: 99 kamara, 7386 szavazati jogú hely (1973 felsőházi Nebra
   // évjárat: 47 kamara névsora a leköszönő tagoké
   const vin: Record<string, number> = {};
   for (const x of states) { vin[x.vintage] = (vin[x.vintage] ?? 0) + 1; assert.ok(VINTAGE_HU[x.vintage]); }
-  assert.deepEqual(vin, { p: 23, q: 4, o: 47, s: 18, u: 3, x: 4 });
+  assert.deepEqual(vin, { p: 22, q: 10, o: 55, s: 10, u: 2 });
   assert.equal(c('WI', 'L').vintage, 'o');
   assert.equal(c('PA', 'L').vintage, 'p');
-  // a jelzést a választás tényével együtt kell olvasni: 46 kamara névsora a leköszönő tagoké, 16-é nem dönthető el
-  assert.equal(states.filter((x) => x.vintage === 'o' && x.electionIn2026 !== 'n').length, 46);
-  assert.equal(states.filter((x) => x.electionIn2026 !== 'n' && 'sux'.includes(x.vintage)).length, 16);
-  assert.equal(states.filter((x) => x.electionIn2026 !== 'n' && 'pq'.includes(x.vintage)).length, 26);
+  // a jelzést a választás tényével együtt kell olvasni: 54 kamara névsora a leköszönő tagoké, 3-é nem dönthető el (Iowa, Wyoming szenátusa, Nebraska)
+  assert.equal(states.filter((x) => x.vintage === 'o' && x.electionIn2026 !== 'n').length, 54);
+  assert.equal(states.filter((x) => x.electionIn2026 !== 'n' && 'sux'.includes(x.vintage)).length, 3);
+  assert.equal(states.filter((x) => x.electionIn2026 !== 'n' && 'pq'.includes(x.vintage)).length, 31);
+  // kézzel a legislatures.csv választás előtti és utáni számaihoz mérve: Missouri 50–105 (előtte 52–111, utána 68–95), Texas 62–84 (62–88 / 82–67), Vermont 90–56 (87–56 / 102–38)
+  for (const [u, k] of [['MO', 'L'], ['TX', 'L'], ['TX', 'U'], ['VT', 'L'], ['VT', 'U'], ['AK', 'L'], ['AK', 'U']] as const) assert.equal(c(u, k).vintage, 'o', u + k);
+  for (const u of ['FL', 'NV', 'TN', 'OK']) assert.equal(c(u, 'U').vintage, 'q', u);
+  assert.equal(c('IA', 'U').vintage, 'u');
   assert.equal(states.filter((x) => x.electionIn2026 === 'n').length, 11);
   assert.equal(chamberVintageHu(c('WI', 'L')), 'a leköszönő tagok (a 2026-ban megválasztottak neve nincs dokumentálva)');
   assert.equal(chamberVintageHu(c('PA', 'L')), 'a 2026-ban megválasztott tagok');
   assert.equal(chamberVintageHu(c('MS', 'U')), 'a hivatalban lévő tagok (2026-ban nem volt rendes választás)');   // a jelzés itt „o”, de nem volt választás
-  assert.equal(chamberVintageHu(c('TX', 'U')), 'nem dönthető el (a pártmegoszlás nem változott)');
+  assert.equal(chamberVintageHu(c('WY', 'U')), 'nem dönthető el (a pártmegoszlás nem változott)');
   assert.equal(chamberVintageHu(c('GU', 'U')), 'nincs dokumentált névsor');
   // névsor nélküli területi testületek
   for (const u of ['AS', 'GU', 'MP', 'VI']) for (const x of ch.filter((y) => y.st === st(u))) { assert.equal(x.hasRoster, false); assert.equal(x.vintage, '-'); assert.equal(chamberSeats(x.row).length, 0); }
@@ -391,9 +396,9 @@ test('people-state: kamarai vezetők – csak ahol a Wikidata állítása a név
   assert.equal(wi[1].start, day(2027, 1, 4));
   assert.equal(lead.filter((l) => l.start > D0).length, 3);
   assert.equal(find('AL', 'L', 'S')[0].predatesElection, 1);
-  assert.equal(find('TX', 'L', 'S')[0].predatesElection, -1);       // a névsor évjárata nem dönthető el
+  assert.equal(find('TX', 'L', 'S')[0].predatesElection, 0);        // a névsor a leköszönő tagoké
   assert.equal(find('LA', 'L', 'S')[0].predatesElection, 0);        // Louisianában 2026-ban nem volt törvényhozási választás
-  assert.deepEqual([lead.filter((l) => l.predatesElection === 1).length, lead.filter((l) => l.predatesElection === -1).length], [10, 5]);
+  assert.deepEqual([lead.filter((l) => l.predatesElection === 1).length, lead.filter((l) => l.predatesElection === -1).length], [11, 0]);
   assert.equal(find('NH', 'L', 'S').length, 0);           // a Wikidata házelnöke nem tagja a névsornak: nincs dokumentált adat
   assert.equal(find('OH', 'L', 'S').length, 0);
 });
@@ -443,6 +448,11 @@ test('people-state: 982 város és település; az 50 legnagyobb város polgárm
     assert.ok(c.start <= D0);
   }
   assert.equal(top.length, 50);
+  // forrásütközések: a felderítő lépés megjegyzéseiből; kézzel ellenőrzött sorok
+  const cf = (id: string): string => { const c = city.find((x) => x.geoid === id)!; return c.confidence + c.conflict; };
+  assert.equal(city.filter((c) => c.conflict === 'u' && c.confidence === 'm').length, 153); assert.equal(city.filter((c) => c.conflict !== '-').length, 255);
+  for (const id of ['3403580', '0681666', '3456460', '5370000', '1270600', '3702140']) assert.equal(cf(id), 'mu', id);   // Bayonne, Vallejo, Parsippany, Tacoma, Tallahassee, Asheville
+  for (const id of ['1342425', '0621712', '2829700']) assert.equal(cf(id), id === '2829700' ? 'mu' : 'mr', id);          // Johns Creek és El Cajon: írásváltozat; Gulfport: más személy
   assert.equal(new Set(top.map((t) => t.city)).size, 50);
   assert.deepEqual(tally(top.map((t) => city[t.city].party)), { D: 41, R: 7, I: 2 });
   for (const t of top) { const c = city[t.city]; assert.ok(c.nonpartisan >= 0 && c.nextElection >= 2027 && c.partySource === 'w' && c.unitKind === 'p' && t.elections.length >= 1, c.geoid); }

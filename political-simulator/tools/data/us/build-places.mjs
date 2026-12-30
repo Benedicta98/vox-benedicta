@@ -154,7 +154,36 @@ if (fs.existsSync(geoFile)) {
   const inPoly = (x, y, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
   for (const r of rows) { const ins = geo.insets.find((x) => x.fips.includes(r.st)); if (ins) must(inPoly(r.xy[0], r.xy[1], ins.poly), 'a betétkeretes tagállam pontja a keretében van: ' + r.raw); else must(!geo.insets.some((x) => inPoly(r.xy[0], r.xy[1], x.poly)), 'szárazföldi pont nem esik betétkeretbe: ' + r.raw); }
   projNotes.push('geo.json: a rács, a keretek és a betétkeretek rendben');
-} else projNotes.push('geo.json: kihagyva (nincs ilyen fájl)');
+} else must(false, 'a data/usa/geo.json hiányzik: előbb a build-geo.mjs fusson le');
+
+// ---- vízre eső belső pontok -------------------------------------------------------------------------------------------------
+// A Gazetteer belső pontja néhány parti településnél vízre esik, vagy a térkép egyszerűsített partvonalán kívül van. Az ilyen pont a fő
+// megye partvonalának legközelebbi pontjára kerül, 0,4 km-rel beljebb (a megye alakzatain belülre). San Francisco pontja a nyílt óceánon,
+// a Farallon-szigetek közelében van, több mint 40 km-re a várostól: ott a megye legnépesebb lapjának címkepontja áll. Számított (est)
+// helyek; a sorok indexe a `pl.snap` listában van.
+const SNAP = [];
+{
+  const G = await import('../../../src/usa/pack-geo.ts'), pop = G.facePop20(), cu = G.pieceUnits('cty');
+  const at = (r) => G.pieceAt(r.gx * Q + X0, r.gy * Q + Y0);
+  rows.forEach((r, i) => {
+    if (at(r) >= 0) return;
+    const c = ctyIdx.get(r.cty), fs1 = [...G.unitPieces('cty', c)].filter((f) => G.hasShape(f)), [px, py] = r.xy; let best = null;
+    if (r.g === '0667000') { const f = fs1.reduce((a, b) => (pop[b] > pop[a] ? b : a)), [x, y] = G.labelPoint(f); best = { x, y, d: Math.hypot(x - px, y - py) }; } else {
+      const cand = [];
+      for (const f of fs1) for (const ring of G.faceRings(f)) { const z = G.ringPoints(ring), n = z.length / 2;
+        for (let k = 0; k < n; k++) { const ax = z[2 * k], ay = z[2 * k + 1], bx = z[2 * ((k + 1) % n)], by = z[2 * ((k + 1) % n) + 1], l2 = (bx - ax) ** 2 + (by - ay) ** 2; if (l2 === 0) continue;
+          const t = Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / l2)), x = ax + t * (bx - ax), y = ay + t * (by - ay); cand.push({ x, y, d: Math.hypot(x - px, y - py) }); } }
+      cand.sort((a, b) => a.d - b.d || a.x - b.x || a.y - b.y);
+      // a parti ponttól befelé lépve az első hely, amely a megye alakzatán belül van
+      for (const q of cand) { for (let j = 0; j < 16 && !best; j++) { const x = q.x + 0.4 * Math.cos(j * Math.PI / 8), y = q.y + 0.4 * Math.sin(j * Math.PI / 8), f = G.pieceAt(x, y); if (f >= 0 && cu[f] === c) best = { x, y, d: Math.hypot(x - px, y - py) }; } if (best) break; }
+      must(best && best.d < 5, 'a vízre eső pont 5 km-en belül szárazföldre tehető: ' + r.raw);
+    }
+    r.gx = Math.round((best.x - X0) / Q); r.gy = Math.round((best.y - Y0) / Q); SNAP.push(i);
+    const f = at(r); must(f >= 0 && cu[f] === c, 'az áthelyezett pont a fő megyében van: ' + r.raw);
+    projNotes.push(`${r.name}: a belső pont vízre esik, ${best.d.toFixed(1)} km-rel áthelyezve`);
+  });
+  must(SNAP.length === 17 && rows.every((r) => at(r) >= 0), '17 vízre eső pont, a javítás után mind a térképen; most ' + SNAP.length);
+}
 
 // ---- a town/township saját népessége --------------------------------------------------------------------------------------
 // A town/township népessége tartalmazza a területén fekvő bejegyzett településekét is. A becslések SUMLEV 071 sorai adják
@@ -489,7 +518,7 @@ const out = {
       { id: 'eo92', pub: 'U.S. Census Bureau', title: '1992 Census of Governments, Popularly Elected Officials (GC92(1)-2), county-area table of the historical Government Organization data base (3_Govt_Org_Elected_Officials.xls, Table 26)', url: PS + 'gov-finances/datasets/historical/1-3_Govt_Org_Nat_CoArea_ElecOff.zip', got: GOT, lic: GOV, kind: 'official' },
     ],
     status: {
-      'pl.name': 'doc', 'pl.kind': 'doc', 'pl.st': 'doc', 'pl.cty': 'doc', 'pl.code': 'doc', 'pl.p25': 'doc', 'pl.p20': 'doc', 'pl.gx': 'doc', 'pl.gy': 'doc', 'pl.own': 'doc',
+      'pl.name': 'doc', 'pl.kind': 'doc', 'pl.st': 'doc', 'pl.cty': 'doc', 'pl.code': 'doc', 'pl.p25': 'doc', 'pl.p20': 'doc', 'pl.gx': 'mixed', 'pl.gy': 'mixed', 'pl.snap': 'est', 'pl.own': 'doc',
       'pl.prof.wh': 'doc', 'pl.prof.bl': 'doc', 'pl.prof.hi': 'doc', 'pl.prof.as': 'doc', 'pl.prof.ba': 'doc', 'pl.prof.inc': 'doc', 'pl.prof.pov': 'doc', 'pl.prof.a65': 'doc',
       'pl.fin.rev': 'mixed', 'pl.fin.exp': 'mixed', 'pl.fin.debt': 'mixed', 'pl.fin.q': 'doc',
       'sd.name': 'doc', 'sd.st': 'doc', 'sd.cty': 'doc', 'sd.enr': 'doc', 'sd.rev': 'doc', 'sd.cur': 'doc', 'sd.typ': 'doc',
@@ -497,7 +526,7 @@ const out = {
       'ca.eoC': 'doc', 'ca.eoM': 'doc', 'ca.eoT': 'doc', 'ca.eoS': 'doc', 'ca.eoD': 'doc', 'ca.eoSt': 'doc',
     },
     src: {
-      pl: ['pep25'], 'pl.gx': ['gaz26'], 'pl.gy': ['gaz26'], 'pl.prof': ['acs5'], 'pl.fin': ['cog22', 'pep25'], sd: ['f33'],
+      pl: ['pep25'], 'pl.gx': ['gaz26'], 'pl.gy': ['gaz26'], 'pl.snap': ['gaz26'], 'pl.prof': ['acs5'], 'pl.fin': ['cog22', 'pep25'], sd: ['f33'],
       ca: ['gus26'], 'ca.own': ['cog22', 'pep25'], 'ca.exp': ['cog22', 'pep25'], 'ca.fq': ['cog22'], 'ca.emp': ['cog22e', 'pep25'], 'ca.eq': ['cog22e'],
       'ca.eoC': ['eo92'], 'ca.eoM': ['eo92'], 'ca.eoT': ['eo92'], 'ca.eoS': ['eo92'], 'ca.eoD': ['eo92'], 'ca.eoSt': ['eo92'],
     },
@@ -505,7 +534,7 @@ const out = {
       'src: oszlop → forrásazonosítók; egy oszlopra a leghosszabb illeszkedő előtag érvényes. Az oszlopok egysége és indexelése: src/usa/pack-places.ts.',
       'pl: a sorok a 2025-ös népesség (p25) csökkenő sorrendjében, holtversenynél a 7 jegyű kód szerint; T1 = az első n1 sor (legalább 100 000 fő), T2 = az n1..n12−1 sorok (25 000–99 999), T3 = a többi; az első 982 sor az 50 000 főnél népesebb egységek köre. A 7 jegyű kód = stFips[st] + az 5 jegyű code.',
       'pl.p20 = a 2020. április 1-jei becslési alap a 2025-ös határokkal (nem a közzétett népszámlálási szám); pl.own (csak a town/township sorokra, azok sorrendjében) = a 2025-ös népességből a bejegyzett településeken kívül élők.',
-      'pl.gx, pl.gy = a térkép rácsának egységei (x km = x0 + gx·q, y km = y0 + gy·q) az összetett Albers-vásznon; a pont a Gazetteer belső pontja.',
+      'pl.gx, pl.gy = a térkép rácsának egységei (x km = x0 + gx·q, y km = y0 + gy·q) az összetett Albers-vásznon; a pont a Gazetteer belső pontja; a pl.snap 17 sorában a Gazetteer pontja vízre esik vagy a térkép partvonalán kívül van, ott számított (becsült) szárazföldi pont áll a fő megyében.',
       'pl.prof (az első n12 sorra): arányok 0,1 %-ban, inc dollárban (250001 = a forrás felső kódja: 250 000 dollár fölött); −1 = nincs dokumentált adat.',
       'pl.fin (az első n12 sorra): dollár/fő, 2022-es pénzügyi év, a 2022. július 1-jei becsléssel osztva (összevont város–megye kormányzatnál a megye népességével); rev = általános bevétel minden kormányzatközi bevétellel együtt, exp = közvetlen általános kiadás, debt = fennálló adósság; q: 0 = nincs dokumentált adat (az egységnek nincs sora a forrásban, vagy a rekordja hibás: nulla bevétel vagy kiadás, illetve a kettő több mint háromszoros eltérése; az értékek −1), 1 = a tételek többsége jelentett, 2 = a tételek legalább fele a Census imputálása; debt = −1 q ≠ 0 mellett: a forrás negatív adósságot közöl. Town/township sornál a township saját költségvetése.',
       'sd: a legalább 10 000 tanulós iskolarendszerek a tanulólétszám csökkenő sorrendjében; rev = összes bevétel tanulónként, cur = folyó kiadás tanulónként (dollár, 2024-es pénzügyi év); typ = a fenntartó kormányzat Census-típusa (0 tagállam, 1 megye, 2 település, 3 township, 5 önálló iskolakörzet). A Census a hiányzó tételeket az előző évi adat átvitelével pótolja; tételenkénti jelző a felhasznált fájlban nincs.',
@@ -520,7 +549,7 @@ const out = {
   pl: {
     n: N, n1: N1, n12: N12, nTown: rows.filter((r) => r.town).length, tr: { q: Q, x0: X0, y0: Y0 },
     name: encStrs(col('name')), kind: col('kind').join(''), st: encInts(rows.map((r) => stIdx.get(r.st))), cty: encInts(rows.map((r) => ctyIdx.get(r.cty))),
-    code: encInts(rows.map((r) => +r.g.slice(2))), p25: encInts(col('p25'), { delta: true }), p20: encInts(col('p20')), gx: encInts(col('gx')), gy: encInts(col('gy')),
+    code: encInts(rows.map((r) => +r.g.slice(2))), p25: encInts(col('p25'), { delta: true }), p20: encInts(col('p20')), gx: encInts(col('gx')), gy: encInts(col('gy')), snap: SNAP,
     own: encInts(rows.filter((r) => r.town).map((r) => r.own)),
     prof: { src: 'acs5', wh: encInts(prof.wh), bl: encInts(prof.bl), hi: encInts(prof.hi), as: encInts(prof.as), ba: encInts(prof.ba), inc: encInts(prof.inc), pov: encInts(prof.pov), a65: encInts(prof.a65) },
     fin: { fy: 2022, rev: encInts(finCols.rev), exp: encInts(finCols.exp), debt: encInts(finCols.debt), q: finCols.q.join('') },

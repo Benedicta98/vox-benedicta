@@ -5,7 +5,8 @@
  * Közös szabályok:
  *  - minden tagállami oszlop a közös gerinc 56 soros sorrendjében áll (50 tagállam és DC FIPS szerint, majd AS, GU, MP, PR, VI);
  *  - −1 = nincs dokumentált adat (a felület ezt „nincs dokumentált adat”-ként mutatja, a motor nem számol vele);
- *  - becsült érték nincs a fájlban; az arányok dokumentált számok hányadosai;
+ *  - saját becslés nincs a fájlban; a közzétett becslések és előreszámítások jelölve vannak: a szövetségi költségvetés 2026–2027-es évei az
+ *    OMB becslései (`fed.est` = 1), a népesség-előreszámítás (`proj`) a Census hivatalos vetítése; az arányok dokumentált számok hányadosai;
  *  - a visszafejtés az első használatkor történik (import idején nincs munka).
  */
 import raw from '../../data/usa/economy.json' with { type: 'json' };

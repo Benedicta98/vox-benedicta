@@ -394,12 +394,16 @@ function frameData(): { byFips: Map<string, FrameConst>; main: FrameConst; byId:
 /**
  * Földrajzi pont → vászon-km a tagállam keretében: `fips` a tagállam kétjegyű FIPS-kódja (például '06' Kalifornia, '02' Alaszka).
  * Gömbi Albers-féle területtartó kúpvetület; ugyanazok az állandók, amelyekkel a térkép és a places.json pontjai készültek.
+ * Ha a betétes tagállam vagy terület pontja a saját betétkeretén kívülre esne (például a nem rajzolt Rose-sziget, amely Alaszka betétjébe
+ * kerülne), az eredmény [NaN, NaN]: ennek a pontnak nincs helye a térképen.
  */
 export function project(lon: number, lat: number, fips: string): [number, number] {
   const F = frameData(), c = F.byFips.get(fips) ?? F.main, f = c.f;
   let dl = lon - f.lon0; if (dl > 180) dl -= 360; else if (dl < -180) dl += 360;
   const r = Math.sqrt(c.C - 2 * c.n * Math.sin(lat * RAD)) / c.n, t = c.n * dl * RAD, R = P.albers.R;
-  return [R * r * Math.sin(t) * f.k + f.dx, -R * (c.r0 - r * Math.cos(t)) * f.k + f.dy];
+  const x = R * r * Math.sin(t) * f.k + f.dx, y = -R * (c.r0 - r * Math.cos(t)) * f.k + f.dy;
+  const own = P.insets.find((q) => q.fips.includes(fips)); if (own && insetAt(x, y) !== own) return [NaN, NaN];
+  return [x, y];
 }
 /** Melyik keretbe esik a vászon egy pontja: a betét azonosítója (`AK`, `HI`, `PR`, `GU`, `MP`, `AS`) vagy `null` a fő keretben. */
 export function insetAt(x: number, y: number): GeoInset | null {

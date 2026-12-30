@@ -5,8 +5,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const STAGE = process.env.US_STAGE ?? '/tmp/claude-0/s/897627055868/scratchpad/us/stage';
-export const RAW = process.env.US_RAW ?? '/tmp/claude-0/s/897627055868/scratchpad/us/raw';
+// Bemeneti könyvtárak: az előkészített és a nyers táblák helyi munkakönyvtárban vannak (nincsenek verziókezelve), a kézzel gyűjtött kutatási táblák a tárolóban.
+export const STAGE = process.env.US_STAGE ?? path.join(import.meta.dirname, '.work/stage');
+export const RAW = process.env.US_RAW ?? path.join(import.meta.dirname, '.work/raw');
+export const RESEARCH = process.env.US_RESEARCH ?? path.join(import.meta.dirname, 'research');
 export const OUT = path.resolve(import.meta.dirname, '../../../data/usa');
 
 export function encInts(a, { delta = false, scale = 1 } = {}) {

@@ -7,9 +7,9 @@
 // az kimarad, és a futás végi jelentés felsorolja. Futtatás: node tools/data/us/build-rules.mjs
 import fs from 'node:fs';
 import path from 'node:path';
-import { STAGE, csv, spine, write, must, encInts, encStrs } from './codec.mjs';
+import { STAGE, csv, spine, write, must, encInts, encStrs, RESEARCH } from './codec.mjs';
 
-const RESEARCH = process.env.US_RESEARCH ?? path.resolve(STAGE, '../research');
+const NOTE = JSON.parse(fs.readFileSync(path.join(RESEARCH, 'facts-2026-notes.json'), 'utf8')); // a kutatási jegyzetek felhasznált tényei
 const J = (f) => JSON.parse(fs.readFileSync(path.join(STAGE, f), 'utf8'));
 const SP = spine().st, N = SP.length, USPS = SP.map((s) => s.usps);
 const IDX = Object.fromEntries(USPS.map((u, i) => [u, i]));
@@ -64,7 +64,7 @@ src('senate', 'U.S. Senate', 'Powers and procedures pages; veto, cloture and imp
 src('crsGap', 'Congressional Research Service', 'RS20348 Federal Funding Gaps: A Brief Overview, v49 (2026-05-26), summary', 'https://api.congress.gov/v3/crsreport/RS20348', GOT, PD, 'official');
 src('omb27', 'Office of Management and Budget', 'Historical Tables FY2027: introduction and Table 7.3 (statutory debt limits)', 'https://www.whitehouse.gov/omb/information-resources/budget/historical-tables/', GOT, PD, 'official');
 src('cen20', 'U.S. Census Bureau', '2020 Census apportionment table', 'https://www2.census.gov/programs-surveys/decennial/2020/data/apportionment/', GOT, PD, 'official');
-src('cl', 'unitedstates/congress-legislators', 'legislators-current, legislators-historical (YAML): terms of the non-voting members of the House', 'https://github.com/unitedstates/congress-legislators', GOT, 'CC0-1.0', 'tertiary');
+src('cl', 'unitedstates/congress-legislators', 'legislators-current, legislators-historical (YAML): terms of the non-voting members of the House', 'https://github.com/unitedstates/congress-legislators', GOT, 'CC0-1.0', 'academic');
 src('scotus', 'Supreme Court of the United States', 'Members of the Court', 'https://www.supremecourt.gov/about/members_text.aspx', GOT, PD, 'official');
 src('wpShut', 'Wikipedia', 'Government shutdowns in the United States', 'https://en.wikipedia.org/w/index.php?oldid=1393098669', GOT, CC, 'tertiary');
 src('wpNom', 'Wikipedia', 'Democratic and Republican Party presidential primaries 2012–2024 (7 pages)', 'https://en.wikipedia.org/wiki/United_States_presidential_primary', GOT, CC, 'tertiary');
@@ -85,6 +85,7 @@ function checkVal(k, v, who) {
   else if (d.t === 'b') must(v === 0 || v === 1, `nem igen/nem érték: ${k} ${who} ${v}`);
   else { must(typeof v === 'string' && v !== '' && !v.includes('|'), `rossz kód: ${k} ${who} ${v}`); if (d.dom) must(d.dom.has(v), `tartományon kívüli kód: ${k} ${who} ${v}`); }
 }
+/** `s`: az ELSŐ forrás az, amelyik az értéket kimondja – az olvasó (`ruleGrade`, `ruleCell().grade`) eszerint minősít; a többi csak ellenőrzés vagy részadat. */
 function put(k, st, v, p, s, a) {
   must(st >= 0 && st < N, 'rossz tagállam: ' + k); checkVal(k, v, USPS[st]);
   must(p === 'o' || p === 'c' || p === 'u', `rossz bizonyítási betű: ${k} ${USPS[st]}`);
@@ -103,7 +104,7 @@ function frac(v) {
   if (/^(3\/4|three-fourths)/.test(t)) return '3/4'; if (/^(majority|constitutional majority)/.test(t)) return '1/2'; return undefined;
 }
 const gsrc = (c) => [...new Set(c.s.map((x) => (x === 'ws' ? 'wsG' : x)).filter((x) => x !== 'bg'))];
-const gproof = (c) => (c.p === 'unverified' ? 'u' : c.p === 'confirmed' ? 'c' : gsrc(c).some(isOfficial) ? 'o' : 'c');
+const gproof = (c) => (c.p === 'unverified' ? 'u' : c.p === 'confirmed' ? 'c' : isOfficial(gsrc(c)[0]) ? 'o' : 'c');
 /** Egy kormányzati kulcs minden cellájának kódolása: a `parse` undefined eredménye „nem kódolható”, a null „kimarad”. */
 function fromG(key, gkey, parse) {
   for (let i = 0; i < N; i++) {
@@ -379,8 +380,9 @@ function asOf(key, st, y, old) { hist(key, st, 0, `${y + 1}-01-01`, old.v, old.p
 }
 
 // ------------------------------------------------------------------ választási szabályok (50 tagállam és DC)
+// az `o` betűhöz az ELSŐ forrásnak kell hivatalosnak lennie (ő mondja ki az értéket); az ellenőrzésre használt hivatalos forrás nem teszi azzá
 const esrc = (ids) => [...new Set(ids.map((x) => (/^ws\d+$/.test(x) ? 'wsE' : WPID.get(x) ?? x)).filter((x) => x !== 'bg'))];
-const eproof = (p, ids) => (p === 'unverified' ? 'u' : p === 'confirmed' ? 'c' : esrc(ids).some(isOfficial) ? 'o' : 'c');
+const eproof = (p, ids) => (p === 'unverified' ? 'u' : p === 'confirmed' ? 'c' : isOfficial(esrc(ids)[0]) ? 'o' : 'c');
 const easof = (ids) => (ids.includes('crs-IF11907') ? 2024 : 2026);
 function fromE(key, item, parse) {
   for (const st of Object.keys(ES)) {
@@ -465,7 +467,7 @@ fromE('ref.con', 'legislative_referral_constitutional', yn);
   for (const [key, item, ep, gp] of SPEC) for (let i = 0; i < N; i++) {
     const st = USPS[i], c = ES[st]?.[item], ev = c ? ep(c.v) : undefined, gv = gp(st);
     if (c && ev === undefined) { uncoded.push([st, key, JSON.stringify(c.v)]); continue; }
-    if (ev !== undefined && gv !== undefined && ev === gv) put(key, i, ev, 'o', [...new Set([...esrc(c.s), 'bos21'])], 2026);
+    if (ev !== undefined && gv !== undefined && ev === gv) put(key, i, ev, 'o', ['bos21', ...esrc(c.s)], 2026); // a könyv önállóan is ezt az értéket mondja ki: ő az első forrás (a minőség az első szerint áll)
     else if (key === 'recall' && gv !== undefined) { put(key, i, gv, 'o', ['bos21'], 2021); if (ev !== undefined && ev !== gv) conflicts.push([st, key, gv, ev]); }
     else if (ev !== undefined) { put(key, i, ev, eproof(c.p, c.s), esrc(c.s), 2026); if (gv !== undefined) conflicts.push([st, key, ev, gv]); }
     else if (gv !== undefined) put(key, i, gv, 'o', ['bos21'], 2021);
@@ -513,9 +515,7 @@ for (const st of Object.keys(ES)) {
   // a 2024-es törvény 2026-tól pártelőválasztást ír elő (a párton kívüliek is szavazhatnak). A képviselőházi helyeknél 2026-ban kivételesen
   // még a többségi rendszer volt (Louisiana v. Callais); hogy 2028-ban visszatér-e a pártelőválasztás, nincs megállapítva, ezért a törvény szerinti érték u betűt kap.
   r = chg('LA', 'primary_type', 2026, /party primaries open to unaffiliated voters for U\.S\. Senate.*U\.S\. House kept the open majority-vote primary in 2026/);
-  { const md = fs.readFileSync(path.join(RESEARCH, 'facts-states-2026.md'), 'utf8');
-    must(/Act 1 of the 2024 First Extraordinary Session \(HB 17\) replaced the all-candidate "jungle" primary with closed party primaries \(with party-primary runoffs\) for U\.S\. Senate, U\.S\. House/.test(md)
-      && /Whether House races return to closed party primaries in 2028 was not established/.test(md), 'Louisiana előválasztási törvénye'); }
+  { const la = NOTE.louisianaPrimaries; must(la.from === 2026 && la.senate === 'closed party primary' && la.house === la.senate && la.house2028 === 'not established', 'Louisiana előválasztási törvénye'); }
   put('prim.type.sen', IDX.LA, 's', 'c', cs(r), 2026); put('prim.type.house', IDX.LA, 's', 'u', ['rs26'], 2026);
   applied.push(['LA', 'prim.type.sen', 's', 'a 2026-os változásrekord'], ['LA', 'prim.type.house', 's', 'a 2024-es törvény szerinti érték; 2026-ban kivétel volt']);
   for (const k of ['prim.type.sen', 'prim.type.house']) {
@@ -609,10 +609,8 @@ const THEME = [[/^electoral system/, 'es'], [/^campaign finance/, 'cf'], [/^citi
 const BMRULE = { 'LA|Amendment 4': ['gov.limit', '2a'], 'NM|Constitutional Amendment 1': ['veto.pocket', 0], 'IA|Amendment 1': ['leg.tax.super', '2/3'], 'MA|Question 4': ['sdr', 1], 'NV|Question 7': ['vid', 'pr'] };
 const BM = [];
 {
-  const md = fs.readFileSync(path.join(RESEARCH, 'facts-states-2026.md'), 'utf8'), a = md.indexOf('### 4.2 '), b = md.indexOf('### 4.3 '); must(a > 0 && b > a, 'a kutatási jegyzet 4.2 szakasza');
-  for (const line of md.slice(a, b).split('\n')) {
-    const c = line.split('|').map((x) => x.trim()); if (c.length !== 9 || !/^[A-Z]{2}$/.test(c[1])) continue;
-    const [, st, date, theme, name, status, yes, origin] = c, row = BMCSV.find((x) => x.abbr === st && x.measure === name);
+  for (const { abbr: st, date, theme, measure: name, status, yes_pct: yes, origin } of NOTE.institutionalMeasures2026) {
+    const row = BMCSV.find((x) => x.abbr === st && x.measure === name);
     must(row, 'a népszavazás nincs a teljes táblában: ' + name); must(row.status === status && row.yes_pct === yes && row.date === date, 'eltérő népszavazási adat: ' + name);
     const th = (THEME.find(([re]) => re.test(theme)) ?? [])[1]; must(th, 'ismeretlen téma: ' + theme);
     const og = /^Legislat/.test(origin) ? 'L' : origin === 'Citizens' ? 'C' : /^Automatic/.test(origin) ? 'A' : origin === 'Veto Referendum' ? 'V' : must(false, 'eredet: ' + origin);
@@ -628,10 +626,10 @@ const BM = [];
   o = supersede('veto.pocket', 'NM', 0, 'c', ['rs26'], 2026, 'Constitutional Amendment 1, 2026-11-03'); must(o.v === 1, 'Új-Mexikó zsebvétója'); hist('veto.pocket', 'NM', 0, day('NM|Constitutional Amendment 1'), 1, o.p, o.s);
   hist('veto.pocket.days', 'NM', 0, day('NM|Constitutional Amendment 1'), cells['veto.pocket.days'][IDX.NM].v, 'o', ['bos21']); cells['veto.pocket.days'][IDX.NM] = NA;
   must(!cells['leg.tax.super'][IDX.IA], 'Iowa'); put('leg.tax.super', IDX.IA, '2/3', 'c', ['rs26'], 2026); applied.push(['IA', 'leg.tax.super', '2/3', 'Amendment 1, 2026-11-03']);
-  must(/Iowa Amendment 1, Two-Thirds Legislative Vote Requirement for Income Tax Increase Bills Amendment/.test(md), 'Iowa módosításának tárgya'); partial.push(['IA', 'leg.tax.super', '2/3 (income tax increase bills)']); hist('leg.tax.super', 'IA', 0, day('IA|Amendment 1'), '0', 'u', []);
+  must(NOTE.institutionalMeasures2026.some((x) => x.measure === 'Iowa Amendment 1, Two-Thirds Legislative Vote Requirement for Income Tax Increase Bills Amendment'), 'Iowa módosításának tárgya'); partial.push(['IA', 'leg.tax.super', '2/3 (income tax increase bills)']); hist('leg.tax.super', 'IA', 0, day('IA|Amendment 1'), '0', 'u', []);
   must(cells.sdr[IDX.MA].v === 1 && cells.vid[IDX.NV].v === 'pr', 'Massachusetts és Nevada');
   // az RCV-tilalmak 19. tagja: Iowa (2025) csak a kutatási jegyzetben szerepel (Ballotpedia), a Wikipedia 18 államot nevez meg
-  must(/AR, KS, ND, WV, WY, IA \(2025\)/.test(md) && cells.rcv[IDX.IA].v === '0', 'Iowa RCV-tilalma');
+  must(NOTE.rcvBan.IA.year === 2025 && cells.rcv[IDX.IA].v === '0', 'Iowa RCV-tilalma');
   o = supersede('rcv', 'IA', 'b', 'c', ['rs26'], 2026, 'kutatási jegyzet: 19 tiltó állam (Ballotpedia)'); hist('rcv', 'IA', 0, 2025, '0', o.p, o.s); conflicts.push(['IA', 'rcv', 'b', '0']);
 }
 const MAPS = [], MAPTRY = [];
@@ -739,8 +737,7 @@ fed('judges.tenure', 'e', ['l'], 'l', ['judges_tenure'], /hold office during goo
 fed('debt.limit', 'n', null, 41104, ['debt_limit'], /raised to \$41,104 billion on 4 July 2025/, { p: 'o', s: ['omb27'] });
 fdef('debt.susp', 'b'); F['debt.susp'] = { v: 0, p: 'o', s: ['omb27'], a: 2026, r: ['debt_limit'] };
 { // a kezdőpont finanszírozási állapota a kutatási jegyzetből
-  const md = fs.readFileSync(path.join(RESEARCH, 'facts-federal-2026.md'), 'utf8');
-  must(/Fiscal year 2027 \(began 1 Oct 2026\): no shutdown/.test(md) && /everything else is funded only until 19 March 2027/.test(md) && /signed on 12 December 2026/.test(md), 'a 2027-es pénzügyi év finanszírozása');
+  const fu = NOTE.funding; must(fu.fiscalYear === 2027 && fu.shutdown === false && fu.status === 'continuing resolution' && fu.until === '2027-03-19' && fu.signed === '2026-12-12', 'a 2027-es pénzügyi év finanszírozása');
   fdef('fund.fy', 'n'); F['fund.fy'] = { v: 2027, p: 'c', s: ['rs26'], a: 2026, r: [] };
   fdef('fund.status', 'e', ['ok', 'cr', 'lapse']); F['fund.status'] = { v: 'cr', p: 'c', s: ['rs26'], a: 2026, r: [] };
   fdef('fund.until', 'x'); F['fund.until'] = { v: '2027-03-19', p: 'c', s: ['rs26'], a: 2026, r: [] };

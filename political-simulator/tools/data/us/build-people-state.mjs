@@ -14,11 +14,10 @@
 //           $US_STAGE/census-geo, $US_STAGE/spine.json, $US_RAW/state-officials/wikipedia, a kutatási fájlok: $US_RESEARCH)
 import fs from 'node:fs';
 import path from 'node:path';
-import { STAGE, RAW, csv, spine, encInts, encStrs, write, must } from './codec.mjs';
+import { STAGE, RAW, csv, spine, encInts, encStrs, write, must, RESEARCH as RES } from './codec.mjs';
 
 const MAX = 340000;
 const SO = path.join(STAGE, 'state-officials'), LO = path.join(STAGE, 'local-officials'), CG = path.join(STAGE, 'census-geo');
-const RES = process.env.US_RESEARCH ?? path.join(STAGE, '..', 'research');
 const rd = (dir, f) => csv(path.join(dir, f));
 const REPORT = [];
 const say = (s) => { REPORT.push(s); console.log(s); };
@@ -37,6 +36,9 @@ function dt(s) {
 const day = (s) => { const [d, p] = dt(s); must(p === 0, 'napra pontos dátum kell: ' + s); return d; };
 const D0 = dnum(2026, 12, 31), ELECTION = dnum(2026, 11, 3);
 const year = (s) => { const m = /^(\d{4})/.exec(s ?? ''); return m ? +m[1] : 0; };
+/** Születési év Wikidata-dátumból. Az előkészített tábla nem hordozza a dátum pontosságát: az évtizedre vagy századra kerekített dátum tízzel osztható év január
+ *  1-jeként jelenik meg, ezért az ilyen értéket elhagyjuk (nincs dokumentált adat). A többi január 1-jei dátum éve megbízható (éves pontosság). */
+const wdYear = (s) => (/^\d{3}0-01-01/.test(s) ? 0 : year(s));
 
 /** Pártkódok; a sorszám a fájl minden pártoszlopában ugyanaz. A tömörített helyoszlopokban a `PCH` megfelelő karaktere áll. */
 const PAR = ['D', 'R', 'I', 'NP', 'PNP', 'PPD', 'PIP', 'PD', 'G', 'FWD', 'L', 'AIP', 'IPM', 'DSA', 'PRG'];
@@ -70,7 +72,10 @@ function nk(n) {
   const w2 = w.filter((x) => x.length > 1); if (w2.length) w = w2; return w.length ? w[w.length - 1] + '|' + w[0][0] : null;
 }
 const same = (a, b) => { const x = a && nk(a), y = b && nk(b); return !!x && x === y; };
-const cleanName = (s) => s.replace(/[\u2010\u2011]/g, '-').replace(/\s+/g, ' ').trim();
+/** Megszólítás és hivatali cím a név elején: nem része a névnek (a névkulcsot és a valós nevek szűrőjét is elrontaná). */
+const TITLE = /^(?:(?:Mayor|Hon|Dr|Rev|Mr|Mrs|Ms)\.?|The Honorable)\s+(?=\S+\s+\S)/i;
+const titled = [];
+const cleanName = (s) => { let n = s.replace(/[\u2010\u2011]/g, '-').replace(/\s+/g, ' ').trim(); while (TITLE.test(n)) { titled.push(n); n = n.replace(TITLE, ''); } return n; };
 
 /**
  * Kézzel átnézett névazonosságok (tagállam|névkulcs): ugyanaz a név ugyanabban a tagállamban két forrástáblában, közös Wikidata-azonosító
@@ -158,6 +163,11 @@ gterms.sort((a, b) => a.st - b.st || a.s - b.s || (a.e < 0 ? 1e9 : a.e) - (b.e <
   }
   gterms = out; must(merged === 1 && gterms.length === 405, `átfedő kormányzói sorok összevonása: ${merged}`);
 }
+{ // Északi-Mariana-szigetek: az NGA személyes oldala republikánusnak írja a hivatalban lévő kormányzót, az NGA névsora, a Wikipedia kormányzói táblája és a
+  // kutatási tábla függetlennek. Három forrás egyezik egy ellen: független (ps = m); az eltérés a megjegyzésekben áll.
+  const t = gterms.find((x) => x.q === 'Q108413751' && x.e < 0), ros = rd(SO, 'nga_roster.csv').find((r) => /^Northern Mariana/.test(r.jurisdiction)), wp = rd(SO, 'wp_current_officers.csv').find((r) => Object.values(r).includes('MP') && Object.values(r).includes('gov'));
+  must(t && t.par === par('R') && ros.party === 'I' && Object.values(wp).includes('I') && resGov.get('MP').incumbent_party === 'Independent', 'az Északi-Mariana-szigetek kormányzójának pártja');
+  t.par = par('I'); t.ps = 'm'; }
 const bornYearDiff = gterms.filter((t) => t.b && t.b2 && t.b !== t.b2).length;
 for (const t of gterms) {
   let b = t.b; if (!b && USPS[t.st] === 'DC' && t.e < 0) b = year(resGov.get('DC').born);   // a hivatalban lévő fővárosi polgármester születési éve a kutatási táblából
@@ -244,7 +254,7 @@ for (const r of wpo.sort((a, b) => 'ltgov ag sos'.indexOf(a.office) - 'ltgov ag 
   if (k !== 'S') { te = year((/\d{4}/.exec(r.term_end) ?? [''])[0]); tn = /term limit/i.test(r.term_end) ? 'l' : /retiring/i.test(r.term_end) ? 'r' : /defeated/i.test(r.term_end) ? 'd' : '-'; }
   let p;
   if (k === 'S' && TITLES[ti] === 'Lieutenant Governor') { p = lgOf.get(st); must(p != null && nkey(PPL[p].n) === nkey(name), `${r.st}: az államtitkári feladatot ellátó kormányzóhelyettes eltér`); }
-  else p = person(name, st, ag === '1' ? { q: w.wd_qid, b: year(w.wd_born) } : {}, 'off');
+  else p = person(name, st, ag === '1' ? { q: w.wd_qid, b: wdYear(w.wd_born) } : {}, 'off');
   if (k === 'L') lgOf.set(st, p);
   const pi = par(pc); notePar(p, pi);
   OFF.push({ k, st, p, par: pi, s, sp, sel, act, te, tn, ti, src: 'p', ag });
@@ -441,6 +451,23 @@ for (const st of USPS.map((_, i) => i)) {
       CH.push({ st, k: t.chamber === 'lower' ? 'L' : 'U', uni: t.chamber === 'unicameral' ? 1 : 0, n: +t.seats, nv: 0, d0: -1, nd: 0, s0: SEATP.length, ns: 0, x0: XD.length, nx: 0, vin: '-', e27, e27v, e27s: 't', up: '-', alt: null, coal: null, nm: t.wp_name, ti: -1, os: t.chamber, cnt: {}, vac: 0 }); }
   }
 }
+{ // A névsor évjáratának pontosítása ott, ahol az előkészítő lépés nem döntött, vagy a pártonkénti összeg mást mutat. Távolság: |D eltérés| + |R eltérés|
+  // a kutatási tábla választás előtti (dem_before, rep_before) és utáni (dem_2027, rep_2027) számaihoz képest.
+  const before = JSON.stringify(CH.map((c) => c.vin)), fix = [];
+  for (const c of CH) { if (!isState(c.st) || c.up !== 'y' || !c.ns) continue;
+    const r = resLeg.get(USPS[c.st] + '|' + c.os), num = (k) => { must(/^\d+$/.test(r[k]), `${USPS[c.st]} ${c.os}: hiányzó összetételi szám: ${k}`); return +r[k]; };
+    const dist = (a, b) => Math.abs((c.cnt.D ?? 0) - num(a)) + Math.abs((c.cnt.R ?? 0) - num(b)), dPre = dist('dem_before', 'rep_before'), dPost = dist('dem_2027', 'rep_2027'); c.gap = Math.abs(dPre - dPost);
+    const v = 'uxs'.includes(c.vin) ? (dPre < dPost ? 'o' : dPost < dPre ? (dPost === 0 ? 'p' : 'q') : c.vin === 's' ? 's' : 'u') : c.vin === 'o' && dPost < dPre ? 'q' : 'pq'.includes(c.vin) && dPre < dPost ? 'o' : c.vin;
+    if (v !== c.vin) { fix.push(`${USPS[c.st]} ${c.os}: ${c.vin} → ${v} (választás előtti eltérés ${dPre}, utáni ${dPost})`); c.vin = v; } }
+  // A névsor forrása (Open States) tagállamonként frissül: ahol mindkét kamara összege egyértelmű (a két távolság legalább 5 hellyel különbözik), ott a két
+  // évjárat mindig azonos (ezt ellenőrizzük). Ezért: ha a két összetétel azonos (s), a kamara az egyértelmű másik kamara évjáratát kapja (q: a
+  // megválasztottak, nem saját összegből igazolva); ha a kamara saját összege csak néhány hellyel dönt, és az egyértelmű másik kamarának ellentmond, u.
+  const clear = (c) => c && c.gap >= 5, pair = (c) => CH.find((x) => x.st === c.st && x !== c && clear(x)), grp = (v) => (v === 'o' ? 'o' : 'q');
+  const both = CH.filter((c) => clear(c) && pair(c)); must(both.length >= 28 && both.every((c) => grp(c.vin) === grp(pair(c).vin)), 'ahol mindkét kamara összege egyértelmű, a két évjárat azonos: ' + both.length);
+  for (const c of CH.filter((x) => x.gap < 5 && pair(x))) { const g = grp(pair(c).vin), v = c.vin === 's' ? g : grp(c.vin) === g ? c.vin : 'u';
+    if (v !== c.vin) { fix.push(`${USPS[c.st]} ${c.os}: ${c.vin} → ${v} (a másik kamara alapján)`); c.vin = v; } }
+  must(before !== JSON.stringify(CH.map((c) => c.vin)), 'az évjárat pontosítása'); say(`  a névsor évjáratának pontosítása (${fix.length}): ` + fix.join('; '));
+}
 /** Területi összetétel: „D 11–0, 2 ind.”, „R 8–7”, „Coal. R 5–1, 14 ind.”, „36 PNP, 13 PPD, 3 PIP, 1 PD”, „NP 21”. */
 function terrComp(s) {
   const out = []; let m;
@@ -501,7 +528,7 @@ const LEAD_SKIP = { 'OH|speaker': 'Q105274279' };   // az építő tudomása sze
       if (!future && post && before && PAR[PCH.indexOf(SEATPAR[hit[0]])] !== big) { leadDropped.push(label + ' – a már megválasztott tagság többsége más párté, az állítás a választás előtti'); continue; }
       const P = PPL[p], q = +r.p.slice(1);
       if (!P.q && !byQ.has(q)) { P.q = q; byQ.set(q, p); } else must(P.q === q, `${label}: a tag Wikidata-azonosítója eltér`);
-      if (!P.b && year(r.born)) P.b = year(r.born); if (P.x === 3 && SEX[r.sex] != null) P.x = SEX[r.sex];
+      if (!P.b && wdYear(r.born)) P.b = wdYear(r.born); if (P.x === 3 && SEX[r.sex] != null) P.x = SEX[r.sex];
       P.k = Math.max(P.k, m === 'r' ? 3 : 2); P.tags.add('lead');
       const [s, sp] = dt(+r.sprec === 11 ? r.s : r.s.slice(0, 7));
       // a névsor évjárata nem dönthető el: volt választás, de a névsor összegei nem mutatják meg, hogy a leköszönő vagy a megválasztott tagoké
@@ -532,7 +559,7 @@ const CT = [];   // { st, nm, n, bd: [D,R,I,vac] | null, cj, cjy, cja, sel, ty, 
     if (bdTxt) { bd = [0, 0, 0, 0]; for (const m of bdTxt.matchAll(/(\d+)\s*(R|D|I|Vacant)/g)) bd[{ D: 0, R: 1, I: 2, Vacant: 3 }[m[2]]] += +m[1]; must(bd.reduce((a, b) => a + b, 0) === n, `${USPS[st]} ${nm}: a pártmegoszlás (${bdTxt}) nem adja ki a létszámot (${n})`); }
     const cja = /\(acting\)/i.test(cjTxt) ? 1 : 0, cjName = cleanName(cjTxt.replace(/\s*\(acting\)/i, ''));
     const sel = (CSEL.find(([re]) => re.test(selTxt)) ?? [])[1]; must(sel, 'ismeretlen bíróválasztási mód: ' + selTxt);
-    const cj = cjName ? person(cjName, st, w && w.agree === '1' ? { q: w.wd_qid, b: year(w.wd_born) } : {}, 'ct') : -1;
+    const cj = cjName ? person(cjName, st, w && w.agree === '1' ? { q: w.wd_qid, b: wdYear(w.wd_born) } : {}, 'ct') : -1;
     const ty = /^Life$/.test(tyTxt.trim()) ? -1 : +(/^\d+/.exec(tyTxt) ?? [0])[0]; must(ty !== 0 && /^(Life|\d+|\d+, then until \d+)$/.test(tyTxt.trim()), 'ismeretlen bírói megbízatási idő: ' + tyTxt);
     const ra = +(/^\d+/.exec(raTxt) ?? [0])[0]; must(ra > 0 || raTxt.trim() === '–', 'ismeretlen bírói korhatár: ' + raTxt);
     CT.push({ st, nm, n, bd, cj, cjy: year(since), cja, sel, ty, tt: /then until/.test(tyTxt) ? 1 : 0, ra });
@@ -553,6 +580,25 @@ say(`legfelsőbb bíróságok: ${CT.length} (Oklahoma és Texas 2–2), bírói 
 // ======================================================================================================================
 // 5. Városok és települések (legalább 50 000 lakos): a vezető
 // ======================================================================================================================
+/**
+ * Egy várossor forrásütközésének kódja a felderítő lépés `conflict` megjegyzéséből: `-` nincs, `r` megoldott, `u` megoldatlan. Megoldott, ha a felderítő annak jelölte
+ * (az eltérő név a polgármester szócikke szerint az előd), vagy ha MINDEN eltérő állítás
+ *  - ugyanaz a személy más írásmóddal (azonos betűk, egy betűnyi eltérés a vezetéknévben, idézőjeles becenév, kezdőbetűk a kiírt keresztnevek helyett), vagy
+ *  - nyilvánvalóan elavult: a keltezett kezdete korábbi a megnevezett vezető dokumentált kezdőnapjánál, vagy a benne megnevezett személy 1936 előtt született (ugyanaz a határ, mint a kizárásoknál).
+ * Minden más eltérés megoldatlan, akkor is, ha a Wikidata állítása valószínűleg csak elmaradt a változástól: erre nincs dokumentált bizonyíték.
+ */
+function cityConflict(note, name, start, wd) {
+  if (!note) return '-'; if (note.includes('[resolved')) return 'r';
+  const L = (s) => fold(s).replace(/\b(jr|sr|ii|iii|iv)\b/g, ' ').match(/[a-z]+/g) ?? [], near = (a, b) => { if (a === b) return true; if (a.length < 6 || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++; return d === 1; };
+  const variant = (a, b) => {
+    const nick = (s) => { const m = /"([^"]+)"/.exec(s); return m ? [L(m[1]).join('')] : []; }, A = L(a.replace(/"[^"]*"/g, ' ')), Z = L(b.replace(/"[^"]*"/g, ' ')); if (A.join('') === Z.join('')) return true;
+    if (A.length < 2 || Z.length < 2 || !near(A.at(-1), Z.at(-1))) return false;
+    const ga = A.slice(0, -1), gb = Z.slice(0, -1), ini = (x, y) => x.length > 1 && x.every((t) => t.length === 1) && x.join('') === y.map((t) => t[0]).join('');
+    return ga[0] === gb[0] || nick(a).includes(gb[0]) || nick(b).includes(ga[0]) || ini(ga, gb) || ini(gb, ga);
+  };
+  const parts = note.split('; ').map((t) => /^(wp50|wpib|wd6|wd39): (.+?)(?: \((\d{4}-\d\d-\d\d)\))?$/.exec(t)); must(parts.every(Boolean), 'értelmezhetetlen forrásütközés: ' + note);
+  return parts.every(([, src, other, day0]) => { const dob = src === 'wd6' ? wd.p6_dob : src === 'wd39' ? wd.p39_dob : ''; return variant(name, other) || (day0 && start && day0 < start.slice(0, 10) && day0.slice(0, start.length) < start) || (dob && year(dob) < 1936); }) ? 'r' : 'u';
+}
 const CITY = []; const CITY_INC = []; const T50 = []; const cityDropped = [];
 const CITY_T = ['Mayor', 'Supervisor', 'Town Supervisor', 'Township Supervisor', 'Mayor-President', 'First Selectman'];
 {
@@ -562,7 +608,7 @@ const CITY_T = ['Mayor', 'Supervisor', 'Town Supervisor', 'Township Supervisor',
   const cities = rd(LO, 'cities_50k_mayors.csv'), wdc = new Map(rd(LO, '_wd_city_heads.csv').map((r) => [r.geoid, r]));
   must(cities.length === 982 && new Set(cities.map((r) => r.geoid)).size === 982 && cities.filter((r) => r.kind === 'place').length === 824, '982 város és település (824 hely + 158 kisebb közigazgatási egység)');
   const top = rd(LO, 'wp_mayors_top50.csv'), resTop = new Map(rd(RES, 'facts-states-2026.mayors-top50.csv').map((r) => [+r.rank, r])); must(top.length === 50 && resTop.size === 50, 'az 50 legnagyobb város polgármesterlistája');
-  const neParse = (s) => ({ y: year(s), n: /term limited/.test(s) ? 'l' : /retiring/.test(s) ? 'r' : '-' });
+  const neParse = (s) => ({ y: year(s), n: /term limited/.test(s) ? 'l' : /retiring|not running/.test(s) ? 'r' : '-' });
   cities.forEach((r, row) => {
     const st = stIdx(r.usps), w = wdc.get(r.geoid); must(w && r.geoid.slice(0, 2) === FIPS[st], 'városi sor a Wikidata-tábla nélkül: ' + r.name);
     let name = r.head_name, inc = r.incoming, conf = CONF[r.confidence], drop = '';
@@ -578,13 +624,13 @@ const CITY_T = ['Mayor', 'Supervisor', 'Town Supervisor', 'Township Supervisor',
     }
     if (drop) { cityDropped.push(`${r.name}, ${r.usps}: ${name} – ${drop}`); name = ''; conf = 'n'; }
     const has = !!name;
-    const p = has ? person(name, st, { q, b: year(dob) }, 'city') : -1;
+    const p = has ? person(name, st, { q, b: wdYear(dob) }, 'city') : -1;
     const pi = has ? parWord(r.head_party) : -1; notePar(p, pi);
     const [s, sp] = has ? dt(r.head_start) : [-1, 3];
     must(TN[r.head_title] != null && FORM[r.form_of_government] && SRC[r.head_start_source] && SRC[r.head_party_source] && conf, 'városi sor ismeretlen kóddal: ' + r.name);
     const ne = neParse(r.next_election);
     CITY.push({ g: r.geoid, kd: r.kind === 'place' ? 'p' : 'm', p, par: pi, ps: has && pi >= 0 ? SRC[r.head_party_source] : '-', s, sp, ss: has && s >= 0 ? SRC[r.head_start_source] : '-', t: has ? TN[r.head_title] : -1,
-      f: FORM[r.form_of_government], fs: r.form_source === 'wp50' ? 'w' : r.form_source === 'wpib' ? 'i' : '-', nj: r.de_jure_nonpartisan === '1' ? '1' : r.de_jure_nonpartisan === '0' ? '0' : '?', ne: ne.y, nn: ne.n, c: conf, wiki: r.enwiki });
+      f: FORM[r.form_of_government], fs: r.form_source === 'wp50' ? 'w' : r.form_source === 'wpib' ? 'i' : '-', nj: r.de_jure_nonpartisan === '1' ? '1' : r.de_jure_nonpartisan === '0' ? '0' : '?', ne: ne.y, nn: ne.n, c: conf, cn: cityConflict(r.conflict, name || r.head_name, r.head_start, w), wiki: r.enwiki });
     if (inc) { const m = /^(.+) \((\d{4}-\d{2}-\d{2})\)$/.exec(inc); must(m, 'értelmezhetetlen utód: ' + inc); CITY_INC.push({ row, name: m[1], s: day(m[2]), src: 'w' }); }
   });
   // az 50 legnagyobb város listája: sorrend, pártmegoszlás, választási évek; a következő választás évét a kutatási fájl négy helyen frissíti
@@ -611,6 +657,8 @@ const CITY_T = ['Mayor', 'Supervisor', 'Town Supervisor', 'Township Supervisor',
   say(`városok: ${CITY.length} sor, megnevezett vezető ${CITY.filter((c) => c.p >= 0).length}, pártmegjelölés ${CITY.filter((c) => c.par >= 0).length}, kezdőnap ${CITY.filter((c) => c.s >= 0).length}, ` +
     `megbízhatóság ${JSON.stringify(CITY.reduce((a, c) => { a[c.c] = (a[c.c] ?? 0) + 1; return a; }, {}))}; megnevezett utód ${CITY_INC.length}; 50-es lista: ${cnt.D} D / ${cnt.R} R / ${cnt.I} I, a kutatási fájl szerint frissített következő választás ${T50.filter((t) => t.fix).length}; kizárt vezető ${cityDropped.length}`);
   for (const w of cityDropped) say('  kizárva: ' + w);
+  const cc = {}; for (const c of CITY) cc[c.c + c.cn] = (cc[c.c + c.cn] ?? 0) + 1; say('forrásütközés megbízhatóság szerint (- nincs, r megoldott, u megoldatlan): ' + Object.keys(cc).sort().map((k) => k + ' ' + cc[k]).join(', '));
+  must(CITY.filter((c) => c.cn !== '-').length === cities.filter((r) => r.conflict).length, 'elveszett forrásütközés');
 }
 
 // ======================================================================================================================
@@ -638,9 +686,9 @@ const CX = []; const CX_T = []; const cxt = (t) => { if (!t) return -1; let i = 
 // nem és születési év pótlása azonos Wikidata-azonosító alapján (a tisztségállítások táblájából)
 {
   const info = new Map(); for (const r of wds) if (!info.has(r.p)) info.set(r.p, r);
-  let fx = 0, fb = 0;
-  for (const P of PPL) { const r = P.q ? info.get('Q' + P.q) : null; if (!r) continue; if (P.x === 3 && SEX[r.sex] != null && SEX[r.sex] < 2) { P.x = SEX[r.sex]; fx++; } if (!P.b && year(r.born) >= 1897) { P.b = year(r.born); fb++; } }
-  say(`a Wikidata tisztségállításaiból azonosító alapján pótolva: nem ${fx}, születési év ${fb}`);
+  let fx = 0, fb = 0; const coarse = [];
+  for (const P of PPL) { const r = P.q ? info.get('Q' + P.q) : null; if (!r) continue; if (P.x === 3 && SEX[r.sex] != null && SEX[r.sex] < 2) { P.x = SEX[r.sex]; fx++; } if (!P.b && wdYear(r.born) >= 1897) { P.b = wdYear(r.born); fb++; } else if (!P.b && year(r.born) >= 1897) coarse.push(P.n); }
+  say(`a Wikidata tisztségállításaiból azonosító alapján pótolva: nem ${fx}, születési év ${fb}; kerekített (tízzel osztható év január 1.) dátum elhagyva: ${coarse.join(', ') || 'nincs'}`);
 }
 // közel azonos nevek különböző táblákban (ugyanaz a tagállam, vezetéknév és keresztnév-kezdőbetű): kézi átnézésre kiírva, összevonás nélkül
 {
@@ -702,7 +750,7 @@ const meta = {
     'mag.u': 'doc', 'mag.l': 'doc', 'seat.p': 'doc', 'seat.par': 'doc', 'xd.lab': 'doc', 'xd.n': 'doc', 'xd.cty': 'est',
     'lead.p': 'mixed', 'lead.s': 'doc', 'lead.pre': 'est',
     'ct.nm': 'doc', 'ct.n': 'doc', 'ct.bd': 'doc', 'ct.cj': 'doc', 'ct.cjy': 'doc', 'ct.sel': 'doc', 'ct.ty': 'doc', 'ct.ra': 'doc',
-    'city.p': 'doc', 'city.par': 'doc', 'city.s': 'doc', 'city.t': 'doc', 'city.f': 'doc', 'city.nj': 'doc', 'city.ne': 'doc', 'city.c': 'est', 'city.inc': 'doc', 't50.row': 'doc', 't50.el': 'doc',
+    'city.p': 'doc', 'city.par': 'doc', 'city.s': 'doc', 'city.t': 'doc', 'city.f': 'doc', 'city.nj': 'doc', 'city.ne': 'doc', 'city.c': 'est', 'city.cn': 'est', 'city.inc': 'doc', 't50.row': 'doc', 't50.el': 'doc',
     'cx.t': 'doc', 'cx.p': 'doc', 'cx.par': 'doc', 'cx.s': 'doc', 'cx.cf': 'est',
   },
   notes: [
@@ -716,6 +764,7 @@ const meta = {
     'xd.cty (becslés): New Hampshire lebegő körzeteinek megyéje a körzet nevéből; e körzetekhez nincs TIGER-határ.',
     'lead.pre (becslés): 1 = a vezetői állítás kezdete megelőzi a 2026-11-03-i választást, miközben a kamarában volt rendes választás és a névsor már a megválasztott tagokat mutatja (a vezetőt az előző összetétel választotta); ? = az állítás a választás előtti, és a névsor évjárata nem dönthető el (`vin` = s, u vagy x, választással); 0 = minden más eset. Az 1 jelzésű kamarában a legnagyobb párttól eltérő pártú, választás előtti vezetői állítást az építő elveti.',
     'city.c és cx.cf (becslés): a felderítő lépés megbízhatósági betűje az egyező források száma alapján (h = több forrás egyezik, m = egy Wikipedia-forrás, l = csak Wikidata vagy ellentmondó források, n = nincs megnevezett vezető).',
+    'city.cn (becslés): a vezető nevének forrásütközése: - nincs, r megoldott (írásváltozat, igazolt előd, a dokumentált kezdőnapnál korábbi vagy 1936 előtt született személyre vonatkozó állítás), u megoldatlan.',
     'A polgármesterek pártmegjelölése többnyire jogilag pártonkívüli tisztséghez fűzött forrásbeli megjelölés (`ps` a forrás, `nj` a jogi pártonkívüliség – csak az 50 legnagyobb városra dokumentált –, `c` a megbízhatóság).',
     'A kincstárnoki és számvevői sorok egyetlen Wikidata-állításon alapulnak, keresztellenőrzés nélkül; pártjuk és kiválasztási módjuk nincs dokumentálva. A kamarai vezetők sorai szintén Wikidata-állítások, a kamara névsorával egyeztetve.',
     'Puerto Rico kormányzói közül kettőnél (a 2019-es néhány napos és a 2021–2025-ös hivatali idő betöltőjénél, valamint a 2025 óta hivatalban lévőnél) a források az országos pártot közlik (D, R), nem a helyi pártot; a többieknél a helyit (PNP, PPD).',
@@ -756,7 +805,7 @@ const out = {
   ct: { sid: ['wp-court', 'wd'], st: CT.map((c) => c.st), nm: encStrs(CT.map((c) => c.nm)), n: CT.map((c) => c.n), bd: CT.map((c) => c.bd), cj: CT.map((c) => c.cj), cjy: CT.map((c) => c.cjy), cja: chars(CT, (c) => c.cja), sel: chars(CT, (c) => c.sel),
     ty: CT.map((c) => c.ty), tt: chars(CT, (c) => c.tt), ra: CT.map((c) => c.ra) },
   city: { sid: ['cen', 'wp-m50', 'wp-ib', 'wd', 'res'], g: encInts(CITY.map((c) => +c.g)), kd: chars(CITY, (c) => c.kd), p: encInts(CITY.map((c) => c.p)), par: chars(CITY, (c) => parCh(c.par)), ps: chars(CITY, (c) => c.ps), s: encInts(CITY.map((c) => c.s)), sp: chars(CITY, (c) => c.sp),
-    ss: chars(CITY, (c) => c.ss), t: chars(CITY, (c) => (c.t < 0 ? '-' : c.t)), f: chars(CITY, (c) => c.f), fs: chars(CITY, (c) => c.fs), nj: chars(CITY, (c) => c.nj), ne: encInts(CITY.map((c) => c.ne)), nn: chars(CITY, (c) => c.nn), c: chars(CITY, (c) => c.c),
+    ss: chars(CITY, (c) => c.ss), t: chars(CITY, (c) => (c.t < 0 ? '-' : c.t)), f: chars(CITY, (c) => c.f), fs: chars(CITY, (c) => c.fs), nj: chars(CITY, (c) => c.nj), ne: encInts(CITY.map((c) => c.ne)), nn: chars(CITY, (c) => c.nn), c: chars(CITY, (c) => c.c), cn: chars(CITY, (c) => c.cn),
     ttl: CITY_T, inc: CITY_INC.map((i) => [i.row, i.p, i.s, i.src, i.par]) },
   t50: { row: T50.map((t) => t.row), el: T50.map((t) => t.el), fix: chars(T50, (t) => t.fix) },
   cx: { sid: ['wp-cex', 'wp-ib', 'wd'], c: CX.map((r) => r.c), x: chars(CX, (r) => r.x), t: CX.map((r) => r.t), ht: CX.map((r) => r.ht), p: CX.map((r) => r.p), par: chars(CX, (r) => parCh(r.par)), s: CX.map((r) => r.s), sp: chars(CX, (r) => r.sp), cf: chars(CX, (r) => r.cf), ttl: CX_T },

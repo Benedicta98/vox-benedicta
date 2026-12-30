@@ -5,10 +5,9 @@
 // A forrásokban talált hibák kezelése a README-elections.md „Adathibák” részében van felsorolva.
 import fs from 'node:fs';
 import path from 'node:path';
-import { STAGE, RAW, encInts, encStrs, csv, spine, write, must } from './codec.mjs';
+import { STAGE, RAW, encInts, encStrs, csv, spine, write, must, RESEARCH as RS } from './codec.mjs';
 
 const ER = path.join(STAGE, 'election-results'), EC = path.join(STAGE, 'executive-courts-ec'), CP = path.join(STAGE, 'census-people');
-const RS = process.env.US_RESEARCH ?? path.resolve(STAGE, '../research');
 const J = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const num = (x) => (x === '' || x == null ? 0 : +x);
 const sum = (a) => a.reduce((s, x) => s + x, 0);
@@ -363,12 +362,21 @@ function clerkCheck(rows, off) {
 { const r = hReg.find((x) => x.y === 2020 && x.st === 'MI' && x.di === '10'), m = (sitH.get('2020|MI') ?? []).filter((x) => x.district === '10');
   must(r.held === 'O' && r.w === 'R' && r.flip0 === '1' && m.length === 1 && m[0].bioguide === 'M001201' && m[0].party === 'Independent' && m[0].term_start === '2019-01-03', '2020 MI-10: a kiinduló sor');
   r.held = 'R'; r.fix = 'h'; }
+// (l) egyetlen képviselős államok: a névsor Montana (1994, 1996) és Dél-Dakota (1988–1992) egyetlen helyét '01' körzetként közli, a versenysor '00'-ként, ezért a szakaszolt sorban üres
+//     az előző birtokos; ha az államnak a választás napján pontosan egy képviselője volt, ő a birtokos (egy pártváltás pótlódik: 1996 MT)
+{ const al = []; for (const r of hReg) { const ms = sitH.get(r.y + '|' + r.st) ?? []; if (r.di !== '00' || r.held || ms.length !== 1) continue; r.held = pcls(ms[0].party); r.fix = 'h'; al.push(`${r.y}${r.st}${r.held}${r.w}`); }
+  must(al.sort().join() === '1988SDDD,1990SDDD,1992SDDD,1994MTDD,1996MTDR', 'egykörzetes államok pótolt birtokosai: ' + al.join()); }
+// (m) 1980 PA-01: a nyertes (Foglietta) nem a demokraták jelöltje volt. Az egyetemi kiadás pártmezője „foglietta (democrat)” (saját listanév), a demokrata jelölt a másik sor (Myers);
+//     a képviselő első ciklusának pártja a névsorban (congress-legislators) független, a demokraták közé 1983-tól számít. A 27 címkejavítás szabálya ezt nem fogja meg, mert ott csak D/R csere van.
+{ const r = hFind(1980, 'PA', '01'), q = csv(RAWH).filter((x) => x.year === '1980' && x.state_po === 'PA' && +x.district === 1 && x.stage === 'gen'), v = (re) => q.filter((x) => re.test(x.party)).map((x) => +x.candidatevotes), nx = (sitH.get('1982|PA') ?? []).filter((m) => m.district === '01');
+  must(r.w === 'D' && r.d === 111693 && r.r === 37893 && r.t === 155451 && v(/^foglietta \(democrat\)$/).join() === '58737' && v(/^democrat$/).join() === '52956' && nx.length === 1 && nx[0].last === 'Foglietta' && nx[0].party === 'Independent' && nx[0].term_start === '1981-01-05', '1980 PA-01: a kiinduló sor');
+  r.w = 'O'; r.d = 52956; r.o += 58737; r.raw = 'independent'; r.fix = 'c'; must(r.d + r.r + r.o === r.t, '1980 PA-01: a javított sor'); }
 for (const r of hReg) { if (r.y === 2018 && r.st === 'NC' && r.di === '09') r.exc = true; r.flip = !!r.held && r.held !== r.w; }
 must(hReg.filter((r) => r.exc).length === 1, 'NC-09 2018');
 { const bad = hReg.filter((r) => !r.fix && (r.flip0 === '' ? !!r.held : (r.flip0 === '1') !== r.flip)); must(bad.length === 0, 'a pártváltás (flip) oszlop értelmezése: ' + bad.length);
   const mj = hReg.filter((r) => !r.fix && r.t > 0 && r.maj !== (r.d > 0 && r.r > 0)); say(`képviselőház: a „mindkét nagy párt indult” jelző és a szavazatoszlopok eltérése ${mj.length} sorban (a forrás jelzője marad)`); }
 // a javított mandátumszámok rögzített értékei (D, R, egyéb); a katalógus a 1994-es (204–230–1) és a 2006-os (233–202) hivatalos eredményt idézi
-const H_LOCK = { 1976: [292, 143, 0], 1978: [277, 158, 0], 1980: [243, 192, 0], 1982: [269, 166, 0], 1984: [253, 182, 0], 1986: [258, 177, 0], 1988: [260, 175, 0], 1990: [267, 167, 1], 1992: [258, 176, 1],
+const H_LOCK = { 1976: [292, 143, 0], 1978: [277, 158, 0], 1980: [242, 192, 1], 1982: [269, 166, 0], 1984: [253, 182, 0], 1986: [258, 177, 0], 1988: [260, 175, 0], 1990: [267, 167, 1], 1992: [258, 176, 1],
   1994: [204, 230, 1], 1996: [207, 226, 2], 1998: [211, 223, 1], 2000: [212, 221, 2], 2002: [205, 229, 1], 2004: [202, 232, 1], 2006: [233, 202, 0], 2008: [257, 178, 0], 2010: [193, 242, 0],
   2012: [201, 234, 0], 2014: [188, 247, 0], 2016: [194, 241, 0], 2018: [235, 200, 0], 2020: [222, 213, 0], 2022: [213, 222, 0], 2024: [215, 220, 0] };
 const median = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0; };
@@ -389,7 +397,6 @@ function aggregate(rows, years) {
 //     az előválasztáson kiesett képviselő, aki az általános választáson beírással vagy kispárti listán a szavazatok 10 %-a alatt maradt, nem számít indulónak.
 //     Forrás: 2002–2022 a FEC „(I)” jelzője, a névsor (a választás napján ülő képviselők) alapján tételesen javítva; 1976–2000 és 2024 a szakaszolás névegyeztetése az állam ülő képviselőivel (becslés).
 const incFix = [];
-const norm = (x) => x.normalize('NFKD').toLowerCase().replace(/[^a-z]/g, '');
 const eDay = (y) => { const d = new Date(Date.UTC(y, 10, 1)).getUTCDay(); return `${y}-11-${String(2 + ((8 - d) % 7)).padStart(2, '0')}`; };   // a választás napja: november első hétfője utáni kedd
 must(eDay(2024) === '2024-11-05' && eDay(2022) === '2022-11-08' && eDay(1988) === '1988-11-08' && eDay(1976) === '1976-11-02' && eDay(2010) === '2010-11-02', 'a választás napja');
 { const fecH = (y, st, di) => fecC.filter((c) => +c.year === y && c.office === 'H' && c.state === st && c.district === di && !c.term);
@@ -413,7 +420,7 @@ must(eDay(2024) === '2024-11-05' && eDay(2022) === '2022-11-08' && eDay(1988) ==
     const r = hFind(2008, 'LA', '06'), c = fecH(2008, 'LA', '06').filter((x) => x.name.startsWith('Cazayoux') && inGen(x));
     must(!r.incRan && flagged(2008, 'LA', '06').length === 0 && c.length >= 1 && sits(2008, 'LA', 'Cazayoux', '06').length === 1 && r.name.startsWith('Cassidy'), '2008 LA-06'); r.incRan = true; r.incWon = false; incFix.push('2008 LA-06'); }
   { // 4. hibás jelző: 2016 FL-26 (a jelzett Garcia volt képviselő; az ülő Curbelo nyert), 2016 NH-01 (a jelzett Shea-Porter volt képviselő; az ülő Guinta veszített),
-    //    2022 PA-12 (a jelzett republikánus jelölt a visszavonuló demokrata képviselő névrokona)
+    //    2022 PA-12 (a jelzett republikánus jelölt a nem induló demokrata képviselő névrokona), 2002 HI-02 (a jelzett jelölt a választás napján nem szerepel az ülő képviselők névsorában)
     let r = hFind(2016, 'FL', '26');
     must(r.incRan && !r.incWon && flagged(2016, 'FL', '26').join() === 'Garcia, Joe' && sits(2016, 'FL', 'Garcia').length === 0 && sits(2016, 'FL', 'Curbelo', '26').length === 1 && r.name.startsWith('Curbelo,'), '2016 FL-26'); r.incWon = true;
     r = hFind(2016, 'NH', '01');
@@ -421,7 +428,8 @@ must(eDay(2024) === '2024-11-05' && eDay(2022) === '2022-11-08' && eDay(1988) ==
       && fecH(2016, 'NH', '01').some((x) => x.name === 'Guinta, Frank' && gv(x) === 157176) && r.name.startsWith('Shea-Porter,'), '2016 NH-01'); r.incWon = false;
     r = hFind(2022, 'PA', '12'); const f = fecH(2022, 'PA', '12').filter((x) => x.incumbent === '1' && inGen(x)), m = sits(2022, 'PA', 'Doyle');
     must(r.incRan && !r.incWon && f.length === 1 && f[0].name === 'Doyle, Mike' && f[0].party === 'R' && m.length === 1 && pcls(m[0].party) === 'D' && m[0].district === '18', '2022 PA-12'); r.incRan = false;
-    incFix.push('2016 FL-26', '2016 NH-01', '2022 PA-12'); }
+    r = hFind(2002, 'HI', '02'); must(r.incRan && r.incWon && flagged(2002, 'HI', '02').join() === r.name && r.name.startsWith('Mink,') && sits(2002, 'HI', 'Mink').length === 0, '2002 HI-02'); r.incRan = r.incWon = false;
+    incFix.push('2002 HI-02', '2016 FL-26', '2016 NH-01', '2022 PA-12'); }
   // 5. az előválasztáson (Louisianában a novemberi első fordulóban) kiesett képviselők: a jelzett jelölt a szavazatok 10 %-a alatt maradt, illetve nem jutott a pótfordulóba
   const low = [], out = [];
   for (const r of hReg) { if (r.y < 2002 || r.y > 2022 || !r.incRan || r.incWon || !r.t) continue;
@@ -430,12 +438,12 @@ must(eDay(2024) === '2024-11-05' && eDay(2022) === '2022-11-08' && eDay(1988) ==
     else if (Math.max(sum(rows.filter((c) => c.combined_row !== '1').map(gv)), ...rows.filter((c) => c.combined_row === '1').map(gv)) < 0.1 * r.t) { low.push(`${r.y} ${r.st}-${r.di}`); r.incRan = false; } }
   must(low.join() === '2014 MI-11,2016 KS-01,2018 NY-14' && out.join() === '2014 LA-05', `az előválasztáson kiesett képviselők: ${low.join()} / ${out.join()}`);
   incFix.push(...low, ...out); incFix.sort();
-  // 6. a névsor próbája: a két évvel későbbi névsorban a helyet a ciklus elejétől betöltő tag (a választás győztese) a választás napján is ülő képviselő volt-e.
-  //    1976–2000 (a szakaszolás névegyeztetése): ez dönt arról, hogy ülő tag nyert-e – pótolja az elírt jelöltnevek miatt fel nem ismert képviselőket, és kiszűri a névrokon utódokat (nyílt hely).
-  //    Kivétel az a négy hely, ahol az újraválasztott képviselő a ciklus elején meghalt vagy helye megüresedett, és utódjának mandátumát a névsor a ciklus elejétől számítja.
-  //    2002–2022 (a FEC jelzője a fenti javításokkal): csak ellenőrzés – egyetlen eltérés 2002 HI-02 (a szavazólapon maradt, a választás előtt elhunyt képviselő nyert; a FEC jelzője marad).
+  // 6. a névsor próbája: a két évvel későbbi névsorban a helyet a ciklus elejétől betöltő tag a választás napján is ülő képviselő volt-e (azonosítás: Bioguide-azonosító).
+  //    1976–2000 (a szakaszolás névegyeztetése): ez dönt arról, hogy ülő tag nyert-e – pótolja az elírt vagy más névalak miatt fel nem ismert képviselőket, és kiszűri a névrokon utódokat (nyílt hely).
+  //    Kivétel az a négy hely, ahol a névsor egy ciklus közben belépett tag mandátumát is a ciklus elejétől számítja (a forrás nyertese és a két évvel későbbi birtokos más személy).
+  //    2002–2022 (a FEC jelzője a fenti javításokkal): csak ellenőrzés, eltérés nélkül.
   //    Ülő képviselő az, akinek a mandátuma a választás napja előtt kezdődött: az aznapi időközi választás győztese (akit a névsor a választás napjától számít) nem az.
-  const elected = (y, st, di) => { const e = (sitH.get(y + 2 + '|' + st) ?? []).filter((m) => m.district === di && m.term_start.startsWith(y + 1 + '-01')); return e.length === 1 ? e[0] : null; };
+  const elected = (y, st, di) => { const n = sitH.get(y + 2 + '|' + st) ?? [], e = n.filter((m) => (m.district === di || (di === '00' && n.length === 1)) && m.term_start.startsWith(y + 1 + '-01')); return e.length === 1 ? e[0] : null; };
   const reelected = (y, st, bio) => (sitH.get(y + 2 + '|' + st) ?? []).some((m) => m.bioguide === bio && m.term_start.startsWith(y + 1 + '-01'));
   const plus = [], minus = [], kept = [], namesake = [], late = [], KEEP = new Set(['1978 CA-11', '1978 WI-06', '1980 MD-05', '1986 CA-05']);
   const sameDay = [];
@@ -449,15 +457,31 @@ must(eDay(2024) === '2024-11-05' && eDay(2022) === '2022-11-08' && eDay(1988) ==
       const nm = norm(r.incName.replace(/,?\s+(jr\.?|sr\.?|ii|iii|iv|m\.?d\.?)\s*$/i, '')), ms = sitH.get(r.y + '|' + r.st) ?? [], seat = ms.filter((m) => m.district === r.di && nm.endsWith(norm(m.last)));
       const c = seat.length ? seat : ms.filter((m) => nm.endsWith(norm(m.last)) && norm(m.first)[0] === nm[0]);
       if (c.length && c.every((m) => reelected(r.y, r.st, m.bioguide))) namesake.push(tag); } }
-  must(minus.join() === '1978 MD-06,1982 OR-02,1982 WV-01,1984 NJ-13,1986 NC-10,1988 TN-02,1990 NJ-01,1990 OH-01,1992 NC-01,1992 NY-08,1996 AR-03,1996 TN-09,1998 CA-41,1998 TX-20,2000 MO-01' && kept.join() === [...KEEP].join() && namesake.join() === '1980 TX-04,1982 MN-06,1994 KY-03' && late.join() === '2002 HI-02' && sameDay.join() === '2024 WI-08',
+  must(minus.join() === '1978 MD-06,1982 OR-02,1982 WV-01,1984 NJ-13,1986 NC-10,1988 TN-02,1990 NJ-01,1990 OH-01,1992 NC-01,1992 NY-08,1996 AR-03,1996 TN-09,1998 CA-41,1998 TX-20,2000 MO-01' && kept.join() === [...KEEP].join() && namesake.join() === '1980 TX-04,1982 MN-06,1994 KY-03' && late.join() === '' && sameDay.join() === '2024 WI-08',
     `a névsor próbája: − ${minus.join()} | kivétel ${kept.join()} | névrokon ${namesake.join()} | 2002–2022 ${late.join()} | aznapi ${sameDay.join()}`);
-  for (const [y, st, di] of [[1980, 'TX', '04'], [1994, 'KY', '03']]) hFind(y, st, di).incRan = false;   // nyílt hely; 1982 MN-06 marad: ott ülő képviselő (Erdahl) veszített, a forrás a keresztnevéhez más családnevet írt
+  // 7. 1976–2000: tételesen megvizsgált sorok, amelyeket a névsor próbája nem lát (vesztes ülő képviselő, illetve olyan hely, amelynek két évvel később más a birtokosa); a jelöltek nevei és szavazatai az egyetemi kiadás nyers soraiból
+  const medslE = new Map(); for (const x of csv(RAWH)) { if (+x.year > 2000 || x.stage !== 'gen' || x.special === 'TRUE' || !/^\d+$/.test(x.candidatevotes)) continue; const k = `${x.year} ${x.state_po}-${String(+x.district).padStart(2, '0')}`; if (!medslE.has(k)) medslE.set(k, new Map()); const m = medslE.get(k), n = norm(x.candidate); m.set(n, (m.get(n) ?? 0) + +x.candidatevotes); }
+  const cand = (tag, name) => { const v = medslE.get(tag)?.get(norm(name)); must(v > 0, `nincs ilyen jelölt a nyers sorokban: ${tag} ${name}`); return v; };
+  const at = (tag) => hFind(+tag.slice(0, 4), tag.slice(5, 7), tag.slice(8)), sitBio = (tag, bio) => (sitH.get(tag.slice(0, 7).replace(' ', '|')) ?? []).filter((m) => m.bioguide === bio);
+  // 7a. ülő képviselő, akit a szakaszolás elírás vagy más névalak miatt nem ismert fel: Clancy („Claney”), Hinson („Henson”), Green (a névsorban Sedgwick; 1990-ben „Bill Green” néven nyert), Long (a névsorban későbbi nevén), Hoagland („Hoadland”)
+  const unseen = [['1976 OH-02', 'Donald D. Claney', 'C000409', false], ['1980 MS-04', 'Jon C. Henson', 'H000641', true], ['1992 NY-14', 'Bill Green', 'G000417', false], ['1994 IN-04', 'Jill L. Long', 'L000420', false], ['1994 NE-02', 'Peter Hoadland', 'H000652', false]];
+  for (const [tag, name, bio, won] of unseen) { const r = at(tag), m = sitBio(tag, bio); must(!r.incRan && !r.incWon && m.length === 1 && cand(tag, name) >= 0.3 * r.t && (norm(r.name) === norm(name)) === won && (!won || pcls(m[0].party) === r.w), 'fel nem ismert ülő képviselő: ' + tag); r.incRan = true; r.incWon = won; }
+  // 7b. a jelzett vesztes jelölt nem az ülő képviselő, csak névrokona: más keresztnév (TX-04, KY-03, NM-02, MO-06), illetve más párt (NC-09, NY-19); a helyen ülő képviselő nem indult: nyílt hely.
+  //     1982 MN-06 marad: ott ülő képviselő (Arlen Erdahl) veszített, a forrás a keresztnevéhez más képviselő családnevét írja („Arlen Stangeland”)
+  const kin = [['1980 NM-02', 'Dorothy Runnels', 'R000510'], ['1980 TX-04', 'John Wright', 'W000763'], ['1984 NC-09', 'D. G. Martin', 'M000183'], ['1994 KY-03', 'Richard Lewis', 'L000293'], ['1994 NY-19', 'Hamilton Fish, Jr.', 'F000141'], ['2000 MO-06', 'Steve Danner', 'D000046']];
+  const row0 = new Map(csv(path.join(ER, 'house_races_1976_2024.csv')).filter((x) => x.special === '0').map((x) => [`${x.year} ${x.state}-${x.district}`, x]));
+  for (const [tag, name, bio] of kin) { const r = at(tag), m = sitBio(tag, bio); must(r.incRan && !r.incWon && r.incName === name && m.length === 1 && (norm(m[0].first).slice(0, 3) !== norm(name).slice(0, 3) || row0.get(tag).inc_party !== pcls(m[0].party)), 'névrokon jelölt: ' + tag); r.incRan = false; }
+  { const r = at('1982 MN-06'), m = sitBio('1982 MN-06', 'E000198'); must(r.incRan && !r.incWon && r.incName === 'Arlen Stangeland' && m.length === 1 && m[0].last === 'Erdahl' && m[0].first === 'Arlen', '1982 MN-06'); }
+  // 7c. a (i) meghatározás szerint a szavazatok 10 %-a alatt maradt képviselő nem számít indulónak (ugyanaz a szabály, mint 2002–2022-ben az 5. pontban)
+  const lowE = []; for (const r of hReg) { if (r.y > 2000 || !r.incRan || r.incWon || !r.t) continue; const tag = `${r.y} ${r.st}-${r.di}`; if (cand(tag, r.incName || unseen.find((u) => u[0] === tag)[1]) < 0.1 * r.t) { lowE.push(tag); r.incRan = false; } }
+  must(lowE.join() === '1994 NY-04,2000 NY-01', '1976–2000: 10 % alatt maradt ülő képviselők: ' + lowE.join());
   const early = range(1976, 2000, 2).map((y) => { const q = hReg.filter((r) => r.y === y); return `${q.filter((r) => r.incRan).length}/${q.filter((r) => r.incRan && r.incWon).length}`; }).join(' ');
-  say(`képviselőház, hivatalban lévők 1976–2000 a névsor próbájával: ${early}; fel nem ismert győztes képviselő pótolva: ${plus.length} (${plus.join(', ')}); névrokon utód vagy aznapi időközi választás győztese (nyílt hely): ${minus.join(', ')}, 2024 WI-08; névrokon jelölt (nyílt hely): 1980 TX-04, 1994 KY-03`);
-  must(plus.length === 55 && early === '382/371 377/358 395/361 378/355 410/393 391/385 410/403 406/391 343/324 382/348 382/361 401/395 402/394', 'a hivatalban lévők számai 1976–2000: ' + plus.length + ' ' + early);
+  say(`képviselőház, hivatalban lévők 1976–2000 a névsor próbájával: ${early}; fel nem ismert győztes képviselő pótolva: ${plus.length} (${plus.join(', ')}); névrokon utód vagy aznapi időközi választás győztese (nyílt hely): ${minus.join(', ')}, 2024 WI-08`);
+  say(`  tételes javítás 1976–2000: fel nem ismert ülő képviselő ${unseen.map((u) => u[0]).join(', ')}; névrokon jelölt (nyílt hely) ${kin.map((u) => u[0]).join(', ')}; 10 % alatt maradt ${lowE.join(', ')}`);
+  must(plus.length === 57 && early === '383/371 377/358 395/362 378/355 409/393 391/385 410/403 406/391 344/325 383/349 382/361 401/395 400/394', 'a hivatalban lévők számai 1976–2000: ' + plus.length + ' ' + early);
   const tally = range(2002, 2022, 2).map((y) => { const q = hReg.filter((r) => r.y === y); return `${q.filter((r) => r.incRan).length}/${q.filter((r) => r.incRan && r.incWon).length}`; }).join(' ');
   say(`képviselőház, hivatalban lévők (indult/nyert) 2002–2022: ${tally}; 2002-ben 28 New York-i körzet jelzője az összevont sorokból, tételes javítás: ${incFix.join(', ')}`);
-  must(tally === '386/382 400/395 402/380 399/380 393/339 373/351 387/374 388/380 371/342 386/373 367/360', 'a hivatalban lévők számai: ' + tally); }
+  must(tally === '385/381 400/395 402/380 399/380 393/339 373/351 387/374 388/380 371/342 386/373 367/360', 'a hivatalban lévők számai: ' + tally); }
 // belső következetesség a javítások után: a nyertes pártjának szavazata nem lehet kisebb a nyertes saját szavazatánál (pártcímkehiba jele)
 const partyOk = (r) => !r.t || (r.w === 'D' ? r.d : r.w === 'R' ? r.r : r.o) >= (r.pct * r.t) / 100 - Math.max(2, r.t * 6e-5);
 for (const r of hReg) must(partyOk(r), `a nyertes pártjának szavazata kisebb a nyertesénél: ${r.y} ${r.st}-${r.di}`);
@@ -484,6 +508,10 @@ for (const y of HY) {
   for (const r of q) { hs.w += r.w; hs.h += r.held || '-'; hs.f += flag(r); hs.d.push(share(r.d, r.t)); hs.r.push(share(r.r, r.t)); hs.t.push(r.t); }
 }
 must(hs.w.length === 7 * 435, 'körzetenkénti sorok');
+// rangsorolásos választások, amelyeknél a forrás (FEC, Clerk) csak az első kör szavazatait közli: a nyertes 50 % alatt áll, a döntő kör számai nincsenek az előkészített forrásokban
+const FR = hReg.filter((r) => r.t > 0 && !r.run && r.pct < 50 && ((r.st === 'ME' && r.y >= 2018) || (r.st === 'AK' && r.y >= 2022))), frKey = (r) => `${r.y} ${r.st}-${r.di}`;
+must(FR.map(frKey).sort().join() === '2022 AK-00,2022 ME-02,2024 AK-00', 'első körös szavazatszámú rangsorolásos sorok: ' + FR.map(frKey).join());
+const frRows = FR.map((r) => [r.y, si(r.st), +r.di]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 say('képviselőház 2012–2024: a nyertes pártjának szavazata kisebb a másik nagy pártéénál (rangsorolásos vagy többjelöltes verseny): ' + (hReg.filter((r) => r.y >= 2012 && r.t > 0 && ((r.w === 'D' && r.d < r.r) || (r.w === 'R' && r.r < r.d))).map((r) => `${r.y} ${r.st}-${r.di}`).join(', ') || '–'));
 say(`képviselőház: ${hReg.length} rendes verseny; ${hFix.length} MEDSL-pártcímke javítva, 2 FEC-sor (2006 TX-22, NJ-13) szétválasztva, 2024 ME-02 a rangsorolásos összesítőből visszaszámolva, 9 sor a Clerk táblájából vagy az egyetemi kiadásból javítva (2012 NM-02, 2014 IN-03, 2018 AK, ME-02, WI-04, 2020 AK, 2022 CA-02, 2024 NY-05, VT); szavazatszám nélküli verseny összesen ${hReg.filter((r) => r.nov).length}`);
 say('  javított pártcímkék: ' + hFix.join(', '));
@@ -575,8 +603,8 @@ for (const r of sRows) {
 must(spCls.join() === '2014HI3,2014OK3,2014SC3,2018MN2,2018MS2,2020AZ3,2020GA3,2022CA3,2022OK2,2024CA1,2024NE2', 'időközi szenátusi választások osztálya: ' + spCls.join());
 must(sRows.length === 244, 'szenátusi versenyek 2012–2024: ' + sRows.length);
 { // a hivatalban lévők jelzői a szenátusi sorokban (2002–2022: a FEC „(I)” jelzője) – a képviselőházi meghatározással:
-  //   2002 MN: Wellstone a választás előtt 11 nappal meghalt (a korábban leadott szavazólapokról 11 381 szavazat); a helyet a választás napján a kinevezett Barkley töltötte be, aki nem indult;
-  //   2002 NH: Smith az előválasztáson kiesett (2 396 beírt szavazat); 2004 WA: a hibás szakaszolt sor (lásd fent) a nyertest sem ismerte fel hivatalban lévőként
+  //   2002 MN: a jelzett jelölt (11 381 szavazat) a választás napján nem szerepel az ülő szenátorok névsorában, az ülő szenátor (Barkley) nem indult; 2002 NH: Smith az előválasztáson kiesett (2 396 beírt szavazat);
+  //   2004 WA: a hibás szakaszolt sor (lásd fent) a nyertest sem ismerte fel hivatalban lévőként
   const low = [];
   for (const r of sAll) { if (r.y < 2002 || r.y > 2022 || !r.incRan || r.incWon || !r.t || r.run) continue;
     const rows = fecC.filter((c) => +c.year === r.y && c.office === 'S' && c.state === r.st && c.incumbent === '1' && (c.term === 'unexpired') === r.sp); if (!rows.length) continue;
@@ -586,7 +614,7 @@ must(sRows.length === 244, 'szenátusi versenyek 2012–2024: ' + sRows.length);
   const wa = sGet(2004, 'WA', false); must(wa.incRan && !wa.incWon && wa.name === 'Murray, Patty' && fecC.some((c) => +c.year === 2004 && c.office === 'S' && c.state === 'WA' && c.incumbent === '1' && c.name === 'Murray, Patty'), '2004 WA: jelző'); wa.incWon = true;
   // a névsor próbája a rendes választásokra (lásd a képviselőházi (i) 6. pontot): a két évvel később ugyanabban az osztályban a ciklus elejétől ülő szenátor a választás napján is szenátor volt-e.
   // 1976–2000: pótolja az elírt jelöltnév miatt fel nem ismert szenátorokat (1978 IL: „Perey”, 1988 RI: „Chaffee”); 2002–2022: csak ellenőrzés – egyetlen eltérés 2008 DE
-  // (az újraválasztott Biden a ciklus elején lemondott; kinevezett utódjának mandátumát a névsor januártól számítja)
+  // (a forrás nyertese az ülő Biden, a két évvel későbbi birtokos kinevezett mandátuma is januárban kezdődött: a FEC jelzője marad)
   const plusS = [], lateS = [];
   for (const r of sAll) { if (r.sp || r.add || r.y > 2022) continue; const cl = regClass(r.y), tag = `${r.y} ${r.st}`;
     const e = (sitS.get(r.y + 2 + '|' + r.st) ?? []).filter((m) => +m.senate_class === cl && m.term_start.startsWith(r.y + 1 + '-01')); if (e.length !== 1) continue;
@@ -594,10 +622,12 @@ must(sRows.length === 244, 'szenátusi versenyek 2012–2024: ' + sRows.length);
     if (sat === (r.incRan && r.incWon)) continue;
     if (r.y > 2000) lateS.push(tag); else { must(sat, 'szenátus: nem ülő nyertes hivatalban lévőként: ' + tag); plusS.push(tag); r.incRan = r.incWon = true; } }
   must(plusS.join() === '1978 IL,1988 RI' && lateS.join() === '2008 DE', `a névsor próbája a szenátusban: ${plusS.join()} | ${lateS.join()}`);
+  { // 1988 CT: az ülő Weicker a forrásban elírt néven („Weicher”) veszített
+    const r = sGet(1988, 'CT', false), q = csv(RAWS).filter((x) => x.year === '1988' && x.state_po === 'CT' && x.stage === 'gen' && x.candidate.trim() === 'Lowell P. Weicher, Jr.'); must(!r.incRan && !r.incWon && r.name === 'Joe Lieberman' && sitOne(1988, 'CT', 'Weicker').senate_class === '1' && q.length >= 1 && sum(q.map((x) => +x.candidatevotes)) > 0.4 * r.t, '1988 CT'); r.incRan = true; }
   const tally = range(2002, 2024, 2).map((y) => { const q = sAll.filter((r) => r.y === y && !r.add); return `${q.filter((r) => r.incRan).length}/${q.filter((r) => r.incRan && r.incWon).length}`; }).join(' ');
   const early = range(1976, 2000, 2).map((y) => { const q = sAll.filter((r) => r.y === y && !r.add); return `${q.filter((r) => r.incRan).length}/${q.filter((r) => r.incRan && r.incWon).length}`; }).join(' ');
-  say(`szenátus, hivatalban lévők (indult/nyert) 1976–2000: ${early} (a névsor próbájával pótolva: 1978 IL, 1988 RI); 2002–2024: ${tally}; tételes javítás: 2002 MN, 2002 NH, 2004 WA`);
-  must(early === 'PINNED_SEN_EARLY', 'a hivatalban lévő szenátorok számai 1976–2000: ' + early);
+  say(`szenátus, hivatalban lévők (indult/nyert) 1976–2000: ${early} (a névsor próbájával pótolva: 1978 IL, 1988 RI; tételesen: 1988 CT); 2002–2024: ${tally}; tételes javítás: 2002 MN, 2002 NH, 2004 WA`);
+  must(early === '25/16 22/15 26/16 30/28 29/26 28/21 27/23 32/31 27/23 26/24 20/19 29/26 29/23', 'a hivatalban lévő szenátorok számai 1976–2000: ' + early);
   must(tally === '27/24 26/25 29/23 30/25 23/21 22/21 28/23 29/27 32/27 31/26 29/29 25/22', 'a hivatalban lévő szenátorok számai: ' + tally); }
 for (const r of sAll) must(partyOk(r), `a nyertes pártjának szavazata kisebb a nyertesénél: ${r.y} ${r.st} (szenátus)`);
 const sAgg = aggregate(sAll, YEARS);
@@ -619,7 +649,7 @@ const incStatus = (rows) => YEARS.map((y) => (rows.filter((r) => r.y === y && !r
 // ---------------------------------------------------------------- 6. A 2026-os választás (harmadlagos forrás: Wikipédia-változatok)
 const P26 = (p) => (/^(Democratic|DFL)/.test(p) ? 'D' : /^Republican/.test(p) ? 'R' : p ? 'O' : '-');
 const pct = (x) => (x === '' ? 0 : Math.round(10 * parseFloat(x)));
-const md = fs.readFileSync(path.join(RS, 'facts-federal-2026.md'), 'utf8');
+const NOTE = JSON.parse(fs.readFileSync(path.join(RS, 'facts-2026-notes.json'), 'utf8'));
 const wS = csv(path.join(ER, 'wikipedia_senate_2026.csv')), wG = csv(path.join(ER, 'wikipedia_governors_2026.csv')), wH = csv(path.join(ER, 'wikipedia_house_2026.csv'));
 // a második helyezett a forrásban „Név (Párt) 48.0%” alakban áll
 const RU = (x) => { const m = x.match(/^(.+) \(([^()]+)\) (\d+(?:\.\d+)?)%$/); must(m, '2026-os szenátusi második helyezett: ' + x); return { u: P26(m[2]), q: pct(m[3]) }; };
@@ -630,7 +660,7 @@ must(s26.every((r) => r.sp || r.c === regClass(2026)) && s26.filter((r) => r.sp)
 let d26 = 0; for (const r of s26) { const w = wS.filter((x) => si(x.state) === r.s && (x.special === '1') === r.sp); must(w.length === 1 && w[0].winner_party === r.w, '2026-os szenátusi sor a két forrásban: ' + ST[r.s].usps); if (Math.abs(pct(w[0].winner_pct) - r.p) > 1) d26++;
   const c2 = (w[0].candidates.split('; ')[1] ?? '').match(/\(([^()]+)\) (\d+(?:\.\d+)?)$/);
   must(c2 && P26(c2[1]) === r.u && pct(c2[2]) === r.q && r.q > 0 && r.q < r.p && r.u !== r.w && Math.abs(r.p - r.q - pct(w[0].margin_pct)) <= 1, '2026-os szenátusi második helyezett a két forrásban: ' + ST[r.s].usps); }
-must(/54 Democrats \+ 2 independents\), Republicans 44/.test(md) && /40,746,640/.test(md) && /34,009,707/.test(md) && /1,136,615/.test(md), 'a 2026-os szenátusi összesítők a kutatási jegyzetben');
+must(JSON.stringify(NOTE.senate2027.seats) === '{"D":54,"I":2,"R":44}' && JSON.stringify(NOTE.senate2027.votes2026) === '{"D":40746640,"R":34009707,"I":1136615}', 'a 2026-os szenátusi összesítők a kutatási jegyzetben');
 const gAll = csv(path.join(RS, 'facts-states-2026.governors.csv')), KIND = { state: 's', territory: 't', federal_district_mayor: 'm' };
 const g26 = gAll.filter((r) => r.election_2026 === 'yes').map((r) => ({ s: si(r.abbr), k: KIND[r.kind], n: r.winner_2026, w: P26(r.winner_party), p: pct(r.winner_pct), u: P26(r.runner_up_party), q: pct(r.runner_up_pct),
   re: r.winner_status === 'incumbent re-elected', ch: /gain/.test(r.outcome), ro: /runoff/.test(r.outcome) })).sort((a, b) => a.s - b.s); // a forrás „hivatalban lévő” oszlopa 2026 decemberi állapot (Alaszkában és Hawaiin már az új kormányzó), ezért a pártváltást az eredmény szövege adja
@@ -643,7 +673,7 @@ for (const r of csv(path.join(RS, 'facts-federal-2026-data/house_2026_by_state.c
 must(sum(h26.d) === 260 && sum(h26.r) === 175, '2026-os Ház: 260 D, 175 R');
 { const c = new Map(); for (const r of wH) { if (r.special === '1' || !IX.has(r.state) || si(r.state) >= N51 || si(r.state) === 8) continue; const k = r.state + r.winner_party; c.set(k, (c.get(k) ?? 0) + 1); }
   for (let i = 0; i < N51; i++) must((c.get(ST[i].usps + 'D') ?? 0) === h26.d[i] && (c.get(ST[i].usps + 'R') ?? 0) === h26.r[i], '2026-os képviselőházi helyek a körzeti táblából: ' + ST[i].usps); }
-must(/Democratic 260, Republican 175/.test(md) && /D 67,308,741 \(56\.3%\), R 50,342,101 \(42\.1%\), independents 862,764 \(0\.7%\)/.test(md) && /48\.8% of eligible voters/.test(md), 'a 2026-os képviselőházi összesítők a kutatási jegyzetben');
+must(NOTE.house2026.seats.D === 260 && NOTE.house2026.seats.R === 175 && JSON.stringify([NOTE.house2026.votes, NOTE.house2026.pct]) === '[{"D":67308741,"R":50342101,"I":862764},{"D":56.3,"R":42.1,"I":0.7}]' && NOTE.house2026.turnout_pct_eligible === 48.8, 'a 2026-os képviselőházi összesítők a kutatási jegyzetben');
 say(`2026: szenátus 35 verseny (22 D, 13 R; a két forrás győztesaránya ${d26} sorban tér el 0,1 pontnál jobban), kormányzó ${g26.length} választás (36 állam: 24 D, 12 R), Ház 260 D / 175 R`);
 
 // ---------------------------------------------------------------- 7. Félidős mérleg, részvétel, mércék
@@ -677,7 +707,7 @@ const B = J(path.join(ER, 'benchmarks.json'));
     dM20 = Math.max(dM20, Math.abs(hAgg.m20[k] - b.margin_gt20_share * (435 - hAgg.nov[k]))); });
   must(dSd <= 0.25 && dMean <= 0.15 && dM20 <= 1.5, `a körzeti kilengés és a mércék eltérése: ${dSd} / ${dMean} / ${dM20}`);
   const ir = sum(hAgg.ir), iw = sum(hAgg.iw), fr = sum(YEARS.map((y, k) => hAgg.fl[k] / 435)) / YEARS.length, op = sum(YEARS.map((y, k) => (435 - hAgg.ir[k]) / 435)) / YEARS.length, hs = B.house.summary;
-  must(Math.abs(iw / ir - hs.inc_reelect_rate_all) < 0.001 && Math.abs(op - hs.open_seat_share_mean) < 0.004 && Math.abs(fr - hs.flip_rate_mean) < 0.004, `képviselőházi összesítő mércék a javított sorokból: ${iw / ir} ${op} ${fr}`);
+  must(Math.abs(iw / ir - hs.inc_reelect_rate_all) < 0.0025 && Math.abs(op - hs.open_seat_share_mean) < 0.0065 && Math.abs(fr - hs.flip_rate_mean) < 0.004, `képviselőházi összesítő mércék a javított sorokból: ${iw / ir} ${op} ${fr}`);
   say(`mércék a javított sorokból: újraválasztási arány ${(iw / ir).toFixed(4)} (mérce ${hs.inc_reelect_rate_all}), pártváltási arány ${fr.toFixed(4)} (${hs.flip_rate_mean}), nyílt helyek ${op.toFixed(4)} (${hs.open_seat_share_mean}); körzeti kilengés legnagyobb eltérése: szórás ${dSd.toFixed(2)}, átlag ${dMean.toFixed(2)} pont`); }
 const tk = Object.keys(B.turnout.by_year).map(Number).sort((a, b) => a - b), tv = tk.map((y) => B.turnout.by_year[y]);
 const turn = { y: tk, k: tv.map((v) => (/^pres/i.test(v.type) ? 'P' : 'M')).join(''), b: tv.map((v) => v.ballots_highest_office ?? 0), vap: tv.map((v) => v.cps_voting_age_pop_thousands ?? 0),
@@ -711,8 +741,39 @@ const bench = { house: prune(B.house.summary), senate: prune(B.senate.summary), 
     say(`${lab} mércék újraszámolva: ${Object.entries(v).map(([k, x]) => `${k} ${[x].flat().join('–')} (szakaszolt: ${[b[k]].flat().join('–')})`).join('; ')}`);
     must(dif.every((d, i) => d <= tol[i]), `${lab} mércék eltérése a szakaszolt értékektől: ${dif.map((d) => d.toFixed(4)).join(' ')}`);
     Object.assign(b, v); };
-  redo(hAgg, bench.house, [0.001, 0.003, 0.004, 0.02, 0.004], 'képviselőházi');
+  redo(hAgg, bench.house, [0.0025, 0.003, 0.004, 0.02, 0.0065], 'képviselőházi');
   redo(sAgg, bench.senate, [0.003, 0.001, 0.005, 0.002, 0.009], 'szenátusi'); }
+// a többi összesítő mérce is a csomag saját, javított soraiból: különbségeloszlás, egyéb pártok aránya, a kétpárti országos kilengés szórása, félidős mérleg, részvétel, az elnökválasztás és a Szenátus eltérő győztese
+{ const r2 = (x) => Math.round(100 * x) / 100, r1 = (x) => (Math.sign(x) * Math.round(10 * Math.abs(x))) / 10, r3 = (x) => Math.round(1000 * x) / 1000, mean = (a) => sum(a) / a.length, sd = (a) => { const m = mean(a); return Math.sqrt(sum(a.map((x) => (x - m) ** 2)) / a.length); };
+  const dist = (v) => { const a = v.slice().sort((x, y) => x - y), q = (p) => r2(a[Math.min(a.length - 1, Math.floor(p * a.length))]); return { n: a.length, p10: q(0.1), p25: q(0.25), median: q(0.5), p75: q(0.75), p90: q(0.9), mean: r2(mean(a)) }; };
+  const diffs = [], put = (b, k, v, tol, lab) => { const o = b[k]; must(o !== undefined, 'nincs ilyen mérce: ' + lab + '.' + k);
+    for (const f of typeof v === 'object' ? Object.keys(v) : ['']) { const x = f ? v[f] : v, y = f ? o[f] : o; if (f !== 'n') must(Math.abs(x - y) <= tol, `mérce eltérése: ${lab}.${k}${f ? '.' + f : ''}: ${x} / ${y}`); if (x !== y) diffs.push(`${lab}.${k}${f ? '.' + f : ''} ${y}→${x}`); } b[k] = v; };
+  for (const [rows, A, b, lab, tol] of [[hReg, hAgg, bench.house, 'house', 0.3], [sAll, sAgg, bench.senate, 'senate', 0.7]]) { const v = rows.filter((r) => r.t > 0);
+    put(b, 'margin_distribution_all_years', dist(v.map((r) => r.mar)), tol, lab); put(b, 'margin_distribution_2012_2024', dist(v.filter((r) => r.y >= 2012).map((r) => r.mar)), tol, lab);
+    put(b, 'other_party_vote_share_mean', r2(mean(YEARS.map((y, k) => (100 * A.vo[k]) / A.vt[k]))), 0.5, lab); }
+  { const d = YEARS.map((y, k) => (100 * hAgg.vd[k]) / (hAgg.vd[k] + hAgg.vr[k])); put(bench.house, 'national_two_party_swing_sd_between_elections', r2(sd(d.slice(1).map((x, k) => x - d[k]))), 0.05, 'house'); }
+  { const h = mid.hc.slice(0, 20), t = mid.sc.slice(0, 20), v = { house_mean: r1(mean(h)), house_median: median(h), house_sd: r1(sd(h)), house_min: Math.min(...h), house_max: Math.max(...h), house_loss_share: r3(h.filter((x) => x < 0).length / 20),
+      senate_mean: r1(mean(t)), senate_median: median(t), senate_min: Math.min(...t), senate_max: Math.max(...t), senate_loss_share: r3(t.filter((x) => x < 0).length / 20) };
+    for (const [k, x] of Object.entries(v)) put(bench.midterm, k, x, 0.11, 'midterm'); }
+  { const m = (c) => mean(turn.p.filter((_, i) => turn.k[i] === c)) / 10; put(bench.turnout, 'presidential_mean_votes_per_vap', r1(m('P')), 0.11, 'turnout'); put(bench.turnout, 'midterm_mean_votes_per_vap', r1(m('M')), 0.11, 'turnout'); put(bench.turnout, 'midterm_to_presidential_ratio', r3(m('M') / m('P')), 0.003, 'turnout'); }
+  for (const y of presY) { const q = sAll.filter((r) => r.y === y && !r.sp), k = presY.indexOf(y), n = q.filter((r) => r.w !== (pres.d[k * N51 + si(r.st)] > pres.r[k * N51 + si(r.st)] ? 'D' : 'R')).length;
+    must(q.length === CLASS_SIZE[regClass(y)], 'rendes szenátusi versenyek: ' + y); put(bench.splitTicket.senate_vs_president_same_year, y, { senate_races: q.length, split_with_president: n, share: r3(n / q.length) }, 1, 'splitTicket'); }
+  // a FEC-jelzésű hivatalban lévők közül az előválasztás után általános választási szavazat nélkül maradók száma: a szakaszolt kulcs rövidítve (az oka nincs kódolva)
+  for (const o of Object.values(bench.primaries.congress_incumbents_fec)) for (const k of Object.keys(o)) if (k.startsWith('no_general_ballot_after_primary')) { const v = o[k]; delete o[k]; o.no_general_ballot_after_primary = v; }
+  say('további mércék a csomag soraiból (szakaszolt→új): ' + diffs.join('; ')); }
+// két együttjárási mérce az állami sorokból (a szakaszolt mércék között nincs): a szenátusi és az elnökválasztási kétpárti demokrata arány államok közötti korrelációja (félidős évben az előző elnökválasztáshoz mérve),
+// illetve az állami elnökválasztási arány korrelációja a 4, 8, … évvel korábbival (51 egység, súlyozatlan)
+{ const r3 = (x) => Math.round(1000 * x) / 1000, mean = (a) => sum(a) / a.length, two = (k) => range(0, N51 - 1, 1).map((i) => pres.d[k * N51 + i] / (pres.d[k * N51 + i] + pres.r[k * N51 + i]));
+  const corr = (a, b) => { const ma = mean(a), mb = mean(b); return sum(a.map((x, i) => (x - ma) * (b[i] - mb))) / Math.sqrt(sum(a.map((x) => (x - ma) ** 2)) * sum(b.map((x) => (x - mb) ** 2))); };
+  const share = presY.map((y, k) => two(k)), o = { y: YEARS.slice(), n: [], corr: [] }, raw = [];
+  for (const y of YEARS) { const p = share[presY.indexOf(y % 4 === 0 ? y : y - 2)], q = sAll.filter((r) => r.y === y && !r.sp && !r.add && r.d > 0 && r.r > 0); o.n.push(q.length); raw.push(corr(q.map((r) => r.d / (r.d + r.r)), q.map((r) => p[si(r.st)]))); o.corr.push(r3(raw[raw.length - 1])); }
+  must(o.n.every((n) => n >= 25 && n <= 34) && o.corr.every((x) => x > -1 && x < 1), 'szenátusi–elnökválasztási együttjárás: ' + o.n.join());
+  const per = [[1976, 1988], [1990, 2000], [2002, 2012], [2014, 2024]]; bench.senatePresCorr = { byYear: o, periods: per.flat(), period_mean: per.map(([a, b]) => r3(mean(raw.filter((_, k) => YEARS[k] >= a && YEARS[k] <= b)))) };
+  const lags = range(4, 48, 4), v = lags.map((L) => presY.flatMap((y, i) => (presY.includes(y + L) ? [corr(share[i], share[presY.indexOf(y + L)])] : [])));
+  // ugyanez a főváros nélkül (50 állam): a főváros egyoldalú aránya a hosszú időközök átlagát erősen megemeli
+  const DCI = si('DC'), noDC = (a) => a.filter((_, i) => i !== DCI), v50 = lags.map((L) => presY.flatMap((y, i) => (presY.includes(y + L) ? [corr(noDC(share[i]), noDC(share[presY.indexOf(y + L)]))] : [])));
+  bench.presStates.lagCorr = { units: 51, mean50: v50.map((a) => r3(mean(a))), lag: lags, pairs: v.map((a) => a.length), mean: v.map((a) => r3(mean(a))), min: v.map((a) => r3(Math.min(...a))), max: v.map((a) => r3(Math.max(...a))) };
+  say(`szenátusi–elnökválasztási korreláció évenként: ${YEARS.map((y, k) => `${y} ${o.corr[k]} (${o.n[k]})`).join('; ')}; időszakonként ${per.map((a, k) => a.join('–') + ' ' + bench.senatePresCorr.period_mean[k]).join('; ')}; állami korreláció ${lags.map((L, k) => `${L} év: ${bench.presStates.lagCorr.mean[k]}`).join('; ')}`); }
 { const q = bench.presStates.byYear, r2 = (x) => Math.round(100 * x) / 100, fixY = new Set(presAdj.map((a) => a[0]));
   must(q.y.join() === presY.join(), 'az elnökválasztási mércesor évei');
   // az országos arányok a javított állami táblából; a felderítő értékeitől csak a javított években (1992, 1996, 2000) térhetnek el
@@ -749,7 +810,7 @@ const bmRows = csv(path.join(RS, 'facts-states-2026.ballot-measures-2026.csv')).
   const kind = /^Legislat/.test(r.origin) || r.origin === 'Bond Issue' ? 'ref' : r.origin === 'Citizens' ? 'init' : r.origin === 'Veto Referendum' ? 'veto' : /^Automatic/i.test(r.origin) ? (/Constitutional Convention/.test(title) ? 'conv' : 'auto') : '';
   must(kind && (r.status === 'Approved' || r.status === 'Failed') && r.yes_pct !== '', 'népszavazási sor: ' + r.measure);
   const lc = body.toLowerCase(), topic = (RULES.find(([, re]) => re.test(lc)) ?? ['oth'])[0];
-  const con = /Amendment/.test(title) || /^amends? the .{0,40}constitution/i.test(r.description) ? 1 : 0, bond = /\bBond\b/.test(title) || r.origin === 'Bond Issue' ? 2 : 0;
+  const con = /Amendment/.test(title) || r.amends_constitution === '1' ? 1 : 0, bond = /\bBond\b/.test(title) || r.origin === 'Bond Issue' ? 2 : 0;
   return { k, s: i, dt: mo * 100 + day, kind, topic, fl: con + bond, res: r.status === 'Approved' ? 1 : 0, yes: Math.round(10 * +r.yes_pct), id: head };
 }).sort((a, b) => a.s - b.s || a.k - b.k);
 must(bmRows.length === 164 && bmRows.filter((r) => r.res).length === 102 && new Set(bmRows.map((r) => r.s)).size === 41, 'a 2026-os népszavazások száma (164; 102 elfogadott; 41 terület)');
@@ -767,13 +828,13 @@ notes.push(
   'house: 27 MEDSL-pártcímke javítva a hivatalban lévők névsorából (1976–1998), 2006 TX-22 és NJ-13 a FEC körzeti összege szerint szétválasztva; a Clerk táblájából, illetve az egyetemi kiadásból javítva: 2012 NM-02 és 2014 IN-03 (a győztes szavazata), 2018 AK és 2020 AK (a demokrata jelölt címkéje), 2018 WI-04 (felcserélt cellák), 2022 CA-02 (pártcímke), 2024 VT és NY-05 (szakaszolási hiba); 2018 ME-02 és 2024 ME-02 a rangsorolásos számlálás zárókörének szavazataival (jelző: 8), 2022 ME-02 és 2022 AK az első kör szavazataival; 2018 NC-09 eredményét nem hitelesítették (jelző: 32); 2020 MI-10 előző birtokosa a választás napi párt szerint R (a névsor a ciklus végi pártot közli)',
   'senate: 1980 ND és 1986 NC rendes választása a forrásból hiányzik (csak a mandátum számít, szavazat nélkül); 2002 MO és 2020 AZ időközi; 1978 WY, 1984 KY, 2004 WA, 2006 CT, 2010 AK, 2012 VT, 2020 AK javítva; Mississippi pártcímke nélküli időközi választásain (2008, 2018) a pártot az egyetemi kiadás adja (2008-ban a vesztes jelölt ott is párt nélküli: egyéb)',
   'agg: 1976–2000 között a pártonkénti szavazatösszeg a forrás pártcímkéit követi (fúziós és keresztjelölések miatt becslés)',
-  'inc (hagg.ir, iw; sagg.ir, iw; house.f, senate.f 1–2. bitje): hivatalban lévő az, aki a választás napján ülő tagként az általános választás (pótfordulós sorban a pótforduló) jelöltje; az előválasztáson kiesett, az általános választáson 10 % alatt maradt tag nem számít indulónak; versenyenként egy jelző (két ülő tag versenye egy indulás és egy győzelem). 2002–2022: a FEC jelzője, a választás napi névsor alapján javítva – 2002-ben 28 New York-i körzet jelzője az összevont sorokból; képviselőház: 2002 TX-32, VT; 2006 CA-50; 2008 LA-06, MD-04, MS-01; 2010 FL-21; 2014 LA-05, MI-11; 2016 FL-26, KS-01, NH-01, OH-08; 2018 NY-14, OH-12, PA-02, TX-27; 2020 CA-25, MD-07, NY-27; 2022 PA-12; szenátus: 2002 MN, NH; 2004 WA. 1976–2000 és 2024: a jelöltek névegyeztetése az állam ülő tagjainak névsorával (becslés: névrokon utódot hivatalban lévőnek vehet, névváltozatot elvéthet)',
-  'hagg.fl, house.h: a pártváltás és az előző birtokos azonos körzetszám szerint értendő (betöltetlen hely nem számít pártváltásnak); az újraosztás utáni első választáson (1982, 1992, 2002, 2012, 2022) és az évtized közbeni átrajzolások után (pl. Pennsylvania 2018, Georgia 2024) a körzetszám más területet jelölhet, ezért a pártváltások száma ott felülbecsült',
+  'inc (hagg.ir, iw; sagg.ir, iw; house.f, senate.f 1–2. bitje): hivatalban lévő az, aki a választás napján ülő tagként az általános választás (pótfordulós sorban a pótforduló) jelöltje; az előválasztáson kiesett, az általános választáson 10 % alatt maradt tag nem számít indulónak; versenyenként egy jelző (két ülő tag versenye egy indulás és egy győzelem). 2002–2022: a FEC jelzője, a választás napi névsor alapján javítva – 2002-ben 28 New York-i körzet jelzője az összevont sorokból; képviselőház: 2002 HI-02, TX-32, VT; 2006 CA-50; 2008 LA-06, MD-04, MS-01; 2010 FL-21; 2014 LA-05, MI-11; 2016 FL-26, KS-01, NH-01, OH-08; 2018 NY-14, OH-12, PA-02, TX-27; 2020 CA-25, MD-07, NY-27; 2022 PA-12; szenátus: 2002 MN, NH; 2004 WA. 1976–2000 és 2024: a jelöltek névegyeztetése az állam ülő tagjainak névsorával (becslés); 1976–2000-ben a két évvel későbbi névsor próbájával tételesen javítva (a képviselőházban 57 fel nem ismert győztes pótolva, 15 nem ülő – névrokon vagy aznapi időközi választáson nyertes – törölve, további 13 sor tételesen javítva; a szenátusban 1978 IL, 1988 RI, 1988 CT pótolva), 2024-ben WI-08 (aznapi időközi választás) javítva; az elírt nevű vesztes tagok felismerése nem teljes körűen igazolható',
+  'hagg.fl, house.h: az egyetlen képviselős Montana (1994, 1996) és Dél-Dakota (1988–1992) birtokosa a névsorból pótolva; a pártváltás és az előző birtokos azonos körzetszám szerint értendő (betöltetlen hely nem számít pártváltásnak); az újraosztás utáni első választáson (1982, 1992, 2002, 2012, 2022) és az évtized közbeni átrajzolások után (pl. Pennsylvania 2018, Georgia 2024) a körzetszám más területet jelölhet, ezért a pártváltások száma ott felülbecsült',
   'hagg.sw, swm, swn: körzeti kilengés az előző választáshoz képest azonos körzetszám szerint (az évtized közbeni átrajzolást nem szűri): becslés; 1976-ban és az újraosztás utáni első választáson nem számítható (swn = 0)',
   'y26: minden 2026-os érték harmadlagos forrásból (Wikipédia-változatok) származik; a Ház demokrata szavazatösszege ugyanazon az oldalon 67 308 741 és 67 308 751 alakban is szerepel',
   'turn: a számláló elnökválasztási évben az elnöki szavazatok összege, félidős évben a képviselőházi szavazatok összege a szavazatszámmal rendelkező körzetekben (alulról becsli a részvételt); a nevező a CPS szavazókorú népessége (nem állampolgárokkal együtt); 2022-re nincs adat',
   'mid: harmadlagos forrás idézett táblája; a 2006-os képviselőházi sor a hivatalos eredményből áll (232 → 202, −30), mert az idézett tábla (231 → 199, −32) ellentmond a megnyert 202 helynek; hw: a változás a csomag saját győztesszámaiból (1978–2026)',
-  'bench: az előkészítés során a javítatlan szakaszolt sorokból számolt mércék (kalibrációs célok, nem hivatalos statisztikák); a csomag saját, javított soraiból újraszámolva: az elnökválasztási sor országos értékei (összes szavazat, D, R és egyéb arány), valamint a house és senate ág öt-öt értéke (inc_reelect_rate_all és _range, flip_rate_mean és _range, open_seat_share_mean; a szenátusnál az időközi választásokkal együtt, évenkénti átlagként); a megyei sor 2020-as és 2024-es értéke sajtóból gyűjtött forráson alapul',
+  'bench: kalibrációs célok, nem hivatalos statisztikák; a csomag saját, javított soraiból számolva: house, senate (a szenátusnál az időközi választásokkal együtt; az évenkénti arányok egyszerű átlaga), midterm (1946–2022), turnout, az elnökválasztási sor országos értékei, splitTicket.senate_vs_president_same_year (rendes versenyek), senatePresCorr (a szenátusi és az elnökválasztási kétpárti demokrata arány államok közötti korrelációja; félidős évben az előző elnökválasztáshoz; period_mean az évek egyszerű átlaga) és presStates.lagCorr (az állami arány korrelációja a lag évvel későbbivel); az előkészítés szakaszolt soraiból átvéve: presCounties (a 2020-as és 2024-es érték sajtóból gyűjtött forráson alapul), a tagállami szenátusi küldöttségek megosztottsága és a primaries (no_general_ballot_after_primary: a FEC-jelzésű hivatalban lévők közül az előválasztás után általános választási szavazat nélkül maradók száma, ok nélkül)',
   'bm.topic: a cím kulcsszavaiból képzett becslés; bm.id: a hivatalos megnevezés (pl. Amendment 1), ha a forrás megadja',
 );
 const out = {
@@ -797,7 +858,7 @@ const out = {
   app: { c: appC, size: appC.map((c) => sum(seats.get(c))), s: encInts(appC.flatMap((c) => seats.get(c))), pc: popC, p: encInts(popC.flatMap((c) => pops.get(c))),
     pr: encInts(prio.map((r) => sn(r.state))), pv: encInts(prio.map((r) => Math.round(+r.priority_value))), src: 'census-app' },
   pres: { y: presY, d: encInts(pres.d), r: encInts(pres.r), t: encInts(pres.t), o3: encInts(pres.o3), o3n: encInts(pres.o3n), names: presNames, fx: presAdj.flat(), src: presSrc },
-  house: { y: HY, w: hs.w, h: hs.h, f: hs.f, d: encInts(hs.d), r: encInts(hs.r), t: encInts(hs.t), src: HY.map((y) => (y === 2024 ? 'clerk' : 'fec')) },
+  house: { y: HY, w: hs.w, h: hs.h, f: hs.f, d: encInts(hs.d), r: encInts(hs.r), t: encInts(hs.t), fr: frRows, src: HY.map((y) => (y === 2024 ? 'clerk' : 'fec')) },
   senate: { y: SY, yi: encInts(ss.y), s: encInts(ss.s), c: ss.c, w: ss.w, h: ss.h, f: ss.f, d: encInts(ss.d), r: encInts(ss.r), t: encInts(ss.t), src: SY.map((y) => (y === 2024 ? 'clerk' : 'fec')) },
   hagg: { ...hAgg, inc: incStatus(hReg), src: YEARS.map((y) => (y <= 2000 ? 'medsl' : y === 2024 ? 'clerk' : 'fec')) },
   sagg: { ...sAgg, inc: incStatus(sAll), src: YEARS.map((y) => (y <= 2000 ? 'medsl' : y === 2024 ? 'clerk' : 'fec')) },

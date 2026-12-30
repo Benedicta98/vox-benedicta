@@ -14,16 +14,16 @@
  * Adatállapot (`RuleStatus`): `doc` dokumentált (a cella betűje `o` megnyitott hivatalos forrás vagy `c` másodlagos forrás erősíti meg), `est` nem igazolt
  * (`u` betű: a játék modellfeltevésként mutatja), `none` nincs dokumentált adat (a felület ezt írja ki: „nincs dokumentált adat”; az olvasó ilyenkor a
  * katalógus alapértékét adja), `na` a kulcs az egységben nem értelmezhető. A harmadlagos forrásból (Wikipedia, keresési összefoglaló) vett cella betűje
- * legfeljebb `c`, a forrás `kind` mezője `tertiary`.
+ * legfeljebb `c`, a forrás `kind` mezője `tertiary`; a gondozott gyűjteményé (congress-legislators) `academic`.
  * A dátumok napsorszámok (1970-01-01 = 0), ugyanúgy, mint a src/core/calendar.ts-ben. A visszafejtés az első használatkor történik; import idején nincs munka.
  */
 import raw from '../../data/usa/rules.json' with { type: 'json' };
 import type { IntCol, StrCol } from './pack.ts';
-import { col, txt } from './pack.ts';
+import { col, sourceKind, txt } from './pack.ts';
 
 // ------------------------------------------------------------------ a fájl szerkezete
 
-/** Forrásleírás a csomag fejlécében (`kind`: `official` hivatalos, `tertiary` harmadlagos). */
+/** Forrásleírás a csomag fejlécében (`kind`: `official` hivatalos, `academic` gondozott vagy tudományos gyűjtemény, `tertiary` harmadlagos). */
 export interface RulesSource { id: string; pub: string; title: string; url: string; got: string; lic: string; kind: string }
 /**
  * A csomag fejléce: változat, állapotnap, források, státuszok (`doc` | `est` | `mixed`), megjegyzések. A státuszkulcsok: `st.<kulcs>` a tagállami,
@@ -616,14 +616,16 @@ function cellAt(c: Cells, i: number): RuleCell {
 }
 
 /**
- * Egy cella (`RuleCell`) vagy egy adott napi érték (`RuleAt`) forrásminősége a motor betűivel: `o` megnyitott hivatalos forrás, `c` hivatalos forrásra
- * támaszkodó, de csak megerősített érték, `t` csak harmadlagos forrás (Wikipedia, Open States, keresési összefoglaló) erősíti meg, `u` nem igazolt;
+ * Egy cella (`RuleCell`) vagy egy adott napi érték (`RuleAt`) forrásminősége a motor betűivel, a cella ELSŐ forrása szerint: az első az, amelyik az értéket kimondja, a többi csak ellenőrzés
+ * (például a `prim.runoff` küszöbe a Wikipediából való, a FEC csak a pótválasztás napjait közli, ezért `t`). `o` megnyitott hivatalos forrás, `c` hivatalos forrásra
+ * támaszkodó, de csak megerősített, vagy gondozott gyűjteményből (`academic`) való érték, `t` harmadlagos forrás (Wikipedia, Open States, keresési összefoglaló) mondja ki, `u` nem igazolt;
  * `null`, ha nincs dokumentált vagy nem igazolt érték (ilyenkor a katalógus alapértéke modellfeltevés).
  */
 export function ruleGrade(c: { proof: RuleProof | null; src: string[] }): 'o' | 'c' | 't' | 'u' | null {
   if (c.proof === null) return null;
-  if (c.proof !== 'c') return c.proof;
-  return c.src.some((id) => ruleSource(id)?.kind === 'official') ? 'c' : 't';
+  if (c.proof === 'u') return 'u';
+  const s = c.src.length ? ruleSource(c.src[0]) : undefined, k = s && sourceKind(s);
+  return k === 'official' ? c.proof : k === 'academic' ? 'c' : 't';
 }
 
 /** A tagállami kulcsok a csomag sorrendjében. */

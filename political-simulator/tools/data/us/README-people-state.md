@@ -1,7 +1,7 @@
 # `data/usa/people-state.json` – tagállami és helyi személyek, tagállami intézmények (gazda: `state`)
 
 Építő: `tools/data/us/build-people-state.mjs` · olvasó: `src/usa/pack-people-state.ts` · teszt: `tests/usa-data-people-state.test.ts` ·
-méret: **262 146 bájt** (keret: 340 000) · állapotnap: 2026-12-30 · a személytár 9 048 valós személyt tartalmaz.
+méret: **263 369 bájt** (keret: 340 000) · állapotnap: 2026-12-30 · a személytár 9 048 valós személyt tartalmaz.
 
 ```
 node tools/data/us/build-people-state.mjs          # kb. 1 másodperc; kétszer futtatva bájtra azonos kimenet
@@ -11,7 +11,7 @@ node_modules/.bin/tsc --noEmit
 
 Az építő hálózatot nem használ. Bemenetei a `codec.mjs` `STAGE` könyvtárában (`US_STAGE` felülírja) a `state-officials`, `local-officials`,
 `census-geo` alkönyvtárak és a `spine.json`; a `RAW` könyvtárból (`US_RAW`) egyetlen fájl
-(`state-officials/wikipedia/State_supreme_court.wikitext`, Oklahoma és Texas kettős sorához); a kutatási táblák a `STAGE/../research`
+(`state-officials/wikipedia/State_supreme_court.wikitext`, Oklahoma és Texas kettős sorához); a kutatási táblák a `tools/data/us/research`
 könyvtárból (`US_RESEARCH` felülírja). Az `US_REPORT=<fájl>` változóval az építő a kiírt jelentést fájlba is menti. Minden ellenőrzés
 `must`: ha bármelyik megbukik, a fájl nem íródik ki.
 
@@ -30,7 +30,7 @@ dokumentált párt, `-` = betöltetlen hely.
 | tábla | tartalom | sorok | bájt |
 |---|---|---|---|
 | `par` | pártkódok: D, R, I, NP, PNP, PPD, PIP, PD, G, FWD, L, AIP, IPM, DSA, PRG | 15 | 79 |
-| `ppl` | személytár: név, születési év, nem, Wikidata-azonosító, az azonosítás alapja | 9 048 | 171 709 |
+| `ppl` | személytár: név, születési év, nem, Wikidata-azonosító, az azonosítás alapja | 9 048 | 171 695 |
 | `gov` | kormányzói hivatali idők 1989-től (a fővárosnál polgármesteri), pártváltások, a 2026-12-31-i hivatalban lévők, megválasztottak, újraválasztottak | 405 idő, 3 váltás, 56 + 56, 24, 14 | 6 667 |
 | `off` | kormányzóhelyettes, főügyész, államtitkár, kincstárnok, számvevő 2026-12-31-én | 49 + 56 + 56 + 13 + 20 = 194 | 5 102 |
 | `inc` | megválasztott utódok (nem kormányzók) | 25 | 492 |
@@ -40,10 +40,10 @@ dokumentált párt, `-` = betöltetlen hely.
 | `xd` | a gerincen kívüli körzetek (lebegő, listás, elnöki, törzsi) | 47 | 1 195 |
 | `lead` | kamarai vezetők | 47 | 909 |
 | `ct` | legfelső fokú bíróságok | 52 | 3 121 |
-| `city` | a legalább 50 000 lakosú 982 város és település vezetője | 982 (+3 utód) | 23 462 |
+| `city` | a legalább 50 000 lakosú 982 város és település vezetője | 982 (+3 utód) | 24 452 |
 | `t50` | az 50 legnagyobb város polgármesterlistájának mezői | 50 | 761 |
 | `cx` | megyei vezetők | 153 | 4 131 |
-| `meta` | változat, állapotnap, 16 forrás, 123 oszlopstátusz, 14 megjegyzés | | 10 460 |
+| `meta` | változat, állapotnap, 16 forrás, 124 oszlopstátusz, 15 megjegyzés | | 10 707 |
 
 ## 2. Források
 
@@ -84,7 +84,7 @@ A felderítő lépés szkriptjei változtatás nélküli másolatként itt vanna
   `p14_counties.py`, `p15_wp_county_leads.mjs`, `p16_wp_mayor_parse.py`, `p17_wp_county_infobox.py`, `p18_manifest.py`,
   `p19_wd_sheriff_da.mjs`, `fix_lookup.mjs`, `q_fips_places.rq`, `q_fix.rq`, `rules_data.py`, `wd.mjs`, `wpinfobox.py`.
 
-A másolatok a felderítés munkakönyvtárának abszolút útvonalait tartalmazzák (`/tmp/claude-0/s/897627055868/scratchpad/us`, benne `raw/`,
+A másolatok a felderítés munkakönyvtárának abszolút útvonalait tartalmazzák (az útvonalak listája: README.md, 5. szakasz; benne `raw/`,
 `stage/`, `tmp/`). Más könyvtárban futtatáshoz ezeket kell átírni: a `download.sh` és a két `run_all.sh` elején a `B`, illetve `R` változót,
 továbbá a `state-officials/wd.mjs` (`RAW`), `wp.mjs` (`RAWWP`), `governors_reconcile.mjs`, `wd_offices.mjs`, `wd_positions.mjs`,
 `wd_chambers.mjs` és a `local-officials/wd.mjs` (`ROOT`) állandóit. A két `wd.mjs` a Wikimedia-kérések User-Agent szövegét a
@@ -185,6 +185,7 @@ a címszótárak státusza „doc” (a dokumentált sorokból gépiesen követk
 | `ct.nm/n/bd/cj/cjy/sel/ty/ra` | bíróság neve, létszáma, pártmegoszlása [D, R, független, betöltetlen] vagy `null`, elnöke, az elnökség kezdőéve, kiválasztás, ciklushossz (−1 = élethosszig), nyugdíjkorhatár | dokumentált (Wikipedia) |
 | `city.p/par/s/t/f/nj/ne`, `city.inc` | vezető, pártmegjelölés, hivatalba lépés, cím, az önkormányzat formája, jogi pártonkívüliség, következő választás, megnevezett utód | dokumentált (soronkénti forrásjel: `ps`, `ss`, `fs`) |
 | `city.c` | megbízhatósági betű (h, m, l, n) | **becslés** (az egyező források száma) |
+| `city.cn` | a vezető nevének forrásütközése: `-` nincs (727 sor), `r` megoldott (74), `u` megoldatlan (181) | **becslés**: a felderítő megjegyzéseiből képzett szabály. `r`, ha a felderítő feloldotta, vagy az eltérés írásváltozat, becenév, a hivatalban lévő kezdőnapja előtti állítás, vagy 1936 előtt született (nyilvánvalóan korábbi) személy; minden más `u` |
 | `t50.row`, `t50.el` | a lista sorrendje, a megnyert választások évei | dokumentált |
 | `cx.t/p/par/s` | megyei vezetői tisztség, betöltője, pártja, hivatalba lépése | dokumentált |
 | `cx.cf` | megbízhatósági betű | **becslés** |
@@ -193,18 +194,21 @@ a címszótárak státusza „doc” (a dokumentált sorokból gépiesen követk
 
 **Évjárat.** Az Open States 2026-12-28…29-i névsora vegyes: ahol az új ciklus novemberben vagy decemberben kezdődött, már a 2026-ban
 megválasztott tagok szerepelnek, máshol még a leköszönők. A `ch.vin` jelzést a felderítő lépés a névsor pártonkénti összegéből és a Wikipedia
-törvényhozási táblájának két állapotából (2026-10-15, 2026-12-28) vezette le, ezért becslés. A jelzést a `ch.up` oszloppal (volt-e rendes
+törvényhozási táblájának két állapotából (2026-10-15, 2026-12-28) vezette le, ezért becslés. Az építő ezt a kutatási tábla választás előtti
+(`dem_before`, `rep_before`) és utáni (`dem_2027`, `rep_2027`) számaival pontosítja: a kisebb eltérésű állapot évjáratát adja; ahol a két állapot azonos,
+a másik kamara egyértelmű (legalább 5 hellyel eldőlő) évjáratát veszi át (`q` vagy `o`); ahol a kamara csak néhány hellyel dőlne el, és a másik kamara
+egyértelműen ellentmond, a jelzés `u` (Iowa szenátusa). Az építő ellenőrzi, hogy a mindkét kamarában egyértelmű 14 tagállamban a két évjárat azonos. A jelzést a `ch.up` oszloppal (volt-e rendes
 választás 2026 novemberében) együtt kell olvasni; erre szolgál az olvasó `chamberVintageHu()` függvénye.
 
 | a 99 tagállami kamara | db | a játékban |
 |---|---|---|
-| volt választás, a névsor már a megválasztott tagoké (`p` 22, `q` 4) | 26 | a 2026-ban megválasztott tagok |
-| volt választás, a névsor a leköszönő tagoké (`o`) | 46 | a leköszönő tagok; a megválasztottak neve **nincs dokumentálva** |
-| volt választás, az évjárat nem dönthető el (`s` 9: a pártmegoszlás nem változott; `u` 3; `x` 4: Alaszka és Vermont két-két kamarája) | 16 | nem dönthető el |
+| volt választás, a névsor már a megválasztott tagoké (`p` 21, `q` 10) | 31 | a 2026-ban megválasztott tagok |
+| volt választás, a névsor a leköszönő tagoké (`o`) | 54 | a leköszönő tagok; a megválasztottak neve **nincs dokumentálva** |
+| volt választás, az évjárat nem dönthető el (`s` 1: Wyoming szenátusa; `u` 2: Iowa szenátusa, Nebraska) | 3 | nem dönthető el |
 | nem volt rendes választás (`s` 9, `p` 1: Louisiana alsóháza, `o` 1: Mississippi szenátusa) | 11 | a hivatalban lévő tagok |
 
 A felderítő katalógus „47 leköszönő évjáratú kamarája” tehát 46 választáson átesett kamara és Mississippi szenátusa, ahol nem volt
-választás (a névsor ott a tábla korábbi állapotával egyezik). A megválasztott tagokat az építő sehol nem találja ki: a 2027-re megválasztott
+választás (ez a felderítő jelzés volt; az építő pontosítása után 54 a leköszönő évjáratú kamara; a névsor Mississippiben a tábla korábbi állapotával egyezik). A megválasztott tagokat az építő sehol nem találja ki: a 2027-re megválasztott
 összetétel csak pártonkénti összeg (`ch.e27`), a Wikipedia-táblából és a kutatási táblából. Két kamarában a két forrás eltér, mindkét szám
 szerepel: Georgia alsóháza 92–88 (másik forrás: 91–89), Texas alsóháza 82–67 és 1 betöltetlen (másik forrás: 83–67). Nebraska pártonkívüli
 törvényhozásánál a 18 D / 30 R / 1 független a tagok pártkötődése harmadik fél szerint (`e27s` = `a`), a névsorban mind a 49 tag
@@ -235,7 +239,7 @@ csak a létszám és a Wikipedia-tábla 2026-12-28-i pártmegoszlása szerepel (
 megválasztott ideiglenes elnöke). Elvetve 5: New Hampshire szenátusi elnöke és Pennsylvania szenátusának ideiglenes elnöke (választás előtti
 állítás, a megválasztott tagság többsége más párté), New Hampshire és Nevada házelnöke (nem tagja a névsornak), Ohio házelnöke (kézi kizárás:
 az állítás az építő tudomása szerint 2025 januárja óta elavult; a gyorsítótárból nem ellenőrizhető). Ezeknél a tisztség „nincs dokumentált
-adat”. A `lead.pre` jelzés: 10 sornál 1 (választás előtti állítás, a névsor már az új tagoké – a vezető személye változhatott), 5 sornál nem
+adat”. A `lead.pre` jelzés: 11 sornál 1 (választás előtti állítás, a névsor már az új tagoké – a vezető személye változhatott), 0 sornál nem
 dönthető el.
 
 ## 7. Személyazonosság
@@ -251,7 +255,7 @@ Egy személy egy sor a `ppl` táblában. Több forrássort az építő csak hár
 Minden más névegyezést az építő külön személyként hagy, és a jelentésben felsorol (16 közel azonos nevű csoport, mind különböző személy vagy
 nem ellenőrizhető). Nem ellenőrizhető, ezért nincs összevonva: Guam korábbi kormányzója (Eddie Calvo, 1961) és megválasztott
 kormányzóhelyettese (Edward Calvo). A törvényhozók egymástól mind különböző személyek (7 445). 48 pontosan azonos név több tagállamban
-is előfordul, ezek mind külön személyek (külön sorok); a `realNames()` minden nevet egyszer ad vissza (8 997 név).
+is előfordul, ezek mind külön személyek (külön sorok); a `realNames()` minden nevet egyszer ad vissza (8 997 név), és mellettük a rövidített és a becenévvel képzett alakokat (összesen 9 629).
 
 Születési év: 4 297 személynél; nem: 7 981-nél (5 297 férfi, 2 684 nő), 17-nél a forrás más értéket közöl, 1 050-nél nincs adat;
 Wikidata-azonosító: 1 115-nél. Öt kormányzó születési éve eltér az NGA és a Wikidata szerint: a Wikidata éve szerepel.
@@ -283,7 +287,7 @@ Wikidata-azonosító: 1 115-nél. Öt kormányzó születési éve eltér az NGA
 
 ## 9. Ismert hiányok – a játék „nincs dokumentált adat” szöveget mutat
 
-- A leköszönő évjáratú 46 kamara (és a 16 eldönthetetlen évjáratú kamara) 2026-ban megválasztott tagjai név szerint. Pótlás: az Open States
+- A leköszönő évjáratú 54 kamara (és a 3 eldönthetetlen évjáratú: Nebraska, valamint Iowa és Wyoming szenátusa) 2026-ban megválasztott tagjai név szerint. Pótlás: az Open States
   fájljainak újbóli letöltése a 2027. januári alakuló ülések után (`download.sh` 1. lépés), majd `run_all.sh` és az építő.
 - A törvényhozási helyek betöltésének napja (az Open States nem közli): a `chamberSeats().since` mindenütt −1.
 - A területi törvényhozások tagjai név szerint (Amerikai Szamoa, Guam, Északi-Mariana-szigetek, Virgin-szigetek).
@@ -298,6 +302,10 @@ Wikidata-azonosító: 1 115-nél. Öt kormányzó születési éve eltér az NGA
 - Városok: 108 egységnél nincs megnevezett vezető; pártmegjelölés 595-nél, hivatalba lépés 550-nél, a tisztség címe 99 megnevezett vezetőnél,
   az önkormányzat formája 251-nél hiányzik; a jogi pártonkívüliség és a következő választás éve csak az 50 legnagyobb városra dokumentált;
   a polgármesterek neme szinte sehol (7), születési éve 183-nál van meg.
+- Városok, forrásütközés: 181 sorban a források más-más vezetőt neveznek meg (22 `h`, 153 `m`, 5 `l`, 1 `n` megbízhatóságú). A csomag a legjobban alátámasztott nevet adja, de a `h` nélküli megoldatlan sorokat
+  a motor nem ültetheti be névvel (`mayorRows().seatable`).
+- **Utódok:** a 2026 novemberében megválasztott főügyészek, államtitkárok, kincstárnokok és számvevők közül csak három ismert (1–1 főügyész, államtitkár és számvevő). Ahol nincs `inc` sor, ott az utód
+  **nem dokumentált** – ez nem jelenti, hogy a hivatalban lévő marad. A másik tisztségbe lépők megüresedő helyét a közös olvasó vezeti le (`pendingTransitions()`, `out` sorok, `d` minőség).
 - Megyék: a 123 tisztségből 63 betöltője nincs megnevezve; párt 49, hivatalba lépés 10 sornál van.
 - Seriffek, ügyészek, megyei és városi testületi tagok, iskolaszéki tagok: nincs forrás, a csomag nem tartalmazza őket.
 - A kormányzói hivatali idők a forrás napjaival szerepelnek: öt átadásnál a két sor 1–4 nappal átfedi egymást (DC 2007, HI 1994, MT 1993,
@@ -307,8 +315,8 @@ Wikidata-azonosító: 1 115-nél. Öt kormányzó születési éve eltér az NGA
 ## 10. Tudnivalók az olvasóról (`src/usa/pack-people-state.ts`)
 
 - Minden lekérdezés lusta és gyorsítótárazott; a visszaadott tömböket nem szabad módosítani.
-- `realNames()`: a csomag minden valós személyneve egyszer (a kitalált nevek ellenőrzéséhez). A nevek a forrás írásmódjával állnak
-  (középső kezdőbetű, „Jr.” utótag, idézőjeles becenév előfordul), az összehasonlító kulcsot a hívó képezi.
+- `realNames()`: a csomag minden valós személyneve egyszer (a kitalált nevek ellenőrzéséhez), a forrás írásmódjával (középső kezdőbetű, „Jr.” utótag, idézőjeles becenév előfordul), továbbá
+  a `nameForms()` alakjai: „keresztnév vezetéknév”, becenév + vezetéknév, mind ékezet nélkül is. Az összehasonlító kulcsot a hívó képezi. A név elé írt címet (Mayor, Dr., Hon. …) az építő levágja.
 - `statePerson(row)`: `{ name, born (0 = nincs), sex (0 férfi, 1 nő, 2 más, 3 nincs), qid (0 = nincs), link }`. Más csomag személyeihez
   (pl. a szövetségi törvényhozókhoz, akik közül többen megválasztott kormányzók) a Wikidata-azonosító vagy a név köt.
 - `governorsNow()` 56 elemű, tagállamindex szerint; `governorsElect()` 24 sor (benne a főváros); `governorTerms()` a 20 jövőbeli hivatali időt
@@ -317,9 +325,9 @@ Wikidata-azonosító: 1 115-nél. Öt kormányzó születési éve eltér az NGA
   sorrendben: `district` gerincindex vagy −1, `extra` az `extraDistricts()` sora vagy −1, `person` −1 = betöltetlen, `since` mindig −1.
   `districtMagnitudes('U' | 'L')` a gerinc teljes hosszában ad létszámot (a főváros 8 és Puerto Rico 8 + 40 körzete is benne van).
 - `cityHeads()` csökkenő 2025-ös népesség szerint; a `geoid` 7 jegyű (bejegyzett helynél tagállam + helykód, megyerésznél a megyerész kódja),
-  a `unitKind` `p` vagy `m`; a `places.json` soraihoz a `placeIndexByGeoid(geoid)` köti (mind a 982 azonosító megvan ott – a teszt
+  a `unitKind` `p` vagy `m`; a `confidence` mellett a `conflict` (`-`, `r`, `u`) külön mező, mert `h` és `m` megbízhatóság mellett is lehet megoldatlan ütközés; a `places.json` soraihoz a `placeIndexByGeoid(geoid)` köti (mind a 982 azonosító megvan ott – a teszt
   ellenőrzi). `top50Mayors()[i].city` a `cityHeads()` sora.
 - `countyHeads()` megyeindex szerint növekvő; `executiveOffice` jelzi, hogy a megye szerepel-e a 123 választott megyei vezetői tisztség között.
 - A magyar megnevezések: `STATE_PARTY_HU`, `STATE_OFFICE_HU`, `SELECTION_HU`, `TERM_NOTE_HU`, `VINTAGE_HU` és `chamberVintageHu()`,
-  `ELECTED_STATUS_HU`, `EXTRA_KIND_HU`, `LEADER_HU`, `COURT_SELECTION_HU`, `CITY_TITLE_HU`, `FORM_HU`, `CONFIDENCE_HU`, `CITY_SOURCE_HU`,
+  `ELECTED_STATUS_HU`, `EXTRA_KIND_HU`, `LEADER_HU`, `COURT_SELECTION_HU`, `CITY_TITLE_HU`, `FORM_HU`, `CONFIDENCE_HU`, `CITY_CONFLICT_HU`, `CITY_SOURCE_HU`,
   `DATE_STATUS_HU`, `DATE_PRECISION_HU`, `PERSON_LINK_HU`, `STATE_SEX_HU`.

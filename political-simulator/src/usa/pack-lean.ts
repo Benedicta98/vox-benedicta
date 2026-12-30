@@ -182,6 +182,8 @@ export interface LeanTurnoutSeries {
   vap: number[];
   /** A szavazatszám forrásának fajtája évenként egy betűvel: `a` tudományos összeállítás, `o` hivatalos. */
   s: string;
+  /** Félidőben azoknak a képviselőházi körzeteknek a száma, amelyekben nem közöltek szavazatszámot (kimaradnak a `b` összegéből); máskor 0; dokumentált. */
+  nr: number[];
 }
 /** A teljes csomag. */
 export interface LeanPack {
@@ -623,6 +625,8 @@ export interface LeanTurnoutRow {
   rate: number;
   /** A szavazatszám forrásának fajtája. */
   kindOfSource: 'academic' | 'official';
+  /** Képviselőházi körzetek közölt szavazatszám nélkül (egyetlen jelölt). Ha nagyobb nullánál, a `ballots` és a `rate` alsó határ. */
+  unreported: number;
 }
 /**
  * Az országos részvételi sor 1976–2024 (2022 hiányzik: a forrástáblában nincs hozzá választókorú népesség; a 2026-os részvétel
@@ -630,6 +634,6 @@ export interface LeanTurnoutRow {
  */
 export function leanNationalTurnout(): LeanTurnoutRow[] {
   return memo('tn', () => P.tn.y.map((year, i) => ({
-    year, kind: P.tn.k[i] as 'P' | 'M', ballots: P.tn.b[i], vap: P.tn.vap[i], rate: P.tn.b[i] / P.tn.vap[i], kindOfSource: P.tn.s[i] === 'a' ? 'academic' as const : 'official' as const,
+    year, kind: P.tn.k[i] as 'P' | 'M', ballots: P.tn.b[i], vap: P.tn.vap[i], rate: P.tn.b[i] / P.tn.vap[i], kindOfSource: P.tn.s[i] === 'a' ? 'academic' as const : 'official' as const, unreported: P.tn.nr[i],
   })));
 }

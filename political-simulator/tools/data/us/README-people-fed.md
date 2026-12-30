@@ -1,7 +1,7 @@
 # `data/usa/people-fed.json` – a szövetségi szint valós személyei és dokumentált tisztségeik (gazda: `fed`)
 
 Építő: `tools/data/us/build-people-fed.mjs` · olvasó: `src/usa/pack-people-fed.ts` · teszt: `tests/usa-data-people-fed.test.ts` ·
-méret: **231 860 bájt** (keret: 340 000) · állapotnap: 2026-12-30 · a személytár 2 303 valós személyt tartalmaz.
+méret: **272 474 bájt** (keret: 340 000) · állapotnap: 2026-12-30 · a személytár 2 303 valós személyt tartalmaz.
 
 ```
 node tools/data/us/build-people-fed.mjs          # kb. 1 másodperc; kétszer futtatva bájtra azonos kimenet
@@ -12,7 +12,7 @@ node_modules/.bin/tsc --noEmit
 Az építő hálózatot nem használ. Bemenetei a `codec.mjs` `STAGE` könyvtárában (`US_STAGE` felülírja) a `congress` és az
 `executive-courts-ec` alkönyvtár és a `spine.json`; a `RAW` könyvtárból (`US_RAW`) egyetlen fájl
 (`executive-courts-ec/wikipedia/List_of_justices_of_the_Supreme_Court_of_the_United_States.json`, a bírák születési évéhez); a kutatási
-jegyzet és táblái a `STAGE/../research` könyvtárból (`US_RESEARCH` felülírja). Minden ellenőrzés `must` (182 darab): ha bármelyik
+jegyzet és táblái a `tools/data/us/research` könyvtárból (`US_RESEARCH` felülírja). Minden ellenőrzés `must` (182 darab): ha bármelyik
 megbukik, a fájl nem íródik ki. A futás végén az építő kiírja a sorok számát, a táblák méretét és az összes forráseltérést.
 
 A játék 2027-01-01-jén indul: az első napon a **119. Kongresszus ül a 2026-12-31-i állapot szerint** (`C119`), a **120. Kongresszus
@@ -48,7 +48,8 @@ Párt: a `par` lista sorszáma (D, R, I, PPD, L, DR, W, F, N), −1 = nincs.
 | `SC` | a Legfelsőbb Bíróság bírái 1789–2026, megbízatásonként | 121 (116 személy, 9 hivatalban) | 3 616 |
 | `PEND` | dokumentált vagy bejelentett változások 2027-01-01 után | 5 | 334 |
 | `miss` | a Kongresszus tagjai születési év, illetve nem nélkül | 7 / 1 | 53 |
-| `REC` | a források közti eltérések teljes listája | 39 | 4 692 |
+| `NP` | kongresszusonkénti Nokken–Poole-pontszám (1. dimenzió × 1000) 1993 óta | 1 791 személy | – |
+| `REC` | a források közti eltérések teljes listája | 40 | – |
 
 A személytár összetétele a forráskód (`P.src`) szerint: 0 – a Kongresszus tagjai 1993 óta (1 803); 1 – a 120. Képviselőház új tagjai
 (109); 2 – a 120. Szenátus új tagjai, akiknek még nincs bioguide-azonosítójuk (11); 3 – elnökök és alelnökök, akik 1993 óta nem voltak
@@ -107,7 +108,7 @@ ugyanazokat a lépéseket a másolatokból futtatják. Ezeket lefuttattam egy ü
 bemenete **bájtra azonos** lett a használt stage-fájlokkal.
 
 ```
-B=/tmp/claude-0/s/897627055868/scratchpad/us     # a raw, a stage és a research könyvtár közös gyökere
+B=tools/data/us/.work     # a raw és a stage könyvtár közös gyökere
 C=tools/data/us/stage                            # a másolt szkriptek
 
 # --- congress család (kb. 20 másodperc; hálózat nélkül, ha a gyorsítótár teljes)
@@ -157,9 +158,8 @@ Megjegyzések a parancsokhoz:
   `raw/executive-courts-ec/archives/ec/<év>.html`, `congress-legislators/executive.yaml`, `whitehouse/the-cabinet.html`,
   `senate/cabinet/*_cabinet.html`, `senate/SupremeCourtNominations1789present.html`, `supremecourt/members_text.html`,
   `wikipedia/List_of_justices_of_the_Supreme_Court_of_the_United_States.json`. Az URL-ek a 2. szakasz táblájában vannak.
-- A kutatási jegyzet (`research/facts-federal-2026.md`) és táblái (`research/facts-federal-2026-data/`: `senate_120th_roster.csv`,
-  `senate_2026_elections.csv`, `house_120th_roster.csv`, `house_2026_districts.csv`, `caucus_members_wikipedia.csv`,
-  `congress_120th_rosters.json`) kész bemenetek; a kutatás saját szkriptjei (`tmp/facts-federal-2026/`) nem tartoznak a két
+- A kutatási jegyzet felhasznált tényei (`research/facts-2026-notes.json`) és táblái (`research/facts-federal-2026-data/`: `senate_120th_roster.csv`,
+  `senate_2026_elections.csv`, `house_120th_roster.csv`, `house_2026_districts.csv`, `caucus_members_wikipedia.csv`) kész bemenetek; a kutatás saját szkriptjei (`tmp/facts-federal-2026/`) nem tartoznak a két
   felderítő családhoz, ezeket nem másoltam.
 
 ## 4. Az építő ellenőrzései (mind teljesül)
@@ -206,7 +206,7 @@ a megjegyzés mondja meg). Ugyanez gépi formában a `meta.status` mezőben van.
 | `par`, `geo` | doc | a magyar pártnevek saját fordítások (`hu`: est) |
 | `P.n`, `P.a`, `P.g`, `P.w`, `P.src` | doc | a forrás a `P.src` kódból a `meta.psrc` táblán át |
 | `P.b`, `P.x` | doc | 0, 3 kód: congress-legislators; 1, 2 kód: Wikidata (harmadlagos); 5 kód: születési év a Wikipédiáról (harmadlagos), nem nincs; 4, 6, 7 kód: nincs adat |
-| `P.d1`, `P.d2` | est | a Voteview becslése, nyers érték × 1000; a hivatkozás kötelező |
+| `P.d1`, `P.d2`, `NP` | est | a Voteview becslése, nyers érték × 1000; a hivatkozás kötelező |
 | `T.p`, `T.k`, `T.s`, `T.u`, `TH`, `TC`, `TA` | doc | congress-legislators |
 | `TP` | est | a teljes ciklustörténetből, a 31 napos hézagszabállyal |
 | `C119.H`, `C119.D` | doc | Clerk névsor; `b`, `n`: Clerk szolgálati táblázat; `t`: a congress-legislators futó ciklusa |
@@ -307,7 +307,8 @@ A források további sajátosságai, amelyek nem eltérések, de az értelmezés
   ciklust mutatja, a ciklustábla a forrás kongresszusonkénti rekordját. A választási szabály a szabálycsomag dolga.
 - **Minnesota 1. osztályú szenátusi helye:** az alakuláskor még a távozó szenátor ül ott; a lemondás (2027-01-03), a kinevezés
   (2027-01-04) és az MN-3 megüresedése `PEND` sor (`ann`), az időközi választás napja (2027-11-02) a `C120.sp` táblában van.
-- **Tennessee 1. osztályú helye:** a megüresedés (2027-01-17) várható, az utód nincs megnevezve: `PEND` sor `exp` állapottal, a
+- **Tennessee 1. osztályú helye:** a megüresedés várható napja a kormányzói beiktatásé (2027-01-16: kutatási kormányzótábla és Wikidata; a szenátusi helyekről
+  szóló kutatási jegyzet 2027-01-17-et ír, az eltérés a `REC` listában áll), az utód nincs megnevezve: `PEND` sor `exp` állapottal, a
   betöltést a motor szimulálja. Az időközi választásnak nincs pontos napja a forrásokban, ezért nem szerepel.
 - **Kormány:** 22 poszt = a 15 minisztérium az utódlási sorrendben, a Fehér Ház kabinetfőnöke és hat kabinetrangú poszt (EPA, OMB,
   DNI, CIA, USTR, SBA). A `basis` mező: 0 = a szenátusi megerősítés dokumentált; 1 = a Fehér Ház oldala nevezi meg, a megerősítés napja
@@ -327,10 +328,9 @@ A források további sajátosságai, amelyek nem eltérések, de az értelmezés
   Austin Rogers, Jessica Hart Steinmann); **nem:** Jessica Hart Steinmann (TX-8), neki Wikidata-azonosítója sincs. A csak kormánytagként
   szereplő 190 személynek sem születési éve, sem neme nincs; a 115 bírónak neme nincs.
 - **Azonosítók:** a 11 új szenátornak még nincs bioguide-azonosítója; az elnökök és alelnökök közül 25-nek nincs Wikidata-száma.
-- **DW-NOMINATE:** a 120. Kongresszus 120 új tagjának és a nem törvényhozóknak nincs pontszámuk (1 789 személynek van). A csomag a
-  pályafutás egészére számolt pontszámot hordozza; **kongresszusonkénti (Nokken–Poole) pontszám nincs benne**, mert az előkészített
-  táblákban csak személyenként az utolsó Kongresszus értéke szerepel (a kongresszusonkénti sorok a nyers `HSall_members.csv` fájlban
-  vannak). A történelmi kezdőévek ezért a pályafutás-pontszámot kapják.
+- **DW-NOMINATE:** a 120. Kongresszus új tagjainak és a nem törvényhozóknak nincs pontszámuk (1 838 személynek van; 49 személyé a nyers
+  `HSall_members.csv` fájlból, bioguide szerint). Kongresszusonkénti Nokken–Poole-pontszám 1 791 személyhez van a 103. Kongresszustól (`NP` tábla,
+  `fedNokkenPoole`); mindkettő külső becslés (Voteview), a hivatkozás kötelező. 1993 előtti kongresszusi pontszám nincs a csomagban.
 - **A 120. Kongresszus házelnöke és ideiglenes szenátusi elnöke:** nem dokumentált (csak jelöltek, illetve semmi).
 - **Tennessee leendő szenátora** és az MN-3 időközi választásának napja: nincs megnevezve, illetve kitűzve.
 - **A négy üres képviselői hely** (CA-34, CO-4, FL-20, TX-23) időközi választásának napja nincs az előkészített forrásokban.
@@ -385,9 +385,9 @@ A visszaadott tömbök és objektumok közösek: a hívó ne módosítsa őket.
 - **Bíróság:** `fedJustices()` → `{row, seat, chief, by, byParty, oath, end, nominated, confirmed, yeas, nays, oathMark}`;
   `fedSittingJustices()`; `fedCourtOn(nap)`.
 - **Függő változások:** `fedPending(kezdőnap)` → `{day, kind, key, office, action, row, status 'doc'|'ann'|'exp', conf, src}`; öt sor:
-  a 120. Kongresszus megalakulása (2027-01-03, doc), Minnesota három sora (2027-01-03 és 2027-01-04, ann), Tennessee (2027-01-17, exp).
+  a 120. Kongresszus megalakulása (2027-01-03, doc), Minnesota három sora (2027-01-03 és 2027-01-04, ann), Tennessee (2027-01-16, exp).
 - **Valós nevek:** `fedRealNames()` → 3 347 névalak rendezve, a motor `knownRealNames()` halmazához.
-- **Forráseltérések:** `fedReconciliation()` → `{scope, key, field, a, b}` (39 sor); a fejléc: `fedMeta()`, `fedStates()`,
+- **Forráseltérések:** `fedReconciliation()` → `{scope, key, field, a, b}` (40 sor); a fejléc: `fedMeta()`, `fedStates()`,
   `fedParties()`. A státusz és a forrás táblánként a `fedMeta().status`, illetve a `fedMeta().src` mezőben, személyenként a
   `fedPersonSources(row)` függvényben érhető el.
 - **Állandó kulcs a mentésekhez:** `fedPersonKey(row)` és `fedRowByKey(key)` (−1 = nincs). A recept nem függ a sorok sorrendjétől:

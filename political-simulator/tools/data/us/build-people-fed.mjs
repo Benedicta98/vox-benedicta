@@ -1,17 +1,16 @@
 // people-fed.json építője: a szövetségi szint valós személyei és dokumentált tisztségeik.
 //   futtatás az alkalmazás könyvtárából:  node tools/data/us/build-people-fed.mjs
 // Bemenet: a `congress` és az `executive-courts-ec` család előkészített táblái (STAGE), a 2026 végi kutatási jegyzet
-// (US_RESEARCH, alapértelmezés: STAGE/../research) és egyetlen nyers fájl (RAW: a bírák Wikipédia-listája a születési évekhez).
+// (US_RESEARCH, alapértelmezés: tools/data/us/research) és egyetlen nyers fájl (RAW: a bírák Wikipédia-listája a születési évekhez).
 // Kimenet: data/usa/people-fed.json (legfeljebb 340 000 bájt). A futás végén rövid jelentés: sorok, ellenőrzések, forráseltérések.
 // Valós személyről csak név, születési év, nem, azonosító, párt, tisztség dátumokkal, bizottsági és vezetői poszt, dokumentált
 // csoporttagság és pontszám kerül a csomagba; életrajzi szöveg, egészség, vizsgálat vagy a távozás oka soha.
 import fs from 'node:fs';
 import path from 'node:path';
-import { encInts, encStrs, csv, spine, write, must, STAGE, RAW } from './codec.mjs';
+import { encInts, encStrs, csv, spine, write, must, STAGE, RAW, RESEARCH as RES } from './codec.mjs';
 
 const CG = path.join(STAGE, 'congress');
 const EC = path.join(STAGE, 'executive-courts-ec');
-const RES = process.env.US_RESEARCH ?? path.resolve(STAGE, '../research');
 const MAX = 340000;
 const json = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const report = [];
@@ -507,12 +506,10 @@ const mem120Set = new Set(mem120), cur120has = (p) => mem120Set.has(p);
 const mem120ByKey = new Map(); for (const p of mem120) for (const f of nameForms(p)) for (const k of new Set([nkey(f), nkey2(f)])) { if (!mem120ByKey.has(k)) mem120ByKey.set(k, new Set()); mem120ByKey.get(k).add(p); }
 const find120 = (name) => { const a = mem120ByKey.get(nkey(name)) ?? mem120ByKey.get(nkey2(name)); return a && a.size === 1 ? [...a][0] : -1; };
 // a kutatási jegyzet 2.2 táblája: a személy sorának megbízhatósági betűje (A: a frakcióválasztást független hírforrás is közli; B: csak a Wikipédia táblája nevezi meg)
-const resMd = fs.readFileSync(path.join(RES, 'facts-federal-2026.md'), 'utf8');
-const resLead = [];
-{ const lines = resMd.split('\n'), h = lines.findIndex((l) => l.startsWith('| Post (120th Congress) | Person | How chosen | Conf. |')); must(h > 0, 'a 120. Kongresszus vezetőinek táblája hiányzik a kutatási jegyzetből');
-  for (let i = h + 2; i < lines.length && lines[i].startsWith('|'); i++) { const c = lines[i].split('|').map((x) => x.trim()); must(/^[ABC]/.test(c[4]), 'hibás megbízhatósági betű: ' + c[1]); resLead.push([fold(c[1] + ' ' + c[2]), c[4].slice(0, 1)]); } }
-must(resLead.length === 23, 'a kutatási jegyzet vezetői táblája nem 23 sor: ' + resLead.length);
-const resLetter = (p) => { const k = fold(people[p].n), ls = new Set(resLead.filter((r) => r[0].includes(k)).map((r) => r[1])); must(ls.size <= 1, 'ellentmondó megbízhatósági betűk: ' + people[p].n); return [...ls][0] ?? ''; };
+const NOTE = json(path.join(RES, 'facts-2026-notes.json'));
+const resLead = NOTE.leadership120.posts.flatMap((r) => { must(/^[ABC]$/.test(r.conf), 'hibás megbízhatósági betű: ' + r.post); return r.holders.map((h) => [fold(h), r.conf]); });
+must(NOTE.leadership120.posts.length === 19 && resLead.length === 28, 'a kutatási jegyzet vezetői táblája nem 19 sor: ' + resLead.length);
+const resLetter = (p) => { const k = fold(people[p].n), ls = new Set(resLead.filter((r) => r[0] === k).map((r) => r[1])); must(ls.size <= 1, 'ellentmondó megbízhatósági betűk: ' + people[p].n); return [...ls][0] ?? ''; };
 let tbd120 = 0;
 for (const x of s120w.announced_leadership) {
   if (x.holder === 'TBD') { must(/^(President pro tempore|Speaker)$/.test(x.post), 'váratlan betöltetlen poszt: ' + x.post); tbd120++; continue; }
@@ -526,12 +523,12 @@ for (const x of s120w.announced_leadership) {
 }
 must(tbd120 === 2, 'a házelnök és az ideiglenes szenátusi elnök sora nem „TBD”');
 // a házelnök-jelöltek: a kutatási jegyzet 2.2 táblája (a demokrata frakció jelölése 2026. november 18-án; a republikánus jelölt a kisebbségi vezető)
-const spkLine = resMd.split('\n').find((l) => l.startsWith('| Speaker of the House | **to be elected 3 Jan 2027**')); must(spkLine, 'a házelnök-választás sora hiányzik a kutatási jegyzetből');
-for (const [re, who] of [[/Democratic nominee ([A-Z][a-z]+ [A-Z][a-z]+)/, 'D'], [/Republican nominee ([A-Z][a-z]+ [A-Z][a-z]+)/, 'R']]) {
-  const m = re.exec(spkLine); must(m, 'a házelnök-jelölt nem olvasható ki: ' + who); const p = find120(m[1]); must(p >= 0 && PAR[H120.q[H120.p.indexOf(p)]][0] === who, 'a házelnök-jelölt nem azonosítható: ' + m[1]);
+must(NOTE.leadership120.speaker.electionDay === '2027-01-03', 'a házelnök-választás napja megváltozott a kutatási jegyzetben');
+for (const who of ['D', 'R']) {
+  const nm = NOTE.leadership120.speaker.nominees[who], p = find120(nm); must(p >= 0 && PAR[H120.q[H120.p.indexOf(p)]][0] === who, 'a házelnök-jelölt nem azonosítható: ' + nm);
   L.push([120, ltIdx.get('H|Speaker of the House'), p, 2, 'research']);
 }
-must(/\| President pro tempore \| \*\*not yet elected\.\*\*/.test(resMd), 'az ideiglenes szenátusi elnökről szóló sor megváltozott');
+must(NOTE.leadership120.presidentProTempore === 'not yet elected', 'az ideiglenes szenátusi elnökről szóló sor megváltozott');
 for (const k of ['hmaj', 'hwh', 'hmin', 'hmwh', 'smaj', 'swh', 'smin', 'smwh']) must(L.filter((r) => r[0] === 120 && LT[r[1]][0] === k && r[3] === 1).length === 1, 'a 120. Kongresszus frakcióvezetői posztja hiányzik: ' + k);
 must(L.filter((r) => r[0] === 120 && LT[r[1]][0] === 'spk').every((r) => r[3] === 2) && !L.some((r) => r[0] === 120 && LT[r[1]][0] === 'ppt'), 'a házelnök vagy az ideiglenes elnök megválasztottként szerepel');
 // a korábbi vezetők (congress-legislators leadership_roles; hiányos: a Szenátus 2007-től, a Képviselőház 2011-től)
@@ -571,13 +568,10 @@ const CAUC = [
 ];
 const cauRows = csv(path.join(RES, 'facts-federal-2026-data/caucus_members_wikipedia.csv')); must(cauRows.length === 522, 'a csoportlista nem 522 sor');
 // a kutatási jegyzet 6. táblájából: a 119. Kongresszusbeli létszám a Wikipédia szerint és a 120.-ra bejelentett létszám (0 = nincs adat)
-const cauLine = (name) => { const l = resMd.split('\n').find((x) => x.startsWith('| ' + name)); must(l, 'a csoport sora hiányzik a kutatási jegyzetből: ' + name); return l.split('|').map((x) => x.trim()); };
-const lead = (s) => { const m = /^\**(\d+)/.exec(s); return m ? +m[1] : 0; };
 // CA sor: [kód, angol név, magyar név, pártoldal, létszám a 119. Kongresszusban (Wikipédia), a 120.-ra bejelentett létszám (0 = nincs adat), a taglistát a csoport maga közzéteszi-e, a Wikipédia-szócikk változatszáma]
 const CA = CAUC.map(([code, en, hu, side]) => {
-  const c = cauLine(en), n119 = lead(c[3]), rev = /Wikipedia https:\/\/en\.wikipedia\.org\/w\/index\.php\?title=[^&\s]+&oldid=(\d+)/.exec(c[8]);
-  must(n119 > 0 && rev && /^(Yes|\*\*No)/.test(c[7]), 'a csoport sora nem olvasható: ' + code);
-  return [code, en, hu, side, n119, lead(c[4]), c[7].startsWith('Yes') ? 1 : 0, +rev[1]];
+  const c = NOTE.caucuses.find((x) => x.code === code); must(c && c.name === en && c.n119 > 0 && c.wikipediaRevision > 0, 'a csoport sora hiányzik a kutatási jegyzetből: ' + code);
+  return [code, en, hu, side, c.n119, c.n120, c.listPublic ? 1 : 0, c.wikipediaRevision];
 });
 // azonosítás név szerint azok között, akiknek a 119. Kongresszus idején volt ciklusuk, vagy a 120. megválasztott tagjai;
 // a kutatási tábla helymegjelölése (seat_120th) csak a többértelmű nevek feloldására és ellenőrzésre szolgál
@@ -614,9 +608,9 @@ must(cauMiss.length === 0, 'nem azonosítható csoporttag: ' + cauMiss.join('; '
 // és a Clerk megválasztott-listájával egyeztetett szám összevetése
 const served119 = new Set(termRows.filter((t) => t.e > C119_START).map((t) => t.p));
 const cauElect = CAUC.map((c, ci) => CM.filter((x) => x[0] === ci && cur120has(x[1]) && !served119.has(x[1])).length);
-CAUC.forEach(([code, en], ci) => {
-  const m = /includes (\d+) representatives-elect/.exec(cauLine(en).join(' | ')); if (!m) return;
-  if (+m[1] !== cauElect[ci]) rec('CM', code, 'megválasztott új tagok száma a listán', 'kutatási jegyzet: ' + m[1], 'név szerint, a Clerk megválasztott-listájával egyeztetve: ' + cauElect[ci]);
+CAUC.forEach(([code], ci) => {
+  const n = NOTE.caucuses.find((x) => x.code === code).representativesElectListed; if (n === undefined) return;
+  if (n !== cauElect[ci]) rec('CM', code, 'megválasztott új tagok száma a listán', 'kutatási jegyzet: ' + n, 'név szerint, a Clerk megválasztott-listájával egyeztetve: ' + cauElect[ci]);
 });
 
 // ---------------------------------------------------------------- elnökök és alelnökök 1789–2029
@@ -674,15 +668,11 @@ const srcOut = (p) => { if (p.src !== 4) return p.src; const c = CAB_SRC[p.cs]; 
 // a hivatalban lévő kormány: a Fehér Ház oldala (21 tag) + a szenátusi megerősítések; a hivatalba lépés napja és a kabinetfőnök a kutatási jegyzet 3. táblájából (Wikipédia, harmadlagos)
 const cabNow = json(path.join(EC, 'cabinet_2026-12.json')); must(cabNow.members.length === 21, 'a Fehér Ház oldalán nem 21 kormánytag szerepel');
 const resCab = new Map();
-{ const lines = resMd.split('\n'), h = lines.findIndex((l) => l.startsWith('| Office | Holder (Dec 2026) | Took office |')); must(h > 0, 'a kormány táblája hiányzik a kutatási jegyzetből');
-  for (let i = h + 2; i < lines.length && lines[i].startsWith('|'); i++) {
-    const c = lines[i].split('|').map((x) => x.trim()), office = c[1].replace(/\*[^*]*\*\s*/, '').trim(), holder = c[2].replace(/\*\*/g, '').replace(/\s*\([RD]\)$/, '').trim();
-    if (office === 'President' || office === 'Vice President') continue;
-    const dts = [...c[3].matchAll(/(acting from |confirmed |sworn in )?(\d{1,2} [A-Z][a-z]{2} \d{4})/g)].map((m) => [m[1]?.trim() ?? '', dmy(m[2])]);
-    must(dts.length > 0, 'a hivatalba lépés napja nem olvasható: ' + office);
-    const alt = /\(the other Wikipedia page says ([^)]+)\)/.exec(c[3]); if (alt) rec('CAB', CP[postOf(office)][0], 'a hivatalba lépés napja', 'Wikipédia (Second cabinet of Donald Trump): ' + dts[0][1], 'Wikipédia (Cabinet of the United States): ' + alt[1]);
-    resCab.set(postOf(office), { holder, took: (dts.find((d) => d[0] === 'sworn in') ?? dts.find((d) => d[0] === '') ?? [])[1] ?? '', acting: (dts.find((d) => d[0] === 'acting from') ?? [])[1] ?? '', conf: (dts.find((d) => d[0] === 'confirmed') ?? [])[1] ?? '', letter: c[5].slice(0, 1) });
-  } }
+for (const { office, holder, took, tookAlt, acting = '', confirmed = '', conf } of NOTE.cabinet2026) {
+  must(took, 'a hivatalba lépés napja hiányzik: ' + office);
+  if (tookAlt) rec('CAB', CP[postOf(office)][0], 'a hivatalba lépés napja', 'Wikipédia (Second cabinet of Donald Trump): ' + took, 'Wikipédia (Cabinet of the United States): ' + tookAlt);
+  resCab.set(postOf(office), { holder, took, acting, conf: confirmed, letter: conf });
+}
 must(resCab.size === 22, 'a kutatási jegyzet kormánytáblája nem 22 poszt: ' + resCab.size);
 // CC sor: [poszt, személy, állapot, a szenátusi megerősítés napja (0 = nincs dokumentálva), igen, nem, a hivatalba lépés napja (Wikipédia; 0 = nincs), megbízottként ettől a naptól (Wikipédia; 0 = nem volt),
 //          a Fehér Ház oldalán használt megnevezés, ha eltér a törvény szerintitől, a betöltő forrása, a megerősítés napjának forrása]
@@ -766,9 +756,11 @@ for (let s = 0; s <= 10; s++) { const c = SCT.filter((x) => x.seat === s); for (
 
 // ---------------------------------------------------------------- függőben lévő dokumentált változások (alapértelmezett kezdet: 2027-01-01)
 const rowByName = (name) => { const a = allByKey.get(nkey(name)); must(a && a.size === 1, 'a személy nem azonosítható: ' + name); return [...a][0]; };
-const mnLine = resMd.split('\n').find((l) => l.startsWith('- Minnesota: Sen. Amy Klobuchar')), tnLine = resMd.split('\n').find((l) => l.startsWith('- Tennessee: Sen. Marsha Blackburn'));
-must(mnLine && /resigns on 3 January 2027/.test(mnLine) && /named Rep\. Kelly Morrison \(DFL, MN-3\) on 21 December 2026/.test(mnLine) && /sworn in on 4 January 2027/.test(mnLine) && /special Senate election on 2 November 2027/.test(mnLine), 'a minnesotai változás sora megváltozott a kutatási jegyzetben');
-must(tnLine && /expected to resign when she is sworn in as governor on 17 January 2027/.test(tnLine) && /Successor not named/.test(tnLine), 'a tennessee-i változás sora megváltozott a kutatási jegyzetben');
+/** Tennessee: a megüresedés napja a kormányzói beiktatás napja (a kutatási kormányzótábla és a Wikidata egyezően 2027-01-16; a people-state.json is ezt a napot hordozza). */
+const TN_DAY = csv(path.join(RES, 'facts-states-2026.governors.csv')).find((r) => r.abbr === 'TN'); must(TN_DAY && TN_DAY.winner_2026 === 'Marsha Blackburn' && TN_DAY.next_term_starts === '2027-01-16', 'a tennessee-i kormányzó beiktatásának napja megváltozott');
+const mnT = NOTE.transitions['S:MN-1'], tnT = NOTE.transitions['S:TN-1'];
+must(mnT.holder === 'Amy Klobuchar' && mnT.vacated === '2027-01-03' && mnT.appointee === 'Kelly Morrison' && mnT.appointeeSeat === 'MN-3' && mnT.swornIn === '2027-01-04' && mnT.specialElection === '2027-11-02', 'a minnesotai változás sora megváltozott a kutatási jegyzetben');
+must(tnT.holder === 'Marsha Blackburn' && tnT.vacatedExpected === '2027-01-17' && !tnT.appointee, 'a tennessee-i változás sora megváltozott a kutatási jegyzetben');
 const klob = rowByName('Amy Klobuchar'), morr = byBio.get('M001234'), blac = rowByName('Marsha Blackburn');
 const mnSeat = senSeatIdx.get(stIdx.get('MN') + '-1'), tnSeat = senSeatIdx.get(stIdx.get('TN') + '-1'), mn3 = cd120Idx.get(fipsOf.get('MN') + '03');
 must(S120.p[mnSeat] === klob && S120.p[tnSeat] === blac && H120.p[mn3] === morr, 'a függő változások személyei nem a várt helyeken ülnek');
@@ -779,13 +771,13 @@ const PEND = [
   [day('2027-01-03'), 'seat', 's-mn1-out', 'S:MN-1', 'vacate', klob, 'ann', 'B', 'wp120'],
   [day('2027-01-04'), 'seat', 's-mn1-in', 'S:MN-1', 'appoint', morr, 'ann', 'B', 'wp120'],
   [day('2027-01-04'), 'seat', 'h-mn3-out', 'H:MN-3', 'vacate', morr, 'ann', 'B', 'wp120'],
-  [day('2027-01-17'), 'seat', 's-tn1-out', 'S:TN-1', 'vacate', blac, 'exp', 'C', 'wp120'],
+  [day(TN_DAY.next_term_starts), 'seat', 's-tn1-out', 'S:TN-1', 'vacate', blac, 'exp', 'C', 'wp120'],
 ];
+rec('PEND', 'S:TN-1', 'az üresedés napja', 'kormányzói beiktatás (kutatási kormányzótábla, Wikidata): ' + TN_DAY.next_term_starts, 'kutatási jegyzet a szenátusi helyekről: ' + tnT.vacatedExpected);
 // a kinevezett szenátor helyére kiírt időközi választás: [szenátusi hely sorszáma, nap]
 const SPEC = [[mnSeat, day('2027-11-02')]];
 { const rr = csv(path.join(RES, 'facts-federal-2026-data/house_120th_roster.csv')).find((r) => r.state === 'Minnesota' && r.district === '3'); must(rr && nkey(rr.member) === 'kelly morrison', 'MN-3 sora hiányzik');
-  const jr = json(path.join(RES, 'facts-federal-2026-data/congress_120th_rosters.json')).representatives.find((r) => r.note);
-  if (jr && /until January 3, 2027/.test(jr.note)) rec('PEND', 'H:MN-3', 'az üresedés napja', 'Wikipédia-névsor megjegyzése: 2027-01-03-ig tag', 'kutatási jegyzet: 2027-01-04-én lép át a Szenátusba'); }
+  if (NOTE.transitions['H:MN-3'].rosterNoteUntil === '2027-01-03') rec('PEND', 'H:MN-3', 'az üresedés napja', 'Wikipédia-névsor megjegyzése: 2027-01-03-ig tag', 'kutatási jegyzet: 2027-01-04-én lép át a Szenátusba'); }
 
 // ---------------------------------------------------------------- Puerto Rico négyéves képviselői ciklusa
 // Puerto Rico képviselője (Resident Commissioner) négyéves ciklust tölt. A congress-legislators kongresszusonként rögzíti (2025-01-03 → 2027-01-03),
@@ -793,7 +785,7 @@ const SPEC = [[mnSeat, day('2027-11-02')]];
 // LONG sora: [hely (435 + a küldötti hely sorszáma), a ciklus első napja, a négyéves ciklus vége (a kezdetből számolva)]
 const LONG = [];
 { const i = delIdx.get(fipsOf.get('PR')), t = termRows[D119.t[i]], s = clerk120.get('D' + i);
-  must(/Puerto Rico's Resident Commissioner [^.]* has a four-year term and was not up\./.test(resMd), 'a Puerto Ricó-i képviselő négyéves ciklusáról szóló mondat megváltozott a kutatási jegyzetben');
+  must(NOTE.puertoRicoCommissioner.termYears === 4 && NOTE.puertoRicoCommissioner.electedIn2026 === false, 'a Puerto Ricó-i képviselő négyéves ciklusáról szóló mondat megváltozott a kutatási jegyzetben');
   must(D119.p[i] >= 0 && D119.p[i] === D120.p[i] && t && t.raw.start === '2025-01-03' && t.raw.end === '2027-01-03' && s && s.elected === '2026-11-03', 'a Puerto Ricó-i hely adatai megváltoztak');
   LONG.push([435 + i, t.s, day('2029-01-03')]);
   rec('H120', 'D:PR', 'a ciklus', `Clerk (megválasztott-lista): megválasztva ${s.elected}; congress-legislators: a ciklus vége ${t.raw.end}`, 'kutatási jegyzet: négyéves ciklus, a hely 2026-ban nem volt választáson (a ciklus vége 2029-01-03)'); }
@@ -801,6 +793,18 @@ const LONG = [];
 // ---------------------------------------------------------------- a formális névalak megtartása és a hiányok
 const reduce = (name) => { const t = nkey(name).split(' '); return t.length < 2 ? t[0] : t[0] + ' ' + t[t.length - 1]; };
 for (const p of people) { p.a = p.f && p.f !== p.n && (p.src >= 3 || reduce(p.f) !== reduce(p.n)) ? p.f : ''; }
+// DW-NOMINATE pótlása és a kongresszusonkénti Nokken–Poole-pontszám (első dimenzió) a Voteview nyers tagtáblájából, bioguide-azonosító alapján.
+// Csak a képviselőházi és szenátusi sorok számítanak (az elnökök saját Voteview-sorai a támogatott szavazásokból készülnek, azok nem kellenek).
+const NP = { n: new Array(people.length).fill(0), c: [], v: [] }; let vvFill = 0;
+{ const lines = fs.readFileSync(path.join(RAW, 'congress/voteview/HSall_members.csv'), 'utf8').split('\n'), h = lines[0].split(','), at = (k) => h.indexOf(k), nameAt = at('bioname'), byB = new Map();
+  for (const l of lines.slice(1)) { if (!l) continue; const m = /^([^"]*)"([^"]*)"(.*)$/.exec(l), f = m ? [...m[1].split(',').slice(0, nameAt), m[2], ...m[3].split(',').slice(1)] : l.split(','); must(f.length === h.length, 'hibás Voteview-sor: ' + l.slice(0, 80));
+    if (f[at('chamber')] === 'President' || !f[at('bioguide_id')]) continue; const b = f[at('bioguide_id')]; if (!byB.has(b)) byB.set(b, []);
+    byB.get(b).push({ c: +f[0], d1: f[at('nominate_dim1')], d2: f[at('nominate_dim2')], np: f[at('nokken_poole_dim1')], n: +f[at('nominate_number_of_votes')] || 0 }); }
+  people.forEach((p, i) => { const rs = p.g ? byB.get(p.g) : null; if (!rs) return;
+    if (p.d1 === NA) { const s = rs.filter((r) => r.d1 !== '' && r.d2 !== '').sort((a, b) => b.c - a.c || b.n - a.n)[0]; if (s) { p.d1 = Math.round(+s.d1 * 1000); p.d2 = Math.round(+s.d2 * 1000); vvFill++; } }
+    const best = new Map(); for (const r of rs) if (r.c >= 103 && r.np !== '' && (!best.has(r.c) || r.n > best.get(r.c).n)) best.set(r.c, r);
+    for (const c of [...best.keys()].sort((a, b) => a - b)) { NP.n[i]++; NP.c.push(c); NP.v.push(Math.round(+best.get(c).np * 1000)); } }); }
+must(NP.v.every((v) => Math.abs(v) <= 1000) && NP.v.length > 8000, 'Nokken–Poole-pontszámok: ' + NP.v.length);
 const cur119 = new Set(mem119), cur120 = new Set(mem120);
 const missB = [...new Set([...cur119, ...cur120])].filter((r) => !people[r].b).sort((a, b) => a - b);
 const missX = [...new Set([...cur119, ...cur120])].filter((r) => people[r].x === 2).sort((a, b) => a - b);
@@ -839,7 +843,7 @@ const meta = {
   cite: { vv: VV_CITE },
   // oszlopok állapota: doc = forrásból átvett érték; est = becslés vagy szabállyal származtatott érték; mixed = soronként eltér (a sor állapotoszlopa vagy a megjegyzés mondja meg)
   status: {
-    par: 'doc', 'P.n': 'doc', 'P.a': 'doc', 'P.b': 'doc', 'P.x': 'doc', 'P.g': 'doc', 'P.w': 'doc', 'P.d1': 'est', 'P.d2': 'est', 'P.src': 'doc',
+    par: 'doc', 'P.n': 'doc', 'P.a': 'doc', 'P.b': 'doc', 'P.x': 'doc', 'P.g': 'doc', 'P.w': 'doc', 'P.d1': 'est', 'P.d2': 'est', 'NP.n': 'est', 'NP.c': 'est', 'NP.v': 'est', 'P.src': 'doc',
     'T.p': 'doc', 'T.k': 'doc', 'T.s': 'doc', 'T.u': 'doc', TH: 'doc', TC: 'doc', TA: 'doc', TP: 'est',
     geo: 'doc', 'C119.H': 'doc', 'C119.D': 'doc', 'C119.S': 'doc', 'C119.vac': 'doc', 'C119.long': 'est', 'C120.H': 'doc', 'C120.D': 'doc', 'C120.S': 'doc', 'C120.sp': 'doc',
     'CL.exp': 'doc', 'CL.next': 'est', K: 'doc', 'K.ratio': 'mixed', 'K.rank': 'mixed', KM: 'doc', LT: 'doc', L: 'doc', LHT: 'doc', LH: 'doc', 'LH.end': 'mixed',
@@ -847,7 +851,7 @@ const meta = {
   },
   // táblánkénti forrásazonosítók (a sources lista id mezői); ahol soronként változik, ott a sor megfelelő oszlopa mondja meg
   src: {
-    P: 'P.src -> psrc', 'P.d1': ['vv'], 'P.d2': ['vv'], T: ['leg'], TH: ['leg'], TC: ['leg'], TA: ['leg'], TP: ['leg'],
+    P: 'P.src -> psrc', 'P.d1': ['vv'], 'P.d2': ['vv'], NP: ['vv'], T: ['leg'], TH: ['leg'], TC: ['leg'], TA: ['leg'], TP: ['leg'],
     'C119.H': ['clerk', 'clerksvc', 'leg'], 'C119.D': ['clerk', 'clerksvc', 'leg'], 'C119.S': ['senate', 'leg'], 'C119.vac': ['clerk'], 'C119.long': ['leg', 'research'], 'C120.H': ['clerk120'], 'C120.D': ['clerk120'], 'C120.S': ['wp120'], 'C120.sp': ['research'],
     CL: ['senate'], K: ['clerk', 'senate'], KM: ['clerk', 'senate'], L: 'L[4]', LH: ['leg'], CA: ['research', 'wpc'], CM: ['wpc'], EX: ['leg', 'nara'], CP: ['wh', 'sencab'],
     CC: 'CC[9], CC[10]; CC[6], CC[7]: wpcab', ADM: ['sencab', 'leg'], CH: ['sencab'], SC: ['scotus', 'sennom', 'leg'], PEND: 'PEND[8]',
@@ -855,11 +859,11 @@ const meta = {
   notes: [
     'A kezdőnapon (2027-01-01) a 119. Kongresszus ül a 2026-12-31-i állapot szerint (C119); a 120. Kongresszus 2027-01-03-án alakul meg a megválasztott névsorral (C120).',
     'A házelnök és az ideiglenes szenátusi elnök megválasztása 2027-01-03-án lesz: a kimenetel nem dokumentált. Az L táblában a házelnöki poszton csak bejelentett jelöltek állnak (állapot: 2), az ideiglenes elnöknek nincs dokumentált jelöltje.',
-    'A DW-NOMINATE pontszám (P.d1, P.d2) a Voteview statisztikai becslése a név szerinti szavazásokból, nem hivatalos ideológiai besorolás; megjelenítésekor a meta.cite.vv hivatkozás kötelező. A 120. Kongresszus új tagjainak nincs pontszámuk.',
+    'A DW-NOMINATE pontszám (P.d1, P.d2) a Voteview statisztikai becslése a név szerinti szavazásokból, nem hivatalos ideológiai besorolás; megjelenítésekor a meta.cite.vv hivatkozás kötelező. A 120. Kongresszus új tagjainak nincs pontszámuk. Az NP tábla a kongresszusonkénti Nokken–Poole-pontszám első dimenziója 1993 óta (ugyancsak a Voteview becslése): személyenként n darab [kongresszus, pontszám × 1000].',
     'A 120. Szenátus névsora, a bejelentett vezetők, a csoporttagságok, az új tagok születési éve és neme, valamint a kormánytagok hivatalba lépésének napja harmadlagos forrásból (Wikipédia, Wikidata) származik; a forrás soronként jelölt.',
     'A kormány története (CH) a Szenátus kabinetjelölési tábláiból áll: csak a 15 minisztérium vezetői, a megerősítés napjával. Távozási nap, megbízott vezetők és kabinetrangú posztok nincsenek a forrásban; 1977 előtti adat nincs.',
     'A bírói helyek számozása (SC.seat: 0 főbíró, 1–10 társbírói helyek) a Szenátus „To Replace” oszlopának láncolásából származik, nem hivatalos számozás.',
-    'Tennessee 1. osztályú szenátusi helyének megüresedése (2027-01-17) várható, de az utód nincs megnevezve: a változás állapota „exp”, a betöltést a motor szimulálja.',
+    'Tennessee 1. osztályú szenátusi helyének megüresedése (2027-01-16, a kormányzói beiktatás napja; a szenátusi helyekről szóló jegyzet 2027-01-17-et ír) várható, de az utód nincs megnevezve: a változás állapota „exp”, a betöltést a motor szimulálja.',
     'K.ratio: a képviselőházi helyarány a Clerk hivatalos aránya (doc), a szenátusi a felsorolt tagokból számolt (est). K.rank: a szenátusi rangidős kisebbségi tag a forrás megjelölése (doc), a képviselőházi a kisebbségi lista első helye (est).',
     'LH.end: a sor ötödik eleme 1, ha a véget szabály adta (est), különben a forrás értéke (doc); 0 = a forrás letöltésekor betöltött poszt.',
     'TP: az 1993 előtt kezdődött, megszakítás nélküli szolgálat első napja a congress-legislators teljes ciklustörténetéből számolt érték (est): ugyanabban a kamarában és tagállamban egymást legfeljebb 31 nap hézaggal követő ciklusok láncának eleje. A szenátusi helyek „mióta” értékét és a ciklusokból számolt történelmi névsorok szolgálati kezdetét az olvasó ugyanezzel a szabállyal számolja; a képviselői helyeké a Clerk dokumentált értéke (C119.H.b, C119.D.b).',
@@ -883,7 +887,7 @@ const out = {
   // földrajzi kulcsok a közös sorrendben: a tagállamok postai kódja; a 435 körzet tagállama és száma (0 = egyetlen, tagállami körzet); a hat küldötti hely tagállama
   geo: { st: USPS, h: { st: encInts(SP.cd119.map((g) => stIdx.get(fipsUsps.get(g.slice(0, 2)))), { delta: true }), n: encInts(SP.cd119.map((g) => +g.slice(2))) }, d: DEL_ST },
   par: PAR,
-  P, T, TH, TC, TA, TP,
+  P, NP: { n: encInts(NP.n), c: encInts(NP.c, { delta: true }), v: encInts(NP.v) }, T, TH, TC, TA, TP,
   C119: { day: day(D31), H: seatCols(H119, ['p', 'q', 'c', 't', 'b', 'n']), D: seatCols(D119, ['p', 'q', 'c', 't', 'b', 'n']), S: seatCols(S119, ['st', 'cl', 'p', 'q', 'c', 't']), vac: VAC119, long: LONG },
   C120: { day: day('2027-01-03'), H: seatCols(H120, ['p', 'q']), D: seatCols(D120, ['p', 'q']), S: seatCols(S120, ['p', 'q', 'c']), sp: SPEC },
   // osztályonként: [osztály, a 119. Kongresszusban futó ciklus lejáratának éve (senate.gov), a következő rendes választás éve 2027-01-01-jén (az osztályból számolva)]

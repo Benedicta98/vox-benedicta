@@ -476,7 +476,7 @@ const meta = {
     { id: 'wp-terr', pub: 'Wikipedia (English)', title: `Territories of the United States, revision ${terr.revid} (capitals of the four island areas)`, url: `https://en.wikipedia.org/w/index.php?oldid=${terr.revid}`, got: terr.fetched, lic: 'CC BY-SA 4.0 (four place names only, no text copied)', kind: 'tertiary' },
   ],
   status: {
-    'st.fips': 'doc', 'st.usps': 'doc', 'st.name': 'doc', 'st.kind': 'doc', 'st.adm': 'doc', 'st.cap': 'mixed', 'st.div': 'doc', 'st.area': 'doc', 'st.lon': 'doc', 'st.lat': 'doc',
+    'st.fips': 'doc', 'st.usps': 'doc', 'st.name': 'doc', 'st.hu': 'edit', 'st.kind': 'doc', 'st.adm': 'doc', 'st.cap': 'mixed', 'st.div': 'doc', 'st.area': 'doc', 'st.lon': 'doc', 'st.lat': 'doc',
     'st.pop20': 'doc', 'st.base20': 'doc', 'st.est': 'doc', 'st.births': 'doc', 'st.deaths': 'doc', 'st.intl': 'doc', 'st.dom': 'doc', 'st.urb': 'doc', 'st.p': 'doc',
     'cty.id': 'doc', 'cty.name': 'doc', 'cty.k': 'doc', 'cty.cbsa': 'doc', 'cty.area': 'doc', 'cty.lon': 'doc', 'cty.lat': 'doc', 'cty.pop20': 'doc', 'cty.pop25': 'doc', 'cty.gr': 'doc', 'cty.nat': 'doc', 'cty.mig': 'doc', 'cty.urb': 'doc', 'cty.p': 'doc',
     'cd.pop20': 'doc', 'cd.area': 'doc', 'cd.lon': 'doc', 'cd.lat': 'doc', 'cd.p': 'mixed', 'cd.pe': 'doc',

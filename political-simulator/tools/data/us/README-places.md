@@ -2,7 +2,7 @@
 
 | csomag | építő | olvasó | teszt | méret (keret) |
 |---|---|---|---|---|
-| `places.json` | `tools/data/us/build-places.mjs` | `src/usa/pack-places.ts` | `tests/usa-data-places.test.ts` (7 teszt) | **344 807 bájt** (360 000) |
+| `places.json` | `tools/data/us/build-places.mjs` | `src/usa/pack-places.ts` | `tests/usa-data-places.test.ts` (7 teszt) | **345 093 bájt** (360 000) |
 | `economy.json` | `tools/data/us/build-economy.mjs` | `src/usa/pack-economy.ts` | `tests/usa-data-economy.test.ts` (8 teszt) | **115 913 bájt** (130 000) |
 | `names.json` | `tools/data/us/build-names.mjs` | `src/usa/pack-names.ts` | `tests/usa-data-names.test.ts` (4 teszt) | **50 376 bájt** (60 000) |
 
@@ -53,7 +53,8 @@ forrásból (lásd 2.2) csak egyedi tényadat (adókulcs) került át, szöveg n
 | `code` | 5 jegyű FIPS-kód számként; a 7 jegyű kód = `stFips[st]` + öt jegyre kiegészített `code` | doc |
 | `p25` | népesség 2025. július 1-jén, fő (Vintage 2025) | doc |
 | `p20` | a 2020. április 1-jei becslési alap, fő | doc |
-| `gx`, `gy` | a belső pont a térkép rácsán: x km = −2520 + 0,05·gx, y km = −1570 + 0,05·gy | doc |
+| `gx`, `gy` | a belső pont a térkép rácsán: x km = −2520 + 0,05·gx, y km = −1570 + 0,05·gy | vegyes: 17 sorban (`snap`) számított |
+| `snap` | a 17 sor indexe, ahol a Gazetteer belső pontja vízre esik (San Francisco, Boston, Corpus Christi, Santa Monica, Portland ME …): a pont a fő megye legközelebbi partjára, 0,4 km-rel beljebb került; San Franciscónál a megye legnépesebb lapjának címkepontja (a Gazetteer pontja a Farallon-szigeteknél, a nyílt óceánon van) | est |
 | `own` | csak a 1 253 town/township sorra (azok sorrendjében): a 2025-ös népességből a bejegyzett településeken kívül élők, fő | doc |
 | `prof.wh`, `bl`, `hi`, `as` | nem spanyol ajkú fehér, fekete, ázsiai, illetve spanyol ajkú népesség aránya, 0,1 % | doc |
 | `prof.ba` | diplomások aránya a 25 éves és idősebb népességben, 0,1 % | doc |

@@ -14,7 +14,7 @@
  */
 import raw from '../../data/usa/people-state.json' with { type: 'json' };
 import type { IntCol, StrCol } from './pack.ts';
-import { col, txt } from './pack.ts';
+import { col, nameForms, txt } from './pack.ts';
 
 // ---- a fájl nyers szerkezete ------------------------------------------------------------------------------------------
 
@@ -48,7 +48,7 @@ export interface GovTermTable {
   e: IntCol;
   /** Párt a szolgálat kezdetén, soronként egy karakter (a `par` lista sorszáma 36-os számjegyként; `?` = nincs dokumentált párt); dokumentált. */
   par: string;
-  /** A párt forrása: n NGA-adatlap, d Wikidata keltezett párttagság, w Wikidata keltezés nélkül, e NGA 2026-os választási oldala, b NGA és Wikidata, - nincs. */
+  /** A párt forrása: n NGA-adatlap, d Wikidata keltezett párttagság, w Wikidata keltezés nélkül, e NGA 2026-os választási oldala, b NGA és Wikidata, m az NGA névsora, a Wikipedia és a kutatási tábla egyezően (az NGA személyes oldalával szemben), - nincs. */
   ps: string;
   /** A hivatali idő forrása: w Wikidata, e Wikidata az NGA szerinti véggel, n NGA. */
   src: string;
@@ -291,6 +291,8 @@ export interface CityTable {
   nn: string;
   /** Megbízhatóság: h több forrás egyezik, m egy forrás, l gyenge, n nincs megnevezett vezető; becslés (a felderítő lépés szabálya). */
   c: string;
+  /** A vezető nevének forrásütközése, soronként egy karakter: `-` nincs, `r` megoldott, `u` megoldatlan (lásd CITY_CONFLICT_HU); becslés (az építő szabálya). */
+  cn: string;
   /** A tisztségek angol megnevezései. */
   ttl: string[];
   /** Megnevezett utódok: [város sora, személy sorszáma, hivatalba lépés napja vagy −1, forrás (w Wikidata, i adatlap, r kutatási jegyzet), párt sorszáma vagy −1]. */
@@ -379,7 +381,7 @@ export const TERM_NOTE_HU: Record<string, string> = { l: 'nem indulhat újra', r
 /** A törvényhozási névsor évjárata. */
 export type Vintage = 'p' | 'q' | 'o' | 's' | 'u' | 'x' | '-';
 export const VINTAGE_HU: Record<Vintage, string> = {
-  p: 'a 2026-ban megválasztott tagok', q: 'nagyrészt a 2026-ban megválasztott tagok', o: 'a leköszönő tagok', s: 'nem dönthető el (a pártmegoszlás nem változott)',
+  p: 'a 2026-ban megválasztott tagok', q: 'a pártmegoszlás szerint a 2026-ban megválasztott tagok', o: 'a leköszönő tagok', s: 'nem dönthető el (a pártmegoszlás nem változott)',
   u: 'nem dönthető el', x: 'nem dönthető el (koalíciós vagy pártonkívüli számok)', '-': 'nincs dokumentált névsor',
 };
 /**
@@ -420,6 +422,9 @@ export const FORM_HU: Record<string, string> = {
 };
 /** Megbízhatósági betűk. */
 export type Confidence = 'h' | 'm' | 'l' | 'n';
+/** Egy városvezető nevének forrásütközése. */
+export type CityConflict = '-' | 'r' | 'u';
+export const CITY_CONFLICT_HU: Record<CityConflict, string> = { '-': 'a források nem mondanak ellent', r: 'az eltérés megoldott (írásváltozat vagy nyilvánvalóan elavult állítás)', u: 'a források más-más vezetőt neveznek meg' };
 export const CONFIDENCE_HU: Record<Confidence, string> = { h: 'több forrás egyezik', m: 'egy forrás', l: 'gyenge (csak Wikidata vagy ellentmondó források)', n: 'nincs megnevezett vezető' };
 /** A városi adatok forrásjelei. */
 export const CITY_SOURCE_HU: Record<string, string> = {
@@ -475,8 +480,11 @@ export function statePersonQids(): Float64Array { return col(P.ppl.q); }
 export function statePerson(row: number): StatePerson {
   return { name: statePersonNames()[row], born: statePersonBirthYears()[row], sex: (+P.ppl.x[row]) as StateSex, qid: statePersonQids()[row], link: (+P.ppl.k[row]) as PersonLink };
 }
-/** Minden valós személy neve a csomagból (ismétlődés nélkül): a kitalált nevek ezekkel nem eshetnek egybe. */
-export function realNames(): string[] { return once('realNames', () => [...new Set(statePersonNames())]); }
+/**
+ * Minden valós személy neve a csomagból (ismétlődés nélkül): a kitalált nevek ezekkel nem eshetnek egybe. A forrás szerinti alak mellett a szövetségi névsorral (`fedRealNames`) azonos
+ * szabállyal képzett alakok is benne vannak: „keresztnév vezetéknév”, idézőjeles becenév + vezetéknév, és mindezek ékezet nélkül.
+ */
+export function realNames(): string[] { return once('realNames', () => [...new Set(statePersonNames().flatMap(nameForms))]); }
 
 // ---- kormányzók --------------------------------------------------------------------------------------------------------
 
@@ -861,6 +869,8 @@ export interface CityHead {
   nextNote: string;
   /** Megbízhatóság (lásd CONFIDENCE_HU). */
   confidence: Confidence;
+  /** Ellentmondanak-e a források a vezető nevében (lásd CITY_CONFLICT_HU). A megbízhatósági betűtől független: `h` és `m` mellett is lehet megoldatlan. */
+  conflict: CityConflict;
   /** A megnevezett utód, ha van. */
   incoming: IncomingCityHead | null;
 }
@@ -876,7 +886,7 @@ export function cityHeads(): CityHead[] {
       const geoid = String(g[i]).padStart(7, '0');
       out.push({ geoid, unitKind: c.kd[i] as 'p' | 'm', st: stateOfFips(geoid.slice(0, 2)), person: p[i], party: partyOf(c.par[i]), partySource: c.ps[i], start: s[i], startPrecision: prec(c.sp[i]),
         startSource: c.ss[i], title: c.t[i] === '-' ? -1 : +c.t[i], form: c.f[i], nonpartisan: c.nj[i] === '1' ? 1 : c.nj[i] === '0' ? 0 : -1, nextElection: ne[i], nextNote: c.nn[i],
-        confidence: c.c[i] as Confidence, incoming: inc.get(i) ?? null });
+        confidence: c.c[i] as Confidence, conflict: c.cn[i] as CityConflict, incoming: inc.get(i) ?? null });
     }
     return out;
   });

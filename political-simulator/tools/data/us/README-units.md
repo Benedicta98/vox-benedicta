@@ -1,7 +1,7 @@
 # `data/usa/units.json` – területi egységek (gazda: `units`)
 
 Építő: `tools/data/us/build-units.mjs` · olvasó: `src/usa/pack-units.ts` · teszt: `tests/usa-data-units.test.ts` ·
-méret: **604 664 bájt** (keret: 780 000) · állapotnap: 2026-12-30.
+méret: **604 679 bájt** (keret: 780 000) · állapotnap: 2026-12-30.
 
 ```
 node tools/data/us/build-units.mjs          # kb. 20 másodperc; kétszer futtatva bájtra azonos kimenet (ellenőrizve)

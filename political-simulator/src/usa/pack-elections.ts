@@ -133,7 +133,7 @@ export interface HouseTable {
   w: string;
   /** A helyet a választás napján birtokló képviselő pártja: D, R, O vagy `-` (betöltetlen vagy ismeretlen); dokumentált névsorból, azonos körzetszám szerint (az újraosztás utáni első választáson – 2012, 2022 – és az évtized közbeni átrajzolásoknál a körzetszám más területet jelölhet). */
   h: string;
-  /** Jelzők helyenként egy karakter (kód − 48, bitek): 1 a hivatalban lévő indult, 2 és nyert, 4 nincs közölt szavazatszám (egyhangú), 8 a szavazatok a döntő forduló számai (louisianai pótforduló; Maine 2. körzetében 2018-ban és 2024-ben a rangsorolásos számlálás záróköre), 16 nem indult mindkét nagy párt, 32 kivétel (2018 NC-09: nem hitelesített eredmény). Hivatalban lévő: a választás napján ülő képviselő, aki az általános választás (a 8-as jelzőnél a döntő forduló) érdemi jelöltje – az előválasztáson kiesett, 10 % alatt maradt képviselő nem az; helyenként egy jelző. Az 1–2. bit 2012–2022-ben dokumentált (a FEC jelzője, 14 helyen a választás napi névsor alapján javítva), 2024-ben névegyeztetésből becsült. */
+  /** Jelzők helyenként egy karakter (kód − 48, bitek): 1 a hivatalban lévő indult, 2 és nyert, 4 nincs közölt szavazatszám (egyhangú), 8 a szavazatok a döntő forduló számai (louisianai pótforduló; Maine 2. körzetében 2018-ban és 2024-ben a rangsorolásos számlálás záróköre), 16 nem indult mindkét nagy párt, 32 kivétel (2018 NC-09: nem hitelesített eredmény). Hivatalban lévő: a választás napján ülő képviselő, aki az általános választás (a 8-as jelzőnél a döntő forduló) érdemi jelöltje – az előválasztáson kiesett, 10 % alatt maradt képviselő nem az; helyenként egy jelző. Az 1–2. bit 2012–2022-ben dokumentált (a FEC jelzője, 14 helyen a választás napi névsor alapján javítva), 2024-ben névegyeztetésből becsült (WI-08 javítva: az aznapi időközi választás győztese nem számít hivatalban lévőnek). */
   f: string;
   /** A demokrata jelöltek szavazataránya a felsorolt jelöltek összes szavazatából (a szórvány beírt szavazatok nélkül), 0,1 %; 0, ha nincs szavazatszám. Dokumentált: FEC (2012–2022), Clerk (2024); kilenc sor a másik hivatalos, illetve az egyetemi forrásból javítva (lásd a fejléc megjegyzéseit). */
   d: IntCol;
@@ -141,6 +141,8 @@ export interface HouseTable {
   r: IntCol;
   /** A felsorolt jelöltek összes szavazata, darab; 0 = nincs dokumentált adat. A 8-as jelzőnél a döntő forduló szavazatai; 2022-ben Maine 2. körzete és Alaszka az első kör (első helyes szavazatok) számaival szerepel. */
   t: IntCol;
+  /** Rangsorolásos választások, amelyeknél csak az első kör szavazatai ismertek (2022: Alaszka, Maine 2. körzete; 2024: Alaszka): [év, állam gerincindexe, körzetszám] (0 = egyetlen körzet); dokumentált. */
+  fr: [number, number, number][];
   /** Forrás ciklusonként (`fec`, `clerk`). */
   src: string[];
 }
@@ -200,7 +202,7 @@ export interface AggTable {
   swn?: number[];
   /** Csak a Képviselőháznál: a körzeti kilengés szórása (`sw`) és átlaga (`swm`, előjeles: + a demokraták felé), 0,1 százalékpont; becslés. */
   sw?: number[]; swm?: number[];
-  /** Az újraindulási adatok státusza ciklusonként egy karakter: `d` dokumentált (2002–2022: a FEC jelzője, a választás napi névsor alapján tételesen javítva), `e` névegyeztetésből becsült (1976–2000, 2024). */
+  /** Az újraindulási adatok státusza ciklusonként egy karakter: `d` dokumentált (2002–2022: a FEC jelzője, a választás napi névsor alapján tételesen javítva), `e` névegyeztetésből becsült (1976–2000: a két évvel későbbi névsor próbájával tételesen javítva; 2024). */
   inc: string;
   /** Forrás ciklusonként (`medsl`, `fec`, `clerk`). */
   src: string[];
@@ -326,8 +328,9 @@ export interface ElectionsPack {
   meta: ElectionsMeta; ec: EcTable; ea: EaTable; app: AppTable; pres: PresTable; house: HouseTable; senate: SenateTable; hagg: AggTable; sagg: AggTable;
   oth: OthTable; y26: Y26Table; mid: MidTable; turn: TurnTable;
   /**
-   * Az előkészítés során számolt mércék (kalibrációs célok; `est`), a stage/election-results/benchmarks.json kulcsaival:
-   * `house`, `senate` (összesítők), `midterm`, `presStates` (összesítő és `byYear`), `presCounties` (`byYear`), `turnout`, `splitTicket`, `primaries`.
+   * Kalibrációs mércék (`est`) a stage/election-results/benchmarks.json kulcsaival; a legtöbb érték a csomag saját, javított soraiból számolva (lásd a fejléc `bench` megjegyzését):
+   * `house`, `senate` (összesítők), `midterm`, `presStates` (összesítő, `byYear` és `lagCorr`: az állami arány korrelációja a `lag` évvel későbbivel), `presCounties` (`byYear`),
+   * `turnout`, `splitTicket`, `primaries`, `senatePresCorr` (a szenátusi és az elnökválasztási kétpárti demokrata arány államok közötti korrelációja: `byYear`, valamint `periods` évpárjaihoz a `period_mean`).
    * A `byYear` sorok oszloposak: `y` az évek, a többi kulcs évenkénti értéktömb (`null` = nem számítható).
    */
   bench: Record<string, unknown>;
@@ -397,8 +400,17 @@ export function electorsByCensus(census: number): number[] | undefined {
 // ---------------------------------------------------------------- helykiosztás
 /** A kiosztások évei (1789 = alkotmány, 1790–2020). */
 export function apportionmentYears(): number[] { return P.app.c; }
-/** A Ház létszáma a megadott kiosztás szerint (az évtized közben felvett államokkal). */
+/**
+ * A Ház létszáma a megadott kiosztás szerint, az évtized közben felvett államokkal együtt (1910: 435, 1950: 437). Az `apportion()` bemenetének nem jó:
+ * arra az `apportionedSeats()` való.
+ */
 export function houseSize(census: number): number | undefined { const k = P.app.c.indexOf(census); return k < 0 ? undefined : P.app.size[k]; }
+/**
+ * A népesség alapján ténylegesen kiosztott helyek száma: 1910-ben 433 (Arizona és Új-Mexikó később 1–1 helyet kapott), 1950-ben 435 (Alaszka és Hawaii
+ * később 1–1 helyet kapott), máskor a teljes létszám. Ezzel hívható az `apportion()`; a módszer 1910-ben és 1930-tól adja vissza a tényleges kiosztást
+ * (1920-ban nem történt újraosztás, 1910 előtt más módszerek és nincs kiosztási népesség a csomagban).
+ */
+export function apportionedSeats(census: number): number | undefined { const n = houseSize(census); return n === undefined ? undefined : census === 1910 || census === 1950 ? n - 2 : n; }
 /** Képviselői helyek egységenként (51) a megadott kiosztás szerint. */
 export function seatsByCensus(census: number): number[] | undefined {
   const k = P.app.c.indexOf(census); return k < 0 ? undefined : Array.from(col(P.app.s).subarray(k * STATE_UNITS, (k + 1) * STATE_UNITS));
@@ -471,10 +483,12 @@ export interface RaceRow {
   incRan: boolean; incWon: boolean; noVote: boolean; runoff: boolean; noMajor: boolean;
   /** Képviselőház: kivétel (nem hitelesített eredmény); Szenátus: időközi választás. */
   special: boolean;
+  /** Igaz, ha a rangsorolásos választásról a forrás csak az első kör szavazatait közli (a nyertes 50 % alatt áll): `d`, `r`, `t` nem a döntő kör. A Szenátusnál mindig hamis (nincs jelölve). */
+  firstRound: boolean;
 }
 function raceRow(w: string, h: string, f: string, d: Float64Array, r: Float64Array, t: Float64Array, i: number): RaceRow {
   const b = f.charCodeAt(i) - 48;
-  return { w: w[i], held: h[i], d: d[i], r: r[i], t: t[i], incRan: (b & 1) > 0, incWon: (b & 2) > 0, noVote: (b & 4) > 0, runoff: (b & 8) > 0, noMajor: (b & 16) > 0, special: (b & 32) > 0 };
+  return { w: w[i], held: h[i], d: d[i], r: r[i], t: t[i], incRan: (b & 1) > 0, incWon: (b & 2) > 0, noVote: (b & 4) > 0, runoff: (b & 8) > 0, noMajor: (b & 16) > 0, special: (b & 32) > 0, firstRound: false };
 }
 /** A körzetenkénti képviselőházi tábla ciklusai (2012–2024). */
 export function houseCycles(): number[] { return P.house.y; }
@@ -492,7 +506,9 @@ const seatStarts = new Map<number, number[]>();
 /** A ciklus `k`. helyének eredménye (k: 0–434, állam, majd körzetszám szerint). */
 export function houseSeat(year: number, k: number): RaceRow | undefined {
   const c = P.house.y.indexOf(year); if (c < 0 || !Number.isInteger(k) || k < 0 || k >= HOUSE_SEATS) return undefined;
-  return raceRow(P.house.w, P.house.h, P.house.f, col(P.house.d), col(P.house.r), col(P.house.t), c * HOUSE_SEATS + k);
+  const out = raceRow(P.house.w, P.house.h, P.house.f, col(P.house.d), col(P.house.r), col(P.house.t), c * HOUSE_SEATS + k);
+  out.firstRound = P.house.fr.some(([y, s, d]) => y === year && houseSeatRange(y, s)![0] + Math.max(0, d - 1) === k);
+  return out;
 }
 /** A ciklus 435 nyertesének pártja egy-egy karakterrel. */
 export function houseWinners(year: number): string | undefined { const c = P.house.y.indexOf(year); return c < 0 ? undefined : P.house.w.slice(c * HOUSE_SEATS, (c + 1) * HOUSE_SEATS); }
@@ -518,7 +534,7 @@ export interface CongressAggregate {
   medianMargin: number;
   /** Körzeti kilengés az előző választáshoz képest (csak a Képviselőháznál; becslés): az összehasonlítható körzetek száma (0 = nem számítható), a kétpárti demokrata arány változásának szórása és átlaga százalékpontban. */
   swingDistricts: number; swingSd: number; swingMean: number;
-  /** Az újraindulási adatok dokumentáltak-e (FEC-jelző), különben becsültek. */
+  /** Az újraindulási adatok dokumentáltak-e (FEC-jelző, 2002–2022), különben becsültek (1976–2000 tételesen javítva, 2024). */
   incDocumented: boolean; src: string;
 }
 function aggregate(a: AggTable, year: number): CongressAggregate | undefined {
@@ -540,6 +556,13 @@ export function otherWinners(): { chamber: string; year: number; s: number; dist
 }
 
 // ---------------------------------------------------------------- 2026
+/** A Wikipédiából összeállított táblák: a 2026-os választások, a félidős mérleg és a 2026-os népszavazások. */
+export type ElectionTable = 'senate2026' | 'governors2026' | 'house2026' | 'midterms' | 'ballotMeasures2026' | 'turnout';
+const TABLE_SRC = (t: ElectionTable): string => ({ senate2026: P.y26.sen.src, governors2026: P.y26.gov.src, house2026: P.y26.house.src, midterms: P.mid.src, ballotMeasures2026: P.bm.src, turnout: P.turn.src })[t];
+/** Egy tábla forrásazonosítója (a fejléc `sources` listájában). */
+export function electionSource(t: ElectionTable): string { return TABLE_SRC(t); }
+/** Egy tábla forrásának fajtája: `official` | `academic` | `tertiary`. A `doc` státusz csak ezzel együtt értelmezhető: a 2026-os táblák, a félidős mérleg és a népszavazások harmadlagosak. */
+export function electionSourceKind(t: ElectionTable): string | undefined { const id = TABLE_SRC(t); return P.meta.sources.find((x) => x.id === id)?.kind; }
 /** A 2026-os szenátusi versenyek (35); az arányok százalékban, `heldBy` a helyet a választás előtt birtokló párt. */
 export function senate2026(): { s: number; cls: number; special: boolean; winner: string; party: string; pct: number; runnerUpParty: string; runnerUpPct: number; heldBy: string; incWon: boolean; flip: boolean }[] {
   const t = P.y26.sen, n = txt(t.n);
@@ -568,10 +591,10 @@ export function midterms(): { year: number; party: string; house: number; senate
 export function turnout(): { year: number; kind: string; ballots: number; vapThousands: number; pctOfVap: number; selfReportedVap: number; selfReportedCitizens: number }[] {
   const t = P.turn; return t.y.map((year, i) => ({ year, kind: t.k[i], ballots: t.b[i], vapThousands: t.vap[i], pctOfVap: t.p[i] / 10, selfReportedVap: t.sr[i] / 10, selfReportedCitizens: t.sc[i] / 10 }));
 }
-/** Az előkészítés során számolt mércék (kalibrációs célértékek, becsült státusz); a szerkezetet az `ElectionsPack.bench` megjegyzése írja le. */
+/** Kalibrációs mércék (célértékek, becsült státusz); a szerkezetet az `ElectionsPack.bench` megjegyzése írja le. */
 export function benchmarks(): Record<string, unknown> { return P.bench; }
-/** Egy évenkénti mércesor (`presStates` vagy `presCounties`) oszlopai: `y` az évek, a többi kulcs évenkénti érték (`null` = nem számítható). */
-export function benchmarkSeries(group: 'presStates' | 'presCounties'): Record<string, (number | string | null)[]> | undefined {
+/** Egy évenkénti mércesor (`presStates`, `presCounties` vagy `senatePresCorr`) oszlopai: `y` az évek, a többi kulcs évenkénti érték (`null` = nem számítható). */
+export function benchmarkSeries(group: 'presStates' | 'presCounties' | 'senatePresCorr'): Record<string, (number | string | null)[]> | undefined {
   const g = P.bench[group] as { byYear?: Record<string, (number | string | null)[]> } | undefined; return g?.byYear;
 }
 

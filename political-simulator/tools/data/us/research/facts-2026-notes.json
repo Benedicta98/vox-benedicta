@@ -1,0 +1,919 @@
+{
+ "about": "A 2026-os kutatási jegyzetekből (facts-federal-2026, facts-states-2026; Wikipedia-változatok és hírforrások, olvasva 2026-12-30) az építők által használt tények. Harmadlagos forrás. A conf betű: A több független forrás, B egy forrás, C bizonytalan.",
+ "house2026": {
+  "seats": {
+   "D": 260,
+   "R": 175
+  },
+  "votes": {
+   "D": 67308741,
+   "R": 50342101,
+   "I": 862764
+  },
+  "pct": {
+   "D": 56.3,
+   "R": 42.1,
+   "I": 0.7
+  },
+  "turnout_pct_eligible": 48.8,
+  "url": "https://en.wikipedia.org/w/index.php?title=2026_United_States_House_of_Representatives_elections&oldid=1393874362"
+ },
+ "senate2027": {
+  "seats": {
+   "D": 54,
+   "I": 2,
+   "R": 44
+  },
+  "votes2026": {
+   "D": 40746640,
+   "R": 34009707,
+   "I": 1136615
+  },
+  "url": "https://en.wikipedia.org/w/index.php?title=2026_United_States_Senate_elections&oldid=1394001959"
+ },
+ "leadership120": {
+  "url": "https://en.wikipedia.org/w/index.php?title=120th_United_States_Congress&oldid=1394052985",
+  "speaker": {
+   "electionDay": "2027-01-03",
+   "nominees": {
+    "D": "Hakeem Jeffries",
+    "R": "Jim Jordan"
+   }
+  },
+  "presidentProTempore": "not yet elected",
+  "posts": [
+   {
+    "post": "House Majority Leader",
+    "holders": [
+     "Katherine Clark"
+    ],
+    "conf": "A"
+   },
+   {
+    "post": "House Majority Whip",
+    "holders": [
+     "Pete Aguilar"
+    ],
+    "conf": "A"
+   },
+   {
+    "post": "House Democratic Caucus chair",
+    "holders": [
+     "Ted Lieu"
+    ],
+    "conf": "A"
+   },
+   {
+    "post": "House Democratic Caucus vice chair",
+    "holders": [
+     "Lauren Underwood"
+    ],
+    "conf": "A"
+   },
+   {
+    "post": "Assistant Democratic Leader / Assistant Speaker",
+    "holders": [
+     "Joe Neguse"
+    ],
+    "conf": "B"
+   },
+   {
+    "post": "DCCC chair",
+    "holders": [
+     "Greg Stanton"
+    ],
+    "conf": "B"
+   },
+   {
+    "post": "Deputy to the Speaker",
+    "holders": [
+     "Suzan DelBene"
+    ],
+    "conf": "B"
+   },
+   {
+    "post": "House Minority Leader",
+    "holders": [
+     "Jim Jordan"
+    ],
+    "conf": "A"
+   },
+   {
+    "post": "House Minority Whip",
+    "holders": [
+     "Tom Emmer"
+    ],
+    "conf": "A"
+   },
+   {
+    "post": "House Republican Conference chair",
+    "holders": [
+     "Lisa McClain"
+    ],
+    "conf": "A"
+   },
+   {
+    "post": "House Republican Conference vice chair / secretary",
+    "holders": [
+     "Blake Moore",
+     "Mark Alford"
+    ],
+    "conf": "B"
+   },
+   {
+    "post": "NRCC chair",
+    "holders": [
+     "Brian Jack"
+    ],
+    "conf": "B"
+   },
+   {
+    "post": "Senate Majority Leader",
+    "holders": [
+     "Chuck Schumer"
+    ],
+    "conf": "A"
+   },
+   {
+    "post": "Senate Majority Whip",
+    "holders": [
+     "Brian Schatz"
+    ],
+    "conf": "A"
+   },
+   {
+    "post": "Other Senate Democratic posts",
+    "holders": [
+     "Elizabeth Warren",
+     "Catherine Cortez Masto",
+     "Cory Booker",
+     "Mark Warner",
+     "Bernie Sanders",
+     "Tammy Baldwin",
+     "Alex Padilla"
+    ],
+    "conf": "B"
+   },
+   {
+    "post": "Senate Minority Leader",
+    "holders": [
+     "John Thune"
+    ],
+    "conf": "A"
+   },
+   {
+    "post": "Senate Minority Whip",
+    "holders": [
+     "John Barrasso"
+    ],
+    "conf": "A"
+   },
+   {
+    "post": "Senate Republican Conference chair / Policy chair / vice chair",
+    "holders": [
+     "Tom Cotton",
+     "Shelley Moore Capito",
+     "James Lankford"
+    ],
+    "conf": "A"
+   },
+   {
+    "post": "NRSC chair",
+    "holders": [
+     "Bernie Moreno"
+    ],
+    "conf": "B"
+   }
+  ]
+ },
+ "cabinet2026": [
+  {
+   "office": "Secretary of State",
+   "holder": "Marco Rubio",
+   "took": "2025-01-21",
+   "conf": "B"
+  },
+  {
+   "office": "Secretary of the Treasury",
+   "holder": "Scott Bessent",
+   "took": "2025-01-28",
+   "conf": "B"
+  },
+  {
+   "office": "Secretary of Defense",
+   "holder": "Pete Hegseth",
+   "took": "2025-01-25",
+   "conf": "B"
+  },
+  {
+   "office": "Attorney General",
+   "holder": "Todd Blanche",
+   "acting": "2026-04-02",
+   "confirmed": "2026-08-08",
+   "took": "2026-08-10",
+   "conf": "A"
+  },
+  {
+   "office": "Secretary of the Interior",
+   "holder": "Doug Burgum",
+   "took": "2025-02-01",
+   "conf": "B"
+  },
+  {
+   "office": "Secretary of Agriculture",
+   "holder": "Brooke Rollins",
+   "took": "2025-02-13",
+   "conf": "B"
+  },
+  {
+   "office": "Secretary of Commerce",
+   "holder": "Howard Lutnick",
+   "took": "2025-02-21",
+   "conf": "B"
+  },
+  {
+   "office": "Secretary of Labor",
+   "holder": "Keith Sonderling",
+   "acting": "2026-04-20",
+   "confirmed": "2026-09-30",
+   "took": "2026-10-02",
+   "conf": "A"
+  },
+  {
+   "office": "Secretary of Health and Human Services",
+   "holder": "Robert F. Kennedy Jr.",
+   "took": "2025-02-13",
+   "conf": "B"
+  },
+  {
+   "office": "Secretary of Housing and Urban Development",
+   "holder": "Scott Turner",
+   "took": "2025-02-05",
+   "conf": "B"
+  },
+  {
+   "office": "Secretary of Transportation",
+   "holder": "Sean Duffy",
+   "took": "2025-01-28",
+   "conf": "B"
+  },
+  {
+   "office": "Secretary of Energy",
+   "holder": "Chris Wright",
+   "took": "2025-02-03",
+   "tookAlt": "4 Feb",
+   "conf": "B"
+  },
+  {
+   "office": "Secretary of Education",
+   "holder": "Linda McMahon",
+   "took": "2025-03-03",
+   "conf": "B"
+  },
+  {
+   "office": "Secretary of Veterans Affairs",
+   "holder": "Doug Collins",
+   "took": "2025-02-05",
+   "conf": "B"
+  },
+  {
+   "office": "Secretary of Homeland Security",
+   "holder": "Markwayne Mullin",
+   "confirmed": "2026-03-23",
+   "took": "2026-03-24",
+   "conf": "A"
+  },
+  {
+   "office": "White House Chief of Staff",
+   "holder": "Stephen Miller",
+   "took": "2026-11-09",
+   "conf": "A"
+  },
+  {
+   "office": "Administrator of the EPA",
+   "holder": "Lee Zeldin",
+   "took": "2025-01-29",
+   "conf": "B"
+  },
+  {
+   "office": "Director of OMB",
+   "holder": "Russell Vought",
+   "took": "2025-02-07",
+   "conf": "B"
+  },
+  {
+   "office": "Director of National Intelligence",
+   "holder": "Jay Clayton",
+   "confirmed": "2026-07-28",
+   "took": "2026-08-03",
+   "conf": "A"
+  },
+  {
+   "office": "Director of the CIA",
+   "holder": "John Ratcliffe",
+   "took": "2025-01-23",
+   "conf": "B"
+  },
+  {
+   "office": "US Trade Representative",
+   "holder": "Jamieson Greer",
+   "took": "2025-02-27",
+   "conf": "B"
+  },
+  {
+   "office": "Administrator of the SBA",
+   "holder": "Kelly Loeffler",
+   "took": "2025-02-20",
+   "conf": "B"
+  }
+ ],
+ "caucuses": [
+  {
+   "code": "CPC",
+   "name": "Congressional Progressive Caucus",
+   "n119": 99,
+   "n120": 0,
+   "listPublic": true,
+   "wikipediaRevision": 1390727408
+  },
+  {
+   "code": "NDC",
+   "name": "New Democrat Coalition",
+   "n119": 112,
+   "n120": 142,
+   "listPublic": true,
+   "wikipediaRevision": 1392423054
+  },
+  {
+   "code": "BDC",
+   "name": "Blue Dog Coalition",
+   "n119": 10,
+   "n120": 23,
+   "listPublic": true,
+   "representativesElectListed": 11,
+   "wikipediaRevision": 1393910891
+  },
+  {
+   "code": "RSC",
+   "name": "Republican Study Committee",
+   "n119": 188,
+   "n120": 0,
+   "listPublic": false,
+   "wikipediaRevision": 1388985617
+  },
+  {
+   "code": "HFC",
+   "name": "House Freedom Caucus",
+   "n119": 31,
+   "n120": 0,
+   "listPublic": false,
+   "representativesElectListed": 9,
+   "wikipediaRevision": 1392300399
+  },
+  {
+   "code": "RGG",
+   "name": "Republican Governance Group",
+   "n119": 46,
+   "n120": 0,
+   "listPublic": false,
+   "wikipediaRevision": 1393111334
+  },
+  {
+   "code": "PSC",
+   "name": "Problem Solvers Caucus",
+   "n119": 48,
+   "n120": 0,
+   "listPublic": true,
+   "wikipediaRevision": 1391911107
+  }
+ ],
+ "transitions": {
+  "S:MN-1": {
+   "holder": "Amy Klobuchar",
+   "vacated": "2027-01-03",
+   "appointee": "Kelly Morrison",
+   "appointeeSeat": "MN-3",
+   "named": "2026-12-21",
+   "swornIn": "2027-01-04",
+   "specialElection": "2027-11-02",
+   "conf": "B",
+   "url": "https://en.wikipedia.org/w/index.php?title=120th_United_States_Congress&oldid=1394052985"
+  },
+  "S:TN-1": {
+   "holder": "Marsha Blackburn",
+   "vacatedExpected": "2027-01-17",
+   "note": "on taking office as governor; appointee not named",
+   "conf": "C",
+   "url": "https://en.wikipedia.org/w/index.php?title=120th_United_States_Congress&oldid=1394052985"
+  },
+  "H:MN-3": {
+   "rosterNoteUntil": "2027-01-03",
+   "url": "https://en.wikipedia.org/w/index.php?title=120th_United_States_Congress&oldid=1394052985"
+  }
+ },
+ "puertoRicoCommissioner": {
+  "termYears": 4,
+  "electedIn2026": false
+ },
+ "funding": {
+  "fiscalYear": 2027,
+  "shutdown": false,
+  "status": "continuing resolution",
+  "signed": "2026-12-12",
+  "until": "2027-03-19"
+ },
+ "louisianaPrimaries": {
+  "act": "Act 1 of the 2024 First Extraordinary Session (HB 17)",
+  "from": 2026,
+  "senate": "closed party primary",
+  "house": "closed party primary",
+  "houseException2026": "all-candidate primary",
+  "house2028": "not established"
+ },
+ "rcvBan": {
+  "IA": {
+   "year": 2025,
+   "source": "Ballotpedia",
+   "url": "https://news.ballotpedia.org/2026/02/27/indiana-becomes-the-19th-state-to-ban-ranked-choice-voting/"
+  }
+ },
+ "institutionalMeasures2026": [
+  {
+   "abbr": "AK",
+   "date": "Nov 3 2026",
+   "theme": "electoral system",
+   "measure": "Alaska Measure 2, Repeal Alaska's electoral system of ranked-choice voting, nonpartisan blanket primaries, and campaign disclosure rules",
+   "status": "Failed",
+   "yes_pct": "46.18",
+   "origin": "Citizens"
+  },
+  {
+   "abbr": "AK",
+   "date": "Aug 18 2026",
+   "theme": "campaign finance",
+   "measure": "Alaska Measure 1, Establish Campaign Contribution Limits for State and Local Elections Initiative",
+   "status": "Approved",
+   "yes_pct": "72.20",
+   "origin": "Citizens"
+  },
+  {
+   "abbr": "AK",
+   "date": "Nov 3 2026",
+   "theme": "citizenship voting",
+   "measure": "Alaska Measure 3, Citizenship Voting Requirement Initiative",
+   "status": "Approved",
+   "yes_pct": "68.23",
+   "origin": "Citizens"
+  },
+  {
+   "abbr": "AL",
+   "date": "Nov 3 2026",
+   "theme": "offices",
+   "measure": "Alabama Amendment 1, Alabama Require Lieutenant Governor Vacancies to be Filled by Election Amendment",
+   "status": "Approved",
+   "yes_pct": "65.42",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "AZ",
+   "date": "Nov 3 2026",
+   "theme": "voter ID / citizenship",
+   "measure": "Arizona Proposition 144, Voter Identification and Citizenship Voting Requirements Amendment",
+   "status": "Failed",
+   "yes_pct": "46.69",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "AR",
+   "date": "Nov 3 2026",
+   "theme": "citizenship voting",
+   "measure": "Arkansas Issue 1, Citizenship Requirement for Voting Amendment",
+   "status": "Approved",
+   "yes_pct": "69.05",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "CA",
+   "date": "Nov 3 2026",
+   "theme": "campaign finance",
+   "measure": "California Proposition 4, Allow Public Financing of Election Campaigns Measure",
+   "status": "Failed",
+   "yes_pct": "49.83",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "CA",
+   "date": "Nov 3 2026",
+   "theme": "recall",
+   "measure": "California Proposition 5, Eliminate State Officer Recall Successor Elections Amendment",
+   "status": "Approved",
+   "yes_pct": "51.96",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "CA",
+   "date": "Nov 3 2026",
+   "theme": "voter ID",
+   "measure": "California Proposition 39, Voter Identification and Voter List Maintenance Requirements Initiative",
+   "status": "Failed",
+   "yes_pct": "39.46",
+   "origin": "Citizens"
+  },
+  {
+   "abbr": "CO",
+   "date": "Nov 3 2026",
+   "theme": "voter ID (mail ballots)",
+   "measure": "Colorado Amendment 84, Colorado Require Voter Identification Number for Mail-In Ballots Initiative",
+   "status": "Failed",
+   "yes_pct": "36.62",
+   "origin": "Citizens"
+  },
+  {
+   "abbr": "CO",
+   "date": "Nov 3 2026",
+   "theme": "redistricting",
+   "measure": "Colorado Amendment 86, Colorado Require Commission and Supreme Court Approval for Mid-Decade Congressional Redistricting Initiative",
+   "status": "Failed",
+   "yes_pct": "46.88",
+   "origin": "Citizens"
+  },
+  {
+   "abbr": "CO",
+   "date": "Nov 3 2026",
+   "theme": "ballot-measure rules",
+   "measure": "Colorado Amendment 85, Colorado Require Plain Language and Eighth-Grade Reading Level for Ballot Measures Initiative",
+   "status": "Failed",
+   "yes_pct": "51.15",
+   "origin": "Citizens"
+  },
+  {
+   "abbr": "GA",
+   "date": "Nov 3 2026",
+   "theme": "judicial elections",
+   "measure": "Georgia Amendment 2, Georgia Require Nonpartisan Elections for Probate Judges Amendment",
+   "status": "Approved",
+   "yes_pct": "68.36",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "HI",
+   "date": "Nov 3 2026",
+   "theme": "judicial appointments",
+   "measure": "Hawaii Question 1, Hawaii Increase Time for Senate to Act on Judicial Appointments Amendment",
+   "status": "Approved",
+   "yes_pct": "63.03",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "ID",
+   "date": "Nov 3 2026",
+   "theme": "initiative process",
+   "measure": "Idaho HJR 4, Grant Legislature Exclusive Authority and Prohibit Citizen-Initiated Measures on Marijuana, Narcotics, and Psychoactive Substances Amendment",
+   "status": "Failed",
+   "yes_pct": "33.74",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "IA",
+   "date": "Nov 3 2026",
+   "theme": "legislative supermajority (taxes)",
+   "measure": "Iowa Amendment 1, Two-Thirds Legislative Vote Requirement for Income Tax Increase Bills Amendment",
+   "status": "Approved",
+   "yes_pct": "56.23",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "KS",
+   "date": "Aug 4 2026",
+   "theme": "judicial selection",
+   "measure": "Kansas Elections for Supreme Court Justices Amendment",
+   "status": "Failed",
+   "yes_pct": "38.60",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "KS",
+   "date": "Nov 3 2026",
+   "theme": "citizenship voting",
+   "measure": "Kansas Citizenship Voting Requirement Amendment",
+   "status": "Approved",
+   "yes_pct": "63.61",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "KY",
+   "date": "Nov 3 2026",
+   "theme": "governor powers (pardons)",
+   "measure": "Kentucky Constitutional Amendment 1, Limit Governor's Pardon Power and Commutations Near General Election Amendment",
+   "status": "Approved",
+   "yes_pct": "70.69",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "LA",
+   "date": "Nov 3 2026",
+   "theme": "term limits",
+   "measure": "Louisiana Amendment 4, Gubernatorial Two-Term Lifetime Limit Amendment",
+   "status": "Approved",
+   "yes_pct": "55.93",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "LA",
+   "date": "May 16 2026",
+   "theme": "judiciary",
+   "measure": "Louisiana Amendment 5, Increase Judicial Retirement Age to 75 Years Amendment",
+   "status": "Failed",
+   "yes_pct": "23.39",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "MD",
+   "date": "Nov 3 2026",
+   "theme": "redistricting",
+   "measure": "Maryland Question 3, Maryland Provide That Nothing in State Constitution Establishes Criteria for Congressional Redistricting Amendment",
+   "status": "Approved",
+   "yes_pct": "62.13",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "MA",
+   "date": "Nov 3 2026",
+   "theme": "transparency",
+   "measure": "Massachusetts Question 1, Public Records Requirements for Legislature and Governor’s Office Initiative",
+   "status": "Approved",
+   "yes_pct": "85.90",
+   "origin": "Citizens"
+  },
+  {
+   "abbr": "MA",
+   "date": "Nov 3 2026",
+   "theme": "primary system",
+   "measure": "Massachusetts Question 3, Top-Two Primary Elections Initiative",
+   "status": "Failed",
+   "yes_pct": "39.11",
+   "origin": "Citizens"
+  },
+  {
+   "abbr": "MA",
+   "date": "Nov 3 2026",
+   "theme": "voter registration",
+   "measure": "Massachusetts Question 4, Permit Same-Day Voter Registration Initiative",
+   "status": "Approved",
+   "yes_pct": "56.70",
+   "origin": "Citizens"
+  },
+  {
+   "abbr": "MI",
+   "date": "Nov 3 2026",
+   "theme": "constitutional convention",
+   "measure": "Michigan Proposal 1, Constitutional Convention Question",
+   "status": "Failed",
+   "yes_pct": "26.25",
+   "origin": "Automatic ballot referral"
+  },
+  {
+   "abbr": "MI",
+   "date": "Nov 3 2026",
+   "theme": "campaign finance",
+   "measure": "Michigan Proposal 2, Utility and Government Contractor Campaign Finance Regulations",
+   "status": "Approved",
+   "yes_pct": "81.30",
+   "origin": "Citizens"
+  },
+  {
+   "abbr": "MO",
+   "date": "Aug 4 2026",
+   "theme": "initiative process",
+   "measure": "Missouri Amendment 4, Require Congressional District Approval for Initiated Constitutional Amendments, Prohibit Foreign Contributions, and Penalize Petition Fraud Amendment",
+   "status": "Failed",
+   "yes_pct": "19.68",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "MO",
+   "date": "Nov 3 2026",
+   "theme": "initiative process",
+   "measure": "Missouri Amendment 6, Initiative and Referendum Powers and Legislative Change Requirements Amendment",
+   "status": "Approved",
+   "yes_pct": "59.96",
+   "origin": "Citizens"
+  },
+  {
+   "abbr": "MO",
+   "date": "Nov 3 2026",
+   "theme": "offices (sheriffs)",
+   "measure": "Missouri Amendment 8, Require Election of County Sheriffs Amendment",
+   "status": "Approved",
+   "yes_pct": "51.00",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "MO",
+   "date": "Nov 3 2026",
+   "theme": "redistricting",
+   "measure": "Missouri Proposition A, Missouri Congressional Map Referendum",
+   "status": "Failed",
+   "yes_pct": "38.10",
+   "origin": "Veto Referendum"
+  },
+  {
+   "abbr": "MT",
+   "date": "Nov 3 2026",
+   "theme": "judicial elections",
+   "measure": "Montana CI-132, Require Nonpartisan Judicial Elections Initiative",
+   "status": "Approved",
+   "yes_pct": "68.21",
+   "origin": "Citizens"
+  },
+  {
+   "abbr": "MT",
+   "date": "Nov 3 2026",
+   "theme": "initiative process",
+   "measure": "Montana CI-133, Add Right to Initiative and Referendum Power to Declaration of Rights Amendment",
+   "status": "Approved",
+   "yes_pct": "65.41",
+   "origin": "Citizens"
+  },
+  {
+   "abbr": "MT",
+   "date": "Nov 3 2026",
+   "theme": "campaign finance",
+   "measure": "Montana I-194, Exclude Political Spending from Artificial Persons’ Charter Powers Initiative",
+   "status": "Approved",
+   "yes_pct": "65.56",
+   "origin": "Citizens"
+  },
+  {
+   "abbr": "NE",
+   "date": "Nov 3 2026",
+   "theme": "term limits",
+   "measure": "Nebraska Constitutional Amendment 1, Change State Legislative Term Limits from Two to Three Consecutive Terms Amendment",
+   "status": "Failed",
+   "yes_pct": "18.62",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "NV",
+   "date": "Nov 3 2026",
+   "theme": "voter ID",
+   "measure": "Nevada Question 7, Require Voter Identification Initiative",
+   "status": "Approved",
+   "yes_pct": "62.14",
+   "origin": "Citizens"
+  },
+  {
+   "abbr": "NH",
+   "date": "Nov 3 2026",
+   "theme": "offices",
+   "measure": "New Hampshire Abolish Office of Register of Probate Amendment",
+   "status": "Failed",
+   "yes_pct": "64.77",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "NM",
+   "date": "Nov 3 2026",
+   "theme": "governor powers (veto)",
+   "measure": "New Mexico Constitutional Amendment 1, Eliminate Governor's Pocket Veto and Require Veto Explanations Amendment",
+   "status": "Approved",
+   "yes_pct": "75.08",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "NM",
+   "date": "Nov 3 2026",
+   "theme": "legislature (salary)",
+   "measure": "New Mexico Constitutional Amendment 4, Establish Salary for State Legislators Amendment",
+   "status": "Approved",
+   "yes_pct": "63.46",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "NC",
+   "date": "Nov 3 2026",
+   "theme": "voter ID",
+   "measure": "North Carolina Require Voter Identification Amendment",
+   "status": "Approved",
+   "yes_pct": "59.61",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "ND",
+   "date": "Jun 9 2026",
+   "theme": "amendment process",
+   "measure": "North Dakota Constitutional Measure 1, Single-Subject Requirement for Constitutional Amendments Measure",
+   "status": "Approved",
+   "yes_pct": "66.42",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "ND",
+   "date": "Nov 3 2026",
+   "theme": "amendment process",
+   "measure": "North Dakota Constitutional Measure 1, 60% Vote Requirement for Constitutional Amendments Measure",
+   "status": "Failed",
+   "yes_pct": "43.51",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "OH",
+   "date": "Nov 3 2026",
+   "theme": "voter ID",
+   "measure": "Ohio Issue 3, Require Voter Identification Amendment",
+   "status": "Approved",
+   "yes_pct": "65.30",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "OK",
+   "date": "Aug 25 2026",
+   "theme": "voter ID",
+   "measure": "Oklahoma State Question 846, Voter Identification Requirement Amendment",
+   "status": "Approved",
+   "yes_pct": "54.61",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "OK",
+   "date": "Nov 3 2026",
+   "theme": "judicial selection",
+   "measure": "Oklahoma State Question 845, Changes to Judicial Nominating Commission Amendment",
+   "status": "Failed",
+   "yes_pct": "27.48",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "SD",
+   "date": "Nov 3 2026",
+   "theme": "citizenship voting",
+   "measure": "South Dakota Constitutional Amendment J, Citizenship Voting Requirement Amendment",
+   "status": "Approved",
+   "yes_pct": "61.52",
+   "origin": "Legislative"
+  },
+  {
+   "abbr": "SD",
+   "date": "Nov 3 2026",
+   "theme": "amendment process",
+   "measure": "South Dakota Constitutional Amendment L, 60% Vote Requirement for Constitutional Amendments Measure",
+   "status": "Failed",
+   "yes_pct": "42.41",
+   "origin": "Legislative"
+  },
+  {
+   "abbr": "UT",
+   "date": "Nov 3 2026",
+   "theme": "amendment process",
+   "measure": "Utah Constitutional Amendment A, Publication Requirements for Constitutional Amendments Measure",
+   "status": "Approved",
+   "yes_pct": "61.00",
+   "origin": "Legislative"
+  },
+  {
+   "abbr": "UT",
+   "date": "Nov 3 2026",
+   "theme": "initiative process",
+   "measure": "Utah Constitutional Amendment B, 60% Vote Requirement for Ballot Initiatives to Increase or Expand Taxes Amendment",
+   "status": "Failed",
+   "yes_pct": "38.55",
+   "origin": "Legislative"
+  },
+  {
+   "abbr": "VA",
+   "date": "Apr 21 2026",
+   "theme": "redistricting",
+   "measure": "Virginia Use of Legislative Congressional Redistricting Map Amendment",
+   "status": "Approved",
+   "yes_pct": "51.69",
+   "origin": "Legislative"
+  },
+  {
+   "abbr": "VA",
+   "date": "Nov 3 2026",
+   "theme": "voting rights restoration",
+   "measure": "Virginia Question 3, Voting Rights Restoration Amendment",
+   "status": "Approved",
+   "yes_pct": "56.94",
+   "origin": "Legislative"
+  },
+  {
+   "abbr": "WV",
+   "date": "Nov 3 2026",
+   "theme": "citizenship voting",
+   "measure": "West Virginia Citizenship Voting Requirement Amendment",
+   "status": "Approved",
+   "yes_pct": "79.54",
+   "origin": "Legislature"
+  },
+  {
+   "abbr": "WI",
+   "date": "Nov 3 2026",
+   "theme": "governor powers (partial veto)",
+   "measure": "Wisconsin Question 1, Prohibit Partial Veto to Increase Tax or Fee Amendment",
+   "status": "Approved",
+   "yes_pct": "50.76",
+   "origin": "Legislative"
+  }
+ ]
+}

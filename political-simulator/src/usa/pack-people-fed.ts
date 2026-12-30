@@ -16,7 +16,7 @@
  */
 import raw from '../../data/usa/people-fed.json' with { type: 'json' };
 import type { IntCol, StrCol } from './pack.ts';
-import { col, txt } from './pack.ts';
+import { col, nameForms, txt } from './pack.ts';
 
 // ---- a fájl nyers szerkezete ------------------------------------------------------------------------------------------
 
@@ -201,6 +201,8 @@ export interface FedPack {
   geo: { st: string[]; h: { st: IntCol; n: IntCol }; d: number[] };
   par: [string, string, string][];
   P: FedPersonTable;
+  /** Kongresszusonkénti Nokken–Poole-pontszám, 1. dimenzió: `n` személyenként a sorok száma, `c` a Kongresszus sorszáma (103–119), `v` pontszám × 1000; becslés (Voteview). */
+  NP: { n: IntCol; c: IntCol; v: IntCol };
   T: FedTermTable;
   TH: [number, number][];
   TC: [number, number][];
@@ -305,6 +307,17 @@ export function fedPersonSources(row: number): { identity: string; birth: string
 export function fedNominate(row: number): [number, number] | null {
   const a = col(F.P.d1)[row], b = col(F.P.d2)[row];
   return a === undefined || a === 9999 ? null : [a / 1000, b / 1000];
+}
+let NP_OFF: Int32Array | null = null;
+/**
+ * Kongresszusonkénti Nokken–Poole-pontszám (1. dimenzió, −1 … 1) 1993 óta, a Kongresszus sorszáma szerint növekvően; üres lista = nincs.
+ * Becslés: a Voteview statisztikai skálázása; megjelenítéskor a `fedVoteviewCitation()` szövege kötelező.
+ */
+export function fedNokkenPoole(row: number): { congress: number; score: number }[] {
+  const n = col(F.NP.n); if (!NP_OFF) { NP_OFF = new Int32Array(n.length + 1); for (let i = 0; i < n.length; i++) NP_OFF[i + 1] = NP_OFF[i] + n[i]; }
+  const out: { congress: number; score: number }[] = [], c = col(F.NP.c), v = col(F.NP.v);
+  for (let i = NP_OFF[row] ?? 0; i < (NP_OFF[row + 1] ?? 0); i++) out.push({ congress: c[i], score: v[i] / 1000 });
+  return out;
 }
 /** A 119. és a 120. Kongresszus tagjai közül azok sorszáma, akiknek nincs dokumentált születési évük, illetve nemük. */
 export function fedMissing(): { born: readonly number[]; sex: readonly number[] } { return { born: F.miss.b, sex: F.miss.x }; }
@@ -870,8 +883,6 @@ export function fedPending(startDay = -Infinity): FedPending[] {
 
 // ---- valós nevek, forráseltérések -------------------------------------------------------------------------------------
 
-const SUFFIX = /^(jr\.?|sr\.?|ii|iii|iv)$/i;
-function strip(s: string): string { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 let NAMES: string[] | null = null;
 /**
  * Minden valós személy minden névalakja a motor `knownRealNames()` halmazához: a közismert és a formális alak, ezek „keresztnév vezetéknév”
@@ -881,13 +892,7 @@ let NAMES: string[] | null = null;
 export function fedRealNames(): string[] {
   if (NAMES) return NAMES;
   const out = new Set<string>();
-  const add = (s: string): void => { const t = s.trim(); if (t) { out.add(t); out.add(strip(t)); } };
-  for (const p of fedPeople()) for (const full of [p.name, p.formal]) {
-    if (!full) continue;
-    add(full);
-    const nick = /"([^"]+)"/.exec(full), tok = full.replace(/"[^"]*"/g, ' ').replace(/,/g, ' ').split(/\s+/).filter((t) => t && !SUFFIX.test(t));
-    if (tok.length >= 2) { add(tok[0] + ' ' + tok[tok.length - 1]); if (nick) add(nick[1] + ' ' + tok[tok.length - 1]); }
-  }
+  for (const p of fedPeople()) for (const full of [p.name, p.formal]) if (full) for (const n of nameForms(full)) out.add(n);
   return (NAMES = [...out].sort());
 }
 /** Egy eltérés két forrás között. */

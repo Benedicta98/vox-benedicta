@@ -6,8 +6,10 @@
  *    (25 000–99 999 fő), T3 = a többi. Az első 982 sor az 50 000 főnél népesebb egységek köre (a polgármesterek táblájának sorai).
  *  - `sd`: a legalább 10 000 tanulós iskolarendszerek, a tanulólétszám csökkenő sorrendjében.
  *  - `ca`: megyénként (a közös megyesorrendben) a helyi önkormányzatok száma, pénzügyei, létszáma, és az 1992-es választott tisztségviselők.
- * Minden oszlop hivatalos forrásból dokumentált (`doc`); a települések pénzügyi oszlopai `mixed`: a soronkénti `q` jelző mondja
- * meg, hogy az egység tételeit többségében jelentették-e (1), vagy legalább felerészt a Census imputálta (2).
+ * Minden oszlop hivatalos forrásból származik; a többség dokumentált (`doc`), hat oszlop és a pontok `mixed`: a települések pénzügyeinél
+ * (`pl.fin`) a soronkénti `q`, a megyei `ca.own`, `ca.exp` oszlopnál az `fq`, a `ca.emp` oszlopnál az `eq` jelző mondja meg, hogy az egység
+ * tételeit többségében jelentették-e (1), vagy legalább felerészt a Census imputálta (2). A pontok 17 parti településnél (`pl.snap`)
+ * számított helyek, mert a Gazetteer belső pontja ott vízre esik.
  * A −1 mindenütt azt jelenti: nincs dokumentált adat. A visszafejtés az első használatkor történik (import idején nincs munka).
  */
 import raw from '../../data/usa/places.json' with { type: 'json' };
@@ -90,6 +92,8 @@ export interface PlaceTable {
   gx: IntCol;
   /** A belső pont függőleges rácskoordinátája (rácsegység, lásd `tr`); dokumentált pontból számolva. */
   gy: IntCol;
+  /** Azoknak a soroknak az indexe, ahol a Gazetteer belső pontja vízre esett, és számított (becsült) szárazföldi pont áll helyette. */
+  snap: number[];
   /** Csak a town/township sorokra, azok sorrendjében: a 2025-ös népességből a bejegyzett településeken kívül élők, fő; dokumentált. */
   own: IntCol;
   /** Társadalmi kép az első `n12` sorra. */
@@ -228,6 +232,14 @@ export function placeNames(): string[] { return txt(P.pl.name); }
 export function placeKind(i: number): PlaceKind { return P.pl.kind[i] as PlaceKind; }
 /** Igaz, ha az `i`. sor town/township (megye alatti közigazgatási egység), nem bejegyzett település. */
 export function placeIsTown(i: number): boolean { const k = P.pl.kind[i]; return k === 'T' || k === 'C' || k === 'N'; }
+/**
+ * Igaz, ha az `i`. sor olyan town/township, amelynek a lakói többségükben (a felénél kevesebben a „saját” népesség) bejegyzett településeken
+ * élnek: a sor lényegében más sorok megismétlése (például Niles township, Capital township). A várostérképről, a rangsorokból és az
+ * összegekből ki kell hagyni; az összegekhez a `placeOwnPop` az átfedés nélküli népesség. Dokumentált számokból (`own` / `p25` < 0,5).
+ */
+export function placeIsOverlay(i: number): boolean { return placeIsTown(i) && placeOwnPop()[i] < 0.5 * col(P.pl.p25)[i]; }
+/** Igaz, ha az `i`. sor pontja számított (becsült) szárazföldi hely, mert a Gazetteer belső pontja vízre esett (17 parti település). */
+export function placePointEstimated(i: number): boolean { return P.pl.snap.includes(i); }
 /**
  * Egy települési oszlop: `st` tagállamindex, `cty` a fő megye indexe, `code` 5 jegyű FIPS-kód számként,
  * `p25` népesség 2025. július 1-jén (fő), `p20` a 2020. április 1-jei becslési alap (fő). Mind dokumentált.

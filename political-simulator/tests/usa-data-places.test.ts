@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import {
   PLACE_KIND_HU, SCHOOL_TYPE_HU, countyAreaCol, countyAreaEmploymentQuality, countyAreaFinanceQuality, countyAreaHost, countyAreaYears, countyElected92, placeCol, placeCount, placeFinance, placeFinanceQuality,
-  placeFinanceYear, placeGeoid, placeIndexByGeoid, placeIsTown, placeKind, placeNames, placeOwnPop, placeProfile, placeProfiledCount, placeTier, placeTierCount,
+  placeFinanceYear, placeGeoid, placeIndexByGeoid, placeIsOverlay, placeIsTown, placeKind, placeNames, placeOwnPop, placePointEstimated, placeProfile, placeProfiledCount, placeTier, placeTierCount,
   placeXY, placesMeta, placesSourcesOf, schoolCol, schoolCount, schoolNames, schoolType, schoolYear, stateElected92,
 } from '../src/usa/pack-places.ts';
+import { pieceAt, pieceUnits, unproject } from '../src/usa/pack-geo.ts';
 import type { CountyAreaKey, PlaceProfileKey } from '../src/usa/pack-places.ts';
 
 // A közös sorrend indexei (stage/spine.json): tagállamok és néhány megye.
@@ -23,7 +24,7 @@ test('amerikai települések: méret, fejléc, források, státuszok', () => {
   assert.ok(m.sources.length === 8 && m.sources.every((s) => s.kind === 'official' && s.url.startsWith('https://www2.census.gov/') && s.lic.includes('public domain')));
   const ids = new Set(m.sources.map((s) => s.id));
   for (const [k, v] of Object.entries(m.status)) {
-    assert.equal(v, ['pl.fin.rev', 'pl.fin.exp', 'pl.fin.debt', 'ca.own', 'ca.exp', 'ca.emp'].includes(k) ? 'mixed' : 'doc', `státusz: ${k}`);
+    assert.equal(v, k === 'pl.snap' ? 'est' : ['pl.gx', 'pl.gy', 'pl.fin.rev', 'pl.fin.exp', 'pl.fin.debt', 'ca.own', 'ca.exp', 'ca.emp'].includes(k) ? 'mixed' : 'doc', `státusz: ${k}`);
     const src = placesSourcesOf(k);
     assert.ok(src.length > 0 && src.every((s) => ids.has(s)), `forrás nélküli oszlop: ${k}`);
   }
@@ -63,6 +64,9 @@ test('amerikai települések: a Vintage 2025 becslés hivatalos számai', () => 
   const own = placeOwnPop();
   for (let i = 0; i < n; i++) assert.ok(placeIsTown(i) ? own[i] >= 0 && own[i] <= p25[i] : own[i] === p25[i]);
   assert.equal(placeIndexByGeoid('0000000'), -1);
+  // más sorokat ismétlő town/township egységek: 327 sor saját népessége a teljes felénél kisebb
+  let ovl = 0; for (let i = 0; i < n; i++) if (placeIsOverlay(i)) { ovl++; assert.ok(placeIsTown(i) && own[i] < p25[i] / 2); } assert.equal(ovl, 327);
+  assert.ok(placeIsOverlay(niles) && !placeIsOverlay(hemp) && !placeIsOverlay(lakewood) && !placeIsOverlay(0));
   // átnevezett sorok
   for (const [g, nm, k] of [['1571550', 'Honolulu', 'd'], ['2148006', 'Louisville', 'u'], ['4752006', 'Nashville', 'u'], ['1836003', 'Indianapolis', 'u'], ['0203000', 'Anchorage', 'u'], ['0236400', 'Juneau', 'u'], ['1608830', 'Boise', 'c'], ['3413045', 'Orange', 'T']] as const) {
     const i = placeIndexByGeoid(g); assert.ok(i >= 0, `hiányzik: ${nm}`); assert.equal(names[i], nm); assert.equal(placeKind(i), k);
@@ -102,6 +106,14 @@ test('amerikai települések: vetített pontok a térkép rácsán', () => {
       else assert.ok(!geo.insets.some((f) => inPoly(x[i], y[i], f.poly)), `${placeNames()[i]} nem esik betétkeretbe`);
     }
   }
+  // minden település pontja a térkép egy alakzatára esik; a 17 vízre eső Gazetteer-pont számított helyen áll, a fő megyében
+  const cty = placeCol('cty'), cu = pieceUnits('cty'), est: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const p = pieceAt(x[i], y[i]); assert.ok(p >= 0, `${placeNames()[i]} pontja szárazföldön van`);
+    if (placePointEstimated(i)) { est.push(placeNames()[i]); assert.equal(cu[p], cty[i], `${placeNames()[i]} a fő megyéjében`); }
+  }
+  assert.equal(est.length, 17); for (const s of ['San Francisco', 'Boston', 'Corpus Christi', 'Santa Monica', 'Hull']) assert.ok(est.includes(s), s);
+  const [flon, flat] = unproject(x[placeIndexByGeoid('0667000')], y[placeIndexByGeoid('0667000')]); assert.ok(flon > -122.52 && flon < -122.36 && flat > 37.7 && flat < 37.82, 'San Francisco a félszigeten');
   // Los Angeles New Yorktól nyugatra és délre, Chicago a kettő között, Seattle mindtől északra
   const la = 1, chi = placeIndexByGeoid('1714000'), sea = placeIndexByGeoid('5363000');
   assert.ok(x[la] < x[chi] && x[chi] < x[0] && y[la] > y[0] && y[sea] < y[la] && y[sea] < y[chi]);

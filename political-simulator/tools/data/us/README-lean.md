@@ -1,7 +1,7 @@
 # `data/usa/lean.json` – választási alapvonal és pártmodell (gazda: `lean`)
 
 Építő: `tools/data/us/build-lean.mjs` · olvasó: `src/usa/pack-lean.ts` · teszt: `tests/usa-data-lean.test.ts` ·
-méret: **278 308 bájt** (keret: 300 000) · állapotnap: 2026-12-30.
+méret: **278 537 bájt** (keret: 300 000) · állapotnap: 2026-12-30.
 
 ```
 node tools/data/us/build-lean.mjs               # kb. 5 másodperc; újrafuttatva bájtra azonos kimenet és jelentés
@@ -11,7 +11,7 @@ node_modules/.bin/tsc --noEmit
 ```
 
 Bemenetek (hálózat nélkül): a `codec.mjs` `STAGE` könyvtára (`US_STAGE` felülírja) és a 2026-os kutatási táblák a
-`STAGE/../research` könyvtárból (`US_RESEARCH` felülírja). Minden ellenőrzés `must`: ha bármelyik megbukik, a fájl nem íródik ki.
+`tools/data/us/research` könyvtárból (`US_RESEARCH` felülírja). Minden ellenőrzés `must`: ha bármelyik megbukik, a fájl nem íródik ki.
 A számítás determinisztikus (saját `exp`/`log` a `src/core/dmath.ts` szó szerinti másolataként, rögzített bejárási sorrend, nincs véletlen).
 
 ## 1. Táblák
@@ -119,6 +119,7 @@ A fejléc `status` térképe oszloponként `doc`, `est` vagy `mixed`. Az olvasó
 | `h26.w, dp, rp, inc, fl, ro, del, nat` | győztes párt; szavazatarány 0,1 % (több azonos párti jelöltnél az összegük); hivatalban lévő; pártváltás; második forduló; küldöttek; országos összeg | doc, **harmadlagos** (`wiki-house-2026`) |
 | `h26.env` | logit | est |
 | `tn.b`, `tn.vap` | ezer szavazat; ezer fő | doc (`tn.s`: `a` tudományos, `o` hivatalos szavazatszám; a népesség `cps`) |
+| `tn.nr` | félidőben a közölt szavazatszám nélküli (egyjelöltes) képviselőházi körzetek száma: 1978–2018 sorrendben 15, 11, 14, 12, 13, 21, 6, 5, 3, 5, 4; ezek kimaradnak a `tn.b`-ből, a félidős részvétel tehát **alsó határ** | doc |
 
 `cty.q` jelei: `d` 3 041 megye – minden év dokumentált; `n` 62 – New York: a 2004-es és 2012-es arány becslés (5.4); `b` 1 – Broomfield (CO): 2000 hiányzik;
 `c` 9 – Connecticut tervezési régiói: 2024 dokumentált, 2000–2020 becslés (5.2); `a` 30 – Alaszka: minden év becslés (5.1); `k` 1 – Kalawao (HI): nincs külön
