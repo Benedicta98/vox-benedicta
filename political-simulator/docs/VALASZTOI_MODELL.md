@@ -195,6 +195,9 @@ A javítás után a vezető párt az első négy választást a szavazatok 49–
 pontos előnnyel, majd kétszer vált a győztes. A hosszú fölény tehát megmaradt, de már a szavazatokból következik, nem a körzetek egyformaságából.
 Nyolc 50 éves játszmában (magok: `vilag1`…`vilag8`) a győztes előtte a választások 34%-án (30/88), utána 31%-án (27/88) változott, a leghosszabb
 győzelmi sor előtte 3–10, utána 3–7 választás: a javítás a váltások gyakoriságát nem növelte, a szélső esetet szüntette meg.
+A legutolsó motoron (az intézményi javítások után, amelyek a játszott ország modelljét nem érintették, a körülötte lévő világot viszont igen)
+ugyanez a nyolc játszma: a győztes a választások 36%-án változott (32/89), a leghosszabb győzelmi sor 4–8 választás, a pártok száma 14–19,
+a kezdő pártok szavazataránya a végén 40–69%; hiba egyikben sem volt.
 
 **Ami eltér a mércétől, és amit a javítás nem változtatott meg.** Az egyéni körzetek megoszlása a javítás után is meredek: 5–8 pontos listás
 előny a körzetek 80–89%-át adhatja (a dokumentált körzeti szórásból egyszerű becsléssel 70–80% következne). A különbség egy része a modell
@@ -219,6 +222,10 @@ után ez az ellentét gyengébb. A kormányoldal mandátumaránya ezért nagy el
   2-szer változott, a leghosszabb győzelmi sor 6, illetve 7 választás (a javítás előtt ugyanezekkel a magokkal 9 és 5), a kezdő pártok
   együttes szavazataránya a végén 41%, illetve 65% (előtte 80–81%): a pártrendszer jobban megújul, a győztes személye viszont ritkán
   változik.
+  A legutolsó motoron (az intézményi javítások után; a japán modell nem változott, a világ igen) ugyanez a két játszma: a győztes 11,
+  illetve 12 választásból 4-szer változott, a leghosszabb győzelmi sor 4 választás, a kezdő pártok szavazataránya a végén 76%, illetve 58%.
+  Két 50 éves amerikai játszmában a győztes 24 választásból 8-szor változott (a leghosszabb sor 6), két brit játszmában 9-ből 5-ször,
+  illetve 3-szor.
 - **Egyesült Államok.** A leghosszabb győzelmi sor kilencről hatra csökkent, a győztes a képviselőházi választások harmadán változik
   (1946 és 2024 között a valóságban nagyjából minden ötödiken, 1994 óta minden harmadikon). Új párt nem kap súlyt; ez az egyéni körzetes,
   elnöki rendszerben hihető. A kétpárti szavazatarány ingadozása a valósnál nagyobb: a szórása a tíz játékban 6,0 pont (a változtatás előtt
