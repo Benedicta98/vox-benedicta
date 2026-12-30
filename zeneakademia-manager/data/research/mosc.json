@@ -3525,7 +3525,7 @@
     "s9"
    ],
    "quote": "ВСЕГО педагогических работников из числа профессорско-преподавательского 332 состава",
-   "note": "Ebből a professzori-oktatói állomány (ППС), 2025. október 1-jén; a jelentés mutatótáblája ettől eltérően 444 főt ad a ППС összlétszámára (lásd conflicts)."
+   "note": "Ebből a professzori-oktatói állomány (ППС), 2025. október 1-jén; a jelentés mutatótáblája ettől eltérően 444 főt ad a ППС összlétszámára (lásd az ellentmondásoknál)."
   },
   {
    "what": "intl_students",
@@ -13780,7 +13780,7 @@
   "A konzervatórium elnöke („президент Консерватории”) tisztség létezik a 2025. évi önértékelés szerint, de a tisztség viselőjének nevét a letöltött lapok nem közlik.",
   "Teljes dolgozói létszám (staff_total) és tandíj: hivatalos, évhez kötött adatot nem találtam a letöltött lapokon (a /sveden/paid_edu oldalt nem dolgoztam fel). Az orosz Wikipédia év nélküli becslését (kb. 500 oktató, 1500 hallgató és aspiráns, 500 műszaki és adminisztratív dolgozó; infobox: 526 hallgató) év hiányában nem vettem fel.",
   "A 2026. december 25-i hallgatói létszámkimutatás (s10) csak képzésenkénti bontást ad (pl. zongora: 248 állami, 136 fizetős, 148 külföldi), összesítő sort nem; összeget nem számoltam, ezért 2026 végi teljes hallgatói létszám nincs. Korábbi évek hivatalos létszámadatai hiányoznak: a közzétett „Мониторинг 2019” PDF-ből csak az aláírási blokk szövege nyerhető ki.",
-  "Oktatók: a 32 tanszéki lap teljes névsorából minden tudományos/oktatói besorolással (Профессор, Доцент, Старший преподаватель, Преподаватель, Ассистент) rendelkező személyt felvettem (601 bejegyzés, a több tanszéken is szereplők tanszékenként külön); a besorolás nélkül feltüntetett 52 személyt (jellemzően korrepetitor/концертмейстер) kihagytam. Óraadók és a tudományos központok munkatársai nem szerepelnek. Ahol a tanszéki lap nem nevez meg tantárgyat (19 bejegyzés), a fieldEn a tanszék szakterülete vagy az illető másik tanszéki bejegyzése alapján készült, ezt megjegyzés jelzi.",
+  "Oktatók: a 32 tanszéki lap teljes névsorából minden tudományos/oktatói besorolással (Профессор, Доцент, Старший преподаватель, Преподаватель, Ассистент) rendelkező személy szerepel (601 bejegyzés, a több tanszéken is szereplők tanszékenként külön); a besorolás nélkül feltüntetett 52 személy (jellemzően korrepetitor/концертмейстер) kimaradt. Óraadók és a tudományos központok munkatársai nem szerepelnek. Ahol a tanszéki lap nem nevez meg tantárgyat (19 bejegyzés), a szakterület-besorolás a tanszék szakterülete vagy az illető másik tanszéki bejegyzése alapján készült, ezt megjegyzés jelzi.",
   "Kreditértékek: a hivatalos programlista csak a képzési időt adja meg (5, 3, illetve 2 év), kreditszámot (зачётные единицы) nem.",
   "Nemzetközi hálózati tagságok (pl. AEC) és csereprogramok: a hivatalos közzétételi oldal csak két kétoldalú megállapodást sorol fel; hálózati tagságot intézményi szinten a letöltött lapok nem igazolnak. Az aec-music.eu taglistáját nem ellenőriztem.",
   "Korábbi dékánok és tanszékvezetők történeti sora csak részlegesen szerepel a kari és tanszéki lapokon (pl. a ФПК korábbi dékánjai 1972-től pontos dátumokkal); ezeket nem vettem fel külön tisztségviselőként.",
@@ -13827,7 +13827,7 @@
    "what": "G. G. Neuhaus és más 1930-as évekbeli vezetők címe",
    "a": "Személyi lapok (p_ney, p_sha, p_psh): „директор”.",
    "b": "Az idővonal (s4) címsorai és a hivatalos lista fejléce (s2: „Ректоры со дня основания”) „ректор”-t írnak.",
-   "resolution": "A személyi lapok korabeli megnevezését követtem (директор)."
+   "resolution": "Az adatok a személyi lapok korabeli megnevezését követik (директор)."
   },
   {
    "what": "Az elméleti-zeneszerzői kar szétválasztásának éve",
@@ -13869,7 +13869,7 @@
    "what": "Tanszékvezetők nevének írásmódja",
    "a": "Tanszéki lapok: „Конторович Лев Зиновьевич”, „Рудин Александр Израильевич”.",
    "b": "Közzétételi oldalak (s6, s8): „Конторович Лев Зямович”, „Рудин Александр Израилевич”.",
-   "resolution": "A tanszéki lapok írásmódját vettem át."
+   "resolution": "Az adatok a tanszéki lapok írásmódját követik."
   },
   {
    "what": "Az operai felkészítés tanszék (Кафедра оперной подготовки) alapítása",

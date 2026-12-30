@@ -6366,7 +6366,7 @@
    "src": [
     "l10"
    ],
-   "note": "A névsor nem ad meg tantárgyat; a fieldEn a tanszék szakterülete."
+   "note": "A névsor nem ad meg tantárgyat; a szakterület-besorolás a tanszék szakterülete."
   },
   {
    "name": "Fejérvári Zsolt",
@@ -6523,7 +6523,7 @@
    "src": [
     "l02"
    ],
-   "note": "A névsor nem ad meg tantárgyat; a fieldEn a tanszék szakterülete."
+   "note": "A névsor nem ad meg tantárgyat; a szakterület-besorolás a tanszék szakterülete."
   },
   {
    "name": "Gombai Tamás",
@@ -6567,7 +6567,7 @@
    "src": [
     "l10"
    ],
-   "note": "A névsor nem ad meg tantárgyat; a fieldEn a tanszék szakterülete."
+   "note": "A névsor nem ad meg tantárgyat; a szakterület-besorolás a tanszék szakterülete."
   },
   {
    "name": "Gráf Zsuzsanna",
@@ -8777,7 +8777,7 @@
    "src": [
     "l09"
    ],
-   "note": "A fieldEn a tanszék szakterülete (a megadott tantárgy nem hangszer- vagy szakmegnevezés)."
+   "note": "A szakterület-besorolás a tanszék szakterülete (a megadott tantárgy nem hangszer- vagy szakmegnevezés)."
   },
   {
    "name": "Némethy Attila",
@@ -9536,7 +9536,7 @@
     "p964"
    ],
    "quote": "Tudományos fokozat, egyetemi beosztás: mestertanár",
-   "note": "A névsor nem ad meg tantárgyat; a fieldEn a tanszék szakterülete."
+   "note": "A névsor nem ad meg tantárgyat; a szakterület-besorolás a tanszék szakterülete."
   },
   {
    "name": "Sebő Ferenc",
@@ -10733,7 +10733,7 @@
     "k1"
    ],
    "quote": "IVÁNYI-PAPP Mónika",
-   "note": "Csak a Kodály Intézet saját munkatársi lapján („Jelenlegi tanáraink”) szerepel, tantárgy megjelölése nélkül; a fieldEn az intézet szakterülete."
+   "note": "Csak a Kodály Intézet saját munkatársi lapján („Jelenlegi tanáraink”) szerepel, tantárgy megjelölése nélkül; a szakterület-besorolás az intézet szakterülete."
   },
   {
    "name": "Dr. Juhász Bence",
@@ -10748,7 +10748,7 @@
     "k1"
    ],
    "quote": "Dr. JUHÁSZ Bence",
-   "note": "Csak a Kodály Intézet saját munkatársi lapján („Jelenlegi tanáraink”) szerepel, tantárgy megjelölése nélkül; a fieldEn az intézet szakterülete."
+   "note": "Csak a Kodály Intézet saját munkatársi lapján („Jelenlegi tanáraink”) szerepel, tantárgy megjelölése nélkül; a szakterület-besorolás az intézet szakterülete."
   },
   {
    "name": "Kiss Boldizsár",
@@ -10763,7 +10763,7 @@
     "k1"
    ],
    "quote": "KISS Boldizsár",
-   "note": "Csak a Kodály Intézet saját munkatársi lapján („Jelenlegi tanáraink”) szerepel, tantárgy megjelölése nélkül; a fieldEn az intézet szakterülete."
+   "note": "Csak a Kodály Intézet saját munkatársi lapján („Jelenlegi tanáraink”) szerepel, tantárgy megjelölése nélkül; a szakterület-besorolás az intézet szakterülete."
   },
   {
    "name": "Lökösházi Mária",
@@ -10778,7 +10778,7 @@
     "k1"
    ],
    "quote": "LÖKÖSHÁZI Mária",
-   "note": "Csak a Kodály Intézet saját munkatársi lapján („Jelenlegi tanáraink”) szerepel, tantárgy megjelölése nélkül; a fieldEn az intézet szakterülete."
+   "note": "Csak a Kodály Intézet saját munkatársi lapján („Jelenlegi tanáraink”) szerepel, tantárgy megjelölése nélkül; a szakterület-besorolás az intézet szakterülete."
   },
   {
    "name": "Szécsi Lőrinc",
@@ -10793,7 +10793,7 @@
     "k1"
    ],
    "quote": "SZÉCSI Lőrinc",
-   "note": "Csak a Kodály Intézet saját munkatársi lapján („Jelenlegi tanáraink”) szerepel, tantárgy megjelölése nélkül; a fieldEn az intézet szakterülete."
+   "note": "Csak a Kodály Intézet saját munkatársi lapján („Jelenlegi tanáraink”) szerepel, tantárgy megjelölése nélkül; a szakterület-besorolás az intézet szakterülete."
   },
   {
    "name": "Szilágyi Áron",
@@ -10808,7 +10808,7 @@
     "k1"
    ],
    "quote": "SZILÁGYI Áron",
-   "note": "Csak a Kodály Intézet saját munkatársi lapján („Jelenlegi tanáraink”) szerepel, tantárgy megjelölése nélkül; a fieldEn az intézet szakterülete."
+   "note": "Csak a Kodály Intézet saját munkatársi lapján („Jelenlegi tanáraink”) szerepel, tantárgy megjelölése nélkül; a szakterület-besorolás az intézet szakterülete."
   },
   {
    "name": "Szirányi Borbála",
@@ -10823,7 +10823,7 @@
     "k1"
    ],
    "quote": "SZIRÁNYI Borbála",
-   "note": "Csak a Kodály Intézet saját munkatársi lapján („Jelenlegi tanáraink”) szerepel, tantárgy megjelölése nélkül; a fieldEn az intézet szakterülete."
+   "note": "Csak a Kodály Intézet saját munkatársi lapján („Jelenlegi tanáraink”) szerepel, tantárgy megjelölése nélkül; a szakterület-besorolás az intézet szakterülete."
   },
   {
    "name": "Dobos-Orosz Flóra",
@@ -10849,13 +10849,13 @@
   "Egyetemi beosztás: az oktatói névsor (lfze.hu/oktatok és a tanszéki oktatói lapok) csak nevet, tanszéket és tantárgyat közöl. A beosztást a 396 személyes oktatói adatlapról („Tudományos fokozat, egyetemi beosztás” sor), illetve a tanszéki lapok vezetői és szakirányfelelősi megnevezéseiből vettem; 120 oktatónál egyik lap sem közli (title: null). Az adatlapok egyéni életrajzok, keltezés nélkül: a beosztás elavult lehet (az észlelt eltérések a conflicts listában).",
   "Lefedettség: az egyetemi oktatói névsor mind a 396 neve szerepel (a 13 tanszék, a Doktori Iskola, a Kodály Intézet, az RTK és a „Tanszéken kívüli” szűrő szerint; a betűrendes névsorral egyeztetve), továbbá 7 név a kodaly.hu, 1 név az RTK lapjáról.",
   "A munkatársi címtár (apps.lfze.hu/contacts/list, „Munkatársak elérhetősége”) nem volt letölthető (a kapcsolat megszakadt), ezért a beosztásokat nem tudtam egységes hivatalos névjegyzékből ellenőrizni.",
-  "A tanszékvezetők és tanszékicsoport-vezetők megbízásának kezdő időpontját a hivatalos lapok nem közlik (from: null, asOf: 2026-12).",
+  "A tanszékvezetők és tanszékicsoport-vezetők megbízásának kezdő időpontját a hivatalos lapok nem közlik (a megbízás kezdete üres, az állapot időpontja: 2026-12).",
   "A Zongorakísérő-Korrepetitor és a Régi-zene Tanszéki Csoport vezetőjét a tanszéki lapok nem nevezik meg; a Rendkívüli Tehetségek Képzője vezetőjét sem a szervezeti egységek lapja, sem az RTK lapja nem nevezi meg.",
   "A Kodály Intézet 7 tanára (Iványi-Papp Mónika, Juhász Bence, Kiss Boldizsár, Lökösházi Mária, Szécsi Lőrinc, Szilágyi Áron, Szirányi Borbála) csak a kodaly.hu munkatársi lapján szerepel, tantárgy és beosztás nélkül.",
-  "Négy oktatónál (Fehér Ernő, Gesztesi Tóth László, Gődény Márta, Sarkady Katalin) a névsor nem ad meg tantárgyat. A több tanszékhez sorolt oktatóknál a unit mező az elsődlegesnek vett tanszék (a nem tanárképzési, a névsorban elsőként álló tanszék), a többi egység az otherUnits (sémán kívüli kiegészítő) és a note mezőben áll; a névsor maga nem jelöl elsődleges tanszéket.",
-  "A fieldEn a névsorban megadott tantárgy(ak) angol kulcsszava: főtárgy esetén a főtárgy, különben a legjellemzőbb tantárgy; a hangszeres művészi szakterület (például egy módszertant vagy kamarazenét tanító oktató hangszere) ebből nem mindig derül ki.",
-  "A Bartók Béla Zeneművészeti és Hangszerészképző Gyakorló Szakgimnázium (gyakorlóiskola) tanárait nem gyűjtöttem; a nem oktatási szervezeti egységek (igazgatóságok, osztályok) nem szerepelnek a units listában.",
-  "A tanszékek korábbi szerkezetét (történeti tanszékek, összevonások) nem kutattam: ez a részfájl csak a mai állapotot rögzíti."
+  "Négy oktatónál (Fehér Ernő, Gesztesi Tóth László, Gődény Márta, Sarkady Katalin) a névsor nem ad meg tantárgyat. A több tanszékhez sorolt oktatóknál szervezeti egységként az elsődlegesnek vett tanszék (a nem tanárképzési, a névsorban elsőként álló tanszék) szerepel, a többi egység a további szervezeti egységek között (az adatszerkezeten kívüli kiegészítés) és a megjegyzésben áll; a névsor maga nem jelöl elsődleges tanszéket.",
+  "A szakterület-besorolás a névsorban megadott tantárgy(ak) angol kulcsszava: főtárgy esetén a főtárgy, különben a legjellemzőbb tantárgy; a hangszeres művészi szakterület (például egy módszertant vagy kamarazenét tanító oktató hangszere) ebből nem mindig derül ki.",
+  "A Bartók Béla Zeneművészeti és Hangszerészképző Gyakorló Szakgimnázium (gyakorlóiskola) tanárait a kutatás nem gyűjtötte; a nem oktatási szervezeti egységek (igazgatóságok, osztályok) nem szerepelnek a szervezeti egységek listájában.",
+  "A tanszékek korábbi szerkezetére (történeti tanszékek, összevonások) a kutatás nem terjedt ki: ez a külön adatfájl csak a mai állapotot rögzíti."
  ],
  "conflicts": [
   {
@@ -10934,7 +10934,7 @@
    "what": "Az RTK oktatói",
    "a": "RTK-lap: „A 2025/26-os tanév oktatói” 35 név tárgyak szerint (forrás: r1)",
    "b": "lfze.hu oktatói névsor „Rendkívüli Tehetségek Képzője” szűrő: 43 név (forrás: l15)",
-   "resolution": "Az egyetemi névsor besorolását követtem (aktuális, keltezés nélküli lap); az RTK-lap az előző, 2025/26-os tanévre vonatkozik. A csak az RTK-lapon szereplő Dobos-Orosz Flóra asOf 2026 jelöléssel került be."
+   "resolution": "Az adatok az egyetemi névsor besorolását követik (aktuális, keltezés nélküli lap); az RTK-lap az előző, 2025/26-os tanévre vonatkozik. A csak az RTK-lapon szereplő Dobos-Orosz Flóra 2026-os állapot szerint került be."
   }
  ]
 }

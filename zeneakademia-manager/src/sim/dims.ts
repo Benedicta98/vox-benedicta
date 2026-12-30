@@ -119,6 +119,10 @@ export const HEAD_FORMS: Record<string, { acc: string; va: string; nak: string; 
 export const headOf = (i?: { head?: string } | null): string => (i?.head && HEAD_FORMS[i.head] ? i.head : 'rektor');
 export const headForm = (i: { head?: string } | null | undefined, k: 'acc' | 'va' | 'nak' | 'adj'): string => HEAD_FORMS[headOf(i)][k];
 export const capFirst = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+/** Az első számú vezető helyettesének megnevezése a vezető címéhez igazodik (az igazgató mellett igazgatóhelyettes, az elnök mellett alelnök áll); a terület a játék modelljének fogalma. */
+const VICE_BASE: Record<string, string> = { rektor: 'rektorhelyettes', igazgató: 'igazgatóhelyettes', főigazgató: 'főigazgató-helyettes', elnök: 'alelnök', dékán: 'dékánhelyettes' }, VICE_AREA: Record<string, string> = { edu: 'oktatási', art: 'művészeti', intl: 'nemzetközi' };
+export const viceBase = (i?: { head?: string } | null): string => VICE_BASE[headOf(i)];
+export const viceTitle = (i: { head?: string } | null | undefined, area?: string): string => (area && VICE_AREA[area] ? `${VICE_AREA[area]} ${viceBase(i)}` : viceBase(i));
 export const FACS: Record<string, string> = { inst: 'Hangszeres Kar', voc: 'Vokális és Karmesteri Kar', theo: 'Elméleti és Alkotóművészeti Kar', open: 'Nyitott Műfajok Kara' };
 /** A szak melyik stíluskörökhöz húz (kiinduló érdeklődés). */
 export const MAJOR_STYLE: Partial<Record<Major, Partial<Record<Style, number>>>> = { voice: { opera: 0.5 }, choir: { opera: 0.2, early: 0.15 }, church: { early: 0.45 }, folk: { folk: 0.7 }, jazz: { jazz: 0.7 }, early: { early: 0.7 }, harpsichord: { early: 0.5 }, organ: { early: 0.3 }, composition: { contemp: 0.4, modern: 0.2 }, cimbalom: { folk: 0.35 }, sax: { jazz: 0.3 }, perc: { contemp: 0.2 }, guitar: { early: 0.1 } };

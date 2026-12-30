@@ -18,6 +18,8 @@ function tour(o: NewGame, days: number): void {
   for (const view of [a.m.focus, 'mdw']) { if (!a.m.insts[view] || a.m.insts[view].founded > o.year!) continue; a.view = view;
     for (const s of SCREENS) { a.screen = s; look(`${o.year} ${o.role ?? 'observer'} ${view} ${s}`); }
     for (const [k, vals] of TABS) for (const v of vals) { a.ui[k] = v; a.screen = k === 't-tab' ? 'teachers' : k === 'c-tab' ? 'cur' : k === 'i-tab' ? 'intl' : k === 'a-tab' ? 'archive' : 'map'; look(`${o.year} ${view} ${k}=${v}`); }
+    // a „Dokumentált előzmények” öt allapja (a kutatási réteg forrásolt adatai)
+    a.screen = 'archive'; a.ui['a-tab'] = 'doc'; for (const v of ['lead', 'org', 'edu', 'hist', 'src']) { a.ui['d-tab'] = v; look(`${o.year} ${view} d-tab=${v}`); } a.ui['d-tab'] = 'lead';
   }
   const i = a.i, T = i.teachers.map((id) => a.m!.people[id]), real = T.find((t) => t.q), gen = T.find((t) => !t.q), stu = a.m.people[i.students[0]], alum = Object.values(a.m.people).find((p) => p.kind === 'alum');
   for (const p of [real, gen, stu, alum, a.m.people[i.rector ?? '']]) if (p) { a.sheets = [{ k: 'person', id: p.id }]; look(`személyi lap: ${p.name}`); }

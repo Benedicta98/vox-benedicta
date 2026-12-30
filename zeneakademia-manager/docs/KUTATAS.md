@@ -26,13 +26,13 @@ Valós személyhez a játék csak dokumentált szakmai adatot köt (név, tiszts
 |---|---|---|
 | `official` | az intézmény hivatalos honlapja: vezetőségi és szervezeti lapok, tanszéki és oktatói névsorok, intézménytörténet, képzési leírások, közlemények | 1087 |
 | `official-doc` | az intézmény hivatalos dokumentuma: éves jelentés, évkönyv, szervezeti ábra, alapszabály, szenátusi és választási jegyzőkönyv, felvételi szabályzat | 35 |
-| `register` | nemzeti vagy nemzetközi felsőoktatási nyilvántartás (NCES College Navigator / IPEDS, AEC tagjegyzék) | 9 |
+| `register` | nemzeti vagy nemzetközi felsőoktatási nyilvántartás (NCES College Navigator / IPEDS, AEC tagjegyzék) | 10 |
 | `government` | kormányzati közlés (kinevezési rendelet a hivatalos lapban) | 2 |
 | `press` | megbízható sajtó (Telex, Eduline, Infostart) | 10 |
-| `encyclopedia` | lexikon (a Wikipédia magyar, angol, német, francia, orosz, lengyel, cseh, finn és japán kiadása) | 159 |
+| `encyclopedia` | lexikon (a Wikipédia magyar, angol, német, francia, orosz, lengyel, cseh, finn és japán kiadása; köztük 124 életrajzi szócikk a Royal Academy of Music tanárairól) | 283 |
 | `other` | egyéb (a Wikidata egy-egy állítása, forrásként megnevezve) | 10 |
 
-Összesen **1312 forrás**, tíz nyelven: magyar 359, angol 280, német 276, francia 122, orosz 86, cseh 56, lengyel 50, finn 47, japán 35, svéd 1. A keresés és az olvasás minden intézménynél az ország nyelvén is történt, nem csak angolul.
+Összesen **1437 forrás**, tíz nyelven: angol 402, magyar 360, német 276, francia 123, orosz 87, cseh 56, lengyel 50, finn 47, japán 35, svéd 1. A keresés és az olvasás minden intézménynél az ország nyelvén is történt, nem csak angolul.
 
 A felhasználó által megnevezett forrásfajták közül:
 
@@ -45,19 +45,19 @@ Minden adat a forrásai alapján három fokozat egyikét kapja (`v`):
 
 | Fokozat | Jelentése | Darab |
 |---|---|---|
-| **hiv** – hivatalos forrás | legalább egy forrása hivatalos (intézményi lap vagy dokumentum, nyilvántartás, kormányzati közlés) | 8679 |
+| **hiv** – hivatalos forrás | legalább egy forrása hivatalos (intézményi lap vagy dokumentum, nyilvántartás, kormányzati közlés) | 8680 |
 | **meg** – több független forrás | hivatalos forrása nincs, de legalább két, egymástól független kiadó állítja | 9 |
-| **egy** – egy forrás | egyetlen, nem hivatalos kiadó állítja (jellemzően lexikon) | 970 |
+| **egy** – egy forrás | egyetlen, nem hivatalos kiadó állítja (jellemzően lexikon) | 1167 |
 
 A függetlenséget a program a kiadó alapján számolja: a Wikipédia különböző nyelvű kiadásai egy kiadónak számítanak, ugyanannak az intézménynek két lapja szintén.
 
 **Elsőbbségi sorrend a játékban:** hivatalos forrás → több független forrás → egy forrás → a korábbi kézi sorok → Wikidata. Ha ugyanarról a tényről (például egy vezetői megbízásról) a kutatási rétegnek és a Wikidatának is van sora, a kutatott sor érvényes, a Wikidata-sor nem jelenik meg mellette.
 
-**Ellentmondó források.** Ha két forrás mást állít, a kutatás a hivatalosabb és frissebb forrást követi, az eltérést pedig a fájl `conflicts` szakaszában rögzíti (mit állít az egyik, mit a másik, melyiket követi az adat és miért). A játék „Források és hiányok” lapja ezeket intézményenként megmutatja. Összesen 217 ilyen eltérés van rögzítve.
+**Ellentmondó források.** Ha két forrás mást állít, a kutatás a hivatalosabb és frissebb forrást követi, az eltérést pedig a fájl `conflicts` szakaszában rögzíti (mit állít az egyik, mit a másik, melyiket követi az adat és miért). A játék „Források és hiányok” lapja ezeket intézményenként megmutatja. Összesen 213 ilyen eltérés van rögzítve.
 
 ### 2.3 Gépi idézetellenőrzés
 
-Minden adathoz tartozik egy **szó szerinti idézet** a forrásból. A `tools/research/check.mjs` minden idézetet visszakeres a forrás letöltött pillanatképének szövegében (szóköz- és írásjel-normalizálás után), és a személyneveket is ellenőrzi. Az adat csak akkor „gépileg ellenőrzött” (`chk`), ha az idézet megvan a pillanatképben. A jelenlegi állományban **mind a 9658 adat gépileg ellenőrzött**; hibás (idézet nélküli, sémahibás) adat nem maradt a fájlokban.
+Minden adathoz tartozik egy **szó szerinti idézet** a forrásból. A `tools/research/check.mjs` minden idézetet visszakeres a forrás letöltött pillanatképének szövegében (szóköz- és írásjel-normalizálás után), és a személyneveket is ellenőrzi. Az adat csak akkor „gépileg ellenőrzött” (`chk`), ha az idézet megvan a pillanatképben. A jelenlegi állományban **mind a 9856 adat gépileg ellenőrzött**; hibás (idézet nélküli, sémahibás) adat nem maradt a fájlokban.
 
 Ez azt igazolja, hogy az adat valóban szerepel a megnevezett forrásban a lekérés napján. Azt nem igazolja, hogy a forrás maga hibátlan: ezért számít a forrás fajtája és a független megerősítés.
 
@@ -68,7 +68,7 @@ Minden dokumentált adat mellett ott van:
 - a **forrás(ok)**: cím, kiadó, fajta, nyelv, **URL**;
 - a **lekérés napja** (`acc`), és ha a lap közli, a **forrás saját kelte** (`date`);
 - az **érvényességi időszak**: `from`–`to` (év, hónap vagy nap pontossággal), vagy `asOf` (a lap állapota egy időpontban), a számadatoknál és eseményeknél `year`;
-- a **szó szerinti idézet** és, ha kell, magyarázó megjegyzés;
+- a **szó szerinti idézet** a forrás nyelvén és, ha kell, magyar nyelvű magyarázó megjegyzés;
 - az ellenőrzöttségi fokozat és a független kiadók száma.
 
 A növendékeknél (`alumni`) és néhány névváltozatnál a források nem közölnek időszakot: ezek időszak nélkül, tájékoztató adatként szerepelnek, a játék kezdő névsorába innen senki sem kerül.
@@ -158,6 +158,7 @@ A nyitott végű adat korlátja azért kell, mert a „2010-től rektorhelyettes
 
 - Az intézmény élén a kezdőnapon a **kezdőévre dokumentált vezető** áll, a **kor szerinti címmel** (a Zeneakadémián 1875-től igazgató, 1965-ben főigazgató, 1990-ben már rektor; a Juilliardon 1925-ben igazgató, ma elnök; a londoni akadémiákon igazgató; a Sibelius Akadémián ma dékán).
 - A megbízott vezető megbízottként szerepel; a kijelölt, még hivatalba nem lépett utód nem vezető.
+- A helyettesek megnevezése a vezető kor szerinti címéhez igazodik: igazgató mellett igazgatóhelyettes, főigazgató mellett főigazgató-helyettes, elnök mellett alelnök, dékán mellett dékánhelyettes, rektor mellett rektorhelyettes.
 - A dokumentált vezetőt más intézmény névsora nem viheti el (ha a források ugyanarra az évre máshol oktatóként is említik).
 - Az intézmény a **kor szerinti nevét** viseli (Országos Magyar Királyi Zeneakadémia, Liszt Ferenc Zeneművészeti Főiskola stb.).
 - Ha a kezdőévre nincs dokumentált vezető, a játék generált vezetőt állít az intézmény élére, és ezt generált szereplőként jelöli.
@@ -210,7 +211,7 @@ A nyitott végű adat korlátja azért kell, mert a „2010-től rektorhelyettes
 | Forrás | Mi történt | Következmény |
 |---|---|---|
 | `web.archive.org` (archivált lapok) | a munkakörnyezet hálózati szabályai szerint nem engedélyezhető | a megszűnt vagy átírt hivatalos lapok korábbi állapota nem volt olvasható; a történeti adatok az intézménytörténeti lapokra és lexikonra támaszkodnak |
-| Royal Academy of Music (`www.ram.ac.uk`) | minden lap robotellenőrzést ad (HTTP 403); a program ezt nem kerüli meg | hivatalos forrásból nincs adat; a vezetők, a történet és az oktatói pályák lexikonból valók |
+| Royal Academy of Music (`www.ram.ac.uk`) | minden lap robotellenőrzést ad (HTTP 403); a program ezt nem kerüli meg | hivatalos forrásból nincs adat; a vezetők, a történet, a tanszékek és 123 keltezett tanári állás (1822–2020) lexikonból valók: az intézményi szócikkekből és 124 életrajzi szócikkből, „egy forrás” fokozattal |
 | New England Conservatory (`necmusic.edu`) | ugyanez | a mai vezetőség, a tanszékvezetők és az oktatói névsor hiányos; a nyilvántartási adatok az NCES-ből valók |
 | HESA (brit felsőoktatási statisztika) | robotellenőrzés | a brit intézmények hivatalos statisztikája hiányzik; az RCM adatai a saját éves jelentéséből valók |
 | Hochschulkompass, WHED | robotellenőrzés, illetve tiltás | a német intézmények nyilvántartási adatai hiányoznak |
@@ -224,6 +225,7 @@ A nyitott végű adat korlátja azért kell, mert a „2010-től rektorhelyettes
 - **Születési évek.** A mai oktatók többségénél nem dokumentált (lásd 6.6).
 - **Zenei létszám a vegyes intézményeknél.** Több egyetem csak összlétszámot közöl (Mozarteum, Berlin, Juilliard).
 - **Hivatalos vezetői lista.** Több intézmény nem közöl teljes, hivatalos vezetői névsort (Lipcse, Curtis, HAMU, NEC): ott a lista részben lexikonból való, egy forrással.
+- **Betöltetlen vezetői évek.** Ahol a források két vezető között nem neveznek meg vezetőt (például a Royal Academy of Musicon William Sterndale Bennett 1875. februári halála és az utód 1876-os hivatalba lépése között), ott a kezdőnapon generált vezető áll.
 - **Három bostoni vezető neve** (1958–62, 1962–67, 1977–82) csak cirill betűs forrásból ismert; a latin betűs alak átírás, ezt az adatlap jelzi.
 - A Wikidata nyitott végű állításai a lekérdezéskori állapotot tükrözik; ezeket a játék csak ott használja, ahol a kutatási réteg nem ad adatot.
 

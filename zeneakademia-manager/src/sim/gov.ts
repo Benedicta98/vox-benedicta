@@ -7,7 +7,7 @@
  * szabály, nem jellemrajz), és a szavazata a szimuláció eseménye, nem dokumentált tény.
  */
 import { clamp, num as huNum } from '../engine/index.ts';
-import { AREA_HU, AREAS, DEPTS, FACS, MAJOR_HU, NPD, PD, PDIM, PDIMS, SK, TR, capFirst, headForm, headOf, plabel, type Major } from './dims.ts';
+import { AREA_HU, AREAS, DEPTS, FACS, MAJOR_HU, NPD, PD, PDIM, PDIMS, SK, TR, capFirst, headForm, headOf, plabel, viceTitle, type Major } from './dims.ts';
 import { acc, addStat, ageOf, chron, deptOf, dropPerson, fit, headcount, influence, inst, leaveInst, liveDepts, liveInsts, note, posOf, relOf, rngOf, shiftRel, studentsOf, teachersOf, uid, yearOf } from './core.ts';
 import { available, mpos } from './methods.ts';
 import { methodMix, polPos, teacherMean, updateProfile, voterPos } from './profile.ts';
@@ -338,7 +338,7 @@ export function appointVices(m: MWorld, i: Inst, fresh: boolean): void {
     const cur = m.people[i.vices[k] ?? '']; if (cur && !fresh) continue; if (manual) continue; if (T.length < 12 && k !== 'edu') { if (cur?.t) { delete cur.t.office; delete cur.t.of; } i.vices[k] = null; continue; }
     const C = T.filter((t) => eligible(m, t) && t.t!.rank >= 2 && (!t.t!.office || t.id === cur?.id) && !t.you), sc = (t: P): number => 0.8 * fit(rp, voterPos(m, t)) + 0.5 * t.sk[SK.lead] + (k === 'art' ? 0.5 * t.fame : k === 'intl' ? 0.5 * t.sk[SK.net] : 0.5 * t.sk[SK.ped]) + 0.003 * relOf(rec, t);
     const c = [...C].sort((a, b) => sc(b) - sc(a) || (a.id < b.id ? -1 : 1))[0]; if (!c || c.id === cur?.id) continue;
-    if (cur?.t) { delete cur.t.office; delete cur.t.of; } setOffice(i, c, 'vice', k); i.vices[k] = c.id; note(m, c, `${VICE_HU[k] ?? 'Rektorhelyettes'} lett (${i.short}).`);
+    if (cur?.t) { delete cur.t.office; delete cur.t.of; } setOffice(i, c, 'vice', k); i.vices[k] = c.id; note(m, c, `${capFirst(viceTitle(i, k))} lett (${i.short}).`);
   }
 }
 export const VICE_HU: Record<string, string> = { edu: 'Oktatási rektorhelyettes', art: 'Művészeti rektorhelyettes', intl: 'Nemzetközi rektorhelyettes' };
@@ -372,8 +372,8 @@ export function fillOffices(m: MWorld, i: Inst): void {
 /** A rektor kinevez egy rektorhelyettest (a játékos rektor parancsa). */
 export function appoint(m: MWorld, i: Inst, k: string, who: P): boolean {
   if (!(k in i.vices) || who.inst !== i.id || !who.t || who.t.rank >= 4 || who.t.office === 'rector') return false; const cur = m.people[i.vices[k] ?? ''];
-  if (cur?.t) { delete cur.t.office; delete cur.t.of; } setOffice(i, who, 'vice', k); i.vices[k] = who.id; note(m, who, `${VICE_HU[k] ?? 'Rektorhelyettes'} lett (${i.short}).`);
-  chron(m, 'lead', `${i.short}: az új ${(VICE_HU[k] ?? 'rektorhelyettes').toLowerCase()} ${who.name}.`, { inst: i.id, who: [who.id], w: i.id === m.focus ? 0.45 : 0.25 }); return true;
+  if (cur?.t) { delete cur.t.office; delete cur.t.of; } setOffice(i, who, 'vice', k); i.vices[k] = who.id; note(m, who, `${capFirst(viceTitle(i, k))} lett (${i.short}).`);
+  chron(m, 'lead', `${i.short}: az új ${viceTitle(i, k)} ${who.name}.`, { inst: i.id, who: [who.id], w: i.id === m.focus ? 0.45 : 0.25 }); return true;
 }
 /**
  * Kihívás egy tanszékvezetői vagy dékáni tisztségért: az érintett oktatók szavaznak a hivatalban lévő és a kihívó között.

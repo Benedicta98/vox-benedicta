@@ -5,9 +5,9 @@ import { OPEN_MAX, realInstById, staleLeaderIn } from '../data/db.ts';
 import { anchors, researchOf } from '../data/research.ts';
 import { countryName } from '../sim/context.ts';
 import { ageOf, headcount, liveDepts, staffcount, studentsOf, teachersOf } from '../sim/core.ts';
-import { capFirst, FACS, headOf, MAJOR_HU, MAJORS, PAXES, PD, PDIM, plabel, PROG_HU, PROGS, SK, type Major } from '../sim/dims.ts';
+import { capFirst, FACS, headOf, viceTitle, MAJOR_HU, MAJORS, PAXES, PD, PDIM, plabel, PROG_HU, PROGS, SK, type Major } from '../sim/dims.ts';
 import { expenseOf, incomeOf } from '../sim/finance.ts';
-import { fmtM, VICE_HU } from '../sim/gov.ts';
+import { fmtM } from '../sim/gov.ts';
 import { num } from '../engine/index.ts';
 import type { App } from './app.ts';
 import type { Inst, MWorld, P } from '../sim/types.ts';
@@ -26,7 +26,7 @@ export function overview(a: App): Child {
         stat('Presztízs', pts(i.prestige), rank ? `${rank}. a nemzetközi rangsorban` : undefined, { on: () => a.go('intl') }), stat('Hallgatói elégedettség', pts(i.ssat)), stat('Oktatói elégedettség', pts(i.tsat)),
         stat('Tavalyi egyenleg', b ? fmtM(bal, i) : '–', i.fin.austerity ? 'megszorítás van érvényben' : undefined, { on: () => a.go('fin') }), stat('Napirenden', String(open), 'nyitott javaslat', { on: () => a.go('senate') })), sampled(i)),
       sec('Vezetés', kv(capFirst(headOf(i)), [who(a, i.rector), officeTag(m, i, rec)], rec ? `${yr(i.rectorSince)} óta · ${i.rectorTerms}. ciklus${i.head ? ' · a cím a kezdőévre dokumentált megnevezés' : ''}` : 'a tisztség betöltetlen'), kv(`Következő ${headOf(i)}választás`, dt(i.nextRector)),
-        Object.entries(i.vices).map(([k, id]) => kv(VICE_HU[k] ?? 'Rektorhelyettes', who(a, id, { tag: true }))), Object.entries(i.deans).map(([k, id]) => kv(`Dékán – ${FACS[k] ?? k}`, who(a, id, { tag: true }))),
+        Object.entries(i.vices).map(([k, id]) => kv(capFirst(viceTitle(i, k)), who(a, id, { tag: true }))), Object.entries(i.deans).map(([k, id]) => kv(`Dékán – ${FACS[k] ?? k}`, who(a, id, { tag: true }))),
         note('A kezdőnap utáni kinevezések és választások a szimuláció eseményei.'), stale ? note(`A nyilvános adatbázis utolsó vezetői adata: ${stale.p.n} (${String(stale.r[1])}, ${String(stale.r[2]).slice(0, 4)}-tól, záró dátum nélkül). ${OPEN_MAX} évnél régebbi lezáratlan adatot a játék nem tekint a kezdőnapon érvényes ténynek, ezért a kezdőnapon generált szereplő került az intézmény élére.`) : null),
       sec(['Pedagógiai profil', btn('Térkép', () => a.go('map'), { small: true, kind: 'ghost' })], h('p', null, h('b', null, plabel(i.pos))), PAXES.map((d) => dimRow(PDIM[d].name, PDIM[d].lo, PDIM[d].hi, i.pos[PD[d]], { ref: wm[PD[d]], from: i.pos0[PD[d]], hint: PDIM[d].note })),
         note('Vastag jelölő: az intézmény most; vékony vonal: a világ átlaga; színes szakasz: elmozdulás a kezdőnap óta. Modellértékek.')),

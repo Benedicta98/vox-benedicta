@@ -122,7 +122,7 @@ A hatások kétéves felezési idővel csengenek le, és évente megújulnak; a 
 
 ## 5. Build és függőségek
 
-A ZM a közös motort relatív útvonalon, forrásból éri el (`../political-simulator/src`), ezért a két mappának egymás mellett kell lennie. A `tools/build.mjs` a GPS moduljait mellékhatás nélkülinek jelöli, így az önálló változatba csak a ténylegesen használt alapréteg és felületi készlet kerül be (2,3 MB), az összekapcsoltba a teljes politikai szimuláció (6,9 MB).
+A ZM a közös motort relatív útvonalon, forrásból éri el (`../political-simulator/src`), ezért a két mappának egymás mellett kell lennie. A `tools/build.mjs` a GPS moduljait mellékhatás nélkülinek jelöli, így az önálló változatba csak a ténylegesen használt alapréteg és felületi készlet kerül be, az összekapcsoltba a teljes politikai szimuláció. A méretek nagy részét a beépített adatbázis adja (az önálló változat nagyjából 6,3 MB, az összekapcsolt 10,9 MB).
 
 A GPS futásidejű függőség nélküli; a ZM is az. Fejlesztői függőség: TypeScript, esbuild, az Archivo betűtípus. A ZM típusellenőrzése a GPS érintett forrásait is ellenőrzi, ezért a GPS `node_modules` mappájának is telepítve kell lennie (`npm ci` mindkét mappában).
 

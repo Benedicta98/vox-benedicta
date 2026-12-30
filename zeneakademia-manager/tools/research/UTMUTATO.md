@@ -13,6 +13,7 @@ Ez a leírás a `data/research/<azonosító>.json` fájlok készítésének szab
 7. **Személyek:** csak nyilvános szakmai adat (név, tisztség, szakterület, időszak). Valós személyhez nem rendelünk pedagógiai nézetet, jellemzést, értékelést. Dokumentált módszer vagy reform a `methods` listába kerül, forrással és idézettel.
 8. **Hallgatók:** nem gyűjtünk hallgatói névsort. Az `alumni` listába csak olyan egykori vagy jelenlegi hallgató kerülhet, akit az intézmény maga vagy megbízható nyilvános forrás név szerint, szakmai összefüggésben bemutat (nevezetes növendékek, díjazottak).
 9. **Történelmi adatok:** a régi vezetőket, szerkezetet és megnevezéseket a korabeli alakjukkal add meg (például igazgató, főigazgató, rektor), a forrás szerint.
+10. **A kutatói szöveg magyarul készül.** A megjegyzés (`note`), a hiányok (`gaps`) és az ellentmondások (`conflicts`) leírása a játék felületén is megjelenik: közérthető magyar mondatokban írd, belső mezőnevek nélkül. Az idézet, a nevek, az egységnevek és a tisztségnevek a forrás nyelvén maradnak.
 
 ## Eszközök
 

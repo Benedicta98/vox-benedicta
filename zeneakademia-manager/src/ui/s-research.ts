@@ -68,8 +68,8 @@ export function researchBody(a: App, i: Inst, tab: string, y0: number): Child {
     sec('Amit a kutatás nem talált meg', I.gaps.length ? box('mod', 'Hiányok', h('ul', { class: 'ul' }, I.gaps.map((g, k) => h('li', { key: k }, g)))) : empty('A kutatás nem jelzett hiányt.'),
       I.conflicts.length ? box('mod', 'Ellentmondások a források között', I.conflicts.map((c, k) => h('div', { key: k }, kv(c.what, '', [String(typeof c.a === 'string' ? c.a : JSON.stringify(c.a)), ' ↔ ', String(typeof c.b === 'string' ? c.b : JSON.stringify(c.b))]), h('p', { class: 'note' }, `Döntés: ${c.resolution}`)))) : null,
       note('A hiányzó szereplőket és adatokat generált karakterek és modellbecslések pótolják; ezek a felületen „generált”, illetve „modell” jelölést viselnek.')),
-    h('section', { class: 'sec zfull' }, h('h3', null, 'Források jegyzéke'), tbl(['Forrás', 'Kiadó', 'Fajta', 'Lekérve', 'Ujjlenyomat'], I.sources.map((s) => [h('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, s.title), s.pub, KIND_HU[s.kind] ?? s.kind, s.acc, s.sha ?? '–'])),
-      note('Az ujjlenyomat a letöltött forrás SHA-256 összegének eleje: ezzel a szöveggel vetette össze a program az idézeteket. Az archivált weblapok (web.archive.org) ebből a környezetből nem voltak elérhetők.')));
+    h('section', { class: 'sec zfull' }, h('h3', null, 'Források jegyzéke'), tbl(['Jel', 'Forrás', 'Kiadó', 'Fajta', 'Lekérve', 'Ujjlenyomat'], I.sources.map((s) => [s.id, h('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, s.title), s.pub, KIND_HU[s.kind] ?? s.kind, s.acc, s.sha ?? '–'])),
+      note('A megjegyzésekben, a hiányoknál és az ellentmondásoknál zárójelben álló jel (például s7) ennek a jegyzéknek a „Jel” oszlopára utal. Az ujjlenyomat a letöltött forrás SHA-256 összegének eleje: ezzel a szöveggel vetette össze a program az idézeteket. Az archivált weblapok (web.archive.org) ebből a környezetből nem voltak elérhetők.')));
 }
 /** Érvényes-e a kutatott adat a játék kezdőévében (a felület jelöléseihez). */
 export const liveAt = (I: RInst, f: RFact, y0: number, sec?: RSection): boolean => (sec ? liveIn(I, sec, f, y0) : validIn(f, y0, I.researched));

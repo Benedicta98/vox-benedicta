@@ -15,17 +15,19 @@ cd zeneakademia-manager && npm ci
 npm run build      # dist/index.html (önálló) és dist/kozos.html (összekapcsolt)
 npm run dev        # fejlesztői kiszolgáló: http://localhost:5179 (összekapcsolt: /kozos)
 npm run check      # típusellenőrzés
-npm test           # 32 teszt, nagyjából 45 másodperc
+npm test           # 39 teszt, nagyjából 35 másodperc
 npm run longrun -- --from 2026 --years 50     # önálló hosszú futás, jelentéssel
-npm run data       # a valós adatbázis újraépítése a Wikidatából
+npm run data       # a kiegészítő adatbázis újraépítése a Wikidatából
+npm run research:check -- lfze   # egy kutatási fájl sémájának és idézeteinek ellenőrzése
+npm run research:build           # a kutatási index és a lefedettségi jelentés újraépítése
 ```
 
 A build két, egyenként egyetlen HTML-fájlból álló játékot ad. Hálózat és kiszolgáló nélkül, böngészőben megnyitva futnak; a mentések a böngésző saját tárába (IndexedDB) kerülnek, és fájlba is kivihetők.
 
 | Fájl | Mit tartalmaz | Méret |
 |---|---|---|
-| `dist/index.html` | önálló változat, a politikai szimuláció kódja nélkül | 2,3 MB |
-| `dist/kozos.html` | összekapcsolt változat: a kezdőképernyőn választható, hogy a zenei világ a politikai szimulátor világával közös naptárban induljon | 6,9 MB |
+| `dist/index.html` | önálló változat, a politikai szimuláció kódja nélkül | 6,3 MB |
+| `dist/kozos.html` | összekapcsolt változat: a kezdőképernyőn választható, hogy a zenei világ a politikai szimulátor világával közös naptárban induljon | 10,9 MB |
 
 ## Mit tud
 
@@ -40,16 +42,19 @@ A build két, egyenként egyetlen HTML-fájlból álló játékot ad. Hálózat 
 - **Pénzügyek:** állami támogatás, tandíj, ösztöndíj, alapítványi vagyon, magántámogatók, koncertbevétel, pályázatok; bérek, hangszerbeszerzés, felújítás, digitális beruházás. Megszorítás, fizetésképtelenség, megszűnés.
 - **Környezet:** kormányváltás, oktatáspolitika, kulturális költségvetés, infláció, nemzetközi kapcsolatok, autonómia, kulturális szabadság, demográfia. Önálló módban saját modellből, összekapcsolva a politikai szimulátor világából. A zenei intézmények összesítve visszahatnak az ország kulturális életére, oktatási színvonalára és nemzetközi presztízsére.
 
-## Dokumentált adat és szimulált tartalom
+## Dokumentált adat, becsült modellérték, szimulált tartalom
 
-A játék valós intézményekkel és valós, nyilvános adatbázisban (Wikidata) szereplő személyekkel indul, de a kettőt mindenütt külön kezeli.
+A játék valós intézményekkel és valós, nyilvános forrásokban szereplő személyekkel indul. A dokumentált adatok elsődleges rétege egy **többforrású kutatás**: mind a tizenhat intézményről hivatalos intézményi lapokból és dokumentumokból (vezetőségi és tanszéki lapok, oktatói névsorok, szervezeti ábrák, éves jelentések, kinevezési közlemények), felsőoktatási nyilvántartásokból, sajtóból és lexikonból, tíz nyelven összeállított adatállomány. Minden adat mellett ott a forrás URL-je, a lekérés napja, az érvényességi időszak és egy szó szerinti idézet, amelyet a program visszakeres a letöltött forrásban. A Wikidata kiegészítő réteg: ott ad adatot, ahol a kutatás nem talált forrást.
 
-- **Dokumentált:** születési adat, szakterület, tanulmányok, munkahelyek, tisztségek, díjak, nyilvánosan ismert tanár–tanítvány kapcsolatok. A személyi lapon a „Dokumentált pálya” dobozban, forrásmegjelöléssel.
-- **Szimulált:** a kezdőnap utáni minden esemény. Valós személy pályája a kezdőnaptól a szimuláció útját járja, és eltérhet a valóságtól; ez a „A szimulációban” dobozban látszik.
-- **Játékértékek:** modellszámok, külön dobozban. Valós személyhez a játék nem rendel jellemvonást, saját pedagógiai álláspontot, botrányt, konfliktust vagy halálesetet; a jellemvonásai semlegesek, a tanszéke vonalán áll, pedagógiai iskolának nem tagja.
-- **Hiányzó szereplők:** a nem nyilvános hallgatói adatokat a játék nem gyűjti; a hiányzó oktatókat és hallgatókat generált szereplők pótolják, akikből tanár, tanszékvezető, rektor lehet.
+A játék három réteget különít el, mindenütt jelölve:
 
-A részletek: [docs/ADATFORRASOK.md](docs/ADATFORRASOK.md).
+- **Dokumentált:** vezetők és tisztségviselők a kor szerinti címükkel, intézménynevek, szervezeti egységek, létszámok, oktatók szakterülettel és beosztással, képzések, dokumentált módszerek és reformok, partnerek; a személyeknél születési adat, tanulmányok, munkahelyek, díjak, tanár–tanítvány kapcsolatok. A személyi lapon a „Dokumentált pálya” dobozban, az archívum „Dokumentált előzmények” lapján, forrással és az ellenőrzöttség fokával (hivatalos forrás, több független forrás, egy forrás).
+- **Becsült modellérték:** amit a program dokumentált adatból szabállyal számít: a kezdőlétszám a dokumentált támpontok között, a születési év nélküli személy életkora, a képességek és az ismertség, a tanszékek részesedése. Valós személyhez a játék nem rendel jellemvonást, saját pedagógiai álláspontot, botrányt, konfliktust vagy halálesetet.
+- **Szimulált:** a kezdőnap utáni minden esemény. Valós személy pályája a kezdőnaptól a szimuláció útját járja, és eltérhet a valóságtól.
+
+A kezdőnap korhű: a kezdőévre dokumentált vezető áll az intézmény élén a kor szerinti címmel (igazgató, főigazgató, rektor, elnök, dékán), az intézmény a korabeli nevét viseli, a tanszékek a kezdőévre dokumentált szervezeti egységekből állnak össze, és tisztséget valós személy csak ott tölt be, ahol forrás nevezi meg. Generált szereplő ott szerepel, ahol a kutatás után sem maradt elég dokumentált személy; a nem nyilvános hallgatói adatokat a játék nem gyűjti.
+
+A részletek: [docs/KUTATAS.md](docs/KUTATAS.md) (módszer, forrásrangsor, szabályok, hiányok), [docs/kutatas/lefedettseg.md](docs/kutatas/lefedettseg.md) (intézményenkénti lefedettség), [docs/ADATFORRASOK.md](docs/ADATFORRASOK.md) (a Wikidata-alapú kiegészítő réteg).
 
 ## Dokumentáció
 
@@ -57,7 +62,10 @@ A részletek: [docs/ADATFORRASOK.md](docs/ADATFORRASOK.md).
 |---|---|
 | [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md) | a modulok, a világállapot, a léptetés rendje, a modell fő szabályai |
 | [docs/INTEGRACIO.md](docs/INTEGRACIO.md) | a közös motor és a két játék közötti integrációs felület |
-| [docs/ADATFORRASOK.md](docs/ADATFORRASOK.md) | a valós adatbázis forrásai, mezői, darabszámai, ismert hiányai |
+| [docs/KUTATAS.md](docs/KUTATAS.md) | a többforrású kutatás: források és rangsoruk, gépi idézetellenőrzés, a dokumentált adatból játékba vezető szabályok, ismert hiányok |
+| [docs/kutatas/lefedettseg.md](docs/kutatas/lefedettseg.md) | gépileg előállított lefedettségi jelentés intézményenként: mit talált és mit nem talált a kutatás |
+| [tools/research/UTMUTATO.md](tools/research/UTMUTATO.md) | a kutatási adatfájlok formátuma és a gyűjtés szabályai |
+| [docs/ADATFORRASOK.md](docs/ADATFORRASOK.md) | a Wikidata-alapú kiegészítő adatbázis forrásai, mezői, darabszámai, ismert hiányai |
 | [docs/TESZTEREDMENYEK.md](docs/TESZTEREDMENYEK.md) | a tesztek és a 10, 25, 50 éves önálló futások eredménye |
 | [docs/futasok/](docs/futasok/) | a hosszú futások teljes jelentései |
 
@@ -66,5 +74,8 @@ A részletek: [docs/ADATFORRASOK.md](docs/ADATFORRASOK.md).
 - A tanévrend egységes modellnaptár: minden ország intézményei ugyanazt a ritmust követik.
 - A kiemelt intézményen kívül a többi intézmény szereplői mintával futnak (egy szereplő több embert képvisel).
 - A pénzügyi nagyságrendek, a fizetések és a tandíjak modellértékek, nem az intézmények valós költségvetései.
-- A valós adatbázis a Wikidata lefedettségét tükrözi: a régebbi nemzedékek, a szólisták és a zeneszerzők felülreprezentáltak; tanszékvezetői, dékáni megbízatások alig szerepelnek benne. A Zeneakadémia vezetőinek sora megjelölt kézi sorokból áll: forrásuk a magyar Wikipédia szócikkének vezetőlistája, a hivatalos intézménytörténettel nem vetettük össze. A jelenlegi rektornak nincs azonosítható Wikidata-eleme, ezért róla csak a név, a szakterület és a tisztség szerepel (lásd az adatforrások leírását).
+- A kutatási réteg a 2026. decemberi nyilvános forrásokat tükrözi. A hivatalos lapok a mai oktatókat sorolják fel: a korábbi évtizedek tanári kara a legtöbb intézménynél csak a neves tanárok lexikonbeli felsorolásából és a Wikidatából ismert, ezért a korai kezdőéveknél több a generált oktató. A mai tisztségviselők megbízásának kezdőnapját és az oktatók születési évét a lapok többnyire nem közlik (az életkor ilyenkor jelölt becslés).
+- Néhány forrás nem volt elérhető: az archivált weboldalak (web.archive.org), a londoni Royal Academy of Music és a bostoni New England Conservatory hivatalos honlapja, valamint a brit és a német felsőoktatási nyilvántartás (robotellenőrző lapot adnak, amelyet a program nem kerül meg). Ezeknél az intézményeknél az adatok lexikonból és nyilvántartásból valók; a részleteket a [docs/KUTATAS.md](docs/KUTATAS.md) 7. pontja sorolja fel.
+- A nem latin betűs (orosz, japán) szervezetiegység-nevekből a játék nem képez tanszéket: Moszkvánál és Tokiónál a tanszékek általános nevűek, a dokumentált egységek az archívumban olvashatók.
+- A kar, a tanszékek részesedése a felvételi helyekből és a rektorhelyettesi területek a játék modelljének fogalmai; nem minden valós intézménynek vannak karai.
 - Az összekapcsolt módban a politikai világ megfigyelő módban, magától él: a két játék egyszerre, egy felületről még nem játszható.

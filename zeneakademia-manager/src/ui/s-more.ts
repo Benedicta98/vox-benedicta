@@ -6,7 +6,7 @@ import { describeRec, factOf, MANUAL_SOURCE, person as dbPerson, pupilsOf, nameO
 import { srcLine } from './s-research.ts';
 import { countryName } from '../sim/context.ts';
 import { ageOf, deptOf, liveDepts, studentsOf, teachersOf } from '../sim/core.ts';
-import { AREA_HU, AREAS, headOf, MAJOR_HU, PATH, PATHS, PAXES, PD, PDIM, PDIMS, plabel, PROG_HU, RANKS, SKILL_HU, SKILLS, STYLE_HU, STYLES, TRAIT_HU, TRAITS } from '../sim/dims.ts';
+import { AREA_HU, AREAS, capFirst, headOf, viceBase, viceTitle, MAJOR_HU, PATH, PATHS, PAXES, PD, PDIM, PDIMS, plabel, PROG_HU, RANKS, SKILL_HU, SKILLS, STYLE_HU, STYLES, TRAIT_HU, TRAITS } from '../sim/dims.ts';
 import { canFound } from '../sim/found.ts';
 import { fmtM, VICE_HU, votersOf } from '../sim/gov.ts';
 import { MDIMS } from '../sim/methods.ts';
@@ -41,7 +41,7 @@ function personSheet(a: App, id: string): [string, Child] {
     me && me.id !== p.id ? h('div', { class: 'acts' },
       me.s && p.t && p.inst === me.inst && p.major === me.major && me.s.teacher !== p.id ? btn('Őt kérem főtárgytanáromnak', () => a.cmd({ k: 'teacher', id: p.id }), { kind: 'pri' }) : null,
       me.t && mine && p.t && p.inst !== me.inst && (mine.rector === me.id || me.t.office === 'head' || me.t.office === 'dean') ? btn('Meghívom az intézményembe', () => a.cmd({ k: 'offer', who: p.id })) : null,
-      me.t && mine && mine.rector === me.id && p.t && p.inst === me.inst ? [select(vo, Object.entries(VICE_HU), (v) => a.set('ap-of', v), 'Terület'), btn('Kinevezem rektorhelyettesnek', () => a.cmd({ k: 'appoint', of: vo, who: p.id }))] : null) : null,
+      me.t && mine && mine.rector === me.id && p.t && p.inst === me.inst ? [select(vo, Object.keys(VICE_HU).map((k) => [k, capFirst(viceTitle(mine, k))] as [string, string]), (v) => a.set('ap-of', v), 'Terület'), btn(`Kinevezem: ${viceBase(mine)}`, () => a.cmd({ k: 'appoint', of: vo, who: p.id }))] : null) : null,
   ]];
 }
 function deptSheet(a: App, id: string): [string, Child] {

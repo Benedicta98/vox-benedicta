@@ -667,7 +667,7 @@
     "s42"
    ],
    "quote": "Helsingfors musikinstitut (Swedish) end time 1924",
-   "note": "Start year from en.wikipedia (\"founded in 1882 by Martin Wegelius as Helsingfors musikinstitut\"); Wikidata gives only the end time."
+   "note": "A kezdő év forrása az en.wikipedia („founded in 1882 by Martin Wegelius as Helsingfors musikinstitut”); a Wikidata csak a záró időpontot adja meg."
   },
   {
    "name": "Helsingfors konservatorium",
@@ -740,7 +740,7 @@
     "s42"
    ],
    "quote": "Sibelius Academy of the University of the Arts Helsinki",
-   "note": "Full English form as given in the en.wikipedia infobox; the official site uses \"Uniarts Helsinki’s Sibelius Academy\" / \"Sibelius Academy\"."
+   "note": "Teljes angol névalak az en.wikipedia infoboxa szerint; a hivatalos honlap az „Uniarts Helsinki’s Sibelius Academy” / „Sibelius Academy” alakot használja."
   }
  ],
  "leaders": [
@@ -757,7 +757,7 @@
     "s47"
    ],
    "quote": "Yhdistyksen tarkoituksena on ylläpitää mm. Musiikkiopistoa, jonka johtajaksi valitaan Martin Wegelius.",
-   "note": "Helsingin Musiikkiopisto. Official list: \"Martin Wegelius, 1882–1906\"; fi.wikipedia: in office until his death in 1906."
+   "note": "Helsingin Musiikkiopisto. Hivatalos lista: „Martin Wegelius, 1882–1906”; fi.wikipedia: 1906-ban bekövetkezett haláláig volt hivatalban."
   },
   {
    "name": "Armas Järnefelt",
@@ -771,7 +771,7 @@
     "s3"
    ],
    "quote": "Armas Järnefelt, 1906–1907",
-   "note": "Helsingin Musiikkiopisto. Title of the time per fi.wikipedia: \"Johtajan titteliksi tuli rehtori vuonna 1960 ja dekaani vuonna 2013.\""
+   "note": "Helsingin Musiikkiopisto. A korabeli tisztségnév a fi.wikipedia szerint: „Johtajan titteliksi tuli rehtori vuonna 1960 ja dekaani vuonna 2013.”"
   },
   {
    "name": "Karl Ekman",
@@ -785,7 +785,7 @@
     "s3"
    ],
    "quote": "Karl Ekman, 1907–1911",
-   "note": "Helsingin Musiikkiopisto. Title of the time per fi.wikipedia: \"Johtajan titteliksi tuli rehtori vuonna 1960 ja dekaani vuonna 2013.\""
+   "note": "Helsingin Musiikkiopisto. A korabeli tisztségnév a fi.wikipedia szerint: „Johtajan titteliksi tuli rehtori vuonna 1960 ja dekaani vuonna 2013.”"
   },
   {
    "name": "Erkki Melartin",
@@ -799,7 +799,7 @@
     "s3"
    ],
    "quote": "Erkki Melartin, 1911–1936",
-   "note": "Helsingin Musiikkiopisto, from 1924 Helsingin Konservatorio. Title of the time per fi.wikipedia: \"Johtajan titteliksi tuli rehtori vuonna 1960 ja dekaani vuonna 2013.\""
+   "note": "Helsingin Musiikkiopisto, 1924-től Helsingin Konservatorio. A korabeli tisztségnév a fi.wikipedia szerint: „Johtajan titteliksi tuli rehtori vuonna 1960 ja dekaani vuonna 2013.”"
   },
   {
    "name": "Ernst Linko",
@@ -814,7 +814,7 @@
     "s43"
    ],
    "quote": "Ernst Linko, 1936–1959",
-   "note": "Helsingin Konservatorio, from 1939 Sibelius-Akatemia. Title of the time per fi.wikipedia: \"Johtajan titteliksi tuli rehtori vuonna 1960 ja dekaani vuonna 2013.\" The fi.wikipedia biography of Linko calls the post \"rehtori\" (see conflicts)."
+   "note": "Helsingin Konservatorio, 1939-től Sibelius-Akatemia. A korabeli tisztségnév a fi.wikipedia szerint: „Johtajan titteliksi tuli rehtori vuonna 1960 ja dekaani vuonna 2013.” Linko fi.wikipedia-életrajza a tisztséget „rehtori” néven említi (lásd az ellentmondásokat)."
   },
   {
    "name": "Taneli Kuusisto",
@@ -829,7 +829,7 @@
     "s44"
    ],
    "quote": "Johtajan titteliksi tuli rehtori vuonna 1960 ja dekaani vuonna 2013.",
-   "note": "In office 1959–1971 (official list: \"Taneli Kuusisto, 1959–1971\"); the split at 1960 follows the fi.wikipedia statement on the change of title. His own fi.wikipedia biography says \"rehtorina 1959–1971\" (see conflicts)."
+   "note": "Hivatalban 1959–1971 között (hivatalos lista: „Taneli Kuusisto, 1959–1971”); az 1960-nál húzott határ a fi.wikipedia tisztségnév-változásról szóló közlését követi. Saját fi.wikipedia-életrajza szerint „rehtorina 1959–1971” (lásd az ellentmondásokat)."
   },
   {
    "name": "Taneli Kuusisto",
@@ -844,7 +844,7 @@
     "s44"
    ],
    "quote": "Taneli Kuusisto, 1959–1971",
-   "note": "Same term of office as the previous entry; title rehtori from 1960 per fi.wikipedia."
+   "note": "Ugyanaz a hivatali idő, mint az előző tételnél; a tisztségnév a fi.wikipedia szerint 1960-tól rehtori."
   },
   {
    "name": "Veikko Helasvuo",
@@ -859,7 +859,7 @@
     "s45"
    ],
    "quote": "Veikko Helasvuo, 1971–1981",
-   "note": "fi.wikipedia biography: \"rehtori professorin arvonimellä 1971–1981\"."
+   "note": "fi.wikipedia-életrajz: „rehtori professorin arvonimellä 1971–1981”."
   },
   {
    "name": "Ellen Helevuo-Urho",
@@ -944,7 +944,7 @@
     "s48"
    ],
    "quote": "Gustav Djupsjöbacka, 2004–2012",
-   "note": "End month from fi.wikipedia biography: \"Djupsjöbacka toimi Sibelius-Akatemian rehtorina huhtikuuhun 2012 saakka, jolloin hän siirtyi taiteelliseksi rehtoriksi.\""
+   "note": "A záró hónap a fi.wikipedia-életrajzból: „Djupsjöbacka toimi Sibelius-Akatemian rehtorina huhtikuuhun 2012 saakka, jolloin hän siirtyi taiteelliseksi rehtoriksi.”"
   },
   {
    "name": "Tuomas Auvinen",
@@ -959,7 +959,7 @@
     "s3"
    ],
    "quote": "Hän aloitti Sibelius-Akatemian rehtorina vuonna 2012, jatkaen Taideyliopiston synnyn jälkeen Sibelius-Akatemian dekaanina vuoteen 2016.",
-   "note": "Official list: \"Tuomas Auvinen, 2012–2016\". Rector of the independent Sibelius Academy in 2012; from the merger (1 Jan 2013) dean of the academy within Uniarts."
+   "note": "Hivatalos lista: „Tuomas Auvinen, 2012–2016”. 2012-ben az önálló Sibelius-Akatemia rektora; az egyesüléstől (2013. január 1.) az akadémia dékánja az Uniartson belül."
   },
   {
    "name": "Tuomas Auvinen",
@@ -974,7 +974,7 @@
     "s46"
    ],
    "quote": "Tuomas Auvinen, 2012–2016",
-   "note": "Same person as the previous entry; title dekaani from the creation of the University of the Arts Helsinki in 2013."
+   "note": "Ugyanaz a személy, mint az előző tételnél; a tisztségnév a Helsinki Művészeti Egyetem 2013-as létrejöttétől dekaani."
   },
   {
    "name": "Kaarlo Hildén",
@@ -988,7 +988,7 @@
     "s3"
    ],
    "quote": "Kaarlo Hildén, 2017–2020",
-   "note": "Rector of the University of the Arts Helsinki from 1 Dec 2020 (see officers)."
+   "note": "2020. december 1-jétől a Helsinki Művészeti Egyetem rektora (lásd a tisztségviselőket)."
   },
   {
    "name": "Emilie Gardberg",
@@ -1003,7 +1003,7 @@
     "s2"
    ],
    "quote": "Gardberg’s five-year term will begin in January 2021.",
-   "note": "fi.wikipedia list: \"Emilie Gardberg 2021–2025\"; the official history page still shows \"Emilie Gardberg 2021–\" (see conflicts). Selected by the Uniarts Board on 17 Nov 2020."
+   "note": "A fi.wikipedia listája: „Emilie Gardberg 2021–2025”; a hivatalos történeti oldalon még mindig „Emilie Gardberg 2021–” áll (lásd az ellentmondásokat). Az Uniarts igazgatótanácsa 2020. november 17-én választotta meg."
   },
   {
    "name": "Kaisa Rönkkö",
@@ -1020,7 +1020,7 @@
     "s7"
    ],
    "quote": "Taideyliopiston Sibelius-Akatemian dekaani kaudella 1.1.2026-31.12.2030.",
-   "note": "Five-year term 1 Jan 2026 – 31 Dec 2030; appointed by the Uniarts Helsinki Board on 12 June 2025."
+   "note": "Ötéves megbízatás: 2026. január 1. – 2030. december 31.; az Uniarts Helsinki igazgatótanácsa 2025. június 12-én nevezte ki."
   }
  ],
  "officers": [
@@ -1036,7 +1036,7 @@
     "s7"
    ],
    "quote": "Taideyliopiston rehtori viisivuotiskaudella 1.12.2020–30.11.2025 on musiikin maisteri Kaarlo Hildén, jonka hallitus valitsi myös toiselle kaudelle 1.12.2025-30.11.2029.",
-   "note": "Office of the parent university (University of the Arts Helsinki), not of the Sibelius Academy itself; therefore recorded with role \"other\". Second term 1 Dec 2025 – 30 Nov 2029. He was dean of the Sibelius Academy in 2017–2020 (see leaders)."
+   "note": "Az anyaegyetem (Helsinki Művészeti Egyetem) tisztsége, nem magáé a Sibelius-Akatemiáé; ezért „egyéb” szerepkörrel szerepel. Második megbízatás: 2025. december 1. – 2029. november 30. 2017–2020 között a Sibelius-Akatemia dékánja volt (lásd a vezetőket)."
   },
   {
    "name": "Tapio Kujala",
@@ -1050,7 +1050,7 @@
     "s7"
    ],
    "quote": "koulutuksesta vastaava vararehtori Tapio Kujala",
-   "note": "Office of the parent university (University of the Arts Helsinki), not of the Sibelius Academy itself; therefore recorded with role \"other\"."
+   "note": "Az anyaegyetem (Helsinki Művészeti Egyetem) tisztsége, nem magáé a Sibelius-Akatemiáé; ezért „egyéb” szerepkörrel szerepel."
   },
   {
    "name": "Ossi Naukkarinen",
@@ -1066,7 +1066,7 @@
     "s10"
    ],
    "quote": "The Board appointed Professor of Aesthetics Ossi Naukkarinen from Aalto University as vice rector for research for a five-year term from 1 September 2025 to 31 August 2030.",
-   "note": "Office of the parent university (University of the Arts Helsinki), not of the Sibelius Academy itself; therefore recorded with role \"other\"."
+   "note": "Az anyaegyetem (Helsinki Művészeti Egyetem) tisztsége, nem magáé a Sibelius-Akatemiáé; ezért „egyéb” szerepkörrel szerepel."
   },
   {
    "name": "Markus Utrio",
@@ -1082,7 +1082,7 @@
     "s30"
    ],
    "quote": "Markus Utrio toimii Sibelius-Akatemian opetuksesta vastaavana varadekaanina.",
-   "note": "Vice dean of the Sibelius Academy responsible for teaching (\"opetuksesta vastaava varadekaani\"); also the vice dean in charge of the Junior Academy. Start of the present post not stated; until 31 Dec 2023 he was vice dean of the classical music department."
+   "note": "A Sibelius-Akatemia oktatásért felelős dékánhelyettese („opetuksesta vastaava varadekaani”); egyben a Junior Akadémiáért felelős dékánhelyettes is. A jelenlegi tisztség kezdete nincs megadva; 2023. december 31-ig a klasszikus zenei tanszék dékánhelyettese volt."
   },
   {
    "name": "Tuuli Talvitie",
@@ -1097,7 +1097,7 @@
     "s1"
    ],
    "quote": "toimii Sibelius-Akatemian tutkimuksesta vastaavana varadekaanina",
-   "note": "Vice dean of the Sibelius Academy responsible for research (\"tutkimuksesta vastaava varadekaani\"). Start of the present post not stated."
+   "note": "A Sibelius-Akatemia kutatásért felelős dékánhelyettese („tutkimuksesta vastaava varadekaani”). A jelenlegi tisztség kezdete nincs megadva."
   },
   {
    "name": "Jenni Lättilä",
@@ -1112,7 +1112,7 @@
     "s1"
    ],
    "quote": "Jenni Lättilä toimii Sibelius-Akatemian taiteellisesta toiminnasta vastaavana varadekaanina.",
-   "note": "Vice dean of the Sibelius Academy responsible for artistic activities (\"taiteellisesta toiminnasta vastaava varadekaani\"). Start of the present post not stated."
+   "note": "A Sibelius-Akatemia művészeti tevékenységért felelős dékánhelyettese („taiteellisesta toiminnasta vastaava varadekaani”). A jelenlegi tisztség kezdete nincs megadva."
   },
   {
    "name": "Erkki Lahesmaa",
@@ -1142,7 +1142,7 @@
     "s14"
    ],
    "quote": "Petri Alanko Lehtori, huilu, Puhaltimien, lyömäsoittimien ja harpun aineryhmä, Sibelius-Akatemia",
-   "note": "Listed on the Sibelius Academy unit page under the heading \"Aineryhmä- ja koulutusohjelmajohtajat\" (heads of subject groups and degree programmes); the title of the post is not spelled out for this person there."
+   "note": "A Sibelius-Akatemia egységoldalán az „Aineryhmä- ja koulutusohjelmajohtajat” (tárgycsoportok és képzések vezetői) címsor alatt szerepel; a tisztség megnevezését az oldal ennél a személynél nem írja ki."
   },
   {
    "name": "Niklas Pokki",
@@ -1157,7 +1157,7 @@
     "s14"
    ],
    "quote": "Pianon, harmonikan, kitaran ja kanteleen aneryhmän johtaja",
-   "note": "Quote verbatim from his staff page (source typo \"aneryhmän\")."
+   "note": "Szó szerinti idézet a munkatársi oldaláról (a forrásban elírás: „aneryhmän”)."
   },
   {
    "name": "Tero Valtonen",
@@ -1172,7 +1172,7 @@
     "s14"
    ],
    "quote": "Tero Valtonen Lehtori, korrepetitio, Laulun aineryhmä, Sibelius-Akatemia",
-   "note": "Listed on the Sibelius Academy unit page under the heading \"Aineryhmä- ja koulutusohjelmajohtajat\" (heads of subject groups and degree programmes); the title of the post is not spelled out for this person there."
+   "note": "A Sibelius-Akatemia egységoldalán az „Aineryhmä- ja koulutusohjelmajohtajat” (tárgycsoportok és képzések vezetői) címsor alatt szerepel; a tisztség megnevezését az oldal ennél a személynél nem írja ki."
   },
   {
    "name": "Annamari Pölhö",
@@ -1188,7 +1188,7 @@
     "s14"
    ],
    "quote": "Vanhan musiikin lehtori ja aineryhmän johtaja",
-   "note": "Staff page (verbatim): \"Vanhan musiikin lehtori ja aineryhmän johtaja, vanhan musiikin opiskelijoiden tutoropettaja elokuusta 2019 alkaen.\" It is not explicit whether \"since August 2019\" refers to all three functions, so no start date is entered."
+   "note": "Munkatársi oldal (szó szerint): „Vanhan musiikin lehtori ja aineryhmän johtaja, vanhan musiikin opiskelijoiden tutoropettaja elokuusta 2019 alkaen.” Nem egyértelmű, hogy a „2019 augusztusa óta” mindhárom feladatkörre vonatkozik-e, ezért kezdő dátum nincs megadva."
   },
   {
    "name": "Timo Kiiskinen",
@@ -1202,7 +1202,7 @@
     "s14"
    ],
    "quote": "Kiiskinen, Timo Professori urkuimprovisointi, urut, liturginen soitto, Kirkkomusiikin ja urkujen aineryhmä Helsinki, Sibelius-Akatemia",
-   "note": "Appears in the official faculty directory under the category \"Aine- ja koulutusohjelmajohtajat\" (heads of subjects and degree programmes) but not among the heads shown on the Sibelius Academy unit page; which subject or programme the person heads is not stated."
+   "note": "A hivatalos oktatói névsorban az „Aine- ja koulutusohjelmajohtajat” (tárgyak és képzések vezetői) kategóriában szerepel, de a Sibelius-Akatemia egységoldalán feltüntetett vezetők között nem; hogy melyik tárgyat vagy képzést vezeti, nincs megadva."
   },
   {
    "name": "Seppo Kirkinen",
@@ -1217,7 +1217,7 @@
     "s14"
    ],
    "quote": "Seppo Kirkinen Lehtori, kirkkomusiikki, työelämätaidot, musiikin oppiminen ja opettaminen, Kirkkomusiikin aineryhmä Kuopio, Sibelius-Akatemia",
-   "note": "Listed on the Sibelius Academy unit page under the heading \"Aineryhmä- ja koulutusohjelmajohtajat\" (heads of subject groups and degree programmes); the title of the post is not spelled out for this person there."
+   "note": "A Sibelius-Akatemia egységoldalán az „Aineryhmä- ja koulutusohjelmajohtajat” (tárgycsoportok és képzések vezetői) címsor alatt szerepel; a tisztség megnevezését az oldal ennél a személynél nem írja ki."
   },
   {
    "name": "Kaisa Holopainen",
@@ -1233,7 +1233,7 @@
     "s14"
    ],
    "quote": "Kaisa Holopainen Koulutusohjelmajohtaja, Musiikinjohtamisen sekä orkesteri- ja kuorotoiminnan koulutusohjelma, Sibelius-Akatemia",
-   "note": "Director of the degree programme in conducting and orchestral and choral activities (Musiikinjohtamisen sekä orkesteri- ja kuorotoiminnan koulutusohjelma)."
+   "note": "A vezénylési, valamint zenekari és kórustevékenységi képzés vezetője (Musiikinjohtamisen sekä orkesteri- ja kuorotoiminnan koulutusohjelma)."
   },
   {
    "name": "Kaisa Holopainen",
@@ -1247,7 +1247,7 @@
     "s30"
    ],
    "quote": "Nuorisokoulutuksen koulutusohjelmajohtaja Kaisa Holopainen",
-   "note": "Junior Academy; the vice dean responsible is Markus Utrio (\"Nuorisokoulutuksesta vastaava varadekaani Markus Utrio\")."
+   "note": "Junior Akadémia; a felelős dékánhelyettes Markus Utrio („Nuorisokoulutuksesta vastaava varadekaani Markus Utrio”)."
   },
   {
    "name": "Jussi Kannaste",
@@ -1263,7 +1263,7 @@
     "s14"
    ],
    "quote": "Jussi Kannaste Lehtori, jazz (saksofoni), ensemble, Jazzmusiikin koulutusohjelma, Sibelius-Akatemia",
-   "note": "Listed on the Sibelius Academy unit page under the heading \"Aineryhmä- ja koulutusohjelmajohtajat\" (heads of subject groups and degree programmes); the title of the post is not spelled out for this person there."
+   "note": "A Sibelius-Akatemia egységoldalán az „Aineryhmä- ja koulutusohjelmajohtajat” (tárgycsoportok és képzések vezetői) címsor alatt szerepel; a tisztség megnevezését az oldal ennél a személynél nem írja ki."
   },
   {
    "name": "Vilma Timonen",
@@ -1278,7 +1278,7 @@
     "s23"
    ],
    "quote": "Vilma Timonen Lehtori, kansanmusiikki (kantele), Kansanmusiikin koulutusohjelma, Sibelius-Akatemia",
-   "note": "Listed on the Sibelius Academy unit page under the heading \"Aineryhmä- ja koulutusohjelmajohtajat\" (heads of subject groups and degree programmes); the title of the post is not spelled out for this person there."
+   "note": "A Sibelius-Akatemia egységoldalán az „Aineryhmä- ja koulutusohjelmajohtajat” (tárgycsoportok és képzések vezetői) címsor alatt szerepel; a tisztség megnevezését az oldal ennél a személynél nem írja ki."
   },
   {
    "name": "Alejandro Olarte",
@@ -1295,7 +1295,7 @@
     "s14"
    ],
    "quote": "Olen musiikki- ja teknologiaosaston johtaja.",
-   "note": "Listed on the Sibelius Academy unit page under the heading \"Aineryhmä- ja koulutusohjelmajohtajat\" (heads of subject groups and degree programmes); the title of the post is not spelled out for this person there. His own staff page says: \"Olen musiikki- ja teknologiaosaston johtaja.\""
+   "note": "A Sibelius-Akatemia egységoldalán az „Aineryhmä- ja koulutusohjelmajohtajat” (tárgycsoportok és képzések vezetői) címsor alatt szerepel; a tisztség megnevezését az oldal ennél a személynél nem írja ki. Saját munkatársi oldalán ez áll: „Olen musiikki- ja teknologiaosaston johtaja.”"
   },
   {
    "name": "Matti Heininen",
@@ -1323,7 +1323,7 @@
     "s14"
    ],
    "quote": "Holkkola, Minna Lehtori musiikinteoria, Sävellyksen ja musiikinteorian koulutusohjelma, Sibelius-Akatemia",
-   "note": "Appears in the official faculty directory under the category \"Aine- ja koulutusohjelmajohtajat\" (heads of subjects and degree programmes) but not among the heads shown on the Sibelius Academy unit page; which subject or programme the person heads is not stated. The programme director of this unit is Matti Heininen, so the role is recorded as \"other\"."
+   "note": "A hivatalos oktatói névsorban az „Aine- ja koulutusohjelmajohtajat” (tárgyak és képzések vezetői) kategóriában szerepel, de a Sibelius-Akatemia egységoldalán feltüntetett vezetők között nem; hogy melyik tárgyat vagy képzést vezeti, nincs megadva. Ennek a szervezeti egységnek a képzésvezetője Matti Heininen, ezért a szerepkör „egyéb”-ként szerepel."
   },
   {
    "name": "Minna Muukkonen",
@@ -1337,7 +1337,7 @@
     "s14"
    ],
    "quote": "Muukkonen, Minna Lehtori ainedidaktiikka, tutkimusopinnot, Musiikkikasvatuksen koulutusohjelma, Sibelius-Akatemia",
-   "note": "Appears in the official faculty directory under the category \"Aine- ja koulutusohjelmajohtajat\" (heads of subjects and degree programmes) but not among the heads shown on the Sibelius Academy unit page; which subject or programme the person heads is not stated."
+   "note": "A hivatalos oktatói névsorban az „Aine- ja koulutusohjelmajohtajat” (tárgyak és képzések vezetői) kategóriában szerepel, de a Sibelius-Akatemia egységoldalán feltüntetett vezetők között nem; hogy melyik tárgyat vagy képzést vezeti, nincs megadva."
   },
   {
    "name": "Vasileios Katopodis",
@@ -1365,7 +1365,7 @@
     "s14"
    ],
    "quote": "Thomson, Nathan Professori globaali musiikki, Global music, Sibelius-Akatemia",
-   "note": "Appears in the official faculty directory under the category \"Aine- ja koulutusohjelmajohtajat\" (heads of subjects and degree programmes) but not among the heads shown on the Sibelius Academy unit page; which subject or programme the person heads is not stated. The programme director of this unit is Vasileios Katopodis, so the role is recorded as \"other\"."
+   "note": "A hivatalos oktatói névsorban az „Aine- ja koulutusohjelmajohtajat” (tárgyak és képzések vezetői) kategóriában szerepel, de a Sibelius-Akatemia egységoldalán feltüntetett vezetők között nem; hogy melyik tárgyat vagy képzést vezeti, nincs megadva. Ennek a szervezeti egységnek a képzésvezetője Vasileios Katopodis, ezért a szerepkör „egyéb”-ként szerepel."
   },
   {
    "name": "Violeta Simjanovska",
@@ -1380,7 +1380,7 @@
     "s14"
    ],
    "quote": "Violeta Simjanovska Lehtori, taidejohtaminen ja yrittäjyys, Taidejohtamisen ja yrittäjyyden koulutusohjelma, Sibelius-Akatemia",
-   "note": "Listed on the Sibelius Academy unit page under the heading \"Aineryhmä- ja koulutusohjelmajohtajat\" (heads of subject groups and degree programmes); the title of the post is not spelled out for this person there."
+   "note": "A Sibelius-Akatemia egységoldalán az „Aineryhmä- ja koulutusohjelmajohtajat” (tárgycsoportok és képzések vezetői) címsor alatt szerepel; a tisztség megnevezését az oldal ennél a személynél nem írja ki."
   },
   {
    "name": "Toni-Matti Karjalainen",
@@ -1395,7 +1395,7 @@
     "s25"
    ],
    "quote": "Toni-Matti Karjalainen Professori, taidejohtaminen ja yrittäjyys, Sibelius-Akatemian tohtoriohjelma ja tutkimuskeskus, Sibelius-Akatemia",
-   "note": "Listed on the Sibelius Academy unit page under the heading \"Aineryhmä- ja koulutusohjelmajohtajat\" (heads of subject groups and degree programmes); the title of the post is not spelled out for this person there. Also the first contact person on the unit page of the doctoral programme and research centre."
+   "note": "A Sibelius-Akatemia egységoldalán az „Aineryhmä- ja koulutusohjelmajohtajat” (tárgycsoportok és képzések vezetői) címsor alatt szerepel; a tisztség megnevezését az oldal ennél a személynél nem írja ki. Emellett a doktori program és kutatóközpont egységoldalán az első kapcsolattartó."
   },
   {
    "name": "Markus Mantere",
@@ -1410,7 +1410,7 @@
     "s25"
    ],
    "quote": "Markus Mantere Professori, musiikinhistoria, Sibelius-Akatemian tohtoriohjelma ja tutkimuskeskus, Sibelius-Akatemia",
-   "note": "Listed on the Sibelius Academy unit page under the heading \"Aineryhmä- ja koulutusohjelmajohtajat\" (heads of subject groups and degree programmes); the title of the post is not spelled out for this person there."
+   "note": "A Sibelius-Akatemia egységoldalán az „Aineryhmä- ja koulutusohjelmajohtajat” (tárgycsoportok és képzések vezetői) címsor alatt szerepel; a tisztség megnevezését az oldal ennél a személynél nem írja ki."
   },
   {
    "name": "Markus Utrio",
@@ -1437,7 +1437,7 @@
     "s16"
    ],
    "quote": "Sibelius-Akatemian Musiikkikasvatuksen, jazzin ja kansanmusiikin osastosta vastaavana dekaanina hän on toiminut elokuusta 2022 alkaen.",
-   "note": "Wording of the staff page (\"vastaavana dekaanina\"); the same page also says \"toimi 2022-2023\". Recorded with role vice because the academy has a single dean (see conflicts)."
+   "note": "A munkatársi oldal megfogalmazása („vastaavana dekaanina”); ugyanez az oldal azt is írja: „toimi 2022-2023”. Helyettesi szerepkörrel szerepel, mert az akadémiának egyetlen dékánja van (lásd az ellentmondásokat)."
   },
   {
    "name": "Jenni Lättilä",
@@ -1464,7 +1464,7 @@
     "s48"
    ],
    "quote": "Djupsjöbacka toimi Sibelius-Akatemian rehtorina huhtikuuhun 2012 saakka, jolloin hän siirtyi taiteelliseksi rehtoriksi.",
-   "note": "Artistic rector of the Sibelius Academy after stepping down as rector; end of the post not stated."
+   "note": "A rektori tisztségről való távozása után a Sibelius-Akatemia művészeti rektora; a tisztség vége nincs megadva."
   },
   {
    "name": "Tuomas Auvinen",
@@ -1517,7 +1517,7 @@
     "s45"
    ],
    "quote": "Hän oli Sibelius-Akatemian lehtori 1948–1959, vararehtori 1959 ja rehtori professorin arvonimellä 1971–1981.",
-   "note": "The source gives only \"vararehtori 1959\"; the end of the post is not stated."
+   "note": "A forrás csak ennyit közöl: „vararehtori 1959”; a tisztség vége nincs megadva."
   }
  ],
  "units": [
@@ -1537,7 +1537,7 @@
     "s2"
    ],
    "quote": "Vuonna 2013 perustetun Taideyliopiston muodostavat Kuvataideakatemia, Sibelius-Akatemia ja Teatterikorkeakoulu.",
-   "note": "One of the three academies of the University of the Arts Helsinki (Taideyliopisto) since the merger of 1 Jan 2013, beside Kuvataideakatemia and Teatterikorkeakoulu; headed by a dean. Unit page: \"Sibelius-Akatemia on yksi Taideyliopiston kolmesta akatemiasta.\" Concert activity (annual report 2025, last column = 2025): \"Konsertit (Sibelius-Akatemia) 388 783 956 987 859\"."
+   "note": "A 2013. január 1-jei egyesülés óta a Helsinki Művészeti Egyetem (Taideyliopisto) három akadémiájának egyike a Kuvataideakatemia és a Teatterikorkeakoulu mellett; dékán vezeti. Az egység oldala: „Sibelius-Akatemia on yksi Taideyliopiston kolmesta akatemiasta.” Koncerttevékenység (2025. évi éves jelentés, az utolsó oszlop = 2025): „Konsertit (Sibelius-Akatemia) 388 783 956 987 859”."
   },
   {
    "name": "Global musicin aineryhmä",
@@ -1554,7 +1554,7 @@
     "s3"
    ],
    "quote": "Global musicin aineryhmä",
-   "note": "Called \"Global music\" in the faculty directory."
+   "note": "Az oktatói névsorban „Global music” néven szerepel."
   },
   {
    "name": "Jazzmusiikin aineryhmä",
@@ -1579,7 +1579,7 @@
     "s22"
    ],
    "quote": "Jazzmusiikin aineryhmä",
-   "note": "Called \"Jazzmusiikin koulutusohjelma\" on its unit page and in the faculty directory. Unit page: \"Jazzmusiikin koulutusohjelma muodostaa erityisen jazzyhteisön, johon kuuluvat noin 40 opiskelijaa\". Degree programme started in 1983."
+   "note": "Saját egységoldalán és az oktatói névsorban „Jazzmusiikin koulutusohjelma” néven szerepel. Az egység oldala: „Jazzmusiikin koulutusohjelma muodostaa erityisen jazzyhteisön, johon kuuluvat noin 40 opiskelijaa”. A képzés 1983-ban indult."
   },
   {
    "name": "Jousten ja kamarimusiikin aineryhmä",
@@ -1621,7 +1621,7 @@
     "s23"
    ],
    "quote": "Kansanmusiikin aineryhmä",
-   "note": "Called \"Kansanmusiikin koulutusohjelma\" in the faculty directory. Degree programme started in 1983."
+   "note": "Az oktatói névsorban „Kansanmusiikin koulutusohjelma” néven szerepel. A képzés 1983-ban indult."
   },
   {
    "name": "Kirkkomusiikin ja urkujen aineryhmä Helsinki",
@@ -1644,7 +1644,7 @@
     "s3"
    ],
    "quote": "Kirkkomusiikin ja urkujen aineryhmä Helsinki",
-   "note": "Name as in the faculty directory; the organisation page and fi.wikipedia write \"Kirkkomusiikin aineryhmä (Helsinki)\". The directory form is used so that the Helsinki and Kuopio groups stay distinct."
+   "note": "A név az oktatói névsor szerinti; a szervezeti oldalon és a fi.wikipedián „Kirkkomusiikin aineryhmä (Helsinki)” áll. A névsor szerinti alak azért szerepel, hogy a helsinki és a kuopiói csoport megkülönböztethető maradjon."
   },
   {
    "name": "Kirkkomusiikin aineryhmä Kuopio",
@@ -1668,7 +1668,7 @@
     "s38"
    ],
    "quote": "Kirkkomusiikin aineryhmä Kuopio",
-   "note": "Name as in the faculty directory; the organisation page and fi.wikipedia write \"Kirkkomusiikin aineryhmä (Kuopio)\". Located in the Kuopio Music Centre."
+   "note": "A név az oktatói névsor szerinti; a szervezeti oldalon és a fi.wikipedián „Kirkkomusiikin aineryhmä (Kuopio)” áll. A Kuopiói Zeneközpontban működik."
   },
   {
    "name": "Laulumusiikin aineryhmä",
@@ -1688,7 +1688,7 @@
     "s17"
    ],
    "quote": "Laulumusiikin aineryhmä",
-   "note": "Called \"Laulun aineryhmä\" in the faculty directory."
+   "note": "Az oktatói névsorban „Laulun aineryhmä” néven szerepel."
   },
   {
    "name": "Musiikin johtamisen aineryhmä",
@@ -1708,7 +1708,7 @@
     "s28"
    ],
    "quote": "Musiikin johtamisen aineryhmä",
-   "note": "Called \"Musiikinjohtamisen sekä orkesteri- ja kuorotoiminnan koulutusohjelma\" in the faculty directory; covers orchestral, choral and wind-orchestra conducting and the academy's orchestral and choral activities."
+   "note": "Az oktatói névsorban „Musiikinjohtamisen sekä orkesteri- ja kuorotoiminnan koulutusohjelma” néven szerepel; a zenekari, a kórus- és a fúvószenekari vezénylést, valamint az akadémia zenekari és kórustevékenységét öleli fel."
   },
   {
    "name": "Musiikkikasvatuksen aineryhmä",
@@ -1726,7 +1726,7 @@
     "s3"
    ],
    "quote": "Musiikkikasvatuksen aineryhmä",
-   "note": "Called \"Musiikkikasvatuksen koulutusohjelma\" in the faculty directory."
+   "note": "Az oktatói névsorban „Musiikkikasvatuksen koulutusohjelma” néven szerepel."
   },
   {
    "name": "Musiikkiteknologian aineryhmä",
@@ -1746,7 +1746,7 @@
     "s24"
    ],
    "quote": "Musiikkiteknologian aineryhmä",
-   "note": "Called \"Musiikkiteknologian koulutusohjelma\" in the faculty directory. Degree programme started in 1998."
+   "note": "Az oktatói névsorban „Musiikkiteknologian koulutusohjelma” néven szerepel. A képzés 1998-ban indult."
   },
   {
    "name": "Pianon, harmonikan, kitaran ja kanteleen aineryhmä",
@@ -1795,7 +1795,7 @@
     "s13"
    ],
    "quote": "Puhaltimien, lyömäsoittimien ja harpun aineryhmä",
-   "note": "Instrument keywords follow the subjects listed for the teachers of this group in the faculty directory."
+   "note": "A hangszer-kulcsszavak az oktatói névsorban e csoport tanárainál felsorolt tárgyakat követik."
   },
   {
    "name": "Sävellyksen ja musiikinteorian aineryhmä",
@@ -1817,7 +1817,7 @@
     "s13"
    ],
    "quote": "Sävellyksen ja musiikinteorian aineryhmä",
-   "note": "Called \"Sävellyksen ja musiikinteorian koulutusohjelma\" in the faculty directory."
+   "note": "Az oktatói névsorban „Sävellyksen ja musiikinteorian koulutusohjelma” néven szerepel."
   },
   {
    "name": "Taidejohtamisen ja yrittäjyyden aineryhmä (Arts Management)",
@@ -1836,7 +1836,7 @@
     "s3"
    ],
    "quote": "Taidejohtamisen ja yrittäjyyden aineryhmä (Arts Management)",
-   "note": "Called \"Taidejohtamisen ja yrittäjyyden koulutusohjelma\" in the faculty directory. The Arts Management programme started in 1997."
+   "note": "Az oktatói névsorban „Taidejohtamisen ja yrittäjyyden koulutusohjelma” néven szerepel. Az Arts Management képzés 1997-ben indult."
   },
   {
    "name": "Vanhan musiikin aineryhmä",
@@ -1880,7 +1880,7 @@
     "s25"
    ],
    "quote": "Lisäksi akatemiassa toimii Sibelius-Akatemian Tohtoriohjelma ja tutkimuskeskus. Tähän yksikköön yhdistyivät vuoden 2026 alusta kaksi erillään ollutta tohtorikoulua, klassisen musiikin DocMus sekä Musiikkikasvatuksen, jazzin ja kansanmusiikin MuTri.",
-   "note": "Unit page: \"Tohtoriohjelmassa opiskelee noin 150 väitöstutkijaa kolmessa eri suuntautumisvaihtoehdossa (taiteilija-, tutkija- ja soveltajakoulutus).\" The organisation page lists it among the research units and also lists \"Musiikin tohtoriohjelma\" under the Sibelius Academy."
+   "note": "Az egység oldala: „Tohtoriohjelmassa opiskelee noin 150 väitöstutkijaa kolmessa eri suuntautumisvaihtoehdossa (taiteilija-, tutkija- ja soveltajakoulutus).” A szervezeti oldal a kutatási egységek között sorolja fel, és a Sibelius-Akatemia alatt a „Musiikin tohtoriohjelma” tételt is feltünteti."
   },
   {
    "name": "Sibelius-Akatemian Kuopion yksikkö",
@@ -1897,7 +1897,7 @@
     "s38"
    ],
    "quote": "Vuonna 1983 perustettiin Sibelius-Akatemian Kuopion koulutusyksikkö.",
-   "note": "Official building page: \"Taideyliopiston Sibelius-Akatemian Kuopion yksikkö kouluttaa musiikin ammattilaisia Suomen kirkkoihin.\""
+   "note": "Az épület hivatalos oldala: „Taideyliopiston Sibelius-Akatemian Kuopion yksikkö kouluttaa musiikin ammattilaisia Suomen kirkkoihin.”"
   },
   {
    "name": "Sibelius-Akatemian nuorisokoulutus",
@@ -1916,7 +1916,7 @@
     "s10"
    ],
    "quote": "Nuorisokoulutuksemme on lähtöalusta kohti musiikin ammattilaisuutta. Voit hakea klassisen musiikin, jazzmusiikin, kansanmusiikin tai globaalin musiikin opintoihin.",
-   "note": "Junior Academy (non-degree youth education in classical music, jazz, folk music and global music). Annual report 2025: \"Vuonna 2025 nuorisokoulutukseen valittiin 37 uutta opiskelijaa 120 hakijasta.\""
+   "note": "Junior Akadémia (fokozatot nem adó ifjúsági képzés klasszikus zene, jazz, népzene és globális zene területén). 2025. évi éves jelentés: „Vuonna 2025 nuorisokoulutukseen valittiin 37 uutta opiskelijaa 120 hakijasta.”"
   },
   {
    "name": "Sibelius-Akatemian Seinäjoen yksikkö (täydennyskoulutuskeskus)",
@@ -1933,7 +1933,7 @@
     "s3"
    ],
    "quote": "Yksikkö aloitti toimintansa vuonna 1991 Sibelius-Akatemian täydennyskoulutuskeskuksena, ja vuoden 2022 alusta se on toiminut osana Taideyliopiston Avointa kampusta",
-   "note": "Since the beginning of 2022 the Seinäjoki unit belongs to the Open Campus of Uniarts; it runs the bachelor programme in cultural music research."
+   "note": "A seinäjoki egység 2022 eleje óta az Uniarts Nyitott Kampuszához tartozik; ez működteti a kulturális zenekutatás alapképzését."
   },
   {
    "name": "Musiikkiopiston alkeiskoulu",
@@ -1949,7 +1949,7 @@
     "s2"
    ],
    "quote": "1884 Musiikkiopiston alkeiskoulu ja jatko-osasto aloittavat toimintansa musiikkikoulun rinnalla.",
-   "note": "End not stated."
+   "note": "A vége nincs megadva."
   },
   {
    "name": "Musiikkiopiston jatko-osasto",
@@ -1965,7 +1965,7 @@
     "s2"
    ],
    "quote": "1884 Musiikkiopiston alkeiskoulu ja jatko-osasto aloittavat toimintansa musiikkikoulun rinnalla.",
-   "note": "End not stated."
+   "note": "A vége nincs megadva."
   },
   {
    "name": "Kirkkomusiikkiosasto",
@@ -1982,7 +1982,7 @@
     "s44"
    ],
    "quote": "1960 Uusina osastoina aloittavat kirkkomusiikkiosasto ja koulumusiikkiosasto vanhojen koulunuoriso-osaston, sotilassoitto-osaston, konservatorion ja korkeakoulun rinnalla.",
-   "note": "Start per the official chronology; fi.wikipedia (Taneli Kuusisto) already mentions a \"kirkkomusiikkiosasto\" in 1948–1957 (see conflicts). The division into departments was abolished in 1980."
+   "note": "A kezdet a hivatalos kronológia szerint; a fi.wikipedia (Taneli Kuusisto) már az 1948–1957 közötti időszakra is említ egy „kirkkomusiikkiosasto”-t (lásd az ellentmondásokat). A tanszéki tagolást 1980-ban megszüntették."
   },
   {
    "name": "Koulumusiikkiosasto",
@@ -1999,7 +1999,7 @@
     "s2"
    ],
    "quote": "1960 Uusina osastoina aloittavat kirkkomusiikkiosasto ja koulumusiikkiosasto vanhojen koulunuoriso-osaston, sotilassoitto-osaston, konservatorion ja korkeakoulun rinnalla.",
-   "note": "The division into departments was abolished in 1980."
+   "note": "A tanszéki tagolást 1980-ban megszüntették."
   },
   {
    "name": "Koulunuoriso-osasto",
@@ -2016,7 +2016,7 @@
     "s2"
    ],
    "quote": "1960 Uusina osastoina aloittavat kirkkomusiikkiosasto ja koulumusiikkiosasto vanhojen koulunuoriso-osaston, sotilassoitto-osaston, konservatorion ja korkeakoulun rinnalla.",
-   "note": "Existing (\"old\") department in 1960; start not stated."
+   "note": "1960-ban már meglévő („régi”) tanszék; a kezdete nincs megadva."
   },
   {
    "name": "Sotilassoitto-osasto (sotilasmusiikkiosasto)",
@@ -2032,7 +2032,7 @@
     "s2"
    ],
    "quote": "1977 Sotilasmusiikkiosaston toiminta lakkautetaan.",
-   "note": "Existing (\"old\") department in 1960; start not stated."
+   "note": "1960-ban már meglévő („régi”) tanszék; a kezdete nincs megadva."
   },
   {
    "name": "Konservatorio (osasto)",
@@ -2048,7 +2048,7 @@
     "s2"
    ],
    "quote": "1960 Uusina osastoina aloittavat kirkkomusiikkiosasto ja koulumusiikkiosasto vanhojen koulunuoriso-osaston, sotilassoitto-osaston, konservatorion ja korkeakoulun rinnalla.",
-   "note": "Existing (\"old\") department in 1960; start not stated."
+   "note": "1960-ban már meglévő („régi”) tanszék; a kezdete nincs megadva."
   },
   {
    "name": "Korkeakoulu (osasto)",
@@ -2064,7 +2064,7 @@
     "s2"
    ],
    "quote": "1960 Uusina osastoina aloittavat kirkkomusiikkiosasto ja koulumusiikkiosasto vanhojen koulunuoriso-osaston, sotilassoitto-osaston, konservatorion ja korkeakoulun rinnalla.",
-   "note": "Existing (\"old\") department in 1960; start not stated."
+   "note": "1960-ban már meglévő („régi”) tanszék; a kezdete nincs megadva."
   },
   {
    "name": "Klassisen musiikin osasto",
@@ -2080,7 +2080,7 @@
     "s15"
    ],
    "quote": "Utrio on toiminut klassisen musiikin osaston varadekaanina 1.2.2018–31.12.2023.",
-   "note": "Umbrella department led by a vice dean until the end of 2023; start not stated."
+   "note": "Dékánhelyettes vezette ernyőtanszék 2023 végéig; a kezdete nincs megadva."
   },
   {
    "name": "Musiikkikasvatuksen, jazzin ja kansanmusiikin osasto",
@@ -2098,7 +2098,7 @@
     "s16"
    ],
    "quote": "Sibelius-Akatemian Musiikkikasvatuksen, jazzin ja kansanmusiikin osastosta vastaavana dekaanina hän on toiminut elokuusta 2022 alkaen.",
-   "note": "Umbrella department (music education, jazz and folk music); start not stated; the staff page gives the term of its (vice) dean as 2022–2023."
+   "note": "Ernyőtanszék (zenepedagógia, jazz és népzene); a kezdete nincs megadva; a munkatársi oldal a tanszék dékánjának (dékánhelyettesének) hivatali idejét 2022–2023-ra teszi."
   },
   {
    "name": "DocMus – esittävän säveltaiteen ja tutkimuksen tohtorinkoulutusyksikkö",
@@ -2116,7 +2116,7 @@
     "s3"
    ],
    "quote": "1999 Perustetaan DocMus – esittävän säveltaiteen ja tutkimuksen tohtorinkoulutusyksikkö.",
-   "note": "Doctoral school of music performance and research (classical music); merged with MuTri into the doctoral programme and research centre at the beginning of 2026 (fi.wikipedia)."
+   "note": "A zenei előadó-művészet és kutatás doktori iskolája (klasszikus zene); 2026 elején a MuTrival együtt a doktori program és kutatóközpont egységbe vonták össze (fi.wikipedia)."
   },
   {
    "name": "MuTri-tohtorikoulu",
@@ -2132,7 +2132,7 @@
     "s3"
    ],
    "quote": "Tähän yksikköön yhdistyivät vuoden 2026 alusta kaksi erillään ollutta tohtorikoulua, klassisen musiikin DocMus sekä Musiikkikasvatuksen, jazzin ja kansanmusiikin MuTri.",
-   "note": "Doctoral school of music education, jazz and folk music; start not stated."
+   "note": "A zenepedagógia, a jazz és a népzene doktori iskolája; a kezdete nincs megadva."
   }
  ],
  "figures": [
@@ -2146,7 +2146,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1144 1142 1103 1069 1080",
-   "note": "Enrolled bachelor's and master's degree students of the Sibelius Academy (perustutkinto-opiskelijat; columns 2021–2025). Doctoral researchers are NOT included: the same table gives \"Sibelius-Akatemia 144 151 140 157 156\" for the academy's doctoral researchers, i.e. 144 in 2021. [Részadat: alap- és mesterképzés, a doktori kutatók nélkül.]",
+   "note": "A Sibelius-Akatemia beiratkozott alap- és mesterképzéses hallgatói (perustutkinto-opiskelijat; a 2021–2025. évi oszlopok). A doktori kutatók NEM szerepelnek benne: ugyanez a táblázat az akadémia doktori kutatóira a „Sibelius-Akatemia 144 151 140 157 156” sort közli, azaz 2021-ben 144. [Részadat: alap- és mesterképzés, a doktori kutatók nélkül.]",
    "part": true
   },
   {
@@ -2159,7 +2159,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1144 1142 1103 1069 1080",
-   "note": "Enrolled bachelor's and master's degree students of the Sibelius Academy (perustutkinto-opiskelijat; columns 2021–2025). Doctoral researchers are NOT included: the same table gives \"Sibelius-Akatemia 144 151 140 157 156\" for the academy's doctoral researchers, i.e. 151 in 2022. [Részadat: alap- és mesterképzés, a doktori kutatók nélkül.]",
+   "note": "A Sibelius-Akatemia beiratkozott alap- és mesterképzéses hallgatói (perustutkinto-opiskelijat; a 2021–2025. évi oszlopok). A doktori kutatók NEM szerepelnek benne: ugyanez a táblázat az akadémia doktori kutatóira a „Sibelius-Akatemia 144 151 140 157 156” sort közli, azaz 2022-ben 151. [Részadat: alap- és mesterképzés, a doktori kutatók nélkül.]",
    "part": true
   },
   {
@@ -2172,7 +2172,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1144 1142 1103 1069 1080",
-   "note": "Enrolled bachelor's and master's degree students of the Sibelius Academy (perustutkinto-opiskelijat; columns 2021–2025). Doctoral researchers are NOT included: the same table gives \"Sibelius-Akatemia 144 151 140 157 156\" for the academy's doctoral researchers, i.e. 140 in 2023. [Részadat: alap- és mesterképzés, a doktori kutatók nélkül.]",
+   "note": "A Sibelius-Akatemia beiratkozott alap- és mesterképzéses hallgatói (perustutkinto-opiskelijat; a 2021–2025. évi oszlopok). A doktori kutatók NEM szerepelnek benne: ugyanez a táblázat az akadémia doktori kutatóira a „Sibelius-Akatemia 144 151 140 157 156” sort közli, azaz 2023-ban 140. [Részadat: alap- és mesterképzés, a doktori kutatók nélkül.]",
    "part": true
   },
   {
@@ -2185,7 +2185,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1144 1142 1103 1069 1080",
-   "note": "Enrolled bachelor's and master's degree students of the Sibelius Academy (perustutkinto-opiskelijat; columns 2021–2025). Doctoral researchers are NOT included: the same table gives \"Sibelius-Akatemia 144 151 140 157 156\" for the academy's doctoral researchers, i.e. 157 in 2024. [Részadat: alap- és mesterképzés, a doktori kutatók nélkül.]",
+   "note": "A Sibelius-Akatemia beiratkozott alap- és mesterképzéses hallgatói (perustutkinto-opiskelijat; a 2021–2025. évi oszlopok). A doktori kutatók NEM szerepelnek benne: ugyanez a táblázat az akadémia doktori kutatóira a „Sibelius-Akatemia 144 151 140 157 156” sort közli, azaz 2024-ben 157. [Részadat: alap- és mesterképzés, a doktori kutatók nélkül.]",
    "part": true
   },
   {
@@ -2198,7 +2198,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1144 1142 1103 1069 1080",
-   "note": "Enrolled bachelor's and master's degree students of the Sibelius Academy (perustutkinto-opiskelijat; columns 2021–2025). Doctoral researchers are NOT included: the same table gives \"Sibelius-Akatemia 144 151 140 157 156\" for the academy's doctoral researchers, i.e. 156 in 2025. [Részadat: alap- és mesterképzés, a doktori kutatók nélkül.]",
+   "note": "A Sibelius-Akatemia beiratkozott alap- és mesterképzéses hallgatói (perustutkinto-opiskelijat; a 2021–2025. évi oszlopok). A doktori kutatók NEM szerepelnek benne: ugyanez a táblázat az akadémia doktori kutatóira a „Sibelius-Akatemia 144 151 140 157 156” sort közli, azaz 2025-ben 156. [Részadat: alap- és mesterképzés, a doktori kutatók nélkül.]",
    "part": true
   },
   {
@@ -2213,7 +2213,7 @@
     "s3"
    ],
    "quote": "Kansainväliseen yhteisöömme kuuluu noin 1 400 opiskelijaa ja 500 opettajaa Suomesta ja maailmalta.",
-   "note": "Approximate headline figure (\"noin\") of the undated unit page as accessed in Dec 2026 (also on the English page and in fi.wikipedia); what it includes is not stated. The annual report counts 1 080 bachelor's/master's students and 156 doctoral researchers in 2025 (see conflicts)."
+   "note": "A keltezés nélküli egységoldal hozzávetőleges, kiemelt adata („noin”) a 2026 decemberi megtekintés szerint (az angol oldalon és a fi.wikipedián is szerepel); hogy mit foglal magában, nincs megadva. Az éves jelentés 2025-re 1 080 alap-, illetve mesterképzéses hallgatót és 156 doktori kutatót számol (lásd az ellentmondásokat)."
   },
   {
    "what": "intl_share_pct",
@@ -2225,7 +2225,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1144 1142 1103 1069 1080 joista kv-opiskelijoita 19 % 20 % 21 % 23 % 24 %",
-   "note": "Share of international students among the bachelor's and master's students of the Sibelius Academy (columns 2021–2025). Among its doctoral researchers the share was 19 % in 2021 (\"Sibelius-Akatemia 144 151 140 157 156 joista kv-opiskelijoita 19 % 22 % 19 % 24 % 26 %\")."
+   "note": "A nemzetközi hallgatók aránya a Sibelius-Akatemia alap- és mesterképzéses hallgatói között (a 2021–2025. évi oszlopok). A doktori kutatók körében ez az arány 2021-ben 19% volt („Sibelius-Akatemia 144 151 140 157 156 joista kv-opiskelijoita 19 % 22 % 19 % 24 % 26 %”)."
   },
   {
    "what": "intl_share_pct",
@@ -2237,7 +2237,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1144 1142 1103 1069 1080 joista kv-opiskelijoita 19 % 20 % 21 % 23 % 24 %",
-   "note": "Share of international students among the bachelor's and master's students of the Sibelius Academy (columns 2021–2025). Among its doctoral researchers the share was 22 % in 2022 (\"Sibelius-Akatemia 144 151 140 157 156 joista kv-opiskelijoita 19 % 22 % 19 % 24 % 26 %\")."
+   "note": "A nemzetközi hallgatók aránya a Sibelius-Akatemia alap- és mesterképzéses hallgatói között (a 2021–2025. évi oszlopok). A doktori kutatók körében ez az arány 2022-ben 22% volt („Sibelius-Akatemia 144 151 140 157 156 joista kv-opiskelijoita 19 % 22 % 19 % 24 % 26 %”)."
   },
   {
    "what": "intl_share_pct",
@@ -2249,7 +2249,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1144 1142 1103 1069 1080 joista kv-opiskelijoita 19 % 20 % 21 % 23 % 24 %",
-   "note": "Share of international students among the bachelor's and master's students of the Sibelius Academy (columns 2021–2025). Among its doctoral researchers the share was 19 % in 2023 (\"Sibelius-Akatemia 144 151 140 157 156 joista kv-opiskelijoita 19 % 22 % 19 % 24 % 26 %\")."
+   "note": "A nemzetközi hallgatók aránya a Sibelius-Akatemia alap- és mesterképzéses hallgatói között (a 2021–2025. évi oszlopok). A doktori kutatók körében ez az arány 2023-ban 19% volt („Sibelius-Akatemia 144 151 140 157 156 joista kv-opiskelijoita 19 % 22 % 19 % 24 % 26 %”)."
   },
   {
    "what": "intl_share_pct",
@@ -2261,7 +2261,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1144 1142 1103 1069 1080 joista kv-opiskelijoita 19 % 20 % 21 % 23 % 24 %",
-   "note": "Share of international students among the bachelor's and master's students of the Sibelius Academy (columns 2021–2025). Among its doctoral researchers the share was 24 % in 2024 (\"Sibelius-Akatemia 144 151 140 157 156 joista kv-opiskelijoita 19 % 22 % 19 % 24 % 26 %\")."
+   "note": "A nemzetközi hallgatók aránya a Sibelius-Akatemia alap- és mesterképzéses hallgatói között (a 2021–2025. évi oszlopok). A doktori kutatók körében ez az arány 2024-ben 24% volt („Sibelius-Akatemia 144 151 140 157 156 joista kv-opiskelijoita 19 % 22 % 19 % 24 % 26 %”)."
   },
   {
    "what": "intl_share_pct",
@@ -2273,7 +2273,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1144 1142 1103 1069 1080 joista kv-opiskelijoita 19 % 20 % 21 % 23 % 24 %",
-   "note": "Share of international students among the bachelor's and master's students of the Sibelius Academy (columns 2021–2025). Among its doctoral researchers the share was 26 % in 2025 (\"Sibelius-Akatemia 144 151 140 157 156 joista kv-opiskelijoita 19 % 22 % 19 % 24 % 26 %\")."
+   "note": "A nemzetközi hallgatók aránya a Sibelius-Akatemia alap- és mesterképzéses hallgatói között (a 2021–2025. évi oszlopok). A doktori kutatók körében ez az arány 2025-ben 26% volt („Sibelius-Akatemia 144 151 140 157 156 joista kv-opiskelijoita 19 % 22 % 19 % 24 % 26 %”)."
   },
   {
    "what": "applicants",
@@ -2285,7 +2285,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1505 1524 1652 1773 1649",
-   "note": "Applicants to the bachelor's and master's education of the Sibelius Academy (row under \"Hakeneet\", columns 2021–2025). Foreign applicants and their share: \"Sibelius-Akatemia 640 43 % 642 42 % 831 50 % 1120 63 % 680 41 %\"."
+   "note": "A Sibelius-Akatemia alap- és mesterképzésére jelentkezők (a „Hakeneet” alatti sor, a 2021–2025. évi oszlopok). Külföldi jelentkezők és arányuk: „Sibelius-Akatemia 640 43 % 642 42 % 831 50 % 1120 63 % 680 41 %”."
   },
   {
    "what": "applicants",
@@ -2297,7 +2297,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1505 1524 1652 1773 1649",
-   "note": "Applicants to the bachelor's and master's education of the Sibelius Academy (row under \"Hakeneet\", columns 2021–2025). Foreign applicants and their share: \"Sibelius-Akatemia 640 43 % 642 42 % 831 50 % 1120 63 % 680 41 %\"."
+   "note": "A Sibelius-Akatemia alap- és mesterképzésére jelentkezők (a „Hakeneet” alatti sor, a 2021–2025. évi oszlopok). Külföldi jelentkezők és arányuk: „Sibelius-Akatemia 640 43 % 642 42 % 831 50 % 1120 63 % 680 41 %”."
   },
   {
    "what": "applicants",
@@ -2309,7 +2309,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1505 1524 1652 1773 1649",
-   "note": "Applicants to the bachelor's and master's education of the Sibelius Academy (row under \"Hakeneet\", columns 2021–2025). Foreign applicants and their share: \"Sibelius-Akatemia 640 43 % 642 42 % 831 50 % 1120 63 % 680 41 %\"."
+   "note": "A Sibelius-Akatemia alap- és mesterképzésére jelentkezők (a „Hakeneet” alatti sor, a 2021–2025. évi oszlopok). Külföldi jelentkezők és arányuk: „Sibelius-Akatemia 640 43 % 642 42 % 831 50 % 1120 63 % 680 41 %”."
   },
   {
    "what": "applicants",
@@ -2321,7 +2321,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1505 1524 1652 1773 1649",
-   "note": "Applicants to the bachelor's and master's education of the Sibelius Academy (row under \"Hakeneet\", columns 2021–2025). Foreign applicants and their share: \"Sibelius-Akatemia 640 43 % 642 42 % 831 50 % 1120 63 % 680 41 %\"."
+   "note": "A Sibelius-Akatemia alap- és mesterképzésére jelentkezők (a „Hakeneet” alatti sor, a 2021–2025. évi oszlopok). Külföldi jelentkezők és arányuk: „Sibelius-Akatemia 640 43 % 642 42 % 831 50 % 1120 63 % 680 41 %”."
   },
   {
    "what": "applicants",
@@ -2333,7 +2333,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1505 1524 1652 1773 1649",
-   "note": "Applicants to the bachelor's and master's education of the Sibelius Academy (row under \"Hakeneet\", columns 2021–2025). Foreign applicants and their share: \"Sibelius-Akatemia 640 43 % 642 42 % 831 50 % 1120 63 % 680 41 %\"."
+   "note": "A Sibelius-Akatemia alap- és mesterképzésére jelentkezők (a „Hakeneet” alatti sor, a 2021–2025. évi oszlopok). Külföldi jelentkezők és arányuk: „Sibelius-Akatemia 640 43 % 642 42 % 831 50 % 1120 63 % 680 41 %”."
   },
   {
    "what": "admitted",
@@ -2345,7 +2345,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 198 207 185 186 255",
-   "note": "Admitted to the bachelor's and master's education of the Sibelius Academy (row under \"Hyväksytyt\", columns 2021–2025). Foreign admitted and their share: \"Sibelius-Akatemia 71 36 % 73 35 % 74 40 % 66 35 % 91 36 %\"."
+   "note": "A Sibelius-Akatemia alap- és mesterképzésére felvettek (a „Hyväksytyt” alatti sor, a 2021–2025. évi oszlopok). Külföldi felvettek és arányuk: „Sibelius-Akatemia 71 36 % 73 35 % 74 40 % 66 35 % 91 36 %”."
   },
   {
    "what": "admitted",
@@ -2357,7 +2357,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 198 207 185 186 255",
-   "note": "Admitted to the bachelor's and master's education of the Sibelius Academy (row under \"Hyväksytyt\", columns 2021–2025). Foreign admitted and their share: \"Sibelius-Akatemia 71 36 % 73 35 % 74 40 % 66 35 % 91 36 %\"."
+   "note": "A Sibelius-Akatemia alap- és mesterképzésére felvettek (a „Hyväksytyt” alatti sor, a 2021–2025. évi oszlopok). Külföldi felvettek és arányuk: „Sibelius-Akatemia 71 36 % 73 35 % 74 40 % 66 35 % 91 36 %”."
   },
   {
    "what": "admitted",
@@ -2369,7 +2369,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 198 207 185 186 255",
-   "note": "Admitted to the bachelor's and master's education of the Sibelius Academy (row under \"Hyväksytyt\", columns 2021–2025). Foreign admitted and their share: \"Sibelius-Akatemia 71 36 % 73 35 % 74 40 % 66 35 % 91 36 %\"."
+   "note": "A Sibelius-Akatemia alap- és mesterképzésére felvettek (a „Hyväksytyt” alatti sor, a 2021–2025. évi oszlopok). Külföldi felvettek és arányuk: „Sibelius-Akatemia 71 36 % 73 35 % 74 40 % 66 35 % 91 36 %”."
   },
   {
    "what": "admitted",
@@ -2381,7 +2381,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 198 207 185 186 255",
-   "note": "Admitted to the bachelor's and master's education of the Sibelius Academy (row under \"Hyväksytyt\", columns 2021–2025). Foreign admitted and their share: \"Sibelius-Akatemia 71 36 % 73 35 % 74 40 % 66 35 % 91 36 %\"."
+   "note": "A Sibelius-Akatemia alap- és mesterképzésére felvettek (a „Hyväksytyt” alatti sor, a 2021–2025. évi oszlopok). Külföldi felvettek és arányuk: „Sibelius-Akatemia 71 36 % 73 35 % 74 40 % 66 35 % 91 36 %”."
   },
   {
    "what": "admitted",
@@ -2393,7 +2393,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 198 207 185 186 255",
-   "note": "Admitted to the bachelor's and master's education of the Sibelius Academy (row under \"Hyväksytyt\", columns 2021–2025). Foreign admitted and their share: \"Sibelius-Akatemia 71 36 % 73 35 % 74 40 % 66 35 % 91 36 %\"."
+   "note": "A Sibelius-Akatemia alap- és mesterképzésére felvettek (a „Hyväksytyt” alatti sor, a 2021–2025. évi oszlopok). Külföldi felvettek és arányuk: „Sibelius-Akatemia 71 36 % 73 35 % 74 40 % 66 35 % 91 36 %”."
   },
   {
    "what": "admitted",
@@ -2406,7 +2406,7 @@
     "s3"
    ],
    "quote": "Uusia opiskelijoita valittiin 50 Kuvataideakatemiaan, 222 Sibelius-Akatemiaan ja 108 Teatterikorkeakouluun.",
-   "note": "New bachelor's and master's students admitted in spring 2026."
+   "note": "2026 tavaszán felvett új alap- és mesterképzéses hallgatók."
   },
   {
    "what": "applicants",
@@ -2418,7 +2418,7 @@
     "s12"
    ],
    "quote": "Hakemuksista 705 oli Kuvataideakatemiaan, 1287 Sibelius-Akatemiaan ja 2466 Teatterikorkeakouluun.",
-   "note": "Number of applications (hakemukset) to bachelor's and master's education in spring 2026, not of unique applicants (the 2021–2025 series counts applicants)."
+   "note": "Az alap- és mesterképzésre 2026 tavaszán beadott jelentkezések (hakemukset) száma, nem az egyedi jelentkezőké (a 2021–2025. évi adatsor jelentkezőket számol)."
   },
   {
    "what": "teaching_staff",
@@ -2431,7 +2431,7 @@
     "s54"
    ],
    "quote": "Kansainväliseen yhteisöömme kuuluu noin 1 400 opiskelijaa ja 500 opettajaa Suomesta ja maailmalta.",
-   "note": "Approximate head count of teachers (\"noin ... 500 opettajaa\") from the undated unit page as accessed in Dec 2026; includes hourly-paid teachers (the official faculty directory lists 529 persons for the academy, 304 of them hourly-paid)."
+   "note": "A tanárok hozzávetőleges létszáma („noin ... 500 opettajaa”) a keltezés nélküli egységoldalról, a 2026 decemberi megtekintés szerint; az óraadó tanárokat is tartalmazza (a hivatalos oktatói névsor az akadémiánál 529 személyt sorol fel, közülük 304 óraadó)."
   },
   {
    "what": "tuition",
@@ -2445,7 +2445,7 @@
     "s10"
    ],
    "quote": "Elokuusta 2026 alkaen EU:n ja ETA:n ulkopuolelta tuleville, englanniksi opiskeleville opiskelijoille 28,000€.",
-   "note": "Tuition fee per academic year for students from outside the EU/EEA who study in English, from August 2026 (shown on a Sibelius Academy programme page). No tuition fee in doctoral education; the Junior Academy charges a service fee of 340 € per academic year (500 € from 1 Aug 2027)."
+   "note": "Tanévenkénti tandíj az EU-n/EGT-n kívülről érkező, angol nyelven tanuló hallgatóknak 2026 augusztusától (a Sibelius-Akatemia egyik képzési oldalán szerepel). A doktori képzésben nincs tandíj; a Junior Akadémia tanévenként 340 € szolgáltatási díjat szed (2027. augusztus 1-jétől 500 €)."
   },
   {
    "what": "students",
@@ -2457,7 +2457,7 @@
     "s10"
    ],
    "quote": "Tutkinto-opiskelijat yhteensä 1958 1985 1923 1927 1918",
-   "note": "All enrolled degree students of the University of the Arts Helsinki (three academies; bachelor's, master's and doctoral), columns 2021–2025."
+   "note": "A Helsinki Művészeti Egyetem összes beiratkozott, fokozatot adó képzésben tanuló hallgatója (három akadémia; alap-, mester- és doktori képzés), a 2021–2025. évi oszlopok."
   },
   {
    "what": "students",
@@ -2469,7 +2469,7 @@
     "s10"
    ],
    "quote": "Tutkinto-opiskelijat yhteensä 1958 1985 1923 1927 1918",
-   "note": "All enrolled degree students of the University of the Arts Helsinki (three academies; bachelor's, master's and doctoral), columns 2021–2025."
+   "note": "A Helsinki Művészeti Egyetem összes beiratkozott, fokozatot adó képzésben tanuló hallgatója (három akadémia; alap-, mester- és doktori képzés), a 2021–2025. évi oszlopok."
   },
   {
    "what": "students",
@@ -2481,7 +2481,7 @@
     "s10"
    ],
    "quote": "Tutkinto-opiskelijat yhteensä 1958 1985 1923 1927 1918",
-   "note": "All enrolled degree students of the University of the Arts Helsinki (three academies; bachelor's, master's and doctoral), columns 2021–2025."
+   "note": "A Helsinki Művészeti Egyetem összes beiratkozott, fokozatot adó képzésben tanuló hallgatója (három akadémia; alap-, mester- és doktori képzés), a 2021–2025. évi oszlopok."
   },
   {
    "what": "students",
@@ -2493,7 +2493,7 @@
     "s10"
    ],
    "quote": "Tutkinto-opiskelijat yhteensä 1958 1985 1923 1927 1918",
-   "note": "All enrolled degree students of the University of the Arts Helsinki (three academies; bachelor's, master's and doctoral), columns 2021–2025."
+   "note": "A Helsinki Művészeti Egyetem összes beiratkozott, fokozatot adó képzésben tanuló hallgatója (három akadémia; alap-, mester- és doktori képzés), a 2021–2025. évi oszlopok."
   },
   {
    "what": "students",
@@ -2506,7 +2506,7 @@
     "s9"
    ],
    "quote": "Tutkinto-opiskelijat yhteensä 1958 1985 1923 1927 1918",
-   "note": "All enrolled degree students of the University of the Arts Helsinki (three academies; bachelor's, master's and doctoral), columns 2021–2025."
+   "note": "A Helsinki Művészeti Egyetem összes beiratkozott, fokozatot adó képzésben tanuló hallgatója (három akadémia; alap-, mester- és doktori képzés), a 2021–2025. évi oszlopok."
   },
   {
    "what": "applicants",
@@ -2518,7 +2518,7 @@
     "s10"
    ],
    "quote": "Hakeneet 4887 5032 5377 5563 4666",
-   "note": "Applicants to bachelor's and master's education of the whole university, columns 2021–2025."
+   "note": "Az egész egyetem alap- és mesterképzésére jelentkezők, a 2021–2025. évi oszlopok."
   },
   {
    "what": "applicants",
@@ -2530,7 +2530,7 @@
     "s10"
    ],
    "quote": "Hakeneet 4887 5032 5377 5563 4666",
-   "note": "Applicants to bachelor's and master's education of the whole university, columns 2021–2025."
+   "note": "Az egész egyetem alap- és mesterképzésére jelentkezők, a 2021–2025. évi oszlopok."
   },
   {
    "what": "applicants",
@@ -2542,7 +2542,7 @@
     "s10"
    ],
    "quote": "Hakeneet 4887 5032 5377 5563 4666",
-   "note": "Applicants to bachelor's and master's education of the whole university, columns 2021–2025."
+   "note": "Az egész egyetem alap- és mesterképzésére jelentkezők, a 2021–2025. évi oszlopok."
   },
   {
    "what": "applicants",
@@ -2554,7 +2554,7 @@
     "s10"
    ],
    "quote": "Hakeneet 4887 5032 5377 5563 4666",
-   "note": "Applicants to bachelor's and master's education of the whole university, columns 2021–2025."
+   "note": "Az egész egyetem alap- és mesterképzésére jelentkezők, a 2021–2025. évi oszlopok."
   },
   {
    "what": "applicants",
@@ -2567,7 +2567,7 @@
     "s9"
    ],
    "quote": "Hakeneet 4887 5032 5377 5563 4666",
-   "note": "Applicants to bachelor's and master's education of the whole university, columns 2021–2025."
+   "note": "Az egész egyetem alap- és mesterképzésére jelentkezők, a 2021–2025. évi oszlopok."
   },
   {
    "what": "admitted",
@@ -2579,7 +2579,7 @@
     "s10"
    ],
    "quote": "Hyväksytyt 346 356 337 335 401",
-   "note": "Admitted to bachelor's and master's education of the whole university, columns 2021–2025."
+   "note": "Az egész egyetem alap- és mesterképzésére felvettek, a 2021–2025. évi oszlopok."
   },
   {
    "what": "admitted",
@@ -2591,7 +2591,7 @@
     "s10"
    ],
    "quote": "Hyväksytyt 346 356 337 335 401",
-   "note": "Admitted to bachelor's and master's education of the whole university, columns 2021–2025."
+   "note": "Az egész egyetem alap- és mesterképzésére felvettek, a 2021–2025. évi oszlopok."
   },
   {
    "what": "admitted",
@@ -2603,7 +2603,7 @@
     "s10"
    ],
    "quote": "Hyväksytyt 346 356 337 335 401",
-   "note": "Admitted to bachelor's and master's education of the whole university, columns 2021–2025."
+   "note": "Az egész egyetem alap- és mesterképzésére felvettek, a 2021–2025. évi oszlopok."
   },
   {
    "what": "admitted",
@@ -2615,7 +2615,7 @@
     "s10"
    ],
    "quote": "Hyväksytyt 346 356 337 335 401",
-   "note": "Admitted to bachelor's and master's education of the whole university, columns 2021–2025."
+   "note": "Az egész egyetem alap- és mesterképzésére felvettek, a 2021–2025. évi oszlopok."
   },
   {
    "what": "admitted",
@@ -2628,7 +2628,7 @@
     "s9"
    ],
    "quote": "Hyväksytyt 346 356 337 335 401",
-   "note": "Admitted to bachelor's and master's education of the whole university, columns 2021–2025."
+   "note": "Az egész egyetem alap- és mesterképzésére felvettek, a 2021–2025. évi oszlopok."
   },
   {
    "what": "intl_share_pct",
@@ -2640,7 +2640,7 @@
     "s10"
    ],
    "quote": "Tutkinto-opiskelijat yhteensä 1958 1985 1923 1927 1918 joista kv-opiskelijoita 17 % 18 % 18 % 20 % 21 %",
-   "note": "Share of international students among all degree students of Uniarts, columns 2021–2025."
+   "note": "A nemzetközi hallgatók aránya az Uniarts összes, fokozatot adó képzésben tanuló hallgatója között, a 2021–2025. évi oszlopok."
   },
   {
    "what": "intl_share_pct",
@@ -2652,7 +2652,7 @@
     "s10"
    ],
    "quote": "Tutkinto-opiskelijat yhteensä 1958 1985 1923 1927 1918 joista kv-opiskelijoita 17 % 18 % 18 % 20 % 21 %",
-   "note": "Share of international students among all degree students of Uniarts, columns 2021–2025."
+   "note": "A nemzetközi hallgatók aránya az Uniarts összes, fokozatot adó képzésben tanuló hallgatója között, a 2021–2025. évi oszlopok."
   },
   {
    "what": "intl_share_pct",
@@ -2664,7 +2664,7 @@
     "s10"
    ],
    "quote": "Tutkinto-opiskelijat yhteensä 1958 1985 1923 1927 1918 joista kv-opiskelijoita 17 % 18 % 18 % 20 % 21 %",
-   "note": "Share of international students among all degree students of Uniarts, columns 2021–2025."
+   "note": "A nemzetközi hallgatók aránya az Uniarts összes, fokozatot adó képzésben tanuló hallgatója között, a 2021–2025. évi oszlopok."
   },
   {
    "what": "intl_share_pct",
@@ -2676,7 +2676,7 @@
     "s10"
    ],
    "quote": "Tutkinto-opiskelijat yhteensä 1958 1985 1923 1927 1918 joista kv-opiskelijoita 17 % 18 % 18 % 20 % 21 %",
-   "note": "Share of international students among all degree students of Uniarts, columns 2021–2025."
+   "note": "A nemzetközi hallgatók aránya az Uniarts összes, fokozatot adó képzésben tanuló hallgatója között, a 2021–2025. évi oszlopok."
   },
   {
    "what": "intl_share_pct",
@@ -2688,7 +2688,7 @@
     "s10"
    ],
    "quote": "Tutkinto-opiskelijat yhteensä 1958 1985 1923 1927 1918 joista kv-opiskelijoita 17 % 18 % 18 % 20 % 21 %",
-   "note": "Share of international students among all degree students of Uniarts, columns 2021–2025."
+   "note": "A nemzetközi hallgatók aránya az Uniarts összes, fokozatot adó képzésben tanuló hallgatója között, a 2021–2025. évi oszlopok."
   },
   {
    "what": "intl_students",
@@ -2700,7 +2700,7 @@
     "s10"
    ],
    "quote": "laisia oli 21 prosenttia (395).",
-   "note": "Foreign degree students of Uniarts in 2025 (sentence broken over two lines in the PDF: \"joista ulkomaa-/laisia oli 21 prosenttia (395)\")."
+   "note": "Az Uniarts fokozatot adó képzésben tanuló külföldi hallgatói 2025-ben (a mondat a PDF-ben két sorba törik: „joista ulkomaa-/laisia oli 21 prosenttia (395)”)."
   },
   {
    "what": "staff_total",
@@ -2712,7 +2712,7 @@
     "s10"
    ],
    "quote": "Vuonna 2025 Taideyliopiston kokonaismäärä henkilötyövuosissa oli 761 (2024: 783).",
-   "note": "Full-time equivalents (person-years), whole university."
+   "note": "Teljes munkaidős egyenérték (emberév), az egész egyetemre."
   },
   {
    "what": "staff_total",
@@ -2725,7 +2725,7 @@
     "s10"
    ],
    "quote": "Kokoaikaisiksi henkilötyövuosiksi muutettuna henkilöstöä on 761 (vuonna 2025).",
-   "note": "Full-time equivalents (person-years), whole university."
+   "note": "Teljes munkaidős egyenérték (emberév), az egész egyetemre."
   },
   {
    "what": "teaching_staff",
@@ -2737,7 +2737,7 @@
     "s10"
    ],
    "quote": "Akateemisen henkilöstön määrä oli 443 henkilötyövuotta (2024: 446 htv)",
-   "note": "Academic staff of the whole university in full-time equivalents."
+   "note": "Az egész egyetem oktató-kutató személyzete teljes munkaidős egyenértékben."
   },
   {
    "what": "teaching_staff",
@@ -2749,7 +2749,7 @@
     "s10"
    ],
    "quote": "Akateemisen henkilöstön määrä oli 443 henkilötyövuotta (2024: 446 htv)",
-   "note": "Academic staff of the whole university in full-time equivalents."
+   "note": "Az egész egyetem oktató-kutató személyzete teljes munkaidős egyenértékben."
   },
   {
    "what": "budget",
@@ -2762,7 +2762,7 @@
     "s10"
    ],
    "quote": "Liikevaihto (2025): 84,1 miljoonaa euroa",
-   "note": "Turnover (liikevaihto) of the University of the Arts Helsinki; annual accounts: \"LIIKEVAIHTO 84 102 663,30 82 476 869,20\" (2025, 2024)."
+   "note": "A Helsinki Művészeti Egyetem árbevétele (liikevaihto); éves beszámoló: „LIIKEVAIHTO 84 102 663,30 82 476 869,20” (2025, 2024)."
   },
   {
    "what": "tuition",
@@ -2775,7 +2775,7 @@
     "s12"
    ],
    "quote": "Lukuvuosimaksu on 28 000 euroa vuodessa.",
-   "note": "Full-cost tuition fee for students from outside the EU/EEA starting on or after 1 Aug 2026 (bachelor's and master's education)."
+   "note": "A teljes költséget fedező tandíj az EU-n/EGT-n kívülről érkező, tanulmányaikat 2026. augusztus 1-jén vagy azt követően kezdő hallgatóknak (alap- és mesterképzés)."
   },
   {
    "what": "admitted",
@@ -2798,7 +2798,7 @@
     "s12"
    ],
    "quote": "Hakijoita oli yhteensä 3514.",
-   "note": "Unique applicants to bachelor's and master's education in spring 2026 (4458 applications)."
+   "note": "Az alap- és mesterképzésre 2026 tavaszán jelentkező egyedi jelentkezők (4458 jelentkezés)."
   },
   {
    "what": "students",
@@ -2810,7 +2810,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 144 151 140 157 156",
-   "note": "Doctoral researchers (tohtorikoulutettavat) of the Sibelius Academy, columns 2021–2025 of the same table. [Részadat: csak a doktori képzés.]"
+   "note": "A Sibelius-Akatemia doktori kutatói (tohtorikoulutettavat), ugyanannak a táblázatnak a 2021–2025. évi oszlopai. [Részadat: csak a doktori képzés.]"
   },
   {
    "what": "students",
@@ -2822,7 +2822,8 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1144 1142 1103 1069 1080",
-   "note": "Számított összeg: 1144 + 144 (alap- és mesterképzés + doktori kutatók; a két sor részadatként külön is szerepel)."
+   "note": "Számított összeg: 1144 + 144 (alap- és mesterképzés + doktori kutatók; a két sor részadatként külön is szerepel).",
+   "unit": "fő"
   },
   {
    "what": "students",
@@ -2834,7 +2835,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 144 151 140 157 156",
-   "note": "Doctoral researchers (tohtorikoulutettavat) of the Sibelius Academy, columns 2021–2025 of the same table. [Részadat: csak a doktori képzés.]"
+   "note": "A Sibelius-Akatemia doktori kutatói (tohtorikoulutettavat), ugyanannak a táblázatnak a 2021–2025. évi oszlopai. [Részadat: csak a doktori képzés.]"
   },
   {
    "what": "students",
@@ -2846,7 +2847,8 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1144 1142 1103 1069 1080",
-   "note": "Számított összeg: 1142 + 151 (alap- és mesterképzés + doktori kutatók; a két sor részadatként külön is szerepel)."
+   "note": "Számított összeg: 1142 + 151 (alap- és mesterképzés + doktori kutatók; a két sor részadatként külön is szerepel).",
+   "unit": "fő"
   },
   {
    "what": "students",
@@ -2858,7 +2860,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 144 151 140 157 156",
-   "note": "Doctoral researchers (tohtorikoulutettavat) of the Sibelius Academy, columns 2021–2025 of the same table. [Részadat: csak a doktori képzés.]"
+   "note": "A Sibelius-Akatemia doktori kutatói (tohtorikoulutettavat), ugyanannak a táblázatnak a 2021–2025. évi oszlopai. [Részadat: csak a doktori képzés.]"
   },
   {
    "what": "students",
@@ -2870,7 +2872,8 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1144 1142 1103 1069 1080",
-   "note": "Számított összeg: 1103 + 140 (alap- és mesterképzés + doktori kutatók; a két sor részadatként külön is szerepel)."
+   "note": "Számított összeg: 1103 + 140 (alap- és mesterképzés + doktori kutatók; a két sor részadatként külön is szerepel).",
+   "unit": "fő"
   },
   {
    "what": "students",
@@ -2882,7 +2885,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 144 151 140 157 156",
-   "note": "Doctoral researchers (tohtorikoulutettavat) of the Sibelius Academy, columns 2021–2025 of the same table. [Részadat: csak a doktori képzés.]"
+   "note": "A Sibelius-Akatemia doktori kutatói (tohtorikoulutettavat), ugyanannak a táblázatnak a 2021–2025. évi oszlopai. [Részadat: csak a doktori képzés.]"
   },
   {
    "what": "students",
@@ -2894,7 +2897,8 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1144 1142 1103 1069 1080",
-   "note": "Számított összeg: 1069 + 157 (alap- és mesterképzés + doktori kutatók; a két sor részadatként külön is szerepel)."
+   "note": "Számított összeg: 1069 + 157 (alap- és mesterképzés + doktori kutatók; a két sor részadatként külön is szerepel).",
+   "unit": "fő"
   },
   {
    "what": "students",
@@ -2906,7 +2910,7 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 144 151 140 157 156",
-   "note": "Doctoral researchers (tohtorikoulutettavat) of the Sibelius Academy, columns 2021–2025 of the same table. [Részadat: csak a doktori képzés.]"
+   "note": "A Sibelius-Akatemia doktori kutatói (tohtorikoulutettavat), ugyanannak a táblázatnak a 2021–2025. évi oszlopai. [Részadat: csak a doktori képzés.]"
   },
   {
    "what": "students",
@@ -2918,7 +2922,8 @@
     "s10"
    ],
    "quote": "Sibelius-Akatemia 1144 1142 1103 1069 1080",
-   "note": "Számított összeg: 1080 + 156 (alap- és mesterképzés + doktori kutatók; a két sor részadatként külön is szerepel)."
+   "note": "Számított összeg: 1080 + 156 (alap- és mesterképzés + doktori kutatók; a két sor részadatként külön is szerepel).",
+   "unit": "fő"
   }
  ],
  "teachers": [
@@ -3003,7 +3008,7 @@
    "src": [
     "s13"
    ],
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Saara Aittakumpu",
@@ -3207,7 +3212,7 @@
     "s13"
    ],
    "unitAsListed": "Musiikkiteknologian koulutusohjelma",
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Sebastian Dumitrescu",
@@ -3222,7 +3227,7 @@
     "s13"
    ],
    "unitAsListed": "Sävellyksen ja musiikinteorian koulutusohjelma",
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Peter Engberg",
@@ -3237,7 +3242,7 @@
     "s13"
    ],
    "unitAsListed": "Musiikkikasvatuksen koulutusohjelma",
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Ismo Eskelinen",
@@ -3438,7 +3443,7 @@
     "s13"
    ],
    "unitAsListed": "Sävellyksen ja musiikinteorian koulutusohjelma",
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Eero Heinonen",
@@ -3545,7 +3550,7 @@
    "src": [
     "s13"
    ],
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Minna Holkkola",
@@ -3574,7 +3579,7 @@
     "s13"
    ],
    "unitAsListed": "Musiikinjohtamisen sekä orkesteri- ja kuorotoiminnan koulutusohjelma",
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Louna Hosia",
@@ -3641,7 +3646,7 @@
    "src": [
     "s13"
    ],
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Tuula Hällström",
@@ -3656,7 +3661,7 @@
     "s13"
    ],
    "unitAsListed": "Laulun aineryhmä",
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Kari Hänninen",
@@ -3818,7 +3823,7 @@
    "src": [
     "s13"
    ],
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Hanna Juutilainen",
@@ -3981,7 +3986,7 @@
     "s13"
    ],
    "unitAsListed": "Global music",
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Pekka Kauppinen",
@@ -4023,7 +4028,7 @@
     "s13"
    ],
    "unitAsListed": "Taidejohtamisen ja yrittäjyyden koulutusohjelma",
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Tuomas Kesälä",
@@ -4079,7 +4084,7 @@
     "s13"
    ],
    "unitAsListed": "Musiikkiteknologian koulutusohjelma",
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Hanna Kinnunen",
@@ -4227,7 +4232,7 @@
    "src": [
     "s13"
    ],
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Kirill Kozlovski",
@@ -4294,7 +4299,7 @@
    "src": [
     "s13"
    ],
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Anna Kuvaja",
@@ -4416,7 +4421,7 @@
     "s13"
    ],
    "unitAsListed": "Kansanmusiikin koulutusohjelma",
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Martti Laitinen",
@@ -4430,7 +4435,7 @@
    "src": [
     "s13"
    ],
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Emilia Lajunen",
@@ -4710,7 +4715,7 @@
    "src": [
     "s13"
    ],
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Jennifer Moir",
@@ -4752,7 +4757,7 @@
    "src": [
     "s13"
    ],
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Minna Muukkonen",
@@ -4781,7 +4786,7 @@
     "s13"
    ],
    "unitAsListed": "Musiikkikasvatuksen koulutusohjelma",
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Jukka Myllys",
@@ -4880,7 +4885,7 @@
    ],
    "unitAsListed": "Musiikinjohtamisen sekä orkesteri- ja kuorotoiminnan koulutusohjelma",
    "quote": "Mälkki aloittaa tehtävässään 1.8.2025.",
-   "note": "Professor of orchestral conducting (kapellimestari- ja orkesterikoulutuksen professuuri, part-time, until further notice); succeeds Sakari Oramo."
+   "note": "A zenekari vezénylés professzora (kapellimestari- ja orkesterikoulutuksen professuuri, részmunkaidős, határozatlan időre); Sakari Oramo utódja."
   },
   {
    "name": "Kristjan Möisnik",
@@ -4948,7 +4953,7 @@
    "src": [
     "s13"
    ],
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Cecilia Oinas",
@@ -5005,7 +5010,7 @@
     "s13"
    ],
    "unitAsListed": "Sävellyksen ja musiikinteorian koulutusohjelma",
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Suvi Oskala",
@@ -5020,7 +5025,7 @@
     "s13"
    ],
    "unitAsListed": "Kansanmusiikin koulutusohjelma",
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Pia Pajala",
@@ -5034,7 +5039,7 @@
    "src": [
     "s13"
    ],
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Puro Paju",
@@ -5063,7 +5068,7 @@
     "s13"
    ],
    "unitAsListed": "Laulun aineryhmä",
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Heidi Partti",
@@ -5239,7 +5244,7 @@
     "s13"
    ],
    "unitAsListed": "Kansanmusiikin koulutusohjelma",
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Veli-Matti Puumala",
@@ -5362,7 +5367,7 @@
     "s13"
    ],
    "unitAsListed": "Musiikinjohtamisen sekä orkesteri- ja kuorotoiminnan koulutusohjelma",
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Antti Rislakki",
@@ -5430,7 +5435,7 @@
    "src": [
     "s13"
    ],
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Marja Saarela",
@@ -5610,7 +5615,7 @@
    "src": [
     "s13"
    ],
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Päivi Severeide",
@@ -5745,7 +5750,7 @@
    "src": [
     "s13"
    ],
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Christoffer Sundqvist",
@@ -5867,7 +5872,7 @@
    "src": [
     "s13"
    ],
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Max Tabell",
@@ -6061,7 +6066,7 @@
    "src": [
     "s13"
    ],
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Jukkis Uotila",
@@ -6130,7 +6135,7 @@
     "s13"
    ],
    "unitAsListed": "Musiikkikasvatuksen koulutusohjelma",
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Samuli Viitanen",
@@ -6158,7 +6163,7 @@
     "s13"
    ],
    "unitAsListed": "Kansanmusiikin koulutusohjelma",
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Otto Virtanen",
@@ -6199,7 +6204,7 @@
    "src": [
     "s13"
    ],
-   "note": "No subject given in the directory; fieldEn is the discipline of the unit."
+   "note": "A névsor nem ad meg tárgyat; a szakterület-besorolás a szervezeti egység szakterülete."
   },
   {
    "name": "Mika Väyrynen",
@@ -6362,7 +6367,7 @@
     "s49"
    ],
    "quote": "Mälkki seuraa tehtävässä Sakari Oramoa, joka luopuu professuurista kesällä 2025.",
-   "note": "Start of the professorship not stated in the source. Unit entered on the basis that Susanna Mälkki, who is listed in this unit, succeeded him in the same post."
+   "note": "A professzori megbízás kezdetét a forrás nem közli. A szervezeti egység megadása azon alapul, hogy Susanna Mälkki, aki ennél az egységnél szerepel a névsorban, őt követte ugyanebben a tisztségben."
   },
   {
    "name": "Taneli Kuusisto",
@@ -6391,7 +6396,7 @@
     "s45"
    ],
    "quote": "Vuodesta 1946 hän toimi Sibelius-Akatemiassa säveltapailun ja musiikin historian opettajana. Hän oli Sibelius-Akatemian lehtori 1948–1959",
-   "note": "Teacher of ear training and music history from 1946; lecturer 1948–1959."
+   "note": "1946-tól a hallásképzés és a zenetörténet tanára; 1948–1959 között előadó."
   },
   {
    "name": "Gustav Djupsjöbacka",
@@ -6406,7 +6411,7 @@
     "s48"
    ],
    "quote": "Sibelius-Akatemian liedmusiikin lehtorina vuodesta 1987",
-   "note": "Also piano teacher at the Sibelius Academy 1971–1973."
+   "note": "1971–1973 között a Sibelius-Akatemia zongoratanára is volt."
   }
  ],
  "alumni": [
@@ -6420,7 +6425,7 @@
     "s3",
     "s53"
    ],
-   "note": "Studied composition and violin at the Helsinki Music Institute 1885–1889; the institution has borne his name since 1939."
+   "note": "1885–1889 között zeneszerzést és hegedűt tanult a Helsinki Zenei Intézetben; az intézmény 1939 óta viseli a nevét."
   },
   {
    "name": "Mikko Franck",
@@ -6430,7 +6435,7 @@
    "src": [
     "s28"
    ],
-   "note": "Named by the official conducting programme page among the internationally known conductors trained by the Sibelius Academy (\"on ... kasvattanut maailmalle ... kapellimestareita kuten ...\")."
+   "note": "A vezénylési képzés hivatalos oldala a Sibelius-Akatemián képzett, nemzetközileg ismert karmesterek között említi („on ... kasvattanut maailmalle ... kapellimestareita kuten ...”)."
   },
   {
    "name": "Hannu Lintu",
@@ -6440,7 +6445,7 @@
    "src": [
     "s28"
    ],
-   "note": "Named by the official conducting programme page among the internationally known conductors trained by the Sibelius Academy (\"on ... kasvattanut maailmalle ... kapellimestareita kuten ...\")."
+   "note": "A vezénylési képzés hivatalos oldala a Sibelius-Akatemián képzett, nemzetközileg ismert karmesterek között említi („on ... kasvattanut maailmalle ... kapellimestareita kuten ...”)."
   },
   {
    "name": "Susanna Mälkki",
@@ -6451,7 +6456,7 @@
     "s28",
     "s49"
    ],
-   "note": "Graduated Master of Music as cellist in 1995 and as conductor in 1999; professor of orchestral conducting since 1 Aug 2025."
+   "note": "1995-ben csellistaként, 1999-ben karmesterként szerzett zenei mesterdiplomát; 2025. augusztus 1-jétől a zenekari vezénylés professzora."
   },
   {
    "name": "Eva Ollikainen",
@@ -6461,7 +6466,7 @@
    "src": [
     "s28"
    ],
-   "note": "Named by the official conducting programme page among the internationally known conductors trained by the Sibelius Academy (\"on ... kasvattanut maailmalle ... kapellimestareita kuten ...\")."
+   "note": "A vezénylési képzés hivatalos oldala a Sibelius-Akatemián képzett, nemzetközileg ismert karmesterek között említi („on ... kasvattanut maailmalle ... kapellimestareita kuten ...”)."
   },
   {
    "name": "Sakari Oramo",
@@ -6471,7 +6476,7 @@
    "src": [
     "s28"
    ],
-   "note": "Named by the official conducting programme page among the internationally known conductors trained by the Sibelius Academy (\"on ... kasvattanut maailmalle ... kapellimestareita kuten ...\")."
+   "note": "A vezénylési képzés hivatalos oldala a Sibelius-Akatemián képzett, nemzetközileg ismert karmesterek között említi („on ... kasvattanut maailmalle ... kapellimestareita kuten ...”)."
   },
   {
    "name": "Jukka-Pekka Saraste",
@@ -6481,7 +6486,7 @@
    "src": [
     "s28"
    ],
-   "note": "Named by the official conducting programme page among the internationally known conductors trained by the Sibelius Academy (\"on ... kasvattanut maailmalle ... kapellimestareita kuten ...\")."
+   "note": "A vezénylési képzés hivatalos oldala a Sibelius-Akatemián képzett, nemzetközileg ismert karmesterek között említi („on ... kasvattanut maailmalle ... kapellimestareita kuten ...”)."
   },
   {
    "name": "Esa-Pekka Salonen",
@@ -6491,7 +6496,7 @@
    "src": [
     "s28"
    ],
-   "note": "Named by the official conducting programme page among the internationally known conductors trained by the Sibelius Academy (\"on ... kasvattanut maailmalle ... kapellimestareita kuten ...\")."
+   "note": "A vezénylési képzés hivatalos oldala a Sibelius-Akatemián képzett, nemzetközileg ismert karmesterek között említi („on ... kasvattanut maailmalle ... kapellimestareita kuten ...”)."
   },
   {
    "name": "John Storgårds",
@@ -6501,7 +6506,7 @@
    "src": [
     "s28"
    ],
-   "note": "Named by the official conducting programme page among the internationally known conductors trained by the Sibelius Academy (\"on ... kasvattanut maailmalle ... kapellimestareita kuten ...\")."
+   "note": "A vezénylési képzés hivatalos oldala a Sibelius-Akatemián képzett, nemzetközileg ismert karmesterek között említi („on ... kasvattanut maailmalle ... kapellimestareita kuten ...”)."
   },
   {
    "name": "Osmo Vänskä",
@@ -6511,7 +6516,7 @@
    "src": [
     "s28"
    ],
-   "note": "Named by the official conducting programme page among the internationally known conductors trained by the Sibelius Academy (\"on ... kasvattanut maailmalle ... kapellimestareita kuten ...\")."
+   "note": "A vezénylési képzés hivatalos oldala a Sibelius-Akatemián képzett, nemzetközileg ismert karmesterek között említi („on ... kasvattanut maailmalle ... kapellimestareita kuten ...”)."
   },
   {
    "name": "Pasi Hyökki",
@@ -6521,7 +6526,7 @@
    "src": [
     "s28"
    ],
-   "note": "Named by the official conducting programme page among the graduates of the choral conducting class (\"Kuoronjohdon luokalta ovat valmistuneet muun muassa ...\")."
+   "note": "A vezénylési képzés hivatalos oldala a kórusvezetési osztály végzettjei között említi („Kuoronjohdon luokalta ovat valmistuneet muun muassa ...”)."
   },
   {
    "name": "Dani Juris",
@@ -6531,7 +6536,7 @@
    "src": [
     "s28"
    ],
-   "note": "Named by the official conducting programme page among the graduates of the choral conducting class (\"Kuoronjohdon luokalta ovat valmistuneet muun muassa ...\")."
+   "note": "A vezénylési képzés hivatalos oldala a kórusvezetési osztály végzettjei között említi („Kuoronjohdon luokalta ovat valmistuneet muun muassa ...”)."
   },
   {
    "name": "Kari Turunen",
@@ -6541,7 +6546,7 @@
    "src": [
     "s28"
    ],
-   "note": "Named by the official conducting programme page among the graduates of the choral conducting class (\"Kuoronjohdon luokalta ovat valmistuneet muun muassa ...\")."
+   "note": "A vezénylési képzés hivatalos oldala a kórusvezetési osztály végzettjei között említi („Kuoronjohdon luokalta ovat valmistuneet muun muassa ...”)."
   },
   {
    "name": "Elisa Huovinen",
@@ -6551,7 +6556,7 @@
    "src": [
     "s28"
    ],
-   "note": "Named by the official conducting programme page among the graduates of the choral conducting class (\"Kuoronjohdon luokalta ovat valmistuneet muun muassa ...\")."
+   "note": "A vezénylési képzés hivatalos oldala a kórusvezetési osztály végzettjei között említi („Kuoronjohdon luokalta ovat valmistuneet muun muassa ...”)."
   },
   {
    "name": "Ruut Kiiski",
@@ -6561,7 +6566,7 @@
    "src": [
     "s28"
    ],
-   "note": "Named by the official conducting programme page among the graduates of the choral conducting class (\"Kuoronjohdon luokalta ovat valmistuneet muun muassa ...\")."
+   "note": "A vezénylési képzés hivatalos oldala a kórusvezetési osztály végzettjei között említi („Kuoronjohdon luokalta ovat valmistuneet muun muassa ...”)."
   },
   {
    "name": "Tatu Erkkilä",
@@ -6571,7 +6576,7 @@
    "src": [
     "s28"
    ],
-   "note": "Named by the official conducting programme page among the graduates of the choral conducting class (\"Kuoronjohdon luokalta ovat valmistuneet muun muassa ...\")."
+   "note": "A vezénylési képzés hivatalos oldala a kórusvezetési osztály végzettjei között említi („Kuoronjohdon luokalta ovat valmistuneet muun muassa ...”)."
   },
   {
    "name": "Verneri Pohjola",
@@ -6582,7 +6587,7 @@
     "s51",
     "s50"
    ],
-   "note": "One of the Uniarts Helsinki Alumni of the Year 2026 (Vuoden alumni); graduated Master of Music from the Sibelius Academy in 2012."
+   "note": "Az Uniarts Helsinki „Az év egykori növendéke” (Vuoden alumni) címének egyik 2026-os viselője; 2012-ben szerzett zenei mesterdiplomát a Sibelius-Akatemián."
   },
   {
    "name": "Jimmy López",
@@ -6593,7 +6598,7 @@
     "s52",
     "s50"
    ],
-   "note": "Sibelius Academy Alumni of the Year award (Vuoden alumni) 2025; graduated Master of Music from the Sibelius Academy in 2007."
+   "note": "A Sibelius-Akatemia „Az év egykori növendéke” díja (Vuoden alumni), 2025; 2007-ben szerzett zenei mesterdiplomát a Sibelius-Akatemián."
   },
   {
    "name": "Maija Kauhanen",
@@ -6604,7 +6609,7 @@
     "s3",
     "s50"
    ],
-   "note": "Sibelius Academy Alumni of the Year award (Vuoden alumni) 2024."
+   "note": "A Sibelius-Akatemia „Az év egykori növendéke” díja (Vuoden alumni), 2024."
   },
   {
    "name": "Anna Kuoppamäki",
@@ -6615,7 +6620,7 @@
     "s3",
     "s50"
    ],
-   "note": "Sibelius Academy Alumni of the Year award (Vuoden alumni) 2023."
+   "note": "A Sibelius-Akatemia „Az év egykori növendéke” díja (Vuoden alumni), 2023."
   },
   {
    "name": "Dalia Stasevska",
@@ -6626,7 +6631,7 @@
     "s3",
     "s50"
    ],
-   "note": "Sibelius Academy Alumni of the Year award (Vuoden alumni) 2022."
+   "note": "A Sibelius-Akatemia „Az év egykori növendéke” díja (Vuoden alumni), 2022."
   },
   {
    "name": "Paula Vesala",
@@ -6637,7 +6642,7 @@
     "s3",
     "s50"
    ],
-   "note": "Listed by fi.wikipedia among the Sibelius Academy Alumni of the Year (Vuoden alumni) 2022, together with Dalia Stasevska."
+   "note": "A fi.wikipedia a Sibelius-Akatemia „Az év egykori növendéke” (Vuoden alumni) címének 2022-es viselői között sorolja fel, Dalia Stasevska mellett."
   },
   {
    "name": "Markku Kaikkonen",
@@ -6648,7 +6653,7 @@
     "s3",
     "s50"
    ],
-   "note": "Sibelius Academy Alumni of the Year award (Vuoden alumni) 2021."
+   "note": "A Sibelius-Akatemia „Az év egykori növendéke” díja (Vuoden alumni), 2021."
   },
   {
    "name": "Kimmo Pohjonen",
@@ -6659,7 +6664,7 @@
     "s3",
     "s50"
    ],
-   "note": "Sibelius Academy Alumni of the Year award (Vuoden alumni) 2020."
+   "note": "A Sibelius-Akatemia „Az év egykori növendéke” díja (Vuoden alumni), 2020."
   },
   {
    "name": "Elina Mustonen",
@@ -6670,7 +6675,7 @@
     "s3",
     "s50"
    ],
-   "note": "Sibelius Academy Alumni of the Year award (Vuoden alumni) 2019."
+   "note": "A Sibelius-Akatemia „Az év egykori növendéke” díja (Vuoden alumni), 2019."
   },
   {
    "name": "Raimo Sariola",
@@ -6680,7 +6685,7 @@
    "src": [
     "s2"
    ],
-   "note": "One of the first two to complete the Doctor of Music degree at the Sibelius Academy (1990)."
+   "note": "Az első kettő egyike, akik a Sibelius-Akatemián megszerezték a zenei doktori fokozatot (1990)."
   },
   {
    "name": "Lajos Garam",
@@ -6690,7 +6695,7 @@
    "src": [
     "s2"
    ],
-   "note": "One of the first two to complete the Doctor of Music degree at the Sibelius Academy (1990)."
+   "note": "Az első kettő egyike, akik a Sibelius-Akatemián megszerezték a zenei doktori fokozatot (1990)."
   },
   {
    "name": "Gustav Djupsjöbacka",
@@ -6700,7 +6705,7 @@
    "src": [
     "s48"
    ],
-   "note": "Piano teacher's degree 1973 and piano diploma 1977 at the Sibelius Academy; Doctor of Music 2006; rector 2004–2012."
+   "note": "Zongoratanári oklevél 1973-ban és zongoradiploma 1977-ben a Sibelius-Akatemián; a zene doktora 2006-ban; rektor 2004–2012 között."
   },
   {
    "name": "Jenni Lättilä",
@@ -6710,7 +6715,7 @@
    "src": [
     "s17"
    ],
-   "note": "Doctor of Music from the DocMus doctoral school in 2017; master's degrees in church music and in vocal music and opera; vice dean (2026)."
+   "note": "2017-ben a DocMus doktori iskolában szerzett zenei doktori fokozatot; mesterdiplomája van egyházzenéből, valamint ének- és operaművészetből; dékánhelyettes (2026)."
   },
   {
    "name": "Erkki Melartin",
@@ -6721,7 +6726,7 @@
     "s42",
     "s47"
    ],
-   "note": "en.wikipedia: \"student/composer/professor/Director Helsinki Conservatory\"; fi.wikipedia names him among the pupils of Martin Wegelius."
+   "note": "en.wikipedia: „student/composer/professor/Director Helsinki Conservatory”; a fi.wikipedia Martin Wegelius tanítványai között említi."
   },
   {
    "name": "Agnes Tschetschulin",
@@ -6731,7 +6736,7 @@
    "src": [
     "s42"
    ],
-   "note": "en.wikipedia: \"violinist, composer, one of the first four graduates\"."
+   "note": "en.wikipedia: „violinist, composer, one of the first four graduates”."
   },
   {
    "name": "Peter Lindroos",
@@ -6741,7 +6746,7 @@
    "src": [
     "s42"
    ],
-   "note": "en.wikipedia: \"was both a student and teacher at the academy\"."
+   "note": "en.wikipedia: „was both a student and teacher at the academy”."
   }
  ],
  "programs": [
@@ -6783,7 +6788,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Jousisoitin, klassinen instrumentti, kandidaatti ja maisteri",
@@ -6889,7 +6894,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Puhallinsoitin, klassinen instrumentti, kandidaatti ja maisteri",
@@ -6951,7 +6956,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Lyömäsoitin, klassinen instrumentti, kandidaatti ja maisteri",
@@ -6991,7 +6996,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Harppu, klassinen instrumentti, kandidaatti ja maisteri",
@@ -7031,7 +7036,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Harmonikka, klassinen instrumentti, kandidaatti ja maisteri",
@@ -7071,7 +7076,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Kitara, klassinen instrumentti, kandidaatti ja maisteri",
@@ -7111,7 +7116,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Kantele, klassinen instrumentti, kandidaatti ja maisteri",
@@ -7151,7 +7156,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Urut, klassinen instrumentti, kandidaatti ja maisteri",
@@ -7191,7 +7196,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Vanha musiikki, klassinen instrumentti, kandidaatti ja maisteri",
@@ -7231,7 +7236,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Laulutaide, kandidaatti ja maisteri",
@@ -7271,7 +7276,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Kirkkomusiikki, kandidaatti ja maisteri",
@@ -7311,7 +7316,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Musiikin johtaminen, kandidaatti ja maisteri",
@@ -7396,7 +7401,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Sävellys, kandidaatti ja maisteri",
@@ -7436,7 +7441,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Musiikinteoria, kandidaatti ja maisteri",
@@ -7476,7 +7481,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Musiikkikasvatus, kandidaatti ja maisteri",
@@ -7516,7 +7521,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Musiikkiteknologia, kandidaatti ja maisteri",
@@ -7550,7 +7555,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Jazzmusiikki, instrumentti tai laulu, kandidaatti ja maisteri",
@@ -7590,7 +7595,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Jazzsävellys, kandidaatti ja maisteri",
@@ -7627,7 +7632,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Kansanmusiikki, kandidaatti ja maisteri",
@@ -7667,7 +7672,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Globaali musiikki, kandidaatti ja maisteri",
@@ -7707,7 +7712,7 @@
      }
     }
    ],
-   "note": "Combined track entered at bachelor level: 3-year bachelor's degree (musiikin kandidaatti) followed directly by the 2.5-year master's degree; the programme page gives Musiikin maisteri (MuM) in 5.5 years as the target. \"years\" is the bachelor part; admissionStats = applications/admitted per year from the official statistics (null = no intake)."
+   "note": "Alapképzési szinten rögzített összevont képzés: 3 éves alapfokozat (musiikin kandidaatti), amelyet közvetlenül a 2,5 éves mesterfokozat követ; a képzés oldala célként az 5,5 év alatt megszerzett Musiikin maisteri (MuM) fokozatot jelöli meg. A megadott képzési idő az alapképzési részre vonatkozik; a felvételi adatok a jelentkezések és a felvettek éves számát közlik a hivatalos statisztikából (üres érték = nem volt felvétel)."
   },
   {
    "name": "Piano, klassinen instrumentti, maisteri",
@@ -7747,7 +7752,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Jousisoitin, klassinen instrumentti, maisteri",
@@ -7852,7 +7857,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Puhallinsoitin, klassinen instrumentti, maisteri",
@@ -7913,7 +7918,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Lyömäsoitin, klassinen instrumentti, maisteri",
@@ -7952,7 +7957,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Harppu, klassinen instrumentti, maisteri",
@@ -7991,7 +7996,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Harmonikka, klassinen instrumentti, maisteri",
@@ -8030,7 +8035,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Kitara, klassinen instrumentti, maisteri",
@@ -8069,7 +8074,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Kantele, klassinen instrumentti, maisteri",
@@ -8108,7 +8113,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Urut, klassinen instrumentti, maisteri",
@@ -8147,7 +8152,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Vanha musiikki, klassinen instrumentti, maisteri",
@@ -8186,7 +8191,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Laulutaide, maisteri",
@@ -8225,7 +8230,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Kirkkomusiikki, maisteri",
@@ -8264,7 +8269,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Musiikin johtaminen, maisteri",
@@ -8347,7 +8352,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Sävellys, maisteri",
@@ -8386,7 +8391,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Musiikinteoria, maisteri",
@@ -8425,7 +8430,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Musiikkikasvatus, maisteri",
@@ -8464,7 +8469,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Musiikkiteknologia, maisteri",
@@ -8500,7 +8505,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Jazzmusiikki, instrumentti tai laulu, maisteri",
@@ -8539,7 +8544,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Jazzsävellys, maisteri",
@@ -8578,7 +8583,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Kansanmusiikki, maisteri",
@@ -8617,7 +8622,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Globaali musiikki, maisteri",
@@ -8656,7 +8661,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Fortepiano, klassinen instrumentti, maisteri",
@@ -8695,7 +8700,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Oopperalaulu, maisteri",
@@ -8728,7 +8733,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics. Listed as \"oopperakoulutus\" in the statistics; opera singer training began in 1992."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak. A statisztikában „oopperakoulutus” néven szerepel; az operaénekes-képzés 1992-ben kezdődött."
   },
   {
    "name": "Oopperakorrepetitio ja liedpianismi, maisteri",
@@ -8767,7 +8772,7 @@
      }
     }
    ],
-   "note": "Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics. The statistics list the option as \"korrepetitio\"; the listing describes it as a master's programme for pianists working with singers and orchestral musicians in opera productions."
+   "note": "Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak. A statisztikában „korrepetitio” néven szerepel; a képzési leírás szerint mesterképzés olyan zongoristáknak, akik operaprodukciókban énekesekkel és zenekari zenészekkel dolgoznak."
   },
   {
    "name": "Pohjoismainen jazzmusiikki, maisteri",
@@ -8807,7 +8812,7 @@
      }
     }
    ],
-   "note": "Nordic Master in Jazz (NOMAZZ), joint English-language programme with the Royal Academy of Music Aarhus/Aalborg (Denmark) and the Royal College of Music (Sweden). Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Nordic Master in Jazz (NOMAZZ), közös angol nyelvű képzés a Royal Academy of Music Aarhus/Aalborg (Dánia) és a Royal College of Music (Svédország) részvételével. Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Kansanmusiikki, pohjoismainen maisteri (Nofo)",
@@ -8841,7 +8846,7 @@
      }
     }
    ],
-   "note": "Nordic Master in Folk Music (NoFo), joint programme with the Royal College of Music (Stockholm), the Danish National Academy of Music (Esbjerg) and the Ole Bull Academy (Voss). Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Nordic Master in Folk Music (NoFo), közös képzés a Royal College of Music (Stockholm), a Danish National Academy of Music (Esbjerg) és az Ole Bull Academy (Voss) részvételével. Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Taidejohtaminen ja yrittäjyys, maisteri",
@@ -8874,7 +8879,7 @@
      }
     }
    ],
-   "note": "English-language master's programme (Arts Management, Society and Creative Entrepreneurship). Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Angol nyelvű mesterképzés (Arts Management, Society and Creative Entrepreneurship). Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Musiikkiliiketoiminta, maisteri",
@@ -8903,7 +8908,7 @@
      }
     }
    ],
-   "note": "Music Business, English-language master's programme started in autumn 2025. Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "Music Business, 2025 őszén indult angol nyelvű mesterképzés. Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Musiikkiteatteri, maisteri",
@@ -8932,7 +8937,7 @@
      }
     }
    ],
-   "note": "Joint master's programme of the Sibelius Academy and the Theatre Academy, first intake in spring 2026 (five students to each academy). Master-only track; length and admissionStats (applications/admitted per year; null = no intake) from the official admission statistics."
+   "note": "A Sibelius-Akatemia és a Színházművészeti Akadémia közös mesterképzése, első felvétel 2026 tavaszán (akadémiánként öt hallgató). Csak mesterképzés; a képzési idő és a felvételi adatok (jelentkezések/felvettek évenként; üres érték = nem volt felvétel) a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Kulttuurinen musiikintutkimus, kandidaatti",
@@ -8963,7 +8968,7 @@
      }
     }
    ],
-   "note": "Bachelor programme run by the Seinäjoki unit of Uniarts; started in autumn 2022. Length and admissionStats from the official admission statistics."
+   "note": "Az Uniarts seinäjoki egysége által működtetett alapképzés; 2022 őszén indult. A képzési idő és a felvételi adatok a hivatalos felvételi statisztikából származnak."
   },
   {
    "name": "Musiikin tohtoriohjelma",
@@ -9004,7 +9009,7 @@
      }
     }
    ],
-   "note": "Degrees: Musiikin tohtori (Doctor of Music) and Taiteen tohtori (Doctor of Arts); three study tracks (taiteilija-, tutkija- ja soveltajakoulutus); no tuition fee (\"Tohtorikoulutuksessa ei ole lukuvuosimaksua.\"). About 150 doctoral researchers (unit page); 156 in 2025 (annual report)."
+   "note": "Fokozatok: Musiikin tohtori (a zene doktora) és Taiteen tohtori (a művészetek doktora); három képzési irány (taiteilija-, tutkija- ja soveltajakoulutus); nincs tandíj („Tohtorikoulutuksessa ei ole lukuvuosimaksua.”). Mintegy 150 doktori kutató (az egység oldala); 2025-ben 156 (éves jelentés)."
   },
   {
    "name": "Musiikin lisensiaatin tutkinto",
@@ -9019,7 +9024,7 @@
     "s1"
    ],
    "quote": "Lisensiaatin tutkinnon kokonaislaajuus on 150 opintopistettä, josta opin- ja taidonnäytteen osuus on 75 op ja jatko-opintojen 75 op.",
-   "note": "Licentiate degree within postgraduate education; the unit page names the licentiate among the degrees awarded."
+   "note": "Licenciátusi fokozat a posztgraduális képzésen belül; az egység oldala a licenciátust az odaítélt fokozatok között említi."
   },
   {
    "name": "Nuorisokoulutus Sibelius-Akatemiassa",
@@ -9478,7 +9483,7 @@
      }
     }
    ],
-   "note": "Junior Academy: national goal-oriented training for musically gifted young people; no credits, does not lead to a degree. Service fee: \"Palvelumaksu 31.7.2027 asti: 340 €/lukuvuosi\", \"Palvelumaksu 1.8.2027 alkaen: 500 €/lukuvuosi\". In 2025, 37 new students were selected from 120 applicants (annual report). admissionStats = applications/admitted per year and option."
+   "note": "Junior Akadémia: országos, célirányos képzés zeneileg tehetséges fiataloknak; kreditet és fokozatot nem ad. Szolgáltatási díj: „Palvelumaksu 31.7.2027 asti: 340 €/lukuvuosi”, „Palvelumaksu 1.8.2027 alkaen: 500 €/lukuvuosi”. 2025-ben 120 jelentkezőből 37 új növendéket vettek fel (éves jelentés). A felvételi adatok a jelentkezések és a felvettek számát közlik évenként és választható irányonként."
   },
   {
    "name": "Musiikin opetettavan aineen erillisopinnot (perusopetuskelpoisuus) 60 op",
@@ -9492,7 +9497,7 @@
     "s27"
    ],
    "quote": "Musiikin opetettavan aineen erillisopinnot (perusopetuskelpoisuus) 60 op",
-   "note": "Non-degree subject studies in music (60 credits) which, together with teacher's pedagogical studies and a master's degree, qualify for teaching music in basic education; taught in Swedish (\"Tämä koulutus on ruotsinkielinen.\")."
+   "note": "Fokozatot nem adó zenei szaktárgyi tanulmányok (60 kredit), amelyek a pedagógiai tanári tanulmányokkal és mesterfokozattal együtt az általános iskolai zenetanításra képesítenek; svéd nyelven folyik („Tämä koulutus on ruotsinkielinen.”)."
   }
  ],
  "methods": [
@@ -10246,7 +10251,7 @@
     "s10"
    ],
    "quote": "on ainoa eurooppalainen yliopistoallianssi, joka keskittyy musiikkiin ja taiteeseen. Siihen kuuluu kahdeksan arvostettua yliopistoa eri puolilta Eurooppaa",
-   "note": "European University Alliance of eight universities; Uniarts Helsinki leads the research cooperation; EU funding 2024–2027."
+   "note": "Nyolc egyetem európai egyetemi szövetsége; a kutatási együttműködést az Uniarts Helsinki vezeti; uniós finanszírozás 2024–2027."
   },
   {
    "name": "Conservatoire National Supérieur de Musique et de Danse de Paris",
@@ -10257,7 +10262,7 @@
     "s39"
    ],
    "quote": "Conservatoire National Supérieur de Musique et de Danse de Paris (Ranska)",
-   "note": "Partner university of the IN.TUNE alliance (membership at the level of the University of the Arts Helsinki)."
+   "note": "Az IN.TUNE szövetség partneregyeteme (a tagság a Helsinki Művészeti Egyetem szintjén áll fenn)."
   },
   {
    "name": "Escola Superior de Música de Catalunya (ESMUC)",
@@ -10268,7 +10273,7 @@
     "s39"
    ],
    "quote": "Escola Superior de Música de Catalunya, ESMUC (Espanja)",
-   "note": "Partner university of the IN.TUNE alliance (membership at the level of the University of the Arts Helsinki)."
+   "note": "Az IN.TUNE szövetség partneregyeteme (a tagság a Helsinki Művészeti Egyetem szintjén áll fenn)."
   },
   {
    "name": "Hogeschool der Kunsten – Koninklijk Conservatorium",
@@ -10279,7 +10284,7 @@
     "s39"
    ],
    "quote": "Hogeschool der Kunsten – Koninklijk Conservatorium (Hollanti)",
-   "note": "Partner university of the IN.TUNE alliance (membership at the level of the University of the Arts Helsinki)."
+   "note": "Az IN.TUNE szövetség partneregyeteme (a tagság a Helsinki Művészeti Egyetem szintjén áll fenn)."
   },
   {
    "name": "Norges musikkhøgskole",
@@ -10290,7 +10295,7 @@
     "s39"
    ],
    "quote": "Norges musikkhøgskole (Norja)",
-   "note": "Partner university of the IN.TUNE alliance (membership at the level of the University of the Arts Helsinki)."
+   "note": "Az IN.TUNE szövetség partneregyeteme (a tagság a Helsinki Művészeti Egyetem szintjén áll fenn)."
   },
   {
    "name": "Universitatea Națională de Muzică din București",
@@ -10301,7 +10306,7 @@
     "s39"
    ],
    "quote": "Universitatea Națională de Muzică din București (Romania)",
-   "note": "Partner university of the IN.TUNE alliance (membership at the level of the University of the Arts Helsinki)."
+   "note": "Az IN.TUNE szövetség partneregyeteme (a tagság a Helsinki Művészeti Egyetem szintjén áll fenn)."
   },
   {
    "name": "Universität für Musik und darstellende Kunst Wien",
@@ -10312,7 +10317,7 @@
     "s39"
    ],
    "quote": "Universität für Musik und darstellende Kunst Wien (Itävalta)",
-   "note": "Partner university of the IN.TUNE alliance (membership at the level of the University of the Arts Helsinki)."
+   "note": "Az IN.TUNE szövetség partneregyeteme (a tagság a Helsinki Művészeti Egyetem szintjén áll fenn)."
   },
   {
    "name": "Univerzitet umetnosti u Beogradu",
@@ -10323,7 +10328,7 @@
     "s39"
    ],
    "quote": "Univerzitet umetnosti u Beogradu (Serbia)",
-   "note": "Partner university of the IN.TUNE alliance (membership at the level of the University of the Arts Helsinki)."
+   "note": "Az IN.TUNE szövetség partneregyeteme (a tagság a Helsinki Művészeti Egyetem szintjén áll fenn)."
   },
   {
    "name": "Association Européenne des Conservatoires, Académies de Musique et Musikhochschulen (AEC)",
@@ -10334,7 +10339,7 @@
     "s40"
    ],
    "quote": "HELSINKI, Finland | Active members Sibelius Academy, University of the Arts Helsinki",
-   "note": "Listed as an active member in the AEC member directory."
+   "note": "Az AEC tagnévsorában aktív tagként szerepel."
   },
   {
    "name": "Nordic Master in Jazz (NOMAZZ)",
@@ -10346,7 +10351,7 @@
     "s11"
    ],
    "quote": "jonka järjestävät Royal Academy of Music, Aarhus/Aalborg (Tanska), Taideyliopiston Sibelius-Akatemia sekä Royal College of Music (Ruotsi)",
-   "note": "Joint Nordic master's programme in jazz; partner institutions as named by the source: Royal Academy of Music, Aarhus/Aalborg (Denmark) and Royal College of Music (Sweden)."
+   "note": "Közös északi mesterképzés jazz szakon; partnerintézmények a forrás megnevezése szerint: Royal Academy of Music, Aarhus/Aalborg (Dánia) és Royal College of Music (Svédország)."
   },
   {
    "name": "Nordic Master in Folk Music (NoFo)",
@@ -10358,7 +10363,7 @@
     "s11"
    ],
    "quote": "Koulutuksen järjestävät tahot ovat Royal College of Music (Tukholma, Ruotsi), Danish National Academy of Music (Esbjerg, Tanska), Ole Bull Academy (Voss, Norja) ja Taideyliopiston Sibelius-Akatemia.",
-   "note": "Joint Nordic master's programme in folk music; partner institutions as named by the source: Royal College of Music (Stockholm, Sweden), Danish National Academy of Music (Esbjerg, Denmark) and Ole Bull Academy (Voss, Norway)."
+   "note": "Közös északi mesterképzés népzene szakon; partnerintézmények a forrás megnevezése szerint: Royal College of Music (Stockholm, Svédország), Danish National Academy of Music (Esbjerg, Dánia) és Ole Bull Academy (Voss, Norvégia)."
   },
   {
    "name": "Nordplus",
@@ -10369,7 +10374,7 @@
     "s32"
    ],
    "quote": "Muissa kuin kotioppilaitoksessaan suoritettavia opintoja varten opiskelijat saavat Nordplus-apurahan.",
-   "note": "Nordplus grants for study periods at the partner institutions of the Nordic Master in Jazz."
+   "note": "Nordplus-ösztöndíjak a Nordic Master in Jazz partnerintézményeiben töltött tanulmányi időszakokra."
   },
   {
    "name": "International Association of Schools of Jazz",
@@ -10380,7 +10385,7 @@
     "s22"
    ],
    "quote": "International Association of Schools of Jazz",
-   "note": "Listed among the partners of the jazz unit."
+   "note": "A jazz szervezeti egység partnerei között szerepel."
   },
   {
    "name": "FolkMusEd",
@@ -10421,7 +10426,7 @@
     "s35"
    ],
    "quote": "Taideyliopisto omistaa rakennuksen yhdessä Helsingin kaupunginorkesterin ja Radion sinfoniaorkesteri kanssa.",
-   "note": "The Helsinki Music Centre is shared with the Helsinki Philharmonic Orchestra and the Finnish Radio Symphony Orchestra."
+   "note": "A Helsinki Zeneközpontot a Helsinki Filharmonikus Zenekarral és a Finn Rádió Szimfonikus Zenekarával közösen használja."
   },
   {
    "name": "Friends of Sibelius Academy (USA; funds channelled by Finlandia Foundation National)",
@@ -10452,74 +10457,74 @@
     "s28"
    ],
    "quote": "Tämän lisäksi luokka vierailee johtamassa Puolustusvoimien sotilassoittokuntia eri puolilla Suomea.",
-   "note": "The wind orchestra conducting class visits and conducts the military bands of the Finnish Defence Forces; the programme offers a military conductor option (\"valita sotilaskapellimestarin suuntautumisvaihtoehdon\")."
+   "note": "A fúvószenekari vezénylési osztály ellátogat a Finn Védelmi Erők katonazenekaraihoz, és vezényli is őket; a képzésben katonakarmesteri irány is választható („valita sotilaskapellimestarin suuntautumisvaihtoehdon”)."
   }
  ],
  "gaps": [
-  "Leaders: exact day or month of taking and leaving office is documented only for Kaisa Rönkkö (1 Jan 2026), Emilie Gardberg (January 2021) and Gustav Djupsjöbacka (until April 2012); all other terms are known by year only (official list and fi.wikipedia).",
-  "Leaders: no source found for who led the academy between Tuomas Auvinen (to 2016) and Kaarlo Hildén (from 2017), or between Hildén (rector of Uniarts from 1 Dec 2020) and Gardberg (January 2021); no acting deans are named on the fetched pages.",
-  "Leaders: the title before 1960 (johtaja) and the change to rehtori in 1960 rest on one sentence of fi.wikipedia; the official history page lists the names under \"Sibelius-Akatemian dekaanit ja rehtorit\" (English page: \"Directors and rectors\") without a title per person. Printed institutional histories were not accessible.",
-  "Officers: start dates of the three current vice deans in their present functions (teaching, research, artistic activities) are not stated; the staff pages only show that the former department-based vice-deanships ended in 2023.",
-  "Officers: for most heads the official site only lists the person under the heading \"Aineryhmä- ja koulutusohjelmajohtajat\"; an explicit head title was found only for Lahesmaa, Pokki, Pölhö, Olarte, Holopainen, Heininen and Katopodis. No head is shown on the unit page for church music in Helsinki or for music education (Kiiskinen and Muukkonen come from the faculty-directory category \"Aine- ja koulutusohjelmajohtajat\" only). Start dates of the heads are not given.",
-  "Units: founding years of the present 15 subject groups (aineryhmät) and the exact date of the reorganisation that ended the two umbrella departments (classical music; music education, jazz and folk music) in 2023/2024 were not found. Start years of the pre-1960 departments (koulunuoriso-osasto, sotilassoitto-osasto, konservatorio, korkeakoulu) are not given.",
-  "Units: the faculty directory names several units differently from the organisation page (e.g. \"Laulun aineryhmä\", \"…koulutusohjelma\", \"Global music\"); unit entries use the organisation-page name (except the two church music groups) and their notes give the directory wording; in the teachers list \"unitAsListed\" keeps the directory wording.",
-  "Figures: no Sibelius-Academy-only staff figure in full-time equivalents and no academy-only budget was found (the annual report gives staff and finances for the whole university only). The en.wikipedia infobox gives \"126 full-time academic staff; 48 part-time academic staff; 434 hourly paid teachers\" without a year, so it was not entered. Student numbers before 2021 were not collected.",
-  "Figures: sub-unit numbers (doctoral researchers 144/151/140/157/156 in 2021–2025, about 40 jazz students, Junior Academy intake, admission statistics per programme 2023–2026) are deliberately not entered as separate \"figures\" rows, because the schema has no sub-unit dimension; they are in the notes of the figures and units and in the \"admissionStats\" field of the programs.",
-  "Teachers: the official faculty directory lists 529 persons for the Sibelius Academy; this file contains 249 of them (all professors, lecturers, university lecturers, arts teachers (taideopettaja), docents and programme directors, plus the hourly-paid teachers for whom the directory states a subject) and 6 further entries from other pages. 261 hourly-paid teachers (tuntiopettaja) listed without a subject, and researchers and planners, are left out.",
-  "Teachers: professors and researchers of the doctoral programme and research centre are not in the faculty directory; only the two professors named on the unit page (Karjalainen, Mantere) are recorded. The directory gives no start years. Historical teaching staff could not be documented with dated posts from the allowed sources, apart from three persons taken from fi.wikipedia biographies.",
-  "Programs: credit totals of the bachelor's and master's degrees are not shown on the fetched pages, and the study guide with the curricula (opinto-opas.uniarts.fi) is on a host that may not be fetched; entrance requirements were collected for piano only, as an example.",
-  "Alumni: only persons explicitly presented as students or graduates by the official site or an encyclopedia are listed; the en.wikipedia list \"Notable students and faculty (past and present)\" mixes students and teachers and was used only where it states the relationship.",
-  "Partners: no list of bilateral exchange (Erasmus+) partner institutions was found on the fetched pages.",
-  "Pages that returned HTTP 404: https://www.uniarts.fi/yleistieto/sibelius-akatemian-opiskelijavalinnan-tulokset-2026/ and its English version (both linked from the unit page)."
+  "Vezetők: a hivatalba lépés és a távozás pontos napja vagy hónapja csak Kaisa Rönkkö (2026. január 1.), Emilie Gardberg (2021 januárja) és Gustav Djupsjöbacka (2012 áprilisáig) esetében dokumentált; minden más hivatali időnek csak az éve ismert (hivatalos lista és fi.wikipedia).",
+  "Vezetők: nem volt fellelhető forrás arról, ki vezette az akadémiát Tuomas Auvinen (2016-ig) és Kaarlo Hildén (2017-től), illetve Hildén (2020. december 1-jétől az Uniarts rektora) és Gardberg (2021 januárja) között; a megtekintett oldalak nem neveznek meg megbízott dékánt.",
+  "Vezetők: az 1960 előtti tisztségnév (johtaja) és az 1960-as rehtorira váltás a fi.wikipedia egyetlen mondatán alapul; a hivatalos történeti oldal a neveket a „Sibelius-Akatemian dekaanit ja rehtorit” címsor alatt sorolja fel (az angol oldalon: „Directors and rectors”), személyenkénti tisztségnév nélkül. A nyomtatott intézménytörténetek nem voltak hozzáférhetők.",
+  "Tisztségviselők: a három jelenlegi dékánhelyettes mostani feladatkörének (oktatás, kutatás, művészeti tevékenység) kezdete nincs megadva; a munkatársi oldalakból csak az derül ki, hogy a korábbi, tanszékekhez kötött dékánhelyettesi tisztségek 2023-ban megszűntek.",
+  "Tisztségviselők: a legtöbb vezetőt a hivatalos honlap csak az „Aineryhmä- ja koulutusohjelmajohtajat” címsor alatt sorolja fel; kifejezett vezetői tisztségnév csak Lahesmaa, Pokki, Pölhö, Olarte, Holopainen, Heininen és Katopodis esetében volt fellelhető. Az egység oldala nem tüntet fel vezetőt a helsinki egyházzenénél és a zenepedagógiánál (Kiiskinen és Muukkonen csak az oktatói névsor „Aine- ja koulutusohjelmajohtajat” kategóriájából származik). A vezetők hivatalba lépésének dátuma nincs megadva.",
+  "Szervezeti egységek: a jelenlegi 15 tárgycsoport (aineryhmät) alapítási éve, valamint a két ernyőtanszéket (klasszikus zene; zenepedagógia, jazz és népzene) 2023/2024-ben megszüntető átszervezés pontos dátuma nem volt fellelhető. Az 1960 előtti tanszékek (koulunuoriso-osasto, sotilassoitto-osasto, konservatorio, korkeakoulu) kezdő éve nincs megadva.",
+  "Szervezeti egységek: az oktatói névsor több egységet a szervezeti oldaltól eltérően nevez meg (például „Laulun aineryhmä”, „…koulutusohjelma”, „Global music”); az egységek a szervezeti oldal szerinti néven szerepelnek (a két egyházzenei csoport kivételével), megjegyzésük közli a névsorbeli alakot; a tanárok listájában külön adat őrzi a névsor szerinti egységnevet.",
+  "Számadatok: nem volt fellelhető kizárólag a Sibelius-Akatemiára vonatkozó, teljes munkaidős egyenértékben megadott személyzeti létszám, sem önálló akadémiai költségvetés (az éves jelentés a személyzeti és pénzügyi adatokat csak az egész egyetemre közli). Az en.wikipedia infoboxa évszám nélkül ezt írja: „126 full-time academic staff; 48 part-time academic staff; 434 hourly paid teachers”, ezért ez nem került be. A 2021 előtti hallgatói létszámokat a kutatás nem gyűjtötte.",
+  "Számadatok: az alegységek számai (doktori kutatók 2021–2025 között: 144/151/140/157/156, mintegy 40 jazzhallgató, a Junior Akadémia felvettjei, a képzések 2023–2026 közötti felvételi statisztikája) szándékosan nem külön számadatként szerepelnek, mert az adatszerkezet nem kezel alegységeket; a számadatok és a szervezeti egységek megjegyzéseiben, valamint a képzések felvételi adatainál találhatók.",
+  "Tanárok: a hivatalos oktatói névsor 529 személyt sorol fel a Sibelius-Akatemiánál; ez az adatfájl közülük 249-et tartalmaz (minden professzort, lektort, egyetemi lektort, művésztanárt (taideopettaja), docenst és képzésvezetőt, valamint azokat az óraadó tanárokat, akiknél a névsor tárgyat ad meg), továbbá 6 tételt más oldalakról. Kimaradt 261, tárgy nélkül felsorolt óraadó tanár (tuntiopettaja), valamint a kutatók és a tervezők.",
+  "Tanárok: a doktori program és kutatóközpont professzorai és kutatói nem szerepelnek az oktatói névsorban; csak az egység oldalán megnevezett két professzor (Karjalainen, Mantere) került be. A névsor nem közöl kezdő éveket. A történeti oktatói kar dátummal ellátott állásait a megengedett forrásokból nem lehetett dokumentálni, a fi.wikipedia életrajzaiból átvett három személy kivételével.",
+  "Képzések: az alap- és mesterfokozatok összes kreditszáma a megtekintett oldalakon nem szerepel, a tanterveket tartalmazó tanulmányi útmutató (opinto-opas.uniarts.fi) pedig olyan oldalon van, amely a kutatásban nem volt megnyitható; a felvételi követelményeket a kutatás csak zongorára gyűjtötte össze, példaként.",
+  "Egykori növendékek: csak azok szerepelnek, akiket a hivatalos honlap vagy egy lexikon kifejezetten növendékként vagy végzettként mutat be; az en.wikipedia „Notable students and faculty (past and present)” listája vegyesen közöl növendékeket és tanárokat, ezért csak ott szolgált forrásként, ahol a kapcsolat jellegét is megadja.",
+  "Partnerek: a megtekintett oldalakon nem volt fellelhető a kétoldalú csereprogramok (Erasmus+) partnerintézményeinek listája.",
+  "HTTP 404 hibát adó oldalak: https://www.uniarts.fi/yleistieto/sibelius-akatemian-opiskelijavalinnan-tulokset-2026/ és ennek angol változata (mindkettőre az egység oldala hivatkozik)."
  ],
  "conflicts": [
   {
-   "what": "Current dean in the official list of deans and rectors",
-   "a": "The official history page (updated 27.10.2025) ends its list with \"Emilie Gardberg 2021–\" (source: s2); the en.wikipedia infobox also still names Emilie Gardberg as dean (source: s42).",
-   "b": "The official staff page, the leadership page and the appointment news give Kaisa Rönkkö as dean for 1.1.2026–31.12.2030; fi.wikipedia lists \"Emilie Gardberg 2021–2025, Kaisa Rönkkö 2026–\" (sources: s4, s5, s7, s3).",
-   "resolution": "Followed the more recent official pages: Gardberg January 2021–2025, Rönkkö from 1 Jan 2026."
+   "what": "A jelenlegi dékán a dékánok és rektorok hivatalos listáján",
+   "a": "A hivatalos történeti oldal (frissítve: 2025. 10. 27.) listája így zárul: „Emilie Gardberg 2021–” (forrás: s2); az en.wikipedia infoboxa is még Emilie Gardberget nevezi meg dékánként (forrás: s42).",
+   "b": "A hivatalos munkatársi oldal, a vezetés oldala és a kinevezésről szóló hír szerint 2026. 1. 1. – 2030. 12. 31. között Kaisa Rönkkö a dékán; a fi.wikipedia listája: „Emilie Gardberg 2021–2025, Kaisa Rönkkö 2026–” (forrás: s4, s5, s7, s3).",
+   "resolution": "A kutatás a frissebb hivatalos oldalakat követi: Gardberg 2021 januárja és 2025 között, Rönkkö 2026. január 1-jétől."
   },
   {
-   "what": "Title of the head before 1960 (Ernst Linko, Taneli Kuusisto)",
-   "a": "fi.wikipedia article on the academy: the head's title became rehtori in 1960 and dekaani in 2013, i.e. johtaja before 1960 (source: s3).",
-   "b": "fi.wikipedia biographies: Linko \"Laitoksen rehtorina hän toimi vuosina 1936−1959\" (s43); Kuusisto \"rehtorina 1959–1971\" (s44).",
-   "resolution": "Followed the explicit statement about the change of title (johtaja until 1960, rehtori 1960–2012); the biographies appear to use the later title retrospectively. Kuusisto is entered as johtaja 1959–1960 and rehtori 1960–1971."
+   "what": "A vezető tisztségneve 1960 előtt (Ernst Linko, Taneli Kuusisto)",
+   "a": "A fi.wikipedia akadémiáról szóló szócikke: a vezető tisztségneve 1960-ban rehtori, 2013-ban dekaani lett, azaz 1960 előtt johtaja volt (forrás: s3).",
+   "b": "fi.wikipedia-életrajzok: Linko „Laitoksen rehtorina hän toimi vuosina 1936−1959” (forrás: s43); Kuusisto „rehtorina 1959–1971” (forrás: s44).",
+   "resolution": "A kutatás a tisztségnév változásáról szóló kifejezett közlést követi (johtaja 1960-ig, rehtori 1960–2012); az életrajzok úgy tűnik, visszamenőleg használják a későbbi tisztségnevet. Kuusisto 1959–1960 között johtaja, 1960–1971 között rehtori címmel szerepel."
   },
   {
-   "what": "Year of completion and seating of the main building (R Building) concert hall",
-   "a": "Official pages: the building was completed in 1931; the concert hall has 550 seats (sources: s2, s36).",
-   "b": "fi.wikipedia: \"Rakennus valmistui vuonna 1930 ... 647-paikkainen konserttisali\" (source: s3).",
-   "resolution": "Followed the official pages (1931; 550 seats after the 2019 renovation)."
+   "what": "A főépület (R épület) elkészültének éve és hangversenytermének férőhelyszáma",
+   "a": "Hivatalos oldalak: az épület 1931-ben készült el; a hangversenyterem 550 férőhelyes (forrás: s2, s36).",
+   "b": "fi.wikipedia: „Rakennus valmistui vuonna 1930 ... 647-paikkainen konserttisali” (forrás: s3).",
+   "resolution": "A kutatás a hivatalos oldalakat követi (1931; a 2019-es felújítás után 550 férőhely)."
   },
   {
-   "what": "Swedish name of the academy since 2013",
-   "a": "Wikidata and the en.wikipedia infobox: \"Konstuniversitetets Sibelius-Akademi\" (sources: s41, s42).",
-   "b": "en.wikipedia lead: \"Sibelius-Akademin vid Konstuniversitetet\"; the official Swedish page simply uses \"Sibelius-Akademin\" (sources: s42, s55).",
-   "resolution": "Recorded \"Konstuniversitetets Sibelius-Akademi\" as the formal name (two sources) and kept \"Sibelius-Akademin\" as the short name used by the official site."
+   "what": "Az akadémia svéd neve 2013 óta",
+   "a": "A Wikidata és az en.wikipedia infoboxa: „Konstuniversitetets Sibelius-Akademi” (forrás: s41, s42).",
+   "b": "Az en.wikipedia bevezetője: „Sibelius-Akademin vid Konstuniversitetet”; a hivatalos svéd oldal egyszerűen a „Sibelius-Akademin” alakot használja (forrás: s42, s55).",
+   "resolution": "Hivatalos névként a „Konstuniversitetets Sibelius-Akademi” szerepel (két forrás), a „Sibelius-Akademin” pedig a hivatalos honlapon használt rövid névként maradt meg."
   },
   {
-   "what": "Number of students of the Sibelius Academy",
-   "a": "Unit page (FI/EN) and fi.wikipedia: about 1 400 students (sources: s1, s54, s3).",
-   "b": "Annual report 2025: 1 080 bachelor's and master's students and 156 doctoral researchers enrolled in 2025 (source: s10).",
-   "resolution": "Both recorded as \"students\" figures: the exact annual-report series (bachelor's and master's students, 2021–2025; doctoral researchers given in the notes) and the round headline figure for 2026. The pages do not say what the figure of about 1 400 includes; the dated annual-report figures should be preferred."
+   "what": "A Sibelius-Akatemia hallgatóinak száma",
+   "a": "Az egység oldala (finn/angol) és a fi.wikipedia: mintegy 1 400 hallgató (forrás: s1, s54, s3).",
+   "b": "2025. évi éves jelentés: 1 080 alap- és mesterképzéses hallgató és 156 doktori kutató volt beiratkozva 2025-ben (forrás: s10).",
+   "resolution": "Mindkettő hallgatói létszámadatként szerepel: az éves jelentések pontos adatsora (alap- és mesterképzéses hallgatók, 2021–2025; a doktori kutatók a megjegyzésekben) és a 2026-os kerekített, kiemelt szám. Az oldalak nem közlik, mit foglal magában a mintegy 1 400-as szám; az éves jelentések évszámmal ellátott adatait célszerű előnyben részesíteni."
   },
   {
-   "what": "Share of international students at Uniarts in 2025",
-   "a": "Key figures page: \"21 prosenttia perustutkinto-opiskelijoista\" (source: s9).",
-   "b": "Annual report table: 20 % of bachelor's/master's students and 21 % of all degree students (source: s10).",
-   "resolution": "Recorded 21 % as the share among all degree students, following the annual report table."
+   "what": "A nemzetközi hallgatók aránya az Uniartson 2025-ben",
+   "a": "A kulcsadatok oldala: „21 prosenttia perustutkinto-opiskelijoista” (forrás: s9).",
+   "b": "Az éves jelentés táblázata: az alap- és mesterképzéses hallgatók 20%-a és az összes fokozatszerző képzésben részt vevő hallgató 21%-a (forrás: s10).",
+   "resolution": "A 21% az összes fokozatszerző képzésben részt vevő hallgatóra vonatkozó arányként szerepel, az éves jelentés táblázatát követve."
   },
   {
-   "what": "Beginning of the church music department",
-   "a": "Official chronology: the Helsinki Church Music Institute was attached as a special department in 1951 and the kirkkomusiikkiosasto started as a new department in 1960 (source: s2).",
-   "b": "fi.wikipedia (Taneli Kuusisto): he taught at the \"kirkkomusiikkiosasto\" of the Sibelius Academy in 1948–1955 and headed it in 1955–1957 (source: s44).",
-   "resolution": "Unit entered with the official start year 1960; the earlier posts of Kuusisto are recorded as stated by fi.wikipedia."
+   "what": "Az egyházzenei tanszék kezdete",
+   "a": "Hivatalos kronológia: a Helsinki Egyházzenei Intézetet 1951-ben külön tanszékként csatolták az akadémiához, a kirkkomusiikkiosasto pedig 1960-ban indult új tanszékként (forrás: s2).",
+   "b": "fi.wikipedia (Taneli Kuusisto): 1948–1955 között a Sibelius-Akatemia „kirkkomusiikkiosasto” nevű tanszékén tanított, 1955–1957 között pedig vezette azt (forrás: s44).",
+   "resolution": "A szervezeti egység a hivatalos kezdő évvel, 1960-nal szerepel; Kuusisto korábbi állásai a fi.wikipedia közlése szerint vannak rögzítve."
   },
   {
-   "what": "Post of Tuuli Talvitie in 2022–2023",
-   "a": "Staff page: \"osastosta vastaavana dekaanina hän on toiminut elokuusta 2022 alkaen\" (source: s16).",
-   "b": "Same page, later paragraph: \"vastaavana dekaanina hän on toimi 2022-2023\"; she is now vice dean for research (source: s16).",
-   "resolution": "Recorded as a department-level (vice) dean post from August 2022 to 2023."
+   "what": "Tuuli Talvitie tisztsége 2022–2023-ban",
+   "a": "Munkatársi oldal: „osastosta vastaavana dekaanina hän on toiminut elokuusta 2022 alkaen” (forrás: s16).",
+   "b": "Ugyanezen az oldalon, egy későbbi bekezdésben: „vastaavana dekaanina hän on toimi 2022-2023”; jelenleg kutatásért felelős dékánhelyettes (forrás: s16).",
+   "resolution": "Tanszéki szintű dékáni (dékánhelyettesi) tisztségként szerepel 2022 augusztusától 2023-ig."
   }
  ]
 }

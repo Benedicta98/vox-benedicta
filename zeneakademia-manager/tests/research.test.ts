@@ -6,7 +6,7 @@ import { REAL_INSTS, docRows, factOf, leaderIn, leadersOf, person, recMeta, real
 import { newWorld } from '../src/sim/newgame.ts';
 import { modelOf, sizeAt } from '../src/sim/inst.ts';
 import { liveInsts, teachersOf } from '../src/sim/core.ts';
-import { TRAITS } from '../src/sim/dims.ts';
+import { TRAITS, viceTitle } from '../src/sim/dims.ts';
 
 const SECTIONS: RSection[] = ['names', 'leaders', 'officers', 'units', 'figures', 'teachers', 'alumni', 'programs', 'methods', 'history', 'partners'];
 const OFFICIAL = new Set(['official', 'official-doc', 'register', 'government']);
@@ -75,6 +75,8 @@ test('korhű intézménynév és tanszékszerkezet: a dokumentált egységekből
   assert.ok(!w65.depts.some((d) => d.id === 'jaz' || d.id === 'flk'), '1965: nincs jazz és népzene tanszék'); assert.ok(w90.depts.some((d) => d.doc && d.name === 'Jazz Tanszék') && !w90.depts.some((d) => d.id === 'flk'));
   for (const n of ['Vonós Tanszék', 'Fúvós Tanszék', 'Ének Tanszék', 'Zeneszerzés Tanszék', 'Népzene Tanszék', 'Kamarazene Tanszék']) assert.ok(w26.depts.some((d) => d.doc && d.name.split(' / ').includes(n)), `2026: ${n}`);
   assert.equal(w65.head, 'főigazgató'); assert.equal(w26.head, undefined); assert.match(w65.name, /Főiskola/);
+  // a helyettes megnevezése a vezető kor szerinti címéhez igazodik
+  assert.equal(viceTitle(w65, 'edu'), 'oktatási főigazgató-helyettes'); assert.equal(viceTitle(w26, 'art'), 'művészeti rektorhelyettes'); assert.equal(viceTitle({ head: 'elnök' }, 'intl'), 'nemzetközi alelnök'); assert.equal(viceTitle({ head: 'igazgató' }), 'igazgatóhelyettes');
   // a tanszékek részesedése együtt 1, minden szak pontosan egy tanszéké
   for (const w of [w65, w90, w26]) { const L = w.depts.filter((d) => !d.closed); assert.ok(Math.abs(L.reduce((a, d) => a + d.share, 0) - 1) < 0.02); const mj = L.flatMap((d) => d.majors); assert.equal(new Set(mj).size, mj.length, 'egy szak két tanszéknél'); }
 });
