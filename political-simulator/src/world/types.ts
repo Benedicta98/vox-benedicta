@@ -1,5 +1,6 @@
 /** A világ teljes állapota egyszerű JSON: menthető, elágaztatható, összehasonlítható. */
 import type { RngState } from '../core/rng.ts';
+import type { UsCareer, UsState } from '../usa/types.ts';
 
 export type Mode = 'real' | 'alt' | 'sandbox' | 'observer';
 export type CountryId = string;
@@ -443,3 +444,9 @@ export interface Bloc { k: string; w: number; loy: number; st: number; head: str
  */
 export interface Court { b: Bloc[]; seat: 'H' | 'G'; r?: string; since: number; rs?: number; own?: 1; g: number; gd: number[]; per: number; course: number; /** az irányvonal viszonyítási szintje (a kezdőnapon, illetve a legutóbbi megnyitás után) és a mutatókra eddig érvényesített, ezzel arányos eltolás */ c0?: number; off?: number; soc: number; rep: number; kx: number; cr?: { d: number; n: number; c: number[]; k: string }; ref?: { d: number; i: number[] }; hard?: number; stale: number; pm: number; ch?: number; fh?: 1; sig: string; s: Record<string, number>; d: number }
 export interface Polity { /** a hatalmi kör (court.ts); régi mentésben hiányzik, az első havi lépésben jön létre */ rc?: Court }
+// --- Az Egyesült Államok mély modellje (src/usa). Régi mentésben hiányzik: akkor az ország az egyszerűsített általános modellel fut tovább. ---
+export interface World { us?: UsState }
+/** A játékos amerikai pályája (helyi, tagállami vagy szövetségi szinten); lásd src/usa/career.ts. */
+export interface Player { us?: UsCareer }
+/** Körzetenkénti jelölti hatás pártonként (log-hasznosság) az egyéni körzetes szavazásban; csak ahol egy országmodul megadja (src/usa/link.ts), különben hiányzik és a számítás bitre változatlan. */
+export interface Constituency { x?: Record<PartyId, number> }
