@@ -88,34 +88,50 @@ export const noContest = (c: Country): boolean => !!c.pol && c.pol.regime >= 4 &
 export const coupFactor = (c: Country): number => (!c.pol ? 1 : c.pol.junta ? 0 : c.pol.regime === 0 ? 0.04 : c.pol.regime === 1 ? 0.35 : 1);
 
 /**
- * A polgári kormányzás hirtelen összeomlásának havi esélye választási demokráciában és hibrid rendszerben (a liberális demokráciában a tört része), az okokkal együtt.
- * Mérce: a dokumentált 1990–2025-ös idősorban (V-Dem v16, a játék besorolásával) az ilyen rendszerek évente 1,15% eséllyel romlottak egy év alatt legalább két osztályt (22 eset: katonai hatalomátvétel,
- * a választott vezető hatalomátvétele, államösszeomlás). A kockázat a forrás szerint
- *  – a végrehajtó hatalom gyenge korlátaival és a gyenge választási integritással nő (alsó harmad 2,0–2,1%, felső harmad 0,1–0,3% évente),
- *  – a frissen megváltozott besorolású rendszerekben nagyobb (öt évnél fiatalabb besorolás 1,8%, tizenöt évnél régebbi 0,25%),
- *  – egy korábbi összeomlás után évekig magas marad (tíz éven belül 4,5%, előzmény nélkül 0,9%),
- *  – a szegény országokban a legnagyobb (a mai egy főre jutó GDP szerint 1500 dollár alatt 3,1%, 1500 és 12 000 dollár között 0,8–1,3%, 12 000 dollár felett 431 országévből egy eset sem).
- * A kiváltó ok a szimuláció állapota: megingott stabilitás és tartós elégedetlenség; kvóta nincs. A hadsereg hűsége (ahol van hatalmi kör) a hívó oldalon szoroz.
+ * A polgári kormányzás hirtelen összeomlásának havi esélye választási demokráciában és hibrid rendszerben (a liberális demokráciában is, ahol az intézmények és a jövedelem miatt elenyésző), az okokkal együtt.
+ * Mérce: a dokumentált 1990–2025-ös idősorban (V-Dem v16, a játék besorolásával) az ilyen rendszerek évente 1,16% eséllyel romlottak egy év alatt legalább két osztályt (22 eset 1891 országévből).
+ * A kockázat a forrás kereszttáblája szerint (a megelőző év állapota; a jövedelem a mai egy főre jutó GDP, közelítés):
+ *  – 12 000 dollár felett 431 országévből egy eset sem; 1500 dollár alatt 3,1%, 1500 és 12 000 dollár között 0,8–1,3% évente;
+ *  – 12 000 dollár alatt a végrehajtó hatalom gyenge vagy közepes korlátai mellett 2,2% (21/937), erős korlátok (0,73 felett) mellett 0,2% (1/523); a választások tisztasága szerint
+ *    az alsó harmadban 2,0%, a felsőben (0,66 felett) 0,3%;
+ *  – a legutóbbi törés (osztályváltás vagy összeomlás) óta eltelt idő hatása az előző kettő mellett mérsékelt: gyenge korlátoknál öt éven belül 2,5%, tizenöt év után 1,6%.
+ * A tényezők ezért külön, mérsékelt szorzók; a korábbi, egymással összefüggő tényezőket összeszorzó változat ugyanazt a gyengeséget többször számolta, és az eseményeket néhány országra sűrítette.
+ * A kiváltó ok a szimuláció állapota: a stabilitás az intézményi bizalomból következő szint (stabBase) alá esik. Ezt a világmodellben az elégedetlenség, az elszabadult infláció és a háború
+ * okozza. A stabilitás abszolút szintje nem kiváltó ok: az a bizalmon keresztül a jövedelemmel együtt mozog, a tartósan alacsony szint tehát állapot, nem esemény (a jövedelem hatása külön
+ * tényező). Kvóta nincs. A hadsereg hűsége (ahol van hatalmi kör) a hívó oldalon szoroz.
+ * A forrásban nem szereplő, becsült mutatójú országokra (22 törpeállam) a szabály nem vonatkozik: rájuk nincs dokumentált alap.
  */
 export function fragile(w: World, c: Country): { h: number; why: string[] } {
-  const P = c.pol; if (!P || P.junta || P.tr || P.unel || P.regime > 2) return { h: 0, why: [] };
-  const crisis = clamp((0.5 - c.stability) / 0.2, 0, 1.5) * clamp((56 - c.satisfaction) / 20, 0.3, 1.5); if (crisis <= 0) return { h: 0, why: [] };
-  const past = vdemPast(c.id, w.start), el = (w.day - w.start) / 365.25, m = 0.5 * (P.i[I.checks] + P.i[I.elect]);
-  const age = P.since > w.start ? (w.day - P.since) / 365.25 : past.age + el, bd = c.lever.coup !== undefined ? (w.day - c.lever.coup) / 365.25 : past.bd + el;
-  const gdp = (1000 * c.eco.real) / Math.max(0.001, c.demo.pop), x = Math.log10(Math.max(100, gdp) / 1000); // egy főre jutó reál-GDP a kezdőév árain (USD)
-  const poor = x <= 0.1 ? 2.4 : x <= 0.3 ? 2.4 - 7 * (x - 0.1) : x <= 1 ? 1 - (0.2 * (x - 0.3)) / 0.7 : x <= 1.3 ? 0.8 - 2 * (x - 1) : Math.max(0.03, 0.2 - 0.425 * (x - 1.3));
-  const weak = clamp((0.76 - m) / 0.16, 0.08, 2.2), young = 0.25 + 1.5 * Math.exp(-age / 7), trap = 1 + 6 * Math.exp(-bd / 7);
-  const why = [`megingott stabilitás (${Math.round(c.stability * 100)}/100)`, `tartós elégedetlenség (${Math.round(c.satisfaction)}/100)`];
-  if (weak > 1) why.push(`gyenge intézményi ellensúlyok (a végrehajtó hatalom korlátai ${Math.round(P.i[I.checks] * 100)}/100, a választások tisztasága ${Math.round(P.i[I.elect] * 100)}/100)`);
-  if (trap > 1.8) why.push(`${Math.max(1, Math.round(bd))} éve már történt hatalomátvétel vagy összeomlás`); else if (age < 8) why.push(`a rendszer besorolása ${Math.max(1, Math.round(age))} éve változott, nem szilárdult meg`);
-  if (poor > 1.5) why.push(`alacsony jövedelem (egy főre jutó GDP ${Math.round(gdp / 10) * 10} dollár)`);
-  return { h: FRAGILE * crisis * weak * young * trap * poor * (P.regime === 0 ? 0.08 : 1), why: why.slice(0, 5) };
+  const P = c.pol; if (!P || P.src !== 'vdem' || P.junta || P.tr || P.unel || P.regime > 2) return { h: 0, why: [] };
+  const usual = stabBase(c), crisis = clamp((usual - c.stability - 0.01) / 0.05, 0, 1.5); if (crisis <= 0) return { h: 0, why: [] };
+  // az ellensúlyok közül az erősebbik véd: a forrásban a kockázat ott nagy, ahol a végrehajtó hatalom korlátai és a választások tisztasága egyaránt gyenge
+  const past = vdemPast(c.id, w.start), el = (w.day - w.start) / 365.25, m = Math.max(P.i[I.checks], P.i[I.elect]);
+  const age = P.since > w.start ? (w.day - P.since) / 365.25 : past.age + el, bd = c.lever.coup !== undefined ? (w.day - c.lever.coup) / 365.25 : past.bd + el, t = Math.min(age, bd);
+  // egy főre jutó GDP a kezdőnap névleges dollárján, a reálnövekedéssel továbbvezetve (a mérce is névleges dollárban készült; az eco.real vásárlóerő-paritásos, ezért kell az átváltás)
+  const gdp = (1000 * (P.xr ?? c.eco.gdp / Math.max(1e-9, c.eco.real)) * c.eco.real) / Math.max(0.001, c.demo.pop), x = Math.log10(Math.max(100, gdp) / 1000);
+  // jövedelem: 1200 dollár alatt 2,2; 1600 és 10 000 dollár között 1; 14 000 dollárnál 0,1; 28 000 dollár felett 0,02
+  const inc = x <= 0.08 ? 2.2 : x <= 0.2 ? 2.2 - (1.2 * (x - 0.08)) / 0.12 : x <= 1 ? 1 : x <= 1.15 ? 1 - (0.9 * (x - 1)) / 0.15 : Math.max(0.02, 0.1 - (0.08 * (x - 1.15)) / 0.3);
+  const weak = clamp((0.8 - m) / 0.15, 0.08, 1.5), hist = 1 + 1.2 * Math.exp(-t / 7);
+  const why = [`megingott stabilitás (${Math.round(c.stability * 100)}/100; az intézményi bizalomból következő szint ${Math.round(usual * 100)}/100)`];
+  if (c.satisfaction < 48) why.push(`elégedetlenség (${Math.round(c.satisfaction)}/100)`); if (c.eco.infl > 0.15) why.push(`elszabadult infláció (${Math.round(c.eco.infl * 100)}%)`); if (w.wars.some((x) => x.a === c.id || x.b === c.id)) why.push('háború');
+  const guards = `(alkotmányos fékek és ellensúlyok ${Math.round(P.i[I.checks] * 100)}/100, a választások tisztasága ${Math.round(P.i[I.elect] * 100)}/100)`; // a mutatók a felületen is ezen a néven szerepelnek
+  if (weak > 1) why.push(`gyenge intézményi ellensúlyok ${guards}`);
+  if (t < 10) why.push(bd <= age ? `${Math.max(1, Math.round(bd))} éve már történt hatalomátvétel vagy összeomlás` : `a rendszer besorolása ${Math.max(1, Math.round(age))} éve változott, nem szilárdult meg`);
+  if (inc > 1.5) why.push(`alacsony jövedelem (egy főre jutó GDP ${Math.round(gdp / 10) * 10} dollár)`);
+  if (why.length < 2) why.push(`az intézményi ellensúlyok nem zárják ki ${guards}`);
+  return { h: Math.min(FRAGILE_MAX, FRAGILE * crisis * inc * weak * hist), why: why.slice(0, 5) };
 }
-/** a hirtelen összeomlás havi alapesélye teljes válság, átlagos intézmények, megszilárdult rendszer, közepes jövedelem mellett (a dokumentált gyakorisághoz mért állandó: lásd fragile) */
-export const FRAGILE = 0.008;
+/** a hirtelen összeomlás havi alapesélye egységnyi válság, közepes jövedelem, átlagos ellensúlyok és megszilárdult rendszer mellett (a dokumentált gyakorisághoz mért állandó: lásd fragile) */
+export const FRAGILE = 0.007;
+/** a havi esély felső korlátja (évente mintegy 30%): biztonsági határ, amely csak a tényezők szélső együttállásakor (mély válság, a legszegényebb ország, a leggyengébb ellensúlyok, friss előzmény) érvényesül */
+export const FRAGILE_MAX = 0.03;
+/** a stabilitás szerkezeti szintje: az intézményi bizalomból következő érték, amely körül a havi képlet (world/diplomacy.ts) mozog; az ettől való elmaradás az akut válság mértéke */
+export const stabBase = (c: Country): number => 0.22 + 0.72 * c.eco.trust;
+/** a névleges és a vásárlóerő-paritásos GDP aránya az első havi lépéskor rögzül (Polity.xr): ezzel váltja a fragile a jövedelmet a kezdőnap névleges dollárjára */
+export function noteXr(c: Country): void { const P = c.pol; if (P && P.xr === undefined) P.xr = Math.round((1e4 * c.eco.gdp) / Math.max(1e-9, c.eco.real)) / 1e4; }
 
 export const add = (P: Polity, why: string, k: number, d: number): void => { if (!d) return; const b = P.i[k]; P.i[k] = ci(b + d); ((P.cum ??= {})[why] ??= new Array<number>(NI).fill(0))[k] += P.i[k] - b; };
-const lift = (P: Polity, why: string, k: number, to: number): void => { if (P.i[k] < to) add(P, why, k, to - P.i[k]); };
+export const lift = (P: Polity, why: string, k: number, to: number): void => { if (P.i[k] < to) add(P, why, k, to - P.i[k]); };
 const cut = (P: Polity, why: string, k: number, f: number): void => add(P, why, k, P.i[k] * (f - 1));
 const MINOR = new Set(['drive-', 'drive+', 'stall', 'newparty', 'inparl', 'reshuffle', 'protest', 'stab', 'stabok', 'stabfail']);
 export function logEv(w: World, c: Country, e: Omit<PolityEvent, 'd'>, weight = 0.5, tone = 0): void {
@@ -215,7 +231,11 @@ export function openUp(w: World, c: Country, r: Rng, kind: 'opening' | 'restore'
 /** Katonai hatalomátvétel következménye az intézményekre (a kiváltó feltétel a világmodellben a tartósan összeomlott stabilitás, a hatalmi körben a hűtlen hadsereg: court.ts militaryCoup). `why`: az okok az állapotból. */
 export function onCoup(w: World, c: Country, why?: string[]): void {
   const P = c.pol; if (!P) return; P.pre = [...P.i];
-  cut(P, 'coup', I.elect, 0.25); cut(P, 'coup', I.parl, 0.3); cut(P, 'coup', I.opp, 0.55); cut(P, 'coup', I.rights, 0.75); cut(P, 'coup', I.press, 0.7); cut(P, 'coup', I.checks, 0.4); cut(P, 'coup', I.courts, 0.6); cut(P, 'coup', I.civil, 0.85);
+  // A szorzók a dokumentált hirtelen összeomlások mutatóváltozásaihoz igazodnak (V-Dem 1990–2025, a játék besorolásával legalább két osztályt romló 23 országév):
+  // a választási mutató szinte nullára esik (a szorzó mediánja 0,04; alsó–felső kvartilis 0,00–0,23), a többi mutató az adott évben keveset változik
+  // (alsó kvartilis / medián: ellenzék 0,77 / 0,91; a végrehajtó hatalom korlátai 0,65 / 0,81; bíróságok 0,85 / 0,96; sajtó 0,92 / 0,97; civil szféra 0,85 / 0,97;
+  // jogok 0,93 / 0,98; parlament 0,77 / 0,98). A játék szorzói e két érték között vannak; a további romlást a katonai vezetés alatt a rendes intézményi dinamika viszi.
+  cut(P, 'coup', I.elect, 0.04); cut(P, 'coup', I.parl, 0.8); cut(P, 'coup', I.opp, 0.85); cut(P, 'coup', I.rights, 0.95); cut(P, 'coup', I.press, 0.94); cut(P, 'coup', I.checks, 0.73); cut(P, 'coup', I.courts, 0.9); cut(P, 'coup', I.civil, 0.9);
   P.junta = w.day; delete P.tr; for (const p of c.parties) p.inGov = false;
   logEv(w, c, { k: 'coup', t: `Katonai hatalomátvétel ${inCountry(NM(c.id))}: a hadsereg és ideiglenes kormány irányít`, why: why ?? [`összeomlott stabilitás (${Math.round(c.stability * 100)}/100)`, `tartós elégedetlenség (${Math.round(c.satisfaction)}/100)`], fx: ['felfüggesztett parlament és választások', 'szűkülő szabadságjogok'] }, 0.8, -0.7);
 }

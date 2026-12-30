@@ -26,7 +26,7 @@ import { addShock, rngOf } from '../game/context.ts';
 import { neighbours } from '../world/diplomacy.ts';
 import { D, I } from './dims.ts';
 import { dismiss, eligible, figure, foundLeaders, headOf, joinParty, seatRuler, unseatHead } from './elite.ts';
-import { add, addI, elected, logEv, onCoup, openUp, since } from './regime.ts';
+import { add, addI, elected, lift, logEv, onCoup, openUp, since } from './regime.ts';
 
 const c01 = (x: number): number => clamp(x, 0.02, 0.98), r4 = (x: number): number => Math.round(x * 1e4) / 1e4, p100 = (x: number): number => Math.round(x * 100);
 /** a tömbök neve és kiinduló iránya (0 keményvonalas … 1 reformpárti) */
@@ -306,7 +306,8 @@ export function stepCourt(w: World, c: Country, g: Gov, K: number): boolean {
     if (P.junta) { const jy = (w.day - P.junta) / 365;
       if (w.day - P.junta > 540 && r.f() < (0.006 + 0.04 * P.mob + (c.satisfaction < 38 ? 0.008 : 0)) * clamp(0.5 + rc.soc + 0.6 * (0.5 - rc.g), 0.4, 1.6)) {
         openUp(w, c, r, 'restore', [`${Math.round(jy)} év katonai vezetés után`, P.mob > 0.3 ? `erősödő tiltakozások (mozgósítás ${p100(P.mob)}/100)` : `elégedetlenség (${sat}/100)`, `a vezetés szorítása ${p100(rc.g)}/100, a részvétel iránti társadalmi igény (becslés) ${p100(rc.soc)}/100`]); return true; }
-      if (jy > 2.5 && rc.g > 0.45 && P.mob < 0.25 && r.f() < 0.012 * clamp((rc.g - 0.4) / 0.25, 0, 1.2) * (1.2 - rc.soc)) { delete P.junta; delete P.pre; rc.per = r4(Math.max(rc.per, 0.55)); bump(rc, 'entrench');
+      if (jy > 2.5 && rc.g > 0.45 && P.mob < 0.25 && r.f() < 0.012 * clamp((rc.g - 0.4) / 0.25, 0, 1.2) * (1.2 - rc.soc)) { if (P.pre) lift(P, 'entrench', I.elect, 0.25 * P.pre[I.elect]); // irányított választásokat tartanak: a választási mutató a hatalomátvétel előtti szint negyedére áll vissza
+        delete P.junta; delete P.pre; rc.per = r4(Math.max(rc.per, 0.55)); bump(rc, 'entrench');
         logEv(w, c, { k: 'entrench', t: `A katonai vezetés tartósan berendezkedik ${inCountry(name)}`, why: [`${Math.round(jy)} év katonai vezetés`, `a vezetés szorítása erős (${p100(rc.g)}/100)`, `gyenge tiltakozás (mozgósítás ${p100(P.mob)}/100)`], fx: ['a polgári kormányzás visszaállítása lekerül a napirendről', 'a hatalomátvétel vezetője polgári tisztségben kormányoz tovább', 'a választások – ha lesznek – nem jelentenek valódi versenyt'] }, 0.55, -0.3); return true; } }
     // 5. legitimációs válság: megingott vezetés megnyitja a versenyt (tárgyalásos úton, ha a reformpárti tömbök erősek; a tüntetések nyomására, ha a mozgósítás nagy)
     // ahol a kinevezett kormány mellett választott kamara működik, a tiltakozás követelése jellemzően a parlamentnek felelős kormány: van intézményes út a megegyezéshez, a rendszer megdöntése ritkább

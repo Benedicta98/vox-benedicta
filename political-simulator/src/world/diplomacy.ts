@@ -1,6 +1,6 @@
 /** A világ többi része: azonos gazdasági egyenletek minden országban, választások, viszonyok, konfliktusok, szervezetek. */
 import { seatPower } from '../institutions/derive.ts';
-import { afterElection, annul, blame, coupFactor, fragile, govOf, lightAppeal, lightCoalition, logEv, noContest, openOneParty, presidentialVote, tilt, wear } from '../polity/regime.ts';
+import { afterElection, annul, blame, coupFactor, FRAGILE_MAX, fragile, noteXr, stabBase, govOf, lightAppeal, lightCoalition, logEv, noContest, openOneParty, presidentialVote, tilt, wear } from '../polity/regime.ts';
 import { armyFactor, militaryCoup, palaceGov } from '../polity/court.ts';
 import { headOf, hogOf, nomineeAppeal, renominate } from '../polity/elite.ts';
 import { afterElectionRenewal, stepRenewal } from '../polity/renewal.ts';
@@ -80,7 +80,7 @@ export function stepWorld(w: World): void {
     }
     const d = c.demo, tr = c.id === w.focus ? { tfr: (1.55 + 0.6 * channel(w.nation, 'birth') * 4 - d.tfr) * 0.03, life: (0.10 + 0.7 * (c.eco.health - 0.55)) * clamp((87 - d.life) / 9, 0.1, 1), migr: clamp(0.0012 + channel(w.nation, 'migr') + 0.05 * (c.eco.growth - 0.015) + 0.00008 * (c.eco.wage - 100) + sumS(c, 'migr'), -0.012, 0.014) } : { tfr: d.tfr > 2.1 ? -0.013 : (1.6 - d.tfr) * 0.012, life: d.life < 84 ? 0.16 * (1 + (84 - d.life) / 20) : 0.05, migr: clamp(((ROW.get(c.id)?.migr?.[1] ?? 0) as number) / 1000 * 0.4, -0.0035, 0.007) };
     stepDemography(d, dt, tr);
-    c.stability = clamp(c.stability + (0.22 + 0.72 * c.eco.trust + 0.004 * (c.satisfaction - 48) - 0.5 * Math.max(0, c.eco.infl - 0.15) - (env.instability > 0.3 ? 0.2 : 0) - c.stability) * 0.05 + r.n(0, 0.004), 0.03, 0.98);
+    c.stability = clamp(c.stability + (stabBase(c) + 0.004 * (c.satisfaction - 48) - 0.5 * Math.max(0, c.eco.infl - 0.15) - (env.instability > 0.3 ? 0.2 : 0) - c.stability) * 0.05 + r.n(0, 0.004), 0.03, 0.98);
   }
   relations(w, r); conflicts(w, r); foreignPolitics(w, r); organisations(w, r);
 }
@@ -162,6 +162,7 @@ function foreignPolitics(w: World, r: Rng): void {
     for (const p of c.parties) { p.support /= s; B[p.id] += PS.realign * (p.support - B[p.id]); sb += B[p.id]; } for (const p of c.parties) B[p.id] /= sb;
     if (Object.keys(B).length > c.parties.length) for (const k of Object.keys(B)) if (!c.parties.some((p) => p.id === k)) delete B[k];
     stepRenewal(w, c, rn); // a pártrendszer megújulása: hiteltelenség, betöltetlen irányzatok, új párt megjelenése (src/polity/renewal.ts)
+    noteXr(c);
     if (c.inst.electoral.kind !== 'none' && c.inst.lower.elected && w.day >= c.nextElection) elect(w, c, r, wt);
     else if (c.stability < 0.22 && (c.pol?.regime ?? 4) >= 3 && r.f() < 0.012 * (0.4 - c.stability) * 5 * coupFactor(c) * armyFactor(c)) militaryCoup(w, c, r); // katonai hatalomátvétel autoriter rendszerben: a következményeket, az okokat és az új vezetőt a hatalmi kör modellje adja (polity/court.ts); demokráciában és hibrid rendszerben a kockázat a fragile szerint alakul
     else if (fragileCoup(w, c)) { /* a polgári kormányzás összeomlása gyenge intézményű, válságban lévő demokráciában vagy hibrid rendszerben (polity/regime.ts: fragile) */ }
@@ -333,6 +334,6 @@ export function stepElections(w: World): void {
 /** A polgári kormányzás összeomlása (katonai hatalomátvétel) választási demokráciában vagy hibrid rendszerben: az esély az állapotból következik (polity/regime.ts: fragile), a saját véletlenfolyamán. */
 function fragileCoup(w: World, c: Country): boolean {
   const f = fragile(w, c); if (f.h <= 0) return false; const r = rngOf(w, 'fragile');
-  if (r.f() >= f.h * armyFactor(c)) return false;
+  if (r.f() >= Math.min(FRAGILE_MAX, f.h * armyFactor(c))) return false;
   militaryCoup(w, c, r, f.why, 'coup:frag'); return true;
 }

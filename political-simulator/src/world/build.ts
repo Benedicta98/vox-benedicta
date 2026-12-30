@@ -93,10 +93,14 @@ export function buildCountry(r: CountryRow, rng: Rng, startDay: number): Country
   while (next - term > startDay + 14) next = Math.round(next - term); // korábbi kiindulópontnál a ciklus visszafelé is illeszkedik
   const eco = buildEconomy(r), demo = buildDemography(r);
   const partners: [CountryId, number][] = r.partners.map(([n, w]) => [countryByEnglish(n), w / 100] as [string | undefined, number]).filter((x): x is [string, number] => !!x[0] && x[0] !== r.id);
-  return {
-    id: r.id, inst, eco, demo, shocks: [], parties, satisfaction: clamp(49 + 150 * (eco.growth - 0.019) - 130 * Math.max(0, eco.infl - Math.max(eco.target, 0.5 * eco.target + 0.5 * eco.infl) - 0.012) - 120 * (eco.unemp - eco.nairu) + rng.range(-6, 6) - 9 * clamp((startDay - (last === null ? startDay - 400 : Math.min(last, Math.round(next - term), startDay))) / 2200, 0, 1), 15, 75) /* a kezdőnapi érték a havi képlet (diplomacy.ts) kezdőnapi célértéke: a megszokott infláció és növekedés a kezdőnapi állapot, a munkanélküliség a tartós szintjéhez mérve számít, és a kormányzás idejével járó fáradás is; korábban külön képlet adta, amely a tartósan magas inflációjú országokat a saját modellje szerinti szintnél 10–18 ponttal lejjebbről indította */, stability: clamp(0.25 + eco.trust * 0.8, 0.1, 0.97),
+  const c: Country = {
+    id: r.id, inst, eco, demo, shocks: [], parties, satisfaction: clamp(49 + 150 * (eco.growth - 0.019) - 130 * Math.max(0, eco.infl - Math.max(eco.target, 0.5 * eco.target + 0.5 * eco.infl) - 0.012) - 120 * (eco.unemp - eco.nairu) + rng.range(-6, 6) - 9 * clamp((startDay - (last === null ? startDay - 400 : Math.min(last, Math.round(next - term), startDay))) / 2200, 0, 1), 15, 75) /* a kezdőnapi érték a havi képlet (diplomacy.ts) kezdőnapi célértéke: a megszokott infláció és növekedés a kezdőnapi állapot, a munkanélküliség a tartós szintjéhez mérve számít, és a kormányzás idejével járó fáradás is; korábban külön képlet adta, amely a tartósan magas inflációjú országokat a saját modellje szerinti szintnél 10–18 ponttal lejjebbről indította */, stability: 0,
     nextElection: next, lastElection: last === null ? startDay - 400 : Math.min(last, Math.round(next - term), startDay), govSince: last === null ? startDay - 400 : Math.min(last, Math.round(next - term), startDay), govNo: 1, leader: '', orgs: [...r.orgs], partners, lever: { rev0: eco.rev }, policyStance: { fiscal: rng.range(-1, 1), reform: rng.range(-1, 1) },
   };
+  // A stabilitás kezdőnapi értéke a havi képlet (diplomacy.ts) kezdőnapi célértéke, ugyanúgy, mint az elégedettségé. Korábban külön képlet adta (0,25 + 0,8 × bizalom), amely a modell saját
+  // egyensúlyánál jellemzően 9 ponttal (a magas inflációjú országokban több mint 20 ponttal) magasabbról indított: a játék első két-három évében emiatt minden ország stabilitása lecsúszott.
+  c.stability = clamp(0.22 + 0.72 * eco.trust + 0.004 * (c.satisfaction - 48) - 0.5 * Math.max(0, eco.infl - 0.15), 0.1, 0.97);
+  return c;
 }
 
 /**

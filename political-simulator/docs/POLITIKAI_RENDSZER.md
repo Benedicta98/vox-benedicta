@@ -245,27 +245,82 @@ A program elindulása, sikere és kudarca a krónikában okokkal szerepel („St
 | A választások tisztasága: alsó harmad (0,48 alatt) / középső / felső harmad (0,66 felett) | 2,03% / 1,21% / 0,30% |
 | A besorolás kora: 5 évnél fiatalabb / 5–14 év / legalább 15 év | 1,78% / 0,89% / 0,25% |
 | Korábbi összeomlás vagy zárt autokráciába esés óta: 10 éven belül / 10–24 éve / 1990 óta nem volt | 4,50% / 1,51% / 0,89% |
-| Az ország mai egy főre jutó GDP-je: 1500 dollár alatt / 1500–12 000 dollár / 12 000 dollár felett | 3,09% / 0,8–1,3% / 0 eset 431 országévből |
+| Az ország mai egy főre jutó (névleges) GDP-je: 1500 dollár alatt / 1500–6000 / 6000–12 000 / 12 000 dollár felett | 3,09% / 0,84% / 1,30% / 0 eset 431 országévből |
 | Liberális demokrácia; versengő autoriter rendszer; zárt autokrácia | 0,06%; 0; 0 (ezek legfeljebb egy osztályt romlanak egy év alatt) |
 
 A 22 országév, ahol a forrás mutatói szerint a besorolás egy év alatt legalább két osztályt romlott: Algéria 1992, Banglades 2007, Bolívia 2020, Burkina Faso 2015 és 2022, Bissau-Guinea 2022 és 2024, Fidzsi-szigetek 2007, Gambia 1994, Haiti 2004, Jordánia 2000, Lesotho 1995, Libéria 2004, Líbia 2014, Mali 2012 és 2021, Niger 1996 és 2010, Palesztina 2008, Peru 1992, Thaiföld 2006, Tunézia 2022. A jövedelmi bontás közelítés: a mai egy főre jutó GDP-t használja, mert a kivonatban nincs jövedelmi idősor. A lista a mutatók változását rögzíti; azt, hogy az egyes években mi történt, a program nem állítja.
 
-**A szabály** (`src/polity/regime.ts`: `fragile`; a kiváltás a világ havi lépésében, saját véletlenfolyamon). Választási demokráciában és hibrid rendszerben (liberális demokráciában a tört részével) a katonai hatalomátvétel havi esélye:
+A kockázat két tényező szerinti bontása (a megelőző év állapota; a jövedelem a mai egy főre jutó, névleges GDP; zárójelben az országévek száma):
 
-`0,008 × válság × gyenge ellensúlyok × friss besorolás × előzmény × jövedelem × a hadsereg hűsége`
+| Egy főre jutó GDP | Alkotmányos fékek és ellensúlyok 0,60 alatt | 0,60–0,73 | 0,73 felett |
+|---|---|---|---|
+| 1500 dollár alatt | 4,00% (125) | 5,66% (106) | 0 eset (125) |
+| 1500–6000 dollár | 1,75% (286) | 0 eset (152) | 0,36% (280) |
+| 6000–12 000 dollár | 2,22% (135) | 1,50% (133) | 0 eset (118) |
+| 12 000 dollár felett | 0 eset (82) | 0 eset (177) | 0 eset (172) |
+
+12 000 dollár alatt gyenge vagy közepes fékek mellett a kockázat évi 2,24% (21 eset 937 országévből), erős fékek mellett 0,19% (1 eset 523-ból). A legutóbbi törés (osztályváltás vagy összeomlás) óta eltelt idő hatása e kettő mellett mérsékelt: gyenge fékeknél öt éven belül 2,5%, tizenöt év után 1,6%. Az egyes cellákban kevés az eset, ezért a tábla nagyságrendet ad, nem pontos arányt.
+
+**Mi változik egy ilyen évben.** A 23 dokumentált országévben (a fenti 22 és egy liberális demokrácia) a kimenet: választási demokráciából versengő autoriter rendszer 7, zárt autokrácia 3 esetben; hibrid rendszerből zárt autokrácia 12; liberális demokráciából hibrid rendszer 1 esetben. A mutatók az előző évi értékük ennyiszeresére változtak (alsó kvartilis / medián / felső kvartilis):
+
+| Mutató | Szorzó |
+|---|---|
+| Választások tisztasága | 0,00 / 0,04 / 0,23 |
+| Alkotmányos fékek és ellensúlyok | 0,65 / 0,81 / 0,93 |
+| Ellenzéki jogok | 0,77 / 0,91 / 0,99 |
+| A parlament tényleges hatalma | 0,77 / 0,98 / 1,00 |
+| Bírói függetlenség | 0,85 / 0,96 / 1,03 |
+| Sajtószabadság | 0,92 / 0,97 / 1,01 |
+| Civil társadalom | 0,85 / 0,97 / 1,00 |
+| Polgári szabadságjogok | 0,93 / 0,98 / 1,00 |
+
+Egy ilyen év tehát mindenekelőtt a választott hatalom megszűnését jelenti; a többi intézmény egy év alatt keveset változik. (A kivonat a hiányzó értéket az előző évből viszi tovább, ezért a parlament ott is változatlannak látszhat, ahol feloszlatták.)
+
+**Az első változat hibái.** A mechanizmus első változata (az előző átadásban) öt ponton tért el a mércétől; ezeket a mérés mutatta ki, és mind a modellben javítottam:
+
+- *A hatalomátvétel hatása nem illett a dokumentált változáshoz.* A választások mutatóját csak a negyedére vitte le, a többi intézményt viszont a dokumentáltnál sokkal mélyebbre (például a fékeket 0,4-szeresre). A hibrid rendszerek így csak egy osztályt estek: 4837 országévből egyetlen hirtelen összeomlás sem volt. A szorzók most a dokumentált középértékek (lásd lent).
+- *A kiváltó ok a stabilitás abszolút szintje volt (50/100 alatt).* A világmodellben a stabilitás az intézményi bizalomból következik, az pedig a jövedelemmel együtt mozog: a legszegényebb országok a hónapok 99–100%-ában „válságban” voltak, a gazdagabbak szinte soha. A feltétel ezért nem eseményt mért, hanem a jövedelmet számolta még egyszer. Négy 25 éves futás 39 eseményéből 22 a 3000 dollár alatti (vásárlóerő-paritásos) jövedelmű országokra jutott, Haitira hat, Madagaszkárra öt.
+- *Összefüggő tényezők szorzata.* A „friss besorolás” (legfeljebb 1,75) és az „előzmény” (legfeljebb 7) ugyanazt a közelmúltbeli törést kétszer számolta: közvetlenül egy hatalomátvétel után a két szorzó együtt 12 volt, és az események ugyanazokban az országokban ismétlődtek.
+- *A jövedelem mértékegysége.* A mérce névleges dollárban készült, a modell vásárlóerő-paritásos értékkel számolt (Albánia a mérce szerint 12 986, a modell szerint 22 661 dollár), így a közepes jövedelmű országok egy része tévesen a védett sávba került.
+- *A stabilitás kezdőértéke nem illett a havi képlethez.* A kezdőértéket külön képlet adta (0,25 + 0,8 × bizalom), amely a havi képlet saját egyensúlyánál jellemzően 9 ponttal, a magas inflációjú országokban több mint 20 ponttal magasabb volt. A stabilitás ezért az első években minden országban lecsúszott (az országok mediánja három év alatt 70-ről 62-re, Törökország 62-ről 48-ra, Malajzia 79-ről 71-re), ami megingásnak látszott, és az összeomlások a játék elejére torlódtak (az egyik futásban 16-ból 12 az első hét évben). A kezdőérték most a havi képlet kezdőnapi célértéke, ugyanúgy, mint az elégedettségé (a medián az első három évben 62-ről 60-ra változik).
+
+**A szabály** (`src/polity/regime.ts`: `fragile`; a kiváltás a világ havi lépésében, saját véletlenfolyamon). Liberális és választási demokráciában, valamint hibrid rendszerben a katonai hatalomátvétel havi esélye:
+
+`0,007 × válság × jövedelem × gyenge ellensúlyok × előzmény × a hadsereg hűsége` (legfeljebb 0,03)
 
 | Tényező | Honnan jön | Érték |
 |---|---|---|
-| Válság | a szimuláció állapota: stabilitás és elégedettség | (0,5 − stabilitás) / 0,2, legfeljebb 1,5; szorozva (56 − elégedettség) / 20-szal (0,3 és 1,5 között). 50/100 feletti stabilitás mellett az esély nulla |
-| Gyenge ellensúlyok | a végrehajtó hatalom korlátai és a választások tisztasága (a két mutató átlaga) | 0,45-nél 1,9; 0,60-nál 1,0; 0,75 felett 0,08 |
-| Friss besorolás | hány éve tartozik az ország a jelenlegi osztályába; a kezdőnap előtti évek a forrás idősorából | 0,25 + 1,5 × e^(−évek / 7): frissen változott rendszerben 1,75, húsz év után 0,34 |
-| Előzmény | az utolsó hatalomátvétel vagy összeomlás óta eltelt idő; a kezdőnap előtti a forrás idősorából | 1 + 6 × e^(−évek / 7): közvetlenül utána 7, tíz év múlva 2,4, előzmény nélkül 1 |
-| Jövedelem | egy főre jutó reál-GDP a kezdőév árain (a szimulált gazdaságból) | 1260 dollár alatt 2,4; 2000 dollárnál 1,0; 10 000 dollárnál 0,8; 20 000 dollárnál 0,2; 50 000 dollár felett 0,03 |
-| A hadsereg hűsége | a hatalmi kör modelljéből, ahol van (hibrid rendszer) | 0,5 és 1,5 között |
+| Válság | a szimuláció állapota: a stabilitás elmarad attól a szinttől, amely az intézményi bizalomból következik (0,22 + 0,72 × bizalom). A világmodellben ezt az elégedetlenség, a 15% feletti infláció és a háború okozza | (szint − stabilitás − 0,01) / 0,05, legfeljebb 1,5. Ha a stabilitás nincs legalább egy ponttal e szint alatt, az esély nulla |
+| Jövedelem | egy főre jutó GDP a kezdőnap névleges dollárján, a szimulált reálnövekedéssel továbbvezetve | 1200 dollár alatt 2,2; 1600 és 10 000 dollár között 1; 14 000 dollárnál 0,1; 28 000 dollár felett 0,02 |
+| Gyenge ellensúlyok | az alkotmányos fékek és a választások tisztasága közül a magasabb (az erősebbik véd) | 0,575 alatt 1,5; 0,65-nél 1; 0,79 felett 0,08 |
+| Előzmény | a legutóbbi törés (osztályváltás vagy hatalomátvétel) óta eltelt évek; a kezdőnap előtti a forrás idősorából | 1 + 1,2 × e^(−évek / 7): közvetlenül utána 2,2; tíz év múlva 1,3; húsz év múlva 1,07 |
+| A hadsereg hűsége | a hatalmi kör modelljéből, ahol van | 0,5 és 1,5 között |
 
-Az 0,008-as alapérték a dokumentált gyakorisághoz mért állandó, nem kvóta: az események száma attól függ, hány ország kerül válságba, és milyenek az intézményei. A következmények a meglévő szabályok szerint alakulnak: a hadsereg köréből kikerülő, kitalált szereplő áll a kormány élére, a parlamentet és a választásokat felfüggesztik (a mutatók ennek megfelelően esnek), és a katonai vezetés később – a hatalmi kör modellje szerint – visszaadhatja a hatalmat. A krónikában az esemény okai az állapotot nevezik meg (megingott stabilitás, elégedetlenség, gyenge ellensúlyok, közeli előzmény vagy frissen változott rendszer, alacsony jövedelem); valós személyről a program semmit nem állít. Az autoriter rendszerek hatalomátvételeit továbbra is a hatalmi kör modellje és az összeomlott stabilitás váltja ki.
+A tényezők külön-külön mérsékeltek, mert a forrás kereszttáblája is ilyen: egyik sem dönt el egy országot. A 0,007-es alapérték a dokumentált gyakorisághoz mért állandó, nem kvóta: az események száma attól függ, hány ország kerül válságba, és milyenek az intézményei. A 0,03-as felső korlát (évente mintegy 30%) biztonsági határ a tényezők szélső együttállására. A szabály a forrásban szereplő országokra vonatkozik; a 22 becsült mutatójú törpeállamra nincs dokumentált alap, ott ilyen esemény nincs. Az autoriter rendszerek hatalomátvételeit továbbra is a hatalmi kör modellje és az összeomlott stabilitás váltja ki.
 
-Amit a szabály nem modellez: a választott vezető hatalomátvételét külön eseményként (ennek enyhébb formája a „rendkívüli jogrend”), az államösszeomlást és a polgárháborút. A mérés a „Végleges sorozat” táblázatában szerepel.
+**Következmények.** A hadsereg köréből kikerülő, kitalált szereplő áll a kormány élére. A mutatók a dokumentált középértékek szerint változnak: a választások tisztasága 0,04-szeresére, az alkotmányos fékek 0,73-szorosára, a parlament hatalma 0,8-szeresére, az ellenzéki jogok 0,85-szorosára, a bírói függetlenség és a civil társadalom 0,9-szeresére, a sajtószabadság 0,94-szeresére, a polgári szabadságjogok 0,95-szorosára. A besorolás így zárt autokrácia: a modellben a hatalomátvétel mindig felfüggeszti a választásokat (a dokumentált esetek mintegy harmadában a rendszer versengő autoriter maradt). A katonai vezetés később – a hatalmi kör modellje szerint – visszaadhatja a hatalmat (a mutatók ekkor a hatalomátvétel előtti szint 90%-ára állnak vissza; ennél szabadabb verseny csak erős civil társadalom és mozgósítás mellett jön létre), vagy berendezkedik: ilyenkor irányított választásokat tart, és a választások mutatója a korábbi szint negyedére áll vissza.
+
+**Okok a krónikában.** Minden esemény az állapotot nevezi meg, számokkal: a megingott stabilitást (a tényleges és a bizalomból következő szinttel), az elégedetlenséget, az elszabadult inflációt vagy a háborút, ha fennáll; a gyenge ellensúlyokat (a két mutató értékével, a felületen használt nevükön); a közeli előzményt vagy a frissen változott besorolást; az alacsony jövedelmet. Valós személyről a program semmit nem állít.
+
+**Mérés a végleges szabállyal** (nyolc 25 éves futás, nyolc játszott országgal és maggal; 39 400 országév):
+
+| | Szimuláció | Dokumentált |
+|---|---|---|
+| Hirtelen összeomlás évente: liberális demokrácia | 0,02% (2 / 11 633) | 0,06% |
+| … választási demokrácia | 0,39% (40 / 10 241) | 0,90% |
+| … hibrid rendszer | 1,81% (82 / 4541) | 1,49% |
+| … választási demokrácia és hibrid rendszer együtt | 0,83% (122 / 14 782) | 1,16% |
+| 1500 dollár alatt: gyenge / közepes / erős fékek | 6,12% / 2,91% / 0,55% | 4,00% / 5,66% / 0 |
+| 1500–6000 dollár | 2,18% / 0,99% / 0,34% | 1,75% / 0 / 0,36% |
+| 6000–12 000 dollár | 1,22% / 0,37% / 0,28% | 2,22% / 1,50% / 0 |
+| 12 000 dollár felett | 0,12% / 0,10% / 0,04% | 0 / 0 / 0 |
+| Esemény futásonként (25 év) | 15,2 (12–20) | 16,0 (a dokumentált arányok a szimulált világ összetételére vetítve) |
+| Az események ötéves szakaszonként (nyolc futás együtt) | 28 / 28 / 19 / 23 / 24 | – |
+| Érintett országok a nyolc futásban | 56 | – |
+
+A leggyakrabban érintett országok (a nyolc futásból): Sierra Leone 7, Nigéria, Haiti és Mozambik 6, Libéria és Zimbabwe 5; hat esetben fordult elő, hogy egy országot egy futáson belül kétszer ért ilyen esemény. Ez megfelel a legszegényebb, gyenge intézményű csoport dokumentált arányának (évi 4–6%, ami 25 év alatt országonként egy-két esetet jelent). A 12 000 dollár feletti öt eset (Bosznia-Hercegovina, Mongólia, Malajzia, Argentína, Grúzia) a 12 000–19 000 dolláros sávba esik; 20 000 dollár felett nem volt esemény. A liberális demokráciák két esete Koszovó és Kolumbia (a játék besorolása szerint mindkettő a határon álló liberális demokrácia). Az eltérések: a választási demokráciák a szimulációban ritkábban, a hibrid rendszerek valamivel gyakrabban omlanak össze a dokumentáltnál, a közepes jövedelmű sávban pedig a közepes erősségű fékek többet védenek, mint a forrásban.
+
+Amit a szabály nem modellez: a választott vezető hatalomátvételét külön eseményként (ennek enyhébb formája a „rendkívüli jogrend”), az államösszeomlást és a polgárháborút; a krónikában minden ilyen törés katonai hatalomátvételként jelenik meg. A fegyveres erőkről (létszám, költségvetés, korábbi szerep) nincs adat a modellben; a hadsereg hűsége csak ott számít, ahol a hatalmi kör modellje fut. A játszott országra a szabály nem vonatkozik.
 
 ## Alkotmányos réteg: az államforma és a kormányforma változása
 
@@ -542,6 +597,8 @@ A hosszú futásokban talált hibák a modellben voltak, nem a tesztek elvárás
 - **Elavult inflációs adat a kezdőállapotban.** Ahol a legutóbbi inflációs megfigyelés évekkel régebbi az adatállomány legfrissebb événél (Kuba, Szíria, Zimbabwe, Szudán és Jemen: 2022; Kongói DK: 2017), a modell a régi, kiugró értéket a kezdőnap állapotaként kezelte: Kuba minden játszmát 76%-os inflációval és azonnali válsággal kezdett. A hiányzó évekre a modell most lecsengéssel számol (a 8% feletti rész kétévente feleződik); ez becslés, nem adat, a dokumentált érték az adatfájlban változatlan.
 - **Önfenntartó magas infláció, gazdaságpolitikai válasz nélkül.** A 15% feletti inflációval induló 17 ország (köztük Törökország, Argentína, Venezuela, Irán) a modellben 10–15 évig ugyanabban a válságban maradt, mert a többi ország modelljében nem volt stabilizációs politika; Törökországban emiatt minden futás ugyanarra a pályára vezetett. Most az ilyen országokban stabilizációs program indulhat, amelynek elindulása és sorsa az állapotból következik (szükség, felhatalmazás, közbizalom, a megszorítás ára); a program sikerülhet és el is bukhat, a krónikában okokkal szerepel.
 - **Egyformává váló körzetek a játszott országban.** A pártok csoportonkénti kötődése néhány év alatt nullához tért vissza, az új pártok körzetről körzetre a legerősebb párt alapszintjét másolták, a területi átrendeződés pedig csak az alapszintek szórását őrizte. A körzetek ezért egyformává váltak, és a relatív többségű párt a szavazatok 26–32%-ával is megnyerte az egyéni körzetek 90–100%-át: a mai Magyarország egyik 50 éves játszmájában ugyanaz a párt tíz választást nyert egymás után, miközben a szavazataránya 66%-ról 20–26%-ra esett. Most a pártoknak tartós társadalmi bázisuk van, a körzetek közti különbség a kezdőnapi szinten marad (a mérce a 2014., 2018. és 2022. évi hivatalos körzeti eredmények szórása), az új pártok pedig saját területi mintázatot kapnak. Ugyanabban a játszmában a leghosszabb győzelmi sor hét választás, és a fölény a szavazatokból következik (az első négy győzelem 49–63%-os szavazataránnyal). Részletek: [VALASZTOI_MODELL.md](VALASZTOI_MODELL.md), „Területi különbségek”.
+- **Hiányzó összeomlások a demokráciákban és a hibrid rendszerekben.** A katonai hatalomátvétel csak autoriter rendszert ért: három 25 éves futás 25 hatalomátvételéből egy sem történt választási demokráciában vagy hibrid rendszerben, pedig a dokumentált idősorban éppen ez a két csoport omlik össze hirtelen (évente 1,16%). Most a megingott stabilitás, a jövedelem, az ellensúlyok és a közeli előzmény együtt adja az esélyt; a hatalomátvétel hatása a dokumentált változásokhoz igazodik. Az első változat öt hibáját (a hatás alakja, az abszolút stabilitás mint kiváltó ok, az összefüggő tényezők szorzata, a jövedelem mértékegysége, a kezdőérték) a mérés mutatta ki; a leírás „A polgári kormányzás összeomlása” alfejezetben van.
+- **A stabilitás kezdőértéke nem illett a havi képlethez.** A többi ország stabilitása a havi képlet saját egyensúlyánál jellemzően 9 ponttal magasabbról indult, ezért az első években minden országban lecsúszott, függetlenül attól, mi történt benne: az országok mediánja három év alatt 70-ről 62-re esett. A kezdőérték most a havi képlet kezdőnapi célértéke; a medián az első három évben 62-ről 60-ra, tíz év alatt 60-ra változik. Az intézményi bizalom kezdőértékét nem változtattam meg (a 196 országból 150-ben a jövedelemből következő célérték felett indul): az a forrásadatokból becsült érték, és a lassú közeledése a célértékhez a modell része.
 
 A korábbi körök javításai:
 
@@ -555,7 +612,7 @@ A korábbi körök javításai:
 - **A kezdőnapi kormányok visszafogottak.** Az a kormányzat, amely a kezdőnapon már hivatalban van, fenyegetés, válság vagy dokumentált leépítési folyamat nélkül nem nyúl a rendhez, akkor sem, ha csak nemrég lépett hivatalba (a forrásokból a kormányzó párt hivatali ideje a legtöbb országban nem állapítható meg). Ez az első egy-két évtized nyugalmának egyik oka.
 - **Hosszú távon a világ demokratizálódik.** Az átlagos demokráciaindex 0,566-ról 25 év alatt 0,592-re, 50 év alatt 0,636-ra, 100 év alatt 0,679-re nő, a liberális demokráciák száma 53-ról 100 év alatt átlagosan 83-ra. A dokumentált múltban az index 1990 és 2025 között 0,084-et nőtt (ebből 0,074-et az első öt évben), azóta lényegében változatlan, 2015 óta csökken; a szimuláció 50 éves emelkedése (futásonként +0,06 és +0,08 között) tehát nem gyorsabb a dokumentált 35 év átlagos üteménél, de egyirányú, és minden futásban megjelenik. A javuló és a romló országok aránya tízéves ablakokban megfelel a dokumentáltnak (53–57 : 43–47; a mérce 57 : 43), húszévesben a javulás felé tolódik. A modellben nincsenek világméretű hullámok (például egymást erősítő bezárulások), és a választási demokráciák ritkábban esnek vissza, mint a dokumentált múltban; az évszázados kép feltevés, nem előrejelzés.
 - **Néhány ország iránya a legtöbb futásban azonos.** Törökország a tizennégy mért futásból tizenkettőben demokráciává válik (eltérő úton és évben), Haiti mind a nyolc 25 éves futásban ugyanazt a két lépést teszi meg (eltérő években), Mexikó nyolcból hatban átmenetileg hibrid rendszer lesz, Kuba a nyolc 25 éves futásból hatban nem változik, a liberális demokráciák 57%-a egyikben sem. A határ közelében álló országok (például Románia, Jamaica, Szlovákia, San Marino) a legtöbb futásban ugyanazt az egy lépést teszik meg.
-- **Egyes fordulatok több besorolási osztályt lépnek át egyszerre.** A felülről indított alkotmányreform vagy a rendszer összeomlása egyetlen eseményben több mutatót emel meg, ezért előfordul, hogy egy ország egy lépésben versengő autoriter rendszerből liberális demokrácia lesz (Jordánia a hat 50 éves futásból kettőben), vagy zárt autokráciából hibrid rendszer. A dokumentált éves adatokban az ilyen ugrás ritkább és többnyire több évre oszlik el.
+- **A több osztályt átlépő fordulatok aránya eltér a dokumentálttól.** A dokumentált éves adatokban a besorolásváltások 16–18%-a lép át egyszerre legalább két osztályt (legalább hármat 2,4–2,8%). A szimulációban a hirtelen romlás (a polgári kormányzás összeomlása) a dokumentálthoz közeli gyakoriságú, a hirtelen javulás viszont más úton jön létre: a felülről indított alkotmányreform vagy a rendszer bukása egyetlen eseményben több mutatót emel meg, ezért előfordul, hogy egy ország egy lépésben versengő autoriter rendszerből liberális demokrácia lesz (ilyen három osztályos ugrás a dokumentált adatokban ritka). A mért arányok a „Végleges sorozat” táblázatában vannak.
 - **A stabilizációs program egyszerű modell,** és csak a többi országban működik: nem tesz különbséget a programok fajtái között, a siker esélye a közbizalomtól, a közhangulattól és a stabilitástól függ. Argentína a 2024-es (219,9%-os) inflációs adattal, a modell felső korlátján (120%) indul, mert a forrásban ennél frissebb megfigyelés nincs.
 - **A játszott ország egyéni körzeteiben a győztes jutalma nagy.** A területi különbségek javítása után is előfordul, hogy 5–8 pontos listás előny az egyéni körzetek 80–89%-át adja, nagy (15 pont feletti) előnynél pedig a vesztes kevesebb körzetet tart meg, mint a hivatalos magyar eredményekben; a kormányoldal mandátumaránya ilyenkor 7–10 ponttal magasabb a dokumentáltnál, ami a kétharmados többség gyakoriságát is növeli. A többi játszható országban a körzetek közti különbség szintje modellfeltevés, nem hivatalos körzeti adat.
 - **A játszott ország intézményi mutatói a régi, folyamatos képlettel változnak,** vitatott átalakítások, hatalmi kör és alkotmányos eljárás nélkül; ott a kormány és a parlament részletes modellje (képviselők, törvényjavaslatok) adja a politikát. A többi országban viszont nincs képviselői szintű parlament.
