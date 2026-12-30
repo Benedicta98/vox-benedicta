@@ -16,7 +16,7 @@ A játék háromféle tartalmat különít el, az adatokban és a felületen is:
 | **Becsült modellérték** | amit a program dokumentált adatból szabály szerint számít: kezdőlétszám a támpontok között, a kar és a tanszéki részesedés, a születési év nélküli személy életkora, a képességértékek | a forráskódban (`src/sim/`, `src/data/research.ts`), szabályként | „modell”, „becsült”, „átszámítva” jelölés, a szabály magyarázatával |
 | **Szimulált esemény** | minden, ami a kezdőnap után történik: választások, kinevezések, reformok, pályák | a mentett világállapotban | „szimulált” jelölés; a krónika minden bejegyzése ilyen |
 
-Valós személyhez a játék csak dokumentált szakmai adatot köt (név, tisztség, szakterület, időszak). Jellemvonást, pedagógiai nézetet, botrányt, személyes kapcsolatot nem rendel hozzájuk: a jellemértékeik semlegesek, saját pedagógiai álláspontjuk nincs, a képességértékeik átlátható szabályból adódó modellértékek (lásd 6.6).
+Valós személyhez a játék csak dokumentált szakmai adatot köt (név, tisztség, szakterület, időszak), és – ahol kutatás készült róla – a nyilvános szakmai megnyilvánulásaiból számolt **szakmai profilt** (lásd 6.6 és [`SZAKMAI-PROFILOK.md`](SZAKMAI-PROFILOK.md)). Jellemvonást, forrás nélküli pedagógiai vagy művészeti nézetet, botrányt, személyes kapcsolatot nem rendel hozzájuk: a jellemértékeik semlegesek, a nem dokumentált álláspontjuk ismeretlen (nem semleges és nem elutasító), a képességértékeik átlátható szabályból adódó modellértékek.
 
 ## 2. Források és rangsoruk
 
@@ -45,19 +45,19 @@ Minden adat a forrásai alapján három fokozat egyikét kapja (`v`):
 
 | Fokozat | Jelentése | Darab |
 |---|---|---|
-| **hiv** – hivatalos forrás | legalább egy forrása hivatalos (intézményi lap vagy dokumentum, nyilvántartás, kormányzati közlés) | 8680 |
-| **meg** – több független forrás | hivatalos forrása nincs, de legalább két, egymástól független kiadó állítja | 9 |
-| **egy** – egy forrás | egyetlen, nem hivatalos kiadó állítja (jellemzően lexikon) | 1167 |
+| **hiv** – hivatalos forrás | legalább egy forrása hivatalos (intézményi lap vagy dokumentum, nyilvántartás, kormányzati közlés) | 8757 |
+| **meg** – több független forrás | hivatalos forrása nincs, de legalább két, egymástól független kiadó állítja | 12 |
+| **egy** – egy forrás | egyetlen, nem hivatalos kiadó állítja (jellemzően lexikon) | 1309 |
 
 A függetlenséget a program a kiadó alapján számolja: a Wikipédia különböző nyelvű kiadásai egy kiadónak számítanak, ugyanannak az intézménynek két lapja szintén.
 
 **Elsőbbségi sorrend a játékban:** hivatalos forrás → több független forrás → egy forrás → a korábbi kézi sorok → Wikidata. Ha ugyanarról a tényről (például egy vezetői megbízásról) a kutatási rétegnek és a Wikidatának is van sora, a kutatott sor érvényes, a Wikidata-sor nem jelenik meg mellette.
 
-**Ellentmondó források.** Ha két forrás mást állít, a kutatás a hivatalosabb és frissebb forrást követi, az eltérést pedig a fájl `conflicts` szakaszában rögzíti (mit állít az egyik, mit a másik, melyiket követi az adat és miért). A játék „Források és hiányok” lapja ezeket intézményenként megmutatja. Összesen 213 ilyen eltérés van rögzítve.
+**Ellentmondó források.** Ha két forrás mást állít, a kutatás a hivatalosabb és frissebb forrást követi, az eltérést pedig a fájl `conflicts` szakaszában rögzíti (mit állít az egyik, mit a másik, melyiket követi az adat és miért). A játék „Források és hiányok” lapja ezeket intézményenként megmutatja. Összesen 220 ilyen eltérés van rögzítve.
 
 ### 2.3 Gépi idézetellenőrzés
 
-Minden adathoz tartozik egy **szó szerinti idézet** a forrásból. A `tools/research/check.mjs` minden idézetet visszakeres a forrás letöltött pillanatképének szövegében (szóköz- és írásjel-normalizálás után), és a személyneveket is ellenőrzi. Az adat csak akkor „gépileg ellenőrzött” (`chk`), ha az idézet megvan a pillanatképben. A jelenlegi állományban **mind a 9856 adat gépileg ellenőrzött**; hibás (idézet nélküli, sémahibás) adat nem maradt a fájlokban.
+Minden adathoz tartozik egy **szó szerinti idézet** a forrásból. A `tools/research/check.mjs` minden idézetet visszakeres a forrás letöltött pillanatképének szövegében (szóköz- és írásjel-normalizálás után), és a személyneveket is ellenőrzi. Az adat csak akkor „gépileg ellenőrzött” (`chk`), ha az idézet megvan a pillanatképben. A jelenlegi állományban **mind a 10 078 adat gépileg ellenőrzött** (ebből 207 a szakmai profilok megnyilvánulása); hibás (idézet nélküli, sémahibás) adat nem maradt a fájlokban.
 
 Ez azt igazolja, hogy az adat valóban szerepel a megnevezett forrásban a lekérés napján. Azt nem igazolja, hogy a forrás maga hibátlan: ezért számít a forrás fajtája és a független megerősítés.
 
@@ -82,7 +82,7 @@ keresés (több nyelven)  →  tools/research/fetch.mjs  →  .research-cache/ (
                                    ↓
         tools/research/check.mjs  (séma, idézet-visszakeresés, névellenőrzés)
                                    ↓
-        tools/research/build.mjs  →  data/research/index.json  +  docs/kutatas/lefedettseg.md
+        tools/research/build.mjs  →  data/research/index.json  +  docs/kutatas/lefedettseg.md  +  docs/kutatas/szakmai-profilok.md
                                    ↓
                  src/data/research.ts  →  a játék (kezdő világ, felület)
 ```
@@ -91,7 +91,7 @@ keresés (több nyelven)  →  tools/research/fetch.mjs  →  .research-cache/ (
 |---|---|
 | `node tools/research/fetch.mjs <url> [--grep minta] [--links]` | letölt egy lapot (HTML vagy PDF), pillanatképet tárol, kiírja a szövegét |
 | `npm run research:check -- <fájlazonosító>` | ellenőrzi a fájl sémáját és minden idézetét |
-| `npm run research:build` | összeállítja az indexet és a lefedettségi jelentést |
+| `npm run research:build` | összeállítja az indexet, a lefedettségi jelentést és a szakmai profilok jelentését; a profilok modellértékeit is ez számolja (`tools/research/profil.mjs`) |
 
 A letöltő általános ügyfélnévvel azonosítja magát, a robotellenőrzést vagy tiltást adó lapokat nem kerüli meg. A pillanatképek (a lapok teljes szövege) nem kerülnek a tárolóba, mert a szövegük másé; a tárolóba az adat, a forrás adatai és a rövid idézet kerül. Emiatt az idézetek újraellenőrzéséhez a lapokat újra le kell tölteni; az index a korábbi ellenőrzés eredményét megőrzi, a tesztek és a CI pillanatképek nélkül is futnak.
 
@@ -114,6 +114,7 @@ Mind a **16 intézményről** készült kutatás. Szakaszok:
 | `methods` | dokumentált pedagógiai módszerek és intézményi reformok | |
 | `history` | alapítás, összevonások, jogállásváltozások, épületek | |
 | `partners` | nemzetközi hálózatok, csereprogramok, közös képzések | |
+| `profiles` | valós oktatók nyilvános szakmai megnyilvánulásai (idézet, szövegkörnyezet, forrás, dátum), az ezekhez rendelt dimenziók és az indoklás; külön `<intézmény>-profilok.json` részfájlban | 13 személy, 207 megnyilvánulás |
 | `gaps` | amit a kutatás keresett, de nem talált | |
 | `conflicts` | egymásnak ellentmondó források | |
 
@@ -123,17 +124,18 @@ A darabszámokat intézményenként és szakaszonként a [lefedettségi jelenté
 
 ## 5. A felület
 
-A dokumentált adatok a **Történelmi archívum → Dokumentált előzmények** lapon olvashatók, öt allapon:
+A dokumentált adatok a **Történelmi archívum → Dokumentált előzmények** lapon olvashatók, hat allapon:
 
 1. **Vezetők és névsor** – a vezetők teljes dokumentált sora és a kezdőév dokumentált oktatói;
 2. **Szerkezet és létszám** – névváltozatok, tisztségviselők, szervezeti egységek (jelölve, melyikből lett tanszék a játékban), számadatok (jelölve, melyik a kezdőlétszám támpontja, melyik részadat, melyik átszámított becslés);
 3. **Képzés és módszerek** – képzések, dokumentált módszerek és reformok;
 4. **Történet és kapcsolatok** – események és partnerek;
-5. **Források és hiányok** – a teljes forrásjegyzék, a meg nem talált adatok és a forráseltérések.
+5. **Szakmai profilok** – a kutatott oktatók modellbecslése dimenziónként (a gyenge alapú értékek jelölve), az ismeretlen dimenziók felsorolása és minden megnyilvánulás a forrásával;
+6. **Források és hiányok** – a teljes forrásjegyzék, a meg nem talált adatok és a forráseltérések.
 
 Minden sor alatt megnyitható a forrás: a lap címe (hivatkozásként), kiadója, fajtája, a lekérés napja, a forrás kelte, az idézet és a megjegyzés. A kezdőév utáni valós adat külön jelölést kap („a kezdőév utáni valós adat”): a szimuláció a kezdőnaptól a saját útját járja.
 
-A személyi adatlap három dobozra oszlik: **Dokumentált pálya** (forrásolt sorok), **A szimulációban** (ami a játékban történt vele), **Játékértékek (modell)**. Ha a név nem latin betűs forrásból való, az adatlap a forrás eredeti írásmódját is mutatja, és jelzi, ha a latin betűs alak átírás.
+A személyi adatlap három dobozra oszlik: **Dokumentált pálya** (forrásolt sorok), **A szimulációban** (ami a játékban történt vele), **Játékértékek (modell)**. Akiről profilkutatás készült, annál a dokumentált rész alatt külön doboz mutatja a **dokumentált szakmai megnyilvánulásokat** (idézet, szövegkörnyezet, „a modell így olvassa”, forrás), a modell-dobozban pedig dimenziónként ott a becslés az indoklásával, a gyenge alap és a szimulált elmozdulás jelölésével, valamint az ismeretlen dimenziók listája. Ha a név nem latin betűs forrásból való, az adatlap a forrás eredeti írásmódját is mutatja, és jelzi, ha a latin betűs alak átírás.
 
 Az **Adatok és szabályok** lap összesíti a kutatási réteg számait intézményenként.
 
@@ -196,7 +198,9 @@ A nyitott végű adat korlátja azért kell, mert a „2010-től rektorhelyettes
 
 - **Életkor:** ha a születési év dokumentált, abból számít; ha nem (a mai oktatói névsorok többsége nem közli), a program a beosztásból becsül, és az adatlapon jelöli („az életkor szimulációs feltevés”).
 - **Képességek és ismertség:** a dokumentált pályaadatokból (díjak, vezetői tisztségek, tanári évek, dokumentált tanítványok száma, a Wikidata-elem nyelvi kiadásainak száma) átlátható szabállyal számított modellértékek, semleges oktatói alapszintről. Nem a személy értékelései.
-- **Jellem:** minden érték semleges (0,5). **Pedagógiai álláspont:** nincs saját; a valós személy nem tagja és nem vezetője pedagógiai iskolának a játékban.
+- **Jellem:** minden érték semleges (0,5). A valós személy nem tagja és nem vezetője pedagógiai iskolának a játékban.
+- **Szakmai profil:** akiről profilkutatás készült (jelenleg Paul Jacobs, Olivier Latry és a Zeneakadémia tizenegy orgonatanára), annak a tizenöt dimenziós művészeti és pedagógiai profilja a nyilvános megnyilvánulásaiból, rögzített szabállyal számolt becslés; minden érték mellett ott az idézet, a szövegkörnyezet, a forrás és az indoklás. A megalapozott dimenziókban a személy a saját profilja szerint tér el a tanszéke vonalától és szavaz; amiről nincs dokumentált megnyilvánulás, abban ismeretlen az álláspontja, és a műfaji kérdésekben nem szavaz. A játék során az érték legfeljebb 20 ponttal mozdulhat el, a skála közepén nem léphet át, és az elmozdulás a dokumentált értéktől elkülönítve jelenik meg. A részletek: [`SZAKMAI-PROFILOK.md`](SZAKMAI-PROFILOK.md); személyenként: [`kutatas/szakmai-profilok.md`](kutatas/szakmai-profilok.md).
+- **Akiről nem készült profil:** a tanszéke vonalán áll és aszerint szavaz; műfaji kérdésben ismeretlen álláspontú.
 - Valós személyt nem ér generált botrány, konfliktus vagy haláleset, és két valós személy között a játék nem generál személyes viszonyt.
 
 ### 6.7 Módszerek, képzések, partnerek
@@ -217,6 +221,9 @@ A nyitott végű adat korlátja azért kell, mert a „2010-től rektorhelyettes
 | Hochschulkompass, WHED | robotellenőrzés, illetve tiltás | a német intézmények nyilvántartási adatai hiányoznak |
 | `apps.lfze.hu` (a Zeneakadémia dokumentumtára) | a kapcsolat megszakadt | a hatályos szervezeti és működési rend, az alapító okirat és a szervezeti ábra PDF-je nem volt letölthető; a szerkezet a honlap szervezeti lapjairól való |
 | szakfolyóiratok, tudományos adatbázisok | nincs engedélyezett gazdagépük | ilyen forrás nincs az adatbázisban |
+| a profilkutatás egyes forrásai: `www.gramophone.co.uk`, `www.pauljacobsorgan.com`, `www.huffpost.com`, `van-magazine.com`, `cso.org`, `www.resmusica.com`, `www.francemusique.fr`, `www.franceinfo.fr`, `www.rtbf.be`, `limelight-arts.com.au`, `hvg.hu`, `orszagut.com`, `kultura.hu`, `www.parlando.hu`, `palurjanos.hu` és mások | nem szerepelnek a munkakörnyezet engedélyezett gazdagépei között | az ott megjelent interjúk nincsenek feldolgozva; a profilok „hiányok” listája személyenként megnevezi őket |
+| `www.osm.ca`, `journal.juilliard.edu` (öt cikk), `interlude.hk` | robotellenőrzés (HTTP 403), kiszolgálóhiba (HTTP 522), illetve a lap nem tartalmazta az interjú szövegét | ezek a cikkek nincsenek feldolgozva |
+| három doktori értekezés és tanulmány PDF-je (`real-phd.mtak.hu`, `mez.egyhazzene.hu`) | meghaladta a letöltő 12 MB-os méretkorlátját | Pétery Dóra és Horváth Márton Levente értekezése, valamint Enyedi Pál egy tanulmánya nincs feldolgozva |
 
 ### 7.2 Tartalmi hiányok
 
@@ -239,9 +246,11 @@ A `tests/research.test.ts` ellenőrzi, hogy
 - az érvényességi szabályok (6.1) a leírtak szerint működnek;
 - a kutatott vezetői sor lép a Wikidata-sor helyébe, és a kezdőévekben a dokumentált vezető áll az intézmény élén, a kor szerinti címmel;
 - az intézménynév és a tanszékszerkezet korhű (1965-ben nincs jazz tanszék a Zeneakadémián);
-- a kezdő névsorban a valós személyek jelleme semleges, nincs saját pedagógiai álláspontjuk, a becsült életkor jelölve van, a tanszékvezető csak a dokumentált nevén szereplő tanszéket vezeti, és egyik hallgatót fogadó tanszék sem marad oktató nélkül;
+- a kezdő névsorban a valós személyek jelleme semleges, nincs forrás nélküli pedagógiai álláspontjuk, a becsült életkor jelölve van, a tanszékvezető csak a dokumentált nevén szereplő tanszéket vezeti, és egyik hallgatót fogadó tanszék sem marad oktató nélkül;
 - a részadat nem támpont, a vegyes intézmény összlétszáma átszámítva és becsültként szerepel, a modell átmegy a támpontokon;
 - mind a 16 intézmény minden vizsgált kezdőévben felépül.
+
+A szakmai profilok szabályait a `tests/profile.test.ts` ellenőrzi (lásd [`SZAKMAI-PROFILOK.md`](SZAKMAI-PROFILOK.md) 10. pont).
 
 A teljes tesztkészlet eredménye: [`docs/TESZTEREDMENYEK.md`](TESZTEREDMENYEK.md).
 
@@ -250,7 +259,7 @@ A teljes tesztkészlet eredménye: [`docs/TESZTEREDMENYEK.md`](TESZTEREDMENYEK.m
 1. A forráslap letöltése: `node tools/research/fetch.mjs <url>`.
 2. Az adat felvétele vagy módosítása a `data/research/<intézmény>.json` fájlban (vagy egy `<intézmény>-<rész>.json` részfájlban), idézettel.
 3. `npm run research:check -- <fájlazonosító>`: hibaüzenet nélkül kell lefutnia.
-4. `npm run research:build`: új index és lefedettségi jelentés.
+4. `npm run research:build`: új index, lefedettségi jelentés és szakmai profiljelentés.
 5. `npm test`, `npm run build`.
 
 A mentett játékok a kutatási adatbázis változatát is rögzítik; a kezdő világ mindig az akkori adatbázisból épül, a mentés pedig önmagában teljes.

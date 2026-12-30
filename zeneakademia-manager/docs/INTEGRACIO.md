@@ -55,7 +55,7 @@ A GPS felsőbb rétegei (léptető, mentés, szereplők, kapcsolati háló, szer
 | eseménygenerálás, eseményszálak | `src/events/` | intézményi események, a játékos döntései | `src/sim/events.ts` |
 | történelmi archívum | a világállapot krónikája és idősorai | krónika, éves idősorok, dokumentált és szimulált időszak elválasztva | `src/sim/core.ts`, `src/sim/series.ts` |
 | mentés | `src/save/store.ts` | IndexedDB, tömörítés, kivitel és behozatal | `src/save/store.ts` |
-| valós szereplők kezelése | `src/people/` (valós személyhez nincs kitalált jellem; áramlat élén csak kitalált szereplő) | valós személyhez nincs kitalált jellem, álláspont, konfliktus, haláleset | `src/data/db.ts`, `src/sim/people.ts` |
+| valós szereplők kezelése | `src/people/` (valós személyhez nincs kitalált jellem; áramlat élén csak kitalált szereplő) | valós személyhez nincs kitalált jellem, forrás nélküli álláspont, konfliktus, haláleset; szakmai álláspont csak dokumentált nyilvános megnyilvánulásból, a szimulált elmozdulás külön tárolva | `src/data/db.ts`, `src/sim/people.ts`, `src/sim/prof.ts` |
 
 Ennek az az ára, hogy ezek a részek két helyen élnek. Az előnye, hogy a GPS-t nem kellett általánosítani (vagyis módosítani), és a zenei világ modellje nem hordoz politikai fogalmakat.
 

@@ -1,0 +1,1003 @@
+{
+  "inst": "cnsmdp",
+  "researched": "2026-12-30",
+  "sources": [
+    {
+      "id": "orgues",
+      "url": "https://www.conservatoiredeparis.fr/fr/actualites/orgues-et-prejuges",
+      "title": "Orgues et préjugés",
+      "publisher": "Conservatoire national supérieur de musique et de danse de Paris",
+      "kind": "official",
+      "lang": "fr",
+      "accessed": "2026-12-30",
+      "published": "2023-11-22",
+      "archiveOf": null
+    },
+    {
+      "id": "raynaud",
+      "url": "https://www.conservatoiredeparis.fr/fr/actualites/hommage-jean-claude-raynaud",
+      "title": "Hommage à Jean-Claude Raynaud",
+      "publisher": "Conservatoire national supérieur de musique et de danse de Paris",
+      "kind": "official",
+      "lang": "fr",
+      "accessed": "2026-12-30",
+      "published": "2021-11-23",
+      "archiveOf": null
+    },
+    {
+      "id": "br2324",
+      "url": "https://www.conservatoiredeparis.fr/sites/default/files/Saison/Brochure_saison_2023-24_CNSMDP.pdf",
+      "title": "Saison 2023-2024 (brochure)",
+      "publisher": "Conservatoire national supérieur de musique et de danse de Paris",
+      "kind": "official-doc",
+      "lang": "fr",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "br2627",
+      "url": "https://www.conservatoiredeparis.fr/sites/default/files/Actualites/CNSMDP_Brochure_2026-2027web.pdf",
+      "title": "Saison 2026-2027 (brochure)",
+      "publisher": "Conservatoire national supérieur de musique et de danse de Paris",
+      "kind": "official-doc",
+      "lang": "fr",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "cours",
+      "url": "https://www.conservatoiredeparis.fr/fr/medias/video/cours-du-soir-avec-olivier-latry-et-michel-bouvard",
+      "title": "Cours du soir avec Olivier Latry et Michel Bouvard",
+      "publisher": "Conservatoire national supérieur de musique et de danse de Paris",
+      "kind": "official",
+      "lang": "fr",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "frw",
+      "url": "https://fr.wikipedia.org/wiki/Olivier_Latry",
+      "title": "Olivier Latry",
+      "publisher": "Wikipédia (fr)",
+      "kind": "encyclopedia",
+      "lang": "fr",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "dew",
+      "url": "https://de.wikipedia.org/wiki/Olivier_Latry",
+      "title": "Olivier Latry",
+      "publisher": "Wikipédia (de)",
+      "kind": "encyclopedia",
+      "lang": "de",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "enw",
+      "url": "https://en.wikipedia.org/wiki/Olivier_Latry",
+      "title": "Olivier Latry",
+      "publisher": "Wikipédia (en)",
+      "kind": "encyclopedia",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "frped",
+      "url": "https://fr.wikipedia.org/wiki/Piano-pédalier",
+      "title": "Piano-pédalier",
+      "publisher": "Wikipédia (fr)",
+      "kind": "encyclopedia",
+      "lang": "fr",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "ensalve",
+      "url": "https://en.wikipedia.org/wiki/Salve_Regina_(Latry)",
+      "title": "Salve Regina (Latry)",
+      "publisher": "Wikipédia (en)",
+      "kind": "encyclopedia",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "enlit",
+      "url": "https://en.wikipedia.org/wiki/Gaston_Litaize",
+      "title": "Gaston Litaize",
+      "publisher": "Wikipédia (en)",
+      "kind": "encyclopedia",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "enmaan",
+      "url": "https://en.wikipedia.org/wiki/Maan_varjot",
+      "title": "Maan varjot",
+      "publisher": "Wikipédia (en)",
+      "kind": "encyclopedia",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "enprel",
+      "url": "https://en.wikipedia.org/wiki/Prelude_for_Organ_(Messiaen)",
+      "title": "Prelude for Organ (Messiaen)",
+      "publisher": "Wikipédia (en)",
+      "kind": "encyclopedia",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "denotre",
+      "url": "https://de.wikipedia.org/wiki/Kathedrale_Notre-Dame_de_Paris",
+      "title": "Kathedrale Notre-Dame de Paris",
+      "publisher": "Wikipédia (de)",
+      "kind": "encyclopedia",
+      "lang": "de",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "dia",
+      "url": "https://www.thediapason.com/content/interview-olivier-latry",
+      "title": "An interview with Olivier Latry",
+      "publisher": "The Diapason",
+      "kind": "journal",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": "2019-06",
+      "archiveOf": null
+    },
+    {
+      "id": "diamc",
+      "url": "https://www.thediapason.com/news/olivier-latry-masterclass",
+      "title": "Olivier Latry masterclass",
+      "publisher": "The Diapason",
+      "kind": "journal",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "ton",
+      "url": "https://tonhalle-orchester.ch/en/news/interview-mit-olivier-latry",
+      "title": "\"The echo is different than before\" – Interview with Olivier Latry",
+      "publisher": "Tonhalle-Gesellschaft Zürich",
+      "kind": "other",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": "2025-05-28",
+      "archiveOf": null
+    },
+    {
+      "id": "cc",
+      "url": "https://www.concertclassic.com/article/une-interview-dolivier-latry-je-trouve-que-lorgue-fait-parfois-office-de-musicotherapie-de",
+      "title": "Une interview d’Olivier Latry",
+      "publisher": "Concertclassic",
+      "kind": "press",
+      "lang": "fr",
+      "accessed": "2026-12-30",
+      "published": "2021-05-03",
+      "archiveOf": null
+    },
+    {
+      "id": "actu1",
+      "url": "https://www.actu-philosophia.com/lorgue-instrument-de-lespace-entretien-avec-olivier-latry-premiere-partie/",
+      "title": "L’orgue, instrument de l’espace – Entretien avec Olivier Latry : Première Partie",
+      "publisher": "Actu Philosophia",
+      "kind": "journal",
+      "lang": "fr",
+      "accessed": "2026-12-30",
+      "published": "2026-04-20",
+      "archiveOf": null
+    },
+    {
+      "id": "actu2",
+      "url": "https://www.actu-philosophia.com/lorgue-instrument-de-lespace-entretien-avec-olivier-latry-deuxieme-partie/",
+      "title": "L’orgue, instrument de l’espace – Entretien avec Olivier Latry : Deuxième partie",
+      "publisher": "Actu Philosophia",
+      "kind": "journal",
+      "lang": "fr",
+      "accessed": "2026-12-30",
+      "published": "2026-04-24",
+      "archiveOf": null
+    }
+  ],
+  "teachers": [
+    {
+      "name": "Olivier Latry",
+      "title": "Professeur d’orgue",
+      "fieldEn": "organ",
+      "field": "Orgue",
+      "unit": null,
+      "from": "1995",
+      "to": "2024",
+      "src": [
+        "frw",
+        "br2627",
+        "br2324",
+        "enw",
+        "actu1"
+      ],
+      "quote": "Professeur d'orgue du Conservatoire national supérieur de musique et de danse de Paris 1995 - 2024",
+      "note": "Az 1995-ös kezdetet saját visszaemlékezése is megerősíti („quand nous avons été nommés, Michel Bouvard et moi, en 1995”). A 2024-es végpont a francia Wikipédiából való, a hónapot az elérhető források nem közlik. A Conservatoire 2026–27-es évadfüzete egykori tanárként, az Actu Philosophia 2026 áprilisában emeritus tanárként említi. 1995 és 2021 között Michel Bouvard, 2021-től Thomas Ospital volt a tanártársa."
+    }
+  ],
+  "profiles": [
+    {
+      "name": "Olivier Latry",
+      "pid": "Q705278",
+      "statements": [
+        {
+          "id": "m1",
+          "type": "saját írás",
+          "date": "2023-06",
+          "src": [
+            "orgues"
+          ],
+          "lang": "fr",
+          "quote": "L’orgue est le meilleur des professeurs. Si l’on sait l’écouter, il nous apprend comment jouer.",
+          "context": "Latry aláírt szövege („Olivier Latry, Osaka, juin 2023”), a párizsi Conservatoire orgonáit bemutató képriport kísérője. A mondat közvetlenül a 18. századi nápolyi orgona leírása után áll: a hangszer „a múltról beszél”, és játék közben az idő súlya érzékelhető rajta. A weblapon ugyanez az írás Thomas Ospital portréja alatt, külön aláírással szerepel; a 2023–24-es évadfüzet is Latryt nevezi meg szerzőként.",
+          "hu": "A legjobb tanár maga az orgona: aki tud rá figyelni, attól megtanulja, hogyan kell játszani.",
+          "dims": {}
+        },
+        {
+          "id": "m2",
+          "type": "saját írás",
+          "date": "2023-06",
+          "src": [
+            "orgues"
+          ],
+          "lang": "fr",
+          "quote": "Lors d’un concert, je connais parfaitement les pièces que je vais donner mais il me reste à apprendre l’orgue sur lequel je vais jouer. Il est comme un partenaire de musique de chambre dont je devrais connaître les habitudes. Chaque performance est une nouvelle aventure.",
+          "context": "Ugyanabban az írásban, japán hangversenykörútja közben. Utána elmondja, hogy Oszakában 6, Tokorozavában 14 órára volt szüksége a hangszer megismeréséhez, Tokióban pedig egy hiányzó magas hang miatt oktávval lejjebb kellett tennie az anyagot, és módosítania a regisztrációt. Saját előadói gyakorlatáról beszél, nem a hallgatókkal szembeni követelményről.",
+          "hu": "A műveket tökéletesen ismeri, a helyi orgonát viszont minden hangversenyre újra meg kell tanulnia, mint egy kamarapartnert; ezért minden előadás új kaland.",
+          "dims": {
+            "interp": 1
+          }
+        },
+        {
+          "id": "m3",
+          "type": "saját írás",
+          "date": "2023-06",
+          "src": [
+            "orgues"
+          ],
+          "lang": "fr",
+          "quote": "la relation qui unit l’interprète à l’orgue au public est un triangle qui doit rester absolument équilatéral.",
+          "context": "Ugyanabban az írásban, a hangszerrel töltött hosszú felkészülési idő magyarázataként: ez kell ahhoz a kapcsolathoz, amelyet a közönség is megérez. Nem műsorpolitikáról vagy a közönség ízléséhez való igazodásról szól, és kifejezetten egyensúlyt ír le, ezért a művészi autonómia és a közönségközpontúság között egyik irányhoz sem rendeltük.",
+          "hu": "Az előadó, az orgona és a közönség viszonya háromszög, amelynek mindig egyenlő oldalúnak kell maradnia.",
+          "dims": {}
+        },
+        {
+          "id": "m4",
+          "type": "saját írás",
+          "date": "2021-11",
+          "src": [
+            "raynaud"
+          ],
+          "lang": "fr",
+          "quote": "Jean-Claude savait malgré tout déceler chez chacun d’entre nous le bourgeon qui ne demandait qu’à éclore, et ses conseils avisés, toujours personnalisés, nous traçaient la voie pour y parvenir.",
+          "context": "Latry búcsúztatója egykori összhangzattan-tanáráról, Jean-Claude Raynaud-ról a Conservatoire honlapján. Mestere tanítását méltatja, nem a saját módszerét írja le: azt mutatja, mit tart értéknek a tanításban.",
+          "hu": "Tanárában azt becsülte, hogy mindenkiben észrevette a kibontakozásra váró tehetséget, és mindig személyre szabott tanáccsal mutatta az utat.",
+          "dims": {
+            "flex": 1
+          }
+        },
+        {
+          "id": "m5",
+          "type": "saját írás",
+          "date": "2021-11",
+          "src": [
+            "raynaud"
+          ],
+          "lang": "fr",
+          "quote": "Pour la plupart d’entre nous, un passage dans sa classe était synonyme de découverte d’un monde que nous ignorions, l’ouverture sur le parangon musical. Que de musiques nous avons entendues pour la première fois grâce à lui !",
+          "context": "Ugyanabban a megemlékezésben, Raynaud osztályának hatásáról. A mondat a tanórán megismert zenék gazdagságát dicséri; nem mond semmit arról, milyen műfajokra gondol.",
+          "hu": "Raynaud osztálya ismeretlen zenei világot nyitott meg a növendékek előtt: rengeteg zenét ott hallottak először.",
+          "dims": {}
+        },
+        {
+          "id": "m6",
+          "type": "saját írás",
+          "date": "2026",
+          "src": [
+            "br2627"
+          ],
+          "lang": "fr",
+          "quote": "également l’occasion d’enrichir le répertoire.",
+          "context": "Latry egyes szám első személyű bemutató szövege a Conservatoire 2026–27-es évadfüzetében a Kaija Saariaho emlékére rendelt, csellóra és orgonára írt tizennyolc darabról, amelyeknek egyik megrendelője és előadója. A teljes mondat arról szól, hogy Anssi Karttunen gordonkaművész tisztelgésül rendelt műveket, és mivel ez az összeállítás ritka, a megrendelések a repertoár gazdagítására is alkalmat adtak. A füzet hasábos tördelése miatt csak a mondat vége idézhető egybefüggően. A darabok első felét a Conservatoire hallgatói adják elő.",
+          "hu": "A ritka gordonka–orgona összeállításra szóló új megrendeléseket a repertoár gazdagításának tekinti.",
+          "dims": {
+            "rep": 2,
+            "trad": 1
+          }
+        },
+        {
+          "id": "m7",
+          "type": "interjú",
+          "date": "1996-08",
+          "src": [
+            "enlit"
+          ],
+          "lang": "en",
+          "quote": "However, I decided to play the organ, choosing Gaston Litaize at the CNR de St-Maur-des-Fossés as my teacher as I had heard him give a very exciting recital at the Cathedral of Boulogne-sur-Mer. It was this that confirmed my desire to play the organ.",
+          "context": "Pályaválasztásáról. Az idézetet az angol Wikipédia Gaston Litaize-ról szóló szócikke közvetíti; a megjelölt eredeti forrás Robert Sholl és Olivier Latry közös írása (Á l’ombre de Notre-Dame, The Musical Times 137, 1996. augusztus, 36. oldal), amelyet közvetlenül nem olvastunk. Életrajzi háttér, művészeti állásfoglalás nem következik belőle.",
+          "hu": "Zongorista pálya helyett azért választotta az orgonát és Litaize osztályát, mert egy nagyon izgalmas hangversenyét hallotta.",
+          "dims": {}
+        },
+        {
+          "id": "m8",
+          "type": "hivatalos életrajz",
+          "date": "2015",
+          "src": [
+            "cours"
+          ],
+          "lang": "fr",
+          "quote": "Olivier Latry, titulaire de l’orgue de Notre-Dame de Paris, et Michel Bouvard, titulaire de l’orgue de la Chapelle Royale de Versailles, représentent l’excellence de la tradition française d’orgue.",
+          "context": "A Conservatoire ismertetője a két orgonatanár közös, filmre vett esti kurzusához (Franck és Alain műveivel). Az intézmény mutatja be így tanárait, nem Latry saját szava. Az évszám a francia Wikipédia tanárlistájából való, a lapon nincs dátum.",
+          "hu": "Az intézmény a francia orgonahagyomány kiválóságának képviselőjeként mutatja be.",
+          "dims": {
+            "trad": -1
+          }
+        },
+        {
+          "id": "m9",
+          "type": "dokumentált gyakorlat",
+          "date": null,
+          "src": [
+            "frw"
+          ],
+          "lang": "fr",
+          "quote": "Il a cependant une prédilection pour la musique de notre temps et a créé des œuvres de Xavier Darasse , Claude Ballif , Thierry Pécou , Vincent Paulet , Thierry Escaich et Jean-Louis Florentz .",
+          "context": "A francia Wikipédia életrajzi szócikke. Csak a felsorolt ősbemutatók tényét vesszük figyelembe; a kortárs zene iránti vonzalom a szócikk megfogalmazása.",
+          "hu": "Több kortárs francia szerző orgonaművét mutatta be.",
+          "dims": {
+            "rep": 1,
+            "trad": 1
+          }
+        },
+        {
+          "id": "m10",
+          "type": "dokumentált gyakorlat",
+          "date": "2014-05-29",
+          "src": [
+            "enmaan"
+          ],
+          "lang": "en",
+          "quote": "It was first performed in Montreal on May 29, 2014, by the organist Olivier Latry and the Montreal Symphony Orchestra under the conductor Kent Nagano .",
+          "context": "Kaija Saariaho Maan varjot című, orgonára és zenekarra írt művének ősbemutatója, az angol Wikipédia szócikke szerint. Latry a 2026–27-es évadfüzetben maga is felidézi, hogy a művet többször játszotta, és a szerzővel kapcsolatban állt.",
+          "hu": "Ő játszotta Saariaho orgonára és zenekarra írt művének ősbemutatóját.",
+          "dims": {
+            "rep": 1
+          }
+        },
+        {
+          "id": "m11",
+          "type": "dokumentált gyakorlat",
+          "date": "2017",
+          "src": [
+            "dew"
+          ],
+          "lang": "de",
+          "quote": "Transkriptionen von Kalevi Kiviniemi , Olivier Latry, Reitze Smits, Marcel Dupré, Max Reger , Edwin Lemare , Franz Liszt, Léonce de Saint-Martin , Léon Roques und Louis Robilliard .",
+          "context": "A Voyages című lemez (Philharmonie de Paris, 2017) adatai a német Wikipédia diszkográfiájában: Hacsaturján, de Falla, Mendelssohn, Bach, Liszt, Wagner, Chopin, Rimszkij-Korszakov, Debussy, Fauré és Saint-Saëns művei orgonaátiratban. A diszkográfia más átiratlemezt is felsorol (Midnight at Notre-Dame, 2004).",
+          "hu": "Teljes lemezt szentelt orgonaátiratoknak, köztük saját átiratának.",
+          "dims": {
+            "rep": 1
+          }
+        },
+        {
+          "id": "m12",
+          "type": "dokumentált gyakorlat",
+          "date": "1996",
+          "src": [
+            "dew"
+          ],
+          "lang": "de",
+          "quote": "Olivier Latry: Choral und Variationen über „Wer nur den lieben Gott lässt walten“, Improvisation „Pink Panther“.",
+          "context": "A Die Kunst der Orgelimprovisation című lemez (Unda Maris, 1996) műsora a német Wikipédia diszkográfiájában: egy korálra épülő és egy „Pink Panther” című rögtönzés áll egymás mellett. A lemezt nem hallottuk; a cím a Rózsaszín párduc ismert filmzenei témájára utal. Egyetlen felvétel, amelyből nem tudható, mit gondol a filmzenéről vagy a jazzről.",
+          "hu": "Lemezen adott közre rögtönzést a Rózsaszín párduc címmel, egy korálfeldolgozás mellett.",
+          "dims": {
+            "improv": 1,
+            "genres": 1,
+            "popint": 1
+          }
+        },
+        {
+          "id": "m13",
+          "type": "dokumentált gyakorlat",
+          "date": "2005",
+          "src": [
+            "frw"
+          ],
+          "lang": "fr",
+          "quote": "Il compose aussi ponctuellement des airs pour le bagad Keriz , dans lequel jouent deux de ses frères",
+          "context": "A francia Wikipédia szócikke egy bretonzenei könyvre hivatkozva (Bagad: vers une nouvelle tradition, 2005). A bagad breton népi fúvós- és ütőegyüttes. Alkalmi, részben családi kötődésű munka.",
+          "hu": "Alkalmanként dallamokat ír egy breton népzenei együttesnek.",
+          "dims": {
+            "cross": 1,
+            "vers": 1
+          }
+        },
+        {
+          "id": "m14",
+          "type": "dokumentált gyakorlat",
+          "date": "2015-11-15",
+          "src": [
+            "frw"
+          ],
+          "lang": "fr",
+          "quote": "il improvise pendant l' offertoire une Marseillaise particulièrement remarquée",
+          "context": "A 2015. november 13-i merényletek áldozataiért a Notre-Dame-ban tartott misén, a francia Wikipédia szerint (a La Croix 2015. november 16-i cikkére hivatkozva). Egyedi, gyászszertartáshoz kötött alkalom.",
+          "hu": "A merényletek áldozataiért mondott misén a felajánlás alatt a Marseillaise-re rögtönzött.",
+          "dims": {
+            "improv": 1
+          }
+        },
+        {
+          "id": "m15",
+          "type": "dokumentált gyakorlat",
+          "date": "2007-10-09",
+          "src": [
+            "ensalve"
+          ],
+          "lang": "en",
+          "quote": "He realised the idea of commenting the Gregorian chant of the Marian hymn by organ music first in improvisation in Lawrence at the University of Kansas in 1999",
+          "context": "A Salve Regina című orgonamű keletkezéséről az angol Wikipédia. Az 1999-es rögtönzésből később lejegyzett, kiadott kompozíció lett, amelyet 2007. október 9-én maga mutatott be a Notre-Dame-ban.",
+          "hu": "Kiadott orgonaműve egy hangversenyen elhangzott rögtönzésből született.",
+          "dims": {
+            "improv": 1,
+            "vers": 1
+          }
+        },
+        {
+          "id": "m16",
+          "type": "dokumentált gyakorlat",
+          "date": "2019",
+          "src": [
+            "frw"
+          ],
+          "lang": "fr",
+          "quote": "Olivier Latry enregistre l'album Bach to the future au grand orgue Cavaillé-Coll de la Cathédrale.",
+          "context": "A francia Wikipédia a 2019-es Bach-lemezről. A szócikk szerint számára dilemma volt a barokk zenét a romantikus hangszeren megszólaltatni; ezt a szócikk foglalja össze, nem idézi. Saját indoklása a még el nem érhető interjúkban olvasható.",
+          "hu": "Bach műveit a Notre-Dame romantikus Cavaillé-Coll-orgonáján vette lemezre.",
+          "dims": {
+            "hip": -1
+          }
+        },
+        {
+          "id": "m17",
+          "type": "dokumentált gyakorlat",
+          "date": "2011",
+          "src": [
+            "frped"
+          ],
+          "lang": "fr",
+          "quote": "enregistre un disque sur le piano-pédalier Érard de 1853 du musée de la musique.",
+          "context": "A francia Wikipédia pedálzongoráról szóló szócikke. A lemezen Boëly, Liszt, Schumann, Brahms és Alkan művei szólalnak meg (a német szócikk diszkográfiája szerint).",
+          "hu": "19. századi zenét vett lemezre egy eredeti, 1853-as Érard pedálzongorán.",
+          "dims": {
+            "hip": 1,
+            "vers": 1
+          }
+        },
+        {
+          "id": "m18",
+          "type": "dokumentált gyakorlat",
+          "date": "2022",
+          "src": [
+            "dew"
+          ],
+          "lang": "de",
+          "quote": "François Couperin : Messe propre pour les Couvents. Orgel der Chapelle Royale de Versailles.",
+          "context": "A német Wikipédia diszkográfiája. A két Couperin-orgonamise másik darabja 2023-ban ugyanezen a hangszeren jelent meg.",
+          "hu": "Couperin orgonamiséit a versailles-i királyi kápolna orgonáján vette fel.",
+          "dims": {
+            "hip": 1
+          }
+        },
+        {
+          "id": "m19",
+          "type": "harmadik fél",
+          "date": null,
+          "src": [
+            "frw"
+          ],
+          "lang": "fr",
+          "quote": "Ne souhaitant pas se spécialiser dans un répertoire précis, il se veut en premier lieu l'ambassadeur de la musique française du XVII e au XX e siècle .",
+          "context": "A francia Wikipédia megfogalmazása, forrásmegjelölés nélkül. Saját szavú megfelelőjét az elérhető lapokon nem találtuk, ezért csak háttér.",
+          "hu": "A szócikk szerint nem akar egyetlen repertoárra szakosodni, és elsősorban a francia zene nagykövetének tekinti magát.",
+          "dims": {}
+        },
+        {
+          "id": "m20",
+          "type": "harmadik fél",
+          "date": "2002",
+          "src": [
+            "enprel"
+          ],
+          "lang": "en",
+          "quote": "Latry says that although tempi were indicated by the composer himself, performers should feel free to adapt their tempi preferences according to the venue as they can be regarded as too fast in some cases.",
+          "context": "Az angol Wikipédia összefoglalója Latry előszaváról, amelyet Messiaen posztumusz kiadott orgonaprelűdjéhez írt (Leduc, 2002). Nem szó szerinti idézet, és egyetlen műre vonatkozik, ezért csak háttér.",
+          "hu": "A szócikk szerint a zeneszerző tempójelzéseit az előadó a hely akusztikájához igazíthatja.",
+          "dims": {}
+        },
+        {
+          "id": "m21",
+          "type": "dokumentált gyakorlat",
+          "date": "2024-12-07",
+          "src": [
+            "denotre"
+          ],
+          "lang": "de",
+          "quote": "Für den musikalischen Rahmen sorgten die Organisten Olivier Latry und Thierry Escaich , der Pianist Lang Lang , die Sängerin Angélique Kidjo , der Popsänger Pharrell Williams",
+          "context": "A Notre-Dame újranyitásának ünnepi zenei műsora a német Wikipédia szerint. A műsort nem ő állította össze, és a forrás nem említ közös produkciót a popelőadókkal, ezért műfajközi álláspontot nem rendeltünk hozzá.",
+          "hu": "A Notre-Dame újranyitásán olyan műsorban lépett fel, amelyben klasszikus és popelőadók is szerepeltek.",
+          "dims": {}
+        },
+        {
+          "id": "m22",
+          "type": "interjú",
+          "date": "2018-07",
+          "src": [
+            "dia"
+          ],
+          "lang": "en",
+          "quote": "I said I wasn’t sure I wanted something like this because I like to teach every style of music. I don’t think it’s good to have some sort of specialization like that. One really needs to have a general approach to literature.",
+          "context": "The Diapason interjúja (Lorraine Brugh kérdéseire, a Three Choirs Festival idején, Hereford, 2018. július vége; megjelent 2019 júniusában). 1995-ös felkéréséről: a Conservatoire igazgatója három részre osztotta volna az orgonaosztályt, és neki Bachot és a kortárs zenét szánta. Michel Bouvard hasonlóan vélekedett, ezért végül két tanár tanította az egész irodalmat.",
+          "hu": "A stíluskorszakok szerint felosztott orgonatanítást elutasította: minden stílust tanítani akart, és átfogó repertoárismeretet tart szükségesnek.",
+          "dims": {
+            "vers": 2,
+            "rep": 1
+          }
+        },
+        {
+          "id": "m23",
+          "type": "interjú",
+          "date": "2018-07",
+          "src": [
+            "dia"
+          ],
+          "lang": "en",
+          "quote": "The student wonders what they should do. It can be disturbing for the student in the beginning because they have to find their way, their own way. The only time we ask them to do something really as we want is when we both agree. Then they better do that.",
+          "context": "The Diapason interjúja (Lorraine Brugh kérdéseire, a Three Choirs Festival idején, Hereford, 2018. július vége; megjelent 2019 júniusában). A Bouvard-ral közösen vitt osztályról: a hallgatók váltogathatták a két tanárt, akik az előadásmódban gyakran nem értettek egyet. Az utolsó mondat a szabadság határát is kijelöli.",
+          "hu": "Két tanár eltérő véleménye között a hallgatónak a saját útját kell megtalálnia; csak abban kötött a kérés, amiben mindketten egyetértenek.",
+          "dims": {
+            "flex": 1
+          }
+        },
+        {
+          "id": "m24",
+          "type": "interjú",
+          "date": "2018-07",
+          "src": [
+            "dia"
+          ],
+          "lang": "en",
+          "quote": "For those who didn’t know anything or have their own musical personality, he would say, “No, do it like this . . . that,” making everything very precise. When someone had enough of their own ideas, then he said they could do it on their own, which was very good.",
+          "context": "The Diapason interjúja (Lorraine Brugh kérdéseire, a Three Choirs Festival idején, Hereford, 2018. július vége; megjelent 2019 júniusában). Tanáráról, Gaston Litaize-ról. Előtte elmeséli, hogy első óráján nem fogadott el egy artikulációt, és Litaize örült annak, hogy saját elképzelése van. Más tanár módszerét helyesli, nem a sajátját írja le.",
+          "hu": "Helyesli, hogy tanára a kezdőknek pontos utasítást adott, az érett elképzelésű növendéket viszont a saját útjára engedte.",
+          "dims": {
+            "flex": 1,
+            "interp": 1
+          }
+        },
+        {
+          "id": "m25",
+          "type": "interjú",
+          "date": "2018-07",
+          "src": [
+            "dia"
+          ],
+          "lang": "en",
+          "quote": "They have to play fifty minutes of ‘virtuoso’ music the first year. This is music of their choice and proof that they can handle that. Then they play twenty minutes of music on the German Baroque organ, twenty minutes on the historical Italian organ from 1702 at the Conservatoire, then twenty minutes of French Classic music on the Versailles organ, to see how they react to different repertoire.",
+          "context": "The Diapason interjúja (Lorraine Brugh kérdéseire, a Three Choirs Festival idején, Hereford, 2018. július vége; megjelent 2019 júniusában). A Conservatoire mesterszakos orgonahallgatóinak akkori követelményeiről, amelyeket a repertoár bővítéseként mutat be.",
+          "hu": "A mesterszakon ötven perc szabadon választott virtuóz zene és három, stílushű hangszeren játszott műsorrész volt a követelmény.",
+          "dims": {
+            "techd": 1,
+            "hip": 1
+          }
+        },
+        {
+          "id": "m26",
+          "type": "interjú",
+          "date": "2018-07",
+          "src": [
+            "dia"
+          ],
+          "lang": "en",
+          "quote": "We try to do this with memorization, especially at the Conservatoire, because people are scared. We say that a memory slip is like playing a wrong note. Don’t be scared if you get lost. If you know how to come back to the music and learn the technique to do so, you won’t have a problem.",
+          "context": "The Diapason interjúja (Lorraine Brugh kérdéseire, a Three Choirs Festival idején, Hereford, 2018. július vége; megjelent 2019 júniusában). A kívülről játszás tanításáról. A követelményt a félelem oldásával köti össze, ezért önmagában nem rendeltük a technikai szigorhoz.",
+          "hu": "A memóriahiba nem nagyobb baj egy melléütésnél: a visszatalálás megtanulható, és ez csökkenti a hallgatók félelmét.",
+          "dims": {}
+        },
+        {
+          "id": "m27",
+          "type": "interjú",
+          "date": "2018-07",
+          "src": [
+            "dia"
+          ],
+          "lang": "en",
+          "quote": "One must know what is the fingering there, without moving the fingers. Be able to copy the music down like it is in the score, to make sure it is the same as the score. What I do for the students, because they are so scared, is I say “stop” while they are playing. I ask if they know where they are, and ask them to pick up the music two bars later.",
+          "context": "The Diapason interjúja (Lorraine Brugh kérdéseire, a Three Choirs Festival idején, Hereford, 2018. július vége; megjelent 2019 júniusában). A biztos emlékezet feltételeiről és saját tanítási gyakorlatáról. A kotta pontos felidézése itt a memória ellenőrzése, nem általános tétel az előadói szabadságról.",
+          "hu": "A művet ujjrenddel együtt fejben és leírva is pontosan tudni kell; óráin megállítja a játékost, aki két ütemmel később folytatja.",
+          "dims": {
+            "techd": 1,
+            "interp": -1
+          }
+        },
+        {
+          "id": "m28",
+          "type": "interjú",
+          "date": "2018-07",
+          "src": [
+            "dia"
+          ],
+          "lang": "en",
+          "quote": "We will have a great project on the music by Raison next term at the Conservatoire, with all the approaches (old fingerings, story, religious and political context, figured bass, etc.) ending with two concerts.",
+          "context": "The Diapason interjúja (Lorraine Brugh kérdéseire, a Three Choirs Festival idején, Hereford, 2018. július vége; megjelent 2019 júniusában). A 17–18. századi francia zene szakértőjével, Jean Saint-Arromannal való együttműködés kapcsán, a következő félév tervéről.",
+          "hu": "Régi ujjrenddel, számozott basszussal és a kor hátterével feldolgozott Raison-programot tervezett a Conservatoire-ban.",
+          "dims": {
+            "hip": 1
+          }
+        },
+        {
+          "id": "m29",
+          "type": "interjú",
+          "date": "2018-07",
+          "src": [
+            "dia"
+          ],
+          "lang": "en",
+          "quote": "Well, yes and no. What I love is music that is expressive, that brings something in an emotional way.",
+          "context": "The Diapason interjúja (Lorraine Brugh kérdéseire, a Three Choirs Festival idején, Hereford, 2018. július vége; megjelent 2019 júniusában). Arra a megjegyzésre, hogy érdekli az új zene. Később hozzáteszi, hogy az őt megérintő kortárs zenét szereti és sokat játssza, van, amit csak egyszer; Escaichot és Florentzet emeli ki.",
+          "hu": "Az új zene nem önmagában vonzza: a kifejező, érzelmileg ható zenét keresi, de kortárs művet is sokat játszik.",
+          "dims": {
+            "rep": 1
+          }
+        },
+        {
+          "id": "m30",
+          "type": "interjú",
+          "date": "2018-07",
+          "src": [
+            "dia"
+          ],
+          "lang": "en",
+          "quote": "I also play a lot of music for organ and orchestra. It is a way to connect the organ to the real world of music. Otherwise the organ is always a satellite, only found in a church.",
+          "context": "The Diapason interjúja (Lorraine Brugh kérdéseire, a Three Choirs Festival idején, Hereford, 2018. július vége; megjelent 2019 júniusában). A kortárs zenéről szólva. Folytatása szerint a versenyművek több embert kapcsolnak az orgonához, és azért is fontos a hangversenyterem, mert van, aki templomba nem akar menni. A közönség elérése a szempont, nem az ízléséhez való igazodás.",
+          "hu": "Az orgona zenekari művekkel és hangversenytermekben kerülhet ki elszigeteltségéből, és érhet el több hallgatót.",
+          "dims": {
+            "aud": 1
+          }
+        },
+        {
+          "id": "m31",
+          "type": "interjú",
+          "date": "2018-07",
+          "src": [
+            "dia"
+          ],
+          "lang": "en",
+          "quote": "Yes, so, for that, we usually improvise, and it is much better. We can improvise in the style of what we heard, in imitation of a motet by the choir, or the sermon.",
+          "context": "The Diapason interjúja (Lorraine Brugh kérdéseire, a Three Choirs Festival idején, Hereford, 2018. július vége; megjelent 2019 júniusában). Arra a kérdésre, hogy az orgonaszót a szertartás menetéhez igazítják-e. A Notre-Dame orgonistáinak szakmai gyakorlatáról beszél.",
+          "hu": "A Notre-Dame-ban a szertartás közben többnyire rögtönöznek, mert az jobban illeszkedik, mint az írott mű.",
+          "dims": {
+            "improv": 1
+          }
+        },
+        {
+          "id": "m32",
+          "type": "interjú",
+          "date": "2018-07",
+          "src": [
+            "dia"
+          ],
+          "lang": "en",
+          "quote": "I almost never improvised at that time. The first time I improvised three hours in a row in my life was at Notre-Dame for the rehearsal for the competition.",
+          "context": "The Diapason interjúja (Lorraine Brugh kérdéseire, a Three Choirs Festival idején, Hereford, 2018. július vége; megjelent 2019 júniusában). Az 1985 körüli időszakról, a Notre-Dame-ba való kiválasztása előtt. A mai gyakorlatától eltérő kezdőpontot mutat; múltbeli helyzet, nem értékítélet.",
+          "hu": "Fiatalon szinte sosem rögtönzött; a Notre-Dame-i válogatásra készülve tette először órákon át.",
+          "dims": {}
+        },
+        {
+          "id": "m33",
+          "type": "interjú",
+          "date": "2025-05",
+          "src": [
+            "ton"
+          ],
+          "lang": "en",
+          "quote": "It's also interesting for me not only to rehearse the typical organ repertoire, but also something like the transcriptions by Manuel de Falla and Béla Bartók, so that I can go in a slightly different direction. That way you can hear the organ in a new way.",
+          "context": "A zürichi Tonhalle interjúja Franziska Gallusser kérdéseire, a 2025. júniusi bemutatkozása előtt. Az angol szöveg a ház közlése szerint gépi fordítással készült, ezért a szóhasználata nem feltétlenül a sajátja. A műsor összeállításáról kérdezték; előtte azt mondja, hogy mindig a hangszerhez illő műveket keres.",
+          "hu": "A megszokott orgonairodalom mellett de Falla- és Bartók-átiratot is játszik, hogy az orgona új módon szólaljon meg.",
+          "dims": {
+            "rep": 1
+          }
+        },
+        {
+          "id": "m34",
+          "type": "interjú",
+          "date": "2025-05",
+          "src": [
+            "ton"
+          ],
+          "lang": "en",
+          "quote": "I wouldn't play de Falla in a church. You have to be careful as an organist. But works by Louis Vierne and Maurice Duruflé would be possible. I once played Wagner's \"Tristan und Isolde\" in a church. That felt strange.",
+          "context": "A zürichi Tonhalle interjúja Franziska Gallusser kérdéseire, a 2025. júniusi bemutatkozása előtt. Az angol szöveg a ház közlése szerint gépi fordítással készült, ezért a szóhasználata nem feltétlenül a sajátja. A templom és a hangversenyterem különbségéről. Fordított példát is hoz: Messiaen L’Ascension című művét egy Los Angeles-i hangversenyteremben érezte oda nem illőnek. A helyhez illő műsorról van szó, nem a művek rangjáról.",
+          "hu": "A repertoárt a helyszínhez igazítja: de Fallát nem játszana templomban, és Wagnert ott furcsának érezte.",
+          "dims": {}
+        },
+        {
+          "id": "m35",
+          "type": "interjú",
+          "date": "2025-05",
+          "src": [
+            "ton"
+          ],
+          "lang": "en",
+          "quote": "Of course it is! It's a wonderful experience every time. That's what I love about my work. Getting to know a new organ is really like meeting a new person. You have to listen to their character and enter into a collaboration - like a chamber musician.",
+          "context": "A zürichi Tonhalle interjúja Franziska Gallusser kérdéseire, a 2025. júniusi bemutatkozása előtt. Az angol szöveg a ház közlése szerint gépi fordítással készült, ezért a szóhasználata nem feltétlenül a sajátja. Arra a kérdésre, hogy öröm-e ismeretlen orgonán rögtönözni. A kamarazenei hasonlat 2023-as írásában is szerepel.",
+          "hu": "Ismeretlen orgonán rögtönözni minden alkalommal csodálatos élmény; ezt szereti a munkájában.",
+          "dims": {
+            "improv": 1
+          }
+        },
+        {
+          "id": "m36",
+          "type": "interjú",
+          "date": "2021-05-03",
+          "src": [
+            "cc"
+          ],
+          "lang": "fr",
+          "quote": "je pense que l’orgue n’est pas destiné uniquement aux églises, à preuve les deux magnifiques instruments qui sont à ce jour en usage à Paris, à la Philharmonie et à Radio France. Le répertoire autre que sacré est énorme.",
+          "context": "A Concertclassic interjúja (Jacqueline Thuilleux, 2021. május 3.), arra a felvetésre, hogy nem egyházi repertoárt is szívesen játszik. Világi orgonazenéről beszél, könnyűzenét nem említ.",
+          "hu": "Az orgona nem csak a templomoké: hatalmas nem egyházi repertoárja van, és hangversenytermekben is helye van.",
+          "dims": {
+            "rep": 1
+          }
+        },
+        {
+          "id": "m37",
+          "type": "interjú",
+          "date": "2021-05-03",
+          "src": [
+            "cc"
+          ],
+          "lang": "fr",
+          "quote": "me plonger dans son univers me donne beaucoup de liberté, notamment avec le Liebestraum n°3, que j’ai transcrit moi-même, et que je ne jouerais évidemment pas dans une église !",
+          "context": "Ugyanabban az interjúban, Liszt-lemezéről. Utána azt mondja, hogy Lisztnél a zene fontosabb a hangszernél, ezért a darabokat a hangszerhez kell alkalmazni. A helyszínre vonatkozó megszorítás egybecseng 2025-ös szavaival.",
+          "hu": "Liszt világa szabadságot ad neki; a Szerelmi álmokat maga írta át orgonára, de templomban nem játszaná.",
+          "dims": {}
+        },
+        {
+          "id": "m38",
+          "type": "interjú",
+          "date": "2026-04-20",
+          "src": [
+            "actu1"
+          ],
+          "lang": "fr",
+          "quote": "Il a notamment conçu un système d’orgue augmenté : le son est transformé en temps réel par haut-parleurs, grâce à de nombreux paramètres électroniques, ce qui donne des résultats étonnants et inouïs. C’est passionnant pour l’improvisation, on peut faire des choses extraordinaires !",
+          "context": "Beszélgetés Jean-Baptiste Fournier filozófussal az Actu Philosophia folyóiratban, 2026. április (első rész). Christophe d’Alessandro kutató „kiterjesztett orgonájáról”. A következő kérdésre azt feleli, hogy ilyen hangszeren végül nem sokat játszott. Élő elektronikus hangátalakításról van szó, nem elektronikus könnyűzenéről. Ezért a jazz, a rock, az elektronikus és a könnyűzene iránti nyitottság dimenziójához nem rendeltük; az újítás iránti nyitottságot jelzi.",
+          "hu": "Izgalmasnak tartja az élő elektronikával átalakított orgonahangot, különösen rögtönzéshez, bár ilyen hangszeren keveset játszott.",
+          "dims": {
+            "trad": 1
+          }
+        },
+        {
+          "id": "m39",
+          "type": "interjú",
+          "date": "2026-04-20",
+          "src": [
+            "actu1"
+          ],
+          "lang": "fr",
+          "quote": "C’est ce que je fais de plus en plus à l’orgue, de ne pas jouer les notes ensemble. Il y a des gens que ça dérange, et évidemment ça dépend de ce qu’on joue. On ne peut pas faire ça dans n’importe quel répertoire. Mais ça peut aider beaucoup à créer cette souplesse qui manque cruellement à l’orgue.",
+          "context": "Beszélgetés Jean-Baptiste Fournier filozófussal az Actu Philosophia folyóiratban, 2026. április (első rész). A hangok késleltetésének és a rubatónak a szerepéről. A szabadságot maga is a repertoárhoz köti.",
+          "hu": "Egyre gyakrabban nem egyszerre szólaltatja meg a hangokat, hogy hajlékonyabb legyen a játék; ez nem minden repertoárban lehetséges.",
+          "dims": {
+            "interp": 1
+          }
+        },
+        {
+          "id": "m40",
+          "type": "interjú",
+          "date": "2026-04-20",
+          "src": [
+            "actu1"
+          ],
+          "lang": "fr",
+          "quote": "Oui, effectivement, c’est une dimension importante de l’orgue. On est tout le temps en rapport avec le lieu, avec le son qu’on imagine, et le son qu’on veut reproduire en fonction de ce que l’orgue nous permet de faire.",
+          "context": "Beszélgetés Jean-Baptiste Fournier filozófussal az Actu Philosophia folyóiratban, 2026. április (első rész). Arra a kérdésre, hogy tanítja-e hallgatóinak a hely sajátos hangzására való érzékenységet. A regisztrálást a hangszerrel kötött kompromisszumnak nevezi.",
+          "hu": "Tanította a hely hangzására való figyelmet: az elképzelt hangzást a hangszerhez és a térhez kell igazítani.",
+          "dims": {}
+        },
+        {
+          "id": "m41",
+          "type": "interjú",
+          "date": "2026-04-24",
+          "src": [
+            "actu2"
+          ],
+          "lang": "fr",
+          "quote": "Je pense qu’il faut surtout ne pas se donner de limite, ne pas se dire que Bach n’aurait jamais fait ça. Mais si ça fonctionne, c’est que ce n’est pas de la polyphonie, mais du dialogue. Au contraire la polyphonie ne permettrait pas ça, on perdrait la cohérence.",
+          "context": "Beszélgetés Jean-Baptiste Fournier filozófussal az Actu Philosophia folyóiratban, 2026. április (második rész). Arról, hogy a berlini Philharmonie-ban Bach g-moll fantáziáját és fúgáját két, térben elválasztott orgona párbeszédeként játszotta. A Bach to the Future kísérőfüzetére utaló kérdésre felel; a szabadságnak a zenei szövet áttekinthetősége szab határt.",
+          "hu": "Bachnál sem szabad előre korlátot állítani azzal, hogy ő ezt sosem tette volna; az dönt, hogy a zenei összefüggés megmarad-e.",
+          "dims": {
+            "hip": -1,
+            "interp": 1
+          }
+        },
+        {
+          "id": "m42",
+          "type": "interjú",
+          "date": "2026-04-24",
+          "src": [
+            "actu2"
+          ],
+          "lang": "fr",
+          "quote": "En fait j’ai l’impression que quelque part, le fait de bouger énormément est un aveu d’impuissance, parce qu’on devrait au contraire essayer de concentrer toute l’énergie.",
+          "context": "Beszélgetés Jean-Baptiste Fournier filozófussal az Actu Philosophia folyóiratban, 2026. április (második rész). A testmozgásról az orgonajátékban; egyes orgonisták túlzott mozgását bírálja, név nélkül. Ugyanitt fontosnak mondja a dallamot kísérő mozdulatot is, és azt, hogy a mozdulatot hosszan kell gyakorolni, míg csak a zenéhez szükséges marad belőle.",
+          "hu": "A túlzott mozgást technikai hiányosság jelének látja: az energiát az ujjhegyekbe kell összpontosítani.",
+          "dims": {
+            "techd": 1
+          }
+        },
+        {
+          "id": "m43",
+          "type": "tanterv, kurzusleírás",
+          "date": "2020-01",
+          "src": [
+            "diamc"
+          ],
+          "lang": "en",
+          "quote": "Olivier Latry will teach a five-day masterclass, “Vierne and His Teachers, Franck and Widor,” January 8–12, 2020, in Hamburg, Germany",
+          "context": "A The Diapason előzetes híre egy hamburgi mesterkurzusról, francia romantikus stílusú orgonán. A kurzus tárgyát mutatja, Latry saját szavai nélkül; hogy megtartották-e, a hír nem bizonyítja.",
+          "hu": "Ötnapos mesterkurzust hirdettek vele Vierne, Franck és Widor műveiről.",
+          "dims": {}
+        }
+      ],
+      "dims": {
+        "trad": {
+          "why": "Új műveket mutat be és rendel, és 2026-ban lelkesen beszélt az elektronikával kiterjesztett orgonáról; intézménye viszont a francia orgonahagyomány képviselőjeként mutatja be. Az irány mérsékelten újító, de a hagyománnyal való szakítást egyetlen mondata sem hirdet."
+        },
+        "rep": {
+          "why": "Saját szavai több, egymástól független forrásban egy irányba mutatnak: minden stílust tanítani akart, átiratot és kortárs zenét is játszik, és új műveket rendel. Árnyalja, hogy az új zenére „igen is, meg nem is” választ adott, és a műsort a helyszínhez köti: de Fallát vagy a Szerelmi álmokat templomban nem játszaná."
+        },
+        "vers": {
+          "why": "2018-ban saját szavaival is elutasította a stíluskorszakok szerinti szakosodást, amit korábban csak a Wikipédia állított a nevében. Ezt erősíti, hogy zenét is ír, és pedálzongorán is készített lemezt. Az orgonán kívüli tevékenysége alkalmi."
+        },
+        "techd": {
+          "why": "A művek ujjrenddel és kottaképpel együtt való ismeretét kéri, a mesterszakon ötven perc virtuóz zenét említ követelményként, és bírálja a felesleges mozgást. Árnyalja, hogy a memóriahibát nem dramatizálja, és a félelem oldására törekszik."
+        },
+        "interp": {
+          "why": "2018 és 2026 között is a saját elképzelés és a hajlékony, a hangszerhez igazodó játék mellett szólt, Bachnál is. Ő maga szab határt: a szabadság a repertoártól és a zenei összefüggéstől függ, a kottát pedig pontosan kell ismerni."
+        },
+        "improv": {
+          "why": "Saját szavai szerint a szertartás alatt jobb rögtönözni, mint írott művet játszani, és ez munkájának egyik öröme; hangversenyen, lemezen és kiadott művében is jelen van. Időbeli változás is látszik: visszaemlékezése szerint 1985 körül még szinte sosem rögtönzött. A rögtönzés tanításáról nem nyilatkozott."
+        },
+        "hip": {
+          "why": "Kétirányú, és nem időbeli fordulat: a hallgatóktól stílushű hangszereken játszott műsort várt, régi ujjrendes programot tervezett (2018), Bachnál viszont elveti azt az érvet, hogy a szerző ezt sosem tette volna (2026). A korabeli ismeretet értékeli, de nem tekinti korlátnak."
+        },
+        "flex": {
+          "why": "Tanárainál a személyre szabott tanácsot és az önálló növendék szabadságát dicsérte, és saját osztályában is a hallgató saját útját emelte ki. Két forrásra épül; a közösen vallott kérdésekben a két tanár elvárása kötött volt."
+        },
+        "genres": {
+          "why": "Egyetlen adat: az 1996-os lemez Pink Panther című rögtönzése, amelyet nem hallottunk. Jazzről, rockról, elektronikus könnyűzenéről vagy könnyűzenéről saját kijelentést nem találtunk; az elektronikával kiterjesztett orgonáról 2026-ban mondott elismerő szavai hangátalakításról szólnak, nem műfajról. Az alap gyenge."
+        },
+        "cross": {
+          "why": "Alkalmanként breton népzenei együttesnek ír dallamokat. Ez alkalmi, részben családi kötődésű munka, a műfajközi együttműködésről általában nem nyilatkozott az elérhető forrásokban. A 2018 és 2026 közötti interjúk sem erősítették meg."
+        },
+        "popint": {
+          "why": "Egyetlen lemezadatról van szó: az 1996-os Pink Panther című rögtönzésről. A később átnézett interjúk egyike sem említi, és más adat sem erősítette meg; az átiratokról szóló szavai klasszikus művekre vonatkoznak. Az oktatásra nézve semmit sem bizonyít."
+        },
+        "aud": {
+          "why": "Az orgonát zenekari művekkel és hangversenytermekkel több emberhez akarja eljuttatni. Ez a közönség elérése, nem az ízléséhez való igazodás; 2023-as írásában pedig egyensúlyt kér előadó, hangszer és közönség között. Ezért csak enyhe elmozdulást jelez."
+        }
+      },
+      "values": [
+        {
+          "text": "A hangszer maga is tanít: a játékos dolga, hogy figyeljen rá, és tanuljon tőle.",
+          "st": [
+            "m1"
+          ]
+        },
+        {
+          "text": "A művek biztos ismerete mellett minden orgonát külön, időt rászánva kell megismerni.",
+          "st": [
+            "m2"
+          ]
+        },
+        {
+          "text": "Az előadó, a hangszer és a közönség viszonyának egyensúlyban kell maradnia.",
+          "st": [
+            "m3"
+          ]
+        },
+        {
+          "text": "A jó tanár felismeri a növendék egyéni tehetségét, és személyre szabott tanácsot ad.",
+          "st": [
+            "m4"
+          ]
+        },
+        {
+          "text": "Az oktatás nyisson új zenei világot a növendék előtt.",
+          "st": [
+            "m5"
+          ]
+        },
+        {
+          "text": "A növendéknek a saját útját kell megtalálnia, akkor is, ha tanárai nem értenek egyet.",
+          "st": [
+            "m23",
+            "m24"
+          ]
+        },
+        {
+          "text": "Az orgonista ne szakosodjon egyetlen korszakra: átfogó repertoárismeret kell.",
+          "st": [
+            "m22"
+          ]
+        },
+        {
+          "text": "A művet mélyen, a tudás több rétegére építve kell kívülről megtanulni, és a hibázástól nem kell félni.",
+          "st": [
+            "m26",
+            "m27"
+          ]
+        },
+        {
+          "text": "A zenei stílusokat a hozzájuk illő hangszereken is meg kell tapasztalni.",
+          "st": [
+            "m25",
+            "m28"
+          ]
+        }
+      ],
+      "gaps": [
+        "A klasszikus és a populáris zene viszonya: az átnézett interjúkban nem esett róla szó, ezért ismeretlen.",
+        "A filmzene művészeti értéke: nem találtunk saját kijelentést; a Pink Panther című rögtönzésből nem következtettünk rá.",
+        "A klasszikus zene kulturális elsőbbsége: az orgona elszigeteltségéről beszélt, a klasszikus zene elsőbbségéről nem, ezért ismeretlen.",
+        "Jazzről, rockról és könnyűzenéről, valamint populáris művek tanításáról nem találtunk saját kijelentést.",
+        "A rögtönzés tanításáról nem találtunk nyilatkozatot; interjúiban saját gyakorlatáról és a francia hagyomány történetéről beszél."
+      ]
+    }
+  ],
+  "gaps": [
+    "Nem volt olvasható: a Gramophone (Choir & Organ) portréja, mert a cím egy nem engedélyezett gazdagépre irányít át; a Montreali Szimfonikus Zenekar két interjúoldala és életrajza, mert robotellenőrzést ad; az Interlude interjúja, mert a letöltött lap nem tartalmazza a beszélgetés szövegét.",
+    "A 2021-es beszélgetőkönyvet (À l’orgue de Notre-Dame) és a francia rádiós interjúkat nem olvastuk.",
+    "Hivatalos forrásban nem találtuk Olivier Latry kinevezésének és távozásának pontos napját, és azt sem, hogy ki vette át a helyét. A Conservatoire adatlapja szerint Maude Gratton 2025-ben lett orgonatanár (történeti orgonák), de a lap nem nevezi Latry utódjának.",
+    "A Conservatoire 2023–24-es Bach-összkiadásról szóló műsorlapja és a Raynaud emlékére rendezett hangverseny lapja nem volt megnyitható."
+  ],
+  "conflicts": [
+    {
+      "what": "Olivier Latry tanári működésének vége a Conservatoire-ban",
+      "a": "A francia Wikipédia szócikkének táblázata: 1995–2024; a Conservatoire 2026–27-es évadfüzete egykori orgonatanárként említi (forrás: frw, br2627)",
+      "b": "Ugyanennek a szócikknek a bevezetője és az angol Wikipédia jelen időben, a Conservatoire tanáraként írja le (forrás: frw, enw)",
+      "resolution": "A 2024-es végpontot követtük, mert a hivatalos évadfüzet múlt időben ír a tanári munkájáról, és a jelenlegi oktatói névsorban sem szerepel; a jelen idejű mondatok elavultnak látszanak. Az Actu Philosophia 2026. áprilisi bemutatása (emeritus tanár) is ezt támasztja alá, bár a bevezető másik mondata még tanárnak nevezi."
+    }
+  ]
+}

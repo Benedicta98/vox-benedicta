@@ -31,8 +31,8 @@ zeneakademia-manager/
     ui/            a felület: tiszta függvények az állapotból a virtuális DOM-ba
     app/           belépési pontok: önálló (main.ts) és összekapcsolt (main-linked.ts)
   tools/           build, hosszú futás, adatépítés
-    research/      letöltő (fetch.mjs), idézetellenőrző (check.mjs), indexépítő (build.mjs), a fájlformátum leírása (UTMUTATO.md)
-  tests/           39 teszt
+    research/      letöltő (fetch.mjs), idézetellenőrző (check.mjs), indexépítő (build.mjs), a szakmai profilok számítási szabálya (profil.mjs), a fájlformátum leírása (UTMUTATO.md)
+  tests/           48 teszt
   docs/            dokumentáció és a hosszú futások jelentései
 ```
 
@@ -52,9 +52,11 @@ zeneakademia-manager/
 | `methods.ts` | tanítási módszerek: hely a pedagógiai térben, ebből számolt hatás; saját módszer |
 | `staff.ts` | az oktatói kar éves élete: nyugdíj, előléptetés, távozás, átigazolás, felvétel, módszerválasztás, pedagógiai iskolák |
 | `profile.ts` | az intézményi és tanszéki pedagógiai profil számítása; egy javaslat iránya |
-| `gov.ts` | szenátus, javaslatok és szavazás, rektorválasztás, dékánok, tanszékvezetők, tanszékek alapítása, összevonása, megszüntetése |
+| `adims.ts` | a szakmai profil tizenöt dimenziója; a profil vetítése a pedagógiai térbe; műfaji kérdések és a hozzájuk tartozó dimenziók; a korszak elfogadott műsorarányai; szakmai közelség; a generált szereplők profilja; a szimulált elmozdulás korlátai |
+| `prof.ts` | a kutatott (dokumentált) profil átvétele a világba, csak a megalapozott dimenziókkal; a szimulált állapot éves elmozdulása; a szereplők és az intézmény nézete egy műfaji kérdésben; a régi mentések kiegészítése |
+| `gov.ts` | szenátus, javaslatok és szavazás (műfaji kérdésben az ismeretlen álláspontú nem szavaz), műsorpolitika, műfaji javaslatok, rektorválasztás, dékánok, tanszékvezetők, tanszékek alapítása, összevonása, megszüntetése |
 | `finance.ts` | bevételek, kiadások, vagyon, beruházások, megszorítás, fizetésképtelenség |
-| `arts.ts` | hangversenyek, új művek, együttesek, versenyek, mesterkurzusok, repertoártrend |
+| `arts.ts` | hangversenyek, új művek, együttesek, versenyek, mesterkurzusok, repertoártrend, műsorszerkezet, műfajközi estek |
 | `intl.ts` | presztízs és rangsor, partnerségek, részképzés, mobilitás, országos visszahatás |
 | `career.ts` | a végzettek életpályái tizennégy pályán |
 | `events.ts` | eseményszálak: esély, indulás, döntés, következmény |
@@ -70,12 +72,12 @@ Egy `tick` egy nap. A legtöbb nap csendes (lejáró szavazások, esedékes vál
 | Nap | Mi történik |
 |---|---|
 | minden nap | lejáró javaslatok szavazása, esedékes választások |
-| a hónap 1. napja | környezet (önálló módban), a hallgatók havi fejlődése, pénzügyek, művészeti élet, vezetői javaslatok, partnerségek, eseményszálak, pályák |
+| a hónap 1. napja | környezet (önálló módban), a hallgatók havi fejlődése, pénzügyek, művészeti élet (műfajközi estek is), vezetői és műfaji javaslatok, partnerségek, eseményszálak, pályák |
 | január 20. | félévi vizsgák |
 | június 15. | év végi vizsgák |
 | június 30. | diplomakoncertek, pályakezdés |
 | július 10. | felvételi |
-| augusztus 20. | az oktatói kar éves mozgásai, szerkezeti javaslatok |
+| augusztus 20. | az oktatói kar éves mozgásai, a szakmai profilok éves elmozdulása, szerkezeti javaslatok |
 | augusztus 31. | költségvetési évzárás, idősorok |
 | szeptember 1. | tanévkezdés: tanárválasztás, részképzés, repertoártrend |
 | október 15. | nemzetközi versenyek |
@@ -93,6 +95,10 @@ Egy `tick` egy nap. A legtöbb nap csendes (lejáró szavazások, esedékes vál
 
 **Döntések.** Három szint: a rektor saját hatáskörben dönt a bérszintről, a tandíjról, az ösztöndíjról, a szabad keret elosztásáról, a beruházásokról és a mesterkurzusokról; a tanszék a saját tantervi súlyairól és módszeréről; minden más (tanterv, felvételi, vizsgarend, módszerek bevezetése, tanszékek alapítása és megszüntetése, partnerségek, a vezetői ciklus hossza) a szenátus elé kerül. A szavazó aszerint dönt, hogy a változás a saját álláspontja felé viszi-e az intézményt, mibe kerül, kit érint, és ki terjesztette elő. A szenátus tagjai hivatalból a vezetők (rektor, rektorhelyettesek, dékánok, tanszékvezetők), mellettük választott oktatók és hallgatói küldöttek; a testület háromévente újul meg, a végzett küldöttek helye évközben betöltődik. A rektort a szenátus választja, több fordulóban; alacsony autonómiájú környezetben a fenntartó felülbírálhatja a választást.
 
+**Szakmai profil.** A pedagógiai tér mellett minden oktatónak tizenöt dimenziós művészeti és pedagógiai profilja van (`p.ap`): nyolc dimenzió a tanításról és az előadói felfogásról, hét a műfajokról és a közönségről. A generált oktatóé a jelleméből, az álláspontjából és a születési évéből képzett érték. A valós oktatóé a kutatott, nyilvános megnyilvánulásokból rögzített szabállyal számolt becslés, és csak a megalapozott dimenziókat tartalmazza; a többi `null`, vagyis ismeretlen. A profil eltéríti a valós oktatót a tanszéke vonalától, alakítja a repertoárját, a szakmai viszonyait és az elégedettségét, és eldönti, hogyan szavaz a műfaji kérdésekben. A részletek: [SZAKMAI-PROFILOK.md](SZAKMAI-PROFILOK.md).
+
+**Műfaji kérdések.** A műsorpolitika (`pol.rep`: a filmzene és a populáris művek aránya, a műfajközi projektek támogatása) és a könnyűzenei, filmzenei tanszék alapítása a szenátus elé tartozik. A javaslatot olyan szenátor terjeszti elő, akinek a kérdésről ismert álláspontja van; akinek nincs, az nem szavaz, és a szükséges támogatás alapjába sem számít bele. A műsorarány növeli a közönséget; ha meghaladja a korszak szakmai közegében elfogadott arányt, a presztízs romlik.
+
 **Pénzügyek.** Minden összeg millió helyi pénznem, a kezdőév árszintjén. Bevétel: állami finanszírozás, tandíj, az alapítványi vagyon hozama, magántámogatók, koncertbevétel, pályázatok. Kiadás: bérek, üzemeltetés, ösztöndíjak, a szabad keret hat sora, beruházások, kamat. Tartós hiány megszorításhoz, három év fizetésképtelenség az intézmény megszűnéséhez vezet.
 
 **Pályák.** Tizennégy pálya, mindegyiknek saját sikermércéje: a szólistáé a technika, a zeneiség és az ismertség, a tanáré a pedagógiai készség, a kamarazenészé az együttjáték, a zeneszerzőé a kreativitás, a közösségi zenészé az együttműködés. A pálya menet közben váltható.
@@ -103,10 +109,12 @@ Egy `tick` egy nap. A legtöbb nap csendes (lejáró szavazások, esedékes vál
 
 A szabályok egy helyen, a `src/sim/people.ts` és a `src/data/db.ts` fájlban vannak, és a `tests/real.test.ts` ellenőrzi őket.
 
-- A jellemvonások semlegesek (0,5); saját pedagógiai álláspont nincs, a személy a tanszéke vonalán áll és aszerint szavaz.
+- A jellemvonások semlegesek (0,5). Akiről nem készült profilkutatás, annak nincs saját álláspontja: a tanszéke vonalán áll és aszerint szavaz, műfaji kérdésben pedig ismeretlen álláspontú, ezért nem szavaz.
+- Akiről profilkutatás készült, annak a szakmai profilja a dokumentált megnyilvánulásaiból számolt becslés (`src/sim/prof.ts`, `docAp`): csak a megalapozott dimenziók kerülnek a világba, a többi ismeretlen marad. A szimulált állapot évente legfeljebb kissé mozdul, a dokumentált becsléstől legfeljebb 20 ponttal térhet el, és a skála közepén nem léphet át; ismeretlen dimenzióból a szimuláció nem csinál ismertet. A kutatási adatot a játék soha nem írja felül. Ezt a `tests/profile.test.ts` és a hosszú futások egy ellenőrzése vizsgálja.
+- Tanítási módszert a program valós személyhez a tanszéke többségi gyakorlata szerint rendel; egyetlen kivétel a historikus előadói gyakorlat, ha a személy erre vonatkozó dokumentált értéke legalább 70.
 - A képességek az egyetemi oktató szakmai alapszintjéről indulnak, vagyis önmagukban nem minősítenek. Az ismertség a dokumentált pályából (díjak, tisztségek, tanítványok) számolódik; a pedagógiai készség a dokumentált tanítás éveivel és a dokumentált tanítványok számával, a vezetői képesség a dokumentált vezetői tisztségekkel nő. Ezek játékparaméterek, nem a személyről szóló állítások.
 - Nincs hozzájuk rendelt haláleset, botrány, fegyelmi ügy, személyes konfliktus; két valós személy között nincs személyes viszony.
-- Pedagógiai iskolának nem tagjai és nem vezetői; javaslatot csak hivatalból (rektorként) terjesztenek elő.
+- Pedagógiai iskolának nem tagjai és nem vezetői. Javaslatot hivatalból (rektorként) terjesztenek elő, valamint akkor, ha szenátorok, és a profiljukból legalább három dimenzió megalapozott; a javaslat és a szavazat szimulált esemény, az indoklása semleges leírás, kitalált idézet nélkül.
 - A kezdőnapon tisztséget csak az kap, akinek a megbízatását a forrás a kezdőévre megnevezi (rektor, rektorhelyettes, dékán, tanszékvezető). Napra pontos kezdetű megbízatás csak akkor számít, ha a kezdőnapig (szeptember 1.) megkezdődött. A kutatási réteg nyitott végű vezetői sora a következő dokumentált vezetőig érvényes, a tisztségviselői sor legfeljebb négy évig; a Wikidata záró dátum nélküli vezetői adatát a játék legfeljebb nyolc évig fogadja el. Ahol nincs érvényes dokumentált vezető, generált vezető áll az intézmény élén, és a felület ezt megmondja.
 - A tanszékvezető csak azt a tanszéket vezeti, amelyik a forrás szerinti nevén szerepel a játékban; a betöltetlen tisztségeket a szimuláció tölti be az első hónapokban.
 - Akinek a születési éve nem dokumentált, annak az életkora a beosztásából becsült modellérték (`ageEst`), az adatlapon jelölve.

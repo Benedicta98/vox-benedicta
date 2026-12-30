@@ -12,7 +12,7 @@ import { audition, enroll, makeStudent } from './people.ts';
 import { deptForMajor, homeOf, pickMajor } from './inst.ts';
 import type { Dept, Inst, MWorld, P } from './types.ts';
 
-const GROUP: Major[] = ['musicology', 'pedagogy', 'composition', 'conducting', 'choir'];
+const GROUP: Major[] = ['musicology', 'pedagogy', 'composition', 'conducting', 'choir', 'film'];
 /** Hány hallgatót tud egy oktató ellátni (szimulált fő): heti 18 kontaktóra, a heti egyéni óra hossza és a módszer óraigénye szerint. */
 export function capacity(m: MWorld, i: Inst, t: P): number {
   const x = m.methods[t.t!.method], per = (18 * 60) / (i.pol.lesson * (x?.time ?? 1)), k = GROUP.includes(t.major) ? 2.6 : 1, off = t.t!.office === 'rector' ? 0.25 : t.t!.office ? 0.6 : t.t!.rank === 4 ? 0.4 : 1;
@@ -83,11 +83,11 @@ export function drift(p: P, to: readonly number[], k: number): void { let s = 0;
 /** A vizsgán számító képességek súlya szakonként (SKILLS sorrendje). */
 export function examW(major: Major): number[] {
   const w = new Array(SKILLS.length).fill(0);
-  if (major === 'composition') { w[SK.creat] = 0.4; w[SK.theory] = 0.25; w[SK.ai] = 0.2; w[SK.mus] = 0.15; }
+  if (major === 'composition' || major === 'film') { w[SK.creat] = 0.4; w[SK.theory] = 0.25; w[SK.ai] = 0.2; w[SK.mus] = 0.15; }
   else if (major === 'musicology') { w[SK.ai] = 0.45; w[SK.theory] = 0.45; w[SK.mus] = 0.1; }
   else if (major === 'pedagogy') { w[SK.ped] = 0.4; w[SK.mus] = 0.2; w[SK.theory] = 0.2; w[SK.ens] = 0.1; w[SK.ai] = 0.1; }
   else if (major === 'conducting' || major === 'choir') { w[SK.mus] = 0.3; w[SK.lead] = 0.2; w[SK.theory] = 0.2; w[SK.ai] = 0.15; w[SK.ens] = 0.15; }
-  else if (major === 'jazz' || major === 'folk') { w[SK.tech] = 0.3; w[SK.mus] = 0.25; w[SK.creat] = 0.3; w[SK.ens] = 0.15; }
+  else if (major === 'jazz' || major === 'folk' || major === 'pop') { w[SK.tech] = 0.3; w[SK.mus] = 0.25; w[SK.creat] = 0.3; w[SK.ens] = 0.15; }
   else { w[SK.tech] = 0.45; w[SK.mus] = 0.32; w[SK.theory] = 0.08; w[SK.ai] = 0.1; w[SK.ens] = 0.05; }
   return w;
 }

@@ -88,11 +88,11 @@ export const PROG_YEARS: Record<Prog, number> = { BA: 3, MA: 2, DLA: 3 };
 export const PROG_HU: Record<Prog, string> = { BA: 'alapképzés', MA: 'mesterképzés', DLA: 'doktori képzés' };
 
 // ---------------------------------------------------------------- szakok és tanszékek
-export const MAJORS = ['piano', 'organ', 'harpsichord', 'harp', 'guitar', 'accordion', 'cimbalom', 'violin', 'viola', 'cello', 'bass', 'flute', 'oboe', 'clarinet', 'bassoon', 'sax', 'horn', 'trumpet', 'trombone', 'tuba', 'perc', 'voice', 'choir', 'conducting', 'composition', 'musicology', 'pedagogy', 'church', 'folk', 'jazz', 'early'] as const;
+export const MAJORS = ['piano', 'organ', 'harpsichord', 'harp', 'guitar', 'accordion', 'cimbalom', 'violin', 'viola', 'cello', 'bass', 'flute', 'oboe', 'clarinet', 'bassoon', 'sax', 'horn', 'trumpet', 'trombone', 'tuba', 'perc', 'voice', 'choir', 'conducting', 'composition', 'musicology', 'pedagogy', 'church', 'folk', 'jazz', 'early', 'pop', 'film'] as const;
 export type Major = (typeof MAJORS)[number];
-export const MAJOR_HU: Record<Major, string> = { piano: 'zongora', organ: 'orgona', harpsichord: 'csembaló', harp: 'hárfa', guitar: 'gitár', accordion: 'harmonika', cimbalom: 'cimbalom', violin: 'hegedű', viola: 'brácsa', cello: 'gordonka', bass: 'nagybőgő', flute: 'fuvola', oboe: 'oboa', clarinet: 'klarinét', bassoon: 'fagott', sax: 'szaxofon', horn: 'kürt', trumpet: 'trombita', trombone: 'harsona', tuba: 'tuba', perc: 'ütőhangszerek', voice: 'ének', choir: 'karvezetés', conducting: 'karmesterképzés', composition: 'zeneszerzés', musicology: 'zenetudomány', pedagogy: 'zenepedagógia', church: 'egyházzene', folk: 'népzene', jazz: 'jazz', early: 'régizene' };
+export const MAJOR_HU: Record<Major, string> = { piano: 'zongora', organ: 'orgona', harpsichord: 'csembaló', harp: 'hárfa', guitar: 'gitár', accordion: 'harmonika', cimbalom: 'cimbalom', violin: 'hegedű', viola: 'brácsa', cello: 'gordonka', bass: 'nagybőgő', flute: 'fuvola', oboe: 'oboa', clarinet: 'klarinét', bassoon: 'fagott', sax: 'szaxofon', horn: 'kürt', trumpet: 'trombita', trombone: 'harsona', tuba: 'tuba', perc: 'ütőhangszerek', voice: 'ének', choir: 'karvezetés', conducting: 'karmesterképzés', composition: 'zeneszerzés', musicology: 'zenetudomány', pedagogy: 'zenepedagógia', church: 'egyházzene', folk: 'népzene', jazz: 'jazz', early: 'régizene', pop: 'könnyűzene (pop, rock, elektronikus)', film: 'filmzene, alkalmazott zeneszerzés' };
 /** A tanszékek alapkészlete (játékmodell). Egy intézmény ezek részhalmazával indul; új tanszék alapítható, meglévők összevonhatók, megszüntethetők. */
-export interface DeptDef { id: string; name: string; majors: Major[]; fac: string; /** részesedés a hallgatói helyekből */ share: number; /** a tanszék jellegéből adódó eltolás a pedagógiai profilban */ lean: Partial<Record<PDim, number>>; /** mikortól jellemző (a korábbi kezdőpontokon nincs) */ from?: number }
+export interface DeptDef { id: string; name: string; majors: Major[]; fac: string; /** műfaji tanszék: az alapításáról a szavazók a szakmai profiljuk műfaji dimenziói szerint is döntenek */ genre?: 'jazz' | 'early' | 'pop' | 'film'; /** részesedés a hallgatói helyekből */ share: number; /** a tanszék jellegéből adódó eltolás a pedagógiai profilban */ lean: Partial<Record<PDim, number>>; /** mikortól jellemző (a korábbi kezdőpontokon nincs) */ from?: number }
 export const DEPTS: DeptDef[] = [
   { id: 'key', name: 'Billentyűs Tanszék', majors: ['piano', 'organ', 'harpsichord', 'accordion'], fac: 'inst', share: 0.17, lean: { canon: -0.06, breadth: -0.08 } },
   { id: 'str', name: 'Vonós és Pengetős Tanszék', majors: ['violin', 'viola', 'cello', 'bass', 'harp', 'guitar', 'cimbalom'], fac: 'inst', share: 0.2, lean: { canon: -0.05, breadth: -0.04 } },
@@ -105,8 +105,11 @@ export const DEPTS: DeptDef[] = [
   { id: 'chm', name: 'Kamarazene Tanszék', majors: [], fac: 'inst', share: 0, lean: { breadth: 0.15, auton: 0.06 } },
   { id: 'chu', name: 'Egyházzene Tanszék', majors: ['church'], fac: 'voc', share: 0.03, lean: { canon: -0.12, creat: 0.08 } },
   { id: 'flk', name: 'Népzene Tanszék', majors: ['folk'], fac: 'open', share: 0.04, lean: { canon: 0.1, creat: 0.18, intl: -0.12 }, from: 1990 },
-  { id: 'jaz', name: 'Jazz Tanszék', majors: ['jazz'], fac: 'open', share: 0.05, lean: { canon: 0.2, creat: 0.34, auton: 0.14 }, from: 1965 },
-  { id: 'ear', name: 'Régizene Tanszék', majors: ['early'], fac: 'open', share: 0.02, lean: { canon: 0.12, creat: 0.12, integ: 0.06 }, from: 1975 },
+  { id: 'jaz', name: 'Jazz Tanszék', majors: ['jazz'], fac: 'open', share: 0.05, lean: { canon: 0.2, creat: 0.34, auton: 0.14 }, from: 1965, genre: 'jazz' },
+  { id: 'ear', name: 'Régizene Tanszék', majors: ['early'], fac: 'open', share: 0.02, lean: { canon: 0.12, creat: 0.12, integ: 0.06 }, from: 1975, genre: 'early' },
+  // A két alábbi tanszék egyetlen kezdőállapotban sincs jelen: csak a játék során, szenátusi döntéssel alapítható (lásd gov.ts, aiGenre).
+  { id: 'pop', name: 'Könnyűzenei Tanszék', majors: ['pop'], fac: 'open', share: 0.04, lean: { canon: 0.2, creat: 0.25, breadth: 0.15 }, from: 1990, genre: 'pop' },
+  { id: 'flm', name: 'Film- és Médiazene Tanszék', majors: ['film'], fac: 'theo', share: 0.03, lean: { canon: 0.18, creat: 0.3, tech: 0.25 }, from: 1995, genre: 'film' },
 ];
 /**
  * Az első számú vezető megnevezése. Alapértelmezés a rektor; ahol a kutatási réteg a kezdőévre más korabeli címet dokumentál (igazgató, főigazgató, elnök, dékán),
@@ -125,7 +128,7 @@ export const viceBase = (i?: { head?: string } | null): string => VICE_BASE[head
 export const viceTitle = (i: { head?: string } | null | undefined, area?: string): string => (area && VICE_AREA[area] ? `${VICE_AREA[area]} ${viceBase(i)}` : viceBase(i));
 export const FACS: Record<string, string> = { inst: 'Hangszeres Kar', voc: 'Vokális és Karmesteri Kar', theo: 'Elméleti és Alkotóművészeti Kar', open: 'Nyitott Műfajok Kara' };
 /** A szak melyik stíluskörökhöz húz (kiinduló érdeklődés). */
-export const MAJOR_STYLE: Partial<Record<Major, Partial<Record<Style, number>>>> = { voice: { opera: 0.5 }, choir: { opera: 0.2, early: 0.15 }, church: { early: 0.45 }, folk: { folk: 0.7 }, jazz: { jazz: 0.7 }, early: { early: 0.7 }, harpsichord: { early: 0.5 }, organ: { early: 0.3 }, composition: { contemp: 0.4, modern: 0.2 }, cimbalom: { folk: 0.35 }, sax: { jazz: 0.3 }, perc: { contemp: 0.2 }, guitar: { early: 0.1 } };
+export const MAJOR_STYLE: Partial<Record<Major, Partial<Record<Style, number>>>> = { voice: { opera: 0.5 }, choir: { opera: 0.2, early: 0.15 }, church: { early: 0.45 }, folk: { folk: 0.7 }, jazz: { jazz: 0.7 }, early: { early: 0.7 }, harpsichord: { early: 0.5 }, organ: { early: 0.3 }, composition: { contemp: 0.4, modern: 0.2 }, cimbalom: { folk: 0.35 }, sax: { jazz: 0.3 }, perc: { contemp: 0.2 }, guitar: { early: 0.1 }, pop: { jazz: 0.25, folk: 0.1, contemp: 0.1 }, film: { contemp: 0.25, romantic: 0.12, modern: 0.1 } };
 /** Oktatói fokozatok. */
 export const RANKS = ['tanársegéd', 'adjunktus', 'egyetemi docens', 'egyetemi tanár', 'professor emeritus'];
 /** Bérszorzók fokozatonként (az országos oktatói átlagbérhez). */
@@ -136,8 +139,8 @@ export const RANK_PAY = [0.62, 0.8, 1.05, 1.45, 0.5];
 export interface PathDef { id: string; name: string; fit: number[]; tr: Partial<Record<Trait, number>>; /** mennyire függ az ismertségtől és a versenyeredménytől */ fame: number; /** hány ilyen hely jut egy végzős évfolyamra (arány) */ room: number; majors?: Major[]; not?: Major[] }
 export const PATHS: PathDef[] = [
   //                                                        tech  mus   ai    creat theory ens  ped   lead  net
-  { id: 'solo', name: 'szólista', fit: [0.34, 0.3, 0.12, 0.04, 0, 0.02, 0, 0, 0.18], tr: { amb: 0.5, resil: 0.3 }, fame: 0.9, room: 0.05, not: ['musicology', 'pedagogy', 'composition', 'conducting', 'choir'] },
-  { id: 'orch', name: 'zenekari muzsikus', fit: [0.32, 0.2, 0.06, 0, 0.04, 0.3, 0, 0, 0.08], tr: { coop: 0.4, resil: 0.3 }, fame: 0.2, room: 0.2, not: ['piano', 'organ', 'voice', 'musicology', 'pedagogy', 'composition', 'jazz', 'folk', 'church', 'guitar', 'accordion', 'cimbalom', 'harpsichord'] },
+  { id: 'solo', name: 'szólista', fit: [0.34, 0.3, 0.12, 0.04, 0, 0.02, 0, 0, 0.18], tr: { amb: 0.5, resil: 0.3 }, fame: 0.9, room: 0.05, not: ['musicology', 'pedagogy', 'composition', 'conducting', 'choir', 'film'] },
+  { id: 'orch', name: 'zenekari muzsikus', fit: [0.32, 0.2, 0.06, 0, 0.04, 0.3, 0, 0, 0.08], tr: { coop: 0.4, resil: 0.3 }, fame: 0.2, room: 0.2, not: ['piano', 'organ', 'voice', 'musicology', 'pedagogy', 'composition', 'jazz', 'folk', 'church', 'guitar', 'accordion', 'cimbalom', 'harpsichord', 'pop', 'film'] },
   { id: 'chamber', name: 'kamarazenész', fit: [0.22, 0.26, 0.1, 0.06, 0, 0.3, 0, 0, 0.06], tr: { coop: 0.5 }, fame: 0.5, room: 0.1, not: ['musicology', 'pedagogy', 'conducting', 'choir'] },
   { id: 'opera', name: 'operaénekes, énekművész', fit: [0.3, 0.3, 0.12, 0.04, 0, 0.1, 0, 0, 0.14], tr: { amb: 0.4, resil: 0.3 }, fame: 0.7, room: 0.07, majors: ['voice'] },
   { id: 'composer', name: 'zeneszerző', fit: [0, 0.18, 0.24, 0.36, 0.16, 0, 0, 0, 0.06], tr: { innov: 0.5, drive: 0.3 }, fame: 0.5, room: 0.03 },

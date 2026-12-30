@@ -6,6 +6,8 @@
  * Valós személyek: ugyanazok a szabályok érvényesek rájuk (előléptetés, nyugdíj, átigazolás), de jellemük semleges, saját
  * álláspontjuk nincs, személyes viszonyuk egymással nincs, és a program nem rendel hozzájuk halálesetet.
  */
+import { AD, affinity, apOf, knownCount, wantShare } from './adims.ts';
+import { initAp, profilesYear, viewOf } from './prof.ts';
 import { clamp, dexp } from '../engine/index.ts';
 import { MAJOR_HU, NPD, PD, RANKS, SK, TR, c01, headForm, headOf, pdist, plabel } from './dims.ts';
 import { acc, ageOf, chron, deptOf, dropPerson, fit, headcount, influence, inst, leaveInst, liveDepts, liveInsts, note, posOf, prefOf, pruneRel, relOf, rngOf, shiftRel, staffcount, teachersOf, uid, yearOf } from './core.ts';
@@ -23,15 +25,17 @@ export const payLevel = (i: Inst): number => i.pol.pay * (i.fin.austerity ? 0.96
 /** Az oktató elégedettségének célértéke: bér, terhelés, az intézmény vonalának közelsége, a vezetés stílusa, feltételek. */
 export function teacherSatTarget(m: MWorld, i: Inst, t: P): number {
   const pos = posOf(m, t), near = t.q ? 0.7 : fit(pos, i.pos), ld = clamp(t.t!.load / Math.max(1, capacity(m, i, t)), 0, 2), ctx = m.ctx[i.iso];
-  return clamp(0.5 + 0.3 * (payLevel(i) - 1) + 0.22 * (near - 0.6) - 0.14 * Math.max(0, ld - 1) + 0.1 * (i.infra.instr - 0.6) + 0.08 * (i.infra.build - 0.6) + 0.1 * ((ctx?.auton ?? 0.6) - 0.5) + (t.q ? 0 : 0.1 * (i.pos[PD.colleg] - 0.5) * (t.tr[TR.coop] - 0.3)) + (t.t!.office ? 0.06 : 0) + 0.06 * (i.prestige - 0.6), 0.03, 0.97);
+  return clamp(0.5 + 0.3 * (payLevel(i) - 1) + 0.22 * (near - 0.6) - 0.14 * Math.max(0, ld - 1) + 0.1 * (i.infra.instr - 0.6) + 0.08 * (i.infra.build - 0.6) + 0.1 * ((ctx?.auton ?? 0.6) - 0.5) + (t.q ? 0 : 0.1 * (i.pos[PD.colleg] - 0.5) * (t.tr[TR.coop] - 0.3)) + (t.t!.office ? 0.06 : 0) + 0.06 * (i.prestige - 0.6) - genreGap(i, t), 0.03, 0.97);
 }
+/** A műsorpolitika és az oktató ismert műfaji álláspontja közti távolság elégedetlenséget okoz; akinek a kérdésben nincs ismert álláspontja, annál nincs hatása. */
+function genreGap(i: Inst, t: P): number { const a = apOf(t), R = i.pol.rep; if (!a || !R) return 0; let g = 0; for (const k of ['pop', 'film'] as const) { const x = viewOf(t, k); if (x != null) g += 0.5 * Math.abs(wantShare(x) - R[k]); } return g; }
 /** Egy végzett vagy külső jelölt oktatóvá válik: fokozatot kap, és (ha generált) kialakul a saját álláspontja a mesterei nyomán. */
 export function toTeacher(m: MWorld, p: P, i: Inst, d: Dept): void {
   const r = rngOf(m, 'staff:' + i.id), age = ageOf(m, p); if (p.inst) leaveInst(m, p);
   if (!p.q && !p.pos) { const ms = (p.masters ?? []).map((id) => m.people[id]).filter((x) => x?.pos).map((x) => x.pos!); p.pos = formPos(r, p, ms, d.pos, prefOf(p), m.trend); }
   p.kind = 'teacher'; p.inst = i.id; p.dept = d.id; delete p.s; delete p.a;
   p.t = { rank: age < 33 ? 0 : age < 42 ? 1 : p.fame > 0.45 ? 3 : 2, since: m.day, rankSince: m.day, load: 0, method: p.t?.method ?? 'master', mexp: p.t?.mexp ?? 12, concerts: p.t?.concerts ?? 0, works: p.t?.works ?? 0, grants: p.t?.grants ?? 0 };
-  i.teachers.push(p.id); note(m, p, `${RANKS[p.t.rank]} lett (${i.short}, ${MAJOR_HU[p.major]}).`);
+  initAp(p); i.teachers.push(p.id); note(m, p, `${RANKS[p.t.rank]} lett (${i.short}, ${MAJOR_HU[p.major]}).`);
 }
 const retire = (m: MWorld, i: Inst, t: P, why: string): void => {
   const was = t.t!.office; note(m, t, `${why} (${i.short}).`);
@@ -92,11 +96,18 @@ function hire(m: MWorld, i: Inst): void {
   }
 }
 /** Módszerválasztás: a saját állásponthoz közeli, az intézmény és a tanszék által támogatott, a tanár felkészültségéhez mért módszer; a váltásnak tehetetlensége van. */
+/**
+ * Valós oktató módszere: a tanszéke többségi gyakorlata. Egyetlen kivétel: ha a dokumentált szakmai profilja egyértelműen (legalább 70 ponttal) a történetileg
+ * informált előadásmód mellett áll, a módszere a historikus előadói gyakorlat. Más módszert a program valós személyhez nem rendel: abból például, hogy valaki
+ * hangversenyen rögtönöz, nem következik, hogy rögtönzésközpontú módszerrel tanít.
+ */
+export const DOC_METHOD_MIN = 0.7;
+export function docMethod(t: P): 'hip' | null { const h = t.q ? t.ap?.[AD.hip] ?? 0 : 0; return h >= DOC_METHOD_MIN ? 'hip' : null; }
 export function chooseMethods(m: MWorld, i: Inst): void {
   const r = rngOf(m, 'staff:' + i.id), y = yearOf(m), ms = Object.values(m.methods).filter((x) => available(m, x, y) || (i.pol.methods[x.id] ?? 0) > 0), T = teachersOf(m, i);
   for (const t of T) {
     if (t.q) continue; const tt = t.t!, pos = posOf(m, t), d = deptOf(i, t.dept), cur = tt.method;
-    const u = (x: typeof ms[number]): number => { const sup = i.pol.methods[x.id] ?? 0, dsup = d?.method === x.id ? 0.12 : 0, lack = Math.max(0, x.need - t.sk[SK.ped]); return 1.2 * (1 - pdist(pos, mpos(x)) * 1.6) + (sup === 2 ? 0.18 : sup === 1 ? 0.08 : 0) + dsup - 1.2 * lack + (x.id === cur ? 0.2 + 0.25 * (t.tr[TR.trad] - 0.3) : 0) + (x.pos[5] > 0.75 ? 0.3 * (i.infra.digital - 0.5) : 0); };
+    const u = (x: typeof ms[number]): number => { const sup = i.pol.methods[x.id] ?? 0, dsup = d?.method === x.id ? 0.12 : 0, lack = Math.max(0, x.need - t.sk[SK.ped]); return 1.2 * (1 - pdist(pos, mpos(x)) * 1.6) + (sup === 2 ? 0.18 : sup === 1 ? 0.08 : 0) + dsup - 1.2 * lack + (x.id === cur ? 0.2 + 0.25 * (t.tr[TR.trad] - 0.3) : 0) + (x.id === 'hip' && t.ap?.[AD.hip] != null ? 0.3 * (t.ap[AD.hip]! - 0.5) : x.id === 'impro' && t.ap?.[AD.improv] != null ? 0.3 * (t.ap[AD.improv]! - 0.5) : 0) + (x.pos[5] > 0.75 ? 0.3 * (i.infra.digital - 0.5) : 0); };
     let best = m.methods[cur] ?? m.methods.master, bu = u(best); for (const x of ms) { const v = u(x) + r.n(0, 0.03); if (v > bu) { best = x; bu = v; } }
     if (best.id !== cur && (t.you ? false : r.bool(0.5))) { tt.method = best.id; tt.mexp = 0; note(m, t, `Új módszerre tért át: ${best.name}.`); acc(i, 'methodSwitch'); }
   }
@@ -104,7 +115,7 @@ export function chooseMethods(m: MWorld, i: Inst): void {
   // (ennek híján az intézményé), átállási veszteség nélkül.
   const modal = (L: P[]): string | null => { const c: Record<string, number> = {}; for (const t of L) c[t.t!.method] = (c[t.t!.method] ?? 0) + 1; const e = Object.entries(c).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0]; return e ? e[0] : null; };
   const G = T.filter((t) => !t.q), all = modal(G) ?? 'master', by = new Map<string, string>();
-  for (const t of T) { if (!t.q) continue; const k = t.dept ?? ''; if (!by.has(k)) by.set(k, modal(G.filter((x) => x.dept === t.dept)) ?? all); const mth = by.get(k)!; if (t.t!.method !== mth) { t.t!.method = mth; t.t!.mexp = Math.max(t.t!.mexp ?? 0, 24); } }
+  for (const t of T) { if (!t.q) continue; const k = t.dept ?? ''; if (!by.has(k)) by.set(k, modal(G.filter((x) => x.dept === t.dept)) ?? all); const dm = docMethod(t), mth = dm && ms.some((x) => x.id === dm) ? dm : by.get(k)!; if (t.t!.method !== mth) { t.t!.method = mth; t.t!.mexp = Math.max(t.t!.mexp ?? 0, 24); } }
 }
 /** Az álláspontok lassú elmozdulása (csak generált oktatóknál): a tanszéki társak, az intézményi szabályok és a jó eredmények felé. */
 function driftPositions(m: MWorld, i: Inst): void {
@@ -114,7 +125,7 @@ function driftPositions(m: MWorld, i: Inst): void {
     const mean = new Array(NPD).fill(0); let w = 0; for (const t of T) { const k = 0.2 + influence(t), p = posOf(m, t); for (let j = 0; j < NPD; j++) mean[j] += k * p[j]; w += k; } for (let j = 0; j < NPD; j++) mean[j] /= w;
     for (const t of T) { if (t.q || !t.pos) continue; const open = 0.03 + 0.07 * t.tr[TR.coop] * (1 - 0.5 * t.tr[TR.trad]); for (let j = 0; j < NPD; j++) t.pos[j] = Math.round(c01(t.pos[j] + open * (mean[j] - t.pos[j]) + 0.03 * (i.pos[j] - t.pos[j]) + r.n(0, 0.012)) * 1000) / 1000; }
     // a tanszék vonala: a generált tagok befolyással súlyozott átlaga felé mozdul; valós személyek a vonalon állnak, ezért nem térítik el
-    const G = T.filter((t) => !t.q && t.pos); if (G.length) { const gm = new Array(NPD).fill(0); let gw = 0; for (const t of G) { const k = 0.2 + influence(t); for (let j = 0; j < NPD; j++) gm[j] += k * t.pos![j]; gw += k; } const share = G.length / T.length; for (let j = 0; j < NPD; j++) d.pos[j] = Math.round(c01(d.pos[j] + 0.35 * share * (gm[j] / gw - d.pos[j])) * 1000) / 1000; }
+    const G = T.filter((t) => (!t.q && t.pos) || (t.q && knownCount(t.ap) >= 3)); if (G.length) { const gm = new Array(NPD).fill(0); let gw = 0; for (const t of G) { const k = 0.2 + influence(t), tp = posOf(m, t); for (let j = 0; j < NPD; j++) gm[j] += k * tp[j]; gw += k; } const share = G.length / T.length; for (let j = 0; j < NPD; j++) d.pos[j] = Math.round(c01(d.pos[j] + 0.35 * share * (gm[j] / gw - d.pos[j])) * 1000) / 1000; }
   }
 }
 /** Szakmai viszonyok egy tanszéken belül: a közeli álláspont és a közös munka közelít, a távoli álláspont és a rivalizálás távolít. Két valós személy között nincs viszony. */
@@ -124,7 +135,7 @@ function relations(m: MWorld, i: Inst): void {
     const T = teachersOf(m, i).filter((t) => t.dept === d.id);
     for (const a of T) {
       if (a.q && r.bool(0.5)) continue; const n = Math.min(3, T.length - 1);
-      for (let k = 0; k < n; k++) { const b = r.pick(T); if (b.id === a.id || (a.q && b.q)) continue; const dist = pdist(posOf(m, a), posOf(m, b)), coop = ((a.q ? 0.5 : a.tr[TR.coop]) + (b.q ? 0.5 : b.tr[TR.coop])) / 2, rival = a.t!.rank === b.t!.rank && !a.q && !b.q && a.tr[TR.amb] > 0.65 && b.tr[TR.amb] > 0.65 ? 5 : 0; shiftRel(a, b, (0.28 - dist) * 30 * (0.6 + coop) - rival + r.n(0, 3)); }
+      for (let k = 0; k < n; k++) { const b = r.pick(T); if (b.id === a.id || (a.q && b.q)) continue; const dist = pdist(posOf(m, a), posOf(m, b)), coop = ((a.q ? 0.5 : a.tr[TR.coop]) + (b.q ? 0.5 : b.tr[TR.coop])) / 2, rival = a.t!.rank === b.t!.rank && !a.q && !b.q && a.tr[TR.amb] > 0.65 && b.tr[TR.amb] > 0.65 ? 5 : 0; const aff = affinity(apOf(a), apOf(b)); shiftRel(a, b, (0.28 - dist) * 30 * (0.6 + coop) + (aff == null ? 0 : 12 * (aff - 0.6)) - rival + r.n(0, 3)); }
       pruneRel(m, a);
     }
   }
@@ -169,6 +180,6 @@ export function staffYear(m: MWorld): void {
   const L = liveInsts(m);
   for (const i of L) movements(m, i);
   for (const i of [...L].sort((a, b) => b.prestige - a.prestige || (a.id < b.id ? -1 : 1))) hire(m, i);
-  for (const i of L) { chooseMethods(m, i); driftPositions(m, i); relations(m, i); updateSchools(m, i); updateProfile(m, i); }
+  for (const i of L) { profilesYear(m, i); chooseMethods(m, i); driftPositions(m, i); relations(m, i); updateSchools(m, i); updateProfile(m, i); }
   void staffcount; void inst; void deptForMajor;
 }

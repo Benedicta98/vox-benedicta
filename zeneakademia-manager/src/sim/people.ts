@@ -7,6 +7,8 @@
  */
 import { type Rng, clamp, dlog, hashString } from '../engine/index.ts';
 import { type RealPerson, bornYear, recMeta, yearOf as yOf } from '../data/db.ts';
+import { genAp } from './adims.ts';
+import { initAp } from './prof.ts';
 import { MAJOR_STYLE, NPD, NST, PD, SK, SKILLS, TR, TRAITS, c01, type Major, type Prog } from './dims.ts';
 import { makeName } from './names.ts';
 import { addPerson, uid } from './core.ts';
@@ -20,13 +22,13 @@ export function makeTaste(m: MWorld, r: Rng, major: Major, spread = 0.5): number
   (['early', 'classic', 'romantic', 'modern', 'contemp', 'opera', 'folk', 'jazz'] as const).forEach((s, i) => { t[i] += lean[s] ?? 0; });
   const s = t.reduce((a, b) => a + b, 0) || 1; return t.map((x) => r2(x / s));
 }
-const CREATIVE: Major[] = ['composition', 'jazz', 'folk', 'early', 'church', 'organ'];
+const CREATIVE: Major[] = ['composition', 'jazz', 'folk', 'early', 'church', 'organ', 'pop', 'film'];
 const THEORY: Major[] = ['musicology', 'composition', 'conducting', 'choir', 'pedagogy', 'church'];
 /** Generált hallgató a felvételin: az adottság eloszlása az intézmény vonzerejétől függ. */
 export function makeStudent(m: MWorld, r: Rng, i: Inst, major: Major, prog: Prog, year: number, home: string, attach = true): P {
   const sex = (r.bool(major === 'voice' || major === 'flute' || major === 'harp' || major === 'pedagogy' ? 0.62 : ['trumpet', 'trombone', 'tuba', 'bass', 'perc', 'conducting', 'composition'].includes(major) ? 0.24 : 0.48) ? 1 : 0) as 0 | 1;
   const talent = g(r, 0.5 + 0.2 * i.prestige, 0.13, 0.18, 0.99), adv = prog === 'BA' ? 0 : prog === 'MA' ? 0.1 : 0.17, age = (prog === 'BA' ? 18 : prog === 'MA' ? 21 : 25) + r.int(0, prog === 'DLA' ? 5 : 2);
-  const sk = new Array(SKILLS.length).fill(0), perf = !['musicology', 'pedagogy', 'composition'].includes(major);
+  const sk = new Array(SKILLS.length).fill(0), perf = !['musicology', 'pedagogy', 'composition', 'film'].includes(major);
   sk[SK.tech] = perf ? g(r, 0.28 + 0.42 * talent + adv, 0.06) : g(r, 0.3 + 0.2 * talent, 0.08);
   sk[SK.mus] = g(r, 0.26 + 0.4 * talent + adv, 0.07);
   sk[SK.ai] = g(r, 0.34 + 0.12 * talent + adv * 0.8, 0.1);
@@ -51,7 +53,7 @@ export function enroll(m: MWorld, r: Rng, p: P): P { p.id = uid(m, 'p'); p.name 
 /** Generált oktató (a kiinduló kar feltöltéséhez és a külső felvételhez). `age`: életkor, `line`: a tanszék vonala, amely körül az álláspontja szór. */
 export function makeTeacher(m: MWorld, r: Rng, i: Inst, major: Major, year: number, home: string, age: number, line: readonly number[], spread = 0.13): P {
   const sex = (r.bool(year < 1950 ? 0.12 : year < 1990 ? 0.28 : 0.4) ? 1 : 0) as 0 | 1, talent = g(r, 0.72 + 0.14 * i.prestige, 0.09, 0.4, 0.99), exp = clamp((age - 26) / 30, 0, 1), dt = talent - 0.83, de = exp - 0.5;
-  const sk = new Array(SKILLS.length).fill(0), perf = !['musicology', 'pedagogy'].includes(major), B = TEACH_BASE;
+  const sk = new Array(SKILLS.length).fill(0), perf = !['musicology', 'pedagogy', 'film'].includes(major), B = TEACH_BASE;
   sk[SK.tech] = perf ? g(r, B[SK.tech] + 0.45 * dt, 0.05) : g(r, 0.5, 0.1); sk[SK.mus] = g(r, B[SK.mus] + 0.45 * dt + 0.03 * de, 0.05); sk[SK.ai] = g(r, B[SK.ai] + 0.14 * de + 0.2 * dt, 0.08);
   sk[SK.creat] = g(r, B[SK.creat] + (CREATIVE.includes(major) ? 0.12 : -0.03), 0.12); sk[SK.theory] = g(r, B[SK.theory] + (THEORY.includes(major) ? 0.08 : -0.03), 0.09); sk[SK.ens] = g(r, B[SK.ens], 0.1);
   sk[SK.ped] = g(r, B[SK.ped] + 0.16 * de, 0.12); sk[SK.lead] = g(r, B[SK.lead] + 0.12 * de, 0.15); sk[SK.net] = g(r, B[SK.net] + 0.3 * de, 0.12);
@@ -61,6 +63,7 @@ export function makeTeacher(m: MWorld, r: Rng, i: Inst, major: Major, year: numb
   const fame = clamp(0.06 + 0.5 * (talent - 0.45) * (0.4 + 0.6 * exp) + r.n(0, 0.05), 0.02, 0.9), rank = age < 32 ? 0 : age < 40 ? (r.bool(0.6) ? 1 : 0) : age < 50 ? (r.bool(0.55) ? 2 : 1) : fame > 0.3 || r.bool(0.45) ? 3 : 2;
   const p: P = { id: uid(m, 'p'), name: makeName(m, r, home, sex), sex, born: year - age, home, kind: 'teacher', inst: i.id, dept: null, major, sk: sk.map(r2), tr: tr.map(r2), talent: r2(talent), pos: pos.map(r2), taste: makeTaste(m, r, major, 0.4), fame: r2(fame), sat: 0.62, rel: {}, log: [],
     t: { rank, since: m.day - 365 * Math.min(age - 26, r.int(1, 25)), rankSince: m.day - 365 * r.int(0, 5), load: 0, method: 'master', mexp: 60, concerts: 0, works: 0, grants: 0 } };
+  p.ap = genAp(p, p.pos!);
   return addPerson(m, p);
 }
 
@@ -108,6 +111,7 @@ export function addReal(m: MWorld, rp: RealPerson, i: Inst, as: 'teacher' | 'stu
   const p: P = { id: uid(m, 'p'), name: rp.n, sex: rp.x ?? 0, born: b ?? year - age, ...(b === null ? { ageEst: true } : {}), home: iso, q: rp.q, kind: as, inst: i.id, dept: null, major, sk: par.sk, tr: TRAITS.map(() => 0.5), talent: clamp(0.6 + 0.35 * par.fame, 0, 0.99), taste: realTaste(m, rp, major), fame: par.fame, sat: 0.62, rel: {}, log: [] };
   if (as === 'teacher') p.t = { rank: doc?.rank ?? (age < 32 ? 0 : age < 40 ? 1 : age < 48 && par.fame < 0.4 ? 2 : 3), since: m.day - 365 * Math.max(1, Math.min(age - 28, 20)), rankSince: m.day - 365 * 3, load: 0, method: 'master', mexp: 60, concerts: 0, works: 0, grants: 0 };
   else { const prog: Prog = age <= 21 ? 'BA' : age <= 24 ? 'MA' : 'DLA'; p.sk = p.sk.map((x, k) => r2(k === SK.ped || k === SK.lead || k === SK.net ? x * 0.5 : x * 0.82)); p.fame = r2(par.fame * 0.4); p.s = { prog, year: clamp(age - (prog === 'BA' ? 17 : prog === 'MA' ? 20 : 23), 1, 3), since: m.day - 300, teacher: null, credits: 0, gpa: 4.2, fee: false, schol: 0.5, stress: 0.3, comps: 0, concerts: 0, works: 0, rep: 0 }; }
+  initAp(p);
   return addPerson(m, p);
 }
 /** A korszak ízléséből következő átlagos repertoár-elvárás (ugyanaz a képlet, mint az egyéni elvárásé a prefOf-ban, a korszak trendjére alkalmazva). */

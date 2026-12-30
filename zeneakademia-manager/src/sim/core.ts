@@ -1,4 +1,5 @@
 /** Közös segédek a szimulációhoz: véletlenfolyamok, azonosítók, krónika, személyek és intézmények elérése, viszonyok. */
+import { apToPos } from './adims.ts';
 import { Rng, seedState, clamp, cap, fixArt, ymd } from '../engine/index.ts';
 import { NPD, PD, SK, TR, pdist } from './dims.ts';
 import { usedNames } from './names.ts';
@@ -81,7 +82,11 @@ export function pruneRel(m: MWorld, p: P): void {
 /** A tanszék vonala: az intézményi profil a tanszék jellegéből adódó eltolással. */
 export function deptLine(i: Inst, d: Dept | undefined): number[] { return d?.pos?.length === NPD ? d.pos : i.pos; }
 /** Az oktató álláspontja: generált szereplőnél saját, valós személynél a tanszéke (annak híján az intézmény) vonala. */
-export function posOf(m: MWorld, p: P): number[] { if (!p.q && p.pos) return p.pos; const i = inst(m, p.inst); return i ? deptLine(i, deptOf(i, p.dept)) : p.pos ?? new Array(NPD).fill(0.5); }
+export function posOf(m: MWorld, p: P): number[] {
+  if (!p.q && p.pos) return p.pos; const i = inst(m, p.inst), line = i ? deptLine(i, deptOf(i, p.dept)) : p.pos ?? new Array(NPD).fill(0.5);
+  // valós személy: ahol a szakmai profilja ismert (dokumentált megnyilvánulásból), ott a saját értéke dönt; a többi dimenzióban a tanszék vonala
+  return p.q && p.ap ? apToPos(line, p.ap) : line;
+}
 /** A hallgató elvárásai a képzéssel szemben, a jellemvonásaiból és az érdeklődéséből (valós személynél semleges). */
 export function prefOf(p: P): number[] {
   const t = p.tr, open = clamp((p.taste[4] + p.taste[3] * 0.6 + p.taste[7] + p.taste[6] * 0.8 + p.taste[0] * 0.5) * 1.5, 0, 1), d = t[TR.innov] - t[TR.trad];

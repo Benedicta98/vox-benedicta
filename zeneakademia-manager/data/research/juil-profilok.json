@@ -1,0 +1,987 @@
+{
+  "inst": "juil",
+  "researched": "2026-12-30",
+  "sources": [
+    {
+      "id": "p1",
+      "url": "https://www.juilliard.edu/music/instruments/organ",
+      "title": "Organ | The Juilliard School",
+      "publisher": "The Juilliard School",
+      "kind": "official",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "p2",
+      "url": "https://www.juilliard.edu/music/faculty/jacobs-paul",
+      "title": "Jacobs, Paul | The Juilliard School",
+      "publisher": "The Juilliard School",
+      "kind": "official",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "p3",
+      "url": "https://www.juilliard.edu/news/139756/great-french-organ-tradition-paul-jacobs-tuesday-september-10-2019-730pm-paul-hall",
+      "title": "The Great French Organ Tradition With Paul Jacobs on Tuesday, September 10, 2019, at 7:30pm in Paul Hall",
+      "publisher": "The Juilliard School",
+      "kind": "official",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": "2019-08-13",
+      "archiveOf": null
+    },
+    {
+      "id": "p4",
+      "url": "https://www.juilliard.edu/news/164746/organists-premiere-works",
+      "title": "Organists to Premiere Works at The Juilliard School",
+      "publisher": "The Juilliard School",
+      "kind": "official",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": "2023-09-14",
+      "archiveOf": null
+    },
+    {
+      "id": "p5",
+      "url": "https://www.juilliard.edu/news/148301/john-weaver-1937-2021-memoriam",
+      "title": "John Weaver 1937-2021 | In Memoriam at The Juilliard School",
+      "publisher": "The Juilliard School",
+      "kind": "official",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": "2021-02-05",
+      "archiveOf": null
+    },
+    {
+      "id": "p6",
+      "url": "https://www.juilliard.edu/sites/default/files/3.27_juilliard_organists.pdf",
+      "title": "Juilliard Organists: Students of Paul Jacobs, March 27, 2025 (műsorfüzet)",
+      "publisher": "The Juilliard School",
+      "kind": "official-doc",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": "2025-03-27",
+      "archiveOf": null
+    },
+    {
+      "id": "p7",
+      "url": "https://www.curtis.edu/person/paul-jacobs/",
+      "title": "Paul Jacobs - Curtis Institute of Music",
+      "publisher": "Curtis Institute of Music",
+      "kind": "official",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "p8",
+      "url": "https://en.wikipedia.org/wiki/Paul_Jacobs_(organist)",
+      "title": "Paul Jacobs (organist) - Wikipedia",
+      "publisher": "Wikipedia",
+      "kind": "encyclopedia",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "p9",
+      "url": "https://jambrosino.neocities.org/pub-co-2005-05-2",
+      "title": "Jonathan Ambrosino: The Artist Militant",
+      "publisher": "Choir & Organ (a szerző honlapján, engedéllyel közölve)",
+      "kind": "press",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": "2005-03",
+      "archiveOf": null
+    },
+    {
+      "id": "p10",
+      "url": "https://www.thediapason.com/content/challenging-culture-conversation-paul-jacobs",
+      "title": "Challenging the culture: A conversation with Paul Jacobs",
+      "publisher": "The Diapason",
+      "kind": "journal",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": "2006-02",
+      "archiveOf": null
+    },
+    {
+      "id": "p11",
+      "url": "https://www.thecounterpoints.com/interviews/2015/10/8/paul-jacobs",
+      "title": "Paul Jacobs — The Counterpoints",
+      "publisher": "The Counterpoints",
+      "kind": "press",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": "2014-02-14",
+      "archiveOf": null
+    },
+    {
+      "id": "p12",
+      "url": "https://www.yalealumnimagazine.com/articles/3871-the-radical-virtuoso",
+      "title": "The radical virtuoso | Features | Yale Alumni Magazine",
+      "publisher": "Yale Alumni Magazine",
+      "kind": "press",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": "2014-05",
+      "archiveOf": null
+    },
+    {
+      "id": "p13",
+      "url": "https://feastofmusic.com/coffee-conversation-paul-jacobs/",
+      "title": "Coffee Conversation: Paul Jacobs - Part 1 - Feast of Music",
+      "publisher": "Feast of Music",
+      "kind": "press",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": "2014-12-15",
+      "archiveOf": null
+    },
+    {
+      "id": "p14",
+      "url": "https://feastofmusic.com/?p=499",
+      "title": "Coffee Conversation: Paul Jacobs - Part 2 - Feast of Music",
+      "publisher": "Feast of Music",
+      "kind": "press",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": "2014-12-15",
+      "archiveOf": null
+    },
+    {
+      "id": "p15",
+      "url": "https://www.sfcv.org/articles/artist-spotlight/paul-jacobs-organist-contemplating-music",
+      "title": "Paul Jacobs: An Organist Contemplating Music | San Francisco Classical Voice",
+      "publisher": "San Francisco Classical Voice",
+      "kind": "press",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": "2015-01-22",
+      "archiveOf": null
+    },
+    {
+      "id": "p16",
+      "url": "https://www.thediapason.com/content/interview-paul-jacobs",
+      "title": "An interview with Paul Jacobs",
+      "publisher": "The Diapason",
+      "kind": "journal",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "p17",
+      "url": "https://www.classical-music.com/features/instruments/the-instrument-new-york-doesnt-want-you-to-hear",
+      "title": "This is the instrument New York doesn't want you to hear",
+      "publisher": "BBC Music Magazine (classical-music.com)",
+      "kind": "press",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": "2024-10-15",
+      "archiveOf": null
+    }
+  ],
+  "profiles": [
+    {
+      "name": "Paul Jacobs",
+      "pid": "Q7151535",
+      "statements": [
+        {
+          "id": "m1",
+          "type": "tanterv, kurzusleírás",
+          "date": null,
+          "src": [
+            "p1"
+          ],
+          "lang": "en",
+          "quote": "As organists, we have to be the most flexible of contemporary musicians, because we're playing a repertoire that spans many centuries. It is demanding, but the flip side of this is the rewards are often the richest.",
+          "context": "A Juilliard orgonaszakának bemutató lapja Jacobs aláírt idézetével nyit. Az idézet az orgona dicséretével kezdődik („the grandest, the most daring, most magnificent of all instruments”), és azzal zárul, hogy a hangszer a hallgatót a legmagasabb szintre emelheti. A lap nem közli, mikor és milyen alkalommal hangzottak el a mondatok, ezért a szakismertető részeként, kisebb súllyal szerepel.",
+          "hu": "Az orgonistának a mai zenészek közül a legrugalmasabbnak kell lennie, mert sok évszázadnyi repertoárt játszik; ez megterhelő, de gazdagon megtérülő feladat.",
+          "dims": {
+            "rep": 1,
+            "vers": 1
+          }
+        },
+        {
+          "id": "m2",
+          "type": "saját írás",
+          "date": "2019-08",
+          "src": [
+            "p3"
+          ],
+          "lang": "en",
+          "quote": "In constructing these particular programs, I wanted to offer, here in New York, a glimpse of this tradition over the past 200 years, including the familiar with the exotic, the profane with the sacred, and the intimate with the sublime.",
+          "context": "A Juilliard sajtóközleménye idézi Jacobs írását a három estés francia orgonasorozat műsorának összeállításáról. Előtte azt írja, hogy a franciák joggal büszkék orgonazenéjükre, és Messiaen, Duruflé és Vierne műveit remekműveknek nevezi. A „profán” itt a nem egyházi rendeltetésű orgonaműveket jelenti, nem a populáris zenét. A műsorban élő szerzők (Hakim, Escaich) is szerepeltek.",
+          "hu": "A műsorral a francia orgonahagyomány utolsó kétszáz évébe akart bepillantást adni: az ismert művek mellett a különlegeseket, a szentek mellett a világiakat is megszólaltatva.",
+          "dims": {
+            "rep": 1
+          }
+        },
+        {
+          "id": "m3",
+          "type": "interjú",
+          "date": "2023-09",
+          "src": [
+            "p4"
+          ],
+          "lang": "en",
+          "quote": "From the Robertsbridge Codex of the 14th century through our own time, composers continue to be inspired by the endless possibilities of writing for the organ. This most versatile instrument has something for everyone in every age.",
+          "context": "Nyilatkozat a Juilliard Journal cikkében, amelyet egykori hallgatója, Phoon Yu írt az orgonaszakos hallgatók és végzettek ősbemutatókat is tartalmazó, 2023. október 26-i hangversenye elé. A mondat a komponált orgonairodalom folytonosságáról szól; a „mindenkinek van benne valami” fordulat a hangszer sokoldalúságára vonatkozik, nem a közönségigény elsőbbségére vagy a könnyűzenére.",
+          "hu": "A 14. századtól napjainkig a zeneszerzőket folyamatosan ihletik az orgona lehetőségei; a sokoldalú hangszer minden korban mindenkinek kínál valamit.",
+          "dims": {
+            "rep": 1
+          }
+        },
+        {
+          "id": "m4",
+          "type": "hivatalos életrajz",
+          "date": null,
+          "src": [
+            "p2"
+          ],
+          "lang": "en",
+          "quote": "A fierce advocate of new music, Jacobs has premiered works by Samuel Adler, Mason Bates, Michael Daugherty, Wayne Oquin, Stephen Paulus, Christopher Theofanidis, and Christopher Rouse, among others.",
+          "context": "A Juilliard oktatói adatlapjának életrajzából; ugyanitt szerepel Bach összes orgonaművének 18 órás előadása és a Messiaen-felvételért kapott Grammy-díj. A jellemzés az életrajz megfogalmazása, a bemutatott szerzők felsorolása tényközlés.",
+          "hu": "Az életrajz az új zene elszánt szószólójának nevezi, aki számos élő vagy közelmúltbeli amerikai szerző művét mutatta be.",
+          "dims": {
+            "rep": 1,
+            "trad": 1
+          }
+        },
+        {
+          "id": "m5",
+          "type": "dokumentált gyakorlat",
+          "date": null,
+          "src": [
+            "p8"
+          ],
+          "lang": "en",
+          "quote": "His repertoire includes music from the 16th century through contemporary times, including new works written for him.",
+          "context": "A Wikipédia-szócikk saját megállapítása, nem Jacobs kijelentése. A szócikk emellett Bach és Messiaen teljes orgonaművének többszöri előadását, valamint kortárs ősbemutatókat sorol fel.",
+          "hu": "Repertoárja a 16. századtól a jelenkorig terjed, és neki írt új műveket is tartalmaz.",
+          "dims": {
+            "rep": 1
+          }
+        },
+        {
+          "id": "m6",
+          "type": "tanterv, kurzusleírás",
+          "date": "2025-03",
+          "src": [
+            "p6"
+          ],
+          "lang": "en",
+          "quote": "In addition to lessons and master classes, organ majors take courses in service playing, organ literature, and improvisation.",
+          "context": "A Jacobs által vezetett orgonatanszék bemutatása a hallgatói hangverseny műsorfüzetében; ugyanez a szöveg a 2023. októberi füzetben is szerepel. Intézményi leírás, nem Jacobs személyes állásfoglalása a rögtönzésről.",
+          "hu": "Az orgonaszakosok az egyéni órák és mesterkurzusok mellett liturgikus játékot, orgonairodalmat és rögtönzést is tanulnak.",
+          "dims": {
+            "improv": 1
+          }
+        },
+        {
+          "id": "m7",
+          "type": "saját írás",
+          "date": "2021-02",
+          "src": [
+            "p5"
+          ],
+          "lang": "en",
+          "quote": "He was not a purist, and he never imposed his own style on his students. Rather, he magnified individual strengths and helped students develop their own unique voices and a personalized approach to the instrument.",
+          "context": "Jacobs megemlékezése egykori tanáráról és tanszékvezető elődjéről, John Weaverről. A mondat Weaver tanítását méltatja; az előző mondat szerint Weaver Bachot szívesebben játszotta modern orgonán. Itt nem mondja, hogy ő maga is így tanít, ezért a kijelentés háttér, dimenzió nélkül; a saját tanítására vonatkozó párja a 2006-os Diapason-interjúban szerepel.",
+          "hu": "Elismerően írja tanáráról, hogy nem volt purista, nem erőltette növendékeire a saját stílusát, hanem egyéni erősségeiket és saját hangjukat fejlesztette.",
+          "dims": {}
+        },
+        {
+          "id": "m8",
+          "type": "saját írás",
+          "date": "2021-02",
+          "src": [
+            "p5"
+          ],
+          "lang": "en",
+          "quote": "He preferred students to play from memory, even in lessons, to ensure every note was thoroughly considered.",
+          "context": "Ugyanabból a John Weaverről szóló megemlékezésből: Weaver tanári szokását írja le, közvetlenül azelőtt, hogy hozzátenné: az értelmezésben Weaver korántsem volt merev. Nem Jacobs saját hallgatóival szembeni követelménye, ezért nincs dimenzióhoz rendelve.",
+          "hu": "Tanára azt szerette, ha növendékei már az órákon is kívülről játszanak, hogy minden hangot alaposan átgondoljanak.",
+          "dims": {}
+        },
+        {
+          "id": "m9",
+          "type": "dokumentált gyakorlat",
+          "date": null,
+          "src": [
+            "p8"
+          ],
+          "lang": "en",
+          "quote": "Jacobs is known for playing demanding programs exclusively from memory.",
+          "context": "A Wikipédia-szócikk megállapítása Jacobs saját előadói gyakorlatáról; a szócikk szerint Messiaen, Bach, Brahms és Franck műveit is kívülről tudja. A hallgatóktól elvártakról nem szól, ezért nincs dimenzióhoz rendelve.",
+          "hu": "Nehéz műsorait köztudottan kizárólag kívülről játssza.",
+          "dims": {}
+        },
+        {
+          "id": "m10",
+          "type": "hivatalos életrajz",
+          "date": null,
+          "src": [
+            "p7"
+          ],
+          "lang": "en",
+          "quote": "As a teacher, he has also been a vocal proponent of the redeeming nature of traditional and contemporary classical music.",
+          "context": "A Curtis Institute végzettjéről közölt életrajzból; lényegében ugyanez a mondat a Juilliard 2019-es sajtóközleményében is szerepel. Az életrajz összefoglalása, nem Jacobs szó szerinti kijelentése. A populáris zenét nem említi, ezért sem a műfajok viszonyára, sem a klasszikus zene elsőbbségére nem bizonyíték.",
+          "hu": "Az életrajz szerint tanárként nyíltan hirdeti a hagyományos és a kortárs klasszikus zene megváltó, felemelő erejét.",
+          "dims": {}
+        },
+        {
+          "id": "m11",
+          "type": "interjú",
+          "date": "2005-03",
+          "src": [
+            "p9"
+          ],
+          "lang": "en",
+          "quote": "that is why so many people my age can say gladly that they feel the music of, say, Britney Spears, has the same impact on them as Beethoven. It comes from formation in a culture unable to take things really seriously.",
+          "context": "Jonathan Ambrosino portréja (Choir & Organ, 2005. március–április). A bírálat célpontja a szórakoztatóipar, amely Jacobs szerint nem akarja a fogyasztók egyéni zenei ízlését fejleszteni, és az a kultúra, amelyben a felszínes érzelmi hatás túl sokat számít. A cikkíró egy Alex Ross-szal folytatott rádióbeszélgetés felidézése után közli.",
+          "hu": "Azt bírálja, hogy kortársai közül sokan Britney Spears zenéjét ugyanolyan hatásúnak érzik, mint Beethovenét; ezt a komolyságra képtelen kultúra következményének tartja.",
+          "dims": {
+            "popview": -1,
+            "prim": 1
+          }
+        },
+        {
+          "id": "m12",
+          "type": "harmadik fél",
+          "date": "2005-03",
+          "src": [
+            "p9"
+          ],
+          "lang": "en",
+          "quote": "Jacobs chided Ross for what he perceives as",
+          "context": "A cikkíró összefoglalója, nem Jacobs szava: egy rádióinterjúban szemére vetette Alex Rossnak, a The New Yorker kritikusának, hogy engedékeny abban a kérdésben, elérheti-e a populáris zene a klasszikus zene kiválóságát. A cikk szerint Jacobs erről hallani sem akart. Maga a rádióbeszélgetés nem volt elérhető.",
+          "hu": "Az újságíró beszámolója szerint vitatta Alex Rossnak a populáris zenével szembeni békülékeny álláspontját.",
+          "dims": {}
+        },
+        {
+          "id": "m13",
+          "type": "interjú",
+          "date": "2005-03",
+          "src": [
+            "p9"
+          ],
+          "lang": "en",
+          "quote": "It liberates the soul from the page, as well as showing dedication to the music.",
+          "context": "Ugyanabban a portréban a kívülről játszásról, amelynek a cikkíró szerint elkötelezett híve. A folytatás szerint kívülről játszva a zene az ember mélyebb, lényegibb részéből jön. Előtte arról beszél, hogy hallgatóinál nem a gyakorlás időtartama, hanem a munka minősége számít.",
+          "hu": "A kívülről játszás felszabadítja a lelket a kotta alól, és a zene iránti odaadást mutatja.",
+          "dims": {
+            "techd": 1
+          }
+        },
+        {
+          "id": "m14",
+          "type": "interjú",
+          "date": "2005-03",
+          "src": [
+            "p9"
+          ],
+          "lang": "en",
+          "quote": "At the performance class, every student must play a new piece; most of them play from memory. I like the rigour of it, and the sense of community it fosters.",
+          "context": "Ugyanabban a portréban a juilliardi heti előadóóráról. A cikkíró bevezető mondata szerint a kemény munka, a szigorú gyakorlás és a kívülről játszás a tanterv alapeleme. Jacobs szavai szerint új darabot mindenkinek játszania kell, kívülről viszont a többség, nem mindenki játszik.",
+          "hu": "Az előadóórán minden hallgatónak új darabot kell játszania, többségük kívülről; Jacobs kedveli ennek szigorát és közösségformáló erejét.",
+          "dims": {
+            "techd": 1
+          }
+        },
+        {
+          "id": "m15",
+          "type": "interjú",
+          "date": "2006-02",
+          "src": [
+            "p10"
+          ],
+          "lang": "en",
+          "quote": "Popular culture is extremely destructive to beauty because it serves the opposite purpose of what true music and art serve—and that is, it numbs us. Because music is in the background and not the foreground, one is not expected to listen to it with this full spirit, being, mind—whatever term you wish to use. And that essentially desensitizes.",
+          "context": "Interjú (Joyce Johnson Robinson, The Diapason). A kérdés az volt, mit tehetnek az orgonisták egy olyan kultúrában, amely a zenét háttérzajként kezeli és a rövid, egyszerű zenét kedveli. Jacobs a populáris kultúra egészét bírálja, elsősorban a figyelmet nem igénylő háttérzene miatt; nem egyes művekről vagy műfajokról beszél.",
+          "hu": "A populáris kultúrát a szépségre nézve rombolónak tartja, mert szerinte eltompít: a háttérben szóló zene nem kíván teljes figyelmet, ezért érzéketlenné tesz.",
+          "dims": {
+            "popview": -2
+          }
+        },
+        {
+          "id": "m16",
+          "type": "interjú",
+          "date": "2006-02",
+          "src": [
+            "p10"
+          ],
+          "lang": "en",
+          "quote": "But yes, I have very broad tastes, with the exception that I’m not fond of most popular music. I maintain that Western art music is the pinnacle. But of course, that would be challenged by more and more people today.",
+          "context": "Ugyanabban az interjúban arra a kérdésre, milyen zenét hallgat még. Előtte kijelenti, hogy populáris szórakoztató zenét nem hallgat, azt „corrosive” (romboló) hatásúnak tartja, majd hat évszázad zenéjét sorolja a gregoriántól Dallapiccoláig. Jazzt, rockot vagy elektronikus zenét külön nem említ.",
+          "hu": "Ízlését szélesnek mondja, a populáris zene nagy részének kivételével; a nyugati műzenét tartja a csúcsnak, tudva, hogy ezt egyre többen vitatják.",
+          "dims": {
+            "prim": 2,
+            "popview": -1,
+            "genres": -1
+          }
+        },
+        {
+          "id": "m17",
+          "type": "interjú",
+          "date": "2006-02",
+          "src": [
+            "p10"
+          ],
+          "lang": "en",
+          "quote": "But there’s nothing wrong, too, with developing a different, even unorthodox concept of a piece, as long as the playing is expressive and compelling. That’s really the ultimate goal—it’s not about right and wrong, or what one should or shouldn’t do. Rule No. 1 is to MOVE the listener, and if the subsequent rules need to be broken to serve this first rule, so be it.",
+          "context": "Ugyanabban az interjúban Franck Prelúdium, fúga és variáció című művének új megközelítéséről. Hozzáteszi, hogy Cavaillé-Coll-orgonán a szerző utasításainak pontos követése is nagyszerű. A „hallgató megindítása” itt az előadói kifejezés célja, nem a műsor közönségigényhez igazítása.",
+          "hu": "Egy mű szokatlan felfogása is helyénvaló, ha a játék kifejező és meggyőző; az első szabály a hallgató megindítása, a többi ennek kedvéért megszeghető.",
+          "dims": {
+            "interp": 2
+          }
+        },
+        {
+          "id": "m18",
+          "type": "interjú",
+          "date": "2006-02",
+          "src": [
+            "p10"
+          ],
+          "lang": "en",
+          "quote": "I rejoice in playing the whole canon of the organ repertory. I would never want to be labeled a specialist; my interests are too extensive for that. I savor the ability to play a vast array of music.",
+          "context": "Ugyanabban az interjúban repertoárterveiről. Előtte a német romantikát, Regert, Hindemithet, a 20. századi franciákat, a Bach előtti mestereket és modern szerzőknek szánt felkéréseket említ; Bachot és Messiaent az orgona két összehasonlíthatatlan szerzőjének nevezi.",
+          "hu": "Az orgonairodalom egészét játssza, és nem szeretné, ha specialistának neveznék, mert ahhoz túl széles az érdeklődése.",
+          "dims": {
+            "vers": 2,
+            "rep": 1
+          }
+        },
+        {
+          "id": "m19",
+          "type": "interjú",
+          "date": "2006-02",
+          "src": [
+            "p10"
+          ],
+          "lang": "en",
+          "quote": "Both John Weaver and Thomas Murray allowed me to be my own musical voice; they didn’t try to impose their own style upon me. And that is something that I have taken from them, and applied to my own style of teaching.",
+          "context": "Ugyanabban az interjúban arról, mit tanult a Curtisben és a Yale-en. Itt mondja ki, hogy a tanáraitól tapasztalt elvet saját tanításában is követi.",
+          "hu": "Tanárai nem erőltették rá a saját stílusukat, és ezt az elvet a maga tanításában is alkalmazza.",
+          "dims": {
+            "flex": 1,
+            "interp": 1
+          }
+        },
+        {
+          "id": "m20",
+          "type": "interjú",
+          "date": "2006-02",
+          "src": [
+            "p10"
+          ],
+          "lang": "en",
+          "quote": "One thing that I insist on with each of my students is that they develop their own musical signature, right from the start. We don’t want any clones in the department—and there are none.",
+          "context": "Ugyanabban az interjúban a juilliardi hallgatók és a mesterkurzusok résztvevőinek összehasonlításáról. Hozzáteszi, hogy a változatosságot és a képzeletet nemcsak bátorítja, hanem meg is követeli.",
+          "hu": "Minden hallgatójától elvárja, hogy kezdettől saját zenei arcélt alakítson ki; „klónokat” nem akar a tanszéken.",
+          "dims": {
+            "flex": 1,
+            "interp": 1
+          }
+        },
+        {
+          "id": "m21",
+          "type": "interjú",
+          "date": "2006-02",
+          "src": [
+            "p10"
+          ],
+          "lang": "en",
+          "quote": "I believe that a teacher at Juilliard needs to be quite demanding with the students, but the students are highly motivated and always rise to the occasion.",
+          "context": "Ugyanabban a válaszban, közvetlenül az egyéni zenei arcél követelménye után: a magas elvárást és az egyéniség fejlesztését együtt említi.",
+          "hu": "Szerinte a Juilliard tanárának meglehetősen igényesnek kell lennie, a hallgatók pedig motiváltak és mindig megfelelnek a kihívásnak.",
+          "dims": {
+            "techd": 2
+          }
+        },
+        {
+          "id": "m22",
+          "type": "interjú",
+          "date": "2006-02",
+          "src": [
+            "p10"
+          ],
+          "lang": "en",
+          "quote": "I have some students who say, “Oh, I just can’t memorize,” and some students that it comes easy to. Well, there are ways to work at this—there aren’t short cuts, it’s difficult—but there are ways that one can improve.",
+          "context": "Ugyanabban az interjúban a regisztrálás és a kotta megjegyzéséről. Előtte bírálja azokat a tanárokat, akik akaratlanul is elbátortalanítják növendékeiket; ő a bennük rejlő lehetőségeket igyekszik kibontani. Kötelező előírást itt nem fogalmaz meg.",
+          "hu": "A kívülről játszás van, akinek könnyen megy, van, akinek nem; rövidebb út nincs, de munkával mindenki fejlődhet benne.",
+          "dims": {
+            "techd": 1
+          }
+        },
+        {
+          "id": "m23",
+          "type": "interjú",
+          "date": "2014-02",
+          "src": [
+            "p11"
+          ],
+          "lang": "en",
+          "quote": "Some organists lost sight of the point of music-making, which is to stir the soul - or, at the very least, to entertain. They assumed a more dogmatic approach to organ performance, where there is a right and a wrong way, instead of a strong or a weak one. Over time, organists became more concerned about what their peers thought of them than general audiences. As their playing gradually became more 'correct', the audiences for organ music diminished. Personally, I would rather be offended by a musical interpretation than bored!",
+          "context": "Interjú (Elijah Ho, The Counterpoints, 2014. február 14.) arra a kérdésre, mi történt az orgona gazdag hagyományaival. A bírálat az orgonisták szakmai belterjességének és a „helyes” előadás dogmájának szól.",
+          "hu": "Szerinte egyes orgonisták elfeledték, hogy a zene célja a lélek megindítása vagy legalább a szórakoztatás; a „helyes” játék és a pályatársak véleménye fontosabb lett a közönségnél, amely ezért megfogyatkozott.",
+          "dims": {
+            "interp": 2,
+            "aud": 1
+          }
+        },
+        {
+          "id": "m24",
+          "type": "interjú",
+          "date": "2014-02",
+          "src": [
+            "p11"
+          ],
+          "lang": "en",
+          "quote": "Style is of secondary importance, in my opinion. It is synonymous with fashion, and fashion constantly changes. A musician might make the voluntary decision to study historical performance practice techniques, but the main objective should always be to capture the essence of a piece of music, which, I believe, is fixed, unchanging, and immutable.",
+          "context": "Ugyanabban a válaszban, a dogmatikus előadásmód bírálatának folytatásaként. A historikus ismereteket nem veti el, hanem szabad választásnak tekinti. A mű változatlan lényegéről mondott fél mondat árnyalja az értelmezés szabadságáról vallott nézetét.",
+          "hu": "A stílus másodlagos és változó, mint a divat; a történeti előadói gyakorlat tanulmányozása szabad döntés, a cél azonban mindig a mű változatlan lényegének megragadása.",
+          "dims": {
+            "hip": -1
+          }
+        },
+        {
+          "id": "m25",
+          "type": "interjú",
+          "date": "2014-02",
+          "src": [
+            "p11"
+          ],
+          "lang": "en",
+          "quote": "hearing Mozart on a modern grand-piano is no less worthy, artistically speaking, than hearing it played on a more stylistically 'pure' forte-piano.",
+          "context": "Ugyanott, Wanda Landowska Pleyel-csembalón játszott Bachja mellett második példaként arra, hogy a nem korhű hangszer is lehet hiteles és meggyőző. A két hangszert egyenrangúnak mondja, nem a korhűt utasítja el.",
+          "hu": "Mozart modern zongorán művészileg nem kevésbé értékes, mint a stílusosan „tisztább” fortepianón.",
+          "dims": {
+            "hip": -1
+          }
+        },
+        {
+          "id": "m26",
+          "type": "interjú",
+          "date": "2014-02",
+          "src": [
+            "p11"
+          ],
+          "lang": "en",
+          "quote": "Then we'll be less satisfied with what the latest pop-star puts out – that’s not to say that one doesn’t have the right to listen to it – but I believe these pop hits are woefully incapable of offering a glimpse of all that music has been and has the potential to be.",
+          "context": "Ugyanabban az interjúban a zenekritika hanyatlásáról szóló válaszban. Előtte a zenei nevelés hiányát és azt bírálja, hogy minden álláspont egyformán érvényes véleménnyé vált. A mondat az aktuális popslágerekről szól, és kifejezetten elismeri mindenki jogát, hogy azt hallgassa, amit szeret.",
+          "hu": "A legújabb popslágereket mindenkinek joga van hallgatni, de szerinte ezek képtelenek megmutatni, mi mindent jelentett és jelenthet a zene.",
+          "dims": {
+            "popview": -1,
+            "prim": 1
+          }
+        },
+        {
+          "id": "m27",
+          "type": "harmadik fél",
+          "date": "2014-05",
+          "src": [
+            "p12"
+          ],
+          "lang": "en",
+          "quote": "First: return the organ to classical-music prominence. Then: return classical music to cultural prominence. The rest will follow.",
+          "context": "Matthew Guerrieri portréja (Yale Alumni Magazine, 2014. május–június). A cikkíró foglalja össze így Jacobs „tervét”; nem szó szerinti kijelentés, ezért csak háttér.",
+          "hu": "Az újságíró összefoglalója szerint előbb az orgonát akarja visszahelyezni a klasszikus zene, majd a klasszikus zenét a kultúra élvonalába.",
+          "dims": {}
+        },
+        {
+          "id": "m28",
+          "type": "dokumentált gyakorlat",
+          "date": "2014-05",
+          "src": [
+            "p12"
+          ],
+          "lang": "en",
+          "quote": "Jacobs has his Juilliard students engage in similar cultivations, partnering with student composers to create new pieces, or putting together chamber-music performances with other instrumentalists.",
+          "context": "Ugyanabban a portréban az ősbemutatók és együttműködések leírása után; a cikkíró tényközlése a tanszéki gyakorlatról. Klasszikus zenén belüli együttműködésről szól, nem műfajköziről. Ugyanezt a gyakorlatot 2015-ben saját szavaival is megerősíti, ezért itt nincs külön dimenzióhoz rendelve.",
+          "hu": "Juilliardi hallgatói zeneszerző szakos társaikkal új műveket hoznak létre, és más hangszeresekkel kamarazenélnek.",
+          "dims": {}
+        },
+        {
+          "id": "m29",
+          "type": "interjú",
+          "date": "2014-12",
+          "src": [
+            "p13"
+          ],
+          "lang": "en",
+          "quote": "Contemporary composers have become more attuned to audiences than 50 or 60 years ago. But, I’m not sure that’s always a good thing, because sometimes contemporary music caters to a shallow popularity and is lacking in depth, substance.",
+          "context": "Ebédbeszélgetés Peter Matthewsszal (Feast of Music, 1. rész), a kortárs zenéről. A bekezdés azzal kezdődik, hogy a kortárs zene nagy szószólójának mondja magát; a bírálat a felszínes népszerűséget kereső kortárs művekre vonatkozik, nem a popzenére.",
+          "hu": "A mai zeneszerzők jobban figyelnek a közönségre, de ezt nem tartja mindig jónak, mert a kortárs zene olykor a felszínes népszerűséget szolgálja ki, és nincs mélysége.",
+          "dims": {
+            "aud": -1
+          }
+        },
+        {
+          "id": "m30",
+          "type": "interjú",
+          "date": "2014-12",
+          "src": [
+            "p13"
+          ],
+          "lang": "en",
+          "quote": "As an artist, I’m not so interested in popularizing the organ. I’m interested in broadening its audience, certainly. But, especially to those who have high musical expectations.",
+          "context": "Ugyanabban a beszélgetésben az orgonazene közönségéről. Hozzáteszi, hogy hidat akar építeni a zene tágabb világához, és az orgonazene erejét mindenkihez el akarja juttatni, aki a zenére és a szépségre fogékony.",
+          "hu": "Művészként nem az orgona népszerűsítése érdekli, hanem közönségének bővítése, főként a magas zenei igényűek körében.",
+          "dims": {
+            "aud": -1
+          }
+        },
+        {
+          "id": "m31",
+          "type": "interjú",
+          "date": "2014-12",
+          "src": [
+            "p13"
+          ],
+          "lang": "en",
+          "quote": "I can think of few composers who elicit such strong opinions about how to interpret their music. I tend to be very open minded to a vast array of approaches.",
+          "context": "Ugyanabban a beszélgetésben Bach előadásáról. Hozzáteszi, hogy Bach személyisége bármely előadó egóját elnyeli, és a végén mindig Bachot halljuk.",
+          "hu": "Bach zenéjének előadásában nagyon sokféle megközelítésre nyitott.",
+          "dims": {
+            "interp": 1
+          }
+        },
+        {
+          "id": "m32",
+          "type": "interjú",
+          "date": "2014-12",
+          "src": [
+            "p14"
+          ],
+          "lang": "en",
+          "quote": "I’m not opposed to popular music at all. By all means, if you enjoy it, go ahead and listen to it. I’m not trying to take that away from anyone. But there will be something crucial missing if one’s diet consists of nothing but the latest songs from the Top 10 list.",
+          "context": "Ugyanennek a beszélgetésnek a 2. része, a populáris zenéről szóló szakasz eleje. A megengedő és a bíráló mondat egy gondolatmenet, ezért együtt idézzük. Hangneme enyhébb, mint a 2006-os interjúé.",
+          "hu": "Egyáltalán nem ellenzi a populáris zenét, és senkitől nem venné el; de szerinte lényeges dolog hiányzik annak, aki csak a legfrissebb slágereket hallgatja.",
+          "dims": {
+            "popview": -1
+          }
+        },
+        {
+          "id": "m33",
+          "type": "interjú",
+          "date": "2014-12",
+          "src": [
+            "p14"
+          ],
+          "lang": "en",
+          "quote": "It’s disturbing to observe that many people–even highly educated ones–possess so little desire to encounter music which extends beyond their own generation. Education–or even simple exposure–to the glorious legacy of western art music is valued so little in our time.",
+          "context": "Az előző idézet közvetlen folytatása: a bírálat a zenei nevelés és kíváncsiság hiányának szól, nem a populáris zene hallgatóinak vagy szerzőinek.",
+          "hu": "Nyugtalanítja, hogy sokan nem vágynak a saját nemzedékükén túli zenére, és hogy a nyugati műzene örökségének megismertetését ma alig értékelik.",
+          "dims": {
+            "prim": 1
+          }
+        },
+        {
+          "id": "m34",
+          "type": "interjú",
+          "date": "2014-12",
+          "src": [
+            "p14"
+          ],
+          "lang": "en",
+          "quote": "We mustn’t strive to adapt to popular culture, or accommodate it all of the time. I think we’d be much stronger and more convincing if we challenged it.",
+          "context": "Ugyanott a klasszikus zenéről: előtte azt mondja, hogy a klasszikus zenének sürgősen át kell gondolnia célját és helyét a kultúrában. Az „all of the time” megszorítás miatt nem teljes elutasítás; populáris művek műsorra tűzéséről vagy tanításáról nem beszél.",
+          "hu": "A klasszikus zenének nem kell mindig a populáris kultúrához igazodnia; meggyőzőbb volna, ha kihívást intézne hozzá.",
+          "dims": {
+            "aud": -1
+          }
+        },
+        {
+          "id": "m35",
+          "type": "interjú",
+          "date": "2014-12",
+          "src": [
+            "p14"
+          ],
+          "lang": "en",
+          "quote": "A large part of what I do with my students is training them to think differently about how to play the organ, and how to present organ music.",
+          "context": "Ugyanott a tanításról. Előtte az orgonisták világát a múltban merevnek és belterjesnek nevezi, amelyet fel kellett rázni; dicséri, hogy a fiatal nemzedék a nagyközönségnek, nem a pályatársaknak akar játszani.",
+          "hu": "Tanításának nagy része arra irányul, hogy hallgatói másként gondolkodjanak az orgonajátékról és az orgonazene bemutatásáról.",
+          "dims": {
+            "trad": 1
+          }
+        },
+        {
+          "id": "m36",
+          "type": "interjú",
+          "date": "2015-01",
+          "src": [
+            "p15"
+          ],
+          "lang": "en",
+          "quote": "So I’m able to be imaginative, and in some cases deviate from what the composer requested, to enhance effects I believe the composer was after.",
+          "context": "Interjú (Jeff Kaliss, San Francisco Classical Voice, 2015. január 22.) Messiaen Livre du Saint-Sacrement című művének regisztrálásáról a Davies Hall orgonáján. Az eltérést a szerző feltételezett szándékával indokolja, és arra hivatkozik, hogy Messiaent sem kötötték gúzsba a szabályok.",
+          "hu": "A regisztrálásban olykor eltér a szerző előírásától, hogy erősítse azt a hatást, amelyre szerinte a szerző törekedett.",
+          "dims": {
+            "interp": 1
+          }
+        },
+        {
+          "id": "m37",
+          "type": "interjú",
+          "date": "2015-01",
+          "src": [
+            "p15"
+          ],
+          "lang": "en",
+          "quote": "I require my own students to pair up with young composers who might be intimidated by the organ.",
+          "context": "Ugyanabban az interjúban arról, mi tartotta távol az orgonát a nagyközönségtől. Előtte az orgonisták merev dogmatizmusát bírálja, és új művek megrendelésére biztat. Más zeneszerzőkkel való munkáról szól, nem a hallgatók saját komponálásáról.",
+          "hu": "Hallgatóitól megköveteli, hogy fiatal zeneszerzőkkel dolgozzanak párban.",
+          "dims": {
+            "trad": 1
+          }
+        },
+        {
+          "id": "m38",
+          "type": "interjú",
+          "date": "2015-01",
+          "src": [
+            "p15"
+          ],
+          "lang": "en",
+          "quote": "Popular culture has its strengths. But if we care about our culture, we must be willing to criticize its flaws.",
+          "context": "Ugyanabban az interjúban arra a felvetésre, hogy ismert a populáris kultúrával szembeni kétkedése. A folytatásban a szemlélődés hiányát és a szüntelen háttérzenét bírálja. A kijelentés egyszerre elismerő és bíráló, és a populáris kultúra egészéről, nem a zenéről szól, ezért nincs dimenzióhoz rendelve.",
+          "hu": "A populáris kultúrának vannak erősségei, de aki törődik a kultúrával, annak a hibáit is bírálnia kell.",
+          "dims": {}
+        },
+        {
+          "id": "m39",
+          "type": "interjú",
+          "date": "2015-01",
+          "src": [
+            "p15"
+          ],
+          "lang": "en",
+          "quote": "He’s a former student of mine, I have high regard for him. We’re actually of different temperaments, and on some levels have different objectives, but we both are united in broadening the audience for organ music.",
+          "context": "Ugyanabban az interjúban Cameron Carpenterről, amikor a riporter kettejük „karizmatikus” hírét említi. Nem mond véleményt Carpenter műsorairól vagy átiratairól, ezért a műfajközi nyitottságra nem következtettünk belőle.",
+          "hu": "Nagyra becsüli egykori hallgatóját, Cameron Carpentert; céljaik részben eltérnek, de mindketten az orgonazene közönségét akarják bővíteni.",
+          "dims": {}
+        },
+        {
+          "id": "m40",
+          "type": "interjú",
+          "date": "2018-05",
+          "src": [
+            "p16"
+          ],
+          "lang": "en",
+          "quote": "To survive, an art form must evolve and each generation must contribute to it; therefore, it’s important to encourage living composers—composers of our time—to consider the instrument and its unique expressive potential.",
+          "context": "Interjú (Joyce Johnson Robinson, The Diapason; a beszélgetés 2018 májusában készült) a neki írt új művekről. Hozzáteszi, hogy hallgatóit is erre biztatja, és hogy nem minden új mű állja majd ki az idő próbáját.",
+          "hu": "A fennmaradáshoz a művészetnek fejlődnie kell, és minden nemzedéknek hozzá kell tennie; ezért fontos az élő zeneszerzők ösztönzése.",
+          "dims": {
+            "trad": 1,
+            "rep": 1
+          }
+        },
+        {
+          "id": "m41",
+          "type": "interjú",
+          "date": "2018-05",
+          "src": [
+            "p16"
+          ],
+          "lang": "en",
+          "quote": "We’re the custodians of timeless works of art and must be fully dedicated to studying and sharing them with the world in any way that we can, large and small.",
+          "context": "Ugyanabban az interjúban a zenei hivatásról, a Grammy-díjról szóló kérdés után: a ránk hagyományozott zenét a következő nemzedékeknek kell továbbadni.",
+          "hu": "A zenészek időtlen műalkotások őrzői, akiknek teljes odaadással kell azokat tanulmányozniuk és továbbadniuk.",
+          "dims": {
+            "trad": -1
+          }
+        },
+        {
+          "id": "m42",
+          "type": "interjú",
+          "date": "2018-05",
+          "src": [
+            "p16"
+          ],
+          "lang": "en",
+          "quote": "In some quarters of teaching, the primary concern is that the students learn the “correct” way to play and interpret music from a panel of “experts.” How stifling!",
+          "context": "Ugyanabban az interjúban a fiatal orgonisták nehézségeiről. A bírálat a szakma belterjességének és a „szakértői” jóváhagyást kereső tanításnak szól, konkrét személyt vagy iskolát nem nevez meg.",
+          "hu": "Fojtogatónak tartja, hogy a tanítás egyes köreiben az a fő szempont, hogy a hallgató „szakértőktől” tanulja meg a „helyes” előadásmódot.",
+          "dims": {
+            "interp": 1,
+            "flex": 1
+          }
+        },
+        {
+          "id": "m43",
+          "type": "interjú",
+          "date": "2018-05",
+          "src": [
+            "p16"
+          ],
+          "lang": "en",
+          "quote": "We should regularly visit museums, attend the opera, the symphony, and chamber music concerts, befriending other musicians who are not organists. Read literature, explore architecture, painting, and philosophy.",
+          "context": "Ugyanabban az interjúban, a szakma elszigeteltségének bírálata után: az orgonistáknak ki kell lépniük az orgonakarzatról. Populáris műfajokat nem említ.",
+          "hu": "Az orgonistáknak rendszeresen járniuk kell múzeumba, operába, hangversenyre, más zenészekkel kell barátkozniuk, és tájékozódniuk kell az irodalomban, a társművészetekben és a filozófiában.",
+          "dims": {
+            "vers": 1
+          }
+        },
+        {
+          "id": "m44",
+          "type": "saját írás",
+          "date": "2024-10",
+          "src": [
+            "p17"
+          ],
+          "lang": "en",
+          "quote": "And no new artistic territory will be charted through the commissioning of living composers. The instrument and the art form simply won’t be taken seriously.",
+          "context": "Saját cikke a BBC Music Magazine-ban arról, hogy a New York-i Geffen Hallba síporgona helyett elektronikus orgona került. A bírálat a hangszerpótlásnak szól, nem az elektronikus zenének; ugyanitt írja, hogy a valódi orgonához ragaszkodók nem ellenzik a technikai haladást. A megbízásokról szóló mondat csak mellékszál, ezért nincs dimenzióhoz rendelve.",
+          "hu": "Attól tart, hogy valódi orgona híján elmaradnak az élő zeneszerzőknek adott megbízások, és nem nyílnak új művészi területek.",
+          "dims": {}
+        }
+      ],
+      "dims": {
+        "rep": {
+          "why": "Több saját megnyilvánulás (2006, 2018, 2019, 2023), a hivatalos életrajz és a lexikon egybehangzóan széles, a középkortól a neki írt új művekig terjedő repertoárt mutat; az értéket sok, egyenként mérsékelt jelzés összege adja. Árnyalja, hogy ez a komponált klasszikus irodalmon belüli nyitottság: a populáris zene nagy részét kifejezetten kiveszi széles ízléséből."
+        },
+        "vers": {
+          "why": "2006-ban kimondja, hogy nem szeretné, ha specialistának neveznék, 2018-ban pedig az orgonisták elszigeteltségét bírálja és széles műveltséget sürget. Árnyalja, hogy egyetlen hangszerre összpontosít, saját zeneszerzői tevékenységére nincs adat, és Bachot és Messiaent teljes életmű-sorozatokkal emelte ki."
+        },
+        "trad": {
+          "why": "Több megnyilvánulás szerint a művészetnek fejlődnie kell: hallgatóitól megköveteli a zeneszerzőkkel való munkát, és az élő zeneszerzők ösztönzését sürgeti. Ellene szól, hogy 2018-ban, ugyanabban az interjúban, a zenészt időtlen művek őrzőjének nevezi; az újítás tehát a hagyomány folytatását szolgálja, és nem jelent szakítást vele."
+        },
+        "improv": {
+          "why": "A vezetése alatt álló tanszéken a rögtönzés a képzés része, ezért a jelzés enyhén a központi szerep felé mutat. Az alap gyenge: intézményi tantárgyleírás, amelyben a rögtönzés csak egy a tárgyak közül. Az interjúkban sem nyilatkozik róla; a zeneszerzőkkel való együttműködés nem azonos a saját komponálással."
+        },
+        "techd": {
+          "why": "2006-ban kimondja, hogy a Juilliard tanárának igényesnek kell lennie, 2005-ben pedig a heti új darabot előíró előadóóra szigorát dicséri, és a kívülről játszás mellett érvel. Árnyalja, hogy a kívülről játszás általános kötelezettségét saját szavaival nem mondja ki, a kívülről játszásnál a nehezebben haladókat bátorítja, nem szankcióról beszél, és a követelményt az egyéniség fejlesztésével együtt említi. Az idézetek mintegy húszévesek."
+        },
+        "interp": {
+          "why": "2006 és 2018 között négy lapban következetesen a „helyes” előadás dogmája ellen és az egyéni, megindító értelmezés mellett szól. Árnyalja, hogy a mű lényegét változatlannak tartja, és a szerzői előírástól való eltérést a szerző szándékával indokolja: a szabadság nem önkényt jelent."
+        },
+        "hip": {
+          "why": "Egyetlen 2014-es interjú két mondata szerint a stílus másodlagos, és a modern hangszer egyenrangú a korhűvel, vagyis a történeti hűséget nem tekinti mércének. Nem elutasítás: a historikus gyakorlat tanulmányozását szabad választásnak mondja, ezért az erősség mérsékelt."
+        },
+        "flex": {
+          "why": "2006-ban saját tanítási elvének nevezi, hogy nem erőlteti rá a stílusát a hallgatóra, és mindenkitől önálló zenei arcélt vár; 2018-ban a sablonos tanítást bírálja. Árnyalja, hogy ez főként a zenei egyéniségre vonatkozik: a munkára vonatkozó elvárásai egységesen magasak."
+        },
+        "popview": {
+          "why": "2005 és 2014 között négy különböző forrásban is értékkülönbséget jelez a klasszikus és a populáris zene között. A hangnem változott: 2006-ban a populáris kultúrát rombolónak nevezi, 2014 decemberében azt mondja, egyáltalán nem ellenzi a populáris zenét, csak a kizárólagos fogyasztását tartja szegényesnek; 2015-ben a populáris kultúra erősségeit is elismeri. Bírálata főleg a slágerekre és a háttérzenére irányul."
+        },
+        "genres": {
+          "why": "Egyetlen 2006-os kijelentés az alap: a populáris zene nagy részét nem kedveli. Ez saját hallgatói ízlése, és jazzt, rockot vagy elektronikus zenét külön nem említ, ezért az érték óvatos. A 2014-es, megengedőbb megfogalmazás („nem ellenzem”) enyhíti, de személyes nyitottságot nem állít.",
+          "only": [
+            "pop"
+          ]
+        },
+        "aud": {
+          "why": "Kétirányú: 2014 februárjában azt bírálja, hogy az orgonisták a közönség helyett pályatársaiknak játszottak, és a szórakoztatást is célként említi; ugyanazon év decemberében viszont elutasítja a népszerűség kiszolgálását és a populáris kultúrához igazodást. Összképe: a közönséget meg akarja szólítani, de a művészi mérce engedménye nélkül."
+        },
+        "prim": {
+          "why": "2006-ban nyíltan kimondja, hogy a nyugati műzene a csúcs, és 2005-ben, valamint 2014-ben két további beszélgetésben is annak kitüntetett örökségéről, illetve a popslágerek korlátairól szól. Árnyalja, hogy 2006-ban maga is jelzi, hogy álláspontja vitatott, és 2014-ben mások zenehallgatási szabadságát hangsúlyozza. A legerősebb kijelentés 2006-os, változatlan megismétlését később nem találtuk."
+        }
+      },
+      "values": [
+        {
+          "text": "Az orgonistától a sok évszázados repertoárhoz igazodó stílusbeli rugalmasságot vár.",
+          "st": [
+            "m1"
+          ]
+        },
+        {
+          "text": "Az orgonairodalmat a középkortól máig folytonosnak, az új művek írását e folyamat részének tekinti.",
+          "st": [
+            "m3"
+          ]
+        },
+        {
+          "text": "Műsoraiban az ismert művek mellé ritkán hallottakat, az egyháziak mellé világiakat állít.",
+          "st": [
+            "m2"
+          ]
+        },
+        {
+          "text": "Életrajza szerint tanárként a hagyományos és a kortárs klasszikus zene felemelő erejét hirdeti.",
+          "st": [
+            "m10"
+          ]
+        },
+        {
+          "text": "Minden hallgatótól saját zenei arcélt vár, és nem erőlteti rá a maga stílusát.",
+          "st": [
+            "m19",
+            "m20"
+          ]
+        },
+        {
+          "text": "A tanártól magas igényességet kíván, a hallgatóban rejlő lehetőségek kibontásával együtt.",
+          "st": [
+            "m21",
+            "m22"
+          ]
+        },
+        {
+          "text": "Fontosnak tartja a rendszeres, szigorú előadóórát, ahol mindenki új darabbal lép fel.",
+          "st": [
+            "m14"
+          ]
+        },
+        {
+          "text": "A kívülről játszást a zenében való elmélyülés eszközének tekinti.",
+          "st": [
+            "m13"
+          ]
+        },
+        {
+          "text": "Hallgatóitól megköveteli, hogy fiatal zeneszerzőkkel dolgozzanak együtt.",
+          "st": [
+            "m37",
+            "m28"
+          ]
+        },
+        {
+          "text": "Az orgonista ne zárkózzon a saját szakmájába: legyen széles zenei és kulturális műveltsége.",
+          "st": [
+            "m43"
+          ]
+        },
+        {
+          "text": "A „helyes” előadás dogmája helyett a meggyőző, megindító értelmezést helyezi előtérbe.",
+          "st": [
+            "m17",
+            "m23",
+            "m42"
+          ]
+        },
+        {
+          "text": "A nyugati műzene örökségének megismertetését a nevelés alapvető, ma elhanyagolt feladatának tartja.",
+          "st": [
+            "m33"
+          ]
+        }
+      ],
+      "gaps": [
+        "A filmzene művészeti értékéről egyik átnézett interjúban, cikkben vagy portréban sem szól; álláspontja ismeretlen.",
+        "A jazzről, a rockról és az elektronikus zenéről külön nem nyilatkozik; csak a populáris zene egészéről van kijelentése.",
+        "A műfajközi együttműködésről nem találtunk állásfoglalást: a dokumentált közös munkák zenekarokkal, kamarazenészekkel és zeneszerzőkkel, a klasszikus zenén belül folytak.",
+        "Populáris művek hangversenyre vagy oktatásba emeléséről nem találtunk kijelentést; a populáris kultúrához igazodás általános bírálatából ezt nem vezettük le.",
+        "A rögtönzés és a hallgatói komponálás szerepéről saját kijelentése nem ismert; csak a tanszék tantárgyleírása áll rendelkezésre.",
+        "A történetileg informált előadásmódról egyetlen interjúból van adat.",
+        "A tanszéki lapon közölt, a zenészi rugalmasságról szóló idézet eredetét és dátumát az interjúk sem adták meg."
+      ]
+    }
+  ],
+  "gaps": [
+    "A Juilliard Journal régi honlapjának öt cikke (köztük a zeneszerzésről, Bach triószonátáiról és a Bach-hangversenyről szóló) a letöltéskor nem volt elérhető: a kiszolgáló hibát adott.",
+    "Jacobs The Wall Street Journalban megjelent cikkei és több további interjúja nem engedélyezett honlapokon található, ezért kimaradt.",
+    "A Juilliard többi oktatójának szakmai profilját ez a részfájl még nem tartalmazza."
+  ]
+}

@@ -1,4 +1,5 @@
 /** Az alkalmazás állapota: világ, idő, képernyő, mentések. A szimulációt csak a tick és az exec belépési pontokon át módosítja. */
+import { migrateProfiles } from '../sim/prof.ts';
 import { acadYear } from '../sim/core.ts';
 import { newWorld } from '../sim/newgame.ts';
 import { exec, me, type Res, type Role } from '../sim/player.ts';
@@ -82,7 +83,7 @@ export class App {
   }
   // ---------------------------------------------------------------- mentések
   private body(): SaveBody { return this.L ? { zm: this.m!, link: this.L } : { zm: this.m! }; }
-  private restore(b: SaveBody): void { if (b.link && this.link?.is(b.link)) { this.L = b.link; this.m = this.L.zm; } else if (b.link) throw new Error('Ez közös (összekapcsolt) mentés: a politikai szimulációt is tartalmazó változatban tölthető be.'); else { this.L = null; this.m = b.zm; } this.enter(); }
+  private restore(b: SaveBody): void { if (b.link && this.link?.is(b.link)) { this.L = b.link; this.m = this.L.zm; } else if (b.link) throw new Error('Ez közös (összekapcsolt) mentés: a politikai szimulációt is tartalmazó változatban tölthető be.'); else { this.L = null; this.m = b.zm; } if (this.m) migrateProfiles(this.m); this.enter(); }
   async refresh(): Promise<void> { try { this.saves = await this.store.list(); } catch { this.saves = []; } this.draw(); }
   async save(auto = false): Promise<void> {
     const m = this.m; if (!m) return; const p = this.me, f = m.insts[m.focus];

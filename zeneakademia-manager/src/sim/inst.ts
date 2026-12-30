@@ -9,6 +9,7 @@ import { type RUnit, factYear, figureNear, foundedLater, headTitleIn, musicStart
 import { AR, DEPTS, MAJOR_HU, NAR, NPD, PD, PROG_YEARS, SK, c01, type DeptDef, type Major, type Prog } from './dims.ts';
 import { deptFor, liveDepts, rngOf, teachersOf, studentsOf, influence } from './core.ts';
 import { econOf } from './context.ts';
+import { repDefault } from './adims.ts';
 import { addReal, audition, enroll, mainMajor, makeStudent, makeTeacher } from './people.ts';
 import { ABROAD } from './names.ts';
 import type { Dept, Inst, Infra, MWorld, P, Policy } from './types.ts';
@@ -66,7 +67,7 @@ export function policyFrom(pos: readonly number[], iso: string, priv: boolean, s
   return { cur: cur.map((x) => Math.round((x / s) * 1000) / 1000), lesson: Math.round((60 + 40 * pos[PD.select]) / 5) * 5,
     adm: { thr: Math.round((0.37 + 0.19 * pos[PD.select]) * 1000) / 1000, w: w.map((x) => Math.round((x / ws) * 100) / 100), intl: Math.round((0.04 + 0.5 * pos[PD.intl]) * 100) / 100, fee: priv ? 0.9 : E.state > 0.8 ? 0.15 : 0.6, seats },
     exam: { strict: Math.round(clamp(0.3 + 0.5 * pos[PD.select] * (1 - 0.5 * a), 0.1, 0.95) * 100) / 100, jury: 0.2, dipl: [pos[PD.breadth] > 0.6, k > 0.6, false] },
-    mc: Math.round(2 + 10 * pos[PD.intl]), exch: Math.round((0.01 + 0.1 * pos[PD.intl]) * 100) / 100, tuition: E.fee, schol: priv ? 0.14 : 0.05, pay: 1, alloc: al.map((x) => Math.round((x / als) * 100) / 100), methods: {}, ...termsAt(year),  };
+    mc: Math.round(2 + 10 * pos[PD.intl]), exch: Math.round((0.01 + 0.1 * pos[PD.intl]) * 100) / 100, tuition: E.fee, schol: priv ? 0.14 : 0.05, pay: 1, alloc: al.map((x) => Math.round((x / als) * 100) / 100), methods: {}, ...termsAt(year), rep: repDefault(year) };
 }
 function makeInfra(X: InstModel, size: number, y: number, r: Rng): Infra {
   const sc = clamp(size / X.size, 0.15, 1), old = clamp((2026 - y) / 150, 0, 1);

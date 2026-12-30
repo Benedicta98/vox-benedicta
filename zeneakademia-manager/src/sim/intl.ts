@@ -3,6 +3,7 @@
  * összesített visszahatása az országukra (kulturális élet, oktatási színvonal, nemzetközi presztízs).
  * A rangsor a szimuláció saját mutatóiból számolt modellrangsor, nem valós felsőoktatási rangsor.
  */
+import { overShare } from './adims.ts';
 import { clamp } from '../engine/index.ts';
 import { PD, PROG_YEARS, SK, TR } from './dims.ts';
 import { acc, addStat, chron, fit, headcount, inst, leaveInst, liveInsts, note, prefOf, rngOf, studentsOf, teachersOf, yearOf } from './core.ts';
@@ -86,7 +87,7 @@ export function rankings(m: MWorld): void {
   for (const i of L) { i.acc.compEma = r3(0.7 * (i.acc.compEma ?? 1.5) + 0.3 * (i.acc.compPts ?? 0)); i.acc.compPts = 0; }
   // A presztízs viszonylagos: a teljesítménymutatót a mezőny középértékéhez mérjük, így a hírnév nem „inflálódik”, ha mindenki egyszerre javul.
   const sc = new Map(L.map((i) => [i.id, instScore(m, i).score])), old10 = L.filter((i) => yearOf(m) - i.founded >= 15), ref = (old10.length ? old10 : L).map((i) => sc.get(i.id)!).sort((a, b) => a - b), med = ref.length % 2 ? ref[ref.length >> 1] : (ref[ref.length / 2 - 1] + ref[ref.length / 2]) / 2;
-  for (const i of L) { const young = yearOf(m) - i.founded < 15 ? 0.05 : 0; i.prestige = r3(clamp(i.prestige + (clamp(PREST_MID + PREST_GAIN * (sc.get(i.id)! - med) - young, 0.1, 0.98) - i.prestige) / 9, 0.08, 0.98)); }
+  for (const i of L) { const young = yearOf(m) - i.founded < 15 ? 0.05 : 0; i.prestige = r3(clamp(i.prestige + (clamp(PREST_MID + PREST_GAIN * (sc.get(i.id)! - med) - young - 0.6 * overShare(yearOf(m), i.pol.rep ?? { pop: 0, film: 0 }), 0.1, 0.98) - i.prestige) / 9, 0.08, 0.98)); }
   m.rank = L.map((i): [string, number] => [i.id, i.prestige]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
   m.rank.forEach(([id], k) => { const i = m.insts[id]; (i.ser.rank ??= []).push(k + 1); });
   const f = m.insts[m.focus], now = m.rank.findIndex((x) => x[0] === m.focus) + 1, was = old.get(m.focus);

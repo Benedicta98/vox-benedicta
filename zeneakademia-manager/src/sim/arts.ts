@@ -4,6 +4,8 @@
  * az együttesek és a művek mind növelik az ismertséget, a kapcsolatokat és az intézmény hírét.
  * A versenyek és a művek kitaláltak (a szimuláció eseményei); valós verseny, fesztivál vagy mű neve nem szerepel.
  */
+import { affinity, apOf } from './adims.ts';
+import { viewOf } from './prof.ts';
 import { clamp, dlog, type Rng } from '../engine/index.ts';
 import { MAJOR_HU, NST, SK, STYLE_HU, STYLES, TR, type Major } from './dims.ts';
 import { acc, addStat, chron, inst, liveInsts, note, rngOf, shiftRel, studentsOf, teachersOf, uid, yearOf } from './core.ts';
@@ -60,6 +62,7 @@ const KINDS: { kind: string; need: Major[][]; suffix: string; lead: Major[] }[] 
   { kind: 'vonósnégyes', need: [['violin'], ['violin'], ['viola'], ['cello']], suffix: 'Vonósnégyes', lead: ['violin', 'viola', 'cello'] },
   { kind: 'zongoratrió', need: [['piano'], ['violin'], ['cello']], suffix: 'Trió', lead: ['piano', 'violin', 'cello'] },
   { kind: 'fúvósötös', need: [['flute'], ['oboe'], ['clarinet'], ['horn'], ['bassoon']], suffix: 'Fúvósötös', lead: ['flute', 'oboe', 'clarinet', 'horn', 'bassoon'] },
+  { kind: 'könnyűzenei együttes', need: [['pop', 'voice'], ['pop', 'guitar', 'piano'], ['pop', 'jazz', 'bass'], ['pop', 'perc']], suffix: 'Band', lead: ['pop'] },
   { kind: 'jazzformáció', need: [['jazz', 'sax', 'trumpet'], ['jazz', 'piano', 'guitar'], ['jazz', 'bass'], ['jazz', 'perc']], suffix: 'Quartet', lead: ['jazz', 'sax'] },
   { kind: 'régizene-együttes', need: [['early', 'harpsichord'], ['early', 'violin', 'flute'], ['early', 'cello', 'voice']], suffix: 'Consort', lead: ['early', 'harpsichord'] },
   { kind: 'énekegyüttes', need: [['voice', 'choir'], ['voice', 'choir'], ['voice', 'choir', 'church'], ['voice', 'choir', 'church']], suffix: 'Énekegyüttes', lead: ['voice', 'choir', 'church'] },
@@ -102,7 +105,7 @@ function ensemblesMonth(m: MWorld): void {
 function end(m: MWorld, e: Ensemble, why: string): void { e.ended = m.day || 1; if (e.fame > 0.4) chron(m, 'art', `Feloszlott ${e.name} (${e.kind}): ${why}.`, { inst: e.inst ?? undefined, w: 0.35 }); }
 
 // ---------------------------------------------------------------- havi lépés
-const PERF = new Set<string>(['musicology', 'pedagogy', 'composition']);
+const PERF = new Set<string>(['musicology', 'pedagogy', 'composition', 'film']);
 /** A tanítási hónapok művészeti élete minden intézményben. */
 export function artsMonth(m: MWorld): void {
   const busy = new Map<string, number>(); for (const e of live(m)) for (const id of e.members) busy.set(id, (busy.get(id) ?? 0) + 1);
@@ -117,11 +120,33 @@ export function artsMonth(m: MWorld): void {
     for (const p of [...T, ...S]) { const cmp = p.major === 'composition'; if (!cmp && p.sk[SK.creat] < 0.66) continue; if (!r.bool(cmp ? 0.07 : 0.008 + 0.03 * (i.pol.cur[6] + i.pol.cur[5]))) continue; const w = compose(m, p, r); if (r.bool(0.5 + 0.4 * cp.level - 0.3)) { w.prem = true; acc(i, 'prem'); if (w.q > 0.8 && (focus || w.q > 0.9)) chron(m, 'art', `Ősbemutató ${i.short} hangversenytermében: ${p.name} – ${w.title}.`, { inst: i.id, who: [p.id], w: focus ? 0.42 : 0.3 }); } }
     // együttesalapítás: a kamarazene súlya a tantervben és a hallgatók együttműködési készsége szerint
     const nE = live(m).filter((e) => e.inst === i.id).length; if (nE < 3 + S.length / 22 && r.bool(clamp(0.06 + 1.2 * i.pol.cur[1] + 0.2 * (i.pos[4] - 0.4), 0.02, 0.6))) { const f = r.weighted([...S, ...T.filter((t) => !t.q)], (p) => ((busy.get(p.id) ?? 0) || p.s?.exch ? 0 : Math.max(0, p.sk[SK.ens] - 0.42) * (p.q ? 0.3 : 0.3 + p.tr[TR.coop]))); if (f) foundEnsemble(m, i, f, r, busy); }
+    // műfajközi est: a műsorpolitika engedi, a kezdeményező és a társ szakmai profilja viszi
+    if ((i.pol.rep?.cross ?? 0) > 0 && r.bool(0.05 * i.pol.rep.cross)) crossProject(m, i, r, T, cp.att);
     // mesterkurzusok: a vendég egy másik intézmény ismert oktatója
     if (i.pol.mc > 0 && r.bool(Math.min(0.95, i.pol.mc / 10))) masterclass(m, i, r);
   }
   ensemblesMonth(m);
   if (m.works.length > 520) { const keep = new Set([...m.works].sort((a, b) => b.q - a.q || (a.id < b.id ? -1 : 1)).slice(0, 260).map((w) => w.id)); m.works = m.works.filter((w) => keep.has(w.id) || m.day - w.day < 365 * 2); }
+}
+/**
+ * Műfajközi est: két, különböző tanszéken tanító oktató közös produkciója. A kezdeményező az, akinek a műfajközi munkáról ismert, támogató álláspontja van;
+ * a társat a szakmai közelség is vonzza. Akinek a kérdésben nincs ismert álláspontja, azt a program nem lépteti fel ilyen esten. Szimulált esemény.
+ */
+function crossProject(m: MWorld, i: Inst, r: Rng, T: P[], att: number): void {
+  const view = (t: P): number | null => (PERF.has(t.major) ? null : viewOf(t, 'cross'));
+  const a = r.weighted(T, (t) => { const x = view(t); return x == null ? 0 : Math.max(0, x - 0.45) ** 2 * (0.3 + t.fame); }); if (!a) return;
+  const b = r.weighted(T.filter((t) => t.id !== a.id && t.dept !== a.dept), (t) => { const x = view(t); return x == null ? 0 : Math.max(0, x - 0.4) * (0.2 + (affinity(apOf(a), apOf(t)) ?? 0.5)); }); if (!b) return;
+  for (const p of [a, b]) { p.t!.concerts++; p.sk[SK.net] = clamp(p.sk[SK.net] + 0.004, 0, 0.97); p.fame = clamp(p.fame + 0.003 * (1.1 - p.fame), 0, 1); note(m, p, `Műfajközi est: közös produkció ${(p === a ? b : a).name} társaságában.`); }
+  if (!(a.q && b.q)) shiftRel(a, b, 6);
+  acc(i, 'crossP'); acc(i, 'aud', att * 1.15); addStat(m, 'cross');
+  if (i.id === m.focus && r.bool(0.6)) chron(m, 'art', `Műfajközi est ${i.short} hangversenytermében: ${a.name} (${MAJOR_HU[a.major]}) és ${b.name} (${MAJOR_HU[b.major]}) közös produkciója.`, { inst: i.id, who: [a.id, b.id], w: 0.3 });
+}
+/** Az intézmény műsorszerkezete: a műsorpolitika szerinti filmzenei és populáris arány, a maradék az oktatók (ismertséggel súlyozott) repertoárja szerint. */
+export function progOf(m: MWorld, i: Inst): { name: string; share: number; pol?: boolean }[] {
+  const T = teachersOf(m, i).filter((t) => !PERF.has(t.major)), R = i.pol.rep ?? { pop: 0, film: 0, cross: 0 }, mean = new Array(NST).fill(0); let w = 0;
+  for (const t of T) { const k = 0.2 + t.fame; for (let j = 0; j < NST; j++) mean[j] += k * (t.taste[j] ?? 0); w += k; }
+  const rest = 1 - R.pop - R.film, s = mean.reduce((x, y) => x + y, 0) || 1;
+  return [...STYLES.map((st, j) => ({ name: STYLE_HU[st], share: w ? (rest * mean[j]) / s : 0 })), { name: 'filmzene', share: R.film, pol: true }, { name: 'populáris zene (pop, rock, elektronikus)', share: R.pop, pol: true }];
 }
 function masterclass(m: MWorld, i: Inst, r: Rng): void {
   const others = liveInsts(m).filter((o) => o.id !== i.id && relation(m, i.iso, o.iso) > -25); if (!others.length) return;

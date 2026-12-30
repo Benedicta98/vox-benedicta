@@ -1,0 +1,3229 @@
+{
+  "inst": "lfze",
+  "researched": "2026-12-30",
+  "sources": [
+    {
+      "id": "tort",
+      "url": "https://lfze.hu/billentyus-es-akkordikus-hangszerek-tanszeke/a-tanszek-tortenete-117077",
+      "title": "A tanszék története (Billentyűs és Akkordikus Hangszerek Tanszéke)",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "bill",
+      "url": "https://lfze.hu/billentyus-es-akkordikus-hangszerek-tanszeke",
+      "title": "Billentyűs és Akkordikus Hangszerek Tanszéke",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "evk82",
+      "url": "https://lfze.hu/data/files/Zeneakademia-1982-83-evkonyv.pdf",
+      "title": "A Liszt Ferenc Zeneművészeti Főiskola évkönyve 1982/83",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official-doc",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "1983",
+      "archiveOf": null
+    },
+    {
+      "id": "evk01",
+      "url": "https://lfze.hu/data/files/Zeneakademia-2001-02-evkonyv.pdf",
+      "title": "A Liszt Ferenc Zeneművészeti Egyetem évkönyve 2001/2002",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official-doc",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2002",
+      "archiveOf": null
+    },
+    {
+      "id": "int13",
+      "url": "https://lfze.hu/hirek/az-orgona-tanszak-nyitottsagat-szeretnenk-hangsulyozni-interju-fassang-laszloval-113266",
+      "title": "Az orgona tanszak nyitottságát szeretnénk hangsúlyozni – interjú Fassang Lászlóval",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2013-06-05",
+      "archiveOf": null
+    },
+    {
+      "id": "mupa14",
+      "url": "https://lfze.hu/hirek/a-zeneakademia-orgona-tanszaka-a-mupaban-113129",
+      "title": "A Zeneakadémia orgona tanszaka a Müpában",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2014-01-10",
+      "archiveOf": null
+    },
+    {
+      "id": "cons14",
+      "url": "https://lfze.hu/hirek/osztol-a-conservatoire-on-is-tanit-fassang-laszlo-116183",
+      "title": "Ősztől a Conservatoire-on is tanít Fassang László",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2014-02-26",
+      "archiveOf": null
+    },
+    {
+      "id": "down12",
+      "url": "https://lfze.hu/hirek/de-jo-lenne-egy-ilyen-a-suliba-fassang-laszlo-rendhagyo-orgona-bemutatoja-down-szindromas-gyerekeknek-113383",
+      "title": "„De jó lenne egy ilyen a suliba!” – Fassang László rendhagyó orgona-bemutatója",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2012-12-11",
+      "archiveOf": null
+    },
+    {
+      "id": "nyilt13",
+      "url": "https://lfze.hu/hirek/nyilt-napot-rendez-az-orgona-tanszak-113306",
+      "title": "Nyílt napot rendez az orgona tanszak",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2013-04-01",
+      "archiveOf": null
+    },
+    {
+      "id": "csoda21",
+      "url": "https://lfze.hu/programok/2021-03-28-a-csodabogar-zongorista-9814",
+      "title": "A csodabogár zongorista (Liszt-kukacok Akadémiája)",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2021-03-28",
+      "archiveOf": null
+    },
+    {
+      "id": "francia19",
+      "url": "https://lfze.hu/hirek/tortenelmi-francia-orgonak-nyomaban-119051",
+      "title": "Történelmi francia orgonák nyomában",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2019-06-17",
+      "archiveOf": null
+    },
+    {
+      "id": "tsz20",
+      "url": "https://lfze.hu/programok/orgona-tanszak-9432",
+      "title": "Orgona tanszak (hangverseny a Nagyteremben)",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2020-10-18",
+      "archiveOf": null
+    },
+    {
+      "id": "vizsga20",
+      "url": "https://lfze.hu/programok/2020-01-31-orgona-felevi-vizsgakoncert-ba-9297",
+      "title": "Orgona félévi vizsgakoncert (BA)",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2020-01-31",
+      "archiveOf": null
+    },
+    {
+      "id": "organo11",
+      "url": "https://lfze.hu/hirek/organologiai-tanfolyam-a-zeneakademian-113668",
+      "title": "Organológiai tanfolyam a Zeneakadémián",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2011-07-20",
+      "archiveOf": null
+    },
+    {
+      "id": "hajdu18",
+      "url": "https://lfze.hu/hirek/az-orgona-szak-latogatasa-hajduboszormenyben-117454",
+      "title": "Az orgona szak látogatása Hajdúböszörményben",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2018-09-11",
+      "archiveOf": null
+    },
+    {
+      "id": "antalffy18",
+      "url": "https://lfze.hu/programok/2018-12-21-szabo-balazs-orgonaestje-8030",
+      "title": "Szabó Balázs orgonaestje – Hommage à Antalffy",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2018-12-21",
+      "archiveOf": null
+    },
+    {
+      "id": "nemet23",
+      "url": "https://lfze.hu/hirek/nemetorszag-tortenelmi-orgonait-tanulmanyoztak-a-zeneakademia-novendekei-125413",
+      "title": "Németország történelmi orgonáit tanulmányozták a Zeneakadémia növendékei",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2023-10-17",
+      "archiveOf": null
+    },
+    {
+      "id": "gardonyi26",
+      "url": "https://lfze.hu/programok/orgona-ev-vegi-vizsgakoncert-14543",
+      "title": "Orgona év végi vizsgakoncert – Gárdonyi 80",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2026-06-10",
+      "archiveOf": null
+    },
+    {
+      "id": "pj",
+      "url": "https://lfze.hu/oktatok/palur-janos-642",
+      "title": "Pálúr János (oktatói adatlap)",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "szb",
+      "url": "https://lfze.hu/oktatok/szabo-balazs-49",
+      "title": "Szabó Balázs (oktatói adatlap)",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "bt",
+      "url": "https://lfze.hu/oktatok/bodiss-tamas-273",
+      "title": "Bódiss Tamás (oktatói adatlap)",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "ep",
+      "url": "https://lfze.hu/oktatok/dr-enyedi-pal-275",
+      "title": "Dr. Enyedi Pál (oktatói adatlap)",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "uni22",
+      "url": "https://lfze.hu/programok/a-magyar-unitarius-egyhaz-orgonai-i-konyvbemutato-10797",
+      "title": "A Magyar Unitárius Egyház orgonái I. – könyvbemutató",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2022-04-28",
+      "archiveOf": null
+    },
+    {
+      "id": "hml",
+      "url": "https://lfze.hu/oktatok/dr-horvath-marton-levente-344",
+      "title": "Dr. Horváth Márton Levente (oktatói adatlap)",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "kort19",
+      "url": "https://lfze.hu/programok/az-egyhazzene-tanszek-kortars-liturgiaja-8815",
+      "title": "Az Egyházzene Tanszék kortárs liturgiája",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2019-05-22",
+      "archiveOf": null
+    },
+    {
+      "id": "mj",
+      "url": "https://lfze.hu/oktatok/dr-mezei-janos-658",
+      "title": "Dr. Mezei János (oktatói adatlap)",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "pd",
+      "url": "https://lfze.hu/oktatok/petery-dora-laura-960",
+      "title": "Pétery Dóra Laura (oktatói adatlap)",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "poznan24",
+      "url": "https://lfze.hu/hirek/lengyelorszagban-tanitott-es-koncertezett-a-zeneakademia-oktatoja-126518",
+      "title": "Lengyelországban tanított és koncertezett a Zeneakadémia oktatója",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2024-11-28",
+      "archiveOf": null
+    },
+    {
+      "id": "cage23",
+      "url": "https://lfze.hu/programok/2023-11-15-amilyen-lassan-csak-lehet-12106",
+      "title": "„Amilyen lassan csak lehet” – orgonameditáció",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2023-11-15",
+      "archiveOf": null
+    },
+    {
+      "id": "lgnekr",
+      "url": "https://lfze.hu/hirek/lehotka-gabor-nekrolog-113947",
+      "title": "Lehotka Gábor nekrológ",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem",
+      "kind": "official",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2009-12-30",
+      "archiveOf": null
+    },
+    {
+      "id": "wfl",
+      "url": "https://hu.wikipedia.org/wiki/Fassang_L%C3%A1szl%C3%B3",
+      "title": "Fassang László – Wikipédia",
+      "publisher": "Wikipédia",
+      "kind": "encyclopedia",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "wpj",
+      "url": "https://hu.wikipedia.org/wiki/P%C3%A1l%C3%BAr_J%C3%A1nos",
+      "title": "Pálúr János – Wikipédia",
+      "publisher": "Wikipédia",
+      "kind": "encyclopedia",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "wszb",
+      "url": "https://hu.wikipedia.org/wiki/Szab%C3%B3_Bal%C3%A1zs_%28orgonam%C5%B1v%C3%A9sz%29",
+      "title": "Szabó Balázs (orgonaművész) – Wikipédia",
+      "publisher": "Wikipédia",
+      "kind": "encyclopedia",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "wszben",
+      "url": "https://en.wikipedia.org/wiki/Bal%C3%A1zs_Szab%C3%B3",
+      "title": "Balázs Szabó – Wikipedia",
+      "publisher": "Wikipédia",
+      "kind": "encyclopedia",
+      "lang": "en",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "wlg",
+      "url": "https://hu.wikipedia.org/wiki/Lehotka_G%C3%A1bor",
+      "title": "Lehotka Gábor – Wikipédia",
+      "publisher": "Wikipédia",
+      "kind": "encyclopedia",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "wgf",
+      "url": "https://hu.wikipedia.org/wiki/Gergely_Ferenc",
+      "title": "Gergely Ferenc – Wikipédia",
+      "publisher": "Wikipédia",
+      "kind": "encyclopedia",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": null,
+      "archiveOf": null
+    },
+    {
+      "id": "info24",
+      "url": "https://infostart.hu/kultura/2024/01/26/uj-dimenziokat-nyit-meg-a-mupa-a-kozonseg-elott",
+      "title": "Új dimenziókat nyit meg a Müpa a közönség előtt",
+      "publisher": "Infostart",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2024-01-26",
+      "archiveOf": null
+    },
+    {
+      "id": "telex26",
+      "url": "https://telex.hu/karakter/kultura/2026/01/13/erdekesebb-kaja-a-lecso-ha-pepperonatanak-hivjuk",
+      "title": "A kocsonyába nem kell spenót, se tintahal",
+      "publisher": "Telex",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2026-01-13",
+      "archiveOf": null
+    },
+    {
+      "id": "edu11",
+      "url": "https://eduline.hu/felsooktatas/20110528_orgona_verseny_magyar_gyoztes",
+      "title": "Magyar zeneművész szerezte meg az első helyet a nemzetközi versenyen",
+      "publisher": "Eduline",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2011-05-28",
+      "archiveOf": null
+    },
+    {
+      "id": "fi15",
+      "url": "https://fidelio.hu/jazz-world/mintha-egy-masik-dimenzioba-lepnenk-at-34879.html",
+      "title": "„Mintha egy másik dimenzióba lépnénk át”",
+      "publisher": "Fidelio",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2015-01-05",
+      "archiveOf": null
+    },
+    {
+      "id": "fi12",
+      "url": "https://fidelio.hu/jazz-world/fassang-laszlo-biznunk-kell-egymasban-66181.html",
+      "title": "Fassang László: „Bíznunk kell egymásban”",
+      "publisher": "Fidelio",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2012-04-17",
+      "archiveOf": null
+    },
+    {
+      "id": "fi15b",
+      "url": "https://fidelio.hu/klasszikus/budapesttol-parizsig-24259.html",
+      "title": "Budapesttől Párizsig",
+      "publisher": "Fidelio",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2015-11-20",
+      "archiveOf": null
+    },
+    {
+      "id": "fi15c",
+      "url": "https://fidelio.hu/klasszikus/improvizaciok-dobokockaval-es-stopperoraval-34144.html",
+      "title": "Improvizációk dobókockával és stopperórával",
+      "publisher": "Fidelio",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2015-01-19",
+      "archiveOf": null
+    },
+    {
+      "id": "fi18",
+      "url": "https://fidelio.hu/klasszikus/szabo-balazs-a-zeneakademia-orgonajarol-roncsbol-remekmuvet-140791.html",
+      "title": "Szabó Balázs a Zeneakadémia orgonájáról: Roncsból remekművet",
+      "publisher": "Fidelio",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2018-11-15",
+      "archiveOf": null
+    },
+    {
+      "id": "fi16",
+      "url": "https://fidelio.hu/klasszikus/lemezen-max-reger-koral-fantaziai-20197.html",
+      "title": "Lemezen Max Reger korál-fantáziái",
+      "publisher": "Fidelio",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2016-03-11",
+      "archiveOf": null
+    },
+    {
+      "id": "fi10",
+      "url": "https://fidelio.hu/klasszikus/egyhazzenesz-doktoranduszok-osbemutatoi-94147.html",
+      "title": "Egyházzenész doktoranduszok ősbemutatói",
+      "publisher": "Fidelio",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2010-04-30",
+      "archiveOf": null
+    },
+    {
+      "id": "pa22",
+      "url": "https://papageno.hu/featured/2022/04/fassang-laszlo-a-vegso-forma-egy-improvizativ-mukodes-eredmenye/",
+      "title": "Fassang László: „A végső forma egy improvizatív működés eredménye”",
+      "publisher": "Papageno",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2022-04-20",
+      "archiveOf": null
+    },
+    {
+      "id": "pa24",
+      "url": "https://papageno.hu/blogok/mupa-magazin/2024/02/fassang-laszlo-interju-hammond-orgona/",
+      "title": "Fassang László: „A Hammond-orgona hangja sosem fárad el”",
+      "publisher": "Papageno",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2024-02-16",
+      "archiveOf": null
+    },
+    {
+      "id": "pa22b",
+      "url": "https://papageno.hu/blogok/mupa-magazin/2022/09/fassang-laszlo-egy-orgonaparbajra-nem-lehet-felkeszulni/",
+      "title": "Fassang László: „Egy orgonapárbajra nem lehet felkészülni”",
+      "publisher": "Papageno",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2022-09-27",
+      "archiveOf": null
+    },
+    {
+      "id": "pa21",
+      "url": "https://papageno.hu/blogok/mupa-magazin/2021/10/fassang-laszlo-interju-cesar-franck-orgona/",
+      "title": "Fassang László: „César Franck alapozta meg a modern 20. századi orgonazenét”",
+      "publisher": "Papageno",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2021-10-28",
+      "archiveOf": null
+    },
+    {
+      "id": "pa18",
+      "url": "https://papageno.hu/featured/2018/07/petery-dora-koncertjevel-folytatodik-a-bach-osszes-orgonamuve-sorozat/",
+      "title": "Pétery Dóra: „Ez az orgona a legvadabb kísérletezésre inspirál”",
+      "publisher": "Papageno",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2018-07-25",
+      "archiveOf": null
+    },
+    {
+      "id": "pa26",
+      "url": "https://papageno.hu/zene/2026/05/ujlelekzene-szervita-ter/",
+      "title": "Víz, víz, víz és két ősbemutató az ÚjLélekZene sorozat Szervita téri koncertjén",
+      "publisher": "Papageno",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2026-05",
+      "archiveOf": null
+    },
+    {
+      "id": "fdla",
+      "url": "https://real-phd.mtak.hu/2244/1/FassangLaszlo.pdf",
+      "title": "Lejegyzés és előadás viszonya Ligeti György orgonaműveiben (doktori értekezés)",
+      "publisher": "Liszt Ferenc Zeneművészeti Egyetem – REAL-PhD",
+      "kind": "scholarly",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2016",
+      "archiveOf": null
+    },
+    {
+      "id": "mk21",
+      "url": "https://www.magyarkurir.hu/hirek/igehirdetes-orgonaszoval-palur-janos-az-improvizacio-muveszeterol",
+      "title": "Igehirdetés orgonaszóval – Pálúr János az improvizáció művészetéről",
+      "publisher": "Magyar Kurír",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2021-03-06",
+      "archiveOf": null
+    },
+    {
+      "id": "mk16",
+      "url": "https://www.magyarkurir.hu/hirek/madaradante-horvath-marton-levente-zenemuvenek-bemutatoja-parbeszed-hazaban",
+      "title": "„Madaradante” – Horváth Márton Levente zeneművének bemutatója a Párbeszéd Házában",
+      "publisher": "Magyar Kurír",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2016-09-18",
+      "archiveOf": null
+    },
+    {
+      "id": "rf26",
+      "url": "https://reformatus.hu/egyhazunk/hirek/szimfonikus-istentisztelet-mint-misszios-eszkoz-fasori-gyulekezet/",
+      "title": "Szimfonikus istentisztelet mint missziós eszköz",
+      "publisher": "Magyarországi Református Egyház",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2026-06",
+      "archiveOf": null
+    },
+    {
+      "id": "rf25",
+      "url": "https://reformatus.hu/egyhazunk/hirek/lelek-es-hang-egy-terben/",
+      "title": "Lélek és hang egy térben",
+      "publisher": "Magyarországi Református Egyház",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2025-07-28",
+      "archiveOf": null
+    },
+    {
+      "id": "rf25b",
+      "url": "https://reformatus.hu/misszio/hirek/hozza-mar-azt-a-jo-gitarosat/",
+      "title": "„Hozza már azt a jó gitárosat!”",
+      "publisher": "Magyarországi Református Egyház",
+      "kind": "press",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2025-11-27",
+      "archiveOf": null
+    },
+    {
+      "id": "me13",
+      "url": "https://mez.egyhazzene.hu/pdf/21/21_01_051057.pdf",
+      "title": "Enyedi Pál: Minek nekünk orgona? Orgona, orgonajáték és orgonaoktatás az egyházban",
+      "publisher": "Magyar Egyházzene",
+      "kind": "journal",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2013",
+      "archiveOf": null
+    },
+    {
+      "id": "me14",
+      "url": "https://mez.egyhazzene.hu/pdf/22/22_04_427430.pdf",
+      "title": "A csillaghegy-békásmegyeri evangélikus gyülekezet orgonista-kántora (Evangélikus kántortól)",
+      "publisher": "Magyar Egyházzene",
+      "kind": "journal",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2014",
+      "archiveOf": null
+    },
+    {
+      "id": "me02",
+      "url": "https://mez.egyhazzene.hu/pdf/10/10_23_189195.pdf",
+      "title": "Enyedi Pál: Az orgona helye a katolikus templomban",
+      "publisher": "Magyar Egyházzene",
+      "kind": "journal",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2002",
+      "archiveOf": null
+    },
+    {
+      "id": "me07",
+      "url": "https://mez.egyhazzene.hu/pdf/15/15_02_167174.pdf",
+      "title": "Bódiss Tamás: Liturgia és gyülekezeti éneklés",
+      "publisher": "Magyar Egyházzene",
+      "kind": "journal",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2008",
+      "archiveOf": null
+    },
+    {
+      "id": "me01",
+      "url": "https://mez.egyhazzene.hu/pdf/09/09_01_153154.pdf",
+      "title": "Bódiss Tamás: Az európai egyházzene mai témái",
+      "publisher": "Magyar Egyházzene",
+      "kind": "journal",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "2001",
+      "archiveOf": null
+    },
+    {
+      "id": "me96",
+      "url": "https://mez.egyhazzene.hu/pdf/04/04_02_247252.pdf",
+      "title": "Lehotka Gábor: J. S. Bach Orgel-Büchleinje valóban orgonaiskola",
+      "publisher": "Magyar Egyházzene",
+      "kind": "journal",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "1996",
+      "archiveOf": null
+    },
+    {
+      "id": "me95",
+      "url": "https://mez.egyhazzene.hu/pdf/03/03_03_371374.pdf",
+      "title": "„Feri bácsi” – beszélgetés Gergely Ferenccel",
+      "publisher": "Magyar Egyházzene",
+      "kind": "journal",
+      "lang": "hu",
+      "accessed": "2026-12-30",
+      "published": "1995",
+      "archiveOf": null
+    }
+  ],
+  "units": [
+    {
+      "name": "Orgona tanszak",
+      "kind": "division",
+      "parent": null,
+      "fieldsEn": [
+        "organ"
+      ],
+      "from": "1882",
+      "to": null,
+      "src": [
+        "tort",
+        "tsz20"
+      ],
+      "quote": "Az orgona szak a Zeneakadémia megalapítása után 7 évvel indul el 1882-ben, Schlauch Lőrinc vezette igazgatótanács javaslatára. Az orgona tanszak vezetésére a német Hans Koesslert kérték fel",
+      "note": "Az orgona oktatása 1882 óta folyamatos, a források többnyire tanszakként említik. Önálló, külön tanszékként nem találtuk a szervezeti rendben: a 2001/2002-es évkönyvben a Zongora Tanszék egyik tanszaka, 2007-től az Akkordikus Tanszék része, ma pedig a Billentyűs és Akkordikus Hangszerek Tanszékének tanszéki csoportja, amelyet Szabó Balázs vezet."
+    }
+  ],
+  "officers": [
+    {
+      "name": "Fassang László",
+      "title": "az orgona tanszak vezetője",
+      "role": "head",
+      "unit": "Orgona tanszak",
+      "from": null,
+      "to": null,
+      "asOf": "2013-06",
+      "src": [
+        "int13"
+      ],
+      "quote": "A Zeneakadémia orgona tanszakának vezetőjét a 130 éve indult orgonista-képzés sajátosságairól"
+    },
+    {
+      "name": "Fassang László",
+      "title": "az orgona tanszéki csoport vezetője",
+      "role": "head",
+      "unit": "Orgona Tanszéki Csoport",
+      "from": null,
+      "to": null,
+      "asOf": "2020-10",
+      "src": [
+        "tsz20"
+      ],
+      "quote": "az orgona tanszéki csoport jelenlegi vezetője Fassang László",
+      "note": "2020 októberi állapot; 2026 decemberében a hivatalos tanszéki lap már Szabó Balázst nevezi meg vezetőként."
+    },
+    {
+      "name": "Lehotka Gábor",
+      "title": "az orgona tanszak egykori vezetője",
+      "role": "head",
+      "unit": "Orgona tanszak",
+      "from": null,
+      "to": "2008",
+      "src": [
+        "lgnekr",
+        "wlg"
+      ],
+      "quote": "a Liszt Akadémia nyugalmazott tanára, orgona tanszakának egykori vezetője",
+      "note": "Vezetői megbízásának kezdetét a források nem közlik; a végpont a tanári pályájának lezárása (2008)."
+    }
+  ],
+  "teachers": [
+    {
+      "name": "Fassang László",
+      "fieldEn": "organ",
+      "field": "Orgona, improvizáció, kamarazene",
+      "unit": null,
+      "from": "2008",
+      "to": null,
+      "asOf": "2020-10",
+      "src": [
+        "tort",
+        "cons14",
+        "vizsga20",
+        "tsz20"
+      ],
+      "quote": "2008-tól pedig a Zeneakadémián tanít orgonát, improvizációt és kamarazenét",
+      "note": "Zeneakadémiai tanárságát 2020 októberéig tudjuk forrással követni (ekkor az orgona tanszéki csoport vezetője). A 2026. decemberi hivatalos névsorban nem szerepel; távozásának idejét nem találtuk, ezért a végpont üres."
+    },
+    {
+      "name": "Ruppert István",
+      "fieldEn": "organ",
+      "field": "Orgona",
+      "unit": null,
+      "from": "1987",
+      "to": null,
+      "asOf": "2020-01",
+      "src": [
+        "tort",
+        "vizsga20"
+      ],
+      "quote": "Ruppert István 1987, Révész László 1994-1997, Pálúr János 1998, Fassang László 2008",
+      "note": "2020 januárjában még felkészítő tanár a hivatalos műsorlapon. A 2026. decemberi hivatalos névsorban nem szerepel; távozásának idejét nem találtuk, ezért a végpont üres."
+    },
+    {
+      "name": "Gergely Ferenc",
+      "fieldEn": "organ",
+      "field": "Orgona",
+      "unit": null,
+      "from": "1948",
+      "to": null,
+      "asOf": "1983",
+      "src": [
+        "tort",
+        "evk82"
+      ],
+      "note": "A hivatalos tanszéktörténet 1948 és 1998 között sorolja fel, a Wikipédia szerint 1976-ban nyugdíjba ment. Az 1982/83-as évkönyv még az orgona tanszak két tanára egyikeként említi, ezért ezt az évet jelöljük utolsó biztos időpontként."
+    },
+    {
+      "name": "Révész László",
+      "fieldEn": "organ",
+      "field": "Orgona",
+      "unit": null,
+      "from": "1994",
+      "to": "1997",
+      "src": [
+        "tort"
+      ],
+      "quote": "Révész László 1994-1997"
+    },
+    {
+      "name": "Laub István",
+      "fieldEn": "organ",
+      "field": "Orgona",
+      "unit": null,
+      "from": "1907",
+      "to": "1909",
+      "src": [
+        "tort"
+      ],
+      "quote": "Laub István 1907-1909"
+    },
+    {
+      "name": "Antalffy-Zsiross Dezső",
+      "fieldEn": "organ",
+      "field": "Orgona",
+      "unit": null,
+      "from": "1909",
+      "to": "1921",
+      "src": [
+        "tort"
+      ],
+      "quote": "Antalffy-Zsiross Dezső 1909-1921 és 1925-1926"
+    },
+    {
+      "name": "Antalffy-Zsiross Dezső",
+      "fieldEn": "organ",
+      "field": "Orgona",
+      "unit": null,
+      "from": "1925",
+      "to": "1926",
+      "src": [
+        "tort"
+      ],
+      "quote": "Antalffy-Zsiross Dezső 1909-1921 és 1925-1926"
+    },
+    {
+      "name": "Geyer József",
+      "fieldEn": "organ",
+      "field": "Orgona",
+      "unit": null,
+      "from": "1920",
+      "to": "1935",
+      "src": [
+        "tort"
+      ],
+      "quote": "Geyer József 1920-1935"
+    },
+    {
+      "name": "Zalánfy Aladár",
+      "fieldEn": "organ",
+      "field": "Orgona",
+      "unit": null,
+      "from": "1921",
+      "to": "1950",
+      "src": [
+        "tort"
+      ],
+      "quote": "Zalánfy Aladár 1921-1950"
+    }
+  ],
+  "profiles": [
+    {
+      "name": "Pálúr János",
+      "statements": [
+        {
+          "id": "m1",
+          "type": "hivatalos életrajz",
+          "date": "2026-12",
+          "src": [
+            "pj"
+          ],
+          "lang": "hu",
+          "quote": "1998 óta a Liszt Ferenc Zeneművészeti Egyetem orgona- és improvizáció tanára.",
+          "context": "Hivatalos oktatói adatlapja; a lap szerint oktatott tárgyai: improvizáció, orgona főtárgy, tanítási módszertan.",
+          "hu": "1998 óta tanít orgonát és improvizációt a Zeneakadémián.",
+          "dims": {
+            "improv": 2
+          }
+        },
+        {
+          "id": "m2",
+          "type": "tanterv, kurzusleírás",
+          "date": "2013-04",
+          "src": [
+            "nyilt13"
+          ],
+          "lang": "hu",
+          "quote": "Improvizációs kurzus és bemutató tanítás ( Pálúr János )",
+          "context": "Az orgona tanszak nyílt napjának programpontja, amelyen a leendő hallgatók megismerhették a képzést.",
+          "hu": "A nyílt napon ő mutatta be az improvizáció tanítását.",
+          "dims": {
+            "improv": 1
+          }
+        },
+        {
+          "id": "m3",
+          "type": "dokumentált gyakorlat",
+          "date": "2014-01",
+          "src": [
+            "mupa14"
+          ],
+          "lang": "hu",
+          "quote": "a koncertet Pálúr János és Fassang László közös improvizációja zárja",
+          "context": "A „Három generáció” című tanszaki hangverseny előzetese; a rögtönzés témáit a közönség javasolhatta a szünetben.",
+          "hu": "Nyilvános hangversenyen, a közönség témáira rögtönzött Fassang Lászlóval.",
+          "dims": {
+            "improv": 1
+          }
+        },
+        {
+          "id": "m4",
+          "type": "hivatalos életrajz",
+          "date": "2026-12",
+          "src": [
+            "pj"
+          ],
+          "lang": "hu",
+          "quote": "CD felvételein a legszebb magyar orgonákat szeretné bemutatni, melyek között szerepel Robert Schumann és Maurice Duruflé összes orgonaműve is.",
+          "context": "Hivatalos oktatói adatlapjának a felvételeiről szóló szakasza.",
+          "hu": "Lemezein magyar orgonákat mutat be, köztük Schumann és Duruflé teljes orgonaművével.",
+          "dims": {
+            "rep": 1
+          }
+        },
+        {
+          "id": "m5",
+          "type": "hivatalos életrajz",
+          "date": "2026-12",
+          "src": [
+            "pj"
+          ],
+          "lang": "hu",
+          "quote": "Szakértőként részt vett a Művészetek Palotája orgonájának tenderbizottságában.",
+          "context": "Hivatalos adatlapjának kitüntetéseket és szakértői munkát soroló bekezdése; ugyanez a lap a fasori református templom orgonájának az ő tervei szerinti újjáépítését is említi.",
+          "hu": "Előadói és tanári munkája mellett orgonaépítési szakértőként is dolgozik.",
+          "dims": {
+            "vers": 1
+          }
+        },
+        {
+          "id": "m6",
+          "type": "dokumentált gyakorlat",
+          "date": "1997",
+          "src": [
+            "wpj"
+          ],
+          "lang": "hu",
+          "quote": "a párizsi nemzetközi orgonaverseny kortárs zenei különdíja (1997)",
+          "context": "A lexikoncikk díjakat felsoroló mondatának része.",
+          "hu": "Nemzetközi versenyen a kortárs zene előadásáért is díjat kapott.",
+          "dims": {
+            "rep": 1
+          }
+        },
+        {
+          "id": "m7",
+          "type": "dokumentált gyakorlat",
+          "date": "2019-06",
+          "src": [
+            "francia19"
+          ],
+          "lang": "hu",
+          "quote": "„Fontos, hogy diákjaink folyamatosan lehetőséget kapjanak az orgonairodalom lehető legtöbb stílusát eredeti hangszereken gyakorolni.",
+          "context": "Beszámoló a tanszéki csoport toulouse-i és lyoni tanulmányútjáról. A mondatot a cikk közösen tulajdonítja az orgona tanszéki csoport oktatóinak (Ruppert István, Pálúr János, Szabó Balázs, Fassang László), a szöveg Pálúr János és Ruppert István írása alapján készült. Mivel nem egyetlen személy saját szava, Pálúr János esetében közös tanszéki gyakorlatként vesszük számításba.",
+          "hu": "A hallgatóknak folyamatosan alkalmat kell adni arra, hogy az orgonairodalom minél több stílusát eredeti hangszereken gyakorolják.",
+          "dims": {
+            "hip": 2,
+            "rep": 1
+          }
+        },
+        {
+          "id": "m8",
+          "type": "interjú",
+          "date": "2021-03",
+          "src": [
+            "mk21"
+          ],
+          "lang": "hu",
+          "quote": "Az improvizáció művészete egy olyan új műfaj, amit érdemes minél többeknek megismerni, a kántoroknak, orgonistáknak pedig színvonalasan művelni.",
+          "context": "A Magyar Kurír beszélgetése; a járvány alatti templomi szolgálatáról kérdezték. Azt magyarázta, miért teszi közzé hetente istentiszteleti orgonajátékát és rögtönzéseit az interneten.",
+          "hu": "Szerinte a rögtönzést minél több embernek érdemes megismernie, a hivatásos orgonistáknak pedig igényesen kell művelniük.",
+          "dims": {
+            "improv": 2
+          }
+        },
+        {
+          "id": "m9",
+          "type": "interjú",
+          "date": "2021-03",
+          "src": [
+            "mk21"
+          ],
+          "lang": "hu",
+          "quote": "Az én szakom ugyan nem az egyházzenész-képzés, de az improvizáció területén óriási az átfedés.",
+          "context": "Ugyanebben a beszélgetésben arra a felvetésre felelt, hogy mindezt a Zeneakadémián is oktatja; hozzátette, hogy a végzett orgonaművészek többsége templomban vállal állást.",
+          "hu": "A művészképzés és az egyházzenész-képzés közös területének a rögtönzést tartja.",
+          "dims": {
+            "improv": 1
+          }
+        },
+        {
+          "id": "m10",
+          "type": "interjú",
+          "date": "2021-03",
+          "src": [
+            "mk21"
+          ],
+          "lang": "hu",
+          "quote": "Annak idején zeneakadémistaként a legmagasabb színvonalra esküdtem fel; az istentiszteleteken is ugyanazt nyújtom, mint a hangversenyéletben.",
+          "context": "Ugyanott, a templomi szolgálatára vonatkozó kérdésre válaszolva. Saját játékáról beszél, nem a hallgatókkal szembeni követelményekről. A mondat a saját előadói mércéjéről szól, nem a hallgatókkal szemben támasztott követelményről, ezért a technikai követelmények dimenziójához nem rendeltük.",
+          "hu": "A gyülekezeti orgonajátékot ugyanazzal a mércével méri, mint a hangversenyt.",
+          "dims": {}
+        },
+        {
+          "id": "m11",
+          "type": "interjú",
+          "date": "2021-03",
+          "src": [
+            "mk21"
+          ],
+          "lang": "hu",
+          "quote": "az ember megtanulja a stílusokat, elsajátít egy nagy repertoárt, utána azonban beleütközik abba a problémába, hogy mindezt Magyarországon nehéz lesz megmutatnia",
+          "context": "Ugyanott, a fasori orgona felújításáról és a fesztiválról szóló kérdésre. A bírálat tárgya a hazai hangszerhelyzet: kevés orgonán lehet a megtanult stílusokat bemutatni.",
+          "hu": "A sokféle stílus elsajátítását magától értetődőnek veszi, és a megfelelő hangszerek hiányát bírálja.",
+          "dims": {
+            "rep": 1
+          }
+        },
+        {
+          "id": "m12",
+          "type": "interjú",
+          "date": "2021-03",
+          "src": [
+            "mk21"
+          ],
+          "lang": "hu",
+          "quote": "az eredeti hangzás megőrzésével – 2016-ra teljesen megújult a hangszer, úgy, hogy közben tovább is fejlődött",
+          "context": "Ugyanott, az 1913-as fasori Angster-orgona felújításáról szólva, amelynek szakmai mozgatója volt.",
+          "hu": "A régi hangzás megtartását és a hangszer bővítését egyszerre tartja kívánatosnak.",
+          "dims": {
+            "hip": 1
+          }
+        },
+        {
+          "id": "m13",
+          "type": "interjú",
+          "date": "2021-03",
+          "src": [
+            "mk21"
+          ],
+          "lang": "hu",
+          "quote": "Mindig épült egy következő, egy újabb, de úgy, hogy a régit nem takarították el, hanem különös tehetséggel és ráérzéssel hozzáfésülték az újhoz.",
+          "context": "Ugyanott, arra a kérdésre, miért áll hozzá közel a párizsi Notre-Dame orgonája. Egy több korszakban bővített, digitális vezérlésű hangszert dicsér.",
+          "hu": "Azt méltatja, hogy a korszakok rétegei egymás mellett megmaradnak, és az új nem törli el a régit.",
+          "dims": {}
+        },
+        {
+          "id": "m14",
+          "type": "interjú",
+          "date": "2021-03",
+          "src": [
+            "mk21"
+          ],
+          "lang": "hu",
+          "quote": "Amióta a Zeneakadémián oktatok, nagyjából ötévente elviszem a hallgatóimat Párizsba.",
+          "context": "Ugyanott, a Notre-Dame-ban szerzett élményeiről szólva; a hallgatók legutóbb Olivier Latry előtt is játszhattak.",
+          "hu": "A párizsi tanulmányutat a tanítása visszatérő részének tekinti.",
+          "dims": {}
+        },
+        {
+          "id": "m15",
+          "type": "dokumentált gyakorlat",
+          "date": "2025-07",
+          "src": [
+            "rf25"
+          ],
+          "lang": "hu",
+          "quote": "adja elő különleges, kilenc rögtönzésből álló hangversenyét",
+          "context": "A református egyház honlapjának ajánlója az Orgonapont sorozat egri és szegedi hangversenyéről; az újságíró szövege.",
+          "hu": "Teljes, csak rögtönzésekből álló hangversenyt ad.",
+          "dims": {
+            "improv": 1
+          }
+        },
+        {
+          "id": "m16",
+          "type": "harmadik fél",
+          "date": "2026-06",
+          "src": [
+            "rf26"
+          ],
+          "lang": "hu",
+          "quote": "Ez is jelzi, hogy lesz könnyűzenei dicsőítő blokk, ugyanakkor nagy szerepet kap majd a klasszikus zene is.",
+          "context": "A református egyház honlapjának ajánlója egy közös református–baptista szimfonikus istentiszteletről, amelyen orgonistaként lép fel. Az újságíró foglalja össze a tőle kapott tájékoztatást.",
+          "hu": "A közös alkalmon könnyűzenei és klasszikus rész is van. Ez a műsort írja le, nem az ő véleményét, ezért pontszám nélkül szerepel.",
+          "dims": {}
+        }
+      ],
+      "dims": {
+        "improv": {
+          "why": "Főtárgyi szinten tanítja 1998 óta, hangversenyen is rögtönöz, és 2021-ben saját szavaival is minél szélesebb körben megismertetendő művészetnek nevezte. Az egyetem, a Magyar Kurír és a református egyház lapja egybehangzó, ezért ez a legerősebben alátámasztott dimenziója."
+        },
+        "rep": {
+          "why": "Teljes Schumann- és Duruflé-felvétele, kortárs zenei díja és a stílusok elsajátításáról 2021-ben mondott szavai széles repertoárra utalnak. Részletes műsorjegyzéket nem láttunk, ezért az elmozdulás mérsékelt."
+        },
+        "vers": {
+          "why": "Hivatalos adatlapja szerint tanár, előadó, templomi orgonista és orgonaszakértő. Mindez az orgona körén belül marad, ezért csak enyhe elmozdulást indokol."
+        },
+        "hip": {
+          "why": "A tanszéki csoport közös mondata az eredeti hangszeren való tanulást hangsúlyozza, és 2021-ben ő is az eredeti hangzás megőrzését emelte ki egy felújításnál. Árnyalja, hogy ugyanott a hangszer továbbfejlesztését és a Notre-Dame többkorszakos, korszerűen vezérelt orgonáját is dicséri: nem tisztán historikus álláspont."
+        }
+      },
+      "values": [
+        {
+          "text": "A hallgatók minél több stílust gyakoroljanak eredeti hangszereken (a tanszéki csoport közös elve, a cikk részben az ő írása nyomán készült).",
+          "st": [
+            "m7"
+          ]
+        },
+        {
+          "text": "A templomi orgonajáték ugyanolyan művészi igényt érdemel, mint a hangverseny.",
+          "st": [
+            "m10"
+          ]
+        },
+        {
+          "text": "A hallgatók ismerjék meg személyesen a párizsi orgonakultúrát.",
+          "st": [
+            "m14"
+          ]
+        }
+      ],
+      "gaps": [
+        "A klasszikus és a populáris zene viszonya, a filmzene, a művészi autonómia és közönségközpontúság, valamint a klasszikus zene kulturális elsőbbsége: a most elérhetővé vált lapokon sem találtunk saját kijelentést, ezért ismeretlen.",
+        "Jazz, rock, elektronikus zene, műfajközi együttműködés, populáris művek: egy 2026-os közös istentisztelet műsorában volt könnyűzenei rész, de erről saját véleményt nem olvastunk, ezért nem pontoztuk.",
+        "Hagyomány és innováció, interpretációs szabadság, pedagógiai rugalmasság: nem találtunk egyértelmű megnyilvánulást.",
+        "A doktori adattárban korábban neki tulajdonított értekezés Palojtay János munkája, ezért nem használtuk; Pálúr János saját értekezését nem találtuk meg az elérhető lapokon. Saját honlapja nem volt elérhető.",
+        "A hallgatókkal szemben támasztott technikai követelményeiről nincs megnyilvánulása; a 2021-es interjú mondata a saját előadói mércéjére vonatkozik."
+      ]
+    },
+    {
+      "name": "Szabó Balázs",
+      "statements": [
+        {
+          "id": "m1",
+          "type": "interjú",
+          "date": "2023-10",
+          "src": [
+            "nemet23"
+          ],
+          "lang": "hu",
+          "quote": "„Jól ismerem a német orgonákat, ez az út mégis számos új hatást és friss élményeket hozott”",
+          "context": "Az egyetem beszámolója arról az Erasmus-programról, amelyen hat hallgatójával nyolc történelmi orgonát látogatott meg, és egy kétnapos Reger-szimpóziumon vett részt. A mondat az út mérlege; a történeti hangszerekről szóló általános tételt nem tartalmaz.",
+          "hu": "Jól ismeri a német orgonákat, a történelmi hangszerekhez vezető tanulmányút mégis új hatásokat adott neki.",
+          "dims": {
+            "hip": 1
+          }
+        },
+        {
+          "id": "m2",
+          "type": "harmadik fél",
+          "date": "2023-10",
+          "src": [
+            "nemet23"
+          ],
+          "lang": "hu",
+          "quote": "a tanultak ismét tudatosították a résztvevőkben a részletekre és a zenei finomságokra figyelés jelentőségét az orgonajátéknál",
+          "context": "Ugyanebben a cikkben az újságíró foglalja össze Szabó Balázs hozzáfűzését; nem szó szerinti idézet, ezért csak háttér.",
+          "hu": "A beszámoló szerint a részletekre és a zenei finomságokra való figyelmet emelte ki tanulságként.",
+          "dims": {}
+        },
+        {
+          "id": "m3",
+          "type": "hivatalos életrajz",
+          "date": "2026-12",
+          "src": [
+            "szb"
+          ],
+          "lang": "hu",
+          "quote": "Budapest, Zeneakadémia Nagyterem. Az 1907-ben épült Voit & Söhne hangversenyorgona (IV/74) rekonstrukciója.",
+          "context": "Hivatalos adatlapjának orgonaszakértői munkákat soroló szakasza, amely több Angster- és Országh-orgona helyreállítását is említi.",
+          "hu": "Orgonaszakértőként a nagytermi Voit-orgona rekonstrukcióján dolgozott.",
+          "dims": {
+            "hip": 2,
+            "trad": -1
+          }
+        },
+        {
+          "id": "m4",
+          "type": "tanterv, kurzusleírás",
+          "date": "2011-07",
+          "src": [
+            "organo11"
+          ],
+          "lang": "hu",
+          "quote": "Különböző orgonatörténeti korok és tájegységek orgonairodalmának, annak előadási módjának szisztematikus bemutatása.",
+          "context": "A Zeneakadémia négy féléves organológiai tanfolyamának tantárgyleírása; a tanfolyamot Szabó Balázs tartotta, a program történelmi hangolásokat és hangszerlátogatásokat is tartalmazott.",
+          "hu": "Tanfolyamán a korszakok és tájegységek orgonairodalmát a hozzájuk tartozó előadásmóddal együtt tanította.",
+          "dims": {
+            "hip": 2,
+            "rep": 1
+          }
+        },
+        {
+          "id": "m5",
+          "type": "dokumentált gyakorlat",
+          "date": "2018-09",
+          "src": [
+            "hajdu18"
+          ],
+          "lang": "hu",
+          "quote": "A Szabó Balázs által vezetett orgonaismereti terepgyakorlat keretében a diákok is részt vettek a hangszer megmaradt alkatrészeinek felmérésében és rendszerezésében.",
+          "context": "Ruppert István beszámolója az orgona szak hajdúböszörményi tartózkodásáról; a hangszer a Bocskai téri református templom felújításra váró orgonája.",
+          "hu": "A hallgatókat bevonta egy régi orgona szakszerű felmérésébe.",
+          "dims": {
+            "hip": 1
+          }
+        },
+        {
+          "id": "m6",
+          "type": "dokumentált gyakorlat",
+          "date": "2018-12",
+          "src": [
+            "antalffy18"
+          ],
+          "lang": "hu",
+          "quote": "Szabó Balázsnak sikerült a Bartók-kortárs művész által használt hangszín-összeállításokat is felkutatnia a régi kottákból",
+          "context": "Nagytermi orgonaestjének műsorismertetője; a művész Antalffy-Zsiross Dezső, aki 1907-ben az eredeti orgonát megszólaltatta.",
+          "hu": "Estjéhez régi kottákból kutatta fel az egykori előadó regisztrálását.",
+          "dims": {
+            "hip": 1,
+            "interp": -1
+          }
+        },
+        {
+          "id": "m7",
+          "type": "dokumentált gyakorlat",
+          "date": "2018-12",
+          "src": [
+            "antalffy18"
+          ],
+          "lang": "hu",
+          "quote": "A műsorban számos olyan alkotást hallhatunk, amelyek ma már ritkán szólalnak meg",
+          "context": "Ugyanennek az estnek az ismertetője; Antalffy-Zsiross, Bossi, Szendy és Reger művei szerepeltek Bach és Liszt mellett.",
+          "hu": "Estjén ritkán játszott századfordulós műveket is műsorra tűzött.",
+          "dims": {
+            "rep": 1
+          }
+        },
+        {
+          "id": "m8",
+          "type": "dokumentált gyakorlat",
+          "date": "2011-05",
+          "src": [
+            "edu11"
+          ],
+          "lang": "hu",
+          "quote": "Szabó Balázs leginkább Liszt interpretációjával és Ligeti Hungarian Rock című művéből készített orgonaátiratával bűvölte el a közönséget.",
+          "context": "Hír a nürnbergi ION orgonaversenyen elért első díjáról. A Ligeti-darab eredetileg csembalóra íródott; címe ellenére kortárs zenemű, ezért a rockzene iránti nyitottság jeleként nem vettük figyelembe.",
+          "hu": "Versenyműsorában saját Ligeti-átiratot is játszott.",
+          "dims": {
+            "rep": 1,
+            "vers": 1
+          }
+        },
+        {
+          "id": "m9",
+          "type": "dokumentált gyakorlat",
+          "date": "2026-12",
+          "src": [
+            "wszb"
+          ],
+          "lang": "hu",
+          "quote": "virtuóz játékosa egy manapság ritka billentyűs hangszernek, a Mustel-féle mesterharmóniumnak",
+          "context": "A lexikoncikk pályarajza; külön szakasz szól harmóniumjátékáról és hangszer-restaurálásáról. A dátum a szócikk megtekintésének ideje.",
+          "hu": "Orgonán kívül a ritka mesterharmóniumnak is előadója.",
+          "dims": {
+            "vers": 1
+          }
+        },
+        {
+          "id": "m10",
+          "type": "dokumentált gyakorlat",
+          "date": "2026-12",
+          "src": [
+            "wszb"
+          ],
+          "lang": "hu",
+          "quote": "Nevéhez fűződik a historikus példák alapján készített új stílushangszerek építése és a romantikus hangszerek megmentésének ügyét is elsőként szorgalmazta sikerrel.",
+          "context": "A lexikoncikk orgonaszakértői munkáját méltató szakasza; a szócikk értékelő hangvétele miatt csak a tevékenység tényét vesszük számításba.",
+          "hu": "Történeti minták szerinti új orgonák építésében és romantikus hangszerek megmentésében vállalt szerepet.",
+          "dims": {
+            "hip": 1,
+            "trad": -1
+          }
+        },
+        {
+          "id": "m11",
+          "type": "dokumentált gyakorlat",
+          "date": "2026-06",
+          "src": [
+            "gardonyi26"
+          ],
+          "lang": "hu",
+          "quote": "EGATOP – Hommage à Erroll Garner + Art Tatum + Oscar Peterson",
+          "context": "Szabó Balázs orgonaosztályának nyilvános év végi vizsgakoncertje Gárdonyi Zoltán és Gárdonyi Zsolt műveiből. A darab orgonára írt kortárs mű, amely három jazz-zongoristának tiszteleg; a „Mozart Changes” című mű is elhangzott.",
+          "hu": "Osztályának vizsgaműsorán jazz-zongoristák előtt tisztelgő kortárs orgonamű is szerepelt.",
+          "dims": {
+            "genres": 1,
+            "rep": 1
+          }
+        },
+        {
+          "id": "m12",
+          "type": "dokumentált gyakorlat",
+          "date": "2019-06",
+          "src": [
+            "francia19"
+          ],
+          "lang": "hu",
+          "quote": "„Fontos, hogy diákjaink folyamatosan lehetőséget kapjanak az orgonairodalom lehető legtöbb stílusát eredeti hangszereken gyakorolni.",
+          "context": "Beszámoló a tanszéki csoport toulouse-i és lyoni tanulmányútjáról. A mondatot a cikk közösen tulajdonítja az orgona tanszéki csoport oktatóinak (Ruppert István, Pálúr János, Szabó Balázs, Fassang László), a szöveg Pálúr János és Ruppert István írása alapján készült. Mivel nem egyetlen személy saját szava, Szabó Balázs esetében közös tanszéki gyakorlatként vesszük számításba.",
+          "hu": "A hallgatóknak folyamatosan alkalmat kell adni arra, hogy az orgonairodalom minél több stílusát eredeti hangszereken gyakorolják.",
+          "dims": {
+            "hip": 2,
+            "rep": 1
+          }
+        },
+        {
+          "id": "m13",
+          "type": "interjú",
+          "date": "2018-11",
+          "src": [
+            "fi18"
+          ],
+          "lang": "hu",
+          "quote": "az oktatás szemszögéből fontos, hogy az egyetemi hallgatók a lehető legtöbbféle hangszerhez férjenek hozzá; ebbe a koncepcióba is beleillik az eredeti orgona rekonstrukciója",
+          "context": "A Fidelio beszélgetése a Zeneakadémia Voit-orgonájának helyreállításáról; arra a kérdésre felelt, nem érte volna-e meg jobban új hangszert venni.",
+          "hu": "A helyreállítást oktatási érvvel is indokolja: a hallgató minél többféle hangszeren tanuljon.",
+          "dims": {
+            "hip": 1,
+            "rep": 1
+          }
+        },
+        {
+          "id": "m14",
+          "type": "interjú",
+          "date": "2018-11",
+          "src": [
+            "fi18"
+          ],
+          "lang": "hu",
+          "quote": "’67-ben épült egy új orgona, de minden szempontból idegen test volt a Nagyteremben.",
+          "context": "Ugyanott, a felújítás előtti állapotra vonatkozó kérdésre. A bírálat az eredeti hangszert leváltó 1967-es orgonának szól.",
+          "hu": "A teremhez nem illőnek tartja az eredetit leváltó hangszert.",
+          "dims": {
+            "trad": -1
+          }
+        },
+        {
+          "id": "m15",
+          "type": "interjú",
+          "date": "2018-11",
+          "src": [
+            "fi18"
+          ],
+          "lang": "hu",
+          "quote": "Az orgonaépítészet tradicionális kézművesipar, a technológiák finomodtak, de nagy vonalakban több száz éve azonosak.",
+          "context": "Ugyanott, arra a kérdésre, milyen új technológiákat használnak a restaurátorok. A folytatásban a számítógéppel vezérelt gépi megmunkálást is helyesli, ahol célszerű.",
+          "hu": "A szakmát a hagyomány folytonosságában látja, de a modern eszközt sem utasítja el.",
+          "dims": {}
+        },
+        {
+          "id": "m16",
+          "type": "saját írás",
+          "date": "2016-03",
+          "src": [
+            "fi16"
+          ],
+          "lang": "hu",
+          "quote": "olyan javarészt eredeti állapotukban megmaradt orgonák kerültek kiválasztásra, amelyek a későromantikus orgonaépítészet Reger életében történt fejlődésének három nagy állomását mutatják be",
+          "context": "Reger hét korálfantáziájának lemezéhez írt kísérőszövege, amelyet a Fidelio szó szerint idéz.",
+          "hu": "A felvétel hangszereit a szerző korához és az eredeti állapothoz igazodva választotta ki.",
+          "dims": {
+            "hip": 2
+          }
+        },
+        {
+          "id": "m17",
+          "type": "dokumentált gyakorlat",
+          "date": "2016-03",
+          "src": [
+            "fi16"
+          ],
+          "lang": "hu",
+          "quote": "Az 1898-1900 között komponált műveket ritkán hallani Magyarországon, egy művész előadásában, sorozatként pedig most csendülnek fel hazánkban először.",
+          "context": "A Fidelio hangversenyajánlója a hét Reger-korálfantázia teljes előadásáról; az újságíró szövege.",
+          "hu": "Ritkán játszott, nagyszabású sorozatot mutatott be egyben.",
+          "dims": {
+            "rep": 1
+          }
+        }
+      ],
+      "dims": {
+        "hip": {
+          "why": "Ez a legjobban alátámasztott dimenziója: orgonarekonstrukció, organológiai tanfolyam, hangszerfelmérés és tanulmányutak. 2016-ban és 2018-ban saját szavaival is a korabeli, eredeti hangszerhez kötötte az előadást, illetve a tanítást."
+        },
+        "trad": {
+          "why": "Az egykori hangszerek helyreállítása mellett 2018-ban az eredeti orgonát leváltó 1967-es hangszert is bírálta. Ugyanott a modern megmunkálást elfogadta, és kortárs műveket is játszik, ezért ez inkább a hangszerek védelmére, nem az újítás elutasítására vall."
+        },
+        "rep": {
+          "why": "Ritka századfordulós művek, a teljes Reger-korálfantáziák, Ligeti-átirat, Gárdonyi-vizsgaműsor és a „lehető legtöbbféle hangszer” elve egyaránt széles repertoárt mutat, több független kiadó adataival."
+        },
+        "interp": {
+          "why": "Egyetlen adat: a régi kottákban talált regisztrálás felkutatása a forrásokhoz igazodó előadásra utal. Nem zárja ki az egyéni megoldásokat, ezért az érték csak kissé tér el a középtől."
+        },
+        "vers": {
+          "why": "Orgona mellett harmóniumon játszik, átiratot készít és hangszereket állít helyre. Mérsékelt alap, mert mindez a billentyűs és orgonás szakterületen belül marad."
+        },
+        "genres": {
+          "why": "Egyetlen vizsgadarab, amely jazz-zongoristák előtt tiszteleg, de kortárs orgonamű. Csak a tanítási repertoár egy elemét mutatja, a jazz megítéléséről nem mond semmit; nagyon gyenge alap."
+        }
+      },
+      "values": [
+        {
+          "text": "A hallgatók ismerjék meg a hangszer szerkezetét és történetét, akár egy régi orgona felmérésében részt véve.",
+          "st": [
+            "m4",
+            "m5"
+          ]
+        },
+        {
+          "text": "Az egyes korszakok irodalmát a hozzá tartozó hangszerrel és előadásmóddal együtt kell tanítani.",
+          "st": [
+            "m4",
+            "m12"
+          ]
+        },
+        {
+          "text": "A hallgató a lehető legtöbbféle hangszeren tanulhasson.",
+          "st": [
+            "m13"
+          ]
+        }
+      ],
+      "gaps": [
+        "A klasszikus és a populáris zene viszonya, a filmzene művészeti értéke, a művészi autonómia és közönségközpontúság, a klasszikus zene kulturális elsőbbsége: a most elérhetővé vált lapokon sem találtunk saját kijelentést, ezért ismeretlen.",
+        "Műfajközi együttműködés és populáris művek: nem találtunk adatot. Ligeti „Hungarian Rock” című művéből és a jazz-zongoristákat megidéző Gárdonyi-darabból ilyen következtetést nem vontunk le.",
+        "A rögtönzés szerepe, a technikai követelmények és a pedagógiai rugalmasság: nem találtunk egyértelmű megnyilvánulást.",
+        "A minap.hu, a boon.hu és a kultura.hu interjúi, valamint a Reger-könyv nem volt elérhető. A Magyar Egyházzenében megjelent tanulmányához nem jutottunk hozzá."
+      ]
+    },
+    {
+      "name": "Fassang László",
+      "pid": "Q996618",
+      "statements": [
+        {
+          "id": "m1",
+          "type": "interjú",
+          "date": "2013-06",
+          "src": [
+            "int13",
+            "mupa14"
+          ],
+          "lang": "hu",
+          "quote": "csak akkor tud valaki hitelesen tanítani, ha saját maga is közvetlenül ott áll példaként a hallgatók előtt. Másrészt fantasztikus élmény, amikor a diákokkal együtt ugrunk az ismeretlenbe",
+          "context": "A Fidelio kérdezte az orgona tanszak akkori vezetőjét a 130 éves orgonistaképzésről és a tanárok és hallgatók közös jubileumi hangversenysorozatáról; az egyetem honlapja szó szerint idézi. A mondat így folytatódik: „hiszen minden egyes koncerten valami egészen egyedi születik meg”. A kijelentés a közös koncertezésről szól, nem kimondottan a rögtönzésről, ezért egyik dimenzióhoz sem rendeltük.",
+          "hu": "A tanítás hitelének feltétele, hogy a tanár maga is játsszon a hallgatói előtt; a hallgatókkal közös koncert vállalt kockázat és élmény.",
+          "dims": {}
+        },
+        {
+          "id": "m2",
+          "type": "interjú",
+          "date": "2013-06",
+          "src": [
+            "int13",
+            "mupa14"
+          ],
+          "lang": "hu",
+          "quote": "aki nagyon sokat tesz azért, hogy a diákok látóköre táguljon, és az orgona-kérdést a maga komplexitásában tudjuk elhelyezni",
+          "context": "Ugyanabban a beszélgetésben a tanári karról szólva Szabó Balázs munkáját méltatja. Kollégáról mondott elismerés, amelyből a képzéssel kapcsolatos értékrend olvasható ki, művészeti álláspont nem, ezért dimenzióhoz nem rendeltük.",
+          "hu": "Értéknek tartja, hogy a hallgatók látóköre táguljon, és az orgonát a maga összetettségében ismerjék meg.",
+          "dims": {}
+        },
+        {
+          "id": "m3",
+          "type": "hivatalos életrajz",
+          "date": "2014-02",
+          "src": [
+            "cons14"
+          ],
+          "lang": "hu",
+          "quote": "2004-től a San Sebastian-i Zeneművészeti Főiskola improvizáció tanára, 2008-tól pedig a Zeneakadémián tanít orgonát, improvizációt és kamarazenét.",
+          "context": "Az egyetem híradása párizsi kinevezéséről, a cikket záró pályarajzban.",
+          "hu": "Két felsőoktatási intézményben is improvizációt tanított, a Zeneakadémián orgona és kamarazene mellett.",
+          "dims": {
+            "improv": 2,
+            "vers": 1
+          }
+        },
+        {
+          "id": "m4",
+          "type": "tanterv, kurzusleírás",
+          "date": "2014-02",
+          "src": [
+            "cons14"
+          ],
+          "lang": "hu",
+          "quote": "A művésztanár Párizsban az „improvizáció billentyűs hangszeren\" nevű tantárgyat fogja oktatni szeptembertől, a BA-képzésen csak orgonistáknak, MA-szinten orgonistáknak és zongoristáknak is.",
+          "context": "Ugyanez a híradás a párizsi Conservatoire-on elnyert állás tartalmát ismerteti.",
+          "hu": "Párizsi állása kifejezetten a billentyűs improvizáció tanítására szól.",
+          "dims": {
+            "improv": 2
+          }
+        },
+        {
+          "id": "m5",
+          "type": "dokumentált gyakorlat",
+          "date": "2012-11",
+          "src": [
+            "down12"
+          ],
+          "lang": "hu",
+          "quote": "két kislány el is dalolta az „Érik a szőlő” kezdetű népdalt, amire az orgonavirtuóz több stílusban is improvizált",
+          "context": "Beszámoló a Zeneakadémia esélyegyenlőségi sorozatának hangszerbemutatójáról, amelyet Fassang László Down-szindrómás gyerekeknek tartott a Régi Zeneakadémia Bach-termében; a gyerekek maguk is kipróbálták a hangszert.",
+          "hu": "Hangszerbemutatóján a gyerekek által énekelt népdalra több stílusban rögtönzött.",
+          "dims": {
+            "improv": 1
+          }
+        },
+        {
+          "id": "m6",
+          "type": "tanterv, kurzusleírás",
+          "date": "2013-04",
+          "src": [
+            "nyilt13"
+          ],
+          "lang": "hu",
+          "quote": "Fassang László kurzusa (Goudimel-zsoltárok, Bach-korálok, Oortmerssen-etűdök",
+          "context": "Az orgona tanszak nyílt napjának részletes programja: a leendő hallgatóknak tartott kurzus anyaga.",
+          "hu": "Bemutató kurzusán zsoltár- és korálfeldolgozások, valamint Oortmerssen etűdjei szerepeltek.",
+          "dims": {}
+        },
+        {
+          "id": "m7",
+          "type": "dokumentált gyakorlat",
+          "date": "2014-01",
+          "src": [
+            "mupa14"
+          ],
+          "lang": "hu",
+          "quote": "a két művésztanár ugyanis a koncert szünetében várja a nézők javaslatait, milyen témákra rögtönözzenek",
+          "context": "A „Három generáció” című tanszaki hangverseny előzetese a Művészetek Palotájában; a két művésztanár Pálúr János és Fassang László, közös improvizációjuk zárta az estet.",
+          "hu": "A közönségtől kért témákra rögtönzött nyilvánosan Pálúr Jánossal.",
+          "dims": {
+            "improv": 1
+          }
+        },
+        {
+          "id": "m8",
+          "type": "dokumentált gyakorlat",
+          "date": "2021-03",
+          "src": [
+            "csoda21"
+          ],
+          "lang": "hu",
+          "quote": "Klasszikus és jazz-improvizáció a helyszínen megadott témákra, különböző billentyűs hangszereken Tálas Áron, Fassang László (zongora, csembaló, Hammond-orgona)",
+          "context": "A Zeneakadémia ifjúsági sorozatának műsorlapja: Fassang a klasszikus, Tálas Áron jazz-zongorista a jazz felől mutatja be a rögtönzést 10–15 éveseknek.",
+          "hu": "Jazz-zongoristával közösen, több billentyűs hangszeren rögtönzött ifjúsági hangversenyen.",
+          "dims": {
+            "cross": 2,
+            "genres": 1,
+            "improv": 1
+          }
+        },
+        {
+          "id": "m9",
+          "type": "dokumentált gyakorlat",
+          "date": "2026-12",
+          "src": [
+            "wfl"
+          ],
+          "lang": "hu",
+          "quote": "A klasszikus orgonairodalom megszólaltatása mellett fontosnak tartja az improvizáció hagyományának ápolását. Ennek kapcsán igyekszik a hangszer lehetőségeit különböző zenei stílusok – jazz, illetve tradicionális zene – szintézisén keresztül is bemutatni.",
+          "context": "A lexikoncikk összefoglalása pályájáról; utána felsorolja hazai és külföldi jazz- és népzenész partnereit (például Palya Bea, Szokolay Dongó Balázs, Dés András, Vincent Le Quang). Nem az ő saját szava, ezért gyakorlatként számít. A dátum a szócikk megtekintésének ideje.",
+          "hu": "A lexikon szerint a rögtönzés hagyományát ápolja, és a jazzt, valamint a hagyományos zenét is bevonja orgonajátékába.",
+          "dims": {
+            "genres": 1,
+            "cross": 2,
+            "improv": 1
+          }
+        },
+        {
+          "id": "m10",
+          "type": "dokumentált gyakorlat",
+          "date": "2026-12",
+          "src": [
+            "wfl"
+          ],
+          "lang": "hu",
+          "quote": "a Zenélj szabadon mozgalmat, melynek keretében improvizáció workshopokat és előadásokat tart",
+          "context": "A lexikoncikk szerint 2022 óta Kepes Julival közösen vezetik a mozgalmat. A dátum a szócikk megtekintésének ideje.",
+          "hu": "Improvizációs műhelyeket és előadásokat tart az általa is vezetett mozgalomban.",
+          "dims": {
+            "improv": 2
+          }
+        },
+        {
+          "id": "m11",
+          "type": "dokumentált gyakorlat",
+          "date": "2017",
+          "src": [
+            "wfl"
+          ],
+          "lang": "hu",
+          "quote": "Disszertációjának címe: Lejegyzés és előadás viszonya Ligeti György orgonaműveiben.",
+          "context": "A lexikoncikk a 2017-ben a Zeneakadémián szerzett doktori fokozatáról. Magát az értekezést ebben a körben nem tudtuk megnyitni, a cím ezért csak a témaválasztást bizonyítja.",
+          "hu": "Doktori értekezését 20. századi repertoárról, Ligeti orgonaműveiről írta.",
+          "dims": {
+            "rep": 1
+          }
+        },
+        {
+          "id": "m12",
+          "type": "dokumentált gyakorlat",
+          "date": "2024-01",
+          "src": [
+            "info24"
+          ],
+          "lang": "hu",
+          "quote": "aki a klasszikus és kortárs orgonaművek megszólaltatása mellett aktív szerepet játszik különböző jazz- és világzenei formációkban is",
+          "context": "A hír a Müpa közleménye alapján mutatja be a Karzatkoncertek sorozatot, amelyet a közlemény szerint Fassang László álmodott meg.",
+          "hu": "Klasszikus és kortárs orgonaművek mellett jazz- és világzenei együttesekben is játszik.",
+          "dims": {
+            "genres": 1,
+            "vers": 1,
+            "rep": 1
+          }
+        },
+        {
+          "id": "m13",
+          "type": "dokumentált gyakorlat",
+          "date": "2026-01",
+          "src": [
+            "telex26"
+          ],
+          "lang": "hu",
+          "quote": "Fassang és Tálas estje is erről szól, nem csak egy klasszikus és egy jazz-zenész együttmuzsikálásáról.",
+          "context": "Lapajánló a „Bach újragombolva” című, felvételről elérhető estről, amelyen Fassang László és Tálas Áron Bach zenéjéből kiindulva rögtönöz. Az idézet az újságíró leírása; csak a közös produkció tényét vesszük számításba.",
+          "hu": "Jazz-zongoristával közös est, amelyen Bach zenéjéből kiindulva rögtönöznek.",
+          "dims": {
+            "cross": 1
+          }
+        },
+        {
+          "id": "m14",
+          "type": "dokumentált gyakorlat",
+          "date": "2019-06",
+          "src": [
+            "francia19"
+          ],
+          "lang": "hu",
+          "quote": "„Fontos, hogy diákjaink folyamatosan lehetőséget kapjanak az orgonairodalom lehető legtöbb stílusát eredeti hangszereken gyakorolni.",
+          "context": "Beszámoló a tanszéki csoport toulouse-i és lyoni tanulmányútjáról. A mondatot a cikk közösen tulajdonítja az orgona tanszéki csoport oktatóinak (Ruppert István, Pálúr János, Szabó Balázs, Fassang László), a szöveg Pálúr János és Ruppert István írása alapján készült. Mivel nem egyetlen személy saját szava, Fassang László esetében közös tanszéki gyakorlatként vesszük számításba.",
+          "hu": "A hallgatóknak folyamatosan alkalmat kell adni arra, hogy az orgonairodalom minél több stílusát eredeti hangszereken gyakorolják.",
+          "dims": {
+            "hip": 2,
+            "rep": 1
+          }
+        },
+        {
+          "id": "m15",
+          "type": "interjú",
+          "date": "2015-01",
+          "src": [
+            "fi15"
+          ],
+          "lang": "hu",
+          "quote": "Van, akit fel kell szabadítani, hogy egyáltalán merjen improvizálni, és van növendékem, aki ebben az évben rangos versenyt nyert meg mint improvizáló zenész. Próbálom afelé terelni őket, hogy merjenek olyan új dolgokat játszani, amit még sohasem próbáltak ki.",
+          "context": "A Fidelio interjúja; arra a kérdésre felelt, hogy tanárként is fontosnak tartja-e a rögtönzést. A párizsi óráiról beszél.",
+          "hu": "A rögtönzést tanárként alapvetőnek tartja, és a hallgató szintjéhez igazítja, mire biztatja.",
+          "dims": {
+            "improv": 2,
+            "flex": 1
+          }
+        },
+        {
+          "id": "m16",
+          "type": "interjú",
+          "date": "2015-01",
+          "src": [
+            "fi15"
+          ],
+          "lang": "hu",
+          "quote": "Sokszor magával a repertoárral kapcsolom össze az improvizációt azért, hogy jobban megértsék a műveket.",
+          "context": "Ugyanott, arra a kérdésre, mi a helyzet itthon. A Zeneakadémián a kötelező improvizációs órákat Pálúr János tartja, ő a saját óráiba építi be.",
+          "hu": "A rögtönzést a műértelmezés eszközeként is használja a budapesti óráin.",
+          "dims": {
+            "improv": 1
+          }
+        },
+        {
+          "id": "m17",
+          "type": "interjú",
+          "date": "2015-01",
+          "src": [
+            "fi15"
+          ],
+          "lang": "hu",
+          "quote": "Sok zenész van, aki lenézi az improvizációt. Ha összehasonlítunk egy improvizációt Bach, Beethoven vagy Bartók egyik remekművével, akkor valóban esetlegesebb.",
+          "context": "Ugyanott, a rögtönzéshez vezető útjáról kérdezték. A bírálat azoknak a zenészeknek szól, akik a rögtönzést a megírt műhöz mérve alacsonyabb rendűnek tartják; szerinte a célja más: a zenében beljebb kerülni.",
+          "hu": "A rögtönzés lenézését bírálja, de elismeri, hogy a megírt remekmű tökéletességét nem éri el.",
+          "dims": {
+            "improv": 1
+          }
+        },
+        {
+          "id": "m18",
+          "type": "interjú",
+          "date": "2015-01",
+          "src": [
+            "fi15"
+          ],
+          "lang": "hu",
+          "quote": "A Müpában adott a tér, és nincsenek esztétikai vagy ideológiai korlátok.",
+          "context": "Ugyanott, egy 2014. októberi kísérleti hangversenyről, ahol az orgonát számítógéppel vezérelték, az emberi játékos fizikai korlátai nélkül.",
+          "hu": "Az orgonával végzett számítógépes kísérletet támogatja, és ehhez kötetlen teret keres.",
+          "dims": {
+            "trad": 1,
+            "genres": 1
+          }
+        },
+        {
+          "id": "m19",
+          "type": "interjú",
+          "date": "2015-01",
+          "src": [
+            "fi15"
+          ],
+          "lang": "hu",
+          "quote": "Egy mű megszólaltatását egy adott hangszer nagyon befolyásolja, így egy régi stílusú hangszer sokszor más irányba viszi az előadást, mint ami megszokott.",
+          "context": "Ugyanott, a ceglédi evangélikus templom türingiai mintájú új orgonáján készült Bach-lemezéről.",
+          "hu": "A korhű hangszert az előadást alakító, új megoldásokra vezető társnak tekinti.",
+          "dims": {
+            "hip": 1
+          }
+        },
+        {
+          "id": "m20",
+          "type": "interjú",
+          "date": "2012-04",
+          "src": [
+            "fi12"
+          ],
+          "lang": "hu",
+          "quote": "Amikor valaki elektronikát használ valamilyen zenei összefüggésben, akkor az is önálló hangszerként vagy hangszeregyüttesként vesz részt a folyamatban.",
+          "context": "A Fidelio interjúja a szaxofonos Vincent Lê Quanggal és az IRCAM rögtönző programjával adott hangverseny előtt; azt kérdezték, tudósként vagy művészként vesznek-e részt benne a fejlesztők.",
+          "hu": "Az elektronikát teljes értékű hangszernek, kezelőit művésztársnak tekinti.",
+          "dims": {
+            "genres": 1,
+            "trad": 1
+          }
+        },
+        {
+          "id": "m21",
+          "type": "interjú",
+          "date": "2012-04",
+          "src": [
+            "fi12"
+          ],
+          "lang": "hu",
+          "quote": "Az improvizáció lényege, hogy az ember nem előre eltervezett sémák mentén, hanem a pillanat művészeként, a többi hangszerre reagálva hozzon létre egy közös hangfelületet. Megkeresve a közös pontokat és átjárási lehetőségeket a hangszerek között, stiláris korlátok nélkül.",
+          "context": "Ugyanott, a Vincent Lê Quanggal közös múltjukról szóló kérdésre felelve, a párizsi improvizációs műhely tapasztalatai alapján.",
+          "hu": "A rögtönzést kötött sémák és stílushatárok nélküli közös alkotásnak írja le.",
+          "dims": {
+            "improv": 2,
+            "cross": 1
+          }
+        },
+        {
+          "id": "m22",
+          "type": "interjú",
+          "date": "2015-11",
+          "src": [
+            "fi15b"
+          ],
+          "lang": "hu",
+          "quote": "A Zeneakadémián elsősorban interpretációt tanítok, azt, hogy a klasszikus szerzők műveit hogyan közelítsék meg a növendékek, hogyan alakítsák ki a saját olvasatukat",
+          "context": "A Fidelio beszélgetése a Müpa évadművészeként; azt kérdezték, mit tanít Budapesten és Párizsban.",
+          "hu": "A budapesti tanítás céljának a hallgató saját műolvasatának kialakítását tartja.",
+          "dims": {
+            "interp": 1,
+            "flex": 1
+          }
+        },
+        {
+          "id": "m23",
+          "type": "interjú",
+          "date": "2015-11",
+          "src": [
+            "fi15b"
+          ],
+          "lang": "hu",
+          "quote": "Arról, hogy mindenki találja meg a saját, csakis rá jellemző dialektust, és azt művelje ki minél magasabb szinten.",
+          "context": "Ugyanott, a párizsi improvizációtanításról: a rögtönzést nyelvtanuláshoz hasonlítja.",
+          "hu": "Egyéni zenei nyelvet vár a hallgatótól, magas kidolgozottsággal.",
+          "dims": {
+            "flex": 1,
+            "improv": 1
+          }
+        },
+        {
+          "id": "m24",
+          "type": "interjú",
+          "date": "2015-11",
+          "src": [
+            "fi15b"
+          ],
+          "lang": "hu",
+          "quote": "Úgy gondolom, enélkül nem lenne teljes az orgonához és a zenéhez fűződő viszonyom. Nagyon fontos a múlttal foglalkozni, megérteni azokat a gondolatokat, amelyeket Bach, Liszt vagy Bartók fogalmazott meg.",
+          "context": "Ugyanott, arra a kérdésre, fontosnak tartja-e a modern darabok tolmácsolását. A folytatásban Ligetit és a mai szerzőket említi.",
+          "hu": "A kortárs zenét nélkülözhetetlennek tartja, a múlt ismeretével együtt.",
+          "dims": {
+            "rep": 2
+          }
+        },
+        {
+          "id": "m25",
+          "type": "interjú",
+          "date": "2015-11",
+          "src": [
+            "fi15b"
+          ],
+          "lang": "hu",
+          "quote": "Nem túl gyakori abban az értelemben, hogy viszonylag kevés időt töltök ezzel, de rendszeresen visszatérő alkalom.",
+          "context": "Ugyanott, arra a kérdésre, milyen gyakran lép fel jazzprodukciókban.",
+          "hu": "A jazzt pályája kisebb, de állandó részeként írja le.",
+          "dims": {
+            "genres": 1
+          }
+        },
+        {
+          "id": "m26",
+          "type": "interjú",
+          "date": "2015-01",
+          "src": [
+            "fi15c"
+          ],
+          "lang": "hu",
+          "quote": "Természetesen nem a versengés az elsődleges cél, hanem a játék, egymás inspirálása, a közönség megnyerése.",
+          "context": "A Müpa Orgonapárbaj sorozatának szerkesztőjeként nyilatkozta. A Fidelio a 2015. januári párbaj előtt idézte.",
+          "hu": "A rögtönzési párbajnál a játékot és a közönség megnyerését teszi első helyre.",
+          "dims": {
+            "aud": 1
+          }
+        },
+        {
+          "id": "m27",
+          "type": "interjú",
+          "date": "2015-01",
+          "src": [
+            "fi15c"
+          ],
+          "lang": "hu",
+          "quote": "az orgona bárki számára megközelíthető, megismerhető, megszerethető",
+          "context": "Ugyanott, azt indokolva, hogy a párbajt zenetörténész helyett színész vezeti, aki hidat képez a laikus közönséghez. A mondat a hangszer megközelíthetőségéről szól, nem arról, hogy a művészi mérce vagy a közönség igénye-e az első, ezért dimenzióhoz nem rendeltük.",
+          "hu": "Az orgonát minden hallgató számára hozzáférhetővé akarja tenni.",
+          "dims": {}
+        },
+        {
+          "id": "m28",
+          "type": "dokumentált gyakorlat",
+          "date": "2015-01",
+          "src": [
+            "fi15c"
+          ],
+          "lang": "hu",
+          "quote": "Az első hangbejátszás egy Lady Gaga-részlet volt, melyet nekem kellett folytatni.",
+          "context": "Ugyanott, a Thierry Escaich-sel vívott korábbi orgonapárbajára emlékezve; a hangfelvételről bejátszott témát rögtön folytatni kellett. A témát nem ő választotta, hanem feladatként kapta, ezért a populáris művek műsorba emeléséről ebből nem vontunk le következtetést, és dimenzióhoz nem rendeltük.",
+          "hu": "Hangversenyen popzenei részletre is rögtönzött. A feladatot kapta, a popzene értékéről nem beszél.",
+          "dims": {}
+        },
+        {
+          "id": "m29",
+          "type": "interjú",
+          "date": "2022-04",
+          "src": [
+            "pa22"
+          ],
+          "lang": "hu",
+          "quote": "a zene folyamatát meghatározó, szabad improvizáció, aminek nem célja egyetlen stílus előtérbe állítása, de elkerülése sem",
+          "context": "A Papageno beszélgetése az Orgona + 3 szaxofon című hangverseny előtt; a műsor jellegéről kérdezték. A Vincent Lê Quanggal közös játékot jellemzi.",
+          "hu": "Közös játékukban egyik stílust sem emeli ki, és egyiket sem zárja ki.",
+          "dims": {
+            "cross": 1,
+            "genres": 1
+          }
+        },
+        {
+          "id": "m30",
+          "type": "interjú",
+          "date": "2024-02",
+          "src": [
+            "pa24"
+          ],
+          "lang": "hu",
+          "quote": "Jó húsz éve Calgaryban találkoztam vele először, és azonnal beleszerettem. Főleg gyakorló hangszernek használom",
+          "context": "A Müpa magazinjának beszélgetése a Papagenón; azt kérdezték, mit kínál a Hammond-orgona a klasszikus orgonistának.",
+          "hu": "A jazzhez kötődő Hammond-orgonát kedveli, és maga is használja.",
+          "dims": {
+            "genres": 1
+          }
+        },
+        {
+          "id": "m31",
+          "type": "interjú",
+          "date": "2024-02",
+          "src": [
+            "pa24"
+          ],
+          "lang": "hu",
+          "quote": "felfedezhetjük a Müpa orgonáját, ahogy jazzmuzsikusok keze és lába által szólal meg. A keretek még jobban kitágulnak, tér nyílik a felfedező, kísérletező improvizáció számára.",
+          "context": "Ugyanott, John Medeski és Larry Goldings általa szerkesztett orgonapárbajáról.",
+          "hu": "Jazz-zenészeket hív a hangversenyterem orgonájához, és ebben a keretek tágulását látja.",
+          "dims": {
+            "genres": 2,
+            "cross": 1,
+            "improv": 1
+          }
+        },
+        {
+          "id": "m32",
+          "type": "interjú",
+          "date": "2022-09",
+          "src": [
+            "pa22b"
+          ],
+          "lang": "hu",
+          "quote": "olyan témákra alkotta meg improvizációit, amelyek közel álltak hallgatóihoz. Ez a jelenség korunkra alkalmazva és mai nyelvre lefordítva a Müpában és általában az improvizációs koncerteken is fontos szempont.",
+          "context": "A Müpa magazinjának beszélgetése a Papagenón, egy Sweelinck emlékére rendezett orgonapárbaj előtt.",
+          "hu": "A rögtönzött hangversenyen fontosnak tartja, hogy a témák közel álljanak a közönséghez.",
+          "dims": {
+            "aud": 1
+          }
+        },
+        {
+          "id": "m33",
+          "type": "interjú",
+          "date": "2022-09",
+          "src": [
+            "pa22b"
+          ],
+          "lang": "hu",
+          "quote": "Vállalnom kell a saját egyéniségemet, azt, amit én szeretek az orgonajátékban.",
+          "context": "Ugyanott, arra a kérdésre, hogyan lehet felkészülni egy párbajra. A saját játékáról beszél.",
+          "hu": "A közönségre figyelés mellett az előadó egyéniségéhez is ragaszkodik.",
+          "dims": {
+            "interp": 1,
+            "aud": -1
+          }
+        },
+        {
+          "id": "m34",
+          "type": "interjú",
+          "date": "2021-10",
+          "src": [
+            "pa21"
+          ],
+          "lang": "hu",
+          "quote": "annak érdekében, hogy mindez egy kétórás koncert keretében befogadható, élvezhető, szórakoztató legyen",
+          "context": "A Müpa magazinjának beszélgetése a Papagenón az Orgonasztorik sorozatról; a színésszel közös előkészítésről kérdezték. A szövegek alapja Szabó Balázs részletes kutatómunkája.",
+          "hu": "Az ismeretterjesztő hangversenyt alapos anyagból, de a közönség számára élvezhetően állítja össze.",
+          "dims": {
+            "aud": 1
+          }
+        },
+        {
+          "id": "m35",
+          "type": "interjú",
+          "date": "2021-10",
+          "src": [
+            "pa21"
+          ],
+          "lang": "hu",
+          "quote": "az akadémikus, teljesítményorientált szemlélet nem feltétlenül hoz létre időtálló értékeket",
+          "context": "Ugyanott, César Franck párizsi improvizációs vizsgájának anekdotájához fűzve. A bírálat a vizsgákat pusztán teljesítményként osztályozó szemléletnek szól. A mondat a vizsgateljesítmény megítéléséről szól, nem a hallgatókkal szemben támasztott technikai követelményről, ezért dimenzióhoz nem rendeltük.",
+          "hu": "Fenntartással nézi a teljesítményre összpontosító akadémiai értékelést.",
+          "dims": {}
+        },
+        {
+          "id": "m36",
+          "type": "saját írás",
+          "date": "2016",
+          "src": [
+            "fdla"
+          ],
+          "lang": "hu",
+          "quote": "többféle előadás is egyezhet a szerzői elképzeléssel, a mű egy élő szervezetként keresi a kibontakozás újabb és újabb formáit",
+          "context": "Doktori értekezésének a lejegyzés és az előadás viszonyát tárgyaló bevezető fejezete, Ligeti orgonaművei kapcsán.",
+          "hu": "A mű nem egyetlen helyes előadást enged meg, de az előadás mércéje a szerzői elképzelés marad.",
+          "dims": {
+            "interp": 1
+          }
+        }
+      ],
+      "dims": {
+        "improv": {
+          "why": "2012 és 2024 között saját szavaival is többször a rögtönzés mellett szólt: tanárként alapvetőnek tartja, a műértelmezés eszközeként használja, és bírálja azokat, akik lenézik. Két főiskolán és Párizsban is ezt tanította. Árnyalja, hogy a megírt remekmű tökéletességét ő sem tulajdonítja a rögtönzésnek."
+        },
+        "vers": {
+          "why": "Hivatalos pályarajza és a Müpa közleménye szerint orgonán, improvizációban, kamarazenében és jazz-, világzenei együttesekben is működik. Mérsékelt alap: gyakorlat, nem saját állásfoglalás."
+        },
+        "genres": {
+          "why": "2012-ben az elektronikát, 2024-ben a jazz-zenészek orgonajátékát méltatta, és maga is játszik Hammond-orgonán jazzegyüttesben. 2015-ben azt mondta, viszonylag kevés időt tölt jazzel: a nyitottsága egyértelmű, de nem ez a pályája súlypontja. A rockról nincs adat.",
+          "only": [
+            "jazz",
+            "cross"
+          ]
+        },
+        "cross": {
+          "why": "Jazz- és népzenészekkel tartósan együtt dolgozik, és 2012-ben, majd 2022-ben ki is mondta, hogy a közös játékban nem állít stílushatárt. Az egyetem, a Müpa, a Fidelio és a Papageno közlései egybehangzóak."
+        },
+        "rep": {
+          "why": "2015-ben a kortárs zenét nélkülözhetetlennek, a múlt megértését szintén nagyon fontosnak nevezte; Ligetiről írta értekezését. Több független forrás mutat a széles repertoár felé."
+        },
+        "hip": {
+          "why": "A tanszéki csoport közös mondata mellett 2015-ben saját szavaival is az előadást alakító társnak nevezte a régi stílusú hangszert. Ez érdeklődés, nem kizárólagos mérce: elektronikus és jazz-irányú munkája árnyalja."
+        },
+        "trad": {
+          "why": "A számítógéppel vezérelt orgonát és az elektronikát 2012-ben és 2015-ben is támogatta, ez az újítás felé mutat. Enyhíti, hogy ugyanakkor a múlt műveinek megértését is nagyon fontosnak mondta."
+        },
+        "interp": {
+          "why": "2015-ben a hallgató saját műolvasatát nevezte meg célnak, 2016-os értekezésében többféle érvényes előadást fogadott el. Ugyanott a szerzői elképzelést tartja mércének, tehát nem korlátlan szabadságot hirdet."
+        },
+        "flex": {
+          "why": "Két 2015-ös interjúban az egyes hallgatók eltérő szintjéről és a saját zenei nyelv megtalálásáról beszélt. Mindkettő a Fidelióban jelent meg, és főként az improvizáció tanítására vonatkozik."
+        },
+        "aud": {
+          "why": "2015-ben, 2021-ben és 2022-ben is szempontnak nevezte a közönség megnyerését, illetve azt, hogy a hangverseny befogadható legyen, és a témák közel álljanak a hallgatókhoz. Mindez a Müpa ismeretterjesztő és rögtönzéses sorozataira vonatkozik, nem a teljes hangversenyéletre. Ellene szól, hogy 2022-ben ugyanott a saját egyéniség vállalását hangsúlyozta; ezért az érték mérsékelt."
+        }
+      },
+      "values": [
+        {
+          "text": "A tanár akkor hiteles, ha maga is játszik a hallgatói előtt, és velük együtt lép pódiumra.",
+          "st": [
+            "m1"
+          ]
+        },
+        {
+          "text": "A képzés tágítsa a hallgatók látókörét, és az orgonát a maga összetettségében mutassa meg.",
+          "st": [
+            "m2"
+          ]
+        },
+        {
+          "text": "A hallgatók minél több stílust gyakoroljanak eredeti hangszereken (a tanszéki csoport közös elve).",
+          "st": [
+            "m14"
+          ]
+        },
+        {
+          "text": "A tanár szabadítsa fel a hallgatót, és biztassa addig ki nem próbált dolgokra.",
+          "st": [
+            "m15"
+          ]
+        },
+        {
+          "text": "Mindenki a saját zenei nyelvét találja meg, és azt magas szinten művelje.",
+          "st": [
+            "m23"
+          ]
+        },
+        {
+          "text": "A vizsgateljesítmény önmagában nem mércéje a maradandó művészi értéknek.",
+          "st": [
+            "m35"
+          ]
+        }
+      ],
+      "gaps": [
+        "A klasszikus és a populáris zene viszonya: a hat újonnan elérhető honlap egyikén sem találtunk saját értékítéletet; jazz-zenei gyakorlatából és egy popzenei rögtönzéséből nem következtettünk rá, ezért ismeretlen.",
+        "A filmzene művészeti értéke: nem találtunk saját kijelentést. A Hammond-orgona hangját rajzfilmekből ismert példával mutatta be, de ez nem értékítélet a filmzenéről.",
+        "A klasszikus zene kulturális elsőbbsége: nem találtunk saját kijelentést.",
+        "A HVG és az Országút interjúi nem voltak elérhetők.",
+        "Populáris művek a hangversenyen és az oktatásban: nem találtunk állásfoglalást. Egy 2015-ben felidézett orgonapárbajon popzenei részletre rögtönzött, de a témát feladatként kapta, ezért ebből nem következtettünk.",
+        "Technikai követelmények a hallgatókkal szemben: nem találtunk megnyilvánulást. A teljesítményközpontú vizsgáztatásról mondott 2021-es bírálata az értékelésre vonatkozik, nem a követelményszintre."
+      ]
+    },
+    {
+      "name": "Ruppert István",
+      "statements": [
+        {
+          "id": "m1",
+          "type": "saját írás",
+          "date": "2018-09",
+          "src": [
+            "hajdu18"
+          ],
+          "lang": "hu",
+          "quote": "nem csupán építési módja, hanem hangzásvilága, művészi kidolgozottsága miatt is Európa legjelentősebb későromantikus orgonáinak sorába állt be",
+          "context": "Saját, aláírt beszámolója az orgona szak hajdúböszörményi tartózkodásáról; a mondat az 1914-es Angster-orgonáról szól, amelyet „mintaszerű restaurálás” után avattak fel újra.",
+          "hu": "Nagyra értékeli a restaurált későromantikus orgona építését, hangzását és művészi kidolgozását.",
+          "dims": {
+            "hip": 1
+          }
+        },
+        {
+          "id": "m2",
+          "type": "saját írás",
+          "date": "2018-09",
+          "src": [
+            "hajdu18"
+          ],
+          "lang": "hu",
+          "quote": "éjjel-nappali gyakorlásra a fantasztikus hangszeren, a nyár során gyakorolt repertoár eljátszására, azok közös átbeszélésére",
+          "context": "Ugyanebben a beszámolóban a háromnapos szakmai út tartalmát írja le („A három nap komoly szakmai munkára adott lehetőséget”). Egy konkrét alkalomról szól, ezért általános követelményként nem vettük számításba.",
+          "hu": "A tanulmányút értékét a sok gyakorlásban, a repertoár eljátszásában és közös megbeszélésében látta.",
+          "dims": {}
+        },
+        {
+          "id": "m3",
+          "type": "dokumentált gyakorlat",
+          "date": "2019-06",
+          "src": [
+            "francia19"
+          ],
+          "lang": "hu",
+          "quote": "„Fontos, hogy diákjaink folyamatosan lehetőséget kapjanak az orgonairodalom lehető legtöbb stílusát eredeti hangszereken gyakorolni.",
+          "context": "Beszámoló a tanszéki csoport toulouse-i és lyoni tanulmányútjáról. A mondatot a cikk közösen tulajdonítja az orgona tanszéki csoport oktatóinak (Ruppert István, Pálúr János, Szabó Balázs, Fassang László), a szöveg Pálúr János és Ruppert István írása alapján készült. Mivel nem egyetlen személy saját szava, Ruppert István esetében közös tanszéki gyakorlatként vesszük számításba.",
+          "hu": "A hallgatóknak folyamatosan alkalmat kell adni arra, hogy az orgonairodalom minél több stílusát eredeti hangszereken gyakorolják.",
+          "dims": {
+            "hip": 2,
+            "rep": 1
+          }
+        }
+      ],
+      "dims": {
+        "hip": {
+          "why": "Saját írásában a restaurált történeti hangszert méltatja, a tanszéki csoport közös mondata pedig a stílusok eredeti hangszeren való gyakorlását kívánja meg. Mindkettő az egyetem honlapjáról való, ezért egyetlen kiadóra támaszkodik."
+        },
+        "rep": {
+          "why": "Csak a négy oktatónak közösen tulajdonított mondatra épül, amely az orgonairodalom lehető legtöbb stílusát említi; gyenge alap."
+        }
+      },
+      "values": [
+        {
+          "text": "Egy szakmai út értékét a jó hangszeren végzett sok gyakorlásban és a repertoár közös megbeszélésében látta.",
+          "st": [
+            "m2"
+          ]
+        },
+        {
+          "text": "A hallgatók minél több stílust gyakoroljanak eredeti hangszereken (a tanszéki csoport közös elve, a cikk részben az ő írása nyomán készült).",
+          "st": [
+            "m3"
+          ]
+        }
+      ],
+      "gaps": [
+        "Az egyetem honlapján lévő magyar oktatói adatlapja üres, a tanári pályaképet közlő lapok más gazdagépen vannak, és nem voltak elérhetők.",
+        "A Műhely 2013-as számában megjelent beszélgetés („Egy reneszánsz ember”) és saját honlapja ebben a körben nem volt elérhető.",
+        "A többi dimenzióhoz (a populáris zenéhez kapcsolódókhoz is) nem találtunk megnyilvánulást.",
+        "Az újonnan elérhető honlapok megnyitott lapjai csak megemlítik mint tanárt és közreműködőt, saját kijelentést nem közölnek tőle."
+      ]
+    },
+    {
+      "name": "Pétery Dóra",
+      "pid": "r-lfze-petery-dora-laura",
+      "statements": [
+        {
+          "id": "m1",
+          "type": "hivatalos életrajz",
+          "date": "2026-12",
+          "src": [
+            "pd"
+          ],
+          "lang": "hu",
+          "quote": "Sokoldalú billentyűs művész, orgonán, klavikordon és csembalón ad rendszeresen koncerteket.",
+          "context": "Hivatalos oktatói adatlapjának bevezetője.",
+          "hu": "Orgonán, klavikordon és csembalón egyaránt koncertezik.",
+          "dims": {
+            "vers": 2
+          }
+        },
+        {
+          "id": "m2",
+          "type": "hivatalos életrajz",
+          "date": "2026-12",
+          "src": [
+            "pd"
+          ],
+          "lang": "hu",
+          "quote": "Érdeklődési körébe tartozik a hangszeres színház, a szabad improvizáció és az elektronikus zene.",
+          "context": "Hivatalos adatlapjának a kortárs bemutatókat soroló bekezdését zárja; ugyanott H.-O. Ericsson orgonára és elektronikára írt orgonamiséjének bemutatója is szerepel.",
+          "hu": "Adatlapja szerint foglalkoztatja a hangszeres színház, a szabad improvizáció és az elektronikus zene.",
+          "dims": {
+            "genres": 1,
+            "improv": 1,
+            "trad": 1
+          }
+        },
+        {
+          "id": "m3",
+          "type": "hivatalos életrajz",
+          "date": "2026-12",
+          "src": [
+            "pd"
+          ],
+          "lang": "hu",
+          "quote": "Számos kortárs mű bemutatója fűződik nevéhez, szívesen dolgozik együtt zeneszerzőkkel",
+          "context": "Hivatalos adatlapja; a mondat hosszan sorol fel zeneszerzőket, köztük Szathmáry Zsigmondot, Bali Jánost és Horváth Márton Leventét.",
+          "hu": "Rendszeresen mutat be új műveket, zeneszerzőkkel együttműködve.",
+          "dims": {
+            "rep": 2
+          }
+        },
+        {
+          "id": "m4",
+          "type": "hivatalos életrajz",
+          "date": "2026-12",
+          "src": [
+            "pd"
+          ],
+          "lang": "hu",
+          "quote": "Sokat tett a klavikord hazai népszerűsítéséért.",
+          "context": "Hivatalos adatlapja; a folytatás a Budapesti Klavikordnapok művészeti vezetéséről és egy klavikordverseny zsűrijéről szól.",
+          "hu": "Történeti billentyűs hangszer, a klavikord hazai megismertetésén dolgozik.",
+          "dims": {
+            "hip": 1
+          }
+        },
+        {
+          "id": "m5",
+          "type": "dokumentált gyakorlat",
+          "date": "2024-11",
+          "src": [
+            "poznan24"
+          ],
+          "lang": "hu",
+          "quote": "Pétery Dóra, az Egyházzene Tanszék oktatója a poznani zenei egyetemen a klavikordról és a historikus előadásmódról tartott előadást és kurzust, továbbá hangversenyt is adott.",
+          "context": "Az egyetem híre; a kurzus témája az Empfindsamkeit és C. P. E. Bach zenéje, az előadásé a berlini iskola díszítési és lejegyzési gyakorlata volt. A cikk az előadás szövegét nem idézi, ezért gyakorlatként számít.",
+          "hu": "Külföldi zeneakadémián a historikus előadásmódot tanította.",
+          "dims": {
+            "hip": 2
+          }
+        },
+        {
+          "id": "m6",
+          "type": "dokumentált gyakorlat",
+          "date": "2023-11",
+          "src": [
+            "cage23"
+          ],
+          "lang": "hu",
+          "quote": "Orgonán előadják a Zeneakadémia doktorandusz hallgatói: Dosek Domokos és Kubík Tamás valamint Pétery Dóra, az egyházzene doktori program vezetője",
+          "context": "John Cage Organ²/ASLSP című művének előadása a Jézus Szíve Jezsuita Templomban tartott „orgonameditáción”; a műsorlap magyarországi bemutatónak nevezi.",
+          "hu": "Doktoranduszokkal együtt adta elő Cage orgonaművét.",
+          "dims": {
+            "rep": 2,
+            "trad": 1
+          }
+        },
+        {
+          "id": "m7",
+          "type": "interjú",
+          "date": "2018-07",
+          "src": [
+            "pa18"
+          ],
+          "lang": "hu",
+          "quote": "Az igazi tanulás azonban a saját tapasztalaton keresztül történik. Ennek egy része a másoktól való tanulás, egy másik része pedig az a kísérletezés",
+          "context": "A Papageno Bach-hangversenye előtt közölt nyilatkozata; a fiatal Bach tanulási módjáról beszél, nem a saját tantervéről.",
+          "hu": "A tanulást mások megismeréséből és saját kísérletezésből állónak látja.",
+          "dims": {
+            "trad": 1
+          }
+        },
+        {
+          "id": "m8",
+          "type": "interjú",
+          "date": "2018-07",
+          "src": [
+            "pa18"
+          ],
+          "lang": "hu",
+          "quote": "itt Budapesten, a Hold utcában egy thüringiai stílusú orgonán lehet kikísérletezni bizonyos darabokhoz kicsit itáliai, kicsit francia vagy észak-német orgonahangzást. Ez az orgona különösen is inspirál a legvadabb kísérletezésre.",
+          "context": "Ugyanott, a Bach korabeli szerzők és hangszerek hangzásának felidézéséről.",
+          "hu": "A történeti hangzásokat kísérletezve, egyéni regisztrálással közelíti meg.",
+          "dims": {
+            "hip": 1,
+            "interp": 1
+          }
+        },
+        {
+          "id": "m9",
+          "type": "saját írás",
+          "date": "2014",
+          "src": [
+            "me14",
+            "pa18"
+          ],
+          "lang": "hu",
+          "quote": "Az énekeket legtöbbször magam harmonizálom, az énekek tempója viszonylag élénk. Előjátékokat szoktam komponálni",
+          "context": "A Magyar Egyházzene evangélikus rovatában a csillaghegyi gyülekezet zenei életéről írt beszámolója; a mondat folytatása szerint esetenként rögtönöz is.",
+          "hu": "A gyülekezeti kíséretet és az előjátékokat maga készíti, a rögtönzést csak alkalminak mondja.",
+          "dims": {
+            "vers": 1,
+            "improv": 1
+          }
+        },
+        {
+          "id": "m10",
+          "type": "dokumentált gyakorlat",
+          "date": "2014",
+          "src": [
+            "me14",
+            "pa18"
+          ],
+          "lang": "hu",
+          "quote": "Évente hatszor rendezünk hangversenyt, amiből 2-3 általában orgonahangverseny (főleg a böjti időben), a többi lehet kamarazenei koncert, szólóest, illetve jazz.",
+          "context": "Ugyanott, a csillaghegyi templom hangversenyeiről. A gyülekezet közös gyakorlatát írja le.",
+          "hu": "A gyülekezet hangversenyei között jazz is szerepelhet; ehhez értékelést nem fűz.",
+          "dims": {
+            "genres": 1
+          }
+        },
+        {
+          "id": "m11",
+          "type": "saját írás",
+          "date": "2014",
+          "src": [
+            "me14",
+            "pa18"
+          ],
+          "lang": "hu",
+          "quote": "Rendkívül igényes tanár volt, aki minden körülmények között megkövetelte, hogy az ember keze közül zene szülessék",
+          "context": "Ugyanott, saját tanulmányairól szólva, volt konzervatóriumi tanáráról, Szathmáry Lilláról.",
+          "hu": "Elismeréssel ír arról a tanárról, aki minden hangtól zenei értelmet követelt.",
+          "dims": {}
+        },
+        {
+          "id": "m12",
+          "type": "dokumentált gyakorlat",
+          "date": "2026-05",
+          "src": [
+            "pa26"
+          ],
+          "lang": "hu",
+          "quote": "Pétery Dóra orgonaművészként, csembalistaként és klavikordjátékosként a billentyűs hangszerek sokoldalú előadója.",
+          "context": "A Papageno ajánlója egy belvárosi kortárs hangversenyről, amelyen furulyával és elektronikával együtt orgonált; az újságíró szövege.",
+          "hu": "Három billentyűs hangszeren játszik, és elektronikát használó kortárs műsorban is fellép.",
+          "dims": {
+            "vers": 1
+          }
+        }
+      ],
+      "dims": {
+        "vers": {
+          "why": "Hivatalos adatlapja három hangszert, kortárs bemutatókat és continuo-játékot sorol fel, 2014-es írása szerint előjátékokat is komponál. A Papageno 2026-ban szintén sokoldalú billentyűs előadóként mutatta be."
+        },
+        "genres": {
+          "why": "Adatlapja az elektronikus zene iránti érdeklődést említi, 2014-es írása pedig a gyülekezeti hangversenyek között a jazzt is. Az utóbbi közös gyakorlat, értékelés nélkül; a rockról és a könnyűzenéről nincs adat."
+        },
+        "improv": {
+          "why": "Az adatlap a szabad improvizációt az érdeklődési körébe sorolja, 2014-es írása szerint előjátékot többnyire komponál, és csak esetenként rögtönöz. Ezért az elmozdulás mérsékelt."
+        },
+        "trad": {
+          "why": "A hangszeres színház, az elektronika, Cage orgonaműve és a kísérletezésről 2018-ban mondott szavai az újító gyakorlat felé mutatnak. A klavikord és a historikus előadás iránti elkötelezettsége árnyalja ezt."
+        },
+        "rep": {
+          "why": "Számos kortárs bemutató, Cage és Kagel művei az egyik, a klavikordirodalom a másik oldalon: szokatlanul széles repertoár, bár minden adat az egyetem honlapjáról való."
+        },
+        "hip": {
+          "why": "Klavikordművészként fesztivált vezetett, külföldön tanította a historikus előadásmódot, és 2018-ban a barokk tájak orgonahangzásának felidézéséről beszélt. A módszere azonban kísérletező, nem szabályhű."
+        },
+        "interp": {
+          "why": "Egyetlen 2018-as nyilatkozat: a régi műveknél a „legvadabb kísérletezésre” is indíttatást érez. A hangszín megválasztására vonatkozik, ezért csak kis elmozdulást indokol."
+        }
+      },
+      "values": [
+        {
+          "text": "A doktori képzésben a tanár a doktoranduszokkal együtt ad elő kísérletező kortárs művet.",
+          "st": [
+            "m6"
+          ]
+        },
+        {
+          "text": "A tanulás a másoktól tanultak és a saját kísérletezés együttese.",
+          "st": [
+            "m7"
+          ]
+        },
+        {
+          "text": "A tanár követelje meg, hogy a játékból valóban zene szülessék (volt tanárát ezért méltatja).",
+          "st": [
+            "m11"
+          ]
+        }
+      ],
+      "gaps": [
+        "A klasszikus és a populáris zene viszonya, a filmzene, a művészi autonómia és közönségközpontúság, a klasszikus zene kulturális elsőbbsége: a most elérhetővé vált lapokon sem találtunk saját kijelentést, ezért ismeretlen.",
+        "Populáris művek és műfajközi együttműködés: saját véleményt nem találtunk; a gyülekezeti jazzhangversenyek említéséből nem következtettünk rá.",
+        "Technikai követelmények, pedagógiai rugalmasság: a saját tanítási elveiről nem találtunk megnyilvánulást.",
+        "Kagel orgonaműveiről írt doktori értekezésének fájlját a letöltő méretkorlátja miatt nem tudtuk megnyitni."
+      ]
+    },
+    {
+      "name": "Horváth Márton Levente",
+      "statements": [
+        {
+          "id": "m1",
+          "type": "hivatalos életrajz",
+          "date": "2026-12",
+          "src": [
+            "hml"
+          ],
+          "lang": "hu",
+          "quote": "2001-2006 LFZE orgona szak Lehotka Gábor 2001-2007 LFZE zeneszerzés szak Vajda János",
+          "context": "Hivatalos oktatói adatlapjának tanulmányokat soroló része; a lap hosszú műjegyzéket is közöl.",
+          "hu": "Orgona- és zeneszerzés szakot is végzett, és mindkét területen működik.",
+          "dims": {
+            "vers": 2,
+            "improv": 1
+          }
+        },
+        {
+          "id": "m2",
+          "type": "hivatalos életrajz",
+          "date": "2011",
+          "src": [
+            "hml"
+          ],
+          "lang": "hu",
+          "quote": "Fugato Orchestra Crossover Zeneszerzőversenye III. díj (2011)",
+          "context": "Hivatalos adatlapjának díjakat felsoroló szakasza. A versenyre benyújtott műről a lap nem közöl részletet.",
+          "hu": "Műfajok közötti művekre kiírt zeneszerzőversenyen ért el díjat.",
+          "dims": {
+            "cross": 1
+          }
+        },
+        {
+          "id": "m3",
+          "type": "dokumentált gyakorlat",
+          "date": "2019-05",
+          "src": [
+            "kort19"
+          ],
+          "lang": "hu",
+          "quote": "Horváth Márton Levente: Missa in honorem Sanctae Ritae Horváth Márton Levente: Ave verum corpus című művei",
+          "context": "„Az Egyházzene Tanszék kortárs liturgiája” című est műsorlapja: a művek szentmise keretében hangzottak el, a szerző orgonált.",
+          "hu": "Saját kortárs egyházzenei műveit szentmisében szólaltatta meg.",
+          "dims": {
+            "improv": 1,
+            "trad": 1
+          }
+        },
+        {
+          "id": "m4",
+          "type": "hivatalos életrajz",
+          "date": "2014",
+          "src": [
+            "hml"
+          ],
+          "lang": "hu",
+          "quote": "Disszertáció címe: Egy műfaj illegalitásban – Misekompozíciók Magyarországon 1949-1969 között",
+          "context": "Hivatalos adatlapjának a doktori fokozatról szóló sora.",
+          "hu": "Doktori kutatása a háború utáni, kevéssé ismert magyar misekompozíciókról szólt.",
+          "dims": {
+            "rep": 1
+          }
+        },
+        {
+          "id": "m5",
+          "type": "dokumentált gyakorlat",
+          "date": "2026-05",
+          "src": [
+            "pa26"
+          ],
+          "lang": "hu",
+          "quote": "A darab nem a szigorú metrikusságra épül, hanem a finom aleatóriára és az improvizatív játékmódra",
+          "context": "A Papageno ajánlója két orgonára írt új művéről (Dorian Ray), amelyet Pétery Dórának ajánlott; az újságíró szövege.",
+          "hu": "Új darabjában az előadókra bízott, rögtönzésszerű elemeket használ.",
+          "dims": {
+            "improv": 1,
+            "trad": 1
+          }
+        },
+        {
+          "id": "m6",
+          "type": "dokumentált gyakorlat",
+          "date": "2010-04",
+          "src": [
+            "fi10"
+          ],
+          "lang": "hu",
+          "quote": "20. századi amerikai szerzők, a hírhedt kísérletező John Cage és Morton Feldman orgonaműveiből, illetve fiatal magyar szerzők vokális műveiből",
+          "context": "A Fidelio híre a doktori iskola hallgatóinak hangversenyéről, amelynek műsorát Abaffy Nórával közösen állította össze, és ő orgonált.",
+          "hu": "Kísérletező 20. századi és teljesen új műveket válogatott egy műsorba.",
+          "dims": {
+            "rep": 2,
+            "trad": 1
+          }
+        },
+        {
+          "id": "m7",
+          "type": "harmadik fél",
+          "date": "2016-09",
+          "src": [
+            "mk16"
+          ],
+          "lang": "hu",
+          "quote": "A mű írásával szándékában állt folytatni Dante és Madarassy műveinek szellemiségét, de távol állt tőle, hogy bármelyiket is illusztrálja a zenével",
+          "context": "A Magyar Kurír beszámolója szoborképek ihlette orgonaműve bemutatójáról; az újságíró foglalja össze a szavait, ezért pontszám nélkül szerepel.",
+          "hu": "A beszámoló szerint a képzőművészeti ihletésű zenét önálló műnek, nem illusztrációnak szánta.",
+          "dims": {}
+        }
+      ],
+      "dims": {
+        "vers": {
+          "why": "Orgonista és zeneszerző végzettsége és hosszú műjegyzéke egyértelműen kettős pályát mutat; az alap egyetlen hivatalos adatlap."
+        },
+        "improv": {
+          "why": "Maga is komponál, és műveit saját orgonajátékával mutatja be; 2026-os darabja rögtönzésszerű játékot kér az előadóktól. A tanításban betöltött szerepéről nincs adat."
+        },
+        "cross": {
+          "why": "Egyetlen adat: díj egy műfajközi zeneszerzőversenyen 2011-ből. Részvételt bizonyít, álláspontot nem, ezért az elmozdulás kicsi."
+        },
+        "trad": {
+          "why": "2010-ben Cage- és Feldman-műsort állított össze, 2026-os darabja aleatorikus, új miséi viszont a hagyományos szertartás keretében maradnak. Mérsékelten az újítás felé mutat; mindez gyakorlat, nem kimondott álláspont."
+        },
+        "rep": {
+          "why": "Doktori témája kevéssé ismert 20. századi misékre irányul, 2010-ben pedig a lap szerint alighanem először hazánkban Cage- és Feldman-műveket játszott. Az előadói műsor egészét nem ismerjük."
+        }
+      },
+      "values": [],
+      "gaps": [
+        "Szó szerinti saját nyilatkozatot most sem találtunk; a Magyar Kurír 2016-os cikke csak összefoglalja a szavait.",
+        "A klasszikus és a populáris zene viszonya, a filmzene, a művészi autonómia és közönségközpontúság, a klasszikus zene kulturális elsőbbsége, a jazz és a könnyűzene, a populáris művek: nem találtunk megnyilvánulást, ezért ismeretlen.",
+        "Technikai követelmények, interpretációs szabadság, történetileg informált előadásmód, pedagógiai rugalmasság, oktatási értékrend: nem találtunk megnyilvánulást.",
+        "Doktori értekezésének fájlját a letöltő méretkorlátja miatt nem tudtuk megnyitni; a kortárs liturgikus zenéről tartott vitanapok beszámolói nem voltak elérhetők."
+      ]
+    },
+    {
+      "name": "Enyedi Pál",
+      "statements": [
+        {
+          "id": "m1",
+          "type": "hivatalos életrajz",
+          "date": "2026-12",
+          "src": [
+            "ep"
+          ],
+          "lang": "hu",
+          "quote": "1985–1988: a Soros Alapítvány által támogatott, magyarországi orgonafelmérést végző és Magyarország műemléki orgonajegyzékét összeállító négyfős munkacsoport tagja",
+          "context": "Hivatalos oktatói adatlapja; a lap restaurálási szaktanácsadást és erdélyi, kárpátaljai orgonafelméréseket is felsorol.",
+          "hu": "Részt vett a magyarországi műemlék orgonák felmérésében és jegyzékbe vételében.",
+          "dims": {
+            "hip": 1,
+            "trad": -1
+          }
+        },
+        {
+          "id": "m2",
+          "type": "hivatalos életrajz",
+          "date": "2026-12",
+          "src": [
+            "ep"
+          ],
+          "lang": "hu",
+          "quote": "Hangszertörténészként több hazai és külföldi konferencián, kongresszuson tartott előadást",
+          "context": "Hivatalos adatlapja, az orgonaművészi, templomi és szerkesztői munka felsorolása után.",
+          "hu": "Orgonaművész és egyházzenész, egyben hangszertörténész.",
+          "dims": {
+            "vers": 1,
+            "hip": 1
+          }
+        },
+        {
+          "id": "m3",
+          "type": "dokumentált gyakorlat",
+          "date": "2022-04",
+          "src": [
+            "uni22"
+          ],
+          "lang": "hu",
+          "quote": "ösztönzés a jelennek e pusztulófélben lévő hangszerkincs értő megóvására és méltó használatára",
+          "context": "A Zeneakadémia könyvbemutatójának ismertetője Enyedi Pál és Márk Attila közös könyvéről (A Magyar Unitárius Egyház orgonái I.). A megfogalmazás az ismertetőé, nem bizonyosan a szerzőé, ezért a munka céljának leírásaként számít.",
+          "hu": "Könyve a veszélyeztetett régi orgonák megőrzését kívánja ösztönözni.",
+          "dims": {
+            "trad": -1,
+            "hip": 1
+          }
+        },
+        {
+          "id": "m4",
+          "type": "saját írás",
+          "date": "2013",
+          "src": [
+            "me13"
+          ],
+          "lang": "hu",
+          "quote": "akár egyszerűbb, de zeneileg mindig kifogástalan elő- és közjátékok illetve énekkíséretek szerkesztésére, rögtönzésére",
+          "context": "A Magyar Egyházzenében közölt előadása az orgona egyházi szerepéről; az orgonista egyházzenészek képzésének tartalmáról szóló záró rész.",
+          "hu": "A képzésben a szerkesztés és a rögtönzés tanítását nélkülözhetetlennek tartja, kifogástalan minőséggel.",
+          "dims": {
+            "improv": 2,
+            "techd": 1
+          }
+        },
+        {
+          "id": "m5",
+          "type": "saját írás",
+          "date": "2013",
+          "src": [
+            "me13"
+          ],
+          "lang": "hu",
+          "quote": "hogy szép új orgonákat építsünk, régieket gondosan restauráljunk, és közép-, valamint felsőfokon magasan kvalifikált orgonista egyházzenészeket képezzünk",
+          "context": "Ugyanott, az összefoglalásban. A bírálat az orgona szerepét beszűkítő átlagos templomi gyakorlatnak szól: ahhoz szerinte a legkisebb hangszer és a kevéssé képzett kántor is elég.",
+          "hu": "Az új hangszerek építését, a régiek helyreállítását és a magas szintű képzést együtt sürgeti.",
+          "dims": {
+            "hip": 1,
+            "techd": 1
+          }
+        },
+        {
+          "id": "m6",
+          "type": "saját írás",
+          "date": "2013",
+          "src": [
+            "me13"
+          ],
+          "lang": "hu",
+          "quote": "ismét felújítható elgondolást és módszert mutatok be",
+          "context": "Ugyanott, a bevezetőben; az orgona és az ének váltakozásán alapuló, több évszázados liturgikus gyakorlatot ajánlja a mai képzésnek.",
+          "hu": "Egy elfelejtett történeti gyakorlat korszerű felújítását javasolja.",
+          "dims": {
+            "trad": -1
+          }
+        },
+        {
+          "id": "m7",
+          "type": "saját írás",
+          "date": "2002",
+          "src": [
+            "me02"
+          ],
+          "lang": "hu",
+          "quote": "egy új templom tervezésekor már csak e kis helyigényű pótlékok elhelyezését",
+          "context": "A Magyar Egyházzenében közölt tanulmányának első jegyzete. Az elektronikus orgonautánzatot kényszerű, átmeneti megoldásként eltűri, de elfogadhatatlannak nevezi, ha az új templomba eleve csak azt terveznek.",
+          "hu": "Bírálja, hogy a sípos orgonát elektronikus utánzattal váltsák ki. A hangszerpótlásról szól, nem az elektronikus zenéről.",
+          "dims": {
+            "trad": -1
+          }
+        }
+      ],
+      "dims": {
+        "hip": {
+          "why": "Orgonafelmérés, restaurálási szaktanácsadás és hangszertörténeti kutatás jellemzi pályáját, 2013-as írásában pedig maga is a régi orgonák gondos restaurálását sürgette. Az előadásmódról szóló saját állítását nem olvastuk."
+        },
+        "trad": {
+          "why": "A régi orgonák megóvása mellett 2002-ben az elektronikus orgonapótlékot, 2013-ban a történeti liturgikus gyakorlat felújítását illetően foglalt állást hagyományőrző módon. Mindkettő a templomi orgonára vonatkozik; új hangszerek építését ugyanakkor támogatja."
+        },
+        "vers": {
+          "why": "Előadó, egyházzenész, tanár, szerkesztő és kutató egy személyben, de mind az orgona és az egyházzene körében; ezért enyhe az elmozdulás."
+        },
+        "improv": {
+          "why": "2013-as írásában a rögtönzést és a szerkesztést az egyházzenész-képzés nélkülözhetetlen részének mondta. Egyértelmű képzési álláspont, de egyetlen írás, és a templomi szolgálatra vonatkozik."
+        },
+        "techd": {
+          "why": "Ugyanabban a 2013-as írásban zeneileg kifogástalan játékot és magasan képzett orgonistákat kívánt, és bírálta az igénytelen átlagos gyakorlatot. Részletes technikai követelményt nem ír le."
+        }
+      },
+      "values": [
+        {
+          "text": "Az egyházi orgonista tudjon kifogástalan elő- és közjátékot, kíséretet szerkeszteni és rögtönözni.",
+          "st": [
+            "m4"
+          ]
+        },
+        {
+          "text": "Közép- és felsőfokon egyaránt magas szintű orgonista egyházzenész-képzésre van szükség.",
+          "st": [
+            "m5"
+          ]
+        }
+      ],
+      "gaps": [
+        "A klasszikus és a populáris zene viszonya, a filmzene, a jazz és a könnyűzene, a műfajközi együttműködés, a populáris művek, a közönségközpontúság és a klasszikus zene kulturális elsőbbsége: nem találtunk saját állásfoglalást, ezért ismeretlen. Egy írásában szónoki, ironikus kérdésként említi az elektromos gitárt; ebből sem támogatást, sem elutasítást nem olvastunk ki.",
+        "Az elektronikus orgonapótlékról mondott bírálatát nem vittük át az elektronikus zene megítélésére.",
+        "Az interpretációs szabadságról és a pedagógiai rugalmasságról nem találtunk megnyilvánulást.",
+        "Egy korai, 1994/95-ös tanulmányának fájlját a letöltő méretkorlátja miatt nem tudtuk megnyitni."
+      ]
+    },
+    {
+      "name": "Bódiss Tamás",
+      "statements": [
+        {
+          "id": "m1",
+          "type": "hivatalos életrajz",
+          "date": "2026-12",
+          "src": [
+            "bt"
+          ],
+          "lang": "hu",
+          "quote": "1997: Genfi zsoltárok négyszólamban Goudimel harmóniáival. Kb. 70 négyszólamú tétel szopránba helyezett cantus firmussal",
+          "context": "Hivatalos oktatói adatlapjának főbb publikációi közül; mellette egy 16–17. századi művekből összeállított kórusfüzet és a Protestáns graduál társszerkesztése is szerepel.",
+          "hu": "A református énekhagyomány 16. századi anyagát adta közre gyakorlati használatra.",
+          "dims": {
+            "trad": -1
+          }
+        },
+        {
+          "id": "m2",
+          "type": "hivatalos életrajz",
+          "date": "2026-12",
+          "src": [
+            "bt"
+          ],
+          "lang": "hu",
+          "quote": "Oktatott tárgyak: orgona, liturgikus szolgálat, szakmódszertan, protestáns himnológia és egyházzene irodalom",
+          "context": "Hivatalos oktatói adatlapja; tanulmányai között énektanár-karvezetői, orgonaművészi és egyházzenei oklevél is szerepel, és kórusokat is vezet.",
+          "hu": "Orgonát, liturgikus szolgálatot, módszertant és himnológiát is tanít.",
+          "dims": {
+            "vers": 1
+          }
+        },
+        {
+          "id": "m3",
+          "type": "saját írás",
+          "date": "2001",
+          "src": [
+            "me01"
+          ],
+          "lang": "hu",
+          "quote": "Ebben őrizhetjük meg a jövőben is európaiként magyarságunkat, és ezért kell a nyugati típusú könnyűzenével kapcsolatban más utat járnunk.",
+          "context": "A Magyar Egyházzene református rovatában közölt beszámolója a 2001. szeptemberi strasbourgi egyházzenei konferenciáról, Wolfgang Teichmann egyházi könnyűzenéről szóló előadása után. A Kárpát-medencei református énekörökséget állítja szembe a nyugati típusú gyülekezeti könnyűzenével. A mondat kizárólag az istentiszteleti, gyülekezeti éneklésre vonatkozik: a hangversenyéletről és a zeneakadémiai oktatásról nem szól, ezért műfaji dimenzióhoz nem rendeltük.",
+          "hu": "A gyülekezeti könnyűzene nyugati mintájának követését elhárítja, és az örökölt énekanyag továbbadását sürgeti.",
+          "dims": {
+            "trad": -1
+          }
+        },
+        {
+          "id": "m4",
+          "type": "saját írás",
+          "date": "2001",
+          "src": [
+            "me01"
+          ],
+          "lang": "hu",
+          "quote": "az egyszerűség ellenére sohase legyen primitív, hanem szép, igényes alkotás",
+          "context": "Ugyanott, az egyszerű egyházi kórusművek követelményeiről.",
+          "hu": "Az egyszerű gyülekezeti és kórusműtől is igényes kidolgozást vár.",
+          "dims": {}
+        },
+        {
+          "id": "m5",
+          "type": "előadás, mesterkurzus",
+          "date": "2008-05",
+          "src": [
+            "me07"
+          ],
+          "lang": "hu",
+          "quote": "eljátszásával biztosan jobban ki tudom fejezni magam zeneileg, mintha nekem kellene improvizálnom",
+          "context": "A budapesti Ráday Kollégiumban, konferencián tartott előadásának szerkesztett szövege. A kötött liturgiát hasonlítja a megírt mű előadásához, és egy Bach-prelúdium példáját hozza.",
+          "hu": "A saját előadói kifejezésére a megírt művet alkalmasabbnak érzi, mint a rögtönzést.",
+          "dims": {
+            "improv": -1
+          }
+        },
+        {
+          "id": "m6",
+          "type": "előadás, mesterkurzus",
+          "date": "2008-05",
+          "src": [
+            "me07"
+          ],
+          "lang": "hu",
+          "quote": "ha ezek a műzenei elemek nem önállósulnak, hanem",
+          "context": "Ugyanott, az orgonazenével és kórusénekkel gazdagított istentiszteletről: a műzene tartalmában és stílusában illeszkedjen a szertartáshoz.",
+          "hu": "Az istentiszteleten a műzenétől szerves illeszkedést vár, nem önálló hangversenyszerepet.",
+          "dims": {}
+        },
+        {
+          "id": "m7",
+          "type": "interjú",
+          "date": "2025-11",
+          "src": [
+            "rf25b"
+          ],
+          "lang": "hu",
+          "quote": "A hagyományainkat úgy kell megtartani, hogy közben nyitottnak kell lennünk az újra",
+          "context": "A református egyház honlapjának kérdésére, egy zenekaros dicsőítő napon, az egyházzenei igazgatóság vezetőjeként. A lap alcímben, a nevével közli a mondatot, a szövegben pedig függő beszédben ismétli.",
+          "hu": "A hagyomány megtartása mellett nyitottságot kér az új iránt; a könnyűzenét ebben a mondatban nem nevezi meg.",
+          "dims": {
+            "trad": 1
+          }
+        }
+      ],
+      "dims": {
+        "trad": {
+          "why": "A két időpont eltér: 2001-ben az örökölt énekanyag elsőbbségét hangsúlyozta a nyugati típusú könnyűzenével szemben, 2025-ben, egy dicsőítő napon, a hagyomány megtartása mellett az újra való nyitottságot is kérte. Kiadványai a régi énekek továbbadását szolgálják, így az összkép enyhén hagyományőrző."
+        },
+        "vers": {
+          "why": "Orgonista, karnagy, szerkesztő és több tárgy tanára, mind az egyházzene körében; egyetlen hivatalos adatlap alapján."
+        },
+        "improv": {
+          "why": "Egyetlen hasonlat egy 2008-as előadásból: saját magáról mondja, hogy a megírt zenében jobban ki tudja fejezni magát. Nem a rögtönzés tanításáról szól, ezért csak kis elmozdulást indokol."
+        }
+      },
+      "values": [
+        {
+          "text": "Az egyszerű egyházi zene is legyen szép és igényes.",
+          "st": [
+            "m4"
+          ]
+        },
+        {
+          "text": "A műzene szervesen illeszkedjen az istentisztelethez.",
+          "st": [
+            "m6"
+          ]
+        }
+      ],
+      "gaps": [
+        "A klasszikus és a populáris zene egymáshoz mért értéke: a gyülekezeti könnyűzenéről mondottakból nem következtettünk rá, ezért ismeretlen.",
+        "A klasszikus zene kulturális elsőbbsége: 2001-es szövege a református énekörökségről szól, nem a klasszikus zenéről, ezért ismeretlen.",
+        "A filmzene, a művészi autonómia és közönségközpontúság, a jazz, a rock és az elektronikus zene: nem találtunk megnyilvánulást.",
+        "Technikai követelmények, interpretációs szabadság, történetileg informált előadásmód, pedagógiai rugalmasság: nem találtunk egyértelmű megnyilvánulást.",
+        "A populáris zene hangversenytermi vagy oktatási helyéről nincs megnyilvánulása. A 2001-es írás a gyülekezeti könnyűzenéről szól; ebből a program nem von le következtetést a jazz, a rock vagy a könnyűzene általános megítélésére, ezért ezek a dimenziók ismeretlenek."
+      ]
+    },
+    {
+      "name": "Mezei János",
+      "statements": [
+        {
+          "id": "m1",
+          "type": "hivatalos életrajz",
+          "date": "2026-12",
+          "src": [
+            "mj"
+          ],
+          "lang": "hu",
+          "quote": "Oktatott tárgyak: egyházzene irodalom, korai polifónia (9.-14. sz.), continuo-játék, liturgikus orgonajáték, liturgikus gyakorlat, partitúraolvasás-partitúrajáték",
+          "context": "Hivatalos oktatói adatlapja; a lap szerint karvezetői és zenetudományi oklevele van.",
+          "hu": "A középkori többszólamúságtól a continuo-játékig és a liturgikus orgonajátékig több területet tanít.",
+          "dims": {
+            "vers": 1,
+            "hip": 1
+          }
+        },
+        {
+          "id": "m2",
+          "type": "hivatalos életrajz",
+          "date": "2026-12",
+          "src": [
+            "mj"
+          ],
+          "lang": "hu",
+          "quote": "számos felvétel, köztük világpremierek, ritkaságok (pl. Codex Sanblasianus 2004. Hungaroton Records",
+          "context": "Hivatalos adatlapjának felvételekről szóló szakasza: a Schola Cantorum Budapestiensis és az Affetti Musicali felvételei.",
+          "hu": "Régizenei felvételei között elsőként lemezre vett, ritka művek vannak.",
+          "dims": {
+            "rep": 1,
+            "hip": 1
+          }
+        },
+        {
+          "id": "m3",
+          "type": "hivatalos életrajz",
+          "date": "2026-12",
+          "src": [
+            "mj"
+          ],
+          "lang": "hu",
+          "quote": "havi rendszerességgel műsort készített „Neked szól\" címmel, amely gyermekekkel közös elemző beszélgetésekben zenei remekműveket boncolgatott",
+          "context": "Hivatalos adatlapjának rádiós ismeretterjesztő munkáról szóló része; kb. tizenöt évig futott a Bartók adón. Műveltségközvetítő gyakorlat, a közönségigényről alkotott véleményt nem fejez ki, ezért dimenzióhoz nem rendeltük.",
+          "hu": "Rádióműsorában gyerekekkel beszélgetve elemzett zeneműveket.",
+          "dims": {}
+        }
+      ],
+      "dims": {
+        "vers": {
+          "why": "Karvezető, zenetudós, continuo-játékos és tanár; több, egymáshoz közeli szakterület. Egyetlen hivatalos adatlap alapján, mérsékelt elmozdulással."
+        },
+        "hip": {
+          "why": "A korai polifónia és a continuo-játék tanítása, valamint a régizenei felvételek a történeti előadói gyakorlathoz kötik. Az előadásmódról szóló saját kijelentést nem találtunk."
+        },
+        "rep": {
+          "why": "Első felvételek és ritkán hallott régi művek bővítik a repertoárt; kortárs művekről ugyanitt nincs adat."
+        }
+      },
+      "values": [],
+      "gaps": [
+        "Saját szavú nyilatkozatot az újonnan elérhető honlapokon (Fidelio, Papageno, Magyar Kurír, reformatus.hu, Magyar Egyházzene, doktori adattár) megnyitott lapokon sem találtunk; az egyházzene-oktatásról írt esszéje a Magyar Elektronikus Könyvtárban van, amely nem volt elérhető.",
+        "A többi dimenzióhoz (a populáris zenéhez kapcsolódókhoz is) nem találtunk megnyilvánulást."
+      ]
+    },
+    {
+      "name": "Lehotka Gábor",
+      "statements": [
+        {
+          "id": "m1",
+          "type": "hivatalos életrajz",
+          "date": "2009-12",
+          "src": [
+            "lgnekr"
+          ],
+          "lang": "hu",
+          "quote": "Nagy tudású muzsikus volt, nemcsak orgonaművész, hanem zeneszerző és orgonaszakértő is",
+          "context": "Az egyetem hivatalos nekrológja 2009-ből, amely pályáját és tanári munkáját foglalja össze.",
+          "hu": "Előadóként, zeneszerzőként és orgonaszakértőként is működött.",
+          "dims": {
+            "vers": 2,
+            "improv": 1
+          }
+        },
+        {
+          "id": "m2",
+          "type": "hivatalos életrajz",
+          "date": "2009-12",
+          "src": [
+            "lgnekr"
+          ],
+          "lang": "hu",
+          "quote": "Három könyvet írt: „Az én hangszerem, az orgona” (1993), Gorsium orgonaiskola (2000), Az orgonatanítás módszertana (2000).",
+          "context": "Ugyanez a nekrológ. A könyvek szövegét nem tudtuk megnyitni, a címek csak a rendszeres pedagógiai munkát bizonyítják, ezért dimenzióhoz nem rendeltük őket.",
+          "hu": "Orgonaiskolát és módszertani könyvet is írt.",
+          "dims": {}
+        },
+        {
+          "id": "m3",
+          "type": "saját írás",
+          "date": "1996",
+          "src": [
+            "me96"
+          ],
+          "lang": "hu",
+          "quote": "a mai historikusok önmagukat korlátozzák. Bach azonban nem volt historikus.",
+          "context": "A Magyar Egyházzenében közölt vitacikke, Hollai Keresztély Bach Orgelbüchleinjéről szóló írására válaszolva. A bírálat azoknak szól, akik a barokk pedáljátékból kizárják a sarok használatát.",
+          "hu": "A historikus játékmód önkorlátozását bírálja, Bachot újítónak tekinti.",
+          "dims": {
+            "hip": -2
+          }
+        },
+        {
+          "id": "m4",
+          "type": "saját írás",
+          "date": "1996",
+          "src": [
+            "me96"
+          ],
+          "lang": "hu",
+          "quote": "minden barokk zenére általánosítani a non legato-játékot értelmetlen dolog",
+          "context": "Ugyanott, a billentyűk és az ujjrend történeti alakulásáról. A bírálat az elválasztott játékmód általános szabállyá tételének szól.",
+          "hu": "Elutasítja, hogy a barokk zenét egységes szabály szerint, mindig elválasztva játsszák.",
+          "dims": {
+            "hip": -1
+          }
+        },
+        {
+          "id": "m5",
+          "type": "saját írás",
+          "date": "1996",
+          "src": [
+            "me96"
+          ],
+          "lang": "hu",
+          "quote": "felépítése határozza meg",
+          "context": "Ugyanott; a mondat szerint a billentésmód, a regisztrálás, a manuálváltás és a hangszín kérdésében a mű tartalma és felépítése dönt, nem a korabeli leírásokra való puszta hivatkozás.",
+          "hu": "Az előadói döntések mércéjének a mű tartalmát és szerkezetét tartja, nem külső szabályt.",
+          "dims": {}
+        },
+        {
+          "id": "m6",
+          "type": "saját írás",
+          "date": "1996",
+          "src": [
+            "me96"
+          ],
+          "lang": "hu",
+          "quote": "fejlett manuális készséggel kell már rendelkezniük. Sajnos ma a fiatalok többségének nincsen megfelelő előképzettsége.",
+          "context": "Ugyanott, arról, milyen feltétellel használható Bach gyűjteménye orgonaiskolaként. A bírálat a kellő zongoratudás nélkül kezdett orgonatanulásnak szól.",
+          "hu": "Az orgonatanulás előtt szilárd billentyűs technikát kíván meg.",
+          "dims": {
+            "techd": 2
+          }
+        },
+        {
+          "id": "m7",
+          "type": "saját írás",
+          "date": "1996",
+          "src": [
+            "me96"
+          ],
+          "lang": "hu",
+          "quote": "tizedrangú zeneszerzők primitív gyakorlatainak tárházai",
+          "context": "Ugyanott, a bevezetőben. A bírálat a 19. század végéről örökölt orgonaiskolák és könnyített átirataik tananyagának szól.",
+          "hu": "A kisebb értékű gyakorlódarabok helyett elsőrangú zenén tanítana.",
+          "dims": {}
+        }
+      ],
+      "dims": {
+        "vers": {
+          "why": "Az egyetem hivatalos visszatekintése három szakmai szerepet nevez meg, és ezt műjegyzéke is alátámasztja. Egyetlen, intézményi forrás."
+        },
+        "improv": {
+          "why": "A dimenziónak csak a zeneszerzői oldala dokumentált: jelentős saját életművet hagyott hátra. A rögtönzésről nincs adatunk, ezért az elmozdulás a lehető legkisebb."
+        },
+        "hip": {
+          "why": "Egyetlen, 1996/97-es vitacikk, de benne több határozott állítás: a historikus játékmód önkorlátozását és a non legato általánosítását is bírálja. Ellentétes a tanszak későbbi oktatóinak a korabeli hangszer felé forduló felfogásával; a történeti forrásokat azonban ő is idézi, tehát nem a történeti ismeretet veti el."
+        },
+        "techd": {
+          "why": "1996/97-es cikkében fejlett manuális készséget követelt meg az orgonatanulás előtt, és bírálta a hiányos előképzettséget. Egyértelmű pedagógiai állítás, de egyetlen írásból."
+        }
+      },
+      "values": [
+        {
+          "text": "Az orgonatanulást szilárd billentyűs technika előzze meg.",
+          "st": [
+            "m6"
+          ]
+        },
+        {
+          "text": "A tananyag elsőrangú művekből, mindenekelőtt Bachból álljon.",
+          "st": [
+            "m7"
+          ]
+        }
+      ],
+      "gaps": [
+        "A klasszikus és a populáris zene viszonya, a filmzene, a jazz és a könnyűzene, a műfajközi együttműködés, a populáris művek, a közönségközpontúság és a klasszikus zene kulturális elsőbbsége: nem találtunk saját kijelentést, ezért ismeretlen.",
+        "„A klasszikus tartalom és forma hívének” nevezi magát, de a billentyűzet és a pedál elrendezéséről szóló részben; ebből nem következtettünk általános művészi felfogására.",
+        "Hagyomány és innováció, repertoár, interpretációs szabadság, pedagógiai rugalmasság: nem találtunk egyértelmű megnyilvánulást.",
+        "A Parlando 70. születésnapi beszélgetése nem volt elérhető."
+      ]
+    },
+    {
+      "name": "Gergely Ferenc",
+      "statements": [
+        {
+          "id": "m1",
+          "type": "dokumentált gyakorlat",
+          "date": "2026-12",
+          "src": [
+            "wgf"
+          ],
+          "lang": "hu",
+          "quote": "Szívesen játszotta a klasszikus orgonairodalom remekei mellett a 20. század kompozícióit is, de – követve az orgonistai hagyományokat – gyakran improvizált is.",
+          "context": "A lexikoncikk pályaképének előadói működéséről szóló része; nem az ő saját szava. A dátum a szócikk megtekintésének ideje.",
+          "hu": "A klasszikus repertoár mellett 20. századi műveket játszott, és gyakran rögtönzött.",
+          "dims": {
+            "rep": 1,
+            "improv": 1
+          }
+        },
+        {
+          "id": "m2",
+          "type": "harmadik fél",
+          "date": "2026-12",
+          "src": [
+            "wgf"
+          ],
+          "lang": "hu",
+          "quote": "Az improvizálás nagy művésze, alázatos és segítőkész, nagyszerű pedagógus. A romantikus és a modern orgonazene világában ő segített otthonosan tájékozódnom",
+          "context": "Tanítványa, Kovács Endre orgonaművész visszaemlékezése, a lexikoncikk idézi. Más személy jellemzése, ezért csak háttér. A dátum a szócikk megtekintésének ideje.",
+          "hu": "Tanítványa a rögtönzés művészeként, a romantikus és a modern orgonazene tanáraként emlékezett rá.",
+          "dims": {}
+        },
+        {
+          "id": "m3",
+          "type": "interjú",
+          "date": "1995",
+          "src": [
+            "me95"
+          ],
+          "lang": "hu",
+          "quote": "Improvizációt egyébként tanítottam is a Zeneakadémia egyházzene-tanszakán 1948-tól.",
+          "context": "A Magyar Egyházzene kántorrovatának beszélgetése; azt kérdezték, honnan ered híres rögtönzőkészsége. Hozzátette, hogy a tanszak 1949-es megszüntetése miatt ez nem tartott sokáig.",
+          "hu": "A rögtönzést rövid ideig a Zeneakadémián tanította is.",
+          "dims": {
+            "improv": 1
+          }
+        },
+        {
+          "id": "m4",
+          "type": "interjú",
+          "date": "1995",
+          "src": [
+            "me95"
+          ],
+          "lang": "hu",
+          "quote": "A francia orgonahangzás nagy hatással volt rám. Az a sok nyelvjáték és főleg az a spontán, de ugyanakkor tervszerű improvizáció...",
+          "context": "Ugyanott, a külföldi orgonisták hallgatásáról szólva.",
+          "hu": "A francia hangzás és a tervszerű rögtönzés formálta az ízlését.",
+          "dims": {
+            "improv": 1
+          }
+        },
+        {
+          "id": "m5",
+          "type": "interjú",
+          "date": "1995",
+          "src": [
+            "me95"
+          ],
+          "lang": "hu",
+          "quote": "voltam lepődve a Bach-játékukat illetően, mert én a német iskolán nevelkedtem",
+          "context": "Ugyanott, a francia orgonisták Bach-játékáról. Szokatlannak találta, de a folytatásban zeneileg nagyon szépnek mondta.",
+          "hu": "A sajátjától eltérő Bach-értelmezést meglepődve, de elismeréssel fogadta.",
+          "dims": {}
+        }
+      ],
+      "dims": {
+        "rep": {
+          "why": "Egyetlen lexikonmondat említi a 20. századi művek rendszeres játékát; műsorjegyzéket nem láttunk, ezért csekély az elmozdulás."
+        },
+        "improv": {
+          "why": "Az 1995/96-os beszélgetésben maga is beszélt arról, hogy tanított improvizációt, és hogy a francia rögtönzés nagy hatással volt rá. A lexikon szintén gyakori rögtönzését említi; tanítványa jellemzése harmadik féltől való, ezért nem számít bele."
+        }
+      },
+      "values": [],
+      "gaps": [
+        "A klasszikus és a populáris zene viszonya, a filmzene, a jazz és a könnyűzene, a műfajközi együttműködés, a populáris művek, a közönségközpontúság és a klasszikus zene kulturális elsőbbsége: nem találtunk saját kijelentést, ezért ismeretlen.",
+        "A történetileg informált előadásmódról és az interpretációs szabadságról csak egy rövid, nem egyértelmű megjegyzést találtunk, ezért nem kódoltuk.",
+        "A Parlando 2024-es megemlékezése nem volt elérhető."
+      ]
+    }
+  ],
+  "gaps": [
+    "Méhes Balázs: szakmai profil most sem készült. Az egyetem oktatói lapja csak a tanszékét és tárgyát (repertoárismeret) közli; sem az első körben, sem az újonnan elérhető honlapok megnyitott lapjain nem találtunk tőle nyilatkozatot vagy tartalmas pályarajzot.",
+    "Önálló, külön orgonatanszékre nem találtunk szervezeti dokumentumot. A sajtó és az egyetem egyes hírei „orgonatanszéket” írnak, de az évkönyv és a tanszéktörténet tanszakról, illetve tanszéki csoportról beszél.",
+    "Fassang László és Ruppert István zeneakadémiai tanárságának végét nem találtuk meg; az utolsó dokumentált időpont 2020. október, illetve 2020. január. A 2022. januári vizsgakoncert felkészítő tanárai között már csak Szabó Balázs és Pálúr János szerepel, de ez önmagában nem bizonyítja a távozást.",
+    "Az Akkordikus Tanszék megszűnésének évét a hivatalos tanszéktörténet nem közli.",
+    "Pétery Dóra és Horváth Márton Levente doktori értekezését, valamint a Magyar Egyházzene II. évfolyamának egyik cikkét a letöltő méretkorlátja miatt nem tudtuk megnyitni. A HVG, az Országút, a Parlando, a kultura.hu, a Magyar Elektronikus Könyvtár és az oktatók saját honlapjai nem voltak elérhetők.",
+    "A klasszikus és a populáris zene viszonyáról, a filmzene értékéről és a klasszikus zene elsőbbségéről egyik orgonatanártól sem találtunk saját kijelentést. A művészi autonómia és a közönség viszonyáról csak Fassang László, a gyülekezeti könnyűzenéről csak Bódiss Tamás szólt; a többieknél ezek ismeretlenek."
+  ],
+  "conflicts": [
+    {
+      "what": "Gergely Ferenc zeneakadémiai tanárságának vége",
+      "a": "1948–1998 (hivatalos tanszéktörténet)",
+      "b": "1948–1976, 1976-ban nyugdíjba ment (Wikipédia)",
+      "resolution": "Az 1998-as év halálának éve, ezért a tanszéktörténet adata valószínűleg a teljes életpályát jelöli. Az 1982/83-as hivatalos évkönyv viszont még az orgona tanszak két tanára között említi, tehát nyugdíjasként 1976 után is taníthatott. A korábban felvett 1948–1976-os időszakot nem módosítottuk, a kérdés nyitott. Egy 1995/96-os beszélgetésben maga is azt mondta, hogy 1948 óta tanít a Zeneakadémián, 21 évig óradíjasként, és csak 1969-ben kapott állást; ez a kezdő évet megerősíti, a végét nem tisztázza."
+    },
+    {
+      "what": "Pécsi Sebestyén zeneakadémiai tanárságának időszaka",
+      "a": "1944–1968 (hivatalos tanszéktörténet)",
+      "b": "1940–1980 (Wikipédia; a korábbi intézményi adatfájl ezt tartalmazza)",
+      "resolution": "A hivatalos lap elsőbbséget élvez, de a korábbi adatfájlt ez a kutatás nem módosíthatta; az eltérést itt jelezzük."
+    },
+    {
+      "what": "Az orgonaoktatás szervezeti formája",
+      "a": "„orgona tanszéket is vezette” – Lehotka Gábor (Wikipédia)",
+      "b": "„orgona tanszakának egykori vezetője” (hivatalos nekrológ), és az évkönyv szerint az orgona a Zongora Tanszék egyik tanszaka",
+      "resolution": "A hivatalos megnevezést követtük: tanszak, ma tanszéki csoport. A tanszék szót a hírek köznyelvi értelemben használják."
+    },
+    {
+      "what": "Szabó Balázs jelenlegi állása",
+      "a": "2026 decemberében a Zeneakadémia Orgona Tanszéki Csoportjának vezetője, egyetemi docens (hivatalos lap)",
+      "b": "A bécsi zeneművészeti egyetem (mdw) professzora, Martin Haselböck utóda (Wikipédia)",
+      "resolution": "A két állítás nem zárja ki egymást: a budapesti hivatalos névsorban és a tanszéki lapon ma is szerepel, ezért mindkét állást érvényesnek tekintjük."
+    },
+    {
+      "what": "A historikus orgonajáték megítélése a tanszak oktatói között",
+      "a": "„a mai historikusok önmagukat korlátozzák” (Lehotka Gábor, 1996/97)",
+      "b": "A stílusok eredeti hangszereken való gyakorlása fontos (Szabó Balázs, Pálúr János, Fassang László és Ruppert István közös mondata, 2019)",
+      "resolution": "Nem adathiba, hanem különböző korszakok eltérő szakmai álláspontja; mindkettőt a saját dátumával, az adott oktató profiljában tüntettük fel."
+    },
+    {
+      "what": "Bódiss Tamás állásfoglalásai hagyományról és újról",
+      "a": "2001: a nyugati típusú könnyűzenével kapcsolatban „más utat” kell járni (Magyar Egyházzene)",
+      "b": "2025: a hagyomány megtartása mellett „nyitottnak kell lennünk az újra” (reformatus.hu)",
+      "resolution": "A két megszólalás között több mint két évtized telt el, és eltérő alkalomhoz kötődik. Mindkettőt dátummal vettük fel; a későbbi nem nevezi meg a könnyűzenét, ezért véleményváltozást nem állítunk."
+    }
+  ],
+  "history": [
+    {
+      "year": 2007,
+      "to": null,
+      "what": "Megalakul az Akkordikus Tanszék az akkordjátékra képes hangszerek csoportjából (cimbalom, csembaló, gitár, harmonika, hárfa, orgona, ütő); az orgonaoktatás ettől kezdve ide tartozik. A tanszék később megszűnt, a hangszerek – a gitár kivételével – a Zongora Tanszékkel egyesültek; a megszűnés évét a hivatalos tanszéktörténet nem közli.",
+      "kind": "reform",
+      "src": [
+        "tort"
+      ],
+      "quote": "Az Akkordikus Tanszék, a Liszt Ferenc Zeneművészeti Egyetem egyik legfiatalabb tanszékeként 2007-ben alakult meg mindazon hangszerek csoportjából, melyek akkordjátékra képesek. Magában foglalja a következő szakokat: cimbalom, csembaló, gitár, harmonika, hárfa, orgona, ütő."
+    }
+  ]
+}

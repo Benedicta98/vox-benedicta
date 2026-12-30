@@ -14,6 +14,7 @@
  */
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { ROOT, metaOf, textOf } from './fetch.mjs';
+import { ADIM_IDS, MAX_DIMS_PER_STATEMENT, SAJAT, ST_TYPES, TOPIC_IDS, VELEMENY } from './profil.mjs';
 
 export const DIR = path.join(ROOT, 'data/research');
 export const SOURCE_KINDS = ['official', 'official-doc', 'register', 'government', 'press', 'journal', 'scholarly', 'encyclopedia', 'archive', 'biography', 'other'];
@@ -90,6 +91,38 @@ export function checkFile(id) {
       facts.push({ sec, i, state: bad ? 'sémahiba' : state, official, publishers: pubs.size });
     });
   }
+  // szakmai profilok: valós oktatók dokumentált megnyilvánulásai (lásd profil.mjs); minden megnyilvánulás egy ellenőrizendő adat
+  const PL = d.profiles ?? []; if (!Array.isArray(PL)) err.push('profiles: nem lista');
+  else PL.forEach((p, pi) => {
+    const pw = `profiles[${pi}] ${p.name ?? ''}`, ids = new Set(), coded = new Set(), toks = nameTokens(p.name ?? '');
+    if (!p.name) err.push(`${pw}: name hiányzik`);
+    if (!Array.isArray(p.statements) || !p.statements.length) err.push(`${pw}: statements hiányzik (megnyilvánulás nélkül nincs profil)`);
+    (p.statements ?? []).forEach((f, i) => {
+      const w = `${pw} / ${f.id ?? i}`; let bad = false; const E = (x) => { err.push(`${w}: ${x}`); bad = true; };
+      if (!f.id || ids.has(f.id)) E('hiányzó vagy ismétlődő azonosító'); ids.add(f.id);
+      if (!(f.type in ST_TYPES)) E(`type „${f.type}” (lehet: ${Object.keys(ST_TYPES).join('; ')})`);
+      if (f.date != null && !DATE.test(String(f.date))) E(`date „${f.date}” nem dátum`);
+      for (const k of ['context', 'hu']) if (typeof f[k] !== 'string' || f[k].trim().length < 20) E(`${k} hiányzik vagy túl rövid (az eredeti szövegkörnyezet, illetve a magyar tartalmi összefoglaló kötelező)`);
+      if (!Array.isArray(f.src) || !f.src.length) E('src hiányzik'); else for (const x of f.src) if (!S.has(x)) E(`ismeretlen forrás: ${x}`); else used.add(x);
+      if (typeof f.quote !== 'string' || f.quote.trim().length < 20) E('quote hiányzik (szó szerinti idézet a forrásból, az eredeti nyelven)'); else if (f.quote.length > 600) E('quote túl hosszú (legfeljebb 600 karakter)');
+      const D = f.dims ?? {}; if (typeof D !== 'object' || Array.isArray(D)) E('dims nem objektum');
+      else { const K = Object.keys(D); if (K.length > MAX_DIMS_PER_STATEMENT) E(`egy megnyilvánulás legfeljebb ${MAX_DIMS_PER_STATEMENT} dimenzióhoz rendelhető (most ${K.length}): egy kijelentésből nem következik teljes értékrend`);
+        for (const k of K) { if (!ADIM_IDS.includes(k)) E(`ismeretlen dimenzió: ${k}`); else if (![-2, -1, 1, 2].includes(D[k])) E(`${k}: az erősség −2, −1, 1 vagy 2 lehet`); else if (VELEMENY.has(k) && !SAJAT.has(f.type)) E(`${k}: megítélést kifejező dimenzióhoz saját megnyilvánulás kell (interjú, saját írás, előadás), „${f.type}” nem elég`); else if ((ST_TYPES[f.type] ?? 0) > 0) coded.add(k); }
+        if (f.type === 'harmadik fél' && K.length) E('harmadik fél jellemzése csak háttér: dimenzióhoz nem rendelhető'); }
+      let state = 'nincs-kép', official = false; const pubs = new Set(), texts = (f.src ?? []).map((x) => S.get(x)).filter(Boolean); for (const x of texts) { if (OFFICIAL.has(x.s.kind)) official = true; pubs.add(norm(x.s.publisher ?? '')); }
+      const snaps = texts.filter((x) => x.text);
+      if (snaps.length && !bad) { const q = norm(f.quote), hitQ = snaps.some((x) => x.text.includes(q)), hitN = !toks.length || snaps.some((x) => toks.every((t) => x.text.includes(t)));
+        state = hitQ && hitN ? 'ok' : 'eltérés';
+        if (!hitQ) err.push(`${w}: az idézet nincs benne a hivatkozott forrás(ok) eltárolt szövegében: „${f.quote.slice(0, 90)}…”`); else if (!hitN) err.push(`${w}: a személy neve nincs benne a hivatkozott forrás(ok) eltárolt szövegében`); }
+      facts.push({ sec: 'profiles', i: `${pi}:${f.id}`, state: bad ? 'sémahiba' : state, official, publishers: pubs.size });
+    });
+    const PD = p.dims ?? {}; if (typeof PD !== 'object' || Array.isArray(PD)) err.push(`${pw}: dims nem objektum`);
+    else { for (const [k, x] of Object.entries(PD)) { if (!ADIM_IDS.includes(k)) err.push(`${pw}: ismeretlen dimenzió: ${k}`); else if (!coded.has(k)) err.push(`${pw}: a(z) ${k} dimenzióhoz nincs számításba vehető megnyilvánulás (az érték így ismeretlen marad; töröld az indoklást, vagy rendelj hozzá megnyilvánulást)`); if (typeof x?.why !== 'string' || x.why.trim().length < 40) err.push(`${pw}: ${k}: hiányzik a modellbecslés indoklása (why, legalább egy teljes mondat)`);
+        if (x?.only !== undefined && (!Array.isArray(x.only) || !x.only.length || x.only.some((t) => !TOPIC_IDS.includes(t)))) err.push(`${pw}: ${k}: az only mező a műfaji kérdések nem üres listája lehet (${TOPIC_IDS.join(', ')})`); }
+      for (const k of coded) if (!PD[k]) err.push(`${pw}: a(z) ${k} dimenzióhoz van megnyilvánulás, de nincs indoklás (dims.${k}.why)`); }
+    for (const [i, v] of (p.values ?? []).entries()) { if (typeof v?.text !== 'string' || v.text.trim().length < 15) err.push(`${pw}: values[${i}]: text hiányzik`); if (!Array.isArray(v?.st) || !v.st.length || v.st.some((x) => !ids.has(x))) err.push(`${pw}: values[${i}]: st nem létező megnyilvánulásra hivatkozik`); }
+    if (!Array.isArray(p.gaps)) warn.push(`${pw}: gaps hiányzik (sorold fel, melyik dimenzióhoz nem találtál nyilvános megnyilvánulást)`);
+  });
   for (const id2 of S.keys()) if (!used.has(id2)) warn.push(`forrás ${id2}: egyetlen adat sem hivatkozik rá`);
   for (const k of ['gaps']) if (!Array.isArray(d[k])) warn.push(`${k}: hiányzik (sorold fel, mit kerestél és nem találtál)`);
   return { id, err, warn, facts, sources: srcInfo, data: d };

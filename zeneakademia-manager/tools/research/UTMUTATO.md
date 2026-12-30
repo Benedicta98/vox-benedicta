@@ -10,7 +10,7 @@ Ez a leírás a `data/research/<azonosító>.json` fájlok készítésének szab
 4. **Forráselsőbbség:** hivatalos intézményi lap és dokumentum (szervezeti szabályzat, szenátusi határozat, éves jelentés, évkönyv) > állami és nemzetközi nyilvántartás > szakfolyóirat és megbízható sajtó > lexikon (Wikipédia) > egyéb. Ahol lehet, legalább két független forrást adj meg (`src` több elemmel).
 5. **Ellentmondás:** ha két forrás mást mond, mindkettőt jegyezd fel a `conflicts` listában, és írd le, melyiket követted és miért.
 6. **Az adott ország nyelvén is keress** (német, francia, orosz, lengyel, cseh, finn, japán, magyar), ne csak angolul. A neveket és megnevezéseket a forrás írásmódjával add meg; nem latin betűs névnél a `nameLatin` mezőbe kerül az átírás.
-7. **Személyek:** csak nyilvános szakmai adat (név, tisztség, szakterület, időszak). Valós személyhez nem rendelünk pedagógiai nézetet, jellemzést, értékelést. Dokumentált módszer vagy reform a `methods` listába kerül, forrással és idézettel.
+7. **Személyek:** csak nyilvános szakmai adat (név, tisztség, szakterület, időszak). Valós személyhez forrás nélkül nem rendelünk pedagógiai nézetet, jellemzést, értékelést. A nyilvánosan megfogalmazott szakmai álláspont a `profiles` szakaszba kerül, szó szerinti idézettel és az eredeti szövegkörnyezettel (lásd „Szakmai profilok”); magánemberi jellemvonást nem rögzítünk és nem találgatunk. Dokumentált módszer vagy reform a `methods` listába kerül, forrással.
 8. **Hallgatók:** nem gyűjtünk hallgatói névsort. Az `alumni` listába csak olyan egykori vagy jelenlegi hallgató kerülhet, akit az intézmény maga vagy megbízható nyilvános forrás név szerint, szakmai összefüggésben bemutat (nevezetes növendékek, díjazottak).
 9. **Történelmi adatok:** a régi vezetőket, szerkezetet és megnevezéseket a korabeli alakjukkal add meg (például igazgató, főigazgató, rektor), a forrás szerint.
 10. **A kutatói szöveg magyarul készül.** A megjegyzés (`note`), a hiányok (`gaps`) és az ellentmondások (`conflicts`) leírása a játék felületén is megjelenik: közérthető magyar mondatokban írd, belső mezőnevek nélkül. Az idézet, a nevek, az egységnevek és a tisztségnevek a forrás nyelvén maradnak.
@@ -104,6 +104,66 @@ node tools/research/build.mjs          # ellenőriz, majd elkészíti a data/res
 ```
 
 Dátumok: `éééé`, `éééé-hh` vagy `éééé-hh-nn`. Nyitott vagy ismeretlen végpont: `null`.
+
+## Szakmai profilok (`profiles`)
+
+A profil egy valós oktató **nyilvánosan dokumentált** művészeti és pedagógiai álláspontját rögzíti: interjú, saját írás, előadás, mesterkurzus, hivatalos életrajz, kurzusleírás, dokumentált műsor és felvétel alapján. Nem jellemrajz: magánéleti, világnézeti, egészségi vagy jellembeli megállapítás nem kerülhet bele, és semmi, amit a személy nem a szakmájáról mondott vagy tett nyilvánosan. A profilok az intézmény `<azonosító>-profilok.json` részfájljába kerülnek (ugyanaz a fejléc és `sources` lista, mint a többi fájlban).
+
+**Dimenziók** (az érték 0 … 1; a 0 az első, az 1 a második pólus):
+
+| jel | dimenzió | 0 | 1 |
+|---|---|---|---|
+| `trad` | hagyomány és innováció | hagyományőrző | újító |
+| `rep` | repertoárbeli nyitottság | szűk törzsrepertoár | széles, kortárs és ritkán játszott művek is |
+| `vers` | specializáció és sokoldalúság | specialista | sokoldalú előadó és alkotó |
+| `techd` | technikai követelmények | engedékeny | szigorú |
+| `interp` | interpretációs szabadság | kottahű, kötött | szabad, egyéni |
+| `improv` | a rögtönzés és a komponálás szerepe | mellékes | központi |
+| `hip` | történetileg informált előadásmód | nem tekinti mércének | elkötelezett híve |
+| `flex` | pedagógiai rugalmasság | egységes követelmény és módszer | a hallgatóhoz igazított út |
+| `popview` * | a klasszikus és a populáris zene viszonya | értékkülönbséget lát | egyenrangúnak tekinti |
+| `film` * | a filmzene művészeti értéke | alkalmazott zenének tartja | önálló művészetnek tartja |
+| `genres` | nyitottság a jazz, a rock, az elektronikus és a könnyűzene iránt | távolságtartó | nyitott |
+| `cross` | műfajközi együttműködés | nem támogatja | támogatja, maga is műveli |
+| `popint` | populáris művek a hangversenyen és az oktatásban | kívül tartaná | beemelné |
+| `aud` * | művészeti autonómia és közönségközpontúság | a művészi mérce az első | a közönség igénye az első |
+| `prim` * | a klasszikus zene kulturális elsőbbsége | nem vall elsőbbséget | elsőbbséget vall |
+
+A csillaggal jelölt dimenziók megítélést fejeznek ki: ezekhez csak **saját megnyilvánulás** (interjú, saját írás, előadás) rendelhető. Abból, hogy valaki mit játszik, nem következik, mit gondol.
+
+**Egy profil szerkezete:**
+
+```json
+{ "name": "A személy neve a forrás írásmódjával",
+  "statements": [
+    { "id": "m1", "type": "interjú", "date": "2006-03", "src": ["s3"], "lang": "en",
+      "quote": "Szó szerinti idézet az eredeti nyelven, a letöltött szövegből kimásolva (20–600 karakter).",
+      "context": "Hol, kinek, milyen kérdésre vagy miről szólva hangzott el; ha a mondat egy hosszabb gondolatmenet része, annak a lényege is.",
+      "hu": "Magyar tartalmi összefoglaló (nem szó szerinti fordításként).",
+      "dims": { "prim": 2, "popview": -1 } }
+  ],
+  "dims": { "prim": { "why": "Miért ebbe az irányba és ilyen erősséggel olvasod a megnyilvánulás(oka)t; mi szól ellene, ha van ilyen." } },
+  "values": [ { "text": "Nyilvánosan megfogalmazott oktatási értékrend egy tétele, saját szavakkal, röviden.", "st": ["m1"] } ],
+  "gaps": [ "Melyik dimenzióhoz nem találtál nyilvános megnyilvánulást, és hol kerested." ] }
+```
+
+Szabályok:
+
+1. **A megnyilvánulás fajtája** (`type`): `interjú`, `saját írás`, `előadás, mesterkurzus` (ezek saját megnyilvánulások, súlyuk 1); `hivatalos életrajz`, `tanterv, kurzusleírás`, `dokumentált gyakorlat` (műsor, felvétel, közös produkció, tanított tárgy; súlyuk 0,5); `harmadik fél` (kritikus, újságíró, pályatárs jellemzése: csak háttér, dimenzióhoz nem rendelhető).
+2. **Az idézet a személy saját szava legyen**, ha a fajta saját megnyilvánulás. Újságírói összefoglalás („X szerint a popzene …”) nem saját megnyilvánulás: az `harmadik fél`. A forráslap szövegében a személy nevének szerepelnie kell (az ellenőrző megnézi).
+3. **Az eredeti szövegkörnyezet kötelező** (`context`): ironikus, feltételes vagy egy konkrét helyzetre vonatkozó mondatot ne általánosíts. Ha a szövegkörnyezet nélkül a mondat mást jelentene, ne vedd fel.
+4. **Irány és erősség** (`dims`): −2 erősen az első pólus felé, −1 mérsékelten, +1 mérsékelten a második pólus felé, +2 erősen. Egy megnyilvánulás **legfeljebb három** dimenzióhoz rendelhető, és csak ahhoz, amelyről közvetlenül szól. ±2 csak egyértelmű, általános érvényű kijelentésnél indokolt.
+5. **Egyetlen kijelentésből ne következtess teljes értékrendre.** A program egy forrásra támaszkodva a középtől legfeljebb 0,2-re, két független forrásnál 0,3-ra, három vagy többnél 0,4-re engedi az értéket. Ezért ugyanarra a dimenzióra keress több, egymástól független megnyilvánulást, és az ellentétes irányút is vedd fel.
+6. **Ami nem dokumentálható, az ismeretlen marad.** Ne tölts ki dimenziót „valószínűleg” alapon; a hiányt a `gaps` listában nevezd meg. Az ismeretlen nem semleges és nem elutasító: a játékban az illető az adott kérdésben nem foglal állást.
+7. **Indoklás** (`dims.<jel>.why`): minden olyan dimenzióhoz, amelyhez megnyilvánulást rendeltél, írj egy-két mondatos indoklást: miért így olvasod, mennyire erős az alap, mi árnyalja.
+8. **Értékrend** (`values`): a nyilvánosan megfogalmazott oktatási elvek rövid tételei, mindegyik megnyilvánulásra hivatkozva (például: „A kívülről játszást a mű elsajátításának feltételeként követeli meg.”).
+9. **Időbeli változás:** ha valaki az évek során mást mondott, mindkét megnyilvánulást vedd fel a dátumával; a `why` mezőben jelezd a változást.
+10. **Kritika és vita:** a személy saját, nyilvános bíráló megjegyzése (például a populáris kultúráról) felvehető, de mindig a teljes mondattal és a szövegkörnyezettel; mások róla szóló bírálata nem.
+11. **A dimenzió arról szóljon, amiről a mondat.** A saját előadói mércéről szóló mondat nem a hallgatókkal szembeni követelmény; az istentiszteleti könnyűzenéről szóló vélemény nem a hangversenytermi vagy az oktatási műsorról szól; az elektronikus orgonát mint hangszert bíráló mondat nem az elektronikus zenéről. Ilyenkor a megnyilvánulás felvehető (a szövegkörnyezet mondja ki, mire vonatkozik), de ahhoz a dimenzióhoz nem rendelhető.
+12. **Szűkítés egy műfaji kérdésre** (`dims.<jel>.only`, elhagyható): ha egy összevont dimenzió (például a jazz, a rock, az elektronikus és a könnyűzene iránti nyitottság) megnyilvánulásai csak az egyik műfajról szólnak, add meg, melyik műfaji kérdésben használhatja a játék: `"only": ["pop"]` (lehetséges értékek: `pop`, `film`, `cross`, `jazz`, `early`). Aki csak a populáris zenéről nyilatkozott, annak a szavaiból a játék így nem következtet a jazzről vallott nézetére.
+13. **Gyenge alap.** Amit csak egyetlen, nem saját szavú megnyilvánulás támaszt alá (egy életrajzi mondat, egy tantárgyleírás, egy dokumentált eset), azt a program megjeleníti, de a játék döntésben nem használja: a szereplő abban a dimenzióban ismeretlen álláspontúnak számít. Ezt nem kell jelölni, a fordító számolja (legalább egy saját megszólalás vagy legalább két megnyilvánulás kell).
+
+A modellértéket nem a kutató adja meg: a `tools/research/profil.mjs` szabálya számolja a megnyilvánulásokból (súlyozott erősségek összege × 0,1, a fenti korlátokkal). A fordító a profilokról olvasható jelentést is készít: `docs/kutatas/szakmai-profilok.md`. A rendszer teljes leírása, a játékra gyakorolt hatással együtt: `docs/SZAKMAI-PROFILOK.md`. A `node tools/research/check.mjs <azonosító>-profilok` minden idézetet visszakeres a forrás eltárolt szövegében.
 
 ## A program által képzett ellenőrzöttségi fokozat
 

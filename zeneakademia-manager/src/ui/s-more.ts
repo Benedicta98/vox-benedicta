@@ -1,14 +1,17 @@
 /** Részletlapok (személy, tanszék, módszer, javaslat) és a játék képernyői: pályám, mentések, beállítások. */
+import { docMethod } from '../sim/staff.ts';
 import { box, btn, dimRow, DOC, dt, empty, ev, field, grid, h, head, kv, meter, note, pc, pts, row, sec, seg, select, slider, stat, tag, toggle, yr, type Child, type V } from './kit.ts';
 import { propCard } from './s-work.ts';
 import { instBtn, roleText, who } from './view.ts';
 import { describeRec, factOf, MANUAL_SOURCE, person as dbPerson, pupilsOf, nameOf, recMeta, recordsUntil } from '../data/db.ts';
 import { srcLine } from './s-research.ts';
+import { profileDoc, profileModel, profileSim } from './s-profile.ts';
 import { countryName } from '../sim/context.ts';
 import { ageOf, deptOf, liveDepts, studentsOf, teachersOf } from '../sim/core.ts';
 import { AREA_HU, AREAS, capFirst, headOf, viceBase, viceTitle, MAJOR_HU, PATH, PATHS, PAXES, PD, PDIM, PDIMS, plabel, PROG_HU, RANKS, SKILL_HU, SKILLS, STYLE_HU, STYLES, TRAIT_HU, TRAITS } from '../sim/dims.ts';
 import { canFound } from '../sim/found.ts';
-import { fmtM, VICE_HU, votersOf } from '../sim/gov.ts';
+import { fmtM, genreTopic, VICE_HU, votersOf } from '../sim/gov.ts';
+import { TOPIC_HU } from '../sim/adims.ts';
 import { MDIMS } from '../sim/methods.ts';
 import { ROLE_HU, roleOf } from '../sim/player.ts';
 import { num } from '../engine/index.ts';
@@ -26,18 +29,21 @@ function personSheet(a: App, id: string): [string, Child] {
     R ? box('doc', 'Dokumentált pálya', R.orig ? kv('Név a forrásban', R.orig, R.nowd ? 'a latin betűs alak ennek átírása: a kutatás nem talált latin betűs forrást a névre' : 'a forrás írásmódja') : null, kv('Született', R.b ?? 'nem ismert'), R.maj.length ? kv('Szakterület', R.maj.map((k) => MAJOR_HU[k]).join(', ')) : null, recs.map((r, k) => { const t = describeRec(r), x = factOf(r); return h('div', { key: k, class: 'rf' }, kv(t[0], t[1] || '–', x ? undefined : t[2] !== 'Wikidata' ? t[2] : R.nowd ? undefined : 'Wikidata'), x ? srcLine(x.I, x.f) : null); }),
       pup.length ? kv('Dokumentált tanítványai', pup.map(nameOf).join(', ')) : null,
       h('p', { class: 'note' }, ...(R.nowd && R.o.some((r) => recMeta(r).res) ? ['A személy adatai a többforrású kutatásból valók: a forrás, az idézet és az ellenőrzöttség a sorok alatt nyitható meg. Azonosítható Wikidata-eleme nincs, ezért róla csak a forrásokban közölt szakmai adat szerepel'] : R.nowd ? ['Forrás: ', h('a', { href: MANUAL_SOURCE.url, target: '_blank', rel: 'noopener' }, MANUAL_SOURCE.name), ' (kézi sor). A személynek nincs azonosítható Wikidata-eleme, ezért róla csak az ott közölt adat szerepel'] : [R.o.some((r) => recMeta(r).res) ? 'A forrással jelölt sorok a többforrású kutatásból valók (ezek élveznek elsőbbséget), a többi a Wikidatából' : 'Forrás: Wikidata', ` (${R.q}), `, h('a', { href: `https://www.wikidata.org/wiki/${R.q}`, target: '_blank', rel: 'noopener' }, 'adatlap')]), `. A kezdőév (${y0}) utáni valós pálya itt nem jelenik meg: onnantól a szimuláció a saját útját járja, és eltérhet a valóságtól.`)) : null,
+    profileDoc(p),
     box('sim', 'A szimulációban', i ? kv('Intézmény', instBtn(a, i.id), d?.name) : null, kv('Életkor', `${ageOf(m, p)} év`, p.ageEst ? 'a születési év nem dokumentált: feltevés' : undefined),
       p.t ? [kv('Beosztás', RANKS[p.t.rank], p.q && p.t.since < m.start ? `a modell feltevése: ${yr(p.t.since)} óta tanít itt (a dokumentált időszak, ha van, fent szerepel)` : `${yr(p.t.since)} óta tanít itt`), p.t.office ? kv('Tisztség', p.t.office === 'vice' ? VICE_HU[p.t.of ?? ''] ?? 'rektorhelyettes' : p.t.office === 'rector' ? headOf(i) : ROLE_HU[p.t.office], p.q ? 'a kezdőnapon dokumentált, vagy a szimulációban elnyert megbízás' : undefined) : null,
-        x ? kv('Tanítási módszer', h('button', { type: 'button', class: 'pl', onclick: () => a.open('method', x.id) }, x.name), p.q ? 'a tanszéke többségi módszere (valós személy nem kap saját módszerválasztást)' : `${Math.round((p.t.mexp ?? 0) / 12)} éve`) : null,
+        x ? kv('Tanítási módszer', h('button', { type: 'button', class: 'pl', onclick: () => a.open('method', x.id) }, x.name), p.q ? (docMethod(p) === x.id ? 'a dokumentált szakmai profilja egyértelműen erre mutat (modellbesorolás, nem a személy saját megnevezése)' : 'a tanszéke többségi módszere (valós személyhez a program forrás nélkül nem rendel saját módszerválasztást)') : `${Math.round((p.t.mexp ?? 0) / 12)} éve`) : null,
         p.t.school && i ? kv('Pedagógiai iskola', i.schools.find((s) => s.id === p.t!.school)?.name ?? '–') : null, kv('Tanítványok', num(p.t.load)), kv('Hangversenyek, művek, pályázatok', `${p.t.concerts} · ${p.t.works} · ${p.t.grants}`, 'a szimuláció kezdete óta')] : null,
       p.s ? [kv('Képzés', `${PROG_HU[p.s.prog]}, ${p.s.year}. évfolyam`, `${p.s.credits} kredit`), kv('Főtárgytanár', who(a, p.s.teacher, { tag: true })), kv('Tanulmányi átlag', num(p.s.gpa, 2)), kv('Hangversenyek, művek', `${p.s.concerts} · ${p.s.works}`), p.s.exch ? kv('Részképzésen', instBtn(a, p.s.exch.at), `${dt(p.s.exch.until)}-ig`) : null] : null,
       p.a ? [kv('Pálya', PATH[p.a.path]?.name ?? '–', `${yr(p.a.since)} óta${p.a.abroad ? ' · külföldön' : ''}`), kv('Siker a saját pálya mércéjén', pts(p.a.success)), p.a.from ? kv('Itt végzett', instBtn(a, p.a.from, true), PROG_HU[p.a.deg]) : null] : null,
+      profileSim(p),
       p.masters?.length ? kv('Tanárai a szimulációban', p.masters.map((q, k) => [k ? ', ' : '', who(a, q)])) : null,
       p.log.length ? p.log.slice().reverse().map((l, k) => h('div', { key: k }, ev(l[0], l[1]))) : h('p', { class: 'note' }, 'A szimulációban még nem történt vele említésre méltó esemény.')),
     box('mod', 'Játékértékek (modell)', skills(p), kv('Ismertség', pts(p.fame)), kv('Művészeti érdeklődés', top.map(([v, k]) => `${STYLE_HU[STYLES[k]]} ${pc(v)}`).join(', ')),
-      p.q ? h('p', { class: 'note' }, 'A valós személyek játékértékei a dokumentált pályából (tanított évek, tanítványok, tisztségek, ismertség), átlátható szabályokkal számolt modellértékek: nem tények és nem értékítéletek. Jellemvonást és saját pedagógiai álláspontot a játék valós személyhez nem rendel.')
+      p.q ? h('p', { class: 'note' }, 'A valós személyek játékértékei a dokumentált pályából (tanított évek, tanítványok, tisztségek, ismertség), átlátható szabályokkal számolt modellértékek: nem tények és nem értékítéletek. Jellemvonást a játék valós személyhez nem rendel; szakmai álláspontot csak dokumentált nyilvános megnyilvánulás alapján, forrással.')
         : [TRAITS.map((t, k) => row(TRAIT_HU[t], p.tr[k], pts(p.tr[k]))), p.pos ? [h('p', null, h('b', null, 'Pedagógiai álláspont: '), plabel(p.pos)), PAXES.map((q) => dimRow(PDIM[q].name, PDIM[q].lo, PDIM[q].hi, p.pos![PD[q]], { ref: i?.pos[PD[q]] }))] : null,
-          rels.length ? [h('p', null, h('b', null, 'Szakmai viszonyok')), rels.map(([o, v], k) => h('div', { key: k }, kv(who(a, o!.id), v > 0 ? 'szövetséges' : 'ellenfél', String(Math.round(v)))))] : null]),
+          rels.length ? [h('p', null, h('b', null, 'Szakmai viszonyok')), rels.map(([o, v], k) => h('div', { key: k }, kv(who(a, o!.id), v > 0 ? 'szövetséges' : 'ellenfél', String(Math.round(v)))))] : null],
+      profileModel(p)),
     me && me.id !== p.id ? h('div', { class: 'acts' },
       me.s && p.t && p.inst === me.inst && p.major === me.major && me.s.teacher !== p.id ? btn('Őt kérem főtárgytanáromnak', () => a.cmd({ k: 'teacher', id: p.id }), { kind: 'pri' }) : null,
       me.t && mine && p.t && p.inst !== me.inst && (mine.rector === me.id || me.t.office === 'head' || me.t.office === 'dean') ? btn('Meghívom az intézményembe', () => a.cmd({ k: 'offer', who: p.id })) : null,
@@ -73,7 +79,8 @@ function propSheet(a: App, id: string): [string, Child] {
   return ['Javaslat', [propCard(a, pr), kv('Benyújtva', dt(pr.day)), kv(pr.state === 'open' ? 'Döntés várható' : 'Döntés', dt(pr.due)), pr.cost ? kv(pr.cost > 0 ? 'Éves többletköltség' : 'Éves megtakarítás', fmtM(Math.abs(pr.cost), i)) : null,
     sh.length ? box('mod', 'Hatás a pedagógiai profilra, ha elfogadják', sh.map(([d, v]) => kv(PDIM[d].name, `${v > 0 ? '+' : '−'}${num(Math.abs(v) * 100, 1)} pont`, v > 0 ? PDIM[d].hi : PDIM[d].lo))) : null,
     pr.state === 'open' ? kv('Szavazásra jogosult', `${votersOf(m, i, pr).length} fő`) : null,
-    roll.length ? box('sim', 'Név szerinti szavazás (szimulált)', kv('Igen', grp(1)), kv('Nem', grp(-1)), kv('Tartózkodott', grp(0))) : null]];
+    roll.length ? box('sim', 'Név szerinti szavazás (szimulált)', kv('Igen', grp(1)), kv('Nem', grp(-1)), kv('Tartózkodott', grp(0)), pr.unk?.length ? kv('Nem szavazott', pr.unk.map((q, k, l) => [who(a, q), k < l.length - 1 ? ', ' : '']), 'a kérdésben nincs ismert (dokumentált) álláspontja: a program nem ad a szájába véleményt') : null) : null,
+    genreTopic(pr) ? h('p', { class: 'note' }, `Műfaji kérdés (${TOPIC_HU[genreTopic(pr)!.t]}): a szavazók a szakmai profiljuk szerint döntenek. A valós személyek közül csak az szavaz, akinek a kérdésről dokumentált nyilvános megnyilvánulása van; a szavazat szimulált esemény, nem a valós személy tényleges döntése.`) : null]];
 }
 export function sheet(a: App, s: Sheet): [string, Child] { return s.k === 'person' ? personSheet(a, s.id) : s.k === 'dept' ? deptSheet(a, s.id) : s.k === 'method' ? methodSheet(a, s.id) : propSheet(a, s.id); }
 

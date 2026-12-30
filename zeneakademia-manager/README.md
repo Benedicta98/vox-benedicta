@@ -15,7 +15,7 @@ cd zeneakademia-manager && npm ci
 npm run build      # dist/index.html (önálló) és dist/kozos.html (összekapcsolt)
 npm run dev        # fejlesztői kiszolgáló: http://localhost:5179 (összekapcsolt: /kozos)
 npm run check      # típusellenőrzés
-npm test           # 39 teszt, nagyjából 35 másodperc
+npm test           # 48 teszt, nagyjából 40 másodperc
 npm run longrun -- --from 2026 --years 50     # önálló hosszú futás, jelentéssel
 npm run data       # a kiegészítő adatbázis újraépítése a Wikidatából
 npm run research:check -- lfze   # egy kutatási fájl sémájának és idézeteinek ellenőrzése
@@ -35,10 +35,11 @@ A build két, egyenként egyetlen HTML-fájlból álló játékot ad. Hálózat 
 - **Intézmények:** tizenhat valós zeneakadémia tizenegy országban (Budapest, Bécs, Salzburg, London, New York, Philadelphia, Boston, Párizs, Moszkva, Lipcse, Berlin, Helsinki, Varsó, Prága, Tokió). A kiemelt intézmény teljes részletességgel fut, a többi mintával; a kiemelt intézmény a kezdőképernyőn választható.
 - **Szerepek:** megfigyelő, hallgató, oktató, tanszékvezető, dékán, rektorhelyettes, rektor. Pályázat, kinevezés, szenátusi és rektorválasztás, intézményváltás, saját intézmény alapítása.
 - **Szereplők:** minden oktatónak és hallgatónak kilenc képessége, hat jellemvonása, pedagógiai álláspontja, repertoárízlése, kapcsolatai és életpályája van, amely az időben változik.
+- **Szakmai profil:** az oktatók tizenöt dimenziós művészeti és pedagógiai profilja (hagyomány és innováció, repertoárbeli nyitottság, sokoldalúság, technikai követelmények, interpretációs szabadság, rögtönzés és komponálás, historikus előadásmód, pedagógiai rugalmasság; a populáris zene, a filmzene, a jazz, a rock és az elektronikus zene megítélése, műfajközi együttműködés, közönségközpontúság, a klasszikus zene elsőbbsége). A valós oktatóké a nyilvános megnyilvánulásaikból, forrással és indoklással készül; ami nem dokumentált, az ismeretlen. A profil hat a szavazatokra, a javaslatokra, a tanszéki döntésekre, a repertoárra és az együttműködésre.
 - **Pedagógiai tér:** tíz dimenzió (repertoár, tanítási mód, tanár és hallgató viszonya, alkotás, pályakép, szelektivitás, nyitottság, technológia, reformkészség, kollegialitás). Az oktatók iskolákba tömörülnek, szövetségeket és reformmozgalmakat alkotnak.
 - **Intézményi szerkezet:** rektori vezetés, szenátus, karok és tanszékek, tanulmányi hivatal, gazdasági vezetés, könyvtár és kottatár, hangversenytermek, gyakorlótermek, hangszerpark, digitális infrastruktúra. Tanszék alapítható, összevonható, megszüntethető.
 - **Oktatás:** felvételi (ponthatár, súlyok, keretszám, külföldiek aránya), tanterv kilenc területtel és kreditekkel, egyéni óra, vizsgarend, diplomakoncert, mesterkurzus, részképzés. Tanítási módszerek: a hagyományos mesteriskolától az elméletben megalapozott képzésen, a versenyfelkészítő és a rögtönzésközpontú műhelyen, a historikus előadói gyakorlaton és a digitálisan támogatott gyakorláson át az Integrált Repertoáralapú Zenetanulásig (IRZ); saját módszer is kidolgozható és bevezethető.
-- **Művészeti élet:** hangversenyek, új művek, együttesek, versenyek, repertoártrendek. Tizennégy pálya (szólista, zenekari muzsikus, kamarazenész, énekművész, zeneszerző, karmester, zenetanár, egyetemi oktató, zenetudós, kulturális vezető, jazz-, nép- és stúdiózenész, közösségi zenész, más pálya), mindegyiken lehet sikeresnek lenni.
+- **Művészeti élet:** hangversenyek, új művek, együttesek, versenyek, repertoártrendek, műsorpolitika (a filmzene és a populáris művek aránya, műfajközi estek); könnyűzenei és filmzenei szak szenátusi döntéssel alapítható. Tizennégy pálya (szólista, zenekari muzsikus, kamarazenész, énekművész, zeneszerző, karmester, zenetanár, egyetemi oktató, zenetudós, kulturális vezető, jazz-, nép- és stúdiózenész, közösségi zenész, más pálya), mindegyiken lehet sikeresnek lenni.
 - **Pénzügyek:** állami támogatás, tandíj, ösztöndíj, alapítványi vagyon, magántámogatók, koncertbevétel, pályázatok; bérek, hangszerbeszerzés, felújítás, digitális beruházás. Megszorítás, fizetésképtelenség, megszűnés.
 - **Környezet:** kormányváltás, oktatáspolitika, kulturális költségvetés, infláció, nemzetközi kapcsolatok, autonómia, kulturális szabadság, demográfia. Önálló módban saját modellből, összekapcsolva a politikai szimulátor világából. A zenei intézmények összesítve visszahatnak az ország kulturális életére, oktatási színvonalára és nemzetközi presztízsére.
 
@@ -49,12 +50,12 @@ A játék valós intézményekkel és valós, nyilvános forrásokban szereplő 
 A játék három réteget különít el, mindenütt jelölve:
 
 - **Dokumentált:** vezetők és tisztségviselők a kor szerinti címükkel, intézménynevek, szervezeti egységek, létszámok, oktatók szakterülettel és beosztással, képzések, dokumentált módszerek és reformok, partnerek; a személyeknél születési adat, tanulmányok, munkahelyek, díjak, tanár–tanítvány kapcsolatok. A személyi lapon a „Dokumentált pálya” dobozban, az archívum „Dokumentált előzmények” lapján, forrással és az ellenőrzöttség fokával (hivatalos forrás, több független forrás, egy forrás).
-- **Becsült modellérték:** amit a program dokumentált adatból szabállyal számít: a kezdőlétszám a dokumentált támpontok között, a születési év nélküli személy életkora, a képességek és az ismertség, a tanszékek részesedése. Valós személyhez a játék nem rendel jellemvonást, saját pedagógiai álláspontot, botrányt, konfliktust vagy halálesetet.
-- **Szimulált:** a kezdőnap utáni minden esemény. Valós személy pályája a kezdőnaptól a szimuláció útját járja, és eltérhet a valóságtól.
+- **Becsült modellérték:** amit a program dokumentált adatból szabállyal számít: a kezdőlétszám a dokumentált támpontok között, a születési év nélküli személy életkora, a képességek és az ismertség, a tanszékek részesedése. Ide tartozik a valós oktatók **szakmai profilja** is: a nyilvános megnyilvánulásaikból (interjú, saját írás, mesterkurzus, dokumentált gyakorlat) rögzített szabállyal számolt értékek, minden érték mellett az idézettel, a szövegkörnyezettel, a forrással és az indoklással. Amiről nincs dokumentált megnyilvánulás, az ismeretlen marad: nem semleges és nem elutasító. Valós személyhez a játék nem rendel jellemvonást, forrás nélküli álláspontot, botrányt, konfliktust vagy halálesetet.
+- **Szimulált:** a kezdőnap utáni minden esemény. Valós személy pályája a kezdőnaptól a szimuláció útját járja, és eltérhet a valóságtól. A szavazatai, a javaslatai és a szakmai profiljának elmozdulása szimulált esemény; az elmozdulást a személyi lap a dokumentált értéktől elkülönítve mutatja, és az a dokumentált álláspontot nem fordíthatja meg.
 
 A kezdőnap korhű: a kezdőévre dokumentált vezető áll az intézmény élén a kor szerinti címmel (igazgató, főigazgató, rektor, elnök, dékán), az intézmény a korabeli nevét viseli, a tanszékek a kezdőévre dokumentált szervezeti egységekből állnak össze, és tisztséget valós személy csak ott tölt be, ahol forrás nevezi meg. Generált szereplő ott szerepel, ahol a kutatás után sem maradt elég dokumentált személy; a nem nyilvános hallgatói adatokat a játék nem gyűjti.
 
-A részletek: [docs/KUTATAS.md](docs/KUTATAS.md) (módszer, forrásrangsor, szabályok, hiányok), [docs/kutatas/lefedettseg.md](docs/kutatas/lefedettseg.md) (intézményenkénti lefedettség), [docs/ADATFORRASOK.md](docs/ADATFORRASOK.md) (a Wikidata-alapú kiegészítő réteg).
+A részletek: [docs/KUTATAS.md](docs/KUTATAS.md) (módszer, forrásrangsor, szabályok, hiányok), [docs/kutatas/lefedettseg.md](docs/kutatas/lefedettseg.md) (intézményenkénti lefedettség), [docs/SZAKMAI-PROFILOK.md](docs/SZAKMAI-PROFILOK.md) (a szakmai profilok rendszere), [docs/ADATFORRASOK.md](docs/ADATFORRASOK.md) (a Wikidata-alapú kiegészítő réteg).
 
 ## Dokumentáció
 
@@ -64,6 +65,8 @@ A részletek: [docs/KUTATAS.md](docs/KUTATAS.md) (módszer, forrásrangsor, szab
 | [docs/INTEGRACIO.md](docs/INTEGRACIO.md) | a közös motor és a két játék közötti integrációs felület |
 | [docs/KUTATAS.md](docs/KUTATAS.md) | a többforrású kutatás: források és rangsoruk, gépi idézetellenőrzés, a dokumentált adatból játékba vezető szabályok, ismert hiányok |
 | [docs/kutatas/lefedettseg.md](docs/kutatas/lefedettseg.md) | gépileg előállított lefedettségi jelentés intézményenként: mit talált és mit nem talált a kutatás |
+| [docs/SZAKMAI-PROFILOK.md](docs/SZAKMAI-PROFILOK.md) | a valós oktatók szakmai profilja: dimenziók, a három réteg, a számítási szabály, a játékra gyakorolt hatás, korlátok |
+| [docs/kutatas/szakmai-profilok.md](docs/kutatas/szakmai-profilok.md) | gépileg előállított jelentés: személyenként minden megnyilvánulás idézettel, szövegkörnyezettel és forrással, a belőlük számolt értékek és az ismeretlen dimenziók |
 | [tools/research/UTMUTATO.md](tools/research/UTMUTATO.md) | a kutatási adatfájlok formátuma és a gyűjtés szabályai |
 | [docs/ADATFORRASOK.md](docs/ADATFORRASOK.md) | a Wikidata-alapú kiegészítő adatbázis forrásai, mezői, darabszámai, ismert hiányai |
 | [docs/TESZTEREDMENYEK.md](docs/TESZTEREDMENYEK.md) | a tesztek és a 10, 25, 50 éves önálló futások eredménye |

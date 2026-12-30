@@ -5,6 +5,7 @@
  * él, és mindegyik több tényleges főt képvisel (Inst.ws, Inst.wt). Ha a játékos intézményt vált vagy újat alapít, a kiemelés
  * vele megy: az új helyen a hiányzó szereplők megszületnek, a régin a generált szereplők egy része összevonódik.
  */
+import { initAp } from './prof.ts';
 import { clamp } from '../engine/index.ts';
 import { PROG_YEARS, SK, c01, type Major, type Prog } from './dims.ts';
 import { ageOf, chron, dropPerson, erase, headcount, leaveInst, liveDepts, note, rngOf, staffcount, studentsOf, teachersOf, uid, yearOf, addStat } from './core.ts';
@@ -69,7 +70,7 @@ export function foundInst(m: MWorld, founder: P, o: FoundOpts, focus: boolean): 
   if (founder.inst) leaveInst(m, founder); const d0 = deptForMajor(i, founder.major);
   if (!founder.pos && !founder.q) founder.pos = formPos(r, founder, [], pos, null, m.trend); founder.kind = 'teacher'; delete founder.s; delete founder.a; founder.inst = id; founder.dept = d0.id;
   founder.t = { rank: 3, since: m.day, rankSince: m.day, load: 0, method: founder.t?.method ?? 'master', mexp: founder.t?.mexp ?? 24, concerts: founder.t?.concerts ?? 0, works: founder.t?.works ?? 0, grants: founder.t?.grants ?? 0, office: 'rector', senator: true };
-  i.teachers.push(founder.id); i.rector = founder.id; note(m, founder, `Megalapította: ${o.name} (${o.city}).`);
+  initAp(founder); i.teachers.push(founder.id); i.rector = founder.id; note(m, founder, `Megalapította: ${o.name} (${o.city}).`);
   // az első oktatók: az alapító köréből (álláspontjuk az övéhez közeli), fiatalabb nemzedék
   while (i.teachers.length < nT) { const t = addTeacher(m, i, y); t.born = y - r.int(28, 52); if (t.pos) t.pos = t.pos.map((x, k) => Math.round(c01(0.6 * pos[k] + 0.4 * x) * 1000) / 1000); t.t!.since = m.day; t.t!.rankSince = m.day; t.t!.mexp = 24; t.rel[founder.id] = 30; founder.rel[t.id] = 25; }
   while (i.students.length < nS) { const s = addStudent(m, i, y); s.s!.year = 1; s.s!.prog = 'BA'; s.s!.credits = 0; s.s!.since = m.day; s.born = y - 18 - r.int(0, 2); }

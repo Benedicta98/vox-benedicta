@@ -16,6 +16,9 @@ import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node
 import { ROOT } from './fetch.mjs';
 import { checkFile, allIds, DIR, OFFICIAL, SECTION_NAMES, norm } from './check.mjs';
 import { DEPTS } from '../../src/sim/dims.ts';
+import { ADIM_HU, ADIM_IDS, TOPIC_IDS, dimValue } from './profil.mjs';
+const TOPIC_HU = { pop: 'populáris zene', film: 'filmzene', cross: 'műfajközi együttműködés', jazz: 'jazz', early: 'régizene' };
+void TOPIC_IDS;
 
 const force = process.argv.includes('--force');
 const readJson = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
@@ -128,7 +131,7 @@ const prev = fs.existsSync(path.join(DIR, 'index.json')) ? JSON.parse(fs.readFil
 const files = allIds().filter((id) => id !== 'index'), out = { format: 'zm-research-1', built: '', insts: {} }; let failed = 0; const cover = [];
 for (const inst of INSTS.map((i) => i.id)) {
   const parts = files.filter((f) => f.split('-')[0] === inst).sort(); if (!parts.length) continue;
-  const I = { id: inst, researched: '', ...(MIXED.has(inst) ? { mixed: true } : {}), sources: [], gaps: [], conflicts: [] }, pids = new Map(), stat = { facts: 0, hiv: 0, meg: 0, egy: 0, chk: 0, dropped: 0 }; for (const s of SECTION_NAMES) I[s] = [];
+  const I = { id: inst, researched: '', ...(MIXED.has(inst) ? { mixed: true } : {}), sources: [], gaps: [], conflicts: [] }, pids = new Map(), stat = { facts: 0, hiv: 0, meg: 0, egy: 0, chk: 0, dropped: 0 }; for (const s of SECTION_NAMES) I[s] = []; I.profiles = [];
   const old = prev?.insts?.[inst], oldChk = new Set((old ? SECTION_NAMES.flatMap((s) => (old[s] ?? []).filter((f) => f.chk).map((f) => s + '|' + (f.orig ?? f.name ?? f.what ?? '') + '|' + (f.quote ?? ''))) : []));
   const person = (name, latin, f) => { const shown = cleanName(latin || name), k = key(shown), y0 = f ? yearOf(f.from ?? f.asOf ?? f.to) : null, y1 = f ? yearOf(f.to ?? f.asOf ?? f.from) : null;
     if (!pids.has(k)) { const q = matchWd(shown, inst, y0, y1) ?? (latin ? matchWd(name, inst, y0, y1) : null); pids.set(k, q ?? `r-${inst}-${slug(shown)}`); } return pids.get(k); };
@@ -163,6 +166,17 @@ for (const inst of INSTS.map((i) => i.id)) {
       else { const other = PARTNER.find(([id, re]) => id !== inst && re.test(String(f.name).toLowerCase()))?.[0]; o = { name: f.name, kind: f.kind, ...(other ? { inst: other } : {}), ...per }; }
       I[sec].push({ ...o, ...base });
     });
+    // szakmai profilok: a megnyilvánulások közül csak az kerül be, amelynek az idézete megvan a forrás eltárolt szövegében (vagy nincs róla pillanatkép: akkor ellenőrizetlenként)
+    (d.profiles ?? []).forEach((p, pi) => {
+      const shown = cleanName(p.name), pid = p.pid ?? person(p.name, null, null), st = [];
+      for (const f of p.statements ?? []) { const chkd = r.facts.find((x) => x.sec === 'profiles' && x.i === `${pi}:${f.id}`); if (!chkd || chkd.state === 'sémahiba' || chkd.state === 'eltérés') { stat.dropped++; continue; }
+        const kinds = f.src.map((x) => S.get(x)), pubs = new Set(kinds.map((x) => pubKey(x, inst)));
+        st.push({ id: f.id, type: f.type, ...(f.date != null ? { date: String(f.date) } : {}), src: f.src.map((x) => pre + x), v: kinds.some((x) => OFFICIAL.has(x.kind)) ? 'hiv' : pubs.size >= 2 ? 'meg' : 'egy', ...(chkd.state === 'ok' ? { chk: true } : {}), quote: f.quote, ...(f.lang ? { lang: f.lang } : {}), ctx: f.context, hu: f.hu, dims: f.dims ?? {}, pubs: [...pubs] }); }
+      if (!st.length) return;
+      const dims = {}; for (const k of ADIM_IDS) { const x = dimValue(st.map((f) => ({ ...f, src: f.pubs })), k); if (x && p.dims?.[k]?.why) dims[k] = { v: x.v, n: x.n, own: x.own, srcs: x.srcs, solid: x.solid, grade: x.grade, st: x.st, why: p.dims[k].why, ...(p.dims[k].only ? { only: p.dims[k].only } : {}) }; }
+      const ids = new Set(st.map((f) => f.id));
+      I.profiles.push({ pid, ...(/^Q\d+$/.test(pid) ? { q: pid } : {}), ...(Array.isArray(p.alias) && p.alias.length ? { alias: p.alias } : {}), name: shown, st: st.map(({ pubs, ...f }) => f), dims, values: (p.values ?? []).filter((v) => v.st.every((x) => ids.has(x))).map((v) => ({ text: v.text, st: v.st })), gaps: (p.gaps ?? []).map(String) });
+    });
   }
   // több részfájl ugyanazt az adatot is rögzítheti (például a tanszéket a vezetői és az oktatói kutatás is): az azonos adatok egy sorba kerülnek, a forrásaik összeadódnak
   { const RANKV = { hiv: 0, meg: 1, egy: 2 }, per = (f) => (f.asOf ? 'a' + String(f.asOf).slice(0, 4) : `${f.from ?? ''}–${f.to ?? ''}`);
@@ -172,7 +186,7 @@ for (const inst of INSTS.map((i) => i.id)) {
       if (sec === 'units') { for (const x of f.majors) if (!a.majors.includes(x)) a.majors.push(x); if (!a.dept && f.dept) { a.dept = f.dept; if (f.fac) a.fac = f.fac; } } }
       I[sec] = outL; };
     merge('units', (f) => norm(f.name.replace(/\s*\([^)]*\)\s*$/, '')) + '|' + per(f)); merge('officers', (f) => f.pid + '|' + f.role + '|' + norm(f.unit ?? '') + '|' + per(f)); merge('teachers', (f) => f.pid + '|' + per(f));
-    stat.facts = 0; stat.hiv = 0; stat.meg = 0; stat.egy = 0; stat.chk = 0; for (const sec of SECTION_NAMES) for (const f of I[sec]) { stat.facts++; stat[f.v]++; if (f.chk) stat.chk++; } }
+    stat.facts = 0; stat.hiv = 0; stat.meg = 0; stat.egy = 0; stat.chk = 0; for (const sec of SECTION_NAMES) for (const f of I[sec]) { stat.facts++; stat[f.v]++; if (f.chk) stat.chk++; } for (const p of I.profiles) for (const f of p.st) { stat.facts++; stat[f.v]++; if (f.chk) stat.chk++; } }
   // a műfaji alegységet (például a vonós tanszék régizenei csoportját) befogadó egység a műfaji szakot is viszi
   for (const u of I.units) { if (!u.parent || !GENRE[u.dept]) continue; const p = I.units.find((x) => x.name === u.parent); if (p && p.dept && !GENRE[p.dept] && p.dept !== 'chm' && !p.majors.includes(GENRE[u.dept])) p.majors.push(GENRE[u.dept]); }
   // tanszéki besorolás: a tisztségviselő és az oktató a megnevezett egység típusát kapja
@@ -213,5 +227,27 @@ for (const I of cover) {
   if (I.conflicts.length) L.push('**Ellentmondások a források között:**', '', ...I.conflicts.map((c) => `- ${c.what}: ${typeof c.a === 'string' ? c.a : JSON.stringify(c.a)} ↔ ${typeof c.b === 'string' ? c.b : JSON.stringify(c.b)}. Döntés: ${c.resolution}`), '');
 }
 fs.mkdirSync(path.join(ROOT, 'docs/kutatas'), { recursive: true }); fs.writeFileSync(path.join(ROOT, 'docs/kutatas/lefedettseg.md'), L.join('\n') + '\n');
+
+// ---- a szakmai profilok jelentése ----
+const P = [], profs = cover.flatMap((I) => (I.profiles ?? []).map((p) => ({ I, p }))), md = (t) => String(t).replace(/\|/g, '\\|').replace(/\n+/g, ' ');
+P.push('# Szakmai profilok: dokumentált megnyilvánulások és modellbecslés', '', `Változat: ${out.built} (a \`tools/research/build.mjs\` kimenete, kézzel nem szerkesztendő). A rendszer leírása: [\`docs/SZAKMAI-PROFILOK.md\`](../SZAKMAI-PROFILOK.md).`, '',
+  'Minden sor nyilvános megnyilvánulásra hivatkozik, szó szerinti idézettel az eredeti nyelven. A magyar szöveg tartalmi összefoglaló, nem fordítás. A **modellérték** 0 és 100 közötti szám (50 a skála közepe), amelyet a program rögzített szabállyal számol a megnyilvánulásokból; nem a személy önjellemzése és nem értékítélet. Ahol nincs dokumentált megnyilvánulás, ott az érték **ismeretlen** – nem semleges és nem elutasító.', '',
+  '## Áttekintés', '', '| Személy | Intézmény | Megnyilvánulás | ebből saját szavú | Ismert dimenzió | ' + ADIM_IDS.map((d) => d).join(' | ') + ' |', '|---|---|---|---|---|' + ADIM_IDS.map(() => '---').join('|') + '|');
+const own = (s) => ['interjú', 'saját írás', 'előadás, mesterkurzus'].includes(s.type);
+for (const { I, p } of profs) P.push(`| ${p.name} | ${nameOf(I.id)} | ${p.st.length} | ${p.st.filter(own).length} | ${Object.keys(p.dims).length}/${ADIM_IDS.length} | ${ADIM_IDS.map((d) => (p.dims[d] ? `${Math.round(p.dims[d].v * 100)}${p.dims[d].solid ? '' : '*'}` : '–')).join(' | ')} |`);
+P.push('', '\\* gyenge alap: egyetlen, nem saját szavú megnyilvánulás (életrajz, tanterv, dokumentált gyakorlat). Az érték a jelentésben és az adatlapon látható, de a játék döntésben nem használja: a szereplő ebben a dimenzióban ismeretlen álláspontúnak számít.', '', 'A dimenziók rövid jele: ' + ADIM_IDS.map((d) => `\`${d}\` – ${ADIM_HU[d][0]} (0: ${ADIM_HU[d][1]}; 100: ${ADIM_HU[d][2]})`).join('; ') + '.', '');
+for (const { I, p } of profs) {
+  const S = new Map(I.sources.map((s) => [s.id, s])), unknown = ADIM_IDS.filter((d) => !p.dims[d]);
+  P.push(`## ${p.name}`, '', `Intézmény: ${nameOf(I.id)} · azonosító: \`${p.pid}\` · ${p.st.length} megnyilvánulás, ebből ${p.st.filter(own).length} saját szavú (interjú, saját írás, mesterkurzus).`, '');
+  if (p.values.length) P.push('**Nyilvánosan megfogalmazott oktatási értékrend:**', '', ...p.values.map((v) => `- ${v.text} (${v.st.join(', ')})`), '');
+  if (Object.keys(p.dims).length) { P.push('| Dimenzió | Modellérték | Alap | A játék használja | Indoklás |', '|---|---|---|---|---|'); for (const d of ADIM_IDS) { const x = p.dims[d]; if (x) P.push(`| ${ADIM_HU[d][0]} | ${Math.round(x.v * 100)} | ${x.grade}; ${x.n} megnyilvánulás (${x.st.join(', ')}), ebből ${x.own} saját | ${x.solid ? (x.only ? `csak ebben a kérdésben: ${x.only.map((t) => TOPIC_HU[t]).join(', ')}` : 'igen') : 'nem (gyenge alap)'} | ${md(x.why)} |`); } P.push(''); }
+  P.push(`**Ismeretlen (nincs dokumentált megnyilvánulás):** ${unknown.length ? unknown.map((d) => ADIM_HU[d][0].toLowerCase()).join('; ') : '–'}.`, '', '**Megnyilvánulások:**', '');
+  for (const f of p.st) { const D = Object.entries(f.dims);
+    P.push(`- **${f.id}** · ${f.type}${f.date ? ` · ${f.date}` : ''} · ${f.hu}`, `  - Szövegkörnyezet: ${f.ctx}`, `  - Idézet: „${f.quote}”`, `  - A modell így olvassa: ${D.length ? D.map(([d, v]) => `${ADIM_HU[d][0].toLowerCase()} – ${v > 0 ? ADIM_HU[d][2] : ADIM_HU[d][1]} felé${Math.abs(v) > 1 ? ', erősen' : ''}`).join('; ') : 'háttéradat, egyik dimenzióhoz sem rendeli'}.`,
+      `  - Forrás: ${f.src.map((id) => { const s = S.get(id); return s ? `[${md(s.title)}](${s.url}) – ${s.pub}; lekérve: ${s.acc}` : id; }).join(' · ')}${f.chk ? ' (az idézet a letöltött szövegben gépileg visszakeresve)' : ''}`); }
+  P.push('');
+  if (p.gaps.length) P.push('**Amit a kutatás nem talált:**', '', ...p.gaps.map((g) => `- ${g}`), '');
+}
+fs.writeFileSync(path.join(ROOT, 'docs/kutatas/szakmai-profilok.md'), P.join('\n') + '\n');
 console.log(`index.json: ${cover.length} intézmény, ${tot('facts')} adat (hiv ${tot('hiv')}, meg ${tot('meg')}, egy ${tot('egy')}; gépileg ellenőrzött ${tot('chk')}), ${(fs.statSync(path.join(DIR, 'index.json')).size / 1024).toFixed(0)} KB`);
 for (const I of cover) console.log(`  ${I.id.padEnd(7)} ${String(I.stat.facts).padStart(5)} adat | ` + SECTION_NAMES.map((s) => `${s} ${I[s].length}`).join(', '));

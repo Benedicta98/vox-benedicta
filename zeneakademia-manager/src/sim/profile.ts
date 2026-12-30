@@ -23,7 +23,7 @@ export function teacherMean(m: MWorld, i: Inst): number[] {
 /** A szabályokból következő hely a pedagógiai térben; ahol a szabályok nem mondanak semmit (reformkészség, kollegialitás), ott az oktatói átlag marad. */
 export function polPos(P: Policy, mix: readonly number[], base: readonly number[], digital: number): number[] {
   const c = P.cur, pol = base.slice();
-  pol[PD.canon] = mix[0]; pol[PD.integ] = 0.6 * mix[1] + 0.4 * clamp(0.25 + 3 * (c[5] + c[6]), 0, 1);
+  pol[PD.canon] = clamp(mix[0] + 0.6 * ((P.rep?.pop ?? 0) + (P.rep?.film ?? 0)), 0, 1); pol[PD.integ] = 0.6 * mix[1] + 0.4 * clamp(0.25 + 3 * (c[5] + c[6]), 0, 1);
   pol[PD.auton] = 0.5 * mix[2] + 0.5 * clamp(0.5 + 1.5 * (c[8] - 0.06) - 0.5 * (P.exam.strict - 0.5), 0, 1);
   pol[PD.creat] = 0.5 * mix[3] + 0.5 * clamp(0.15 + 4 * (c[5] + c[6]), 0, 1);
   pol[PD.breadth] = 0.4 * mix[4] + 0.6 * clamp(0.3 + 2 * (c[1] - 0.1) + 2 * (c[7] - 0.06) + (P.exam.dipl[0] ? 0.1 : 0) + (P.exam.dipl[2] ? 0.1 : 0), 0, 1);

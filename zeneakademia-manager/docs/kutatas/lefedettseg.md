@@ -1,19 +1,19 @@
 # A kutatási adatbázis lefedettsége
 
-Változat: 2026-12-29-9856 (a `tools/research/build.mjs` kimenete, kézzel nem szerkesztendő).
+Változat: 2026-12-30-10078 (a `tools/research/build.mjs` kimenete, kézzel nem szerkesztendő).
 
 Jelmagyarázat: **hiv** – legalább egy hivatalos forrás (intézményi lap vagy dokumentum, nyilvántartás, kormányzati közlés); **meg** – legalább két független kiadó; **egy** – egyetlen, nem hivatalos forrás. **Gépileg ellenőrzött**: a szó szerinti idézet megtalálható a forrás letöltött szövegében.
 
 | Intézmény | Forrás | Adat | hiv | meg | egy | Gépileg ellenőrzött | név | vezető | tisztségviselő | egység | számadat | oktató | növendék | képzés | módszer, reform | történeti esemény | partner |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Liszt Ferenc Zeneművészeti Egyetem | 362 | 911 | 793 | 3 | 115 | 100% | 8 | 18 | 66 | 58 | 13 | 503 | 40 | 99 | 28 | 64 | 14 |
+| Liszt Ferenc Zeneművészeti Egyetem | 427 | 1045 | 854 | 6 | 185 | 100% | 8 | 18 | 69 | 59 | 13 | 512 | 40 | 99 | 28 | 65 | 14 |
 | Bécsi Zene- és Előadó-művészeti Egyetem | 59 | 696 | 634 | 0 | 62 | 100% | 9 | 37 | 48 | 43 | 31 | 318 | 40 | 59 | 41 | 49 | 21 |
 | Mozarteum | 61 | 740 | 694 | 1 | 45 | 100% | 9 | 36 | 93 | 34 | 23 | 398 | 40 | 32 | 17 | 38 | 20 |
 | Royal Academy of Music | 129 | 266 | 1 | 0 | 265 | 100% | 1 | 15 | 33 | 16 | 12 | 123 | 28 | 8 | 2 | 22 | 6 |
 | Royal College of Music | 67 | 597 | 564 | 0 | 33 | 100% | 1 | 11 | 35 | 17 | 27 | 361 | 43 | 13 | 14 | 38 | 37 |
-| Juilliard School | 70 | 630 | 565 | 0 | 65 | 100% | 4 | 7 | 54 | 45 | 30 | 355 | 40 | 18 | 18 | 50 | 9 |
+| Juilliard School | 87 | 674 | 573 | 0 | 101 | 100% | 4 | 7 | 54 | 45 | 30 | 355 | 40 | 18 | 18 | 50 | 9 |
 | Curtis Institute of Music | 75 | 563 | 541 | 0 | 22 | 100% | 1 | 10 | 41 | 23 | 14 | 331 | 44 | 9 | 30 | 49 | 11 |
-| Párizsi Konzervatórium | 123 | 619 | 532 | 0 | 87 | 100% | 12 | 21 | 24 | 17 | 16 | 332 | 40 | 18 | 31 | 57 | 51 |
+| Párizsi Konzervatórium | 143 | 663 | 540 | 0 | 123 | 100% | 12 | 21 | 24 | 17 | 16 | 333 | 40 | 18 | 31 | 57 | 51 |
 | Moszkvai Csajkovszkij Állami Konzervatórium | 79 | 880 | 873 | 0 | 7 | 100% | 6 | 27 | 57 | 71 | 12 | 563 | 40 | 41 | 18 | 42 | 3 |
 | Felix Mendelssohn-Bartholdy Zeneművészeti Főiskola, Lipcse | 82 | 782 | 685 | 0 | 97 | 100% | 8 | 20 | 37 | 27 | 10 | 468 | 40 | 68 | 19 | 42 | 43 |
 | Berlini Művészeti Egyetem | 79 | 622 | 577 | 0 | 45 | 100% | 8 | 17 | 58 | 32 | 9 | 365 | 39 | 37 | 10 | 30 | 17 |
@@ -22,11 +22,11 @@ Jelmagyarázat: **hiv** – legalább egy hivatalos forrás (intézményi lap va
 | Music and Dance Faculty of the Academy of Performing Arts in Prague | 57 | 475 | 410 | 0 | 65 | 100% | 4 | 12 | 54 | 30 | 38 | 203 | 40 | 49 | 12 | 24 | 9 |
 | New England Conservatory of Music | 51 | 217 | 49 | 2 | 166 | 100% | 2 | 16 | 14 | 27 | 14 | 28 | 44 | 22 | 17 | 28 | 5 |
 | Tokiói Művészeti Egyetem | 37 | 408 | 337 | 0 | 71 | 100% | 10 | 35 | 40 | 47 | 46 | 88 | 46 | 17 | 17 | 43 | 19 |
-| **Összesen** | 1437 | 9856 | 8680 | 9 | 1167 | 100% | 106 | 335 | 841 | 598 | 364 | 5089 | 636 | 614 | 312 | 656 | 305 |
+| **Összesen** | 1539 | 10078 | 8757 | 12 | 1309 | 100% | 106 | 335 | 844 | 599 | 364 | 5099 | 636 | 614 | 312 | 657 | 305 |
 
 ## Liszt Ferenc Zeneművészeti Egyetem (`lfze`)
 
-- Kutatás napja: 2026-12-29. Források: hivatalos lap 346, lexikon 1, sajtó 10, nyilvántartás 1, egyéb 2, hivatalos dokumentum 2.
+- Kutatás napja: 2026-12-30. Források: hivatalos lap 374, lexikon 7, sajtó 31, nyilvántartás 1, egyéb 2, hivatalos dokumentum 4, tudományos 1, szakfolyóirat 7.
 - Jelenlegi vezető a források szerint: Farkas Gábor (rektor, 2025-05-15–; hivatalos forrás). Vezetői sor: 18 bejegyzés, 1875-től.
 - Kimaradt hibás adat: 0.
 
@@ -53,6 +53,12 @@ Jelmagyarázat: **hiv** – legalább egy hivatalos forrás (intézményi lap va
 - A szakterület-besorolás a névsorban megadott tantárgy(ak) angol kulcsszava: főtárgy esetén a főtárgy, különben a legjellemzőbb tantárgy; a hangszeres művészi szakterület (például egy módszertant vagy kamarazenét tanító oktató hangszere) ebből nem mindig derül ki.
 - A Bartók Béla Zeneművészeti és Hangszerészképző Gyakorló Szakgimnázium (gyakorlóiskola) tanárait a kutatás nem gyűjtötte; a nem oktatási szervezeti egységek (igazgatóságok, osztályok) nem szerepelnek a szervezeti egységek listájában.
 - A tanszékek korábbi szerkezetére (történeti tanszékek, összevonások) a kutatás nem terjedt ki: ez a külön adatfájl csak a mai állapotot rögzíti.
+- Méhes Balázs: szakmai profil most sem készült. Az egyetem oktatói lapja csak a tanszékét és tárgyát (repertoárismeret) közli; sem az első körben, sem az újonnan elérhető honlapok megnyitott lapjain nem találtunk tőle nyilatkozatot vagy tartalmas pályarajzot.
+- Önálló, külön orgonatanszékre nem találtunk szervezeti dokumentumot. A sajtó és az egyetem egyes hírei „orgonatanszéket” írnak, de az évkönyv és a tanszéktörténet tanszakról, illetve tanszéki csoportról beszél.
+- Fassang László és Ruppert István zeneakadémiai tanárságának végét nem találtuk meg; az utolsó dokumentált időpont 2020. október, illetve 2020. január. A 2022. januári vizsgakoncert felkészítő tanárai között már csak Szabó Balázs és Pálúr János szerepel, de ez önmagában nem bizonyítja a távozást.
+- Az Akkordikus Tanszék megszűnésének évét a hivatalos tanszéktörténet nem közli.
+- Pétery Dóra és Horváth Márton Levente doktori értekezését, valamint a Magyar Egyházzene II. évfolyamának egyik cikkét a letöltő méretkorlátja miatt nem tudtuk megnyitni. A HVG, az Országút, a Parlando, a kultura.hu, a Magyar Elektronikus Könyvtár és az oktatók saját honlapjai nem voltak elérhetők.
+- A klasszikus és a populáris zene viszonyáról, a filmzene értékéről és a klasszikus zene elsőbbségéről egyik orgonatanártól sem találtunk saját kijelentést. A művészi autonómia és a közönség viszonyáról csak Fassang László, a gyülekezeti könnyűzenéről csak Bódiss Tamás szólt; a többieknél ezek ismeretlenek.
 
 **Ellentmondások a források között:**
 
@@ -80,6 +86,12 @@ Jelmagyarázat: **hiv** – legalább egy hivatalos forrás (intézményi lap va
 - A Kodály Zoltán Zenepedagógiai Intézet igazgatója: „Igazgató: Rajk Judit” (forrás: s2); „Igazgató: Dr. habil. RAJK Judit DLA” (forrás: k1) ↔ Dr. Nemes László Norbert oktatói adatlapja: „DLA, egyetemi tanár, tanszékvezető-Zenepedagógia Tanszék, igazgató-Kodály Zoltán Zenepedagógiai Intézet, Kecskemét” (forrás: p1552). Döntés: A szervezeti egységek lapját és az intézet saját munkatársi lapját követtem (Rajk Judit); az oktatói adatlap korábbi állapotot rögzít, ezért Nemes László Norbert title mezőjéből a vezetői megnevezéseket elhagytam.
 - A Kodály Intézet tanárainak névsora: kodaly.hu „Jelenlegi tanáraink”: 22 név (forrás: k1) ↔ lfze.hu oktatói névsor „Kodály Intézet” szűrő: 16 név, köztük Rajk Judit (forrás: l16). Döntés: Mindkét névsort felvettem: az lfze.hu névsor a tantárgyakat is megadja, a csak a kodaly.hu lapon szereplő 7 tanár tantárgy nélkül került be.
 - Az RTK oktatói: RTK-lap: „A 2025/26-os tanév oktatói” 35 név tárgyak szerint (forrás: r1) ↔ lfze.hu oktatói névsor „Rendkívüli Tehetségek Képzője” szűrő: 43 név (forrás: l15). Döntés: Az adatok az egyetemi névsor besorolását követik (aktuális, keltezés nélküli lap); az RTK-lap az előző, 2025/26-os tanévre vonatkozik. A csak az RTK-lapon szereplő Dobos-Orosz Flóra 2026-os állapot szerint került be.
+- Gergely Ferenc zeneakadémiai tanárságának vége: 1948–1998 (hivatalos tanszéktörténet) ↔ 1948–1976, 1976-ban nyugdíjba ment (Wikipédia). Döntés: Az 1998-as év halálának éve, ezért a tanszéktörténet adata valószínűleg a teljes életpályát jelöli. Az 1982/83-as hivatalos évkönyv viszont még az orgona tanszak két tanára között említi, tehát nyugdíjasként 1976 után is taníthatott. A korábban felvett 1948–1976-os időszakot nem módosítottuk, a kérdés nyitott. Egy 1995/96-os beszélgetésben maga is azt mondta, hogy 1948 óta tanít a Zeneakadémián, 21 évig óradíjasként, és csak 1969-ben kapott állást; ez a kezdő évet megerősíti, a végét nem tisztázza.
+- Pécsi Sebestyén zeneakadémiai tanárságának időszaka: 1944–1968 (hivatalos tanszéktörténet) ↔ 1940–1980 (Wikipédia; a korábbi intézményi adatfájl ezt tartalmazza). Döntés: A hivatalos lap elsőbbséget élvez, de a korábbi adatfájlt ez a kutatás nem módosíthatta; az eltérést itt jelezzük.
+- Az orgonaoktatás szervezeti formája: „orgona tanszéket is vezette” – Lehotka Gábor (Wikipédia) ↔ „orgona tanszakának egykori vezetője” (hivatalos nekrológ), és az évkönyv szerint az orgona a Zongora Tanszék egyik tanszaka. Döntés: A hivatalos megnevezést követtük: tanszak, ma tanszéki csoport. A tanszék szót a hírek köznyelvi értelemben használják.
+- Szabó Balázs jelenlegi állása: 2026 decemberében a Zeneakadémia Orgona Tanszéki Csoportjának vezetője, egyetemi docens (hivatalos lap) ↔ A bécsi zeneművészeti egyetem (mdw) professzora, Martin Haselböck utóda (Wikipédia). Döntés: A két állítás nem zárja ki egymást: a budapesti hivatalos névsorban és a tanszéki lapon ma is szerepel, ezért mindkét állást érvényesnek tekintjük.
+- A historikus orgonajáték megítélése a tanszak oktatói között: „a mai historikusok önmagukat korlátozzák” (Lehotka Gábor, 1996/97) ↔ A stílusok eredeti hangszereken való gyakorlása fontos (Szabó Balázs, Pálúr János, Fassang László és Ruppert István közös mondata, 2019). Döntés: Nem adathiba, hanem különböző korszakok eltérő szakmai álláspontja; mindkettőt a saját dátumával, az adott oktató profiljában tüntettük fel.
+- Bódiss Tamás állásfoglalásai hagyományról és újról: 2001: a nyugati típusú könnyűzenével kapcsolatban „más utat” kell járni (Magyar Egyházzene) ↔ 2025: a hagyomány megtartása mellett „nyitottnak kell lennünk az újra” (reformatus.hu). Döntés: A két megszólalás között több mint két évtized telt el, és eltérő alkalomhoz kötődik. Mindkettőt dátummal vettük fel; a későbbi nem nevezi meg a könnyűzenét, ezért véleményváltozást nem állítunk.
 
 ## Bécsi Zene- és Előadó-művészeti Egyetem (`mdw`)
 
@@ -241,7 +253,7 @@ Jelmagyarázat: **hiv** – legalább egy hivatalos forrás (intézményi lap va
 
 ## Juilliard School (`juil`)
 
-- Kutatás napja: 2026-12-29. Források: hivatalos lap 60, lexikon 9, nyilvántartás 1.
+- Kutatás napja: 2026-12-30. Források: hivatalos lap 66, lexikon 10, nyilvántartás 1, hivatalos dokumentum 1, sajtó 7, szakfolyóirat 2.
 - Jelenlegi vezető a források szerint: Damian Woetzel (President (The Juilliard School), 2018-07-01–; hivatalos forrás). Vezetői sor: 7 bejegyzés, 1905-től.
 - Kimaradt hibás adat: 0.
 
@@ -259,6 +271,9 @@ Jelmagyarázat: **hiv** – legalább egy hivatalos forrás (intézményi lap va
 - Nem volt fellelhető, hogy a Pre-College Division mikor vette fel a Juilliard Kayden Pre-College nevet, és hogy a Dance Departmentből mikor lett Dance Division.
 - A legtöbb jelenlegi tisztségviselő (provost-helyettesek, a Dance, a Preparatory Division és az Extension dékánjai, tanszékvezetők) hivatalba lépésének dátumát az átnézett oldalak nem közlik; náluk csak az állapot időpontja (2026-12) szerepel.
 - A Wikidatát (Q503246) és a magyar Wikipédiát a kutatás nem használta; a journal.juilliard.edu és a catalog.juilliard.edu kívül esik a kutatásban megengedett oldalak körén.
+- A Juilliard Journal régi honlapjának öt cikke (köztük a zeneszerzésről, Bach triószonátáiról és a Bach-hangversenyről szóló) a letöltéskor nem volt elérhető: a kiszolgáló hibát adott.
+- Jacobs The Wall Street Journalban megjelent cikkei és több további interjúja nem engedélyezett honlapokon található, ezért kimaradt.
+- A Juilliard többi oktatójának szakmai profilját ez a részfájl még nem tartalmazza.
 
 **Ellentmondások a források között:**
 
@@ -318,7 +333,7 @@ Jelmagyarázat: **hiv** – legalább egy hivatalos forrás (intézményi lap va
 
 ## Párizsi Konzervatórium (`cnsmdp`)
 
-- Kutatás napja: 2026-12-29. Források: hivatalos lap 115, hivatalos dokumentum 3, kormányzati 2, lexikon 3.
+- Kutatás napja: 2026-12-30. Források: hivatalos lap 118, hivatalos dokumentum 5, kormányzati 2, lexikon 12, szakfolyóirat 4, egyéb 1, sajtó 1.
 - Jelenlegi vezető a források szerint: Émilie Delorme (Directrice, 2020-01-01–; hivatalos forrás). Vezetői sor: 21 bejegyzés, 1795-től.
 - Kimaradt hibás adat: 0.
 
@@ -337,6 +352,10 @@ Jelmagyarázat: **hiv** – legalább egy hivatalos forrás (intézményi lap va
 - Anciens élèves : le site officiel ne publie pas de liste de personnalités ; la sélection (40 noms) provient de la liste de Wikipedia (en), qui ne précise pas la discipline ni les années d'études.
 - Structure de l'époque de la fondation : seules les matières enseignées et le comité de cinq inspecteurs sont documentés ; pas de liste de classes ou de professeurs par année.
 - Sites non consultables (hors liste autorisée) : Légifrance (décrets de nomination, décret n° 2009-201), culture.gouv.fr, psl.eu, mediatheque.cnsmdp.fr.
+- Nem volt olvasható: a Gramophone (Choir & Organ) portréja, mert a cím egy nem engedélyezett gazdagépre irányít át; a Montreali Szimfonikus Zenekar két interjúoldala és életrajza, mert robotellenőrzést ad; az Interlude interjúja, mert a letöltött lap nem tartalmazza a beszélgetés szövegét.
+- A 2021-es beszélgetőkönyvet (À l’orgue de Notre-Dame) és a francia rádiós interjúkat nem olvastuk.
+- Hivatalos forrásban nem találtuk Olivier Latry kinevezésének és távozásának pontos napját, és azt sem, hogy ki vette át a helyét. A Conservatoire adatlapja szerint Maude Gratton 2025-ben lett orgonatanár (történeti orgonák), de a lap nem nevezi Latry utódjának.
+- A Conservatoire 2023–24-es Bach-összkiadásról szóló műsorlapja és a Raynaud emlékére rendezett hangverseny lapja nem volt megnyitható.
 
 **Ellentmondások a források között:**
 
@@ -355,6 +374,7 @@ Jelmagyarázat: **hiv** – legalább egy hivatalos forrás (intézményi lap va
 - A hallgatók megoszlása származás szerint (2024–2025): Franciaország 1003, Európai Unió 94, Európai Unión kívül 229 (forrás: etud) ↔ 1 033 français·es, 94 européen·nes UE, 199 hors pays de l'UE (sources : missions, ra2025). Döntés: Non tranché ; les deux totalisent 1 326. La part de 24 % d'étudiants étrangers correspond au premier décompte.
 - A tanszékek elnevezése: Szervezeti ábra és mai oldalak: « Pratiques musicales historiques », « Musique son image » (források: orgchart, org) ↔ 2024–2025-ös statisztika és francia Wikipédia: « Musique ancienne », « Métiers du son » (források: etud, cand, frwiki). Döntés: A szervezeti egységeknél a mai nevek szerepelnek; a korábbi nevek történeti egységként jelennek meg.
 - A nyilvános termek befogadóképessége: Salle Nadia-Boulanger 236 férőhely, salle Rémy-Pflimlin 374 férőhely, espace Maurice-Fleuret 175 férőhely (forrás: bat) ↔ 250, 313 és 180 férőhely (forrás: missions, a 2025. évi tevékenységi jelentés számai). Döntés: Adatként nem szerepel; az eltérés jelezve van.
+- Olivier Latry tanári működésének vége a Conservatoire-ban: A francia Wikipédia szócikkének táblázata: 1995–2024; a Conservatoire 2026–27-es évadfüzete egykori orgonatanárként említi (forrás: frw, br2627) ↔ Ugyanennek a szócikknek a bevezetője és az angol Wikipédia jelen időben, a Conservatoire tanáraként írja le (forrás: frw, enw). Döntés: A 2024-es végpontot követtük, mert a hivatalos évadfüzet múlt időben ír a tanári munkájáról, és a jelenlegi oktatói névsorban sem szerepel; a jelen idejű mondatok elavultnak látszanak. Az Actu Philosophia 2026. áprilisi bemutatása (emeritus tanár) is ezt támasztja alá, bár a bevezető másik mondata még tanárnak nevezi.
 
 ## Moszkvai Csajkovszkij Állami Konzervatórium (`mosc`)
 

@@ -29,10 +29,16 @@ export interface RMethod extends RFact { what: string; kind: string; person?: st
 export interface RHistory extends RFact { year: number; what: string; kind: string }
 export interface RPartner extends RFact { name: string; kind: string; inst?: string }
 export interface RConflict { what: string; a: unknown; b: unknown; resolution: string }
+/** Egy valós oktató dokumentált megnyilvánulása (interjú, saját írás, mesterkurzus) vagy dokumentált szakmai gyakorlata: szó szerinti idézet az eredeti nyelven, az eredeti szövegkörnyezet leírása és magyar tartalmi összefoglaló. */
+export interface RStatement { id: string; type: string; date?: string; src: string[]; v: Verif; chk?: boolean; quote: string; lang?: string; /** hol és miről szólva hangzott el */ ctx: string; hu: string; /** mely dimenziókhoz rendelte a kutatás, milyen iránnyal és erősséggel (−2 … +2) */ dims: Record<string, number> }
+/** Egy dimenzió modellbecslése: a megnyilvánulásokból rögzített szabállyal számolt érték (tools/research/profil.mjs) és a kutató indoklása. */
+export interface RProfDim { v: number; /** számításba vett megnyilvánulások */ n: number; /** közülük saját megnyilvánulás */ own: number; /** független kiadók */ srcs: number; /** elég az alap ahhoz, hogy a játék döntésben is használja: legalább egy saját megszólalás vagy két megnyilvánulás */ solid: boolean; grade: string; st: string[]; why: string; /** a megnyilvánulások csak ezekről a műfaji kérdésekről szólnak: a játék a dimenziót csak ezekben használja */ only?: string[] }
+/** Szakmai profil: a dokumentált megnyilvánulások és a belőlük képzett modellbecslés. Amelyik dimenzió hiányzik a `dims`-ből, az ismeretlen. */
+export interface RProfile { pid: string; q?: string; alias?: string[]; name: string; st: RStatement[]; dims: Record<string, RProfDim>; /** nyilvánosan megfogalmazott oktatási értékrend: rövid tételek, megnyilvánulásra hivatkozva */ values: { text: string; st: string[] }[]; gaps: string[] }
 export interface RStat { facts: number; hiv: number; meg: number; egy: number; chk: number; dropped: number }
 export interface RInst {
   id: string; researched: string; /** több művészeti ágat tanító intézmény: az összlétszáma nem a zenei képzésé */ mixed?: boolean; sources: RSource[]; gaps: string[]; conflicts: RConflict[]; stat: RStat;
-  names: RName[]; leaders: RLeader[]; officers: ROfficer[]; units: RUnit[]; figures: RFigure[]; teachers: RTeacher[]; alumni: RAlum[]; programs: RProgram[]; methods: RMethod[]; history: RHistory[]; partners: RPartner[];
+  profiles?: RProfile[]; names: RName[]; leaders: RLeader[]; officers: ROfficer[]; units: RUnit[]; figures: RFigure[]; teachers: RTeacher[]; alumni: RAlum[]; programs: RProgram[]; methods: RMethod[]; history: RHistory[]; partners: RPartner[];
 }
 export type RSection = 'names' | 'leaders' | 'officers' | 'units' | 'figures' | 'teachers' | 'alumni' | 'programs' | 'methods' | 'history' | 'partners';
 interface RIndex { format: string; built: string; insts: Record<string, RInst> }
@@ -41,6 +47,11 @@ export const RESEARCH = idx as unknown as RIndex;
 export const RESEARCH_VERSION = `kut-${RESEARCH.built}`;
 export const researchOf = (id: string): RInst | undefined => RESEARCH.insts[id];
 export const researchList = (): RInst[] => Object.values(RESEARCH.insts);
+const PROFILES = new Map<string, { I: RInst; p: RProfile }>();
+for (const I of Object.values(RESEARCH.insts)) for (const p of I.profiles ?? []) for (const k of [p.pid, ...(p.alias ?? [])]) if (!PROFILES.has(k)) PROFILES.set(k, { I, p });
+/** Egy valós személy szakmai profilja a kutatási rétegből (az azonosító a játékbeli személy `q` mezője), a forrásjegyzéket adó intézményi adatokkal együtt. */
+export const profileOf = (q: string | undefined | null): { I: RInst; p: RProfile } | undefined => (q ? PROFILES.get(q) : undefined);
+export const profileList = (): { I: RInst; p: RProfile }[] => [...new Set(PROFILES.values())];
 const yr = (s: string | null | undefined): number | null => (typeof s === 'string' && /^\d{4}/.test(s) ? +s.slice(0, 4) : null);
 const md = (s: string | null | undefined): string | null => (typeof s === 'string' && s.length >= 7 ? (s.slice(5) + '-01').slice(0, 5) : null);
 export const factYear = yr;

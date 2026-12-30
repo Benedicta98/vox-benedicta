@@ -30,6 +30,7 @@ export interface P {
   /** adottság: a képességek elérhető felső határa; rejtett */ talent: number;
   /** saját pedagógiai álláspont (PDIMS sorrendje); csak generált szereplőnek van, valós személy a tanszéke vonalán áll */ pos?: number[];
   /** művészeti érdeklődés stíluskörönként (STYLES sorrendje), összege 1 */ taste: number[];
+  /** szakmai profil (ADIMS sorrendje): szimulált állapot; null = ismeretlen. Valós személynél a kezdőérték a dokumentált megnyilvánulásokból számolt modellbecslés, a dokumentált érték maga a kutatási rétegben marad. */ ap?: (number | null)[];
   fame: number; sat: number; rel: Record<PersonId, number>;
   /** életpálya-napló: [nap, szöveg]; minden bejegyzés szimulált esemény */ log: [number, string][];
   /** a tanára(i) a tanulmányok alatt: a tanár–tanítvány leszármazáshoz */ masters?: PersonId[];
@@ -52,6 +53,7 @@ export interface Policy {
   /** a szabad keret felosztása: hangszerek, karbantartás, digitális fejlesztés, könyvtár, koncertélet, nemzetközi programok (összeg 1) */ alloc: number[];
   /** intézményi módszertámogatás: 1 = kísérlet, 2 = bevezetve */ methods: Record<string, number>;
   /** rektori megbízás hossza években és az újraválaszthatóság */ term: number; maxTerms: number;
+  /** műsor- és repertoárpolitika: a populáris (pop, rock, elektronikus) és a filmzenei művek aránya a hangverseny- és vizsgaműsorokban (0…0,3), a műfajközi projektek támogatása (0 nincs, 1 alkalmi, 2 rendszeres) */ rep: { pop: number; film: number; cross: number };
 }
 export interface Hall { name: string; seats: number; cond: number; q?: string }
 export interface Project { id: string; kind: 'hall' | 'rooms' | 'instr' | 'library' | 'digital' | 'building' | 'newhall'; name: string; cost: number; paid: number; start: number; months: number; left: number; /** külső forrás aránya */ grant: number }
@@ -66,7 +68,7 @@ export interface Fin { cash: number; debt: number; /** alapítványi vagyon */ e
 export interface Proposal {
   id: string; inst: InstId; kind: string; by: PersonId | null; day: number; due: number; title: string; why: string; data: Record<string, unknown>;
   /** elmozdulás a pedagógiai térben, ha elfogadják (PDIMS sorrendje) */ shift: number[]; /** éves költség (millió), előjeles */ cost: number;
-  state: 'open' | 'passed' | 'failed' | 'withdrawn'; votes?: [number, number, number]; /** név szerinti szavazatok: 1 igen, −1 nem, 0 tartózkodás */ roll?: Record<PersonId, number>; /** a játékos szavazata vagy döntése kell */ mine?: boolean; level: 'senate' | 'rector' | 'dept';
+  state: 'open' | 'passed' | 'failed' | 'withdrawn'; /** igen, nem, tartózkodás, és (műfaji kérdésnél) azok száma, akik nem szavaztak, mert a kérdésben nincs ismert álláspontjuk */ votes?: [number, number, number, number?]; /** akik nem szavaztak: a kérdésben nincs ismert (dokumentált) álláspontjuk */ unk?: PersonId[]; /** név szerinti szavazatok: 1 igen, −1 nem, 0 tartózkodás */ roll?: Record<PersonId, number>; /** a játékos szavazata vagy döntése kell */ mine?: boolean; level: 'senate' | 'rector' | 'dept';
 }
 export interface Election { day: number; office: string; of?: string; /** jelöltek: azonosító, név, szavazatok fordulónként */ cands: { id: PersonId; name: string; votes: number[]; prog: string }[]; winner: PersonId | null; note?: string; /** a fenntartó felülbírálta a testület döntését */ override?: boolean }
 export interface School { id: string; name: string; head: PersonId | null; pos: number[]; share: number; since: number; /** arány évenként */ hist: number[] }

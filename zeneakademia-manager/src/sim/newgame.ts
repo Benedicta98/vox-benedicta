@@ -3,6 +3,7 @@
  * a hiányzó szereplők generáltak, a létszámok, a pedagógiai kultúra és a pénzügyek kiinduló értékei pedig modellfeltevések.
  * A kezdőnap után minden esemény a szimuláció terméke.
  */
+import { ensureProfiles } from './prof.ts';
 import { dayOf, fmtDate, hashString } from '../engine/index.ts';
 import { DATA_VERSION, leaderIn, realInstById } from '../data/db.ts';
 import { RESEARCH_VERSION, factYear, partnersIn } from '../data/research.ts';
@@ -62,6 +63,6 @@ export function newWorld(o: NewGame = {}): MWorld {
   const f = m.insts[focus];
   chron(m, 'found', `A szimuláció kezdete: ${fmtDate(day)} Kiemelt intézmény: ${f.name} (${f.city}). ${lead.length ? `A dokumentált vezető a kezdőévben: ${lead[0]}. ` : ''}Innen minden esemény a szimuláció terméke, nem dokumentált történet.`, { inst: focus, w: 1 });
   if (o.role && o.role !== 'observer') { makePlayer(m, f, o.role, o); assignTeachers(m, f); }
-  feedbackYear(m); recordYear(m);
+  ensureProfiles(m); feedbackYear(m); recordYear(m);
   return m;
 }

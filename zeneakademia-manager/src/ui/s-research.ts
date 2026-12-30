@@ -3,6 +3,7 @@
  * Három dolog különül el mindenütt: a dokumentált tény (a forrás szövege szerint), a modell leképezése (melyik játékbeli fogalomnak felel meg),
  * és a szimuláció eseményei (ezek nem itt, hanem a krónikában szerepelnek).
  */
+import { profilesTab } from './s-profile.ts';
 import { box, empty, grid, h, kv, note, sec, tag, tbl, type Child, type V } from './kit.ts';
 import { who } from './view.ts';
 import { KIND_HU, VERIF_HU, factYear, periodText, liveIn, researchOf, sizeAnchors, sourcesOf, unitsIn, validIn, verifText, type RFact, type RInst, type RSection, type RWho } from '../data/research.ts';
@@ -19,7 +20,7 @@ const LEVEL_HU: Record<string, string> = { 'pre-college': 'előkészítő', bach
 const METHOD_HU: Record<string, string> = { method: 'módszer', reform: 'reform', curriculum: 'tanterv', requirement: 'követelmény' };
 const HIST_HU: Record<string, string> = { founding: 'alapítás', rename: 'névváltás', merger: 'összevonás', status: 'jogállás', building: 'épület', reform: 'reform', leadership: 'vezetőváltás', closure: 'megszűnés', other: 'egyéb' };
 const PARTNER_HU: Record<string, string> = { network: 'hálózati tagság', exchange: 'csereprogram', bilateral: 'kétoldalú megállapodás', 'joint-program': 'közös képzés', other: 'egyéb együttműködés' };
-export const RESEARCH_TABS: [string, string][] = [['lead', 'Vezetők és névsor'], ['org', 'Szerkezet és létszám'], ['edu', 'Képzés és módszerek'], ['hist', 'Történet és kapcsolatok'], ['src', 'Források és hiányok']];
+export const RESEARCH_TABS: [string, string][] = [['lead', 'Vezetők és névsor'], ['org', 'Szerkezet és létszám'], ['edu', 'Képzés és módszerek'], ['hist', 'Történet és kapcsolatok'], ['prof', 'Szakmai profilok'], ['src', 'Források és hiányok']];
 
 /** Forrásmegjelölés egy adathoz: lenyitható sor a forrás címével, kiadójával, hivatkozásával, a lekérés napjával, az idézettel és az ellenőrzöttséggel. */
 export function srcLine(I: RInst, f: RFact): V {
@@ -52,6 +53,7 @@ export function researchBody(a: App, i: Inst, tab: string, y0: number): Child {
     sec('Képzések', I.programs.length ? box('doc', `${I.programs.length} dokumentált képzés`, I.programs.map((f, k) => fact(I, f, k, f.name, per(f), `${LEVEL_HU[f.level] ?? f.level}${f.years ? ` · ${num(f.years)} év` : ''}${f.credits ? ` · ${num(f.credits)} kredit` : ''}`))) : empty('A kutatás nem rögzített képzést.')),
     sec('Módszerek, reformok, követelmények', I.methods.length ? [box('doc', `${I.methods.length} dokumentált tétel`, I.methods.map((f, k) => fact(I, f, k, f.what, per(f), `${METHOD_HU[f.kind] ?? f.kind}${f.person ? ` · ${f.person}` : ''}`))),
       note('Ezek a forrásokban leírt intézményi módszerek és reformok. A játék pedagógiai irányai és a szereplők nézetei modellértékek: valós személyhez a program nem rendel forrás nélküli pedagógiai álláspontot.')] : empty('A kutatás nem rögzített dokumentált módszert vagy reformot.')));
+  if (tab === 'prof') return profilesTab(a, I, byQ);
   if (tab === 'hist') { const lim = a.get<number>('r-lim-a', 80);
     return grid(
       sec('Intézménytörténet', I.history.length ? box('doc', 'Dokumentált események', I.history.map((f, k) => fact(I, f, k, `${f.year}${f.to ? `–${f.to}` : ''}`, HIST_HU[f.kind] ?? f.kind, [f.what, f.year > y0 ? [' ', LATE()] : null]))) : empty('A kutatás nem rögzített történeti eseményt.')),

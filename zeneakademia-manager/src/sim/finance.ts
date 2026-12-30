@@ -42,7 +42,7 @@ export function trendMatch(m: MWorld, i: Inst): number {
 /** A koncertélet éves terve: események száma, átlagos közönség, jegybevétel. A szabad keret koncertsora és a termek állapota határozza meg. */
 export function concertPlan(m: MWorld, i: Inst, base = opBase(m, i)): { n: number; att: number; income: number; level: number } {
   const E = econOf(i.iso), ctx = m.ctx[i.iso], level = clamp(prodLevel(i, base), 0.3, 1.6), seats = i.infra.halls.length ? i.infra.halls.reduce((a, h) => a + h.seats * (0.4 + 0.6 * h.cond), 0) / i.infra.halls.length : 60;
-  const n = Math.round((20 + 0.25 * headcount(i)) * level), demand = (80 + 900 * i.prestige * i.prestige * (0.6 + 0.8 * trendMatch(m, i))) * (0.7 + 0.3 * (ctx?.cultB ?? 1)) * (0.75 + 0.25 * (ctx?.freedom ?? 0.6) / 0.6), att = Math.round(Math.min(seats * 0.92, demand));
+  const n = Math.round((20 + 0.25 * headcount(i)) * level), demand = (80 + 900 * i.prestige * i.prestige * (0.6 + 0.8 * trendMatch(m, i))) * (0.7 + 0.3 * (ctx?.cultB ?? 1)) * (0.75 + 0.25 * (ctx?.freedom ?? 0.6) / 0.6) * (1 + 1.2 * (i.pol.rep?.film ?? 0) + (i.pol.rep?.pop ?? 0) + 0.03 * (i.pol.rep?.cross ?? 0)), att = Math.round(Math.min(seats * 0.92, demand));
   return { n, att, income: n * att * E.ticket * 0.35, level };
 }
 /** A szabad keret éves összege és a sorok aránya a szükséglethez (1 = szinten tartja az állapotot). */

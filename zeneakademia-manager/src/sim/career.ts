@@ -21,7 +21,7 @@ export function pathFit(p: P, d: PathDef): number {
   let s = 0; for (let k = 0; k < d.fit.length; k++) s += d.fit[k] * p.sk[k];
   for (const [t, w] of Object.entries(d.tr)) s += 0.22 * (w as number) * (p.tr[TRAITS.indexOf(t as never)] - 0.5);
   s += 0.25 * d.fame * p.fame;
-  if (d.id === 'crossover') s += 0.3 * (p.taste[7] + p.taste[6]) - 0.06; if (d.id === 'composer') s += p.major === 'composition' ? 0.12 : -0.08; if (d.id === 'church') s += 0.2 * p.taste[0];
+  if (d.id === 'crossover') s += 0.3 * (p.taste[7] + p.taste[6]) - 0.06 + (p.major === 'pop' ? 0.25 : 0); if (d.id === 'composer') s += p.major === 'composition' || p.major === 'film' ? 0.12 : -0.08; if (d.id === 'church') s += 0.2 * p.taste[0];
   if (d.id === 'scholar') s += p.major === 'musicology' ? 0.14 : -0.06; if (d.id === 'conductor') s += p.major === 'conducting' || p.major === 'choir' ? 0.14 : -0.1; if (d.id === 'teacher') s += p.major === 'pedagogy' ? 0.08 : 0;
   return s;
 }

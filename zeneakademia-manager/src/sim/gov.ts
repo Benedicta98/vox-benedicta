@@ -15,6 +15,8 @@ import { PROJECTS, opBase, projectNeed, startProject } from './finance.ts';
 import { deptForMajor, homeOf, lean, pickMajor } from './inst.ts';
 import { makeTeacher } from './people.ts';
 import { relation } from './context.ts';
+import { CROSS_HU, apOf, eraShare, knownCount, wantCross, wantShare, type Topic } from './adims.ts';
+import { instView, viewOf } from './prof.ts';
 import type { Dept, Election, Inst, MWorld, P, Policy, Project, Proposal } from './types.ts';
 
 type D = Record<string, unknown>;
@@ -61,11 +63,12 @@ function mutate(P: Policy, kind: string, d: D): boolean {
     case 'tuition': P.tuition = r3(Math.max(0, num(d.v, P.tuition))); return true;
     case 'schol': P.schol = r3(clamp(num(d.v, P.schol), 0, 0.6)); return true;
     case 'alloc': { if (!Array.isArray(d.v) || d.v.length !== 6) return false; const a = (d.v as unknown[]).map((x) => Math.max(0.02, num(x))), s = a.reduce((x, y) => x + y, 0); P.alloc = a.map((x) => r3(x / s)); return true; }
+    case 'rep': { const R = (P.rep ??= { pop: 0, film: 0, cross: 0 }); if (d.pop !== undefined) R.pop = r3(clamp(num(d.pop), 0, 0.3)); if (d.film !== undefined) R.film = r3(clamp(num(d.film), 0, 0.3)); if (d.cross !== undefined) R.cross = Math.round(clamp(num(d.cross), 0, 2)); return true; }
     case 'term': P.term = Math.round(clamp(num(d.term, P.term), 2, 8)); P.maxTerms = Math.round(clamp(num(d.maxTerms, P.maxTerms), 1, 5)); return true;
     default: return false;
   }
 }
-const POLICY_KINDS = new Set(['cur', 'adm', 'exam', 'lesson', 'mc', 'exch', 'method', 'pay', 'tuition', 'schol', 'alloc', 'term']);
+const POLICY_KINDS = new Set(['cur', 'adm', 'exam', 'lesson', 'mc', 'exch', 'method', 'pay', 'tuition', 'schol', 'alloc', 'term', 'rep']);
 const RECTOR_KINDS = new Set(['pay', 'tuition', 'schol', 'alloc', 'project', 'mc']);
 export const levelOf = (kind: string): Proposal['level'] => (kind === 'deptcur' || kind === 'deptmethod' ? 'dept' : RECTOR_KINDS.has(kind) ? 'rector' : 'senate');
 const pc = (x: number): string => `${Math.round(x * 100)}%`;
@@ -88,6 +91,8 @@ export function describe(m: MWorld, i: Inst, kind: string, d: D): { title: strin
       case 'tuition': title = `Tandíj: ${fmtM(P.tuition, i)} → ${fmtM(P2.tuition, i)} évente`; cost = -(P2.tuition - P.tuition) * studentsOf(m, i).filter((s) => s.s!.fee).length * i.ws; break;
       case 'schol': title = `Ösztöndíjkeret: a működési alap ${pc(P.schol)}-a → ${pc(P2.schol)}-a`; cost = (P2.schol - P.schol) * base; break;
       case 'alloc': title = `A szabad keret új felosztása: hangszerek ${pc(P2.alloc[0])}, karbantartás ${pc(P2.alloc[1])}, digitális ${pc(P2.alloc[2])}, könyvtár ${pc(P2.alloc[3])}, koncertélet ${pc(P2.alloc[4])}, nemzetközi ${pc(P2.alloc[5])}`; break;
+      case 'rep': title = d.pop !== undefined ? `Populáris művek (pop, rock, elektronikus zene) aránya a hangverseny- és vizsgaműsorokban: ${pc(P.rep.pop)} → ${pc(P2.rep.pop)}` : d.film !== undefined ? `Filmzene aránya a hangverseny- és vizsgaműsorokban: ${pc(P.rep.film)} → ${pc(P2.rep.film)}` : `Műfajközi projektek támogatása: ${CROSS_HU[P.rep.cross]} → ${CROSS_HU[P2.rep.cross]}`;
+        if (P2.rep.pop === P.rep.pop && P2.rep.film === P.rep.film && P2.rep.cross === P.rep.cross) return null; cost = (P2.rep.cross - P.rep.cross) * 0.002 * base; break;
       case 'term': title = `Rektori megbízás: ${P2.term} év, legfeljebb ${P2.maxTerms} ciklus`; shift = zero.slice(); shift[PD.colleg] = 0.02 * (P.term - P2.term) + 0.02 * (P.maxTerms - P2.maxTerms); break;
     }
     return { title, shift, cost: r3(cost) };
@@ -148,8 +153,27 @@ export function stance(m: MWorld, i: Inst, pr: Proposal, v: P, base: number, noi
     case 'exch': u += stu ? 2 * (num(d.v) - i.pol.exch) : 0; break;
     case 'deptcur': case 'deptmethod': { const x = pr.kind === 'deptmethod' ? m.methods[String(d.id)] : null; u += x ? 0.6 * (0.35 - Math.sqrt(mpos(x).slice(0, 5).reduce((a, c, k) => a + (c - pos[k]) * (c - pos[k]), 0) / 5)) : 0.3 * (pos[PD.creat] - 0.5) * ([5, 6].includes(num(d.to)) ? 1 : -1) + 0.3 * (pos[PD.breadth] - 0.5) * ([1, 7].includes(num(d.to)) ? 1 : 0); break; }
   }
+  // műfaji kérdés: a szavazó szakmai profilja dönt; akinek a kérdésben nincs ismert álláspontja, nem szavaz (NaN)
+  const gt = genreTopic(pr); if (gt) { const x = viewOf(v, gt.t); if (x == null) { if (gt.must) return NaN; } else u += genreU(i, pr, gt.t, x); }
   if (by) { u += 0.003 * relOf(v, by); if (by.id === i.rector && v.id !== by.id) u += 0.13 * (1 - i.pos[PD.colleg]); else if (v.id !== by.id) u += 0.05 * influence(by); if (by.id === v.id) u += 1; }
   return u + noise;
+}
+/** Műfaji kérdés-e a javaslat, és ha igen, melyik; `must`: akinek nincs ismert álláspontja, az nem szavaz (a régebbi műfajoknál – jazz, régizene – csak a többi szempont dönt). */
+export function genreTopic(pr: { kind: string; data: D }): { t: Topic; must: boolean } | null {
+  if (pr.kind === 'rep') return { t: pr.data.pop !== undefined ? 'pop' : pr.data.film !== undefined ? 'film' : 'cross', must: true };
+  if (pr.kind === 'dept.new') { const mj = (Array.isArray(pr.data.majors) ? pr.data.majors : []) as string[], g = DEPTS.find((x) => x.id === pr.data.def)?.genre ?? (['pop', 'film', 'jazz', 'early'] as const).find((k) => mj.includes(k)); return g ? { t: g, must: g === 'pop' || g === 'film' } : null; }
+  if (pr.kind === 'method' || pr.kind === 'deptmethod') return pr.data.id === 'hip' ? { t: 'early', must: false } : null;
+  return null;
+}
+/** A műfaji álláspont (0…1) hatása a szavazatra: aki a mostaninál nagyobb arányt tartana helyesnek, a növelést támogatja, a csökkentést ellenzi, és fordítva. */
+function genreU(i: Inst, pr: { kind: string; data: D }, t: Topic, x: number): number {
+  const d = pr.data, R = i.pol.rep;
+  if (pr.kind === 'rep') {
+    if (t === 'cross') { const nv = num(d.cross, R.cross), dir = Math.sign(nv - R.cross); return 0.3 * dir * (wantCross(x) - (nv + R.cross) / 2); }
+    const cur = t === 'pop' ? R.pop : R.film, nv = num(t === 'pop' ? d.pop : d.film, cur), dir = Math.sign(nv - cur); return dir * (7 * (wantShare(x) - (cur + nv) / 2) - 0.5 * Math.max(0, 0.4 - x));
+  }
+  if (pr.kind === 'dept.new') return (t === 'pop' || t === 'film' ? 1.4 : 0.8) * (x - 0.5);
+  return 0.8 * (x - 0.5) * (pr.kind === 'method' && num(d.level, 1) < (i.pol.methods[String(d.id)] ?? 0) ? -1 : 1);
 }
 /** A lejárt javaslatok szavazása és végrehajtása (naponta fut, de csak lejáratkor dolgozik). */
 export function resolveProposals(m: MWorld): void {
@@ -159,15 +183,18 @@ export function resolveProposals(m: MWorld): void {
   }
 }
 export function decide(m: MWorld, i: Inst, pr: Proposal): void {
-  const r = rngOf(m, 'gov:' + i.id), V = votersOf(m, i, pr), base = opBase(m, i), roll: Record<string, number> = pr.roll ?? {}, pl = m.player, by = pr.by ? m.people[pr.by] : null; let yes = 0, no = 0, abs = 0;
+  const r = rngOf(m, 'gov:' + i.id), V = votersOf(m, i, pr), base = opBase(m, i), roll: Record<string, number> = pr.roll ?? {}, pl = m.player, by = pr.by ? m.people[pr.by] : null, unk: string[] = []; let yes = 0, no = 0, abs = 0;
   for (const v of V) {
-    let x: number; if (v.you && pl && !pl.auto) x = roll[v.id] ?? (pr.by === v.id ? 1 : 0); else { const u = stance(m, i, pr, v, base, r.n(0, 0.06)); x = u > 0.03 ? 1 : u < -0.03 ? -1 : 0; }
+    let x: number; if (v.you && pl && !pl.auto) x = roll[v.id] ?? (pr.by === v.id ? 1 : 0); else { const u = stance(m, i, pr, v, base, r.n(0, 0.06)); if (Number.isNaN(u)) { unk.push(v.id); continue; } x = u > 0.03 ? 1 : u < -0.03 ? -1 : 0; }
     roll[v.id] = x; if (x > 0) yes++; else if (x < 0) no++; else abs++;
   }
-  pr.votes = [yes, no, abs]; pr.roll = roll; delete pr.mine;
-  const pass = pr.level === 'rector' ? yes > 0 : yes > no && yes >= Math.max(1, Math.ceil(V.length / 3)), focus = i.id === m.focus;
+  pr.votes = unk.length ? [yes, no, abs, unk.length] : [yes, no, abs]; pr.roll = roll; if (unk.length) pr.unk = unk; delete pr.mine;
+  if (genreTopic(pr)) { addStat(m, 'genreVotes'); addStat(m, 'genreAbsent', unk.length); }
+  // a szavazásban részt nem vevők (nincs ismert álláspontjuk) nem számítanak sem igennek, sem nemnek, és a szükséges támogatás alapjába sem
+  const pass = pr.level === 'rector' ? yes > 0 : yes > no && yes >= Math.max(1, Math.ceil((V.length - unk.length) / 3)), focus = i.id === m.focus;
+  if (pass && genreTopic(pr)) addStat(m, 'genrePassed');
   pr.state = pass ? 'passed' : 'failed';
-  const who = pr.level === 'rector' ? 'a rektor' : pr.level === 'dept' ? 'a tanszék' : 'a szenátus', tally = pr.level === 'rector' ? '' : ` (${yes} igen, ${no} nem, ${abs} tartózkodás)`;
+  const who = pr.level === 'rector' ? 'a rektor' : pr.level === 'dept' ? 'a tanszék' : 'a szenátus', tally = pr.level === 'rector' ? '' : ` (${yes} igen, ${no} nem, ${abs} tartózkodás${unk.length ? `; ${unk.length} tag nem szavazott, mert a kérdésben nincs ismert álláspontja` : ''})`;
   if (pass) {
     apply(m, i, pr); acc(i, 'reforms'); addStat(m, 'reforms');
     // az elfogadott változás után a támogatók elégedettebbek, az ellenzők kevésbé; az előterjesztő és a szavazók viszonya is mozdul
@@ -212,7 +239,7 @@ export function options(m: MWorld, i: Inst): { kind: string; data: D }[] {
   return o;
 }
 /** A javaslat tárgya: ami ugyanarról a szabályról szól, az egy ügy (a ponthatár emelése és csökkentése ugyanaz a tárgy). */
-export const topicOf = (kind: string, data: D): string => (kind === 'cur' ? `cur:${[num(data.from), num(data.to)].sort((a, b) => a - b).join('-')}` : kind === 'method' ? `method:${String(data.id)}` : kind === 'adm' || kind === 'exam' ? `${kind}:${Object.keys(data)[0]}` : kind === 'deptcur' || kind === 'deptmethod' ? `${kind}:${String(data.dept)}` : kind);
+export const topicOf = (kind: string, data: D): string => (kind === 'cur' ? `cur:${[num(data.from), num(data.to)].sort((a, b) => a - b).join('-')}` : kind === 'method' ? `method:${String(data.id)}` : kind === 'adm' || kind === 'exam' || kind === 'rep' ? `${kind}:${Object.keys(data)[0]}` : kind === 'deptcur' || kind === 'deptmethod' ? `${kind}:${String(data.dept)}` : kind);
 /** A legjobb elérhető szabályzatmódosítás egy adott célálláspont felé: az előterjesztő ezt nyújtja be. */
 export function bestOption(m: MWorld, i: Inst, target: readonly number[], by: P, skip?: Set<string>): { kind: string; data: D } | null {
   const r = rngOf(m, 'gov:' + i.id), base = opBase(m, i), mix = methodMix(m, i), mean = teacherMean(m, i), a = polPos(i.pol, mix, mean, i.infra.digital); let best: { kind: string; data: D } | null = null, bg = 0.0035;
@@ -232,16 +259,36 @@ export function aiProposals(m: MWorld, i: Inst): void {
   const r = rngOf(m, 'gov:' + i.id); if (i.proposals.filter((p) => p.state === 'open').length >= 3) return;
   if (!r.bool(0.035 + 0.15 * i.pos[PD.reform])) return;
   const S = senators(m, i).filter((p) => p.kind === 'teacher' && !p.you); if (!S.length) return;
-  const heads = new Set(i.schools.map((s) => s.head)), by = r.weighted(S, (p) => (0.1 + influence(p)) * (p.q ? (p.id === i.rector ? 0.5 : 0) : 0.5 + p.tr[TR.innov] + 0.5 * p.tr[TR.amb]) * (heads.has(p.id) ? 2 : 1)); if (!by) return;
+  const heads = new Set(i.schools.map((s) => s.head)), by = r.weighted(S, (p) => (0.1 + influence(p)) * (p.q ? (p.id === i.rector || knownCount(apOf(p)) >= 3 ? 0.5 : 0) : 0.5 + p.tr[TR.innov] + 0.5 * p.tr[TR.amb]) * (heads.has(p.id) ? 2 : 1)); if (!by) return;
   const best = bestOption(m, i, posOf(m, by), by); if (best) propose(m, i, best.kind, best.data, by);
+}
+/**
+ * Műfaji javaslatok (havonta, kis eséllyel): egy szenátor, akinek a kérdésben ismert és a hatályos szabálytól eltérő álláspontja van, előterjeszti
+ * a populáris vagy a filmzenei művek arányának növelését vagy csökkentését, a műfajközi projektek támogatásának változtatását, illetve – ha az
+ * intézmény műsorában a műfaj már jelen van – új könnyűzenei vagy film- és médiazenei tanszék alapítását. Akinek nincs ismert álláspontja, nem terjeszt elő.
+ */
+export function aiGenre(m: MWorld, i: Inst): void {
+  const r = rngOf(m, 'genre:' + i.id), y = yearOf(m); if (!r.bool(0.03) || i.proposals.filter((p) => p.state === 'open').length >= 3) return;
+  const S = senators(m, i).filter((p) => p.kind === 'teacher' && !p.you); if (!S.length) return;
+  const cool = new Set(i.proposals.filter((p) => m.day - p.day < 365 * (p.state === 'failed' ? 3 : 4)).map((p) => topicOf(p.kind, p.data))), L = liveDepts(i), cands: { by: P; w: number; kind: string; data: D }[] = [];
+  for (const p of S) {
+    const inf = 0.1 + influence(p);
+    for (const t of ['pop', 'film'] as const) { if (eraShare(y, t) <= 0 || cool.has('rep:' + t)) continue; const x = viewOf(p, t); if (x == null) continue; const cur = i.pol.rep[t], gap = wantShare(x) - cur;
+      if (gap > 0.015 && cur < 0.3) cands.push({ by: p, w: inf * gap * 8, kind: 'rep', data: { [t]: r3(cur + 0.02) } });
+      else if (cur > 0 && (gap < -0.015 || x < 0.35)) cands.push({ by: p, w: inf * (8 * Math.max(0.02, -gap) + 0.4 * Math.max(0, 0.35 - x)), kind: 'rep', data: { [t]: r3(Math.max(0, cur - 0.02)) } }); }
+    if (y >= 1900 && !cool.has('rep:cross')) { const x = viewOf(p, 'cross'); if (x != null) { const w = wantCross(x), cur = i.pol.rep.cross; if (w !== cur) cands.push({ by: p, w: inf * 0.25 * Math.abs(w - cur), kind: 'rep', data: { cross: cur + Math.sign(w - cur) } }); } }
+    if (!cool.has('dept.new')) for (const def of DEPTS) { if ((def.genre !== 'pop' && def.genre !== 'film') || (def.from ?? 0) > y || L.some((d) => d.id === def.id || def.majors.every((mj) => d.majors.includes(mj))) || headcount(i) * def.share < 9) continue;
+      const x = viewOf(p, def.genre); if (x != null && x > 0.68 && i.pol.rep[def.genre] >= 0.04) cands.push({ by: p, w: inf * (x - 0.6), kind: 'dept.new', data: { name: def.name, majors: def.majors, def: def.id } }); }
+  }
+  const c = r.weighted(cands, (c) => c.w); if (c) propose(m, i, c.kind, c.data, c.by);
 }
 /** Éves szerkezeti javaslatok: új tanszék egy megerősödött terület számára, a kiürült tanszékek összevonása. */
 export function aiStructure(m: MWorld, i: Inst): void {
   const r = rngOf(m, 'gov:' + i.id), y = yearOf(m), L = liveDepts(i), rec = m.people[i.rector ?? '']; if (!rec || rec.you && m.player && !m.player.auto) return;
   // új tanszék: a korszakban már jellemző terület, amely felé az intézmény profilja nyitott
   // a dokumentált szerkezetű intézménynél az a terület sem hiányzik, amelyet dokumentált egység visz (más néven vagy több egységre bontva)
-  const miss = DEPTS.filter((d) => (d.from ?? 0) <= y && d.majors.length && !L.some((x) => x.id === d.id || (x.doc && x.id.replace(/\d+$/, '') === d.id)) && !d.majors.every((mj) => L.some((x) => x.doc && x.majors.includes(mj))) && headcount(i) * d.share >= 9);
-  for (const d of miss) { const l = d.lean as Record<string, number>, pull = Object.entries(l).reduce((a, [k, v]) => a + v * (i.pos[PD[k as keyof typeof PD]] - 0.42), 0); if (r.bool(clamp(0.05 + 0.5 * pull + 0.1 * (i.pos[PD.reform] - 0.4), 0.01, 0.3))) { propose(m, i, 'dept.new', { name: d.name, majors: d.majors, def: d.id }, rec); return; } }
+  const miss = DEPTS.filter((d) => (d.from ?? 0) <= y && d.majors.length && !L.some((x) => x.id === d.id || (x.doc && x.id.replace(/\d+$/, '') === d.id)) && !d.majors.every((mj) => L.some((x) => x.doc && x.majors.includes(mj))) && headcount(i) * d.share >= 9 && d.genre !== 'pop' && d.genre !== 'film');
+  for (const d of miss) { const l = d.lean as Record<string, number>, pull = Object.entries(l).reduce((a, [k, v]) => a + v * (i.pos[PD[k as keyof typeof PD]] - 0.42), 0), gv = d.genre ? instView(m, i, d.genre) : null; if (r.bool(clamp(0.05 + 0.5 * pull + 0.1 * (i.pos[PD.reform] - 0.4) + (gv == null ? 0 : 0.3 * (gv - 0.5)), 0.01, 0.3))) { propose(m, i, 'dept.new', { name: d.name, majors: d.majors, def: d.id }, rec); return; } }
   // nagy tanszék kettéválása: ha egy szak sok oktatót és hallgatót gyűjtött
   if (r.bool(0.05)) { const big = L.filter((d) => d.majors.length >= 3 && teachersOf(m, i).filter((t) => t.dept === d.id).length >= 14)[0]; if (big) { const cnt = (mj: Major): number => teachersOf(m, i).filter((t) => t.dept === big.id && t.major === mj).length, mj = [...big.majors].sort((a, b) => cnt(b) - cnt(a))[0]; if (cnt(mj) >= 6) { propose(m, i, 'dept.new', { name: `${MAJOR_HU[mj][0].toUpperCase()}${MAJOR_HU[mj].slice(1)} Tanszék`, majors: [mj] }, m.people[big.head ?? ''] ?? rec); return; } } }
   // összevonás: két oktatónál kevesebb maradt
@@ -398,7 +445,7 @@ export function govMonth(m: MWorld, teaching: boolean): void {
   for (const i of liveInsts(m)) {
     fillOffices(m, i); if (i.senateUntil <= m.day || i.senate.length < 3) formSenate(m, i);
     i.senate = i.senate.filter((id) => { const p = m.people[id]; return p && p.inst === i.id && (p.kind === 'teacher' || p.kind === 'student'); }); refillDelegates(m, i);
-    if (teaching) aiProposals(m, i);
+    if (teaching) { aiProposals(m, i); aiGenre(m, i); }
   }
 }
 /** Napi lépés: lejárt javaslatok, esedékes rektorválasztások. */

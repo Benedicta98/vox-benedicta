@@ -1,4 +1,6 @@
 /** Képernyők: szenátus, tantervek, művészeti élet, pénzügyek, infrastruktúra. */
+import { CROSS_HU, eraShare } from '../sim/adims.ts';
+import { progOf } from '../sim/arts.ts';
 import { bars, box, btn, CAT, dt, empty, ev, field, grid, h, head, hemicycle, kv, meter, note, pc, pts, row, sec, seg, select, slider, stat, tabs, tag, tbl, yr, DOC, type Child, type V } from './kit.ts';
 import { ser, who, yfig } from './view.ts';
 import { teachersOf, yearOf } from '../sim/core.ts';
@@ -17,7 +19,7 @@ const OFF: Record<string, string> = { rector: 'Rektorválasztás', head: 'Tansz�
 /** Egy javaslat kártyája: cím, előterjesztő, indoklás; ha a játékos szavazata kell, szavazógombok. */
 export function propCard(a: App, pr: Proposal): V {
   const m = a.m!, p = a.me, can = pr.state === 'open' && !!p && pr.mine && pr.roll?.[p.id] === undefined, mine = p ? pr.roll?.[p.id] : undefined;
-  return h('div', { class: `card${can ? ' hot' : ''}`, key: pr.id }, h('h4', null, pr.title), h('p', null, pr.why), h('small', null, `Előterjesztő: ${m.people[pr.by ?? '']?.name ?? 'az intézmény vezetése'} · ${LEVEL[pr.level]} · `, pr.state === 'open' ? `döntés: ${dt(pr.due)}` : STATE[pr.state], pr.votes ? ` · ${pr.votes[0]} igen, ${pr.votes[1]} nem, ${pr.votes[2]} tartózkodás` : ''),
+  return h('div', { class: `card${can ? ' hot' : ''}`, key: pr.id }, h('h4', null, pr.title), h('p', null, pr.why), h('small', null, `Előterjesztő: ${m.people[pr.by ?? '']?.name ?? 'az intézmény vezetése'} · ${LEVEL[pr.level]} · `, pr.state === 'open' ? `döntés: ${dt(pr.due)}` : STATE[pr.state], pr.votes ? ` · ${pr.votes[0]} igen, ${pr.votes[1]} nem, ${pr.votes[2]} tartózkodás${pr.votes[3] ? `, ${pr.votes[3]} nem szavazott (nincs ismert álláspontja)` : ''}` : ''),
     h('div', { class: 'acts' }, can ? [btn('Igen', () => a.cmd({ k: 'vote', id: pr.id, v: 1 }), { kind: 'pri', small: true }), btn('Nem', () => a.cmd({ k: 'vote', id: pr.id, v: -1 }), { small: true }), btn('Tartózkodom', () => a.cmd({ k: 'vote', id: pr.id, v: 0 }), { small: true, kind: 'ghost' })] : mine !== undefined ? h('small', null, `A szavazatod: ${mine > 0 ? 'igen' : mine < 0 ? 'nem' : 'tartózkodás'}`) : null, btn('Részletek', () => a.open('prop', pr.id), { small: true, kind: 'quiet' })));
 }
 export function senate(a: App): Child {
@@ -68,11 +70,17 @@ export function cur(a: App): Child {
 
 export function arts(a: App): Child {
   const m = a.m!, i = a.i, E = m.ensembles.filter((e) => e.inst === i.id && !e.ended).sort((x, y) => y.fame - x.fame), W = m.works.filter((w) => w.inst === i.id).slice(-14).reverse(), log = m.chron.filter((x) => x.inst === i.id && x.kind === 'art').slice(-10).reverse(), Y = ser(i, 'year');
+  const PR = progOf(m, i), R = i.pol.rep ?? { pop: 0, film: 0, cross: 0 };
   const T = [...teachersOf(m, i), ...i.students.map((id) => m.people[id]).filter(Boolean)], taste = STYLES.map((_, k) => (T.length ? T.reduce((s, p) => s + (p.taste[k] ?? 0), 0) / T.length : 0));
   return [head('Művészeti élet', 'hangversenyek, új művek, együttesek, repertoár'),
     h('div', { class: 'pb', key: 'arts' }, grid(
       h('section', { class: 'sec zfull' }, h('div', { class: 'stats' }, stat('Hangversenyek idén', num(i.acc.concerts ?? 0)), stat('Új művek idén', num(i.acc.works ?? 0)), stat('Működő együttesek', String(E.length)), stat('Mesterkurzusok', `${i.pol.mc} évente`), stat('Hangversenytermek', String(i.infra.halls.length), `${num(i.infra.halls.reduce((s, x) => s + x.seats, 0))} ülőhely`))),
       sec('Repertoár: az intézmény és a világ', STYLES.map((s, k) => row(STYLE_HU[s], taste[k] / Math.max(...taste, ...m.trend), pc(taste[k]), CAT[k % CAT.length], m.trend[k] / Math.max(...taste, ...m.trend))), note('Sáv: az intézmény oktatóinak és hallgatóinak érdeklődése; jelölő: a nemzetközi hangversenyélet irányzata. Az irányzatok évről évre változnak; a közönség az irányzathoz illő műsort keresi.')),
+      sec('Műsorszerkezet és műsorpolitika', PR.filter((x) => x.share >= 0.005 || x.pol).map((x, k) => row(x.name, x.share / Math.max(0.01, ...PR.map((z) => z.share)), pc(x.share), x.pol ? CAT[7] : CAT[k % CAT.length])),
+        step(a, 'Filmzene a hangverseny- és vizsgaműsorokban', pc(R.film), 'rep', { film: Math.max(0, R.film - 0.02) }, { film: Math.min(0.3, R.film + 0.02) }, `a korszak szakmai közegében elfogadott arány: ${pc(eraShare(yr(m.day), 'film'))}`),
+        step(a, 'Populáris művek (pop, rock, elektronikus zene) a műsorokban', pc(R.pop), 'rep', { pop: Math.max(0, R.pop - 0.02) }, { pop: Math.min(0.3, R.pop + 0.02) }, `a korszak szakmai közegében elfogadott arány: ${pc(eraShare(yr(m.day), 'pop'))}`),
+        step(a, 'Műfajközi projektek támogatása', CROSS_HU[R.cross], 'rep', { cross: Math.max(0, R.cross - 1) }, { cross: Math.min(2, R.cross + 1) }, `műfajközi estek idén: ${num(i.acc.crossP ?? 0)}`),
+        note('A műsorpolitikáról a szenátus dönt; a szavazók a szakmai profiljuk műfaji dimenziói szerint foglalnak állást, és akinek a kérdésben nincs ismert álláspontja, nem szavaz. A nagyobb filmzenei és populáris arány több közönséget hoz; ha meghaladja a korszak szakmai közegében elfogadott arányt, az intézmény szakmai megítélése romlik, és az ellenző oktatók elégedetlenebbek (modellfeltevés).')),
       sec('Együttesek', E.length ? E.slice(0, 12).map((e) => kv(e.name, `${e.members.length} tag`, `${e.kind} · ${yr(e.since)} óta · ${e.concerts} hangverseny · ismertség ${pts(e.fame)}`)) : empty('Jelenleg nincs az intézményhez kötődő együttes.'), note('Az együtteseket a hallgatók és az oktatók maguk alapítják.')),
       sec('Új művek', W.length ? W.map((w) => kv([h('i', null, w.title), w.prem ? tag('bemutatva') : null], who(a, w.by), `${STYLE_HU[STYLES[w.style]]} · ${yr(w.day)} · fogadtatás ${pts(w.q)}`)) : empty('Még nem született új mű.')),
       sec('Évről évre', yfig(a, 'ar-c', 'Hangversenyek és új művek', Y, [{ name: 'Hangversenyek', v: ser(i, 'concerts') }, { name: 'Új művek', v: ser(i, 'works') }], { zero: true })),

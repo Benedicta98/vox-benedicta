@@ -27,7 +27,8 @@ test('minden kutatott adatnak van megnevezett forrása (URL, lekérés napja) é
       const dated = sec === 'figures' || sec === 'history' ? (f as unknown as { year?: number }).year != null : f.from != null || f.to != null || f.asOf != null;
       if (sec !== 'alumni' && sec !== 'names' && !(sec === 'leaders' && I.id === 'hamu')) assert.ok(dated, `${I.id}.${sec}: érvényesség nélküli adat`);
     }
-    assert.equal(I.stat.facts, SECTIONS.reduce((a, s) => a + I[s].length, 0)); assert.equal(I.stat.dropped, 0, `${I.id}: hibás adat nem maradhat a forrásfájlban`);
+    for (const p of I.profiles ?? []) for (const f of p.st) { all++; if (f.chk) chk++; if (f.v === 'hiv') hiv++; assert.ok(f.src.length > 0 && f.src.every((x) => S.has(x)), `${I.id}: forrás nélküli megnyilvánulás (${p.name})`); assert.ok(f.quote.length >= 20 && f.ctx.length >= 20 && f.hu.length >= 20, `${I.id}: ${p.name} ${f.id}`); }
+    assert.equal(I.stat.facts, SECTIONS.reduce((a, s) => a + I[s].length, 0) + (I.profiles ?? []).reduce((a, p) => a + p.st.length, 0)); assert.equal(I.stat.dropped, 0, `${I.id}: hibás adat nem maradhat a forrásfájlban`);
   }
   assert.ok(chk / all > 0.98, `gépileg ellenőrzött idézet: ${chk}/${all}`); assert.ok(hiv / all > 0.6, `hivatalos forrású adat: ${hiv}/${all}`);
 });
