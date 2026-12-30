@@ -215,10 +215,17 @@ után ez az ellentét gyengébb. A kormányoldal mandátumaránya ezért nagy el
   LDP a mért játékokban többször elveszíti az önálló többségét. Történeti párhuzam: az LDP 1958 és 2005 között minden alsóházi
   választáson a legtöbb mandátumot szerezte. A kimenetel tehát hihető, de a széttagoltság egy része a tehetetlen „Egyéb” gyűjtősorból
   ered, ami a modell korlátja.
+  A területi javítás utáni végleges motoron (2026. december 30.) két 50 éves japán játszmában a győztes 12, illetve 11 választásból
+  2-szer változott, a leghosszabb győzelmi sor 6, illetve 7 választás (a javítás előtt ugyanezekkel a magokkal 9 és 5), a kezdő pártok
+  együttes szavazataránya a végén 41%, illetve 65% (előtte 80–81%): a pártrendszer jobban megújul, a győztes személye viszont ritkán
+  változik.
 - **Egyesült Államok.** A leghosszabb győzelmi sor kilencről hatra csökkent, a győztes a képviselőházi választások harmadán változik
   (1946 és 2024 között a valóságban nagyjából minden ötödiken, 1994 óta minden harmadikon). Új párt nem kap súlyt; ez az egyéni körzetes,
   elnöki rendszerben hihető. A kétpárti szavazatarány ingadozása a valósnál nagyobb: a szórása a tíz játékban 6,0 pont (a változtatás előtt
   5,1), a valóságban nagyjából 3. A győztes mandátumaránya emiatt egyes választásokon 80% fölé megy (legfeljebb 84%, előtte 77%).
+  A végleges motoron két 50 éves amerikai játszmában a győztes 24 választásból (elnök- és félidős választások) 6-szor, illetve 10-szer
+  változott, a leghosszabb sor 7, illetve 6; két 50 éves brit játszmában 9 választásból 4-szer, illetve 6-szor (a leghosszabb sor 5,
+  illetve 3).
 - **Spanyolország.** A három játékban a leghosszabb győzelmi sor négyről hétre nőtt (a Néppárt hét választáson át első), a kormány élén
   viszont játékonként 7–9 váltás van. A dokumentált óra szerint a PSOE 2018 óta kormányoz, ezért a kopása a kezdőnapon már előrehaladott.
 

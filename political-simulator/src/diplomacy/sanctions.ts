@@ -76,7 +76,9 @@ const routine = (w: World, t: Tally): boolean => !t.against.length && !t.deals.l
 /** A Tanács döntése egy uniós rendszer meghosszabbításáról: egyetlen nem szavazat elég ahhoz, hogy lejárjon. */
 export function renewOutcome(w: World, d: Dossier, t: Tally): void {
   const s = intlOf(w).sanctions.find((x) => x.id === d.ref); if (!s || s.ended) return;
-  if (t.ok) { const per = s.period ?? 183, eased = !causeAlive(w, s) && s.lvl > 1; if (eased) s.lvl--; s.review = Math.max(s.review, w.day) + per; if (s.review - w.day > per + 60) s.review = w.day + per; tellI(w, 'eu', eased ? `Enyhébb formában hosszabbították meg az uniós szankciókat: ${NM(s.on)}` : `Meghosszabbították az uniós szankciókat: ${NM(s.on)}`, `${tallyText(w, d, t)}${eased ? ` A kiváltó ok megszűnt, ezért a korlátozások ${LVL[s.lvl]} szintre csökkennek.` : ''}`, { c: ['EU', s.on], w: routine(w, t) ? 0.3 : undefined }); }
+  if (t.ok) { const per = s.period ?? 183, eased = !causeAlive(w, s) && s.lvl > 1; if (eased) s.lvl--; s.review = Math.max(s.review, w.day) + per; if (s.review - w.day > per + 60) s.review = w.day + per; const again = (s.rn ?? 0) >= 1, plain = !t.against.length && !eased; s.rn = (s.rn ?? 0) + 1; // az engedményért tartózkodó tagállam a szavazás szokásos része, a tanácsi napló rögzíti
+    // a változatlan szintű, ellenszavazat nélküli meghosszabbítás az első alkalom után nem hír (a nemzetközi naplóban megmarad): ugyanaz a cím félévente ismétlődne, amíg a rendszer érvényben van
+    tellI(w, 'eu', eased ? `Enyhébb formában hosszabbították meg az uniós szankciókat: ${NM(s.on)}` : `Meghosszabbították az uniós szankciókat: ${NM(s.on)}`, `${tallyText(w, d, t)}${eased ? ` A kiváltó ok megszűnt, ezért a korlátozások ${LVL[s.lvl]} szintre csökkennek.` : ''}`, { c: ['EU', s.on], w: routine(w, t) ? 0.3 : undefined, quiet: again && plain }); }
   else { for (const v of t.against) { bump(w, v, s.on, 5); if (s.ref) bump(w, v, s.ref, -6); } lift(w, s, `Lejártak az uniós szankciók: ${NM(s.on)}`, `A meghosszabbításhoz egyhangúság kellett volna. ${tallyText(w, d, t)}`); }
 }
 

@@ -208,7 +208,7 @@ function shift(c: Country, d: number): 'thaw' | 'purge' | 'succ' {
 }
 
 /** Katonai hatalomátvétel: az intézményi következmények (regime.ts: onCoup), a vezetés élére a hadsereg köréből kikerülő kitalált szereplő áll. A világmodell (összeomlott stabilitás) és a hatalmi kör is kiválthatja. */
-export function militaryCoup(w: World, c: Country, r: Rng, why?: string[]): void {
+export function militaryCoup(w: World, c: Country, r: Rng, why?: string[], tag?: string): void {
   const P = c.pol; if (!P) return; const rc = P.rc, army = rc?.b.find((b) => b.k === 'army');
   const cause = why ?? [`összeomlott stabilitás (${p100(c.stability)}/100)`, `tartós elégedetlenség (${Math.round(c.satisfaction)}/100)`, ...(army ? [`a hadsereg hűsége a vezetéshez ${p100(army.loy)}/100 (súlya ${p100(army.w)}%)`] : [])];
   onCoup(w, c, cause);
@@ -217,7 +217,7 @@ export function militaryCoup(w: World, c: Country, r: Rng, why?: string[]): void
   if (c.head && c.head !== c.leader && c.inst.head.by !== 'hereditary') unseatHead(w, c, cause);
   seatRuler(w, c, a, 'G', cause); delete c.leaderActing;
   if (rc) { rc.seat = 'G'; rc.r = a.id; rc.since = w.day; delete rc.cr; delete rc.ref; delete rc.hard; delete rc.fh; rc.stale = 0; rc.per = 0.45; rc.rs = army?.st ?? ST0.army; rc.course = r4(c01(0.4 * rc.course + 0.6 * rc.rs)); rc.g = 0.5;
-    if (army && ah) newHead(w, c, army, r, rc.soc, 0.85); restructure(w, c, rc, 'junta', r); for (const b of rc.b) { b.m = r4(r.n(b.k === 'army' ? 0.18 : -0.03, 0.07)); b.loy = r4(clamp(b.k === 'army' ? 0.82 : b.loy - 0.05, 0.05, 0.95)); } bump(rc, 'coup'); bump(rc, why ? 'coup:court' : 'coup:stab'); bump(rc, 'x:coup'); }
+    if (army && ah) newHead(w, c, army, r, rc.soc, 0.85); restructure(w, c, rc, 'junta', r); for (const b of rc.b) { b.m = r4(r.n(b.k === 'army' ? 0.18 : -0.03, 0.07)); b.loy = r4(clamp(b.k === 'army' ? 0.82 : b.loy - 0.05, 0.05, 0.95)); } bump(rc, 'coup'); bump(rc, tag ?? (why ? 'coup:court' : 'coup:stab')); bump(rc, 'x:coup'); }
 }
 /** a világmodell puccsesélyének szorzója a hadsereg hűségéből (ha van hatalmi kör): a hű hadsereg ritkábban, a hűtlen gyakrabban lép közbe */
 export const armyFactor = (c: Country): number => { const b = c.pol?.rc?.b.find((q) => q.k === 'army') ?? c.pol?.rc?.b.find((q) => q.k === 'sec'); return b ? clamp(1.7 - 1.3 * b.loy, 0.5, 1.5) : 1; };

@@ -25,6 +25,20 @@ print('minden futásban változó országok:', ' '.join(c for c, r0, dn, nc, e, 
 watch = (sys.argv[3].split(',') if len(sys.argv) > 3 else 'CHN RUS SAU IRN PRK VNM EGY BLR KAZ CUB JOR MAR TUR USA JPN IND BRA POL'.split())
 for c, r0, dn, nc, e, S in rows:
     if c in watch: print(f'  {c}: ' + ' | '.join('→'.join(str(x) for x in s) for s in S))
+# hirtelen romlás és hirtelen javulás: egy naptári éven belül legalább két osztálynyi váltás, a megelőző év végi besorolás szerint.
+# Mérce (V-Dem v16, 1990–2025, a játék besorolásával): romlás évente a választási demokráciákban 0,90%, a hibrid rendszerekben 1,49%, együtt 1,15%.
+cy = collections.Counter(); dn2 = collections.Counter(); up2 = collections.Counter()
+for r in R:
+    y0 = min((int(x.split('>')[0]) for p in r['paths'].values() for x in p.split(':')[1:]), default=2027) - 1
+    for c, p in r['paths'].items():
+        parts = p.split(':'); cur = int(parts[0]); ch = {}
+        for x in parts[1:]:
+            y, to = x.split('>'); ch[int(y)] = int(to)
+        for y in range(y0 + 1, y0 + 1 + int(r['years'])):
+            nxt = ch.get(y, cur); cy[cur] += 1; dn2[cur] += nxt - cur >= 2; up2[cur] += cur - nxt >= 2; cur = nxt
+pc = lambda a, b: f'{a}/{b} = {100 * a / max(1, b):.2f}%'
+print('hirtelen romlás (egy naptári év alatt legalább két osztály), évente: ' + ' | '.join(f'{N[k]} {pc(dn2[k], cy[k])}' for k in range(4) if cy[k]) + f' | vál. dem. + hibrid {pc(dn2[1] + dn2[2], cy[1] + cy[2])}')
+print('hirtelen javulás (egy naptári év alatt legalább két osztály), évente: ' + ' | '.join(f'{N[k]} {pc(up2[k], cy[k])}' for k in range(2, 6) if cy[k]))
 tr = collections.Counter()
 for r in R:
     for k, n in r['trans'].items(): tr[k] += n

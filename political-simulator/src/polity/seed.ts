@@ -39,6 +39,24 @@ export function vdemSeries(id: string, untilYear: number): { y: number; v: (numb
   for (let y = VDEM.y0; y <= Math.min(untilYear, VDEM.y1); y++) out.push({ y, v: INDS.map((k) => { const x = R[k]?.[y - VDEM.y0]; return x == null ? null : x / 100; }) });
   return out;
 }
+const PAST = new Map<string, { age: number; bd: number }>();
+/**
+ * A dokumentált múlt két adata a kezdőév előtti idősorból (a játék saját besorolásával és tehetetlenségével, 1990-től): hány éve tartozik az ország a kezdőnapi osztályába (`age`), és hány éve
+ * történt az utolsó hirtelen összeomlás, azaz egy év alatt legalább két osztálynyi romlás vagy zárt autokráciába esés (`bd`; 99, ha a forrás 1990 óta nem rögzít ilyet). Forrás nélkül: ismeretlen (age 12, bd 99).
+ * Nem tárolódik a mentésben: a forrásadatból bármikor újraszámolható.
+ */
+export function vdemPast(id: string, start: number): { age: number; bd: number } {
+  const y1 = clamp(ymd(start).y - 1, VDEM.y0, VDEM.y1), key = id + ':' + y1, hit = PAST.get(key); if (hit) return hit;
+  const out = { age: 12, bd: 99 }, R = VDEM.rows[id];
+  if (R) { const last: (number | null)[] = INDS.map(() => null); let reg = -1, since = -99, moved = false, changed = VDEM.y0, bd = -99;
+    for (let y = VDEM.y0; y <= y1; y++) { INDS.forEach((k, j) => { const x = R[k]?.[y - VDEM.y0]; if (x != null) last[j] = x / 100; }); if (last.some((x) => x === null)) continue; const v = last as number[];
+      if (reg < 0) { reg = classify(v); changed = y; continue; }
+      const mg = 0.025 + 0.025 * (moved ? clamp(1 - (y - since) / 5, 0, 1) : 0), sh = (m: number): number[] => v.map((x, k) => clamp(k === I.corr ? x : x + m, 0, 1));
+      const strict = classify(sh(-mg)), loose = classify(sh(mg)), now = strict < reg ? strict : loose > reg ? loose : reg;
+      if (now !== reg) { if (now - reg >= 2 || (now > reg && now >= 4)) bd = y; reg = now; since = y; moved = true; changed = y; } }
+    if (reg >= 0) { out.age = y1 - changed + (changed === VDEM.y0 ? 10 : 0); out.bd = bd > -99 ? y1 - bd : 99; } } // az idősor elején már fennálló besorolás legalább tíz évvel régebbi
+  PAST.set(key, out); return out;
+}
 export function seedPolity(c: Country, start: number): Polity {
   const year = clamp(ymd(start).y - 1, VDEM.y0, VDEM.y1), has = !!VDEM.rows[c.id];
   const sys = c.inst.system, open = c.inst.lower.elected && c.inst.electoral.kind !== 'none';

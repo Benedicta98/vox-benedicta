@@ -1,6 +1,6 @@
 /** A világ többi része: azonos gazdasági egyenletek minden országban, választások, viszonyok, konfliktusok, szervezetek. */
 import { seatPower } from '../institutions/derive.ts';
-import { afterElection, annul, blame, coupFactor, govOf, lightAppeal, lightCoalition, logEv, noContest, openOneParty, presidentialVote, tilt, wear } from '../polity/regime.ts';
+import { afterElection, annul, blame, coupFactor, fragile, govOf, lightAppeal, lightCoalition, logEv, noContest, openOneParty, presidentialVote, tilt, wear } from '../polity/regime.ts';
 import { armyFactor, militaryCoup, palaceGov } from '../polity/court.ts';
 import { headOf, hogOf, nomineeAppeal, renominate } from '../polity/elite.ts';
 import { afterElectionRenewal, stepRenewal } from '../polity/renewal.ts';
@@ -163,7 +163,8 @@ function foreignPolitics(w: World, r: Rng): void {
     if (Object.keys(B).length > c.parties.length) for (const k of Object.keys(B)) if (!c.parties.some((p) => p.id === k)) delete B[k];
     stepRenewal(w, c, rn); // a pártrendszer megújulása: hiteltelenség, betöltetlen irányzatok, új párt megjelenése (src/polity/renewal.ts)
     if (c.inst.electoral.kind !== 'none' && c.inst.lower.elected && w.day >= c.nextElection) elect(w, c, r, wt);
-    else if (c.stability < 0.22 && r.f() < 0.012 * (0.4 - c.stability) * 5 * coupFactor(c) * armyFactor(c)) militaryCoup(w, c, r); // katonai hatalomátvétel: a következményeket, az okokat és az új vezetőt a hatalmi kör modellje adja (polity/court.ts)
+    else if (c.stability < 0.22 && (c.pol?.regime ?? 4) >= 3 && r.f() < 0.012 * (0.4 - c.stability) * 5 * coupFactor(c) * armyFactor(c)) militaryCoup(w, c, r); // katonai hatalomátvétel autoriter rendszerben: a következményeket, az okokat és az új vezetőt a hatalmi kör modellje adja (polity/court.ts); demokráciában és hibrid rendszerben a kockázat a fragile szerint alakul
+    else if (fragileCoup(w, c)) { /* a polgári kormányzás összeomlása gyenge intézményű, válságban lévő demokráciában vagy hibrid rendszerben (polity/regime.ts: fragile) */ }
     else if (c.inst.rules && earlyAbroad(w, c, r, wt)) { /* országmodul: az előrehozott választás a saját szabály szerint */ }
     else if (!c.inst.rules && c.inst.system === 'parliamentary' && c.stability < 0.6 && c.nextElection - w.day > 400 && r.f() < 0.006 * (1 - c.stability) * (c.parties.filter((p) => p.inGov).length > 2 ? 2 : 1)) { c.nextElection = w.day + 75; if (wt > 0.36) news(w, { topic: 'world', w: wt - 0.04, title: `Kormányválság ${inCountry(NM(c.id))}: előrehozott választás jön`, body: 'A koalíció nem tudott megegyezni a költségvetésről.', country: c.id, tone: -0.3 }); }
   }
@@ -327,4 +328,11 @@ export function stepElections(w: World): void {
     if (upper) { const sh = c.parties.map((p) => [p.id, p.support * dexp(r!.n(0, 0.05))] as [string, number]); renewUpper(c, sh); c.upper!.next = nextUpper(R, w.day) ?? undefined; const [g, t] = upperBalance(c, c.parties.filter((p) => p.inGov).map((p) => p.id)); record(w, c.id, { day: w.day, kind: 'upper', sim: true, seats: upperRows(c), note: 'részleges megújulás' }); news(w, { topic: 'world', w: Math.max(wt - 0.06, 0.32), title: `Felsőházi választás ${inCountry(NM(c.id))}`, body: `${cap(theW(c.inst.upper!.name))} megújuló helyei után a kormányoldalnak ${g} helye van a ${t} közül.`, country: c.id, tone: 0 }); }
     if (lower && c.upper && (R.upper?.mode === 'with_lower' || R.upper?.mode === 'staggered')) record(w, c.id, { day: w.day, kind: 'upper', sim: true, seats: upperRows(c), note: R.upper.mode === 'staggered' ? 'részleges megújulás' : undefined });
   }
+}
+
+/** A polgári kormányzás összeomlása (katonai hatalomátvétel) választási demokráciában vagy hibrid rendszerben: az esély az állapotból következik (polity/regime.ts: fragile), a saját véletlenfolyamán. */
+function fragileCoup(w: World, c: Country): boolean {
+  const f = fragile(w, c); if (f.h <= 0) return false; const r = rngOf(w, 'fragile');
+  if (r.f() >= f.h * armyFactor(c)) return false;
+  militaryCoup(w, c, r, f.why, 'coup:frag'); return true;
 }

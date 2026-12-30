@@ -37,14 +37,16 @@ function accede(w: World, c: Country): void {
 export function enlargeOutcome(w: World, d: Dossier, t: Tally, r: Rng): void {
   const I = intlOf(w), id = d.on!, x = I.eu.cand[id]; if (!x) return; const lvl = d.lvl ?? 1;
   if (t.ok) {
-    delete x.doc; delete x.u; // a játékban megszavazott lépcső már szimulált állapot, nem a kezdőnapi dokumentált tény
+    delete x.doc; delete x.u; delete x.vt; // a játékban megszavazott lépcső már szimulált állapot, nem a kezdőnapi dokumentált tény
     if (lvl === 1) { x.st = 1; x.since = w.day; tellI(w, 'eu', `Tagjelölt lett: ${NM(id)}`, tallyText(w, d, t), { c: ['EU', id], tone: 0.4 }); }
     else if (lvl === 2) { x.st = 2; x.since = w.day; x.prog = 0; tellI(w, 'eu', `Megnyíltak a csatlakozási tárgyalások: ${NM(id)}`, `${tallyText(w, d, t)} A tárgyalások üteme az ország felkészültségétől és a tagállamok egyetértésétől függ.`, { c: ['EU', id], tone: 0.4 }); }
     else { x.join = w.day + r.int(400, 620); tellI(w, 'eu', `Aláírták a csatlakozási szerződést: ${NM(id)}`, `${tallyText(w, d, t)} A szerződést minden tagállamnak meg kell erősítenie; a belépés kitűzött napja ${fmtDate(x.join)}.`, { c: ['EU', id], w: 0.6, tone: 0.5 }); }
     for (const m of euList(w).sort((a, b) => b.eco.gdp - a.eco.gdp).slice(0, 8)) bump(w, m.id, id, 2);
   } else {
     x.wait = w.day + 540; for (const v of t.against) bump(w, v, id, -8);
-    tellI(w, 'eu', `Vétó a Tanácsban: megakadt ${NM(id)} csatlakozási folyamata`, `${tallyText(w, d, t)} A kérdés leghamarabb másfél év múlva kerülhet újra napirendre.`, { c: ['EU', id, ...t.against], tone: -0.4 });
+    // ugyanazoknak a tagállamoknak az ismételt vétója ugyanarra a lépcsőre az első alkalom után nem hír (a nemzetközi naplóban megmarad); ha a vétózók köre változik, újra az
+    const key = lvl + ':' + [...t.against].sort().join(','), same = x.vt === key; x.vt = key;
+    tellI(w, 'eu', `Vétó a Tanácsban: megakadt ${NM(id)} csatlakozási folyamata`, `${tallyText(w, d, t)} A kérdés leghamarabb másfél év múlva kerülhet újra napirendre.`, { c: ['EU', id, ...t.against], tone: -0.4, quiet: same });
   }
 }
 /** Kormányváltás egy jelölt országban: az új kormány külpolitikai iránya felfüggesztheti a folyamatot. */

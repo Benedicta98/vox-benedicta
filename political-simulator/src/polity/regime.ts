@@ -18,7 +18,7 @@ import { NM } from '../diplomacy/state.ts';
 import { cap, inCountry, pct } from '../i18n/hungarian.ts';
 import { makeName, poolOf } from '../actors/names.ts';
 import { AXES, D, DIM, DIMS, I, IND, INDS, ND, NI, REGIMES, classify, dist, extreme, fmtDelta, isDem, label, scores } from './dims.ts';
-import { ensurePolity, jit, snapIdeo, vdemTrend } from './seed.ts';
+import { ensurePolity, jit, snapIdeo, vdemPast, vdemTrend } from './seed.ts';
 import { adoptParties, eliteAfterElection, flushT, hogBlend, logCap, splitWing, stepElite } from './elite.ts';
 import { stepConstitution } from './constitution.ts';
 import { contest, SOFT, type ContestOut } from './contest.ts';
@@ -86,6 +86,33 @@ export const wear = (c: Country): number => (c.pol ? 0.4 + 0.6 * clamp(c.pol.i[I
 export const noContest = (c: Country): boolean => !!c.pol && c.pol.regime >= 4 && c.pol.tr?.k !== 'opening';
 /** a puccs esélyének szorzója: megszilárdult demokráciában nagyon ritka */
 export const coupFactor = (c: Country): number => (!c.pol ? 1 : c.pol.junta ? 0 : c.pol.regime === 0 ? 0.04 : c.pol.regime === 1 ? 0.35 : 1);
+
+/**
+ * A polgári kormányzás hirtelen összeomlásának havi esélye választási demokráciában és hibrid rendszerben (a liberális demokráciában a tört része), az okokkal együtt.
+ * Mérce: a dokumentált 1990–2025-ös idősorban (V-Dem v16, a játék besorolásával) az ilyen rendszerek évente 1,15% eséllyel romlottak egy év alatt legalább két osztályt (22 eset: katonai hatalomátvétel,
+ * a választott vezető hatalomátvétele, államösszeomlás). A kockázat a forrás szerint
+ *  – a végrehajtó hatalom gyenge korlátaival és a gyenge választási integritással nő (alsó harmad 2,0–2,1%, felső harmad 0,1–0,3% évente),
+ *  – a frissen megváltozott besorolású rendszerekben nagyobb (öt évnél fiatalabb besorolás 1,8%, tizenöt évnél régebbi 0,25%),
+ *  – egy korábbi összeomlás után évekig magas marad (tíz éven belül 4,5%, előzmény nélkül 0,9%),
+ *  – a szegény országokban a legnagyobb (a mai egy főre jutó GDP szerint 1500 dollár alatt 3,1%, 1500 és 12 000 dollár között 0,8–1,3%, 12 000 dollár felett 431 országévből egy eset sem).
+ * A kiváltó ok a szimuláció állapota: megingott stabilitás és tartós elégedetlenség; kvóta nincs. A hadsereg hűsége (ahol van hatalmi kör) a hívó oldalon szoroz.
+ */
+export function fragile(w: World, c: Country): { h: number; why: string[] } {
+  const P = c.pol; if (!P || P.junta || P.tr || P.unel || P.regime > 2) return { h: 0, why: [] };
+  const crisis = clamp((0.5 - c.stability) / 0.2, 0, 1.5) * clamp((56 - c.satisfaction) / 20, 0.3, 1.5); if (crisis <= 0) return { h: 0, why: [] };
+  const past = vdemPast(c.id, w.start), el = (w.day - w.start) / 365.25, m = 0.5 * (P.i[I.checks] + P.i[I.elect]);
+  const age = P.since > w.start ? (w.day - P.since) / 365.25 : past.age + el, bd = c.lever.coup !== undefined ? (w.day - c.lever.coup) / 365.25 : past.bd + el;
+  const gdp = (1000 * c.eco.real) / Math.max(0.001, c.demo.pop), x = Math.log10(Math.max(100, gdp) / 1000); // egy főre jutó reál-GDP a kezdőév árain (USD)
+  const poor = x <= 0.1 ? 2.4 : x <= 0.3 ? 2.4 - 7 * (x - 0.1) : x <= 1 ? 1 - (0.2 * (x - 0.3)) / 0.7 : x <= 1.3 ? 0.8 - 2 * (x - 1) : Math.max(0.03, 0.2 - 0.425 * (x - 1.3));
+  const weak = clamp((0.76 - m) / 0.16, 0.08, 2.2), young = 0.25 + 1.5 * Math.exp(-age / 7), trap = 1 + 6 * Math.exp(-bd / 7);
+  const why = [`megingott stabilitás (${Math.round(c.stability * 100)}/100)`, `tartós elégedetlenség (${Math.round(c.satisfaction)}/100)`];
+  if (weak > 1) why.push(`gyenge intézményi ellensúlyok (a végrehajtó hatalom korlátai ${Math.round(P.i[I.checks] * 100)}/100, a választások tisztasága ${Math.round(P.i[I.elect] * 100)}/100)`);
+  if (trap > 1.8) why.push(`${Math.max(1, Math.round(bd))} éve már történt hatalomátvétel vagy összeomlás`); else if (age < 8) why.push(`a rendszer besorolása ${Math.max(1, Math.round(age))} éve változott, nem szilárdult meg`);
+  if (poor > 1.5) why.push(`alacsony jövedelem (egy főre jutó GDP ${Math.round(gdp / 10) * 10} dollár)`);
+  return { h: FRAGILE * crisis * weak * young * trap * poor * (P.regime === 0 ? 0.08 : 1), why: why.slice(0, 5) };
+}
+/** a hirtelen összeomlás havi alapesélye teljes válság, átlagos intézmények, megszilárdult rendszer, közepes jövedelem mellett (a dokumentált gyakorisághoz mért állandó: lásd fragile) */
+export const FRAGILE = 0.008;
 
 export const add = (P: Polity, why: string, k: number, d: number): void => { if (!d) return; const b = P.i[k]; P.i[k] = ci(b + d); ((P.cum ??= {})[why] ??= new Array<number>(NI).fill(0))[k] += P.i[k] - b; };
 const lift = (P: Polity, why: string, k: number, to: number): void => { if (P.i[k] < to) add(P, why, k, to - P.i[k]); };
