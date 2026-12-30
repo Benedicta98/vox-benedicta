@@ -245,6 +245,8 @@ export function onCoup(w: World, c: Country, why?: string[]): void {
 export function openOneParty(w: World, c: Country, r: Rng): void { if (c.pol) openUp(w, c, r, 'opening', [`tartós gazdasági válság és elégedetlenség (${Math.round(c.satisfaction)}/100)`, 'megingott stabilitás']); }
 
 /** Választás utáni rendszerszintű következmények egy másik országban. `stolen`: a hivatalban lévők csak a torzított feltételek miatt maradtak. */
+/** Az ellenzéki választási győzelem közvetlen hatása a mutatókra (dokumentált mediánok, lásd afterElection). */
+export const BREAKTHROUGH: [number, number][] = [[I.elect, 0.13], [I.auton, 0.1], [I.opp, 0.06], [I.press, 0.03], [I.checks, 0.03], [I.rights, 0.03], [I.courts, 0.02], [I.civil, 0.02], [I.parl, 0.01]];
 export function afterElection(w: World, c: Country, r: Rng, o: { change: boolean; stolen: boolean; before: Record<string, number>; wasGov: string[]; /** elégedettség a választás előtt (a kormányváltás utáni bizalmi többlet nélkül) */ sat?: number }): void {
   const P = c.pol; if (!P) return;
   const founding = P.tr?.k === 'opening';
@@ -255,7 +257,10 @@ export function afterElection(w: World, c: Country, r: Rng, o: { change: boolean
     const sup = o.wasGov.reduce((a, id) => a + (o.before[id] ?? 0), 0), tl = tilt(c), sat = o.sat ?? c.satisfaction;
     const why = [`a kormányoldal támogatottsága a választás előtt ${pct(sup, 0)} volt`, `az egyenlőtlen feltételek (a hivatalban lévők szavazatait mintegy ${Math.round(100 * (tl - 1))}%-kal növelő torzítás) sem voltak elegendők a többséghez`,
       ...(sat < 45 ? [`elégedetlenség a választás előtt (elégedettség: ${Math.round(sat)}/100)`] : []), ...(P.mob > 0.25 ? [`tiltakozó mozgósítás (${Math.round(100 * P.mob)}/100)`] : [])];
-    for (const [k, d] of [[I.opp, 0.06], [I.press, 0.04], [I.elect, 0.06], [I.civil, 0.03]] as [number, number][]) add(P, 'breakthrough', k, d);
+    // A hatás a dokumentált középértékek szerint: a versengő autoriter rendszerek 42 választási hatalomváltása után egy évvel a mutatók mediánja ennyivel volt magasabb, mint a
+    // választás előtti évben (V-Dem v16, 1990–2025; a játék besorolásával). A korábbi, becsült értékek (ellenzék +0,06, sajtó +0,04, választások +0,06, civilek +0,03) mellett a
+    // szimulációban a hatalomváltás után három évvel az index mediánja 0,05-tel nőtt, a dokumentált 0,10 helyett, és a rendszerek 31–49%-a lépett feljebb az 58% helyett.
+    for (const [k, d] of BREAKTHROUGH) add(P, 'breakthrough', k, d);
     logEv(w, c, { k: 'breakthrough', t: `Ellenzéki győzelem ${inCountry(NM(c.id))} az egyenlőtlen feltételek ellenére`, why, fx: ['a rendszer sorsa az új kormány elkötelezettségén múlik'] }, 0.7, 0.4); }
   else if (o.stolen) { P.mob = clamp(P.mob + 0.35 * (0.4 + P.i[I.civil]), 0, 1);
     // a megszorongatott hatalom válasza: minél kevésbé elkötelezett és minél gyengébbek az ellensúlyok, annál inkább szűkíti a következő választás előtt a verseny terét
