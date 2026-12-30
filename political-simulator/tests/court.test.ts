@@ -11,7 +11,7 @@ import { rngOf } from '../src/game/context.ts';
 import { seedState } from '../src/core/rng.ts';
 import { ROW } from '../src/world/data.ts';
 import { I, classify, scores } from '../src/polity/dims.ts';
-import { crisisOf, govOf, openUp } from '../src/polity/regime.ts';
+import { crisisOf, govOf, isElected, openUp } from '../src/polity/regime.ts';
 import { COURT_KINDS, courtOf, courtStats, militaryCoup, rulerOf, seatOf, stepCourt } from '../src/polity/court.ts';
 import { courtView } from '../src/polity/view.ts';
 import { knownRealNames } from '../src/people/realnames.ts';
@@ -152,7 +152,8 @@ test('a kormányátalakítás biztonsági szelep, amely az ismétléssel elkopik
 
 test('felülről indított reformfolyamat: a mutatók a besorolás változásáig javulhatnak; a keményvonalas tömbök visszafordíthatják', () => {
   const w = game('udvar-h'), id = 'EGY', c = w.countries[id], P = c.pol!, rc = P.rc!; assert.ok(P.regime >= 4 && c.inst.lower.elected, 'zárt, de választásokat tartó rendszer');
-  const i0 = [...P.i], dem0 = scores(P.i).dem, keep = (): void => { rc.course = 0.82; rc.rs = 0.82; for (const b of rc.b) { b.loy = Math.max(b.loy, 0.75); b.res = 0; } rc.g = Math.max(rc.g, 0.6); c.satisfaction = Math.max(c.satisfaction, 50); c.stability = Math.max(c.stability, 0.7); P.mob = Math.min(P.mob, 0.1); };
+  const i0 = [...P.i], dem0 = scores(P.i).dem, keep = (): void => { rc.course = 0.82; rc.rs = 0.82; for (const b of rc.b) { b.loy = Math.max(b.loy, 0.75); b.res = 0; } rc.g = Math.max(rc.g, 0.6); c.satisfaction = Math.max(c.satisfaction, 50); c.stability = Math.max(c.stability, 0.7); P.mob = Math.min(P.mob, 0.1);
+    rc.since = Math.max(rc.since, w.day - 3 * 365); }; // szilárd vezetés: a hivatali idő rövid marad, így az idő múlásával járó vezetőváltás (külön mechanizmus, külön teszt) nem szakítja meg a vizsgált folyamatot
   // 1. szakasz: reformpárti irányvonal, szilárd vezetés – a teljes motor fut (a kormányoldal és az intézmények havi lépése is)
   let months = 0; while (months < 168 && P.regime >= 4 && !P.tr) { keep(); for (let d = 0; d < 30; d++) tick(w); months++; }
   assert.ok(kinds(c).includes('reformc'), 'a reformpárti irányvonalú, szilárd vezetés reformfolyamatot indít'); const e = P.log.find((x) => x.k === 'reformc')!; assert.ok(e.why.some((x) => /irányvonala reformpárti \(\d+\/100\)/.test(x)) && e.fx.length >= 2);
@@ -245,7 +246,9 @@ test('régi mentés: a hatalmi kör nélküli állapot betölthető, a réteg az
   // változása (megegyezéses átmenet, hatalomátvétel) után a szerkezet az új jelleget követi
   const B = new Map(JSON.parse(before) as [string, string[]][]); let same = 0;
   for (const c of others(w2)) { const a = c.pol!.rc?.b.map((b) => b.k).join(), b = B.get(c.id)?.join(); if (a === b) { if (a) same++; continue; }
-    assert.ok(c.pol!.log.some((e) => e.d > w.day - 60), `${c.id}: a tömbszerkezet csak friss fordulat után térhet el (${b} → ${a})`); }
+    // a közben demokratizálódott ország nem kapja vissza a réteget (a folyamatos játszmában ott a réteg alvó állapotban marad meg): ez nem eltérés a szerkezetben
+    const dormant = !a && c.pol!.regime <= 1 && !c.pol!.junta && !c.pol!.unel && isElected(c);
+    assert.ok(dormant || c.pol!.log.some((e) => e.d > w.day - 60), `${c.id}: a tömbszerkezet csak friss fordulat vagy demokratizálódás után térhet el (${b} → ${a})`); }
   assert.ok(same >= 0.9 * B.size && same >= 50, `változatlan tömbszerkezet: ${same}/${B.size}`);
   for (const c of others(w2)) { const rc = c.pol!.rc; if (!rc) continue; for (const b of rc.b) assert.ok(c.elite!.p[b.head] && !c.elite!.p[b.head].q); }
   // sérült vagy hiányos állapot: a tömb vezetője már nincs a szereplők között – a következő lépésben új (kitalált) vezető kerül a helyére

@@ -24,6 +24,15 @@ export function vdemAt(id: string, key: string, year: number): number | null {
   for (let y = Math.min(year, VDEM.y1); y >= Math.max(VDEM.y0, year - 10); y--) { const x = r[y - VDEM.y0]; if (x != null) return key === 'row' ? x : x / 100; }
   return null;
 }
+/**
+ * A dokumentált közelmúlt: a kilenc intézményi mutató (a korrupció nélkül) átlagának változása a kezdőév előtti öt évben; forrás nélkül 0. Ebből látszik, hogy a kezdőnapon
+ * hivatalban lévő kormányzat alatt éppen zajlott-e leépítés vagy helyreállítás: a modell ezt nem találgatja, hanem a dokumentált idősorból veszi.
+ */
+export function vdemTrend(id: string, start: number): number {
+  const year = clamp(ymd(start).y - 1, VDEM.y0, VDEM.y1); if (!VDEM.rows[id]) return 0; let s = 0, n = 0;
+  for (const k of INDS) { if (k === 'corr') continue; const a = vdemAt(id, k, year - 5), b = vdemAt(id, k, year); if (a == null || b == null) continue; s += b - a; n++; }
+  return n ? s / n : 0;
+}
 /** A dokumentált idősor egy országra a kezdőévig (a felület ezt a szimulált szakasztól elkülönítve mutatja). */
 export function vdemSeries(id: string, untilYear: number): { y: number; v: (number | null)[] }[] {
   const R = VDEM.rows[id]; if (!R) return []; const out: { y: number; v: (number | null)[] }[] = [];

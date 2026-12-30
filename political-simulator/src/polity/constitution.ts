@@ -321,7 +321,7 @@ function presidentQ(w: World, c: Country, C: Constitution, r: Rng, g: Gov): void
   if (!ripe(C, 'pres', p > 0.02 ? p : 0, r)) return; delete C.q!.pres;
   const route = g.share >= 2 / 3 ? 'parliament' : 'referendum', nm = NM(c.id);
   begin(w, c, C, r, g, 'presidential', route, [4, 9], `Elnöki rendszerre térne át a kormányoldal ${inCountry(nm)}: ${route === 'referendum' ? 'népszavazás dönt' : 'a parlament dönt'}`,
-    [`a kormányoldal (${g.names}) ${Math.round(g.tenure)} éve kormányoz, mandátumaránya ${pct(g.share, 0)}`, `jogállami elkötelezettsége a modellben ${p100(g.law)}, népre hivatkozó stílusa ${p100(g.pop)}`, `a vezetés népszerű időszakában: a kormányoldal támogatottsága ${pct(sup, 0)}, a kormány megítélése a modellben ${Math.round(pop)}/100 (40 fölött érik a kezdeményezés)`],
+    [`a kormányoldal (${g.names}) ${c.govNo === 1 ? 'legalább ' : ''}${Math.round(g.tenure)} éve kormányoz, mandátumaránya ${pct(g.share, 0)}`, `jogállami elkötelezettsége a modellben ${p100(g.law)}, népre hivatkozó stílusa ${p100(g.pop)}`, `a vezetés népszerű időszakában: a kormányoldal támogatottsága ${pct(sup, 0)}, a kormány megítélése a modellben ${Math.round(pop)}/100 (40 fölött érik a kezdeményezés)`],
     [route === 'referendum' ? 'a kimenetel a kormányoldal támogatottságán, a versenyfeltételeken és a tiltakozás erején múlik' : 'a kormányoldalnak megvan a kétharmada; a kimenetel a többség egységén és az alkotmánybíráskodáson múlik']);
 }
 function resPresident(w: World, c: Country, C: Constitution, r: Rng, g: Gov, pr: ConProcess): Res | null {
@@ -343,7 +343,10 @@ function fallAgo(w: World, P: Polity): number {
 function parliamentQ(w: World, c: Country, C: Constitution, r: Rng, g: Gov): void {
   const P = c.pol!, sys = c.inst.system;
   if (P.form !== 'republic' || (sys !== 'presidential' && sys !== 'semipresidential') || !isElected(c) || P.junta || P.tr || !g.party || isShut(C, 'parl', w.day)) { press(C, 'parl', -0.5); press(C, 'coh', -0.25, 1e9); return; }
-  const ago = fallAgo(w, P), commit = (g.dem + g.law) / 2, win = ago < 2192 && commit >= 0.6 && g.share >= 0.5;
+  // „új többség” csak az, amelyik a korábbi rendszer vége után alakított kormányt, és nem a korábbi hatalom pártja vezeti: ha az alapító választást a régi hatalom pártja nyeri,
+  // vagy ugyanaz a kormány enyhített, nincs, aki a hatalom újbóli összpontosulásától tartana
+  const ago = fallAgo(w, P), commit = (g.dem + g.law) / 2, lead = c.parties.filter((p) => p.inGov).sort((a, b) => b.seats - a.seats)[0];
+  const fresh = !!lead && !(P.og ?? []).includes(lead.id) && c.govSince >= w.day - ago - 400, win = ago < 2192 && fresh && commit >= 0.6 && g.share >= 0.5;
   // társbérlet: csak ott mérhető, ahol az államfő pártja ismert (félelnöki rendszerű országmodulok); a nagyon tartós társbérlet (nettó tizenkét év) a kétfejű végrehajtó hatalom ellen fordítja
   // a nagy parlamenti többséget. A küszöb szándékosan magas: a szimulációban a társbérlet gyakoribb, mint a valóságban, a valóságban pedig a társbérlet ritkán vezetett rendszerváltoztatáshoz.
   const coh = sys === 'semipresidential' && !!c.inst.rules?.gov.cohab && !!c.headParty && !c.parties.find((p) => p.id === c.headParty)?.inGov, qc = press(C, 'coh', coh ? 1 : -0.25, 1e9), tired = qc >= 144 && commit >= 0.6 && g.share >= 0.6;

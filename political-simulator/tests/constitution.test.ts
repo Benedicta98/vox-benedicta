@@ -100,7 +100,7 @@ test('Áttérés elnöki rendszerre: csak a feltételek együttállásakor indul
 });
 
 test('Áttérés parlamentáris rendszerre: az egy kézben összpontosuló hatalmi rendszer vége utáni években, elkötelezett többséggel; a váltás után a parlament választ államfőt', () => {
-  const w = world('parlamentáris-a'), fall = (c: Country): void => { (c.pol!.last ??= {}).breakthrough = w.day - 100; };
+  const w = world('parlamentáris-a'), fall = (c: Country): void => { (c.pol!.last ??= {}).breakthrough = w.day - 100; c.govSince = w.day - 100; }; // az új többség a korábbi rendszer vége után alakított kormányt
   const runs = repeat(w, 'TUR', 30, 150, (c) => { fall(c); gov(c, { share: 0.58, sup: 0.5, dem: 0.85, law: 0.8 }); });
   const started = count(runs, 'parliamentary', 'start'), ok = count(runs, 'parliamentary', 'ok'), fail = count(runs, 'parliamentary', 'fail');
   assert.ok(started >= 24, `30 ismétlésből ${started} kezdeményezés`); assert.ok(ok >= 4 && fail >= 4, `siker ${ok}, kudarc ${fail}`);
@@ -110,6 +110,9 @@ test('Áttérés parlamentáris rendszerre: az egy kézben összpontosuló hatal
   const none = (name: string, prep: (c: Country) => void): void => assert.equal(count(repeat(w, 'TUR', 8, 150, prep), 'parliamentary', 'start'), 0, name);
   none('nincs előzmény (nem ért véget egy kézben összpontosuló hatalmi rendszer)', (c) => gov(c, { share: 0.58, dem: 0.85, law: 0.8 }));
   none('gyengén elkötelezett új többség', (c) => { fall(c); gov(c, { share: 0.58, dem: 0.5, law: 0.45 }); });
+  // nincs „új többség”, ha a korábbi hatalom pártja vezeti a kormányt (megnyerte az alapító választást), vagy ha a kormány még a korábbi rendszer vége előtt alakult
+  none('a korábbi hatalom pártja kormányoz tovább', (c) => { fall(c); gov(c, { share: 0.58, sup: 0.5, dem: 0.85, law: 0.8 }); c.pol!.og = [c.parties.find((p) => p.inGov)!.id]; });
+  none('a kormány a korábbi rendszer vége előtt alakult', (c) => { fall(c); c.govSince = w.day - 2500; gov(c, { share: 0.58, sup: 0.5, dem: 0.85, law: 0.8 }); });
 });
 
 test('Teokratikus fordulat: népmozgalom után csak akkor, ha a legerősebb mozgósító erő erősen hagyományelvű vallási párt; a kimenetel nyitott', () => {

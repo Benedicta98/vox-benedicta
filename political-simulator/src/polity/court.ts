@@ -310,15 +310,18 @@ export function stepCourt(w: World, c: Country, g: Gov, K: number): boolean {
         logEv(w, c, { k: 'entrench', t: `A katonai vezetés tartósan berendezkedik ${inCountry(name)}`, why: [`${Math.round(jy)} év katonai vezetés`, `a vezetés szorítása erős (${p100(rc.g)}/100)`, `gyenge tiltakozás (mozgósítás ${p100(P.mob)}/100)`], fx: ['a polgári kormányzás visszaállítása lekerül a napirendről', 'a hatalomátvétel vezetője polgári tisztségben kormányoz tovább', 'a választások – ha lesznek – nem jelentenek valódi versenyt'] }, 0.55, -0.3); return true; } }
     // 5. legitimációs válság: megingott vezetés megnyitja a versenyt (tárgyalásos úton, ha a reformpárti tömbök erősek; a tüntetések nyomására, ha a mozgósítás nagy)
     // ahol a kinevezett kormány mellett választott kamara működik, a tiltakozás követelése jellemzően a parlamentnek felelős kormány: van intézményes út a megegyezéshez, a rendszer megdöntése ritkább
+    // hasonlóan ott, ahol a végrehajtó hatalomról – egyenlőtlen feltételek mellett is – valódi választás dönt (versengő rendszer): a tiltakozás többnyire a következő választásba
+    // csatornázódik (a kormányoldal támogatottsága a mozgósítással együtt fogy, az ellenzék áttörhet), az utcán megbuktatott kormány ritkább
+    const poll = !P.unel && !P.junta && elected(c) && P.regime <= 3;
     const chan = !!P.unel && elected(c), leg = clamp((36 - c.satisfaction) / 20, 0, 1) * clamp((0.5 - c.stability) / 0.3, 0, 1);
     if (!P.junta && leg > 0.15 && since(P, 'crack', w.day) > 700 && since(P, 'founding', w.day) > 1500 && since(P, 'breakthrough', w.day) > 1500 && r.f() < 0.02 * leg * (0.4 + P.mob + 0.5 * x[I.civil]) * clamp(1.4 - 1.4 * rc.g, 0.3, 1.2)) {
-      const kind = P.mob > 0.5 && !(chan && r.f() < 0.65) ? 'revolt' : rw > 0.4 || chan ? 'pact' : 'opening';
+      const kind = P.mob > 0.5 && !((chan || poll) && r.f() < 0.65) ? 'revolt' : rw > 0.4 || chan ? 'pact' : 'opening';
       openUp(w, c, r, kind, [`legitimációs válság: elégedettség ${sat}/100, stabilitás ${p100(c.stability)}/100`, `a vezetés szorítása ${p100(rc.g)}/100`, ...(P.mob > 0.3 ? [`tömeges tiltakozás (mozgósítás ${p100(P.mob)}/100)`] : kind === 'pact' ? [`a reformpárti tömbök együttes súlya ${p100(rw)}%`] : [])]); return true; }
     // 6. tiltakozás: kirobbanás, majd a vezetés válasza (megtorlás, engedmény), a rendszer bukása vagy megegyezés
     if (P.mob > 0.3) {
       const pCr = since(P, 'crack', w.day) > 500 ? 0.3 * (P.mob - 0.2) * clamp(1.6 * gL - 0.4, 0, 1) * clamp(rc.g / 0.5, 0.3, 1.3) * clamp(1.3 - rc.course, 0.4, 1.2) : 0;
       const pCo = since(P, 'concede', w.day) > 400 ? 0.16 * (P.mob - 0.15) * clamp((0.62 - rc.g) / 0.3, 0, 1.3) * (0.4 + 1.2 * rw) * clamp(0.5 + rc.course, 0.6, 1.4) * clamp(0.4 + 2 * x[I.civil], 0.4, 1.2) : 0;
-      const pRv = P.junta ? 0 : 0.2 * clamp((P.mob - 0.35) / 0.3, 0, 1.2) * clamp(1.15 - 1.5 * rc.g, 0.05, 1) * clamp(1.4 - 1.5 * gL, 0.1, 1.2) * (0.6 + 0.8 * rc.soc) * (c.stability < 0.45 ? 1.5 : 1) * (chan ? 0.35 : 1);
+      const pRv = P.junta ? 0 : 0.2 * clamp((P.mob - 0.35) / 0.3, 0, 1.2) * clamp(1.15 - 1.5 * rc.g, 0.05, 1) * clamp(1.4 - 1.5 * gL, 0.1, 1.2) * (0.6 + 0.8 * rc.soc) * (c.stability < 0.45 ? 1.5 : 1) * (chan || poll ? 0.35 : 1);
       const pPa = P.junta || rc.stale < (chan ? 2 : 5) ? 0 : 0.012 * Math.min(3, rc.stale / 6) * (0.3 + rw + rc.soc) * clamp(1.3 - 1.2 * rc.g, 0.3, 1) * (chan ? 2 : 1), u = r.f();
       if (u < pCr) { crack(w, c, rc, r, e, G); return true; }
       if (u < pCr + pCo) { const s = clamp(0.5 + P.mob + 0.5 * (0.5 - rc.g), 0.5, 1.5), why = [`tiltakozó mozgósítás ${p100(P.mob)}/100`, `a vezetés szorítása gyenge (${p100(rc.g)}/100)`, `a reformpárti tömbök együttes súlya ${p100(rw)}%`];

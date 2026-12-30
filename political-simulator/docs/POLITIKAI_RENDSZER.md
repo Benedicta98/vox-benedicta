@@ -140,13 +140,76 @@ Egy monarchia lehet liberális demokrácia, egy köztársaság autoriter diktat�
 
 A tíz mutató havonta mozog (`regime.ts`). A mozgatórugók:
 
-1. **A kormányoldal és az intézmények.** Ha a kormányoldal kevesebb korlátot akar, mint amennyi van, gyengíti az intézményeket; ha többet, helyreállítja őket. A gyengítés ereje a mandátumaránnyal és a hivatali idővel nő; a bíróságok, a fékek és a választási szabályok átalakításához nagy többség kell. A rombolás gyorsabb, mint a helyreállítás.
-2. **Ellenállás.** A működő bíróságok, a parlament, a fékek, a sajtó, a civil társadalom, az uniós tagság és a tiltakozó mozgósítás lassítja a leépítést, de nem zárja ki. Kisebbségi kormány sokkal lassabban tud rombolni, mint a többségi.
+1. **A kormányoldal és az intézmények.** Ha a kormányoldal kevesebb korlátot akar, mint amennyi van, gyengíti az intézményeket; ha többet, helyreállítja őket. A szándék két mérce szerint számít: a kiinduló állapothoz képest (mennyivel elkötelezettebb vagy kevésbé elkötelezett annál a kormányzatnál, amely alatt a szint kialakult) és önmagában (milyen szintű korlátokat fogad el egyáltalán). A játszott országban a mutatók folyamatosan követik a kormányoldalt; a többi országban a szándék vitatott átalakításokban érvényesül (lásd lent).
+2. **Ellenállás.** A működő bíróságok, a parlament, a fékek, a sajtó, a civil társadalom, az uniós tagság és a tiltakozó mozgósítás lassítja a leépítést, de nem zárja ki. A kisebbségben lévő kormányoldallal szemben a törvényhozás többsége is vétószereplő: annál erősebb, minél nagyobb az ellenzéki többség, és minél több valódi hatásköre van a törvényhozásnak.
 3. **Civil társadalom:** a jogok szűkítése visszaszorítja, a szabadság lassan erősíti.
 4. **Korrupció:** az ellenőrző intézmények (bíróságok, sajtó, intézményi autonómia) gyengülésével és a hosszú, megszakítás nélküli kormányzással nő, az erősödésükkel csökken; a játszott országban a korrupcióellenes szakpolitika is csökkenti.
 5. **A játszott ország törvényei:** a bíróságokról és a közmédiáról szóló módosítás közvetlenül is hat.
 6. **Mozgósítás:** a gyors leépülés és a válság tiltakozást vált ki, ha van, aki szervezze.
 7. **Egyenlőtlen feltételek:** ahol a választás nem tiszta és a sajtó nem szabad, a hivatalban lévők előnyben vannak, a kormány hibái lassabban érnek el a választókhoz, és az elégedetlenséget kevésbé írják a kormány számlájára; szabad nyilvánosságban ezek a tagok nullák.
+
+### Vitatott átalakítások (a többi országban)
+
+A játszott országon kívül a kormányoldal szándéka nem alakul át egyenletes, havi sodródássá: a változás vitatott, nyitott kimenetelű politikai küzdelmekben megy végbe (`src/polity/contest.ts`). A korábbi, folyamatos képlet két hibát okozott: ugyanaz az ország minden játszmában ugyanazt az utat járta be, és a változás mindenütt lassú és egyenletes volt, holott a dokumentált múltban az intézmények a legtöbb országban alig mozdulnak, néhányban viszont néhány év alatt nagyot (lásd „Mércék”).
+
+- **Átalakítás nélkül** a mutatók csak lassan szivárognak a kormányoldal szándéka felé.
+- **Átalakítás indul**, ha a kormányoldal egy területen (igazságszolgáltatás és alkotmányos ellensúlyok; sajtó és civil szervezetek; választási szabályok; a végrehajtó hatalom ellensúlyai) érdemben mást akar a fennállónál. Az esély a szándék erejével arányos; hogy melyik területen, az is esély, nem előre eldöntött sorrend.
+- **A kimenetel az erőviszonyokon múlik, de nem dől el előre.** A siker esélyét a mandátumarány, a kormányzás ideje, az intézmények ellenállása (bíróságok, törvényhozás, sajtó, civil társadalom), az uniós tagság és a tiltakozó mozgósítás adja. Az elbukott kísérletnek ára van (erősödő mozgósítás, romló megítélés), és a kormány azon a területen évekig nem próbálkozik újra.
+- **Siker esetén** a terület mutatói egy–két év alatt gyorsan változnak, amíg az átalakítás tart, vagy amíg a kormány meg nem bukik.
+- **Amihez nem kell reform.** A sajtó, a civil szervezetek és az ellenzék zaklatása, a jogok tiszteletben tartása és a választások lebonyolítása a kormány magatartásán múlik: kormányváltás után ezek maguktól, gyorsan rendeződnek.
+
+**Hatalomféltő átalakítás.** A hivatalban lévő kormány akkor is tágíthatja a saját mozgásterét, ha az elvi alapállása nem tér el a kiinduló szinttől. Az esély annál nagyobb, minél gyengébben elkötelezett a kormányoldal a hatalmi korlátok iránt, minél nagyobb az ereje, minél gyengébb az intézményi ellenállás (ez négyzetesen számít: erős ellensúlyok mellett a kísérlet ritka), minél inkább fenyegeti a bukás vagy válság, és minél több a leépíthető. Erősen elkötelezett kormányoldalnál az esély gyakorlatilag nulla. A siker felbátorít: a következő években nagyobb eséllyel jön újabb terület; a bukás megtöri a lendületet.
+
+**Reformlendület.** Ennek tükörképe: az a kormányoldal, amely a fennállónál erősebb korlátokat fogad el, reformba kezdhet. Az esélyt az elkötelezettsége, a fennálló szint és az általa elfogadott szint különbsége, a reformot követelő mozgósítás, az uniós csatlakozási folyamat és a hivatalba lépés utáni évek adják. Siker esetén a terület mutatói az elfogadott szint felé zárkóznak; vétószereplők megakaszthatják.
+
+Minden indulás és minden bukás naplózott esemény, számszerű okokkal és következményekkel. A szöveg országszintű: személyt nem nevez meg, valós szereplőnek nem tulajdonít szándékot. A játszott országban ez a mechanizmus nem működik: ott a törvényhozás a játék része, a mutatók a folyamatos képlet szerint követik a kormányoldalt.
+
+**Mikor nyúl a kormány a rendhez?** A hatalomféltő átalakítás esélyében négy tag adódik össze: a fenyegetettség (zuhanó támogatottság), a válság (amely rendkívüli lépésekre ad hivatkozási alapot), az új erőfölény (a játszma során hatalomra jutott kormány az első nyolc évben rendezkedik be), és egy kis alapérték. Az a kormányzat, amely alatt a kezdőnapi szint kialakult, fenyegetés és válság nélkül ritkán nyúl a rendhez, mert a fennálló rend neki felel meg. Kivétel, ha a dokumentált idősor szerint a kezdőnap előtti öt évben éppen leépítés zajlott (a kilenc intézményi mutató átlaga legalább 6 ponttal csökkent): ott a folyamat a szimulációban sem áll meg magától. Ez nem találgatás: a kezdőév előtti öt év változása a V-Dem-idősorból jön (`seed.ts: vdemTrend`).
+
+**Amit a kormány maga épített le, azt nem ő állítja helyre.** Azon a területen, ahol egy kormány hatalomféltő átalakítást hajtott végre, a helyreállítás szünetel, amíg ő van hivatalban; kormányváltáskor a tilalom megszűnik.
+
+### A hatalmi kör: a nem demokratikus rendszerek belső dinamikája
+
+Ahol a végrehajtó hatalom nem szabad és tisztességes versenyben dől el (hibrid, versengő autoriter, zárt és totalitárius rendszer, katonai vezetés, uralkodó által kinevezett kormány), ott a vezetés sorsa nem a választókon, hanem a hatalmi tömbökön múlik (`src/polity/court.ts`). A játszott országban ez a réteg nem fut.
+
+**Tömbök.** Országonként három–öt tömb van: biztonsági szolgálatok, hadsereg, párt- és államapparátus, gazdasági elit és technokraták, vallási vezetés, uralkodóház, helyi és törzsi előkelők. Hogy melyek, az a rendszer jellegéből következik (katonai vezetés, vallási vezetésű rendszer, uralkodói kormányzás, állampárti rendszer, személyhez kötött elnöki hatalom, egyenlőtlen versenyben kormányzó választott hatalom). Minden tömbnek súlya, a hatalom birtokosához való hűsége és iránya van (keményvonalas … reformpárti), az élén pedig kitalált szereplő áll. A tömbök súlya, hűsége és iránya modellbecslés: nem forrásadat, és a felület is így jelöli.
+
+**A vezetés szorítása.** Egyetlen 0–100-as érték hat összetevőből: a tömbök súlyozott hűsége, a gazdasági teljesítmény és a közhangulat, az állam stabilitása, a külső nyomás (háború, szankciók), a tiltakozó mozgósítás és a hivatali idő. A tömbök hűsége a teljesítménytől, az irányvonaltól, a félelemtől és a sérelemtől, a tömb vezetőjének jellemétől, a mozgósítástól, a külső nyomástól és a nyersanyagjáradékból osztható kegyektől függ.
+
+**Társadalmi változás.** A részvétel iránti társadalmi igény lassan változó becslés: jövedelem (a nyersanyagjáradék nélkül), képzettség, városiasodás, technológiai szint, nyitottság, a munkaképes korúak aránya és a szomszédok rendszere alakítja; a tartós válság növeli, a megtorlás emléke és a jól teljesítő vezetés csökkenti. Mindkét irányba mozoghat.
+
+**Folyamatok.** Mindegyik esélye az állapotból számolt érték; naptárhoz kötött fordulópont nincs.
+
+| Folyamat | Mitől függ az esélye | Következmény |
+|---|---|---|
+| tiltakozási hullám | válságmutató, társadalmi igény, a megtorlás emléke, a civil társadalom mozgástere | mozgósítás; a vezetés válaszolni kényszerül |
+| megtorlás | hű erőszakszervezet, szilárd szorítás, keményvonalas irány | a tiltakozás letörik, a jogok szűkülnek; gyenge vezetésnél visszaüthet |
+| engedmények | gyenge szorítás, erős reformpárti tömbök | szabadabb sajtó és szervezkedés; a keményvonalas tömbök sérelme nő |
+| megegyezéses átmenet | tartós patthelyzet a vezetés és a tiltakozók között, reformpárti tömbök, társadalmi igény | a vezetés és az ellenzék megállapodik a szabad választásról; a régi vezetés az alapító választásig marad |
+| tüntetések kikényszerítette megnyitás | nagy mozgósítás, gyenge szorítás, bizonytalan erőszakszervezet | a vezetés távozik; uralkodói vagy vallási vezetésnél az államforma is megváltozhat |
+| palotaforradalom | nagy súlyú, hűtlen tömb gyenge vezetéssel szemben (monarchiában csak az uralkodóházon belül) | a rendszer marad, az irányvonal a győztes tömbét követi |
+| meghiúsult hatalomátvétel | ugyanaz, de a kísérlet elbukik | a tömb élére új vezető kerül, a vezetés szigorít |
+| tisztogatás | erős vezetés, hűtlen tömb | most félelem, később sérelem |
+| hatalomkoncentráció | kollektív vezetés, szilárd helyzetű vezető | az intézmények mozgástere szűkül, a hatalom személyhez kötötté válik |
+| felülről indított reform | reformpárti irányvonal, szilárd szorítás | havonta kis lépésekben javuló mutatók; a keményvonalas tömbök visszafordíthatják, a végén megnyitás következhet |
+| szigorodó irányvonal | keményvonalas irány | havonta kis lépésekben romló mutatók (hibrid rendszerben is) |
+| vezetőváltás | hivatali idő; kitalált vezetőnél az életkor is; intézményesített rendszerben a rendes váltás gyakoribb | az utód egy tömb éléről érkezik, az irányvonal az ő tömbjét követi (enyhülés, folytonosság vagy szigorítás) |
+| utódlási válság | személyhez kötött hatalom, elfogadott utód nélkül | hónapokig tart; a vége keményvonalas megszilárdulás, kollektív vezetés, reformirány vagy összeomlás (katonai hatalomátvétel, megnyitás) |
+| katonai hatalomátvétel | összeomlott stabilitás, hűtlen hadsereg | katonai vezetés; később visszaadhatja a hatalmat, vagy tartósan berendezkedik |
+| átállás az ellenzékhez | versengő rendszer, hűtlen tömb, gyenge szorítás | a tömb vezetője az ellenzék egyik pártjához csatlakozik |
+| kormányátalakítás | uralkodó által kinevezett kormány, elégedetlenség, ellenzéki többség a kamarában | biztonsági szelep, amely minden újabb alkalommal kevesebbet ér |
+
+**Uralkodó által kinevezett kormány.** Ahol a kormányt nem a parlament adja, a választás a kamara összetételét változtatja meg, a kormányt nem: ellenzéki többség esetén sincs kormányváltás, az ellenzéki többség viszont nyomást jelent (reformkövetelés, kormányátalakítás). Az intézményi rendről itt nem a kormány pártjai döntenek, ezért ők nem is indítanak saját átalakítást; az irányt a hatalmi kör adja.
+
+**Kapcsolat az intézményi küzdelemmel.** Amíg a vezetés felülről reformot visz, a kormányoldal nem indít ezzel ellentétes, hatalomféltő átalakítást, és a folyamatban lévő ilyen átalakítás lekerül a napirendről; szigorodó irányvonal alatt a reformlendület és a helyreállítás szünetel. Ugyanaz a vezetés dönt mindkettőről.
+
+**Valós személyek.** A hatalom tényleges birtokosa a kezdőnapon gyakran dokumentált, valós személy. Róla a program semmit sem állít: nincs jellemvonása, nincs saját iránya, a távozásának nincs megnevezett oka (az esély csak a hivatali időből adódik), és az eseményszövegek az országról és az intézményekről szólnak, nem a személyről. A hatalmi tömbök élén soha nem áll valós személy, és valós személy a szimulációban nem kerülhet a hatalom élére.
+
+**Választási csatorna.** Ahol a végrehajtó hatalomról – egyenlőtlen feltételek mellett is – valódi választás dönt (hibrid és versengő autoriter rendszer választott kormánnyal), ott a tiltakozás többnyire a következő választásba csatornázódik: a kormányoldal támogatottsága a mozgósítással együtt fogy, az ellenzék áttörhet; az utcán megbuktatott kormány ritkább, mint a választás nélküli rendszerekben.
+
+### Elnökválasztás a többi országban
+
+Elnöki rendszerben (ahol nincs külön országmodul) a végrehajtó hatalomról elnökválasztás dönt (`regime.ts: presidentialVote`). Ha egyik párt jelöltje mögött sincs többség, a két legerősebb között a többi párt szavazói döntenek: ki-ki ahhoz húz, amelyik közelebb áll hozzá (gazdasági, kulturális és nemzeti kérdésekben, valamint a demokratikus elkötelezettségben); a profil nélküli pártok szavazói az első forduló arányában oszlanak meg. Az egyenlőtlen feltételek a hatalom jelöltjét itt is segítik. A kimenetelben nincs külön sorsolás; a krónika megnevezi, mely pártok szavazói álltak a győztes mögé. Az elnök pártja kisebbségben lehet a törvényhozásban: ilyenkor az intézményi rendet a törvényhozás ellenében jóval nehezebben írja át.
 
 **Fordulópontok.** Az esélyüket az állapot adja, nem naptár: katonai hatalomátvétel (tartósan összeomlott stabilitás mellett) és a polgári kormányzás visszaállítása; megnyitás legitimációs válságban; tömegtüntetések kikényszerítette megnyitás; megtorlás, ha a vezetés helyzete szilárd; utódlás hosszú uralom után (enyhülés, folytonosság vagy szigorítás); rendkívüli jogrend és elhalasztott választás gyengén elkötelezett, vereség előtt álló kormánynál, ha az intézmények nem állják útját; vitatott választás; ellenzéki áttörés egyenlőtlen feltételek mellett; megsemmisített választás (egyenlőtlen feltételek mellett elvesztett választás után a gyengén elkötelezett, ellensúlyok nélküli hatalom nem mindig adja át a kormányzást; az esély a kormányoldal elkötelezettségétől, az intézményi ellensúlyoktól, a mozgósítástól és a berendezkedés idejétől függ); alapító választás a megnyitás után; alkotmányreform.
 

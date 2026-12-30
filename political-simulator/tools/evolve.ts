@@ -47,6 +47,7 @@ export interface Evolve {
   /** a hatalmi kör eseményei és a vezetőváltások fajtánként a világ egészében (court.ts: courtStats; az „x:” kezdetűek a hatalombirtokos váltásai fajtánként) */ court: Record<string, number>;
   /** a kezdőnapon nem demokratikus (2–5) országok fordulópontjai időrendben: „év:fajta” (több mag összevetéséhez) */ cpaths: Record<string, string>;
   /** a kezdőnapi zárt autokráciák (4–5) besorolásának sorsa: soha nem változott, egyszer, többször; hány érte el a futás során a demokráciát (0–1) */ closed: { n: number; never: number; once: number; more: number; dem: number };
+  /** az alkotmányos réteg eseményei a világ egészében: „fajta/kimenetel” → darab (constitution.ts: indult, sikerült, elbukott, lekerült a napirendről, más folyamat hajtotta végre) */ con: Record<string, number>;
   /** a kiinduló rezsimtípus szerint az első 25 év végén: országok, a besorolása soha nem változott, közben elérte a demokráciát (0–1); rövidebb futásnál hiányzik */ at25?: { n: number; never: number; dem: number }[];
 }
 /** a fordulópontok, amelyek az országonkénti pályába kerülnek (a tiltakozási hullám és a kormányátalakítás nem: túl gyakori) */
@@ -101,7 +102,8 @@ export function evolveRun(country: string, years: number, seed: string, scenario
   const per: number[][] = K6.map(() => []), style: Record<string, number> = { radUp: 0, radDown: 0, popUp: 0, popDown: 0, demUp: 0, demDown: 0, lawUp: 0, lawDown: 0, n: 0 };
   for (const c of sov(w)) for (const p of c.parties) { const a = v0.get(c.id + '/' + p.id); if (!a || !p.ideo) continue; style.n++; K6.forEach((k, i) => per[i].push(Math.abs(p.ideo!.v[k] - a[k])));
     for (const [nm, k] of [['rad', D.rad], ['pop', D.pop], ['dem', D.dem], ['law', D.law]] as [string, number][]) { const d = p.ideo.v[k] - a[k]; if (d > 0.02) style[nm + 'Up']++; else if (d < -0.02) style[nm + 'Down']++; } }
-  return { country, seed, years, secs: Math.round((Date.now() - t0) / 1000), regimes, trans, changes, paths, forms, turnover, vol: volL.map((l) => q(l, 0.5)), heads, enp: enpL, parties: { start: ids0.size, survive, born, bornAlive }, move, moveDim: per.map((l) => q(l, 0.5)), style, dem, renew, demMove, rulers, ...(rulers20 ? { rulers20 } : {}), ...(at25 ? { at25 } : {}), court: courtStats(w), cpaths: Object.fromEntries([...cp].map(([k, l]) => [k, l.join(' ')])), closed };
+  const con: Record<string, number> = {}; for (const c of sov(w)) for (const e of c.pol?.con?.h ?? []) { const k = `${e.k}/${e.r}`; con[k] = (con[k] ?? 0) + 1; }
+  return { country, seed, years, secs: Math.round((Date.now() - t0) / 1000), regimes, trans, changes, paths, forms, turnover, vol: volL.map((l) => q(l, 0.5)), heads, enp: enpL, parties: { start: ids0.size, survive, born, bornAlive }, move, moveDim: per.map((l) => q(l, 0.5)), style, dem, renew, demMove, rulers, ...(rulers20 ? { rulers20 } : {}), ...(at25 ? { at25 } : {}), court: courtStats(w), cpaths: Object.fromEntries([...cp].map(([k, l]) => [k, l.join(' ')])), closed, con };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

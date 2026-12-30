@@ -73,7 +73,9 @@ test('Unreal-kiadás nevek nélkül: egyetlen dokumentált (valós) polgármeste
   if (P.capital && S.capital?.named) { assert.equal(P.capital.named, false); assert.ok(!all.includes(S.capital.name)); assert.ok(P.cues.some((c) => /hivatalban lévő főpolgármester/.test(c.text))); }
   for (const c of P.calls) if (c.kept && mayorIsDocumented(st, ROWS.findIndex((r) => `${r.m}-${r.t}` === c.seatId))) assert.equal(c.shown, 'a hivatalban lévő polgármester');
   // ugyanaz a választás: a végeredmény egyezik az alapkiadással (a mondatok hossza más, ezért a műsor ideje eltérhet)
-  assert.deepEqual(P.result, S.result); assert.deepEqual(P.counties.map((c) => [c.id, c.seats, c.tied]), S.counties.map((c) => [c.id, c.seats, c.tied])); assert.equal(P.cues.length, S.cues.length);
+  assert.deepEqual(P.result, S.result); assert.deepEqual(P.counties.map((c) => [c.id, c.seats, c.tied]), S.counties.map((c) => [c.id, c.seats, c.tied]));
+  // a műsor szerkezete ugyanaz; mivel a mondatok hossza más, egy-egy menet közbeni (nem kötelező) összefoglaló megszólalás kimaradhat vagy bekerülhet, a kötelező elemek mindkét kiadásban megvannak
+  assert.ok(Math.abs(P.cues.length - S.cues.length) <= 1, `megszólalások: ${P.cues.length} és ${S.cues.length}`); for (const X of [P, S]) for (const re of [/Megvan a végeredmény/, /Köszönjük, hogy velünk tartottak/, /vármegyei közgyűlés összetétele végleges/]) assert.ok(X.cues.some((c) => re.test(c.text)), String(re));
   assert.deepEqual(P.frames.at(-1)!.rows, S.frames.at(-1)!.rows); assert.deepEqual(P.calls.map((c) => [c.seatId, c.partyId, c.share]).sort(), S.calls.map((c) => [c.seatId, c.partyId, c.share]).sort());
   for (const c of P.cues) { const f = P.frames.reduce((a, x) => (Math.abs(x.t - c.t) < Math.abs(a.t - c.t) ? x : a)); assert.ok(Math.abs(f.counted - c.counted) < 0.02, `t = ${c.t}`); }
 });

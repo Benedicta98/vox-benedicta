@@ -2,7 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame } from '../src/game/newgame.ts';
 import { AREAS, BOOST, IDLE, MOM_DAYS, RATE, SOFT, contest, type ContestIn } from '../src/polity/contest.ts';
-import { I, NI } from '../src/polity/dims.ts';
+import { D, I, NI } from '../src/polity/dims.ts';
+import { isElected, openUp, presidentialVote } from '../src/polity/regime.ts';
+import { rngOf } from '../src/game/context.ts';
+import { stepPolity } from '../src/polity/regime.ts';
 import type { Country, World } from '../src/world/types.ts';
 
 // Mechanizmustesztek a vitatott intézményi átalakításokhoz (src/polity/contest.ts). A világ nem lép: csak a nap megy előre harmincasával, és a modul kapja meg
@@ -102,4 +105,32 @@ test('nincs előre eldöntött sorrend: ugyanabból a helyzetből más magnál m
   const S = [a, seq(other), seq(third)]; assert.equal(new Set(S).size, 3, 'három mag, három pálya');
   const firstArea = (s: string): string => s.split(',')[0].slice(-1), kinds = new Set(S.map((s) => s.split(',').slice(0, 4).map((x) => x.replace(/^\d+/, '')).join()));
   assert.ok(kinds.size >= 2, `az első lépések sem egyformák: ${[...kinds].join(' | ')}`); assert.ok(S.every((s) => new Set(s.split(',').map((x) => x.slice(-1))).size >= 3), 'egy pályán belül is több terület kerül sorra'); void firstArea;
+});
+
+// --- elnökválasztás és a megnyitás kormányformája (regime.ts) ---
+test('elnökválasztás: többség híján a két legerősebb jelölt között a többi párt szavazói döntenek; a megosztott ellenzékkel szemben a legnagyobb párt nem nyer automatikusan', () => {
+  const w = newGame({ seed: 'elnök-a', mode: 'observer', country: 'DEU' }), c = w.countries.TUR, ps = c.parties.filter((p) => p.ideo); assert.ok(ps.length >= 4, 'négy profilos párt kell');
+  const [a, b, x, y] = ps, set = (p: typeof a, econ: number, soc: number, nat: number, dem: number): void => { p.ideo!.v[D.econ] = econ; p.ideo!.v[D.soc] = soc; p.ideo!.v[D.nat] = nat; p.ideo!.v[D.dem] = dem; p.ideo!.v[D.auth] = 0.5; };
+  set(a, 0.6, 0.8, 0.8, 0.15); set(b, 0.4, 0.3, 0.4, 0.8); set(x, 0.45, 0.35, 0.45, 0.75); set(y, 0.35, 0.25, 0.35, 0.85);
+  const votes = (va: number, vb: number, vx: number, vy: number): Map<string, number> => new Map(c.parties.map((p) => [p.id, p === a ? va : p === b ? vb : p === x ? vx : p === y ? vy : 0]));
+  // a legnagyobb párt 32%-kal az első, de a többi párt szavazói a második helyezetthez állnak közelebb
+  const r1 = presidentialVote(c, votes(0.32, 0.26, 0.22, 0.2))!; assert.equal(r1.win.id, b.id); assert.equal(r1.round2, true); assert.ok(r1.share > 0.6, `második forduló: ${r1.share}`); assert.deepEqual(r1.from.map((p) => p.id).sort(), [x.id, y.id].sort());
+  // abszolút többséggel nincs második forduló
+  const r2 = presidentialVote(c, votes(0.55, 0.2, 0.15, 0.1))!; assert.equal(r2.win.id, a.id); assert.equal(r2.round2, false);
+  // ha a kisebb pártok az első helyezetthez állnak közelebb, ő nyer a második fordulóban is
+  set(x, 0.6, 0.75, 0.8, 0.2); set(y, 0.55, 0.8, 0.75, 0.2);
+  const r3 = presidentialVote(c, votes(0.32, 0.3, 0.2, 0.18))!; assert.equal(r3.win.id, a.id); assert.equal(r3.round2, true);
+  // azonos bemenetre azonos eredmény (a kimenetelben nincs külön sorsolás)
+  assert.equal(presidentialVote(c, votes(0.32, 0.3, 0.2, 0.18))!.share, r3.share);
+});
+
+test('megnyitás: az elnöki és a félelnöki kormányforma megmarad, csak a verseny nyílik meg; az állampárti és az uralkodói rendszer kormányformája változik', () => {
+  const w = newGame({ seed: 'megnyitás-forma', mode: 'observer', country: 'DEU' }); stepPolity(w); const r = rngOf(w, 'teszt');
+  const closed = Object.values(w.countries).filter((c) => c.pol && !isElected(c) && c.id !== w.focus), by = (s: string): Country | undefined => closed.find((c) => c.inst.system === s);
+  const pres = by('presidential'), one = by('oneparty'), abs = closed.find((c) => c.inst.system === 'absolute' && c.pol!.form === 'monarchy');
+  assert.ok(pres && one && abs, `kell elnöki (${pres?.id}), állampárti (${one?.id}) és abszolút monarchia (${abs?.id}) választott törvényhozás nélkül`);
+  openUp(w, pres!, r, 'restore', ['teszt']); assert.equal(pres!.inst.system, 'presidential', pres!.id); assert.equal(pres!.inst.lower.elected, true);
+  openUp(w, one!, r, 'opening', ['teszt']); assert.equal(one!.inst.system, 'parliamentary', one!.id); assert.equal(one!.inst.lower.elected, true);
+  openUp(w, abs!, r, 'pact', ['teszt']); assert.equal(abs!.inst.system, 'monarchy', abs!.id); assert.equal(abs!.pol!.form, 'monarchy');
+  for (const c of [pres!, one!, abs!]) assert.ok(c.pol!.og === undefined || c.pol!.og.every((id) => c.parties.some((p) => p.id === id)), 'a régi hatalom pártja a nyilvántartásban');
 });

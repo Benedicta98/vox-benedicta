@@ -236,12 +236,13 @@ function conSec(a: App, c: string): Child {
 /** A hatalmi kör ott, ahol a végrehajtó hatalom nem szabad és tisztességes versenyben dől el: a vezetés szorítása, a tömbök és az esetleges utódlási válság. */
 function courtSec(a: App, c: string): Child {
   const w = a.w!, V = courtView(w, c); if (!V || !V.active) return null; const dr = V.drivers.filter((d) => Math.abs(d.v) >= 0.02).sort((x, y) => Math.abs(y.v) - Math.abs(x.v)).slice(0, 4);
-  return sec('Hatalmi kör', kv(V.seat === 'H' ? 'A tényleges vezető (államfő)' : 'A tényleges vezető (kormányfő)', V.ruler.name || 'nincs megnevezve', ` ${V.ruler.note}${V.ruler.name ? `; ${num(V.ruler.years, 1)} éve áll az ország élén` : ''}`), kv('A rendszer jellege', cap(V.kind)),
+  return sec('Hatalmi kör', kv(V.seat === 'H' ? 'A tényleges vezető (államfő)' : 'A tényleges vezető (kormányfő)', V.ruler.name || 'nincs megnevezve', ` ${V.ruler.note}${V.ruler.name ? `; ${V.ruler.real ? 'a dokumentált hivatalba lépésétől a szimuláció mai napjáig' : 'a szimulációban'} ${num(V.ruler.years, 1)} éve áll az ország élén` : ''}`), kv('A rendszer jellege', cap(V.kind)),
     row('A vezetés szorítása', V.grip, p100(V.grip)), dr.length ? kv('Mi alakítja a szorítást?', dr.map((d) => `${d.label} ${fmtDelta(d.v)}`).join('; ')) : null,
     row('A hatalom személyhez kötöttsége', V.personal, p100(V.personal)), kv('Irányvonal', cap(V.courseLabel)), row('Társadalmi változás (városiasodás, képzettség, nyitottság)', V.social, p100(V.social)),
     V.crisis ? kv('Utódlási válság', `${V.crisis.months} hónapja tart`, ` a tömbök esélyei: ${V.crisis.contenders.slice(0, 3).map((x) => `${x.name} ${pct(x.share, 0)}`).join(', ')}`) : null,
     V.reform ? kv('Felülről indított reformfolyamat', `${fmtDate(V.reform, 'hu', true)} óta`) : null, V.hardening ? kv('Szigorodó irányvonal', `${fmtDate(V.hardening, 'hu', true)} óta`) : null,
-    h('div', { style: 'height:8px' }), table({ head: ['Tömb', 'Súly', 'Hűség', 'Irány', 'Vezetője'], rows: V.blocs.map((b) => [cap(b.name), pct(b.weight, 0), p100(b.loyalty), b.lean, b.head ? `${b.head} (kitalált szereplő)` : '–']) }),
+    h('div', { style: 'height:8px' }), table({ head: ['Tömb', 'Súly', 'Hűség', 'Irány'], rows: V.blocs.map((b) => [cap(b.name), pct(b.weight, 0), p100(b.loyalty), b.lean]) }),
+    V.blocs.some((b) => b.head) ? kv('A tömbök vezetői (kitalált szereplők)', '', ` ${V.blocs.filter((b) => b.head).map((b) => `${b.name}: ${b.head}`).join('; ')}`) : null,
     note(`${V.note} A tényleges vezetőről a program nem feltételez jellemvonást vagy szándékot: valós személynél csak a hivatali idő számít. Az események a „Fordulatok és okaik” szakaszban olvashatók.`));
 }
 /** Egy ország szereplői, áramlatai és a szereplők krónikája. Valós személynél csak dokumentált adat áll: a forrás szerinti besorolás (ha van) és a szimulációban történt, semleges pályaállomások. */

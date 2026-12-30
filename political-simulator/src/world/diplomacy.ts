@@ -1,6 +1,6 @@
 /** A világ többi része: azonos gazdasági egyenletek minden országban, választások, viszonyok, konfliktusok, szervezetek. */
 import { seatPower } from '../institutions/derive.ts';
-import { afterElection, annul, blame, coupFactor, govOf, lightAppeal, lightCoalition, noContest, openOneParty, tilt, wear } from '../polity/regime.ts';
+import { afterElection, annul, blame, coupFactor, govOf, lightAppeal, lightCoalition, noContest, openOneParty, presidentialVote, tilt, wear } from '../polity/regime.ts';
 import { armyFactor, militaryCoup, palaceGov } from '../polity/court.ts';
 import { headOf, hogOf, nomineeAppeal, renominate } from '../polity/elite.ts';
 import { afterElectionRenewal, stepRenewal } from '../polity/renewal.ts';
@@ -183,17 +183,22 @@ function elect(w: World, c: Country, r: Rng, wt: number): void {
   const v = c.parties.map((p, i) => ({ id: p.id, votes: dpow(Math.max(0.001, raw[i] * (p.inGov ? tl : 1)), k) * dexp(p.bias ?? 0) * 1e6 })), th = v.reduce((a, x) => a + x.votes, 0) * (k > 1.2 ? 0 : e.threshold), ok = v.filter((x) => x.votes >= th), m = largestRemainder(ok.length ? ok : v, seats); for (const p of c.parties) { p.seats = m.get(p.id) ?? 0; p.inGov = false; }
   const o = [...c.parties].sort((a, b) => b.seats - a.seats), R = c.inst.rules, shares: [string, number][] = c.parties.map((p) => [p.id, p.support] as [string, number]);
   if (R?.head.by === 'college') { electCollege(w, c, r, wt, o, was, shares); afterElectionRenewal(w, c, r); return; }
-  { const ids = lightCoalition(c, o, seats, c.inst.system === 'presidential' || !!R?.gov.minority); for (const p of c.parties) p.inGov = ids.has(p.id); }
+  // elnöki rendszerben a végrehajtó hatalomról az elnökválasztás dönt: többség híján a két legerősebb jelölt között a többi párt szavazói (polity/regime.ts: presidentialVote);
+  // az egyenlőtlen feltételek a hatalom jelöltjét az elnökválasztáson ugyanúgy segítik, mint a törvényhozási választáson
+  const pv = c.inst.system === 'presidential' && !R ? presidentialVote(c, new Map(c.parties.map((p, i) => [p.id, raw[i] * (wasGov.includes(p.id) ? tl : 1)]))) : undefined;
+  const fairWin = pv ? presidentialVote(c, new Map(c.parties.map((p, i) => [p.id, raw[i]])))?.win.id : fairTop;
+  { const ids = pv ? new Set([pv.win.id]) : lightCoalition(c, o, seats, c.inst.system === 'presidential' || !!R?.gov.minority); for (const p of c.parties) p.inGov = ids.has(p.id); }
+  const pvWhy = pv ? `elnökválasztás: ${pv.win.short} jelöltje nyert ${pv.round2 ? `a második fordulóban (${pct(pv.share, 0)})${pv.from.length ? `; mögé álltak a következő pártok szavazói: ${pv.from.map((p) => p.short).join(', ')}` : ''}` : `az első fordulóban (${pct(pv.share, 0)})`}` : '';
   // ahol a kormányt nem a parlament adja (uralkodói kormányzás), a választás a kamara összetételét változtatja meg, a kormányt nem (polity/court.ts: palaceGov)
   const lead = o.find((p) => p.inGov) ?? o[0], change = !palaceGov(w, c, wasGov) && lead.id !== was; c.lastElection = w.day; c.nextElection = R ? nextRegular(c, w.day) : w.day + Math.round(c.inst.lower.termMonths * 30.44) - r.int(0, 25);
   // egyenlőtlen feltételek mellett elvesztett választás: a hatalom nem mindig adja át a kormányzást (az esély az állapotból jön, lásd polity/regime.ts: annul)
   if (change && annul(w, c, outGov)) { for (const p of c.parties) { p.seats = seats0[p.id] ?? 0; p.inGov = wasGov.includes(p.id); } return; }
-  if (change) { c.lever.mood = 0; c.govSince = w.day; c.govNo++; delete c.leaderQ; delete c.leaderActing; delete c.leaderDoubt; c.leader = hogOf(w, c, lead.id, [`kormányváltás a választás után: ${lead.short} a kormány vezető pártja (${lead.seats} hely a ${seats} közül)`]); c.policyStance = { fiscal: clamp(c.policyStance.fiscal * 0.2 + r.n(0, 0.6), -1, 1), reform: clamp(c.policyStance.reform * 0.2 + r.n(0, 0.6), -1, 1) }; c.satisfaction = clamp(c.satisfaction + 7, 5, 90); const kk = relKey(w.focus, c.id); w.rel[kk] = clamp((w.rel[kk] ?? 0) * 0.5 + r.n(0, 12), -100, 100); }
+  if (change) { c.lever.mood = 0; c.govSince = w.day; c.govNo++; delete c.leaderQ; delete c.leaderActing; delete c.leaderDoubt; c.leader = hogOf(w, c, lead.id, pv ? [pvWhy, `a törvényhozásban ${lead.short} ${lead.seats} helyet szerzett a ${seats} közül`] : [`kormányváltás a választás után: ${lead.short} a kormány vezető pártja (${lead.seats} hely a ${seats} közül)`]); c.policyStance = { fiscal: clamp(c.policyStance.fiscal * 0.2 + r.n(0, 0.6), -1, 1), reform: clamp(c.policyStance.reform * 0.2 + r.n(0, 0.6), -1, 1) }; c.satisfaction = clamp(c.satisfaction + 7, 5, 90); const kk = relKey(w.focus, c.id); w.rel[kk] = clamp((w.rel[kk] ?? 0) * 0.5 + r.n(0, 12), -100, 100); }
   const up = R ? upperAfterLower(c, shares) : '';
-  record(w, c.id, { day: w.day, kind: 'lower', sim: true, seats: seatRows(c), gov: c.parties.filter((p) => p.inGov).map((p) => p.short).join(' – '), leader: c.leader, ...(whyEl ? { why: whyEl } : {}) }); delete c.acc;
+  record(w, c.id, { day: w.day, kind: 'lower', sim: true, seats: seatRows(c), gov: c.parties.filter((p) => p.inGov).map((p) => p.short).join(' – '), leader: c.leader, ...(whyEl || pv?.round2 ? { why: [...(whyEl ?? []), ...(pv?.round2 ? [pvWhy] : [])] } : {}) }); delete c.acc;
   if (wt > 0.3 || R) news(w, { topic: 'world', w: R ? Math.max(wt, 0.36) : wt, title: say(w.nation, r, change ? [`Kormányváltás ${inCountry(NM(c.id))}`, `Új többség ${inCountry(NM(c.id))}: ${o[0].short} az élen`] : [`Hivatalban maradhat a kormány ${inCountry(NM(c.id))}`, `Megerősítették a vezetést ${inCountry(NM(c.id))}`]), body: `${R ? o[0].short : o[0].name} a legerősebb párt ${o[0].seats} képviselői hellyel a ${seats} közül. Az ország gazdasága ${pct(c.eco.growth)}-kal ${c.eco.growth >= 0 ? 'nő' : 'változik'}, az infláció ${pct(c.eco.infl)}.${change && c.leader ? ` Az új kormányfő (kitalált szereplő) ${c.leader}.` : ''}${up}`, country: c.id, tone: 0 });
   if (change && R) spill(w, c, r);
-  afterElection(w, c, r, { change, stolen: !change && tl > 1.12 && !!fairTop && !wasGov.includes(fairTop), before, wasGov });
+  afterElection(w, c, r, { change, stolen: !change && tl > 1.12 && !!fairWin && !wasGov.includes(fairWin), before, wasGov });
   afterElectionRenewal(w, c, r);
 }
 /** Az euró bevezetése feltételekhez kötve. */

@@ -76,6 +76,8 @@ test('Stúdiókiadás valós nevekkel: a szerződés mezői, állandó SZIMULÁC
   assert.equal(JSON.stringify(W), before, 'a kiadás a világ állapotát nem változtatja meg');
 });
 
+// számok a szövegben; a nevek részét képező számjegy (például egy külföldi párt rövidítésében: „M5S”) nem adat, a névcserével együtt eltűnik
+const NUM = /(?<![\p{L}\d])\d+(,\d+)?(?!\p{L})/gu;
 test('Fiktív szereplős változat: egyetlen ismert valós személy vagy párt neve sem marad, a számok ugyanazok', () => {
   for (const [seed, days] of [['studio-teszt', 0], ['fikt-a', 500], ['fikt-b', 900]] as const) {
     const w = days ? simulate(seed, 'hu-2026-12', days) : W, N = fictionalNames(w);
@@ -86,7 +88,7 @@ test('Fiktív szereplős változat: egyetlen ismert valós személy vagy párt n
       for (const p of HU.people) if (p.n.includes(' ')) assert.ok(!flat(f).includes(p.n), `${seed}/${g.kind}: ${p.n}`);
       assert.equal(JSON.stringify(studioShow(w, g.kind, { names: 'fictional' })), JSON.stringify(f), 'ismételhető');
       // a munkatársak műsoraiban a szerkezet és minden szám megegyezik a valós nevű változattal
-      if (g.staffOnly) { assert.equal(f.cues.length, r.cues.length, g.kind); f.cues.forEach((c, i) => { assert.equal(c.screen, r.cues[i].screen); assert.deepEqual(c.chart?.rows?.map((x) => x.value), r.cues[i].chart?.rows?.map((x) => x.value)); assert.deepEqual(c.chart?.points, r.cues[i].chart?.points); assert.deepEqual(c.text.match(/\d+(,\d+)?/g), r.cues[i].text.match(/\d+(,\d+)?/g), `${g.kind}: a ${i}. megszólalás számai`); }); }
+      if (g.staffOnly) { assert.equal(f.cues.length, r.cues.length, g.kind); f.cues.forEach((c, i) => { assert.equal(c.screen, r.cues[i].screen); assert.deepEqual(c.chart?.rows?.map((x) => x.value), r.cues[i].chart?.rows?.map((x) => x.value)); assert.deepEqual(c.chart?.points, r.cues[i].chart?.points); assert.deepEqual(c.text.match(NUM), r.cues[i].text.match(NUM), `${g.kind}: a ${i}. megszólalás számai`); }); }
     }
   }
 });

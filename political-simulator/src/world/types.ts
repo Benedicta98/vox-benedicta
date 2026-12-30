@@ -379,7 +379,7 @@ export interface Ideo { lt?: number[] }
 /** A Polity kiegészítése: a kormányoldal futó intézményi átalakítása (`cg`: a kormány sorszáma, a terület sorszáma, iránya, kezdete, vége) és az elbukott kísérlet utáni
  *  várakozás (`cb`: területenként és irányonként eddig a napig ez a kormány nem próbálkozik újra); `o`: 1 = hatalomféltő átalakítás, 2 = reformlendület; `cm`: a sikeres átalakítás utáni lendület.
  *  Lásd src/polity/contest.ts. Régi mentésben hiányzik. */
-export interface Polity { cg?: { gn: number; a: number; dir: number; from: number; until: number; o?: 1 | 2 }; cb?: { gn: number; u: Record<string, number> }; cm?: { gn: number; until: number; o?: 1 | 2 } }
+export interface Polity { cg?: { gn: number; a: number; dir: number; from: number; until: number; o?: 1 | 2 }; cb?: { gn: number; u: Record<string, number> }; cm?: { gn: number; until: number; o?: 1 | 2 }; /** azok a területek, ahol ez a kormány (gn) maga hajtott végre hatalomféltő átalakítást: amíg hivatalban van, ott nem állít helyre */ cs?: { gn: number; a: number[] } }
 /** A Polity kiegészítése: alkotmányos réteg (src/polity/constitution.ts). Régi mentésben hiányzik, az első havi lépés pótolja. */
 export interface Polity { con?: Constitution }
 export type ConKind = 'republic' | 'restoration' | 'dynasty' | 'theocracy' | 'secular' | 'presidential' | 'parliamentary';
@@ -421,6 +421,8 @@ export interface PartyCauses { a: number; b: number; r: number; t: number[]; e: 
 /** Az ElectionRecord kiegészítése: a parlamenti választás okbontása pártonként (`from`: a mérleg kezdőnapja, `el`: az előző választás napján indult-e, `lead`: a kormányt vezető párt, `sat`, `yrs`: elégedettség és a vezető kormánypárt hatalmi ideje a választáskor). */
 export interface ElectionRecord { causes?: { from: number; el?: 1; lead?: PartyId; sat: number; yrs: number; p: Record<PartyId, PartyCauses> } }
 export interface Nation { /** okjegyzék és választási okmérleg; régebbi mentésben hiányoznak, az első lépés pótolja */ because?: Record<string, Cause>; ledger?: Ledger }
+/** A Polity kiegészítése: a legutóbbi megnyitás vagy ellenzéki áttörés előtti hatalom pártjai (`og`). Régi mentésben hiányzik. */
+export interface Polity { og?: string[] }
 // --- A hatalmi kör (src/polity/court.ts): ahol a végrehajtó hatalom nem szabad és tisztességes versenyben dől el. Minden értéke modellbecslés, illetve szimulált állapot. ---
 /**
  * Hatalmi tömb. `k`: sec biztonsági szolgálatok, army hadsereg, party párt- és államapparátus, tech gazdasági elit és technokraták, clergy vallási vezetés, dyn uralkodóház, reg helyi és törzsi előkelők.

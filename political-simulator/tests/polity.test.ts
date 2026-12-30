@@ -87,7 +87,8 @@ test('uralkodói kormányzásból alkotmányos monarchia: a reformot a nyomás h
   // ugyanez nyomás nélkül: az elkötelezett kormányoldal és a szabad verseny önmagában nem hoz reformot
   const b = years(setup('reform', 0.9), false), B = b.countries.JOR.pol!; assert.ok(!B.log.some((e) => e.k === 'reform'), 'nyomás nélkül nincs reform'); assert.equal(B.unel, 1); assert.ok(B.regime >= 3);
   // nyomás alatt, de el nem kötelezett kormányoldallal: nincs reform, a besorolás plafonja megmarad
-  const c = years(setup('reform', 0.3), true), C = c.countries.JOR.pol!; assert.ok(!C.log.some((e) => e.k === 'reform')); assert.ok(C.unel === 1 || C.log.some((e) => e.k === 'opening' || e.k === 'revolt'));
+  const c = years(setup('reform', 0.3), true), C = c.countries.JOR.pol!; assert.ok(!C.log.some((e) => e.k === 'reform')); // (a hatalmi kör modellje ettől függetlenül hozhat fordulatot: megnyitás, megegyezéses átmenet vagy felkelés; ez nem a kormányoldal alkotmányreformja)
+  assert.ok(C.unel === 1 || C.log.some((e) => e.k === 'opening' || e.k === 'revolt' || e.k === 'pact'), `reform nélkül: ${C.log.map((e) => e.k).join(' ')}`);
 });
 test('minden pártnak van tizenegy dimenziós profilja, és az értékek eredete jelölt', () => {
   const w = hun(); let doc = 0, est = 0;

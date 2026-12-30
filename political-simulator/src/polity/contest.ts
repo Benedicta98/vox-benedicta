@@ -22,7 +22,7 @@
  * hivatalban lévő kormányok tágították a saját mozgásterüket. Ezért a kormányoldal a kiinduló szinthez mért szándék nélkül is belefoghat egy terület átalakításába. Az esély az
  * állapotból jön (regime.ts): annál nagyobb, minél gyengébben elkötelezett a kormányoldal a korlátok iránt, minél nagyobb az ereje, minél gyengébb az intézményi ellenállás,
  * minél inkább fenyegeti a bukás vagy válság, és minél több a leépíthető; erősen elkötelezett kormányoldalnál gyakorlatilag nulla. Ha sikerül, a terület mutatói a meglévő
- * szintjükkel arányosan esnek (RATE), és a siker felbátorít: a következő években nagyobb eséllyel jön újabb terület (MOM). A bukás lezárja a területet és megtöri a lendületet.
+ * szintjükkel arányosan esnek (RATE; annál kevésbé, minél elkötelezettebb a kormányoldal a korlátok iránt), és a siker felbátorít: a következő években nagyobb eséllyel jön újabb terület (MOM). A bukás lezárja a területet és megtöri a lendületet.
  *
  * Reformlendület. Ennek tükörképe: az a kormányoldal, amely a fennállónál erősebb korlátokat fogad el, a kiinduló szinthez mért szándék nélkül is reformba kezdhet. Az esély
  * szintén az állapotból jön: a kormányoldal elkötelezettsége, az, hogy mennyivel marad el a fennálló szint attól, amit elfogad, a reformot követelő mozgósítás, az uniós
@@ -72,16 +72,23 @@ export interface ContestOut { /** a szándékból mutatónként ennyi érvényes
  */
 export function contest(w: World, c: Country, o: ContestIn, log: (e: { k: string; t: string; why: string[]; fx: string[] }, weight: number, tone: number) => void): ContestOut {
   const P = c.pol as Polity, gn = c.govNo, day = w.day, mult = new Array<number>(NI).fill(IDLE), extra = new Array<number>(NI).fill(0), out = { mult, extra };
+  // amit egy kormány a saját hatalma védelmében maga épített le, azt nem ő állítja helyre: azon a területen, amíg hivatalban van, a helyreállítás szünetel (kormányváltáskor megszűnik).
+  // Enélkül ugyanaz a kormány felváltva szűkített és lazított, a rezsimbesorolás pedig egy–két évente oda-vissza váltott.
+  if (P.cs && P.cs.gn !== gn) delete P.cs; const own = new Set<number>(); if (P.cs) for (const a of P.cs.a) for (const k of AREAS[a].ks) own.add(k);
   for (const k of SOFT) if (o.base[k] > 0) mult[k] = 1;
+  for (const k of own) if (o.base[k] > 0) mult[k] = 0;
   if (P.cg && (P.cg.gn !== gn || day >= P.cg.until)) { if (P.cg.o && P.cg.gn === gn) P.cm = { gn, until: day + MOM_DAYS, o: P.cg.o }; delete P.cg; }
   if (P.cb && P.cb.gn !== gn) delete P.cb; if (P.cm && (P.cm.gn !== gn || day >= P.cm.until)) delete P.cm;
   // a futó átalakítás hatása: a szándék felgyorsul a területen; a hatalomféltő átalakítás a szinttel arányosan visz le, annál mélyebbre, minél nagyobb az erőfölény;
   // a reformlendület a kormányoldal által elfogadott szint felé zárkóztat, annál gyorsabban, minél nagyobb a többség
   const gapUp = (k: number): number => Math.max(0, (o.tgt?.[k] ?? 0) - P.i[k]);
-  const run = (): ContestOut => { const g = P.cg!, depth = clamp(0.6 + o.power - o.resist, 0.4, 1.4), up = clamp(0.45 + 0.55 * (o.share / 0.6), 0.45, 1.1);
+  // a hatalomféltő átalakítás mélysége a kormányoldal elkötelezettségétől is függ: aki a korlátokat nagyrészt elfogadja, az a saját hatalma védelmében is csak keveset bont le
+  // (enélkül a korlátok iránt 90/100-ban elkötelezett kormányoldal ritka kísérlete ugyanakkorát vitt le, mint a korlátokat elutasítóé)
+  const will = clamp(0.25 + 1.6 * (1 - o.commit / 0.92), 0.25, 1);
+  const run = (): ContestOut => { const g = P.cg!, depth = clamp(0.6 + o.power - o.resist, 0.4, 1.4) * will, up = clamp(0.45 + 0.55 * (o.share / 0.6), 0.45, 1.1);
     for (const k of AREAS[g.a].ks) { if (o.base[k] * g.dir > 0) mult[k] = BOOST; if (g.o === 1) extra[k] = -RATE * depth * P.i[k]; else if (g.o === 2) extra[k] = RATE_UP * up * gapUp(k); } return out; };
   if (P.cg) return run();
-  const blocked = (i: number, dir: number): boolean => (P.cb?.u[i + (dir < 0 ? '-' : '+')] ?? 0) > day;
+  const blocked = (i: number, dir: number): boolean => (P.cb?.u[i + (dir < 0 ? '-' : '+')] ?? 0) > day || (dir > 0 && !!P.cs?.a.includes(i));
   // a szándék területenként (az a terület, ahol ez a kormány ebben az irányban nemrég elbukott, egy ideig nem jön szóba)
   const S = AREAS.map((A, i) => { let s = 0; for (const k of A.ks) s += o.base[k]; return blocked(i, s < 0 ? -1 : 1) ? 0 : s; });
   let top = 0, tot = 0; for (const s of S) { top = Math.max(top, Math.abs(s)); tot += Math.abs(s); }
@@ -92,7 +99,7 @@ export function contest(w: World, c: Country, o: ContestIn, log: (e: { k: string
   const hGap = top > 0 ? H0 * clamp(top / FULL, 0, 1) : 0, hOpp = lt > 0 ? (o.opp ?? 0) * (P.cm?.o === 1 ? MOM : 1) : 0, hRef = ut > 0 ? (o.ref ?? 0) * (P.cm?.o === 2 ? MOM : 1) : 0;
   if (!(hGap + hOpp + hRef > 0)) return out;
   const r: Rng = rngOf(w, 'contest'), u0 = r.f(); if (!(u0 < hGap + hOpp + hRef)) return out;
-  const kind = u0 < hGap ? 0 : u0 < hGap + hOpp ? 1 : 2, own = kind > 0, W = kind === 1 ? L : kind === 2 ? U : S.map(Math.abs), wt = kind === 1 ? lt : kind === 2 ? ut : tot;
+  const kind = u0 < hGap ? 0 : u0 < hGap + hOpp ? 1 : 2, self = kind > 0, W = kind === 1 ? L : kind === 2 ? U : S.map(Math.abs), wt = kind === 1 ? lt : kind === 2 ? ut : tot;
   // melyik területen kezd bele: a szándék erejével (illetve a leépíthető szinttel) arányos eséllyel, nem mindig a legerősebbel (ugyanabból a helyzetből más-más úton indulhat el egy kormány)
   let a = -1, u = r.f() * wt; for (let i = 0; i < W.length; i++) { if (!W[i]) continue; a = i; u -= W[i]; if (u < 0) break; }
   const dir = kind === 1 || (kind === 0 && S[a] < 0) ? -1 : 1;
@@ -105,7 +112,8 @@ export function contest(w: World, c: Country, o: ContestIn, log: (e: { k: string
     : [`a kormányoldal (${o.names}) erősebb korlátokat akar a fennállónál: elkötelezettsége ${p100(o.commit)}, a terület mostani szintje ${p100(lvl)}`, `mandátumaránya ${pct(o.share, 0)}`];
   if (o.hog && (o.hd ?? 0) * dir > 0) why.push(o.hog);
   if (r.f() < ps) {
-    P.cg = { gn, a, dir, from: day, until: day + 30 * r.int(8, 24), ...(own ? { o: kind as 1 | 2 } : dir > 0 ? { o: 2 as const } : {}) };
+    P.cg = { gn, a, dir, from: day, until: day + 30 * r.int(8, 24), ...(self ? { o: kind as 1 | 2 } : dir > 0 ? { o: 2 as const } : {}) };
+    if (kind === 1) { const cs = (P.cs ??= { gn, a: [] }); if (!cs.a.includes(a)) cs.a.push(a); }
     why.push(dir < 0 ? `az intézményi ellenállás nem volt elég a megállításához (${p100(o.resist)})` : sup ? 'a szükséges többséget megszerezte hozzá' : 'a többsége elég hozzá');
     log({ k: dir < 0 ? 'drive-' : 'drive+', t: `${dir < 0 ? 'Átalakítás' : 'Reform'} ${inCountry(NM(c.id))}: ${dir < 0 ? A.down : A.up}`, why, fx: [dir < 0 ? A.downFx : A.upFx, 'a változás a következő egy-két évben megy végbe, ha a kormány addig hivatalban marad'] }, 0.5, dir < 0 ? -0.3 : 0.3);
     return run();
@@ -114,7 +122,7 @@ export function contest(w: World, c: Country, o: ContestIn, log: (e: { k: string
   // a bukás oka: az a tényező, amelyik a legtöbbet nyomott a latban
   const R = (P.i[I.courts] + P.i[I.parl] + P.i[I.checks] + P.i[I.press] + P.i[I.civil]) / 5;
   const cause = dir < 0
-    ? ([[0.55 * R, `az intézmények ellenállása: a bíróságok, a törvényhozás és a nyilvánosság megakasztotta (${p100(R)})`], [o.eu, 'az uniós tagsággal járó kötelezettségek és eljárások'], [0.25 * P.mob, `tiltakozó mozgósítás (${p100(P.mob)})`], [0.6 * clamp(0.6 - o.share, 0, 0.6), `szűk többség (${pct(o.share, 0)})`]] as [number, string][]).sort((x, y) => y[0] - x[0])[0][1]
+    ? ([[0.55 * R, `az intézmények ellenállása: a bíróságok, a törvényhozás és a nyilvánosság megakasztotta (${p100(R)})`], [o.eu, 'az uniós tagsággal járó kötelezettségek és eljárások'], [0.25 * P.mob, `tiltakozó mozgósítás (${p100(P.mob)})`], [0.6 * clamp(0.6 - o.share, 0, 0.6), o.share < 0.5 ? `a kormányoldal kisebbségben van a törvényhozásban (${pct(o.share, 0)})` : `szűk többség (${pct(o.share, 0)})`]] as [number, string][]).sort((x, y) => y[0] - x[0])[0][1]
     : sup ? `a szükséges minősített többség hiánya (${pct(o.share, 0)})` : o.share < 0.52 ? `szűk, megosztott többség (${pct(o.share, 0)})` : 'a korábbi rendszerben kinevezett tisztségviselők és a régi szabályok ellenállása';
   if (dir < 0) { P.mob = clamp(P.mob + 0.1 * (0.3 + P.i[I.civil]), 0, 1); c.lever.mood = (c.lever.mood ?? 0) - 0.6; }
   log({ k: 'stall', t: `Elakadt ${inCountry(NM(c.id))}: ${dir < 0 ? A.down : A.up}`, why: [...why, cause], fx: [dir < 0 ? 'a kormány megítélése romlik, a tiltakozó mozgósítás erősödik' : 'a reform lekerül a napirendről', 'a kormányoldal ezen a területen évekig nem próbálkozik újra'] }, 0.45, dir < 0 ? 0.1 : -0.1);
