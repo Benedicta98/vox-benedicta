@@ -1,0 +1,12 @@
+// Inventory of Wikidata position items whose jurisdiction (P1001) is a US state/DC/territory, with holder counts.
+import fs from 'node:fs'; import { q, LABEL } from './wd.mjs';
+const states = await q('states', '');
+const ids = [...new Set(states.map((s) => s.st))];
+const rows = await q('positions_by_jurisdiction', `SELECT ?pos ?posLabel ?st (COUNT(DISTINCT ?p) AS ?n) (COUNT(DISTINCT ?cur) AS ?open) (MAX(?s) AS ?lastStart) WHERE { VALUES ?st { ${ids.map((x) => 'wd:' + x).join(' ')} } ?pos wdt:P1001 ?st . ?p p:P39 ?stm . ?stm ps:P39 ?pos . OPTIONAL { ?stm pq:P580 ?s } OPTIONAL { ?stm pq:P580 ?s2 . FILTER NOT EXISTS { ?stm pq:P582 ?e } BIND(?p AS ?cur) } ${LABEL} } GROUP BY ?pos ?posLabel ?st`);
+const name = Object.fromEntries(states.map((s) => [s.st, s.stLabel]));
+console.log('positions', rows.length);
+const kind = (l) => /^Lieutenant Governor|Lt\. Governor/i.test(l) ? 'ltgov' : /Attorney General/i.test(l) && !/Assistant|Deputy|Solicitor/i.test(l) ? 'ag' : /Secretary of (State|the Commonwealth)/i.test(l) && !/Deputy|Assistant/.test(l) ? 'sos' : /Chief Justice/i.test(l) ? 'cj' : /^Speaker|Speaker of/i.test(l) ? 'speaker' : /President (pro tempore |Pro Tempore |pro tem )?of the .*Senate|Senate President/i.test(l) ? 'senpres' : /Treasurer/i.test(l) ? 'treasurer' : /^Governor/i.test(l) ? 'gov' : /Justice|Judge/i.test(l) ? 'judge' : /Auditor|Comptroller|Controller/i.test(l) ? 'auditor' : /member of|Member of|senator|representative|Senator|Representative|delegate|Delegate|assembly/i.test(l) ? 'legislator' : 'other';
+const by = {};
+for (const r of rows) { const k = kind(r.posLabel); (by[k] ??= []).push(r); }
+for (const [k, l] of Object.entries(by)) { console.log('\n==', k, 'positions', l.length, 'jurisdictions', new Set(l.map((r) => r.st)).size, 'holders', l.reduce((a, r) => a + +r.n, 0), 'open-ended', l.reduce((a, r) => a + +r.open, 0)); if (k !== 'other' && k !== 'legislator' && k !== 'judge') for (const r of l.sort((a, b) => name[a.st].localeCompare(name[b.st]))) console.log(' ', name[r.st].padEnd(22), r.pos.padEnd(11), r.posLabel.slice(0, 60).padEnd(60), 'n=' + r.n, 'open=' + r.open, 'last=' + (r.lastStart ?? '').slice(0, 10)); else console.log(l.sort((a, b) => b.n - a.n).slice(0, 40).map((r) => `${r.posLabel}(${r.n})`).join('; ')); }
+fs.writeFileSync('/tmp/claude-0/s/897627055868/scratchpad/us/stage/state-officials/wd_positions_inventory.json', JSON.stringify(rows.map((r) => ({ ...r, state: name[r.st], kind: kind(r.posLabel) })), null, 0));

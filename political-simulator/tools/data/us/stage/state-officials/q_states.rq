@@ -1,0 +1,4 @@
+SELECT ?st ?stLabel ?fips ?iso ?govpos ?govposLabel ?kind WHERE {
+  { ?st wdt:P31 wd:Q35657 . BIND("state" AS ?kind) } UNION { VALUES ?st { wd:Q61 wd:Q1183 wd:Q16635 wd:Q11703 wd:Q16641 wd:Q16644 } BIND("other" AS ?kind) }
+  OPTIONAL { ?st wdt:P883 ?fips } OPTIONAL { ?st wdt:P300 ?iso } OPTIONAL { ?st wdt:P1313 ?govpos }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }

@@ -1,0 +1,1 @@
+SELECT ?item ?fips ?pop ?itemLabel WHERE { ?item wdt:P774 ?fips ; wdt:P1082 ?pop . FILTER(?pop >= 30000) SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }
