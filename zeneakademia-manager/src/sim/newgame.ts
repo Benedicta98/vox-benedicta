@@ -23,7 +23,7 @@ import { recordYear } from './series.ts';
 import { makePlayer, type Role } from './player.ts';
 import type { MWorld, Method } from './types.ts';
 
-export interface NewGame { seed?: string; year?: number; focus?: string; role?: Role; name?: string; sex?: 0 | 1; major?: Major; events?: number }
+export interface NewGame { seed?: string; year?: number; focus?: string; role?: Role; name?: string; sex?: 0 | 1; major?: Major; events?: number; /** homokozó: a szabályokat megkerülő beavatkozások engedélyezettek (lásd sandbox.ts) */ sandbox?: boolean }
 /** Választható kezdőévek. A rövid megjegyzés tájékoztató; a kezdőállapot részletei (létszám, kultúra, pénzügyek) modellfeltevések. */
 export const START_YEARS: { y: number; note: string }[] = [
   { y: 1875, note: 'az Országos Magyar Királyi Zeneakadémia alapításának éve' }, { y: 1907, note: 'a Liszt Ferenc téri épület megnyitásának éve' }, { y: 1925, note: 'az intézmény ötvenedik éve' },
@@ -34,7 +34,7 @@ export function newWorld(o: NewGame = {}): MWorld {
   const y = Math.round(o.year ?? 2026), seed = o.seed ?? 'zm-' + y, L = realInstsAt(y), want = o.focus ?? 'lfze', focus = L.some((x) => x.id === want) ? want : L.some((x) => x.id === 'lfze') ? 'lfze' : L[0]?.id;
   if (!focus) throw new Error(`A(z) ${y}. évben még egyetlen intézmény sem működik az adatbázisban.`);
   const F = realInstById(focus)!, day = F.founded === y ? dayOf(y, 11, 15) : dayOf(y, 9, 1); // 1970 előtt a napsorszám negatív: itt nem szabad nullával összevetni
-  const m: MWorld = { format: FORMAT, dataVersion: `${DATA_VERSION}+${RESEARCH_VERSION}`, seed, id: 'z' + hashString(seed + '|' + y + '|' + focus).toString(36), parent: null, mode: 'observer', day, start: day, rng: {}, focus, insts: {}, people: {}, ctx: {}, rel: {},
+  const m: MWorld = { format: FORMAT, dataVersion: `${DATA_VERSION}+${RESEARCH_VERSION}`, seed, id: 'z' + hashString(seed + '|' + y + '|' + focus + (o.sandbox ? '|homokozo' : '')).toString(36), parent: null, mode: 'observer', day, start: day, rng: {}, focus, insts: {}, people: {}, ctx: {}, rel: {},
     trend: trendAt(y), methods: initMethods(), ensembles: [], works: [], chron: [], threads: [], feedback: {}, ser: {}, rank: [], stats: {}, player: null, commands: [], settings: { events: o.events ?? 1, pause: true }, seq: 1 };
   for (const iso of Object.keys(ECON)) m.ctx[iso] = initCtx(m, iso, y); initRelations(m);
   const lead: string[] = [], reserved = new Map<string, string>();
@@ -62,6 +62,7 @@ export function newWorld(o: NewGame = {}): MWorld {
   m.rank = all.map((i): [string, number] => [i.id, i.prestige]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
   const f = m.insts[focus];
   chron(m, 'found', `A szimuláció kezdete: ${fmtDate(day)} Kiemelt intézmény: ${f.name} (${f.city}). ${lead.length ? `A dokumentált vezető a kezdőévben: ${lead[0]}. ` : ''}Innen minden esemény a szimuláció terméke, nem dokumentált történet.`, { inst: focus, w: 1 });
+  if (o.sandbox) { m.sandbox = true; chron(m, 'sandbox', 'Ez a világ homokozó: a szabályokat megkerülő beavatkozások is lehetségesek, és mindegyik „Homokozó:” jelzéssel kerül a krónikába. A kapott eredmény szimuláció: nem valós adat és nem előrejelzés.', { inst: focus, w: 0.9 }); }
   if (o.role && o.role !== 'observer') { makePlayer(m, f, o.role, o); assignTeachers(m, f); }
   ensureProfiles(m); feedbackYear(m); recordYear(m);
   return m;

@@ -68,7 +68,7 @@ export interface Fin { cash: number; debt: number; /** alapítványi vagyon */ e
 export interface Proposal {
   id: string; inst: InstId; kind: string; by: PersonId | null; day: number; due: number; title: string; why: string; data: Record<string, unknown>;
   /** elmozdulás a pedagógiai térben, ha elfogadják (PDIMS sorrendje) */ shift: number[]; /** éves költség (millió), előjeles */ cost: number;
-  state: 'open' | 'passed' | 'failed' | 'withdrawn'; /** igen, nem, tartózkodás, és (műfaji kérdésnél) azok száma, akik nem szavaztak, mert a kérdésben nincs ismert álláspontjuk */ votes?: [number, number, number, number?]; /** akik nem szavaztak: a kérdésben nincs ismert (dokumentált) álláspontjuk */ unk?: PersonId[]; /** név szerinti szavazatok: 1 igen, −1 nem, 0 tartózkodás */ roll?: Record<PersonId, number>; /** a játékos szavazata vagy döntése kell */ mine?: boolean; level: 'senate' | 'rector' | 'dept';
+  state: 'open' | 'passed' | 'failed' | 'withdrawn'; /** igen, nem, tartózkodás, és (műfaji kérdésnél) azok száma, akik nem szavaztak, mert a kérdésben nincs ismert álláspontjuk */ votes?: [number, number, number, number?]; /** akik nem szavaztak: a kérdésben nincs ismert (dokumentált) álláspontjuk */ unk?: PersonId[]; /** név szerinti szavazatok: 1 igen, −1 nem, 0 tartózkodás */ roll?: Record<PersonId, number>; /** a játékos szavazata vagy döntése kell */ mine?: boolean; level: 'senate' | 'rector' | 'dept'; /** homokozó-beavatkozás döntötte el, nem szavazás */ forced?: boolean;
 }
 export interface Election { day: number; office: string; of?: string; /** jelöltek: azonosító, név, szavazatok fordulónként */ cands: { id: PersonId; name: string; votes: number[]; prog: string }[]; winner: PersonId | null; note?: string; /** a fenntartó felülbírálta a testület döntését */ override?: boolean }
 export interface School { id: string; name: string; head: PersonId | null; pos: number[]; share: number; since: number; /** arány évenként */ hist: number[] }
@@ -109,7 +109,7 @@ export interface Method {
   /** hatás a képességek fejlődésére (SKILLS sorrendje; 1 = semleges) */ fx: number[]; /** hatás az elégedettségre és a terhelésre */ well: number; stress: number;
   /** mennyi tanári felkészültség kell hozzá (pedagógiai készség küszöbe) */ need: number; /** óraigény a szokásoshoz képest */ time: number;
 }
-export type ChronKind = 'lead' | 'elect' | 'reform' | 'dept' | 'fin' | 'art' | 'intl' | 'ctx' | 'career' | 'found' | 'infra' | 'staff';
+export type ChronKind = 'lead' | 'elect' | 'reform' | 'dept' | 'fin' | 'art' | 'intl' | 'ctx' | 'career' | 'found' | 'infra' | 'staff' | 'sandbox';
 export interface Chron { day: number; kind: ChronKind; text: string; inst?: InstId; who?: PersonId[]; /** súly 0…1: a régi, kis súlyú bejegyzések kikerülnek */ w: number }
 export interface Thread { id: string; kind: string; inst: InstId; stage: number; day: number; next: number; actors: PersonId[]; data: Record<string, number | string>; over: boolean }
 export interface Option { id: string; label: string; hint?: string }
@@ -118,6 +118,7 @@ export interface Player {
   id: PersonId; log: { day: number; text: string }[]; inbox: Decision[]; /** havi cselekvési pontok */ actions: number;
   /** a hallgató időbeosztása: gyakorlás, kamarazene, elmélet, alkotás, kapcsolatépítés (összeg 1) */ focus: number[];
   /** folyamatban lévő pályázatok */ apps: { kind: string; inst: InstId; of?: string; day: number }[]; /** a szürke hétköznapokat a gép viszi */ auto: boolean; founded?: InstId;
+  /** megfigyelő módban a karaktert a gép viszi: itt marad meg, mire volt állítva előtte a gépi döntés */ was?: boolean;
 }
 export interface Command { k: string; [x: string]: unknown }
 export interface Settings { /** eseménysűrűség szorzója */ events: number; /** megálljon-e az idő döntésnél */ pause: boolean }
@@ -125,6 +126,7 @@ export interface Settings { /** eseménysűrűség szorzója */ events: number; 
 export interface Link { kind: 'gps'; world: string; seed: string; /** a legutóbb átvett GPS-nap */ day: number; /** a visszahatás legutóbbi átadásának éve */ fb?: number }
 export interface MWorld {
   format: number; dataVersion: string; seed: string; id: string; parent: string | null; mode: 'play' | 'observer';
+  /** homokozó: a szabályokat megkerülő beavatkozások engedélyezettek; minden beavatkozás „Homokozó:” jelzéssel kerül a krónikába */ sandbox?: boolean;
   day: number; start: number; rng: Record<string, RngState>;
   focus: InstId; insts: Record<InstId, Inst>; people: Record<PersonId, P>;
   ctx: Record<Iso, Ctx>; /** országok közti viszony −100…100, kulcs 'AAA|BBB' ábécérendben */ rel: Record<string, number>;

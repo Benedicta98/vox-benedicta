@@ -20,7 +20,7 @@ export function intl(a: App): Child {
   return [head('Nemzetközi kapcsolatok', `${R.length} intézmény ${isos.length} országban`, tabs([['rank', 'Rangsor'], ['part', 'Partnerek és mobilitás', i.partners.length], ['ctry', 'Országok']], tab, (x) => a.set('i-tab', x))),
     h('div', { class: 'pb', key: 'intl-' + tab }, tab === 'rank' ? [
       tbl(['#', 'Intézmény', 'Város', 'Ország', 'Presztízs', 'Hallgatók', 'Pedagógiai irány'], R.map((o, k) => [k + 1, h('span', null, h('button', { type: 'button', class: 'pl', onclick: () => a.watch(o.id) }, o.name), o.id === m.focus ? tag('kiemelt') : null, o.id === i.id && o.id !== m.focus ? tag('megtekintve') : null, o.q ? null : tag('a játékban alapított', 'sim')), o.city, countryName(o.iso), pts(o.prestige), num(headcount(o)), plabel(o.pos)])),
-      !m.player && i.id !== m.focus ? h('div', { class: 'acts' }, btn(`A megfigyelés áthelyezése ide: ${i.short}`, () => { if (a.cmd({ k: 'watch', inst: i.id }).ok) a.say(`Kiemelt intézmény: ${i.name}.`); }, { kind: 'pri' })) : null,
+      a.free && i.id !== m.focus ? h('div', { class: 'acts' }, btn(`A megfigyelés áthelyezése ide: ${i.short}`, () => { if (a.cmd({ k: 'watch', inst: i.id }).ok) a.say(`Kiemelt intézmény: ${i.name}.`); }, { kind: 'pri' })) : null,
       note('A rangsor a szimuláció éves, novemberi összesítése a presztízs alapján: nem valós rangsor. Az intézmény nevére kattintva minden képernyő azt az intézményt mutatja; teljes részletességgel mindig a kiemelt intézményt követi a szimuláció.'),
     ] : tab === 'part' ? grid(
       sec('Partnerintézmények', i.partners.length ? i.partners.map((p, k) => { const o = m.insts[p.with]; return o ? h('div', { key: k }, kv(h('button', { type: 'button', class: 'pl', onclick: () => a.watch(o.id) }, o.name), p.kind === 'joint' ? 'közös képzés' : 'csereprogram', `${o.city} · ${p.since} óta`), meter(p.v, { label: `mélység ${pts(p.v)}` })) : null; }) : empty('Az intézménynek még nincs partnere.'),
@@ -72,7 +72,7 @@ export function map(a: App): Child {
   ];
 }
 
-const KIND: Record<ChronKind, string> = { lead: 'vezetés', elect: 'választás', reform: 'reform', dept: 'szervezet', fin: 'pénzügy', art: 'művészet', intl: 'nemzetközi', ctx: 'környezet', career: 'pályák', found: 'alapítás', infra: 'infrastruktúra', staff: 'oktatói kar' };
+const KIND: Record<ChronKind, string> = { lead: 'vezetés', elect: 'választás', reform: 'reform', dept: 'szervezet', fin: 'pénzügy', art: 'művészet', intl: 'nemzetközi', ctx: 'környezet', career: 'pályák', found: 'alapítás', infra: 'infrastruktúra', staff: 'oktatói kar', sandbox: 'homokozó' };
 export function archive(a: App): Child {
   const m = a.m!, i = a.i, tab = a.get<'chron' | 'doc' | 'world' | 'data'>('a-tab', 'chron'), scope = a.get<string>('a-scope', 'inst'), kind = a.get<string>('a-kind', ''), lim = a.get<number>('a-lim', 120), y0 = yr(m.start);
   const body = (): Child => {

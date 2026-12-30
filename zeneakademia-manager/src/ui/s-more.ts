@@ -8,12 +8,12 @@ import { srcLine } from './s-research.ts';
 import { profileDoc, profileModel, profileSim } from './s-profile.ts';
 import { countryName } from '../sim/context.ts';
 import { ageOf, deptOf, liveDepts, studentsOf, teachersOf } from '../sim/core.ts';
-import { AREA_HU, AREAS, capFirst, headOf, viceBase, viceTitle, MAJOR_HU, PATH, PATHS, PAXES, PD, PDIM, PDIMS, plabel, PROG_HU, RANKS, SKILL_HU, SKILLS, STYLE_HU, STYLES, TRAIT_HU, TRAITS } from '../sim/dims.ts';
+import { AREA_HU, AREAS, capFirst, headOf, viceBase, viceTitle, MAJOR_HU, MAJORS, type Major, PATH, PATHS, PAXES, PD, PDIM, PDIMS, plabel, PROG_HU, RANKS, SKILL_HU, SKILLS, STYLE_HU, STYLES, TRAIT_HU, TRAITS } from '../sim/dims.ts';
 import { canFound } from '../sim/found.ts';
 import { fmtM, genreTopic, VICE_HU, votersOf } from '../sim/gov.ts';
 import { TOPIC_HU } from '../sim/adims.ts';
 import { MDIMS } from '../sim/methods.ts';
-import { ROLE_HU, roleOf } from '../sim/player.ts';
+import { canTake, ROLE_HU, roleOf, type Role } from '../sim/player.ts';
 import { num } from '../engine/index.ts';
 import type { App, Sheet } from './app.ts';
 import type { P } from '../sim/types.ts';
@@ -48,6 +48,9 @@ function personSheet(a: App, id: string): [string, Child] {
       me.s && p.t && p.inst === me.inst && p.major === me.major && me.s.teacher !== p.id ? btn('Őt kérem főtárgytanáromnak', () => a.cmd({ k: 'teacher', id: p.id }), { kind: 'pri' }) : null,
       me.t && mine && p.t && p.inst !== me.inst && (mine.rector === me.id || me.t.office === 'head' || me.t.office === 'dean') ? btn('Meghívom az intézményembe', () => a.cmd({ k: 'offer', who: p.id })) : null,
       me.t && mine && mine.rector === me.id && p.t && p.inst === me.inst ? [select(vo, Object.keys(VICE_HU).map((k) => [k, capFirst(viceTitle(mine, k))] as [string, string]), (v) => a.set('ap-of', v), 'Terület'), btn(`Kinevezem: ${viceBase(mine)}`, () => a.cmd({ k: 'appoint', of: vo, who: p.id }))] : null) : null,
+    !a.char && canTake(p) ? h('div', { class: 'acts' }, btn('Ezzel a szereplővel játszom', () => a.join({ k: 'take', who: p.id }), { kind: 'pri', ico: 'play' })) : null,
+    m.sandbox && p.kind === 'teacher' && p.t && !p.you ? box('sim', 'Homokozó', h('div', { class: 'acts' }, p.inst !== a.i.id ? btn(`Áthívom ide: ${a.i.short}`, () => a.cmd({ k: 'sandbox', op: 'hire', inst: a.i.id, who: p.id })) : btn('Kinevezés a Homokozó képernyőn', () => { a.set('sb-tab', 'lead'); a.set('sb-who', p.id); a.go('sandbox'); })),
+      p.q ? h('p', { class: 'note' }, 'Valós személy áthívása vagy kinevezése a játékos beavatkozása: a krónika jelzi, hogy nem dokumentált tény. A dokumentált álláspontja, a szakmai profilja és a jellemzői a homokozóban sem írhatók át.') : null) : null,
   ]];
 }
 function deptSheet(a: App, id: string): [string, Child] {
@@ -58,7 +61,7 @@ function deptSheet(a: App, id: string): [string, Child] {
       d.method ? kv('Támogatott módszer', m.methods[d.method]?.name ?? '–') : null, d.cur?.some((v) => Math.abs(v) > 0.001) ? kv('Tantervi eltérés', AREAS.map((k, x) => ((d.cur![x] ?? 0) ? `${AREA_HU[k].toLowerCase()} ${d.cur![x] > 0 ? '+' : '−'}${Math.abs(Math.round(d.cur![x] * 100))}` : '')).filter(Boolean).join(', ')) : null),
     box('mod', `Pedagógiai profil: ${plabel(d.pos)}`, [...PAXES, 'breadth' as const].map((q) => dimRow(PDIM[q].name, PDIM[q].lo, PDIM[q].hi, d.pos[PD[q]], { ref: i.pos[PD[q]] })), h('p', { class: 'note' }, 'A tanszék profilja a tagok befolyással súlyozott átlaga; a vékony vonal az intézmény egésze.')),
     sec('Oktatók', T.map((p) => kv(who(a, p.id, { tag: true }), RANKS[p.t!.rank], m.methods[p.t!.method]?.name))),
-    isHead ? box('sim', 'Tanszékvezetői javaslatok', h('div', { class: 'fr' }, select(mid, Object.values(m.methods).map((x) => [x.id, x.name] as [string, string]), (v) => a.set('dp-m', v), 'Módszer'), btn('A tanszék támogatott módszere', () => a.propose('deptmethod', { dept: d.id, id: mid }))),
+    isHead || a.direct ? box('sim', a.direct ? 'Tanszéki szabályok (homokozó: azonnal életbe lépnek)' : 'Tanszékvezetői javaslatok', h('div', { class: 'fr' }, select(mid, Object.values(m.methods).map((x) => [x.id, x.name] as [string, string]), (v) => a.set('dp-m', v), 'Módszer'), btn('A tanszék támogatott módszere', () => a.propose('deptmethod', { dept: d.id, id: mid }))),
       h('div', { class: 'fr' }, select(String(t), ao, (v) => a.set('dp-t', +v), 'Több'), select(String(f), ao, (v) => a.set('dp-f', +v), 'Kevesebb'), btn('Tanszéki tantervi eltérés', () => a.propose('deptcur', { dept: d.id, from: f, to: t }), { off: f === t }))) : null,
     a.member && liveDepts(i).length > 2 && !d.closed ? h('div', { class: 'acts' }, btn('Javaslat a tanszék megszüntetésére', () => a.propose('dept.close', { id: d.id }), { kind: 'danger', small: true })) : null,
   ]];
@@ -86,10 +89,29 @@ export function sheet(a: App, s: Sheet): [string, Child] { return s.k === 'perso
 
 const ACTS: [string, string, string, ('student' | 'teacher' | 'alum')[]][] = [['practice', 'Gyakorlás', 'technika, de nő a terhelés', ['student', 'teacher', 'alum']], ['study', 'Elemzés, olvasás', 'elmélet és művészi intelligencia', ['student', 'teacher', 'alum']], ['teach', 'Módszertani munka', 'pedagógiai készség', ['teacher']], ['concert', 'Hangverseny', 'ismertség és kapcsolatok', ['student', 'teacher', 'alum']], ['compose', 'Komponálás', 'új mű', ['student', 'teacher', 'alum']], ['ensemble', 'Együttes alapítása', 'társak a saját intézményből', ['student', 'teacher']], ['network', 'Kapcsolatépítés', 'szakmai kapcsolatok', ['student', 'teacher', 'alum']], ['rest', 'Pihenés', 'csökken a terhelés', ['student', 'teacher', 'alum']]];
 const FOCUS = ['Gyakorlás', 'Kamarazene', 'Elmélet', 'Alkotás', 'Kapcsolatépítés'];
+export const ROLE_NOTE: Record<Role, string> = { observer: 'nincs karakter: a világ magától él', student: 'felvételtől a diplomáig, aztán pályaválasztás', teacher: 'tanítás, saját módszer, pályázatok', head: 'egy tanszék élén: módszer, tantervi eltérés', dean: 'egy kar élén, a szenátus tagjaként', vice: 'a rektor helyetteseként, javaslattételi joggal', rector: 'az intézmény élén: költségvetés, beruházás, kinevezések' };
+const JOIN: Role[] = ['student', 'teacher', 'head', 'dean', 'vice', 'rector'];
+/** Megfigyelő mód: a világ magától él. Ha van karakter, a gép viszi, és vissza lehet térni hozzá; ha nincs, be lehet lépni a játékba. */
+function observer(a: App): Child {
+  const m = a.m!, c = a.char, pl = m.player, v = a.i, role = a.get<Role>('jn-r', 'teacher'), name = a.get<string>('jn-n', ''), sex = a.get<0 | 1>('jn-x', 1), major = a.get<Major>('jn-m', 'piano');
+  return [head('Megfigyelő mód', c ? 'a karakteredet a gép viszi' : 'a világ magától él'), h('div', { class: 'pb', key: 'career-obs' }, grid(
+    sec('Hogyan működik', h('p', null, c ? 'Megfigyelő módban a világ magától él, és a karakteredet is a gép viszi: szavaz, dönt és halad a pályáján, ahogy a többi szereplő. Az idő nem áll meg a rád váró ügyeknél. Bármikor visszatérhetsz hozzá: onnan folytatod, ahová közben jutott.' : 'Megfigyelő módban nincs játékos karakter: az oktatók, a hallgatók, a szenátusok és a rektorok maguk hozzák a döntéseiket. Az idő a felső sávban indítható; a „+1 év” gomb egy tanévet léptet.'),
+      h('p', null, 'A kiemelt intézményt a szimuláció teljes részletességgel követi; a Nemzetközi kapcsolatok képernyőn bármelyik intézmény megtekinthető, és a megfigyelés áthelyezhető.'), kv('Kiemelt intézmény', instBtn(a, m.focus)),
+      note('A megfigyelő mód a felső sáv szem ikonjával bármikor be- és kikapcsolható.')),
+    c && pl ? sec('A karaktered', kv('Név', who(a, c.id)), kv('Szerep', roleText(m, c)), kv('Intézmény', c.inst && m.insts[c.inst] ? instBtn(a, c.inst) : 'jelenleg intézményen kívül'),
+      h('div', { class: 'acts', style: 'margin-top:10px' }, btn('Vissza a karakteremhez', () => a.observe(false), { kind: 'pri', ico: 'play' }), btn('Elengedem a karakteremet', () => a.cmd({ k: 'release' }), { kind: 'quiet' })),
+      note('Ha elengeded, a szimuláció közönséges szereplője lesz; utána új szereplővel léphetsz be, vagy átvehetsz egy meglévőt (akár őt magát is).'),
+      pl.log.length ? [h('p', { style: 'margin-top:18px' }, h('b', null, 'A pályanapló legutóbbi bejegyzései')), pl.log.slice(-6).reverse().map((l, k) => h('div', { key: k }, ev(l.day, l.text)))] : null)
+    : sec('Belépés a játékba', h('p', null, 'Bármikor beléphetsz egy új, generált szereplővel: a megtekintett intézménybe érkezel, a választott szerepben.'), kv('Intézmény', v.name, 'a felső sávban vagy a Nemzetközi kapcsolatok képernyőn váltható'),
+      h('div', { class: 'rolegrid', style: 'margin-top:10px' }, JOIN.map((r) => h('button', { key: r, type: 'button', class: r === role ? 'on' : '', 'aria-pressed': r === role ? 'true' : 'false', onclick: () => a.set('jn-r', r) }, h('b', null, ROLE_HU[r]), h('small', null, ROLE_NOTE[r])))),
+      h('div', { class: 'fr', style: 'margin-top:12px' }, field('A karaktered neve', name, (x) => a.set('jn-n', x), { max: 40, ph: 'ha üres, a játék ad nevet' }), h('label', { class: 'field' }, h('span', null, 'Szak'), select(major, MAJORS.map((x) => [x, MAJOR_HU[x]] as [string, string]), (x) => a.set('jn-m', x), 'Szak')), h('label', { class: 'field' }, h('span', null, 'Megszólítás'), seg([[1, 'nő'], [0, 'férfi']], sex, (x) => a.set('jn-x', x)))),
+      h('div', { class: 'acts' }, btn(`Belépek: ${v.short}`, () => a.join({ k: 'join', inst: v.id, role, name, sex, major }), { kind: 'pri', ico: 'play' })),
+      role !== 'student' && role !== 'teacher' ? note('Vezetőként a hivatalban lévő helyére lépsz: ez a játék feltétele, nem dokumentált tény.') : null,
+      note('Meglévő generált szereplő is átvehető: a szereplő lapján az „Ezzel a szereplővel játszom” gombbal. Valós személy nem vehető át.'))))];
+}
 export function career(a: App): Child {
   const m = a.m!, pl = m.player, p = a.me, v = a.i;
-  if (!pl || !p) return [head('Megfigyelő mód', 'a világ magától él'), h('div', { class: 'pb', key: 'career' }, grid(sec('Hogyan működik', h('p', null, 'Megfigyelő módban nincs játékos karakter: az oktatók, a hallgatók, a szenátusok és a rektorok maguk hozzák a döntéseiket. Az idő a felső sávban indítható; a „+1 év” gomb egy tanévet léptet.'),
-    h('p', null, 'A kiemelt intézményt a szimuláció teljes részletességgel követi; a Nemzetközi kapcsolatok képernyőn bármelyik intézmény megtekinthető, és a megfigyelés áthelyezhető.'), kv('Kiemelt intézmény', instBtn(a, m.focus)), note('Szereplővel (hallgatóként, oktatóként, tanszékvezetőként, dékánként, rektorhelyettesként vagy rektorként) új játék a főmenüből indítható.'))))];
+  if (!pl || !p) return observer(a);
   const role = roleOf(m), i = m.insts[p.inst ?? ''], kind = p.kind === 'gone' ? 'alum' : p.kind, votes = i ? i.proposals.filter((x) => x.state === 'open' && x.mine && x.roll?.[p.id] === undefined) : [], fo = a.get<number[]>('cf', pl.focus), cf = canFound(m, p), fn = a.get<string>('fd-n', ''), fc = a.get<string>('fd-c', ''), fi = a.get<string>('fd-i', p.home), np = a.get<string>('np', p.a?.path ?? 'teacher');
   const paths = PATHS.filter((d) => (!d.majors || d.majors.includes(p.major)) && !(d.not ?? []).includes(p.major));
   return [head([p.name, tag('te', 'you')], roleText(m, p)), h('div', { class: 'pb', key: 'career' }, grid(
@@ -105,20 +127,22 @@ export function career(a: App): Child {
       pl.apps.length ? pl.apps.slice(-5).map((x, k) => h('div', { key: k }, kv(x.kind === 'job' ? 'Oktatói pályázat' : x.kind === 'admission' ? 'Felvételi' : x.kind === 'rector' ? 'Rektorjelöltség' : x.kind === 'dean' ? 'Dékáni pályázat' : 'Tanszékvezetői pályázat', m.insts[x.inst]?.short ?? '–', dt(x.day)))) : null),
     sec('Saját intézmény alapítása', cf.ok ? box('sim', 'Új zeneakadémia', field('Név', fn, (x) => a.set('fd-n', x), { max: 60 }), field('Város', fc, (x) => a.set('fd-c', x), { max: 40 }), h('div', { class: 'fr' }, select(fi, Object.keys(m.ctx).map((k) => [k, countryName(k)] as [string, string]), (x) => a.set('fd-i', x), 'Ország'), btn('Megalapítom', () => a.cmd({ k: 'found', name: fn, city: fc, iso: fi }), { kind: 'pri', off: fn.trim().length < 3 || fc.trim().length < 2 })),
       h('p', { class: 'note' }, 'Kis magánintézmény jön létre a saját pedagógiai álláspontoddal; az első oktatók a szakmai körödből kerülnek ki, te leszel a rektor.')) : h('p', { class: 'note' }, cf.why)),
+    sec('Megfigyelő mód', h('p', null, 'Bármikor megfigyelőre válthatsz: a karakteredet addig a gép viszi, te pedig szabadon nézheted bármelyik intézményt. Amikor visszatérsz, onnan folytatod, ahová a karaktered közben jutott.'),
+      h('div', { class: 'acts' }, btn('Megfigyelő módba váltok', () => a.observe(true)), btn('Elengedem a karakteremet', () => a.cmd({ k: 'release' }), { kind: 'quiet' })), note('Elengedés után a karaktered a szimuláció közönséges szereplője lesz; megfigyelőként bármikor beléphetsz új szereplővel, vagy átvehetsz egy meglévőt.')),
     sec('Pályanapló', pl.log.length ? pl.log.slice(-40).reverse().map((l, k) => h('div', { key: k }, ev(l.day, l.text))) : empty('Még üres.'))))];
 }
 export function saves(a: App): Child {
   return [head('Mentések', a.store.persistent ? 'a böngésző tárolójában' : 'a tárolás ebben a böngészőben nem tartós: fájlba mentve megőrizhető'), h('div', { class: 'pb', key: 'saves' }, grid(
     sec('Játékállás', h('div', { class: 'acts' }, btn('Mentés most', () => void a.save(false), { kind: 'pri', ico: 'save' }), btn('Mentés fájlba', () => void a.exportFile()), h('label', { class: 'btn ghost' }, 'Betöltés fájlból', h('input', { type: 'file', accept: '.zmsave,.txt', style: 'display:none', onchange: (e: Event) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) void f.text().then((t) => a.importText(t)); } }))),
       toggle('Automatikus mentés tanévkezdéskor', a.autosave, (v) => a.setAutosave(v)), h('div', { class: 'acts' }, btn('Vissza a főmenübe', () => a.quit(), { kind: 'ghost' }))),
-    sec('Mentett állások', a.saves.length ? a.saves.map((s) => h('div', { class: 'card', key: s.id }, h('h4', null, s.name, s.auto ? tag('automatikus') : null, s.linked ? tag('közös világ') : null), h('small', null, `${s.inst} · ${s.who} · ${dt(s.day)} · ${num(s.size / 1048576, 1)} MB`), h('div', { class: 'acts' }, btn('Betöltés', () => void a.load(s.id), { small: true }), btn('Törlés', () => void a.remove(s.id), { small: true, kind: 'quiet' })))) : empty('Még nincs mentés.'))))];
+    sec('Mentett állások', a.saves.length ? a.saves.map((s) => h('div', { class: 'card', key: s.id }, h('h4', null, s.name, s.auto ? tag('automatikus') : null, s.linked ? tag('közös világ') : null, s.sandbox ? tag('homokozó') : null), h('small', null, `${s.inst} · ${s.who} · ${dt(s.day)} · ${num(s.size / 1048576, 1)} MB`), h('div', { class: 'acts' }, btn('Betöltés', () => void a.load(s.id), { small: true }), btn('Törlés', () => void a.remove(s.id), { small: true, kind: 'quiet' })))) : empty('Még nincs mentés.'))))];
 }
 export function settings(a: App): Child {
   const m = a.m!;
   return [head('Beállítások'), h('div', { class: 'pb', key: 'settings' }, grid(
     sec('Megjelenés', seg([['auto', 'rendszer szerint'], ['dark', 'sötét'], ['light', 'világos']], a.theme, (v) => a.setTheme(v as 'auto' | 'dark' | 'light'), 'Megjelenés')),
-    sec('Játékmenet', slider('Eseménysűrűség', m.settings.events, 0.25, 3, 0.25, (v) => a.cmd({ k: 'events', v }, true), (v) => `${num(v, 2)}×`, { sub: 'mozgalmak, viták, váratlan helyzetek gyakorisága' }), m.player ? toggle('Az idő megáll, ha döntened kell', m.settings.pause, (on) => a.cmd({ k: 'pause', on }, true)) : null),
-    sec('A világ', kv('Mag', m.seed), kv('Kezdőnap', dt(m.start)), kv('Mód', a.L ? 'összekapcsolva a politikai szimulációval' : 'önálló'), a.L ? kv('Politikai világ', a.L.gps.scenario, `${dt(a.L.gps.day)} · kiemelt ország: ${countryName(a.L.gps.focus)}`) : null, kv('Adatváltozat', m.dataVersion), kv('Szereplők', num(Object.keys(m.people).length)), kv('Intézmények', num(Object.keys(m.insts).length)),
+    sec('Játékmenet', slider('Eseménysűrűség', m.settings.events, 0.25, 3, 0.25, (v) => a.cmd({ k: 'events', v }, true), (v) => `${num(v, 2)}×`, { sub: 'mozgalmak, viták, váratlan helyzetek gyakorisága' }), a.me ? toggle('Az idő megáll, ha döntened kell', m.settings.pause, (on) => a.cmd({ k: 'pause', on }, true)) : null),
+    sec('A világ', kv('Mag', m.seed), kv('Kezdőnap', dt(m.start)), kv('Mód', a.L ? 'összekapcsolva a politikai szimulációval' : 'önálló'), kv('Játékmód', m.sandbox ? 'homokozó' : 'szabályos játék', m.sandbox ? (m.parent ? `egy szabályos játékból nyílt ág · ${num(m.stats.sandbox ?? 0)} beavatkozás` : `${num(m.stats.sandbox ?? 0)} beavatkozás`) : 'homokozó-ág a Homokozó képernyőn nyitható'), kv('Nézőpont', m.mode === 'observer' ? (m.player ? 'megfigyelő (a karaktert a gép viszi)' : 'megfigyelő') : 'játékos karakterrel'), a.L ? kv('Politikai világ', a.L.gps.scenario, `${dt(a.L.gps.day)} · kiemelt ország: ${countryName(a.L.gps.focus)}`) : null, kv('Adatváltozat', m.dataVersion), kv('Szereplők', num(Object.keys(m.people).length)), kv('Intézmények', num(Object.keys(m.insts).length)),
       note('Azonos magból és azonos döntésekből mindig ugyanaz a világ lesz.'))))];
 }
 export { DOC };

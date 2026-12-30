@@ -9,6 +9,11 @@ export { h, render, type Child, type V } from '../../../political-simulator/src/
 export { btn, iconBtn, icon, tabs, seg, sec, kv, empty, dot, note, stat, meter, row, slider, select, field, toggle } from '../../../political-simulator/src/ui/kit.ts';
 export { table, bars, stack, hemicycle, spark, CAT, hover, esc } from '../../../political-simulator/src/ui/charts.ts';
 
+/** A Zeneakadémia Manager saját ikonjai (a közös készletben nincs megfelelőjük), a közös készlet rajzolási módjával. */
+const ZI: Record<string, string> = { eye: 'M2.5 12s3.5-6.2 9.5-6.2 9.5 6.2 9.5 6.2-3.5 6.2-9.5 6.2S2.5 12 2.5 12zM12 9.1a2.9 2.9 0 1 0 0 5.8 2.9 2.9 0 0 0 0-5.8z' };
+export const zicon = (n: string, size = 20): V => h('svg', { viewBox: '0 0 24 24', width: size, height: size, class: 'ico', 'aria-hidden': 'true' }, h('path', { d: ZI[n], fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+/** Ikongomb saját ikonnal; a kinézete és a kapcsolóállapota a közös készlet ikongombjáé. */
+export const zib = (ico: string, label: string, f: () => void, on = false): V => h('button', { type: 'button', class: `ib${on ? ' on' : ''}`, 'aria-label': label, title: label, onclick: f, 'aria-pressed': on ? 'true' : 'false' }, zicon(ico));
 export const pc = (x: number, dg = 0): string => `${num(x * 100, dg)}%`;
 /** 0…1 közötti modellérték 0–100-as pontszámként. */
 export const pts = (x: number): string => String(Math.round(x * 100));

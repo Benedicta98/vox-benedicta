@@ -60,7 +60,8 @@ zeneakademia-manager/
 | `intl.ts` | presztízs és rangsor, partnerségek, részképzés, mobilitás, országos visszahatás |
 | `career.ts` | a végzettek életpályái tizennégy pályán |
 | `events.ts` | eseményszálak: esély, indulás, döntés, következmény |
-| `player.ts` | a játékos: szerepek, parancsok, pályázatok, javaslatok, saját módszer |
+| `player.ts` | a játékos: szerepek, parancsok, pályázatok, javaslatok, saját módszer; a megfigyelő mód be- és kikapcsolása, a karakter elengedése, belépés játék közben, generált szereplő átvétele |
+| `sandbox.ts` | homokozó: a szabályos utat megkerülő beavatkozások parancsai és a homokozó-ág; csak homokozó-világban hajthatók végre, és mind a krónikába kerül (lásd [HOMOKOZO.md](HOMOKOZO.md)) |
 | `found.ts` | intézményalapítás; a kiemelt intézmény váltása |
 | `series.ts` | évenkénti idősorok |
 | `tick.ts` | a léptető |
@@ -122,16 +123,18 @@ A szabályok egy helyen, a `src/sim/people.ts` és a `src/data/db.ts` fájlban v
 
 ## A felület (`src/ui`)
 
-A képernyők tiszta függvények: az `App` állapotából virtuális DOM-fát adnak, böngésző nélkül is felépíthetők (`tests/ui.test.ts`). Tizenkét fő képernyő van négy csoportban, továbbá a játékos pályája, a mentések és a beállítások.
+A képernyők tiszta függvények: az `App` állapotából virtuális DOM-fát adnak, böngésző nélkül is felépíthetők (`tests/ui.test.ts`). Tizenkét fő képernyő van négy csoportban, továbbá a játékos pályája, a homokozó, a mentések és a beállítások.
 
 | Csoport | Képernyők |
 |---|---|
 | Intézmény | Intézményi áttekintés, Tanszékek, Oktatók, Hallgatók |
 | Működés | Szenátus, Tantervek, Művészeti élet, Pénzügyek, Infrastruktúra |
 | Világ | Nemzetközi kapcsolatok, Pedagógiai térkép, Történelmi archívum |
-| Játék | Pályám (megfigyelőként: Megfigyelő mód), Mentések, Beállítások |
+| Játék | Pályám (megfigyelőként: Megfigyelő mód), Homokozó, Mentések, Beállítások |
 
 Három elrendezés: asztali (oldalsó menü), táblagép (ikonsáv, 1180 képpont alatt), mobil (alsó fülsor és teljes képernyős részletlap, 760 képpont alatt). Világos és sötét téma.
+
+A felső sáv szem ikonja a megfigyelő módot kapcsolja. A felület három dolgot különböztet meg: a karaktert, akit a játékos éppen maga irányít (`a.me`, csak játék módban); a karaktert, aki megvan, akár a gép viszi (`a.char`); és azt, hogy a nézőpont szabad-e (`a.free`). Homokozó-világban a „közvetlen szerkesztés” kapcsoló (`a.direct`) a javaslattevő űrlapokat azonnali életbe léptetésre váltja; ez a felület beállítása, a világ állapotának nem része.
 
 A személyi lap három doboza mindig külön mutatja a dokumentált pályát (forrással), a szimulációbeli állapotot és a játékértékeket.
 

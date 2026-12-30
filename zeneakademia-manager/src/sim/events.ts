@@ -113,6 +113,18 @@ export function eventsMonth(m: MWorld): void {
   if (m.threads.length > 60) m.threads = m.threads.filter((t) => !t.over).concat(m.threads.filter((t) => t.over).slice(-30));
   aiFounding(m);
 }
+/** A homokozóban elindítható események, a felületen megjelenő nevükkel. */
+export const EVENT_HU: [string, string][] = [['donor', 'Nagyobb adomány feltétellel'], ['protest', 'Hallgatói tiltakozás'], ['petition', 'Oktatói petíció'], ['offer', 'Külső ajánlat egy vezető oktatónak'], ['pressure', 'Politikai nyomás'], ['crisis', 'Műszaki vészhelyzet'], ['conflict', 'Szakmai vita elmérgesedése'], ['invite', 'Meghívás külföldi vendégszereplésre']];
+/**
+ * Homokozó: egy esemény azonnali elindítása az esély kivárása nélkül. Az esemény ugyanúgy zajlik le, mint máskor: ha a játékos
+ * dönt (rektorként, játék módban), a postaládájába kerül, különben az intézmény vezetése dönt. Ha a helyzethez nincsenek meg
+ * a szereplők (például nincs két generált oktató, akik között vita támadhatna), null.
+ */
+export function fireEvent(m: MWorld, i: Inst, kind: string): { title: string; mine: boolean } | null {
+  const e = DEF[kind]; if (!e) return null; const r = rngOf(m, 'ev:' + i.id), x = e.make(m, i, r); if (!x) return null; addStat(m, 'events');
+  if (playerDecides(m, i)) { m.player!.inbox.push({ id: uid(m, 'q'), day: m.day, due: m.day + 30, inst: i.id, kind: e.id, title: x.title, body: x.body, options: x.options, data: x.data }); return { title: x.title, mine: true }; }
+  outcome(m, i, e.resolve(m, i, x.data, e.ai(m, i, x.data, r), r), x.actors); return { title: x.title, mine: false };
+}
 /** A játékos döntése egy postaládában lévő ügyben. */
 export function decideEvent(m: MWorld, id: string, opt: string): boolean {
   const pl = m.player; if (!pl) return false; const k = pl.inbox.findIndex((d) => d.id === id); if (k < 0) return false; const d = pl.inbox[k], e = DEF[d.kind], i = m.insts[d.inst];

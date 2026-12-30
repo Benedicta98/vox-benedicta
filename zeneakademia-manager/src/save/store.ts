@@ -2,7 +2,7 @@
 import type { MWorld } from '../sim/types.ts';
 /** A mentés törzse: önálló módban a zenei világ; összekapcsolt módban a közös állapot (a zenei és a politikai világ egymás mellett). */
 export interface SaveBody { zm: MWorld; link?: unknown }
-export interface SaveHead { id: string; name: string; day: number; at: number; auto: boolean; inst: string; who: string; linked: boolean; size: number; dataVersion: string }
+export interface SaveHead { id: string; name: string; day: number; at: number; auto: boolean; inst: string; who: string; linked: boolean; size: number; dataVersion: string; /** homokozó-világ mentése */ sandbox?: boolean }
 interface Rec { head: SaveHead; body: Blob | string }
 const DB = 'zm-mentesek', ST = 'saves';
 const enc = async (s: string): Promise<Blob | string> => { if (typeof CompressionStream === 'undefined') return s; return new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).blob(); };

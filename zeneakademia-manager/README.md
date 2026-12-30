@@ -15,7 +15,7 @@ cd zeneakademia-manager && npm ci
 npm run build      # dist/index.html (önálló) és dist/kozos.html (összekapcsolt)
 npm run dev        # fejlesztői kiszolgáló: http://localhost:5179 (összekapcsolt: /kozos)
 npm run check      # típusellenőrzés
-npm test           # 48 teszt, nagyjából 40 másodperc
+npm test           # 60 teszt, nagyjából egy perc
 npm run longrun -- --from 2026 --years 50     # önálló hosszú futás, jelentéssel
 npm run data       # a kiegészítő adatbázis újraépítése a Wikidatából
 npm run research:check -- lfze   # egy kutatási fájl sémájának és idézeteinek ellenőrzése
@@ -36,6 +36,8 @@ Mindkét fájl beágyazott, homokozóba zárt megjelenítőben is fut (például
 - **Kezdőévek:** 1875, 1907, 1925, 1945, 1965, 1990, 2013, 2026. Minden kezdőévben csak az akkor már működő intézmények szerepelnek, a kor tanítási módszereivel.
 - **Intézmények:** tizenhat valós zeneakadémia tizenegy országban (Budapest, Bécs, Salzburg, London, New York, Philadelphia, Boston, Párizs, Moszkva, Lipcse, Berlin, Helsinki, Varsó, Prága, Tokió). A kiemelt intézmény teljes részletességgel fut, a többi mintával; a kiemelt intézmény a kezdőképernyőn választható.
 - **Szerepek:** megfigyelő, hallgató, oktató, tanszékvezető, dékán, rektorhelyettes, rektor. Pályázat, kinevezés, szenátusi és rektorválasztás, intézményváltás, saját intézmény alapítása.
+- **Megfigyelő mód bármikor:** a felső sáv szem ikonjával játék közben be- és kikapcsolható. Bekapcsolva a karaktert a gép viszi, és a játékos ott folytatja, ahová közben jutott; a karakter el is engedhető, megfigyelőként pedig bármikor be lehet lépni új szereplővel, vagy át lehet venni egy generált szereplőt.
+- **Homokozó:** új játékként vagy futó játékból nyitott ágként (az eredeti állás megmarad). Átírhatók az intézmény mutatói és pénzügyei, szabályok léptethetők életbe szavazás nélkül, vezetők nevezhetők ki választás nélkül, oktatók hívhatók át, események indíthatók, önálló világban az országok környezete is állítható. Minden beavatkozás jelölve kerül a krónikába; valós személy dokumentált adatai és játékértékei a homokozóban sem szerkeszthetők. Részletek: [docs/HOMOKOZO.md](docs/HOMOKOZO.md).
 - **Szereplők:** minden oktatónak és hallgatónak kilenc képessége, hat jellemvonása, pedagógiai álláspontja, repertoárízlése, kapcsolatai és életpályája van, amely az időben változik.
 - **Szakmai profil:** az oktatók tizenöt dimenziós művészeti és pedagógiai profilja (hagyomány és innováció, repertoárbeli nyitottság, sokoldalúság, technikai követelmények, interpretációs szabadság, rögtönzés és komponálás, historikus előadásmód, pedagógiai rugalmasság; a populáris zene, a filmzene, a jazz, a rock és az elektronikus zene megítélése, műfajközi együttműködés, közönségközpontúság, a klasszikus zene elsőbbsége). A valós oktatóké a nyilvános megnyilvánulásaikból, forrással és indoklással készül; ami nem dokumentált, az ismeretlen. A profil hat a szavazatokra, a javaslatokra, a tanszéki döntésekre, a repertoárra és az együttműködésre.
 - **Pedagógiai tér:** tíz dimenzió (repertoár, tanítási mód, tanár és hallgató viszonya, alkotás, pályakép, szelektivitás, nyitottság, technológia, reformkészség, kollegialitás). Az oktatók iskolákba tömörülnek, szövetségeket és reformmozgalmakat alkotnak.
@@ -65,6 +67,7 @@ A részletek: [docs/KUTATAS.md](docs/KUTATAS.md) (módszer, forrásrangsor, szab
 |---|---|
 | [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md) | a modulok, a világállapot, a léptetés rendje, a modell fő szabályai |
 | [docs/INTEGRACIO.md](docs/INTEGRACIO.md) | a közös motor és a két játék közötti integrációs felület |
+| [docs/HOMOKOZO.md](docs/HOMOKOZO.md) | a homokozó mód és a megfigyelő mód kapcsolója: szabályok, műveletek, korlátok |
 | [docs/KUTATAS.md](docs/KUTATAS.md) | a többforrású kutatás: források és rangsoruk, gépi idézetellenőrzés, a dokumentált adatból játékba vezető szabályok, ismert hiányok |
 | [docs/kutatas/lefedettseg.md](docs/kutatas/lefedettseg.md) | gépileg előállított lefedettségi jelentés intézményenként: mit talált és mit nem talált a kutatás |
 | [docs/SZAKMAI-PROFILOK.md](docs/SZAKMAI-PROFILOK.md) | a valós oktatók szakmai profilja: dimenziók, a három réteg, a számítási szabály, a játékra gyakorolt hatás, korlátok |

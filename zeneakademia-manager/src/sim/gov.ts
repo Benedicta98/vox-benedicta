@@ -222,6 +222,44 @@ function apply(m: MWorld, i: Inst, pr: Proposal): void {
   }
 }
 
+// ---------------------------------------------------------------- homokozó: a szabályos út megkerülése
+/**
+ * Homokozó: egy javaslatfajta azonnali életbe léptetése szavazás nélkül. Ugyanazt a végrehajtást használja, mint az elfogadott
+ * javaslat, ezért a hatása azonos; a visszaadott cím a szabályos javaslaté. Érvénytelen adatnál null.
+ */
+export function enact(m: MWorld, i: Inst, kind: string, data: D): string | null {
+  const x = describe(m, i, kind, data); if (!x) return null;
+  apply(m, i, { id: '', inst: i.id, kind, by: null, day: m.day, due: m.day, title: x.title, why: '', data, shift: x.shift, cost: x.cost, state: 'passed', level: levelOf(kind) });
+  acc(i, 'reforms'); addStat(m, 'reforms'); return x.title;
+}
+/** Homokozó: egy napirenden lévő javaslat eldöntése szavazás nélkül. A lezárt javaslaton megmarad, hogy beavatkozás döntötte el. */
+export function force(m: MWorld, i: Inst, pr: Proposal, pass: boolean): boolean {
+  if (pr.state !== 'open') return false; pr.state = pass ? 'passed' : 'failed'; pr.due = m.day; pr.forced = true; delete pr.mine;
+  if (pass) { apply(m, i, pr); acc(i, 'reforms'); addStat(m, 'reforms'); } else acc(i, 'rejected'); return true;
+}
+/**
+ * Homokozó: közvetlen kinevezés választás nélkül. Az `of` rektorhelyettesnél a terület, dékánnál a kar, tanszékvezetőnél a tanszék
+ * azonosítója. A kinevezett az intézmény oktatója; dékán a kar, tanszékvezető a tanszék oktatója lehet. A visszaadott szöveg a tisztség neve.
+ */
+export function install(m: MWorld, i: Inst, office: 'rector' | 'vice' | 'dean' | 'head', of: string, who: P): string | null {
+  if (who.inst !== i.id || who.kind !== 'teacher' || !who.t || who.t.guest || who.t.rank >= 4) return null;
+  const out = (id: string | null | undefined, text: string): void => { const q = m.people[id ?? '']; if (q?.t && q.id !== who.id) { delete q.t.office; delete q.t.of; note(m, q, text); } };
+  if (office === 'rector') {
+    if (i.rector === who.id) return null; const adj = headForm(i, 'adj'); out(i.rector, `Megszűnt a${/^[aáeéiíoóöőuúüű]/.test(adj) ? 'z' : ''} ${adj} megbízatása (${i.short}).`);
+    setOffice(i, who, 'rector'); i.rector = who.id; i.rectorSince = m.day; i.rectorTerms = 1; i.nextRector = m.day + 365 * i.pol.term; who.t.rank = 3; note(m, who, `${capFirst(headForm(i, 'va'))} nevezték ki (${i.short}).`);
+    pushElection(i, { day: m.day, office: 'rector', cands: [{ id: who.id, name: who.name, votes: [0], prog: plabel(voterPos(m, who)) }], winner: who.id, note: 'Homokozó-beavatkozás: kinevezés választás nélkül.' });
+    addStat(m, 'rectorChanges'); acc(i, 'rectorChange'); return headOf(i);
+  }
+  if (i.rector === who.id) return null;
+  if (office === 'vice') { if (!(of in i.vices) || i.vices[of] === who.id) return null; out(i.vices[of], `Megszűnt a rektorhelyettesi megbízatása (${i.short}).`); setOffice(i, who, 'vice', of); i.vices[of] = who.id; note(m, who, `${capFirst(viceTitle(i, of))} lett (${i.short}).`); return viceTitle(i, of); }
+  if (office === 'dean') {
+    const ids = new Set(liveDepts(i).filter((d) => d.fac === of).map((d) => d.id)); if (!ids.size || !ids.has(who.dept ?? '') || i.deans[of] === who.id) return null;
+    out(i.deans[of], `Megszűnt a dékáni megbízatása (${i.short}).`); setOffice(i, who, 'dean', of); i.deans[of] = who.id; note(m, who, `Dékán lett: ${FACS[of] ?? of} (${i.short}).`); addStat(m, 'deanChanges'); return `dékán (${FACS[of] ?? of})`;
+  }
+  const d = deptOf(i, of); if (!d || d.closed || who.dept !== d.id || d.head === who.id) return null;
+  out(d.head, `Megszűnt a tanszékvezetői megbízatása (${i.short}).`); setOffice(i, who, 'head', d.id); d.head = who.id; if (who.t.rank < 2) who.t.rank = 2; note(m, who, `Tanszékvezető lett: ${d.name} (${i.short}).`); addStat(m, 'headChanges'); return `tanszékvezető (${d.name})`;
+}
+
 // ---------------------------------------------------------------- a gép javaslatai
 /** A lehetséges szabályzatmódosítások egy adott pillanatban (a gépi előterjesztők ezek közül választanak). */
 export function options(m: MWorld, i: Inst): { kind: string; data: D }[] {

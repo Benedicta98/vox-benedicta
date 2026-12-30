@@ -113,7 +113,14 @@ A hatások kétéves felezési idővel csengenek le, és évente megújulnak; a 
 - A két világ naptára mindig egyezik; a közös mentés betöltése után a futás ugyanúgy folytatódik.
 - Önálló módban minden ország környezetének forrása a saját modell (`src: 'own'`), összekapcsolva a GPS (`src: 'gps'`).
 
-### 4.4 Korlátok
+### 4.4 Homokozó és megfigyelő mód az összekapcsolt világban
+
+- A zenei játék homokozója és megfigyelő-kapcsolója a zenei világ állapotának része (`MWorld.sandbox`, `MWorld.mode`); a GPS saját, azonos nevű módjaitól független, és a GPS állapotát nem érinti.
+- A homokozó intézményi beavatkozásai összekapcsolva is működnek. Az országkörnyezetet és az országok viszonyát a GPS adja (`src: 'gps'`), ezért ezek átírását a zenei homokozó elutasítja: a politikai világot innen nem lehet felülírni.
+- Homokozó-ág nyitásakor a közös állapot (a zenei és a politikai világ) együtt másolódik; az ág a zenei világ azonosítóját cseréli, a közös mentés az eredeti állást megőrzi.
+- Részletek: [HOMOKOZO.md](HOMOKOZO.md).
+
+### 4.5 Korlátok
 
 - Az összekapcsolt módban a politikai világ megfigyelő módban él: a politikai játék döntéseit a gép hozza. A két játék egy felületről, egyszerre játszva még nincs megoldva; ehhez a GPS játékosparancsait kellene a közös felületre vezetni, ami a GPS felületének módosítását igényelné.
 - A GPS kezdőpontjai a magyar forgatókönyvek (2018. május, 2022. május, 2026. január, 2026. december), ezért összekapcsolt világ ennél korábbi kezdőévvel nem indítható. A történelmi kezdőévek (1875–1990) önálló módban érhetők el.

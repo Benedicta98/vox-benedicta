@@ -3,15 +3,16 @@ import { migrateProfiles } from '../sim/prof.ts';
 import { acadYear } from '../sim/core.ts';
 import { newWorld } from '../sim/newgame.ts';
 import { exec, me, type Res, type Role } from '../sim/player.ts';
+import { toSandbox } from '../sim/sandbox.ts';
 import { pending, tick } from '../sim/tick.ts';
 import { kv, prune, Store, type SaveBody, type SaveHead } from '../save/store.ts';
 import type { Linked, LinkOpts } from '../link/gps.ts';
 import type { Major } from '../sim/dims.ts';
 import type { Command, Inst, MWorld, P } from '../sim/types.ts';
 
-export type Screen = 'overview' | 'depts' | 'teachers' | 'students' | 'senate' | 'cur' | 'arts' | 'fin' | 'infra' | 'intl' | 'map' | 'archive' | 'career' | 'saves' | 'settings';
+export type Screen = 'overview' | 'depts' | 'teachers' | 'students' | 'senate' | 'cur' | 'arts' | 'fin' | 'infra' | 'intl' | 'map' | 'archive' | 'career' | 'sandbox' | 'saves' | 'settings';
 export interface Sheet { k: 'person' | 'dept' | 'method' | 'prop'; id: string }
-export interface StartOpts { seed: string; year: number; focus: string; role: Role; name: string; sex: 0 | 1; major: Major; linked: boolean; scenario: string }
+export interface StartOpts { seed: string; year: number; focus: string; role: Role; name: string; sex: 0 | 1; major: Major; linked: boolean; scenario: string; sandbox: boolean }
 /** Az összekapcsolt mód belépési pontjai; az önálló változatban nincs (null), és a GPS kódja be sem kerül a csomagba. */
 export interface LinkApi { create: (o: LinkOpts) => Linked; tick: (L: Linked) => void; is: (x: unknown) => x is Linked; scenarios: { id: string; label: string; start: string }[] }
 /** napok másodpercenként az egyes sebességfokozatokban */
@@ -26,13 +27,21 @@ export class App {
   readonly link: LinkApi | null; private paint: (a: App) => void;
   /** A legutóbb mentett vagy betöltött játékállás azonosítója: a befogadó felület ebből folytatja a játékot, ha a lapot újratölti. */
   resume = ''; onResume: (() => void) | null = null;
+  directOn = false;
   constructor(link: LinkApi | null, paint: (a: App) => void) { this.link = link; this.paint = paint; }
 
   /** a megtekintett intézmény (alapértelmezés: a kiemelt) */
   get i(): Inst { const m = this.m!; return (!m.insts[this.view]?.closed && m.insts[this.view]) || m.insts[m.focus]; }
-  get me(): P | undefined { return this.m ? me(this.m) : undefined; }
-  /** a játékos tagja-e a megtekintett intézménynek (csak ott tehet javaslatot) */
-  get member(): boolean { const p = this.me; return !!p && p.inst === this.i.id && p.kind !== 'alum'; }
+  /** a játékos karaktere, ha maga irányítja (megfigyelő módban nincs: akkor a gép viszi, és a felület megfigyelőként viselkedik) */
+  get me(): P | undefined { return this.m && this.m.mode === 'play' ? me(this.m) : undefined; }
+  /** a játékos karaktere akkor is, ha megfigyelő módban a gép viszi */
+  get char(): P | undefined { return this.m ? me(this.m) : undefined; }
+  /** homokozóban a javaslatok szavazás nélkül, azonnal életbe lépnek-e (a felület kapcsolója, a világ állapotának nem része) */
+  get direct(): boolean { return !!this.m?.sandbox && this.directOn; }
+  /** szabadon áthelyezhető-e a kiemelt intézmény: megfigyelő módban, vagy ha a karakter nem tartozik intézményhez */
+  get free(): boolean { return !!this.m && (this.m.mode === 'observer' || !this.char?.inst); }
+  /** tehet-e javaslatot a megtekintett intézményben: a tagjaként, vagy homokozóban közvetlen szerkesztéssel bárhol */
+  get member(): boolean { if (this.direct) return true; const p = this.me; return !!p && p.inst === this.i.id && p.kind !== 'alum'; }
   get dark(): boolean { return this.theme === 'auto' ? !(typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches) : this.theme === 'dark'; }
   draw(): void { this.dirty = true; }
   get<T>(k: string, def: T): T { return (this.ui[k] as T | undefined) ?? def; }
@@ -48,21 +57,37 @@ export class App {
   setTheme(t: 'auto' | 'dark' | 'light'): void { this.theme = t; kv.set('zm-theme', t); this.applyTheme(); this.draw(); }
   /** A játékos parancsa: a szimuláció dönti el, végrehajtható-e; a válasz üzenetként jelenik meg. */
   cmd(c: Command, quiet = false): Res { const r = exec(this.m!, c); if (!r.ok) this.say(r.msg || 'Ez most nem lehetséges.', true); else if (r.msg && !quiet) this.say(r.msg); this.draw(); return r; }
-  propose(kind: string, data: Record<string, unknown>): void { this.cmd({ k: 'propose', kind, data }); }
+  /** Javaslat a megtekintett intézményben: szabályosan a szenátus, a rektor vagy a tanszék elé kerül; homokozóban, közvetlen szerkesztéssel azonnal életbe lép. */
+  propose(kind: string, data: Record<string, unknown>): void { if (this.direct) this.cmd({ k: 'sandbox', op: 'enact', inst: this.i.id, kind, data }); else this.cmd({ k: 'propose', kind, data }); }
+  setDirect(on: boolean): void { this.directOn = on; this.draw(); }
+  /** A megfigyelő mód be- és kikapcsolása játék közben. Karakter nélkül a Megfigyelő mód képernyőre visz, ahol be lehet lépni a játékba. */
+  observe(on: boolean): void { if (!this.m) return; if (!this.char) { this.go('career'); if (!on) this.say('Nincs karaktered: itt léphetsz be a játékba.'); return; } if (this.cmd({ k: 'observe', on }).ok) { this.view = ''; this.sheets = []; } }
+  /** Belépés a játékba megfigyelő módból: új szereplővel a megtekintett intézményben, vagy egy meglévő generált szereplő átvételével. */
+  join(c: Command): void { if (this.cmd(c).ok) { this.view = ''; this.sheets = []; this.directOn = false; this.go('career'); } }
+  /**
+   * Homokozó-ág a mostani állapotból: a játék másolata homokozóként folytatódik, az eredeti játék és a mentései érintetlenek.
+   * A másolás előtt az eredeti állás elmentődik, hogy később onnan is folytatható legyen.
+   */
+  async branch(): Promise<void> {
+    const m = this.m; if (!m || m.sandbox) return; this.speed = 0; this.jump = 0;
+    try { await this.save(false); const b = structuredClone(this.body()); toSandbox(b.zm); this.restore(b); this.mark(''); this.screen = 'sandbox'; await this.save(false); this.say('Homokozó-ág nyílt: az eredeti játék mentve maradt.'); }
+    catch (e) { this.say(`A homokozó-ág megnyitása nem sikerült: ${e instanceof Error ? e.message : String(e)}`, true); }
+    this.draw();
+  }
 
   /** Új világ. A felépítés egy-két másodperc, ezért előbb kirajzoljuk a várakozó üzenetet. */
   begin(o: StartOpts): void {
     this.busy = o.linked ? 'A zenei és a politikai világ felépítése…' : 'A világ felépítése…'; this.draw();
     setTimeout(() => {
       try {
-        const base = { seed: o.seed || 'zeneakademia', focus: o.focus, role: o.role, name: o.name, sex: o.sex, major: o.major };
+        const base = { seed: o.seed || 'zeneakademia', focus: o.focus, role: o.role, name: o.name, sex: o.sex, major: o.major, sandbox: o.sandbox };
         if (o.linked && this.link) { this.L = this.link.create({ ...base, scenario: o.scenario }); this.m = this.L.zm; } else { this.L = null; this.m = newWorld({ ...base, year: o.year }); }
         this.enter();
       } catch (e) { this.say(`A világ felépítése nem sikerült: ${e instanceof Error ? e.message : String(e)}`, true); }
       this.busy = ''; this.draw();
     }, 30);
   }
-  private enter(): void { this.view = ''; this.sheets = []; this.speed = 0; this.jump = 0; this.screen = 'overview'; this.savedYear = acadYear(this.m!); this.ui = {}; }
+  private enter(): void { this.view = ''; this.sheets = []; this.speed = 0; this.jump = 0; this.screen = 'overview'; this.savedYear = acadYear(this.m!); this.ui = {}; this.directOn = !!this.m!.sandbox && this.m!.mode === 'observer'; }
   quit(): void { this.m = null; this.L = null; this.speed = 0; this.jump = 0; this.mark(''); void this.refresh(); this.draw(); }
   private mark(id: string): void { this.resume = id; this.onResume?.(); }
   private stepDay(): void { if (this.L && this.link) this.link.tick(this.L); else tick(this.m!); }
@@ -89,9 +114,9 @@ export class App {
   private restore(b: SaveBody): void { if (b.link && this.link?.is(b.link)) { this.L = b.link; this.m = this.L.zm; } else if (b.link) throw new Error('Ez közös (összekapcsolt) mentés: a politikai szimulációt is tartalmazó változatban tölthető be.'); else { this.L = null; this.m = b.zm; } if (this.m) migrateProfiles(this.m); this.enter(); }
   async refresh(): Promise<void> { try { this.saves = await this.store.list(); } catch { this.saves = []; } this.draw(); }
   async save(auto = false): Promise<void> {
-    const m = this.m; if (!m) return; const p = this.me, f = m.insts[m.focus];
+    const m = this.m; if (!m) return; const p = this.char, f = m.insts[m.focus];
     const id = `${m.id}-${auto ? 'auto' + (acadYear(m) % 8) : Date.now().toString(36)}`;
-    try { await this.store.put({ id, name: `${f.short}, ${acadYear(m)}/${String((acadYear(m) + 1) % 100).padStart(2, '0')}. tanév`, day: m.day, at: Date.now(), auto, inst: f.name, who: p ? p.name : 'megfigyelő', linked: !!this.L, dataVersion: m.dataVersion }, this.body()); const l = await this.store.list(); for (const id of prune(l)) await this.store.del(id); await this.refresh(); if (this.m === m) this.mark(id); if (!auto) this.say('A játékállás elmentve.'); }
+    try { await this.store.put({ id, name: `${f.short}, ${acadYear(m)}/${String((acadYear(m) + 1) % 100).padStart(2, '0')}. tanév`, day: m.day, at: Date.now(), auto, inst: f.name, who: p ? (m.mode === 'observer' ? `megfigyelő (karakter: ${p.name})` : p.name) : 'megfigyelő', linked: !!this.L, dataVersion: m.dataVersion, ...(m.sandbox ? { sandbox: true } : {}) }, this.body()); const l = await this.store.list(); for (const id of prune(l)) await this.store.del(id); await this.refresh(); if (this.m === m) this.mark(id); if (!auto) this.say('A játékállás elmentve.'); }
     catch (e) { if (!auto) this.say(`A mentés nem sikerült: ${e instanceof Error ? e.message : String(e)}`, true); }
   }
   async load(id: string): Promise<void> { try { this.restore(await this.store.get(id)); this.mark(id); this.say('Betöltve.'); } catch (e) { this.say(e instanceof Error ? e.message : String(e), true); } this.draw(); }

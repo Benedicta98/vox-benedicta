@@ -1,13 +1,19 @@
 /**
  * A játékos: szerepek a hallgatótól a rektorig, pályázatok, javaslatok, szavazás, saját módszer, intézményváltás, intézményalapítás.
  * A játékos karaktere generált szereplő, ugyanazokkal a szabályokkal, mint bárki más; a parancsai naplózódnak (m.commands),
- * így egy játék visszajátszható. Megfigyelő módban nincs játékos: a rendszer magától él, és a kiemelt intézmény váltható.
+ * így egy játék visszajátszható. Megfigyelő módban a rendszer magától él, és a kiemelt intézmény váltható.
+ *
+ * A megfigyelő mód játék közben bármikor be- és kikapcsolható:
+ *  – karakterrel: a karakter megmarad, de a gép viszi (m.mode = 'observer'); kikapcsoláskor a játékos ott folytatja, ahová a gép vitte;
+ *  – karakter nélkül: a játékos beléphet új, generált szereplővel (bármelyik intézménybe, bármelyik szerepben), vagy átvehet egy
+ *    meglévő generált szereplőt; valós személy nem vehető át;
+ *  – a karakter el is engedhető: ezután a szimuláció közönséges szereplője.
  */
 import { clamp } from '../engine/index.ts';
 import { MAJOR_HU, NPD, PATH, PATHS, PD, PROG_YEARS, SK, TR, c01, type Major, type Prog } from './dims.ts';
 import { ageOf, chron, deptOf, fit, inst, leaveInst, liveDepts, note, posOf, prefOf, rngOf, teachersOf, yearOf, acc, addStat } from './core.ts';
 import { makeMethod } from './methods.ts';
-import { audition, examScore, type Grad } from './edu.ts';
+import { assignTeachers, audition, examScore, type Grad } from './edu.ts';
 import { pathFit } from './career.ts';
 import { appoint, contest, decide, levelOf, propose, votersOf } from './gov.ts';
 import { appeal, toTeacher } from './staff.ts';
@@ -17,6 +23,7 @@ import { canFound, foundInst, setDetail, setFocus, type FoundOpts } from './foun
 import { deptForMajor } from './inst.ts';
 import { makeStudent, makeTeacher } from './people.ts';
 import { relation } from './context.ts';
+import { sandboxCmd } from './sandbox.ts';
 import type { Command, Decision, Inst, MWorld, P, Player } from './types.ts';
 
 export type Role = 'observer' | 'student' | 'teacher' | 'head' | 'dean' | 'vice' | 'rector';
@@ -29,8 +36,11 @@ export const me = (m: MWorld): P | undefined => (m.player ? m.people[m.player.id
 export function roleOf(m: MWorld): Role { const p = me(m); if (!p) return 'observer'; if (p.kind === 'student') return 'student'; if (p.kind !== 'teacher') return 'observer'; return p.t!.office ?? 'teacher'; }
 const say = (pl: Player, m: MWorld, text: string): void => { pl.log.push({ day: m.day, text }); if (pl.log.length > 240) pl.log.splice(0, pl.log.length - 240); };
 
-/** A játékos karakterének létrehozása a kezdéskor választott szerepben. A tisztségben kezdő játékos a hivatalban lévő helyére lép: ez a szimuláció kezdőfeltétele, nem dokumentált tény. */
-export function makePlayer(m: MWorld, i: Inst, role: Role, o: { name?: string; sex?: 0 | 1; major?: Major }): P | null {
+/**
+ * A játékos karakterének létrehozása a választott szerepben: a kezdéskor, vagy (late) játék közben, a megfigyelő módból belépve.
+ * A tisztségben kezdő játékos a hivatalban lévő helyére lép: ez a játék feltétele, nem dokumentált tény.
+ */
+export function makePlayer(m: MWorld, i: Inst, role: Role, o: { name?: string; sex?: 0 | 1; major?: Major; late?: boolean }): P | null {
   if (role === 'observer') return null; const r = rngOf(m, 'player'), y = yearOf(m), major = (o.major ?? 'piano') as Major, d = deptForMajor(i, major); let p: P;
   if (role === 'student') { p = makeStudent(m, r, i, major, 'BA', y, i.iso); p.talent = Math.max(p.talent, 0.72); p.dept = d.id; p.s!.schol = 0.5; i.students.push(p.id); }
   else {
@@ -40,16 +50,16 @@ export function makePlayer(m: MWorld, i: Inst, role: Role, o: { name?: string; s
     if (role === 'head') { out(m.people[d.head ?? '']); d.head = p.id; set('head', d.id); }
     else if (role === 'dean') { out(m.people[i.deans[d.fac] ?? '']); i.deans[d.fac] = p.id; set('dean', d.fac); }
     else if (role === 'vice') { out(m.people[i.vices.edu ?? '']); i.vices.edu = p.id; set('vice', 'edu'); }
-    else if (role === 'rector') { const old = m.people[i.rector ?? '']; out(old); i.rector = p.id; i.rectorSince = m.day; i.rectorTerms = 1; set('rector'); if (old) chron(m, 'lead', `Kezdőfeltétel: ebben a játékban ${i.short} rektori székében a játékos karaktere, ${o.name || p.name} ül; ${old.name} professzorként folytatja.`, { inst: i.id, who: [p.id, old.id], w: 0.6 }); }
+    else if (role === 'rector') { const old = m.people[i.rector ?? '']; out(old); i.rector = p.id; i.rectorSince = m.day; i.rectorTerms = 1; set('rector'); if (old) chron(m, 'lead', `${o.late ? 'A játékos belépése: mostantól' : 'Kezdőfeltétel: ebben a játékban'} ${i.short} rektori székében a játékos karaktere, ${o.name?.trim() || p.name} ül; ${old.name} professzorként folytatja.`, { inst: i.id, who: [p.id, old.id], w: 0.6 }); }
   }
   if (o.name?.trim()) p.name = o.name.trim().slice(0, 40); if (o.sex === 0 || o.sex === 1) p.sex = o.sex; p.you = true;
-  m.player = { id: p.id, log: [], inbox: [], actions: 3, focus: [0.4, 0.15, 0.15, 0.15, 0.15], apps: [], auto: false }; m.mode = 'play';
-  say(m.player, m, `${ROLE_HU[role]}ként kezdesz: ${i.name}, ${MAJOR_HU[major]}.`); return p;
+  m.player = newPlayer(p.id); m.mode = 'play';
+  say(m.player, m, `${ROLE_HU[role]}ként ${o.late ? 'lépsz be' : 'kezdesz'}: ${i.name}, ${MAJOR_HU[major]}.`); return p;
 }
-/** Havi lépés: cselekvési pontok, a kiemelt intézmény a játékossal tart. */
+/** Havi lépés: cselekvési pontok; játék módban a kiemelt intézmény a játékossal tart (megfigyelő módban szabadon választható). */
 export function playerMonth(m: MWorld): void {
   const pl = m.player, p = me(m); if (!pl || !p) return; pl.actions = 3;
-  if (p.inst && p.inst !== m.focus && m.insts[p.inst] && !m.insts[p.inst].closed) setFocus(m, p.inst);
+  if (m.mode === 'play' && p.inst && p.inst !== m.focus && m.insts[p.inst] && !m.insts[p.inst].closed) setFocus(m, p.inst);
   pl.apps = pl.apps.filter((a) => m.day - a.day < 365 * 2);
 }
 /** A diploma után a játékos maga dönt a folytatásról (a gép addig a legjobban illő pályát jelöli ki). */
@@ -95,12 +105,53 @@ function applyAdmission(m: MWorld, pl: Player, p: P, i: Inst | undefined): Res {
 export function exec(m: MWorld, c: Command): Res {
   const res = run(m, c); if (res.ok) { m.commands.push({ day: m.day, c }); if (m.commands.length > 4000) m.commands.splice(0, m.commands.length - 4000); } return res;
 }
+const newPlayer = (id: string): Player => ({ id, log: [], inbox: [], actions: 3, focus: [0.4, 0.15, 0.15, 0.15, 0.15], apps: [], auto: false });
+const JOIN_ROLES: Role[] = ['student', 'teacher', 'head', 'dean', 'vice', 'rector'];
+/** Átvehető-e egy szereplő a játékos karakterének: csak generált szereplő, aki a szimuláció élő tagja (hallgató, oktató vagy végzett). */
+export const canTake = (p: P | undefined): boolean => !!p && !p.q && !p.you && (p.kind === 'student' || p.kind === 'teacher' || p.kind === 'alum');
+/** A megfigyelő mód be- és kikapcsolása, belépés a játékba, a karakter elengedése. Ezek a parancsok bármikor kiadhatók. */
+function modeCmd(m: MWorld, c: Command): Res {
+  const pl = m.player, p = me(m), live = (id: string | null | undefined): Inst | undefined => { const i = m.insts[id ?? '']; return i && !i.closed ? i : undefined; };
+  switch (c.k) {
+    case 'observe': {
+      if (!pl || !p) return no(c.on ? 'Nincs karaktered: a világot már megfigyelőként követed.' : 'Nincs karaktered, akihez visszatérhetnél: lépj be a játékba egy szereplővel.');
+      if (c.on) {
+        if (m.mode === 'observer') return ok(); pl.was = pl.auto; pl.auto = true; m.mode = 'observer'; for (const i of Object.values(m.insts)) for (const pr of i.proposals) if (pr.mine) delete pr.mine;
+        say(pl, m, 'Megfigyelő módba váltottál: a karakteredet a gép viszi.'); return ok('Megfigyelő mód: a karakteredet a gép viszi, amíg vissza nem térsz hozzá.');
+      }
+      if (m.mode === 'play') return ok(); m.mode = 'play'; pl.auto = pl.was ?? false; delete pl.was; pl.actions = Math.max(pl.actions, 1);
+      if (live(p.inst) && p.inst !== m.focus) setFocus(m, p.inst!);
+      say(pl, m, 'Visszatértél a karakteredhez.'); return ok(`Visszatértél a karakteredhez: ${p.name}.`);
+    }
+    case 'release': {
+      if (!pl || !p) return no('Nincs karaktered.'); delete p.you; m.player = null; m.mode = 'observer'; for (const i of Object.values(m.insts)) for (const pr of i.proposals) if (pr.mine) delete pr.mine;
+      note(m, p, 'A játékos elengedte: mostantól a szimuláció szereplője.'); return ok(`Elengedted a karakteredet: ${p.name} mostantól a szimuláció szereplője. Megfigyelő módban vagy.`);
+    }
+    case 'join': {
+      if (pl) return no('Már van karaktered: térj vissza hozzá, vagy előbb engedd el.'); const i = live(String(c.inst ?? m.focus)), role = String(c.role) as Role;
+      if (!i) return no('Nincs ilyen intézmény.'); if (!JOIN_ROLES.includes(role)) return no('Ismeretlen szerep.');
+      if (i.id !== m.focus) setFocus(m, i.id);
+      const q = makePlayer(m, i, role, { name: typeof c.name === 'string' ? c.name : '', sex: c.sex === 0 ? 0 : c.sex === 1 ? 1 : undefined, major: (typeof c.major === 'string' && c.major in MAJOR_HU ? c.major : 'piano') as Major, late: true });
+      if (!q) return no('A belépés nem sikerült.'); assignTeachers(m, i); return ok(`Beléptél a játékba: ${q.name}, ${ROLE_HU[role].toLowerCase()} (${i.short}).`);
+    }
+    case 'take': {
+      if (pl) return no('Már van karaktered: térj vissza hozzá, vagy előbb engedd el.'); const q = m.people[String(c.who)]; if (!q) return no('Nincs ilyen szereplő.');
+      if (q.q) return no('Valós személy nem vehető át: a játékos karaktere mindig generált szereplő.'); if (!canTake(q)) return no('Ez a szereplő nem vehető át.');
+      q.you = true; m.player = newPlayer(q.id); m.mode = 'play'; if (live(q.inst) && q.inst !== m.focus) setFocus(m, q.inst!);
+      say(m.player, m, `Átvetted a szereplő irányítását: ${q.name}.`); note(m, q, 'Mostantól a játékos irányítja.'); return ok(`Mostantól vele játszol: ${q.name}.`);
+    }
+    default: return no('Ismeretlen parancs.');
+  }
+}
 function run(m: MWorld, c: Command): Res {
   const pl = m.player, p = me(m), i = inst(m, p?.inst);
-  if (c.k === 'watch') { if (pl && p?.inst) return no('Játék közben a kiemelt intézmény a karaktereddel tart.'); const t = m.insts[String(c.inst)]; if (!t || t.closed) return no('Nincs ilyen intézmény.'); setFocus(m, t.id); return ok(); }
+  if (c.k === 'watch') { if (pl && p?.inst && m.mode === 'play') return no('Játék közben a kiemelt intézmény a karaktereddel tart.'); const t = m.insts[String(c.inst)]; if (!t || t.closed) return no('Nincs ilyen intézmény.'); setFocus(m, t.id); return ok(); }
   if (c.k === 'events') { m.settings.events = clamp(num(c.v, 1), 0.25, 3); return ok(); }
   if (c.k === 'pause') { m.settings.pause = !!c.on; return ok(); }
+  if (c.k === 'sandbox') return sandboxCmd(m, c);
+  if (c.k === 'observe' || c.k === 'release' || c.k === 'join' || c.k === 'take') return modeCmd(m, c);
   if (!pl || !p) return no('Megfigyelő módban nincs játékos karakter.');
+  if (m.mode === 'observer') return no('Megfigyelő módban a karakteredet a gép viszi. Kapcsold ki a megfigyelő módot, ha magad akarsz dönteni.');
   switch (c.k) {
     case 'auto': pl.auto = !!c.on; return ok(pl.auto ? 'A hétköznapi döntéseket a gép viszi.' : 'Magad döntesz.');
     case 'focus': { if (!Array.isArray(c.v) || c.v.length !== 5) return no('Öt arány kell.'); const v = (c.v as unknown[]).map((x) => Math.max(0.02, num(x))), s = v.reduce((a, b) => a + b, 0); pl.focus = v.map((x) => Math.round((x / s) * 100) / 100); return ok(); }
