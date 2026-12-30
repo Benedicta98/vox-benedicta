@@ -3,7 +3,7 @@
  * a Képviselőház mind a helyei kétévente, a Szenátus osztályainak rotációja, időközi választások és a megüresedett szenátusi helyek betöltése a tagállami szabály szerint,
  * újraszámlálások és választási jogviták a szoros eredményeknél.
  *
- * Az elektorok száma és elosztása a hatályos szabályokból számolt (rules.ts: `ec.mode`, `ec.alloc`, `npvic`, `dc.ev`); a megállapodás (NPVIC) csak akkor lép életbe, ha a tagjai
+ * Az elektorok száma és elosztása a hatályos szabályokból számolt (rules.ts: `ec.mode`, `ec.alloc`, `npv`, `ec.dc`); a megállapodás (NPVIC) csak akkor lép életbe, ha a tagjai
  * az elektorok többségét adják. Vitatott eredmény a különbségből és kis számlálási hibából adódik, nem sorsolt eseményből.
  * A megüresedett szenátusi helyre kinevezett személy mindig kitalált.
  *

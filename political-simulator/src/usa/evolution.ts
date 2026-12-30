@@ -21,7 +21,7 @@ export const AMENDMENTS: Record<string, AmendDef> = {
   npv: { hu: 'az elnök közvetlen választása országos népszavazattal', rule: ['ec.mode', 'npv'], q: 'ec' },
   'term.cong': { hu: 'a kongresszusi tagok cikluskorlátja', rule: ['cong.limit.h', 6], q: 'term' },
   'term.sc': { hu: 'a legfelsőbb bírák határozott idejű megbízatása', rule: ['sc.term', 18], q: 'court' },
-  'sc.size': { hu: 'a Legfelsőbb Bíróság létszámának alkotmányos rögzítése', rule: ['sc.size', 9], q: 'court' },
+  'sc.size': { hu: 'a Legfelsőbb Bíróság létszámának alkotmányos rögzítése', rule: ['scotus.size', 9], q: 'court' },
   bba: { hu: 'kiegyensúlyozott szövetségi költségvetés előírása', q: 'debt' },
   cfin: { hu: 'a kampányfinanszírozás szabályozhatósága', rule: ['cfin', 'limits'], q: 'money' },
   'dc.state': { hu: 'a főváros teljes kongresszusi képviselete', q: 'dc' },
