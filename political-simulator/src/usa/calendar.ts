@@ -29,9 +29,12 @@ export const DUE_ORDER: Record<DueKind, number> = {
  */
 const before = (a: UsDue, b: UsDue): boolean => a[0] !== b[0] ? a[0] < b[0] : DUE_ORDER[a[1]] !== DUE_ORDER[b[1]] ? DUE_ORDER[a[1]] < DUE_ORDER[b[1]] : a[2] < b[2];
 
-/** Tétel felvétele rendezve. Ugyanaz a tétel (nap, fajta, kulcs) kétszer nem kerül be. A múltba vagy a mai napra ütemezett tétel a következő napra kerül. */
+/**
+ * Tétel felvétele rendezve. Ugyanaz a tétel (nap, fajta, kulcs) kétszer nem kerül be. A múltba ütemezett tétel a mai napra kerül.
+ * A mai napra szóló tétel még ma lefut: a napi lépés esedékességi köre minden kezelőcsoport (napi, heti, éves) után újra kiosztja a már esedékes tételeket.
+ */
 export function schedule(w: World, day: number, kind: DueKind, key = ''): void {
-  const cal = usOf(w).el.cal, d: UsDue = [Math.max(day, w.day + 1), kind, key];
+  const cal = usOf(w).el.cal, d: UsDue = [Math.max(day, w.day), kind, key];
   let lo = 0, hi = cal.length;
   while (lo < hi) { const m = (lo + hi) >> 1; if (before(cal[m], d)) lo = m + 1; else hi = m; }
   const x = cal[lo]; if (x && x[0] === d[0] && x[1] === kind && x[2] === key) return;

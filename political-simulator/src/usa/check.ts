@@ -83,7 +83,7 @@ checker('core:calendar', (w, us, bad) => {
   const c = us.el.cal;
   if (c.length > CAPS.cal) bad(`${c.length} naptári tétel`);
   for (let i = 0; i < c.length; i++) {
-    if (c[i][0] <= w.day) { bad('múltbeli naptári tétel: ' + JSON.stringify(c[i])); break; }
+    if (c[i][0] < w.day) { bad('múltbeli naptári tétel: ' + JSON.stringify(c[i])); break; }
     if (i && c[i][0] < c[i - 1][0]) { bad('a naptár nem rendezett: ' + JSON.stringify(c[i])); break; }
   }
 });

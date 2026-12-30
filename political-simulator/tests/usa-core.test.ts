@@ -88,7 +88,7 @@ test('naptár: rendezett beszúrás, azonos napon a fajták rendje, ismétlés k
   const w = world(), us = w.us!, d = w.day;
   schedule(w, d + 30, 'gen', '2028'); schedule(w, d + 5, 'fund', '2027'); schedule(w, d + 30, 'term', ''); schedule(w, d + 30, 'plan', '2033'); schedule(w, d + 30, 'gen', '2028');
   schedule(w, d + 30, 'special', 'S:MN-1'); schedule(w, d + 30, 'special', 'H:FL-1'); schedule(w, d - 3, 'pend', 'x');
-  assert.deepEqual(us.el.cal.map((x) => `${x[0] - d}:${x[1]}:${x[2]}`), ['1:pend:x', '5:fund:2027', '30:plan:2033', '30:term:', '30:gen:2028', '30:special:H:FL-1', '30:special:S:MN-1']);
+  assert.deepEqual(us.el.cal.map((x) => `${x[0] - d}:${x[1]}:${x[2]}`), ['0:pend:x', '5:fund:2027', '30:plan:2033', '30:term:', '30:gen:2028', '30:special:H:FL-1', '30:special:S:MN-1']);
   assert.equal(nextDue(us, 'gen'), d + 30); assert.equal(nextDue(us, 'special', 'S:MN-1'), d + 30); assert.equal(nextDue(us, 'rat'), 0);
   assert.equal(dueList(us, d + 2, d + 10).length, 1); assert.equal(dueList(us, 0, Infinity, ['special']).length, 2);
   assert.equal(unschedule(w, 'special', 'H:FL-1'), 1); assert.equal(unschedule(w, 'special'), 1); assert.equal(us.el.cal.length, 5);

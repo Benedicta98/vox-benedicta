@@ -34,21 +34,24 @@ export function initUs(w: World): void {
 export function usLoad(w: World): void { if (!w.us) return; resetQueue(); run('load', w); }
 
 const MAX_DUE = 5000;
-/** Napi lépés (a nap végén). Csendes napokon csak a naptár elejét és a napi kezelőket nézi meg. */
-export function usDay(w: World): void {
-  const us = w.us; if (!us) return;
-  resetQueue();
-  run('day', w);
-  const cal = us.el.cal;
-  // az esedékes naptári tételek sorban; egy tétel kezelője újabb, akár aznapi tételt is felvehet (a calendar.ts rendezve szúrja be)
+/** Az esedékes naptári tételek kiosztása sorban; egy tétel kezelője újabb, akár aznapi tételt is felvehet (a calendar.ts rendezve szúrja be). Kezelő nélküli tétel hiba. */
+function flushDue(w: World): void {
+  const cal = w.us!.el.cal;
   for (let n = 0; cal.length && cal[0][0] <= w.day; n++) {
     if (n > MAX_DUE) throw new Error('amerikai naptár: végtelen ciklus ' + JSON.stringify(cal[0]));
     const due = cal.shift()!;
     if (run(`due:${due[1]}`, w, due[2], due[0]) === 0) throw new Error('amerikai naptár: kezelő nélküli tétel ' + JSON.stringify(due));
   }
-  if (weekday(w.day) === 0) { run('week', w); us.at.w = w.day; }
+}
+/** Napi lépés (a nap végén). Csendes napokon csak a naptár elejét és a napi kezelőket nézi meg. */
+export function usDay(w: World): void {
+  const us = w.us; if (!us) return;
+  resetQueue();
+  run('day', w);
+  flushDue(w);
+  if (weekday(w.day) === 0) { run('week', w); us.at.w = w.day; flushDue(w); }
   const t = ymd(w.day);
-  if (t.m === 1 && t.d === 1) { run('year', w); us.at.y = w.day; }
+  if (t.m === 1 && t.d === 1) { run('year', w); us.at.y = w.day; flushDue(w); }
 }
 
 /** Havi lépés (a hónap első napján, a motor havi lépésében az ideológiai és intézményi lépés előtt). */
