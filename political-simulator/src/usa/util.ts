@@ -1,66 +1,80 @@
-/** Az amerikai modell közös segédfüggvényei: tömörített oszlopok, pártkódok, determinisztikus számítás. */
-import type { PartyId, World } from '../world/types.ts';
+/** Az amerikai modell közös segédfüggvényei: az állapot elérése, a 64 jelű kódolás, determinisztikus számítás és sorsolás. (A tömörített oszlopok jelentése és tartománya: cols.ts.) */
+import type { World } from '../world/types.ts';
 import { dexp, dlog } from '../core/dmath.ts';
 import { ymd } from '../core/calendar.ts';
-import { PCH, type UsState } from './types.ts';
+import { Rng } from '../core/rng.ts';
+import type { UsState } from './types.ts';
 
-// ---------------------------------------------------------------- tömörített oszlopok
-/** A 64 jelű ábécé: egy karakter 0…63, két karakter 0…4095 (az első a nagyobb helyiérték). */
+// ---------------------------------------------------------------- az állapot elérése
+/** Van-e mély modell a világban (régi mentésben, a támogatott időszakon kívüli kezdőnapnál és kérésre nincs). */
+export const usHas = (w: World): boolean => !!w.us;
+/**
+ * Fut-e a mély modell szövetségi rétege. Élő feltétel: a világ amerikai országsorának intézményei az alkotmányos rendet mutatják
+ * (elnöki rendszer, elektori államfőválasztás, választott alsóház, nincs junta, nincs választás nélküli hatalom, nincs rendkívüli állapot).
+ * A `us.on` csak az átmenetet rögzíti (link.ts írja); ha a kettő eltér, a link.ts a következő lépésben felfüggeszt vagy újraindít.
+ */
+export function usOn(w: World): boolean {
+  const us = w.us; if (!us || us.on !== 1) return false;
+  const c = w.countries.USA; if (!c) return true; // mérőkörnyezet országsor nélkül
+  const I = c.inst, P = c.pol;
+  if (I.system !== 'presidential' || I.rules?.head?.by !== 'college' || !I.lower.elected) return false;
+  return !(P && (P.junta || P.unel || P.tr?.k === 'emergency'));
+}
+/** Az állapot elérése; csak ott hívható, ahol a mély modell létezik. */
+export function usOf(w: World): UsState { const u = w.us; if (!u) throw new Error('nincs amerikai modell ebben a világban'); return u; }
+/** A játszott ország az Egyesült Államok, és a mély modell viszi (ekkor a motor nemzeti rétege nem lép; link.ts). */
+export const usPlay = (w: World): boolean => !!w.us && w.focus === 'USA';
+
+// ---------------------------------------------------------------- a 64 jelű kódolás
+/** A 64 jelű ábécé: egy karakter 0…63, két karakter 0…4095 (az első a nagyobb helyiérték). Csak számoszlopokban használatos; a pártkódok ábécéje más (types.ts: PCH). */
 export const A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const REV = new Int16Array(128).fill(-1); for (let i = 0; i < 64; i++) REV[A64.charCodeAt(i)] = i;
 const c64 = (v: number): string => A64[v < 0 ? 0 : v > 63 ? 63 : v | 0];
 
-/** Egy karakteres oszlop minden eleme (0…63; idegen karakter −1). */
+/** Egy karakteres oszlop minden eleme (0…63; idegen karakter −1). Egy lépés egy oszlopot egyszer fejt ki és egyszer ír vissza. */
 export function dec1(s: string): Int16Array { const a = new Int16Array(s.length); for (let i = 0; i < s.length; i++) a[i] = REV[s.charCodeAt(i) & 127]; return a; }
-export function enc1(a: ArrayLike<number>): string { let s = ''; for (let i = 0; i < a.length; i++) s += c64(Math.round(a[i])); return s; }
+export function enc1(a: ArrayLike<number>): string { let s = ''; for (let i = 0; i < a.length; i++) s += a[i] < 0 ? '?' : c64(Math.round(a[i])); return s; }
 /** Két karakteres oszlop minden eleme (0…4095). */
 export function dec2(s: string): Int16Array { const n = s.length >> 1, a = new Int16Array(n); for (let i = 0; i < n; i++) a[i] = REV[s.charCodeAt(2 * i) & 127] * 64 + REV[s.charCodeAt(2 * i + 1) & 127]; return a; }
 export function enc2(a: ArrayLike<number>): string { let s = ''; for (let i = 0; i < a.length; i++) { const v = Math.max(0, Math.min(4095, Math.round(a[i]))); s += A64[v >> 6] + A64[v & 63]; } return s; }
 export const get1 = (s: string, i: number): number => REV[s.charCodeAt(i) & 127];
 export const get2 = (s: string, i: number): number => REV[s.charCodeAt(2 * i) & 127] * 64 + REV[s.charCodeAt(2 * i + 1) & 127];
-/** Egyetlen elem cseréje (új szöveget ad; sok elem cseréjéhez dec/enc való). */
+/** Egyetlen elem cseréje (új szöveget ad). Ciklusban tilos: sok elem cseréjéhez dec/enc való. */
 export const set1 = (s: string, i: number, v: number): string => s.slice(0, i) + c64(Math.round(v)) + s.slice(i + 1);
 export const set2 = (s: string, i: number, v: number): string => { const q = Math.max(0, Math.min(4095, Math.round(v))); return s.slice(0, 2 * i) + A64[q >> 6] + A64[q & 63] + s.slice(2 * i + 2); };
-/** Tetszőleges karakter cseréje egy oszlopban (pártkódokhoz). */
+/** Tetszőleges karakter cseréje egy oszlopban (pártkódokhoz). Ciklusban tilos: tömbbe bontva (`split('')`), a végén `join('')`. */
 export const setCh = (s: string, i: number, ch: string): string => s.slice(0, i) + ch + s.slice(i + 1);
-/** Valós érték kvantálása [lo, hi] tartományból 0…max lépcsőre, és vissza. */
-export const quant = (x: number, lo: number, hi: number, max = 4095): number => Math.max(0, Math.min(max, Math.round(((x - lo) / (hi - lo)) * max)));
-export const unquant = (q: number, lo: number, hi: number, max = 4095): number => lo + (q / max) * (hi - lo);
-/** Az év két karakteren (1900-tól) a megválasztás-évek oszlopaiban. */
-export const encYear = (y: number): string => { const v = Math.max(0, Math.min(4095, y - 1900)); return A64[v >> 6] + A64[v & 63]; };
-export const yearAt = (s: string, i: number): number => 1900 + get2(s, i);
-
-// ---------------------------------------------------------------- pártkódok
-/** Pártkód egy tömörített oszlopban: a párt sorszáma a `par` tömbben; `_` független, `~` pártonkívüli tisztség, `-` betöltetlen, `?` nincs dokumentált adat. */
-export function pcOf(us: UsState, id: PartyId | '' | null | undefined): string {
-  if (id === null || id === undefined) return '?'; if (id === '') return '_';
-  const i = us.par.findIndex((p) => p.id === id); return i < 0 || i >= PCH.length ? '_' : PCH[i];
-}
-/** A kód pártja: azonosító, '' (független vagy pártonkívüli), vagy null (betöltetlen, nincs adat). */
-export function partyOfCh(us: UsState, ch: string): PartyId | '' | null {
-  if (ch === '_' || ch === '~') return ''; const i = PCH.indexOf(ch); return i < 0 || i >= us.par.length ? null : us.par[i].id;
-}
-/** Egy pártkód-oszlop megszámolása: párt → helyek ('' a függetlenek és pártonkívüliek; a betöltetlen és adat nélküli hely kimarad). */
-export function tallyCol(us: UsState, col: string): Record<string, number> {
-  const out: Record<string, number> = {};
-  for (let i = 0; i < col.length; i++) { const p = partyOfCh(us, col[i]); if (p !== null) out[p] = (out[p] ?? 0) + 1; }
-  return out;
-}
+/** Az év két karakteren (1900-tól; 0 = nincs adat) a megválasztás-évek oszlopaiban. */
+export const encYear = (y: number): string => { const v = y <= 1900 ? 0 : Math.min(4095, y - 1900); return A64[v >> 6] + A64[v & 63]; };
+export const yearAt = (s: string, i: number): number => { const v = get2(s, i); return v <= 0 ? 0 : 1900 + v; };
 
 // ---------------------------------------------------------------- számítás
 export const clamp = (x: number, lo: number, hi: number): number => (x < lo ? lo : x > hi ? hi : x);
 export const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x);
+/** Kerekítés négy tizedesre: minden tárolt törtszám ezen megy át (a mentés mérete és a betöltés utáni azonosság miatt). */
+export const r4 = (x: number): number => Math.round(x * 1e4) / 1e4;
+export const r4s = (a: ArrayLike<number>): number[] => { const o: number[] = new Array(a.length); for (let i = 0; i < a.length; i++) o[i] = Math.round(a[i] * 1e4) / 1e4; return o; };
 /** logit és inverze (determinisztikus; a széleken levágva) */
-export const logit = (p: number): number => dlog(clamp(p, 1e-6, 1 - 1e-6) / (1 - clamp(p, 1e-6, 1 - 1e-6)));
+export const logit = (p: number): number => { const q = clamp(p, 1e-6, 1 - 1e-6); return dlog(q / (1 - q)); };
 export const expit = (x: number): number => 1 / (1 + dexp(-x));
-/** Softmax a log-hasznosságokra (helyben normál; a visszatérő tömb az arányok). */
+/** Softmax a log-hasznosságokra (a visszatérő tömb az arányok). */
 export function softmax(u: ArrayLike<number>): number[] {
   let m = -Infinity; for (let i = 0; i < u.length; i++) if (u[i] > m) m = u[i];
   const out: number[] = new Array(u.length); let s = 0; for (let i = 0; i < u.length; i++) { out[i] = dexp(u[i] - m); s += out[i]; }
   for (let i = 0; i < u.length; i++) out[i] /= s; return out;
 }
 export const yearOf = (day: number): number => ymd(day).y;
-/** Az állapot elérése; csak ott hívható, ahol a mély modell létezik. */
-export function usOf(w: World): UsState { const u = w.us; if (!u) throw new Error('nincs amerikai modell ebben a világban'); return u; }
-/** Rendezett kulcsok (a determinisztikus bejáráshoz: az objektumok kulcssorrendje mentés és betöltés után is ugyanaz, de a beszúrás sorrendjétől függ). */
+/** Rendezett kulcsok (a determinisztikus bejáráshoz: objektumot mindig ezzel kell bejárni, ha a sorrend számít). */
 export const keys = <T extends object>(o: T): string[] => Object.keys(o).sort();
+/** A pártok effektív száma arányokból (Laakso–Taagepera). */
+export function enp(shares: ArrayLike<number>): number { let s = 0, t = 0; for (let i = 0; i < shares.length; i++) { t += shares[i]; s += shares[i] * shares[i]; } return s > 0 ? (t * t) / s : 0; }
+
+// ---------------------------------------------------------------- sorsolás
+/**
+ * Egyszeri, a világ folyamaitól független sorsolás forrása: a mentett `us.seed`-ből, a fajtából, a kulcsból és a napból képzett mag.
+ * Ugyanarra a (fajta, kulcs, nap) hármasra mindig ugyanazt adja, ezért megjelenítő kód is használhatja (állapotot nem ír).
+ * A szimuláció folyamatos sorsolásaihoz a `rngOf(w, 'us:<modul>')` folyam való (game/context.ts).
+ */
+export const rngFor = (us: UsState, kind: string, key: string, day = 0): Rng => new Rng(`${us.seed}/us/${kind}/${key}/${day}`);
+/** Valószínűségi kerekítés: az érték egész része, a törtrésznek megfelelő eséllyel eggyel több (durva oszlopok lassú elmozdulásához; a `u` egy 0…1 közötti sorsolt szám). */
+export const stoch = (x: number, u: number): number => { const f = Math.floor(x); return x - f > u ? f + 1 : f; };

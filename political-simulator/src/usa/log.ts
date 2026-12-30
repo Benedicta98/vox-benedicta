@@ -1,22 +1,23 @@
 /**
- * Az amerikai modell oksági naplója. Minden szimulált esemény ide kerül az okaival (a szimuláció állapotából vett számokkal) és a következményeivel;
- * a dokumentált kezdeti változások `src: 'doc'` jelöléssel. A napló szintenként korlátos: a régi, kis súlyú bejegyzések kihullanak, a számlálók megmaradnak.
- * A motor híreibe és krónikájába a link.ts továbbítja a bejegyzéseket (a `fw` mutató alapján), így ez a modul nem függ a motor többi részétől.
+ * Az amerikai modell oksági naplója. Minden szimulált esemény ide kerül az okaival (a szimuláció állapotából vett számokkal) és a következményeivel.
+ * A napló szintenként korlátos (types.ts: CAPS): a régi, kis súlyú bejegyzések kötegekben hullanak ki, a számlálók megmaradnak.
+ *
+ * Nevek és tisztségek a tárolt szövegben soha nem állnak: a szöveg `{p0}`, `{p1}` … (személyek, az `a` tömb sorrendjében) és `{o0}`, `{o1}` … (tisztségek, az `o` tömb sorrendjében)
+ * helyőrzőket tartalmaz, a név és a tisztség megnevezése megjelenítéskor kerül a helyükre (`render`). Így a tartalmi szabályok gépileg ellenőrizhetők.
+ *
+ * Valós személyt (az azonosítója `r` betűvel kezdődik) megnevező bejegyzés kizárólag a `personEvent` rögzített sablonjaival készülhet, a zárt eseménylista szerint:
+ * hivatalba lépés a kezdőnap előtt eldőlt változás alapján, indulás a betöltött tisztség újabb ciklusáért, választási eredmény, a megbízatás lejárta, cikluskorlát,
+ * semleges távozás, hivatali sorrend szerinti utódlás. Az ilyen bejegyzés okai csak számszerű választási és intézményi tények lehetnek (guard.ts ellenőrzi).
+ * Az `usLog` szabad szövegű bejegyzése valós személyt nem érinthet.
+ *
+ * A motor híreibe a link.ts ad tovább bejegyzéseket (évi keret: `fw`, `fy`), így ez a modul nem függ a motor többi részétől.
  */
 import type { PartyId, World } from '../world/types.ts';
-import type { Pid, UsEntry, UsLevel, UsLog, UsState } from './types.ts';
-
-declare module './types.ts' {
-  interface UsLog {
-    /** a motor hírei felé már továbbított bejegyzések sorszáma (a `n` számláló értéke) */
-    fw?: number;
-    /** az eddig felvett bejegyzések száma (a kihullottakkal együtt) */
-    n?: number;
-  }
-}
+import { CAPS, type OfficeKey, type Pid, type UsEntry, type UsLevel, type UsLog, type UsState } from './types.ts';
+import { badInAll, isStrict } from './guard.ts';
 
 /** Eseményfajták: felirat és alapsúly (0…1; a megőrzés és a hírküszöb alapja). Új fajtát ide kell felvenni. */
-export const KINDS: Record<string, { hu: string; wt: number }> = {
+export const KINDS = {
   // szövetségi
   'elect.pres': { hu: 'Elnökválasztás', wt: 1 },
   'elect.ec': { hu: 'Elektori eljárás', wt: 0.9 },
@@ -79,26 +80,86 @@ export const KINDS: Record<string, { hu: string; wt: number }> = {
   'lo.conf': { hu: 'Önkormányzat és tagállam vitája', wt: 0.35 },
   // a játékos pályája
   career: { hu: 'Pályafutás', wt: 0.5 },
-};
+  sandbox: { hu: 'Homokozó-beavatkozás', wt: 0.5 },
+  suspend: { hu: 'A szövetségi alkotmányos rend megszakadása és helyreállása', wt: 1 },
+} as const satisfies Record<string, { hu: string; wt: number }>;
+export type LogKind = keyof typeof KINDS;
 
-/** A napló mérete szintenként (bejegyzés); a legfrissebb `FRESH` bejegyzés súlytól függetlenül megmarad. */
-export const CAP: Record<UsLevel, number> = { F: 300, S: 350, L: 250 };
-const FRESH = 60, SLACK = 40;
 
-export interface LogIn { k: string; lv: UsLevel; u?: string; t: string; why: string[]; fx?: string[]; a?: (Pid | null | undefined)[]; p?: (PartyId | null | undefined)[]; src?: 'doc' | 'sim'; wt?: number; d?: number }
 
-/** Bejegyzés felvétele. A `why` minden eleme a szimuláció állapotából vett, számokkal alátámasztott ok; dokumentált kezdeti változásnál a forrás megnevezése. */
-export function usLog(w: World, x: LogIn): UsEntry | null {
+const CAP: Record<UsLevel, number> = { F: CAPS.logF, S: CAPS.logS, L: CAPS.logL };
+/** A legfrissebb `FRESH` bejegyzés súlytól függetlenül megmarad; a ritkítás `SLACK` többletnél indul, és a korlátig vág vissza. */
+const FRESH = 40, SLACK = 30, MAXLEN = 160;
+
+export const isReal = (pid: Pid | null | undefined): boolean => !!pid && pid.charCodeAt(0) === 114; // 'r'
+export interface LogIn { k: LogKind; lv: UsLevel; u?: string; t: string; why: string[]; fx?: string[]; a?: (Pid | null | undefined)[]; o?: OfficeKey[]; p?: (PartyId | null | undefined)[]; src?: UsEntry['src']; wt?: number; d?: number }
+
+const cut = (s: string): string => (s.length > MAXLEN ? s.slice(0, MAXLEN - 1) + '…' : s);
+function violation(us: UsState, msg: string): void { us.log.bad++; if (isStrict()) throw new Error('tartalmi szabály: ' + msg); }
+
+function push(w: World, x: LogIn, helper: boolean): UsEntry | null {
   const us = w.us; if (!us) return null;
   const L = us.log, kd = KINDS[x.k];
-  const e: UsEntry = { d: x.d ?? w.day, k: x.k, lv: x.lv, t: x.t, why: x.why.filter((s) => !!s), src: x.src ?? 'sim', wt: Math.max(0, Math.min(1, x.wt ?? kd?.wt ?? 0.4)) };
+  let a = (x.a ?? []).filter((s): s is Pid => !!s), t = x.t, why = x.why.filter((s) => !!s).slice(0, CAPS.why).map(cut), fx = (x.fx ?? []).filter((s) => !!s).slice(0, CAPS.fx).map(cut);
+  const real = a.some(isReal);
+  if (real && !helper) {
+    // szabad szövegű bejegyzés nem nevezhet meg valós személyt: a személy kimarad, a helyőrző semleges megnevezést kap
+    violation(us, `valós személy szabad szövegű bejegyzésben (${x.k}): ${t}`);
+    a.forEach((pid, i) => { if (isReal(pid)) t = t.split(`{p${i}}`).join('a tisztségviselő'); });
+    a = a.map((pid) => (isReal(pid) ? '' : pid));
+  }
+  if (real && helper) { const bad = badInAll([...why, ...fx]); if (bad) { violation(us, `nem semleges ok valós személyt érintő bejegyzésben (${x.k}): ${bad}`); why = ['az okot a modell számszerűen nem rögzítette']; fx = []; } }
+  if (!why.length && (x.src ?? 'sim') === 'sim') { if (isStrict()) throw new Error(`ok nélküli naplóbejegyzés (${x.k}): ${t}`); why = ['az okot a modell nem rögzítette']; }
+  const e: UsEntry = { d: x.d ?? w.day, k: x.k, lv: x.lv, t: cut(t), why, src: x.src ?? 'sim', wt: Math.max(0, Math.min(1, Math.round((x.wt ?? kd.wt) * 100) / 100)) };
   if (x.u !== undefined) e.u = x.u;
-  if (x.fx && x.fx.length) e.fx = x.fx.filter((s) => !!s);
-  const a = (x.a ?? []).filter((s): s is Pid => !!s); if (a.length) e.a = [...new Set(a)];
+  if (fx.length) e.fx = fx;
+  if (a.length) e.a = a;
+  if (x.o && x.o.length) e.o = x.o;
   const p = (x.p ?? []).filter((s): s is PartyId => !!s); if (p.length) e.p = [...new Set(p)];
-  L.e.push(e); L.n = (L.n ?? 0) + 1; L.s[x.k] = (L.s[x.k] ?? 0) + 1;
+  L.e.push(e); L.s[x.k] = (L.s[x.k] ?? 0) + 1;
   prune(L, x.lv);
   return e;
+}
+
+/**
+ * Szabad szövegű bejegyzés (testületek, pártok, intézmények, kitalált személyek eseményei). A `t`, `why`, `fx` szövegekben személy és tisztség csak helyőrzővel állhat.
+ * A `why` minden eleme a szimuláció állapotából vett, lehetőleg számmal alátámasztott ok (legfeljebb CAPS.why darab, egyenként legfeljebb 160 karakter).
+ */
+export const usLog = (w: World, x: LogIn): UsEntry | null => push(w, x, false);
+
+/** A zárt eseménylista sablonjai (valós és kitalált személyre egyaránt használhatók). */
+const TEMPLATES = {
+  /** hivatalba lépés választás vagy kinevezés után */
+  seat: '{p0} hivatalba lépett: {o0}.',
+  /** a kezdőnap előtt eldőlt változás hatályba lépése (dokumentált választási eredményből vagy bejelentésből következő vetítés) */
+  pend: '{p0} hivatalba lépett: {o0} (a kezdőnap előtt eldőlt változás).',
+  /** indulás a választáson (valós személy csak a betöltött tisztségéért) */
+  cand: '{p0} indul a választáson: {o0}.',
+  won: '{p0} megnyerte a választást: {o0}.',
+  lost: '{p0} alulmaradt a választáson: {o0}.',
+  primwon: '{p0} megszerezte pártja jelölését: {o0}.',
+  primlost: '{p0} nem szerezte meg pártja jelölését: {o0}.',
+  term: '{p0} megbízatása lejárt: {o0}.',
+  limit: '{p0} a cikluskorlát miatt nem indulhat újra: {o0}.',
+  exit: '{p0} távozott hivatalából: {o0}.',
+  succ: '{p0} az utódlási rend alapján hivatalba lépett: {o0}.',
+} as const;
+export type PersonEvent = keyof typeof TEMPLATES;
+/** Azok az eseményfajták, amelyekben valós személy megnevezhető (a rögzített sablonokkal). Felelősségre vonás, visszahívás, válság, botrány, pártszakadás soha. */
+const REAL_KINDS: ReadonlySet<LogKind> = new Set<LogKind>(['person', 'doc', 'elect.pres', 'elect.house', 'elect.senate', 'elect.race', 'elect.special', 'inaug', 'succ', 'cab', 'court.seat', 'cong.org',
+  'st.gov', 'st.leg', 'st.off', 'lo.mayor', 'lo.council', 'lo.county', 'lo.sheriff', 'lo.da', 'lo.school']);
+const PE_KIND: Record<PersonEvent, LogKind> = { seat: 'person', pend: 'doc', cand: 'elect.race', won: 'elect.race', lost: 'elect.race', primwon: 'elect.race', primlost: 'elect.race', term: 'person', limit: 'person', exit: 'person', succ: 'succ' };
+
+/**
+ * Személyi esemény rögzített sablonnal – valós személyt megnevező bejegyzés csak így készülhet. `why`: számszerű okok (pl. „a körzet alapértéke +12,3 pont”, „részvétel 54,1%”);
+ * valós személynél a guard.ts tiltott töveit nem tartalmazhatják. A szint a tisztségből következik, ha nincs megadva.
+ */
+export function personEvent(w: World, ev: PersonEvent, pid: Pid, of: OfficeKey, o: { why?: string[]; fx?: string[]; lv?: UsLevel; u?: string; k?: LogKind; p?: PartyId[]; wt?: number; d?: number } = {}): UsEntry | null {
+  const lv = o.lv ?? (/^(P|VP|C:|J:|H:|D:|S:)/.test(of) ? 'F' : /^(G|LG|AG|SS|TR|AU|SP|SU|SL):/.test(of) ? 'S' : 'L');
+  const k = o.k ?? PE_KIND[ev];
+  if (isReal(pid) && !REAL_KINDS.has(k)) { const us = w.us; if (us) violation(us, `valós személy nem nevezhető meg ilyen eseményben: ${k}`); return null; }
+  const why = o.why && o.why.length ? o.why : ev === 'pend' ? ['a változás a kezdőnap előtt eldőlt (forrás: az adatcsomag dokumentált eredményei)'] : ev === 'term' ? ['a megbízatás a törvényes időpontban véget ért'] : [];
+  return push(w, { k, lv, u: o.u, t: TEMPLATES[ev], why, fx: o.fx, a: [pid], o: [of], p: o.p, src: ev === 'pend' ? 'pend' : 'sim', wt: o.wt, d: o.d }, true);
 }
 
 /** Számláló növelése a mérésekhez (pl. `flip.house`, `primary.lost.inc`). */
@@ -108,7 +169,7 @@ export const counted = (us: UsState, key: string): number => us.log.s[key] ?? 0;
 function prune(L: UsLog, lv: UsLevel): void {
   let n = 0; for (const e of L.e) if (e.lv === lv) n++;
   if (n <= CAP[lv] + SLACK) return;
-  // a szint bejegyzései időrendben; a legfrissebbek védettek, a többiből a legkisebb súlyúak (azon belül a legrégebbiek) hullanak ki
+  // a szint bejegyzései időrendben; a legfrissebbek védettek, a többiből a legkisebb súlyúak (azon belül a legrégebbiek) hullanak ki, egy kötegben a korlátig
   const idx: number[] = []; for (let i = 0; i < L.e.length; i++) if (L.e[i].lv === lv) idx.push(i);
   const cand = idx.slice(0, Math.max(0, idx.length - FRESH));
   cand.sort((i, j) => L.e[i].wt - L.e[j].wt || L.e[i].d - L.e[j].d || i - j);
@@ -130,6 +191,13 @@ export function entries(us: UsState, o: { lv?: UsLevel; k?: string; u?: string; 
   return out;
 }
 
+/** Egy tárolt szöveg megjelenítése: a helyőrzők helyére a nevek és a tisztségek megnevezése kerül (a két függvényt a hívó adja: people.ts nameOf, view.ts titleOf). */
+export function render(text: string, e: Pick<UsEntry, 'a' | 'o'>, nameOf: (pid: Pid) => string, titleOf: (of: OfficeKey) => string): string {
+  return text.replace(/\{([po])(\d+)\}/g, (_m, k: string, i: string) => { const n = Number(i); return k === 'p' ? (e.a?.[n] ? nameOf(e.a[n]) : 'a tisztségviselő') : e.o?.[n] ? titleOf(e.o[n]) : 'a tisztség'; });
+}
+/** A bejegyzés forrásjelölése a felületen. */
+export const SRC_HU: Record<UsEntry['src'], string> = { doc: 'dokumentált kezdőállapot', pend: 'a kezdőnap előtt eldőlt változás (dokumentált eredményből következő vetítés)', sim: 'szimulált esemény', user: 'a játékos beavatkozása' };
+
 // ---------------------------------------------------------------- szövegsegédek az okokhoz (egységes magyar formák)
 /** Százalék egy tizedessel a magyar helyesírás szerint: 0,523 → „52,3%”. */
 export const pct = (x: number, d = 1): string => (x * 100).toFixed(d).replace('.', ',') + '%';
@@ -139,5 +207,3 @@ export const pp = (x: number, d = 1): string => (x >= 0 ? '+' : '−') + Math.ab
 export const num = (x: number, d = 1): string => x.toFixed(d).replace('.', ',').replace('-', '−');
 /** Egész szám ezres tagolással (nem törő szóközzel). */
 export const int = (x: number): string => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
-/** A szimulált eseményről szóló hír kötelező záradéka. */
-export const SIM = '(Szimulált esemény.)';

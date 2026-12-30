@@ -3,53 +3,98 @@
  *
  * Alapelvek:
  *  - A statikus adat (határok, népességi és gazdasági profilok, dokumentált személyek és eredmények, szabályok) az adatcsomagban van (`data/usa`, elérése: `data.ts`),
- *    a mentésbe csak a szimuláció során változó állapot kerül. A sorrendek (tagállam, megye, város, körzet, hely) mindig az adatcsomag sorrendjei.
- *  - Három adatállapot: `doc` dokumentált tény, `est` modellbecslés, `sim` a szimuláció eredménye. A felület mindhármat megkülönbözteti.
- *  - Valós személy (`UsPerson.r`) neve, születési éve, neme és dokumentált pályája az adatcsomagból jön; a program nem rendel hozzá vonást, saját álláspontot,
- *    egészségi állapotot, botrányt, pártváltást, és a szimulációban csak semleges politikai esemény érheti (jelöltség, választási eredmény, kinevezés, megbízatás vége, távozás).
- *  - A nagy tömegű alsó szint (tagállami képviselők, megyei és városi tisztségek) tömörített oszlopokban áll; a névvel nyilvántartott személyek (A-szint) a `ppl` tárban.
- *    A többi tisztségviselő „lappangó”: pártja és megválasztásának éve tárolt, a személye a magból és a hely kulcsából számolt (people.ts: latent), így megtekintése nem változtat a világon.
- *  - Egy modul a saját fájljában, `declare module './types.ts'` bővítéssel vehet fel további, kizárólag opcionális mezőket; ezeket az első használat pótolja (`??=`).
+ *    a mentésbe csak a szimuláció során változó állapot kerül. A sorrendek (tagállam, megye, település, körzet, lap) mindig az adatcsomag sorrendjei; az adatcsomag
+ *    azonosítóoszlopainak ujjlenyomata a mentés része (`pk`), eltérés esetén a mély modell leválik (link.ts: usDetach).
+ *  - Adatállapot: `doc` dokumentált tény, `est` modellbecslés, `sim` a szimuláció eredménye; a forrás minősége külön betű (`Grade`). A felület mindet megkülönbözteti.
+ *  - Valós személyről a program semmit nem tárol a szimulált pályaállomásain kívül (`UsRealStub`): neve, születési éve, pártja és dokumentált pályája az adatcsomagból jön
+ *    (azonosító: `r` + az adatcsomag állandó kulcsa). Nincs róla ismertség, megítélés, jelölti erő, áramlat, vonás; a szimulációban csak a zárt eseménylista elemei érhetik
+ *    (log.ts: valós személyt megnevező bejegyzés csak a típusos segédfüggvényekkel készülhet).
+ *  - A tömeges alsó szint (tagállami képviselők, megyei és városi tisztségek, iskolaszékek) tömörített oszlopokban áll (cols.ts: COLS). A névvel tárolt kitalált személyek
+ *    a `ppl.a` tárban vannak; a többi tisztségviselő „lappangó”: pártja, megválasztásának éve és eredete tárolt, a személye a magból és a hely kulcsából számolt
+ *    (people.ts: latent), így megtekintése nem változtat a világon.
+ *  - Minden mezőt egyetlen modul ír (a leírás mezőtáblája). Egy modul további, kizárólag opcionális állapotot csak a saját `UsExt` kulcsa alá vehet fel
+ *    (`declare module './types.ts' { interface UsExt { <modul>?: … } }`); pótlás csak lépésben (`init`, `load`), megjelenítő függvényben soha.
+ *  - Méretkorlátok: CAPS (a tests/usa-size.test.ts tárolónként ellenőrzi). A tárolt törtszámok legfeljebb négy tizedesre kerekítettek (util.ts: r4).
  */
 import type { PartyId } from '../world/types.ts';
 
 /** Adatállapot: dokumentált tény, modellbecslés, szimulált érték. */
 export type Src = 'doc' | 'est' | 'sim';
+/** A forrás minősége: `o` hivatalos elsődleges, `c` gondozott vagy tudományos gyűjtés, `x` külső tudományos becslés (Voteview), `t` harmadlagos (Wikipédia, Wikidata), `u` ellenőrizetlen (szabálytényként soha nem jelenik meg), `d` származtatott. */
+export type Grade = 'o' | 'c' | 'x' | 't' | 'u' | 'd';
 /** A politika szintje: szövetségi, tagállami, helyi. */
 export type UsLevel = 'F' | 'S' | 'L';
 
-/** Személy azonosítója: `r<sor>` valós (sor az adatcsomag személytáblájában), `f<n>` kitalált. A lappangó (nem tárolt) személy kulcsa `~`-vel kezdődik. */
+/**
+ * Személy azonosítója. `r<kulcs>`: valós (az adatcsomag állandó kulcsa: bioguide, Wikidata-azonosító vagy `x` + 8 hexa jegy); `f<n>`: tárolt kitalált személy;
+ * `~<tisztségkulcs>@<év>`: lappangó tisztségviselő (az év a megszakítás nélküli szolgálat első megválasztásának éve azon a helyen); `~c:<verseny>#<k>`: lappangó jelölt.
+ */
 export type Pid = string;
 /**
- * Tisztségkulcs. `P` elnök, `VP` alelnök, `C:<kód>` kormánytag, `J:<n>` legfelsőbb bírósági hely (0 = főbíró), `H:<ÁL>-<n>` képviselőházi hely,
- * `D:<ÁL>` szavazati jog nélküli küldött, `S:<ÁL>-<osztály>` szenátusi hely, `G:` kormányzó, `LG:` kormányzóhelyettes, `AG:` főügyész, `SS:` államtitkár, `TR:` kincstárnok,
- * `AU:` számvevő, `SP:` oktatási vezető (mind `:<ÁL>`), `SU:<ÁL>-<hely>` és `SL:<ÁL>-<hely>` tagállami felső- és alsóházi hely, `SJ:<ÁL>` tagállami legfelsőbb bíró,
- * `CE:<megye>` megyei vezető, `SH:<megye>` seriff, `DA:<megye>` ügyész, `CB:<megye>` megyei testületi tag, `M:<város>` polgármester, `CC:<város>` városi tanácstag, `SB:<iskolakörzet>` iskolaszéki tag.
- * A megye, város és iskolakörzet az adatcsomag sorszáma.
+ * Tisztségkulcs. `P` elnök, `VP` alelnök, `C:<kód>` kormánytag, `J:<n>` legfelsőbb bírósági hely (0 = főbíró), `H:<ÁL>-<körzetszám>` képviselőházi hely
+ * (az egyetlen körzetű tagállamé 1), `D:<ÁL>` szavazati jog nélküli küldött, `S:<ÁL>-<osztály>` szenátusi hely, `G:` az egység vezetője (kormányzó, a fővárosban polgármester),
+ * `LG:` kormányzóhelyettes, `AG:` főügyész, `SS:` államtitkár, `TR:` kincstárnok, `AU:` számvevő, `SP:` oktatási vezető (mind `:<ÁL>`),
+ * `SU:<ÁL>-<hely>` és `SL:<ÁL>-<hely>` tagállami felső- és alsóházi hely (a hely a kamara helysorszáma az adatcsomag sorrendjében, 0-tól),
+ * `CE:<megye>` megyei vezető, `SH:<megye>` seriff, `DA:<megye>` ügyész, `CB:<megye>-<k>` megyei testületi hely, `M:<település>` polgármester,
+ * `CC:<település>-<k>` városi tanácsi hely, `SB:<iskolakörzet>-<k>` iskolaszéki hely. A megye, település és iskolakörzet az adatcsomag sorszáma.
+ * A hely a tartós azonosító: napló, eredmény és verseny mindig tisztségkulcsot tárol, soha tömbsorszámot.
  */
 export type OfficeKey = string;
+/** Betöltetlen tisztség, illetve betöltött, de nem dokumentált személy vagy párt jele a `UsOffice.h` és `.p` mezőben. */
+export const VACANT = '';
+export const UNKNOWN = '?';
 
 /** A 12 szakpolitikai terület (szövetségi és tagállami állás egyaránt 0…1, az irány-tengelyekkel azonos irányítással: 0 = baloldali/nyitott pólus, 1 = jobboldali/szigorú pólus). */
 export const DOMAINS = ['tax', 'welfare', 'health', 'edu', 'labor', 'env', 'guns', 'repro', 'immig', 'justice', 'vote', 'civil'] as const;
 export type Domain = (typeof DOMAINS)[number];
 
-/** Pártkód a tömörített oszlopokban: a `PCH` egy karaktere a párt sorszámát adja a `UsState.par` tömbben; `_` független, `~` pártonkívüli tisztség, `-` betöltetlen, `?` nincs dokumentált adat. */
-export const PCH = '0123456789abcdefghijklmnopqrstuvwxyz';
+/**
+ * Pártkód a tömörített oszlopokban: a párt `ch` karaktere (PCH egy eleme, a párt megszűnése után újra kiosztható, miután az oszlopokból kikerült).
+ * Jelek: `_` független, `~` pártonkívüli tisztség, `-` betöltetlen, `?` nincs dokumentált adat, `!` a tisztség az egységben nem létezik.
+ */
+export const PCH = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+/** Méretkorlátok (darabszám; a napló és az eredmények szövegei rövidek: egy ok legfeljebb 120 karakter). */
+export const CAPS = {
+  /** tárolt kitalált személyek: hivatalban lévők, jelöltek és várományosok, visszavonultak; valós személyek pályacsonkjai */
+  held: 1250, bench: 350, retired: 200, stubs: 700,
+  /** pályaállomások személyenként (az újraválasztások egy számlálóba olvadnak) */
+  car: 8,
+  parties: 12, engParties: 6, currents: 8,
+  done: 60, msr: 40, dec: 30, docket: 12,
+  races: 220, res: 150, hist: 64, cal: 800, bh: 80,
+  evoH: 120, am: 40, mv: 20,
+  logF: 200, logS: 170, logL: 110, why: 4, fx: 3,
+  refs: 40, envH: 240, careerLog: 80, bm: 3,
+  /** bájtkorlátok a teljes `w.us` JSON-jára: induláskor, bármely január 1-jén, bármely napon */
+  bytesStart: 1_000_000, bytesJan1: 1_600_000, bytesAny: 2_000_000,
+} as const;
 
 // ---------------------------------------------------------------- gyökér
 
+/** Modulok saját, opcionális állapota (kulcs = a modul neve). A modul a saját fájljában bővíti ezt az interfészt. */
+export interface UsExt { _?: never }
+
 export interface UsState {
   /** az állapot formátuma */
-  v: 1;
-  /** 1: a szövetségi réteget a mély modell viszi; 0: felfüggesztve (az alkotmányos rend megszakadt), a szövetségi tisztségeket az általános motor kezeli, a tagállami és helyi élet megy tovább */
+  v: 2;
+  /** a lappangó személyek és az egyszeri sorsolások magja (a világ elágaztatásakor sem változik) */
+  seed: string;
+  /** az adatcsomag változata, az azonosítótáblák hossza [személyek, megyék, települések, iskolakörzetek, lapok, kongresszusi körzetek, felsőházi helyek, alsóházi helyek] és ujjlenyomata */
+  pk: { v: number; n: number[]; dig: string };
+  /** 1: a szövetségi réteget a mély modell viszi; 0: felfüggesztve (az alkotmányos rend megszakadt): a szövetségi tisztségek üresek, a tagállami és helyi élet megy tovább */
   on: 0 | 1;
   off?: { d: number; why: string[] };
-  /** a kezdőnap és az adatcsomag kezdőpontja (pl. `us-2027-01`) */
-  d0: number; sc: string;
+  /** 1: homokozóban módosított világ (a bejegyzések és a felület jelzik) */
+  sb?: 1;
+  /** a kezdőnap */
+  d0: number;
   /** az utolsó heti, havi és éves lépés napja */
   at: { w: number; m: number; y: number };
+  /** számlálók a számolt gyorsítótárak érvényesítéséhez: tisztségváltozások, a választói modell szerkezeti bemenetei */
+  sv: number; vv: number;
   env: UsEnv;
-  /** pártok; a sorrend soha nem változik (a megszűnt párt is marad), mert a tömörített oszlopok sorszámmal hivatkoznak rá */
+  /** pártok; új párt a végére kerül, megszűnt párt a listában marad (`end`), amíg bármi hivatkozik rá */
   par: UsParty[];
   ppl: UsPeople;
   fed: UsFederal;
@@ -61,31 +106,42 @@ export interface UsState {
   geo: UsGeo;
   evo: UsEvolution;
   log: UsLog;
-  /** a kezdőnap előtt eldőlt, de még hatályba nem lépett dokumentált változások, nap szerint rendezve */
-  pend: UsPending[];
+  /** megválasztott, de még hivatalba nem lépett tisztségviselők, valamint a kezdőnap előtt eldőlt, még hatályba nem lépett dokumentált változások; nap szerint rendezve */
+  nx: UsElect[];
+  x?: UsExt;
 }
 
-/** A kezdőnap előtt eldőlt, dokumentált változás: `k` fajtája (`congress` új kongresszus, `gov` kormányzói beiktatás, `leg` új törvényhozás, `seat` kinevezés vagy megüresedés), `key` az adatcsomagbeli tétel. */
-export interface UsPending { d: number; k: string; key: string }
+/**
+ * Hivatalba lépésre váró tétel. `of`: tisztségkulcs, vagy testület: `B:cong` (új Kongresszus), `B:leg:<ÁL>` (új tagállami törvényhozás).
+ * `src`: `pend` = a kezdőnap előtt eldőlt változás (dokumentált választási eredményből vagy bejelentésből következő vetítés, `key` az adatcsomag tétele), `sim` = a szimulációban megválasztott vagy kinevezett.
+ * `m`: a választási különbség (arány), `by`: választás, kinevezés vagy utódlás.
+ */
+export interface UsElect { d: number; of: OfficeKey; h: Pid; p: PartyId; by: 'el' | 'app' | 'succ'; src: 'pend' | 'sim'; m?: number; key?: string }
 
 // ---------------------------------------------------------------- országos környezet
 
 /**
- * Az országos politikai környezet. Háttér módban a mély modell maga számolja (elnöki megítélés, kormányzás kopása, félidős ellenhatás),
- * a játszott Egyesült Államokban a nemzeti választói modellből származik (link.ts: envFromNation). Minden verseny ezt használja.
+ * Az országos politikai környezet (voters.ts írja). Minden verseny ezt használja.
+ * A kétosztatú mennyiségek iránya mindig a `top[0]` javára pozitív; a `top` párost csak a voters.ts `rebaseTop` függvénye cserélheti, amely minden ilyen oszlopot egy lépésben átír.
  */
 export interface UsEnv {
   d: number;
   /** pártonkénti országos eltolás a területi alapértékhez képest (log-hasznosság) */
   p: Record<PartyId, number>;
-  /** a két legnagyobb országos párt (a tagállami eltolás iránya: az első javára pozitív) */
+  /** a két országos tömb vezető pártja */
   top: [PartyId, PartyId];
-  /** tagállamonkénti tartós eltérés az országos mozgástól (logit, a `top[0]` javára) */
-  st: number[];
-  /** az elnök megítélése 0…100 és összetevői [gazdaság, elégedettség, kezdeti bizalom, kopás, összezárás, leállás és válság, zaj] */
+  /** tagállamonkénti tartós eltérés az országos mozgástól (logit) és annak négyéves üteme (lassan visszatérő irányzat) */
+  st: number[]; sl: number[];
+  /** a pártkötődés súlya 0…1: mennyire dönt a párt területi alapértéke a jelölt saját tényezőivel szemben (a pártok programtávolságát követi) */
+  pid: number;
+  /** az elnöki munka megítélése a szimulációban 0…100 (a hivatalé, nem a személyé) és összetevői [gazdaság, elégedettség, kezdeti bizalom, kopás, összezárás, leállás és válság, túllövés, zaj] */
   ap: number; apd: number[];
   /** részvételi eltolás (logit) */
   to: number;
+  /** a népességi dimenziók eszménypontjai a négy tengelyen (K×4, sorfolytonosan; a kezdőnapon a dokumentált 2024-es keresztmetszethez illesztett modellfeltevés) */
+  V: number[];
+  /** csoport–párt kötődés pártonként (K érték, lassan követi a programok közelségét) */
+  T: Record<PartyId, number[]>;
   /** havi sor a grafikonokhoz: [nap, a `top[0]` előnye százalékpontban, elnöki megítélés] */
   h: [number, number, number][];
 }
@@ -93,37 +149,40 @@ export interface UsEnv {
 // ---------------------------------------------------------------- pártok és áramlatok
 
 export interface UsParty {
-  /** `USA-0` demokraták, `USA-1` republikánusok (a motor pártjaival közös azonosító); csak a mély modellben létező párt: `us:<kód>` */
+  /** a motor pártazonosítójával azonos (`USA-0` demokraták, `USA-1` republikánusok, új párt: `USA-u<n>`); soha nem változik */
   id: PartyId;
   n: string; s: string; col: string;
-  /** 1: a motor pártjai között is szerepel */
+  /** a párt kódja a tömörített oszlopokban (PCH egy karaktere) */
+  ch: string;
+  /** 1: a motor pártjai között is szerepel (legfeljebb CAPS.engParties) */
   eng: 0 | 1;
   /** 1: dokumentált, a kezdőnapon létező párt */
   real: 0 | 1;
   since: number; end?: number; into?: PartyId; from?: PartyId;
   /** csak ebben a tagállamban működő párt (sorszám), pl. Puerto Rico pártjai */
   only?: number;
-  /** a program szerinti irány a négy tengelyen [gazdaság, társadalom, rend, nemzet] 0…1 és a stílus [demokratikus elkötelezettség, populizmus, radikalizmus] */
+  /** a program szerinti irány a négy tengelyen [gazdaság, társadalom, rend, nemzet] 0…1 és a stílus [demokratikus elkötelezettség, populizmus, radikalizmus, jogállami elkötelezettség] 0…1 */
   pos: number[]; sty: number[];
   cur: UsCurrent[];
-  /** országos szervezettség 0…1; hitelvesztés 0…1 (botrányok, kudarcok, megosztottság) */
+  /** országos szervezettség 0…1; hitelvesztés 0…1 (kudarcok, megosztottság, kitalált szereplők botrányai) */
   org: number; dis: number;
   /** az országos szavazatarány az utolsó képviselőházi választáson */
   v: number;
 }
 
 /**
- * Belső áramlat. `doc`: a dokumentált kongresszusi csoportosulás, amelyhez a kezdőnapi állapot igazodik (a besorolás modellbecslés).
- * `wb`: súlya a párt előválasztási szavazói között, `wo`: a tisztségviselők között (számolt), `w`: befolyása a programra (a párton belül összegük 1).
- * `reg`: területi eltolás a kilenc népszámlálási körzetben (log), `head`: vezető alakja (a felület csak kitalált szereplőt nevez meg), `mom`: lendület.
+ * Belső áramlat (általános modellnévvel, pl. „progresszív szárny”; valós csoportosulás nevét nem viseli). `id`: egy karakter, a párton belül egyedi; megszűnt áramlat a listában marad (`end`).
+ * `wb`: súlya a párt előválasztási szavazói között (a választói modellből), `wo`: a kitalált tisztségviselők között (számolt; a kezdőnapon a Voteview-sávokból képzett, összesített modellbecslés),
+ * `w`: befolyása a programra (a párton belül az élők összege 1). `nb`: a fülke, amelyhez a párt választói között kötődik (négy tengely), `reg`: területi eltolás a kilenc népszámlálási körzetben (log),
+ * `head`: vezető alakja (kizárólag kitalált személy), `mom`: lendület (felezési ideje legfeljebb két választási ciklus).
  */
 export interface UsCurrent {
-  id: string; n: string; doc?: string;
-  pos: number[]; sty: number[];
+  id: string; n: string;
+  pos: number[]; sty: number[]; nb: number[];
   wb: number; wo: number; w: number;
   reg: number[];
   head?: Pid;
-  since: number; mom: number;
+  since: number; end?: number; mom: number;
   /** elvesztett jelölési küzdelmek halványuló száma (a kiválás egyik feltétele) */
   lost?: number;
 }
@@ -131,89 +190,108 @@ export interface UsCurrent {
 // ---------------------------------------------------------------- személyek
 
 /**
- * Névvel nyilvántartott személy. Valós: `r` (sor az adatcsomagban), a program nem tárol róla nevet, életkort, vonást. Kitalált: `n`, `sx` (1 = nő), `b` (születési év),
- * `g`: 14 karakter a 0…63 skálán (7 vonás az elitréteg sorrendjében, 4 saját irány, 3 stílus).
- * `p`: párt ('' = független, ekkor `cau` a frakció, amelyhez csatlakozik); `cu`: áramlat és a besorolás állapota (`cs`).
- * `car`: a szimulációban történt pályaállomások (a dokumentált előzmény az adatcsomagból jön).
+ * Tárolt kitalált személy. `g`: 14 karakter a 0…63 skálán (7 vonás az elitréteg sorrendjében, 4 saját irány, 3 stílus).
+ * `p`: párt ('' = független, ekkor `cau` a frakció, amelyhez csatlakozik); `cu`: áramlata (a pártja áramlatának `id`-je).
+ * `st`: tagállam (sorszám), `home`: megye (sorszám). `car`: pályaállomások (legfeljebb CAPS.car, a legrégebbi középsők kiesnek).
+ * `lk`: a lappangó kulcs, amelyből a személy tárolttá vált (a korábbi megjelenítésekkel való egyezéshez).
  */
 export interface UsPerson {
   id: Pid;
-  r?: number;
-  n?: string; sx?: 0 | 1; b?: number; g?: string;
+  n: string; sx: 0 | 1; b: number; g: string;
   st: number; home?: number;
-  p: PartyId; cau?: PartyId; cu?: string; cs?: Src;
+  p: PartyId; cau?: PartyId; cu?: string;
   of?: OfficeKey; since?: number; until?: number;
   car: UsStation[];
-  /** ismertség 0…1; megítélés a saját választói között 0…100; jelölti erő −1…1 (valós személynél mindig 0) */
-  fame: number; ap: number; q: number;
+  /** ismertség 0…1; megítélés a saját választói között 0…100; jelölti erő −1…1 */
+  fame: number; ap?: number; q: number;
   /** kampánykassza (log-egység), megnyert és elvesztett választások */
   wc?: number; w?: number; l?: number;
-  /** a közéletből távozás napja; halál napja és folyamatban lévő botrány súlya (mindkettő csak kitalált szereplőnél) */
+  /** a közéletből távozás napja; halál napja; folyamatban lévő botrány súlya 0…1 */
   out?: number; dead?: number; sc?: number;
-  /** az utolsó érintettség napja (a tár ritkításához); a motor szereplőjének azonosítója a játszott Egyesült Államokban; 1: a játékos */
-  seen?: number; a?: string; me?: 1;
+  /** az utolsó érintettség napja (a tár ritkításához); 1: a játékos */
+  seen?: number; me?: 1;
+  lk?: string;
 }
+/** Valós személy szimulált pályaállomásai (csak ha van ilyen). A hivatalát a tisztség tárolja; visszakeresése számolt mutatóval történik (seats.ts: officeOf). */
+export interface UsRealStub { car: UsStation[]; out?: number; seen?: number }
 /**
- * Pályaállomás: [nap, esemény, tisztségkulcs, kiegészítés]. Esemény: `E` megválasztották, `R` újraválasztották, `A` kinevezték, `C` megerősítették, `D` vereség az általános választáson,
- * `P` vereség az előválasztáson, `N` jelölt lett, `T` megbízatása lejárt (cikluskorlát), `X` távozott, `S` utódlás útján lépett hivatalba,
- * csak kitalált szereplőnél: `W` pártot váltott, `V` elmozdították, `Z` elhunyt, `Q` lemondott.
+ * Pályaállomás: [nap, esemény, tisztségkulcs, kiegészítés]. Esemény: `E` megválasztották (kiegészítés: különbség ezrelékben), `R` újraválasztották (a nap az utolsó alkalomé, a kiegészítés az alkalmak száma),
+ * `A` kinevezték, `C` megerősítették, `D` vereség az általános választáson, `P` vereség az előválasztáson, `N` jelölt lett, `T` megbízatása lejárt (cikluskorlát), `X` távozott hivatalából,
+ * `S` utódlás útján lépett hivatalba; csak kitalált szereplőnél: `W` pártot váltott (kiegészítés: az új párt), `V` elmozdították, `Z` elhunyt, `Q` lemondott, `F` pártot alapított.
+ * Valós személynél kizárólag: E, R, D, P, T, X, S.
  */
 export type UsStation = [number, string, OfficeKey, (string | number)?];
 
 export interface UsPeople {
-  /** névvel nyilvántartott személyek azonosító szerint */
+  /** tárolt kitalált személyek azonosító szerint */
   a: Record<Pid, UsPerson>;
+  /** valós személyek pályacsonkjai azonosító szerint */
+  r: Record<Pid, UsRealStub>;
   /** a kitalált személyek számlálója */
   n: number;
 }
 
 // ---------------------------------------------------------------- szövetségi szint
 
-/** Egy tisztség betöltése: `h` a személy ('' = betöltetlen), `act`: megbízott, `by`: választás, kinevezés vagy utódlás útján. */
-export interface UsOffice { h: Pid; p: PartyId; since: number; until?: number; act?: 1; by?: 'el' | 'app' | 'succ'; n?: number }
-/** Kongresszusi hely. `m`: az utolsó választás különbsége a nyertes javára (arány), `n`: megnyert ciklusok száma, `vac`: megüresedés napja, `sp`: a kiírt időközi választás napja. */
-export interface UsSeat { h: Pid; p: PartyId; since: number; m?: number; n?: number; vac?: number; sp?: number }
-export interface UsSenSeat extends UsSeat { st: number; cl: 1 | 2 | 3; /** 1: kinevezett (nem választott) */ app?: 1 }
+/**
+ * Egy tisztség betöltése: `h` a személy (VACANT = betöltetlen, UNKNOWN = betöltött, de nincs dokumentált személy), `p` a párt ('' független, UNKNOWN nem dokumentált),
+ * `act`: megbízott, `by`: választás, kinevezés vagy utódlás útján, `doc`: 1 = a kezdőnapi dokumentált állapot (bármely szimulált változás törli).
+ */
+export interface UsOffice { h: Pid; p: PartyId; since: number; until?: number; act?: 1; by?: 'el' | 'app' | 'succ'; doc?: 1 }
+/** Képviselőházi hely (vagy küldött). `st`, `d`: tagállam és körzetszám (a tartós azonosító: `H:<ÁL>-<d>`), `m`: az utolsó választás különbsége a nyertes javára (arány), `n`: megnyert ciklusok száma, `vac`: megüresedés napja, `sp`: a kiírt időközi választás napja. */
+export interface UsSeat { h: Pid; p: PartyId; since: number; st: number; d: number; m?: number; n?: number; vac?: number; sp?: number; doc?: 1 }
+/** Szenátusi hely. `app`: 1 = kinevezett (nem választott). A helyek a tagállamok felvételének sorrendjében állnak, soha nem rendeződnek újra. */
+export interface UsSenSeat { h: Pid; p: PartyId; since: number; st: number; cl: 1 | 2 | 3; m?: number; n?: number; vac?: number; sp?: number; app?: 1; doc?: 1 }
 /** Kormánytag helye: `k` az adatcsomag tisztségkódja; `stt`: megerősített, megbízott, betöltetlen. */
-export interface UsCabSeat { k: string; h: Pid; since: number; stt: 'conf' | 'act' | 'vac' }
+export interface UsCabSeat { k: string; h: Pid; since: number; stt: 'conf' | 'act' | 'vac'; doc?: 1 }
 export interface UsCommittee { k: string; ch: 'H' | 'S'; chair?: Pid; rank?: Pid; /** többségi és kisebbségi helyek */ r: [number, number] }
 
+/** Kongresszusi ügy fajtája: törvényjavaslat, költségvetési törvény, átmeneti finanszírozás, adósságplafon, költségvetési egyeztető eljárás (vitalezárás nélkül), kinevezés megerősítése, alkotmánymódosítás, tagállam felvétele, intézményi szabály, felelősségre vonás, háborús felhatalmazás, alelnök megerősítése. */
+export type MeasureKind = 'law' | 'approp' | 'cr' | 'debt' | 'recon' | 'nom' | 'amend' | 'admit' | 'rule' | 'imp' | 'war' | 'vp';
+/** Szakasz: bizottság, képviselőházi szavazás, szenátusi szavazás, vitalezárás, egyeztetés, az elnök előtt, vétó felülbírálása, lezárt. */
+export type MeasureStage = 'com' | 'hf' | 'sf' | 'cl' | 'conf' | 'pres' | 'ov' | 'done';
+/** Kimenet: törvény lett, elbukott, megvétózták, zsebvétó, obstrukció állította meg, visszavonták, megerősítés vagy határozat elfogadva, elutasítva. */
+export type MeasureResult = 'law' | 'failed' | 'vetoed' | 'pocket' | 'blocked' | 'withdrawn' | 'ok' | 'no';
 /**
- * Kongresszusi ügy. `k`: `law` törvényjavaslat, `approp` költségvetési törvény, `cr` átmeneti finanszírozás, `debt` adósságplafon, `nom` kinevezés megerősítése,
- * `amend` alkotmánymódosítás, `admit` tagállam felvétele, `rule` intézményi szabály (bírósági létszám, a Ház mérete, választási törvény), `imp` felelősségre vonás, `war` háborús felhatalmazás.
- * `dom`, `to`: az érintett terület és az új állás; `cut`: a szavazás vágópontja a gazdasági–társadalmi fő tengelyen (ettől balra, illetve jobbra szavaznak igennel: `side`).
- * `st`: `com` bizottság, `hf` képviselőházi szavazás, `sf` szenátusi szavazás, `cl` vitalezárás, `conf` egyeztetés, `pres` az elnök előtt, `ov` vétó felülbírálása.
- * `v`: szavazatok [igen, nem] szakaszonként és pártonként; `res`: `law`, `failed`, `vetoed`, `pocket`, `blocked` (obstrukció), `withdrawn`, `ok` (megerősítés, határozat).
+ * Kongresszusi ügy. `ch`: az indító kamara; `dom`, `to`: az érintett terület és az új állás; `wt`: jelentőség 0…1; `cut`: a szavazás vágópontja a fő tengelyen
+ * (ettől balra, illetve jobbra szavaznak igennel: `side`). `v`: szavazatok [igen, nem] szakaszonként és csoportonként – a csoport egy párt, vagy `oth`;
+ * önálló cella csak legalább öt taggal vagy csupa kitalált taggal áll (valós tag egyéni szavazata sem tárolva, sem megjelenítve nincs).
+ * `nom`: kinevezésnél a (mindig kitalált) jelölt és a tisztség; `ref`: kapcsolódó tétel (módosítás, felvétel, eljárás azonosítója); `rule`: intézményi szabálynál a kulcs és az új érték.
  */
 export interface UsMeasure {
-  id: string; k: string; t: string; by: PartyId; cu?: string;
-  dom?: number; to?: number; sz: number;
+  id: string; k: MeasureKind; t: string; by: PartyId; cu?: string; ch: 'H' | 'S';
+  dom?: number; to?: number; wt: number;
   cut?: number; side?: -1 | 1;
-  d0: number; st: string; due: number;
-  v?: Record<string, Record<PartyId, [number, number]>>;
-  res?: string; d1?: number;
+  d0: number; st: MeasureStage; due: number;
+  v?: Record<string, Record<string, [number, number]>>;
+  res?: MeasureResult; d1?: number;
   why: string[]; fx?: string[];
-  /** kapcsolódó tétel: kinevezésnél a személy és a tisztség, módosításnál a módosítás, a játszott országban a motor törvényjavaslata */
-  nom?: { p: Pid; of: OfficeKey }; ref?: string; bill?: string;
+  nom?: { p: Pid; of: OfficeKey }; ref?: string; rule?: [string, number | string];
 }
 
 /**
  * Szövetségi költségvetési folyamat. `stt`: `ok` elfogadott költségvetés, `cr` átmeneti finanszírozás, `lapse` leállás. `until`: eddig a napig van finanszírozás.
  * `shut`: folyamatban lévő leállás (kezdete, teljes vagy részleges, a közvélemény szerinti felelősség −1 az elnök pártja … +1 az ellenzék).
  * `dl`: az adósságplafon elérésének napja (0 = felfüggesztve), `dlc`: folyamatban lévő adósságplafon-válság; `hist`: [pénzügyi év, leállási napok].
+ * `rev`, `out`, `debt`, `lim`: bevétel, kiadás, adósság és adósságplafon a GDP arányában.
  */
 export interface UsBudget {
   fy: number; stt: 'ok' | 'cr' | 'lapse'; until: number;
   shut?: { from: number; k: 'full' | 'part'; blame: number };
   dl: number; dlc?: { from: number; sev: number };
   hist: [number, number][];
+  rev: number; out: number; debt: number; lim: number;
 }
 
 /** Legfelsőbb bírósági hely: `by` a kinevező elnök pártja (a hivatalban lévő bíráknál dokumentált tény). */
-export interface UsJustice { h: Pid; by: PartyId; since: number; cj?: 1 }
-/** Ügy a bíróság előtt. `k`: `fed` szövetségi–tagállami hatáskör, `elect` választási szabály, `exec` elnöki hatalom, `rights` jogok, `reg` szabályozás, `map` körzethatárok. `dir`: melyik irányba döntene a kérelem (a terület skáláján). */
-export interface UsCase { id: string; k: string; t: string; d0: number; due: number; from?: string; dom?: number; dir: number; ref?: string; why: string[] }
-export interface UsDecision { d: number; id: string; k: string; t: string; /** szavazatarány [többség, kisebbség] */ v: [number, number]; out: number; why: string[]; fx: string[] }
+export interface UsJustice { h: Pid; by: PartyId; since: number; cj?: 1; doc?: 1 }
+/** Ügy a bíróság előtt. `k`: `fed` szövetségi–tagállami hatáskör, `elect` választási szabály, `exec` elnöki hatalom, `rights` jogok, `reg` szabályozás, `map` körzethatárok. `dir`: melyik irányba döntene a kérelem (a terület skáláján), `from`: az egység vagy tétel, amelyből az ügy ered. */
+export interface UsCase { id: string; k: 'fed' | 'elect' | 'exec' | 'rights' | 'reg' | 'map'; t: string; d0: number; due: number; from?: string; dom?: number; dir: number; ref?: string; why: string[] }
+/**
+ * Döntés. `out`: 1 = a kérelemnek helyt adott, −1 = elutasította. `v`: szavazatarány [többség, kisebbség] – csak akkor tárolt és megjelenített, ha minden bíró kitalált személy;
+ * egyébként a döntés iránya a testület szintjén számolt modellfeltevés (a kinevező elnökök pártja szerinti összetételből), nem az egyes bírók álláspontja.
+ */
+export interface UsDecision { d: number; id: string; k: string; t: string; v?: [number, number]; out: -1 | 1; why: string[]; fx: string[] }
 export interface UsCourt { j: UsJustice[]; doc: UsCase[]; dec: UsDecision[] }
 
 /** Felelősségre vonási eljárás (csak kitalált tisztségviselő ellen). `stg`: `inq` vizsgálat, `house` képviselőházi szavazás, `trial` szenátusi tárgyalás. */
@@ -224,142 +302,163 @@ export interface UsFederal {
   /** a futó elnöki ciklus: kezdete, vége, sorszáma */
   term: { from: number; until: number; no: number };
   cab: UsCabSeat[];
-  /** képviselőházi helyek a hatályos körzetbeosztás sorrendjében (tagállam, azon belül körzetszám); küldöttek; szenátusi helyek (tagállam, osztály szerint) */
+  /** képviselőházi helyek (tagállam, azon belül körzetszám szerint; a sorrend csak új Kongresszus megalakulásakor változhat), küldöttek, szenátusi helyek (felvételi sorrend, osztály) */
   hou: UsSeat[]; del: UsSeat[]; sen: UsSenSeat[];
-  /** a kongresszus sorszáma és kezdete; a többségi párt kamaránként */
+  /** a Kongresszus sorszáma és kezdete; a többséget adó pártok kamaránként (több párt: koalíció; üres: nincs többség) */
   cong: { no: number; from: number };
-  ctl: { h: PartyId; s: PartyId };
+  ctl: { h: PartyId[]; s: PartyId[] };
   /** vezetők: `spk` házelnök, `hmaj`, `hmin`, `hwh` (többségi és kisebbségi vezető, többségi frakcióvezető-helyettes), `smaj`, `smin`, `swh`, `ppt` ideiglenes szenátusi elnök */
   lead: Record<string, Pid>;
   com: UsCommittee[];
   msr: UsMeasure[];
-  /** lezárt ügyek (a legutóbbi 160) */
+  /** lezárt ügyek (CAPS.done) */
   done: UsMeasure[];
   /** a szövetségi szakpolitika állása területenként 0…1 */
   pol: number[];
   bud: UsBudget;
   sc: UsCourt;
-  /** szövetségi–tagállami egyensúly területenként: 0 tagállami hatáskör … 1 szövetségi */
+  /** szövetségi–tagállami egyensúly területenként: 0 tagállami hatáskör … 1 szövetségi (lassan visszatér a kezdőértékhez) */
   pw: number[];
   imp?: UsImpeach;
-  /** megerősítésre váró jelölések száma és a megerősítések átlagos ideje napban (a kormányzati kapacitás mutatója) */
-  k?: { nomOpen: number; nomDays: number };
 }
 
 // ---------------------------------------------------------------- tagállamok
 
 /**
- * Tagállami kamara tömörítve; a helyek sorrendje az adatcsomag körzet- és helysorrendje. `p`: helyenként egy pártkód (PCH);
- * `y`: helyenként két karakter, a megválasztás éve; `c`: helyenként az áramlat kódja (a párt áramlatainak sorszáma, `.` = nincs);
- * `r`: helyenként `1`, ha a kezdőnapi dokumentált képviselő ül a helyen; `h`: névvel nyilvántartott tagok (hely → személy).
+ * Tagállami kamara tömörítve; a helyek sorrendje az adatcsomag körzet- és helysorrendje (cols.ts). `p`: helyenként egy pártkód; `y`: két karakter, a megszakítás nélküli szolgálat első megválasztásának éve;
+ * `o`: a tisztségviselő eredete (cols.ts: ORIGIN); `c`: az áramlat `id`-je (`.` = nincs, valós tagnál mindig az); `r`: `1` a kezdőnapi dokumentált képviselő ül a helyen, `0` szimulált betöltő,
+ * `?` nincs dokumentált betöltő (a kezdőnapi névsor a kamara legutóbbi választása előtti: csak a dokumentált pártösszetétel ismert, a helyek pártja ehhez igazított modellbecslés az első szimulált választásig);
+ * `h`: névvel nyilvántartott tagok (hely → személy: valós tag vagy tárolt kitalált személy). `ln`: körzetenként egy karakter, a körzet alapértékének eltolása a szimulált újrarajzolások óta (modellbecslés).
+ * `nx`: a megválasztott, de még meg nem alakult összetétel és a megalakulás napja.
  */
 export interface UsChamber {
   k: 'U' | 'L'; n: number;
-  p: string; y: string; c: string; r: string;
+  p: string; y: string; o: string; c: string; r: string;
   h: Record<number, Pid>;
-  /** többségi párt (`~` pártonkívüli kamara, `*` koalíció), helyek pártonként, a következő rendes választás napja */
-  ctl: string; m: Record<PartyId, number>; up: number;
-  /** vezetők: `spk` házelnök vagy a szenátus elnöke, `maj`, `min` */
+  /** a többséget adó pártok (üres: nincs többség; `~`: pártonkívüli kamara), helyek pártkódonként (a jelek is: `-`, `?`, `_`), a következő rendes választás napja */
+  ctl: string[]; m: Record<string, number>; up: number;
+  /** vezetők: `spk` házelnök vagy a szenátus elnöke, `maj`, `min` (tárolt vagy lappangó személy) */
   lead?: Record<string, Pid>;
+  ln?: string;
+  nx?: { d: number; p: string; y: string; o: string; c: string; r: string; h: Record<number, Pid> };
 }
 
-/** Tagállami költségvetés. `rev`, `exp`: bevétel és kiadás a tagállami GDP arányában; `res`: tartalék a kiadás arányában; `tax`: [jövedelem, forgalom, társasági, egyéb] terhek a GDP arányában; `late`: határidőre el nem fogadott költségvetés. */
-export interface UsStateBudget { fy: number; rev: number; exp: number; res: number; tax: number[]; late?: 1; cut?: number }
+/** Tagállami költségvetés. `rev`, `exp`: bevétel és kiadás a tagállami GDP arányában; `res`: tartalék a kiadás arányában; `tax`: [jövedelem, forgalom, társasági, egyéb] terhek a GDP arányában; `sh`: a kiadás megoszlása [oktatás, egészségügy, egyéb]; `late`: határidőre el nem fogadott költségvetés; `cut`: a legutóbbi megszorítás mértéke. */
+export interface UsStateBudget { fy: number; rev: number; exp: number; res: number; tax: number[]; sh: number[]; late?: 1; cut?: number }
 
-/** Tagállami népszavazás. `k`: `ref` törvényhozás által kiírt, `init` választói kezdeményezés, `veto` törvény elleni népszavazás, `recall` visszahívás, `conv` alkotmányozó gyűlés. `con`: 1 = alkotmánymódosítás. */
-export interface UsBallot { id: string; st: number; k: string; t: string; con?: 1; day: number; dom?: number; to?: number; rule?: [string, number | string]; by?: string; need: number; sup: number; why: string[] }
+/**
+ * Tagállami népszavazás. `k`: `ref` törvényhozás által kiírt, `init` választói kezdeményezés, `veto` törvény elleni népszavazás, `recall` visszahívás (csak kitalált tisztségviselő ellen), `conv` alkotmányozó gyűlés.
+ * `con`: 1 = alkotmánymódosítás; `rule`: szabályváltozásnál a kulcs és az új érték; `of`: visszahívásnál a tisztség; `by`: a kezdeményező (párt, mozgalom vagy `leg`);
+ * `need`: az elfogadáshoz szükséges arány; `sup`: a támogatottság jelenlegi becslése.
+ */
+export interface UsBallot { id: string; st: number; k: 'ref' | 'init' | 'veto' | 'recall' | 'conv'; t: string; con?: 1; day: number; dom?: number; to?: number; rule?: [string, number | string]; of?: OfficeKey; by?: string; need: number; sup: number; why: string[] }
+/** Lezárt népszavazás (tagállami). */
+export interface UsBallotRes { d: number; st: number; k: string; t: string; yes: number; ok: 0 | 1; why: string[] }
 
 export interface UsStateUnit {
   /** kétbetűs postai kód; a jogállás és a tagállammá válás napja (0: nem tagállam) */
   id: string; k: 'state' | 'dc' | 'terr'; adm: number;
-  /** elektorok és képviselőházi helyek száma; népesség */
-  ev: number; hs: number; pop: number;
-  /** választott tisztségek: `G`, `LG`, `AG`, `SS`, `TR`, `AU`, `SP` (ahol létezik) */
+  /** elektorok és képviselőházi helyek száma a hatályos beosztás szerint; `evN`, `hsN`: a legutóbbi újraosztás szerinti, még nem hatályos számok; népesség */
+  ev: number; hs: number; evN?: number; hsN?: number; pop: number;
+  /** névvel követett választott tisztségek: `G`, `LG`, `AG`, `SS` (ahol létezik); hiányzó kulcs = a tisztség nem létezik */
   off: Record<string, UsOffice>;
+  /** a kisebb, egész tagállamra szóló tisztségek tömörítve, sorrendben `TR`, `AU`, `SP`: pártkód (1-1 karakter) és megválasztás éve (2-2 karakter) */
+  so: { p: string; y: string };
   leg: UsChamber[];
-  /** egységes kormányzás pártja ('' = megosztott) */
+  /** egységes kormányzás pártja ('' = megosztott vagy nem értelmezhető) */
   tri: PartyId | '';
   /** a tagállami szakpolitika állása területenként 0…1; a közhangulat célértéke (termosztatikus) */
   pol: number[]; mood: number[];
   bud: UsStateBudget;
   /** gazdaság az országoshoz képest: növekedési többlet, munkanélküliség, jövedelemszint (ország = 1), nettó belföldi vándorlás (ezrelék/év) */
   eco: { g: number; u: number; inc: number; mig: number };
-  /** szabályok, ahol eltérnek az adatcsomagtól (a szimulációban elfogadott reformok); kulcsok: rules.ts */
-  ru: Record<string, number | string>;
+  /** szabályok, ahol eltérnek az adatcsomagtól (a szimulációban elfogadott reformok); kulcsok: rules.ts. `lock`: alkotmányba foglalt szabály – eddig a napig csak alkotmánymódosító népszavazás változtathatja */
+  ru: Record<string, number | string>; lock?: Record<string, number>;
   /** tagállami pártszervezetek: erő 0…1 és az áramlatok aránya (a párt `cur` sorrendjében) */
   org: Record<PartyId, { s: number; c: number[] }>;
-  /** a kormányzó megítélése 0…100; a legfelsőbb bíróság összetétele (az első országos párt kinevezettjeinek vagy választottjainak aránya); konfliktus a szövetségi kormánnyal 0…1 */
+  /** a kormányzói munka megítélése 0…100 (a hivatalé); a legfelsőbb bíróság összetétele (a `top[0]` tömbhöz köthető bírák aránya, modellbecslés); konfliktus a szövetségi kormánnyal 0…1 */
   ap: number; ct: number; cf: number;
-  /** kiírt népszavazások; az alkotmány elfogadott módosításainak száma a szimulációban */
+  /** kiírt népszavazások (CAPS.bm); az alkotmány elfogadott módosításainak száma a szimulációban */
   bm: UsBallot[]; am: number;
 }
 
 // ---------------------------------------------------------------- megyék, városok, iskolakörzetek
 
+/** Helyenként vezetett testület oszlopai: pártkód (pártonkívüli testületben a tömb jele: `A` = a `top[0]`, `B` = a `top[1]` tömbhöz húzó, csak összesítve és becslésként megjelenítve), a megválasztás éve (2 karakter), eredet. */
+export interface UsSeatCols { p: string; y: string; o: string }
+
 /**
- * Megyék és megfelelőik tömörítve (megyénként 1 vagy 2 karakter, az adatcsomag sorrendjében).
- * `de`: a megye tartós eltolódása (2 karakter, logit a `top[0]` javára), `pg`: népesség a kezdőnapi becsléshez képest (2 karakter, log-arány),
- * `bd`: a megyei testületben az első országos párt aránya (1 karakter; `?` nincs adat), `ex`, `sh`, `da`: a megyei vezető, a seriff és az ügyész pártkódja,
- * `y`: megválasztásuk éve tisztségenként (2 karakter), `fis`: költségvetési helyzet, `pol`: rendeleti irány (1-1 karakter), `h`: névvel nyilvántartott tisztségviselők.
+ * Megyék és megfelelőik tömörítve (megyénként 1 vagy 2 karakter, az adatcsomag sorrendjében; a tartományok és az egységek: cols.ts).
+ * `de`, `ds`: a megye tartós eltolódása és annak üteme (logit a `top[0]` javára), `dx`: két népességi dimenzió elmozdulása a kezdőnap óta, `pg`: népesség a kezdőnapi becsléshez képest (log-arány),
+ * `bd`: a megyei testületben a `top[0]` tömb aránya, `ex`, `sh`, `da`: a megyei vezető, a seriff és az ügyész pártkódja (`!`: nincs ilyen választott tisztség),
+ * `y`, `o`: megválasztásuk éve és eredetük tisztségenként, `fis`: költségvetési helyzet, `pol`: rendeleti irány.
+ * `bs`: a százezer lakos feletti megyék testületi helyei (megye → oszlopok), `h`: névvel nyilvántartott tisztségviselők (megye → tisztségfajta → személy).
  */
 export interface UsCounties {
-  de: string; pg: string; bd: string;
+  de: string; ds: string; dx: string; pg: string; bd: string;
   ex: string; sh: string; da: string;
   y: { bd: string; ex: string; sh: string; da: string };
+  o: { ex: string; sh: string; da: string };
   fis: string; pol: string;
+  bs: Record<number, UsSeatCols>;
   h: Record<number, Record<string, Pid>>;
 }
 
-/** Nagyváros (a legalább százezer lakosú városok). `pol`: [közbiztonság, lakhatás és fejlesztés, adók, szolgáltatások] 0…1; `cb`: tanácsi helyek pártkódonként. */
+/** Nagyváros (a legalább százezer lakosú települések). `cs`: a tanács helyei; `pol`: [közbiztonság, lakhatás és fejlesztés, adók, szolgáltatások] 0…1; `al`: ha a vezető tisztsége egy másik kulcson él (a főváros: `G:DC`). */
 export interface UsCity {
   m: UsOffice;
-  cb: Record<string, number>;
+  cs: UsSeatCols;
   pol: number[];
-  /** költségvetési egyenleg és adósság a bevétel arányában; a polgármester megítélése; konfliktus a tagállammal; népesség a kezdőnapi becsléshez képest */
+  /** költségvetési egyenleg és adósság a bevétel arányában; a polgármesteri munka megítélése; konfliktus a tagállammal; népesség a kezdőnapi becsléshez képest (log-arány) */
   bal: number; debt: number; ap: number; cf: number; pg: number;
   /** a következő polgármester-választás napja */
   up: number;
+  al?: OfficeKey;
 }
-/** Helyi népszavazás (kötvény, adó, alapokmány, visszahívás). */
+/** Helyi népszavazás (kötvény, adó, alapokmány, visszahívás). `u`: a területi egység kulcsa. */
 export interface UsLocalRef { d: number; u: string; k: string; t: string; yes: number; ok: 0 | 1; why: string[] }
 
 export interface UsLocal {
-  /** nagyvárosok az adatcsomag sorrendjében */
+  /** nagyvárosok az adatcsomag sorrendjében (a településlista első szakasza) */
   city: UsCity[];
-  /** középvárosok tömörítve: polgármester pártkódja, megválasztás éve, a tanács első párti aránya, népesség, helyzet */
-  t2: { m: string; y: string; cb: string; pg: string; fis: string };
-  /** nagy iskolakörzetek tömörítve: a testület két tömbjének aránya, megválasztás éve, költségvetési helyzet, feszültség */
-  sd: { b: string; y: string; fis: string; ten: string };
-  /** névvel nyilvántartott helyi tisztségviselők tisztségkulcs szerint */
+  /** közép- és kisvárosok tömörítve (a településlista további szakaszai): polgármester pártkódja, megválasztás éve, eredete, a tanácsban a `top[0]` tömb aránya, népesség, költségvetési helyzet */
+  t2: { m: string; y: string; o: string; cb: string; pg: string; fis: string };
+  /** iskolakörzetek: a testületi helyek egybefűzve (körzetenkénti eltolás az adatcsomagból), körzetenként költségvetési helyzet és feszültség */
+  sb: UsSeatCols & { fis: string; ten: string };
+  /** névvel nyilvántartott helyi tisztségviselők tisztségkulcs szerint (a nagyvárosok polgármesterén kívül) */
   h: Record<OfficeKey, Pid>;
-  /** a legutóbbi helyi népszavazások */
+  /** a legutóbbi helyi népszavazások (CAPS.refs) */
   refs: UsLocalRef[];
 }
 
 // ---------------------------------------------------------------- választások
 
-/** Jelölt. `p`: tárolt személy vagy lappangó jelölt kulcsa; `q`: erő, `m`: pénz; `s`: állás a saját mezőnyében; `pr`, `g`: előválasztási és általános választási arány. */
-export interface UsCand { p: Pid; pa: PartyId; cu?: string; inc?: 1; q: number; m: number; s?: number; pr?: number; g?: number; out?: number; w?: 1 }
 /**
- * Névvel követett verseny. `stg`: `field` jelöltállítás, `prim` előválasztás, `prun` előválasztási második forduló, `gen` általános választás, `run` második forduló,
- * `rec` újraszámlálás vagy jogvita, `done`. `u`: a területi egység (`st:<n>`, `cd:<n>`, `cty:<n>`, `city:<n>`, `us`).
+ * Jelölt. `p`: tárolt vagy valós személy (követett versenyben lappangó kulcs nem állhat); `pa`: párt; `fu`: további pártok, amelyek sorát a jelölt viszi (ahol a szabály engedi);
+ * `q`: erő, `m`: pénz (valós jelöltnél 0, illetve szerkezeti érték); `s`: állás a saját mezőnyében; `pr`, `g`: előválasztási és általános választási arány; `out`: visszalépés napja (csak kitalált).
+ */
+export interface UsCand { p: Pid; pa: PartyId; fu?: PartyId[]; cu?: string; inc?: 1; q: number; m: number; s?: number; pr?: number; g?: number; out?: number; w?: 1 }
+/** A verseny szakasza: jelöltállítás, előválasztás, előválasztási második forduló, általános választás, második forduló, újraszámlálás vagy jogvita, lezárt. */
+export type RaceStage = 'field' | 'prim' | 'prun' | 'gen' | 'run' | 'rec' | 'done';
+/**
+ * Névvel követett verseny. `u`: a területi egység (`us`, `st:<n>`, `cd:<ÁL>-<d>`, `cty:<n>`, `pl:<n>`); `exp`: a várható különbség a `top[0]` javára (a felület besorolásához);
+ * `rc`: újraszámlálás vagy jogvita; `me`: 1 = a játékos versenye.
  */
 export interface UsRace {
   id: string; of: OfficeKey; lv: UsLevel; st: number; u: string;
   day: number; pd?: number; prd?: number; rd?: number;
-  stg: string; sp?: 1; open?: 1;
+  stg: RaceStage; sp?: 1; open?: 1; me?: 1;
   c: UsCand[];
-  /** a várható különbség a `top[0]` javára (a felület besorolásához) */
   exp?: number;
   rc?: { from: number; due: number; m: number; k: 'auto' | 'req' | 'suit' };
   why?: string[];
 }
-/** Lezárt eredmény. `w`: a győztes (személy vagy lappangó kulcs), `sh`: [párt, arány] a legnagyobbak, `m`: különbség, `to`: részvétel, `inc`: `w` a hivatalban lévő nyert, `l` vesztett, `o` nyitott hely. */
+/** Lezárt eredmény. `w`: a győztes; `wn`: a neve, ha nem valós személy (a tár ritkítása után is megmarad); `sh`: [párt, arány] a legnagyobbak, `m`: különbség, `to`: részvétel, `inc`: `w` a hivatalban lévő nyert, `l` vesztett, `o` nyitott hely. */
 export interface UsResult { d: number; of: OfficeKey; lv: UsLevel; st: number; w: Pid; wn?: string; wp: PartyId; sh: [PartyId, number][]; m: number; to: number; inc?: 'w' | 'l' | 'o'; flip?: [PartyId, PartyId]; sp?: 1; run?: 1; rc?: 1; why: string[] }
 
-/** Elnökjelölési folyamat egy pártban. `c`: jelöltek küldöttszámmal; `stg`: `inv` láthatatlan előválasztás, `prim` előválasztási időszak, `conv` konvenció, `done`. */
+/** Elnökjelölési folyamat egy pártban. `c`: jelöltek (mindig kitalált személyek, kivéve az újraindulásra jogosult hivatalban lévő elnököt) küldöttszámmal; `stg`: `inv` láthatatlan előválasztás, `prim` előválasztási időszak, `conv` konvenció, `done`. */
 export interface UsNomination {
-  pa: PartyId; y: number; stg: string;
+  pa: PartyId; y: number; stg: 'inv' | 'prim' | 'conv' | 'done';
   c: (UsCand & { del: number; st: number[] })[];
   /** a hátralévő tagállami előválasztások: [nap, tagállam, küldöttek, fajta (`P` előválasztás, `C` jelölőgyűlés), elosztás (`p` arányos, `w` győztes mindent visz, `m` vegyes)] */
   cal: [number, number, number, string, string][];
@@ -368,12 +467,16 @@ export interface UsNomination {
   why?: string[];
 }
 
-/** Az elektori eljárás a választás napjától a beiktatásig. `ev`: elektorok pártonként, `stv`: tagállamonkénti eredmény [nyertes párt, különbség], `stg`: `count` összesítés, `cert` hitelesítés, `meet` elektorok szavazása, `jan6` kongresszusi összeszámlálás, `cont` kongresszusi döntés, `done`. */
+/**
+ * Az elektori eljárás a választás napjától a beiktatásig. `ev`: elektorok pártonként, `stv`: tagállamonkénti eredmény [nyertes párt, különbség], `sev`: az elektorait megosztó tagállamok elosztása,
+ * `stg`: `count` összesítés, `cert` hitelesítés, `meet` elektorok szavazása, `jan6` kongresszusi összeszámlálás, `cont` kongresszusi döntés, `done`.
+ */
 export interface UsEcProcess {
-  y: number; d: number; stg: string;
+  y: number; d: number; stg: 'count' | 'cert' | 'meet' | 'jan6' | 'cont' | 'done';
   tk: { pa: PartyId; p: Pid; vp: Pid }[];
   ev: Record<PartyId, number>; pv: Record<PartyId, number>;
   stv: [PartyId, number][];
+  sev?: Record<number, Record<PartyId, number>>;
   /** vitatott tagállamok, hűtlen elektorok, kifogások */
   disp?: number[]; faith?: number; obj?: number;
   win?: PartyId; why: string[];
@@ -382,23 +485,27 @@ export interface UsEcProcess {
 /**
  * Egy választási nap összesítése (a naptár és a mérések alapja). `k`: `pres`, `mid`, `odd`, `sp`. `h`, `s`: képviselőházi és szenátusi helyek a választás után,
  * `hv`: országos képviselőházi szavazatarányok, `ev`, `pv`: elektorok és országos elnöki szavazatarány, `gov`: kormányzók pártonként, `ch`: irányított tagállami kamarák,
- * `tri`: egységes kormányzású tagállamok, `to`: részvétel, `fl`: pártot váltó helyek [Ház, Szenátus, kormányzó, kamara], `inc`: [induló, újraválasztott] hivatalban lévők [Ház, Szenátus],
- * `open`, `close`: nyitott és 5 pontnál szorosabb képviselőházi helyek, `stm`: tagállamonkénti elnöki különbség (2 karakter).
+ * `tri`: egységes kormányzású tagállamok, `to`: részvétel, `fl`: pártot váltó helyek [Ház, Szenátus, kormányzó, kamara], `inc`: hivatalban lévők [Ház induló, Ház újraválasztott, Szenátus induló, Szenátus újraválasztott],
+ * `open`, `close`: nyitott és 5 pontnál szorosabb képviselőházi helyek, `unc`: ellenjelölt nélküli képviselőházi helyek, `stm`: tagállamonkénti elnöki különbség (2 karakter), `enp`: a pártok effektív száma a képviselőházi szavazatok szerint.
  */
 export interface UsCycle {
-  y: number; d: number; k: string;
+  y: number; d: number; k: 'pres' | 'mid' | 'odd' | 'sp';
   h?: Record<PartyId, number>; s?: Record<PartyId, number>; hv?: Record<PartyId, number>;
   ev?: Record<PartyId, number>; pv?: Record<PartyId, number>; pw?: Pid;
   gov?: Record<PartyId, number>; ch?: Record<PartyId, number>; tri?: Record<PartyId, number>;
-  to?: number; fl?: number[]; inc?: number[]; open?: number; close?: number; stm?: string;
+  to?: number; fl?: number[]; inc?: number[]; open?: number; close?: number; unc?: number; stm?: string; enp?: number;
   why?: string[];
 }
 
-/** Naptári tétel: [nap, fajta, kulcs]. A fajták és a kulcsok: calendar.ts. */
-export type UsDue = [number, string, string];
+/** Naptári tételek fajtái (calendar.ts: DUE_ORDER adja az azonos napra eső tételek sorrendjét). */
+export type DueKind =
+  | 'plan' | 'pend' | 'term' | 'sess' | 'pprim' | 'prim' | 'prun' | 'conv' | 'gen' | 'runoff' | 'special' | 'local' | 'cert' | 'recount'
+  | 'ecmeet' | 'eccount' | 'contingent' | 'inaug' | 'fund' | 'debt' | 'census' | 'apport' | 'redist' | 'scterm' | 'rat' | 'ballot';
+/** Naptári tétel: [nap, fajta, kulcs]. */
+export type UsDue = [number, DueKind, string];
 
 export interface UsElections {
-  /** nap szerint rendezett naptár */
+  /** naptár, rendezve: nap, a fajta sorszáma (DUE_ORDER), kulcs; legfeljebb 26 hónapra előre */
   cal: UsDue[];
   races: UsRace[];
   nom: UsNomination[];
@@ -407,25 +514,29 @@ export interface UsElections {
   res: UsResult[]; hist: UsCycle[];
   /** a legutóbbi elnökválasztás megyei különbségei (2 karakter megyénként) a térképhez és az eltolódás méréséhez */
   cm?: string;
-  /** a nap, amelyre az elnökválasztás már lefutott (a kétszeri futás ellen) */
-  pd?: number;
+  /** az utolsó két képviselőházi választás különbségei helyenként (2 karakter, a `fed.hou` akkori sorrendjében, a `top[0]` javára) */
+  hm?: { y: number; m: string }[];
+  /** lezárt tagállami népszavazások (CAPS.bh) */
+  bh: UsBallotRes[];
 }
 
 // ---------------------------------------------------------------- körzetbeosztás
 
 /**
- * Körzetbeosztás a térképi lapok (az adatcsomag legkisebb területi egységei) fölött. `base`: 1 = az adatcsomag dokumentált beosztása (ekkor `of` hiányzik).
- * `of`: laponként 2 karakter, a körzet sorszáma a tagállamon belül; `sp`: megosztott lapok [lap, körzet, ezrelék]; `n`: körzetek száma tagállamonként.
+ * Kongresszusi körzetbeosztás a térképi lapok (az adatcsomag legkisebb területi egységei) fölött.
+ * `base`: 1 = az adatcsomag dokumentált beosztása (az oszlopok hiányoznak); 0 = szimulált beosztás; 2 = határok nélküli korabeli beosztás (történelmi kezdőév: csak `n` és `ln` ismert).
+ * `of`: laponként 2 karakter, a körzet száma a tagállamon belül; `o2`, `fr`: megosztott lap második körzete (2 karakter, `~~` = nincs) és az oda eső népesség aránya (1 karakter);
+ * `ln`: körzetenként 2 karakter, a körzet eltérése a tagállam alapértékétől (csak `base` = 2 mellett); `n`: körzetek száma tagállamonként.
  * `by`: ki rajzolta tagállamonként [fajta (`L` törvényhozás, `C` bizottság, `J` bíróság), párt, év].
  */
-export interface UsPlan { y: number; base: 0 | 1; of?: string; sp?: [number, number, number][]; n: number[]; by: Record<number, [string, PartyId | '', number]> }
-/** Folyamatban lévő körzetrajzolás egy tagállamban. `k`: `cd` kongresszusi, `su`, `sl` tagállami kamara. */
-export interface UsRedist { st: number; k: string; d0: number; due: number; a: string; pa: PartyId | ''; why: string[]; suit?: 1 }
+export interface UsPlan { y: number; base: 0 | 1 | 2; of?: string; o2?: string; fr?: string; ln?: string; n: number[]; by: Record<number, [string, PartyId | '', number]> }
+/** Folyamatban lévő körzetrajzolás egy tagállamban. `k`: `cd` kongresszusi, `su`, `sl` tagállami kamara; `a`: a rajzoló (`L` törvényhozás, `C` bizottság, `J` bíróság); `pa`: az irányító párt. */
+export interface UsRedist { st: number; k: 'cd' | 'su' | 'sl'; d0: number; due: number; a: 'L' | 'C' | 'J'; pa: PartyId | ''; why: string[]; suit?: 1 }
 
 export interface UsGeo {
-  /** a kongresszusi körzetek beosztása; a tagállami kamarák beosztása csak ott, ahol eltér az adatcsomagtól (tagállam sorszáma szerint) */
-  cd: UsPlan; su: Record<number, UsPlan>; sl: Record<number, UsPlan>;
-  /** az utolsó népszámlálás éve és az akkor megállapított népesség tagállamonként */
+  /** a hatályos kongresszusi beosztás; `nx`: az elfogadott, a következő Kongresszustól hatályos beosztás (a jelöltállítás már ezt használja a `from` naptól) */
+  cd: UsPlan; nx?: { cd: UsPlan; from: number };
+  /** az utolsó népszámlálás éve és az akkor megállapított népesség egységenként */
   cen: number; cp: number[];
   rd: UsRedist[];
 }
@@ -433,17 +544,17 @@ export interface UsGeo {
 // ---------------------------------------------------------------- alkotmányos és intézményi evolúció
 
 /**
- * Alkotmánymódosítás. `k`: tárgy (evolution.ts: AMENDMENTS), `stg`: `prop` a Kongresszus előtt, `rat` tagállami megerősítés, `ok`, `fail`, `exp` lejárt.
- * `rat`: megerősítő tagállamok sorszámai, `rej`: elutasítók; `no`: az elfogadott módosítás sorszáma.
+ * Alkotmánymódosítás. `k`: tárgy (evolution.ts: AMENDMENTS), `stg`: `app` tagállami kérelmek gyűlnek alkotmányozó gyűlésre, `prop` a Kongresszus előtt, `rat` tagállami megerősítés, `ok`, `fail`, `exp` lejárt.
+ * `app`: a gyűlést kérő tagállamok; `rat`: megerősítő tagállamok sorszámai, `rej`: elutasítók; `no`: az elfogadott módosítás sorszáma.
  */
-export interface UsAmendment { id: string; k: string; t: string; d0: number; stg: string; via: 'congress' | 'convention'; rat: number[]; rej: number[]; due: number; no?: number; d1?: number; why: string[]; fx?: string[] }
-/** Reformmozgalom: tárgya, ereje 0…1, kezdete, az áramlat, amelyet létrehozott. */
+export interface UsAmendment { id: string; k: string; t: string; d0: number; stg: 'app' | 'prop' | 'rat' | 'ok' | 'fail' | 'exp'; via: 'congress' | 'convention'; app?: number[]; rat: number[]; rej: number[]; due: number; no?: number; d1?: number; why: string[]; fx?: string[] }
+/** Reformmozgalom: tárgya, ereje 0…1, kezdete, az áramlat, amelyet létrehozott (`párt/áramlat`). */
 export interface UsMovement { id: string; k: string; t: string; s: number; d0: number; cu?: string; why: string[] }
-/** Alkotmányos válság. `k`: `ec` vitatott elnökválasztás, `court` a bíróság döntésének megtagadása, `debt` fizetésképtelenségi patthelyzet, `succ` utódlási vita. `sev`: súlyosság 0…1. */
-export interface UsCrisis { k: string; d0: number; sev: number; stg: string; due: number; why: string[] }
+/** Alkotmányos válság. `k`: `ec` vitatott elnökválasztás, `court` a bíróság döntésének megtagadása, `debt` fizetésképtelenségi patthelyzet, `succ` utódlási vita, `shut` elhúzódó leállás. `sev`: súlyosság 0…1. */
+export interface UsCrisis { k: 'ec' | 'court' | 'debt' | 'succ' | 'shut'; d0: number; sev: number; stg: string; due: number; why: string[] }
 /** Tagállam felvétele. `stg`: `vote` helyi népszavazás, `act` törvény a Kongresszus előtt, `ok`, `fail`. */
-export interface UsAdmission { st: number; d0: number; stg: string; due: number; yes?: number; why: string[] }
-/** Az intézményi változások története (a napló csak a legutóbbiakat őrzi, ez mindet). */
+export interface UsAdmission { st: number; d0: number; stg: 'vote' | 'act' | 'ok' | 'fail'; due: number; yes?: number; why: string[] }
+/** Az intézményi változások története. */
 export interface UsEvoEvent { d: number; k: string; t: string; lv: UsLevel; st?: number; why: string[]; fx: string[] }
 
 export interface UsEvolution {
@@ -464,25 +575,56 @@ export interface UsEvolution {
 
 /**
  * Naplóbejegyzés. `k`: eseményfajta (log.ts: KINDS), `u`: tagállam kódja vagy helyi egység kulcsa, `t`: szöveg, `why`: okok a szimuláció állapotából (számokkal),
- * `fx`: következmények, `a`: érintett személyek, `p`: érintett pártok, `src`: dokumentált kezdeti változás vagy szimulált esemény, `wt`: súly 0…1 (a megőrzés rendje).
+ * `fx`: következmények, `a`: érintett személyek, `o`: érintett tisztségek – a szövegekben `{p0}`, `{p1}` …, illetve `{o0}`, `{o1}` … helyőrzők állnak, a név és a tisztség megnevezése megjelenítéskor kerül a helyükre (log.ts: render),
+ * `p`: érintett pártok, `src`: `doc` dokumentált kezdőállapot, `pend` a kezdőnap előtt eldőlt változás hatályba lépése (dokumentált eredményből következő vetítés),
+ * `sim` szimulált esemény, `user` a játékos vagy a homokozó beavatkozása; `wt`: súly 0…1 (a megőrzés rendje).
  */
-export interface UsEntry { d: number; k: string; lv: UsLevel; u?: string; t: string; why: string[]; fx?: string[]; a?: Pid[]; p?: PartyId[]; src: 'doc' | 'sim'; wt: number }
+export interface UsEntry { d: number; k: string; lv: UsLevel; u?: string; t: string; why: string[]; fx?: string[]; a?: Pid[]; o?: OfficeKey[]; p?: PartyId[]; src: 'doc' | 'pend' | 'sim' | 'user'; wt: number }
 export interface UsLog {
   e: UsEntry[];
   /** számlálók a mérésekhez (eseményfajtánként) */
   s: Record<string, number>;
+  /** a motor hírei közé idén továbbadott kiemelt tételek száma és az év; a tartalmi őr által visszatartott szövegek száma */
+  fw: number; fy: number; bad: number;
 }
 
 // ---------------------------------------------------------------- játékos
 
 /**
- * A játékos amerikai pályája (`Player.us`). `p`: a játékos személye; `race`: a futó versenye; `eff`: a heti kampánymunka megosztása
- * [adománygyűjtés, terepmunka, média, pártmunka]; `pend`: döntésre váró ügy (szavazás, aláírás vagy vétó, kinevezés, költségvetés); `log`: a pálya eseményei.
+ * A játékos amerikai pályája (`Player.us`). `p`: a játékos (mindig kitalált) személye; `race`: a futó versenye; `eff`: a heti munka megosztása
+ * [adománygyűjtés, terepmunka, média, pártmunka] (összegük 1); `pend`: döntésre váró ügy; `log`: a pálya eseményei (CAPS.careerLog).
  */
 export interface UsCareer {
   p: Pid;
   race?: string;
   eff: number[];
-  pend?: { d: number; k: string; ref: string; t: string; opts: string[] };
+  pend?: UsChoice;
   log: { d: number; t: string }[];
 }
+/** Döntésre váró ügy: `k` fajtája (`vote` szavazás, `sign` aláírás vagy vétó, `nom` kinevezés, `budget` költségvetési alku, `run` indulás), `ref` a tétel azonosítója, `opts` a választható lehetőségek kódjai és feliratai. */
+export interface UsChoice { d: number; k: 'vote' | 'sign' | 'nom' | 'budget' | 'run'; ref: string; t: string; opts: [string, string][] }
+
+/**
+ * A játékos és a homokozó parancsai (career.ts, sandbox.ts: usExec). Valós személyt célzó parancs, valós személy más tisztségbe ültetése vagy pártjának módosítása mindig elutasítva.
+ * Pálya: `start` (kitalált szereplő létrehozása: helyi vagy tagállami tisztségben, vagy jelöltként), `effort`, `run` (indulás egy tisztségért), `withdraw`, `choose` (a függő döntés),
+ * `sponsor` (javaslat egy területen), `stance` (végrehajtó tisztségben: napirendi cél), `current` (áramlat választása), `switch` (pártváltás), `found` (pártalapítás), `retire`.
+ * Homokozó (`sb-`): szabály átírása, kitalált személy ültetése egy helyre, párt irányának és szervezettségének állítása, országos hangulat eltolása, esemény kiváltása, tagállam felvétele.
+ */
+export type UsCommand =
+  | { c: 'start'; lv: UsLevel; of?: OfficeKey; st: number; party: PartyId; name: string; sx: 0 | 1; b: number; cu?: string }
+  | { c: 'effort'; eff: number[] }
+  | { c: 'run'; of: OfficeKey }
+  | { c: 'withdraw' }
+  | { c: 'choose'; opt: string }
+  | { c: 'sponsor'; dom: number; dir: -1 | 1 }
+  | { c: 'stance'; dom: number; to: number }
+  | { c: 'current'; cu: string }
+  | { c: 'switch'; party: PartyId }
+  | { c: 'found'; name: string }
+  | { c: 'retire' }
+  | { c: 'sb-rule'; scope: number; key: string; v: number | string }
+  | { c: 'sb-seat'; of: OfficeKey; party: PartyId }
+  | { c: 'sb-party'; party: PartyId; pos?: number[]; org?: number }
+  | { c: 'sb-env'; party: PartyId; shift: number }
+  | { c: 'sb-event'; k: string; st?: number }
+  | { c: 'sb-admit'; st: number };

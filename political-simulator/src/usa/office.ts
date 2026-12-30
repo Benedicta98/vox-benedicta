@@ -9,31 +9,45 @@ export const stOf = (usps: string): number => ST_IDX[usps] ?? -1;
 /** A főváros (Columbia kerület) sorszáma. */
 export const DC = ST_IDX.DC;
 
-/** Tisztségfajták. Szövetségi: P, VP, C, J, H, D, S; tagállami: G, LG, AG, SS, TR, AU, SP, SU, SL, SJ; helyi: CE, SH, DA, CB, M, CC, SB. */
-export type OfficeKind = 'P' | 'VP' | 'C' | 'J' | 'H' | 'D' | 'S' | 'G' | 'LG' | 'AG' | 'SS' | 'TR' | 'AU' | 'SP' | 'SU' | 'SL' | 'SJ' | 'CE' | 'SH' | 'DA' | 'CB' | 'M' | 'CC' | 'SB';
-const LEVEL: Record<OfficeKind, UsLevel> = { P: 'F', VP: 'F', C: 'F', J: 'F', H: 'F', D: 'F', S: 'F', G: 'S', LG: 'S', AG: 'S', SS: 'S', TR: 'S', AU: 'S', SP: 'S', SU: 'S', SL: 'S', SJ: 'S', CE: 'L', SH: 'L', DA: 'L', CB: 'L', M: 'L', CC: 'L', SB: 'L' };
-/** A tagállami szinten választott, egész tagállamra szóló tisztségek sorrendje. */
-export const STATEWIDE: OfficeKind[] = ['G', 'LG', 'AG', 'SS', 'TR', 'AU', 'SP'];
+/** Tisztségfajták. Szövetségi: P, VP, C, J, H, D, S; tagállami: G, LG, AG, SS, TR, AU, SP, SU, SL; helyi: CE, SH, DA, CB, M, CC, SB. */
+export const KINDS_OF = ['P', 'VP', 'C', 'J', 'H', 'D', 'S', 'G', 'LG', 'AG', 'SS', 'TR', 'AU', 'SP', 'SU', 'SL', 'CE', 'SH', 'DA', 'CB', 'M', 'CC', 'SB'] as const;
+export type OfficeKind = (typeof KINDS_OF)[number];
+const LEVEL: Record<OfficeKind, UsLevel> = { P: 'F', VP: 'F', C: 'F', J: 'F', H: 'F', D: 'F', S: 'F', G: 'S', LG: 'S', AG: 'S', SS: 'S', TR: 'S', AU: 'S', SP: 'S', SU: 'S', SL: 'S', CE: 'L', SH: 'L', DA: 'L', CB: 'L', M: 'L', CC: 'L', SB: 'L' };
+/** Az egész tagállamra szóló tisztségek: a névvel követettek, majd a tömörítve vezetettek (`UsStateUnit.so` sorrendje). */
+export const STATEWIDE = ['G', 'LG', 'AG', 'SS'] as const;
+export const STATEWIDE_SO = ['TR', 'AU', 'SP'] as const;
+/** A megyei tisztségek (a `UsCounties` oszlopai: `ex`, `sh`, `da`). */
+export const COUNTY_OF = { CE: 'ex', SH: 'sh', DA: 'da' } as const;
+/**
+ * A pályalépcső foka tisztségfajtánként (0 = helyi testület … 6 = elnök): a jelöltek jellemzően a közvetlenül alacsonyabb fokokról érkeznek (race.ts: emerge).
+ */
+export const RUNG: Record<OfficeKind, number> = { SB: 0, CC: 0, CB: 0, CE: 1, SH: 1, DA: 1, M: 1, SL: 2, SU: 2, TR: 3, AU: 3, SP: 3, SS: 3, AG: 3, LG: 3, H: 4, D: 4, C: 4, J: 4, G: 5, S: 5, VP: 6, P: 6 };
 
 /**
- * Felbontott tisztségkulcs. `st`: tagállam sorszáma (−1, ha a kulcs nem tagállamhoz kötött: P, VP, C, J, illetve a helyi kulcsoknál, ahol az egység sorszámából következik);
- * `i`: a kulcs száma – képviselőházi körzet a tagállamon belül (1-től), szenátusi osztály (1–3), tagállami kamarai hely (0-tól), bírói hely, megye, város vagy iskolakörzet sorszáma; `code`: a kormánytag tisztségkódja.
+ * Felbontott tisztségkulcs. `st`: tagállam sorszáma (−1, ha a kulcsból nem következik: P, VP, C, J és a helyi kulcsok – ezeknél a megye, település vagy iskolakörzet sorszámából
+ * az adatcsomag adja meg: data.ts);
+ * `i`: a kulcs száma – képviselőházi körzetszám a tagállamon belül (1-től), szenátusi osztály (1–3), tagállami kamarai hely (0-tól), bírói hely (0 = főbíró),
+ * megye, település vagy iskolakörzet sorszáma; `seat`: testületi hely a helyi testületben (0-tól; CB, CC, SB); `code`: a kormánytag tisztségkódja.
  */
-export interface OfficeRef { k: OfficeKind; st: number; i: number; code?: string }
+export interface OfficeRef { k: OfficeKind; st: number; i: number; seat?: number; code?: string }
 
+const LOCAL_BODY = new Set<string>(['CB', 'CC', 'SB']), LOCAL_ONE = new Set<string>(['CE', 'SH', 'DA', 'M', 'J']);
 export function parseOffice(of: OfficeKey): OfficeRef {
   const c = of.indexOf(':');
   if (c < 0) return { k: of as OfficeKind, st: -1, i: -1 };
   const k = of.slice(0, c) as OfficeKind, rest = of.slice(c + 1);
   if (k === 'C') return { k, st: -1, i: -1, code: rest };
-  if (k === 'J' || k === 'CE' || k === 'SH' || k === 'DA' || k === 'CB' || k === 'M' || k === 'CC' || k === 'SB') return { k, st: -1, i: Number(rest) };
+  if (LOCAL_ONE.has(k)) return { k, st: -1, i: Number(rest) };
   const d = rest.indexOf('-');
+  if (LOCAL_BODY.has(k)) return { k, st: -1, i: Number(rest.slice(0, d)), seat: Number(rest.slice(d + 1)) };
   if (d < 0) return { k, st: stOf(rest), i: -1 };
   return { k, st: stOf(rest.slice(0, d)), i: Number(rest.slice(d + 1)) };
 }
 
 export const kindOf = (of: OfficeKey): OfficeKind => { const c = of.indexOf(':'); return (c < 0 ? of : of.slice(0, c)) as OfficeKind; };
 export const levelOf = (of: OfficeKey): UsLevel => LEVEL[kindOf(of)] ?? 'L';
+/** Testületi kulcs-e (`B:cong`, `B:leg:<ÁL>`) – a hivatalba lépésre váró tételekben fordul elő. */
+export const isBody = (of: OfficeKey): boolean => of.charCodeAt(0) === 66 && of.charCodeAt(1) === 58;
 
 /** Kulcsok előállítása. */
 export const OF = {
@@ -41,15 +55,19 @@ export const OF = {
   cab: (code: string): OfficeKey => 'C:' + code,
   just: (n: number): OfficeKey => 'J:' + n,
   /** képviselőházi hely: tagállam és körzetszám (1-től; az egyetlen körzetű tagállamé 1) */
-  house: (st: number, n: number): OfficeKey => `H:${USPS[st]}-${n}`,
+  house: (st: number, d: number): OfficeKey => `H:${USPS[st]}-${d}`,
   del: (st: number): OfficeKey => 'D:' + USPS[st],
   sen: (st: number, cl: number): OfficeKey => `S:${USPS[st]}-${cl}`,
-  /** egész tagállamra szóló tisztség (G, LG, AG, SS, TR, AU, SP) és tagállami legfelsőbb bíróság */
-  st: (k: OfficeKind, st: number): OfficeKey => `${k}:${USPS[st]}`,
-  /** tagállami kamarai hely: `ch` 0 = felsőház (vagy az egyetlen kamara), 1 = alsóház; `seat` a kamara helysorszáma (0-tól) */
-  leg: (st: number, ch: 0 | 1, seat: number): OfficeKey => `${ch === 0 ? 'SU' : 'SL'}:${USPS[st]}-${seat}`,
-  cty: (k: 'CE' | 'SH' | 'DA' | 'CB', cty: number): OfficeKey => `${k}:${cty}`,
+  /** egész tagállamra szóló tisztség (G, LG, AG, SS, TR, AU, SP) */
+  st: (k: 'G' | 'LG' | 'AG' | 'SS' | 'TR' | 'AU' | 'SP', st: number): OfficeKey => `${k}:${USPS[st]}`,
+  /** tagállami kamarai hely: `ch` a kamara fajtája (`U` felsőház vagy az egyetlen kamara, `L` alsóház); `seat` a kamara helysorszáma (0-tól) */
+  leg: (st: number, ch: 'U' | 'L', seat: number): OfficeKey => `${ch === 'U' ? 'SU' : 'SL'}:${USPS[st]}-${seat}`,
+  cty: (k: 'CE' | 'SH' | 'DA', cty: number): OfficeKey => `${k}:${cty}`,
+  board: (cty: number, seat: number): OfficeKey => `CB:${cty}-${seat}`,
   mayor: (place: number): OfficeKey => 'M:' + place,
-  council: (place: number): OfficeKey => 'CC:' + place,
-  school: (sd: number): OfficeKey => 'SB:' + sd,
+  council: (place: number, seat: number): OfficeKey => `CC:${place}-${seat}`,
+  school: (sd: number, seat: number): OfficeKey => `SB:${sd}-${seat}`,
+  /** testületek a hivatalba lépésre váró tételekben */
+  bodyCong: 'B:cong' as OfficeKey,
+  bodyLeg: (st: number): OfficeKey => 'B:leg:' + USPS[st],
 };

@@ -5,7 +5,7 @@
  */
 import type { World } from '../world/types.ts';
 import { ymd } from '../core/calendar.ts';
-import { clamp } from '../core/dmath.ts';
+import { clamp } from './util.ts';
 import { rngOf } from '../game/context.ts';
 import { usDay, usMonth } from './index.ts';
 

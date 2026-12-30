@@ -448,5 +448,3 @@ export interface Polity { /** a hatalmi kör (court.ts); régi mentésben hiány
 export interface World { us?: UsState }
 /** A játékos amerikai pályája (helyi, tagállami vagy szövetségi szinten); lásd src/usa/career.ts. */
 export interface Player { us?: UsCareer }
-/** Körzetenkénti jelölti hatás pártonként (log-hasznosság) az egyéni körzetes szavazásban; csak ahol egy országmodul megadja (src/usa/link.ts), különben hiányzik és a számítás bitre változatlan. */
-export interface Constituency { x?: Record<PartyId, number> }
