@@ -17,6 +17,11 @@ import { todo } from './todo.ts';
 export interface Holder { of: OfficeKey; h: Pid; p: PartyId | ''; since: number; until?: number; by?: 'el' | 'app' | 'succ'; act?: 1; doc?: 1; lat?: 1; vac?: number }
 /** Létezik-e a tisztség az állapotban (pl. van-e az egységnek kormányzóhelyettese, a megyének választott seriffje). */
 export function exists(us: UsState, of: OfficeKey): boolean { return todo('seats.exists'); }
+/**
+ * Egy helyi testület helyeinek száma: megyei testület (`CB`, a megye sorszáma), városi tanács (`CC`, a település sorszáma), iskolaszék (`SB`, az iskolakörzet sorszáma).
+ * A dokumentált létszám az adatcsomagból, ahol van; különben a népességből, illetve a tanulólétszámból számolt modellfeltevés (`est`: 1). Helyenként nem vezetett testületnél 0.
+ */
+export function bodySeats(kind: 'CB' | 'CC' | 'SB', i: number): { n: number; est?: 1 } { return todo('seats.bodySeats'); }
 /** A tisztség betöltője; `null`, ha a tisztség nem létezik. Tömörített helynél a lappangó személy kulcsa a megválasztás évéből számolt; ha az év 0, a betöltő UNKNOWN. */
 export function holder(us: UsState, of: OfficeKey): Holder | null { return todo('seats.holder'); }
 /** A személy jelenlegi tisztsége ('' = nincs). Valós és tárolt kitalált személyre egyaránt; számolt mutatóból (`us.sv` érvényesíti). */

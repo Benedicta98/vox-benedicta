@@ -68,6 +68,23 @@ export function resolveMany(w: World, units: readonly UnitKey[], o: { kind: Vote
 /** Népszavazási kérdés támogatottsága az egységben: egy szakpolitikai terület új állása (0…1) a jelenlegivel szemben, vagy intézményi kérdés a megadott támogatói profillal. */
 export function question(w: World, u: UnitKey, q: { dom?: number; to?: number; from?: number; pos?: readonly number[]; base?: number; key: string; day: number }): { yes: number; to: number } { return todo('voters.question'); }
 
+/** A pártalapérték súlya a jelölt saját tényezőivel szemben a megadott választásfajtánál (elnökválasztáson 1; másutt az `env.pid` függvénye). A race.ts a jelölti hatásokat ennek megfelelően skálázza. */
+export function partyWeight(us: UsState, kind: VoteKind): number { return todo('voters.partyWeight'); }
+/** A 12 szakpolitikai terület (types.ts: DOMAINS) vetítése a négy iránytengelyre: területenként négy súly (összegük 1). Közös tábla a népszavazásokhoz, a szavazásokhoz és a programokhoz (modellfeltevés). */
+export const DOMAIN_AXES: readonly (readonly number[])[] = [
+  [0.85, 0.05, 0.05, 0.05], // tax
+  [0.8, 0.1, 0.05, 0.05], // welfare
+  [0.75, 0.15, 0.05, 0.05], // health
+  [0.4, 0.45, 0.05, 0.1], // edu
+  [0.85, 0.05, 0.05, 0.05], // labor
+  [0.55, 0.3, 0.05, 0.1], // env
+  [0.05, 0.6, 0.25, 0.1], // guns
+  [0.05, 0.85, 0.05, 0.05], // repro
+  [0.1, 0.2, 0.15, 0.55], // immig
+  [0.1, 0.35, 0.5, 0.05], // justice
+  [0.05, 0.2, 0.65, 0.1], // vote
+  [0.05, 0.7, 0.15, 0.1], // civil
+];
 /** A párt előválasztói között az áramlatok súlya az egységben (a párt `cur` tömbjének sorrendjében, összege 1) – a fülkék és a csoportkötődések alapján. */
 export function primaryMix(w: World, u: UnitKey, party: PartyId): number[] { return todo('voters.primaryMix'); }
 /** A nap közös kilengése: országos tag pártonként (log-hasznosság) – azonos napra mindig ugyanaz (a `us.seed`-ből és a napból számolt), így az aznapi versenyek együtt mozognak. */

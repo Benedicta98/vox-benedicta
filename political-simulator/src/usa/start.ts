@@ -17,6 +17,8 @@
 import type { World } from '../world/types.ts';
 import { todo } from './todo.ts';
 
+/** Az adatcsomag azonosítóoszlopainak ujjlenyomata a megadott táblahosszakra (a mentés `pk` mezőjével való összevetéshez; a link.ts hívja betöltéskor). */
+export function packDigest(n?: readonly number[]): { v: number; n: number[]; dig: string } { void n; return todo('start.packDigest'); }
 /** Támogatott-e a kezdőnap (van-e hozzá elegendő dokumentált adat az adatcsomagban). */
 export function supported(day: number): boolean { return todo('start.supported'); }
 /** A támogatott kezdőnapok és rétegenkénti lefedettségük (`doc`, `est`, `none`) a kezdőképernyő és az „Adatok” lap számára. */

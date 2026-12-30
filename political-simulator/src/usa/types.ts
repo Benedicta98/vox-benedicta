@@ -156,8 +156,8 @@ export interface UsParty {
   ch: string;
   /** 1: a motor pártjai között is szerepel (legfeljebb CAPS.engParties) */
   eng: 0 | 1;
-  /** 1: dokumentált, a kezdőnapon létező párt */
-  real: 0 | 1;
+  /** 1: dokumentált, a kezdőnapon létező párt; `code`: az adatcsomag pártkódja (csak dokumentált pártnál) */
+  real: 0 | 1; code?: string;
   since: number; end?: number; into?: PartyId; from?: PartyId;
   /** csak ebben a tagállamban működő párt (sorszám), pl. Puerto Rico pártjai */
   only?: number;

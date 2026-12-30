@@ -22,6 +22,15 @@ export function usOn(w: World): boolean {
 }
 /** Az állapot elérése; csak ott hívható, ahol a mély modell létezik. */
 export function usOf(w: World): UsState { const u = w.us; if (!u) throw new Error('nincs amerikai modell ebben a világban'); return u; }
+/**
+ * Az adatcsomag pártkódjához tartozó párt azonosítója. Nem párt jellegű kódokra: `''` független, `'~'` pártonkívüli tisztség, `'?'` nincs dokumentált adat
+ * (a hívó adja meg, mely kódok ezek – az adatcsomag pártlistája szerint); ismeretlen kódra `'?'`. Pártot soha nem talál ki.
+ */
+export function partyByCode(us: UsState, code: string, special?: Readonly<Record<string, '' | '~' | '?'>>): string {
+  const sp = special?.[code]; if (sp !== undefined) return sp;
+  for (const p of us.par) if (p.code === code) return p.id;
+  return '?';
+}
 /** A játszott ország az Egyesült Államok, és a mély modell viszi (ekkor a motor nemzeti rétege nem lép; link.ts). */
 export const usPlay = (w: World): boolean => !!w.us && w.focus === 'USA';
 

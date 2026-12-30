@@ -14,7 +14,7 @@ import { nameKey } from '../src/usa/namekey.ts';
 import { OF, RUNG, USPS, isBody, kindOf, levelOf, parseOffice, stOf } from '../src/usa/office.ts';
 import { checker, validate } from '../src/usa/check.ts';
 import { CAPS, PCH, type UsParty } from '../src/usa/types.ts';
-import { RULES } from '../src/usa/rules.ts';
+import { SIM_RULES } from '../src/usa/rules.ts';
 
 const world = (): World => { const w = newGame({ seed: 'usa-core', mode: 'observer', country: 'HUN' }); buildRoot(w); return w; };
 const party = (id: string, ch: string): UsParty => ({ id, n: id, s: id, col: '#888', ch, eng: 1, real: 1, since: 0, pos: [0.5, 0.5, 0.5, 0.5], sty: [0.8, 0.2, 0.2, 0.8], cur: [], org: 0.5, dis: 0, v: 0.5 });
@@ -187,5 +187,5 @@ test('állapotellenőrző: az üres gyökér hibái megnevezettek, a pótlás ut
   // a felfüggesztés élő feltétele: ebben a világban van amerikai ország elnöki rendszerrel
   assert.equal(usOn(w), true); w.us!.on = 0; assert.equal(usOn(w), false);
   // szabályjegyzék: a felsorolt értékű szabályok alapértéke a felsoroltak közül való
-  for (const [k, r] of Object.entries(RULES)) { const d: { vals?: Record<string, string>; def: number | string } = r; if (d.vals) assert.ok(String(d.def) in d.vals, k); }
+  for (const [k, r] of Object.entries(SIM_RULES)) { const d: { vals?: Record<string, string>; def: number | string } = r; if (d.vals) assert.ok(String(d.def) in d.vals, k); }
 });

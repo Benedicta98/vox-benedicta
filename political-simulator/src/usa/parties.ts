@@ -49,5 +49,11 @@ export function pushCurrent(w: World, id: PartyId, cu: string, d: { mom?: number
 export function discredit(w: World, id: PartyId, x: number, why: string[]): void { todo('parties.discredit'); }
 /** A tagállami szervezet erejének változása. */
 export function organise(w: World, st: number, id: PartyId, x: number): void { todo('parties.organise'); }
+/**
+ * A választói modell havi (és kezdőnapi) visszajelzése: az áramlatok súlyának célértéke a párt saját szavazói között – országosan (`nat`, a párt `cur` tömbjének sorrendjében, összege ≤ 1)
+ * és tagállamonként (`st[tagállam]`, ugyanabban a sorrendben). A `wb` és a tagállami szervezetek összetétele ehhez igazodik lassan (kb. két választási ciklus időállandóval);
+ * a kezdőnapon közvetlenül ezt veszi fel. `free`: a párt szavazóinak az a hányada, amelyhez egyik áramlat sincs közel, és e csoport átlagos iránya (új áramlat keletkezésének feltétele).
+ */
+export function feedMix(w: World, id: PartyId, nat: readonly number[], st: readonly (readonly number[])[], free?: { w: number; pos: readonly number[] }): void { todo('parties.feedMix'); }
 /** Áramlat sorsolása egy új kitalált tisztségviselőnek vagy jelöltnek: a tagállami szervezet összetétele és (ha megadott) a körzet előválasztói szerint. */
 export function drawCurrent(us: UsState, st: number, id: PartyId, u: number, mix?: readonly number[]): string { return todo('parties.drawCurrent'); }

@@ -39,8 +39,8 @@ export type Hook = (w: World, key: string, day: number) => void;
 
 /** Eseményenként a modulok futási sorrendje; ami itt nem szerepel (naptári tételek, értesítések), az a MODS sorrendjében fut. */
 const ORDER: Partial<Record<UsEvent, readonly Mod[]>> = {
-  // szabályok → pártok → dokumentált kezdőállapot → személyek → választói modell → intézmények → területi rétegek → választási naptárak → játékos → tükrözés
-  init: ['rules', 'parties', 'start', 'seats', 'people', 'voters', 'congress', 'executive', 'scotus', 'states', 'local', 'federalism', 'census', 'evolution', 'race', 'primaries', 'elect-federal', 'elect-state', 'elect-local', 'calendar', 'career', 'link', 'check'],
+  // szabályok → népesség és körzetbeosztás → pártok → dokumentált kezdőállapot → személyek → választói modell → intézmények → területi rétegek → választási naptárak → játékos → tükrözés
+  init: ['rules', 'census', 'parties', 'start', 'seats', 'people', 'voters', 'congress', 'executive', 'scotus', 'states', 'local', 'federalism', 'evolution', 'race', 'primaries', 'elect-federal', 'elect-state', 'elect-local', 'calendar', 'career', 'link', 'check'],
   day: ['seats', 'race', 'primaries', 'elect-federal', 'elect-state', 'elect-local', 'congress', 'executive', 'scotus', 'states', 'local', 'federalism', 'census', 'evolution', 'career', 'link'],
   week: ['voters', 'race', 'primaries', 'elect-federal', 'elect-state', 'elect-local', 'congress', 'executive', 'evolution', 'career'],
   month: ['people', 'parties', 'voters', 'congress', 'executive', 'scotus', 'federalism', 'states', 'local', 'census', 'evolution', 'career', 'link'],
