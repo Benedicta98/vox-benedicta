@@ -32,16 +32,21 @@ export const RUNG: Record<OfficeKind, number> = { SB: 0, CC: 0, CB: 0, CE: 1, SH
 export interface OfficeRef { k: OfficeKind; st: number; i: number; seat?: number; code?: string }
 
 const LOCAL_BODY = new Set<string>(['CB', 'CC', 'SB']), LOCAL_ONE = new Set<string>(['CE', 'SH', 'DA', 'M', 'J']);
+/** Szám a kulcsban: csak a szabályos alak (vezető nulla, előjel, üres szöveg nélkül) fogadható el, így egy tisztségnek pontosan egy kulcsa van. */
+const idx = (s: string, of: OfficeKey, min = 0): number => { const n = Number(s); if (s === '' || !Number.isInteger(n) || n < min || String(n) !== s) throw new Error('hibás tisztségkulcs: ' + of); return n; };
+const NO_INDEX = new Set<string>(['P', 'VP', 'G', 'LG', 'AG', 'SS', 'TR', 'AU', 'SP', 'D']), WITH_INDEX = new Set<string>(['H', 'S', 'SU', 'SL']);
+/** A kulcs felbontása. Nem szabályos alakú kulcsra (`H:AL-01`, `CC:0`, `P:1`) hibát dob: két különböző szöveg nem jelölheti ugyanazt a tisztséget. */
 export function parseOffice(of: OfficeKey): OfficeRef {
   const c = of.indexOf(':');
-  if (c < 0) return { k: of as OfficeKind, st: -1, i: -1 };
+  if (c < 0) { if (of !== 'P' && of !== 'VP') throw new Error('hibás tisztségkulcs: ' + of); return { k: of as OfficeKind, st: -1, i: -1 }; }
   const k = of.slice(0, c) as OfficeKind, rest = of.slice(c + 1);
   if (k === 'C') return { k, st: -1, i: -1, code: rest };
-  if (LOCAL_ONE.has(k)) return { k, st: -1, i: Number(rest) };
+  if (LOCAL_ONE.has(k)) return { k, st: -1, i: idx(rest, of) };
   const d = rest.indexOf('-');
-  if (LOCAL_BODY.has(k)) return { k, st: -1, i: Number(rest.slice(0, d)), seat: Number(rest.slice(d + 1)) };
+  if (LOCAL_BODY.has(k)) return { k, st: -1, i: idx(d < 0 ? '' : rest.slice(0, d), of), seat: idx(rest.slice(d + 1), of) };
+  if (d < 0 ? !NO_INDEX.has(k) || k === 'P' || k === 'VP' : !WITH_INDEX.has(k)) throw new Error('hibás tisztségkulcs: ' + of);
   if (d < 0) return { k, st: stOf(rest), i: -1 };
-  return { k, st: stOf(rest.slice(0, d)), i: Number(rest.slice(d + 1)) };
+  return { k, st: stOf(rest.slice(0, d)), i: idx(rest.slice(d + 1), of, k === 'H' || k === 'S' ? 1 : 0) };
 }
 
 export const kindOf = (of: OfficeKey): OfficeKind => { const c = of.indexOf(':'); return (c < 0 ? of : of.slice(0, c)) as OfficeKind; };

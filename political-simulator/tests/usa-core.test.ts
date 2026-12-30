@@ -8,7 +8,7 @@ import { MODS, hooked, note, on, resetQueue, run, wiring } from '../src/usa/hook
 import { ABSENT, COLS, EMPTY, IND, NODATA, NONPART, chOf, decQ, emptySeats, encQ, fillQ, freeCh, getQ, idAt, partyAt, tally } from '../src/usa/cols.ts';
 import { A64, dec1, dec2, enc1, enc2, encYear, enp, get2, r4, rngFor, set1, set2, softmax, stoch, usOn, yearAt } from '../src/usa/util.ts';
 import { DUE_ORDER, dueList, nextDue, schedule, unschedule } from '../src/usa/calendar.ts';
-import { KINDS, count, counted, entries, isReal, personEvent, render, usLog } from '../src/usa/log.ts';
+import { KINDS, count, counted, entries, isReal, personEvent, render, setRealOffice, usLog } from '../src/usa/log.ts';
 import { badIn, isStrict, setStrict } from '../src/usa/guard.ts';
 import { nameKey } from '../src/usa/namekey.ts';
 import { OF, RUNG, USPS, isBody, kindOf, levelOf, parseOffice, stOf } from '../src/usa/office.ts';
@@ -106,6 +106,9 @@ test('oksági napló: helyőrzők, rögzített sablonok, tartalmi őr, korlátok
     assert.equal(render(e.t, e, (p) => 'Minta Anna (' + p + ')', () => ''), 'A Képviselőház elfogadta a javaslatot; előterjesztője Minta Anna (f12).');
     // valós személyt megnevező bejegyzés csak rögzített sablonból készülhet
     assert.throws(() => usLog(w, { k: 'person', lv: 'F', t: '{p0} bejelentette, hogy indul.', why: ['x'], a: ['rQ1'] }), /tartalmi szabály/);
+    // valós személy csak a hozzá köthető tisztséggel nevezhető meg: bekötött ellenőrző nélkül semmilyen ilyen bejegyzés nem készülhet (a valódi ellenőrző próbái: usa-seats, usa-review)
+    assert.throws(() => personEvent(w, 'won', 'rQ1', 'S:MN-1', { why: ['részvétel 61,0%'] }), /nem köthető ehhez a tisztséghez/); us.log.bad = 0;
+    setRealOffice(() => null);
     const pe = personEvent(w, 'won', 'rQ1', 'S:MN-1', { why: ['a különbség 6,2 százalékpont', 'részvétel 61,0%'] })!;
     assert.equal(pe.t, '{p0} megnyerte a választást: {o0}.'); assert.equal(pe.lv, 'F'); assert.deepEqual(pe.o, ['S:MN-1']);
     assert.equal(render(pe.t, pe, () => 'N. N.', () => 'szenátor, Minnesota'), 'N. N. megnyerte a választást: szenátor, Minnesota.');

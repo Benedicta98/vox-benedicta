@@ -36,8 +36,9 @@ export function usLoad(w: World): void { if (!w.us) return; resetQueue(); run('l
 const MAX_DUE = 5000;
 /** Az esedékes naptári tételek kiosztása sorban; egy tétel kezelője újabb, akár aznapi tételt is felvehet (a calendar.ts rendezve szúrja be). Kezelő nélküli tétel hiba. */
 function flushDue(w: World): void {
-  const cal = w.us!.el.cal;
-  for (let n = 0; cal.length && cal[0][0] <= w.day; n++) {
+  // a kezelő törölhet és felvehet tételt: a sort minden körben az állapotból olvassuk
+  for (let n = 0; ; n++) {
+    const cal = w.us!.el.cal; if (!cal.length || cal[0][0] > w.day) return;
     if (n > MAX_DUE) throw new Error('amerikai naptár: végtelen ciklus ' + JSON.stringify(cal[0]));
     const due = cal.shift()!;
     if (run(`due:${due[1]}`, w, due[2], due[0]) === 0) throw new Error('amerikai naptár: kezelő nélküli tétel ' + JSON.stringify(due));

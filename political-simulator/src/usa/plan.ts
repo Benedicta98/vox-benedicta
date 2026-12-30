@@ -4,16 +4,109 @@
  * A beosztást a census.ts írja; a választói modell (voters.ts) és a térkép ezen a fájlon keresztül olvassa.
  */
 import type { UsPlan, UsState } from './types.ts';
-import { todo } from './todo.ts';
+import { decQ } from './cols.ts';
+import * as D from './data.ts';
+import { dexp } from '../core/dmath.ts';
+import { dec2 } from './util.ts';
 
 /** Egy tagállam lapjainak körzetbeosztása: laponként az első körzet száma (1-től), a második körzeté (0 = nincs) és a második körzetbe eső népesség aránya (0…1). A tömbök a tagállam lapjainak adatcsomagbeli sorrendjében állnak. */
 export interface FaceMap { d1: Int16Array; d2: Int16Array; f2: Float32Array }
-export function faceMap(us: UsState, plan: UsPlan, st: number): FaceMap { return todo('plan.faceMap'); }
-/** A jelöltállításkor és a megadott napon tartott választáson érvényes kongresszusi beosztás (az elfogadott új beosztás a `from` naptól). */
-export function planAt(us: UsState, day: number): UsPlan { return todo('plan.planAt'); }
+const EMPTY: FaceMap = { d1: new Int16Array(0), d2: new Int16Array(0), f2: new Float32Array(0) };
+
+interface PlanCache { of?: string; o2?: string; fr?: string; st: FaceMap[]; d1?: Int16Array; d2?: Int16Array; f2?: Float64Array }
+const CACHE = new WeakMap<UsPlan, PlanCache>();
+/** A beosztás gyorsítótára; ha az oszlopok (egy tagállam újrarajzolása után) kicserélődtek, újra épül. */
+function cacheOf(plan: UsPlan): PlanCache {
+  let c = CACHE.get(plan);
+  if (!c || c.of !== plan.of || c.o2 !== plan.o2 || c.fr !== plan.fr) {
+    c = { of: plan.of, o2: plan.o2, fr: plan.fr, st: [] };
+    if (plan.base === 0) {
+      const n = D.faceCount(); if (plan.of?.length !== 2 * n || plan.o2?.length !== 2 * n || plan.fr?.length !== n) throw new Error('a szimulált körzetbeosztás oszlopainak hossza hibás');
+      c.d1 = dec2(plan.of); c.d2 = dec2(plan.o2); c.f2 = decQ('plan.fr', plan.fr);
+    }
+    CACHE.set(plan, c);
+  }
+  return c;
+}
+/**
+ * Egy tagállam lap–körzet megfeleltetése. Dokumentált beosztásnál (`base` 1) az adatcsomag rétegéből: `y` ≥ 2026 a 120. Kongresszus körzetei, korábban a 119. Kongresszuséi; szimuláltnál (`base` 0) az oszlopokból.
+ * Határok nélküli beosztásnál (`base` 2) és a lapokkal nem fedett szigetterületeken üres tömbök: a hívó ott a tagállam alapértékére és a körzet eltérésére (`ln`) támaszkodik. Nem módosítandó.
+ * Az egyetlen (at-large) körzet és a küldötti terület száma 1.
+ */
+export function faceMap(us: UsState, plan: UsPlan, st: number): FaceMap {
+  void us; if (plan.base === 2) return EMPTY;
+  const c = cacheOf(plan); if (c.st[st]) return c.st[st];
+  const f = D.facesOf('st', st), n = f.length, m: FaceMap = { d1: new Int16Array(n), d2: new Int16Array(n), f2: new Float32Array(n) };
+  if (plan.base === 1) {
+    const k = plan.y >= 2026 ? 'cd' : 'cd119', col = D.faceCols()[k], no = D.districtCols(k).no;
+    for (let i = 0; i < n; i++) { const d = col[f[i]]; m.d1[i] = d < no.length ? Math.max(1, no[d]) : 1; }
+  } else for (let i = 0; i < n; i++) {
+    m.d1[i] = c.d1![f[i]] > 0 ? c.d1![f[i]] : 0;
+    if (c.d2![f[i]] > 0 && c.f2![f[i]] > 0) { m.d2[i] = c.d2![f[i]]; m.f2[i] = c.f2![f[i]]; }
+  }
+  return (c.st[st] = m);
+}
+/** A jelöltállításkor és a megadott napon tartott választáson érvényes kongresszusi beosztás (az elfogadott új beosztás a `from` naptól) */
+export function planAt(us: UsState, day: number): UsPlan { const nx = us.geo.nx; return nx && day >= nx.from ? nx.cd : us.geo.cd; }
+
+/**
+ * A tagállam lapjainak népessége. Dokumentált beosztásnál a 2020-as népszámlálás (ezen egyensúlyozták ki a körzeteket); szimuláltnál a modell folyó becslése:
+ * a lap 2020-as népessége a megye 2020–2025-ös dokumentált és azóta szimulált növekedésével (a megyén belüli arányokat a modell állandónak veszi).
+ */
+function facePops(us: UsState, plan: UsPlan, st: number): Float64Array {
+  const f = D.facesOf('st', st), F = D.faceCols(), out = new Float64Array(f.length);
+  for (let i = 0; i < f.length; i++) out[i] = F.pop20[f[i]];
+  if (plan.base !== 0) return out;
+  const C = D.countyCols(), pg = growth(us.cty.pg);
+  for (let i = 0; i < f.length; i++) { const c = F.cty[f[i]], a = C.pop20[c], b = C.pop25[c]; if (a > 0 && b > 0) out[i] *= b / a; out[i] *= dexp(pg[c]); }
+  return out;
+}
+let pgKey = '', pgVal: Float64Array = new Float64Array(0);
+/** A megyei növekedési oszlop kifejtett alakja (egyetlen, a szöveg egyezésével ellenőrzött gyorsítótár). */
+const growth = (s: string): Float64Array => { if (s !== pgKey) { pgVal = decQ('cty.pg', s); pgKey = s; } return pgVal; };
+
 /** A körzetek népessége egy tagállamban a beosztás és a lapok népessége szerint (index: körzetszám − 1). */
-export function districtPops(us: UsState, plan: UsPlan, st: number): number[] { return todo('plan.districtPops'); }
+export function districtPops(us: UsState, plan: UsPlan, st: number): number[] {
+  const m = faceMap(us, plan, st), p = facePops(us, plan, st), n = m.d1.length ? Math.max(plan.n[st] ?? 0, 1) : plan.n[st] ?? 0, out: number[] = new Array(n).fill(0);
+  if (plan.base === 2) return out;
+  for (let i = 0; i < m.d1.length; i++) {
+    const a = m.d1[i] - 1, b = m.d2[i] - 1, q = b >= 0 ? p[i] * m.f2[i] : 0;
+    if (a >= 0 && a < n) out[a] += p[i] - q;
+    if (b >= 0 && b < n) out[b] += q;
+  }
+  return out;
+}
 /** A beosztás ellenőrzése egy tagállamra: minden lap körzethez tartozik, a körzetszámok 1…n, a népességi eltérés a megengedett határon belül; a hibák listája (üres = rendben). */
-export function planErrors(us: UsState, plan: UsPlan, st: number, tol: number): string[] { return todo('plan.planErrors'); }
-/** A régi beosztás egy körzetének megoszlása az új beosztás körzetei között a népesség szerint (a hivatalban lévő képviselő új körzetének kijelöléséhez): [új körzetszám, népességarány] csökkenő sorrendben. */
-export function overlap(us: UsState, a: UsPlan, b: UsPlan, st: number, d: number): [number, number][] { return todo('plan.overlap'); }
+export function planErrors(us: UsState, plan: UsPlan, st: number, tol: number): string[] {
+  const out: string[] = [], id = D.stInfo(st).usps, n = plan.n[st] ?? 0; if (n < 1 || plan.base === 2) return out;
+  const m = faceMap(us, plan, st), used = new Uint8Array(n + 1); let none = 0, wrong = 0, same = 0;
+  for (let i = 0; i < m.d1.length; i++) {
+    const a = m.d1[i], b = m.d2[i];
+    if (a < 1) none++; else if (a > n) wrong++; else used[a] = 1;
+    if (b > n) wrong++; else if (b > 0) used[b] = 1;
+    if (b > 0 && b === a) same++;
+  }
+  if (none) out.push(`${id}: ${none} lap nem tartozik körzethez`);
+  if (wrong) out.push(`${id}: ${wrong} lap körzetszáma nagyobb a körzetek számánál (${n})`);
+  if (same) out.push(`${id}: ${same} megosztott lap két fele azonos körzetben van`);
+  for (let d = 1; d <= n; d++) if (!used[d]) out.push(`${id}: a(z) ${d}. körzethez nem tartozik lap`);
+  const p = districtPops(us, plan, st); let s = 0; for (const x of p) s += x;
+  if (!(s > 0)) { out.push(`${id}: a beosztás népessége nulla`); return out; }
+  p.forEach((x, i) => { const e = (x * n) / s - 1; if (Math.abs(e) > tol) out.push(`${id}: a(z) ${i + 1}. körzet népessége ${(e * 100).toFixed(2)} százalékkal tér el az átlagtól`); });
+  return out;
+}
+/**
+ * A régi beosztás egy körzetének megoszlása az új beosztás körzetei között a népesség szerint (a hivatalban lévő képviselő új körzetének kijelöléséhez): [új körzetszám, népességarány] csökkenő sorrendben.
+ * A súly mindkét beosztásnál ugyanaz: a `b` beosztás szerinti népesség. Egy laponként megosztott területen a két felosztást függetlennek vesszük. Ha valamelyik beosztásnak nincsenek határai,
+ * a körzet önmagának felel meg, amíg a sorszáma az új beosztásban is létezik; különben üres lista.
+ */
+export function overlap(us: UsState, a: UsPlan, b: UsPlan, st: number, d: number): [number, number][] {
+  const A = faceMap(us, a, st), B = faceMap(us, b, st);
+  if (!A.d1.length || !B.d1.length) return d >= 1 && d <= (b.n[st] ?? 0) ? [[d, 1]] : [];
+  const p = facePops(us, b, st), by = new Map<number, number>(); let s = 0;
+  for (let i = 0; i < p.length; i++) {
+    const x = p[i] * (A.d1[i] === d ? 1 - A.f2[i] : A.d2[i] === d ? A.f2[i] : 0); if (!(x > 0)) continue;
+    s += x; by.set(B.d1[i], (by.get(B.d1[i]) ?? 0) + x * (1 - B.f2[i])); if (B.d2[i] > 0) by.set(B.d2[i], (by.get(B.d2[i]) ?? 0) + x * B.f2[i]);
+  }
+  return [...by].filter((e) => e[0] > 0 && e[1] > 0).map((e): [number, number] => [e[0], e[1] / s]).sort((x, y) => y[1] - x[1] || x[0] - y[0]);
+}

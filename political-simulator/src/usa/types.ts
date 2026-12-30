@@ -60,7 +60,7 @@ export const CAPS = {
   held: 1250, bench: 350, retired: 200, stubs: 700,
   /** pályaállomások személyenként (az újraválasztások egy számlálóba olvadnak) */
   car: 8,
-  parties: 12, engParties: 6, currents: 8,
+  parties: 16, engParties: 6, currents: 8,
   done: 60, msr: 40, dec: 30, docket: 12,
   races: 220, res: 150, hist: 64, cal: 800, bh: 80,
   evoH: 120, am: 40, mv: 20,

@@ -5,6 +5,8 @@
 import type { World } from '../world/types.ts';
 import { CAPS, type DueKind, type UsDue, type UsState } from './types.ts';
 import { usOf } from './util.ts';
+import { hooked } from './hooks.ts';
+import { checker } from './check.ts';
 
 /** Az azonos napra eső tételek rendje: előbb a függő hivatalba lépések és ciklusváltások, aztán a választások, a hitelesítés, az elektori lépések, végül az intézményi határidők. */
 export const DUE_ORDER: Record<DueKind, number> = {
@@ -43,9 +45,10 @@ export function schedule(w: World, day: number, kind: DueKind, key = ''): void {
 }
 /** Tételek törlése fajta és (ha megadott) kulcs szerint; visszaadja a törölt tételek számát. */
 export function unschedule(w: World, kind: DueKind, key?: string): number {
-  const us = usOf(w), n = us.el.cal.length;
-  us.el.cal = us.el.cal.filter((d) => !(d[1] === kind && (key === undefined || d[2] === key)));
-  return n - us.el.cal.length;
+  // helyben töröl (a tömb azonossága megmarad), így a kiosztás közben tartott hivatkozás sem avul el
+  const cal = usOf(w).el.cal; let k = 0; const n = cal.length;
+  for (const d of cal) if (!(d[1] === kind && (key === undefined || d[2] === key))) cal[k++] = d;
+  cal.length = k; return n - k;
 }
 /** A fajta (és kulcs) legközelebbi esedékessége, vagy 0. */
 export function nextDue(us: UsState, kind: DueKind, key?: string): number {
@@ -56,3 +59,12 @@ export function nextDue(us: UsState, kind: DueKind, key?: string): number {
 export function dueList(us: UsState, from = 0, to = Infinity, kinds?: readonly DueKind[]): UsDue[] {
   return us.el.cal.filter((d) => d[0] >= from && d[0] <= to && (!kinds || kinds.includes(d[1])));
 }
+checker('calendar:order', (_w, us, bad) => {
+  // a napon belüli rend is kötött (DUE_ORDER, majd kulcs), minden tételnek van kezelője, és nincs ismétlődés
+  const c = us.el.cal, kinds = new Set<string>();
+  for (let i = 0; i < c.length; i++) {
+    if (DUE_ORDER[c[i][1]] === undefined) { bad('ismeretlen naptári fajta: ' + JSON.stringify(c[i])); continue; }
+    if (i && DUE_ORDER[c[i - 1][1]] !== undefined && !before(c[i - 1], c[i])) bad('a naptár nem rendezett vagy ismétlődő tételt tartalmaz: ' + JSON.stringify(c[i]));
+    if (!kinds.has(c[i][1])) { kinds.add(c[i][1]); if (hooked(`due:${c[i][1]}`) === 0) bad('kezelő nélküli naptári tétel: ' + JSON.stringify(c[i])); }
+  }
+});

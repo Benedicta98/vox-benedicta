@@ -6,6 +6,7 @@ import type { World } from '../world/types.ts';
 import { CAPS, type UsState } from './types.ts';
 import { tally } from './cols.ts';
 import { isReal } from './log.ts';
+import { realNameIn } from './realkeys.ts';
 
 export type Checker = (w: World, us: UsState, bad: (msg: string) => void) => void;
 const CHECKS: { id: string; fn: Checker }[] = [];
@@ -25,12 +26,31 @@ export function validate(w: World, max = 40): string[] {
 }
 
 // ---------------------------------------------------------------- szerkezeti szabályok
+/**
+ * Az állapot bejárása: minden érték egyszerű JSON-érték (véges szám, szöveg, logikai érték, sima tömb vagy objektum). A nem véges szám és az `undefined` a mentésben szó nélkül
+ * `null`-ra változna vagy eltűnne, a gyűjtemények (Map, tipizált tömb) üres objektummá válnának. A hibaüzenet a hely útvonalát közli.
+ */
+function plain(x: unknown, at: string, bad: (m: string) => void): void {
+  if (x === null) { bad('null érték az állapotban: ' + at); return; }
+  switch (typeof x) {
+    case 'string': case 'boolean': return;
+    case 'number': if (!Number.isFinite(x)) bad(`nem véges szám az állapotban (${x}): ${at}`); else if (Object.is(x, -0)) bad('negatív nulla az állapotban: ' + at); return;
+    case 'object': break;
+    default: bad(`nem menthető érték az állapotban (${typeof x}): ${at}`); return;
+  }
+  if (Array.isArray(x)) { for (let i = 0; i < x.length; i++) if (i in x) plain(x[i], `${at}[${i}]`, bad); else bad(`lyukas tömb az állapotban: ${at}[${i}]`); return; }
+  const pr = Object.getPrototypeOf(x) as unknown; if (pr !== Object.prototype && pr !== null) { bad(`nem egyszerű objektum az állapotban (${(x as object).constructor?.name ?? '?'}): ${at}`); return; }
+  for (const k of Object.keys(x)) plain((x as Record<string, unknown>)[k], `${at}.${k}`, bad);
+}
 checker('core:json', (_w, us, bad) => {
   // az állapot egyszerű JSON: mentés és visszatöltés után ugyanaz
   const s = JSON.stringify(us);
   if (JSON.stringify(JSON.parse(s)) !== s) bad('az állapot nem áll helyre változatlanul a JSON-körből');
-  if (s.includes('null')) { const m = /"([^"]{1,24})":null/.exec(s); if (m) bad('null érték az állapotban: ' + m[1]); }
+  plain(us, 'us', bad);
   if (s.length > CAPS.bytesAny) bad(`az állapot mérete ${s.length} bájt (korlát: ${CAPS.bytesAny})`);
+});
+checker('core:versions', (_w, us, bad) => {
+  for (const k of ['sv', 'vv'] as const) if (!Number.isInteger(us[k]) || us[k] < 0) bad(`a számolt mutatók számlálója hibás (${k}: ${String(us[k])})`);
 });
 checker('core:parties', (_w, us, bad) => {
   const ids = new Set<string>(), chs = new Set<string>();
@@ -42,6 +62,7 @@ checker('core:parties', (_w, us, bad) => {
     if (live.length) { let s = 0; for (const c of live) s += c.w; if (Math.abs(s - 1) > 0.02) bad(`${p.id}: az áramlatok befolyásának összege ${s.toFixed(3)}`); }
     for (const c of p.cur) if (c.head && isReal(c.head)) bad(`${p.id}/${c.id}: az áramlat vezető alakja valós személy`);
     if (p.pos.length !== 4 || p.sty.length !== 4) bad(`${p.id}: hibás irány- vagy stílusvektor`);
+    for (const v of [p.pos, p.sty, ...p.cur.map((c) => c.pos)]) if (v.some((x) => !(x >= 0 && x <= 1))) bad(`${p.id}: a 0…1 tartományon kívüli irány (${v.join(', ')})`);
   }
   if (us.par.filter((p) => p.end === undefined).length > CAPS.parties) bad('túl sok élő párt');
   if (us.par.filter((p) => p.eng === 1 && p.end === undefined).length > CAPS.engParties) bad('túl sok párt a motor pártjai között');
@@ -75,6 +96,7 @@ checker('core:log', (_w, us, bad) => {
   for (const e of us.log.e) {
     n[e.lv]++;
     if (e.a) for (const pid of e.a) if (pid && isReal(pid) && !/^\{p0\} [^{}]*\{o0\}[^{}]*\.$/.test(e.t)) bad('valós személyt megnevező bejegyzés nem rögzített sablonból: ' + e.t);
+    for (const s of [e.t, ...e.why, ...(e.fx ?? [])]) { const n = realNameIn(s); if (n) bad(`valós név a bejegyzés szövegében: ${n}`); }
     if (!e.why.length && e.src === 'sim') bad('ok nélküli szimulált bejegyzés: ' + e.t);
   }
   if (n.F > CAPS.logF + 40 || n.S > CAPS.logS + 40 || n.L > CAPS.logL + 40) bad(`a napló túlnőtt: ${n.F}/${n.S}/${n.L}`);

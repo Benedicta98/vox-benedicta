@@ -2,7 +2,7 @@
 import type { World } from '../world/types.ts';
 import { dexp, dlog } from '../core/dmath.ts';
 import { ymd } from '../core/calendar.ts';
-import { Rng } from '../core/rng.ts';
+import { Rng, seedState } from '../core/rng.ts';
 import type { UsState } from './types.ts';
 
 // ---------------------------------------------------------------- az állapot elérése
@@ -34,6 +34,21 @@ export function partyByCode(us: UsState, code: string, special?: Readonly<Record
 /** A játszott ország az Egyesült Államok, és a mély modell viszi (ekkor a motor nemzeti rétege nem lép; link.ts). */
 export const usPlay = (w: World): boolean => !!w.us && w.focus === 'USA';
 
+/**
+ * Egy modul folyamatos sorsolási folyama (`us:<modul>`): a mentett `w.rng` állapotát lépteti, ugyanazzal a kezdőértékkel, mint a game/context.ts `rngOf` függvénye.
+ * A modulok a réteghatár miatt innen veszik; világonként és folyamonként egyetlen író modul használhatja.
+ */
+export const usRng = (w: World, stream: string): Rng => new Rng((w.rng[stream] ??= seedState(w.seed + '/' + stream)));
+/**
+ * Kizárólag a bemenetétől függő kezdőnapi számítás megőrzése világok között: ha a bemenet szövege megegyezik a legutóbbival, az eredmény a tárolt szövegből áll elő (friss, meg nem osztott objektum),
+ * különben lefut a számítás. Az eredményt soha nem változtatja meg, csak az időt; sorsolást használó vagy naplózó számításra nem alkalmazható.
+ */
+export function recall<T>(name: string, input: string, run: () => T): T {
+  const o = RECALL.get(name); if (o && o.k === input) return JSON.parse(o.v) as T;
+  const r = run(); RECALL.set(name, { k: input, v: JSON.stringify(r) }); return r;
+}
+const RECALL = new Map<string, { k: string; v: string }>();
+
 // ---------------------------------------------------------------- a 64 jelű kódolás
 /** A 64 jelű ábécé: egy karakter 0…63, két karakter 0…4095 (az első a nagyobb helyiérték). Csak számoszlopokban használatos; a pártkódok ábécéje más (types.ts: PCH). */
 export const A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
@@ -61,8 +76,8 @@ export const yearAt = (s: string, i: number): number => { const v = get2(s, i); 
 export const clamp = (x: number, lo: number, hi: number): number => (x < lo ? lo : x > hi ? hi : x);
 export const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x);
 /** Kerekítés négy tizedesre: minden tárolt törtszám ezen megy át (a mentés mérete és a betöltés utáni azonosság miatt). */
-export const r4 = (x: number): number => Math.round(x * 1e4) / 1e4;
-export const r4s = (a: ArrayLike<number>): number[] => { const o: number[] = new Array(a.length); for (let i = 0; i < a.length; i++) o[i] = Math.round(a[i] * 1e4) / 1e4; return o; };
+export const r4 = (x: number): number => Math.round(x * 1e4) / 1e4 + 0;
+export const r4s = (a: ArrayLike<number>): number[] => { const o: number[] = new Array(a.length); for (let i = 0; i < a.length; i++) o[i] = Math.round(a[i] * 1e4) / 1e4 + 0; return o; };
 /** logit és inverze (determinisztikus; a széleken levágva) */
 export const logit = (p: number): number => { const q = clamp(p, 1e-6, 1 - 1e-6); return dlog(q / (1 - q)); };
 export const expit = (x: number): number => 1 / (1 + dexp(-x));

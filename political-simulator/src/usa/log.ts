@@ -15,6 +15,7 @@
 import type { PartyId, World } from '../world/types.ts';
 import { CAPS, type OfficeKey, type Pid, type UsEntry, type UsLevel, type UsLog, type UsState } from './types.ts';
 import { badInAll, isStrict } from './guard.ts';
+import { realNameIn } from './realkeys.ts';
 
 /** Eseményfajták: felirat és alapsúly (0…1; a megőrzés és a hírküszöb alapja). Új fajtát ide kell felvenni. */
 export const KINDS = {
@@ -97,6 +98,32 @@ export interface LogIn { k: LogKind; lv: UsLevel; u?: string; t: string; why: st
 const cut = (s: string): string => (s.length > MAXLEN ? s.slice(0, MAXLEN - 1) + '…' : s);
 function violation(us: UsState, msg: string): void { us.log.bad++; if (isStrict()) throw new Error('tartalmi szabály: ' + msg); }
 
+/**
+ * A bejegyzések rögzített (szám nélküli) okai. Valós személyt megnevező bejegyzésben egy ok vagy ezek egyike, vagy számszerű tény; más szöveg nem kerülhet be.
+ */
+export const WHY = {
+  pend: 'a változás a kezdőnap előtt eldőlt (forrás: az adatcsomag dokumentált eredményei)',
+  unk: 'az új ciklus a jogszabályból számolt napon kezdődött; a 2026-os választás eredményét az adatcsomag erre a tisztségre nem dokumentálja',
+  succ: 'a tisztség megüresedett, a betöltése a hivatali sorrend alapján történt',
+  act: 'megbízás a tisztség ideiglenes ellátására',
+  app: 'kinevezés a hatályos szabályok alapján',
+  el: 'a választás eredménye alapján',
+  term: 'a megbízatás a törvényes időpontban véget ért',
+  limit: 'a tisztséget a cikluskorlátnak megfelelő ideig töltötte be',
+  lost: 'a választáson más jelölt kapta a tisztséget',
+  primlost: 'a pártja jelölését más jelölt kapta',
+  moved: 'másik tisztséget foglal el',
+  out: 'a betöltő a kezdőnap előtt eldőlt változás alapján másik tisztségbe lép',
+  admit: 'a küldötti hely a tagállammá válással megszűnt',
+  none: 'az okot a modell számszerűen nem rögzítette',
+} as const;
+const FIXED: ReadonlySet<string> = new Set(Object.values(WHY));
+
+/** A valós személy és a tisztség kapcsolatának ellenőrzője (a seats.ts köti be): a hiba leírása, vagy null, ha a bejegyzés a zárt eseménylistának megfelel. */
+export type RealOfficeCheck = (w: World, ev: PersonEvent, pid: Pid, of: OfficeKey) => string | null;
+let realOffice: RealOfficeCheck = () => 'a tisztségek ellenőrzője nincs bekötve';
+export const setRealOffice = (f: RealOfficeCheck): void => { realOffice = f; };
+
 function push(w: World, x: LogIn, helper: boolean): UsEntry | null {
   const us = w.us; if (!us) return null;
   const L = us.log, kd = KINDS[x.k];
@@ -108,7 +135,13 @@ function push(w: World, x: LogIn, helper: boolean): UsEntry | null {
     a.forEach((pid, i) => { if (isReal(pid)) t = t.split(`{p${i}}`).join('a tisztségviselő'); });
     a = a.map((pid) => (isReal(pid) ? '' : pid));
   }
-  if (real && helper) { const bad = badInAll([...why, ...fx]); if (bad) { violation(us, `nem semleges ok valós személyt érintő bejegyzésben (${x.k}): ${bad}`); why = ['az okot a modell számszerűen nem rögzítette']; fx = []; } }
+  // személynév a tárolt szövegben csak helyőrzővel állhat
+  const nm = realNameIn(t) ?? why.map(realNameIn).find((s) => !!s) ?? fx.map(realNameIn).find((s) => !!s);
+  if (nm) { violation(us, `valós név a bejegyzés szövegében (${x.k}): ${nm}`); if (realNameIn(t)) return null; why = why.filter((s) => !realNameIn(s)); if (!why.length) why = [WHY.none]; fx = fx.filter((s) => !realNameIn(s)); }
+  if (real && helper) {
+    const bad = badInAll([...why, ...fx]) ?? [...why, ...fx].find((s) => !/\d/.test(s) && !FIXED.has(s));
+    if (bad) { violation(us, `nem semleges ok valós személyt érintő bejegyzésben (${x.k}): ${bad}`); why = [WHY.none]; fx = []; }
+  }
   if (!why.length && (x.src ?? 'sim') === 'sim') { if (isStrict()) throw new Error(`ok nélküli naplóbejegyzés (${x.k}): ${t}`); why = ['az okot a modell nem rögzítette']; }
   const e: UsEntry = { d: x.d ?? w.day, k: x.k, lv: x.lv, t: cut(t), why, src: x.src ?? 'sim', wt: Math.max(0, Math.min(1, Math.round((x.wt ?? kd.wt) * 100) / 100)) };
   if (x.u !== undefined) e.u = x.u;
@@ -152,13 +185,15 @@ const PE_KIND: Record<PersonEvent, LogKind> = { seat: 'person', pend: 'doc', can
 
 /**
  * Személyi esemény rögzített sablonnal – valós személyt megnevező bejegyzés csak így készülhet. `why`: számszerű okok (pl. „a körzet alapértéke +12,3 pont”, „részvétel 54,1%”);
- * valós személynél a guard.ts tiltott töveit nem tartalmazhatják. A szint a tisztségből következik, ha nincs megadva.
+ * valós személynél a guard.ts tiltott töveit nem tartalmazhatják, és minden ok vagy számszerű, vagy a rögzített szövegek (`WHY`) egyike. Valós személy csak a most betöltött, az éppen
+ * elhagyott, illetve a rá váró tisztséghez köthető (seats.ts: `setRealOffice`). A szint a tisztségből következik, ha nincs megadva.
  */
 export function personEvent(w: World, ev: PersonEvent, pid: Pid, of: OfficeKey, o: { why?: string[]; fx?: string[]; lv?: UsLevel; u?: string; k?: LogKind; p?: PartyId[]; wt?: number; d?: number } = {}): UsEntry | null {
   const lv = o.lv ?? (/^(P|VP|C:|J:|H:|D:|S:)/.test(of) ? 'F' : /^(G|LG|AG|SS|TR|AU|SP|SU|SL):/.test(of) ? 'S' : 'L');
   const k = o.k ?? PE_KIND[ev];
   if (isReal(pid) && !REAL_KINDS.has(k)) { const us = w.us; if (us) violation(us, `valós személy nem nevezhető meg ilyen eseményben: ${k}`); return null; }
-  const why = o.why && o.why.length ? o.why : ev === 'pend' ? ['a változás a kezdőnap előtt eldőlt (forrás: az adatcsomag dokumentált eredményei)'] : ev === 'term' ? ['a megbízatás a törvényes időpontban véget ért'] : [];
+  if (isReal(pid)) { const us = w.us, bad = us ? realOffice(w, ev, pid, of) : null; if (us && bad) { violation(us, `valós személy nem köthető ehhez a tisztséghez (${ev}, ${of}): ${bad}`); return null; } }
+  const why = o.why && o.why.length ? o.why : ev === 'pend' ? [WHY.pend] : ev === 'term' ? [WHY.term] : [];
   return push(w, { k, lv, u: o.u, t: TEMPLATES[ev], why, fx: o.fx, a: [pid], o: [of], p: o.p, src: ev === 'pend' ? 'pend' : 'sim', wt: o.wt, d: o.d }, true);
 }
 
