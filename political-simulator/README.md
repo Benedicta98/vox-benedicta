@@ -43,6 +43,10 @@ A `dist/index.html` szerver nélkül, dupla kattintással is megnyitható. WebGL
 | `npm run soak -- HUN,DEU,USA 30` | több évtizedes önálló futás stabilitási korlátokkal |
 | `node tools/montecarlo.ts HUN 30 12` | kimenetelek szórása sok véletlenmaggal |
 | `npm run polity -- HUN 50 mag hu-2026-12` | 50 éves önálló futás: rezsimváltások, pártok elmozdulása, kormányváltások összesítve |
+| `node tools/evolve.ts DEU 25 a2 - --json > ki/DEU-a2-25.json` | játékos nélküli világ mérése: rezsimek, állam- és kormányformák, pártrendszerek, vezetőváltások, országonkénti pályák |
+| `python3 -I tools/evolve-summary.py ki 25` | több ilyen futás összevetése a dokumentált mércékkel (ismétlődő pályák, a változások üteme és iránya) |
+| `node tools/longrun.ts HUN 50 2` | a játszott ország hosszú játszmái (itt két 50 éves): választások, győztesváltások, krónika, a mentés mérete |
+| `python3 tools/district-spread.py` | a választói modell területi különbségeinek mércéje a 2014., 2018. és 2022. évi hivatalos körzeti listás eredményekből |
 | `node tools/update-data.mjs` | friss gazdasági adatcsomag a Világbank nyílt adataiból |
 | `npm run data` | a beépített térkép- és országadatok újraépítése a forrásokból |
 | `node tools/ui.mjs lepesek.mjs 1440 860 kimenet` | böngészős ellenőrzés képernyőképekkel (Playwright kell hozzá) |
@@ -53,7 +57,8 @@ A `dist/index.html` szerver nélkül, dupla kattintással is megnyitható. WebGL
 - [Adatforrások és becslések](docs/ADATFORRASOK.md)
 - [Megvalósított és hiányzó funkciók](docs/FUNKCIOJEGYZEK.md)
 - [Kapcsolati háló](docs/KAPCSOLATI_HALO.md)
-- [Pártprofilok, ideológiai változás, államrendszerek](docs/POLITIKAI_RENDSZER.md)
+- [Pártprofilok, ideológiai változás, államrendszerek, hatalmi kör, hosszú távú mérések és ismert korlátok](docs/POLITIKAI_RENDSZER.md)
+- [Választói modell és kormányalakítás](docs/VALASZTOI_MODELL.md)
 - [Teszteredmények](docs/TESZTEREDMENYEK.md)
 - [Fejlesztési terv](docs/FEJLESZTESI_TERV.md)
 - [Technikai felmérés a 2.0 előtt](docs/FELMERES_2_0.md)

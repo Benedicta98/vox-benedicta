@@ -48,6 +48,31 @@ külön kikapcsolva tíz-tíz 25 éves játékon mértem (a mérőeszközök nem
 5. **Időközi választás.** Országos lendületet csak az elhódított körzet ad; a megtartott körzet nem.
 6. **A kopás órája.** Tizennégy országban a vezető kormánypárt megszakítás nélküli kormányzásának kezdete dokumentált adat
    (`LEAD_PARTY_SINCE`, lásd [ADATFORRASOK.md](ADATFORRASOK.md)); a kopás ebből számol.
+7. **Megismételt beiktatási szavazás.** Ha a kormányfőjelölt a beiktatási szavazáson nem kapja meg a szükséges többséget, tíz nap múlva még
+   egyszer a képviselők elé állhat; előrehozott választás csak a második eredménytelen szavazás után jön. Korábban egyetlen eredménytelen
+   szavazás feloszlatással járt, így egy-két távol maradó képviselő a többségi pártot is új választásra kényszerítette: a mai Magyarország
+   egyik 50 éves próbajátékában (mag: `vilag2`) 2054-ben három országgyűlési választás követte egymást (a második után a 101 mandátumos párt
+   jelöltje 99 igent kapott). A szabály után ugyanebben a játékban két választás van: a patthelyzetet (93 igen, 99 nem) a második szavazás
+   sem oldja fel, az új választás után koalíció alakul.
+8. **Tartós társadalmi bázis.** A pártok csoportonkénti kötődése (fiatalok, családosok, munkások, diplomások, vidékiek, idősek) nem
+   nullához, hanem a párt saját társadalmi arculatához (`home`) tér vissza. Az arculat a kezdőnapi (új pártnál az alapításkori) kötődések
+   csoportok közti különbsége, a csoportok méretével súlyozott átlaga nulla: azt rögzíti, kik a párt szavazói, azt nem, hogy hányan
+   vannak. Korábban a kötődés évi 0,62-es ütemben nullához tért vissza, ezért a pártok társadalmi arculata néhány év alatt eltűnt, minden
+   csoport egyformán szavazott, és a körzetek közti különbség is elolvadt. Egyesüléskor az új párt arculata a tagpártoké együtt; régi
+   mentésben az első heti lépés a pillanatnyi kötődésből pótolja.
+9. **A körzetek közti különbség megmarad.** A körzeti alapszintek hosszú távú átrendeződése (26 éves időállandó) eddig csak az alapszintek
+   szórását őrizte, a megfigyelhető különbséget nem. A modell most pártonként megméri a körzeti listás arányok logit-szórását (a
+   választók számával súlyozva), és az alapszintek párton belüli eltéréseit évi 0,35-ös ütemben a célérték felé nyújtja vagy
+   zsugorítja. A célérték `geo0 × (1,29 − 0,81 × országos arány)`: a `geo0` az ország kezdőnapi, a pártok méretével súlyozott szintje
+   (a betöltött körzeti adatokból, legalább 0,28), a zárójeles tag a hivatalos magyar körzeti eredményekből illesztett méretfüggés (a
+   kisebb pártok szavazói arányosan egyenetlenebbül oszlanak el; lásd „Területi különbségek”). A szabály a különbségek nagyságát tartja
+   meg, a mintázatot nem írja elő: hogy egy párt hol erős, azt továbbra is a társadalmi bázis, az átrendeződés véletlen tagja és a
+   megszokás adja.
+10. **Új párt saját területi mintázattal.** Az új párt körzeti alapszintje korábban körzetenként a legerősebb pártét követte, ezért ott
+   volt erős, ahol a vezető párt, és a szavazói egyenletesen oszlottak el. Most a kiváló párt az anyapártja területi mintázatát örökli (a
+   körzetek eltérését az anyapárt átlagától), az új mozgalom pedig saját mintázatot kap (régiónként közös tag 0,15, körzetenkénti tag
+   0,16 logit szórással). Az országos szintje ugyanabból a képletből adódik, mint eddig (a körzetenként legerősebb párt átlagos szintje
+   mínusz a belépési hátrány).
 
 Egyik szabály sem ír elő kormányváltást, győztesváltási arányt vagy naptári fordulópontot: mindegyik az állapot (elégedettség, megítélés,
 támogatottság, hivatali idő) függvénye, és egyik sem tartalmaz országra szabott állandót.
@@ -111,6 +136,76 @@ csökkent, és a párt háromszor annyi választáson veszíti el az önálló t
 
 Mind a negyvenkét „utána” játék szerkezeti hiba nélkül futott végig (a program havonta ellenőrzi a világ szerkezetét).
 
+### Területi különbségek: mérce és mérés (2026. december 30.)
+
+**A hiba.** A hosszú próbajáték 50 éves tesztje (a mai Magyarország, mag: `vilag2`) azt mutatta, hogy ugyanaz a párt tíz választást nyer egymás
+után, miközben a szavazataránya 66%-ról 20–26%-ra esik. A 2058-as választáson a szavazatok 31,8%-ával mind a 106 egyéni körzetet megnyerte, 2062-ben
+26,4%-kal 95-öt. Az ok nem a választási rendszer volt, hanem az, hogy a körzetek egyformává váltak: a vezető párt listás arányának körzeti szórása a
+kezdőnapi 6,2 pontról négy év alatt 3,7, később 2–3 pontra csökkent, az új pártoké pedig eleve kicsi volt. Ahol minden körzet egyforma, ott a
+néhány pontos országos előny minden körzetben előnyt jelent. Három szerkezeti oka volt: a pártok csoportonkénti kötődése néhány év alatt nullához
+tért vissza (a társadalmi arculat eltűnt); az új pártok körzetről körzetre a legerősebb párt alapszintjét másolták; a területi átrendeződés csak az
+alapszintek szórását őrizte, a megfigyelhető különbséget nem. A három javítás a szabályok 8–10. pontja.
+
+**A mérce** a három legutóbbi, azonos körzetbeosztású országgyűlési választás hivatalos körzeti listás eredménye (`data/hu/ogy-2014.json`,
+`ogy-2018.json`, `ogy-2022.json`; a 106 körzetben leadott listás szavazatok, levélszavazatok nélkül):
+
+| Választás | Párt vagy lista | Arány | Körzeti szórás | A szórás az arányhoz mérve | Logit-szórás | Körzetet vezet |
+|---|---|---|---|---|---|---|
+| 2014 | Fidesz–KDNP | 43,7% | 5,6 pont | 0,13 | 0,23 | 98 |
+| 2014 | közös baloldali lista | 26,3% | 6,5 pont | 0,25 | 0,34 | 8 |
+| 2014 | Jobbik | 20,8% | 6,1 pont | 0,29 | 0,41 | 0 |
+| 2014 | LMP | 5,5% | 2,4 pont | 0,45 | 0,49 | 0 |
+| 2018 | Fidesz–KDNP | 47,7% | 7,0 pont | 0,15 | 0,29 | 106 |
+| 2018 | Jobbik | 19,9% | 5,0 pont | 0,25 | 0,34 | 0 |
+| 2018 | MSZP–Párbeszéd | 12,5% | 3,7 pont | 0,30 | 0,33 | 0 |
+| 2018 | LMP | 7,4% | 2,8 pont | 0,39 | 0,42 | 0 |
+| 2018 | DK | 5,6% | 1,9 pont | 0,35 | 0,35 | 0 |
+| 2018 | Momentum | 3,2% | 1,6 pont | 0,52 | 0,51 | 0 |
+| 2022 | Fidesz–KDNP | 52,4% | 8,2 pont | 0,15 | 0,33 | 86 |
+| 2022 | Egységben Magyarországért | 36,1% | 7,7 pont | 0,22 | 0,34 | 20 |
+| 2022 | Mi Hazánk | 6,2% | 1,4 pont | 0,22 | 0,26 | 0 |
+| 2022 | MKKP | 3,4% | 1,3 pont | 0,38 | 0,40 | 0 |
+
+A tizennégy párt–év adatra illesztett egyenes: logit-szórás ≈ 0,41 − 0,26 × országos arány (az eltérések négyzetes középértéke 0,06; a
+számítás: `python3 tools/district-spread.py`). A
+mintázat tartós: ugyanannak a pártnak a körzeti arányai két egymást követő választás között 0,89–0,97-es korrelációt mutatnak (Fidesz
+2014–2018: 0,89, 2018–2022: 0,94; Jobbik 2014–2018: 0,94; LMP: 0,96; a baloldal 2014-es közös listája és a 2018-as külön listák összege:
+0,97), nyolc év távlatában a Fideszé 0,75. Ez megfelel a modell 26 éves átrendeződési időállandójának (négy évre 0,86, nyolcra 0,74), ezért az
+időállandón nem változtattam.
+
+**A modell a kezdőnapon.** A `geo0` szint a magyar kezdőállapotokban 0,28–0,39 (2026. december: 0,284; 2026. január: 0,305; 2018: 0,300;
+2022: 0,389), a nagy pártok logit-szórása 0,25–0,39. A többi játszható országban a körzeti alapszintek nem hivatalos körzeti adatból, hanem a
+modell területi szórásából származnak (ez feltevés): Egyesült Államok 0,78, Japán 0,71, Franciaország 0,61, Egyesült Királyság 0,57, Németország
+0,52; a szabály ott is a kezdőnapi szintet tartja meg.
+
+**Ugyanaz a játszma a javítás előtt és után** (a mai Magyarország, 50 év, mag: `vilag2`; a két történet a javítás miatt eltér, a táblázat a
+területi különbségeket és az egyéni körzetek megoszlását veti össze):
+
+| | Előtte | Utána |
+|---|---|---|
+| A vezető párt körzeti szórása az arányához mérve, 8–24 év után | 0,06–0,09 | 0,11–0,19 (dokumentált: 44–52%-os pártnál 0,13–0,15, 36%-osnál 0,22) |
+| A 10–30%-os pártoké a játszma második felében | 0,07–0,20 | 0,19–0,35 (dokumentált, 12–26%-os pártoknál: 0,25–0,30) |
+| A körzetek közti különbség a célértékhez mérve 24, illetve 48 év után (`tools/longrun.ts`: `geo`) | 0,51 és 0,43 | 0,93 a játszma végén |
+| Az egyéni körzetekben első párt körzetei, ha a listás előnye 5 pontnál kisebb | 96/106 (+3,6 pont), 69 és 75/106 (−2,4 és −1,4 pont), 59/106 (+4,9 pont) | 86/106 (+4,7 pont), 63/106 (+1,8 pont), 58/106 (−0,9 pont) |
+| … ha 5–11 pont | 106/106 (8,2 pont, a szavazatok 31,8%-ával), 95/106 (5,9 pont, 26,4%-kal), 75/106 (7,1 pont), 46/106 (5,2 pont) | 94/106 (6,0 pont, 37,7%-kal), 90/106 (7,6 pont), 65/106 (9,1 pont), 85/106 (10,4 pont) |
+| … ha 15 pontnál nagyobb | 105–106/106 | 101–106/106 |
+| Győztesváltás, leghosszabb győzelmi sor | 1/12, 10 választás | 2/11, 7 választás |
+
+A javítás után a vezető párt az első négy választást a szavazatok 49–63%-ával nyeri (17–35 pontos előnnyel), a következő hármat 33–38%-kal, 5–8
+pontos előnnyel, majd kétszer vált a győztes. A hosszú fölény tehát megmaradt, de már a szavazatokból következik, nem a körzetek egyformaságából.
+Nyolc 50 éves játszmában (magok: `vilag1`…`vilag8`) a győztes előtte a választások 34%-án (30/88), utána 31%-án (27/88) változott, a leghosszabb
+győzelmi sor előtte 3–10, utána 3–7 választás: a javítás a váltások gyakoriságát nem növelte, a szélső esetet szüntette meg.
+
+**Ami eltér a mércétől, és amit a javítás nem változtatott meg.** Az egyéni körzetek megoszlása a javítás után is meredek: 5–8 pontos listás
+előny a körzetek 80–89%-át adhatja (a dokumentált körzeti szórásból egyszerű becsléssel 70–80% következne). A különbség egy része a modell
+taktikai szavazásából és a hivatalban lévő képviselő előnyéből ered (a körzetben esélytelen jelöltek szavazóinak egy része a két első jelölt
+közül választ, ami a vezetőnek is kedvez): azonos állapotban az egyéni szavazás a vezető pártnak 0–7 körzettel többet ad, mint ahány körzetben
+a listán vezet; a hivatalos eredményekben 2014-ben és 2022-ben a két szám 1–2-vel tért el. A magyar körzetek közti különbség a hivatalos adatokban is kicsi (5–8 pont), ezért a rendszer a valóságban is erősen jutalmazza a
+győztest; a mérték ellenőrzésére azonban nincs dokumentált választás 10 pontnál kisebb különbséggel a mostani körzetbeosztásban. Nagy előnynél a vesztes kevesebb körzetet tart meg, mint a hivatalos eredményekben
+(2014-ben 17 pontos előny mellett 10, 2022-ben 16 pontos előny mellett 19 körzetet; a modellben 15–17 pontos előnynél 1–4-et): a hivatalos
+adatokban a két nagy tábor körzeti mintázata egymás tükörképe (a korreláció −0,79 és −0,99 között van), a modellben a pártrendszer átalakulása
+után ez az ellentét gyengébb. A kormányoldal mandátumaránya ezért nagy előnynél 7–10 ponttal magasabb a dokumentáltnál.
+
 ## Mi maradt egyhangú, és hihető-e
 
 - **Japán.** A kért három 25 éves játékban továbbra sincs győztesváltás (0/15), a két 50 évesben kettő van (az egyikben az LDP 2052-ben
@@ -129,6 +224,11 @@ Mind a negyvenkét „utána” játék szerkezeti hiba nélkül futott végig (
 
 ## Ismert korlátok
 
+- Az egyéni körzetekben a győztes jutalma a területi javítás után is nagy, a vesztes pedig nagy különbségnél kevesebb körzetet tart meg, mint
+  a hivatalos eredményekben (lásd „Területi különbségek”). A körzetek közti különbség szintje (`geo0`) csak Magyarországon származik hivatalos
+  körzeti adatból; a többi játszható országban a modell területi szórása adja.
+- Az új mozgalom területi mintázata véletlen (régiónként húzott), nem a fő ügyéből következik; a társadalmi bázisa viszont a fő ügyéből
+  (melyik választói csoportnak fontos).
 - A gyűjtősorok („Egyéb”, függetlenek) tehetetlenek; ahol nagyok (Japán), az ellenzék tömörülését és az új pártok súlyát alulbecsülik.
 - A pártkötődés ereje (`loose`) a kezdőnapon rögzül, és csak pártegyesülés csökkenti; a pártrendszer későbbi széttöredezése nem lazítja.
 - A kampánypénz a mandátumokkal arányos, ezért a legnagyobb párt kampánya a legerősebb. Ez valós tényező, de a mértéke modellfeltevés.
@@ -148,6 +248,8 @@ Mind a negyvenkét „utána” játék szerkezeti hiba nélkül futott végig (
 
 ```
 node --test tests/accountability.test.ts
+python3 tools/district-spread.py           # a területi különbségek mércéje a hivatalos körzeti eredményekből
+node --test tests/longrun.test.ts          # a körzetek közti különbség mutatója (geo) 25 és 50 év után
 npm run longrun -- JPN 25 3      # és: JPN 50 2, USA 25 3, USA 50 2, HUN 25 8, HUN 25 16, DEU|GBR|FRA|POL|ITA|ESP|CAN|AUS 25 3
 ```
 

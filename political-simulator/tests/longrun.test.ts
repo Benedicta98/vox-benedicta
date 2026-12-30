@@ -17,8 +17,13 @@ function sane(r: LongRun): void {
   for (const e of r.elections) { assert.ok(e.seats > 0.1 && e.seats <= 1 && e.enpv >= 1 && e.enpv < 12 && e.enpp >= 1, info); }
   // A korlát a növekedés elszabadulását figyeli, nem tárhelyi határ (a mentés tömörítve, a böngésző adatbázisába kerül). Minden napló és előzmény felső korlátos.
   // A korlát története: 6 MB a többi ország szereplői nélkül; 8 MB a 196 másik ország szereplőivel; 12 MB azóta, hogy minden országnak teljes pártrendszer-megújulása,
-  // alkotmányos rétege és okokkal naplózott intézményi átalakításai vannak (mért értékek: 25 év után 7–8 MB, 50 év után 10–10,5 MB).
+  // alkotmányos rétege és okokkal naplózott intézményi átalakításai vannak (mért értékek: 25 év után 7–8 MB, 50 év után 11,3–11,6 MB, 100 év után 14,7 MB).
   assert.ok(r.saveMb < 12, 'a mentés mérete elszabadult' + info);
+  // A pártok társadalmi bázisa és a körzetek közti különbség nem olvadhat el: a hivatalos 2014., 2018. és 2022. évi körzeti eredményekben a pártok listás arányának
+  // körzeti logit-szórása 0,23–0,51 (docs/VALASZTOI_MODELL.md, „Területi különbségek"). A javítás előtt ez a mutató a vizsgált játszmában (HUN, vilag2) 24 év után
+  // 0,51, 48 év után 0,43 volt: a legerősebb párt a szavazatok 26–32%-ával az egyéni körzetek 90–100%-át vitte el. A mostani modellben az itt futó hét játszma
+  // végén 0,92–0,98.
+  if (r.years >= 25) assert.ok(r.geo > 0.7 && r.geo < 1.4, 'a körzetek közti különbség eltűnt vagy elszabadult' + info);
 }
 
 test('10 év: két játék rendben lefut, a mutatók a tartományukban maradnak', () => {
@@ -46,9 +51,12 @@ test('50 év: a világ fél évszázad után is működik, a pártrendszer átre
   const r = longRun('HUN', 50, 'vilag2'); sane(r); const info = describe(r);
   assert.ok(r.allParties >= 12 && (r.oldShare < 0.8 || r.newLed), info); // fél évszázad alatt a pártrendszer átrendeződik: nyolc kipróbált magból nyolcban assert.ok(Object.keys(r.chron).length >= 13, info);
   assert.ok((r.chron.defect ?? 0) >= 3 && (r.chron.reshuffle ?? 0) + (r.chron.minister ?? 0) >= 10 && (r.chron.byelection ?? 0) >= 15 && (r.chron.leader ?? 0) >= 8, info);
-  // nyolc kipróbált magból (vilag1…vilag8) a győztes 11 választásból 2–8 alkalommal váltott, a leghosszabb győzelmi sor 2–8 választás: ebben a játszmában hosszú,
-  // egypárti fölényű korszak van, miközben a kormány élén többször is van váltás (a legnagyobb párt nem mindig kormányoz)
-  assert.ok(r.flips >= 2 && r.leadChanges >= 4 && r.streak <= 9, info);
+  // Nyolc kipróbált magból (vilag1…vilag8, a 2026. december 30-i motoron) a győztes 11 választásból 1–5 alkalommal váltott (összesen 27/88), a leghosszabb győzelmi sor
+  // 3–7 választás, a kormány élén 2–9 váltás volt. Ebben a játszmában a kezdőnapon 19 pontos előnnyel induló párt hét választást nyer egymás után (az első négyet a szavazatok
+  // 49–63%-ával), utána kétszer vált a győztes: a tartós fölény lehetséges, de fél évszázad alatt van váltás, és senki sem nyer kilencnél többször egymás után. (Korábban
+  // ugyanez a mag tízes győzelmi sort adott úgy, hogy a győztes a szavazatok 26–33%-ával az egyéni körzetek 90–100%-át vitte el: ezt a választói modell területi
+  // különbségeinek javítása szüntette meg, lásd docs/VALASZTOI_MODELL.md.)
+  assert.ok(r.flips >= 2 && r.leadChanges >= 2 && r.streak <= 9, info);
   assert.ok(r.range.debt[1] < 160 && r.range.infl[1] < 25 && r.range.unemp[1] < 20, info);
 });
 

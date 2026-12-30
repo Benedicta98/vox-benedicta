@@ -164,7 +164,7 @@ A játszott országon kívül a kormányoldal szándéka nem alakul át egyenlet
 
 Minden indulás és minden bukás naplózott esemény, számszerű okokkal és következményekkel. A szöveg országszintű: személyt nem nevez meg, valós szereplőnek nem tulajdonít szándékot. A játszott országban ez a mechanizmus nem működik: ott a törvényhozás a játék része, a mutatók a folyamatos képlet szerint követik a kormányoldalt.
 
-**Mikor nyúl a kormány a rendhez?** A hatalomféltő átalakítás esélyében négy tag adódik össze: a fenyegetettség (zuhanó támogatottság), a válság (amely rendkívüli lépésekre ad hivatkozási alapot), az új erőfölény (a játszma során hatalomra jutott kormány az első nyolc évben rendezkedik be), és egy kis alapérték. Az a kormányzat, amely alatt a kezdőnapi szint kialakult, fenyegetés és válság nélkül ritkán nyúl a rendhez, mert a fennálló rend neki felel meg. Kivétel, ha a dokumentált idősor szerint a kezdőnap előtti öt évben éppen leépítés zajlott (a kilenc intézményi mutató átlaga legalább 6 ponttal csökkent): ott a folyamat a szimulációban sem áll meg magától. Ez nem találgatás: a kezdőév előtti öt év változása a V-Dem-idősorból jön (`seed.ts: vdemTrend`).
+**Mikor nyúl a kormány a rendhez?** A hatalomféltő átalakítás esélyében négy tag adódik össze: a fenyegetettség (zuhanó támogatottság), a válság (amely rendkívüli lépésekre ad hivatkozási alapot, de csak akkor, ha a válságmutató 20/100 felett van), az új erőfölény (a játszma során hatalomra jutott kormány az első nyolc évben rendezkedik be), és – csak a játszma során hatalomra jutott kormányoknál – egy kis alapérték. A kezdőnapon már hivatalban lévő kormánynak nincs alapértéke: aki alatt a fennálló rend kialakult, az fenyegetés, tényleges válság vagy folyamatban lévő leépítés nélkül nem bontja tovább (a gyenge elkötelezettség azt jelenti, hogy nem állítana helyre korlátokat, nem azt, hogy az első adandó alkalommal tovább bont). Kivétel, ha a dokumentált idősor szerint a kezdőnap előtti öt évben éppen leépítés zajlott (a kilenc intézményi mutató átlaga legalább 6 ponttal csökkent): ott a folyamat a szimulációban sem áll meg magától. Ez nem találgatás: a kezdőév előtti öt év változása a V-Dem-idősorból jön (`seed.ts: vdemTrend`). Az átalakítás mélysége az elkötelezettségtől is függ: az erősen elkötelezett kormány ritka kísérlete kevesebbet vesz el, mint a gyengén elkötelezetté (`contest.ts: will`).
 
 **Amit a kormány maga épített le, azt nem ő állítja helyre.** Azon a területen, ahol egy kormány hatalomféltő átalakítást hajtott végre, a helyreállítás szünetel, amíg ő van hivatalban; kormányváltáskor a tilalom megszűnik.
 
@@ -217,6 +217,21 @@ Elnöki rendszerben (ahol nincs külön országmodul) a végrehajtó hatalomról
 
 Előre megírt végkifejlet nincs: a szabályok minden országra ugyanazok, a kimenetel a kiinduló adatokból és a játszma menetéből jön.
 
+### Stabilizációs program a tartósan magas inflációjú országokban
+
+A gazdasági modellben a magas infláció önfenntartó: ahol a jegybank hitele elveszett, a várakozások a tényleges áremelkedést követik. Gazdaságpolitikai válasz nélkül a 15% feletti inflációval induló 17 ország (például Törökország, Argentína, Venezuela, Irán, Nigéria) 10–15 évig ugyanabban a válságban maradt, és ez a legtöbb futásban ugyanarra a politikai pályára vitte őket. A többi ország modelljében ezért stabilizációs program indulhat (`src/world/diplomacy.ts: stabilize`); a játszott országban a gazdaságpolitika továbbra is a kormány, illetve a játékos döntése.
+
+| Tényező | Hatása |
+|---|---|
+| Szükség | az infláció mennyivel haladja meg a tartósan kezelhető szintet (15%, illetve a cél + 6 pont); e nélkül nincs program |
+| Felhatalmazás | a hivatalba lépés, illetve a választás utáni két évben az indulás esélye 2,2-szeres; ingatag kormányzás mellett kisebb |
+| Hitel | a program a közbizalommal arányos hitelt kap: ez a jegybanki hitelesség alsó korlátja (két év alatt épül fel), és ezzel arányos az árak közvetlen fékezése is |
+| Ár | az elején keresletkiesés és visszaesés |
+| Feladás | havi esély; nő, ha a közhangulat a program alatt romlik, mély a visszaesés, ingatag a kormányzás, vagy rossz hangulatban választás közeleg. Két év érdemi eredmény nélkül a program véget ér |
+| Kudarc után | az árak újra megugranak, a hitel elvész, és a következő kísérletig tovább kell várni (1500 nap, siker után 900) |
+
+A program elindulása, sikere és kudarca a krónikában okokkal szerepel („Stabilizációs program…”, „Sikeres stabilizáció…”, „Megbukott a stabilizációs program…”), országszinten, személy és párt megnevezése nélkül. A politikai hatás közvetett: a letört infláció javítja a közhangulatot, a kudarc rontja – ebből lesz a kormányok eltérő sorsa az egyes futásokban. Három 14 éves próbafutásban 12–13 program indult, ebből 4–7 sikerült és 5–9 bukott el.
+
 ## Alkotmányos réteg: az államforma és a kormányforma változása
 
 Az államforma (köztársaság, monarchia, teokratikus állam) és a kormányforma (parlamentáris, elnöki, félelnöki) a szimuláció saját folyamataiból is megváltozhat (`src/polity/constitution.ts`). Forgatókönyv, naptári időzítés vagy célszám nincs: minden lépés esélye az ország állapotából következik, a kimenetel nyitott, és minden esemény megnevezi az okait (számokkal) és a következményeit. Minden ilyen esemény szimuláció; az új államfők, uralkodók és vezetők kitalált szereplők. Valós személyről a réteg csak azt rögzíti, hogy a tisztsége megszűnt vagy más töltötte be; az okát nem állítja.
@@ -249,6 +264,8 @@ Minden monarchiának van egy 0 és 1 közötti mutatója, a korona elfogadottsá
 **A játszott ország.** A réteg a játszott országban csak figyel: vezeti a korona elfogadottságát, rögzíti a más úton történt változást, és a trónváltás hatását átvezeti a közös korona többi országára. Eljárást (népszavazást, kormányforma-váltást) ott nem indít, mert a játszott ország államfője, kormányalakítása és államfőválasztása külön, részletes kódban él, amelyet a váltáshoz át kellene alakítani.
 
 ### Mérés
+
+Az alábbi táblázat a réteg bevezetésekor készült (a motor korábbi állapotán); a végleges, 2026. december 30-i sorozat alkotmányos számai a „Mérési eredmények” fejezetben vannak (például a köztársaság kikiáltására 8 × 25 év alatt 30 folyamat indult, 15 sikerült).
 
 Hat független, 50 éves (Magyarország, Németország, Brazília, Japán, Egyesült Államok, Egyesült Királyság nézőpontjából) és két 100 éves (Franciaország, India) játékos nélküli futás, 197 szuverén ország:
 
@@ -300,7 +317,103 @@ A térkép széles képernyőn a színpadon, telefonon a panelen jelenik meg. A 
 
 ## Mérési eredmények
 
-Minden szám szimuláció eredménye, nem előrejelzés. A mérés megismételhető (lásd lent); a számok a 2026. december 29-i motorra vonatkoznak.
+Minden szám szimuláció eredménye, nem előrejelzés. A mérés megismételhető (lásd lent); a végleges sorozat számai a 2026. december 30-i motorra vonatkoznak.
+
+### Mércék
+
+A modellt nem előírt arányokra hangoltam: nincs benne kvóta kormányváltásra, demokratizálódásra vagy bezárulásra. A mért futásokat viszont dokumentált idősorokhoz hasonlítom, hogy látsszon, hol tér el a szimulált világ üteme attól, amit a források az elmúlt évtizedekről rögzítenek. A mércék a V-Dem v16 (1990–2025) és a V-Party v2 adataiból számolt értékek; a rezsimtípust mindenütt a játék saját besorolási szabálya adja, a dokumentált mutatókra alkalmazva (nem a V-Dem „Regimes of the World” osztályai). A mércék leíró adatok: a múlt nem írja elő a jövőt, ezért az eltérés önmagában nem hiba, de minden nagy eltérésnek okát kell tudni adni.
+
+| Mérce (dokumentált) | Érték |
+|---|---|
+| Rezsimtípus-váltás országonként és évtizedenként, összesen | 0,56–0,70 |
+| … kiinduló típus szerint: liberális demokrácia / választási demokrácia / hibrid / versengő autoriter / zárt autokrácia | 0,02–0,29 / 0,49–0,71 / 0,68–1,41 / 0,70–1,39 / 0,50–1,02 |
+| 25–35 év alatt változatlan típusú országok aránya (ugyanebben a sorrendben) | 77–92% / 22–39% / 6–9% / 0–17% / 24–43% |
+| Két éven belül visszaforduló váltások aránya | 6% |
+| A váltások száma országonként 30 év alatt: 0 / 1 / 2 / 3 / 4 / 5 vagy több | 33–38% / 15–18% / 16–19% / 9–12% / 10% / 8–10% |
+| A demokráciaindex változása (abszolút érték) 10 év alatt: alsó kvartilis / medián / felső kvartilis / 90. százalék | 0,009 / 0,034 / 0,101 / 0,204 |
+| … 20 év alatt | 0,017 / 0,058 / 0,165 / 0,316 |
+| … 30 év alatt | 0,023 / 0,081 / 0,206 / 0,351 |
+| A 10 éves változás mediánja (90. százaléka) kiinduló típus szerint | lib. dem. 0,009 (0,055); vál. dem. 0,062 (0,203); hibrid 0,074 (0,211); vers. aut. 0,065 (0,219); zárt 0,042 (0,315) |
+| 10 év alatt javuló és romló országok (index, 1990–2025 ablakai) | 351 és 269 |
+| A végrehajtó hatalom vezetőjének cseréje évtizedenként: zárt autokrácia / választási autokrácia / választási demokrácia / liberális demokrácia | 1,1 / 1,4 / 2,4 / 2,3 |
+| Zárt autokráciák, ahol az első 20 évben nem volt vezetőváltás | 15% |
+| A pártok elmozdulása a hat dimenzió terében 10 év alatt: alsó kvartilis / medián / felső kvartilis (V-Party) | 0,021 / 0,038 / 0,067 |
+| … 20 év alatt | 0,037 / 0,061 / 0,104 |
+| A kiinduló pártok együttes szavazataránya a demokráciákban 10 / 20 év múlva (V-Party) | 66% / 59% |
+
+**A világ átlagos demokráciaindexe** (a játék képletével, a V-Dem-idősorból, 164–175 ország): 1990: 0,491; 1995: 0,565; 2000: 0,580; 2005: 0,594; 2010: 0,596; 2015: 0,598; 2020: 0,589; 2025: 0,575. Az 1990-es évek elején öt év alatt 7 pontot nőtt, azóta harminc éven át lényegében változatlan (előbb lassan nőtt, 2015 óta csökken). A hosszú távú irányra tehát a dokumentált múlt nem ad egyértelmű mércét: a szimuláció évszázados emelkedése (lásd a méréseknél) feltevés, nem előrejelzés.
+
+### Végleges sorozat: 25, 50 és 100 év, több kezdőállapot
+
+Húsz független világ, mindegyik a teljes világgal (197 ország), játékos nélkül, a `tools/evolve.ts` programmal:
+
+| Sorozat | Világok (játszott ország / véletlenmag / kezdőállapot) |
+|---|---|
+| 8 × 25 év | HUN a1 (2026. december), DEU a2, USA a3, JPN a4, BRA a5, IND a6, GBR a7, FRA a8 |
+| 6 × 50 év | HUN b1 (2026. december), DEU b2, USA b3, JPN b4, POL b5, GBR b6 |
+| 3 × 100 év | FRA c1, IND c2, BRA c3 |
+| más kezdőállapot, 3 × 25 év | HUN d1 (2018. május), HUN d2 (2022. május), HUN d3 (2026. január); itt a világ intézményi mutatói is a kezdőév dokumentált értékei |
+
+**A mércékhez mérve.** A „mérce” oszlop a fenti dokumentált tartomány; a vastag számok kívül esnek rajta.
+
+| Mutató | Mérce | 8 × 25 | 6 × 50 | 3 × 100 | más kezdőállapot |
+|---|---|---|---|---|---|
+| Besorolásváltás országonként, évtizedenként: liberális demokrácia | 0,02–0,29 | 0,09 | 0,08 | 0,07 | 0,09 |
+| – választási demokrácia | 0,49–0,71 | **0,30** | **0,28** | **0,24** | **0,29** |
+| – hibrid rendszer | 0,68–1,41 | 0,66 | 0,65 | **0,50** | 0,87 |
+| – versengő autoriter | 0,70–1,39 | 0,81 | 0,69 | **0,45** | 0,78 |
+| – zárt autokrácia | 0,50–1,02 | **0,36** | **0,40** | **0,40** | **0,36** |
+| – összesen | 0,56–0,70 | **0,36** | **0,35** | **0,29** | **0,39** |
+| A futás végéig változatlan országok: liberális demokrácia | 77–92% (25–35 év) | 83% | 77% | 67% | 84% |
+| – választási demokrácia | 22–39% | **52%** | 30% | 10% | **54%** |
+| – hibrid rendszer | 6–9% | **27%** | 10% | 0% | **17%** |
+| – versengő autoriter | 0–17% | 7% | 6% | 2% | 11% |
+| – zárt autokrácia | 24–43% | **54%** | 36% | 11% | **53%** |
+| Két éven belül visszaforduló váltás | 6% | 7% | 7% | 7% | 6% |
+| A demokráciaindex változása 10 év alatt (kvartilisek; 90%) | 0,009 / 0,034 / 0,101; 0,204 | 0,010 / 0,030 / 0,072; **0,130** | 0,009 / 0,029 / 0,072; **0,139** | 0,010 / 0,030 / 0,078; **0,142** | 0,010 / 0,029 / 0,076; **0,136** |
+| – 20 év alatt | 0,017 / 0,058 / 0,165; 0,316 | 0,017 / 0,049 / 0,102; **0,182** | 0,018 / 0,048 / 0,108; **0,179** | 0,017 / 0,050 / 0,110; **0,190** | 0,017 / 0,049 / 0,105; **0,182** |
+| – 30 év alatt | 0,023 / 0,081 / 0,206; 0,351 | – | 0,020 / 0,060 / 0,126; **0,209** | 0,020 / 0,061 / 0,119; **0,203** | – |
+| Javuló : romló országok 10 év alatt | 57 : 43 | 59 : 41 | 56 : 44 | 52 : 48 | 58 : 42 |
+| – 20 év alatt | 59 : 41 | 66 : 34 | 65 : 35 | 61 : 39 | 63 : 37 |
+| Kormányfőváltás országonként, évtizedenként: liberális / választási demokrácia | 2,3 / 2,4 | **1,67 / 1,50** | **1,77 / 1,57** | **1,78 / 1,56** | **1,65 / 1,42** |
+| – versengő autoriter / zárt | 1,4 / 1,1 | 1,42 / 1,17 | 1,38 / – | 1,27 / – | – |
+| A pártok elmozdulása 10 év alatt (kvartilisek) | 0,021 / 0,038 / 0,067 | **0,014 / 0,021 / 0,034** | **0,015 / 0,021 / 0,034** | **0,014 / 0,021 / 0,034** | **0,014 / 0,020 / 0,034** |
+| – 20 év alatt | 0,037 / 0,061 / 0,104 | **0,025 / 0,038 / 0,051** | **0,026 / 0,038 / 0,051** | **0,026 / 0,038 / 0,052** | **0,025 / 0,037 / 0,051** |
+| A kiinduló pártok együttes szavazataránya 10 / 20 év múlva (a szimulációban országonkénti medián; a felső negyedben legfeljebb) | 66% / 59% | **100% / 93%** (86% / 75%) | **100% / 92%** (87% / 76%) | **100% / 92%** (86% / 74%) | **100% / 92%** (88% / 75%) |
+| A kiinduló, legalább 5%-os pártok közül megvan a demokráciákban 10 / 20 év múlva | – | 92% / 86% | 92% / 87% | 92% / 86% | 92% / 87% |
+
+A változások száma országonként (a mérce 30 évre: egy sem 33–38%, egy 15–18%, kettő 16–19%, három 9–12%, négy 10%, öt vagy több 8–10%): 25 év alatt 53 / 22 / 14 / 6 / 3 / 2%, 50 év alatt 39 / 18 / 16 / 10 / 7 / 10%, 100 év alatt 24 / 15 / 16 / 12 / 11 / 23%.
+
+**Amit a táblázat mutat.** A szimulált világ a legtöbb mutatóban **nyugodtabb** a dokumentált 1990–2025-ös időszaknál: a választási demokráciák és a zárt autokráciák ritkábban váltanak besorolást, a demokráciaindex nagy elmozdulásai ritkábbak, a kormányfők ritkábban cserélődnek, a pártok lassabban mozdulnak el, és a pártrendszerek lassabban újulnak meg. A mércén belül van a liberális demokráciák és a versengő autoriter rendszerek változékonysága, a gyorsan visszaforduló váltások aránya, a tipikus (medián alatti) indexváltozás és a javuló–romló arány az első tíz évben. A modellt nem hangoltam a mércékhez: az eltérést a korlátok között tartom számon.
+
+**A világ egésze.** A rezsimtípusok megoszlása (liberális demokrácia / választási demokrácia / hibrid / versengő autoriter / zárt autokrácia / totalitárius; a kezdőnapon 53 / 49 / 23 / 23 / 45 / 3 ország) a futások átlagában: 25 év után 60 / 56 / 26 / 13 / 37 / 4, 50 év után 70 / 61 / 22 / 11 / 30 / 3, 100 év után 86 / 61 / 19 / 6 / 19 / 5. Az átlagos demokráciaindex 0,566-ról 25 év alatt 0,593-ra, 50 év alatt 0,638-ra, 100 év alatt 0,688-ra nő. A változás mindkét irányban folyamatos (az első tíz évben a romló országok aránya 41–48%), de hosszú távon a javulás van túlsúlyban; ez feltevés, nem előrejelzés (lásd a korlátokat).
+
+**Ismétlődő pályák.** A nyolc 25 éves és a hat 50 éves futásban egyetlen ország sem járta be ugyanazt a változó pályát minden futásban. A 25 éves sorozatban egyik futásban sem változott a liberális demokráciák 53%-a, a választási demokráciák 4%-a, a zárt autokráciák 8%-a; hibrid és versengő autoriter rendszer nem maradt változatlan mind a nyolcban. A három 100 éves futásban tizenegy ország pályája azonos (egy-két lépéses, határ közeli váltások, például Románia, Peru, Szenegál: választási demokráciából liberális demokrácia); három futásból ez keveset mond. A más kezdőállapotú három futásban Angola és Szamoa pályája azonos.
+
+| Ország | 8 × 25 év (a futások pályái; 0 = liberális demokrácia … 5 = totalitárius) | 6 × 50 év |
+|---|---|---|
+| Törökország | 3→1 · 3→2→1 · 3→2→1→0 · 3→2→1 · 3→4→3→2→1 · 3→4→2→1 · 3→2→1 · 3→2→1 | 3→2→1 · 3→2→1→0 · 3→2→1→0 · 3→4→5→4→2→1 · 3→4→3→2→1 · 3→2→1→0 |
+| Szingapúr | 2→3→2 · 2→3→2→1 · 2→1 · 2→1 · 2→3→2→3 · 2→1→2→1 · 2→3→2→3 · 2→3→2→1 | mind a hatban többször vált, a végén 0, 1 vagy 2 |
+| Oroszország | 4 · 4→5 · 4→3→4 · 4 · 4→3 · 4→3 · 4 · 4 | 4 · 4→3→2→…→2 · 4→2→3→…→1→2 · 4→2→3→2→3→2→1 · 4→5→4 · 4→3→4 |
+| Kína | 4 · 4→3→4 · 4 · 4 · 4 · 4 · 4→2 · 4→3→4 | 4→2→3→2→3 · 4 · 4→2→1→2→3→1 · 4 · 4→3 · 4→5→4 |
+| Irán | 4 · 4→3→2→3→4 · 4→3→2 · 4→5 · 4 · 4 · 4→3→4 · 4→3 | – |
+| Szaúd-Arábia | 4 · 4 · 4 · 4→5 · 4 · 4 · 4 · 4 | 4 · 4 · 4→5→4 · 4 · 4 · 4 |
+| Észak-Korea | 5→4 · 5 · 5→4 · 5→4→3 · 5→4 · 5 · 5→4 · 5 | 5→4→3→4 · 5→4 · 5→4 · 5 · 5→4→3 · 5→4 |
+| Kuba | mind a nyolcban 4 (változatlan) | – |
+| Jordánia | 3 · 3→1→0 · 3 · 3→1→0 · 3→1→0 · 3→1 · 3→2→1 · 3→2→1 | – |
+| Mexikó | nyolcból hatban 1→2, utána többnyire vissza | – |
+| Venezuela | 4→3→2→1 · 4→3→4 · 4→3→4 · 4→3→2→3→2 · 4→3→2→1→2→1 · 4→3→2→1 · 4→3→4 · 4 | – |
+
+Törökország mind a tizennégy futásban demokratizálódik (négyben előbb bezárul): az irány ugyanaz, az út és az időpont más. A kiinduló állapot (25–35%-os infláció, alacsony elégedettség, hosszú kormányzás) ezt valószínűvé teszi, de a teljes egyöntetűség a modell korlátja. A 100 éves futásokban az Egyesült Államok besorolása a liberális és a választási demokrácia határán ingadozik (1→0→1→0 · 1→0 · 1→0→1→0), Japán és Németország mindháromban liberális demokrácia marad, Oroszország mindháromban többször vált (a végén hibrid, hibrid, illetve zárt autokrácia).
+
+**Pártok és ideológiák.** A radikalizálódó és a mérséklődő elmozdulások száma a 25 éves sorozatban 1728 : 1592 (52 : 48), az 50 évesben 1389 : 1425 (49 : 51), a 100 évesben 519 : 753 (41 : 59); a demokratikus elkötelezettség erősödése és gyengülése 1322 : 1357, 1140 : 1189, illetve 649 : 477; a populizmus erősödése és gyengülése 1996 : 1488, 1582 : 1224, illetve 697 : 606. Előírt arány nincs: rövid távon a két irány kiegyenlített, évszázados távon a mérséklődés és a demokratikus elkötelezettség erősödése kerül túlsúlyba (összhangban a rezsimek hosszú távú javulásával). A vezető párt a választások 50%-án (liberális demokrácia), 46%-án (választási demokrácia), 37%-án (hibrid), 24%-án (versengő autoriter) és 14%-án (zárt autokrácia) változik. A kiinduló, legalább 5%-os pártok közül 30 év után 85%, 50 év után 78%, 75 év után 71% van meg; az új pártok szavazataránya az országok felében 30 év után legalább 13%, 50 év után 21%, 75 év után 27% (a felső negyedben 31%, 43%, 50%).
+
+**Állam- és kormányforma.** Futásonként 2–15 változás 25 év, 14–22 változás 50 év, 24–33 változás 100 év alatt. Alkotmányos folyamatok (indult / sikeres / elbukott): köztársaság kikiáltása népszavazással vagy parlamenti döntéssel 30 / 15 / 15 (8 × 25 év), 40 / 23 / 16 (6 × 50 év), 34 / 18 / 15 (3 × 100 év); áttérés parlamentáris kormányformára 9 / 6 / 3, 12 / 5 / 7, 8 / 4 / 4; áttérés elnöki kormányformára 1 / 0, 1 / 1, 2 / 2; világi állam 0, 1 / 0 / 1, 2 / 1 / 1. Megnyitás, felkelés vagy megegyezéses átmenet részeként további 33, 43, illetve 33 változás történt.
+
+**A játszott ország hosszú távon** (`tools/longrun.ts`): Japánban 50 év alatt a győztes 12 választásból 2-szer, illetve 11-ből 4-szer változott (a leghosszabb győzelmi sor 9, illetve 5 választás); az Egyesült Államokban 24 választásból (elnök- és félidős választások) 8-szor, illetve 9-szer (a leghosszabb sor 6); a mai Magyarország 100 éves játszmájában 24-ből 9-szer (a leghosszabb sor 5), 25 párttal, a kezdő pártok szavazataránya a végén 55%. A mentés tömörítés nélküli mérete 50 év után 11,3–11,6 MB, 100 év után 14,7 MB (a szereplők, a hatalmi kör és az okokkal ellátott krónikák miatt nagyobb, mint korábban; a böngészőben tömörítve tárolódik).
+
+
+**Korábbi mérések.** A következő alfejezetek a motor korábbi állapotán készültek (a vitatott átalakítások, a hatalmi kör, a pártrendszer-megújulás és a stabilizációs program előtt); a mechanizmusok bemutatására megmaradtak, de a számaik a végleges sorozattól eltérnek.
 
 ### Nyolc független, 50 éves, játékos nélküli futás
 
@@ -373,26 +486,48 @@ A radikalizálódó pártoknál a leggyakoribb fő ok a pártelnök irányvonala
 
 ### Amit a mérések alapján javítottam
 
+A hosszú futásokban talált hibák a modellben voltak, nem a tesztek elvárásaiban; a javítások ezért a mechanizmust érintik. A legutóbbi kör (a többi ország teljes szimulációja) javításai:
+
+- **Folyamatos sodródás helyett vitatott átalakítások.** Korábban a külföldi országok mutatói havonta, simán követték a kormányoldal szándékát: az utak futásról futásra ugyanazok voltak, és az erős intézmények csak lassítottak, megállítani semmit nem tudtak. Most a változás területenkénti átalakításokban megy végbe, amelyek el is bukhatnak (lásd „Vitatott átalakítások”).
+- **Személytelen utódlási szabály helyett hatalmi kör.** A zárt rendszerekben a vezetőváltás egyetlen esélyből következett, a rendszer belseje nem létezett. Most tömbök, hűség, irányvonal, utódlási rend és társadalmi igény adja az eseményeket (lásd „A hatalmi kör”).
+- **A kezdőnapi elégedettség nem illett a havi képlethez.** A kezdőérték képlete nem ismerte a megszokott inflációt, ezért 17 tartósan magas inflációjú ország a padlóról indult (Törökország 15 ponttal a saját havi célértéke alatt), és az első években mindegyik futásban ugyanúgy megbukott a kormánya. A kezdőérték most a havi képlet kezdőnapi célértéke.
+- **Elnökválasztás második forduló nélkül.** Az elnöki rendszerű országokban az elnököt a legtöbb mandátumot szerző párt adta, így a régi hatalom pártja a helyek 19–27%-ával is megtarthatta az elnökséget a megosztott ellenzékkel szemben. Most többség híján a két legerősebb jelölt között második forduló dönt; a kiesők szavazói a politikai távolság szerint oszlanak meg.
+- **Kisebbségi kormány is átvitte az átalakításait.** A mandátumok 19%-ával rendelkező kormány átalakításainak 56%-a sikerült. A törvényhozás most vétószereplő: minél kisebb a kormányoldal a parlamentben, és minél erősebb a parlament, annál nagyobb az ellenállás.
+- **Megnyitás után minden ország parlamentáris lett.** A megnyíló elnöki és félelnöki rendszerek hat futásból hatban parlamentáris köztársasággá váltak (Szudán, Dél-Szudán, Fülöp-szigetek). A megnyitás most megőrzi a kormányformát; parlamentáris áttérést csak a bukás után hatalomra került, új, elkötelezett többség indíthat, a régi hatalom pártja nem.
+- **Ugyanaz a kormány felváltva szűkített és lazított.** A váltások 12%-a két éven belül visszafordult (a dokumentált arány 6%). Amit egy kormány a saját hatalma védelmében leépített, azt most nem ő állítja helyre; a helyreállítás a következő kormányra marad.
+- **A berendezkedett kormányok is azonnal szűkíteni kezdtek.** Az alkalomból fakadó leépítés esélye a kormány erejétől függött, a hivatali idejétől nem: Szingapúr hat futásból hatban 2028 és 2032 között lett versengő autoriter rendszer. Most az alkalom az új erőfölényhez kötődik (a hivatalba lépés utáni évek), a kezdőnapi kormányoknál pedig ahhoz, hogy a dokumentált idősor szerint a kezdőnap előtti öt évben zajlott-e leépítés.
+- **A leépítés mélysége nem függött az elkötelezettségtől.** A korlátok iránt 90/100-ban elkötelezett kormányoldal ritka kísérlete ugyanakkorát vitt le az intézményekből, mint a korlátokat elutasítóé (egy tesztvilágban az Egyesült Királyság így került ki a liberális demokráciák közül). A mélység most az elkötelezettség hiányával arányos.
+- **Felkelések a választásokat tartó rendszerekben.** A hibrid és versengő autoriter rendszerekben a tartós elégedetlenség ugyanúgy felkeléshez vezetett, mint a zárt rendszerekben, pedig ott az elégedetlenségnek van választási csatornája. Most ahol a végrehajtó hatalomról választás dönt, a nyomás nagyobb része a választáson csapódik le (hat 30 éves futásban a felkelések száma 150-ről nagyjából 100-ra csökkent).
+- **Pontatlan okszövegek.** A kezdőnapi kormányoknál a modell a hivatali időt a kezdőnap előtti utolsó választástól számolja; a szöveg ezt korábban „új kormányként” vagy a kormányzás teljes hosszaként írta le. Most „legalább ennyi éve kormányoz” szerepel, és a reformok „új kormány” indoka csak a játszma során hatalomra jutott kormányoknál jelenik meg; ahol a végrehajtó hatalom dokumentált birtokosa három évnél régebben van hivatalban, a kezdőnapi kormány nem számít frissnek.
+- **A lemondó kormányfő a tisztségében maradt (játszott ország).** A botrány miatt lemondó vagy a pártja által menesztett kitalált kormányfő, illetve elnök a tisztségében maradt „volt politikusként” (az Egyesült Államok egyik 12 éves tesztjátszmájában derült ki). A lemondás most ugyanazt az utódlási szabályt indítja el, mint a visszavonulás.
+- **Berendezkedett kormányok lépcsőzetes leépítése.** A kezdőnapon már hivatalban lévő, gyengén elkötelezett kormányok fenyegetés és válság nélkül is „alapértéken” nyúltak a rendhez, és az első lépés lendülete láncot indított (Szingapúrban nyolc 25 éves futásból hétben ugyanaz a leépítés, majd felkelés következett). A kezdőnapi kormánynak most nincs alapértéke: aki alatt a fennálló rend kialakult, az fenyegetés, tényleges válság vagy dokumentált, folyamatban lévő leépítés nélkül nem bontja tovább. A válság csak akkor hivatkozási alap, ha a válságmutató 20/100 felett van.
+- **Elavult inflációs adat a kezdőállapotban.** Ahol a legutóbbi inflációs megfigyelés évekkel régebbi az adatállomány legfrissebb événél (Kuba, Szíria, Zimbabwe, Szudán és Jemen: 2022; Kongói DK: 2017), a modell a régi, kiugró értéket a kezdőnap állapotaként kezelte: Kuba minden játszmát 76%-os inflációval és azonnali válsággal kezdett. A hiányzó évekre a modell most lecsengéssel számol (a 8% feletti rész kétévente feleződik); ez becslés, nem adat, a dokumentált érték az adatfájlban változatlan.
+- **Önfenntartó magas infláció, gazdaságpolitikai válasz nélkül.** A 15% feletti inflációval induló 17 ország (köztük Törökország, Argentína, Venezuela, Irán) a modellben 10–15 évig ugyanabban a válságban maradt, mert a többi ország modelljében nem volt stabilizációs politika; Törökországban emiatt minden futás ugyanarra a pályára vezetett. Most az ilyen országokban stabilizációs program indulhat, amelynek elindulása és sorsa az állapotból következik (szükség, felhatalmazás, közbizalom, a megszorítás ára); a program sikerülhet és el is bukhat, a krónikában okokkal szerepel.
+- **Egyformává váló körzetek a játszott országban.** A pártok csoportonkénti kötődése néhány év alatt nullához tért vissza, az új pártok körzetről körzetre a legerősebb párt alapszintjét másolták, a területi átrendeződés pedig csak az alapszintek szórását őrizte. A körzetek ezért egyformává váltak, és a relatív többségű párt a szavazatok 26–32%-ával is megnyerte az egyéni körzetek 90–100%-át: a mai Magyarország egyik 50 éves játszmájában ugyanaz a párt tíz választást nyert egymás után, miközben a szavazataránya 66%-ról 20–26%-ra esett. Most a pártoknak tartós társadalmi bázisuk van, a körzetek közti különbség a kezdőnapi szinten marad (a mérce a 2014., 2018. és 2022. évi hivatalos körzeti eredmények szórása), az új pártok pedig saját területi mintázatot kapnak. Ugyanabban a játszmában a leghosszabb győzelmi sor hét választás, és a fölény a szavazatokból következik (az első négy győzelem 49–63%-os szavazataránnyal). Részletek: [VALASZTOI_MODELL.md](VALASZTOI_MODELL.md), „Területi különbségek”.
+
+A korábbi körök javításai:
+
 - **Menetrendszerű kormányváltás.** A hangolás előtti nyolc futásban a játszott országokban a győztes a választások 76%-án váltott (68/90), a kormány élén álló párt pedig 98 választásra 86-szor. Az ok: az ellenzéki pártok a saját ügyük képviseletéért folyamatos előnyt kaptak, a kormánypártok nem. Most a kormánypárt is részesül a saját ügyéből, ha a teljesítmény a megszokottnál jobb, és veszít, ha romlik; az előny a hivatali idővel halványul.
 - **Egyforma utak.** Több ország (Törökország, Szingapúr, India, Kuba, Jordánia) szinte minden futásban ugyanakkor, ugyanúgy változott. Három ok volt: a külföldi kormánypártok kopása alig függött a véletlentől, a tartósan magas infláció a padlón tartotta az elégedettséget, a jordániai típusú alkotmányreform pedig az eltelt időhöz volt kötve. Most a kormányok népszerűségének van lassan változó, véletlen összetevője; a kopás ott lassabb, ahol a sajtó nem szabad; a tartós inflációt a választók részben megszokják; a reformot a nyomás hozza el.
 - **Elvesztett választás következmény nélkül.** A versengő autoriter rendszerekben az ellenzék győzelme mindig hatalomváltással járt. Most a gyengén elkötelezett, ellensúlyok nélküli hatalom egy része megsemmisíti a választást. (Az első változat hibásan a győztes elkötelezettségét nézte a távozó kormányoldalé helyett, ezért sosem lépett működésbe; a hibát az derítette ki, hogy a nyolc futásban egyetlen ilyen esemény sem volt. A választási kódon átmenő teszt azóta ezt őrzi.)
 
 ### Ismert korlátok
 
-- **Néhány ország első lépése a legtöbb futásban ugyanaz.** India nyolcból hét futásban hibrid rendszerből választási demokrácia lett (2038 és 2062 között, ötször 2038–2039-ben), Jordánia mind a nyolcban alkotmányreformot hajtott végre (2039 és 2047 között), Lengyelország nyolcból hétben 2029 és 2036 között került a liberálisból a választási demokráciák közé, az Egyesült Királyság mind a nyolcban (ötször 2036–2037-ben, háromszor 2067–2068-ban), Szingapúr nyolcból hétben 2037 és 2041 között lépett előre. Ezek a kiinduló állapotból következnek (a kormányoldal elkötelezettsége, a támogatottság iránya, tartós elégedetlenség), nem megírt forgatókönyvből, de a kimenetelük így is kevéssé változatos; az időzítés és a folytatás futásonként más.
-- **A külföldi kormánypártok támogatottsága tartós elégedetlenség mellett gyorsan olvad** (Indiában az egyik futásban hat év alatt 37%-ról 11%-ra); ez a külföldi országok egyszerűbb pártmodelljének sajátja.
-- **A mérséklődés gyakoribb, mint a radikalizálódás** (nagyjából másfélszer), és a demokratikus elkötelezettség többször csökken, mint nő. Mindkét irány minden futásban előfordul, de az arány nem kiegyenlített.
-- **A zárt diktatúrák nagyon stabilak.** Oroszország, Belarusz, Irán és Szaúd-Arábia nyolc futásból egyben sem változott; Kína egyben, Egyiptom kettőben (mindkettő totalitárius irányba), Kuba kettőben.
-- **Az államforma ritkán változik.** Az alkotmányos réteg óta népszavazás vagy parlamenti döntés is megváltoztathatja (lásd „Alkotmányos réteg”); uralkodói vagy vallási vezetés elleni sikeres felkelés a mért futásokban nem volt.
-- **A becsült pártprofilok** (a külföldi pártok 46%-a) nem forrásadatok; a belőlük következő rendszerváltások ennyivel bizonytalanabbak. A középértékkel becsült kormánypártok például sosem semmisítenek meg választást, mert a modell nem feltételez róluk gyenge elkötelezettséget.
-- **Valós személyhez a program nem rendel jellemvonást**, ezért a vezetőváltás ideológiai hatása csak kitalált pártvezetőknél érvényesül; a játszott országban a valós vezetőjű pártok a kezdeti években csak a többi mozgatórugó hatására változnak.
-- **A többi ország pártelnökei a kezdőnaptól kitalált szereplők.** A forrás csak a kormány- és az államfőt dokumentálja, a pártelnököket és a pártállást nem; ezért a dokumentált kormányfő párt nélkül szerepel, és amikor távozik, a kormány vezető pártjának kitalált elnöke lép a helyére. Valós államfő csak ott távozik, ahol az országmodul államfőválasztást tart.
-- **A szereplők rétege kevesebb pártot mozdít ki a radikalizmus tengelyén, mint a korábbi személytelen modell** (30 év alatt a pártok 24–26%-a mozdult legalább 8 pontot, korábban 43–46%), mert ahol a párt a vereség után elnököt választ, a személytelen irányváltás helyébe az új elnök – többnyire kisebb – húzása lép. A populizmus és a demokratikus elkötelezettség változása kiegyenlítettebb lett; a radikalizmusnál a mérséklődés továbbra is gyakoribb (1,2–1,7-szeres).
-- **Az Egyesült Királyság, India, Lengyelország és Szingapúr első lépése a szereplők rétegével is minden mért futásban ugyanaz**, hasonló évben (2033–2037, 2038–2039, 2030–2032, 2037–2042): ezeket az utakat a kiinduló kormányoldal és a választói modell határozza meg, nem a személyek.
-- **A zárt rendszerek uralkodó köre nincs személyekre bontva**: ott a vezetőváltás továbbra is a rendszerszintű utódlási szabályból következik, a szereplők rétege csak a nevet és a tisztséget követi. Az uralkodói kormányzású országok helykitöltő tömbjeinek („Kormány”, „Egyéb”) nincs pártvezetése.
-- **A pártelnöki megbízatások harmada tíz évnél hosszabb**; a kihívás esélye a tartós visszaesésből, a megosztottságból és a hosszú hivatali időből adódik, de a stabil, egységes pártok elnökei ritkán távoznak.
-- **A szereplők és a krónikák az állapot méretét növelik**: 50 év után 1,9–2,0 MB-tal (két futásban 5,3 → 7,2 és 5,6 → 7,6 MB), ebből a személyek 0,8 MB, a krónikák 0,3 MB, az áramlatok 0,2 MB, a pártok hosszabb változásnaplója 0,2 MB; a mentés tömörítve tárolódik. Egy tízéves futás ideje azonos terhelés mellett, párban mérve 5–12%-kal nőtt (a processzoridő 17–26%-kal).
-- A mérések két-két véletlenmagot használnak országonként; ritka események (államforma-váltás, totalitárius fordulat) gyakoriságáról ennyiből nem lehet megbízhatóan nyilatkozni.
+- **A szimulált világ nyugodtabb a dokumentált közelmúltnál.** A besorolásváltások üteme összesen 0,29–0,39 országonként és évtizedenként (a dokumentált tartomány 0,56–0,70); a választási demokráciák és a zárt autokráciák a mércénél ritkábban váltanak, a demokráciaindex nagy (felső tizedbe eső) elmozdulásai kisebbek, a kormányfők ritkábban cserélődnek (demokráciákban évtizedenként 1,5–1,8, a dokumentált 2,3–2,4 helyett), a pártok lassabban mozdulnak el, és a pártrendszerek lassabban újulnak meg (a kiinduló pártok szavazataránya 20 év után az országok felében 92% felett van, a dokumentált átlag 59%). A korábbi, élénkebb változat ütemét részben ismétlődő, szerkezeti hibából eredő pályák adták; ezek megszüntetése után a modellből hiányoznak azok az egyedi, országspecifikus megrázkódtatások, amelyek a valóságban a változások nagy részét adják. A modellt nem hangoltam a mércéhez.
+- **A kezdőnapi kormányok visszafogottak.** Az a kormányzat, amely a kezdőnapon már hivatalban van, fenyegetés, válság vagy dokumentált leépítési folyamat nélkül nem nyúl a rendhez, akkor sem, ha csak nemrég lépett hivatalba (a forrásokból a kormányzó párt hivatali ideje a legtöbb országban nem állapítható meg). Ez az első egy-két évtized nyugalmának egyik oka.
+- **Hosszú távon a világ demokratizálódik.** Az átlagos demokráciaindex 100 év alatt 0,566-ról 0,688-ra nő, a liberális demokráciák száma 53-ról átlagosan 86-ra. A dokumentált múlt erre nem ad egyértelmű mércét (1990 és 1995 között 7 pontos emelkedés, azóta lényegében változatlan szint, 2015 óta csökkenés). A modellben nincsenek világméretű hullámok (például egymást erősítő bezárulások); az évszázados kép feltevés, nem előrejelzés.
+- **Néhány ország iránya a legtöbb futásban azonos.** Törökország mind a tizennégy mért futásban demokratizálódik (eltérő úton és évben), Mexikó nyolcból hatban átmenetileg hibrid rendszer lesz, Kuba a nyolc 25 éves futásban nem változik, a liberális demokráciák fele egyik futásban sem. A határ közelében álló országok (például Szlovákia, San Marino) a legtöbb futásban ugyanazt az egy lépést teszik meg.
+- **A stabilizációs program egyszerű modell,** és csak a többi országban működik: nem tesz különbséget a programok fajtái között, a siker esélye a közbizalomtól, a közhangulattól és a stabilitástól függ. Argentína a 2024-es (219,9%-os) inflációs adattal, a modell felső korlátján (120%) indul, mert a forrásban ennél frissebb megfigyelés nincs.
+- **A játszott ország egyéni körzeteiben a győztes jutalma nagy.** A területi különbségek javítása után is előfordul, hogy 5–8 pontos listás előny az egyéni körzetek 80–89%-át adja, nagy (15 pont feletti) előnynél pedig a vesztes kevesebb körzetet tart meg, mint a hivatalos magyar eredményekben; a kormányoldal mandátumaránya ilyenkor 7–10 ponttal magasabb a dokumentáltnál, ami a kétharmados többség gyakoriságát is növeli. A többi játszható országban a körzetek közti különbség szintje modellfeltevés, nem hivatalos körzeti adat.
+- **A játszott ország intézményi mutatói a régi, folyamatos képlettel változnak,** vitatott átalakítások, hatalmi kör és alkotmányos eljárás nélkül; ott a kormány és a parlament részletes modellje (képviselők, törvényjavaslatok) adja a politikát. A többi országban viszont nincs képviselői szintű parlament.
+- **A becsült pártprofilok** (a külföldi pártok 46%-a) nem forrásadatok; a belőlük következő fordulatok ennyivel bizonytalanabbak. A középértékkel becsült kormánypártok például sosem semmisítenek meg választást, mert a modell nem feltételez róluk gyenge elkötelezettséget.
+- **Valós személyhez a program nem rendel jellemvonást;** saját álláspontja csak ott van, ahol nyilvános besorolás dokumentálja. A valós vezetőjű pártok ezért a kezdeti években csak a többi mozgatórugó hatására változnak, és a vezetőváltás ideológiai hatása csak kitalált vezetőknél érvényesül.
+- **A többi ország pártelnökei a kezdőnaptól kitalált szereplők.** A forrás csak a kormány- és az államfőt dokumentálja; hat országban (Brunei, Svájc, Koszovó, Palesztina, Dél-Szudán, Csád) a kormányfő neve a forrásban hiányzik, Svájc pedig a modellben elnöki rendszerként szerepel (a kollektív államfői testület nincs modellezve).
+- **A hatalmi kör tömbjei rendszerszintűek:** a tömbök vezetői kitalált szereplők, a valós vezetőkről a modell semmit nem állít; a rendszer eseményei országszinten szerepelnek.
+- **Az államforma változása egyirányú:** monarchiából vagy teokratikus államból köztársaság lehet, uralkodói kormányzásból alkotmányos monarchia; köztársaságból monarchia nem. Teokratikus fordulat a mért futásokban nem volt.
+- **A választási esték képernyői** (Meridián TV, Unreal-kiadás) nem használják az új okmérleget; az Unreal-oldal ebben a körben nem változott, és a felhasználó gépe nélkül nem volt kipróbálható.
+- **Az állapot mérete nőtt:** a mentés tömörítés nélkül 50 év után 11,3–11,6 MB, 100 év után 14,7 MB (a legnagyobb tételek az okokkal és következményekkel ellátott országkrónikák és a szereplők).
+- **A minta kicsi a ritka eseményekhez:** 8, 6, illetve 3 futásból az államforma-váltás, a totalitárius fordulat vagy egy-egy ország pályájának gyakorisága csak durván becsülhető.
 
 ## Megismétlés
 
@@ -404,5 +539,9 @@ A radikalizálódó pártoknál a leggyakoribb fő ok a pártelnök irányvonala
 | `node --test tests/elite.test.ts` | a többi ország szereplőinek tesztjei |
 | `node tools/constitution.ts HUN 50 a1 hu-2026-12` | az alkotmányos réteg mérése: változások, kísérletek és szerkezeti ellenőrzés (`--json`: géppel olvasható alak). A fenti táblázat futásai: `HUN 50 a1 hu-2026-12`, `DEU 50 a2 -`, `BRA 50 a3 -`, `JPN 50 a4 -`, `USA 50 a5 -`, `GBR 50 a6 -`, `FRA 100 c1 -`, `IND 100 c2 -` |
 | `node --test tests/constitution.test.ts` | az alkotmányos réteg tesztjei |
+| `node tools/evolve.ts DEU 25 a2 - --json > futas.json` | egy teljes világ önálló futása: minden ország rezsimpályája, fordulópontjai, választásai, pártmozgása és alkotmányos folyamatai (ország, évek, véletlenmag, forgatókönyv vagy `-`) |
+| `python3 -I tools/evolve-summary.py <mappa> 25 "TUR,SGP,IND"` | több futás (a mappa `*.json` fájljai) összesítése a mércékhez: besorolásváltások osztályonként, változatlan országok, a demokráciaindex változása, ismétlődő pályák, pártrendszerek megújulása, a megadott országok pályái |
+| `python3 -I tools/evolve-constitution.py <mappa>` | az alkotmányos folyamatok száma és kimenetele ugyanezekből a futásokból |
+| `node --test tests/court.test.ts tests/contest.test.ts tests/renewal.test.ts` | a hatalmi kör, a vitatott átalakítások és a pártrendszer-megújulás tesztjei |
 | `node --test tests/causes.test.ts` | a krónika okai és a választási okmérleg tesztjei (két 12 éves futás) |
 | `python3 -I tools/data/vdem.py <pyreadr mappa> <vdem.RData> <vparty.RData> data/world` | az adatfájlok újraépítése a letöltött V-Dem csomagból (a program fejléce leírja a lépéseket) |

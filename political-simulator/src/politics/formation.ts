@@ -131,7 +131,12 @@ export function inaugurate(w: World): void {
   const dl = n.effect.deadlock ?? 0;
   if (minority) { const deals: Record<string, number> = {}; for (const p of n.parties) if (!parties.includes(p.id)) deals[p.id] = dl >= 1 ? 1.6 : compat(n, F, p) > -0.25 ? 0.95 : 0; b.payload!.deals = deals; }
   const v = decideVote(w, b, r);
-  if (!v) { news(w, { topic: 'parliament', w: 0.85, title: `Elbukott a beiktatási szavazáson ${L.name}`, body: `${b.votes!.yes} igen, ${b.votes!.no} nem: a jelölt nem kapta meg a szükséges többséget.`, actors: [L.id], tone: -0.5 }); n.effect.deadlock = dl + 1; because(w, 'snap', [`a beiktatási szavazáson ${F.short} jelöltje ${b.votes!.yes} igen és ${b.votes!.no} nem szavazatot kapott (${b.votes!.abstain} tartózkodás): nem volt meg a szükséges többség`, voteWhy(n, b.votes!.byParty)]); snapElection(w, 'A beiktatási szavazás eredménytelen volt.'); return; }
+  if (!v) { news(w, { topic: 'parliament', w: 0.85, title: `Elbukott a beiktatási szavazáson ${L.name}`, body: `${b.votes!.yes} igen, ${b.votes!.no} nem: a jelölt nem kapta meg a szükséges többséget.`, actors: [L.id], tone: -0.5 }); n.effect.deadlock = dl + 1;
+    // Egyetlen eredménytelen szavazás még nem feloszlatás: a jelölt tíz nap múlva még egyszer a képviselők elé állhat (a legtöbb parlamentáris rendszerben több kísérletre van mód,
+    // mielőtt új választást írnának ki). Enélkül egy-két távol maradó képviselő a többségi pártot is új választásra kényszerítette: 50 év alatt előfordult három választás egy éven belül.
+    if (!f.again) { n.formation = { ...f, done: true, deadline: w.day + 10, again: true, log: [...f.log, `Az első beiktatási szavazás eredménytelen volt (${b.votes!.yes} igen, ${b.votes!.no} nem, ${b.votes!.abstain} tartózkodás): megismétlik.`] };
+      news(w, { topic: 'parliament', w: 0.7, title: 'Megismétlik a beiktatási szavazást', body: `${F.short} jelöltje tíz nap múlva újra a képviselők elé áll. Ha a második szavazás is eredménytelen, előrehozott választás jön.`, actors: [L.id], tone: -0.2 }); return; }
+    because(w, 'snap', [`a beiktatási szavazáson ${F.short} jelöltje ${b.votes!.yes} igen és ${b.votes!.no} nem szavazatot kapott (${b.votes!.abstain} tartózkodás): nem volt meg a szükséges többség`, voteWhy(n, b.votes!.byParty), 'ez már a megismételt szavazás volt: az első is eredménytelenül végződött']); snapElection(w, 'A megismételt beiktatási szavazás is eredménytelen volt.'); return; }
   because(w, 'gov', [`a beiktatási szavazás eredménye: ${b.votes!.yes} igen, ${b.votes!.no} nem${b.votes!.abstain ? `, ${b.votes!.abstain} tartózkodás` : ''} (${voteWhy(n, b.votes!.byParty)})`], 2);
   formGovernment(w, parties, L.id, Object.values(f.offers).filter((o) => o.accepted), [b.votes!.yes, b.votes!.no, b.votes!.abstain]);
 }

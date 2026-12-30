@@ -42,6 +42,7 @@ export const DRIVERS: Record<string, string> = {
   reform: 'alkotmányreform',
   presid: 'áttérés elnöki rendszerre', parlt: 'áttérés parlamentáris rendszerre', theocr: 'teokratikus fordulat', secular: 'a vallási vezetés főhatalmának megszüntetése', crown: 'monarchia kikiáltása', // alkotmányos réteg (constitution.ts)
   'gov-': 'a kormányoldal hatalomkoncentrációja', 'gov+': 'a kormányoldal intézmény-helyreállítása', law: 'törvénymódosítás', civil: 'a civil társadalom változása', repress: 'a jogok szűkítése visszaszorította a civil szervezeteket',
+  stab: 'stabilizációs program', stabok: 'sikeres stabilizáció', stabfail: 'megbukott stabilizációs program',
   coup: 'katonai hatalomátvétel', opening: 'megnyitás a válság nyomán', restore: 'visszatérés a polgári kormányzáshoz', revolt: 'tömegtüntetések kényszerítették ki a változást', crack: 'megtorlás a tiltakozók ellen', emergency: 'rendkívüli jogrend és elhalasztott választás', annul: 'megsemmisített választás',
   // a hatalmi kör (court.ts)
   concede: 'engedmények a tiltakozók nyomására', liberal: 'felülről indított reformfolyamat', harden: 'szigorodó irányvonal, visszavont reformok', personal: 'hatalomkoncentráció a vezetés szűk körében', pact: 'megegyezéses átmenet', course: 'a hatalmi kör irányvonalának változása',
@@ -89,7 +90,7 @@ export const coupFactor = (c: Country): number => (!c.pol ? 1 : c.pol.junta ? 0 
 export const add = (P: Polity, why: string, k: number, d: number): void => { if (!d) return; const b = P.i[k]; P.i[k] = ci(b + d); ((P.cum ??= {})[why] ??= new Array<number>(NI).fill(0))[k] += P.i[k] - b; };
 const lift = (P: Polity, why: string, k: number, to: number): void => { if (P.i[k] < to) add(P, why, k, to - P.i[k]); };
 const cut = (P: Polity, why: string, k: number, f: number): void => add(P, why, k, P.i[k] * (f - 1));
-const MINOR = new Set(['drive-', 'drive+', 'stall', 'newparty', 'inparl', 'reshuffle', 'protest']);
+const MINOR = new Set(['drive-', 'drive+', 'stall', 'newparty', 'inparl', 'reshuffle', 'protest', 'stab', 'stabok', 'stabfail']);
 export function logEv(w: World, c: Country, e: Omit<PolityEvent, 'd'>, weight = 0.5, tone = 0): void {
   const P = c.pol!; P.log.push({ d: w.day, ...e });
   // a napló két rétege: a gyakori, kisebb súlyú bejegyzésekből (átalakítási kísérletek, új pártok) a legutóbbi 14 marad meg, hogy ne szorítsák ki a ritka fordulatokat
@@ -272,7 +273,11 @@ function stepCountry(w: World, c: Country, r: Rng): void {
       // öt évben éppen leépítés zajlott (akkor a folyamat a szimulációban sem áll meg magától). Enélkül a tartósan berendezkedett, erős többségű kormányok minden játszma első éveiben
       // azonnal szűkíteni kezdtek (Szingapúr hat futásból hatban 2028 és 2032 között lett versengő autoriter rendszer).
       const start = c.govNo === 1 && !((TURNED[c.id] ?? 0) > (P.y ?? 9999)), novel = start ? clamp(-vdemTrend(c.id, w.start) / 0.06, 0, 1) : clamp(1 - g.tenure / 8, 0, 1);
-      const left = lvl / 0.6, opp = elected(c) ? OPP * u * power * (1 - resist) * (1 - resist) * (0.03 + 0.55 * novel + 0.9 * threat + 0.5 * K) * clamp(left * Math.sqrt(left), 0, 1.2) : 0;
+      // a kezdőnapi kormánynak nincs alapértéke: aki alatt a fennálló rend kialakult, az fenyegetés, válság vagy dokumentált leépítési folyamat nélkül nem nyúl hozzá (a gyenge
+      // elkötelezettség azt jelenti, hogy nem állítana helyre korlátokat, nem azt, hogy az első adandó alkalommal tovább bont). A válság csak akkor hivatkozási alap, ha valóban
+      // válság van (a válságmutató 20/100 felett): a szokásos, enyhe feszültség nem az.
+      const crisis = clamp((K - 0.2) / 0.6, 0, 1);
+      const left = lvl / 0.6, opp = elected(c) ? OPP * u * power * (1 - resist) * (1 - resist) * ((start ? 0 : 0.03) + 0.55 * novel + 0.9 * threat + 0.5 * crisis) * clamp(left * Math.sqrt(left), 0, 1.2) : 0;
       // a kezdőnapi kormánynál a hivatali időt a kezdőnap előtti utolsó választástól számoljuk (a korábbi kormányzásról nincs egységes adat): a szöveg ezért „legalább” ennyit mond
       const ten = c.govNo === 1 ? `legalább ${Math.round(g.tenure)} éve kormányoz (a kezdőnap előtti utolsó választástól számítva)` : `${Math.round(g.tenure)} éve kormányoz`;
       const cw = commit >= 0.75 ? 'elkötelezettsége a hatalmi korlátok iránt nem feltétlen' : commit >= 0.5 ? 'csak mérsékelten elkötelezett a hatalmi korlátok iránt' : 'gyengén elkötelezett a hatalmi korlátok iránt';

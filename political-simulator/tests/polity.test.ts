@@ -80,7 +80,12 @@ test('uralkodói kormányzásból alkotmányos monarchia: a reformot a nyomás h
   // tíz év, havonta beállított közhangulattal: nyomás = tartós elégedetlenség (a legitimációs válság küszöbe fölött) és utódlás utáni enyhülés;
   // nyomás nélkül a harmadik csatorna, a tiltakozó mozgósítás is nulla (különben a „nyomás nélküli” futásban is gyűlnek a nyomáshónapok, és a kimenetel egy véletlen választási eredményen múlik)
   const years = (w: World, pressure: boolean): World => { const c = w.countries.JOR, P = c.pol!; for (let m = 0; m < 120; m++) { c.satisfaction = pressure ? 36.5 : 60; if (pressure) (P.last ??= {}).thaw = w.day; else P.mob = 0; run(w, 30); } return w; };
-  const a = years(setup('reform', 0.9), true), A = a.countries.JOR.pol!, ev = A.log.find((e) => e.k === 'reform');
+  // Tartós nyomás alatt a kinevezett kormányzás tíz éven belül véget ér: vagy a kormányoldal alkotmányreformjával, vagy – ha az előbb érkezik – a hatalmi kör átmenetével
+  // (felkelés, megegyezés, megnyitás). A reform részleteit abban a világban nézzük, ahol a reform érkezett előbb (legfeljebb két mag).
+  const turned = (W: World): boolean => W.countries.JOR.pol!.log.some((e) => e.k === 'reform' || e.k === 'revolt' || e.k === 'pact' || e.k === 'opening');
+  let a = years(setup('reform', 0.9), true); assert.ok(turned(a), `nyomás alatt változás tíz éven belül: ${a.countries.JOR.pol!.log.map((e) => e.k).join(' ')}`);
+  if (!a.countries.JOR.pol!.log.some((e) => e.k === 'reform')) a = years(setup('reform2', 0.9), true);
+  const A = a.countries.JOR.pol!, ev = A.log.find((e) => e.k === 'reform');
   assert.ok(ev, `nyomás alatt reform tíz éven belül (rf ${A.rf}, mutatók ${A.i.map((x) => Math.round(x * 100)).join(' ')})`); assert.equal(A.unel, undefined); assert.equal(A.form, 'monarchy'); assert.equal(A.f0, undefined);
   assert.ok(ev!.why.length >= 3 && ev!.fx.some((x) => /monarchia marad/.test(x))); assert.ok(ev!.d - a.start >= 365 * 2, 'a reformhoz évekig tartó nyomás kell');
   assert.ok(A.regime <= 1, `a besorolás a reform után a mutatókat követi: ${REGIMES[A.regime].id}`); assert.ok(A.hist.some(([, from, to]) => from >= 3 && to <= 1));

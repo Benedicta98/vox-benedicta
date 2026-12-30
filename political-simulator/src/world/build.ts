@@ -29,9 +29,15 @@ export function buildDemography(r: CountryRow): Demography {
   return { pop: v(r.pop, 1e6) / 1e6, y, o, w: 1 - y - o, birth: v(r.birth, 16) / 1000, death: v(r.death, 8) / 1000, migr: clamp(v(r.migr, 0) / 1000, -0.012, 0.012), tfr: v(r.tfr, 2.2), life: v(r.life, 72), urban: (r.urban ?? 60) / 100 };
 }
 
+/** az adatállomány legfrissebb inflációs megfigyelésének éve (ehhez képest számít elavultnak egy ország adata) */
+const INFL_YEAR = COUNTRIES.reduce((m, q) => Math.max(m, q.infl[0]?.[0] ?? 0), 0);
 export function buildEconomy(r: CountryRow): Economy {
   const pc = pcOf(r), gdp = Math.max(0.05, v(r.gdp, v(r.ppp, 2) * 0.45));
-  const infl = clamp((r.infl[0]?.[1] ?? 4) / 100, -0.01, 1.2), inflAvg = clamp(r.infl.reduce((a, b) => a + b[1], 0) / Math.max(1, r.infl.length) / 100 || 0.04, 0, 1.2);
+  // elavult adat: ahol a legutóbbi inflációs megfigyelés legalább két évvel régebbi az adatállomány legfrissebb événél, a kiugró érték nem tekinthető a kezdőnap állapotának.
+  // A hiányzó évekre a modell lecsengéssel számol: a 8% feletti rész kétévente feleződik (becslés, nem adat; a dokumentált érték az adatfájlban változatlan).
+  // Enélkül például Kuba a 2022-es 76%-os, a Kongói DK a 2017-es 42%-os inflációval indult, és minden játszma első éveiben ugyanabba a válságba futott.
+  const raw = clamp((r.infl[0]?.[1] ?? 4) / 100, -0.01, 1.2), stale = INFL_YEAR - (r.infl[0]?.[0] ?? INFL_YEAR);
+  const infl = stale >= 2 && raw > 0.08 ? 0.08 + (raw - 0.08) * dpow(0.5, stale / 2) : raw, inflAvg = clamp(r.infl.reduce((a, b) => a + b[1], 0) / Math.max(1, r.infl.length) / 100 || 0.04, 0, 1.2);
   const g = clamp((r.growth[0]?.[1] ?? 2.5) / 100, -0.12, 0.12);
   const rich = clamp((dlog(pc) - dlog(1.2)) / (dlog(75) - dlog(1.2)), 0, 1);
   const unemp = clamp((r.unemp[0]?.[1] ?? 7) / 100, 0.01, 0.4);

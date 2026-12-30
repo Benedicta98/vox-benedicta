@@ -258,7 +258,7 @@ function dissolve(w: World, p: Party, why: string): void {
     const q = a.fame > 0.45 && !a.q ? n.parties.filter((x) => x.active && x !== p && !isLump(x) && kindred(n, p, x)).map((x) => ({ x, v: compat(n, p, x) })).sort((u, v) => v.v - u.v)[0] : undefined;
     if (q) { a.party = q.x.id; a.role = 'szakpolitikus'; } else { a.party = null; a.role = 'volt politikus'; a.active = false; }
   }
-  unseatParty(n, p.id); p.active = false; p.ended = w.day; for (const g of n.groups) delete g.aff[p.id]; delete n.support[p.id];
+  unseatParty(n, p.id); p.active = false; p.ended = w.day; for (const g of n.groups) { delete g.aff[p.id]; if (g.home) delete g.home[p.id]; } delete n.support[p.id];
   news(w, { topic: 'party', w: 0.42, title: `Megszűnik a ${p.short}`, body: `A párt ${num(years)} év után kimondta a feloszlását: ${why}.`, tone: -0.2, data: { party: p.id } });
 }
 function absorb(w: World, keep: Party, gone: Party, bloc = false): void {

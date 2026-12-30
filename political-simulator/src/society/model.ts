@@ -16,7 +16,7 @@ import { channel } from '../gov/effects.ts';
 import { POLICIES } from '../gov/policies.ts';
 import type { Rng } from '../core/rng.ts';
 import { fluidity } from '../world/data.ts';
-import { ledgerStep } from './ledger.ts';
+import { ledgerHome, ledgerStep } from './ledger.ts';
 
 export const GROUP_IDS: GroupId[] = ['young', 'families', 'workers', 'graduates', 'rural', 'elderly'];
 export const ISSUE_IDS: IssueId[] = ['living', 'jobs', 'health', 'education', 'housing', 'safety', 'integrity', 'pensions', 'energy', 'europe', 'family', 'rural', 'taxes'];
@@ -97,6 +97,28 @@ export function tally(n: Nation, parties: PartyId[], mode: 'list' | 'smc', extra
   return { cons, turnout, national, votes, electors };
 }
 
+/**
+ * A pártok körzeti listás arányának területi szórása logit-skálán (a választók számával súlyozva; csak azokban a körzetekben, ahol a párt indul) és az országos arányuk.
+ * Mérce: a hivatalos magyar körzeti listás eredményekben (2014, 2018, 2022; data/hu/ogy-*.json, 14 párt–év) ez a szórás 0,23–0,51, a párt méretével csökken
+ * (nagyjából 0,40 − 0,25 × országos arány).
+ */
+export function geoSpread(n: Nation, ids: PartyId[]): { sd: number[]; nat: number[] } {
+  const T = tally(n, ids, 'list'), sd: number[] = [], nat: number[] = [], L = new Float64Array(n.cons.length);
+  ids.forEach((p, i) => {
+    let m = 0, e = 0, v = 0;
+    n.cons.forEach((c, ci) => { if ((c.base[p] ?? -6) <= -9) { L[ci] = NaN; return; } const q = clamp(T.cons[ci][i], 1e-5, 1 - 1e-5); L[ci] = dlog(q / (1 - q)); m += L[ci] * c.electors; e += c.electors; });
+    if (e > 0) { m /= e; n.cons.forEach((c, ci) => { if (L[ci] === L[ci]) v += (L[ci] - m) ** 2 * c.electors; }); }
+    sd.push(e > 0 ? Math.sqrt(v / e) : 0); nat.push(T.national[p] ?? 0);
+  });
+  return { sd, nat };
+}
+/** A területi szórás függése a párt méretétől (a fenti mérce 0,31-hez viszonyítva): a kis pártok támogatottsága egyenetlenebb, a nagyoké egyenletesebb. */
+export const geoSize = (share: number): number => 1.29 - 0.81 * clamp01(share);
+/** A területi szórás legkisebb országos szintje (a 2026-os magyar kezdőállapot mért értéke); régi mentésben, ahol a kezdőnapi szint már nem állapítható meg, ez a kiindulás. */
+export const GEO_MIN = 0.28;
+/** Ilyen ütemben (évente) igazodik a párt területi mintázatának erőssége az ország szintjéhez: nagyjából egy választási ciklus alatt. */
+export const GEO_RATE = 0.35;
+
 /** Az alapszintek illesztése, hogy a modell a dokumentált eredményt adja vissza (iteratív arányos illesztés). */
 export function calibrate(n: Nation, target: Record<PartyId, number>, perCons?: Record<string, Record<PartyId, number>>): void {
   const ps = activeParties(n);
@@ -135,8 +157,22 @@ export function twoCamps(n: Nation, loose = n.effect.loose ?? 1): { w: number; i
   // pillanatnyi fölénye nem jelent két tartós tábort (Magyarországon 2026 végén a két nagy párt egyike kétéves).
   return { w: clamp((0.6 - loose) / 0.4, 0, 1) * clamp((duo - 0.7) / 0.2, 0, 1) * clamp((0.45 - fluidity(n.id)) / 0.3, 0, 1), ids: [top[0][0], top[1][0]], mid: duo / 2 };
 }
+/**
+ * A párt tartós társadalmi bázisa (`home`): a csoportok kötődése nem nullához, hanem ide tér vissza. A bázis a kötődés csoportok közti különbsége
+ * (a csoportok méretével súlyozott átlaga pártonként nulla, ezért a párt országos szintjét nem mozdítja, csak azt, hogy kik között erős): a kezdőnapi
+ * pártoknál a dokumentált eredményekhez illesztett városi–vidéki és korosztályi mintázat, az új pártnál az alapításkori (az ügyének a csoportok
+ * szemében vett súlyából következő) mintázat, egyesült pártnál a tagpártoké együtt. E nélkül a pártok társadalmi arculata néhány év alatt elolvadt,
+ * a körzetek egyformává váltak, és többségi elemű rendszerben az első helyezett néhány pontos előnnyel szinte minden egyéni körzetet megnyert.
+ * Visszaadja a rögzített bázist csoportonként.
+ */
+export function setHome(n: Nation, id: PartyId): number[] {
+  let m = 0, s = 0; for (const g of n.groups) { m += (g.aff[id] ?? 0) * g.size; s += g.size; } m = s > 0 ? m / s : 0;
+  return n.groups.map((g) => ((g.home ??= {})[id] = Math.round(((g.aff[id] ?? 0) - m) * 1e6) / 1e6));
+}
 export function stepSociety(w: World, rng: Rng, weeks = 1): void {
   const n = w.nation, c = w.countries[n.id], dt = weeks / 52;
+  // társadalmi bázis: amelyik pártnak még nincs (új játék, új párt, régi mentés), annak a pillanatnyi kötődéséből rögzül; a mérleg összetevői ehhez igazodnak
+  for (const p of n.parties) if (p.active && p.id !== 'EGYEB' && p.id !== 'NEMZ' && n.groups.some((g) => g.home?.[p.id] === undefined)) ledgerHome(n, p.id, setHome(n, p.id));
   const K = weeks >= 0.5 ? ledgerStep(w, partyPull, 0.62 * dt) : null; // választási okmérleg: melyik tag mennyit mozdít a pártok arányán (csak könyvelés, a kimenetelt nem érinti)
   const target = performance(c, n);
   for (const i of ISSUE_IDS) n.perf[i] = approach(n.perf[i], target[i], 0.22, dt);
@@ -205,8 +241,8 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
       let pledge = 0; for (const x of p.pledges) if (x.state === 'open') { const def = POLICIES.find((q) => q.id === x.policy); if (def) pledge += (def.groups[g.id] ?? 0) * ((x.target - n.policy[x.policy]) / (def.max - def.min)); }
       push += 0.55 * p.credibility * dtanh(pledge * 0.8);
       push += voterShift(p, g.id, gi, dis, favg) + (gov.has(p.id) ? instTilt : -0.5 * instTilt); // a párt ideológiai elmozdulása a kezdőnap óta és az egyenlőtlen versenyfeltételek
-      const a = g.aff[p.id] ?? 0;
-      g.aff[p.id] = clamp(a + (0.95 * (push * loose + acc) - 0.62 * (a - 0)) * dt + rng.n(0, 0.036) * near * Math.sqrt(weeks) + (wave[p.id] ?? 0), -4, 4);
+      const a = g.aff[p.id] ?? 0, home = g.home?.[p.id] ?? 0; // a kötődés a párt tartós társadalmi bázisához tér vissza (setHome)
+      g.aff[p.id] = clamp(a + (0.95 * (push * loose + acc) - 0.62 * (a - home)) * dt + rng.n(0, 0.036) * near * Math.sqrt(weeks) + (wave[p.id] ?? 0), -4, 4);
       // okmérleg (csak könyvelés): a fenti képlet lökései külön-külön, ugyanazokból a bemenetekből újraszámolva. A megítélés az `acc` a `ruling` nélkül; a kopás a `ruling` és a saját ügy
       // hozadékának halványulása (`fresh`); a verseny többi tagja a `push` maradéka. A lecsengést (−0,62·a) a mérleg osztja szét a tagok között, a csoportonkénti véletlen tag a maradék (src/society/ledger.ts).
       if (K) {
@@ -221,9 +257,20 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
   // hosszú távú átrendeződés: a területi beágyazottság lassan átalakul. A régi mintázat 26 éves időállandóval halványul, a helyére új,
   // részben régiónként közös eltérések lépnek, így a körzetek közti különbség mértéke megmarad. (Ha a mintázat csak halványulna, az ország
   // évtizedek alatt egyformává válna, és többségi rendszerben a győztes 55–60%-kal minden körzetet elvinne.)
+  // A különbség mértéke az ország kezdőnapi szintjén marad (`geo0`: a pártok körzeti arányának területi szórása logit-skálán, a párt méretéhez igazítva; Magyarországon
+  // a dokumentált körzeti eredményekből következik). A körzeti alap szórásának megőrzése ehhez kevés: a kezdőnapi különbségek nagy része két ellentétes arculatú tábor
+  // szembenállásából jön, és sokpárti mezőnyben minden párt egyenletesebbé válik. Ezért a párt saját mintázata (ahol erős, ott erősebb, ahol gyenge, ott gyengébb) néhány év alatt
+  // addig erősödik vagy gyengül, amíg a szórás a kezdőnapi szintre nem áll: az új párt erősségei kirajzolódnak, a zsugorodó párt a bázisára szorul vissza.
+  const amp: Record<PartyId, number> = {};
+  if (n.cons.length > 3 && weeks >= 0.5) {
+    const ids = live.filter((p) => p.id !== 'EGYEB' && p.id !== 'NEMZ').map((p) => p.id), G = geoSpread(n, ids);
+    if (n.effect.geo0 === undefined) { let a = 0, b = 0; ids.forEach((_, i) => { if (G.nat[i] >= 0.03 && G.sd[i] > 0) { a += G.nat[i] * G.sd[i] / geoSize(G.nat[i]); b += G.nat[i]; } }); n.effect.geo0 = Math.max(GEO_MIN, b > 0 ? a / b : GEO_MIN); }
+    ids.forEach((p, i) => { if (G.sd[i] > 0.01) amp[p] = dexp(GEO_RATE * dt * dlog(clamp((n.effect.geo0! * geoSize(G.nat[i])) / G.sd[i], 0.5, 2))); });
+  }
   const rho = dexp(-dt / 26), mix = Math.sqrt(1 - rho * rho);
   for (const p of live) {
     let m = 0, e = 0; for (const x of n.cons) { const b = x.base[p.id] ?? -6; if (b > -9) { m += b * x.electors; e += x.electors; } } if (!e) continue; m /= e;
+    const k = amp[p.id]; if (k !== undefined && k !== 1) for (const x of n.cons) { const b = x.base[p.id] ?? -6; if (b > -9) x.base[p.id] = m + (b - m) * k; }
     let v = 0; for (const x of n.cons) { const b = x.base[p.id] ?? -6; if (b > -9) v += (b - m) ** 2 * x.electors; } const s = Math.sqrt(v / e), reg: Record<string, number> = {};
     for (const x of n.cons) { const b = x.base[p.id] ?? -6; if (b <= -9) continue; const z = 0.75 * (reg[x.region] ??= rng.n(0, 1)) + 0.66 * rng.n(0, 1); x.base[p.id] = m + (b - m) * rho + mix * s * z; }
   }

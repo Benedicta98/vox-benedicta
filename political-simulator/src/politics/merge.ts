@@ -74,7 +74,7 @@ export function mergeParties(w: World, s: MergeSpec): { ok: boolean; text: strin
   n.schedule = n.schedule.filter((x) => !(x.what === 'noconfidence' && inGov(n, String(x.data?.by))));
 
   // 7. a szavazótábor illesztése, hogy minden körzetben a tagpártok összege jöjjön ki
-  for (const q of n.groups) { q.aff[K] = dlog(mean((p) => dexp(q.aff[p.id] ?? 0))); for (const id of out) delete q.aff[id]; }
+  for (const q of n.groups) { q.aff[K] = dlog(mean((p) => dexp(q.aff[p.id] ?? 0))); if (q.home) { q.home[K] = mean((p) => q.home![p.id] ?? 0); for (const id of out) delete q.home[id]; } for (const id of out) delete q.aff[id]; } // a közös párt társadalmi bázisa a tagpártoké együtt
   for (const id of out) delete n.support[id];
   // kevesebb és nagyobb tábor mellett a választók ritkábban váltanak pártot, ugyanazzal a szabállyal, mint a kétpárti országokban
   const after: Record<PartyId, number> = {}; for (const [id, v] of Object.entries(t0.national)) after[to(id)] = (after[to(id)] ?? 0) + v;

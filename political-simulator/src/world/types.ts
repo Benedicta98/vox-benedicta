@@ -268,7 +268,7 @@ export interface Series { from: number; step: 'month' | 'year'; v: Record<string
 export interface Nation {
   id: CountryId; currency: string; fxUsd: number;
   regions: Region[]; cons: Constituency[]; parties: Party[]; actors: Record<ActorId, Actor>; mps: Mp[];
-  groups: { id: GroupId; size: number; income: number; sat: number; turnout: number; aff: Record<PartyId, number>; salience: Record<IssueId, number>; ref: Record<IssueId, number> }[];
+  groups: { id: GroupId; size: number; income: number; sat: number; turnout: number; aff: Record<PartyId, number>; /** a pártok tartós társadalmi bázisa: a kötődés ide tér vissza (model.ts: setHome); régi mentésben hiányzik, az első heti lépés a pillanatnyi kötődésből pótolja */ home?: Record<PartyId, number>; salience: Record<IssueId, number>; ref: Record<IssueId, number> }[];
   perf: Record<IssueId, number>; media: Record<IssueId, number>;
   policy: Record<string, number>; effect: Record<string, number>; capacity: number;
   bills: Bill[]; budget: Budget; nextBudget: Budget | null; government: Government | null; /** lezárult kormányok a történeti archívumhoz */ govs?: { no: number; pm: string; actor: ActorId; parties: string[]; since: number; until: number }[]; president: { actor: ActorId; since: number; until: number };
@@ -279,7 +279,7 @@ export interface Nation {
   /** politikai krónika, a figyelő pillanatképe, betöltetlen mandátumok és időközi választások; régebbi mentésekben hiányoznak */ chron?: Chron[]; watch?: Watch; vacant?: Vacancy[]; byel?: ByElection[];
   used: number[]; seq: number; broadcastsSeen: number; facts: { day: number; title: string; source: string; url: string }[]; electoral: InstitutionSpec['electoral'];
 }
-export interface Formation { day: number; round: number; formateur: PartyId; deadline: number; offers: Record<PartyId, CoalitionOffer>; partners: PartyId[]; done: boolean; log: string[] }
+export interface Formation { day: number; round: number; formateur: PartyId; deadline: number; offers: Record<PartyId, CoalitionOffer>; partners: PartyId[]; done: boolean; log: string[]; /** a beiktatási szavazás megismétlése: az első eredménytelen volt (régi mentésben hiányzik) */ again?: boolean }
 export interface CoalitionOffer { party: PartyId; posts: string[]; policies: { policy: string; target: number }[]; accepted: boolean | null; reason?: string; asks: { posts: string[]; policies: { policy: string; target: number }[] } }
 
 export interface Player { actor: ActorId; party: PartyId | null; capital: number; influence: number; actions: number; delegate: Record<string, boolean>; log: { day: number; text: string }[]; inbox: number; founded?: boolean; /** helyi politikai pálya (Magyarország) */ local?: LocalCareer }

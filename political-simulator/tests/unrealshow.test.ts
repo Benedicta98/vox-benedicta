@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ROWS } from '../src/local/data.ts';
 import { LocalNight } from '../src/local/night.ts';
-import { blocName, mayorIsConfirmed, mayorIsDocumented, mayorName } from '../src/local/sim.ts';
+import { blocName, capitalIsDocumented, mayorIsConfirmed, mayorIsDocumented, mayorName } from '../src/local/sim.ts';
 import { buildLocalShow, simulateLocal } from '../tools/unreal/local-show.ts';
 
 const { w, e } = simulateLocal({ seed: 'unreal-onk', scenario: 'hu-2018-05' }), S = buildLocalShow(w, e);
@@ -70,7 +70,9 @@ test('Unreal-kiadás nevek nélkül: egyetlen dokumentált (valós) polgármeste
   const st = w.local!, P = buildLocalShow(w, e, { names: 'none' }), all = JSON.stringify(P); let real = 0;
   ROWS.forEach((r, i) => { if (!mayorIsDocumented(st, i)) return; const nm = mayorName(st, i); if (nm.length < 6) return; real++; assert.ok(!all.includes(nm), `${r.n}: ${nm}`); });
   assert.ok(real > 1000, `dokumentált polgármester a mintában: ${real}`);
-  if (P.capital && S.capital?.named) { assert.equal(P.capital.named, false); assert.ok(!all.includes(S.capital.name)); assert.ok(P.cues.some((c) => /hivatalban lévő főpolgármester/.test(c.text))); }
+  // a főpolgármester neve csak akkor marad ki, ha dokumentált (valós) személy: a szimulációban megválasztott, kitalált főpolgármestert mindkét kiadás megnevezi
+  if (P.capital && S.capital?.named && capitalIsDocumented(st)) { assert.equal(P.capital.named, false); assert.ok(!all.includes(S.capital.name)); assert.ok(P.cues.some((c) => /hivatalban lévő főpolgármester/.test(c.text))); }
+  else if (P.capital && !capitalIsDocumented(st)) assert.equal(P.capital.named, true);
   for (const c of P.calls) if (c.kept && mayorIsDocumented(st, ROWS.findIndex((r) => `${r.m}-${r.t}` === c.seatId))) assert.equal(c.shown, 'a hivatalban lévő polgármester');
   // ugyanaz a választás: a végeredmény egyezik az alapkiadással (a mondatok hossza más, ezért a műsor ideje eltérhet)
   assert.deepEqual(P.result, S.result); assert.deepEqual(P.counties.map((c) => [c.id, c.seats, c.tied]), S.counties.map((c) => [c.id, c.seats, c.tied]));

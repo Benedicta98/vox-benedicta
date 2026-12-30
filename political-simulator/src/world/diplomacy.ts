@@ -1,6 +1,6 @@
 /** A világ többi része: azonos gazdasági egyenletek minden országban, választások, viszonyok, konfliktusok, szervezetek. */
 import { seatPower } from '../institutions/derive.ts';
-import { afterElection, annul, blame, coupFactor, govOf, lightAppeal, lightCoalition, noContest, openOneParty, presidentialVote, tilt, wear } from '../polity/regime.ts';
+import { afterElection, annul, blame, coupFactor, govOf, lightAppeal, lightCoalition, logEv, noContest, openOneParty, presidentialVote, tilt, wear } from '../polity/regime.ts';
 import { armyFactor, militaryCoup, palaceGov } from '../polity/court.ts';
 import { headOf, hogOf, nomineeAppeal, renominate } from '../polity/elite.ts';
 import { afterElectionRenewal, stepRenewal } from '../polity/renewal.ts';
@@ -64,6 +64,7 @@ export function stepWorld(w: World): void {
     if (c.id === w.focus) { stepPolicies(w.nation, dt); w.nation.effect.worldTech += 0.5 * G.tech * dt; stepEconomy(c, nationFiscal(c, w.nation), env, noise); if (debtCrisis(w, c, r, 0.07)) { onDefault(w, c); const n = w.nation, e = c.eco; n.satisfaction -= 4; for (const g of n.groups) g.sat = clamp(g.sat - 7, 2, 98); if (n.government) n.government.coherence = clamp(n.government.coherence - 0.25, 0.05, 1); for (const q of n.government?.parties ?? []) shiftSupport(n, q, -0.22); const tot = Object.values(n.budget.spend).reduce((a, b) => a + b, 0), cut = clamp((e.deficit - 0.02) * 60, 0.5, 3.5); for (const k in n.budget.spend) n.budget.spend[k] = Math.max(0.6 * (n.effect['base:' + k] ?? 0), Math.round(n.budget.spend[k] * (1 - cut / tot) * 100) / 100); const back = POLICIES.filter((d) => !d.cardinal && balance(n, d, d.base, n.policy[d.id]) < -0.2).sort((x, y) => balance(n, x, x.base, n.policy[x.id]) - balance(n, y, y.base, n.policy[y.id])).slice(0, 4); for (const d of back) { const v = n.policy[d.id], u = snap(d, v + (d.base - v) * 0.6); n.policy[d.id] = u; n.effect['chg:' + d.id] = w.day; } news(w, { topic: 'economy', w: 1, title: 'Államadósság-válság: átütemezés és hitelprogram', body: `A kamatkiadás elérte a GDP ${pct(e.interest / 0.7 / 0.55)}-át. A hitelezők a követelések közel felét leírják, cserébe a program ${num(cut, 1)} pontos azonnali kiigazítást ír elő.${back.length ? ` Visszafordítandó intézkedések: ${back.map((d) => d.name.toLowerCase()).join(', ')}.` : ''}`, tone: -0.9 }); } }
     else {
       const e = c.eco, pot0 = e.pot; stepEconomy(c, autoFiscal(c), env, noise);
+      stabilize(w, c); // stabilizációs program a tartósan magas inflációjú országokban (lásd lent)
       // intézményi és emberi tőke lassú változása a jövedelemmel
       const rich = clamp(dlog((e.real / c.demo.pop) / 1.2) / dlog(75 / 1.2), 0, 1); e.human += (clamp(0.12 + 0.68 * rich, 0.05, 0.95) - e.human) * dt / 22; e.health += (clamp((c.demo.life - 50) / 36, 0.05, 0.97) - e.health) * dt / 6; e.infra += (clamp(0.15 + 0.7 * rich, 0.05, 0.95) - e.infra) * dt / 18; e.tech += (clamp(0.05 + 0.8 * rich * rich + 6 * G.tech, 0.03, 0.95) - e.tech) * dt / 15; e.energy.clean = clamp(e.energy.clean + 0.006 * (0.5 + e.tech) * dt * (1 - e.energy.clean) * 2, 0, 0.98); e.trust = clamp(e.trust + (0.18 + 0.52 * rich + 0.03 * c.policyStance.reform - e.trust) * dt / 25, 0.05, 0.95);
       if (debtCrisis(w, c, r, 0.04)) { onDefault(w, c); c.satisfaction = clamp(c.satisfaction - 8, 5, 90); news(w, { topic: 'world', w: weightOf(w, c.id) + 0.08, title: say(w.nation, r, [`Államcsőd ${inCountry(NM(c.id))}`, `Átütemezi az adósságát: ${NM(c.id)}`]), body: `A kamatkiadás elérte a GDP ${pct(e.interest, 0)}-át. A hitelezők a követeléseik közel felét elengedik.`, country: c.id, tone: -0.7 });
@@ -166,6 +167,52 @@ function foreignPolitics(w: World, r: Rng): void {
     else if (c.inst.rules && earlyAbroad(w, c, r, wt)) { /* országmodul: az előrehozott választás a saját szabály szerint */ }
     else if (!c.inst.rules && c.inst.system === 'parliamentary' && c.stability < 0.6 && c.nextElection - w.day > 400 && r.f() < 0.006 * (1 - c.stability) * (c.parties.filter((p) => p.inGov).length > 2 ? 2 : 1)) { c.nextElection = w.day + 75; if (wt > 0.36) news(w, { topic: 'world', w: wt - 0.04, title: `Kormányválság ${inCountry(NM(c.id))}: előrehozott választás jön`, body: 'A koalíció nem tudott megegyezni a költségvetésről.', country: c.id, tone: -0.3 }); }
   }
+}
+/**
+ * Stabilizációs program a tartósan magas inflációjú országokban (a nem játszott országok modellje).
+ *
+ * A gazdasági modellben a magas infláció önfenntartó: ahol a jegybank hitele elveszett, a várakozások a tényleges áremelkedést követik, és az infláció csak hosszú, mély
+ * visszaeséssel törhető le. Program nélkül a 30–200%-os inflációval induló országok egy-két évtizedig ugyanabban a válságban maradtak, ezért minden játszmában ugyanarra a
+ * politikai pályára kerültek. Az ilyen helyzetek jellemzően kétféleképp alakulnak: hiteles programmal néhány év alatt rendeződnek, vagy a kísérlet elbukik, és maradnak.
+ *
+ * A program elindulása és sorsa az ország állapotából következik:
+ *  – szükség: mennyivel haladja meg az infláció a tartósan elviselhető szintet (15%, illetve a cél + 6 pont);
+ *  – felhatalmazás: a hivatalba lépés utáni két évben könnyebb belevágni; ingatag kormányzás mellett nehezebb;
+ *  – hitel: a program a közbizalommal arányos hitelt kap, ez horgonyozza le a várakozásokat (a modellben a jegybank hitelének alsó korlátja, amely két év alatt épül fel);
+ *  – ár: az elején visszaesés. Ha a közhangulat a program alatt tovább romlik, mély a visszaesés, a kormányzás ingatag vagy választás közeleg, a kormány feladhatja: ilyenkor az árak újra megugranak, a hitel
+ *    elvész, és a következő kísérletre tovább kell várni. Két év érdemi eredmény nélkül ugyanígy a program végét jelenti; négy év után a program lezárul (sikerrel, ha az
+ *    infláció legalább 40%-kal csökkent).
+ * Az esemény országszintű, személyt és pártot nem nevez meg. A c.lever mezői: stab (kezdőnap), stab0 és stabS (az induló infláció és elégedettség), stabEnd (az utolsó program vége), stabBad (elbukott).
+ */
+function stabilize(w: World, c: Country): void {
+  const e = c.eco, L = c.lever, floor = Math.max(0.15, e.target + 0.06), need = clamp((e.infl - floor) / 0.25, 0, 1);
+  if (!L.stab && need <= 0) return;
+  const r = rngOf(w, 'stab'), nm = NM(c.id), tell = (k: string, t: string, why: string[], fx: string[], tone: number): void => {
+    if (c.pol) logEv(w, c, { k, t, why, fx }, 0.45, tone); else news(w, { topic: 'world', w: 0.3, title: t, body: `Okok: ${why.join('; ')}. Következmények: ${fx.join('; ')}. (Szimulált esemény.)`, country: c.id, tone }); };
+  if (L.stab) {
+    const m = (w.day - L.stab) / 30.4, F = clamp(0.3 + 0.5 * e.trust, 0.3, 0.75) * clamp(0.5 + m / 24, 0.5, 1); if (e.cred < F) e.cred = F;
+    const from = L.stab0 ?? e.infl, vote = c.inst.lower.elected && c.nextElection > w.day && c.nextElection - w.day < 270 && c.satisfaction < 40, stalled = (m >= 24 && e.infl > 0.75 * from) || (m >= 48 && e.infl > 0.6 * from);
+    // a program ára az, amit a program maga okoz: a közhangulat romlása az induláshoz képest és a visszaesés (a már induláskor rossz hangulat a program oka, nem a következménye)
+    const drop = clamp(((L.stabS ?? c.satisfaction) - c.satisfaction) / 12, 0, 1), slump = clamp(-e.growth / 0.04, 0, 1), mood = Math.max(drop, 0.6 * slump), shaky = clamp((0.4 - c.stability) / 0.3, 0, 1), quit = 0.004 + 0.03 * mood + 0.012 * shaky + (vote ? 0.02 : 0);
+    if (e.infl <= Math.max(0.12, e.target + 0.04) || (m >= 48 && !stalled)) {
+      delete L.stab; delete L.stab0; delete L.stabS; delete L.stabBad; L.stabEnd = w.day;
+      tell('stabok', `Sikeres stabilizáció ${inCountry(nm)}: az infláció ${pct(from, 0)}-ról ${pct(e.infl, 0)}-ra csökkent`, ['a kormányzat a kezdeti visszaesés ellenére kitartott a program mellett', `a program ${Math.round(m)} hónapja tart`], ['a jegybank hitele helyreállt', 'az áremelkedés már nem rontja a közhangulatot'], 0.4);
+    } else if (stalled || (m > 4 && r.f() < quit)) {
+      const why = stalled ? [`${m >= 48 ? 'négy' : 'két'} év alatt sem hozott érdemi eredményt (az infláció ${pct(from, 0)}-ról ${pct(e.infl, 0)}-ra változott)`] : [...(drop > 0.3 ? [`a program alatt romlott a közhangulat (elégedettség: ${Math.round(c.satisfaction)}/100, induláskor ${Math.round(L.stabS ?? c.satisfaction)}/100)`] : []), ...(slump > 0.5 ? [`mély visszaesés (növekedés: ${pct(e.growth, 1)})`] : []), ...(shaky > 0.3 ? [`ingatag kormányzás (stabilitás: ${Math.round(100 * c.stability)}/100)`] : []), ...(vote ? ['közeledő választás'] : [])];
+      if (!why.length) why.push('a program politikai ára nőtt, a támogatása elfogyott');
+      addShock(w, 'infl', 0.3 * Math.max(0, from - e.infl), 8, c.id, 'stabilizáció'); e.cred = Math.min(e.cred, 0.2);
+      delete L.stab; delete L.stab0; delete L.stabS; L.stabEnd = w.day; L.stabBad = 1;
+      tell('stabfail', `Megbukott a stabilizációs program ${inCountry(nm)}`, why, ['a kormányzat feladja a szigort, az árak újra megugranak', 'a következő kísérletnek kisebb a hitele: tovább kell rá várni'], -0.4);
+    }
+    return;
+  }
+  if (w.day - (L.stabEnd ?? -1e6) < (L.stabBad ? 1500 : 900)) return;
+  const fresh = w.day - c.govSince < 730, h = (0.008 + 0.03 * need) * (fresh ? 2.2 : 1) * clamp(0.4 + c.stability, 0.4, 1.2);
+  if (r.f() >= h) return;
+  // a program két eszköze: a várakozások horgonya (a hitel alsó korlátja, lásd fent) és az árak közvetlen fékezése (árfolyamhorgony, jövedelempolitika), amely a közbizalommal arányos
+  L.stab = w.day; L.stab0 = e.infl; L.stabS = c.satisfaction; addShock(w, 'demand', -0.012 * (0.5 + need), 10, c.id, 'stabilizáció'); addShock(w, 'infl', -0.5 * (e.infl - floor) * clamp(0.4 + e.trust, 0.4, 1), 18, c.id, 'stabilizáció');
+  tell('stab', `Stabilizációs program ${inCountry(nm)}`, [`az infláció ${pct(e.infl, 0)}: tartósan a kezelhető szint (${pct(floor, 0)}) felett van`, fresh ? 'a hivatalba lépés, illetve a választás utáni két évben van felhatalmazás a megszorításra' : 'a tartós áremelkedés nyomása',
+    `a program hitele a közbizalomtól függ (${Math.round(100 * e.trust)}/100)`], ['szigorú pénz- és költségvetési politika: az elején visszaesés', 'ha a kormányzat kitart mellette, az infláció néhány év alatt letörhet'], -0.1);
 }
 /** az állampárt hatalma csak mély, tartós válságban inog meg */
 export const opening = (c: Country): boolean => c.satisfaction < 24 && c.stability < 0.32;

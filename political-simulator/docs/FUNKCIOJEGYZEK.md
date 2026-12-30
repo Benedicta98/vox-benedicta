@@ -298,3 +298,21 @@ Ismert korlátok:
 - **Államforma.** A monarchia vagy teokratikus állam köztársasággá válhat, és az uralkodói kormányzás alkotmányos monarchiává alakulhat; fordított irányú váltás (köztársaságból monarchia) nincs modellezve.
 - **Totalitárius rendszer.** A besorolás létezik, és a kiinduló adatok szerint néhány ország ide tartozik; új totalitárius rendszer kialakulása a próbákban ritka.
 - **Egyensúly.** A mérések nyomán a játszott ország választói modelljét és a külföldi kormánypártok népszerűségét áthangoltam: a győztes a mért választások 48%-án vált (előtte 76%), a külföldi demokráciákban a vezető kormánypárt a választások felén, a versengő autoriter rendszerekben nagyjából 30%-án. Ami gyenge maradt: néhány ország első lépése a legtöbb futásban ugyanaz (India, Jordánia, Lengyelország, az Egyesült Királyság, Szingapúr; az időzítés és a folytatás más), a zárt diktatúrák pedig nagyon stabilak (Oroszország, Belarusz, Irán és Szaúd-Arábia nyolc 50 éves futásból egyben sem változott). A mérséklődés nagyjából másfélszer gyakoribb, mint a radikalizálódás.
+
+## 2.0: a teljes szimuláció minden országban, hosszú távú kalibráció (2026. december 30.)
+
+Részletek, mércék és mérések: [POLITIKAI_RENDSZER.md](POLITIKAI_RENDSZER.md); a tesztek és az újrafogalmazott elvárások: [TESZTEREDMENYEK.md](TESZTEREDMENYEK.md).
+
+| Feladat | Állapot |
+|---|---|
+| Teljes politikusi, párton belüli és ideológiai szimuláció minden országban | kész: mind a 197 országban személyek (kormányfő, államfő, pártelnökök, áramlatok vezetői), pártelnök-választás, áramlatok, kilépés és pártalapítás, a pártprofilok változása és a pártrendszer megújulása (új pártok, megszűnés, beolvadás). A játszott ország modellje ennél részletesebb marad (képviselők, törvényjavaslatok, koalíciós tárgyalás) |
+| Valós politikusok: csak dokumentált álláspont | kész: valós személy nem kap jellemvonást; saját álláspontja csak ott van, ahol nyilvános besorolás dokumentálja, forrásmegjelöléssel; a többi helyen a pártja profilja látszik, „nem dokumentált” jelöléssel |
+| Ismétlődő, determinisztikus országpályák megszüntetése | kész a mért sorozatban: nyolc 25 éves futásban egyetlen ország sem járta be ugyanazt a változó pályát mindegyikben. Ami megmaradt: néhány ország iránya a legtöbb futásban azonos (például Törökország nyolcból nyolcban demokratizálódik, eltérő utakon és években) |
+| Stabil autokráciák belső dinamikája | kész: hatalmi kör országonként három–öt tömbbel (biztonsági szolgálatok, hadsereg, párt- és államapparátus, gazdasági elit és technokraták, vallási vezetés, uralkodóház, helyi előkelők), tisztogatás, palotaforradalom, utódlási válság, felülről indított reform és visszafordítása, tiltakozás, megtorlás, engedmény, megegyezéses átmenet, felkelés, katonai hatalomátvétel és visszatérés a polgári kormányzáshoz |
+| Radikalizálódás és mérséklődés egyensúlya | kész, előírt arány nélkül: a nyolc 25 éves futásban a radikalizálódó és a mérséklődő pártelmozdulások aránya 52:48 |
+| Államforma és kormányforma változása | kész: népszavazás, parlamenti döntés, alkotmányreform, megnyitás és felkelés is megváltoztathatja; futásonként 2–15 változás 25 év alatt |
+| Egyhangú pályák (Japán, Egyesült Államok) | megvizsgálva és javítva (lásd VALASZTOI_MODELL.md); a tartós fölény lehetséges, de nem szerkezeti hiba következménye |
+| Visszakövethető események | kész: minden fordulópont, választás, kormányváltás, alkotmányos folyamat és stabilizációs program okokkal és következményekkel szerepel a krónikában |
+| Új ebben a körben | vitatott (epizodikus) intézményi átalakítások; hatalmi kör; elnökválasztás második fordulóval; törvényhozási vétó; stabilizációs program a tartósan magas inflációjú országokban; megismételt beiktatási szavazás; elavult inflációs adatok kezelése a kezdőállapotban |
+
+Ismert korlátok (részletesen a POLITIKAI_RENDSZER.md végén): a szimulált világ **nyugodtabb**, mint amit a források az 1990–2025-ös időszakról rögzítenek (kevesebb besorolásváltás, lassabban megújuló pártrendszerek); hosszú távon (50–100 év) a világ átlagos demokráciaindexe emelkedik; a játszott ország intézményi mutatói a régi, folyamatos képlettel változnak, és ott nincs hatalmi kör; az Unreal-oldal ebben a körben nem változott.

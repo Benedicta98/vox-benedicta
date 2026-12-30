@@ -39,7 +39,7 @@ export const TERM_LABEL: Record<LedgerTerm, string> = {
   ideo: 'a pártok irányvonalának vonzereje a közhangulatban', comp: 'a pártverseny egyéb tagjai együtt (a széles tábor megtartása, koalíciós szerep, tiltakozó és taktikai átszavazás)',
   tilt: 'egyenlőtlen versenyfeltételek (a sajtó és az ellenzék mozgástere)', back: 'visszatérés a megszokott szintre (a korábbi kilengések lecsengése)', habit: 'megszokás (a tartós előny vagy hátrány beépülése a megszokott szintbe)',
   wave: 'országos hangulati hullámok (a modell véletlen tagja)', noise: 'csoportonkénti ingadozás (a modell véletlen tagja)', turnout: 'a társadalmi csoportok eltérő részvételi hajlandósága',
-  region: 'a területi beágyazottság átrendeződése (véletlen tag)', camps: 'a két nagy tábor közeledése', event: 'események és ügyek együtt (botrányok, törvények, ígéretek, kormányalakítás, pártszakadás)',
+  region: 'a területi beágyazottság átrendeződése (nagyrészt véletlen tag)', camps: 'a két nagy tábor közeledése', event: 'események és ügyek együtt (botrányok, törvények, ígéretek, kormányalakítás, pártszakadás)',
   lead: 'a pártvezetők megítélése, a szervezettség és az egység', camp: 'kampány', system: 'a pártrendszer változása (új, megszűnt, egyesült pártok)',
 };
 /** A párt országos vonzereje (model.ts: partyPull); paraméterként érkezik, hogy a két modul ne hivatkozzon körbe egymásra. */
@@ -47,6 +47,16 @@ export type Pull = (n: Nation, id: PartyId) => number;
 
 const zeros = (): number[] => new Array(NT).fill(0), r6 = (x: number): number => Math.round(x * 1e6) / 1e6;
 const affOf = (n: Nation, ps: PartyId[]): Float64Array[] => n.groups.map((g) => Float64Array.from(ps, (p) => g.aff[p] ?? 0));
+/** A pártok tartós társadalmi bázisa csoportonként (model.ts: setHome); a kötődés összetevői a bázistól mért eltérést bontják fel, mert a lecsengés oda visz vissza. */
+const homeOf = (n: Nation, ps: PartyId[]): Float64Array[] => n.groups.map((g) => Float64Array.from(ps, (p) => g.home?.[p] ?? 0));
+/**
+ * A párt társadalmi bázisának rögzítésekor (régi mentés első lépése, játék közben alakult párt): a már könyvelt összetevők összege eddig a teljes kötődés volt,
+ * mostantól a bázistól mért eltérés; a különbséget a korábbi kilengések maradékából vonjuk le, hogy ne eseményként jelenjen meg. Csak könyvelés.
+ */
+export function ledgerHome(n: Nation, id: PartyId, home: number[]): void {
+  const c = n.ledger?.c?.[id]; if (!c || c.length !== n.groups.length * NC) return;
+  for (let g = 0; g < n.groups.length; g++) c[g * NC + C_OLD] = r6(c[g * NC + C_OLD] - (home[g] ?? 0));
+}
 /** exp(körzeti alap + vonzerő + kampány [+ eltolás]) körzetenként, a legnagyobb értékhez igazítva. */
 function expU(n: Nation, ps: PartyId[], L: ArrayLike<number>, boost?: Record<string, Record<PartyId, number>> | null, add?: ArrayLike<number>): Float64Array[] {
   const P = ps.length;
@@ -119,10 +129,10 @@ export interface LedgerStep {
  * lökését és a saját összetevőjének lecsengését együtt kapja; a lépések között kívülről eltolt kötődés (események) külön összetevő, a lecsengése az események tagja.
  */
 export function ledgerStep(w: World, pull: Pull, back: number): LedgerStep {
-  const n = w.nation, born = !n.ledger, f = sync(w, pull), K = n.ledger!, { ps, ix } = f, P = ps.length, G = n.groups.length, A0 = f.A, boost = n.campaign?.boost;
+  const n = w.nation, born = !n.ledger, f = sync(w, pull), K = n.ledger!, { ps, ix } = f, P = ps.length, G = n.groups.length, A0 = f.A, H = homeOf(n, ps), boost = n.campaign?.boost;
   const M = Array.from({ length: NA }, () => new Float64Array(G * P)), R = new Float64Array(G * P).fill(back), C = new Float64Array(G * P * NC); let cur = f.cur, EU = f.EU, A = A0, Tn = f.T;
   // az összetevők a lépés elején: ami az előző lépés óta kívülről változott, az eseményeké; új mérlegben minden a korábbi kilengések maradéka
-  ps.forEach((p, i) => { const c = K.c[p], ok = !!c && c.length === G * NC; for (let g = 0; g < G; g++) { const o = (g * P + i) * NC; let s = 0; if (ok) for (let k = 0; k < NC; k++) { C[o + k] = c[g * NC + k]; s += c[g * NC + k]; } C[o + (born ? C_OLD : C_EXT)] += A0[g][i] - s; } });
+  ps.forEach((p, i) => { const c = K.c[p], ok = !!c && c.length === G * NC; for (let g = 0; g < G; g++) { const o = (g * P + i) * NC; let s = 0; if (ok) for (let k = 0; k < NC; k++) { C[o + k] = c[g * NC + k]; s += c[g * NC + k]; } C[o + (born ? C_OLD : C_EXT)] += A0[g][i] - H[g][i] - s; } });
   const add = (k: number, e: Float64Array): void => { for (let i = 0; i < P; i++) K.a[ps[i]][k] += e[i] - cur[i]; cur = e; };
   return {
     put(g, id, v, fade) { const i = ix.get(id); if (i === undefined) return; for (let k = 0; k < v.length && k < NA; k++) M[k][g * P + i] = v[k]; if (fade !== undefined) R[g * P + i] = fade; },
@@ -131,7 +141,7 @@ export function ledgerStep(w: World, pull: Pull, back: number): LedgerStep {
       for (let j = 0; j < G * P; j++) { const o = j * NC, r = R[j]; for (let k = 0; k < NA; k++) { M[k][j] -= r * C[o + k]; C[o + k] += M[k][j]; } E[j] = -r * C[o + C_EXT]; C[o + C_EXT] += E[j]; }
       for (let k = 0; k < NA; k++) step(k, M[k]); step(T.event, E);
       A = affOf(n, ps); add(T.noise, lnShares(n, EU, A, Tn)); // a maradék: a csoportonkénti véletlen tag (és a korábbi ingadozás lecsengése)
-      for (let j = 0; j < G * P; j++) { const o = j * NC; let s = 0; for (let k = 0; k < NC; k++) if (k !== C_NOISE) s += C[o + k]; C[o + C_NOISE] = A[(j / P) | 0][j % P] - s; }
+      for (let j = 0; j < G * P; j++) { const o = j * NC; let s = 0; for (let k = 0; k < NC; k++) if (k !== C_NOISE) s += C[o + k]; C[o + C_NOISE] = A[(j / P) | 0][j % P] - H[(j / P) | 0][j % P] - s; }
       Tn = Float64Array.from(n.groups, (g) => g.turnout); add(T.turnout, lnShares(n, EU, A, Tn));
     },
     at(k) { EU = expU(n, ps, f.L, boost); A = affOf(n, ps); add(T[k], lnShares(n, EU, A, Tn)); },

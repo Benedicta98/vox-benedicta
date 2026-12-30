@@ -84,7 +84,7 @@ export function contest(w: World, c: Country, o: ContestIn, log: (e: { k: string
   const gapUp = (k: number): number => Math.max(0, (o.tgt?.[k] ?? 0) - P.i[k]);
   // a hatalomféltő átalakítás mélysége a kormányoldal elkötelezettségétől is függ: aki a korlátokat nagyrészt elfogadja, az a saját hatalma védelmében is csak keveset bont le
   // (enélkül a korlátok iránt 90/100-ban elkötelezett kormányoldal ritka kísérlete ugyanakkorát vitt le, mint a korlátokat elutasítóé)
-  const will = clamp(0.25 + 1.6 * (1 - o.commit / 0.92), 0.25, 1);
+  const will = clamp(0.4 + 1.3 * (1 - o.commit / 0.92), 0.4, 1);
   const run = (): ContestOut => { const g = P.cg!, depth = clamp(0.6 + o.power - o.resist, 0.4, 1.4) * will, up = clamp(0.45 + 0.55 * (o.share / 0.6), 0.45, 1.1);
     for (const k of AREAS[g.a].ks) { if (o.base[k] * g.dir > 0) mult[k] = BOOST; if (g.o === 1) extra[k] = -RATE * depth * P.i[k]; else if (g.o === 2) extra[k] = RATE_UP * up * gapUp(k); } return out; };
   if (P.cg) return run();
