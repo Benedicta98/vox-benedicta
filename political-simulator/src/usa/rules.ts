@@ -489,9 +489,10 @@ export function raceRules(w: World, of: OfficeKey): RaceRules {
   // Maine alkotmánya a tagállami tisztségek általános választásán relatív többséget ír elő: ott a rangsorolás csak szövetségi versenyben érvényes
   else if (rcv && (code !== 'ME' || fed)) x.gen = 'rcv';
   else if (pt === 't4') x.gen = 'top4';
-  // Louisiana és Mississippi többségi követelménye a tagállami tisztségekre szól; a pártelőválasztásos szövetségi versenyt relatív többség dönti el. Mississippi alkotmánya a többséget
-  // csak az egész tagállamra szóló végrehajtó tisztségekhez írja elő (a csomag a hatókört nem közli: modellfeltevés), a törvényhozási helyekről relatív többség dönt
-  else if (thr > 0 && !(fed && (code === 'LA' || code === 'MS')) && !(leg && code === 'MS')) { x.gen = 'runoff'; x.runoffThr = thr; }
+  // a többségi követelmény köre az adatcsomagból (`gen.runoff.scope`): `sw` csak az egész tagállamban választott tagállami tisztségek (Mississippi), `all` a törvényhozási és a
+  // kongresszusi helyek is (Georgia). Ahol a tagállami tisztségekről nyílt első forduló dönt (Louisiana), ott a küszöb annak a fordulónak a szabálya: a pártelőválasztásos
+  // (szövetségi) verseny általános választását relatív többség dönti el
+  else if (thr > 0 && String(stRule(w, st, 'prim.type')) !== 'j' && (String(stRule(w, st, 'gen.runoff.scope')) !== 'sw' || !(fed || leg))) { x.gen = 'runoff'; x.runoffThr = thr; }
   if (r.k === 'H') { const h = fedRule(w, 'house.sys'); if (h === 'rcv') { x.gen = 'rcv'; x.runoffThr = 0; } else if (h === 'pr') { x.gen = 'pr'; x.runoffThr = 0; x.seats = Math.max(1, Math.min(PR_SEATS, usOf(w).st[st].hs)); } }
   else if (leg && stRule(w, st, 'leg.sys') === 'pr') { x.gen = 'pr'; x.runoffThr = 0; x.seats = Math.max(x.seats, PR_SEATS); }
   if (x.gen === 'rcv' || x.gen === 'pr') { if (x.prim === 'top2' || (x.prim === 'none' && pt === 'j')) x.prim = 'open'; } // a közös előválasztás két helyre szűkítése a rangsorolást és az arányos listát kiüresítené

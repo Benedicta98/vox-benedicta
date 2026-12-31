@@ -1,11 +1,12 @@
 // A people-state.json ellenőrzése az olvasón keresztül: a szerződés kemény összegei és kézzel, a forrástáblákból ellenőrzött értékek.
 // Futtatás: node --test tests/usa-data-people-state.test.ts
+import { stRuleValue } from '../src/usa/pack-rules.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   peopleStateMeta, stateParties, statePartyIndex, statePersonCount, statePersonNames, statePerson, realNames,
-  governorTerms, governorPartyOn, governorsNow, governorsElect, governorsReelected, stateOfficers, incomingOfficers,
+  governorTerms, governorPartyOn, governorPartySwitches, governorsNow, governorsElect, governorsReelected, stateOfficers, officerRuleKey, incomingOfficers,
   stateChambers, stateChamberRow, chamberVintageHu, districtMagnitudes, extraDistricts, chamberSeats, chamberLeaders, stateCourts,
   cityHeads, cityTitles, top50Mayors, countyHeads,
   STATE_PARTY_HU, SELECTION_HU, VINTAGE_HU, COURT_SELECTION_HU, FORM_HU, CITY_TITLE_HU, STATE_OFFICE_HU,
@@ -50,7 +51,7 @@ test('people-state: fejléc, méret, források és státuszok', () => {
   assert.equal(m.status['ch.vin'], 'est');
   assert.equal(m.status['gov.el.s'], 'mixed');
   assert.equal(m.status['lead.p'], 'mixed');
-  assert.equal(Object.keys(m.status).length, 124);     // minden oszlopnak van státusza
+  assert.equal(Object.keys(m.status).length, 125);     // minden oszlopnak van státusza
   assert.deepEqual(Object.entries(m.status).filter((e) => e[1] !== 'doc').map((e) => e[0]).sort(),
     ['ch.vin', 'city.c', 'city.cn', 'cx.cf', 'gov.el.s', 'gov.re.s', 'inc.s', 'lead.p', 'lead.pre', 'ppl.k', 'xd.cty']);
   // minden becsült vagy vegyes oszlop módszere szerepel a megjegyzésekben
@@ -540,4 +541,40 @@ test('people-state: a városok azonosítói megtalálhatók a places csomagban (
   const find = u.placeIndexByGeoid;
   if (typeof find !== 'function') { t.skip('a places csomag olvasója más felületű'); return; }
   assert.deepEqual(cityHeads().filter((c) => find(c.geoid) < 0).map((c) => c.geoid), []);
+});
+
+test('people-state: kormányzók pártja az adott napon (README-fixes.md): Puerto Rico, Amerikai Szamoa, Északi-Mariana-szigetek, Arizona, Nyugat-Virginia', () => {
+  const T = governorTerms(), on = (u: string, d: number): string => { const i = T.findIndex((t) => t.st === st(u) && t.start <= d && (t.end < 0 || d < t.end)); assert.ok(i >= 0, u); return stateParties()[governorPartyOn(i, d)]; };
+  // Puerto Rico: mindig a helyi párt
+  assert.ok(T.filter((t) => t.st === st('PR')).every((t) => ['PNP', 'PPD'].includes(stateParties()[t.party])));
+  assert.deepEqual([[2001, 'PPD'], [2009, 'PNP'], [2017, 'PNP'], [2021, 'PNP'], [2025, 'PNP']].map(([y]) => on('PR', day(+y, 1, 21))), ['PPD', 'PNP', 'PNP', 'PNP', 'PNP']); assert.equal(stateParties()[governorsNow()[st('PR')].party], 'PNP');
+  assert.deepEqual([on('AS', day(2013, 1, 21)), on('AS', day(2017, 1, 21)), on('AS', day(2025, 1, 21))], ['I', 'D', 'R']);
+  assert.deepEqual([on('MP', day(2009, 1, 21)), on('MP', day(2011, 1, 5)), on('MP', day(2024, 12, 22)), on('MP', day(2025, 1, 21)), on('MP', D0)], ['O', 'R', 'I', 'R', 'I']);
+  assert.deepEqual([on('AZ', day(2009, 1, 20)), on('AZ', day(2009, 1, 21)), on('WV', day(2017, 1, 21))], ['D', 'R', 'D']);
+  // a váltás napjának pontossága: napra (0), hónapra (1), évre (2)
+  assert.deepEqual(governorPartySwitches().map((s) => `${USPS[T[s.term].st]} ${stateParties()[s.party]} ${s.precision}`), ['RI D 2', 'WV R 1', 'AS D 2', 'MP R 0', 'MP R 1', 'MP R 0']);
+});
+
+test('people-state: a futó kormányzói ciklus kezdete és a 2027. januári beiktatások napja', () => {
+  const now = governorsNow(), g = (u: string) => now[st(u)];
+  assert.deepEqual([g('KY').termStart, g('TN').termStart, g('MS').termStart], [day(2023, 12, 12), day(2023, 1, 21), day(2024, 1, 9)]);
+  for (const x of now) if (x.termStart >= 0) assert.ok(D0 - x.termStart <= 4 * 365.25 + 1, `${USPS[x.st]}: a futó ciklus régebbi négy évnél`);
+  const el = (u: string) => governorsElect().find((e) => e.st === st(u))!;
+  assert.deepEqual([el('TN').start, el('IA').start, el('MP').start, el('MP').dateStatus], [day(2027, 1, 16), day(2027, 1, 12), day(2027, 1, 11), 'r']);
+});
+
+test('people-state: részben megújuló kamarák 2026-ban', () => {
+  const ch = stateChambers(), states = ch.filter((c) => isState(c.st)), half = states.filter((c) => c.electionIn2026 === 'h');
+  assert.equal(half.length, 28); assert.deepEqual(half.filter((c) => c.kind === 'L').map((c) => USPS[c.st]), ['ND']);
+  for (const c of states) { if (c.electionIn2026 === 'n') assert.equal(c.seatsUp2026, 0); else if (c.electionIn2026 === 'y') assert.equal(c.seatsUp2026, c.seats); else assert.ok(c.seatsUp2026 > 0.45 * c.seats && c.seatsUp2026 < 0.67 * c.seats, `${USPS[c.st]} ${c.kind} ${c.seatsUp2026}`); }
+  const up = (u: string, k: 'U' | 'L') => ch[stateChamberRow(st(u), k)].seatsUp2026;
+  assert.deepEqual([up('AK', 'U'), up('AK', 'L'), up('IL', 'U'), up('NE', 'U'), up('MN', 'U'), up('KS', 'U'), up('GU', 'U')], [10, 40, 39, 24, 67, 0, -1]);
+});
+
+test('people-state: a tisztségviselő és a szabálykulcs megfeleltetése (számvevő vagy pénzügyi ellenőr)', () => {
+  const U = stateOfficers().filter((o) => o.kind === 'U'); assert.deepEqual(U.filter((o) => officerRuleKey(o) === 'exec.comp').map((o) => USPS[o.st]), ['CA', 'CT', 'IL', 'MD', 'NY', 'SC', 'TX']);
+  // a sor tisztségének szabálycellája létező tisztséget mond (Marylandben a számvevő `x`, a pénzügyi ellenőr `e`)
+  for (const o of U) assert.ok(['e', 'l', 'a'].includes(String(stRuleValue(o.st, officerRuleKey(o) as 'exec.aud' | 'exec.comp'))), o.title);
+  assert.equal(stRuleValue(st('MD'), 'exec.aud'), 'x'); assert.equal(stRuleValue(st('MD'), 'exec.comp'), 'e');
+  assert.equal(stateOfficers().find((o) => o.kind === 'A' && o.st === st('MP'))!.selection, stRuleValue(st('MP'), 'exec.ag'));
 });

@@ -1,11 +1,11 @@
 # `data/usa/people-fed.json` – a szövetségi szint valós személyei és dokumentált tisztségeik (gazda: `fed`)
 
 Építő: `tools/data/us/build-people-fed.mjs` · olvasó: `src/usa/pack-people-fed.ts` · teszt: `tests/usa-data-people-fed.test.ts` ·
-méret: **272 474 bájt** (keret: 340 000) · állapotnap: 2026-12-30 · a személytár 2 303 valós személyt tartalmaz.
+méret: **275 551 bájt** (keret: 340 000) · állapotnap: 2026-12-30 · a személytár 2 310 valós személyt tartalmaz.
 
 ```
 node tools/data/us/build-people-fed.mjs          # kb. 1 másodperc; kétszer futtatva bájtra azonos kimenet
-node --test tests/usa-data-people-fed.test.ts    # 15 teszt
+node --test tests/usa-data-people-fed.test.ts    # 17 teszt
 node_modules/.bin/tsc --noEmit
 ```
 
@@ -32,19 +32,19 @@ Párt: a `par` lista sorszáma (D, R, I, PPD, L, DR, W, F, N), −1 = nincs.
 
 | tábla | tartalom | sorok | bájt |
 |---|---|---|---|
-| `meta` | források, oszlopstátuszok, táblánkénti forrásazonosítók (`src`), a személysorok forráskódjai (`psrc`), a Voteview-hivatkozás (`cite.vv`), megjegyzések | – | 10 779 |
+| `meta` | források, oszlopstátuszok, táblánkénti forrásazonosítók (`src`), a személysorok forráskódjai (`psrc`), a Voteview-hivatkozás (`cite.vv`), megjegyzések | – | 13 541 |
 | `geo`, `par` | postai kódok; a 435 körzet tagállama és száma; a hat küldötti hely; kilenc pártkód angol és magyar névvel | 56 / 435 / 6 / 9 | 1 916 |
-| `P` | személyek: `n` közismert név, `a` formális név (csak ha lényegesen eltér: 457 személynél), `b` születési év (0 = nincs), `x` nem (0 férfi, 1 nő, 2 nincs adat), `g` bioguide-azonosító számként (betű sorszáma × 1 000 000 + szám; 0 = nincs), `w` Wikidata-szám (0 = nincs), `d1`, `d2` DW-NOMINATE × 1000 (9999 = nincs), `src` forráskód 0…7 | 2 303 | 81 832 |
+| `P` | személyek: `n` közismert név, `a` formális név (csak ha lényegesen eltér: 458 személynél), `b` születési év (0 = nincs), `x` nem (0 férfi, 1 nő, 2 nincs adat), `g` bioguide-azonosító számként (betű sorszáma × 1 000 000 + szám; 0 = nincs), `w` Wikidata-szám (0 = nincs), `d1`, `d2` DW-NOMINATE × 1000 (9999 = nincs), `src` forráskód 0…12 | 2 310 | ≈ 81 900 |
 | `T` | a Kongresszus minden ciklusa, amely 1993-01-03 után ért véget: `p` személy, `k` = ((tagállam × 64 + körzet vagy osztály) × 2 + kamara) × 16 + párt, `s` első nap, `u` hossz napban | 8 328 (7 630 képviselői, 698 szenátusi) | 71 217 |
 | `TH`, `TC`, `TA`, `TP` | a mandátum eredete (kinevezés, időközi választás); a független tag frakciója; pártváltás cikluson belül; az 1993 előtt kezdődött folyamatos szolgálat első napja | 53 / 20 / 49 / 403 | 6 584 |
 | `C119` | a 119. Kongresszus 2026-12-31-én: `H` (435), `D` (6): személy, párt, frakció, futó ciklus, a szolgálat kezdete (`b`), ciklusszám (`n`); `S` (100): tagállam, osztály, személy, párt, frakció, futó ciklus; `vac` üres helyek; `long` négyéves ciklusú hely | 541 hely, 4 üres, 1 | 7 575 |
 | `C120` | a 120. Kongresszus a megválasztás szerint (alakulás: 2027-01-03): `H`, `D`: személy, párt; `S`: személy, párt, frakció; `sp` bejelentett időközi szenátusi választás | 541 hely, 1 | 2 540 |
 | `CL` | szenátusi osztályok: lejárati év, a következő rendes választás éve | 3 | 43 |
 | `K`, `KM` | a 119. Kongresszus bizottságai (27 képviselőházi: 20 állandó, 3 külön, 4 közös; 27 szenátusi: 16 állandó, 4 külön vagy egyéb, 6 közös, 1 csoport) és tagságaik (894 + 445) | 54 / 1 339 | 15 327 |
-| `LT`, `L`, `LHT`, `LH` | vezetői posztok kulccsal; betöltőik a 119. Kongresszusban (28 sor) és a 120.-ra megnevezettek (38 sor); korábbi vezetők időszakai | 37 / 66 / 33 / 157 | 9 072 |
+| `LT`, `L`, `LHT`, `LH` | vezetői posztok kulccsal; betöltőik a 119. Kongresszusban (28 sor) és a 120.-ra megnevezettek (38 sor); korábbi vezetők időszakai. A `dscc` poszthoz (a Demokrata Szenátusi Kampánybizottság elnöke) itt nincs betöltő, csak a `history.json` kezdőnapi tábláiban | 38 / 66 / 33 / 157 | 9 148 |
 | `CA`, `CM` | hét képviselőházi csoport és névsoraik (harmadlagos) | 7 / 522 | 2 773 |
 | `EX` | elnökök (69 ciklus) és alelnökök (62 ciklus) 1789–2029 | 131 | 2 039 |
-| `CP`, `CC`, `ADM`, `CH` | 22 kormányposzt az utódlási sorrendben; betöltőik 2026-12-31-én; kilenc kormányzat 1977 óta; a Szenátus kabinetjelölési döntései (a forrás 241 sora; egy összevont, két nevet tartalmazó cella két sorra bontva) | 22 / 22 / 9 / 242 | 11 282 |
+| `CP`, `CC`, `CE`, `ADM`, `CH` | 22 kormányposzt az utódlási sorrendben; betöltőik 2026-12-31-én; kilenc kormányzat 1977 óta; a Szenátus kabinetjelölési döntései (a forrás 241 sora; egy összevont, két nevet tartalmazó cella két sorra bontva); `CE`: a történelmi kezdőnapok nyolc kabinetrangú betöltője, akiknek ez a posztja máshol nem szerepel | 22 / 22 / 8 / 9 / 242 | 11 551 |
 | `SC` | a Legfelsőbb Bíróság bírái 1789–2026, megbízatásonként | 121 (116 személy, 9 hivatalban) | 3 616 |
 | `PEND` | dokumentált vagy bejelentett változások 2027-01-01 után | 5 | 334 |
 | `miss` | a Kongresszus tagjai születési év, illetve nem nélkül | 7 / 1 | 53 |
@@ -55,7 +55,8 @@ A személytár összetétele a forráskód (`P.src`) szerint: 0 – a Kongresszu
 (109); 2 – a 120. Szenátus új tagjai, akiknek még nincs bioguide-azonosítójuk (11); 3 – elnökök és alelnökök, akik 1993 óta nem voltak
 a Kongresszus tagjai (75); 4 – csak kormánytagként szereplők a Fehér Ház oldaláról (14); 5 – bírák (115; William H. Taft az elnöki
 sorával azonos); 6 – csak kormánytagként vagy jelöltként szereplők a Szenátus kabinetjelölési tábláiból (175); 7 – a Fehér Ház
-kabinetfőnöke a Wikipédiáról (1). Egy személy egyszer szerepel: a kormánytagokat és a bírákat az építő név szerint azonosítja a
+kabinetfőnöke a Wikipédiáról (1); 8–12 – a történelmi kezdőnapok (2001, 2009, 2017, 2021, 2025) kabinetrangú betöltői, akik máshol nem
+szerepelnek, a poszt Wikipédia-oldaláról (7 személy, a tábla végén; a nyolcadik betöltő, Andy Card, 1992-es miniszterként, Andrew Card Jr. néven már szerepelt, ezért nem kapott új sort: a korábbi 2 303 sor sorszáma nem változott, ezt az építő ellenőrzi). Egy személy egyszer szerepel: a kormánytagokat és a bírákat az építő név szerint azonosítja a
 meglévő sorokkal (51 azonosítás a jelentésben, egy kézi: Richard Cheney = Dick Cheney); kétes névegyezés nem maradt.
 
 ## 2. Források
@@ -79,6 +80,9 @@ forrásazonosítójával együtt számít dokumentáltnak.
 | `wh` | The White House | The Cabinet (az oldal 2026-10-01-jén módosult) | https://www.whitehouse.gov/administration/the-cabinet/ | amerikai kormányzati mű | official |
 | `sencab` | U.S. Senate | kabinetjelölések, kilenc tábla 1977–2026 | https://www.senate.gov/legislative/nominations/Trump_47_cabinet.htm | amerikai kormányzati mű | official |
 | `wpcab` | Wikipedia | Second cabinet of Donald Trump (1393775997), Cabinet of the United States (1385243396) | https://en.wikipedia.org/w/index.php?title=Second_cabinet_of_Donald_Trump&oldid=1393775997 | CC BY-SA 4.0 | tertiary |
+| `wpwhcos`, `wpdci`, `wpcia`, `wpomb`, `wpdni` | Wikipedia | White House Chief of Staff (1392284066); Director of Central Intelligence (1391424196); Director of the Central Intelligence Agency (1390546772); Office of Management and Budget (1389727730); Director of National Intelligence (1392460393) | https://en.wikipedia.org/w/index.php?oldid=<változat> | CC BY-SA 4.0 | tertiary |
+| `wpbio` | Wikipedia | hét tisztségviselő születési éve, valamint Andy Card és Andrew Card Jr. azonossága (1387400554, 1387409732, 1388048665, 1383148913, 1391414954, 1392487769, 1388959425, 1393637181) | https://en.wikipedia.org/w/index.php?oldid=<változat> | CC BY-SA 4.0 | tertiary |
+| `senv117` | U.S. Senate | név szerinti szavazások, 117. Kongresszus, 1. ülésszak (a DNI megerősítésének napja 2021-ben) | https://www.senate.gov/legislative/LIS/roll_call_lists/vote_menu_117_1.xml | amerikai kormányzati mű | official |
 | `scotus` | Supreme Court of the United States | Justices 1789 to Present | https://www.supremecourt.gov/about/members_text.aspx | amerikai kormányzati mű | official |
 | `sennom` | U.S. Senate | Supreme Court Nominations (1789–Present) | https://www.senate.gov/legislative/nominations/SupremeCourtNominations1789present.htm | amerikai kormányzati mű | official |
 | `wpj` | Wikipedia | List of justices of the Supreme Court of the United States (a változatszám a `meta.sources` sorában) | https://en.wikipedia.org/wiki/List_of_justices_of_the_Supreme_Court_of_the_United_States | CC BY-SA 4.0 | tertiary |
@@ -105,7 +109,8 @@ táblázatát (PDF) alakítja táblává (`stage/congress/fed_house_service_119.
 
 A másolt `run_all.sh` és `get.sh` fájlokban a felderítés abszolút útvonalai állnak (a másolat ezért dokumentáció); az alábbi parancsok
 ugyanazokat a lépéseket a másolatokból futtatják. Ezeket lefuttattam egy üres ideiglenes stage-könyvtárba: az építő mind a 17
-bemenete **bájtra azonos** lett a használt stage-fájlokkal.
+bemenete **bájtra azonos** lett a használt stage-fájlokkal. Azóta két bemenet jött hozzá: a `stage/hist/federal/cabinet.csv` (a kezdőnapok
+kormánytáblája, `tools/data/us/stage/hist/federal/`) és a `stage/executive-courts-ec/cabinet_rank_persons.csv` (nyolc születési év, `README-fixes.md`).
 
 ```
 B=tools/data/us/.work     # a raw és a stage könyvtár közös gyökere
@@ -222,7 +227,7 @@ a megjegyzés mondja meg). Ugyanez gépi formában a `meta.status` mezőben van.
 | `LHT`, `LH` | doc | `LH.end`: mixed – a sor ötödik eleme 1, ha a véget szabály adta |
 | `CA`, `CM` | doc | harmadlagos (Wikipédia, a változatszám a `CA` sorában) |
 | `EX` | doc | congress-legislators executive.yaml; a névalak a NARA listájáról |
-| `CP`, `CC`, `ADM`, `CH` | doc | `CC`: a betöltő és a megerősítés forrása soronként; a hivatalba lépés napja harmadlagos |
+| `CP`, `CC`, `CE`, `ADM`, `CH` | doc | `CC`: a betöltő és a megerősítés forrása soronként; a hivatalba lépés napja harmadlagos |
 | `SC` | doc | `SC.seat`: est (a Szenátus „To Replace” oszlopának láncolása, nem hivatalos számozás) |
 | `PEND` | mixed | soronként állapot (`doc`, `ann`, `exp`), megbízhatósági betű és forrás |
 | `miss`, `REC` | doc | – |
@@ -316,7 +321,8 @@ A források további sajátosságai, amelyek nem eltérések, de az értelmezés
   napja (harmadlagos), ennek híján a megerősítésé. A források megjegyzései és indoklásai nem kerülnek a csomagba.
 - **A kormány története:** csak a Szenátus döntései (`CH`). Történelmi napra kormányösszetételt a csomag nem állít: a
   `fedLastConfirmedOn(nap)` azt adja meg, kit erősítettek meg utoljára az adott poszton a hivatalban lévő kormányzat alatt – ez nem
-  állítás arról, hogy az illető azon a napon még hivatalban volt.
+  állítás arról, hogy az illető azon a napon még hivatalban volt. Kivétel a `CE` tábla (`fedCabinetRankHolders()`): nyolc kabinetrangú tisztségviselőről
+  mondja ki, hogy az adott kezdőnapon betöltötte a posztot, a hivatalba lépés napjával. Az öt kezdőnap teljes kormánytáblája a `history.json` része.
 - **Nem került a csomagba:** albizottságok (109 + 70), a Szenátus nem szenátor tisztviselői, a bizottsági elnökök vezetői sorként (a
   `K` táblában vannak), a csoportok elnökei.
 - **Magyar megnevezések** (pártok, bizottságok, posztok, csoportok): saját fordítások, nem forrásadatok (`hu`: est).
@@ -326,7 +332,7 @@ A források további sajátosságai, amelyek nem eltérések, de az értelmezés
 
 - **Születési év:** hét megválasztott új képviselőnek nincs (Chris Gober, Patty García, Leticia Gutierrez, Johnny Garcia, Nancy Lacore,
   Austin Rogers, Jessica Hart Steinmann); **nem:** Jessica Hart Steinmann (TX-8), neki Wikidata-azonosítója sincs. A csak kormánytagként
-  szereplő 190 személynek sem születési éve, sem neme nincs; a 115 bírónak neme nincs.
+  szereplő 190 személynek sem születési éve, sem neme nincs, a hét csak kezdőnapi betöltőként szereplő személynek neme nincs; a 115 bírónak neme nincs.
 - **Azonosítók:** a 11 új szenátornak még nincs bioguide-azonosítója; az elnökök és alelnökök közül 25-nek nincs Wikidata-száma.
 - **DW-NOMINATE:** a 120. Kongresszus új tagjainak és a nem törvényhozóknak nincs pontszámuk (1 838 személynek van; 49 személyé a nyers
   `HSall_members.csv` fájlból, bioguide szerint). Kongresszusonkénti Nokken–Poole-pontszám 1 791 személyhez van a 103. Kongresszustól (`NP` tábla,
@@ -336,7 +342,7 @@ A források további sajátosságai, amelyek nem eltérések, de az értelmezés
 - **A négy üres képviselői hely** (CA-34, CO-4, FL-20, TX-23) időközi választásának napja nincs az előkészített forrásokban.
 - **Kormány:** öt kabinetrangú tisztviselő (EPA, OMB, CIA, USTR, SBA) megerősítésének napja és szavazata nincs előkészítve; a DNI
   megerősítésének napja harmadlagos, szavazat nélkül. A kormány történetéből hiányzik a távozás napja, a megbízott vezetők, a
-  kabinetrangú posztok és minden 1977 előtti adat – történelmi kezdőévre a kormány névsora nem dokumentált.
+  kabinetrangú posztok (a `CE` nyolc sora kivételével) és minden 1977 előtti adat – a kezdőnapok kormánya a `history.json`-ban van.
 - **Korábbi vezetők (`LH`):** a forrás nem teljes – a legkorábbi sor posztonként: képviselőházi kisebbségi frakcióvezető-helyettes
   2003, szenátusi kisebbségi frakcióvezető-helyettes 2005, szenátusi többségi és kisebbségi vezető és többségi frakcióvezető-helyettes
   2007, házelnök, képviselőházi többségi és kisebbségi vezető és többségi frakcióvezető-helyettes 2011, ideiglenes szenátusi elnök 2015,
@@ -381,20 +387,20 @@ A visszaadott tömbök és objektumok közösek: a hívó ne módosítsa őket.
 - **Elnökök:** `fedExecTerms()` → `{row, office 'P'|'VP', party, start, end, how 'el'|'succ'|'app'}`; `fedPresidentOn(nap)`,
   `fedVicePresidentOn(nap)`.
 - **Kormány:** `fedCabPosts()`, `fedCabinet()` (2026-12-31, az utódlási sorrendben; `stt` mind a 22 poszton `'conf'`),
-  `fedCabinetHistory()`, `fedLastConfirmedOn(nap)` (`null` 1977-01-20 előtt).
+  `fedCabinetHistory()`, `fedLastConfirmedOn(nap)` (`null` 1977-01-20 előtt), `fedCabinetRankHolders()` (`{day, post, row, since, confirmed, src}`, 8 sor).
 - **Bíróság:** `fedJustices()` → `{row, seat, chief, by, byParty, oath, end, nominated, confirmed, yeas, nays, oathMark}`;
   `fedSittingJustices()`; `fedCourtOn(nap)`.
 - **Függő változások:** `fedPending(kezdőnap)` → `{day, kind, key, office, action, row, status 'doc'|'ann'|'exp', conf, src}`; öt sor:
   a 120. Kongresszus megalakulása (2027-01-03, doc), Minnesota három sora (2027-01-03 és 2027-01-04, ann), Tennessee (2027-01-16, exp).
-- **Valós nevek:** `fedRealNames()` → 3 347 névalak rendezve, a motor `knownRealNames()` halmazához.
+- **Valós nevek:** `fedRealNames()` → 3 355 névalak rendezve, a motor `knownRealNames()` halmazához.
 - **Forráseltérések:** `fedReconciliation()` → `{scope, key, field, a, b}` (40 sor); a fejléc: `fedMeta()`, `fedStates()`,
   `fedParties()`. A státusz és a forrás táblánként a `fedMeta().status`, illetve a `fedMeta().src` mezőben, személyenként a
   `fedPersonSources(row)` függvényben érhető el.
 - **Állandó kulcs a mentésekhez:** `fedPersonKey(row)` és `fedRowByKey(key)` (−1 = nincs). A recept nem függ a sorok sorrendjétől:
   (1) a bioguide-azonosító, ha van (1 974 személy); (2) különben a Wikidata-azonosító (18 személy); (3) különben `x` + a
   `<név kulcsalakja>|<születési év vagy 0>|<az első tisztség jele>@<napsorszáma>|US` szöveg 32 bites FNV-1a értéke nyolc hexadecimális
-  számjeggyel (316 személy: 190 kormánytag, 115 bíró, 11 elnök vagy alelnök). A név kulcsalakja: a közismert név ékezetek nélkül,
+  számjeggyel (323 személy: 197 kormánytag, 115 bíró, 11 elnök vagy alelnök). A név kulcsalakja: a közismert név ékezetek nélkül,
   kisbetűvel, a betűn és számon kívüli jelek helyén egy-egy szóközzel. Az első tisztséget a `fedFirstOffice(row)` adja (`P`, `VP`, `J`,
   `C:<posztkód>`, `H:<ST>`, `S:<ST>`; a legkorábbi nap, azonos napon a jel ábécérendje dönt). Példa: Stephen Miller →
-  `stephen miller|0|C:WHCOS@20766|US` → `x88d7a503`. A 2 303 kulcs egyedi, ütközést nem kellett feloldani. A 3. eset kulcsa megváltozik,
+  `stephen miller|0|C:WHCOS@20766|US` → `x88d7a503`. A 2 310 kulcs egyedi, ütközést nem kellett feloldani. A 3. eset kulcsa megváltozik,
   ha a forrás névalakja vagy az első dokumentált tisztség változik.

@@ -48,7 +48,7 @@ export interface GovTermTable {
   e: IntCol;
   /** Párt a szolgálat kezdetén, soronként egy karakter (a `par` lista sorszáma 36-os számjegyként; `?` = nincs dokumentált párt); dokumentált. */
   par: string;
-  /** A párt forrása: n NGA-adatlap, d Wikidata keltezett párttagság, w Wikidata keltezés nélkül, e NGA 2026-os választási oldala, b NGA és Wikidata, m az NGA névsora, a Wikipedia és a kutatási tábla egyezően (az NGA személyes oldalával szemben), - nincs. */
+  /** A párt forrása: n NGA-adatlap, d Wikidata keltezett párttagság, w Wikidata keltezés nélkül, e NGA 2026-os választási oldala, b NGA és Wikidata, m az NGA névsora, a Wikipedia és a kutatási tábla egyezően (az NGA személyes oldalával szemben), l a Wikipedia dátumozott kormányzólistája (a helyi párt, az NGA országos megjelölése helyett), - nincs. */
   ps: string;
   /** A hivatali idő forrása: w Wikidata, e Wikidata az NGA szerinti véggel, n NGA. */
   src: string;
@@ -82,8 +82,8 @@ export interface GovBlock {
   /** A tábla forrásainak azonosítói a fejléc forráslistájából. */
   sid: string[];
   t: GovTermTable;
-  /** Pártváltás hivatali időn belül: [a hivatali idő sora, a váltás napja (napsorszám), az új párt sorszáma]; dokumentált. */
-  sw: [number, number, number][];
+  /** Pártváltás hivatali időn belül: [a hivatali idő sora, a váltás napja (napsorszám), az új párt sorszáma, a nap pontossága, ha nem napra pontos: 1 hónap, 2 év]; dokumentált. */
+  sw: (readonly [number, number, number, (1 | 2)?])[];
   /** Tagállamonként (56) a 2026-12-31-én hivatalban lévő kormányzó hivatali idejének sora; dokumentált. */
   cur: number[];
   /** Tagállamonként (56) a futó ciklus első napja (napsorszám, NGA); −1 = nincs dokumentált adat (főváros); dokumentált. */
@@ -174,8 +174,10 @@ export interface ChamberTable {
   e27v: number[];
   /** A megválasztott összetétel minősége: d a két forrás egyezik, c a források eltérnek, a pártonkívüli testület pártkötődései, t területi tábla. */
   e27s: string;
-  /** Volt-e rendes választás 2026 novemberében: y igen, n nem, h a helyek felére, - nincs adat; dokumentált. */
+  /** Volt-e rendes választás 2026 novemberében: y minden helyre, n nem, h a helyek egy részére, - nincs adat; dokumentált. */
   up: string;
+  /** A 2026 novemberében soros helyek száma; −1 = nincs adat; dokumentált (Wikipedia). */
+  nu: number[];
   /** A második forrás eltérő számai: kamarasor → [D, R]; dokumentált. */
   alt: Record<string, [number, number]>;
   /** Kormányzó koalíció és ellenzéke a forrástáblában: kamarasor → [koalíció, ellenzék] (Alaszka); dokumentált. */
@@ -347,7 +349,7 @@ const P = raw as unknown as PeopleStatePack;
 export const STATE_PARTY_HU: Record<string, string> = {
   D: 'Demokrata Párt', R: 'Republikánus Párt', I: 'független', NP: 'pártonkívüli tisztség', PNP: 'Új Haladó Párt (Puerto Rico)', PPD: 'Népi Demokrata Párt (Puerto Rico)',
   PIP: 'Puerto Ricó-i Függetlenségi Párt', PD: 'Méltóság Projekt (Puerto Rico)', G: 'Zöld Párt', FWD: 'Előre Párt', L: 'Libertárius Párt', AIP: 'Alaszkai Függetlenségi Párt',
-  IPM: 'Minnesotai Függetlenségi Párt', DSA: 'Amerikai Demokratikus Szocialisták', PRG: 'Vermonti Haladó Párt',
+  IPM: 'Minnesotai Függetlenségi Párt', DSA: 'Amerikai Demokratikus Szocialisták', PRG: 'Vermonti Haladó Párt', O: 'egyéb párt',
 };
 /** Nem: 0 férfi, 1 nő (ugyanaz a kódolás, mint a többi személytáblában), 2 a forrás más értéket közöl, 3 a forrás nem közli. */
 export type StateSex = 0 | 1 | 2 | 3;
@@ -367,8 +369,12 @@ export const DATE_STATUS_HU: Record<DateStatus, string> = {
 };
 /** Tagállami tisztségek. */
 export type StateOfficeKind = 'L' | 'A' | 'S' | 'T' | 'U';
+/** Az `U` sor kétféle tisztséget fog össze (a forrás közös csoportja): számvevő (auditor) és pénzügyi ellenőr (comptroller, controller). Az utóbbi szabálykulcsa `exec.comp`, az előbbié `exec.aud`; a sor címe (`title`) dönti el, melyik. */
+export function officerRuleKey(o: { kind: StateOfficeKind; title: string }): 'exec.ag' | 'exec.sos' | 'exec.treas' | 'exec.aud' | 'exec.comp' | '' {
+  return o.kind === 'A' ? 'exec.ag' : o.kind === 'S' ? 'exec.sos' : o.kind === 'T' ? 'exec.treas' : o.kind === 'U' ? (/\b(comptroller|controller)\b/i.test(o.title) ? 'exec.comp' : 'exec.aud') : '';
+}
 export const STATE_OFFICE_HU: Record<StateOfficeKind, string> = {
-  L: 'kormányzóhelyettes', A: 'főügyész', S: 'államtitkár', T: 'kincstárnok', U: 'számvevő vagy állami ellenőr',
+  L: 'kormányzóhelyettes', A: 'főügyész', S: 'államtitkár', T: 'kincstárnok', U: 'számvevő vagy állami pénzügyi ellenőr',
 };
 /** A tisztség betöltésének módja. */
 export const SELECTION_HU: Record<string, string> = {
@@ -513,9 +519,9 @@ export function governorTerms(): GovernorTerm[] {
     return out;
   });
 }
-/** Pártváltások hivatali időn belül: a hivatali idő sora, a váltás napja, az új párt. */
-export function governorPartySwitches(): { term: number; day: number; party: number }[] {
-  return once('gov.sw', () => P.gov.sw.map(([term, day, party]) => ({ term, day, party })));
+/** Pártváltások hivatali időn belül: a hivatali idő sora, a váltás napja, az új párt, a nap pontossága (hónapra vagy évre pontos adatnál az időszak első napja áll). */
+export function governorPartySwitches(): { term: number; day: number; party: number; precision: DatePrecision }[] {
+  return once('gov.sw', () => P.gov.sw.map(([term, day, party, precision]) => ({ term, day, party, precision: precision ?? 0 })));
 }
 /** Egy hivatali idő pártja egy adott napon (a hivatali időn belüli pártváltásokkal). */
 export function governorPartyOn(term: number, day: number): number {
@@ -681,8 +687,10 @@ export interface StateChamber {
   electedAlt: [number, number] | null;
   /** A forrástábla [koalíció, ellenzék] számai, ha a kamarát pártokon átnyúló koalíció vezeti. */
   coalition: [number, number] | null;
-  /** Rendes választás 2026 novemberében: y igen, n nem, h a helyek felére, - nincs adat. */
+  /** Rendes választás 2026 novemberében: y minden helyre, n nem, h a helyek egy részére (hogy melyekre, nincs adat), - nincs adat. */
   electionIn2026: string;
+  /** A 2026 novemberében soros helyek száma; −1 = nincs adat (területek, főváros). */
+  seatsUp2026: number;
 }
 /** A kamarák: 99 tagállami, a főváros tanácsa, Puerto Rico két háza névsorral; Amerikai Szamoa, Guam, az Északi-Mariana-szigetek és a Virgin-szigetek névsor nélkül. */
 export function stateChambers(): StateChamber[] {
@@ -693,7 +701,7 @@ export function stateChambers(): StateChamber[] {
       for (let s = c.s0[i]; s < c.s0[i] + c.n[i] && s < c.s0[i] + c.ns[i]; s++) { if (sp[s] < 0) vacant++; else seated[partyOf(P.seat.par[s])]++; }
       return { row: i, st, kind: c.k[i] as 'U' | 'L', unicameral: c.uni[i] === '1', name: nm[i], memberTitle: c.ti[i] < 0 ? '' : c.ttl[c.ti[i]], seats: c.n[i], nonVoting: c.nv[i], dist0: c.d0[i], nDist: c.nd[i],
         hasRoster: c.ns[i] > 0, vintage: c.vin[i] as Vintage, seated, vacant, elected: c.e27[i], electedVacant: c.e27v[i], electedStatus: c.e27s[i], electedAlt: c.alt[String(i)] ?? null,
-        coalition: c.coal[String(i)] ?? null, electionIn2026: c.up[i] };
+        coalition: c.coal[String(i)] ?? null, electionIn2026: c.up[i], seatsUp2026: c.nu[i] };
     });
   });
 }

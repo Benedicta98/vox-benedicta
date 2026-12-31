@@ -245,7 +245,8 @@ const X = (grp: RuleGroup, hu: string, def: string): RuleKeyDef => ({ hu, t: 'x'
 /** A törtkódok magyar címkéje. */
 export const RULE_FRACTION_HU: Record<string, string> = { '1/2': 'egyszerű többség', '3/5': 'háromötöd', '2/3': 'kétharmad', '3/4': 'háromnegyed' };
 const FR = RULE_FRACTION_HU;
-const TERM_LIMIT = { 0: 'nincs', t2: 'két ciklus', t3: 'három ciklus', t4: 'négy ciklus', t6: 'hat ciklus', c2: 'két egymást követő ciklus', c4: 'négy egymást követő ciklus', y12: 'összesen tizenkét év a két házban együtt' };
+const TERM_LIMIT = { 0: 'nincs', t2: 'két ciklus', t3: 'három ciklus', t4: 'négy ciklus', t6: 'hat ciklus', c2: 'két egymást követő ciklus', c3: 'három egymást követő ciklus', c4: 'négy egymást követő ciklus',
+  y12: 'tizenkét év a két házban együtt', y16: 'tizenhat év a két házban együtt' };
 const OFFICE = { e: 'közvetlenül választott', l: 'a törvényhozás választja', a: 'kinevezett', x: 'nincs ilyen tisztség' };
 const JUDGE_SEL = {
   gn: 'a kormányzó nevezi ki a jelölőbizottság listájáról', gnl: 'a kormányzó nevezi ki a jelölőbizottság listájáról, a törvényhozás jóváhagyásával',
@@ -310,6 +311,7 @@ const ST_KEYS = {
     o2: 'kétévente minden hely, páratlan években', h: 'kétévente a helyek fele', p: 'minden hely az elnökválasztási években' }, 'e2'),
   'leg.limit.u': E('leg', 'Cikluskorlát a felsőházban', TERM_LIMIT, '0'),
   'leg.limit.l': E('leg', 'Cikluskorlát az alsóházban', TERM_LIMIT, '0'),
+  'leg.limit.ret': B('leg', 'A törvényhozási cikluskorlát elérése után, kihagyással újra megválasztható (0 = a korlát egy életre szól)', 1),
   'leg.session': E('leg', 'Az ülésszakok rendje', { a: 'évente', b: 'kétéves ülésszak évenkénti ülésezéssel', o: 'kétévente' }, 'a'),
   'leg.sess.days': N('leg', 'A rendes ülésszak hosszának korlátja páratlan évben vagy általában (0 = nincs korlát)', 'nap', 0),
   'leg.sess.days2': N('leg', 'A rendes ülésszak hosszának korlátja páros évben, ha eltér', 'nap', 0),
@@ -382,6 +384,7 @@ const ST_KEYS = {
   'prim.reg': B('elec', 'A választók a regisztrációkor pártot jelölnek meg', 1),
   'prim.runoff': N('elec', 'Második forduló az előválasztáson, ha senki sem éri el ezt az arányt (0 = nincs)', '%', 0),
   'gen.runoff': N('elec', 'Második forduló az általános választáson, ha senki sem éri el ezt az arányt (0 = nincs)', '%', 0),
+  'gen.runoff.scope': E('elec', 'Az általános választás második fordulójának köre', { sw: 'csak az egész tagállamban választott tagállami tisztségek', all: 'a törvényhozási és a kongresszusi helyek is' }, 'all'),
   'gen.runoff.wk': N('elec', 'Az általános választás második fordulója ennyi héttel később', 'hét', 4),
   rcv: E('elec', 'Rangsoros szavazás', { 0: 'nincs az egész tagállamra kiterjedő használat', s: 'az egész tagállamban használják', x: 'csak időközi választásokon', b: 'törvény tiltja' }, '0'),
   'prim.month.mid': N('elec', 'A kongresszusi előválasztás hónapja félidős évben (a 2026-os ciklus szerint)', '. hónap', 6),

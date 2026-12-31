@@ -1,0 +1,13 @@
+# seats of the special-election tables that an interim appointee held again on the start day (note of the 2025 special-election table)
+# Colorado: successor listed in the member table of the Senate page as it stood on the start day
+start,usps,chamber,district,filled_by_appointment
+2025,WA,L,33 Position 1,2024-12-11
+2025,WA,L,34 Position 1,2025-01-21
+2025,WA,L,41 Position 1,2025-01-21
+2025,WA,L,48 Position 1,2025-01-07
+2025,WA,U,26,2024-12-11
+2025,WA,U,33,2024-12-11
+2025,WA,U,34,2025-01-21
+2025,WA,U,48,2025-01-07
+2025,CO,U,29,2025-01-21
+2025,CO,U,31,2025-01-21

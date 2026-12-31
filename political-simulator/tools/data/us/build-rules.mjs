@@ -70,6 +70,16 @@ src('wpShut', 'Wikipedia', 'Government shutdowns in the United States', 'https:/
 src('wpNom', 'Wikipedia', 'Democratic and Republican Party presidential primaries 2012–2024 (7 pages)', 'https://en.wikipedia.org/wiki/United_States_presidential_primary', GOT, CC, 'tertiary');
 src('rs26', 'GPS kutatási jegyzet (Wikipedia, Ballotpedia, AP, NCSL alapján)', 'facts-states-2026, facts-federal-2026: 2025–2026 changes', 'https://en.wikipedia.org/wiki/2026_United_States_ballot_measures', GOT, CC, 'tertiary');
 
+// a kétes cellák javításának forrásai (README-fixes.md)
+src('wpARGA', 'Wikipedia', 'Arkansas General Assembly', 'https://en.wikipedia.org/w/index.php?oldid=1391436605', GOT, CC, 'tertiary');
+src('wpSDL', 'Wikipedia', 'South Dakota Legislature', 'https://en.wikipedia.org/w/index.php?oldid=1388752279', GOT, CC, 'tertiary');
+src('wpNDS', 'Wikipedia', 'North Dakota Senate', 'https://en.wikipedia.org/w/index.php?oldid=1389445713', GOT, CC, 'tertiary');
+src('wpNYS', 'Wikipedia', 'New York State Senate', 'https://en.wikipedia.org/w/index.php?oldid=1392710105', GOT, CC, 'tertiary');
+src('wpORSPI', 'Wikipedia', 'Oregon Superintendent of Public Instruction', 'https://en.wikipedia.org/w/index.php?oldid=1390213502', GOT, CC, 'tertiary');
+src('wpMPAG', 'Wikipedia', 'Attorney General of the Northern Mariana Islands', 'https://en.wikipedia.org/w/index.php?oldid=1373633988', GOT, CC, 'tertiary');
+src('wpMS20', 'Wikipedia', '2020 Mississippi elections', 'https://en.wikipedia.org/w/index.php?oldid=1385026928', GOT, CC, 'tertiary');
+src('wsF', 'keresési összefoglalók (Ballotpedia, NCSL, Justia, tagállami oldalak)', 'pack-fixes: web search notes 2026-12-30', '', GOT, FACT, 'tertiary');
+
 // ------------------------------------------------------------------ kulcsok és cellák
 const FR = ['1/2', '3/5', '2/3', '3/4'];
 const KD = {}, KEYS = [], cells = {};
@@ -185,8 +195,9 @@ def('leg.name', 'e', ['l', 'ga', 'gc', 'la', 'c']); def('leg.u.name', 'e', ['s',
 def('leg.uni', 'b'); def('leg.np', 'b'); def('leg.u.seats', 'n'); def('leg.l.seats', 'n'); def('leg.u.dist', 'n'); def('leg.l.dist', 'n');
 def('leg.u.term', 'n'); def('leg.l.term', 'n'); def('leg.u.term2', 'b');
 def('leg.u.stagger', 'e', ['h', 'e2', 'p', 'm', 'ob', '244', 'a244', 'o244']); def('leg.l.stagger', 'e', ['e2', 'm', 'ob', 'o2', 'h', 'p']);
-const TLD = ['0', 't2', 't3', 't4', 't6', 'c2', 'c4', 'y12'];
-def('leg.limit.u', 'e', TLD); def('leg.limit.l', 'e', TLD);
+// c: egymást követő ciklusok; t: összesen ennyi ciklus; y: évben megadott korlát, a két házban együtt; hogy kihagyás után vissza lehet-e térni, a `leg.limit.ret` mondja meg
+const TLD = ['0', 't2', 't3', 't4', 't6', 'c2', 'c3', 'c4', 'y12', 'y16'];
+def('leg.limit.u', 'e', TLD); def('leg.limit.l', 'e', TLD); def('leg.limit.ret', 'b');
 def('leg.session', 'e', ['a', 'b', 'o']); def('leg.sess.days', 'n'); def('leg.sess.days2', 'n'); def('leg.sess.unit', 'e', ['c', 'l']);
 def('leg.budget.vote', 'e', FR); def('leg.tax.super', 'e', ['0', ...FR]); def('leg.u.mmd', 'x'); def('leg.l.mmd', 'x');
 fromG('leg.name', 'leg.name', (v) => (/General Assembly$/.test(v) ? 'ga' : /General Court$/.test(v) ? 'gc' : /Legislative Assembly/.test(v) ? 'la' : /Legislature$/.test(v) ? 'l' : /^Council/.test(v) ? 'c' : undefined));
@@ -219,9 +230,9 @@ fromG('leg.u.stagger', 'leg.upper.election_pattern', stag); fromG('leg.l.stagger
   const c = G.MN['leg.upper.term_years']; must((c.alt ?? []).some((a) => a.v === '2 or 4' && a.s === 'wpcmp') && /^all seats together in presidential years/.test(G.MN['leg.upper.election_pattern'].v), 'Minnesota szenátusi ciklusa');
   put('leg.u.stagger', IDX.MN, 'a244', 'u', ['wpcmp'], 2026); conflicts.push(['MN', 'leg.u.stagger', 'a244', 'p']);
 }
-const TLM = { none: '0', 'Two terms': 't2', 'Three terms': 't3', 'Four terms': 't4', 'Six terms': 't6', 'Two consecutive terms': 'c2', 'Four consecutive terms': 'c4', 'Two 4 year terms': 't2',
-  'Eight years (Two terms)': 't2', '12 years in either house, combined': 'y12' };
-fromG('leg.limit.u', 'leg.upper.term_limit', (v) => TLM[v]); fromG('leg.limit.l', 'leg.lower.term_limit', (v) => TLM[v]);
+const TLM = { none: '0', 'Two terms': 't2', 'Three terms': 't3', 'Four terms': 't4', 'Six terms': 't6', 'Two consecutive terms': 'c2', 'Three consecutive terms': 'c3', 'Four consecutive terms': 'c4',
+  'Eight years (Two terms)': 't2', '12 years in either house, combined': 'y12', '12 consecutive years in either house, combined': 'y12' };
+fromG('leg.limit.u', 'leg.upper.term_limit', (v) => TLM[v]); fromG('leg.limit.l', 'leg.lower.term_limit', (v) => TLM[v]); fromG('leg.limit.ret', 'leg.term_limit_return', yn);
 const SESSF = { ME: 'b', NC: 'b', DC: 'b', GU: 'a' };
 fromG('leg.session', 'leg.session', (v, c, st) => { if (v === 'annual') return 'a'; if (/^annual meetings within/.test(v)) return 'b'; if (/^biennial/.test(v)) return 'o';
   if (/^see note/.test(v) && SESSF[st]) { footCoded.push([st, 'leg.session', SESSF[st]]); return SESSF[st]; } return undefined; });
@@ -362,10 +373,8 @@ function supersede(key, st, v, p, s, a, why) { const old = cells[key][IDX[st]]; 
  *  Ezek a határok szerkesztett évjárathatárok, ezért teljes dátumok (január 1.), nem „ismeretlen napú” évszámok. */
 function asOf(key, st, y, old) { hist(key, st, 0, `${y + 1}-01-01`, old.v, old.p, old.s); const now = cells[key][IDX[st]].a; must(now > y + 1, `évjárat: ${key} ${st}`); hist(key, st, `${y + 1}-01-01`, `${now}-01-01`, null, 'u', []); }
 { // a Book of the States 2021 óta dokumentáltan megváltozott cellák
-  for (const [key, gk] of [['leg.u.seats', 'leg.upper.seats'], ['leg.l.seats', 'leg.lower.seats']]) {
-    const c = G.WY[gk], alt = (c.alt ?? []).find((a) => a.s === 'bos21'); must(alt && typeof alt.v === 'number' && c.asof === '2026', 'Wyoming helyszámai');
-    asOf(key, 'WY', 2021, { v: alt.v, p: 'o', s: ['bos21'] });
-  }
+  // Wyoming helyszámai (30 és 60, a 2022-ben választott törvényhozástól 31 és 62): a dátumozott táblából, lent
+  for (const [gk, n] of [['leg.upper.seats', 30], ['leg.lower.seats', 60]]) must((G.WY[gk].alt ?? []).some((a) => a.s === 'bos21' && a.v === n), 'Wyoming helyszámai');
   must(/BOS 2021 showed no limit/.test(G.ND['gov.term_limit'].note) && G.ND['gov.term_limit'].asof === '2026', 'Észak-Dakota korlátja'); asOf('gov.limit', 'ND', 2021, { v: '0', p: 'o', s: ['bos21'] });
   // Arizona: az első kormányzóhelyettest 2026. november 3-án választották közös jelöléssel, 2027 januárjában lép hivatalba
   must(/first elected on a joint ticket on 3 Nov 2026/.test(G.AZ['gov.lg_exists'].note), 'Arizona kormányzóhelyettese');
@@ -397,7 +406,7 @@ must(Object.keys(ES).length === 51, 'a választási tábla nem 51 egység');
 const PT = { open: 'o', closed: 'c', closed_party_may_admit_unaffiliated: 'm', semi_closed: 's', top_two: 't2', top_four_rcv_general: 't4', majority_vote_all_candidates: 'j' };
 const PTD = ['o', 'c', 'm', 's', 't2', 't4', 'j', 'b', 'pp', 'po'];
 def('ec.alloc', 'e', ['w', 'd']); def('npv', 'b'); def('prim.type', 'e', PTD); def('prim.type.sen', 'e', PTD); def('prim.type.house', 'e', PTD); def('prim.reg', 'b');
-def('prim.runoff', 'n'); def('gen.runoff', 'n'); def('gen.runoff.wk', 'n'); def('rcv', 'e', ['0', 's', 'x', 'b']);
+def('prim.runoff', 'n'); def('gen.runoff', 'n'); def('gen.runoff.scope', 'e', ['sw', 'all']); def('gen.runoff.wk', 'n'); def('rcv', 'e', ['0', 's', 'x', 'b']);
 def('prim.month.mid', 'n'); def('prim.month.pres', 'n');
 def('recount.auto', 'e', ['0', 't', 'm', 'v']); def('recount.pct', 'n'); def('recount.req', 'e', ['0', 'a', 'm', 'x']); def('recount.req.pct', 'n');
 def('sen.vac', 'e', ['a', 'x', 's']); def('sen.vac.party', 'e', ['0', 'p', 'l', 'r']); def('leg.vac', 'e', ['s', 'g', 'c', 'p', 'k', 'h']);
@@ -411,6 +420,8 @@ for (const k of ['prim.type.sen', 'prim.type.house']) fromE(k, 'primary_type', (
 fromE('prim.reg', 'party_registration', bool);
 fromE('prim.runoff', 'primary_runoff', (v) => (v === null ? 0 : typeof v.threshold_pct === 'number' ? v.threshold_pct : undefined));
 fromE('gen.runoff', 'general_runoff', (v) => (v === null ? 0 : typeof v.threshold_pct === 'number' ? v.threshold_pct : undefined));
+/** A pótválasztás köre: `sw` csak az egész tagállamban választott tagállami tisztségek, `all` a törvényhozási és a kongresszusi helyek is. */
+fromE('gen.runoff.scope', 'general_runoff', (v) => (v === null ? null : /^statewide state offices .*not U\.S\. Senate/.test(v.scope) ? 'sw' : /^(all offices|congressional, state executive and state legislative)/.test(v.scope) ? 'all' : undefined));
 fromE('gen.runoff.wk', 'general_runoff', (v) => (v && typeof v.weeks_after === 'number' ? v.weeks_after : null));
 fromE('rcv', 'rcv', (v) => ({ statewide: 's', special_elections_only: 'x', banned: 'b', none_statewide: '0' })[v]);
 fromE('recount.auto', 'recount_automatic', (v) => (v === null ? '0' : v.tie_only ? 't' : typeof v.margin_pct === 'number' ? 'm' : 'v'));
@@ -650,15 +661,29 @@ const MAPS = [], MAPTRY = [];
   must(Object.keys(ES).filter((st) => ES[st].mid_decade_redistricting.v.redrawn_2025_2026).length === 9, 'kilenc újrarajzolás az előkészített táblában');
 }
 
+// ------------------------------------------------------------------ dátumozott korábbi értékek (README-fixes.md): kamarai létszámok, törvényhozási cikluskorlátok, két tisztség
+{
+  const R = csv(path.join(STAGE, 'state-rules-government/dated_fixes.csv')); must(R.length === 47, 'a dátumozott javítások táblája nem 47 sor: ' + R.length);
+  for (const r of R) { const t = KD[r.key]?.t; must(t, 'ismeretlen kulcs a dátumozott javításokban: ' + r.key); hist(r.key, r.st, r.from === '0' ? 0 : r.from, r.to, r.value === '' ? null : t === 'n' || t === 'b' ? +r.value : r.value, r.proof, r.src.split(' ')); }
+  // a mississippi pótválasztás köre a 2020-as alkotmánymódosítás szavazólapszövegéből
+  put('gen.runoff.scope', IDX.MS, 'sw', 'c', ['wpMS20', ...cells['gen.runoff'][IDX.MS].s], 2026);
+  // a szomszédos létszámsorok értéke különbözik, és a körzetszerkezet helyösszege minden korábbi sorban a létszám
+  for (const h of ['u', 'l']) for (const x of H.filter((y) => y.k === `leg.${h}.seats`)) {
+    const next = H.find((y) => y.k === x.k && y.st === x.st && y.f === x.t)?.v ?? cells[x.k][x.st].v; must(next !== x.v, 'változás nélküli létszámsor: ' + USPS[x.st]);
+    const m = H.find((y) => y.k === `leg.${h}.mmd` && y.st === x.st && y.f === x.f); must(m && m.v.split(' ').reduce((a, q) => a + q.split('x').reduce((b, z) => b * +z, 1), 0) === x.v, 'a körzetszerkezet nem adja ki a korábbi létszámot: ' + USPS[x.st]);
+  }
+}
+
 // ------------------------------------------------------------------ nem értelmezhető cellák
 for (let i = 0; i < N; i++) {
   const st = USPS[i], set = (keys) => { for (const k of keys) if (!cells[k][i]) cells[k][i] = NA; };
   if (cells['leg.uni'][i]?.v === 1) set(['leg.l.name', 'leg.l.seats', 'leg.l.dist', 'leg.l.term', 'leg.l.stagger', 'leg.limit.l', 'leg.l.mmd']);
   if (cells.status[i].v === 't') set(['ec.alloc', 'npv', 'sen.vac', 'sen.vac.party', 'red.cong']);
   if (cells['gov.lg'][i]?.v === 0) must(cells['gov.lg.elect'][i]?.v === 'n', 'kormányzóhelyettes nélkül: ' + st);
+  if (!cells['leg.limit.ret'][i] && cells['leg.limit.u'][i]?.v === '0' && (cells['leg.limit.l'][i]?.na || cells['leg.limit.l'][i]?.v === '0')) cells['leg.limit.ret'][i] = NA;
   // függő kulcsok: ahol a főszabály kizárja, ott a részletnek nincs értelme
   const dep = (main, test, key) => { const c = cells[main][i]; if (c && !c.na && test(c.v) && !cells[key][i]) cells[key][i] = NA; };
-  dep('veto.pocket', (v) => v === 0, 'veto.pocket.days'); dep('gen.runoff', (v) => v === 0, 'gen.runoff.wk'); dep('recount.auto', (v) => v !== 'm', 'recount.pct'); dep('recount.req', (v) => v !== 'm', 'recount.req.pct');
+  dep('veto.pocket', (v) => v === 0, 'veto.pocket.days'); dep('gen.runoff', (v) => v === 0, 'gen.runoff.wk'); dep('gen.runoff', (v) => v === 0, 'gen.runoff.scope'); dep('recount.auto', (v) => v !== 'm', 'recount.pct'); dep('recount.req', (v) => v !== 'm', 'recount.req.pct');
   dep('jud.ret', (v) => v === '0', 'jud.ret.pct'); dep('conv.period', (v) => v === 0, 'conv.q'); dep('leg.sess.days', (v) => v === 0, 'leg.sess.unit');
 }
 
@@ -934,6 +959,9 @@ chk('NPVIC-tagok', cnt('npv', (v) => v === 1).length, 19);
 { const ev = J('executive-courts-ec/electors_by_state.json').change_points_by_state; chk('NPVIC-elektorok', cnt('npv', (v) => v === 1).reduce((s, st) => s + ev[st][ev[st].length - 1][1], 0), 222); }
 chk('törvényhozási cikluskorlát (államok)', cnt('leg.limit.u', (v) => v !== '0', S50).length, 16);
 chk('cikluskorlátos államok', cnt('leg.limit.u', (v) => v !== '0', S50).join(' '), 'AZ AR CA CO FL LA ME MI MO MT NE NV ND OH OK SD');
+chk('visszatérés a törvényhozási cikluskorlát után', cnt('leg.limit.ret', (v) => v === 1).join(' '), 'AZ AR CO FL LA ME MT NE OH SD');
+chk('csak összesített (élethosszig szóló) törvényhozási korlát', cnt('leg.limit.ret', (v) => v === 0).join(' '), 'CA MI MO NV ND OK');
+chk('általános pótválasztás köre', cnt('gen.runoff.scope', () => true).map((st) => st + ' ' + cv('gen.runoff.scope', st)).join(', '), 'GA all, LA all, MS sw');
 chk('félidős évben választott kormányzók', cnt('gov.cycle', (v) => v === 'm' || v === 'e2', S50).length, 36);
 chk('előválasztási pótválasztás', cnt('prim.runoff', (v) => v > 0).join(' '), 'AL AR GA LA MS NC OK SC SD TX');
 chk('általános pótválasztás', cnt('gen.runoff', (v) => v > 0).join(' '), 'GA LA MS');

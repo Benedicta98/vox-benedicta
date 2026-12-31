@@ -2,8 +2,8 @@
  * Az amerikai adatcsomag egyetlen olvasófelülete: a motor és a felület csak innen olvas (`src/usa/data.ts`), a `pack-*.ts` modulokat közvetlenül nem kell elérnie.
  *
  * Két részből áll:
- *  1. a tíz csomagmodul minden függvénye és típusa a saját nevén (`export *`): földrajz, egységek, pártállás, szövetségi és tagállami személyek, szabályok, választástörténet,
- *     települések, gazdaság, nevek. Ezek dokumentációja a modulokban áll. Kivétel a `realNames`: innen a teljes csomag valós neveit adja (nem csak a tagállami személytárét);
+ *  1. a tizenkét csomagmodul minden függvénye és típusa a saját nevén (`export *`): földrajz, egységek, pártállás, szövetségi és tagállami személyek, szabályok, választástörténet,
+ *     települések, gazdaság, nevek, valamint a történelmi kezdőnapok (`histStarts`): régi körzetbeosztások (`histPlan`) és a kezdőnapi állapot (`histLegComposition`, `histLeaders`, `histCabinet`, `histPending`, népesség). Ezek dokumentációja a modulokban áll. Kivétel a `realNames`: innen a teljes csomag valós neveit adja (nem csak a tagállami személytárét);
  *  2. az itt írt egységes felület: gerinc és keresők, laponkénti becslések, személyek közös sorszáma és állandó kulcsa, pártkódok, forrásminőség, függő változások.
  *
  * Alapszabályok:
@@ -34,6 +34,8 @@ import * as EL from './pack-elections.ts';
 import * as PL from './pack-places.ts';
 import * as EC from './pack-economy.ts';
 import * as NM from './pack-names.ts';
+import * as HG from './pack-hist-geo.ts';
+import * as HS from './pack-history.ts';
 
 export * from './pack-geo.ts';
 export * from './pack-units.ts';
@@ -45,6 +47,8 @@ export * from './pack-elections.ts';
 export * from './pack-places.ts';
 export * from './pack-economy.ts';
 export * from './pack-names.ts';
+export * from './pack-hist-geo.ts';
+export * from './pack-history.ts';
 
 const memo = new Map<string, unknown>();
 /** Egyszer számolt érték: az első hívás kiszámolja, a többi a tárolt példányt adja. */
@@ -272,15 +276,16 @@ export function profileKeys(): { key: UN.ProfileKey; hu: string; unit: string; p
 export type Grade = 'o' | 'c' | 'x' | 't' | 'u' | 'd';
 /** A betűk magyar magyarázata a felületnek. */
 export const GRADE_HU: Record<Grade, string> = { o: 'hivatalos elsődleges forrás', c: 'gondozott vagy tudományos gyűjtemény', x: 'külső tudományos becslés', t: 'harmadlagos forrás', u: 'nem igazolt', d: 'számított vagy becsült érték' };
-/** A csomag tíz adatfájlja. */
-export type PackFile = 'geo' | 'units' | 'lean' | 'people-fed' | 'people-state' | 'rules' | 'elections' | 'places' | 'economy' | 'names';
-export const PACK_FILES: readonly PackFile[] = ['geo', 'units', 'lean', 'people-fed', 'people-state', 'rules', 'elections', 'places', 'economy', 'names'];
+/** A csomag tizenkét adatfájlja. */
+export type PackFile = 'geo' | 'units' | 'lean' | 'people-fed' | 'people-state' | 'rules' | 'elections' | 'places' | 'economy' | 'names' | 'hist-geo' | 'history';
+export const PACK_FILES: readonly PackFile[] = ['geo', 'units', 'lean', 'people-fed', 'people-state', 'rules', 'elections', 'places', 'economy', 'names', 'hist-geo', 'history'];
 interface MetaLike { asOf: string; sources: { id: string; pub: string; title: string; url: string; got: string; lic: string; kind: string }[]; status: Record<string, string>; notes: string[] }
 /** Egy adatfájl fejléce: állapotnap, források, oszlopstátuszok, megjegyzések. */
 export function packMeta(file: PackFile): MetaLike {
   switch (file) {
     case 'geo': return GEO.geoMeta(); case 'units': return UN.unitsMeta(); case 'lean': return LN.leanMeta(); case 'people-fed': return FD.fedMeta() as unknown as MetaLike; case 'people-state': return SP.peopleStateMeta() as unknown as MetaLike;
     case 'rules': return RU.rulesMeta() as unknown as MetaLike; case 'elections': return EL.electionsMeta(); case 'places': return PL.placesMeta(); case 'economy': return EC.economyMeta(); case 'names': return NM.namesMeta();
+    case 'hist-geo': return HG.histGeoMeta(); case 'history': return HS.historyMeta();
   }
 }
 /** Egy forrás a források oldalához. */
@@ -328,6 +333,7 @@ export function sourceOf(table: string, column?: string, row?: number): string[]
   if (f === 'rules') { if (col.startsWith('fed.')) ids = RU.fedRuleCell(col.slice(4) as RU.FedRuleKey).src; else if (col.startsWith('st.')) { const k = col.slice(3) as RU.StRuleKey; ids = row === undefined ? [...new Set(Array.from({ length: NST }, (_, s) => RU.stRuleCell(s, k).src).flat())] : RU.stRuleCell(row, k).src; } else ids = byPrefix(SRC_MAP.rules!, col); }
   else if (f === 'elections') ids = electionSrc(col);
   else if (f === 'places') ids = PL.placesSourcesOf(col); else if (f === 'economy') ids = EC.economySourcesOf(col); else if (f === 'names') ids = NM.namesSourcesOf(col);
+  else if (f === 'hist-geo') ids = HG.histGeoSourcesOf(col); else if (f === 'history') ids = HS.historySourcesOf(col);
   else if (f === 'people-fed') {
     if (row !== undefined && (col === 'P' || col.startsWith('P.')) && !col.startsWith('P.d')) { const s = FD.fedPersonSources(row); ids = [col === 'P.b' || col === 'P.x' ? s.birth : s.identity].filter((x) => x); }
     else ids = byPrefix({ ...(FD.fedMeta() as unknown as { src: Record<string, string[] | string> }).src, ...FED_SRC }, col);
@@ -351,9 +357,27 @@ export function gradeOf(table: string, column?: string): Grade {
   return worstOf(sourceOf(f, col));
 }
 const byStatus = (f: PackFile, col: string): string => { const m = packMeta(f).status; let c = col; for (;;) { if (m[c] !== undefined) return m[c]; const k = c.lastIndexOf('.'); if (k < 0) break; c = c.slice(0, k); } const sub = Object.keys(m).filter((k) => col === '' || k.startsWith(col + '.')).map((k) => m[k]); if (!sub.length) throw new RangeError(`ismeretlen oszlop: ${f}.${col}`); return sub.every((s) => s === sub[0]) ? sub[0] : 'mixed'; };
-/** Egy sor minősége a vegyes állapotú oszlopokban (profilok, megyei eredmények, települési és megyei pénzügyek, kormányzói beiktatási napok, szövetségi költségvetési évek, szabálycellák); más oszlopnál az oszlop betűje. `null` = a sorban nincs adat. */
+/** A történelmi táblák egy sorának minősége; `undefined`, ha az oszlop nem ilyen alakú. */
+function histGradeAt(f: PackFile, col: string, row: number): Grade | null | undefined {
+  let m: RegExpExecArray | null;
+  if (f === 'hist-geo' && (m = /^p\.(d1|d2|f2|x)\.(\d{3})$/.exec(col))) return (HG.histFaceGrade(+m[2], row) || null) as Grade | null;
+  if (f === 'hist-geo' && (m = /^p\.pop\.(\d{3})$/.exec(col))) return HG.histDistricts(+m[1])[row].grade as Grade;
+  if (f !== 'history') return undefined;
+  if ((m = /^pop\.cty\.(\d{4})$/.exec(col))) { const g = HS.histCountyPopGrades(+m[1])[row] as Grade; return g === 'u' ? null : g; }
+  if ((m = /^leg\.(seats|by|vac|ctl|as)\.(\d{4})$/.exec(col))) {
+    const y = m[2], s = HS.histStarts().find((x) => x.iso.startsWith(y)); if (!s) throw new RangeError('nem történelmi kezdőév: ' + y); const c = HS.histLegComposition(s.day)[row];
+    return (m[1] === 'by' && !Object.keys(c.by).length) || (m[1] === 'vac' && c.vacant < 0) || (m[1] === 'ctl' && c.control === '') ? null : (c.grade as Grade);
+  }
+  return undefined;
+}
+/**
+ * Egy sor minősége a vegyes állapotú oszlopokban (profilok, megyei eredmények, települési és megyei pénzügyek, kormányzói beiktatási napok, szövetségi költségvetési évek, szabálycellák); más oszlopnál az oszlop betűje. `null` = a sorban nincs adat.
+ * A történelmi táblákban az oszlop végén áll a Kongresszus vagy az év: `hist-geo` `p.d1.107` (sor: lap), `p.pop.107` (sor: `histDistricts` sora); `history` `pop.cty.2008` (sor: megye), `leg.by.2009` (sor: a kezdőnap `histLegComposition` sora).
+ * A történelmi vezetők, kormánytagok és függő tények minősége magában a sorban van (`grade`).
+ */
 export function gradeAt(table: string, column: string, row: number): Grade | null {
   const [f, col] = split(table, column), w = (): Grade => worstOf(sourceOf(f, col, row)); let m: RegExpExecArray | null;
+  const h = histGradeAt(f, col, row); if (h !== undefined) return h;
   if (f === 'units' && (m = /^(st|cty|cd|sldu|sldl)\.p$/.exec(col))) { const s = UN.profileStatus(m[1] as UN.UnitLevel, row); return s === 'none' ? null : s === 'est' ? 'd' : w(); }
   if (f === 'units' && col === 'st.cap') { const c = UN.stateUnits()[row].capitalSrc; return c === null ? null : c === 'doc' ? 'o' : 't'; }
   if (f === 'lean' && (m = /^cty\.[dros](\d\d)$/.exec(col))) { const y = 2000 + +m[1], s = LN.leanCountyStatus(row, y); return s === 'none' ? null : s === 'est' ? 'd' : worstOf(['lean:' + LN.leanYearSource(y)]); }
@@ -721,6 +745,8 @@ function rawTerms(): RealTerm[][] {
     for (const j of FD.fedJustices()) add(j.row, 'J', j.chief ? 'a Legfelsőbb Bíróság elnöke' : 'legfelsőbb bírósági bíró', -1, j.oath, j.end === null ? null : j.end + 1, '', G('SC'), S('SC'));
     const now = new Set<string>(); for (const c of cabinetSeats()) if (c.gi >= 0) { now.add(c.gi + c.post.code); add(c.gi, 'C:' + c.post.code, c.post.hu, -1, c.since ?? null, null, '', c.tookOffice !== null ? 't' : c.grade, [...new Set([c.src, c.confSrc].filter((x) => x).map((x) => 'people-fed:' + x))]); }
     for (const c of FD.fedCabinetHistory()) if (c.result === 1 && !(c.adm === 8 && now.has(c.row + c.post.code))) add(c.row, 'C:' + c.post.code, `${c.post.hu} (a kezdőnap a szenátusi megerősítés napja; a távozásé nincs dokumentálva)`, -1, c.decided ?? null, null, '', G('CH'), S('CH'), 'unknown');
+    // a történelmi kezdőnapok kabinetrangú betöltői: a hivatalba lépés napja ismert, a távozásé nem
+    for (const c of FD.fedCabinetRankHolders()) { const s = ['people-fed:' + c.src]; add(c.row, 'C:' + c.post.code, `${c.post.hu} (a távozás napja nincs dokumentálva)`, -1, c.since, null, '', worstOf(s), s, 'unknown'); }
     for (const l of FD.fedLeadershipHistory()) if (l.key) add(l.row, 'X:' + l.key, FD.fedLeadPosts().find((p) => p.key === l.key)?.hu ?? l.title, -1, l.start, l.end ?? null, '', l.endEst ? 'd' : G('LH'), S('LH'), l.end !== null && l.endEst ? 'est' : undefined);
     SP.governorTerms().forEach((t) => add(giOfState(t.person), 'G:' + U(t.st), t.st === stIdx('DC') ? 'Washington polgármestere' : `kormányzó (${H(t.st)})`, t.st, nn(t.start), nn(t.end), stPar(t.party), 't', SS('gov')));
     for (const g of SP.governorsElect()) if (g.term < 0) add(giOfState(g.person), 'G:' + U(g.st), g.st === stIdx('DC') ? 'Washington polgármestere' : `kormányzó (${H(g.st)})`, g.st, g.start, null, stPar(g.party), g.dateStatus === 'r' ? 'd' : 't', SS('gov.el'));

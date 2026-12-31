@@ -27,19 +27,19 @@ test('amerikai szabályok: méret, fejléc, források', () => {
   assert.ok(bytes <= 150000, `rules.json ${bytes} bájt, a keret 150 000`);
   const m = rulesMeta();
   assert.equal(m.v, 1); assert.equal(m.asOf, '2026-12-30');
-  assert.equal(m.sources.length, 54);
-  assert.equal(new Set(m.sources.map((s) => s.id)).size, 54);
+  assert.equal(m.sources.length, 62);
+  assert.equal(new Set(m.sources.map((s) => s.id)).size, 62);
   assert.deepEqual([...new Set(m.sources.map((s) => s.kind))].sort(), ['academic', 'official', 'tertiary']); assert.equal(ruleSource('cl')?.kind, 'academic');
   assert.ok(m.sources.every((s) => s.pub.length > 2 && s.title.length > 2 && s.got >= '2026-11-01' && s.got <= m.asOf && s.lic.length >= 3));
   // a két keresési összefoglalónak nincs megnyitott oldala, ezért címe sincs; minden más forrás https-címmel áll
-  assert.deepEqual(m.sources.filter((s) => !s.url.startsWith('https://')).map((s) => [s.id, s.url, s.kind]), [['wsG', '', 'tertiary'], ['wsE', '', 'tertiary']]);
+  assert.deepEqual(m.sources.filter((s) => !s.url.startsWith('https://')).map((s) => [s.id, s.url, s.kind]), [['wsG', '', 'tertiary'], ['wsE', '', 'tertiary'], ['wsF', '', 'tertiary']]);
   // a Wikipedia és a keresési jegyzetek harmadlagos források; a Book of the States a tagállami kormányok szövetségének kiadványa
   assert.ok(m.sources.filter((s) => s.pub === 'Wikipedia' || s.id === 'rs26' || s.id.startsWith('ws')).every((s) => s.kind === 'tertiary'));
   assert.equal(ruleSource('bos21')?.kind, 'official'); assert.equal(ruleSource('crs-IF11907')?.kind, 'official'); assert.equal(ruleSource('nincs'), undefined);
   assert.ok(Object.values(m.status).every((s) => s === 'doc' || s === 'est' || s === 'mixed'));
   for (const k of stRuleKeys()) assert.ok(m.status['st.' + k], 'hiányzó státusz: st.' + k);
   for (const k of fedRuleKeys()) assert.equal(m.status['fed.' + k], fedRuleCell(k).status, 'szövetségi státusz: ' + k);
-  assert.equal(Object.keys(m.status).length, 137 + 66 + 52);
+  assert.equal(Object.keys(m.status).length, 139 + 66 + 52);
   assert.equal(m.status['ch.v'], 'mixed'); assert.equal(m.status['fch.v'], 'mixed'); assert.equal(m.status['nom.del'], 'doc'); assert.equal(m.status['debt.l'], 'doc');
   // a kulcs státusza a cellák betűiből következik: csak nem igazolt cellák → est, vegyesen → mixed
   for (const k of stRuleKeys()) {
@@ -87,7 +87,7 @@ test('amerikai szabályok: a katalógus és az adat egyezése', () => {
     });
   };
   const sk = stRuleKeys(), fk = fedRuleKeys();
-  assert.equal(sk.length, 137); assert.equal(fk.length, 66);
+  assert.equal(sk.length, 139); assert.equal(fk.length, 66);
   check(sk, RULE_KEYS, RAW.st.t, RAW.st.dom.d.split('|'), (k) => stRuleColumn(k as StRuleKey), 'tagállami');
   check(fk, FED_RULE_KEYS, RAW.fed.t, RAW.fed.dom.d.split('|'), (k) => [fedRuleCell(k as FedRuleKey).v], 'szövetségi');
   // a szövetségi alapértékek a dokumentált mai értékek
@@ -101,8 +101,8 @@ test('amerikai szabályok: a katalógus és az adat egyezése', () => {
 test('amerikai szabályok: cellák száma, bizonyítási betűk, státuszok', () => {
   const n = { o: 0, c: 0, u: 0, '-': 0, n: 0 } as Record<string, number>;
   for (const k of stRuleKeys()) { const p = stRuleProofs(k); assert.equal(p.length, 56); for (const ch of p) n[ch]++; }
-  assert.deepEqual(n, { o: 5001, c: 1324, u: 368, '-': 643, n: 336 });
-  assert.equal(n.o + n.c + n.u + n['-'] + n.n, 137 * 56);
+  assert.deepEqual(n, { o: 4998, c: 1345, u: 369, '-': 654, n: 418 });
+  assert.equal(n.o + n.c + n.u + n['-'] + n.n, 139 * 56);
   const f = { o: 0, c: 0, u: 0 } as Record<string, number>;
   for (const k of fedRuleKeys()) { const c = fedRuleCell(k); assert.ok(c.proof !== null && c.v !== null, 'szövetségi cella érték nélkül: ' + k); f[c.proof]++; }
   assert.deepEqual(f, { o: 46, c: 16, u: 4 });
@@ -130,7 +130,7 @@ test('amerikai szabályok: cellák száma, bizonyítási betűk, státuszok', ()
   assert.equal(ruleGrade(stRuleCell(ix('LA'), 'prim.type.house')), 'u'); assert.equal(ruleGrade(stRuleCell(ix('GU'), 'prim.type')), null);
   const grades = { o: 0, c: 0, t: 0, u: 0 } as Record<string, number>;
   for (const k of stRuleKeys()) for (let st = 0; st < 56; st++) { const g = ruleGrade(stRuleCell(st, k)); if (g !== null) grades[g]++; }
-  assert.deepEqual(grades, { o: 1269, c: 3739, t: 1317, u: 368 });
+  assert.deepEqual(grades, { o: 1269, c: 3736, t: 1338, u: 369 });
   // a betű az első forrást követi: a FEC csak a pótválasztás napját közli, a küszöb a Wikipédiából való
   for (const k of ['prim.runoff', 'red.mid'] as const) for (let st = 0; st < 51; st++) { const c = stRuleCell(st, k); if (c.proof !== null && c.proof !== 'u') assert.equal(ruleGrade(c), ruleSource(c.src[0])!.kind === 'tertiary' ? 't' : 'o', `${U[st]} ${k}`); }
 });
@@ -179,7 +179,7 @@ test('amerikai szabályok: a forráskatalógusok által igazolt országos számo
 
 test('amerikai szabályok: kézzel ellenőrzött tagállami értékek', () => {
   assert.equal(val('VA', 'gov.limit'), '1c'); assert.equal(val('CA', 'gov.limit'), '2a'); assert.equal(val('TX', 'gov.limit'), '0');
-  assert.equal(val('NE', 'leg.uni'), 1); assert.equal(val('NE', 'leg.np'), 1); assert.equal(val('NE', 'leg.u.seats'), 49); assert.equal(val('NE', 'leg.limit.u'), 't2');
+  assert.equal(val('NE', 'leg.uni'), 1); assert.equal(val('NE', 'leg.np'), 1); assert.equal(val('NE', 'leg.u.seats'), 49); assert.equal(val('NE', 'leg.limit.u'), 'c2');
   assert.equal(val('NH', 'leg.l.seats'), 400); assert.equal(val('PA', 'leg.l.seats'), 203); assert.equal(val('MN', 'leg.u.seats'), 67); assert.equal(val('AK', 'leg.u.seats'), 20);
   assert.deepEqual([val('CA', 'leg.u.seats'), val('CA', 'leg.l.seats'), val('TX', 'leg.u.seats'), val('TX', 'leg.l.seats')], [40, 80, 31, 150]);
   assert.deepEqual(where('leg.l.term', (v) => v === 4), ['AL', 'LA', 'MD', 'MS', 'ND', 'PR']);
@@ -226,7 +226,7 @@ test('amerikai szabályok: kézzel ellenőrzött tagállami értékek', () => {
 
 test('amerikai szabályok: tagállami változáslista és korábbi állapotok', () => {
   const ch = stRuleChanges();
-  assert.equal(ch.length, 203);
+  assert.equal(ch.length, 246);
   assert.ok(ch.every((r) => r.st >= 0 && r.st < 56 && isStRuleKey(r.key) && r.lo < r.hi && (r.proof === 'o' || r.proof === 'c' || r.proof === 'u')));
   // a sorok kulcsonként és egységenként időrendben állnak, átfedés nélkül; az értékek a kulcs tartományába esnek
   ch.forEach((r, i) => {
@@ -247,7 +247,7 @@ test('amerikai szabályok: tagállami változáslista és korábbi állapotok', 
   assert.ok(gaOld.proof === 'o' || gaOld.proof === 'c'); assert.ok(gaOld.src.length > 0 && gaOld.src.every((id) => ruleSource(id)));
   assert.deepEqual(stRuleAt(ix('GA'), 'gen.runoff.wk', day('2022-01-01')), { v: 4, status: 'doc', exact: true, alt: null, back: false, hist: false, proof: gaNow.proof, src: gaNow.src, asOf: gaNow.asOf });
   // az adott napi érték forrásminősége: nem igazolt sor → u; adat nélküli időszak és adat nélküli cella → nincs forrás
-  assert.equal(ruleGrade(stRuleAt(ix('NC'), 'prim.runoff', day('2017-01-01'))), 'u'); assert.equal(ruleGrade(stRuleAt(ix('WY'), 'leg.u.seats', day('2023-01-01'))), null);
+  assert.equal(ruleGrade(stRuleAt(ix('NC'), 'prim.runoff', day('2017-01-01'))), 'u'); assert.equal(ruleGrade(stRuleAt(ix('ID'), 'leg.limit.u', day('2001-01-21'))), null);
   assert.deepEqual(stRuleAt(ix('GU'), 'prim.type', day('2021-01-01')), { v: RULE_KEYS['prim.type'].def, status: 'none', exact: true, alt: null, back: false, hist: false, proof: null, src: [], asOf: 0 });
   for (const k of stRuleKeys()) for (let st = 0; st < 56; st++) for (const d of ['2001-01-01', '2021-01-01', '2027-01-01']) {
     const a = stRuleAt(st, k, day(d));
@@ -273,9 +273,9 @@ test('amerikai szabályok: tagállami változáslista és korábbi állapotok', 
   assert.deepEqual(at('AZ', 'gov.lg', '2025-01-01'), [0, 'doc']); assert.deepEqual(at('AZ', 'gov.lg', '2026-11-03'), [1, 'doc']);
   assert.deepEqual(at('AZ', 'gov.succ', '2026-12-31'), ['ss', 'doc']); assert.deepEqual(at('AZ', 'gov.succ', '2027-01-01'), ['ss', 'est']); assert.deepEqual(at('AZ', 'gov.succ', '2027-02-01'), ['lg', 'doc']);
   assert.equal(stRuleAt(ix('AZ'), 'gov.succ', day('2027-01-01')).alt, 'lg');
-  // Wyoming: 30 szenátor 2022 előtt; 2022 és a mai forrás évjárata között nincs dokumentált érték
+  // Wyoming: 30 szenátor és 60 képviselő a 2022-ben választott törvényhozás első napjáig (2023. január első hétfője)
   assert.deepEqual(at('WY', 'leg.u.seats', '2021-01-01'), [30, 'doc']); assert.deepEqual(at('WY', 'leg.l.seats', '2021-01-01'), [60, 'doc']);
-  assert.deepEqual(at('WY', 'leg.u.seats', '2023-01-01'), [31, 'none']); assert.deepEqual(at('WY', 'leg.u.seats', '2026-06-01'), [31, 'doc']);
+  assert.deepEqual(at('WY', 'leg.u.seats', '2023-01-01'), [30, 'doc']); assert.equal(at('WY', 'leg.u.seats', '2023-01-02')[0], 31); assert.deepEqual(at('WY', 'leg.u.seats', '2026-06-01'), [31, 'doc']);
   // előválasztási rendszerek
   assert.deepEqual(at('CA', 'prim.type', '2009-01-01'), ['pp', 'doc']); assert.deepEqual(at('CA', 'prim.type', '2017-01-01'), ['t2', 'doc']); assert.deepEqual(at('CA', 'prim.type', '1999-01-01'), ['b', 'est']);
   assert.deepEqual(at('WA', 'prim.type', '2009-01-01'), ['t2', 'doc']); assert.equal(at('WA', 'prim.type', '2005-01-01')[0], 'o'); assert.equal(at('AK', 'prim.type', '2021-01-01')[0], 'pp');
@@ -307,7 +307,7 @@ test('amerikai szabályok: tagállami változáslista és korábbi állapotok', 
   assert.deepEqual(atStart, ['AZ gov.succ']);
   // ennyi cella értéke tér el a maitól az öt történelmi kezdőnapon (2001, 2009, 2017, 2021, 2025) a változáslista szerint,
   // és ennyi esik közülük csak évre vagy hónapra ismert változás évébe (2017: Vermont; 2021: kilenc; 2025: tizenegy cella)
-  assert.deepEqual(differ, [154, 142, 114, 75, 26]);
+  assert.deepEqual(differ, [186, 162, 127, 85, 26]);
   assert.deepEqual(inexact, [0, 0, 1, 9, 11]);
 });
 
@@ -477,4 +477,35 @@ test('amerikai szabályok: új térképek és intézményi népszavazások 2025�
   // többségi igen ellenére elbukott kérdések: a megerősítési küszöb magasabb az egyszerű többségnél
   const lost = bm.filter((b) => !b.passed && b.yes >= 50);
   assert.deepEqual(lost.map((b) => [U[b.st], b.name, b.yes, val(U[b.st], 'amend.ratify')]), [['CO', 'Amendment 85', 51.15, 'p55'], ['NH', 'Abolish Office of Register of Probate Amendment', 64.77, 'p67']]);
+});
+
+test('amerikai szabályok: a javított kétes cellák (README-fixes.md)', () => {
+  // törvényhozási cikluskorlátok: Arkansas tizenkét egymást követő év, Dél-Dakota négy egymást követő kétéves ciklus mindkét házban
+  assert.deepEqual([val('AR', 'leg.limit.u'), val('AR', 'leg.limit.l'), val('AR', 'leg.limit.ret')], ['y12', 'y12', 1]);
+  assert.deepEqual([val('SD', 'leg.limit.u'), val('SD', 'leg.limit.l'), val('SD', 'leg.limit.ret')], ['c4', 'c4', 1]);
+  assert.deepEqual([val('LA', 'leg.limit.u'), val('LA', 'leg.limit.l'), val('ME', 'leg.limit.u'), val('OH', 'leg.limit.u'), val('OH', 'leg.limit.l'), val('FL', 'leg.limit.l')], ['c3', 'c3', 'c4', 'c2', 'c4', 'c4']);
+  assert.deepEqual(where('leg.limit.ret', (v) => v === 0), ['CA', 'MI', 'MO', 'NV', 'ND', 'OK']); // élethosszig szóló korlát
+  // a c kód egymást követő ciklust jelent, ezért kihagyás után vissza lehet térni; ahol nincs korlát, a kulcs nem értelmezhető
+  for (const st of S50) { const u = String(val(st, 'leg.limit.u')), r = stRuleCell(ix(st), 'leg.limit.ret'); assert.equal(r.status === 'na', u === '0', st); if (u[0] === 'c') assert.equal(r.v, 1, st); }
+  assert.equal(at('AR', 'leg.limit.l', '1990-01-01')[1], 'none'); assert.deepEqual(['2001-01-21', '2017-01-21', '2020-12-31', '2021-01-21'].map((d) => at('AR', 'leg.limit.l', d)[0]), ['t3', 'y16', 'y16', 'y12']);
+  assert.deepEqual([at('ND', 'leg.limit.u', '2021-01-21'), at('MI', 'leg.limit.u', '2021-01-21'), at('CA', 'leg.limit.l', '2009-01-21')], [['0', 'doc'], ['t2', 'doc'], ['t3', 'doc']]);
+  for (const st of ['ID', 'UT', 'WY']) assert.equal(at(st, 'leg.limit.u', '2001-01-21')[1], 'none', st);
+  // az általános választás második fordulójának köre
+  assert.deepEqual(['GA', 'LA', 'MS'].map((st) => val(st, 'gen.runoff.scope')), ['all', 'all', 'sw']); assert.equal(stRuleCell(ix('AL'), 'gen.runoff.scope').status, 'na');
+  // az Északi-Mariana-szigetek főügyésze 2015. január 12. óta választott; Oregonban 2012. június 29. óta nincs választott oktatási vezető
+  assert.deepEqual([at('MP', 'exec.ag', '2009-01-21')[0], at('MP', 'exec.ag', '2015-01-12')[0], val('MP', 'exec.ag')], ['a', 'e', 'e']);
+  assert.deepEqual([at('OR', 'exec.edu', '2009-01-21')[0], at('OR', 'exec.edu', '2017-01-21')[0], val('OR', 'exec.edu')], ['e', 'a', 'a']);
+  // Amerikai Szamoa felsőháza: négyéves megbízatás; a négyévenkénti rend nem igazolt
+  assert.equal(val('AS', 'leg.u.term'), 4); assert.deepEqual([stRuleCell(ix('AS'), 'leg.u.stagger').v, stRuleCell(ix('AS'), 'leg.u.stagger').proof], ['p', 'u']);
+});
+
+test('amerikai szabályok: dátumozott kamarai létszámok', () => {
+  const seats = (st: string, h: 'u' | 'l', d: string) => at(st, h === 'u' ? 'leg.u.seats' : 'leg.l.seats', d)[0];
+  assert.deepEqual(['2001-01-21', '2002-12-31', '2003-01-01', '2009-01-21', '2012-12-31', '2013-01-01', '2025-01-21'].map((d) => seats('NY', 'u', d)), [61, 61, 62, 62, 62, 63, 63]);
+  assert.deepEqual([seats('ND', 'u', '2001-01-21'), seats('ND', 'l', '2001-01-21'), seats('ND', 'u', '2002-12-01'), seats('ND', 'l', '2002-12-01')], [49, 98, 47, 94]);
+  assert.deepEqual([seats('RI', 'u', '2003-01-06'), seats('RI', 'l', '2003-01-06'), seats('RI', 'u', '2003-01-07'), seats('RI', 'l', '2003-01-07')], [50, 100, 38, 75]);
+  // a korábbi körzetszerkezet helyösszege ugyanaz, mint a korábbi létszám
+  for (const st of ['NY', 'ND', 'RI', 'WY']) for (const h of ['u', 'l'] as const) for (const d of ['2001-01-21', '2009-01-21', '2017-01-21', '2025-01-21']) {
+    const m = String(at(st, h === 'u' ? 'leg.u.mmd' : 'leg.l.mmd', d)[0]), n = m.split(' ').reduce((a, x) => { const [p, q] = x.split('x').map(Number); return a + p * q; }, 0); assert.equal(n, seats(st, h, d), `${st} ${h} ${d}`);
+  }
 });

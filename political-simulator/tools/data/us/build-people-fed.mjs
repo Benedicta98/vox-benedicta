@@ -448,6 +448,8 @@ const LEAD = {
   'S|Democratic Outreach Vice Chair': ['sdov', 'D', 'a szenátusi demokrata kapcsolattartás helyettes vezetője'], 'S|Democratic Caucus Secretary': ['sdse', 'D', 'a szenátusi demokrata frakció titkára'],
   'S|Democratic Caucus Deputy Secretary': ['sdds', 'D', 'a szenátusi demokrata frakció helyettes titkára'], 'S|Democratic Chief Deputy Whip': ['sdcd', 'D', 'a szenátusi demokrata frakcióvezető-helyettes első helyettese'],
   'S|Democratic House Liaison': ['sdhl', 'D', 'a szenátusi demokraták képviselőházi összekötője'], 'S|Democratic Freshman Class Representative': ['sdfr', 'D', 'az új demokrata szenátorok képviselője'],
+  // a lista végén áll, mert az L sorok a poszt sorszámára mutatnak; betöltőt csak a történelmi kezdőnapok táblája (history.json) ad hozzá
+  'S|DSCC Chair': ['dscc', 'D', 'a Demokrata Szenátusi Kampánybizottság (DSCC) elnöke'],
 };
 const LT = Object.entries(LEAD).map(([k, v]) => [v[0], k[0], v[1], v[2]]);
 must(new Set(LT.map((x) => x[0])).size === LT.length, 'kétszer szereplő vezetői kulcs');
@@ -661,8 +663,8 @@ function cabPerson(rawName, srcNote) {
   const r = addPerson({ n: name, src: 4, cs: srcNote }); indexPerson(r); return r;
 }
 // a csak kormánytagként szereplő személy kiírt forráskódja aszerint, hogy melyik forrás nevezte meg először: a Fehér Ház oldala (4),
-// a Szenátus kabinetjelölési táblái (6) vagy a Wikipédia kormányoldala a kutatási jegyzeten át (7, harmadlagos)
-const CAB_SRC = { 'Fehér Ház': 4, Szenátus: 6, 'kutatási jegyzet': 7 };
+// a Szenátus kabinetjelölési táblái (6), a Wikipédia kormányoldala a kutatási jegyzeten át (7, harmadlagos) vagy a poszt Wikipédia-oldala (8–12, harmadlagos)
+const CAB_SRC = { 'Fehér Ház': 4, Szenátus: 6, 'kutatási jegyzet': 7, wpwhcos: 8, wpdci: 9, wpcia: 10, wpomb: 11, wpdni: 12 };
 const srcOut = (p) => { if (p.src !== 4) return p.src; const c = CAB_SRC[p.cs]; must(c, 'ismeretlen forrás a kormánytagnál: ' + p.n); return c; };
 
 // a hivatalban lévő kormány: a Fehér Ház oldala (21 tag) + a szenátusi megerősítések; a hivatalba lépés napja és a kabinetfőnök a kutatási jegyzet 3. táblájából (Wikipédia, harmadlagos)
@@ -790,6 +792,27 @@ const LONG = [];
   LONG.push([435 + i, t.s, day('2029-01-03')]);
   rec('H120', 'D:PR', 'a ciklus', `Clerk (megválasztott-lista): megválasztva ${s.elected}; congress-legislators: a ciklus vége ${t.raw.end}`, 'kutatási jegyzet: négyéves ciklus, a hely 2026-ban nem volt választáson (a ciklus vége 2029-01-03)'); }
 
+// ---------------------------------------------------------------- kabinetrangú posztok betöltői a történelmi kezdőnapokon, akiknek ez a posztja máshol nem szerepel a csomagban
+// CE sor: [kezdőnap, poszt, személy, a hivatalba lépés napja, a szenátusi megerősítés napja (0 = nincs dokumentálva vagy nem kell hozzá), forrás]. A személyek a személytábla VÉGÉRE kerülnek: a korábbi sorszámok nem változnak.
+const N_BEFORE_CE = people.length, CE = [];
+// Akit a csomag más névalakkal már ismer (érték: a meglévő sor neve): nem kap új sort, a másik névalakja a valós nevek szűrője miatt a névváltozatok közé kerül. Születési évet nem kap, mert attól az állandó kulcsa megváltozna.
+// Andy Card: a szócikke (wpbio, 1387409732) szerint ugyanő volt 1992–1993-ban közlekedési miniszter; a szenátusi tábla „Andrew Card, Jr.” néven sorolja fel.
+const CE_SAME = { 'Andy Card': 'Andrew Card Jr.' };
+{ let h = 0x811c9dc5; for (const c of people.map((p) => p.n).join('|')) h = Math.imul(h ^ c.codePointAt(0), 0x01000193) >>> 0;
+  must(N_BEFORE_CE === 2303 && h === 457634522, 'a személytábla korábbi sorai megváltoztak: ' + N_BEFORE_CE + ' ' + h); }
+{ const rows = csv(path.join(STAGE, 'hist/federal/cabinet.csv')).filter((r) => r.flags.split(';').includes('not_in_pack')); must(rows.length === 8, 'nem nyolc kabinetrangú betöltő: ' + rows.length);
+  const bio = csv(path.join(EC, 'cabinet_rank_persons.csv')); must(bio.length === 8 && bio.every((b) => /^19\d\d$/.test(b.born)), 'a nyolc betöltő születési éve');
+  const SRC_CE = { 'wp-cia-dci': 'wpdci', 'wp-cia': 'wpcia', 'wp-omb': 'wpomb', 'wp-dni': 'wpdni', 'wp-whcos': 'wpwhcos' };
+  for (const r of rows) {
+    const pi = CP.findIndex((x) => x[0] === r.post), s = SRC_CE[r.source.split(';').find((x) => x.startsWith('wp-'))]; must(pi >= 15 && s && (r.status === 'in_office' || r.status === 'continuing') && !r.person_key, 'váratlan kabinetsor: ' + r.post + ' ' + r.start);
+    const n = people.length, same = CE_SAME[r.name], hit = same ? people.map((x, i) => (x.n === same ? i : -1)).filter((i) => i >= 0) : [], b = bio.find((x) => x.name === r.name); must(b, 'nincs születési év: ' + r.name); let p;
+    if (same) { must(hit.length === 1 && !people[hit[0]].f && !people[hit[0]].b, 'a más névalakkal szereplő betöltő sora megváltozott: ' + same); p = hit[0]; people[p].f = r.name; }
+    else { p = cabPerson(r.name, s); must(p === n, 'a betöltő már szerepel a személytáblában: ' + r.name); people[p].b = +b.born; }
+    must(day(r.in_office_since) <= day(r.start) && (!r.confirmed || day(r.confirmed) <= day(r.in_office_since)), 'a hivatalba lépés napja nem illik a kezdőnaphoz: ' + r.name);
+    CE.push([day(r.start), pi, p, day(r.in_office_since), day0(r.confirmed), s]);
+  } }
+must(people.length === N_BEFORE_CE + 7 && CE.length === 8, 'hét új személy, nyolc betöltő');
+
 // ---------------------------------------------------------------- a formális névalak megtartása és a hiányok
 const reduce = (name) => { const t = nkey(name).split(' '); return t.length < 2 ? t[0] : t[0] + ' ' + t[t.length - 1]; };
 for (const p of people) { p.a = p.f && p.f !== p.n && (p.src >= 3 || reduce(p.f) !== reduce(p.n)) ? p.f : ''; }
@@ -834,12 +857,19 @@ const meta = {
     { id: 'wh', pub: 'The White House', title: 'The Cabinet (page modified 2026-10-01)', url: 'https://www.whitehouse.gov/administration/the-cabinet/', got: '2026-12-30', lic: 'US government work, not copyright protected', kind: 'official' },
     { id: 'sencab', pub: 'U.S. Senate', title: 'Cabinet nominations, nine tables 1977-2026', url: 'https://www.senate.gov/legislative/nominations/Trump_47_cabinet.htm', got: '2026-12-30', lic: 'US government work', kind: 'official' },
     { id: 'wpcab', pub: 'Wikipedia', title: 'Second cabinet of Donald Trump (rev. 1393775997); Cabinet of the United States (rev. 1385243396)', url: 'https://en.wikipedia.org/w/index.php?title=Second_cabinet_of_Donald_Trump&oldid=1393775997', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
+    { id: 'wpwhcos', pub: 'Wikipedia', title: 'White House Chief of Staff (rev. 1392284066)', url: 'https://en.wikipedia.org/w/index.php?title=White_House_Chief_of_Staff&oldid=1392284066', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
+    { id: 'wpdci', pub: 'Wikipedia', title: 'Director of Central Intelligence (rev. 1391424196)', url: 'https://en.wikipedia.org/w/index.php?title=Director_of_Central_Intelligence&oldid=1391424196', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
+    { id: 'wpcia', pub: 'Wikipedia', title: 'Director of the Central Intelligence Agency (rev. 1390546772)', url: 'https://en.wikipedia.org/w/index.php?title=Director_of_the_Central_Intelligence_Agency&oldid=1390546772', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
+    { id: 'wpomb', pub: 'Wikipedia', title: 'Office of Management and Budget (rev. 1389727730)', url: 'https://en.wikipedia.org/w/index.php?title=Office_of_Management_and_Budget&oldid=1389727730', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
+    { id: 'wpdni', pub: 'Wikipedia', title: 'Director of National Intelligence (rev. 1392460393)', url: 'https://en.wikipedia.org/w/index.php?title=Director_of_National_Intelligence&oldid=1392460393', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
+    { id: 'wpbio', pub: 'Wikipedia', title: 'birth years of seven cabinet-rank officials, and the identity of Andy Card with Andrew Card Jr. (revisions: George Tenet 1387400554, Andrew Card 1387409732, Michael Hayden 1388048665, Peter Orszag 1383148913, Reince Priebus 1391414954, Avril Haines 1392487769, Ron Klain 1388959425, Susie Wiles 1393637181)', url: 'https://en.wikipedia.org/w/index.php?oldid=1387400554', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
+    { id: 'senv117', pub: 'U.S. Senate', title: 'Roll call votes, 117th Congress, 1st session', url: 'https://www.senate.gov/legislative/LIS/roll_call_lists/vote_menu_117_1.xml', got: '2026-12-30', lic: 'US government work', kind: 'official' },
     { id: 'scotus', pub: 'Supreme Court of the United States', title: 'Justices 1789 to Present', url: 'https://www.supremecourt.gov/about/members_text.aspx', got: '2026-12-30', lic: 'US government work', kind: 'official' },
     { id: 'sennom', pub: 'U.S. Senate', title: 'Supreme Court Nominations (1789-Present)', url: 'https://www.senate.gov/legislative/nominations/SupremeCourtNominations1789present.htm', got: '2026-12-30', lic: 'US government work', kind: 'official' },
     { id: 'wpj', pub: 'Wikipedia', title: `List of justices of the Supreme Court of the United States (rev. ${WJ_REV})`, url: `https://en.wikipedia.org/w/index.php?title=List_of_justices_of_the_Supreme_Court_of_the_United_States&oldid=${WJ_REV}`, got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
   ],
   // a személysor forráskódja (P.src) → források: [azonosság és név, születési év és nem]
-  psrc: [['leg', 'leg'], ['clerk120', 'wd'], ['wp120', 'wd'], ['leg', 'leg'], ['wh', ''], ['scotus', 'wpj'], ['sencab', ''], ['wpcab', '']],
+  psrc: [['leg', 'leg'], ['clerk120', 'wd'], ['wp120', 'wd'], ['leg', 'leg'], ['wh', ''], ['scotus', 'wpj'], ['sencab', ''], ['wpcab', ''], ['wpwhcos', 'wpbio'], ['wpdci', 'wpbio'], ['wpcia', 'wpbio'], ['wpomb', 'wpbio'], ['wpdni', 'wpbio']],
   cite: { vv: VV_CITE },
   // oszlopok állapota: doc = forrásból átvett érték; est = becslés vagy szabállyal származtatott érték; mixed = soronként eltér (a sor állapotoszlopa vagy a megjegyzés mondja meg)
   status: {
@@ -847,14 +877,14 @@ const meta = {
     'T.p': 'doc', 'T.k': 'doc', 'T.s': 'doc', 'T.u': 'doc', TH: 'doc', TC: 'doc', TA: 'doc', TP: 'est',
     geo: 'doc', 'C119.H': 'doc', 'C119.D': 'doc', 'C119.S': 'doc', 'C119.vac': 'doc', 'C119.long': 'est', 'C120.H': 'doc', 'C120.D': 'doc', 'C120.S': 'doc', 'C120.sp': 'doc',
     'CL.exp': 'doc', 'CL.next': 'est', K: 'doc', 'K.ratio': 'mixed', 'K.rank': 'mixed', KM: 'doc', LT: 'doc', L: 'doc', LHT: 'doc', LH: 'doc', 'LH.end': 'mixed',
-    CA: 'doc', CM: 'doc', EX: 'doc', CP: 'doc', CC: 'doc', ADM: 'doc', CH: 'doc', SC: 'doc', 'SC.seat': 'est', PEND: 'mixed', miss: 'doc', REC: 'doc', hu: 'est',
+    CA: 'doc', CM: 'doc', EX: 'doc', CP: 'doc', CC: 'doc', CE: 'doc', ADM: 'doc', CH: 'doc', SC: 'doc', 'SC.seat': 'est', PEND: 'mixed', miss: 'doc', REC: 'doc', hu: 'est',
   },
   // táblánkénti forrásazonosítók (a sources lista id mezői); ahol soronként változik, ott a sor megfelelő oszlopa mondja meg
   src: {
     P: 'P.src -> psrc', 'P.d1': ['vv'], 'P.d2': ['vv'], NP: ['vv'], T: ['leg'], TH: ['leg'], TC: ['leg'], TA: ['leg'], TP: ['leg'],
     'C119.H': ['clerk', 'clerksvc', 'leg'], 'C119.D': ['clerk', 'clerksvc', 'leg'], 'C119.S': ['senate', 'leg'], 'C119.vac': ['clerk'], 'C119.long': ['leg', 'research'], 'C120.H': ['clerk120'], 'C120.D': ['clerk120'], 'C120.S': ['wp120'], 'C120.sp': ['research'],
     CL: ['senate'], K: ['clerk', 'senate'], KM: ['clerk', 'senate'], L: 'L[4]', LH: ['leg'], CA: ['research', 'wpc'], CM: ['wpc'], EX: ['leg', 'nara'], CP: ['wh', 'sencab'],
-    CC: 'CC[9], CC[10]; CC[6], CC[7]: wpcab', ADM: ['sencab', 'leg'], CH: ['sencab'], SC: ['scotus', 'sennom', 'leg'], PEND: 'PEND[8]',
+    CC: 'CC[9], CC[10]; CC[6], CC[7]: wpcab', CE: ['wpwhcos', 'wpdci', 'wpcia', 'wpomb', 'wpdni', 'senv117'], ADM: ['sencab', 'leg'], CH: ['sencab'], SC: ['scotus', 'sennom', 'leg'], PEND: 'PEND[8]',
   },
   notes: [
     'A kezdőnapon (2027-01-01) a 119. Kongresszus ül a 2026-12-31-i állapot szerint (C119); a 120. Kongresszus 2027-01-03-án alakul meg a megválasztott névsorral (C120).',
@@ -862,6 +892,7 @@ const meta = {
     'A DW-NOMINATE pontszám (P.d1, P.d2) a Voteview statisztikai becslése a név szerinti szavazásokból, nem hivatalos ideológiai besorolás; megjelenítésekor a meta.cite.vv hivatkozás kötelező. A 120. Kongresszus új tagjainak nincs pontszámuk. Az NP tábla a kongresszusonkénti Nokken–Poole-pontszám első dimenziója 1993 óta (ugyancsak a Voteview becslése): személyenként n darab [kongresszus, pontszám × 1000].',
     'A 120. Szenátus névsora, a bejelentett vezetők, a csoporttagságok, az új tagok születési éve és neme, valamint a kormánytagok hivatalba lépésének napja harmadlagos forrásból (Wikipédia, Wikidata) származik; a forrás soronként jelölt.',
     'A kormány története (CH) a Szenátus kabinetjelölési tábláiból áll: csak a 15 minisztérium vezetői, a megerősítés napjával. Távozási nap, megbízott vezetők és kabinetrangú posztok nincsenek a forrásban; 1977 előtti adat nincs.',
+    'CE: nyolc kabinetrangú tisztségviselő a történelmi kezdőnapokon (2001, 2009, 2017, 2021, 2025), akiknek ezt a posztját a csomag más táblája nem közli: poszt, hivatalba lépés napja, és ahol dokumentált, a szenátusi megerősítés napja. Távozási nap nincs a táblában. A posztok teljes listája a kezdőnapokra a history.json-ban van.',
     'A bírói helyek számozása (SC.seat: 0 főbíró, 1–10 társbírói helyek) a Szenátus „To Replace” oszlopának láncolásából származik, nem hivatalos számozás.',
     'Tennessee 1. osztályú szenátusi helyének megüresedése (2027-01-16, a kormányzói beiktatás napja; a szenátusi helyekről szóló jegyzet 2027-01-17-et ír) várható, de az utód nincs megnevezve: a változás állapota „exp”, a betöltést a motor szimulálja.',
     'K.ratio: a képviselőházi helyarány a Clerk hivatalos aránya (doc), a szenátusi a felsorolt tagokból számolt (est). K.rank: a szenátusi rangidős kisebbségi tag a forrás megjelölése (doc), a képviselőházi a kisebbségi lista első helye (est).',
@@ -896,7 +927,7 @@ const out = {
   LT, L, LHT: LHT.map((t) => [t, LH_KEY[t] ?? '']), LH,
   CA, CM: { c: encInts(CM.map((x) => x[0]), { delta: true }), p: encInts(CM.map((x) => x[1])) },
   EX: Object.fromEntries(['p', 't', 'q', 's', 'e', 'h'].map((c) => [c, encInts(EXT.map((x) => x[c]))])),
-  CP, CC, ADM: admPres, CH,
+  CP, CC, CE, ADM: admPres, CH,
   SC: Object.fromEntries(['p', 'seat', 'by', 'bq', 'o', 'e', 'nm', 'cf', 'y', 'n', 'om'].map((c) => [c, encInts(SCT.map((x) => x[c]))])),
   PEND,
   miss: { b: missB, x: missX },
@@ -923,7 +954,7 @@ must(!SCT.some((x) => x.o === 0) && !LH.some((r) => r[2] === 0) && !EXT.some((x)
 for (const k of K) for (const c of [7, 8, 9]) must(k[c] < 0 || KM.p.some((p, i) => p === k[c] && K[KM.c[i]][0] === k[0]), 'a bizottsági tisztségviselő nem tagja a bizottságnak: ' + k[0]);
 const bytes = write('people-fed.json', out, MAX);
 const size = (o) => Buffer.byteLength(JSON.stringify(o));
-say(`személyek: ${people.length} (Kongresszus 1993 óta ${N_LEG}, új képviselők ${N_NEWH}, új szenátorok ${N_NEWS}, elnökök és alelnökök ${N_EXEC}, kormánytagok ${people.filter((p) => p.src === 4).length} (a Fehér Ház oldaláról ${people.filter((p) => srcOut(p) === 4).length}, a Szenátus tábláiból ${people.filter((p) => srcOut(p) === 6).length}, a Wikipédiáról ${people.filter((p) => srcOut(p) === 7).length}), bírák ${people.filter((p) => p.src === 5).length})`);
+say(`személyek: ${people.length} (Kongresszus 1993 óta ${N_LEG}, új képviselők ${N_NEWH}, új szenátorok ${N_NEWS}, elnökök és alelnökök ${N_EXEC}, kormánytagok ${people.filter((p) => p.src === 4).length} (a Fehér Ház oldaláról ${people.filter((p) => srcOut(p) === 4).length}, a Szenátus tábláiból ${people.filter((p) => srcOut(p) === 6).length}, a Wikipédia kormányoldaláról ${people.filter((p) => srcOut(p) === 7).length}, a történelmi kezdőnapokhoz ${people.filter((p) => srcOut(p) >= 8).length}), bírák ${people.filter((p) => p.src === 5).length})`);
 say(`ciklusok: ${termRows.length}; cikluson belüli pártváltás: ${TA.length} sor; kinevezés vagy időközi választás: ${TH.length}; független tag frakciója: ${TC.length}; 1993 előtt kezdődő folyamatos szolgálat: ${TP.length}`);
 say(`119. Kongresszus (2026-12-31): Képviselőház ${h119q[PR_]} R / ${h119q[PD]} D / ${h119q[PI]} I / ${h119q[-1]} üres, küldöttek ${d119q[PR_]} R / ${d119q[PD]} D; Szenátus ${s119q[PR_]} R / ${s119q[PD]} D / ${s119q[PI]} I; osztályok ${clCount[1]}/${clCount[2]}/${clCount[3]}`);
 say(`a jelenlegi szolgálat kezdete (Clerk szolgálati táblázat, 437 hely) a cikluslánc kezdetéhez képest: azonos ${svcStat.same}, legfeljebb 50 nappal korábbi ${svcStat.early} (ebből január 3.: ${svcStat.jan3}), más eltérés ${svcStat.diff}`);

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   fedAllTerms, fedCabPosts, fedCabinet, fedCabinetHistory, fedCaucuses, fedCaucusesOf, fedCommittees, fedCommitteesOf, fedCongressDay, fedCourtOn, fedDelegates,
   fedExecTerms, fedFirstOffice, fedHouse, fedJustices, fedLastConfirmedOn, fedLeadPosts, fedLeaderOn, fedLeaderRows, fedLeadership, fedLeadershipHistory, fedMembers, fedMeta,
-  fedMissing, fedNokkenPoole, fedNominate, fedParties, fedPending, fedPeople, fedPerson, fedPersonCount, fedPersonKey, fedPersonSources, fedPresidentOn, fedRealNames, fedReconciliation,
+  fedMissing, fedNokkenPoole, fedNominate, fedParties, fedPending, fedPeople, fedPerson, fedPersonCount, fedCabinetRankHolders, fedPersonKey, fedPersonSources, fedPresidentOn, fedRealNames, fedReconciliation,
   fedRowByBioguide, fedRowByKey, fedSeatsOn, fedSenate, fedServiceStart, fedSittingJustices, fedSpecialElections, fedStates, fedTermParty, fedTerms, fedVacancies,
   fedVicePresidentOn, fedVoteviewCitation,
 } from '../src/usa/pack-people-fed.ts';
@@ -22,8 +22,8 @@ test('szövetségi személyek: méret, fejléc, források, státuszok, hivatkoz�
   assert.ok(bytes <= 340000, `people-fed.json ${bytes} bájt, a keret 340 000`);
   const m = fedMeta();
   assert.equal(m.v, 1); assert.equal(m.asOf, '2026-12-30');
-  assert.equal(m.sources.length, 17);
-  assert.equal(new Set(m.sources.map((s) => s.id)).size, 17, 'a forrásazonosítók egyediek');
+  assert.equal(m.sources.length, 24);
+  assert.equal(new Set(m.sources.map((s) => s.id)).size, 24, 'a forrásazonosítók egyediek');
   for (const s of m.sources) {
     assert.ok(['official', 'academic', 'tertiary'].includes(s.kind), `ismeretlen forrásfajta: ${s.id}`);
     assert.ok(s.url.startsWith('https://') && s.pub && s.title && s.lic && s.got === '2026-12-30', `hiányos forrásleírás: ${s.id}`);
@@ -48,13 +48,13 @@ test('szövetségi személyek: méret, fejléc, források, státuszok, hivatkoz�
 });
 
 test('szövetségi személyek: személytár, azonosítók, DW-NOMINATE', () => {
-  assert.equal(fedPersonCount(), 2303); assert.equal(fedPeople().length, 2303);
-  const src = [0, 0, 0, 0, 0, 0, 0, 0]; for (const p of fedPeople()) src[p.src]++;
+  assert.equal(fedPersonCount(), 2310); assert.equal(fedPeople().length, 2310);
+  const src = new Array<number>(13).fill(0); for (const p of fedPeople()) src[p.src]++;
   // forráskódok: Kongresszus 1993 óta, új képviselők, új szenátorok, elnökök és alelnökök, kormánytagok (4), bírák, kormánytagok (6, 7)
   // 190 személy csak kormánytagként szerepel: 14 a Fehér Ház oldaláról, 175 a Szenátus kabinetjelölési tábláiból, 1 a Wikipédiáról (kabinetfőnök)
-  assert.deepEqual(src, [1803, 109, 11, 75, 14, 115, 175, 1]);
+  assert.deepEqual(src, [1803, 109, 11, 75, 14, 115, 175, 1, 3, 1, 1, 1, 1]); // 8–12: a történelmi kezdőnapok hét, máshol nem szereplő kabinetrangú betöltője
   { const cos = fedPeople().filter((p) => p.src === 7); assert.deepEqual(cos.map((p) => [p.name, fedPersonSources(p.row).identity]), [['Stephen Miller', 'wpcab']]);
-    const ids = new Set(fedMeta().sources.map((x) => x.id)); assert.equal(fedMeta().psrc.length, 8);
+    const ids = new Set(fedMeta().sources.map((x) => x.id)); assert.equal(fedMeta().psrc.length, 13);
     for (const [a, b] of fedMeta().psrc) { assert.ok(ids.has(a)); assert.ok(b === '' || ids.has(b)); } }
   for (const p of fedPeople()) {
     assert.ok(p.name.length >= 5 && p.name === p.name.trim() && !p.name.includes('|') && !/\s\s/.test(p.name), `hibás név: ${p.name}`);
@@ -305,7 +305,8 @@ test('bizottságok a 119. Kongresszusban: Clerk és senate.gov', () => {
 
 test('vezetői posztok: a 119. Kongresszus tisztségviselői, a 120. bejelentett vezetői, a házelnök csak jelölt', () => {
   const posts = fedLeadPosts();
-  assert.equal(posts.length, 37); assert.equal(new Set(posts.map((p) => p.key)).size, 37);
+  assert.equal(posts.length, 38); assert.equal(new Set(posts.map((p) => p.key)).size, 38);
+  assert.deepEqual([posts[37].key, posts[37].ch, posts[37].side], ['dscc', 'S', 'D']); // a lista végén: a korábbi posztok sorszáma nem változott
   // a motor kulcsai mind megvannak
   for (const key of ['spk', 'hmaj', 'hmin', 'hwh', 'smaj', 'smin', 'swh', 'ppt']) assert.ok(posts.some((p) => p.key === key), key);
   const l119 = fedLeadership(119), l120 = fedLeadership(120);
@@ -564,10 +565,10 @@ test('valós nevek a kitalált szereplők kizárásához és a forráseltérése
 
 test('állandó személykulcsok: egyediek, a sorrendtől függetlenek, visszakereshetők', () => {
   const people = fedPeople(), keys = people.map((p) => fedPersonKey(p.row));
-  assert.equal(new Set(keys).size, 2303, 'a kulcsok egyediek');
+  assert.equal(new Set(keys).size, 2310, 'a kulcsok egyediek');
   for (const p of people) { assert.match(keys[p.row], /^([A-Z]\d{6}|Q\d+|x[0-9a-f]{8})$/, p.name); assert.equal(fedRowByKey(keys[p.row]), p.row); }
-  // bioguide-azonosító 1 974 személynél, Wikidata-azonosító további 18-nál, számolt kulcs 316-nál (190 kormánytag, 115 bíró, 11 elnök vagy alelnök)
-  assert.deepEqual([/^[A-Z]\d{6}$/, /^Q\d+$/, /^x/].map((re) => keys.filter((k) => re.test(k)).length), [1974, 18, 316]);
+  // bioguide-azonosító 1 974 személynél, Wikidata-azonosító további 18-nál, számolt kulcs 324-nél (198 kormánytag, 115 bíró, 11 elnök vagy alelnök)
+  assert.deepEqual([/^[A-Z]\d{6}$/, /^Q\d+$/, /^x/].map((re) => keys.filter((k) => re.test(k)).length), [1974, 18, 323]);
   for (const p of people) assert.equal(keys[p.row][0] === 'x', !p.bioguide && !p.wikidata, p.name);
   assert.equal(fedRowByKey('nincs ilyen'), -1); assert.equal(fedPersonKey(-1), ''); assert.equal(fedFirstOffice(-1), null);
   const by = (n: string): number => { const l = people.filter((p) => p.name === n); assert.equal(l.length, 1, n); return l[0].row; };
@@ -587,4 +588,20 @@ test('állandó személykulcsok: egyediek, a sorrendtől függetlenek, visszaker
   assert.equal(fedPersonKey(by('Stephen Miller')), 'x' + fnv(`stephen miller|0|C:WHCOS@${D('2026-11-09')}|US`));
   assert.equal(fedPersonKey(by('John Jay')), 'x' + fnv(`john jay|1745|J@${D('1789-10-19')}|US`));
   assert.equal(fedPersonKey(by('Robert F. Kennedy Jr.')), 'x' + fnv(`robert f kennedy jr|0|C:HHS@${D('2025-01-20')}|US`));
+});
+
+test('kabinetrangú betöltők a történelmi kezdőnapokon: nyolc poszt, hét új személy a személytábla végén', () => {
+  const H = fedCabinetRankHolders(); assert.equal(H.length, 8);
+  assert.deepEqual(H.map((h) => [h.post.code, name(h.row), h.day, h.since, h.confirmed, h.src]), [
+    ['CIA', 'George Tenet', D('2001-01-21'), D('1997-07-11'), null, 'wpdci'], ['WHCOS', 'Andrew Card Jr.', D('2001-01-21'), D('2001-01-20'), null, 'wpwhcos'],
+    ['CIA', 'Michael Hayden', D('2009-01-21'), D('2006-05-30'), null, 'wpcia'], ['OMB', 'Peter Orszag', D('2009-01-21'), D('2009-01-20'), null, 'wpomb'],
+    ['WHCOS', 'Reince Priebus', D('2017-01-21'), D('2017-01-20'), null, 'wpwhcos'], ['DNI', 'Avril Haines', D('2021-01-21'), D('2021-01-21'), D('2021-01-20'), 'wpdni'],
+    ['WHCOS', 'Ron Klain', D('2021-01-21'), D('2021-01-20'), null, 'wpwhcos'], ['WHCOS', 'Susie Wiles', D('2025-01-21'), D('2025-01-20'), null, 'wpwhcos']]);
+  // a sorok a tábla végén állnak: a korábbi 2303 személy sorszáma nem változott
+  assert.deepEqual(H.map((h) => h.row), [2303, 2077, 2304, 2305, 2306, 2307, 2308, 2309]); assert.equal(name(2302), 'Ketanji Brown Jackson');
+  // a 2001-es kabinetfőnök korábbi miniszterként már szerepelt: egyetlen személy, a régi kulcsával; a másik névalakja is a valós nevek között van
+  assert.deepEqual([fedPersonKey(2077), fedPerson(2077).formal, fedFirstOffice(2077)!.office], ['x2fa93c7f', 'Andy Card', 'C:DOT']); assert.equal(fedPeople().filter((p) => / Card( Jr\.)?$/.test(p.name)).length, 1); assert.ok(fedRealNames().includes('Andy Card'));
+  for (const h of H.filter((x) => x.row >= 2303)) { const p = fedPerson(h.row); assert.ok(h.since <= h.day && p.src >= 8 && p.born > 1940 && p.sex === 2 && !p.bioguide && !p.wikidata, p.name); assert.deepEqual(fedPersonSources(h.row), { identity: h.src, birth: 'wpbio' });
+    assert.deepEqual(fedFirstOffice(h.row), { office: 'C:' + h.post.code, day: h.since }); assert.equal(fedRowByKey(fedPersonKey(h.row)), h.row); }
+  assert.ok(H.every((h) => fedRealNames().includes(name(h.row)) && fedMeta().sources.some((s) => s.id === h.src)));
 });

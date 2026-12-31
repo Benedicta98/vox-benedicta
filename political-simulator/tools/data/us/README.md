@@ -1,6 +1,6 @@
 # Az amerikai adatcsomag – újraépítés, források, ismert hiányok
 
-A csomag tíz JSON-fájl a `data/usa/` könyvtárban (összesen **3 268 338 bájt**, keret: 4 200 000). A játék egyetlen felületen át olvassa:
+A csomag tizenkét JSON-fájl a `data/usa/` könyvtárban (összesen **3 550 913 bájt**, keret: 4 200 000). A játék egyetlen felületen át olvassa:
 `src/usa/data.ts`. Állapotnap: 2026-12-30; a hivatalban lévők a 2026-12-31-i állapotot mutatják. A 2027. januári események a csomagban
 **előrejelzések** (dokumentált választási eredményből), nem megtörtént tények. A táblák, oszlopok és döntések leírása a fájlonkénti
 `README-*.md` fájlokban van; itt a közös tudnivalók állnak.
@@ -12,17 +12,24 @@ A csomag tíz JSON-fájl a `data/usa/` könyvtárban (összesen **3 268 338 báj
 | `geo.json` | 1 120 484 | 1 150 000 | `build-geo.mjs` | Census Bureau (hivatalos), közkincs | 11 / 0 / 3 | `README-geo.md` |
 | `units.json` | 604 679 | 780 000 | `build-units.mjs` | Census Bureau (hivatalos), közkincs; Wikipédia (harmadlagos, négy helynév), CC BY-SA 4.0 | 51 / 4 / 0, és 1 `edit` (magyar nevek) | `README-units.md` |
 | `lean.json` | 278 537 | 300 000 | `build-lean.mjs` | MIT Election Data and Science Lab (tudományos; a tárolóban nincs licencfájl, a Dataverse-kiadás CC0 jelzése nem ellenőrzött); FEC és Census Bureau (hivatalos), közkincs; T. McGovern megyei táblái 2020-ra és 2024-re (harmadlagos), MIT; Wikipédia (harmadlagos), CC BY-SA 4.0 | 20 / 13 / 30 | `README-lean.md` |
-| `people-fed.json` | 272 474 | 340 000 | `build-people-fed.mjs` | House Clerk, Szenátus, Supreme Court, White House, NARA (hivatalos), közkincs; congress-legislators (gondozott), CC0; Voteview (tudományos becslés, hivatkozás kötelező); Wikidata, CC0, és Wikipédia, CC BY-SA 4.0 (harmadlagos) | 41 / 4 / 10 | `README-people-fed.md` |
-| `people-state.json` | 263 369 | 340 000 | `build-people-state.mjs` | Open States (harmadlagos), CC0 és MIT; NGA (gondozott, csak tények); Wikidata, CC0, és Wikipédia, CC BY-SA 4.0 (harmadlagos); Census Bureau (hivatalos), közkincs | 113 / 4 / 7 | `README-people-state.md` |
-| `rules.json` | 84 480 | 150 000 | `build-rules.mjs` | CSG Book of the States és NGA (gondozott, csak tények); NARA, FEC, CRS, OMB, Szenátus, Supreme Court, Census Bureau (hivatalos), közkincs; Wikipédia, Open States és keresési összefoglalók (harmadlagos) | 224 / 21 / 10, cellánként is jelölve | `README-rules.md` |
+| `people-fed.json` | 275 551 | 340 000 | `build-people-fed.mjs` | House Clerk, Szenátus, Supreme Court, White House, NARA (hivatalos), közkincs; congress-legislators (gondozott), CC0; Voteview (tudományos becslés, hivatkozás kötelező); Wikidata, CC0, és Wikipédia, CC BY-SA 4.0 (harmadlagos) | 42 / 4 / 10 | `README-people-fed.md` |
+| `people-state.json` | 265 798 | 340 000 | `build-people-state.mjs` | Open States (harmadlagos), CC0 és MIT; NGA (gondozott, csak tények); Wikidata, CC0, és Wikipédia, CC BY-SA 4.0 (harmadlagos); Census Bureau (hivatalos), közkincs | 114 / 4 / 7 | `README-people-state.md` |
+| `rules.json` | 87 911 | 150 000 | `build-rules.mjs` | CSG Book of the States és NGA (gondozott, csak tények); NARA, FEC, CRS, OMB, Szenátus, Supreme Court, Census Bureau (hivatalos), közkincs; Wikipédia, Open States és keresési összefoglalók (harmadlagos) | 226 / 21 / 10, cellánként is jelölve | `README-rules.md` |
 | `elections.json` | 132 933 | 230 000 | `build-elections.mjs` | NARA, FEC, House Clerk, Census Bureau (hivatalos), közkincs; MIT Election Lab (tudományos, licenc mint fent); congress-legislators, CC0; Wikipédia (harmadlagos; minden 2026-os eredmény), CC BY-SA 4.0 | 115 / 44 / 14 | `README-elections.md` |
 | `places.json` | 345 093 | 360 000 | `build-places.mjs` | Census Bureau (hivatalos), közkincs | 38 / 8 / 1 | `README-places.md` |
 | `economy.json` | 115 913 | 130 000 | `build-economy.mjs` | BEA, Census Bureau, OMB (hivatalos), közkincs; CSG (gondozott); Tax Foundation sajtó-összefoglalókból (harmadlagos, csak tények) | 105 / 37 / 0 | `README-places.md`, 2. szakasz |
 | `names.json` | 50 376 | 60 000 | `build-names.mjs` | Census Bureau (hivatalos), közkincs | 12 / 0 / 0 | `README-places.md`, 3. szakasz |
+| `hist-geo.json` | 128 377 | 240 000 | `build-hist-geo.mjs` | Census Bureau, Supreme Court (hivatalos), közkincs; Lewis–DeVine–Pitcher–Martis körzethatár-gyűjtemény (tudományos; MIT, a licenc szövege a `README-hist-geo.md` 2. szakaszában; hivatkozás: `histLinesCitation()`); congress-legislators, CC0 | 2 / 6 / 2, laponként: `gradeAt` | `README-hist-geo.md` |
+| `history.json` | 145 261 | 170 000 | `build-history.mjs` | Census Bureau, House Clerk, Szenátus (hivatalos), közkincs; Klarner-adatsor (tudományos, csak tények); CSG (gondozott, csak tények); congress-legislators, CC0; Wikipédia és keresési összefoglalók (harmadlagos), CC BY-SA 4.0 | 10 / 5 / 0, soronként is jelölve | `README-history.md` |
 
 A források teljes listája (cím, URL, változat, letöltés napja) minden fájl `meta` részében és a `sources()` függvényben van. A forrásminőség betűi (`gradeOf`, `gradeAt`):
 `o` hivatalos, `c` gondozott vagy tudományos, `x` külső tudományos becslés, `t` harmadlagos, `u` nem igazolt, `d` számított vagy becsült. Több forrásból való oszlop a leggyengébb betűt kapja;
 a szabálycella az első forrásáét, mert az mondja ki az értéket, a többi csak ellenőrzés.
+
+A kétesnek talált cellák javítása (régi és új érték, forrás, betű) és a motor gazdájának szóló lista: `README-fixes.md`.
+
+**Történelmi kezdőnapok** (`histStarts()`): 2001, 2009, 2017, 2021 és 2025 január 21. A `hist-geo` a régi kongresszusi körzeteket adja a lapokon, a `history` a tagállami törvényhozások összetételét, a vezetőket, a kormányt, a függő tényeket és a
+népességet. Az elnök, a Kongresszus tagjai (`fedSeatsOn`), a bírák, a kormányzók, a dátumozott szabályok (`ruleAt`) és az elnökválasztások a többi fájlban vannak.
 
 ## 2. Könyvtárak és környezeti változók
 
@@ -50,11 +57,14 @@ a kiadók közben frissített fájljai (Open States, Wikipédia, Wikidata, NGA, 
    4. `executive-courts-ec`, `congress` – `README-people-fed.md`, 3. szakasz;
    5. `election-results` – `README-lean.md` és `README-elections.md`, 3. szakasz;
    6. `state-officials`, `local-officials` – `README-people-state.md`, 3. szakasz;
-   7. `state-rules-government`, `state-rules-elections` – `README-rules.md`, 13. szakasz.
-3. **Építők** (hálózat nélkül; a `places` a kész `geo.json`-t olvassa, a többi egymástól független):
+   7. `state-rules-government`, `state-rules-elections` – `README-rules.md`, 13. szakasz;
+   8. `hist/{cd-lines,legislatures,federal,population}` – `README-hist-geo.md` és `README-history.md`. Ezek a kész csomagot is olvassák (az eltérések összevetéséhez), ezért az első teljes építés után futnak;
+   9. `fixes/apply.mjs` – a kétes cellák javítása az előkészített táblákban (`README-fixes.md`): a `state-rules-government` és a `state-officials` után, a `rules`, a `people-fed` és a `people-state` építő előtt.
+3. **Építők** (hálózat nélkül, ebben a sorrendben: a `places` a kész `geo.json`-t olvassa; a `people-fed` a `stage/hist/federal/cabinet.csv` táblát is;
+   a `hist-geo` a `geo`, `units`, `elections` és `people-fed` fájlt; utolsóként a `history`, amely a teljes felületet olvassa. A `rules`, `people-fed`, `people-state` vagy `units` változása után a `history`-t is újra kell építeni):
 
    ```
-   for b in geo units lean places people-fed people-state rules elections economy names; do node tools/data/us/build-$b.mjs || break; done
+   for b in geo units lean places people-fed people-state rules elections economy names hist-geo history; do node tools/data/us/build-$b.mjs || break; done
    ```
    Időbélyeg és abszolút útvonal nem kerül a kimenetbe, ezért változatlan bemenettel a fájlok bájtra azonosak (`sha256sum data/usa/*.json`).
 4. **Ellenőrzés**:
@@ -65,7 +75,7 @@ a kiadók közben frissített fájljai (Open States, Wikipédia, Wikidata, NGA, 
    ```
    A fájlonkénti tesztek egy-egy táblát, a `usa-data.test.ts` a fájlok egymáshoz illeszkedését vizsgálja a közös olvasófelületen át.
 
-**Betöltési idő – elfogadott határ: 50 ms** a teljes csomagra egy új folyamatban, egy fájlba építve (mért érték: 35–38 ms, szinte teljes egészében a 3,3 MB adat beolvasása).
+**Betöltési idő – elfogadott határ: 50 ms** a teljes csomagra egy új folyamatban, egy fájlba építve (mért érték tíz fájllal: 35–38 ms; tizenkét fájllal, terhelt gépen, 12 mérés legjobbika: 45 ms, ugyanott a korábbi tíz fájlé 42 ms; szinte teljes egészében a 3,5 MB adat beolvasása).
 A kisebb érték a játék építésének módosítását, igény szerinti adatbetöltést kívánna. A táblákból képzett mutatók mind lusták; a teszt a legjobb mérésre 60 ms-nál jelez hibát (tartalék a párhuzamos futás miatt).
 
 ## 4. A kutatási táblák (`research/`)
@@ -87,6 +97,8 @@ A `stage/` szkriptjei a felderítés változatlan másolatai; ezekben a munkakö
 | `economy/run_all.sh` | `B` |
 | `local-officials/run_all.sh`; `wd.mjs` | `R`; `ROOT` és a `wikidata.mjs` helye |
 | `state-officials/download.sh`, `run_all.sh`; `wd.mjs`; `wp.mjs` | `B`; `RAW` és a `wikidata.mjs` helye; `RAWWP` |
+| `hist/cd-lines/facts.mjs`; `hist/federal/pack_export.mjs`; `hist/legislatures/pack.mjs` | a `data.ts` helye (4., 3., illetve 2. sor) |
+| `hist/legislatures/get.sh`, `run.sh`; `fixes/apply.mjs` | `U` |
 | `state-officials/wd_offices.mjs`, `governors_reconcile.mjs`, `wd_positions.mjs`, `wd_chambers.mjs` | `STAGE`, illetve a sorokba írt útvonalak |
 
 Az építőkben, a `codec.mjs`-ben és az adatfájlokban nincs ilyen útvonal.
@@ -101,8 +113,10 @@ A felület ezeket hiányként mutatja, a motor legfeljebb jelölt modellfeltevé
 - Nebraska tagjainak pártja (hivatalosan pártonkívüliek), a félig megújuló kamarákban az, hogy mely helyek voltak soron.
 - Amerikai Szamoa, Guam, az Északi-Mariana-szigetek és a Virgin-szigetek törvényhozóinak névsora.
 - A 120. Kongresszus házelnöke és ideiglenes szenátusi elnöke; Tennessee megüresedő szenátori helyének betöltője; a négy üres képviselői hely időközi választásának napja.
-- Születési év vagy nem: hét új képviselő, a csak kormánytagként szereplő 190 személy, 115 bíró neme; a tagállami bíróságok tagjai név szerint.
+- Születési év vagy nem: hét új képviselő, a hét kezdőnapi kabinetrangú betöltő neme, a csak kormánytagként szereplő 190 személy, 115 bíró neme; a tagállami bíróságok tagjai név szerint.
 - Kormánytagok távozásának napja; 1977 előtti kormányok; a kongresszusi vezetők névsora a 2000-es évek előtt.
+- Kabinetrangú posztok (kabinetfőnök, EPA, OMB, DNI, CIA, USTR, SBA) betöltői csak az öt történelmi kezdőnapra és 2026 végére (`histCabinet`, `cabinetSeats`). A 2009-es kabinetfőnök posztja a pályájában (`realTerms`) nem szerepel, csak a kezdőnapi kormánytáblában.
+- A tagállami törvényhozók, tisztségviselők és településvezetők névsora a történelmi kezdőnapokra: csak a kamarák pártösszetétele van meg.
 - Azonosság: 143 személy szerepelt mindkét személytárban és egy sorszámot kapott (19 tételesen dokumentált bizonyítékkal, `DOC_SAME`); két azonos nevű pár dokumentáltan két külön ember (`DOC_DIFFERENT`).
   Öt pár azonossága nem bizonyított, ezek külön személyek maradtak (`realUnresolved`): Mike Johnson, Sonny Perdue, Jennifer Granholm, Eddie Calvo / Edward Calvo, Pat Long / Patrick Long.
 - Egykori miniszterek távozásának napja és a leköszönő évjáratú tagállami névsorok választáson átesett helyeinek sorsa: `endStatus: 'unknown'`, nem „hivatalban lévő”.
@@ -124,7 +138,14 @@ A felület ezeket hiányként mutatja, a motor legfeljebb jelölt modellfeltevé
 - Lapszintű társadalmi összetétel: a lapok a legkisebb dokumentált egységük értékét kapják; az átrajzolt 139 + 37 + 26 körzet profilja becslés.
 - Települési profil 25 000 lakos alatt; 11 város dokumentált pontja a szomszédos megyébe esik (a megyét a `placeCol('cty')` adja).
 - De Baca megye (NM) jövedelme; a tagállami közszféra bértömege négy egységnél; elnyomott névmegoszlási cellák.
-- Korábbi körzettérképek a 119. Kongresszus előtt: történelmi kezdőévhez nincs dokumentált adat.
+- Kongresszusi körzethatár a 107., 111., 115. és 117. Kongresszusra van (`histPlan`), a lapokra vetítve, 2020-as népességgel; a köztes Kongresszusoké, a korabeli körzetnépesség és a régi **tagállami törvényhozási** körzetek nincsenek a csomagban.
+- A 107. Kongresszus besorolása becsült eltérése legfeljebb a népesség 0,06 %-a (Hawaii 0,56 %, New York 0,37 %); Észak-Karolina 107. kongresszusi tervét a hivatalos iratok eltérően nevezik meg, a 117.-ét egyetlen tudományos forrás adja.
+
+**Történelmi kezdőnapok** (részletesen: `README-history.md`, `README-hist-geo.md`)
+- Nincs kamarasor: 2001 – Amerikai Szamoa, Északi-Mariana-szigetek, Virgin-szigetek; 2009 – az Északi-Mariana-szigetek felsőháza. Nem dokumentált az irányítás: Alaszka alsóháza és az Északi-Mariana-szigetek alsóháza 2021, Minnesota alsóháza 2025.
+- A 2017–2025-ös kamarai számok harmadlagos forrásúak; a 2001-es és 2009-es számok többnyire csak az ülésszak évére keltezettek; kilenc sornál egy második forrás más számot ad, hat sornál egy további üres hely lehetséges.
+- A kezdőnapon már elfogadott, de később hatályos tagállami szabályok listája nem teljes; több döntés napja vagy hatálya nem ismert (`decided_u`, `effective_u`).
+- 2020-tól a megyei (2025-ös) és a tagállami (2026-os) becslés más kiadás, összegük eltér. A népességi és a szavazókorú sorozat a kezdőnapnál későbbi éveket is tartalmaz: a motor csak a `popYear` évig olvashat.
 
 **Szabályok**
 - Teljesen nem igazolt kulcsok (a játék modellfeltevésként mutatja): `budget.bal`, `leg.vac`, `muni.part`, `muni.time`, `sb.part`, `veto.amend`; a területek és a főváros sok kulcsa üres.

@@ -1,11 +1,11 @@
 # `data/usa/people-state.json` – tagállami és helyi személyek, tagállami intézmények (gazda: `state`)
 
 Építő: `tools/data/us/build-people-state.mjs` · olvasó: `src/usa/pack-people-state.ts` · teszt: `tests/usa-data-people-state.test.ts` ·
-méret: **263 369 bájt** (keret: 340 000) · állapotnap: 2026-12-30 · a személytár 9 048 valós személyt tartalmaz.
+méret: **265 798 bájt** (keret: 340 000) · állapotnap: 2026-12-30 · a személytár 9 048 valós személyt tartalmaz.
 
 ```
 node tools/data/us/build-people-state.mjs          # kb. 1 másodperc; kétszer futtatva bájtra azonos kimenet
-node --test tests/usa-data-people-state.test.ts    # 13 teszt (kettő a units és a places csomag olvasójával vet össze; ha az nem tölthető be, kimarad)
+node --test tests/usa-data-people-state.test.ts    # 17 teszt (kettő a units és a places csomag olvasójával vet össze; ha az nem tölthető be, kimarad)
 node_modules/.bin/tsc --noEmit
 ```
 
@@ -29,12 +29,12 @@ dokumentált párt, `-` = betöltetlen hely.
 
 | tábla | tartalom | sorok | bájt |
 |---|---|---|---|
-| `par` | pártkódok: D, R, I, NP, PNP, PPD, PIP, PD, G, FWD, L, AIP, IPM, DSA, PRG | 15 | 79 |
+| `par` | pártkódok: D, R, I, NP, PNP, PPD, PIP, PD, G, FWD, L, AIP, IPM, DSA, PRG, O (egyéb: itt a Covenant párt) | 16 | 83 |
 | `ppl` | személytár: név, születési év, nem, Wikidata-azonosító, az azonosítás alapja | 9 048 | 171 695 |
-| `gov` | kormányzói hivatali idők 1989-től (a fővárosnál polgármesteri), pártváltások, a 2026-12-31-i hivatalban lévők, megválasztottak, újraválasztottak | 405 idő, 3 váltás, 56 + 56, 24, 14 | 6 667 |
+| `gov` | kormányzói hivatali idők 1989-től (a fővárosnál polgármesteri), pártváltások, a 2026-12-31-i hivatalban lévők, megválasztottak, újraválasztottak | 405 idő, 6 váltás, 56 + 56, 24, 14 | 6 771 |
 | `off` | kormányzóhelyettes, főügyész, államtitkár, kincstárnok, számvevő 2026-12-31-én | 49 + 56 + 56 + 13 + 20 = 194 | 5 102 |
 | `inc` | megválasztott utódok (nem kormányzók) | 25 | 492 |
-| `ch` | kamarák: helyek, körzettartomány, évjárat, a 2027-re megválasztott összetétel | 108 | 7 151 |
+| `ch` | kamarák: helyek, körzettartomány, évjárat, a 2027-re megválasztott összetétel | 108 | 7 507 |
 | `mag` | a körzetek létszáma (hány helyet választ) a gerinc sorrendjében | 1 958 + 4 873 | 9 173 |
 | `seat` | helyenként a személy és a párt | 7 484 | 17 628 |
 | `xd` | a gerincen kívüli körzetek (lebegő, listás, elnöki, törzsi) | 47 | 1 195 |
@@ -43,7 +43,7 @@ dokumentált párt, `-` = betöltetlen hely.
 | `city` | a legalább 50 000 lakosú 982 város és település vezetője | 982 (+3 utód) | 24 452 |
 | `t50` | az 50 legnagyobb város polgármesterlistájának mezői | 50 | 761 |
 | `cx` | megyei vezetők | 153 | 4 131 |
-| `meta` | változat, állapotnap, 16 forrás, 124 oszlopstátusz, 15 megjegyzés | | 10 707 |
+| `meta` | változat, állapotnap, 23 forrás, 125 oszlopstátusz, 16 megjegyzés | | 12 672 |
 
 ## 2. Források
 
@@ -64,6 +64,13 @@ dokumentált párt, `-` = betöltetlen hely.
 | `wp-m50` | Wikipedia (en): List of mayors of the 50 largest cities in the United States | https://en.wikipedia.org/w/index.php?oldid=1392127323 | 2026-12-17 | CC BY-SA 4.0 | harmadlagos |
 | `wp-cex` | Wikipedia (en): County executive | https://en.wikipedia.org/w/index.php?oldid=1391713648 | 2026-12-15 | CC BY-SA 4.0 | harmadlagos |
 | `wp-ib` | Wikipedia (en): város-, megye- és polgármester-szócikkek adatlapjai | https://en.wikipedia.org/ | 2026 végi változatok (a változatszám a stage-fájlok soraiban) | CC BY-SA 4.0 | harmadlagos |
+| `wp-gpr` | Wikipedia (en): List of governors of Puerto Rico | https://en.wikipedia.org/w/index.php?oldid=1393047597 | 2026 decemberi változat | CC BY-SA 4.0 | harmadlagos |
+| `wp-gmp` | Wikipedia (en): List of governors of the Northern Mariana Islands | https://en.wikipedia.org/w/index.php?oldid=1391487611 | 2026 decemberi változat | CC BY-SA 4.0 | harmadlagos |
+| `wp-gas` | Wikipedia (en): List of governors of American Samoa | https://en.wikipedia.org/w/index.php?oldid=1392885831 | 2026 decemberi változat | CC BY-SA 4.0 | harmadlagos |
+| `wp-gky` | Wikipedia (en): List of governors of Kentucky | https://en.wikipedia.org/w/index.php?oldid=1392623491 | 2026 decemberi változat | CC BY-SA 4.0 | harmadlagos |
+| `wp-gtn` | Wikipedia (en): List of governors of Tennessee | https://en.wikipedia.org/w/index.php?oldid=1393771670 | 2026 decemberi változat | CC BY-SA 4.0 | harmadlagos |
+| `wp-up26` | Wikipedia (en): 2026 United States state legislative elections | https://en.wikipedia.org/w/index.php?oldid=1393989234 | 2026 decemberi változat | CC BY-SA 4.0 | harmadlagos |
+| `ws-fix` | keresési összefoglalók a kétes cellákhoz (Pacific Island Times, Isla Public Media, Wikisource) | https://www.pacificislandtimes.com/post/cnmi-american-samoa-governors-join-republican-party | 2026-12-30 | csak tények | harmadlagos |
 | `res` | a projekt kutatási jegyzete: `facts-states-2026.md` és CSV-táblái (2026-os eredmények, beiktatási napok; a sorok A/B/C megbízhatósági jelzéssel) | `research/facts-states-2026.md` | 2026-12-30 | tények | harmadlagos |
 
 A Wikipedia- és NGA-oldalakról csak tények (név, párt, dátum, szám, kód) kerültek a fájlba, szöveg nem. A táblák `sid` mezője a tábla
@@ -163,8 +170,8 @@ a címszótárak státusza „doc” (a dokumentált sorokból gépiesen követk
 | `ppl.q` | Wikidata-azonosító száma; 0 = nincs | dokumentált |
 | `ppl.k` | több forrássor egy személlyé vonásának alapja (0–3) | **becslés** (lásd 7. pont) |
 | `gov.t.st/p/s/e/par` | hivatali idő: tagállam, személy, első nap, az utód kezdőnapja (−1 = nyitott), párt a kezdetkor | dokumentált (Wikidata + NGA) |
-| `gov.sw` | pártváltás hivatali időn belül: [sor, nap, új párt] | dokumentált (Wikidata keltezett párttagság) |
-| `gov.cur`, `gov.cts` | a 2026-12-31-i hivatalban lévő sora; a futó ciklus első napja (−1 a fővárosnál) | dokumentált (NGA) |
+| `gov.sw` | pártváltás hivatali időn belül: [sor, nap, új párt, pontosság]; a negyedik elem csak hónapra (1) vagy évre (2) pontos napnál áll, ilyenkor a nap az időszak első napja | dokumentált (Wikidata keltezett párttagság; AS és MP: a Wikipedia kormányzólistái, 2024-12-23: sajtóhír) |
+| `gov.cur`, `gov.cts` | a 2026-12-31-i hivatalban lévő sora; a futó ciklus első napja (−1 a fővárosnál) | dokumentált (NGA; KY, MS, TN javítva: `README-fixes.md`) |
 | `gov.el.p/par` | megválasztott kormányzó, párt | dokumentált (NGA, kutatási tábla) |
 | `gov.el.s` | a beiktatás napja | **vegyes**: `gov.el.ds` = `w` Wikidata (20), `i` Wikipedia a kutatási jegyzeten át (GU, VI, DC), `r` szabály (MP) |
 | `gov.re.s` | újraválasztott kormányzó új ciklusának első napja | **vegyes**: `gov.re.ds` = `i` vagy `r` |
@@ -173,7 +180,7 @@ a címszótárak státusza „doc” (a dokumentált sorokból gépiesen követk
 | `inc.s` | a hivatalba lépés napja | **vegyes**: `inc.ds` = `w` Wikidata (10), `r` a kormányzó beiktatásának napja (15) |
 | `ch.n`, `ch.nv` | szavazati jogú helyek; szavazati jog nélküli tagok | dokumentált |
 | `ch.vin` | a névsor évjárata | **becslés** (lásd 6. pont) |
-| `ch.e27`, `ch.e27v`, `ch.alt`, `ch.coal`, `ch.up` | a 2027-re megválasztott összetétel, benne betöltetlen helyek, a második forrás eltérő számai, koalíció, volt-e választás 2026-ban | dokumentált, harmadlagos (`ch.e27s`: `d` két forrás egyezik, `c` eltérnek, `a` pártonkívüli testület tagjainak pártkötődése, `t` területi tábla) |
+| `ch.e27`, `ch.e27v`, `ch.alt`, `ch.coal`, `ch.up`, `ch.nu` | a 2027-re megválasztott összetétel, benne betöltetlen helyek, a második forrás eltérő számai, koalíció, volt-e választás 2026-ban (`y` minden helyre, `h` a helyek egy részére, `n` nem), és hány hely volt soron | dokumentált, harmadlagos (`ch.e27s`: `d` két forrás egyezik, `c` eltérnek, `a` pártonkívüli testület tagjainak pártkötődése, `t` területi tábla) |
 | `ch.nm`, `ch.ti` | a kamara neve, a tagok címe | dokumentált |
 | `mag.u`, `mag.l` | a körzet helyeinek száma | dokumentált (Open States körzetleírás + TIGER) |
 | `seat.p`, `seat.par` | a hely betöltője és pártja | dokumentált (Open States) |
@@ -267,9 +274,11 @@ Wikidata-azonosító: 1 115-nél. Öt kormányzó születési éve eltér az NGA
 - A 20 Wikidata-dokumentált megválasztott kormányzó jövőbeli hivatali ideje a hivatali idők táblájában is szerepel (kezdőnap 2026-12-31 után).
 - Az újraválasztottak táblájában 14 sor van a 15 újraválasztott kormányzóból: Hawaii kormányzója 2026-12-07-én már megkezdte új ciklusát
   (ezt a `gov.cts` mutatja).
-- Összetett pártcímkénél az első (helyi) párt számít; a minnesotai DFL = D. Puerto Rico kormányzói közül kettőnél (a 2019-es néhány
-  napos és a 2021–2025-ös hivatali idő betöltőjénél, valamint a 2025 óta hivatalban lévőnél) a források az országos pártot közlik (D, R),
-  a többieknél a helyit (PNP, PPD) – a fájl azt adja, amit a forrás.
+- Összetett pártcímkénél az első (helyi) párt számít; a minnesotai DFL = D. Puerto Rico kormányzóinál mindig a helyi párt áll (PNP, PPD),
+  ahogyan a törvényhozás táblájában; az NGA két személynél az országos pártot közli (D, R), erre nincs mező. Az Északi-Mariana-szigeteken a Covenant párt jele `O`.
+- A részben megújuló kamarák (27 felsőház és Észak-Dakota alsóháza) `ch.up` jele `h`, a soros helyek száma a `ch.nu` (Wikipedia, a 2026-os törvényhozási választások táblája);
+  az építő a Book of the States 2021 osztálylétszámaival veti össze (eltérés legfeljebb egy hely). Hogy mely helyek voltak soron, nincs a csomagban.
+- Az `U` tisztségjel számvevőt vagy pénzügyi ellenőrt (comptroller, controller) jelent; a sor szabálykulcsát (`exec.aud` vagy `exec.comp`) az `officerRuleKey` adja a cím alapján (pénzügyi ellenőr: CA, CT, IL, MD, NY, SC, TX).
 - A megválasztott kormányzóhelyettesek pártját az építő nem vezeti le a közös listából: csak akkor adja meg, ha a személy más, e fájlban
   szereplő tisztségéből dokumentált (6 a 25-ből).
 - Az 50-es polgármesterlista következő választási évét a kutatási tábla négy helyen frissíti a 2026-os eredmény alapján (Louisville, Raleigh,

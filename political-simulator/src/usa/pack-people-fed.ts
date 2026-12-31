@@ -60,8 +60,9 @@ export interface FedPersonTable {
   d2: IntCol;
   /**
    * Forráskód: 0 congress-legislators; 1 a Clerk megválasztott-listája + Wikidata; 2 Wikipédia + Wikidata; 3 executive.yaml;
-   * 4 a Fehér Ház kormányoldala; 5 Legfelsőbb Bíróság + Wikipédia; 6 a Szenátus kabinetjelölési táblái; 7 a Wikipédia kormányoldala (harmadlagos).
-   * A 4, 6 és 7 kódú személy csak kormánytagként (vagy jelöltként) szerepel: születési éve és neme nincs dokumentálva.
+   * 4 a Fehér Ház kormányoldala; 5 Legfelsőbb Bíróság + Wikipédia; 6 a Szenátus kabinetjelölési táblái; 7 a Wikipédia kormányoldala (harmadlagos);
+   * 8–12 egy kabinetrangú poszt Wikipédia-oldala (harmadlagos; a történelmi kezdőnapok hét betöltője, a tábla végén; a nyolcadik 6 kódú, mert miniszterként már szerepelt).
+   * A 4 és a 6–12 kódú személy csak kormánytagként (vagy jelöltként) szerepel: a 4, 6 és 7 kódúnak a születési éve és a neme, a 8–12 kódúnak a neme nincs dokumentálva.
    */
   src: IntCol;
 }
@@ -192,6 +193,7 @@ export interface FedCourtCols {
  *  - `CA`: [kód, angol név, magyar név, pártoldal, létszám a 119. Kongresszusban, a 120.-ra bejelentett létszám (0 = nincs adat), közzétett taglista (1/0), a Wikipédia-változat száma];
  *  - `CP`: [kód, angol megnevezés, magyar megnevezés, hely az utódlási sorban a minisztériumok között (0 = nincs benne), 1 ha kabinetrangú, de nem minisztérium vezetője];
  *  - `CC`: [poszt, személy, állapot, a megerősítés napja, igen, nem, a hivatalba lépés napja, megbízottként ettől a naptól, a Fehér Ház megnevezése, a betöltő forrása, a megerősítés forrása];
+ *  - `CE`: [kezdőnap, poszt, személy, a hivatalba lépés napja, a szenátusi megerősítés napja (0 = nincs dokumentálva vagy nem kell hozzá), forrás] (kabinetrangú betöltők, akiknek ez a posztja máshol nem szerepel);
  *  - `ADM`: [az elnök személysora, a kormányzat első napja]; `CH`: [kormányzat, poszt, személy, a bejelentés napja, a döntés napja, eredmény, igen, nem, a szavazás módja, lábjegyzetjel];
  *  - `PEND`: [nap, fajta, kulcs, tisztségkulcs, művelet, személy, állapot, megbízhatóság, forrás]; `REC`: [kör, hely, mező, az egyik forrás értéke, a másik forrás értéke].
  */
@@ -223,6 +225,7 @@ export interface FedPack {
   EX: FedExecCols;
   CP: [string, string, string, number, number][];
   CC: [number, number, number, number, number, number, number, number, string, string, string][];
+  CE: [number, number, number, number, number, string][];
   ADM: [number, number][];
   CH: [number, number, number, number, number, number, number, number, number, string][];
   SC: FedCourtCols;
@@ -263,7 +266,7 @@ export interface FedPerson {
   row: number;
   /** Közismert névalak; dokumentált. */
   name: string;
-  /** Formális névalak, ha lényegesen eltér; különben ''. */
+  /** Formális vagy más ismert névalak, ha lényegesen eltér; különben ''. */
   formal: string;
   /** Születési év; 0 = nincs dokumentált adat. */
   born: number;
@@ -273,7 +276,7 @@ export interface FedPerson {
   bioguide: string;
   /** Wikidata-azonosító (pl. Q359442); '' = nincs. */
   wikidata: string;
-  /** Forráskód (0…7), a `fedMeta().psrc` táblához; lásd `FedPersonTable.src`. */
+  /** Forráskód (0…12), a `fedMeta().psrc` táblához; lásd `FedPersonTable.src`. */
   src: number;
 }
 let PEOPLE: FedPerson[] | null = null;
@@ -754,6 +757,24 @@ export interface FedCabNomination {
   /** A forrás lábjegyzetjele (a szövege nincs a csomagban); `a` = a forrás megbízottként jelöli. */
   mark: string;
 }
+/** Kabinetrangú poszt betöltője egy történelmi kezdőnapon. */
+export interface FedCabRankHolder {
+  /** A kezdőnap (napsorszám), amelyen a személy a posztot betöltötte. */
+  day: number;
+  post: FedCabPost;
+  row: number;
+  /** A hivatalba lépés napja; harmadlagos forrás (Wikipédia). */
+  since: number;
+  /** A szenátusi megerősítés napja; `null` = nincs dokumentálva, vagy a poszthoz nem kell megerősítés (kabinetfőnök). */
+  confirmed: number | null;
+  /** A betöltő és a hivatalba lépés napjának forrásazonosítója. */
+  src: string;
+}
+/**
+ * Az a nyolc kabinetrangú tisztségviselő, aki a 2001-es, 2009-es, 2017-es, 2021-es vagy 2025-ös kezdőnapon hivatalban volt, de ezt a posztját a csomag más táblája nem közli.
+ * Nem teljes lista: a kezdőnapok minden posztját a `histCabinet` adja. Távozási nap nincs a táblában.
+ */
+export function fedCabinetRankHolders(): FedCabRankHolder[] { const posts = fedCabPosts(); return F.CE.map(([day, pi, row, since, conf, src]) => ({ day, post: posts[pi], row, since, confirmed: dayOrNull(conf), src })); }
 let POSTS: FedCabPost[] | null = null, CABINET: FedCabSeat[] | null = null, CABHIST: FedCabNomination[] | null = null;
 /** A kormányposztok: a 15 minisztérium a törvényes utódlási sorrendben, utánuk a hét kabinetrangú poszt. */
 export function fedCabPosts(): readonly FedCabPost[] { return (POSTS ??= F.CP.map(([code, en, hu, rank, cr]) => ({ code, en, hu, rank, cabinetRank: cr === 1 }))); }
@@ -918,7 +939,7 @@ export interface FedFirstOffice {
   office: string;
   /**
    * A tisztség első dokumentált napja (napsorszám): a ciklus vagy a megbízatás első napja; megválasztott új tagnál a 120. Kongresszus
-   * alakulása; a kabinetjelölési táblából ismert személynél a kormányzat első napja; a csak a hivatalban lévő kormányban szereplő
+   * alakulása; a kabinetjelölési táblából ismert személynél a kormányzat első napja; a történelmi kezdőnapok kabinetrangú betöltőinél a hivatalba lépés napja; a csak a hivatalban lévő kormányban szereplő
    * személynél a hivatalba lépés (ennek híján a megerősítés) napja, 0, ha egyik sincs.
    */
   day: number;
@@ -936,6 +957,7 @@ export function fedFirstOffice(row: number): FedFirstOffice | null {
     for (const e of fedExecTerms()) put(e.row, e.office, e.start);
     for (const j of fedJustices()) put(j.row, 'J', j.oath);
     for (const h of fedCabinetHistory()) put(h.row, 'C:' + h.post.code, F.ADM[h.adm][1]);
+    for (const h of fedCabinetRankHolders()) put(h.row, 'C:' + h.post.code, h.since);
     // akiknek eddig nincs tisztségük: a hivatalban lévő kormány csak ott szereplő tagjai és a 120. Kongresszus megválasztott új tagjai
     const rest: [number, string, number][] = [];
     for (const c of fedCabinet()) if (c.row >= 0 && f[c.row] === null) rest.push([c.row, 'C:' + c.post.code, c.since ?? 0]);

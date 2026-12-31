@@ -41,7 +41,7 @@ const year = (s) => { const m = /^(\d{4})/.exec(s ?? ''); return m ? +m[1] : 0; 
 const wdYear = (s) => (/^\d{3}0-01-01/.test(s) ? 0 : year(s));
 
 /** Pártkódok; a sorszám a fájl minden pártoszlopában ugyanaz. A tömörített helyoszlopokban a `PCH` megfelelő karaktere áll. */
-const PAR = ['D', 'R', 'I', 'NP', 'PNP', 'PPD', 'PIP', 'PD', 'G', 'FWD', 'L', 'AIP', 'IPM', 'DSA', 'PRG'];
+const PAR = ['D', 'R', 'I', 'NP', 'PNP', 'PPD', 'PIP', 'PD', 'G', 'FWD', 'L', 'AIP', 'IPM', 'DSA', 'PRG', 'O'];   // O: egyéb párt, amelynek nincs saját kódja (itt: a Covenant párt az Északi-Mariana-szigeteken)
 const PCH = '0123456789abcdefghijklmnopqrstuvwxyz';
 const par = (code) => { if (!code) return -1; const i = PAR.indexOf(code); must(i >= 0, 'ismeretlen pártkód: ' + code); return i; };
 const parCh = (i) => (i < 0 ? '?' : PCH[i]);
@@ -149,7 +149,7 @@ const notePar = (p, pi) => { if (p >= 0 && pi >= 0 && !knownParty.has(p)) knownP
 // ======================================================================================================================
 const resGov = new Map(rd(RES, 'facts-states-2026.governors.csv').map((r) => [r.abbr, r]));
 must(resGov.size === 56, 'a kutatási kormányzótábla 56 sora');
-const PSRC = { 'nga-person': 'n', 'wd-person-dated': 'd', 'nga-election-2026': 'e', 'wd-person': 'w', none: '-', 'nga+wd': 'b' };
+const PSRC = { 'nga-person': 'n', 'wd-person-dated': 'd', 'nga-election-2026': 'e', 'wd-person': 'w', none: '-', 'nga+wd': 'b', 'wp-list': 'l' };
 const TSRC = { wd: 'w', 'wd+nga-end': 'e', nga: 'n' };
 let gterms = rd(SO, 'governor_terms_reconciled.csv').map((r) => ({ st: stIdx(r.st), q: r.qid, name: r.name, s: day(r.start), e: r.end ? day(r.end) : -1,
   par: par(r.party), ps: PSRC[r.party_src], sw: r.party_switch_in_term, b: year(r.born || r.born_nga), b2: year(r.born_nga), x: SEX[r.sex], src: TSRC[r.src] }));
@@ -173,8 +173,8 @@ for (const t of gterms) {
   let b = t.b; if (!b && USPS[t.st] === 'DC' && t.e < 0) b = year(resGov.get('DC').born);   // a hivatalban lévő fővárosi polgármester születési éve a kutatási táblából
   t.p = person(t.name, t.st, { q: t.q, b, x: t.x }, 'gov');
 }
-const gsw = [];   // [sor, nap, párt]: pártváltás a hivatali időn belül
-gterms.forEach((t, i) => { if (!t.sw) return; const [d, c] = t.sw.split(':'); const pi = par(c); if (pi !== t.par) gsw.push([i, day(d), pi]); });
+const gsw = [];   // [sor, nap, párt, pontosság]: pártváltás a hivatali időn belül; a negyedik elem csak hónapra (1) vagy évre (2) pontos napnál áll
+gterms.forEach((t, i) => { if (!t.sw) return; const [d, c] = t.sw.split(':'), pi = par(c), [n, prec] = dt(d); must(n > t.s && (t.e < 0 || n < t.e), 'a pártváltás napja a hivatali időn kívül: ' + t.name); if (pi !== t.par) gsw.push(prec ? [i, n, pi, prec] : [i, n, pi]); });
 const partyOn = (i, d) => { let p = gterms[i].par; for (const [r, sd, pi] of gsw) if (r === i && sd <= d) p = pi; return p; };
 const gcur = USPS.map((_, st) => { const r = gterms.map((t, i) => [t, i]).filter(([t]) => t.st === st && t.s <= D0 && (t.e < 0 || t.e > D0)); must(r.length === 1, `${USPS[st]}: ${r.length} kormányzó 2026-12-31-én`); return r[0][1]; });
 for (const i of gcur) notePar(gterms[i].p, partyOn(i, D0));
@@ -221,8 +221,13 @@ const greAll = gre.length, greDone = gre.filter((r) => r.s <= D0);
 for (const r of greDone) must(g26.get(USPS[r.st]).already_inaugurated === '1' || day(g26.get(USPS[r.st]).current_term_start) === r.s, `${USPS[r.st]}: a már megkezdett új ciklus napja eltér az NGA adatától`);
 for (let i = gre.length - 1; i >= 0; i--) if (gre[i].s <= D0) gre.splice(i, 1);
 gre.sort((a, b) => a.st - b.st);
-// a futó ciklus kezdete (NGA); a fővárosra nincs adat
+// a futó ciklus kezdete (NGA; Kentucky, Mississippi és Tennessee napja javítva, README-fixes.md); a fővárosra nincs adat
 const gcts = USPS.map((u) => (g26.has(u) ? day(g26.get(u).current_term_start) : -1));
+// a futó ciklus nem kezdődhetett a hivatali időnél régebben: annyi évnél korábbi kezdet egy elmaradt újraválasztási sort jelentene
+for (const [u, g] of g26) must(D0 - gcts[stIdx(u)] <= +g.term_years * 365.25 + 1, `${u}: a futó ciklus kezdete (${g.current_term_start}) régebbi a ciklus hosszánál`);
+{ // egyezményes pártjelölés: Puerto Rico kormányzóinak a helyi pártja áll a táblában (a törvényhozási táblákkal azonosan), országos párt nem
+  const bad = gterms.filter((t) => USPS[t.st] === 'PR' && !['PNP', 'PPD'].includes(PAR[t.par])); must(!bad.length && gsw.every(([i]) => USPS[gterms[i].st] !== 'PR'), 'Puerto Rico kormányzóinak helyi pártja: ' + bad.map((t) => t.name));
+  must(gterms.filter((t) => t.par === par('O')).every((t) => USPS[t.st] === 'MP'), 'az O jel csak az Északi-Mariana-szigeteken'); }
 say(`kormányzók: ${gterms.length} hivatali idő, ${new Set(gterms.map((t) => t.p)).size} személy, 56 hivatalban lévő; 50 tagállam 2026-12-31-én ${cur50.D} D / ${cur50.R} R, a beiktatások után ${after50.D} D / ${after50.R} R; ` +
   `megválasztott: ${gel.length} (ebből főváros 1; dátum: ${gel.filter((e) => e.ds === 'w').length} Wikidata, ${gel.filter((e) => e.ds === 'i').length} Wikipedia-adatlap, ${gel.filter((e) => e.ds === 'r').length} szabály); ` +
   `a Wikidata-napok közül ${resDateAgree} egyezik a kutatási táblával; újraválasztott: ${greAll} (ebből már megkezdett új ciklus ${greDone.length}: ${greDone.map((r) => USPS[r.st]).join(', ')}); születési év NGA–Wikidata eltérés: ${bornYearDiff}`);
@@ -338,6 +343,8 @@ const VIN = { 'post-election (new members seated)': 'p', 'post-election (near)':
 const resLeg = new Map(rd(RES, 'facts-states-2026.legislatures.csv').map((r) => [r.abbr + '|' + r.house, r]));
 const wpLeg = new Map(rd(SO, 'wp_legislature_composition.csv').map((r) => [r.st + '|' + r.chamber, r]));
 const terr = rd(SO, 'wp_territorial_legislatures.csv');
+// a 2026 novemberében soros helyek száma kamaránként (Wikipedia, a 2026-os törvényhozási választások táblája)
+const upTab = new Map(rd(SO, 'seats_up_2026.csv').map((r) => [r.st + '|' + r.chamber, r])); must(upTab.size === 99, 'a soros helyek táblája 99 sor');
 must(resLeg.size === 99 && wpLeg.size === 99 && terr.length === 9, 'összetételi táblák: 99 + 99 + 9 sor');
 const ctyName = new Map(rd(CG, 'counties.csv').map((r) => [r.statefp + '|' + fold(r.name), r.geoid]));
 
@@ -427,7 +434,7 @@ for (const st of USPS.map((_, i) => i)) {
       `${u} ${c.chamber}: a helyek pártmegoszlása eltér az összetételi táblától (${n}/${mem}/${vac}/${cnt.D}/${cnt.R}/${oth}/${nv} ↔ ${cc.seats}/${cc.members}/${cc.vacant}/${cc.D}/${cc.R}/${cc.other}/${cc.nonvoting_members})`);
     must(VIN[cc.vintage], 'ismeretlen évjáratjelzés: ' + cc.vintage);
     // a 2027-re megválasztott összetétel
-    let e27 = null, e27v = 0, e27s = '-', up = '-', alt = null, coal = null;
+    let e27 = null, e27v = 0, e27s = '-', up = '-', nu = -1, alt = null, coal = null;
     if (isState(st)) {
       const r = resLeg.get(u + '|' + c.chamber), w = wpLeg.get(u + '|' + c.chamber); must(r && w && +r.seats === n && +w.seats === n, `${u} ${c.chamber}: a megválasztott összetétel sora hiányzik vagy a létszám eltér`);
       const [o, v] = otherParts(r.other_2027.replace(/ind\b/g, 'ind').replace(/Prog\b/g, 'Prog')); e27 = [[0, +r.dem_2027], [1, +r.rep_2027], ...o].filter((x) => x[1] > 0); e27v = v;
@@ -438,23 +445,25 @@ for (const st of USPS.map((_, i) => i)) {
       e27s = u === 'NE' ? 'a' : 'd';
       const m = /gives D (\d+) \/ R (\d+)/.exec(r.note); if (m) { alt = [+m[1], +m[2]]; e27s = 'c'; }
       up = r.regular_election_nov2026 === 'yes' ? 'y' : r.regular_election_nov2026 === 'no' ? 'n' : 'h'; must(up !== 'h' || u === 'NE', `${u}: váratlan választási jelzés`);
+      const q = upTab.get(u + '|' + c.chamber); must(q && +q.total === n, `${u} ${c.chamber}: a soros helyek sora hiányzik vagy a létszám eltér`); nu = +q.up;
+      must((nu > 0) === (up !== 'n') && nu <= n, `${u} ${c.chamber}: a soros helyek száma (${nu}) ellentmond a választási jelzésnek`); if (nu > 0 && nu < n) up = 'h';
     } else {
       const t = terr.find((x) => x.st === u && x.chamber === c.chamber); must(t && +t.seats === n, `${u} ${c.chamber}: a területi összetételi sor hiányzik`);
       [e27, e27v] = terrComp(t.composition); e27s = 't'; must(e27.reduce((a, x) => a + x[1], 0) + e27v === n, `${u} ${c.chamber}: a területi összetétel nem adja ki a létszámot`);
     }
-    CH.push({ st, k, uni: c.unicameral === '1' || c.chamber === 'unicameral' ? 1 : 0, n, nv, d0: idx[0], nd: idx.length, s0, ns, x0, nx: XD.length - x0, vin: VIN[cc.vintage], e27, e27v, e27s, up, alt, coal, nm: c.name, ti: mtitle(c.title), os: c.chamber, cnt, vac });
+    CH.push({ st, k, uni: c.unicameral === '1' || c.chamber === 'unicameral' ? 1 : 0, n, nv, d0: idx[0], nd: idx.length, s0, ns, x0, nx: XD.length - x0, vin: VIN[cc.vintage], e27, e27v, e27s, up, nu, alt, coal, nm: c.name, ti: mtitle(c.title), os: c.chamber, cnt, vac });
   }
   // területi törvényhozások névsor nélkül (Amerikai Szamoa, Guam, Északi-Mariana-szigetek, Virgin-szigetek)
   if (!chambers.length) {
     const ts = terr.filter((t) => t.st === u).sort((a, b) => order(a.chamber) - order(b.chamber)); must(ts.length > 0, `${u}: nincs törvényhozási sor`);
     for (const t of ts) { const [e27, e27v] = terrComp(t.composition); must(e27.reduce((a, x) => a + x[1], 0) + e27v === +t.seats, `${u}: a területi összetétel nem adja ki a létszámot`);
-      CH.push({ st, k: t.chamber === 'lower' ? 'L' : 'U', uni: t.chamber === 'unicameral' ? 1 : 0, n: +t.seats, nv: 0, d0: -1, nd: 0, s0: SEATP.length, ns: 0, x0: XD.length, nx: 0, vin: '-', e27, e27v, e27s: 't', up: '-', alt: null, coal: null, nm: t.wp_name, ti: -1, os: t.chamber, cnt: {}, vac: 0 }); }
+      CH.push({ st, k: t.chamber === 'lower' ? 'L' : 'U', uni: t.chamber === 'unicameral' ? 1 : 0, n: +t.seats, nv: 0, d0: -1, nd: 0, s0: SEATP.length, ns: 0, x0: XD.length, nx: 0, vin: '-', e27, e27v, e27s: 't', up: '-', nu: -1, alt: null, coal: null, nm: t.wp_name, ti: -1, os: t.chamber, cnt: {}, vac: 0 }); }
   }
 }
 { // A névsor évjáratának pontosítása ott, ahol az előkészítő lépés nem döntött, vagy a pártonkénti összeg mást mutat. Távolság: |D eltérés| + |R eltérés|
   // a kutatási tábla választás előtti (dem_before, rep_before) és utáni (dem_2027, rep_2027) számaihoz képest.
   const before = JSON.stringify(CH.map((c) => c.vin)), fix = [];
-  for (const c of CH) { if (!isState(c.st) || c.up !== 'y' || !c.ns) continue;
+  for (const c of CH) { if (!isState(c.st) || c.up === 'n' || USPS[c.st] === 'NE' || !c.ns) continue;
     const r = resLeg.get(USPS[c.st] + '|' + c.os), num = (k) => { must(/^\d+$/.test(r[k]), `${USPS[c.st]} ${c.os}: hiányzó összetételi szám: ${k}`); return +r[k]; };
     const dist = (a, b) => Math.abs((c.cnt.D ?? 0) - num(a)) + Math.abs((c.cnt.R ?? 0) - num(b)), dPre = dist('dem_before', 'rep_before'), dPost = dist('dem_2027', 'rep_2027'); c.gap = Math.abs(dPre - dPost);
     const v = 'uxs'.includes(c.vin) ? (dPre < dPost ? 'o' : dPost < dPre ? (dPost === 0 ? 'p' : 'q') : c.vin === 's' ? 's' : 'u') : c.vin === 'o' && dPost < dPre ? 'q' : 'pq'.includes(c.vin) && dPre < dPost ? 'o' : c.vin;
@@ -482,6 +491,12 @@ function terrComp(s) {
 }
 // hivatalos összegek
 const stCh = CH.filter((c) => isState(c.st));
+{ // a részben megújuló kamarák: a 2026-ban soros helyek száma ↔ a Book of the States 2021 6.2 táblájának 2022-es oszlopa (négyéves ciklus: ugyanaz az osztály); eltérés legfeljebb egy hely (átosztás)
+  const G = JSON.parse(fs.readFileSync(path.join(STAGE, 'state-rules-government/state_rules.json'), 'utf8')).states, part = stCh.filter((c) => c.up === 'h'), odd = [];
+  for (const c of part) { const m = /2022:(\d+)/.exec(G[USPS[c.st]][`leg.${c.k === 'L' ? 'lower' : 'upper'}.election_pattern`]?.note ?? ''); must(m, USPS[c.st] + ': nincs osztálylétszám a könyvben'); const d = c.nu - +m[1]; must(Math.abs(d) <= 1, `${USPS[c.st]} ${c.k}: soros helyek ${c.nu}, a könyv osztálya ${m[1]}`); if (d) odd.push(`${USPS[c.st]} ${c.nu} (könyv: ${m[1]})`); }
+  must(part.length === 28 && part.filter((c) => c.k === 'L').map((c) => USPS[c.st]).join() === 'ND', 'részben megújuló kamarák: 27 felsőház és Észak-Dakota alsóháza – kapott: ' + part.length);
+  say(`részben megújuló kamarák 2026-ban (${part.length}): ` + part.map((c) => `${USPS[c.st]} ${c.k} ${c.nu}/${c.n}`).join(', ') + '; egy hellyel eltér a könyv osztálylétszámától: ' + odd.join(', '));
+}
 const seatsU = stCh.filter((c) => c.k === 'U').reduce((a, c) => a + c.n, 0), seatsL = stCh.filter((c) => c.k === 'L').reduce((a, c) => a + c.n, 0);
 must(stCh.length === 99 && seatsU === 1973 && seatsL === 5413 && seatsU + seatsL === 7386, `99 kamara, 1973 + 5413 = 7386 szavazati jogú hely – kapott: ${stCh.length}, ${seatsU} + ${seatsL}`);
 must(CH.find((c) => USPS[c.st] === 'NE').n === 49 && CH.filter((c) => USPS[c.st] === 'NE').length === 1, 'Nebraska egykamarás, 49 hely');
@@ -735,6 +750,13 @@ const SRC = [
   { id: 'wp-m50', pub: 'Wikipedia (en)', title: 'List of mayors of the 50 largest cities in the United States, rev 1392127323', url: 'https://en.wikipedia.org/w/index.php?oldid=1392127323', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
   { id: 'wp-cex', pub: 'Wikipedia (en)', title: 'County executive, rev 1391713648', url: 'https://en.wikipedia.org/w/index.php?oldid=1391713648', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
   { id: 'wp-ib', pub: 'Wikipedia (en)', title: 'Infoboxes of city, county and mayor articles (revisions of late 2026)', url: 'https://en.wikipedia.org/', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
+  { id: 'wp-gpr', pub: 'Wikipedia (en)', title: 'List of governors of Puerto Rico, rev 1393047597', url: 'https://en.wikipedia.org/w/index.php?oldid=1393047597', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
+  { id: 'wp-gmp', pub: 'Wikipedia (en)', title: 'List of governors of the Northern Mariana Islands, rev 1391487611', url: 'https://en.wikipedia.org/w/index.php?oldid=1391487611', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
+  { id: 'wp-gas', pub: 'Wikipedia (en)', title: 'List of governors of American Samoa, rev 1392885831', url: 'https://en.wikipedia.org/w/index.php?oldid=1392885831', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
+  { id: 'wp-gky', pub: 'Wikipedia (en)', title: 'List of governors of Kentucky, rev 1392623491', url: 'https://en.wikipedia.org/w/index.php?oldid=1392623491', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
+  { id: 'wp-gtn', pub: 'Wikipedia (en)', title: 'List of governors of Tennessee, rev 1393771670', url: 'https://en.wikipedia.org/w/index.php?oldid=1393771670', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
+  { id: 'wp-up26', pub: 'Wikipedia (en)', title: '2026 United States state legislative elections, rev 1393989234', url: 'https://en.wikipedia.org/w/index.php?oldid=1393989234', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
+  { id: 'ws-fix', pub: 'web search summaries', title: 'pack-fixes: web search notes 2026-12-30 (Pacific Island Times, Isla Public Media, Wikisource)', url: 'https://www.pacificislandtimes.com/post/cnmi-american-samoa-governors-join-republican-party', got: '2026-12-30', lic: 'facts', kind: 'tertiary' },
   { id: 'res', pub: 'project research notes', title: 'facts-states-2026: 2026 results and inauguration dates collected from Wikipedia pages and news (flags A/B/C)', url: 'research/facts-states-2026.md', got: '2026-12-30', lic: 'facts', kind: 'tertiary' },
   { id: 'cen', pub: 'U.S. Census Bureau', title: 'Vintage 2025 subcounty population estimates (the universe of units with 50,000 or more residents)', url: 'https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/', got: '2026-12-30', lic: 'public domain', kind: 'official' },
 ];
@@ -746,7 +768,7 @@ const meta = {
     'gov.el.p': 'doc', 'gov.el.par': 'doc', 'gov.el.s': 'mixed', 'gov.re.s': 'mixed',
     'off.p': 'doc', 'off.par': 'doc', 'off.s': 'doc', 'off.sel': 'doc', 'off.act': 'doc', 'off.te': 'doc', 'off.tn': 'doc', 'off.ti': 'doc',
     'inc.p': 'doc', 'inc.par': 'doc', 'inc.s': 'mixed',
-    'ch.n': 'doc', 'ch.nv': 'doc', 'ch.vin': 'est', 'ch.e27': 'doc', 'ch.e27v': 'doc', 'ch.up': 'doc', 'ch.alt': 'doc', 'ch.coal': 'doc', 'ch.nm': 'doc', 'ch.ti': 'doc',
+    'ch.n': 'doc', 'ch.nv': 'doc', 'ch.vin': 'est', 'ch.e27': 'doc', 'ch.e27v': 'doc', 'ch.up': 'doc', 'ch.nu': 'doc', 'ch.alt': 'doc', 'ch.coal': 'doc', 'ch.nm': 'doc', 'ch.ti': 'doc',
     'mag.u': 'doc', 'mag.l': 'doc', 'seat.p': 'doc', 'seat.par': 'doc', 'xd.lab': 'doc', 'xd.n': 'doc', 'xd.cty': 'est',
     'lead.p': 'mixed', 'lead.s': 'doc', 'lead.pre': 'est',
     'ct.nm': 'doc', 'ct.n': 'doc', 'ct.bd': 'doc', 'ct.cj': 'doc', 'ct.cjy': 'doc', 'ct.sel': 'doc', 'ct.ty': 'doc', 'ct.ra': 'doc',
@@ -767,7 +789,8 @@ const meta = {
     'city.cn (becslés): a vezető nevének forrásütközése: - nincs, r megoldott (írásváltozat, igazolt előd, a dokumentált kezdőnapnál korábbi vagy 1936 előtt született személyre vonatkozó állítás), u megoldatlan.',
     'A polgármesterek pártmegjelölése többnyire jogilag pártonkívüli tisztséghez fűzött forrásbeli megjelölés (`ps` a forrás, `nj` a jogi pártonkívüliség – csak az 50 legnagyobb városra dokumentált –, `c` a megbízhatóság).',
     'A kincstárnoki és számvevői sorok egyetlen Wikidata-állításon alapulnak, keresztellenőrzés nélkül; pártjuk és kiválasztási módjuk nincs dokumentálva. A kamarai vezetők sorai szintén Wikidata-állítások, a kamara névsorával egyeztetve.',
-    'Puerto Rico kormányzói közül kettőnél (a 2019-es néhány napos és a 2021–2025-ös hivatali idő betöltőjénél, valamint a 2025 óta hivatalban lévőnél) a források az országos pártot közlik (D, R), nem a helyi pártot; a többieknél a helyit (PNP, PPD).',
+    'A kormányzó pártja mindenütt a tisztségben viselt párt az adott napon: Puerto Ricóban a helyi párt (PNP, PPD), nem az országos (a forrásul szolgáló NGA két személynél az országosat közli); az Északi-Mariana-szigeteken a Covenant párt jele O (nincs saját kódja). gov.sw: a váltás napja a negyedik elem szerint hónapra (1) vagy évre (2) pontos, ilyenkor az időszak első napja áll.',
+    'ch.up: h = csak a helyek egy része volt soron 2026 novemberében; ch.nu: a soros helyek száma (Wikipedia; −1 = nincs adat). Hogy mely helyek voltak soron, nincs a csomagban.',
     'Nincs dokumentált adat (a csomag nem tartalmazza): a leköszönő évjáratú kamarák megválasztott tagjai név szerint, a törvényhozási helyek betöltésének napja, a területi törvényhozások tagjai (Amerikai Szamoa, Guam, Északi-Mariana-szigetek, Virgin-szigetek), a legfelsőbb bíróságok bírái név szerint, tanfelügyelők, többségi és kisebbségi vezetők, seriffek, ügyészek, megyei és városi testületi tagok, iskolaszéki tagok.',
   ],
 };
@@ -785,7 +808,7 @@ const out = {
   par: PAR,
   ppl: { n: encStrs(PPL.map((p) => p.n)), b: encInts(PPL.map((p) => born(p.b))), x: chars(PPL, (p) => p.x), q: encInts(PPL.map((p) => p.q)), k: chars(PPL, (p) => p.k) },
   gov: {
-    sid: ['wd', 'nga', 'wp-gov', 'res'],
+    sid: ['wd', 'nga', 'wp-gov', 'wp-gpr', 'wp-gmp', 'wp-gas', 'wp-gky', 'wp-gtn', 'ws-fix', 'res'],
     t: { st: encInts(gterms.map((t) => t.st), { delta: true }), p: encInts(gterms.map((t) => t.p), { delta: true }), s: encInts(gterms.map((t) => t.s)), e: encInts(gterms.map((t) => t.e)),
       par: chars(gterms, (t) => parCh(t.par)), ps: chars(gterms, (t) => t.ps), src: chars(gterms, (t) => t.src) },
     sw: gsw, cur: gcur, cts: gcts,
@@ -795,8 +818,8 @@ const out = {
   off: { sid: ['wp-ltgov', 'wp-ag', 'wp-sos', 'wd'], k: chars(OFF, (o) => o.k), st: encInts(OFF.map((o) => o.st)), p: encInts(OFF.map((o) => o.p)), par: chars(OFF, (o) => parCh(o.par)), s: encInts(OFF.map((o) => o.s)), sp: chars(OFF, (o) => o.sp),
     sel: chars(OFF, (o) => o.sel), act: chars(OFF, (o) => o.act), te: encInts(OFF.map((o) => o.te)), tn: chars(OFF, (o) => o.tn), ti: encInts(OFF.map((o) => o.ti)), src: chars(OFF, (o) => o.src), ag: chars(OFF, (o) => o.ag), ttl: TITLES },
   inc: { sid: ['res', 'wd'], k: chars(INC, (r) => r.k), st: INC.map((r) => r.st), p: INC.map((r) => r.p), par: chars(INC, (r) => parCh(r.par)), s: INC.map((r) => r.s), ds: chars(INC, (r) => r.ds), src: chars(INC, (r) => r.src) },
-  ch: { sid: ['os', 'osm', 'tiger', 'wp-leg', 'res'], st: CH.map((c) => c.st), k: chars(CH, (c) => c.k), uni: chars(CH, (c) => c.uni), n: CH.map((c) => c.n), nv: CH.map((c) => c.nv), d0: CH.map((c) => c.d0), nd: CH.map((c) => c.nd), s0: CH.map((c) => c.s0), ns: CH.map((c) => c.ns),
-    x0: CH.map((c) => c.x0), nx: CH.map((c) => c.nx), vin: chars(CH, (c) => c.vin), e27: CH.map((c) => c.e27), e27v: CH.map((c) => c.e27v), e27s: chars(CH, (c) => c.e27s), up: chars(CH, (c) => c.up),
+  ch: { sid: ['os', 'osm', 'tiger', 'wp-leg', 'wp-up26', 'res'], st: CH.map((c) => c.st), k: chars(CH, (c) => c.k), uni: chars(CH, (c) => c.uni), n: CH.map((c) => c.n), nv: CH.map((c) => c.nv), d0: CH.map((c) => c.d0), nd: CH.map((c) => c.nd), s0: CH.map((c) => c.s0), ns: CH.map((c) => c.ns),
+    x0: CH.map((c) => c.x0), nx: CH.map((c) => c.nx), vin: chars(CH, (c) => c.vin), e27: CH.map((c) => c.e27), e27v: CH.map((c) => c.e27v), e27s: chars(CH, (c) => c.e27s), up: chars(CH, (c) => c.up), nu: CH.map((c) => c.nu),
     alt: Object.fromEntries(CH.map((c, i) => [i, c.alt]).filter((x) => x[1])), coal: Object.fromEntries(CH.map((c, i) => [i, c.coal]).filter((x) => x[1])), nm: encStrs(CH.map((c) => c.nm)), ti: CH.map((c) => c.ti), ttl: TITLE_M },
   mag: { u: encInts(MAG.U), l: encInts(MAG.L) },
   seat: { p: encInts(SEATP, { delta: true }), par: SEATPAR.join('') },

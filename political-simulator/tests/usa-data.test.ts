@@ -1,4 +1,4 @@
-/** Az amerikai adatcsomag egésze a közös olvasófelületen (src/usa/data.ts) át: a tíz adatfájl egymáshoz illesztése, összegek, személyek, minőségi betűk, méretek, betöltési idő. */
+/** Az amerikai adatcsomag egésze a közös olvasófelületen (src/usa/data.ts) át: a tizenkét adatfájl egymáshoz illesztése, összegek, személyek, minőségi betűk, méretek, betöltési idő. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -112,7 +112,7 @@ test('pálya: minden személynek van tisztsége; senki nem szenátor és kormán
   for (let i = 0; i < D.realCount(); i++) { const T = D.realTerms(i); assert.ok(T.length > 0 || nominee.has(i), D.realAt(i).name); for (const t of T) { assert.ok(t.st >= -1 && t.st < 56 && t.hu !== '' && (t.party === '' || D.partyCode(t.party)), t.code); assert.ok(t.start === null || t.end === null || t.end >= t.start, `${D.realAt(i).name} ${t.code}`); assert.equal(t.projected, t.start !== null && t.start > D.AS_OF_DAY); assert.equal(t.end === null, t.endStatus === 'open' || t.endStatus === 'unknown', t.code); } }
   // a hivatalban lévő és a zárónap nélküli egykori tisztség megkülönböztethető
   const T = [...Array(D.realCount()).keys()].flatMap((i) => D.realTerms(i).map((t) => ({ t, i }))), on = (pre: RegExp, day: number): number[] => T.filter((x) => pre.test(x.t.code) && D.termActiveOn(x.t, day) === true).map((x) => x.i).sort((a, b) => a - b);
-  assert.deepEqual(on(/^C:/, D.HOLDERS_DAY), D.cabinetSeats().map((c) => c.gi).sort((a, b) => a - b)); assert.equal(T.filter((x) => x.t.code.startsWith('C:') && x.t.endStatus === 'unknown').length, 206);
+  assert.deepEqual(on(/^C:/, D.HOLDERS_DAY), D.cabinetSeats().map((c) => c.gi).sort((a, b) => a - b)); assert.equal(T.filter((x) => x.t.code.startsWith('C:') && x.t.endStatus === 'unknown').length, 214); // 206 megerősített egykori miniszter és a történelmi kezdőnapok nyolc kabinetrangú betöltője
   assert.equal(on(/^J$/, D.HOLDERS_DAY).length, 9); assert.equal(on(/^P$/, D.HOLDERS_DAY).length, 1); assert.equal(on(/^VP$/, D.HOLDERS_DAY).length, 1); assert.equal(on(/^P$/, dayOf(1863, 1, 1)).length, 1); assert.equal(on(/^G:/, D.HOLDERS_DAY).length, 56);
   const hh = D.realTerms([...Array(D.realCount()).keys()].find((i) => D.realAt(i).name === 'Deb Haaland')!).find((t) => t.code === 'C:DOI')!; assert.deepEqual([hh.end, hh.endStatus, D.termActiveOn(hh, D.HOLDERS_DAY)], [null, 'unknown', null]);
   // egyetlen ismert forráseltérés: 2002 decemberében a congress-legislators 17 nappal tovább tartja a szenátusi ciklust a kormányzói beiktatásnál
@@ -201,8 +201,61 @@ test('történelmi és pontszám-lekérdezések személy szerint', () => {
   assert.ok(D.fedVoteviewCitation().length > 20);
 });
 
+test('történelmi kezdőnapok: körzetek és képviselők, vezetők és helyek, kormány és pályák', () => {
+  const S = D.histStarts(); assert.deepEqual(S.map((s) => s.iso), ['2001-01-21', '2009-01-21', '2017-01-21', '2021-01-21', '2025-01-21']); assert.equal(D.histStartAt(D.START_DAY), null); const only: string[] = [];
+  for (const s of S) {
+    const P = D.histPlan(s.congress), dist = D.histDistricts(s.congress), ap = D.seatsByCensus(s.apportionCensus)!, seated = new Set<string>();
+    for (let i = 0; i < 51; i++) if (D.stInfo(i).kind === 'state') assert.equal(P.n[i], ap[i], `${s.iso} ${D.stInfo(i).usps}`); assert.equal(sum(P.n.filter((_, i) => D.stInfo(i).kind === 'state')), 435);
+    // minden képviselő körzete megvan, egy körzetben egy képviselő; ami üres, az a betöltetlen helyek listája
+    for (const t of D.fedSeatsOn(s.day)) if (t.ch === 'H') { const no = t.n || 1, k = D.stInfo(t.st).usps + '-' + no; assert.ok(no <= P.n[t.st] && !seated.has(k), `${s.iso} ${k}`); seated.add(k); }
+    const empty = dist.filter((d) => !seated.has(D.stInfo(d.st).usps + '-' + d.no)).map((d) => `${d.delegate ? 'D' : 'H'}:${D.stInfo(d.st).usps}${d.delegate ? '' : '-' + d.no}`), notes = D.histSeatNotes(s.day); assert.deepEqual(empty.sort(), notes.filter((x) => x.kind === 'vacant' && x.key[0] !== 'S').map((x) => x.key).sort(), s.iso);
+    assert.equal(D.fedSeatsOn(s.day).filter((t) => t.ch === 'S').length, 100 - notes.filter((x) => x.kind === 'vacant' && x.key[0] === 'S').length);
+    // vezetők: valós személyek, akik azon a napon a Kongresszus tagjai, illetve az alelnök; későbbi nap sehol nincs
+    const posts = new Set(D.fedLeadPosts().map((p) => p.key)); for (const l of D.histLeaders(s.day)) { assert.ok(posts.has(l.key) && l.gi >= 0 && (l.since === null || l.since <= s.day), l.key); const want = l.key === 'pos' ? /^VP$/ : /^[HSD]:/; assert.ok(D.realTerms(l.gi).some((t) => want.test(t.code) && D.termActiveOn(t, s.day) === true), `${s.iso} ${l.key}`); }
+    // kormány: minden hivatalban lévő betöltő a csomag személye, és a pályájában szerepel ez a poszt
+    const C = D.histCabinet(s.day); assert.equal(C.length, 22); assert.deepEqual(C.map((c) => c.post).sort(), D.fedCabPosts().map((p) => p.code).sort());
+    for (const c of C) { assert.equal(c.gi >= 0, c.status === 'in' || c.status === 'cont', `${s.iso} ${c.post}`); assert.ok(c.since === null || c.since <= s.day); assert.ok(c.confirmed === null || c.confirmed <= s.day); if (c.gi >= 0 && !D.realTerms(c.gi).some((t) => t.code === 'C:' + c.post && t.start !== null && t.start <= s.day)) only.push(`${s.iso} ${c.post} ${D.realKey(c.gi)}`); }
+    for (const p of D.histPending(s.day)) { assert.ok(p.decided === null || p.decided <= s.day || p.flag.includes('published_after_start'), p.key); if (p.kind === 'state_rule') assert.ok(D.ruleKeyDef(p.st, p.rule), p.key); }
+  }
+  // a 2009-es kabinetfőnök kongresszusi tagként van a személytárban; ezt a posztját csak a kezdőnapi kormánytábla közli (a pálya nem teljes)
+  assert.deepEqual(only, ['2009-01-21 WHCOS E000287']);
+  // Andy Card (2001) korábbi miniszterként, Andrew Card Jr. néven egyetlen személy
+  const card = D.histCabinet(S[0].day).find((c) => c.post === 'WHCOS')!.gi; assert.equal(D.realKey(card), 'x2fa93c7f'); assert.deepEqual(D.realTerms(card).map((t) => t.code), ['C:DOT', 'C:WHCOS']); assert.ok(D.realNames().includes('Andy Card') && D.realNames().includes('Andrew Card'));
+  for (const c of D.histLinesChanged()) assert.ok(c.share > 0 && c.share <= 1 && c.to === c.from + 1);
+});
+
+test('történelmi kezdőnapok: kamarák létszáma, irányítás és kormányzó, népesség és mandátumelosztás', () => {
+  // a dokumentált létszám minden tagállami kamarában a szabálytábla aznapi értéke; egyedül Puerto Rico tér el (nem tagállam: a kisebbségi pótmandátumok nincsenek az alaplétszámban)
+  const off: string[] = [], tri: number[][] = [];
+  for (const s of D.histStarts()) {
+    const L = D.histLegComposition(s.day), t = [0, 0, 0]; assert.equal(L.filter((c) => D.stInfo(c.st).kind === 'state').length, 99);
+    for (const c of L) { const r = D.ruleAt(c.st, c.ch === 'U' ? 'leg.u.seats' : 'leg.l.seats', s.day); if (r && r.v !== null && r.v !== c.seats) off.push(`${s.iso.slice(0, 4)} ${D.stInfo(c.st).usps}-${c.ch} ${r.v} ${c.seats}`); else if (D.stInfo(c.st).kind === 'state') assert.equal(r?.v, c.seats);
+      const n = sum(Object.values(c.by)); if (n) assert.equal(n + c.vacant, c.seats); for (const p of Object.keys(c.by)) { const q = D.partyCode(p); assert.ok(q && (q.only === undefined || q.only === c.st), p); }
+      if (c.note === 'majority') assert.ok(c.by[c.control] * 2 > c.seats, `${s.iso} ${D.stInfo(c.st).usps}-${c.ch}`); for (const id of [...c.src, ...c.conf]) assert.ok(D.histSource(id), id); }
+    // kormányzó és mindkét ház egy párté / megosztott; Nebraska pártonkívüli törvényhozása nem számít bele
+    for (let i = 0; i < 51; i++) { if (D.stInfo(i).kind !== 'state') continue; const g = D.governorPartyAt(i, s.day), q = L.filter((c) => c.st === i); assert.ok(g !== '' && q.length === (D.stInfo(i).usps === 'NE' ? 1 : 2)); if (q.length === 2) t[q.every((c) => c.control === g) ? (g === 'D' ? 0 : g === 'R' ? 1 : 2) : 2]++; }
+    assert.equal(sum(t), 49); tri.push(t);
+  }
+  assert.deepEqual(off, ['2001 PR-U 27 28', '2009 PR-U 27 31', '2009 PR-L 51 54', '2017 PR-U 27 30', '2025 PR-U 27 28', '2025 PR-L 51 53']);
+  assert.deepEqual(tri, [[8, 13, 28], [17, 9, 23], [5, 24, 20], [15, 22, 12], [15, 22, 12]]);
+  // a kiosztási népesség a népszámlálási lakónépesség és a tengerentúli szövetségi alkalmazottak összege: sosem kisebb nála, és legfeljebb 1,6 %-kal nagyobb (Alaszka, 2010)
+  for (const y of [2000, 2010, 2020]) { const a = D.apportionmentPop(y)!, c = D.histStatePop(y, 'census'); for (let i = 0; i < 51; i++) if (D.stInfo(i).kind === 'state') assert.ok(a[i] >= c[i] && a[i] <= c[i] * 1.016, `${y} ${D.stInfo(i).usps}`); }
+  const c20 = D.histStatePop(2020, 'census'), e20 = D.histStatePop(2020); D.stAll().forEach((s) => { assert.equal(c20[s.i], s.pop20, s.usps); assert.ok(Number.isNaN(s.pop[0]) ? Number.isNaN(e20[s.i]) : e20[s.i] === s.pop[0]); });
+  // a megyék összege 2020 előtt pontosan a tagállami becslés
+  const st = D.countyCols().st; for (const y of D.histPopYears().county.filter((x) => x < 2020 && x !== 2000 && x !== 2010)) { const p = D.histCountyPop(y), a = new Float64Array(56); p.forEach((x, i) => { if (Number.isFinite(x)) a[st[i]] += x; }); const e = D.histStatePop(y); for (let i = 0; i < 51; i++) assert.equal(a[i], e[i], `${y} ${i}`); }
+});
+
+test('történelmi táblák: minőség soronként, minden sor forrása feloldható', () => {
+  assert.equal(D.gradeOf('hist-geo', 'p.d1'), 'd'); assert.equal(D.gradeOf('history', 'pop.st'), 'o'); assert.equal(D.gradeOf('history', 'lead'), 't'); assert.ok(D.sourceOf('history', 'pop.cty.2008').includes('history:co00int')); assert.ok(D.sourceOf('hist-geo', 'p.d1.107').includes('hist-geo:sf1geo2000'));
+  const F = D.faceCols(), nc = D.stIdx('NC'), f = F.st.indexOf(nc); assert.equal(D.gradeAt('hist-geo', 'p.d1.115', f), 'o'); assert.equal(D.gradeAt('hist-geo', 'p.d1.117', f), 'c'); assert.equal(D.gradeAt('hist-geo', 'p.d1.119', D.histPlan(119).d1.indexOf(0)), null);
+  for (const y of D.histPopYears().county) { const p = D.histCountyPop(y); for (let i = 0; i < p.length; i++) assert.equal(D.gradeAt('history', 'pop.cty.' + y, i) === null, Number.isNaN(p[i]), `${y} ${i}`); }
+  D.histLegComposition(D.histStarts()[1].day).forEach((c, i) => { assert.equal(D.gradeAt('history', 'leg.seats.2009', i), c.grade); assert.equal(D.gradeAt('history', 'leg.by.2009', i) === null, Object.keys(c.by).length === 0); }); assert.throws(() => D.gradeAt('history', 'leg.by.2005', 0), RangeError);
+  for (const s of D.histStarts()) for (const r of [...D.histLeaders(s.day), ...D.histCabinet(s.day), ...D.histPending(s.day), ...D.histSeatNotes(s.day)]) for (const id of r.src) assert.ok(D.histSource(id), id);
+  for (const c of [107, 111, 115, 117, 119]) for (let i = 0; i < 56; i++) for (const id of D.histPlanSources(c, i)) assert.ok(D.sourceById('hist-geo:' + id), id);
+});
+
 test('méretkeretek, tiszta tartalom, betöltés munka nélkül', async () => {
-  const DIR = new URL('../data/usa/', import.meta.url), cap: Record<string, number> = { geo: 1150000, units: 780000, lean: 300000, 'people-fed': 340000, 'people-state': 340000, rules: 150000, elections: 230000, places: 360000, economy: 130000, names: 60000 };
+  const DIR = new URL('../data/usa/', import.meta.url), cap: Record<string, number> = { geo: 1150000, units: 780000, lean: 300000, 'people-fed': 340000, 'people-state': 340000, rules: 150000, elections: 230000, places: 360000, economy: 130000, names: 60000, 'hist-geo': 240000, history: 170000 };
   const files = readdirSync(DIR).filter((f) => f.endsWith('.json')).sort(); assert.deepEqual(files, Object.keys(cap).map((k) => k + '.json').sort()); let total = 0;
   for (const f of files) { const b = readFileSync(new URL(f, DIR)); total += b.length; assert.ok(b.length <= cap[f.slice(0, -5)], `${f}: ${b.length}`); const t = b.toString('utf8'); assert.ok(!/\d{4}-\d\d-\d\dT\d\d:\d\d/.test(t), f + ': időbélyeg'); assert.ok(!/\/tmp\/|\/home\/|\/root\/|file:\/\/|[A-Z]:\\\\/.test(t), f + ': abszolút útvonal'); }
   assert.ok(total <= 4200000, `${total}`);
