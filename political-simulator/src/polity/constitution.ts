@@ -274,9 +274,9 @@ function restoreQ(w: World, c: Country, C: Constitution, r: Rng, g: Gov, K: numb
     const ok = r.f() < clamp(0.25 + 0.5 * mem * O.cl + 0.3 * (c.stability - 0.4), 0.05, 0.7); settle(w, c, C, r, { k: 'restoration', from: w.day, due: w.day, route: 'decree', by: g.names, gn: c.govNo, why }, { ok, why: [...why, ok ? 'a vezetés a rend megszilárdítását a korona visszaállításától várja' : 'a vezetésen belül nem volt egység a korona visszaállításáról'] }); return; }
   begin(w, c, C, r, g, 'restoration', 'referendum', [5, 10], `Népszavazást írnak ki ${inCountry(nm)} a monarchia visszaállításáról`, why, ['a kimenetel a monarchia emlékén és a válság mélységén múlik']);
 }
-/** Kiterjesztési pont az uralmi kör (pol.rc) rétegének: ha az megadja, mennyire személyhez kötött a hatalom (0…1, `pers`), az számít; addig a parlament súlytalansága a közelítés. */
+/** Mennyire személyhez kötött a hatalom (0…1): a hatalmi kör (pol.rc) értéke (`per`), ha van ilyen; enélkül a parlament súlytalansága a közelítés. */
 function personalism(c: Country): number {
-  const rc = (c.pol as Polity & { rc?: { pers?: number } }).rc; if (rc?.pers !== undefined) return clamp(rc.pers, 0, 1);
+  const per = c.pol!.rc?.per; if (per !== undefined) return clamp(per, 0, 1);
   return c.inst.system === 'oneparty' ? 0 : clamp((0.3 - c.pol!.i[I.parl]) / 0.3, 0, 1);
 }
 function dynastyQ(w: World, c: Country, C: Constitution, r: Rng, g: Gov): void {
@@ -422,7 +422,7 @@ function resolve(w: World, c: Country, C: Constitution, r: Rng, g: Gov, K: numbe
 /** Más kód által végrehajtott államforma- vagy kormányformaváltás (népmozgalom, alkotmányreform) rögzítése; ahol a régi államfői tisztség megszűnt, a réteg pótolja az újat. */
 function observe(w: World, c: Country, C: Constitution, r: Rng): void {
   const P = c.pol!, [f0, s0] = C.sf; if (f0 === P.form && s0 === c.inst.system) return;
-  const ev = [...P.log].reverse().find((e) => e.d > C.at && ['revolt', 'reform', 'opening', 'restore'].includes(e.k)), fx = [...(ev?.fx ?? [])];
+  const ev = [...P.log].reverse().find((e) => e.d > C.at && ['revolt', 'reform', 'opening', 'pressed', 'restore'].includes(e.k)), fx = [...(ev?.fx ?? [])];
   if (f0 !== P.form && P.form === 'republic' && c.id !== w.focus) { // népmozgalom döntötte meg az uralkodói vagy vallási rendet: ideiglenes (kitalált) államfő, akit az alapító választás után a parlament választ újra vagy vált le
     if (f0 === 'monarchy') { C.old = { cl: r2(C.cl ?? 0.3), d: w.day, ...(C.seat ? { sh: 1 as const } : {}) }; dropCrown(C); }
     headByParliament(w, c, C, r, undefined, 'az átmenet ideiglenes államfője'); c.headUntil = Math.max(w.day + 200, c.nextElection + 60); fx.push(`az államfő ezentúl a parlament által választott köztársasági elnök; az átmenet ideiglenes államfője (kitalált szereplő): ${c.head}`); }

@@ -2,19 +2,21 @@ import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { newGame, type NewGame } from '../src/game/newgame.ts'; import { tick } from '../src/game/tick.ts'; import { exec } from '../src/game/commands.ts'; import { stateHash } from '../src/core/hash.ts'; import type { World } from '../src/world/types.ts';
 
 // Aranyminták: a mély USA-modell NÉLKÜLI világok állapotlenyomatai a megadott napszámoknál.
-// A lenyomatok a 0dcf19a állapotú (a mély modell előtti) motoron készültek, és a mély modell hozzáadása után is bitre egyezniük kell:
-// aki `w.us` nélkül játszik (régi mentések, más országok, a régi általános USA), annak a szimulációja semmiben sem változhat.
+// A mély modell hozzáadása ezeket bitre változatlanul hagyja: aki `w.us` nélkül játszik (régi mentések, más országok, a régi általános USA), annak a szimulációja
+// a mély modelltől semmiben sem változhat. A lenyomatok eredetileg a 0dcf19a állapotú (a mély modell előtti) motoron készültek; a 2026. december 31-i rezsimdinamika-javítás
+// (demokratizálódás és diktatúrává válás a többi országban: src/polity, src/economy/recession.ts, trust.ts) szándékosan megváltoztatta a világ menetét, ezért a mintákat
+// azon a motoron újraszámoltuk. Az újraszámolt értékek a mély modell fájljai nélküli fán (a javítás munkapéldányán) és a teljes fán azonosak.
 // Ha egy szándékos motorváltozás miatt módosulnak, a változást indokolni kell, és a tárolt mintákat (Unreal-minták, mérések) is újra kell készíteni.
 const GOLD: Record<string, string[]> = {
-  'obs:HUN:arany-1': ['706e518699ae174c', '9c4c47152a262458', '97288ef0c926fa86'],
-  'obs:HUN:arany-2': ['7e768281ea99d5a8', 'ceb19426836fb0f9'],
-  'obs:USA:arany-1': ['bff83c99a73a50cf', 'e24827f064f2a2a0', '9d165a24350f9fc4'],
-  'obs:USA:arany-2': ['9e5f7121810df48e', 'f7fa5ba42243c2d0'],
-  'obs:DEU:arany-1': ['4f0257c899e4e1ec', 'd4f0e487fda4d5e1', '56671735fb8f359c'],
-  'obs:DEU:arany-2': ['48de3c8bf01fe640', '435767cfebe7c98d'],
-  'real:HUN:arany-3': ['37ebc5d9a6d63e2f', '7de0599212dcb17c'],
-  'real:USA:arany-4': ['8fc51dace9be76c2', 'f0a574dfd97fbaeb'],
-  'obs:HUN:hu-2018-05:arany-5': ['4a2bf74bec8c09d7', 'b50c72df73957cfc'],
+  'obs:HUN:arany-1': ['0c9098e932dd3046', 'ebb18d41eb210511', '6f005f6eda0ff5d8'],
+  'obs:HUN:arany-2': ['1a5d782af3e462b1', '8efebc3200e4d46a'],
+  'obs:USA:arany-1': ['2827a1564a372a78', '25b08cbe1c0f2eb6', '07e598333333e1cb'],
+  'obs:USA:arany-2': ['751dbc624ed193a7', 'b8eb52af3a5771e2'],
+  'obs:DEU:arany-1': ['81dce90777c958d3', '01305d7b1aeb6b4d', '6b3465fa36cf8977'],
+  'obs:DEU:arany-2': ['d307e49e958eafb3', 'bec9966b7eeba2d3'],
+  'real:HUN:arany-3': ['4069657e3e540b02', '0692f242bf439ffa'],
+  'real:USA:arany-4': ['b2bd57b3444e1f7c', '0f7110fa40c7b098'],
+  'obs:HUN:hu-2018-05:arany-5': ['88972eace7cae930', '8b9f14f80bbe5448'],
 };
 type Play = (w: World, d: number) => void;
 const run = (cfg: NewGame, marks: number[], play?: Play): string[] => { const w = newGame(cfg), h: string[] = []; let d = 0; for (const m of marks) { for (; d < m; d++) { tick(w); if (play) play(w, d); } h.push(stateHash(w)); } return h; };

@@ -8,6 +8,7 @@
  */
 import type { Country, CountryId, Dossier, Sanction, World } from '../world/types.ts';
 import { relation } from '../world/diplomacy.ts';
+import { noContest } from '../polity/regime.ts';
 import { addShock, isPlayerPm } from '../game/context.ts';
 import { clamp, dexp } from '../core/dmath.ts';
 import type { Rng } from '../core/rng.ts';
@@ -19,11 +20,20 @@ import { sendersOf } from './trade.ts';
 export const LVL = ['', 'célzott', 'ágazati', 'átfogó'];
 const active = (w: World, by: string, on: CountryId): Sanction | undefined => w.intl?.sanctions.find((s) => !s.ended && s.by === by && s.on === on);
 const warOf = (w: World, s: Sanction) => w.wars.find((x) => x.intensity > 0 && x.a === s.on && (!s.ref || x.b === s.ref));
+/**
+ * K16: visszatért-e az ország a polgári kormányzáshoz a megadott nap óta: valódi versennyel tartott, érvényben maradt választás, vagy a hatalom átadása (polity/regime.ts: openUp, „restore”).
+ * A verseny nélküli szavazás is a legutóbbi választás napját írja (world/diplomacy.ts: elect), ezért a naptári adat önmagában nem elég: a hatalomátvétel miatti szankciók így az első
+ * látszatválasztáskor megszűntek. Régi mentésben a verseny napja még hiányzik: ott a legutóbbi választás számít, ha az országban most van valódi verseny.
+ */
+function votedAgain(w: World, T: Country, day: number): boolean {
+  return (T.id === w.focus ? T.lastElection : T.lastContest ?? (noContest(T) || T.pol?.tr ? -1e9 : T.lastElection)) > day;
+}
+const civilAgain = (w: World, T: Country, day: number): boolean => votedAgain(w, T, day) || (T.pol?.last?.restore ?? -1e9) > day;
 /** Fennáll-e még a szankció oka. */
 export function causeAlive(w: World, s: Sanction): boolean {
   if (s.hold) return true; const T = w.countries[s.on]; if (!T) return false;
   if (s.why === 'war') return !!warOf(w, s);
-  if (s.why === 'coup') return T.lastElection <= s.since && w.day - s.since < 3650;
+  if (s.why === 'coup') return !civilAgain(w, T, s.since) && w.day - s.since < 3650;
   return !!w.intl?.disputes.some((d) => !d.over && d.st >= 3 && ((d.a === s.by && d.b === s.on) || (d.b === s.by && d.a === s.on)));
 }
 /** A tagállamok átlagos álláspontja egy lehetséges ügyben: a javaslat csak akkor kerül a Tanács elé, ha van mögötte támogatás. */
@@ -122,7 +132,7 @@ export function stepSanctions(w: World, r: Rng): void {
       if (alive && sc >= (s.doc ? -0.35 : -0.1)) { s.review = w.day + 365; continue; }
       // ha az ok megszűnt, a feloldás fokozatos: évente egy szinttel enyhül, hacsak a viszony gyorsan nem rendeződik
       if (!alive && s.lvl > 1 && relation(w, s.by, s.on) < 0) { s.lvl--; s.review = w.day + 365; tellI(w, 'sanction', `${NM(s.by)} enyhíti a szankciókat: ${NM(s.on)}`, `${s.why === 'war' ? 'A harcok véget értek' : 'A kiváltó ok megszűnt'}; a korlátozások ${LVL[s.lvl]} szintre csökkennek, a teljes feloldás a viszony rendeződésétől függ.`, { c: [s.by, s.on], pair: true, tone: 0.2 }); continue; }
-      lift(w, s, `${NM(s.by)} feloldja a szankciókat: ${NM(s.on)}`, alive ? 'Az új kormány felülvizsgálta a korábbi döntést.' : s.why === 'war' ? 'A harcok véget értek.' : 'Az országban választást tartottak.');
+      lift(w, s, `${NM(s.by)} feloldja a szankciókat: ${NM(s.on)}`, alive ? 'Az új kormány felülvizsgálta a korábbi döntést.' : s.why === 'war' ? 'A harcok véget értek.' : votedAgain(w, w.countries[s.on], s.since) ? 'Az országban visszatért a választott, polgári kormányzás.' : civilAgain(w, w.countries[s.on], s.since) ? 'A katonai vezetés átadta a hatalmat, választást írtak ki.' : 'Tíz év telt el a hatalomátvétel óta, a korlátozásokat nem újították meg.');
     }
   }
   if (I.sanctions.length > 120) I.sanctions = I.sanctions.filter((s) => !s.ended || s.base || w.day - s.ended < 3650);

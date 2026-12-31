@@ -251,6 +251,21 @@ export function seatRuler(w: World, c: Country, a: Pol, seat: 'G' | 'H', why: st
   E.hos = a.id; c.head = a.name; delete c.headQ; delete c.headActing; delete c.headDoubt; car(a, w.day, 'H'); if (a.role !== 'L') { a.role = 'H'; a.since = w.day; }
   logE(w, c, 'head', `${cap(NM(c.id))}: az új ${c.inst.head.title} ${fict(a)}${gone}`, why, a.party, old ? [a.id, old.id] : [a.id]);
 }
+/**
+ * Törés (megsemmisített választás, rendkívüli jogrend) a hivatalban lévő kormányoldal alatt: az új rendet a program soha nem köti valós személyhez. Ha a hatalom birtokosa a kezdőnapról ismert valós személy,
+ * semleges bejegyzéssel távozik, és a kormányoldal egy kitalált politikusa veszi át a tisztséget; a kormány ugyanaz marad. `seat`: a hatalom birtokosa az államfő (H, ilyenkor a kormányfő is) vagy a kormányfő (G).
+ * A választott (nem örökletes) államfői tisztség valós betöltője mindkét esetben távozik; ha a tisztség nem a hatalomé (G), az utód pártsemleges.
+ */
+export function stepAside(w: World, c: Country, seat: 'H' | 'G'): void {
+  const E = c.elite; if (!E || c.id === w.focus) return; const r = rngOf(w, 'elite'), why = ['személycsere a kormányoldalon belül (szimulált esemény)'];
+  const p = [...c.parties].filter((q) => q.inGov && eligible(q)).sort((a, b) => b.seats - a.seats || (a.id < b.id ? -1 : 1))[0];
+  // A nem örökletes államfői tisztség valós betöltője akkor is távozik, ha a hatalom a kormányfőnél van (seat = G): a törés utáni rend egyik csúcstisztségét sem köti a program valós személyhez.
+  // Az uralkodó marad: a trónváltás nem a kormányoldal döntése, és a program nem talál ki lemondást.
+  if (E.hos && E.hos !== E.hog && E.p[E.hos]?.q && c.inst.head.by !== 'hereditary') { const hw = seat === 'H' ? why : ['változás az államfői tisztségben (szimulált esemény)'];
+    if (p) { c.head = headOf(w, c, p.id, seat === 'G', hw); delete c.headQ; delete c.headActing; delete c.headDoubt; } else seatRuler(w, c, figure(w, c, r, 'H'), 'H', hw); }
+  if (E.hog && E.p[E.hog]?.q) seatRuler(w, c, p ? ensured(w, c, p, r) : figure(w, c, r, 'G'), 'G', why);
+}
+const ensured = (w: World, c: Country, p: LightParty, r: Rng): Pol => (p.leader && c.elite!.p[p.leader]?.party === p.id ? c.elite!.p[p.leader] : ensureLeader(w, c, p, r));
 /** Az államfői tisztség megszűnése vagy megüresedése (például az uralkodó távozása köztársaság kikiáltásakor): a név törlődik, a személy semleges bejegyzéssel távozik. */
 export function unseatHead(w: World, c: Country, why: string[]): void {
   const E = c.elite, old = E?.hos ? E.p[E.hos] : undefined; if (E && old && old.id !== E.hog) vacate(w, c, old, 'h', why, true);
@@ -361,7 +376,7 @@ function splitOff(w: World, c: Country, p: LightParty, f: LightFaction, r: Rng, 
   let id = `${c.id}-s${y}${c.parties.length}`, short = nm[hi + 1]; while (c.parties.some((q) => q.id === id)) id += '0'; for (let i = 2; c.parties.some((q) => q.short === short); i++) short = nm[hi + 1] + i;
   const fnd = `Kiválás ${p.short} pártból: ${f.name}, ${fict(head)} vezetésével`;
   const q: LightParty = { id, name: `${nm[hi]} (${p.short})`, short, color: r.pick(COLORS), seats: 0, support: p.support * take, inGov: false, documented: false, ideo: { v, s: 'e'.repeat(ND), ref: `a szimulációban alakult: kivált ${p.short} pártból`, v0: [...v], hist: [snapIdeo(w.day, v)], log: [{ d: w.day, k: 'founded', t: fnd, why }], lab: label(v) } };
-  initParty(q); q.leader = head.id; q.coh = 0.8; c.parties.push(q); p.support *= 1 - take; p.sd = w.day;
+  initParty(q); q.dc = 0; q.low = 0; q.born = w.day; q.leader = head.id; q.coh = 0.8; c.parties.push(q); p.support *= 1 - take; p.sd = w.day;
   head.party = id; head.role = 'L'; head.since = w.day; head.el = [0, 0]; if (head.gr) head.gr = 0; car(head, w.day, 'S', id); head.fame = r2(clamp(head.fame + 0.15, 0, 0.95)); q.lb = r4(appeal(head, w.day));
   // akik közelebb állnak az új párthoz, vele tartanak (legfeljebb ketten); a szülőpártban az áramlat megszűnik
   const movers = figsOf(E, p.id).filter((a) => a.id !== head.id && !(p.fac ?? []).some((g) => g.head === a.id) && d4(a.pos!, v) + 0.03 < d4(a.pos!, x.v)).slice(0, 2); for (const a of movers) { a.party = id; car(a, w.day, 'D', id); }

@@ -10,7 +10,7 @@ import { newGame } from '../src/game/newgame.ts';
 import { tick } from '../src/game/tick.ts';
 import { rngOf } from '../src/game/context.ts';
 import { I, classify } from '../src/polity/dims.ts';
-import { FRAGILE, FRAGILE_MAX, fragile, stabBase } from '../src/polity/regime.ts';
+import { FRAGILE, FRAGILE_MAX, coupKeep, fragile, noContest, onCoup, stabBase } from '../src/polity/regime.ts';
 import { vdemPast } from '../src/polity/seed.ts';
 import { militaryCoup } from '../src/polity/court.ts';
 import type { Country, World } from '../src/world/types.ts';
@@ -54,7 +54,7 @@ test('irányok: gyengébb ellensúlyok, mélyebb válság, közeli előzmény é
   const w = game('frag-irány'), c = Object.values(w.countries).find((x) => x.pol && x.pol.src === 'vdem' && x.pol.regime === 2 && !x.pol.unel && !x.pol.junta && x.id !== 'HUN')!; inCrisis(c, 0.05);
   const P = c.pol!; P.i[I.checks] = 0.7; P.i[I.elect] = 0.6; delete c.lever.coup; const base = fragile(w, c);
   assert.ok(base.h > 0 && base.why.length >= 2 && /megingott stabilitás \(\d+\/100; az intézményi bizalomból következő szint \d+\/100\)/.test(base.why[0]) && /elégedetlenség \(\d+\/100\)/.test(base.why[1]));
-  P.i[I.checks] = 0.45; const weaker = fragile(w, c); assert.ok(weaker.h > base.h && weaker.why.some((x) => /gyenge intézményi ellensúlyok/.test(x))); P.i[I.checks] = 0.7;
+  P.i[I.checks] = 0.45; const weaker = fragile(w, c); assert.ok(weaker.h > base.h && weaker.why.some((x) => /gyenge intézményi ellensúlyok/.test(x))); P.i[I.checks] = 0.3; P.i[I.elect] = 0.4; assert.equal(fragile(w, c).h, weaker.h, 'a gyenge és a közepes ellensúlyok kockázata a forrásban azonos'); P.i[I.elect] = 0.6; P.i[I.checks] = 0.7;
   P.i[I.checks] = 0.9; P.i[I.elect] = 0.85; assert.ok(fragile(w, c).h < 0.2 * base.h, 'erős ellensúlyok mellett töredék esély'); P.i[I.checks] = 0.7; P.i[I.elect] = 0.6;
   const sb = stabBase(c); c.stability = sb - 0.02; const mild = fragile(w, c).h; c.stability = sb - 0.09; const deep = fragile(w, c).h; c.stability = sb + 0.01; assert.equal(fragile(w, c).h, 0); assert.ok(mild < base.h && deep > base.h); c.stability = sb - 0.05;
   c.satisfaction = 60; assert.ok(!fragile(w, c).why.some((x) => /elégedetlenség/.test(x)), 'elégedett közhangulat mellett az okok között nem szerepel elégedetlenség'); c.satisfaction = 38;
@@ -72,11 +72,15 @@ test('irányok: gyengébb ellensúlyok, mélyebb válság, közeli előzmény é
 test('az összeomlás eseménye: katonai vezetés, okokkal és következményekkel; valós személyről nem állít semmit', () => {
   const w = game('frag-esemény'); for (let d = 0; d < 40; d++) tick(w);
   const c = Object.values(w.countries).find((x) => x.pol && x.pol.src === 'vdem' && x.pol.regime === 2 && !x.pol.unel && !x.pol.junta && x.elite && x.id !== 'HUN' && x.leaderQ)!; inCrisis(c);
-  const f = fragile(w, c), was = c.leader, r0 = c.pol!.regime, e0 = c.pol!.i[I.elect]; assert.ok(f.h > 0);
+  const f = fragile(w, c), was = c.leader, r0 = c.pol!.regime, e0 = c.pol!.i[I.elect], pre = [...c.pol!.i]; assert.ok(f.h > 0);
   militaryCoup(w, c, rngOf(w, 'fragile'), f.why, 'coup:frag');
   const P = c.pol!, ev = P.log[P.log.length - 1];
-  assert.equal(ev.k, 'coup'); assert.deepEqual(ev.why, f.why); assert.ok(ev.fx.length >= 2); assert.ok(P.junta === w.day && c.lever.coup === w.day && P.i[I.elect] < 0.1 * e0, 'a választási mutató szinte nullára esik (dokumentált medián: 0,04-szeres)');
-  assert.ok(classify(P.i) >= 4, 'a felfüggesztett választások miatt a mutatók zárt autokráciát jeleznek (a dokumentált esetek többségében is)');
+  assert.equal(ev.k, 'coup'); assert.deepEqual(ev.why, f.why); assert.ok(ev.fx.length >= 2); assert.ok(P.junta === w.day && c.lever.coup === w.day && Math.abs(P.i[I.elect] - Math.max(0.005, coupKeep(pre) * e0)) < 1e-9 && P.i[I.elect] < 0.35 * e0, 'a választási mutató a megelőző ellensúlyoktól függő töredékére esik (dokumentált kvartilisek: 0,00 / 0,04 / 0,13)');
+  assert.ok(classify(P.i) >= 3, 'a mutatók autoriter rendszert jeleznek');
+  // K9: a mélység a megelőző állapotból következik: gyenge ellensúlyok mellett a rendszer bezárul, erősek mellett korlátozott választások maradnak (a dokumentált hirtelen esések közül demokráciából 11-ből 7 így végződött)
+  const after = (lvl: number): { r: number; fx: string } => { const v = structuredClone(w), q = v.countries[c.id], Q = q.pol!; delete Q.junta; Q.regime = 1; Q.i = pre.map((x, k) => (k === I.corr ? x : k === I.elect || k === I.opp ? 0.7 : lvl)); onCoup(v, q, f.why); return { r: classify(Q.i), fx: Q.log[Q.log.length - 1].fx[0] }; };
+  const weak = after(0.4), strong = after(0.75); assert.equal(weak.r, 4); assert.equal(strong.r, 3); assert.match(weak.fx, /felfüggesztett parlament.*gyengék voltak \(40\/100\)/); assert.match(strong.fx, /korlátozott választási keretek maradnak.*\(75\/100\)/);
+  assert.ok(noContest(Object.assign(c, { pol: { ...P, regime: 3 } })), 'katonai vezetés alatt korlátozott keretek mellett sincs kormányt adó választás'); c.pol = P;
   assert.ok(!ev.t.includes(was) && ev.why.every((x) => !x.includes(was)) && ev.fx.every((x) => !x.includes(was)), 'a korábbi (valós) vezető neve nem szerepel az eseményben');
   assert.equal(c.leaderQ, undefined, 'az új vezető kitalált szereplő'); assert.notEqual(c.leader, was);
   assert.equal(fragile(w, c).h, 0, 'katonai vezetés alatt nincs újabb ilyen esemény'); assert.equal(r0, 2);

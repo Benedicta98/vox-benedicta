@@ -1,12 +1,12 @@
 # Teszteredmények
 
-2026. december 30. Környezet: Linux, Node.js 22, Chromium **szoftveres** WebGL-lel. A táblázatok a repóban lévő parancsokkal megismételhetők.
+2026. december 31. Környezet: Linux, Node.js 22, Chromium **szoftveres** WebGL-lel. A táblázatok a repóban lévő parancsokkal megismételhetők.
 
 Melyik szám melyik motorra vonatkozik: az automatikus tesztek, a „Hosszú távú próbajátékok”, a „Nemzetközi kapcsolatok: hosszú távú mutatók” és a „Pártprofilok, ideológiai változás és államrendszerek” szakasz a mostani motoron készült (a pártprofilok és az államrendszerek beépítése, valamint a választói modell áthangolása után). A „Több évtizedes önálló futás” és a „Kimenetelek szórása” táblázata korábbi állapotot mutat; ezeket ebben a lépésben nem futtattam újra, a bennük szereplő kormányváltási számok ezért nem a mostani egyensúlyt tükrözik. A választói modell későbbi módosítása (lásd [VALASZTOI_MODELL.md](VALASZTOI_MODELL.md)) után az automatikus tesztek és a „Hosszú távú próbajátékok” csillaggal jelölt sorai futottak újra; a csillag nélküli sorok, a „Nemzetközi kapcsolatok: hosszú távú mutatók” és a „Pártprofilok, ideológiai változás és államrendszerek” szakasz számai a módosítás előttiek.
 
 ## Automatikus tesztek
 
-A 39 tesztfájl 363 tesztje mind sikeres (tizenkét független csoportban, egyszerre legfeljebb négy folyamattal futtatva; az 50 éves futások fájlja a három futást külön folyamatban indítja). `npm run check`: nincs típushiba. (A táblázat első tizenhat sora a korábbi szakaszok tesztjeit írja le; a második szakasz és a mostani kör új tesztjei alatta állnak.)
+A 44 tesztfájl 420 tesztje (az amerikai mély modell fájljai nélkül) mind sikeres (tizenkét független csoportban, egyszerre legfeljebb négy folyamattal futtatva; az 50 éves futások fájlja a három futást külön folyamatban indítja). `npm run check`: nincs típushiba. (A táblázat első tizenhat sora a korábbi szakaszok tesztjeit írja le; a második szakasz és a mostani kör új tesztjei alatta állnak.)
 
 | Terület | Mit ellenőriz |
 |---|---|
@@ -223,9 +223,9 @@ A részletes leírás, a mérési eredmények és a korlátok: [POLITIKAI_RENDSZ
 
 **Automatikus tesztek** (a fenti táblázat sorai: politikai profilok és államrendszerek 18, 50 éves futások 3, alkotmányos réteg 11, okok a krónikában 10, pártrendszerek megújulása 8, vitatott átalakítások 11, hatalmi kör 13). A rétegtesztek a szabályokat egyenként ellenőrzik, köztük azt, hogy valós személy nem kap jellemvonást; hogy a rezsimbesorolás a tíz mutatóból következik, nem a kormánypárt nevéből; hogy az államforma, a kormányforma és a rezsimtípus egymástól függetlenül változik; hogy az alkotmányreformot a nyomás hozza el, nem az eltelt idő; és hogy elvesztett választás után a távozó (nem a győztes) kormányoldal elkötelezettségén múlik, átadja-e a hatalmat. A hosszú távú teszt három független, 50 éves futást indít külön folyamatban, és azt ellenőrzi, hogy a világ rendszerei mindkét irányban változnak, a többség mégis stabil; hogy nincs egyirányú radikalizálódás vagy mérséklődés; és hogy a győztes nem vált minden választáson.
 
-**Végleges mérési sorozat (2026. december 30.).** Húsz független, játékos nélküli világ a teljes, 197 országos világgal: nyolc 25 éves, hat 50 éves, három 100 éves, és három 25 éves futás más kezdőállapotból (2018. május, 2022. május, 2026. január). A számok és a dokumentált mércék a [POLITIKAI_RENDSZER.md](POLITIKAI_RENDSZER.md) „Mérési eredmények” fejezetében vannak; a legfontosabbak:
+**Az előző mérési sorozat (2026. december 30., a rezsimdinamika javítása előtt; a mostani számok a „Rezsimdinamika” szakaszban vannak).** Húsz független, játékos nélküli világ a teljes, 197 országos világgal: nyolc 25 éves, hat 50 éves, három 100 éves, és három 25 éves futás más kezdőállapotból (2018. május, 2022. május, 2026. január). A számok és a dokumentált mércék a [POLITIKAI_RENDSZER.md](POLITIKAI_RENDSZER.md) „Mérési eredmények” fejezetében vannak; a legfontosabbak:
 
-- a sorozat a végleges motoron készült (az összeomlási szabály, a választási csatorna kiterjesztése és az ellenzéki választási győzelem dokumentált hatása után);
+- a sorozat az akkori végleges motoron készült (az összeomlási szabály, a választási csatorna kiterjesztése és az ellenzéki választási győzelem dokumentált hatása után);
 - ugyanazt a változó pályát minden futásban egy ország járta be a nyolc 25 éves futásban (Szamoa: hibrid rendszerből választási demokrácia, egy lépés), a hat 50 évesben egy sem; ok nélküli fordulat nincs (minden naplóbejegyzésnek van oka és következménye, ezt teszt is ellenőrzi). Az irány viszont több országnál a futások többségében azonos (Törökország tizennégyből tizenegyben demokráciaként végez, India tizenháromból tizenegyben ugyanazt az utat járja be, Haiti tizennégyből tizenháromban ugyanazt a két lépést teszi meg);
 - a besorolásváltások üteme országonként és évtizedenként 0,41 (25 év), 0,39 (50 év), 0,31 (100 év); a dokumentált tartomány 0,56–0,70 – a szimulált világ nyugodtabb a dokumentált közelmúltnál, de élénkebb az előző sorozatnál (0,37 / 0,32 / 0,28);
 - hirtelen összeomlás (egy naptári év alatt legalább két osztály) évente: választási demokrácia 0,30–0,46% (dokumentált: 0,90%), hibrid rendszer 1,23–1,53% (dokumentált: 1,49%); külön, nyolc futásos mérésben futásonként 13,1 esemény (a dokumentált arányokból 16,1 következne), ötéves szakaszonként egyenletesen (22 / 26 / 20 / 19 / 21);
@@ -247,7 +247,7 @@ A részletes leírás, a mérési eredmények és a korlátok: [POLITIKAI_RENDSZ
 - **Pontatlan okszöveg az ellenzéki választási győzelemnél:** az esemény minden esetben a kormány népszerűtlenségét nevezte meg, akkor is, ha az elégedettség közepes volt. Most a kormányoldal választás előtti támogatottsága, a verseny torzításának mértéke és – ha fennáll – a választás előtti elégedetlenség és a mozgósítás szerepel.
 - **Ismétlődő hírcímek:** a változatlan uniós szankcióhosszabbítás és az ismételt vétó minden alkalommal hír volt; egy 25 éves játék címeinek 78,3%-a volt különböző, a javítás után 87,1%-a.
 
-**Ami gyenge maradt:** a változások üteme a dokumentált mérce alatt van (főleg a választási demokráciákban és a zárt autokráciákban); a pártrendszerek lassan újulnak meg; hosszú távon a világ demokratizálódik (50 év alatt futásonként +0,06…+0,07 az átlagos indexben); a versengő autoriter rendszerek a dokumentáltnál gyakrabban lépnek felfelé, a zárt autokráciák tartósabbak, és a zárt autokráciák választása soha nem hoz hatalomváltást; a választási demokráciák ritkábban omlanak össze a dokumentáltnál; több ország iránya a futások többségében azonos (Törökország, India, Haiti, az Egyesült Államok, Mexikó), Nigériában a nyolc 25 éves futásból négyben 2028-ig megtörténik a hatalomátvétel; a játszott ország egyéni körzeteiben a győztes jutalma a területi javítás után is nagy; a játszott ország intézményi mutatói a régi képlettel változnak, és az összeomlási szabály rá nem vonatkozik. A teljes lista a POLITIKAI_RENDSZER.md „Ismert korlátok” részében van.
+**Ami akkor gyenge maradt** (a rezsimekre vonatkozó részét a 2026. december 31-i javítás érintette): a változások üteme a dokumentált mérce alatt van (főleg a választási demokráciákban és a zárt autokráciákban); a pártrendszerek lassan újulnak meg; hosszú távon a világ demokratizálódik (50 év alatt futásonként +0,06…+0,07 az átlagos indexben); a versengő autoriter rendszerek a dokumentáltnál gyakrabban lépnek felfelé, a zárt autokráciák tartósabbak, és a zárt autokráciák választása soha nem hoz hatalomváltást; a választási demokráciák ritkábban omlanak össze a dokumentáltnál; több ország iránya a futások többségében azonos (Törökország, India, Haiti, az Egyesült Államok, Mexikó), Nigériában a nyolc 25 éves futásból négyben 2028-ig megtörténik a hatalomátvétel; a játszott ország egyéni körzeteiben a győztes jutalma a területi javítás után is nagy; a játszott ország intézményi mutatói a régi képlettel változnak, és az összeomlási szabály rá nem vonatkozik. A teljes lista a POLITIKAI_RENDSZER.md „Ismert korlátok” részében van.
 
 **Újrafogalmazott tesztelvárások (2026. december 30-i kör).** A modell hibáit a modellben javítottam; ahol egy teszt elvárása maga bizonyult pontatlannak vagy a véletlenmagra érzékenynek, ott az elvárást fogalmaztam újra, és itt felsorolom, hogy látható legyen, mi változott:
 
@@ -293,6 +293,62 @@ Szoftveres megjelenítéssel, 1440 × 860-as asztali és 390 × 800-as telefonos
 - **Bíróság és intézmények** (asztali világos, telefonos sötét): a korábbi kör képernyői változatlanul működnek.
 
 Valódi videokártyán, valódi telefonon és képernyőolvasóval ez a kör sem volt kipróbálva.
+
+## Rezsimdinamika: demokratizálódás és diktatúrává válás (2026. december 31.)
+
+A részletes leírás és a teljes táblázatok: [POLITIKAI_RENDSZER.md](POLITIKAI_RENDSZER.md). A dokumentált értékek a V-Dem v16 1990–2025-ös idősorából számolnak, a játék saját besorolásával; a sávok a részidőszakok és a 25 éves csúszó ablakok közötti különbséget mutatják. A szimulált értékek játékos nélküli világokból származnak, nem előrejelzések.
+
+**Mérés.** Ugyanaz a tizenhét világ a javítás előtti és a mostani motoron: 8 × 25 év (a1–a8), 6 × 50 év (b1–b6), 3 × 100 év (c1–c3). A hangolás az a1–a8, részben a b1–b3 és a c1 világokon történt; a b4–b6 és a c2–c3 ellenőrzésre szolgált. A 25 éves sorozat fő számai:
+
+| Mutató | Dokumentált | Előtte | Most |
+|---|---|---|---|
+| Besorolásváltás országonként, évtizedenként | 0,56–0,72 | 0,42 | 0,57 |
+| – választási demokráciából | 0,49–0,71 | 0,31 | 0,46 |
+| Demokráciából vagy hibrid rendszerből zárttá váló országok egy 25 éves világban (átlag; a tizenhét világ első 25 éve) | 19–25 | 16,4 | 18,1 |
+| – autoriter vagy zárt rendszerből demokráciává | 23–40 | 18,7 | 27,2 |
+| – demokráciából autoriter vagy zárt rendszerbe | 16–19 | 8,4 | 17,8 |
+| 0,85 feletti indexű liberális demokráciák, amelyek 25 éven belül hibrid vagy rosszabb rendszerbe jutnak | 0% | 0,3% | 0,5% |
+| Sávon belüli mutatók (45 összehasonlítottból) | – | 11 | 26 |
+
+A sávon kívül maradt mutatók listája a POLITIKAI_RENDSZER.md „Ismert korlátok” részében van.
+
+**Független ellenőrzés fenntartott magokon.** A hangoláshoz soha nem használt tizenhárom világ (8 × 25 év: v1–v8; 3 × 50 év: w1–w3; 2 × 100 év: x1–x2; a játszott ország rendre Magyarország, Németország, az Egyesült Államok, Japán, Brazília, India, az Egyesült Királyság, Franciaország) a javítás előtti és a mostani motoron, ugyanazzal a számítással (`tools/bench/sim-panel.ts`, `panel-stats.ts`). D = liberális vagy választási demokrácia, H = hibrid, C = versengő autoriter, Z = zárt rendszer.
+
+| Mutató (összevont) | Dokumentált sáv | 8 × 25 év: előtte → most | 3 × 50 év | 2 × 100 év |
+|---|---|---|---|---|
+| C vagy Z → D, 100 kiinduló országévre | 1,6–2,7 | 1,20 → 1,87 | 1,32 → 2,19 | 1,45 → 2,88 |
+| D → C vagy Z, 100 kiinduló országévre | 0,8–1,0 | 0,36 → 0,86 | 0,35 → 0,80 | 0,32 → 0,90 |
+| D → Z, 100 kiinduló országévre | 0,3–0,6 | 0,28 → 0,29 | 0,26 → 0,26 | 0,22 → 0,39 |
+| H → Z, 100 kiinduló országévre | 3,1–4,3 | 2,65 → 4,03 | 2,62 → 3,44 | 2,05 → 4,17 |
+| Besorolásváltás országonként, évtizedenként | 0,56–0,72 | 0,417 → 0,547 | 0,384 → 0,499 | 0,334 → 0,488 |
+| Kilépés a zárt rendszerből, zárt évtizedenként | 0,50–0,90 | 0,30 → 0,47 | 0,27 → 0,48 | 0,26 → 0,52 |
+| Demokráciából vagy hibrid rendszerből zárttá váló országok egy 25 éves világban | 19–25 | 17,9 → 21,3 | – | – |
+| Belépés a zárt osztályba (darab a nyolc világban; ebből demokráciából / hibridből / versengő autoriterből) | – | 275 (53 / 72 / 150) → 348 (16 / 75 / 257) | – | – |
+| A világ átlagos demokráciaindexe a 100. évben (kezdet: 0,566) | – | – | – | 0,674 → 0,696 |
+| D / H / C / Z aránya a 100. évben, % | 45–74 / 11–14 / 8–14 / 7–27 | – | – | 72,7 / 8,9 / 3,8 / 14,5 → 73,7 / 9,9 / 8,7 / 7,7 |
+
+Olvasat: a demokratizálódás és a demokráciák autoriter fordulata is nagyjából a dokumentált gyakorisággal történik (az előbbi 1,6-szer, az utóbbi 2,4-szer gyakoribb, mint a javítás előtt), a hibrid rendszerek a dokumentált ütemben zárulnak be. Három mutató a sáv alsó széle alatt maradt: a demokráciák ritkán jutnak el egészen a zárt rendszerig (a demokráciák összeomlása jellemzően versengő autoriter rendszerben áll meg), a váltások összesített üteme és a zárt rendszerekből való kilépés kissé elmarad. A világ átlagos indexe száz év alatt továbbra is emelkedik. A táblázat panelei azon a változaton készültek, amelyet a beolvasztáskor még egy szabály követett (törésnél a választott, valós államfő is távozik); ez a szabály csak azt érinti, ki tölti be az államfői tisztséget.
+
+**Új tesztfájlok.**
+
+| Fájl | Mit ellenőriz |
+|---|---|
+| `tests/consolidation.test.ts` | a leépítés hatóköre, szakasza, utóhatása, az elfogadott szint, a kísérlet esélye, a saját leépítésből eredő választási előny, a hatalmi lépések: mindegyik az állapottal a várt irányban változik, a kapuk nyílnak és zárulnak |
+| `tests/openings.test.ts` | felfüggesztett rend és helyreállása, nyomás alatt engedett választás, a megnyitás folytatódása, tartós mozgósítás, világirányzat |
+| `tests/environment.test.ts` | visszaesések, a bizalom és a kormányzás, a világhoz mért jövedelem, a szankciók oka |
+| `tests/dynamics.test.ts` | a részek együttműködése: megnyitás és konszolidáció, hatalomátvétel és választás, napló, régi mentés |
+| `tests/turning.test.ts` | a mechanizmusok a havi lépésen és a valódi választási kódon át; törés után kitalált személy áll a rend élén; a besorolásváltás oka a valóban cselekvő kormányt nevezi meg; a szövegek számai |
+
+**Megváltoztatott elvárások** (csak ott, ahol az elvárás a javítandó viselkedést rögzítette, dokumentált értékkel indokolva):
+
+| Teszt | Mi változott | Miért |
+|---|---|---|
+| Vitatott átalakítások: arányos esés, a szakasz hossza | a mutatók a dokumentált mélységi szorzók szerint esnek; a megnyert átalakítás addig tart, amíg az állapot hordozza, nem kisorsolt ideig | a dokumentált esésekben a választások 1,4–1,6-szor, a jogok 0,6–0,8-szor akkorát esnek, mint az átlag; három évvel egy 0,05-os esés után az index további 0,027-et veszít |
+| Hirtelen összeomlás: a választások a tizedük alá esnek, zárt rendszer jön létre | a mélység a megelőző ellensúlyoktól függ | a demokráciából hirtelen eső 11 dokumentált esetből 7 versengő autoriter rendszerben végződött |
+| Alkotmányos réteg: elnöki rendszerben egyetlen kormánypárt | legalább egy, a partnerek az elnök pártjánál kisebbek | a játék kezdőnapi adataiban a 39 elnöki demokrácia és hibrid rendszer közül 20-at koalíció kormányoz |
+| Politikai napló: megtartott kisebb bejegyzések (új teszt, ebben a körben módosult) | 14 helyett 10, a gazdasági bejegyzésekből 4 helyett 3 | a mentés 12 MB-os korlátja maradjon érvényben |
+
+A felülvizsgálat két korábban lazított elvárást fölöslegesnek talált (a török kormányoldal végig rögzített elkötelezettsége, a változatlan országok 15%-os alsó határa), egy harmadikat pedig a modellben javítottam (az újonnan alakult pártok hiányzó hiteltelenségi értéke): mindháromnál az eredeti elvárás érvényes, és teljesül. A mentés 12 MB-os korlátja is az eredeti.
 
 ## Kimenetelek szórása
 

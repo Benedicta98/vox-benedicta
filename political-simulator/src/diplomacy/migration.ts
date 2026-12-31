@@ -41,12 +41,16 @@ export function pushRate(w: World, c: Country): number {
   return Math.min(war + r, 0.06);
 }
 /** A célországok és a súlyuk (összegük 1): közelség, jövedelemkülönbség, méret, viszony; a legfeljebb nyolc legvonzóbb. */
-export function destinations(w: World, c: Country): [CountryId, number][] {
+/** a célországok kiindulási országtól független adatai egy havi lépésen belül (népesség szerinti vonzerő, egy főre jutó jövedelem) */
+type Pull = Map<CountryId, { size: number; pc: number }>;
+export function destinations(w: World, c: Country, P: Pull = new Map()): [CountryId, number][] {
   const pc = pcOf(c), euOnly = w.intl?.eu.cand[c.id]?.st === 3 && pushRate(w, c) < 0.004, l: [CountryId, number][] = [];
+  const foe = new Set<CountryId>(); for (const x of w.wars) if (x.intensity > 0) { if (x.a === c.id) foe.add(x.b); if (x.b === c.id) foe.add(x.a); }
   for (const q of Object.values(w.countries)) {
-    if (q.id === c.id || q.stability < 0.3 || q.demo.pop < 0.05 || (euOnly && !isEU(q)) || w.wars.some((x) => x.intensity > 0 && [x.a, x.b].includes(c.id) && [x.a, x.b].includes(q.id))) continue;
+    if (q.id === c.id || q.stability < 0.3 || q.demo.pop < 0.05 || (euOnly && !isEU(q)) || foe.has(q.id)) continue;
+    let p = P.get(q.id); if (!p) P.set(q.id, p = { size: dpow(q.demo.pop, 0.4), pc: pcOf(q) });
     const open = q.id === w.focus ? 1 + 0.5 * clamp(w.nation.effect.border ?? 0, -1, 1) : 1;
-    l.push([q.id, dpow(q.demo.pop, 0.4) * dexp(-dist(c.id, q.id) / 1200) * dpow(clamp(pcOf(q) / Math.max(1e-6, pc), 0.3, 6), 0.6) * clamp(1 + relation(w, c.id, q.id) / 150, 0.4, 1.6) * open]);
+    l.push([q.id, p.size * dexp(-dist(c.id, q.id) / 1200) * dpow(clamp(p.pc / Math.max(1e-6, pc), 0.3, 6), 0.6) * clamp(1 + relation(w, c.id, q.id) / 150, 0.4, 1.6) * open]);
   }
   l.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)); const top = l.slice(0, 8), s = top.reduce((a, x) => a + x[1], 0);
   return s > 0 ? top.map((x) => [x[0], x[1] / s] as [CountryId, number]) : [];
@@ -73,10 +77,10 @@ export function stepMigration(w: World): void {
   const move = (o: CountryId, d: CountryId, x: number): void => { if (!(x > 0)) return; net[o] = (net[o] ?? 0) - x; net[d] = (net[d] ?? 0) + x; const k = o + '>' + d; I.flow[k] = Math.round(((I.flow[k] ?? 0) + x * 1000) * 1000) / 1000; };
   const EU = euList(w), solid = (I.eu.solid ?? 0) > w.day && EU.length >= 6, popEU = EU.reduce((s, c) => s + c.demo.pop, 0);
   // 1. elvándorlás a válság sújtotta országokból; egy célország évente legfeljebb a népessége 1 százalékának megfelelő érkezőt fogad be (a többiek otthon maradnak)
-  const plan: [CountryId, CountryId, number][] = [], inbound: Record<CountryId, number> = {};
+  const plan: [CountryId, CountryId, number][] = [], inbound: Record<CountryId, number> = {}, pull: Pull = new Map();
   for (const c of Object.values(w.countries).sort((a, b) => (a.id < b.id ? -1 : 1))) {
     const rate = pushRate(w, c); if (rate < 0.0003) continue;
-    const out = c.demo.pop * rate / 12, D = destinations(w, c); let pool = 0;
+    const out = c.demo.pop * rate / 12, D = destinations(w, c, pull); let pool = 0;
     for (const [d, wt] of D) {
       let x = out * wt; if (solid && isEU(w.countries[d]) && !isEU(c)) { pool += 0.4 * x; x *= 0.6; } // szolidaritási mechanizmus: az érkezők 40 százalékát népességarányosan osztják el
       plan.push([c.id, d, x]);

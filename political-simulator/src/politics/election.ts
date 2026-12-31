@@ -21,7 +21,7 @@ import { fmtDate, iso, parseDay, ymd } from '../core/calendar.ts';
 import { POLICY } from '../gov/policies.ts';
 import { norm } from '../gov/effects.ts';
 import { afterParliamentElection, candidacyVotes } from '../career/national.ts';
-import { nextRegular } from '../institutions/rules.ts';
+import { headTermEnds, nextRegular } from '../institutions/rules.ts';
 import { collegeElection, headTakesOffice } from '../institutions/country.ts';
 
 const MINOR = new Set(['EGYEB', 'NEMZ']);
@@ -124,7 +124,7 @@ function controlled(w: World, a: ReturnType<typeof allocateSeats>): boolean {
  * A `shift` a párt szavazói hasznosságának eltolása ezen az egy szavazáson; a támogatottságot magát nem változtatja meg.
  */
 export function secondOrder(w: World): { party: PartyId; shift: number; why: string } | null {
-  const n = w.nation, g = n.government; if (w.countries[n.id].inst.system !== 'presidential' || !g || n.president.until - w.day < 270) return null;
+  const n = w.nation, g = n.government; if (w.countries[n.id].inst.system !== 'presidential' || !g || headTermEnds(w) - w.day < 270) return null;
   // nagyságrend: 45%-os megítélésnél kb. három százalékpont az országos szavazatarányból (a félidős veszteség dokumentált átlaga), 35%-nál kb. öt és fél
   const shift = clamp(-0.07 - 0.010 * (50 - n.approval), -0.28, 0.05), a = Math.round(n.approval);
   return { party: g.parties[0], shift, why: shift < -0.005 ? `félidős szavazás az elnök pártja ellen: a törvényhozásban ellensúlyt kereső és a kormánnyal elégedetlen választók (a kormány megítélése ${a}%)` : `a kormány megítélése kedvező (${a}%), ezért az elnök pártját a félidőben nem sújtotta ellenszavazás` };
@@ -151,7 +151,7 @@ export function parliamentaryElection(w: World): ElectionRecord {
   forget(w, 'gov'); because(w, 'gov', [`a ${fmtDate(w.day).replace(/\.$/, '')}-i választás eredménye: ${o.slice(0, 4).map(([p, s]) => `${party(n, p)?.short ?? p} ${s}`).join(', ')} mandátum a ${S}-ból`], 200); // a választás utáni kormány első oka maga az eredmény
   if (spec.system !== 'presidential') startFormation(w);
   else if (collegeElection(w, rec)) { /* országmodul: elektori elnökválasztás, a győztes a beiktatás napján lép hivatalba */ }
-  else if (n.president.until - w.day < 270 || !n.government) presidentialGov(w, r, rec);
+  else if (headTermEnds(w) - w.day < 270 || !n.government) presidentialGov(w, r, rec);
   else { // félidős választás: az elnök marad, a törvényhozási erőviszony változik
     forget(w, 'gov'); const g = n.government, s = rec.seats[g.parties[0]] ?? 0; g.caretaker = false; g.coherence = clamp(g.coherence + (s * 2 > n.mps.length ? 0.06 : -0.06), 0.1, 1);
     news(w, { topic: 'election', w: 0.86, title: s * 2 > n.mps.length ? 'Félidős választás: az elnök pártja többségben' : 'Félidős választás: ellenzéki többség az elnökkel szemben', body: `${actor(n, g.pm)?.name ?? 'Az elnök'} pártja ${s} helyet szerzett a ${n.mps.length} közül. ${s * 2 > n.mps.length ? 'A kormány a saját szavazataival is átviheti a javaslatait.' : 'A következő években minden törvényhez és a költségvetéshez is alku kell.'}${so ? ` Az eredmény egyik oka: ${so.why}.` : ''}`, actors: [g.pm], data: { election: rec.id } });

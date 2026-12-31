@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame } from '../src/game/newgame.ts';
-import { AREAS, BOOST, IDLE, MOM_DAYS, RATE, SOFT, contest, type ContestIn } from '../src/polity/contest.ts';
+import { AREAS, BOOST, DEEP_DOWN, IDLE, MOM_DAYS, RATE, SOFT, contest, reachDown, type ContestIn } from '../src/polity/contest.ts';
 import { D, I, NI } from '../src/polity/dims.ts';
 import { isElected, openUp, presidentialVote } from '../src/polity/regime.ts';
 import { rngOf } from '../src/game/context.ts';
@@ -15,10 +15,11 @@ const first = newGame({ seed: 'vita', mode: 'observer', country: 'DEU' });
 const world = (): World => structuredClone(first);
 const area = (a: number, per: number, b = new Array<number>(NI).fill(0)): number[] => { for (const k of AREAS[a].ks) b[k] = per; return b; };
 const input = (base: number[], o: Partial<ContestIn> = {}): ContestIn => ({ base, names: 'Próba Párt', share: 0.6, power: 0.8, resist: 0.4, commit: 0.3, eu: 0, ...o });
-function months(w: World, c: Country, o: ContestIn, n: number): { ev: Ev[]; mult: number[][]; extra: number[][]; on: boolean[] } {
-  const ev: Ev[] = [], mult: number[][] = [], extra: number[][] = [], on: boolean[] = [];
-  for (let i = 0; i < n; i++) { w.day += 30; const r = contest(w, c, o, (e) => ev.push({ ...e, d: w.day })); mult.push(r.mult); extra.push(r.extra); on.push(!!c.pol!.cg); }
-  return { ev, mult, extra, on };
+function months(w: World, c: Country, o: ContestIn, n: number): { ev: Ev[]; mult: number[][]; extra: number[][]; reach: number[][]; /** a szakasz üteme a hónap elején */ pace: number[]; on: boolean[] } {
+  const ev: Ev[] = [], mult: number[][] = [], extra: number[][] = [], reach: number[][] = [], pace: number[] = [], on: boolean[] = [];
+  for (let i = 0; i < n; i++) { w.day += 30; const g0 = c.pol!.cg?.p ?? 1, n0 = ev.length, r = contest(w, c, o, (e) => ev.push({ ...e, d: w.day })); mult.push(r.mult); extra.push(r.extra); reach.push(r.reach);
+    const last = ev.slice(n0).map((e) => e.k); pace.push(last.includes('stall') ? 0.5 * g0 : last.includes('drive-') ? 1 : g0); on.push(!!c.pol!.cg); }
+  return { ev, mult, extra, reach, pace, on };
 }
 const areaOf = (e: Ev): number => AREAS.findIndex((A) => e.t.endsWith(A.down) || e.t.endsWith(A.up));
 const count = (ev: Ev[], k: string): number => ev.filter((e) => e.k === k).length;
@@ -32,7 +33,7 @@ test('szándék és alkalom nélkül nem történik semmi: a mutatók csak sziv�
 test('erős szándék, gyenge ellenállás: az átalakítás időről időre elindul, a területén felgyorsul, máshol nem; minden indulásnak számokkal megadott oka van', () => {
   const w = world(), c = w.countries.SWE, r = months(w, c, input(area(0, -0.003), { power: 1.2, resist: 0.1 }), 240);
   assert.ok(count(r.ev, 'drive-') >= 4, `indulások: ${count(r.ev, 'drive-')}`); assert.ok(r.ev.every((e) => e.k === 'drive-' || e.k === 'stall'));
-  for (const e of r.ev.filter((x) => x.k === 'drive-')) { assert.ok(e.t.startsWith('Átalakítás') && e.t.endsWith(AREAS[0].down), e.t); assert.ok(e.why.length >= 3 && e.fx.length === 2, e.why.join(' | '));
+  for (const e of r.ev.filter((x) => x.k === 'drive-')) { assert.ok(e.t.startsWith('Átalakítás') && e.t.endsWith(AREAS[0].down), e.t); assert.ok(e.why.length >= 3 && e.fx.length === 3, e.why.join(' | ')); assert.match(e.fx[1], /a többi területet is eléri: .+; .+; /);
     assert.match(e.why[0], /Próba Párt.*elkötelezettsége 30\/100/); assert.match(e.why[1], /mandátumaránya 60%/); assert.match(e.why[2], /ellenállás.*10\/100/); }
   r.on.forEach((run, i) => { assert.equal(r.mult[i][I.courts], run ? BOOST : IDLE); assert.equal(r.mult[i][I.checks], run ? BOOST : IDLE); assert.equal(r.mult[i][I.press], IDLE); assert.equal(r.mult[i][I.elect], IDLE); });
   const share = r.on.filter(Boolean).length / r.on.length; assert.ok(share > 0.3 && share < 0.9, `az idő ${Math.round(100 * share)}%-ában fut átalakítás`);
@@ -85,14 +86,18 @@ test('hatalomféltő átalakítás: a kiinduló szinthez mért szándék nélkü
   const r = months(w, c, input(new Array<number>(NI).fill(0), { power: 0.9, resist: 0.3, opp: 0.05, oppWhy: why }), 240), dr = r.ev.filter((e) => e.k === 'drive-');
   assert.ok(dr.length >= 3, `indulások: ${dr.length}`); for (const e of dr) { assert.deepEqual(e.why.slice(0, 2), why); assert.match(e.why[e.why.length - 1], /ellenállás.*30\/100/); }
   assert.ok(dr.some((e) => e.why.includes('a korábbi átalakítás sikere felbátorította')), 'a lendület oka megjelenik'); assert.ok(!dr[0].why.includes('a korábbi átalakítás sikere felbátorította'));
-  // a hatás: csak a terület mutatóin, a szinttel arányosan (mélység: 0,6 + erő − ellenállás = 1,2), a szándék szorzója közben változatlan
+  // a hatás: a vezető területen teljes erővel, a szinttel arányosan (mélység: 0,6 + erő − ellenállás = 1,2), a többi területen a havonta számolt hatókör arányában; a szándék szorzója közben változatlan.
+  // (Az elért terület egyben a kormány saját leépítése: ott a helyreállítás szünetel, a szándék lefelé nem változik.)
+  const br = reachDown(0.9, 0.3, 0.3); assert.ok(br > 0.5);
   let seen = 0; r.on.forEach((run, i) => { const hit = r.extra[i].map((x, k) => (x < 0 ? k : -1)).filter((k) => k >= 0); if (!run) { assert.equal(hit.length, 0); return; } seen++;
-    const A = AREAS.find((a) => [...a.ks].sort((p, q) => p - q).join() === hit.join()); assert.ok(A, `terület: ${hit}`); for (const k of hit) assert.ok(Math.abs(r.extra[i][k] + RATE * 1.2 * P.i[k]) < 1e-12); assert.ok(r.mult[i].every((x) => x === IDLE)); });
+    const A = AREAS.find((a) => [...a.ks].sort((p, q) => p - q).join() === hit.join()); assert.ok(A, `terület: ${hit}`); for (const k of hit) assert.ok(Math.abs(r.extra[i][k] + RATE * DEEP_DOWN[k] * 1.2 * r.pace[i] * P.i[k]) < 1e-12); assert.ok(r.mult[i].every((x) => x === IDLE));
+    for (let k = 0; k < NI; k++) assert.ok(Math.abs(r.reach[i][k] - (k === I.corr || hit.includes(k) ? 0 : -br * RATE * DEEP_DOWN[k] * 1.2 * r.pace[i] * P.i[k])) < 1e-12); });
   assert.ok(seen > 30);
-  // a lendület a sikeres átalakítás végétől MOM_DAYS napig tart, és több területre is kiterjed
-  assert.ok(new Set(dr.map(areaOf)).size >= 2, 'több területen is'); const w2 = world(), c2 = w2.countries.SWE, o2 = input(new Array<number>(NI).fill(0), { power: 0.9, resist: 0.3, opp: 0.05, oppWhy: why });
-  for (let i = 0; i < 300 && !c2.pol!.cg; i++) months(w2, c2, o2, 1); const end = c2.pol!.cg!.until; while (c2.pol!.cg) months(w2, c2, { ...o2, opp: 0 }, 1);
-  assert.ok(c2.pol!.cm && c2.pol!.cm.until - w2.day <= MOM_DAYS && c2.pol!.cm.until >= end + MOM_DAYS - 30);
+  assert.ok(new Set(dr.map(areaOf)).size >= 2, 'több területen is');
+  // K2: a szakasz addig tart, amíg az erőfölény hordozza (húsz évig is), és magától nem jár le; az erőfölény elvesztése után hónapokon belül lezárul, és a lendület a végétől MOM_DAYS napig tart
+  const w2 = world(), c2 = w2.countries.SWE, o2 = input(new Array<number>(NI).fill(0), { power: 0.9, resist: 0.3, opp: 0.05, oppWhy: why }); for (let i = 0; i < 300 && !c2.pol!.cg; i++) months(w2, c2, o2, 1);
+  assert.ok(months(w2, c2, { ...o2, opp: 0 }, 240).on.every(Boolean), 'erőfölény mellett nem jár le'); let n = 0; while (c2.pol!.cg && n < 60) { months(w2, c2, { ...o2, opp: 0, resist: 0.95 }, 1); n++; } assert.ok(n >= 1 && n <= 5, `az erőfölény nélkül ${n} hónap után zárul`);
+  assert.ok(c2.pol!.cm && c2.pol!.cm.until === w2.day + MOM_DAYS);
   // erősen elkötelezett kormányoldal (az állapotból számolt esély elenyésző): gyakorlatilag soha
   const w3 = world(), r3 = months(w3, w3.countries.SWE, input(new Array<number>(NI).fill(0), { power: 0.9, resist: 0.3, opp: 0.0003, oppWhy: why }), 240); assert.ok(r3.ev.length <= 1);
 });

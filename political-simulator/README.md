@@ -46,6 +46,11 @@ A `dist/index.html` szerver nélkül, dupla kattintással is megnyitható. WebGL
 | `node tools/evolve.ts DEU 25 a2 - --json > ki/DEU-a2-25.json` | játékos nélküli világ mérése: rezsimek, állam- és kormányformák, pártrendszerek, vezetőváltások, országonkénti pályák |
 | `python3 -I tools/evolve-summary.py ki 25` | több ilyen futás összevetése a dokumentált mércékkel (ismétlődő pályák, a változások üteme és iránya) |
 | `node tools/bench/regime-fates-documented.ts` és a `tools/bench/` többi programja | a dokumentált mércék (a rezsimek sorsa, a választási hatalomváltás gyakorisága és hatása) és ugyanezek mérése a szimulációban; a parancsok a [POLITIKAI_RENDSZER.md](docs/POLITIKAI_RENDSZER.md) „Megismétlés” részében |
+| `node tools/bench/sim-panel.ts HUN a1 25 ki.json --focus` | egy játékos nélküli világ éves panelje: minden ország rezsimtípusa, demokráciaindexe, mutatói, a fordulópontok és a változások okai (`--focus`: a játszott ország külön sorban) |
+| `node tools/bench/doc-panel.ts doc.json` | ugyanez a dokumentált 1990–2025-ös idősorból (V-Dem v16, a játék besorolásával) |
+| `node tools/bench/panel-stats.ts ki*.json [--common doc.json] [--each] [--json] [--from a --to b]` | a panelek statisztikái: átmenetek, teljes demokratizálódás és bezárulás, esések és emelkedések, visszafordulás; a dokumentált és a szimulált panelre ugyanaz a számítás |
+| `node tools/bench/economy.ts` | a gazdasági visszaesések és következményeik mérése a forrásadatokhoz |
+| `node tools/bench/suspended-documented.ts` | dokumentált mérce: a felfüggesztett választások utáni rendek sorsa |
 | `node tools/longrun.ts HUN 50 2` | a játszott ország hosszú játszmái (itt két 50 éves): választások, győztesváltások, krónika, a mentés mérete |
 | `python3 tools/district-spread.py` | a választói modell területi különbségeinek mércéje a 2014., 2018. és 2022. évi hivatalos körzeti listás eredményekből |
 | `node tools/update-data.mjs` | friss gazdasági adatcsomag a Világbank nyílt adataiból |

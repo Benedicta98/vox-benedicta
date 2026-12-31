@@ -7,9 +7,10 @@ import type { Actor, Country, Ideo, LightParty, Nation, Party, Polity, World } f
 import { ROW, VDEM, VPARTY } from '../world/data.ts';
 import { clamp } from '../core/dmath.ts';
 import { hashString } from '../core/rng.ts';
-import { ymd } from '../core/calendar.ts';
+import { dayOf, parseDay, ymd } from '../core/calendar.ts';
 import { AXES, D, I, INDS, ND, NI, classify, extreme, label, scores } from './dims.ts';
 import { ensureElite } from './elite.ts';
+import { WORLD } from '../people/db.ts';
 
 const c01 = (x: number): number => clamp(x, 0.02, 0.98);
 /** névből származó, ismételhető szórás −1…1 (nem fogyasztja a szimuláció véletlenszám-folyamait) */
@@ -56,6 +57,35 @@ export function vdemPast(id: string, start: number): { age: number; bd: number }
       if (now !== reg) { if (now - reg >= 2 || (now > reg && now >= 4)) bd = y; reg = now; since = y; moved = true; changed = y; } }
     if (reg >= 0) { out.age = y1 - changed + (changed === VDEM.y0 ? 10 : 0); out.bd = bd > -99 ? y1 - bd : 99; } } // az idősor elején már fennálló besorolás legalább tíz évvel régebbi
   PAST.set(key, out); return out;
+}
+/** A mostani besorolás kora években: a szimulációban történt utolsó váltás óta, vagy ha még nem volt, a dokumentált idősor szerint a kezdőnapig, azóta továbbszámolva. */
+export const orderAge = (w: World, id: string, P: Polity): number => (P.since > w.start ? (w.day - P.since) / 365.25 : vdemPast(id, w.start).age + (w.day - w.start) / 365.25);
+// —— hangolható állandók (dokumentált mérce: V-Dem v16 1990–2025; a felfüggesztett rendek meghatározása és évi 14,5%-os kilépési aránya: tools/bench/suspended-documented.ts) ——
+/** megszűnt a választás: a választások tisztasága ez alatt van; a törés előtt még volt: legalább ennyi; ennyi éven belül; a törés évének számít az az év, amelyben a mutató az előző évi érték ekkora hányada alá esik */
+export const SUS_NOW = 0.03, SUS_WAS = 0.12, SUS_YEARS = 12, SUS_BREAK = 0.6;
+const SUSP = new Map<string, { y: number; pre: number[] } | null>();
+/**
+ * Felfüggesztett alkotmányos rend a kezdőnapon, a dokumentált idősorból, szabály szerint: a választások tisztasága most gyakorlatilag nulla, de az előző tizenkét év valamelyikében
+ * még legalább 0,12 volt. A törés éve az az év, amelyben a mutató összeomlott; a törés előtti szintek a megelőző év értékei. Forrás nélkül, illetve ha nem volt ilyen törés: null.
+ */
+export function vdemSuspended(id: string, start: number): { y: number; pre: number[] } | null {
+  const y1 = clamp(ymd(start).y - 1, VDEM.y0, VDEM.y1), key = id + ':' + y1, hit = SUSP.get(key); if (hit !== undefined) return hit;
+  const el = (y: number): number => vdemAt(id, 'elect', y) ?? 0; let out: { y: number; pre: number[] } | null = null;
+  if (VDEM.rows[id] && vdemAt(id, 'elect', y1) !== null && el(y1) < SUS_NOW) {
+    let y = y1 - 1; const lo = Math.max(VDEM.y0, y1 - SUS_YEARS); while (y >= lo && el(y) < SUS_WAS) y--;
+    if (y >= lo) { const b = y > VDEM.y0 && el(y) < SUS_BREAK * el(y - 1) ? y : y + 1, pre = INDS.map((k) => vdemAt(id, k, b - 1)); if (pre.every((v) => v !== null)) out = { y: b, pre: pre as number[] }; } }
+  SUSP.set(key, out); return out;
+}
+/** Ahol az alkotmányos rend maga ruházza a hatalmat egyetlen pártra, uralkodóra vagy vallási vezetésre, ott nem felfüggesztett választásról, hanem más rendről van szó. */
+const OTHER_ORDER = new Set(['oneparty', 'absolute', 'theocratic']), ENDED = ['restore', 'opening', 'pressed', 'pact', 'revolt', 'entrench', 'coup', 'annul', 'resume'];
+/** a kezdőnapon hivatalban lévő kormányfő hivatalba lépésének napja a forrásolt tisztségadatokból (ha nincs adat: nagyon régi) */
+export function headSince(id: string, start: number): number { let d = -1e9; for (const x of WORLD.offices[id] ?? []) if (x[0] === 'hog') { const a = parseDay(x[2]), z = x[3] ? parseDay(x[3]) : 1e9; if (a <= start && z >= start && a > d) d = a; } return d; }
+/** A felfüggesztett rend állapotának beállítása a dokumentált múltból (kezdőnapon, illetve régi mentésben, ha ott azóta sem besorolásváltás, sem a rendet érintő fordulat nem történt). */
+function seedSuspended(c: Country, start: number): void {
+  const P = c.pol!; if (P.regime < 4 || P.hist.length || P.sus || P.junta || P.tr || P.src !== 'vdem' || P.i[I.elect] >= SUS_WAS || OTHER_ORDER.has(c.inst.system) || ENDED.some((k) => P.last?.[k] !== undefined)) return;
+  // ha a játék saját, keltezett tisztségadatai szerint az idősor utolsó éve után új kormányfő lépett hivatalba, az idősor vége már nem írja le a kezdőnapi helyzetet: ekkor a program nem állít felfüggesztett rendet
+  const s = vdemSuspended(c.id, start); if (!s || headSince(c.id, start) >= dayOf(clamp(ymd(start).y - 1, VDEM.y0, VDEM.y1) + 1, 1, 1)) return;
+  P.sus = { d: dayOf(s.y, 7, 1), k: 'doc', y: s.y }; P.pre = [...s.pre];
 }
 export function seedPolity(c: Country, start: number): Polity {
   const year = clamp(ymd(start).y - 1, VDEM.y0, VDEM.y1), has = !!VDEM.rows[c.id];
@@ -190,12 +220,14 @@ export function ensurePolity(w: World): void {
   const year = ymd(w.start).y, fresh = w.day - w.start < 45;
   for (const c of Object.values(w.countries)) {
     if (!c.pol) c.pol = seedPolity(c, w.start);
+    if (!w.sus0 && c.id !== w.focus) seedSuspended(c, w.start); // egyszer dől el: a kezdőnapon, illetve régi mentés első lépésében (a dokumentált idősor később nem hat vissza a szimulációra)
     const all = c.parties.reduce((a, p) => a + p.seats, 0) || 1, long = w.start - c.govSince > 1100;
     for (const p of c.parties) if (!p.ideo && !isLumpName(p.id, p.name)) {
       const born = !fresh && !p.documented && /-(n|s|d)\d+$/.test(p.id);
       p.ideo = makeIdeo(born ? bornLight(c, p) : seedFor(c, { key: p.name, name: p.name, id: p.id, seatShare: p.seats / all, inGov: p.inGov, long, year, fict: !p.documented && /^(Új Mozgalom|Kormányzó erők|Egyéb erők)/.test(p.name) }), born ? w.day : w.start);
     }
   }
+  w.sus0 = 1;
   const n = w.nation, c = w.countries[n.id], hu = n.id === 'HUN', seats = Math.max(1, n.mps.length), gov = new Set(n.government?.parties ?? []), long = w.start - (n.effect.leadSince ?? n.government?.since ?? w.start) > 1100;
   for (const P of n.parties) {
     if (isLumpName(P.id, P.name)) continue;

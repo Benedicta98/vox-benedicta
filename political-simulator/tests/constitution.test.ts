@@ -163,6 +163,10 @@ test('Monarchia kikiáltása: csak kitalált vezetőjű, megszilárdult, személ
   for (const x of runs) { reasoned(x.h); const P = x.c.pol!;
     if (kinds(x.h, 'dynasty', 'ok').length) { assert.equal(P.form, 'monarchy'); assert.equal(P.f0, 'republic'); assert.equal(x.c.inst.system, 'absolute'); assert.equal(P.unel, 1); assert.equal(x.c.leader, 'Kitalált Vezető'); assert.equal(x.c.inst.head.by, 'hereditary'); }
     else { assert.equal(P.form, 'republic'); if (kinds(x.h, 'dynasty', 'fail').length) assert.ok(x.c.stability < 0.85, 'a meghiúsult kísérlet megrendíti a vezetést'); } }
+  // ahol van hatalmi kör, a személyhez kötöttség annak az értéke (rc.per), nem a parlament súlytalansága: kollektív vezetésnél a gyenge parlament ellenére sincs kísérlet, személyi uralomnál erősebb parlament mellett is lehet
+  const per = (v: number, parl: number) => (c: Country): void => { prep(false)(c); c.pol!.i[I.parl] = parl; c.pol!.rc = { b: [], seat: 'G', since: w.day, g: 0.6, gd: [], per: v, course: 0.4, soc: 0.4, rep: 0, kx: 0.2, stale: 0, pm: 0, sig: 'pers', s: {}, d: w.day }; };
+  assert.equal(count(repeat(w, 'TKM', 40, 600, per(0.05, 0.05)), 'dynasty', 'ok') + count(repeat(w, 'TKM', 40, 600, per(0.05, 0.05)), 'dynasty', 'fail'), 0, 'kollektív vezetés: nincs kísérlet');
+  const pr = repeat(w, 'TKM', 40, 600, per(0.95, 0.35)); assert.ok(count(pr, 'dynasty', 'ok') + count(pr, 'dynasty', 'fail') >= 6, 'személyi uralom: van kísérlet');
   assert.equal(repeat(w, 'TKM', 20, 600, prep(true)).reduce((a, x) => a + kinds(x.h, 'dynasty').length, 0), 0, 'valós személyről a szimuláció nem állítja, hogy uralkodóvá kiáltja ki magát');
 });
 
@@ -206,7 +210,7 @@ test('Hosszú futás: a váltás után a választások, a kormányalakítás és
     assert.ok(rows(id, 'head') >= 3, `${id}: ${rows(id, 'head')} államfőválasztás 24 év alatt`); assert.ok(c.head && !c.headQ, `${id}: államfő`); assert.ok(c.headUntil! > w.day - 45, `${id}: lejárt államfői megbízatás`); }
   // elnöki rendszerre áttért országok: nincs külön államfőválasztás, a kormány egypárti, előrehozott választás nincs
   for (const id of ['DEU', 'ITA', 'BGR']) { const c = w.countries[id]; if (c.inst.system !== 'presidential') continue;
-    assert.equal(rows(id, 'head'), 0, `${id}: külön államfőválasztás elnöki rendszerben`); if (!c.pol!.junta && c.pol!.regime < 4) assert.equal(c.parties.filter((p) => p.inGov).length, 1, `${id}: koalíció elnöki rendszerben`); assert.equal(c.head, undefined); }
+    assert.equal(rows(id, 'head'), 0, `${id}: külön államfőválasztás elnöki rendszerben`); /* az elnök pártja kisebb partnerekkel kormányozhat együtt (a kezdőnapi adatok szerint 39 elnöki rendszerből 20-ban koalíció kormányoz), a nála nagyobb párt nem tagja a kormánynak */ if (!c.pol!.junta && c.pol!.regime < 4) { const g = c.parties.filter((p) => p.inGov).map((p) => p.seats).sort((a, b) => b - a); assert.ok(g.length >= 1, `${id}: nincs kormánypárt`); assert.ok(g.length === 1 || g[1] < g[0], `${id}: a partner nem kisebb az elnök pártjánál`); } assert.equal(c.head, undefined); }
   assert.ok(ALL.filter((id) => w.countries[id].inst.system !== sys0[id]).length >= 7, 'a váltások többsége 24 év múlva is érvényben van');
   assert.deepEqual(audit(w, w.nation.mps.length === size ? size : w.nation.mps.length), [], 'a játszott ország szerkezete ép');
   // a világ többi része: minden alkotmányos eseménynek van oka és következménye; az országok túlnyomó többségének alkotmánya változatlan

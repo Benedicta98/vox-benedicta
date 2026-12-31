@@ -153,3 +153,6 @@ export function localize(text: string, c: Country | undefined): string {
   s = swap(s, /(\b[Aa]z? )?(Országgyűlés)(hez|ben|nek|ből|től|ről|t|be|re)?(?![a-záéíóöőúüű])/g, i.lower.name, { proper: true });
   return s;
 }
+/** Elnöki rendszer elektori testülettel: az elnöki megbízatás rögzített vége. Idő előtti megüresedéskor a hivatalban lévő elnök napja (`president.until`) előbbre kerül, a megbízatás azonban nem jár le:
+ *  az utód kitölti (country.ts: headTakesOffice), ezért a közben esedékes félidős választás nem elnökválasztás. Másutt a hivatalban lévő államfő megbízatásának vége. */
+export const headTermEnds = (w: World): number => { const n = w.nation, e = n.effect.cmTermEnd, u = n.president.until; return w.countries[n.id].inst.rules?.head.by === 'college' && !n.actors[n.president.actor]?.active && e && e > w.day ? Math.max(e, u) : u; };

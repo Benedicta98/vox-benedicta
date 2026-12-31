@@ -5,14 +5,14 @@ import { newGame } from '../src/game/newgame.ts';
 import { tick } from '../src/game/tick.ts';
 import { dayOf, iso, parseDay, weekday, ymd } from '../src/core/calendar.ts';
 import { MODULES, MODULE_IDS } from '../src/institutions/modules/index.ts';
-import { addMonths, blockedKinds, canCitizenReferendum, canDissolve, canJudicialReview, canNoConfidence, formationRule, headVoteDay, localize, nextRegular, snapDay, term } from '../src/institutions/rules.ts';
+import { addMonths, blockedKinds, canCitizenReferendum, canDissolve, canJudicialReview, canNoConfidence, formationRule, headTermEnds, headVoteDay, localize, nextRegular, snapDay, term } from '../src/institutions/rules.ts';
 import { archiveOf } from '../src/world/archive.ts';
-import { blockedCommand } from '../src/institutions/country.ts';
+import { blockedCommand, collegeElection } from '../src/institutions/country.ts';
 import { exec } from '../src/game/commands.ts';
 import { upcoming } from '../src/politics/calendar.ts';
 import { moduleStatus } from '../src/institutions/status.ts';
 import { SCENARIOS } from '../src/institutions/modules/hungary.ts';
-import type { Country, World } from '../src/world/types.ts';
+import type { Country, ElectionRecord, World } from '../src/world/types.ts';
 
 /** A jogszabályokból kézzel felvett elvárások (a modulfájloktól függetlenül leírva): a legutóbbi dokumentált választás utáni rendes választás napja és hétnapja, a választási rendszer, a házak létszáma, a kormányalakítás és -buktatás szabálya. */
 interface Want { next: string; wd: number; kind: string; lower: number; term: number; upper: [number, boolean] | null; inv: string; nc: string; defeat: string; by: string; head: string; pm: string; early: string }
@@ -120,6 +120,13 @@ for (const id of IDS) test(`${id}: 12 éves játék hiba nélkül, a választás
   if (id === 'CZE' || id === 'JPN') for (const x of arch.filter((x) => x.kind === 'upper')) { const t = ymd(x.day); assert.equal(weekday(x.day), id === 'CZE' ? 6 : 0); assert.equal(t.m, id === 'CZE' ? 10 : 7); assert.equal(t.y % (id === 'CZE' ? 2 : 3), 0); }
   // a naptár a szabály szerinti következő napot mutatja
   const up = upcoming(w); assert.ok(up.some((u) => u.kind === 'parliament' && weekday(u.day) === W.wd)); assert.ok(!up.some((u) => u.kind === 'local'));
+});
+
+test('elnöki megüresedés a félidős választás előtt: a megbízatás nem jár le, a félidős választás nem lesz elnökválasztás; a ciklus végén igen', () => {
+  const w = newGame({ seed: 'megüresedés', mode: 'observer', country: 'USA' }), n = w.nation, ids = n.parties.filter((p) => p.active).map((p) => p.id), rec = { id: 'e0', day: w.day, list: Object.fromEntries(ids.map((p, i) => [p, i ? 0.2 : 0.5])), turnout: 0.6 } as unknown as ElectionRecord, k = n.elections.length;
+  n.effect.cmTermEnd = w.day + 800; n.president.until = w.day + 45; n.actors[n.president.actor].active = false; assert.equal(headTermEnds(w), w.day + 800); assert.equal(collegeElection(w, rec), false); assert.equal(n.elections.length, k); w.countries.USA.nextElection = w.day + 32; assert.ok(!upcoming(w)[0].withHead, 'a naptár sem jelez elnökválasztást');
+  n.effect.cmTermEnd = n.president.until = w.day + 75; assert.equal(collegeElection(w, rec), true); assert.equal(n.elections[k].kind, 'president'); assert.equal(upcoming(w)[0].withHead, true);
+  const de = newGame({ seed: 'megüresedés', mode: 'observer', country: 'DEU' }); assert.equal(headTermEnds(de), de.nation.president.until);
 });
 
 test('játékosparancsok: amit az ország szabálya nem enged meg, azt a játék indoklással elutasítja', () => {

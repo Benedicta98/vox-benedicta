@@ -17,7 +17,7 @@
 import type { Bloc, Country, Court, LightParty, Pol, PolityEvent, World } from '../world/types.ts';
 import type { Gov } from './regime.ts';
 import { Rng } from '../core/rng.ts';
-import { clamp, dlog } from '../core/dmath.ts';
+import { clamp, dexp, dlog, dpow } from '../core/dmath.ts';
 import { ymd } from '../core/calendar.ts';
 import { ROW } from '../world/data.ts';
 import { NM } from '../diplomacy/state.ts';
@@ -25,10 +25,27 @@ import { inCountry, theW } from '../i18n/hungarian.ts';
 import { addShock, rngOf } from '../game/context.ts';
 import { neighbours } from '../world/diplomacy.ts';
 import { D, I } from './dims.ts';
+import { orderAge } from './seed.ts';
 import { dismiss, eligible, figure, foundLeaders, headOf, joinParty, seatRuler, unseatHead } from './elite.ts';
-import { add, addI, elected, lift, logEv, onCoup, openUp, since } from './regime.ts';
+import { add, addI, elected, lift, logEv, onCoup, openUp, since, susOf, trendWhy, worldTrend } from './regime.ts';
 
 const c01 = (x: number): number => clamp(x, 0.02, 0.98), r4 = (x: number): number => Math.round(x * 1e4) / 1e4, p100 = (x: number): number => Math.round(x * 100);
+// —— hangolható állandók (dokumentált mérce: V-Dem v16 1990–2025, a játék besorolásával; docs/POLITIKAI_RENDSZER.md) ——
+/** K10 – választás nyomás alatt: havi alapesély, az ellenzéki jogok küszöbe (alatta nincs szervezett ellenzék), a teljes hatásig terjedő sáv, a görbület és a felső korlát; a megtorlás utáni csend és
+ *  az ismétlés legkorábbi ideje (nap). Mérce: a zárt uralomból való kilépés évente, ellenzéki jogok 0,45 felett 22% (2008–2025: 15%), 0,18–0,45 között 10% (6%), 0,18 alatt 2% alatt (0%);
+ *  finomabban: 0,10–0,18 között 4,8%, 0,05–0,10 között 2,1%, 0,05 alatt 0.
+ *  A rendszer kora szerint (old, young, tau: tartós szint, kezdeti többlet, időállandó évben): a kilépés évente két éven belül 17%, két–négy év után 11%, öt–kilenc után 4,4%, tíz év után 2,5%. */
+export const PRESSED = { rate: 0.044, from: 0.12, span: 0.36, pow: 2, top: 2.2, quiet: 365, again: 1500, old: 0.15, young: 1.25, tau: 9, /** az összetevők súlya: alap, mozgósítás, társadalmi igény; a szorítás szorzója nulla szorításnál és a meredeksége */ base: 0.4, mob: 2, soc: 0.5, grip: 1.4 };
+/** K11 – felfüggesztett rend helyreállítása: az első lehetséges nap; az időbeli szorzó tartós szintje, kezdeti többlete és időállandója (év); az ellenzéki jogok küszöbe és sávja, a szorzó korlátai; a havi esély
+ *  összetevői (alap, mozgósítás, elégedetlenség). Mérce: a felfüggesztett rendek évente 14,5%-ban lépnek ki a zárt uralomból (2008–2025: 9,3%); az első évben 20,7%, hat év után 5,3%. */
+export const RESUME = { wait: 180, late: 0.25, early: 2.3, tau: 2.5, opp: 0.12, span: 0.33, lo: 0.1, hi: 1.2, base: 0.011, mob: 0.055, sat: 0.008 };
+/** K8d – a tüntetésekkel kikényszerített váltáshoz a mozgósításnak (0,35 felett) ennyi hónapnál tovább kell tartania, a teljes esélyig további ennyi hónap telik el. Mérce: a versengő autoriter rendszerbe
+ *  frissen lecsúszott országok 41/207 arányú azonnali visszalökése a modellben (dokumentált: két éven belüli visszaváltás 4–7%). */
+export const LASTING = { mob: 0.35, from: 1, span: 3 };
+/** Ahol a végrehajtó hatalomról – egyenlőtlen feltételek mellett is – valódi választás dönt, a választáson kívüli rendszerváltás (tüntetések, megnyitás, megegyezés) esélyének szorzója.
+ *  Mérce: választási hatalomváltás nélkül a versengő autoriter rendszerek 8%-a lép feljebb három év alatt. */
+export const POLL = 0.22;
+// —— a hangolható állandók vége ——
 /** a tömbök neve és kiinduló iránya (0 keményvonalas … 1 reformpárti) */
 const NAMES: Record<string, string> = { sec: 'biztonsági szolgálatok', army: 'hadsereg', party: 'párt- és államapparátus', tech: 'gazdasági elit és technokraták', clergy: 'vallási vezetés', dyn: 'uralkodóház', reg: 'helyi és törzsi előkelők' };
 const ST0: Record<string, number> = { sec: 0.2, army: 0.34, party: 0.4, tech: 0.68, clergy: 0.22, dyn: 0.42, reg: 0.46 };
@@ -41,18 +58,20 @@ const SETS: Record<string, [string, number][]> = {
   pers: [['sec', 0.27], ['party', 0.25], ['tech', 0.24], ['army', 0.24]],
   hyb: [['party', 0.42], ['tech', 0.3], ['sec', 0.14], ['reg', 0.14]],
 };
+/** a rendszer jellege szövegesen; „katonai” csak ott, ahol a vezetés a szimuláció saját hatalomátvételéből származik */
+const sigName = (P: { junta?: number }, sig: string): string => (sig === 'junta' && !P.junta ? 'ideiglenes vezetés' : SIGS[sig] ?? sig);
 const SIGS: Record<string, string> = { junta: 'katonai vezetés', theo: 'vallási vezetésű rendszer', mon: 'uralkodói kormányzás', party: 'állampárti rendszer', pers: 'elnöki, személyhez kötött hatalom', hyb: 'választott, de egyenlőtlen versenyben kormányzó hatalom' };
 /** a szorítás összetevőinek neve (`Court.gd` sorrendjében) */
 export const GRIP = ['a hatalmi tömbök súlyozott hűsége', 'gazdasági teljesítmény és közhangulat', 'az állam stabilitása', 'külső nyomás (háború, szankciók)', 'tiltakozó mozgósítás', 'hivatali idő'];
 /** a hatalmi kör eseményfajtái (a krónikához) */
-/** Ahol a végrehajtó hatalomról – egyenlőtlen feltételek mellett is – valódi választás dönt, a választáson kívüli rendszerváltás (tüntetések, megnyitás, megegyezés) esélyének szorzója. */
-export const POLL = 0.35;
-export const COURT_KINDS = new Set(['protest', 'crack', 'concede', 'palace', 'plot', 'cpurge', 'personal', 'reformc', 'reverse', 'harden', 'crisis', 'succ', 'thaw', 'purge', 'defect', 'reshuffle', 'chamber', 'entrench', 'coup', 'restore', 'opening', 'pact', 'revolt', 'reform']);
+export const COURT_KINDS = new Set(['pressed', 'resume', 'protest', 'crack', 'concede', 'palace', 'plot', 'cpurge', 'personal', 'reformc', 'reverse', 'harden', 'crisis', 'succ', 'thaw', 'purge', 'defect', 'reshuffle', 'chamber', 'entrench', 'coup', 'restore', 'opening', 'pact', 'revolt', 'reform']);
 export const blocName = (k: string): string => NAMES[k] ?? k;
 const bn = (b: Bloc): string => theW(NAMES[b.k]);
 const bump = (rc: Court, k: string): void => { rc.s[k] = (rc.s[k] ?? 0) + 1; };
 const lump = (p: LightParty): boolean => p.id === 'EGYEB' || p.id === 'NEMZ' || /^(Other|Independent)/i.test(p.name);
 
+/** a felfüggesztett rend mint ok: a dokumentált törésnél a szöveg csak annyit állít, amennyit az adatsor tartalmaz (a mutató értéke az utolsó adatévig), és megjelöli, hol kezdődik a szimuláció */
+const susWhy = (P: { y?: number }, s: { k: string; y?: number }, jy: number): string => (s.k === 'doc' ? `a választások tisztasága a V-Dem szerint ${s.y} óta nulla közelében volt (utolsó adat: ${P.y ?? '–'}), és a szimulációban azóta sem tartottak versengő választást` : `${s.k === 'annul' ? 'a megsemmisített választás óta' : 'az alkotmányos rend felfüggesztése óta'} ${jy < 1 ? `${Math.round(12 * jy)} hónap` : `${Math.round(jy)} év`} telt el`);
 /** A rendszer jellege, amelyből a tömbszerkezet következik. */
 function sigOf(c: Country): string {
   const P = c.pol!, s = c.inst.system;
@@ -149,7 +168,7 @@ function wantGrip(c: Country, rc: Court, e: Env): number {
 function restructure(w: World, c: Country, rc: Court, sig: string, r: Rng): void {
   const set = baseSet(c, sig), old = rc.b, E = c.elite;
   rc.b = set.map(([k, w0]) => { const b = old.find((q) => q.k === k); if (b) { b.w = 0.5 * b.w + 0.5 * w0; return b; } return mkBloc(w, c, k, w0 * (1 + 0.25 * r.range(-1, 1)), r, rc.soc); });
-  for (const b of old) if (!rc.b.includes(b)) { const a = E?.p[b.head]; if (a && a.role === 'B') dismiss(w, c, a, [`a rendszer jellege megváltozott (${SIGS[sig]}): ${bn(b)} kiszorult a hatalmi körből`], true); }
+  for (const b of old) if (!rc.b.includes(b)) { const a = E?.p[b.head]; if (a && a.role === 'B') dismiss(w, c, a, [`a rendszer jellege megváltozott (${sigName(c.pol!, sig)}): ${bn(b)} kiszorult a hatalmi körből`], true); }
   norm(rc.b); rc.sig = sig; if (rc.cr) delete rc.cr;
 }
 /** A hatalmi kör kiinduló állapota: az ország szerkezetéből, mutatóiból és a világ magjából (országonként külön véletlenfolyam, ezért nem függ attól, mikor jön létre). Modellbecslés. */
@@ -226,7 +245,7 @@ export const armyFactor = (c: Country): number => { const b = c.pol?.rc?.b.find(
 
 /** A megnyitás (regime.ts: openUp) következménye a hatalmi körre: a tüntetések által megbuktatott vezetés távozik, a tárgyalásos megnyitás után a régi vezetés az alapító választásig hivatalban marad. */
 export function courtAfterOpen(w: World, c: Country, r: Rng, kind: string, why: string[]): void {
-  const P = c.pol!, rc = P.rc; foundLeaders(w, c); if (!rc || !c.elite) return; delete rc.cr; delete rc.ref; delete rc.hard; delete rc.c0; delete rc.off; rc.stale = 0; bump(rc, kind);
+  const P = c.pol!, rc = P.rc; foundLeaders(w, c); if (!rc || !c.elite) return; delete rc.cr; delete rc.ref; delete rc.hard; delete rc.c0; delete rc.off; delete rc.hot; rc.stale = 0; bump(rc, kind);
   const was = rc.seat, a = rulerPol(c, rc);
   if (kind === 'revolt') { // a megbuktatott vezetés távozik: az államfői tisztség megüresedik (a monarchia megszűnésekor is), a kormány élére ideiglenes vezető kerül
     if (was === 'H') { if (c.head && (c.inst.head.by !== 'hereditary' || P.form !== 'monarchy')) unseatHead(w, c, why); }
@@ -235,7 +254,7 @@ export function courtAfterOpen(w: World, c: Country, r: Rng, kind: string, why: 
   } else if (was === 'H' && c.head && c.head !== c.leader && c.inst.head.by !== 'hereditary') rc.fh = 1;
   const prev = rc.r; rc.seat = seatOf(c); const n = rulerPol(c, rc); if (n) { rc.r = n.id; if (kind === 'revolt') rc.since = w.day; else if (n.id !== prev) rc.since = n.q ? Math.min(n.since, w.day) : w.day; } else delete rc.r;
   if (!n || n.q || n.id !== prev) delete rc.rs; // valós vagy meg nem nevezett vezetőhöz a modell nem rendel saját irányt
-  rc.course = r4(c01(Math.max(rc.course, 0.6)));
+  rc.course = r4(c01(Math.max(rc.course, kind === 'pressed' ? 0.5 : 0.6)));
 }
 /**
  * Választás után (regime.ts: afterElection). Ahol a hatalom birtokosa az államfő, és a választás kormányváltást hozott (ellenzéki győzelem az egyenlőtlen feltételek ellenére, vagy az alapító választás),
@@ -254,7 +273,7 @@ export function courtElection(w: World, c: Country, o: { change: boolean; foundi
  * mint a választás előtt; az ellenzéki többség nyomást jelent (reformkövetelés, kormányátalakítás). Igaz értéknél a hívó nem cserél kormányt.
  */
 export function palaceGov(w: World, c: Country, wasGov: string[]): boolean {
-  const P = c.pol; if (!P?.unel || P.tr || c.id === w.focus) return false;
+  const P = c.pol; if (!P?.unel || (P.tr && !P.tr.low) || c.id === w.focus) return false;
   let opp = 0, tot = 0; for (const p of c.parties) { p.inGov = wasGov.includes(p.id); tot += p.seats; if (!p.inGov) opp += p.seats; }
   const share = tot ? opp / tot : 0, rc = P.rc; if (rc) rc.ch = r4(share);
   if (share > 0.5 && rc) bump(rc, 'chamber');
@@ -275,7 +294,7 @@ export function stepCourt(w: World, c: Country, g: Gov, K: number): boolean {
   const r = rngOf(w, 'court'), x = P.i, name = NM(c.id), sat = Math.round(c.satisfaction);
   rc.d = w.day; rc.kx = r4(rc.kx + 0.03 * (K - rc.kx)); rc.rep = r4(rc.rep * 0.975); rc.pm = r4(rc.pm * 0.985);
   rc.soc = r4(clamp(rc.soc + 0.012 * (socT(w, c, rc) - rc.soc), 0.02, 0.98));
-  if (!live) { if (rc.cr || rc.ref || rc.hard || rc.own) { delete rc.cr; delete rc.ref; delete rc.hard; delete rc.own; } rc.stale = 0; rc.seat = seatOf(c); const a = rulerPol(c, rc); if (a?.id !== rc.r) { rc.since = w.day; if (a) rc.r = a.id; else delete rc.r; } if (!a || a.q || rc.rs !== undefined) delete rc.rs; return false; }
+  if (!live) { if (rc.cr || rc.ref || rc.hard || rc.own) { delete rc.cr; delete rc.ref; delete rc.hard; delete rc.own; } delete rc.hot; rc.stale = 0; rc.seat = seatOf(c); const a = rulerPol(c, rc); if (a?.id !== rc.r) { rc.since = w.day; if (a) rc.r = a.id; else delete rc.r; } if (!a || a.q || rc.rs !== undefined) delete rc.rs; return false; }
   // 1. szerkezet és személyek
   const sig = sigOf(c); if (sig !== rc.sig) restructure(w, c, rc, sig, r);
   for (const b of rc.b) if (!validHead(c, b)) newHead(w, c, b, r, rc.soc);
@@ -295,8 +314,10 @@ export function stepCourt(w: World, c: Country, g: Gov, K: number): boolean {
   rc.g = r4(clamp(rc.g + 0.15 * (wantGrip(c, rc, e) - rc.g) + r.n(0, 0.012), 0.02, 0.98));
   rc.course = r4(c01(rc.course + 0.012 * (ws - 0.18 * e.ext + 0.1 * (rc.soc - 0.5) + (rc.rs !== undefined ? 0.5 * (rc.rs - ws) : 0) - rc.course) + r.n(0, 0.012)));
   rc.per = r4(clamp(rc.per + 0.0012 * (rc.g - 0.5) + (e.T > 10 ? 0.0005 : 0), 0.05, 0.97));
-  if (P.tr) return false; // folyamatban lévő átmenet (megnyitás, rendkívüli jogrend): a sorsa a választáson dől el
+  if (P.tr) { delete rc.hot; return false; } // folyamatban lévő átmenet (megnyitás, rendkívüli jogrend): a sorsa a választáson dől el
   const full = P.regime >= 3 || !!P.junta || !!P.unel || !elected(c), semi = full || P.regime === 2, G = guard(rc), gL = G?.loy ?? 0.5, rw = refW(rc), yrs = Math.max(1, Math.round(e.T));
+  if (full && P.mob > LASTING.mob) rc.hot = (rc.hot ?? 0) + 1; else delete rc.hot; // hány hónapja nagy megszakítás nélkül a mozgósítás ebben a rendszerben
+  const lasting = clamp(((rc.hot ?? 0) - LASTING.from) / LASTING.span, 0, 1);
   // 2b. az irányvonal lassú, esemény nélküli hatása: ahogy a hatalmi kör iránya a kiinduló helyzethez képest enyhül vagy keményedik, úgy tágul vagy szűkül a nyilvánosság és a szervezkedés tere.
   //     Korlátos és visszafordítható: az eltolás az irányvonal elmozdulásával arányos (legfeljebb néhány pont), és visszaáll, ha az irányvonal visszatér.
   if (full && !P.junta) { rc.c0 ??= rc.course; const d = 0.03 * (0.3 * (rc.course - rc.c0) - (rc.off ?? 0));
@@ -304,13 +325,18 @@ export function stepCourt(w: World, c: Country, g: Gov, K: number): boolean {
   // 3. utódlási válság
   if (rc.cr) return crisisStep(w, c, rc, r, e);
   if (full) {
-    // 4. katonai vezetés: visszaadhatja a hatalmat, vagy tartósan berendezkedik
-    if (P.junta) { const jy = (w.day - P.junta) / 365;
-      if (w.day - P.junta > 540 && r.f() < (0.006 + 0.04 * P.mob + (c.satisfaction < 38 ? 0.008 : 0)) * clamp(0.5 + rc.soc + 0.6 * (0.5 - rc.g), 0.4, 1.6)) {
-        openUp(w, c, r, 'restore', [`${Math.round(jy)} év katonai vezetés után`, P.mob > 0.3 ? `erősödő tiltakozások (mozgósítás ${p100(P.mob)}/100)` : `elégedetlenség (${sat}/100)`, `a vezetés szorítása ${p100(rc.g)}/100, a részvétel iránti társadalmi igény (becslés) ${p100(rc.soc)}/100`]); return true; }
-      if (jy > 2.5 && rc.g > 0.45 && P.mob < 0.25 && r.f() < 0.012 * clamp((rc.g - 0.4) / 0.25, 0, 1.2) * (1.2 - rc.soc)) { if (P.pre) lift(P, 'entrench', I.elect, 0.25 * P.pre[I.elect]); // irányított választásokat tartanak: a választási mutató a hatalomátvétel előtti szint negyedére áll vissza
-        delete P.junta; delete P.pre; rc.per = r4(Math.max(rc.per, 0.55)); bump(rc, 'entrench');
-        logEv(w, c, { k: 'entrench', t: `A katonai vezetés tartósan berendezkedik ${inCountry(name)}`, why: [`${Math.round(jy)} év katonai vezetés`, `a vezetés szorítása erős (${p100(rc.g)}/100)`, `gyenge tiltakozás (mozgósítás ${p100(P.mob)}/100)`], fx: ['a polgári kormányzás visszaállítása lekerül a napirendről', 'a hatalomátvétel vezetője polgári tisztségben kormányoz tovább', 'a választások – ha lesznek – nem jelentenek valódi versenyt'] }, 0.55, -0.3); return true; } }
+    // 4. felfüggesztett alkotmányos rend (hatalomátvétel, megsemmisített választás vagy dokumentált törés után): a választások visszatérhetnek, vagy a vezetés tartósan berendezkedik
+    //    A visszatérés esélye a törés után fél évvel a legnagyobb, és az évekkel fogy (a rend emléke és a kifelé tett ígéretek súlya halványul); a szervezett ellenzék jogai, a mozgósítás, az
+    //    elégedetlenség és a vezetés gyenge szorítása növeli, a világirányzat is hat rá.
+    const sus = P.regime >= 4 || P.junta ? susOf(P) : undefined, mil = !!P.junta;
+    if (sus) { const jy = (w.day - sus.d) / 365, rs = rngOf(w, 'resume'), u = rs.f(), yr = Math.round(jy);
+      if (u < resumeHazard(w, c, rc)) {
+        openUp(w, c, rs, 'restore', [mil ? `${jy < 1 ? `${Math.round(12 * jy)} hónap` : `${yr} év`} katonai vezetés után` : susWhy(P, sus, jy), ...(P.pre ? [`a törés előtti rend a mérce: a választások tisztasága akkor ${p100(P.pre[I.elect])}/100 volt`] : []),
+          `az ellenzéki szervezkedés jogai ${p100(x[I.opp])}/100`, P.mob > 0.3 ? `erősödő tiltakozások (mozgósítás ${p100(P.mob)}/100)` : c.satisfaction < 45 ? `elégedetlenség (${sat}/100)` : `a részvétel iránti társadalmi igény (becslés) ${p100(rc.soc)}/100`, `a vezetés szorítása ${p100(rc.g)}/100`, ...trendWhy(w)]); return true; }
+      // valós személyhez a program nem köt új berendezkedést: amíg a hatalom birtokosa a kezdőnapról ismert valós személy, ez a kimenet nem jön szóba
+      if (jy > 2.5 && !e.a?.q && rc.g > 0.45 && P.mob < 0.25 && rs.f() < 0.012 * clamp((rc.g - 0.4) / 0.25, 0, 1.2) * (1.2 - rc.soc)) { const el0 = x[I.elect]; if (P.pre) lift(P, 'entrench', I.elect, 0.25 * P.pre[I.elect]); // irányított választásokat tartanak: a választási mutató a hatalomátvétel előtti szint negyedére áll vissza
+        delete P.junta; delete P.sus; delete P.pre; rc.per = r4(Math.max(rc.per, 0.55)); bump(rc, 'entrench');
+        logEv(w, c, { k: 'entrench', t: mil ? `A katonai vezetés tartósan berendezkedik ${inCountry(name)}` : `${sus.k === 'annul' ? 'A megsemmisített választás utáni' : 'A választás nélküli'} kormányzás állandósul ${inCountry(name)}`, why: [mil ? `${yr} év katonai vezetés` : susWhy(P, sus, jy), `a vezetés szorítása erős (${p100(rc.g)}/100)`, `gyenge tiltakozás (mozgósítás ${p100(P.mob)}/100)`], fx: [mil ? 'a polgári kormányzás visszaállítása lekerül a napirendről' : 'a korábbi alkotmányos rend visszaállítása lekerül a napirendről', ...(mil ? ['a hatalomátvétel vezetője polgári tisztségben kormányoz tovább'] : []), x[I.elect] > el0 + 0.005 ? `erősen korlátozott választásokat ismét tartanak: a választások tisztasága ${p100(el0)}/100-ról ${p100(x[I.elect])}/100-ra emelkedik` : `a választások nem döntenek a hatalomról (a választások tisztasága ${p100(x[I.elect])}/100)`] }, 0.55, -0.3); return true; } }
     // 5. legitimációs válság: megingott vezetés megnyitja a versenyt (tárgyalásos úton, ha a reformpárti tömbök erősek; a tüntetések nyomására, ha a mozgósítás nagy)
     // ahol a kinevezett kormány mellett választott kamara működik, a tiltakozás követelése jellemzően a parlamentnek felelős kormány: van intézményes út a megegyezéshez, a rendszer megdöntése ritkább
     // hasonlóan ott, ahol a végrehajtó hatalomról – egyenlőtlen feltételek mellett is – valódi választás dönt (versengő rendszer): a tiltakozás többnyire a következő választásba
@@ -321,20 +347,25 @@ export function stepCourt(w: World, c: Country, g: Gov, K: number): boolean {
     const poll = !P.unel && !P.junta && elected(c) && P.regime <= 3, street = poll ? POLL : 1;
     const chan = !!P.unel && elected(c), leg = clamp((36 - c.satisfaction) / 20, 0, 1) * clamp((0.5 - c.stability) / 0.3, 0, 1);
     if (!P.junta && leg > 0.15 && since(P, 'crack', w.day) > 700 && since(P, 'founding', w.day) > 1500 && since(P, 'breakthrough', w.day) > 1500 && r.f() < 0.02 * street * leg * (0.4 + P.mob + 0.5 * x[I.civil]) * clamp(1.4 - 1.4 * rc.g, 0.3, 1.2)) {
-      const kind = P.mob > 0.5 && !((chan || poll) && r.f() < 0.65) ? 'revolt' : rw > 0.4 || chan ? 'pact' : 'opening';
+      const kind = P.mob > 0.5 && lasting > 0 && !((chan || poll) && r.f() < 0.65) ? 'revolt' : rw > 0.4 || chan ? 'pact' : 'opening';
       openUp(w, c, r, kind, [`legitimációs válság: elégedettség ${sat}/100, stabilitás ${p100(c.stability)}/100`, `a vezetés szorítása ${p100(rc.g)}/100`, ...(P.mob > 0.3 ? [`tömeges tiltakozás (mozgósítás ${p100(P.mob)}/100)`] : kind === 'pact' ? [`a reformpárti tömbök együttes súlya ${p100(rw)}%`] : [])]); return true; }
+    // 5b. választás nyomás alatt: ahol az ellenzék szervezkedhet, de nincs valódi választás, a vezetés korlátozott versenyt engedhet (a feltételek egyenlőtlenek, a vezetés hivatalban marad).
+    //     Az esélyt az ellenzéki jogok, a válság, a mozgósítás, a részvétel iránti igény és a gyenge szorítás adja; megtorlás utáni évben és szervezett ellenzék nélkül nincs ilyen.
+    if (P.regime >= 4 && !sus) { const rp = rngOf(w, 'pressed'); if (rp.f() < pressedHazard(w, c, rc, K)) {
+      openUp(w, c, rp, 'pressed', [`szervezett ellenzék valódi választás nélkül (ellenzéki jogok ${p100(x[I.opp])}/100, választások tisztasága ${p100(x[I.elect])}/100)`, `a vezetés szorítása ${p100(rc.g)}/100`,
+        P.mob > 0.2 ? `tiltakozó mozgósítás ${p100(P.mob)}/100` : K > 0.25 ? `válságmutató ${p100(K)}/100 (elégedettség ${sat}/100)` : `a részvétel iránti társadalmi igény (becslés) ${p100(rc.soc)}/100`, ...trendWhy(w)]); return true; } }
     // 6. tiltakozás: kirobbanás, majd a vezetés válasza (megtorlás, engedmény), a rendszer bukása vagy megegyezés
     if (P.mob > 0.3) {
       const pCr = since(P, 'crack', w.day) > 500 ? 0.3 * (P.mob - 0.2) * clamp(1.6 * gL - 0.4, 0, 1) * clamp(rc.g / 0.5, 0.3, 1.3) * clamp(1.3 - rc.course, 0.4, 1.2) : 0;
       const pCo = since(P, 'concede', w.day) > 400 ? 0.16 * (P.mob - 0.15) * clamp((0.62 - rc.g) / 0.3, 0, 1.3) * (0.4 + 1.2 * rw) * clamp(0.5 + rc.course, 0.6, 1.4) * clamp(0.4 + 2 * x[I.civil], 0.4, 1.2) : 0;
-      const pRv = P.junta ? 0 : 0.2 * clamp((P.mob - 0.35) / 0.3, 0, 1.2) * clamp(1.15 - 1.5 * rc.g, 0.05, 1) * clamp(1.4 - 1.5 * gL, 0.1, 1.2) * (0.6 + 0.8 * rc.soc) * (c.stability < 0.45 ? 1.5 : 1) * (chan ? POLL : street);
+      const pRv = P.junta ? 0 : 0.2 * clamp((P.mob - 0.35) / 0.3, 0, 1.2) * clamp(1.15 - 1.5 * rc.g, 0.05, 1) * clamp(1.4 - 1.5 * gL, 0.1, 1.2) * (0.6 + 0.8 * rc.soc) * (c.stability < 0.45 ? 1.5 : 1) * (chan ? POLL : street) * lasting;
       const pPa = P.junta || rc.stale < (chan ? 2 : 5) ? 0 : 0.012 * Math.min(3, rc.stale / 6) * (0.3 + rw + rc.soc) * clamp(1.3 - 1.2 * rc.g, 0.3, 1) * (chan ? 2 : street), u = r.f();
       if (u < pCr) { crack(w, c, rc, r, e, G); return true; }
       if (u < pCr + pCo) { const s = clamp(0.5 + P.mob + 0.5 * (0.5 - rc.g), 0.5, 1.5), why = [`tiltakozó mozgósítás ${p100(P.mob)}/100`, `a vezetés szorítása gyenge (${p100(rc.g)}/100)`, `a reformpárti tömbök együttes súlya ${p100(rw)}%`];
         for (const [k, v] of [[I.rights, 0.04], [I.civil, 0.04], [I.press, 0.04], [I.opp, 0.03], [I.parl, 0.02], [I.elect, elected(c) ? 0.02 : 0]] as [number, number][]) add(P, 'concede', k, v * s);
         tiltParty(c, 0.035 * s); P.mob *= 0.55; c.satisfaction = clamp(c.satisfaction + 2, 5, 90); rc.course = r4(c01(rc.course + 0.07)); rc.stale = 0; for (const b of rc.b) if (b.st < 0.35) b.res = r4(Math.min(1, b.res + 0.12)); bump(rc, 'concede');
         logEv(w, c, { k: 'concede', t: `Engedmények a tiltakozók nyomására ${inCountry(name)}`, why, fx: ['részleges engedmények: szabadabb sajtó, szervezkedés és ellenzéki működés', 'a tiltakozás alábbhagy', 'a keményvonalas tömbök elégedetlenek az engedményekkel'] }, 0.5, 0.2); return true; }
-      if (u < pCr + pCo + pRv) { openUp(w, c, r, 'revolt', [`tartós tömegtüntetések (mozgósítás ${p100(P.mob)}/100)`, `a vezetés szorítása ${p100(rc.g)}/100`, G ? `a fegyveres erő kiállása bizonytalan: ${bn(G)} hűsége ${p100(gL)}/100` : `megingott stabilitás (${p100(c.stability)}/100)`]); return true; }
+      if (u < pCr + pCo + pRv) { openUp(w, c, r, 'revolt', [`tartós tömegtüntetések (${rc.hot} hónapja nagy a mozgósítás, most ${p100(P.mob)}/100)`, `a vezetés szorítása ${p100(rc.g)}/100`, G ? `a fegyveres erő kiállása bizonytalan: ${bn(G)} hűsége ${p100(gL)}/100` : `megingott stabilitás (${p100(c.stability)}/100)`]); return true; }
       if (u < pCr + pCo + pRv + pPa) { openUp(w, c, r, 'pact', [`${rc.stale} hónapja tartó patthelyzet a vezetés és a tiltakozók között (mozgósítás ${p100(P.mob)}/100, szorítás ${p100(rc.g)}/100)`, `a reformpárti tömbök együttes súlya ${p100(rw)}%`, `a részvétel iránti társadalmi igény (becslés) ${p100(rc.soc)}/100`]); return true; }
       rc.stale++;
     } else { if (rc.stale) rc.stale--;
@@ -410,6 +441,16 @@ export function stepCourt(w: World, c: Country, g: Gov, K: number): boolean {
   return false;
 }
 
+/** K10 – a nyomás alatt engedett választás havi esélye zárt rendszerben (0, ha nincs szervezett ellenzék, folyamatban lévő átmenet vagy friss megtorlás). */
+export function pressedHazard(w: World, c: Country, rc: Court, K: number): number {
+  const P = c.pol!, o = clamp((P.i[I.opp] - PRESSED.from) / PRESSED.span, 0, 3); if (P.regime < 4 || P.tr || susOf(P) || o <= 0 || since(P, 'crack', w.day) <= PRESSED.quiet || Math.min(since(P, 'pressed', w.day), since(P, 'founding', w.day)) <= PRESSED.again) return 0;
+  return PRESSED.rate * Math.min(PRESSED.top, dpow(o, PRESSED.pow)) * (PRESSED.base + K + PRESSED.mob * P.mob + PRESSED.soc * rc.soc) * clamp(PRESSED.grip - PRESSED.grip * rc.g, 0.3, 1.2) * (PRESSED.old + PRESSED.young * dexp(-orderAge(w, c.id, P) / PRESSED.tau)) * worldTrend(w);
+}
+/** K11 – a felfüggesztett alkotmányos rend helyreállításának havi esélye. */
+export function resumeHazard(w: World, c: Country, rc: Court): number {
+  const P = c.pol!, s = susOf(P); if (!s || P.tr || w.day - s.d <= RESUME.wait) return 0; const H = RESUME;
+  return (H.base + H.mob * P.mob + H.sat * clamp((42 - c.satisfaction) / 8, 0, 1)) * (H.late + H.early * dexp(-(w.day - s.d) / 365 / H.tau)) * clamp((P.i[I.opp] - H.opp) / H.span, H.lo, H.hi) * clamp(0.5 + rc.soc + 0.6 * (0.5 - rc.g), 0.4, 1.6) * worldTrend(w);
+}
 /** Megtorlás: a hű erőszakszervezetre támaszkodó vezetés letöri a tiltakozást. Az ára a társadalmi változással nő; gyenge vezetésnél és ingadozó erőszakszervezetnél visszaüthet. */
 function crack(w: World, c: Country, rc: Court, r: Rng, e: Env, G: Bloc | undefined): void {
   const P = c.pol!, sev = clamp(0.6 + 0.8 * (P.mob - 0.3), 0.6, 1.2), gL = G?.loy ?? 0.5, back = r.f() < clamp(0.25 * rc.soc + 0.5 * (0.45 - rc.g) + 0.3 * (0.5 - gL), 0, 0.6);
@@ -484,7 +525,7 @@ function crisisStep(w: World, c: Country, rc: Court, r: Rng, e: Env): boolean {
   delete rc.cr; (P.last ??= {}).succ = w.day;
   if (out === 3) { bump(rc, 'cr:break'); const why = [months, `megingott stabilitás (${p100(c.stability)}/100)`, P.mob > 0.3 ? `tömeges tiltakozás (mozgósítás ${p100(P.mob)}/100)` : `válságmutató ${p100(e.K)}/100`];
     if (army && !P.junta && rc.sig !== 'mon' && (c.stability < 0.4 || r.f() < army.w * 1.5) && P.mob < 0.5) { militaryCoup(w, c, r, [...why.slice(0, 2), `a hadsereg súlya a hatalmi körben ${p100(army.w)}%`]); return true; }
-    if (P.junta) { openUp(w, c, r, 'restore', why); return true; }
+    if (susOf(P)) { openUp(w, c, r, 'restore', why); return true; }
     openUp(w, c, r, P.mob > 0.35 ? 'revolt' : 'pact', why); return true; }
   if (out === 0) { const b = pick((q) => q.st < 0.38), why = [months, `a keményvonalas tömbök együttes ereje a versengésben ${p100(hw)}%`, `${bn(b)} köre kerekedett felül (súlya ${p100(b.w)}%)`], h = seat(b, why);
     rc.course = r4(c01(0.25 * was + 0.75 * b.st - 0.05)); shift(c, Math.min(-0.09, rc.course - was)); if (rc.ref) rollback(c, rc, 0.5); rc.per = r4(Math.max(0.85 * rc.per, 0.5)); for (const q of rc.b) if (q !== b) q.fear = r4(Math.max(q.fear, 0.3)); rc.g = 0.5; bump(rc, 'cr:hard');
@@ -509,7 +550,7 @@ export function courtOf(w: World, id: string): CourtView | undefined {
   const c = w.countries[id], P = c?.pol, rc = P?.rc; if (!c || !P || !rc) return undefined;
   const a = rulerPol(c, rc), E = c.elite, tot = rc.cr ? rc.cr.c.reduce((s, v) => s + v, 0) || 1 : 1;
   return {
-    active: P.regime >= 2 || !!P.junta || !!P.unel || !elected(c), kind: SIGS[rc.sig] ?? rc.sig, seat: rc.seat,
+    active: P.regime >= 2 || !!P.junta || !!P.unel || !elected(c), kind: sigName(P, rc.sig), seat: rc.seat,
     ruler: { name: a?.name ?? '', real: !!a?.q, note: !a ? 'a kezdőnapi adat nem nevezi meg' : a.q ? 'valós személy; a kezdőnapon hivatalban' : 'kitalált szereplő', years: Math.max(0, Math.round((w.day - rc.since) / 36.525) / 10) },
     grip: rc.g, drivers: rc.gd.map((v, i) => ({ label: GRIP[i], v })), personal: rc.per, course: rc.course, courseLabel: lean(rc.course), social: rc.soc,
     blocs: rc.b.map((b) => ({ k: b.k, name: NAMES[b.k], weight: b.w, loyalty: b.loy, stance: b.st, lean: lean(b.st), head: E?.p[b.head]?.name ?? '', note: 'kitalált szereplő' })),

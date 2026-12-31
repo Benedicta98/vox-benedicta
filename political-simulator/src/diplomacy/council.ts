@@ -18,6 +18,7 @@ import type { Rng } from '../core/rng.ts';
 import { isPlayerPm, minister, rngOf } from '../game/context.ts';
 import { startThread } from '../events/threads.ts';
 import { ROW } from '../world/data.ts';
+import { causeAlive } from './sanctions.ts';
 import { NM, atWar, dist, euList, fp, intlOf, isEU, names, pcOf, share, uidI } from './state.ts';
 import { ENERGY, FORMATS, landNb, noRec } from './seed.ts';
 import { applyOutcome } from './outcomes.ts';
@@ -55,7 +56,7 @@ export function position(w: World, m: Country, d: Dossier, M: Country[] = euList
       // a támadó szárazföldi szomszédai fenyegetve érzik magukat: ők a legkeményebbek
       const threat = victim && landNb(m.id, on.id) ? 0.3 : near < 1600 && Rt < 0 ? 0.12 : 0;
       let p = 0.34 + 0.5 * Rv - 0.7 * Rt - (1.2 + 0.6 * lvl) * dep + 0.3 * F + threat;
-      if (d.kind === 'renew') { const war = S?.why !== 'war' || w.wars.some((x) => x.intensity > 0 && x.a === on.id && (!S?.ref || x.b === S.ref)); p += 0.12 - 0.02 * yrs - (war ? 0 : 0.45); }
+      if (d.kind === 'renew') { /* K16: a hatalomátvétel miatti rendszernél is számít, ha az ok megszűnt (visszatért a polgári kormányzás) */ const war = S?.why === 'coup' ? causeAlive(w, S) : S?.why !== 'war' || w.wars.some((x) => x.intensity > 0 && x.a === on.id && (!S?.ref || x.b === S.ref)); p += 0.12 - 0.02 * yrs - (war ? 0 : 0.45); }
       return clamp(p, -1, 1);
     }
     case 'enlarge': {

@@ -17,7 +17,7 @@ import { moduleSpec } from './derive.ts';
 import { createActor } from '../actors/create.ts';
 import { poolOf } from '../actors/names.ts';
 import { ROW } from '../world/data.ts';
-import { addMonths, blockedKinds, headTermAt, headTermEnd, headVoteDay, localize, nextRegular, nextUpper, onOrBefore, snapDay } from './rules.ts';
+import { addMonths, blockedKinds, headTermAt, headTermEnd, headTermEnds, headVoteDay, localize, nextRegular, nextUpper, onOrBefore, snapDay } from './rules.ts';
 
 const DONE = new Set(['law', 'rejected', 'withdrawn']);
 const short = (n: Nation, id: string): string => party(n, id)?.short ?? id;
@@ -200,7 +200,7 @@ function headRecord(w: World, n: Nation, c: Country, e: NonNullable<Country['hea
  * Igaz, ha elnökválasztás volt (félidős választáskor hamis).
  */
 export function collegeElection(w: World, rec: ElectionRecord): boolean {
-  const n = w.nation, c = w.countries[n.id], R = c.inst.rules; if (R?.head.by !== 'college' || !n.government || n.president.until - w.day >= 270) return false;
+  const n = w.nation, c = w.countries[n.id], R = c.inst.rules; if (R?.head.by !== 'college' || !n.government || headTermEnds(w) - w.day >= 270) return false;
   const r = rngOf(w, 'election'), ids = n.parties.filter((p) => p.active && p.id !== 'EGYEB' && p.id !== 'NEMZ').map((p) => p.id);
   // a jelölt hatása a pártja képviselőházi szavazataira (modell): az elnöki arány legfeljebb néhány százalékponttal tér el a képviselőházitól
   const pull = Object.fromEntries(ids.map((p) => { const L = actor(n, party(n, p)!.leader); return [p, dexp(clamp(((L?.approval ?? 45) - 48) * 0.006 + 0.12 * ((L?.traits.charisma ?? 0.5) - 0.5) + r.n(0, 0.03), -0.1, 0.1))]; }));
@@ -214,7 +214,7 @@ export function collegeElection(w: World, rec: ElectionRecord): boolean {
   if (first[0] && size > all) { ev[first[0][0]] = (ev[first[0][0]] ?? 0) + size - all; } // a körzet nélküli szövetségi kerület elektorai
   const o = Object.entries(ev).sort((a, b) => b[1] - a[1]), W = o[0]?.[0]; if (!W) return false;
   const inc = actor(n, n.government.pm), again = inc?.party === W && inc.active && eligible(n, R, inc.id) && party(n, W)?.leader === inc.id, a = again ? inc : politicians(n, W).filter((q) => q.id !== inc?.id && eligible(n, R, q.id)).sort((p, q) => (party(n, W)?.leader === q.id ? 1 : 0) - (party(n, W)?.leader === p.id ? 1 : 0) || q.fame - p.fame)[0] ?? actor(n, party(n, W)?.leader); if (!a) return false;
-  const u = n.president.until, list = Object.fromEntries(first);
+  const u = headTermEnds(w), list = Object.fromEntries(first);
   c.headElect = { day1: w.day, day2: w.day, winner: a.id, party: W, final: o[0][1] / size, rounds: 1, first, told: true, votes: [o[0][1], size] };
   n.elections.push({ id: uid(n, 'e'), day: w.day, country: n.id, kind: 'president', simulated: true, turnout: rec.turnout, list, seats: ev, names: names(n, Object.keys(list)), valid: 0, note: `Elektori szavazatok: ${o.map(([p, k]) => `${short(n, p)} ${k}`).join(', ')} (összesen ${size}, a győzelemhez ${Math.floor(size / 2) + 1} kell).` });
   record(w, c.id, { day: w.day, kind: 'head', sim: true, seats: o.map(([p, k]) => [short(n, p), k]), shares: first.slice(0, 4).map(([p, s]) => [short(n, p), s]), leader: a.name, note: `elektori szavazatok; ${short(n, W)} jelöltje` });
