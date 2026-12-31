@@ -20,6 +20,8 @@ export interface LabOpts {
 export function labEconomy(w: World, mode: 'cycle' | 'flat' = 'cycle'): void {
   const c = w.countries.USA; if (!c) return;
   const e = c.eco, L = c.lever, r = rngOf(w, 'us:lab');
+  // a kormányváltás hatása a játékban a motor dolga (link.ts, world/diplomacy.ts); itt ugyanaz a képlet: a kopás újraindul, a közhangulat 7 ponttal javul, ha az elnöki tisztség másik párthoz kerül
+  const hold = w.us?.x?.voters?.hold; if (hold && c.govSince !== hold.d) { if (hold.d > w.us!.d0) c.satisfaction = clamp(c.satisfaction + 7, 5, 90); c.govSince = hold.d; }
   if (mode === 'flat') { e.growth = 0.021; e.unemp = e.nairu; e.infl = e.target; }
   else {
     // visszaesés: átlagosan hét és fél évente, 8–18 hónapig

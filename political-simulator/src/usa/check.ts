@@ -5,6 +5,7 @@
 import type { World } from '../world/types.ts';
 import { CAPS, type UsState } from './types.ts';
 import { tally } from './cols.ts';
+import { MODS, active, type Mod } from './hooks.ts';
 import { isReal } from './log.ts';
 import { realNameIn } from './realkeys.ts';
 
@@ -19,7 +20,7 @@ export function checker(id: string, fn: Checker): void {
 export function validate(w: World, max = 40): string[] {
   const us = w.us, out: string[] = []; if (!us) return out;
   for (const c of CHECKS) {
-    if (out.length >= max) break;
+    if (out.length >= max) break; const m = c.id.slice(0, c.id.indexOf(':')); if ((MODS as readonly string[]).includes(m) && !active(m as Mod)) continue; // elkülönített vizsgálat (hooks.ts: isolate)
     try { c.fn(w, us, (m) => { if (out.length < max) out.push(`${c.id}: ${m}`); }); } catch (e) { out.push(`${c.id}: kivétel – ${(e as Error).message}`); }
   }
   return out;
@@ -75,7 +76,7 @@ checker('core:people', (_w, us, bad) => {
     if (p.id !== id || id.charCodeAt(0) !== 102) bad('hibás személyazonosító a kitalált tárban: ' + id);
     if (p.car.length > CAPS.car) bad(`${id}: ${p.car.length} pályaállomás`);
   }
-  if (n > CAPS.held + CAPS.bench + CAPS.retired) bad(`${n} tárolt kitalált személy (korlát: ${CAPS.held + CAPS.bench + CAPS.retired})`);
+  const cap = CAPS.held + CAPS.cand + CAPS.bench + CAPS.retired; if (n > cap) bad(`${n} tárolt kitalált személy (korlát: ${cap})`);
   for (const id of Object.keys(us.ppl.r)) {
     if (!isReal(id)) bad('hibás azonosító a valós pályacsonkok között: ' + id);
     for (const s of us.ppl.r[id].car) if (!'ERDPTXS'.includes(s[1])) bad(`${id}: valós személynél nem megengedett pályaállomás (${s[1]})`);

@@ -17,10 +17,11 @@ const size = (x: unknown): number => JSON.stringify(x)?.length ?? 0;
 function table(us: UsState): [string, number][] { return Object.entries(us).map(([k, v]): [string, number] => [k, size(v)]).sort((a, b) => b[1] - a[1]); }
 /** Minden darabszámkorlát a CAPS táblából: [név, érték, korlát]. */
 function counts(w: World): [string, number, number][] {
-  const us = w.us!;
+  const us = w.us!, run = new Set<string>(us.nx.map((e) => e.h)); for (const r of us.el.races) if (r.stg !== 'done') for (const c of r.c) if (c.out === undefined) run.add(c.p);
+  for (const n of us.el.nom) if (n.stg !== 'done') { for (const c of n.c) if (c.out === undefined) run.add(c.p); } for (const t of us.el.ec && us.el.ec.stg !== 'done' ? us.el.ec.tk : []) { run.add(t.p); run.add(t.vp); }
   const P = Object.values(us.ppl.a), max = (a: number[]): number => a.reduce((m, v) => Math.max(m, v), 0), lv = (k: string): number => us.log.e.filter((e) => e.lv === k).length, live = us.par.filter((p) => p.end === undefined);
   return [
-    ['held', P.filter((p) => p.of !== undefined && p.dead === undefined).length, CAPS.held], ['bench', P.filter((p) => p.of === undefined && p.dead === undefined && p.out === undefined).length, CAPS.bench],
+    ['held', P.filter((p) => p.of !== undefined && p.dead === undefined).length, CAPS.held], ['cand', P.filter((p) => p.of === undefined && p.dead === undefined && p.out === undefined && run.has(p.id)).length, CAPS.cand], ['bench', P.filter((p) => p.of === undefined && p.dead === undefined && p.out === undefined && !run.has(p.id)).length, CAPS.bench],
     ['retired', P.filter((p) => p.of === undefined && (p.dead !== undefined || p.out !== undefined)).length, CAPS.retired], ['stubs', Object.keys(us.ppl.r).length, CAPS.stubs],
     ['car', max([...P.map((p) => p.car.length), ...Object.values(us.ppl.r).map((r) => r.car.length)]), CAPS.car],
     ['parties', live.length, CAPS.parties], ['engParties', live.filter((p) => p.eng === 1).length, CAPS.engParties], ['currents', max(live.map((p) => p.cur.filter((c) => c.end === undefined).length)), CAPS.currents],
@@ -49,6 +50,12 @@ test('méret és korlátok: induláskor és tizenkét év alatt; havonta érvén
   assert.equal(months, 144); assert.equal(us.log.bad, 0); const n12 = size(us), b = new Map(table(us)); assert.ok(n12 <= CAPS.bytesJan1, String(n12)); assert.ok(top <= CAPS.bytesAny);
   t.diagnostic(`bájt: induláskor ${n0}, 12 év után ${n12}, a havi legnagyobb ${top}`); for (const [k, n] of a) t.diagnostic(`${k.padEnd(6)} ${String(n).padStart(8)} ${String(b.get(k) ?? 0).padStart(8)}`);
   t.diagnostic('korlátok 12 év után: ' + counts(w).map(([k, n, c]) => `${k} ${n}/${c}`).join(', ')); t.diagnostic('valós személyt megnevező bejegyzések fajtái: ' + [...seen].sort().join());
+});
+
+test('negyven év: a teljes állapot és minden tároló a korlátján belül', (t) => {
+  const w = fresh('usa-size-40'), us = w.us!, end = w.day + Math.round(40 * 365.25); let any = 0, jan = 0;
+  while (w.day < end) { labStep(w); const d = ymd(w.day); if (d.d !== 1 && !(d.m === 11 && d.d < 12)) continue; const n = size(us); any = Math.max(any, n); if (d.d !== 1) continue; if (d.m === 1) jan = Math.max(jan, n); inCaps(w, iso(w.day)); if (d.m === 2) assert.deepEqual(validate(w), [], iso(w.day)); }
+  assert.ok(jan <= CAPS.bytesJan1 && any <= CAPS.bytesAny, `${jan} ${any}`); assert.equal(us.log.bad, 0); t.diagnostic(`bájt: január 1-jén legfeljebb ${jan}, a mért napokon ${any}`);
 });
 
 test('azonos világok bájtra azonosak három évig; mentés, visszatöltés és pótlás után a futás ugyanúgy folytatódik', () => {

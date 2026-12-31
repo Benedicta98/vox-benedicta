@@ -3,6 +3,7 @@
  * a pártok és áramlatok súlya évente. Önálló futás a világ többi része nélkül (src/usa/lab.ts).
  *
  * Használat: node tools/usa-lab.ts [mag] [évek=12]
+ *            node tools/usa-lab.ts valasztas [mag,mag,…] [évek=100] [fájl]   – a választások jelentése (tools/usa-lab-elections.ts)
  */
 import { newGame } from '../src/game/newgame.ts';
 import type { World } from '../src/world/types.ts';
@@ -16,6 +17,7 @@ import { isReal } from '../src/usa/log.ts';
 import { startSummary } from '../src/usa/start.ts';
 import { currents, live, polarisation } from '../src/usa/parties.ts';
 
+if (process.argv[2] === 'valasztas') { await (await import('./usa-lab-elections.ts')).main(process.argv.slice(3)); process.exit(0); }
 const seed = process.argv[2] ?? 'usa-lab', years = Number(process.argv[3] ?? 12), log = (...a: unknown[]): void => console.log(...a);
 const make = (s: string): World => newGame({ seed: s, mode: 'observer', country: 'HUN' }), size = (x: unknown): number => JSON.stringify(x)?.length ?? 0;
 const pc = (x: number, d = 1): string => (100 * x).toFixed(d) + '%', q = (a: number[], p: number): number => a[Math.min(a.length - 1, Math.floor(a.length * p))] ?? 0;

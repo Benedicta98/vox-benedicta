@@ -57,6 +57,14 @@ export function on(ev: UsEvent, mod: Mod, fn: Hook): void {
   a.sort((x, y) => x.r - y.r);
 }
 
+/**
+ * Egy réteg önálló vizsgálata (csak a tesztek hívják): ha adott, csak a felsorolt modulok kezelői és ellenőrzői futnak, a többi modul eseményei elmaradnak. `null`: minden modul.
+ * A játék és a mérőprogramok soha nem szűkítenek; nem része az állapotnak.
+ */
+export function isolate(mods: readonly Mod[] | null): void { ONLY = mods ? new Set(mods) : null; }
+let ONLY: ReadonlySet<Mod> | null = null;
+export const active = (m: Mod): boolean => ONLY === null || ONLY.has(m);
+
 const Q: [Note, string][] = [];
 let depth = 0;
 /** Értesítés sorba állítása; a futó kezelő visszatérése után kerül kiosztásra. Lépésen kívül (pl. homokozóparancsból) azonnal kiosztódik. */
@@ -70,20 +78,20 @@ function drain(w: World): void {
     const [ev, key] = Q.shift()!;
     const a = H.get(ev); if (!a) continue;
     depth++;
-    try { for (let i = 0; i < a.length; i++) a[i].fn(w, key, w.day); } finally { depth--; }
+    try { for (let i = 0; i < a.length; i++) if (active(a[i].m)) a[i].fn(w, key, w.day); } finally { depth--; }
   }
 }
 /** Az eseményre feliratkozott kezelők hívása a rögzített sorrendben, majd a közben keletkezett értesítések kiosztása. Visszaadja, hány kezelő futott. */
 export function run(ev: UsEvent, w: World, key = '', day = w.day): number {
-  const a = H.get(ev); if (!a) return 0;
+  const a = H.get(ev); if (!a) return 0; let n = 0;
   depth++;
-  try { for (let i = 0; i < a.length; i++) { a[i].fn(w, key, day); if (depth === 1) { depth--; try { drain(w); } finally { depth++; } } } } finally { depth--; }
+  try { for (let i = 0; i < a.length; i++) { if (!active(a[i].m)) continue; n++; a[i].fn(w, key, day); if (depth === 1) { depth--; try { drain(w); } finally { depth++; } } } } finally { depth--; }
   if (depth === 0) drain(w);
-  return a.length;
+  return n;
 }
 /** Megszakadt lépés utáni tisztítás (a sorban maradt értesítések eldobása). Az index.ts minden lépés elején hívja. */
 export function resetQueue(): void { Q.length = 0; depth = 0; }
 
 /** A feliratkozások listája `esemény:modul` alakban, rendezve (a tesztek ezzel ellenőrzik, hogy a teszt és a böngészős csomag ugyanazt a huzalozást látja). */
 export function wiring(): string[] { const out: string[] = []; for (const [ev, a] of H) for (const x of a) out.push(ev + ':' + x.m); return out.sort(); }
-export const hooked = (ev: UsEvent): number => H.get(ev)?.length ?? 0;
+export const hooked = (ev: UsEvent): number => H.get(ev)?.filter((x) => active(x.m)).length ?? 0;

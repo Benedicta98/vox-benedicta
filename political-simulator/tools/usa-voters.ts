@@ -10,10 +10,12 @@ import { newGame } from '../src/game/newgame.ts';
 import * as V from '../src/usa/voters.ts';
 import { initUs } from '../src/usa/index.ts';
 import { labEconomy } from '../src/usa/lab.ts';
-import { run, resetQueue } from '../src/usa/hooks.ts';
+import { isolate, run, resetQueue } from '../src/usa/hooks.ts';
 import { rngFor } from '../src/usa/util.ts';
 import { validate } from '../src/usa/check.ts';
 import { ymd, weekday } from '../src/core/calendar.ts';
+// a kalibráció a választói modellt és a pártokat méri, a választásokat lebonyolító modulok nélkül (azok jelentése: node tools/usa-lab.ts valasztas)
+isolate(['rules','calendar','seats','people','parties','voters','census','start','check']);
 const YEARS=Number(process.argv[4]??48), FREE=process.argv[5]==='free';
 const sd=(a:number[])=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)}, mean=(a:number[])=>a.reduce((x,y)=>x+y,0)/a.length;
 const cor=(a:number[],b:number[])=>{const x=mean(a),y=mean(b);let s=0,p=0,q=0;for(let i=0;i<a.length;i++){s+=(a[i]-x)*(b[i]-y);p+=(a[i]-x)**2;q+=(b[i]-y)**2;}return s/Math.sqrt(p*q)};

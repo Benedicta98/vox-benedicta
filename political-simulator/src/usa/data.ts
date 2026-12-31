@@ -662,6 +662,8 @@ export interface MayorRow {
   title: string; form: string;
   /** A következő választás éve; 0 = nincs dokumentálva. */
   nextElection: number;
+  /** Megjegyzés a következő választáshoz: `l` a hivatalban lévő nem indulhat újra (cikluskorlát), `r` nem indul újra (bejelentett), `-` nincs (pack-people-state.ts: TERM_NOTE_HU). */
+  nextNote: string;
   /** h több forrás egyezik, m egy forrás, l gyenge vagy ellentmondó, n nincs vezető. Hogy a név a motorban használható-e, azt a `seatable` mondja meg. */
   confidence: SP.Confidence;
   /** Igaz, ha a források más-más vezetőt neveznek meg, és az eltérés nem oldható fel (`conflictCode` = `u`). A megbízhatósági betűtől független: `h` és `m` mellett is lehet igaz. */
@@ -676,7 +678,7 @@ export interface MayorRow {
 }
 /** A 982 település vezetője csökkenő 2025-ös népesség szerint. Harmadlagos forrás. */
 export function mayorRows(): readonly MayorRow[] {
-  return once('may', () => SP.cityHeads().map((c) => ({ place: PL.placeIndexByGeoid(c.geoid), st: c.st, gi: giOfState(c.person), party: stPar(c.party), nonpartisan: c.nonpartisan, start: c.start, title: c.title < 0 ? '' : SP.CITY_TITLE_HU[c.title], form: c.form, nextElection: c.nextElection, confidence: c.confidence, conflict: c.conflict === 'u', conflictCode: c.conflict, seatable: c.person >= 0 && (c.confidence === 'h' || (c.confidence === 'm' && c.conflict !== 'u')),
+  return once('may', () => SP.cityHeads().map((c) => ({ place: PL.placeIndexByGeoid(c.geoid), st: c.st, gi: giOfState(c.person), party: stPar(c.party), nonpartisan: c.nonpartisan, start: c.start, title: c.title < 0 ? '' : SP.CITY_TITLE_HU[c.title], form: c.form, nextElection: c.nextElection, nextNote: c.nextNote, confidence: c.confidence, conflict: c.conflict === 'u', conflictCode: c.conflict, seatable: c.person >= 0 && (c.confidence === 'h' || (c.confidence === 'm' && c.conflict !== 'u')),
     next: c.incoming ? { gi: giOfState(c.incoming.person), party: stPar(c.incoming.party), day: c.incoming.start } : null, grade: (c.confidence === 'l' ? 'u' : 't') as Grade })));
 }
 /** A megyei vezetők közös sorszámmal (123 választott vezetői tisztség és a megyék adatlapján megnevezett további vezetők). Harmadlagos forrás; `l` megbízhatóságnál `u`. */

@@ -19,12 +19,13 @@ export const DUE_ORDER: Record<DueKind, number> = {
  * A tételek kulcsai és kezelői (egy fajtára több modul is feliratkozhat; mindegyik csak a saját kulcsait kezeli, a többit szó nélkül átengedi):
  *  - `plan` (kulcs: az év): az elfogadott körzetbeosztás hatályba lépése az új Kongresszus megalakulásának napján, a hivatalba lépések előtt – census.ts;
  *  - `pend` (az adatcsomag tételének kulcsa): a kezdőnap előtt eldőlt, nem hivatalba lépés jellegű változás – start.ts;
- *  - `term` (üres kulcs): az aznap esedékes megválasztottak hivatalba lépése (`us.nx`) – seats.ts;
+ *  - `term` (üres kulcs): az aznap esedékes megválasztottak hivatalba lépése (`us.nx`) – seats.ts; `app:<ÁL>`: a kormányzó új ciklusának első napja, a kinevezett tagállami tisztségviselők megbízatásának vége – elect-state.ts;
  *  - `inaug` (év): új elnöki ciklus – executive.ts;  `sess` (tagállam kódja): az új törvényhozás megalakulása – seats.ts;
  *  - `pprim` (`<év>:<ÁL>`), `conv` (`<év>:<párt>`): elnökjelölési előválasztás és konvenció – primaries.ts;  `prim`, `prun` (tagállam kódja): tagállami előválasztási nap és második fordulója – primaries.ts;
  *  - `gen` (év): általános választási nap – elect-federal.ts, elect-state.ts, elect-local.ts (mindegyik a saját tisztségeit);
  *  - `runoff`, `recount`, `cert` (versenyazonosító): race.ts;  `cert` (`ec:<év>`): elect-federal.ts;
- *  - `special` (tisztségkulcs): időközi választás – a tisztség szintje szerint elect-federal.ts, elect-state.ts vagy elect-local.ts;  `local` (tagállam kódja vagy `pl:<n>`): elect-local.ts;
+ *  - `special` (tisztségkulcs): időközi választás – a tisztség szintje szerint elect-federal.ts, elect-state.ts (törvényhozási hely választása vagy kinevezése a `leg.vac` szabály szerint, kormányzó visszahívási szavazása,
+ *    a rendes választási naptól eltérő napú rendes választás) vagy elect-local.ts;  `local` (tagállam kódja vagy `pl:<n>`): elect-local.ts;
  *  - `ecmeet`, `eccount`, `contingent` (év): elect-federal.ts;  `fund`, `debt` (pénzügyi év): congress.ts;  `scterm` (év): scotus.ts;
  *  - `census`, `apport` (év), `redist` (`<ÁL>:<cd|su|sl>`): census.ts;  `rat` (a módosítás azonosítója): evolution.ts;
  *  - `ballot` (`<ÁL>:<azonosító>` tagállami, `pl:<n>:<azonosító>` vagy `cty:<n>:<azonosító>` helyi): states.ts, illetve local.ts.
@@ -48,6 +49,12 @@ export function unschedule(w: World, kind: DueKind, key?: string): number {
   // helyben töröl (a tömb azonossága megmarad), így a kiosztás közben tartott hivatkozás sem avul el
   const cal = usOf(w).el.cal; let k = 0; const n = cal.length;
   for (const d of cal) if (!(d[1] === kind && (key === undefined || d[2] === key))) cal[k++] = d;
+  cal.length = k; return n - k;
+}
+/** Egy fajta feltételnek megfelelő tételeinek törlése (helyben, mint az `unschedule`); visszaadja a törölt tételek számát. */
+export function unscheduleIf(w: World, kind: DueKind, drop: (day: number, key: string) => boolean): number {
+  const cal = usOf(w).el.cal; let k = 0; const n = cal.length;
+  for (const d of cal) if (!(d[1] === kind && drop(d[0], d[2]))) cal[k++] = d;
   cal.length = k; return n - k;
 }
 /** A fajta (és kulcs) legközelebbi esedékessége, vagy 0. */

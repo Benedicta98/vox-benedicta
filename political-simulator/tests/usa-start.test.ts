@@ -165,6 +165,6 @@ test('három év: érvényes állapot havonta, valós személyek csak dokumentá
   const before = new Map(ofs.map((of) => [of, holder(us, of)!.h]));
   while (w.day < us.d0 + 3 * 365) { const m = iso(w.day).slice(0, 7); labStep(w); if (iso(w.day).slice(0, 7) !== m) { months++; assert.deepEqual(validate(w), [], iso(w.day)); } }
   assert.equal(months, 35); assert.equal(us.log.bad, 0);
-  for (const of of ofs) { const h = holder(us, of)!.h; if (isReal(h) && h !== before.get(of)) assert.ok(real0.has(h), `${of}: nem dokumentált úton hivatalba lépett valós személy (${h})`); }
+  for (const of of ofs) { const h = holder(us, of)!.h; if (isReal(h) && h !== before.get(of)) assert.ok(real0.has(h) || (holder(us, of)!.by === 'succ' && us.ppl.r[h].car.some((s) => s[1] === 'S' && s[2] === of)), `${of}: nem dokumentált úton hivatalba lépett valós személy (${h})`); }
   for (const id of Object.keys(us.ppl.r)) for (const s of us.ppl.r[id].car) assert.match(s[1], /^[ERDPTXS]$/);
 });

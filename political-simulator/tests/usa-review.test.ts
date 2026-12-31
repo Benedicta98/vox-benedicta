@@ -9,7 +9,7 @@ import type { World } from '../src/world/types.ts';
 import { dayOf } from '../src/core/calendar.ts';
 import { initUs, usDay } from '../src/usa/index.ts';
 import { validate } from '../src/usa/check.ts';
-import { on, run } from '../src/usa/hooks.ts';
+import { isolate, on, run } from '../src/usa/hooks.ts';
 import { labRun } from '../src/usa/lab.ts';
 import { DUE_ORDER, schedule, unschedule } from '../src/usa/calendar.ts';
 import { setStrict } from '../src/usa/guard.ts';
@@ -150,12 +150,13 @@ test('szabályok: Alaszka félidős felsőházi körzetei és a Mississippi más
   assert.equal(raceRules(w, 'G:MS').gen, 'runoff'); assert.equal(raceRules(w, 'SU:MS-0').gen, 'plur'); assert.equal(raceRules(w, 'SL:MS-0').gen, 'plur'); assert.equal(raceRules(w, 'SU:GA-0').gen, 'runoff');
 });
 test('az áramlatok fülkéi nem térnek vissza a kezdőnapi helyükre: a közös eltolás 25 év múlva is nagyrészt megmarad', () => {
-  let kept = 0; const seeds = 4;
+  // a pártok és a választók közti folyamat önmagában: választások nélkül a két futásban ugyanazok az áramlatok élnek
+  isolate(['rules', 'calendar', 'seats', 'people', 'parties', 'voters', 'census', 'start', 'check']); let kept = 0; const seeds = 4;
   for (let s = 0; s < seeds; s++) {
     const end = (sh: number): number[] => { const w = newGame({ seed: 'z' + s, mode: 'observer', country: 'HUN' }); initUs(w); const P = w.us!.par.slice(0, 2); for (const p of P) for (const c of p.cur) c.nb[0] = Math.round((c.nb[0] + sh) * 1e4) / 1e4; labRun(w, 25); return P.flatMap((p) => p.cur.filter((c) => c.end === undefined).map((c) => c.nb[0])); };
     const a = end(0.04), b = end(-0.04); assert.equal(a.length, b.length); kept += a.reduce((t, x, i) => t + x - b[i], 0) / a.length / 0.08 / seeds;
   }
-  assert.ok(kept > 0.65, `megmaradó hányad: ${kept}`);
+  isolate(null); assert.ok(kept > 0.65, `megmaradó hányad: ${kept}`);
 });
 test('az elnök pártjának kopása a hatályos elnöki ciklus hosszához igazodik', () => {
   const wear = (term: number): number => { const w = at(CALM), us = w.us!; if (term !== 4) setRule(w, -1, 'pres.term', term, ['próba 1'], { quiet: 1 }); us.x!.voters!.hold.d = w.day - Math.round(5.5 * 365.25); for (let i = 0; i < 30; i++) { w.day += 7; run('week', w); } return us.env.apd[3]; };

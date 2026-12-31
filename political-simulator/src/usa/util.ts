@@ -2,7 +2,7 @@
 import type { World } from '../world/types.ts';
 import { dexp, dlog } from '../core/dmath.ts';
 import { ymd } from '../core/calendar.ts';
-import { Rng, seedState } from '../core/rng.ts';
+import { Rng, next, seedState, type RngState } from '../core/rng.ts';
 import type { UsState } from './types.ts';
 
 // ---------------------------------------------------------------- az állapot elérése
@@ -99,6 +99,21 @@ export function enp(shares: ArrayLike<number>): number { let s = 0, t = 0; for (
  * Ugyanarra a (fajta, kulcs, nap) hármasra mindig ugyanazt adja, ezért megjelenítő kód is használhatja (állapotot nem ír).
  * A szimuláció folyamatos sorsolásaihoz a `rngOf(w, 'us:<modul>')` folyam való (game/context.ts).
  */
-export const rngFor = (us: UsState, kind: string, key: string, day = 0): Rng => new Rng(`${us.seed}/us/${kind}/${key}/${day}`);
+export function rngFor(us: UsState, kind: string, key: string, day = 0): Rng {
+  // ugyanaz az állapot, mint `new Rng(<mag szövege>)` (core/rng.ts: seedState), de a három részmag közös előtagját egyszer járja be
+  let m = HEAD.get(us); if (!m || m.seed !== us.seed) HEAD.set(us, (m = { seed: us.seed, k: new Map() })); let p = m.k.get(kind); if (p === undefined) m.k.set(kind, (p = hashOpen(`${us.seed}/us/${kind}/`)));
+  const h = feed(feed(p, key), '/' + day), s: RngState = [hashClose(h, ':a'), hashClose(h, ':b'), hashClose(h, ':c'), 1]; for (let i = 0; i < 12; i++) next(s); return new Rng(s);
+}
+/**
+ * Sok, közös előtagú kulcs kivonata: `hashClose(hashOpen(előtag), vég)` = `hashString(előtag + vég)` (core/rng.ts) az előtag újraszámítása és a szövegek összefűzése nélkül – tömeges sorsolásokhoz.
+ */
+export const hashOpen = (pre: string): number => feed(2166136261, pre);
+const feed = (h: number, s: string): number => { for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h; };
+/** Az `rngFor` közös előtagjának kivonata fajtánként (a `us.seed` tiszta függvénye). */
+const HEAD = new WeakMap<UsState, { seed: string; k: Map<string, number> }>();
+export function hashClose(h: number, s: string): number {
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ (h >>> 16)) >>> 0;
+}
 /** Valószínűségi kerekítés: az érték egész része, a törtrésznek megfelelő eséllyel eggyel több (durva oszlopok lassú elmozdulásához; a `u` egy 0…1 közötti sorsolt szám). */
 export const stoch = (x: number, u: number): number => { const f = Math.floor(x); return x - f > u ? f + 1 : f; };

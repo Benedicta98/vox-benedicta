@@ -6,15 +6,18 @@ import type { World } from '../src/world/types.ts';
 import type { UsParty, UsState } from '../src/usa/types.ts';
 import { initUs } from '../src/usa/index.ts';
 import { labEconomy } from '../src/usa/lab.ts';
-import { note, run } from '../src/usa/hooks.ts';
+import { isolate, note, run } from '../src/usa/hooks.ts';
 import { setStrict } from '../src/usa/guard.ts';
 import { validate } from '../src/usa/check.ts';
 import { weekday, ymd } from '../src/core/calendar.ts';
 import { encQ, decQ } from '../src/usa/cols.ts';
 import * as D from '../src/usa/data.ts';
 import * as V from '../src/usa/voters.ts';
+import { USPS } from '../src/usa/office.ts';
 
 setStrict(true);
+// a léptetés csak a választói modellt és a pártokat viszi: a választásokat lebonyolító modulok kezelői itt nem futnak (az együttes futást a tests/usa-cycle.test.ts ellenőrzi)
+isolate(['rules', 'calendar', 'seats', 'people', 'parties', 'voters', 'census', 'start', 'check']);
 let PROTO = '';
 /** Új világ a dokumentált kezdőállapottal (a felépítés egyszer fut, a példányok a mentésből másolódnak – ez egyben a mentés utáni azonosság állandó próbája). */
 function world(seed = 'usa-voters'): World {
@@ -139,6 +142,19 @@ test('a két tömb vezető pártjának helycseréje visszafordítható, és a v�
   V.rebaseTop(w, 'USA-1', 'USA-0'); assert.deepEqual(us.env.top, ['USA-1', 'USA-0']); const b1 = V.baseline(w, 'st:9', ['USA-0', 'USA-1']).s; assert.ok(Math.abs(b1[0] - b[0]) < 1e-6);
   const c1 = V.baseShares(w, 'cty'); for (let i = 0; i < 500; i++) if (cs[i] === cs[i]) assert.ok(Math.abs(cs[i] + c1[i] - 1) < 1e-6);
   V.rebaseTop(w, 'USA-0', 'USA-1'); assert.equal(JSON.stringify({ env: us.env, x: us.x!.voters, cty: us.cty, ct: us.st.map((s) => s.ct), loc: us.loc }), snap);
+});
+
+test('helycserénél az egyszemélyes helyi tisztségek tömbjele is fordul', () => {
+  const w = world(), us = U(w), put = (s: string): string => 'AB' + s.slice(2); for (const k of ['ex', 'sh', 'da'] as const) us.cty[k] = put(us.cty[k]); us.loc.t2.m = put(us.loc.t2.m);
+  V.rebaseTop(w, 'USA-1', 'USA-0'); for (const s of [us.cty.ex, us.cty.sh, us.cty.da, us.loc.t2.m]) assert.equal(s.slice(0, 2), 'BA');
+});
+
+test('határok nélküli korabeli beosztás: a körzet a tagállam alapértékéből és a saját eltéréséből számolt, a szavazatok a tagállam egyenlő részei', () => {
+  const w = world(), us = U(w), n = us.geo.cd.n.slice(), tot = sum(n), at = sum(n.slice(0, 5)); zeroEnv(w);
+  delete us.geo.nx; us.geo.cd = { y: 1990, base: 2, n, by: {}, ln: encQ('plan.ln', Array.from({ length: tot }, (_, i) => (i === at ? 0.8 : i === at + 1 ? -0.8 : 0))) }; note(w, 'plan', '');
+  const o = { kind: 'pres', sys: 'plur', day: w.day, key: 'h' } as const, st = USPS[5], a = V.resolve(w, `cd:${st}-1`, TWO, o), b = V.resolve(w, `cd:${st}-2`, TWO, o), c = V.resolve(w, `cd:${st}-3`, TWO, o), s = V.resolve(w, 'st:5', TWO, o);
+  assert.ok(a.s[0] > c.s[0] + 0.1 && c.s[0] > b.s[0] + 0.1, `${a.s[0]} ${c.s[0]} ${b.s[0]}`); assert.ok(Math.abs(c.s[0] - s.s[0]) < 0.01); assert.ok(Math.abs(a.n * n[5] / s.n - 1) < 0.02, `${a.n} ${s.n}`);
+  assert.ok(Math.abs(V.baseline(w, `cd:${st}-1`, us.env.top, 'pres').s[0] - a.s[0]) < 0.03); assert.ok(a.to > 0.3 && a.to < 0.8);
 });
 
 test('megszűnő nagy párt helyére a befogadó párt lép, az országos szintje közben nem ugrik', () => {

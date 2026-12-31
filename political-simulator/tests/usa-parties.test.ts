@@ -133,8 +133,9 @@ test('ismételhetőség és mentés: azonos magból és visszatöltött állapot
 test('kiváló áramlat kockázata: feltételekhez kötött, és a választási szabályoktól függ', () => {
   const { us } = world(), p = P.party(us, R), c = p.cur[1]; c.head = 'f1'; c.lost = 4; c.wb = 0.34; c.w = 0.26; c.pos = [0.62, 0.72, 0.75, 0.9];
   const h = (perm: number, y = 4): number => P.exitHazard(p, c, perm, y), plur = h(0.08), rcv = h(0.7), pr = h(1);
-  assert.ok(plur > 0 && plur < 0.03, String(plur)); assert.ok(rcv > 5 * plur && pr > rcv && pr <= 0.4); assert.equal(h(1, 1), 0);
-  c.lost = 1; assert.equal(h(1), 0); c.lost = 4; c.head = undefined; assert.equal(h(1), 0); c.head = 'rX'; assert.equal(h(1), 0); c.head = 'f1'; c.w = 0.33; assert.equal(h(1), 0);
+  // mérce: 1860 és 2024 között évi kb. 4% kiválás a két pártban együtt, többségi szabályok mellett; minden feltételt erősen teljesítő áramlatnál ennek a két-háromszorosa
+  assert.ok(plur > 0.03 && plur < 0.12, String(plur)); assert.ok(rcv > 2.5 * plur && pr > rcv && pr <= 0.4); assert.equal(h(1, 1), 0);
+  c.lost = 0.3; assert.equal(h(1), 0); c.lost = 4; c.head = undefined; assert.equal(h(1), 0); c.head = 'rX'; assert.equal(h(1), 0); c.head = 'f1'; c.w = 0.33; assert.equal(h(1), 0);
 });
 
 test('kiválás az éves lépésben: azonos feltételek mellett megengedő szabályoknál jóval gyakoribb, többségi rendben ritka', () => {

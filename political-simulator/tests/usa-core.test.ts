@@ -6,15 +6,16 @@ import type { World } from '../src/world/types.ts';
 import { buildRoot } from '../src/usa/init.ts';
 import { MODS, hooked, note, on, resetQueue, run, wiring } from '../src/usa/hooks.ts';
 import { ABSENT, COLS, EMPTY, IND, NODATA, NONPART, chOf, decQ, emptySeats, encQ, fillQ, freeCh, getQ, idAt, partyAt, tally } from '../src/usa/cols.ts';
-import { A64, dec1, dec2, enc1, enc2, encYear, enp, get2, r4, rngFor, set1, set2, softmax, stoch, usOn, yearAt } from '../src/usa/util.ts';
+import { A64, dec1, dec2, enc1, enc2, encYear, enp, get2, hashClose, hashOpen, r4, rngFor, set1, set2, softmax, stoch, usOn, yearAt } from '../src/usa/util.ts';
 import { DUE_ORDER, dueList, nextDue, schedule, unschedule } from '../src/usa/calendar.ts';
 import { KINDS, count, counted, entries, isReal, personEvent, render, setRealOffice, usLog } from '../src/usa/log.ts';
 import { badIn, isStrict, setStrict } from '../src/usa/guard.ts';
 import { nameKey } from '../src/usa/namekey.ts';
 import { OF, RUNG, USPS, isBody, kindOf, levelOf, parseOffice, stOf } from '../src/usa/office.ts';
 import { checker, validate } from '../src/usa/check.ts';
-import { CAPS, PCH, type UsParty } from '../src/usa/types.ts';
+import { CAPS, PCH, type UsParty, type UsState } from '../src/usa/types.ts';
 import { SIM_RULES } from '../src/usa/rules.ts';
+import { Rng, hashString } from '../src/core/rng.ts';
 
 const world = (): World => { const w = newGame({ seed: 'usa-core', mode: 'observer', country: 'HUN' }); buildRoot(w); return w; };
 const party = (id: string, ch: string): UsParty => ({ id, n: id, s: id, col: '#888', ch, eng: 1, real: 1, since: 0, pos: [0.5, 0.5, 0.5, 0.5], sty: [0.8, 0.2, 0.2, 0.8], cur: [], org: 0.5, dis: 0, v: 0.5 });
@@ -135,7 +136,7 @@ test('oksági napló: helyőrzők, rögzített sablonok, tartalmi őr, korlátok
     // korlát: szintenként a legkisebb súlyú, legrégebbi bejegyzések hullanak ki; a számlálók megmaradnak
     for (let i = 0; i < 400; i++) usLog(w, { k: 'lo.budget', lv: 'L', t: 'Helyi költségvetés ' + i, why: ['próba'], wt: (i % 10) / 10, d: w.day + i });
     const L = entries(us, { lv: 'L', n: 1000 });
-    assert.ok(L.length <= CAPS.logL + 30 && L.length >= CAPS.logL); assert.equal(L[0].t, 'Helyi költségvetés 399');
+    assert.ok(L.length <= CAPS.logL && L.length >= CAPS.logL - 30); assert.equal(L[0].t, 'Helyi költségvetés 399');
     assert.equal(counted(us, 'lo.budget'), 400);
     count(w, 'flip.house', 3); assert.equal(counted(us, 'flip.house'), 3);
     assert.equal(entries(us, { a: 'rQ1' }).length, 2); assert.ok(entries(us, { k: 'elect' }).length >= 2);
@@ -191,4 +192,11 @@ test('állapotellenőrző: az üres gyökér hibái megnevezettek, a pótlás ut
   assert.equal(usOn(w), true); w.us!.on = 0; assert.equal(usOn(w), false);
   // szabályjegyzék: a felsorolt értékű szabályok alapértéke a felsoroltak közül való
   for (const [k, r] of Object.entries(SIM_RULES)) { const d: { vals?: Record<string, string>; def: number | string } = r; if (d.vals) assert.ok(String(d.def) in d.vals, k); }
+});
+
+test('sorsolás: az előtag gyorsítótárazása nem változtat a magból képzett állapoton; a tisztségkulcsok szigorú alakja', () => {
+  const us = { seed: 'próba-ő/1' } as unknown as UsState;
+  for (const [k, key, day] of [['person', '~SU:TX-3@2031', 0], ['field', 'H:CA-12|USA-0|', 21_000], ['x', '', -5]] as const) assert.deepEqual(rngFor(us, k, key, day).s, new Rng(`${us.seed}/us/${k}/${key}/${day}`).s);
+  for (const s of ['', 'a', 'SL:GA-179', 'árvíztűrő']) assert.equal(hashClose(hashOpen('elő/'), s), hashString('elő/' + s));
+  for (const k of ['H:AL-01', 'CC:0', 'P:1', 'H:XX', 'M:', 'M:1a', 'SH:-1', 'C']) assert.throws(() => parseOffice(k), k); assert.equal(kindOf('SU:TX-3'), 'SU'); assert.equal(kindOf('B:cong'), 'B'); assert.equal(stOf('tx'), -1); assert.equal(stOf('TX') >= 0, true);
 });

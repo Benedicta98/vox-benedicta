@@ -10,7 +10,7 @@ import { dayOf } from '../src/core/calendar.ts';
 import { initUs, usDay } from '../src/usa/index.ts';
 import { validate } from '../src/usa/check.ts';
 import { buildRoot } from '../src/usa/init.ts';
-import { on } from '../src/usa/hooks.ts';
+import { isolate, on } from '../src/usa/hooks.ts';
 import { setStrict } from '../src/usa/guard.ts';
 import { create, isReal } from '../src/usa/people.ts';
 import { UNKNOWN, VACANT, type OfficeKey, type Pid, type UsChamber } from '../src/usa/types.ts';
@@ -22,6 +22,8 @@ import { countyCols, governorRows, placeCount, placeIndexByGeoid, placeTierCount
 import { admitSeats, bodySeats, caucusOf, chamber, elect, electChamber, electOf, exists, holder, holdersIn, holds, houseIdx, officeOf, officesOf, putCol, putSeat, rebuildHouse, schoolOffset, seat, senIdx, setControl, setLead, setSeatParty, setSpecial, station, stations, tallyFed, tallyStates, termEnd, termsServed, vacate, type SeatOpts } from '../src/usa/seats.ts';
 
 setStrict(true);
+// a próba az alsó rétegek saját szerződését vizsgálja: a választásokat lebonyolító és az azokra épülő modulok kezelői itt nem futnak (az együttes futást a tests/usa-cycle.test.ts ellenőrzi)
+isolate(['rules', 'calendar', 'seats', 'people', 'parties', 'voters', 'census', 'start', 'check']);
 const D = 'USA-0', R = 'USA-1', NOTES: string[] = [];
 on('seated', 'check', (_w, key) => { NOTES.push(key); });
 const drain = (): string[] => NOTES.splice(0);

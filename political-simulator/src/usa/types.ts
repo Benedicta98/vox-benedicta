@@ -56,8 +56,8 @@ export const PCH = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWX
 
 /** Méretkorlátok (darabszám; a napló és az eredmények szövegei rövidek: egy ok legfeljebb 120 karakter). */
 export const CAPS = {
-  /** tárolt kitalált személyek: hivatalban lévők, jelöltek és várományosok, visszavonultak; valós személyek pályacsonkjai */
-  held: 1250, bench: 350, retired: 200, stubs: 700,
+  /** tárolt kitalált személyek: hivatalban lévők, folyamatban lévő versenyek jelöltjei és hivatalba lépésre várók, várományosok (tisztség és verseny nélkül), visszavonultak; valós személyek pályacsonkjai */
+  held: 1250, cand: 750, bench: 350, retired: 200, stubs: 700,
   /** pályaállomások személyenként (az újraválasztások egy számlálóba olvadnak) */
   car: 8,
   parties: 16, engParties: 6, currents: 8,
@@ -441,7 +441,7 @@ export interface UsCand { p: Pid; pa: PartyId; fu?: PartyId[]; cu?: string; inc?
 /** A verseny szakasza: jelöltállítás, előválasztás, előválasztási második forduló, általános választás, második forduló, újraszámlálás vagy jogvita, lezárt. */
 export type RaceStage = 'field' | 'prim' | 'prun' | 'gen' | 'run' | 'rec' | 'done';
 /**
- * Névvel követett verseny. `u`: a területi egység (`us`, `st:<n>`, `cd:<ÁL>-<d>`, `cty:<n>`, `pl:<n>`); `exp`: a várható különbség a `top[0]` javára (a felület besorolásához);
+ * Névvel követett verseny. `u`: a területi egység (`us`, `st:<n>`, `cd:<ÁL>-<d>`, időközi képviselőházi választásnál `cd0:<ÁL>-<d>` az ülésező Kongresszus körzete, `cty:<n>`, `pl:<n>`); `exp`: a várható különbség a `top[0]` javára (a felület besorolásához);
  * `rc`: újraszámlálás vagy jogvita; `me`: 1 = a játékos versenye.
  */
 export interface UsRace {
@@ -453,7 +453,7 @@ export interface UsRace {
   rc?: { from: number; due: number; m: number; k: 'auto' | 'req' | 'suit' };
   why?: string[];
 }
-/** Lezárt eredmény. `w`: a győztes; `wn`: a neve, ha nem valós személy (a tár ritkítása után is megmarad); `sh`: [párt, arány] a legnagyobbak, `m`: különbség, `to`: részvétel, `inc`: `w` a hivatalban lévő nyert, `l` vesztett, `o` nyitott hely. */
+/** Lezárt eredmény (pártonkívüli tisztségnél `wp` és az `sh` pártjai helyén `~` áll). `w`: a győztes; `wn`: a neve, ha nem valós személy (a tár ritkítása után is megmarad); `sh`: [párt, arány] a legnagyobbak, `m`: különbség, `to`: részvétel, `inc`: `w` a hivatalban lévő nyert, `l` vesztett, `o` nyitott hely. */
 export interface UsResult { d: number; of: OfficeKey; lv: UsLevel; st: number; w: Pid; wn?: string; wp: PartyId; sh: [PartyId, number][]; m: number; to: number; inc?: 'w' | 'l' | 'o'; flip?: [PartyId, PartyId]; sp?: 1; run?: 1; rc?: 1; why: string[] }
 
 /** Elnökjelölési folyamat egy pártban. `c`: jelöltek (mindig kitalált személyek, kivéve az újraindulásra jogosult hivatalban lévő elnököt) küldöttszámmal; `stg`: `inv` láthatatlan előválasztás, `prim` előválasztási időszak, `conv` konvenció, `done`. */

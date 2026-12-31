@@ -3,15 +3,19 @@ import type { OfficeKey, UsLevel } from './types.ts';
 
 /** Az 56 egység postai kódja az adatcsomag (FIPS) sorrendjében: 50 tagállam és a főváros, majd az öt terület. */
 export const USPS = ['AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'DC', 'FL', 'GA', 'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ', 'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY', 'AS', 'GU', 'MP', 'PR', 'VI'] as const;
-const ST_IDX: Record<string, number> = {}; USPS.forEach((c, i) => { ST_IDX[c] = i; });
+/** Kétbetűs (A–Z) kód sorszáma egy 26×26-os táblában; más alakra −1. */
+const two = (s: string, at = 0): number => { const a = s.charCodeAt(at) - 65, b = s.charCodeAt(at + 1) - 65; return a >= 0 && a < 26 && b >= 0 && b < 26 ? 26 * a + b : -1; };
+const ST_IDX = new Int8Array(676).fill(-1); USPS.forEach((c, i) => { ST_IDX[two(c)] = i; });
 /** A tagállam sorszáma a postai kódból (−1: ismeretlen). */
-export const stOf = (usps: string): number => ST_IDX[usps] ?? -1;
+export const stOf = (usps: string): number => { const i = usps.length === 2 ? two(usps) : -1; return i < 0 ? -1 : ST_IDX[i]; };
 /** A főváros (Columbia kerület) sorszáma. */
-export const DC = ST_IDX.DC;
+export const DC = USPS.indexOf('DC');
 
 /** Tisztségfajták. Szövetségi: P, VP, C, J, H, D, S; tagállami: G, LG, AG, SS, TR, AU, SP, SU, SL; helyi: CE, SH, DA, CB, M, CC, SB. */
 export const KINDS_OF = ['P', 'VP', 'C', 'J', 'H', 'D', 'S', 'G', 'LG', 'AG', 'SS', 'TR', 'AU', 'SP', 'SU', 'SL', 'CE', 'SH', 'DA', 'CB', 'M', 'CC', 'SB'] as const;
 export type OfficeKind = (typeof KINDS_OF)[number];
+/** Fajta a kulcs betűiből: 0–25 az egybetűs, onnan a kétbetűs jelek. */
+const KIND_AT: (OfficeKind | undefined)[] = new Array<OfficeKind | undefined>(702).fill(undefined); for (const k of KINDS_OF) KIND_AT[k.length === 1 ? k.charCodeAt(0) - 65 : 26 + two(k)] = k;
 const LEVEL: Record<OfficeKind, UsLevel> = { P: 'F', VP: 'F', C: 'F', J: 'F', H: 'F', D: 'F', S: 'F', G: 'S', LG: 'S', AG: 'S', SS: 'S', TR: 'S', AU: 'S', SP: 'S', SU: 'S', SL: 'S', CE: 'L', SH: 'L', DA: 'L', CB: 'L', M: 'L', CC: 'L', SB: 'L' };
 /** Az egész tagállamra szóló tisztségek: a névvel követettek, majd a tömörítve vezetettek (`UsStateUnit.so` sorrendje). */
 export const STATEWIDE = ['G', 'LG', 'AG', 'SS'] as const;
@@ -29,17 +33,23 @@ export const RUNG: Record<OfficeKind, number> = { SB: 0, CC: 0, CB: 0, CE: 1, SH
  * `i`: a kulcs száma – képviselőházi körzetszám a tagállamon belül (1-től), szenátusi osztály (1–3), tagállami kamarai hely (0-tól), bírói hely (0 = főbíró),
  * megye, település vagy iskolakörzet sorszáma; `seat`: testületi hely a helyi testületben (0-tól; CB, CC, SB); `code`: a kormánytag tisztségkódja.
  */
-export interface OfficeRef { k: OfficeKind; st: number; i: number; seat?: number; code?: string }
+export interface OfficeRef { readonly k: OfficeKind; readonly st: number; readonly i: number; readonly seat?: number; readonly code?: string }
 
 const LOCAL_BODY = new Set<string>(['CB', 'CC', 'SB']), LOCAL_ONE = new Set<string>(['CE', 'SH', 'DA', 'M', 'J']);
 /** Szám a kulcsban: csak a szabályos alak (vezető nulla, előjel, üres szöveg nélkül) fogadható el, így egy tisztségnek pontosan egy kulcsa van. */
-const idx = (s: string, of: OfficeKey, min = 0): number => { const n = Number(s); if (s === '' || !Number.isInteger(n) || n < min || String(n) !== s) throw new Error('hibás tisztségkulcs: ' + of); return n; };
+const idx = (s: string, of: OfficeKey, min = 0): number => {
+  let n = 0, ok = s.length > 0 && s.length < 10 && (s.length === 1 || s.charCodeAt(0) !== 48); for (let i = 0; ok && i < s.length; i++) { const d = s.charCodeAt(i) - 48; if (d < 0 || d > 9) ok = false; n = 10 * n + d; }
+  if (!ok || n < min) throw new Error('hibás tisztségkulcs: ' + of); return n;
+};
 const NO_INDEX = new Set<string>(['P', 'VP', 'G', 'LG', 'AG', 'SS', 'TR', 'AU', 'SP', 'D']), WITH_INDEX = new Set<string>(['H', 'S', 'SU', 'SL']);
 /** A kulcs felbontása. Nem szabályos alakú kulcsra (`H:AL-01`, `CC:0`, `P:1`) hibát dob: két különböző szöveg nem jelölheti ugyanazt a tisztséget. */
-export function parseOffice(of: OfficeKey): OfficeRef {
+export function parseOffice(of: OfficeKey): OfficeRef { let r = PARSED.get(of); if (!r) { r = parse(of); if (PARSED.size >= 60000) PARSED.clear(); PARSED.set(of, r); } return r; }
+/** A már felbontott kulcsok (a kulcs tiszta függvénye; a visszaadott tárgy közös, ezért csak olvasható). */
+const PARSED = new Map<OfficeKey, OfficeRef>();
+function parse(of: OfficeKey): OfficeRef {
   const c = of.indexOf(':');
   if (c < 0) { if (of !== 'P' && of !== 'VP') throw new Error('hibás tisztségkulcs: ' + of); return { k: of as OfficeKind, st: -1, i: -1 }; }
-  const k = of.slice(0, c) as OfficeKind, rest = of.slice(c + 1);
+  const k = kindOf(of), rest = of.slice(c + 1);
   if (k === 'C') return { k, st: -1, i: -1, code: rest };
   if (LOCAL_ONE.has(k)) return { k, st: -1, i: idx(rest, of) };
   const d = rest.indexOf('-');
@@ -49,7 +59,11 @@ export function parseOffice(of: OfficeKey): OfficeRef {
   return { k, st: stOf(rest.slice(0, d)), i: idx(rest.slice(d + 1), of, k === 'H' || k === 'S' ? 1 : 0) };
 }
 
-export const kindOf = (of: OfficeKey): OfficeKind => { const c = of.indexOf(':'); return (c < 0 ? of : of.slice(0, c)) as OfficeKind; };
+/** A kulcs fajtája. Az ismert fajtákra mindig a `KINDS_OF` közös szövegét adja (a táblák így gyorsan olvashatók vele). */
+export function kindOf(of: OfficeKey): OfficeKind {
+  const c = of.indexOf(':'), n = c < 0 ? of.length : c, i = n === 1 ? of.charCodeAt(0) - 65 : n === 2 ? 26 + two(of) : -1, k = i >= 0 ? KIND_AT[i] : undefined;
+  return k ?? ((c < 0 ? of : of.slice(0, c)) as OfficeKind);
+}
 export const levelOf = (of: OfficeKey): UsLevel => LEVEL[kindOf(of)] ?? 'L';
 /** Testületi kulcs-e (`B:cong`, `B:leg:<ÁL>`) – a hivatalba lépésre váró tételekben fordul elő. */
 export const isBody = (of: OfficeKey): boolean => of.charCodeAt(0) === 66 && of.charCodeAt(1) === 58;

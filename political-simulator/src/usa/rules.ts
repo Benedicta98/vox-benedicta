@@ -38,6 +38,8 @@ export const SIM_RULES = {
   'sc.term': { hu: 'a legfelsőbb bírák megbízatása években (0 = élethosszig)', lv: 'F', def: 0 },
   cfin: { hu: 'kampányfinanszírozási rend', lv: 'F', def: 'open', vals: { open: 'korlátlan független kiadások', limits: 'kiadási korlátok', public: 'közfinanszírozás' } },
 } as const satisfies Record<string, SimRuleDef>;
+/** Dokumentált kulcsok további, csak a szimulációban felvehető értékei (ma egyetlen tagállam sem alkalmazza őket, ezért az adatcsomag értéktartományában nem szerepelnek). */
+const SIM_VALUES: Readonly<Record<string, Readonly<Record<string, string>>>> = { 'ec.alloc': { p: 'arányosan, a szavazatok szerint' } };
 export type SimKey = keyof typeof SIM_RULES;
 type SimOf<L extends 'F' | 'S'> = { [K in SimKey]: (typeof SIM_RULES)[K]['lv'] extends L ? K : never }[SimKey];
 /** Tagállami, illetve szövetségi szabálykulcs: az adatcsomag kulcsai és a szimuláció saját kulcsai. */
@@ -60,9 +62,14 @@ function packValue(d0: number, scope: number, key: string): Val {
 function value(w: World, scope: number, key: string): Val {
   const us = usOf(w), ru = scope < 0 ? us.evo.ru : us.st[scope].ru, v = ru[key];
   if (v !== undefined) return v;
+  const hit = us.d0 === PV_DAY ? PV[scope + 1]?.get(key) : undefined; if (hit !== undefined) return hit;
   if (!known(scope, key)) throw new Error(`ismeretlen szabálykulcs: ${scope}:${key}`);
-  return packValue(us.d0, scope, key);
+  if (us.d0 !== PV_DAY) { PV_DAY = us.d0; PV.length = 0; }
+  const m = (PV[scope + 1] ??= new Map<string, Val>()); let p = m.get(key); if (p === undefined) m.set(key, (p = packValue(us.d0, scope, key))); return p;
 }
+/** Az adatcsomag értékei a legutóbbi kezdőnapra (hatókörönként; csak a csomagból és a kezdőnapból számolt gyorsítótár). */
+const PV: Map<string, Val>[] = [];
+let PV_DAY = NaN;
 /** Van-e az egységben értelmezhető érték: szimulált reform vagy az adatcsomag nem üres cellája. */
 const has = (w: World, st: number, key: StRuleKey): boolean => usOf(w).st[st].ru[key] !== undefined || D.ruleCell(st, key) !== undefined;
 
@@ -91,7 +98,7 @@ export function ruleLabelOf(scope: number, key: StKey | FedKey, v?: number | str
   const s = simDef(key), d = s ? undefined : D.ruleKeyDef(scope, key), hu = s?.hu ?? d?.hu;
   if (hu === undefined) throw new Error(`ismeretlen szabálykulcs: ${scope}:${key}`);
   if (v === undefined) return { hu };
-  return { hu, v: s ? s.vals?.[String(v)] ?? String(v).replace('.', ',') : D.ruleLabel(d!, v) };
+  return { hu, v: s ? s.vals?.[String(v)] ?? String(v).replace('.', ',') : SIM_VALUES[key]?.[String(v)] ?? D.ruleLabel(d!, v) };
 }
 
 /** A szavazást érintő kulcsok: módosításuk a választói gyorsítótárak változatszámát (`us.vv`) is lépteti. */
@@ -133,7 +140,7 @@ export function ruleOk(scope: number, key: string, v: number | string): boolean 
   if (d.t === 'b') return v === 0 || v === 1;
   if (d.t === 'n') return typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1e6;
   if (typeof v !== 'string') return false;
-  if (d.t === 'e') return !!d.dom && Object.hasOwn(d.dom, v);
+  if (d.t === 'e') return (!!d.dom && Object.hasOwn(d.dom, v)) || Object.hasOwn(SIM_VALUES[key] ?? {}, v);
   if (key === 'pres.start' || key === 'cong.start') return /^(0[1-9]|1[0-2])-(0[1-9]|1\d|2[0-8])$/.test(v);
   return v.length > 0 && v.length <= 60;
 }
@@ -285,9 +292,16 @@ const ODD_LOCAL: Record<string, number> = { LA: 2027, MS: 2027, VA: 2027, NY: 20
 const LOCAL_BASE: Record<string, number> = { 'DA:AL': 2028, 'DA:KY': 2024, 'DA:LA': 2026, 'DA:TN': 2030, 'SH:MA': 2028, 'SH:NJ': 2025, 'CE:NJ': 2027 };
 /** Tavaszi városi és iskolaszéki választások (április első keddje; Texasban május első szombatja); páratlan évek. Modellfeltevés a `v` (változó) időzítésű tagállamokra. */
 const SPRING = set('IL MO OK TX WI');
-const mayors = new Map<number, { next: number; np: -1 | 0 | 1 }>(), countyExecs = new Set<number>();
-/** A település vezetőjének dokumentált következő választási éve (0 = nincs adat) és a választás pártonkívülisége (−1 = nincs adat). */
-function mayorDoc(place: number): { next: number; np: -1 | 0 | 1 } { if (!mayors.size) for (const m of D.mayorRows()) mayors.set(m.place, { next: m.nextElection, np: m.nonpartisan }); return mayors.get(place) ?? { next: 0, np: -1 }; }
+const mayors = new Map<number, { next: number; np: -1 | 0 | 1; nov: boolean }>(), countyExecs = new Set<number>();
+/**
+ * A település vezetőjének dokumentált következő választási éve (0 = nincs adat), a választás pártonkívülisége (−1 = nincs adat), és `nov`: a dokumentált hivatalba lépés novemberi választást mutat.
+ * Az utóbbi következtetés (`d` minőség): a novembertől januárig hivatalba lépett vezetőt az őszi általános választási napon választották, ha a hivatalba lépés éve illeszkedik a dokumentált ciklushoz (a következő
+ * választás évétől páros számú évre esik). Aki a cikluson kívül, utódlással került a tisztségbe, annál a kezdőnap nem a választásról szól: ott a tagállam rendje érvényes.
+ */
+function mayorDoc(place: number): { next: number; np: -1 | 0 | 1; nov: boolean } {
+  if (!mayors.size) for (const m of D.mayorRows()) { const t = m.start > 0 ? ymd(m.start) : null, ey = t ? (t.m <= 1 ? t.y - 1 : t.y) : 0; mayors.set(m.place, { next: m.nextElection, np: m.nonpartisan, nov: !!t && (t.m <= 1 || t.m >= 11) && m.nextElection > 0 && mod(m.nextElection - ey, 2) === 0 }); }
+  return mayors.get(place) ?? { next: 0, np: -1, nov: false };
+}
 /** Választott megyei vezető: ahol a szabály csak egyes megyékre szól, a dokumentált tisztségek listája dönt. */
 function countyExec(cty: number): boolean { if (!countyExecs.size) for (const c of D.countyHeads()) if (c.executiveOffice) countyExecs.add(c.county); return countyExecs.has(cty); }
 
@@ -362,8 +376,8 @@ function cycleOf(w: World, of: OfficeKey): { up: (y: number) => boolean; day: (y
       const first = t === 'e' || code === 'DC' ? 2026 : 2027; // páros vagy páratlan évek; a változó időzítésű tagállamokban páratlan (modellfeltevés)
       if (r.k === 'SB') return every(first + (r.seat! % 2) * 2, day);
       // polgármester: a dokumentált következő választás éve rögzíti a fázist, másutt a település sorszámának párossága (modellfeltevés); a tanács helyeinek fele vele együtt, fele két évvel később
-      const doc = mayorDoc(r.i).next, m = doc > 0 ? doc : code === 'DC' ? 2026 : first + (r.i % 2) * 2;
-      return every(r.k === 'M' ? m : m + (r.seat! % 2) * 2, day);
+      const { next: doc, nov } = mayorDoc(r.i), m = doc > 0 ? doc : code === 'DC' ? 2026 : first + (r.i % 2) * 2;
+      return every(r.k === 'M' ? m : m + (r.seat! % 2) * 2, nov ? electionDay : day); // a dokumentált kezdőnap erősebb a tagállamra feltételezett tavaszi napnál
     }
   }
 }

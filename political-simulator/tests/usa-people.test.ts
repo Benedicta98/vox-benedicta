@@ -7,6 +7,7 @@ import type { World } from '../src/world/types.ts';
 import { validate } from '../src/usa/index.ts';
 import { buildRoot } from '../src/usa/init.ts';
 import { setStrict } from '../src/usa/guard.ts';
+import { isolate } from '../src/usa/hooks.ts';
 import { isRealName, realNameCount } from '../src/usa/realkeys.ts';
 import { CAPS, UNKNOWN, type Pid, type UsParty, type UsState } from '../src/usa/types.ts';
 import { OF, USPS, kindOf, stOf } from '../src/usa/office.ts';
@@ -17,6 +18,8 @@ import { holder, officeOf, rebuildHouse, seat, stations } from '../src/usa/seats
 import { nextRegular, officeKind, setRule, termLimit, termStart } from '../src/usa/rules.ts';
 
 setStrict(true);
+// a próba az alsó rétegek saját szerződését vizsgálja: a választásokat lebonyolító és az azokra épülő modulok kezelői itt nem futnak (az együttes futást a tests/usa-cycle.test.ts ellenőrzi)
+isolate(['rules', 'calendar', 'seats', 'people', 'parties', 'voters', 'census', 'start', 'check']);
 const cur = (id: string, d: number): UsParty['cur'][number] => ({ id, n: 'próba ' + id, pos: [0.3 + d, 0.3, 0.4, 0.4], sty: [0.8, 0.3, 0.3, 0.8], nb: [0.3, 0.3, 0.4, 0.4], wb: 0.5, wo: 0.5, w: 0.5, reg: [0, 0, 0, 0, 0, 0, 0, 0, 0], since: 0, mom: 0 });
 const party = (id: string, ch: string, code: string, x: number): UsParty => ({ id, n: id, s: id, col: '#888888', ch, eng: 1, real: 1, code, since: 0, pos: [x, x, x, x], sty: [0.8, 0.3, 0.3, 0.8], cur: [cur('a', 0), cur('b', 0.1)], org: 0.5, dis: 0, v: 0.5 });
 /** Önálló környezet: a gyökér, két párt; a helyeket a próba maga tölti fel. */
@@ -203,10 +206,10 @@ test('valós személy távozása: számolt és ismételhető, csak ciklusvégen;
 
 /**
  * A mérce minden név szerint követett tisztségre szól: a `seated` országos tisztségei, a választott vagy kinevezett tagállami tisztségviselők és az első szintű városok vezetői. A ciklusvégek a
- * szabálymodul választási naptárából jönnek; a cikluskorlátot az ültetett tisztségeknél a `realCanRun` adja. A választási modell még nincs kész, ezért a vereség ciklusonkénti, a próbában
- * rögzített esély (előválasztással együtt; a hivatalban lévők újraválasztási arányának nagyságrendje: képviselőház ~95%, szenátus ~86%, a többi ~90%).
+ * szabálymodul választási naptárából jönnek; a cikluskorlátot az ültetett tisztségeknél a `realCanRun` adja. A vereség ciklusonkénti
+ * esélye a választási modell mért értéke (tools/usa-lab.ts valasztas, 8 mag × 100 év; előválasztással együtt).
  */
-const LOSS: Record<string, number> = { H: 0.044, S: 0.14, G: 0.12, M: 0.12, J: 0, C: 0 };
+const LOSS: Record<string, number> = { H: 0.095, D: 0.03, S: 0.165, G: 0.17, LG: 0.16, AG: 0.18, SS: 0.18, M: 0.1, J: 0, C: 0 };
 function survival(seeds: string[], years: number[]): { all: number[]; n: number; by: Record<string, { n: number; s: number[] }> } {
   const by: Record<string, { n: number; s: number[] }> = {}, tot = years.map(() => 0); let n = 0;
   for (const seed of seeds) {

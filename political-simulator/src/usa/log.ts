@@ -89,7 +89,7 @@ export type LogKind = keyof typeof KINDS;
 
 
 const CAP: Record<UsLevel, number> = { F: CAPS.logF, S: CAPS.logS, L: CAPS.logL };
-/** A legfrissebb `FRESH` bejegyzés súlytól függetlenül megmarad; a ritkítás `SLACK` többletnél indul, és a korlátig vág vissza. */
+/** A legfrissebb `FRESH` bejegyzés súlytól függetlenül megmarad; a ritkítás a korlát elérésekor `SLACK` hellyel vág a korlát alá, hogy ne minden bejegyzésnél fusson. */
 const FRESH = 40, SLACK = 30, MAXLEN = 160;
 
 export const isReal = (pid: Pid | null | undefined): boolean => !!pid && pid.charCodeAt(0) === 114; // 'r'
@@ -202,16 +202,18 @@ export function count(w: World, key: string, n = 1): void { const us = w.us; if 
 export const counted = (us: UsState, key: string): number => us.log.s[key] ?? 0;
 
 function prune(L: UsLog, lv: UsLevel): void {
-  let n = 0; for (const e of L.e) if (e.lv === lv) n++;
-  if (n <= CAP[lv] + SLACK) return;
-  // a szint bejegyzései időrendben; a legfrissebbek védettek, a többiből a legkisebb súlyúak (azon belül a legrégebbiek) hullanak ki, egy kötegben a korlátig
+  // a szintenkénti darabszám a napló tárgyához kötött számláló (az előző híváshoz képest pontosan egy bejegyzéssel hosszabb naplónál érvényes)
+  let c = COUNT.get(L); if (c && c.len + 1 === L.e.length) c.n[lv]++; else { c = { len: 0, n: { F: 0, S: 0, L: 0 } }; for (const e of L.e) c.n[e.lv]++; COUNT.set(L, c); } c.len = L.e.length;
+  const n = c.n[lv]; if (n <= CAP[lv]) return;
+  // a szint bejegyzései időrendben; a legfrissebbek védettek, a többiből a legkisebb súlyúak (azon belül a legrégebbiek) hullanak ki, egy kötegben a korlát alá `SLACK` hellyel, így a napló soha nem lépi túl a korlátot
   const idx: number[] = []; for (let i = 0; i < L.e.length; i++) if (L.e[i].lv === lv) idx.push(i);
   const cand = idx.slice(0, Math.max(0, idx.length - FRESH));
   cand.sort((i, j) => L.e[i].wt - L.e[j].wt || L.e[i].d - L.e[j].d || i - j);
-  const drop = new Set(cand.slice(0, n - CAP[lv]));
+  const drop = new Set(cand.slice(0, n - CAP[lv] + SLACK));
   if (!drop.size) return;
-  L.e = L.e.filter((_, i) => !drop.has(i));
+  L.e = L.e.filter((_, i) => !drop.has(i)); COUNT.delete(L);
 }
+const COUNT = new WeakMap<UsLog, { len: number; n: Record<UsLevel, number> }>();
 
 /** A napló szűrt nézete (a legfrissebb elöl). */
 export function entries(us: UsState, o: { lv?: UsLevel; k?: string; u?: string; a?: Pid; p?: PartyId; from?: number; n?: number } = {}): UsEntry[] {

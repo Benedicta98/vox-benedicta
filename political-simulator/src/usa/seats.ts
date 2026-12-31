@@ -378,12 +378,14 @@ function guardRealLeave(w: World, of: OfficeKey, pid: Pid, why: LeaveWhy): void 
 // ---------------------------------------------------------------- pályaállomások
 /** Valós személynél megengedett jelek (types.ts: UsStation). */
 const REAL_CODES = 'ERDPTXS', ALL_CODES = 'ERACDPNTXSWVZQF';
-/** A csonkok ritkítása ennyi többletnél indul (kötegben a CAPS.stubs korlátig). */
+/** A csonkok ritkítása a korlát (CAPS.stubs) elérésekor indul, és kötegben ennyivel a korlát alá vág vissza. */
 const STUB_SLACK = 40;
+/** A csonkok száma a tár tárgyához kötve (új csonkot csak a `pushStation` vesz fel, törölni csak a `pruneStubs` töröl). */
+const STUBS = new WeakMap<UsState['ppl']['r'], number>();
 function pushStation(w: World, pid: Pid, code: string, of: OfficeKey, extra?: string | number, day = w.day): void {
   const us = usOf(w), real = isReal(pid), a = us.ppl.a[pid];
   if (!real && !a) return;
-  if (real && !us.ppl.r[pid] && Object.keys(us.ppl.r).length >= CAPS.stubs + STUB_SLACK) pruneStubs(us);
+  if (real && !us.ppl.r[pid]) { const n = STUBS.get(us.ppl.r) ?? Object.keys(us.ppl.r).length; if (n >= CAPS.stubs) { pruneStubs(us); STUBS.delete(us.ppl.r); } else STUBS.set(us.ppl.r, n + 1); }
   const car = real ? (us.ppl.r[pid] ??= { car: [] }).car : a.car;
   let merged = false;
   if (code === 'R') {
@@ -399,7 +401,7 @@ function pushStation(w: World, pid: Pid, code: string, of: OfficeKey, extra?: st
 function pruneStubs(us: UsState): void {
   const c = cacheOf(us), rank = (id: Pid): number => { const of = c.office.get(id)?.[0]; if (!of) return pendFor(us, id) ? 3 : 0; const r = parseOffice(of); return isPacked(r) ? 1 : r.k === 'M' ? 2 : 3; };
   const all = keys(us.ppl.r).map((id) => ({ id, k: rank(id), s: us.ppl.r[id].seen ?? 0 })).filter((x) => x.k < 3).sort((a, b) => a.k - b.k || a.s - b.s || (a.id < b.id ? -1 : 1));
-  for (const x of all.slice(0, Math.max(0, Object.keys(us.ppl.r).length - CAPS.stubs))) delete us.ppl.r[x.id];
+  for (const x of all.slice(0, Math.max(0, Object.keys(us.ppl.r).length - CAPS.stubs + STUB_SLACK))) delete us.ppl.r[x.id];
 }
 /** Ennyi nappal a választás napja után vehető fel az eredménye (a második fordulók, a hitelesítés és az újraszámlálás ideje a pack szabályai szerint ezen belül van). */
 const RESULT_DAYS = 90;
@@ -700,7 +702,8 @@ export function elect(w: World, e: UsElect): void {
   if (!body && e.src !== 'pend' && !start) { const h = holder(us, of); if (h && isReal(h.h) && h.h !== e.h && !us.nx.some((y) => y.of === of && y.d <= e.d && y.src === 'pend') && !atBoundary(w, of, e.d)) failReal(`a megbízatása csak ciklushatáron érhet véget (${of})`); }
   const x: UsElect = { d: e.d, of, h: body ? '' : e.h, p: body ? '' : e.p, by: e.by, src: e.src }; if (e.m !== undefined) x.m = r4(e.m); if (e.key !== undefined) x.key = e.key;
   // ugyanarra a napra és tisztségre szóló korábbi tétel helyére lép
-  us.nx = us.nx.filter((y) => !(y.d === x.d && y.of === of)); us.nx.push(x); us.nx.sort(nxOrder); done(us, cacheOf(us));
+  let lo = 0, hi = us.nx.length; while (lo < hi) { const m = (lo + hi) >> 1; if (nxOrder(us.nx[m], x) < 0) lo = m + 1; else hi = m; }
+  us.nx.splice(lo, lo < us.nx.length && us.nx[lo].d === x.d && us.nx[lo].of === of ? 1 : 0, x); done(us, cacheOf(us));
   schedule(w, x.d, 'term');
 }
 /** A tisztségre váró megválasztott (ha van). */
@@ -1007,6 +1010,8 @@ export function officesOf(us: UsState, kind: string, st?: number): OfficeKey[] {
   }
   return fail('nem névvel követett tisztségfajta: ' + kind);
 }
+/** A megyék, települések és iskolakörzetek sorszámai tagállamonként (csak az adatcsomagból). */
+const inState = once(() => { const by = (a: ArrayLike<number>): number[][] => { const o: number[][] = USPS.map(() => []); for (let i = 0; i < a.length; i++) o[a[i]]?.push(i); return o; }; return { cty: by(countyCols().st), pl: by(placeCol('st')), sd: by(schoolCol('st')) }; });
 /** A helyek alatti lépcsőfokok betöltői egy területen (a jelöltállításhoz): tisztségkulcsok a megadott fajtákból, amelyek a tagállamban (és ha megadott, a megyékben) vannak, a megadott párt színeiben.
  * A megyei szűrés a megyéhez köthető fajtákra (CE, SH, DA, CB, M, CC, SB) vonatkozik. `max` esetén a teljes lista egyenletes mintája, hogy a terület minden része képviselve legyen. */
 export function holdersIn(us: UsState, st: number, kinds: readonly string[], party: PartyId, o: { cty?: readonly number[]; max?: number } = {}): OfficeKey[] {
@@ -1018,17 +1023,17 @@ export function holdersIn(us: UsState, st: number, kinds: readonly string[], par
     case 'H': case 'S': case 'D': case 'G': case 'LG': case 'AG': case 'SS': for (const of of officesOf(us, k, st)) { const h = holder(us, of)!; if (h.h && h.p === party) out.push(of); } break;
     case 'TR': case 'AU': case 'SP': if (us.st[st].so.p[STATEWIDE_SO.indexOf(k)] === code) out.push(`${k}:${USPS[st]}`); break;
     case 'SU': case 'SL': { const c = chamber(us, st, k === 'SU' ? 'U' : 'L'); if (c) scan(c.p, c.n, 0, (i) => `${k}:${USPS[st]}-${i}`, false); break; }
-    case 'CE': case 'SH': case 'DA': { const col = us.cty[COUNTY[k]]; for (let i = 0; i < col.length; i++) if (C.st[i] === st && (!inC || inC.has(i)) && hit(col[i], true)) out.push(`${k}:${i}`); break; }
+    case 'CE': case 'SH': case 'DA': { const col = us.cty[COUNTY[k]]; for (const i of inState().cty[st] ?? []) if ((!inC || inC.has(i)) && hit(col[i], true)) out.push(`${k}:${i}`); break; }
     case 'CB': for (const s of Object.keys(us.cty.bs)) { const i = +s; if (C.st[i] === st && (!inC || inC.has(i))) scan(us.cty.bs[i].p, us.cty.bs[i].p.length, 0, (j) => `CB:${i}-${j}`, true); } break;
     case 'M': case 'CC': {
-      const ps = placeCol('st'), pc = placeCol('cty'), n1 = us.loc.city.length;
-      for (let i = 0; i < (k === 'M' ? ps.length : n1); i++) {
-        if (ps[i] !== st || (inC && !inC.has(pc[i]))) continue;
+      const pc = placeCol('cty'), n1 = us.loc.city.length;
+      for (const i of inState().pl[st] ?? []) {
+        if (k === 'CC' && i >= n1) break; if ((inC && !inC.has(pc[i]))) continue;
         if (k === 'CC') scan(us.loc.city[i].cs.p, us.loc.city[i].cs.p.length, 0, (j) => `CC:${i}-${j}`, true);
         else if (i < n1) { const c = us.loc.city[i]; if (!c.al && c.m.h && c.m.p === party) out.push('M:' + i); } else if (i >= nCity() && hit(us.loc.t2.m[i - nCity()], true)) out.push('M:' + i);
       } break;
     }
-    case 'SB': { const ss = schoolCol('st'), sc = schoolCol('cty'); if (us.loc.sb.p) for (let i = 0; i < ss.length; i++) if (ss[i] === st && (!inC || inC.has(sc[i]))) scan(us.loc.sb.p, bodySeats('SB', i).n, schoolOffset(i), (j) => `SB:${i}-${j}`, true); break; }
+    case 'SB': { const sc = schoolCol('cty'); if (us.loc.sb.p) for (const i of inState().sd[st] ?? []) if ((!inC || inC.has(sc[i]))) scan(us.loc.sb.p, bodySeats('SB', i).n, schoolOffset(i), (j) => `SB:${i}-${j}`, true); break; }
     default: fail('ismeretlen tisztségfajta: ' + k);
   }
   const m = o.max; return m === undefined || out.length <= m ? out : Array.from({ length: Math.max(0, m) }, (_, i) => out[Math.floor((i * out.length) / m)]);
@@ -1107,7 +1112,8 @@ checker('seats:real', (_w, us, bad) => {
     if (!isReal(pid)) return; const r = parseOffice(of); if (isPacked(r) || r.k === 'M') return; const h = holder(us, of)!;
     const seated = realOf(us, pid, of);
     if (!h.doc && !seated && h.by !== 'app') bad(`${of}: valós személy dokumentált alap nélkül`);
-    if (h.doc && (h.since > us.d0 || (seated && seated[0] > us.d0))) bad(`${of}: dokumentált jelölés szimulált változás után`);
+    // a választás napján írt újraválasztási állomás a hivatalba lépésig együtt áll a futó ciklus dokumentált jelölésével
+    if (h.doc && (h.since > us.d0 || (seated && seated[0] > us.d0 && !us.nx.some((e) => e.h === pid && e.of === of)))) bad(`${of}: dokumentált jelölés szimulált változás után`);
   });
   // a valós betöltő helyének pártja nem térhet el az adatcsomag szerintitől
   eachNamed(us, (pid, of) => {
@@ -1115,7 +1121,7 @@ checker('seats:real', (_w, us, bad) => {
     const p = holder(us, of)!.p, q = realParty(us, pid); if (p !== UNKNOWN && p !== NONPART && q !== UNKNOWN && p !== q) bad(`${of}: valós személy a dokumentálttól eltérő párttal (${p || 'független'}, dokumentált: ${q || 'független'})`);
   });
   for (const id of Object.keys(us.ppl.r)) for (const s of us.ppl.r[id].car) if (!REAL_CODES.includes(s[1])) bad(`${id}: valós személynél nem megengedett pályaállomás (${s[1]})`);
-  const n = Object.keys(us.ppl.r).length; if (n > CAPS.stubs + STUB_SLACK) bad(`${n} valós pályacsonk (korlát: ${CAPS.stubs})`);
+  const n = Object.keys(us.ppl.r).length; if (n > CAPS.stubs) bad(`${n} valós pályacsonk (korlát: ${CAPS.stubs})`);
 });
 /** A megüresedett hely betöltésének legkésőbbi ideje a kiírt időközi választás, illetve az országos választás után (napokban): a hitelesítés és a januári hivatalba lépés ezen belül megtörténik. */
 const FILL_DAYS = 120;
