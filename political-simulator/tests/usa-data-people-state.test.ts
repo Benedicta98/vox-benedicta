@@ -451,7 +451,12 @@ test('people-state: 982 város és település; az 50 legnagyobb város polgárm
   assert.equal(top.length, 50);
   // forrásütközések: a felderítő lépés megjegyzéseiből; kézzel ellenőrzött sorok
   const cf = (id: string): string => { const c = city.find((x) => x.geoid === id)!; return c.confidence + c.conflict; };
-  assert.equal(city.filter((c) => c.conflict === 'u' && c.confidence === 'm').length, 153); assert.equal(city.filter((c) => c.conflict !== '-').length, 255);
+  assert.equal(city.filter((c) => c.conflict === 'u' && c.confidence === 'm').length, 153); assert.equal(city.filter((c) => c.conflict !== '-').length, 257);
+  // felülvizsgált sorok (README-fixes.md, 2. rész): név, kezdet és pontossága, megbízhatóság, ütközés
+  const row = (id: string): unknown[] => { const c = city.find((x) => x.geoid === id)!; return [name(c.person), c.start, c.startPrecision, c.confidence + c.conflict]; };
+  assert.deepEqual(['0600884', '4738320', '4853388', '4861796', '0681554'].map(row), [['Jeffrey Koji Maloney', -1, 3, 'h-'], ['Todd Fowler', day(2026, 12, 1), 1, 'mr'], ['Cal Hendrick', day(2024, 1, 1), 2, 'mr'], ['Amir Omar', day(2025, 5, 13), 0, 'h-'], ['Sarah Chapman', day(2026, 12, 1), 1, 'mr']]);
+  // a személytár korábbi sorai a helyükön maradtak, az új vezetők a végén állnak
+  assert.deepEqual([statePersonCount(), statePersonNames()[8351], statePersonNames()[8437], ...statePersonNames().slice(9048)], [9050, 'Javier Joven', 'Ron Rowlett', 'Cal Hendrick', 'Sarah Chapman']);
   for (const id of ['3403580', '0681666', '3456460', '5370000', '1270600', '3702140']) assert.equal(cf(id), 'mu', id);   // Bayonne, Vallejo, Parsippany, Tacoma, Tallahassee, Asheville
   for (const id of ['1342425', '0621712', '2829700']) assert.equal(cf(id), id === '2829700' ? 'mu' : 'mr', id);          // Johns Creek és El Cajon: írásváltozat; Gulfport: más személy
   assert.equal(new Set(top.map((t) => t.city)).size, 50);

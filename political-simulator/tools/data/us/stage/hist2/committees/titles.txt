@@ -1,0 +1,43 @@
+United States House Committee on Agriculture
+United States House Committee on Appropriations
+United States House Committee on Armed Services
+United States House Committee on Financial Services
+United States House Committee on the Budget
+United States House Committee on Education and Labor
+United States House Committee on Foreign Affairs
+United States House Committee on Oversight and Government Reform
+United States House Committee on House Administration
+United States House Committee on Homeland Security
+United States House Committee on Energy and Commerce
+United States House Committee on Natural Resources
+United States House Committee on the Judiciary
+United States House Committee on Transportation and Infrastructure
+United States House Committee on Rules
+United States House Committee on Small Business
+United States House Committee on Ethics
+United States House Committee on Science, Space, and Technology
+United States House Committee on Veterans' Affairs
+United States House Committee on Ways and Means
+United States House Permanent Select Committee on Intelligence
+United States Senate Committee on Agriculture, Nutrition and Forestry
+United States Senate Committee on Appropriations
+United States Senate Committee on Armed Services
+United States Senate Committee on Banking, Housing, and Urban Affairs
+United States Senate Committee on the Budget
+United States Senate Committee on Commerce, Science, and Transportation
+United States Senate Committee on Energy and Natural Resources
+United States Senate Committee on Environment and Public Works
+United States Senate Committee on Finance
+United States Senate Committee on Foreign Relations
+United States Senate Committee on Homeland Security and Governmental Affairs
+United States Senate Committee on Health, Education, Labor and Pensions
+United States Senate Committee on the Judiciary
+United States Senate Committee on Rules and Administration
+United States Senate Committee on Small Business and Entrepreneurship
+United States Senate Committee on Veterans' Affairs
+United States Senate Select Committee on Ethics
+United States Senate Committee on Indian Affairs
+United States Senate Select Committee on Intelligence
+United States Senate Special Committee on Aging
+United States House Select Committee on Energy Independence and Global Warming
+United States House Select Committee on the Climate Crisis

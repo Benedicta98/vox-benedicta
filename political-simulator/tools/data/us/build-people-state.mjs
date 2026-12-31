@@ -14,6 +14,7 @@
 //           $US_STAGE/census-geo, $US_STAGE/spine.json, $US_RAW/state-officials/wikipedia, a kutatási fájlok: $US_RESEARCH)
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { STAGE, RAW, csv, spine, encInts, encStrs, write, must, RESEARCH as RES } from './codec.mjs';
 
 const MAX = 340000;
@@ -110,6 +111,7 @@ WY|eric barlow`.split('\n'));
 const ALIAS = new Map([['NJ|brian p stack', 'NJ|brian stack']]);   // Union City polgármestere és a 33. körzet szenátora: azonos név, azonos születési év (1966) mindkét forrásban
 const usedReviewed = new Set(), unreviewed = new Map();
 
+const ROWS_BASE = 9048, ROWS_SHA = '1616ddbc239f036d';   // a személytár sorai a felülvizsgálat előtt
 const PPL = [];            // { n, b, x, q, k, st, tags }
 const byQ = new Map(), byKey = new Map();
 const SEX = { M: 0, F: 1, X: 2, '': 3, Q6581097: 0, Q6581072: 1 };
@@ -698,6 +700,20 @@ const CX = []; const CX_T = []; const cxt = (t) => { if (!t) return -1; let i = 
   say(`megyei vezetők: ${CX.length} sor (${CX.filter((r) => r.x).length} választott megyei vezetői tisztség, ebből megnevezett ${CX.filter((r) => r.x && r.p >= 0).length}; az adatlapon megnevezett más választott vezető ${CX.filter((r) => !r.x).length}; kihagyott kinevezett hivatalvezető ${staff})`);
 }
 
+// a mai várostábla öt felülvizsgált sora (README-fixes.md, második rész). Új vezető a személytár végére kerül; akit felvált, a régi sorszámán marad, mert a történelmi kezdőnapok táblája hivatkozik rá
+const ROWS0 = PPL.length;
+{
+  const F = rd(LO, 'city_fixes.csv'); must(F.length === 5, 'az öt felülvizsgált várossor');
+  for (const r of F) {
+    const c = CITY.find((x) => x.g === r.geoid); must(c && c.p >= 0 && PPL[c.p].n === r.was && !CITY_INC.some((i) => CITY[i.row] === c), 'a felülvizsgált várossor eredeti vezetője eltér: ' + r.geoid);
+    if (r.name !== r.was) { c.p = person(r.name, FIPS.indexOf(r.geoid.slice(0, 2)), {}, 'city'); must(c.p >= ROWS0, 'a felülvizsgált várossor új vezetője már szerepel: ' + r.name); must(c.par < 0, 'az előd pártja nem öröklődik: ' + r.geoid); if (c.t < 0) c.t = 0; }
+    [c.s, c.sp] = dt(r.start); c.ss = r.start_source; c.c = { h: 'h', m: 'm' }[r.confidence]; c.cn = r.conflict; must(c.c && 'ib-'.includes(c.ss) && (c.s < 0) === (c.ss === '-') && c.s <= D0, 'a felülvizsgált várossor kódjai: ' + r.geoid);
+  }
+  // a korábbi sorszámok változatlansága: a 2026-12-30-i személytár neveinek ujjlenyomata
+  must(ROWS0 === ROWS_BASE && createHash('sha256').update(PPL.slice(0, ROWS0).map((x) => x.n).join('|')).digest('hex').slice(0, 16) === ROWS_SHA, 'a meglévő személyek sorszáma vagy neve megváltozott');
+  say(`felülvizsgált városi sorok: ${F.map((r) => r.geoid + ' ' + r.was + ' -> ' + r.name + ' ' + (r.start || 'nap nélkül')).join('; ')}; új személy ${PPL.length - ROWS0}`);
+}
+
 // nem és születési év pótlása azonos Wikidata-azonosító alapján (a tisztségállítások táblájából)
 {
   const info = new Map(); for (const r of wds) if (!info.has(r.p)) info.set(r.p, r);
@@ -750,6 +766,7 @@ const SRC = [
   { id: 'wp-m50', pub: 'Wikipedia (en)', title: 'List of mayors of the 50 largest cities in the United States, rev 1392127323', url: 'https://en.wikipedia.org/w/index.php?oldid=1392127323', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
   { id: 'wp-cex', pub: 'Wikipedia (en)', title: 'County executive, rev 1391713648', url: 'https://en.wikipedia.org/w/index.php?oldid=1391713648', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
   { id: 'wp-ib', pub: 'Wikipedia (en)', title: 'Infoboxes of city, county and mayor articles (revisions of late 2026)', url: 'https://en.wikipedia.org/', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
+  { id: 'wp-city', pub: 'Wikipedia (en)', title: 'Five re-checked mayors, revs: Alhambra 1393975476, 1352722226; Johnson City 1392299068, 1390469407, list 1332970232; Odessa 1393794517, 1261275984, list 1392151352; Amir Omar 1390562354, Richardson 1390051155; Vacaville 1393806694, 1391214622', url: 'https://en.wikipedia.org/w/index.php?oldid=1393806694', got: '2026-12-31', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
   { id: 'wp-gpr', pub: 'Wikipedia (en)', title: 'List of governors of Puerto Rico, rev 1393047597', url: 'https://en.wikipedia.org/w/index.php?oldid=1393047597', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
   { id: 'wp-gmp', pub: 'Wikipedia (en)', title: 'List of governors of the Northern Mariana Islands, rev 1391487611', url: 'https://en.wikipedia.org/w/index.php?oldid=1391487611', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
   { id: 'wp-gas', pub: 'Wikipedia (en)', title: 'List of governors of American Samoa, rev 1392885831', url: 'https://en.wikipedia.org/w/index.php?oldid=1392885831', got: '2026-12-30', lic: 'CC BY-SA 4.0', kind: 'tertiary' },
@@ -827,7 +844,7 @@ const out = {
   lead: { sid: ['wd', 'os'], ch: LEAD.map((l) => l.ch), r: chars(LEAD, (l) => l.r), p: LEAD.map((l) => l.p), s: LEAD.map((l) => l.s), sp: chars(LEAD, (l) => l.sp), pre: chars(LEAD, (l) => l.pre), m: chars(LEAD, (l) => l.m) },
   ct: { sid: ['wp-court', 'wd'], st: CT.map((c) => c.st), nm: encStrs(CT.map((c) => c.nm)), n: CT.map((c) => c.n), bd: CT.map((c) => c.bd), cj: CT.map((c) => c.cj), cjy: CT.map((c) => c.cjy), cja: chars(CT, (c) => c.cja), sel: chars(CT, (c) => c.sel),
     ty: CT.map((c) => c.ty), tt: chars(CT, (c) => c.tt), ra: CT.map((c) => c.ra) },
-  city: { sid: ['cen', 'wp-m50', 'wp-ib', 'wd', 'res'], g: encInts(CITY.map((c) => +c.g)), kd: chars(CITY, (c) => c.kd), p: encInts(CITY.map((c) => c.p)), par: chars(CITY, (c) => parCh(c.par)), ps: chars(CITY, (c) => c.ps), s: encInts(CITY.map((c) => c.s)), sp: chars(CITY, (c) => c.sp),
+  city: { sid: ['cen', 'wp-m50', 'wp-ib', 'wp-city', 'wd', 'res'], g: encInts(CITY.map((c) => +c.g)), kd: chars(CITY, (c) => c.kd), p: encInts(CITY.map((c) => c.p)), par: chars(CITY, (c) => parCh(c.par)), ps: chars(CITY, (c) => c.ps), s: encInts(CITY.map((c) => c.s)), sp: chars(CITY, (c) => c.sp),
     ss: chars(CITY, (c) => c.ss), t: chars(CITY, (c) => (c.t < 0 ? '-' : c.t)), f: chars(CITY, (c) => c.f), fs: chars(CITY, (c) => c.fs), nj: chars(CITY, (c) => c.nj), ne: encInts(CITY.map((c) => c.ne)), nn: chars(CITY, (c) => c.nn), c: chars(CITY, (c) => c.c), cn: chars(CITY, (c) => c.cn),
     ttl: CITY_T, inc: CITY_INC.map((i) => [i.row, i.p, i.s, i.src, i.par]) },
   t50: { row: T50.map((t) => t.row), el: T50.map((t) => t.el), fix: chars(T50, (t) => t.fix) },

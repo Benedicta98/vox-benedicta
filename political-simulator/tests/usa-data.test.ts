@@ -1,4 +1,4 @@
-/** Az amerikai adatcsomag egésze a közös olvasófelületen (src/usa/data.ts) át: a tizenkét adatfájl egymáshoz illesztése, összegek, személyek, minőségi betűk, méretek, betöltési idő. */
+/** Az amerikai adatcsomag egésze a közös olvasófelületen (src/usa/data.ts) át: a tizennégy adatfájl egymáshoz illesztése, összegek, személyek, minőségi betűk, méretek, betöltési idő. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -86,7 +86,9 @@ test('keltezett pártösszegek', () => {
 });
 
 test('személyek: közös sorszám és állandó kulcs egyedi, minden hivatkozás érvényes', () => {
-  const N = D.realCount(); assert.equal(N, D.fedPersonCount() + D.statePersonCount() - D.realMerged().length);
+  const N = D.realCount(); assert.equal(N, D.fedPersonCount() + D.statePersonCount() - D.realMerged().length + D.histOfficePeople().length);
+  // a történelmi kezdőnapok saját személyei a két személytár után állnak: a korábbi sorszámok nem mozdulnak
+  D.histOfficePeople().forEach((p, i, L) => { const q = D.realAt(N - L.length + i); assert.deepEqual([q.table, q.row, q.name, D.realKey(q.gi), q.fed, q.st], ['hist', i, p.name, p.key, -1, -1]); });
   const keys = new Set<string>(); for (let i = 0; i < N; i++) { const p = D.realAt(i), k = D.realKey(i); assert.equal(p.gi, i); assert.ok(p.name.length > 2 && !/[| ]/.test(k) && k.length > 1, k); assert.ok(!keys.has(k), k); keys.add(k); assert.equal(D.realByKey(k), i); if (p.bioguide) assert.equal(k, p.bioguide); else if (p.wikidata) assert.equal(k, p.wikidata); else assert.match(k, /^x[0-9a-f]{8}(-\d+)?$/); }
   assert.equal(D.realByKey('nincs'), -1); assert.deepEqual(D.realKeyCollisions(), []);
   // egy azonosító csak egy személyé
@@ -102,7 +104,7 @@ test('személyek: közös sorszám és állandó kulcs egyedi, minden hivatkozá
   // a hivatalban lévő belügyminiszter egyetlen személy a kormányzói idejével és születési évével
   const doi = D.cabinetSeats().find((c) => c.post.code === 'DOI')!; assert.deepEqual([D.realAt(doi.gi).born, D.realKey(doi.gi), D.realTerms(doi.gi).map((t) => t.code)], [1956, 'Q22095395', ['G:ND', 'C:DOI']]);
   // bizonyíték nélkül nincs összevonás: ezek maradnak feloldatlanok
-  assert.deepEqual(D.realUnresolved().map((d) => D.realAt(d.a).name).sort(), ['Eddie Calvo', 'Jennifer Granholm', 'Mike Johnson', 'Pat Long', 'Sonny Perdue']);
+  assert.deepEqual(D.realUnresolved().map((d) => D.realAt(d.a).name).sort(), ['Bob Archuleta', 'David Haubert', 'Eddie Calvo', 'Edward P. Romaine', 'Jennifer Granholm', 'John F. Argoudelis', 'Mike Johnson', 'Pat Long', 'Sonny Perdue']);
   for (const d of D.realUnresolved()) { assert.ok(d.a !== d.b); assert.equal(nameKey(D.realAt(d.a).name), nameKey(D.realAt(d.b).name)); }
 });
 
@@ -132,7 +134,7 @@ test('függő változások: keltezettek, a kezdőnaptól, az állapotnap után m
   const out = P.filter((r) => r.act === 'out'), outKeys = new Set(out.map((r) => r.key)); for (const k of ['AO:NV', 'AO:CO', 'AO:SC', 'AO:SD', 'SO:MI', 'SO:WI', 'SO:WY', 'U:WY-23', 'L:TX-49', 'L:TX-47', 'U:MI-29', 'U:DC-4', 'U:KS-8', 'L:KS-89', 'U:GA-14', 'U:SC-31', 'L:RI-7']) assert.ok(outKeys.has(k), k);
   for (const r of out) { assert.ok(r.gi >= 0, r.key); if (r.kind !== 'seat') assert.deepEqual([r.grade, r.dateStatus], ['d', 'r'], r.key); }
   const EXEC = /^(G|[LAST]O|UO|H|S|D):/; for (let i = 0; i < D.realCount(); i++) { const T = D.realTerms(i), nx = T.find((t) => t.projected && EXEC.test(t.code)); if (!nx) continue;
-    for (const t of T) if (!t.projected && t.code !== nx.code && /^(G|[LAST]O|UO|U|L|M|CX):/.test(t.code)) assert.ok(t.end !== null && t.end <= nx.start!, `${D.realAt(i).name}: ${t.code} nyitva marad ${nx.code} mellett`); }
+    for (const t of T) if (!t.projected && !t.on && t.code !== nx.code && /^(G|[LAST]O|UO|U|L|M|CX):/.test(t.code)) assert.ok(t.end !== null && t.end <= nx.start!, `${D.realAt(i).name}: ${t.code} nyitva marad ${nx.code} mellett`); }
   assert.ok(P.some((r) => r.key === 'fund.until')); assert.equal(D.pendingTransitions(dayOf(2030, 1, 1)).length, 0);
 });
 
@@ -163,7 +165,7 @@ test('minőségi betűk: egyik oszlop sem jobb a forrásánál', () => {
   assert.ok(D.sources().length > 100 && D.sources().every((s) => ['official', 'academic', 'tertiary'].includes(s.kind) && s.pub && s.title && s.lic && s.got)); assert.equal(new Set(D.sources().flatMap((s) => s.refs)).size, D.sources().flatMap((s) => s.refs).length);
   for (const s of D.sources()) { if (/Wikipedia|Wikidata|Open States|McGovern/.test(s.pub)) assert.equal(s.kind, 'tertiary', s.id); if (/congress-legislators|Voteview|MIT Election|Council of State|Governors Association/.test(s.pub)) assert.equal(s.kind, 'academic', s.id); }
   for (const f of D.PACK_FILES) {
-    const M = D.packMeta(f); assert.equal(M.asOf, D.asOfIso, f);
+    const M = D.packMeta(f); assert.equal(M.asOf, f === 'hist-fed' || f === 'hist-offices' ? '2026-12-31' : D.asOfIso, f); // a két újabb fájl forrásait egy nappal később zárták le
     for (const c of Object.keys(M.status)) { const g = D.gradeOf(f, c), src = D.sourceOf(f, c).map((id) => { const s = D.sourceById(id); assert.ok(s, `${f}.${c}: ${id}`); return s.kind; });
       if (f === 'rules' && /^(st|fed)\./.test(c)) continue; // cellánként, lejjebb
       if (M.status[c] !== 'doc') assert.ok(g === 'd' || g === 'x', `${f}.${c} ${g}`); if (g === 'o') assert.ok(src.length > 0 && src.every((k) => k === 'official'), `${f}.${c}`); if (g === 'c') assert.ok(src.length > 0 && !src.includes('tertiary'), `${f}.${c}`); if (g === 'x') assert.deepEqual(src, ['academic']); }
@@ -173,7 +175,7 @@ test('minőségi betűk: egyik oszlop sem jobb a forrásánál', () => {
   assert.equal(D.gradeOf('people-fed', 'P.d1'), 'x'); assert.equal(D.gradeOf('people-state', 'seat.p'), 't'); assert.equal(D.gradeOf('elections', 'y26.sen.w'), 't'); assert.equal(D.gradeOf('units', 'cty.pop25'), 'o'); assert.equal(D.gradeOf('units', 'st.hu'), 'd'); assert.throws(() => D.gradeOf('units', 'nincs.ilyen'));
   assert.equal(D.gradeAt('lean', 'cty.d24', D.ctyIdx('01001')), 't'); assert.equal(D.gradeAt('lean', 'cty.d16', D.ctyIdx('01001')), 'c'); assert.equal(D.gradeAt('lean', 'cty.d24', D.ctyIdx('02020')), 'd'); assert.equal(D.gradeAt('lean', 'cty.d24', D.ctyIdx('72001')), null);
   const mc: Record<string, number> = {}; for (const m of D.mayorRows()) { if (m.gi >= 0) assert.equal(m.grade, m.confidence === 'l' ? 'u' : 't'); mc[m.confidence + m.conflictCode] = (mc[m.confidence + m.conflictCode] ?? 0) + 1; assert.equal(m.conflict, m.conflictCode === 'u'); assert.equal(m.seatable, m.gi >= 0 && (m.confidence === 'h' || (m.confidence === 'm' && !m.conflict))); }
-  assert.deepEqual(mc, { 'h-': 348, hr: 63, hu: 22, 'm-': 187, mr: 9, mu: 153, 'l-': 85, lr: 2, lu: 5, 'n-': 107, nu: 1 });
+  assert.deepEqual(mc, { 'h-': 349, hr: 62, hu: 22, 'm-': 187, mr: 12, mu: 153, 'l-': 82, lr: 2, lu: 5, 'n-': 107, nu: 1 });
   assert.equal(D.ruleCell(0, 'nincs'), undefined); assert.equal(D.ruleAt(-1, 'house.deleg', dayOf(2001, 1, 1))!.grade, 'c');
 });
 
@@ -254,8 +256,87 @@ test('történelmi táblák: minőség soronként, minden sor forrása feloldhat
   for (const c of [107, 111, 115, 117, 119]) for (let i = 0; i < 56; i++) for (const id of D.histPlanSources(c, i)) assert.ok(D.sourceById('hist-geo:' + id), id);
 });
 
+test('történelmi kezdőnapok: költségvetés és adósságplafon a mai táblákkal egyezik', () => {
+  for (const day of [...D.histStarts().map((s) => s.day), D.START_DAY]) {
+    const f = D.histFiscal(day)!, d = D.debtLimitAt(day)!; assert.ok(f && f.day === day); const gap = D.fundingGaps().some((g) => g.from !== null && g.from <= day && (g.to === null || day < g.to)); assert.equal(f.fund === 'lapse', gap, iso(day));
+    assert.equal(f.debt, d.suspended ? 'susp' : 'limit'); assert.equal(f.debtLimitBn, d.suspended ? null : d.limit); assert.equal(f.crUntil !== null, f.fund === 'cr'); assert.ok((f.crUntil ?? day) >= day && (f.debtSuspUntil ?? day) >= day && f.regularEnacted <= f.regularTotal);
+    for (const l of D.histFiscalLaws(day)) assert.ok(l.enacted <= day && l.src.every((id) => D.histFedSource(id)), l.pl); for (const p of D.histFiscalPending(day)) assert.ok(p.decided <= day && p.lastDay >= day, p.kind);
+  }
+  assert.equal(D.histFiscal(D.START_DAY - 1), null);
+});
+
+test('történelmi kezdőnapok: bizottsági vezetők, helyek és kongresszusi vezetők', () => {
+  const pack = new Set(D.fedCommittees().map((c) => c.code)); assert.deepEqual(D.histCommitteeCodes().filter((c) => !pack.has(c.code)).map((c) => c.code), ['GW00']);
+  const caucus: string[] = [], floor: string[] = [];
+  for (const { day, iso: d0 } of D.histStarts()) {
+    const seat = new Map(D.fedSeatsOn(day).map((t) => [t.row, t])), top = new Map(D.histLeaders(day).map((l) => [l.gi, l.key])), maj = new Map(D.histCommitteeRatios(day).map((r) => [r.code, r.majParty]));
+    for (const l of D.histCommitteeLeaders(day)) {
+      assert.equal(l.gi >= 0, l.status === 'held'); if (l.gi < 0) continue; const s = seat.get(l.gi)!, w = `${d0} ${l.code} ${l.role}`; assert.ok(s && s.ch === l.ch, w); assert.equal(D.fedTermParty(s, day).party, l.party, w);
+      if ((l.party === maj.get(l.code)) !== (l.role === 'chair')) caucus.push(w); // a frakcióval együtt ülő független
+      if (['speaker', 'hmaj', 'hmin', 'smaj', 'smin'].includes(top.get(l.gi) ?? '')) floor.push(w);
+      assert.ok([...l.src, ...l.srcSince].every((id) => D.histFedSource(id)), w);
+    }
+    for (const m of D.histCommitteeMembers(day)) assert.equal(seat.get(m.gi)?.ch, m.ch, `${d0} ${m.code}`);
+  }
+  // a házelnök és a két ház frakcióvezetői egyetlen állandó bizottságot sem vezetnek
+  assert.deepEqual(floor, []);
+  assert.deepEqual(caucus, ['2009-01-21 SSGA00 chair']);
+});
+
+test('történelmi kezdőnapok: tisztségviselők és polgármesterek személyei, helye, szabálya és kormányzója', () => {
+  const pn = D.placeNames(), heads = D.mayorRows(), N = D.realCount(), split: string[] = [], both: string[] = [];
+  for (const { day, iso: d0 } of D.histStarts()) {
+    const O = D.histOfficers(day), M = D.histMayors(day); assert.deepEqual([O.length, M.length], [336, 982]);
+    const gov = new Map(D.governorTerms().filter((t) => t.start <= day && (t.end < 0 || day < t.end)).map((t) => [t.st, D.giOfState(t.person)])); let joint = 0;
+    for (const c of [...O, ...M]) { assert.equal(c.gi >= 0, c.key !== '' && c.status === 'held'); assert.ok(c.gi < N); if (c.gi < 0) continue; assert.equal(D.realKey(c.gi), c.key); assert.ok(c.src.length > 0 && c.src.every((id) => D.histOfficesSource(id)), c.key); assert.ok(c.party === '' || D.partyCode(c.party), c.party); assert.ok(c.since === '' || c.since <= d0); }
+    for (const o of O) if (o.gi >= 0) {
+      // aznap senki sem kormányzó és más tisztségviselő egyszerre
+      if (gov.get(o.st) === o.gi) both.push(`${d0} ${D.stInfo(o.st).usps} ${o.kind}`);
+      // közös listán választott kormányzóhelyettes: az eltérő párt tételesen felsorolva
+      if (o.kind === 'LG' && D.ruleAt(o.st, 'gov.lg.elect', day)?.v === 'j') { const g = D.governorPartyAt(o.st, day); joint++; if (g !== o.party) split.push(`${d0.slice(0, 4)} ${D.stInfo(o.st).usps} ${g}/${o.party}`); }
+    }
+    assert.ok(joint > 15, `${joint}`);
+    M.forEach((m, i) => { assert.equal(m.row, i); assert.ok(pn[heads[i].place]); if (m.gi >= 0) assert.ok(D.realTerms(m.gi).some((t) => t.code === 'M:' + D.placeGeoid(heads[i].place) && D.termActiveOn(t, day) !== false), `${d0} ${pn[heads[i].place]}`); });
+    const c = D.histOfficesCoverage(day); assert.equal(c.mayors.held, M.filter((m) => m.gi >= 0).length); assert.equal(c.officers.held, O.filter((o) => o.gi >= 0).length);
+  }
+  assert.deepEqual(both, []); assert.deepEqual(split, ['2009 MT D/R', '2009 PA D/R', '2017 AK I/D', '2017 AS D/I', '2025 MP R/I']);
+  assert.deepEqual(D.histMayors(D.START_DAY), []); assert.deepEqual(D.histOfficers(D.START_DAY), []); assert.deepEqual(D.histStarts().map((s) => D.histOfficerPending(s.day).filter((p) => p.gi >= 0).length), [0, 0, 0, 1, 1]);
+});
+
+test('történelmi kezdőnapok: tisztségviselői és polgármesteri pályaállomások', () => {
+  const days = D.histStarts().map((s) => s.day); let n = 0;
+  for (let i = 0; i < D.realCount(); i++) for (const t of D.realTerms(i)) if (t.on) { n++;
+    assert.ok(t.on.length > 0 && t.on.every((d) => days.includes(d) && D.termActiveOn(t, d) === true)); assert.deepEqual([t.end, t.endStatus, t.projected], [null, 'unknown', false]); assert.ok(t.start === null || t.start <= t.on[0]); assert.ok(t.since === undefined || (t.start === null && /^\d{4}(-\d\d)?$/.test(t.since))); assert.match(t.code, /^([LASTUE]O|M):/); }
+  assert.equal(n, 3139); assert.equal(D.termActiveOn(D.realTerms(D.realCount() - 1).find((t) => t.on)!, D.START_DAY), null);
+});
+
+test('történelmi kezdőnapok: egy tisztségnek egy napon egy betöltője van, a mai tábla kezdete mellett is', () => {
+  const S = D.histStarts(), holder = S.map(() => new Map<string, number>()), heads = D.cityHeads(), K = { LG: 'LO', AG: 'AO', SS: 'SO', TR: 'TO', AU: 'UO', SP: 'EO' } as const, not: string[] = [];
+  S.forEach((s, d) => { for (const o of D.histOfficers(s.day)) if (o.status === 'held' || o.status === 'vacant') holder[d].set(`${K[o.kind]}:${D.stInfo(o.st).usps}`, o.gi); for (const m of D.histMayors(s.day)) if (m.gi >= 0) holder[d].set('M:' + heads[m.row].geoid, m.gi); });
+  for (let i = 0; i < D.realCount(); i++) for (const t of D.realTerms(i)) { if (!/^(M|[LASTUE]O):/.test(t.code)) continue;
+    S.forEach((s, d) => { const h = holder[d].get(t.code); if (h !== undefined && h !== i) assert.notEqual(D.termActiveOn(t, s.day), true, `${s.iso} ${t.code} ${D.realKey(i)}`); });
+    if (t.not) { assert.equal(D.termActiveOn(t, D.START_DAY), true); assert.ok(t.start !== null && t.not.every((d) => d >= t.start! && D.termActiveOn(t, d) === false)); assert.equal(D.termActiveOn(t, t.not[t.not.length - 1] - 1), t.not[t.not.length - 1] - 1 < t.start! ? false : null); not.push(t.code + ' ' + t.not.map((d) => iso(d).slice(0, 4)).join(',')); } }
+  assert.deepEqual(not.sort(), ['M:0616532 2017,2021', 'M:0807850 2021', 'M:0883835 2021', 'M:2430325 2009,2017', 'M:4822660 2021', 'M:5176432 2017']);
+  S.forEach((s, d) => { for (const [code, gi] of holder[d]) if (gi >= 0) assert.ok(D.realTerms(gi).some((t) => t.code === code && D.termActiveOn(t, s.day) === true), `${s.iso} ${code}`); });
+});
+
+test('szócikkel bizonyított azonosság: a miniszter és a korábbi polgármester vagy főügyész egy személy', () => {
+  for (const [key, a, b] of [['x1c3ff9f9', 'C:DOL', 'M:2507000'], ['x4644515f', 'C:DOT', 'M:1871000'], ['x6c18e7ce', 'C:DOJ', 'AO:FL']]) { const T = D.realTerms(D.realByKey(key)).map((t) => t.code); assert.ok(T.includes(a) && T.includes(b), key); }
+  for (const q of ['Q15126384', 'Q7173106', 'Q7128915']) assert.equal(D.realByKey(q), -1);
+});
+
+test('az újabb történelmi táblák minősége soronként', () => {
+  assert.equal(D.gradeOf('hist-fed', 'lead'), 't'); assert.equal(D.gradeOf('hist-fed', 'law'), 'd'); assert.equal(D.gradeOf('hist-fed', 'ratio'), 'd'); assert.equal(D.gradeOf('hist-offices', 'may'), 't'); assert.ok(D.sourceOf('hist-offices', 'off').includes('hist-offices:wikipedia'));
+  for (const { day, iso: d0 } of D.histStarts()) { const y = d0.slice(0, 4);
+    D.histOfficers(day).forEach((c, i) => { assert.equal(D.gradeAt('hist-offices', 'off.' + y, i), c.status === 'u' ? null : c.grade); assert.equal(D.gradeAt('hist-offices', 'off.s.' + y, i), c.since === '' ? null : c.gradeSince); });
+    D.histMayors(day).forEach((c, i) => assert.equal(D.gradeAt('hist-offices', 'may.' + y, i), c.status === 'u' ? null : c.grade));
+    D.histCommitteeRatios(day).forEach((r, i) => { const g = D.gradeAt('hist-fed', 'ratio.' + y, i); assert.equal(g === null, r.kind === 'u'); assert.equal(g === 'd', r.kind === 'est'); });
+    D.histCommitteeLeaders(day).forEach((l, i) => { assert.equal(D.gradeAt('hist-fed', 'lead.' + y, i) === null, l.status === 'u'); assert.equal(D.gradeAt('hist-fed', 'lead.from.' + y, i) === null, l.since === ''); }); }
+  assert.throws(() => D.gradeAt('hist-offices', 'off.2005', 0), RangeError);
+});
+
 test('méretkeretek, tiszta tartalom, betöltés munka nélkül', async () => {
-  const DIR = new URL('../data/usa/', import.meta.url), cap: Record<string, number> = { geo: 1150000, units: 780000, lean: 300000, 'people-fed': 340000, 'people-state': 340000, rules: 150000, elections: 230000, places: 360000, economy: 130000, names: 60000, 'hist-geo': 240000, history: 170000 };
+  const DIR = new URL('../data/usa/', import.meta.url), cap: Record<string, number> = { geo: 1150000, units: 780000, lean: 300000, 'people-fed': 340000, 'people-state': 340000, rules: 150000, elections: 230000, places: 360000, economy: 130000, names: 60000, 'hist-geo': 240000, history: 170000, 'hist-fed': 90000, 'hist-offices': 330000 };
   const files = readdirSync(DIR).filter((f) => f.endsWith('.json')).sort(); assert.deepEqual(files, Object.keys(cap).map((k) => k + '.json').sort()); let total = 0;
   for (const f of files) { const b = readFileSync(new URL(f, DIR)); total += b.length; assert.ok(b.length <= cap[f.slice(0, -5)], `${f}: ${b.length}`); const t = b.toString('utf8'); assert.ok(!/\d{4}-\d\d-\d\dT\d\d:\d\d/.test(t), f + ': időbélyeg'); assert.ok(!/\/tmp\/|\/home\/|\/root\/|file:\/\/|[A-Z]:\\\\/.test(t), f + ': abszolút útvonal'); }
   assert.ok(total <= 4200000, `${total}`);
@@ -265,15 +346,15 @@ test('méretkeretek, tiszta tartalom, betöltés munka nélkül', async () => {
 });
 
 test('betöltési idő: a teljes csomag egy fájlba építve legfeljebb 50 ms egy új folyamatban', async () => {
-  // Elfogadott határ: 50 ms (mért: 35–38 ms, szinte teljes egészében a 3,3 MB adat beolvasása). A teszt a nyolc mérés legkisebbikét nézi, mert a tesztek párhuzamosan futnak; +20 % tartalék.
+  // Elfogadott határ: 50 ms (mért processzoridő tizennégy fájllal: 42 ms, szinte teljes egészében a 3,85 MB adat beolvasása). A teszt a nyolc mérés legkisebbikét nézi, mert a tesztek párhuzamosan futnak; +20 % tartalék. Terhelt gépen a falióra helyett a processzoridő dönt.
   // Terhelt gépen az abszolút idő nem mérvadó, ezért ugyanott, felváltva mérjük a puszta adatfájlok betöltését is: ha a 60 ms nem teljesül, a felület legfeljebb 40 %-kal és 6 ms-mal lehet lassabb a puszta adatnál (vagyis betöltéskor nem végez munkát).
   const dir = mkdtempSync(join(tmpdir(), 'usa-data-')); try {
     const opts = { bundle: true, minify: true, format: 'esm', target: 'es2022', write: false, logLevel: 'silent' } as const, DIR = new URL('../data/usa/', import.meta.url);
     const r = await build({ ...opts, entryPoints: [new URL('../src/usa/data.ts', import.meta.url).pathname] }), f = join(dir, 'b.mjs'); writeFileSync(f, r.outputFiles[0].text);
     const raw = join(dir, 'raw-entry.mjs'), names = readdirSync(DIR).filter((x) => x.endsWith('.json')).sort(); writeFileSync(raw, names.map((x, i) => `import d${i} from ${JSON.stringify(new URL(x, DIR).pathname)};`).join('\n') + `\nexport default [${names.map((_, i) => 'd' + i).join(', ')}];\n`);
     const r0 = await build({ ...opts, entryPoints: [raw] }), f0 = join(dir, 'raw.mjs'); writeFileSync(f0, r0.outputFiles[0].text);
-    const once = (file: string): number => { const o = spawnSync(process.execPath, ['--input-type=module', '-e', `const t = performance.now(); await import(${JSON.stringify(file)}); console.log(performance.now() - t)`], { encoding: 'utf8' }); assert.equal(o.status, 0, o.stderr); return +o.stdout; };
+    let cpu = Infinity; const once = (file: string): number => { const o = spawnSync(process.execPath, ['--input-type=module', '-e', `const c = process.cpuUsage(), t = performance.now(); await import(${JSON.stringify(file)}); const u = process.cpuUsage(c); console.log(performance.now() - t, (u.user + u.system) / 1000)`], { encoding: 'utf8' }); assert.equal(o.status, 0, o.stderr); const [ms, c] = o.stdout.split(' ').map(Number); cpu = file === f ? Math.min(cpu, c) : cpu; return ms; };
     let best = Infinity, base = Infinity; for (let i = 0; i < 8; i++) { best = Math.min(best, once(f)); base = Math.min(base, once(f0)); }
-    assert.ok(best < 60 || best <= base * 1.4 + 6, `betöltés: ${best.toFixed(1)} ms (a puszta adat ugyanott: ${base.toFixed(1)} ms)`);
+    assert.ok(best < 60 || cpu < 50 || best <= base * 1.4 + 6, `betöltés: ${best.toFixed(1)} ms, processzoridő ${cpu.toFixed(1)} ms (a puszta adat ugyanott: ${base.toFixed(1)} ms)`);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

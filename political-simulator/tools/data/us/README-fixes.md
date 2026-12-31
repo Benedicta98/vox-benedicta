@@ -96,3 +96,90 @@ a nem igazolható `u`. A `people-state.json` sorai harmadlagosak (`t`). Forrásj
 | `hist/federal/cabinet.csv` | változatlan, a `people-fed` építő új bemenete |
 
 A letöltött lapok és a keresési jegyzet a `$US_RAW/hist/fix/` alatt vannak (`wikipedia/`, `websearch/notes.md`), nincsenek a tárban. A régi bemenettel az új építők, az új bemenettel a régi építők megállnak.
+
+---
+
+# Második rész: a történelmi tisztségviselői és polgármesteri tábla által cáfolt cellák (`hist-offices`)
+
+Állapotnap: 2026-12-31. A javító szkript: `stage/hist2/fixes/apply.mjs` (`node apply.mjs <US_STAGE>`; mindig a `.before-hist2` eredetiből indul). Érintett fájlok: `rules.json`, `people-state.json`.
+A tagállami alkotmányok, törvények és a szövetségi törvénytár oldalait a hálózati beállítás elutasította: minden új érték a Wikipedia rögzített változatain és (`wsH`) keresési összefoglalókon alapul, ezért a cellák betűje `c`, a minőségjelük `t`.
+Kivétel Indiana korábbi értéke, amelyet a Book of the States mond ki (`o`, minőségjele `c`).
+
+## 1. Szabálycellák
+
+| cella | régi olvasat | új érték | a váltás napja | forrás |
+|---|---|---|---|---|
+| FL `exec.edu` | `a` minden napon | előtte `e` | 2003-01-07 | `wpFLDOE` (1377843862), `wpFLA8` (1386375971), `wsH` |
+| FL `exec.sos` | `a` minden napon | előtte `e` | 2003-01-07 | `wpFLA8`, `wpFLDOE`, `wsH` |
+| FL `exec.comp` | `e` minden napon | előtte `e`, utána **`x`** (a mai cella is) | 2003-01-07 | `wpFLCFO` (1390154614), `wpFLA8`, `wpFLDOE` |
+| MN `exec.treas` | `a` minden napon | előtte `e` | 2003-01-06 | `wpMNT` (1375782148), `wpMNA2` (1382551126) |
+| NJ `gov.lg`, `gov.lg.elect` | `1`, `j` minden napon | előtte `0`, `n` | 2009-11-03 (az első választás napja, mint Arizonánál) | `wpNJLG` (1386843485) |
+| NJ `gov.succ` | `lg` minden napon | előtte `ps` | 2010-01-19 (az első hivatalba lépés) | `wpNJLG` |
+| GU `exec.ag` | `e` minden napon | előtte `a` | 2003-01-06 (az első választott főügyész hivatalba lépése) | `wpGUAG` (1383625652), `wpGUM` (1386399068) |
+| IN `exec.edu` | `e` 2021 végéig (pontatlan dátum), utána `a` (`u`) | előtte `e`, utána `a` (`c`) | 2021-01-11 | `wpINSPI` (1390889553), `wsH`; a régi érték: `bos21` |
+| DC `exec.ag` | nem volt cella | előtte `a`, utána `e` (a mai cella is) | 2015-01-02 (az első választott főügyész hivatalba lépése) | `wpDCAG` (1373621505) |
+
+- A New Jersey-i sor (`gov.succ`) nem szerepelt a kutatási listában: a kormányzóhelyettes nélküli években az utód nem lehetett kormányzóhelyettes, a cikk a szenátus elnökét nevezi meg.
+- Florida pénzügyi ellenőrét a kézikönyv azért írta választottnak, mert a pénzügyi vezetőt mindkét oszlopban feltünteti; a tisztséget a kincstárnokéval vonták össze (`exec.treas` = `e` változatlan).
+- A változás napja mindenütt napra dokumentált. A 2001 előtti időszakot nem vizsgáltuk: a `0` kezdet ismeretlen kezdetet jelent.
+- Ellenőrzés: a `build-hist-offices.mjs` megáll, ha a tisztségviselői tábla 1 655 dokumentált módú cellájának bármelyike eltér a `ruleAt` értékétől.
+
+## 2. Mai polgármesteri sorok (`cityHeads()`, `mayorRows()`)
+
+| település | régi vezető, kezdet, jel | új vezető, kezdet, jel | bizonyíték (Wikipedia-változat) |
+|---|---|---|---|
+| Alhambra CA (0600884) | Jeffrey Koji Maloney, 2016-11-01, `h-` | ugyanaz, **nincs dokumentált kezdet**, `h-` | a testület tagjai egymást váltva polgármesterek; 2025-01-21-én Noya Wang volt az (1270782460), 2026-05-05-én a város oldalára hivatkozva Maloney (1352722226), és így áll 2026-12-30-án (1393975476). A 2016-os dátum nem ezé a megbízatásé |
+| Johnson City TN (4738320) | Todd Fowler, 2022-12-15, `h-` | ugyanaz, **2026-12** (hónap), `mr` | a lista szerint 2022–2024 között volt először polgármester, utána ketten követték (1332970232); a szócikk 2026-12-09-én még az elődöt (1390469407), 2026-12-18-án őt nevezi meg (1392299068) |
+| Odessa TX (4853388) | Javier Joven, 2021-12-15, `l-` | **Cal Hendrick, 2024** (év), `mr` | a polgármesterek listája (1392151352), a szócikk 2024-12-05 óta (1261275984) és ma (1393794517); az eskü napja nincs forrásból |
+| Richardson TX (4861796) | Amir Omar, 2023-05-01, `l-` | ugyanaz, **2025-05-13**, `h-` | a polgármester szócikke (1390562354); 2025-01-21-én még Bob Dubey volt hivatalban (1270795341) |
+| Vacaville CA (0681554) | Ron Rowlett, 2018-11-01, `l-` | **Sarah Chapman, 2026-12** (hónap), `mr` | a szócikk szerint 2026-ban választották meg, 2026-12-13 óta ő áll benne (1391215522, 1393806694), addig John Carli (1391214622); az eskü napja nincs forrásból |
+
+- A két hónapra pontos kezdet a szócikk váltásából következik: az utolsó változat, amely az elődöt nevezi meg, és az első, amely az utódot, ugyanarra a hónapra esik, az őszi választás után. A nap ismeretlen.
+- Az új vezetőknek nincs dokumentált pártmegjelölésük. Az elődöket a csomag megtartja a régi sorszámukon (a 2021-es kezdőnap polgármesterei); a két új személy a 9 048. és a 9 049. sor.
+- Következmény: Odessa, Richardson és Vacaville sora mostantól névvel beültethető (`seatable`), mert a megbízhatóság nem `l`.
+
+## 3. A motor gazdájának: mit olvas másként a 2027-01-01-i kezdőnap
+
+- `ruleAt`: FL `exec.comp` `e` → `x` (a motor a floridai számvevői helyet eddig is külön kezelte); DC `exec.ag` alapértelmezett `e` → dokumentált `e`; IN `exec.edu` értéke `a` maradt, betűje `u` → `c`.
+- `mayorRows()`: a fenti öt sor. `realCount()`: +2 a két új polgármesterrel (minden korábbi sorszám és kulcs változatlan), és további 2 344 a `hist-offices.json` személyeivel.
+
+## 4. Előkészített bemenetek
+
+| fájl | változás |
+|---|---|
+| `state-rules-government/state_rules.json` | FL `exec.comptroller`, IN `exec.education` módosítva, DC `exec.ag` új |
+| `state-rules-government/dated_fixes.csv` | 47 → 57 sor |
+| `local-officials/city_fixes.csv` | új: öt sor; a `cities_50k_mayors.csv` változatlan |
+
+A letöltött lapok és a keresési jegyzet: `$US_RAW/hist2/pack/` (`wikipedia/`, `websearch/notes.md`).
+
+---
+
+# Harmadik rész: a kész `hist-fed` és `hist-offices` független ellenőrzése utáni javítások
+
+Szkript: `stage/hist2/fixes/review.py` (`python3 -I review.py <U>`; mindig a `.before-review` eredetiből indul, hálózatot nem használ, a már letöltött lapváltozatokat olvassa). A mai állapot (2027-01-01) egyetlen celláját sem érinti.
+
+| tábla | változás |
+|---|---|
+| `hist2/mayors/mayors.csv` | 20 cella pártja (lent); két személy kulcsa a csomag meglévő kulcsára |
+| `hist2/officers/officers.csv` | egy személy kulcsa; két sor (2009 MA `TR`, 2021 MP `LG`) új `party_conflict` jelzője; a pártok változatlanok |
+| `hist2/mayors/party_dated.csv`, `hist2/officers/party_dated.csv` | új: az idézett életrajzok évszámos pártadatai és amit a kezdőnapra adnak (88, illetve 57 sor); az építő ezzel veti össze a tárolt pártot |
+| `hist2/mayors/name_variants.csv` | új: egy eltérő írásmód (Buena Park 2009) |
+| `hist2/committees/committee_leaders.csv` | 2021 SLIN00 elnöke `acting` jelzőt kapott (a csomagban `u`), 2017 BU00 elnökénél a megerősítő források száma 3 → 2 |
+
+| település, nap | régi párt | új párt | az életrajz változata |
+|---|---|---|---|
+| Las Vegas NV 2001; 2009 | I; I | D; nincs | 1388480230 |
+| New York NY 2009 | R | I | 1393447420 |
+| Miami FL 2009 | I | D | 1391688029 |
+| Las Cruces NM 2009, 2017, 2021 | I | D | 1379462169 |
+| Quincy MA 2009, 2017 | I | D | 1390298387 |
+| Cranston RI 2009, 2017 | I | R | 1391638639 |
+| Warren MI 2017, 2021 | D | I | 1393100241 |
+| Boynton Beach FL 2017; 2021 | D; D | R; I | 1380981831 |
+| Waukesha WI 2017; 2021 | I; I | R; nincs | 1352677263 |
+| North Las Vegas NV 2021 | R | nincs | 1365626878 |
+| Scranton PA 2021 | D | nincs | 1392824726 |
+| Detroit MI 2025 | D | I | 1393240631 |
+
+Szabály: az évszámos pártadat dönt; ha a váltás éve a kezdőnap éve és napja nincs, a párt nem dokumentált. A polgármesterlisták évszámos pártcímkéi (`listpages`) és a Wikidata keltezett párttagságai között nincs további eltérés.

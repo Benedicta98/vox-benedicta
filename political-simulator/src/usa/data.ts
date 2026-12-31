@@ -2,8 +2,8 @@
  * Az amerikai adatcsomag egyetlen olvasófelülete: a motor és a felület csak innen olvas (`src/usa/data.ts`), a `pack-*.ts` modulokat közvetlenül nem kell elérnie.
  *
  * Két részből áll:
- *  1. a tizenkét csomagmodul minden függvénye és típusa a saját nevén (`export *`): földrajz, egységek, pártállás, szövetségi és tagállami személyek, szabályok, választástörténet,
- *     települések, gazdaság, nevek, valamint a történelmi kezdőnapok (`histStarts`): régi körzetbeosztások (`histPlan`) és a kezdőnapi állapot (`histLegComposition`, `histLeaders`, `histCabinet`, `histPending`, népesség). Ezek dokumentációja a modulokban áll. Kivétel a `realNames`: innen a teljes csomag valós neveit adja (nem csak a tagállami személytárét);
+ *  1. a tizennégy csomagmodul minden függvénye és típusa a saját nevén (`export *`): földrajz, egységek, pártállás, szövetségi és tagállami személyek, szabályok, választástörténet,
+ *     települések, gazdaság, nevek, valamint a történelmi kezdőnapok (`histStarts`): régi körzetbeosztások (`histPlan`) és a kezdőnapi állapot (`histLegComposition`, `histLeaders`, `histCabinet`, `histPending`, népesség; költségvetés és bizottságok: `histFiscal`, `histCommitteeLeaders`; tagállami tisztségviselők és polgármesterek: `histOfficers`, `histMayors`). Ezek dokumentációja a modulokban áll. Kivétel a `realNames`: innen a teljes csomag valós neveit adja (nem csak a tagállami személytárét);
  *  2. az itt írt egységes felület: gerinc és keresők, laponkénti becslések, személyek közös sorszáma és állandó kulcsa, pártkódok, forrásminőség, függő változások.
  *
  * Alapszabályok:
@@ -36,6 +36,8 @@ import * as EC from './pack-economy.ts';
 import * as NM from './pack-names.ts';
 import * as HG from './pack-hist-geo.ts';
 import * as HS from './pack-history.ts';
+import * as HF from './pack-hist-fed.ts';
+import * as HO from './pack-hist-offices.ts';
 
 export * from './pack-geo.ts';
 export * from './pack-units.ts';
@@ -49,6 +51,8 @@ export * from './pack-economy.ts';
 export * from './pack-names.ts';
 export * from './pack-hist-geo.ts';
 export * from './pack-history.ts';
+export * from './pack-hist-fed.ts';
+export * from './pack-hist-offices.ts';
 
 const memo = new Map<string, unknown>();
 /** Egyszer számolt érték: az első hívás kiszámolja, a többi a tárolt példányt adja. */
@@ -276,16 +280,16 @@ export function profileKeys(): { key: UN.ProfileKey; hu: string; unit: string; p
 export type Grade = 'o' | 'c' | 'x' | 't' | 'u' | 'd';
 /** A betűk magyar magyarázata a felületnek. */
 export const GRADE_HU: Record<Grade, string> = { o: 'hivatalos elsődleges forrás', c: 'gondozott vagy tudományos gyűjtemény', x: 'külső tudományos becslés', t: 'harmadlagos forrás', u: 'nem igazolt', d: 'számított vagy becsült érték' };
-/** A csomag tizenkét adatfájlja. */
-export type PackFile = 'geo' | 'units' | 'lean' | 'people-fed' | 'people-state' | 'rules' | 'elections' | 'places' | 'economy' | 'names' | 'hist-geo' | 'history';
-export const PACK_FILES: readonly PackFile[] = ['geo', 'units', 'lean', 'people-fed', 'people-state', 'rules', 'elections', 'places', 'economy', 'names', 'hist-geo', 'history'];
+/** A csomag tizennégy adatfájlja. */
+export type PackFile = 'geo' | 'units' | 'lean' | 'people-fed' | 'people-state' | 'rules' | 'elections' | 'places' | 'economy' | 'names' | 'hist-geo' | 'history' | 'hist-fed' | 'hist-offices';
+export const PACK_FILES: readonly PackFile[] = ['geo', 'units', 'lean', 'people-fed', 'people-state', 'rules', 'elections', 'places', 'economy', 'names', 'hist-geo', 'history', 'hist-fed', 'hist-offices'];
 interface MetaLike { asOf: string; sources: { id: string; pub: string; title: string; url: string; got: string; lic: string; kind: string }[]; status: Record<string, string>; notes: string[] }
 /** Egy adatfájl fejléce: állapotnap, források, oszlopstátuszok, megjegyzések. */
 export function packMeta(file: PackFile): MetaLike {
   switch (file) {
     case 'geo': return GEO.geoMeta(); case 'units': return UN.unitsMeta(); case 'lean': return LN.leanMeta(); case 'people-fed': return FD.fedMeta() as unknown as MetaLike; case 'people-state': return SP.peopleStateMeta() as unknown as MetaLike;
     case 'rules': return RU.rulesMeta() as unknown as MetaLike; case 'elections': return EL.electionsMeta(); case 'places': return PL.placesMeta(); case 'economy': return EC.economyMeta(); case 'names': return NM.namesMeta();
-    case 'hist-geo': return HG.histGeoMeta(); case 'history': return HS.historyMeta();
+    case 'hist-geo': return HG.histGeoMeta(); case 'history': return HS.historyMeta(); case 'hist-fed': return HF.histFedMeta(); case 'hist-offices': return HO.histOfficesMeta();
   }
 }
 /** Egy forrás a források oldalához. */
@@ -333,7 +337,7 @@ export function sourceOf(table: string, column?: string, row?: number): string[]
   if (f === 'rules') { if (col.startsWith('fed.')) ids = RU.fedRuleCell(col.slice(4) as RU.FedRuleKey).src; else if (col.startsWith('st.')) { const k = col.slice(3) as RU.StRuleKey; ids = row === undefined ? [...new Set(Array.from({ length: NST }, (_, s) => RU.stRuleCell(s, k).src).flat())] : RU.stRuleCell(row, k).src; } else ids = byPrefix(SRC_MAP.rules!, col); }
   else if (f === 'elections') ids = electionSrc(col);
   else if (f === 'places') ids = PL.placesSourcesOf(col); else if (f === 'economy') ids = EC.economySourcesOf(col); else if (f === 'names') ids = NM.namesSourcesOf(col);
-  else if (f === 'hist-geo') ids = HG.histGeoSourcesOf(col); else if (f === 'history') ids = HS.historySourcesOf(col);
+  else if (f === 'hist-geo') ids = HG.histGeoSourcesOf(col); else if (f === 'history') ids = HS.historySourcesOf(col); else if (f === 'hist-fed') ids = HF.histFedSourcesOf(col); else if (f === 'hist-offices') ids = HO.histOfficesSourcesOf(col);
   else if (f === 'people-fed') {
     if (row !== undefined && (col === 'P' || col.startsWith('P.')) && !col.startsWith('P.d')) { const s = FD.fedPersonSources(row); ids = [col === 'P.b' || col === 'P.x' ? s.birth : s.identity].filter((x) => x); }
     else ids = byPrefix({ ...(FD.fedMeta() as unknown as { src: Record<string, string[] | string> }).src, ...FED_SRC }, col);
@@ -357,22 +361,30 @@ export function gradeOf(table: string, column?: string): Grade {
   return worstOf(sourceOf(f, col));
 }
 const byStatus = (f: PackFile, col: string): string => { const m = packMeta(f).status; let c = col; for (;;) { if (m[c] !== undefined) return m[c]; const k = c.lastIndexOf('.'); if (k < 0) break; c = c.slice(0, k); } const sub = Object.keys(m).filter((k) => col === '' || k.startsWith(col + '.')).map((k) => m[k]); if (!sub.length) throw new RangeError(`ismeretlen oszlop: ${f}.${col}`); return sub.every((s) => s === sub[0]) ? sub[0] : 'mixed'; };
+/** Egy kezdőnap napsorszáma az évéből; más évre hiba. */
+const histDayOf = (y: string): number => { const s = HS.histStarts().find((x) => x.iso.startsWith(y)); if (!s) throw new RangeError('nem történelmi kezdőév: ' + y); return s.day; };
 /** A történelmi táblák egy sorának minősége; `undefined`, ha az oszlop nem ilyen alakú. */
 function histGradeAt(f: PackFile, col: string, row: number): Grade | null | undefined {
   let m: RegExpExecArray | null;
   if (f === 'hist-geo' && (m = /^p\.(d1|d2|f2|x)\.(\d{3})$/.exec(col))) return (HG.histFaceGrade(+m[2], row) || null) as Grade | null;
   if (f === 'hist-geo' && (m = /^p\.pop\.(\d{3})$/.exec(col))) return HG.histDistricts(+m[1])[row].grade as Grade;
+  if (f === 'hist-fed' && (m = /^(lead|lead\.from|ratio|mem)\.(\d{4})$/.exec(col))) {
+    const day = histDayOf(m[2]); if (m[1] === 'mem') return HF.histCommitteeMembers(day)[row].grade as Grade; if (m[1] === 'ratio') { const r = HF.histCommitteeRatios(day)[row]; return r.kind === 'u' ? null : (r.grade as Grade); }
+    const l = HF.histCommitteeLeaders(day)[row]; return m[1] === 'lead' ? (l.status === 'u' ? null : (l.grade as Grade)) : l.since === '' ? null : (l.gradeSince as Grade);
+  }
+  if (f === 'hist-offices' && (m = /^(off|may)(\.s)?\.(\d{4})$/.exec(col))) { const day = histDayOf(m[3]), c = (m[1] === 'off' ? HO.histOfficerCells(day) : HO.histMayorCells(day))[row]; return m[2] ? (c.since === '' ? null : (c.gradeSince as Grade)) : c.status === 'u' ? null : (c.grade as Grade); }
   if (f !== 'history') return undefined;
   if ((m = /^pop\.cty\.(\d{4})$/.exec(col))) { const g = HS.histCountyPopGrades(+m[1])[row] as Grade; return g === 'u' ? null : g; }
   if ((m = /^leg\.(seats|by|vac|ctl|as)\.(\d{4})$/.exec(col))) {
-    const y = m[2], s = HS.histStarts().find((x) => x.iso.startsWith(y)); if (!s) throw new RangeError('nem történelmi kezdőév: ' + y); const c = HS.histLegComposition(s.day)[row];
+    const c = HS.histLegComposition(histDayOf(m[2]))[row];
     return (m[1] === 'by' && !Object.keys(c.by).length) || (m[1] === 'vac' && c.vacant < 0) || (m[1] === 'ctl' && c.control === '') ? null : (c.grade as Grade);
   }
   return undefined;
 }
 /**
  * Egy sor minősége a vegyes állapotú oszlopokban (profilok, megyei eredmények, települési és megyei pénzügyek, kormányzói beiktatási napok, szövetségi költségvetési évek, szabálycellák); más oszlopnál az oszlop betűje. `null` = a sorban nincs adat.
- * A történelmi táblákban az oszlop végén áll a Kongresszus vagy az év: `hist-geo` `p.d1.107` (sor: lap), `p.pop.107` (sor: `histDistricts` sora); `history` `pop.cty.2008` (sor: megye), `leg.by.2009` (sor: a kezdőnap `histLegComposition` sora).
+ * A történelmi táblákban az oszlop végén áll a Kongresszus vagy az év: `hist-geo` `p.d1.107` (sor: lap), `p.pop.107` (sor: `histDistricts` sora); `history` `pop.cty.2008` (sor: megye), `leg.by.2009` (sor: a kezdőnap `histLegComposition` sora);
+ * `hist-fed` `lead.2009`, `lead.from.2009` (a kezdet), `ratio.2009`, `mem.2009`; `hist-offices` `off.2009`, `may.2009`, és a kezdeté: `off.s.2009`, `may.s.2009` (sor: az azonos nevű lekérdezés sora).
  * A történelmi vezetők, kormánytagok és függő tények minősége magában a sorban van (`grade`).
  */
 export function gradeAt(table: string, column: string, row: number): Grade | null {
@@ -439,9 +451,9 @@ export interface RealPerson {
   born: number;
   /** 0 férfi, 1 nő, −1 = nincs dokumentált (vagy más) adat. */
   sex: 0 | 1 | -1;
-  /** Az elsődleges tábla: `fed` szövetségi, `st` tagállami és helyi személytár; `row` a sora ott. */
-  table: 'fed' | 'st'; row: number;
-  /** A személy sora a másik táblában (összevont személynél); −1 = nincs. */
+  /** Az elsődleges tábla: `fed` szövetségi, `st` tagállami és helyi személytár, `hist` csak egy történelmi kezdőnap tisztségviselője vagy polgármestere (`histOfficePeople`); `row` a sora ott. */
+  table: 'fed' | 'st' | 'hist'; row: number;
+  /** A személy sora a szövetségi, illetve a tagállami táblában; −1 = nincs. */
   fed: number; st: number;
   bioguide: string; wikidata: string;
   /** Az azonosítás minősége (a név és az azonosító forrása szerint). */
@@ -480,6 +492,8 @@ const DOC_SAME: readonly { name: string; st: string; fed: string; by: string }[]
 ];
 /** Dokumentáltan két külön ember azonos névkulccsal: [név, a szövetségi vagy első, illetve a másik tisztség jelének eleje]. A források két külön szócikkre hivatkoznak (Robert Garcia: „(California congressman)”, illetve „(California assemblymember)”; William F. Galvin, illetve William C. Galvin). */
 const DOC_DIFFERENT: readonly [string, string, string][] = [['Robert Garcia', 'H:CA', 'L:CA'], ['William F. Galvin', 'SO:MA', 'L:MA']];
+/** Történelmi kezdőnapok betöltői, akik azonos névkulcsú és tagállamú személytől dokumentáltan különböznek: John D. Cherry és Bill Schuette (Michigan; a törvényhozási tagnak külön szócikke van), Gary Singh (Manteca; 2025. január 21-én Union City polgármestere is ilyen nevű, a két tisztség egyszerre nem viselhető). */
+const HIST_DIFFERENT: ReadonlySet<string> = new Set(['Q6228121', 'Q862438', 'xdd6f9c2d']);
 
 /** Egy tagállami vagy helyi személy tisztségei: jel (`G:NJ`, `U:TX-014`, `M:3651000` …), tagállam, dokumentált kezdőnap (0 = nincs). */
 interface StOffice { code: string; st: number; day: number; gov: boolean }
@@ -535,13 +549,18 @@ function realIndex(): RealIndex {
       const a = stNames.get(k); if (a) a.push(i); else stNames.set(k, [i]);
     }
     for (const [f, i, why] of pend) if (ofSt[i] !== f && list[f].st < 0) dup.push({ a: f, b: ofSt[i], name: list[f].name, why });
-    dup.sort((x, y) => x.a - y.a || x.b - y.b);
     for (const p of list) if (p.fed >= 0) { const s = FD.fedPersonSources(p.fed); p.grade = worstOf([s.identity, s.birth].filter((x) => x).map((x) => 'people-fed:' + x)); }
+    // a történelmi kezdőnapok saját személyei a két személytár után, így a korábbi sorszámok nem mozdulnak
+    const nB = list.length; for (const p of HO.histOfficePeople()) list.push({ gi: nB + p.row, name: p.name, born: 0, sex: -1, table: 'hist', row: p.row, fed: -1, st: -1, bioguide: '', wikidata: p.wikidata, grade: 't' });
+    // azonos névkulcs és tagállam a tagállami személytárral, eltérő azonosító nélkül: feloldatlan, összevonás nincs
+    for (const p of HO.histOfficePeople()) for (const j of stNames.get(nk(p.name)) ?? []) { const q = SP.statePerson(j); if (!(p.wikidata && q.qid) && !HIST_DIFFERENT.has(p.key) && offs[j].some((o) => o.st === p.st)) dup.push({ a: ofSt[j], b: nB + p.row, name: p.name, why: 'azonos név ugyanabban a tagállamban, egy történelmi kezdőnap betöltőjével; a születési év vagy az azonosító hiányzik' }); }
+    dup.sort((x, y) => x.a - y.a || x.b - y.b);
     // állandó kulcsok
     const keys: string[] = [], byKey = new Map<string, number>(), broken: { key: string; gi: number[] }[] = [];
     for (const p of list) {
       let key = p.bioguide || p.wikidata;
       if (!key && p.fed >= 0) key = FD.fedPersonKey(p.fed);
+      if (!key && p.table === 'hist') key = HO.histOfficePeople()[p.row].key;
       if (!key) { const o = [...offs[p.st]].sort((a, b) => (a.day === 0 ? 1 : 0) - (b.day === 0 ? 1 : 0) || a.day - b.day || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0))[0]; key = 'x' + fnv(`${nk(p.name)}|${p.born}|${o ? o.code + '@' + o.day : '-@0'}|${o ? stInfo(o.st).usps : 'US'}`); }
       if (byKey.has(key)) { const b = broken.find((x) => x.key === key); if (b) b.gi.push(p.gi); else broken.push({ key, gi: [byKey.get(key)!, p.gi] }); let n = 2; while (byKey.has(key + '-' + n)) n++; key += '-' + n; }
       keys.push(key); byKey.set(key, p.gi);
@@ -561,6 +580,7 @@ export function giOfState(row: number): number { return row < 0 ? -1 : realIndex
  *  `<névkulcs>|<születési év vagy 0>|<tisztség jele>@<nap>|<egység>` szöveg 32 bites FNV-1a értéke.
  * A tisztség a legkorábbi ismert kezdőnapú, nap nélkülieknél a jel ábécérendjében első (szövetségi személynél `fedFirstOffice`, egység `US`; tagállaminál a jel `G:` kormányzó,
  * `LO:` `AO:` `SO:` `TO:` `UO:` tisztségviselő, `U:`/`L:` törvényhozási hely körzetkóddal, `CJ:` bírósági elnök, `M:` település GEOID-dal, `CX:` megye GEOID-dal; a nap 0, ha nincs dokumentálva; az egység postai kód).
+ * A történelmi kezdőnapok saját személyeinél a tisztség a legkorábbi dokumentált kezdőnapi hivatal (`EO:` a tagállami oktatási vezető), a kulcsot az építő képezi.
  * A kulcs nem függ a sorok sorrendjétől. A 3. eset megváltozhat, ha a forrás névalakja, születési éve vagy a személy tisztsége módosul. Ütközés: `realKeyCollisions()`.
  */
 export function realKey(gi: number): string { return realIndex().keys[gi]; }
@@ -573,11 +593,12 @@ export function realMerged(): readonly { gi: number; st: number; by: 'qid' | 'bi
 /** A feloldatlan lehetséges kettőzések (azonos névkulcs, ellentmondó adat és bizonyíték nélkül). A motor két külön személyként kezeli őket. */
 export function realUnresolved(): readonly PossibleDuplicate[] { return realIndex().dup; }
 
-/** A csomag minden valós személyneve ismétlődés nélkül: a két személytár névalakjai (rövidített és becenévvel képzett alak is, mind ékezet nélkül is), az elektori táblák jelöltjei, az országos harmadik jelöltek és a 2026-os győztesek. Kitalált szereplő ezeket nem kaphatja (`nameKey` szerint is összevetendő). */
+/** A csomag minden valós személyneve ismétlődés nélkül: a két személytár névalakjai (rövidített és becenévvel képzett alak is, mind ékezet nélkül is), a történelmi kezdőnapok tisztségviselői és polgármesterei a források más írásmódjaival együtt, az elektori táblák jelöltjei, az országos harmadik jelöltek és a 2026-os győztesek. Kitalált szereplő ezeket nem kaphatja (`nameKey` szerint is összevetendő). */
 export function realNames(): string[] {
   return once('names', () => {
     const s = new Set<string>(FD.fedRealNames()), add = (n: string): void => { const t = n.trim(); if (t.includes(' ')) { s.add(t); const a = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); if (a !== t) s.add(a); } };
     for (const n of SP.realNames()) add(n);
+    for (const n of HO.histOfficeNames()) add(n);
     for (const y of EL.ecYears()) { const e = EL.ecElection(y)!; for (const c of e.candidates) add(c.name); for (const c of e.vice) add(c.name); }
     for (const r of EL.senate2026()) add(r.winner); for (const r of EL.governors2026()) add(r.winner); for (const r of EL.otherWinners()) add(r.name);
     for (const y of EL.presYears()) for (let i = 0; i < 51; i++) { const n = EL.presState(y, i)?.thirdName; if (n) add(n); }
@@ -619,6 +640,21 @@ export function governorRows(): readonly GovernorRow[] {
 export function governorPartyAt(st: number, day: number): string { const T = SP.governorTerms(); for (let i = T.length - 1; i >= 0; i--) if (T[i].st === st && T[i].start <= day && (T[i].end < 0 || day < T[i].end)) return stPar(SP.governorPartyOn(i, day)); return ''; }
 /** A tagállami tisztségviselők 2026-12-31-én (kormányzóhelyettes, főügyész, államtitkár, dokumentált kincstárnok és számvevő). Harmadlagos forrás. */
 export function officerRows(): readonly (SP.StateOfficer & { gi: number; partyCode: string; grade: Grade })[] { return once('off', () => SP.stateOfficers().map((o) => ({ ...o, gi: giOfState(o.person), partyCode: stPar(o.party), grade: 't' }))); }
+
+// ---- a történelmi kezdőnapok tisztségviselői és polgármesterei közös sorszámmal
+/** Egy tagállami végrehajtó tisztség a kezdőnapon; `gi`: a betöltő közös sorszáma, −1 = nincs megnevezett betöltő (`status`). */
+export type HistOfficer = HO.HistOfficerCell & { gi: number };
+/** Egy település polgármestere a kezdőnapon; `gi`: közös sorszám, −1 = nincs dokumentált betöltő. */
+export type HistMayor = HO.HistMayorCell & { gi: number };
+/** Egy függő tisztségviselői kinevezés közös sorszámmal. */
+export type HistOfficerPend = HO.HistOfficerPending & { gi: number };
+const withGi = <T extends { key: string }>(name: string, day: number, rows: (day: number) => readonly T[]): readonly (T & { gi: number })[] => (HS.histStartAt(day) ? once(name + day, () => rows(day).map((c) => ({ ...c, gi: c.key === '' ? -1 : realByKey(c.key) }))) : []);
+/** A tagállamok és területek választott végrehajtó tisztségei egy történelmi kezdőnapon (56 × 6 sor, `histOfficerCells` sorrendje). Csak a kezdőnapokra; más napra üres. Harmadlagos forrás, soronkénti minőséggel. */
+export function histOfficers(day: number): readonly HistOfficer[] { return withGi('ho', day, HO.histOfficerCells); }
+/** A 982 település polgármestere egy történelmi kezdőnapon, a `mayorRows()` sorrendjében. Csak a kezdőnapokra; más napra üres. Harmadlagos forrás, soronkénti minőséggel. */
+export function histMayors(day: number): readonly HistMayor[] { return withGi('hm', day, HO.histMayorCells); }
+/** A kezdőnapon eldöntött, de még nem hatályos tisztségviselői kinevezések (2021 és 2025, egy-egy sor); a hivatalba lépés napja akkor nem volt ismert. */
+export function histOfficerPending(day: number): readonly HistOfficerPend[] { return withGi('hq', day, HO.histOfficerPendingCells); }
 
 /** Egy tagállami kamara évjárata és a 2027-re megválasztott összetétel. */
 export interface ChamberInfo {
@@ -710,7 +746,7 @@ export function countyHeadRows(): readonly (SP.CountyHead & { gi: number; partyC
 
 /** Egy dokumentált tisztség a személy pályájából. */
 export interface RealTerm {
-  /** Jel: `P`, `VP`, `H:TX-7`, `D:VI`, `S:OH-3`, `C:DOS` miniszter, `J` bíró, `X:<kulcs>` kongresszusi vezető, `G:`, `LO:`, `AO:`, `SO:`, `TO:`, `UO:`, `U:`, `L:`, `CJ:`, `M:`, `CX:`. */
+  /** Jel: `P`, `VP`, `H:TX-7`, `D:VI`, `S:OH-3`, `C:DOS` miniszter, `J` bíró, `X:<kulcs>` kongresszusi vezető, `G:`, `LO:`, `AO:`, `SO:`, `TO:`, `UO:`, `EO:` (oktatási vezető, csak a történelmi kezdőnapokról), `U:`, `L:`, `CJ:`, `M:`, `CX:`. */
   code: string;
   /** Magyar megnevezés. */
   hu: string;
@@ -728,6 +764,10 @@ export interface RealTerm {
   /** Az állapotnap után kezdődő (megválasztott, bejelentett) tisztség: előrejelzés. */
   projected: boolean;
   grade: Grade; src: string[];
+  /** Csak a történelmi kezdőnapok tisztségviselőinél és polgármestereinél: a kezdőnapok, amelyekre a betöltés dokumentált; és a kezdet, ha csak az éve vagy a hónapja ismert (`ÉÉÉÉ`, `ÉÉÉÉ-HH`; a `start` ilyenkor `null`). */
+  on?: number[]; since?: string;
+  /** Csak a mai tábla nyitott tisztségénél: azok a kezdőnapok, amelyekre a `start` után más betöltő (vagy betöltetlen tisztség) dokumentált. A `start` ekkor nem a megszakítás nélküli szolgálat kezdete: cikluskorlátba nem számítható. */
+  not?: number[];
 }
 /** A tisztségek a táblák szerint, a másik tisztségbe lépésből levezetett zárónapok nélkül. */
 function rawTerms(): RealTerm[][] {
@@ -758,9 +798,37 @@ function rawTerms(): RealTerm[][] {
     for (const c of SP.stateCourts()) add(giOfState(c.chief), 'CJ:' + U(c.st), `a tagállami legfelső bíróság elnöke (${H(c.st)})`, c.st, null, null, '', 't', SS('ct'));
     const pn = PL.placeNames(); mayorRows().forEach((m, i) => { const cy = SP.cityHeads()[i], nm = m.place >= 0 ? pn[m.place] : cy.geoid, code = 'M:' + cy.geoid, t = m.title || 'településvezető'; add(m.gi, code, `${t} (${nm})`, m.st, cy.startPrecision === 3 ? null : nn(m.start), null, m.party, m.grade, SS('city')); if (m.next) add(m.next.gi, code, `${t} (${nm})`, m.st, nn(m.next.day), null, m.next.party, 't', SS('city')); });
     const C = countyCols(); for (const h of countyHeadRows()) add(h.gi, 'CX:' + C.geoid[h.county], `megyei vezető (${C.name[h.county]})`, C.st[h.county], nn(h.start), null, h.partyCode, h.grade, SS('cx'));
+    histOfficeTerms((gi, t) => { out[gi].push(t); }, out);
     const ord = (t: RealTerm): number => t.start ?? 1e9; for (const a of out) a.sort((x, y) => ord(x) - ord(y) || (x.code < y.code ? -1 : x.code > y.code ? 1 : 0));
     return out;
   });
+}
+const HIST_OFFICE: Record<HO.HistOfficeKind, [string, string]> = { LG: ['LO', SP.STATE_OFFICE_HU.L], AG: ['AO', SP.STATE_OFFICE_HU.A], SS: ['SO', SP.STATE_OFFICE_HU.S], TR: ['TO', SP.STATE_OFFICE_HU.T], AU: ['UO', SP.STATE_OFFICE_HU.U], SP: ['EO', 'oktatási vezető'] };
+/**
+ * A történelmi kezdőnapok tisztségviselői és polgármesterei pályaállomásként. Egy személy azonos tisztségének több kezdőnapja egy állomás, ha a dokumentált kezdet azonos, vagy a későbbi sor kezdete nem későbbi a korábbi kezdőnapnál (megszakítás nélküli szolgálat).
+ * Ha közben a dokumentált párt más lett, a későbbi nap külön állomás kezdet nélkül, mert a váltás napja nem dokumentált. Egy adott kezdőnap pártját a `histOfficers` / `histMayors` sora mondja ki.
+ * Ha a mai tábla azonos tisztségű sora már a kezdőnap előtt kezdődik, az a sor írja le a szolgálatot, kivéve, ha egy későbbi kezdőnapra más betöltő dokumentált (`not`). A vég nem dokumentált (`unknown`).
+ */
+function histOfficeTerms(push: (gi: number, t: RealTerm) => void, now: readonly (readonly RealTerm[])[]): void {
+  const last = new Map<string, RealTerm & { on: number[] }>(), split = new Set<RealTerm>(), pn = PL.placeNames(), heads = SP.cityHeads();
+  // a mai tábla kezdete és egy kezdőnapon dokumentált másik betöltő ellentmondása
+  const open = new Map<string, [number, RealTerm]>(); now.forEach((T, gi) => { for (const t of T) if (!t.projected && t.end === null && t.start !== null && /^([LASTU]O|M):/.test(t.code)) open.set(t.code, [gi, t]); });
+  const clash = (code: string, day: number, gi: number): void => { const o = open.get(code); if (o && o[0] !== gi && o[1].start! <= day) (o[1].not ??= []).push(day); };
+  for (const { day } of HS.histStarts()) {
+    for (const o of histOfficers(day)) if (o.status === 'held' || o.status === 'vacant') clash(`${HIST_OFFICE[o.kind][0]}:${stInfo(o.st).usps}`, day, o.gi);
+    for (const m of histMayors(day)) if (m.gi >= 0) clash('M:' + heads[m.row].geoid, day, m.gi);
+  }
+  const put = (c: { gi: number; since: string; sincePrec: HO.HistSincePrec; party: string; grade: string }, day: number, code: string, hu: string, st: number, src: string[]): void => {
+    if (c.gi < 0 || now[c.gi].some((t) => t.code === code && !t.on && !t.projected && t.end === null && t.start !== null && t.start <= day && !t.not?.some((d) => d > day))) return;
+    const k = c.gi + code, p = last.get(k), from = c.sincePrec === 'd' ? parseDay(c.since) : null, cont = p !== undefined && c.since !== '' && (c.since === (p.since ?? (p.start === null ? '' : iso(p.start))) || (c.sincePrec === 'd' ? from! <= p.on[p.on.length - 1] : c.since < iso(p.on[p.on.length - 1]).slice(0, c.since.length)));
+    if (cont && p.party === c.party) { p.on.push(day); if (!split.has(p) && p.start === null && c.since.length > (p.since ?? '').length && c.since.startsWith(p.since ?? '')) { p.start = from; if (from === null) p.since = c.since; else delete p.since; } return; }
+    const t = { code, hu: `${hu} (a vége nincs dokumentálva)`, st, start: cont ? null : from, end: null, endStatus: 'unknown' as const, party: c.party, projected: false, grade: c.grade as Grade, src, on: [day], ...(!cont && (c.sincePrec === 'y' || c.sincePrec === 'm') ? { since: c.since } : {}) }; last.set(k, t); if (cont) split.add(t); push(c.gi, t);
+  };
+  const so = sourceOf('hist-offices', 'off'), sm = sourceOf('hist-offices', 'may');
+  for (const { day } of HS.histStarts()) {
+    for (const o of histOfficers(day)) { const [c, hu] = HIST_OFFICE[o.kind], s = stInfo(o.st); put(o, day, `${c}:${s.usps}`, `${hu} (${s.hu})`, o.st, so); }
+    for (const m of histMayors(day)) { const h = heads[m.row], i = PL.placeIndexByGeoid(h.geoid); put(m, day, 'M:' + h.geoid, `${m.title || 'településvezető'} (${i >= 0 ? pn[i] : h.geoid})`, h.st, sm); }
+  }
 }
 /** Egy dokumentált eredményből levezetett megüresedés: a személy `term` tisztségét a `next` tisztség első napján (`day`) hagyja el. */
 interface Vacated { gi: number; term: RealTerm; next: RealTerm; day: number }
@@ -783,16 +851,19 @@ function allTerms(): RealTerm[][] {
 }
 /**
  * Betölti-e a személy a tisztséget egy adott napon: `true` igen, `false` nem, `null` nem dönthető el a dokumentált adatokból (ismeretlen kezdő- vagy zárónap). A 2026-12-30 utáni napokra az eredmény előrejelzés.
- * Kezdőnap nélküli nyitott tisztség a betöltők napjától (`HOLDERS_DAY`) számít folyamatosnak.
+ * Kezdőnap nélküli nyitott tisztség a betöltők napjától (`HOLDERS_DAY`) számít folyamatosnak. A történelmi kezdőnapokon dokumentált betöltés (`on`) azokra a napokra `true`.
+ * Ha egy kezdőnapon más betöltő dokumentált (`not`), arra a napra `false`, a mai tábla kezdete és az utolsó ilyen nap között `null`.
  */
 export function termActiveOn(t: RealTerm, day: number): boolean | null {
+  if (t.on?.includes(day)) return true;
+  if (t.not && (t.start === null || day >= t.start) && day <= t.not[t.not.length - 1]) return t.not.includes(day) ? false : null;
   if (t.start !== null && day < t.start) return false;
   if (t.end !== null) return day >= t.end ? false : t.start === null && day < HOLDERS_DAY ? null : true;
   return t.endStatus === 'unknown' ? null : t.start === null && day < HOLDERS_DAY ? null : true;
 }
 /**
  * Egy valós személy dokumentált tisztségei a csomag minden táblájából egyesítve, kezdőnap szerint (nap nélküliek a végén). Nem teljes életpálya: a Kongresszus 1993-tól, a kormányzók 1989-től,
- * a többi tisztség csak a 2026 végi állapotra van a csomagban; a hiányzó időszak nem jelenti, hogy a személynek nem volt tisztsége.
+ * a tagállami tisztségviselők és a polgármesterek az öt történelmi kezdőnapra (az oktatási vezetők csak azokra) és a 2026 végi állapotra, a többi tisztség csak a 2026 végi állapotra van a csomagban; a hiányzó időszak nem jelenti, hogy a személynek nem volt tisztsége.
  */
 export function realTerms(gi: number): readonly RealTerm[] { return allTerms()[gi]; }
 /** DW-NOMINATE pályaérték [1. dimenzió, 2. dimenzió], −1 … 1, vagy `null`. Külső becslés (`x`); megjelenítéskor kötelező: `fedVoteviewCitation()`. */

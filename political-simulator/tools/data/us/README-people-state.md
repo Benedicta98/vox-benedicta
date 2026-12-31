@@ -1,7 +1,7 @@
 # `data/usa/people-state.json` – tagállami és helyi személyek, tagállami intézmények (gazda: `state`)
 
 Építő: `tools/data/us/build-people-state.mjs` · olvasó: `src/usa/pack-people-state.ts` · teszt: `tests/usa-data-people-state.test.ts` ·
-méret: **265 798 bájt** (keret: 340 000) · állapotnap: 2026-12-30 · a személytár 9 048 valós személyt tartalmaz.
+méret: **266 256 bájt** (keret: 340 000) · állapotnap: 2026-12-30 · a személytár 9 050 valós személyt tartalmaz.
 
 ```
 node tools/data/us/build-people-state.mjs          # kb. 1 másodperc; kétszer futtatva bájtra azonos kimenet
@@ -30,7 +30,7 @@ dokumentált párt, `-` = betöltetlen hely.
 | tábla | tartalom | sorok | bájt |
 |---|---|---|---|
 | `par` | pártkódok: D, R, I, NP, PNP, PPD, PIP, PD, G, FWD, L, AIP, IPM, DSA, PRG, O (egyéb: itt a Covenant párt) | 16 | 83 |
-| `ppl` | személytár: név, születési év, nem, Wikidata-azonosító, az azonosítás alapja | 9 048 | 171 695 |
+| `ppl` | személytár: név, születési év, nem, Wikidata-azonosító, az azonosítás alapja | 9 050 | 171 734 |
 | `gov` | kormányzói hivatali idők 1989-től (a fővárosnál polgármesteri), pártváltások, a 2026-12-31-i hivatalban lévők, megválasztottak, újraválasztottak | 405 idő, 6 váltás, 56 + 56, 24, 14 | 6 771 |
 | `off` | kormányzóhelyettes, főügyész, államtitkár, kincstárnok, számvevő 2026-12-31-én | 49 + 56 + 56 + 13 + 20 = 194 | 5 102 |
 | `inc` | megválasztott utódok (nem kormányzók) | 25 | 492 |
@@ -40,10 +40,10 @@ dokumentált párt, `-` = betöltetlen hely.
 | `xd` | a gerincen kívüli körzetek (lebegő, listás, elnöki, törzsi) | 47 | 1 195 |
 | `lead` | kamarai vezetők | 47 | 909 |
 | `ct` | legfelső fokú bíróságok | 52 | 3 121 |
-| `city` | a legalább 50 000 lakosú 982 város és település vezetője | 982 (+3 utód) | 24 452 |
+| `city` | a legalább 50 000 lakosú 982 város és település vezetője | 982 (+3 utód) | 24 458 |
 | `t50` | az 50 legnagyobb város polgármesterlistájának mezői | 50 | 761 |
 | `cx` | megyei vezetők | 153 | 4 131 |
-| `meta` | változat, állapotnap, 23 forrás, 125 oszlopstátusz, 16 megjegyzés | | 12 672 |
+| `meta` | változat, állapotnap, 24 forrás, 125 oszlopstátusz, 16 megjegyzés | | 13 085 |
 
 ## 2. Források
 
@@ -64,6 +64,7 @@ dokumentált párt, `-` = betöltetlen hely.
 | `wp-m50` | Wikipedia (en): List of mayors of the 50 largest cities in the United States | https://en.wikipedia.org/w/index.php?oldid=1392127323 | 2026-12-17 | CC BY-SA 4.0 | harmadlagos |
 | `wp-cex` | Wikipedia (en): County executive | https://en.wikipedia.org/w/index.php?oldid=1391713648 | 2026-12-15 | CC BY-SA 4.0 | harmadlagos |
 | `wp-ib` | Wikipedia (en): város-, megye- és polgármester-szócikkek adatlapjai | https://en.wikipedia.org/ | 2026 végi változatok (a változatszám a stage-fájlok soraiban) | CC BY-SA 4.0 | harmadlagos |
+| `wp-city` | Wikipedia (en): öt felülvizsgált polgármester szócikkei és listái (a változatszámok a fejlécben) | https://en.wikipedia.org/w/index.php?oldid=1393806694 | 2026 decemberi változat | CC BY-SA 4.0 | harmadlagos |
 | `wp-gpr` | Wikipedia (en): List of governors of Puerto Rico | https://en.wikipedia.org/w/index.php?oldid=1393047597 | 2026 decemberi változat | CC BY-SA 4.0 | harmadlagos |
 | `wp-gmp` | Wikipedia (en): List of governors of the Northern Mariana Islands | https://en.wikipedia.org/w/index.php?oldid=1391487611 | 2026 decemberi változat | CC BY-SA 4.0 | harmadlagos |
 | `wp-gas` | Wikipedia (en): List of governors of American Samoa | https://en.wikipedia.org/w/index.php?oldid=1392885831 | 2026 decemberi változat | CC BY-SA 4.0 | harmadlagos |
@@ -123,6 +124,7 @@ Az építő ezekből a stage-fájlokból olvas:
 | `state-officials/os_chambers.csv` (102), `os_districts.csv` (6 913) | `os_districts.py` |
 | `state-officials/legislators_current.csv` (7 445), `chamber_composition.csv` (102) | `os_people.py` |
 | `state-officials/wp_legislature_composition.csv` (99), `wp_territorial_legislatures.csv` (9) | `wp_legislatures.py` |
+| `local-officials/city_fixes.csv` (5; öt felülvizsgált várossor, `README-fixes.md` 2. rész) | `stage/hist2/fixes/apply.mjs` |
 | `local-officials/cities_50k_mayors.csv` (982), `_wd_city_heads.csv` | `p11_cities.py`, `p05_wd_heads.py` |
 | `local-officials/wp_mayors_top50.csv` (50) | `p06_wp_lists.py` |
 | `local-officials/county_executives.csv`, `counties_heads.csv` | `p14_counties.py`, `p17_wp_county_infobox.py` |
@@ -192,7 +194,7 @@ a címszótárak státusza „doc” (a dokumentált sorokból gépiesen követk
 | `ct.nm/n/bd/cj/cjy/sel/ty/ra` | bíróság neve, létszáma, pártmegoszlása [D, R, független, betöltetlen] vagy `null`, elnöke, az elnökség kezdőéve, kiválasztás, ciklushossz (−1 = élethosszig), nyugdíjkorhatár | dokumentált (Wikipedia) |
 | `city.p/par/s/t/f/nj/ne`, `city.inc` | vezető, pártmegjelölés, hivatalba lépés, cím, az önkormányzat formája, jogi pártonkívüliség, következő választás, megnevezett utód | dokumentált (soronkénti forrásjel: `ps`, `ss`, `fs`) |
 | `city.c` | megbízhatósági betű (h, m, l, n) | **becslés** (az egyező források száma) |
-| `city.cn` | a vezető nevének forrásütközése: `-` nincs (727 sor), `r` megoldott (74), `u` megoldatlan (181) | **becslés**: a felderítő megjegyzéseiből képzett szabály. `r`, ha a felderítő feloldotta, vagy az eltérés írásváltozat, becenév, a hivatalban lévő kezdőnapja előtti állítás, vagy 1936 előtt született (nyilvánvalóan korábbi) személy; minden más `u` |
+| `city.cn` | a vezető nevének forrásütközése: `-` nincs (725 sor), `r` megoldott (76), `u` megoldatlan (181) | **becslés**: a felderítő megjegyzéseiből képzett szabály. `r`, ha a felderítő feloldotta, vagy az eltérés írásváltozat, becenév, a hivatalban lévő kezdőnapja előtti állítás, vagy 1936 előtt született (nyilvánvalóan korábbi) személy; minden más `u` |
 | `t50.row`, `t50.el` | a lista sorrendje, a megnyert választások évei | dokumentált |
 | `cx.t/p/par/s` | megyei vezetői tisztség, betöltője, pártja, hivatalba lépése | dokumentált |
 | `cx.cf` | megbízhatósági betű | **becslés** |
@@ -311,6 +313,7 @@ Wikidata-azonosító: 1 115-nél. Öt kormányzó születési éve eltér az NGA
 - Városok: 108 egységnél nincs megnevezett vezető; pártmegjelölés 595-nél, hivatalba lépés 550-nél, a tisztség címe 99 megnevezett vezetőnél,
   az önkormányzat formája 251-nél hiányzik; a jogi pártonkívüliség és a következő választás éve csak az 50 legnagyobb városra dokumentált;
   a polgármesterek neme szinte sehol (7), születési éve 183-nál van meg.
+- Két személynek (Odessa és Vacaville korábbi polgármestere) a mai állapotban nincs tisztsége: a sorszámuk és a kulcsuk maradt, mert a `hist-offices.json` 2021-es sorai rájuk hivatkoznak.
 - Városok, forrásütközés: 181 sorban a források más-más vezetőt neveznek meg (22 `h`, 153 `m`, 5 `l`, 1 `n` megbízhatóságú). A csomag a legjobban alátámasztott nevet adja, de a `h` nélküli megoldatlan sorokat
   a motor nem ültetheti be névvel (`mayorRows().seatable`).
 - **Utódok:** a 2026 novemberében megválasztott főügyészek, államtitkárok, kincstárnokok és számvevők közül csak három ismert (1–1 főügyész, államtitkár és számvevő). Ahol nincs `inc` sor, ott az utód

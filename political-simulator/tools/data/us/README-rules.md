@@ -1,7 +1,7 @@
 # `data/usa/rules.json` – intézményi és választási szabályok (gazda: `rules`)
 
 Építő: `tools/data/us/build-rules.mjs` · olvasó és kulcskatalógus: `src/usa/pack-rules.ts` · teszt: `tests/usa-data-rules.test.ts` ·
-méret: **87 911 bájt** (keret: 150 000) · állapotnap: 2026-12-30.
+méret: **90 691 bájt** (keret: 150 000) · állapotnap: 2026-12-30.
 
 ```
 node tools/data/us/build-rules.mjs          # ≈0,4 másodperc; kétszer futtatva bájtra azonos kimenet
@@ -17,7 +17,7 @@ könyvtárból (`US_RESEARCH` felülírja). Nyers fájlt az építő nem olvas. 
 | `spine.json` | a közös egységsorrend (56 egység, FIPS-sorrend) |
 | `state-rules-government/state_rules.json` | kormányzati szabályok egységenként (93 kulcs, 4 352 cella, bizonyítási szinttel és évjárattal) |
 | `state-rules-government/bos2021/bos2021_state_rules.json`, `bos2021_rows.json`, `bos2021_footnotes.json` | a Book of the States 2021 tábláinak sorai és lábjegyzetei: az építő innen kódolja azt, amit az összevont tábla csak lábjegyzetjellel jelöl |
-| `state-rules-government/dated_fixes.csv` | dátumozott korábbi értékek (47 sor): kamarai létszámok, törvényhozási cikluskorlátok, két tisztség (`README-fixes.md`) |
+| `state-rules-government/dated_fixes.csv` | dátumozott korábbi értékek (57 sor): kamarai létszámok, törvényhozási cikluskorlátok, tagállami tisztségek (`README-fixes.md`) |
 | `state-rules-elections/state_election_rules.json` | választási szabályok (51 egység × 31 tétel, változáslistákkal) |
 | `state-rules-elections/fec_primary_dates_2012_2026.csv` | az FEC előválasztási naptárai (670 sor) |
 | `state-rules-elections/pres_nominating_contests_wikipedia.csv` | elnökjelölő versenyek 2012–2024 (364 sor) |
@@ -35,10 +35,10 @@ szövegek. Egységsorrend: a közös gerinc 56 egysége (`st.u` megismétli a po
 
 | tábla | tartalom | sorok | bájt |
 |---|---|---|---:|
-| `meta` | változat, állapotnap, 62 forrás, 257 státuszkulcs, 6 megjegyzés | | 21 319 |
-| `st` | tagállami cellák kulcsonként 56 egységre: `keys`, `t` (típus), `dom` (értékkészlet), `v` (értékek), `p` (bizonyítási betűk), `s` (forráscsoport-index) | 139 kulcs × 56 = 7 784 cella | 39 642 |
-| `ss` | forráscsoportok: `[évjárat, forrásindex…]` | 130 | 1 352 |
-| `ch` | tagállami változáslista (korábbi értékek): kulcs, egység, kezdet, vég, érték, betű, forráscsoport | 246 | 4 307 |
+| `meta` | változat, állapotnap, 73 forrás, 257 státuszkulcs, 6 megjegyzés | | 23 663 |
+| `st` | tagállami cellák kulcsonként 56 egységre: `keys`, `t` (típus), `dom` (értékkészlet), `v` (értékek), `p` (bizonyítási betűk), `s` (forráscsoport-index) | 139 kulcs × 56 = 7 784 cella | 39 831 |
+| `ss` | forráscsoportok: `[évjárat, forrásindex…]` | 140 | 1 463 |
+| `ch` | tagállami változáslista (korábbi értékek): kulcs, egység, kezdet, vég, érték, betű, forráscsoport | 255 | 4 443 |
 | `fed` | szövetségi cellák: `keys`, `t`, `dom`, `v`, `p`, `s`, `r` (az értéket igazoló szövetségi szabályok azonosítói) | 66 kulcs | 2 497 |
 | `fch` | szövetségi változáslista | 14 | 375 |
 | `ir` | az 52 előkészített szövetségi szabály: azonosító, témakör, jogszabályhely, megnyitott-e az elsődleges szöveg, forrás | 52 | 3 176 |
@@ -121,11 +121,22 @@ forrásból átvett leíró szöveg nincs benne. A lábjegyzetek és a források
 | `wpMPAG` | Wikipedia | [Attorney General of the Northern Mariana Islands](https://en.wikipedia.org/w/index.php?oldid=1373633988) | tertiary | CC BY-SA 4.0 (csak tények) |
 | `wpMS20` | Wikipedia | [2020 Mississippi elections](https://en.wikipedia.org/w/index.php?oldid=1385026928) | tertiary | CC BY-SA 4.0 (csak tények) |
 | `wsF` | keresési összefoglalók (Ballotpedia, NCSL, Justia, tagállami oldalak) | pack-fixes: web search notes 2026-12-30 | tertiary | csak tények, szöveg nélkül |
+| `wpFLA8` | Wikipedia | [1998 Florida Amendment 8](https://en.wikipedia.org/w/index.php?oldid=1386375971) | tertiary | CC BY-SA 4.0 (csak tények) |
+| `wpFLDOE` | Wikipedia | [Florida Department of Education](https://en.wikipedia.org/w/index.php?oldid=1377843862) | tertiary | CC BY-SA 4.0 (csak tények) |
+| `wpFLCFO` | Wikipedia | [Chief Financial Officer of Florida](https://en.wikipedia.org/w/index.php?oldid=1390154614) | tertiary | CC BY-SA 4.0 (csak tények) |
+| `wpMNT` | Wikipedia | [Minnesota State Treasurer](https://en.wikipedia.org/w/index.php?oldid=1375782148) | tertiary | CC BY-SA 4.0 (csak tények) |
+| `wpMNA2` | Wikipedia | [1998 Minnesota Amendment 2](https://en.wikipedia.org/w/index.php?oldid=1382551126) | tertiary | CC BY-SA 4.0 (csak tények) |
+| `wpGUAG` | Wikipedia | [Attorney General of Guam](https://en.wikipedia.org/w/index.php?oldid=1383625652) | tertiary | CC BY-SA 4.0 (csak tények) |
+| `wpGUM` | Wikipedia | [Douglas Moylan](https://en.wikipedia.org/w/index.php?oldid=1386399068) | tertiary | CC BY-SA 4.0 (csak tények) |
+| `wpDCAG` | Wikipedia | [Attorney General for the District of Columbia](https://en.wikipedia.org/w/index.php?oldid=1373621505) | tertiary | CC BY-SA 4.0 (csak tények) |
+| `wpNJLG` | Wikipedia | [Lieutenant Governor of New Jersey](https://en.wikipedia.org/w/index.php?oldid=1386843485) | tertiary | CC BY-SA 4.0 (csak tények) |
+| `wpINSPI` | Wikipedia | [Indiana Superintendent of Public Instruction](https://en.wikipedia.org/w/index.php?oldid=1390889553) | tertiary | CC BY-SA 4.0 (csak tények) |
+| `wsH` | keresési összefoglalók (Florida alkotmánya, legiscan, Ballotpedia News, Chalkbeat) | hist-offices: web search notes 2026-12-31 | tertiary | csak tények, szöveg nélkül |
 
 - A `kind` értékei: `official`, `academic` (`cl`, mint a szövetségi személycsomagban) és `tertiary`. **Besorolási döntés:** a Book of the States 2021 (`bos21`, a tagállami
   kormányok tanácsának kiadványa, tagállami hivatalok felméréseiből) és az NGA kormányzói adatai (`nga26`) `official` besorolást kaptak; a Wikipedia,
   az Open States metaadatai, a keresési összefoglalók és a kutatási jegyzet `tertiary`.
-- A `wsG`, a `wsE` és a `wsF` forrásnak nincs URL-je: a felderítők keresési összefoglalói (NCSL, Ballotpedia, tagállami hivatalok oldalai nem voltak megnyithatók),
+- A `wsG`, a `wsE`, a `wsF` és a `wsH` forrásnak nincs URL-je: a felderítők keresési összefoglalói (NCSL, Ballotpedia, tagállami hivatalok oldalai nem voltak megnyithatók),
   az ezekre támaszkodó cellák betűje legfeljebb `c`.
 - Három helyi tárgyú Wikipedia-oldal letöltési napja korábbi (2026-11-11 … 2026-12-16), a többi forrásé 2026-12-30.
 - Licenc: a szövetségi kormányzati művek közkincsek; a Book of the States, az NGA és a Wikipedia anyagából csak tények kerültek a csomagba, szöveg nem.
@@ -161,7 +172,7 @@ Minden cellának bizonyítási betűje és forráscsoportja van (`st.p`, `st.s`,
 A kódok magyar feliratai a katalógusban állnak (`RULE_KEYS[kulcs].dom`); a táblázat csak a kódokat sorolja fel. Típusok: szám (`n`), igen/nem (`b`: 1/0),
 felsorolás (`e`), szabad kód (`x`: évszám, hónap–nap, körzetszerkezet). Az **alapérték** az 50 tagállam leggyakoribb értéke: ez áll a cella helyén, ha nincs
 dokumentált adat. Oszlopok: `o`, `c`, `u` a kitöltött cellák száma betűnként, `–` adat nélkül, `n` nem értelmezhető (összesen 56); „vált.” a változáslista
-sorainak száma. Összesen 6 712 kitöltött cella (o 4 998, c 1 345, u 369), 654 adat nélkül, 418 nem értelmezhető.
+sorainak száma. Összesen 6 713 kitöltött cella (o 4 997, c 1 348, u 368), 653 adat nélkül, 418 nem értelmezhető.
 
 | kulcs | megnevezés | értékek | alap | o | c | u | – | n | évjárat | vált. |
 |---|---|---|---|---:|---:|---:|---:|---:|---|---:|
@@ -174,9 +185,9 @@ sorainak száma. Összesen 6 712 kitöltött cella (o 4 998, c 1 345, u 369), 65
 | `gov.term` | A kormányzó hivatali ideje | szám (év) | `4` | 55 | 0 | 1 | 0 | 0 | 2021, 2026 |  |
 | `gov.limit` | A kormányzó újraválaszthatósága | `0` `1c` `2c` `2a` `2in12` `2in16` `2u` | `2c` | 55 | 1 | 0 | 0 | 0 | 2021, 2026 | 3 |
 | `gov.cycle` | A kormányzóválasztás éve | `m` `p` `ob` `oa` `e2` | `m` | 55 | 0 | 1 | 0 | 0 | 2021, 2026 |  |
-| `gov.lg` | Van kormányzóhelyettes | `1` `0` | `1` | 54 | 1 | 0 | 1 | 0 | 2021, 2027 | 1 |
-| `gov.lg.elect` | A kormányzóhelyettes megválasztása | `j` `s` `x` `n` | `j` | 52 | 3 | 0 | 1 | 0 | 2021, 2026 | 2 |
-| `gov.succ` | A kormányzó első utódja | `lg` `ps` `ss` `sp` | `lg` | 54 | 1 | 0 | 1 | 0 | 2021, 2027 | 1 |
+| `gov.lg` | Van kormányzóhelyettes | `1` `0` | `1` | 54 | 1 | 0 | 1 | 0 | 2021, 2027 | 2 |
+| `gov.lg.elect` | A kormányzóhelyettes megválasztása | `j` `s` `x` `n` | `j` | 52 | 3 | 0 | 1 | 0 | 2021, 2026 | 3 |
+| `gov.succ` | A kormányzó első utódja | `lg` `ps` `ss` `sp` | `lg` | 54 | 1 | 0 | 1 | 0 | 2021, 2027 | 2 |
 | `gov.budget` | A kormányzó szerepe a költségvetés előkészítésében | `f` `s` | `f` | 55 | 0 | 0 | 1 | 0 | 2021 |  |
 | **Vétó** | | | | | | | | | | |
 | `veto.item` | Tételes vétó | `1` `0` | `1` | 55 | 0 | 0 | 1 | 0 | 2021 |  |
@@ -216,12 +227,12 @@ sorainak száma. Összesen 6 712 kitöltött cella (o 4 998, c 1 345, u 369), 65
 | `leg.u.mmd` | A felsőházi körzetek szerkezete (körzetek száma x körzetenkénti helyek száma, szóközzel elválasztva; pl. 35x1 = 35 egyéni körzet) | kód | `–` | 47 | 5 | 0 | 4 | 0 | 2021, 2026 | 5 |
 | `leg.l.mmd` | Az alsóházi körzetek szerkezete (körzetek száma x körzetenkénti helyek száma, szóközzel elválasztva; pl. 30x2 = 30 kétmandátumos körzet) | kód | `–` | 39 | 10 | 0 | 3 | 4 | 2021, 2026 | 4 |
 | **Választott tagállami tisztségek** | | | | | | | | | | |
-| `exec.ag` | A tagállami főügyész kiválasztása | `e` `l` `a` `x` | `e` | 54 | 1 | 0 | 1 | 0 | 2021, 2026 | 1 |
-| `exec.sos` | Az államtitkár kiválasztása | `e` `l` `a` `x` | `e` | 55 | 0 | 0 | 1 | 0 | 2021 |  |
-| `exec.treas` | A kincstárnok kiválasztása | `e` `l` `a` `x` | `e` | 55 | 0 | 0 | 1 | 0 | 2021 |  |
+| `exec.ag` | A tagállami főügyész kiválasztása | `e` `l` `a` `x` | `e` | 54 | 2 | 0 | 0 | 0 | 2021, 2026 | 3 |
+| `exec.sos` | Az államtitkár kiválasztása | `e` `l` `a` `x` | `e` | 55 | 0 | 0 | 1 | 0 | 2021 | 1 |
+| `exec.treas` | A kincstárnok kiválasztása | `e` `l` `a` `x` | `e` | 55 | 0 | 0 | 1 | 0 | 2021 | 1 |
 | `exec.aud` | A számvevő kiválasztása | `e` `l` `a` `x` | `e` | 55 | 0 | 0 | 1 | 0 | 2021 |  |
-| `exec.comp` | A pénzügyi ellenőr kiválasztása | `e` `l` `a` `x` | `a` | 55 | 0 | 0 | 1 | 0 | 2021 |  |
-| `exec.edu` | Az oktatási vezető kiválasztása | `e` `l` `a` `x` | `a` | 53 | 1 | 1 | 1 | 0 | 2021, 2026 | 2 |
+| `exec.comp` | A pénzügyi ellenőr kiválasztása | `e` `l` `a` `x` | `a` | 54 | 1 | 0 | 1 | 0 | 2021, 2026 | 1 |
+| `exec.edu` | Az oktatási vezető kiválasztása | `e` `l` `a` `x` | `a` | 53 | 2 | 0 | 1 | 0 | 2021, 2026 | 3 |
 | `exec.agri` | A mezőgazdasági biztos kiválasztása | `e` `l` `a` `x` | `a` | 55 | 0 | 0 | 1 | 0 | 2021 |  |
 | `exec.ins` | A biztosítási biztos kiválasztása | `e` `l` `a` `x` | `a` | 55 | 0 | 0 | 1 | 0 | 2021 |  |
 | `exec.labor` | A munkaügyi biztos kiválasztása | `e` `l` `a` `x` | `a` | 55 | 0 | 0 | 1 | 0 | 2021 |  |
@@ -349,12 +360,12 @@ Marylandben választott számvevő nincs (`exec.aud` = `x`), a választott tiszt
 A `ch` és az `fch` tábla **korábbi értékeket** tárol: `[f, t)` időszak ééééhhnn alakban, az időszak értéke, betűje és forrása. `f = 0` ismeretlen kezdet;
 00 hónap vagy nap azt jelenti, hogy a forrás csak évet vagy hónapot ad; üres érték = a korábbi érték nincs dokumentálva. A `t` után a következő sor vagy a mai cella érvényes.
 
-Tagállami sorok kulcsonként (246 sor): `status.cong` 1 (MP); `gov.limit` 3 (LA ND); `gov.lg` 1 (AZ); `gov.lg.elect` 2 (AZ SC); `gov.succ` 1 (AZ); `veto.pocket` 1 (NM); `veto.pocket.days` 1 (NM); `leg.u.seats` 5 (NY ND RI WY); `leg.l.seats` 3 (ND RI WY); `leg.u.dist` 5 (NY ND RI WY); `leg.l.dist` 4 (ND RI WY); `leg.limit.u` 9 (AR CA ID MI ND OR UT WY); `leg.limit.l` 9 (AR CA ID MI ND OR UT WY); `leg.limit.ret` 1 (AR); `leg.tax.super` 1 (IA); `leg.u.mmd` 5 (NY ND RI WY); `leg.l.mmd` 4 (ND RI WY); `exec.ag` 1 (MP); `exec.edu` 2 (IN OR); `tax.inc.top` 6 (IN MT NC); `tax.corp.top` 4 (NJ NC); `ec.alloc` 2 (ME NE); `npv` 19 (CA CO CT DE DC HI IL ME MD MA MN NJ NM NY OR RI VT VA WA); `prim.type` 15 (AK CA CO ID LA ME NM NC WA WY); `prim.type.sen` 18 (AK CA CO ID LA ME NM NC WA WY); `prim.type.house` 18 (AK CA CO ID LA ME NM NC WA WY); `prim.runoff` 2 (NC); `gen.runoff` 3 (GA MS); `gen.runoff.wk` 1 (GA); `rcv` 23 (AL AK AR DC FL HI ID IN IA KS KY LA ME MS MO MT ND OH OK SD TN WV WY); `sen.vac` 4 (KY MA OR); `sen.vac.party` 4 (KY OK OR); `red.cong` 5 (CA CO MI NY VA); `red.leg` 4 (CA CO MI VA); `avr` 25 (AK CA CO CT DE DC GA HI IL ME MD MA MI MN NV NJ NM NY OR PA RI VT VA WA WV); `sdr` 24 (CA CO CT DC HI ID IL IA ME MD MA MI MN MT NV NH NM NC UT VT VA WA WI WY); `mail` 9 (CA CO DC HI NV OR UT VT WA); `vid` 1 (NV).
+Tagállami sorok kulcsonként (255 sor): `status.cong` 1 (MP); `gov.limit` 3 (LA ND); `gov.lg` 2 (AZ NJ); `gov.lg.elect` 3 (AZ NJ SC); `gov.succ` 2 (AZ NJ); `veto.pocket` 1 (NM); `veto.pocket.days` 1 (NM); `leg.u.seats` 5 (NY ND RI WY); `leg.l.seats` 3 (ND RI WY); `leg.u.dist` 5 (NY ND RI WY); `leg.l.dist` 4 (ND RI WY); `leg.limit.u` 9 (AR CA ID MI ND OR UT WY); `leg.limit.l` 9 (AR CA ID MI ND OR UT WY); `leg.limit.ret` 1 (AR); `leg.tax.super` 1 (IA); `leg.u.mmd` 5 (NY ND RI WY); `leg.l.mmd` 4 (ND RI WY); `exec.ag` 3 (DC GU MP); `exec.sos` 1 (FL); `exec.treas` 1 (MN); `exec.comp` 1 (FL); `exec.edu` 3 (FL IN OR); `tax.inc.top` 6 (IN MT NC); `tax.corp.top` 4 (NJ NC); `ec.alloc` 2 (ME NE); `npv` 19 (CA CO CT DE DC HI IL ME MD MA MN NJ NM NY OR RI VT VA WA); `prim.type` 15 (AK CA CO ID LA ME NM NC WA WY); `prim.type.sen` 18 (AK CA CO ID LA ME NM NC WA WY); `prim.type.house` 18 (AK CA CO ID LA ME NM NC WA WY); `prim.runoff` 2 (NC); `gen.runoff` 3 (GA MS); `gen.runoff.wk` 1 (GA); `rcv` 23 (AL AK AR DC FL HI ID IN IA KS KY LA ME MS MO MT ND OH OK SD TN WV WY); `sen.vac` 4 (KY MA OR); `sen.vac.party` 4 (KY OK OR); `red.cong` 5 (CA CO MI NY VA); `red.leg` 4 (CA CO MI VA); `avr` 25 (AK CA CO CT DE DC GA HI IL ME MD MA MI MN NV NJ NM NY OR PA RI VT VA WA WV); `sdr` 24 (CA CO CT DC HI ID IL IA ME MD MA MI MN MT NV NH NM NC UT VT VA WA WI WY); `mail` 9 (CA CO DC HI NV OR UT VT WA); `vid` 1 (NV).
 
 **Olvasási szabály (döntés).** Ahol a forrás a változásnak csak az évét (hónapját) adja meg, az olvasó a megnevezett év (hónap) végéig a **korábbi** értéket adja
 `exact: false` jelzéssel és `est` állapottal, az új értéket az `alt` mezőben, és a következő év (hónap) első napjától az újat. Ok: a 2021-es és a 2025-ös kezdőévre eső
-ilyen változások (9, illetve 11 cella: Georgia négyhetes pótválasztása, Kentucky és Oklahoma betöltési szabálya, az állandó levélszavazási törvények, Hawaii
-automatikus regisztrációja, Indiana oktatási vezetője; a rangsorolásos szavazás hat tilalma, Új-Mexikó előválasztása, Oregon betöltési törvénye) év közben
+ilyen változások (8, illetve 11 cella: Georgia négyhetes pótválasztása, Kentucky és Oklahoma betöltési szabálya, az állandó levélszavazási törvények, Hawaii
+automatikus regisztrációja; a rangsorolásos szavazás hat tilalma, Új-Mexikó előválasztása, Oregon betöltési törvénye) év közben
 elfogadott törvények, tehát január 1-jén még a régi érték volt érvényben.
 
 **Visszavetítés.** A változási sor nélküli cella az évjárata előtti napokra a mai értéket adja `back: true` jelzéssel és `est` állapottal: a forrás az évjárat
@@ -365,12 +376,12 @@ A cellák állapota a kezdőnapokon (`stRuleAt`, 139 × 56 = 7 784 cella; a szö
 
 | nap | dokumentált | modellfeltevés (ebből visszavetített) | nincs adat | nem értelmezhető | a maitól eltérő érték | pontatlan dátumú | szövetségi: doc / est / none / na |
 |---|---:|---:|---:|---:|---:|---:|---|
-| 2001-01-01 | 533 | 6 168 (6 145) | 666 | 417 | 186 | 0 | 43 / 18 / 5 / 0 |
-| 2009-01-01 | 541 | 6 167 (6 145) | 659 | 417 | 162 | 0 | 43 / 18 / 5 / 0 |
-| 2017-01-01 | 848 | 5 860 (5 842) | 659 | 417 | 127 | 1 | 42 / 18 / 5 / 1 |
-| 2021-01-01 | 4 108 | 2 603 (2 587) | 656 | 417 | 85 | 9 | 42 / 18 / 5 / 1 |
-| 2025-01-01 | 4 453 | 2 254 (2 240) | 660 | 417 | 26 | 11 | 44 / 16 / 5 / 1 |
-| 2027-01-01 | 6 342 | 370 (0) | 654 | 418 | 1 | 1 | 62 / 4 / 0 / 0 |
+| 2001-01-01 | 542 | 6 160 (6 137) | 665 | 417 | 195 | 0 | 43 / 18 / 5 / 0 |
+| 2009-01-01 | 550 | 6 159 (6 137) | 658 | 417 | 166 | 0 | 43 / 18 / 5 / 0 |
+| 2017-01-01 | 857 | 5 852 (5 834) | 658 | 417 | 127 | 1 | 42 / 18 / 5 / 1 |
+| 2021-01-01 | 4 110 | 2 602 (2 587) | 655 | 417 | 85 | 8 | 42 / 18 / 5 / 1 |
+| 2025-01-01 | 4 455 | 2 253 (2 240) | 659 | 417 | 26 | 11 | 44 / 16 / 5 / 1 |
+| 2027-01-01 | 6 344 | 369 (0) | 653 | 418 | 1 | 1 | 62 / 4 / 0 / 0 |
 
 Vagyis a 2021 előtti kezdőnapokon a tagállami szabályok túlnyomó része visszavetített feltevés: dokumentált történet csak ott van, ahol a források változást
 rögzítenek. Az alapértelmezett kezdőnapon (2027. január 1.) egyetlen cella tér el a mai értéktől: Arizona `gov.succ` kulcsa (a kormányzóhelyettes januári
@@ -538,7 +549,7 @@ Tudnivalók az illesztéshez:
 ## 10. Kódolás: felülírások, ütközések, lábjegyzetek, nem kódolt cellák
 
 **Felülírások (15)** – újabb forrás írja felül az előkészített értéket; ahol ismert, a régi érték a változáslistába kerül:
-IN `tax.inc.top` 2,95; MT `tax.inc.top` 5,65; NC `tax.inc.top` 3,99; NJ `tax.corp.top` 11,5; NC `tax.corp.top` 2; IN `exec.edu` `a`; LA `prim.type.sen` `s`;
+IN `tax.inc.top` 2,95; MT `tax.inc.top` 5,65; NC `tax.inc.top` 3,99; NJ `tax.corp.top` 11,5; NC `tax.corp.top` 2; LA `prim.type.sen` `s`;
 LA `prim.type.house` `s` (nem igazolt); OR `sen.vac` `x`; OR `sen.vac.party` `p`; MA `sdr` 1; LA `gov.limit` `2a`; NM `veto.pocket` 0; IA `leg.tax.super` `2/3`; IA `rcv` `b`.
 
 **Forrásütközések (6)** – a választott érték áll elöl, a másik forrás értéke utána:
@@ -579,8 +590,8 @@ MN `leg.u.stagger` `a244` ≠ `p`; MS `init.con` `o` (elavult, nem használható
 
 ## 11. Hiányok: amit a játéknak „nincs dokumentált adat”-ként kell mutatnia
 
-- **District of Columbia (48 kulcs adat nélkül):** `gov.lg`, `gov.lg.elect`, `gov.succ`, `gov.budget`, minden `veto.*`, `leg.u.term2`, `leg.limit.u`, `leg.limit.ret`, `leg.tax.super`,
-  minden `exec.*`, `court.sel`, `court.ret`, `court.vac`, `court.retire`, `const.*`, `amend.*`, `conv*`, `budget.bal`, `tax.inc`, `tax.sales`, `tax.corp`, `recount.req`,
+- **District of Columbia (47 kulcs adat nélkül):** `gov.lg`, `gov.lg.elect`, `gov.succ`, `gov.budget`, minden `veto.*`, `leg.u.term2`, `leg.limit.u`, `leg.limit.ret`, `leg.tax.super`,
+  az `exec.ag` kivételével minden `exec.*`, `court.sel`, `court.ret`, `court.vac`, `court.retire`, `const.*`, `amend.*`, `conv*`, `budget.bal`, `tax.inc`, `tax.sales`, `tax.corp`, `recount.req`,
   `recount.req.pct`. Nem igazolt (`u`) a fővárosnál a `status.cong`, a polgármester ciklusa (`gov.term`, `gov.cycle`), a `recall`, a `gen.runoff`, a `recount.auto`,
   a `leg.vac` és hét helyi kulcs.
 - **Területek (AS, GU, MP, PR, VI):** kitöltött kulcs 55, 41, 55, 68, 45 a 139-ből. Hiányzik minden választási kulcs (előválasztás, pótválasztás, rangsorolás,

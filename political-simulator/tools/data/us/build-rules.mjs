@@ -79,6 +79,18 @@ src('wpORSPI', 'Wikipedia', 'Oregon Superintendent of Public Instruction', 'http
 src('wpMPAG', 'Wikipedia', 'Attorney General of the Northern Mariana Islands', 'https://en.wikipedia.org/w/index.php?oldid=1373633988', GOT, CC, 'tertiary');
 src('wpMS20', 'Wikipedia', '2020 Mississippi elections', 'https://en.wikipedia.org/w/index.php?oldid=1385026928', GOT, CC, 'tertiary');
 src('wsF', 'keresési összefoglalók (Ballotpedia, NCSL, Justia, tagállami oldalak)', 'pack-fixes: web search notes 2026-12-30', '', GOT, FACT, 'tertiary');
+// a történelmi tisztségviselői tábla által cáfolt cellák forrásai (README-fixes.md, második rész)
+src('wpFLA8', 'Wikipedia', '1998 Florida Amendment 8', 'https://en.wikipedia.org/w/index.php?oldid=1386375971', '2026-12-31', CC, 'tertiary');
+src('wpFLDOE', 'Wikipedia', 'Florida Department of Education', 'https://en.wikipedia.org/w/index.php?oldid=1377843862', '2026-12-31', CC, 'tertiary');
+src('wpFLCFO', 'Wikipedia', 'Chief Financial Officer of Florida', 'https://en.wikipedia.org/w/index.php?oldid=1390154614', '2026-12-31', CC, 'tertiary');
+src('wpMNT', 'Wikipedia', 'Minnesota State Treasurer', 'https://en.wikipedia.org/w/index.php?oldid=1375782148', '2026-12-31', CC, 'tertiary');
+src('wpMNA2', 'Wikipedia', '1998 Minnesota Amendment 2', 'https://en.wikipedia.org/w/index.php?oldid=1382551126', '2026-12-31', CC, 'tertiary');
+src('wpGUAG', 'Wikipedia', 'Attorney General of Guam', 'https://en.wikipedia.org/w/index.php?oldid=1383625652', '2026-12-31', CC, 'tertiary');
+src('wpGUM', 'Wikipedia', 'Douglas Moylan', 'https://en.wikipedia.org/w/index.php?oldid=1386399068', '2026-12-31', CC, 'tertiary');
+src('wpDCAG', 'Wikipedia', 'Attorney General for the District of Columbia', 'https://en.wikipedia.org/w/index.php?oldid=1373621505', '2026-12-31', CC, 'tertiary');
+src('wpNJLG', 'Wikipedia', 'Lieutenant Governor of New Jersey', 'https://en.wikipedia.org/w/index.php?oldid=1386843485', '2026-12-31', CC, 'tertiary');
+src('wpINSPI', 'Wikipedia', 'Indiana Superintendent of Public Instruction', 'https://en.wikipedia.org/w/index.php?oldid=1390889553', '2026-12-31', CC, 'tertiary');
+src('wsH', 'keresési összefoglalók (Florida alkotmánya, legiscan, Ballotpedia News, Chalkbeat)', 'hist-offices: web search notes 2026-12-31', '', '2026-12-31', FACT, 'tertiary');
 
 // ------------------------------------------------------------------ kulcsok és cellák
 const FR = ['1/2', '3/5', '2/3', '3/4'];
@@ -384,8 +396,8 @@ function asOf(key, st, y, old) { hist(key, st, 0, `${y + 1}-01-01`, old.v, old.p
     const c = G[st][gk], m = String(c.v).match(/^([\d.]+) \(/); must(m && c.asof === '2026', 'adókulcs 2026: ' + st);
     const old = supersede(key, st, +m[1], gproof(c), gsrc(c), c.asof, 'adókulcs 2026 (keresési összefoglaló)'); asOf(key, st, 2021, old);
   }
-  // Indiana oktatási vezetője: a forráskatalógus szerint 2021 óta kinevezett; a könyv még választottként kódolja (nem megnyitott forrás: u)
-  must(cells['exec.edu'][IDX.IN].v === 'e', 'Indiana oktatási vezetője'); const old = supersede('exec.edu', 'IN', 'a', 'u', [], 2026, 'a forráskatalógus megjegyzése: 2021 óta kinevezett'); hist('exec.edu', 'IN', 0, 2021, 'e', old.p, old.s);
+  // Indiana oktatási vezetője 2021-01-11 óta kinevezett: az előkészített táblában és a dátumozott sorokban
+  must(cells['exec.edu'][IDX.IN].v === 'a', 'Indiana oktatási vezetője');
 }
 
 // ------------------------------------------------------------------ választási szabályok (50 tagállam és DC)
@@ -661,9 +673,9 @@ const MAPS = [], MAPTRY = [];
   must(Object.keys(ES).filter((st) => ES[st].mid_decade_redistricting.v.redrawn_2025_2026).length === 9, 'kilenc újrarajzolás az előkészített táblában');
 }
 
-// ------------------------------------------------------------------ dátumozott korábbi értékek (README-fixes.md): kamarai létszámok, törvényhozási cikluskorlátok, két tisztség
+// ------------------------------------------------------------------ dátumozott korábbi értékek (README-fixes.md): kamarai létszámok, törvényhozási cikluskorlátok, tisztségek
 {
-  const R = csv(path.join(STAGE, 'state-rules-government/dated_fixes.csv')); must(R.length === 47, 'a dátumozott javítások táblája nem 47 sor: ' + R.length);
+  const R = csv(path.join(STAGE, 'state-rules-government/dated_fixes.csv')); must(R.length === 57, 'a dátumozott javítások táblája nem 57 sor: ' + R.length);
   for (const r of R) { const t = KD[r.key]?.t; must(t, 'ismeretlen kulcs a dátumozott javításokban: ' + r.key); hist(r.key, r.st, r.from === '0' ? 0 : r.from, r.to, r.value === '' ? null : t === 'n' || t === 'b' ? +r.value : r.value, r.proof, r.src.split(' ')); }
   // a mississippi pótválasztás köre a 2020-as alkotmánymódosítás szavazólapszövegéből
   put('gen.runoff.scope', IDX.MS, 'sw', 'c', ['wpMS20', ...cells['gen.runoff'][IDX.MS].s], 2026);
