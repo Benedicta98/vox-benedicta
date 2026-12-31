@@ -189,11 +189,13 @@ function cacheOf(us: UsState): Cache {
   indexSeats(us, c); eachNamed(us, (pid, of) => addOffice(C, pid, of));
   CACHE.set(us, c); return c;
 }
-/** Változás lezárása: a számláló nő, a helyben frissített mutató érvényes marad, az összesítések újraszámolódnak. */
+/** Változás lezárása: a számláló nő, a helyben frissített mutató érvényes marad; a két szövetségi összesítés (`tallyFed`) csak a képviselőházi és szenátusi helyek változásakor számolódik újra (ülésező független tag frakcióváltását a `caucusMoved` jelzi). */
 function done(us: UsState, c: Cache, r?: Ref | null): void {
-  c.sv = ++us.sv; c.th = c.ts = undefined; const p = r === undefined ? 7 : r ? partOf(r) : 0;
-  if (p & 1) c.at[0] = ++STAMP; if (p & 2) c.at[1] = ++STAMP; if (p & 4) c.at[2] = ++STAMP;
+  c.sv = ++us.sv; const p = r === undefined ? 7 : r ? partOf(r) : 0;
+  if (p & 1) { c.at[0] = ++STAMP; c.th = c.ts = undefined; } if (p & 2) c.at[1] = ++STAMP; if (p & 4) c.at[2] = ++STAMP;
 }
+/** Egy hivatalban lévő független tag frakciója (`cau`) a hely pártjának változása nélkül változott (people.ts: setParty): a két szövetségi összesítés a következő kérdésnél újraszámolódik; tárolt érték nem változik. */
+export function caucusMoved(us: UsState): void { const c = CACHE.get(us); if (c) c.th = c.ts = undefined; }
 /** A folyamat során egyre növő, soha nem ismétlődő sorszám a részenkénti bélyegekhez. */
 let STAMP = 0;
 /** Melyik bélyeghez tartozik a hely (bitek): 1 képviselőházi és szenátusi hely, 2 nagyvárosi polgármester (a fővárosé a `G:DC` tükre), 4 egész tagállamra szóló, névvel követett tisztség. */
@@ -381,17 +383,20 @@ function guardRealParty(us: UsState, pid: Pid, r: Ref, of: OfficeKey, party: Par
 /** Áthúzódó képviselőházi újraindulás: elfogadott új beosztásnál a tagállamon belül megváltozhat a körzet száma (a hely ugyanaz a tisztség). */
 const sameHouse = (us: UsState, cur: OfficeKey | '', of: OfficeKey): boolean => { if (!cur || !us.geo.nx) return false; const a = parseOffice(cur), b = parseOffice(of); return a.k === 'H' && b.k === 'H' && a.st === b.st; };
 /** Függő dokumentált változás várja-e a személyt. */
-const pendFor = (us: UsState, pid: Pid): boolean => us.nx.some((e) => e.h === pid && e.src === 'pend');
+function pendFor(us: UsState, pid: Pid): boolean { for (const e of us.nx) if (e.src === 'pend' && e.h === pid) return true; return false; }
 /** Ciklushatár van-e a megadott napon (alapértelmezés: ma) a tisztségen: valós személy megbízatása csak ekkor érhet véget. */
 function atBoundary(w: World, of: OfficeKey, d = w.day): boolean {
   const us = usOf(w), r = parseOffice(of);
   if (d === us.d0 || us.on === 0) return true;
-  if (us.nx.some((e) => e.d <= d && canon(e.of) === of)) return true;
-  if (r.k === 'J') { const t = ymd(d); return t.m === 6 && t.d === 30; }
-  const s = isPacked(r) ? undefined : (slot(us, r) as (UsSeat & UsOffice) | undefined);
-  if (s && s.sp !== undefined && s.sp <= d) return true;
-  if (s && s.until !== undefined && s.until <= d) return true;
-  return turnover(w, clock(w, of), d - 1) === d;
+  if (r.k === 'J') { const t = ymd(d); if (t.m === 6 && t.d === 30) return true; }
+  else {
+    const s = isPacked(r) ? undefined : (slot(us, r) as (UsSeat & UsOffice) | undefined);
+    if (s && s.sp !== undefined && s.sp <= d) return true;
+    if (s && s.until !== undefined && s.until <= d) return true;
+    if (turnover(w, clock(w, of), d - 1) === d) return true;
+  }
+  // utoljára, mert a várók sora hosszú: aki a napig hivatalba lép, annak a tétele is ciklushatár
+  for (const e of us.nx) if (e.d <= d && canon(e.of) === of) return true; return false;
 }
 /** Valós személy távozásának feltételei (a zárt eseménylista szerint); minden más hibát dob. */
 function guardRealLeave(w: World, of: OfficeKey, pid: Pid, why: LeaveWhy): void {
@@ -733,7 +738,7 @@ export function elect(w: World, e: UsElect): void {
     }
   }
   // valós betöltő helyét más csak a megbízatás ciklushatárán veheti át (a függő dokumentált változás napja tény); az ügyvezető elnöké a megválasztott elnök hivatalba lépéséig tart
-  if (!body && e.src !== 'pend' && !start) { const h = holder(us, of); if (h && isReal(h.h) && h.h !== e.h && !(h.act && of === 'P') && !us.nx.some((y) => y.of === of && y.d <= e.d && y.src === 'pend') && !atBoundary(w, of, e.d)) failReal(`a megbízatása csak ciklushatáron érhet véget (${of})`); }
+  if (!body && e.src !== 'pend' && !start) { const h = holder(us, of); if (h && isReal(h.h) && h.h !== e.h && !(h.act && of === 'P') && !atBoundary(w, of, e.d) && !us.nx.some((y) => y.of === of && y.d <= e.d && y.src === 'pend')) failReal(`a megbízatása csak ciklushatáron érhet véget (${of})`); }
   const x: UsElect = { d: e.d, of, h: body ? '' : e.h, p: body ? '' : e.p, by: e.by, src: e.src }; if (e.m !== undefined) x.m = r4(e.m); if (e.key !== undefined) x.key = e.key;
   // ugyanarra a napra és tisztségre szóló korábbi tétel helyére lép
   let lo = 0, hi = us.nx.length; while (lo < hi) { const m = (lo + hi) >> 1; if (nxOrder(us.nx[m], x) < 0) lo = m + 1; else hi = m; }
@@ -741,7 +746,7 @@ export function elect(w: World, e: UsElect): void {
   schedule(w, x.d, 'term');
 }
 /** A tisztségre váró megválasztott (ha van). */
-export function electOf(us: UsState, of0: OfficeKey): UsElect | undefined { const of = isBody(of0) ? of0 : canon(of0); return us.nx.find((e) => e.of === of); }
+export function electOf(us: UsState, of0: OfficeKey): UsElect | undefined { const of = isBody(of0) ? of0 : canon(of0); for (const e of us.nx) if (e.of === of) return e; return undefined; }
 
 /** A távozás oka, ha a helyre más lép: a legutóbbi állomás (vereség, semleges távozás), különben a cikluskorlát vagy a megbízatás vége. Valós személynél a cikluskorlát külön állítás lenne, ezért ott `term`. */
 function leaveWhy(w: World, of: OfficeKey, h: Holder): LeaveWhy {
@@ -1057,24 +1062,29 @@ const inState = once(() => { const by = (a: ArrayLike<number>): number[][] => { 
  */
 export interface HolderList { k: string; pre: string; n: number; ix: number[]; own: number[] | null; full: OfficeKey[] | null }
 export const holderKey = (L: HolderList, j: number): OfficeKey => (L.full ? L.full[j] : L.own ? L.pre + L.own[j] + '-' + L.ix[j] : L.pre + L.ix[j]);
+const NONE: readonly number[] = [];
+// A `holdersOf` jelkereső ciklusai külön, kis függvényekben: a helyek (`n` jel az `at` helytől), egy testület helyei az egység sorszámával, illetve a felsorolt egységek, ahol a jel `x` vagy `y`.
+function seatsAt(col: string, n: number, x: number, ix: number[]): void { for (let q = 0; q < n; q++) if (col.charCodeAt(q) === x) ix.push(q); }
+function bodyAt(col: string, at: number, n: number, i: number, x: number, y: number, own: number[], ix: number[]): void { for (let q = 0; q < n; q++) { const c = col.charCodeAt(at + q); if (c === x || c === y) { own.push(i); ix.push(q); } } }
+function listAt(col: string, units: readonly number[], x: number, y: number, ix: number[]): void { for (const i of units) { const c = col.charCodeAt(i); if (c === x || c === y) ix.push(i); } }
 export function holdersOf(us: UsState, st: number, k: string, party: PartyId): HolderList {
   const F = us.fed, id = USPS[st], ix: number[] = [], full: OfficeKey[] = [], done = (pre: string, own: number[] | null = null): HolderList => ({ k, pre, n: ix.length, ix, own, full: null });
   let code = party === '' ? IND : ''; if (party !== '') for (const p of us.par) if (p.id === party) { code = p.ch; break; }
   if (!code) return done(k + ':'); const bloc = party === us.env.top[0] ? 'A' : party === us.env.top[1] ? 'B' : code; // helyi oszlopokban a tömbjel is a pártot jelöli
   const add = (s: { h: Pid; p: PartyId | '' } | undefined, of: OfficeKey): void => { if (s && s.h && s.p === party) full.push(of); };
-  const x = code.charCodeAt(0), y = bloc.charCodeAt(0), body = (own: number[], i: number, col: string, n: number, at: number): void => { for (let q = 0; q < n; q++) { const c = col.charCodeAt(at + q); if (c === x || c === y) { own.push(i); ix.push(q); } } };
+  const x = code.charCodeAt(0), y = bloc.charCodeAt(0);
   switch (k) {
     case 'H': for (const s of F.hou) if (s.st === st) add(s, `H:${id}-${s.d}`); break;
     case 'S': for (const s of F.sen) if (s.st === st) add(s, `S:${id}-${s.cl}`); break;
     case 'D': for (const s of F.del) if (s.st === st) add(s, 'D:' + id); break;
     case 'G': case 'LG': case 'AG': case 'SS': add(us.st[st]?.off[k], `${k}:${id}`); break;
     case 'TR': case 'AU': case 'SP': if (us.st[st].so.p[STATEWIDE_SO.indexOf(k)] === code) full.push(`${k}:${id}`); break;
-    case 'SU': case 'SL': { const c = chamber(us, st, k === 'SU' ? 'U' : 'L'); if (c) { const p = c.p; for (let q = 0; q < c.n; q++) if (p.charCodeAt(q) === x) ix.push(q); } return done(`${k}:${id}-`); }
-    case 'CE': case 'SH': case 'DA': { const col = us.cty[COUNTY[k]]; for (const i of inState().cty[st] ?? []) { const c = col.charCodeAt(i); if (c === x || c === y) ix.push(i); } return done(k + ':'); }
-    case 'CB': { const B = us.cty.bs, own: number[] = []; for (const i of inState().cty[st] ?? []) { const b = B[i]; if (b) body(own, i, b.p, b.p.length, 0); } return done('CB:', own); }
-    case 'CC': { const n1 = us.loc.city.length, own: number[] = []; for (const i of inState().pl[st] ?? []) { if (i >= n1) break; const p = us.loc.city[i].cs.p; body(own, i, p, p.length, 0); } return done('CC:', own); }
+    case 'SU': case 'SL': { const c = chamber(us, st, k === 'SU' ? 'U' : 'L'); if (c) seatsAt(c.p, c.n, x, ix); return done(`${k}:${id}-`); }
+    case 'CE': case 'SH': case 'DA': { listAt(us.cty[COUNTY[k]], inState().cty[st] ?? NONE, x, y, ix); return done(k + ':'); }
+    case 'CB': { const B = us.cty.bs, own: number[] = []; for (const i of inState().cty[st] ?? []) { const b = B[i]; if (b) bodyAt(b.p, 0, b.p.length, i, x, y, own, ix); } return done('CB:', own); }
+    case 'CC': { const n1 = us.loc.city.length, own: number[] = []; for (const i of inState().pl[st] ?? []) { if (i >= n1) break; const p = us.loc.city[i].cs.p; bodyAt(p, 0, p.length, i, x, y, own, ix); } return done('CC:', own); }
     case 'M': { const n1 = us.loc.city.length, n0 = nCity(), m2 = us.loc.t2.m; for (const i of inState().pl[st] ?? []) if (i < n1) { const c = us.loc.city[i]; if (!c.al && c.m.h && c.m.p === party) ix.push(i); } else if (i >= n0) { const c = m2.charCodeAt(i - n0); if (c === x || c === y) ix.push(i); } return done('M:'); }
-    case 'SB': { const own: number[] = []; if (us.loc.sb.p) for (const i of inState().sd[st] ?? []) body(own, i, us.loc.sb.p, bodySeats('SB', i).n, schoolOffset(i)); return done('SB:', own); }
+    case 'SB': { const own: number[] = []; if (us.loc.sb.p) for (const i of inState().sd[st] ?? []) bodyAt(us.loc.sb.p, schoolOffset(i), bodySeats('SB', i).n, i, x, y, own, ix); return done('SB:', own); }
     default: fail('ismeretlen tisztségfajta: ' + k);
   }
   return { k, pre: '', n: full.length, ix, own: null, full };

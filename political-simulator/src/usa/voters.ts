@@ -331,7 +331,7 @@ const rd = (k: Drift, s: string): Float64Array => { const a = decQ(k, s), z = ZE
 const wr = (k: Drift, a: Float64Array): string => { const z = ZERO[k], m = COLS[k].hi - 0.002; return encQ(k, a.map((x) => clamp(x, -m, m) + z)); };
 
 // ================================================================ szerkezeti számítás
-interface Layer { n: number; L: Float64Array; k: Float64Array; w: Float64Array; el: Float64Array; vt: Float64Array; O: Map<PartyId, Float64Array> }
+interface Layer { n: number; L: Float64Array; k: Float64Array; w: Float64Array; el: Float64Array; vt: Float64Array; O: Map<PartyId, Float64Array>; /** a `baseShares` eredménye */ sh?: Float64Array }
 interface Ctx {
   t0: PartyId; t1: PartyId; ea: Img; eb: Img; e0: Img; sg: number; lv: number; de: string; dx: string; pg: string; V: number[];
   /** laponként a két tömb log-esélye és aránya környezet nélkül, a kétpárti szavazat súlya; megyénként a népességnövekedés, az eszménypont a maradékkal együtt (a `w` és a `g` a `mass`, a `H` az `fr` tömbje) */
@@ -426,7 +426,7 @@ function ctx(us: UsState): Ctx {
 function pass(us: UsState, o?: Ctx): Ctx {
   passCount.n++;
   const x = ext(us), T = us.env.top;
-  const { nc, nf, cst, w2C, m24, fc, fs } = pack();
+  const { nc, nf, cst, w2C } = pack();
   if (o) drop(us);
   const old = SPARE.get(us); if (old) SPARE.delete(us);
   const fr = frameOf(us), mass = fr.mass, { g, w } = mass, { h0, d0, moved } = fr.s, { dh, deA: de } = fr, { sg, lv } = x;
@@ -438,11 +438,17 @@ function pass(us: UsState, o?: Ctx): Ctx {
     sh[c] = KAPPA * (2 * (D0 * h0[v] + D1 * h0[v + 1] + D2 * h0[v + 2] + D3 * h0[v + 3]) - D4) + KAPPA * (2 * (P0 * dh[v] + P1 * dh[v + 1] + P2 * dh[v + 2] + P3 * dh[v + 3])) + s0 + de[c] + lv;
   }
   if (moved) { mV /= mass.Wc; for (let c = 0; c < nc; c++) if (cst[c] < NV) sh[c] -= mV; }
-  const m = old?.m ?? new Float64Array(nf), p = old?.p ?? new Float64Array(nf), ef = faceExp(sg), es = buf(nc), cA = new Float64Array(nc), cS = new Float64Array(nc); let A = 0;
+  const m = old?.m ?? new Float64Array(nf), p = old?.p ?? new Float64Array(nf), ef = faceExp(sg), es = buf(nc), cA = new Float64Array(nc), cS = new Float64Array(nc);
   for (let c = 0; c < nc; c++) es[c] = -sh[c]; expAll(es, nc);
-  for (let f = 0; f < nf; f++) { if (fs[f] >= NV) { p[f] = 0.5; continue; } const c = fc[f], q = 1 / (1 + ef[f] * es[c]), x1 = w[f] * q; m[f] = sg * m24[f] + sh[c]; p[f] = q; A += x1; cA[c] += x1; cS[c] += x1 * (1 - q); }
+  const A = passFaces(ef, es, w, sg, sh, m, p, cA, cS);
   const r: Ctx = { t0: T[0], t1: T[1], ea: x.E[T[0]], eb: x.E[T[1]], e0: x.e0, sg: x.sg, lv: x.lv, de: us.cty.de, dx: us.cty.dx, pg: us.cty.pg, V: us.env.V, m, p, w, g, H: fr.H, cA, cS, att: new Map(), lay: new Map(), cd: new WeakMap(), nat: logit(A / mass.Wf), mass, fr };
   CTX.set(us, r); return r;
+}
+/** A `pass` lapokat bejáró ciklusa (külön függvény: a ritkán futó, hosszú ciklus így önmagában, újrafordítás nélkül gyorsul): laponként az `m` és a `p`, megyénként a `cA` és a `cS`; visszaadja a `top[0]` szavazatainak összegét. */
+function passFaces(ef: Float64Array, es: Float64Array, w: Float64Array, sg: number, sh: Float64Array, m: Float64Array, p: Float64Array, cA: Float64Array, cS: Float64Array): number {
+  const { nf, m24, fc, fs } = pack(); let A = 0;
+  for (let f = 0; f < nf; f++) { if (fs[f] >= NV) { p[f] = 0.5; continue; } const c = fc[f], q = 1 / (1 + ef[f] * es[c]), x1 = w[f] * q; m[f] = sg * m24[f] + sh[c]; p[f] = q; A += x1; cA[c] += x1; cS[c] += x1 * (1 - q); }
+  return A;
 }
 /** Egy harmadik párt vonzereje megyénként a két nagy tömb átlagához képest (a tagállami tag nélkül); egy tagállamban működő pártnál csak ott. */
 function attraction(us: UsState, C: Ctx, id: PartyId): Float64Array {
@@ -713,10 +719,10 @@ const firsts = (lv: 'sldu' | 'sldl'): Int32Array => Int32Array.from({ length: NS
 let SU0: Int32Array | null = null, SL0: Int32Array | null = null;
 /** A két tömb várható log-esélye az egységben (a harmadik pártok nélkül). */
 const expected = (C: Ctx, u: Unit, S: StCtx): number => (S.t ? S.t.m + S.d : C.nat + S.om * (u.L - C.nat) + u.k * S.d);
-/** A harmadik pártok súlya az egységben a két nagy tömb együtteséhez képest. */
-function othersOf(us: UsState, C: Ctx, u: Unit, S: StCtx): number[] {
+/** A kért (`ids`) harmadik pártok súlya az egységben a két nagy tömb együtteséhez képest; a többié 0, azt a hívó nem olvassa. */
+function othersOf(us: UsState, C: Ctx, u: Unit, S: StCtx, ids: readonly PartyId[]): number[] {
   const lv: Lv = u.lv === 'pl' || u.lv === 'sd' ? 'cty' : u.lv === 'us' ? 'st' : u.lv, i = u.lv === 'pl' ? D.placeCol('cty')[u.i] : u.lv === 'sd' ? D.schoolCol('cty')[u.i] : u.i;
-  const r = new Array<number>(S.q.length); for (let j = 0; j < r.length; j++) { const o = S.q[j]; r[j] = S.t ? S.t.O[o.p.id] : o.f * layerO(us, C, lv, u.plan, o.p.id)[i]; } return r;
+  const r = new Array<number>(S.q.length); for (let j = 0; j < r.length; j++) { const o = S.q[j]; r[j] = !ids.includes(o.p.id) ? 0 : S.t ? S.t.O[o.p.id] : o.f * layerO(us, C, lv, u.plan, o.p.id)[i]; } return r;
 }
 
 // ================================================================ részvétel
@@ -747,16 +753,20 @@ export interface Baseline { s: number[]; k: number; to: number }
  * Az arányok a stratégiai átpártolás előtti állást adják (az átpártolás a versenytől és a rendszertől függ: `desert`). `''`: névtelen független jelölt.
  * `kind` nélkül félidős jellegű (nem elnöki) választásra vonatkozik. Gyors: nem jár be lapokat.
  */
-export function baseline(w: World, u: UnitKey, parties: readonly PartyId[], kind: VoteKind = 'mid'): Baseline {
+export function baseline(w: World, u: UnitKey, parties: readonly PartyId[], kind: VoteKind = 'mid'): Baseline { return expect(w, u, parties, kind, true); }
+/** A `baseline` arányai egy területi egységben, a részvétel kiszámítása nélkül (a versenyek megnyitásához és a tömeges döntésekhez). */
+export function baseShare(w: World, u: UnitKey, parties: readonly PartyId[], kind: VoteKind = 'mid'): number[] { return expect(w, u, parties, kind, u === 'us').s; }
+/** `turn` nélkül a `to` értéke 0 (országos egységnél a részvétel a súlyozáshoz mindig kell). */
+function expect(w: World, u: UnitKey, parties: readonly PartyId[], kind: VoteKind, turn: boolean): Baseline {
   const us = usOf(w), C = ctx(us), U = unitOf(w, us, C, u), [A, B] = us.env.top, np = parties.length;
   let more = false; for (const id of parties) if (id !== A && id !== B && id !== '') more = true; // harmadik párt nélkül a kis pártok helyi vonzereje nem kell
   // `s`: az utoljára számolt egység arányai (a hívás saját tömbje); `P1`: a két tömb közti arány, `TO`: a részvétel
   const mob = mobil(w, us, kind, w.day), s = new Array<number>(np); let P1 = 0, TO = 0;
   const one = (x: Unit): void => {
-    const S = stCtx(us, C, x.st, kind, w.day, undefined, 0, mob, more), m = expected(C, x, S), p = expit(m), o = more ? othersOf(us, C, x, S) : null; let t = 0; P1 = p;
+    const S = stCtx(us, C, x.st, kind, w.day, undefined, 0, mob, more), m = expected(C, x, S), p = expit(m), o = more ? othersOf(us, C, x, S, parties) : null; let t = 0; P1 = p;
     for (let i = 0; i < np; i++) { const id = parties[i]; let v = 0; if (id === A) v = p; else if (id === B) v = 1 - p; else if (id === '') v = IND_BASE; else if (o) for (let j = 0; j < o.length; j++) if (S.q[j].p.id === id) { v = o[j]; break; } s[i] = v; t += v; }
     if (!(t > 0)) { for (let i = 0; i < np; i++) s[i] = 1 / np; TO = 0; return; }
-    for (let i = 0; i < np; i++) s[i] /= t; TO = rate(x.vt > 0 && x.el > 0 ? Math.min(0.98, x.vt / x.el) : TERR_TO, toShift(us, x.st, kind, m));
+    for (let i = 0; i < np; i++) s[i] /= t; if (turn) TO = rate(x.vt > 0 && x.el > 0 ? Math.min(0.98, x.vt / x.el) : TERR_TO, toShift(us, x.st, kind, m));
   };
   if (U.lv !== 'us') { one(U); return { s, k: U.k, to: TO }; }
   const sum = new Array<number>(np).fill(0), Y = layer(us, C, 'st'); let N = 0, E = 0, S2 = 0, PA = 0;
@@ -864,6 +874,10 @@ function homeShares(us: UsState, C: Ctx, u: Unit, c: readonly VCand[]): Map<numb
 const posShift = (pos: readonly number[], base: readonly number[], H: readonly number[]): number => POS_W * (utilAt(pos, H) - utilAt(base, H));
 /** A jelölt irányának hatása az egységben (log-esély a párt névtelen jelöltjéhez képest); a race.ts naplózott oka és a várakozása. */
 export function fitShift(w: World, u: UnitKey, party: PartyId, pos: readonly number[]): number { const us = usOf(w), p = partyOf(us, party); if (!p) return 0; const C = ctx(us), U = unitOf(w, us, C, u); return posShift(pos, posIn(us, p, U.st), unitIdeal(us, C, U)); }
+/** A `fitShift` párttól és egységtől függő része: egy verseny egy pártjának több jelöltjéhez elég egyszer (`fitAt`). Ismeretlen pártnál `null`. */
+export type FitBase = { base: readonly number[]; H: readonly number[] } | null;
+export function fitBase(w: World, u: UnitKey, party: PartyId): FitBase { const us = usOf(w), p = partyOf(us, party); if (!p) return null; const C = ctx(us), U = unitOf(w, us, C, u); return { base: posIn(us, p, U.st), H: unitIdeal(us, C, U) }; }
+export const fitAt = (b: FitBase, pos: readonly number[]): number => (b ? posShift(pos, b.base, b.H) : 0);
 /** `H`: az egység eszménypontja, `hs`: a jelöltek megyéinek részesedése az egységben. */
 function split(us: UsState, S: StCtx, c: readonly VCand[], kind: VoteKind, home: number, H: readonly number[], hs: ReadonlyMap<number, number>): Split {
   const T = us.env.top, n = c.length, ids: PartyId[] = [T[0], T[1]]; for (const q of S.q) ids.push(q.p.id); const nb = ids.length, v = new Float64Array(n), ind: number[] = [];
@@ -907,9 +921,39 @@ const dayState = (us: UsState, st: number, day: number): number => {
 /** A legutóbb kért nap tagállami kilengései (a mag, a tagállam és a nap tiszta függvénye). */
 const DAYST = new WeakMap<UsState, { seed: string; day: number; v: Float64Array }>();
 
+/** A `countFaces` bemenete egy számlálásra: a lapok (`F`, `Q`) és a hozzájuk számolt exp (`ep`), a részvételi eltolás, a tömbök száma (`nb` pártonkénti, `nn` a független jelöltekkel), a kis pártok szintje és vonzereje, a tömbök megoszlása (`gen`, a jelöltek megyéiben `homes`), `tb`: munkatömb. */
+interface Tab { C: Ctx; F: ArrayLike<number>; Q: Float64Array | null; ep: Float64Array; ts: number; nb: number; nn: number; at: (Float64Array | null)[]; qf: number[]; gen: Split; homes: ReadonlyMap<number, Split>; tb: Float64Array }
+/** A tömbök eddig gyűlt szavazatainak elosztása a jelöltek között. */
+function flush(tb: Float64Array, X: Split, nn: number, n: number, out: Float64Array): void { for (let b = 0; b < nn; b++) { const t = tb[b]; if (!t) continue; const a = X.sp[b]; for (let i = 0; i < n; i++) out[i] += t * a[i]; tb[b] = 0; } }
+/** A `count` lapokat bejáró ciklusa (külön függvény, hogy a fordító önmagában gyorsíthassa); visszaadja a jogosultak számát. */
+function countFaces(o: Tab, c: readonly VCand[], out: Float64Array, ex?: { cty?: Float32Array; cd?: { M: CdMap; v: Float64Array[]; el: Float64Array } }): number {
+  const P = pack(), { C, F, Q, ep, ts, nb, nn, at, qf, gen, homes, tb } = o, { w: Cw, g: Cg } = C, nF = F.length, n0 = c.length, nq = qf.length, cty = ex?.cty, cdx = ex?.cd, B = new Float64Array(nn), local = homes.size > 0;
+  let pc = -1, X = gen, rel = 1, O = 0, el = 0, cA = 0, cB = 0, vt = 0;
+  for (let i = 0; i < nF; i++) {
+    const f = F[i], cc = P.fc[f];
+    if (cc !== pc) {
+      if (cty && pc >= 0) cty[pc] = cA + cB > 0 ? (cA - cB) / (cA + cB) : 0;
+      if (X !== gen) flush(tb, X, nn, n0, out);
+      const h = local ? homes.get(cc) : undefined; if (h) { flush(tb, X, nn, n0, out); X = h; } else X = gen;
+      pc = cc; cA = 0; cB = 0; rel = countyRate(cc, ts) / P.t24[cc]; vt = 1 + P.o24[cc]; O = 0;
+      for (let j = 0; j < nq; j++) { const a = at[j], v = a ? qf[j] * a[cc] * X.iv[2 + j] : 0; B[2 + j] = v; O += v; } for (let j = nb; j < nn; j++) { B[j] = X.iv[j]; O += B[j]; }
+    }
+    const q = Q ? Q[i] : 1; el += P.elF[f] * Cg[cc] * q; const n = Cw[f] * vt * rel * q; if (!(n > 0)) continue;
+    const p = 1 / (1 + ep[i]), a = p * X.iv[0], b = (1 - p) * X.iv[1], r = n / (a + b + O), va = a * r, vb = b * r;
+    tb[0] += va; tb[1] += vb; for (let j = 2; j < nn; j++) tb[j] += B[j] * r; cA += va; cB += vb;
+    if (cdx) countDistricts(cdx, f, P.elF[f] * Cg[cc], va, vb, r, B, X, nn, n0);
+  }
+  if (cty && pc >= 0) cty[pc] = cA + cB > 0 ? (cA - cB) / (cA + cB) : 0;
+  flush(tb, X, nn, n0, out); return el;
+}
+/** Egy lap szavazatai a kongresszusi körzetek összegeihez (az elektorait körzetenként osztó tagállamokban). `elig`: a lap jogosultjai. */
+function countDistricts(o: { M: CdMap; v: Float64Array[]; el: Float64Array }, f: number, elig: number, va: number, vb: number, r: number, B: Float64Array, X: Split, nn: number, n: number): void {
+  const M = o.M; for (let h = 0; h < 2; h++) { const d = h ? M.u2[f] : M.u1[f], y = h ? M.f2[f] : 1 - M.f2[f]; if (d < 0 || !(y > 0)) continue; const V = o.v[d]; if (!V) continue; o.el[d] += elig * y; for (let k = 0; k < n; k++) { let z = va * X.sp[0][k] + vb * X.sp[1][k]; for (let j = 2; j < nn; j++) z += B[j] * r * X.sp[j][k]; V[k] += z * y; } }
+}
+
 /** A lapok szavazatai jelöltenként. `out`: jelöltenkénti összeg; visszaadja a jogosultak számát. `cty`: megyénként a két tömb aránya, `cd`: körzetenkénti összegek. */
 function count(us: UsState, C: Ctx, u: Unit, S: StCtx, c: readonly VCand[], o: VOpts, out: Float64Array, ex?: { cty?: Float32Array; cd?: { M: CdMap; v: Float64Array[]; el: Float64Array } }): number {
-  const P = pack(), nb = 2 + S.q.length, m = expected(C, u, S), H = unitIdeal(us, C, u), hs = homeShares(us, C, u, c), gen = split(us, S, c, o.kind, -1, H, hs), homes = new Map<number, Split>();
+  const nb = 2 + S.q.length, m = expected(C, u, S), H = unitIdeal(us, C, u), hs = homeShares(us, C, u, c), gen = split(us, S, c, o.kind, -1, H, hs), homes = new Map<number, Split>();
   for (const x of c) if (x.home !== undefined && !homes.has(x.home) && hs.get(x.home)! > 0) homes.set(x.home, split(us, S, c, o.kind, x.home, H, hs));
   const nn = nb + gen.ind.length, B = new Float64Array(nn), scale = u.part !== undefined ? u.part : u.lv === 'pl' && u.w > 0 ? u.w / layer(us, C, 'cty').w[D.placeCol('cty')[u.i]] : 1;
   if (S.t) { // terület: egyetlen, egyenletes egység
@@ -917,26 +961,10 @@ function count(us: UsState, C: Ctx, u: Unit, S: StCtx, c: readonly VCand[], o: V
     const n = u.el * rate(TERR_TO, toShift(us, u.st, o.kind, m)); for (let b = 0; b < nn; b++) for (let i = 0; i < c.length; i++) out[i] += ((n * B[b]) / s) * gen.sp[b][i];
     return u.el;
   }
-  const ts = toShift(us, u.st, o.kind, m), { f: F, q: Q } = cells(us, C, u), tb = new Float64Array(nn), base = C.nat * (1 - S.om) + S.d + u.off, at = S.q.map((q) => attraction(us, C, q.p.id));
-  const flush = (X: Split): void => { for (let b = 0; b < nn; b++) { if (!tb[b]) continue; const a = X.sp[b]; for (let i = 0; i < c.length; i++) out[i] += tb[b] * a[i]; tb[b] = 0; } };
-  const { om } = S, { m: Cm, w: Cw, g: Cg } = C, nF = F.length, ep = buf(nF); for (let i = 0; i < nF; i++) ep[i] = -(base + om * Cm[F[i]]); expAll(ep, nF);
-  let pc = -1, X = gen, rel = 1, O = 0, el = 0, cA = 0, cB = 0, vt = 0;
-  for (let i = 0; i < nF; i++) {
-    const f = F[i], cc = P.fc[f];
-    if (cc !== pc) {
-      if (ex?.cty && pc >= 0) ex.cty[pc] = cA + cB > 0 ? (cA - cB) / (cA + cB) : 0;
-      if (X !== gen) flush(X);
-      const h = homes.get(cc); if (h) { flush(X); X = h; } else X = gen;
-      pc = cc; cA = 0; cB = 0; rel = countyRate(cc, ts) / P.t24[cc]; vt = 1 + P.o24[cc]; O = 0;
-      for (let j = 0; j < S.q.length; j++) { const v = S.q[j].f * at[j][cc] * X.iv[2 + j]; B[2 + j] = v; O += v; } for (let j = nb; j < nn; j++) { B[j] = X.iv[j]; O += B[j]; }
-    }
-    const q = Q ? Q[i] : 1; el += P.elF[f] * Cg[cc] * q; const n = Cw[f] * vt * rel * q; if (!(n > 0)) continue;
-    const p = 1 / (1 + ep[i]), a = p * X.iv[0], b = (1 - p) * X.iv[1], r = n / (a + b + O), va = a * r, vb = b * r;
-    tb[0] += va; tb[1] += vb; for (let j = 2; j < nn; j++) tb[j] += B[j] * r; cA += va; cB += vb;
-    if (ex?.cd) { const M = ex.cd.M; for (let h = 0; h < 2; h++) { const d = h ? M.u2[f] : M.u1[f], y = h ? M.f2[f] : 1 - M.f2[f]; if (d < 0 || !(y > 0)) continue; const V = ex.cd.v[d]; if (!V) continue; ex.cd.el[d] += P.elF[f] * C.g[cc] * y; for (let k = 0; k < c.length; k++) { let z = va * X.sp[0][k] + vb * X.sp[1][k]; for (let j = 2; j < nn; j++) z += B[j] * r * X.sp[j][k]; V[k] += z * y; } } }
-  }
-  if (ex?.cty && pc >= 0) ex.cty[pc] = cA + cB > 0 ? (cA - cB) / (cA + cB) : 0;
-  flush(X); if (scale !== 1) for (let i = 0; i < c.length; i++) out[i] *= scale;
+  const ts = toShift(us, u.st, o.kind, m), { f: F, q: Q } = cells(us, C, u), tb = new Float64Array(nn), base = C.nat * (1 - S.om) + S.d + u.off, at = S.q.map((q, j) => (gen.iv[2 + j] === 0 ? null : attraction(us, C, q.p.id))); // jelölt nélküli párt szorzója minden megyében 0: a vonzereje nem kell
+  const { om } = S, { m: Cm } = C, nF = F.length, ep = buf(nF); for (let i = 0; i < nF; i++) ep[i] = -(base + om * Cm[F[i]]); expAll(ep, nF);
+  const el = countFaces({ C, F, Q, ep, ts, nb, nn, at, qf: S.q.map((q) => q.f), gen, homes, tb }, c, out, ex);
+  if (scale !== 1) for (let i = 0; i < c.length; i++) out[i] *= scale;
   return el * scale;
 }
 
@@ -983,7 +1011,16 @@ function hashNormal(a: number): number { const b = Math.imul(a ^ 0x9e3779b9, 0x8
  */
 export function resolveMany(w: World, units: readonly UnitKey[], o: { kind: VoteKind; day: number; v?: ArrayLike<number> }): Float32Array {
   const us = usOf(w), C = ctx(us), n = units.length, out = new Float32Array(n), x = new Float64Array(n), { v } = o, by: (StCtx | undefined)[] = [], shock = shockOf(us, o.day), mob = mobil(w, us, o.kind, o.day), sd = D.leanEnv2026().sd * (o.kind === 'local' ? 2 : 1), pre = hashOpen(`${us.seed}/many/${o.day}/`);
-  for (let i = 0; i < n; i++) { const U = unitOf(w, us, C, units[i]); if (U.lv === 'us') throw new Error('tömeges választás csak területi egységre értelmezett'); const S = (by[U.st] ??= stCtx(us, C, U.st, o.kind, o.day, shock, dayState(us, U.st, o.day), mob, false)); x[i] = -(expected(C, U, S) + (v ? v[i] : 0) + sd * hashNormal(hashClose(pre, units[i]))); }
+  const cty = layer(us, C, 'cty'), pc = D.placeCol('cty'), sc = D.schoolCol('cty'), top = us.env.top.length > 0, sg = ext(us).sg;
+  for (let i = 0; i < n; i++) {
+    const key = units[i]; if (key === 'us') throw new Error('tömeges választás csak területi egységre értelmezett');
+    // az `unitOf` és az `expected` kibontva: ide az egység log-esélye (`L`) és érzékenysége (`k`) elég; kongresszusi körzetnél a teljes út
+    const q = locOf(key), st = q.st, at = q.i; let L = 0, k = 0;
+    if (q.t === 'pl') { const c = pc[at]; L = cty.L[c] + (top ? sg * placeOff(at) : 0); k = cty.k[c]; } else if (q.t === 'sd') { const c = sc[at]; L = cty.L[c]; k = cty.k[c]; } else if (q.t === 'cty') { L = cty.L[at]; k = cty.k[at]; }
+    else if (q.t === 'su' || q.t === 'sl') { const lv = q.t, Y = layer(us, C, lv); L = Y.L[at] + tilt(us, st, lv, at); k = Y.k[at]; } else { const U = unitOf(w, us, C, key); L = U.L; k = U.k; }
+    const S = (by[st] ??= stCtx(us, C, st, o.kind, o.day, shock, dayState(us, st, o.day), mob, false));
+    x[i] = -((S.t ? S.t.m + S.d : C.nat + S.om * (L - C.nat) + k * S.d) + (v ? v[i] : 0) + sd * hashNormal(hashClose(pre, key)));
+  }
   expAll(x, n); for (let i = 0; i < n; i++) out[i] = 1 / (1 + x[i]); return out;
 }
 
@@ -1012,14 +1049,18 @@ function unitIdeal(us: UsState, C: Ctx, u: Unit): number[] {
  * a javaslattevők iránya a négy tengelyen). `base`: az ország átlagos támogatottsága (0…1), ha ismert. A fennálló helyzetnek kis előnye van; `to` a kérdésre szavazók aránya félidős jellegű választáson.
  */
 export function question(w: World, u: UnitKey, q: { dom?: number; to?: number; from?: number; pos?: readonly number[]; base?: number; key: string; day: number }): { yes: number; to: number } {
-  const us = usOf(w), C = ctx(us), U = unitOf(w, us, C, u), h = idealAt(us, C, U); let y = q.base !== undefined ? logit(q.base) : -Q_SQ;
+  const yes = questionYes(w, u, q); return { yes, to: r4(baseline(w, u, usOf(w).env.top, 'mid').to * (1 - Q_ROLL)) };
+}
+/** A `question` támogatottsága a részvétel kiszámítása nélkül. */
+export function questionYes(w: World, u: UnitKey, q: { dom?: number; to?: number; from?: number; pos?: readonly number[]; base?: number; key: string; day: number }): number {
+  const us = usOf(w), C = ctx(us), U = unitOf(w, us, C, u), h = unitIdeal(us, C, U); let y = q.base !== undefined ? logit(q.base) : -Q_SQ;
   if (q.dom !== undefined && q.to !== undefined) {
     const ax = DOMAIN_AXES[q.dom], at = (p: readonly number[]): number => { let x = 0; for (let a = 0; a < 4; a++) x += ax[a] * p[a]; return clamp01(x); }, fr = q.from ?? 0.5, f = (x: number): number => Q_K * ((fr - x) ** 2 - (q.to! - x) ** 2);
-    y += f(at(h)) - (q.base !== undefined ? f(at(idealAt(us, C, unitOf(w, us, C, 'us')))) : 0);
+    y += f(at(h)) - (q.base !== undefined ? f(at(unitIdeal(us, C, unitOf(w, us, C, 'us')))) : 0);
   }
-  if (q.pos) y += (Q_K / 2) * (dist2(idealAt(us, C, unitOf(w, us, C, 'us')), q.pos) - dist2(h, q.pos));
+  if (q.pos) y += (Q_K / 2) * (dist2(unitIdeal(us, C, unitOf(w, us, C, 'us')), q.pos) - dist2(h, q.pos));
   y += rngFor(us, 'question', q.key, q.day).n(0, Q_SD);
-  return { yes: r4(expit(y)), to: r4(baseline(w, u, us.env.top, 'mid').to * (1 - Q_ROLL)) };
+  return r4(expit(y));
 }
 
 // ================================================================ áramlatok az előválasztók között
@@ -1065,27 +1106,36 @@ function groups(us: UsState, C: Ctx): Groups {
   for (let c = 0; c < nc; c++) if (of[c] >= 0) a[of[c]] += w[c] * (1 / (1 + ex[c])); for (let g = 0; g < n; g++) if (q.w[g] > 0) a[g] /= q.w[g];
   const r: Groups = { ...q, a }; GRP.set(C, r); return r;
 }
+/** A `mixes` két ciklusa külön függvényben (a fordító így önmagukban gyorsítja őket). A megyecsoport szavazata a párté: `side` 1: a `top[0]`, −1: a `top[1]`, 0: harmadik párt a vonzerejével (`at`); `only`: az egyetlen tagállam, ahol a párt működik (−1: mind). */
+const groupVotes = (G: Groups, c: number, side: number, at: Float64Array | null): number => G.w[c] * (side > 0 ? G.a[c] : side < 0 ? 1 - G.a[c] : at![c]);
+/** Minden csoport és áramlat kitevője az `e` tömbbe; visszaadja: összes szavazat, a minden fülkétől távoliak szavazata és azok súlyozott iránya. */
+function mixPrepare(G: Groups, k: number, K: Float64Array, R: Float64Array, side: number, V: readonly number[], at: Float64Array | null, only: number, e: Float64Array): number[] {
+  const H = G.H, near = (FREE_R + 1e-9) ** 2, W0 = AXIS_W[0], W1 = AXIS_W[1], W2 = AXIS_W[2], W3 = AXIS_W[3], dir = V.length > 0; let fw = 0, tot = 0, f0 = 0, f1 = 0, f2 = 0, f3 = 0;
+  for (let c = 0; c < G.n; c++) {
+    const at0 = c * k; if (!(G.w[c] > 0) || (only >= 0 && only !== G.st[c])) { for (let i = 0; i < k; i++) e[at0 + i] = 0; continue; }
+    const g = 4 * c; let h0 = H[g], h1 = H[g + 1], h2 = H[g + 2], h3 = H[g + 3]; // a `voterPoint` kibontva
+    if (side) { const q = side > 0 ? 1 - G.a[c] : G.a[c]; h0 += q * V[0]; h1 += q * V[1]; h2 += q * V[2]; h3 += q * V[3]; } else if (dir) { h0 = 0.5 * (h0 + V[0]); h1 = 0.5 * (h1 + V[1]); h2 = 0.5 * (h2 + V[2]); h3 = 0.5 * (h3 + V[3]); }
+    const hh = W0 * h0 * h0 + W1 * h1 * h1 + W2 * h2 * h2 + W3 * h3 * h3, dv = G.div[c], v = groupVotes(G, c, side, at); let best = 9;
+    for (let i = 0; i < k; i++) { const o = 5 * i, d = hh + K[o + 4] - K[o] * h0 - K[o + 1] * h1 - K[o + 2] * h2 - K[o + 3] * h3; if (d < best) best = d; e[at0 + i] = R[10 * i + dv] - CU_K * d; }
+    tot += v; if (best > near) { const f = v * clamp01((Math.sqrt(best) - FREE_R) / FREE_W); fw += f; f0 += f * h0; f1 += f * h1; f2 += f * h2; f3 += f * h3; }
+  }
+  return [tot, fw, f0, f1, f2, f3];
+}
+/** A csoportok szavazatai áramlatonként a tagállamok összegeibe (`sm`). */
+function mixGather(G: Groups, k: number, side: number, at: Float64Array | null, only: number, e: Float64Array, sm: Float64Array): void {
+  for (let c = 0; c < G.n; c++) { if (!(G.w[c] > 0) || (only >= 0 && only !== G.st[c])) continue; const at0 = c * k, s = k * G.st[c]; let t = 0; for (let i = 0; i < k; i++) t += e[at0 + i]; const z = groupVotes(G, c, side, at) / t; for (let i = 0; i < k; i++) sm[s + i] += e[at0 + i] * z; }
+}
 interface MixFeed { nat: number[]; st: number[][]; free: { w: number; pos: number[] } }
 /** Az áramlatok aránya a párt saját szavazói között országosan és tagállamonként, megyecsoportok bontásából (a szavazatok súlyával). */
 function mixes(us: UsState, C: Ctx, p: UsParty): MixFeed {
-  const G = groups(us, C), n = p.cur.length, vp = voterDir(us, p.id), side = vp.side, at = side ? null : new Float64Array(G.n), H = G.H; let fw = 0, tot = 0, f0 = 0, f1 = 0, f2 = 0, f3 = 0;
+  const G = groups(us, C), n = p.cur.length, vp = voterDir(us, p.id), side = vp.side, at = side ? null : new Float64Array(G.n);
   // ugyanaz, mint a `currentWeights`, kibontva: a fülke-közelség a megye eszménypontjában lineáris, ezért áramlatonként öt szám elég (havonta fut)
   const cl = ext(us).cl[p.id], on: number[] = []; for (let j = 0; j < n; j++) if (p.cur[j].end === undefined) on.push(j);
   const k = on.length, K = new Float64Array(5 * k), R = new Float64Array(10 * k), sm = new Float64Array(NST * k), WM = AXIS_W;
   for (let i = 0; i < k; i++) { const y = p.cur[on[i]]; for (let a = 0; a < 4; a++) { K[5 * i + a] = 2 * WM[a] * y.nb[a]; K[5 * i + 4] += WM[a] * y.nb[a] * y.nb[a]; } for (let d = 0; d < 10; d++) R[10 * i + d] = (d > 0 ? y.reg[d - 1] ?? 0 : 0) + CU_MOM * clamp(y.mom, -1.5, 1.5) + (cl?.[y.id] ?? 0); }
   if (at) { const y = attraction(us, C, p.id), nc = pack().nc, w = layer(us, C, 'cty').w; for (let c = 0; c < nc; c++) if (G.of[c] >= 0) at[G.of[c]] += w[c] * y[c]; for (let g = 0; g < G.n; g++) at[g] /= G.w[g] || 1; }
-  const near = (FREE_R + 1e-9) ** 2, e = buf(G.n * k), skip = (c: number): boolean => !(G.w[c] > 0) || (p.only !== undefined && p.only !== G.st[c]), votes = (c: number): number => G.w[c] * (side > 0 ? G.a[c] : side < 0 ? 1 - G.a[c] : at![c]), V = vp.v;
-  // először minden csoport kitevője, aztán egyben az exponenciálisok, végül az összegzés
-  for (let c = 0; c < G.n; c++) {
-    const at0 = c * k; if (skip(c)) { for (let i = 0; i < k; i++) e[at0 + i] = 0; continue; }
-    const g = 4 * c; let h0 = H[g], h1 = H[g + 1], h2 = H[g + 2], h3 = H[g + 3]; // a `voterPoint` kibontva
-    if (side) { const q = side > 0 ? 1 - G.a[c] : G.a[c]; h0 += q * V[0]; h1 += q * V[1]; h2 += q * V[2]; h3 += q * V[3]; } else if (V.length) { h0 = 0.5 * (h0 + V[0]); h1 = 0.5 * (h1 + V[1]); h2 = 0.5 * (h2 + V[2]); h3 = 0.5 * (h3 + V[3]); }
-    const hh = WM[0] * h0 * h0 + WM[1] * h1 * h1 + WM[2] * h2 * h2 + WM[3] * h3 * h3, dv = G.div[c], v = votes(c); let best = 9;
-    for (let i = 0; i < k; i++) { const o = 5 * i, d = hh + K[o + 4] - K[o] * h0 - K[o + 1] * h1 - K[o + 2] * h2 - K[o + 3] * h3; if (d < best) best = d; e[at0 + i] = R[10 * i + dv] - CU_K * d; }
-    tot += v; if (best > near) { const f = v * clamp01((Math.sqrt(best) - FREE_R) / FREE_W); fw += f; f0 += f * h0; f1 += f * h1; f2 += f * h2; f3 += f * h3; }
-  }
-  expAll(e, G.n * k);
-  for (let c = 0; c < G.n; c++) { if (skip(c)) continue; const at0 = c * k, s = k * G.st[c]; let t = 0; for (let i = 0; i < k; i++) t += e[at0 + i]; const z = votes(c) / t; for (let i = 0; i < k; i++) sm[s + i] += e[at0 + i] * z; }
+  const e = buf(G.n * k), only = p.only ?? -1, f = mixPrepare(G, k, K, R, side, vp.v, at, only, e); expAll(e, G.n * k); mixGather(G, k, side, at, only, e, sm);
+  const [tot, fw, f0, f1, f2, f3] = f;
   // `a`: az élő áramlatok összegei az `o`. helytől; a megszűnt áramlatoké nulla
   const norm = (a: Float64Array, o: number): number[] | null => { let t = 0; for (let i = 0; i < k; i++) t += a[o + i]; if (!(t > 0)) return null; const r = new Array<number>(n).fill(0); for (let i = 0; i < k; i++) r[on[i]] = r4(a[o + i] / t); return r; };
   const W = new Float64Array(k); for (let s = 0; s < NST; s++) for (let i = 0; i < k; i++) W[i] += sm[s * k + i];
@@ -1278,7 +1328,7 @@ function year(w: World): void {
 /** A kis pártok várható aránya tagállamonként a nem elnöki választáson, a tagállam képviselőházi rendje szerinti átpártolás után. */
 function minorShares(w: World): void {
   const us = usOf(w), x = ext(us), T = us.env.top, L = live(us).filter((p) => p.id !== T[0] && p.id !== T[1] && p.only === undefined), ids = [...T, ...L.map((p) => p.id)], pos = ids.map((id) => partyOf(us, id)!.pos), o: Record<PartyId, number[]> = {};
-  for (const p of L) o[p.id] = []; if (L.length) for (let st = 0; st < NV; st++) { const s = baseline(w, 'st:' + st, ids, 'mid').s, R = us.st[st].hs > 0 ? raceRules(w, `H:${USPS[st]}-1`).gen : 'plur', d = desert(s, pos, R); L.forEach((p, i) => { o[p.id][st] = r4(d[2 + i]); }); }
+  for (const p of L) o[p.id] = []; if (L.length) for (let st = 0; st < NV; st++) { const s = baseShare(w, 'st:' + st, ids), R = us.st[st].hs > 0 ? raceRules(w, `H:${USPS[st]}-1`).gen : 'plur', d = desert(s, pos, R); L.forEach((p, i) => { o[p.id][st] = r4(d[2 + i]); }); }
   x.sv = o;
 }
 /** A választási rend változásának lassú beépülése (szabályváltozás nélkül nincs mit tárolni). */
@@ -1451,9 +1501,9 @@ export function leanLayer(w: World, level: 'st' | 'cty' | 'cd' | 'su' | 'sl', st
   for (let i = a; i < b; i++) { if (off) while (off[s + 1] <= i) s++; else s = stu ? stu[i] : i; const X = S(s); out[i - a] = X.t ? 2 * expit(X.t.m + X.d) - 1 : 2 * expit(C.nat + X.om * (Y.L[i] + (level === 'su' || level === 'sl' ? tilt(us, s, level, i) : 0) - C.nat) + Y.k[i] * X.d) - 1; }
   return out;
 }
-/** A szerkezeti alapérték környezet nélkül: a `top[0]` aránya a kétpárti szavazatból egy szint minden egységére (a kezdőnapon az adatcsomag 2024-es értéke); `NaN`, ahol nincs elnökválasztási alapérték. */
+/** A szerkezeti alapérték környezet nélkül: a `top[0]` aránya a kétpárti szavazatból egy szint minden egységére (a kezdőnapon az adatcsomag 2024-es értéke); `NaN`, ahol nincs elnökválasztási alapérték. A réteghez kötve megmarad: csak olvasható. */
 export function baseShares(w: World, level: 'st' | 'cty' | 'cd' | 'su' | 'sl'): Float64Array {
-  const us = usOf(w), C = ctx(us), Y = layer(us, C, level, level === 'cd' ? planAt(us, w.day) : null); return Y.L.map((v, i) => (Y.w[i] > 0 ? expit(v) : NaN));
+  const us = usOf(w), C = ctx(us), Y = layer(us, C, level, level === 'cd' ? planAt(us, w.day) : null); return (Y.sh ??= Y.L.map((v, i) => (Y.w[i] > 0 ? expit(v) : NaN)));
 }
 /**
  * A népességi csoportok támogatása pártonként (arány a `GROUPS` sorrendjében) – az ideológiai megoszlás megjelenítéséhez: mekkora arányt kapna a párt az egységben, ha a választóközönség egy szórással
@@ -1473,7 +1523,8 @@ on('week', 'voters', week);
 on('month', 'voters', month);
 on('year', 'voters', year);
 on('party', 'voters', parties);
-on('plan', 'voters', (w) => { const us = usOf(w); if (us.x?.voters) bump(us); });
+// a szerkezeti számítás bemenetei között nincs beosztás: a körzetek rétege a beosztás tárgyához és oszlopaihoz kötött (`cdMap`), az eszménypontjaik a számlálóhoz (`unitIdeal`), ezért a számítás megmarad
+on('plan', 'voters', (w) => { const us = usOf(w); if (us.x?.voters) us.vv++; });
 
 checker('voters:env', (_w, us, bad) => {
   const E = us.env, x = us.x?.voters; if (!x) return; const ids = live(us).map((p) => p.id).sort();

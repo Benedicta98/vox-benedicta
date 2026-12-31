@@ -34,7 +34,7 @@ import { electionDay, ruleLabelOf, ruleOk, setRule, stNum, stRule, type StKey } 
 import { exists, holder, vacate } from './seats.ts';
 import { isFict, person } from './people.ts';
 import { live, majors, polarisation, statePos } from './parties.ts';
-import { DOMAIN_AXES, demand, lean, question, stateIdeal } from './voters.ts';
+import { DOMAIN_AXES, demand, lean, questionYes, stateIdeal } from './voters.ts';
 import { federalControl } from './elect-federal.ts';
 import { measure } from './congress.ts';
 import { rulingOf } from './scotus.ts';
@@ -152,48 +152,64 @@ const wrap = (us: UsState): World => ({ us }) as unknown as World;
 /** A tagállam kormányzásának képe: a kormányzó pártja, a kamarák többsége, egységes-e, a vétó felülbírálható-e a jelenlegi összetétellel. */
 export interface StateGov { gov: string; u: string[]; l: string[]; tri: string; override: boolean; np: boolean }
 export function stateGov(us: UsState, st: number): StateGov {
-  const s = us.st[st], g = s.off.G, gov = g?.h && g.p !== UNKNOWN ? g.p : '', U = s.leg.find((c) => c.k === 'U'), L = s.leg.find((c) => c.k === 'L');
-  const np = s.leg.some((c) => c.ctl[0] === NONPART); let override = false;
-  if (s.leg.length && !np && s.leg.every((c) => c.ctl.length > 0 && !c.ctl.includes(gov))) {
+  const s = us.st[st], gov = govOf(us, st), U = s.leg.find((c) => c.k === 'U'), L = s.leg.find((c) => c.k === 'L');
+  return { gov, u: U ? [...U.ctl] : [], l: L ? [...L.ctl] : [], tri: s.tri, override: overrides(us, st, gov), np: s.leg.some((c) => c.ctl[0] === NONPART) };
+}
+const govOf = (us: UsState, st: number): string => { const g = us.st[st].off.G; return g?.h && g.p !== UNKNOWN ? g.p : ''; };
+/** Felülbírálható-e a `gov` pártú kormányzó vétója (`StateGov.override`). */
+function overrides(us: UsState, st: number, gov: string): boolean {
+  const s = us.st[st]; let override = false; if (!s.leg.length) return false; for (const c of s.leg) if (c.ctl[0] === NONPART || !(c.ctl.length > 0) || c.ctl.includes(gov)) return false;
+  {
     // a felülbírálást a kormányzóval szemben álló, mindkét kamarában közös pártok helyei viszik keresztül
     const q = D.ruleFraction(String(stRule(wrap(us), st, 'veto.override'))), need = q > 0 ? q : 2 / 3, com = s.leg[0].ctl.filter((p) => s.leg.every((c) => c.ctl.includes(p)));
     override = com.length > 0 && s.leg.every((c) => { let n = 0; for (const ch in c.m) if (com.includes(idOf(us, ch))) n += c.m[ch]; return need > 0.5 ? n >= need * c.n - 1e-9 : 2 * n > c.n; });
   }
-  return { gov, u: U ? [...U.ctl] : [], l: L ? [...L.ctl] : [], tri: s.tri, override, np };
+  return override;
 }
 /** Egy négytengelyes irány vetülete egy területre (0…1). */
-const proj = (p: readonly number[], d: number, o = 0): number => { const a = DOMAIN_AXES[d]; return a[0] * p[o] + a[1] * p[o + 1] + a[2] * p[o + 2] + a[3] * p[o + 3]; };
+const proj = (p: readonly number[], d: number, o = 0): number => { const a = 4 * d; return AXES[a] * p[o] + AXES[a + 1] * p[o + 1] + AXES[a + 2] * p[o + 2] + AXES[a + 3] * p[o + 3]; };
+/** A `DOMAIN_AXES` súlyai egymás után (területenként négy). */
+const AXES = Float64Array.from(DOMAIN_AXES.flat());
 /** Az egység választóinak becsült álláspontja egy területen 0…1 (a választói modell eszménypontjából, évente frissítve; modellbecslés). */
 export function publicPos(us: UsState, st: number, dom: number): number { return clamp01(proj(ext(us).h, dom, 4 * st)); }
 /** A tagállam mozgástere egy területen (0…1): a federalism.ts alapképlete a megbízások és viták nélkül. */
-const roomOf = (us: UsState, st: number, d: number): number => clamp01(1 - ROOM_PW * us.fed.pw[d]) * (us.st[st].k === 'state' ? 1 : us.st[st].k === 'dc' ? ROOM_DC : ROOM_TERR);
+const roomOf = (us: UsState, st: number, d: number): number => clamp01(1 - ROOM_PW * us.fed.pw[d]) * statusRoom(us, st);
+const statusRoom = (us: UsState, st: number): number => { const k = us.st[st].k; return k === 'state' ? 1 : k === 'dc' ? ROOM_DC : ROOM_TERR; };
 /** Az új állás a mozgástér szerint megengedett sávba szorítva (a már kívül álló politika nem ugrik vissza: a mostani állásnál távolabb nem kerülhet). */
 function within(us: UsState, st: number, d: number, to: number): number {
   const f = us.fed.pol[d], b = Math.max(BAND0 + BAND1 * roomOf(us, st, d), Math.abs(us.st[st].pol[d] - f)); return clamp(clamp01(to), Math.max(0, f - b), Math.min(1, f + b));
 }
 
-/** Egy vétószereplő: megnevezése és célja a 12 területen; `gov`: a kormányzó. */
-interface Actor { hu: string; gov: boolean; x: Float64Array }
-/** A pártok céljai egy tagállamban, egy lépésen belül megjegyezve. */
-function idealsOf(us: UsState, st: number): (id: PartyId) => Float64Array {
-  const m = new Map<PartyId, Float64Array>();
-  return (id) => { let o = m.get(id); if (!o) { const p = statePos(us, st, id), M = us.st[st].mood; o = new Float64Array(ND); for (let d = 0; d < ND; d++) o[d] = (1 - W_MOOD) * proj(p, d) + W_MOOD * M[d]; m.set(id, o); } return o; };
+/** Egy vétószereplő célja a 12 területen. */
+type Actor = Float64Array;
+/** `a`: a vétószereplők; `pos`: a kormányzó pártjának iránya a tagállamban (`statePos`; saját tömb, a következő hívás után is érvényes). */
+interface Actors { a: Actor[]; leg: Actor[]; gov: Actor; pos: number[] | undefined }
+/** Az `actors` munkatömbjei: a tömbök és a pártonként egyszer számolt célok a következő `actors` hívásig érvényesek (egyszerre egy tagállam vétószereplői élnek; a hívók ezt így használják). */
+const POOL: Float64Array[] = [], IDS: PartyId[] = [], IDEAL: Float64Array[] = [], POS: number[][] = []; let used = 0;
+const buffer = (): Float64Array => { const i = used++; return i < POOL.length ? POOL[i] : (POOL[i] = new Float64Array(ND)); };
+/** Egy párt célja a tagállamban (az `actors` egy hívásán belül megjegyezve). */
+function idealOf(us: UsState, st: number, id: PartyId): Float64Array {
+  for (let i = 0; i < IDS.length; i++) if (IDS[i] === id) return IDEAL[i];
+  const p = statePos(us, st, id), M = us.st[st].mood, o = buffer(); for (let d = 0; d < ND; d++) o[d] = (1 - W_MOOD) * proj(p, d) + W_MOOD * M[d]; IDS.push(id); IDEAL.push(o); POS.push(p); return o;
 }
 /** A kamara célja: az irányító pártok átlaga; irányító párt nélkül a helyekkel súlyozott átlag; pártonkívüli vagy nem dokumentált kamaránál a közhangulat. */
-function chamberIdeal(us: UsState, st: number, i: number, ideal: (id: PartyId) => Float64Array): Float64Array {
-  const c = us.st[st].leg[i], M = us.st[st].mood, o = new Float64Array(ND); let W = 0; const add = (x: ArrayLike<number>, w: number): void => { W += w; for (let d = 0; d < ND; d++) o[d] += w * x[d]; };
+function chamberIdeal(us: UsState, st: number, i: number): Float64Array {
+  const c = us.st[st].leg[i], M = us.st[st].mood, ideal = (id: PartyId): Float64Array => idealOf(us, st, id); if (c.ctl.length === 1 && c.ctl[0] !== NONPART) return ideal(c.ctl[0]); // egyetlen irányító párt: az átlag maga a párt célja
+  const o = buffer().fill(0); let W = 0; const add = (x: ArrayLike<number>, w: number): void => { W += w; for (let d = 0; d < ND; d++) o[d] += w * x[d]; };
   if (c.ctl.length && c.ctl[0] !== NONPART) for (const p of c.ctl) add(ideal(p), 1);
   else for (const ch of keys(c.m)) { if (ch === '-') continue; const id = ch === IND || ch === NONPART || ch === NODATA ? '' : idOf(us, ch); add(us.par.some((p) => p.id === id) ? ideal(id) : M, c.m[ch]); }
   if (!(W > 0)) add(M, 1); for (let d = 0; d < ND; d++) o[d] /= W; return o;
 }
-/** A vétószereplők egy tagállamban; `all`: a kormányzó akkor is, ha a vétója felülbírálható. */
-function actors(us: UsState, st: number, g: StateGov): { a: Actor[]; leg: Actor[]; gov: Actor } {
-  const ideal = idealsOf(us, st), s = us.st[st], pid = us.par.some((p) => p.id === g.gov) ? g.gov : '', gov: Actor = { hu: pid ? `a kormányzó (${pn(us, pid)})` : 'a végrehajtó hatalom vezetője', gov: true, x: pid ? ideal(pid) : Float64Array.from(s.mood) };
-  const leg = s.leg.map((c, i): Actor => ({ hu: c.k === 'U' ? 'a felsőház' : 'az alsóház', gov: false, x: chamberIdeal(us, st, i, ideal) }));
-  return { a: g.override ? leg : [...leg, gov], leg, gov };
+/** A vétószereplők egy tagállamban: a kamarák, és a kormányzó, ha a vétója nem bírálható felül (`a`). A célok tömbjei a következő hívásig érvényesek (`POOL`). */
+function actors(us: UsState, st: number, g: Pick<StateGov, 'gov' | 'override'>): Actors {
+  used = 0; IDS.length = 0; IDEAL.length = 0; POS.length = 0; const s = us.st[st]; let gov: Actor | null = null, pos: number[] | undefined, a: Actor[];
+  for (const p of us.par) if (p.id === g.gov) { if (g.gov) { gov = idealOf(us, st, g.gov); pos = POS[0]; } break; }
+  if (!gov) { gov = buffer(); for (let d = 0; d < ND; d++) gov[d] = s.mood[d]; }
+  const leg: Actor[] = []; for (let i = 0; i < s.leg.length; i++) leg.push(chamberIdeal(us, st, i)); if (g.override) a = leg; else { a = leg.slice(); a.push(gov); }
+  return { a, leg, gov, pos };
 }
 /** Meddig mozdulhat a politika: a szereplők céljainak közös oldalán a legközelebbi cél, különben a jelenlegi állás. */
-function reach(a: readonly Actor[], d: number, p: number): number { let lo = 2, hi = -1; for (const x of a) { if (x.x[d] < lo) lo = x.x[d]; if (x.x[d] > hi) hi = x.x[d]; } return p < lo ? lo : p > hi ? hi : p; }
+function reach(a: readonly Actor[], d: number, p: number): number { let lo = 2, hi = -1; for (let i = 0; i < a.length; i++) { const v = a[i][d]; if (v < lo) lo = v; if (v > hi) hi = v; } return p < lo ? lo : p > hi ? hi : p; }
 const divided = (g: StateGov): boolean => { const all = [g.gov, ...g.u, ...g.l].filter((p) => p !== NONPART); return !g.np && all.some((p) => p !== all[0]); };
 const govText = (us: UsState, g: StateGov): string => g.np ? 'pártonkívüli törvényhozás mellett' : divided(g) || !(g.u.length || g.l.length) ? `megosztott kormányzás (kormányzó: ${pn(us, g.gov)}${g.override ? ', a vétója felülbírálható' : ''})` : `egységes kormányzás (${pn(us, g.gov)})`;
 
@@ -300,18 +316,24 @@ const lawWhy = (us: UsState, st: number, g: StateGov, d: number, goal: number): 
 
 /** A szakpolitika és a megítélés lépése tagállamonként kéthavonta esedékes (a tagállamok fele az egyik, fele a másik hónapban), kétszeres ütemmel: a költség így fele, a pálya jellege változatlan. */
 const EVERY = 2;
-/** A szakpolitika lépése egy tagállamban: folyamatos elmozdulás, és az ülésszakban legfeljebb egy jelentősebb törvény vagy vétó. */
-function policy(w: World, us: UsState, st: number, r: ReturnType<typeof usRng>): void {
-  const u = us.st[st], g = stateGov(us, st), A = actors(us, st, g), goal = new Float64Array(ND); let gap = 0;
+/** A szakpolitika lépése egy tagállamban: folyamatos elmozdulás, és az ülésszakban legfeljebb egy jelentősebb törvény vagy vétó. A kormányzó pártjának tagállami irányát adja vissza (`approvalStep`), ha van. */
+function policy(w: World, us: UsState, st: number, r: ReturnType<typeof usRng>): number[] | undefined {
+  const u = us.st[st], h = ext(us).h, gid = govOf(us, st), over = overrides(us, st, gid), A = actors(us, st, { gov: gid, override: over }), pos = A.pos, a = A.a, goal = GOAL, P = u.pol, Q = u.mood, F = us.fed.pol, W = us.fed.pw, sr = statusRoom(us, st); let gap = 0;
   for (let d = 0; d < ND; d++) {
-    const p = u.pol[d], to = within(us, st, d, reach(A.a, d, p)), M = u.mood[d], pub = publicPos(us, st, d);
-    goal[d] = to; gap += Math.abs(to - p); u.pol[d] = r4(clamp01(p + EVERY * (PUSH * (to - p) + PULL * (M - p))));
-    u.mood[d] = r4(clamp01(M + EVERY * MOOD_RATE * (pub + THERMO * (pub - p) - M)));
+    // `within(us, st, d, reach(a, d, p))` kibontva (ugyanazok a műveletek ugyanabban a sorrendben)
+    const p = P[d], M = Q[d], f = F[d], b = Math.max(BAND0 + BAND1 * (clamp01(1 - ROOM_PW * W[d]) * sr), Math.abs(p - f)), pub = clamp01(proj(h, d, 4 * st)), to = clamp(clamp01(reach(a, d, p)), Math.max(0, f - b), Math.min(1, f + b));
+    goal[d] = to; gap += Math.abs(to - p); P[d] = r4(clamp01(p + EVERY * (PUSH * (to - p) + PULL * (M - p))));
+    Q[d] = r4(clamp01(M + EVERY * MOOD_RATE * (pub + THERMO * (pub - p) - M)));
   }
+  enactOne(w, us, st, r, A, gap, over); return pos;
+}
+/** A `policy` második fele: legfeljebb egy jelentősebb törvény vagy vétó; `gap`: a célok (`GOAL`) összes távolsága, `over`: a vétó felülbírálható. */
+function enactOne(w: World, us: UsState, st: number, r: ReturnType<typeof usRng>, A: Actors, gap: number, over: boolean): void {
+  const u = us.st[st], goal = GOAL;
   const x = r.f(), y = r.f(), z = r.f(); if (!inSession(w, st, w.day)) return;
   if (gap > 0.02 && x < 2 * expit(2 * EVERY * LAW_K * gap) - 1) {
     let t = y * gap, d = 0; for (; d < ND - 1; d++) { t -= Math.abs(goal[d] - u.pol[d]); if (t < 0) break; }
-    const from = u.pol[d], to = from + (LAW_MIN + LAW_VAR * z) * (goal[d] - from), why = lawWhy(us, st, g, d, goal[d]); count(w, 'st.law.n');
+    const g = stateGov(us, st), from = u.pol[d], to = from + (LAW_MIN + LAW_VAR * z) * (goal[d] - from), why = lawWhy(us, st, g, d, goal[d]); count(w, 'st.law.n');
     if (d === VOTE || d === HEALTH) {
       // a választási (és az egészségügyi alapellátási) törvény a tagállam valamelyik szabályát lépteti egy fokozattal, ha a cél messze van
       const s = Math.abs(goal[d] - from) > (d === VOTE ? 0.035 : 0.12) ? ladderStep(w, st, d, goal[d] - from, z) : null;
@@ -324,13 +346,15 @@ function policy(w: World, us: UsState, st: number, r: ReturnType<typeof usRng>):
     applyPolicy(w, st, d, to, 'law', why); return;
   }
   // a két kamara közös célja felé tett, de a kormányzónál elakadó lépés
-  if (g.override || !A.leg.length) return; let vg = 0, vd = 0, best = 0;
+  if (over || !A.leg.length) return; let vg = 0, vd = 0, best = 0;
   for (let d = 0; d < ND; d++) { const q = Math.abs(within(us, st, d, reach(A.leg, d, u.pol[d])) - goal[d]); vg += q; if (q > best) { best = q; vd = d; } }
   if (vg > 0.05 && y < EVERY * VETO_K * vg && best > 0) {
     count(w, 'st.veto'); if (best < VETO_LOG) return; const dx = reach(A.leg, vd, u.pol[vd]) - u.pol[vd];
-    usLog(w, { k: 'st.veto', lv: 'S', u: u.id, o: [OF.st('G', st)], t: `{o0}: a hivatal vétója megállította a törvényhozás javaslatát (${DOMAIN_HU[vd].hu}: ${toward(vd, dx)}).`, wt: 0.22, why: [govText(us, g), `a kamarák közös céljától a kormányzó programja ${num(Math.abs(A.gov.x[vd] - (u.pol[vd] + dx)), 2)} távolságra áll`, `a felülbíráláshoz szükséges többség (${ruleLabelOf(st, 'veto.override', stRule(w, st, 'veto.override')).v}) nincs meg`] });
+    usLog(w, { k: 'st.veto', lv: 'S', u: u.id, o: [OF.st('G', st)], t: `{o0}: a hivatal vétója megállította a törvényhozás javaslatát (${DOMAIN_HU[vd].hu}: ${toward(vd, dx)}).`, wt: 0.22, why: [govText(us, stateGov(us, st)), `a kamarák közös céljától a kormányzó programja ${num(Math.abs(A.gov[vd] - (u.pol[vd] + dx)), 2)} távolságra áll`, `a felülbíráláshoz szükséges többség (${ruleLabelOf(st, 'veto.override', stRule(w, st, 'veto.override')).v}) nincs meg`] });
   }
 }
+/** A `policy` munkatömbje: a célok a 12 területen (egy hívásán belül érvényes). */
+const GOAL = new Float64Array(ND);
 
 // ================================================================ gazdaság és költségvetés
 const NAT0 = { growth: 0.02, unemp: 0.042, nairu: 0.042 };
@@ -391,7 +415,7 @@ function budget(w: World, us: UsState, st: number, r: ReturnType<typeof usRng>):
   const u = us.st[st], b = u.bud, B = base(us), N = nation(w), y = yearOf(w.day), g = stateGov(us, st), A = actors(us, st, g), grow = N.growth + u.eco.g, c = clamp(1.6 * (grow - 0.022) - 0.8 * (N.unemp - N.nairu + u.eco.u), -0.12, 0.08);
   b.fy = ymd(w.day).m === 1 ? y : y + 1; delete b.late; delete b.cut; fiscal(us, st);
   const T = b.tax.reduce((s, v) => s + v, 0), col = b.tax.reduce((s, v, i) => s + v * (1 + ELAST[i] * c), 0), other = clamp(B.bud[st].rev - B.bud[st].tax.reduce((s, v) => s + v, 0), 0.005, 0.3), rev = other + col, need = b.exp * (1 + NEED_K * clamp(0.021 - grow, -0.04, 0.06));
-  const bal = rev - B.off[st] - need, must = stNum(w, st, 'budget.bal') === 1, x = A.a.reduce((s, a) => s + a.x[0], 0) / A.a.length, left = clamp01(0.5 + 1.7 * (0.5 - x));
+  const bal = rev - B.off[st] - need, must = stNum(w, st, 'budget.bal') === 1, x = A.a.reduce((s, a) => s + a[0], 0) / A.a.length, left = clamp01(0.5 + 1.7 * (0.5 - x));
   let exp = need, tax = b.tax.slice(), res = b.res * b.exp, wTax = left; const sup = D.ruleFraction(String(stRule(w, st, 'leg.tax.super')));
   const scale = (k: number): void => { tax = tax.map((v) => v * k); }, why = (): string[] => [`a gazdaság növekedése ${pct(grow)}, a munkanélküliség eltérése az országostól ${num(100 * u.eco.u)} százalékpont`, `a bevétel és a kiadási igény különbsége a kiadások ${pct(bal / need)}-a`, `${must ? 'a szabályok kiegyensúlyozott költségvetést írnak elő' : 'a szabályok megengedik a hiányt'}; tartalék: a kiadások ${pct(b.res)}-a`, govText(us, g)];
   if (bal < 0) {
@@ -410,7 +434,7 @@ function budget(w: World, us: UsState, st: number, r: ReturnType<typeof usRng>):
   b.exp = r4(clamp(exp, 0.03, 0.45)); b.tax = r4s(tax); b.rev = r4(clamp(other + tax.reduce((s, v, i) => s + v * (1 + ELAST[i] * c), 0), 0.03, 0.45)); b.res = r4(clamp(res / b.exp, -0.12, 0.45));
   for (let d = 0; d < 4; d++) ext(us).b[4 * st + d] = u.pol[d];
   // a határidő elmulasztása: a szereplők céljainak távolságából; kétéves költségvetésnél csak a páratlan években
-  const f = r.f(); if (!inState(us, st) || (stRule(w, st, 'budget.cycle') === 'b' && y % 2 === 0)) return; let far = 0; for (const p of A.a) for (const q of A.a) far = Math.max(far, 0.5 * (Math.abs(p.x[0] - q.x[0]) + Math.abs(p.x[1] - q.x[1])));
+  const f = r.f(); if (!inState(us, st) || (stRule(w, st, 'budget.cycle') === 'b' && y % 2 === 0)) return; let far = 0; for (const p of A.a) for (const q of A.a) far = Math.max(far, 0.5 * (Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1])));
   const pl = clamp01((LATE0 + LATE1 * far) * (1 + 4 * Math.max(0, -bal / need)));
   if (f < pl) { b.late = 1; count(w, 'st.late'); usLog(w, { k: 'st.budget', lv: 'S', u: u.id, t: `${name(st)} – a ${b.fy}. pénzügyi év költségvetése nem készült el határidőre`, wt: 0.34, why: [govText(us, g), `a döntéshozók adó- és szociálpolitikai céljainak távolsága ${num(far, 2)}`, `a csúszás esélye ebből ${pct(pl)} volt`] }); }
 }
@@ -418,15 +442,16 @@ function budget(w: World, us: UsState, st: number, r: ReturnType<typeof usRng>):
 function settleLate(us: UsState, st: number, r: ReturnType<typeof usRng>): void { const b = us.st[st].bud; if (b.late && r.f() < LATE_END) delete b.late; }
 
 /** A politika túllövése a kormányzó pártjának irányában: az egyes területeken a közvéleményen túlmenő rész átlaga. */
-export function overshoot(us: UsState, st: number): number {
-  const u = us.st[st], g = u.off.G; if (!g?.h || !us.par.some((p) => p.id === g.p)) return 0; const p = statePos(us, st, g.p); let s = 0;
-  for (let d = 0; d < ND; d++) { const pub = publicPos(us, st, d), k = proj(p, d) < pub ? -1 : 1; s += Math.max(0, k * (u.pol[d] - pub) - 0.02); } return s / ND;
+export function overshoot(us: UsState, st: number): number { const g = us.st[st].off.G; return !g?.h || !us.par.some((p) => p.id === g.p) ? 0 : overshootOf(us, st, statePos(us, st, g.p)); }
+function overshootOf(us: UsState, st: number, p: readonly number[]): number {
+  const u = us.st[st], h = ext(us).h; let s = 0;
+  for (let d = 0; d < ND; d++) { const pub = clamp01(proj(h, d, 4 * st)), k = proj(p, d) < pub ? -1 : 1; s += Math.max(0, k * (u.pol[d] - pub) - 0.02); } return s / ND;
 }
-/** A kormányzói hivatal megítélésének havi lépése. Valós személynél csak az állapot intézményi tényezői számítanak. */
-function approvalStep(w: World, us: UsState, st: number, r: ReturnType<typeof usRng>): void {
+/** A kormányzói hivatal megítélésének havi lépése. Valós személynél csak az állapot intézményi tényezői számítanak. `pos`: a kormányzó pártjának tagállami iránya (`policy`), ha a párt létezik. */
+function approvalStep(w: World, us: UsState, st: number, r: ReturnType<typeof usRng>, pos: readonly number[] | undefined): void {
   const u = us.st[st], N = nation(w), g = u.off.G, z = r.n(0, AP.sd * 1.414), rate = EVERY * AP.rate; if (!g?.h) { u.ap = r4(u.ap + rate * (50 - u.ap)); return; }
   const p = isFict(g.h) ? person(us, g.h) : undefined, e = u.eco;
-  const aim = AP.base + clamp(AP.g * (e.g - (MIG_G * e.mig) / 1000), -7, 7) - clamp(AP.u * e.u, -4, 6) + clamp(AP.ng * (N.growth - 0.02) - AP.nu * (N.unemp - N.nairu), -9, 6) - AP.cut * (u.bud.cut ?? 0) - (u.bud.late ? AP.late : 0) - AP.over * overshoot(us, st) + (p ? AP.q * p.q - AP.sc * (p.sc ?? 0) : 0);
+  const aim = AP.base + clamp(AP.g * (e.g - (MIG_G * e.mig) / 1000), -7, 7) - clamp(AP.u * e.u, -4, 6) + clamp(AP.ng * (N.growth - 0.02) - AP.nu * (N.unemp - N.nairu), -9, 6) - AP.cut * (u.bud.cut ?? 0) - (u.bud.late ? AP.late : 0) - AP.over * (pos ? overshootOf(us, st, pos) : 0) + (p ? AP.q * p.q - AP.sc * (p.sc ?? 0) : 0);
   u.ap = r4(clamp(u.ap + rate * (aim - u.ap) + z, 5, 95));
 }
 
@@ -434,7 +459,7 @@ function approvalStep(w: World, us: UsState, st: number, r: ReturnType<typeof us
 /** A legfelsőbb bíróság éves megújulása a kiválasztás szabálya szerint. */
 function courtYear(w: World, us: UsState, st: number, r: ReturnType<typeof usRng>): void {
   const u = us.st[st], n = Math.max(1, stNum(w, st, 'court.seats')), T = stNum(w, st, 'court.term'), t = T > 0 && stRule(w, st, 'court.tenure') === 't' ? CT_TURN / T : CT_LIFE, sel = String(stRule(w, st, 'court.sel')), x = u.ct, top = us.env.top[0], a = r.f(), b = r.f();
-  const g = u.off.G?.p ?? '', side = (p: string): number => (p === top ? 1 : p === us.env.top[1] ? 0 : 0.5), pub = expit(CT_LEAN * lean(w, 'st:' + st)); let q: number;
+  const g = u.off.G?.p ?? '', side = (p: string): number => (p === top ? 1 : p === us.env.top[1] ? 0 : 0.5), pub = sel === 'np' || sel === 'pe' || sel === 'la' || sel.startsWith('gn') ? expit(CT_LEAN * lean(w, 'st:' + st)) : NaN; let q: number; // a szabad kinevezés nem használja
   if (sel === 'np' || sel === 'pe') q = pub; else if (sel === 'la') { const c = u.leg[0]?.ctl ?? []; q = c.length ? CT_GOV * (c.reduce((s, p) => s + side(p), 0) / c.length) + (1 - CT_GOV) * pub : pub; }
   else { const k = sel.startsWith('gn') ? CT_LIST : CT_GOV; q = k * side(g) + (1 - k) * (sel.startsWith('gn') ? pub : 1 - side(g)); }
   const k = Math.floor(n * t + a), old = Math.round(x * n); let to = x * n; for (let i = 0; i < k; i++) { const goes = rngFor(us, 'stseat', `${st}:${i}`, w.day); to += (goes.f() < q ? 1 : 0) - (goes.f() < x ? 1 : 0); }
@@ -481,16 +506,16 @@ const profileOf = (b: Pick<UsBallot, 'rule'>): { base: number; pos: readonly num
 /** A támogatottság a választói modellből. `ph`: a becslés és a szavazás külön sorsolás (a kampány alatt a támogatottság változhat). */
 function support(w: World, b: Omit<UsBallot, 'id' | 'sup'>, id: string, ph: 'est' | 'vote'): number {
   const us = usOf(w), key = `${ph}:${b.st}:${id}`, day = ph === 'vote' ? b.day : w.day, u = 'st:' + b.st;
-  if (b.k === 'recall') { const h = holder(us, b.of!), p = h && person(us, h.h); return question(w, u, { base: clamp(0.4 + 0.006 * (50 - (p?.ap ?? 50)) + 0.12 * (p?.sc ?? 0), 0.1, 0.9), pos: natPos(us), key, day }).yes; }
-  if (b.k === 'conv') return question(w, u, { base: CONV_BASE + 0.003 * (50 - us.st[b.st].ap), pos: natPos(us), key, day }).yes;
+  if (b.k === 'recall') { const h = holder(us, b.of!), p = h && person(us, h.h); return questionYes(w, u, { base: clamp(0.4 + 0.006 * (50 - (p?.ap ?? 50)) + 0.12 * (p?.sc ?? 0), 0.1, 0.9), pos: natPos(us), key, day }); }
+  if (b.k === 'conv') return questionYes(w, u, { base: CONV_BASE + 0.003 * (50 - us.st[b.st].ap), pos: natPos(us), key, day });
   if (b.rule) {
-    const L = LADDERS.find((x) => x.key === b.rule![0]); if (L) { const c = usOf(w).st[b.st].pol[L.dom], to = clamp01(b.to ?? c + 0.15 * (L.v.findIndex((v) => String(v) === String(b.rule![1])) < rung(w, b.st, L) ? -1 : 1)); return question(w, u, { dom: L.dom, from: c, to, base: L.dom === HEALTH ? (to < c ? 0.55 : 0.36) : 0.53, key, day }).yes; }
-    const f = profileOf(b), n = natPos(us); return question(w, u, { base: f?.base ?? 0.47, pos: n.map((v, i) => clamp01(v + (f?.pos[i] ?? 0))), key, day }).yes;
+    const L = LADDERS.find((x) => x.key === b.rule![0]); if (L) { const c = usOf(w).st[b.st].pol[L.dom], to = clamp01(b.to ?? c + 0.15 * (L.v.findIndex((v) => String(v) === String(b.rule![1])) < rung(w, b.st, L) ? -1 : 1)); return questionYes(w, u, { dom: L.dom, from: c, to, base: L.dom === HEALTH ? (to < c ? 0.55 : 0.36) : 0.53, key, day }); }
+    const f = profileOf(b), n = natPos(us); return questionYes(w, u, { base: f?.base ?? 0.47, pos: n.map((v, i) => clamp01(v + (f?.pos[i] ?? 0))), key, day });
   }
   // a törvényhozás ajánlásával kiírt kérdés és a törvény elleni népszavazás (ahol az igen visszatérés a korábbi álláshoz) egyetlen, rendszerint kisebb lépésről szól: a támogatottság attól függ,
   // mennyivel kerül közelebb a szabályozás a választókhoz
-  if (b.k === 'ref' || b.k === 'veto') { const p = publicPos(us, b.st, b.dom!), D1 = Math.abs(us.st[b.st].pol[b.dom!] - p) - Math.abs(b.to! - p); return question(w, u, { base: clamp((b.k === 'ref' ? REF_BASE : VETO_BASE) + STEP_Y * D1, 0.15, 0.85), key, day }).yes; }
-  return question(w, u, { dom: b.dom, from: us.st[b.st].pol[b.dom!], to: b.to, key, day }).yes;
+  if (b.k === 'ref' || b.k === 'veto') { const p = publicPos(us, b.st, b.dom!), D1 = Math.abs(us.st[b.st].pol[b.dom!] - p) - Math.abs(b.to! - p); return questionYes(w, u, { base: clamp((b.k === 'ref' ? REF_BASE : VETO_BASE) + STEP_Y * D1, 0.15, 0.85), key, day }); }
+  return questionYes(w, u, { dom: b.dom, from: us.st[b.st].pol[b.dom!], to: b.to, key, day });
 }
 /** Kisebb lépésről szóló kérdések alaptámogatottsága (a törvényhozás által kiírt, illetve a törvény elleni) és a választókhoz közeledés hatása. Modellfeltevés; mérce: a 2026-os dokumentált kérdések közül a törvényhozás által kiírtak 62%-át fogadták el. */
 const REF_BASE = 0.48, VETO_BASE = 0.46, STEP_Y = 1.6;
@@ -553,7 +578,7 @@ function tilt(w: World, us: UsState, st: number): number {
   let n = 0; for (const ch of keys(o.m)) if (idOf(us, ch) === o.ctl[0]) n += o.m[ch]; return clamp01(4 * (n / Math.max(1, o.n) - v - 0.08));
 }
 const third = (us: UsState): number => clamp01(0.5 + 0.4 * demand(us)), polar = (us: UsState): number => clamp01(1.8 * (polarisation(us) - 0.6)), sour = (us: UsState, st: number): number => clamp01((54 - us.st[st].ap) / 20);
-const cityFight = (us: UsState, st: number): number => { let s = 0, n = 0; const c = D.placeCol('st'); us.loc.city.forEach((x, i) => { if (c[i] === st) { s += cityFin(x).cf; n++; } }); return n ? clamp01(s / n) : 0; };
+const cityFight = (us: UsState, st: number): number => { let s = 0, n = 0; const c = D.placeCol('st'); for (let i = 0; i < us.loc.city.length; i++) if (c[i] === st) { s += cityFin(us.loc.city[i]).cf; n++; } return n ? clamp01(s / n) : 0; };
 export const REFORMS: readonly Reform[] = [
   { key: 'rcv', hu: 'rangsoros szavazás bevezetése', v: 's', from: (v) => v === '0' || v === 'x', base: 0.45, pos: [-0.02, -0.09, -0.04, -0.04], init: true, law: 0.15, q: 'vote', p: (_w, us) => 0.5 * polar(us) + 0.5 * third(us) },
   { key: 'rcv', hu: 'a rangsoros szavazás eltörlése', v: '0', from: (v) => v === 's', base: 0.49, pos: [0.02, 0.06, 0.03, 0.03], init: true, law: 0.4, p: (_w, us, st) => 0.3 + 0.5 * sour(us, st) },
@@ -609,11 +634,11 @@ export function amendShare(w: World, st: number): number { const c = String(stRu
 function spring(w: World, us: UsState, r: ReturnType<typeof usRng>): void {
   const y = yearOf(w.day), even = y % 2 === 0, day = electionDay(even ? y : y + 1);
   for (let st = 0; st < NST; st++) {
-    const u = us.st[st]; if (u.k === 'terr' || !u.leg.length || !inSession(w, st, w.day)) continue; const g = stateGov(us, st);
-    for (const q of REFORMS) { const x = r.f(), cur = nowOf(w, us, st, q.key); if (!q.from(String(cur)) || waiting(us, st, q.key)) continue; const p = x < REF_LAW * q.law ? pressureOf(w, us, st, q, g) : 0; if (p > 0 && x < REF_LAW * q.law * p) { legislate(w, us, st, q, newValue(q, cur), reformWhy(w, us, st, q, p, g), g, day); break; } }
+    const u = us.st[st]; if (u.k === 'terr' || !u.leg.length || !inSession(w, st, w.day)) continue; let g0: StateGov | null = null; const gov = (): StateGov => (g0 ??= stateGov(us, st)); // csak ahol szükség van rá
+    for (const q of REFORMS) { const x = r.f(); if (!(x < REF_LAW * q.law)) continue; const cur = nowOf(w, us, st, q.key); if (!q.from(String(cur)) || waiting(us, st, q.key)) continue; const g = gov(), p = pressureOf(w, us, st, q, g); if (p > 0 && x < REF_LAW * q.law * p) { legislate(w, us, st, q, newValue(q, cur), reformWhy(w, us, st, q, p, g), g, day); break; } }
     const x = r.f(), z = r.f(); if (!even) continue;
     // a kormányzónál elakadó, de a közhangulattal egyező törvényhozási cél népszavazásra kerül; egységes kormányzásnál az alkotmányos rögzítés
-    const A = actors(us, st, g), con = stNum(w, st, 'ref.leg') !== 1, two = stRule(w, st, 'amend.sessions') === '1' ? 0.5 : 1; if (con && (backing(us, st, [...new Set([...g.u, ...g.l])]) < amendShare(w, st))) continue; let d = -1, best = 0.015, to = 0;
+    const g = gov(), con = stNum(w, st, 'ref.leg') !== 1, two = stRule(w, st, 'amend.sessions') === '1' ? 0.5 : 1; if (con && (backing(us, st, [...new Set([...g.u, ...g.l])]) < amendShare(w, st))) continue; const A = actors(us, st, g); let d = -1, best = 0.015, to = 0;
     for (let i = 0; i < ND; i++) { const P = u.pol[i], L = within(us, st, i, reach(A.leg, i, P)), m = u.mood[i], c = L > P ? Math.min(L, Math.max(P, m + 0.02)) : Math.max(L, Math.min(P, m - 0.02)), q = Math.abs(c - P); if (q > best) { best = q; d = i; to = P + (0.6 + 0.4 * z) * (c - P); } }
     if (d >= 0 && x < (REF0 + REF_K * best) * (con ? two : 1)) { const dx = to - u.pol[d]; propose(w, { st, k: 'ref', t: `${DOMAIN_HU[d].hu}: ${toward(d, dx)}`, day, dom: d, to, by: 'leg', need: 0, why: [`a törvényhozás és a közhangulat egyaránt ${num(best, 2)} egységnyi elmozdulást támogat`, govText(us, g)], ...(con ? { con: 1 as const } : {}) }); }
   }
@@ -626,16 +651,16 @@ function summer(w: World, us: UsState, r: ReturnType<typeof usRng>): void {
     if (per > 0) { const last = x.cq[u.id] ?? stNum(w, st, 'conv.q'); if (last > 0 && y >= last + per) { x.cq[u.id] = y; ballot(w, { st, k: 'conv', t: 'összehívandó-e alkotmányozó gyűlés', day, by: 'leg', need: 0, why: [`az alkotmány ${per} évente kötelezően felteszi a kérdést; a legutóbbi szavazás éve ${last}`] }); } }
     const vl = x.vl[u.id];
     if (vl) { delete x.vl[u.id]; const [d, old, on1] = vl, D1 = Math.abs(u.pol[d] - u.mood[d]) - Math.abs(old - u.mood[d]); if (w.day - on1 < 500 && D1 > 0.01 && stNum(w, st, 'ref.veto') === 1 && r.f() < VETO_REF * Math.min(1, D1 / 0.06)) propose(w, { st, k: 'veto', t: `a legutóbbi törvény hatályon kívül helyezése – ${DOMAIN_HU[d].hu}`, day, dom: d, to: old, by: 'választók', need: 0, why: [`a törvény ${num(D1, 2)} egységgel távolította a szabályozást a közhangulattól`] }); }
-    const stat = DIRECT.includes(String(stRule(w, st, 'init.stat'))), con = DIRECT.includes(String(stRule(w, st, 'init.con'))); if ((!stat && !con) || u.k === 'terr') continue; const g = stateGov(us, st), A = actors(us, st, g);
+    const stat = DIRECT.includes(String(stRule(w, st, 'init.stat'))), con = DIRECT.includes(String(stRule(w, st, 'init.con'))); if ((!stat && !con) || u.k === 'terr') continue; let g0: StateGov | null = null, a0: Actor[] | null = null; const gov = (): StateGov => (g0 ??= stateGov(us, st)); // csak ahol szükség van rá
     const sc = stRule(w, st, 'amend.ratify'), useCon = con && (!stat || sc === 'm');
     for (let d = 0; d < ND; d++) {
-      const z = r.f(), P = u.pol[d], m = u.mood[d], gap = m - P, goal = reach(A.a, d, P); if (Math.abs(gap) < 0.05 || (goal - P) * gap > 0.25 * gap * gap || z >= INIT_K * (Math.abs(gap) - 0.05)) continue; // a törvényhozás maga is arra tart
+      const z = r.f(), P = u.pol[d], m = u.mood[d], gap = m - P; if (Math.abs(gap) < 0.05 || z >= INIT_K * (Math.abs(gap) - 0.05)) continue; const goal = reach((a0 ??= actors(us, st, gov()).a), d, P); if ((goal - P) * gap > 0.25 * gap * gap) continue; // a törvényhozás maga is arra tart
       if (QK * (P - publicPos(us, st, d)) ** 2 < HOPE) continue; // a várható támogatottság a felmérés hibahatárával együtt sem éri el a küszöböt
-      const to = P + ASK * (publicPos(us, st, d) - P), why = [`a közhangulat célértéke ${num(m, 2)}, a tagállam állása ${num(P, 2)}`, `a törvényhozás és a kormányzó nem mozdul ebbe az irányba (${govText(us, g)})`], s = d === VOTE || (d === HEALTH && gap < -0.08) ? ladderStep(w, st, d, gap, r.f()) : null;
+      const to = P + ASK * (publicPos(us, st, d) - P), why = [`a közhangulat célértéke ${num(m, 2)}, a tagállam állása ${num(P, 2)}`, `a törvényhozás és a kormányzó nem mozdul ebbe az irányba (${govText(us, gov())})`], s = d === VOTE || (d === HEALTH && gap < -0.08) ? ladderStep(w, st, d, gap, r.f()) : null;
       propose(w, s ? { st, k: 'init', t: `${s.L.hu}: ${ruleLabelOf(st, s.L.key, s.v).v}`, day, dom: d, to, rule: [s.L.key, s.v], by: 'választók', need: 0, why, ...(useCon ? { con: 1 as const } : {}) } : { st, k: 'init', t: `${DOMAIN_HU[d].hu}: ${toward(d, gap)}`, day, dom: d, to, by: 'választók', need: 0, why, ...(useCon ? { con: 1 as const } : {}) });
     }
     for (const q of REFORMS) {
-      const z = r.f(), cur = nowOf(w, us, st, q.key); if (!q.init || (q.con && !con) || z >= REF_INIT || !q.from(String(cur)) || waiting(us, st, q.key)) continue; const p = pressureOf(w, us, st, q, g);
+      const z = r.f(); if (z >= REF_INIT || !q.init || (q.con && !con)) continue; const cur = nowOf(w, us, st, q.key); if (!q.from(String(cur)) || waiting(us, st, q.key)) continue; const g = gov(), p = pressureOf(w, us, st, q, g);
       if (z < REF_INIT * p) propose(w, { st, k: 'init', t: q.hu, day, rule: [q.key, newValue(q, cur)], by: us.evo.mv.some((m) => m.k === q.q) ? 'mozgalom' : 'választók', need: 0, why: reformWhy(w, us, st, q, p, g), ...(q.con || useCon ? { con: 1 as const } : {}) });
     }
   }
@@ -706,7 +731,7 @@ on('month', 'states', (w) => {
   const us = usOf(w), x = ext(us), r = usRng(w, 'us:states'), m = ymd(w.day).m; enactDue(w);
   if (x.tp !== us.env.top[0]) { if (x.tp === us.env.top[1]) for (const u of us.st) u.ct = r4(1 - u.ct); x.tp = us.env.top[0]; } // a két tömb cseréjekor a viszonyítási párt is cserélődik
   economy(w, us, r);
-  for (let st = 0; st < NST; st++) { const due = (st + m) % EVERY === 0; if (due) policy(w, us, st, r); settleLate(us, st, r); if (stNum(w, st, 'fy.start') === m) budget(w, us, st, r); if (due) approvalStep(w, us, st, r); }
+  for (let st = 0; st < NST; st++) { const due = (st + m) % EVERY === 0; const pos = due ? policy(w, us, st, r) : undefined; settleLate(us, st, r); if (stNum(w, st, 'fy.start') === m) budget(w, us, st, r); if (due) approvalStep(w, us, st, r, pos); }
   if (m === 3) spring(w, us, r); else if (m === 7) summer(w, us, r);
 });
 on('year', 'states', (w) => { const us = usOf(w), r = usRng(w, 'us:states'); ext(us).h = ideals(w, ext(us).h, yearOf(w.day) % 2); // évente az egységek fele frissül: az eszménypont lassan változik

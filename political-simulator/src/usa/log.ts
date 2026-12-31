@@ -126,19 +126,43 @@ export type RealOfficeCheck = (w: World, ev: PersonEvent, pid: Pid, of: OfficeKe
 let realOffice: RealOfficeCheck = () => 'a tisztségek ellenőrzője nincs bekötve';
 export const setRealOffice = (f: RealOfficeCheck): void => { realOffice = f; };
 
-/** `realNameIn` gyors előszűrővel: névhez legalább két nagybetűvel kezdődő szó kell, tehát a kettőnél kevesebb nagybetűt tartalmazó szövegben nem lehet. */
+const isCap = (c: number): boolean => (c >= 65 && c <= 90) || (c >= 192 && c <= 222 && c !== 215) || c === 336 || c === 368;
+/** A `\s` osztály a 128 fölötti jelek közül. */
+const isGap = (c: number): boolean => c === 160 || c === 8239 || c === 0x1680 || (c >= 0x2000 && c <= 0x200a) || c === 0x2028 || c === 0x2029 || c === 0x205f || c === 0x3000 || c === 0xfeff;
+/** Lehet-e a 128 alatti jel egy név része (betű, aposztróf, kötőjel, pont); a többi jelen (szám, írásjel, kapocs) a realkeys.ts kifejezésének egyetlen találata sem nyúlhat át. */
+const isPart = (c: number): boolean => (c >= 97 && c <= 122) || (c >= 65 && c <= 90) || c === 39 || c === 45 || c === 46;
+/**
+ * `realNameIn` (realkeys.ts) gyorsabban, azonos eredménnyel: egy találat egymást követő szavakból áll, és a másodiktól kezdve mindegyik szó nagybetűvel kezdődik. Ezért elég azokat a szakaszokat megnézni,
+ * amelyekben egy nagybetűt tartalmazó szót legalább egy nagybetűvel kezdődő szó követ; a szakaszok (intézmények, helynevek) ismétlődnek, az eredményük a szöveg tiszta függvénye.
+ */
 function named(s: string): string | null {
-  let n = 0; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); if ((c >= 65 && c <= 90) || (c >= 192 && c <= 222 && c !== 215) || c === 336 || c === 368) if (++n > 1) return realNameIn(s); }
-  return null;
+  let at = 0, end = 0, more = false, cap = false, gap = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c === 32 || (c >= 9 && c <= 13) || (c > 127 && isGap(c))) { gap = true; continue; }
+    if (c < 128 && !isPart(c)) { if (more) { const n = segment(s.slice(at, end)); if (n) return n; } at = i + 1; more = cap = gap = false; continue; }
+    if (gap) { gap = false; const k = isCap(c); if (k && cap) more = true; else { if (more) { const n = segment(s.slice(at, end)); if (n) return n; } at = i; more = false; cap = k; } }
+    else if (!cap && isCap(c)) cap = true;
+    end = i + 1;
+  }
+  return more ? segment(s.slice(at, end)) : null;
 }
+/** Egy nagybetűs szakasz vizsgálatának eredménye (csak az adatcsomag névlistájától függ; korlátos, telítődéskor ürül). */
+const SEG = new Map<string, string | null>();
+function segment(x: string): string | null { let r = SEG.get(x); if (r === undefined) { r = realNameIn(x); if (SEG.size >= 4096) SEG.clear(); SEG.set(x, r); } return r; }
 const firstNamed = (a: readonly string[]): string | null => { for (const s of a) { const n = named(s); if (n) return n; } return null; };
 /** A nem üres szövegek, legfeljebb `max`, a megengedett hosszra vágva. */
 const texts = (a: readonly string[] | undefined, max: number): string[] => { const o: string[] = []; if (a) for (const s of a) { if (o.length >= max) break; if (s) o.push(cut(s)); } return o; };
+/** Az első olyan szöveg, amely sem számot nem tartalmaz, sem a rögzített okok egyike. */
+function unfixed(a: readonly string[]): string | undefined {
+  for (const s of a) { if (FIXED.has(s)) continue; let i = 0; for (; i < s.length; i++) { const c = s.charCodeAt(i); if (c >= 48 && c <= 57) break; } if (i === s.length) return s; }
+  return undefined;
+}
 function push(w: World, x: LogIn, helper: boolean): UsEntry | null {
   const us = w.us; if (!us) return null;
   const L = us.log, kd = KINDS[x.k];
   let a: Pid[] = [], t = x.t, why = texts(x.why, CAPS.why), fx = texts(x.fx, CAPS.fx); if (x.a) for (const s of x.a) if (s) a.push(s);
-  const real = a.some(isReal);
+  let real = false; for (let i = 0; i < a.length; i++) if (isReal(a[i])) { real = true; break; }
   if (real && !helper) {
     // szabad szövegű bejegyzés nem nevezhet meg valós személyt: a személy kimarad, a helyőrző semleges megnevezést kap
     violation(us, `valós személy szabad szövegű bejegyzésben (${x.k}): ${t}`);
@@ -149,7 +173,7 @@ function push(w: World, x: LogIn, helper: boolean): UsEntry | null {
   const nm = named(t) ?? firstNamed(why) ?? firstNamed(fx);
   if (nm) { violation(us, `valós név a bejegyzés szövegében (${x.k}): ${nm}`); if (realNameIn(t)) return null; why = why.filter((s) => !realNameIn(s)); if (!why.length) why = [WHY.none]; fx = fx.filter((s) => !realNameIn(s)); }
   if (real && helper) {
-    const bad = badInAll([...why, ...fx]) ?? [...why, ...fx].find((s) => !/\d/.test(s) && !FIXED.has(s));
+    const bad = badInAll(why) ?? badInAll(fx) ?? unfixed(why) ?? unfixed(fx);
     if (bad) { violation(us, `nem semleges ok valós személyt érintő bejegyzésben (${x.k}): ${bad}`); why = [WHY.none]; fx = []; }
   }
   if (!why.length && (x.src ?? 'sim') === 'sim') { if (isStrict()) throw new Error(`ok nélküli naplóbejegyzés (${x.k}): ${t}`); why = ['az okot a modell nem rögzítette']; }
@@ -216,12 +240,16 @@ function prune(L: UsLog, lv: UsLevel): void {
   let c = COUNT.get(L); if (c && c.len + 1 === L.e.length) c.n[lv]++; else { c = { len: 0, n: { F: 0, S: 0, L: 0 } }; for (const e of L.e) c.n[e.lv]++; COUNT.set(L, c); } c.len = L.e.length;
   const n = c.n[lv]; if (n <= CAP[lv]) return;
   // a szint bejegyzései időrendben; a legfrissebbek védettek, a többiből a legkisebb súlyúak (azon belül a legrégebbiek) hullanak ki, egy kötegben a korlát alá `SLACK` hellyel, így a napló soha nem lépi túl a korlátot
-  const idx: number[] = []; for (let i = 0; i < L.e.length; i++) if (L.e[i].lv === lv) idx.push(i);
-  const cand = idx.slice(0, Math.max(0, idx.length - FRESH));
-  cand.sort((i, j) => L.e[i].wt - L.e[j].wt || L.e[i].d - L.e[j].d || i - j);
-  const drop = new Set(cand.slice(0, n - CAP[lv] + SLACK));
-  if (!drop.size) return;
-  L.e = L.e.filter((_, i) => !drop.has(i)); COUNT.delete(L);
+  // (a kiesők a jelöltek közül a (súly, nap, sorszám) szerinti első `k`: rendezett rövid lista egyetlen bejárással, a teljes rendezés helyett)
+  const E = L.e, k = n - CAP[lv] + SLACK, out: number[] = []; let left = n - FRESH;
+  for (let i = 0; i < E.length && left > 0; i++) {
+    const e = E[i]; if (e.lv !== lv) continue; left--; let j = out.length;
+    while (j > 0) { const q = E[out[j - 1]]; if (q.wt < e.wt || (q.wt === e.wt && q.d <= e.d)) break; j--; }
+    if (j >= k) continue; out.splice(j, 0, i); if (out.length > k) out.pop();
+  }
+  if (!out.length) return; out.sort((i, j) => i - j);
+  const keep: UsEntry[] = []; let j = 0; for (let i = 0; i < E.length; i++) if (j < out.length && out[j] === i) j++; else keep.push(E[i]);
+  L.e = keep; c.n[lv] -= out.length; c.len = keep.length;
 }
 const COUNT = new WeakMap<UsLog, { len: number; n: Record<UsLevel, number> }>();
 
@@ -251,6 +279,6 @@ export const pct = (x: number, d = 1): string => (x * 100).toFixed(d).replace('.
 /** Százalékpont előjellel: 0,031 → „+3,1 százalékpont”. */
 export const pp = (x: number, d = 1): string => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(d).replace('.', ',') + ' százalékpont';
 /** Szám magyar tizedesvesszővel. */
-export const num = (x: number, d = 1): string => x.toFixed(d).replace('.', ',').replace('-', '−');
+export const num = (x: number, d = 1): string => { const s = x.toFixed(d).replace('.', ','); return s.charCodeAt(0) === 45 ? '−' + s.slice(1) : s; };
 /** Egész szám ezres tagolással (nem törő szóközzel). */
 export const int = (x: number): string => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');

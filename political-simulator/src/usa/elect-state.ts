@@ -30,7 +30,7 @@ import { electionDay, nextRegular, officeKind, raceRules, stNum, stRule, termSta
 import { chamber, elect, electChamber, electOf, exists, holder, nextInLine, officeOf, putSeat, seat, station, stations, vacate, type Holder } from './seats.ts';
 import { create, isFict, isLatent, latentKey, partyOf, person, persons, promote } from './people.ts';
 import { drawCurrent, label, live, majors, orgOf, statePos } from './parties.ts';
-import { lean, question } from './voters.ts';
+import { lean, questionYes } from './voters.ts';
 import { batch, conclude, decide, defeat, emerge, incumbentRuns, raceOf, settle, type BatchOut, type BatchSeat } from './race.ts';
 import { cycleFor, isPresYear } from './elect-federal.ts';
 
@@ -400,7 +400,7 @@ function formerCh(w: World, of: OfficeKey, u: string): string {
   for (const p of persons(us)) {
     const k = p.lk; let d = -1;
     if (k !== undefined && k.length > n && k.charCodeAt(n - 1) === 64 && k.charCodeAt(1) === c1 && k.startsWith(pre)) { const lk = Number(k.slice(n)); if (lk > 0) d = dayOf(lk, 1, 1); } // 64: a `@` jel kódja
-    const car = p.car; for (let i = 0; i < car.length; i++) { const s = car[i]; if (s[2] === of && s[0] > d) d = s[0]; }
+    const car = p.car; for (let i = 0; i < car.length; i++) { const s = car[i]; if (s[0] > at && s[0] > d && s[2] === of) d = s[0]; } // az eddigi legkésőbbinél nem későbbi állomás nem dönt
     if (d > at && (p.p === '' || live(us).some((x) => x.id === p.p))) { at = d; best = chOf(us, p.p); }
   }
   if (best) return best;
@@ -462,8 +462,8 @@ function voteRecall(w: World, of: OfficeKey, day: number): void {
   const us = usOf(w), st = parseOffice(of).st, rc = ext(us).rc[of]; if (!rc) return; delete ext(us).rc[of];
   const h = holder(us, of); if (!h || h.h !== rc.h || !isFict(h.h)) return; // közben más lépett a tisztségbe
   const [a, b] = majors(us), opp = a.id === h.p ? b : a, ap = rating(us, st, h.h), sc = person(us, h.h)?.sc ?? 0, base = clamp(RC_BASE + RC_SLOPE * (50 - ap) + RC_SCY * sc, 0.1, 0.9);
-  const v = question(w, 'st:' + st, { pos: statePos(us, st, opp.id), base, key: 'recall:' + of, day }), why = [`a visszahívást a szavazók ${pct(v.yes)}-a támogatta`, `a kormányzói munka megítélése ${num(ap)}/100`];
-  if (v.yes <= 0.5) { count(w, 'recall.kept'); usLog(w, { k: 'st.recall', lv: 'S', u: USPS[st], o: [of], p: [h.p], t: '{o0}: a választók a visszahívási szavazáson megtartották a tisztségviselőt.', why }); return; }
+  const yes = questionYes(w, 'st:' + st, { pos: statePos(us, st, opp.id), base, key: 'recall:' + of, day }), why = [`a visszahívást a szavazók ${pct(yes)}-a támogatta`, `a kormányzói munka megítélése ${num(ap)}/100`];
+  if (yes <= 0.5) { count(w, 'recall.kept'); usLog(w, { k: 'st.recall', lv: 'S', u: USPS[st], o: [of], p: [h.p], t: '{o0}: a választók a visszahívási szavazáson megtartották a tisztségviselőt.', why }); return; }
   // az utódról ugyanazon a napon döntenek (modellfeltevés: a leggyakoribb rend; az adatcsomag a tagállamonkénti eltérést nem közli)
   const s = batchSeat(us, of, h, true), x = batch(w, [s], { day, kind: 'sp', partisan: true })[0], p = partyOr(w, st, x.ch === IND ? '' : idAt(us, x.ch));
   count(w, 'recall.out'); vacate(w, of, 'recalled', { why });

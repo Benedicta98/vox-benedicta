@@ -24,7 +24,7 @@ import { checker } from './check.ts';
 import { cabinetSeats, fedExecTerms, ruleFraction, successionOrder } from './data.ts';
 import { fedRule, inaugurationDay, nextRegular, termStart } from './rules.ts';
 import { holder, nextInLine, officeOf, realParty, seat, tallyFed, termEnd, vacate } from './seats.ts';
-import { ageOf, create, isFict, ownPos, person, realLeaves, touch } from './people.ts';
+import { ageOf, create, isFict, ownPos, person, persons, realLeaves, touch } from './people.ts';
 import { current, currents, drawCurrent, label, mainAxis } from './parties.ts';
 import { DOMAIN_AXES, approval } from './voters.ts';
 import { applyPolicy, measure, pivot, propose } from './congress.ts';
@@ -258,8 +258,8 @@ function running(us: UsState): Set<Pid> {
 const free = (p: UsPerson): boolean => p.dead === undefined && p.out === undefined && !p.me;
 /** A megüresedett poszt ideiglenes ellátása: a hivatal állományából kijelölt, párthoz nem sorolt kitalált vezető (aki korábban már látott el ilyen megbízást, elsőbbséget kap). Megerősítés nélkül betölthető posztnál nincs rá szükség. */
 function standIn(w: World, of: OfficeKey): void {
-  const us = usOf(w), a = us.ppl.a; if (posts().get(of.slice(2))?.free && us.fed.pres.h) { appoint(w, of); return; }
-  let pid: Pid = ''; for (const id in a) { const p = a[id]; if (p.p === '' && p.of === undefined && free(p) && p.car.length > 0 && p.car.every((s) => s[2].startsWith('C:')) && ageOf(us, id, w.day) < 70) { pid = id; break; } }
+  const us = usOf(w); if (posts().get(of.slice(2))?.free && us.fed.pres.h) { appoint(w, of); return; }
+  let pid: Pid = ''; for (const p of persons(us)) if (p.p === '' && p.of === undefined && free(p) && p.car.length > 0 && p.car.every((s) => s[2].startsWith('C:')) && ageOf(us, p.id, w.day) < 70) { pid = p.id; break; }
   if (!pid) { const st = homeState(us, rngFor(us, 'acthome', of, w.day).f()), p = create(w, { st, party: '', key: `${of}@${w.day}/act` }); if (!p) return; pid = p.id; }
   touch(w, pid); seat(w, of, pid, '', { by: 'app', act: 1, quiet: 1 });
 }
@@ -269,11 +269,11 @@ function homeState(us: UsState, u: number): number { let t = 0; for (const s of 
 /** Szóba jöhető jelöltek pályafok szerint az elnök pártjából (egy jelölési körben egyszer épül fel). */
 type Pool = Map<string, UsPerson[]>;
 function poolFor(us: UsState, pa: PartyId | ''): Pool {
-  const m: Pool = new Map(), no = busy(us), a = us.ppl.a, add = (k: string, p: UsPerson): void => { const l = m.get(k); if (l) l.push(p); else m.set(k, [p]); }; if (pa === '') return m;
+  const m: Pool = new Map(), no = busy(us), add = (k: string, p: UsPerson): void => { const l = m.get(k); if (l) l.push(p); else m.set(k, [p]); }; if (pa === '') return m;
   // ülő kongresszusi tag csak akkor hívható el, ha a párt többségét nem veszélyezteti (tartalék a Szenátusban egy, a Képviselőházban négy hely; modellfeltevés)
   const spare = (ch: 'H' | 'S'): boolean => { const t = tallyFed(us, ch), g = t.grp[pa] ?? 0, need = Math.floor(t.n / 2) + 1; return g < need || g - need >= (ch === 'S' ? 1 : 4); }, S = spare('S'), H = spare('H');
-  for (const id of Object.keys(a)) {
-    const p = a[id]; if (p.p !== pa || !free(p) || no.has(id) || (p.sc ?? 0) > 0.2) continue; const k = p.of ? kindOf(p.of) : '';
+  for (const p of persons(us)) {
+    if (p.p !== pa || !free(p) || no.has(p.id) || (p.sc ?? 0) > 0.2) continue; const k = p.of ? kindOf(p.of) : '';
     if (k === 'H') { if (H) add('H', p); } else if (k === 'S') { if (S) add('S', p); } else if (k === 'G') { if (p.of !== 'G:DC') add('G', p); }
     else if (k === 'LG' || k === 'AG' || k === 'SS' || k === 'M' || k === 'SU') add('st', p);
     else if (!k && p.car.some((s) => 'ERAS'.includes(s[1]) && RUNG[kindOf(s[2])] >= 4)) add('ex', p);
@@ -283,12 +283,13 @@ function poolFor(us: UsState, pa: PartyId | ''): Pool {
 /** A jelölt kiválasztása: a pályafok sorsolása, azon belül a jelölti erő és az elnök áramlatával való egyezés szerint; ha a fokon nincs senki, kívülről érkező kitalált személy. Ha a Szenátusban nincs többsége az elnök pártjának, vagy a tisztségre már volt elutasított jelölt, a Szenátus középállásához közelebbi áramlat kap elsőbbséget. */
 function pick(w: World, of: OfficeKey, pools: () => Pool, tried: number): Pid {
   const us = usOf(w), pa = presParty(us), r = rngFor(us, 'cabinet', `${of}|${tried}`, w.day), chief = isFict(us.fed.pres.h) ? person(us, us.fed.pres.h) : undefined;
-  const mid = pa && (tried > 0 || !us.fed.ctl.s.includes(pa)) ? pivot(us, 'S', 0.5) : -1, near = (cu: string | undefined): number => { const c = pa && cu ? current(us, pa, cu) : undefined; return mid >= 0 && c ? 1 / (0.05 + Math.abs(mainAxis(c.pos) - mid)) : chief?.cu && cu === chief.cu ? 2 : 1; };
+  const mid = pa && (tried > 0 || !us.fed.ctl.s.includes(pa)) ? pivot(us, 'S', 0.5) : -1, nearOf = (cu: string | undefined): number => { const c = pa && cu ? current(us, pa, cu) : undefined; return mid >= 0 && c ? 1 / (0.05 + Math.abs(mainAxis(c.pos) - mid)) : chief?.cu && cu === chief.cu ? 2 : 1; };
+  const seen = new Map<string | undefined, number>(), near = (cu: string | undefined): number => { let v = seen.get(cu); if (v === undefined) seen.set(cu, (v = nearOf(cu))); return v; }; // áramlatonként egyszer
   const src = of === 'VP' ? FROM_VP : FROM_CAB; let u = r.f() * src.reduce((s, x) => s + x[1], 0), k = src[src.length - 1][0]; for (const [q, x] of src) if ((u -= x) < 0) { k = q; break; }
   const tier = of === 'VP' ? [k, ...src.map((x) => x[0])] : [k], y = w.day;
   // a tár csak akkor kerül átnézésre, ha a sorsolt fok nem a külső jelölté
   if (k !== '-') for (const q of tier) {
-    const P = pools(), l = (P.get(q) ?? []).filter((p) => ageOf(us, p.id, y) >= (of === 'VP' ? PRES_AGE : 30) && ageOf(us, p.id, y) <= 76); if (!l.length) continue;
+    const P = pools(), l = (P.get(q) ?? []).filter((p) => { const a = ageOf(us, p.id, y); return a >= (of === 'VP' ? PRES_AGE : 30) && a <= 76; }); if (!l.length) continue;
     const W = l.map((p) => near(p.cu) * (1.2 + p.q)); let s = 0; for (const x of W) s += x; let v = r.f() * s, j = 0; while (j < W.length - 1 && (v -= W[j]) >= 0) j++;
     const p = l[j]; for (const a of P.values()) { const i = a.indexOf(p); if (i >= 0) a.splice(i, 1); } touch(w, p.id); return p.id;
   }
@@ -394,10 +395,11 @@ function turnover(w: World, us: UsState): void {
 export function blockage(w: World, dom?: number): number {
   const us = usOf(w), f = us.fed, pa = presParty(us); if (!pa) return 1;
   if (!f.ctl.h.includes(pa) || !f.ctl.s.includes(pa)) return 1;
-  const t = tallyFed(us, 'S'), q = ruleFraction(String(fedRule(w, 'cloture.leg'))), have = (t.grp[pa] ?? 0) / Math.max(1, t.n); let b = Number.isFinite(q) && have < q ? 0.45 : 0.2;
-  if (dom !== undefined) { let n = 0; for (const m of f.done) if (m.dom === dom && m.by === pa && (m.d1 ?? 0) > w.day - 2 * YEAR && (m.res === 'blocked' || m.res === 'failed')) n++; b += 0.15 * Math.min(3, n); }
-  return Math.min(1, b);
+  const t = tallyFed(us, 'S'), q = ruleFraction(String(fedRule(w, 'cloture.leg'))), have = (t.grp[pa] ?? 0) / Math.max(1, t.n); const b = Number.isFinite(q) && have < q ? 0.45 : 0.2;
+  return dom === undefined ? b : blockedIn(w, pa, b, dom);
 }
+/** Az akadályozottság egy területen: az általános érték (`b`, 1 alatt) az elakadt saját ügyekkel növelve. */
+function blockedIn(w: World, pa: PartyId, b: number, dom: number): number { let n = 0; for (const m of usOf(w).fed.done) if (m.dom === dom && m.by === pa && (m.d1 ?? 0) > w.day - 2 * YEAR && (m.res === 'blocked' || m.res === 'failed')) n++; return Math.min(1, b + 0.15 * Math.min(3, n)); }
 /** Egy területen a hatályos rendeletek együttes elmozdítása. */
 const shifted = (x: ExecExt, dom: number): number => { let s = 0; for (const e of x.eo) if (e.dom === dom) s += e.to - e.from; return s; };
 /** Rendelet kiadása egy területen a megadott célállás felé; a lépés a törvényi keretek között korlátozott. Visszaadja, született-e rendelet. */
@@ -425,7 +427,7 @@ function decrees(w: World, us: UsState): void {
   }
   // 2. új rendelet
   const boost = 1 + EO_FRESH * dexp(-(w.day - x.adm.d) / 260), base = blockage(w), H: number[] = [], G: number[] = []; let s = 0;
-  for (let d = 0; d < DOM_HU.length; d++) { const gap = aimOf(pos, d) - f.pol[d], room = EO_MAX - (gap > 0 ? 1 : -1) * shifted(x, d), h = Math.abs(gap) > EO_GAP && room > 0.004 ? EO_K * (Math.abs(gap) - EO_GAP) * 10 * (base >= 1 ? 1 : blockage(w, d)) * boost : 0; H.push(h); G.push(gap); s += h; }
+  for (let d = 0; d < DOM_HU.length; d++) { const gap = aimOf(pos, d) - f.pol[d], room = EO_MAX - (gap > 0 ? 1 : -1) * shifted(x, d), h = Math.abs(gap) > EO_GAP && room > 0.004 ? EO_K * (Math.abs(gap) - EO_GAP) * 10 * (base >= 1 ? 1 : blockedIn(w, pa, base, d)) * boost : 0; H.push(h); G.push(gap); s += h; }
   if (!(s > 0) || r.f() >= 1 - dexp(-s)) return;
   let u = r.f() * s, d = 0; while (d < H.length - 1 && (u -= H[d]) >= 0) d++; if (!(H[d] > 0)) return;
   const divided = !pa || !f.ctl.h.includes(pa) || !f.ctl.s.includes(pa);

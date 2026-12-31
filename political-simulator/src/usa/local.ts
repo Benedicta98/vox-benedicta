@@ -18,7 +18,7 @@
  */
 import type { PartyId, World } from '../world/types.ts';
 import { CAPS, UNKNOWN, type Pid, type UsCity, type UsState } from './types.ts';
-import { ABSENT, EMPTY, NONPART, chOf, cityFin, decQ, encQ, getQ } from './cols.ts';
+import { ABSENT, EMPTY, F_AP, F_BAL, F_CF, F_DEBT, NONPART, chOf, cityFin, decQ, encQ, finRead, finText, getQ } from './cols.ts';
 import { clamp, clamp01, dec2, enc2, expit, keys, logit, r4, r4s, usOf, usRng, yearOf } from './util.ts';
 import { ymd } from '../core/calendar.ts';
 import { dexp } from '../core/dmath.ts';
@@ -31,7 +31,7 @@ import { electionDay, stNum } from './rules.ts';
 import { electOf, holder, vacate } from './seats.ts';
 import { isFict, ownPos, person } from './people.ts';
 import { polarisation, statePos } from './parties.ts';
-import { DOMAIN_AXES, leanLayer, nudge, question } from './voters.ts';
+import { DOMAIN_AXES, leanLayer, nudge, questionYes } from './voters.ts';
 import { localElectionDay } from './elect-local.ts';
 import { countyAreaCol, countyAreaFinanceQuality, countyCols, leanCountyLogit, mayorRows, placeCol, placeCount, placeFinance, placeFinanceQuality, placeFinanceYear, placeLean, placeOwnPop, placeProfiledCount, placeTierCount, schoolCol, schoolCount, stFinLocal } from './data.ts';
 
@@ -147,9 +147,9 @@ function measure(w: World, cl = leanLayer(w, 'cty')): void {
 
 // ================================================================ közös számítások
 type Vec4 = number[];
-const toDims = (pos: readonly number[]): Vec4 => DIM_AX.map((a) => clamp01(a[0] * pos[0] + a[1] * pos[1] + a[2] * pos[2] + a[3] * pos[3]));
+const toDims = (pos: readonly number[]): Vec4 => { const o: Vec4 = [0, 0, 0, 0]; for (let d = 0; d < 4; d++) { const a = DIM_AX[d]; o[d] = clamp01(a[0] * pos[0] + a[1] * pos[1] + a[2] * pos[2] + a[3] * pos[3]); } return o; };
 /** A tagállami szakpolitika a négy rendeleti területre vetítve. */
-export function stateDims(us: UsState, st: number): Vec4 { const p = us.st[st].pol; return DIM_DOM.map((d) => { let s = 0; for (const [k, v] of d) s += v * p[k]; return s; }); }
+export function stateDims(us: UsState, st: number): Vec4 { const p = us.st[st].pol, o: Vec4 = [0, 0, 0, 0]; for (let d = 0; d < 4; d++) { const L = DIM_DOM[d]; let s = 0; for (let j = 0; j < L.length; j++) s += L[j][1] * p[L[j][0]]; o[d] = s; } return o; }
 const mean4 = (v: readonly number[]): number => (v[0] + v[1] + v[2] + v[3]) / 4;
 /** A tagállamot egységesen kormányzó párt ('' = megosztott). Pártonkívüli kamaránál a kormányzó pártja számít. */
 function ruling(us: UsState, st: number): PartyId | '' { const u = us.st[st]; if (u.tri) return u.tri; if (u.leg.length && u.leg.every((c) => c.ctl[0] === NONPART)) { const p = u.off.G?.p; return p && p !== UNKNOWN && p !== NONPART ? p : ''; } return ''; }
@@ -167,15 +167,24 @@ function mayorSide(us: UsState, i: number): { side: -1 | 0 | 1; id: PartyId | ''
 }
 /** A tanács helyei: `a`, `b` a két tömbhöz tartozók, `u` a nem ismert vagy egyik tömbhöz sem köthető helyek száma. */
 function councilSplit(us: UsState, i: number, c0: string, c1: string): { a: number; b: number; u: number } {
-  const p = us.loc.city[i].cs.p; let a = 0, b = 0, u = 0; for (let k = 0; k < p.length; k++) { const ch = p[k]; if (ch === 'A' || ch === c0) a++; else if (ch === 'B' || ch === c1) b++; else if (ch !== EMPTY && ch !== ABSENT) u++; } return { a, b, u };
+  const p = us.loc.city[i].cs.p, x0 = c0.charCodeAt(0), x1 = c1.charCodeAt(0); let a = 0, b = 0, u = 0; // minden jel egyetlen kódegység
+  for (let k = 0; k < p.length; k++) { const ch = p.charCodeAt(k); if (ch === 65 || ch === x0) a++; else if (ch === 66 || ch === x1) b++; else if (ch !== NO_SEAT && ch !== NO_OFFICE) u++; } return { a, b, u };
 }
-interface CityView { want: Vec4; voters: Vec4; q: number; split: boolean }
+const NO_SEAT = EMPTY.charCodeAt(0), NO_OFFICE = ABSENT.charCodeAt(0);
+interface CityView { want: Float64Array; voters: Float64Array; q: number; split: boolean }
+/** A `cityView` közös munkatömbjei: a visszaadott kép a következő hívásig érvényes. */
+const VIEW: CityView = { want: new Float64Array(4), voters: new Float64Array(4), q: 0, split: false };
 /** A városvezetés célja és a választók átlaga a négy területen; `q`: a `top[0]` tömb súlya a döntésben; `split`: a polgármester és a tanács többsége más tömbé. Az ismeretlen tisztségviselő helyén a város választóinak megoszlása áll (becslés). */
 function cityView(us: UsState, S: Sides, i: number, st: number, p: number, c0: string, c1: string): CityView {
-  const A = S.of(st, us.env.top[0]), B = S.of(st, us.env.top[1]), V = A.map((v, d) => p * v + (1 - p) * B[d]), wm = mayorW()[i], m = mayorSide(us, i), k = councilSplit(us, i, c0, c1), n = k.a + k.b + k.u;
-  const qc = n ? (k.a + k.u * p) / n : p, qm = m.side < 0 ? p : m.side; let M = m.id && us.par.some((x) => x.id === m.id) ? S.of(st, m.id) : V;
-  const h = cityMayor(us, i).h; if (isFict(h)) { const own = person(us, h); if (own) { const o = toDims(ownPos(own)); M = M.map((v, d) => (1 - OWN_W) * v + OWN_W * o[d]); } }
-  return { want: V.map((v, d) => clamp01(GOV_W * (wm * M[d] + (1 - wm) * (qc * A[d] + (1 - qc) * B[d])) + (1 - GOV_W) * v)), voters: V, q: wm * qm + (1 - wm) * qc, split: m.side >= 0 && k.a !== k.b && (k.a > k.b) !== (m.side === 1) };
+  const A = S.of(st, us.env.top[0]), B = S.of(st, us.env.top[1]), V = VIEW.voters, W = VIEW.want, wm = mayorW()[i], m = mayorSide(us, i), k = councilSplit(us, i, c0, c1), n = k.a + k.b + k.u;
+  const qc = n ? (k.a + k.u * p) / n : p, qm = m.side < 0 ? p : m.side; let M: Vec4 | null = null, o: Vec4 | null = null;
+  if (m.id) for (const x of us.par) if (x.id === m.id) { M = S.of(st, m.id); break; }
+  const h = cityMayor(us, i).h; if (isFict(h)) { const own = person(us, h); if (own) o = toDims(ownPos(own)); }
+  for (let d = 0; d < 4; d++) {
+    const v = p * A[d] + (1 - p) * B[d]; V[d] = v; let y = M ? M[d] : v; if (o) y = (1 - OWN_W) * y + OWN_W * o[d];
+    W[d] = clamp01(GOV_W * (wm * y + (1 - wm) * (qc * A[d] + (1 - qc) * B[d])) + (1 - GOV_W) * v);
+  }
+  VIEW.q = wm * qm + (1 - wm) * qc; VIEW.split = m.side >= 0 && k.a !== k.b && (k.a > k.b) !== (m.side === 1); return VIEW;
 }
 /** Az önkormányzati önállóság a városban: a tagállam szabálya (`home.rule`) és az alapokmánnyal szerzett többlet. */
 export function homeOf(w: World, place: number): number { return clamp01(stNum(w, placeCol('st')[place], 'home.rule') + (usOf(w).x?.local?.ch[place] ?? 0)); }
@@ -192,7 +201,7 @@ function init(w: World): void {
   const p = dec2(x.p), [t0, t1] = us.env.top, c0 = chOf(us, t0), c1 = chOf(us, t1), sd = us.st.map((_, s) => stateDims(us, s));
   us.loc.city.forEach((c, i) => {
     // a rendeletek kezdőállása becslés: a városvezetés pártja és a választók szerint, a tagállami szabályozás felé húzva
-    const v = cityView(us, S, i, st[i], p[i] / 4095, c0, c1), f = cityFin(c); f.pol = r4s(v.want.map((y, d) => 0.8 * y + 0.2 * sd[st[i]][d]));
+    const v = cityView(us, S, i, st[i], p[i] / 4095, c0, c1), f = cityFin(c); f.pol = r4s(v.want.map((y, d) => 0.8 * y + 0.2 * sd[st[i]][d])); // a `v` közös munkatömb
     f.bal = r4(balDoc(i) ?? BAL0); f.debt = r4(D0[i]); f.ap = 50; f.cf = 0;
   });
   const C = countyCols(), bd = decQ('cty.bd', us.cty.bd), pol = new Float64Array(C.st.length).fill(0.5), fis = new Float64Array(C.st.length);
@@ -220,12 +229,12 @@ const eduSides = (us: UsState): [number, number][] => { const [A, B] = us.env.to
 const AID_K = 1.2, AID_LATE = 0.03, AID_MAX = 0.3;
 function signals(w: World): void {
   const us = usOf(w), x = ext(us), nat = 100 * (w.countries.USA?.eco.growth ?? x.g / 100); x.g = r4(x.g + SIG_LONG * (nat - x.g));
-  us.st.forEach((u, s) => {
-    const exp = 100 * u.bud.exp; if (!(x.b[s] > 0) && exp > 0) x.b[s] = r4(exp);
+  for (let s = 0; s < us.st.length; s++) {
+    const u = us.st[s], exp = 100 * u.bud.exp; if (!(x.b[s] > 0) && exp > 0) x.b[s] = r4(exp);
     const now = x.b[s] > 0 && exp > 0 ? 100 * clamp(AID_K * (exp / x.b[s] - 1) - (u.bud.late ? AID_LATE : 0), -AID_MAX, AID_MAX) : 0;
     if (exp > 0) x.b[s] = r4(x.b[s] + SIG_LONG * (exp - x.b[s]));
     x.e[s] = r4(x.e[s] + SIG_E * (clamp(nat + 100 * u.eco.g - x.g, -12, 12) - x.e[s])); x.a[s] = r4(x.a[s] + SIG_A * (now - x.a[s]));
-  });
+  }
 }
 /** Nulla átlagú, `sd` szórású háromszög-eloszlású zaj: két egyenletes szám összege (évente több tízezer húzás, a normális eloszlás gyökei és logaritmusai nélkül; a tartománya korlátos). */
 const noise = (R: { f(): number }, sd: number): number => sd * 2.4495 * (R.f() + R.f() - 1);
@@ -233,23 +242,30 @@ const pcts = (v: number): string => (v >= 0 ? '+' : '−') + num(Math.abs(v)) + 
 
 function month(w: World): void {
   const us = usOf(w), x = ext(us); signals(w); if (x.top !== us.env.top[0]) measure(w);
-  const R = usRng(w, 'us:local'), st = placeCol('st'), pop = placeOwnPop(), aid = aidShare(), D0 = debt0(), yrs = (w.day - us.d0) / 365.25, dt = 1 / 12, m = ymd(w.day).m; let lim: number[][] | null = null;
+  const R = usRng(w, 'us:local'), st = placeCol('st'), pop = placeOwnPop(), aid = aidShare(), D0 = debt0(), yrs = (w.day - us.d0) / 365.25, dt = 1 / 12, m = ymd(w.day).m, V = FIN; let lim: number[][] | null = null;
   for (let i = 0; i < us.loc.city.length; i++) {
-    const c = us.loc.city[i], F = cityFin(c), s = st[i], e = x.e[s] / 100, a = (aid[s] * x.a[s]) / 100, pg = growthOf(c.pg, yrs), pol = F.pol, bal0 = F.bal, dbt = F.debt;
+    const c = us.loc.city[i]; load(i, c.fin, V); const s = st[i], e = x.e[s] / 100, a = (aid[s] * x.a[s]) / 100, pg = growthOf(c.pg, yrs), bal0 = V[F_BAL], dbt = V[F_DEBT];
     // egyenleg: a bevétel a növekedést, a támogatást és a népességet követi; az alacsonyabb adó rontja, a szűkebb szolgáltatás javítja; a kamat a rendes szint fölötti adósság után
-    const to = BAL0 + BAL_G * e + a + BAL_PG * pg + BAL_TAX * (pol[3] - pol[2]) - BAL_INT * (dbt - D0[i]);
+    const to = BAL0 + BAL_G * e + a + BAL_PG * pg + BAL_TAX * (V[3] - V[2]) - BAL_INT * (dbt - D0[i]);
     let bal = bal0 + BAL_RATE * dt * (to - bal0) + noise(R, BAL_SD * 0.2887), debt = dbt + dt * (DEBT_PAY * (D0[i] - dbt) - 0.5 * bal + 0.5 * BAL0 - dbt * clamp(e + pg, -0.05, 0.05));
     const tight = CUT_AT - bal; let hit = 0;
-    if (tight > 0 && R.f() < CUT_RATE * dt * clamp(tight / 0.1, 0.2, 2)) { hit = Math.min(CUT_MAX, tight + 0.03); lim ??= us.st.map((_, z) => preempted(us, z)); bal += austerity(w, i, hit, bal, lim[s].includes(2)); debt = Math.max(0, debt); }
+    if (tight > 0 && R.f() < CUT_RATE * dt * clamp(tight / 0.1, 0.2, 2)) { hit = Math.min(CUT_MAX, tight + 0.03); lim ??= us.st.map((_, z) => preempted(us, z)); bal += austerity(w, i, hit, bal, lim[s].includes(2)); debt = Math.max(0, debt); finRead(c.fin, V); /* a kiigazítás a rendeletek irányát is elmozdította */ }
     // a hivatal megítélése: költségvetés, növekedés (a rendeleti távolság hatása a negyedéves lépésben)
-    if (c.al) F.ap = r4(clamp(us.st[DC].ap, 0, 100)); else F.ap = r4(clamp(F.ap + AP_BACK * (50 + AP_BAL * clamp(bal - BAL0, -0.2, 0.2) + AP_G * clamp(e, -0.06, 0.06) - F.ap) + noise(R, AP_SD) - 60 * hit, 5, 95));
-    F.bal = r4(clamp(bal, -0.5, 0.5)); F.debt = r4(clamp(debt, 0, DEBT_MAX));
-    if (F.ap < RC_AP && !c.al) recallTry(w, i, R.f());
+    const ap = V[F_AP]; if (c.al) V[F_AP] = r4(clamp(us.st[DC].ap, 0, 100)); else V[F_AP] = r4(clamp(ap + AP_BACK * (50 + AP_BAL * clamp(bal - BAL0, -0.2, 0.2) + AP_G * clamp(e, -0.06, 0.06) - ap) + noise(R, AP_SD) - 60 * hit, 5, 95));
+    V[F_BAL] = r4(clamp(bal, -0.5, 0.5)); V[F_DEBT] = r4(clamp(debt, 0, DEBT_MAX)); const low = V[F_AP] < RC_AP; c.fin = store(i, V);
+    if (low && !c.al) recallTry(w, i, R.f());
   }
   // rendeletek, konfliktus és felülírás: negyedévente, a tagállamok harmada havonta
   const S = new Sides(us), p = dec2(x.p), [t0, t1] = us.env.top, c0 = chOf(us, t0), c1 = chOf(us, t1);
   for (let s = m % 3; s < us.st.length; s += 3) if (citiesBy()[s].length) quarter(w, S, s, p, c0, c1, pop);
 }
+/** Az éppen lépő város mutatói (cols.ts: finRead). Közös munkatömb: csak a havi és a negyedéves lépés használja, egy városon belül; a `cityFin` függvényein át író segédek után újra kell olvasni. */
+const FIN = new Float64Array(8);
+/** Városonként a legutóbb visszaírt szöveg és a kibontott értékei: csak akkor érvényes, ha a szöveg azonos (tiszta függvény, így világok között is helyes; legfeljebb városonként egy). */
+const LAST: string[] = [], VALS: Float64Array[] = [];
+function load(i: number, s: string, o: Float64Array): void { if (LAST[i] === s) o.set(VALS[i]); else finRead(s, o); }
+/** Visszaírás: a tárolt értékek a szövegbe írt (négy tizedesre kerekített) értékek; a hívó minden mezőt `r4` alakban ad. */
+function store(i: number, o: Float64Array): string { const s = finText(o); while (VALS.length <= i) { LAST.push(''); VALS.push(new Float64Array(8)); } LAST[i] = s; VALS[i].set(o); return s; }
 
 /** Egy városi rendeleti terület elmozdítása; a tagállami törvénnyel korlátozott területen a megengedett sávon belül. */
 function turn(w: World, i: number, d: number, by: number): void {
@@ -269,18 +285,18 @@ const LOG_POP = 300000;
 
 /** Egy tagállam nagyvárosainak negyedéves lépése. */
 function quarter(w: World, S: Sides, s: number, p: ArrayLike<number>, c0: string, c1: string, pop: ArrayLike<number>): void {
-  const us = usOf(w), L = citiesBy()[s], T = ruling(us, s), sd = stateDims(us, s), lim = preempted(us, s), dq = 0.25, press = [0, 0, 0, 0]; let all = 0;
+  const us = usOf(w), L = citiesBy()[s], T = ruling(us, s), sd = stateDims(us, s), lim = preempted(us, s), dq = 0.25, press = [0, 0, 0, 0], F = FIN, x = ext(us), home0 = stNum(w, s, 'home.rule'); let all = 0;
   for (const i of L) {
-    const c = us.loc.city[i], F = cityFin(c), v = cityView(us, S, i, s, p[i] / 4095, c0, c1), home = homeOf(w, i), band = bandOf(home), rate = POL_RATE * dq * (v.split ? POL_DIV : 1), P = pop[i] * expOf(c.pg); let gap = 0, off = 0; all += P;
+    const c = us.loc.city[i], v = cityView(us, S, i, s, p[i] / 4095, c0, c1), home = clamp01(home0 + (x.ch[i] ?? 0)), band = bandOf(home), rate = POL_RATE * dq * (v.split ? POL_DIV : 1), P = pop[i] * expOf(c.pg); let gap = 0, off = 0; all += P;
     const side = v.q >= 0.5 ? us.env.top[0] : us.env.top[1], opp = !T ? OPP.split : T === side ? OPP.same : T === us.env.top[0] || T === us.env.top[1] ? OPP.full : OPP.split;
-    const pol = r4s(F.pol.map((y, d) => { const to = lim.includes(d) && !c.al ? within(v.want[d], sd[d], band) : v.want[d]; off += Math.abs(y - v.voters[d]) / 4; return clamp01(y + rate * (to - y)); })); F.pol = pol;
+    load(i, c.fin, F); for (let d = 0; d < 4; d++) { const y = F[d], to = lim.includes(d) && !c.al ? within(v.want[d], sd[d], band) : v.want[d]; off += Math.abs(y - v.voters[d]) / 4; F[d] = r4(clamp01(y + rate * (to - y))); }
     // a felülírt területen a városvezetés akarata és a megengedett sáv közti különbség tartja fenn a vitát
-    for (let d = 0; d < 4; d++) { const g = Math.max(0, Math.abs((lim.includes(d) ? v.want[d] : pol[d]) - sd[d]) - GAP0); gap += g; if (opp === OPP.full && !lim.includes(d)) press[d] += P * g; }
-    if (c.al) continue; // a főváros maga a területi egység: a szövetségi kormánnyal ütközik (federalism.ts), tagállammal nem
-    { const cf = F.cf; F.cf = r4(clamp01(cf + CF_RATE * (clamp01(CF_K * gap * (1 - home) * opp) - cf))); }
-    F.ap = r4(clamp(F.ap - 3 * AP_BACK * AP_POL * (off - AP_POL0), 5, 95));
+    for (let d = 0; d < 4; d++) { const g = Math.max(0, Math.abs((lim.includes(d) ? v.want[d] : F[d]) - sd[d]) - GAP0); gap += g; if (opp === OPP.full && !lim.includes(d)) press[d] += P * g; }
+    if (c.al) { c.fin = store(i, F); continue; } // a főváros maga a területi egység: a szövetségi kormánnyal ütközik (federalism.ts), tagállammal nem
+    { const cf = F[F_CF]; F[F_CF] = r4(clamp01(cf + CF_RATE * (clamp01(CF_K * gap * (1 - home) * opp) - cf))); }
+    F[F_AP] = r4(clamp(F[F_AP] - 3 * AP_BACK * AP_POL * (off - AP_POL0), 5, 95)); c.fin = store(i, F);
   }
-  if (s === DC || !(all > 0)) return; const home = stNum(w, s, 'home.rule');
+  if (s === DC || !(all > 0)) return; const home = home0;
   for (let d = 0; d < 4; d++) {
     const h = preemptHazard(T, home, lim.includes(d), press[d] / all); if (h > 0 && usRng(w, 'us:local').f() < h * dq) preempt(w, s, d, T as PartyId, press[d] / all, home);
   }
@@ -316,11 +332,12 @@ function repeals(w: World): void {
 function year(w: World): void {
   const us = usOf(w), x = ext(us), cl = leanLayer(w, 'cty'), R = usRng(w, 'us:local'), S = new Sides(us), C = countyCols(), B = base(), aid = aidShare(), yrs = (w.day - us.d0) / 365.25; measure(w, cl); repeals(w);
   const drive = us.st.map((_, s) => FIS_G * x.e[s] / 100 + (FIS_AID * aid[s] * x.a[s]) / 100), sd = us.st.map((_, s) => mean4(stateDims(us, s))), nl = us.st.map((_, s) => preempted(us, s).length), home = us.st.map((_, s) => stNum(w, s, 'home.rule'));
-  // megyék
-  const pg = decQ('cty.pg', us.cty.pg), f = decQ('cty.fis', us.cty.fis), o = decQ('cty.pol', us.cty.pol), bd = decQ('cty.bd', us.cty.bd), n = f.length, sides = us.st.map((_, s) => [mean4(S.of(s, us.env.top[0])), mean4(S.of(s, us.env.top[1]))]); let f0 = 0, f1 = 0, nf = 0;
+  // megyék; `gr`: a népesség éves növekedése megyénként (az iskolakörzetek is ezt olvassák)
+  const gr = decQ('cty.pg', us.cty.pg), f = decQ('cty.fis', us.cty.fis), o = decQ('cty.pol', us.cty.pol), bd = decQ('cty.bd', us.cty.bd), n = f.length, sides = us.st.map((_, s) => [mean4(S.of(s, us.env.top[0])), mean4(S.of(s, us.env.top[1]))]); let f0 = 0, f1 = 0, nf = 0;
+  for (let i = 0; i < gr.length; i++) gr[i] = growthOf(gr[i], yrs);
   for (let i = 0; i < n; i++) {
     if (C.gov[i] !== 1) continue; const s = C.st[i], q = (1 + cl[i]) / 2, g = bd[i] === bd[i] ? CTY_GOV * bd[i] + (1 - CTY_GOV) * q : q; nf++; f0 += f[i];
-    f[i] = next(f[i], FIS_BASE * B.cty[i] + drive[s] + FIS_PG * growthOf(pg[i], yrs), noise(R, FIS_SD)); f1 += f[i];
+    f[i] = next(f[i], FIS_BASE * B.cty[i] + drive[s] + FIS_PG * gr[i], noise(R, FIS_SD)); f1 += f[i];
     let to = g * sides[s][0] + (1 - g) * sides[s][1]; if (nl[s]) to += (within(to, sd[s], bandOf(home[s])) - to) * (nl[s] / 4); o[i] = clamp01(o[i] + CTY_RATE * (to - o[i]));
   }
   us.cty.fis = encQ('cty.fis', f); us.cty.pol = encQ('cty.pol', o);
@@ -330,15 +347,16 @@ function year(w: World): void {
   us.loc.t2.fis = encQ('t2.fis', tf);
   // iskolakörzetek: a támogatás súlya az oktatási kiadások arányának változásával is nő vagy csökken
   const sst = schoolCol('st'), sc = schoolCol('cty'), sf = decQ('sb.fis', us.loc.sb.fis), te = decQ('sb.ten', us.loc.sb.ten), nat = salience(us), E = eduSides(us), m0 = new Float64Array(us.st.length), m1 = new Float64Array(us.st.length), cnt = new Float64Array(us.st.length);
+  const sAid = us.st.map((_, s) => (SCHOOL_AID * FIS_AID * aid[s] * x.a[s]) / 100);
   for (let i = 0; i < sf.length; i++) {
-    const s = sst[i]; sf[i] = next(sf[i], FIS_BASE * B.sb[i] + drive[s] + (SCHOOL_AID * FIS_AID * aid[s] * x.a[s]) / 100 + FIS_PG * growthOf(pg[sc[i]], yrs), noise(R, FIS_SD));
-    m0[s] += te[i]; te[i] = clamp01(te[i] + TEN_BACK * (tension(us, s, (1 + cl[sc[i]]) / 2, sf[i], nat, E[s]) - te[i]) + noise(R, TEN_SD)); m1[s] += te[i]; cnt[s]++;
+    const s = sst[i], c = sc[i], v = next(sf[i], FIS_BASE * B.sb[i] + drive[s] + sAid[s] + FIS_PG * gr[c], noise(R, FIS_SD)), t = te[i], n = clamp01(t + TEN_BACK * (tension(us, s, (1 + cl[c]) / 2, v, nat, E[s]) - t) + noise(R, TEN_SD));
+    sf[i] = v; te[i] = n; m0[s] += t; m1[s] += n; cnt[s]++;
   }
   us.loc.sb.fis = encQ('sb.fis', sf); us.loc.sb.ten = encQ('sb.ten', te);
   // országos összkép, és a tagállamok, ahol az iskolakörzetek átlagos feszültsége átlépte a küszöböt
   if (nf && Math.abs(f1 - f0) / nf > 0.08) { let e = 0, a = 0, k = 0; us.st.forEach((u, s) => { if (u.k === 'state') { e += x.e[s]; a += x.a[s]; k++; } }); usLog(w, { k: 'lo.budget', lv: 'L', t: f1 > f0 ? 'A megyei önkormányzatok költségvetési helyzete országszerte javult.' : 'A megyei önkormányzatok költségvetési helyzete országszerte romlott.', why: [`a helyi adóalap növekedése a tagállamok átlagában ${pp(e / k / 100)} a megszokotthoz képest`, `a tagállami támogatás átlagosan ${pcts(a / k)} a megszokotthoz képest`], fx: [`a megyei költségvetési mutató átlaga ${num(f0 / nf, 2)} helyett ${num(f1 / nf, 2)} (−1…+1)`], wt: 0.45 }); }
   for (let s = 0; s < m0.length; s++) if (cnt[s] >= 3 && m0[s] / cnt[s] < TEN_HIGH && m1[s] / cnt[s] >= TEN_HIGH) usLog(w, { k: 'lo.school', lv: 'L', u: USPS[s], t: 'Az iskolakörzetek többségében kiéleződtek a tanterv és a költségvetés körüli viták.', why: [`a körzeti feszültség átlaga ${num(m0[s] / cnt[s], 2)} helyett ${num(m1[s] / cnt[s], 2)} (0–1)`, `a tagállami oktatáspolitika állása ${num(us.st[s].pol[EDU], 2)} (0–1)`, `a tagállami támogatás ${pcts(x.a[s])} a megszokotthoz képest`], wt: 0.35 });
-  ballots(w, { f, pg, sf, cl, yrs }, R);
+  ballots(w, { f, gr, sf, yrs }, R);
 }
 /** Az iskolakörzetek a tagállami támogatásra ennyivel érzékenyebbek a többi önkormányzatnál (modellfeltevés: a köznevelés bevételének a tagállami része a helyi átlagnál nagyobb). */
 const SCHOOL_AID = 0.5;
@@ -348,22 +366,24 @@ const next = (v: number, to: number, e: number): number => clamp(v + FIS_BACK * 
 /** A nagy (százezer lakos feletti, önálló önkormányzattal bíró) megyék: ezek kérdéseit követi a modell. */
 const bigCounties = once(() => { const C = countyCols(), o: number[] = []; for (let i = 0; i < C.st.length; i++) if (C.gov[i] === 1 && C.st[i] <= 50 && C.pop25[i] >= 100000) o.push(i); return o; });
 /** Az éves kiírások: a kötvény a növekedésből, az adóemelés a költségvetési feszültségből, az alapokmány a tagállammal való konfliktusból ered. */
-function ballots(w: World, y: { f: Float64Array; pg: Float64Array; sf: Float64Array; cl: ArrayLike<number>; yrs: number }, R: { f(): number }): void {
+function ballots(w: World, y: { f: Float64Array; gr: Float64Array; sf: Float64Array; yrs: number }, R: { f(): number }): void {
   const us = usOf(w), x = ext(us), st = placeCol('st'), days = new Map<number, number>(), day = (s: number): number => { let d = days.get(s); if (d === undefined) days.set(s, (d = voteDay(w, s))); return d; };
+  let left = RQ_MAX - keys(x.rq).length; // a szabad keret: betelt keretnél a `referendum` úgyis elutasít, a napot és a szövegeket sem kell kiszámolni (itt csak a `referendum` bővíti a kiírtakat)
   const G = (g: number): string => `a népesség évi ${pcts(100 * g)} változása`;
   us.loc.city.forEach((c, i) => {
-    const F = cityFin(c), s = st[i], g = growthOf(c.pg, y.yrs), z = clamp01((BAL0 - F.bal) / 0.15), home = homeOf(w, i), u1 = R.f(), u2 = R.f(), u3 = R.f(); if (s > 50) return;
-    if (u1 < RQ.city.b + RQ.city.g * Math.max(0, g)) referendum(w, 'pl:' + i, 'bond', 'Kötvénykibocsátás városi beruházásokra', day(s), [G(g), `a város adóssága a bevétel ${pct(F.debt, 0)}-a`]);
-    if (u2 < RQ.city.x * z) referendum(w, 'pl:' + i, 'tax', 'Helyi adó emelése', day(s), [`az éves egyenleg a bevétel ${pcts(100 * F.bal)}-a`, `a tagállami támogatás ${pcts(x.a[s])} a megszokotthoz képest`]);
-    if (u3 < RQ_CH * F.cf && home < HOME_MAX && (x.ch[i] ?? 0) < CHARTER_MAX) referendum(w, 'pl:' + i, 'charter', 'Az alapokmány módosítása a városi önállóság bővítésére', day(s), [`a tagállammal való konfliktus mértéke ${num(F.cf, 2)} (0–1)`, `az önkormányzati önállóság ${num(home, 2)} (0–1)`]);
+    const F = cityFin(c), s = st[i], g = growthOf(c.pg, y.yrs), z = clamp01((BAL0 - F.bal) / 0.15), u1 = R.f(), u2 = R.f(), u3 = R.f(); if (s > 50) return;
+    if (u1 < RQ.city.b + RQ.city.g * Math.max(0, g) && left > 0 && referendum(w, 'pl:' + i, 'bond', 'Kötvénykibocsátás városi beruházásokra', day(s), [G(g), `a város adóssága a bevétel ${pct(F.debt, 0)}-a`])) left--;
+    if (u2 < RQ.city.x * z && left > 0 && referendum(w, 'pl:' + i, 'tax', 'Helyi adó emelése', day(s), [`az éves egyenleg a bevétel ${pcts(100 * F.bal)}-a`, `a tagállami támogatás ${pcts(x.a[s])} a megszokotthoz képest`])) left--;
+    if (u3 < RQ_CH * F.cf && homeOf(w, i) < HOME_MAX && (x.ch[i] ?? 0) < CHARTER_MAX && left > 0 && referendum(w, 'pl:' + i, 'charter', 'Az alapokmány módosítása a városi önállóság bővítésére', day(s), [`a tagállammal való konfliktus mértéke ${num(F.cf, 2)} (0–1)`, `az önkormányzati önállóság ${num(homeOf(w, i), 2)} (0–1)`])) left--;
   });
   const col = (pre: 'sd' | 'cty', i: number, s: number, f: number, g: number): void => {
-    const q = RQ[pre], u1 = R.f(), u2 = R.f(); if (s > 50) return; const school = pre === 'sd', fis = `a költségvetési mutató ${num(f, 2)} (−1…+1)`;
-    if (u1 < q.b + q.g * Math.max(0, g)) referendum(w, `${pre}:${i}`, 'bond', school ? 'Kötvénykibocsátás iskolaépítésre' : 'Kötvénykibocsátás megyei beruházásokra', day(s), [G(g), fis]);
-    if (u2 < q.x * clamp01(-f)) referendum(w, `${pre}:${i}`, 'tax', school ? 'Iskolai adó emelése' : 'Megyei adó emelése', day(s), [fis, `a tagállami támogatás ${pcts(x.a[s])} a megszokotthoz képest`]);
+    const q = RQ[pre], u1 = R.f(), u2 = R.f(); if (s > 50) return; const a = u1 < q.b + q.g * Math.max(0, g), b = u2 < q.x * clamp01(-f); if ((!a && !b) || left <= 0) return;
+    const school = pre === 'sd', fis = `a költségvetési mutató ${num(f, 2)} (−1…+1)`;
+    if (a && referendum(w, `${pre}:${i}`, 'bond', school ? 'Kötvénykibocsátás iskolaépítésre' : 'Kötvénykibocsátás megyei beruházásokra', day(s), [G(g), fis])) left--;
+    if (b && left > 0 && referendum(w, `${pre}:${i}`, 'tax', school ? 'Iskolai adó emelése' : 'Megyei adó emelése', day(s), [fis, `a tagállami támogatás ${pcts(x.a[s])} a megszokotthoz képest`])) left--;
   };
   const sst = schoolCol('st'), sc = schoolCol('cty'), cst = countyCols().st;
-  for (let i = 0; i < y.sf.length; i++) col('sd', i, sst[i], y.sf[i], growthOf(y.pg[sc[i]], y.yrs)); for (const i of bigCounties()) col('cty', i, cst[i], y.f[i], growthOf(y.pg[i], y.yrs));
+  for (let i = 0; i < y.sf.length; i++) col('sd', i, sst[i], y.sf[i], y.gr[sc[i]]); for (const i of bigCounties()) col('cty', i, cst[i], y.f[i], y.gr[i]);
 }
 /** A legközelebbi helyi választási nap a kiírási idő után; ha egy éven belül nincs, a novemberi választási nap. */
 function voteDay(w: World, st: number): number {
@@ -406,12 +426,12 @@ function decideRef(w: World, u: string, id: string, r: Pend, day: number): void 
   if (city && r.k === 'tax' && preempted(us, st).includes(2)) { count(w, 'lo.ref.void'); return; } // a kiírás óta tagállami törvény korlátozza a helyi adót
   if (r.k === 'recall') {
     if (!city || city.m.h !== r.h) return; // közben más lépett a tisztségbe: a kérdés okafogyott
-    const m = mayorSide(us, i), opp = us.env.top[m.side === 1 ? 1 : 0]; yes = question(w, u, { pos: statePos(us, st, opp), base: clamp(RC_BASE + RC_SLOPE * (50 - F!.ap), 0.1, 0.9), key, day }).yes; why.push(`a polgármesteri hivatal megítélése ${num(F!.ap)}/100`);
+    const m = mayorSide(us, i), opp = us.env.top[m.side === 1 ? 1 : 0]; yes = questionYes(w, u, { pos: statePos(us, st, opp), base: clamp(RC_BASE + RC_SLOPE * (50 - F!.ap), 0.1, 0.9), key, day }); why.push(`a polgármesteri hivatal megítélése ${num(F!.ap)}/100`);
   } else {
     const f = F ? clamp(F.bal / 0.15, -1, 1) : u.startsWith('sd:') ? getQ('sb.fis', us.loc.sb.fis, i) : getQ('cty.fis', us.cty.fis, i), tr = F ? (F.ap - 50) / 100 : 0;
     // az új kiadás és adó az adóskála baloldali pólusa felé mozdít; az alapokmány kérdése nem kötődik az adóskálához
     const at = F ? F.pol[2] : us.st[st].pol[0], b = clamp(YES[r.k] + YES_AP * tr + (r.k === 'tax' ? -YES_FIS * f : 0), 0.1, 0.9);
-    yes = question(w, u, { ...(r.k === 'charter' ? {} : { dom: 0, from: at, to: clamp01(at - (r.k === 'tax' ? 0.12 : 0.07)) }), base: b, key, day }).yes;
+    yes = questionYes(w, u, { ...(r.k === 'charter' ? {} : { dom: 0, from: at, to: clamp01(at - (r.k === 'tax' ? 0.12 : 0.07)) }), base: b, key, day });
     if (city) why.push(`a polgármesteri hivatal megítélése ${num(F!.ap)}/100`);
   }
   const ok = yes > NEED; why.unshift(`az igen szavazatok aránya ${pct(yes)}`); us.loc.refs.push({ d: day, u, k: r.k, t: r.t, yes: r4(yes), ok: ok ? 1 : 0, why: [...why, ...r.why].slice(0, 3) });
@@ -465,7 +485,7 @@ on('month', 'local', month);
 on('year', 'local', year);
 on('due:ballot', 'local', (w, key, day) => { const m = KEY.exec(key); if (m) vote(w, m[1], m[2], day); });
 on('seated', 'local', (w, key) => {
-  const us = usOf(w); if (!/^M:\d+$/.test(key) || !us.x?.local) return; const i = Number(key.slice(2)), c = us.loc.city[i]; if (!c) return;
+  if (key.charCodeAt(0) !== 77) return; const us = usOf(w); if (!/^M:\d+$/.test(key) || !us.x?.local) return; /* 77: `M`; a legtöbb értesítés más tisztségről szól */ const i = Number(key.slice(2)), c = us.loc.city[i]; if (!c) return;
   const x = us.x.local; for (const id of keys(x.rq)) { const r = x.rq[id]; if (r.k === 'recall' && r.u === 'pl:' + i && r.h !== c.m.h) { unschedule(w, 'ballot', `${r.u}:${id}`); delete x.rq[id]; } }
   if (holder(us, key)?.h && c.m.since === w.day) cityFin(c).ap = AP_NEW; // az új hivatalviselő kezdeti bizalma
 });

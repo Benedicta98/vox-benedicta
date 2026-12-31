@@ -71,15 +71,17 @@ export function decQ(name: QName, s: string): Float64Array {
  * a durva (1 karakteres) oszlopok lassú elmozdulása így nem vész el a kerekítésben. A NaN „nincs adat” (csak `nd` oszlopban).
  */
 export function encQ(name: QName, a: ArrayLike<number>, u?: () => number): string {
-  const c: ColDef = COLS[name], lo = c.lo!, m = span(c), k = m / (c.hi! - lo); let s = '';
-  for (let i = 0; i < a.length; i++) {
+  const c: ColDef = COLS[name], lo = c.lo!, m = span(c), k = m / (c.hi! - lo), n = a.length, one = c.w === 1, o: number[] = new Array<number>(Math.min(CHUNK, n * c.w)).fill(0); let s = '', j = 0;
+  for (let i = 0; i < n; i++) {
     const x = a[i];
-    if (x !== x) { if (!c.nd) throw new Error(`oszlop ${name}: nincs adat érték nem megengedett`); s += '?'; continue; }
-    const f = (x - lo) * k, q = Math.max(0, Math.min(m, u ? stoch(f, u()) : Math.round(f)));
-    s += c.w === 1 ? A64[q] : A64[q >> 6] + A64[q & 63];
+    if (x !== x) { if (!c.nd) throw new Error(`oszlop ${name}: nincs adat érték nem megengedett`); o[j++] = 63; } // `?` (csak 1 karakteres oszlopban)
+    else { const f = (x - lo) * k, q = Math.max(0, Math.min(m, u ? stoch(f, u()) : Math.round(f))); if (one) o[j++] = CODE[q]; else { o[j] = CODE[q >> 6]; o[j + 1] = CODE[q & 63]; j += 2; } }
+    if (j === CHUNK) { s += String.fromCharCode.apply(null, o); j = 0; }
   }
-  return s;
+  if (j === 0) return s; o.length = j; return s + String.fromCharCode.apply(null, o);
 }
+/** A 64 jelű ábécé jelkódjai (util.ts: A64), és a jelkódokból egyszerre szöveggé alakított szakasz hossza (páros). */
+const CODE = Uint8Array.from(A64, (ch) => ch.charCodeAt(0)), CHUNK = 4096;
 /** Egyetlen érték olvasása (ciklusban a decQ gyorsabb). */
 export function getQ(name: QName, s: string, i: number): number {
   const c: ColDef = COLS[name], raw = c.w === 1 ? get1(s, i) : get2(s, i);
@@ -94,6 +96,21 @@ const FIN = { bal: [12, 3, -5000], debt: [15, 3, 0], ap: [18, 4, 0], cf: [22, 3,
 function finGet(s: string, at: number, w: number, lo: number): number { let v = 0; for (let i = at; i < at + w; i++) v = v * 64 + get1(s, i); return (v + lo) / 1e4; }
 function finSet(s: string, at: number, w: number, lo: number, x: number): string {
   let v = Math.round(x * 1e4) - lo, o = ''; if (!(v >= 0 && v < 64 ** w)) throw new Error('nagyvárosi mutató a tárolható tartományon kívül: ' + x); for (let i = 0; i < w; i++) { o = A64[v % 64] + o; v = Math.floor(v / 64); } return s.slice(0, at) + o + s.slice(at + w);
+}
+/** A `finRead` / `finText` munkatömbjének helyei: 0–3 a négy rendeleti irány, majd az egyenleg, az adósság, a megítélés és a konfliktus. */
+export const F_BAL = 4, F_DEBT = 5, F_AP = 6, F_CF = 7;
+/** Egy város minden mutatója egyszerre (városonkénti lépésekhez: egy kibontás és egy visszaírás); ugyanazok az értékek, mint a `cityFin` olvasásaié. */
+export function finRead(s: string, o: Float64Array): void {
+  for (let d = 0; d < 4; d++) o[d] = (get1(s, 3 * d) * 4096 + get1(s, 3 * d + 1) * 64 + get1(s, 3 * d + 2)) / 1e4;
+  o[F_BAL] = (get1(s, 12) * 4096 + get1(s, 13) * 64 + get1(s, 14) - 5000) / 1e4; o[F_DEBT] = (get1(s, 15) * 4096 + get1(s, 16) * 64 + get1(s, 17)) / 1e4;
+  o[F_AP] = (get1(s, 18) * 262144 + get1(s, 19) * 4096 + get1(s, 20) * 64 + get1(s, 21)) / 1e4; o[F_CF] = (get1(s, 22) * 4096 + get1(s, 23) * 64 + get1(s, 24)) / 1e4;
+}
+/** A mutatók egész tízezredekben, ellenőrzött tartománnyal (ugyanaz a feltétel, mint a mezőnkénti írásnál). */
+const fin4 = (x: number, lo: number, m: number): number => { const v = Math.round(x * 1e4) - lo; if (!(v >= 0 && v < m)) throw new Error('nagyvárosi mutató a tárolható tartományon kívül: ' + x); return v; };
+export function finText(o: Float64Array): string {
+  const C = CODE, a = fin4(o[0], 0, 262144), b = fin4(o[1], 0, 262144), c = fin4(o[2], 0, 262144), d = fin4(o[3], 0, 262144), e = fin4(o[F_BAL], -5000, 262144), f = fin4(o[F_DEBT], 0, 262144), g = fin4(o[F_AP], 0, 16777216), h = fin4(o[F_CF], 0, 262144);
+  return String.fromCharCode(C[a >> 12], C[(a >> 6) & 63], C[a & 63], C[b >> 12], C[(b >> 6) & 63], C[b & 63], C[c >> 12], C[(c >> 6) & 63], C[c & 63], C[d >> 12], C[(d >> 6) & 63], C[d & 63],
+    C[e >> 12], C[(e >> 6) & 63], C[e & 63], C[f >> 12], C[(f >> 6) & 63], C[f & 63], C[g >> 18], C[(g >> 12) & 63], C[(g >> 6) & 63], C[g & 63], C[h >> 12], C[(h >> 6) & 63], C[h & 63]);
 }
 /** Egy nagyváros mutatóinak nézete: minden olvasás az állapotból bont ki, minden írás azonnal oda ír vissza (külön másolat nincs). */
 export class CityFin {

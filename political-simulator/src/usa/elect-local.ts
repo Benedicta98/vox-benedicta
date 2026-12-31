@@ -16,7 +16,7 @@
  *    forrásból vett párthozzárendelés változatlan marad, amíg ő tölti be a helyet; utódjára a program nem viszi tovább.
  */
 import type { PartyId, World } from '../world/types.ts';
-import { UNKNOWN, VACANT, type OfficeKey, type Pid, type UsSeatCols, type UsState } from './types.ts';
+import { UNKNOWN, VACANT, type OfficeKey, type Pid, type UsRace, type UsSeatCols, type UsState } from './types.ts';
 import type { VoteKind } from './voters.ts';
 import { ABSENT, EMPTY, IND, NODATA, NONPART, chOf, decQ, encQ, idAt } from './cols.ts';
 import { hashString } from '../core/rng.ts';
@@ -221,69 +221,96 @@ const close = (x: Work): UsSeatCols => (x.e ? { p: text(x.e.p), y: text(x.e.y), 
 interface Job extends BatchSeat { k: Kind; i: number; seat: number; x: Work | null; j: number; name: Pid; np: boolean; r: BatchOut | null }
 interface Totals { n: number; known: number; kept: number; mayors: number; mKnown: number; mKept: number; ran: number; mRan: number; flips: number }
 
+/**
+ * Egy választási nap munkaadatai. A lépései (a soron lévő helyek összegyűjtése egységfajtánként, az eredmények beírása, a visszaírás) külön függvényekben állnak: a hosszú ciklusokat a fordító így egyenként, kis darabokban gyorsítja.
+ * `ask`: az időpontok memója, `ref`: egyetlen tisztség (időközi választás), `one`: egyetlen település (−1: nincs), `lists`: a pártalapú és a pártonkívüli helyek, `np`: a pártjelleg memója, `cs`, `bs`: a nagyvárosi tanácsok és a helyenként
+ * vezetett megyei testületek munkapéldányai, `cb`, `bd`: a csak összetételi aránnyal vezetett testületek.
+ */
+interface Hold {
+  w: World; us: UsState; day: number; year: number; y0: number; sg: number; yc: string; ask: Ask; ref: ReturnType<typeof parseOffice> | null; one: number; jobs: Job[]; lists: [Job[], Job[]]; T: Totals; np: Int8Array; hasNames: boolean;
+  cs: Map<number, Work>; bs: Map<number, Work>; cb: number[]; bd: number[]; t2: Work | null; sb: Work | null; cty: Partial<Record<'ex' | 'sh' | 'da', Work>>;
+}
 /** Kiterjedés: `''` minden tagállam (általános választási nap), tagállam kódja, vagy `pl:<n>`. `only`: egyetlen tisztség (időközi választás). */
 function hold(w: World, scope: string, day: number, only?: OfficeKey): void {
-  const us = usOf(w), year = yearOf(day), gen = scope === '' && !only, kind: VoteKind = gen ? (year % 4 === 0 ? 'pres' : year % 2 === 0 ? 'mid' : 'odd') : only ? 'sp' : 'local';
-  const ask = asker(w, day), one = scope.startsWith('pl:') ? Number(scope.slice(3)) : -1, st0 = scope && one < 0 ? stOf(scope) : -1, ref = only ? parseOffice(only) : null;
-  const due = (k: Kind, i: number, s = 0): boolean => (ref ? ref.k === k && ref.i === i && (ref.seat ?? 0) === s : ask(k, i, s));
-  const pst = placeCol('st'), pcty = placeCol('cty'), C = countyCols(), n1 = nCity(), sg = us.x?.voters?.sg ?? 1, yc = encYear(year), y0 = yearOf(us.d0) - 1;
+  const us = usOf(w), year = yearOf(day), gen = scope === '' && !only, kind: VoteKind = gen ? (year % 4 === 0 ? 'pres' : year % 2 === 0 ? 'mid' : 'odd') : only ? 'sp' : 'local', one = scope.startsWith('pl:') ? Number(scope.slice(3)) : -1, st0 = scope && one < 0 ? stOf(scope) : -1, n1 = nCity();
+  const H: Hold = {
+    w, us, day, year, y0: yearOf(us.d0) - 1, sg: us.x?.voters?.sg ?? 1, yc: encYear(year), ask: asker(w, day), ref: only ? parseOffice(only) : null, one, jobs: [], lists: [[], []], T: { n: 0, known: 0, kept: 0, mayors: 0, mKnown: 0, mKept: 0, ran: 0, mRan: 0, flips: 0 }, np: new Int8Array(9 * 56), hasNames: false,
+    cs: new Map(), bs: new Map(), cb: [], bd: [], t2: null, sb: null, cty: {},
+  };
   // a hatókör egységei növekvő sorszámmal
   const places = one >= 0 ? [one] : st0 >= 0 ? placesBy()[st0] : allPlaces(), counties = st0 >= 0 ? countiesBy()[st0] : allCounties(), schools = st0 >= 0 ? schoolsBy()[st0] : allSchools();
-  const jobs: Job[] = [], lists: [Job[], Job[]] = [[], []], T: Totals = { n: 0, known: 0, kept: 0, mayors: 0, mKnown: 0, mKept: 0, ran: 0, mRan: 0, flips: 0 }; // `lists`: a pártalapú és a pártonkívüli helyek
-  // a pártjelleg tagállamonként és fajtánként azonos; polgármesternél a városonként dokumentált jelleg (−1, 0, 1) is számít
-  const np = new Int8Array(9 * 56), nonpart = (k: Kind, i: number, st: number): boolean => { const id = (k === 'M' ? 7 + npDoc(i) : KI[k] - 1) * 56 + st; if (np[id] === 0) np[id] = partisan(w, keyOf(k, i, 0)) ? -1 : 1; return np[id] > 0; };
-  const add = (k: Kind, i: number, seat: number, st: number, x: Work | null, j: number, ch: string, y: number, o: string, name: Pid, v: number): void => {
-    const of = keyOf(k, i, seat), p = nonpart(k, i, st); // a névvel ismert, dokumentálatlan kezdetű betöltő is hivatalban lévő
-    const b: Job = { of, u: unitKey(k, i), ch, y: y || (name ? y0 : 0), o, open: name && isReal(name) && realOpen(w, name, of, day) ? true : undefined, v: v !== 0 ? v * sg : undefined, k, i, seat, x, j, name, np: p, r: null };
-    jobs.push(b); lists[p ? 1 : 0].push(b);
-  };
-
-  // ---- névvel követett nagyvárosi versenyek és a többi nagyváros
+  cityMayors(H, places); H.hasNames = Object.keys(us.loc.h).some((k) => k.charCodeAt(0) !== 77); // van-e név szerint nyilvántartott testületi tag
+  cityCouncils(H, places); if (one < 0) { towns(H, places); countyPosts(H, counties); if (!H.ref || H.ref.k === 'CB') countyBoards(H, counties); if (!H.ref || H.ref.k === 'SB') schoolBoards(H, schools); }
+  // ---- döntés: egy tömeges számítás a pártalapú, egy a pártonkívüli tisztségekre
+  for (const L of H.lists) { if (!L.length) continue; const r = batch(w, L, { day, kind, partisan: L === H.lists[0] }); for (let q = 0; q < L.length; q++) L[q].r = r[q]; }
+  record(H, results(H)); shares(H, kind); writeBack(H);
+  for (let i = 0; i < n1; i++) if (us.loc.city[i].up <= day) us.loc.city[i].up = nextMayoral(w, i, day);
+  if (H.T.n) report(w, H.T, scope, day, only);
+}
+const due = (H: Hold, k: Kind, i: number, s = 0): boolean => { const ref = H.ref; return ref ? ref.k === k && ref.i === i && (ref.seat ?? 0) === s : H.ask(k, i, s); };
+/** A testület soron lévő helyei: bit 0 a páros, bit 1 a páratlan sorszámúak (egyetlen tisztségnél a kért hely dönt). */
+const which = (H: Hold, k: 'CC' | 'CB' | 'SB', i: number): number => { const { ref, ask } = H; return ref ? (ref.k === k && ref.i === i ? 3 : 0) : (ask(k, i, 0) ? 1 : 0) | (ask(k, i, 1) ? 2 : 0); };
+/** Pártonkívüli-e a hely: tagállamonként és fajtánként azonos; polgármesternél a városonként dokumentált jelleg (−1, 0, 1) is számít. */
+function nonpart(H: Hold, k: Kind, i: number, st: number): boolean { const { np } = H, id = (k === 'M' ? 7 + npDoc(i) : KI[k] - 1) * 56 + st; if (np[id] === 0) np[id] = partisan(H.w, keyOf(k, i, 0)) ? -1 : 1; return np[id] > 0; }
+/** Egy soron lévő hely felvétele. A névvel ismert, dokumentálatlan kezdetű betöltő is hivatalban lévő. */
+function add(H: Hold, k: Kind, i: number, seat: number, st: number, x: Work | null, j: number, ch: string, y: number, o: string, name: Pid, v: number): void {
+  const of = keyOf(k, i, seat), p = nonpart(H, k, i, st);
+  const b: Job = { of, u: unitKey(k, i), ch, y: y || (name ? H.y0 : 0), o, open: name && isReal(name) && realOpen(H.w, name, of, H.day) ? true : undefined, v: v !== 0 ? v * H.sg : undefined, k, i, seat, x, j, name, np: p, r: null };
+  H.jobs.push(b); H.lists[p ? 1 : 0].push(b);
+}
+function body(H: Hold, k: 'CC' | 'CB' | 'SB', i: number, st: number, cty: number, n: number, off: number, m: number, x: Work): void {
+  const W = cty >= 0 ? wardOff(cty, n) : null, c = x.c, { ref, hasNames } = H, names = H.us.loc.h;
+  for (let s = 0; s < n; s++) if (ref ? ref.seat === s : (m & (s & 1 ? 2 : 1)) !== 0) { const j = off + s; add(H, k, i, s, st, x, j, c.p[j], yearAt(c.y, j), c.o[j], hasNames ? names[keyOf(k, i, s)] ?? '' : '', W ? W[s] : 0); }
+}
+/** Névvel követett nagyvárosi versenyek és a többi nagyváros. */
+function cityMayors(H: Hold, places: readonly number[]): void {
+  const { w, us, day, T } = H, pst = placeCol('st'), n1 = nCity();
   for (const i of places) {
     if (i >= n1) break; const c = us.loc.city[i];
-    if (c.al || !due('M', i)) continue;
-    const of = OF.mayor(i), r = us.el.races.find((x) => x.of === of && x.day === day && x.stg !== 'done'); // a rendes és az időközi verseny egyszerre is nyitva lehet
+    if (c.al || !due(H, 'M', i)) continue;
+    const of = OF.mayor(i); let r: UsRace | undefined; for (const x of us.el.races) if (x.of === of && x.day === day && x.stg !== 'done') { r = x; break; } // a rendes és az időközi verseny egyszerre is nyitva lehet
     if (r) { const res = decide(w, r, 'gen'); if (res) conclude(w, r, res); T.n++; T.mayors++; continue; }
     const h = c.m.h, known = h !== VACANT && h !== UNKNOWN, p = c.m.p, fp = isFict(h) ? us.ppl.a[h]?.p ?? '' : '';
     const ch = !h ? EMPTY : p === UNKNOWN ? NODATA : p === NONPART ? (fp === us.env.top[0] ? 'A' : fp === us.env.top[1] ? 'B' : NONPART) : chOf(us, p);
-    add('M', i, 0, pst[i], null, i, ch, known && c.m.since > 0 ? yearOf(c.m.since) : 0, NODATA, known ? h : '', 0);
+    add(H, 'M', i, 0, pst[i], null, i, ch, known && c.m.since > 0 ? yearOf(c.m.since) : 0, NODATA, known ? h : '', 0);
   }
-  // ---- városi tanácsok (helyenként), közép- és kisvárosok
-  const cs = new Map<number, Work>(), bs = new Map<number, Work>(), cb: number[] = []; let t2: Work | null = null;
-  const hasNames = Object.keys(us.loc.h).some((k) => k.charCodeAt(0) !== 77); // van-e név szerint nyilvántartott testületi tag
-  /** A testület soron lévő helyei: bit 0 a páros, bit 1 a páratlan sorszámúak (egyetlen tisztségnél a kért hely dönt). */
-  const which = (k: 'CC' | 'CB' | 'SB', i: number): number => (ref ? (ref.k === k && ref.i === i ? 3 : 0) : (ask(k, i, 0) ? 1 : 0) | (ask(k, i, 1) ? 2 : 0));
-  const body = (k: 'CC' | 'CB' | 'SB', i: number, st: number, cty: number, n: number, off: number, m: number, x: Work): void => {
-    const W = cty >= 0 ? wardOff(cty, n) : null, c = x.c;
-    for (let s = 0; s < n; s++) if (ref ? ref.seat === s : (m & (s & 1 ? 2 : 1)) !== 0) { const j = off + s; add(k, i, s, st, x, j, c.p[j], yearAt(c.y, j), c.o[j], hasNames ? us.loc.h[keyOf(k, i, s)] ?? '' : '', W ? W[s] : 0); }
-  };
-  for (const i of places) { if (i >= n1) break; const m = which('CC', i); if (!m) continue; const n = bodySeats('CC', i).n; if (n <= 0) continue; const c = us.loc.city[i].cs, x = open(c.p ? c : blank(n)); cs.set(i, x); body('CC', i, pst[i], pcty[i], n, 0, m, x); }
-  if (one < 0) for (const i of places) {
+}
+/** Nagyvárosi tanácsok (helyenként). */
+function cityCouncils(H: Hold, places: readonly number[]): void {
+  const pst = placeCol('st'), pcty = placeCol('cty'), n1 = nCity();
+  for (const i of places) { if (i >= n1) break; const m = which(H, 'CC', i); if (!m) continue; const n = bodySeats('CC', i).n; if (n <= 0) continue; const c = H.us.loc.city[i].cs, x = open(c.p ? c : blank(n)); H.cs.set(i, x); body(H, 'CC', i, pst[i], pcty[i], n, 0, m, x); }
+}
+/** Közép- és kisvárosok: a polgármester és (összetételi aránnyal) a tanács. */
+function towns(H: Hold, places: readonly number[]): void {
+  const { us, ref, ask } = H, pst = placeCol('st'), n1 = nCity(), t = us.loc.t2;
+  for (const i of places) {
     if (i < n1) continue; const j = i - n1;
-    if (due('M', i) && us.loc.t2.m[j] !== ABSENT) { t2 ??= open({ p: us.loc.t2.m, y: us.loc.t2.y, o: us.loc.t2.o }); add('M', i, 0, pst[i], t2, j, t2.c.p[j], yearAt(t2.c.y, j), t2.c.o[j], us.loc.h[keyOf('M', i)] ?? '', 0); }
-    if (!ref && (ask('CC', i, 0) || ask('CC', i, 1))) cb.push(i);
+    if (due(H, 'M', i) && t.m[j] !== ABSENT) { const x = (H.t2 ??= open({ p: t.m, y: t.y, o: t.o })), c = x.c; add(H, 'M', i, 0, pst[i], x, j, c.p[j], yearAt(c.y, j), c.o[j], us.loc.h[keyOf('M', i)] ?? '', 0); }
+    if (!ref && (ask('CC', i, 0) || ask('CC', i, 1))) H.cb.push(i);
   }
-  // ---- megyék
-  const cty: Partial<Record<'ex' | 'sh' | 'da', Work>> = {}, bd: number[] = [], B = boardOf();
-  if (one < 0) {
-    for (const [k, f] of ONE) { if (ref && ref.k !== k) continue; const col = us.cty[f]; for (const i of counties) if (i < col.length && col[i] !== ABSENT && due(k, i)) { const x = (cty[f] ??= open({ p: col, y: us.cty.y[f], o: us.cty.o[f] })); add(k, i, 0, C.st[i], x, i, col[i], yearAt(x.c.y, i), x.c.o[i], us.cty.h[i]?.[k] ?? '', 0); } }
-    if (!ref || ref.k === 'CB') for (const i of counties) {
-      if (!B[i]) continue;
-      if (B[i] === 255) { if (!ref && C.st[i] <= 50 && (ask('CB', i, 0) || ask('CB', i, 1))) bd.push(i); continue; }
-      const n = B[i], m = which('CB', i); if (m) { const x = open(us.cty.bs[i] ?? blank(n)); bs.set(i, x); body('CB', i, C.st[i], i, n, 0, m, x); }
-    }
+}
+function countyPosts(H: Hold, counties: readonly number[]): void {
+  const { us, ref, cty } = H, cst = countyCols().st;
+  for (const [k, f] of ONE) { if (ref && ref.k !== k) continue; const col = us.cty[f]; for (const i of counties) if (i < col.length && col[i] !== ABSENT && due(H, k, i)) { const x = (cty[f] ??= open({ p: col, y: us.cty.y[f], o: us.cty.o[f] })); add(H, k, i, 0, cst[i], x, i, col[i], yearAt(x.c.y, i), x.c.o[i], us.cty.h[i]?.[k] ?? '', 0); } }
+}
+function countyBoards(H: Hold, counties: readonly number[]): void {
+  const { us, ref, ask } = H, cst = countyCols().st, B = boardOf();
+  for (const i of counties) {
+    if (!B[i]) continue;
+    if (B[i] === 255) { if (!ref && cst[i] <= 50 && (ask('CB', i, 0) || ask('CB', i, 1))) H.bd.push(i); continue; }
+    const n = B[i], m = which(H, 'CB', i); if (m) { const x = open(us.cty.bs[i] ?? blank(n)); H.bs.set(i, x); body(H, 'CB', i, cst[i], i, n, 0, m, x); }
   }
-  // ---- iskolaszékek
-  let sb: Work | null = null;
-  if (one < 0 && (!ref || ref.k === 'SB')) { const sst = schoolCol('st'), scty = schoolCol('cty'); for (const i of schools) { const m = which('SB', i); if (!m) continue; const n = bodySeats('SB', i).n; if (n > 0) body('SB', i, sst[i], scty[i], n, schoolOffset(i), m, (sb ??= open(us.loc.sb))); } }
-
-  if (sb) { const ten = decQ('sb.ten', us.loc.sb.ten), D = dice(us, 'sbten', day); for (let q = 0; q < jobs.length; q++) { const b = jobs[q]; if (b.k === 'SB' && !(b.name && isReal(b.name)) && D(b.i, b.seat) < clamp(SB_TEN * (ten[b.i] - SB_CALM), 0, SB_MAX)) b.open = true; } }
-
-  // ---- döntés: egy tömeges számítás a pártalapú, egy a pártonkívüli tisztségekre
-  for (const L of lists) { if (!L.length) continue; const r = batch(w, L, { day, kind, partisan: L === lists[0] }); for (let q = 0; q < L.length; q++) L[q].r = r[q]; }
-
-  // ---- eredmények a munkapéldányokba
-  const U = dice(us, 'origin', day), named: { b: Job; kept: boolean }[] = [];
+}
+function schoolBoards(H: Hold, schools: readonly number[]): void {
+  const { us, day, jobs } = H, sst = schoolCol('st'), scty = schoolCol('cty');
+  for (const i of schools) { const m = which(H, 'SB', i); if (!m) continue; const n = bodySeats('SB', i).n; if (n > 0) body(H, 'SB', i, sst[i], scty[i], n, schoolOffset(i), m, (H.sb ??= open(us.loc.sb))); }
+  if (!H.sb) return;
+  const ten = decQ('sb.ten', us.loc.sb.ten), D = dice(us, 'sbten', day); for (let q = 0; q < jobs.length; q++) { const b = jobs[q]; if (b.k === 'SB' && !(b.name && isReal(b.name)) && D(b.i, b.seat) < clamp(SB_TEN * (ten[b.i] - SB_CALM), 0, SB_MAX)) b.open = true; }
+}
+interface Named { b: Job; kept: boolean }
+/** Az eredmények a munkapéldányokba; visszaadja a névvel nyilvántartott betöltőjű helyeket. */
+function results(H: Hold): Named[] {
+  const { w, us, day, T, jobs, yc, cs } = H, U = dice(us, 'origin', day), named: Named[] = [];
   // a jelek tömbje a feldolgozás alatt állandó (a pártok a választási napi lépésen belül nem változnak)
   const known = new Map<string, Bloc | ''>(), bloc = (ch: string): Bloc | '' => { let v = known.get(ch); if (v === undefined) known.set(ch, (v = blocOf(us, ch))); return v; };
   for (const b of jobs) {
@@ -295,27 +322,33 @@ function hold(w: World, scope: string, day: number, only?: OfficeKey): void {
     if (b.name) named.push({ b, kept });
     write(b.x, b.j, ch, yc, originOf(originTable(b.k, b.i), U(b.i, b.seat + 100 * KI[b.k])));
   }
-  // a névvel nyilvántartott betöltők eredménye az oszlopok cseréje előtt kerül a pályájukra (a csere üríti a helyüket)
-  for (const { b, kept } of named) {
+  return named;
+}
+/** A névvel nyilvántartott betöltők eredménye az oszlopok cseréje előtt kerül a pályájukra (a csere üríti a helyüket). */
+function record(H: Hold, named: readonly Named[]): void {
+  const { w, us, day, year } = H; for (const { b, kept } of named) {
     packedResult(w, b, b.r!, kept, !!b.open, day);
     // idén megválasztott kitalált betöltő idei utódja: a párt és az év egyezése miatt az oszlopcsere nem venné észre a váltást
     if (!kept && b.y === year && isFict(b.name) && holder(us, b.of)?.h === b.name) vacate(w, b.of, 'term', { quiet: 1 });
   }
-  // ---- összetételi arányok helyenként nem vezetett testületekben
+}
+/** Összetételi arányok a helyenként nem vezetett testületekben. */
+function shares(H: Hold, kind: VoteKind): void {
+  const { w, us, day, bd, bs, cb, yc } = H, n1 = nCity();
   if (bd.length || bs.size) {
     const a = decQ('cty.bd', us.cty.bd), y = codes(us.cty.y.bd), p = bd.length ? resolveMany(w, bd.map((i) => unitKey('CB', i)), { kind, day }) : [], at = bd.slice(), v = bd.map((i, q) => moveShare(a[i], p[q]));
     for (const [i, x] of bs) { let n = 0, s = 0; for (const c of close(x).p) if (c !== NODATA && c !== EMPTY) { n++; if (blocOf(us, c) === 'A') s++; } if (n) { at.push(i); v.push(s / n); } }
     for (const i of at) { y[2 * i] = yc.charCodeAt(0); y[2 * i + 1] = yc.charCodeAt(1); } putCol(w, 'cty.bd', { p: shareCol('cty.bd', us.cty.bd, at, v, dice(us, 'bd', day)), y: text(y), o: '' });
   }
   if (cb.length) { const a = decQ('t2.cb', us.loc.t2.cb), p = resolveMany(w, cb.map((i) => unitKey('CC', i)), { kind, day }); putCol(w, 't2.cb', shareCol('t2.cb', us.loc.t2.cb, cb.map((i) => i - n1), cb.map((i, q) => moveShare(a[i - n1], p[q])), dice(us, 'cb', day))); }
-  // ---- egy visszaírás oszloponként
-  for (const [i, x] of cs) if (x.e) putCol(w, 'city.cs', close(x), i);
-  for (const [i, x] of bs) if (x.e) putCol(w, 'cty.bs', close(x), i);
-  if (t2 && (t2 as Work).e) putCol(w, 't2.m', close(t2));
-  for (const [, f] of ONE) { const x = cty[f]; if (x?.e) putCol(w, `cty.${f}`, close(x)); }
-  if (sb && (sb as Work).e) putCol(w, 'seat.p', close(sb));
-  for (let i = 0; i < n1; i++) if (us.loc.city[i].up <= day) us.loc.city[i].up = nextMayoral(w, i, day);
-  if (T.n) report(w, T, scope, day, only);
+}
+/** Egy visszaírás oszloponként. */
+function writeBack(H: Hold): void {
+  const { w } = H; for (const [i, x] of H.cs) if (x.e) putCol(w, 'city.cs', close(x), i);
+  for (const [i, x] of H.bs) if (x.e) putCol(w, 'cty.bs', close(x), i);
+  if (H.t2?.e) putCol(w, 't2.m', close(H.t2));
+  for (const [, f] of ONE) { const x = H.cty[f]; if (x?.e) putCol(w, `cty.${f}`, close(x)); }
+  if (H.sb?.e) putCol(w, 'seat.p', close(H.sb));
 }
 /** A polgármester-választás dokumentált pártonkívülisége (−1: nincs adat): a pártjelleg memójának része. */
 const npDocs = once(() => { const a = new Int8Array(placeCount()).fill(-1); for (const m of mayorRows()) if (m.place >= 0) a[m.place] = m.nonpartisan; return a; });

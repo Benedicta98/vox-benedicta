@@ -33,9 +33,9 @@ import { seat, vacate } from './seats.ts';
 import { EXIT_END, create, ownPos, person, realLeaves, retire } from './people.ts';
 import { caucusWith, currents, label, mainAxis, majors } from './parties.ts';
 import { DOMAIN_AXES } from './voters.ts';
-import { compact } from './elect-federal.ts';
+import { college, compact } from './elect-federal.ts';
 import { applyPolicy, measure, propose } from './congress.ts';
-import { contested, orderRuled } from './executive.ts';
+import { contested, orderRuled, orders } from './executive.ts';
 
 // ---------------------------------------------------------------- modellfeltevések (hangolt állandók)
 /**
@@ -114,8 +114,8 @@ function blocOf(us: UsState, id: PartyId): -1 | 0 | 1 { const [a, b] = us.env.to
 const filled = (us: UsState): { h: Pid; by: PartyId; i: number }[] => { const o: { h: Pid; by: PartyId; i: number }[] = []; us.fed.sc.j.forEach((j, i) => { if (j.h) o.push({ h: j.h, by: j.by, i }); }); return o; };
 /** A testület összetétele a kinevező elnök pártja szerint: a `top[0]` tömbhöz köthető bírák aránya 0…1 (a tömbökhöz nem köthető kinevező fél-fél arányban számít), és a betöltött helyek száma. */
 export function bench(us: UsState): { lean: number; n: number; allFict: boolean } {
-  const J = filled(us); let a = 0; for (const j of J) { const b = blocOf(us, j.by); a += b === 0 ? 1 : b < 0 ? 0.5 : 0; }
-  return { lean: J.length ? r4(a / J.length) : 0.5, n: J.length, allFict: J.length > 0 && J.every((j) => !isReal(j.h)) };
+  let a = 0, n = 0, real = false; for (const j of us.fed.sc.j) { if (!j.h) continue; n++; if (isReal(j.h)) real = true; const b = blocOf(us, j.by); a += b === 0 ? 1 : b < 0 ? 0.5 : 0; }
+  return { lean: n ? r4(a / n) : 0.5, n, allFict: n > 0 && !real };
 }
 /** Irányvektor vetülete egy szakpolitikai területre, illetve terület nélkül a fő tengelyre. */
 function on1(pos: readonly number[], dom?: number): number { if (dom === undefined) return mainAxis(pos); const a = DOMAIN_AXES[dom]; return clamp01(a[0] * pos[0] + a[1] * pos[1] + a[2] * pos[2] + a[3] * pos[3]); }
@@ -272,12 +272,23 @@ const back = (s: string): string | number => (/^-?\d+(\.\d+)?$/.test(s) ? Number
 const quorate = (w: World): boolean => { const q = fedNum(w, 'scotus.quorum'), size = fedNum(w, 'scotus.size'); return filled(usOf(w)).length >= (size > q ? q : Math.floor(size / 2) + 1); };
 
 // ---------------------------------------------------------------- a felvehető ügyek saját felmérése
+/**
+ * Elérheti-e ma a népszavazati megállapodás a hatálybalépéshez szükséges elektorszámot: felső becslés az elect-federal.ts `compact` számítására (minden lehetséges tag a nagyobb elektorszámával).
+ * Hamisnál a megállapodás biztosan nincs hatályban, így a tagságok naponkénti jogi vizsgálata elmarad. Tag csak az lehet, akinek a szabálya ma érvényes, vagy a szimulációban változott (`ru`).
+ */
+export function compactNear(w: World): boolean {
+  const us = usOf(w), c = college(w), need = c.n === fedNum(w, 'ec.size') ? fedNum(w, 'npv.need') : c.need; let s = 0;
+  for (let i = 0; i < us.st.length; i++) { const u = us.st[i]; if (u.k !== 'terr' && (u.ru.npv !== undefined || Number(stRule(w, i, 'npv')) === 1)) s += u.k === 'dc' ? fedNum(w, 'ec.dc') : Math.max(u.ev, u.evN ?? 0); }
+  return s >= need;
+}
 function scan(w: World): void {
   const us = usOf(w), x = ext(us), r = usRng(w, 'us:scotus'), D = us.fed.sc.doc;
-  for (const o of contested(us)) petition(w, o);
+  // a már napirenden lévő rendeletek kérelme (azonos tárgy) úgyis elesne, ezért a kérelmek csak akkor készülnek el, ha van új
+  if (orders(us).some((e) => e.c === 1 && !D.some((o) => o.ref === 'eo:' + e.n))) for (const o of contested(us)) petition(w, o);
   // tagállami szabályok, amelyek a szövetségi mércétől messze esnek: jogsérelem címén indított per; területenként egy sorsolás, a tagállam a többlettel és a népességgel arányosan
   for (const d of RIGHTS) {
-    const F = us.fed.pol[d], u = r.f(), v = r.f(); let s = 0, top = 0; const g: number[] = [];
+    const F = us.fed.pol[d], u = r.f(), v = r.f(); if (u >= EDGE_RATE) continue; // a lenti esély legfeljebb EDGE_RATE
+    let s = 0, top = 0; const g: number[] = [];
     for (let i = 0; i < us.st.length; i++) { const e = us.st[i].k === 'terr' ? 0 : Math.max(0, Math.abs(us.st[i].pol[d] - F) - EDGE), q = e > 0 && x.cd[`st:${USPS[i]}:${d}`] === undefined ? e * Math.sqrt(us.st[i].pop + 1) : 0; if (e > top) top = e; g.push(q); s += q; }
     if (!(s > 0) || u >= EDGE_RATE * Math.min(1, top / 0.1)) continue;
     let z = v * s, i = 0; while (i < g.length - 1 && (z -= g[i]) >= 0) i++; while (i > 0 && !(g[i] > 0)) i--; if (!(g[i] > 0)) continue;
@@ -286,7 +297,7 @@ function scan(w: World): void {
       why: [`a tagállami szabályozás állása ${oneStep(p)}, a szövetségi mércéé ${oneStep(F)}`, `a szövetségi mércétől ${oneStep(EDGE)} pontnál távolabb ${far} tagállam áll`] });
   }
   // hatályba lépett országos népszavazati megállapodás: a kongresszusi jóváhagyás nélküli megállapodás érvényessége eldöntetlen alkotmányos kérdés
-  if (!D.some((o) => o.ref === 'npv') && us.st.some((s) => s.ru.npv !== undefined)) { const C = compact(w); if (C.on) petition(w, { k: 'elect', t: 'az országos népszavazati megállapodás érvényessége', from: 'US', dir: 0, ref: 'npv', why: [`a megállapodás ${C.st.length} taggal és ${C.ev} elektorral hatályba lépett`, 'a megállapodást a Kongresszus külön nem hagyta jóvá'] }); }
+  if (!D.some((o) => o.ref === 'npv') && us.st.some((s) => s.ru.npv !== undefined) && compactNear(w)) { const C = compact(w); if (C.on) petition(w, { k: 'elect', t: 'az országos népszavazati megállapodás érvényessége', from: 'US', dir: 0, ref: 'npv', why: [`a megállapodás ${C.st.length} taggal és ${C.ev} elektorral hatályba lépett`, 'a megállapodást a Kongresszus külön nem hagyta jóvá'] }); }
 }
 /** Új tagállami szavazási szabály megtámadása: az esély a tagállam szavazási politikájának és a szövetségi mércének a távolságával nő. A Bíróság saját döntéséből következő változás nem per tárgya (COOL). */
 function newRule(w: World, id: string): void {

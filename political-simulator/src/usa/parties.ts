@@ -15,7 +15,7 @@
  *  - a kiválás éves kockázata az előválasztói súly és a befolyás tartós eltéréséből, az elvesztett jelölési küzdelmekből, a programtávolságból és a választási szabályokból számol.
  */
 import type { PartyId, World } from '../world/types.ts';
-import { CAPS, PCH, UNKNOWN, type OfficeKey, type Pid, type UsChamber, type UsCurrent, type UsParty, type UsPerson, type UsState } from './types.ts';
+import { CAPS, PCH, UNKNOWN, type OfficeKey, type Pid, type UsChamber, type UsCurrent, type UsParty, type UsPerson, type UsRace, type UsState } from './types.ts';
 import type { Rng } from '../core/rng.ts';
 import { dexp, dlog, dpow } from '../core/dmath.ts';
 import { ymd } from '../core/calendar.ts';
@@ -143,8 +143,15 @@ export function stateMix(us: UsState, st: number, id: PartyId): number[] {
   return norm(a);
 }
 const avg = (p: UsParty, mix: readonly number[], f: 'pos' | 'sty'): number[] => { const o = [0, 0, 0, 0]; let s = 0; p.cur.forEach((c, i) => { const m = mix[i]; if (m > 0) { s += m; for (let a = 0; a < 4; a++) o[a] += m * c[f][a]; } }); return s > 0 ? o.map((x) => x / s) : [...p[f]]; };
-export function statePos(us: UsState, st: number, id: PartyId): number[] { return avg(party(us, id), stateMix(us, st, id), 'pos'); }
-export function stateSty(us: UsState, st: number, id: PartyId): number[] { return avg(party(us, id), stateMix(us, st, id), 'sty'); }
+export function statePos(us: UsState, st: number, id: PartyId): number[] { return stateAvg(party(us, id), us.st[st]?.org[id]?.c, 'pos'); }
+export function stateSty(us: UsState, st: number, id: PartyId): number[] { return stateAvg(party(us, id), us.st[st]?.org[id]?.c, 'sty'); }
+/** `avg(p, stateMix(…), f)` egy menetben, köztes tömbök nélkül (havonta több száz kérdés): ugyanazok a műveletek ugyanabban a sorrendben. `c`: az áramlatok aránya a tagállami szervezetben. */
+function stateAvg(p: UsParty, c: readonly number[] | undefined, f: 'pos' | 'sty'): number[] {
+  const L = p.cur, n = L.length; let some = false, t = 0; for (let i = 0; i < n; i++) { const v = L[i].end === undefined ? Math.max(0, c?.[i] ?? 0) : 0; if (v > 0) some = true; t += v; }
+  if (!some) { t = 0; for (let i = 0; i < n; i++) t += L[i].end === undefined ? L[i].wb : 0; }
+  let s = 0, o0 = 0, o1 = 0, o2 = 0, o3 = 0; for (let i = 0; i < n; i++) { const q = L[i], v = q.end !== undefined ? 0 : some ? Math.max(0, c?.[i] ?? 0) : q.wb, m = t > 0 ? v / t : 0; if (m > 0) { const x = q[f]; s += m; o0 += m * x[0]; o1 += m * x[1]; o2 += m * x[2]; o3 += m * x[3]; } }
+  return s > 0 ? [o0 / s, o1 / s, o2 / s, o3 / s] : p[f].slice();
+}
 export function orgOf(us: UsState, st: number, id: PartyId): number { return us.st[st]?.org[id]?.s ?? 0; }
 /** A jelöltállításhoz szükséges szervezettség a szavazólapra kerülés nehézsége (`access`, 0…1) szerint (modellfeltevés: a mai alapértéknél az országosan szervezett kis pártok épp elérik). */
 export const viableAt = (access: number): number => 0.02 + 0.1 * clamp01(access);
@@ -347,7 +354,7 @@ function census(us: UsState): Map<PartyId, Census> {
     for (const ch of u.leg) {
       const p = ch.p, H = ch.h, T = codes(M, nc++, ch); for (let j = 0; j < T.length; j += 2) n[T[j]] += T[j + 1];
       // a sorszám szerint növekvő kulcsok: ugyanaz a sorrend, mint a helyek bejárása
-      for (const s of Object.keys(H)) { const i = +s; if (!(i < ch.n) || ch.c.charCodeAt(i) !== 46) continue; const h = H[i]; if (h !== undefined && h.charCodeAt(0) !== 114 && A[h]) { one(h, byCh.get(p[i]) ?? '', RW[2]); n[(p.charCodeAt(i) << 7) | 46]--; } }
+      for (const s in H) { const i = +s; if (!(i < ch.n) || ch.c.charCodeAt(i) !== 46) continue; const h = H[i]; if (h !== undefined && h.charCodeAt(0) !== 114 && A[h]) { one(h, byCh.get(p[i]) ?? '', RW[2]); n[(p.charCodeAt(i) << 7) | 46]--; } }
     }
   }
   const chs = [...byCh.keys()].map((x) => x.charCodeAt(0)).sort((x, y) => x - y); // csak élő párt jele számít, a jelpárok növekvő sorrendjében
@@ -731,7 +738,7 @@ function recode(w: World, us: UsState, from: string, to: string, cur: (c: string
 /** Lezárt verseny: a kitalált győztes és vesztes jelölt áramlatának lendülete a tisztség súlya szerint változik (helyi és törvényhozási helyeknél nem). */
 function elected(w: World, key: string): void {
   const us = usOf(w), k = RUNG[kindOf(key)] ?? 0; if (k < 3) return;
-  const race = us.el.races.find((q) => q.of === key); if (!race) return;
+  let race: UsRace | undefined; for (const q of us.el.races) if (q.of === key) { race = q; break; } if (!race) return;
   const s = [0, 0, 0, 0.01, 0.01, 0.03, 0.12][k];
   for (const c of race.c) { if (isReal(c.p) || !c.cu || !c.pa || c.g === undefined || !us.par.some((p) => p.id === c.pa)) continue; pushCurrent(w, c.pa, c.cu, { mom: c.w ? s : -0.5 * s }); }
 }

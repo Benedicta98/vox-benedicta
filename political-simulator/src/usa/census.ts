@@ -21,7 +21,6 @@ import type { PartyId, World } from '../world/types.ts';
 import { CAPS, type UsPlan, type UsRedist, type UsState } from './types.ts';
 import { dayOf, ymd } from '../core/calendar.ts';
 import { dexp, dlog } from '../core/dmath.ts';
-import type { Rng } from '../core/rng.ts';
 import { nextDue, schedule, unschedule } from './calendar.ts';
 import { checker } from './check.ts';
 import { NONPART, chOf, decQ, encQ, getQ } from './cols.ts';
@@ -30,7 +29,7 @@ import { note, on } from './hooks.ts';
 import { count, int, num, pct, usLog } from './log.ts';
 import { USPS, stOf } from './office.ts';
 import { dist, live, mainAxis, party, stateSty } from './parties.ts';
-import { faceMap, overlap, packSplits, planAt, planErrors, splitsOf } from './plan.ts';
+import { countyGrowth, faceMap, overlap, packSplits, planAt, planErrors, splitRange, splitsOf } from './plan.ts';
 import { congressStart, fedNum, nextRegular, stRule } from './rules.ts';
 import { petition } from './scotus.ts';
 import { rebuildHouse } from './seats.ts';
@@ -63,7 +62,11 @@ export function popOf(us: UsState, st: number): number { return us.st[st].pop; }
 
 // ================================================================ körzetrajzolás a térképi lapok fölött
 /** Egy tagállam lapjainak szomszédsági gráfja helyi sorszámokkal. A vízzel elválasztott részeket a legközelebbi lappal kapcsolja össze egy 0 km hosszú él (a körzet a vízen át is összefüggő, mint a dokumentált beosztásokban). */
-interface Graph { n: number; f0: number; off: Int32Array; nb: Int32Array; km: Float64Array; cty: Int32Array; nc: number; sum: number }
+interface Graph { n: number; f0: number; off: Int32Array; nb: Int32Array; km: Float64Array; cty: Int32Array; nc: number; sum: number;
+  /** az élek súlya a kiegyenlítésben (`km` + 0,01), laponként az összegük, és a nagyobb sorszámú szomszédokhoz vezető élek külön listája (az eredeti sorrendben) */
+  ks: Float64Array; all: Float64Array; uo: Int32Array; un: Int32Array; uk: Float64Array;
+  /** a szomszédok laponként kétszer egymás után (az `i` lapé `2·off[i]`-től): a tetszőleges helyen kezdett körbejárás így egyetlen folytonos szakasz; az élek ellenkező irányú párja és kiinduló lapja */
+  nn: Int32Array; rev: Int32Array; src: Int32Array }
 const GRAPH: (Graph | undefined)[] = [];
 function graphOf(st: number): Graph {
   const hit = GRAPH[st]; if (hit) return hit;
@@ -82,7 +85,12 @@ function graphOf(st: number): Graph {
   }
   const off = new Int32Array(n + 1), nb: number[] = [], km: number[] = []; for (let i = 0; i < n; i++) { for (const [j, k] of adj[i]) { nb.push(j); km.push(k); } off[i + 1] = nb.length; }
   const cid = new Map<number, number>(), cty = new Int32Array(n); for (let i = 0; i < n; i++) { const c = F.cty[f[i]]; let k = cid.get(c); if (k === undefined) cid.set(c, (k = cid.size)); cty[i] = k; }
-  return (GRAPH[st] = { n, f0, off, nb: Int32Array.from(nb), km: Float64Array.from(km), cty, nc: cid.size, sum: sum || 1 });
+  const ks = Float64Array.from(km, (x) => x + 0.01), all = new Float64Array(n), uo = new Int32Array(n + 1), un: number[] = [], uk: number[] = [];
+  for (let i = 0; i < n; i++) { for (let e = off[i]; e < off[i + 1]; e++) { all[i] += ks[e]; if (nb[e] > i) { un.push(nb[e]); uk.push(km[e]); } } uo[i + 1] = un.length; }
+  const nn = new Int32Array(2 * nb.length), rev = new Int32Array(nb.length).fill(-1), src = new Int32Array(nb.length);
+  for (let i = 0; i < n; i++) { const o = off[i], c = off[i + 1] - o; for (let k = 0; k < c; k++) { src[o + k] = i; nn[2 * o + k] = nn[2 * o + c + k] = nb[o + k]; } }
+  for (let i = 0; i < n; i++) for (let e = off[i]; e < off[i + 1]; e++) if (rev[e] < 0) { const j = nb[e]; let k = off[j]; while (k < off[j + 1] && (nb[k] !== i || rev[k] >= 0)) k++; if (k === off[j + 1] || k === e) throw new Error('a lapok szomszédsága nem kölcsönös: ' + D.stInfo(st).usps); rev[e] = k; rev[k] = e; }
+  return (GRAPH[st] = { n, f0, off, nb: Int32Array.from(nb), km: Float64Array.from(km), cty, nc: cid.size, sum: sum || 1, ks, all, uo, un: Int32Array.from(un), uk: Float64Array.from(uk), nn, rev, src });
 }
 
 /** A rajzolás céljának súlyai (modellfeltevések; mérce nincs az adatcsomagban; a hangolás a rajzolt beosztások határhosszát a dokumentált 2024-es beosztáshoz mérte, és azt nézte, hogy a két ellentétes pártos terv országosan mintegy húsz várható hellyel térjen el). Egység: egy várható képviselőházi hely. */
@@ -113,155 +121,293 @@ interface Task {
 }
 interface Drawn { a: Int16Array; b: Int16Array; fr: Uint8Array }
 
-/** Beosztás rajzolása: a kiinduló beosztás legkisebb szükséges átalakítása, helyi keresés a célfüggvényen, majd pontos népességi kiegyenlítés. `null`, ha a kiegyenlítés nem sikerült. */
-function solve(t: Task, r: Rng): Drawn | null {
-  const { g, n, pop, vw, vd } = t, N = g.n, { off, nb, km, cty } = g, a = Int16Array.from(t.ref), ref = Int16Array.from(t.ref), b = new Int16Array(N).fill(-1), fr = new Uint8Array(N);
-  const M = Math.max(n, t.m) + 1, dp = new Float64Array(M), dw = new Float64Array(M), dd = new Float64Array(M), dn = new Int32Array(M); let P = 0; for (let i = 0; i < N; i++) P += pop[i]; const T = P / n;
-  const need = new Int32Array(N), seen = new Int32Array(N), stack = new Int32Array(N), done = new Uint8Array(M); let tick = 0;
-  const isIn = (i: number, d: number): boolean => a[i] === d || b[i] === d;
-  /** A körzet a lap nélkül is összefüggő (és nem üres) marad-e. */
-  const free = (f: number, d: number): boolean => {
-    let first = -1, k = 0; tick++; for (let e = off[f]; e < off[f + 1]; e++) { const j = nb[e]; if (isIn(j, d) && need[j] !== tick) { need[j] = tick; if (first < 0) first = j; k++; } }
-    if (k < 2) return k === 1; let top = 0, left = k - 1; stack[top++] = first; seen[first] = tick; seen[f] = tick;
-    while (top) { const x = stack[--top]; for (let e = off[x]; e < off[x + 1]; e++) { const j = nb[e]; if (seen[j] === tick || !isIn(j, d)) continue; seen[j] = tick; if (need[j] === tick && --left === 0) return true; stack[top++] = j; } }
-    return false;
-  };
-  /** A még ki nem egyenlített körzetek uniójának összefüggősége a `f` lap (vagy −1) és az `l` körzet nélkül. */
-  const open = (i: number, l: number): boolean => (a[i] !== l && done[a[i]] === 0) || (b[i] >= 0 && b[i] !== l && done[b[i]] === 0);
-  const restWhole = (f: number, l: number): boolean => {
-    let first = -1, k = 0; tick++;
-    if (f >= 0) { for (let e = off[f]; e < off[f + 1]; e++) { const j = nb[e]; if (need[j] !== tick && open(j, l)) { need[j] = tick; k++; if (first < 0) first = j; } } if (k < 2) return k === 1; seen[f] = tick; }
-    else { for (let i = 0; i < N; i++) if (open(i, l)) { need[i] = tick; k++; if (first < 0) first = i; } if (k < 2) return k === 1; }
-    let top = 0, left = k - 1; stack[top++] = first; seen[first] = tick;
-    while (top) { const x = stack[--top]; for (let e = off[x]; e < off[x + 1]; e++) { const j = nb[e]; if (seen[j] === tick || !open(j, l)) continue; seen[j] = tick; if (need[j] === tick && --left === 0) return true; stack[top++] = j; } }
-    return false;
-  };
-  const move = (f: number, d: number): void => { const o = a[f]; if (o >= 0) { dp[o] -= pop[f]; dw[o] -= vw[f]; dd[o] -= vd[f]; dn[o]--; } a[f] = d; dp[d] += pop[f]; dw[d] += vw[f]; dd[d] += vd[f]; dn[d]++; };
-  const side = (f: number, d: number): number => { let s = 0; for (let e = off[f]; e < off[f + 1]; e++) if (isIn(nb[e], d)) s += km[e] + 0.01; return s; };
+/** A rajzoló véletlenfolyama: a core/rng.ts `next` lépése egész tömbön (ugyanaz a sorozat; a négy szó előjeles 32 bites egész). */
+function rnd(s: Int32Array): number {
+  const b = s[1], c = s[2], d = s[3], t = (((s[0] + b) | 0) + d) | 0;
+  s[3] = (d + 1) | 0; s[0] = b ^ (b >>> 9); s[1] = (c + (c << 3)) | 0; s[2] = (((c << 21) | (c >>> 11)) + t) | 0; return (t >>> 0) / 4294967296;
+}
+/**
+ * Egy rajzolás munkatere. A rajzoló lépései külön, kis függvények ezen a tárgyon: egy népszámláláskor alig néhány tucat térkép készül, ezért a futásidő nagy részét a fordító vinné el, ha egyetlen nagy függvényt kellene
+ * (többször) optimalizálnia. A tárgy minden mezője tömb vagy rögzített egész, a változó számok az `x` és az `i` tömbben állnak: így az alakja soha nem változik.
+ */
+interface Work {
+  g: Graph; n: number; N: number; M: number; r: Int32Array;
+  /** laponként az első és a második körzet (−1 = nincs) és a megosztás aránya; a kiinduló beosztás; népesség és szavazatok */
+  a: Int16Array; b: Int16Array; fr: Uint8Array; ref: Int16Array; pop: Float64Array; vw: Float64Array; vd: Float64Array;
+  /** körzetenként a népesség, a kétpárti szavazat, a `top[0]` szavazata és a lapok száma */
+  dp: Float64Array; dw: Float64Array; dd: Float64Array; dn: Int32Array;
+  /** összefüggőség: keresett és bejárt lapok bélyege (az aktuális érték: `i[TICK]`), sor; a kiegyenlített körzetek eggyel eltolt sorszámmal (a 0. elem – nincs második körzet – mindig 1) */
+  need: Int32Array; seen: Int32Array; line: Int32Array; done: Uint8Array;
+  /** kiegyenlítés: a leváló lapok, a leváló részek sora, a körzetpárok közös határéleinek száma, a körzetek pontszáma, a csak a jelölthöz tartozó lapok; a jelölt lapok pontszáma, sorszáma és célkörzete */
+  tail: Int32Array; flood: Int32Array; near: Int32Array; score: Float64Array; own: Int32Array; cv: Float64Array; cf: Int32Array; ct: Int32Array;
+  /** újravágás: a két körzet közös területe (növekvő sorrendben, `i[AREA]` lap), a jelenlegi és a legjobb felosztás; a feszítőfa: a terület jelei, majd a bejárás sorrendjében a lap, a szülő helye, a részfa népessége, az oldala */
+  R: Int32Array; half: Int16Array; keep: Int16Array; mk: Uint8Array; tq: Int32Array; up: Int32Array; acc: Float64Array; side: Uint8Array;
+  /** az élek bitjei: 1, ha az él kisebb sorszámú körzetből nagyobba vezet (csak a kisimítás alatt érvényes; a `recom` frissíti) */
+  eb: Int32Array;
+  x: Float64Array; i: Int32Array;
+}
+/** A `Work.x` helyei: egy körzet átlagos népessége, a feszítőfa legjobb vágásának népességi hibája. A `Work.i` helyei: bélyeg, a terület lapjainak száma, a vágás helye a bejárásban, fordított-e a vágás. */
+const AVG = 0, ERR = 1, TICK = 0, AREA = 1, CUT = 2, INV = 3;
 
-  // ---- 1. a kiinduló beosztás rendbetétele: összefüggő körzetek, minden lap körzetben
-  for (let i = 0; i < N; i++) { const d = a[i]; if (d >= 0) { a[i] = -1; move(i, d); } }
-  const lab = new Int32Array(N).fill(-1), size: number[] = [];
-  for (let i = 0; i < N; i++) if (a[i] >= 0 && lab[i] < 0) { let top = 0, s = 0; const c = size.length; stack[top++] = i; lab[i] = c; while (top) { const x = stack[--top]; s += pop[x] + 1; for (let e = off[x]; e < off[x + 1]; e++) { const j = nb[e]; if (lab[j] < 0 && a[j] === a[x]) { lab[j] = c; stack[top++] = j; } } } size.push(s); }
-  const best = new Int32Array(M).fill(-1); for (let i = 0; i < N; i++) if (a[i] >= 0 && (best[a[i]] < 0 || size[lab[i]] > size[best[a[i]]])) best[a[i]] = lab[i];
-  for (let i = 0; i < N; i++) if (a[i] >= 0 && lab[i] !== best[a[i]]) { const d = a[i]; dp[d] -= pop[i]; dw[d] -= vw[i]; dd[d] -= vd[i]; dn[d]--; a[i] = -1; }
-  /** A körzet nélküli lapok a legkevésbé népes szomszédos körzethez kerülnek. */
-  const attach = (): void => { for (let go = true; go;) { go = false; let bf = -1, bd = -1, bs = Infinity; for (let i = 0; i < N; i++) if (a[i] < 0) for (let e = off[i]; e < off[i + 1]; e++) { const d = a[nb[e]]; if (d >= 0) { const s = dp[d] - 0.2 * T * Math.min(1, km[e] / 40); if (s < bs) { bs = s; bf = i; bd = d; } } } if (bf >= 0) { move(bf, bd); go = true; } } };
-  let m = t.m; if (m < 1) { m = 1; for (let i = 0; i < N; i++) move(i, 0); }
-  // üres sorszám (kiürült körzet) helyére az utolsó kerül
-  const drop = (d: number): void => { m--; for (let i = 0; i < N; i++) { if (ref[i] === d) ref[i] = -1; else if (ref[i] === m) ref[i] = d; if (d !== m && a[i] === m) move(i, d); } };
-  for (let d = m - 1; d >= 0; d--) if (dn[d] === 0 && m > 1) drop(d);
-  attach();
+function work(t: Task, r: Int32Array): Work {
+  const { g, n, pop, vw, vd } = t, N = g.n, M = Math.max(n, t.m) + 1, f8 = (k: number): Float64Array => new Float64Array(k), i4 = (k: number): Int32Array => new Int32Array(k), i2 = (k: number): Int16Array => new Int16Array(k), u1 = (k: number): Uint8Array => new Uint8Array(k);
+  let P = 0; for (let i = 0; i < N; i++) P += pop[i]; const x = f8(2); x[AVG] = P / n;
+  return { g, n, N, M, r, a: Int16Array.from(t.ref), b: i2(N).fill(-1), fr: u1(N), ref: Int16Array.from(t.ref), pop, vw, vd, dp: f8(M), dw: f8(M), dd: f8(M), dn: i4(M), need: i4(N), seen: i4(N), line: i4(N), done: u1(M + 1),
+    tail: i4(N), flood: i4(N), near: i4(M * M), score: f8(M), own: i4(N), cv: f8(N), cf: i4(N), ct: i4(N), R: i4(N), half: i2(N), keep: i2(N), mk: u1(N), tq: i4(N + 1), up: i4(N + 1), acc: f8(N), side: u1(N), eb: i4((g.nb.length + 31) >> 5), x, i: i4(4) };
+}
+/** A lap a körzet nélküliek közé kerül, illetve átkerül a `d` körzetbe. */
+function leave(W: Work, f: number): void { const o = W.a[f]; W.dp[o] -= W.pop[f]; W.dw[o] -= W.vw[f]; W.dd[o] -= W.vd[f]; W.dn[o]--; W.a[f] = -1; }
+function move(W: Work, f: number, d: number): void { if (W.a[f] >= 0) leave(W, f); W.a[f] = d; W.dp[d] += W.pop[f]; W.dw[d] += W.vw[f]; W.dd[d] += W.vd[f]; W.dn[d]++; }
+
+// ---------------------------------------------------------------- összefüggőség
+/** A körzet a lap nélkül is összefüggő (és nem üres) marad-e: a lap körzetbeli szomszédai elérik-e egymást. A bejárás a közeli lapokkal kezdi, és az utolsó keresett lapnál megáll. */
+function free(W: Work, f: number, d: number): boolean {
+  const { a, b, need, seen, line } = W, { off, nb } = W.g, tick = ++W.i[TICK]; let first = -1, left = 0;
+  for (let e = off[f], e1 = off[f + 1]; e < e1; e++) { const j = nb[e]; if ((a[j] === d || b[j] === d) && need[j] !== tick) { need[j] = tick; if (first < 0) first = j; left++; } }
+  if (left < 2) return left === 1; seen[f] = tick; seen[first] = tick; line[0] = first; left--;
+  for (let h = 0, top = 1; h < top; h++) { const x = line[h]; for (let e = off[x], e1 = off[x + 1]; e < e1; e++) { const j = nb[e]; if (seen[j] === tick || (a[j] !== d && b[j] !== d)) continue; seen[j] = tick; if (need[j] === tick && --left === 0) return true; line[top++] = j; } }
+  return false;
+}
+/**
+ * A még ki nem egyenlített körzetek uniója (`done` szerint) összefüggő és nem üres-e a `cut` első `c` lapja nélkül. Feltétel: a kivett lapokkal együtt az unió összefüggő volt, ezért minden megmaradó rész
+ * határos valamelyik kivett lappal, és elég a kivett lapok szomszédainak egymásból való elérhetőségét nézni.
+ */
+function restWhole(W: Work, cut: Int32Array, c: number): boolean {
+  const { a, b, need, seen, line, done } = W, { off, nb } = W.g, tick = ++W.i[TICK]; let first = -1, left = 0; for (let i = 0; i < c; i++) seen[cut[i]] = tick;
+  for (let i = 0; i < c; i++) { const f = cut[i]; for (let e = off[f], e1 = off[f + 1]; e < e1; e++) { const j = nb[e]; if (seen[j] !== tick && need[j] !== tick && (done[a[j] + 1] & done[b[j] + 1]) === 0) { need[j] = tick; left++; if (first < 0) first = j; } } }
+  if (left < 2) return left === 1; seen[first] = tick; line[0] = first; left--;
+  for (let h = 0, top = 1; h < top; h++) { const x = line[h]; for (let e = off[x], e1 = off[x + 1]; e < e1; e++) { const j = nb[e]; if (seen[j] === tick || (done[a[j] + 1] & done[b[j] + 1]) !== 0) continue; seen[j] = tick; if (need[j] === tick && --left === 0) return true; line[top++] = j; } }
+  return false;
+}
+
+// ---------------------------------------------------------------- a kiinduló beosztás rendbetétele
+/** Összefüggő körzetek: a körzetek kisebb, különálló részei körzet nélkül maradnak. */
+function tidy(W: Work): void {
+  const { a, N, pop, line } = W, { off, nb } = W.g, lab = new Int32Array(N).fill(-1), size: number[] = [], best = new Int32Array(W.M).fill(-1);
+  for (let i = 0; i < N; i++) { const d = a[i]; if (d >= 0) { a[i] = -1; move(W, i, d); } }
+  for (let i = 0; i < N; i++) if (a[i] >= 0 && lab[i] < 0) { let top = 0, s = 0; const c = size.length; line[top++] = i; lab[i] = c; while (top) { const x = line[--top]; s += pop[x] + 1; for (let e = off[x]; e < off[x + 1]; e++) { const j = nb[e]; if (lab[j] < 0 && a[j] === a[x]) { lab[j] = c; line[top++] = j; } } } size.push(s); }
+  for (let i = 0; i < N; i++) if (a[i] >= 0 && (best[a[i]] < 0 || size[lab[i]] > size[best[a[i]]])) best[a[i]] = lab[i];
+  for (let i = 0; i < N; i++) if (a[i] >= 0 && lab[i] !== best[a[i]]) leave(W, i);
+}
+/** A körzet nélküli lapok a legkevésbé népes szomszédos körzethez kerülnek (`own`: a még körzet nélküli lapok, növekvő sorrendben). */
+function attach(W: Work): void {
+  const { a, dp, own, N } = W, { off, nb, km } = W.g, T = W.x[AVG]; let u = 0; for (let i = 0; i < N; i++) if (a[i] < 0) own[u++] = i;
+  while (u) {
+    let bk = -1, bd = -1, bs = Infinity; for (let k = 0; k < u; k++) { const i = own[k]; for (let e = off[i]; e < off[i + 1]; e++) { const d = a[nb[e]]; if (d >= 0) { const s = dp[d] - 0.2 * T * Math.min(1, km[e] / 40); if (s < bs) { bs = s; bk = k; bd = d; } } } }
+    if (bk < 0) break; move(W, own[bk], bd); own.copyWithin(bk, bk + 1, u--);
+  }
+}
+/** A `d` sorszám megszűnik: a helyére az `l` (utolsó) körzet kerül. */
+function drop(W: Work, d: number, l: number): void { const { a, ref, N } = W; for (let i = 0; i < N; i++) { if (ref[i] === d) ref[i] = -1; else if (ref[i] === l) ref[i] = d; if (d !== l && a[i] === l) move(W, i, d); } }
+
+// ---------------------------------------------------------------- két összefüggő rész egy véletlen feszítőfa egyetlen élének elvágásával
+/**
+ * Az `R` terület (a `d` és `e` körzet együtt) kettévágása: véletlen feszítőfa (szélességi bejárás véletlen kezdőponttal és szomszédsorrenddel), majd az az él, amelynek elvágása után az egyik rész népessége az összeg felétől
+ * a legkevésbé tér el; `false`: nem vágható. A belső ciklus elágazás nélküli: a szomszéd mindig a sor végére íródik, de a sor csak új lapnál lesz hosszabb.
+ */
+function tree(W: Work, d: number, e: number): boolean {
+  const { R, mk, tq, up, acc, pop, r: s, i: I } = W, { off, nn } = W.g, nR = I[AREA], tot = W.dp[d] + W.dp[e], goal = 0.5 * tot; for (let i = 0; i < nR; i++) mk[R[i]] = 1;
+  let n = 0; const root = R[(rnd(s) * nR) | 0]; let s0 = s[0], s1 = s[1], s2 = s[2], s3 = s[3]; tq[n++] = root; mk[root] = 0; up[0] = -1;
+  for (let h = 0; h < n; h++) {
+    const x = tq[h], o = off[x], c = off[x + 1] - o, z = (((s0 + s1) | 0) + s3) | 0; s3 = (s3 + 1) | 0; s0 = s1 ^ (s1 >>> 9); s1 = (s2 + (s2 << 3)) | 0; s2 = (((s2 << 21) | (s2 >>> 11)) + z) | 0;
+    acc[h] = pop[x]; for (let i = 2 * o + ((((z >>> 0) / 4294967296) * c) | 0), i1 = i + c; i < i1; i++) { const y = nn[i], v = mk[y]; mk[y] = 0; up[n] = h; tq[n] = y; n += v; }
+  }
+  s[0] = s0; s[1] = s1; s[2] = s2; s[3] = s3; if (n < nR) { for (let i = 0; i < nR; i++) mk[R[i]] = 0; return false; } if (n < 2) return false; let at = -1, bd = Infinity, inv = 0;
+  for (let h = n - 1; h > 0; h--) { const c = acc[h], v = Math.abs(c - goal), u = Math.abs(tot - c - goal); if (v < bd) { bd = v; at = h; inv = 0; } if (u < bd) { bd = u; at = h; inv = 1; } acc[up[h]] += c; }
+  I[CUT] = at; I[INV] = inv; W.x[ERR] = bd; return true;
+}
+/** A legutóbbi vágás szerinti felosztás a `half` tömbbe. */
+function halves(W: Work, d: number, e: number): void {
+  const { tq, up, side, half } = W, n = W.i[AREA], at = W.i[CUT], p = W.i[INV] ? e : d, o = W.i[INV] ? d : e; side[0] = 0; half[tq[0]] = o;
+  for (let h = 1; h < n; h++) { const v = h === at ? 1 : side[up[h]]; side[h] = v; half[tq[h]] = v ? p : o; }
+}
+/** A `half` felosztás határhossza a területen belül. */
+function inner(W: Work, d: number, e: number): number {
+  const { R, a, half } = W, { uo, un, uk } = W.g; let c = 0; for (let h = 0, n = W.i[AREA]; h < n; h++) { const x = R[h], v = half[x]; for (let i = uo[x], i1 = uo[x + 1]; i < i1; i++) { const y = un[i]; if (half[y] !== v && (a[y] === d || a[y] === e)) c += uk[i]; } } return c;
+}
+/** Két körzet területének újravágása `tries` fa közül a legjobbal (kis népességi eltérés és rövid határ). */
+function recom(W: Work, d: number, e: number, tries: number): boolean {
+  const { a, R, half, keep, N, eb } = W, { off, nb, rev } = W.g, T = W.x[AVG]; let nR = 0, bs = Infinity; for (let i = 0; i < N; i++) if (a[i] === d || a[i] === e) R[nR++] = i; W.i[AREA] = nR;
+  for (let k = 0; k < tries; k++) {
+    if (!tree(W, d, e)) return false; const s0 = Math.max(0, W.x[ERR] / T - 0.01); if (s0 >= bs) continue; // a határhossz tagja nem negatív: ez a fa már nem lehet jobb
+    halves(W, d, e); const sc = s0 + (0.02 * W.n * inner(W, d, e)) / W.g.sum; if (sc < bs) { bs = sc; for (let h = 0; h < nR; h++) keep[R[h]] = half[R[h]]; }
+  }
+  for (let h = 0; h < nR; h++) { const x = R[h]; if (a[x] === keep[x]) continue; move(W, x, keep[x]); for (let i = off[x]; i < off[x + 1]; i++) { const p = a[x], q = a[nb[i]]; mark(eb, i, p < q); mark(eb, rev[i], q < p); } } return true;
+}
+const mark = (eb: Int32Array, e: number, v: boolean): void => { if (v) eb[e >> 5] |= 1 << (e & 31); else eb[e >> 5] &= ~(1 << (e & 31)); };
+/** A nagy népességi eltérések kisimítása: a legkülönbözőbb népességű szomszédos párok újravágása. */
+function smooth(W: Work): void {
+  const { a, dp, eb, n, N } = W, { off, nb } = W.g, T = W.x[AVG]; for (let i = 0; i < N; i++) for (let e = off[i]; e < off[i + 1]; e++) mark(eb, e, a[i] < a[nb[e]]);
+  for (let it = 0; it < 6 * n && n > 1; it++) {
+    let x = 0; for (let d = 0; d < n; d++) x = Math.max(x, Math.abs(dp[d] / T - 1)); if (x <= LOOSE) break; const e = widest(W); if (e < 0 || !recom(W, a[W.g.src[e]], a[nb[e]], 5)) break;
+  }
+}
+/** A legkülönbözőbb népességű szomszédos körzetpár egy határéle (kis véletlen taggal); −1, ha nincs. Az élek a sorszámuk sorrendjében következnek. */
+function widest(W: Work): number {
+  const { a, dp, eb, r } = W, { src, nb } = W.g, T = W.x[AVG]; let bs = -1, at = -1;
+  for (let k = 0; k < eb.length; k++) for (let z = eb[k]; z; z &= z - 1) { const e = k * 32 + 31 - Math.clz32(z & -z), v = Math.abs(dp[a[src[e]]] - dp[a[nb[e]]]) / T + 0.05 * rnd(r); if (v > bs) { bs = v; at = e; } } return at;
+}
+
+// ---------------------------------------------------------------- kiegyenlítés: a körzetek egyenként érik el az átlagot, a maradék mindig összefüggő
+/** A `f` lap elvétele a `d` körzettől: a vele együtt leváló kisebb részek listája (`tail` első elemei, az első maga a lap); 0, ha a leváló népesség `max` fölötti vagy a leváló részben megosztott lap van. */
+function chunk(W: Work, f: number, d: number, max: number): number {
+  const { a, b, pop, seen, tail, flood } = W, { off, nb } = W.g; if (!(pop[f] <= max)) return 0; if (free(W, f, d)) { tail[0] = f; return 1; } if (W.dn[d] < 2) return 0;
+  const tick = ++W.i[TICK]; seen[f] = tick; let main = -1, mp = -1, k = 1, sum = pop[f], z = 0; const from: number[] = [], pp: number[] = [];
+  for (let e = off[f]; e < off[f + 1]; e++) {
+    const s0 = nb[e]; if (seen[s0] === tick || (a[s0] !== d && b[s0] !== d)) continue; let h = z, p = 0; from.push(z); flood[z++] = s0; seen[s0] = tick;
+    for (; h < z; h++) { const x = flood[h]; p += b[x] >= 0 ? Infinity : pop[x]; for (let i = off[x], i1 = off[x + 1]; i < i1; i++) { const y = nb[i]; if (seen[y] !== tick && (a[y] === d || b[y] === d)) { seen[y] = tick; flood[z++] = y; } } }
+    pp.push(p); if (p > mp) { mp = p; main = pp.length - 1; }
+  }
+  if (pp.length < 2) return 0; tail[0] = f; from.push(z); for (let i = 0; i < pp.length; i++) if (i !== main) { sum += pp[i]; for (let h = from[i]; h < from[i + 1]; h++) tail[k++] = flood[h]; } return sum <= max ? k : 0;
+}
+/** A határélek számának összeállítása (a megosztott lapok második körzete is számít, két második körzet egymással nem), és karbantartása egy lap áthelyezésekor. */
+function borders(W: Work): void {
+  const { a, b, near, M, N } = W, { uo, un } = W.g; near.fill(0);
+  for (let i = 0; i < N; i++) { const p = a[i], q = b[i]; for (let e = uo[i]; e < uo[i + 1]; e++) { const j = un[e], x = a[j], y = b[j]; near[p * M + x]++; near[x * M + p]++; if (q >= 0) { near[q * M + x]++; near[x * M + q]++; } if (y >= 0) { near[y * M + p]++; near[p * M + y]++; } } }
+}
+function shift(W: Work, f: number, d: number): void {
+  const { a, b, near, M } = W, { off, nb } = W.g, o = a[f];
+  for (let e = off[f], e1 = off[f + 1]; e < e1; e++) { const j = nb[e], x = a[j], y = b[j]; near[o * M + x]--; near[x * M + o]--; near[d * M + x]++; near[x * M + d]++; if (y >= 0) { near[o * M + y]--; near[y * M + o]--; near[d * M + y]++; near[y * M + d]++; } } move(W, f, d);
+}
+/** A lap megosztása: `w` népesség (a lap `p` lakosából, 1/63 lépésekben) az `sd` körzethez kerül; 0 lépésnél a lap marad. */
+function split(W: Work, f: number, sd: number, w: number): void {
+  const { a, b, near, dp, M } = W, { off, nb } = W.g, p = W.pop[f], u = Math.min(62, Math.round((w / p) * 63)), o = a[f]; if (u < 1) return; b[f] = sd; W.fr[f] = u; const x = (p * u) / 63; dp[o] -= x; dp[sd] += x;
+  for (let e = off[f]; e < off[f + 1]; e++) { const y = a[nb[e]]; near[sd * M + y]++; near[y * M + sd]++; }
+}
+/** Pontos vagy (`exact` nélkül) durva kiegyenlítés; `false`, ha valamelyik körzetnél elakadt. `any`: a sikertelenül feltöltött körzet is lezárható. */
+function settle(W: Work, exact: boolean, any: boolean): boolean {
+  const { a, b, n, N, done, dp, own, score } = W; done.fill(0); done[0] = 1; let left = 0; for (let i = 0; i < N; i++) left += W.pop[i]; borders(W);
+  for (let k = n; k > 1; k--) {
+    const goal = left / k; rate(W, goal); let l = -1;
+    for (let z = k; z > 0; z--) { // a jelöltek pontszám, azonos pontszámnál sorszám szerint növekvő sorrendben; a kipróbált jelölt pontszáma végtelen lesz
+      let d = -1, bs = Infinity; for (let i = 0; i < n; i++) if (done[i + 1] === 0 && score[i] < bs) { bs = score[i]; d = i; } if (d < 0) break; score[d] = Infinity;
+      done[d + 1] = 1; let c = 0; for (let i = 0; i < N; i++) if ((a[i] === d || b[i] === d) && (done[a[i] + 1] & done[b[i] + 1]) === 1) own[c++] = i; // (0: a körzetnek csak megosztott lapja maradt)
+      if ((c === 0 || restWhole(W, own, c)) && (fill(W, d, goal, exact) || any)) { l = d; break; } done[d + 1] = 0;
+    }
+    if (l < 0) return false; left -= dp[l];
+  }
+  return true;
+}
+/** A még ki nem egyenlített körzetek pontszáma: a kevés szomszédú és az átlaghoz közeli körzet kerül előre. */
+function rate(W: Work, goal: number): void {
+  const { done, near, dp, score, n, M, r } = W; for (let d = 0; d < n; d++) if (done[d + 1] === 0) { let c = 0; for (let e = 0; e < n; e++) if (e !== d && done[e + 1] === 0 && near[d * M + e] > 0) c++; score[d] = c + 1.2 * Math.abs(dp[d] / goal - 1) + 0.6 * rnd(r); }
+}
+/**
+ * Egy körzet népességének beállítása a `goal` értékre a még ki nem egyenlített szomszédok lapjaival (`done` a körzetet már lezártnak mutatja); az utolsó, töredék részt egy lap megosztása adja. Az `offer` és a `gather`
+ * a jelölt lapokat a `cv`, `cf`, `ct` tömbbe írja (számuk a visszatérési érték); ha van olyan lap, amelynek egy része pontosan elég, a legkisebb ilyet a `ct`, `cf` utolsó eleme adja, és a visszatérési érték −1.
+ */
+function fill(W: Work, l: number, goal: number, exact: boolean): boolean {
+  const { a, dp, cv, cf, ct, tail, N } = W, T = W.x[AVG];
+  for (let it = 0; it < 400; it++) {
+    const rem = goal - dp[l], w = Math.abs(rem); if (w <= (exact ? 0.0003 : 0.01) * T) return true; const max = exact ? w : 1.9 * w; let nC = rem < 0 ? offer(W, l, max, exact) : gather(W, l, max, exact);
+    if (nC < 0) { split(W, cf[N - 1], ct[N - 1], w); return true; } // a hiányzó népesség egyetlen lap megosztásával pontosan átadható (a megosztás aránya 1/63 lépésekben tárolt)
+    let ok = false; while (nC > 0) { // a legjobb jelölt, azonos pontszámnál a kisebb sorszámú lap
+      let i = 0; for (let j = 1; j < nC; j++) if (cv[j] > cv[i] || (cv[j] === cv[i] && cf[j] < cf[i])) i = j; const f = cf[i], to = ct[i]; nC--; cv[i] = cv[nC]; cf[i] = cf[nC]; ct[i] = ct[nC];
+      const c = chunk(W, f, a[f], max); if (c === 0 || (rem >= 0 && !restWhole(W, tail, c))) continue; for (let j = 0; j < c; j++) shift(W, tail[j], to); ok = true; break;
+    }
+    if (!ok) return false;
+  }
+  return false;
+}
+/** A lap határának a `d` körzettel közös része. */
+function contact(W: Work, f: number, d: number): number { const { a, b } = W, { off, nb, ks, all } = W.g; let s = 0; for (let e = off[f], e1 = off[f + 1]; e < e1; e++) { const j = nb[e]; if (a[j] === d || b[j] === d) s += ks[e]; } return s / all[f]; }
+/** Átadható lapok: a saját lapok a legkevésbé népes szomszéd felé. */
+function offer(W: Work, l: number, max: number, exact: boolean): number {
+  const { a, b, pop, dp, done, cv, cf, ct, N, r } = W, { off, nb, ks } = W.g, T = W.x[AVG]; let nC = 0, sf = -1, sd = -1, sp = Infinity;
+  for (let f = 0; f < N; f++) {
+    if (a[f] !== l || b[f] >= 0) continue; const x = pop[f]; if (x >= max && !(exact && x < sp)) continue; let to = -1, bk = -1;
+    for (let e = off[f], e1 = off[f + 1]; e < e1; e++) { const j = nb[e], s = ks[e], y = a[j], y2 = b[j]; if (done[y + 1] === 0) { const z = s + 30 * Math.max(-1, 1 - dp[y] / T); if (to < 0 || z > bk) { bk = z; to = y; } } if (done[y2 + 1] === 0) { const z = s + 30 * Math.max(-1, 1 - dp[y2] / T); if (to < 0 || z > bk) { bk = z; to = y2; } } }
+    if (to < 0) continue; if (x >= max) { sp = x; sf = f; sd = to; continue; } cv[nC] = contact(W, f, to) + 0.8 * (1 - dp[to] / T) + 0.1 * rnd(r); cf[nC] = f; ct[nC++] = to;
+  }
+  if (sf < 0) return nC; cf[N - 1] = sf; ct[N - 1] = sd; return -1;
+}
+/** Átvehető lapok: a szomszédos, még ki nem egyenlített körzetek határos lapjai. */
+function gather(W: Work, l: number, max: number, exact: boolean): number {
+  const { a, b, pop, dp, done, seen, cv, cf, ct, N, r } = W, { off, nb } = W.g, T = W.x[AVG], tick = ++W.i[TICK]; let nC = 0, sf = -1, sp = Infinity;
+  for (let i = 0; i < N; i++) if (a[i] === l || b[i] === l) for (let e = off[i], e1 = off[i + 1]; e < e1; e++) {
+    const f = nb[e], q = a[f]; if (seen[f] === tick || q === l || b[f] >= 0) continue; seen[f] = tick; if (done[q + 1] !== 0) continue;
+    const x = pop[f]; if (x >= max) { if (exact && x < sp) { sp = x; sf = f; } continue; } cv[nC] = contact(W, f, l) + 0.8 * (dp[q] / T - 1) + 0.1 * rnd(r); cf[nC] = f; ct[nC++] = l;
+  }
+  if (sf < 0) return nC; cf[N - 1] = sf; ct[N - 1] = l; return -1;
+}
+
+// ---------------------------------------------------------------- helyi keresés
+/** A helyi keresés állapota: megyénként a körzetek lapszáma, körzetenként a várható hely és a lapok bitjei (`wn` szó: két körzet közös területe ebből növekvő sorrendben olvasható ki); `x`: a számok az alábbi helyeken. */
+interface Seek { cc: Int16Array; sv: Float64Array; bit: Int32Array; wn: number; lean: boolean; x: Float64Array }
+/** A `Seek.x` helyei: a várható helyek összege, a méltányos helyszám, a pártos cél, a határhossz súlya, a „hőmérséklet”, és a két körzet várható helye az utoljára vizsgált lépés után. */
+const SUM = 0, FAIR = 1, BIAS = 2, KC = 3, HEAT = 4, S0 = 5, S1 = 6;
+const KP = 1 / (LOOSE * LOOSE), wide = (p: number, q: number): boolean => Math.abs(q) > LOOSE && Math.abs(q) > Math.abs(p);
+/** Egy körzet várható helye, ha a szavazatai `dv`-vel, illetve `wv`-vel változnak. */
+function val(W: Work, d: number, dv: number, wv: number): number { const w = W.dw[d] + wv; return w > 0 ? winP(logit((W.dd[d] + dv) / w)) : 0.5; }
+/** A pártos vagy méltányossági cél változása, ha a `d` körzet `dv`, `wv` szavazatot kap, és az `e` ugyanennyit veszít; a két új várható hely az `x` tömbbe kerül. */
+function aim(W: Work, K: Seek, d: number, e: number, dv: number, wv: number): number {
+  const { sv, x } = K, s0 = (x[S0] = val(W, d, dv, wv)), s1 = (x[S1] = val(W, e, -dv, -wv)), ds = s0 + s1 - sv[d] - sv[e]; return x[BIAS] !== 0 ? -W_SEAT * x[BIAS] * ds : W_FAIR * (Math.abs(x[SUM] + ds - x[FAIR]) - Math.abs(x[SUM] - x[FAIR]));
+}
+/** Elfogadja-e a keresés az `E` változást. */
+const takes = (W: Work, K: Seek, E: number): boolean => !(E > 0 && rnd(W.r) >= dexp(-E / K.x[HEAT]));
+function book(K: Seek, d: number, e: number): void { if (!K.lean) return; const { sv, x } = K, s0 = x[S0], s1 = x[S1]; x[SUM] += s0 + s1 - sv[d] - sv[e]; sv[d] = s0; sv[e] = s1; }
+function step(W: Work, K: Seek, f: number, to: number): void { const { cc, bit, wn } = K, c = W.g.cty[f] * W.n, d = W.a[f], w = f >> 5, z = 1 << (f & 31); cc[c + d]--; cc[c + to]++; bit[d * wn + w] ^= z; bit[to * wn + w] ^= z; move(W, f, to); }
+/** Két szomszédos körzet közös területének teljes újravágása. */
+function recut(W: Work, K: Seek, d: number, e: number): void {
+  const { R, a, half, dp } = W, { bit, wn } = K, T = W.x[AVG]; let nR = 0; for (let k = 0, x = d * wn, y = e * wn; k < wn; k++) for (let z = bit[x + k] | bit[y + k]; z; z &= z - 1) R[nR++] = k * 32 + 31 - Math.clz32(z & -z);
+  W.i[AREA] = nR; if (!tree(W, d, e)) return; const p0 = dp[d] / T - 1, p1 = dp[e] / T - 1, pm = Math.max(Math.abs(p0), Math.abs(p1));
+  // a vágás népességi hibája a fából a kerekítési hibáig ismert: ha így is biztosan túl nagy, a pontos összegek nem kellenek
+  const c = W.acc[W.i[CUT]], h0 = (W.i[INV] ? dp[d] + dp[e] - c : c) / T - 1, h1 = p0 + p1 - h0, lim = Math.max(LOOSE, pm) + 1e-6; if (Math.abs(h0) > lim || Math.abs(h1) > lim) return;
+  halves(W, d, e); if (!weigh(W, K, d, e, p0, p1, pm)) return;
+  for (let h = 0; h < nR; h++) { const x = R[h]; if (a[x] !== half[x]) step(W, K, x, half[x]); } book(K, d, e);
+}
+/** Elfogadja-e a keresés a `half` felosztást (`p0`, `p1`: a két körzet mai népességi eltérése, `pm`: a nagyobbik nagysága). */
+function weigh(W: Work, K: Seek, d: number, e: number, p0: number, p1: number, pm: number): boolean {
+  const { R, a, half, ref, pop, vd, vw } = W, { uo, un, uk } = W.g, T = W.x[AVG], nR = W.i[AREA]; let p = 0, dv = 0, wv = 0, mv = 0;
+  for (let h = 0; h < nR; h++) { const x = R[h], v = half[x], u = a[x]; if (v === d) { p += pop[x]; dv += vd[x]; wv += vw[x]; } if (v !== u) mv += (ref[x] === u ? pop[x] : 0) - (ref[x] === v ? pop[x] : 0); }
+  const q0 = p / T - 1, q1 = p0 + p1 - q0; if (wide(pm, q0) || wide(pm, q1)) return false;
+  let c1 = 0, c0 = 0; for (let h = 0; h < nR; h++) { const x = R[h], v = half[x], u = a[x]; for (let i = uo[x], i1 = uo[x + 1]; i < i1; i++) { const y = un[i], z = a[y]; if (z !== d && z !== e) continue; if (half[y] !== v) c1 += uk[i]; if (z !== u) c0 += uk[i]; } } // a terület belső határhossza a vágás után és előtt
+  let E = K.x[KC] * (c1 - c0) + W_POP * KP * (q0 * q0 + q1 * q1 - p0 * p0 - p1 * p1) + (W_MOVE * mv) / T; if (K.lean) E += aim(W, K, d, e, dv - W.dd[d], wv - W.dw[d]); return takes(W, K, E);
+}
+/** Egy határlap átkerülése a `d` körzetből a szomszédos `to` körzetbe. */
+function single(W: Work, K: Seek, f: number, d: number, to: number): void {
+  const { a, dp, ref } = W, { off, nb, km } = W.g, T = W.x[AVG]; if (W.dn[d] < 2) return; const p0 = dp[d] / T - 1, p1 = dp[to] / T - 1, x = W.pop[f] / T, q0 = p0 - x, q1 = p1 + x; if (wide(p0, q0) || wide(p1, q1)) return;
+  let dc = 0; for (let e = off[f], e1 = off[f + 1]; e < e1; e++) { const y = a[nb[e]]; if (y === d) dc += km[e]; else if (y === to) dc -= km[e]; }
+  let E = K.x[KC] * dc + W_POP * KP * (q0 * q0 + q1 * q1 - p0 * p0 - p1 * p1); const c = W.g.cty[f] * W.n;
+  E += W_CTY * ((K.cc[c + to] === 0 ? 1 : 0) - (K.cc[c + d] === 1 ? 1 : 0)); if (ref[f] === d) E += W_MOVE * x; else if (ref[f] === to) E -= W_MOVE * x;
+  if (K.lean) E += aim(W, K, d, to, -W.vd[f], -W.vw[f]); if (takes(W, K, E) && free(W, f, d)) { step(W, K, f, to); book(K, d, to); }
+}
+/** Helyi keresés a célfüggvényen: egy-egy határlap átkerülése, időnként két szomszédos körzet újravágása. */
+function search(W: Work, bias: number): void {
+  const { a, n, N, vd, vw, r, g } = W, { off, nb, km, cty } = g, wn = (N + 31) >> 5, x = new Float64Array(7), cc = new Int16Array(g.nc * n), sv = new Float64Array(n), bit = new Int32Array(n * wn);
+  for (let i = 0; i < N; i++) { cc[cty[i] * n + a[i]]++; bit[a[i] * wn + (i >> 5)] |= 1 << (i & 31); }
+  let V = 0, S = 0, cut = 0, w = 0; for (let i = 0; i < N; i++) { V += vd[i]; w += vw[i]; } for (let d = 0; d < n; d++) S += sv[d] = val(W, d, 0, 0); for (let i = 0; i < N; i++) for (let e = off[i]; e < off[i + 1]; e++) if (a[i] < a[nb[e]]) cut += km[e];
+  const lean = w > 0, K: Seek = { cc, sv, bit, wn, lean, x }; x[SUM] = S; x[FAIR] = lean ? fairShare(V / w) * n : 0; x[BIAS] = bias; x[KC] = (W_CUT * n) / Math.max(1, Math.min(cut, 0.35 * g.sum));
+  const steps = Math.min(9000, Math.max(1500, 14 * N));
+  for (let it = 0; it < steps; it++) {
+    const f = (rnd(r) * N) | 0, o = off[f], c = off[f + 1] - o; if (c === 0) continue; const d = a[f], to = a[nb[o + ((rnd(r) * c) | 0)]]; if (to === d) continue;
+    x[HEAT] = TEMP * (1 - it / steps) + 0.004; if (it % RECUT === 0) recut(W, K, d, to); else single(W, K, f, d, to);
+  }
+}
+
+/** Beosztás rajzolása: a kiinduló beosztás legkisebb szükséges átalakítása, helyi keresés a célfüggvényen, majd pontos népességi kiegyenlítés. `null`, ha a kiegyenlítés nem sikerült. `r`: a rajzoló véletlenfolyama. */
+function solve(t: Task, r: Int32Array): Drawn | null {
+  const W = work(t, r), { n, N, a, b, fr, dp, dw, dd, dn } = W, T = W.x[AVG], any = !!t.whole; let m = t.m;
+  // ---- 1. a kiinduló beosztás rendbetétele: összefüggő körzetek, minden lap körzetben; üres sorszám (kiürült körzet) helyére az utolsó kerül
+  tidy(W); if (m < 1) { m = 1; for (let i = 0; i < N; i++) move(W, i, 0); }
+  for (let d = m - 1; d >= 0; d--) if (dn[d] === 0 && m > 1) drop(W, d, --m);
+  attach(W);
   // ---- 2. a helyek számának változása
   while (m > n) { // a legkisebb népességű körzet megszűnik; pártos rajzoló a másik oldal körzetét választja, ha a népesség közel azonos
     let d = 0, bs = Infinity; for (let i = 0; i < m; i++) { const s = dp[i] / T + 0.25 * t.bias * winP(logit(dd[i] / Math.max(1e-9, dw[i]))); if (s < bs) { bs = s; d = i; } }
-    for (let i = 0; i < N; i++) if (a[i] === d) { dp[d] -= pop[i]; dw[d] -= vw[i]; dd[d] -= vd[i]; dn[d]--; a[i] = -1; } attach(); drop(d);
+    for (let i = 0; i < N; i++) if (a[i] === d) leave(W, i); attach(W); drop(W, d, --m);
   }
-  // két összefüggő rész egy véletlen feszítőfa egyetlen élének elvágásával
-  const par = new Int32Array(N), acc = new Float64Array(N), half = new Int16Array(N), keep = new Int16Array(N); let R: number[] = [];
-  const region = (d: number, e: number): void => { R = []; for (let i = 0; i < N; i++) if (a[i] === d || a[i] === e) R.push(i); };
-  /** Az `R` terület (a `d` és `e` körzet együtt) kettévágása: a `d` rész népessége az összeg `share` hányadához a lehető legközelebb. Az új megfeleltetés a `half` tömbben; visszaadja a népességi hibát, −1: nem vágható. */
-  const tree = (d: number, e: number, share: number): number => {
-    const tot = dp[d] + dp[e]; tick++; let q = 0; const root = R[(r.f() * R.length) | 0]; stack[q++] = root; seen[root] = tick; par[root] = -1;
-    for (let h = 0; h < q; h++) { const x = stack[h], o = off[x], c = off[x + 1] - o, z = (r.f() * c) | 0; acc[x] = pop[x]; for (let i = 0; i < c; i++) { const y = nb[o + (i + z < c ? i + z : i + z - c)]; if (seen[y] !== tick && (a[y] === d || a[y] === e)) { seen[y] = tick; par[y] = x; stack[q++] = y; } } }
-    if (q < R.length || q < 2) return -1; let be = -1, bd = Infinity, inv = false;
-    for (let h = q - 1; h > 0; h--) { const x = stack[h], v = Math.abs(acc[x] - share * tot), u = Math.abs(tot - acc[x] - share * tot); if (v < bd) { bd = v; be = x; inv = false; } if (u < bd) { bd = u; be = x; inv = true; } acc[par[x]] += acc[x]; }
-    const p = inv ? e : d, o = inv ? d : e; for (let h = 0; h < q; h++) { const x = stack[h]; half[x] = x === be || (par[x] >= 0 && half[par[x]] === p) ? p : o; } return bd;
-  };
-  /** Az újravágás határhossza a területen belül. */
-  const inner = (h: Int16Array): number => { let c = 0; for (const x of R) for (let i = off[x]; i < off[x + 1]; i++) { const y = nb[i]; if (y > x && isPair(y) && h[y] !== h[x]) c += km[i]; } return c; };
-  let d2 = -1, e2 = -1; const isPair = (y: number): boolean => a[y] === d2 || a[y] === e2;
-  const recom = (d: number, e: number, share: number, tries: number): boolean => {
-    region(d, e); d2 = d; e2 = e; let bs = Infinity;
-    for (let k = 0; k < tries; k++) { const x = tree(d, e, share); if (x < 0) return false; const sc = Math.max(0, x / T - 0.01) + (0.02 * n * inner(half)) / g.sum; if (sc < bs) { bs = sc; for (const y of R) keep[y] = half[y]; } }
-    for (const x of R) if (a[x] !== keep[x]) move(x, keep[x]); return true;
-  };
   while (m < n) { // a legnépesebb körzet kettéválik
-    let d = -1; for (let i = 0; i < m; i++) if (dn[i] > 1 && (d < 0 || dp[i] > dp[d])) d = i; if (d < 0) return null; const e = m++; if (!recom(d, e, 0.5, 6)) return null;
+    let d = -1; for (let i = 0; i < m; i++) if (dn[i] > 1 && (d < 0 || dp[i] > dp[d])) d = i; if (d < 0 || !recom(W, d, m++, 6)) return null;
   }
-
-  // ---- kiegyenlítés: a körzetek egyenként érik el az átlagot, a maradék mindig összefüggő
-  const tail = new Int32Array(N);
-  /** A `f` lap elvétele a `d` körzettől: a vele együtt leváló kisebb részek listája (`tail` első elemei, az első maga a lap); 0, ha a leváló népesség `max` fölötti vagy a leváló részben megosztott lap van. */
-  const chunk = (f: number, d: number, max: number): number => {
-    if (free(f, d)) { tail[0] = f; return pop[f] <= max ? 1 : 0; } if (dn[d] < 2) return 0;
-    tick++; seen[f] = tick; let main = -1, mp = -1, k = 1, sum = pop[f]; const parts: number[][] = [], pp: number[] = [];
-    for (let e = off[f]; e < off[f + 1]; e++) { const s0 = nb[e]; if (seen[s0] === tick || !isIn(s0, d)) continue; const q = [s0]; seen[s0] = tick; let p = 0; for (let h = 0; h < q.length; h++) { p += b[q[h]] >= 0 ? Infinity : pop[q[h]]; for (let i = off[q[h]]; i < off[q[h] + 1]; i++) { const y = nb[i]; if (seen[y] !== tick && isIn(y, d)) { seen[y] = tick; q.push(y); } } } parts.push(q); pp.push(p); if (p > mp) { mp = p; main = parts.length - 1; } }
-    if (parts.length < 2) return 0; tail[0] = f; parts.forEach((q, i) => { if (i !== main) { sum += pp[i]; for (const x of q) tail[k++] = x; } }); return sum <= max ? k : 0;
-  };
-  const near = new Uint8Array(M * M);
-  const settle = (exact: boolean): boolean => {
-    done.fill(0); let left = P;
-    for (let k = n; k > 1; k--) {
-      const goal = left / k; near.fill(0); for (let i = 0; i < N; i++) for (let e = off[i]; e < off[i + 1]; e++) { const j = nb[e]; if (j < i) continue; near[a[i] * M + a[j]] = near[a[j] * M + a[i]] = 1; if (b[i] >= 0) near[b[i] * M + a[j]] = near[a[j] * M + b[i]] = 1; if (b[j] >= 0) near[b[j] * M + a[i]] = near[a[i] * M + b[j]] = 1; }
-      const cand: [number, number][] = []; for (let d = 0; d < n; d++) if (!done[d]) { let c = 0; for (let e = 0; e < n; e++) if (e !== d && !done[e] && near[d * M + e]) c++; cand.push([c + 1.2 * Math.abs(dp[d] / goal - 1) + 0.6 * r.f(), d]); }
-      cand.sort((x, y) => x[0] - y[0] || x[1] - y[1]); let l = -1;
-      for (const [, d] of cand) if (restWhole(-1, d) && (fill(d, goal, exact) || !exact || t.whole)) { l = d; break; } if (l < 0) return false;
-      done[l] = 1; left -= dp[l];
-    }
-    return true;
-  };
-  /** Egy körzet népességének beállítása a `goal` értékre a még ki nem egyenlített szomszédok lapjaival; az utolsó, töredék részt egy lap megosztása adja. */
-  const fill = (l: number, goal: number, exact: boolean): boolean => {
-    for (let it = 0; it < 400; it++) {
-      const rem = goal - dp[l], w = Math.abs(rem); if (w <= (exact ? 0.0003 : 0.01) * T) return true;
-      const give = rem < 0, C: [number, number, number][] = []; let sf = -1, sd = -1, sp = Infinity; const at = ++tick;
-      const look = (f: number): void => {
-        if (b[f] >= 0) return; const q = a[f]; if (!give && done[q]) return; let to = -1, bk = -1, all = 0, own = 0;
-        for (let e = off[f]; e < off[f + 1]; e++) { const j = nb[e], s = km[e] + 0.01; all += s; if (!give) { if (isIn(j, l)) own += s; continue; } for (let h = 0; h < 2; h++) { const y = h ? b[j] : a[j]; if (y < 0 || y === l || done[y]) continue; const z = s + 30 * Math.max(-1, 1 - dp[y] / T); if (to < 0 || z > bk) { bk = z; to = y; } } }
-        if (give) { if (to < 0) return; own = side(f, to); } else to = l;
-        if (exact && pop[f] >= w) { if (pop[f] < sp) { sp = pop[f]; sf = f; sd = to; } return; } if (pop[f] >= (exact ? w : 1.9 * w)) return;
-        C.push([own / all + (give ? 0.8 * (1 - dp[to] / T) : 0.8 * (dp[q] / T - 1)) + 0.1 * r.f(), f, to]);
-      };
-      if (give) { for (let f = 0; f < N; f++) if (a[f] === l) look(f); } else for (let i = 0; i < N; i++) if (isIn(i, l)) for (let e = off[i]; e < off[i + 1]; e++) { const f = nb[e]; if (seen[f] !== at && !isIn(f, l)) { seen[f] = at; look(f); } }
-      if (sf >= 0) { // a hiányzó népesség egyetlen lap megosztásával pontosan átadható (a megosztás aránya 1/63 lépésekben tárolt)
-        const u = Math.min(62, Math.round((w / sp) * 63)), o = a[sf]; if (u < 1) return true; b[sf] = sd; fr[sf] = u; const x = (sp * u) / 63; dp[o] -= x; dp[sd] += x; return true;
-      }
-      C.sort((x, y) => y[0] - x[0] || x[1] - y[1]); let ok = false; const max = exact ? w : 1.9 * w;
-      for (const [, f, to] of C) { const c = chunk(f, a[f], max); if (!c) continue; if (!give) { const o = a[f]; for (let i = 0; i < c; i++) a[tail[i]] = l; const whole = restWhole(-1, l); for (let i = 0; i < c; i++) a[tail[i]] = o; if (!whole) continue; } for (let i = 0; i < c; i++) move(tail[i], to); ok = true; break; }
-      if (!ok) return false;
-    }
-    return false;
-  };
-  settle(false); done.fill(0);
-  // a megmaradt nagy eltérések kisimítása: a legkülönbözőbb népességű szomszédos párok újravágása
-  for (let it = 0; it < 6 * n && n > 1; it++) {
-    let x = 0; for (let d = 0; d < n; d++) x = Math.max(x, Math.abs(dp[d] / T - 1)); if (x <= LOOSE) break; let bd = -1, be = -1, bs = -1;
-    for (let i = 0; i < N; i++) for (let e = off[i]; e < off[i + 1]; e++) { const p = a[i], q = a[nb[e]]; if (p >= q) continue; const v = Math.abs(dp[p] - dp[q]) / T + 0.05 * r.f(); if (v > bs) { bs = v; bd = p; be = q; } } if (bd < 0 || !recom(bd, be, 0.5, 5)) break;
-  }
-
-  // ---- 3. helyi keresés: egy-egy határlap átkerülése a szomszédos körzetbe
-  if (n > 1) {
-    const cc = new Int16Array(g.nc * n); for (let i = 0; i < N; i++) cc[cty[i] * n + a[i]]++;
-    let V = 0, W = 0; for (let i = 0; i < N; i++) { V += vd[i]; W += vw[i]; } const lean = W > 0, fair = lean ? fairShare(V / W) * n : 0, val = (d: number, dv: number, wv: number): number => (dw[d] + wv > 0 ? winP(logit((dd[d] + dv) / (dw[d] + wv))) : 0.5);
-    const sv = new Float64Array(n); let S = 0; for (let d = 0; d < n; d++) S += sv[d] = val(d, 0, 0);
-    let cut0 = 0; for (let i = 0; i < N; i++) for (let e = off[i]; e < off[i + 1]; e++) if (a[i] < a[nb[e]]) cut0 += km[e]; const kc = (W_CUT * n) / Math.max(1, Math.min(cut0, 0.35 * g.sum));
-    const steps = Math.min(9000, Math.max(1500, 14 * N)), biased = t.bias !== 0, kp = 1 / (LOOSE * LOOSE), wide = (p: number, q: number): boolean => Math.abs(q) > LOOSE && Math.abs(q) > Math.abs(p);
-    const aim = (ds: number): number => (biased ? -W_SEAT * t.bias * ds : W_FAIR * (Math.abs(S + ds - fair) - Math.abs(S - fair)));
-    for (let it = 0; it < steps; it++) {
-      const temp = TEMP * (1 - it / steps) + 0.004, f = (r.f() * N) | 0, d = a[f], e0 = off[f], ne = off[f + 1] - e0; if (!ne) continue; const to = a[nb[e0 + ((r.f() * ne) | 0)]]; if (to === d) continue;
-      if (it % RECUT === 0) { // két szomszédos körzet közös területének teljes újravágása
-        region(d, to); d2 = d; e2 = to; if (tree(d, to, 0.5) < 0) continue; let p = 0, dv = 0, wv = 0, mv = 0; for (const x of R) { if (half[x] === d) { p += pop[x]; dv += vd[x]; wv += vw[x]; } mv += (ref[x] === a[x] ? pop[x] : 0) - (ref[x] === half[x] ? pop[x] : 0); }
-        const p0 = dp[d] / T - 1, p1 = dp[to] / T - 1, q0 = p / T - 1, q1 = p0 + p1 - q0; if (wide(Math.max(Math.abs(p0), Math.abs(p1)), q0) || wide(Math.max(Math.abs(p0), Math.abs(p1)), q1)) continue;
-        let E = kc * (inner(half) - inner(a)) + W_POP * kp * (q0 * q0 + q1 * q1 - p0 * p0 - p1 * p1) + (W_MOVE * mv) / T, s0 = 0, s1 = 0; if (lean) { s0 = val(d, dv - dd[d], wv - dw[d]); s1 = val(to, dd[d] - dv, dw[d] - wv); E += aim(s0 + s1 - sv[d] - sv[to]); }
-        if (E > 0 && r.f() >= dexp(-E / temp)) continue;
-        for (const x of R) if (a[x] !== half[x]) { cc[cty[x] * n + a[x]]--; cc[cty[x] * n + half[x]]++; move(x, half[x]); } if (lean) { S += s0 + s1 - sv[d] - sv[to]; sv[d] = s0; sv[to] = s1; }
-        continue;
-      }
-      if (dn[d] < 2) continue; const p0 = dp[d] / T - 1, p1 = dp[to] / T - 1, x = pop[f] / T, q0 = p0 - x, q1 = p1 + x; if (wide(p0, q0) || wide(p1, q1)) continue;
-      let dc = 0; for (let e = e0; e < e0 + ne; e++) { const y = a[nb[e]]; if (y === d) dc += km[e]; else if (y === to) dc -= km[e]; }
-      let E = kc * dc + W_POP * kp * (q0 * q0 + q1 * q1 - p0 * p0 - p1 * p1); const c = cty[f] * n;
-      E += W_CTY * ((cc[c + to] === 0 ? 1 : 0) - (cc[c + d] === 1 ? 1 : 0)); if (ref[f] === d) E += W_MOVE * x; else if (ref[f] === to) E -= W_MOVE * x;
-      let s0 = 0, s1 = 0; if (lean) { s0 = val(d, -vd[f], -vw[f]); s1 = val(to, vd[f], vw[f]); E += aim(s0 + s1 - sv[d] - sv[to]); }
-      if ((E > 0 && r.f() >= dexp(-E / temp)) || !free(f, d)) continue;
-      move(f, to); cc[c + d]--; cc[c + to]++; if (lean) { S += s0 + s1 - sv[d] - sv[to]; sv[d] = s0; sv[to] = s1; }
-    }
-  }
+  settle(W, false, true); smooth(W);
+  // ---- 3. helyi keresés
+  if (n > 1) search(W, t.bias);
   // ---- 4. pontos kiegyenlítés, legfeljebb néhány kísérlettel eltérő sorrendben
   const a0 = a.slice(), dp0 = dp.slice(), dw0 = dw.slice(), dd0 = dd.slice(), dn0 = dn.slice();
   for (let k = 0; k < TRIES; k++) {
     if (k) { a.set(a0); b.fill(-1); fr.fill(0); dp.set(dp0); dw.set(dw0); dd.set(dd0); dn.set(dn0); }
-    if (!settle(true)) continue; let ok = true; if (t.whole) return { a, b, fr }; for (let d = 0; d < n; d++) if (Math.abs(dp[d] / T - 1) > 0.9 * POP_TOL) ok = false;
+    if (!settle(W, true, any)) continue; let ok = true; if (any) return { a, b, fr }; for (let d = 0; d < n; d++) if (Math.abs(dp[d] / T - 1) > 0.9 * POP_TOL) ok = false;
     if (ok) { for (let i = 0; i < N; i++) if (fr[i] > 31) { const x = a[i]; a[i] = b[i]; b[i] = x; fr[i] = 63 - fr[i]; } return { a, b, fr }; }
   }
   return null;
@@ -281,10 +427,10 @@ const shares = (w: World, lv: 'st' | 'cty' | 'su' | 'sl'): Float64Array => { con
 interface Vals { pop: Float64Array; vw: Float64Array; vd: Float64Array }
 /** Laponként a népesség (a modell mai becslése, ugyanaz a képlet, mint a plan.ts-é) és a két nagy tömb szavazata a szerkezeti alapérték szerint, országos környezet nélkül (modellbecslés). */
 function faceVals(w: World, st: number): Vals {
-  const us = usOf(w), g = graphOf(st), F = D.faceCols(), C = D.countyCols(), pg = decQ('cty.pg', us.cty.pg), pop = new Float64Array(g.n), vw = new Float64Array(g.n), vd = new Float64Array(g.n);
+  const us = usOf(w), g = graphOf(st), F = D.faceCols(), C = D.countyCols(), G = countyGrowth(us), pop = new Float64Array(g.n), vw = new Float64Array(g.n), vd = new Float64Array(g.n);
   const x = us.x?.voters, base = x ? shares(w, 'cty') : null, m24 = D.leanFace24(), mC = D.leanCountyLogit(), w2 = D.leanFaceVotes(), sg = x?.sg ?? 1; let c = -1, k = 1, L = NaN, gr = 1;
   for (let i = 0; i < g.n; i++) {
-    const f = g.f0 + i; if (F.cty[f] !== c) { c = F.cty[f]; gr = dexp(pg[c]); const a = C.pop20[c], b = C.pop25[c]; k = gr * (a > 0 && b > 0 ? b / a : 1); L = base ? logit(base[c]) : NaN; }
+    const f = g.f0 + i; if (F.cty[f] !== c) { c = F.cty[f]; gr = G[c]; const a = C.pop20[c], b = C.pop25[c]; k = gr * (a > 0 && b > 0 ? b / a : 1); L = base ? logit(base[c]) : NaN; }
     pop[i] = F.pop20[f] * k; if (!(L === L) || !(w2[f] > 0)) continue; const d = m24[f] - mC[c]; vw[i] = w2[f] * gr; vd[i] = vw[i] * expit(L + (d === d ? sg * d : 0));
   }
   return { pop, vw, vd };
@@ -307,7 +453,7 @@ function drawWith(w: World, st: number, n: number, o: { pa: PartyId | ''; bias: 
   if (n === 1 || !g.n) return { of: one(1).repeat(g.n), o2: NONE2.repeat(g.n), fr: 'A'.repeat(g.n) };
   const old = latest(us), F = faceMap(us, old, st), m = F.d1.length ? old.n[st] ?? 0 : 0, ref = new Int16Array(g.n).fill(-1), v = vals ?? faceVals(w, st), bias = clamp(o.bias, -1, 1) * sideOf(us, o.pa);
   if (m > 0) for (let i = 0; i < g.n; i++) ref[i] = (F.f2[i] > 0.5 ? F.d2[i] : F.d1[i]) - 1;
-  const r = rngFor(us, 'terv', `${USPS[st]}/${n}/${o.key}`), base = { g, n, ...v, bias };
+  const r = Int32Array.from(rngFor(us, 'terv', `${USPS[st]}/${n}/${o.key}`).s), base = { g, n, ...v, bias };
   // a legkisebb változtatásból indul; ha a kiegyenlítés így nem megy, üres lapról rajzol
   let x = solve({ ...base, ref, m }, r); for (let k = 0; !x && k < 6; k++) x = solve({ ...base, ref: new Int16Array(g.n).fill(-1), m: 0 }, r);
   // rendkívül nagy létszámú Háznál a legnépesebb lapok két körzetnél többet érnének: ilyenkor a részben kiegyenlített, egyes körzetekben nagyobb eltérésű beosztás marad (a modell térbeli felbontásának korlátja)
@@ -332,7 +478,7 @@ function districtLeans(w: World, plan: UsPlan, st: number, vals?: Vals): { l: nu
   for (let i = 0; i < m.d1.length; i++) { a += vd[i]; b += vw[i]; const x = m.d1[i] - 1, y = m.d2[i] - 1, q = y >= 0 ? m.f2[i] : 0; if (x >= 0 && x < n) { W[x] += vw[i] * (1 - q); V[x] += vd[i] * (1 - q); } if (y >= 0 && y < n) { W[y] += vw[i] * q; V[y] += vd[i] * q; } }
   return { l: Array.from(W, (x, i) => (x > 0 ? logit(V[i] / x) : NaN)), v: b > 0 ? a / b : NaN };
 }
-const skewOf = (l: readonly number[], v: number): number => { let s = 0, n = 0; for (const x of l) if (x === x) { s += winP(x); n++; } return n > 1 && v === v ? s / n - fairShare(v) : 0; };
+const skewOf = (l: ArrayLike<number>, v: number): number => { let s = 0, n = 0; for (let i = 0; i < l.length; i++) { const x = l[i]; if (x === x) { s += winP(x); n++; } } return n > 1 && v === v ? s / n - fairShare(v) : 0; };
 /** A beosztás torzítása egy tagállamban: a helyek várható megoszlása és a szavazatarány közti eltérés a `top[0]` javára (hatékonysági rés jellegű mérőszám). */
 export function skew(w: World, plan: UsPlan, st: number): number {
   const us = usOf(w), n = plan.n[st] ?? 0; if (n < 2 || !us.x?.voters || !D.facesOf('st', st).length) return 0;
@@ -384,7 +530,7 @@ function unfold(us: UsState, p: UsPlan): { of: string; sp: string } {
 /** Egy tagállam új beosztásának beírása az elfogadott beosztásba. */
 function adopt(w: World, st: number, n: number, x: { of: string; o2: string; fr: string }, by: [string, PartyId | '', number], y: number): void {
   const us = usOf(w), p = pending(w, y), g = graphOf(st), a = g.f0, b = g.f0 + g.n, size = p.n.slice(); size[st] = n;
-  const old = splitsOf(p), own = splitsOf({ o2: x.o2, fr: x.fr }).map(([f, d, q]): [number, number, number] => [f + a, d, q]), sp = packSplits([...old.filter((e) => e[0] < a), ...own, ...old.filter((e) => e[0] >= b)]);
+  const old = p.sp ?? packSplits(splitsOf(p)), [i0, i1] = splitRange(old, a, b), own = splitsOf({ o2: x.o2, fr: x.fr }).map(([f, d, q]): [number, number, number] => [f + a, d, q]), sp = old.slice(0, i0) + packSplits(own) + old.slice(i1);
   // új tárgy: a beosztáshoz kötött számolt gyorsítótárak nem keveredhetnek
   const cd: UsPlan = { ...p, of: p.of!.slice(0, 2 * a) + x.of + p.of!.slice(2 * b), sp, n: size, by: { ...p.by, [st]: by } }; delete cd.o2; delete cd.fr; us.geo.nx = { cd, from: us.geo.nx!.from }; us.vv++;
 }
@@ -460,16 +606,16 @@ function trySuit(w: World, rd: UsRedist): void {
 // ---------------------------------------------------------------- tagállami törvényhozási körzetek
 /** A törvényhozási körzetek eltolásának legnagyobb mértéke (logit; modellfeltevés, a `ch.ln` oszlop tartományán belül): teljesen pártos rajzolásnál, illetve ennyivel mozdulhat a semleges rajzoló a méltányos helyarány felé. */
 const LN_PART = 0.42, LN_FAIR = 0.3;
-/** Az eltolás a körzetek alapértékéhez: a rajzoló a biztos körzetekből a szorosakba visz át szavazatokat; az eltolások összege nulla, így a tagállam egésze nem változik. */
-function lnFor(l: readonly number[], t: number): number[] { const g = l.map((x) => { const p = winP(x / 1.6); return 4 * p * (1 - p); }), m = g.reduce((a, b) => a + b, 0) / Math.max(1, g.length); return g.map((x) => t * (x - m)); }
+/** Az eltolás a körzetek alapértékéhez egységnyi mértéknél (a tényleges eltolás ennek és a mértéknek a szorzata): a rajzoló a biztos körzetekből a szorosakba visz át szavazatokat; az eltolások összege nulla, így a tagállam egésze nem változik. */
+function lnBase(l: readonly number[]): Float64Array { const n = l.length, g = new Float64Array(n); let m = 0; for (let i = 0; i < n; i++) { const p = winP(l[i] / 1.6); m += g[i] = 4 * p * (1 - p); } m /= Math.max(1, n); for (let i = 0; i < n; i++) g[i] -= m; return g; }
 /** A tagállami törvényhozás körzeteinek újrarajzolása: szimulált térkép nincs, a rajzoló hatása körzetenkénti eltolás (`UsChamber.ln`, jelölt modellbecslés). */
 function drawLn(w: World, rd: UsRedist): void {
   const us = usOf(w), st = rd.st, id = USPS[st], lv = rd.k === 'su' ? 'su' : 'sl', ch = us.st[st].leg.find((c) => c.k === (lv === 'su' ? 'U' : 'L')); if (!ch) return;
   const [a, b] = D.unitRange(lv === 'su' ? 'sldu' : 'sldl', st), l = Array.from(shares(w, lv).subarray(a, b), (x) => (x === x ? logit(x) : 0)), v = shares(w, 'st')[st]; if (!l.length || !(v === v)) return;
-  const A = ruleOf(w, st, rd.k), c = A === 'L' ? mapControl(w, st) : { p: '' as PartyId | '', ov: false }, pa = c.p, s0 = skewOf(l, v); let t = 0; const why = rd.why.slice(0, 1);
+  const A = ruleOf(w, st, rd.k), c = A === 'L' ? mapControl(w, st) : { p: '' as PartyId | '', ov: false }, pa = c.p, s0 = skewOf(l, v); let t = 0; const why = rd.why.slice(0, 1), B = lnBase(l);
   if (pa) { const s = selfServing(us, st, pa); t = sideOf(us, pa) * s.b * LN_PART; why.push(`egységes pártirányítás, a saját javára rajzolás mértéke ${num(s.b, 2)}`); }
-  else { let e = Math.abs(s0); for (let k = -6; k <= 6; k++) { const q = (k * LN_FAIR) / 6, e1 = lnFor(l, q), s = Math.abs(skewOf(l.map((x, i) => x + e1[i]), v)); if (s < e - 1e-6) { e = s; t = q; } } why.push(A === 'C' ? 'a szabály szerint bizottság rajzol' : 'megosztott kormányzásban semleges térkép készült'); }
-  const d = lnFor(l, t), before = ch.ln ? skewOf(l.map((x, i) => x + tiltAt(ch.ln!, i)), v) : s0; ch.ln = encQ('ch.ln', d); us.vv++; const s1 = skewOf(l.map((x, i) => x + tiltAt(ch.ln!, i)), v), n = l.length;
+  else { let e = Math.abs(s0); const z = new Float64Array(l.length); for (let k = -6; k <= 6; k++) { const q = (k * LN_FAIR) / 6; for (let i = 0; i < z.length; i++) z[i] = l[i] + q * B[i]; const s = Math.abs(skewOf(z, v)); if (s < e - 1e-6) { e = s; t = q; } } why.push(A === 'C' ? 'a szabály szerint bizottság rajzol' : 'megosztott kormányzásban semleges térkép készült'); }
+  const d = B.map((x) => t * x), before = ch.ln ? skewOf(l.map((x, i) => x + tiltAt(ch.ln!, i)), v) : s0; ch.ln = encQ('ch.ln', d); us.vv++; const s1 = skewOf(l.map((x, i) => x + tiltAt(ch.ln!, i)), v), n = l.length;
   usLog(w, { k: 'redist', lv: 'S', u: id, t: `${D.stInfo(st).hu}: új ${lv === 'su' ? 'felsőházi' : 'alsóházi'} körzethatárok (${HU_BY[A]} rajzolta; modellbecslés)`, why, fx: [`a térkép várható többlete a(z) ${party(us, us.env.top[0]).s} javára ${num(s1 * n)} hely, előtte ${num(before * n)}`], p: pa ? [pa] : [], wt: 0.15 });
 }
 const tiltAt = (ln: string, i: number): number => { const v = i < ln.length ? getQ('ch.ln', ln, i) : 0; return v === v ? v : 0; };
@@ -622,7 +768,7 @@ on('init', 'census', (w) => {
 /** A két beosztás eltér-e a tagállamban: más a körzetek száma, vagy valamelyik régi körzet nem egészében egyetlen, azonos számú új körzet. */
 function changed(us: UsState, a: UsPlan, b: UsPlan, st: number): boolean {
   if (a.n[st] !== b.n[st]) return true;
-  if (a.base === 0 && b.base === 0) { const g = graphOf(st), x = g.f0, y = g.f0 + g.n; const own = (p: UsPlan): string => packSplits(splitsOf(p).filter((e) => e[0] >= x && e[0] < y)); return a.of!.slice(2 * x, 2 * y) !== b.of!.slice(2 * x, 2 * y) || own(a) !== own(b); }
+  if (a.base === 0 && b.base === 0) { const g = graphOf(st), x = g.f0, y = g.f0 + g.n; const own = (p: UsPlan): string => { const s = p.sp ?? packSplits(splitsOf(p)); return s.slice(...splitRange(s, x, y)); }; return a.of!.slice(2 * x, 2 * y) !== b.of!.slice(2 * x, 2 * y) || own(a) !== own(b); }
   for (let d = 1; d <= a.n[st]; d++) { const o = overlap(us, a, b, st, d); if (o.length !== 1 || o[0][0] !== d) return true; }
   return false;
 }

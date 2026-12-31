@@ -47,8 +47,8 @@ export function schedule(w: World, day: number, kind: DueKind, key = ''): void {
 /** Tételek törlése fajta és (ha megadott) kulcs szerint; visszaadja a törölt tételek számát. */
 export function unschedule(w: World, kind: DueKind, key?: string): number {
   // helyben töröl (a tömb azonossága megmarad), így a kiosztás közben tartott hivatkozás sem avul el
-  const cal = usOf(w).el.cal; let k = 0; const n = cal.length;
-  for (const d of cal) if (!(d[1] === kind && (key === undefined || d[2] === key))) cal[k++] = d;
+  const cal = usOf(w).el.cal, n = cal.length; let i = 0; while (i < n && !(cal[i][1] === kind && (key === undefined || cal[i][2] === key))) i++;
+  if (i === n) return 0; let k = i; for (i++; i < n; i++) { const d = cal[i]; if (!(d[1] === kind && (key === undefined || d[2] === key))) cal[k++] = d; }
   cal.length = k; return n - k;
 }
 /** Egy fajta feltételnek megfelelő tételeinek törlése (helyben, mint az `unschedule`); visszaadja a törölt tételek számát. */
