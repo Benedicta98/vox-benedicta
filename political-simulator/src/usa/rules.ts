@@ -62,16 +62,19 @@ function packValue(d0: number, scope: number, key: string): Val {
 function value(w: World, scope: number, key: string): Val {
   const us = usOf(w), ru = scope < 0 ? us.evo.ru : us.st[scope].ru, v = ru[key];
   if (v !== undefined) return v;
-  const hit = us.d0 === PV_DAY ? PV[scope + 1]?.get(key) : undefined; if (hit !== undefined) return hit;
+  const hit = us.d0 === PV_DAY ? PV.get(key)?.[scope + 1] : undefined; if (hit !== undefined) return hit;
   if (!known(scope, key)) throw new Error(`ismeretlen szabálykulcs: ${scope}:${key}`);
-  if (us.d0 !== PV_DAY) { PV_DAY = us.d0; PV.length = 0; }
-  const m = (PV[scope + 1] ??= new Map<string, Val>()); let p = m.get(key); if (p === undefined) m.set(key, (p = packValue(us.d0, scope, key))); return p;
+  if (us.d0 !== PV_DAY) { PV_DAY = us.d0; PV.clear(); }
+  let m = PV.get(key); if (!m) PV.set(key, (m = new Array<Val | undefined>(D.NST + 1).fill(undefined))); return (m[scope + 1] = packValue(us.d0, scope, key));
 }
-/** Az adatcsomag értékei a legutóbbi kezdőnapra (hatókörönként; csak a csomagból és a kezdőnapból számolt gyorsítótár). */
-const PV: Map<string, Val>[] = [];
+/** Az adatcsomag értékei a legutóbbi kezdőnapra (kulcsonként, a hatókör + 1 helyén; csak a csomagból és a kezdőnapból számolt gyorsítótár). */
+const PV = new Map<string, (Val | undefined)[]>();
 let PV_DAY = NaN;
 /** Van-e az egységben értelmezhető érték: szimulált reform vagy az adatcsomag nem üres cellája. */
-const has = (w: World, st: number, key: StRuleKey): boolean => usOf(w).st[st].ru[key] !== undefined || D.ruleCell(st, key) !== undefined;
+const has = (w: World, st: number, key: StRuleKey): boolean => usOf(w).st[st].ru[key] !== undefined || filled(st, key);
+/** Az adatcsomag cellája nem üres-e (kulcsonként és egységenként egyszer olvasva; csak a csomag függvénye). */
+function filled(st: number, key: StRuleKey): boolean { let m = CELL.get(key); if (!m) CELL.set(key, (m = [])); return (m[st] ??= D.ruleCell(st, key) !== undefined); }
+const CELL = new Map<string, boolean[]>();
 
 /** Tagállami szabály értéke: a szimulációban elfogadott reform (`us.st[st].ru`), különben az adatcsomag kezdőnapi értéke, különben a kulcs alapértéke. */
 export function stRule(w: World, st: number, key: StKey): number | string { return value(w, st, key); }
@@ -151,9 +154,13 @@ const onOrAfter = (y: number, m: number, d: number, wd: number): number => { con
 /** A szövetségi általános választás napja: november első hétfőjét követő kedd. */
 export function electionDay(y: number): number { return onOrAfter(y, 11, 2, 2); }
 /** Az új Kongresszus megalakulása (január 3.) a megadott évben. */
-export function congressStart(w: World, y: number): number { return D.ruleDate(fedRule(w, 'cong.start'), y); }
+export function congressStart(w: World, y: number): number { return codeDay(CONG_DAY, fedRule(w, 'cong.start'), y); }
+/** A dátumkód utolsó kiolvasott napja (a kód és az év tiszta függvénye; hívóhelyenként egyetlen elem). */
+interface CodeDay { c: Val; y: number; d: number }
+const CONG_DAY: CodeDay = { c: '', y: NaN, d: 0 }, PRES_DAY: CodeDay = { c: '', y: NaN, d: 0 };
+function codeDay(o: CodeDay, c: Val, y: number): number { if (o.c !== c || o.y !== y) { o.d = D.ruleDate(c, y); o.c = c; o.y = y; } return o.d; }
 /** Az elnöki beiktatás napja (január 20.) a megadott évben. */
-export function inaugurationDay(w: World, y: number): number { return D.ruleDate(fedRule(w, 'pres.start'), y); }
+export function inaugurationDay(w: World, y: number): number { return codeDay(PRES_DAY, fedRule(w, 'pres.start'), y); }
 
 // ---- a kormányzó beiktatási napja: a dokumentált rendes ciklusok kezdőnapjaiból illesztett szabály
 interface StartPat { m: number; d: number; wd: number } // wd −1: rögzített nap, különben a `d`-edikén vagy azt követően az első ilyen nap
@@ -195,8 +202,14 @@ const LEG_START: Record<string, string> = {
   NJ: '01/08/2', NM: '0101', NY: '0101', NC: '0101', ND: '1201', OH: '0101', OK: '+15', OR: '01/08/1', PA: '1201', RI: '01/01/2', SC: '+6', SD: '01/08/2', TN: '+0', TX: '01/08/2', UT: '0101', VT: '01/03/3',
   VA: '01/08/3', WA: '01/08/1', WV: '1201', WI: '01/01/1', WY: '01/01/1', AS: '0103', GU: '01/01/1', MP: '01/08/1', PR: '0102', VI: '01/08/1',
 };
+/** Egységenként a legutóbb kérdezett választási év kezdőnapja (a táblázat és az év tiszta függvénye). */
+const LEG_LAST: ({ ey: number; d: number } | undefined)[] = [];
 function legStart(st: number, eday: number): number {
-  const r = LEG_START[USPS[st]], ey = yearOf(eday);
+  const ey = yearOf(eday), o = LEG_LAST[st]; if (o && o.ey === ey) return o.d;
+  const d = legDay(st, ey); LEG_LAST[st] = { ey, d }; return d;
+}
+function legDay(st: number, ey: number): number {
+  const r = LEG_START[USPS[st]];
   if (r[0] === '+') return electionDay(ey) + Number(r.slice(1));
   return r.length === 4 ? patDay({ m: Number(r.slice(0, 2)), d: Number(r.slice(2)), wd: -1 }, ey) : patDay({ m: Number(r.slice(0, 2)), d: Number(r.slice(3, 5)), wd: Number(r.slice(6)) }, ey);
 }
@@ -237,10 +250,12 @@ const CTY_NONPART = new Set(['AK', 'CA', 'HI', 'MN', 'ND', 'OR']);
 const ISLAND_DIST: Record<string, number> = { ASU: 12, ASL: 17, GUU: 1, MPU: 3, MPL: 7, VIU: 2 };
 
 interface Seat { d: number; grp: number; mag: number; same: number } // d: a körzet sorszáma (1-től), grp: 0 = félidős csoport, 1 = elnökválasztási csoport, mag: a körzet helyeinek száma, same: ebből az azonos csoportban lévők
-const seatMemo = new Map<string, Seat[]>();
+const seatMemo: (Seat[] | undefined)[] = new Array<Seat[] | undefined>(2 * USPS.length).fill(undefined);
 /** Egy kamara helyei a modell sorrendjében (az adatcsomag névsorának sorrendje; névsor nélkül a helyek sorszáma szerint, egyenletes körzetekkel). */
 function seatsOf(st: number, k: 'U' | 'L'): Seat[] {
-  const id = st + k, hit = seatMemo.get(id); if (hit) return hit;
+  const id = 2 * st + (k === 'U' ? 0 : 1); return seatMemo[id] ?? (seatMemo[id] = buildSeats(st, k));
+}
+function buildSeats(st: number, k: 'U' | 'L'): Seat[] {
   const code = USPS[st], c = D.stateChambers().find((x) => x.st === st && x.kind === k), rows = c ? D.legSeats(c.row).filter((s) => s.voting) : [], out: Seat[] = [];
   const at: number[] = [], key: string[] = [];
   if (rows.length) {
@@ -259,13 +274,15 @@ function seatsOf(st: number, k: 'U' | 'L'): Seat[] {
   });
   const pair = new Map<string, number>(), id2 = (i: number): string => key[i] + '/' + out[i].grp;
   out.forEach((_, i) => pair.set(id2(i), (pair.get(id2(i)) ?? 0) + 1)); out.forEach((s, i) => { s.same = pair.get(id2(i))!; });
-  seatMemo.set(id, out); return out;
+  return out;
 }
 const chamberKey = (r: OfficeRef): 'U' | 'L' => (r.k === 'SU' ? 'U' : 'L');
 /** A kamara helyei egyszerre (`false`) vagy csoportokban (`true`) választanak. */
 const staggered = (w: World, st: number, k: 'U' | 'L'): boolean => { const c = String(stRule(w, st, k === 'U' ? 'leg.u.stagger' : 'leg.l.stagger')); return stNum(w, st, k === 'U' ? 'leg.u.term' : 'leg.l.term') === 4 && (c === 'h' || c === '244'); };
-function legUp(w: World, r: OfficeRef, y: number): boolean {
-  const k = chamberKey(r), code = String(stRule(w, r.st, k === 'U' ? 'leg.u.stagger' : 'leg.l.stagger')), term = stNum(w, r.st, k === 'U' ? 'leg.u.term' : 'leg.l.term'), y10 = mod(y, 10);
+const legCode = (w: World, r: OfficeRef): string => String(stRule(w, r.st, r.k === 'SU' ? 'leg.u.stagger' : 'leg.l.stagger'));
+/** `code`: a lépcsőzés kódja (`legCode`), `term`: a megbízatás hossza a szabály szerint – a hívó évenként újra nem olvassa. */
+function legUp(r: OfficeRef, code: string, term: number, y: number): boolean {
+  const k = chamberKey(r), y10 = mod(y, 10);
   if (term === 4) {
     const s = seatsOf(r.st, k)[r.i];
     // tízéves rendek: az újraosztás utáni választáson minden hely soron van, utána 2, illetve 4 éves megbízatások következnek
@@ -274,7 +291,7 @@ function legUp(w: World, r: OfficeRef, y: number): boolean {
     if (code === 'o244') return y10 === 1 || y10 === 3 || y10 === 7;
     if (code === 'h') {
       const late = (s ? s.grp : r.i % 2) === 1;
-      if (k === 'U' && D.stRuleValue(r.st, 'leg.u.term2') === 1 && D.stRuleCell(r.st, 'leg.u.term2').v !== null) return y10 === 2 || (late ? y10 === 4 || y10 === 8 : y10 === 6 || y10 === 0);
+      if (k === 'U' && shortFirst(r.st)) return y10 === 2 || (late ? y10 === 4 || y10 === 8 : y10 === 6 || y10 === 0);
       return mod(y - (late ? 2028 : 2026), 4) === 0;
     }
     // négyéves megbízatás „kétévente minden hely” kóddal: a két adat ellentmond (Amerikai Szamoa szenátusa); a megbízatás hossza az erősebb adat, a választás az elnökválasztási évre esik (modellfeltevés)
@@ -283,6 +300,10 @@ function legUp(w: World, r: OfficeRef, y: number): boolean {
   const base = code === 'a244' || code === 'h' || code === '244' ? 2026 : code === 'o244' ? 2027 : BASE_YEAR[code] ?? 2026;
   return mod(y - base, Math.max(1, term)) === 0;
 }
+
+/** Van-e az egységben tízévenként kétéves megbízatás (dokumentált cella; csak a csomag függvénye). */
+const shortFirst = (st: number): boolean => (TERM2[st] ??= D.stRuleValue(st, 'leg.u.term2') === 1 && D.stRuleCell(st, 'leg.u.term2').v !== null);
+const TERM2: boolean[] = [];
 
 // ---- helyi tisztségek: a ciklus fázisa modellfeltevés (az adatcsomag csak a megbízatás hosszát dokumentálja); a táblázatok a tagállamok közismert választási rendjét követik
 const set = (s: string): Set<string> => new Set(s.split(' '));
@@ -312,13 +333,20 @@ function stateOf(r: OfficeRef): number {
   return c && r.i >= 0 && r.i < c.length ? c[r.i] : -1;
 }
 /** Szenátusi osztály egy ismert választási éve (az adatcsomag 119. kongresszusi helyei szerint). */
-const classYear = (cl: number): number => D.senateSeats(119).find((s) => s.cls === cl)?.next ?? 0;
+const classYear = (cl: number): number => (CLASS_YEAR[cl] ??= D.senateSeats(119).find((s) => s.cls === cl)?.next ?? 0);
+const CLASS_YEAR: number[] = [];
+/** Az adatcsomag tagállami tisztviselője a tisztség betűje és az egység szerint (a sorrendben az első). */
+const officer = (kind: string, st: number): ReturnType<typeof D.stateOfficers>[number] | undefined => { if (!OFFICER.size) for (const o of D.stateOfficers()) { const k = o.kind + o.st; if (!OFFICER.has(k)) OFFICER.set(k, o); } return OFFICER.get(kind + st); };
+const OFFICER = new Map<string, ReturnType<typeof D.stateOfficers>[number]>();
 /** A tagállam szenátusi osztályai: az állapot helyei szerint (a szimulációban felvett tagállamét a seats.ts osztja ki), a kezdőállapot felépítése előtt az adatcsomagból. */
-const classesOf = (w: World, st: number): number[] => { const c = usOf(w).fed.sen.filter((s) => s.st === st).map((s): number => s.cl); return c.length ? c : D.senateSeats(119).filter((s) => s.st === st).map((s) => s.cls); };
+function hasClass(w: World, st: number, cl: number): boolean {
+  const S = usOf(w).fed.sen; let any = false; for (let i = 0; i < S.length; i++) if (S[i].st === st) { if (S[i].cl === cl) return true; any = true; }
+  return !any && D.senateSeats(119).some((s) => s.st === st && s.cls === cl);
+}
 
 /** A tisztség megbízatásának hossza években a hatályos szabályok szerint (0 = határozatlan). */
-export function termYears(w: World, of: OfficeKey): number {
-  const r = parseOffice(of), st = stateOf(r);
+export function termYears(w: World, of: OfficeKey): number { const r = parseOffice(of); return termRef(w, r, stateOf(r)); }
+function termRef(w: World, r: OfficeRef, st: number): number {
   switch (r.k) {
     case 'P': case 'VP': return fedNum(w, 'pres.term');
     case 'H': return fedNum(w, 'house.term');
@@ -332,7 +360,7 @@ export function termYears(w: World, of: OfficeKey): number {
     case 'DA': return st < 0 ? 0 : stNum(w, st, 'da.term');
     // megyei vezető és testület, polgármester, tanács, iskolaszék: négyéves megbízatás (modellfeltevés; ez a leggyakoribb helyi megbízatás)
     case 'CE': case 'CB': case 'M': case 'CC': case 'SB': return 4;
-    default: return officeKind(w, of) === 'el' ? (r.k === 'SP' && USPS[st] === 'WI' ? 4 : stNum(w, st, 'gov.term')) : 0;
+    default: return kindRef(w, r, st) === 'el' ? (r.k === 'SP' && USPS[st] === 'WI' ? 4 : stNum(w, st, 'gov.term')) : 0;
   }
 }
 /** A tisztség cikluskorlátja (megválasztható ciklusok száma; 0 = nincs). */
@@ -349,43 +377,47 @@ export function termLimit(w: World, of: OfficeKey): number {
   return 0;
 }
 
-/** A tisztség rendes választási rendje: mely években és a megadott év melyik napján. `null`: nem választott tisztség. */
-function cycleOf(w: World, of: OfficeKey): { up: (y: number) => boolean; day: (y: number) => number } | null {
-  if (officeKind(w, of) !== 'el') return null;
-  const r = parseOffice(of), st = stateOf(r), term = Math.max(1, termYears(w, of)), code = st >= 0 ? USPS[st] : '';
-  const every = (base: number, day = electionDay): { up: (y: number) => boolean; day: (y: number) => number } => ({ up: (y) => mod(y - base, term) === 0, day });
+/** A választás napja az évben: novemberi általános választás, április első keddje, illetve május első szombatja. */
+const NOV = 0, APRIL = 1, MAY = 2;
+const dayIn = (kind: number, y: number): number => (kind === NOV ? electionDay(y) : kind === APRIL ? onOrAfter(y, 4, 1, 2) : onOrAfter(y, 5, 1, 6));
+/** A legutóbbi `baseOf` hívás napfajtája (a hívó azonnal kiolvassa; közben más szabály nem fut). */
+let DAY_KIND = NOV;
+/** A választott tisztség (a kamarai helyek kivételével) egy ismert választási éve: ettől `term` évenként van választás; a napja a `DAY_KIND` szerinti. */
+function baseOf(w: World, r: OfficeRef, st: number, term: number): number {
+  const code = st >= 0 ? USPS[st] : ''; DAY_KIND = NOV;
   switch (r.k) {
-    case 'P': case 'VP': return every(2028);
-    case 'H': return every(2026);
-    case 'D': return every(term === 4 ? 2028 : 2026);
-    case 'S': return every(classYear(r.i));
-    case 'SU': case 'SL': return { up: (y) => legUp(w, r, y), day: electionDay };
-    case 'G': return every(BASE_YEAR[String(stRule(w, st, 'gov.cycle'))] ?? 2026);
+    case 'P': case 'VP': return 2028;
+    case 'H': return 2026;
+    case 'D': return term === 4 ? 2028 : 2026;
+    case 'S': return classYear(r.i);
+    case 'G': return BASE_YEAR[String(stRule(w, st, 'gov.cycle'))] ?? 2026;
     case 'LG': case 'AG': case 'SS': case 'TR': case 'AU': case 'SP': {
       const gov = BASE_YEAR[String(stRule(w, st, 'gov.cycle'))] ?? 2026;
-      const doc = r.k === 'AG' ? D.stateOfficers().find((o) => o.kind === 'A' && o.st === st)?.termEndYear ?? 0 : 0;
-      return every(doc > 0 ? doc : OFF_BASE[r.k + ':' + code] ?? gov, r.k === 'SP' && code === 'WI' ? (y) => onOrAfter(y, 4, 1, 2) : electionDay);
+      const doc = r.k === 'AG' ? officer('A', st)?.termEndYear ?? 0 : 0;
+      if (r.k === 'SP' && code === 'WI') DAY_KIND = APRIL; return doc > 0 ? doc : OFF_BASE[r.k + ':' + code] ?? gov;
     }
-    case 'CE': return every(LOCAL_BASE['CE:' + code] ?? ODD_LOCAL[code] ?? (CE_PRES.has(code) ? 2028 : 2026));
-    case 'SH': return every(LOCAL_BASE['SH:' + code] ?? ODD_LOCAL[code] ?? (SH_PRES.has(code) ? 2028 : 2026));
-    case 'DA': return every(LOCAL_BASE['DA:' + code] ?? ODD_LOCAL[code] ?? (DA_PRES.has(code) ? 2028 : 2026));
+    case 'CE': return LOCAL_BASE['CE:' + code] ?? ODD_LOCAL[code] ?? (CE_PRES.has(code) ? 2028 : 2026);
+    case 'SH': return LOCAL_BASE['SH:' + code] ?? ODD_LOCAL[code] ?? (SH_PRES.has(code) ? 2028 : 2026);
+    case 'DA': return LOCAL_BASE['DA:' + code] ?? ODD_LOCAL[code] ?? (DA_PRES.has(code) ? 2028 : 2026);
     // testületek: a helyek fele kétévente; a páratlan években választó tagállamokban páratlan években
-    case 'CB': return every((ODD_LOCAL[code] ?? 2026) + (r.seat! % 2) * 2);
+    case 'CB': return (ODD_LOCAL[code] ?? 2026) + (r.seat! % 2) * 2;
     default: {
-      const t = String(stRule(w, st, 'muni.time')), spring = t === 'v' && SPRING.has(code), day = spring ? (y: number): number => (code === 'TX' ? onOrAfter(y, 5, 1, 6) : onOrAfter(y, 4, 1, 2)) : electionDay;
+      const t = String(stRule(w, st, 'muni.time')), day = t === 'v' && SPRING.has(code) ? (code === 'TX' ? MAY : APRIL) : NOV;
       const first = t === 'e' || code === 'DC' ? 2026 : 2027; // páros vagy páratlan évek; a változó időzítésű tagállamokban páratlan (modellfeltevés)
-      if (r.k === 'SB') return every(first + (r.seat! % 2) * 2, day);
+      if (r.k === 'SB') { DAY_KIND = day; return first + (r.seat! % 2) * 2; }
       // polgármester: a dokumentált következő választás éve rögzíti a fázist, másutt a település sorszámának párossága (modellfeltevés); a tanács helyeinek fele vele együtt, fele két évvel később
       const { next: doc, nov } = mayorDoc(r.i), m = doc > 0 ? doc : code === 'DC' ? 2026 : first + (r.i % 2) * 2;
-      return every(r.k === 'M' ? m : m + (r.seat! % 2) * 2, nov ? electionDay : day); // a dokumentált kezdőnap erősebb a tagállamra feltételezett tavaszi napnál
+      DAY_KIND = nov ? NOV : day; return r.k === 'M' ? m : m + (r.seat! % 2) * 2; // a dokumentált kezdőnap erősebb a tagállamra feltételezett tavaszi napnál
     }
   }
 }
 /** A tisztség következő rendes választásának napja a megadott nap után (0 = nem választott tisztség). */
 export function nextRegular(w: World, of: OfficeKey, after: number): number {
-  const c = cycleOf(w, of); if (!c) return 0;
-  const y0 = yearOf(after);
-  for (let y = y0; y <= y0 + 24; y++) if (c.up(y)) { const d = c.day(y); if (d > after) return d; }
+  const r = parseOffice(of), st = stateOf(r); if (kindRef(w, r, st) !== 'el') return 0;
+  const rule = termRef(w, r, st), term = Math.max(1, rule), y0 = yearOf(after);
+  if (r.k === 'SU' || r.k === 'SL') { const code = legCode(w, r); for (let y = y0; y <= y0 + 24; y++) if (legUp(r, code, rule, y)) { const d = electionDay(y); if (d > after) return d; } return 0; }
+  const base = baseOf(w, r, st, term), kind = DAY_KIND;
+  for (let y = y0; y <= y0 + 24; y++) if (mod(y - base, term) === 0) { const d = dayIn(kind, y); if (d > after) return d; }
   return 0;
 }
 /** A megválasztott tisztségviselő hivatalba lépésének napja a választás napjából. A tömegesen kezelt helyi testületeknél és tisztségeknél maga a választás napja (a modell egyszerűsítése). */
@@ -409,28 +441,32 @@ export function termStart(w: World, of: OfficeKey, electionDay: number): number 
 }
 /** Létezik-e a tisztség az egységben a hatályos szabályok szerint, és választott-e. */
 export function officeKind(w: World, of: OfficeKey): 'el' | 'app' | 'none' {
-  const us = usOf(w), r = parseOffice(of), st = stateOf(r), u = st >= 0 ? us.st[st] : undefined;
+  const r = parseOffice(of); return kindRef(w, r, stateOf(r));
+}
+const sel = (v: Val): 'el' | 'app' | 'none' => (v === 'e' ? 'el' : v === 'l' || v === 'a' ? 'app' : 'none');
+/** Az `officeKind` a felbontott kulcsra és a tagállamára (`stateOf`). */
+function kindRef(w: World, r: OfficeRef, st: number): 'el' | 'app' | 'none' {
+  const us = usOf(w), u = st >= 0 ? us.st[st] : undefined;
   if (r.k === 'P' || r.k === 'VP') return 'el';
   if (r.k === 'C') return 'app';
   if (r.k === 'J') return r.i >= 0 && r.i < fedNum(w, 'scotus.size') ? 'app' : 'none';
   if (!u) return 'none';
-  const sel = (v: Val): 'el' | 'app' | 'none' => (v === 'e' ? 'el' : v === 'l' || v === 'a' ? 'app' : 'none');
   switch (r.k) {
     case 'H': return r.i >= 1 && r.i <= Math.max(u.hs, u.hsN ?? 0) ? 'el' : 'none';
     case 'D': { const c = stRule(w, st, 'status.cong'); return u.k !== 'state' && (c === 'd' || c === 'r') ? 'el' : 'none'; }
-    case 'S': return u.k === 'state' && classesOf(w, st).includes(r.i) ? 'el' : 'none';
+    case 'S': return u.k === 'state' && hasClass(w, st, r.i) ? 'el' : 'none';
     case 'G': return 'el';
     case 'LG': return !has(w, st, 'gov.lg') || stNum(w, st, 'gov.lg') !== 1 ? 'none' : stRule(w, st, 'gov.lg.elect') === 'x' ? 'app' : stRule(w, st, 'gov.lg.elect') === 'n' ? 'none' : 'el'; // `x`: a szenátus elnöke viseli a címet
     case 'AG': case 'SS': case 'TR': case 'AU': case 'SP': {
       // a választott pénzügyi ellenőr (comptroller, controller) a modellben a számvevői helyen áll
       if (r.k === 'AU' && USPS[st] !== CFO_STATE && stRule(w, st, 'exec.comp') === 'e') return 'el';
       const key = EXEC_KEY[r.k]; if (has(w, st, key)) return sel(stRule(w, st, key));
-      const L = OFF_LETTER[r.k], o = L ? D.stateOfficers().find((x) => x.kind === L && x.st === st) : undefined; // nincs szabálycella (Columbia kerület): a dokumentált tisztségviselő dönt
+      const L = OFF_LETTER[r.k], o = L ? officer(L, st) : undefined; // nincs szabálycella (Columbia kerület): a dokumentált tisztségviselő dönt
       return o ? sel(o.selection) : 'none';
     }
     case 'SU': case 'SL': {
       if (r.k === 'SL' && stNum(w, st, 'leg.uni') === 1) return 'none';
-      const c = u.leg.find((x) => x.k === chamberKey(r)), n = c ? c.n : seatsOf(st, chamberKey(r)).length;
+      const k = chamberKey(r); let n = -1; for (const x of u.leg) if (x.k === k) { n = x.n; break; } if (n < 0) n = seatsOf(st, k).length;
       return r.i >= 0 && r.i < n ? 'el' : 'none';
     }
     case 'CE': { if (!has(w, st, 'cty.exec')) return 'none'; const c = stRule(w, st, 'cty.exec'); return c === 'n' ? 'none' : c === 'a' || countyExec(r.i) ? 'el' : 'none'; }

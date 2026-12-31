@@ -20,7 +20,7 @@ import type { Rng } from '../core/rng.ts';
 import { dexp, dlog, dpow } from '../core/dmath.ts';
 import { ymd } from '../core/calendar.ts';
 import { clamp, clamp01, keys, r4, r4s, rngFor, usOf, usRng, yearAt, yearOf } from './util.ts';
-import { decQ, freeCh } from './cols.ts';
+import { countCh, decQ, freeCh } from './cols.ts';
 import { note, on } from './hooks.ts';
 import { checker } from './check.ts';
 import { count, isReal, num, pct, usLog } from './log.ts';
@@ -28,7 +28,7 @@ import { OF, RUNG, kindOf } from './office.ts';
 import * as D from './data.ts';
 import { raceRules, stNum } from './rules.ts';
 import * as SEATS from './seats.ts';
-import { ownPos, person, setCurrent, setParty, traits } from './people.ts';
+import { currentStamp, ownPos, person, persons, setCurrent, setParty, traits } from './people.ts';
 
 /** A modul saját állapota. A belső kulcsok: párt azonosítója, azon belül az áramlat jele. */
 interface PartyExt {
@@ -134,11 +134,13 @@ export function currentNow(us: UsState, id: PartyId, cu: string): UsCurrent | un
   return undefined;
 }
 
-const norm = (a: number[]): number[] => { let s = 0; for (const x of a) s += x; return s > 0 ? a.map((x) => x / s) : a.map(() => 0); };
+const norm = (a: readonly number[]): number[] => { const n = a.length, o: number[] = new Array(n); let s = 0; for (let i = 0; i < n; i++) s += a[i]; for (let i = 0; i < n; i++) o[i] = s > 0 ? a[i] / s : 0; return o; };
 /** A tagállami pártszervezet áramlat-összetétele (a párt `cur` tömbjének sorrendjében, összege 1), iránya és stílusa (az áramlatok ezzel súlyozott átlaga), ereje 0…1. */
 export function stateMix(us: UsState, st: number, id: PartyId): number[] {
-  const p = party(us, id), c = us.st[st]?.org[id]?.c, a = p.cur.map((x, i) => (x.end === undefined ? Math.max(0, c?.[i] ?? 0) : 0));
-  return a.some((x) => x > 0) ? norm(a) : norm(p.cur.map((x) => (x.end === undefined ? x.wb : 0)));
+  const p = party(us, id), c = us.st[st]?.org[id]?.c, L = p.cur, a: number[] = new Array(L.length); let some = false;
+  for (let i = 0; i < L.length; i++) { const v = L[i].end === undefined ? Math.max(0, c?.[i] ?? 0) : 0; a[i] = v; if (v > 0) some = true; }
+  if (!some) for (let i = 0; i < L.length; i++) a[i] = L[i].end === undefined ? L[i].wb : 0;
+  return norm(a);
 }
 const avg = (p: UsParty, mix: readonly number[], f: 'pos' | 'sty'): number[] => { const o = [0, 0, 0, 0]; let s = 0; p.cur.forEach((c, i) => { const m = mix[i]; if (m > 0) { s += m; for (let a = 0; a < 4; a++) o[a] += m * c[f][a]; } }); return s > 0 ? o.map((x) => x / s) : [...p[f]]; };
 export function statePos(us: UsState, st: number, id: PartyId): number[] { return avg(party(us, id), stateMix(us, st, id), 'pos'); }
@@ -149,7 +151,7 @@ export const viableAt = (access: number): number => 0.02 + 0.1 * clamp01(access)
 /** A tagállamban jelöltet állítani képes pártok (szervezettség és a szavazólapra kerülés szabálya szerint), a legerősebbel kezdve. */
 export function viable(w: World, st: number): PartyId[] {
   const us = usOf(w), thr = viableAt(stNum(w, st, 'access')), out: [PartyId, number, number][] = [];
-  us.par.forEach((p, i) => { if (p.end === undefined && (p.only === undefined || p.only === st)) { const s = orgOf(us, st, p.id); if (s >= thr) out.push([p.id, s, i]); } });
+  for (let i = 0; i < us.par.length; i++) { const p = us.par[i]; if (p.end === undefined && (p.only === undefined || p.only === st)) { const s = orgOf(us, st, p.id); if (s >= thr) out.push([p.id, s, i]); } }
   return out.sort((a, b) => b[1] - a[1] || a[2] - b[2]).map((x) => x[0]);
 }
 /** Két irányvektor távolsága (a négy tengely súlyozott euklideszi távolsága, 0…1; a tengelysúlyok: 1; 1; 0,6; 0,8). */
@@ -306,30 +308,50 @@ interface Census { r: number; f: Record<string, number>; l: Record<string, numbe
 /** A helyek számlálójának munkatömbje (minden hívás nullázza). */
 const TALLY = new Int32Array(1 << 14);
 /** Egy kamara pártkód–áramlat jelpárjainak száma és az áramlatjel nélküli helyek; a két oszlop szövegéhez kötött, mert hónapról hónapra többnyire változatlan. */
-const CODES = new WeakMap<UsChamber, { p: string; c: string; k: [number, number][]; dot: number[] }>();
-function codes(ch: UsChamber): { k: [number, number][]; dot: number[] } {
-  const o = CODES.get(ch); if (o && o.p === ch.p && o.c === ch.c) return o;
-  const m = new Map<number, number>(), dot: number[] = []; for (let i = 0; i < ch.n; i++) { const q = ch.c.charCodeAt(i); if (q === 46) { dot.push(i); continue; } const k = (ch.p.charCodeAt(i) << 7) | q; m.set(k, (m.get(k) ?? 0) + 1); }
-  const r = { p: ch.p, c: ch.c, k: [...m], dot }; CODES.set(ch, r); return r;
+/** `k`: a jelpárok és a számuk egymás után (az áramlatjel nélküli helyek `.` jellel szintén). */
+interface Codes { p: string; c: string; n: number; k: number[] }
+function codes(M: Memo, no: number, ch: UsChamber): number[] {
+  const o = M.ch[no]; if (o && o.p === ch.p && o.c === ch.c && o.n === ch.n) return o.k;
+  const m = new Map<number, number>(); for (let i = 0; i < ch.n; i++) { const k = (ch.p.charCodeAt(i) << 7) | ch.c.charCodeAt(i); m.set(k, (m.get(k) ?? 0) + 1); }
+  const k: number[] = []; for (const [a, b] of m) k.push(a, b); M.ch[no] = { p: ch.p, c: ch.c, n: ch.n, k }; return k;
 }
+/**
+ * A névvel követett helyek (képviselőház és szenátus; nagyvárosi polgármesterek; tagállami tisztségviselők) legutóbb kiolvasott sora részenként: a párt és az áramlat a bejárás sorrendjében
+ * (`''`: áramlat nélküli kitalált betöltő, `REAL`: valós vagy nem dokumentált nevű betöltő). A helyek bélyege (seats.ts: heldStamps) és a személyek áramlatának számlálója (people.ts: currentStamp) érvényesíti.
+ */
+interface Held { s: number; cu: number; p: PartyId[]; c: string[] }
+interface Memo { held: Held[]; ch: Codes[] }
+const MEMO = new WeakMap<UsState, Memo>(), REAL = '*';
+const OFFS = ['AG', 'G', 'LG', 'SS'] as const;
 function census(us: UsState): Map<PartyId, Census> {
   const out = new Map<PartyId, Census>(), get = (id: PartyId): Census => { let c = out.get(id); if (!c) out.set(id, (c = { r: 0, f: {}, l: {}, ln: 0 })); return c; };
-  const now = new Map<string, string>(), succ = (id: PartyId, cu: string | undefined): string => { if (!cu) return ''; const k = id + cu; let v = now.get(k); if (v === undefined) now.set(k, (v = currentNow(us, id, cu)?.id ?? '')); return v; };
-  const one = (h: Pid, p: PartyId, k: number): void => { if (!h || !p) return; const c = get(p), q = isReal(h) || h === UNKNOWN ? '' : succ(p, us.ppl.a[h]?.cu); if (q) c.f[q] = (c.f[q] ?? 0) + k; else if (isReal(h) || h === UNKNOWN) c.r += k; };
+  const now = new Map<PartyId, (string | undefined)[]>(), succ = (id: PartyId, cu: string | undefined): string => { if (!cu) return ''; let a = now.get(id); if (!a) now.set(id, (a = [])); const k = cu.charCodeAt(0) & 127; let v = a[k]; if (v === undefined) a[k] = v = currentNow(us, id, cu)?.id ?? ''; return v; };
+  const A = us.ppl.a, one = (h: Pid, p: PartyId, k: number): void => { if (!h || !p) return; const c = get(p); if (isReal(h) || h === UNKNOWN) { c.r += k; return; } const q = succ(p, A[h]?.cu); if (q) c.f[q] = (c.f[q] ?? 0) + k; };
+  let M = MEMO.get(us); if (!M) MEMO.set(us, (M = { held: [], ch: [] })); const at = SEATS.heldStamps(us), cs = currentStamp(); let nc = 0;
+  /** a rész sora: érvényes emlékből, különben a `read` újra kiolvassa */
+  const held = (i: number, read: (put: (h: Pid, p: PartyId) => void) => void): Held => {
+    const o = M.held[i]; if (o && o.s === at[i] && o.cu === cs) return o; const q: Held = { s: at[i], cu: cs, p: [], c: [] };
+    read((h, p) => { if (!h || !p) { q.p.push(''); q.c.push(''); return; } q.p.push(p); q.c.push(isReal(h) || h === UNKNOWN ? REAL : A[h]?.cu ?? ''); }); return (M.held[i] = q);
+  };
+  /** egy sor elszámolása: ugyanaz, mint a `one` */
+  const tick = (p: PartyId, cu: string, k: number): void => { if (!p) return; const c = get(p); if (cu === REAL) { c.r += k; return; } const q = succ(p, cu); if (q) c.f[q] = (c.f[q] ?? 0) + k; };
   one(us.fed.pres.h, us.fed.pres.p, RW[6]); one(us.fed.vp.h, us.fed.vp.p, RW[4]);
-  for (const s of us.fed.hou) one(s.h, s.p, RW[4]); for (const s of us.fed.sen) one(s.h, s.p, RW[5]);
-  for (const c of us.loc.city) one(c.m.h, c.m.p, RW[1]);
+  const fed = held(0, (put) => { for (const s of us.fed.hou) put(s.h, s.p); for (const s of us.fed.sen) put(s.h, s.p); }), nh = us.fed.hou.length; for (let i = 0; i < fed.p.length; i++) tick(fed.p[i], fed.c[i], i < nh ? RW[4] : RW[5]);
+  const cty = held(1, (put) => { for (const c of us.loc.city) put(c.m.h, c.m.p); }); for (let i = 0; i < cty.p.length; i++) tick(cty.p[i], cty.c[i], RW[1]);
+  const off = held(2, (put) => { for (const u of us.st) for (const k of OFFS) { const o = u.off[k]; if (o) put(o.h, o.p); else put('', ''); } }); let no = 0;
   const byCh = new Map<string, PartyId>(); for (const p of us.par) if (p.end === undefined) byCh.set(p.ch, p.id);
   // a tömörített helyek számlálása pártkód és áramlatjel szerint; a névvel nyilvántartott, áramlatjel nélküli kitalált tagok a saját áramlatukkal számítanak
   const n = TALLY.fill(0);
   for (const u of us.st) {
-    for (const k of keys(u.off)) one(u.off[k].h, u.off[k].p, k === 'G' ? RW[5] : RW[3]);
+    for (let k = 0; k < OFFS.length; k++, no++) tick(off.p[no], off.c[no], k === 1 ? RW[5] : RW[3]);
     for (const ch of u.leg) {
-      const p = ch.p, H = ch.h, T = codes(ch); for (const [k, v] of T.k) n[k] += v;
-      for (const i of T.dot) { const h = H[i]; if (h !== undefined && h.charCodeAt(0) !== 114 && us.ppl.a[h]) one(h, byCh.get(p[i]) ?? '', RW[2]); else n[(p.charCodeAt(i) << 7) | 46]++; }
+      const p = ch.p, H = ch.h, T = codes(M, nc++, ch); for (let j = 0; j < T.length; j += 2) n[T[j]] += T[j + 1];
+      // a sorszám szerint növekvő kulcsok: ugyanaz a sorrend, mint a helyek bejárása
+      for (const s of Object.keys(H)) { const i = +s; if (!(i < ch.n) || ch.c.charCodeAt(i) !== 46) continue; const h = H[i]; if (h !== undefined && h.charCodeAt(0) !== 114 && A[h]) { one(h, byCh.get(p[i]) ?? '', RW[2]); n[(p.charCodeAt(i) << 7) | 46]--; } }
     }
   }
-  for (let k = 0; k < n.length; k++) { if (!n[k]) continue; const id = byCh.get(String.fromCharCode(k >> 7)); if (!id) continue; const c = get(id), cu = String.fromCharCode(k & 127), q = cu === '.' ? '' : succ(id, cu); if (q) c.f[q] = (c.f[q] ?? 0) + n[k] * RW[2]; else c.r += n[k] * RW[2]; }
+  const chs = [...byCh.keys()].map((x) => x.charCodeAt(0)).sort((x, y) => x - y); // csak élő párt jele számít, a jelpárok növekvő sorrendjében
+  for (const pc of chs) for (let k = pc << 7, e = k + 128; k < e; k++) { if (!n[k]) continue; const id = byCh.get(String.fromCharCode(k >> 7)); if (!id) continue; const c = get(id), cu = String.fromCharCode(k & 127), q = cu === '.' ? '' : succ(id, cu); if (q) c.f[q] = (c.f[q] ?? 0) + n[k] * RW[2]; else c.r += n[k] * RW[2]; }
   const lead = [us.fed.pres.h, ...keys(us.fed.lead).map((k) => us.fed.lead[k])];
   for (const h of lead) { const a = h && !isReal(h) ? us.ppl.a[h] : undefined; if (!a || !a.p) continue; const q = succ(a.p, a.cu); if (q) { const c = get(a.p); c.l[q] = (c.l[q] ?? 0) + 1; c.ln++; } }
   return out;
@@ -352,10 +374,15 @@ const fixWb = (p: UsParty): void => { const L = currents(p), a = norm(L.map((c) 
  */
 export function feedMix(w: World, id: PartyId, nat: readonly number[], st: readonly (readonly number[])[], free?: { w: number; pos: readonly number[] }): void {
   const us = usOf(w), p = party(us, id), x = ext(us); if (p.end !== undefined) return;
-  const first = us.at.m === us.d0 && !x.fed[id], k = first ? 1 : R_MIX, tgt = (a: readonly number[] | undefined): number[] | null => { if (!a) return null; const b = p.cur.map((c, i) => (c.end === undefined && a[i] > 0 ? a[i] : 0)); return b.some((v) => v > 0) ? norm(b) : null; };
+  const first = us.at.m === us.d0 && !x.fed[id], k = first ? 1 : R_MIX, L = p.cur, n = L.length, on: boolean[] = L.map((c) => c.end === undefined), b: number[] = new Array(n).fill(0);
+  /** a célarányok a közös `b` munkatömbben (a következő hívásig érvényes) */
+  const tgt = (a: readonly number[] | undefined): number[] | null => { if (!a) return null; let s = 0; for (let i = 0; i < n; i++) { const v = on[i] && a[i] > 0 ? a[i] : 0; b[i] = v; s += v; } if (!(s > 0)) return null; for (let i = 0; i < n; i++) b[i] /= s; return b; };
   const t = tgt(nat);
   if (t) { p.cur.forEach((c, i) => { if (c.end === undefined) c.wb += k * (t[i] - c.wb); }); fixWb(p); }
-  us.st.forEach((u, s) => { const o = u.org[id], a = o && tgt(st[s]); if (o && a) o.c = r4s(p.cur.map((c, i) => (c.end === undefined ? (o.c[i] ?? 0) + k * (a[i] - (o.c[i] ?? 0)) : 0))); });
+  for (let s = 0; s < us.st.length; s++) {
+    const o = us.st[s].org[id], a = o && tgt(st[s]); if (!o || !a) continue;
+    const c = o.c, q: number[] = new Array(n); for (let i = 0; i < n; i++) { const v = c[i] ?? 0; q[i] = on[i] ? r4(v + k * (a[i] - v)) : 0; } o.c = q;
+  }
   if (free && free.w > 0) { const o = x.fr[id], e = o ? 0.1 : 1; x.fr[id] = r4s([free.w, ...free.pos].map((v, i) => (o ? o[i] + e * (v - o[i]) : v))); } else if (x.fr[id]) { x.fr[id][0] = r4(0.9 * x.fr[id][0]); if (x.fr[id][0] < 0.005) delete x.fr[id]; }
   if (first) {
     x.fed[id] = 1; const prev = p.pos, ps = p.sty; weigh(us, p, undefined);
@@ -429,25 +456,31 @@ const unique = (n: string, used: readonly string[], f: (i: number) => string): s
 const roman = (i: number): string => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][i] ?? String(i);
 
 /** Az áramlat vezető alakja: a pályalépcsőn legmagasabb, azonos fokon a legismertebb kitalált tagja (tisztség nélkül csak ismert szereplő). */
-function heads(us: UsState, all: () => readonly UsPerson[], half: boolean): void {
-  let best: Map<string, [number, Pid]> | null = null;
-  const rank = (): Map<string, [number, Pid]> => { best = new Map(); for (const a of all()) { if (!a.p || !a.cu || !active(a)) continue; const s = (a.of ? RUNG[kindOf(a.of)] : 0) + 2 * a.fame; if (s < 1) continue; const k = a.p + '/' + a.cu, b = best.get(k); if (!b || s > b[0]) best.set(k, [s, a.id]); } return best; }; // csak akkor kell, ha valamelyik áramlatnak nincs hivatalban maradó vezető alakja
+function heads(us: UsState, half: boolean): void {
+  // a vezető alak nélkül maradt áramlatok pártonként; a személytárat csak akkor kell bejárni, ha van ilyen
+  let want: Map<PartyId, { c: UsCurrent; s: number; id: Pid }[]> | null = null;
   for (const p of us.par) for (const c of p.cur) {
     if (c.end !== undefined) continue; const h = c.head ? us.ppl.a[c.head] : undefined;
     // a hivatalban lévő vezető alak marad, amíg az áramlat aktív tagja; különben a legerősebb tag lép a helyére
     if (h && active(h) && h.p === p.id && h.cu === c.id) continue;
     if (!half && !c.head && p.cur.length < 2) continue; // az egyetlen áramlatú kis pártok vezető alakját félévente keresi
-    const b = (best ?? rank()).get(p.id + '/' + c.id); if (b) c.head = b[1]; else delete c.head;
+    want ??= new Map(); const L = want.get(p.id), e = { c, s: 0, id: '' }; if (L) L.push(e); else want.set(p.id, [e]);
   }
+  if (!want) return;
+  for (const a of persons(us)) {
+    const L = a.p ? want.get(a.p) : undefined; if (!L) continue; const cu = a.cu; if (!cu) continue;
+    for (const e of L) { if (e.c.id !== cu) continue; if (!active(a)) break; const s = (a.of ? RUNG[kindOf(a.of)] : 0) + 2 * a.fame; if (s >= 1 && s > e.s) { e.s = s; e.id = a.id; } }
+  }
+  for (const L of want.values()) for (const e of L) if (e.id) e.c.head = e.id; else delete e.c.head;
 }
 
 /** Új áramlat: ha a párt szavazóinak nagy része minden áramlattól távol van, és van kitalált szereplő, aki köré szerveződhet. */
-function birth(w: World, us: UsState, p: UsParty, all: () => readonly UsPerson[], r: Rng): void {
+function birth(w: World, us: UsState, p: UsParty, r: Rng): void {
   const x = ext(us), fr = x.fr[p.id], L = currents(p), roll = r.f(); if (!fr || fr[0] < M.bornW || L.length >= CAPS.currents) return;
   const at = fr.slice(1), near = nearest(L, at); if (!near || dist(near.pos, at) < M.bornD) return;
   if (roll >= M.bornH * clamp((fr[0] - M.bornW) / 0.1, 0.2, 2) * clamp01(1 - L.length / 7)) return;
   let who: UsPerson | undefined, bd = 0.25;
-  for (const a of all()) { if (a.p !== p.id || !active(a) || L.some((c) => c.head === a.id) || (a.of ? RUNG[kindOf(a.of)] : 0) + 3 * a.fame < 2 || traits(a)[0] < 0.5) continue; const d = dist(ownPos(a), at); if (d < bd) { bd = d; who = a; } }
+  for (const a of persons(us)) { if (a.p !== p.id || !active(a) || L.some((c) => c.head === a.id) || (a.of ? RUNG[kindOf(a.of)] : 0) + 3 * a.fame < 2 || traits(a)[0] < 0.5) continue; const d = dist(ownPos(a), at); if (d < bd) { bd = d; who = a; } }
   if (!who) return;
   const wt = clamp(0.4 * fr[0], 0.05, 0.15), nm = nameFor(at, p.pos)[0], n = unique(nm, L.map((c) => c.n), (i) => (i === 2 ? 'új ' + nm : `${i}. ${nm}`)), d = dist(near.pos, at), c = addCurrent(us, p, n, at, near.sty, wt, w.day); if (!c) return;
   count(w, 'par.curNew'); setCurrent(w, who.id, c.id); c.head = who.id; c.mom = 0.2;
@@ -477,8 +510,8 @@ function drift(us: UsState, p: UsParty, opp: UsParty | undefined, idx: number, r
   }
 }
 function month(w: World): void {
-  const us = usOf(w), x = ext(us), r = stream(w), idx = polarisation(us), top = majors(us), cen = census(us); let ppl: UsPerson[] | undefined; const all = (): readonly UsPerson[] => (ppl ??= PEOPLE(us));
-  heads(us, all, ymd(w.day).m % 6 === 1);
+  const us = usOf(w), x = ext(us), r = stream(w), idx = polarisation(us), top = majors(us), cen = census(us);
+  heads(us, ymd(w.day).m % 6 === 1);
   for (const p of live(us)) {
     drift(us, p, p === top[0] ? top[1] : p === top[1] ? top[0] : undefined, idx, r);
     p.dis = r4(p.dis * F_DIS);
@@ -492,7 +525,7 @@ function month(w: World): void {
       const wt = c.w, wb = c.wb, t = endCurrent(w, p, c); count(w, 'par.curEnd');
       usLog(w, { k: 'party', lv: 'F', t: `Megszűnt önálló áramlatként: ${c.n} (${p.n}).`, p: [p.id], wt: 0.5, why: [`befolyása ${M.dieM} hónapon át ${pct(M.dieW, 0)} alatt maradt (utoljára ${pct(wt)})`, `súlya a párt előválasztási szavazói között ${pct(wb)}`], fx: t ? [`támogatói ide kerültek: ${t.n}`] : [] });
     }
-    birth(w, us, p, all, r);
+    birth(w, us, p, r);
   }
 }
 
@@ -523,7 +556,7 @@ function year(w: World): void {
   // szervezetek a szimulált állapotból
   const last = [...us.el.hist].reverse().find((h) => h.stm !== undefined), stm = last ? decQ('cyc.stm', last.stm!) : undefined, v24 = D.leanShare('st', 2024);
   const vx = us.x?.voters, vs = vx?.sv, op = vx?.op; // a kis pártok tagállami szavazata és a választási rend beépült változása (voters.ts írja, az éves lépésben ez a modul előtt fut)
-  const seats = us.st.map((u) => { const o: Record<string, number> = {}; for (const ch of u.leg) for (let i = 0; i < ch.n; i++) o[ch.p[i]] = (o[ch.p[i]] ?? 0) + 1 / ch.n / u.leg.length; return o; });
+  const seats = us.st.map((u) => { const o: Record<string, number> = {}; for (const ch of u.leg) { const by = countCh(ch.p), q = 1 / ch.n / u.leg.length; for (let k = 0; k < 128; k++) if (by[k]) { const id = String.fromCharCode(k); let v = o[id] ?? 0; for (let i = by[k]; i > 0; i--) v += q; o[id] = v; } } return o; }); // helyenkénti összeadás: a kerekítés rendje kötött
   for (const p of live(us)) {
     us.st.forEach((u, st) => {
       if (p.only !== undefined && p.only !== st) return;

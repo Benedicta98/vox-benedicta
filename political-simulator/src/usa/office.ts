@@ -43,9 +43,39 @@ const idx = (s: string, of: OfficeKey, min = 0): number => {
 };
 const NO_INDEX = new Set<string>(['P', 'VP', 'G', 'LG', 'AG', 'SS', 'TR', 'AU', 'SP', 'D']), WITH_INDEX = new Set<string>(['H', 'S', 'SU', 'SL']);
 /** A kulcs felbontása. Nem szabályos alakú kulcsra (`H:AL-01`, `CC:0`, `P:1`) hibát dob: két különböző szöveg nem jelölheti ugyanazt a tisztséget. */
-export function parseOffice(of: OfficeKey): OfficeRef { let r = PARSED.get(of); if (!r) { r = parse(of); if (PARSED.size >= 60000) PARSED.clear(); PARSED.set(of, r); } return r; }
+export function parseOffice(of: OfficeKey): OfficeRef { return direct(of) ?? mapped(of); }
+function mapped(of: OfficeKey): OfficeRef { let r = PARSED.get(of); if (!r) { r = parse(of); if (PARSED.size >= 60000) PARSED.clear(); PARSED.set(of, r); } return r; }
 /** A már felbontott kulcsok (a kulcs tiszta függvénye; a visszaadott tárgy közös, ezért csak olvasható). */
 const PARSED = new Map<OfficeKey, OfficeRef>();
+/**
+ * A gyakori, szabályos alakú kulcsok (tagállami tisztségek, `H/S/SU/SL:<ÁL>-<n>`, megyei tisztségek, polgármester, nagyvárosi tanács) közvetlen címzéssel, szövegkivonat nélkül: fajtánként egy tár, a sorszám szerint.
+ * Bármely más alakra (hibás kulcs, ismeretlen tagállam, nagy sorszám, megyei testület, iskolaszék) `undefined`: azt a `parse` bontja fel vagy utasítja el. A tár mérete a fajták számával és a `SPAN` értékekkel korlátos.
+ */
+const ONE = 1, SEATS = 2, PLACE = 3, COUNCIL = 4, SEAT_SPAN = 512, PLACE_SPAN = 40000, CITY_SPAN = 1024, CHAIR_SPAN = 64;
+const SHAPE = new Uint8Array(702); for (const k of ['G', 'LG', 'AG', 'SS', 'TR', 'AU', 'SP', 'D']) SHAPE[slotOf(k)] = ONE; for (const k of ['H', 'S', 'SU', 'SL']) SHAPE[slotOf(k)] = SEATS; for (const k of ['CE', 'SH', 'DA', 'M']) SHAPE[slotOf(k)] = PLACE; SHAPE[slotOf('CC')] = COUNCIL;
+function slotOf(k: string): number { return k.length === 1 ? k.charCodeAt(0) - 65 : 26 + two(k); }
+const REFS: ((OfficeRef | undefined)[] | undefined)[] = new Array<(OfficeRef | undefined)[] | undefined>(702).fill(undefined);
+function direct(of: OfficeKey): OfficeRef | undefined {
+  const n = of.length; if (n < 3) return undefined;
+  const a = of.charCodeAt(0) - 65; if (a < 0 || a > 25) return undefined; let k = a, p = 2;
+  if (of.charCodeAt(1) !== 58) { const b = of.charCodeAt(1) - 65; if (b < 0 || b > 25 || of.charCodeAt(2) !== 58) return undefined; k = 26 + 26 * a + b; p = 3; }
+  const sh = SHAPE[k]; if (sh === 0) return undefined; let at = 0;
+  if (sh === ONE || sh === SEATS) {
+    if (n < p + 2) return undefined; const x = of.charCodeAt(p) - 65, y = of.charCodeAt(p + 1) - 65; if (x < 0 || x > 25 || y < 0 || y > 25) return undefined;
+    at = ST_IDX[26 * x + y]; if (at < 0) return undefined; p += 2;
+    if (sh === ONE) { if (n !== p) return undefined; } else { if (n < p + 2 || of.charCodeAt(p) !== 45) return undefined; p++; at *= SEAT_SPAN; }
+  }
+  if (sh === COUNCIL) {
+    let i = 0, q = p, d = 0; for (; q < n && (d = of.charCodeAt(q)) !== 45; q++) { if (d < 48 || d > 57 || q - p > 3) return undefined; i = 10 * i + d - 48; }
+    if (q === p || q >= n - 1 || i >= CITY_SPAN || (q - p > 1 && of.charCodeAt(p) === 48)) return undefined; p = q + 1; if (n - p > 2 || (n - p > 1 && of.charCodeAt(p) === 48)) return undefined;
+    let s = 0; for (; p < n; p++) { d = of.charCodeAt(p); if (d < 48 || d > 57) return undefined; s = 10 * s + d - 48; } if (s >= CHAIR_SPAN) return undefined; at = i * CHAIR_SPAN + s;
+  } else if (sh !== ONE) {
+    if (p >= n || n - p > 5 || (n - p > 1 && of.charCodeAt(p) === 48)) return undefined; let i = 0; for (; p < n; p++) { const d = of.charCodeAt(p) - 48; if (d < 0 || d > 9) return undefined; i = 10 * i + d; }
+    if (i >= (sh === SEATS ? SEAT_SPAN : PLACE_SPAN)) return undefined; at += i;
+  }
+  const T = (REFS[k] ??= new Array<OfficeRef | undefined>(sh === ONE ? USPS.length : sh === SEATS ? USPS.length * SEAT_SPAN : sh === PLACE ? PLACE_SPAN : CITY_SPAN * CHAIR_SPAN).fill(undefined));
+  return (T[at] ??= parse(of));
+}
 function parse(of: OfficeKey): OfficeRef {
   const c = of.indexOf(':');
   if (c < 0) { if (of !== 'P' && of !== 'VP') throw new Error('hibás tisztségkulcs: ' + of); return { k: of as OfficeKind, st: -1, i: -1 }; }
@@ -61,6 +91,7 @@ function parse(of: OfficeKey): OfficeRef {
 
 /** A kulcs fajtája. Az ismert fajtákra mindig a `KINDS_OF` közös szövegét adja (a táblák így gyorsan olvashatók vele). */
 export function kindOf(of: OfficeKey): OfficeKind {
+  if (of.charCodeAt(1) === 58) { const k = KIND_AT[of.charCodeAt(0) - 65]; if (k !== undefined) return k; } // egybetűs jel (a leggyakoribb alak)
   const c = of.indexOf(':'), n = c < 0 ? of.length : c, i = n === 1 ? of.charCodeAt(0) - 65 : n === 2 ? 26 + two(of) : -1, k = i >= 0 ? KIND_AT[i] : undefined;
   return k ?? ((c < 0 ? of : of.slice(0, c)) as OfficeKind);
 }

@@ -15,6 +15,7 @@
 import type { PartyId, World } from '../world/types.ts';
 import { CAPS, type OfficeKey, type Pid, type UsEntry, type UsLevel, type UsLog, type UsState } from './types.ts';
 import { badInAll, isStrict } from './guard.ts';
+import { levelOf } from './office.ts';
 import { realNameIn } from './realkeys.ts';
 
 /** Eseményfajták: felirat és alapsúly (0…1; a megőrzés és a hírküszöb alapja). Új fajtát ide kell felvenni. */
@@ -125,10 +126,18 @@ export type RealOfficeCheck = (w: World, ev: PersonEvent, pid: Pid, of: OfficeKe
 let realOffice: RealOfficeCheck = () => 'a tisztségek ellenőrzője nincs bekötve';
 export const setRealOffice = (f: RealOfficeCheck): void => { realOffice = f; };
 
+/** `realNameIn` gyors előszűrővel: névhez legalább két nagybetűvel kezdődő szó kell, tehát a kettőnél kevesebb nagybetűt tartalmazó szövegben nem lehet. */
+function named(s: string): string | null {
+  let n = 0; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); if ((c >= 65 && c <= 90) || (c >= 192 && c <= 222 && c !== 215) || c === 336 || c === 368) if (++n > 1) return realNameIn(s); }
+  return null;
+}
+const firstNamed = (a: readonly string[]): string | null => { for (const s of a) { const n = named(s); if (n) return n; } return null; };
+/** A nem üres szövegek, legfeljebb `max`, a megengedett hosszra vágva. */
+const texts = (a: readonly string[] | undefined, max: number): string[] => { const o: string[] = []; if (a) for (const s of a) { if (o.length >= max) break; if (s) o.push(cut(s)); } return o; };
 function push(w: World, x: LogIn, helper: boolean): UsEntry | null {
   const us = w.us; if (!us) return null;
   const L = us.log, kd = KINDS[x.k];
-  let a = (x.a ?? []).filter((s): s is Pid => !!s), t = x.t, why = x.why.filter((s) => !!s).slice(0, CAPS.why).map(cut), fx = (x.fx ?? []).filter((s) => !!s).slice(0, CAPS.fx).map(cut);
+  let a: Pid[] = [], t = x.t, why = texts(x.why, CAPS.why), fx = texts(x.fx, CAPS.fx); if (x.a) for (const s of x.a) if (s) a.push(s);
   const real = a.some(isReal);
   if (real && !helper) {
     // szabad szövegű bejegyzés nem nevezhet meg valós személyt: a személy kimarad, a helyőrző semleges megnevezést kap
@@ -137,7 +146,7 @@ function push(w: World, x: LogIn, helper: boolean): UsEntry | null {
     a = a.map((pid) => (isReal(pid) ? '' : pid));
   }
   // személynév a tárolt szövegben csak helyőrzővel állhat
-  const nm = realNameIn(t) ?? why.map(realNameIn).find((s) => !!s) ?? fx.map(realNameIn).find((s) => !!s);
+  const nm = named(t) ?? firstNamed(why) ?? firstNamed(fx);
   if (nm) { violation(us, `valós név a bejegyzés szövegében (${x.k}): ${nm}`); if (realNameIn(t)) return null; why = why.filter((s) => !realNameIn(s)); if (!why.length) why = [WHY.none]; fx = fx.filter((s) => !realNameIn(s)); }
   if (real && helper) {
     const bad = badInAll([...why, ...fx]) ?? [...why, ...fx].find((s) => !/\d/.test(s) && !FIXED.has(s));
@@ -149,7 +158,7 @@ function push(w: World, x: LogIn, helper: boolean): UsEntry | null {
   if (fx.length) e.fx = fx;
   if (a.length) e.a = a;
   if (x.o && x.o.length) e.o = x.o;
-  const p = (x.p ?? []).filter((s): s is PartyId => !!s); if (p.length) e.p = [...new Set(p)];
+  if (x.p) { const p: PartyId[] = []; for (const s of x.p) if (s && !p.includes(s)) p.push(s); if (p.length) e.p = p; }
   L.e.push(e); L.s[x.k] = (L.s[x.k] ?? 0) + 1;
   prune(L, x.lv);
   return e;
@@ -190,7 +199,7 @@ const PE_KIND: Record<PersonEvent, LogKind> = { seat: 'person', pend: 'doc', can
  * elhagyott, illetve a rá váró tisztséghez köthető (seats.ts: `setRealOffice`). A szint a tisztségből következik, ha nincs megadva.
  */
 export function personEvent(w: World, ev: PersonEvent, pid: Pid, of: OfficeKey, o: { why?: string[]; fx?: string[]; lv?: UsLevel; u?: string; k?: LogKind; p?: PartyId[]; wt?: number; d?: number } = {}): UsEntry | null {
-  const lv = o.lv ?? (/^(P|VP|C:|J:|H:|D:|S:)/.test(of) ? 'F' : /^(G|LG|AG|SS|TR|AU|SP|SU|SL):/.test(of) ? 'S' : 'L');
+  const lv = o.lv ?? levelOf(of);
   const k = o.k ?? PE_KIND[ev];
   if (isReal(pid) && !REAL_KINDS.has(k)) { const us = w.us; if (us) violation(us, `valós személy nem nevezhető meg ilyen eseményben: ${k}`); return null; }
   if (isReal(pid)) { const us = w.us, bad = us ? realOffice(w, ev, pid, of) : null; if (us && bad) { violation(us, `valós személy nem köthető ehhez a tisztséghez (${ev}, ${of}): ${bad}`); return null; } }

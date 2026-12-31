@@ -28,7 +28,7 @@ import { checker } from './check.ts';
 import { nextDue, schedule, unschedule } from './calendar.ts';
 import { electionDay, nextRegular, officeKind, raceRules, stNum, stRule, termStart } from './rules.ts';
 import { chamber, elect, electChamber, electOf, exists, holder, nextInLine, officeOf, putSeat, seat, station, stations, vacate, type Holder } from './seats.ts';
-import { create, isFict, isLatent, latentKey, partyOf, person, promote } from './people.ts';
+import { create, isFict, isLatent, latentKey, partyOf, person, persons, promote } from './people.ts';
 import { drawCurrent, label, live, majors, orgOf, statePos } from './parties.ts';
 import { lean, question } from './voters.ts';
 import { batch, conclude, decide, defeat, emerge, incumbentRuns, raceOf, settle, type BatchOut, type BatchSeat } from './race.ts';
@@ -37,6 +37,11 @@ import { cycleFor, isPresYear } from './elect-federal.ts';
 /** Kiírt visszahívási szavazás: a kezdeményezés és a szavazás napja, az érintett kitalált tisztségviselő, az okok. */
 interface Recall { d0: number; due: number; h: Pid; why: string[] }
 declare module './types.ts' { interface UsExt { 'elect-state'?: { rc: Record<OfficeKey, Recall> } } }
+
+/** Egy tömörített oszlop jelkódjai, illetve vissza (a tömeges átírás így jelenként nem foglal új szöveget). Az oszlopok minden jele ASCII (cols.ts, types.ts: PCH). */
+const TO = new TextEncoder(), FROM = new TextDecoder();
+export const codes = (s: string): Uint8Array => TO.encode(s);
+export const text = (a: Uint8Array): string => (a.length > 256 ? FROM.decode(a) : String.fromCharCode.apply(null, a as unknown as number[]));
 
 type Ch = 'U' | 'L';
 type StKind = 'G' | 'LG' | 'AG' | 'SS' | 'TR' | 'AU' | 'SP';
@@ -80,19 +85,33 @@ const RC_BASE = 0.46, RC_SLOPE = 0.0055, RC_SCY = 0.12;
 export function governorUp(w: World, st: number, y: number): boolean { const d = nextRegular(w, OF.st('G', st), dayOf(y, 1, 1) - 1); return d > 0 && yearOf(d) === y; }
 
 interface Up { seats: number[]; day: number }
-/** Egy kamara rendje adott szabályértékek mellett csak az adatcsomag körzeteitől függ: a kulcsban minden, a rendet meghatározó szabályérték szerepel, így az eredmény világok között is megőrizhető. */
-const MEMO = new Map<string, Up>();
+/**
+ * Egy kamara rendje adott szabályértékek mellett csak az adatcsomag körzeteitől függ: a tételben minden, a rendet meghatározó szabályérték szerepel, így az eredmény világok között is megőrizhető.
+ * `up`: évenként a soron lévő helyek; `from`, `to`: helyenként a legutóbb kérdezett nap és az utána következő rendes választás (a kettő közé eső napokra ugyanaz a válasz).
+ */
+interface Order { n: number; term: number | string; stg: number | string; uni: number | string; up: Map<number, Up>; from: Int32Array; to: Int32Array }
+/** Kamaránként (tagállam × 2 + a kamara fajtája) az eddig látott szabályértékek rendje. */
+const ORDERS: Order[][] = [];
 /** A csoportokban választó kamarák rendjének kódjai (az adatcsomag `leg.*.stagger` értékei). */
-const staggered = (w: World, st: number, p: 'leg.u.' | 'leg.l.'): boolean => ['h', '244'].includes(String(stRule(w, st, `${p}stagger`)));
+const staggered = (stg: number | string): boolean => stg === 'h' || String(stg) === '244';
+function orderOf(w: World, st: number, k: Ch, n: number): Order {
+  const u = k === 'U', term = stRule(w, st, u ? 'leg.u.term' : 'leg.l.term'), stg = stRule(w, st, u ? 'leg.u.stagger' : 'leg.l.stagger'), uni = stRule(w, st, 'leg.uni'), L = (ORDERS[2 * st + (u ? 0 : 1)] ??= []);
+  for (const o of L) if (o.n === n && o.term === term && o.stg === stg && o.uni === uni) return o;
+  if (L.length >= 8) L.length = 0;
+  const o: Order = { n, term, stg, uni, up: new Map(), from: new Int32Array(n), to: new Int32Array(n) }; L.push(o); return o;
+}
 function upAt(w: World, st: number, k: Ch, y: number): Up {
   const us = usOf(w), c = chamber(us, st, k); if (!c) return { seats: [], day: 0 };
-  const p = k === 'U' ? 'leg.u.' : 'leg.l.', key = `${st}${k}|${c.n}|${stRule(w, st, `${p}term`)}|${stRule(w, st, `${p}stagger`)}|${stRule(w, st, 'leg.uni')}|${y}`, hit = MEMO.get(key); if (hit) return hit;
+  const N = orderOf(w, st, k, c.n), hit = N.up.get(y); if (hit) return hit;
   const a = dayOf(y, 1, 1) - 1, out: Up = { seats: [], day: 0 };
   // ahol a szabály nem lépcsőzetes, minden hely egyszerre választ: egyetlen hely rendje az egész kamaráé (a tests/usa-elect-state.test.ts helyenként ellenőrzi)
-  if (!staggered(w, st, p)) { const d = nextRegular(w, OF.leg(st, k, 0), a); if (d > 0 && yearOf(d) === y) { out.day = d; for (let i = 0; i < c.n; i++) out.seats.push(i); } }
-  else for (let i = 0; i < c.n; i++) { const d = nextRegular(w, OF.leg(st, k, i), a); if (d > 0 && yearOf(d) === y) { out.seats.push(i); out.day = d; } }
-  if (MEMO.size > 4000) MEMO.clear();
-  MEMO.set(key, out); return out;
+  if (!staggered(N.stg)) { const d = nextRegular(w, OF.leg(st, k, 0), a); if (d > 0 && yearOf(d) === y) { out.day = d; for (let i = 0; i < c.n; i++) out.seats.push(i); } }
+  else {
+    const of = keysOf(st, k, c.n).of, end = dayOf(y + 1, 1, 1);
+    for (let i = 0; i < c.n; i++) { let d = N.to[i]; if (!(d > a && N.from[i] <= a)) { d = nextRegular(w, of[i], a); if (d > 0) { N.from[i] = a; N.to[i] = d; } } if (d > 0 && d < end) { out.seats.push(i); out.day = d; } }
+  }
+  if (N.up.size > 40) N.up.clear();
+  N.up.set(y, out); return out;
 }
 export function seatsUp(w: World, st: number, k: 'U' | 'L', y: number): number[] { return upAt(w, st, k, y).seats.slice(); }
 /** A kamara következő rendes választásának napja a megadott nap után (0 = nincs). */
@@ -105,10 +124,13 @@ function officesOn(w: World, st: number, day: number): OfficeKey[] {
 }
 /** A kormányzóhelyettest a kormányzóval közös jelöléssel választják. */
 const joint = (w: World, st: number): boolean => stRule(w, st, 'gov.lg.elect') === 'j' && officeKind(w, OF.st('LG', st)) === 'el';
+const legsOn = (w: World, st: number, y: number, day: number): boolean => usOf(w).st[st].leg.some((c) => upAt(w, st, c.k, y).day === day);
+/** Választ-e bármelyik egység a megadott évben (a megőrzött kamarai rendek előbb, mert olcsóbbak). */
+const anyState = (w: World, y: number): boolean => { const S = usOf(w).st, day = electionDay(y); return S.some((_, st) => legsOn(w, st, y, day)) || S.some((_, st) => officesOn(w, st, day).length > 0); };
 /** A tagállam általános választásának napja a megadott évben (0 = abban az évben nincs). A tagállami tisztségek rendes választását jelenti; szövetségi versenyek nem számítanak. */
 export function stateElectionDay(w: World, st: number, y: number): number {
   const us = usOf(w), day = electionDay(y); if (!us.st[st]) return 0;
-  return officesOn(w, st, day).length > 0 || us.st[st].leg.some((c) => upAt(w, st, c.k, y).day === day) ? day : 0;
+  return legsOn(w, st, y, day) || officesOn(w, st, day).length > 0 ? day : 0;
 }
 
 /** A naptár felvétele 26 hónapra előre: a páratlan évek általános választási napjai, és a nem ekkorra eső rendes választások. A páros évek `gen` tételét az elect-federal.ts ütemezi. */
@@ -116,7 +138,7 @@ function plan(w: World): void {
   const us = usOf(w), y0 = yearOf(w.day);
   for (let y = y0; y <= y0 + 3; y++) {
     const d = electionDay(y); if (y % 2 === 0 || d <= w.day || d > w.day + AHEAD) continue;
-    if (us.st.some((_, st) => stateElectionDay(w, st, y) > 0)) schedule(w, d, 'gen', String(y));
+    if (anyState(w, y)) schedule(w, d, 'gen', String(y));
   }
   us.st.forEach((_, st) => {
     for (const k of KINDS) {
@@ -188,9 +210,9 @@ function voteOffices(w: World, list: readonly OfficeKey[], day: number): void {
     const res = decide(w, r, 'gen'); if (res) conclude(w, r, res);
   }
   if (!rest.length) return;
-  const no = busy(us), kind = voteKind(w, y, day);
+  const no = busy(us), kind = voteKind(w, y, day), par = rest.map((of) => raceRules(w, of).partisan);
   for (const part of [true, false]) {
-    const own = rest.filter((of) => raceRules(w, of).partisan === part); if (!own.length) continue;
+    const own = rest.filter((_, i) => par[i] === part); if (!own.length) continue;
     const S = own.map((of) => { const h = holder(us, of)!; return batchSeat(us, of, h, !h.h || no.has(h.h)); }), out = batch(w, S, { day, kind, partisan: part });
     S.forEach((x, i) => applyOffice(w, x, out[i], day));
   }
@@ -226,7 +248,8 @@ const LATE = 120;
 function lastHist(us: UsState, day: number): UsCycle | undefined { for (let i = us.el.hist.length - 1; i >= 0; i--) { const c = us.el.hist[i]; if (c.k !== 'sp' && c.d <= day) return day - c.d <= LATE ? c : undefined; } return undefined; }
 function flips(c: UsCycle): number[] { const f = c.fl ?? []; while (f.length < 4) f.push(0); return (c.fl = f); }
 /** A többséget adó párt egy összetételben (a betöltött helyek több mint fele; seats.ts-szel egyező szabály). */
-function majority(us: UsState, col: string): PartyId[] { const t = tally(us, col), n = t.n - t.vacant; if (n > 0 && t.np === n) return [NONPART]; for (const id of keys(t.seats)) if (2 * t.seats[id] > n) return [id]; return []; }
+const majority = (us: UsState, col: string): PartyId[] => ahead(tally(us, col));
+function ahead(t: ReturnType<typeof tally>): PartyId[] { const n = t.n - t.vacant; if (n > 0 && t.np === n) return [NONPART]; for (const id of keys(t.seats)) if (2 * t.seats[id] > n) return [id]; return []; }
 const control = (us: UsState, c: UsChamber): string[] => (c.nx ? majority(us, c.nx.p) : c.ctl);
 /** Kormányzók, irányított kamarák, egységes kormányzások a választás utáni állás szerint (a megválasztott, de még hivatalba nem lépett tisztségviselőkkel; csak a tagállamok). */
 function refresh(w: World, c: UsCycle): void {
@@ -242,43 +265,40 @@ function refresh(w: World, c: UsCycle): void {
 }
 
 // ---------------------------------------------------------------- törvényhozások
-interface Todo { st: number; c: UsChamber; day: number; up: number[]; seats: BatchSeat[]; h: (Pid | '')[] }
+/** `np`: pártonkívüli kamara, `at`: a kamara első helye a pártjelleg szerinti közös listában. */
+interface Todo { st: number; c: UsChamber; up: number[]; np: boolean; at: number }
 const unitKey = (st: number, k: Ch, i: number): string => `${k === 'U' ? 'su' : 'sl'}:${USPS[st]}-${i}`;
 /** A kamarák helyeinek tisztség- és területkulcsai (a tagállam, a kamara és a sorszám tiszta függvényei): a tömeges választások minden alkalommal ugyanezt a néhány ezer szöveget használják. */
 const KEYS = new Map<string, { of: OfficeKey[]; u: string[] }>();
 function keysOf(st: number, k: Ch, n: number): { of: OfficeKey[]; u: string[] } { const id = k + st; let o = KEYS.get(id); if (!o) KEYS.set(id, (o = { of: [], u: [] })); for (let i = o.of.length; i < n; i++) { o.of.push(OF.leg(st, k, i)); o.u.push(unitKey(st, k, i)); } return o; }
 /** A törvényhozási helyek mai tartalma tömeges bemenetként. Nyitott a hely, ha betöltetlen, vagy a névvel nyilvántartott (kitalált) tagja más tisztségre választott vagy ott döntés előtt áll. */
 function legSeat(st: number, c: UsChamber, i: number, no: ReadonlySet<Pid>): BatchSeat {
-  const q = keysOf(st, c.k, c.n), s: BatchSeat = { of: q.of[i], u: q.u[i], ch: c.p[i], y: yearAt(c.y, i), o: c.o[i] }, h = c.h[i];
-  if (c.p[i] === EMPTY || (h !== undefined && isFict(h) && no.has(h))) s.open = true; return s;
+  const q = keysOf(st, c.k, c.n), h = c.h[i], ch = c.p[i];
+  return { of: q.of[i], u: q.u[i], ch, y: yearAt(c.y, i), o: c.o[i], open: ch === EMPTY || (h !== undefined && isFict(h) && no.has(h)) ? true : undefined };
 }
 /** Az új tag jele a pártonkívüli kamarában mindig `~` (a tömbjel csak összesített becslésben használatos). */
 const legCh = (np: boolean, x: BatchOut): string => (np || x.ch === 'A' || x.ch === 'B' ? NONPART : x.ch);
 function voteLegislatures(w: World, day: number): { flips: number; seats: number; up: number } {
-  const us = usOf(w), y = yearOf(day), no = busy(us), jobs: Todo[] = [];
-  us.st.forEach((u, st) => { for (const c of u.leg) { const up = upAt(w, st, c.k, y); if (up.day !== day || !up.seats.length) continue; jobs.push({ st, c, day, up: up.seats, seats: up.seats.map((i) => legSeat(st, c, i, no)), h: up.seats.map((i) => c.h[i] ?? '') }); } });
-  const kind = voteKind(w, y, day), res = new Map<Todo, BatchOut[]>();
-  for (const np of [false, true]) {
-    const own = jobs.filter((j) => (stNum(w, j.st, 'leg.np') === 1) === np); if (!own.length) continue;
-    const out = batch(w, own.flatMap((j) => j.seats), { day, kind, partisan: !np }); let at = 0;
-    for (const j of own) { res.set(j, out.slice(at, at + j.seats.length)); at += j.seats.length; }
-  }
-  const sum = { flips: 0, seats: 0, up: 0 }, net: Record<PartyId, number> = {};
+  const us = usOf(w), y = yearOf(day), no = busy(us), jobs: Todo[] = [], kind = voteKind(w, y, day);
+  const seats: [BatchSeat[], BatchSeat[]] = [[], []]; // a pártalapú és a pártonkívüli kamarák helyei
+  us.st.forEach((u, st) => { for (const c of u.leg) { const up = upAt(w, st, c.k, y); if (up.day !== day || !up.seats.length) continue; const np = stNum(w, st, 'leg.np') === 1, S = seats[np ? 1 : 0]; jobs.push({ st, c, up: up.seats, np, at: S.length }); for (const i of up.seats) S.push(legSeat(st, c, i, no)); } });
+  const res = seats.map((S, q): BatchOut[] => (S.length ? batch(w, S, { day, kind, partisan: q === 0 }) : []));
+  const sum = { flips: 0, seats: 0, up: 0 }, net: Record<PartyId, number> = {}, yc = encYear(y), Y0 = yc.charCodeAt(0), Y1 = yc.charCodeAt(1), ZERO = 48; // 48: a `0` jel kódja
   for (const j of jobs) {
-    const { st, c } = j, np = stNum(w, st, 'leg.np') === 1, X = res.get(j)!, p = c.p.split(''), o = c.o.split(''), cu = c.c.split(''), r = c.r.split(''), h: Record<number, Pid> = { ...c.h }, yy: string[] = []; for (let i = 0; i < c.n; i++) yy.push(c.y.slice(2 * i, 2 * i + 2));
+    const { st, c, np } = j, X = res[np ? 1 : 0], S = seats[np ? 1 : 0], p = codes(c.p), o = codes(c.o), cu = codes(c.c), r = codes(c.r), h: Record<number, Pid> = { ...c.h }, yy = codes(c.y);
     const before = [...c.ctl], old = c.p; let turn = 0, chg = 0, unc = 0;
-    j.up.forEach((i, q) => {
-      const x = X[q], stay = x.k === 'hold' && !j.seats[q].open; if (x.m === 1) unc++;
-      if (stay) { if (yearAt(c.y, i) === 0) yy[i] = encYear(y); if (r[i] === NODATA) r[i] = '0'; return; }
-      const ch = legCh(np, x); if (p[i] !== ch && p[i] !== EMPTY && p[i] !== NODATA && !np) chg++; if (p[i] !== EMPTY) turn++;
-      p[i] = ch; yy[i] = encYear(y); o[i] = x.o; cu[i] = x.cu || '.'; r[i] = '0'; delete h[i];
+    for (let q = 0; q < j.up.length; q++) {
+      const i = j.up[q], x = X[j.at + q], was = old[i]; if (x.m === 1) unc++;
+      if (x.k === 'hold' && !S[j.at + q].open) { if (yearAt(c.y, i) === 0) { yy[2 * i] = Y0; yy[2 * i + 1] = Y1; } if (c.r[i] === NODATA) r[i] = ZERO; continue; }
+      const ch = legCh(np, x); if (was !== ch && was !== EMPTY && was !== NODATA && !np) chg++; if (was !== EMPTY) turn++;
+      p[i] = ch.charCodeAt(0); yy[2 * i] = Y0; yy[2 * i + 1] = Y1; o[i] = x.o.charCodeAt(0); cu[i] = (x.cu || '.').charCodeAt(0); r[i] = ZERO; if (h[i] !== undefined) delete h[i];
       // a helyre kiírt betöltés a rendes választással okafogyottá vált
-      if (old[i] === EMPTY) unschedule(w, 'special', OF.leg(st, c.k, i));
-    });
+      if (was === EMPTY) unschedule(w, 'special', OF.leg(st, c.k, i));
+    }
     sum.up += j.up.length; sum.seats += chg; count(w, 'leg.up', j.up.length); count(w, 'leg.turn', turn); count(w, 'leg.flip', chg); count(w, 'leg.unc', unc);
-    const P = p.join(''); electChamber(w, st, c.k, { d: termStart(w, OF.leg(st, c.k, j.up[0]), day), p: P, y: yy.join(''), o: o.join(''), c: cu.join(''), r: r.join(''), h });
-    const after = majority(us, P);
-    if (us.st[st].k === 'state') { const a = tally(us, old).seats, b = tally(us, P).seats; for (const id of keys({ ...a, ...b })) net[id] = (net[id] ?? 0) + (b[id] ?? 0) - (a[id] ?? 0); }
+    const P = text(p); electChamber(w, st, c.k, { d: termStart(w, OF.leg(st, c.k, j.up[0]), day), p: P, y: text(yy), o: text(o), c: text(cu), r: text(r), h });
+    const tb = tally(us, P), after = ahead(tb);
+    if (us.st[st].k === 'state') { const a = tally(us, old).seats, b = tb.seats; for (const id of keys({ ...a, ...b })) net[id] = (net[id] ?? 0) + (b[id] ?? 0) - (a[id] ?? 0); }
     if (after.length && before.length && after[0] !== before[0] && !np) {
       if (us.st[st].k === 'state') { sum.flips++; count(w, 'flip.chamber'); }
       const n = (q: string, id: PartyId): number => tally(us, q).seats[id] ?? 0;
@@ -376,10 +396,11 @@ on('seated', 'elect-state', (w, key) => {
 
 /** A megüresedett törvényhozási hely korábbi betöltőjének pártkódja: a helyről tárolttá vált vagy ott szolgált kitalált személyé; ha nincs ilyen, a körzet erősebb tömbjéé. */
 function formerCh(w: World, of: OfficeKey, u: string): string {
-  const us = usOf(w); let best = '', at = -1;
-  for (const id of Object.keys(us.ppl.a)) {
-    const p = us.ppl.a[id], lk = p.lk?.startsWith(`~${of}@`) ? Number(p.lk.slice(of.length + 2)) : 0; let d = lk > 0 ? dayOf(lk, 1, 1) : -1;
-    for (const s of p.car) if (s[2] === of) d = Math.max(d, s[0]);
+  const us = usOf(w), pre = `~${of}@`, c1 = pre.charCodeAt(1), n = pre.length; let best = '', at = -1;
+  for (const p of persons(us)) {
+    const k = p.lk; let d = -1;
+    if (k !== undefined && k.length > n && k.charCodeAt(n - 1) === 64 && k.charCodeAt(1) === c1 && k.startsWith(pre)) { const lk = Number(k.slice(n)); if (lk > 0) d = dayOf(lk, 1, 1); } // 64: a `@` jel kódja
+    const car = p.car; for (let i = 0; i < car.length; i++) { const s = car[i]; if (s[2] === of && s[0] > d) d = s[0]; }
     if (d > at && (p.p === '' || live(us).some((x) => x.id === p.p))) { at = d; best = chOf(us, p.p); }
   }
   if (best) return best;

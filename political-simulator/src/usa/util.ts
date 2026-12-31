@@ -1,8 +1,8 @@
 /** Az amerikai modell közös segédfüggvényei: az állapot elérése, a 64 jelű kódolás, determinisztikus számítás és sorsolás. (A tömörített oszlopok jelentése és tartománya: cols.ts.) */
 import type { World } from '../world/types.ts';
 import { dexp, dlog } from '../core/dmath.ts';
-import { ymd } from '../core/calendar.ts';
-import { Rng, next, seedState, type RngState } from '../core/rng.ts';
+import { dayOf, ymd } from '../core/calendar.ts';
+import { Rng, seedState } from '../core/rng.ts';
 import type { UsState } from './types.ts';
 
 // ---------------------------------------------------------------- az állapot elérése
@@ -87,9 +87,17 @@ export function softmax(u: ArrayLike<number>): number[] {
   const out: number[] = new Array(u.length); let s = 0; for (let i = 0; i < u.length; i++) { out[i] = dexp(u[i] - m); s += out[i]; }
   for (let i = 0; i < u.length; i++) out[i] /= s; return out;
 }
-export const yearOf = (day: number): number => ymd(day).y;
+export function yearOf(day: number): number { if (!(day >= YR.a && day < YR.b)) { const y = ymd(day).y; YR.y = y; YR.a = dayOf(y, 1, 1); YR.b = dayOf(y + 1, 1, 1); } return YR.y; }
+/** Az utoljára kért év és a napjai (a nap tiszta függvénye; a kérések többsége ugyanarra az évre szól). */
+const YR = { y: 0, a: 0, b: 0 };
 /** Rendezett kulcsok (a determinisztikus bejáráshoz: objektumot mindig ezzel kell bejárni, ha a sorrend számít). */
-export const keys = <T extends object>(o: T): string[] => Object.keys(o).sort();
+export function keys<T extends object>(o: T): string[] {
+  const k = Object.keys(o), n = k.length;
+  if (n > 12) { for (let i = 1; i < n; i++) if (k[i] < k[i - 1]) return k.sort(); return k; }
+  // rövid listánál beszúró rendezés; a sorrend a `sort()` alapértelmezett (kódegység szerinti) rendje
+  for (let i = 1; i < n; i++) { const x = k[i]; let j = i; while (j > 0 && x < k[j - 1]) { k[j] = k[j - 1]; j--; } k[j] = x; }
+  return k;
+}
 /** A pártok effektív száma arányokból (Laakso–Taagepera). */
 export function enp(shares: ArrayLike<number>): number { let s = 0, t = 0; for (let i = 0; i < shares.length; i++) { t += shares[i]; s += shares[i] * shares[i]; } return s > 0 ? (t * t) / s : 0; }
 
@@ -102,7 +110,23 @@ export function enp(shares: ArrayLike<number>): number { let s = 0, t = 0; for (
 export function rngFor(us: UsState, kind: string, key: string, day = 0): Rng {
   // ugyanaz az állapot, mint `new Rng(<mag szövege>)` (core/rng.ts: seedState), de a három részmag közös előtagját egyszer járja be
   let m = HEAD.get(us); if (!m || m.seed !== us.seed) HEAD.set(us, (m = { seed: us.seed, k: new Map() })); let p = m.k.get(kind); if (p === undefined) m.k.set(kind, (p = hashOpen(`${us.seed}/us/${kind}/`)));
-  const h = feed(feed(p, key), '/' + day), s: RngState = [hashClose(h, ':a'), hashClose(h, ':b'), hashClose(h, ':c'), 1]; for (let i = 0; i < 12; i++) next(s); return new Rng(s);
+  const h = feedDay(feed(p, key), day);
+  // a `next` (core/rng.ts) első tizenkét lépése helyi változókban: a négy szó a végén ugyanaz az előjeles 32 bites egész
+  let a = closeTwo(h, 97), b = closeTwo(h, 98), c = closeTwo(h, 99), d = 1;
+  for (let i = 0; i < 12; i++) { const t = (((a + b) | 0) + d) | 0; d = (d + 1) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); c = (c + t) | 0; }
+  return new Rng([a, b, c, d]);
+}
+/** `feed(h, '/' + day)` a szám szöveggé alakítása nélkül (nem negatív, 2^31-nél kisebb egész napra; más értékre a szöveges út). */
+function feedDay(h: number, day: number): number {
+  if (!(day >= 0 && day < 2147483648 && day === (day | 0)) || Object.is(day, -0)) return feed(h, '/' + day);
+  h = Math.imul(h ^ 47, 16777619); let q = 1; while (day / q >= 10) q *= 10;
+  for (; q >= 1; q /= 10) h = Math.imul(h ^ (48 + (Math.floor(day / q) % 10)), 16777619);
+  return h;
+}
+/** `hashClose(h, ':' + <a c kódú betű>) | 0` */
+function closeTwo(h: number, c: number): number {
+  h = Math.imul(h ^ 58, 16777619); h = Math.imul(h ^ c, 16777619);
+  h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return h ^ (h >>> 16);
 }
 /**
  * Sok, közös előtagú kulcs kivonata: `hashClose(hashOpen(előtag), vég)` = `hashString(előtag + vég)` (core/rng.ts) az előtag újraszámítása és a szövegek összefűzése nélkül – tömeges sorsolásokhoz.

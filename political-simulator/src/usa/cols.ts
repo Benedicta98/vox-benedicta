@@ -131,12 +131,16 @@ export function partyAt(us: UsState, ch: string): ChParty {
 /** A kód pártazonosítója, vagy null, ha a kód nem pártot jelöl. */
 export const idAt = (us: UsState, ch: string): PartyId | null => { const x = partyAt(us, ch); return x.k === 'party' ? x.id : null; };
 export interface ColTally { seats: Record<PartyId, number>; ind: number; np: number; vacant: number; unknown: number; none: number; n: number }
+const COUNT = new Int32Array(128);
+/** Az oszlop jeleinek darabszáma a jel kódja szerint (minden pártkód és jel ASCII; az idegen jelek a 127-es rekeszbe esnek, amely soha nem pártkód). Közös munkatömb: a következő hívásig érvényes. */
+export function countCh(col: string): Int32Array {
+  const n = COUNT.fill(0); for (let i = 0; i < col.length; i++) { const c = col.charCodeAt(i); n[c < 127 ? c : 127]++; } return n;
+}
 /** Egy pártkód-oszlop megszámolása. A betöltetlen, a nem dokumentált és a nem létező hely külön számláló: soha nem olvad a függetlenek közé. */
 export function tally(us: UsState, col: string): ColTally {
-  const t: ColTally = { seats: {}, ind: 0, np: 0, vacant: 0, unknown: 0, none: 0, n: col.length }, by: Record<string, number> = {};
-  for (let i = 0; i < col.length; i++) by[col[i]] = (by[col[i]] ?? 0) + 1;
-  for (const ch of Object.keys(by).sort()) {
-    const x = partyAt(us, ch), n = by[ch];
+  const t: ColTally = { seats: {}, ind: 0, np: 0, vacant: 0, unknown: 0, none: 0, n: col.length }, by = countCh(col);
+  for (let c = 0; c < 128; c++) {
+    const n = by[c]; if (!n) continue; const x = partyAt(us, String.fromCharCode(c));
     if (x.k === 'party') t.seats[x.id] = (t.seats[x.id] ?? 0) + n; else if (x.k === 'ind') t.ind += n; else if (x.k === 'np') t.np += n; else if (x.k === 'vac') t.vacant += n; else if (x.k === 'unk') t.unknown += n; else t.none += n;
   }
   return t;

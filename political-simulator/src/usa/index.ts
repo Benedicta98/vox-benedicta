@@ -5,8 +5,9 @@
  * ezért a huzalozás mindenütt ugyanaz.
  */
 import type { World } from '../world/types.ts';
-import type { UsCommand } from './types.ts';
+import type { DueKind, UsCommand } from './types.ts';
 import { weekday, ymd } from '../core/calendar.ts';
+import { DUE_ORDER } from './calendar.ts';
 import { resetQueue, run } from './hooks.ts';
 import { buildRoot } from './init.ts';
 import { careerExec } from './career.ts';
@@ -34,6 +35,8 @@ export function initUs(w: World): void {
 export function usLoad(w: World): void { if (!w.us) return; resetQueue(); run('load', w); }
 
 const MAX_DUE = 5000;
+/** A naptári fajták eseménynevei. */
+const DUE = Object.fromEntries(Object.keys(DUE_ORDER).map((k) => [k, `due:${k}`])) as Record<DueKind, `due:${DueKind}`>;
 /** Az esedékes naptári tételek kiosztása sorban; egy tétel kezelője újabb, akár aznapi tételt is felvehet (a calendar.ts rendezve szúrja be). Kezelő nélküli tétel hiba. */
 function flushDue(w: World): void {
   // a kezelő törölhet és felvehet tételt: a sort minden körben az állapotból olvassuk
@@ -41,7 +44,7 @@ function flushDue(w: World): void {
     const cal = w.us!.el.cal; if (!cal.length || cal[0][0] > w.day) return;
     if (n > MAX_DUE) throw new Error('amerikai naptár: végtelen ciklus ' + JSON.stringify(cal[0]));
     const due = cal.shift()!;
-    if (run(`due:${due[1]}`, w, due[2], due[0]) === 0) throw new Error('amerikai naptár: kezelő nélküli tétel ' + JSON.stringify(due));
+    if (run(DUE[due[1]], w, due[2], due[0]) === 0) throw new Error('amerikai naptár: kezelő nélküli tétel ' + JSON.stringify(due));
   }
 }
 /** Napi lépés (a nap végén). Csendes napokon csak a naptár elejét és a napi kezelőket nézi meg. */

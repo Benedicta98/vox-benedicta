@@ -29,7 +29,7 @@ import { note, on } from './hooks.ts';
 import { count, isReal, num, pct, usLog } from './log.ts';
 import { kindOf, RUNG, USPS } from './office.ts';
 import { currents, dist, drawCurrent, live, majors, pushCurrent, viable } from './parties.ts';
-import { create, isFict, latentKey, person, promote, realCanRun, realLeaves, touch, traits } from './people.ts';
+import { create, isFict, latentKey, person, persons, promote, realCanRun, realLeaves, touch, traits } from './people.ts';
 import * as RACE from './race.ts';
 import { fedNum, fedRule, nextRegular, raceRules, termLimit } from './rules.ts';
 import { holder, station, termEnd } from './seats.ts';
@@ -207,15 +207,16 @@ function planState(w: World, y: number, only = -1): void {
 const open = (r: UsRace): boolean => r.stg === 'field' || r.stg === 'prim';
 /** A versenyek saját (a tagállami naptártól eltérő, pl. időközi) előválasztási napjai is a naptárba kerülnek; elmaradt nap a mai napra. */
 function sweep(w: World): void {
+  const last = new Int32Array(2 * USPS.length); // egy tagállam versenyeinek többnyire közös a napja: az imént felvett tétel újbóli felvétele hatástalan volna
   for (const r of usOf(w).el.races) {
-    if (open(r) && r.pd !== undefined && r.pd < r.day) schedule(w, r.pd, 'prim', USPS[r.st]);
-    else if (r.stg === 'prun' && r.prd !== undefined) schedule(w, r.prd, 'prun', USPS[r.st]);
+    if (open(r) && r.pd !== undefined && r.pd < r.day) { if (last[r.st] !== r.pd) { last[r.st] = r.pd; schedule(w, r.pd, 'prim', USPS[r.st]); } }
+    else if (r.stg === 'prun' && r.prd !== undefined && last[USPS.length + r.st] !== r.prd) { last[USPS.length + r.st] = r.prd; schedule(w, r.prd, 'prun', USPS[r.st]); }
   }
 }
 /** A nap előválasztásai a tagállam követett versenyeiben. */
 function statePrimary(w: World, key: string, day: number, stage: 'prim' | 'prun'): void {
-  const st = USPS.indexOf(key as (typeof USPS)[number]); if (st < 0) return; const us = usOf(w), regular = stateDays(w, st, yearOf(day))[0] === day; // előválasztási nap nélküli verseny csak a tagállam rendes napján dől el
-  const due = us.el.races.filter((r) => r.st === st && r.of !== 'P' && r.day > day && (stage === 'prim' ? open(r) && (r.pd === undefined ? regular && yearOf(r.day) === yearOf(day) : r.pd <= day) : r.stg === 'prun' && (r.prd === undefined || r.prd <= day)));
+  const st = USPS.indexOf(key as (typeof USPS)[number]); if (st < 0) return; const us = usOf(w); let reg: boolean | undefined; const regular = (): boolean => (reg ??= stateDays(w, st, yearOf(day))[0] === day); // előválasztási nap nélküli verseny csak a tagállam rendes napján dől el
+  const due = us.el.races.filter((r) => r.st === st && r.of !== 'P' && r.day > day && (stage === 'prim' ? open(r) && (r.pd === undefined ? yearOf(r.day) === yearOf(day) && regular() : r.pd <= day) : r.stg === 'prun' && (r.prd === undefined || r.prd <= day)));
   for (const r of due) { const res = RACE.decide(w, r, stage); if (res) RACE.conclude(w, r, res); if (r.stg !== 'prun') fights(w, r); }
 }
 /** Az országos súlyú tagállami tisztségek (kormányzó, szenátor) lezárt jelölési küzdelmei visszahatnak az áramlatokra; csak kitalált jelöltek áramlata számít. */
@@ -268,8 +269,8 @@ const active = (n: UsNomination): Cand[] => n.c.filter((c) => c.out === undefine
 const curOf = (p: UsParty, c: UsCand): number => (c.cu ? p.cur.findIndex((x) => x.id === c.cu && x.end === undefined) : -1);
 const posOf = (p: UsParty, c: UsCand): readonly number[] => { const i = curOf(p, c); return i < 0 ? p.pos : p.cur[i].pos; };
 /** Elnökké választható-e a kitalált személy: életkor, és a ciklusok száma az elnöki cikluskorláthoz mérve. */
-function eligible(w: World, a: UsPerson, day: number): boolean {
-  const age = yearOf(day) - a.b, lim = termLimit(w, 'P'); if (a.dead !== undefined || a.out !== undefined || age < N.ageMin) return false;
+function eligible(w: World, a: UsPerson, day: number, lim = termLimit(w, 'P'), y = yearOf(day)): boolean {
+  const age = y - a.b; if (a.dead !== undefined || a.out !== undefined || age < N.ageMin) return false;
   if (lim > 0) { let k = 0; for (const s of a.car) if (s[2] === 'P') k += s[1] === 'E' ? 1 : s[1] === 'R' ? Number(s[3] ?? 1) : 0; if (k >= lim) return false; }
   return true;
 }
@@ -282,17 +283,23 @@ function busy(us: UsState, year: number): Set<Pid> {
 /** A legmagasabb viselt tisztség foka (−1: nem viselt tisztséget). */
 const topRung = (a: UsPerson): number => { let m = a.of ? RUNG[kindOf(a.of)] : -1; for (const s of a.car) if ('ERAS'.includes(s[1])) m = Math.max(m, RUNG[kindOf(s[2])] ?? -1); return m; };
 interface Pick { a: UsPerson; v: number; cu: string }
-/** A párt számba jöhető kitalált szereplői pontszámmal: tisztség, ismertség, jelölti erő, törekvés, áramlatvezetés, a cikluson belüli egyéni szándék. A tár sorrendje a létrehozásé, a rangsor nem függ tőle. */
+/** Az egyéni szándék sorsolt tagja a jelölési folyamat élettartamára (a havi bővítések ugyanazt a kulcsot kérik): csak a `us.seed`, a folyamat pártja és éve meg a személy függvénye. */
+const WILL = new WeakMap<UsNomination, { k: string; m: Map<Pid, number> }>();
+/** A párt számba jöhető kitalált szereplői pontszámmal: tisztség, ismertség, jelölti erő, törekvés, áramlatvezetés, a cikluson belüli egyéni szándék. A tár sorrendje a létrehozásé, a rangsor nem függ tőle. Aki az `ENOUGH` pontot nem éri el, nem indulhat, ezért kimarad. */
 function bench(w: World, n: UsNomination, p: UsParty, day: number, tag: string): Pick[] {
-  const us = usOf(w), no = busy(us, yearOf(w.day)), heads = new Set(p.cur.filter((c) => c.end === undefined && c.head).map((c) => c.head!)), out: Pick[] = [];
-  for (const id of Object.keys(us.ppl.a)) {
-    const a = us.ppl.a[id]; if (a.p !== p.id || a.me || no.has(id) || !eligible(w, a, day)) continue;
-    const f = a.of ? FROM[kindOf(a.of)] ?? 0 : 0, top = topRung(a), head = heads.has(id); if (f <= 0 && !head && top < 4) continue;
-    const age = yearOf(day) - a.b, v = Math.max(f, head ? 1.5 : 0, top >= 5 ? 1.8 : 0) + 2.5 * a.fame + 1.2 * a.q + 1.2 * traits(a)[0] + (head ? 0.8 : 0) - 2 * (a.sc ?? 0) - 0.12 * Math.max(0, age - 66) - 0.8 * a.car.filter((s) => s[2] === 'P' && (s[1] === 'P' || s[1] === 'D')).length + rngFor(us, tag, `${yearKey(n)}|${id}`, n.y).n(0, 0.8);
-    if (age <= N.ageMax || a.of === 'VP') out.push({ a, v, cu: currentFor(us, p, a, n) });
+  const us = usOf(w), no = busy(us, yearOf(w.day)), heads = new Set(p.cur.filter((c) => c.end === undefined && c.head).map((c) => c.head!)), out: Pick[] = [], lim = termLimit(w, 'P'), yd = yearOf(day), yk = yearKey(n), wk = `${us.seed}/${tag}/${yk}`;
+  let W = WILL.get(n); if (!W || W.k !== wk) WILL.set(n, (W = { k: wk, m: new Map() })); const will = W.m;
+  for (const a of persons(us)) {
+    const id = a.id; if (a.p !== p.id || a.dead !== undefined || a.out !== undefined || a.me) continue; const age = yd - a.b; if (age < N.ageMin || (age > N.ageMax && a.of !== 'VP') || no.has(id)) continue;
+    const f = a.of ? FROM[kindOf(a.of)] ?? 0 : 0, top = topRung(a), head = heads.has(id); if ((f <= 0 && !head && top < 4) || !eligible(w, a, day, lim, yd)) continue;
+    let z = will.get(id); if (z === undefined) will.set(id, (z = rngFor(us, tag, `${yk}|${id}`, n.y).n(0, 0.8)));
+    const v = Math.max(f, head ? 1.5 : 0, top >= 5 ? 1.8 : 0) + 2.5 * a.fame + 1.2 * a.q + 1.2 * traits(a)[0] + (head ? 0.8 : 0) - 2 * (a.sc ?? 0) - 0.12 * Math.max(0, age - 66) - 0.8 * lostBids(a) + z;
+    if (v >= ENOUGH) out.push({ a, v, cu: currentFor(us, p, a, n) });
   }
   return out.sort((x, y) => y.v - x.v || Number(x.a.id.slice(1)) - Number(y.a.id.slice(1)));
 }
+/** Hány elnökjelölési küzdelemben vagy elnökválasztáson maradt alul. */
+const lostBids = (a: UsPerson): number => { let k = 0; for (const s of a.car) if (s[2] === 'P' && (s[1] === 'P' || s[1] === 'D')) k++; return k; };
 const liveCu = (p: UsParty, cu: string | undefined): boolean => cu !== undefined && p.cur.some((c) => c.id === cu && c.end === undefined);
 /** A személy áramlata; ha nincs (vagy megszűnt), a párt országos előválasztói összetételéből sorsolt. */
 function currentFor(us: UsState, p: UsParty, a: UsPerson, n: UsNomination): string { return liveCu(p, a.cu) ? a.cu! : drawCurrent(us, a.st, p.id, rngFor(us, 'nomcu', `${yearKey(n)}|${a.id}`, n.y).f(), p.cur.map((c) => c.wb)); }
@@ -428,10 +435,13 @@ function winnow(w: World, n: UsNomination, p: UsParty, contest: boolean): void {
   drop(w, n, p, out, [`állása legfeljebb ${pct(hi)} volt, az éllovasé ${pct(fav.s ?? 0)}`, ...(t > 0 ? [`a küldöttek ${pct(done, 0)}-a dőlt el; az éllovasnak ${top.del} küldötte van, a többséghez ${n.need} kell`] : [`${ymd(w.day).y === n.y ? 'az első versenyek előtt' : 'a választás előtti év'} ${ymd(w.day).m}. hónapjában`])]);
 }
 /** Elhunyt, a közélettől visszavonult vagy pártot váltott jelölt kiesése; a megválasztás előtt kieső hivatalos jelölt pótlása (az elnökjelölt helyére az alelnökjelölt lép, a párt országos bizottságának döntéseként). */
+function lost(us: UsState, n: UsNomination, pid: Pid): boolean { if (!isFict(pid)) return false; const a = person(us, pid); return !a || a.dead !== undefined || a.out !== undefined || a.p !== n.pa; }
 function losses(w: World): void {
-  const us = usOf(w); for (const n of us.el.nom) {
-    if (n.y < yearOf(w.day)) continue; const p = us.par.find((x) => x.id === n.pa); if (!p) continue;
-    const gone = (pid: Pid): boolean => { if (!isFict(pid)) return false; const a = person(us, pid); return !a || a.dead !== undefined || a.out !== undefined || a.p !== n.pa; };
+  const us = usOf(w), y = yearOf(w.day); for (const n of us.el.nom) {
+    if (n.y < y) continue;
+    // csendes nap: nincs kiesett jelölt
+    let any = false; if (n.stg !== 'done') { for (const c of n.c) if (c.out === undefined && lost(us, n, c.p)) { any = true; break; } } else any = !!n.nom && !!n.vp && (lost(us, n, n.nom) || lost(us, n, n.vp)); if (!any) continue;
+    const p = us.par.find((x) => x.id === n.pa); if (!p) continue; const gone = (pid: Pid): boolean => lost(us, n, pid);
     if (n.stg !== 'done') { const out = n.c.filter((c) => c.out === undefined && gone(c.p)); if (out.length) drop(w, n, p, out, [`a jelölt a ${n.y}. évi választás előtt kiesett a közéletből vagy elhagyta a pártot`, `állása ${pct(Math.max(...out.map((c) => c.s ?? 0)))} volt`], true); continue; }
     if (!n.nom || !n.vp || w.day >= presDay(w, n.y)) continue; const a = gone(n.nom), b = gone(n.vp); if (!a && !b) continue;
     const old = a ? n.nom : n.vp; if (a) n.nom = b ? runningMate(w, n, p, n.nom, [n.nom, n.vp]) : n.vp; const vp = runningMate(w, n, p, n.nom, [old, n.nom, n.vp]); n.vp = vp;
@@ -488,7 +498,7 @@ function runningMate(w: World, n: UsNomination, p: UsParty, nom: Pid, not: reado
   let t = 0; for (const c of n.c) t += c.del;
   const see = (x: UsPerson, cu: string, extra: number): void => { if (x.id === nom || x.st === st || x.me || not.includes(x.id) || !eligible(w, x, day)) return; const s = score(x, cu, extra + rngFor(us, 'vpwill', `${yearKey(n)}|${x.id}`, n.y).n(0, 0.35)); if (s > bv || (s === bv && x.id < best)) { bv = s; best = x.id; } };
   for (const c of n.c) { const x = person(us, c.p); if (x && x.p === p.id && !run.has(x.id)) see(x, c.cu ?? '', 0.8 + (t > 0 ? c.del / t : 0)); }
-  for (const id of Object.keys(us.ppl.a)) { const x = us.ppl.a[id]; if (x.p !== p.id || no.has(id) || !x.of || !(FROM[kindOf(x.of)] > 1.4)) continue; see(x, x.cu ?? '', 0.35 * FROM[kindOf(x.of)]); }
+  for (const x of persons(us)) { if (x.p !== p.id || no.has(x.id) || !x.of || !(FROM[kindOf(x.of)] > 1.4)) continue; see(x, x.cu ?? '', 0.35 * FROM[kindOf(x.of)]); }
   if (best) return best;
   // nincs megfelelő szereplő: új kitalált személy, a jelölttől eltérő legsúlyosabb áramlatból
   const alt = currents(p).filter((c) => c.id !== mine?.cu).sort((x, y) => y.wb - x.wb || (x.id < y.id ? -1 : 1))[0]?.id ?? mine?.cu;

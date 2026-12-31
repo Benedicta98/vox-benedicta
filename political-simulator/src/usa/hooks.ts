@@ -85,8 +85,8 @@ function drain(w: World): void {
 export function run(ev: UsEvent, w: World, key = '', day = w.day): number {
   const a = H.get(ev); if (!a) return 0; let n = 0;
   depth++;
-  try { for (let i = 0; i < a.length; i++) { if (!active(a[i].m)) continue; n++; a[i].fn(w, key, day); if (depth === 1) { depth--; try { drain(w); } finally { depth++; } } } } finally { depth--; }
-  if (depth === 0) drain(w);
+  try { for (let i = 0; i < a.length; i++) { if (!active(a[i].m)) continue; n++; a[i].fn(w, key, day); if (depth === 1 && Q.length) { depth--; try { drain(w); } finally { depth++; } } } } finally { depth--; }
+  if (depth === 0 && Q.length) drain(w);
   return n;
 }
 /** Megszakadt lépés utáni tisztítás (a sorban maradt értesítések eldobása). Az index.ts minden lépés elején hívja. */

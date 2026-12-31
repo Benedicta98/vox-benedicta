@@ -362,7 +362,13 @@ function crown(w: World, e: UsEcProcess, pa: PartyId, how?: string[]): void {
 // ================================================================ a Kongresszus választása
 /** Egy kongresszusi hely eredménye az összesítéshez. `sh`: arányok pártonként, `n`: szavazatok, `ran`: indult a hivatalban lévő, `won`: nyert, `was`: a hely korábbi pártja, `wait`: az eredmény még nem végleges. */
 interface Out { of: OfficeKey; p: PartyId; m: number; sh: [PartyId, number][]; n: number; ran: boolean; won: boolean; was: PartyId; unc: boolean; wait?: boolean; same?: boolean }
-const seatOf = (us: UsState, of: OfficeKey): UsSeat | UsSenSeat | undefined => { const r = parseOffice(of); return r.k === 'H' ? us.fed.hou.find((s) => s.st === r.st && s.d === r.i) : r.k === 'S' ? us.fed.sen.find((s) => s.st === r.st && s.cl === r.i) : r.k === 'D' ? us.fed.del.find((s) => s.st === r.st) : undefined; };
+/** A képviselőházi hely legutóbb talált sorszáma (tagállam × 100 + körzet szerint): csak kiindulópont, minden olvasásnál ellenőrzött, így világok között is használható. */
+const AT = new Uint16Array(56 * 100);
+function houseSeat(us: UsState, st: number, d: number): UsSeat | undefined {
+  const H = us.fed.hou, k = st * 100 + d, s = H[AT[k]]; if (s && s.st === st && s.d === d) return s;
+  for (let i = 0; i < H.length; i++) if (H[i].st === st && H[i].d === d) { if (d < 100) AT[k] = i; return H[i]; } return undefined;
+}
+const seatOf = (us: UsState, of: OfficeKey): UsSeat | UsSenSeat | undefined => { const r = parseOffice(of); return r.k === 'H' ? houseSeat(us, r.st, r.i) : r.k === 'S' ? us.fed.sen.find((s) => s.st === r.st && s.cl === r.i) : r.k === 'D' ? us.fed.del.find((s) => s.st === r.st) : undefined; };
 const partyCode = (us: UsState, p: PartyId | ''): string => (p === '' ? IND : p === UNKNOWN ? '?' : chOf(us, p));
 
 /** Eredmény követett versenyből: végleges (`res`) vagy a második fordulóra, újraszámlálásra váró verseny vezető jelöltjével. */

@@ -173,6 +173,16 @@ const LK = new WeakMap<UsState['ppl']['a'], Map<Pid, Pid>>();
 function lkOf(us: UsState): Map<Pid, Pid> { const a = us.ppl.a; let m = LK.get(a); if (!m) { m = new Map(); for (const id of Object.keys(a)) { const k = a[id].lk; if (k !== undefined && !m.has(k)) m.set(k, id); } LK.set(a, m); } return m; }
 
 // ---------------------------------------------------------------- tárolt kitalált személyek
+/**
+ * A tárolt személyek a tár sorrendjében (`Object.values(us.ppl.a)`), gyorsítótárból. A tár tárgyához és a sorszámlálóhoz (`us.ppl.n`) kötött; a tárba csak az `add` vesz fel (a lista végére), és csak
+ * a `thin` töröl belőle (új listát ad), ezért a lista mindig a tárral egyezik. Csak olvasható; a hívó bejárás közben nem hozhat létre személyt.
+ */
+export function persons(us: UsState): readonly UsPerson[] {
+  const a = us.ppl.a, o = LIST.get(a);
+  if (o && o.n === us.ppl.n) { const L = o.l, z = L.length - 1; if (z < 0 || (a[L[0].id] === L[0] && a[L[z].id] === L[z])) return L; }
+  const l = Object.values(a); LIST.set(a, { n: us.ppl.n, l }); return l;
+}
+const LIST = new WeakMap<UsState['ppl']['a'], { n: number; l: UsPerson[] }>();
 export interface NewPerson {
   st: number; party: PartyId | ''; home?: number;
   /** ha nincs megadva: a tagállam népességi összetételéből és a korosztályi eloszlásból sorsolt név, nem és születési év (a `key` adja a sorsolás magját) */
@@ -186,20 +196,20 @@ export interface NewPerson {
 }
 /** Jelölti erő a vonásokból (karizma, szakmai felkészültség, tárgyalókészség, vezetői képesség átlaga), a pályalépcső fokából és egyéni szórásból (modellfeltevés; szórása ≈ 0,25). */
 function strength(g: readonly number[], rung: number, noise: number): number { return r4(clamp(((g[2] + g[3] + g[5] + g[6]) / 252 - 0.53) * 2.2 + 0.03 * (rung - 2) + 0.14 * noise, -1, 1)); }
-/** Az irány és a stílus abszolút jelei: a párt (ha ismert, az áramlat) mostani állása és a személy rögzített eltérése. */
-function absolute(us: UsState, party: PartyId | '', cu: string | undefined, dev: readonly number[]): number[] {
-  const p = us.par.find((x) => x.id === party), c = cu === undefined ? undefined : p?.cur.find((x) => x.id === cu), out: number[] = [];
-  const base = [...(c ?? p)?.pos ?? [0.5, 0.5, 0.5, 0.5], ...((c ?? p)?.sty ?? [0.5, 0.5, 0.5]).slice(0, 3)];
-  for (let i = 0; i < 7; i++) out.push(clamp(Math.round(base[i] * 63 + dev[i] - 32), 0, 63));
-  return out;
+/** A tárolt vonásjelek (`UsPerson.g`): a hét vonás, majd az irány és a stílus abszolút jelei: a párt (ha ismert, az áramlat) mostani állása és a személy rögzített eltérése. */
+function signs(us: UsState, party: PartyId | '', cu: string | undefined, g: readonly number[]): string {
+  let b: { pos: number[]; sty: number[] } | undefined; for (const x of us.par) if (x.id === party) { b = x; if (cu !== undefined) for (const c of x.cur) if (c.id === cu) { b = c; break; } break; }
+  let s = ''; for (let i = 0; i < 7; i++) s += A64[g[i]];
+  for (let i = 0; i < 7; i++) s += A64[clamp(Math.round((b ? (i < 4 ? b.pos[i] : b.sty[i - 4]) : 0.5) * 63 + g[7 + i] - 32), 0, 63)];
+  return s;
 }
 function add(w: World, o: { n: string; c: Core; st: number; party: PartyId | ''; home?: number; cu?: string; cau?: PartyId; q: number; fame: number; lk?: Pid; me?: 1 }): UsPerson {
-  const us = usOf(w), id = 'f' + us.ppl.n++;
-  const p: UsPerson = { id, n: o.n, sx: o.c.sx, b: o.c.b, g: enc([...o.c.g.slice(0, 7), ...absolute(us, o.party, o.cu, o.c.g.slice(7))]), st: o.st, p: o.party, car: [], fame: r4(clamp01(o.fame)), q: r4(clamp(o.q, -1, 1)), seen: w.day };
+  const us = usOf(w), id = 'f' + us.ppl.n++, list = LIST.get(us.ppl.a);
+  const p: UsPerson = { id, n: o.n, sx: o.c.sx, b: o.c.b, g: signs(us, o.party, o.cu, o.c.g), st: o.st, p: o.party, car: [], fame: r4(clamp01(o.fame)), q: r4(clamp(o.q, -1, 1)), seen: w.day };
   if (o.home !== undefined) p.home = o.home; if (o.cu !== undefined) p.cu = o.cu; if (o.cau !== undefined && o.party === '') p.cau = o.cau; if (o.lk !== undefined) p.lk = o.lk; if (o.me) p.me = 1;
-  if (o.lk !== undefined) lkOf(us).set(o.lk, id); us.ppl.a[id] = p;
+  if (o.lk !== undefined) lkOf(us).set(o.lk, id); us.ppl.a[id] = p; if (list && list.n === us.ppl.n - 1) { list.l.push(p); list.n++; }
   // tömeges létrehozásnál (jelöltállítás) a teljes korlát elérése előtt ritkít; az ugyanazon a napon érintett személyek védettek, mert a hívó még nem jegyezte be őket
-  if (us.ppl.n % 64 === 0 && Object.keys(us.ppl.a).length > CAPS.held + CAPS.cand + CAPS.bench + CAPS.retired - 128) thin(w, w.day);
+  if (us.ppl.n % 64 === 0 && persons(us).length > CAPS.held + CAPS.cand + CAPS.bench + CAPS.retired - 128) thin(w, w.day);
   return p;
 }
 /** Új tárolt kitalált személy. A név soha nem egyezik valós személy nevével (újrasorsolás; a kézzel megadott nevet is ellenőrzi, és szükség esetén hibát ad vissza: `null`). */
@@ -241,8 +251,14 @@ function need1(p: UsPerson): void { if (!isFict(p.id)) throw new Error('csak kit
 
 /** A személyt érintő bejegyzés szintje: a tisztségé, annak híján az utolsó pályaállomásé. */
 const levelFor = (p: UsPerson): 'F' | 'S' | 'L' => { const of = p.of ?? (p.car.length ? p.car[p.car.length - 1][2] : ''); return of ? levelOf(of) : 'S'; };
+/** `RUNG[kindOf(of)]` szövegkivágás nélkül, a kulcs első betűiből (−1: ismeretlen fajta). */
+const RUNG_AT = new Int8Array(27 * 128).fill(-1); for (const k of Object.keys(RUNG) as OfficeKind[]) RUNG_AT[(k.charCodeAt(0) - 64) * 128 + (k.length > 1 ? k.charCodeAt(1) : 0)] = RUNG[k];
+function rungOf(of: OfficeKey): number {
+  const n = of.length, a = of.charCodeAt(0) - 64, b = n > 1 ? of.charCodeAt(1) : 58; if (!(a > 0 && a < 27)) return -1;
+  return b === 58 ? RUNG_AT[a * 128] : b < 128 && (n === 2 || of.charCodeAt(2) === 58) ? RUNG_AT[a * 128 + b] : -1;
+}
 /** A legmagasabb pályalépcsőfok, amelyet a személy betöltött (−1: még nem viselt tisztséget). */
-function topRung(p: UsPerson): number { let m = p.of ? RUNG[kindOf(p.of)] : -1; for (const s of p.car) if ('ERAS'.includes(s[1])) m = Math.max(m, RUNG[kindOf(s[2])] ?? -1); return m; }
+function topRung(p: UsPerson): number { let m = p.of ? rungOf(p.of) : -1; for (const s of p.car) { const c = s[1]; if (c === 'E' || c === 'R' || c === 'A' || c === 'S') { const r = rungOf(s[2]); if (r > m) m = r; } } return m; }
 
 /** Csak kitalált személyre (valós azonosítóra hibát dobnak): pártváltás, áramlat, ismertség/megítélés/erő/kassza mozgása, botrány, visszavonulás, halál. `quiet`: tömeges átlépésnél (kiválás, beolvadás) nincs egyéni naplóbejegyzés, a pályaállomás akkor is rögzül. */
 export function setParty(w: World, pid: Pid, party: PartyId | '', why: string[], cau?: PartyId, quiet?: 1): void {
@@ -250,13 +266,16 @@ export function setParty(w: World, pid: Pid, party: PartyId | '', why: string[],
   if (party !== '' && !us.par.some((x) => x.id === party && x.end === undefined)) throw new Error('nem élő párt: ' + party);
   if (party === '' && cau !== undefined) p.cau = cau; else delete p.cau;
   if (from === party) return;
-  p.p = party; delete p.cu; p.seen = w.day;
+  p.p = party; delete p.cu; CUR++; p.seen = w.day;
   const of = p.of; if (of) setSeatParty(w, of, party); // a hely pártja a személlyel együtt változik
   station(w, pid, 'W', of ?? '', party);
   if (!quiet) usLog(w, { k: 'party', lv: levelFor(p), t: of ? '{p0} pártot váltott ({o0}).' : '{p0} pártot váltott.', why, a: [pid], o: of ? [of] : undefined, p: [from, party], wt: 0.3 + 0.08 * Math.max(0, topRung(p)) });
 }
+/** Hányszor változott a folyamatban (bármely világban) egy tárolt személy áramlata; gyorsítótárak érvényesítéséhez (parties.ts: census). Az áramlatot csak a `setParty` és a `setCurrent` írja át. */
+let CUR = 0;
+export const currentStamp = (): number => CUR;
 export function setCurrent(w: World, pid: Pid, cu: string | undefined): void {
-  const p = need(w, pid, 'setCurrent'); if (cu === undefined) { delete p.cu; return; }
+  const p = need(w, pid, 'setCurrent'); CUR++; if (cu === undefined) { delete p.cu; return; }
   if (!usOf(w).par.find((x) => x.id === p.p)?.cur.some((c) => c.id === cu)) throw new Error(`nincs ilyen áramlat a személy pártjában: ${p.p}/${cu}`);
   p.cu = cu;
 }
@@ -303,7 +322,8 @@ export function comeback(w: World, pid: Pid): void {
 function strictLimit(w: World, of: OfficeKey): number {
   const us = usOf(w), now = termLimit(w, of), st = parseOffice(of).st, touched = Object.keys(us.evo.ru).length > 0 || (st >= 0 && Object.keys(us.st[st].ru).length > 0);
   if (!touched) return now;
-  const w0: World = { ...w, us: { ...us, st: us.st.map((u) => ({ ...u, ru: {} })), evo: { ...us.evo, ru: {} } } }, then = termLimit(w0, of);
+  const S = us.st.slice(); if (st >= 0) S[st] = { ...S[st], ru: {} }; // csak a tisztség tagállamának és a szövetségnek a szabályai számítanak
+  const w0: World = { ...w, us: { ...us, st: S, evo: { ...us.evo, ru: {} } } }, then = termLimit(w0, of);
   return now > 0 && then > 0 ? Math.min(now, then) : Math.max(now, then);
 }
 /** A valós személy ciklusainak száma a tisztségben; elnöknél, valamint összesített kormányzói korlátnál a megszakítással töltött korábbi, dokumentált ciklusok is számítanak. */
@@ -386,37 +406,68 @@ function running(us: UsState): Set<Pid> {
   if (us.el.ec && us.el.ec.stg !== 'done') for (const t of us.el.ec.tk) { s.add(t.p); s.add(t.vp); }
   return s;
 }
+/** A havi lépés közös adatai (egy hívás idejére). `mark`: 1 = fut versenyben, 2 = hivatalba lépésre vár, a személylista sorszáma szerint. */
+interface MonthCtx { us: UsState; day: number; y: number; r: Rng; R: Float64Array; mark: Uint8Array; m: Memo; old: number; idle: number; gone: number }
+/**
+ * A személylista (`persons`) sorszámai szerint megjegyzett, a személy egy-egy szövegéből kiolvasott értékek: a tisztség (`of`) foka, a vonásjelek (`g`) feddhetetlensége, az azonosító sorszáma.
+ * Az érték a mellette őrzött szöveg egyezésekor érvényes. A nyereség: a hónapról hónapra változatlan szövegeket nem kell a memóriából újra beolvasni.
+ */
+interface Memo { of: (OfficeKey | undefined)[]; rung: number[]; g: string[]; iq: number[]; num: number[] }
+const MEMO = new WeakMap<readonly UsPerson[], Memo>();
+function memoOf(L: readonly UsPerson[]): Memo {
+  let m = MEMO.get(L); if (!m) MEMO.set(L, (m = { of: [], rung: [], g: [], iq: [], num: [] }));
+  for (let i = m.num.length; i < L.length; i++) { m.num.push(Number(L[i].id.slice(1))); m.of.push(undefined); m.rung.push(0); m.g.push(''); m.iq.push(0); }
+  return m;
+}
+/** A személy sorszáma a listában (az azonosítók száma a létrehozás rendjében nő); −1: nincs benne. */
+function indexIn(L: readonly UsPerson[], num: readonly number[], id: Pid): number {
+  const x = Number(id.slice(1)); let lo = 0, hi = L.length; while (lo < hi) { const k = (lo + hi) >> 1; if (num[k] < x) lo = k + 1; else hi = k; }
+  return lo < L.length && L[lo].id === id ? lo : L.findIndex((p) => p.id === id);
+}
+/** Egy személy havi lépése (`i`: a sorszáma a listában). A ritka események (halál, visszavonulás, botrány) külön függvényben állnak, hogy ez a sokszor hívott rész rövid maradjon. */
+function live(w: World, p: UsPerson, i: number, c: MonthCtx): void {
+  if (p.dead !== undefined) { c.gone++; return; }
+  const r = c.r, mark = c.mark[i], m = c.m, age = c.y - p.b, free = !p.me && (mark & 2) === 0;
+  if (free && r.f() < c.R[p.sx * 101 + (age < 0 ? 0 : age > 100 ? 100 : age)]) { die(w, p.id); return; }
+  if (p.out !== undefined) { c.gone++; return; }
+  const of = p.of, active = of !== undefined || !free || (mark & 1) !== 0; let rung = 0;
+  if (of) { if (m.of[i] === of) rung = m.rung[i]; else { m.of[i] = of; m.rung[i] = rung = rungOf(of); } }
+  // tisztségviselőnél nem áll érintettségi nap (a tisztség maga jelzi); távozás után a hiánya azt jelenti: a legutóbbi havi lépés óta távozott, ezért itt pótlódik
+  if (of !== undefined) delete p.seen; else if (active) p.seen = c.day; else { c.idle++; p.seen ??= c.day; }
+  if (p.sc !== undefined && fades(w, p, of, free, r)) return;
+  if (of && free && age >= OLD_AGE && kindOf(of) !== 'J' && r.f() < c.old) { ages(w, p.id, age); return; }
+  if (!active) {
+    const gap = c.day - p.seen!;
+    if (gap > IDLE_MAX || (gap > IDLE_FROM && r.f() < (IDLE_P + IDLE_AGE * Math.max(0, age - 65)) / 12)) { idles(w, p.id, gap, age); return; }
+  } else if (free) {
+    // a kitettség a tisztség fokával és a hivatalban töltött idővel nő (első fokon, kezdőként kb. 0,75; képviselőként tíz év után kb. 2)
+    const g = p.g; let iq = m.iq[i]; if (m.g[i] !== g) { m.g[i] = g; m.iq[i] = iq = get1(g, 4); }
+    const since = of ? p.since : undefined, ten = since !== undefined ? Math.min(20, (c.day - since) / YEAR) : 0, exp = (0.5 + 0.25 * rung) * (1 + 0.03 * ten), h = SC_BASE * INTEG[iq] * exp;
+    if (r.f() < h / 12) scandalous(w, p.id, r, iq, exp, ten, h);
+  }
+  const aim = of ? FAME[rung] : 0.02, fame = p.fame; p.fame = r4(fame + (aim - fame) * (aim > fame ? FAME_UP : FAME_DOWN));
+  const ap0 = p.ap; if (of || ap0 !== undefined) { const ap = ap0 ?? 50; p.ap = r1(clamp(ap + (50 + AP_Q * p.q - AP_SC * (p.sc ?? 0) - ap) * AP_RATE + (r.f() + r.f() - 1) * AP_NOISE, 0, 100)); }
+}
+/** A botrány súlyának havi csökkenése és a miatta való lemondás; igaz, ha a személy visszavonult. */
+function fades(w: World, p: UsPerson, of: OfficeKey | undefined, free: boolean, r: Rng): boolean {
+  const s = p.sc!; if (of && free && s > SC_RESIGN && r.f() < SC_RESIGN_P * s) { retire(w, p.id, [`a botrány súlya ${num(s, 2)}`, `megítélése ${num(p.ap ?? 50)}/100`]); return true; }
+  const v = r4(s * SC_DECAY); if (v < 0.03) delete p.sc; else p.sc = v; return false;
+}
+function ages(w: World, id: Pid, age: number): void { retire(w, id, [`életkora ${age} év`, `${OLD_AGE} éves kortól a visszavonulás éves esélye ${pct(OLD_P, 0)}`]); }
+function idles(w: World, id: Pid, gap: number, age: number): void { retire(w, id, [`${num(gap / YEAR)} éve nem viselt tisztséget, és nem indult választáson`, `életkora ${age} év`]); }
+function scandalous(w: World, id: Pid, r: Rng, iq: number, exp: number, ten: number, h: number): void {
+  const f = r.f(); scandal(w, id, 0.15 + 0.85 * f * f, [`feddhetetlenségi vonása ${num(iq / 63, 2)}`, `hivatali kitettsége ${num(exp, 2)} (a tisztség foka és ${num(ten)} év szolgálat)`, `az éves esély ${pct(h, 2)} volt`]);
+}
 /** A tárolt kitalált személyek havi életpályája (a `month` esemény kezelője). */
 export function month(w: World): void {
-  const us = usOf(w), a = us.ppl.a, ids = Object.keys(a); if (!ids.length) return;
-  const r = usRng(w, 'us:people'), y = yearOf(w.day), R = deaths(y), run = running(us), wait = new Set<Pid>(us.nx.map((e) => e.h)), old = monthly(-LN75); let idle = 0, gone = 0;
-  // a tár sorrendje a létrehozás sorrendje: a mentés megőrzi, ezért a bejárás determinisztikus
-  for (const id of ids) {
-    const p = a[id]; if (!p) continue; if (p.dead !== undefined) { gone++; continue; }
-    const age = y - p.b, free = !p.me && !wait.has(id);
-    if (free && r.f() < R[p.sx * 101 + clamp(age, 0, 100)]) { die(w, id); continue; }
-    if (p.out !== undefined) { gone++; continue; }
-    const of = p.of, active = of !== undefined || run.has(id) || !free, rung = of ? RUNG[kindOf(of)] : 0;
-    // tisztségviselőnél nem áll érintettségi nap (a tisztség maga jelzi); távozás után a hiánya azt jelenti: a legutóbbi havi lépés óta távozott, ezért itt pótlódik
-    if (of !== undefined) delete p.seen; else if (active) p.seen = w.day; else { idle++; p.seen ??= w.day; }
-    if (p.sc !== undefined) {
-      const s = p.sc;
-      if (of && free && s > SC_RESIGN && r.f() < SC_RESIGN_P * s) { retire(w, id, [`a botrány súlya ${num(s, 2)}`, `megítélése ${num(p.ap ?? 50)}/100`]); continue; }
-      const v = r4(s * SC_DECAY); if (v < 0.03) delete p.sc; else p.sc = v;
-    }
-    if (of && free && age >= OLD_AGE && kindOf(of) !== 'J' && r.f() < old) { retire(w, id, [`életkora ${age} év`, `${OLD_AGE} éves kortól a visszavonulás éves esélye ${pct(OLD_P, 0)}`]); continue; }
-    if (!active) {
-      const gap = w.day - p.seen!;
-      if (gap > IDLE_MAX || (gap > IDLE_FROM && r.f() < (IDLE_P + IDLE_AGE * Math.max(0, age - 65)) / 12)) { retire(w, id, [`${num(gap / YEAR)} éve nem viselt tisztséget, és nem indult választáson`, `életkora ${age} év`]); continue; }
-    } else if (free) {
-      // a kitettség a tisztség fokával és a hivatalban töltött idővel nő (első fokon, kezdőként kb. 0,75; képviselőként tíz év után kb. 2)
-      const iq = get1(p.g, 4), ten = of && p.since !== undefined ? Math.min(20, (w.day - p.since) / YEAR) : 0, exp = (0.5 + 0.25 * rung) * (1 + 0.03 * ten), h = SC_BASE * INTEG[iq] * exp;
-      if (r.f() < h / 12) { const f = r.f(); scandal(w, id, 0.15 + 0.85 * f * f, [`feddhetetlenségi vonása ${num(iq / 63, 2)}`, `hivatali kitettsége ${num(exp, 2)} (a tisztség foka és ${num(ten)} év szolgálat)`, `az éves esély ${pct(h, 2)} volt`]); }
-    }
-    const aim = of ? FAME[rung] : 0.02; p.fame = r4(p.fame + (aim - p.fame) * (aim > p.fame ? FAME_UP : FAME_DOWN));
-    if (of || p.ap !== undefined) { const ap = p.ap ?? 50; p.ap = r1(clamp(ap + (50 + AP_Q * p.q - AP_SC * (p.sc ?? 0) - ap) * AP_RATE + (r.f() + r.f() - 1) * AP_NOISE, 0, 100)); }
-  }
-  if (idle + SPARE > CAPS.bench || gone + SPARE > CAPS.retired) thin(w, undefined, SPARE); // a hó közben tisztséget vesztőket és távozottakat a ráhagyás fedi; a pontos számlálás a ritkításé
+  // a tár sorrendje a létrehozás sorrendje: a mentés megőrzi, ezért a bejárás determinisztikus (a hó közben senki nem kerül ki a tárból és nem kerül bele)
+  const us = usOf(w), L = persons(us), N = L.length; if (!N) return;
+  const y = yearOf(w.day), m = memoOf(L), mark = new Uint8Array(N), c: MonthCtx = { us, day: w.day, y, r: usRng(w, 'us:people'), R: deaths(y), mark, m, old: monthly(-LN75), idle: 0, gone: 0 };
+  const set = (id: Pid, bit: number): void => { if (!isFict(id)) return; const i = indexIn(L, m.num, id); if (i >= 0) mark[i] |= bit; };
+  for (const id of running(us)) set(id, 1);
+  for (const e of us.nx) set(e.h, 2);
+  for (let i = 0; i < N; i++) live(w, L[i], i, c);
+  if (c.idle + SPARE > CAPS.bench || c.gone + SPARE > CAPS.retired) thin(w, undefined, SPARE); // a hó közben tisztséget vesztőket és távozottakat a ráhagyás fedi; a pontos számlálás a ritkításé
 }
 /** Ennyi hellyel a korlát előtt indul a havi ritkítás. */
 const SPARE = 40;
@@ -426,27 +477,37 @@ const LN75 = -0.2876820724517809;
 // ---------------------------------------------------------------- a tár karbantartása
 /**
  * Az állapotban hivatkozott személyek: minden olyan azonosító, amely a személytáron, a naplón, a lezárt eredményeken és a választási összesítéseken kívül bárhol önálló szövegként áll
- * (helyek, várományosok, versenyek, áramlatok vezetői, bizottságok, ügyek, vezetők, a játékos). Szövegkereséssel, hogy későbbi modulok új hivatkozásai is védettek legyenek.
+ * (a névvel követett helyek betöltőit kivéve: helyek, várományosok, versenyek, áramlatok vezetői, bizottságok, ügyek, vezetők, a játékos). Szövegkereséssel, hogy későbbi modulok új hivatkozásai is védettek legyenek.
  */
 function referenced(w: World): Set<Pid> {
   const us = usOf(w), s = new Set<Pid>(), e = us.el;
-  const scan = (o: unknown): void => { for (const m of (JSON.stringify(o) ?? '').matchAll(/"(f\d+)"/g)) s.add(m[1]); };
-  const { voters: _v, ...x } = us.x ?? {}; void _v; // a választói modell saját állapotában nincs személy, és ez a legnagyobb rész
-  scan([us.fed, us.nx, us.par, us.evo, x, e.races, e.nom, e.ec, us.cty.h, us.loc.h, us.loc.city.map((c) => c.m), us.st.map((u) => [u.off, u.bm, u.leg.map((c) => [c.h, c.lead, c.nx?.h])]), w.player?.us]);
+  // a tárgyak bejárása ugyanazokat az azonosítókat adja, mint a JSON-szövegükben a `"f<szám>"` minta keresése (értékek és kulcsok egyaránt), a szöveg előállítása nélkül
+  const hit = (t: string): void => { const n = t.length; let i = n; while (i > 0) { const c = t.charCodeAt(i - 1); if (c < 48 || c > 57) break; i--; } if (i < n && i > 0 && t.charCodeAt(i - 1) === 102) { if (i === 1) s.add(t); else if (t.charCodeAt(i - 2) === 34) s.add(t.slice(i - 1)); } };
+  const scan = (o: unknown): void => {
+    if (typeof o === 'string') hit(o);
+    else if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) { const v: unknown = o[i]; if (typeof v === 'string') hit(v); else if (typeof v === 'object' && v !== null) scan(v); } }
+    else if (typeof o === 'object' && o !== null) for (const k of Object.keys(o)) { const v = (o as Record<string, unknown>)[k]; if (v === undefined) continue; hit(k); if (typeof v === 'string') hit(v); else if (typeof v === 'object' && v !== null) scan(v); }
+  };
+  const x = us.x as Record<string, unknown> | undefined; if (x) for (const k of Object.keys(x)) if (k !== 'voters') scan(x[k]); // a választói modell saját állapotában nincs személy, és ez a legnagyobb rész
+  // a képviselőházi, szenátusi, küldötti, városvezetői és tagállami tisztségviselői helyeken csak a betöltő azonosítója áll; akinek tisztsége van (`of`), azt a ritkítás eleve nem érinti
+  const F = us.fed as unknown as Record<string, unknown>; for (const k of Object.keys(F)) if (k !== 'hou' && k !== 'sen' && k !== 'del') scan(F[k]);
+  scan(us.nx); scan(us.par); scan(us.evo); scan(e.races); scan(e.nom); scan(e.ec); scan(us.cty.h); scan(us.loc.h); scan(w.player?.us);
+  for (const u of us.st) { scan(u.bm); for (const c of u.leg) { scan(c.h); scan(c.lead); scan(c.nx?.h); } }
   return s;
 }
 /** `today`: ha megadott, az ezen a napon érintett személyek is védettek; `spare`: ennyivel a korlátok alatt is ritkít. */
 function thin(w: World, today?: number, spare = 0): number {
-  const us = usOf(w), a = us.ppl.a, ids = Object.keys(a), run = running(us); let nb = 0, nr = 0;
+  const us = usOf(w), a = us.ppl.a, all = persons(us), run = running(us); let nb = 0, nr = 0;
   // a futó versenyek jelöltjei és a hivatalba lépésre várók külön keretbe tartoznak (types.ts: CAPS.cand)
   for (const e of us.nx) run.add(e.h);
-  for (const id of ids) { const p = a[id]; if (p.of !== undefined || p.me) continue; if (p.out !== undefined || p.dead !== undefined) nr++; else if (!run.has(id)) nb++; }
+  for (const p of all) { if (p.of !== undefined || p.me) continue; if (p.out !== undefined || p.dead !== undefined) nr++; else if (!run.has(p.id)) nb++; }
   if (nb <= CAPS.bench - spare && nr <= CAPS.retired - spare) return 0;
   const ref = referenced(w), inLog = new Set<Pid>(); for (const e of us.log.e) if (e.a) for (const pid of e.a) inLog.add(pid);
   const bench: [number, number, Pid][] = [], gone: [number, number, Pid][] = [];
-  for (const id of ids) {
-    const p = a[id]; if (p.of !== undefined || p.me || ref.has(id) || (today !== undefined && (p.seen ?? today) === today)) continue;
-    const y = (w.day - (p.seen ?? w.day)) / YEAR, top = Math.max(0, topRung(p)), log = inLog.has(id) ? 1 : 0, out = p.out !== undefined || p.dead !== undefined;
+  for (const p of all) {
+    if (p.of !== undefined || p.me) continue; const out = p.out !== undefined || p.dead !== undefined; if (out ? nr <= CAPS.retired - spare : nb <= CAPS.bench - spare) continue; // ebből a csoportból most senki nem esik ki
+    const id = p.id; if (ref.has(id) || (today !== undefined && (p.seen ?? today) === today)) continue;
+    const y = (w.day - (p.seen ?? w.day)) / YEAR, top = Math.max(0, topRung(p)), log = inLog.has(id) ? 1 : 0;
     // megőrzési pontszám: a viselt legmagasabb tisztség, az ismertség és a naplóbeli szerep mellette, a régi érintettség ellene szól
     (out ? gone : bench).push([out ? 10 * top + 5 * p.fame + 20 * log - 0.5 * y : 3 * top + 5 * p.fame + 3 * p.q + 5 * log - 4 * y, Number(id.slice(1)), id]);
   }
@@ -454,6 +515,7 @@ function thin(w: World, today?: number, spare = 0): number {
   // kötegben, a korlát 85%-áig vág vissza, hogy a következő ritkítás ne legyen minden hónapban esedékes
   const drop = (l: [number, number, Pid][], n: number, cap: number): void => { if (n <= cap - spare) return; l.sort((x, z) => x[0] - z[0] || x[1] - z[1]); for (const x of l.slice(0, n - Math.floor(cap * 0.85))) { delete a[x[2]]; cut++; } };
   drop(bench, nb, CAPS.bench); drop(gone, nr, CAPS.retired);
+  if (cut) LIST.set(a, { n: us.ppl.n, l: all.filter((p) => a[p.id] === p) }); // új tömb: egy korábban kiadott lista bejárását a ritkítás nem zavarja
   return cut;
 }
 /** A tár karbantartása (CAPS): a tisztség és folyamatban lévő verseny nélküli, rég nem érintett személyek törlése; a visszavonultak közül a legkevésbé jelentősek. Visszaadja a törölt személyek számát. */
