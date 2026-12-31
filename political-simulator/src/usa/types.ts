@@ -244,7 +244,11 @@ export interface UsSeat { h: Pid; p: PartyId; since: number; st: number; d: numb
 export interface UsSenSeat { h: Pid; p: PartyId; since: number; st: number; cl: 1 | 2 | 3; m?: number; n?: number; vac?: number; sp?: number; app?: 1; doc?: 1 }
 /** Kormánytag helye: `k` az adatcsomag tisztségkódja; `stt`: megerősített, megbízott, betöltetlen. */
 export interface UsCabSeat { k: string; h: Pid; since: number; stt: 'conf' | 'act' | 'vac'; doc?: 1 }
-export interface UsCommittee { k: string; ch: 'H' | 'S'; chair?: Pid; rank?: Pid; /** többségi és kisebbségi helyek */ r: [number, number] }
+/**
+ * Kongresszusi bizottság. `r`: a többségi és a kisebbségi oldal helyei; `m`: a két oldal tagjai a bizottsági szolgálati idő sorrendjében, szóközzel elválasztott személyazonosítók
+ * (a kezdőnapon az adatcsomag dokumentált sorrendje, utána a csatlakozás rendje; kevesebb tag, mint hely = betöltetlen vagy nem dokumentált hely). Írója a congress.ts.
+ */
+export interface UsCommittee { k: string; ch: 'H' | 'S'; chair?: Pid; rank?: Pid; r: [number, number]; m: [string, string] }
 
 /** Kongresszusi ügy fajtája: törvényjavaslat, költségvetési törvény, átmeneti finanszírozás, adósságplafon, költségvetési egyeztető eljárás (vitalezárás nélkül), kinevezés megerősítése, alkotmánymódosítás, tagállam felvétele, intézményi szabály, felelősségre vonás, háborús felhatalmazás, alelnök megerősítése. */
 export type MeasureKind = 'law' | 'approp' | 'cr' | 'debt' | 'recon' | 'nom' | 'amend' | 'admit' | 'rule' | 'imp' | 'war' | 'vp';

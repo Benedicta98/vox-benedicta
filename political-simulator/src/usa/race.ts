@@ -368,6 +368,8 @@ function drawHome(us: UsState, target: ReturnType<typeof parseOffice>, st: numbe
 /** Az áramlat: a körzet előválasztóinak és a tagállami szervezetnek az összetételéből sorsolva. */
 function mixAt(w: World, P: Pool, u: UnitKey, party: PartyId): number[] { const k = u + '|' + party; let m = P.mix.get(k); if (!m) P.mix.set(k, (m = primaryMix(w, u, party))); return m; }
 
+/** A tisztség utolsó rendes választásának napja a megadott napig (azt is beleértve) a hatályos szabályok szerint; ha ilyen nem adódik, maga a megadott nap. */
+function electedBy(w: World, of: OfficeKey, by: number): number { let e = 0; for (let d = nextRegular(w, of, by - 2557); d > 0 && d <= by; d = nextRegular(w, of, d)) e = d; return e || by; } // 2557 nap: hét év, a leghosszabb választott megbízatásnál hosszabb
 /**
  * Jelöltek megjelenése egy párt színeiben: a pályalépcső alsóbb fokainak betöltői a területről (a lappangók tárolttá válnak), ha nincs elég, új kitalált személyek.
  * Valós személyt soha nem ad vissza. A megjelenők száma és ereje a hely megnyerhetőségétől, nyitottságától és a párt tagállami szervezetétől függ.
@@ -396,7 +398,7 @@ function bring(w: World, of: OfficeKey, party: PartyId | '', n: number, day: num
       if (isFict(h.h)) { const p = person(us, h.h)!; if (p.me || p.dead !== undefined || p.out !== undefined || p.p !== party || r.f() > (0.15 + 0.7 * traits(p)[0]) * (1 + LURE * (lure - 0.5)) * (1 + (lure - 0.5) * p.q)) continue; return h.h; }
       const q = parseOffice(s), ch = q.k === 'SU' || q.k === 'SL' ? chamber(us, st, q.k === 'SU' ? 'U' : 'L')?.c[q.i] : undefined, before = us.ppl.n, p = promote(w, h.h, { st, party, ...(c >= 0 ? { home: c } : {}), ...cuOf(cur(ch)) });
       if (P.busy.has(p.id) || p.dead !== undefined || p.out !== undefined || p.p !== party || (p.of !== undefined && p.of !== s)) continue; // aki a tömörített helyéről már magasabb tisztségbe lépett, nem érkezhet onnan még egyszer
-      if (us.ppl.n > before) station(w, p.id, 'E', s, undefined, dayOf(yearOf(h.since), 11, 5));
+      if (us.ppl.n > before) station(w, p.id, 'E', s, undefined, electedBy(w, s, h.since)); // a megválasztás napja soha nem későbbi a hivatalba lépésnél
       return p.id;
     }
     return '';
