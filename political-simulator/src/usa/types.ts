@@ -604,31 +604,43 @@ export interface UsLog {
 // ---------------------------------------------------------------- játékos
 
 /**
- * A játékos amerikai pályája (`Player.us`). `p`: a játékos (mindig kitalált) személye; `race`: a futó versenye; `eff`: a heti munka megosztása
- * [adománygyűjtés, terepmunka, média, pártmunka] (összegük 1); `pend`: döntésre váró ügy; `log`: a pálya eseményei (CAPS.careerLog).
+ * A játékos amerikai pályája (`Player.us`; minden mezőjét a career.ts írja). `p`: a játékos (mindig kitalált) személye; `race`: a futó versenye (versenyazonosító, elnökjelölési küzdelemben `P@<év>`);
+ * `eff`: a heti munka megosztása [adománygyűjtés, terepmunka, média, pártmunka] (összegük 1); `pend`: döntésre váró ügy, `more`: a mögötte várakozó további ügyek (legfeljebb négy); `log`: a pálya eseményei (CAPS.careerLog; `m`: mérföldkő – tisztség, jelöltség, választási eredmény, pártváltás –, ezek maradnak meg tovább).
+ * `q0`: a jelölti erő a pálya kezdetén (a kampánymunkával szerezhető többlet ehhez képest korlátos); `of`: a legutóbb észlelt tisztsége; `rs`: a verseny legutóbb észlelt szakasza;
+ * `at`: a legutóbbi alkalom napja teendőfajtánként (a gyakoriság korlátja; `d<terület>`: tagállami törvény a területen); `ask`: a már feltett kérdések azonosítói (a legutóbbi 24); `end`: a pálya lezárulása (a játékos elhunyt) – a visszavonulást
+ * a személy `out` mezője jelzi, onnan újabb indulással vissza lehet térni.
  */
 export interface UsCareer {
   p: Pid;
-  race?: string;
+  race?: string; rs?: string;
   eff: number[];
-  pend?: UsChoice;
-  log: { d: number; t: string }[];
+  pend?: UsChoice; more?: UsChoice[];
+  log: { d: number; t: string; m?: 1 }[];
+  q0: number; d0: number; of?: OfficeKey;
+  at: Record<string, number>; ask: string[];
+  end?: { d: number; k: 'dead' };
 }
-/** Döntésre váró ügy: `k` fajtája (`vote` szavazás, `sign` aláírás vagy vétó, `nom` kinevezés, `budget` költségvetési alku, `run` indulás), `ref` a tétel azonosítója, `opts` a választható lehetőségek kódjai és feliratai. */
-export interface UsChoice { d: number; k: 'vote' | 'sign' | 'nom' | 'budget' | 'run'; ref: string; t: string; opts: [string, string][] }
+/**
+ * Döntésre váró ügy: `k` fajtája (`vote` szavazás, `sign` aláírás vagy vétó, `nom` kinevezés, `budget` költségvetési döntés, `run` indulás), `ref` a tétel azonosítója, `opts` a választható lehetőségek kódjai és feliratai
+ * (kinevezésnél a kód a kitalált jelölt személyazonosítója; a nevét a felület a people.ts `nameOf` függvényével írja ki), `why`: az állapotból vett okok, `due`: a döntés utolsó napja, `def`: határidő után ez a lehetőség érvényesül.
+ * `dom`, `to`: tagállami törvénynél a terület és a javasolt új állás.
+ */
+export interface UsChoice { d: number; k: 'vote' | 'sign' | 'nom' | 'budget' | 'run'; ref: string; t: string; opts: [string, string][]; due: number; def: string; why: string[]; dom?: number; to?: number }
 
 /**
  * A játékos és a homokozó parancsai (career.ts, sandbox.ts: usExec). Valós személyt célzó parancs, valós személy más tisztségbe ültetése vagy pártjának módosítása mindig elutasítva.
- * Pálya: `start` (kitalált szereplő létrehozása: helyi vagy tagállami tisztségben, vagy jelöltként), `effort`, `run` (indulás egy tisztségért), `withdraw`, `choose` (a függő döntés),
- * `sponsor` (javaslat egy területen), `stance` (végrehajtó tisztségben: napirendi cél), `current` (áramlat választása), `switch` (pártváltás), `found` (pártalapítás), `retire`.
- * Homokozó (`sb-`): szabály átírása, kitalált személy ültetése egy helyre, párt irányának és szervezettségének állítása, országos hangulat eltolása, esemény kiváltása, tagállam felvétele.
+ * Pálya: `start` (kitalált szereplő létrehozása, vagy `pid` megadásával egy meglévő kitalált személy átvétele; `as`: `seat` egy testületi helyen, `run` jelöltként az `of` tisztség következő választásán; `of` nélkül a szint első betölthető helyén),
+ * `effort`, `run` (indulás egy tisztségért), `withdraw`, `choose` (a függő döntés; `ref`: a várakozó ügyek egyike), `sponsor` (javaslat egy területen), `stance` (végrehajtó tisztségben: napirendi cél), `current` (áramlat választása),
+ * `switch` (pártváltás), `found` (pártalapítás), `retire`.
+ * Homokozó (`sb-`): szabály átírása; kitalált személy ültetése egy helyre (`pid`: meglévő kitalált személy); párt irányának és szervezettségének, áramlat súlyának, lendületének és irányának állítása; országos hangulat és tagállami pártállás
+ * eltolása; az elnöki hivatal megítélésének és a gazdaság pillanatnyi állapotának állítása; esemény kiváltása (sandbox.ts: SB_EVENTS; `of`: tisztség, `sub`: az esemény tárgya); új párt; tagállami felvétel kezdeményezése.
  */
 export type UsCommand =
-  | { c: 'start'; lv: UsLevel; of?: OfficeKey; st: number; party: PartyId; name: string; sx: 0 | 1; b: number; cu?: string }
+  | { c: 'start'; lv: UsLevel; as?: 'seat' | 'run'; of?: OfficeKey; st: number; party: PartyId; name: string; sx: 0 | 1; b: number; cu?: string; pid?: Pid }
   | { c: 'effort'; eff: number[] }
   | { c: 'run'; of: OfficeKey }
   | { c: 'withdraw' }
-  | { c: 'choose'; opt: string }
+  | { c: 'choose'; opt: string; ref?: string }
   | { c: 'sponsor'; dom: number; dir: -1 | 1 }
   | { c: 'stance'; dom: number; to: number }
   | { c: 'current'; cu: string }
@@ -636,8 +648,13 @@ export type UsCommand =
   | { c: 'found'; name: string }
   | { c: 'retire' }
   | { c: 'sb-rule'; scope: number; key: string; v: number | string }
-  | { c: 'sb-seat'; of: OfficeKey; party: PartyId }
+  | { c: 'sb-seat'; of: OfficeKey; party: PartyId; pid?: Pid }
   | { c: 'sb-party'; party: PartyId; pos?: number[]; org?: number }
+  | { c: 'sb-current'; party: PartyId; cu: string; w?: number; mom?: number; pos?: number[] }
   | { c: 'sb-env'; party: PartyId; shift: number }
-  | { c: 'sb-event'; k: string; st?: number }
+  | { c: 'sb-lean'; st: number; party: PartyId; shift: number }
+  | { c: 'sb-ap'; shift: number }
+  | { c: 'sb-eco'; growth?: number; unemp?: number; infl?: number }
+  | { c: 'sb-event'; k: string; st?: number; of?: OfficeKey; party?: PartyId; sub?: string }
+  | { c: 'sb-found'; name: string; pos: number[]; sty?: number[]; only?: number }
   | { c: 'sb-admit'; st: number };

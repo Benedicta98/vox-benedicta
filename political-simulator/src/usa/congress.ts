@@ -974,7 +974,7 @@ on('due:fund', 'congress', (w, key) => {
   lapse(w, fy);
 });
 /** A határidős ügy hátralévő szakaszainak lefolytatása egy napon belül (a Kongresszus a határidő napján gyorsított eljárásban szavaz). */
-function rush(w: World, m: UsMeasure): void { for (let i = 0; i < 10 && m.st !== 'done'; i++) { if (m.st === 'pres' && presMe(usOf(w)) && ext(usOf(w)).me?.['p' + m.id] !== undefined) return; step(w, m); } }
+function rush(w: World, m: UsMeasure): void { for (let i = 0; i < 10 && m.st !== 'done'; i++) { if (m.st === 'pres' && presMe(usOf(w)) && ext(usOf(w)).me?.['p' + m.id] !== undefined && w.day < m.due) return; step(w, m); } } // a játékos elnök döntésére csak a határidőig vár: utána a javaslat aláírás nélkül lép hatályba
 const huDate = (d: number): string => { const t = ymd(d); return `${t.y}. ${String(t.m).padStart(2, '0')}. ${String(t.d).padStart(2, '0')}.`; };
 
 /** A finanszírozás lejárt: leállás kezdődik. */
