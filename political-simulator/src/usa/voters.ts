@@ -67,26 +67,41 @@ const LAMBDA = 0.5, MEM_HALF = 14;
 const OM0 = 0.4, OM1 = 0.6;
 /** `env.pid`: kezdőérték a 2014–2024-es dokumentált korreláció (benchmarks: senatePresCorr); a programtávolság relatív változására adott válasz (egyharmados csökkenés → kb. 0,6) és a felezési idő (év). */
 const PID0 = 0.86, PID_SLOPE = 0.78, PID_HALF = 8;
-/** Az országos környezet (a két tömb közti log-esély): a megítélés hatása, a heti igazodás és zaj. Mérce: a képviselőházi kétpárti arány kétévenkénti változásának szórása 3,57 pont, félidőben a kormányzó párt veszít (átlag −25,6 hely). A félidei veszteség nem naptári szabály: a kezdeti támogatás elmúlásából, a megítélésből, a kis részvételű választások mozgósítási eltéréséből (`MOB`) és a túllövésből adódik. */
-const C_AP = 0.0078, E_RATE = 0.045, E_NOISE = 0.014;
+/**
+ * Az országos környezet (a két tömb közti log-esély): a megítélés hatása, a heti igazodás és zaj. Mérce: a képviselőházi kétpárti arány kétévenkénti változásának szórása 3,57 pont; félidőben a kormányzó párt veszít (átlag −25,6
+ * hely); 1856 és 2024 között az elnökválasztások 45%-án (42-ből 19) váltott pártot az elnöki tisztség. Az elszámoltatás (`C_AP`) önmagában nem akadályozta meg, hogy egy párt évtizedekig birtokolja a hivatalt (a pártok tanulása
+ * nélkül 14 százéves futásból hétben volt legalább kilenc ciklusos sorozat): a tartós egyeduralmat a vesztes párt programjának mozgása bontja meg (parties.ts: `lesson`). A félidei veszteség nem naptári szabály: a kezdeti támogatás elmúlásából, a megítélésből, a kis részvételű választások mozgósítási eltéréséből (`MOB`) és a túllövésből adódik.
+ */
+const C_AP = 0.0095, E_RATE = 0.045, E_NOISE = 0.008;
 /**
  * Eltérő mozgósítás: az elnökválasztásnál alacsonyabb részvételű szavazásokon a kormányzó párt szavazói annál nagyobb arányban maradnak otthon, minél gyengébb az elnöki munka megítélése. `MOB`: log-esély megítélési
- * pontonként teljes részvételi hiánynál (félidő: a hiány 0,8-szorosa számít); a két tábor a semleges megítélésnél (`AP_MID`) egyformán mozgósított, így átlagos megítélésnél nincs naptári hátrány. Elnökválasztási
- * évben (közös szavazólap) a hatás nulla, a semlegesnél jobb megítélésnél előny. Modellfeltevés (az adatcsomagban nincs megítélési és pártonkénti részvételi sor); mérce: félidőben az elnök pártja átlagosan 25,6 (szórás 20,9) képviselőházi helyet veszített, és a
- * választások 90%-ában vesztett; a 2014–2026-os félidőkben a kétpárti aránya átlagosan 5 ponttal csökkent. A Kongresszus törvényeiből eredő túllövés (`apd[6]`) ehhez a későbbi modulokból adódik hozzá.
+ * pontonként kis eltérésnél, teljes részvételi hiánynál (félidő: a hiány 0,8-szorosa számít); a két tábor a semleges megítélésnél (`AP_MID`) egyformán mozgósított, ennél jobb megítélésnél a kormányzó párt kerül előnybe. Naptári vagy
+ * állandó tag nincs: a megítélés alapszintje maga a semleges érték, a félidős átlag azért marad alatta (kb. 6 ponttal), mert a kormányzat lépései lefelé húzzák:
+ * a szakpolitikai túllövés (`apd[6]`) átlagosan −6,9, a kormányzás kopása −2,3, a gazdaság −0,6, a kezdeti bizalom +1,2 pont (2 mag, 22 félidő).
+ * Elnökválasztási évben (közös szavazólap) a hatás nulla. Modellfeltevés (az adatcsomagban nincs megítélési és pártonkénti részvételi sor); mérce: félidőben az elnök pártja átlagosan 25,6 (szórás 20,9) képviselőházi helyet veszített, a
+ * választások 90%-ában vesztett, a legnagyobb veszteség 63 hely. Mért érték (8 mag, 100-100 év, az intézményi
+ * modulokkal együtt): −22,3 ± 19,4 hely, veszteség a félidők 90%-ában, a legnagyobb 75; 192 félidőből öt volt 63 helynél rosszabb.
  */
-const MOB = 0.004;
+const MOB = 0.045;
+/** A mozgósítási hatás csökkenő hozadéka: ennyi pontnyi eltérésnél a hatás a lineáris fele (a kiábrándult szavazók legnagyobb része már kis eltérésnél is otthon marad, az elkötelezettek rossz megítélésnél is elmennek). Modellfeltevés; mérce: a félidős veszteség dokumentált szórása 20,9, a legnagyobb 63 hely. */
+const MOB_HOLD = 5;
 /** A semleges elnöki megítélés: ennél sem az országos környezet, sem a mozgósítás nem kedvez egyik tábornak sem (modellfeltevés: a megítélési skála közepe). */
 const AP_MID = 50;
 /** A megítélés alapszintje, heti igazodása, a zaj heti szórása és tehetetlensége (modellfeltevés: az adatcsomagban nincs megítélési sor). */
-const AP0 = 48, AP_RATE = 0.14, AP_NOISE = 1.05, AP_KEEP = 0.965;
+const AP0 = AP_MID, AP_RATE = 0.14, AP_NOISE = 1.05, AP_KEEP = 0.965;
+/**
+ * Az összetevők együttes hatásának csökkenő hozadéka: `x` pont együtt x / (1 + |x| / `AP_HOLD`) ponttal mozdítja a megítélést. A hivatalt birtokló párt elkötelezett hívei rossz eredmény mellett is kitartanak, az ellenfeléi jó
+ * eredmény mellett sem fordulnak: minél távolabb van a megítélés a szokásos szinttől, annál kevesebb a még mozdítható válaszadó. Modellfeltevés; mérce: a félidős képviselőházi veszteség dokumentált szórása 20,9, a legnagyobb
+ * 63 hely; közismert (az adatcsomagban nincs sora), hogy a megítélés éves átlaga alig ment 25–30 pont alá.
+ */
+const AP_HOLD = 25;
 /**
  * A megítélés összetevői az állapotból. Modellfeltevés (az adatcsomagban nincs megítélési sor); mérce: a képviselőházi kétpárti arány kétévenkénti változásának szórása 3,57 pont, és a félidős választás
  * elmozdulása az elnök pártja ellen. `gdp`, `gdp0`: pont egységnyi éves növekedésre, és a semleges növekedés; `inf`, `inf0`: pont a cél fölötti inflációra, és a még közömbös eltérés; `un`: pont a természetes fölötti
- * munkanélküliségre; `lo`, `hi`: a gazdasági összetevő határai; `sat`, `sat0`, `satMax`: a közhangulat súlya, semleges értéke és határa; `hon`, `honHalf`: a hivatalba lépés utáni támogatás és felezési ideje
+ * munkanélküliségre; `lo`, `hi`: a gazdasági összetevő határai; `sat`, `sat0`, `satMax`: a közhangulat súlya a megszokotthoz (`VotersExt.sm`) képest, a megszokott érték kezdő szintje és a hatás határa, `satHalf`: a megszokás felezési ideje években; `hon`, `honHalf`: a hivatalba lépés utáni támogatás és felezési ideje
  * (nap); `wear`, `wearMax`: a kormányzó párt kopása évente az első teljes elnöki ciklus után, és a határa.
  */
-const AP = { gdp: 420, gdp0: 0.02, inf: 170, inf0: 0.01, un: 130, lo: -16, hi: 9, sat: 0.3, sat0: 48, satMax: 9, hon: 10, honHalf: 270, wear: 1.5, wearMax: 9 } as const;
+const AP = { gdp: 420, gdp0: 0.02, inf: 170, inf0: 0.01, un: 130, lo: -16, hi: 9, sat: 0.3, sat0: 48, satMax: 9, satHalf: 12, hon: 10, honHalf: 270, wear: 1.5, wearMax: 9 } as const;
 /** A megítélés gyorsan múló összetevőinek felezési ideje napban: összezárás, leállás és válság, túllövés (modellfeltevés). */
 const AP_HALF = [70, 90, 400] as const;
 /** Harmadik pártok iránti igény: a két nagy párt átlagos hitelvesztésének és a bizalom kezdethez mért csökkenésének súlya (modellfeltevés; mérce: a nem nagypárti elnökválasztási szavazat 1976–2024 között 0,7–19,5 %). */
@@ -96,9 +111,16 @@ const ST_HALF = 14, SL_HALF = 12, ST_DIV = 0.009, ST_OWN = 0.01, SL_NOISE = 0.00
 /**
  * A választói csoportok eszménypontjának (`env.V`) nemzedéki elmozdulása: a csoportok sajátosságai lassan halványulnak az átlagos választóhoz képest (felezési idő évben), és újak alakulnak ki (évenkénti szórás
  * tengelyenként); `V_MAX` a kezdőnapitól mért legnagyobb eltérés. Az országos átlag változatlan marad (csak a csoportok egymáshoz mért helye mozdul), így ez
- * a társadalmi bázis tartós átrendeződése, nem az egyik párt előnye. Modellfeltevés; mérce: a tagállami térkép dokumentált korrelációja 40 év távolságban 0,55, és a végzettség együtthatójának 0,18-os változása 2012 és 2016 között.
+ * a társadalmi bázis tartós átrendeződése, nem az egyik párt előnye. Modellfeltevés; mérce: a tagállami térkép dokumentált korrelációja 40 év távolságban 0,55, és a végzettség együtthatójának 0,18-os változása 2012 és 2016 között. Az új sajátosságok
+ * szórása nagyobb a korábbi 0,004-nél: azzal (és `ST_KEPT` nélkül) a tagállami szakpolitika szórása száz év alatt a kezdeti 0,46–0,72-szeresére, a választók álláspontjáé 0,48–0,93-szorosára esett (8 mag).
  */
-const V_HALF = 80, V_SD = 0.004, V_MAX = 0.12;
+const V_HALF = 80, V_SD = 0.0055, V_MAX = 0.12;
+/**
+ * A tagállami eltolódás (`env.st`) évente ekkora része válik a megyék tartós elmozdulásává (`cty.de`): ami évekig fennáll, az nem hangulat, hanem a választók nézeteinek változása. A két tag ugyanazon a log-esély-skálán adódik
+ * össze, ezért az átadás a szavazatarányt nem mozdítja, a tagállam választóinak eszménypontját viszont igen. A kezdőnapi, népességgel nem magyarázott tagállami sajátosságok (`RES_HALF`) helyére így új tagállami sajátosságok
+ * lépnek (a megyék egymástól független zaja a tagállam szintjén kiátlagolódik). Csak az országos átlagtól való eltérés épül be: az országos hangulat az országos környezet dolga, és nem halmozódhat fel egyik párt javára sem. Modellfeltevés; mérce: mint a tagállami eltolódásé (korreláció 0,94, 0,75 és 0,55 4, 24 és 40 év távolságban).
+ */
+const ST_KEPT = 0.2;
 /** Megyei eltolódás évente: zaj, irányzat zaja és megmaradása, valamint a kezdőnapi, népességgel nem magyarázott megyei maradék elhalványulása (felezési idő évben). Modellfeltevés; mérce: megyei korreláció 4 év távolságban 0,93–0,99, a megyei szórás 12–17 pont. */
 const DE_NOISE = 0.036, DS_NOISE = 0.022, DS_KEEP = 0.88, RES_HALF = 18;
 /**
@@ -128,7 +150,7 @@ const ROLL = 0.42, CROSS = 4;
 /** A jelölt vagy a tagállami párt eltérő irányának súlya (modellfeltevés; mérce: a pártja szélső szárnyához tartozó jelölt kiegyenlített egységben 2–4 pontot veszít), és a jelölt saját megyéjében kapott többlet (modellfeltevés). */
 const POS_W = 0.23, HOME = 0.3; // a hazai többlet az egység átlagához képest értendő: a jelölt az egészre vett helyzetét nem javítja, így a lakóhely nélkül szereplő (valós) jelölt nem kerül hátrányba
 /** Napi közös kilengés (a két tömb közti log-esély), tagállami napi kilengés, harmadik pártok kilengése, számlálási zaj (arány). Modellfeltevés; mérce: az országos közvélemény-kutatások szokásos 1–1,5 pontos hibája. */
-const DAY_SD = 0.05, DAYST_SD = 0.03, DAYQ_SD = 0.15, COUNT_SD = 0.0005;
+const DAY_SD = 0.04, DAYST_SD = 0.03, DAYQ_SD = 0.15, COUNT_SD = 0.0005;
 /** Részvétel: log-esélybeli eltérés az elnökválasztástól. Félidő: 2002–2018 átlaga 37,4 %, a 2000–2024-es elnökválasztásoké 57,2 % (dokumentált, választókorú népesség); a többi fajta modellfeltevés (nincs országos sor). */
 const TO_KIND: Record<VoteKind, number> = { pres: 0, mid: -0.8, odd: -1.05, sp: -1.35, prim: -1.6, local: -1.55 };
 /** A részvételi eltolás hosszú távú átlaga (a 2024-es 59,6 % a 2000–2024-es átlag fölött volt), felezési ideje (év) és szórása; szoros versenyben a többlet (log-esély, kb. 3 pont). */
@@ -226,6 +248,8 @@ export interface VotersExt {
   cl: Record<PartyId, Record<string, number>>; fr: Record<PartyId, number>;
   /** az elnöki tisztséget folyamatosan birtokló párt és a kezdet; a kezdőnapi közbizalom és programtávolság */
   hold: { p: PartyId; d: number }; tr0: number; d0: number;
+  /** a megszokott közhangulat (a motor elégedettségi mutatójának hosszú, `AP.satHalf` évnyi felezési idejű átlaga): az összetevő ehhez mérve hat a megítélésre */
+  sm: number;
   /** hányadik egymást követő évben előzi meg egy harmadik párt valamelyik nagy pártot (és melyik) */
   ov?: { p: PartyId; n: number };
   /** a választási rend kezdőnapi megengedő volta tagállamonként, és az azóta beépült változás (csak ha volt szabályváltozás) */
@@ -612,7 +636,7 @@ const EVEN = { d: NaN, y: 0 };
 function mobil(w: World, us: UsState, kind: VoteKind, day: number): number {
   if (kind === 'pres' || kind === 'prim') return 0; const p = us.fed.pres.p, side = p === us.env.top[0] ? 1 : p === us.env.top[1] ? -1 : 0; if (!side) return 0;
   if (kind === 'mid') { const e = nextEven(day), t = termYears(w, 'P'); if (t > 0 && (((e - 2028) % t) + t) % t === 0) return 0; } // a közös szavazólapú (elnökválasztási) év
-  return side * MOB * Math.min(1, -TO_KIND[kind]) * (us.env.ap - AP_MID);
+  const g = us.env.ap - AP_MID; return side * MOB * Math.min(1, -TO_KIND[kind]) * (g / (1 + Math.abs(g) / MOB_HOLD));
 }
 /** `shock`: a napi kilengés pártonként (várakozásnál nincs). `all` nélkül (a hívó csak a két nagy tömb állását kéri) a `q` csak azokat a kis pártokat tartalmazza, amelyek a pár egymás közti arányát is módosítják. */
 function stCtx(us: UsState, C: Ctx, st: number, kind: VoteKind, day: number, shock?: Readonly<Record<PartyId, number>>, own = 0, mob = 0, all = true): StCtx {
@@ -1238,13 +1262,13 @@ export function approval(us: UsState, st?: number): number { return st === undef
 /** A megítélés összetevői a gazdaságból, a közhangulatból és az elnökség korából; a lecsengő és a zaj-összetevő változatlan. */
 function approvalParts(w: World, us: UsState): number[] {
   const c = w.countries.USA, x = ext(us), a = us.env.apd.slice();
-  if (c) { const e = c.eco; a[0] = clamp(AP.gdp * (e.growth - AP.gdp0) - AP.inf * Math.max(0, e.infl - e.target - AP.inf0) - AP.un * (e.unemp - e.nairu), AP.lo, AP.hi); a[1] = clamp(AP.sat * (c.satisfaction - AP.sat0), -AP.satMax, AP.satMax); }
+  if (c) { const e = c.eco; a[0] = clamp(AP.gdp * (e.growth - AP.gdp0) - AP.inf * Math.max(0, e.infl - e.target - AP.inf0) - AP.un * (e.unemp - e.nairu), AP.lo, AP.hi); a[1] = clamp(AP.sat * (c.satisfaction - x.sm), -AP.satMax, AP.satMax); }
   const since = us.fed.pres.p ? us.fed.pres.since : us.d0;
   a[2] = us.fed.pres.p ? AP.hon * dexp((-LN2 * Math.max(0, w.day - since)) / AP.honHalf) : 0;
   a[3] = us.fed.pres.p ? -Math.min(AP.wearMax, AP.wear * Math.max(0, (w.day - x.hold.d) / 365.25 - termYears(w, 'P'))) : 0; // a kopás a hatályos hosszúságú első ciklus után indul
   return r4s(a).map((v) => v || 0); // a negatív nulla kizárva: a mentés után is azonos
 }
-const apAim = (a: readonly number[]): number => clamp(AP0 + a.reduce((s, v) => s + v, 0), 12, 88);
+const apAim = (a: readonly number[]): number => { const x = a.reduce((s, v) => s + v, 0); return AP0 + x / (1 + Math.abs(x) / AP_HOLD); };
 /** Az országos környezet célértéke a két tömb között (log-esély a `top[0]` javára): a megítélés az elnök pártja szempontjából. */
 function envAim(w: World, us: UsState): number {
   const p = us.fed.pres.p, side = p === us.env.top[0] ? 1 : p === us.env.top[1] ? -1 : 0;
@@ -1280,6 +1304,7 @@ function month(w: World): void {
     const a = r.n(0, ST_OWN), b = r.n(0, SL_NOISE), u = r.f(), v = r.f(); if (s >= NV) continue;
     E.sl[s] = r4u(clamp(E.sl[s] * kL + b, -0.35, 0.35), u); E.st[s] = r4u(clamp(E.st[s] * kS + E.sl[s] / 48 + dn[dv[s]] + a, -1.5, 1.5), v);
   }
+  if (w.countries.USA) x.sm = r4u(x.sm + (w.countries.USA.satisfaction - x.sm) * (1 - keep(AP.satHalf, 1 / 12)), r.f());
   E.to = r4u(TO_MEAN + (E.to - TO_MEAN) * keep(TO_HALF, 1 / 12) + r.n(0, TO_SD * Math.sqrt(1 - keep(TO_HALF, 1 / 6))), r.f());
   const pa = partyOf(us, E.top[0]), pb = partyOf(us, E.top[1]), aim = pa && pb && x.d0 > 0 ? clamp(PID0 + PID_SLOPE * (gap(pa.pos, pb.pos) / x.d0 - 1), 0.2, 0.97) : E.pid;
   E.pid = r4u(E.pid + (aim - E.pid) * (1 - keep(PID_HALF, 1 / 12)), r.f());
@@ -1314,15 +1339,17 @@ function year(w: World): void {
   minorShares(w); settleOpen(w); overtake(w); // az évforduló állásából, a megyei elmozdulás előtt: a szerkezeti számítás ekkor még kész, és az új oszlopokra csak a következő havi lépésnek kell
   const x = ext(us), P = pack(), r = rngV(w), { nc, cst, z } = P, V = x.V0, st = still(us);
   const de = rd('cty.de', us.cty.de), ds = rd('cty.ds', us.cty.ds), dx = rd('cty.dx', us.cty.dx), fade = 1 - keep(RES_HALF, 1);
+  let mS = 0, wS = 0; for (let s = 0; s < NV; s++) { const q = us.st[s].pop || 1; wS += q; mS += q * us.env.st[s]; } mS /= wS; // az országos átlag nem tagállami sajátosság: elhalványul, de nem épül be
   for (let c = 0; c < nc; c++) {
     const a = r.n(0, DE_NOISE), b = r.n(0, DS_NOISE), u = r.f(), v = r.f(); if (cst[c] >= NV) continue;
     // a népességgel nem magyarázott kezdőnapi maradék lassan elhalványul, helyét a megye saját elmozdulása veszi át
     const res = x.sg * st.res[c];
-    ds[c] = clamp(ds[c] * DS_KEEP + b, -0.23, 0.23); de[c] += ds[c] / 4 + a - fade * (res + de[c]);
+    ds[c] = clamp(ds[c] * DS_KEEP + b, -0.23, 0.23); de[c] += ds[c] / 4 + a - fade * (res + de[c]) + ST_KEPT * (us.env.st[cst[c]] - mS);
     // népesség: a végzettség ott nő gyorsabban, ahová többen költöznek és ahol eleve több a diplomás; az összetétel ott változik gyorsabban, ahová több bevándorló érkezik, és ahol még egységesebb
     dx[2 * c] += DX_EDU * Math.max(0, 1 - dx[2 * c] / DX_EDU_CAP) * clamp(1 + DX_MIG * P.mig[c] + DX_LVL * z[c * KD], 0.2, 2) + (u - 0.5) * DX_EDU_VAR;
     dx[2 * c + 1] += DX_COMP * Math.max(0, 1 - dx[2 * c + 1] / DX_COMP_CAP) * clamp(1 + DX_INTL * P.intl[c] - DX_MIX * P.comp[c], 0.2, 2) + (v - 0.5) * DX_COMP_VAR;
   }
+  for (let s = 0; s < NV; s++) us.env.st[s] = r4((1 - ST_KEPT) * us.env.st[s]);
   us.cty.de = wr('cty.de', de); us.cty.ds = wr('cty.ds', ds); us.cty.dx = wr('cty.dx', dx); const kV = keep(V_HALF, 1); us.env.V = us.env.V.map((v, i) => r4(clamp(x.ref[i % 4] + (v - x.ref[i % 4]) * kV + r.n(0, V_SD), V[i] - V_MAX, V[i] + V_MAX))); bump(us);
 }
 /** A kis pártok várható aránya tagállamonként a nem elnöki választáson, a tagállam képviselőházi rendje szerinti átpártolás után. */
@@ -1424,7 +1451,7 @@ function init(w: World): void {
   const us = usOf(w), E = us.env, [A, B] = E.top, pa = partyOf(us, A), pb = partyOf(us, B); if (!pa || !pb) return; // pártok nélküli váz (alacsonyabb szintű tesztek)
   const { V, ref } = fitIdeals(pa.pos, pb.pos), img: Record<PartyId, Img> = {}, c = w.countries.USA; E.V = V; for (const p of live(us)) img[p.id] = r4s(imgOf(p.pos));
   const d0 = sub(img[A], img[B]).map(r4), pr = us.fed.pres, e0 = r4(D.leanEnv2026().e);
-  const x: VotersExt = { E: { ...img }, M: Object.fromEntries(live(us).map((p) => [p.id, img[p.id].slice()])), a0: d0, e0: d0.slice(), sg: 1, lv: 0, V0: V.slice(), ref, e: e0, q: {}, nd: [], c: {}, cl: {}, fr: {}, hold: { p: pr.p, d: pr.p ? Math.min(pr.since, w.day) : w.day }, tr0: r4(c?.eco.trust ?? 0.5), d0: r4(gap(pa.pos, pb.pos)), pm: openings(w), sv: {} };
+  const x: VotersExt = { E: { ...img }, M: Object.fromEntries(live(us).map((p) => [p.id, img[p.id].slice()])), a0: d0, e0: d0.slice(), sg: 1, lv: 0, V0: V.slice(), ref, e: e0, q: {}, nd: [], c: {}, cl: {}, fr: {}, sm: AP.sat0, hold: { p: pr.p, d: pr.p ? Math.min(pr.since, w.day) : w.day }, tr0: r4(c?.eco.trust ?? 0.5), d0: r4(gap(pa.pos, pb.pos)), pm: openings(w), sv: {} };
   (us.x ??= {}).voters = x; for (const p of live(us)) if (p.id !== A && p.id !== B) x.q[p.id] = 0;
   E.st = new Array<number>(NST).fill(0); E.sl = new Array<number>(NST).fill(0); E.pid = PID0; E.to = 0; E.d = w.day; E.h = []; E.apd = [0, 0, 0, 0, 0, 0, 0, 0]; E.apd = approvalParts(w, us); E.ap = r4(apAim(E.apd));
   // a dokumentált 2026-os félidős állásból a mozgósítási eltérés kiválik: a maradék az országos környezet
@@ -1518,7 +1545,7 @@ export function groupSupport(w: World, u: UnitKey, party: PartyId): number[] {
 
 // ================================================================ bekötés
 on('init', 'voters', init);
-on('load', 'voters', (w) => { const us = usOf(w), x = us.x?.voters; if (!x && partyOf(us, us.env.top[0]) && partyOf(us, us.env.top[1])) init(w); else if (x) { x.V0 ??= us.env.V.slice(); x.pm ??= openings(w); x.sv ??= {}; } });
+on('load', 'voters', (w) => { const us = usOf(w), x = us.x?.voters; if (!x && partyOf(us, us.env.top[0]) && partyOf(us, us.env.top[1])) init(w); else if (x) { x.sm ??= AP.sat0; x.V0 ??= us.env.V.slice(); x.pm ??= openings(w); x.sv ??= {}; } });
 on('week', 'voters', week);
 on('month', 'voters', month);
 on('year', 'voters', year);

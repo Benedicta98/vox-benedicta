@@ -23,6 +23,12 @@ export function usOn(w: World): boolean {
 /** Az állapot elérése; csak ott hívható, ahol a mély modell létezik. */
 export function usOf(w: World): UsState { const u = w.us; if (!u) throw new Error('nincs amerikai modell ebben a világban'); return u; }
 /**
+ * A megjelenített érték eredete: `doc` dokumentált, `est` dokumentált adatból számolt becslés, `asm` modellfeltevés (nincs hozzá dokumentált adat), `sim` a szimuláció eredménye. Az intézményi modulok `…Src` és `…Basis` függvényei ezt adják:
+ * a négy jelölés soha nem keverhető.
+ */
+export type Basis = 'doc' | 'est' | 'asm' | 'sim';
+export const BASIS_HU: Readonly<Record<Basis, string>> = { doc: 'dokumentált adat', est: 'becslés dokumentált adatból', asm: 'modellfeltevés (nincs dokumentált adat)', sim: 'szimulált érték' };
+/**
  * Az adatcsomag pártkódjához tartozó párt azonosítója. Nem párt jellegű kódokra: `''` független, `'~'` pártonkívüli tisztség, `'?'` nincs dokumentált adat
  * (a hívó adja meg, mely kódok ezek – az adatcsomag pártlistája szerint); ismeretlen kódra `'?'`. Pártot soha nem talál ki.
  */

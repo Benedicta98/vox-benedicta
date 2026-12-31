@@ -90,7 +90,10 @@ export function run(ev: UsEvent, w: World, key = '', day = w.day): number {
   return n;
 }
 /** Megszakadt lépés utáni tisztítás (a sorban maradt értesítések eldobása). Az index.ts minden lépés elején hívja. */
-export function resetQueue(): void { Q.length = 0; depth = 0; }
+export function resetQueue(): void { Q.length = 0; depth = 0; STEP++; }
+let STEP = 1;
+/** A futó lépés sorszáma; 0, ha éppen egyetlen kezelő sem fut. A lépésen belüli segédadatok (pl. race.ts: a nap jelöltforrása) csak ugyanazzal a nem nulla számmal használhatók újra, így a lépésen kívülről kért eredmény mindig csak az állapottól függ. */
+export const stepNo = (): number => (depth > 0 ? STEP : 0);
 
 /** A feliratkozások listája `esemény:modul` alakban, rendezve (a tesztek ezzel ellenőrzik, hogy a teszt és a böngészős csomag ugyanazt a huzalozást látja). */
 export function wiring(): string[] { const out: string[] = []; for (const [ev, a] of H) for (const x of a) out.push(ev + ':' + x.m); return out.sort(); }

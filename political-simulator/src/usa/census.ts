@@ -689,7 +689,7 @@ export function admitUnit(w: World, st: number): void {
 // ================================================================ népesség
 /** A dokumentált 2026-os nemzetközi vándorlás ennyi év alatt közelít a hivatalos előreszámítás szintjéhez (modellfeltevés). */
 const INTL_YEARS = 5;
-/** A bevándorlási terület szövetségi állásának egységnyi elmozdulása ekkora részével változtatja a nemzetközi vándorlást (modellfeltevés; mérce: az előreszámítás magas és alacsony bevándorlású változata a fő változathoz képest nagyjából ±40–50%). */
+/** A bevándorlási terület szövetségi állásának egységnyi elmozdulása ekkora részével változtatja a nemzetközi vándorlást (modellfeltevés; mérce (közismert, az adatcsomag csak a fő változatot tartalmazza): az előreszámítás magas és alacsony bevándorlású változata a fő változathoz képest nagyjából ±40–50%). */
 const INTL_POL = 0.9;
 /** A megyék és települések dokumentált 2020–2025-ös eltérő növekedésének felezési ideje évben (modellfeltevés: a rövid, járvány alatti időszak eltérései nem maradnak fenn teljes egészükben), és az éves egyedi szórás tagállamra, megyére, településre (arány). */
 const LOCAL_HALF = 14, NOISE_ST = 0.0008, NOISE_CTY = 0.0015, NOISE_PL = 0.002;
@@ -796,6 +796,8 @@ checker('census:geo', (w, us, bad) => {
     if (!(u.pop > 0)) bad(`${u.id}: nincs népesség`); ev += u.ev;
   });
   if (!(ev > 0)) bad('nincs elektor');
+  const next = nextCensus(us), y = yearOf(w.day); if (w.day > us.d0 && us.at.y === dayOf(y, 1, 1) && y >= next && !nextDue(us, 'census')) bad(`a(z) ${next}. évi népszámlálás nem történt meg, és nincs a naptárban`);
+  us.st.forEach((u, st) => { for (const x of u.leg) if (x.ln !== undefined) { const [a, b] = D.unitRange(x.k === 'U' ? 'sldu' : 'sldl', st); if (x.ln.length !== b - a || !/^[A-Za-z0-9_-]*$/.test(x.ln)) bad(`${u.id}/${x.k}: a körzeteltolások oszlopának hossza vagy jele hibás (${x.ln.length} körzet, várt: ${b - a})`); } });
   const OK = /^[A-Za-z0-9_-]*$/, nc = D.unitCount('cty'), n2 = D.placeCount() - D.placeTierCount(1), nf = D.faceCount();
   if (us.cty.pg.length !== 2 * nc || !OK.test(us.cty.pg)) bad('cty.pg: hibás hossz vagy jel'); if (us.loc.t2.pg.length !== 2 * n2 || !OK.test(us.loc.t2.pg)) bad('t2.pg: hibás hossz vagy jel');
   for (const [k, p] of [['hatályos', g.cd], ['elfogadott', g.nx?.cd]] as const) if (p && p.base === 0) {
@@ -818,5 +820,6 @@ checker('census:plans', (w, us, bad) => {
 checker('census:redist', (_w, us, bad) => {
   const seen = new Set<string>(); if (us.geo.rd.length > 3 * us.st.length) bad(`${us.geo.rd.length} folyamatban lévő körzetrajzolás`);
   for (const r of us.geo.rd) { const k = `${us.st[r.st]?.id}:${r.k}`; if (seen.has(k)) bad('kettős körzetrajzolás: ' + k); seen.add(k); if (!us.el.cal.some((d) => d[1] === 'redist' && d[2] === k && d[0] === r.due)) bad('a körzetrajzolás nincs a naptárban: ' + k); }
+  for (const d of us.el.cal) if (d[1] === 'redist' && !seen.has(d[2])) bad('gazdátlan körzetrajzolási tétel a naptárban: ' + d[2]);
   const x = us.x?.census; if (us.geo.cen && !x) bad('a modul állapota hiányzik'); if (x && keys(x.su).length > CAPS.docket) bad(`${keys(x.su).length} térképügy`);
 });

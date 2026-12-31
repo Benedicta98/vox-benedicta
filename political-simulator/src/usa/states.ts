@@ -29,7 +29,7 @@ import { on } from './hooks.ts';
 import { schedule, unschedule } from './calendar.ts';
 import { count, num, pct, usLog, type LogIn } from './log.ts';
 import { DC, OF, USPS, kindOf, parseOffice, stOf } from './office.ts';
-import { clamp, clamp01, expit, keys, partyByCode, r4, r4s, rngFor, usOf, usRng, yearOf } from './util.ts';
+import { type Basis, clamp, clamp01, dec1, enc1, expit, keys, partyByCode, r4, r4s, rngFor, usOf, usRng, yearOf } from './util.ts';
 import { electionDay, ruleLabelOf, ruleOk, setRule, stNum, stRule, type StKey } from './rules.ts';
 import { exists, holder, vacate } from './seats.ts';
 import { isFict, person } from './people.ts';
@@ -47,6 +47,10 @@ export interface StatesExt {
   h: number[];
   /** a kilenc ágazat országos lökése (az ágazati növekedés eltérése a trendtől) és az egységek saját növekedési eltérése */
   f: number[]; e: number[];
+  /** a tagállamok kezdőnap után kialakult vándorlási vonzereje (ezrelék/év; a kezdőnapi, elhalványuló többlet utóda) */
+  va: number[];
+  /** a kezdőnapi szakpolitika becslésének alapja egységenként: a dokumentált mutatóval bíró területek jelzőbitjei (`IND_DOMS` sorrendjében, egységenként egy 64-es jel) */
+  ib: string;
   /** az adózás, a szociális ellátás, az egészségügy és az oktatás állása a legutóbbi költségvetéskor (56×4) */
   b: number[];
   pr: Pending[];
@@ -82,13 +86,19 @@ const name = (st: number): string => D.stInfo(st).hu;
 const inState = (us: UsState, st: number): boolean => us.st[st].k === 'state';
 
 // ================================================================ állandók (modellfeltevések)
-/** A kormányzó erők célja: a párt tagállami irányának és a közhangulatnak a súlya. Modellfeltevés; mérce: a tagállami politika közvélemény-követésének irodalmi nagyságrendje (részleges alkalmazkodás). */
+/** A kormányzó erők célja: a párt tagállami irányának és a közhangulatnak a súlya. Modellfeltevés; mérce (közismert, nincs az adatcsomagban): a tagállami politika közvélemény-követésének irodalmi nagyságrendje (részleges alkalmazkodás). */
 const W_MOOD = 0.3;
-/** A közhangulat termosztatikus válasza a közvéleménytől eltérő politikára, és havi alkalmazkodása. Modellfeltevés; mérce: a közhangulat néhány év alatt, részben ellensúlyozza a politika elmozdulását. */
+/**
+ * A párt tagállami programjának igazodása a helyi választókhoz: az áramlatok helyi keverékéből adódó irányhoz ekkora szorzóval adódik hozzá az, amennyivel a tagállam választóinak álláspontja az átlagos tagállamétól eltér.
+ * Ugyanaz a párt így más politikát visz egy hozzá közel és egy tőle távol álló tagállamban. Modellfeltevés; mérce (közismert, az adatcsomagban nincs sora): a pártok tagállami törvényhozási frakcióinak középértéke tagállamonként
+ * jelentősen szóródik (a két párt távolságának nagyjából hatoda–negyede), és a tagállam választóinak álláspontjával jár együtt. Az 1-es szorzó a tagállami szakpolitika szórását a 100. évre egyes területeken (bevándorlás, választójog) a kezdőnapi hét tizede alá engedte.
+ */
+const LOCAL = 1.25;
+/** A közhangulat termosztatikus válasza a közvéleménytől eltérő politikára, és havi alkalmazkodása. Modellfeltevés; mérce (közismert, nincs az adatcsomagban): a közhangulat néhány év alatt, részben ellensúlyozza a politika elmozdulását. */
 const THERMO = 0.5, MOOD_RATE = 0.06;
 /**
  * Folyamatos elmozdulás havonta: a végrehajtás és a rendeletek a kormányzó erők célja felé (`PUSH`), a költségek, a bírósági és közigazgatási ellenállás a közhangulat felé (`PULL`).
- * Modellfeltevés; mérce: a tagállamok politikájának egymáshoz viszonyított sorrendje évtizedekig őrzött, egy kormányzati ciklus alatt a különbségnek legfeljebb a negyede–harmada tűnik el.
+ * Modellfeltevés; mérce (közismert, nincs az adatcsomagban): a tagállamok politikájának egymáshoz viszonyított sorrendje évtizedekig őrzött, egy kormányzati ciklus alatt a különbségnek legfeljebb a negyede–harmada tűnik el.
  */
 const PUSH = 0.004, PULL = 0.004;
 /** Jelentősebb törvények: havi hajlandóság a célhoz mért összes távolság egységére, az egy törvénnyel megtett út aránya és a naplózott törvény legkisebb elmozdulása. Modellfeltevés; mérce: évi 2–6 jelentősebb törvény tagállamonként (a megbízás célértéke; dokumentált adat nincs a csomagban). Mért érték: kb. 2. */
@@ -103,13 +113,15 @@ const FED_PULL = 0.12, FED_FAR = 0.12;
 const TAX_POL = 0.9, EXP_POL = 0.25;
 /** Gazdaság: a saját növekedési eltérés havi megmaradása és szórása, az ágazati lökéseké, az elvándorlás növekedési hatása. Modellfeltevés; mérce: a tagállami reál GDP-növekedés országostól vett eltérésének szórása (`stSeries('rgdp')`, 1998–2025; a teszt az adatcsomagból számolja). */
 const ECO_RHO = 0.93, ECO_SD = 0.0056, SEC_RHO = 0.94, SEC_SD = [0.02, 0.05, 0.02, 0.013, 0.007, 0.01, 0.005, 0.014, 0.005], MIG_G = 0.6;
-/** A kezdőnapi belföldi vándorlási többlet lecsengése (felezési idő év), a növekedési különbség és az adóterhelés hatása (ezrelék), a havi alkalmazkodás. Modellfeltevés; mérce: a tagállamok népességnövekedési sorrendje évtizedekig, de nem végleg őrzött. */
+/**
+ * A kezdőnapi belföldi vándorlási többlet lecsengése (felezési idő év; ugyanilyen ütemben és a kezdőnapival azonos szórással új vonzerők alakulnak ki a tagállamokban: `StatesExt.va` – a vándorlás célpontjai változnak, a
+ * vándorlás nem áll le; mérce (adatcsomag): 1960–2020 között népszámlálásonként 7–19, átlagosan 13,9 képviselőházi hely cserélt tagállamot, `seatsByCensus`), a növekedési különbség és az adóterhelés hatása (ezrelék), a havi alkalmazkodás. Modellfeltevés; mérce (adatcsomag, `stSeries('pop')`): a tagállamok népességnövekedési sorrendje évtizedekig, de nem végleg őrzött. */
 const MIG_HALF = 22, MIG_ECO = 120, MIG_TAX = 3, MIG_RATE = 0.05, MIG_INC = 4;
-/** A jövedelemszint havi visszatérése az országos átlaghoz. Modellfeltevés; mérce: a jövedelmek tagállami relatív szórása 1998 óta közel állandó (`stSeries('pci')`). */
+/** A jövedelemszint havi visszatérése az országos átlaghoz. Modellfeltevés; mérce (adatcsomag): a jövedelmek tagállami relatív szórása 1998 óta közel állandó (`stSeries('pci')`). */
 const INC_REV = 0.0009;
 /** Munkanélküliségi különbség: havi megmaradás és a növekedési eltérés hatása (modellfeltevés; mérce: a dokumentált tagállami ráták szórása kb. 0,8 százalékpont). */
 const U_KEEP = 0.985, U_ECO = 0.026;
-/** Adóbevételek rugalmassága a gazdaság ingadozására [jövedelem, forgalom, társasági, egyéb], és a kiadási igény GDP-arányának emelkedése, ha a gazdaság a trend (2,1%) alatt bővül. Modellfeltevés; mérce: a bevételek visszaesésben a GDP-nél jobban csökkennek. */
+/** Adóbevételek rugalmassága a gazdaság ingadozására [jövedelem, forgalom, társasági, egyéb], és a kiadási igény GDP-arányának emelkedése, ha a gazdaság a trend (2,1%) alatt bővül. Modellfeltevés; mérce (közismert, nincs az adatcsomagban): a bevételek visszaesésben a GDP-nél jobban csökkennek. */
 const ELAST = [1.6, 0.8, 2.6, 0.4], NEED_K = 0.6;
 /** Költségvetés: a hiányból egyszerre felhasználható tartalékhányad, a tartalék célértéke (a kiadás arányában; modellfeltevés, az adatcsomag nem tartalmaz tartalékot), a többletből félretett rész, a naplózott megszorítás mértéke. */
 const RES_USE = 0.5, RES_AIM = 0.12, RES_SAVE = 0.7, CUT_LOG = 0.025;
@@ -135,7 +147,7 @@ const DC_K = 0.5, DC_FAR = 0.15, DC_BACK = 0.35;
  * kezdeményezések közül 52%) – a modell csak a jelentősebb, a 12 területet vagy követett szabályt érintő kérdéseket követi, egységenként legfeljebb hármat.
  */
 const INIT_K = 14, REF0 = 0.35, REF_K = 5, VETO_REF = 0.6, ASK = 0.85;
-/** A kezdeményezők előzetes felmérése: ennél kisebb becsült támogatottságnál nem indul el a politikai tárgyú, illetve az intézményi kérdés; a törvényhozás által kiírt kérdésnél a harmadik érték (modellfeltevés; mérce: az elfogadási arányok ugyanott). */
+/** A kezdeményezők előzetes felmérése: ennél kisebb becsült támogatottságnál nem indul el a politikai tárgyú, illetve az intézményi kérdés; a törvényhozás által kiírt kérdésnél a harmadik érték (modellfeltevés; mérce (adatcsomag, `ballotMeasures2026`): az elfogadási arányok ugyanott). */
 const POLL = [0.525, 0.495, 0.465] as const;
 /** A kérdésre nem szavazók aránya a választáson (azonos a voters.ts feltevésével): a „választáson szavazók többsége” küszöbhöz. */
 const ROLL = 0.07;
@@ -187,10 +199,16 @@ interface Actors { a: Actor[]; leg: Actor[]; gov: Actor; pos: number[] | undefin
 /** Az `actors` munkatömbjei: a tömbök és a pártonként egyszer számolt célok a következő `actors` hívásig érvényesek (egyszerre egy tagállam vétószereplői élnek; a hívók ezt így használják). */
 const POOL: Float64Array[] = [], IDS: PartyId[] = [], IDEAL: Float64Array[] = [], POS: number[][] = []; let used = 0;
 const buffer = (): Float64Array => { const i = used++; return i < POOL.length ? POOL[i] : (POOL[i] = new Float64Array(ND)); };
-/** Egy párt célja a tagállamban (az `actors` egy hívásán belül megjegyezve). */
+/** Az átlagos tagállam választóinak álláspontja a 12 területen: csak az eszménypontok tömbjétől (`StatesExt.h`, évente új tömb) függ, az azonossága szerint megőrizve. */
+const MEANS = new WeakMap<readonly number[], Float64Array>();
+function meanPublic(us: UsState): Float64Array {
+  const h = ext(us).h; let o = MEANS.get(h); if (o) return o; o = new Float64Array(ND);
+  for (let d = 0; d < ND; d++) { for (let st = 0; st < TERR0; st++) o[d] += proj(h, d, 4 * st); o[d] /= TERR0; } MEANS.set(h, o); return o;
+}
+/** Egy párt célja a tagállamban (az `actors` egy hívásán belül megjegyezve): a párt helyi programja és a közhangulat keveréke. */
 function idealOf(us: UsState, st: number, id: PartyId): Float64Array {
   for (let i = 0; i < IDS.length; i++) if (IDS[i] === id) return IDEAL[i];
-  const p = statePos(us, st, id), M = us.st[st].mood, o = buffer(); for (let d = 0; d < ND; d++) o[d] = (1 - W_MOOD) * proj(p, d) + W_MOOD * M[d]; IDS.push(id); IDEAL.push(o); POS.push(p); return o;
+  const p = statePos(us, st, id), M = us.st[st].mood, h = ext(us).h, N = meanPublic(us), o = buffer(); for (let d = 0; d < ND; d++) o[d] = (1 - W_MOOD) * clamp01(proj(p, d) + LOCAL * (proj(h, d, 4 * st) - N[d])) + W_MOOD * M[d]; IDS.push(id); IDEAL.push(o); POS.push(p); return o;
 }
 /** A kamara célja: az irányító pártok átlaga; irányító párt nélkül a helyekkel súlyozott átlag; pártonkívüli vagy nem dokumentált kamaránál a közhangulat. */
 function chamberIdeal(us: UsState, st: number, i: number): Float64Array {
@@ -250,7 +268,7 @@ export function applyPolicy(w: World, st: number, dom: number, to: number, by: '
 // ---------------------------------------------------------------- a választási és egészségügyi szabályok mint a szakpolitika lépcsői
 /**
  * Egy szabály fokozatai a baloldali/nyitott pólustól a jobboldali/szigorú felé, és a fokozat hatása a terület állására. A köztes, csak dokumentált kódok a legközelebbi fokozathoz tartoznak.
- * `w`: a lépés gyakorisága nyitott, illetve szigorú irányban (0…1). Modellfeltevés; mérce: az elmúlt negyedszázadban évente nagyjából 3–6 tagállam módosította e szabályok valamelyikét, a bevett lehetőségek (előzetes
+ * `w`: a lépés gyakorisága nyitott, illetve szigorú irányban (0…1). Modellfeltevés; mérce (közismert, nincs az adatcsomagban): az elmúlt negyedszázadban évente nagyjából 3–6 tagállam módosította e szabályok valamelyikét, a bevett lehetőségek (előzetes
  * szavazás, kibővített alapellátás) visszavonása ritka (közismert nagyságrend; az adatcsomag csak a mai állást dokumentálja).
  */
 interface Ladder { key: StKey; dom: number; v: readonly (string | number)[]; near?: Readonly<Record<string, number>>; hu: string; w: readonly [number, number] }
@@ -361,7 +379,7 @@ const NAT0 = { growth: 0.02, unemp: 0.042, nairu: 0.042 };
 /** Az országos gazdaság a motor állapotából (mérőkörnyezet országsora nélkül semleges érték). */
 const nation = (w: World): { growth: number; unemp: number; nairu: number } => w.countries.USA?.eco ?? NAT0;
 /** A kezdőnapi alapadatok egységenként az adatcsomagból (a kezdőnap és a szabályok függvénye; gyorsítótár). */
-interface Base { mig: number[]; inc: number[]; u: number[]; share: Float64Array; off: number[]; bud: { rev: number; exp: number; tax: number[]; sh: number[]; doc: boolean }[] }
+interface Base { mig: number[]; /** a belföldi vándorlási többlet szórása a tagállamok között a kezdőnapon */ sd: number; inc: number[]; u: number[]; share: Float64Array; off: number[]; bud: { rev: number; exp: number; tax: number[]; sh: number[]; doc: boolean }[] }
 const BASES = new Map<number, Base>();
 const TERR0 = 51;
 function base(us: UsState): Base {
@@ -391,17 +409,18 @@ function base(us: UsState): Base {
     else if (okD) { const x = fl('dgx')[st]; bud.push({ rev: fl('rev')[st] / gf, exp: x / gf, tax, sh: [fl('edu')[st] / x, (fl('wel')[st] + fl('hos')[st] + fl('hea')[st]) / x, 0].map((v, i, a) => (i === 2 ? 1 - a[0] - a[1] : v)), doc: true }); }
     else { const rev = clamp(T * rr, 0.05, 0.35); bud.push({ rev, exp: rev * er, tax, sh: [mE, mH, 1 - mE - mH], doc: false }); }
   }
-  const o: Base = { mig, inc, u: un, share, off: bud.map((b) => b.rev - b.exp), bud }; BASES.set(us.d0, o); return o;
+  const M = mig.slice(0, TERR0), mm = M.reduce((a, b) => a + b, 0) / TERR0, sd = Math.sqrt(M.reduce((a, b) => a + (b - mm) ** 2, 0) / TERR0);
+  const o: Base = { mig, sd, inc, u: un, share, off: bud.map((b) => b.rev - b.exp), bud }; BASES.set(us.d0, o); return o;
 }
 
 /** A tagállami gazdaság havi lépése: ágazati lökések a szerkezet szerint, saját ingadozás, vándorlás, jövedelem, munkanélküliség. */
 function economy(w: World, us: UsState, r: ReturnType<typeof usRng>): void {
-  const x = ext(us), B = base(us), yrs = (w.day - us.d0) / 365.25, fade = dexp((-0.6931471805599453 * yrs) / MIG_HALF);
+  const x = ext(us), B = base(us), yrs = (w.day - us.d0) / 365.25, fade = dexp((-0.6931471805599453 * yrs) / MIG_HALF), kV = dexp(-0.6931471805599453 / (12 * MIG_HALF)), sV = B.sd * Math.sqrt(1 - kV * kV), A = x.va;
   for (let k = 0; k < 9; k++) x.f[k] = r4(SEC_RHO * x.f[k] + r.n(0, SEC_SD[k] * 0.34)); // 0,34 ≈ √(1−ρ²): a felsorolt szórás a tartós szórás
   for (let st = 0; st < NST; st++) {
     const e = us.st[st].eco, u = us.st[st]; x.e[st] = r4(ECO_RHO * x.e[st] + r.n(0, ECO_SD)); let g = x.e[st] + (MIG_G * e.mig) / 1000; for (let k = 0; k < 9; k++) g += B.share[9 * st + k] * x.f[k];
     e.g = r4(clamp(g, -0.12, 0.12));
-    const aim = B.mig[st] * fade + MIG_ECO * (e.g - (MIG_G * e.mig) / 1000) + MIG_TAX * (u.pol[0] - 0.5) + MIG_INC * (1 - e.inc);
+    A[st] = st < TERR0 ? r4(clamp(A[st] * kV + r.n(0, sV), -VA_MAX, VA_MAX)) : 0; const aim = B.mig[st] * fade + A[st] + MIG_ECO * (e.g - (MIG_G * e.mig) / 1000) + MIG_TAX * (u.pol[0] - 0.5) + MIG_INC * (1 - e.inc);
     e.mig = r4(clamp(e.mig + MIG_RATE * (aim - e.mig), -25, 25));
     e.inc = r4(clamp(e.inc * (1 + (e.g - (MIG_G * e.mig) / 1000) / 12) - INC_REV * (e.inc - 1), 0.3, 2.2));
     e.u = r4(clamp(U_KEEP * e.u - U_ECO * (e.g - (MIG_G * e.mig) / 1000), -0.03, 0.05));
@@ -696,7 +715,14 @@ function indicators(w: World, us: UsState): Float64Array[] {
   mix(VOTE, [Z((i) => { let s = 0; for (const L of LADDERS) if (L.dom === VOTE) s -= rung(w, i, L) / (L.v.length - 1); return s; }), 1]); return out;
 }
 /** A kezdőnapi szakpolitikai állás becslésének alapja: `ind` dokumentált tagállami mutatók, `hist` a pártok dokumentált múltbeli irányítása, `none` egyik sem (a választók becsült álláspontja). A 0–1 skálára vetítés mindig modellbecslés. */
-export function polBasis(st: number, dom: number): 'ind' | 'hist' | 'none' { return st >= TERR0 ? 'none' : dom <= 3 || dom === VOTE ? 'ind' : 'hist'; }
+export function polBasis(us: UsState, st: number, dom: number): 'ind' | 'hist' | 'none' { const k = IND_DOMS.indexOf(dom); return st >= TERR0 ? 'none' : k >= 0 && dec1(ext(us).ib[st] ?? 'A')[0] & (1 << k) ? 'ind' : 'hist'; }
+/** Azok a területek, amelyekre az adatcsomagban lehet tagállami mutató (`indicators`): adó, jóléti ellátások, egészségügy, oktatás, választójog. */
+const IND_DOMS: readonly number[] = [0, 1, 2, 3, VOTE];
+const indMask = (I: readonly Float64Array[]): string => enc1(Array.from({ length: NST }, (_, st) => IND_DOMS.reduce((m, d, k) => m | (Number.isFinite(I[d][st]) ? 1 << k : 0), 0)));
+/** A tagállami legfelsőbb bíróság összetételének (`ct`) eredete: a kezdőnapon dokumentált, ahol az adatcsomag közli a bírák megoszlását, másutt a pártok múltbeli irányításából becsült; az első évi lépés után szimulált. */
+export function courtBasis(us: UsState, st: number): Basis { return us.at.y > us.d0 ? 'sim' : us.d0 >= D.AS_OF_DAY && D.stateCourts().some((c) => c.st === st && c.balance && c.balance.d + c.balance.r + c.balance.ind > 0) ? 'doc' : 'est'; }
+/** A tagállami költségvetés mezőinek eredete: a kezdőnapon a bevétel, a kiadás és a megoszlásuk a dokumentált táblából származik, ahol az egység szerepel benne (másutt becslés); a tartalékra nincs adat (egységes modellfeltevés). A saját pénzügyi év első szimulált költségvetése után minden mező szimulált. */
+export function budBasis(us: UsState, st: number, f: 'rev' | 'exp' | 'tax' | 'sh' | 'res'): Basis { const y = ymd(us.d0), fm = stNum(wrap(us), st, 'fy.start'), fy = fm > 1 && y.m >= fm ? y.y + 1 : y.y; return us.st[st].bud.fy > fy ? 'sim' : f === 'res' ? 'asm' : base(us).bud[st].doc ? 'doc' : 'est'; }
 
 /** A népszavazási kérdés érzékenysége a választói modellben (voters.ts: Q_K), a várható támogatottság gyors becsléséhez. */
 const QK = 10;
@@ -708,7 +734,7 @@ function ideals(w: World, old?: readonly number[], only = -1): number[] {
 }
 
 on('init', 'states', (w) => {
-  const us = usOf(w), B = base(us), h = ideals(w); (us.x ??= {}).states = { h, f: new Array<number>(9).fill(0), e: new Array<number>(NST).fill(0), b: us.st.flatMap((u) => u.pol.slice(0, 4)), pr: [], vl: {}, cq: {}, n: 0, tp: us.env.top[0] };
+  const us = usOf(w), B = base(us), h = ideals(w); (us.x ??= {}).states = { h, f: new Array<number>(9).fill(0), e: new Array<number>(NST).fill(0), b: us.st.flatMap((u) => u.pol.slice(0, 4)), pr: [], vl: {}, cq: {}, n: 0, tp: us.env.top[0], va: new Array<number>(NST).fill(0), ib: '' };
   const H = history(us), I = indicators(w, us), [a, b] = us.env.top, y = ymd(us.d0), courts = us.d0 >= D.AS_OF_DAY ? D.stateCourts() : [];
   us.st.forEach((u, st) => {
     const pa = statePos(us, st, a), pb = statePos(us, st, b);
@@ -722,9 +748,9 @@ on('init', 'states', (w) => {
     let d = 0, n = 0; for (const c of courts) if (c.st === st && c.balance) { d += c.balance.d + 0.5 * c.balance.ind; n += c.balance.d + c.balance.r + c.balance.ind; }
     u.ct = r4(n ? (partyByCode(us, 'D') === a ? d / n : 1 - d / n) : 0.15 + 0.7 * H[st]);
   });
-  us.x.states!.b = us.st.flatMap((u) => u.pol.slice(0, 4)); us.el.bh = [];
+  us.x.states!.ib = indMask(I); us.x.states!.b = us.st.flatMap((u) => u.pol.slice(0, 4)); us.el.bh = [];
 });
-on('load', 'states', (w) => { const us = usOf(w); if (!us.x?.states) (us.x ??= {}).states = { h: ideals(w), f: new Array<number>(9).fill(0), e: new Array<number>(NST).fill(0), b: us.st.flatMap((u) => u.pol.slice(0, 4)), pr: [], vl: {}, cq: {}, n: 0, tp: us.env.top[0] }; });
+on('load', 'states', (w) => { const us = usOf(w); if (!us.x?.states) (us.x ??= {}).states = { h: ideals(w), f: new Array<number>(9).fill(0), e: new Array<number>(NST).fill(0), b: us.st.flatMap((u) => u.pol.slice(0, 4)), pr: [], vl: {}, cq: {}, n: 0, tp: us.env.top[0], va: [], ib: '' }; const x = ext(us); if (!(x.va?.length === NST)) x.va = new Array<number>(NST).fill(0); if (!x.ib) x.ib = indMask(indicators(w, us)); });
 
 // ================================================================ események
 on('month', 'states', (w) => {
@@ -756,8 +782,10 @@ on('ruling', 'states', (w, id) => {
 });
 
 // ================================================================ ellenőrzők
+/** A kialakult vándorlási vonzerő ellenőrzési határa (ezrelék/év; a kezdőnapi többlet dokumentált szórásának többszöröse, a vándorlási ráta 25-ös technikai határával egyező). */
+const VA_MAX = 25;
 checker('states:range', (_w, us, bad) => {
-  if (!us.x?.states) return;
+  if (!us.x?.states) return; const va = us.x.states.va; if (va?.length !== NST || va.some((v) => !(Math.abs(v) <= VA_MAX))) bad('a tagállami vándorlási vonzerők oszlopa hibás'); if (us.x.states.ib?.length !== NST) bad('a kezdőállás alapját jelölő oszlop hibás hosszúságú');
   us.st.forEach((u) => {
     if (u.pol.length !== ND || u.mood.length !== ND || [...u.pol, ...u.mood].some((v) => !(v >= 0 && v <= 1))) bad(`${u.id}: a szakpolitika vagy a közhangulat a 0…1 tartományon kívül`);
     if (!(u.ap >= 0 && u.ap <= 100) || !(u.ct >= 0 && u.ct <= 1)) bad(`${u.id}: hibás megítélés vagy bírósági arány`);

@@ -92,7 +92,7 @@ test('választási rendszerek saját mezőnnyel', () => {
   assert.equal(raceRules(w, 'H:CA-12').prim, 'top2'); r = rig(w, 'H:CA-12', [D, D, D, R]); decide(w, r, 'prim'); assert.equal(nominees(r).length, 2); assert.ok(nominees(r).every((c) => c.pa === D), 'erősen demokrata körzet: két demokrata');
   x = decide(w, r, 'gen')!; assert.equal(x.wp, D);
   // négy továbbjutó és rangsorolás
-  assert.equal(raceRules(w, 'H:AK-1').gen, 'rcv'); r = rig(w, 'H:AK-1', [D, D, R, R, R]); decide(w, r, 'prim'); assert.equal(nominees(r).length, 4); x = decide(w, r, 'gen')!; assert.ok(x.sh[0][1] > 0.5, 'az utolsó fordulóban többsége van');
+  assert.equal(raceRules(w, 'H:AK-1').gen, 'rcv'); r = rig(w, 'H:AK-1', [D, D, R, R, R], E28, [0.6]); decide(w, r, 'prim'); assert.equal(nominees(r).length, 4); x = decide(w, r, 'gen')!; assert.ok(x.sh[0][1] > 0.5, 'az utolsó fordulóban többsége van');
   // előválasztás második fordulója
   assert.equal(raceRules(w, 'H:TX-13').primRunoff, 50); r = rig(w, 'H:TX-13', [R, R, R, R, D]); decide(w, r, 'prim');
   if (r.stg === 'prun') { assert.equal(nominees(r, R).length, 2); assert.ok(r.prd! > 0); decide(w, r, 'prun'); } assert.equal(r.stg, 'gen'); assert.equal(nominees(r, R).length, 1);

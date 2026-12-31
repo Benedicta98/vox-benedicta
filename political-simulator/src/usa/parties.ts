@@ -72,6 +72,12 @@ const M = {
   crowd: 0.07, repel: 0.0006,
   /** a lefedetlen választók felé tolódás havi üteme */
   adapt: 0.012,
+  /**
+   * a tartós vereség tanulsága (`lesson`): az átlagos választó felé tett havi lépés a távolság arányában, egy cikluson át ellenzékben (`learn`, az idő négyzetével nő), a hatalomban eltöltött második ciklustól a távolodás (`spoil`) és a
+   * legradikálisabb áramlat havi lendülete (`spoilMom`), valamint a figyelembe vett ciklusok felső határa. Mérce: 1856 és 2024 között az elnökválasztások 45%-án váltott pártot a tisztség, a leghosszabb sorozat hat győzelem (1860–1880);
+   * közismert (nincs az adatcsomagban): a pártok három egymás utáni vereség után (1980–88, illetve 1932–48) közelítettek középre. Mért érték (8 mag, 100-100 év): 42% váltás, a futások leghosszabb sorozata 2–7 ciklus (egyetlen futásban több hatnál; a tanulás nélkül 14 futásból hétben legalább kilenc)
+   */
+  learn: 0.0004, spoil: 0.00025, spoilMom: 0.004, lessonMax: 5,
   /** áramlat megszűnése: befolyás és hónapok */
   dieW: 0.03, dieM: 72,
   /** új áramlat: a lefedetlen választók aránya (a kezdőnapi arányon felüli többlet; mérce: a kapcsolt százéves próbákban a többlet többnyire 10% alatt marad, csak ritka tetőpontjai haladják meg), a legkisebb távolság a meglévőktől, a havi kockázat */
@@ -79,9 +85,10 @@ const M = {
   /**
    * kiválás: súlytöbblet, jelölési vereségek, programtávolság, saját súly, éves alapkockázat, a követő helyek aránya. Mérce: egyszerű többségi szabályok mellett a két nagy pártból 1860 és 2024 között
    * nagyjából hét országos elnökjelöltet állító kiválás történt (1860, 1872, 1896, 1912, 1924, 1948, 1968), azaz évi kb. 4% a két pártban együtt; a feltételek a nagyjából nyolc élő áramlat közül
-   * évente átlagosan kevesebb mint egynél állnak fenn egyszerre (a halványuló vereségszám az áramlatok felénél marad 0,5 alatt), egy ilyen áramlat évi kockázata ezért 5–10%. Mért érték: 100 évente 3–4 kiválás.
+   * évente átlagosan kevesebb mint egynél állnak fenn egyszerre (a halványuló vereségszám az áramlatok felénél marad 0,5 alatt), egy ilyen áramlat évi kockázata ezért 5–10%. Az intézményi
+   * modulokkal együtt a feltételek gyakrabban teljesülnek (0,46-os alapkockázatnál 8 mag, 100-100 év: 7,9 kiválás száz évre), ezért az alapkockázat ennek arányában kisebb.
    */
-  exGap: 0.02, exLost: 0.5, exDist: 0.06, exWb: 0.1, exH: 0.46, exPow: 0.7, follow: 0.55,
+  exGap: 0.02, exLost: 0.5, exDist: 0.06, exWb: 0.1, exH: 0.27, exPow: 0.7, follow: 0.55,
   /**
    * a kiválás kockázatának alakja: a küszöbön mért rész (`exBase`), az a súly- és távolságtöbblet, amellyel a tényező 1-gyel nő (`exGapW`, `exDistW`), a teljes hatáshoz tartozó vereségszám és az éves felső határ
    * (mérce: ugyanaz az évi kb. 4%-os történelmi kiválási arány)
@@ -498,20 +505,37 @@ function birth(w: World, us: UsState, p: UsParty, r: Rng): void {
 
 // ---------------------------------------------------------------- havi lépés
 
+/** Az átlagos választó iránya a négy tengelyen: a kilenc népszámlálási körzet eszménypontja (`env.V`) a tagállamok népességével súlyozva. */
+export function publicIdeal(us: UsState): number[] {
+  const V = us.env.V, dv = D.leanStateDivisions(); if (V.length < 68) return [0.5, 0.5, 0.5, 0.5]; let W = 0, a = 0, b = 0, c = 0, e = 0;
+  for (let s = 0; s < 51; s++) { const p = us.st[s].pop || 1, d = dv[s]; if (!(d >= 1 && d <= 9)) continue; const i = 28 + 4 * d; W += p; a += p * V[i]; b += p * V[i + 1]; c += p * V[i + 2]; e += p * V[i + 3]; }
+  return [a / W, b / W, c / W, e / W];
+}
+/**
+ * A tartós vereség és a tartós siker tanulsága. A két nagy párt közül az, amelyik `t` elnöki cikluson át nem jut hatalomra, a programjával az átlagos választó felé mozdul (a jelölési küzdelmekben a megválaszthatóság súlya nő), a
+ * hivatalt tartósan birtokló pártot viszont az aktivistái és a legradikálisabb áramlata húzza el tőle. A hatás a hatalmon kívül, illetve hatalmon töltött idő négyzetével nő, felülről korlátos, és az elnöki tisztség gazdacseréjekor magától
+ * megszűnik: semmilyen váltást nem ír elő, csak a programok távolságát mozdítja. Az állapotból olvas (`x.voters.hold`: melyik párté a tisztség és mióta).
+ */
+function lesson(us: UsState, id: PartyId, day: number): number {
+  const h = us.x?.voters?.hold; if (!h?.p || !us.env.top.includes(h.p)) return 0; const t = Math.min(M.lessonMax, Math.max(0, day - h.d) / 1461); return id === h.p ? -M.spoil * Math.max(0, t - 1) ** 2 : M.learn * t * t;
+}
+
 /** A fülkék és az áramlatok irányának lassú mozgása egy pártban; `opp`: a másik nagy párt (kis pártnál nincs). */
-function drift(us: UsState, p: UsParty, opp: UsParty | undefined, idx: number, r: Rng): void {
+function drift(us: UsState, p: UsParty, opp: UsParty | undefined, idx: number, r: Rng, day: number): void {
   const x = ext(us), L = currents(p), fr = x.fr[p.id];
   const com = [0, 1, 2, 3].map(() => M.sdParty * SQ_NB * r.n()), near = fr && fr[0] > 0.05 ? nearest(L, fr.slice(1)) : undefined;
   // a két program távolságából eredő visszatérítés: túl nagy távolságnál a közép felé, túl kicsinél a saját oldal felé
   const wall = opp ? M.wall * (Math.max(0, idx - M.farIdx) - Math.max(0, M.nearIdx - idx)) : 0;
+  const les = opp ? lesson(us, p.id, day) : 0, mid = les ? publicIdeal(us) : p.pos, wild = les < 0 ? L.reduce((b, c) => (c.sty[2] > b.sty[2] ? c : b), L[0]) : undefined;
+  if (wild) wild.mom = r4(clamp(wild.mom - M.spoilMom * (les / M.spoil), -1, 1));
   for (const c of L) {
     for (let a = 0; a < 4; a++) {
-      let d = com[a] + M.sdOwn * SQ_NB * r.n();
+      const go = les ? les * (mid[a] - p.pos[a]) : 0; let d = go + com[a] + M.sdOwn * SQ_NB * r.n();
       if (wall) d += wall * (opp!.pos[a] - p.pos[a]);
       if (c === near) d += M.adapt * fr[0] * (fr[a + 1] - c.nb[a]);
       for (const o of L) if (o !== c) { const q = dist(o.nb, c.nb); if (q > 1e-6 && q < M.crowd) d += (M.repel * (c.nb[a] - o.nb[a])) / q; }
       c.nb[a] = r4(clamp(c.nb[a] + d, 0.03, 0.97));
-      const e = M.toNiche * (c.nb[a] - c.pos[a]) + (wall ? wall * (opp!.pos[a] - p.pos[a]) : 0);
+      const e = M.toNiche * (c.nb[a] - c.pos[a]) + go + (wall ? wall * (opp!.pos[a] - p.pos[a]) : 0);
       c.pos[a] = r4(clamp(c.pos[a] + clamp(e, -0.004, 0.004), 0.02, 0.98));
     }
   }
@@ -520,7 +544,7 @@ function month(w: World): void {
   const us = usOf(w), x = ext(us), r = stream(w), idx = polarisation(us), top = majors(us), cen = census(us);
   heads(us, ymd(w.day).m % 6 === 1);
   for (const p of live(us)) {
-    drift(us, p, p === top[0] ? top[1] : p === top[1] ? top[0] : undefined, idx, r);
+    drift(us, p, p === top[0] ? top[1] : p === top[1] ? top[0] : undefined, idx, r, w.day);
     p.dis = r4(p.dis * F_DIS);
     for (const c of currents(p)) { c.mom = r4(c.mom * F_MOM); if (c.lost !== undefined) { c.lost = r4(c.lost * F_LOST); if (c.lost < 0.05) delete c.lost; } }
     weigh(us, p, cen.get(p.id));

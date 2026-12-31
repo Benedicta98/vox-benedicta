@@ -19,7 +19,7 @@ import type { PartyId, World } from '../world/types.ts';
 import { CAPS, type UsAdmission, type UsAmendment, type UsChamber, type UsCrisis, type UsCycle, type UsEvoEvent, type UsMeasure, type UsMovement, type UsState } from './types.ts';
 import { dpow } from '../core/dmath.ts';
 import { ymd } from '../core/calendar.ts';
-import { nextDue, schedule } from './calendar.ts';
+import { nextDue, schedule, unschedule } from './calendar.ts';
 import { checker } from './check.ts';
 import { NONPART, decQ, idAt } from './cols.ts';
 import * as D from './data.ts';
@@ -34,7 +34,7 @@ import { caucusWith, currents, dist, label, live, majors, party as partyRow, per
 import { DOMAIN_AXES, baseline, nudge, question, relLean } from './voters.ts';
 import { college, compact, cycleOf, federalControl, isPresYear } from './elect-federal.ts';
 import { stateElectionDay } from './elect-state.ts';
-import { applyPolicy, measure, propose, type Proposal } from './congress.ts';
+import { STALL_DAYS, applyPolicy, measure, propose, type Proposal } from './congress.ts';
 import { orders } from './executive.ts';
 import { bench, compactNear, rulingOf, trust } from './scotus.ts';
 import { ballot, inSession } from './states.ts';
@@ -47,7 +47,7 @@ export const AMENDMENTS: Record<string, AmendDef> = {
   'term.cong': { hu: 'a kongresszusi tagok cikluskorlátja', rule: ['cong.limit.h', 6], q: 'term' },
   'term.sc': { hu: 'a legfelsőbb bírák határozott idejű megbízatása', rule: ['sc.term', 18], q: 'court' },
   'sc.size': { hu: 'a Legfelsőbb Bíróság létszámának alkotmányos rögzítése', rule: ['scotus.size', 9], q: 'court' },
-  bba: { hu: 'kiegyensúlyozott szövetségi költségvetés előírása', q: 'debt' },
+  bba: { hu: 'kiegyensúlyozott szövetségi költségvetés előírása', rule: ['fed.bal', 'y'], q: 'debt' },
   cfin: { hu: 'a kampányfinanszírozás szabályozhatósága', rule: ['cfin', 'limits'], q: 'money' },
   'dc.state': { hu: 'a főváros teljes kongresszusi képviselete', q: 'dc' },
   vote: { hu: 'a választójog szövetségi garanciái', q: 'vote' },
@@ -67,13 +67,13 @@ declare module './types.ts' {
      * `why`: a kívülről érkezett nyomás okai tárgyanként [nap, mérték, ok]; `na`, `nm`: a módosítások és a mozgalmak számlálója; `np`: a normák betartásának állománya; `hp`: az intézmények állapotának részei;
      * `ec`: az utolsó öt elnökválasztás [év, eltért-e az elektori és az országos győztes, a kollégium előnye a megadott pártnak (arány), a párt]; `ac`: a szavazáshoz jutás átlaga és tagállami szórása;
      * `sk`: a kongresszusi beosztás torzítása tagállamonként a megadott párt (`skp`) javára; `mut`: a módosítás szövegének értéke, a korábbi érték, és hogy korábbi módosítást helyez-e hatályon kívül;
-     * `in`: elfogadott, de még nem hatályos szabályok [szabály, érték, nap, módosítás]; `inw`: az okaik; `npv`: a népszavazati megállapodás hatályban van; `cr`: a futó válság döntő tisztsége; `wait`: a futó mellett fennálló további válságok.
+     * `in`: elfogadott, de még nem hatályos szabályok [szabály, érték, nap, módosítás]; `inw`: az okaik; `npv`: a népszavazati megállapodás hatályban van; `cr`: a futó válság döntő tisztsége; `wait`: a futó mellett fennálló további válságok (`by`: bírósági ügyben a megtagadó tisztség és betöltője).
      */
     evolution?: {
       why: Record<string, [number, number, string][]>; na: number; nm: number; np: number; hp: Record<string, number>;
       ec: [number, 0 | 1, number, PartyId][]; ac: [number, number]; sk: number[]; skp: PartyId;
       mut: Record<string, { v?: number | string; old?: number | string; rep?: string }>;
-      in: [string, number | string, number, string][]; inw: Record<string, string[]>; npv?: 1; cr?: string; wait: UsCrisis[];
+      in: [string, number | string, number, string][]; inw: Record<string, string[]>; npv?: 1; cr?: string; wait: (UsCrisis & { by?: string })[];
     };
   }
 }
@@ -83,27 +83,27 @@ const rngE = (w: World): ReturnType<typeof usRng> => usRng(w, 'us:evolution');
 
 // ================================================================ állandók
 // Minden szám modellfeltevés; a mérce a megjegyzésben áll. Az alkotmányos alapütem közismert: 27 elfogadott módosítás ≈ 235 év alatt, a legutóbbi 1992-ben; a legutóbbi felvétel 1959-ben.
-/** A nyomás havi közeledése a célértékéhez: felfelé gyorsabb (felezési idő ≈ 11 hónap), lefelé lassú (≈ 34 hónap). Modellfeltevés; mérce: a nagy intézményi viták (1968–70, 2000 és 2016 után) néhány évig maradtak napirenden. */
+/** A nyomás havi közeledése a célértékéhez: felfelé gyorsabb (felezési idő ≈ 11 hónap), lefelé lassú (≈ 34 hónap). Modellfeltevés; mérce (közismert, nincs az adatcsomagban): a nagy intézményi viták (1968–70, 2000 és 2016 után) néhány évig maradtak napirenden. */
 const UP = 0.06, DOWN = 0.02;
 /** Ettől a nyomástól terjeszt elő módosítást vagy intézményi törvényt az, akinek érdeke és eszköze van; `AM_H`, `ST_H`: a havi esély teljes nyomásnál és teljes támogatásnál. Modellfeltevés; mérce: a Kongresszus valamelyik háza 1995 óta évtizedenként néhány módosításról szavazott (költségvetési egyensúly, cikluskorlát, közismert adat), elfogadott javaslat 1978 óta nem volt; a vitalezárás szabályát a javaslatoknál 1975 óta, a bíróság létszámát 1869 óta nem módosították. */
 const THR = 0.42, AM_H = 0.25, ST_H = 0.05;
-/** Lezárt ügy után ennyi napig nem kerül újra napirendre ugyanaz a tárgy (modellfeltevés: a következő Kongresszusig; mérce: az ismételten benyújtott javaslatok kongresszusonkénti üteme). */
+/** Lezárt ügy után ennyi napig nem kerül újra napirendre ugyanaz a tárgy (modellfeltevés: a következő Kongresszusig; mérce (közismert, nincs az adatcsomagban): az ismételten benyújtott javaslatok kongresszusonkénti üteme). */
 const COOL = 730, COOL_ADM = 1100;
-/** A megerősítés határideje években (mérce: a 20. század módosításainak szokásos hétéves határideje). */
+/** A megerősítés határideje években (mérce (közismert, nincs az adatcsomagban): a 20. század módosításainak szokásos hétéves határideje). */
 const RAT_Y = 7;
-/** A tagállami törvényhozások havi esélye arra, hogy a kérdést napirendre veszik: ülésszakban (január–június) és azon kívül; elutasítás után ritkábban. Modellfeltevés; mérce: a sikeres huszadik századi módosítások megerősítése jellemzően 4–48 hónapig tartott. */
+/** A tagállami törvényhozások havi esélye arra, hogy a kérdést napirendre veszik: ülésszakban (január–június) és azon kívül; elutasítás után ritkábban. Modellfeltevés; mérce (közismert, nincs az adatcsomagban): a sikeres huszadik századi módosítások megerősítése jellemzően 4–48 hónapig tartott. */
 const RAT_IN = 0.2, RAT_OUT = 0.03, RAT_AGAIN = 0.2;
 /** A gyűlés összehívásától való tartózkodás (log-esély): egy gyűlés napirendje nem korlátozható biztosan, ezért a törvényhozások a kérelmet nehezebben fogadják el, mint egy kész szöveget. Modellfeltevés; mérce: gyűlés 1789 óta soha nem ült össze, a költségvetési egyensúly ügyében az 1980-as években 32 kérelem gyűlt össze a szükséges 34-ből, majd több tagállam visszavonta (közismert adat). */
 const APP_FEAR = 0.4;
-/** A törvényhozók szavazatának súlyai (log-esély): a fennálló rend előnye, a közvélemény, az irány, a mozgalom, a kamarák egyszeri eltérése. Modellfeltevés; mérce: az 1972-ben javasolt egyenjogúsági módosítást 1982-ig 35 tagállam erősítette meg, a megállapodáshoz (NPVIC) 2007 óta csak az egyik párt vezette tagállamok csatlakoztak. */
+/** A törvényhozók szavazatának súlyai (log-esély): a fennálló rend előnye, a közvélemény, az irány, a mozgalom, a kamarák egyszeri eltérése. Modellfeltevés; mérce (közismert, nincs az adatcsomagban): az 1972-ben javasolt egyenjogúsági módosítást 1982-ig 35 tagállam erősítette meg, a megállapodáshoz (NPVIC) 2007 óta csak az egyik párt vezette tagállamok csatlakoztak. */
 const L_SQ = 0.6, L_PUB = 1.2, L_ID = 25, L_MV = 0.8, L_SD = 0.03;
-/** A frakciófegyelem: a párt átlagos álláspontjának ennyiszeres súlya dönt a tagok szavazatáról. Modellfeltevés; mérce: a megállapodáshoz (NPVIC) csatlakozó törvényhozásokban a szavazás szinte teljesen pártvonalon ment végbe. */
+/** A frakciófegyelem: a párt átlagos álláspontjának ennyiszeres súlya dönt a tagok szavazatáról. Modellfeltevés; mérce (közismert, nincs az adatcsomagban): a megállapodáshoz (NPVIC) csatlakozó törvényhozásokban a szavazás szinte teljesen pártvonalon ment végbe. */
 const L_WHIP = 2.5;
 /** A tagállami közvélemény eltérése az országostól az irány és a tagállam pártállása szerint. Modellfeltevés; mérce: a 2026-os intézményi népszavazások (adatcsomag) azonos témájú arányainak 10–15 pontos tagállami szórása. */
 const PUB_LEAN = 6;
-/** A megállapodás (NPVIC): a kérdés napirendre kerülésének éves esélye teljes nyomásnál, és a csatlakozó tagállam elvesző súlya a döntő tagállamok között. Modellfeltevés; mérce: 19 csatlakozás 2007 és 2026 között, köztük egyetlen olyan sincs, ahol a legutóbbi elnökválasztás 3 pontnál szorosabb volt. */
+/** A megállapodás (NPVIC): a kérdés napirendre kerülésének éves esélye teljes nyomásnál, és a csatlakozó tagállam elvesző súlya a döntő tagállamok között. Modellfeltevés; mérce (a csatlakozások száma és éve az adatcsomag `npv` szabályából, a küszöb a dokumentált 2024-es eredményekből): 19 csatlakozás 2007 és 2026 között, köztük egyetlen olyan sincs, ahol a legutóbbi elnökválasztás 3 pontnál szorosabb volt. */
 const NPV_H = 0.45, NPV_PIVOT = 2.6, NPV_W = 0.03;
-/** Az érvénytelenített megállapodás ennyi napig nem kerül újra a tagállamok napirendjére (modellfeltevés: a bíróság összetétele egy évtizedes távlatban változik érdemben; mérce: a bírák dokumentált átlagosan évtizedeket átfogó szolgálata). */
+/** Az érvénytelenített megállapodás ennyi napig nem kerül újra a tagállamok napirendjére (modellfeltevés: a bíróság összetétele egy évtizedes távlatban változik érdemben; mérce (közismert, nincs az adatcsomagban): a bírák átlagosan évtizedeket átfogó szolgálata; a hivatalban lévőké az adatcsomag `justices` táblájából). */
 const VOID = 3650;
 /** Helyi népszavazás a tagállami jogállásról: havi esély, ha a helyi kormányzat támogatja, illetve ha nem. Mérce: Puerto Rico hét jogállási népszavazása 1967 és 2024 között, a fővárosé 2016-ban (közismert adatok, nincsenek az adatcsomagban). */
 const ADM_PRO = 0.02, ADM_CON = 0.001;
@@ -111,14 +111,14 @@ const ADM_PRO = 0.02, ADM_CON = 0.001;
 const LOCAL: Record<string, number> = { DC: 0.82, PR: 0.55 }, LOCAL_REST = 0.3;
 /** Ennél kisebb népességű terület nem kezdeményez magától felvételt (modellfeltevés: a legkisebb mai tagállam népességének nagyságrendje). */
 const ADM_POP = 500_000;
-/** Mozgalmak: születésük havi esélye a küszöb fölötti nyomás és a bizalmatlanság arányában, erejük havi közeledése, a megszűnés határa. Modellfeltevés; mérce: egyidejűleg néhány országos reformmozgalom működik (CAPS.mv = 20 a tárolási korlát). */
+/** Mozgalmak: születésük havi esélye a küszöb fölötti nyomás és a bizalmatlanság arányában, erejük havi közeledése, a megszűnés határa. Modellfeltevés; mérce (közismert, nincs az adatcsomagban): egyidejűleg néhány országos reformmozgalom működik (CAPS.mv = 20 a tárolási korlát). */
 const MV_THR = 0.36, MV_H = 0.12, MV_K = 0.05, MV_END = 0.12;
-/** Egy mozgalom kezdeményezésének havi esélye teljes erőnél. Modellfeltevés; mérce: 2018 és 2024 között nagyjából évi egy-két tagállami választási reform-kezdeményezés jutott szavazásig. */
+/** Egy mozgalom kezdeményezésének havi esélye teljes erőnél. Modellfeltevés; mérce (közismert, nincs az adatcsomagban): 2018 és 2024 között nagyjából évi egy-két tagállami választási reform-kezdeményezés jutott szavazásig. */
 const MV_BALLOT = 0.05;
-/** A normák állományának visszatérése az alapszintjéhez (felezési idő 10 év) és az alapszint. Modellfeltevés; mérce: a motor kezdőnapi intézményi mutatóinak lassú, évtizedes mozgása (V-Dem). */
+/** A normák állományának visszatérése az alapszintjéhez (felezési idő 10 év) és az alapszint. Modellfeltevés; mérce (a motor saját adatai, nem az amerikai csomag): a motor kezdőnapi intézményi mutatóinak lassú, évtizedes mozgása (V-Dem). */
 const NORM0 = 0.75, NORM_K = 0.0058, HEALTH_K = 0.03;
-/** Válság: az elhúzódó leállás napjai, a heti rendezési esély bírósági döntés megtagadásánál, a kiéleződés heti esélye (csak kitalált döntő tisztségviselőnél). Modellfeltevés; mérce: a dokumentált leállások 1–43 napja (a leghosszabb 76); dokumentált nyílt engedetlenség a Legfelsőbb Bíróság döntésével szemben tagállami szinten ritka (1957). */
-const SHUT_DAYS = 30, COMPLY = 0.06, ESCAL = 0.06;
+/** Válság: az elhúzódó leállás napjai, a kiéleződés heti esélye (csak kitalált döntő tisztségviselőnél). A bírósági döntés megtagadása a federalism.ts állapotfüggő esélyével (`complyChance`) ér véget. Modellfeltevés; mérce: a dokumentált leállások 1–43 napja (a leghosszabb 76); a nyílt engedetlenség a Legfelsőbb Bíróság döntésével szemben tagállami szinten ritka (1957; közismert, nincs az adatcsomagban). */
+const SHUT_DAYS = 30, ESCAL = 0.06;
 
 const sq = (x: number): number => x * x;
 const frac = (v: number | string): number => { const [a, b] = String(v).split('/').map(Number); return b ? a / b : 0.5; };
@@ -170,7 +170,7 @@ function mapSkew(us: UsState): { abs: number; dir: number } {
   us.st.forEach((u, i) => { if (u.k !== 'state' || u.hs < 5) return; a += u.hs * Math.abs(x.sk[i]); d += u.hs * x.sk[i] * s; n += u.hs; }); return n ? { abs: a / n, dir: d / n } : { abs: 0, dir: 0 };
 }
 /** A többség elakadt szenátusi ügyeinek száma az utolsó két évben. */
-const stalled = (us: UsState, day: number): number => { let n = 0; for (const m of us.fed.done) if (m.res === 'blocked' && (m.d1 ?? 0) > day - COOL && m.k !== 'nom') n++; return n; };
+const stalled = (us: UsState, day: number): number => { let n = 0; for (const m of us.fed.done) if (m.res === 'blocked' && (m.d1 ?? 0) > day - STALL_DAYS && m.k !== 'nom') n++; return n; };
 /** Az utolsó két évben kiadott, hatályban lévő elnöki rendeletek száma. */
 const recentOrders = (us: UsState, day: number): number => orders(us).filter((o) => o.d > day - 730).length;
 /** A helyi támogatottság a tagállami jogállás mellett: a feltételezett szint és a helyi vezetés pártjának programja (a jogállást támogató helyi párt dokumentáltan a PNP). */
@@ -354,7 +354,7 @@ export function effectiveDay(w: World, key: string): number {
 }
 /** Szabály életbe léptetése a hatálybalépés napján: azonnal, vagy naptári tétellel. */
 function enact(w: World, key: FedKey, v: number | string, why: string[], ref: string): string {
-  const X = ext(usOf(w)), d = effectiveDay(w, key); X.in = X.in.filter((e) => e[0] !== key); delete X.inw[key];
+  const X = ext(usOf(w)), d = effectiveDay(w, key); X.in = X.in.filter((e) => e[0] !== key); delete X.inw[key]; unschedule(w, 'rat', 'rule:' + key);
   if (d <= w.day) { setRule(w, -1, key, v, why); return 'az új szabály azonnal hatályos'; }
   X.in.push([key, v, d, ref]); X.inw[key] = why.slice(0, 3); schedule(w, d, 'rat', 'rule:' + key); const t = ymd(d); return `az új szabály hatálybalépése: ${t.y}. ${t.m}. ${t.d}., a futó megbízatásokat nem érinti`;
 }
@@ -368,7 +368,7 @@ function adoptAmendment(w: World, a: UsAmendment, why: string[]): void {
     fx.push(`${ruleLabelOf(-1, key, v).hu}: ${ruleLabelOf(-1, key, v).v}`, enact(w, key, v, why, a.id)); if (a.k === 'term.cong') enact(w, 'cong.limit.s', m?.rep ? 0 : 2, why, a.id);
   } else if (a.k === 'dc.state') { if (!m?.rep && !isState(us, DC)) { E.adm = E.adm.filter((x) => x.st !== DC || x.stg === 'fail'); const adm: UsAdmission = { st: DC, d0: w.day, stg: 'act', due: w.day, why: why.slice(0, CAPS.why) }; E.adm.push(adm); passAdmission(w, adm, why); fx.push('a főváros a következő Kongresszustól teljes képviseletet kap'); } }
   else if (a.k === 'vote') { if (!m?.rep) fx.push(`${guarantee(w, why)} tagállami szavazási szabály enyhült`); }
-  else { const [dom, d] = a.k === 'bba' ? [1, 0.06] : [11, -0.06]; applyPolicy(w, dom, clamp01(us.fed.pol[dom] + (m?.rep ? -d : d)), 'law', why); fx.push(a.k === 'bba' ? 'a szövetségi kiadások mozgástere változott' : 'a szövetségi jogegyenlőségi szabályozás változott'); }
+  else { const dom = 11, d = -0.06; applyPolicy(w, dom, clamp01(us.fed.pol[dom] + (m?.rep ? -d : d)), 'amend', why); fx.push('a szövetségi jogegyenlőségi szabályozás változott'); } // az alkotmánymódosítás nem az elnök aktusa: a közvélemény ellenhatása nem őt terheli
   a.fx = fx.slice(0, CAPS.fx);
   usLog(w, { k: 'amend', lv: 'F', wt: 1, t: `Hatályba lépett az alkotmány ${E.n}. módosítása: ${a.t}.`, why, fx: a.fx }); record(w, 'amend', `az alkotmány ${E.n}. módosítása: ${a.t}`, why, a.fx);
   shift(us, a.k === 'pres.limit' && Number(m?.v ?? 1) > 2 ? -0.1 : m?.rep ? 0 : 0.03);
@@ -386,7 +386,7 @@ function tryAmend(w: World): void {
   for (const k of Object.keys(AMENDMENTS)) {
     const P = PROPS[k], q = pressure(us, P.q), cur = inForce(us, k), rep = cur !== undefined; if (shut(us, k, w.day) || E.am.some((a) => a.k === k && openAm(a)) || (k === 'dc.state' && isState(us, DC))) continue;
     if (!rep && q <= THR) continue; const hot = rep ? 0.2 : (q - THR) / (1 - THR); let sup = id ? nationalBacking(w, k, id, { rep }) : 0, v: number | undefined;
-    if (k === 'pres.limit' && !rep) { v = 1; if (id && loosen(w, us, id)) { v = 3; sup = 0.6; } if (fedNum(w, 'pres.limit') === v) continue; }
+    if (k === 'pres.limit' && !rep) { v = 1; if (id && loosen(w, us, id)) { v = 3; sup = LOOSE.sup; } if (fedNum(w, 'pres.limit') === v) continue; }
     if (k === 'sc.size' && !rep && fedNum(w, 'scotus.size') !== 9 && us.fed.sc.j.length > 9) continue;
     const why = (): string[] => [...causesOf(w, P.q), rep ? `a hatályos ${cur.no}. módosítás visszavonását a képviselőházi többség ${pct(sup, 0)} eséllyel támogatja` : `a képviselőházi többség (${id ? label(us, id).s : '–'}) becsült támogatása ${pct(sup, 0)}`].slice(-CAPS.why), o: { rep?: string; v?: number } = {}; if (rep) o.rep = cur.id; if (v !== undefined) o.v = v;
     if (id && sup > 0.5 && r.f() < AM_H * hot * sup) { startAmendment(w, k, 'congress', id, why(), o); continue; }
@@ -394,10 +394,22 @@ function tryAmend(w: World): void {
     const s = moving(us, P.q); if (!rep && k !== 'pres.limit' && sup <= 0.5 && s > 0.35 && publicBase(us, k) > 0.55 && r.f() < 0.4 * AM_H * hot * s) startAmendment(w, k, 'convention', '', [...causesOf(w, P.q), `a mozgalom ereje ${pct(s, 0)}, a képviselőházi többség támogatása ${pct(sup, 0)}`].slice(-CAPS.why), o);
   }
 }
+/** A harmadik elnöki ciklus felvetésének feltételei: a hivatal megítélése e fölött, a párt jogállami elkötelezettsége ez alatt, és ekkor a párt támogatása. Modellfeltevés; mérce (közismert, nincs az adatcsomagban): a kétciklusos korlát 1951 óta áll, eltörlését a Kongresszus egyik háza sem szavazta meg. */
+const LOOSE = { ap: 60, sty: 0.45, sup: 0.6 } as const;
 /** A korlát lazítása normaszegő irány: csak akkor merül fel, ha az elnöki tisztséget kitalált személy tölti be, a hivatal megítélése magas, és a pártja jogállami elkötelezettsége gyenge. */
-const loosen = (_w: World, us: UsState, id: PartyId): boolean => { const p = us.fed.pres; return isFict(p.h) && p.p === id && us.env.ap > 60 && partyRow(us, id).sty[3] < 0.45; };
+const loosen = (_w: World, us: UsState, id: PartyId): boolean => { const p = us.fed.pres; return isFict(p.h) && p.p === id && us.env.ap > LOOSE.ap && partyRow(us, id).sty[3] < LOOSE.sty; };
 
 // ================================================================ törvénnyel módosítható szövetségi szabályok
+/**
+ * Az intézményi törvények kezdeményezésének súlyai: mind modellfeltevés. A `drive` a havi esély szorzója a küszöb fölötti nyomás arányában (az alap `ST_H`), a `…Sty` a párt radikalizmusának súlya a saját támogatásban.
+ * `CLOTURE`: a vitalezárás eltörlése, illetve megosztott kormányzásban a visszaállítása. Mérce (közismert, nincs az adatcsomagban): a szabályt a javaslatoknál 1975 óta nem módosították, a kinevezéseknél 2013-ban és 2017-ben igen.
+ * `COURT_N`: a Legfelsőbb Bíróság bővítése és a kitöltetlen helyek megszüntetése. Mérce (közismert): a létszám 1869 óta kilenc, az 1937-es bővítési javaslat elbukott.
+ * `REPEAL`: a többi reform visszavonása és mérete: `house` a képviselőházi létszám visszaállításához szükséges támogatás, `grow` az egy lépésben lehetséges növelés, `pr` a mozgalom ereje, amelynél az arányos rend a rangsorolásos helyett
+ * felmerül. Mérce (közismert): a létszám 1911–13 óta 435. Mért gyakoriság (22 mag, 2200 szimulált év): 7 javaslat, 2 elfogadott szabálymódosító törvény.
+ */
+const CLOTURE = { drive: 0.35, end: 0.25, endSty: 0.7, backDrive: 0.08, back: 0.7, backSty: 0.6 } as const;
+const COURT_N = { drive: 0.35, own: 0.4, max: 15, step: 4, sup: 0.2, supSty: 0.8, backDrive: 0.2, back: 0.6 } as const;
+const REPEAL = { drive: 0.15, house: 0.6, houseDrive: 0.04, grow: 1.25, pr: 0.5 } as const;
 interface Statute { key: FedKey; prop: string; ch: 'H' | 'S'; wt: number; next: (w: World, us: UsState, id: PartyId) => { v: number | string; rep?: boolean; sup: number; drive: number } | null }
 /** A normaszegő út döntő tisztségei: az elnök, a Képviselőház elnöke és a szenátusi többségi vezető. Bármelyik valós vagy nem követett betöltőnél az esély nulla. */
 const fictional = (us: UsState, who: readonly ('P' | 'spk' | 'smaj')[]): boolean => who.every((x) => isFict(x === 'P' ? us.fed.pres.h : us.fed.lead[x]));
@@ -405,29 +417,29 @@ const STATUTES: readonly Statute[] = [
   { key: 'cloture.leg', prop: 'cloture.leg', ch: 'S', wt: 0.8, next: (w, us, id) => {
     const c = federalControl(us), all = c.pres === id && c.h.includes(id) && c.s.includes(id), f = frac(fedRule(w, 'cloture.leg')) > 0.5, p = partyRow(us, id), q = pressure(us, 'filibuster');
     // az eltörlés a kisebbség későbbi védelméről is lemondás: a visszavágás várható ára a pártok radikalizmusától függ; a visszaállítás akkor merül fel, amikor a többség megosztott kormányzásban védelmet keres
-    if (f) return all && fictional(us, ['smaj']) && q > THR ? { v: '1/2', sup: clamp01(0.25 + p.sty[2] * 0.7), drive: 0.35 * ((q - THR) / (1 - THR)) } : null;
-    return !all ? { v: '3/5', rep: true, sup: clamp01(0.7 - p.sty[2] * 0.6), drive: 0.08 } : null;
+    if (f) return all && fictional(us, ['smaj']) && q > THR ? { v: '1/2', sup: clamp01(CLOTURE.end + p.sty[2] * CLOTURE.endSty), drive: CLOTURE.drive * ((q - THR) / (1 - THR)) } : null;
+    return !all ? { v: '3/5', rep: true, sup: clamp01(CLOTURE.back - p.sty[2] * CLOTURE.backSty), drive: CLOTURE.backDrive } : null;
   } },
   { key: 'scotus.size', prop: 'scotus.size', ch: 'H', wt: 0.9, next: (w, us, id) => {
     const c = federalControl(us), all = c.pres === id && c.h.includes(id) && c.s.includes(id), n = fedNum(w, 'scotus.size'), own = (): number => { const b = benchOf(us); return bloc(us, id) > 0 ? b.a : 1 - b.a; }, q = pressure(us, 'court'), p = partyRow(us, id);
-    if (all && q > THR && n < 15 && own() < 0.4 && fictional(us, ['P', 'spk', 'smaj'])) return { v: n + 4 <= 15 ? n + 4 : 15, sup: clamp01(0.2 + 0.8 * p.sty[2]), drive: 0.35 * ((q - THR) / (1 - THR)) };
-    if (n > 9 && us.fed.sc.j.length <= n - 2 && own() < 0.5) return { v: n - 2, rep: true, sup: 0.6, drive: 0.2 }; // csak a kitöltetlen helyek szüntethetők meg
+    if (all && q > THR && n < COURT_N.max && own() < COURT_N.own && fictional(us, ['P', 'spk', 'smaj'])) return { v: Math.min(n + COURT_N.step, COURT_N.max), sup: clamp01(COURT_N.sup + COURT_N.supSty * p.sty[2]), drive: COURT_N.drive * ((q - THR) / (1 - THR)) };
+    if (n > 9 && us.fed.sc.j.length <= n - 2 && own() < 0.5) return { v: n - 2, rep: true, sup: COURT_N.back, drive: COURT_N.backDrive }; // csak a kitöltetlen helyek szüntethetők meg
     return null;
   } },
   { key: 'house.size', prop: 'house.size', ch: 'H', wt: 0.6, next: (w, us, id) => {
     const n = fedNum(w, 'house.size'), q = pressure(us, 'house');
-    if (q > THR) { let p = 0; for (const i of states(us)) p += us.st[i].pop; const aim = 5 * Math.round(Math.min(dpow(p, 1 / 3), 1.25 * n) / 5); if (aim > n) return { v: aim, sup: nationalBacking(w, 'house.size', id), drive: (q - THR) / (1 - THR) }; }
-    const base = D.fedRuleValue('house.size') as number; return n > base && nationalBacking(w, 'house.size', id, { rep: true }) > 0.6 ? { v: base, rep: true, sup: 0.6, drive: 0.04 } : null;
+    if (q > THR) { let p = 0; for (const i of states(us)) p += us.st[i].pop; const aim = 5 * Math.round(Math.min(dpow(p, 1 / 3), REPEAL.grow * n) / 5); if (aim > n) return { v: aim, sup: nationalBacking(w, 'house.size', id), drive: (q - THR) / (1 - THR) }; }
+    const base = D.fedRuleValue('house.size') as number; return n > base && nationalBacking(w, 'house.size', id, { rep: true }) > REPEAL.house ? { v: base, rep: true, sup: REPEAL.house, drive: REPEAL.houseDrive } : null;
   } },
   { key: 'house.sys', prop: 'house.sys', ch: 'H', wt: 0.7, next: (w, us, id) => {
     const v = String(fedRule(w, 'house.sys')), q = pressure(us, 'maps');
-    if (v === 'smd') return q > THR ? { v: moving(us, 'maps') > 0.5 ? 'pr' : 'rcv', sup: nationalBacking(w, 'house.sys', id), drive: (q - THR) / (1 - THR) } : null;
-    const rep = nationalBacking(w, 'house.sys', id, { rep: true }); return rep > 0.5 ? { v: 'smd', rep: true, sup: rep, drive: 0.15 } : null;
+    if (v === 'smd') return q > THR ? { v: moving(us, 'maps') > REPEAL.pr ? 'pr' : 'rcv', sup: nationalBacking(w, 'house.sys', id), drive: (q - THR) / (1 - THR) } : null;
+    const rep = nationalBacking(w, 'house.sys', id, { rep: true }); return rep > 0.5 ? { v: 'smd', rep: true, sup: rep, drive: REPEAL.drive } : null;
   } },
   { key: 'cfin', prop: 'cfin.law', ch: 'H', wt: 0.6, next: (w, us, id) => {
     const v = String(fedRule(w, 'cfin')), q = pressure(us, 'money');
     if (v === 'open') return q > THR ? { v: 'public', sup: nationalBacking(w, 'cfin.law', id), drive: (q - THR) / (1 - THR) } : null;
-    const rep = nationalBacking(w, 'cfin.law', id, { rep: true }); return rep > 0.5 ? { v: 'open', rep: true, sup: rep, drive: 0.15 } : null;
+    const rep = nationalBacking(w, 'cfin.law', id, { rep: true }); return rep > 0.5 ? { v: 'open', rep: true, sup: rep, drive: REPEAL.drive } : null;
   } },
 ];
 /** Intézményi törvényjavaslatok: a kezdeményező kamara többségi pártja, ha a saját támogatása fél fölött van. A normaszegő irány csak kitalált döntő tisztségviselőkkel merülhet fel. */
@@ -545,9 +557,9 @@ const pidAt = (us: UsState, of: string): string => (of === 'spk' ? us.fed.lead.s
 export function crisis(w: World, k: 'ec' | 'court' | 'debt' | 'succ' | 'shut', sev: number, why: string[], of?: string): void {
   const us = usOf(w), E = us.evo, X = ext(us), s = r4(clamp(sev, 0.05, 1)); if (!why.length) throw new Error('válság ok nélkül: ' + k); if (k === 'court' && !isFict(pidAt(us, of ?? 'P'))) return;
   if (E.cr?.k === k) { if (s > E.cr.sev) E.cr.sev = s; return; }
-  const c: UsCrisis = { k, d0: w.day, sev: s, stg: 'open', due: w.day + 180, why: why.slice(0, CAPS.why) };
-  if (E.cr) { const o = X.wait.find((x) => x.k === k); if (o) o.sev = Math.max(o.sev, s); else X.wait.push(c); return; }
-  E.cr = c; if (k === 'court') { const at = of ?? 'P'; X.cr = `${at}|${pidAt(us, at)}`; } else delete X.cr; count(w, 'crisis.' + k);
+  const at = of ?? 'P', c: UsCrisis = { k, d0: w.day, sev: s, stg: 'open', due: w.day + 180, why: why.slice(0, CAPS.why) };
+  if (E.cr) { const o = X.wait.find((x) => x.k === k); if (o) o.sev = Math.max(o.sev, s); else X.wait.push(k === 'court' ? { ...c, by: `${at}|${pidAt(us, at)}` } : c); return; }
+  E.cr = c; if (k === 'court') X.cr = `${at}|${pidAt(us, at)}`; else delete X.cr; count(w, 'crisis.' + k);
   usLog(w, { k: 'crisis', lv: 'F', t: `Alkotmányos válság: ${CR_HU[k]}.`, why: c.why, fx: [`a válság súlyossága ${pct(s, 0)}`] }); record(w, 'crisis', `válság: ${CR_HU[k]}`, c.why, [`súlyosság ${pct(s, 0)}`]);
   // a leállás és az adósságplafon közvéleményi hatását a congress.ts vezeti; a többi válság az elnöki hivatal megítélését terheli
   if (k === 'ec' || k === 'succ' || (k === 'court' && (of ?? 'P') === 'P')) nudge(w, { ap: r4(-6 * s), apk: 5 }); shift(us, -0.04 * s); note(w, 'crisis', k);
@@ -555,13 +567,13 @@ export function crisis(w: World, k: 'ec' | 'court' | 'debt' | 'succ' | 'shut', s
 export function endCrisis(w: World, why: string[]): void {
   const us = usOf(w), E = us.evo, X = ext(us), c = E.cr; if (!c) return; delete E.cr; delete X.cr; const n = w.day - c.d0, fx = [`a válság ${int(n)} napig tartott`]; count(w, 'crisis.end');
   usLog(w, { k: 'crisis', lv: 'F', wt: 0.8, t: `Véget ért az alkotmányos válság: ${CR_HU[c.k]}.`, why, fx }); record(w, 'crisis', `a válság vége: ${CR_HU[c.k]}`, why, fx); if (c.stg === 'open') shift(us, 0.015); note(w, 'crisis', c.k);
-  while (X.wait.length) { const o = X.wait.shift()!; if (persists(w, o.k)) { crisis(w, o.k, o.sev, o.why); if (E.cr) break; } }
+  while (X.wait.length) { const o = X.wait.shift()!; if (persists(w, o.k, o.by ?? '')) { crisis(w, o.k, o.sev, o.why, o.by?.split('|')[0]); if (E.cr) break; } }
 }
-/** Fennáll-e még a válság oka az állapot szerint (a bírósági ügyben a megtagadó tisztviselő hivatalban van-e). */
-function persists(w: World, k: UsCrisis['k']): boolean {
+/** Fennáll-e még a válság oka az állapot szerint (a bírósági ügyben a megtagadás tart-e, és a megtagadó tisztviselő – `by`: `tisztség|személy` – hivatalban van-e). */
+function persists(w: World, k: UsCrisis['k'], by: string): boolean {
   const us = usOf(w), f = us.fed;
   if (k === 'shut') return !!f.bud.shut; if (k === 'debt') return !!f.bud.dlc;
-  if (k === 'court') { const [of, pid] = (ext(us).cr ?? '').split('|'); return !!of && pidAt(us, of) === pid && isFict(pid); }
+  if (k === 'court') { const [of, pid] = by.split('|'), df = us.x?.federalism?.df; return !!df && df.of === of && df.h === pid && !!of && pidAt(us, of) === pid && isFict(pid); }
   return f.pres.h === '' || (f.pres.act === 1 && w.day - (us.evo.cr?.d0 ?? w.day) < 60) || (k === 'ec' && us.el.ec?.stg === 'cont' && f.pres.h === ''); // a megbízott elnök hivatalba lépése után a rendezetlenség hetek alatt lecseng
 }
 function stepCrisis(w: World): void {
@@ -570,9 +582,8 @@ function stepCrisis(w: World): void {
   if (f.bud.dlc) crisis(w, 'debt', f.bud.dlc.sev, [`az adósságplafon miatti patthelyzet ${int(day - f.bud.dlc.from)} napja tart`]);
   if (f.pres.h === '' && day > inaugurationDay(w, yearOf(day)) && f.term.no > 0) crisis(w, 'succ', 0.5, ['az elnöki tisztség betöltetlen']);
   const c = us.evo.cr; if (!c) return;
-  if (!persists(w, c.k)) { endCrisis(w, [c.k === 'shut' ? 'a finanszírozás helyreállt' : c.k === 'debt' ? 'a törvényhozás rendezte az adósságplafont' : c.k === 'court' ? 'a döntő tisztséget más tölti be' : 'az elnöki tisztség betöltése rendeződött']); return; }
+  if (!persists(w, c.k, ext(us).cr ?? '')) { endCrisis(w, [c.k === 'shut' ? 'a finanszírozás helyreállt' : c.k === 'debt' ? 'a törvényhozás rendezte az adósságplafont' : c.k === 'court' ? 'a döntő tisztséget más tölti be' : 'az elnöki tisztség betöltése rendeződött']); return; }
   shift(us, -0.002 * c.sev); const r = rngE(w), at = decider(us, c.k), pid = pidAt(us, at);
-  if (c.k === 'court' && !us.x?.federalism?.df && r.f() < COMPLY * (c.stg === 'esc' ? 0.5 : 1) * (1 + clamp((50 - us.env.ap) / 50, -0.5, 0.8))) { endCrisis(w, [`a megítélés nyomása (${num(us.env.ap)} pont) mellett a hivatal végrehajtotta a döntést`]); return; }
   // kiéleződés: egyoldalú lépés csak kitalált döntő tisztségviselőnél, a pártja jogállami elkötelezettségének hiánya és radikalizmusa arányában
   if (c.stg !== 'open' || !isFict(pid)) return; const id = us.ppl.a[pid]?.p, p = us.par.find((x) => x.id === id && x.end === undefined), risk = p ? (1 - p.sty[3]) * p.sty[2] : 0;
   if (r.f() >= ESCAL * c.sev * risk) return; c.stg = 'esc'; c.sev = r4(clamp01(c.sev + 0.25)); shift(us, -0.06); count(w, 'crisis.esc'); const why = [`a döntő tisztség pártjának jogállami elkötelezettsége ${num(100 * p!.sty[3], 0)}, radikalizmusa ${num(100 * p!.sty[2], 0)} pont a 100-ból`, `a válság súlyossága ${pct(c.sev, 0)}`];
@@ -681,6 +692,7 @@ checker('evolution:amendments', (w, us, bad) => {
     if ((a.stg === 'rat' || a.stg === 'app') && nextDue(us, 'rat', a.id) === 0) bad(`${a.id}: a tagállami döntések következő köre nincs a naptárban`);
     if (a.stg === 'rat' && a.rat.length >= statesNeeded(w, 'ratify')) bad(`${a.id}: a megerősítés teljes, de a módosítás nem lépett életbe`);
   }
+  for (const [, k, key] of us.el.cal) if (k === 'rat') { const [a, id] = key.split(':'), ok = a === 'rule' ? X.in.some((e) => 'rule:' + e[0] === key) : a === 'adm' ? us.evo.adm.some((q) => USPS[q.st] === id && q.stg !== 'fail') : us.evo.am.some((q) => q.id === key && openAm(q)); if (!ok) bad(`${key}: gazdátlan tagállami döntési tétel a naptárban`); }
   for (const e of X.in) if (!us.el.cal.some((d) => d[1] === 'rat' && d[2] === 'rule:' + e[0] && d[0] === e[2])) bad(`${e[0]}: a hatálybalépés nincs a naptárban`);
 });
 checker('evolution:admission', (_w, us, bad) => { for (const a of us.evo.adm) { const id = USPS[a.st]; if (a.stg === 'ok' ? us.st[a.st].k !== 'state' || senIdx(us, a.st, us.fed.sen.find((s) => s.st === a.st)?.cl ?? 0) < 0 : a.stg !== 'fail' && us.st[a.st].k === 'state') bad(`${id}: a felvétel szakasza (${a.stg}) nem illik a jogállásához`); if (a.stg === 'vote' && nextDue(us, 'rat', 'adm:' + id) === 0) bad(`${id}: a helyi népszavazás nincs a naptárban`); } });

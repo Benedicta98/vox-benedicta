@@ -36,6 +36,7 @@ export const SIM_RULES = {
   'cong.limit.h': { hu: 'a képviselők megválasztható ciklusainak száma (0 = nincs korlát)', lv: 'F', def: 0 },
   'cong.limit.s': { hu: 'a szenátorok megválasztható ciklusainak száma (0 = nincs korlát)', lv: 'F', def: 0 },
   'sc.term': { hu: 'a legfelsőbb bírák megbízatása években (0 = élethosszig)', lv: 'F', def: 0 },
+  'fed.bal': { hu: 'a kiegyensúlyozott szövetségi költségvetés előírása', lv: 'F', def: 'n', vals: { n: 'nincs előírás', y: 'kötelező egyensúly, visszaesésben háromötödös felmentéssel' } },
   cfin: { hu: 'kampányfinanszírozási rend', lv: 'F', def: 'open', vals: { open: 'korlátlan független kiadások', limits: 'kiadási korlátok', public: 'közfinanszírozás' } },
 } as const satisfies Record<string, SimRuleDef>;
 /** Dokumentált kulcsok további, csak a szimulációban felvehető értékei (ma egyetlen tagállam sem alkalmazza őket, ezért az adatcsomag értéktartományában nem szerepelnek). */

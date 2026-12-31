@@ -39,11 +39,11 @@ declare module './types.ts' {
   interface UsExt {
     /**
      * `ap`: esedékes szenátori kinevezések (tisztségkulcs → nap); `rc`: az elnökválasztás vitatott tagállamai [tagállam, az első és a második helyezett pártja, különbség];
-     * `vp`: a Szenátus döntése az alelnökről kongresszusi döntésnél; `wait`: a választás napján le nem zárt kongresszusi versenyek (tisztségkulcs → [az összesítésben most számolt párt, a korábbi párt]);
+     * `vp`: a Szenátus döntése az alelnökről kongresszusi döntésnél; `wait`: a választás napján le nem zárt kongresszusi versenyek (tisztségkulcs → [az összesítésben most számolt párt, a korábbi párt, 1: az induló hivatalban lévők között már számolva]);
      * `ml`: a legutóbbi félidős választáson az elnök pártjának helyváltozása a Képviselőházban;
      * `sz`: a választásokon érvényes képviselőházi létszám változásai [a választás éve, létszám] (az összesítések ellenőrzéséhez).
      */
-    'elect-federal'?: { ap: Record<OfficeKey, number>; rc?: [number, PartyId, PartyId, number][]; vp?: PartyId; wait?: Record<OfficeKey, [PartyId, PartyId]>; ml?: { y: number; p: PartyId; d: number }; sz?: [number, number][] };
+    'elect-federal'?: { ap: Record<OfficeKey, number>; rc?: [number, PartyId, PartyId, number][]; vp?: PartyId; wait?: Record<OfficeKey, [PartyId, PartyId, 1?]>; ml?: { y: number; p: PartyId; d: number }; sz?: [number, number][] };
   }
 }
 type Ext = NonNullable<NonNullable<UsState['x']>['elect-federal']>;
@@ -416,7 +416,7 @@ function house(w: World, y: number, day: number, kind: 'pres' | 'mid', cyc: UsCy
   for (const o of L) {
     inc(h, o.p); N += o.n; for (const [p, q] of o.sh) v[p] = (v[p] ?? 0) + q * o.n;
     if (o.ran) I[0]++; else openN++; if (o.won) I[1]++; if (o.unc) unc++; else if (o.m < CLOSE) close++; if (o.same && o.was !== o.p) F[0]++;
-    if (o.wait) (x.wait ??= {})[o.of] = [o.p, o.was];
+    if (o.wait) (x.wait ??= {})[o.of] = o.ran ? [o.p, o.was, 1] : [o.p, o.was];
   }
   const hv: Record<PartyId, number> = {}; for (const p of keys(v)) { const q = r4(v[p] / N); if (q > 0) hv[p] = q; }
   const Z = (x.sz ??= []); if (Z.at(-1)?.[1] !== S.length) Z.push([y, S.length]); if (Z.length > 12) Z.shift();
@@ -437,7 +437,7 @@ function senate(w: World, y: number, day: number, kind: 'pres' | 'mid', cyc: UsC
   for (const q of [...us.fed.sen]) {
     const of = OF.sen(q.st, q.cl), sp = !cl.has(q.cl) && q.sp === day; if (!cl.has(q.cl) && !sp) { inc(s, q.p === UNKNOWN ? '' : q.p); continue; }
     const r = raceById(us, raceId(of, day, sp)), was = q.p, o = r && r.stg !== 'done' ? runRace(w, r, was, kind) : bare(w, of, day, d, sp ? 'sp' : kind); n++;
-    inc(s, o.p); if (o.ran) I[2]++; if (o.won) I[3]++; if (o.p !== was) F[1]++; if (o.wait) (x.wait ??= {})[of] = [o.p, was]; if (sp) count(w, 'special.fed');
+    inc(s, o.p); if (o.ran) I[2]++; if (o.won) I[3]++; if (o.p !== was) F[1]++; if (o.wait) (x.wait ??= {})[of] = o.ran ? [o.p, was, 1] : [o.p, was]; if (sp) count(w, 'special.fed');
   }
   cyc.s = s; count(w, 'flip.senate', F[1]); const ord = keys(s).sort((a, b) => s[b] - s[a] || (a < b ? -1 : 1));
   if (n) usLog(w, { k: 'elect.senate', lv: 'F', p: ord.filter((p) => !!p), t: `Szenátusi választás (${n} hely): a Szenátus új összetétele ${ord.map((p) => `${short(us, p)} ${s[p]}`).join(', ')}.`, why: causes(w), fx: [`pártot váltó helyek száma: ${F[1]}`, `újraválasztott hivatalban lévők: ${I[3]} az induló ${I[2]} közül`] });
@@ -474,8 +474,10 @@ on('due:gen', 'elect-federal', (w, key, day) => {
 on('elected', 'elect-federal', (w, key) => {
   const us = usOf(w), W = us.x?.['elect-federal']?.wait, v = W?.[key]; if (!W || !v) return;
   const res = [...us.el.res].reverse().find((r) => r.of === key), c = lastBefore(us, w.day + 1); delete W[key]; if (!Object.keys(W).length) delete ext(us).wait; if (!res || !c) return;
-  const sen = key[0] === 'S', o = sen ? c.s : c.h, i = sen ? 1 : 0; if (o && res.wp !== v[0]) { inc(o, v[0], -1); inc(o, res.wp); }
-  if (c.fl) c.fl[i] += (res.wp !== v[1] ? 1 : 0) - (v[0] !== v[1] ? 1 : 0); if (c.inc && res.inc === 'w') c.inc[2 * i + 1]++;
+  const sen = key[0] === 'S', o = sen ? c.s : c.h, i = sen ? 1 : 0; if (o && res.wp !== v[0]) {
+    inc(o, v[0], -1); inc(o, res.wp); const L = ext(us).ml, d = L && !sen && L.y === c.y ? (res.wp === L.p ? 1 : 0) - (v[0] === L.p ? 1 : 0) : 0; if (L && d) { L.d += d; count(w, 'mid.seats', d); } // az elnök pártjának helyváltozása is a végeredményt követi
+  }
+  if (c.fl) c.fl[i] += (res.wp !== v[1] ? 1 : 0) - (v[0] !== v[1] ? 1 : 0); if (c.inc && res.inc === 'w') c.inc[2 * i + 1]++; if (c.inc && res.inc !== 'o' && !v[2]) c.inc[2 * i]++; // az eldöntésig kinevezett jelölt már hivatalban lévőként nyer vagy veszít
 });
 
 // ================================================================ megüresedések, időközi választások, kinevezések

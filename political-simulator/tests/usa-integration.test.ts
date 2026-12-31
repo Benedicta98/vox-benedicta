@@ -106,7 +106,7 @@ test('B2: hivatalba lépésre váró személy a saját helyéért sem indul újr
 });
 
 test('B3, B4, B7: tagállam felvétele után az ellenőrzők a korábbi összesítéseket és küldötti eredményeket elfogadják, az egységes kormányzás jele számolt, a többség nincs rögzítve', () => {
-  const w = at('2029-02'), us = w.us!, pr = stOf('PR'); assert.deepEqual(validate(w), []); us.evo.adm.push({ st: pr, d0: w.day - 900, stg: 'act', due: w.day, why: ['próba 1'] });
+  const w = at('2029-02'), us = w.us!, pr = stOf('PR'); assert.deepEqual(validate(w), []); us.evo.adm = us.evo.adm.filter((a) => a.st !== pr); us.el.cal = us.el.cal.filter((c) => !c[2].startsWith('adm:PR')); us.evo.adm.push({ st: pr, d0: w.day - 900, stg: 'act', due: w.day, why: ['próba 1'] });
   us.el.res.push({ d: electionDay(2028), of: 'D:PR', lv: 'F', st: pr, w: 'f1', wp: 'USA-0', sh: [['USA-0', 1]], m: 1, to: 0.4, inc: 'o', why: ['próba 1'] });
   run('due:rat', w, 'adm:PR:in'); assert.equal(us.st[pr].k, 'state'); assert.equal(us.fed.hou.length, 436); assert.deepEqual(validate(w), []); const G = us.st[pr].off.G, C = us.st[pr].leg; assert.equal(us.x?.seats?.ctl?.['PR/U'], undefined);
   assert.equal(us.st[pr].tri, C.length > 0 && C.every((c) => c.ctl.length === 1 && c.ctl[0] === G.p) ? G.p : ''); assert.equal(us.x!['elect-federal']!.sz!.at(-1)![1], 435);

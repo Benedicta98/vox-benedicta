@@ -33,7 +33,7 @@ import type { OfficeKey, Pid, UsCity, UsState } from './types.ts';
 import { UNKNOWN, VACANT } from './types.ts';
 import * as D from './data.ts';
 import { ABSENT, EMPTY, FIN0, IND, NODATA, NONPART, chOf } from './cols.ts';
-import { encYear, partyByCode, r4, recall, usOf } from './util.ts';
+import { type Basis, encYear, partyByCode, r4, recall, usOf } from './util.ts';
 import { DC, OF, USPS, stOf } from './office.ts';
 import { on } from './hooks.ts';
 import { WHY } from './log.ts';
@@ -84,7 +84,7 @@ export function packDigest(n?: readonly number[]): { v: number; n: number[]; dig
 /** Támogatott-e a kezdőnap (van-e hozzá elegendő dokumentált adat az adatcsomagban). */
 export function supported(day: number): boolean { return day === D.START_DAY; }
 /** A támogatott kezdőnapok és rétegenkénti lefedettségük (`doc`, `est`, `none`) a kezdőképernyő és az „Adatok” lap számára. */
-export interface StartInfo { day: number; label: string; layers: Record<string, 'doc' | 'est' | 'none'>; note: string }
+export interface StartInfo { day: number; label: string; layers: Record<string, Exclude<Basis, 'sim'> | 'none'>; note: string }
 export function startDays(): StartInfo[] {
   return [{
     day: D.START_DAY, label: '2027. január 1.',
@@ -94,6 +94,12 @@ export function startDays(): StartInfo[] {
       'tagállami törvényhozások pártösszetétele': 'doc', 'tagállami törvényhozási helyek pártja a megnevezetlen tagú kamarákban': 'est',
       'nagyvárosok polgármesterei': 'doc', 'városi tanácsok, megyei testületek, seriffek, ügyészek': 'none', 'iskolaszékek': 'none',
       'elnökválasztási eredmények megyénként': 'doc', 'körzetek politikai alapértéke': 'est',
+      // intézmények (az egységenkénti eredetet a modulok saját függvényei adják: congress.polSrc, budSrc, federalism.pwSrc, states.polBasis, courtBasis, budBasis, local.colBasis, cityBasis)
+      'kongresszusi vezetők és bizottságok (119. Kongresszus)': 'doc', 'szövetségi szakpolitikai állás': 'asm', 'szövetségi költségvetés aránya a GDP-hez': 'est', 'a szövetségi finanszírozás határideje és az adósságplafon': 'doc',
+      'szövetségi–tagállami hatásköri egyensúly': 'asm', 'tagállami szakpolitikai állás': 'est', 'tagállami legfelsőbb bíróságok összetétele, ahol a csomag közli': 'doc', 'tagállami legfelsőbb bíróságok összetétele másutt': 'est',
+      'tagállami bevétel, kiadás és adószerkezet (2024)': 'doc', 'a területek költségvetése': 'est', 'tagállami tartalékok': 'asm', 'tagállami gazdaság, jövedelem és vándorlás': 'est',
+      'nagyvárosi egyenleg és adósság, ahol a csomag közli (2022)': 'doc', 'nagyvárosi egyenleg és adósság másutt': 'asm', 'nagyvárosi és megyei rendeleti irány': 'est', 'megyék, kisebb városok és iskolakörzetek költségvetési helyzete': 'est', 'iskolakörzeti feszültség': 'asm',
+      'népesség (legutóbbi hivatalos becslés)': 'doc', 'reformnyomás és az intézmények állapotmutatói': 'asm',
     },
     note: 'Az adatcsomag állapotnapja 2026. december 30. Az ezután hatályba lépő, de már eldőlt változások (az új Kongresszus, a beiktatások, az új törvényhozások) a dokumentált eredményekből következő vetítésként, a maguk napján következnek be. A 2026-os eredmények és a tagállami, helyi tisztségviselők forrása többnyire harmadlagos.',
   }];

@@ -127,9 +127,9 @@ test('halandóság: a dokumentált előreszámítás rátái; 50 évesen várhat
   let gone = 0, n = 0;
   for (const seed of ['h1', 'h2', 'h3', 'h4']) {
     const { w, us } = world(seed); for (let i = 0; i < 300; i++) P.create(w, { st: i % 51, party: 'USA-0', key: 'h' + i, sx: (i & 1) as 0 | 1, b: 1977 });
-    const ids = Object.keys(us.ppl.a);
-    months(w, 360, () => { for (const id of ids) { const p = us.ppl.a[id]; if (p.dead === undefined) { delete p.out; p.seen = w.day; } } });
-    n += 300; for (const id of ids) if (us.ppl.a[id].dead !== undefined) gone++;
+    const ids = Object.keys(us.ppl.a), dead = new Set<string>(); // az élők minden hónapban érintettek, ezért a tárból csak elhunyt eshet ki
+    months(w, 360, () => { for (const id of ids) { const p = us.ppl.a[id]; if (!p || p.dead !== undefined) dead.add(id); else { delete p.out; p.seen = w.day; } } });
+    n += 300; gone += dead.size;
   }
   assert.ok(Math.abs(gone / n - exp) < 0.05, `${gone / n} – várt ${exp}`);
 });

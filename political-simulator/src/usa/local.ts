@@ -19,9 +19,9 @@
 import type { PartyId, World } from '../world/types.ts';
 import { CAPS, UNKNOWN, type Pid, type UsCity, type UsState } from './types.ts';
 import { ABSENT, EMPTY, F_AP, F_BAL, F_CF, F_DEBT, NONPART, chOf, cityFin, decQ, encQ, finRead, finText, getQ } from './cols.ts';
-import { clamp, clamp01, dec2, enc2, expit, keys, logit, r4, r4s, usOf, usRng, yearOf } from './util.ts';
+import { type Basis, clamp, clamp01, dec2, enc2, expit, keys, logit, r4, r4s, usOf, usRng, yearOf } from './util.ts';
 import { ymd } from '../core/calendar.ts';
-import { dexp } from '../core/dmath.ts';
+import { dexp, dpow } from '../core/dmath.ts';
 import { DC, OF, USPS } from './office.ts';
 import { on } from './hooks.ts';
 import { checker } from './check.ts';
@@ -77,8 +77,14 @@ const SIG_E = 0.08, SIG_A = 0.16, SIG_LONG = 0.007;
 /** A nagyvárosi költségvetés: a megszokott egyenleg (a beruházások nélkül), a növekedés, a támogatás és a népességváltozás hatása a bevétel arányában, és a kiigazítás éves üteme.
  *  Mérce: a 2022-es dokumentált egyenlegek középső fele −3 … +19% (a rendkívüli szövetségi támogatás évében); visszaesésben egy-két százalékpontos növekedési elmaradás 2–4 pontos hiányt okoz (modellfeltevés). */
 const BAL0 = 0.02, BAL_G = 1.5, BAL_PG = 0.8, BAL_TAX = 0.1, BAL_INT = 0.02, BAL_RATE = 0.9, BAL_SD = 0.045;
-/** Az adósság éves törlesztése, és az új beruházási hitel a városra jellemző (2022-es, dokumentált; adat híján a medián) adósság arányában: a kettő a kezdőszint körül tartja. Medián mérce: a bevétel 96%-a. */
-const DEBT_PAY = 0.08, DEBT_DEF = 0.96, DEBT_MAX = 6;
+/** A dokumentált 2022-es pénzügyi alaphelyzet (városi adósság, megyei, kisvárosi és iskolakörzeti egyenleg) halványulásának felezési ideje években: a helyére a saját pálya lép. Modellfeltevés, a tagállami vándorlási többlettel (states.ts: MIG_HALF) azonos nagyságrend; mérce nincs az adatcsomagban. */
+const DOC_HALF = 20;
+/**
+ * Az adósság éves törlesztése, és az új beruházási hitel célszintje. A cél a halványuló dokumentált (2022-es; adat híján a medián) adósság, helyén a város saját pályája: a mai adósság `DEBT_OWN` súllyal (a beruházási tervek tehetetlensége) és a
+ * teherbírás szerinti szint, amelyet a bővebb szolgáltatások (`CAP_POL`) és a népességnövekedés (`CAP_PG`) emelnek. `DEBT_SD`: a beruházások egyedi ingadozása évente az adósság arányában. Modellfeltevés; mérce: a dokumentált 2022-es
+ * adósság mediánja a bevétel 96%-a, középső fele 53–158% (a saját pályának hosszú távon ezt a szórást kell fenntartania).
+ */
+const DEBT_PAY = 0.08, DEBT_DEF = 0.96, DEBT_MAX = 6, DEBT_OWN = 0.5, CAP_POL = 2, CAP_PG = 10, DEBT_SD = 0.15;
 /** Kiigazítás: ennél nagyobb hiánynál a tanács dönt; az éves esély 10 pontnyi többlethiányonként; legnagyobb egyszeri mérték (modellfeltevések). */
 const CUT_AT = -0.07, CUT_RATE = 1.4, CUT_MAX = 0.06;
 /** A polgármesteri hivatal megítélése: havi visszatérés, havi zaj, a költségvetés, a növekedés és a választóktól való rendeleti távolság hatása (pontban). Mérce a csomagban nincs: a cél 5–9 pontos szórás 50 körül (modellfeltevés). */
@@ -95,6 +101,8 @@ const PRE_RATE = 0.3, PRE_FULL = 0.12, BAND0 = 0.05, BAND_H = 0.1, REPEAL = 0.2;
 const PRE_AP = 3, PRE_ST = 0.02;
 /** A tömörített pénzügyi oszlopok (−1…1): éves visszatérés, a szerkezeti (dokumentált pénzügyi adatból becsült) alaphelyzet súlya, a növekedés, a támogatás és a népességváltozás hatása, éves zaj (modellfeltevések). */
 const FIS_BACK = 0.45, FIS_BASE = 0.6, FIS_G = 9, FIS_AID = 9, FIS_PG = 6, FIS_SD = 0.08;
+/** A helyi költségvetési helyzet saját tehetetlensége: a halványuló dokumentált alaphelyzet helyén a pillanatnyi hatásokon túli állás ekkora része marad meg célként (a tartalékok, a kötelezettségek és az elfogadott adók továbbélése). Modellfeltevés; mérce: a dokumentált kezdőszórás (0,17–0,21) hosszú távon se tűnjön el. */
+const FIS_OWN = 0.85;
 /** Iskolakörzeti feszültség: alapszint, a körzet és a tagállam oktatáspolitikájának távolsága, a megosztott választóközönség, a költségvetési hiány és az országos figyelem hatása; éves közelítés, zaj (modellfeltevések). */
 const TEN0 = 0.08, TEN_GAP = 1.6, TEN_MIX = 0.18, TEN_FIS = 0.25, TEN_NAT = 0.12, TEN_BACK = 0.5, TEN_SD = 0.04, TEN_HIGH = 0.5;
 /** Az oktatáspolitika sorszáma a területek között. */
@@ -240,14 +248,17 @@ function signals(w: World): void {
 const noise = (R: { f(): number }, sd: number): number => sd * 2.4495 * (R.f() + R.f() - 1);
 const pcts = (v: number): string => (v >= 0 ? '+' : '−') + num(Math.abs(v)) + '%';
 
+/** A dokumentált alaphelyzet megmaradó súlya a kezdőnap után `yrs` évvel. */
+const docWeight = (yrs: number): number => dpow(0.5, Math.max(0, yrs) / DOC_HALF);
 function month(w: World): void {
   const us = usOf(w), x = ext(us); signals(w); if (x.top !== us.env.top[0]) measure(w);
-  const R = usRng(w, 'us:local'), st = placeCol('st'), pop = placeOwnPop(), aid = aidShare(), D0 = debt0(), yrs = (w.day - us.d0) / 365.25, dt = 1 / 12, m = ymd(w.day).m, V = FIN; let lim: number[][] | null = null;
+  const R = usRng(w, 'us:local'), st = placeCol('st'), pop = placeOwnPop(), aid = aidShare(), D0 = debt0(), yrs = (w.day - us.d0) / 365.25, kD = docWeight(yrs), dt = 1 / 12, m = ymd(w.day).m, V = FIN; let lim: number[][] | null = null;
   for (let i = 0; i < us.loc.city.length; i++) {
     const c = us.loc.city[i]; load(i, c.fin, V); const s = st[i], e = x.e[s] / 100, a = (aid[s] * x.a[s]) / 100, pg = growthOf(c.pg, yrs), bal0 = V[F_BAL], dbt = V[F_DEBT];
     // egyenleg: a bevétel a növekedést, a támogatást és a népességet követi; az alacsonyabb adó rontja, a szűkebb szolgáltatás javítja; a kamat a rendes szint fölötti adósság után
-    const to = BAL0 + BAL_G * e + a + BAL_PG * pg + BAL_TAX * (V[3] - V[2]) - BAL_INT * (dbt - D0[i]);
-    let bal = bal0 + BAL_RATE * dt * (to - bal0) + noise(R, BAL_SD * 0.2887), debt = dbt + dt * (DEBT_PAY * (D0[i] - dbt) - 0.5 * bal + 0.5 * BAL0 - dbt * clamp(e + pg, -0.05, 0.05));
+    const ref = kD * D0[i] + (1 - kD) * DEBT_DEF, cap = DEBT_DEF * clamp(1 + CAP_POL * (0.5 - V[3]) + CAP_PG * pg, 0.4, 2), aim = kD * D0[i] + (1 - kD) * (DEBT_OWN * dbt + (1 - DEBT_OWN) * cap);
+    const to = BAL0 + BAL_G * e + a + BAL_PG * pg + BAL_TAX * (V[3] - V[2]) - BAL_INT * (dbt - ref);
+    let bal = bal0 + BAL_RATE * dt * (to - bal0) + noise(R, BAL_SD * 0.2887), debt = dbt + dt * (DEBT_PAY * (aim - dbt) - 0.5 * bal + 0.5 * BAL0 - dbt * clamp(e + pg, -0.05, 0.05)) + dbt * noise(R, DEBT_SD * 0.2887);
     const tight = CUT_AT - bal; let hit = 0;
     if (tight > 0 && R.f() < CUT_RATE * dt * clamp(tight / 0.1, 0.2, 2)) { hit = Math.min(CUT_MAX, tight + 0.03); lim ??= us.st.map((_, z) => preempted(us, z)); bal += austerity(w, i, hit, bal, lim[s].includes(2)); debt = Math.max(0, debt); finRead(c.fin, V); /* a kiigazítás a rendeletek irányát is elmozdította */ }
     // a hivatal megítélése: költségvetés, növekedés (a rendeleti távolság hatása a negyedéves lépésben)
@@ -330,26 +341,26 @@ function repeals(w: World): void {
 
 // ================================================================ éves lépés
 function year(w: World): void {
-  const us = usOf(w), x = ext(us), cl = leanLayer(w, 'cty'), R = usRng(w, 'us:local'), S = new Sides(us), C = countyCols(), B = base(), aid = aidShare(), yrs = (w.day - us.d0) / 365.25; measure(w, cl); repeals(w);
+  const us = usOf(w), x = ext(us), cl = leanLayer(w, 'cty'), R = usRng(w, 'us:local'), S = new Sides(us), C = countyCols(), B = base(), aid = aidShare(), yrs = (w.day - us.d0) / 365.25, kD = docWeight(yrs); measure(w, cl); repeals(w);
   const drive = us.st.map((_, s) => FIS_G * x.e[s] / 100 + (FIS_AID * aid[s] * x.a[s]) / 100), sd = us.st.map((_, s) => mean4(stateDims(us, s))), nl = us.st.map((_, s) => preempted(us, s).length), home = us.st.map((_, s) => stNum(w, s, 'home.rule'));
   // megyék; `gr`: a népesség éves növekedése megyénként (az iskolakörzetek is ezt olvassák)
   const gr = decQ('cty.pg', us.cty.pg), f = decQ('cty.fis', us.cty.fis), o = decQ('cty.pol', us.cty.pol), bd = decQ('cty.bd', us.cty.bd), n = f.length, sides = us.st.map((_, s) => [mean4(S.of(s, us.env.top[0])), mean4(S.of(s, us.env.top[1]))]); let f0 = 0, f1 = 0, nf = 0;
   for (let i = 0; i < gr.length; i++) gr[i] = growthOf(gr[i], yrs);
   for (let i = 0; i < n; i++) {
     if (C.gov[i] !== 1) continue; const s = C.st[i], q = (1 + cl[i]) / 2, g = bd[i] === bd[i] ? CTY_GOV * bd[i] + (1 - CTY_GOV) * q : q; nf++; f0 += f[i];
-    f[i] = next(f[i], FIS_BASE * B.cty[i] + drive[s] + FIS_PG * gr[i], noise(R, FIS_SD)); f1 += f[i];
+    f[i] = next(f[i], kD, FIS_BASE * B.cty[i], drive[s] + FIS_PG * gr[i], noise(R, FIS_SD)); f1 += f[i];
     let to = g * sides[s][0] + (1 - g) * sides[s][1]; if (nl[s]) to += (within(to, sd[s], bandOf(home[s])) - to) * (nl[s] / 4); o[i] = clamp01(o[i] + CTY_RATE * (to - o[i]));
   }
   us.cty.fis = encQ('cty.fis', f); us.cty.pol = encQ('cty.pol', o);
   // közép- és kisvárosok
   const st = placeCol('st'), n1 = N1(), tg = decQ('t2.pg', us.loc.t2.pg), tf = decQ('t2.fis', us.loc.t2.fis);
-  for (let j = 0; j < tf.length; j++) tf[j] = next(tf[j], FIS_BASE * B.t2[j] + drive[st[j + n1]] + FIS_PG * growthOf(tg[j], yrs), noise(R, FIS_SD));
+  for (let j = 0; j < tf.length; j++) tf[j] = next(tf[j], kD, FIS_BASE * B.t2[j], drive[st[j + n1]] + FIS_PG * growthOf(tg[j], yrs), noise(R, FIS_SD));
   us.loc.t2.fis = encQ('t2.fis', tf);
   // iskolakörzetek: a támogatás súlya az oktatási kiadások arányának változásával is nő vagy csökken
   const sst = schoolCol('st'), sc = schoolCol('cty'), sf = decQ('sb.fis', us.loc.sb.fis), te = decQ('sb.ten', us.loc.sb.ten), nat = salience(us), E = eduSides(us), m0 = new Float64Array(us.st.length), m1 = new Float64Array(us.st.length), cnt = new Float64Array(us.st.length);
   const sAid = us.st.map((_, s) => (SCHOOL_AID * FIS_AID * aid[s] * x.a[s]) / 100);
   for (let i = 0; i < sf.length; i++) {
-    const s = sst[i], c = sc[i], v = next(sf[i], FIS_BASE * B.sb[i] + drive[s] + sAid[s] + FIS_PG * gr[c], noise(R, FIS_SD)), t = te[i], n = clamp01(t + TEN_BACK * (tension(us, s, (1 + cl[c]) / 2, v, nat, E[s]) - t) + noise(R, TEN_SD));
+    const s = sst[i], c = sc[i], v = next(sf[i], kD, FIS_BASE * B.sb[i], drive[s] + sAid[s] + FIS_PG * gr[c], noise(R, FIS_SD)), t = te[i], n = clamp01(t + TEN_BACK * (tension(us, s, (1 + cl[c]) / 2, v, nat, E[s]) - t) + noise(R, TEN_SD));
     sf[i] = v; te[i] = n; m0[s] += t; m1[s] += n; cnt[s]++;
   }
   us.loc.sb.fis = encQ('sb.fis', sf); us.loc.sb.ten = encQ('sb.ten', te);
@@ -360,7 +371,8 @@ function year(w: World): void {
 }
 /** Az iskolakörzetek a tagállami támogatásra ennyivel érzékenyebbek a többi önkormányzatnál (modellfeltevés: a köznevelés bevételének a tagállami része a helyi átlagnál nagyobb). */
 const SCHOOL_AID = 0.5;
-const next = (v: number, to: number, e: number): number => clamp(v + FIS_BACK * (to - v) + e, -1, 1);
+/** Egy költségvetési mutató éves lépése: `kD` a dokumentált alaphelyzet (`doc`) megmaradó súlya, `now` a gazdaság, a támogatás és a népesség pillanatnyi hatása, `e` a zaj. */
+const next = (v: number, kD: number, doc: number, now: number, e: number): number => clamp(v + FIS_BACK * (now + kD * doc + (1 - kD) * FIS_OWN * (v - now) - v) + e, -1, 1);
 
 // ================================================================ népszavazások
 /** A nagy (százezer lakos feletti, önálló önkormányzattal bíró) megyék: ezek kérdéseit követi a modell. */
@@ -475,6 +487,18 @@ export function countySummary(us: UsState, st: number): { fis: number; pol: numb
   const C = countyCols(); let f = 0, p = 0, n = 0; for (let i = 0; i < C.st.length; i++) if (C.st[i] === st && C.gov[i] === 1) { n++; f += getQ('cty.fis', us.cty.fis, i); p += getQ('cty.pol', us.cty.pol, i); }
   return n ? { fis: r4(f / n), pol: r4(p / n), n } : { fis: 0, pol: 0.5, n: 0 };
 }
+/**
+ * A helyi oszlopok eredete: a megyei, kisvárosi és iskolakörzeti költségvetési helyzet a kezdőnapon dokumentált 2022–2024-es pénzügyi adatból számolt becslés, ahol az egységnek (kisvárosnál legalább a megyéjének) van ilyen adata, különben
+ * modellfeltevés (semleges érték); a megyei rendeleti irány a becsült pártállásból, az iskolakörzeti feszültség feltevésekből számolt érték. Az első évi lépés után minden elem szimulált. `i`: a megye, a közép- vagy kisváros, illetve az iskolakörzet sorszáma az oszlopban.
+ */
+export function colBasis(us: UsState, col: 'cty.fis' | 'cty.pol' | 't2.fis' | 'sb.fis' | 'sb.ten', i: number): Basis {
+  if (us.at.y > us.d0) return 'sim'; const cty = (c: number): boolean => c >= 0 && countyAreaFinanceQuality(c) > 0 && countyAreaCol('own')[c] >= 0 && countyAreaCol('exp')[c] > 0;
+  if (col === 'cty.fis') return countyCols().gov[i] === 1 && cty(i) ? 'est' : 'asm'; if (col === 'cty.pol') return countyCols().gov[i] === 1 ? 'est' : 'asm';
+  if (col === 't2.fis') { const p = i + N1(); return (p < placeProfiledCount() && balDoc(p) !== null) || cty(placeCol('cty')[p]) ? 'est' : 'asm'; }
+  return col === 'sb.fis' && schoolCol('rev')[i] > 0 && schoolCol('cur')[i] > 0 ? 'est' : 'asm';
+}
+/** Egy nagyváros mutatóinak eredete: az egyenleg és az adósság a kezdőnapon a `cityFinance` szerint, a rendeleti irány becslés, a megítélés és a konfliktus semleges feltevés; az első havi (a rendeleteknél és a konfliktusnál negyedéves) lépés után szimulált. */
+export function cityBasis(us: UsState, i: number, f: 'bal' | 'debt' | 'pol' | 'ap' | 'cf'): Basis { if (us.at.m > us.d0) return 'sim'; if (f === 'pol') return 'est'; if (f === 'ap' || f === 'cf') return 'asm'; const s = cityFinance(i).src; return s === 'none' ? 'asm' : s; }
 /** A nagyváros kezdőnapi pénzügyi adatainak eredete: dokumentált (`doc`), többségében becsült tételekből álló (`est`) vagy a csomagban nem szereplő (modellfeltevés, a mediánból), és a pénzügyi év. */
 export function cityFinance(place: number): { src: 'doc' | 'est' | 'none'; year: number; bal: number; debt: number } { const q = placeFinanceQuality(place); return { src: q === 1 ? 'doc' : q === 2 ? 'est' : 'none', year: placeFinanceYear(), bal: r4(balDoc(place) ?? BAL0), debt: r4(debt0()[place]) }; }
 

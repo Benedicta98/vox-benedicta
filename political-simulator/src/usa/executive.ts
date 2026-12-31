@@ -27,7 +27,7 @@ import { holder, nextInLine, officeOf, realParty, seat, tallyFed, termEnd, vacat
 import { ageOf, create, isFict, ownPos, person, persons, realLeaves, touch } from './people.ts';
 import { current, currents, drawCurrent, label, mainAxis } from './parties.ts';
 import { DOMAIN_AXES, approval } from './voters.ts';
-import { applyPolicy, measure, pivot, propose } from './congress.ts';
+import { STALL_DAYS, applyPolicy, measure, pivot, propose } from './congress.ts';
 
 // ================================================================ saját állapot
 /**
@@ -55,17 +55,17 @@ const ext = (us: UsState): ExecExt => ((us.x ??= {}).executive ??= fresh());
 // ================================================================ állandók
 // Modellfeltevések; a mérce az adatcsomag szenátusi kabinetjelölési táblája (1977–2026, 15 minisztérium: `fedCabinetHistory`), ahol van ilyen.
 /**
- * Kabinetcserék évi esélye posztonként: az első évben, később, és a megújított ciklus első évében. Mérce: ugyanabban a kormányzatban az első után megerősített miniszterek száma
+ * Kabinetcserék évi esélye posztonként: az első évben, később, és a megújított ciklus első évében. Mérce (az adatcsomag kabinetjelölési táblája): ugyanabban a kormányzatban az első után megerősített miniszterek száma
  * 0,13 posztonként és évente (93 csere 1977–2026); az első évben szinte nincs, a legtöbb az ötödik évre esik. Az értékek a havi életpálya (people.ts: halál, visszavonulás, botrány) távozásain felül értendők.
  */
 const LEAVE_NEW = 0.02, LEAVE = 0.1, LEAVE_TERM2 = 0.5;
 /** A hivatal 45 pont alatti megítélése pontonként ennyivel növeli a csere évi esélyét; a miniszter botrányának súlya ennyiszer (modellfeltevés, adat nincs a csomagban). */
 const LEAVE_AP = 0.004, LEAVE_SC = 0.4;
-/** Azonos pártú új elnöknél a hivatalban lévő miniszter ennyi eséllyel marad (mérce: az 1977 óta egyetlen ilyen váltásnál, 1989-ben 14 miniszterből 3 maradt). */
+/** Azonos pártú új elnöknél a hivatalban lévő miniszter ennyi eséllyel marad (mérce, az adatcsomag kabinetjelölési táblájából: az 1977 óta egyetlen ilyen váltásnál, 1989-ben 14 miniszterből 3 maradt). */
 const STAY = 0.2;
-/** Egy kormányzat első jelöléseinél a legkorábbi szavazás: ennyi nap és posztonként ennyi további (mérce: a megerősítések napja a beiktatás után 2017-ben 24, 2021-ben 40, 2025-ben 15 nap volt középértékben). */
+/** Egy kormányzat első jelöléseinél a legkorábbi szavazás: ennyi nap és posztonként ennyi további (mérce, az adatcsomag kabinetjelölési táblájából: a megerősítések napja a beiktatás után 2017-ben 24, 2021-ben 40, 2025-ben 15 nap volt középértékben). */
 const DUE_FIRST = 0, DUE_STEP = 1.5;
-/** Ciklus közbeni jelölésnél a kiválasztás és a meghallgatások ideje az első szavazásig (mérce: 2001 óta a jelöléstől a megerősítésig középértékben 55 nap telt el). */
+/** Ciklus közbeni jelölésnél a kiválasztás és a meghallgatások ideje az első szavazásig (mérce, az adatcsomag kabinetjelölési táblájából: 2001 óta a jelöléstől a megerősítésig középértékben 55 nap telt el). */
 const DUE_LATER = 40;
 /** Alelnökjelölésnél (mérce: a két eddigi eset 1973-ban és 1974-ben a jelöléstől a megerősítésig 55, illetve 121 nap; általános történeti ismeret, nincs a csomagban). */
 const DUE_VP = 45;
@@ -75,7 +75,7 @@ const NOM_MAX = 16, NOM_ROOM = 14;
 const LAME = 75;
 /**
  * A jelöltek pályája: ülő képviselő, szenátor, kormányzó, korábbi szövetségi tisztségviselő vagy kormányzó, tagállami vagy városi vezető; a többi kívülről érkezik.
- * Mérce: az 1993 óta megerősített 151 miniszterből 44 (29%) volt korábban képviselő, szenátor vagy kormányzó; a megoszlásuk és az alsóbb fok aránya modellfeltevés.
+ * Mérce (az adatcsomag kabinetjelölési táblája): az 1993 óta megerősített 151 miniszterből 44 (29%) volt korábban képviselő, szenátor vagy kormányzó; a megoszlásuk és az alsóbb fok aránya modellfeltevés.
  */
 const FROM_CAB: readonly (readonly [string, number])[] = [['H', 0.09], ['S', 0.03], ['G', 0.05], ['ex', 0.13], ['st', 0.12], ['-', 0.58]];
 /** Alelnökjelöltnél a tapasztalt szövetségi és tagállami vezetők vannak túlsúlyban (modellfeltevés; a két történeti eset egy képviselő és egy korábbi kormányzó). */
@@ -368,7 +368,7 @@ function lateVp(w: World): void {
 on('seated', 'executive', (w, of) => {
   const us = usOf(w); if (us.on !== 1) return;
   if (of === 'VP') { if (us.fed.vp.h && unchosen(w, us) && (!us.fed.pres.h || us.fed.pres.act)) lateVp(w); return; }
-  if (of === 'P') { const p = us.fed.pres; if (!p.h) succeed(w, causeOf(w, us)); else if (p.by === 'el' && !p.act && p.since === w.day && w.day > us.fed.term.from) lateElected(w); }
+  if (of === 'P') { const p = us.fed.pres; if (!p.h) succeed(w, causeOf(w, us)); else if (p.by === 'el' && !p.act && p.since === w.day && w.day > us.fed.term.from && w.day < us.fed.term.until) lateElected(w); } // a beiktatás napján (term.until) a rendes ciklusváltás dolgozik: due:inaug
   else if (of.startsWith('C:') && us.fed.pres.h) { const c = us.fed.cab.find((q) => q.k === of.slice(2)); if (c && !c.h) standIn(w, of); }
 });
 on('week', 'executive', (w) => {
@@ -399,7 +399,7 @@ export function blockage(w: World, dom?: number): number {
   return dom === undefined ? b : blockedIn(w, pa, b, dom);
 }
 /** Az akadályozottság egy területen: az általános érték (`b`, 1 alatt) az elakadt saját ügyekkel növelve. */
-function blockedIn(w: World, pa: PartyId, b: number, dom: number): number { let n = 0; for (const m of usOf(w).fed.done) if (m.dom === dom && m.by === pa && (m.d1 ?? 0) > w.day - 2 * YEAR && (m.res === 'blocked' || m.res === 'failed')) n++; return Math.min(1, b + 0.15 * Math.min(3, n)); }
+function blockedIn(w: World, pa: PartyId, b: number, dom: number): number { let n = 0; for (const m of usOf(w).fed.done) if (m.dom === dom && m.by === pa && (m.d1 ?? 0) > w.day - STALL_DAYS && (m.res === 'blocked' || m.res === 'failed')) n++; return Math.min(1, b + 0.15 * Math.min(3, n)); }
 /** Egy területen a hatályos rendeletek együttes elmozdítása. */
 const shifted = (x: ExecExt, dom: number): number => { let s = 0; for (const e of x.eo) if (e.dom === dom) s += e.to - e.from; return s; };
 /** Rendelet kiadása egy területen a megadott célállás felé; a lépés a törvényi keretek között korlátozott. Visszaadja, született-e rendelet. */

@@ -171,7 +171,7 @@ test('szenátusi üresedés: kinevezés a tagállami szabály szerint (pártköt
   assert.ok(x.ap[nc.of] > w.day); assert.equal(x.ap[wi.of], undefined); assert.ok(x.ap[wa.of] > w.day);
   const sp = (of: string): number => us.fed.sen.find((s) => OF.sen(s.st, s.cl) === of)!.sp ?? 0; assert.ok(sp(wi.of) > w.day + 60 && sp(wi.of) < dayOf(2029, 12, 31)); assert.ok(sp(wa.of) < dayOf(2029, 12, 31));
   until(w, w.day + 45); assert.deepEqual(validate(w), []); const a = holder(us, nc.of)!; assert.ok(a.h && !isReal(a.h)); assert.equal(a.p, nc.p); assert.equal(holder(us, wa.of)!.p, us.st[stOf('WA')].off.G.p); assert.equal(holder(us, wi.of)!.h, '');
-  until(w, dayOf(2030, 1, 25)); assert.deepEqual(validate(w), []); assert.ok(holder(us, wi.of)!.h); assert.equal(holder(us, wi.of)!.by, 'el');
+  let by: string | undefined; until(w, dayOf(2030, 1, 25), () => { const h = holder(us, wi.of)!; if (h.h) by ??= h.by; }); assert.deepEqual(validate(w), []); assert.equal(by, 'el', 'a helyet választás tölti be (a megválasztott később más hivatalba is távozhat)');
 });
 
 test('közvetlen elnökválasztás és hatályos megállapodás: az országos szavazás győztese lesz az elnök', () => {

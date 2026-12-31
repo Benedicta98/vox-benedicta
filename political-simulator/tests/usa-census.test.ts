@@ -17,7 +17,7 @@ import { congressStart, electionDay, setRule, stRule } from '../src/usa/rules.ts
 import { holder } from '../src/usa/seats.ts';
 import { heldBy, runsAt } from '../src/usa/race.ts';
 import { cycleOf } from '../src/usa/elect-federal.ts';
-import { dexp } from '../src/core/dmath.ts';
+import { dexp, dlog } from '../src/core/dmath.ts';
 import { POP_TOL, admitUnit, drawPlan, expectedSeats, mapControl, nextCensus, planIssues, popOf, redraw, shareSeats, skew } from '../src/usa/census.ts';
 
 setStrict(true);
@@ -72,7 +72,7 @@ test('éves népességlépés: a megyék összege a tagállamé, az oszlopok ép
   for (let s = 0; s < 56; s++) assert.ok(Math.abs(B[s] / A[s] / (p1[s] / p0[s]) - 1) < 0.002, `${us.st[s].id}: megyék ${(B[s] / A[s]).toFixed(4)}, tagállam ${(p1[s] / p0[s]).toFixed(4)}`);
   const pr = D.projCol('pop'), y0 = D.projYears().y0, want = pr[2036 - y0] / pr[2026 - y0], got = sum(p1) / sum(p0); assert.ok(Math.abs(got - want) < 0.02, `tíz év országos növekedése ${got.toFixed(4)}, a hivatalos előreszámítás szerint ${want.toFixed(4)}`);
   assert.ok(popOf(us, stOf('TX')) / p0[stOf('TX')] > 1.03 && popOf(us, stOf('WV')) < p0[stOf('WV')]); assert.equal(popOf(us, stOf('GU')), p0[stOf('GU')]);
-  assert.ok(us.loc.city.some((c) => c.pg > 0.05) && us.loc.city.every((c) => Math.abs(c.pg) < 0.6)); const t2 = decQ('t2.pg', us.loc.t2.pg); assert.equal(t2.length, D.placeCount() - D.placeTierCount(1)); assert.ok(t2.every((x) => Math.abs(x) < 0.8)); assert.deepEqual(mine(w), []);
+  assert.ok(us.loc.city.some((c) => c.pg > 0.05) && us.loc.city.every((c, i) => Math.abs(c.pg - dlog(p1[D.placeCol('st')[i]] / p0[D.placeCol('st')[i]])) < 0.6), 'a városok növekedése a tagállamukéhoz képest korlátos (a tagállamé a vándorlási vonzerőtől függ)'); const t2 = decQ('t2.pg', us.loc.t2.pg); assert.equal(t2.length, D.placeCount() - D.placeTierCount(1)); assert.ok(t2.every((x) => Math.abs(x) < 0.8)); assert.deepEqual(mine(w), []);
 });
 
 test('az újrarajzolás szabályai: tiltó alkotmány, bizottság, egyetlen körzet és folyamatban lévő rajzolás esetén nem kezdeményezhető', () => {

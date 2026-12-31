@@ -163,7 +163,7 @@ test('törvényhozás: a kamara nem soron lévő tagja a másik helyét elnyerve
   const w = eve28(), us = w.us!, list = us.st.flatMap((u, st) => u.leg.filter((c) => c.k === 'U' && u.k === 'state' && raceRules(w, `SU:${u.id}-0`).partisan).map((c) => { const at2 = (d: boolean): number => Array.from({ length: c.n }, (_, i) => i).find((i) => (nextRegular(w, `SU:${u.id}-${i}`, w.day) === E28) === d && c.h[i] === undefined && c.p[i] === letter(us, D)) ?? -1; return { st, id: u.id, a: at2(true), b: at2(false) }; })).filter((x) => x.a >= 0 && x.b >= 0); assert.ok(list.length > 1);
   for (const late of [false, true]) {
     const v = eve28(), s = v.us!, { id, a, b } = list[late ? 1 : 0], of = `SU:${id}-${a}`, old = `SU:${id}-${b}`, p = mk(v, of, D), c = chamber(s, stOf(id), 'U')!; putSeat(v, old, c.p[b], yearAt(c.y, b), '-', { h: p.id }); ok(v);
-    const r = rig(v, of, E28, [{ p: p.id, pa: D }]); go(v, E28 - 1, E28); if (late) { r.rd = E28 + 28; for (const x of [mk(v, of, D), mk(v, of, D)]) { const q = enter(v, r, x.id, D, { q: 0, m: 0 }); q.w = 1; } setRule(v, stOf(id), 'gen.runoff', 50, ['1 teszt']); setRule(v, stOf(id), 'gen.runoff.scope', 'all', ['1 teszt']); }
+    const r = rig(v, of, E28, [{ p: p.id, pa: D }]); go(v, E28 - 1, E28); if (late) { r.rd = E28 + 28; for (const x of [mk(v, of, D), mk(v, of, D)]) { const q = enter(v, r, x.id, D, { q: 0, m: 0 }); q.w = 1; } setRule(v, stOf(id), 'gen.runoff', 80, ['1 teszt']); /* 80%: három azonos párti, egyforma erejű jelölt közül a választók közepéhez legközelebbi 50% fölé is juthat, a teszt tárgya viszont a második forduló utáni átülés */ setRule(v, stOf(id), 'gen.runoff.scope', 'all', ['1 teszt']); }
     go(v, E28, E28); if (late) { assert.equal(r.stg, 'run', id); const rival = r.c.find((x) => x.w === 1 && x.p !== p.id)!; for (const x of r.c) { delete x.w; if (x === rival || x.p === p.id) x.w = 1; x.q = x.p === p.id ? 1 : -1; x.m = x.p === p.id ? 60 : -60; } }
     go(v, until(v, of, E28), E28); assert.equal(winner(v, r), p.id); sitsLeg(v, of, p.id, 2028); assert.notEqual(holder(s, old)!.h, p.id); go(v, v.day + 130, E28); assert.notEqual(holder(s, old)!.h, '');
   }
@@ -356,10 +356,10 @@ test('create: a megadott 14 jel változatlanul bekerül, az erő az első hétb�
   assert.deepEqual({ ...b, g: 0, q: 0, fic: 0 }, { ...a, g: 0, q: 0, fic: 0 }); assert.notEqual(a.q, b.q);
   const t = PEOPLE.traits(b), z = PEOPLE.traits(a), s = (x: number[]): number => ((x[2] + x[3] + x[5] + x[6]) / 4 - 0.53) * 2.2; if (Math.abs(b.q) < 1) assert.ok(Math.abs(b.q - a.q - (s(t) - s(z))) < 2e-4);
   assert.equal(create(v, { ...o, key: 'eros', g, q: 0.3 })!.q, 0.3); for (const bad of ['', 'rövid', g + 'A', 'A_-9z0BCDEFGH!']) assert.throws(() => create(v, { ...o, key: 'x' + bad, g: bad }), /vonásjel/);
-  // a megadott jelek nélküli alak a bevezetés előtti programmal azonos személyt ad (a rögzített értékek a kiinduló változatból valók)
+  // a megadott jelek nélküli alak a bevezetés előtti programmal azonos személyt ad (a rögzített érték a jelek bevezetése előtti, az intézményi kalibrációt már tartalmazó változatból való)
   assert.equal(JSON.stringify(a), PIN); ok(v);
 });
-const PIN = '{"id":"f68","n":"Stephen Johnston","sx":0,"b":1993,"g":"qRxdusnaRVb3YS","st":32,"p":"USA-0","car":[],"fame":0.0696,"q":0.2847,"seen":20852}';
+const PIN = '{"id":"f70","n":"Stephen Johnston","sx":0,"b":1993,"g":"qRxdusnaRVb3YS","st":32,"p":"USA-0","car":[],"fame":0.0696,"q":0.2847,"seen":20852}';
 
 test('setHome: csak tisztség és jelöltség nélküli kitalált személyre; a nap közös jelöltforrása követi', () => {
   assert.equal(typeof PEOPLE.setHome, 'function', 'a people.ts nem ad költözést (setHome)');

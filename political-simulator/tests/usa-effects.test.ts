@@ -166,8 +166,10 @@ test('a népszámlálás átrendezi a képviselői helyeket, az elektorokat és 
   const g = (L: number[]): number => mean(L.map((i) => us.geo.cp[i] / s.geo.cp[i])); assert.ok(g(up) > g(down)); assert.equal(us.geo.cd.base, 0); assert.equal(us.geo.cd.y, 2032); for (const i of S1) assert.equal(us.geo.cd.n[i], now[i]);
   for (const i of up) { const of = OF.house(i, now[i]); assert.ok(!holder(s, of), of + ' korábban nem létezett'); assert.ok(holder(us, of)); } for (const i of down) assert.equal(holder(us, OF.house(i, base[i])), null);
   // a 2032-es elektori összesítés az új számokkal jön ki, a régiekkel nem
-  assert.equal(e.y, 2032); const sum = (ev: (i: number) => number): Record<string, number> => { const o: Record<string, number> = {}; e.stv.forEach(([p], i) => { if (!p) return; const q = e.sev?.[i]; if (q) for (const k of Object.keys(q)) o[k] = (o[k] ?? 0) + q[k]; else o[p] = (o[p] ?? 0) + ev(i); }); return o; }, c = cycleOf(us, 2032)!; assert.equal(Object.values(c.ev!).reduce((a, b) => a + b, 0), 538);
-  assert.deepEqual(sum((i) => (us.st[i].k === 'state' ? now[i] + 2 : us.st[i].ev)), c.ev); assert.notDeepEqual(sum((i) => s.st[i].ev), c.ev);
+  assert.equal(e.y, 2032); const sum = (ev: (i: number) => number): Record<string, number> => { const o: Record<string, number> = {}; e.stv.forEach(([p], i) => { if (!p) return; const q = e.sev?.[i]; if (q) for (const k of Object.keys(q)) o[k] = (o[k] ?? 0) + q[k]; else o[p] = (o[p] ?? 0) + ev(i); }); return o; }, c = cycleOf(us, 2032)!; 
+  // a tagállama eredményétől eltérő elektor (a modell ritka, törvényes eseménye) nem kerül egyik párthoz sem: a hiányuk megegyezik a naplózott számukkal
+  const dev = Number(/szavazásán (\d+) elektor/.exec(us.log.e.filter((x) => x.d >= electionDay(2032)).map((x) => x.t).join(' '))?.[1] ?? 0), want = sum((i) => (us.st[i].k === 'state' ? now[i] + 2 : us.st[i].ev)); assert.equal(Object.values(c.ev!).reduce((a, b) => a + b, 0), 538 - dev);
+  assert.equal(Object.values(want).reduce((a, b) => a + b, 0), 538); let off = 0; for (const p of Object.keys(want)) { assert.ok(want[p] >= (c.ev![p] ?? 0)); off += want[p] - (c.ev![p] ?? 0); } assert.equal(off, dev); assert.notDeepEqual(sum((i) => s.st[i].ev), c.ev);
 });
 
 // ================================================================ alkotmányos és intézményi változás
@@ -197,7 +199,7 @@ test('a felvett tagállam szenátorokat, képviselőt és elektorokat kap, és a
 
 // ================================================================ választás → intézmények
 test('a választás eredménye megváltoztatja a kongresszusi többséget, a vezetést és a napirendet', (t) => {
-  const go = (p: string): World => { const w = at('y30'); nudge(w, { p: { [p]: 0.4, [other(p)]: -0.4 }, half: 400 }); to(w, dayOf(2031, 7, 1)); return w; }, W = [go(A), go(B)];
+  const go = (p: string): World => { const w = at('y30'); nudge(w, { p: { [p]: 0.4, [other(p)]: -0.4 }, half: 400 }); to(w, dayOf(2031, 12, 1)); return w; }, W = [go(A), go(B)]; // tizenegy hónap: megosztott kormányzásnál fél év alatt csak néhány javaslat születik
   const L = W.map((w, i) => { const us = w.us!, p = P2[i], c = cycleOf(us, 2030)!; assert.ok(c.h![p] > 218, `${p}: ${c.h![p]}`); assert.deepEqual(us.fed.ctl.h, [p]); const h = us.fed.hou.find((s) => s.h === us.fed.lead.spk); assert.ok(h, 'a házelnök a Ház tagja'); assert.equal(h.p, p); assert.equal(us.fed.lead.hmaj === us.fed.lead.hmin, false);
     // a napirend: az új Kongresszusban benyújtott jelentős javaslatok iránya a szövetségi szakpolitika akkori állásához képest
     const M = [...us.fed.msr, ...us.fed.done].filter((m) => (m.k === 'law' || m.k === 'recon') && m.d0 >= us.fed.cong.from && m.dom !== undefined), side = M.map((m) => m.side ?? Math.sign(m.to! - us.fed.pol[m.dom!])); return { by: M.filter((m) => m.by === p).length / Math.max(1, M.length), n: M.length, dir: mean(side) }; });

@@ -57,13 +57,13 @@ export const PCH = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWX
 /** Méretkorlátok (darabszám; a napló és az eredmények szövegei rövidek: egy ok legfeljebb 120 karakter). */
 export const CAPS = {
   /** tárolt kitalált személyek: hivatalban lévők, folyamatban lévő versenyek jelöltjei és hivatalba lépésre várók, várományosok (tisztség és verseny nélkül), visszavonultak; valós személyek pályacsonkjai */
-  held: 1250, cand: 750, bench: 350, retired: 200, stubs: 700,
+  held: 1250, cand: 750, bench: 350, retired: 140, stubs: 700,
   /** pályaállomások személyenként (az újraválasztások egy számlálóba olvadnak) */
   car: 8,
   parties: 16, engParties: 6, currents: 8,
-  done: 60, msr: 40, dec: 30, docket: 12,
+  done: 50, msr: 40, dec: 30, docket: 12,
   races: 220, res: 120, hist: 64, cal: 800, bh: 60,
-  evoH: 100, am: 40, mv: 20,
+  evoH: 80, am: 40, mv: 20,
   logF: 200, logS: 170, logL: 110, why: 4, fx: 3,
   refs: 40, envH: 240, careerLog: 80, bm: 3,
   /** bájtkorlátok a teljes `w.us` JSON-jára: induláskor, bármely január 1-jén, bármely napon */
@@ -263,7 +263,7 @@ export type MeasureResult = 'law' | 'failed' | 'vetoed' | 'pocket' | 'blocked' |
 /**
  * Kongresszusi ügy. `ch`: az indító kamara; `dom`, `to`: az érintett terület és az új állás; `wt`: jelentőség 0…1; `cut`: a szavazás vágópontja a fő tengelyen
  * (ettől balra, illetve jobbra szavaznak igennel: `side`). `v`: szavazatok [igen, nem] szakaszonként és csoportonként – a csoport egy párt, vagy `oth`;
- * önálló cella csak legalább öt taggal vagy csupa kitalált taggal áll (valós tag egyéni szavazata sem tárolva, sem megjelenítve nincs).
+ * önálló cella csak legalább öt taggal vagy csupa kitalált taggal áll, és valós tagot tartalmazó cella nem egyhangú, hacsak a teljes kamara nem az (valós tag egyéni szavazata sem tárolva, sem megjelenítve nincs, és nem is következtethető ki).
  * `nom`: kinevezésnél a (mindig kitalált) jelölt és a tisztség; `ref`: kapcsolódó tétel (módosítás, felvétel, eljárás azonosítója); `rule`: intézményi szabálynál a kulcs és az új érték.
  */
 export interface UsMeasure {

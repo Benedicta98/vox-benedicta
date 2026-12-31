@@ -49,7 +49,7 @@ test('kezdőnap, a 120. és a 121. Kongresszus megalakulása', () => {
 test('egy képviselői, illetve szenátori hely megüresedése és betöltése', () => {
   const us = W.us!; for (const ch of ['H', 'S'] as const) {
     const n = total(ch), t = tallyFed(us, ch).vac, { of, p } = pick(ch), pa = p.p; answers(W); vacate(W, of, 'resign', { why: WHY }); assert.equal(total(ch), n - 1); assert.equal(tallyFed(us, ch).vac, t + 1); alike(ch + ': megüresedés', W.day + 3);
-    if (holder(us, of)!.h) continue; const x = create(W, { key: 'SL@próba/' + ch, st: holder(us, of) ? p.st : 0, party: pa === D0 ? R1 : D0 })!; seat(W, of, x.id, x.p, { by: 'app', why: WHY }); assert.equal(total(ch), n); alike(ch + ': betöltés');
+    if (holder(us, of)!.h) continue; const x = create(W, { key: 'SL@próba/' + ch, st: holder(us, of) ? p.st : 0, party: pa === D0 ? R1 : D0 })!, before = total(ch); seat(W, of, x.id, x.p, { by: 'app', why: WHY }); assert.equal(total(ch), before + 1); alike(ch + ': betöltés');
   }
 });
 test('pártváltás: a másik pártba, függetlenné, frakcióhoz csatlakozás hely és számláló változása nélkül', () => {

@@ -152,10 +152,11 @@ test('szabályok: Alaszka félidős felsőházi körzetei és a Mississippi más
   assert.equal(raceRules(w, 'G:MS').gen, 'runoff'); assert.equal(raceRules(w, 'SU:MS-0').gen, 'plur'); assert.equal(raceRules(w, 'SL:MS-0').gen, 'plur'); assert.equal(raceRules(w, 'SU:GA-0').gen, 'runoff');
 });
 test('az áramlatok fülkéi nem térnek vissza a kezdőnapi helyükre: a közös eltolás 25 év múlva is nagyrészt megmarad', () => {
-  // a pártok és a választók közti folyamat önmagában: választások nélkül a két futásban ugyanazok az áramlatok élnek
+  // a pártok és a választók közti folyamat önmagában: választások nélkül a két futásban ugyanazok az áramlatok élnek (az elnöki tisztség itt sosem cserél gazdát, ezért a tartós
+  // vereség tanulsága – parties.ts: `lesson`, külön próbája a usa-w3-review.test.ts fájlban – a birtoklás kezdetének frissítésével kimarad)
   let kept = 0; const seeds = 4;
   for (let s = 0; s < seeds; s++) {
-    const end = (sh: number): number[] => { const w = newGame({ seed: 'z' + s, mode: 'observer', country: 'HUN' }); isolate(null); initUs(w); w.us!.el.cal = []; isolate(['rules', 'calendar', 'seats', 'people', 'parties', 'voters', 'check']); const P = w.us!.par.slice(0, 2); for (const p of P) for (const c of p.cur) c.nb[0] = Math.round((c.nb[0] + sh) * 1e4) / 1e4; labRun(w, 25); return P.flatMap((p) => p.cur.filter((c) => c.end === undefined).map((c) => c.nb[0])); };
+    const end = (sh: number): number[] => { const w = newGame({ seed: 'z' + s, mode: 'observer', country: 'HUN' }); isolate(null); initUs(w); w.us!.el.cal = []; isolate(['rules', 'calendar', 'seats', 'people', 'parties', 'voters', 'check']); const P = w.us!.par.slice(0, 2); for (const p of P) for (const c of p.cur) c.nb[0] = Math.round((c.nb[0] + sh) * 1e4) / 1e4; labRun(w, 25, { each: (x) => { x.us!.x!.voters!.hold.d = x.day; } }); return P.flatMap((p) => p.cur.filter((c) => c.end === undefined).map((c) => c.nb[0])); };
     const a = end(0.04), b = end(-0.04); assert.equal(a.length, b.length); kept += a.reduce((t, x, i) => t + x - b[i], 0) / a.length / 0.08 / seeds;
   }
   isolate(null); assert.ok(kept > 0.65, `megmaradó hányad: ${kept}`);

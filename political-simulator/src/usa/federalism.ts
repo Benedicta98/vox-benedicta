@@ -20,18 +20,18 @@
 import type { PartyId, World } from '../world/types.ts';
 import { dpow } from '../core/dmath.ts';
 import { DOMAINS, type OfficeKey, type Pid, type UsCase, type UsMeasure, type UsState } from './types.ts';
-import { clamp, clamp01, r4, rngFor, usOf } from './util.ts';
+import { type Basis, clamp, clamp01, expit, r4, rngFor, usOf } from './util.ts';
 import { note, on } from './hooks.ts';
 import { checker } from './check.ts';
 import { count, int, num, pct, pp, usLog } from './log.ts';
 import { stOf } from './office.ts';
 import { stInfo } from './data.ts';
 import { dist, party, statePos, stateSty } from './parties.ts';
-import { DOMAIN_AXES } from './voters.ts';
+import { DOMAIN_AXES, approval } from './voters.ts';
 import { isFict } from './people.ts';
 import { federalControl } from './elect-federal.ts';
 import { applyPolicy as fedApply, measure, propose } from './congress.ts';
-import { petition, rulingOf } from './scotus.ts';
+import { petition, rulingOf, trust } from './scotus.ts';
 import { applyPolicy as stApply } from './states.ts';
 
 // ================================================================ modellfeltevések
@@ -83,7 +83,14 @@ const OWN = 0.02, OWN_STEP = 0.06, FRESH = 0.85, FRESH_MIN = 0.02;
 /** Hatáskört elvonó, illetve visszaadó törvényjavaslat havi kockázata egységes szövetségi kormányzásnál, ha legalább PROP_N tagállam érintett; a javaslat szakpolitikai lépése (modellfeltevés: ciklusonként legfeljebb egy-két ilyen javaslat). */
 const PROP = 0.03, PROP_N = 8, PROP_STEP = 0.05;
 /** Nyílt megtagadás esélye egy kedvezőtlen ítélet után, kitalált döntő tisztségviselőnél; megszűnésének havi esélye (modellfeltevés; támpont: a 20. század közepének néhány esete, azóta nincs nyílt megtagadás – évtizedenként legfeljebb elvétve). */
-const DEFY = 0.06, DEFY_END = 0.12;
+const DEFY = 0.06;
+/**
+ * A megtagadás feladásának havi esélye (log-esély), kizárólag az állapotból: `ap` a hivatal megítélésének 50 pont alatti hiánya, `leg` a törvényhozás szembenálló kamaráinak aránya (0…1), `trust` a bíróság megítélésének eltérése a
+ * felétől, `sev` a súlyosság (a nagyobb ügyet nehezebb feladni), `time` az eltelt évek (a perek és a végrehajtási kötelezések halmozódása). Modellfeltevés; mérce (közismert, nincs az adatcsomagban): a 20. század közepének tagállami
+ * megtagadásai néhány héttől két-három évig tartottak, és a szövetségi törvényhozás, illetve a közvélemény nyomására értek véget. Mért érték (8 mag,
+ * 100-100 év): 12 megtagadás, a leghosszabb 306 napig tartott.
+ */
+const COMPLY = { base: -2.2, ap: 0.07, leg: 1.3, trust: 2.5, sev: 2, time: 0.8 } as const;
 /** Korlátok: fennálló viták és perek száma, viták egységenként. */
 const MAX_D = 60, MAX_S = 12, MAX_PER = 3;
 
@@ -115,6 +122,8 @@ const PORTS: FsPorts = { propose, petition, fed: fedApply, st: stApply };
 
 // ================================================================ lekérdezések
 /** A szövetségi hatáskör súlya egy területen 0…1, és a tagállam mozgástere ugyanott (1 − a kötött rész). */
+/** A hatásköri mérleg eredete: a kezdőérték modellfeltevés (`BASE`), minden szimulált eltolás vagy évi visszatérés után szimulált érték. */
+export function pwSrc(us: UsState, dom: number): Basis { return us.fed.pw[dom] === BASE[dom] ? 'asm' : 'sim'; }
 export function power(us: UsState, dom: number): number { return us.fed.pw[dom]; }
 export function room(us: UsState, st: number, dom: number): number {
   const u = us.st[st], x = us.x?.federalism; let r = 1 - ROOM_PW * us.fed.pw[dom] - ROOM_MD * (x?.md[dom] ?? 0);
@@ -360,15 +369,23 @@ export const defyHazard = (h: Pid, rad: number, gap: number): number => (fict(h)
 function stepDefiance(w: World, x: FederalismExt, P: FsPorts): void {
   const us = usOf(w), q = x.df; if (!q) return; const h = q.of === 'P' ? us.fed.pres.h : us.st[stOf(q.u)].off.G?.h ?? '';
   if (h !== q.h) endDefiance(w, x, `a döntő tisztséget a megtagadás ${int(w.day - q.d0)}. napjára más tölti be`, P, true);
-  else if (rngFor(us, 'fs:comply', q.u, w.day).bool(DEFY_END)) endDefiance(w, x, `a döntést ${int(w.day - q.d0)} nap után végrehajtják`, P, true);
+  else {
+    const c = complyChance(us, q, w.day); if (rngFor(us, 'fs:comply', q.u, w.day).bool(c.p)) endDefiance(w, x, [`a döntést ${int(w.day - q.d0)} nap után végrehajtják; a feladás havi esélye ${pct(c.p, 0)} volt`, `a hivatal megítélése ${num(c.ap, 0)} pont, a bíróságé ${pct(c.trust, 0)}`, `a törvényhozás kamaráinak ${pct(c.leg, 0)}-ában szemben álló többség; az ügy súlyossága ${num(q.sev, 2)} (0–1)`], P, true);
+  }
 }
-function endDefiance(w: World, x: FederalismExt, cause: string, P: FsPorts, apply: boolean): void {
-  const q = x.df; if (!q) return; delete x.df; const us = usOf(w), st = q.u === 'US' ? -1 : stOf(q.u);
-  usLog(w, { k: 'crisis', lv: st < 0 ? 'F' : 'S', u: q.u, t: `${st < 0 ? 'A szövetségi végrehajtó hatalom' : uName(st)}: véget ért a bírósági döntés megtagadása (${DOM_HU[q.dom]}).`, why: [cause], wt: 0.8 });
+/** A megtagadás feladásának havi esélye és az azt adó állapot: a hivatal megítélése, a bíróság megítélése és a szemben álló többségű kamarák aránya. */
+export function complyChance(us: UsState, q: FsDefiance, day: number): { p: number; ap: number; trust: number; leg: number } {
+  const fed = q.u === 'US', st = fed ? -1 : stOf(q.u), me = fed ? us.fed.pres.p : us.st[st].off.G?.p ?? '', ap = fed ? approval(us) : us.st[st].ap, B = fed ? [us.fed.ctl.h, us.fed.ctl.s] : us.st[st].leg.map((c) => c.ctl).filter((c) => c[0] !== '~');
+  let n = 0; for (const c of B) if (c.length && !c.includes(me)) n++; const leg = B.length ? n / B.length : 0, t = trust(us);
+  return { p: expit(COMPLY.base + COMPLY.ap * clamp(50 - ap, -25, 35) + COMPLY.leg * leg + COMPLY.trust * (t - 0.5) - COMPLY.sev * (q.sev - 0.5) + COMPLY.time * Math.min(3, (day - q.d0) / 365.25)), ap, trust: t, leg };
+}
+function endDefiance(w: World, x: FederalismExt, cause: string | string[], P: FsPorts, apply: boolean): void {
+  const q = x.df; if (!q) return; delete x.df; const why = typeof cause === 'string' ? [cause] : cause, us = usOf(w), st = q.u === 'US' ? -1 : stOf(q.u);
+  usLog(w, { k: 'crisis', lv: st < 0 ? 'F' : 'S', u: q.u, t: `${st < 0 ? 'A szövetségi végrehajtó hatalom' : uName(st)}: véget ért a bírósági döntés megtagadása (${DOM_HU[q.dom]}).`, why, wt: 0.8 });
   note(w, 'crisis', 'end:court'); if (!apply) return;
   // a végrehajtás csak közelíthet a döntés szerinti álláshoz: ha a szakpolitika időközben átlépett rajta, nincs mit végrehajtani
   const now = st < 0 ? us.fed.pol[q.dom] : us.st[st].pol[q.dom]; if ((q.to - now) * q.dir < 0.0005) return;
-  if (st < 0) { P.fed(w, q.dom, q.to, 'court', [cause]); sync(us, x, q.dom); x.ref[q.dom] = us.fed.pol[q.dom]; } else { x.d = x.d.filter((d) => !(d.st === st && d.dom === q.dom)); P.st(w, st, q.dom, q.to, 'court', [cause]); }
+  if (st < 0) { P.fed(w, q.dom, q.to, 'court', why); sync(us, x, q.dom); x.ref[q.dom] = us.fed.pol[q.dom]; } else { x.d = x.d.filter((d) => !(d.st === st && d.dom === q.dom)); P.st(w, st, q.dom, q.to, 'court', why); }
 }
 
 // ================================================================ események

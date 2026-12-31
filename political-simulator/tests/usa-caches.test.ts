@@ -16,7 +16,7 @@ import { decQ, encQ } from '../src/usa/cols.ts';
 import { schedule } from '../src/usa/calendar.ts';
 import { ballot } from '../src/usa/states.ts';
 import { admit } from '../src/usa/evolution.ts';
-import { heldBy } from '../src/usa/race.ts';
+import { emerge, heldBy } from '../src/usa/race.ts';
 import { fitShift } from '../src/usa/voters.ts';
 import { setRule, stRule } from '../src/usa/rules.ts';
 import { holder, officesOf, tallyFed, vacate } from '../src/usa/seats.ts';
@@ -53,6 +53,14 @@ test('naponta összefésült másik világ nem változtat a pályán', () => {
 test('structuredClone másolat usLoad nélkül nem változtat a pályán', () => {
   let w = fresh(), n = 0; usLoad(w); while (w.day < END) { labStep(w); if (BREAKS.has(w.day)) { w = structuredClone(w); n++; } } assert.ok(n >= 12, String(n)); same(text(w), want(), 'másolat');
 });
+test('a választás napjának lépése után kért jelölt a folytatódó és a visszatöltött világban ugyanaz a személy (a nap jelöltforrása a lépésen kívül nem él tovább)', () => {
+  const w = fresh(); usLoad(w); while (w.day < dayOf(2028, 11, 7)) labStep(w); const us = w.us!, c = loaded(w); same(text(c), text(w), 'betöltés'); let n = 0;
+  for (let st = 0; st < 50; st += 2) for (const k of ['AG', 'S', 'LG'] as const) {
+    const u = us.st[st], sen = us.fed.sen.find((s) => s.st === st), of = k === 'S' ? `S:${u.id}-${sen?.cl}` : `${k}:${u.id}`; if (u.k !== 'state' || (k !== 'S' && !u.off[k])) continue;
+    for (const pa of us.env.top) { assert.deepEqual(emerge(w, of, pa, 1, w.day), emerge(c, of, pa, 1, c.day), `${of} ${pa}`); n++; }
+  }
+  assert.ok(n > 80, String(n)); same(text(c), text(w), 'a kérések után');
+});
 test('nyilvános függvényekkel menet közben megváltoztatott világ és a változtatás után betöltött másolata azonosan folytatódik', () => {
   const w = fresh(); usLoad(w); const us = w.us!; while (w.day < dayOf(2031, 12, 30)) labStep(w); const before = text(w);
   setRule(w, stOf('NH'), 'gov.term', 4, ['1 teszt']); setRule(w, -1, 'senate.term', 4, ['1 teszt']); setRule(w, stOf('PA'), 'gov.cycle', 'p', ['1 teszt']);
@@ -79,7 +87,8 @@ test('az intézményi modulok útjain történt változás után a betöltött m
   assert.ok(String(stRule(w, st, 'gen.runoff')) === key || us.x!.states!.pr.some((p) => p.st === st && p.k === 'gen.runoff'), 'a szabály elfogadása'); together(w, 25, 'tagállami választási szabály');
   // a Legfelsőbb Bíróság egy tagja meghal: üresedés, jelölés, megerősítés, eskü
   const j = us.fed.sc.j.findIndex((x) => x.h && isFict(x.h)), at = Math.max(0, j), old = us.fed.sc.j[at].h; vacate(w, `J:${at}`, 'dead'); together(w, 15, 'bírói üresedés');
-  until(w, () => us.fed.sc.j[at].h !== '' && us.fed.sc.j[at].h !== old, 700, 'az új bíró hivatalba lépése'); together(w, 20, 'új bíró');
+  until(w, () => us.fed.sc.j[at].h !== '' && us.fed.sc.j[at].h !== old, 1800, 'az új bíró hivatalba lépése'); // ellenzéki Szenátus mellett a hely a következő elnökre is maradhat
+  together(w, 20, 'új bíró');
   // kormánytag távozása
   const C = us.fed.cab.findIndex((x) => x.stt === 'conf' && isFict(x.h)); assert.ok(C >= 0, 'megerősített kitalált kormánytag'); const post = officesOf(us, 'C').find((of) => holder(us, of)?.h === us.fed.cab[C].h)!; vacate(w, post, 'resign'); together(w, 20, 'kormánytag távozása');
   // új kongresszusi beosztás: elfogadás, majd hatálybalépés
@@ -94,7 +103,7 @@ test('az intézményi modulok útjain történt változás után a betöltött m
   assert.equal(String(stRule(w, st, 'gen.runoff')), key, 'a szabály a választás után hatályos');
 });
 test('az elfogadott új beosztás szerinti hivatalban lévők a megyék népességével (`cty.pg`) együtt újraszámolódnak', () => {
-  const w = fresh(); usLoad(w); const us = w.us!; until(w, () => us.geo.nx?.cd.base === 0 && !us.geo.rd.some((r) => r.k === 'cd'), 2200, 'szimulált beosztás elfogadása'); const P = us.geo.nx!, S = USPS.map((_, i) => i).filter((i) => i < 51 && P.cd.n[i] > 1), ask = (x: World): string => S.map((s) => Array.from({ length: P.cd.n[s] }, (_, d) => heldBy(x.us!, `H:${USPS[s]}-${d + 1}`, P.from).join('+')).join(' ')).join('|');
+  const w = fresh(); usLoad(w); const us = w.us!; until(w, () => us.geo.nx?.cd.base === 0 && Object.keys(us.geo.nx.cd.by ?? {}).length > 30, 2200, 'szimulált beosztás elfogadása'); const P = us.geo.nx!, S = USPS.map((_, i) => i).filter((i) => i < 51 && P.cd.n[i] > 1), ask = (x: World): string => S.map((s) => Array.from({ length: P.cd.n[s] }, (_, d) => heldBy(x.us!, `H:${USPS[s]}-${d + 1}`, P.from).join('+')).join(' ')).join('|');
   const before = ask(w); us.cty.pg = encQ('cty.pg', decQ('cty.pg', us.cty.pg).map((v, i) => v + (i % 2 ? 0.4 : -0.4))); const after = ask(w); assert.ok(after !== before, 'az eltolt népesség más körzeteket ad'); same(after, ask(loaded(w)), 'betöltött másolat');
 });
 /** Az egyhuzamban futó világ másolata 2032 tavaszán, három hét alatt (egy hónapforduló és több heti lépés) bejáratott gyorsítótárakkal; a választási év versenyei ekkor már nyitva vannak. */

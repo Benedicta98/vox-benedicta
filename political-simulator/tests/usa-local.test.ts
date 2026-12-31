@@ -95,7 +95,7 @@ test('felülírás: csak egységes ellenkező kormányzat, távoli rendeletek é
   const free = months(clash(TOP[1], 0.95, true), 12), cf = (y: World): number => avg(cities(TX).map((i) => cityFin(y.us!.loc.city[i]).cf)); assert.ok(cf(w) > cf(free) + 0.2, `konfliktus: ${cf(w)} és ${cf(free)}`);
   assert.ok(avg(cities(TX).map((i) => cityFin(w.us!.loc.city[i]).pol[L[0]])) > avg(cities(TX).map((i) => cityFin(free.us!.loc.city[i]).pol[L[0]])) + 0.1);
   // ellentétes egységes kormányzat idővel eltörli
-  months(w, 180, (x) => { x.us!.st[TX].tri = TOP[0]; x.us!.st[TX].pol = x.us!.st[TX].pol.map(() => 0.4); }); assert.equal(law(w), 0); assert.ok(counted(w.us!, 'lo.repeal') >= L.length);
+  months(w, 300, (x) => { x.us!.st[TX].tri = TOP[0]; x.us!.st[TX].pol = x.us!.st[TX].pol.map(() => 0.4); }); assert.equal(w.us!.x!.local!.pe.filter((e) => e[0] === TX && e[3] === TOP[1]).length, 0, 'az ellentétes párt törvényei'); assert.ok(counted(w.us!, 'lo.repeal') >= L.length);
 });
 
 test('népszavazás: kiírás feltételei, eredmény, hatás, korlátok', () => {

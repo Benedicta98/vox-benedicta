@@ -30,7 +30,7 @@ import { nextDue, schedule } from './calendar.ts';
 import { stAll, stInfo, stRuleAt } from './data.ts';
 import { fedNum, ruleLabelOf, ruleOk, setRule, stRule, type StKey } from './rules.ts';
 import { seat, vacate } from './seats.ts';
-import { EXIT_END, create, ownPos, person, realLeaves, retire } from './people.ts';
+import { EXIT_END, create, lean4, ownPos, person, realLeaves, retire } from './people.ts';
 import { caucusWith, currents, label, mainAxis, majors } from './parties.ts';
 import { DOMAIN_AXES } from './voters.ts';
 import { college, compact } from './elect-federal.ts';
@@ -45,9 +45,9 @@ import { contested, orderRuled, orders } from './executive.ts';
  * Mért érték 1500 próbaügyön (messze eső tagállami szabályok, csupa kitalált testület): helytadás 62–67%, egyhangú 28–60% az összetétel szerint, 6–3 vagy 5–4 arány 15–41%.
  */
 const K = 9, BASE = -0.3, CASE_SD = 2.6, VOTE_K = 1.5;
-/** A testületi szintű számítás (amíg valós bíró is hivatalban van) élessége: a kinevezők szerinti átlagos állásból számolt log-esély szorzója. Modellfeltevés; mérce: ugyanazt a helytadási arányt adja, mint a csupa kitalált, azonos összetételű testület. */
+/** A testületi szintű számítás (amíg valós bíró is hivatalban van) élessége: a kinevezők szerinti átlagos állásból számolt log-esély szorzója. Modellfeltevés; mérce (belső összevetés, nem dokumentált adat): ugyanazt a helytadási arányt adja, mint a csupa kitalált, azonos összetételű testület. */
 const BODY_K = 1.25;
-/** A precedens súlya (log-esély) az azonos tárgyú korábbi döntés irányába, és felezési ideje években. Modellfeltevés; mérce: a Bíróság évente átlagosan csak 1–2 korábbi döntését írja felül. */
+/** A precedens súlya (log-esély) az azonos tárgyú korábbi döntés irányába, és felezési ideje években. Modellfeltevés; mérce (közismert, nincs az adatcsomagban): a Bíróság évente átlagosan csak 1–2 korábbi döntését írja felül. */
 const PREC = 0.8, PREC_HALF = 12;
 /** Fajtánkénti eltolás: választási szabályoknál és körzethatároknál a szövetségi bíróságok visszafogottabbak, a szövetségi hatáskört vélelem védi. Modellfeltevés, dokumentált mérce nincs az adatcsomagban. */
 const KIND_BASE: Record<UsCase['k'], number> = { fed: -0.2, elect: -0.5, exec: 0, rights: 0, reg: -0.3, map: -0.6 };
@@ -58,7 +58,7 @@ const LOOSEN = 0.12;
 /**
  * A saját havi felmérés: tagállami szabály akkor válik jogvita tárgyává, ha a szövetségi állástól EDGE-nél távolabb van; a havi esély EDGE_RATE·(többlet). Új tagállami szavazási szabály megtámadásának
  * esélye RULE_BASE + RULE_GAP·(a tagállam távolsága a szövetségi szavazási mércétől); új szövetségi törvényé LAW_RATE·súly·(az ellenérdekelt tagállamok aránya).
- * Modellfeltevés; mérce: a nagy horderejű szakpolitikai ügyek száma ülésszakonként kb. 4–10 (a Bíróság évi kb. 60 indokolt döntéséből).
+ * Modellfeltevés; mérce (közismert, nincs az adatcsomagban): a nagy horderejű szakpolitikai ügyek száma ülésszakonként kb. 4–10 (a Bíróság évi kb. 60 indokolt döntéséből).
  */
 const EDGE = 0.18, EDGE_RATE = 0.1, RULE_BASE = 0.1, RULE_GAP = 0.6, LAW_RATE = 0.6, LAW_FAR = 0.15;
 /** Ugyanaz a tárgy ennyi napig nem kerülhet újra a Bíróság elé (modellfeltevés). */
@@ -77,9 +77,13 @@ const RET_AGE = 70, RET0 = 0.01, RET1 = 0.012, RET_MAX = 0.6, RET_SAME = 1.25, R
  * (a hely a következő elnökre marad). Modellfeltevés; mérce: az adatcsomag szerint 1945 óta a jelölés és a megerősítés között mediánban 49 nap telt el; a sikertelen jelölések számát a csomag nem közli.
  */
 const NOM_WAIT = 14, NOM_RETRY = 80, NOM_HOLD = 270;
-/** A jelölt irányának közelítése a közhangulathoz: ellenzéki Szenátusnál, illetve minden sikertelen jelölés után; és az áramlatok közti választás élessége (0,1 pontnyi távolság kb. ötödére csökkenti az esélyt). Modellfeltevés, dokumentált mérce nincs. */
-const SOFT_OPP = 0.8, SOFT_TRY = 0.25, SOFT_K = 16;
-/** Közbizalom: T0 + T_AL·(a döntések közhangulathoz igazodása) − T_FAR·(a testület távolsága a közhangulattól) − T_VAC·(betöltetlen helyek aránya). Modellfeltevés; mérce: a közvélemény-kutatásokban a Bíróság megítélése 40–60% között mozog. */
+/**
+ * A jelölt irányának közelítése az elfogadható középhez: ellenzéki Szenátusnál a kamara súlypontjához (a pártok iránya a helyeik arányában), azonos többségnél, sikertelen jelölés után a közhangulathoz. Az áramlat kiválasztása (`SOFT_K`: 0,1 pontnyi távolság kb. ötödére csökkenti az
+ * esélyt) és maga a jelölt is ehhez igazodik: a hivatal olyan jogászt keres, akit a Szenátus elfogadhat. Modellfeltevés; mérce (közismert, az adatcsomag csak a megerősítetteket tartalmazza): az ellenzéki Szenátusok az 1990-es
+ * évekig a jelöltek többségét – jellemzően a mérsékelteket – megerősítették, 2016-ban a tárgyalást is megtagadták.
+ */
+const SOFT_OPP = 0.7, SOFT_TRY = 0.25, SOFT_K = 16;
+/** Közbizalom: T0 + T_AL·(a döntések közhangulathoz igazodása) − T_FAR·(a testület távolsága a közhangulattól) − T_VAC·(betöltetlen helyek aránya). Modellfeltevés; mérce (közismert, nincs az adatcsomagban): a közvélemény-kutatásokban a Bíróság megítélése 40–60% között mozog. */
 const T0 = 0.52, T_AL = 0.22, T_FAR = 0.5, T_VAC = 0.2, AL_RATE = 0.12;
 
 const VOTE = DOMAINS.indexOf('vote');
@@ -325,16 +329,20 @@ function failNom(w: World, of: OfficeKey, why: string, logged = false): void {
   const x = ext(usOf(w)), n = x.nm[of]; if (!n) return; const p = n.p; x.nm[of] = { d: w.day, tries: n.tries + 1 }; count(w, 'sc.nom.fail'); if (logged && n.tries !== 1) return; // a Kongresszus döntését a congress.ts naplózza; itt a másodszor is sikertelen jelölés a hír
   usLog(w, { k: 'court.seat', lv: 'F', t: 'A Legfelsőbb Bíróság helye a sikertelen jelölés után betöltetlen maradt: {o0}.', why: [why, `sikertelen jelölések ezen a helyen: ${n.tries + 1}`], a: p && person(usOf(w), p) ? [p] : [], o: [of], wt: 0.6 });
 }
+/** A Szenátus súlypontja a négy tengelyen: az élő pártok iránya a helyeik arányában (testületi szintű érték, egyetlen szenátor álláspontja sem szerepel benne). */
+function senateCentre(us: UsState): number[] {
+  const o = [0, 0, 0, 0]; let n = 0; for (const s of us.fed.sen) { const p = s.h ? us.par.find((q) => q.id === s.p && q.end === undefined) : undefined; if (!p) continue; n++; for (let a = 0; a < 4; a++) o[a] += p.pos[a]; } return n ? o.map((v) => v / n) : mood(us);
+}
 /** Kitalált jogász az elnöki hivatal jelöltjeként: az elnök pártjának egyik áramlatából; ellenzéki Szenátusnál és sikertelen jelölés után mérsékeltebb irányból. */
 function recruit(w: World, of: OfficeKey, by: PartyId, opposed: boolean, tries: number): Pid | null {
   const us = usOf(w), r = rngFor(us, 'scnom', of, w.day), P = us.par.find((p) => p.id === by && p.end === undefined), S = us.st.filter((s) => s.k === 'state' && s.pop > 0);
-  const home = S.length ? us.st.indexOf(r.weighted(S, (s) => s.pop) ?? S[0]) : 0, o: Parameters<typeof create>[1] = { st: home, party: P ? by : '', key: `${of}@${w.day}` };
+  const home = S.length ? us.st.indexOf(r.weighted(S, (s) => s.pop) ?? S[0]) : 0, o: Parameters<typeof create>[1] = { st: home, party: P ? by : '', key: `${of}@${w.day}` }, M = opposed ? senateCentre(us) : mood(us); let soft = 0;
   if (P) {
-    const mid = mainAxis(mood(us)), soft = clamp01((opposed ? SOFT_OPP : 0) + SOFT_TRY * tries), aim = mainAxis(P.pos) + (mid - mainAxis(P.pos)) * soft, C = currents(P);
+    const mid = mainAxis(M); soft = clamp01((opposed ? SOFT_OPP : 0) + SOFT_TRY * tries); const aim = mainAxis(P.pos) + (mid - mainAxis(P.pos)) * soft, C = currents(P);
     // az áramlatok befolyása és a célzott irányhoz való közelségük dönt
     const cu = r.weighted(C, (c) => (c.w + 0.05) * dexp(-SOFT_K * Math.abs(mainAxis(c.pos) - aim))); if (cu) o.cu = cu.id;
   }
-  return create(w, o)?.id ?? null;
+  const p = create(w, o); if (p && soft > 0) lean4(w, p.id, M, soft); return p?.id ?? null;
 }
 /** Havi lépés a betöltetlen helyekre: a folyamatban lévő jelölések ellenőrzése, új jelölés. A bővített létszám új helyei egymás után jönnek létre. */
 function nominate(w: World): void {

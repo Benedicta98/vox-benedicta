@@ -4,7 +4,7 @@
  * adósságplafon), felelősségre vonás (csak kitalált tisztségviselő ellen), intézményi szabályok módosítása.
  *
  * Szavazás: az ügy vágópontja a fő tengelyen; a tagok álláspontja a pártjuk (kitalált tagnál az áramlatuk és saját irányuk) szerint – valós tag egyéni szavazata nincs tárolva
- * és megjelenítve, az eredmény csoportonként összesítve áll (`UsMeasure.v`; önálló cella csak legalább öt taggal vagy csupa kitalált taggal). Valós tagnál nincs távolmaradás.
+ * és megjelenítve, az eredmény csoportonként összesítve áll (`UsMeasure.v`; önálló cella csak legalább öt taggal vagy csupa kitalált taggal, és valós tagot tartalmazó cella nem lehet egyhangú: az a legkisebb másik cellával összevonva áll). Valós tagnál nincs távolmaradás.
  * Az elnök aláírása vagy vétója a hivatal aktusa: az elnök pártjának programjából és az ügy irányából számolt szabály (`signOrVeto`); ha az elnök a játékos, a döntés az övé.
  * Normaszegő lépés (pl. a vita lezárásának egyoldalú átírása válsághelyzetben) kockázata nulla, amíg a döntő tisztséget valós személy tölti be.
  * A leállás a finanszírozási határidő elmulasztásából következik, és engedmény révén ér véget (a felek közvélemény szerinti felelőssége és a hátralévő kitartás alapján).
@@ -30,7 +30,7 @@ import { CAPS, DOMAINS, UNKNOWN, VACANT, type MeasureKind, type MeasureResult, t
 import { dexp } from '../core/dmath.ts';
 import { dayOf, ymd } from '../core/calendar.ts';
 import type { Rng } from '../core/rng.ts';
-import { clamp, clamp01, expit, hashClose, hashOpen, keys, logit, r4, rngFor, usOf } from './util.ts';
+import { type Basis, clamp, clamp01, expit, hashClose, hashOpen, keys, logit, r4, rngFor, usOf } from './util.ts';
 import { note, on } from './hooks.ts';
 import { checker } from './check.ts';
 import { count, int, isReal, num, pct, usLog } from './log.ts';
@@ -41,7 +41,7 @@ import { schedule, unschedule } from './calendar.ts';
 import { congressStart, electionDay, fedNum, fedRule, setRule, type FedKey } from './rules.ts';
 import { caucusOf, heldStamps, holder, officeOf, vacate, type Tally } from './seats.ts';
 import { bump, giOf, isFict, ownPos } from './people.ts';
-import { caucusWith, currentNow, currents, discredit, dist, groupOf, label, live, mainAxis, polarisation, pushCurrent } from './parties.ts';
+import { caucusWith, currentNow, currents, discredit, dist, groupOf, label, live, mainAxis, polarisation, publicIdeal, pushCurrent } from './parties.ts';
 import { DOMAIN_AXES, nudge } from './voters.ts';
 
 // ================================================================ hangolható állandók (mind modellfeltevés)
@@ -68,16 +68,20 @@ const VOTE = {
   /**
    * intézményi ügyek: az országos támogatottság (log-esély) súlya minden tömb szavazatában. Mérce (közismert, nincs az adatcsomagban): a 20. században elfogadott módosítások széles, pártokon átívelő támogatottság mellett
    * kaptak kétharmadot, az 1995 óta szavazásra bocsátott, 60% alatti vagy pártos támogatottságúak nem. Mért érték (24 mag, a kezdőnapihoz közeli megoszlás, tests/usa-congress.test.ts): 78%-os, pártok közti
-   * támogatottságnál a javaslatok nagyjából fele éri el mindkét házban a kétharmadot, 55%-os pártosnál egy sem
+   * támogatottságnál a javaslatok nagyjából harmada (24-ből 7) éri el mindkét házban a kétharmadot, 55%-os pártosnál egy sem
    */
-  pub: 0.9,
+  pub: 0.72,
 } as const;
-/** Kinevezések: a megerősítés logitja az elnök tömbjében és a másik tömbben. Mérce: az adatcsomag kabinetjelölési táblája (1977–2026: a jelölések kb. 95%-át megerősítették) – a bírói jelöltnél a vita élesebb. */
-const NOM = { own: 3.2, oppC: 0.55, oppJ: -0.75, oppVP: 0.9, far: 5, shock: 0.6 } as const;
+/**
+ * Kinevezések: a megerősítés logitja az elnök tömbjében és a másik tömbben. Mérce: az adatcsomag kabinetjelölési táblája (1977–2026: a jelölések kb. 95%-át megerősítették) – a bírói jelöltnél (`oppJ`) a vita élesebb: mai
+ * programtávolságnál és ellenzéki többségnél a két párt közötti középen álló jelöltet a szavazások 65–72%-ában, a párt programjánál állót 20–25%-ában erősítik meg, 0,6-szeres programtávolságnál 82–95%-ukat (szerkesztett
+ * Szenátus, 45–49 elnökpárti hely, 40-40 kísérlet). Közismert háttér (az adatcsomag csak a megerősítetteket közli): az ellenzéki Szenátusok az 1990-es évekig a legtöbb jelöltet megerősítették, 2016-ban a tárgyalást is megtagadták.
+ */
+const NOM = { own: 3.2, oppC: 0.55, oppJ: -0.5, oppVP: 0.9, far: 5, shock: 0.6 } as const;
 /** A szövetségi szakpolitika elmozdulásának korlátja egy törvénnyel (a 0…1 skálán) és az elnöki rendelettel. */
 const STEP = { law: 0.13, recon: 0.12, eo: 0.05 } as const;
 /**
- * Napirend. `rate`: az új ügyek heti gyakorisága egységnyi súlyozott programtávolságnál (mérce: évi 8–14 jelentős ügy a költségvetési ügyekkel együtt); `msg`: a kevés eséllyel induló, a program
+ * Napirend. `rate`: az új ügyek heti gyakorisága egységnyi súlyozott programtávolságnál (mérce, a megbízás célértéke, nem dokumentált adat: évi 8–14 jelentős ügy a költségvetési ügyekkel együtt); `msg`: a kevés eséllyel induló, a program
  * felmutatását szolgáló ügyek súlya a sikeresekhez képest; `cool`, `coolFail`: ennyi napig nem kerül elő újra egy terület elfogadás, illetve kudarc után.
  */
 const AGENDA = { rate: 3, msg: 0.12, cool: 270, coolFail: 230, live: 9 } as const;
@@ -86,33 +90,47 @@ const SALIENCE: readonly number[] = [1.2, 0.9, 1.1, 0.7, 0.6, 0.9, 0.5, 0.45, 1.
 /**
  * A túllövés ellenhatása (termosztatikus közvélemény): a közvélemény állásán túli elmozdulás hossza × átlagos távolsága × ez a szorzó pontban csökkenti az elnöki megítélés 6. összetevőjét.
  * Mérce: az elnök pártjának félidős vesztesége a Képviselőházban (dokumentált átlag 25,6 hely, 1946–2026).
- * Mért érték (tools/usa-lab.ts valasztas, 4 mag, 60-60 év, 2026-12-31): átlagosan 23,9 hely veszteség, a félidős választások 86%-ában; az országos elmozdulás szórása 4,5 pont. Egy törvény legfeljebb 5 pontot von el.
+ * A félidős mérleget a választói modell mozgósítási tagjával (voters.ts: MOB) együtt hangoltuk, a mért értékek ott állnak: a szorzó nagyobb a korábbi 900-nál, mert a megítélésnek már nincs a semlegesnél alacsonyabb alapszintje, így a félidős veszteség nagyobb része a kormányzat tényleges lépéseiből ered. Egy törvény legfeljebb 5 pontot von el.
  */
-const OVERSHOOT = 900;
+const OVERSHOOT = 1600;
 /** Ekkora felgyűlt ellenhatásnál (pont) feleződik az újabb túllövés hatása (modellfeltevés; mérce: a félidős veszteség szórása, dokumentált 20,9 hely, és az országos elmozdulás 2,5–5 pontos sávja). */
-const SATURATE = 7;
+const SATURATE = 9;
 /**
  * A finanszírozási viták. `fight`: egy vétóképes tömb kitartásának alapesélye határidőnként (logit), `polar`: a programtávolság, `radical`: a radikális stílus súlya, `fatigue`: az egy éven belüli leállás utáni
  * óvatosság, `near`: a közeli választás visszafogó hatása. Mérce: 1977–2026 között nagyjából minden negyedik–ötödik pénzügyi évben volt leállás (az adatcsomag `shutdowns` táblája: 13 leállás, 1–76 nap).
  */
-const FIGHT = { base: -2.3, polar: 2.2, radical: 2.6, fatigue: 0.9, near: 0.8, weight: 4.5 } as const;
+const FIGHT = { base: -1.8, polar: 2.2, radical: 2.6, fatigue: 0.9, near: 0.8, weight: 4.5 } as const;
+/**
+ * Az adósságplafon vitája. `fight`: a kitartás esélytöbblete a finanszírozási vitához képest (logit; a plafonnál gyakoribb a követelés, mert a határidő távolabb van), `give`, `near`: a kitartó tömb engedésének alapja és a határidő
+ * közeledésének hatása (logit), `last`, `from`: a határidő napján kitalált vezetésű tömbnél a további kitartás esélye egységnyi elszántságra és az elszántság küszöbe, `sev0`, `sev`: a mulasztás kezdő súlyossága és napi kétszeri
+ * lépésének növekménye, `late`: a mulasztás alatt az engedés esélye lépésenként, `ap0`, `ap`: a megítélés vesztesége pontban a mulasztás napján és lépésenként. Modellfeltevés; mérce (közismert, nincs az adatcsomagban): 1960 óta
+ * több mint hetven emelés vagy felfüggesztés, köztük néhány (1995–96, 2011, 2013, 2023) éles vita, fizetésképtelenség egy sem. Mért érték (8 mag, 100-100 év): 100 évenként 11 vita, 800 év alatt egyetlen, egynapos mulasztás.
+ */
+const BRINK = { fight: 1.4, give: 0.4, near: 2.4, last: 0.1, from: 0.8, sev0: 0.5, sev: 0.08, late: 0.55, ap0: 3, ap: 1.4 } as const;
 /** Az engedmény esélye próbálkozásonként (logit): alap, a kitartás súlya, a felelős fél költsége és az eltelt napok hatása. Mérce: a dokumentált leállások hossza (középérték 4–6 nap, a leghosszabb 76). */
 const YIELD = { base: -0.6, grit: 1.5, cost: 0.22, days: 0.03 } as const;
 /** A leállás napi hatása az elnöki megítélés 5. összetevőjére (pont), a kitartó ellenzék pártjára (log-hasznosság) – modellfeltevés: a 2013. és 2018–19. évi leállás idején néhány pontos, elmúló visszaesés. */
 const BLAME = { ap: 0.16, p: 0.0012 } as const;
-/** A költségvetés elfogadásának kétpárti alaphajlandósága (logit): átmeneti finanszírozás, éves előirányzatok (fordulónként nő), adósságplafon. Mérce: a tizenkét törvény ritkán (az évek kevesebb mint tizedében) készül el október 1-jéig. */
+/** A költségvetés elfogadásának kétpárti alaphajlandósága (logit): átmeneti finanszírozás, éves előirányzatok (fordulónként nő), adósságplafon. Mérce (közismert, nincs az adatcsomagban): a tizenkét törvény ritkán, az évek kevesebb mint tizedében készül el október 1-jéig. */
 const FUND = { cr: 2.5, approp: -0.75, round: 0.85, debt: 1.9, appShock: 0.8 } as const;
 /**
  * A szövetségi költségvetés mozgása a GDP arányában: a bevétel és a kiadás válasza a szakpolitikai állásra (egységnyi elmozdulásra), a munkanélküliségre, valamint a magas adósság kiigazító hatása
  * (a `debt0` fölötti adósságarány egységére, a két oldalon megosztva). Modellfeltevés; a kezdőszint az adatcsomag (OMB) becslése.
  */
 const FISCAL = { tax: 0.09, welfare: 0.05, health: 0.05, unemp: 0.45, debt0: 1.25, stab: 0.07, speed: 1 / 24, extra: 150 } as const;
-/** Felelősségre vonás havi kockázata egységnyi botránysúlynál, ellenzéki képviselőházi többség mellett (modellfeltevés; mérce: 1789 óta négy elnöki vádemelés, ebből három 1998 után). */
+/**
+ * A kiegyensúlyozott költségvetés szövetségi előírása (`fed.bal` = `y`). `pace`: a hiány évi legnagyobb leépítése a GDP arányában (átmeneti idő: a mai hiány kb. hat-hét év alatt tűnik el), `left`: a kiigazítás bevételi oldalának függése a
+ * kormányzó pártok adóprogramjától (a states.ts tagállami kiigazításával azonos), `fade`: az előírás megszűnte után a kiigazítás havi leépülése. Mentesség visszaesésben, mindkét ház háromötödével, a pénzügyi év végéig: `slack` ettől a
+ * munkanélküliségi többlettől merül fel; `own`, `opp`: az elnök tömbjének és a másik tömbnek a támogatása (logit), `deep`: a visszaesés mélységének súlya. Modellfeltevés; mérce (közismert, nincs az adatcsomagban): az 1995-ben és 1997-ben
+ * szavazásra bocsátott szöveg hétéves átmenettel és háromötödös felmentéssel számolt; 2008–09-ben és 2020-ban a válságkezelő kiadásokat a két párt nagy része megszavazta.
+ */
+const BALANCE = { pace: 0.009, left: 1.7, fade: 1 / 60, slack: 0.01, own: 1.2, opp: -1, deep: 60, need: 0.6 } as const;
+/** Felelősségre vonás havi kockázata egységnyi botránysúlynál, ellenzéki képviselőházi többség mellett (modellfeltevés; mérce (közismert, nincs az adatcsomagban): 1789 óta négy elnöki vádemelés, ebből három 1998 után). */
 const IMPEACH = { rate: 0.09, from: 0.35 } as const;
 
 /**
  * A bizottsági kapu: `chair` a kitalált elnök saját mutatójának súlya a többségi oldal középső tagjáé mellett, `noise` a döntés bizonytalansága (szórás, logit), `law`, `nom`, `vp` a továbbküldéshez szükséges
- * mutató. Modellfeltevés; mérce: a Kongresszusonként elfogadott jelentős törvények száma és a kabinetjelölések kb. 95%-os megerősítése (lásd VOTE és NOM). A küszöbök megegyeznek a korábbi, kamaraszintű kapuéval.
+ * mutató. Modellfeltevés; mérce: a Kongresszusonként elfogadott jelentős törvények száma (a megbízás célértéke) és az adatcsomag táblája szerint a kabinetjelölések kb. 95%-os megerősítése (lásd VOTE és NOM). A küszöbök megegyeznek a korábbi, kamaraszintű kapuéval.
  */
 const GATE = { chair: 0.3, noise: 0.35, law: -0.15, nom: -1.1, vp: -2 } as const;
 /**
@@ -125,7 +143,7 @@ const SEATING = { sen: 1.4, int: 2.2, st: 0.35, luck: 0.4, load: 0.45, cap: { H:
 const PASS = { far: 0.12, p: 0.35 } as const;
 /**
  * A kitalált bizottsági elnök előnyei: évente ennyivel nő az ismertsége (a rangidős kisebbségi tagé feleennyivel; a people.ts havi mozgása visszahúzza a tisztség szokásos szintjére, így a többlet tartósan legfeljebb
- * néhány század), a kampánykasszája `wc` felé közeledik, és a pártvezetői posztok betöltésekor `lead` többletet kap. Modellfeltevés; mérce: a race.ts egyensúlyban lévő újraválasztási arányai, amelyeket ez érdemben nem mozdít el.
+ * néhány század), a kampánykasszája `wc` felé közeledik, és a pártvezetői posztok betöltésekor `lead` többletet kap. Modellfeltevés; mérce (a race.ts dokumentált sávja): a race.ts egyensúlyban lévő újraválasztási arányai, amelyeket ez érdemben nem mozdít el.
  */
 const CHAIR = { fame: 0.012, wc: 0.5, lead: 0.15 } as const;
 
@@ -154,8 +172,13 @@ const TOPIC: readonly { n: string; l: string; r: string; b: string }[] = [
 
 // ================================================================ saját tárolt állapot
 
-/** Vezetői poszt adatai: `p` a párt, `s` az eredet (dokumentált, a kezdőnap előtti bejelentésből következő vetítés, szimulált), `d` a kezdet. */
-export interface LeadInfo { p: PartyId; s: 'doc' | 'pend' | 'sim'; d: number }
+/** Vezetői poszt adatai: `p` a párt, `s` az eredet (dokumentált; `pend`: a kezdőnap előtti bejelentésből következő vetítés, csak a 120. Kongresszusban; `cont`: a posztját új Kongresszusban is megtartó valós vezető; szimulált), `d` a kezdet. */
+export interface LeadInfo { p: PartyId; s: LeadBy; d: number }
+export type LeadBy = 'doc' | 'pend' | 'cont' | 'sim';
+/** A vezetői posztok eredetének felirata (a felülethez). */
+export const LEADBY_HU: Readonly<Record<LeadBy, string>> = {
+  doc: 'dokumentált betöltő', pend: 'vetítés a kezdőnap előtti bejelentésből a 120. Kongresszusra', cont: 'szimulált folytatás: a hivatalban lévő vezető megtartja a posztját (nem dokumentált tény az új Kongresszusról)', sim: 'szimulált (kitalált vezető)',
+};
 export interface CongressExt {
   /** az ügyek sorszáma; a legközelebbi esedékesség napja (0 = nincs folyamatban lévő ügy) */
   n: number; next: number;
@@ -171,6 +194,8 @@ export interface CongressExt {
   round: number; sd: number;
   /** a kiadások és bevételek kezdőszintje (a GDP arányában) és a kezdőnapi szakpolitika */
   b0: [number, number]; pol0: number[];
+  /** a kiegyensúlyozott költségvetés előírása miatti kiigazítás [bevételi többlet, kiadási csökkentés] a GDP arányában, és a mentesség vége (nap) */
+  bal?: [number, number]; wv?: number;
   /** a két vezető párton kívüli pártok frakcióválasztása (melyik tömbhöz tartoznak; önmaguk: egyikhez sem) */
   cau?: Record<PartyId, PartyId>;
   /** a játékos szavazatai és elnöki döntései ügyek szerint */
@@ -207,13 +232,17 @@ function settleCaucus(us: UsState, all: boolean): void {
   if (Object.keys(o).length) X.cau = o; else delete X.cau;
 }
 const polar = (us: UsState): number => clamp(polarisation(us) / 0.925, 0.2, 1.6);
+/** A szövetségi szakpolitikai állás eredete: a kezdőérték modellfeltevés (`POL0`), minden szimulált elmozdulás után szimulált érték. */
+export function polSrc(us: UsState, dom: number): Basis { const z = us.x?.congress?.pol0[dom]; return z !== undefined && us.fed.pol[dom] === z ? 'asm' : 'sim'; }
+/**
+ * A szövetségi költségvetés mezőinek eredete. A kezdőnapon a bevétel, a kiadás és az adósság az adatcsomag (OMB) becslése, a plafon a dokumentált összeg és a becsült GDP aránya, a finanszírozás határideje dokumentált;
+ * az első havi lépés után az arányok, az első új megállapodás után a határidő szimulált.
+ */
+export function budSrc(w: World, k: 'rev' | 'out' | 'debt' | 'lim' | 'until'): Basis {
+  const us = usOf(w); if (k !== 'until') return us.at.m > us.d0 ? 'sim' : 'est'; const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(D.fedRuleAt('fund.until', us.d0).v)); return m && us.fed.bud.until === dayOf(+m[1], +m[2], +m[3]) ? 'doc' : us.fed.bud.until <= fyEnd(w, fyOf(w, us.d0)) && w.day === us.d0 ? 'est' : 'sim';
+}
 /** Az országos közvélemény álláspontja egy területen: a kilenc népszámlálási körzet átlagos választóinak eszménypontja (env.V) népességgel súlyozva, a terület tengelysúlyaival. */
 export function publicPos(us: UsState, dom: number): number { return clamp01(dot(DOMAIN_AXES[dom], publicIdeal(us))); }
-function publicIdeal(us: UsState): number[] {
-  const V = us.env.V, dv = D.leanStateDivisions(); if (V.length < 68) return [0.5, 0.5, 0.5, 0.5]; let W = 0, a = 0, b = 0, c = 0, e = 0;
-  for (let s = 0; s < 51; s++) { const p = us.st[s].pop || 1, d = dv[s]; if (!(d >= 1 && d <= 9)) continue; const i = 28 + 4 * d; W += p; a += p * V[i]; b += p * V[i + 1]; c += p * V[i + 2]; e += p * V[i + 3]; }
-  return [a / W, b / W, c / W, e / W];
-}
 
 // ================================================================ a kamarák összetétele (csoportok, soha nem egyének)
 
@@ -451,7 +480,19 @@ function roll(F: Frame, H: House, key: string, extra: Extra): Tally2 {
     const g = gs[j], f0 = j === fg ? fy : 0, f1 = j === fg ? fn : 0, n = H.g[g] - f0 - f1, r = rngFor(us, 'cong.vote', `${F.m.id}/${key}/${g}`, F.w.day), x = n > 0 ? clamp(Math.round(mu[j] + r.n(0, Math.sqrt(va[j]) + VOTE.stage * va[j])), 0, n) : 0;
     const Y = x + f0, N = n - x + f1, c = (by[to[g]] ??= [0, 0]); c[0] += Y; c[1] += N; yes += Y; no += N;
   }
-  return { yes, no, by };
+  return { yes, no, by: veiled(H, by) };
+}
+/**
+ * Egyhangú csoport: ha egy valós tagot is tartalmazó cellában az egyik oldal nulla, a cella minden tag egyéni szavazatát elárulná, ezért a legkisebb másik cellával együtt, `oth` néven áll. Az összevonás addig folytatódik,
+ * amíg minden ilyen cellában kétféle szavazat van, vagy egyetlen cella marad (a kamara összesített eredménye nyilvános végeredmény, az nem rejthető el).
+ */
+function veiled(H: House, by: Record<string, [number, number]>): Record<string, [number, number]> {
+  const flat = (g: string): boolean => (by[g][0] === 0 || by[g][1] === 0) && by[g][0] + by[g][1] > 0; if (!Object.keys(by).some(flat)) return by;
+  const to = cellMap(H), real: Record<string, number> = {}, size = (g: string): number => by[g][0] + by[g][1]; for (const g of keys(H.g)) real[to[g]] = (real[to[g]] ?? 0) + (H.realBy[g] ?? 0);
+  for (;;) {
+    const G = keys(by), g = G.find((x) => real[x] && flat(x)); if (g === undefined || G.length < 2) return by;
+    let b = ''; for (const x of G) if (x !== g && (!b || size(x) < size(b))) b = x; const y = by[g][0] + by[b][0], n = by[g][1] + by[b][1], r = (real[g] ?? 0) + (real[b] ?? 0); delete by[g]; delete by[b]; by.oth = [y + (by.oth?.[0] ?? 0), n + (by.oth?.[1] ?? 0)]; real.oth = r + (g === 'oth' || b === 'oth' ? 0 : real.oth ?? 0);
+  }
 }
 /** A várható szavazatszám és az elfogadás esélye sorsolás nélkül (a napirend és a vétó mérlegeléséhez). */
 function chance(F: Frame, H: House, need: number): number { values(F, H); yesRates(F, H, none); return odds(H, need); }
@@ -557,12 +598,23 @@ export function castPlayer(w: World, id: string, yea: boolean): void {
 // ================================================================ az ügyek menete
 
 const CHN = { H: 'a Képviselőházban', S: 'a Szenátusban' } as const;
+/** Az elakadt ügyek figyelési ideje napokban: az executive.ts (`blockage`) és az evolution.ts (a vitalezárás nyomása) két évre visszamenőleg számolja őket. */
+export const STALL_DAYS = 731;
+/**
+ * A lezárt ügyek ritkítása kötegben, a legrégebbitől: előbb a kinevezések és a határidős ügyek (a frissek kivételével), azután az egyéb lezárt ügyek; a szakpolitikai ügy elakadása vagy bukása `STALL_DAYS` napig csak akkor törlődik,
+ * ha már nincs más tétel, mert az olvasói két évre visszamenőleg számolnak vele.
+ */
+function pruneDone(us: UsState, day: number): void {
+  const L = us.fed.done; let n = L.length - CAPS.done + 12; if (L.length <= CAPS.done) return; const out = new Set<UsMeasure>(), age = (m: UsMeasure): number => day - (m.d1 ?? day), stalled = (m: UsMeasure): boolean => !m.nom && (m.res === 'blocked' || m.res === 'failed') && age(m) <= STALL_DAYS;
+  for (const ok of [(m: UsMeasure) => (m.nom !== undefined || isMust(m.k)) && age(m) > 60, (m: UsMeasure) => !stalled(m) && age(m) > 60, () => true]) for (const m of L) if (n > 0 && !out.has(m) && ok(m)) { out.add(m); n--; }
+  us.fed.done = L.filter((m) => !out.has(m));
+}
 /** Lezárás: az ügy a lezártak közé kerül, a `law` értesítés viszi tovább. */
 function finish(w: World, m: UsMeasure, res: MeasureResult, why: string[], fx?: string[]): void {
   const us = usOf(w), X = ext(us); m.st = 'done'; m.res = res; m.d1 = w.day; m.due = w.day; m.why = [...m.why, ...why].slice(-CAPS.why); if (fx?.length) m.fx = fx.slice(0, CAPS.fx);
   if (X.me) { delete X.me[m.id]; if (!Object.keys(X.me).length) delete X.me; }
   if (X.pub) { delete X.pub[m.id]; if (!Object.keys(X.pub).length) delete X.pub; }
-  us.fed.done.push(m); if (us.fed.done.length > CAPS.done) us.fed.done.splice(0, us.fed.done.length - CAPS.done + 12);
+  us.fed.done.push(m); pruneDone(us, w.day);
   note(w, 'law', m.id);
 }
 /** A lezárt ügyek kivétele a folyamatban lévők közül. */
@@ -571,7 +623,7 @@ const keep = (m: UsMeasure, key: string, t: Tally2): void => { (m.v ??= {})[key]
 const voteText = (t: Tally2): string => `${t.yes} igen, ${t.no} nem`;
 const quoted = (m: UsMeasure): string => m.t;
 /** A pártvonal leírása egy szavazásról: a két legnagyobb cella igenaránya. */
-function lines(us: UsState, t: Tally2): string { const g = keys(t.by).sort((a, b) => t.by[b][0] + t.by[b][1] - t.by[a][0] - t.by[a][1] || (a < b ? -1 : 1)).slice(0, 2); return 'igenszavazatok: ' + g.map((k) => `${k === 'oth' ? 'többiek' : short(us, k)} ${t.by[k][0]}/${t.by[k][0] + t.by[k][1]}`).join(', '); }
+function lines(us: UsState, t: Tally2): string { const g = keys(t.by).sort((a, b) => t.by[b][0] + t.by[b][1] - t.by[a][0] - t.by[a][1] || (a < b ? -1 : 1)).slice(0, 2); return (g.length === 1 && g[0] === 'oth' ? 'igenszavazatok a teljes kamarában: ' : 'igenszavazatok: ') + g.map((k) => `${k === 'oth' ? (g.length === 1 ? 'összesen' : 'többiek') : short(us, k)} ${t.by[k][0]}/${t.by[k][0] + t.by[k][1]}`).join(', '); }
 
 /** Sikertelen ügy: napló, szünet a területen, kiemelt ügynél a benyújtó párt hitele. */
 function fail(w: World, m: UsMeasure, res: MeasureResult, text: string, why: string[]): void {
@@ -805,12 +857,12 @@ function setPolicy(us: UsState, dom: number, to: number, own: boolean): number {
 /** Telítődés: a már felgyűlt ellenhatás mellett az újabb túllövés kevesebbet ront (az elnöki megítélés 6. összetevőjéből számolva). */
 const backlash = (us: UsState, x: number): number => r4(Math.min(5, x) / (1 + Math.max(0, -us.env.apd[6]) / SATURATE));
 /** A szövetségi szakpolitika elmozdítása egy területen (törvény, elnöki rendelet vagy bírósági döntés következményeként); naplóz. Ez a `fed.pol` egyetlen írója. */
-export function applyPolicy(w: World, dom: number, to: number, by: 'law' | 'eo' | 'court', why: string[]): void {
+export function applyPolicy(w: World, dom: number, to: number, by: 'law' | 'eo' | 'court' | 'amend', why: string[]): void {
   const us = usOf(w); if (!(dom >= 0 && dom < DOMAINS.length) || !Number.isFinite(to)) throw new Error('hibás szakpolitikai elmozdítás: ' + dom);
-  const q = us.fed.pol[dom], t = by === 'eo' ? clamp(to, q - STEP.eo, q + STEP.eo) : to, c = setPolicy(us, dom, t, by !== 'court'), z = us.fed.pol[dom]; if (z === q) return;
+  const q = us.fed.pol[dom], t = by === 'eo' ? clamp(to, q - STEP.eo, q + STEP.eo) : to, c = setPolicy(us, dom, t, by === 'law' || by === 'eo'), z = us.fed.pol[dom]; if (z === q) return;
   const fx = [`${TOPIC[dom].n}: ${num(q, 2)} → ${num(z, 2)}`]; if (c > 0) { nudge(w, { ap: -c, apk: 6 }); if (c >= 0.1) fx.push(`a közvélemény ellenhatása −${num(c)} pont az elnöki megítélésben`); }
   const T = TOPIC[dom], dir = z < q ? T.l : T.r;
-  usLog(w, { k: by === 'court' ? 'court.dec' : by === 'eo' ? 'eo' : 'law', lv: 'F', t: by === 'eo' ? `Elnöki rendelet módosította a szövetségi szakpolitikát (${T.n}): ${dir}.` : by === 'court' ? `Bírósági döntés nyomán változott a szövetségi szakpolitika (${T.n}).` : `Változott a szövetségi szakpolitika (${T.n}): ${dir}.`, why: why.length ? why : [`az elmozdulás ${num(z - q, 2)} a 0–1 skálán`], fx, wt: 0.4 });
+  usLog(w, { k: by === 'court' ? 'court.dec' : by === 'eo' ? 'eo' : by === 'amend' ? 'amend' : 'law', lv: 'F', t: by === 'eo' ? `Elnöki rendelet módosította a szövetségi szakpolitikát (${T.n}): ${dir}.` : by === 'court' ? `Bírósági döntés nyomán változott a szövetségi szakpolitika (${T.n}).` : `Változott a szövetségi szakpolitika (${T.n}): ${dir}.`, why: why.length ? why : [`az elmozdulás ${num(z - q, 2)} a 0–1 skálán`], fx, wt: 0.4 });
 }
 
 // ================================================================ napirend
@@ -993,12 +1045,26 @@ const nominal = (w: World): number => { const e = w.countries.USA?.eco; return e
 function limitDay(w: World): number { const b = usOf(w).fed.bud, up = (b.out - b.rev) / 12; if (up <= 0.0002) return 0; const mo = (b.lim - b.debt) / up; return mo > 60 ? 0 : w.day + Math.round(mo * 30.44) + FISCAL.extra; }
 function fiscalMonth(w: World): void {
   const us = usOf(w), b = us.fed.bud, X = ext(us), e = w.countries.USA?.eco, g = nominal(w) / 12, P = us.fed.pol, d = X.pol0, slack = e ? clamp(e.unemp - e.nairu, -0.02, 0.1) : 0, over = Math.max(0, b.debt - FISCAL.debt0) * FISCAL.stab / 2;
-  const rev = X.b0[0] - FISCAL.tax * (P[0] - d[0]) - FISCAL.unemp * 0.4 * slack + over, out = X.b0[1] - FISCAL.welfare * (P[1] - d[1]) - FISCAL.health * (P[2] - d[2]) + FISCAL.unemp * 0.6 * slack - over;
+  const rev0 = X.b0[0] - FISCAL.tax * (P[0] - d[0]) - FISCAL.unemp * 0.4 * slack + over, out0 = X.b0[1] - FISCAL.welfare * (P[1] - d[1]) - FISCAL.health * (P[2] - d[2]) + FISCAL.unemp * 0.6 * slack - over;
+  balance(w, out0 - rev0, slack, FISCAL.unemp * slack); const rev = rev0 + (X.bal?.[0] ?? 0), out = out0 - (X.bal?.[1] ?? 0);
   if (!b.shut) b.fy = fyOf(w, w.day);
   b.rev = r4(b.rev + (clamp(rev, 0.1, 0.3) - b.rev) * 1.5 * FISCAL.speed); b.out = r4(b.out + (clamp(out, 0.14, 0.36) - b.out) * 1.5 * FISCAL.speed);
   b.debt = r4(clamp(b.debt * (1 - g) + (b.out - b.rev) / 12, 0.05, 4)); if (b.lim) b.lim = r4(b.lim * (1 - g));
   // a plafon napja addig pontosodik, amíg messze van; az utolsó száz napban a kitűzött nap már rögzített
   if (!b.dlc && (!b.dl || b.dl - w.day > 100)) { const n = limitDay(w), v = n ? Math.max(n, w.day + 100) : 0; if (v !== b.dl && (!v || !b.dl || Math.abs(v - b.dl) > 10)) { b.dl = v; planDebt(w); } }
+}
+/** A kiegyensúlyozott költségvetés előírásának havi lépése: a hiány (`gap`) leépítése a kormányzó pártok programja szerinti bevételi és kiadási oldalon; `cyc`: a hiánynak a visszaesésből adódó része, amelyet a mentesség elfogad. */
+function balance(w: World, gap: number, slack: number, cyc: number): void {
+  const us = usOf(w), X = ext(us), must = fedRule(w, 'fed.bal') === 'y', a = X.bal ?? [0, 0], sum = a[0] + a[1]; if (!must && !X.bal) return;
+  if (!must) { X.bal = [r4(a[0] * (1 - BALANCE.fade)), r4(a[1] * (1 - BALANCE.fade))]; delete X.wv; if (X.bal[0] + X.bal[1] < 0.001) delete X.bal; return; }
+  if (X.wv !== undefined && X.wv <= w.day) delete X.wv;
+  if (X.wv === undefined && slack > BALANCE.slack) {
+    const pp = blocOf(us, presP(us)), yes = (['H', 'S'] as const).map((ch) => { const t = tallyOf(us, ch); let y = 0, n = 0; for (const id of keys(t.grp)) { n += t.grp[id]; y += t.grp[id] * expit((blocOf(us, id) === pp ? BALANCE.own : BALANCE.opp) + BALANCE.deep * slack); } return n ? y / n : 0; });
+    if (Math.min(...yes) >= BALANCE.need) { X.wv = fyEnd(w, fyOf(w, w.day)); count(w, 'cong.balwv'); usLog(w, { k: 'budget', lv: 'F', t: 'A Kongresszus a pénzügyi év végéig felmentést adott a kiegyensúlyozott költségvetés előírása alól.', why: [`a munkanélküliség ${num(100 * slack)} százalékponttal az egyensúlyi szintje fölött van`, `becsült támogatás: Képviselőház ${pct(yes[0], 0)}, Szenátus ${pct(yes[1], 0)} (szükséges: ${pct(BALANCE.need, 0)})`], wt: 0.55 }); }
+  }
+  const aim = Math.max(0, gap - (X.wv !== undefined ? Math.max(0, cyc) : 0)), d = clamp(aim - sum, -BALANCE.pace / 6, BALANCE.pace / 12), who = [...new Set([lead1(us, 'H'), lead1(us, 'S'), blocOf(us, presP(us))])].filter((id): id is PartyId => !!id && !!partyOf(us, id)); let x = 0; for (const id of who) x += programme(us, id, 0) / who.length;
+  const left = who.length ? clamp01(0.5 + BALANCE.left * (0.5 - x)) : 0.5; X.bal = d >= 0 ? [r4(a[0] + d * left), r4(a[1] + d * (1 - left))] : [r4(Math.max(0, a[0] * (1 + d / Math.max(sum, 1e-6)))), r4(Math.max(0, a[1] * (1 + d / Math.max(sum, 1e-6))))];
+  if (ymd(w.day).m === 10 && Math.abs(d) > 1e-5) usLog(w, { k: 'budget', lv: 'F', t: 'Költségvetési kiigazítás a kiegyensúlyozott költségvetés alkotmányos előírása miatt.', why: [`a kiigazítás nélküli hiány a GDP ${pct(Math.max(0, gap))}-a, az eddigi kiigazítás ${pct(X.bal[0] + X.bal[1])}`, `a kormányzó pártok adóprogramja szerint a bevételi oldal aránya ${pct(left, 0)}`], fx: [`bevételi többlet a GDP ${pct(X.bal[0])}-a`, `kiadáscsökkentés a GDP ${pct(X.bal[1])}-a`], wt: 0.45 });
 }
 function planDebt(w: World): void { const us = usOf(w), b = us.fed.bud; unschedule(w, 'debt'); if (!b.dl) return; const fy = fyOf(w, b.dl); schedule(w, b.dl, 'debt', String(fy)); schedule(w, Math.max(w.day + 1, b.dl - 85), 'debt', `${fy}:p`); }
 const debtMeasure = (w: World, fy: number, due: number, why: string[]): UsMeasure | null => propose(w, { k: 'debt', t: 'az adósságplafon emelése', by: presP(usOf(w)) || proposer(usOf(w)), ch: 'H', ref: 'debt' + fy, wt: 0.6, why, due });
@@ -1006,26 +1072,26 @@ const debtWhy = (us: UsState): string[] => [`a szövetségi adósság a GDP ${pc
 on('due:debt', 'congress', (w, key) => {
   const us = usOf(w), b = us.fed.bud, X = ext(us), [f, k] = key.split(':'), fy = Number(f); if (us.on !== 1 || !b.dl) return; const left = b.dl - w.day, live0 = us.fed.msr.some((m) => m.k === 'debt');
   if (k === 'p') {
-    if (left > 60) { X.dfight = drawFights(w, key, FIGHT.base + 1.4); const pp = blocOf(us, presP(us)); if (X.dfight[pp] !== undefined) delete X.dfight[pp]; }
-    else for (const id of keys(X.dfight)) if (rngFor(us, 'cong.dyield', key + '/' + id, w.day).f() < expit(0.4 + 2.4 * (1 - left / 60) - X.dfight[id])) delete X.dfight[id];
+    if (left > 60) { X.dfight = drawFights(w, key, FIGHT.base + BRINK.fight); const pp = blocOf(us, presP(us)); if (X.dfight[pp] !== undefined) delete X.dfight[pp]; }
+    else for (const id of keys(X.dfight)) if (rngFor(us, 'cong.dyield', key + '/' + id, w.day).f() < expit(BRINK.give + BRINK.near * (1 - left / 60) - X.dfight[id])) delete X.dfight[id];
     if (!live0) debtMeasure(w, fy, w.day + 2, debtWhy(us));
     const again = left > 25 ? w.day + Math.round(left * 0.45) : left > 8 ? b.dl - 4 : 0; if (again) schedule(w, again, 'debt', `${fy}:p`); return;
   }
-  if (k === 'b') { if (!b.dlc) return; b.dlc.sev = r4(Math.min(1, b.dlc.sev + 0.08)); nudge(w, { ap: -1.4, apk: 5 }); for (const id of keys(X.dfight)) if (rngFor(us, 'cong.dyield', key + '/' + id, w.day).f() < 0.55) delete X.dfight[id]; if (!live0) debtMeasure(w, fy, w.day, debtWhy(us)); for (const m of us.fed.msr.filter((x) => x.k === 'debt')) rush(w, m); sweep(us); refresh(us); if (b.dlc) schedule(w, w.day + 2, 'debt', key); return; }
+  if (k === 'b') { if (!b.dlc) return; b.dlc.sev = r4(Math.min(1, b.dlc.sev + BRINK.sev)); nudge(w, { ap: -BRINK.ap, apk: 5 }); for (const id of keys(X.dfight)) if (rngFor(us, 'cong.dyield', key + '/' + id, w.day).f() < BRINK.late) delete X.dfight[id]; if (!live0) debtMeasure(w, fy, w.day, debtWhy(us)); for (const m of us.fed.msr.filter((x) => x.k === 'debt')) rush(w, m); sweep(us); refresh(us); if (b.dlc) schedule(w, w.day + 2, 'debt', key); return; }
   if (left > 0) return;
   // az utolsó nap: a kitartás csak akkor folytatódhat, ha a feltartóztató tömb kongresszusi vezetése kitalált (normaszegő lépés); egyébként a tömb enged
-  for (const id of keys(X.dfight)) { const hard = blocFict(us, id) && rngFor(us, 'cong.brink', key + '/' + id, w.day).f() < 0.1 * clamp01(X.dfight[id] - 0.8); if (!hard) delete X.dfight[id]; }
+  for (const id of keys(X.dfight)) { const hard = blocFict(us, id) && rngFor(us, 'cong.brink', key + '/' + id, w.day).f() < BRINK.last * clamp01(X.dfight[id] - BRINK.from); if (!hard) delete X.dfight[id]; }
   // az utolsó napon legfeljebb négy szavazási kísérlet van; ha kitartó tömb nélkül is elbuknak, a rendkívüli pénzügyi intézkedések tartalékából három nap haladék marad (modellfeltevés)
   for (let i = 0; i < 4 && !(b.dl > w.day); i++) { if (!us.fed.msr.some((m) => m.k === 'debt')) debtMeasure(w, fy, w.day, debtWhy(us)); for (const m of us.fed.msr.filter((x) => x.k === 'debt')) rush(w, m); sweep(us); refresh(us); }
   if (b.dl > w.day || !b.dl) return;
   if (!keys(X.dfight).length) { b.dl = w.day + 3; schedule(w, b.dl, 'debt', String(fyOf(w, b.dl))); return; }
-  b.dlc = { from: w.day, sev: 0.5 }; count(w, 'cong.breach'); nudge(w, { ap: -3, apk: 5 });
+  b.dlc = { from: w.day, sev: BRINK.sev0 }; count(w, 'cong.breach'); nudge(w, { ap: -BRINK.ap0, apk: 5 });
   usLog(w, { k: 'debt', lv: 'F', t: 'A szövetségi kormány elérte az adósságplafont, és a felek nem jutottak megállapodásra.', why: [...debtWhy(us), `kitart a feltételei mellett: ${keys(X.dfight).map((p) => short(us, p)).join(', ')}`], fx: ['a kötelezettségek teljesítése veszélybe került'], p: keys(X.dfight), wt: 0.95 });
   note(w, 'crisis', 'debt:' + fy); schedule(w, w.day + 1, 'debt', `${fy}:b`);
 });
 /** Kitalált-e a tömb kongresszusi vezetése abban a kamarában, ahol a tömb feltartóztathatja az ügyet. */
 function blocFict(us: UsState, b: PartyId): boolean { const L = us.fed.lead, h = lead1(us, 'H') === b ? L.spk : L.hmin, s = lead1(us, 'S') === b ? L.smaj : L.smin; return isFict(h) && isFict(s); }
-/** A plafon emelése: a következő választás utáni időszakig elegendő mértékben (modellfeltevés; mérce: 2013 és 2025 között egy-egy emelés vagy felfüggesztés 3–30 hónapra szólt). */
+/** A plafon emelése: a következő választás utáni időszakig elegendő mértékben (modellfeltevés; mérce (az adatcsomag `debtLimitAt` sora): 2013 és 2025 között egy-egy emelés vagy felfüggesztés 3–30 hónapra szólt). */
 function raise(w: World, fx: string[], m: UsMeasure): void {
   const us = usOf(w), b = us.fed.bud, X = ext(us), mo = 13 + rngFor(us, 'cong.lim', 'lim', w.day).int(0, 17), g = nominal(w) / 12; let d = b.debt; for (let i = 0; i < mo; i++) d = d * (1 - g) + (b.out - b.rev) / 12;
   b.lim = r4(Math.max(b.lim, d * (1 + g * mo) + 0.002)); X.dfight = {}; count(w, 'cong.debt'); fx.push(`a plafon a GDP ${pct(b.lim, 0)}-ára emelkedett`);
@@ -1090,7 +1156,7 @@ function ranked(us: UsState, ch: 'H' | 'S', id: PartyId, key: string, day: numbe
 function leaders(w: World, fresh: boolean): void {
   const us = usOf(w), F = us.fed, X = ext(us), used = new Set<Pid>(), next: Record<string, Pid> = {}, info: Record<string, LeadInfo> = {}, side = (p: (typeof POSTS)[number]): PartyId | '' => (p.r === 'm' ? lead1(us, p.ch) : minority(us, p.ch));
   // 1. aki a posztját megtartja: ugyanaz a poszt, továbbra is tag, a pártja ugyanabban a szerepben van
-  for (const P of POSTS) { const h = F.lead[P.k], i = X.lead[P.k], pa = side(P); if (!h || h === UNKNOWN || !i || !pa || i.p !== pa || !seatsOf(us, P.ch).ix.has(h)) continue; if (fresh && isFict(h) && challenged(w, P.k, pa, h)) continue; next[P.k] = h; info[P.k] = i; used.add(h); }
+  for (const P of POSTS) { const h = F.lead[P.k], i = X.lead[P.k], pa = side(P); if (!h || h === UNKNOWN || !i || !pa || i.p !== pa || !seatsOf(us, P.ch).ix.has(h)) continue; if (fresh && isFict(h) && challenged(w, P.k, pa, h)) continue; next[P.k] = h; info[P.k] = fresh && isReal(h) ? { ...i, s: 'cont' } : i; used.add(h); }
   // 2. a 120. Kongresszus dokumentált (kezdőnap előtt bejelentett) vezetői
   if (fresh && us.d0 < congressStart(w, 2027) && F.cong.no === 120) for (const l of D.fedLeadership(120)) {
     const P = POSTS.find((x) => x.k === l.key); if (!P || l.row < 0 || (l.status > 1 && !(l.key === 'spk' && l.status === 2))) continue; const h = 'r' + D.fedPersonKey(l.row), pa = side(P), seat = (P.ch === 'H' ? F.hou : F.sen).find((s) => s.h === h);
@@ -1433,7 +1499,7 @@ checker('congress:cells', (_w, us, bad) => {
 });
 checker('congress:control', (_w, us, bad) => {
   if (!us.x?.congress || us.on !== 1) return; const F = us.fed; for (const ch of ['H', 'S'] as const) { const a = (ch === 'H' ? F.ctl.h : F.ctl.s).join(), b = control(us, ch).join(); if (a !== b) bad(`${ch}: a többség (${a || 'nincs'}) eltér az összetételből számolttól (${b || 'nincs'})`); }
-  const mem = new Set([...F.hou, ...F.sen].map((s) => s.h)); for (const P of POSTS) { const h = F.lead[P.k]; if (h === undefined || h === VACANT) bad(`${P.k}: hiányzó vezetői poszt`); else if (h !== UNKNOWN) { if (!mem.has(h)) bad(`${P.k}: a vezető nem tagja a Kongresszusnak`); const i = us.x.congress!.lead[P.k]; if (!i) bad(`${P.k}: hiányzó adatok`); else if (isReal(h) && i.s === 'sim') bad(`${P.k}: valós személy szimulált vezetői posztban`); } }
+  const mem = new Set([...F.hou, ...F.sen].map((s) => s.h)); for (const P of POSTS) { const h = F.lead[P.k]; if (h === undefined || h === VACANT) bad(`${P.k}: hiányzó vezetői poszt`); else if (h !== UNKNOWN) { if (!mem.has(h)) bad(`${P.k}: a vezető nem tagja a Kongresszusnak`); const i = us.x.congress!.lead[P.k]; if (!i) bad(`${P.k}: hiányzó adatok`); else if (isReal(h) ? i.s === 'sim' : i.s !== 'sim') bad(`${P.k}: a poszt eredete (${i.s}) nem illik a betöltőjéhez`); else if ((i.s === 'pend' && F.cong.no !== 120) || (i.s === 'doc' && F.cong.from > us.d0)) bad(`${P.k}: a(z) ${F.cong.no}. Kongresszusban nem lehet az eredet ${i.s}`); } }
   const inCh = { H: new Set([...F.hou, ...F.del].map((s) => s.h)), S: new Set(F.sen.map((s) => s.h)) };
   for (const c of F.com) {
     const L = sidesOf(c), seen = new Set<Pid>(); if (c.r[0] + c.r[1] !== sizeOf(c.k)) bad(`${c.k}: a bizottság mérete ${c.r[0] + c.r[1]}, az adatcsomag szerint ${sizeOf(c.k)}`);
@@ -1445,5 +1511,5 @@ checker('congress:control', (_w, us, bad) => {
 checker('congress:budget', (w, us, bad) => {
   if (!us.x?.congress || us.on !== 1) return; const b = us.fed.bud, F = us.fed; if (F.pol.length !== DOMAINS.length || F.pol.some((v) => !(v >= 0 && v <= 1))) bad('a szövetségi szakpolitika állása kívül esik a 0…1 tartományon');
   if ((b.stt === 'lapse') !== (b.shut !== undefined)) bad('a leállás jele nem egyezik a finanszírozás állapotával'); if (!b.shut && b.until < w.day) bad('lejárt finanszírozás leállás nélkül'); if (!us.el.cal.some((c) => c[1] === 'fund')) bad('nincs kitűzött finanszírozási határidő');
-  if (b.dl && !us.el.cal.some((c) => c[1] === 'debt')) bad('nincs kitűzött adósságplafon-határidő'); if (F.imp && isReal(F.imp.p)) bad('valós személy felelősségre vonása'); if ((F.imp !== undefined) !== F.msr.some((m) => m.k === 'imp')) bad('a felelősségre vonás ügye és állapota eltér');
+  if (b.hist.length > 60) bad(`${b.hist.length} pénzügyi év a leállások történetében`); if (b.dl && !us.el.cal.some((c) => c[1] === 'debt')) bad('nincs kitűzött adósságplafon-határidő'); if (F.imp && isReal(F.imp.p)) bad('valós személy felelősségre vonása'); if ((F.imp !== undefined) !== F.msr.some((m) => m.k === 'imp')) bad('a felelősségre vonás ügye és állapota eltér');
 });

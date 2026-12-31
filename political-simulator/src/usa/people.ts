@@ -270,6 +270,14 @@ const part = (p: UsPerson, from: number, n: number): number[] => { const o: numb
 export function traits(p: UsPerson): number[] { need1(p); return part(p, 0, 7); }
 export function ownPos(p: UsPerson): number[] { need1(p); const g = p.g; return [get1(g, 7) / 63, get1(g, 8) / 63, get1(g, 9) / 63, get1(g, 10) / 63]; }
 export function ownSty(p: UsPerson): number[] { need1(p); return part(p, 11, 3); }
+/**
+ * Egy most kiválasztott, tisztséget még nem viselt kitalált személy saját iránya a `to` irány felé, a távolság `k` hányadával (0…1): a jelölő hivatal nem átlagos párttagot, hanem a célzott irányhoz közel állót keres.
+ * Csak a létrehozás napján hívható; tisztségben ülő személyen hiba (az üléslapok gyorsítótára a vonásszövegre épül).
+ */
+export function lean4(w: World, pid: Pid, to: readonly number[], k: number): void {
+  const p = need(w, pid, 'lean4'); if (p.of !== undefined || p.car.length) throw new Error('csak új, tisztséget nem viselt személy iránya igazítható: ' + pid); const x = ownPos(p); let s = '';
+  for (let a = 0; a < 4; a++) s += A64[clamp(Math.round(63 * (x[a] + clamp01(k) * (to[a] - x[a]))), 0, 63)]; p.g = p.g.slice(0, 7) + s + p.g.slice(11);
+}
 function need1(p: UsPerson): void { if (!isFict(p.id)) throw new Error('csak kitalált személynek vannak vonásai: ' + p.id); }
 
 /** A személyt érintő bejegyzés szintje: a tisztségé, annak híján az utolsó pályaállomásé. */
@@ -339,16 +347,18 @@ export function scandal(w: World, pid: Pid, sev: number, why: string[]): void {
 export function retire(w: World, pid: Pid, why: string[]): void {
   const p = need(w, pid, 'retire'); if (p.dead !== undefined || p.out !== undefined) return;
   const of = p.of, top = topRung(p), lv = levelFor(p);
+  p.out = w.day; FATE++; // a megüresedés előtt: a hely azonnali betöltése már ne hívja vissza
   if (of) vacate(w, of, 'resign', { why, quiet: 1 });
-  p.out = w.day; FATE++; p.seen = w.day; delete p.sc; count(w, 'person.out');
+  p.seen = w.day; delete p.sc; count(w, 'person.out');
   // a tisztség nélküli, magasabb tisztséget soha nem viselt személyek csendben távoznak
   if (of || top >= 3) usLog(w, { k: 'person', lv, t: of ? '{p0} lemondott tisztségéről, és visszavonult a közélettől: {o0}.' : '{p0} visszavonult a közélettől.', why, a: [pid], o: of ? [of] : undefined, p: [p.p], wt: 0.15 + 0.08 * Math.max(0, top) });
 }
 export function die(w: World, pid: Pid): void {
   const p = need(w, pid, 'die'); if (p.dead !== undefined) return;
   const of = p.of, top = topRung(p), lv = levelFor(p), age = yearOf(w.day) - p.b, why = [`életkora ${age} év`, `az ilyen korúak éves halálozási aránya ${pct(yearRate(p.sx, age, yearOf(w.day)))}`];
+  p.dead = w.day; p.out ??= w.day; FATE++; // a megüresedés előtt: a hely azonnali betöltése már ne találja élőnek
   if (of) vacate(w, of, 'dead', { why, quiet: 1 });
-  p.dead = w.day; FATE++; p.seen = w.day; p.out ??= w.day; delete p.sc; count(w, 'person.dead');
+  p.seen = w.day; delete p.sc; count(w, 'person.dead');
   if (of || top >= 3) usLog(w, { k: 'person', lv, t: of ? '{p0} hivatali ideje alatt elhunyt: {o0}.' : '{p0} elhunyt.', why, a: [pid], o: of ? [of] : undefined, p: [p.p], wt: (of ? 0.25 : 0.12) + 0.08 * Math.max(0, top) });
 }
 /** Visszatérés a közéletbe (korábban visszavonult vagy vereséget szenvedett kitalált személy újra indulhat). */

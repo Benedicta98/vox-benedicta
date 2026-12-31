@@ -52,7 +52,7 @@ test('a kezdőállapot teljes és érvényes: 12 terület, költségvetés, gazd
   for (const u of us.st) { assert.equal(u.pol.length, DOMAINS.length); assert.ok(u.bud.exp > 0.04 && u.bud.exp < 0.35, u.id); assert.equal(u.ap, 50); }
   const med = (p: string, d: number): number => { const a = us.st.filter((u) => u.tri === p).map((u) => u.pol[d]).sort((x, y) => x - y); return a[a.length >> 1]; };
   for (let d = 0; d < 12; d++) assert.ok(med(A, d) < med(B, d) - 0.05, DOMAINS[d]);
-  assert.equal(S.polBasis(0, 0), 'ind'); assert.equal(S.polBasis(0, 7), 'hist'); assert.equal(S.polBasis(54, 0), 'none');
+  assert.equal(S.polBasis(us, 0, 0), 'ind'); assert.equal(S.polBasis(us, 0, 7), 'hist'); assert.equal(S.polBasis(us, 54, 0), 'none');
   // a legfelsőbb bíróságok kezdőnapi aránya a dokumentált összetételből
   const c = D.stateCourts().find((x) => x.st === st('AL'))!; assert.equal(us.st[st('AL')].ct, Math.round((c.balance!.d / (c.balance!.d + c.balance!.r)) * 1e4) / 1e4);
 });
