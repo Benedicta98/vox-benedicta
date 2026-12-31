@@ -466,7 +466,7 @@ export interface UsRace {
   why?: string[];
 }
 /** Lezárt eredmény (pártonkívüli tisztségnél `wp` és az `sh` pártjai helyén `~` áll). `w`: a győztes; `wn`: a neve, ha nem valós személy (a tár ritkítása után is megmarad); `sh`: [párt, arány] a legnagyobbak, `m`: különbség, `to`: részvétel, `inc`: `w` a hivatalban lévő nyert, `l` vesztett, `o` nyitott hely. */
-export interface UsResult { d: number; of: OfficeKey; lv: UsLevel; st: number; w: Pid; wn?: string; wp: PartyId; sh: [PartyId, number][]; m: number; to: number; inc?: 'w' | 'l' | 'o'; flip?: [PartyId, PartyId]; sp?: 1; run?: 1; rc?: 1; why: string[] }
+export interface UsResult { d: number; of: OfficeKey; lv: UsLevel; st: number; w: Pid; wn?: string; /** a győztes a fiktív világmodul jelölését viseli (`UsPerson.fic`): a név a személy törlése után is jelölve marad */ fic?: 1; wp: PartyId; sh: [PartyId, number][]; m: number; to: number; inc?: 'w' | 'l' | 'o'; flip?: [PartyId, PartyId]; sp?: 1; run?: 1; rc?: 1; why: string[] }
 
 /** Elnökjelölési folyamat egy pártban. `c`: jelöltek (mindig kitalált személyek, kivéve az újraindulásra jogosult hivatalban lévő elnököt) küldöttszámmal; `stg`: `inv` láthatatlan előválasztás, `prim` előválasztási időszak, `conv` konvenció, `done`. */
 export interface UsNomination {

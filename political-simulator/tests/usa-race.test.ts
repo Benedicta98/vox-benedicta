@@ -14,7 +14,7 @@ import { CAPS, type OfficeKey, type UsCand, type UsRace, type UsState } from '..
 import { USPS, parseOffice, stOf } from '../src/usa/office.ts';
 import { electionDay, nextRegular, raceRules, setRule, termStart } from '../src/usa/rules.ts';
 import { chamber, electOf, holder, officesOf, stations } from '../src/usa/seats.ts';
-import { isFict, create, isReal, person, realCanRun, realLeaves } from '../src/usa/people.ts';
+import { isFict, create, isReal, person, realCanRun, realLeaves, setMe, stored } from '../src/usa/people.ts';
 import { lean } from '../src/usa/voters.ts';
 import { nextDue } from '../src/usa/calendar.ts';
 import { counted } from '../src/usa/log.ts';
@@ -212,4 +212,33 @@ test('arányok több cikluson: újraválasztás, nyitott helyek, jelölést vesz
   assert.equal(H.length, 6); const B = benchmarks() as { house: { inc_reelect_rate_all: number; inc_reelect_rate_range: number[]; flip_rate_range: number[] }; senate: { inc_reelect_rate_range: number[] } }, re = sum((h) => h.inc![1]) / sum((h) => h.inc![0]), rs = sum((h) => h.inc![3]) / sum((h) => h.inc![2]), fl = sum((h) => h.fl![0]) / (435 * H.length), un = sum((h) => h.unc!) / (435 * H.length), pr = counted(us, 'race.prim.H') / Math.max(1, counted(us, 'race.run.H') + counted(us, 'race.prim.H'));
   assert.ok(re > B.house.inc_reelect_rate_range[0] - 0.03 && re <= B.house.inc_reelect_rate_range[1], `Ház újraválasztás ${re}`); assert.ok(rs > B.senate.inc_reelect_rate_range[0] && rs <= 1, `Szenátus újraválasztás ${rs}`); assert.ok(fl > B.house.flip_rate_range[0] && fl < B.house.flip_rate_range[1], `pártváltó helyek ${fl}`); assert.ok(un > 0.04 && un < 0.22, `ellenjelölt nélkül ${un}`); assert.ok(pr > 0.003 && pr < 0.05, `jelölést vesztők ${pr}`);
   assert.deepEqual(validate(w), []);
+});
+
+test('név nélküli személykulcs: a hívótól kapott név nem hat a verseny sorsolásaira; a kulcs `~c:` kezdetű és egyedi; a fikciójel az eredménysorra is rákerül', () => {
+  const of = 'H:OH-1', st = stOf('OH'), G = 'AbCdEfGhIjKlMn';
+  /** Ugyanaz a verseny két azonos világban: a kitalált jelölt neve tér el, minden más azonos. */
+  const run = (name: string, lk?: string): { sh: [string, number][]; m: number; wn?: string; fic?: 1; w: string } => {
+    const w = spring(); clear(w); const a = create(w, { st, party: D, key: 'nevproba', name, sx: 0, b: 1980, g: G, q: 0.1, fic: 1, ...(lk ? { lk } : {}) })!, b = create(w, { st, party: R, key: of + '@ellenfel', sx: 0, b: 1975 })!;
+    assert.equal(a.lk, lk); if (lk) assert.equal(stored(w.us!, lk)?.id, a.id);
+    const r = open(w, of, E28, { force: 1 })!; r.c = []; r.open = 1; delete r.pd; delete r.prd; r.stg = 'field'; enter(w, r, a.id, D, { q: 0.1, m: 0 }); enter(w, r, b.id, R, { q: 0, m: 0 });
+    decide(w, r, 'prim'); const x = decide(w, r, 'gen')!; return { sh: x.sh, m: x.m, wn: x.wn, fic: x.fic, w: x.w === a.id ? 'a' : 'b' };
+  };
+  const k1 = run('Próba Elemér', '~c:proba/1'), k2 = run('Egészen Más Név', '~c:proba/1'); assert.deepEqual(k1.sh, k2.sh, 'azonos kulccsal a név nem számít'); assert.equal(k1.m, k2.m);
+  const n1 = run('Próba Elemér'), n2 = run('Egészen Más Név'); assert.notDeepEqual(n1.sh, n2.sh, 'kulcs nélkül a sorsolás a névből indul');
+  // a győztes kitalált szereplő fikciójele az eredménysoron is megmarad; a másik jelölt győzelménél nincs ilyen mező
+  for (const x of [k1, k2, n1, n2]) { if (x.w === 'a') assert.equal(x.fic, 1); else assert.ok(!('fic' in x) || x.fic === undefined); }
+  const strong = (() => { const w = spring(); clear(w); const a = create(w, { st, party: D, key: 'nevproba2', name: 'Győztes Jelölt', sx: 0, b: 1980, fic: 1, lk: '~c:proba/2' })!, b = create(w, { st, party: R, key: of + '@ellenfel', sx: 0, b: 1975 })!; const r = open(w, of, E28, { force: 1 })!; r.c = []; r.open = 1; delete r.pd; delete r.prd; r.stg = 'field'; enter(w, r, a.id, D, { q: 1, m: 60 }); enter(w, r, b.id, R, { q: -1, m: -60 }); decide(w, r, 'prim'); const x = decide(w, r, 'gen')!; return { x, a, b, w }; })();
+  if (strong.x.w === strong.a.id) { assert.equal(strong.x.fic, 1); assert.equal(strong.x.wn, 'Győztes Jelölt'); } else assert.ok(strong.x.fic === undefined);
+  // hibás és foglalt kulcs
+  const w = spring(); assert.throws(() => create(w, { st, party: D, key: 'k1', lk: 'H:OH-1@2028' }), /személykulcs/); assert.throws(() => create(w, { st, party: D, key: 'k2', lk: '~H:OH-1@2028' }), /személykulcs/);
+  assert.ok(create(w, { st, party: D, key: 'k3', lk: '~c:proba/3' })); assert.throws(() => create(w, { st, party: D, key: 'k4', lk: '~c:proba/3' }), /személykulcs/); assert.deepEqual(validate(w), []);
+});
+
+test('a játékos személyének jelölése: legfeljebb egy; valós és elhunyt személy nem jelölhető; a jelölés törölhető', () => {
+  const w = spring(), us = w.us!, st = stOf('OH'), a = create(w, { st, party: D, key: 'jatekos-a' })!, b = create(w, { st, party: R, key: 'jatekos-b' })!;
+  setMe(w, a.id); assert.equal(a.me, 1); assert.deepEqual(validate(w), []);
+  setMe(w, b.id); assert.ok(!('me' in a)); assert.equal(b.me, 1); assert.equal(Object.values(us.ppl.a).filter((p) => p.me).length, 1); assert.deepEqual(validate(w), []);
+  setMe(w, b.id); assert.equal(b.me, 1); setMe(w, null); assert.equal(Object.values(us.ppl.a).filter((p) => p.me).length, 0);
+  const real = Object.values(us.fed.lead).find((h) => typeof h === 'string' && isReal(h)) as string | undefined ?? holder(us, 'P')!.h; assert.ok(isReal(real)); assert.throws(() => setMe(w, real), /valós/); assert.throws(() => setMe(w, 'f999999'), /nincs ilyen/);
+  b.dead = w.day; assert.throws(() => setMe(w, b.id), /elhunyt/); assert.equal(Object.values(us.ppl.a).filter((p) => p.me).length, 0);
 });

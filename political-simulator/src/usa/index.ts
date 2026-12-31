@@ -13,15 +13,19 @@ import { buildRoot } from './init.ts';
 import { buildFiction, type FicOpts } from './fiction.ts';
 import { careerExec } from './career.ts';
 import { sandboxExec } from './sandbox.ts';
+import { effortMonth, fictionExec, type FicCommand } from './fiction-cmd.ts';
 import './wire.ts';
 
 export { usHas, usOn, usPlay } from './util.ts';
 export { validate } from './check.ts';
 
+/** A fiktív világmodul parancsa (`fic-` vagy `sb-fic-` kezdetű); a modul a fiction-cmd.ts-ben hajtja végre. */
+const isFic = (c: UsCommand | FicCommand): c is FicCommand => c.c.startsWith('fic-') || c.c.startsWith('sb-fic-');
 /** A játékos és a homokozó parancsai. Visszatérés: `null` siker esetén, különben a hiba magyar szövege. */
-export function usExec(w: World, c: UsCommand): string | null {
+export function usExec(w: World, c: UsCommand | FicCommand): string | null {
   if (!w.us) return 'Ebben a világban nincs részletes amerikai modell.';
   resetQueue();
+  if (isFic(c)) return fictionExec(w, c);
   return c.c.startsWith('sb-') ? sandboxExec(w, c) : careerExec(w, c);
 }
 
@@ -65,6 +69,7 @@ export function usMonth(w: World): void {
   const us = w.us; if (!us) return;
   resetQueue();
   run('month', w);
+  effortMonth(w); // a fiktív világmodul játékosának havi időbeosztása (modul vagy játékos nélkül nem tesz semmit)
   us.at.m = w.day;
   run('sync', w);
 }

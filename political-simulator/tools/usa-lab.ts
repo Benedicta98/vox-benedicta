@@ -6,6 +6,8 @@
  *            node tools/usa-lab.ts valasztas [mag,mag,…] [évek=100] [fájl]   – a választások jelentése (tools/usa-lab-elections.ts)
  *            node tools/usa-lab.ts intezmeny [mag,mag,…] [évek=40] [fájl]    – az intézmények jelentése (egy folyamat, a magok egymás után; a nyers mérés a fájlba kerül)
  *            node tools/usa-lab.ts intezmeny fajl <fájl>[,<fájl>…]           – jelentés korábbi mérésekből
+ *            node tools/usa-lab.ts telepules [mag,mag,…] [évek=25] <fájl> --fic <modul>[:<megye>[:<eltolás>]] – a kitalált település hosszú futásai (tools/fic-lab.ts)
+ * A `--fic` kapcsoló az első és az `intezmeny` alakkal is használható: ugyanaz a mérés bekapcsolt világmodullal.
  */
 import { cpus, loadavg } from 'node:os';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -27,8 +29,11 @@ import { rulingOf, vacancies } from '../src/usa/scotus.ts';
 import { publicPos } from '../src/usa/states.ts';
 import { skew } from '../src/usa/census.ts';
 import { health } from '../src/usa/evolution.ts';
+import type { FicOpts } from '../src/usa/fiction-types.ts';
 import { apportionmentYears, ballotMeasures2026, clotureCounts, countyCols, debtLimitHistory, fedCabinetHistory, fedJustices, midDecadeMaps, seatsByCensus, shutdowns, vetoCounts } from '../src/usa/data.ts';
 
+/** `--fic <modul>[:megye[:eltolás]]`: a kapcsoló kikerül a paraméterek közül, a többi helye nem változik. */
+const FIC: { fic?: FicOpts } = await (async () => { const i = process.argv.indexOf('--fic'); if (i < 0) return {}; const v = process.argv[i + 1]; if (!v) throw new Error('--fic után a modul azonosítója kell'); process.argv.splice(i, 2); return { fic: (await import('./fic-lab.ts')).parseFic(v) }; })();
 const pc = (x: number, d = 1): string => (100 * x).toFixed(d) + '%';
 
 // ================================================================ intézményi jelentés
@@ -67,7 +72,7 @@ function dispersion(us: UsState, y: number): Disp {
 }
 
 function measureInst(seed: string, years: number): InstRun {
-  const w = newGame({ seed, mode: 'observer', country: 'HUN' }); initUs(w); const us = w.us!, y0 = ymd(w.day).y, d0 = w.day, end = dayOf(y0 + years, 1, 2);
+  const w = newGame({ seed, mode: 'observer', country: 'HUN' }); initUs(w, FIC); const us = w.us!, y0 = ymd(w.day).y, d0 = w.day, end = dayOf(y0 + years, 1, 2);
   const R: InstRun = { seed, years, done: 0, ms: [], load: [], cong: [], shut: [], dsp: [], debt: [], vac: [], cr: [], full: [0, 0], terms: [], jud: [0, 0, 0, 0], dec: [], disp: [], rules: {}, first: {}, same: {}, loc: [], pw: [], cen: [], plans: [], npv: [], hp: [], am: {}, adm: {}, s: {}, jan: [0, 0], any: [0, 0], bad: [] };
   const seenDec = new Set<string>(), seenBad = new Set<string>(), S = us.st.map((_, i) => i).filter((i) => us.st[i].k === 'state'), before = S.map((i) => ELECT_RULES.map((k) => String(stRule(w, i, k)))), start = before.map((r) => r.slice());
   let hs = us.st.map((u) => u.hs), plan = us.geo.cd, stand = 0, apps = 0, judged = [0, 0], wall = 0, cpu = 0;
@@ -174,14 +179,15 @@ function institutions(argv: readonly string[]): void {
   for (const s of seeds) { runs.push(measureInst(s, years)); if (argv[2]) writeFileSync(argv[2], JSON.stringify(runs)); } console.log(reportInst(runs));
 }
 
-if (process.argv[2] === 'valasztas') { await (await import('./usa-lab-elections.ts')).main(process.argv.slice(3)); process.exit(0); }
+if (process.argv[2] === 'telepules') { const L = await import('./fic-lab.ts'), [seeds = 'f1,f2,f3', years = '25', file] = process.argv.slice(3); if (!FIC.fic || !file) throw new Error('telepules: --fic <modul> és fájl kell'); L.runAll(seeds, file, (s) => L.engineRun(FIC.fic!, s, Number(years))); process.exit(0); }
+if (process.argv[2] === 'valasztas') { if (FIC.fic) throw new Error('a választási jelentés a világmodul nélkül készül'); await (await import('./usa-lab-elections.ts')).main(process.argv.slice(3)); process.exit(0); }
 if (process.argv[2] === 'intezmeny') { institutions(process.argv.slice(3)); process.exit(0); }
 const seed = process.argv[2] ?? 'usa-lab', years = Number(process.argv[3] ?? 12), log = (...a: unknown[]): void => console.log(...a);
 const make = (s: string): World => newGame({ seed: s, mode: 'observer', country: 'HUN' }), size = (x: unknown): number => JSON.stringify(x)?.length ?? 0;
 const q = (a: number[], p: number): number => a[Math.min(a.length - 1, Math.floor(a.length * p))] ?? 0;
 
 // ---------------------------------------------------------------- építési idő
-const worlds = Array.from({ length: 9 }, (_, i) => make(i ? `${seed}/${i}` : seed)), T = worlds.map((w) => { const t = performance.now(); initUs(w); return performance.now() - t; });
+const worlds = Array.from({ length: 9 }, (_, i) => make(i ? `${seed}/${i}` : seed)), T = worlds.map((w) => { const t = performance.now(); initUs(w, FIC); return performance.now() - t; });
 const w = worlds[0], us = w.us!, warm = T.slice(1).sort((a, b) => a - b);
 
 // ---------------------------------------------------------------- kezdőállapot
@@ -197,7 +203,7 @@ const box = (u: UsState): Map<string, number> => new Map(Object.entries(u).map((
 const KINDS = ['csendes nap', 'vasárnap', 'hónap eleje', 'szerkezeti hónap', 'január 1.', 'naptári tétel napja'] as const, LIMIT = [0.02, 2, 12, 12, 12, 80];
 interface Times { S: number[][]; slow: [number, string][] }
 function timing(s: string): Times {
-  const o: Times = { S: KINDS.map(() => []), slow: [] }, v = make(s); initUs(v); const stop = v.day + 1461;
+  const o: Times = { S: KINDS.map(() => []), slow: [] }, v = make(s); initUs(v, FIC); const stop = v.day + 1461;
   while (v.day < stop) {
     v.day++; const t = ymd(v.day), cal = v.us!.el.cal, due = cal.length > 0 && cal[0][0] <= v.day; if (t.d === 1) labEconomy(v);
     const a = performance.now(); if (t.d === 1) usMonth(v); usDay(v); const ms = performance.now() - a, k = t.d === 1 ? (t.m === 1 ? 4 : t.m % 3 === 2 ? 3 : 2) : due ? 5 : weekday(v.day) === 0 ? 1 : 0; o.S[k].push(ms); o.slow.push([ms, iso(v.day)]);

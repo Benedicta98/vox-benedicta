@@ -374,7 +374,7 @@ test('setHome: csak tisztség és jelöltség nélküli kitalált személyre; a 
 });
 
 test('a fiktív modul helye: sorrend, csonk, jelölések', async () => {
-  const M = HOOKS.MODS as readonly string[]; assert.equal(M[M.indexOf('start') + 1], 'fiction'); assert.equal(M[M.indexOf('fiction') + 1], 'link'); assert.equal(HOOKS.wiring().filter((x) => x.endsWith(':fiction')).length, 0);
-  const w = newGame({ seed: 'fic', mode: 'observer', country: 'HUN' }); assert.throws(() => (initUs as (x: World, o?: unknown) => void)(w, { fic: { id: 'x' } }), /a fiktív világmodul még nincs bekötve/);
+  const M = HOOKS.MODS as readonly string[]; assert.equal(M[M.indexOf('start') + 1], 'fiction'); assert.equal(M[M.indexOf('fiction') + 1], 'link'); assert.ok(HOOKS.wiring().includes('month:fiction'));
+  const w = newGame({ seed: 'fic', mode: 'observer', country: 'HUN' }); assert.throws(() => (initUs as (x: World, o?: unknown) => void)(w, { fic: { id: 'x' } }), /ismeretlen kitalált település/);
   const v = at(dayOf(2027, 2, 3)), pos = [0.5, 0.5, 0.5, 0.5], sty = [0.7, 0.3, 0.3, 0.7], a = PARTIES.found(v, { n: 'Próba Lista', s: 'PL', pos, sty, only: 32, why: ['1 ok'], fic: 1 }); assert.equal(a.fic, 1); assert.ok(!('fic' in PARTIES.found(v, { n: 'Másik Lista', s: 'ML', pos, sty, only: 32, why: ['1 ok'] })));
 });

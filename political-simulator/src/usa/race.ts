@@ -901,7 +901,7 @@ function result(w: World, r: UsRace, C: readonly UsCand[], s: readonly number[],
   if (C.length < 2) why.push('1 jelölt indult'); else if (v.inc) why.push(`a hivatalban lévő többlete kb. ${pp(v.inc / 2)}`); else if (inc && inc !== W && inc.g !== undefined) why.push(`a hivatalban lévő aránya ${pct(inc.g)}`); else if (inc && inc !== W && inc.pr !== undefined) why.push(`a hivatalban lévő az előválasztáson esett ki ${pct(inc.pr)} aránnyal`); else why.push(`nyitott hely, ${C.length} jelölt`);
   why.push(`részvétel ${pct(to)}`); if (isFict(W.p) && Math.abs((v.q ?? 0) + (v.fit ?? 0)) > 0.04) why.push(`a jelölt ereje és iránya kb. ${pp(((v.q ?? 0) + (v.fit ?? 0)) / 2)}`);
   const x: UsResult = { d: w.day, of: r.of, lv: r.lv, st: r.st, w: W.p, wp: np ? NONPART : W.pa, sh, m: r4(m), to: r4(to), inc: W.inc ? 'w' : r.c.some((c) => c.inc && c.out === undefined) ? 'l' : 'o', why: why.slice(0, CAPS.why) };
-  const p = person(us, W.p); if (p) x.wn = p.n; if (!np && h !== undefined && h !== W.pa && h !== UNKNOWN && h !== NONPART && W.pa !== UNKNOWN && W.pa !== NONPART) x.flip = [h, W.pa];
+  const p = person(us, W.p); if (p) { x.wn = p.n; if (p.fic) x.fic = 1; } if (!np && h !== undefined && h !== W.pa && h !== UNKNOWN && h !== NONPART && W.pa !== UNKNOWN && W.pa !== NONPART) x.flip = [h, W.pa];
   if (r.sp) x.sp = 1; if (run) x.run = 1; if (r.rc) x.rc = 1; return x;
 }
 /** A hely eddigi pártja (üres helynél az utolsó betöltőé, ha ismert); összevont körzetben a győztes hivatalban lévő saját helyéé, különben az elsőé. */

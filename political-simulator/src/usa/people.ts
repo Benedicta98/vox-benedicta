@@ -195,6 +195,11 @@ export interface NewPerson {
   key: string;
   me?: 1;
   /**
+   * Név nélküli kulcs a személyhez kötött sorsolásokhoz (race.ts: `key`): `~c:` kezdetű, a világban egyedi. Nélküle ezek a sorsolások a névből és a születési évből indulnak, vagyis a hívótól kapott név
+   * átírása más eredményt adna. A `~c:` előtag kell, mert a többi `lk` értéket a seats.ts egy hely kulcsaként olvassa.
+   */
+  lk?: string;
+  /**
    * A tárolt 14 vonásjel (`UsPerson.g`: hét vonás, négy irány, három stílus) a hívótól: változatlanul kerül a tárba, és az első hétből számolódik a jelölti erő (ha `q` nincs megadva). A `create` minden sorsolása
    * akkor is ugyanabban a sorrendben lefut, ezért a többi jellemző nem függ tőle.
    */
@@ -227,10 +232,11 @@ export function create(w: World, o: NewPerson): UsPerson | null {
   const name = o.name === undefined ? undefined : o.name.trim().replace(/\s+/g, ' ');
   if (name !== undefined && (!name || name.length > 60 || /[{}<>"]/.test(name) || isRealName(name))) return null;
   if (o.g !== undefined && !SIGNS.test(o.g)) throw new Error('hibás vonásjelek: ' + o.g);
+  if (o.lk !== undefined && (!/^~c:[\w./:-]{1,40}$/.test(o.lk) || stored(us, o.lk))) throw new Error('hibás vagy már foglalt személykulcs: ' + o.lk);
   const r = rngFor(us, 'new', o.key), c = draw(r, k, y), z = r.n(), f = r.f();
   if (o.sx !== undefined) c.sx = o.sx; if (o.b !== undefined) c.b = o.b; if (o.g !== undefined) for (let i = 0; i < 7; i++) c.g[i] = get1(o.g, i);
   return add(w, {
-    n: name ?? usName(us, 'new/' + o.key, { st: o.st, sx: c.sx, b: c.b }), c, st: o.st, party: o.party, home: o.home, cu: o.cu, cau: o.cau, me: o.me, g: o.g, fic: o.fic,
+    n: name ?? usName(us, 'new/' + o.key, { st: o.st, sx: c.sx, b: c.b }), c, st: o.st, party: o.party, home: o.home, cu: o.cu, cau: o.cau, me: o.me, g: o.g, fic: o.fic, lk: o.lk,
     q: o.q ?? strength(c.g, RUNG[k], z), fame: o.fame ?? FAME[Math.max(0, RUNG[k] - 1)] * (0.4 + 0.6 * f),
   });
 }
@@ -260,6 +266,16 @@ export function setHome(w: World, pid: Pid, st: number, home: number): void {
   if (p.of !== undefined) throw new Error(`tisztségviselő nem költözhet (${p.of}): ${pid}`); if (running(us).has(pid) || us.nx.some((e) => e.h === pid)) throw new Error('versenyben induló vagy hivatalba lépésre váró személy nem költözhet: ' + pid);
   if (!us.st[st] || countyCols().st[home] !== st) throw new Error(`a megye nem a tagállamé: ${home} (${st})`);
   if (p.st === st && p.home === home) return; p.st = st; p.home = home; MOVED.set(us, homeStamp(us) + 1);
+}
+/**
+ * A játékos személyének kijelölése (`pid`) vagy a jelölés megszüntetése (`null`). Legfeljebb egy megjelölt személy van: a korábbi jelölés törlődik. Csak élő kitalált személy jelölhető.
+ * A megjelölt személyről a motor nem dönt: nem vonultatja vissza, nem ritkítja ki a tárból, nem indítja újra és nem lépteti vissza versenyben, és a tartalékból sem állítja jelöltnek.
+ */
+export function setMe(w: World, pid: Pid | null): void {
+  const us = usOf(w); if (pid !== null && need(w, pid, 'setMe').dead !== undefined) throw new Error('elhunyt személy nem lehet a játékosé: ' + pid);
+  let changed = false; for (const p of persons(us)) if (p.me && p.id !== pid) { delete p.me; changed = true; }
+  if (pid !== null) { const p = us.ppl.a[pid]; if (!p.me) { p.me = 1; changed = true; } }
+  if (changed) MOVED.set(us, homeStamp(us) + 1); // a megjelölt személy nem tartalék: a nap közös jelöltforrása újraépíti a tartalékot
 }
 /** Hányszor költözött tárolt személy ebben a világban a folyamat során: a nap közös jelöltforrása (race.ts: dayPool) ennek változásakor újraépíti a tagállamonkénti tartalékot. Csak gyorsítótárhoz; más világ költözései nem érintik. */
 const MOVED = new WeakMap<UsState, number>();
