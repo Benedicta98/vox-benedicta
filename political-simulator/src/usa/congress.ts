@@ -26,7 +26,7 @@
  *    ügyrendjét (vitalezárás, egyeztető eljárás) írja át az elfogadásakor (rules.ts: setRule).
  */
 import type { PartyId, World } from '../world/types.ts';
-import { CAPS, DOMAINS, UNKNOWN, VACANT, type MeasureKind, type MeasureResult, type MeasureStage, type OfficeKey, type Pid, type UsCommittee, type UsMeasure, type UsPerson, type UsState } from './types.ts';
+import { CAPS, DOMAINS, UNKNOWN, VACANT, type MeasureKind, type MeasureResult, type MeasureStage, type OfficeKey, type Pid, type UsCommittee, type UsMeasure, type UsParty, type UsPerson, type UsState } from './types.ts';
 import { dexp } from '../core/dmath.ts';
 import { dayOf, ymd } from '../core/calendar.ts';
 import type { Rng } from '../core/rng.ts';
@@ -39,7 +39,7 @@ import { OF, kindOf, parseOffice } from './office.ts';
 import * as D from './data.ts';
 import { schedule, unschedule } from './calendar.ts';
 import { congressStart, electionDay, fedNum, fedRule, setRule, type FedKey } from './rules.ts';
-import { holder, officeOf, tallyFed, vacate } from './seats.ts';
+import { caucusOf, heldStamps, holder, officeOf, vacate, type Tally } from './seats.ts';
 import { bump, giOf, isFict, ownPos } from './people.ts';
 import { caucusWith, currentNow, currents, discredit, dist, groupOf, label, live, mainAxis, polarisation, pushCurrent } from './parties.ts';
 import { DOMAIN_AXES, nudge } from './voters.ts';
@@ -194,7 +194,7 @@ export interface Proposal {
 }
 
 const dot = (a: readonly number[], b: readonly number[]): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
-const partyOf = (us: UsState, id: PartyId | ''): import('./types.ts').UsParty | undefined => (id ? us.par.find((p) => p.id === id) : undefined);
+function partyOf(us: UsState, id: PartyId | ''): UsParty | undefined { if (id) for (const p of us.par) if (p.id === id) return p; return undefined; }
 const short = (us: UsState, id: PartyId | ''): string => (id ? label(us, id).s : 'függetlenek');
 /** Egy rögzített kerettörtnek vagy `1/2`-nek megfelelő szükséges igenszavazat: `of` a viszonyítási létszám. A `1/2` a felénél több. */
 const needed = (frac: number, of: number): number => (Math.abs(frac - 0.5) < 1e-9 ? Math.floor(of / 2) + 1 : Math.ceil(frac * of - 1e-9));
@@ -210,21 +210,24 @@ const polar = (us: UsState): number => clamp(polarisation(us) / 0.925, 0.2, 1.6)
 /** Az országos közvélemény álláspontja egy területen: a kilenc népszámlálási körzet átlagos választóinak eszménypontja (env.V) népességgel súlyozva, a terület tengelysúlyaival. */
 export function publicPos(us: UsState, dom: number): number { return clamp01(dot(DOMAIN_AXES[dom], publicIdeal(us))); }
 function publicIdeal(us: UsState): number[] {
-  const V = us.env.V, dv = D.leanStateDivisions(), o = [0, 0, 0, 0]; if (V.length < 68) return [0.5, 0.5, 0.5, 0.5]; let W = 0;
-  for (let s = 0; s < 51; s++) { const p = us.st[s].pop || 1, d = dv[s]; if (!(d >= 1 && d <= 9)) continue; W += p; for (let a = 0; a < 4; a++) o[a] += p * V[4 * (7 + d) + a]; }
-  return o.map((v) => v / W);
+  const V = us.env.V, dv = D.leanStateDivisions(); if (V.length < 68) return [0.5, 0.5, 0.5, 0.5]; let W = 0, a = 0, b = 0, c = 0, e = 0;
+  for (let s = 0; s < 51; s++) { const p = us.st[s].pop || 1, d = dv[s]; if (!(d >= 1 && d <= 9)) continue; const i = 28 + 4 * d; W += p; a += p * V[i]; b += p * V[i + 1]; c += p * V[i + 2]; e += p * V[i + 3]; }
+  return [a / W, b / W, c / W, e / W];
 }
 
 // ================================================================ a kamarák összetétele (csoportok, soha nem egyének)
 
-/** Tagok egy csoportja: `g` a szavazási csoport (párt vagy `oth`), `b` a tömb, `n` a létszám, `x` az irány a négy tengelyen, `dv` eltolás minden területen (a párt szóródása), `f` a játékos egyedi szavazata. */
-interface Cluster { g: string; b: PartyId | ''; n: number; x: number[]; dv: number; real: boolean; me?: 1 }
-interface House { n: number; filled: number; C: Cluster[]; g: Record<string, number>; realBy: Record<string, number> }
+/**
+ * A kamara csoportjai párhuzamos tömbökben. Az első `nr` csoport valós tagoké (pártonként a szóródás öt része), utánuk a kitalált tagok sávjai. `cn` a létszám, `cg` a szavazási csoport (párt vagy `oth`) sorszáma a rendezett
+ * `gs` listában, `dv` eltolás minden területen (a párt szóródása), `me` a játékos egyedi csoportja (−1: nincs). A `build` minden hívásnál újraírja azt, ami nem csak az összetételtől függ: `X` az irány a négy
+ * tengelyen, `cb` a tömb sorszáma a `bs` listában.
+ */
+interface House { n: number; filled: number; g: Record<string, number>; realBy: Record<string, number>; gs: string[]; to?: Record<string, string>; nr: number; cn: Float64Array; cg: number[]; dv: Float64Array; me: number; X: (readonly number[])[]; cb: number[]; bs: (PartyId | '')[] }
 
 /** A párt valós tagjainak szóródása: öt egyenlő rész középső eltérése a párt középértékétől a DW-NOMINATE-becslések szerint, a fő tengely skálájára váltva. Személyhez nem kötött, nem tárolt összesítés. */
 const QUANT = 5;
-function spread(dev: number[], polK: number): number[] {
-  if (dev.length < QUANT) return [0]; dev.sort((a, b) => a - b); const m = dev[Math.floor(dev.length / 2)], o: number[] = [];
+function spread(dev: Float64Array, polK: number): number[] {
+  if (dev.length < QUANT) return [0]; dev.sort(); const m = dev[Math.floor(dev.length / 2)], o: number[] = [];
   for (let q = 0; q < QUANT; q++) { const a = Math.floor((q * dev.length) / QUANT), b = Math.floor(((q + 1) * dev.length) / QUANT); let s = 0; for (let i = a; i < b; i++) s += dev[i]; o.push((s / (b - a) - m) * polK); }
   return o;
 }
@@ -233,41 +236,107 @@ function scores(): Float64Array { if (!SCORE.length) { const a = new Float64Arra
 /** Egy pártegység a DW-NOMINATE skálán a fő tengely egységeiben (a kezdőnapi párttávolságból; modellfeltevés). */
 const NOMK = 0.38;
 
-/**
- * A tagok felosztása: csoportonként a valós tagok száma és a párt szóródása, a kitalált tagok saját iránya fő tengely szerinti sávonként. Csak a helyek betöltésétől (`us.sv`), az élő pártok listájától és a
- * független kitalált tagok frakciójától függ – a gyorsítótár ezeket ellenőrzi, így az eredményt soha nem változtatja meg.
- */
-interface Base { sv: number; par: string; cau: [UsPerson, PartyId | ''][]; n: number; filled: number; g: Record<string, number>; realBy: Record<string, number>; real: { g: string; n: number; q: number[] }[]; fict: { g: string; n: number; x: number[]; me?: 1 }[] }
-const BASE = new WeakMap<UsState, { H?: Base; S?: Base }>();
 /** A kitalált tagok sávjának szélessége a fő tengelyen (közelítés: a sávon belül a saját irányok átlaga számít). */
 const BAND = 0.05;
-function base(us: UsState, ch: 'H' | 'S'): Base {
-  let c = BASE.get(us); if (!c) BASE.set(us, (c = {})); const par = us.par.map((p) => (p.end === undefined ? p.id : '')).join(), o = c[ch]; if (o && o.sv === us.sv && o.par === par && o.cau.every(([p, v]) => (p.cau ?? '') === v)) return o;
-  const S = ch === 'H' ? us.fed.hou : us.fed.sen, real = new Map<string, number[]>(), fict = new Map<string, Base['fict'][number]>(), g: Record<string, number> = {}, rb: Record<string, number> = {}, sc = scores(), cau: Base['cau'] = []; let filled = 0;
-  for (const s of S) {
-    if (!s.h) continue; filled++;
-    const p = s.h === UNKNOWN || isReal(s.h) ? undefined : us.ppl.a[s.h], grp = groupOf(us, s.h, s.p === UNKNOWN ? '' : s.p); g[grp] = (g[grp] ?? 0) + 1;
-    if (!p) { rb[grp] = (rb[grp] ?? 0) + 1; let r = real.get(grp); if (!r) real.set(grp, (r = [])); const gi = giOf(s.h), v = gi >= 0 ? sc[gi] : NaN; if (v === v) r.push(v); continue; }
-    if (s.p === '') cau.push([p, p.cau ?? '']);
-    const own = ownPos(p), k = p.me ? 'me' : `${grp}/${100 + Math.floor(mainAxis(own) / BAND)}`; let f = fict.get(k); if (!f) fict.set(k, (f = { g: grp, n: 0, x: [0, 0, 0, 0] })); if (p.me) f.me = 1;
-    f.n++; for (let a = 0; a < 4; a++) f.x[a] += own[a];
-  }
-  const F = [...fict.keys()].sort().map((k) => { const f = fict.get(k)!; for (let a = 0; a < 4; a++) f.x[a] /= f.n; return f; });
-  return (c[ch] = { sv: us.sv, par, cau, n: S.length, filled, g, realBy: rb, real: [...real.keys()].sort().map((k) => ({ g: k, n: rb[k], q: spread(real.get(k)!, NOMK) })), fict: F });
+/**
+ * Egy kamara üléslapja helyenként: a legutóbb látott betöltő (`h`), párt (`p`) és kitalált személy (`who`, a vonásszöveg `t` és a játékosjel `my` másolatával), valamint az, ami csak ezektől függ: a kitalált tag iránya
+ * (`x`, 4 szám helyenként) és sávja (`band`), a valós tag DW-NOMINATE-becslése (`dw`, NaN: nincs), és személy → hely (`ix`; `dup`: valaki két helyen áll). Belőle készül igény szerint a csoportbeosztás (`house`) és a megoszlás
+ * (`tally`). Érvényesség: amíg az `us.sv` azonos, az üléslap érvényes; ha változott, a seats.ts bélyegei döntenek (`heldStamps`): azonos kongresszusi bélyegnél a helyek változatlanok;
+ * ha új, a helyek `h` és `p` mezője összevetődik; ha mindhárom új (tömeges változás, kézzel emelt `us.sv`, betöltés vagy másolás után), a tárolt személyek azonossága is. Az ülő kitalált tagok vonásszövege és játékosjele (`g`,
+ * `me`), amelyről a bélyegek nem tudnak, az `us.sv` változása utáni első `build` ellenőrzi (`gv`: melyik állásnál történt meg): csak a csoportbeosztás függ tőle. Csak a megváltozott helyek számolódnak újra. A pártlista (`par`: párt, kód, él-e) és a független
+ * kitalált tagok frakciója (`cau`) minden kérésnél összevetődik. Nem tárolt számítás, az eredményt soha nem változtatja meg.
+ */
+interface Seats {
+  sv: number; gv: number; at: [number, number, number]; miss: boolean; h: Pid[]; p: PartyId[]; who: (UsPerson | undefined)[]; t: string[]; my: boolean[]; x: Float64Array; band: Int16Array; dw: Float64Array; ix: Map<Pid, number>; dup: boolean;
+  par: UsParty[]; alive: boolean[]; code: (string | undefined)[]; lone: UsPerson[]; cau: (PartyId | '')[]; house?: House; tally?: Tally;
 }
-/** A kamara csoportjai az aktuális állapotból (nem tárolt számítás); a valós tagok a pártjuk mai programjával számítanak. */
+const SEATS = new WeakMap<UsState, { H?: Seats; S?: Seats }>();
+function seatsOf(us: UsState, ch: 'H' | 'S'): Seats {
+  let c = SEATS.get(us); if (!c) SEATS.set(us, (c = {})); const S = ch === 'H' ? us.fed.hou : us.fed.sen, n = S.length; let o = c[ch];
+  if (!o || o.h.length !== n) c[ch] = o = { sv: NaN, gv: NaN, at: [NaN, NaN, NaN], miss: false, h: new Array<Pid>(n).fill(''), p: new Array<PartyId>(n).fill(''), who: new Array<UsPerson | undefined>(n).fill(undefined), t: new Array<string>(n).fill(''), my: new Array<boolean>(n).fill(false), x: new Float64Array(4 * n), band: new Int16Array(n), dw: new Float64Array(n).fill(NaN), ix: new Map(), dup: false, par: [], alive: [], code: [], lone: [], cau: [] };
+  if (o.sv !== us.sv) { const a = heldStamps(us), b = o.at; if (b[0] !== a[0] || o.miss) reread(us, o, S, o.miss || (b[1] !== a[1] && b[2] !== a[2])); o.sv = us.sv; b[0] = a[0]; b[1] = a[1]; b[2] = a[2]; }
+  if (!sameParties(us.par, o)) { o.par = us.par.slice(); o.alive = us.par.map((p) => p.end === undefined); o.code = us.par.map((p) => p.code); o.house = o.tally = undefined; }
+  for (let i = 0; i < o.lone.length; i++) if ((o.lone[i].cau ?? '') !== o.cau[i]) { o.cau[i] = o.lone[i].cau ?? ''; o.house = o.tally = undefined; }
+  return o;
+}
+function sameParties(P: readonly UsParty[], o: Seats): boolean { const L = o.par; if (L.length !== P.length) return false; for (let i = 0; i < P.length; i++) { const p = P[i]; if (p !== L[i] || (p.end === undefined) !== o.alive[i] || p.code !== o.code[i]) return false; } return true; }
+/** Átírta-e valami egy ülő kitalált tag vonásszövegét vagy játékosjelét (a helyek bélyege ezekről nem tud). */
+function edited(o: Seats): boolean { const W = o.who, T = o.t, Y = o.my; for (let i = 0; i < W.length; i++) { const p = W[i]; if (p !== undefined && (p.g !== T[i] || (p.me === 1) !== Y[i])) return true; } return false; }
+/** A helyek összehasonlítása az utoljára látottal; csak a megváltozott helyek adatai számolódnak újra. `all`: a változatlan betöltők tárolt személye, vonásai és játékosjele is ellenőrzendő. */
+function reread(us: UsState, o: Seats, S: readonly { h: Pid; p: PartyId }[], all: boolean): void {
+  const A = us.ppl.a, D0: number[] = []; for (let i = 0; i < S.length; i++) { const s = S[i]; if (s.h !== o.h[i] || s.p !== o.p[i]) D0.push(i); else { const p = o.who[i]; if (all && (p === undefined ? isFict(s.h) : p !== A[s.h] || p.g !== o.t[i] || (p.me === 1) !== o.my[i])) D0.push(i); } }
+  if (all) o.gv = us.sv;
+  if (!D0.length) return; o.house = o.tally = undefined; const sc = scores();
+  for (const i of D0) if (o.ix.get(o.h[i]) === i) o.ix.delete(o.h[i]);
+  for (const i of D0) {
+    const s = S[i], h = s.h, p = h && h !== UNKNOWN && !isReal(h) ? A[h] : undefined; o.h[i] = h; o.p[i] = s.p; o.who[i] = p; o.t[i] = p ? p.g : ''; o.my[i] = p !== undefined && p.me === 1; o.dw[i] = NaN;
+    if (p) { const own = ownPos(p); for (let a = 0; a < 4; a++) o.x[4 * i + a] = own[a]; o.band[i] = 100 + Math.floor(mainAxis(own) / BAND); } else if (isReal(h)) { const gi = giOf(h); if (gi >= 0) o.dw[i] = sc[gi]; }
+    if (h && h !== UNKNOWN) { if (o.ix.has(h)) o.dup = true; else o.ix.set(h, i); }
+  }
+  if (o.dup) { o.ix.clear(); o.dup = false; for (let i = 0; i < S.length; i++) { const h = S[i].h; if (h && h !== UNKNOWN) { if (o.ix.has(h)) o.dup = true; else o.ix.set(h, i); } } }
+  o.miss = false; o.lone.length = o.cau.length = 0; for (let i = 0; i < S.length; i++) { const p = o.who[i]; if (p === undefined) { if (isFict(o.h[i])) o.miss = true; } else if (o.p[i] === '' || o.p[i] === UNKNOWN) { o.lone.push(p); o.cau.push(p.cau ?? ''); } }
+}
+/**
+ * A kamara megoszlása pártonként: ugyanaz, mint a seats.ts `tallyFed` eredménye, de az üléslapból és a frakciók mai állásából számolva. A `tallyFed` nem vehető át: saját tára csak az `us.sv` változására ürül, a független tag
+ * frakciója (people.ts: `setParty`) viszont a számláló emelése nélkül is változhat, és az elavult összesítés itt megragadna.
+ */
+function tallyOf(us: UsState, ch: 'H' | 'S'): Tally { const o = seatsOf(us, ch); return (o.tally ??= sumUp(us, o)); }
+const inc = (o: Record<string, number>, k: string): void => { o[k] = (o[k] ?? 0) + 1; };
+function sumUp(us: UsState, o: Seats): Tally {
+  const t: Tally = { seats: {}, ind: 0, vac: 0, vacBy: {}, grp: {}, n: o.h.length };
+  for (let i = 0; i < o.h.length; i++) { const h = o.h[i], p = o.p[i]; if (!h) { t.vac++; if (p) inc(t.vacBy, p); continue; } inc(t.seats, p); if (p === '') { t.ind++; inc(t.grp, caucusOf(us, h)); } else inc(t.grp, p); }
+  return t;
+}
+
+/** A felosztás munkatömbjei (nem újrahívható: a `fold` és amit hív, nem ér vissza ide). Helyenként a szavazási csoport (−1: üres) és a kitalált csoport sorszáma (−1: nincs); `CELL`: szavazási csoport × sáv → kitalált csoport. */
+let GROUP = new Int32Array(1024), SLOT = new Int32Array(1024), CELL = new Int32Array(16 * 40);
+/**
+ * A tagok felosztása: csoportonként a valós tagok száma és a párt szóródása, a kitalált tagok saját iránya fő tengely szerinti sávonként. Csak az üléslaptól, az élő pártok listájától és a független tagok frakciójától függ.
+ */
+function fold(us: UsState, o: Seats): House {
+  const n = o.h.length, ids: string[] = [], filled = grouping(us, o, ids), nG = ids.length, cnt = new Array<number>(nG).fill(0), rn = new Array<number>(nG).fill(0), dn = new Array<number>(nG).fill(0), N: number[] = [], cg: number[] = [], bd: number[] = []; let me = -1;
+  if (CELL.length < nG * 40) CELL = new Int32Array(nG * 80); CELL.fill(-1, 0, nG * 40);
+  for (let i = 0; i < n; i++) {
+    const g = GROUP[i]; SLOT[i] = -1; if (g < 0) continue; cnt[g]++; if (o.who[i] === undefined) { rn[g]++; if (o.dw[i] === o.dw[i]) dn[g]++; continue; }
+    let k: number; if (o.my[i]) { if (me < 0) { me = N.length; N.push(0); cg.push(g); bd.push(0); } k = me; } else { const at = g * 40 + o.band[i] - 92; k = CELL[at]; if (k < 0) { CELL[at] = k = N.length; N.push(0); cg.push(g); bd.push(o.band[i]); } } N[k]++; SLOT[i] = k;
+  }
+  const F = new Float64Array(4 * N.length); sums(o, F); const key = N.map((_, k) => (k === me ? 'me' : `${ids[cg[k]]}/${bd[k]}`)), ord = N.map((_, k) => k).sort((a, b) => (key[a] < key[b] ? -1 : 1));
+  const g: Record<string, number> = {}, realBy: Record<string, number> = {}; for (let i = 0; i < nG; i++) { g[ids[i]] = cnt[i]; if (rn[i]) realBy[ids[i]] = rn[i]; } const gs = keys(g), H: House = { n, filled, g, realBy, gs, nr: 0, cn: NONE, cg: [], dv: NONE, me: -1, X: [], cb: [], bs: [] }, cn: number[] = [], dv: number[] = [];
+  for (let j = 0; j < gs.length; j++) { const i = ids.indexOf(gs[j]); if (!rn[i]) continue; const q = spread(marks(o, i, dn[i]), NOMK); for (const d of q) { cn.push(rn[i] / q.length); dv.push(d); H.cg.push(j); H.X.push(NOWHERE); } }
+  H.nr = cn.length; for (const k of ord) { if (k === me) H.me = cn.length; cn.push(N[k]); dv.push(0); H.cg.push(gs.indexOf(ids[cg[k]])); H.X.push([F[4 * k] / N[k], F[4 * k + 1] / N[k], F[4 * k + 2] / N[k], F[4 * k + 3] / N[k]]); }
+  H.cn = Float64Array.from(cn); H.dv = Float64Array.from(dv); H.cb = new Array<number>(cn.length).fill(0); return H;
+}
+const NONE = new Float64Array(0), NOWHERE: readonly number[] = [0.5, 0.5, 0.5, 0.5];
+/** A helyek szavazási csoportja (`GROUP`, −1: üres hely) az első előfordulás sorrendjében számozva; a csoport pártonként azonos, csak a független tagoké egyéni. Visszaadja a betöltött helyek számát. */
+function grouping(us: UsState, o: Seats, ids: string[]): number {
+  const ps: string[] = [], pg: number[] = []; let filled = 0; if (GROUP.length < o.h.length) { GROUP = new Int32Array(2 * o.h.length); SLOT = new Int32Array(2 * o.h.length); }
+  for (let i = 0; i < o.h.length; i++) {
+    const h = o.h[i]; if (!h) { GROUP[i] = -1; continue; } filled++; const p = o.p[i] === UNKNOWN ? '' : o.p[i]; let k = p === '' ? -1 : ps.indexOf(p), g: number;
+    if (k >= 0) g = pg[k]; else { const id = groupOf(us, h, p); g = ids.indexOf(id); if (g < 0) { g = ids.length; ids.push(id); } if (p !== '') { ps.push(p); pg.push(g); } } GROUP[i] = g;
+  }
+  return filled;
+}
+/** A kitalált csoportok irányainak összege a helyek sorrendjében. */
+function sums(o: Seats, F: Float64Array): void { const x = o.x; for (let i = 0; i < o.h.length; i++) { const k = SLOT[i]; if (k < 0) continue; const a = 4 * k, b = 4 * i; F[a] += x[b]; F[a + 1] += x[b + 1]; F[a + 2] += x[b + 2]; F[a + 3] += x[b + 3]; } }
+/** Egy csoport valós tagjainak becslései. */
+function marks(o: Seats, g: number, n: number): Float64Array { const a = new Float64Array(n); let k = 0; for (let i = 0; i < o.h.length; i++) if (GROUP[i] === g && o.who[i] === undefined && o.dw[i] === o.dw[i]) a[k++] = o.dw[i]; return a; }
+/** A kamara csoportjai az aktuális állapotból (nem tárolt számítás); a valós tagok a pártjuk mai programjával számítanak. Az eredmény a kamara következő `build` hívásáig érvényes. */
 function build(us: UsState, ch: 'H' | 'S'): House {
-  const B = base(us, ch), out: Cluster[] = [], bl: Record<string, PartyId | ''> = {}; for (const g of Object.keys(B.g)) bl[g] = g === 'oth' ? '' : blocOf(us, g);
-  for (const r of B.real) { const P = partyOf(us, r.g), x = P ? P.pos : publicIdeal(us); for (const d of r.q) out.push({ g: r.g, b: bl[r.g], n: r.n / r.q.length, x, dv: d, real: true }); }
-  for (const f of B.fict) { const c: Cluster = { g: f.g, b: f.g === 'oth' ? caucusWith(us, '', f.x) : bl[f.g], n: f.n, x: f.x, dv: 0, real: false }; if (f.me) c.me = 1; out.push(c); }
-  return { n: B.n, filled: B.filled, C: out, g: B.g, realBy: B.realBy };
+  const o = seatsOf(us, ch); if (o.gv !== us.sv) { if (edited(o)) reread(us, o, ch === 'H' ? us.fed.hou : us.fed.sen, true); o.gv = us.sv; }
+  const H = (o.house ??= fold(us, o)), bs = H.bs, X = H.X, cb = H.cb, cg = H.cg, gb: number[] = [], gx: (readonly number[] | undefined)[] = []; bs.length = 0; let pub: number[] | undefined;
+  const at = (b: PartyId | ''): number => { const i = bs.indexOf(b); return i >= 0 ? i : bs.push(b) - 1; };
+  for (const g of H.gs) { gb.push(at(g === 'oth' ? '' : blocOf(us, g))); gx.push(partyOf(us, g)?.pos); }
+  for (let i = 0; i < H.nr; i++) { const g = cg[i]; X[i] = gx[g] ?? (pub ??= publicIdeal(us)); cb[i] = gb[g]; }
+  for (let i = H.nr; i < cg.length; i++) { const g = cg[i]; cb[i] = H.gs[g] === 'oth' ? at(caucusWith(us, '', X[i])) : gb[g]; }
+  return H;
 }
 /**
  * Szavazatok csoportonkénti celláinak összevonása: önálló cella csak legalább öt taggal vagy csupa kitalált taggal áll; a többi az `oth` cellába olvad, amely, ha maga sem felel meg, a legkisebb
  * önálló cellával egyesül. Így valós tag egyéni szavazata a cellákból nem következtethető ki.
  */
 const MINCELL = 5;
-function cellMap(h: Pick<House, 'g' | 'realBy'>): Record<string, string> {
+const cellMap = (h: House): Record<string, string> => (h.to ??= merged(h)); // csak az összetételtől függ
+function merged(h: Pick<House, 'g' | 'realBy'>): Record<string, string> {
   const n: Record<string, number> = {}, r: Record<string, number> = {}, to: Record<string, string> = {}, ids = keys(h.g), ok = (g: string): boolean => n[g] >= MINCELL || !r[g];
   for (const g of ids) { n[g] = h.g[g]; r[g] = h.realBy[g] ?? 0; to[g] = g; }
   const merge = (g: string): void => { n.oth = (n.oth ?? 0) + n[g]; r.oth = (r.oth ?? 0) + r[g]; delete n[g]; for (const k of ids) if (to[k] === g) to[k] = 'oth'; };
@@ -278,7 +347,7 @@ function cellMap(h: Pick<House, 'g' | 'realBy'>): Record<string, string> {
 
 /** A kamara tagjainak eloszlása a fő tengelyen: a megadott hányadnál álló tag álláspontja (medián: 0,5; a vitalezárás és a felülbírálás sarokpontjaihoz). Valós tag a pártja mediánjával számít. */
 export function pivot(us: UsState, ch: 'H' | 'S', q: number): number {
-  const h = build(us, ch), a = h.C.map((c): [number, number] => [mainAxis(c.x), c.n]).sort((x, y) => x[0] - y[0] || x[1] - y[1]); let t = clamp01(q) * h.filled;
+  const h = build(us, ch), a = h.X.map((x, i): [number, number] => [mainAxis(x), h.cn[i]]).sort((x, y) => x[0] - y[0] || x[1] - y[1]); let t = clamp01(q) * h.filled;
   for (const [x, n] of a) { t -= n; if (t <= 1e-9) return r4(x); }
   return a.length ? r4(a[a.length - 1][0]) : 0.5;
 }
@@ -293,11 +362,11 @@ export function unified(us: UsState): boolean { const p = presP(us); return !!p 
 
 /** Az irányító pártok kiszámítása: a legnagyobb tömb, ha megvan a többsége; különben a hozzá legközelebbi pártokkal alkotott koalíció. A Szenátusban egyenlőségnél az alelnök pártja dönt. */
 function control(us: UsState, ch: 'H' | 'S'): PartyId[] {
-  const t = tallyFed(us, ch), by: Record<string, number> = {}, al: Record<string, PartyId[]> = {}, filled = t.n - t.vac;
-  for (const id of keys(t.grp)) { if (!id || id === UNKNOWN || !partyOf(us, id)) continue; const b = blocOf(us, id) || id; by[b] = (by[b] ?? 0) + t.grp[id]; if (b !== id && t.seats[id]) (al[b] ??= []).push(id); }
-  const ids = keys(by).sort((a, b) => by[b] - by[a] || (a < b ? -1 : 1)); if (!ids.length || !filled) return [];
+  const t = tallyOf(us, ch), by: Record<string, number> = {}, ids: PartyId[] = [], ally: [PartyId, PartyId][] = [], filled = t.n - t.vac;
+  for (const id of keys(t.grp)) { if (!id || id === UNKNOWN || !partyOf(us, id)) continue; const b = blocOf(us, id) || id; if (by[b] === undefined) { by[b] = 0; ids.push(b); } by[b] += t.grp[id]; if (b !== id && t.seats[id]) ally.push([b, id]); }
+  if (!ids.length || !filled) return []; if (ids.length > 1) ids.sort((a, b) => by[b] - by[a] || (a < b ? -1 : 1));
   const has = (n: number, set: readonly PartyId[]): boolean => 2 * n > filled || (ch === 'S' && 2 * n === filled && set.includes(blocOf(us, us.fed.vp.h ? us.fed.vp.p : '')));
-  for (const id of ids.slice(0, 2)) if (has(by[id], [id])) return [id, ...(al[id] ?? [])];
+  for (let i = 0; i < 2 && i < ids.length; i++) if (has(by[ids[i]], [ids[i]])) { const o = [ids[i]]; for (const [b, id] of ally) if (b === ids[i]) o.push(id); return o; }
   const top = ids[0], P = partyOf(us, top)!, set = [top]; let n = by[top];
   for (const id of ids.slice(1).filter((x) => partyOf(us, x)).sort((a, b) => dist(partyOf(us, a)!.pos, P.pos) - dist(partyOf(us, b)!.pos, P.pos) || (a < b ? -1 : 1))) {
     // koalíció csak közeli programú pártok között jön létre (modellfeltevés: a frakcióhoz csatlakozás távolságkorlátja a két nagy párt egymás közti együttműködését kizárja)
@@ -308,17 +377,20 @@ function control(us: UsState, ch: 'H' | 'S'): PartyId[] {
 
 // ================================================================ a szavazási modell
 
-/** Az ügy szempontjai tömbönként: a benyújtó tömb (`+1`) és a többi (`−1`), a közös bizonytalanság. */
-interface Frame { w: World; us: UsState; m: UsMeasure; pol: number; by: PartyId | ''; q: number; t: number; ax: readonly number[] | null; need: number; mid: number; shock: Record<string, number>; pres: PartyId | ''; nomPos: number[] | null; sev: number; pub?: number }
+/** Az ügy szempontjai tömbönként: a benyújtó tömb (`+1`) és a többi (`−1`), a közös bizonytalanság (`sd` szórással, tömbönként az első kérésnél sorsolva; `null`: bizonytalanság nélkül). */
+interface Frame { w: World; us: UsState; m: UsMeasure; pol: number; by: PartyId | ''; q: number; t: number; ax: readonly number[] | null; need: number; mid: number; sd: number; shock: Record<string, number> | null; pres: PartyId | ''; nomPos: number[] | null; sev: number; pub?: number }
 const needOf = (us: UsState, day: number, dom: number): number => VOTE.need * clamp01(((day - ext(us).ls[dom]) / 365.25 - VOTE.needFrom) / VOTE.needSpan);
 const isMust = (k: MeasureKind): boolean => k === 'cr' || k === 'approp' || k === 'debt';
 function frame(w: World, m: UsMeasure, sure = false): Frame {
-  const us = usOf(w), dom = m.dom, law = m.k === 'law' || m.k === 'recon', q = dom !== undefined ? us.fed.pol[dom] : 0, t = m.to ?? q, ax = dom !== undefined ? DOMAIN_AXES[dom] : null;
-  const shock: Record<string, number> = {}, sd = m.k === 'nom' || m.k === 'vp' ? NOM.shock : m.k === 'approp' ? FUND.appShock : VOTE.shock;
-  const [A, B] = us.env.top; for (const b of sure ? [] : [...new Set([A, B, ...live(us).map((p) => p.id), 'oth'])]) shock[b] = rngFor(us, 'cong.bloc', m.id + '/' + b, m.d0).n(0, sd);
-  let mid = 0.5; if (ax) { const a = partyOf(us, A), b = partyOf(us, B); if (a && b) mid = (dot(ax, a.pos) + dot(ax, b.pos)) / 2; }
+  const us = usOf(w), dom = m.dom, k = m.k, law = k === 'law' || k === 'recon', q = dom !== undefined ? us.fed.pol[dom] : 0, t = m.to ?? q, ax = dom !== undefined ? DOMAIN_AXES[dom] : null, sd = k === 'nom' || k === 'vp' ? NOM.shock : k === 'approp' ? FUND.appShock : VOTE.shock;
+  let mid = 0.5; if (ax && !law) { const [A, B] = us.env.top, a = partyOf(us, A), b = partyOf(us, B); if (a && b) mid = (dot(ax, a.pos) + dot(ax, b.pos)) / 2; } // csak az intézményi ügyek olvassák
   let np: number[] | null = null; if (m.nom) { const p = us.ppl.a[m.nom.p]; if (p) np = ownPos(p); }
-  return { w, us, m, pol: polar(us), by: blocOf(us, m.by) || m.by, q, t, ax, need: law && dom !== undefined ? needOf(us, m.d0, dom) : 0, mid, shock, pres: blocOf(us, presP(us)), nomPos: np, sev: m.k === 'imp' ? impSev(us, m.ref ?? '') : 0, pub: us.x?.congress?.pub?.[m.id] };
+  return { w, us, m, pol: polar(us), by: blocOf(us, m.by) || m.by, q, t, ax, need: law && dom !== undefined ? needOf(us, m.d0, dom) : 0, mid, sd, shock: sure ? null : {}, pres: blocOf(us, presP(us)), nomPos: np, sev: k === 'imp' ? impSev(us, m.ref ?? '') : 0, pub: us.x?.congress?.pub?.[m.id] };
+}
+/** Egy tömb közös bizonytalansága az ügyben (`oth`: a tömbön kívüliek); csak a két országos tömbnek, az élő pártoknak és az `oth` csoportnak van. */
+function shockOf(F: Frame, b: PartyId | ''): number {
+  if (!F.shock) return 0; const k = b || 'oth', o = F.shock[k]; if (o !== undefined) return o; const us = F.us; let some = k === 'oth' || us.env.top.includes(k); if (!some) for (const p of us.par) if (p.id === k && p.end === undefined) { some = true; break; }
+  return (F.shock[k] = some ? rngFor(us, 'cong.bloc', F.m.id + '/' + k, F.m.d0).n(0, F.sd) : 0);
 }
 /** Az ügy saját értéke egy `x` irányú, `b` tömbbe tartozó csoportnak, a frakciófegyelem nélkül (logit). */
 function worth(F: Frame, b: PartyId | '', x: readonly number[], dv: number): number {
@@ -344,37 +416,52 @@ function worth(F: Frame, b: PartyId | '', x: readonly number[], dv: number): num
     }
   }
 }
-/** Az igenszavazatok várható aránya csoportonként; `extra`: az ügyrendi szavazás többlete tömbönként. */
-function yesRates(F: Frame, H: House, extra: (b: PartyId | '') => number): { p: number[]; med: Record<string, number> } {
-  const med: Record<string, number> = {}, w0: Record<string, number> = {}, C = H.C, u = new Array<number>(C.length);
-  for (let i = 0; i < C.length; i++) { const c = C[i], k = c.b || 'oth', v = worth(F, c.b, c.x, c.dv) + (F.shock[k] ?? 0) + extra(c.b); u[i] = v; med[k] = (med[k] ?? 0) + c.n * v; w0[k] = (w0[k] ?? 0) + c.n; }
-  for (const k of Object.keys(med)) med[k] /= w0[k];
-  const whip = (F.m.k === 'amend' ? 0.5 : 1) * VOTE.whip * F.pol; for (let i = 0; i < C.length; i++) u[i] = expit(u[i] + (C[i].b ? whip * clamp(med[C[i].b] / 0.7, -1, 1) : 0));
-  return { p: u, med };
+/** Munkatömbök a csoportok kiszámításához: `VAL` a frakciófegyelem előtti érték, `RATE` az igenarány, `MED` és `WGT` tömbönként az átlag és a létszám. A következő számításig érvényesek (a képletek nem hívnak vissza ide). */
+let VAL = new Float64Array(128), RATE = new Float64Array(128); const MED = new Float64Array(64), WGT = new Float64Array(64);
+type Extra = (b: PartyId | '') => number;
+/** Az ügy értéke minden csoportnak a tömb közös bizonytalanságával (`VAL`). */
+function values(F: Frame, H: House): void {
+  const n = H.cn.length, bs = H.bs, k = F.m.k; if (VAL.length < n) { VAL = new Float64Array(2 * n); RATE = new Float64Array(2 * n); }
+  if ((k === 'law' || k === 'recon') && F.ax) { for (let j = 0; j < bs.length; j++) { MED[j] = F.need + (!!F.by && bs[j] === F.by ? VOTE.own : -VOTE.opp * F.pol); WGT[j] = shockOf(F, bs[j]); } spatial(H, F.ax, F.q, F.t); return; }
+  // a határidős ügyek és a felelősségre vonás értéke nem függ az iránytól: tömbönként egyszer számítandó
+  if (isMust(k) || k === 'imp') { for (let j = 0; j < bs.length; j++) MED[j] = worth(F, bs[j], NOWHERE, 0) + shockOf(F, bs[j]); for (let i = 0; i < n; i++) VAL[i] = MED[H.cb[i]]; return; }
+  for (let i = 0; i < n; i++) { const b = bs[H.cb[i]]; VAL[i] = worth(F, b, H.X[i], H.dv[i]) + shockOf(F, b); }
 }
+/** Mint a `worth` törvényjavaslatra vonatkozó ága: `MED` a tömb szerinti rész, `WGT` a közös bizonytalanság. */
+function spatial(H: House, ax: readonly number[], q: number, t: number): void { for (let i = 0; i < H.cb.length; i++) { const j = H.cb[i], p = clamp01(dot(ax, H.X[i]) + H.dv[i]); VAL[i] = MED[j] + VOTE.space * ((q - p) * (q - p) - (t - p) * (t - p)) + WGT[j]; } }
+/** Az igenszavazatok várható aránya csoportonként (`RATE`) és a tömbök átlaga (`MED`) a `VAL` értékeiből; `extra`: az ügyrendi szavazás többlete tömbönként. */
+function yesRates(F: Frame, H: House, extra: Extra): void {
+  const nb = H.bs.length, ex: number[] = []; for (let j = 0; j < nb; j++) { MED[j] = WGT[j] = 0; ex.push(extra(H.bs[j])); } means(H, ex); const whip = (F.m.k === 'amend' ? 0.5 : 1) * VOTE.whip * F.pol;
+  for (let j = 0; j < nb; j++) { if (WGT[j]) MED[j] /= WGT[j]; WGT[j] = H.bs[j] ? whip * clamp(MED[j] / 0.7, -1, 1) : 0; } logits(H, ex);
+}
+function means(H: House, ex: readonly number[]): void { const cn = H.cn; for (let i = 0; i < cn.length; i++) { const j = H.cb[i]; MED[j] += cn[i] * (VAL[i] + ex[j]); WGT[j] += cn[i]; } }
+function logits(H: House, ex: readonly number[]): void { for (let i = 0; i < H.cb.length; i++) { const j = H.cb[i]; RATE[i] = expit(VAL[i] + ex[j] + WGT[j]); } }
+/** Egy tömb átlaga a legutóbbi `yesRates` szerint (0, ha a kamarában nincs tagja). */
+const medOf = (H: House, b: PartyId): number => { const j = H.bs.indexOf(b); return j < 0 ? 0 : MED[j]; };
 type Tally2 = { yes: number; no: number; by: Record<string, [number, number]> };
 /** Egy szavazás eredménye csoportonként: csoportonként egyetlen sorsolás (normális közelítés), a sorrendtől független. A játékos a saját szavazatát adja le. */
-function roll(F: Frame, H: House, key: string, extra: (b: PartyId | '') => number): Tally2 {
-  const { p } = yesRates(F, H, extra), us = F.us, mu: Record<string, number> = {}, va: Record<string, number> = {}, fx: Record<string, [number, number]> = {}, to = cellMap(H);
-  H.C.forEach((c, i) => {
-    let q = p[i]; if (c.me) { const v = us.x!.congress!.me?.[F.m.id]; if (v !== undefined) { const f = (fx[c.g] ??= [0, 0]); f[v ? 0 : 1] += c.n; return; } q = p[i]; }
-    mu[c.g] = (mu[c.g] ?? 0) + c.n * q; va[c.g] = (va[c.g] ?? 0) + c.n * q * (1 - q);
-  });
+function roll(F: Frame, H: House, key: string, extra: Extra): Tally2 {
+  values(F, H); yesRates(F, H, extra); const us = F.us, gs = H.gs, nG = gs.length, mu = new Array<number>(nG).fill(0), va = new Array<number>(nG).fill(0), to = cellMap(H); let fg = -1, fy = 0, fn = 0;
+  for (let i = 0; i < H.cg.length; i++) {
+    const q = RATE[i], g = H.cg[i], n = H.cn[i]; if (i === H.me) { const v = us.x!.congress!.me?.[F.m.id]; if (v !== undefined) { fg = g; if (v) fy = n; else fn = n; continue; } }
+    mu[g] += n * q; va[g] += n * q * (1 - q);
+  }
   const by: Record<string, [number, number]> = {}; let yes = 0, no = 0;
-  for (const g of keys(H.g)) {
-    const f = fx[g] ?? [0, 0], n = H.g[g] - f[0] - f[1], r = rngFor(us, 'cong.vote', `${F.m.id}/${key}/${g}`, F.w.day), x = n > 0 ? clamp(Math.round((mu[g] ?? 0) + r.n(0, Math.sqrt(va[g] ?? 0) + VOTE.stage * (va[g] ?? 0))), 0, n) : 0;
-    const Y = x + f[0], N = n - x + f[1], c = (by[to[g]] ??= [0, 0]); c[0] += Y; c[1] += N; yes += Y; no += N;
+  for (let j = 0; j < nG; j++) {
+    const g = gs[j], f0 = j === fg ? fy : 0, f1 = j === fg ? fn : 0, n = H.g[g] - f0 - f1, r = rngFor(us, 'cong.vote', `${F.m.id}/${key}/${g}`, F.w.day), x = n > 0 ? clamp(Math.round(mu[j] + r.n(0, Math.sqrt(va[j]) + VOTE.stage * va[j])), 0, n) : 0;
+    const Y = x + f0, N = n - x + f1, c = (by[to[g]] ??= [0, 0]); c[0] += Y; c[1] += N; yes += Y; no += N;
   }
   return { yes, no, by };
 }
 /** A várható szavazatszám és az elfogadás esélye sorsolás nélkül (a napirend és a vétó mérlegeléséhez). */
-const chance = (F: Frame, H: House, need: number, extra: (b: PartyId | '') => number = none): number => odds(H, yesRates(F, H, extra).p, need);
-function odds(H: House, p: readonly number[], need: number): number {
-  let mu = 0, v = 0, s = 0; H.C.forEach((c, i) => { mu += c.n * p[i]; const q = c.n * p[i] * (1 - p[i]); v += q; s += q; });
-  const sd = Math.sqrt(v + (VOTE.shock * 0.8 * s) * (VOTE.shock * 0.8 * s)) + 0.5; return expit((1.7 * (mu - need + 0.5)) / sd);
+function chance(F: Frame, H: House, need: number): number { values(F, H); yesRates(F, H, none); return odds(H, need); }
+/** Az elfogadás esélye a legutóbbi `yesRates` arányaiból. */
+function odds(H: House, need: number): number {
+  const cn = H.cn; let mu = 0, v = 0; for (let i = 0; i < cn.length; i++) { const p = RATE[i]; mu += cn[i] * p; v += cn[i] * p * (1 - p); }
+  const c = VOTE.shock * 0.8 * v, sd = Math.sqrt(v + c * c) + 0.5; return expit((1.7 * (mu - need + 0.5)) / sd);
 }
 const none = (): number => 0;
-const clExtra = (us: UsState): ((b: PartyId | '') => number) => { const M = lead1(us, 'S'); return (b) => (b === M ? VOTE.clMaj : -VOTE.clMin); };
+const clExtra = (us: UsState): Extra => { const M = lead1(us, 'S'); return (b) => (b === M ? VOTE.clMaj : -VOTE.clMin); };
 
 // ================================================================ benyújtás
 
@@ -530,43 +617,81 @@ function refer(k: MeasureKind, dom: number | undefined, ch: 'H' | 'S', m?: UsMea
   }
 }
 /**
- * Egy bizottság többségi oldala a kapuhoz: `e` a tagok csoportjai [irány, létszám, tömb] – a valós tagok pártonként összevonva, a pártjuk programjával –, `mid` a tengely szerinti középső tag iránya (csak ha mindenki egy
- * tömbhöz tartozik és van szakpolitikai tengely), `chair` a kitalált elnök saját iránya; valós elnök a pártja programjával számít, így róla egyéni állítás nem keletkezik. Nem tárolt számítás.
+ * Egy bizottság többségi oldala a kapuhoz: párhuzamos tömbökben a tagok csoportjai (`x` irány, `c` létszám, `b` tömb) – a valós tagok pártonként összevonva, a pártjuk programjával –, `mid` a tengely szerinti középső tag
+ * iránya (csak ha mindenki egy tömbhöz tartozik és van szakpolitikai tengely), `chair` a kitalált elnök saját iránya; valós elnök a pártja programjával számít, így róla egyéni állítás nem keletkezik. Nem tárolt számítás.
  */
-interface Panel { k: string; n: number; e: [readonly number[], number, PartyId | ''][]; mid?: readonly number[]; chair?: readonly number[]; fict: boolean; b: PartyId }
-function panel(us: UsState, ch: 'H' | 'S', k: string, ax: readonly number[] | null): Panel | null {
-  const M = lead1(us, ch), c = us.fed.com.find((x) => x.k === k); if (!M || !c || !c.m[0]) return null;
-  const L = bench0(us, c), P: Panel = { k, n: L.p.length + L.r.length, e: [], fict: isFict(c.chair), b: M }, real: Record<PartyId, number> = {}; let one = true;
-  for (const h of L.r) { const of = officeOf(us, h), g = groupOf(us, h, (of ? holder(us, of)?.p : undefined) ?? M), id = partyOf(us, g) ? g : M; real[id] = (real[id] ?? 0) + 1; } // a kamarából értesítés nélkül kikerült tag a többség pártjával számít, amíg a következő rendezés törli (az ellenőrző jelzi)
-  for (let i = 0; i < L.p.length; i++) { const p = L.p[i], b = !p.p || p.p === M ? M : blocOf(us, p.p); if (b !== M) one = false; P.e.push([L.x[i], 1, b]); }
-  for (const id of keys(real)) { const b = blocOf(us, id); if (b !== M) one = false; P.e.push([partyOf(us, id)!.pos, real[id], b]); }
-  if (ax && one) { const a = P.e.map((e): [number, (typeof P.e)[number]] => [dot(ax, e[0]), e]).sort((x, y) => x[0] - y[0]); let t = P.n / 2; for (const [, e] of a) if ((t -= e[1]) <= 0) { P.mid = e[0]; break; } }
+interface Panel { k: string; n: number; x: (readonly number[])[]; c: number[]; b: (PartyId | '')[]; mid?: readonly number[]; chair?: readonly number[]; fict: boolean; lead: PartyId }
+function panel(us: UsState, ch: 'H' | 'S', k: string, dom: number | undefined): Panel | null {
+  const M = lead1(us, ch); const c = comOf(us, k); if (!M || !c || !c.m[0]) return null;
+  const L = bench0(us, ch, c), nf = L.x.length, bl: (PartyId | '')[] = [], P: Panel = { k, n: nf + L.r.length, x: L.x, c: L.one, b: [], fict: isFict(c.chair), lead: M }; let one = true;
+  for (const p of L.ps) { const b = !p || p === M ? M : blocOf(us, p); if (b !== M) one = false; bl.push(b); } for (let i = 0; i < nf; i++) P.b.push(bl[L.pi[i]]);
+  if (L.r.length) { const real = realParties(us, ch, L.r, M); P.x = L.x.slice(); P.c = L.one.slice(); for (const id of keys(real)) { const b = blocOf(us, id); if (b !== M) one = false; P.x.push(partyOf(us, id)!.pos); P.c.push(real[id]); P.b.push(b); } }
+  if (dom !== undefined && one) P.mid = midmost(P, nf, ranks(L, dom), DOMAIN_AXES[dom]);
   const h = us.ppl.a[c.chair ?? '']; if (h) P.chair = ownPos(h); else if (c.chair) P.chair = partyOf(us, M)!.pos; return P;
 }
-/** Egy bizottság többségi oldala személyekre bontva: a kitalált tagok és az irányuk, külön a valós tagok azonosítói. A gyorsítótár a tárolt tagsort és a vonások szövegét ellenőrzi, az eredményt nem változtatja meg. */
-interface Majority0 { m: string; p: UsPerson[]; g: string[]; x: number[][]; r: Pid[] }
+/** A bizottság a kódja szerint; `COM_AT` a legutóbbi helye a listában (minden találatnál ellenőrizve). */
+function comOf(us: UsState, k: string): UsCommittee | undefined { const L = us.fed.com, i = COM_AT.get(k); if (i !== undefined && L[i]?.k === k) return L[i]; for (let j = 0; j < L.length; j++) if (L[j].k === k) { COM_AT.set(k, j); return L[j]; } return undefined; }
+const COM_AT = new Map<string, number>();
+/** A valós tagok száma pártonként. A kamarából értesítés nélkül kikerült tag a többség pártjával számít, amíg a következő rendezés törli (az ellenőrző jelzi). */
+function realParties(us: UsState, ch: 'H' | 'S', R: readonly Pid[], M: PartyId): Record<PartyId, number> {
+  const o = seatsOf(us, ch), c0 = ch === 'S' ? 83 : 72, real: Record<PartyId, number> = {}; let p0: string | undefined, id0 = '';
+  for (const h of R) {
+    const of = officeOf(us, h); let p: string | undefined; if (of) { const i = !o.dup && of.charCodeAt(0) === c0 && of.charCodeAt(1) === 58 ? o.ix.get(h) : undefined; p = i === undefined ? holder(us, of)?.p : o.p[i]; } p ??= M;
+    if (p !== p0 || p === '') { const g = groupOf(us, h, p); id0 = partyOf(us, g) ? g : M; p0 = p; } real[id0] = (real[id0] ?? 0) + 1;
+  }
+  return real;
+}
+/** A középső tag iránya a tengelyen: a kitalált tagok rendezett sora (`S`) és a pártonként összevont valós tagok közös rendjében az, akinél a létszám fele megvan. Azonos vetületű tagok között közömbös, melyik áll itt. */
+function midmost(P: Panel, nf: number, S: Ranks, ax: readonly number[]): readonly number[] {
+  let t = P.n / 2, i = 0; const R: number[] = [], V: number[] = []; for (let j = nf; j < P.x.length; j++) { const v = dot(ax, P.x[j]); let k = R.length; while (k > 0 && V[k - 1] > v) { V[k] = V[k - 1]; R[k] = R[k - 1]; k--; } V[k] = v; R[k] = j; }
+  let last = P.x[0]; for (let r = 0; i < nf || r < R.length; ) { const j = r >= R.length || (i < nf && S.v[i] <= V[r]) ? S.o[i++] : R[r++]; last = P.x[j]; if ((t -= P.c[j]) <= 0) break; } return last;
+}
+/** A kitalált tagok rendje egy terület tengelyén (csak a tagsortól és a vonásaiktól függ). */
+interface Ranks { o: number[]; v: number[] }
+function ranks(L: Majority0, dom: number): Ranks {
+  const c = L.dom[dom]; if (c) return c; const ax = DOMAIN_AXES[dom], o: number[] = [], v: number[] = [];
+  for (let i = 0; i < L.x.length; i++) { const d = dot(ax, L.x[i]); let k = i; while (k > 0 && v[k - 1] > d) { v[k] = v[k - 1]; o[k] = o[k - 1]; k--; } v[k] = d; o[k] = i; } return (L.dom[dom] = { o, v });
+}
+/** A súlyozott középső elem sorszáma: `v` szerint növekvő rendben (egyenlőségnél a sorszám dönt) az első, amelynél a felgyűlt súly eléri a `half` értéket. */
+function middle(v: readonly number[], c: readonly number[], half: number): number {
+  const o: number[] = []; for (let i = 0; i < v.length; i++) { let j = i; while (j > 0 && v[o[j - 1]] > v[i]) { o[j] = o[j - 1]; j--; } o[j] = i; }
+  let t = half; for (const i of o) if ((t -= c[i]) <= 0) return i; return o[o.length - 1];
+}
+/**
+ * Egy bizottság többségi oldala személyekre bontva: a kitalált tagok azonosítója (`h`), helye az üléslapon (`at`), iránya (`x`) és pártja (`ps[pi[i]]`), külön a valós tagok azonosítói; `dom` a kitalált tagok rendje
+ * területenként, az első kérésnél számolva. Érvényes, amíg a tárolt tagsor azonos, és minden kitalált tag ugyanazon a helyen ül ugyanazzal a párttal és vonásszöveggel; ha valamelyik már nem ül a kamarában, soha. Az eredményt
+ * nem változtatja meg.
+ */
+interface Majority0 { m: string; ok: boolean; h: Pid[]; at: number[]; w: UsPerson[]; p: PartyId[]; t: string[]; x: number[][]; one: number[]; ps: (PartyId | '')[]; pi: number[]; r: Pid[]; dom: (Ranks | undefined)[] }
 const SIDE0 = new WeakMap<UsState, Map<string, Majority0>>();
-function bench0(us: UsState, c: UsCommittee): Majority0 {
-  let C = SIDE0.get(us); if (!C) SIDE0.set(us, (C = new Map())); const o = C.get(c.k); if (o && o.m === c.m[0] && o.p.every((p, i) => p.g === o.g[i] && p.dead === undefined)) return o;
-  const n: Majority0 = { m: c.m[0], p: [], g: [], x: [], r: [] }; for (const h of c.m[0].split(' ')) { const p = us.ppl.a[h]; if (p) { n.p.push(p); n.g.push(p.g); n.x.push(ownPos(p)); } else n.r.push(h); } C.set(c.k, n); return n;
+function seatedStill(o: Majority0, S: Seats): boolean { const h = S.h, p = S.p, W = S.who; for (let i = 0; i < o.at.length; i++) { const k = o.at[i], q = o.w[i]; if (h[k] !== o.h[i] || p[k] !== o.p[i] || W[k] !== q || q.g !== o.t[i]) return false; } return true; }
+function bench0(us: UsState, ch: 'H' | 'S', c: UsCommittee): Majority0 {
+  let C = SIDE0.get(us); if (!C) SIDE0.set(us, (C = new Map())); const S = seatsOf(us, ch), was = C.get(c.k); if (was && was.ok && was.m === c.m[0] && seatedStill(was, S)) return was;
+  const o: Majority0 = { m: c.m[0], ok: true, h: [], at: [], w: [], p: [], t: [], x: [], one: [], ps: [], pi: [], r: [], dom: [] };
+  for (const h of c.m[0].split(' ')) {
+    const p = us.ppl.a[h]; if (!p) { o.r.push(h); continue; } const k = S.ix.get(h) ?? -1; if (k < 0 || S.p[k] !== p.p) o.ok = false; let j = o.ps.indexOf(p.p); if (j < 0) j = o.ps.push(p.p) - 1;
+    o.h.push(h); o.at.push(k); o.w.push(p); o.p.push(p.p); o.t.push(p.g); o.x.push(k >= 0 && S.who[k] === p && S.t[k] === p.g ? [S.x[4 * k], S.x[4 * k + 1], S.x[4 * k + 2], S.x[4 * k + 3]] : ownPos(p)); o.one.push(1); o.pi.push(j);
+  }
+  C.set(c.k, o); return o;
 }
 /** A bizottság mutatója egy ügyben: a többségi oldal középső tagjának és az elnöknek a frakciófegyelem előtti állásfoglalása (logit). A fő tengelyen az állásfoglalás egyirányú, ezért ott elég a középső tagot kiszámítani. */
 function verdictOf(F: Frame, P: Panel): { v: number; med: number; chair?: number } {
-  const val = (x: readonly number[], b: PartyId | ''): number => worth(F, b, x, 0) + (F.shock[b || 'oth'] ?? 0); let med = 0;
-  if (P.mid) med = val(P.mid, P.b); else { const a = P.e.map((e): [number, number] => [val(e[0], e[2]), e[1]]).sort((x, y) => x[0] - y[0]); let t = P.n / 2; for (const [v, n] of a) { med = v; if ((t -= n) <= 0) break; } }
-  if (!P.chair) return { v: med, med }; const c = val(P.chair, P.b); return { v: (1 - GATE.chair) * med + GATE.chair * c, med, chair: c };
+  let med = 0; if (P.mid) med = leaning(F, P.mid, P.lead); else { const v: number[] = []; for (let i = 0; i < P.x.length; i++) v.push(leaning(F, P.x[i], P.b[i])); med = v[middle(v, P.c, P.n / 2)]; }
+  if (!P.chair) return { v: med, med }; const c = leaning(F, P.chair, P.lead); return { v: (1 - GATE.chair) * med + GATE.chair * c, med, chair: c };
 }
+const leaning = (F: Frame, x: readonly number[], b: PartyId | ''): number => worth(F, b, x, 0) + shockOf(F, b);
 /**
  * A bizottsági kapu: az ügy csak akkor jut a kamara elé, ha az illetékes bizottság többségi oldalának középső tagja és az elnöke együtt támogatja – akkor is, ha a kamara egésze megszavazná. A határidős finanszírozási
  * ügyek nem akadhatnak el itt. Ha a bizottságnak nincs ismert tagja, a kamara többségi tömbjének átlaga helyettesíti (`at` ekkor üres).
  */
-function gate(F: Frame, H: House, ch: 'H' | 'S'): { ok: boolean; at: string; why: string[] } {
+function gate(F: Frame, ch: 'H' | 'S'): { ok: boolean; at: string; why: string[] } {
   const M = lead1(F.us, ch), m = F.m; if (!M || isMust(m.k)) return { ok: true, at: '', why: [] };
-  const lim = m.k === 'nom' ? GATE.nom : m.k === 'vp' ? GATE.vp : GATE.law, e = rngFor(F.us, 'cong.gate', m.id + ch, m.d0).n(0, GATE.noise), P = panel(F.us, ch, refer(m.k, m.dom, ch, m), m.nom ? null : F.ax);
-  if (!P) { const v = yesRates(F, H, none).med[M] ?? 0; return { ok: v + e > lim, at: '', why: [`${CHN[ch]} a többségi tömb támogatottsági mutatója ${num(v, 2)} (a napirendre vételhez legalább ${num(lim, 2)} kell)`] }; }
+  const lim = m.k === 'nom' ? GATE.nom : m.k === 'vp' ? GATE.vp : GATE.law, e = rngFor(F.us, 'cong.gate', m.id + ch, m.d0).n(0, GATE.noise), P = panel(F.us, ch, refer(m.k, m.dom, ch, m), m.nom ? undefined : m.dom);
+  if (!P) { const H = build(F.us, ch); values(F, H); yesRates(F, H, none); const v = medOf(H, M); return { ok: v + e > lim, at: '', why: [`${CHN[ch]} a többségi tömb támogatottsági mutatója ${num(v, 2)} (a napirendre vételhez legalább ${num(lim, 2)} kell)`] }; }
   const r = verdictOf(F, P), why = [`${CHN[ch]} illetékes: ${comHu(P.k)}; a többségi oldal ${P.n} tagjából a középső mutatója ${num(r.med, 2)} (legalább ${num(lim, 2)} kell)`]; if (P.fict && r.chair !== undefined) why.push(`a bizottság kitalált elnökének mutatója ${num(r.chair, 2)}`);
   return { ok: r.v + e > lim, at: P.k, why };
 }
+const PASSED: { ok: boolean; at: string; why: string[] } = { ok: true, at: '', why: [] };
 /** Az esedékes szakasz lefolytatása. */
 function step(w: World, m: UsMeasure): void {
   const us = usOf(w), X = ext(us);
@@ -576,9 +701,8 @@ function step(w: World, m: UsMeasure): void {
   if ((m.k === 'law' || m.k === 'recon') && m.st !== 'ov' && m.dom !== undefined && m.to !== undefined && m.side !== undefined && m.side * (m.to - us.fed.pol[m.dom]) < 0.004) { count(w, 'cong.moot'); X.cd[m.dom] = w.day + 60; finish(w, m, 'withdrawn', [`a hatályos szabályozás időközben elérte a javaslat célját (${num(us.fed.pol[m.dom], 2)}, a javaslat ${num(m.to, 2)})`]); return; }
   switch (m.st) {
     case 'com': {
-      const F = frame(w, m), H = build(us, m.ch), g = gate(F, H, m.ch);
       if (senateRule(m) && !fictLeader(us, 'S')) { fail(w, m, 'failed', 'A Szenátus többségi vezetése nem tűzte napirendre a javaslatot', ['a többségi vezetés nem kezdeményez a szokásostól eltérő ügyrendi szavazást (0 indítvány)']); return; }
-      if (!g.ok) { fail(w, m, m.nom ? 'no' : 'failed', m.nom ? 'A bizottság nem terjesztette a Szenátus elé a jelölést' : 'A javaslat nem jutott ki a bizottságból', g.why); return; }
+      const g = isMust(m.k) ? PASSED : gate(frame(w, m), m.ch); if (!g.ok) { fail(w, m, m.nom ? 'no' : 'failed', m.nom ? 'A bizottság nem terjesztette a Szenátus elé a jelölést' : 'A javaslat nem jutott ki a bizottságból', g.why); return; }
       advance(w, m); if (m.k === 'imp' && us.fed.imp) { us.fed.imp.stg = 'house'; us.fed.imp.due = m.due; } return;
     }
     case 'cl': {
@@ -588,9 +712,9 @@ function step(w: World, m: UsMeasure): void {
       fail(w, m, m.nom ? 'no' : 'blocked', m.nom ? 'A Szenátus nem zárta le a vitát a jelölésről' : 'A Szenátus nem zárta le a vitát', [`a vita lezárásához ${half ? 'egyszerű többség' : need + ' szavazat'} kellett, ${t.yes} támogatta`, lines(us, t)]); return;
     }
     case 'hf': case 'sf': {
-      const ch = m.st === 'hf' ? 'H' : 'S', F = frame(w, m), H = build(us, ch), second = m.ch !== ch;
-      if (second && m.k !== 'imp') { const g = gate(F, H, ch); if (!g.ok) { fail(w, m, m.nom ? 'no' : 'failed', g.at ? `Nem jutott ki a bizottságból ${CHN[ch]}` : `Nem került napirendre ${CHN[ch]}`, [...g.why, `a kamarát irányítja: ${short(us, lead1(us, ch))}`]); return; } }
-      const frac = m.k === 'amend' ? fracOf(w, 'amend.prop') : m.k === 'imp' ? fracOf(w, ch === 'H' ? 'impeach.house' : 'impeach.senate') : m.k === 'vp' ? fracOf(w, 'a25.vp') : 0.5, t = roll(F, H, m.st, none); keep(m, m.st, t);
+      const ch = m.st === 'hf' ? 'H' : 'S', F = frame(w, m), second = m.ch !== ch;
+      if (second && m.k !== 'imp') { const g = gate(F, ch); if (!g.ok) { fail(w, m, m.nom ? 'no' : 'failed', g.at ? `Nem jutott ki a bizottságból ${CHN[ch]}` : `Nem került napirendre ${CHN[ch]}`, [...g.why, `a kamarát irányítja: ${short(us, lead1(us, ch))}`]); return; } }
+      const H = build(us, ch), frac = m.k === 'amend' ? fracOf(w, 'amend.prop') : m.k === 'imp' ? fracOf(w, ch === 'H' ? 'impeach.house' : 'impeach.senate') : m.k === 'vp' ? fracOf(w, 'a25.vp') : 0.5, t = roll(F, H, m.st, none); keep(m, m.st, t);
       const need = needed(frac, t.yes + t.no), ok = t.yes >= need || (frac === 0.5 && ch === 'S' && tie(w, F, t));
       if (!ok) { fail(w, m, m.nom ? 'no' : 'failed', `Elbukott a szavazáson ${CHN[ch]}`, [`${voteText(t)}; a szükséges többség ${need}`, lines(us, t)]); if (m.k === 'imp') impEnd(w, m, ch, t, need); return; }
       const P = path(m); if (P[P.length - 1] === m.st) { passed(w, m, t); return; }
@@ -695,40 +819,52 @@ export function applyPolicy(w: World, dom: number, to: number, by: 'law' | 'eo' 
 const programme = (us: UsState, id: PartyId, dom: number): number => { const P = partyOf(us, id); return P ? clamp01(dot(DOMAIN_AXES[dom], P.pos)) : 0.5; };
 /** A javaslathoz legközelebbi áramlat (a kezdeményező szárny). */
 function patron(us: UsState, id: PartyId, dom: number, to: number): string | undefined { const P = partyOf(us, id); if (!P) return undefined; let b: string | undefined, v = Infinity; for (const c of currents(P)) { const d = Math.abs(dot(DOMAIN_AXES[dom], c.pos) - to) - 0.05 * c.w; if (d < v) { v = d; b = c.id; } } return b; }
-const recess = (w: World): boolean => { const t = ymd(w.day); return t.m === 8 || adjourned(w) || (t.m === 12 && t.d > 20) || (t.m === 1 && t.d < 6) || (t.m === 10 && t.y % 2 === 0 && t.d > 8); };
+function recess(w: World): boolean { const t = ymd(w.day); switch (t.m) { case 8: return true; case 12: return t.d > 20; case 10: return t.y % 2 === 0 && t.d > 8; case 1: return t.d < 6 || (t.y % 2 === 1 && w.day < congressStart(w, t.y)); } return false; }
+/** Ami egy javaslat mérlegelésekor a változatok között azonos: a kamarák, a szükséges szavazatok, a vezető pártok és az elnöki hivatal iránya. */
+interface Outlook { F: Frame; H: House; S: House; nH: number; nS: number; nC: number; cl: Extra; MH: PartyId | ''; MS: PartyId | ''; pres: number[] | null }
 /** Az új ügy esélye a teljes úton (sorsolás nélkül): bizottsági kapuk, a két kamara, a vitalezárás és az elnök. */
-function prospects(w: World, m: UsMeasure, HH: House, HS: House, PH: Panel | null, PS: Panel | null): number {
-  const us = usOf(w), F = frame(w, m, true), yh = yesRates(F, HH, none), ys = yesRates(F, HS, none), cl = m.k === 'recon' ? 1 : chance(F, HS, needed(fracOf(w, 'cloture.leg'), HS.n), clExtra(us)); let p = odds(HH, yh.p, needed(0.5, HH.filled)) * Math.min(cl, odds(HS, ys.p, needed(0.5, HS.filled)));
-  for (const [y, c, P] of [[yh, 'H', PH], [ys, 'S', PS]] as const) { const M = lead1(us, c); if (M) p *= expit(5 * ((P ? verdictOf(F, P).v : y.med[M] ?? 0) - GATE.law)); }
-  if (us.fed.pres.h) p *= expit(3 * worth(F, F.pres, presPos(us), 0)); return p;
+function prospects(o: Outlook, PH: Panel | null, PS: Panel | null): number {
+  const { F, H, S, MH, MS } = o; values(F, H); yesRates(F, H, none); const h = odds(H, o.nH), mh = MH && !PH ? medOf(H, MH) : 0;
+  values(F, S); yesRates(F, S, none); const s = odds(S, o.nS), ms = MS && !PS ? medOf(S, MS) : 0; let cl = 1; if (F.m.k !== 'recon') { yesRates(F, S, o.cl); cl = odds(S, o.nC); }
+  let p = h * Math.min(cl, s); if (MH) p *= expit(5 * ((PH ? verdictOf(F, PH).v : mh) - GATE.law)); if (MS) p *= expit(5 * ((PS ? verdictOf(F, PS).v : ms) - GATE.law));
+  if (o.pres) p *= expit(3 * worth(F, F.pres, o.pres, 0)); return p;
 }
 /** A heti napirend: a szereplők (a két kamara többsége és az elnök pártja) a programjuk és a hatályos szakpolitika távolsága szerint kezdeményeznek. */
 function agenda(w: World): void {
   const us = usOf(w), X = ext(us); if (recess(w)) return;
   const actors: { p: PartyId; ch: 'H' | 'S'; wt: number }[] = [], h = lead1(us, 'H'), s = lead1(us, 'S'), pr = presP(us);
   // a közös figyelem (összsúly) állandó: megosztott kormányzásnál a szereplők osztoznak rajta, az elnök programja a kongresszusi többségével együtt erősebb (modellfeltevés)
-  const add = (p: PartyId | '', ch: 'H' | 'S', wt: number): void => { if (!p || !partyOf(us, p)) return; const a = actors.find((x) => x.p === p); if (a) a.wt += wt; else actors.push({ p, ch, wt }); };
+  const add = (p: PartyId | '', ch: 'H' | 'S', wt: number): void => { if (!p || !partyOf(us, p)) return; for (const a of actors) if (a.p === p) { a.wt += wt; return; } actors.push({ p, ch, wt }); };
   add(h, 'H', 0.5); add(s, 'S', 0.4); add(pr, pr === s && pr !== h ? 'S' : 'H', h === pr || s === pr ? 0.5 : 0.25); if (!actors.length) return;
-  const open = us.fed.msr.reduce((n, m) => n + (m.k === 'law' || m.k === 'recon' ? 1 : 0), 0), room = clamp01(1 - open / AGENDA.live); if (room <= 0) return;
-  const W: number[] = [], pub = publicIdeal(us); let tot = 0;
-  for (const a of actors) for (let d = 0; d < DOMAINS.length; d++) {
-    let v = 0; if (X.cd[d] <= w.day && !us.fed.msr.some((m) => m.dom === d && (m.k === 'law' || m.k === 'recon'))) {
-      const gap = Math.abs(programme(us, a.p, d) - us.fed.pol[d]), miss = Math.abs(clamp01(dot(DOMAIN_AXES[d], pub)) - us.fed.pol[d]); v = a.wt * SALIENCE[d] * (gap + 0.6 * miss + 0.1 * (needOf(us, w.day, d) / VOTE.need));
-    } W.push(v); tot += v;
-  }
-  const r = rngFor(us, 'cong.week', 'agenda', w.day); if (!(tot > 0) || !(r.f() < clamp(AGENDA.rate * tot * room * 0.2, 0, 0.85))) return;
+  let open = 0, busy = 0; for (const m of us.fed.msr) if (m.k === 'law' || m.k === 'recon') { open++; if (m.dom !== undefined) busy |= 1 << m.dom; } const room = clamp01(1 - open / AGENDA.live); if (room <= 0) return;
+  const nd = DOMAINS.length, r = rngFor(us, 'cong.week', 'agenda', w.day), u0 = r.f(); if (!(u0 < 0.85)) return; // ennyi a heti esély felső korlátja
+  for (let d = 0; d < nd; d++) if (X.cd[d] > w.day) busy |= 1 << d; if (busy === (1 << nd) - 1) return;
+  const W = new Array<number>(actors.length * nd).fill(0), tot = urges(us, X, w.day, actors, busy, W); if (!(tot > 0) || !(u0 < clamp(AGENDA.rate * tot * room * 0.2, 0, 0.85))) return;
   let u = r.f() * tot, k = 0; while (k < W.length - 1 && (u -= W[k]) >= 0) k++;
-  draft(w, actors[Math.floor(k / DOMAINS.length)], k % DOMAINS.length, r);
+  draft(w, actors[Math.floor(k / nd)], k % nd, r);
 }
+/** A szereplők késztetése területenként (`W`: szereplő × terület; a lezárt vagy folyamatban lévő területeké 0); visszaadja az összegét. */
+function urges(us: UsState, X: CongressExt, day: number, actors: readonly { p: PartyId; wt: number }[], busy: number, W: number[]): number {
+  const nd = DOMAINS.length, pub = publicIdeal(us), pol = us.fed.pol, rest: number[] = [], need: number[] = []; let tot = 0;
+  for (let d = 0; d < nd; d++) { const off = busy & (1 << d); rest.push(off ? 0 : Math.abs(clamp01(dot(DOMAIN_AXES[d], pub)) - pol[d])); need.push(off ? 0 : (VOTE.need * clamp01(((day - X.ls[d]) / 365.25 - VOTE.needFrom) / VOTE.needSpan)) / VOTE.need); }
+  for (let i = 0; i < actors.length; i++) { const a = actors[i], x = partyOf(us, a.p)!.pos; for (let d = 0; d < nd; d++) if (!(busy & (1 << d))) { const gap = Math.abs(clamp01(dot(DOMAIN_AXES[d], x)) - pol[d]), v = a.wt * SALIENCE[d] * (gap + 0.6 * rest[d] + 0.1 * need[d]); W[i * nd + d] = v; tot += v; } }
+  return tot;
+}
+const LAWS: readonly ('law' | 'recon')[] = ['law'], BOTH: readonly ('law' | 'recon')[] = ['law', 'recon'], PACES: readonly number[] = [1, 0.6, 0.25];
 /** Javaslat megfogalmazása: a szereplő a programja irányában azt a lépésközt választja, amelynek várható haszna (a siker esélyével súlyozva) a legnagyobb. */
 function draft(w: World, a: { p: PartyId; ch: 'H' | 'S' }, dom: number, r: Rng): void {
-  const us = usOf(w), X = ext(us), q = us.fed.pol[dom], aim = programme(us, a.p, dom), gap = aim - q, HH = build(us, 'H'), HS = build(us, 'S'), need = needOf(us, w.day, dom) / VOTE.need;
-  const recon = BUDGETARY.includes(dom) && X.rec !== fyOf(w, w.day) && fracOf(w, 'cloture.leg') > 0.5 && !us.fed.msr.some((m) => m.k === 'recon') && lead1(us, 'H') === lead1(us, 'S');
+  const us = usOf(w), X = ext(us), q = us.fed.pol[dom], aim = programme(us, a.p, dom), gap = aim - q, need = needOf(us, w.day, dom) / VOTE.need, cl = fracOf(w, 'cloture.leg'), MH = lead1(us, 'H'), MS = lead1(us, 'S');
+  const recon = BUDGETARY.includes(dom) && X.rec !== fyOf(w, w.day) && cl > 0.5 && !us.fed.msr.some((m) => m.k === 'recon') && MH === MS;
   let best: { k: 'law' | 'recon'; to: number; p: number; v: number } | null = null; const base = Math.max(Math.abs(gap), 0.03) * (Math.sign(gap) || 1);
-  for (const k of (recon ? ['law', 'recon'] : ['law']) as ('law' | 'recon')[]) { const PH = panel(us, 'H', refer(k, dom, 'H'), DOMAIN_AXES[dom]), PS = panel(us, 'S', refer(k, dom, 'S'), DOMAIN_AXES[dom]); for (const f of [1, 0.6, 0.25]) {
-    const st = clamp(base, -STEP[k], STEP[k]) * f, m: UsMeasure = { id: 'm?', k, t: '', by: a.p, ch: a.ch, dom, to: clamp01(q + st), wt: 0.5, d0: w.day, st: 'com', due: w.day, why: [] };
-    const p = prospects(w, m, HH, HS, PH, PS), v = (AGENDA.msg + p) * (0.02 + Math.abs(st)) * (k === 'recon' ? 0.92 : 1) + p * 0.05 * need; if (!best || v > best.v) best = { k, to: m.to!, p, v };
-  } }
+  const H = build(us, 'H'), S = build(us, 'S'), m: UsMeasure = { id: 'm?', k: 'law', t: '', by: a.p, ch: a.ch, dom, to: q, wt: 0.5, d0: w.day, st: 'com', due: w.day, why: [] }, F = frame(w, m, true);
+  const o: Outlook = { F, H, S, nH: needed(0.5, H.filled), nS: needed(0.5, S.filled), nC: needed(cl, S.n), cl: clExtra(us), MH, MS, pres: us.fed.pres.h ? presPos(us) : null };
+  for (const k of recon ? BOTH : LAWS) {
+    const PH = panel(us, 'H', refer(k, dom, 'H'), dom), PS = panel(us, 'S', refer(k, dom, 'S'), dom), st0 = clamp(base, -STEP[k], STEP[k]); m.k = k;
+    for (let i = 0; i < PACES.length; i++) {
+      const st = st0 * PACES[i], to = clamp01(q + st); m.to = F.t = to;
+      const p = prospects(o, PH, PS), v = (AGENDA.msg + p) * (0.02 + Math.abs(st)) * (k === 'recon' ? 0.92 : 1) + p * 0.05 * need; if (!best || v > best.v) best = { k, to, p, v };
+    }
+  }
   if (!best) return;
   // kevés eséllyel induló ügy csak a program felmutatására kerül elő, a siker esélyével arányosan ritkábban
   if (r.f() > 0.12 + 1.6 * best.p) { X.cd[dom] = w.day + 45; return; }
@@ -752,7 +888,7 @@ function planFund(w: World): void {
 /** Vétóképes-e a tömb a finanszírozási ügyekben: irányít egy kamarát, övé az elnöki hivatal, vagy a Szenátusban megakadályozhatja a vita lezárását. */
 function veto(w: World, b: PartyId): boolean {
   const us = usOf(w); if (lead1(us, 'H') === b || lead1(us, 'S') === b || blocOf(us, presP(us)) === b) return true;
-  let n = 0, all = 0; const t = tallyFed(us, 'S'); all = t.n; for (const id of keys(t.grp)) if (id && blocOf(us, id) === b) n += t.grp[id]; return n > all - needed(fracOf(w, 'cloture.leg'), all);
+  let n = 0, all = 0; const t = tallyOf(us, 'S'); all = t.n; for (const id of keys(t.grp)) if (id && blocOf(us, id) === b) n += t.grp[id]; return n > all - needed(fracOf(w, 'cloture.leg'), all);
 }
 /** Mely tömbök tartanak ki a követeléseik mellett: a programtávolság, a radikális stílus, a legutóbbi leállás és a választás közelsége szerint. */
 function drawFights(w: World, key: string, base: number): Record<PartyId, number> {
@@ -915,14 +1051,20 @@ function impEnd(w: World, m: UsMeasure, ch: 'H' | 'S', t: Tally2, need: number, 
   if (!out) { usLog(w, { k: 'imp', lv: 'F', t: ch === 'H' ? 'A Képviselőház elutasította a vádemelést: {p0} – {o0}.' : 'A Szenátus felmentette a vádlottat: {p0} – {o0}.', a: [I.p], o: [I.of], why: [`${voteText(t)}; a szükséges többség ${need}`, lines(us, t)], p: [m.by] }); return; }
   count(w, 'cong.imp.out'); usLog(w, { k: 'imp', lv: 'F', t: 'A Szenátus elítélte és elmozdította hivatalából: {p0} – {o0}.', a: [I.p], o: [I.of], why: [voteText(t), lines(us, t)], p: [m.by], wt: 1 }); vacate(w, I.of, 'removed', { why: [voteText(t)] });
 }
+/** Van-e a felelősségre vonható tisztségviselők között olyan kitalált személy, akinek a botránya eléri a küszöböt. */
+function troubled(us: UsState): boolean {
+  const f = us.fed, A = us.ppl.a, bad = (h: Pid): boolean => isFict(h) && (A[h]?.sc ?? 0) > IMPEACH.from; if (bad(f.pres.h) || bad(f.vp.h)) return true;
+  for (const c of f.cab) if (bad(c.h)) return true; for (const j of f.sc.j) if (bad(j.h)) return true; return false;
+}
 /** Havi kockázat: kitalált tisztségviselő súlyos, folyamatban lévő botránya ellenzéki képviselőházi többség mellett; a többségi párt radikális stílusa növeli. */
 function impHazard(w: World): void {
   const us = usOf(w); if (us.fed.imp) return; const M = lead1(us, 'H'), P = partyOf(us, M); if (!P) return; const f = us.fed;
-  const L: [OfficeKey, Pid, PartyId | ''][] = [['P', f.pres.h, f.pres.p], ['VP', f.vp.h, f.vp.p]]; f.cab.forEach((c) => L.push([OF.cab(c.k), c.h, f.pres.p])); f.sc.j.forEach((j, i) => L.push([OF.just(i), j.h, j.by]));
-  for (const [of, h, p] of L) {
-    if (!isFict(h) || blocOf(us, p === UNKNOWN ? '' : p) === M) continue; const sc = us.ppl.a[h]?.sc ?? 0; if (sc <= IMPEACH.from) continue; const z = IMPEACH.rate * (sc - IMPEACH.from) * (0.5 + 1.4 * P.sty[2]) * polar(us);
-    if (rngFor(us, 'cong.imp', of, w.day).f() < z && impeach(w, of, [`az érintett folyamatban lévő ügyének súlya ${num(sc, 2)}`, `a Képviselőházat az ellenzék irányítja (${short(us, M)}, ${tallyFed(us, 'H').grp[M] ?? 0} hely)`])) return;
-  }
+  if (!troubled(us)) return;
+  const hit = (h: Pid, p: PartyId | '', of: () => OfficeKey): boolean => {
+    if (!isFict(h)) return false; const sc = us.ppl.a[h]?.sc ?? 0; if (sc <= IMPEACH.from || blocOf(us, p === UNKNOWN ? '' : p) === M) return false; const z = IMPEACH.rate * (sc - IMPEACH.from) * (0.5 + 1.4 * P.sty[2]) * polar(us), k = of();
+    return rngFor(us, 'cong.imp', k, w.day).f() < z && impeach(w, k, [`az érintett folyamatban lévő ügyének súlya ${num(sc, 2)}`, `a Képviselőházat az ellenzék irányítja (${short(us, M)}, ${tallyOf(us, 'H').grp[M] ?? 0} hely)`]);
+  };
+  if (hit(f.pres.h, f.pres.p, () => 'P') || hit(f.vp.h, f.vp.p, () => 'VP')) return; for (const c of f.cab) if (hit(c.h, f.pres.p, () => OF.cab(c.k))) return; for (let i = 0; i < f.sc.j.length; i++) if (hit(f.sc.j[i].h, f.sc.j[i].by, () => OF.just(i))) return;
 }
 
 // ================================================================ megalakulás, vezetők, bizottságok
@@ -937,7 +1079,7 @@ export const LEAD_HU: Readonly<Record<string, string>> = Object.fromEntries(POST
 /** Egy poszt adatai: a párt, az eredet és a kezdet (`undefined`: nincs követett személy). */
 export function leadInfo(us: UsState, k: string): LeadInfo | undefined { return us.x?.congress?.lead[k]; }
 /** A legnagyobb, a többséghez nem tartozó tömb. */
-function minority(us: UsState, ch: 'H' | 'S'): PartyId | '' { const M = ch === 'H' ? us.fed.ctl.h : us.fed.ctl.s, t = tallyFed(us, ch); let b: PartyId | '' = ''; for (const id of keys(t.grp)) if (id && id !== UNKNOWN && partyOf(us, id) && !M.includes(id) && (!b || t.grp[id] > t.grp[b])) b = id; return b; }
+function minority(us: UsState, ch: 'H' | 'S'): PartyId | '' { const M = ch === 'H' ? us.fed.ctl.h : us.fed.ctl.s, t = tallyOf(us, ch); let b: PartyId | '' = ''; for (const id of keys(t.grp)) if (id && id !== UNKNOWN && partyOf(us, id) && !M.includes(id) && (!b || t.grp[id] > t.grp[b])) b = id; return b; }
 /** A párt kitalált tagjai egy kamarában, rangsorolva: szolgálati idő, ismertség, az áramlat befolyása, bizottsági vezető tisztség és egy állandó egyéni eltérés szerint. */
 function ranked(us: UsState, ch: 'H' | 'S', id: PartyId, key: string, day: number, sen: number): UsPerson[] {
   const o: [number, UsPerson][] = [], head = new Set<Pid | undefined>(); for (const c of us.fed.com) if (c.ch === ch) { head.add(c.chair); head.add(c.rank); }
@@ -946,9 +1088,9 @@ function ranked(us: UsState, ch: 'H' | 'S', id: PartyId, key: string, day: numbe
 }
 /** Az új Kongresszus (`fresh`) vagy egyedi változás utáni állapot: a posztok betöltése. */
 function leaders(w: World, fresh: boolean): void {
-  const us = usOf(w), F = us.fed, X = ext(us), used = new Set<Pid>(), next: Record<string, Pid> = {}, info: Record<string, LeadInfo> = {}, mem = { H: new Set(F.hou.map((s) => s.h)), S: new Set(F.sen.map((s) => s.h)) }, side = (p: (typeof POSTS)[number]): PartyId | '' => (p.r === 'm' ? lead1(us, p.ch) : minority(us, p.ch));
+  const us = usOf(w), F = us.fed, X = ext(us), used = new Set<Pid>(), next: Record<string, Pid> = {}, info: Record<string, LeadInfo> = {}, side = (p: (typeof POSTS)[number]): PartyId | '' => (p.r === 'm' ? lead1(us, p.ch) : minority(us, p.ch));
   // 1. aki a posztját megtartja: ugyanaz a poszt, továbbra is tag, a pártja ugyanabban a szerepben van
-  for (const P of POSTS) { const h = F.lead[P.k], i = X.lead[P.k], pa = side(P); if (!h || h === UNKNOWN || !i || !pa || i.p !== pa || !mem[P.ch].has(h)) continue; if (fresh && isFict(h) && challenged(w, P.k, pa, h)) continue; next[P.k] = h; info[P.k] = i; used.add(h); }
+  for (const P of POSTS) { const h = F.lead[P.k], i = X.lead[P.k], pa = side(P); if (!h || h === UNKNOWN || !i || !pa || i.p !== pa || !seatsOf(us, P.ch).ix.has(h)) continue; if (fresh && isFict(h) && challenged(w, P.k, pa, h)) continue; next[P.k] = h; info[P.k] = i; used.add(h); }
   // 2. a 120. Kongresszus dokumentált (kezdőnap előtt bejelentett) vezetői
   if (fresh && us.d0 < congressStart(w, 2027) && F.cong.no === 120) for (const l of D.fedLeadership(120)) {
     const P = POSTS.find((x) => x.k === l.key); if (!P || l.row < 0 || (l.status > 1 && !(l.key === 'spk' && l.status === 2))) continue; const h = 'r' + D.fedPersonKey(l.row), pa = side(P), seat = (P.ch === 'H' ? F.hou : F.sen).find((s) => s.h === h);
@@ -958,7 +1100,7 @@ function leaders(w: World, fresh: boolean): void {
   for (const P of POSTS) {
     if (next[P.k] !== undefined) continue; const pa = side(P); if (!pa) { next[P.k] = UNKNOWN; continue; } const c = ranked(us, P.ch, pa, P.k + F.cong.no, w.day, P.k === 'ppt' ? 4 : 0.8).find((p) => !used.has(p.id));
     if (!c) { next[P.k] = UNKNOWN; continue; } next[P.k] = c.id; info[P.k] = { p: pa, s: 'sim', d: w.day }; used.add(c.id);
-    if (w.day > us.d0) usLog(w, { k: 'cong.org', lv: 'F', t: `Új vezető ${P.ch === 'H' ? 'a Képviselőházban' : 'a Szenátusban'}: {p0} – ${P.hu}.`, a: [c.id], why: [`${short(us, pa)}: ${P.r === 'm' ? 'többségi' : 'kisebbségi'} helyzet, ${tallyFed(us, P.ch).grp[pa] ?? 0} hely`, `ismertsége ${num(c.fame, 2)}, szolgálati ideje ${num((w.day - (holder(us, c.of ?? '')?.since ?? w.day)) / 365.25)} év`], p: [pa], wt: P.k === 'spk' || P.k === 'smaj' ? 0.65 : 0.4 });
+    if (w.day > us.d0) usLog(w, { k: 'cong.org', lv: 'F', t: `Új vezető ${P.ch === 'H' ? 'a Képviselőházban' : 'a Szenátusban'}: {p0} – ${P.hu}.`, a: [c.id], why: [`${short(us, pa)}: ${P.r === 'm' ? 'többségi' : 'kisebbségi'} helyzet, ${tallyOf(us, P.ch).grp[pa] ?? 0} hely`, `ismertsége ${num(c.fame, 2)}, szolgálati ideje ${num((w.day - (holder(us, c.of ?? '')?.since ?? w.day)) / 365.25)} év`], p: [pa], wt: P.k === 'spk' || P.k === 'smaj' ? 0.65 : 0.4 });
   }
   F.lead = next; X.lead = info;
 }
@@ -969,7 +1111,7 @@ function challenged(w: World, k: string, pa: PartyId, h: Pid): boolean {
 }
 /** A házelnök megválasztása: valós jelöltnél egyetlen, pártok szerinti szavazás; kitalált jelöltnél a szűk többség és egy lendületben lévő, távoli áramlat kitalált tagjai további fordulókat kényszeríthetnek ki. */
 function electSpeaker(w: World): void {
-  const us = usOf(w), F = us.fed, h = F.lead.spk, M = lead1(us, 'H'), t = tallyFed(us, 'H'), filled = t.n - t.vac, need = Math.floor(filled / 2) + 1; let n = 0; for (const id of F.ctl.h) n += t.grp[id] ?? 0; if (!M || !h || h === UNKNOWN) return;
+  const us = usOf(w), F = us.fed, h = F.lead.spk, M = lead1(us, 'H'), t = tallyOf(us, 'H'), filled = t.n - t.vac, need = Math.floor(filled / 2) + 1; let n = 0; for (const id of F.ctl.h) n += t.grp[id] ?? 0; if (!M || !h || h === UNKNOWN) return;
   const base = [`a többségi oldal ${n} helye a szavazáshoz szükséges ${need} mellett`, `irányító párt: ${F.ctl.h.map((p) => short(us, p)).join(', ')}`];
   if (isReal(h)) { usLog(w, { k: 'cong.org', lv: 'F', src: ext(us).lead.spk?.s === 'pend' ? 'pend' : 'sim', t: ext(us).lead.spk?.s === 'pend' ? 'Házelnök-választás: a többségi párt bejelentett jelöltje tölti be a posztot (vetítés a kezdőnap előtti bejelentésből); egy, pártok szerinti forduló.' : 'Házelnök-választás: a többségi párt hivatalban lévő házelnöke marad; egy, pártok szerinti forduló.', why: base, p: [M] }); return; }
   const p = us.ppl.a[h], P = partyOf(us, M); if (!p || !P) return; let rebels = 0, who = '';
@@ -1021,11 +1163,11 @@ function docSides(us: UsState, c: D.FedCommittee): [string, string] {
   const F = us.fed, sits = new Set((c.ch === 'H' ? [...F.hou, ...F.del] : F.sen).map((s) => s.h)), f = (i: 0 | 1): string => c.members.filter((m) => m.side === i && sits.has(pidOf(m.row))).sort((a, b) => a.rank - b.rank).map((m) => pidOf(m.row)).join(' '); return [f(0), f(1)];
 }
 /** A kamara mai tagjai (a küldöttekkel együtt, akiknek a bizottságokban szavazatuk van) és az oldaluk: 0 az irányító pártok, 1 mindenki más; irányító párt híján a legnagyobb csoport a 0. oldal. */
-interface Sitting { i: 0 | 1; since: number; st: number; del: boolean }
+interface Sitting { i: 0 | 1; since: number; st: number; del: boolean; /** a kiosztás közben: terhelés, és a már betöltött bizottságok (bitenként, a kamara legfeljebb 31 bizottságára) */ n: number; on: number }
 function roster(us: UsState, ch: 'H' | 'S'): Map<Pid, Sitting> {
   const F = us.fed, o = new Map<Pid, Sitting>(), memo = new Map<string, 0 | 1>(); let C: readonly string[] = ch === 'H' ? F.ctl.h : F.ctl.s;
-  if (!C.length) { const g = tallyFed(us, ch).grp, k = keys(g).filter((x) => x && x !== UNKNOWN).sort((a, b) => g[b] - g[a] || (a < b ? -1 : 1)); C = k.slice(0, 1); }
-  const add = (h: Pid, p: PartyId, since: number, st: number, del: boolean): void => { if (!h || h === UNKNOWN) return; let i = p === '' ? undefined : memo.get(p); if (i === undefined) { i = C.includes(groupOf(us, h, p)) ? 0 : 1; if (p !== '') memo.set(p, i); } o.set(h, { i, since, st, del }); };
+  if (!C.length) { const g = tallyOf(us, ch).grp, k = keys(g).filter((x) => x && x !== UNKNOWN).sort((a, b) => g[b] - g[a] || (a < b ? -1 : 1)); C = k.slice(0, 1); }
+  const add = (h: Pid, p: PartyId, since: number, st: number, del: boolean): void => { if (!h || h === UNKNOWN) return; let i = p === '' ? undefined : memo.get(p); if (i === undefined) { i = C.includes(groupOf(us, h, p)) ? 0 : 1; if (p !== '') memo.set(p, i); } o.set(h, { i, since, st, del, n: 0, on: 0 }); };
   if (ch === 'S') for (const s of F.sen) add(s.h, s.p, s.since, s.st, false); else { for (const s of F.hou) add(s.h, s.p, s.since, s.st, false); for (const s of F.del) add(s.h, s.p, s.since, s.st, true); }
   return o;
 }
@@ -1041,72 +1183,84 @@ function drop(us: UsState, ch: 'H' | 'S', R: Map<Pid, Sitting>): boolean {
 }
 /** Tagváltozás, frakcióváltás vagy a többség megfordulása két megalakulás között: csak törlés és szükség esetén a vezető helyek pótlása a bizottság tagjaiból; új tag nem kerül be, az utód nem örököl. */
 function trim(w: World, turned: boolean, heads: boolean, only?: 'H' | 'S'): void {
-  const us = usOf(w); for (const ch of ['H', 'S'] as const) { if (only && only !== ch) continue; const R = roster(us, ch); if (turned) turn(us, ch, R); if (drop(us, ch, R) || heads) chairs(w, ch, R); }
+  const us = usOf(w); for (const ch of ['H', 'S'] as const) { if (only && only !== ch) continue; const R = roster(us, ch); if (turned) turn(us, ch, R); if (drop(us, ch, R) || heads) chairs(w, ch); }
 }
 /** Egyetlen hely változása: a távozott tag minden helyét elveszti, a hely mai betöltője akkor, ha már nem azon az oldalon ül. Ha egyik sem áll fenn (új tag lépett be), nincs teendő.
  * Aki másik kamarába lépett tovább, annak a megüresedett régi helye külön értesítést kap, ezért elég a hely saját kamaráját vizsgálni. */
 function leaver(w: World, ch: 'H' | 'S', key?: OfficeKey): void {
   const us = usOf(w), h = key ? holder(us, key)?.h : undefined, c0 = ch === 'S' ? 83 : 72, c1 = ch === 'S' ? 83 : 68; // 'S', 'H', 'D'
-  const gone: Pid[] = [];
-  for (const [x, p] of members(us, ch)) { if (x === h) { trim(w, false, false, ch); return; } const of = p ? p.of ?? '' : officeOf(us, x), k = of.charCodeAt(0); if (of.charCodeAt(1) !== 58 || (k !== c0 && k !== c1)) gone.push(x); }
-  if (!gone.length) return; let lead = false;
-  for (const c of us.fed.com) if (c.ch === ch) for (const x of gone) { for (const i of [0, 1] as const) if (c.m[i].includes(x)) c.m[i] = c.m[i].split(' ').filter((y) => y !== x).join(' '); if (c.chair === x || c.rank === x) lead = true; }
-  if (lead) chairs(w, ch, roster(us, ch));
+  const B = members(us, ch), gone = departed(us, B.u, h, seatsOf(us, ch).h, c0, c1); if (gone === null) { trim(w, false, false, ch); return; }
+  if (!gone.length) return; let lead = false, n = 0;
+  for (const c of us.fed.com) if (c.ch === ch) { for (const x of gone) { for (const i of [0, 1] as const) if (c.m[i].includes(x)) c.m[i] = c.m[i].split(' ').filter((y) => y !== x).join(' '); if (c.chair === x || c.rank === x) lead = true; } B.s[n++] = c.m[0]; B.s[n++] = c.m[1]; }
+  B.u = B.u.filter((e) => !gone.includes(e.h)); if (lead) chairs(w, ch);
+}
+/** A bizottsági tagok közül azok, akik már nem a kamarában ülnek; `null`, ha a megváltozott hely mai betöltője (`h`) is köztük van. */
+function departed(us: UsState, U: readonly Sitter[], h: Pid | undefined, S: readonly Pid[], c0: number, c1: number): Pid[] | null {
+  const gone: Pid[] = []; for (const { h: x, p, at } of U) { if (x === h) return null; if (p && S[at] === x) continue; const of = p ? p.of ?? '' : officeOf(us, x), k = of.charCodeAt(0); if (of.charCodeAt(1) !== 58 || (k !== c0 && k !== c1)) gone.push(x); } return gone;
 }
 /** Egy kamara bizottságaiban ülő személyek (ismétlés nélkül), a kitaláltaknál a tárolt személlyel; a gyorsítótár a tárolt szövegeket ellenőrzi, az eredményt nem változtatja meg. */
-function members(us: UsState, ch: 'H' | 'S'): readonly [Pid, UsPerson | undefined][] {
-  let c = SITTING.get(us); if (!c) SITTING.set(us, (c = {})); const s: string[] = []; for (const x of us.fed.com) if (x.ch === ch) s.push(x.m[0], x.m[1]);
-  const o = c[ch]; if (o && o.s.length === s.length && o.s.every((x, i) => x === s[i])) return o.u; const u = [...new Set(s.filter(Boolean).join(' ').split(' '))].filter(Boolean).map((h): [Pid, UsPerson | undefined] => [h, us.ppl.a[h]]); c[ch] = { s, u }; return u;
+/** Egy bizottsági tag: a kitalált tag tárolt személye és a helye az üléslapon a lista készítésekor (aki ott ül, annak a tisztségét nem kell külön kikeresni). */
+interface Sitter { h: Pid; p: UsPerson | undefined; at: number }
+interface Sitters { s: string[]; u: Sitter[] }
+function members(us: UsState, ch: 'H' | 'S'): Sitters {
+  let c = SITTING.get(us); if (!c) SITTING.set(us, (c = {})); const o = c[ch]; let n = 0, ok = o !== undefined; for (const x of us.fed.com) if (x.ch === ch) { if (o && (o.s[n] !== x.m[0] || o.s[n + 1] !== x.m[1])) ok = false; n += 2; }
+  if (o && ok && o.s.length === n) return o; const s: string[] = [], ix = seatsOf(us, ch).ix; for (const x of us.fed.com) if (x.ch === ch) s.push(x.m[0], x.m[1]);
+  return (c[ch] = { s, u: [...new Set(s.filter(Boolean).join(' ').split(' '))].filter(Boolean).map((h): Sitter => ({ h, p: us.ppl.a[h], at: ix.get(h) ?? -1 })) });
 }
-const SITTING = new WeakMap<UsState, Partial<Record<'H' | 'S', { s: string[]; u: [Pid, UsPerson | undefined][] }>>>();
+const SITTING = new WeakMap<UsState, Partial<Record<'H' | 'S', Sitters>>>();
 interface Seating { n: number; real: number; add: number; lost: number; free: number; pass: number; maj: [number, number] }
 /** Az új Kongresszus bizottságai: arányok, a folytatólagos tagok, a szabad helyek kiosztása kitalált tagoknak, elnökök. Egyetlen, a naptól és az állapottól függő lépés. */
 function seatAll(w: World): Record<'H' | 'S', Seating> {
   const us = usOf(w), F = us.fed; F.com = F.com.filter((c) => !LAPSE.has(c.k)); return { H: seatHouse(w, 'H'), S: seatHouse(w, 'S') };
 }
 function seatHouse(w: World, ch: 'H' | 'S'): Seating {
-  const us = usOf(w), F = us.fed, R = roster(us, ch), M = lead1(us, ch), t = tallyFed(us, ch), filled = Math.max(1, t.n - t.vac), o: Seating = { n: 0, real: 0, add: 0, lost: 0, free: 0, pass: 0, maj: [0, 0] };
+  const us = usOf(w), F = us.fed, R = roster(us, ch), M = lead1(us, ch), t = tallyOf(us, ch), filled = Math.max(1, t.n - t.vac), o: Seating = { n: 0, real: 0, add: 0, lost: 0, free: 0, pass: 0, maj: [0, 0] };
   let n = 0; if (M) for (const id of ch === 'H' ? F.ctl.h : F.ctl.s) n += t.grp[id] ?? 0; else for (const s of R.values()) if (!s.i && !s.del) n++;
-  const share = n / filled, C = F.com.filter((c) => c.ch === ch).sort((a, b) => (PROFILE[b.k]?.v ?? 0) - (PROFILE[a.k]?.v ?? 0) || (a.k < b.k ? -1 : 1)), load = new Map<Pid, number>(), side = new Map<UsCommittee, [Pid[], Pid[]]>(), held = new Map<UsCommittee, [number, number]>(); let same = 0, over = 0;
+  const share = n / filled, C = F.com.filter((c) => c.ch === ch).sort((a, b) => (PROFILE[b.k]?.v ?? 0) - (PROFILE[a.k]?.v ?? 0) || (a.k < b.k ? -1 : 1)), sides: [Pid[], Pid[]][] = [], sit: [Sitting[], Sitting[]][] = [], held: [number, number][] = []; let same = 0, over = 0;
   // a megfordult többség helycseréje és a kiesők törlése, mint a `turn` és a `drop` lépésben, de a tagsorok egyszeri bontásával
-  for (const c of C) { const L = sidesOf(c); side.set(c, L); for (const i of [0, 1] as const) for (const h of L[i]) { const s = R.get(h); if (s) { if (s.i === i) same++; else over++; } } }
-  for (const c of C) { const L = side.get(c)!; if (over > same) { L.reverse(); c.r = [c.r[1], c.r[0]]; } for (const i of [0, 1] as const) L[i] = L[i].filter((h) => R.get(h)?.i === i); }
+  for (const c of C) { const L = sidesOf(c); sides.push(L); for (const i of [0, 1] as const) for (const h of L[i]) { const s = R.get(h); if (s) { if (s.i === i) same++; else over++; } } }
+  C.forEach((c, ci) => { const L = sides[ci], Z: [Sitting[], Sitting[]] = [[], []]; if (over > same) { L.reverse(); c.r = [c.r[1], c.r[0]]; } sit.push(Z); for (const i of [0, 1] as const) { const A = L[i], z = Z[i]; let k = 0; for (let j = 0; j < A.length; j++) { const s = R.get(A[j]); if (s && s.i === i) { A[k++] = A[j]; z.push(s); } } A.length = k; } });
   // 1. arányok; a zsugorodó oldal legrövidebb bizottsági szolgálatú tagjai kiesnek
-  for (const c of C) {
+  for (let ci = 0; ci < C.length; ci++) {
+    const c = C[ci];
     const size = sizeOf(c.k), D0 = docCom(c.k)!.c, a = even(c.k) ? Math.ceil(size / 2) : M ? clamp(Math.round(size * Math.max(share + bonus(ch), D0.maj / size)), Math.floor(size / 2) + 1, size - 1) : clamp(Math.round(size * share), 1, size - 1); c.r = [a, size - a];
-    const L = side.get(c)!, x = PROFILE[c.k]?.x ? 2 : 1; for (const i of [0, 1] as const) { if (L[i].length > c.r[i]) { o.lost += L[i].length - c.r[i]; L[i].length = c.r[i]; } for (const h of L[i]) { load.set(h, (load.get(h) ?? 0) + x); o.n++; if (isReal(h)) o.real++; } } held.set(c, [L[0].length, L[1].length]); o.maj[0] += c.r[0]; o.maj[1] += size;
+    const L = sides[ci], x = PROFILE[c.k]?.x ? 2 : 1; for (const i of [0, 1] as const) { if (L[i].length > c.r[i]) { o.lost += L[i].length - c.r[i]; L[i].length = c.r[i]; } for (let j = 0; j < L[i].length; j++) { const s = sit[ci][i][j]; s.n += x; s.on |= 1 << ci; o.n++; if (isReal(L[i][j])) o.real++; } } held.push([L[0].length, L[1].length]); o.maj[0] += c.r[0]; o.maj[1] += size;
   }
   // 2. szabad helyek: csak kitalált tag kaphat; a kamara vezetői nem ülnek bizottságban (közismert szokás), a keresett bizottságok hamarabb telnek be
   const lead = new Set<Pid | undefined>((ch === 'H' ? ['spk', 'hmaj', 'hmin'] : ['smaj', 'smin']).map((k) => F.lead[k])), h0 = hashOpen(`${us.seed}/us/com/${F.cong.no}/`), pool: [Cand[], Cand[]] = [[], []];
-  const byId = new Map<Pid, Cand>(); for (const [id, s] of R) { const p = us.ppl.a[id]; if (!p || p.dead !== undefined || lead.has(id)) continue; const m: Cand = { id, s, sen: Math.min(1, Math.max(0, w.day - s.since) / (365.25 * 24)), x: null, h: hashClose(h0, id), n: load.get(id) ?? 0, on: 0 }; byId.set(id, m); pool[s.i].push(m); }
-  C.forEach((c, ci) => { const L = side.get(c)!; for (const i of [0, 1] as const) if (L[i].length < c.r[i]) for (const id of L[i]) { const m = byId.get(id); if (m) m.on |= 1 << ci; } });
+  for (const [id, s] of R) { const p = us.ppl.a[id]; if (!p || p.dead !== undefined || lead.has(id)) continue; pool[s.i].push({ id, p, st: s.st, sen: Math.min(1, Math.max(0, w.day - s.since) / (365.25 * 24)), x: null, h: hashClose(h0, id), n: s.n, on: s.on }); }
   const top: Cand[] = [], val: number[] = []; // a legjobb jelöltek csökkenő sorrendben (egyenlőségnél az azonosító dönt)
   for (const cap of SEATING.cap[ch]) { const act = pool.map((P) => P.filter((m) => m.n < cap)); for (let ci = 0; ci < C.length; ci++) {
-    const c = C[ci], L = side.get(c)!, q = PROFILE[c.k] ?? { v: 0 }, x = ch === 'H' && q.x ? 2 : 1, d = q.d ?? [], bit = 1 << ci, mix = Math.imul(ci + 1, 2654435761), econ = q.s === undefined ? null : lean(q.s);
+    const c = C[ci], L = sides[ci], q = PROFILE[c.k] ?? NOPE, x = ch === 'H' && q.x ? 2 : 1, d = q.d ?? [], econ = q.s === undefined ? null : lean(q.s);
     for (const i of [0, 1] as const) {
-      const free = c.r[i] - L[i].length; if (free <= 0) continue; top.length = val.length = 0;
-      for (const m of act[i]) {
-        if (m.n + x > cap || m.on & bit) continue; let f = 0; if (d.length) { const y = (m.x ??= ownPos(us.ppl.a[m.id])); for (let j = 0; j < d.length; j++) f += Math.abs(dot(DOMAIN_AXES[d[j]], y) - 0.5); f /= d.length; }
-        let u = Math.imul(m.h ^ mix, 2246822507); u = Math.imul(u ^ (u >>> 13), 3266489909); u = (u ^ (u >>> 16)) >>> 0;
-        const v = SEATING.sen * q.v * m.sen + SEATING.int * f + (econ ? SEATING.st * econ[m.s.st] : 0) + SEATING.luck * (u / 4294967296) - SEATING.load * m.n; let k = top.length;
-        if (k === free && (v < val[k - 1] || (v === val[k - 1] && m.id > top[k - 1].id))) continue; if (k < free) k++;
-        for (k--; k > 0 && (val[k - 1] < v || (val[k - 1] === v && top[k - 1].id > m.id)); k--) { val[k] = val[k - 1]; top[k] = top[k - 1]; } val[k] = v; top[k] = m;
-      }
-      for (const m of top) { m.n += x; m.on |= bit; L[i].push(m.id); o.n++; o.add++; }
+      const free = c.r[i] - L[i].length; if (free <= 0) continue; pickBest(act[i], free, cap - x, 1 << ci, Math.imul(ci + 1, 2654435761), q.v, d, econ, top, val);
+      for (const m of top) { m.n += x; m.on |= 1 << ci; L[i].push(m.id); o.n++; o.add++; }
     }
   } }
   // az egyszerre belépők sorrendje a kamarai szolgálati idő (közismert szokás)
-  for (const c of C) { const L = side.get(c)!, k = held.get(c)!; for (const i of [0, 1] as const) if (L[i].length > k[i] + 1) L[i].push(...L[i].splice(k[i]).sort((a, b) => R.get(a)!.since - R.get(b)!.since || (a < b ? -1 : 1))); c.m = [L[0].join(' '), L[1].join(' ')]; o.free += c.r[0] + c.r[1] - L[0].length - L[1].length; }
-  o.pass = chairs(w, ch, R); return o;
+  for (let ci = 0; ci < C.length; ci++) { const c = C[ci], L = sides[ci], k = held[ci]; for (const i of [0, 1] as const) if (L[i].length > k[i] + 1) L[i].push(...L[i].splice(k[i]).sort((a, b) => R.get(a)!.since - R.get(b)!.since || (a < b ? -1 : 1))); c.m = [L[0].join(' '), L[1].join(' ')]; o.free += c.r[0] + c.r[1] - L[0].length - L[1].length; }
+  o.pass = chairs(w, ch); return o;
 }
-/** Egy kitalált tag a kiosztásban: szolgálati idő, saját irány (első szükségkor), egyéni kivonat, terhelés, a már betöltött bizottságok (bitenként, a kamara legfeljebb 31 bizottságára). */
-interface Cand { id: Pid; s: Sitting; sen: number; x: number[] | null; h: number; n: number; on: number }
+/** Egy kitalált tag a kiosztásban: szolgálati idő, saját irány (első szükségkor), egyéni kivonat, terhelés, a már betöltött bizottságok (bitenként). */
+interface Cand { id: Pid; p: UsPerson; st: number; sen: number; x: number[] | null; h: number; n: number; on: number }
+const NOPE: { v: number; x?: 1; d?: readonly number[]; s?: number } = { v: 0 };
+/** Egy bizottság egy oldalának `free` szabad helyére a legjobb jelöltek csökkenő sorrendben (`top`, `val`); `room`: ennél nagyobb terhelésű tag nem kaphat. */
+function pickBest(A: readonly Cand[], free: number, room: number, bit: number, mix: number, v0: number, d: readonly number[], econ: Float64Array | null, top: Cand[], val: number[]): void {
+  top.length = val.length = 0;
+  for (let q = 0; q < A.length; q++) {
+    const m = A[q]; if (m.n > room || m.on & bit) continue; let f = 0; if (d.length) { const y = (m.x ??= ownPos(m.p)); for (let j = 0; j < d.length; j++) f += Math.abs(dot(DOMAIN_AXES[d[j]], y) - 0.5); f /= d.length; }
+    let u = Math.imul(m.h ^ mix, 2246822507); u = Math.imul(u ^ (u >>> 13), 3266489909); u = (u ^ (u >>> 16)) >>> 0;
+    const v = SEATING.sen * v0 * m.sen + SEATING.int * f + (econ ? SEATING.st * econ[m.st] : 0) + SEATING.luck * (u / 4294967296) - SEATING.load * m.n; let k = top.length;
+    if (k === free && (v < val[k - 1] || (v === val[k - 1] && m.id > top[k - 1].id))) continue; if (k < free) k++;
+    for (k--; k > 0 && (val[k - 1] < v || (val[k - 1] === v && top[k - 1].id > m.id)); k--) { val[k] = val[k - 1]; top[k] = top[k - 1]; } val[k] = v; top[k] = m;
+  }
+}
 /**
  * Elnök és rangidős kisebbségi tag. A posztját megtartja, aki az oldal vezetője volt (a többség fordulásakor a kitalált rangidős tag lesz az elnök, az elnök a rangidős tag); valós vezető csak a dokumentált posztján, amíg a pártja
  * ugyanabban a szerepben van. Új vezető a bizottság legrégebbi kitalált tagja az oldalon; a frakció ritkán mellőzi, ha messze áll a párt programjától. Elnöki ciklusokra pártszabály nincs az adatcsomagban, ezért korlát sincs.
  * Egy tag egy bizottságot vezet, pártvezető egyet sem. Visszaadja a mellőzések számát.
  */
-function chairs(w: World, ch: 'H' | 'S', R: Map<Pid, Sitting>): number {
+function chairs(w: World, ch: 'H' | 'S'): number {
   const us = usOf(w), F = us.fed, pa = [lead1(us, ch), minority(us, ch)] as const, C = F.com.filter((c) => c.ch === ch).sort((a, b) => (PROFILE[b.k]?.v ?? 0) - (PROFILE[a.k]?.v ?? 0) || (a.k < b.k ? -1 : 1)), top = new Set<Pid>(keys(F.lead).map((k) => F.lead[k])), used = new Set<Pid>(), open: [UsCommittee, 0 | 1, Pid[]][] = []; let pass = 0;
   for (const c of C) {
     const was = [c.chair, c.rank], L = sidesOf(c); delete c.chair; delete c.rank;
@@ -1118,7 +1272,7 @@ function chairs(w: World, ch: 'H' | 'S', R: Map<Pid, Sitting>): number {
   }
   for (const [c, i, L] of open) {
     const P = partyOf(us, pa[i]); let first: Pid | undefined, h: Pid | undefined;
-    for (const id of L) { const p = us.ppl.a[id]; if (!p || p.me || p.dead !== undefined || used.has(id) || top.has(id) || R.get(id)?.del) continue; first ??= id; if (P && dist(ownPos(p), P.pos) > PASS.far && rngFor(us, 'cong.pass', c.k + '/' + id, w.day).f() < PASS.p) continue; h = id; break; }
+    for (const id of L) { const p = us.ppl.a[id]; if (!p || p.me || p.dead !== undefined || used.has(id) || top.has(id) || (ch === 'H' && F.del.some((s) => s.h === id))) continue; first ??= id; if (P && dist(ownPos(p), P.pos) > PASS.far && rngFor(us, 'cong.pass', c.k + '/' + id, w.day).f() < PASS.p) continue; h = id; break; }
     h ??= first; if (!h) continue; if (h !== first) pass++; c[i ? 'rank' : 'chair'] = h; used.add(h);
   }
   return pass;
@@ -1127,7 +1281,7 @@ function chairs(w: World, ch: 'H' | 'S', R: Map<Pid, Sitting>): number {
 function roleParty(us: UsState, k: string, role: 'chair' | 'rank'): PartyId | '' { const c = docCom(k)?.c; if (!c) return ''; const row = role === 'chair' ? c.chair : c.ranking; if (row < 0) return ''; const s = D.fedTerms(row), t = s[s.length - 1]; return us.par.find((p) => p.code === t?.party)?.id ?? ''; }
 /** A megalakulás bizottsági naplóbejegyzése (összesített számok, név nélkül). */
 function logSeats(w: World, o: Record<'H' | 'S', Seating>): void {
-  const us = usOf(w), f = (ch: 'H' | 'S'): string => { const x = o[ch], t = tallyFed(us, ch), c = ch === 'H' ? us.fed.ctl.h : us.fed.ctl.s; let n = 0; for (const id of c) n += t.grp[id] ?? 0; return `${CHN[ch]} a többségi oldal a tagok ${pct(n / Math.max(1, t.n - t.vac))}-a, a bizottsági helyek ${pct(x.maj[0] / Math.max(1, x.maj[1]))}-a (${x.maj[0]}/${x.maj[1]})`; }, a = o.H.add + o.S.add, free = o.H.free + o.S.free, lost = o.H.lost + o.S.lost, pass = o.H.pass + o.S.pass;
+  const us = usOf(w), f = (ch: 'H' | 'S'): string => { const x = o[ch], t = tallyOf(us, ch), c = ch === 'H' ? us.fed.ctl.h : us.fed.ctl.s; let n = 0; for (const id of c) n += t.grp[id] ?? 0; return `${CHN[ch]} a többségi oldal a tagok ${pct(n / Math.max(1, t.n - t.vac))}-a, a bizottsági helyek ${pct(x.maj[0] / Math.max(1, x.maj[1]))}-a (${x.maj[0]}/${x.maj[1]})`; }, a = o.H.add + o.S.add, free = o.H.free + o.S.free, lost = o.H.lost + o.S.lost, pass = o.H.pass + o.S.pass;
   count(w, 'cong.com.add', a); if (pass) count(w, 'cong.com.pass', pass);
   usLog(w, { k: 'cong.org', lv: 'F', t: `A Kongresszus bizottságai megalakultak: ${int(o.H.n + o.S.n)} hely betöltve.`, why: [f('H'), f('S'), `folytatólagos tag ${int(o.H.n + o.S.n - a)} helyen; a csökkenő oldal ${lost} legrövidebb szolgálatú tagja kiesett`], fx: [`${a} helyre kitalált tag került`, ...(free ? [`${free} hely beosztása nem ismert vagy betöltetlen`] : []), ...(pass ? [`${pass} bizottságban nem a legrégebbi kitalált tag lett a vezető`] : [])], wt: 0.3 });
 }
@@ -1173,7 +1327,7 @@ function organise(w: World): void {
   sweep(us); refresh(us); if (X.me) delete X.me;
   settleCaucus(us, true); F.cong = { no, from: w.day }; F.ctl = { h: control(us, 'H'), s: control(us, 'S') }; leaders(w, true); const seated = seatAll(w);
   X.st.push([no, unified(us) ? 1 : 0, 0, 0, 0, 0, 0]); if (X.st.length > 60) X.st.shift();
-  const H = tallyFed(us, 'H'), S = tallyFed(us, 'S'), txt = (t: typeof H): string => { const g = keys(t.grp).filter((k) => k).sort((a, b) => t.grp[b] - t.grp[a] || (a < b ? -1 : 1)); return g.map((k) => `${short(us, k)} ${t.grp[k]}`).join(', ') + (t.vac ? `, betöltetlen ${t.vac}` : ''); }, nm = (c: PartyId[]): string => (c.length ? c.map((p) => short(us, p)).join('–') : 'nincs többség');
+  const H = tallyOf(us, 'H'), S = tallyOf(us, 'S'), txt = (t: typeof H): string => { const g = keys(t.grp).filter((k) => k).sort((a, b) => t.grp[b] - t.grp[a] || (a < b ? -1 : 1)); return g.map((k) => `${short(us, k)} ${t.grp[k]}`).join(', ') + (t.vac ? `, betöltetlen ${t.vac}` : ''); }, nm = (c: PartyId[]): string => (c.length ? c.map((p) => short(us, p)).join('–') : 'nincs többség');
   usLog(w, { k: 'cong.org', lv: 'F', src: first ? 'pend' : 'sim', t: `Megalakult a ${no}. Kongresszus: képviselőházi többség ${nm(F.ctl.h)}, szenátusi többség ${nm(F.ctl.s)}.`, why: [`a Képviselőház megoszlása: ${txt(H)}`, `a Szenátus megoszlása: ${txt(S)}`], fx: [unified(us) ? 'a kormányzás egységes: az elnök pártja mindkét házban többségben van' : 'a kormányzás megosztott'], p: [...F.ctl.h, ...F.ctl.s] });
   logSeats(w, seated); electSpeaker(w);
   // a lejáró finanszírozás ügye az új Kongresszusban folytatódik
@@ -1188,8 +1342,8 @@ function reseat(w: World, key: string): void {
   // a Kongresszus első heteiben beiktatott új elnök után az összesítés a teljes ciklusra jellemző megoszlást mutatja
   if (k === 'P' || k === 'VP') { const s = ext(us).st[ext(us).st.length - 1]; if (s && w.day - F.cong.from < 40) s[1] = unified(us) ? 1 : 0; }
   if (k === 'D') { leaver(w, 'H', key); return; } if (k !== 'H' && k !== 'S' && k !== 'VP') return; const h = control(us, 'H'), s = control(us, 'S'), was = [F.ctl.h.join(), F.ctl.s.join()], X = ext(us);
-  const flip = was[0] !== h.join() || was[1] !== s.join(); if (flip) { F.ctl = { h, s }; usLog(w, { k: 'cong.org', lv: 'F', t: `Változott a kongresszusi többség: a Képviselőházban ${h.map((p) => short(us, p)).join('–') || 'nincs többség'}, a Szenátusban ${s.map((p) => short(us, p)).join('–') || 'nincs többség'}.`, why: [`a Képviselőházban ${tallyFed(us, 'H').vac}, a Szenátusban ${tallyFed(us, 'S').vac} hely betöltetlen`, 'egy hely betöltője megváltozott (1 változás)'], p: [...h, ...s] }); }
-  const mem = new Set([...F.hou, ...F.sen].map((x) => x.h)), gap = POSTS.some((P) => { const x = F.lead[P.k]; return x === undefined || (x !== UNKNOWN && !mem.has(x)) || (x !== UNKNOWN && us.ppl.a[x]?.dead !== undefined) || (!X.lead[P.k] && x !== UNKNOWN); });
+  const flip = was[0] !== h.join() || was[1] !== s.join(); if (flip) { F.ctl = { h, s }; usLog(w, { k: 'cong.org', lv: 'F', t: `Változott a kongresszusi többség: a Képviselőházban ${h.map((p) => short(us, p)).join('–') || 'nincs többség'}, a Szenátusban ${s.map((p) => short(us, p)).join('–') || 'nincs többség'}.`, why: [`a Képviselőházban ${tallyOf(us, 'H').vac}, a Szenátusban ${tallyOf(us, 'S').vac} hely betöltetlen`, 'egy hely betöltője megváltozott (1 változás)'], p: [...h, ...s] }); }
+  const iH = seatsOf(us, 'H').ix, iS = seatsOf(us, 'S').ix, gap = POSTS.some((P) => { const x = F.lead[P.k]; return x === undefined || (x !== UNKNOWN && !iH.has(x) && !iS.has(x) && !(x === VACANT && [...F.hou, ...F.sen].some((s) => !s.h))) || (x !== UNKNOWN && us.ppl.a[x]?.dead !== undefined) || (!X.lead[P.k] && x !== UNKNOWN); });
   if (flip || gap) leaders(w, false); if (flip || gap) trim(w, flip, true); else if (k !== 'VP') leaver(w, k, key);
 }
 
