@@ -11,7 +11,6 @@ import { dayOf, ymd } from '../src/core/calendar.ts';
 import { initUs, usLoad, validate } from '../src/usa/index.ts';
 import { labStep } from '../src/usa/lab.ts';
 import { setStrict } from '../src/usa/guard.ts';
-import { schedule } from '../src/usa/calendar.ts';
 import type { OfficeKey, UsRace, UsState } from '../src/usa/types.ts';
 import { OF, USPS, parseOffice, stOf } from '../src/usa/office.ts';
 import { electionDay, nextRegular, raceRules, setRule, stRule, termStart } from '../src/usa/rules.ts';
@@ -100,7 +99,7 @@ test('felfüggesztett szövetségi réteg: nincs szövetségi verseny és megvá
   assert.equal(open(w, 'S:NV-1', electionDay(2030), { force: 1 }), null); to(w, electionDay(2030) + 3); assert.ok(!us.el.res.some((r) => /^[HSD]:/.test(r.of) && r.d >= electionDay(2030))); assert.ok(!us.nx.some((e) => /^[HSD]:/.test(e.of) && e.by === 'el' && e.d > w.day)); assert.ok(us.el.res.some((r) => r.of.startsWith('G:') && r.d === electionDay(2030)));
 });
 test('időközi képviselőházi választás elfogadott, még nem hatályos új beosztás mellett a régi körzetben, a régi hely betöltőjével zajlik', () => {
-  const w = at('2030-02'), us = w.us!; to(w, dayOf(2031, 12, 30)); us.geo.nx = { cd: { y: 2024, base: 1, n: us.geo.cd.n.slice(), by: {} }, from: dayOf(2032, 1, 1) }; schedule(w, dayOf(2033, 1, 3), 'plan', '2033'); us.vv++; to(w, dayOf(2032, 1, 5));
+  const w = at('2030-02'), us = w.us!; to(w, dayOf(2032, 1, 5)); assert.ok(us.geo.nx && us.geo.nx.cd.y === 2032 && us.el.cal.some((c) => c[1] === 'plan'), 'a népszámlálás utáni, elfogadott beosztás a jövő januári hatálybalépésre vár');
   const E = electionDay(2032), moved = us.fed.hou.map((s) => OF.house(s.st, s.d)).filter((of) => holder(us, of)!.h && !heldBy(us, of, E).includes(of) && heldBy(us, of, E).length > 0 && isFict(holder(us, of)!.h)); assert.ok(moved.length > 0, 'van olyan körzet, amelynek az utódja más számú');
   const of = moved[0], who = heldBy(us, of, E)[0], other = holder(us, who)!.h; vacate(w, of, 'dead'); const s = us.fed.hou.find((x) => OF.house(x.st, x.d) === of)!; assert.ok(s.sp! > w.day); const r = raceById(us, raceId(of, s.sp!, true))!; assert.ok(r && r.u === 'cd0:' + of.slice(2)); assert.ok(!r.c.some((c) => c.inc || c.p === other)); assert.deepEqual(validate(w), []);
   to(w, s.sp! + 45); const h = holder(us, of)!; assert.ok(h.h && isFict(h.h) && h.h !== other); const o = person(us, other)!;

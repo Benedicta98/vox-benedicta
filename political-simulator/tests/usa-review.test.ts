@@ -9,7 +9,7 @@ import type { World } from '../src/world/types.ts';
 import { dayOf } from '../src/core/calendar.ts';
 import { initUs, usDay } from '../src/usa/index.ts';
 import { validate } from '../src/usa/check.ts';
-import { isolate, on, run } from '../src/usa/hooks.ts';
+import { MODS, isolate, on, run } from '../src/usa/hooks.ts';
 import { labRun } from '../src/usa/lab.ts';
 import { DUE_ORDER, schedule, unschedule } from '../src/usa/calendar.ts';
 import { setStrict } from '../src/usa/guard.ts';
@@ -37,12 +37,13 @@ const broken = (f: (us: UsState) => void, re: RegExp): void => { const w = at(CA
 
 // ---------------------------------------------------------------- naptár és állapotellenőrzés
 const RAN: string[] = []; let act: ((w: World, key: string) => void) | null = null;
-on('due:fund', 'congress', (w, key) => { RAN.push('fund:' + key); act?.(w, key); }); on('due:debt', 'congress', (_w, key) => { RAN.push('debt:' + key); });
+// a naptár mechanizmusának próbája egy saját kezelő nélküli modul nevében iratkozik fel, és csak azzal fut: a kiosztás rendje nem függ attól, hogy a tételek valódi gazdája (congress.ts) mit tenne
+on('due:fund', 'sandbox', (w, key) => { if (!act) return; RAN.push('fund:' + key); act(w, key); }); on('due:debt', 'sandbox', (_w, key) => { if (act) RAN.push('debt:' + key); });
 test('naptár: a kezelőből törölt tétel nem fut, a felvett aznapi tétel egyszer fut', () => {
-  const w = at(CALM), d = w.day + 1; RAN.length = 0;
+  const w = at(CALM), d = w.day + 1; RAN.length = 0; w.us!.el.cal = []; isolate(['sandbox']);
   schedule(w, d, 'fund', 'a'); schedule(w, d, 'fund', 'b'); schedule(w, d, 'fund', 'c'); schedule(w, d + 5, 'debt', 'később');
   act = (x, key) => { if (key === 'b') { assert.equal(unschedule(x, 'fund', 'c'), 1); schedule(x, x.day, 'debt', 'ma'); } };
-  for (let i = 0; i < 2; i++) { w.day++; usDay(w); }
+  try { for (let i = 0; i < 2; i++) { w.day++; usDay(w); } } finally { isolate(null); }
   act = null; assert.deepEqual(RAN, ['fund:a', 'fund:b', 'debt:ma']); assert.equal(w.us!.el.cal.filter((x) => x[1] === 'fund').length, 0); assert.equal(w.us!.el.cal.filter((x) => x[1] === 'debt').length, 1);
 });
 test('állapotellenőrző: a nem menthető értékek útvonallal, a naptár napon belüli rendje és kezelői', () => {
@@ -50,7 +51,7 @@ test('állapotellenőrző: a nem menthető értékek útvonallal, a naptár napo
   broken((us) => { (us.env as unknown as Record<string, unknown>).zz = undefined; }, /undefined.*us\.env\.zz/); broken((us) => { (us.env as unknown as Record<string, unknown>).zz = new Map([[1, 2]]); }, /nem egyszerű objektum.*Map/); broken((us) => { (us.env as unknown as Record<string, unknown>).zz = new Float64Array(2); }, /Float64Array/);
   broken((us) => { delete us.env.st[3]; }, /lyukas tömb/); broken((us) => { us.env.st[3] = -0; }, /negatív nulla/); broken((us) => { delete (us as Partial<UsState>).vv; }, /számlálója hibás \(vv/);
   broken((us) => { const d = us.d0 + 900; us.el.cal.push([d, 'gen', 'x'], [d, 'term', '']); us.el.cal.sort((a, b) => a[0] - b[0] || DUE_ORDER[b[1]] - DUE_ORDER[a[1]]); }, /calendar:order: a naptár nem rendezett/);
-  broken((us) => { us.el.cal.push([99999, 'scterm', 'x']); }, /kezelő nélküli/);
+  try { broken((us) => { us.el.cal.push([99999, 'scterm', 'x']); isolate(MODS.filter((m) => m !== 'scotus')); }, /kezelő nélküli.*scterm/); } finally { isolate(null); } // a tétel gazdája nélkül
 });
 test('állapotellenőrző: pártkódok, irányítás, egységes kormányzás, kabinet, oszlophosszak', () => {
   broken((us) => { us.fed.hou[7].p = 'nope'; }, /H:.*ismeretlen párt \(nope\)/); broken((us) => { us.st[4].off.G.p = 'nope'; }, /ismeretlen párt/); broken((us) => { us.fed.ctl.h = ['nope']; }, /szövetségi többség/);
@@ -65,14 +66,15 @@ test('tisztségkulcs: csak a szabályos alak érvényes', () => {
 });
 
 // ---------------------------------------------------------------- valós személyek
-test('utódlás: csak a sorrendben ténylegesen következő valós személy, a saját pártjával', () => {
+test('utódlás: csak a sorrendben ténylegesen következő valós személy, a saját pártjával', (t) => {
   const w = at(CALM), us = w.us!, vp = us.fed.vp.h; assert.equal(nextInLine(w, 'P'), vp);
   const d = inaugurationDay(w, 2029), rep = reals(w, 'H')[0], sen = reals(w, 'S')[0], cab = us.fed.cab.find((c) => c.k === 'DOS')!;
+  isolate(['rules', 'calendar', 'seats']); t.after(() => isolate(null)); // a seats.ts jogosultsági szabályainak próbája: az utódlást aznap végrehajtó executive.ts nélkül marad üresen a tisztség
   w.day = d; vacate(w, 'P', 'term', { quiet: 1 });
   for (const key of [rep, sen, 'C:DOS']) { const h = holder(us, key)!; no(() => seat(w, 'P', h.h, realParty(us, h.h), { by: 'succ' }), /hivatali sorrend/); no(() => elect(w, { d: d + 1, of: 'P', h: h.h, p: h.p, by: 'succ', src: 'sim' }), /hivatali sorrend/); }
   no(() => seat(w, 'P', vp, other(us.fed.vp.p), { by: 'succ' }), /pártja nem változhat/);
   // az alelnök kiesése után a házelnök következik: ha a helye ismeretlen, senki; ha betöltetlen, a sorrend a megerősített kormánytagokig megy
-  vacate(w, 'VP', 'term', { quiet: 1 }); assert.equal(nextInLine(w, 'P'), ''); us.fed.lead.spk = holder(us, rep)!.h; assert.equal(nextInLine(w, 'P'), holder(us, rep)!.h);
+  vacate(w, 'VP', 'term', { quiet: 1 }); us.fed.lead.spk = UNKNOWN; assert.equal(nextInLine(w, 'P'), ''); us.fed.lead.spk = holder(us, rep)!.h; assert.equal(nextInLine(w, 'P'), holder(us, rep)!.h);
   us.fed.lead.spk = VACANT; us.fed.lead.ppt = VACANT; assert.equal(nextInLine(w, 'P'), cab.h); us.fed.cab.find((c) => c.k === 'DOS')!.stt = 'act'; assert.notEqual(nextInLine(w, 'P'), cab.h);
   const x = nextInLine(w, 'P'); no(() => seat(w, 'P', x, realParty(us, x) === DEM ? REP : DEM, { by: 'succ' }), /pártja nem változhat/); seat(w, 'P', x, realParty(us, x), { by: 'succ' }); assert.equal(us.fed.pres.h, x);
 });
@@ -151,9 +153,9 @@ test('szabályok: Alaszka félidős felsőházi körzetei és a Mississippi más
 });
 test('az áramlatok fülkéi nem térnek vissza a kezdőnapi helyükre: a közös eltolás 25 év múlva is nagyrészt megmarad', () => {
   // a pártok és a választók közti folyamat önmagában: választások nélkül a két futásban ugyanazok az áramlatok élnek
-  isolate(['rules', 'calendar', 'seats', 'people', 'parties', 'voters', 'census', 'start', 'check']); let kept = 0; const seeds = 4;
+  let kept = 0; const seeds = 4;
   for (let s = 0; s < seeds; s++) {
-    const end = (sh: number): number[] => { const w = newGame({ seed: 'z' + s, mode: 'observer', country: 'HUN' }); initUs(w); const P = w.us!.par.slice(0, 2); for (const p of P) for (const c of p.cur) c.nb[0] = Math.round((c.nb[0] + sh) * 1e4) / 1e4; labRun(w, 25); return P.flatMap((p) => p.cur.filter((c) => c.end === undefined).map((c) => c.nb[0])); };
+    const end = (sh: number): number[] => { const w = newGame({ seed: 'z' + s, mode: 'observer', country: 'HUN' }); isolate(null); initUs(w); w.us!.el.cal = []; isolate(['rules', 'calendar', 'seats', 'people', 'parties', 'voters', 'check']); const P = w.us!.par.slice(0, 2); for (const p of P) for (const c of p.cur) c.nb[0] = Math.round((c.nb[0] + sh) * 1e4) / 1e4; labRun(w, 25); return P.flatMap((p) => p.cur.filter((c) => c.end === undefined).map((c) => c.nb[0])); };
     const a = end(0.04), b = end(-0.04); assert.equal(a.length, b.length); kept += a.reduce((t, x, i) => t + x - b[i], 0) / a.length / 0.08 / seeds;
   }
   isolate(null); assert.ok(kept > 0.65, `megmaradó hányad: ${kept}`);

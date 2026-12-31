@@ -8,6 +8,7 @@ import { initUs } from '../src/usa/index.ts';
 import { labStep } from '../src/usa/lab.ts';
 import { validate } from '../src/usa/check.ts';
 import { setStrict } from '../src/usa/guard.ts';
+import { heldBy } from '../src/usa/race.ts';
 import { resetQueue, run } from '../src/usa/hooks.ts';
 import { isReal } from '../src/usa/log.ts';
 import { DC, OF, USPS, stOf } from '../src/usa/office.ts';
@@ -136,7 +137,8 @@ test('a választás napja: összesítés, jelöltpárok, elektorok, megyei és k
   assert.ok(c.to! > 0.45 && c.to! < 0.75); assert.ok(e.sev === undefined || Object.keys(e.sev).every((s) => ['ME', 'NE'].includes(USPS[Number(s)])));
   // a megválasztott Kongresszus egyetlen testületi tétellel várja a megalakulást; minden helynek van váró betöltője
   const d = congressStart(w, 2029); assert.equal(us.nx.filter((x) => x.d === d && x.of === 'B:cong').length, 1); assert.ok(us.nx.filter((x) => x.of.startsWith('H:')).length > 425);
-  for (const x of us.nx) if (isReal(x.h)) assert.equal(holder(us, x.of)!.h, x.h);
+  // valós személy csak a saját helyéért indulhatott: évtized közben újrarajzolt tagállamban ez az a körzet, amelybe a mostani körzete népességének legnagyobb része került (race.ts: heldBy)
+  for (const x of us.nx) if (isReal(x.h)) assert.ok(heldBy(us, x.of, w.day).some((of) => holder(us, of)!.h === x.h), x.of);
 });
 
 test('hivatalba lépés: elnök, alelnök, új Kongresszus; elnökjelölt soha nem valós személy', () => {

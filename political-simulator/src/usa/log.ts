@@ -34,6 +34,7 @@ export const KINDS = {
   cab: { hu: 'Kabinet és kinevezések', wt: 0.45 },
   'cong.org': { hu: 'A Kongresszus megalakulása', wt: 0.7 },
   law: { hu: 'Szövetségi törvény', wt: 0.6 },
+  eo: { hu: 'Elnöki rendelet', wt: 0.5 },
   veto: { hu: 'Elnöki vétó', wt: 0.65 },
   block: { hu: 'Elakadt javaslat', wt: 0.4 },
   budget: { hu: 'Szövetségi költségvetés', wt: 0.55 },

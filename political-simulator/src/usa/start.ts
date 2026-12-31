@@ -32,7 +32,7 @@ import { iso, ymd } from '../core/calendar.ts';
 import type { OfficeKey, Pid, UsCity, UsState } from './types.ts';
 import { UNKNOWN, VACANT } from './types.ts';
 import * as D from './data.ts';
-import { ABSENT, EMPTY, IND, NODATA, NONPART, chOf } from './cols.ts';
+import { ABSENT, EMPTY, FIN0, IND, NODATA, NONPART, chOf } from './cols.ts';
 import { encYear, partyByCode, r4, recall, usOf } from './util.ts';
 import { DC, OF, USPS, stOf } from './office.ts';
 import { on } from './hooks.ts';
@@ -364,7 +364,7 @@ function initLocal(w: World, us: UsState): void {
   const cities: UsCity[] = []; us.loc.city = cities;
   for (let i = 0; i < n1; i++) {
     const n = bodySeats('CC', i).n, c = mayors.get(i), ch = c?.nonpartisan === 1 ? NONPART : NODATA;
-    cities.push({ m: { h: UNKNOWN, p: UNKNOWN, since: d0 }, cs: { p: ch.repeat(n), y: Y0.repeat(n), o: '?'.repeat(n) }, pol: [0.5, 0.5, 0.5, 0.5], bal: 0, debt: 0, ap: 50, cf: 0, pg: 0, up: L.up[i] });
+    cities.push({ m: { h: UNKNOWN, p: UNKNOWN, since: d0 }, cs: { p: ch.repeat(n), y: Y0.repeat(n), o: '?'.repeat(n) }, fin: FIN0, pg: 0, up: L.up[i] });
     if (pst[i] === DC) { cities[i].al = OF.st('G', DC); continue; }
     if (c?.seatable) seatDoc(w, OF.mayor(i), pid(c.gi), partyId(us, c.party), undefined, c.start > 0 ? c.start : 0);
   }

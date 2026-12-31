@@ -28,7 +28,7 @@ import { count, entries, int, num, pct, pp, usLog } from './log.ts';
 import { DC, USPS, stOf } from './office.ts';
 import { clamp, clamp01, expit, keys, logit, r4, rngFor, usOf, usRng, yearOf } from './util.ts';
 import { congressStart, electionDay, fedNum, fedRule, inaugurationDay, ruleLabelOf, ruleOk, setRule, stNum, stRule, type FedKey, type StKey } from './rules.ts';
-import { admitSeats, holder, senIdx, setControl } from './seats.ts';
+import { admitSeats, holder, senIdx } from './seats.ts';
 import { isFict } from './people.ts';
 import { caucusWith, currents, dist, label, live, majors, party as partyRow, permissive, pushCurrent, statePos } from './parties.ts';
 import { DOMAIN_AXES, baseline, nudge, question, relLean } from './voters.ts';
@@ -242,6 +242,8 @@ function publicBase(us: UsState, k: string): number {
   const p = PROPS[k]; let b = p.base; if (p.theme) { let m = themes.get(p.theme); if (m === undefined) { let s = 0, n = 0; for (const x of D.ruleMeasures2026()) if (x.theme === p.theme) { s += x.yes / 100; n++; } themes.set(p.theme, (m = n ? s / n : p.base)); } b = m; }
   return expit(logit(b) + 0.35 * moving(us, p.q));
 }
+/** A Kongresszusnak benyújtott intézményi ügy országos támogatottsága (visszavonásnál a szabály ellenzőié). */
+export const supportOf = (us: UsState, k: string, rep = false): number => { const b = publicBase(us, k); return r4(rep ? 1 - b : b); };
 /** A tárgyban működő legerősebb mozgalom ereje. */
 const moving = (us: UsState, q: string): number => { let s = 0; for (const m of us.evo.mv) if (m.k === q && m.s > s) s = m.s; return s; };
 /** Két új szenátori és legalább egy képviselői hely várható haszna: az egység választóinak megoszlásából. */
@@ -299,7 +301,7 @@ export function startAmendment(w: World, k: string, via: 'congress' | 'conventio
   if (E.am.some((a) => a.k === k && openAm(a))) return null; const id = 'am' + (X.na + 1), mut: Ext['mut'][string] = {}; if (o.rep) mut.rep = o.rep; if (o.v !== undefined) mut.v = o.v;
   X.mut[id] = mut; const t = textOf(us, { id, k }), am: UsAmendment = { id, k, t, d0: w.day, stg: via === 'congress' ? 'prop' : 'app', via, rat: [], rej: [], due: w.day + Math.round((via === 'congress' ? 2 : 10) * 365.25), why: why.slice(0, CAPS.why) };
   if (via === 'convention') am.app = [];
-  else if (!propose(w, { k: 'amend', t: `alkotmánymódosítás: ${t}`, by, ch: 'H', ...direction(us, k, !!o.rep), wt: 0.8, why: am.why, ref: id })) { delete X.mut[id]; return null; }
+  else if (!propose(w, { k: 'amend', t: `alkotmánymódosítás: ${t}`, by, ch: 'H', ...direction(us, k, !!o.rep), wt: 0.8, why: am.why, ref: id, pub: supportOf(us, k, !!o.rep) })) { delete X.mut[id]; return null; }
   X.na++; E.am.push(am); if (E.am.length > CAPS.am) { const i = E.am.findIndex((a) => a.stg !== 'ok' && !openAm(a)); if (i >= 0) { delete X.mut[E.am[i].id]; E.am.splice(i, 1); } }
   count(w, via === 'congress' ? 'amend.prop' : 'amend.app'); if (via === 'convention') schedule(w, w.day + 30, 'rat', id);
   usLog(w, { k: 'amend', lv: 'F', wt: 0.6, t: via === 'congress' ? `Alkotmánymódosítást terjesztettek a Kongresszus elé: ${t}.` : `Tagállami kérelmek gyűjtése indult alkotmányozó gyűlés összehívására: ${t}.`, why: am.why, p: by ? [by] : [], fx: [via === 'congress' ? `a javaslathoz mindkét házban ${pct(frac(fedRule(w, 'amend.prop')), 0)} szükséges` : `az összehíváshoz ${statesNeeded(w, 'conv')} tagállam kérelme szükséges`] });
@@ -427,7 +429,7 @@ function tryStatutes(w: World): void {
     const id = (S.ch === 'S' ? c.s : c.h)[0]; if (!id || shut(us, 'law:' + S.key, w.day) || entrenched(us, S.key) || ext(us).in.some((e) => e[0] === S.key) || us.fed.msr.some((m) => m.rule?.[0] === S.key)) continue;
     const n = S.next(w, us, id); if (!n || n.sup <= 0.5 || String(n.v) === String(fedRule(w, S.key)) || !ruleOk(-1, S.key, n.v)) continue; if (r.f() >= ST_H * n.drive * n.sup) continue;
     const L = ruleLabelOf(-1, S.key, n.v), t = `${L.hu}: ${L.v}`, P = PROPS[S.prop], why = [...causesOf(w, P.q), `a kezdeményező többség (${label(us, id).s}) becsült támogatása ${pct(n.sup, 0)}`].slice(-CAPS.why);
-    if (propose(w, { k: 'rule', t, by: id, ch: S.ch, ...direction(us, S.prop, !!n.rep), wt: S.wt, why, rule: [S.key, n.v] } satisfies Proposal)) count(w, 'evo.rule.prop');
+    if (propose(w, { k: 'rule', t, by: id, ch: S.ch, ...direction(us, S.prop, !!n.rep), wt: S.wt, why, rule: [S.key, n.v], pub: supportOf(us, S.prop, !!n.rep) } satisfies Proposal)) count(w, 'evo.rule.prop');
   }
 }
 /** Egy elfogadott intézményi törvény életbe léptetése és következményei. */
@@ -484,7 +486,7 @@ function passAdmission(w: World, a: UsAdmission, why: string[]): void {
 function accede(w: World, id: string): void {
   const us = usOf(w), st = stOf(id), a = us.evo.adm.find((x) => x.st === st && x.stg === 'act'), u = us.st[st]; if (!a || u.k === 'state') return; const why = a.why;
   u.k = 'state'; u.adm = w.day; setRule(w, st, 'status.cong', 'v', why, { quiet: 1 }); if (st === DC) setRule(w, -1, 'ec.dc', 0, why, { quiet: 1 }); setRule(w, -1, 'states', states(us).length, why, { quiet: 1 });
-  admitUnit(w, st); admitSeats(w, st); if (u.leg.length) setControl(w, st, u.leg[0].k, u.leg[0].ctl); us.vv++; a.stg = 'ok'; a.due = w.day; us.evo.q[qOf(st)] = 0; count(w, 'admit.ok');
+  admitUnit(w, st); admitSeats(w, st); us.vv++; a.stg = 'ok'; a.due = w.day; us.evo.q[qOf(st)] = 0; count(w, 'admit.ok');
   const cl = us.fed.sen.filter((s) => s.st === st).map((s) => s.cl), fx = [`két szenátori hely a(z) ${cl.join('. és ')}. osztályban`, `${u.hs} képviselői hely a következő mandátumelosztásig, ${u.ev} elektor`, `a tagállamok száma ${states(us).length}`];
   note(w, 'seated', `H:${id}-1`); usLog(w, { k: 'admit', lv: 'F', u: id, wt: 1, t: `${D.stInfo(st).hu} az Egyesült Államok tagállama lett.`, why, fx }); record(w, 'admit', `új tagállam: ${D.stInfo(st).hu}`, why, fx);
 }
@@ -497,7 +499,7 @@ function tryAdmission(w: World): void {
     if (a.stg !== 'act' || us.el.cal.some((d) => d[1] === 'rat' && d[2] === `adm:${u.id}:in`)) continue;
     if (w.day > a.due) { a.stg = 'fail'; us.evo.shut['adm:' + u.id] = w.day + COOL_ADM; usLog(w, { k: 'admit', lv: 'F', u: u.id, wt: 0.5, t: `${D.stInfo(st).hu}: a Kongresszus nem döntött a felvételről, a kezdeményezés elévült.`, why: [`a helyi népszavazás óta ${num((w.day - a.d0) / 365.25)} év telt el`] }); continue; }
     if (!id || shut(us, 'act:' + u.id, w.day) || us.fed.msr.some((m) => m.ref === 'adm:' + u.id)) continue; const sup = nationalBacking(w, 'admit', id, { gain: seatGain(w, us, st) }); if (sup <= 0.5 || r.f() >= 0.08 * sup) continue;
-    propose(w, { k: 'admit', t: `${D.stInfo(st).hu} felvétele tagállamként`, by: id, ch: 'H', ...direction(us, 'admit'), wt: 0.75, ref: 'adm:' + u.id, why: [`a helyi népszavazáson ${pct(a.yes ?? 0)} támogatta`, `a képviselőházi többség (${label(us, id).s}) becsült támogatása ${pct(sup, 0)}`, ...causesOf(w, qOf(st)).slice(0, 2)].slice(0, CAPS.why) });
+    propose(w, { k: 'admit', t: `${D.stInfo(st).hu} felvétele tagállamként`, by: id, ch: 'H', ...direction(us, 'admit'), wt: 0.75, ref: 'adm:' + u.id, pub: supportOf(us, st === DC ? 'dc.state' : 'admit'), why: [`a helyi népszavazáson ${pct(a.yes ?? 0)} támogatta`, `a képviselőházi többség (${label(us, id).s}) becsült támogatása ${pct(sup, 0)}`, ...causesOf(w, qOf(st)).slice(0, 2)].slice(0, CAPS.why) });
   }
 }
 const ADM_UNITS = (us: UsState): number[] => us.st.map((_, i) => i).filter((i) => us.st[i].k !== 'state' && us.st[i].pop >= ADM_POP);

@@ -30,7 +30,7 @@ import { note, on } from './hooks.ts';
 import { count, int, num, pct, usLog } from './log.ts';
 import { USPS, stOf } from './office.ts';
 import { dist, live, mainAxis, party, stateSty } from './parties.ts';
-import { faceMap, overlap, planAt, planErrors } from './plan.ts';
+import { faceMap, overlap, packSplits, planAt, planErrors, splitsOf } from './plan.ts';
 import { congressStart, fedNum, nextRegular, stRule } from './rules.ts';
 import { petition } from './scotus.ts';
 import { rebuildHouse } from './seats.ts';
@@ -373,19 +373,20 @@ function target(w: World, lead: number): { y: number; from: number; open: number
 /** Az elfogadott, a megadott választástól érvényes beosztás; ha még nincs, a hatályosból készül (lapokra kifejtve), és a hatálybalépése a naptárba kerül. */
 function pending(w: World, y: number): UsPlan {
   const us = usOf(w), g = us.geo; if (g.nx) { if (g.nx.cd.y === y) return g.nx.cd; throw new Error(`a(z) ${g.nx.cd.y}. évi beosztás még nem lépett hatályba`); }
-  const old = g.cd, cols = old.base === 0 ? { of: old.of!, o2: old.o2!, fr: old.fr! } : unfold(us, old), cd: UsPlan = { y, base: 0, ...cols, n: old.n.slice(), by: { ...old.by } };
+  const old = g.cd, cols = old.base === 0 ? { of: old.of!, sp: old.sp ?? packSplits(splitsOf(old)) } : unfold(us, old), cd: UsPlan = { y, base: 0, ...cols, n: old.n.slice(), by: { ...old.by } };
   g.nx = { cd, from: dayOf(y, 1, 1) }; schedule(w, congressStart(w, y + 1), 'plan', String(y + 1)); us.vv++; return cd;
 }
 /** A beosztás oszlopai lapokra kifejtve (dokumentált vagy határok nélküli beosztásból; az utóbbinál a körzetek a tagállam lapjain a rajzolásig egyetlen körzetként állnak). */
-function unfold(us: UsState, p: UsPlan): { of: string; o2: string; fr: string } {
+function unfold(us: UsState, p: UsPlan): { of: string; sp: string } {
   const nf = D.faceCount(), of = new Float64Array(nf).fill(1); for (let s = 0; s < D.NST; s++) { const f = D.facesOf('st', s), m = faceMap(us, p, s); for (let i = 0; i < m.d1.length; i++) of[f[i]] = Math.max(1, m.d1[i]); }
-  return { of: enc2(of), o2: NONE2.repeat(nf), fr: 'A'.repeat(nf) };
+  return { of: enc2(of), sp: '' };
 }
 /** Egy tagállam új beosztásának beírása az elfogadott beosztásba. */
 function adopt(w: World, st: number, n: number, x: { of: string; o2: string; fr: string }, by: [string, PartyId | '', number], y: number): void {
-  const us = usOf(w), p = pending(w, y), g = graphOf(st), a = g.f0, b = g.f0 + g.n, put = (s: string, k: number, v: string): string => s.slice(0, a * k) + v + s.slice(b * k), size = p.n.slice(); size[st] = n;
+  const us = usOf(w), p = pending(w, y), g = graphOf(st), a = g.f0, b = g.f0 + g.n, size = p.n.slice(); size[st] = n;
+  const old = splitsOf(p), own = splitsOf({ o2: x.o2, fr: x.fr }).map(([f, d, q]): [number, number, number] => [f + a, d, q]), sp = packSplits([...old.filter((e) => e[0] < a), ...own, ...old.filter((e) => e[0] >= b)]);
   // új tárgy: a beosztáshoz kötött számolt gyorsítótárak nem keveredhetnek
-  us.geo.nx = { cd: { ...p, of: put(p.of!, 2, x.of), o2: put(p.o2!, 2, x.o2), fr: put(p.fr!, 1, x.fr), n: size, by: { ...p.by, [st]: by } }, from: us.geo.nx!.from }; us.vv++;
+  const cd: UsPlan = { ...p, of: p.of!.slice(0, 2 * a) + x.of + p.of!.slice(2 * b), sp, n: size, by: { ...p.by, [st]: by } }; delete cd.o2; delete cd.fr; us.geo.nx = { cd, from: us.geo.nx!.from }; us.vv++;
 }
 
 /** A térképet elfogadó erő: az a párt, amely mindkét kamarát és a kormányzói tisztséget is viszi, vagy a kormányzó ellenében is felülbírálhatja a vétót; '' = megosztott. Pártonkívüli törvényhozásnál (Nebraska) a kormányzó pártja. */
@@ -621,7 +622,7 @@ on('init', 'census', (w) => {
 /** A két beosztás eltér-e a tagállamban: más a körzetek száma, vagy valamelyik régi körzet nem egészében egyetlen, azonos számú új körzet. */
 function changed(us: UsState, a: UsPlan, b: UsPlan, st: number): boolean {
   if (a.n[st] !== b.n[st]) return true;
-  if (a.base === 0 && b.base === 0) { const g = graphOf(st), x = g.f0, y = g.f0 + g.n; return a.of!.slice(2 * x, 2 * y) !== b.of!.slice(2 * x, 2 * y) || a.o2!.slice(2 * x, 2 * y) !== b.o2!.slice(2 * x, 2 * y) || a.fr!.slice(x, y) !== b.fr!.slice(x, y); }
+  if (a.base === 0 && b.base === 0) { const g = graphOf(st), x = g.f0, y = g.f0 + g.n; const own = (p: UsPlan): string => packSplits(splitsOf(p).filter((e) => e[0] >= x && e[0] < y)); return a.of!.slice(2 * x, 2 * y) !== b.of!.slice(2 * x, 2 * y) || own(a) !== own(b); }
   for (let d = 1; d <= a.n[st]; d++) { const o = overlap(us, a, b, st, d); if (o.length !== 1 || o[0][0] !== d) return true; }
   return false;
 }
@@ -651,7 +652,10 @@ checker('census:geo', (w, us, bad) => {
   if (!(ev > 0)) bad('nincs elektor');
   const OK = /^[A-Za-z0-9_-]*$/, nc = D.unitCount('cty'), n2 = D.placeCount() - D.placeTierCount(1), nf = D.faceCount();
   if (us.cty.pg.length !== 2 * nc || !OK.test(us.cty.pg)) bad('cty.pg: hibás hossz vagy jel'); if (us.loc.t2.pg.length !== 2 * n2 || !OK.test(us.loc.t2.pg)) bad('t2.pg: hibás hossz vagy jel');
-  for (const [k, p] of [['hatályos', g.cd], ['elfogadott', g.nx?.cd]] as const) if (p && p.base === 0) for (const [c, n, x] of [['of', 2 * nf, p.of], ['o2', 2 * nf, p.o2], ['fr', nf, p.fr]] as const) if (x?.length !== n) bad(`a ${k} beosztás ${c} oszlopának hossza ${x?.length ?? 'nincs'} (várt: ${n})`);
+  for (const [k, p] of [['hatályos', g.cd], ['elfogadott', g.nx?.cd]] as const) if (p && p.base === 0) {
+    for (const [c, n, x] of [['of', 2 * nf, p.of], ...(p.sp === undefined ? [['o2', 2 * nf, p.o2], ['fr', nf, p.fr]] as const : [])] as const) if (x?.length !== n) bad(`a ${k} beosztás ${c} oszlopának hossza ${x?.length ?? 'nincs'} (várt: ${n})`);
+    if (p.sp !== undefined) { const L = splitsOf(p); if (p.sp.length % 6 || !OK.test(p.sp) || L.some((e, i) => e[0] >= nf || e[1] < 1 || e[2] < 1 || (i > 0 && L[i - 1][0] >= e[0]))) bad(`a ${k} beosztásban a megosztott lapok listája hibás`); if (p.o2 !== undefined || p.fr !== undefined) bad(`a ${k} beosztás kétféle alakban tárolja a megosztott lapokat`); }
+  }
   if (g.nx) { if (g.nx.cd.n.length !== us.st.length) bad('az elfogadott beosztás hossza hibás'); if (!us.el.cal.some((d) => d[1] === 'plan' && d[0] >= w.day)) bad('az elfogadott beosztás hatálybalépése nincs a naptárban'); }
 });
 /** Az ellenőrzött szimulált beosztások (a változatlan oszlopokat nem kell újra bejárni; csak a sebességet érinti). */

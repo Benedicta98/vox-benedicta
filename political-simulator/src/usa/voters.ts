@@ -496,6 +496,8 @@ function idealOf(C: Ctx, st: number): number[] {
 }
 const IDEAL = new WeakMap<Ctx, number[][]>();
 const ideals = (C: Ctx): number[][] => { let o = IDEAL.get(C); if (!o) IDEAL.set(C, (o = Array.from({ length: NST }, (_, s) => idealOf(C, s)))); return o; };
+/** Egy tagállam (vagy egység) választóinak eszménypontja a négy tengelyen (0…1); egy szakpolitikai területre a `DOMAIN_AXES` súlyaival vetíthető. Ugyanaz az érték, amellyel a versenyek és a népszavazási kérdések számolnak; nem módosítandó. */
+export function stateIdeal(us: UsState, st: number): readonly number[] { return ideals(ctx(us))[st]; }
 /** Az elnök pártjának mozgósítási hátránya a megadott fajtájú, `day` napján tartott (várakozásnál: a soron következő) szavazáson, log-esély a `top[0]` javára. */
 function mobil(w: World, us: UsState, kind: VoteKind, day: number): number {
   if (kind === 'pres' || kind === 'prim') return 0; const p = us.fed.pres.p, side = p === us.env.top[0] ? 1 : p === us.env.top[1] ? -1 : 0; if (!side) return 0;

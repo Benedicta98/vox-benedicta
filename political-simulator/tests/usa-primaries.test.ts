@@ -6,7 +6,7 @@ import { dayOf, weekday, ymd } from '../src/core/calendar.ts';
 import type { World } from '../src/world/types.ts';
 import { initUs } from '../src/usa/index.ts';
 import { labStep } from '../src/usa/lab.ts';
-import { run } from '../src/usa/hooks.ts';
+import { isolate, run, type Mod } from '../src/usa/hooks.ts';
 import { setStrict } from '../src/usa/guard.ts';
 import { validate } from '../src/usa/check.ts';
 import { counted, isReal } from '../src/usa/log.ts';
@@ -77,9 +77,12 @@ test('a mezőny teljes egészében kitalált, a cikluskorlát szimulált eltörl
 });
 
 test('40 mag: a mezőny az első harmad után szűkül, a többfordulós konvenció ritka, a nagyobb áramlat gyakrabban nyer, de nem mindig', (t) => {
+  // a mezőny szűkülése a pártok, a választói modell és a jelölési szabályok dolga: a kihagyott naptárú próbavilágban az intézményi modulok (népszámlálás, Kongresszus, tagállamok) nem futnak
+  const ONLY: Mod[] = ['rules', 'calendar', 'seats', 'people', 'parties', 'voters', 'race', 'primaries', 'check']; t.after(() => isolate(null));
   let tot = 0, two = 0, multi = 0, big = 0, small = 0, fav = 0, maj = 0; const enps: number[] = [], size: number[] = [], bad: string[] = [];
   for (let k = 0; k < 40; k++) {
-    const { w, us } = fresh('mag' + k), e: Record<string, number> = {}, lead: Record<string, string> = {}, left: Record<string, number> = {};
+    isolate(null); const { w, us } = fresh('mag' + k); isolate(ONLY); // az állapot teljes, csak a futás szűkül
+    const e: Record<string, number> = {}, lead: Record<string, string> = {}, left: Record<string, number> = {};
     // csak a jelölési folyamat lépései (a többi verseny nélkül), hogy a sok mag beleférjen a próba idejébe
     us.el.races = []; us.el.cal = us.el.cal.filter((c) => c[1] === 'pprim' || c[1] === 'conv');
     lite(w, dayOf(2028, 9, 1), () => {

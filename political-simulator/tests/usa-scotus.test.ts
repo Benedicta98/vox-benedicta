@@ -13,7 +13,7 @@ import { validate } from '../src/usa/check.ts';
 import { isolate, resetQueue, run } from '../src/usa/hooks.ts';
 import { setStrict } from '../src/usa/guard.ts';
 import { counted, isReal } from '../src/usa/log.ts';
-import { create, isFict, person } from '../src/usa/people.ts';
+import { create, isFict, person, realLeaves } from '../src/usa/people.ts';
 import { CAPS, type UsCase, type UsMeasure, type UsState } from '../src/usa/types.ts';
 import { rngFor } from '../src/usa/util.ts';
 import { USPS, stOf } from '../src/usa/office.ts';
@@ -115,11 +115,27 @@ test('új tagállami szavazási szabály: a per a kezdőnapi szabályt állítja
 });
 
 test('valós bíró csak június 30-án, semlegesen távozhat; kitalált bíró visszavonulása korfüggő', () => {
+  // a 12. év utáni ülésszakzáráson (a decisions.md J1 döntése szerint) legalább egy, de nem minden valós bíró távozik: ha az évenkénti esély senkit sem érint, a leghosszabb ideje szolgáló
   const w = world(), us = w.us!, T = us.fed.sc.j.map((j) => j.h); w.day = dayOf(2039, 6, 29); us.el.cal = []; only(w, 'month'); assert.deepEqual(us.fed.sc.j.map((j) => j.h), T);
-  w.day++; only(w, 'due:scterm', '2039'); assert.ok(us.fed.sc.j.every((j) => !j.h), 'a 12. év utáni első ülésszak végén minden valós bíró távozik');
-  for (const p of T) assert.deepEqual(us.ppl.r[p].car.map((s) => s[1]), ['X']); const L = us.log.e.filter((e) => e.k === 'court.seat' || (e.o ?? []).some((o) => o.startsWith('J:'))); assert.ok(L.length >= 9 && L.every((e) => e.t.startsWith('{p0} távozott hivatalából')));
+  w.day++; only(w, 'due:scterm', '2039'); const gone = T.filter((_, i) => !us.fed.sc.j[i].h); assert.ok(gone.length >= 1 && gone.length < 9, `${gone.length} távozó`);
+  for (const p of gone) assert.deepEqual(us.ppl.r[p].car.map((s) => s[1]), ['X']); const L = us.log.e.filter((e) => e.k === 'court.seat' || (e.o ?? []).some((o) => o.startsWith('J:'))); assert.ok(L.length >= gone.length && L.every((e) => e.t.startsWith('{p0} távozott hivatalából')));
   const out = (born: number): number => { let n = 0; for (let s = 0; s < 8; s++) { const v = world(); plant(v, 5, 9, born); v.day = dayOf(2030 + s, 6, 30); v.us!.el.cal = []; only(v, 'due:scterm', String(2030 + s)); n += v.us!.fed.sc.j.filter((j) => !j.h).length; } return n; };
   const young = out(1985), old = out(1950); assert.equal(young, 0); assert.ok(old >= 4, 'idős bírók távozása ' + old);
+});
+
+test('valós bírák távozása 40 magon: egy napon legfeljebb egy kényszerű távozás, 2027–2038 között évi 0,35–0,60, 2048. június 30-ig mindenki', (t) => {
+  let early = 0, forced = 0, most = 0; const base = world();
+  for (let s = 0; s < 40; s++) {
+    const w = JSON.parse(JSON.stringify({ ...base, us: { ...base.us!, log: { ...base.us!.log, e: [] } } })) as World, us = w.us!; us.seed = 'biro' + s; const by = us.fed.sc.j.map((j) => ({ h: j.h, since: j.since }));
+    for (let y = 2027; y <= 2048; y++) {
+      w.day = dayOf(y, 6, 30); us.el.cal = []; const sit = us.fed.sc.j.map((j, i) => ({ of: 'J:' + i, h: j.h, since: j.since })).filter((j) => isReal(j.h)), draw = sit.filter((j) => realLeaves(w, j.h, j.of, w.day)).map((j) => j.h);
+      only(w, 'due:scterm', String(y)); const out = sit.filter((j) => us.fed.sc.j[Number(j.of.slice(2))].h !== j.h); if (y <= 2038) early += out.length; most = Math.max(most, out.length);
+      if (draw.length || y <= 2038) assert.deepEqual(out.map((j) => j.h), draw, `${s}/${y}`); // a sorsolt távozás
+      else if (sit.length) { forced++; assert.equal(out.length, 1); assert.equal(out[0].since, Math.min(...sit.map((j) => j.since)), 'a leghosszabb dokumentált szolgálat dönt'); }
+    }
+    assert.ok(us.fed.sc.j.every((j) => !isReal(j.h)), `${s}: 2048 után is van valós bíró`); assert.equal(new Set(by.map((j) => j.h)).size, 9); assert.equal(us.log.bad, 0);
+  }
+  const rate = early / 40 / 12; t.diagnostic(`évi távozás 2027–2038: ${rate.toFixed(3)}; kényszerű távozás ${forced}; egy napon legfeljebb ${most}`); assert.ok(rate >= 0.35 && rate <= 0.6, String(rate)); assert.ok(forced > 20);
 });
 
 test('jelölés: mindig kitalált személy; megerősítés után hivatalba lép, elutasítás után új jelölés jön', () => {

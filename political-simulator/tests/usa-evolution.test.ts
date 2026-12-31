@@ -116,14 +116,31 @@ test('normaszegő szabálymódosítás nem merül fel valós döntő tisztségvi
   const R = go(true), F = go(false); assert.ok(!R.has('scotus.size') && !R.has('cloture.leg'), [...R].join()); assert.ok(R.has('cfin') || R.has('house.size'), 'a rendes reformok valós vezetők mellett is felmerülnek'); assert.ok(F.has('scotus.size') && F.has('cloture.leg'), [...F].join());
 });
 
+/** A Kongresszusnak küldött intézményi ügy támogatottsága az evolution.ts becslése; visszavonásnál a szabály ellenzőié. */
+const SENT = new Map<string, number>();
+function sent(us: UsState, m: UsMeasure): void {
+  const am = m.k === 'amend' ? us.evo.am.find((a) => a.id === m.ref)! : undefined, key = am ? am.k : m.k === 'admit' ? (m.ref === 'adm:DC' ? 'dc.state' : 'admit') : m.rule![0] === 'cfin' ? 'cfin.law' : m.rule![0], rep = am ? !!us.x!.evolution!.mut[am.id].rep : m.k === 'rule' && (m.rule![1] === 'open' || m.rule![1] === 'smd');
+  const pub = us.x!.congress!.pub?.[m.id]; assert.equal(pub, E.supportOf(us, key, rep), `${m.k} ${key}`); SENT.set(key, pub!);
+}
+test('a Kongresszus elé kerülő módosítás, törvény és felvétel a közvélemény becsült támogatottságát viszi; visszavonásnál az ellenzőkét', () => {
+  const w = world(), us = w.us!, p0 = E.supportOf(us, 'npv'); assert.ok(p0 > 0.5 && p0 < 0.75, String(p0)); assert.notEqual(E.supportOf(us, 'era'), p0); assert.equal(E.supportOf(us, 'npv', true), Math.round((1 - p0) * 1e4) / 1e4);
+  us.evo.mv = [{ id: 'mv1', k: 'ec', t: 'próba', s: 0.9, d0: w.day, why: ['próba 1'] }]; const p1 = E.supportOf(us, 'npv'); assert.ok(p1 > p0 + 0.03, 'a mozgalom ereje növeli a támogatottságot');
+  const a = E.startAmendment(w, 'npv', 'congress', A, ['próba 1'])!, m = pending(us, 'amend', a.id)!; sent(us, m); assert.equal(us.x!.congress!.pub![m.id], p1); settle(w, m, true);
+  a.stg = 'ok'; const b = E.startAmendment(w, 'npv', 'congress', A, ['próba 1'], { rep: a.id })!, n = pending(us, 'amend', b.id)!; assert.equal(us.x!.congress!.pub![n.id], Math.round((1 - p1) * 1e4) / 1e4);
+  for (const id of ['DC', 'PR']) {
+    const v = world(), u = v.us!, st = stOf(id); assert.equal(E.admit(v, st, ['próba 1']), true); const x = u.evo.adm[0]; x.stg = 'act'; x.yes = 0.6; x.due = v.day + 9000; u.fed.ctl = { h: [A], s: [A] }; u.el.cal = u.el.cal.filter((c) => c[1] !== 'rat'); let q: UsMeasure | undefined;
+    isolate(['evolution']); try { for (let i = 0; i < 400 && !q; i++) { u.evo.shut = {}; run('month', v); q = u.fed.msr.find((y) => y.k === 'admit'); u.fed.msr = u.fed.msr.filter((y) => y === q); } } finally { isolate(null); } assert.ok(q, id); sent(u, q);
+  }
+});
+
 test('tartós nyomás mozgalmat, javaslatot és elfogadás esetén változást hoz; nyomás nélkül semmi sem kerül napirendre', () => {
   const go = (q: number, ok: boolean): { am: UsAmendment[]; mv: number; n: number; cfin: string } => {
     const w = world(), us = w.us!; let mv = 0; us.fed.ctl = { h: [A], s: [A] }; isolate(['evolution', 'rules']); try { for (let i = 1; i <= 180; i++) {
       const d = dayOf(2027 + Math.floor(i / 12), (i % 12) + 1, 1); for (let c = us.el.cal.findIndex((x) => x[1] === 'rat' && x[0] <= d); c >= 0; c = us.el.cal.findIndex((x) => x[1] === 'rat' && x[0] <= d)) { const x = us.el.cal.splice(c, 1)[0]; w.day = x[0]; run('due:rat', w, x[2]); }
-      w.day = d; for (const k of Object.keys(us.evo.q)) us.evo.q[k] = k === 'rights' || k === 'money' ? q : 0; run('month', w); mv = Math.max(mv, us.evo.mv.filter((m) => m.k === 'rights').length); for (const m of us.fed.msr.filter((x) => x.k === 'amend' || x.k === 'rule')) settle(w, m, ok); us.fed.msr = us.fed.msr.filter((x) => x.k !== 'admit');
+      w.day = d; for (const k of Object.keys(us.evo.q)) us.evo.q[k] = k === 'rights' || k === 'money' ? q : 0; run('month', w); mv = Math.max(mv, us.evo.mv.filter((m) => m.k === 'rights').length); for (const m of us.fed.msr.filter((x) => x.k === 'amend' || x.k === 'rule')) { sent(us, m); settle(w, m, ok); } us.fed.msr = us.fed.msr.filter((x) => x.k !== 'admit');
     } } finally { isolate(null); } return { am: us.evo.am, mv, n: us.evo.n, cfin: String(fedRule(w, 'cfin')) };
   };
-  const hot = go(0.95, true), blocked = go(0.95, false), cold = go(0.2, true); assert.equal(hot.mv, 1); assert.ok(hot.am.length > 0); assert.equal(hot.n, 27 + hot.am.filter((a) => a.stg === 'ok').length); assert.ok(hot.n > 27 || hot.cfin !== 'open', hot.am.map((a) => `${a.k} ${a.stg} ${a.rat.length}`).join());
+  SENT.clear(); const hot = go(0.95, true); assert.ok(SENT.size >= 2 && SENT.has('cfin.law'), [...SENT.keys()].join()); const blocked = go(0.95, false), cold = go(0.2, true); assert.equal(hot.mv, 1); assert.ok(hot.am.length > 0); assert.equal(hot.n, 27 + hot.am.filter((a) => a.stg === 'ok').length); assert.ok(hot.n > 27 || hot.cfin !== 'open', hot.am.map((a) => `${a.k} ${a.stg} ${a.rat.length}`).join());
   // a pártok közt álló kérdést a tagállamok többsége megerősíti; a háromnegyed elérése ettől még nem biztos (mérce: az egyenjogúsági módosítást 35 tagállam erősítette meg)
   const era = hot.am.find((a) => a.k === 'era'); if (era && era.stg !== 'rat') assert.ok(era.rat.length >= 26, String(era.rat.length));
   assert.ok(blocked.am.length > 0 && blocked.am.every((a) => a.stg !== 'ok' || a.via === 'convention')); assert.equal(blocked.cfin === 'open' || blocked.n > 27, true); assert.deepEqual([cold.am.length, cold.mv, cold.n, cold.cfin], [0, 0, 27, 'open']);

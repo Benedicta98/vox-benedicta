@@ -175,7 +175,8 @@ function causeOf(w: World, us: UsState): string[] {
 }
 /**
  * Az elnöki tisztség megüresedésének kezelése: a sorrendben első alkalmas tisztségviselő lép a helyére; az okok a naplóba kerülnek. Visszaadja, sikerült-e betölteni.
- * Az alelnök elnök lesz; ügyvezető elnök (`act`), ha a ciklus megválasztott elnök nélkül kezdődött. A sorrend többi tagja mindig ügyvezető elnökként szolgál a ciklus végéig.
+ * Az alelnök elnök lesz; ügyvezető elnök (`act`), ha a ciklus megválasztott elnök nélkül kezdődött. A sorrend többi tagja mindig ügyvezető elnökként szolgál a ciklus végéig, megválasztott elnök nélküli ciklusban
+ * legfeljebb addig, amíg elnök vagy alelnök nem lép hivatalba (`lateVp`, `lateElected`).
  * Valós személy csak akkor következhet, ha a hivatali sorrendben ő az első (seats.ts: nextInLine).
  */
 export function succeed(w: World, why: string[]): boolean {
@@ -344,9 +345,29 @@ on('law', 'executive', (w, id) => {
   // törvény rendezte a területet: a korábbi rendeletek a törvényi állás részévé váltak
   if (m.dom !== undefined && m.res === 'law' && (m.k === 'law' || m.k === 'recon')) { const n = x.eo.length; x.eo = x.eo.filter((e) => e.dom !== m.dom); if (n !== x.eo.length) count(w, 'eo.super', n - x.eo.length); }
 });
+/**
+ * A ciklus közben (a beiktatás napja után, a Képviselőház döntésével) megválasztott elnök hivatalba lépése: az ügyvezető elnök megbízatása véget ér; ha a Szenátus által megválasztott alelnök látta el, visszatér az alelnöki
+ * tisztségbe. Új kormányzat kezdődik: a kabinet megbízatása lejár, és új jelölések készülnek; a ciklus sorszáma és vége nem változik.
+ */
+function lateElected(w: World): void {
+  const us = usOf(w), f = us.fed, x = ext(us), e = us.el.ec, y = yearOf(w.day), vp = us.x?.['elect-federal']?.vp, t = vp !== undefined ? e?.tk.find((z) => z.pa === vp) : undefined; delete x.vac;
+  if (!f.vp.h && t) { const p = person(us, t.vp); if (p && free(p) && p.of === undefined) seat(w, 'VP', t.vp, p.p, { by: 'el', until: f.term.until, why: ['a Szenátus választotta alelnökké', `a Képviselőház a ciklus ${w.day - f.term.from}. napján elnököt választott, az ügyvezetői megbízatás véget ért`] }); }
+  x.rej = {}; x.adm = { h: f.pres.h, p: f.pres.p, d: w.day }; delete x.ag; note(w, 'crisis', 'end:succ'); note(w, 'crisis', 'end:ec');
+  usLog(w, { k: 'inaug', lv: 'F', ...(presParty(us) ? { p: [presParty(us)] } : {}), t: `A Képviselőház által megválasztott elnök hivatalba lépett (${short(us, presParty(us))}); az ügyvezető elnök megbízatása véget ért.`, why: [`a ciklus ${y}. évi kezdete óta ${w.day - f.term.from} nap telt el megválasztott elnök nélkül`, ...(e?.why.slice(0, 1) ?? [])] });
+  endCabinet(w, false); nominate(w);
+}
+/**
+ * A beiktatás napja után, még megválasztott elnök nélkül hivatalba lépő (a Szenátus által megválasztott) alelnök: a sorrendben hátrébb álló ügyvezető elnök megbízatása véget ér, és az alelnök lesz az ügyvezető elnök
+ * (20. kiegészítés 3. pont; 3 U.S.C. §19(c)(1)). Az ügyvezető alelnök maga soha nem kerül ide: az ő alelnöki tisztsége a szolgálata alatt betöltetlen.
+ */
+function lateVp(w: World): void {
+  const us = usOf(w), f = us.fed, why = [`megválasztott alelnök lépett hivatalba a ciklus ${w.day - f.term.from}. napján, és az utódlási rendben ő az 1.`];
+  if (f.pres.h) vacate(w, 'P', 'term', { why }); succeed(w, why);
+}
 on('seated', 'executive', (w, of) => {
   const us = usOf(w); if (us.on !== 1) return;
-  if (of === 'P') { if (!us.fed.pres.h) succeed(w, causeOf(w, us)); }
+  if (of === 'VP') { if (us.fed.vp.h && unchosen(w, us) && (!us.fed.pres.h || us.fed.pres.act)) lateVp(w); return; }
+  if (of === 'P') { const p = us.fed.pres; if (!p.h) succeed(w, causeOf(w, us)); else if (p.by === 'el' && !p.act && p.since === w.day && w.day > us.fed.term.from) lateElected(w); }
   else if (of.startsWith('C:') && us.fed.pres.h) { const c = us.fed.cab.find((q) => q.k === of.slice(2)); if (c && !c.h) standIn(w, of); }
 });
 on('week', 'executive', (w) => {

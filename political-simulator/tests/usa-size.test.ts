@@ -5,6 +5,7 @@ import { newGame } from '../src/game/newgame.ts';
 import type { World } from '../src/world/types.ts';
 import { iso, ymd } from '../src/core/calendar.ts';
 import { initUs, usLoad, validate } from '../src/usa/index.ts';
+import { bytes } from '../src/usa/check.ts';
 import { labRun, labStep } from '../src/usa/lab.ts';
 import { setStrict } from '../src/usa/guard.ts';
 import { isReal } from '../src/usa/log.ts';
@@ -12,7 +13,8 @@ import { CAPS, type UsState } from '../src/usa/types.ts';
 
 setStrict(true);
 const fresh = (seed: string): World => { const w = newGame({ seed, mode: 'observer', country: 'HUN' }); initUs(w); return w; };
-const size = (x: unknown): number => JSON.stringify(x)?.length ?? 0;
+/** A méretkorlátok UTF-8 bájtban értendők (az ékezetes betű két bájt). */
+const size = (x: unknown): number => Buffer.byteLength(JSON.stringify(x) ?? '');
 /** Bájtok tárolónként (a gyökér mezői), csökkenő sorrendben. */
 function table(us: UsState): [string, number][] { return Object.entries(us).map(([k, v]): [string, number] => [k, size(v)]).sort((a, b) => b[1] - a[1]); }
 /** Minden darabszámkorlát a CAPS táblából: [név, érték, korlát]. */
@@ -50,6 +52,12 @@ test('méret és korlátok: induláskor és tizenkét év alatt; havonta érvén
   assert.equal(months, 144); assert.equal(us.log.bad, 0); const n12 = size(us), b = new Map(table(us)); assert.ok(n12 <= CAPS.bytesJan1, String(n12)); assert.ok(top <= CAPS.bytesAny);
   t.diagnostic(`bájt: induláskor ${n0}, 12 év után ${n12}, a havi legnagyobb ${top}`); for (const [k, n] of a) t.diagnostic(`${k.padEnd(6)} ${String(n).padStart(8)} ${String(b.get(k) ?? 0).padStart(8)}`);
   t.diagnostic('korlátok 12 év után: ' + counts(w).map(([k, n, c]) => `${k} ${n}/${c}`).join(', ')); t.diagnostic('valós személyt megnevező bejegyzések fajtái: ' + [...seen].sort().join());
+});
+
+test('a méretellenőrző bájtot számol, nem karaktert', () => {
+  for (const s of ['', 'abc', 'árvíztűrő tükörfúrógép', '−2,6 pont – „idézet”', 'őű€😀𐍈', '\u07ff\u0800\uffff']) assert.equal(bytes(s), Buffer.byteLength(s), s);
+  // a karakterszám a korláton belül, a bájtszám fölötte: az ellenőrző jelzi
+  const w = fresh('usa-size'), us = w.us!, e = us.log.e[0] ?? { d: w.day, k: 'doc', lv: 'F', t: '', why: ['1'], src: 'sim', wt: 0 }; us.log.e = [{ ...e, t: 'á'.repeat(CAPS.bytesAny - JSON.stringify(us).length - 1000) }]; assert.ok(JSON.stringify(us).length < CAPS.bytesAny && size(us) > CAPS.bytesAny); assert.ok(validate(w).some((m) => /core:json: az állapot mérete/.test(m)));
 });
 
 test('negyven év: a teljes állapot és minden tároló a korlátján belül', (t) => {

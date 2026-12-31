@@ -28,7 +28,7 @@ export const DUE_ORDER: Record<DueKind, number> = {
  *    a rendes választási naptól eltérő napú rendes választás) vagy elect-local.ts;  `local` (tagállam kódja vagy `pl:<n>`): elect-local.ts;
  *  - `ecmeet`, `eccount`, `contingent` (év): elect-federal.ts;  `fund`, `debt` (pénzügyi év): congress.ts;  `scterm` (év): scotus.ts;
  *  - `census`, `apport` (év), `redist` (`<ÁL>:<cd|su|sl>`): census.ts;  `rat` (a módosítás azonosítója): evolution.ts;
- *  - `ballot` (`<ÁL>:<azonosító>` tagállami, `pl:<n>:<azonosító>` vagy `cty:<n>:<azonosító>` helyi): states.ts, illetve local.ts.
+ *  - `ballot` (`<ÁL>:<azonosító>` tagállami, `pl:<n>:<azonosító>`, `cty:<n>:<azonosító>` vagy `sd:<n>:<azonosító>` (iskolakörzet) helyi): states.ts, illetve local.ts.
  */
 const before = (a: UsDue, b: UsDue): boolean => a[0] !== b[0] ? a[0] < b[0] : DUE_ORDER[a[1]] !== DUE_ORDER[b[1]] ? DUE_ORDER[a[1]] < DUE_ORDER[b[1]] : a[2] < b[2];
 

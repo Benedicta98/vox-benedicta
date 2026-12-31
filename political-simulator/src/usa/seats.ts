@@ -6,12 +6,12 @@
  * Írt mezők: `fed.pres`, `fed.vp`, `fed.cab`, `fed.hou`, `fed.del`, `fed.sen`, `fed.sc.j`; `st[].off`, `st[].so`, `st[].leg[]` (a `ln` és az `up` kivételével), `st[].tri`;
  * a `cty` tisztségoszlopai (`bd`, `ex`, `sh`, `da`, `y`, `o`, `bs`, `h`); `loc.city[].m`, `.cs`; `loc.t2` (`m`, `y`, `o`, `cb`); `loc.sb` (`p`, `y`, `o`); `loc.h`; `us.nx`; `us.sv`;
  * a személyek megbízatási mezői (`UsPerson.of`, `since`, `until`, `car`, `w`, `l`) és a valós személyek pályacsonkjai (`ppl.r`).
- * Események: `init` (összesítések és mutatók a kezdőállapotból), `due:term`, `due:sess`. (`load`: a mutatók állapothoz kötött gyorsítótára betöltés után magától újraépül; `year`: nincs teendő,
- * a megbízatások a hivatalba lépések napján váltanak.)
+ * Események: `init` (összesítések és mutatók a kezdőállapotból), `due:term`, `due:sess`, `year` (a rég távozott valós személyek pályacsonkjainak törlése). (`load`: a mutatók állapothoz kötött gyorsítótára betöltés után
+ * magától újraépül; a megbízatások a hivatalba lépések napján váltanak.)
  */
 import type { PartyId, World } from '../world/types.ts';
 import { CAPS, UNKNOWN, VACANT, type OfficeKey, type Pid, type UsCabSeat, type UsChamber, type UsCity, type UsElect, type UsJustice, type UsOffice, type UsSeat, type UsSenSeat, type UsState, type UsStateUnit, type UsStation } from './types.ts';
-import { ABSENT, EMPTY, IND, NODATA, NONPART, chOf, partyAt, tally, type ColName } from './cols.ts';
+import { ABSENT, EMPTY, FIN0, IND, NODATA, NONPART, chOf, partyAt, tally, type ColName } from './cols.ts';
 import { dayOf, ymd } from '../core/calendar.ts';
 import { A64, encYear, keys, partyByCode, r4, setCh, usOf, yearAt, yearOf } from './util.ts';
 import { KINDS_OF, STATEWIDE, STATEWIDE_SO, USPS, isBody, parseOffice, stOf, type OfficeRef } from './office.ts';
@@ -372,6 +372,8 @@ function guardRealLeave(w: World, of: OfficeKey, pid: Pid, why: LeaveWhy): void 
   const us = usOf(w);
   if (why === 'dead' || why === 'resign' || why === 'removed' || why === 'recalled') failReal(`ez a távozási ok nem megengedett (${why}, ${of})`);
   if (why === 'moved') { if (w.day !== us.d0 && !pendFor(us, pid)) failReal(`másik tisztségbe csak a kezdőnap előtt eldőlt változás alapján léphet (${of})`); return; }
+  // megválasztott elnök nélküli ciklusban az ügyvezető elnök csak addig szolgál, amíg egy alelnök hivatalba nem lép (3 U.S.C. §19(c)(1)); a betöltött alelnöki tisztség mellett ezért a megbízatása lejárhat
+  if (of === 'P' && why === 'term' && us.fed.pres.act && us.fed.vp.h && us.el.ec && us.el.ec.stg !== 'done') return;
   if (!atBoundary(w, of)) failReal(`a megbízatása csak ciklushatáron érhet véget (${why}, ${of})`);
 }
 
@@ -403,6 +405,12 @@ function pruneStubs(us: UsState): void {
   const all = keys(us.ppl.r).map((id) => ({ id, k: rank(id), s: us.ppl.r[id].seen ?? 0 })).filter((x) => x.k < 3).sort((a, b) => a.k - b.k || a.s - b.s || (a.id < b.id ? -1 : 1));
   for (const x of all.slice(0, Math.max(0, Object.keys(us.ppl.r).length - CAPS.stubs + STUB_SLACK))) delete us.ppl.r[x.id];
 }
+/** A hivatalát rég elhagyott valós személy szimulált állomásai ennyi év után törlődnek (a dokumentált pályája az adatcsomagban megmarad; a méretkorlátot szolgálja). */
+const STUB_YEARS = 15;
+on('year', 'seats', (w) => {
+  const us = usOf(w), R = us.ppl.r, c = cacheOf(us); let n = 0;
+  for (const id of Object.keys(R)) if ((R[id].seen ?? us.d0) < w.day - STUB_YEARS * 365.25 && !c.office.has(id) && !pendFor(us, id)) { delete R[id]; n++; } if (n) STUBS.delete(R);
+});
 /** Ennyi nappal a választás napja után vehető fel az eredménye (a második fordulók, a hitelesítés és az újraszámlálás ideje a pack szabályai szerint ezen belül van). */
 const RESULT_DAYS = 90;
 /** Az előválasztás legfeljebb ennyivel előzi meg az általános választást (a naptári évben a legkorábbi előválasztás márciusi). */
@@ -474,7 +482,7 @@ function mirrorDC(us: UsState): void { const c = us.loc.city[dcPlace()], g = us.
 /** A nagyvárosok sora: hiányában semleges alapértékkel jön létre (a betöltő és a tanács „nincs dokumentált adat”); a többi mezőt a tulajdonos modulok töltik ki. */
 function ensureCities(us: UsState): void {
   const C = us.loc.city; if (C.length) return;
-  for (let i = 0; i < nCity(); i++) { const c: UsCity = { m: { h: UNKNOWN, p: UNKNOWN, since: 0 }, cs: { p: '', y: '', o: '' }, pol: [0.5, 0.5, 0.5, 0.5], bal: 0, debt: 0, ap: 50, cf: 0, pg: 0, up: 0 }; if (i === dcPlace()) c.al = 'G:DC'; C.push(c); }
+  for (let i = 0; i < nCity(); i++) { const c: UsCity = { m: { h: UNKNOWN, p: UNKNOWN, since: 0 }, cs: { p: '', y: '', o: '' }, fin: FIN0, pg: 0, up: 0 }; if (i === dcPlace()) c.al = 'G:DC'; C.push(c); }
   mirrorDC(us);
 }
 /** Üres hely létrehozása, ha a tisztség még nincs az állapotban (kezdőállapot, bővülő bíróság, új tagállami tisztség). */
@@ -698,8 +706,8 @@ export function elect(w: World, e: UsElect): void {
       if (e.by === 'el' && !start && !atBoundary(w, holds(us, e.h, of) ? of : cur, e.d)) failReal(`újabb ciklusa csak ciklushatáron kezdődhet (${of})`);
     }
   }
-  // valós betöltő helyét más csak a megbízatás ciklushatárán veheti át (a függő dokumentált változás napja tény)
-  if (!body && e.src !== 'pend' && !start) { const h = holder(us, of); if (h && isReal(h.h) && h.h !== e.h && !us.nx.some((y) => y.of === of && y.d <= e.d && y.src === 'pend') && !atBoundary(w, of, e.d)) failReal(`a megbízatása csak ciklushatáron érhet véget (${of})`); }
+  // valós betöltő helyét más csak a megbízatás ciklushatárán veheti át (a függő dokumentált változás napja tény); az ügyvezető elnöké a megválasztott elnök hivatalba lépéséig tart
+  if (!body && e.src !== 'pend' && !start) { const h = holder(us, of); if (h && isReal(h.h) && h.h !== e.h && !(h.act && of === 'P') && !us.nx.some((y) => y.of === of && y.d <= e.d && y.src === 'pend') && !atBoundary(w, of, e.d)) failReal(`a megbízatása csak ciklushatáron érhet véget (${of})`); }
   const x: UsElect = { d: e.d, of, h: body ? '' : e.h, p: body ? '' : e.p, by: e.by, src: e.src }; if (e.m !== undefined) x.m = r4(e.m); if (e.key !== undefined) x.key = e.key;
   // ugyanarra a napra és tisztségre szóló korábbi tétel helyére lép
   let lo = 0, hi = us.nx.length; while (lo < hi) { const m = (lo + hi) >> 1; if (nxOrder(us.nx[m], x) < 0) lo = m + 1; else hi = m; }
@@ -951,7 +959,7 @@ export function rebuildHouse(w: World, n: number[]): void {
     const of = `H:${USPS[s.st]}-${s.d}`; if (isReal(s.h) && !atBoundary(w, of) && w.day !== congressStart(w, yearOf(w.day))) failReal(`a helye csak új Kongresszus megalakulásakor szűnhet meg (${of})`);
     unlink(us, c, s.h, of); if (!us.nx.some((e) => e.h === s.h) && !recently(w, s.h, of, 'DPTX')) pushStation(w, s.h, 'T', of);
   }
-  us.fed.hou = next; indexSeats(us, c); done(us, c);
+  us.fed.hou = next; indexSeats(us, c); us.nx = us.nx.filter((e) => !e.of.startsWith('H:') || knownOf(us, e.of, e.d)); done(us, c); // a megszűnt körzetbe (időközi választáson) megválasztott sora is törlődik
 }
 /** Új tagállam vagy megszűnő küldötti hely kezelése: szenátusi helyek hozzáfűzése (a két legkisebb osztályba), küldötti hely törlése. */
 export function admitSeats(w: World, st: number): void {
@@ -963,7 +971,7 @@ export function admitSeats(w: World, st: number): void {
   indexSeats(us, c); done(us, c);
   const i = us.fed.del.findIndex((d) => d.st === st);
   if (i >= 0) { const of = 'D:' + u.id, h = holder(us, of)!; if (h.h) leave(w, of, h, 'term', 'sim', { why: [WHY.admit] }); us.fed.del.splice(i, 1); done(us, cacheOf(us)); us.nx = us.nx.filter((e) => e.of !== of); }
-  for (const k of cl) note(w, 'seated', `S:${u.id}-${k}`);
+  recalc(us, st); for (const k of cl) note(w, 'seated', `S:${u.id}-${k}`);
 }
 /** Időközi választás napjának rögzítése egy megüresedett helyen (a `UsSeat.sp` mező). */
 export function setSpecial(w: World, of: OfficeKey, day: number): void {

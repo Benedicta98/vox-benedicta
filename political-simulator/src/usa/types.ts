@@ -62,8 +62,8 @@ export const CAPS = {
   car: 8,
   parties: 16, engParties: 6, currents: 8,
   done: 60, msr: 40, dec: 30, docket: 12,
-  races: 220, res: 150, hist: 64, cal: 800, bh: 80,
-  evoH: 120, am: 40, mv: 20,
+  races: 220, res: 120, hist: 64, cal: 800, bh: 60,
+  evoH: 100, am: 40, mv: 20,
   logF: 200, logS: 170, logL: 110, why: 4, fx: 3,
   refs: 40, envH: 240, careerLog: 80, bm: 3,
   /** bájtkorlátok a teljes `w.us` JSON-jára: induláskor, bármely január 1-jén, bármely napon */
@@ -408,9 +408,13 @@ export interface UsCounties {
 export interface UsCity {
   m: UsOffice;
   cs: UsSeatCols;
-  pol: number[];
-  /** költségvetési egyenleg és adósság a bevétel arányában; a polgármesteri munka megítélése; konfliktus a tagállammal; népesség a kezdőnapi becsléshez képest (log-arány) */
-  bal: number; debt: number; ap: number; cf: number; pg: number;
+  /**
+   * a városvezetés mutatói egyetlen szövegben, négy tizedesre pontosan (olvasás és írás: cols.ts: `cityFin`): a négy rendeleti irány (`pol`), a költségvetési egyenleg (`bal`) és az adósság (`debt`) a bevétel arányában,
+   * a polgármesteri munka megítélése (`ap`), konfliktus a tagállammal (`cf`)
+   */
+  fin: string;
+  /** népesség a kezdőnapi becsléshez képest (log-arány) */
+  pg: number;
   /** a következő polgármester-választás napja */
   up: number;
   al?: OfficeKey;
@@ -525,11 +529,12 @@ export interface UsElections {
 /**
  * Kongresszusi körzetbeosztás a térképi lapok (az adatcsomag legkisebb területi egységei) fölött.
  * `base`: 1 = az adatcsomag dokumentált beosztása (az oszlopok hiányoznak); 0 = szimulált beosztás; 2 = határok nélküli korabeli beosztás (történelmi kezdőév: csak `n` és `ln` ismert).
- * `of`: laponként 2 karakter, a körzet száma a tagállamon belül; `o2`, `fr`: megosztott lap második körzete (2 karakter, `~~` = nincs) és az oda eső népesség aránya (1 karakter);
+ * `of`: laponként 2 karakter, a körzet száma a tagállamon belül; `sp`: a két körzet között megosztott lapok ritka listája, laponként 6 karakter (3: a lap sorszáma, 2: a második körzet, 1: az oda eső népesség aránya; plan.ts: `splitsOf`, `packSplits`),
+ * lapsorszám szerint növekvő sorrendben; `o2`, `fr`: ugyanez sűrű oszlopként (minden laphoz 2, illetve 1 karakter, `~~` = nincs) – a rajzolás egy tagállamra ezt adja, a tárolt beosztás a ritka alakot használja;
  * `ln`: körzetenként 2 karakter, a körzet eltérése a tagállam alapértékétől (csak `base` = 2 mellett); `n`: körzetek száma tagállamonként.
  * `by`: ki rajzolta tagállamonként [fajta (`L` törvényhozás, `C` bizottság, `J` bíróság), párt, év].
  */
-export interface UsPlan { y: number; base: 0 | 1 | 2; of?: string; o2?: string; fr?: string; ln?: string; n: number[]; by: Record<number, [string, PartyId | '', number]> }
+export interface UsPlan { y: number; base: 0 | 1 | 2; of?: string; sp?: string; o2?: string; fr?: string; ln?: string; n: number[]; by: Record<number, [string, PartyId | '', number]> }
 /** Folyamatban lévő körzetrajzolás egy tagállamban. `k`: `cd` kongresszusi, `su`, `sl` tagállami kamara; `a`: a rajzoló (`L` törvényhozás, `C` bizottság, `J` bíróság); `pa`: az irányító párt. */
 export interface UsRedist { st: number; k: 'cd' | 'su' | 'sl'; d0: number; due: number; a: 'L' | 'C' | 'J'; pa: PartyId | ''; why: string[]; suit?: 1 }
 

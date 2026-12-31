@@ -7,27 +7,34 @@ import type { UsPlan, UsState } from './types.ts';
 import { decQ } from './cols.ts';
 import * as D from './data.ts';
 import { dexp } from '../core/dmath.ts';
-import { dec2 } from './util.ts';
+import { A64, dec2, get1 } from './util.ts';
 
 /** Egy tagállam lapjainak körzetbeosztása: laponként az első körzet száma (1-től), a második körzeté (0 = nincs) és a második körzetbe eső népesség aránya (0…1). A tömbök a tagállam lapjainak adatcsomagbeli sorrendjében állnak. */
 export interface FaceMap { d1: Int16Array; d2: Int16Array; f2: Float32Array }
 const EMPTY: FaceMap = { d1: new Int16Array(0), d2: new Int16Array(0), f2: new Float32Array(0) };
 
-interface PlanCache { of?: string; o2?: string; fr?: string; st: FaceMap[]; d1?: Int16Array; d2?: Int16Array; f2?: Float64Array }
+interface PlanCache { of?: string; sp?: string; o2?: string; fr?: string; st: FaceMap[]; d1?: Int16Array; d2?: Int16Array; f2?: Float64Array }
 const CACHE = new WeakMap<UsPlan, PlanCache>();
 /** A beosztás gyorsítótára; ha az oszlopok (egy tagállam újrarajzolása után) kicserélődtek, újra épül. */
 function cacheOf(plan: UsPlan): PlanCache {
   let c = CACHE.get(plan);
-  if (!c || c.of !== plan.of || c.o2 !== plan.o2 || c.fr !== plan.fr) {
-    c = { of: plan.of, o2: plan.o2, fr: plan.fr, st: [] };
+  if (!c || c.of !== plan.of || c.sp !== plan.sp || c.o2 !== plan.o2 || c.fr !== plan.fr) {
+    c = { of: plan.of, sp: plan.sp, o2: plan.o2, fr: plan.fr, st: [] };
     if (plan.base === 0) {
-      const n = D.faceCount(); if (plan.of?.length !== 2 * n || plan.o2?.length !== 2 * n || plan.fr?.length !== n) throw new Error('a szimulált körzetbeosztás oszlopainak hossza hibás');
-      c.d1 = dec2(plan.of); c.d2 = dec2(plan.o2); c.f2 = decQ('plan.fr', plan.fr);
+      const n = D.faceCount(), dense = plan.o2 !== undefined; if (plan.of?.length !== 2 * n || (dense && (plan.o2!.length !== 2 * n || plan.fr?.length !== n))) throw new Error('a szimulált körzetbeosztás oszlopainak hossza hibás');
+      c.d1 = dec2(plan.of); if (dense) { c.d2 = dec2(plan.o2!); c.f2 = decQ('plan.fr', plan.fr!); } else { c.d2 = new Int16Array(n); c.f2 = new Float64Array(n); for (const [f, d, q] of splitsOf(plan)) { if (f >= n) throw new Error('a megosztott lapok listája hibás: ' + f); c.d2[f] = d; c.f2[f] = q / 63; } }
     }
     CACHE.set(plan, c);
   }
   return c;
 }
+/** A megosztott lapok: [a lap sorszáma, a második körzet száma, az oda eső népesség aránya 1/63 lépésekben], lapsorszám szerint; a ritka (`sp`) és a sűrű (`o2`, `fr`) tárolást egyaránt olvassa. */
+export function splitsOf(p: Pick<UsPlan, 'sp' | 'o2' | 'fr'>): [number, number, number][] {
+  const out: [number, number, number][] = []; if (p.sp !== undefined) { const at = (i: number): number => get1(p.sp!, i); for (let i = 0; i + 5 < p.sp.length; i += 6) out.push([at(i) * 4096 + at(i + 1) * 64 + at(i + 2), at(i + 3) * 64 + at(i + 4), at(i + 5)]); return out; }
+  const d = dec2(p.o2 ?? ''); for (let i = 0; i < d.length; i++) if (d[i] > 0) { const q = get1(p.fr!, i); if (q > 0) out.push([i, d[i], q]); } return out;
+}
+/** A megosztott lapok listája a tárolt, ritka alakban. */
+export const packSplits = (a: readonly (readonly [number, number, number])[]): string => { let s = ''; for (const [f, d, q] of a) s += A64[f >> 12] + A64[(f >> 6) & 63] + A64[f & 63] + A64[d >> 6] + A64[d & 63] + A64[q]; return s; };
 /**
  * Egy tagállam lap–körzet megfeleltetése. Dokumentált beosztásnál (`base` 1) az adatcsomag rétegéből: `y` ≥ 2026 a 120. Kongresszus körzetei, korábban a 119. Kongresszuséi; szimuláltnál (`base` 0) az oszlopokból.
  * Határok nélküli beosztásnál (`base` 2) és a lapokkal nem fedett szigetterületeken üres tömbök: a hívó ott a tagállam alapértékére és a körzet eltérésére (`ln`) támaszkodik. Nem módosítandó.

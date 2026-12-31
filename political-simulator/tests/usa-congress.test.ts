@@ -146,12 +146,19 @@ test('intézményi szabály: a vitalezárás átírása csak kitalált többség
   const p: Proposal = { k: 'rule', t: 'a vita lezárása egyszerű többséggel', by: D0, wt: 0.8, why: ['1 elakadt ügy'], rule: ['cloture.leg', '1/2'], dom: 10, to: 0.2 };
   let ok = 0; for (let i = 0; i < 5; i++) { const a = made({ s: 60, pres: 0 }, 'ru' + i); quiet(a); const m = settle(a, propose(a, p)!); if (m.res === 'ok') { ok++; assert.equal(fedRule(a, 'cloture.leg'), '1/2'); assert.equal(m.v!.hf, undefined); } } assert.ok(ok >= 3, 'elfogadva ' + ok);
   for (let i = 0; i < 5; i++) { const b = made({ s: 60, pres: 0 }, 'ru' + i); quiet(b); const s = D.senateSeats(120).find((x) => x.party === 'D' && x.gi >= 0)!; const h = 'r' + D.realKey(s.gi), x = b.us!.fed.sen.find((z) => z.p === D0 && z.h !== b.us!.fed.lead.smaj)!; x.h = h; b.us!.sv++; b.us!.fed.lead.smaj = h; b.us!.x!.congress!.lead.smaj = { p: D0, s: 'pend', d: b.day }; const m = settle(b, propose(b, p)!); assert.equal(m.res, 'failed'); assert.equal(fedRule(b, 'cloture.leg'), '3/5'); }
-  const c = made({ h: 300, s: 70, pres: 0 }, 'ru9'); quiet(c); const x = settle(c, propose(c, { ...p, t: 'a Legfelsőbb Bíróság létszáma', rule: ['scotus.size', 11], wt: 0.9 })!); assert.equal(x.res, 'law'); assert.equal(fedRule(c, 'scotus.size'), 11); assert.ok(x.v!.hf && x.v!.sf);
+  const c = made({ h: 300, s: 70, pres: 0 }, 'ru9'); quiet(c); const x = settle(c, propose(c, { ...p, t: 'a Legfelsőbb Bíróság létszáma', rule: ['scotus.size', 11], wt: 0.9 })!); assert.equal(x.res, 'law'); assert.equal(fedRule(c, 'scotus.size'), 9, 'a törvénnyel adott szabályt a hatálybalépés napján az evolution.ts írja be'); assert.ok(x.v!.hf && x.v!.sf);
 });
 
 test('alkotmánymódosítási javaslat: mindkét házban kétharmad kell, elnöki aláírás nem', () => {
   const p: Proposal = { k: 'amend', t: 'próbamódosítás', by: D0, ref: 'am1', wt: 0.7, why: ['1 mozgalom'], dom: 10, to: 0.2 }; const a = made({ h: 330, s: 78, pres: 1 }, 'am1'); quiet(a); const x = settle(a, propose(a, p)!, 800); assert.equal(x.res, 'ok'); assert.ok(x.v!.hf && x.v!.sf && !x.v!['ov.h']); assert.equal(a.us!.fed.pol[10], 0.5, 'a szakpolitika nem változik');
   const b = made({ h: 235, s: 54, pres: 0 }, 'am2'); quiet(b); const y = settle(b, propose(b, p)!, 800); assert.equal(y.res, 'failed'); const v = Object.values(y.v?.hf ?? { x: [0, 1] }).reduce((s, c) => [s[0] + c[0], s[1] + c[1]], [0, 0]); assert.ok(3 * v[0] < 2 * (v[0] + v[1]));
+});
+
+test('intézményi kérdés országos támogatottsága: a széles, pártok közti támogatottságú módosítás elérheti a kétharmadot, az 55% körüli pártos nem; a törlés után nem marad nyoma', (t) => {
+  // a két ház megosztása a dokumentált 2027-es arányokhoz közeli; ugyanaz a 24 mag mindkét kérdésre
+  const go = (pub: number | undefined, dir: Partial<Proposal>): number => { let ok = 0; for (let i = 0; i < 24; i++) { const w = made({ h: 225, s: 48, pres: i % 2 as 0 | 1 }, 'pub' + i); quiet(w); const m = propose(w, { k: 'amend', t: 'próbamódosítás', by: D0, ref: 'am1', wt: 0.8, why: ['1 mozgalom'], ...(pub === undefined ? {} : { pub }), ...dir })!; if (pub !== undefined) assert.equal(w.us!.x!.congress!.pub![m.id], pub); if (settle(w, m, 800).res === 'ok') ok++; assert.equal(w.us!.x!.congress!.pub, undefined); assert.deepEqual(own(validate(w)), []); } return ok; };
+  const wide = go(0.78, {}), split = go(0.55, { dom: 10, to: 0.2 }), none = go(undefined, {}); t.diagnostic(`elfogadva 24-ből: 78% támogatottság ${wide}, 55% pártos ${split}, támogatottság megadása nélkül ${none}`); assert.ok(wide >= 6, String(wide)); assert.equal(split, 0); assert.ok(none < wide);
+  assert.throws(() => propose(made(), { k: 'amend', t: 'próba', by: D0, ref: 'am2', wt: 0.8, why: ['1'], pub: 1.4 }), /támogatottság/);
 });
 
 test('a játékos elnökként dönt, tagként a saját szavazatát adja le; a határidő elmulasztásakor a törvény aláírás nélkül lép hatályba', () => {

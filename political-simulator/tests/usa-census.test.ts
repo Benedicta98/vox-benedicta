@@ -13,7 +13,9 @@ import { decQ, encQ, getQ } from '../src/usa/cols.ts';
 import { OF, stOf } from '../src/usa/office.ts';
 import type { UsPlan } from '../src/usa/types.ts';
 import { faceMap, overlap, planAt, planErrors } from '../src/usa/plan.ts';
-import { congressStart, setRule, stRule } from '../src/usa/rules.ts';
+import { congressStart, electionDay, setRule, stRule } from '../src/usa/rules.ts';
+import { holder } from '../src/usa/seats.ts';
+import { heldBy, runsAt } from '../src/usa/race.ts';
 import { cycleOf } from '../src/usa/elect-federal.ts';
 import { dexp } from '../src/core/dmath.ts';
 import { POP_TOL, admitUnit, drawPlan, expectedSeats, mapControl, nextCensus, planIssues, popOf, redraw, shareSeats, skew } from '../src/usa/census.ts';
@@ -121,6 +123,11 @@ test('népszámlálás 2030-ban, elosztás, rajzolás 2031-ben, választás 2032
   until(w, dayOf(2030, 4, 2), step); assert.equal(us.geo.cen, 2030); us.st.forEach((u, i) => { if (u.k === 'state') assert.ok(Math.abs(us.geo.cp[i] / u.pop - 1) < 0.01, u.id); }); assert.equal(us.st[0].hsN, undefined);
   until(w, dayOf(2031, 1, 12), step); const N = us.st.map((u) => u.hsN ?? 0); assert.equal(N.reduce((a, b) => a + b, 0), 435); assert.ok(N[stOf('TX')] > n0[stOf('TX')] && N[stOf('CA')] < n0[stOf('CA')], 'a dokumentált növekedés iránya'); us.st.forEach((u, i) => { if (u.k === 'state') { assert.ok(N[i] >= 1); assert.equal(u.evN, N[i] + 2); assert.equal(u.hs, n0[i]); } });
   until(w, dayOf(2032, 1, 2), step); const nx = us.geo.nx!; assert.equal(nx.cd.y, 2032); assert.equal(nx.from, dayOf(2032, 1, 1)); assert.deepEqual(nx.cd.n, N); assert.equal(planAt(us, w.day), nx.cd); assert.ok(rd > 50); assert.ok(us.st.some((u) => u.leg.some((c) => c.ln && c.ln.length > 0)));
+  // összevont körzet: minden hivatalban lévő maga dönt az indulásról, és két induló hivatalban lévő találkozása mindig követett verseny
+  const E = electionDay(2032); let merged = 0, met = 0; us.st.forEach((_, st) => { for (let d = 1; d <= N[st]; d++) {
+    const of = OF.house(st, d), H = heldBy(us, of, E); if (H.length < 2) continue; merged++; const go = H.filter((x) => runsAt(w, x, of, E)).map((x) => holder(us, x)!.h).sort(), r = us.el.races.find((x) => x.of === of && x.sp !== 1);
+    if (go.length > 1) { met++; assert.ok(r, `${of}: két induló hivatalban lévő követett verseny nélkül`); } if (r && go.every((x) => !x.startsWith('~'))) assert.deepEqual(r.c.filter((c) => c.inc && c.out === undefined).map((c) => c.p).sort(), go, of); if (r) assert.equal(r.open === 1, go.length === 0, of);
+  } }); assert.ok(merged >= 5 && met >= 1, `${merged} összevont körzet, ${met} találkozás`);
   for (const u of us.st) for (const c of u.leg) if (c.ln) { const q = decQ('ch.ln', c.ln); let m = 0; for (const x of q) m += x / q.length; assert.ok(Math.abs(m) < 0.03, `${u.id}/${c.k}: az eltolások átlaga ${m}`); }
   until(w, dayOf(2032, 11, 10), step); const cy = cycleOf(us, 2032)!; assert.equal(Object.values(cy.h!).reduce((a, b) => a + b, 0), 435); assert.equal(Object.values(cy.ev!).reduce((a, b) => a + b, 0), 538); const elect = new Set(us.nx.filter((e) => e.of.startsWith('H:')).map((e) => e.of));
   N.forEach((n, st) => { for (let d = 1; d <= n; d++) if (!elect.has(OF.house(st, d))) assert.ok(us.el.races.some((r) => r.of === OF.house(st, d)), 'nincs megválasztott: ' + OF.house(st, d)); if (n) assert.ok(!elect.has(OF.house(st, n + 1))); });

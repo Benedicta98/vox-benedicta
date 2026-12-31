@@ -79,9 +79,11 @@ const IDLE_FROM = 730, IDLE_MAX = 2922, IDLE_P = 0.3, IDLE_AGE = 0.02;
  * Valós személy semleges távozásának esélye egy ciklusvégen: EXIT0 + EXIT1·(a kezdőnap óta eltelt évek), legfeljebb EXIT_MAX; EXIT_END év után biztos.
  * Modellfeltevés; mérce: a követett tisztségek 60–75%-át 4 év, 20–35%-át 8 év után tölti be valós személy, 13–16 év után egyet sem.
  * Mért érték a dokumentált ciklusvégeken, a választási modell mért vereségi arányaival (tests/usa-people.test.ts): kb. 63%, 33%, 0% a 4., 8., 16. év januári hivatalváltásai után.
- * A bírói helyeknél évente egyszer (június 30.) van döntés, ezért külön, kisebb ráta tartozik hozzájuk: 12 év alatt várhatóan kb. 7 távozás a 9 helyen (történeti ütem: kb. kétévente egy üresedés).
+ * A bírói helyeknél évente egyszer (június 30.) van döntés, ezért külön, kisebb ráta tartozik hozzájuk, és nincs ugrás a biztos távozásra: EXIT_END év után évente legalább egy valós bíró távozik (scotus.ts: departures; a leghosszabb
+ * dokumentált szolgálatú). Mérce: a dokumentált ütem évi 0,32–0,40 üresedés; a várható érték az első 12 évben évi kb. 0,5.
  */
-const EXIT0 = 0.045, EXIT1 = 0.04, EXIT_MAX = 0.9, EXIT_END = 12, EXIT_J0 = 0.03, EXIT_J1 = 0.015;
+export const EXIT_END = 12;
+const EXIT0 = 0.045, EXIT1 = 0.04, EXIT_MAX = 0.9, EXIT_J0 = 0.03, EXIT_J1 = 0.008;
 const YEAR = 365.2425;
 
 // ---------------------------------------------------------------- azonosság
@@ -341,10 +343,10 @@ export function realCanRun(w: World, pid: Pid, of: OfficeKey): boolean {
   const lim = strictLimit(w, of); return lim === 0 || realServed(w, pid, of) < lim;
 }
 /** A semleges távozás esélye egy ciklusvégen a kezdőnap óta eltelt évekből (bírói helynél évente, június 30-án). */
-export function realExitRate(years: number, justice = false): number { return years > EXIT_END ? 1 : clamp(justice ? EXIT_J0 + EXIT_J1 * years : EXIT0 + EXIT1 * years, 0, EXIT_MAX); }
+export function realExitRate(years: number, justice = false): number { return justice ? clamp(EXIT_J0 + EXIT_J1 * years, 0, EXIT_MAX) : years > EXIT_END ? 1 : clamp(EXIT0 + EXIT1 * years, 0, EXIT_MAX); }
 /**
  * Távozik-e a valós személy a megbízatása végén (semleges távozás). A valószínűség kizárólag a kezdőnap óta eltelt évektől függ (személyes jellemző soha), függő dokumentált változás
- * előtt nulla; a kezdőnaptól számított 12. év utáni első ciklusvégen biztos. Azonos (személy, tisztség, ciklusvég) kérdésre mindig ugyanaz a válasz (a `us.seed`-ből számolt).
+ * előtt nulla; a kezdőnaptól számított 12. év utáni első ciklusvégen biztos (a bírói helyek kivételével). Azonos (személy, tisztség, ciklusvég) kérdésre mindig ugyanaz a válasz (a `us.seed`-ből számolt).
  */
 export function realLeaves(w: World, pid: Pid, of: OfficeKey, termEndDay: number): boolean {
   const us = usOf(w); if (!isReal(pid)) throw new Error('csak valós személyre értelmezett: ' + pid);
@@ -395,7 +397,8 @@ export function month(w: World): void {
     if (free && r.f() < R[p.sx * 101 + clamp(age, 0, 100)]) { die(w, id); continue; }
     if (p.out !== undefined) { gone++; continue; }
     const of = p.of, active = of !== undefined || run.has(id) || !free, rung = of ? RUNG[kindOf(of)] : 0;
-    if (active) p.seen = w.day; else idle++;
+    // tisztségviselőnél nem áll érintettségi nap (a tisztség maga jelzi); távozás után a hiánya azt jelenti: a legutóbbi havi lépés óta távozott, ezért itt pótlódik
+    if (of !== undefined) delete p.seen; else if (active) p.seen = w.day; else { idle++; p.seen ??= w.day; }
     if (p.sc !== undefined) {
       const s = p.sc;
       if (of && free && s > SC_RESIGN && r.f() < SC_RESIGN_P * s) { retire(w, id, [`a botrány súlya ${num(s, 2)}`, `megítélése ${num(p.ap ?? 50)}/100`]); continue; }
@@ -403,7 +406,7 @@ export function month(w: World): void {
     }
     if (of && free && age >= OLD_AGE && kindOf(of) !== 'J' && r.f() < old) { retire(w, id, [`életkora ${age} év`, `${OLD_AGE} éves kortól a visszavonulás éves esélye ${pct(OLD_P, 0)}`]); continue; }
     if (!active) {
-      const gap = w.day - (p.seen ?? us.d0);
+      const gap = w.day - p.seen!;
       if (gap > IDLE_MAX || (gap > IDLE_FROM && r.f() < (IDLE_P + IDLE_AGE * Math.max(0, age - 65)) / 12)) { retire(w, id, [`${num(gap / YEAR)} éve nem viselt tisztséget, és nem indult választáson`, `életkora ${age} év`]); continue; }
     } else if (free) {
       // a kitettség a tisztség fokával és a hivatalban töltött idővel nő (első fokon, kezdőként kb. 0,75; képviselőként tíz év után kb. 2)
@@ -442,8 +445,8 @@ function thin(w: World, today?: number, spare = 0): number {
   const ref = referenced(w), inLog = new Set<Pid>(); for (const e of us.log.e) if (e.a) for (const pid of e.a) inLog.add(pid);
   const bench: [number, number, Pid][] = [], gone: [number, number, Pid][] = [];
   for (const id of ids) {
-    const p = a[id]; if (p.of !== undefined || p.me || ref.has(id) || (today !== undefined && p.seen === today)) continue;
-    const y = (w.day - (p.seen ?? us.d0)) / YEAR, top = Math.max(0, topRung(p)), log = inLog.has(id) ? 1 : 0, out = p.out !== undefined || p.dead !== undefined;
+    const p = a[id]; if (p.of !== undefined || p.me || ref.has(id) || (today !== undefined && (p.seen ?? today) === today)) continue;
+    const y = (w.day - (p.seen ?? w.day)) / YEAR, top = Math.max(0, topRung(p)), log = inLog.has(id) ? 1 : 0, out = p.out !== undefined || p.dead !== undefined;
     // megőrzési pontszám: a viselt legmagasabb tisztség, az ismertség és a naplóbeli szerep mellette, a régi érintettség ellene szól
     (out ? gone : bench).push([out ? 10 * top + 5 * p.fame + 20 * log - 0.5 * y : 3 * top + 5 * p.fame + 3 * p.q + 5 * log - 4 * y, Number(id.slice(1)), id]);
   }

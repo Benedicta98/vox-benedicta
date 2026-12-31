@@ -71,6 +71,11 @@ const WARD_MIX = 0.6;
 const SHARE_K = 2;
 /** Egy (a helyek felét érintő) választáson az összetétel ennyivel közelít a szavazatokból következő arányhoz: a helyek fele nincs soron, a soron lévők nagyobb részét a hivatalban lévők megtartják (modellfeltevés). */
 const SHARE_STEP = 0.3;
+/**
+ * Feszült iskolakörzetben a testület tagjai gyakrabban nem indulnak újra: a nem indulás többletesélye SB_TEN·(feszültség − SB_CALM), legfeljebb SB_MAX (a feszültséget a local.ts vezeti: `loc.sb.ten`, 0…1, kezdőnapi mediánja ≈ 0,39).
+ * Modellfeltevés; dokumentált mérce nincs az adatcsomagban (a 2021 utáni iskolaszéki viták idején közismerten nőtt a cserélődés). Valós személyre nem hat.
+ */
+const SB_TEN = 0.35, SB_CALM = 0.4, SB_MAX = 0.2;
 /** Ennyi napon belül hivatalba lépő megválasztottnál a megüresedett helyre nincs átmeneti betöltő (modellfeltevés: a választás és a hivatalba lépés leghosszabb időköze). */
 const WAIT_DAYS = 90;
 /** Naptár: legfeljebb ennyi nappal előre (26 hónap; types.ts: UsElections.cal). */
@@ -264,6 +269,8 @@ function hold(w: World, scope: string, day: number, only?: OfficeKey): void {
   // ---- iskolaszékek
   let sb: Work | null = null; const getSb = (): Work => (sb ??= open(us.loc.sb));
   if (one < 0 && (!ref || ref.k === 'SB')) { const sst = schoolCol('st'), scty = schoolCol('cty'); for (let i = 0; i < schoolCount(); i++) if (inSt(sst[i])) body('SB', i, sst[i], scty[i], bodySeats('SB', i).n, schoolOffset(i), getSb); }
+
+  if (sb) { const ten = decQ('sb.ten', us.loc.sb.ten), D = dice(us, 'sbten', day); for (let q = 0; q < jobs.length; q++) { const b = jobs[q]; if (b.k === 'SB' && !(b.name && isReal(b.name)) && D(b.i, b.seat) < clamp(SB_TEN * (ten[b.i] - SB_CALM), 0, SB_MAX)) seats[q].open = true; } }
 
   // ---- döntés: egy tömeges számítás a pártalapú, egy a pártonkívüli tisztségekre
   const out: BatchOut[] = new Array(seats.length);

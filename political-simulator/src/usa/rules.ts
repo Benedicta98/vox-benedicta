@@ -109,8 +109,8 @@ export function setRule(w: World, scope: number, key: StKey | FedKey, v: number 
   if (scope < 0 && o?.lock !== undefined) throw new Error('szövetségi szabálynak nincs zárolási napja: ' + key);
   const us = usOf(w), old = value(w, scope, key), u = scope < 0 ? undefined : us.st[scope], ru = u ? u.ru : us.evo.ru, id = scope + ':' + key;
   const base = packValue(us.d0, scope, key), same = String(v) === String(old), reverts = String(v) === String(base);
-  // az adatcsomag értékével egyező szabály nem eltérés: a bejegyzés törlődik (és vele a zárolás is)
-  if (reverts) { delete ru[key]; if (us.x?.rules) delete us.x.rules[id]; if (u?.lock) delete u.lock[key]; }
+  // az adatcsomag értékével egyező szabály nem eltérés: a bejegyzés törlődik; az alkotmányba foglalás (`lock`) ekkor is megmarad
+  if (reverts) { delete ru[key]; if (us.x?.rules) delete us.x.rules[id]; if (u && o?.lock !== undefined) (u.lock ??= {})[key] = o.lock; else if (u?.lock && !same) delete u.lock[key]; }
   else {
     ru[key] = v;
     if (!same) ((us.x ??= {}).rules ??= {})[id] = w.day;
@@ -507,12 +507,12 @@ on('init', 'rules', (w) => { const us = usOf(w); us.evo.ru = {}; for (const u of
 on('load', 'rules', (w) => {
   const us = usOf(w), drop = (scope: number, ru: Record<string, Val>): void => { for (const k of Object.keys(ru)) if (!ruleOk(scope, k, ru[k])) delete ru[k]; };
   drop(-1, us.evo.ru);
-  us.st.forEach((u, i) => { drop(i, u.ru); if (u.lock) { for (const k of Object.keys(u.lock)) if (u.ru[k] === undefined) delete u.lock[k]; if (!Object.keys(u.lock).length) delete u.lock; } });
+  us.st.forEach((u, i) => { drop(i, u.ru); if (u.lock) { for (const k of Object.keys(u.lock)) if (!known(i, k)) delete u.lock[k]; if (!Object.keys(u.lock).length) delete u.lock; } });
   const x = us.x?.rules; if (x) for (const id of Object.keys(x)) { const c = id.indexOf(':'), s = Number(id.slice(0, c)), k = id.slice(c + 1); if ((s < 0 ? us.evo.ru : us.st[s]?.ru)?.[k] === undefined) delete x[id]; }
 });
 checker('rules:values', (_w, us, bad) => {
   const see = (scope: number, ru: Record<string, Val>): void => { for (const k of Object.keys(ru)) if (!ruleOk(scope, k, ru[k])) bad(`${scope}:${k}: ismeretlen kulcs vagy érvénytelen érték (${ru[k]})`); };
   see(-1, us.evo.ru);
-  us.st.forEach((u, i) => { see(i, u.ru); if (u.lock) for (const k of Object.keys(u.lock)) if (u.ru[k] === undefined) bad(`${u.id}:${k}: zárolás eltérő szabály nélkül`); });
+  us.st.forEach((u, i) => { see(i, u.ru); if (u.lock) for (const k of Object.keys(u.lock)) if (!known(i, k) || !Number.isInteger(u.lock[k])) bad(`${u.id}:${k}: hibás zárolás`); });
   const x = us.x?.rules; if (x) for (const id of Object.keys(x)) { const c = id.indexOf(':'), s = Number(id.slice(0, c)), k = id.slice(c + 1); if ((s < 0 ? us.evo.ru : us.st[s]?.ru)?.[k] === undefined) bad(`${id}: változásnap eltérő szabály nélkül`); }
 });

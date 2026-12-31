@@ -24,17 +24,17 @@ import { dayOf, ymd } from '../core/calendar.ts';
 import { dexp } from '../core/dmath.ts';
 import * as D from './data.ts';
 import { checker } from './check.ts';
-import { IND, NODATA, NONPART, idAt } from './cols.ts';
+import { IND, NODATA, NONPART, cityFin, idAt } from './cols.ts';
 import { on } from './hooks.ts';
 import { schedule, unschedule } from './calendar.ts';
 import { count, num, pct, usLog, type LogIn } from './log.ts';
 import { DC, OF, USPS, kindOf, parseOffice, stOf } from './office.ts';
-import { clamp, clamp01, expit, keys, logit, partyByCode, r4, r4s, rngFor, usOf, usRng, yearOf } from './util.ts';
+import { clamp, clamp01, expit, keys, partyByCode, r4, r4s, rngFor, usOf, usRng, yearOf } from './util.ts';
 import { electionDay, ruleLabelOf, ruleOk, setRule, stNum, stRule, type StKey } from './rules.ts';
 import { exists, holder, vacate } from './seats.ts';
 import { isFict, person } from './people.ts';
 import { live, majors, polarisation, statePos } from './parties.ts';
-import { DOMAIN_AXES, demand, lean, question } from './voters.ts';
+import { DOMAIN_AXES, demand, lean, question, stateIdeal } from './voters.ts';
 import { federalControl } from './elect-federal.ts';
 import { measure } from './congress.ts';
 import { rulingOf } from './scotus.ts';
@@ -553,7 +553,7 @@ function tilt(w: World, us: UsState, st: number): number {
   let n = 0; for (const ch of keys(o.m)) if (idOf(us, ch) === o.ctl[0]) n += o.m[ch]; return clamp01(4 * (n / Math.max(1, o.n) - v - 0.08));
 }
 const third = (us: UsState): number => clamp01(0.5 + 0.4 * demand(us)), polar = (us: UsState): number => clamp01(1.8 * (polarisation(us) - 0.6)), sour = (us: UsState, st: number): number => clamp01((54 - us.st[st].ap) / 20);
-const cityFight = (us: UsState, st: number): number => { let s = 0, n = 0; const c = D.placeCol('st'); us.loc.city.forEach((x, i) => { if (c[i] === st) { s += x.cf; n++; } }); return n ? clamp01(s / n) : 0; };
+const cityFight = (us: UsState, st: number): number => { let s = 0, n = 0; const c = D.placeCol('st'); us.loc.city.forEach((x, i) => { if (c[i] === st) { s += cityFin(x).cf; n++; } }); return n ? clamp01(s / n) : 0; };
 export const REFORMS: readonly Reform[] = [
   { key: 'rcv', hu: 'rangsoros szavazás bevezetése', v: 's', from: (v) => v === '0' || v === 'x', base: 0.45, pos: [-0.02, -0.09, -0.04, -0.04], init: true, law: 0.15, q: 'vote', p: (_w, us) => 0.5 * polar(us) + 0.5 * third(us) },
   { key: 'rcv', hu: 'a rangsoros szavazás eltörlése', v: '0', from: (v) => v === 's', base: 0.49, pos: [0.02, 0.06, 0.03, 0.03], init: true, law: 0.4, p: (_w, us, st) => 0.3 + 0.5 * sour(us, st) },
@@ -673,26 +673,13 @@ function indicators(w: World, us: UsState): Float64Array[] {
 /** A kezdőnapi szakpolitikai állás becslésének alapja: `ind` dokumentált tagállami mutatók, `hist` a pártok dokumentált múltbeli irányítása, `none` egyik sem (a választók becsült álláspontja). A 0–1 skálára vetítés mindig modellbecslés. */
 export function polBasis(st: number, dom: number): 'ind' | 'hist' | 'none' { return st >= TERR0 ? 'none' : dom <= 3 || dom === VOTE ? 'ind' : 'hist'; }
 
-/** A választók eszménypontja a megadott egységekben (a többi a `old` értéke): a választói modell négy népszavazási kérdésére adott válaszból visszaszámolva (a kérdések zaja azonos, ezért a különbségükből kiesik). */
-function ideals(w: World, old?: readonly number[], only = -1): number[] {
-  const us = usOf(w), out: number[] = old ? [...old] : [], lo = 0.35, hi = 0.65, Q = [0, 6, 8, 9], M = Q.map((d) => [...DOMAIN_AXES[d], 0]), inv = solver(M.map((r) => r.slice(0, 4)));
-  for (let st = 0; st < NST; st++) {
-    if (old && st % 2 !== only) continue;
-    const ask = (d: number, a: number, b: number): number => logit(question(w, 'st:' + st, { dom: d, from: a, to: b, key: 'ideal:' + st, day: 0 }).yes), z = noise(us, st, () => ask(0, 0.5, 0.5)), y = Q.map((d) => clamp01((ask(d, lo, hi) - z) / (2 * QK * (hi - lo)) + (lo + hi) / 2));
-    for (let a = 0; a < 4; a++) { let s = 0; for (let j = 0; j < 4; j++) s += inv[a][j] * y[j]; out[4 * st + a] = r4(clamp01(s)); }
-  }
-  return out;
-}
-/** A rögzített kulcsú kérdés állandó zaja (csak a világ magjától és az egységtől függ, ezért megőrizhető). */
-function noise(us: UsState, st: number, f: () => number): number { let m = NOISE.get(us); if (!m) NOISE.set(us, (m = [])); return (m[st] ??= f()); }
-const NOISE = new WeakMap<UsState, number[]>();
-/** A népszavazási kérdés érzékenysége a választói modellben (voters.ts: Q_K); a teszt a visszaszámolás pontosságát ellenőrzi. */
+/** A népszavazási kérdés érzékenysége a választói modellben (voters.ts: Q_K), a várható támogatottság gyors becsléséhez. */
 const QK = 10;
-/** Kis méretű mátrix inverze (Gauss–Jordan-kiküszöbölés főelem-kiválasztással). */
-function solver(m: number[][]): number[][] {
-  const n = m.length, a = m.map((r, i) => [...r, ...m.map((_, j) => (i === j ? 1 : 0))]);
-  for (let c = 0; c < n; c++) { let p = c; for (let i = c + 1; i < n; i++) if (Math.abs(a[i][c]) > Math.abs(a[p][c])) p = i; [a[c], a[p]] = [a[p], a[c]]; const d = a[c][c]; for (let j = 0; j < 2 * n; j++) a[c][j] /= d; for (let i = 0; i < n; i++) if (i !== c) { const f = a[i][c]; if (f) for (let j = 0; j < 2 * n; j++) a[i][j] -= f * a[c][j]; } }
-  return a.map((r) => r.slice(n));
+/** A választók eszménypontja a megadott egységekben (a többi a `old` értéke), a választói modellből (voters.ts: stateIdeal). */
+function ideals(w: World, old?: readonly number[], only = -1): number[] {
+  const us = usOf(w), out: number[] = old ? [...old] : [];
+  for (let st = 0; st < NST; st++) { if (old && st % 2 !== only) continue; const h = stateIdeal(us, st); for (let a = 0; a < 4; a++) out[4 * st + a] = r4(clamp01(h[a])); }
+  return out;
 }
 
 on('init', 'states', (w) => {

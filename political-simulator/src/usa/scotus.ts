@@ -30,7 +30,7 @@ import { nextDue, schedule } from './calendar.ts';
 import { stAll, stInfo, stRuleAt } from './data.ts';
 import { fedNum, ruleLabelOf, ruleOk, setRule, stRule, type StKey } from './rules.ts';
 import { seat, vacate } from './seats.ts';
-import { create, ownPos, person, realLeaves, retire } from './people.ts';
+import { EXIT_END, create, ownPos, person, realLeaves, retire } from './people.ts';
 import { caucusWith, currents, label, mainAxis, majors } from './parties.ts';
 import { DOMAIN_AXES } from './voters.ts';
 import { compact } from './elect-federal.ts';
@@ -242,7 +242,8 @@ function decide(w: World, c: UsCase): void {
   const J = judge(w, c), st = stateOf(c), act = stateAct(c.ref), s = Math.sign(c.dir), ref = c.ref ?? '', rights = ref.startsWith('st:');
   // a hatáskör iránya: tagállami aktus megsemmisítése a szövetségi szintet erősíti, fenntartása és szövetségi szabály megsemmisítése a tagállamit
   const fed: -1 | 0 | 1 = act ? (J.out > 0 ? 1 : -1) : isFed(ref) ? (J.out > 0 ? -1 : 1) : 0;
-  const dc: Decided = { c, st, fed, prec: rights ? 1 : 0 }; if (c.dom !== undefined) dc.dom = c.dom; if (J.p) { dc.p0 = r4(J.p[0]); dc.p1 = r4(J.out > 0 ? J.p[1] : J.p[0]); }
+  const dc: Decided = { c: { ...c, why: [] }, st, fed, prec: rights ? 1 : 0 }; // a kérelem okai a naplóban és a döntés okai között állnak, külön példányuk nem marad
+  if (c.dom !== undefined) dc.dom = c.dom; if (J.p) { dc.p0 = r4(J.p[0]); dc.p1 = r4(J.out > 0 ? J.p[1] : J.p[0]); }
   const fx: string[] = [], why = J.why.slice(0, CAPS.why);
   if (J.p && J.out > 0) fx.push(`${DOM_HU[c.dom!]}: ${oneStep(J.p[0])} helyett ${oneStep(J.p[1])}`);
   if (fed) fx.push(fed > 0 ? 'a szövetségi hatáskör erősödik' : 'a tagállami hatáskör erősödik');
@@ -357,12 +358,21 @@ function confirmed(w: World, id: string): boolean {
   seat(w, of, p, by, { by: 'app', why: [yes + no > 0 ? `a Szenátus ${yes}–${no} arányban megerősítette` : 'a Szenátus megerősítette', `a hely ${w.day - (j[i]?.since ?? n.d)} napig volt betöltetlen`] });
   count(w, 'sc.app'); count(w, 'sc.app.' + (blocOf(us, by) === 1 ? '1' : '0')); return true;
 }
-/** Távozások az ülésszak végén: valós bíró semlegesen (people.realLeaves), kitalált bíró a kora, a kinevező pártja és a megbízatás hossza (`sc.term`) alapján. */
+/**
+ * A valós bírák semleges távozása az ülésszak végén: az évenkénti esély szerint (people.realLeaves); a kezdőnaptól számított EXIT_END év után, ha az esély szerint senki sem távozott, a leghosszabb ideje szolgáló valós bíró
+ * (a szolgálat kezdete dokumentált intézményi tény: `UsJustice.since`; életkor és egészség soha nem számít). Egy napon legfeljebb egy ilyen távozás van.
+ */
+function realDepartures(w: World): void {
+  const us = usOf(w), y = yearOf(w.day), D0 = ymd(us.d0), J = filled(us).filter((j) => isReal(j.h)); let out = J.filter((j) => realLeaves(w, j.h, OF.just(j.i), w.day));
+  if (!out.length && J.length && (w.day - us.d0) / 365.2425 > EXIT_END) out = [J.reduce((a, b) => (us.fed.sc.j[b.i].since < us.fed.sc.j[a.i].since ? b : a))];
+  for (const j of out) { vacate(w, OF.just(j.i), 'exit', { why: [`az ülésszak ${y}. június 30-án zárult`, `a kezdőnap óta ${y - D0.y + (D0.m <= 6 ? 1 : 0)} ülésszak telt el`] }); count(w, 'sc.exit.real'); }
+}
+/** Távozások az ülésszak végén: valós bíró semlegesen (`realDepartures`), kitalált bíró a kora, a kinevező pártja és a megbízatás hossza (`sc.term`) alapján. */
 function departures(w: World): void {
-  const us = usOf(w), pres = us.fed.pres, term = fedNum(w, 'sc.term'), J = filled(us), y = yearOf(w.day); let over: { of: OfficeKey; h: Pid; yrs: number } | null = null;
+  realDepartures(w); const us = usOf(w), pres = us.fed.pres, term = fedNum(w, 'sc.term'), J = filled(us), y = yearOf(w.day); let over: { of: OfficeKey; h: Pid; yrs: number } | null = null;
   for (const j of J) {
     const of = OF.just(j.i), s = us.fed.sc.j[j.i], yrs = (w.day - s.since) / 365.25;
-    if (isReal(j.h)) { if (realLeaves(w, j.h, of, w.day)) { vacate(w, of, 'exit', { why: [`az ülésszak ${y}. június 30-án zárult`, `a kezdőnap óta ${y - yearOf(us.d0) + (ymd(us.d0).m <= 6 ? 1 : 0)} ülésszak telt el`] }); count(w, 'sc.exit.real'); } continue; }
+    if (isReal(j.h)) continue;
     const p = person(us, j.h); if (!p || p.me) continue;
     if (term > 0 && yrs >= term - 0.1) { if (!over || yrs > over.yrs) over = { of, h: j.h, yrs }; continue; }
     const age = y - p.b, same = !!pres.h && blocOf(us, pres.p) >= 0 && blocOf(us, pres.p) === blocOf(us, j.by), base = age < RET_AGE ? 0 : Math.min(RET_MAX, RET0 + RET1 * (age - RET_AGE)), h = Math.min(0.95, base * (same ? RET_SAME : RET_OPP));

@@ -43,12 +43,14 @@ function plain(x: unknown, at: string, bad: (m: string) => void): void {
   const pr = Object.getPrototypeOf(x) as unknown; if (pr !== Object.prototype && pr !== null) { bad(`nem egyszerű objektum az állapotban (${(x as object).constructor?.name ?? '?'}): ${at}`); return; }
   for (const k of Object.keys(x)) plain((x as Record<string, unknown>)[k], `${at}.${k}`, bad);
 }
+/** A szöveg mérete UTF-8 bájtokban (a méretkorlátok bájtban értendők, az ékezetes betű két bájt; helyettesítő párnál a két fél együtt négy). */
+export function bytes(s: string): number { let n = s.length; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); if (c > 0x7f) n += c > 0x7ff && (c < 0xd800 || c > 0xdfff) ? 2 : 1; } return n; }
 checker('core:json', (_w, us, bad) => {
   // az állapot egyszerű JSON: mentés és visszatöltés után ugyanaz
   const s = JSON.stringify(us);
   if (JSON.stringify(JSON.parse(s)) !== s) bad('az állapot nem áll helyre változatlanul a JSON-körből');
   plain(us, 'us', bad);
-  if (s.length > CAPS.bytesAny) bad(`az állapot mérete ${s.length} bájt (korlát: ${CAPS.bytesAny})`);
+  const n = bytes(s); if (n > CAPS.bytesAny) bad(`az állapot mérete ${n} bájt (korlát: ${CAPS.bytesAny})`);
 });
 checker('core:versions', (_w, us, bad) => {
   for (const k of ['sv', 'vv'] as const) if (!Number.isInteger(us[k]) || us[k] < 0) bad(`a számolt mutatók számlálója hibás (${k}: ${String(us[k])})`);

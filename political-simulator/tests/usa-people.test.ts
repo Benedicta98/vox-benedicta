@@ -199,7 +199,9 @@ test('valós személy távozása: számolt és ismételhető, csak ciklusvégen;
   assert.ok(Math.abs(rate(2029) - P.realExitRate(2)) < 0.06); assert.ok(Math.abs(rate(2035) - P.realExitRate(8)) < 0.08); assert.equal(rate(2041), 1); assert.equal(rate(2047), 1);
   assert.deepEqual(H.map(([k, p]) => P.realLeaves(w, p, k, end(2031))), H.map(([k, p]) => P.realLeaves(w, p, k, end(2031)))); assert.equal(JSON.stringify(w), snap);
   const J = real.filter(([k]) => k.startsWith('J:'));
-  for (const [k, p] of J) { for (const d of [dayOf(2030, 1, 3), dayOf(2041, 6, 29), dayOf(2041, 7, 1)]) assert.equal(P.realLeaves(w, p, k, d), false); assert.equal(P.realLeaves(w, p, k, dayOf(2041, 6, 30)), true); }
+  // bírói hely: csak június 30-án, a 12. év után sem biztos (a vezetői döntés – decisions.md J1 – a korábbi ugrást eltörölte; az évente legalább egy távozást a scotus.ts adja, próbája ott van)
+  for (const [k, p] of J) for (const d of [dayOf(2030, 1, 3), dayOf(2041, 6, 29), dayOf(2041, 7, 1)]) assert.equal(P.realLeaves(w, p, k, d), false);
+  assert.ok(P.realExitRate(0.5, true) > 0.03 && P.realExitRate(0.5, true) < 0.04); assert.ok(P.realExitRate(11.5, true) > 0.1 && P.realExitRate(11.5, true) < 0.14); assert.ok(P.realExitRate(14, true) < 0.2);
   const [k, p] = H.find(([a, b]) => P.realLeaves(w, b, a, end(2029)))!;
   us.nx.push({ d: us.d0 + 3, of: k, h: 'rX', p: 'USA-0', by: 'el', src: 'pend' }); assert.equal(P.realLeaves(w, p, k, end(2029)), false); assert.equal(P.realCanRun(w, p, k), false);
 });
@@ -230,11 +232,11 @@ function survival(seeds: string[], years: number[]): { all: number[]; n: number;
   return { all: tot.map((x) => x / n), n, by };
 }
 
-test('a valós tisztségviselők aránya a követett tisztségekben: 4 év után 60–75%, 8 év után 20–35%, 16 év után nulla', () => {
+test('a valós tisztségviselők aránya a követett tisztségekben: 4 év után 60–75%, 8 év után 20–35%, 16 év után nulla (a bírói helyek kivételével)', () => {
   const r = survival(['a', 'b', 'c', 'd'], [3.9, 4.25, 7.9, 8.25, 16.25]), msg = r.all.map((x) => x.toFixed(3)).join(' ') + ` (${r.n / 4} tisztség) ` + Object.entries(r.by).map(([k, b]) => `${k} ${b.n / 4}: ${b.s.map((x) => (x / b.n).toFixed(2)).join('/')}`).join('; ');
   if (process.env.USA_MEASURE) console.log(msg);
   // a mérési pont a 4., 8., 16. év januári hivatalváltásai után van (a kongresszus január 3-án, a kezdőnaptól 4,008 évre vált): előtte egy nappal az arány még kb. 0,81 és 0,42
-  assert.ok(r.all[1] >= 0.6 && r.all[1] <= 0.75, msg); assert.ok(r.all[3] >= 0.2 && r.all[3] <= 0.35, msg); assert.equal(r.all[4], 0, msg);
+  assert.ok(r.all[1] >= 0.6 && r.all[1] <= 0.75, msg); assert.ok(r.all[3] >= 0.2 && r.all[3] <= 0.35, msg); for (const k of Object.keys(r.by)) if (k !== 'J') assert.equal(r.by[k].s[4], 0, `${k}: ${msg}`); // a bíráké a scotus.ts külön rendje (J1)
   assert.ok(r.all[0] > r.all[1] && r.all[2] > r.all[3], msg);
 });
 

@@ -18,14 +18,15 @@
  *    irányával számítanak; a Voteview-becslések (DW-NOMINATE) kizárólag a párt szóródásaként, személytől elválasztva, a csoporton belüli összesítésben jelennek meg.
  *  - A modulsorban később álló modulok felé (evolution.ts, scotus.ts, executive.ts) értesítés megy: `law` (lezárt ügy), `crisis` (`debt:<pénzügyi év>`, `shut:<pénzügyi év>`, `end:debt`, `end:shut`).
  *  - A bírósági döntések szakpolitikai következményét a scotus.ts, a federalism.ts vagy az executive.ts írja be az `applyPolicy` hívásával; a `ruling` értesítés itt csak a megsemmisített törvény ügyét jelöli meg.
- *  - Alkotmánymódosítás elfogadott javaslatát és a felvett tagállamot az evolution.ts viszi tovább; az intézményi szabályt (`rule`) elfogadásakor ez a modul írja át (rules.ts: setRule).
+ *  - Alkotmánymódosítás elfogadott javaslatát, a felvett tagállamot és a törvénnyel módosított intézményi szabályt (`rule`) az evolution.ts viszi tovább a hatálybalépés napján; ez a modul csak a Szenátus saját
+ *    ügyrendjét (vitalezárás, egyeztető eljárás) írja át az elfogadásakor (rules.ts: setRule).
  */
 import type { PartyId, World } from '../world/types.ts';
 import { CAPS, DOMAINS, UNKNOWN, VACANT, type MeasureKind, type MeasureResult, type MeasureStage, type OfficeKey, type Pid, type UsMeasure, type UsPerson, type UsState } from './types.ts';
 import { dexp } from '../core/dmath.ts';
 import { dayOf, ymd } from '../core/calendar.ts';
 import type { Rng } from '../core/rng.ts';
-import { clamp, clamp01, expit, keys, r4, rngFor, usOf } from './util.ts';
+import { clamp, clamp01, expit, keys, logit, r4, rngFor, usOf } from './util.ts';
 import { note, on } from './hooks.ts';
 import { checker } from './check.ts';
 import { count, isReal, num, pct, usLog } from './log.ts';
@@ -60,6 +61,12 @@ const VOTE = {
   clMaj: 0.5, clMin: 0.35,
   /** intézményi ügyek (módosítás, felvétel, szabály): az irány súlya */
   inst: 9,
+  /**
+   * intézményi ügyek: az országos támogatottság (log-esély) súlya minden tömb szavazatában. Mérce (közismert, nincs az adatcsomagban): a 20. században elfogadott módosítások széles, pártokon átívelő támogatottság mellett
+   * kaptak kétharmadot, az 1995 óta szavazásra bocsátott, 60% alatti vagy pártos támogatottságúak nem. Mért érték (24 mag, a kezdőnapihoz közeli megoszlás, tests/usa-congress.test.ts): 78%-os, pártok közti
+   * támogatottságnál a javaslatok nagyjából fele éri el mindkét házban a kétharmadot, 55%-os pártosnál egy sem
+   */
+  pub: 0.9,
 } as const;
 /** Kinevezések: a megerősítés logitja az elnök tömbjében és a másik tömbben. Mérce: az adatcsomag kabinetjelölési táblája (1977–2026: a jelölések kb. 95%-át megerősítették) – a bírói jelöltnél a vita élesebb. */
 const NOM = { own: 3.2, oppC: 0.55, oppJ: -0.75, oppVP: 0.9, far: 5, shock: 0.6 } as const;
@@ -145,6 +152,8 @@ export interface CongressExt {
   cau?: Record<PartyId, PartyId>;
   /** a játékos szavazatai és elnöki döntései ügyek szerint */
   me?: Record<string, 0 | 1>;
+  /** a folyamatban lévő intézményi ügyek országos támogatottsága (ügy → 0…1; csak ha a benyújtó megadta) */
+  pub?: Record<string, number>;
   /** Kongresszusonkénti összesítés: [sorszám, egységes kormányzás (1/0), benyújtott ügyek, elfogadott jelentős törvények, vétók, felülbírált vétók, elakadt ügyek] (az utolsó hatvan) */
   st: number[][];
 }
@@ -157,6 +166,8 @@ export interface Proposal {
   nom?: { p: Pid; of: OfficeKey }; ref?: string; rule?: [string, number | string];
   /** az első szavazás legkorábbi napja (alapérték: a szokásos ütem szerint) */
   due?: number;
+  /** intézményi kérdésnél (`amend`, `admit`, `rule`) az országos támogatottság becslése 0…1: minden tömb szavazatába beszámít */
+  pub?: number;
 }
 
 const dot = (a: readonly number[], b: readonly number[]): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
@@ -275,7 +286,7 @@ function control(us: UsState, ch: 'H' | 'S'): PartyId[] {
 // ================================================================ a szavazási modell
 
 /** Az ügy szempontjai tömbönként: a benyújtó tömb (`+1`) és a többi (`−1`), a közös bizonytalanság. */
-interface Frame { w: World; us: UsState; m: UsMeasure; pol: number; by: PartyId | ''; q: number; t: number; ax: readonly number[] | null; need: number; mid: number; shock: Record<string, number>; pres: PartyId | ''; nomPos: number[] | null; sev: number }
+interface Frame { w: World; us: UsState; m: UsMeasure; pol: number; by: PartyId | ''; q: number; t: number; ax: readonly number[] | null; need: number; mid: number; shock: Record<string, number>; pres: PartyId | ''; nomPos: number[] | null; sev: number; pub?: number }
 const needOf = (us: UsState, day: number, dom: number): number => VOTE.need * clamp01(((day - ext(us).ls[dom]) / 365.25 - VOTE.needFrom) / VOTE.needSpan);
 const isMust = (k: MeasureKind): boolean => k === 'cr' || k === 'approp' || k === 'debt';
 function frame(w: World, m: UsMeasure, sure = false): Frame {
@@ -284,7 +295,7 @@ function frame(w: World, m: UsMeasure, sure = false): Frame {
   const [A, B] = us.env.top; for (const b of sure ? [] : [...new Set([A, B, ...live(us).map((p) => p.id), 'oth'])]) shock[b] = rngFor(us, 'cong.bloc', m.id + '/' + b, m.d0).n(0, sd);
   let mid = 0.5; if (ax) { const a = partyOf(us, A), b = partyOf(us, B); if (a && b) mid = (dot(ax, a.pos) + dot(ax, b.pos)) / 2; }
   let np: number[] | null = null; if (m.nom) { const p = us.ppl.a[m.nom.p]; if (p) np = ownPos(p); }
-  return { w, us, m, pol: polar(us), by: blocOf(us, m.by) || m.by, q, t, ax, need: law && dom !== undefined ? needOf(us, m.d0, dom) : 0, mid, shock, pres: blocOf(us, presP(us)), nomPos: np, sev: m.k === 'imp' ? impSev(us, m.ref ?? '') : 0 };
+  return { w, us, m, pol: polar(us), by: blocOf(us, m.by) || m.by, q, t, ax, need: law && dom !== undefined ? needOf(us, m.d0, dom) : 0, mid, shock, pres: blocOf(us, presP(us)), nomPos: np, sev: m.k === 'imp' ? impSev(us, m.ref ?? '') : 0, pub: us.x?.congress?.pub?.[m.id] };
 }
 /** Az ügy saját értéke egy `x` irányú, `b` tömbbe tartozó csoportnak, a frakciófegyelem nélkül (logit). */
 function worth(F: Frame, b: PartyId | '', x: readonly number[], dv: number): number {
@@ -306,7 +317,7 @@ function worth(F: Frame, b: PartyId | '', x: readonly number[], dv: number): num
     default: {
       // alkotmánymódosítás, tagállam felvétele, intézményi szabály: a javaslat iránya számít, a szakpolitika állása nem
       const s = F.ax && m.to !== undefined ? Math.sign(m.to - F.q) || (mine ? 1 : -1) : 0, e = m.k === 'amend' ? -0.35 : 0;
-      return e + (F.ax ? VOTE.inst * s * (dot(F.ax, x) + dv - F.mid) : 0) + (mine ? VOTE.own : -VOTE.opp * F.pol) + 0.6 * (1 - m.wt);
+      return e + (F.pub !== undefined ? VOTE.pub * logit(clamp(F.pub, 0.05, 0.95)) : 0) + (F.ax ? VOTE.inst * s * (dot(F.ax, x) + dv - F.mid) : 0) + (mine ? VOTE.own : -VOTE.opp * F.pol) + 0.6 * (1 - m.wt);
     }
   }
 }
@@ -395,6 +406,7 @@ export function propose(w: World, p: Proposal): UsMeasure | null {
   const m: UsMeasure = { id: 'm' + ++X.n, k: p.k, t: p.t, by: p.by, ch, wt: r4(clamp01(p.wt)), d0: w.day, st: 'com', due: w.day, why: p.why.slice(0, CAPS.why) };
   if (p.cu !== undefined) m.cu = p.cu; if (p.nom) m.nom = { p: p.nom.p, of: p.nom.of }; if (p.ref !== undefined) m.ref = p.ref; if (p.rule) m.rule = [p.rule[0], p.rule[1]];
   if (p.dom !== undefined) { m.dom = p.dom; if (p.to !== undefined) { const q = us.fed.pol[p.dom]; m.to = r4(clamp01(p.to)); m.cut = r4((q + m.to) / 2); m.side = m.to < q ? -1 : 1; } }
+  if (p.pub !== undefined && (p.k === 'amend' || p.k === 'admit' || p.k === 'rule')) { if (!(p.pub >= 0 && p.pub <= 1)) throw new Error('hibás támogatottság: ' + p.pub); (X.pub ??= {})[m.id] = r4(p.pub); }
   m.due = Math.max(w.day, p.due ?? w.day + wait(us, m, 'com')); us.fed.msr.push(m); X.next = X.next ? Math.min(X.next, m.due) : m.due;
   if (!isMust(m.k) && m.k !== 'nom' && m.k !== 'vp') { count(w, 'cong.msr'); const s = X.st[X.st.length - 1]; if (s) s[2]++; }
   return m;
@@ -439,6 +451,7 @@ const CHN = { H: 'a Képviselőházban', S: 'a Szenátusban' } as const;
 function finish(w: World, m: UsMeasure, res: MeasureResult, why: string[], fx?: string[]): void {
   const us = usOf(w), X = ext(us); m.st = 'done'; m.res = res; m.d1 = w.day; m.due = w.day; m.why = [...m.why, ...why].slice(-CAPS.why); if (fx?.length) m.fx = fx.slice(0, CAPS.fx);
   if (X.me) { delete X.me[m.id]; if (!Object.keys(X.me).length) delete X.me; }
+  if (X.pub) { delete X.pub[m.id]; if (!Object.keys(X.pub).length) delete X.pub; }
   us.fed.done.push(m); if (us.fed.done.length > CAPS.done) us.fed.done.splice(0, us.fed.done.length - CAPS.done + 12);
   note(w, 'law', m.id);
 }
@@ -575,7 +588,7 @@ function enact(w: World, m: UsMeasure, why: string[], signed: boolean): void {
     if (m.k === 'recon') { count(w, 'cong.recon'); }
     count(w, 'cong.law'); count(w, unified(us) ? 'cong.law.uni' : 'cong.law.div'); if (s) s[3]++;
     if (m.cu && m.by && partyOf(us, m.by)?.end === undefined) pushCurrent(w, m.by, m.cu, { mom: 0.03 * m.wt });
-  } else if (m.k === 'rule') setRule(w, -1, m.rule![0] as FedKey, m.rule![1], [...m.why.slice(0, 2), ...why.slice(0, 2)]);
+  } else if (m.k === 'rule') fx.push('a szabály a törvényben megadott napon, futó választás és megbízatás után lép hatályba'); // evolution.ts
   usLog(w, { k: m.k === 'admit' ? 'admit' : m.k === 'rule' ? 'reform' : 'law', lv: 'F', t: `Törvény lett${m.k === 'recon' ? ' (költségvetési egyeztető eljárásban)' : ''}: ${quoted(m)}.`, why: [...m.why.slice(0, 2), ...why.slice(0, 1), votes].filter(Boolean), fx, p: [m.by], wt: 0.35 + 0.4 * m.wt });
   finish(w, m, 'law', why, fx);
 }
@@ -596,7 +609,7 @@ export function applyPolicy(w: World, dom: number, to: number, by: 'law' | 'eo' 
   const q = us.fed.pol[dom], t = by === 'eo' ? clamp(to, q - STEP.eo, q + STEP.eo) : to, c = setPolicy(us, dom, t, by !== 'court'), z = us.fed.pol[dom]; if (z === q) return;
   const fx = [`${TOPIC[dom].n}: ${num(q, 2)} → ${num(z, 2)}`]; if (c > 0) { nudge(w, { ap: -c, apk: 6 }); if (c >= 0.1) fx.push(`a közvélemény ellenhatása −${num(c)} pont az elnöki megítélésben`); }
   const T = TOPIC[dom], dir = z < q ? T.l : T.r;
-  usLog(w, { k: by === 'court' ? 'court.dec' : 'law', lv: 'F', t: by === 'eo' ? `Elnöki rendelet módosította a szövetségi szakpolitikát (${T.n}): ${dir}.` : by === 'court' ? `Bírósági döntés nyomán változott a szövetségi szakpolitika (${T.n}).` : `Változott a szövetségi szakpolitika (${T.n}): ${dir}.`, why: why.length ? why : [`az elmozdulás ${num(z - q, 2)} a 0–1 skálán`], fx, wt: 0.4 });
+  usLog(w, { k: by === 'court' ? 'court.dec' : by === 'eo' ? 'eo' : 'law', lv: 'F', t: by === 'eo' ? `Elnöki rendelet módosította a szövetségi szakpolitikát (${T.n}): ${dir}.` : by === 'court' ? `Bírósági döntés nyomán változott a szövetségi szakpolitika (${T.n}).` : `Változott a szövetségi szakpolitika (${T.n}): ${dir}.`, why: why.length ? why : [`az elmozdulás ${num(z - q, 2)} a 0–1 skálán`], fx, wt: 0.4 });
 }
 
 // ================================================================ napirend

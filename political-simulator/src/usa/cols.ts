@@ -13,7 +13,7 @@
  * A kétosztatú (`top[0]` javára pozitív) oszlopokat a `bloc: 1` jelöli: a voters.ts `rebaseTop` függvénye ezeket fordítja át, ha a két országos tömb vezető pártja változik.
  */
 import type { PartyId } from '../world/types.ts';
-import { PCH, type UsSeatCols, type UsState } from './types.ts';
+import { PCH, type UsCity, type UsSeatCols, type UsState } from './types.ts';
 import { A64, dec1, dec2, get1, get2, stoch } from './util.ts';
 
 export interface ColDef { w: 1 | 2; kind: 'q' | 'party' | 'year' | 'origin' | 'cur' | 'flag' | 'dist'; lo?: number; hi?: number; nd?: 1; bloc?: 1; per?: number; hu: string }
@@ -87,6 +87,30 @@ export function getQ(name: QName, s: string, i: number): number {
 }
 /** Azonos értékkel feltöltött oszlop `n` elemmel. */
 export const fillQ = (name: QName, n: number, v: number): string => encQ(name, new Float64Array(n).fill(v));
+
+// ---------------------------------------------------------------- a nagyvárosok mutatói
+/** A `UsCity.fin` mezői: [eltolás a szövegben, jelek száma, az alsó határ tízezredekben]. Minden érték négy tizedesre kerekített szám (util.ts: r4), ezért az egész tízezredekként tárolt alak veszteség nélküli. */
+const FIN = { bal: [12, 3, -5000], debt: [15, 3, 0], ap: [18, 4, 0], cf: [22, 3, 0] } as const;
+function finGet(s: string, at: number, w: number, lo: number): number { let v = 0; for (let i = at; i < at + w; i++) v = v * 64 + get1(s, i); return (v + lo) / 1e4; }
+function finSet(s: string, at: number, w: number, lo: number, x: number): string {
+  let v = Math.round(x * 1e4) - lo, o = ''; if (!(v >= 0 && v < 64 ** w)) throw new Error('nagyvárosi mutató a tárolható tartományon kívül: ' + x); for (let i = 0; i < w; i++) { o = A64[v % 64] + o; v = Math.floor(v / 64); } return s.slice(0, at) + o + s.slice(at + w);
+}
+/** Egy nagyváros mutatóinak nézete: minden olvasás az állapotból bont ki, minden írás azonnal oda ír vissza (külön másolat nincs). */
+export class CityFin {
+  readonly c: { fin: string };
+  constructor(c: { fin: string }) { this.c = c; }
+  /** A négy rendeleti irány (0…1); egy elem írása: `setPol`. */
+  get pol(): number[] { const s = this.c.fin; return [finGet(s, 0, 3, 0), finGet(s, 3, 3, 0), finGet(s, 6, 3, 0), finGet(s, 9, 3, 0)]; }
+  set pol(a: readonly number[]) { for (let d = 0; d < 4; d++) this.setPol(d, a[d]); }
+  setPol(d: number, v: number): void { this.c.fin = finSet(this.c.fin, 3 * d, 3, 0, v); }
+  get bal(): number { return finGet(this.c.fin, ...FIN.bal); } set bal(v: number) { this.c.fin = finSet(this.c.fin, ...FIN.bal, v); }
+  get debt(): number { return finGet(this.c.fin, ...FIN.debt); } set debt(v: number) { this.c.fin = finSet(this.c.fin, ...FIN.debt, v); }
+  get ap(): number { return finGet(this.c.fin, ...FIN.ap); } set ap(v: number) { this.c.fin = finSet(this.c.fin, ...FIN.ap, v); }
+  get cf(): number { return finGet(this.c.fin, ...FIN.cf); } set cf(v: number) { this.c.fin = finSet(this.c.fin, ...FIN.cf, v); }
+}
+export const cityFin = (c: Pick<UsCity, 'fin'>): CityFin => new CityFin(c);
+/** Kezdőérték: semleges rendeleti irányok és megítélés, nulla egyenleg, adósság és konfliktus. */
+export const FIN0 = ((): string => { const c = { fin: 'A'.repeat(25) }, f = new CityFin(c); f.pol = [0.5, 0.5, 0.5, 0.5]; f.bal = 0; f.ap = 50; return c.fin; })();
 
 // ---------------------------------------------------------------- pártkódok
 export const IND = '_', NONPART = '~', EMPTY = '-', NODATA = '?', ABSENT = '!';
