@@ -29,7 +29,7 @@ export const MODS = [
   'parties', 'voters', // L2
   'race', 'primaries', 'elect-federal', 'elect-state', 'elect-local', // L3
   'congress', 'executive', 'scotus', 'states', 'local', 'federalism', 'census', 'evolution', // L4 (ebben a sorrendben: a később álló hívhatja a korábbit)
-  'start', 'link', 'career', 'sandbox', 'check', // L5
+  'start', 'fiction', 'link', 'career', 'sandbox', 'check', // L5
 ] as const;
 export type Mod = (typeof MODS)[number];
 export type Note = 'seated' | 'elected' | 'cycle' | 'law' | 'ruling' | 'plan' | 'rule' | 'party' | 'census' | 'crisis' | 'suspend' | 'resume';
@@ -41,10 +41,10 @@ export type Hook = (w: World, key: string, day: number) => void;
 const ORDER: Partial<Record<UsEvent, readonly Mod[]>> = {
   // szabályok → népesség és körzetbeosztás → pártok → dokumentált kezdőállapot → személyek → választói modell → intézmények → területi rétegek → választási naptárak → játékos → tükrözés
   init: ['rules', 'census', 'parties', 'start', 'seats', 'people', 'voters', 'congress', 'executive', 'scotus', 'states', 'local', 'federalism', 'evolution', 'race', 'primaries', 'elect-federal', 'elect-state', 'elect-local', 'calendar', 'career', 'link', 'check'],
-  day: ['seats', 'race', 'primaries', 'elect-federal', 'elect-state', 'elect-local', 'congress', 'executive', 'scotus', 'states', 'local', 'federalism', 'census', 'evolution', 'career', 'link'],
+  day: ['seats', 'race', 'primaries', 'elect-federal', 'elect-state', 'elect-local', 'congress', 'executive', 'scotus', 'states', 'local', 'federalism', 'census', 'evolution', 'fiction', 'career', 'link'],
   week: ['voters', 'race', 'primaries', 'elect-federal', 'elect-state', 'elect-local', 'congress', 'executive', 'evolution', 'career'],
-  month: ['people', 'parties', 'voters', 'congress', 'executive', 'scotus', 'federalism', 'states', 'local', 'census', 'evolution', 'career', 'link'],
-  year: ['census', 'states', 'local', 'voters', 'parties', 'people', 'seats', 'race', 'primaries', 'elect-federal', 'elect-state', 'elect-local', 'congress', 'executive', 'scotus', 'federalism', 'evolution', 'calendar', 'career', 'link'],
+  month: ['people', 'parties', 'voters', 'congress', 'executive', 'scotus', 'federalism', 'states', 'local', 'census', 'evolution', 'fiction', 'career', 'link'],
+  year: ['census', 'states', 'local', 'voters', 'parties', 'people', 'seats', 'race', 'primaries', 'elect-federal', 'elect-state', 'elect-local', 'congress', 'executive', 'scotus', 'federalism', 'evolution', 'fiction', 'calendar', 'career', 'link'],
 };
 const rank = (ev: UsEvent, m: Mod): number => { const o = ORDER[ev] ?? MODS, i = o.indexOf(m); if (i < 0) throw new Error(`a(z) ${m} modul nem iratkozhat fel a(z) ${ev} eseményre (hooks.ts: ORDER)`); return i; };
 

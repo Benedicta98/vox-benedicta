@@ -122,6 +122,8 @@ function cellCh(us: UsState, r: Ref): string | undefined {
   }
   return undefined;
 }
+/** A tömörített hely pártjele (az `A` és `B` tömbjelet a `holder` nem különbözteti meg); más tisztségnél `undefined`. */
+export const packedCh = (us: UsState, of: OfficeKey): string | undefined => cellCh(us, parseOffice(canon(of)));
 const setYr = (s: string, i: number, y: number): string => s.slice(0, 2 * i) + encYear(y) + s.slice(2 * i + 2);
 function writeCell(us: UsState, r: Ref, of: OfficeKey, x: { ch: string; y: number; o: string; cu?: string; h?: Pid; r?: string }): void {
   const put = (m: Record<string, Pid>, k: string | number): void => { if (x.h) m[k] = x.h; else delete m[k]; };
@@ -984,6 +986,18 @@ export function putSeat(w: World, of0: OfficeKey, ch: string, year: number, orig
   done(us, c, r); after(us, r);
   if (isFict(h) && !start && x.h !== h && !recently(w, h, of, 'E')) pushStation(w, h, 'E', of);
   if (!start) for (const k of out) note(w, 'seated', k);
+}
+
+/**
+ * A lappangó kulccsal betöltött tömörített hely nevet kap: a tárolttá vált személy (people.ts: promote) a saját helyének névvel nyilvántartott betöltője lesz, amikor a helyéért követett versenyben indul. A hely tartalma
+ * nem változik (párt, megválasztás éve, eredet, áramlat), ezért állomás, bejegyzés és értesítés nem készül. A már megválasztott összetételben változatlanul szereplő tag ott is nevet kap.
+ */
+export function nameHolder(w: World, of0: OfficeKey, pid: Pid): void {
+  const us = usOf(w), of = canon(of0), r = parseOffice(of), x = isPacked(r) ? cell(us, r, of) : undefined, p = isFict(pid) ? us.ppl.a[pid] : undefined;
+  if (!x || !p || p.lk === undefined || holder(us, of)!.h !== p.lk || p.of !== undefined) return fail(`a személy nem a hely lappangó betöltője (${pid}, ${of})`);
+  const c = cacheOf(us), ch = r.k === 'SU' || r.k === 'SL' ? chamber(us, r.st, r.k === 'SU' ? 'U' : 'L') : undefined, nx = ch?.nx;
+  if (ch && nx && nx.h[r.i] === undefined && nx.p[r.i] === x.ch && yearAt(nx.y, r.i) === x.y) nx.h[r.i] = pid;
+  writeCell(us, r, of, { ch: x.ch, y: x.y, o: x.o, cu: ch?.c[r.i], h: pid, r: x.r }); link(us, c, pid, of, dayOf(x.y, 1, 1)); done(us, c, r); after(us, r);
 }
 
 // ---------------------------------------------------------------- a szövetségi helyek szerkezete

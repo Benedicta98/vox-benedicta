@@ -24,8 +24,9 @@ import type { Rng } from '../core/rng.ts';
 import { dexp } from '../core/dmath.ts';
 import { ymd } from '../core/calendar.ts';
 import { CAPS, UNKNOWN, type OfficeKey, type Pid, type UsElect, type UsPerson, type UsState } from './types.ts';
-import { A64, clamp, clamp01, get1, r4, rngFor, usOf, usRng, yearOf } from './util.ts';
-import { DC, RUNG, USPS, kindOf, levelOf, parseOffice, type OfficeKind } from './office.ts';
+import { A64, clamp, clamp01, get1, r4, rngFor, setCh, usOf, usRng, yearOf } from './util.ts';
+import { IND, NONPART } from './cols.ts';
+import { DC, OF, RUNG, USPS, kindOf, levelOf, parseOffice, type OfficeKind } from './office.ts';
 import { on } from './hooks.ts';
 import { checker } from './check.ts';
 import { count, isReal, num, pct, usLog } from './log.ts';
@@ -35,7 +36,7 @@ import {
   surnameShares, surnames, AS_OF_DAY, mayorRows, officerRows, realKey,
 } from './data.ts';
 import { officeKind, termLimit, termYears } from './rules.ts';
-import { caucusMoved, holder, officeOf, realAffil, realParty, setSeatParty, station, termEnd, termsServed, vacate } from './seats.ts';
+import { caucusMoved, chamber, elect, electChamber, holder, officeOf, packedCh, realAffil, realParty, setSeatParty, station, termEnd, termsServed, vacate } from './seats.ts';
 
 export { isReal } from './log.ts';
 export const isLatent = (pid: Pid | null | undefined): boolean => !!pid && pid.charCodeAt(0) === 126; // '~'
@@ -193,6 +194,13 @@ export interface NewPerson {
   /** a sorsolás kulcsa (pl. a verseny azonosítója és a jelölt sorszáma): azonos kulcs azonos személyt ad; ha tisztségkulccsal kezdődik (`<tisztségkulcs>@…`), a kor, a nem és az erő eloszlása ahhoz a fokhoz igazodik */
   key: string;
   me?: 1;
+  /**
+   * A tárolt 14 vonásjel (`UsPerson.g`: hét vonás, négy irány, három stílus) a hívótól: változatlanul kerül a tárba, és az első hétből számolódik a jelölti erő (ha `q` nincs megadva). A `create` minden sorsolása
+   * akkor is ugyanabban a sorrendben lefut, ezért a többi jellemző nem függ tőle.
+   */
+  g?: string;
+  /** a fiktív világmodul szereplője (types.ts: UsPerson.fic) */
+  fic?: 1;
 }
 /** Jelölti erő a vonásokból (karizma, szakmai felkészültség, tárgyalókészség, vezetői képesség átlaga), a pályalépcső fokából és egyéni szórásból (modellfeltevés; szórása ≈ 0,25). */
 function strength(g: readonly number[], rung: number, noise: number): number { return r4(clamp(((g[2] + g[3] + g[5] + g[6]) / 252 - 0.53) * 2.2 + 0.03 * (rung - 2) + 0.14 * noise, -1, 1)); }
@@ -203,24 +211,26 @@ function signs(us: UsState, party: PartyId | '', cu: string | undefined, g: read
   for (let i = 0; i < 7; i++) s += A64[clamp(Math.round((b ? (i < 4 ? b.pos[i] : b.sty[i - 4]) : 0.5) * 63 + g[7 + i] - 32), 0, 63)];
   return s;
 }
-function add(w: World, o: { n: string; c: Core; st: number; party: PartyId | ''; home?: number; cu?: string; cau?: PartyId; q: number; fame: number; lk?: Pid; me?: 1 }): UsPerson {
+function add(w: World, o: { n: string; c: Core; st: number; party: PartyId | ''; home?: number; cu?: string; cau?: PartyId; q: number; fame: number; lk?: Pid; me?: 1; g?: string; fic?: 1 }): UsPerson {
   const us = usOf(w), id = 'f' + us.ppl.n++, list = LIST.get(us.ppl.a);
-  const p: UsPerson = { id, n: o.n, sx: o.c.sx, b: o.c.b, g: signs(us, o.party, o.cu, o.c.g), st: o.st, p: o.party, car: [], fame: r4(clamp01(o.fame)), q: r4(clamp(o.q, -1, 1)), seen: w.day };
-  if (o.home !== undefined) p.home = o.home; if (o.cu !== undefined) p.cu = o.cu; if (o.cau !== undefined && o.party === '') p.cau = o.cau; if (o.lk !== undefined) p.lk = o.lk; if (o.me) p.me = 1;
+  const p: UsPerson = { id, n: o.n, sx: o.c.sx, b: o.c.b, g: o.g ?? signs(us, o.party, o.cu, o.c.g), st: o.st, p: o.party, car: [], fame: r4(clamp01(o.fame)), q: r4(clamp(o.q, -1, 1)), seen: w.day };
+  if (o.home !== undefined) p.home = o.home; if (o.cu !== undefined) p.cu = o.cu; if (o.cau !== undefined && o.party === '') p.cau = o.cau; if (o.lk !== undefined) p.lk = o.lk; if (o.me) p.me = 1; if (o.fic) p.fic = 1;
   if (o.lk !== undefined) lkOf(us).set(o.lk, id); us.ppl.a[id] = p; if (list && list.n === us.ppl.n - 1) { list.l.push(p); list.n++; }
   // tömeges létrehozásnál (jelöltállítás) a teljes korlát elérése előtt ritkít; az ugyanazon a napon érintett személyek védettek, mert a hívó még nem jegyezte be őket
   if (us.ppl.n % 64 === 0 && persons(us).length > CAPS.held + CAPS.cand + CAPS.bench + CAPS.retired - 128) thin(w, w.day);
   return p;
 }
+const SIGNS = /^[A-Za-z0-9_-]{14}$/;
 /** Új tárolt kitalált személy. A név soha nem egyezik valós személy nevével (újrasorsolás; a kézzel megadott nevet is ellenőrzi, és szükség esetén hibát ad vissza: `null`). */
 export function create(w: World, o: NewPerson): UsPerson | null {
   const us = usOf(w), y = yearOf(w.day), at = o.key.indexOf('@'), kk = at > 0 ? kindOf(o.key.slice(0, at)) : 'SL', k: OfficeKind = kk in RUNG ? kk : 'SL';
   const name = o.name === undefined ? undefined : o.name.trim().replace(/\s+/g, ' ');
   if (name !== undefined && (!name || name.length > 60 || /[{}<>"]/.test(name) || isRealName(name))) return null;
+  if (o.g !== undefined && !SIGNS.test(o.g)) throw new Error('hibás vonásjelek: ' + o.g);
   const r = rngFor(us, 'new', o.key), c = draw(r, k, y), z = r.n(), f = r.f();
-  if (o.sx !== undefined) c.sx = o.sx; if (o.b !== undefined) c.b = o.b;
+  if (o.sx !== undefined) c.sx = o.sx; if (o.b !== undefined) c.b = o.b; if (o.g !== undefined) for (let i = 0; i < 7; i++) c.g[i] = get1(o.g, i);
   return add(w, {
-    n: name ?? usName(us, 'new/' + o.key, { st: o.st, sx: c.sx, b: c.b }), c, st: o.st, party: o.party, home: o.home, cu: o.cu, cau: o.cau, me: o.me,
+    n: name ?? usName(us, 'new/' + o.key, { st: o.st, sx: c.sx, b: c.b }), c, st: o.st, party: o.party, home: o.home, cu: o.cu, cau: o.cau, me: o.me, g: o.g, fic: o.fic,
     q: o.q ?? strength(c.g, RUNG[k], z), fame: o.fame ?? FAME[Math.max(0, RUNG[k] - 1)] * (0.4 + 0.6 * f),
   });
 }
@@ -241,6 +251,19 @@ function need(w: World, pid: Pid, what: string): UsPerson {
 }
 /** A személy megjelölése érintettként (a ritkítás a rég nem érintett, tisztség nélküli személyekkel kezdi). */
 export function touch(w: World, pid: Pid): void { need(w, pid, 'touch').seen = w.day; }
+/**
+ * Költözés: a kitalált személy tagállama és lakóhelye (megye). Csak tisztség és jelöltség nélkül: a tisztség és a verseny a tagállamhoz kötött, a versenyek és a nap közös jelöltforrása a lakóhelyet már beszámította.
+ * Hibát dob valós személyre, elhunytra, tisztségviselőre, jelöltre (elnökjelölési küzdelemben is), hivatalba lépésre váróra, és ha a megye nem a tagállamé.
+ */
+export function setHome(w: World, pid: Pid, st: number, home: number): void {
+  const us = usOf(w), p = need(w, pid, 'setHome'); if (p.dead !== undefined) throw new Error('elhunyt személy nem költözhet: ' + pid);
+  if (p.of !== undefined) throw new Error(`tisztségviselő nem költözhet (${p.of}): ${pid}`); if (running(us).has(pid) || us.nx.some((e) => e.h === pid)) throw new Error('versenyben induló vagy hivatalba lépésre váró személy nem költözhet: ' + pid);
+  if (!us.st[st] || countyCols().st[home] !== st) throw new Error(`a megye nem a tagállamé: ${home} (${st})`);
+  if (p.st === st && p.home === home) return; p.st = st; p.home = home; MOVED.set(us, homeStamp(us) + 1);
+}
+/** Hányszor költözött tárolt személy ebben a világban a folyamat során: a nap közös jelöltforrása (race.ts: dayPool) ennek változásakor újraépíti a tagállamonkénti tartalékot. Csak gyorsítótárhoz; más világ költözései nem érintik. */
+const MOVED = new WeakMap<UsState, number>();
+export const homeStamp = (us: UsState): number => MOVED.get(us) ?? 0;
 
 const part = (p: UsPerson, from: number, n: number): number[] => { const o: number[] = []; for (let i = 0; i < n; i++) o.push(get1(p.g, from + i) / 63); return o; };
 /** A kitalált személy vonásai 0…1 skálán (7 elem, az elitréteg sorrendjében: ambíció, lojalitás, karizma, szakmai kompetencia, feddhetetlenség, tárgyalókészség, vezetői képesség), saját iránya (4) és stílusa (3). */
@@ -267,7 +290,9 @@ export function setParty(w: World, pid: Pid, party: PartyId | '', why: string[],
   if (party === '' && cau !== undefined) p.cau = cau; else delete p.cau;
   if (from === party) { if (p.of && p.cau !== was) caucusMoved(us); return; } // az ülésező független tag átült: a kamarák összesítése elavult
   p.p = party; delete p.cu; CUR++; FATE++; p.seen = w.day;
-  const of = p.of; if (of) setSeatParty(w, of, party); // a hely pártja a személlyel együtt változik
+  const of = p.of; if (of && !isLegSeat(of)) setSeatParty(w, of, party); // a hely pártja a személlyel együtt változik
+  for (const e of us.nx.filter((x) => x.h === pid && x.p !== party && !(x.p === NONPART && packedCh(us, x.of) !== undefined))) elect(w, { ...e, p: party }); // a hivatalba lépésre váró tétel is az új párttal lép életbe
+  legParty(w, p);
   station(w, pid, 'W', of ?? '', party);
   if (!quiet) usLog(w, { k: 'party', lv: levelFor(p), t: of ? '{p0} pártot váltott ({o0}).' : '{p0} pártot váltott.', why, a: [pid], o: of ? [of] : undefined, p: [from, party], wt: 0.3 + 0.08 * Math.max(0, topRung(p)) });
 }
@@ -280,7 +305,21 @@ export const currentStamp = (): number => CUR;
 export function setCurrent(w: World, pid: Pid, cu: string | undefined): void {
   const p = need(w, pid, 'setCurrent'); CUR++; if (cu === undefined) { delete p.cu; return; }
   if (!usOf(w).par.find((x) => x.id === p.p)?.cur.some((c) => c.id === cu)) throw new Error(`nincs ilyen áramlat a személy pártjában: ${p.p}/${cu}`);
-  p.cu = cu;
+  p.cu = cu; legParty(w, p);
+}
+const isLegSeat = (of: OfficeKey): boolean => of.startsWith('SL:') || of.startsWith('SU:');
+/**
+ * A névvel nyilvántartott tagállami törvényhozó pártjának és áramlatának átvezetése a kamara oszlopaiba: a mostani helyére és a megválasztott, még meg nem alakult összetételbe (a megalakulás ezt az összetételt emeli át,
+ * ezért a közben pártot váltó tag különben a régi pártjával ülne be). A pártonkívüli kamara jele nem változik.
+ */
+function legParty(w: World, p: UsPerson): void {
+  const us = usOf(w), st = p.of && isLegSeat(p.of) ? parseOffice(p.of).st : p.st, u = us.st[st]; if (!u) return;
+  const ch = p.p === '' ? IND : us.par.find((x) => x.id === p.p)!.ch, cu = p.cu ?? '.';
+  for (const k of ['U', 'L'] as const) {
+    const c = chamber(us, st, k); if (!c) continue;
+    for (const s of Object.keys(c.h)) if (c.h[+s] === p.id && c.p[+s] !== NONPART && (c.p[+s] !== ch || c.c[+s] !== cu)) setSeatParty(w, OF.leg(st, k, +s), p.p);
+    const nx = c.nx; if (nx) for (const s of Object.keys(nx.h)) if (nx.h[+s] === p.id && nx.p[+s] !== NONPART && (nx.p[+s] !== ch || nx.c[+s] !== cu)) electChamber(w, st, k, { ...nx, p: setCh(nx.p, +s, ch), c: setCh(nx.c, +s, cu) });
+  }
 }
 export function bump(w: World, pid: Pid, d: { fame?: number; ap?: number; q?: number; wc?: number }): void {
   const p = need(w, pid, 'bump');

@@ -10,6 +10,7 @@ import { weekday, ymd } from '../core/calendar.ts';
 import { DUE_ORDER } from './calendar.ts';
 import { resetQueue, run } from './hooks.ts';
 import { buildRoot } from './init.ts';
+import { buildFiction, type FicOpts } from './fiction.ts';
 import { careerExec } from './career.ts';
 import { sandboxExec } from './sandbox.ts';
 import './wire.ts';
@@ -24,11 +25,12 @@ export function usExec(w: World, c: UsCommand): string | null {
   return c.c.startsWith('sb-') ? sandboxExec(w, c) : careerExec(w, c);
 }
 
-/** A kezdőállapot felépítése az adatcsomagból a világ kezdőnapjára. Új játék indításakor hívandó, az országok felépítése után. */
-export function initUs(w: World): void {
+/** A kezdőállapot felépítése az adatcsomagból a világ kezdőnapjára. Új játék indításakor hívandó, az országok felépítése után. `fic`: a fiktív világmodul bekapcsolása (nélküle a modul nem hagy nyomot az állapotban). */
+export function initUs(w: World, o?: { fic?: FicOpts }): void {
   resetQueue();
   buildRoot(w);
   run('init', w);
+  if (o?.fic) buildFiction(w, o.fic);
 }
 
 /** Betöltés utáni pótlás (régebbi formátumú vagy hiányos állapot); a mentés betöltése után egyszer hívandó. */

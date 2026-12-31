@@ -168,6 +168,8 @@ export interface UsParty {
   org: number; dis: number;
   /** az országos szavazatarány az utolsó képviselőházi választáson */
   v: number;
+  /** 1: a fiktív világmodul pártja (csak jelölés: a motor egyik modulja sem olvassa) */
+  fic?: 1;
 }
 
 /**
@@ -211,6 +213,8 @@ export interface UsPerson {
   /** az utolsó érintettség napja (a tár ritkításához); 1: a játékos */
   seen?: number; me?: 1;
   lk?: string;
+  /** 1: a fiktív világmodul szereplője (csak jelölés: a motor egyik modulja sem olvassa) */
+  fic?: 1;
 }
 /** Valós személy szimulált pályaállomásai (csak ha van ilyen). A hivatalát a tisztség tárolja; visszakeresése számolt mutatóval történik (seats.ts: officeOf). */
 export interface UsRealStub { car: UsStation[]; out?: number; seen?: number }

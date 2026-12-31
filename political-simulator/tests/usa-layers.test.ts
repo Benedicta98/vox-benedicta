@@ -12,8 +12,18 @@ const imports = (f: string): string[] => [...src(f).matchAll(/from '\.\/([a-z0-9
 const BASE = new Set(['types', 'util', 'cols', 'plan', 'hooks', 'log', 'guard', 'namekey', 'office', 'data', 'pack', 'realkeys', 'check', 'todo']);
 const isBase = (n: string): boolean => BASE.has(n) || n.startsWith('pack-');
 /** Felső fájlok: bármit importálhatnak, de modul és alapfájl nem importálhatja őket. */
-const TOP = new Set(['index', 'wire', 'init', 'view', 'lab']);
-const rank = (n: string): number => (MODS as readonly string[]).indexOf(n);
+const TOP = new Set(['index', 'wire', 'init', 'view', 'lab', 'fiction-view', 'fiction-cmd']);
+/** A fiktív világmodul fájljai: a `fiction-*.ts` a `fiction` modulhoz tartozik, ugyanazzal az importszabállyal (egymást is importálhatják); a nézet és a parancsok felső fájlok. */
+const isFic = (n: string): boolean => n === 'fiction' || n.startsWith('fiction-');
+const rank = (n: string): number => (MODS as readonly string[]).indexOf(isFic(n) && !TOP.has(n) ? 'fiction' : n);
+/** Megengedett-e, hogy az `n` fájl az `i` fájlt importálja; '' = igen, különben az ok. */
+function barred(n: string, i: string): string {
+  if (TOP.has(i) && !TOP.has(n)) return 'felső fájl';
+  if (isBase(n) && n !== 'check' && rank(i) >= 0 && !isBase(i)) return 'alapfájl modult importál';
+  if (isFic(n) && isFic(i)) return '';
+  if (rank(n) >= 0 && !isBase(n) && rank(i) >= 0 && !isBase(i) && rank(i) >= rank(n)) return 'a sorban később áll';
+  return isBase(n) && isFic(i) ? 'alapfájl a fiktív modult importálja' : '';
+}
 
 test('minden forrásfájl besorolt: modul, alapfájl vagy felső fájl', () => {
   for (const f of files) { const n = f.slice(0, -3); assert.ok(rank(n) >= 0 || isBase(n) || TOP.has(n), 'besorolatlan fájl: ' + f); }
@@ -24,13 +34,20 @@ test('egy modul csak a sorban előtte álló modulokat és az alapfájlokat impo
   const bad: string[] = [];
   for (const f of files) {
     const n = f.slice(0, -3);
-    for (const i of imports(f)) {
-      if (TOP.has(i) && !TOP.has(n)) bad.push(`${n} → ${i} (felső fájl)`);
-      else if (isBase(n) && n !== 'check' && rank(i) >= 0 && !isBase(i)) bad.push(`${n} → ${i} (alapfájl modult importál)`);
-      else if (rank(n) >= 0 && !isBase(n) && rank(i) >= 0 && !isBase(i) && rank(i) >= rank(n)) bad.push(`${n} → ${i} (a sorban később áll)`);
-    }
+    for (const i of imports(f)) { const why = barred(n, i); if (why) bad.push(`${n} → ${i} (${why})`); }
   }
   assert.deepEqual(bad, []);
+});
+
+test('a fiktív modul fájljaira ugyanaz a szabály áll, akkor is, ha ma még csak a csonk létezik', () => {
+  for (const n of ['fiction', 'fiction-life', 'fiction-types', 'fiction-data', 'fiction-view', 'fiction-cmd']) {
+    assert.ok(rank(n) >= 0 || TOP.has(n), 'besorolatlan: ' + n);
+    // korábbi modul, alapfájl (a `check` is) és az adatcsomag olvasói nem importálhatják
+    for (const m of [...MODS.slice(0, MODS.indexOf('fiction')), ...BASE, 'pack-places', 'pack-fed']) assert.notEqual(barred(m, n), '', `${m} → ${n}`);
+  }
+  for (const i of ['start', 'race', 'local', 'types', 'data', 'pack-places', 'fiction', 'fiction-types']) assert.equal(barred('fiction-life', i), '', i);
+  for (const i of ['link', 'career', 'sandbox', 'index', 'view', 'fiction-view', 'fiction-cmd']) { assert.notEqual(barred('fiction-life', i), '', i); assert.notEqual(barred('fiction', i), '', i); }
+  for (const n of ['link', 'career', 'sandbox', 'index', 'view', 'fiction-cmd']) assert.equal(barred(n, 'fiction'), '', n); assert.equal(barred('fiction-view', 'fiction-types'), '');
 });
 
 test('a motor más részeit csak az illesztő és a belépési pontok érik el; a felületet semmi', () => {

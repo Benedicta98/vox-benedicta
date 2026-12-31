@@ -22,6 +22,7 @@ import './federalism.ts';
 import './census.ts';
 import './evolution.ts';
 import './start.ts';
+import './fiction.ts';
 import './link.ts';
 import './career.ts';
 import './sandbox.ts';

@@ -619,13 +619,11 @@ function codeCols(us: UsState): string {
 function move(w: World, a: UsPerson, id: PartyId | '', cu: string | undefined, why: string[]): void {
   // tömeges átlépés: egyéni naplóbejegyzés nélkül (a párt szintjén egyetlen bejegyzés készül a létszámokkal)
   setParty(w, a.id, id, why, undefined, 1); setCurrent(w, a.id, cu);
-  const us = usOf(w), of = SEATS.officeOf(us, a.id); if (of && SEATS.holder(us, of)?.p !== id) SEATS.setSeatParty(w, of, id);
-  // a hivatalba lépésre váró tétel is az új párttal lép életbe
-  for (const e of us.nx.filter((x) => x.h === a.id && x.p !== id)) SEATS.elect(w, { ...e, p: id });
+  const us = usOf(w), of = SEATS.officeOf(us, a.id); if (of && kindOf(of) !== 'SU' && kindOf(of) !== 'SL' && SEATS.holder(us, of)?.p !== id) SEATS.setSeatParty(w, of, id); // a törvényhozó helyét és minden váró tételt a `setParty` és a `setCurrent` vezeti át
 }
 const PAL = ['#8b5fbf', '#2aa198', '#b58900', '#6c7a2e', '#a0522d', '#4b6f8f', '#c2549a', '#5f9e6e'] as const;
 
-export interface NewParty { n: string; s: string; col?: string; pos: number[]; sty: number[]; from?: PartyId; cu?: string; only?: number; why: string[]; src?: 'sim' | 'user' }
+export interface NewParty { n: string; s: string; col?: string; pos: number[]; sty: number[]; from?: PartyId; cu?: string; only?: number; why: string[]; src?: 'sim' | 'user'; /** a fiktív világmodul pártja (types.ts: UsParty.fic) */ fic?: 1 }
 /**
  * Új párt alapítása (kiválás esetén `from` és `cu`: a kiváló áramlat a régi pártban megszűnik, az újban alapító áramlat lesz; a kitalált tagjai átlépnek). Naplóz, `party` értesítést küld.
  * A kitalált tagok a lojalitásuk és a helyük biztonsága szerint követik az áramlatot; valós személy soha nem lép át. Ha az élő pártok száma elérte a korlátot (`canFound`), hibát dob.
@@ -637,7 +635,7 @@ export function found(w: World, o: NewParty): UsParty {
   const id = 'USA-u' + ++x.n, L = us.par, pos = unit4(o.pos), sty = unit4(o.sty);
   const cu = blank('a', 'alapító szárny', pos, sty, 1, w.day);
   const p: UsParty = { id, n: unique(o.n, L.map((q) => q.n), (i) => `${o.n} ${roman(i)}`), s: unique(o.s, L.map((q) => q.s), (i) => o.s + i), col: o.col ?? PAL[(x.n - 1) % PAL.length], ch: freeCh(us, codeCols(us)), eng: 0, real: 0, since: w.day, pos: r4s(pos), sty: r4s(sty), cur: [cu], org: 0, dis: 0, v: 0 };
-  if (o.from) p.from = o.from; if (o.only !== undefined) p.only = o.only;
+  if (o.from) p.from = o.from; if (o.only !== undefined) p.only = o.only; if (o.fic) p.fic = 1;
   us.par.push(p); register(us, p); x.fed[id] = 1;
   const why = ['az áramlata önálló pártot alapított'], share = c ? c.wb : 0, idx = c ? old!.cur.indexOf(c) : -1; let nP = 0, nS = 0, head: Pid | undefined;
   us.st.forEach((u, st) => {
