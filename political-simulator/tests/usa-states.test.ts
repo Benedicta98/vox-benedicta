@@ -198,3 +198,19 @@ test('a teljes modellben a tagállami lépések hibátlanul futnak a választás
   const { w, us } = world(); labRun(w, 1.1); while (ymd(w.day).y < 2029 || ymd(w.day).m < 3) labStep(w);
   assert.deepEqual(validate(w), []); assert.equal(us.log.bad, 0); assert.ok(us.el.bh.length > 0); assert.ok((us.log.s['st.law.n'] ?? 0) > 60);
 });
+
+test('a választást érintő szabály változása nem lép hatályba olyan verseny közben, amely az előválasztáson már túl van; más szabály és az eldőlt verseny nem vár', () => {
+  const { w, us } = world(), tx = st('TX'), pr = us.x!.states!.pr, cur = String(stRule(w, tx, 'prim.type')), to = cur === 't2' ? 'o' : 't2', day = nextMonth(nextMonth(w.day)) + 17, hr = stNum(w, tx, 'home.rule') > 0.5 ? 0.25 : 0.75;
+  // időközi választás a tagállamban: az előválasztás megvolt, a választás napja a harmadik hónapba esik
+  us.el.races.push({ id: `H:TX-1@${day}`, of: 'H:TX-1', lv: 'F', st: tx, u: 'cd0:TX-1', day, stg: 'gen', sp: 1, c: [{ p: 'f1', pa: A, q: 0, m: 0, pr: 0.46, w: 1 }, { p: 'f2', pa: A, q: 0, m: 0, pr: 0.32, w: 1 }] });
+  pr.push({ d: w.day, st: tx, k: 'prim.type', v: to, why: ['1 próba'] }, { d: w.day, st: tx, k: 'home.rule', v: hr, why: ['1 próba'] });
+  alone(w, 1); assert.equal(String(stRule(w, tx, 'prim.type')), cur, 'a futó verseny alatt a régi szabály él'); assert.equal(String(stRule(w, tx, 'prim.type.house')), String(stRule(BASE, tx, 'prim.type.house')));
+  assert.equal(stNum(w, tx, 'home.rule'), hr, 'a választást nem érintő szabály nem vár'); const mine = (): number[] => us.x!.states!.pr.filter((p) => p.st === tx && p.k === 'prim.type').map((p) => p.d); assert.deepEqual(mine(), [day + 1]); assert.deepEqual(own(w), []);
+  alone(w, 1); assert.equal(String(stRule(w, tx, 'prim.type')), cur); assert.deepEqual(mine(), [day + 1]);
+  // a verseny a harmadik hónapban eldől: a következő havi lépés hatályba lépteti a változást, a társszabályokkal együtt
+  us.el.races.find((r) => r.id === `H:TX-1@${day}`)!.stg = 'done'; alone(w, 1); assert.equal(String(stRule(w, tx, 'prim.type')), to); assert.equal(String(stRule(w, tx, 'prim.type.house')), to); assert.deepEqual(mine(), []); assert.deepEqual(own(w), []);
+  // második forduló előtt álló verseny ugyanígy véd; a még csak mezőnyt gyűjtő és az előválasztás nélküli, szavazás előtt álló verseny nem
+  const v = world(), d2 = nextMonth(v.w.day) + 20; v.us.el.races.push({ id: `H:TX-2@${d2 - 30}`, of: 'H:TX-2', lv: 'F', st: tx, u: 'cd0:TX-2', day: d2 - 30, rd: d2, stg: 'run', c: [] }, { id: `H:TX-3@${d2 + 200}`, of: 'H:TX-3', lv: 'F', st: tx, u: 'cd0:TX-3', day: d2 + 200, stg: 'field', c: [] }, { id: `H:TX-4@${d2 + 200}`, of: 'H:TX-4', lv: 'F', st: tx, u: 'cd0:TX-4', day: d2 + 200, stg: 'gen', c: [{ p: 'f3', pa: A, q: 0, m: 0 }] });
+  v.us.x!.states!.pr.push({ d: v.w.day, st: tx, k: 'prim.type', v: to, why: ['1 próba'] }); alone(v.w, 1); assert.equal(String(stRule(v.w, tx, 'prim.type')), cur); assert.deepEqual(v.us.x!.states!.pr.filter((p) => p.st === tx && p.k === 'prim.type').map((p) => p.d), [d2 + 1]);
+  alone(v.w, 1); assert.equal(String(stRule(v.w, tx, 'prim.type')), to, 'a második forduló napja után a mezőnyt gyűjtő verseny már nem tartja vissza');
+});

@@ -303,8 +303,16 @@ function effective(w: World, st: number, key: string, v: number | string): { d: 
   const term = key === 'gov.limit' ? stNum(w, st, 'gov.term') : /limit/.test(key) ? stNum(w, st, 'leg.l.term') : 1, n = limitYears(key, v, term);
   if (n) return { d: electionDay(y + n) + EFF, y: y + n + 1 };
   // a novemberi választást megelőzően elfogadott szabály az idei választást már nem érinti
-  return w.day > ed + EFF ? { d: w.day, y: y + 1 } : { d: ed + EFF, y: y + 1 };
+  if (w.day <= ed + EFF) return { d: ed + EFF, y: y + 1 };
+  const late = midRace(usOf(w), st, w.day); return { d: late ? late + 1 : w.day, y: y + 1 };
 }
+/**
+ * A tagállam folyamatban lévő versenyeinek utolsó napja: olyan versenyé, amelyben az előválasztást (vagy az első fordulót) már megtartották, de még nem dőlt el (jellemzően időközi választás vagy második forduló). Ha nincs ilyen, 0.
+ * Az előválasztás nélküli, még szavazás előtt álló verseny nem számít: abban a régi szabály szerint még semmi sem dőlt el.
+ * A választást befolyásoló szabály (`DEFER`) változása az ilyen versenyt már nem érinti: a hatály a verseny utáni napra tolódik (különben például a közös előválasztásról továbbjutott két azonos párti jelölt
+ * a pártonkénti jelölés szabályai alatt kerülne az általános választásra).
+ */
+function midRace(us: UsState, st: number, day: number): number { let d = 0; for (const r of us.el.races) if (r.st === st && r.stg !== 'field' && r.stg !== 'done' && (r.stg === 'prun' || r.stg === 'run' || r.c.some((c) => c.pr !== undefined))) { const e = Math.max(r.day, r.rd ?? 0, r.prd ?? 0); if (e >= day && e > d) d = e; } return d; }
 /** Elfogadott szabályváltozás sorba állítása, illetve azonnali hatályba léptetése. A naplóhoz a hatály szövegét adja vissza. */
 function adopt(w: World, st: number, key: StKey, v: number | string, why: string[], con: boolean, popular: boolean): string {
   const us = usOf(w), x = ext(us), e = effective(w, st, key, v), p: Pending = { d: e.d, st, k: key, v, why }; if (con) p.lock = LOCK_CON; else if (popular) p.lock = LOCK_STAT;
@@ -320,7 +328,10 @@ function enact(w: World, p: Pending): void {
   if (p.lock !== LOCK_CON && lockedTo(us, p.st, p.k, w.day)) return; // közben alkotmányba foglalt szabály törvénnyel nem írható felül
   set(p.k as StKey); for (const k of TWINS[p.k] ?? []) set(k, 1);
 }
-function enactDue(w: World): void { const x = ext(usOf(w)); if (!x.pr.some((p) => p.d <= w.day)) return; const due = x.pr.filter((p) => p.d <= w.day); x.pr = x.pr.filter((p) => p.d > w.day); for (const p of due) enact(w, p); }
+function enactDue(w: World): void {
+  const us = usOf(w), x = ext(us); if (!x.pr.some((p) => p.d <= w.day)) return; const due = x.pr.filter((p) => p.d <= w.day); x.pr = x.pr.filter((p) => p.d > w.day);
+  for (const p of due) { const late = DEFER.test(p.k) ? midRace(us, p.st, w.day) : 0; if (late) { p.d = late + 1; x.pr.push(p); } else enact(w, p); }
+}
 
 // ---------------------------------------------------------------- ülésszak és törvények
 /** Ülésezik-e a törvényhozás a hónapban: januártól a rendes ülésszak korlátjáig, korlát nélkül szeptember végéig (modellfeltevés: az ülésnapok heti négy napja; a kezdet minden tagállamban január). */
