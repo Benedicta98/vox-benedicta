@@ -316,18 +316,20 @@ A sávon kívül maradt mutatók listája a POLITIKAI_RENDSZER.md „Ismert korl
 
 | Mutató (összevont) | Dokumentált sáv | 8 × 25 év: előtte → most | 3 × 50 év | 2 × 100 év |
 |---|---|---|---|---|
-| C vagy Z → D, 100 kiinduló országévre | 1,6–2,7 | 1,20 → 1,87 | 1,32 → 2,19 | 1,45 → 2,88 |
-| D → C vagy Z, 100 kiinduló országévre | 0,8–1,0 | 0,36 → 0,86 | 0,35 → 0,80 | 0,32 → 0,90 |
-| D → Z, 100 kiinduló országévre | 0,3–0,6 | 0,28 → 0,29 | 0,26 → 0,26 | 0,22 → 0,39 |
-| H → Z, 100 kiinduló országévre | 3,1–4,3 | 2,65 → 4,03 | 2,62 → 3,44 | 2,05 → 4,17 |
-| Besorolásváltás országonként, évtizedenként | 0,56–0,72 | 0,417 → 0,547 | 0,384 → 0,499 | 0,334 → 0,488 |
-| Kilépés a zárt rendszerből, zárt évtizedenként | 0,50–0,90 | 0,30 → 0,47 | 0,27 → 0,48 | 0,26 → 0,52 |
-| Demokráciából vagy hibrid rendszerből zárttá váló országok egy 25 éves világban | 19–25 | 17,9 → 21,3 | – | – |
-| Belépés a zárt osztályba (darab a nyolc világban; ebből demokráciából / hibridből / versengő autoriterből) | – | 275 (53 / 72 / 150) → 348 (16 / 75 / 257) | – | – |
-| A világ átlagos demokráciaindexe a 100. évben (kezdet: 0,566) | – | – | – | 0,674 → 0,696 |
-| D / H / C / Z aránya a 100. évben, % | 45–74 / 11–14 / 8–14 / 7–27 | – | – | 72,7 / 8,9 / 3,8 / 14,5 → 73,7 / 9,9 / 8,7 / 7,7 |
+| C vagy Z → D, 100 kiinduló országévre | 1,6–2,7 | 1,20 → 1,77 | 1,32 → 2,14 | 1,45 → 2,67 |
+| D → C vagy Z, 100 kiinduló országévre | 0,8–1,0 | 0,36 → 0,81 | 0,35 → 0,81 | 0,32 → 0,82 |
+| D → Z, 100 kiinduló országévre | 0,3–0,6 | 0,28 → 0,26 | 0,26 → 0,25 | 0,22 → 0,36 |
+| H → Z, 100 kiinduló országévre | 3,1–4,3 | 2,65 → 3,67 | 2,62 → 3,69 | 2,05 → 4,24 |
+| Besorolásváltás országonként, évtizedenként | 0,56–0,72 | 0,417 → 0,537 | 0,384 → 0,509 | 0,334 → 0,463 |
+| Kilépés a zárt rendszerből, zárt évtizedenként | 0,50–0,90 | 0,30 → 0,45 | 0,27 → 0,48 | 0,26 → 0,47 |
+| Demokráciából vagy hibrid rendszerből zárttá váló országok egy 25 éves világban | 19–25 | 17,9 → 19,4 | – | – |
+| Belépés a zárt osztályba (darab a nyolc világban; ebből demokráciából / hibridből / versengő autoriterből) | – | 275 (53 / 72 / 150) → 326 (14 / 65 / 247) | – | – |
+| A világ átlagos demokráciaindexe a 100. évben (kezdet: 0,566) | – | – | – | 0,674 → 0,694 |
+| D / H / C / Z aránya a 100. évben, % | 45–74 / 11–14 / 8–14 / 7–27 | – | – | 72,7 / 8,9 / 3,8 / 14,5 → 72,4 / 9,2 / 7,9 / 10,5 |
 
-Olvasat: a demokratizálódás és a demokráciák autoriter fordulata is nagyjából a dokumentált gyakorisággal történik (az előbbi 1,6-szer, az utóbbi 2,4-szer gyakoribb, mint a javítás előtt), a hibrid rendszerek a dokumentált ütemben zárulnak be. Három mutató a sáv alsó széle alatt maradt: a demokráciák ritkán jutnak el egészen a zárt rendszerig (a demokráciák összeomlása jellemzően versengő autoriter rendszerben áll meg), a váltások összesített üteme és a zárt rendszerekből való kilépés kissé elmarad. A világ átlagos indexe száz év alatt továbbra is emelkedik. A táblázat panelei azon a változaton készültek, amelyet a beolvasztáskor még egy szabály követett (törésnél a választott, valós államfő is távozik); ez a szabály csak azt érinti, ki tölti be az államfői tisztséget.
+Olvasat: a demokratizálódás és a demokráciák autoriter fordulata is nagyjából a dokumentált gyakorisággal történik (az előbbi 1,6-szer, az utóbbi 2,2-szer gyakoribb, mint a javítás előtt), a hibrid rendszerek a dokumentált ütemben zárulnak be. Három mutató a sáv alsó széle alatt maradt: a demokráciák ritkán jutnak el egészen a zárt rendszerig (a demokráciák összeomlása jellemzően versengő autoriter rendszerben áll meg), a váltások összesített üteme és a zárt rendszerekből való kilépés kissé elmarad. A világ átlagos indexe száz év alatt továbbra is emelkedik. A táblázat a végleges motoron készült (a beolvasztáskor hozzáadott szabállyal együtt: törésnél a választott, valós államfő is távozik). A beolvasztás előtti változaton ugyanezek a világok néhány századdal eltérő, de ugyanilyen képet adtak (például D → C vagy Z: 0,86 / 0,80 / 0,90).
+
+Ugyanezeken a világokon mérve a javítás egy mellékhatása: az országok első évtizede kevésbé változatos, mint korábban. A nyolc 25 éves világ mindegyikében öt éven belül romlik hat ország besorolása (Elefántcsontpart, Mexikó, Paraguay, Togo, Tanzánia, Zimbabwe; a javítás előtt csak Togóé), tíz éven belül további négyé (Indonézia, India, Tunézia, Uganda). Közös bennük, hogy a dokumentált idősor a kezdőnap előtti években leépítést mutat, és a kormányoldal jogállami elkötelezettsége gyenge: a szabály a megkezdett leépítést folytatja. Ez ismert, javítandó korlát.
 
 **Új tesztfájlok.**
 
