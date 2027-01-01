@@ -2,8 +2,9 @@
  * Hosszú önálló futás az amerikai mély modellel: egy mag, N év, a mérőkörnyezetben (src/usa/lab.ts) vagy a motor valódi napi lépésével (magyar nézőpont, `us: true`).
  * Egyetlen futásból adja a választási (tools/usa-lab-elections.ts) és az intézményi (tools/usa-lab-inst.ts) mutatókat, valamint az itt mért folytonossági, pályafutási és pártrendszeri mutatókat.
  *
- * Használat: node tools/usa-longrun.ts <mag> [évek=100] [--motor] [--fic <modul>[:<megye>[:<eltolás>]]] [--nyers <fájl>] [--jelentes]
- *   --motor     a motor valódi napi lépése (HUN fókusz) a mérőkörnyezet helyett
+ * Használat: node tools/usa-longrun.ts <mag> [évek=100] [--motor] [--fokusz <ország>] [--fic <modul>[:<megye>[:<eltolás>]]] [--nyers <fájl>] [--jelentes]
+ *   --motor     a motor valódi napi lépése a mérőkörnyezet helyett (alapból magyar nézőpont: a modell a háttérben fut)
+ *   --fokusz    a játszott ország a --motor futásban (USA: amerikai megfigyelő játszma, az alvó nemzeti réteggel)
  *   --nyers     a nyers mérés fájlba írása (tools/usa-montecarlo.ts ezekből összesít)
  *   --jelentes  a JSON-összegzés helyett olvasható táblák
  * A kimenet JSON: mutatónként a mért érték, a dokumentált mérce, a sáv, és hogy a sávban van-e. A mérés csak olvas, a pályát nem változtatja meg.
@@ -118,8 +119,8 @@ export function reportCont(C: readonly ContRun[], E: readonly Run[], rows?: Row[
 
 export interface LongRun { e: Run; i: InstRun; c: ContRun }
 /** Egy mag futása mindhárom mérővel. */
-export function longRun(seed: string, years: number, o: { motor?: boolean; fic?: FicOpts } = {}): LongRun {
-  const fic = o.fic ? { fic: o.fic } : {}, w = newGame({ seed, mode: 'observer', country: 'HUN', ...(o.motor ? { us: true, ...fic } : {}) }); if (!o.motor) initUs(w, fic);
+export function longRun(seed: string, years: number, o: { motor?: boolean; fic?: FicOpts; focus?: string } = {}): LongRun {
+  const fic = o.fic ? { fic: o.fic } : {}, w = newGame({ seed, mode: 'observer', country: o.motor && o.focus ? o.focus : 'HUN', ...(o.motor ? { us: true, ...fic } : {}) }); if (!o.motor) initUs(w, fic); if (!w.us) throw new Error('a részletes amerikai modell nem indult el');
   const E = electionMeter(w, seed, years), I = instMeter(w, seed, years), C = contMeter(w, seed, years, o.motor ? 'motor' : 'lab'), stop = dayOf(ymd(w.day).y + years, 3, 2), full = dayOf(ymd(w.day).y + years, 1, 2); let err: unknown, inst: InstRun | undefined;
   // az intézményi mérés az utolsó teljes év végén zárul; a választási mérő a januári hivatalba lépések után, februárban olvassa az utolsó választást
   try { while (w.day < stop) { const a = performance.now(), c0 = process.cpuUsage(); if (o.motor) tick(w); else labStep(w); const c = process.cpuUsage(c0); if (!inst) { I.day(performance.now() - a, (c.user + c.system) / 1000); if (w.day === full) inst = structuredClone(I.end()); } C.day(); E.day(); } } catch (e) { err = e; }
@@ -132,7 +133,7 @@ export function rowsOf(R: readonly LongRun[]): { rows: Row[]; text: string } {
 
 if (process.argv[1]?.endsWith('usa-longrun.ts')) {
   const A = process.argv.slice(2), flag = (k: string): boolean => { const i = A.indexOf(k); if (i >= 0) A.splice(i, 1); return i >= 0; }, opt = (k: string): string | undefined => { const i = A.indexOf(k); return i < 0 ? undefined : A.splice(i, 2)[1]; };
-  const motor = flag('--motor'), table = flag('--jelentes'), raw = opt('--nyers'), f = opt('--fic'), years = Number(A[1] ?? 100); if (!A[0] || !(years > 0)) throw new Error('használat: node tools/usa-longrun.ts <mag> [évek] [--motor] [--fic <modul>] [--nyers <fájl>] [--jelentes]');
-  const fic = f ? (await import('./fic-lab.ts')).parseFic(f) : undefined, R = longRun(A[0], years, { motor, ...(fic ? { fic } : {}) }); if (raw) writeFileSync(raw, JSON.stringify(R)); const { rows, text } = rowsOf([R]);
-  console.log(table ? text : JSON.stringify({ seed: A[0], years, mode: motor ? 'motor' : 'lab', ...(f ? { fic: f } : {}), done: R.c.done, ...(R.i.err ? { err: R.i.err } : {}), bad: [...R.e.bad, ...R.i.bad], rows }, null, 1)); if (R.i.err) process.exitCode = 1;
+  const motor = flag('--motor'), table = flag('--jelentes'), raw = opt('--nyers'), f = opt('--fic'), focus = opt('--fokusz'), years = Number(A[1] ?? 100); if (!A[0] || !(years > 0) || (focus && !motor)) throw new Error('használat: node tools/usa-longrun.ts <mag> [évek] [--motor] [--fokusz <ország>] [--fic <modul>] [--nyers <fájl>] [--jelentes]');
+  const fic = f ? (await import('./fic-lab.ts')).parseFic(f) : undefined, R = longRun(A[0], years, { motor, ...(fic ? { fic } : {}), ...(focus ? { focus } : {}) }); if (raw) writeFileSync(raw, JSON.stringify(R)); const { rows, text } = rowsOf([R]);
+  console.log(table ? text : JSON.stringify({ seed: A[0], years, mode: motor ? 'motor' : 'lab', ...(focus ? { focus } : {}), ...(f ? { fic: f } : {}), done: R.c.done, ...(R.i.err ? { err: R.i.err } : {}), bad: [...R.e.bad, ...R.i.bad], rows }, null, 1)); if (R.i.err) process.exitCode = 1;
 }

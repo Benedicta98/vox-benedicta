@@ -2,7 +2,7 @@
  * Monte Carlo-összesítés az amerikai mély modellhez: sok mag hosszú futása külön folyamatokban (tools/usa-longrun.ts), majd mutatónként az összevont érték, a magok középső értéke,
  * 10–90%-os terjedelme és a sávba eső magok aránya. A nyers futások megmaradnak, ezért egy megszakadt sorozat folytatható, és a táblázat újraszámolható.
  *
- * Használat: node tools/usa-montecarlo.ts <mag,mag,…> [évek=100] --ki <mappa> [--motor] [--fic <modul>] [--szal <n=4>] [--csak]
+ * Használat: node tools/usa-montecarlo.ts <mag,mag,…> [évek=100] --ki <mappa> [--motor] [--fokusz <ország>] [--fic <modul>] [--szal <n=4>] [--csak]
  *   a magok megadhatók `elotag1-24` alakban is; --csak: futtatás nélkül, a mappa meglévő futásaiból készül az összesítés
  */
 import { spawn } from 'node:child_process';
@@ -25,16 +25,16 @@ export const table = (A: readonly Agg[]): string => ['mutató'.padEnd(84) + 'ös
 
 if (process.argv[1]?.endsWith('usa-montecarlo.ts')) {
   const A = process.argv.slice(2), flag = (k: string): boolean => { const i = A.indexOf(k); if (i >= 0) A.splice(i, 1); return i >= 0; }, opt = (k: string): string | undefined => { const i = A.indexOf(k); return i < 0 ? undefined : A.splice(i, 2)[1]; };
-  const motor = flag('--motor'), only = flag('--csak'), dir = opt('--ki'), fic = opt('--fic'), par = Number(opt('--szal') ?? 4), seeds = seedsOf(A[0] ?? ''), years = Number(A[1] ?? 100); if (!A[0] || !dir || !(years > 0)) throw new Error('használat: node tools/usa-montecarlo.ts <magok> [évek] --ki <mappa> [--motor] [--fic <modul>] [--szal <n>] [--csak]');
-  mkdirSync(dir, { recursive: true }); const self = fileURLToPath(new URL('./usa-longrun.ts', import.meta.url)), file = (s: string): string => `${dir}/${s}-${years}${motor ? '-motor' : ''}${fic ? '-' + fic.replace(/\W/g, '_') : ''}.json`; let next = 0; const failed: string[] = [];
+  const motor = flag('--motor'), only = flag('--csak'), dir = opt('--ki'), fic = opt('--fic'), focus = opt('--fokusz'), par = Number(opt('--szal') ?? 4), seeds = seedsOf(A[0] ?? ''), years = Number(A[1] ?? 100); if (!A[0] || !dir || !(years > 0)) throw new Error('használat: node tools/usa-montecarlo.ts <magok> [évek] --ki <mappa> [--motor] [--fic <modul>] [--szal <n>] [--csak]');
+  mkdirSync(dir, { recursive: true }); const self = fileURLToPath(new URL('./usa-longrun.ts', import.meta.url)), tag = `${motor ? '-motor' : ''}${focus ? '-' + focus : ''}${fic ? '-' + fic.replace(/\W/g, '_') : ''}`, file = (s: string): string => `${dir}/${s}-${years}${tag}.json`; let next = 0; const failed: string[] = [];
   const worker = async (): Promise<void> => {
     while (next < seeds.length) {
       const s = seeds[next++]; if (existsSync(file(s))) continue;
-      const code = await new Promise<number | null>((ok) => { const p = spawn(process.execPath, [self, s, String(years), '--nyers', file(s), ...(motor ? ['--motor'] : []), ...(fic ? ['--fic', fic] : [])], { stdio: ['ignore', 'ignore', 'inherit'] }); p.on('close', ok); }); if (code) failed.push(s);
+      const code = await new Promise<number | null>((ok) => { const p = spawn(process.execPath, [self, s, String(years), '--nyers', file(s), ...(motor ? ['--motor'] : []), ...(focus ? ['--fokusz', focus] : []), ...(fic ? ['--fic', fic] : [])], { stdio: ['ignore', 'ignore', 'inherit'] }); p.on('close', ok); }); if (code) failed.push(s);
     }
   };
   if (!only) await Promise.all(Array.from({ length: par }, worker));
   const R = seeds.filter((s) => existsSync(file(s))).map((s) => JSON.parse(readFileSync(file(s), 'utf8')) as LongRun); if (!R.length) throw new Error('nincs futás a mappában'); const { agg, text } = aggregate(R);
-  writeFileSync(`${dir}/osszesites${motor ? '-motor' : ''}.json`, JSON.stringify({ seeds: R.map((r) => r.c.seed), years, mode: motor ? 'motor' : 'lab', failed, rows: agg }, null, 1)); writeFileSync(`${dir}/jelentes${motor ? '-motor' : ''}.txt`, text + '\n');
+  writeFileSync(`${dir}/osszesites-${years}${tag}.json`, JSON.stringify({ seeds: R.map((r) => r.c.seed), years, mode: motor ? 'motor' : 'lab', ...(focus ? { focus } : {}), ...(fic ? { fic } : {}), failed, rows: agg }, null, 1)); writeFileSync(`${dir}/jelentes-${years}${tag}.txt`, text + '\n');
   console.log(table(agg)); console.log(`\n${R.length} futás, ${years} év${failed.length ? `; hibával megszakadt: ${failed.join(', ')}` : ''}; hibafajták: ${R.reduce((s, r) => s + r.e.bad.length + r.i.bad.length, 0)}`);
 }

@@ -6,6 +6,7 @@
  *
  * Használat: node tools/fic-lab.ts futas <modul> <mag,mag,…> <évek> <fájl> [allando]     – egy folyamat, a magok egymás után; magonként egy JSON-sor a fájl végére
  *            node tools/fic-lab.ts motor <modul>[:<megye>[:<eltolás>]] <mag,…> <évek> <fájl>
+ *            node tools/fic-lab.ts vilag <modul>[:<megye>[:<eltolás>]] <mag,…> <évek> <fájl> [ország=HUN]   – a világmotor valódi napi lépésével (a megadott ország a játszott; USA: amerikai megfigyelő játszma)
  *            node tools/fic-lab.ts jelentes <fájl> [<fájl>…]                              – Markdown-táblázat a korábbi futásokból
  *            node tools/fic-lab.ts csere <modul> <futások> <évek> <fájl>                  – két pár lakó teljes nyitó adatainak cseréje (terv 11.4 a)
  *            node tools/fic-lab.ts egyenlo <modul> <futások> <évek> <fájl>                – azonos nyitó adatú felnőttek (terv 11.4 b)
@@ -17,6 +18,7 @@ import { loadavg } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import type { World } from '../src/world/types.ts';
 import { newGame } from '../src/game/newgame.ts';
+import { tick } from '../src/game/tick.ts';
 import { dayOf, ymd } from '../src/core/calendar.ts';
 import { r4, keys, rngFor, usOf } from '../src/usa/util.ts';
 import { setStrict } from '../src/usa/guard.ts';
@@ -48,7 +50,7 @@ interface Year {
 interface Votes { may: number; mayC: number; oth: number; othC: number }
 /** Településen túli tisztséget viselő személyek szintenként (megyei, tagállami, szövetségi): a település lakói, és a megye motor által létrehozott többi kitalált politikusa. */
 interface Above { fic: [number, number, number]; cty: [number, number, number] }
-export interface Run { id: string; seed: string; years: number; kind: 'motor' | 'ciklus' | 'állandó'; y0: number; ms: number; cal: number; load: number; atCap: number; votes: Votes; pub: number; cast2: number; eq0: number; jobs0: number; bad: string[]; resLow: number; pLow: number; pHigh: number; c: Record<string, number>; kinds: Record<string, number>; rows: Year[]; pres: [number, number][]; above?: Above; reach?: string[]; /** tisztségfajtánként: hely-hónapok, amikor lakó töltötte be; összes hely-hónap; a település aránya a körzet népességében */ seat?: Record<string, [number, number, number]>;
+export interface Run { id: string; seed: string; years: number; kind: 'motor' | 'ciklus' | 'állandó' | 'világ'; /** a `világ` futás játszott országa */ focus?: string; y0: number; ms: number; cal: number; load: number; atCap: number; votes: Votes; pub: number; cast2: number; eq0: number; jobs0: number; bad: string[]; resLow: number; pLow: number; pHigh: number; c: Record<string, number>; kinds: Record<string, number>; rows: Year[]; pres: [number, number][]; above?: Above; reach?: string[]; /** tisztségfajtánként: hely-hónapok, amikor lakó töltötte be; összes hely-hónap; a település aránya a körzet népességében */ seat?: Record<string, [number, number, number]>;
   /** minden krónikabejegyzés száma fajta és mondatkezdet szerint (azoké is, amelyek a krónikából már kiszorultak); választások tisztségfajtánként: összes, több jelöltes */
   ev: Record<string, number>; by: Record<string, [number, number]>;
   /** helyi listák: alapítás, tagállami párttá válás (0: nem) és megszűnés napja (0: él), legtöbb tag, a településen kívüli szervezet legnagyobb kiépültsége, hónapok a párttá válás helyi feltételeivel (három hely, öt tag) */
@@ -121,18 +123,21 @@ function homeSeats(w: World, S: FicState): [string, string, number][] {
   for (const k of ['L', 'U'] as const) { const row = stateChamberRow(st, k), at = k === 'U' ? d.su : d.sl; if (row >= 0 && at >= 0) legSeats(row).forEach((s, i) => { if (s.district === at) o.push([k === 'U' ? 'SU' : 'SL', OF.leg(st, k, i), pop(k === 'U' ? 'su' : 'sl', at)]); }); }
   const u = usOf(w).st[st]; if (d.cd > 0) o.push(['H', `H:${u.id}-${d.cd}`, n / 760000]); return o;
 }
-/** Egy futás a teljes motorral. Az `ms` itt a motor és a modul együttes CPU-ideje; a modul saját idejét a `koltseg` méri. */
-export function engineRun(fic: FicOpts, seed: string, years: number, edit?: (w: World, S: FicState) => void): Run {
-  const w = newGame({ seed, mode: 'observer', country: 'HUN' }); if (edit) { initUs(w); const S = openTown(w, fic); edit(w, S); const p = before(w, S); openPre(w, p); for (const d of monthsTo(S.an, w.day)) preMonth(w, p, d, d === w.day); openLive(w, S); } else initUs(w, { fic });
-  const us = usOf(w), S = us.x!.fiction!, W = new Watch(fic.id, seed, years, 'motor', S, ctxLive(w, S)), end = dayOf(ymd(w.day).y + years, 1, 2), top = new Map<string, [number, boolean]>(), seats = new Set<string>(), held: NonNullable<Run['seat']> = {}; const big: [number, number, number][] = []; let ms = 0;
+/**
+ * Egy futás a teljes motorral. Az `ms` itt a motor és a modul együttes CPU-ideje; a modul saját idejét a `koltseg` méri. A `world` megadásával a világmotor valódi napi lépése léptet (a megadott ország a játszott),
+ * ekkor az `ms` az egész világ CPU-ideje.
+ */
+export function engineRun(fic: FicOpts, seed: string, years: number, edit?: (w: World, S: FicState) => void, world?: string): Run {
+  const w = newGame({ seed, mode: 'observer', country: world ?? 'HUN', ...(world ? { us: true, fic } : {}) }); if (world) { if (!w.us?.x?.fiction) throw new Error('a település modulja nem indult el'); } else if (edit) { initUs(w); const S = openTown(w, fic); edit(w, S); const p = before(w, S); openPre(w, p); for (const d of monthsTo(S.an, w.day)) preMonth(w, p, d, d === w.day); openLive(w, S); } else initUs(w, { fic });
+  const us = usOf(w), S = us.x!.fiction!, W = new Watch(fic.id, seed, years, world ? 'világ' : 'motor', S, ctxLive(w, S)), end = dayOf(ymd(w.day).y + years, 1, 2), top = new Map<string, [number, boolean]>(), seats = new Set<string>(), held: NonNullable<Run['seat']> = {}; const big: [number, number, number][] = []; let ms = 0;
   while (w.day < end) {
-    const a = cpu(); labStep(w); ms += cpu() - a; const t = ymd(w.day);
+    const a = cpu(); if (world) tick(w); else labStep(w); ms += cpu() - a; const t = ymd(w.day);
     for (const e of S.el) if (e.of === 'P' && e.d === w.day && us.el.ec) { const q = e.s[0][0] === us.env.top[0] ? e.s[0][1] : e.s[1][1], m = getQ('el.cm', us.el.cm!, S.o.host); W.o.pres.push([q, (1 + m) / 2]); }
     if (t.d !== 1) continue; W.month(S, ctxLive(w, S), w.day); for (const [k, of, q] of homeSeats(w, S)) { const v = (held[k] ??= [0, 0, q]), h = exists(us, of) ? holder(us, of)?.h : undefined; v[1]++; v[2] = q; if (h && us.ppl.a[h]?.fic === 1) v[0]++; }
     for (const i in us.ppl.a) { const p = us.ppl.a[i]; if (p.of === undefined || (p.fic !== 1 && p.home !== S.o.host)) continue; const k = kindOf(p.of); if (k === 'C' || k === 'J') continue; const v = RANGE[levelOf(p.of)] ?? 0, was = top.get(i); if (!was || v > was[0]) top.set(i, [v, p.fic === 1]); if (p.fic === 1) seats.add(p.of); }
     if (t.m === 1) { const P = Object.values(us.ppl.a).filter((p) => p.fic === 1); big.push([bytes(JSON.stringify(us)), sizeOf(S) + bytes(JSON.stringify(P)), P.length]); } if (t.m === 1) for (const b of validate(w)) if (W.o.bad.length < 20) W.o.bad.push(b);
   }
-  const o = W.end(S, ms), A: Above = { fic: [0, 0, 0], cty: [0, 0, 0] }; for (const [v, f] of top.values()) (f ? A.fic : A.cty)[v]++; o.above = A; o.seat = held; o.big = big; o.reach = [...seats]; return o;
+  const o = W.end(S, ms), A: Above = { fic: [0, 0, 0], cty: [0, 0, 0] }; if (world) o.focus = world; for (const [v, f] of top.values()) (f ? A.fic : A.cty)[v]++; o.above = A; o.seat = held; o.big = big; o.reach = [...seats]; return o;
 }
 /** A modul saját CPU-ideje: naponta előbb a motor a modul nélkül lép, majd a modul kezelői külön. Az értesítésekre futó ellenőrzés így kimarad, ezért a pálya a rendes futásétól eltér; az idő nagyságát nem érinti. */
 function cost(fic: FicOpts, seed: string, years: number): string {
@@ -193,12 +198,12 @@ const sorted = (a: readonly number[]): number[] => [...a].sort((x, y) => x - y),
 /** Medián, zárójelben a legkisebb és a legnagyobb érték a magok között. */
 const span = (a: readonly number[], d = 2, k = 1): string => `${(med(a) * k).toFixed(d)} (${(Math.min(...a) * k).toFixed(d)}–${(Math.max(...a) * k).toFixed(d)})`;
 export function report(L: readonly Run[]): string {
-  const G = new Map<string, Run[]>(); for (const r of L) { const k = `${r.id}|${r.years}|${r.kind}`, a = G.get(k); if (a) a.push(r); else G.set(k, [r]); }
+  const G = new Map<string, Run[]>(); for (const r of L) { const k = `${r.id}|${r.years}|${r.kind}|${r.focus ?? ''}`, a = G.get(k); if (a) a.push(r); else G.set(k, [r]); }
   const cols = [...G.values()], out: string[] = [], last = (r: Run): Year => r.rows[r.rows.length - 1], c = (r: Run, k: string): number => r.c[k] ?? 0;
   /** Sáv (terv 11.15): igaz = belül van; a sávon kívüli cella félkövér, felkiáltójellel. */
   const row = (n: string, f: (R: Run[]) => string, ok?: (R: Run[]) => boolean): void => { out.push(`| ${n} | ${cols.map((R) => { const s = f(R); return !ok || ok(R) ? s : `**${s} !**`; }).join(' | ')} |`); };
   const each = (n: string, f: (r: Run) => number, d = 2, k = 1, ok?: (m: number, R: Run[]) => boolean): void => row(n, (R) => span(R.map(f), d, k), ok ? (R) => ok(med(R.map(f)), R) : undefined);
-  out.push(`| Median (smallest–largest over seeds) | ${cols.map((R) => `${ficOf(R[0].id).badge.split('–')[1].trim()} ${R.length} × ${R[0].years}${R[0].kind === 'motor' ? '' : R[0].kind === 'ciklus' ? ', module only' : ', module only, constant economy'}`).join(' | ')} |`, `|---|${cols.map(() => '---').join('|')}|`);
+  out.push(`| Median (smallest–largest over seeds) | ${cols.map((R) => `${ficOf(R[0].id).badge.split('–')[1].trim()} ${R.length} × ${R[0].years}${R[0].kind === 'motor' ? '' : R[0].kind === 'világ' ? `, world engine (${R[0].focus ?? 'HUN'})` : R[0].kind === 'ciklus' ? ', module only' : ', module only, constant economy'}`).join(' | ')} |`, `|---|${cols.map(() => '---').join('|')}|`);
   each('Population share of the county at the end, %', (r) => last(r).sh, 2, 100); each('Population at the end', (r) => last(r).pop, 0);
   each('Named residents, mean', (r) => mean(r.rows.map((y) => y.named)), 1); each('– of these minors, mean', (r) => mean(r.rows.map((y) => y.minors)), 1); each('Newcomers refused because the list was full, per year', (r) => c(r, 'full') / r.years, 2);
   each('Mean age of named adults, mean of the years after the tenth (assumed band: within 8 years of the town)', (r) => mean(r.rows.slice(10).map((y) => y.age)), 1, 1, (m, R) => R[0].rows[0].tAge === undefined || Math.abs(m - med(R.map((r) => mean(r.rows.slice(10).map((y) => y.tAge))))) <= 8); each('– of the town\'s adults in the same years', (r) => mean(r.rows.slice(10).map((y) => y.tAge)), 1); each('Named adults aged 65 or over, %, same years', (r) => mean(r.rows.slice(10).map((y) => y.old)), 0, 100); each('– of the town\'s adults, %', (r) => mean(r.rows.slice(10).map((y) => y.tOld)), 0, 100);
@@ -233,7 +238,7 @@ export function report(L: readonly Run[]): string {
   out.push('', '**Leading family, share of the Januaries of all seeds** (reported, no pass mark)', ''); for (const R of cols) {
     const N = new Map<string, number>(), E = new Map<string, number>(); let n = 0; for (const r of R) { for (const y of r.rows) { N.set(y.lead, (N.get(y.lead) ?? 0) + 1); n++; } const e = last(r).lead; E.set(e, (E.get(e) ?? 0) + 1); }
     const show = (m: Map<string, number>, f: (v: number) => string): string => [...m].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 9).map(([k, v]) => `${k} ${f(v)}`).join(', ') + (m.size > 9 ? `, ${m.size - 9} more` : '');
-    out.push(`- ${ficOf(R[0].id).badge.split('–')[1].trim()} ${R.length} × ${R[0].years}${R[0].kind === 'motor' ? '' : R[0].kind === 'ciklus' ? ', module only' : ', module only, constant economy'}: ${show(N, (v) => ((100 * v) / n).toFixed(0) + ' %')}; at the end: ${show(E, String)}`);
+    out.push(`- ${ficOf(R[0].id).badge.split('–')[1].trim()} ${R.length} × ${R[0].years}${R[0].kind === 'motor' ? '' : R[0].kind === 'világ' ? `, world engine (${R[0].focus ?? 'HUN'})` : R[0].kind === 'ciklus' ? ', module only' : ', module only, constant economy'}: ${show(N, (v) => ((100 * v) / n).toFixed(0) + ' %')}; at the end: ${show(E, String)}`);
   }
   for (const r of L) for (const b of r.bad) out.push(`- ${r.id}/${r.seed}: ${b}`); return out.join('\n');
 }
@@ -244,10 +249,10 @@ export const readRuns = (files: readonly string[]): Run[] => files.flatMap((f) =
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [cmd, ...A] = process.argv.slice(2), n = Number(A[1]), y = Number(A[2]);
   const head = `| Nyitó adatsor, eredeti / csere utáni azonosítónál, % | ${OUT.join(' | ')} |\n|---|${OUT.map(() => '---').join('|')}|`, put = (f: string, t: string): void => appendFileSync(f, t + '\n');
-  if (cmd === 'futas' && A.length >= 4) runAll(A[1], A[3], (s) => measure(A[0], s, y, A[4] !== 'allando')); else if (cmd === 'motor' && A.length >= 4) runAll(A[1], A[3], (s) => engineRun(parseFic(A[0]), s, y));
+  if (cmd === 'futas' && A.length >= 4) runAll(A[1], A[3], (s) => measure(A[0], s, y, A[4] !== 'allando')); else if (cmd === 'motor' && A.length >= 4) runAll(A[1], A[3], (s) => engineRun(parseFic(A[0]), s, y)); else if (cmd === 'vilag' && A.length >= 4) runAll(A[1], A[3], (s) => engineRun(parseFic(A[0]), s, y, undefined, A[4] ?? 'HUN'));
   else if (cmd === 'jelentes' && A.length) console.log(report(readRuns(A)));
   else if ((cmd === 'csere' || cmd === 'motorcsere') && A.length >= 4) { setStrict(true); const t = swapTable(A[0], n, (cmd === 'csere' ? soloFate : engineFate)(A[0], y)); put(A[3], [`${cmd}, ${n} futás oldalanként, ${y} év`, head, ...t].join('\n')); }
   else if (cmd === 'egyenlo' && A.length >= 4) { setStrict(true); const t = equalRuns(A[0], n, y); console.log(t); put(A[3], t); }
   else if (cmd === 'koltseg' && A.length >= 3) { for (const s of A[1].split(',')) console.log(cost(parseFic(A[0]), s, y)); }
-  else console.log('Használat: node tools/fic-lab.ts futas | motor | jelentes | csere | egyenlo | motorcsere | koltseg … (a fájl eleji leírás szerint)');
+  else console.log('Használat: node tools/fic-lab.ts futas | motor | vilag | jelentes | csere | egyenlo | motorcsere | koltseg … (a fájl eleji leírás szerint)');
 }
