@@ -9,7 +9,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), dev 
 const PACK_MIN = 32768, PACK_GAIN = 0.8, fnv = (b) => { let h = 0x811c9dc5; for (let i = 0; i < b.length; i++) { h ^= b[i]; h = Math.imul(h, 0x01000193); } return h >>> 0; };
 const packJson = (packed) => ({ name: 'pack-json', setup(b) {
   b.onLoad({ filter: /\.json$/ }, (args) => {
-    const text = JSON.stringify(JSON.parse(fs.readFileSync(args.path, 'utf8'))), raw = Buffer.from(text, 'utf8'), plain = text.replace(/[^\x00-\x7f]/g, '\\u0000').length; if (plain < PACK_MIN) return null;
+    const text = JSON.stringify(JSON.parse(fs.readFileSync(args.path, 'utf8'))), raw = Buffer.from(text, 'utf8'), plain = raw.length /* UTF-8 bájtok: a kimenet sem írja át az ékezetes betűket */; if (plain < PACK_MIN) return null;
     const b64 = zlib.deflateRawSync(raw, { level: 9 }).toString('base64'); if (b64.length > PACK_GAIN * plain) return null;
     packed.push({ file: path.relative(root, args.path), plain, b64: b64.length });
     return { contents: `import { unpack } from ${JSON.stringify(path.join(root, 'src/core/unpack.ts'))}; export default unpack(${JSON.stringify(b64)}, ${raw.length}, ${fnv(raw)});`, loader: 'js', resolveDir: path.dirname(args.path) };
@@ -17,7 +17,7 @@ const packJson = (packed) => ({ name: 'pack-json', setup(b) {
 } });
 export async function make() {
   const t0 = performance.now(), entry = dev && !usdev ? 'src/app/dev.ts' : 'src/app/main.ts', packed = [];
-  const js = await build({ entryPoints: [path.join(root, entry)], bundle: true, minify: !dev, format: 'iife', target: 'es2022', write: false, legalComments: 'none', define: { __USDEV__: String(usdev) }, loader: { '.png': 'dataurl', '.webp': 'dataurl', '.json': 'json', '.woff2': 'dataurl', '.css': 'text' }, plugins: [earthAssets(root), ...(dev ? [] : [packJson(packed)])], logLevel: 'warning' });
+  const js = await build({ entryPoints: [path.join(root, entry)], bundle: true, minify: !dev, format: 'iife', target: 'es2022', write: false, legalComments: 'none', charset: 'utf8' /* az ékezetes betűk UTF-8-ként kerülnek az oldalra, nem hat bájtos \\uXXXX alakban (az oldal fejléce UTF-8-at hirdet) */, define: { __USDEV__: String(usdev) }, loader: { '.png': 'dataurl', '.webp': 'dataurl', '.json': 'json', '.woff2': 'dataurl', '.css': 'text' }, plugins: [earthAssets(root), ...(dev ? [] : [packJson(packed)])], logLevel: 'warning' });
   const safe = js.outputFiles[0].text.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--'), html = fs.readFileSync(path.join(root, 'src/app/index.html'), 'utf8').replace('<!--APP-->', () => `<script>${safe}</script>`);
   // Az átadott oldal egyetlen HTML-fájl, amelynek mérete legfeljebb 16 MiB lehet: a kiadási build e fölött hibával áll meg (a fejlesztői buildre nem vonatkozik).
   const bytes = Buffer.byteLength(html, 'utf8'), LIMIT = 16777216;
