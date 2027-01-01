@@ -1,5 +1,6 @@
 // Light design. One motivated key per act:
-//   1. the front: late sun through a high window on the left (a spot with a window stencil),
+//   1. the front: late sun through a high window on the left (a spot with a soft-edged pool of light; the
+//      window's own stencil only parts the light in the air),
 //   2. inside: the same sun, but only what squeezes between the front pipes and through the carving,
 //   3. the console: the small lamp on the music desk.
 // Everything else (a cool rim from the right, what the lit floor and the lit boards throw back, a
@@ -108,7 +109,7 @@ const ENV_INSIDE = /* glsl */ `
     c += vec3( 0.11, 0.075, 0.042 ) * ( 1.0 - smoothstep( -60.0, -12.0, el ) ) * ( 1.0 - smoothstep( 30.0, 110.0, abs( az ) ) );
     float front = ( 1.0 - smoothstep( 40.0, 80.0, abs( az ) ) ) * smoothstep( -30.0, -10.0, el ) * ( 1.0 - smoothstep( 25.0, 50.0, el ) );
     float slit = smoothstep( 0.7, 0.95, abs( fract( az / 6.0 ) * 2.0 - 1.0 ) );
-    c += vec3( 1.0, 0.86, 0.66 ) * 4.0 * front * ( 0.03 + slit ) * ( 0.5 + 0.5 * smoothstep( 20.0, -40.0, az ) );
+    c += vec3( 1.0, 0.86, 0.66 ) * 4.0 * front * ( 0.03 + slit ) * ( 1.0 - 0.5 * smoothstep( -40.0, 20.0, az ) );
     gl_FragColor = vec4( c, 1.0 );
   }`;
 
@@ -146,15 +147,15 @@ const col = (r, g, b) => new Color().setRGB(r, g, b);
 export function buildLights(scene, tier, textures) {
   // The sun through the window. It is the first spot light of the scene: the material hook and the
   // air both take its matrix, and three puts lights that cast shadows and carry a map first.
-  // Its edge is the window's own (the stencil), so the cone itself ends hard, outside the stencil.
+  // Its edge is that of the pool of light (the map), so the cone itself ends hard, outside it.
   const key = new SpotLight(col(1.0, 0.8, 0.54), 3.0, 0, KEY.angle, 0.06, 0);
   key.name = 'key';
   key.position.fromArray(KEY.position);
   key.target.position.fromArray(KEY.target);
-  key.map = textures.cookie;
+  key.map = textures.sun;
   key.castShadow = tier.shadows;
   // The map size must never be zero, even on the tier that renders no shadow map: three takes the
-  // aspect of the light's camera from it, and that camera also projects the window stencil, the
+  // aspect of the light's camera from it, and that camera also projects the pool of light, the
   // light in the air and the baked mask.
   const size = tier.keyShadow || 1024;
   key.shadow.mapSize.set(size, size);

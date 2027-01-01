@@ -56,7 +56,7 @@ export function* buildRoom(materials, tier) {
 
   // ---- walls and piers
   const wall = new Geo();
-  // The west wall stays dark: only what spills past the case reaches it.
+  // The west wall is kept dark by its own tone: it takes no shadow (see below), so the sun reaches all of it.
   wall.fan(
     [
       [-22, y0, R.wallZ],
@@ -117,7 +117,9 @@ export function* buildRoom(materials, tier) {
       wall.xform(v0, new Matrix4().makeTranslation(s * R.pierX, onDais ? 0 : y0, z));
     }
   }
-  mesh(wall, materials.wall, 'walls', true);
+  // (They throw no shadow: that of the second pier would lie across the left-hand tower. And they take none: that
+  // of the case would stand beside the organ as a hard black shape.)
+  mesh(wall, materials.wall, 'walls').receiveShadow = false;
   yield;
 
   // ---- pews on both sides of the aisle. They face the altar, so from the west end the camera

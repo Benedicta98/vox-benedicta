@@ -295,6 +295,9 @@ export function createOrganJourney(canvas, { quality = 'high', steady = false, s
     // what the low tier's silhouette of the front is made of
     front.traverse((o) => (o.userData.front = true));
     yield;
+    // (the board behind the carving throws no shadow into the case, and is no part of that silhouette)
+    add(yield* kase.ground.slowly(), M.ground, 'ground', front, false);
+    yield;
 
     // ---- inside
     const inner = yield* buildInterior(t.detail);

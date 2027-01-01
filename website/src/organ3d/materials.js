@@ -61,13 +61,14 @@ const GATE_PARS = /* glsl */ `
 
 // What the nave holds besides the sun: dusk from the windows of the right-hand wall, a fainter return
 // from the sunlit side, and what comes down the nave from the east end. It fades towards the west wall
-// behind the organ (which stays dark but for the spill of the sun) and up into the vault.
+// behind the organ (a fifth of it is left there: enough that the corners the sun does not reach are dim
+// stone, not black holes) and up into the vault.
 const ROOM_PARS = /* glsl */ `
   vec3 organRoomFill( vec3 p, vec3 n ) {
     float right = max( dot( n, vec3( 0.889, 0.346, 0.296 ) ), 0.0 );
     float left = max( dot( n, vec3( - 0.902, 0.251, 0.351 ) ), 0.0 );
     float east = max( dot( n, vec3( 0.0, 0.196, 0.981 ) ), 0.0 );
-    float reach = smoothstep( - 3.7, 1.6, p.z ) * ( 1.0 - 0.75 * smoothstep( 18.0, 44.0, p.z ) ) * ( 1.0 - smoothstep( 7.0, 19.0, p.y ) );
+    float reach = mix( 0.2, 1.0, smoothstep( - 3.7, 1.6, p.z ) ) * ( 1.0 - 0.75 * smoothstep( 18.0, 44.0, p.z ) ) * ( 1.0 - smoothstep( 7.0, 19.0, p.y ) );
     return ( vec3( 0.4, 0.55, 0.92 ) * ( 0.95 * right + 0.5 * east ) + vec3( 0.8, 0.66, 0.52 ) * 0.22 * left + vec3( 0.32, 0.4, 0.58 ) * 0.05 ) * reach;
   }`;
 
@@ -152,6 +153,10 @@ export function makeHook(shared) {
             pipe ? '\nfloat organLow = 1.0 - smoothstep( 0.03, 0.44, vWPos.y - vPipe.x );\ndiffuseColor.rgb *= 1.0 - 0.24 * organLow;' : ''
           }`,
         )
+        .replace(
+          '#include <normal_fragment_maps>',
+          '#include <normal_fragment_maps>\nif ( ! ( dot( normal, normal ) > 0.5 ) ) normal = normalize( vViewPosition );',
+        )
         .replace('#include <lights_fragment_begin>', room ? LIGHTS.room : LIGHTS.plain)
         // A shoulder for everything that is lit rather than a light itself. Polished tin mirrors a
         // window many times brighter than the rest of the church: on film that band comes out a
@@ -160,6 +165,8 @@ export function makeHook(shared) {
         .replace(
           '#include <opaque_fragment>',
           `{
+            // a value that is not a number would take all four samples of its pixel with it, and then its neighbours in the glow
+            if ( ! ( dot( outgoingLight, vec3( 1.0 ) ) >= 0.0 ) ) outgoingLight = diffuseColor.rgb * 0.05;
             float organPeak = max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) );
             if ( organPeak > 0.55 ) outgoingLight *= ( 0.55 + 0.5 * ( 1.0 - exp( - ( organPeak - 0.55 ) / 0.5 ) ) ) / organPeak;
           }
@@ -256,6 +263,16 @@ export function makeMaterials(tier, textures, env, shared) {
       },
       { shell: true },
     ),
+    // The board behind the gilded carving: the same timber, oiled to a warmer, redder tone.
+    ground: S({
+      color: lin(1.0, 0.62, 0.42),
+      map: T.walnut.map,
+      roughnessMap: T.walnut.roughnessMap,
+      roughness: 0.8,
+      normalMap: T.walnut.normalMap,
+      normalScale: v2(0.4),
+      envMapIntensity: 0.5,
+    }),
     // Console: the same timber, French polished; a thin clear coat over the grain catches the lamp.
     walnutPolished: P({
       color: lin(0.9, 0.87, 0.84),

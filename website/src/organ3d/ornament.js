@@ -1,7 +1,7 @@
 // Pipe shades: the pierced, gilded carving that closes the space between the pipe tops and
 // the cornice. They are real geometry (scrolls and leaves cut out of a board and bevelled),
-// not a texture with holes: the bevels are what catches the window light, and through the
-// piercing one sees the dark of the organ.
+// not a texture with holes: the bevels are what catches the window light, and behind the
+// piercing lies a dark wooden board (buildGround).
 import { ExtrudeGeometry, Shape, Vector2 } from 'three';
 import { rng } from './util.js';
 
@@ -188,12 +188,39 @@ function design(width, edge, seed, detail) {
 }
 
 /**
+ * Cuts a triangle into pieces narrow enough to follow the curve of a tower. A long flat one (the ribbon along the
+ * pipe tops, the bar under the cornice) would run straight through the inside of it. An edge is always halved,
+ * and only if it is too long itself, so two neighbours cut their common edge at the same points and no gap opens.
+ */
+function pieces(corners) {
+  const WIDEST = 0.05;
+  const done = [];
+  const open = [corners];
+  while (open.length) {
+    const t = open.pop();
+    const span = [0, 1, 2].map((k) => Math.abs(t[(k + 1) % 3].x - t[k].x));
+    const k = span.indexOf(Math.max(...span));
+    if (span[k] <= WIDEST) {
+      done.push(t);
+      continue;
+    }
+    const a = t[k],
+      b = t[(k + 1) % 3],
+      c = t[(k + 2) % 3];
+    const m = {};
+    for (const key of Object.keys(a)) m[key] = (a[key] + b[key]) / 2;
+    open.push([a, m, c], [m, b, c]);
+  }
+  return done;
+}
+
+/**
  * Builds the carving as geometry. `place(u, y, out)` maps panel coordinates to the world and
  * returns the angle by which normals have to be turned (towers bend the panel round).
  * A generator: a panel has a hundred outlines and more, and extruding them all at once would hold
  * the page for a tenth of a second, so they go through a few at a time with a yield between.
  */
-export function* buildShade(g, { width, edge, seed, detail, place }) {
+export function* buildShade(g, { width, edge, seed, detail, place, bend = false }) {
   const outlines = design(width, edge, seed, detail);
   const depth = 0.012;
   const o = { x: 0, y: 0, z: 0, a: 0, sx: 1 };
@@ -214,27 +241,76 @@ export function* buildShade(g, { width, edge, seed, detail, place }) {
     });
     const P = geo.attributes.position,
       N = geo.attributes.normal;
-    // The back of the carving is never seen: leave it out.
+    const put = (q) => {
+      // Height above the ground of the board, 0 to 1: the sunk parts are darker, as gilding is in the hollows.
+      const h = Math.min(1, Math.max(0, q.z / depth));
+      // Leaf over red bole: the ridges are burnished bright, the hollows keep the dark warmth of the ground.
+      const c = [0.3 + 0.7 * h, 0.22 + 0.78 * h, 0.14 + 0.86 * h];
+      place(q.x, q.y, q.z, o);
+      const ca = Math.cos(o.a),
+        sa = Math.sin(o.a);
+      const nx = q.nx * (o.sx || 1);
+      return g.v(o.x, o.y, o.z, nx * ca + q.nz * sa, q.ny, -nx * sa + q.nz * ca, q.x, q.y, c);
+    };
     for (let i = 0; i < P.count; i += 3) {
+      // the back of the carving is never seen: leave it out
       if (N.getZ(i) + N.getZ(i + 1) + N.getZ(i + 2) < -0.6) continue;
-      for (let k = 0; k < 3; k++) {
+      // Three corners in one line have no area and no normal, but bent round a tower they have an area. A normal of
+      // nought is no number once a graphics card has normalised it, and one such pixel spreads into a black square
+      // in the glow. All of them lie on the flat faces of the board: their normal is that of the front.
+      const none = Math.hypot(N.getX(i), N.getY(i), N.getZ(i)) < 1e-6;
+      if (none && P.getZ(i) < 0) continue;
+      const corners = [0, 1, 2].map((k) => {
         // a mirrored panel (the left-hand fields) is wound the other way round, or it would show its back
-        const j = i + (mirrored && k ? 3 - k : k);
-        const zf = P.getZ(j);
-        // Height above the ground of the board, 0 to 1: the sunk parts are darker, as gilding is in the hollows.
-        const h = Math.min(1, Math.max(0, zf / depth));
-        // Leaf over red bole: the ridges are burnished bright, the hollows keep the dark warmth of the ground.
-        const c = [0.3 + 0.7 * h, 0.22 + 0.78 * h, 0.14 + 0.86 * h];
-        place(P.getX(j), P.getY(j), zf, o);
-        const ca = Math.cos(o.a),
-          sa = Math.sin(o.a);
-        const nx = N.getX(j) * (o.sx || 1),
-          nz = N.getZ(j);
-        const id = g.v(o.x, o.y, o.z, nx * ca + nz * sa, N.getY(j), -nx * sa + nz * ca, P.getX(j), P.getY(j), c);
-        g.idx.push(id);
-      }
+        const q = i + (mirrored && k ? 3 - k : k);
+        return { x: P.getX(q), y: P.getY(q), z: P.getZ(q), nx: none ? 0 : N.getX(q), ny: none ? 0 : N.getY(q), nz: none ? 1 : N.getZ(q) };
+      });
+      for (const t of bend ? pieces(corners) : [corners]) g.idx.push(put(t[0]), put(t[1]), put(t[2]));
     }
     geo.dispose();
     yield;
+  }
+}
+
+/**
+ * The board the carving lies on: a thin sheet of the case's own timber, one skin facing the nave. Without
+ * it one looks through the carving into the dark of the case, and from the aisle the gilding hangs in black
+ * holes. It is made apart from the carving because, seen from inside, it is not there: the sun still
+ * comes in between the scrolls.
+ */
+export function buildGround(g, { width, edge, place, lip = 0 }) {
+  const o = { x: 0, y: 0, z: 0, a: 0, sx: 1 };
+  const columns = Math.max(8, Math.round(width / 0.03));
+  const back = -0.006;
+  const first = g.nv;
+  for (let i = 0; i <= columns; i++) {
+    const u = (width * i) / columns;
+    // it ends behind the ribbon that runs along the pipe tops
+    for (const y of [0, edge(u) + 0.011]) {
+      place(u, y, back, o);
+      // the wood stands upright: its grain runs along the pipes
+      g.v(o.x, o.y, o.z, Math.sin(o.a), 0, Math.cos(o.a), o.y, u, 1);
+    }
+  }
+  for (let i = 0; i < columns; i++) {
+    const a = first + i * 2;
+    // a mirrored panel (the left-hand fields) is wound the other way round
+    if (o.sx < 0) g.quad(a, a + 2, a + 3, a + 1);
+    else g.quad(a + 1, a + 3, a + 2, a);
+  }
+  if (!lip) return;
+  // On a tower the cornice stands further out than the carving: a soffit closes the slit between them, into which
+  // the camera looks from below.
+  const under = g.nv;
+  for (let i = 0; i <= columns; i++) {
+    const u = (width * i) / columns;
+    for (const z of [back, lip]) {
+      place(u, 0, z, o);
+      g.v(o.x, o.y, o.z, 0, -1, 0, z, u, 0.6);
+    }
+  }
+  for (let i = 0; i < columns; i++) {
+    const a = under + i * 2;
+    g.quad(a, a + 2, a + 3, a + 1);
   }
 }

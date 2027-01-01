@@ -596,12 +596,10 @@ function lancet(g, x, y, w, h) {
 }
 
 /**
- * What the key light passes through: a tall window of three lancets with leaded quarries and iron
- * saddle bars. It is the stencil of the light on the organ and of the shafts in the air, so it
- * decides how the light reads: the stone between the lancets is wide enough to throw two clear
- * shadows across the front and to part the light in the air into three shafts, and the edges are
- * only as soft as the sun makes them at that distance (a hand's breadth). The sill is high: the
- * light fades before it reaches the floor and leaves the console to its lamp.
+ * What the key light passes through on its way through the air: a tall window of three lancets with
+ * leaded quarries. The stone between the lancets is wide enough to part the light into three shafts.
+ * On the organ itself this stencil would lie as dark bars and blots across the bright pipes, which
+ * read as a fault of the picture, not as a window: what falls on the surfaces is sunPool(), below.
  */
 export function windowCookie(size = 512, seed = 3) {
   const r = rng(seed);
@@ -613,6 +611,10 @@ export function windowCookie(size = 512, seed = 3) {
   // canvas y runs downwards; draw with y up
   g.translate(0, size);
   g.scale(1, -1);
+  // the window fills the middle of the lamp's cone, which is wider than it (KEY in plan.js)
+  g.translate(size / 2, size / 2);
+  g.scale(0.79, 0.79);
+  g.translate(-size / 2, -size / 2);
   const lights = 3;
   const margin = size * 0.085,
     gap = size * 0.1;
@@ -647,13 +649,43 @@ export function windowCookie(size = 512, seed = 3) {
         g.fill();
       }
     }
-    // saddle bars: three to a light, thick enough to survive the softening as faint cross shadows
-    g.fillStyle = 'rgba(0,0,0,0.8)';
-    for (const at of [0.27, 0.45, 0.63]) g.fillRect(x, size * at, w, size * 0.016);
     g.restore();
   }
   g.restore();
-  return toTexture(softened(c, 3), { srgb: true, repeat: false, aniso: 1, mips: false });
+  // The outer lights go out towards the walls, and every edge is as wide as a shaft is by the time it has come
+  // down the nave: a sharp one would cut the picture in two, lit haze on this side and black on the other.
+  g.globalCompositeOperation = 'multiply';
+  const fade = g.createLinearGradient(0, 0, size, 0);
+  fade.addColorStop(0.1, '#000');
+  fade.addColorStop(0.39, '#fff');
+  fade.addColorStop(0.61, '#fff');
+  fade.addColorStop(0.9, '#000');
+  g.fillStyle = fade;
+  g.fillRect(0, 0, size, size);
+  return toTexture(softened(softened(c, 20), 9), { srgb: true, repeat: false, aniso: 1, mips: false });
+}
+
+/**
+ * The same sunlight where it lands on the organ and the wall: the three lancets have run together
+ * into one pool. It is even across the whole front, and it only falls off, slowly, outside it: to
+ * both sides, into the vault, and downwards, where the sill keeps it from the floor and leaves the
+ * console to its lamp. Nothing in it may have an edge that shows on a pipe.
+ */
+export function* sunPool(size = 64) {
+  const c = yield* paint(size, size, (x, y, o) => {
+    const u = (x + 0.5) / size - 0.5,
+      v = 1 - (y + 0.5) / size;
+    // Round, because the cone of the lamp is round: it must have nothing left to cut off at its rim, or the wall
+    // beside the organ shows the cut as a black disc. The whole front lies inside 0.72.
+    const around = 1 - smoothstep(0.7, 0.98, 2 * Math.hypot(u, v - 0.5));
+    const sill = (0.1 + 0.9 * smoothstep(0.17, 0.37, v)) * smoothstep(0.12, 0.18, v);
+    const light = around * sill;
+    // the warmth of old glass, a little deeper where the light is going out
+    o[0] = 255 * Math.pow(light, 1 / 2.2);
+    o[1] = 255 * Math.pow(light * (0.86 + 0.06 * light), 1 / 2.2);
+    o[2] = 255 * Math.pow(light * (0.62 + 0.12 * light), 1 / 2.2);
+  });
+  return toTexture(c, { srgb: true, repeat: false, aniso: 1, mips: false });
 }
 
 /** A narrower stencil for the patch of window light that lies on the nave floor. */
@@ -793,6 +825,8 @@ export function textureSteps(renderer, scale, out) {
       out.knobs = knobFaces(97);
       yield;
       out.cookie = windowCookie(scale < 1 ? 256 : 512);
+      yield;
+      out.sun = yield* sunPool();
       out.floorCookie = floorCookie(256);
     },
   ];

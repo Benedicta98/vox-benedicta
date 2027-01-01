@@ -175,8 +175,8 @@ export function gates(pipes) {
 
 /**
  * The church around the instrument: a nave seen from its west end. The organ stands on a dais one
- * step above the nave floor, against the west wall; the arcade piers are spaced so that the sun
- * from the high window passes cleanly between two of them.
+ * step above the nave floor, against the west wall. (The second pier on the left stands in the way of
+ * the sun from the high window: the piers throw no shadow, see room.js.)
  */
 export const ROOM = {
   naveY: -0.32,
@@ -191,7 +191,7 @@ export const ROOM = {
 };
 
 /** The window the key light comes through, high on the left of the nave, and where it is aimed. */
-export const KEY = { position: [-6.4, 14.0, 18.0], target: [-0.3, 5.35, 0], angle: 0.215 };
+export const KEY = { position: [-6.4, 14.0, 18.0], target: [-0.3, 5.35, 0], angle: 0.27 };
 
 /** The second light of the same window: the patch of sun that lies across the aisle, between the first pews and the dais. */
 export const FLOOR_SUN = { position: [-8.5, 13, 28], target: [-0.5, ROOM.naveY, 5.4], angle: 0.1 };

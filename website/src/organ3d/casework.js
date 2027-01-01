@@ -5,7 +5,7 @@
 import { Matrix4 } from 'three';
 import { Geo, arcPts } from './util.js';
 import { PLAN } from './plan.js';
-import { buildShade } from './ornament.js';
+import { buildGround, buildShade } from './ornament.js';
 
 const V = (x, y, z) => ({ x, y, z });
 const RX = new Matrix4().makeRotationX(Math.PI / 2);
@@ -240,12 +240,13 @@ function dentils(g, cx, r, y, h, a1 = Math.PI / 2) {
 
 /**
  * Builds the case. `fields` comes from facadePipes() and tells where the pipe tops are.
- * Returns two geometries: walnut and gold. A generator: it yields between its parts (index.js).
+ * Returns three geometries: walnut, gold, and the board behind the carving. A generator: it yields between its parts (index.js).
  */
 export function* buildCase(fields, detail) {
   const w = new Geo();
   w.vary = 0.16;
   const gold = new Geo();
+  const ground = new Geo();
   const H = PLAN.halfW,
     D = PLAN.depth,
     nx = PLAN.niche.halfW;
@@ -451,11 +452,13 @@ export function* buildCase(fields, detail) {
       const rs = f.radius + f.dias[0] / 2 + 0.018;
       const aMax = (88 * Math.PI) / 180;
       const pts = f.tops.map((t) => ({ u: (t.u / f.radius + aMax) * rs, y: t.y - f.shadeY - drop }));
-      yield* buildShade(gold, {
+      const panel = {
         width: 2 * aMax * rs,
         edge: interp(pts),
         seed: f.cx < 0 ? seed + 1 : seed, // the two side towers are a pair, not copies
         detail,
+        bend: true,
+        lip: f.radius + 0.14 - rs, // as far as the lower edge of the cornice
         place: (u, y, z, o) => {
           const a = u / rs - aMax;
           o.x = f.cx + (rs + z) * Math.sin(a);
@@ -464,10 +467,12 @@ export function* buildCase(fields, detail) {
           o.a = a;
           o.sx = 1;
         },
-      });
+      };
+      yield* buildShade(gold, panel);
+      buildGround(ground, panel);
     } else {
       const pts = f.tops.map((t) => ({ u: t.u, y: t.y - f.shadeY - drop }));
-      yield* buildShade(gold, {
+      const panel = {
         width: f.x1 - f.x0,
         edge: interp(pts),
         seed: seed + (f.side < 0 ? 0 : 3),
@@ -479,10 +484,12 @@ export function* buildCase(fields, detail) {
           o.a = 0;
           o.sx = f.side;
         },
-      });
+      };
+      yield* buildShade(gold, panel);
+      buildGround(ground, panel);
     }
   }
-  return { wood: w, gold };
+  return { wood: w, gold, ground };
 }
 
 /** Straight-line interpolation through the pipe tops, held level beyond the outermost pipes. */

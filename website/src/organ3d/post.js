@@ -45,6 +45,14 @@ const DEPTH_FN = /* glsl */ `
     return 2.0 * uNearFar.x * uNearFar.y / ( uNearFar.y + uNearFar.x - z * ( uNearFar.y - uNearFar.x ) );
   }`;
 
+// A colour a pass may go on working with. A value that is not a number (a graphics card may return one where
+// another returns nought) ends as nought in its own pixel: let through, the blurs of the lens and the glow would
+// spread it into a black square. The bits are asked, not the number: a compiler may take a comparison with such a
+// value to be whatever makes the program shorter.
+const SOUND_FN = /* glsl */ `
+  float sound( float x ) { return ( floatBitsToUint( x ) & 0x7f800000u ) == 0x7f800000u ? 0.0 : clamp( x, 0.0, 24.0 ); }
+  vec3 sound( vec3 c ) { return vec3( sound( c.r ), sound( c.g ), sound( c.b ) ); }`;
+
 // ---------------------------------------------------------------- air and occlusion ----
 const AIR_FRAG = /* glsl */ `
   varying vec2 vUv;
@@ -65,6 +73,7 @@ const AIR_FRAG = /* glsl */ `
   uniform vec2 uTexel; // one texel of the depth buffer
   uniform float uSeed;
 
+  ${SOUND_FN}
   float ign( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( 0.06711056, 0.00583715 ) ) ) ); }
   float insideCase( vec3 p ) {
     return step( p.z, uGate.y ) * step( abs( p.x ), uGate.z ) * step( uGate.w, p.y );
@@ -152,7 +161,8 @@ const AIR_FRAG = /* glsl */ `
     #ifdef AO_TAPS
       if ( depth < 0.99999 ) shade *= occlusion( vp, jitter );
     #endif
-    gl_FragColor = vec4( acc, shade );
+    // no haze and no shade rather than a black patch, should one of them ever not be a number
+    gl_FragColor = vec4( sound( acc ), 1.0 - sound( 1.0 - shade ) );
   }`;
 
 // The march has one jittered ray per pixel; a depth-aware blur, run twice, hides the jitter without
@@ -208,12 +218,13 @@ const COMBINE_FRAG = /* glsl */ `
   uniform vec3 uLens; // x: focus distance, y: blur diameter in pixels per unit of ( 1/focus - 1/distance ), z: largest radius
   ${DEPTH_FN}
   ${AIR_UP_FN}
+  ${SOUND_FN}
   void main() {
     vec3 col = texture2D( tScene, vUv ).rgb;
     float z = viewZ( texture2D( tDepth, vUv ).x );
     vec4 air = airAt( vUv, z );
     // one bad pixel (a runaway highlight on a sliver) must not be smeared by the lens or the glow
-    col = min( col * air.a + air.rgb, vec3( 24.0 ) );
+    col = sound( col * air.a + air.rgb );
     // thin lens: the blur circle grows with the difference of the reciprocal distances; negative in front of the focus
     float coc = clamp( 0.5 * uLens.y * ( 1.0 / uLens.x - 1.0 / z ), - uLens.z, uLens.z );
     gl_FragColor = vec4( col, coc );
@@ -256,12 +267,13 @@ const BLOOM_DOWN_FRAG = /* glsl */ `
   uniform sampler2D tSrc;
   uniform vec2 uTexel;
   uniform float uThreshold; // < 0: plain downsample
+  ${SOUND_FN}
   void main() {
-    vec3 c = texture2D( tSrc, vUv ).rgb * 4.0;
-    c += texture2D( tSrc, vUv + uTexel * vec2( 1.0, 1.0 ) ).rgb;
-    c += texture2D( tSrc, vUv + uTexel * vec2( -1.0, 1.0 ) ).rgb;
-    c += texture2D( tSrc, vUv + uTexel * vec2( 1.0, -1.0 ) ).rgb;
-    c += texture2D( tSrc, vUv + uTexel * vec2( -1.0, -1.0 ) ).rgb;
+    vec3 c = sound( texture2D( tSrc, vUv ).rgb ) * 4.0;
+    c += sound( texture2D( tSrc, vUv + uTexel * vec2( 1.0, 1.0 ) ).rgb );
+    c += sound( texture2D( tSrc, vUv + uTexel * vec2( -1.0, 1.0 ) ).rgb );
+    c += sound( texture2D( tSrc, vUv + uTexel * vec2( 1.0, -1.0 ) ).rgb );
+    c += sound( texture2D( tSrc, vUv + uTexel * vec2( -1.0, -1.0 ) ).rgb );
     c /= 8.0;
     if ( uThreshold >= 0.0 ) {
       // only what the film could not hold glows; the threshold sits above the brightest tin
@@ -323,12 +335,13 @@ const FILM_FRAG = /* glsl */ `
     ${DEPTH_FN}
     ${AIR_UP_FN}
   #endif
+  ${SOUND_FN}
   vec3 fetch( vec2 uv ) {
     #ifdef INLINE_COMBINE
       vec4 air = airAt( uv, viewZ( texture2D( tDepth, uv ).x ) );
-      return texture2D( tColor, uv ).rgb * air.a + air.rgb;
+      return sound( texture2D( tColor, uv ).rgb * air.a + air.rgb );
     #else
-      return texture2D( tColor, uv ).rgb;
+      return sound( texture2D( tColor, uv ).rgb );
     #endif
   }
   void main() {
