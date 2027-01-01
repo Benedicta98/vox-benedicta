@@ -810,6 +810,42 @@ mindig a „legszorosabb a végén” sorrendet használja. A műsorvezetők mö
 képkivágási csomag javítja). A tévé mondatai csak magyarul vannak. A földgömb a mai mandátumbirtokosokat mutatja, nem
 a kiválasztott régi választásét. A csomag 60 KB-tal növelte az oldalt (a tervezett 50 helyett).
 
+### Földgömb: dátumot követő fény, légkör, felhők, városfények, új felszín
+
+A földgömb megjelenítője rétegekre lett bontva (`src/globe/`: kamera, felszín, vonalak, jelölők, égbolt, fény), és
+ezekre épült az új látvány:
+
+- **Fény.** A nap deklinációja a szimulált napot követi (`w.day`; januárban a sarkvidék sötét). A napszak nem
+  szimulált érték: csak megjelenítés, ezért óraidő sehol nem áll; a fény a megnézett ország felé fordul, majd lassan
+  sodródik. **Az olvashatóság elsőbbséget élvez:** az éjszakai sötétítés országközelben és minden adatréteg alatt
+  megszűnik.
+- **Éjszakai oldal városfényekkel:** a `cities.json` városai és a 3154 magyar település a népességük szerint.
+- **Légkör** (peremfény, a terminátor vörösödése, távlati pára), **két sodródó felhőréteg** önárnyékkal és
+  talajárnyékkal. A felhő díszítés, nem adat: közelről és adatréteg fölött eltűnik, alacsony minőségen nincs.
+- **Felszín:** hóhatár szélesség és szárazság szerint, élesebb domborzat, napcsillanás; országközelben sima, tervezett
+  térképstílusra vált (a kijelölt vagy a játszott ország világosabb). A városjelek és felirataik közti eltérés a
+  legközelebbi nézetben 42 képpontról 0-ra csökkent.
+- **Valódi műholdképek útja készen áll:** ha a `data/geo/earth-day.webp`, `earth-night.webp` vagy `earth-height.png`
+  létezik, a build beágyazza és a földgömb ezeket használja; ma egyik sincs, a felszín számított.
+- **Nincs fölösleges rajzolás:** a domborzati nézet nem festődik újra 28 naponként; díszítő mozgás legfeljebb
+  másodpercenként 30 képkockával fut, és országközelben, adatréteg alatt, illetve „kevesebb” vagy „kikapcsolt”
+  mozgásnál megáll (kikapcsolt mozgásnál a kameraút egy ugrás).
+
+| Ellenőrzés | Eredmény |
+|---|---|
+| `tests/globe.test.ts` (9 teszt, új) és a vezető futása az összefésült fán | `globe` + `ui-base` + `chronicle`: 27, mind átmegy; a motor nem változott (`usa-golden` az ügynök futásában változatlan) |
+| A szétbontás nem változtatott a képen | 36 nézet (6 kamera × 3 réteg × alacsony/magas minőség) képpontra azonos a bontás előtt és után |
+| Képkockaköltség az előzőhöz képest (régi és új felváltva, szoftveres megjelenítőn, 7 mérés mediánja) | **alacsony minőség:** 0,64–1,24 (asztali), 0,94–1,13 (telefon); **közepes:** 0,93–1,72 (asztali), 1,07–2,07 (telefon); **magas:** 0,98–2,04 (asztali), 1,05–1,87 (telefon). A legnagyobb többlet a bolygónézetben van (felhők, légkör); adatréteg alatt 0,93–1,30 |
+| Rajzolás teljes sebességű szimuláció alatt (5 másodperces ablakok) | domborzat országközelben: 0 rajzolás 486 nap alatt; adatréteg: 5–7 rajzolás 213–258 nap alatt (csak színváltozáskor) |
+| Indulási idő | ezen a gépen **nem lett gyorsabb** (kb. 6,1 → 6,8 s): a felszín kiszámítása a processzorról a grafikus kártyára került, amely itt szoftveres |
+| A vezető saját menetei az összefésült oldalon | valódi kezdőképernyő és kattintások: asztali 1440×860 világos (magas minőség) és telefon 390×844 sötét (közepes): kezdőképernyő, világ, távoli nézet, kijelölt ország, saját ország; a világkrónika időutazása az új földgömbbel (asztali sötét, 2012 és 2040, mind az öt fül); álló óránál 5 másodperc alatt 5–10 apró DOM-változás (nincs rejtett újrarajzolás); 0 konzolhiba |
+
+**Ismert korlátok.** Műholdképek nélkül a felszín nem fotószerű: 1440×720 pontos magasságtérképből és kézzel
+elhelyezett éghajlati övekből számított közelítés. Közepes és magas minőségen a bolygónézet akár kétszer annyiba
+kerül, mint korábban; gyenge eszközön ezt a minőségszabályzónak kell kezelnie. A folyók vonala durva (a Duna
+Komáromnál átlépi a határvonalat). A textúrák az induláskor érvényes minőségi fokozaton készülnek. Valódi grafikus
+kártyán, telefonon és az Android-alkalmazásban semmi nem lett mérve. A csomag 12,6 KB-tal növelte az oldalt.
+
 ## Kimenetelek szórása
 
 `node tools/montecarlo.ts HUN 30 12`, a 2027. januári kiindulópontból, játékos nélkül.

@@ -89,7 +89,7 @@ export class Stage {
   // ---------- képkocka ----------
   frame(now: number, dt: number, visible: boolean): void {
     if (!this.r || this.failed || !visible || this.quality === 'off') { if (this.tv?.ready && this.quality === 'off') this.tv.update(Math.min(0.2, dt)); this.lastDrew = false; return; }
-    if (this.lastDrew) { const d = now - this.last; this.ema += (Math.min(4000, d) - this.ema) * (d > 400 ? 0.7 : 0.08); this.govern(); } this.last = now; this.time += dt; if (this.W !== this.gl.parentElement!.clientWidth || this.H !== this.gl.parentElement!.clientHeight) this.resize();
+    if (this.lastDrew) { const d = now - this.last; this.ema += (Math.min(4000, d) - this.ema) * (d > 400 ? 0.7 : 0.08); this.govern(); } this.last = now; this.time += dt; if (this.W !== this.gl.clientWidth || this.H !== this.gl.clientHeight) this.resize();
     if (this.tv?.ready && this.place === 'tv') { let q = Math.min(1, dt); while (q > 0) { this.tv.update(Math.min(0.1, q)); q -= 0.1; } }
     if (now < this.next) { this.lastDrew = false; return; } const t0 = performance.now(); let drew = false; this.r.resize(this.gl.width, this.gl.height);
     if (this.place === 'globe') { if (this.globe.dirty || this.globe.moving || this.globe.spin || this.globe.pings.length || this.globe.links.length || this.still < 3) { const mv = this.globe.draw(this.time, Math.min(0.25, dt)); this.still = mv ? 0 : this.still + 1; if (mv) this.globe.dirty = true; this.over(); drew = true; } }

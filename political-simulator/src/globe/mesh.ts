@@ -46,3 +46,9 @@ export function arcOwners(): Int32Array { if (owners) return owners; const o = n
 export function borderLines(): Lines { const L = new Lines(), o = arcOwners(), A = arcs(); A.forEach((p, i) => { const a = o[2 * i], b = o[2 * i + 1]; if (a < 0) return; if (b < 0 && p.length > 3 && Math.abs(Math.abs(p[0]) - 180) < 1e-6 && Math.abs(Math.abs(p[p.length - 2]) - 180) < 1e-6) return; if (b < 0 && p[1] < -89.5) return; L.add(p, b < 0 ? 0 : GEO.regions[a].c === GEO.regions[b].c ? 2 : 1); }); return L; }
 export function countryOutline(c: string): Lines { const L = new Lines(), o = arcOwners(); arcs().forEach((p, i) => { const a = o[2 * i], b = o[2 * i + 1], A = a >= 0 && GEO.regions[a].c === c, B = b >= 0 && GEO.regions[b].c === c; if (A !== B) L.add(p, 4); }); return L; }
 export function regionOutline(i: number): Lines { const L = new Lines(); for (const poly of GEO.regions[i].a) for (const r of poly) L.add(ring(r), 4, true); return L; }
+/** sima vonal a megadott pontokon át (Catmull–Rom): a durván egyszerűsített folyóvonalak közelről sem törnek meg élesen */
+export function curve(p: number[], k = 6): number[] {
+  const n = p.length / 2, o: number[] = []; if (n < 3) return p; const at = (i: number, c: number): number => p[2 * Math.max(0, Math.min(n - 1, i)) + c];
+  for (let i = 0; i < n - 1; i++) for (let s = 0; s < k; s++) { const t = s / k; for (const c of [0, 1]) { const a = at(i - 1, c), b = at(i, c), d = at(i + 1, c), e = at(i + 2, c); o.push(b + 0.5 * t * (d - a + t * (2 * a - 5 * b + 4 * d - e + t * (3 * (b - d) + e - a)))); } }
+  o.push(p[2 * n - 2], p[2 * n - 1]); return o;
+}
