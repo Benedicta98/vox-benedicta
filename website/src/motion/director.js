@@ -120,6 +120,9 @@ export function direct(canvas) {
                 h: pic.h,
                 x: w / h > 0.8 ? part.x : part.px,
                 y: part.y,
+                // A portrait on a narrow window: so small that its head ends where the words begin (Scene.jsx),
+                // and never more than four fifths of the height, or the sides of the head would be cut.
+                span: part.head && part.free > 0 && w / h <= 0.8 ? Math.min(0.8, part.free / part.head / h) : 1,
                 part: /-p\.webp$/.test(src) ? part.part : undefined,
                 top,
                 bottom: r.bottom,

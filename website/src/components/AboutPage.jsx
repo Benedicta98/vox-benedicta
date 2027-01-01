@@ -308,7 +308,7 @@ function AboutPage({ lang, portraits, timelinePhotos }) {
             <a href="#plans">{k.futureAnchor[lang]}</a>
           </nav>
         </div>
-        <figure className="kb-portrait bio-portrait">
+        <figure className={`kb-portrait bio-portrait${n && n.height >= n.width ? ' tall' : ''}`}>
           <img
             src={n?.src || '/images/hero-organ.webp'}
             srcSet={n?.srcSet}

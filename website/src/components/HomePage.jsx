@@ -353,8 +353,11 @@ function HomePage({ lang, portraits }) {
   const photo = world === 0 ? photos[slide === 0 ? 0 : slide - slides.length + 1] : undefined;
   const count = slides.length + Math.max(0, photos.length - 1);
   const text = texts[lang][world];
-  const [scene, form, lift] = slides[world];
-  const wide = photo && photo.category === 'portrait' && photo.width > photo.height;
+  const [scene, form, rise] = slides[world];
+  // A portrait keeps its face free: the head stays whole, the five lines pass below the chin, and on a phone the words begin under it.
+  const face = photo?.category === 'portrait';
+  const wide = face && photo.width > photo.height;
+  const lift = face ? -0.58 : rise;
   const turn = (by) => {
     setTurned(true);
     setSlide((slide + by + count) % count);
@@ -362,7 +365,7 @@ function HomePage({ lang, portraits }) {
   return (
     <div className="home">
       <section
-        className="home-hero mast"
+        className={face ? 'home-hero mast face' : 'home-hero mast'}
         ref={hero}
         aria-roledescription={hu ? 'Lapozható bemutató' : 'Carousel'}
         aria-label={hu ? 'Kiemelt alkotói területek' : 'Featured creative disciplines'}
@@ -377,8 +380,9 @@ function HomePage({ lang, portraits }) {
               width: photo.width,
               height: photo.height,
               x: 0.5,
-              y: 0.55,
+              y: face ? 0.3 : 0.55,
               px: wide ? 0.66 : 0.5,
+              head: face ? 0.6 : undefined,
             }
           }
           alt={photo?.alt[lang] ?? ''}
@@ -387,7 +391,7 @@ function HomePage({ lang, portraits }) {
           first={slide === 0}
         />
         <div className="hero-frame site-width">
-          <div className="hero-copy" aria-live={turned ? 'polite' : undefined} aria-atomic="true" key={slide}>
+          <div className="hero-copy" data-words aria-live={turned ? 'polite' : undefined} aria-atomic="true" key={slide}>
             <span className="hero-kicker">
               <i />
               {text.eyebrow}

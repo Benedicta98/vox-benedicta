@@ -18,6 +18,12 @@
 .hero-copy {
   max-width: 1150px;
 }
+/* Beside a portrait the words keep to their half: the name goes on two lines and never reaches the face. */
+@media (min-aspect-ratio: 4/5) {
+  .home-hero.face .hero-copy {
+    max-width: 44vw;
+  }
+}
 .hero-kicker {
   letter-spacing: 0.235em;
   gap: 13px;

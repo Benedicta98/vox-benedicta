@@ -7,13 +7,16 @@ import { PORTRAIT, scenes } from './scenes';
  * What a section brings to the stage: a picture (one of motion/scenes.js by `name`, or a photograph from the
  * studio) and the form the five lines take while the section is in sight. Put it first inside the section.
  * The picture is an ordinary one, there without scripts too; the canvas only takes it over when it is ready.
+ *
+ * A portrait says how much of its height the head takes (`photo.head`, from the top). On a narrow window it then
+ * stands in the upper part only, so that this much ends where the section's words ([data-words]) begin.
  */
 export default function Scene({ name, photo, alt = '', form = 'staff', lift = 0, glow = 1, first = false }) {
   const ref = useRef(null);
   const scene = scenes[name];
   useEffect(() => {
     const el = ref.current;
-    return enter({
+    const part = {
       section: el.parentElement,
       img: el.querySelector('img'),
       kind: scene?.kind ?? 'plain',
@@ -25,13 +28,27 @@ export default function Scene({ name, photo, alt = '', form = 'staff', lift = 0,
       form,
       lift,
       glow,
-    });
-  }, [name, scene, photo?.src, photo?.x, photo?.px, photo?.y, form, lift, glow]);
+      head: photo?.head,
+    };
+    const words = photo?.head ? el.parentElement.querySelector('[data-words]') : null;
+    const measure = () => {
+      part.free = words.getBoundingClientRect().top - el.getBoundingClientRect().top;
+      el.style.setProperty('--free', `${part.free}px`);
+    };
+    const watch = words && new ResizeObserver(measure);
+    watch?.observe(el);
+    watch?.observe(words);
+    const leave = enter(part);
+    return () => {
+      watch?.disconnect();
+      leave();
+    };
+  }, [name, scene, photo?.src, photo?.x, photo?.px, photo?.y, photo?.head, form, lift, glow]);
   const at = (v) => `${(v ?? 0.5) * 100}%`;
-  const look = { '--x': at(photo?.x ?? scene?.x), '--px': at(photo?.px ?? photo?.x), '--y': at(photo?.y ?? scene?.y) };
+  const look = { '--x': at(photo?.x ?? scene?.x), '--px': at(photo?.px ?? photo?.x), '--y': at(photo?.y ?? scene?.y), '--head': photo?.head };
   const rest = { alt, decoding: 'async', loading: first ? 'eager' : 'lazy', fetchPriority: first ? 'high' : 'auto' };
   return (
-    <div className="scene" ref={ref} style={look} aria-hidden={alt ? undefined : true}>
+    <div className={photo?.head ? 'scene upper' : 'scene'} ref={ref} style={look} aria-hidden={alt ? undefined : true}>
       {photo ? (
         <img
           key={photo.src}

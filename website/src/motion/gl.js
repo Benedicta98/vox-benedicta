@@ -10,7 +10,7 @@ precision highp float;
 varying vec2 v;
 uniform sampler2D pic, deep;
 uniform vec2 size, fit, focus, eye, band, part;
-uniform float time, show, zoom, slide, depth;
+uniform float time, show, zoom, slide, depth, fade;
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
@@ -88,7 +88,7 @@ void main(){
 #endif
   c += (hash(v*size+fract(time)*61.)-.5)*.022;
   float lit = mix(luma(c), d, .35);
-  float a = clamp(show*1.7-(1.-smoothstep(.0,.75,lit))*.7, 0., 1.)*inside;
+  float a = clamp(show*1.7-(1.-smoothstep(.0,.75,lit))*.7, 0., 1.)*inside*(1.-fade*smoothstep(.72,.98,p.y));
   gl_FragColor = vec4(max(c,0.)*a, a);
 }`;
 const KINDS = { plain: 0, sea: 1, storm: 2, candle: 3, circuit: 4, beam: 5, gold: 6 };
@@ -236,14 +236,20 @@ export function createStage(canvas) {
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     },
-    /** One picture, fixed to the window and visible between `top` and `bottom` (CSS pixels). */
-    picture({ kind, pic, deep, w, h, x, y, part = [0, 1], top, bottom, show, zoom = 1, slide = 0 }, time, eye) {
+    /**
+     * One picture, fixed to the window and visible between `top` and `bottom` (CSS pixels). With a `span` below 1 it
+     * takes only that share of the window's height, from the top, and goes dark towards its own lower edge.
+     */
+    picture({ kind, pic, deep, w, h, x, y, part = [0, 1], top, bottom, show, zoom = 1, slide = 0, span = 1 }, time, eye) {
       const { p, at } = picture(kind);
       gl.useProgram(p);
       bind(quad, null, p, [['a', 2]], 2);
-      const wide = W / H / (w / h);
       const z = zoom * 1.05;
+      const upper = span < 1;
+      const share = upper ? span / z : 1;
+      const wide = W / (H * share) / (w / h);
       const fit = wide > 1 ? [1, 1 / wide] : [wide, 1];
+      const tall = fit[1] / share;
       const hold = (f, s) => Math.min(1 - s / 2, Math.max(s / 2, f));
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, pic);
@@ -254,8 +260,9 @@ export function createStage(canvas) {
         gl.uniform1i(at.deep, 1);
       }
       gl.uniform2f(at.size, W, H);
-      gl.uniform2f(at.fit, fit[0], fit[1]);
-      gl.uniform2f(at.focus, hold(x, fit[0]), hold(y, fit[1]));
+      gl.uniform2f(at.fit, fit[0], tall);
+      gl.uniform2f(at.focus, hold(x, fit[0]), upper ? tall / 2 / z : hold(y, fit[1]));
+      gl.uniform1f(at.fade, upper ? 1 : 0);
       gl.uniform2f(at.part, part[0], part[1]);
       gl.uniform2f(at.eye, eye.x, eye.y);
       gl.uniform2f(at.band, top * ratio, bottom * ratio);

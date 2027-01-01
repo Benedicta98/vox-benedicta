@@ -82,6 +82,12 @@
   background: #181711;
   border: 1px solid #73614652;
 }
+/* A standing portrait keeps its head: the frame grows with it and looks at its upper part. */
+.bio-portrait.tall img {
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-position: center 18%;
+}
 .bio-portrait figcaption {
   color: #dcd9d3;
   font-size: 0.73rem;

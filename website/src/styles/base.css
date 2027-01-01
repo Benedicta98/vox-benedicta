@@ -144,6 +144,13 @@ main:focus {
   .scene img {
     object-position: var(--px) var(--y);
   }
+  /* A portrait stands in the upper part: its head ends where the words begin (motion/Scene.jsx). */
+  .scene.upper img {
+    height: min(80%, calc(var(--free, 46vh) / var(--head)));
+    object-position: var(--px) 0;
+    -webkit-mask-image: linear-gradient(#000 70%, transparent 97%);
+    mask-image: linear-gradient(#000 70%, transparent 97%);
+  }
 }
 
 .ap-overline,
