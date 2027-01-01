@@ -52,6 +52,7 @@ import { inCountry, pct } from '../i18n/hungarian.ts';
 import { NM } from '../diplomacy/state.ts';
 import { I, NI } from './dims.ts';
 import { orderAge } from './seed.ts';
+import { streamOf } from './host.ts';
 
 // —— hangolható állandók (dokumentált mérce: V-Dem v16, 1990–2025, a játék besorolásával) ——
 /** átalakítás nélkül a szándék ennyied része érvényesül; az átalakítás területén ennyiszerese */
@@ -203,7 +204,7 @@ export function contest(w: World, c: Country, o: ContestIn, log: (e: { k: string
   const hGap = !on && top > 0 ? H0 * clamp(top / FULL, 0, 1) : 0, hOpp = lt > 0 ? (o.opp ?? 0) * (on ? PRESS : P.cm?.o === 1 ? MOM : 1) : 0, hRef = !on && ut > 0 ? (o.ref ?? 0) * (P.cm?.o === 2 ? MOM : 1) : 0;
   const idle = (): ContestOut => (on ? run() : out);
   if (!(hGap + hOpp + hRef > 0)) return idle();
-  const r: Rng = rngOf(w, 'contest'), u0 = r.f(); if (!(u0 < hGap + hOpp + hRef)) return idle();
+  const r: Rng = rngOf(w, streamOf(c, 'contest')), u0 = r.f(); if (!(u0 < hGap + hOpp + hRef)) return idle();
   const kind = u0 < hGap ? 0 : u0 < hGap + hOpp ? 1 : 2, self = kind > 0, W = kind === 1 ? L : kind === 2 ? U : S.map(Math.abs), wt = kind === 1 ? lt : kind === 2 ? ut : tot;
   // melyik területen kezd bele: a szándék erejével (illetve a leépíthető szinttel) arányos eséllyel, nem mindig a legerősebbel (ugyanabból a helyzetből más-más úton indulhat el egy kormány)
   let a = -1, u = r.f() * wt; for (let i = 0; i < W.length; i++) { if (!W[i]) continue; a = i; u -= W[i]; if (u < 0) break; }

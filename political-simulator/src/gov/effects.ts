@@ -45,7 +45,12 @@ export function channel(n: Nation, c: Channel): number {
   return s;
 }
 
-export function nationFiscal(c: Country, n: Nation): Fiscal & { energyShift: number } {
+/** ezek a közpolitikák a bizalomra a mutatókon (bíróságok, sajtó, korrupció) keresztül hatnak, ha a bizalom a közös szabályt követi: közvetlenül számítva kétszer hatnának */
+const BY_INDEX = ['courts', 'media', 'anticorr'];
+/** a közpolitikák és a költségvetési sorok közvetlen hatása a bizalomra a fenti három nélkül */
+export const trustRest = (n: Nation): number => BY_INDEX.reduce((s, id) => s - (POLICY.get(id)!.fx.trust ?? 0) * (n.effect['p:' + id] ?? 0), channel(n, 'trust'));
+/** `shared`: a bizalom szintjét a közös szabály adja (economy/trust.ts: stepTrust, a hívó futtatja), itt csak a többi közpolitika hatásának VÁLTOZÁSA adódik hozzá (s3-design.md 5.2, D2) */
+export function nationFiscal(c: Country, n: Nation, shared = false): Fiscal & { energyShift: number } {
   const dt = 1 / 12;
   let primary = 0;
   for (const l of Object.keys(BUDGET_LINES)) primary += n.budget.spend[l] + policyCost(n, l);
@@ -63,7 +68,8 @@ export function nationFiscal(c: Country, n: Nation): Fiscal & { energyShift: num
   e.health = clamp(approach(e.health, n.effect.health0 + channel(n, 'health') - 0.10 * Math.max(0, dy), 1.5, dt), 0.05, 0.97);
   e.infra = clamp(approach(e.infra, n.effect.infra0 + channel(n, 'infra'), 1.5, dt), 0.05, 0.97);
   e.tech = clamp(approach(e.tech, n.effect.tech0 + channel(n, 'tech') + n.effect.worldTech * 0.5, 2, dt), 0.03, 0.97);
-  e.trust = clamp(approach(e.trust, n.effect.trust0 + channel(n, 'trust'), 3, dt), 0.05, 0.97);
+  if (shared) { const now = trustRest(n); e.trust = clamp(e.trust + now - (n.effect.trRest ?? now), 0.05, 0.95); n.effect.trRest = now; }
+  else e.trust = clamp(approach(e.trust, n.effect.trust0 + channel(n, 'trust'), 3, dt), 0.05, 0.97);
   e.housing = clamp(approach(e.housing, 0.42 + channel(n, 'housing') - 1.2 * Math.max(0, e.rate - e.infl - 0.02) - 0.15 * clamp(c.demo.migr * 60, -0.3, 0.6), 1.5, dt), 0.03, 0.97);
   e.energy.clean = clamp(approach(e.energy.clean, n.effect.clean0 + channel(n, 'clean'), 1.5, dt), 0.02, 1);
   e.gini = clamp(approach(e.gini, n.effect.gini0 + channel(n, 'gini'), 2, dt), 0.2, 0.65);

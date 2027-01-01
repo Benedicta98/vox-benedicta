@@ -12,7 +12,7 @@
  *  – A kormányfő személye számít: a kitalált kormányfő saját elkötelezettsége és stílusa beleszámít a kormányoldaléba (hogBlend); valós kormányfőnél csak a pártok értékei számítanak.
  */
 import { isResidual, isRulingBloc } from '../world/residual.ts';
-import type { Country, Elite, EliteEvent, EliteKind, Ideo, LightFaction, LightParty, Pol, World } from '../world/types.ts';
+import type { ActorId, Country, Elite, EliteEvent, EliteKind, Ideo, LightFaction, LightParty, Pol, World } from '../world/types.ts';
 import type { Gov } from './regime.ts';
 import { Rng, hashString } from '../core/rng.ts';
 import { clamp, dexp } from '../core/dmath.ts';
@@ -28,6 +28,8 @@ import { news, rngOf } from '../game/context.ts';
 import { D, ND, extreme, label } from './dims.ts';
 import { bornLight, makeIdeo, snapIdeo } from './seed.ts';
 import { addI, centreOf, crisisOf, evI, flushI } from './regime.ts';
+import { act, bindMirror, homeWords, isView } from './host.ts';
+import { persona } from './ideology.ts';
 
 /** a kitalált szereplők hét jellemzője (0…1), ebben a sorrendben */
 export const TRAITS = ['ambition', 'loyalty', 'charisma', 'competence', 'integrity', 'negotiation', 'leadership'] as const;
@@ -72,7 +74,7 @@ export function standing(a: Pol, day: number): number {
 const appeal = (a: Pol, day: number): number => { const mo = (day - a.since) / 30.44, t = a.t!; return 0.18 * clamp(t[T.cha] - 0.5 + 0.6 * (t[T.com] - 0.5) + 0.4 * (t[T.lead] - 0.5) + 0.2 * Math.max(0, 1 - mo / 18) - clamp((mo / 12 - 6) / 10, 0, 0.3), -0.6, 0.6); };
 
 function logE(w: World, c: Country, k: EliteKind, t: string, why: string[], p?: string | null, a?: string[], quiet = false): void {
-  const E = c.elite!, e: EliteEvent = { d: w.day, k, t, why: why.length > 3 ? why.slice(0, 3) : why }; if (p) e.p = p; if (a) e.a = a;
+  const E = c.elite!, e: EliteEvent = { d: w.day, k, t, why: homeWords(c, why.length > 3 ? why.slice(0, 3) : why) }; if (p) e.p = p; if (a) e.a = a;
   E.s[k] = (E.s[k] ?? 0) + 1; E.s.ev = (E.s.ev ?? 0) + 1; if (why.length && why.every((x) => !!x)) E.s.evw = (E.s.evw ?? 0) + 1;
   if (quiet) return; E.log.push(e); if (E.log.length > 8) E.log.splice(0, E.log.length - 8);
 }
@@ -97,12 +99,32 @@ function real(E: Elite, c: Country, name: string, q: string, role: string, w: Wo
 /** Kitalált szereplő saját álláspontja, stílusa és elkötelezettsége: a párt vonala körül, az áramlata irányában; a hűségesebb szereplő közelebb áll a vonalhoz. `k`: a szórás szorzója. */
 function profile(a: Pol, v: number[], r: Rng, lean: number[] | undefined, k: number): void {
   const t = a.t!, wd = 0.11 * k * (1.25 - 0.6 * t[T.loy]);
-  a.pos = AX.map((j) => r2(c01(v[j] + (lean?.[j] ?? 0) + wd * r.range(-1, 1))));
+  a.pos = AX.map((j) => r2(c01(v[j] + (lean?.[j] ?? 0) + wd * r.range(-1, 1)))); voice(a, v, r, k);
+}
+/** a hang [radikalizmus, populizmus] és a személyes elkötelezettség [demokratikus, jogállami] a kész saját álláspontból (`pos`) és a jellemzőkből */
+function voice(a: Pol, v: number[], r: Rng, k: number): void {
+  const t = a.t!;
   // aki a párt saját irányában kijjebb áll a vonalnál, annak a hangja is élesebb; aki beljebb, azé szelídebb (előjeles vetület: a szórás egyik irányba sem torzít)
-  const rad = c01(v[D.rad] + k * r.n(0, 0.09) + 0.8 * along(a.pos, v, HALF)), pop = c01(v[D.pop] + k * r.n(0, 0.09) + 0.1 * k * (t[T.cha] - 0.5));
+  const rad = c01(v[D.rad] + k * r.n(0, 0.09) + 0.8 * along(a.pos!, v, HALF)), pop = c01(v[D.pop] + k * r.n(0, 0.09) + 0.1 * k * (t[T.cha] - 0.5));
   a.st = [r2(rad), r2(pop)];
   a.cm = [r2(c01(v[D.dem] + k * r.n(0, 0.07) - 0.3 * (rad - v[D.rad]))), r2(c01(v[D.law] + k * r.n(0, 0.07) + 0.15 * k * (t[T.int] - 0.5) - 0.2 * (pop - v[D.pop])))];
 }
+/** a szórás szorzója a kezdőnapi vezetőknél, és a játszma közben vezetővé váló szereplőnél */
+const SEED_K = 0.45, LATER_K = 1;
+/**
+ * A játszott ország (host.ts: viewOf) kormányfőjének vagy államfőjének tükörképe a hatalmi kör nyilvántartásában. Valós személyről csak a neve, a születési éve, a pártja és az azonosítója (`q`) kerül bele; a játékos
+ * szereplőjének sincs jellemvonása és elkötelezettsége. Kitalált szereplőnél a hét jellemző a teljes modell jellemvonásaiból és képességeiből (ideology.ts: persona), a személyes elkötelezettség és a hang a pártja profiljából
+ * ugyanazzal a képlettel, mint a többi országban; a szórás a világ magjából és az azonosítóból számolódik, véletlenfolyamot nem mozdít. Egyszer készül el, utána az `Actor.cm` őrzi: a tükörkép ugyanarra a tömbre mutat.
+ */
+export function mirrorOf(w: World, id: ActorId, role: 'G' | 'H', o: { since: number; first: boolean }): Pol {
+  const n = w.nation, a = n.actors[id], m: Pol = { id: 'a' + id, name: a.name, sex: a.sex, born: a.ageEst ? 0 : a.born, party: a.party, role, fame: a.q ? 0.8 : a.fame, since: o.since };
+  if (a.q) { m.q = a.q; return m; } if (w.player?.actor === id) return m;
+  const p = persona(n, a)!; m.t = [p.ambition, p.loyalty, p.charisma, p.competence, p.integrity, p.negotiation, p.leadership].map(r2);
+  const v = n.parties.find((q) => q.id === a.party)?.ideo?.v; if (!v) return m; m.pos = a.pos ? [...a.pos] : AX.map((j) => v[j]);
+  if (a.cm) { m.cm = a.cm; m.st = [a.cm[2], a.cm[3]]; return m; }
+  voice(m, v, new Rng(`${w.seed}/cm/${id}`), o.first ? SEED_K : LATER_K); m.cm = [...m.cm!, ...m.st!]; return m;
+}
+bindMirror(mirrorOf);
 const figFame = (p: LightParty, a: Pol, r: Rng): number => r2(clamp(0.12 + 0.5 * p.support + r.range(0, 0.22) + 0.2 * (a.t![T.cha] - 0.5), 0.05, 0.8));
 const figsOf = (E: Elite, pid: string): Pol[] => { const l: Pol[] = []; for (const id in E.p) { const a = E.p[id]; if (a.party === pid && a.role === 'F' && a.t) l.push(a); } return l; };
 const wantFigs = (s: number): number => (s < 0.08 ? 2 : s < 0.2 ? 3 : s < 0.35 ? 4 : 5);
@@ -145,7 +167,7 @@ function seedElite(w: World, c: Country): void {
   if (c.leader) { if (c.leaderQ) E.hog = real(E, c, c.leader, c.leaderQ, 'G', w).id; else { pre = mkPol(E, c, r, { party: govP?.id ?? null, role: govP ? 'L' : 'G', day: Math.min(c.govSince, w.day), now: w.day, lead: true, name: c.leader }); E.hog = pre.id; } }
   if (c.head && c.head !== c.leader) E.hos = (c.headQ ? real(E, c, c.head, c.headQ, 'H', w) : mkPol(E, c, r, { party: null, role: 'H', day: w.day, lead: true, name: c.head })).id;
   else if ((c.head ? c.head === c.leader : sysPres(c)) && E.hog) E.hos = E.hog; // meghatározatlan értékű kulcs nem maradhat: a mentés kihagyja, és a visszatöltött világ kulcssorrendje eltérne
-  let left = 34; for (const p of ps) { const n0 = E.n; seedParty(w, c, E, p, r, { k: 0.45, leader: p === govP ? pre : undefined, taken, figs: Math.max(1, left - 1), old: true }); left -= E.n - n0; }
+  let left = 34; for (const p of ps) { const n0 = E.n; seedParty(w, c, E, p, r, { k: SEED_K, leader: p === govP ? pre : undefined, taken, figs: Math.max(1, left - 1), old: true }); left -= E.n - n0; }
 }
 /** Az amerikai mély modell illesztője (src/usa/link.ts) ugyanezekkel a segédekkel vezeti az ország szereplőit. */
 export { real as realPol, vacate as leavePol, logE as noteElite, prune as prunePols };
@@ -158,7 +180,7 @@ function ensureLeader(w: World, c: Country, p: LightParty, r: Rng): Pol {
   const x = p.ideo, v = x.v, born = !p.documented && x.hist.length === 1 && w.day - x.hist[0][0] < 45 && !p.fac;
   if (!born) { // régebbi párt: ha van vezető köre, a legismertebb, legjobb vezetői képességű politikusa lép az élére; különben a teljes vezető kör pótlódik
     const figs = figsOf(E, p.id).sort((a, b) => b.fame + b.t![T.lead] - a.fame - a.t![T.lead] || (a.id < b.id ? -1 : 1));
-    if (!figs.length || !p.fac?.length) { seedParty(w, c, E, p, r, { k: 0.45 }); return E.p[p.leader!]; }
+    if (!figs.length || !p.fac?.length) { seedParty(w, c, E, p, r, { k: SEED_K }); return E.p[p.leader!]; }
     const a = figs[0]; a.role = 'L'; a.since = w.day; a.el = [0, 0]; car(a, w.day, 'L'); p.leader = a.id; return a; }
   // az alapító: saját álláspontja a születő párt becsült helye körül szór, és a párt az ő irányát veszi fel (ezért ugyanaz a helyzet más magnál más pártot szül)
   const a = mkPol(E, c, r, { party: p.id, role: 'L', day: w.day, lead: true }); profile(a, v, r, undefined, 1.5); car(a, w.day, 'N');
@@ -186,7 +208,7 @@ function vacate(w: World, c: Country, old: Pol, code: string, reason: LeaveReaso
  * az utód teljes megbízatást kap; `keep`: a megkezdett megbízatás vége marad (személycsere a cikluson belül). Országmodulnál a naptárt a szabály adja, a vége ott mindig marad. Határidő nélküli tisztségnél nincs teendő.
  */
 export function freshTerm(w: World, c: Country, partyId: string | null | undefined, keep = false): void {
-  if (c.headUntil == null) return; c.headTerms = 1; if (partyId) c.headParty = partyId; else delete c.headParty;
+  if (isView(c) || c.headUntil == null) return; /* a játszott országban az államfő megbízatását a teljes modell vezeti (Nation.president) */ c.headTerms = 1; if (partyId) c.headParty = partyId; else delete c.headParty;
   if (!keep && !c.inst.rules) c.headUntil = addMonths(w.day, c.inst.head.termMonths || 60);
 }
 /** A kormányfői tisztség betöltése: az ország `leader` neve és a tisztséget viselő szereplő mindig együtt változik. */
@@ -228,7 +250,7 @@ export function directHead(c: Country, r: Rng): { win?: LightParty; shares: [str
 }
 /** Államfőválasztás után: a győztes párt jelöltje lép hivatalba (pártsemleges tisztségnél kilép a pártpolitikából). A visszaadott név kerül az ország `head` mezőjébe. */
 export function headOf(w: World, c: Country, partyId: string, neutral: boolean, why: string[], reason: LeaveReason = LEFT): string {
-  if (!c.elite) seedElite(w, c);
+  if (isView(c)) return c.head ?? ''; /* a játszott országban az államfőt a teljes modell választja */ if (!c.elite) seedElite(w, c);
   const E = c.elite!, r = rngOf(w, 'elite'), p = c.parties.find((q) => q.id === partyId), old = E.hos ? E.p[E.hos] : undefined;
   const a = (p && eligible(p) ? nominee(c, p) : undefined) ?? mkPol(E, c, r, { party: null, role: 'H', day: w.day, lead: true });
   const off = old && old.id !== E.hog ? old : undefined, gone = off ? vacate(w, c, off, 'h', reason) : '';
@@ -273,6 +295,7 @@ export function figure(w: World, c: Country, r: Rng, role: 'B' | 'G' | 'H', code
  * a távozó valós személyről csak semleges, szimulációként jelölt bejegyzés készül, a megengedett okkal (távozott a tisztségből).
  */
 export function seatRuler(w: World, c: Country, a: Pol, seat: 'G' | 'H', why: string[]): void {
+  act(c, { k: 'seat', a, seat });
   if (!c.elite) seedElite(w, c); const E = c.elite!;
   if (seat === 'G') { const both = !!c.head && c.head === c.leader; seatHog(w, c, a, why); if (both) { c.head = a.name; delete c.headQ; delete c.headActing; delete c.headDoubt; } return; }
   const old = E.hos ? E.p[E.hos] : undefined; if (old === a) { c.head = a.name; return; }
@@ -288,6 +311,7 @@ export function seatRuler(w: World, c: Country, a: Pol, seat: 'G' | 'H', why: st
  * de az új személy első megbízatását tölti, és a jelölő pártja az utódé (a kormányoldal vezető pártja): enélkül az utód az előd megkezdett ciklusait és jelölő pártját örökölte.
  */
 export function stepAside(w: World, c: Country, seat: 'H' | 'G'): void {
+  if (isView(c)) { act(c, { k: 'aside', seat }); return; } // a teljes modell maga cseréli le a dokumentált tisztségviselőket (politics/turning.ts: leaveOffice)
   const E = c.elite; if (!E || isNation(w, c.id)) return; const r = rngOf(w, 'elite'), why = ['személycsere a kormányoldalon belül (szimulált esemény)'];
   const p = [...c.parties].filter((q) => q.inGov && eligible(q)).sort((a, b) => b.seats - a.seats || (a.id < b.id ? -1 : 1))[0], until = c.headUntil, holder = E.hos ?? E.hog;
   // A nem örökletes államfői tisztség valós betöltője akkor is távozik, ha a hatalom a kormányfőnél van (seat = G): a törés utáni rend egyik csúcstisztségét sem köti a program valós személyhez.
@@ -300,8 +324,9 @@ export function stepAside(w: World, c: Country, seat: 'H' | 'G'): void {
 const ensured = (w: World, c: Country, p: LightParty, r: Rng): Pol => (p.leader && c.elite!.p[p.leader]?.party === p.id ? c.elite!.p[p.leader] : ensureLeader(w, c, p, r));
 /** Az államfői tisztség megszűnése vagy megüresedése (például az uralkodó távozása köztársaság kikiáltásakor): a név törlődik, a személy semleges bejegyzéssel távozik. */
 export function unseatHead(w: World, c: Country): void {
+  act(c, { k: 'vacant' });
   const E = c.elite, old = E?.hos ? E.p[E.hos] : undefined; if (E && old && old.id !== E.hog) vacate(w, c, old, 'h', LEFT, true);
-  if (E) delete E.hos; delete c.head; delete c.headQ; delete c.headActing; delete c.headDoubt; if (!c.inst.rules) { delete c.headUntil; delete c.headTerms; delete c.headParty; } // a betöltetlen tisztségnek nincs megbízatása
+  if (E) delete E.hos; delete c.head; delete c.headQ; delete c.headActing; delete c.headDoubt; if (!c.inst.rules && !isView(c)) { delete c.headUntil; delete c.headTerms; delete c.headParty; } // a betöltetlen tisztségnek nincs megbízatása
 }
 /** Kitalált szereplő kikerül a hatalmi körből (leváltás, bukás): visszavonultként marad a krónikában. */
 export function dismiss(w: World, c: Country, a: Pol, why: string[], quiet = false): void {
@@ -318,7 +343,7 @@ export function joinParty(w: World, c: Country, a: Pol, p: LightParty, r: Rng, w
 
 /** A megnyitáskor alakult (még elnök nélküli) pártok azonnal megkapják az alapítójukat – nem csak a következő havi lépésben: a párt és az elnöke együtt jelenik meg. */
 export function foundLeaders(w: World, c: Country): void {
-  const E = c.elite; if (!E) return; const r = rngOf(w, 'elite');
+  const E = c.elite; if (!E || isView(c)) return; /* a játszott országban az új pártokat a lezárás alapítja meg, valódi elnökkel */ const r = rngOf(w, 'elite');
   for (const p of c.parties) if (p.ideo && eligible(p)) { const L = p.leader ? E.p[p.leader] : undefined; if (!L || L.party !== p.id || L.role !== 'L') ensureLeader(w, c, p, r); }
 }
 

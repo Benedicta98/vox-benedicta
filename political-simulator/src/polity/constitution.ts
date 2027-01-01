@@ -33,6 +33,7 @@ import { addMonths, headTermAt, snapDay } from '../institutions/rules.ts';
 import { listed } from '../institutions/derive.ts';
 import { record } from '../world/archive.ts';
 import { D, FORMS, I, SYSTEMS, scores } from './dims.ts';
+import { streamOf } from './host.ts';
 import { type Gov, addInd, crisisOf, cutInd, freshName, govOf, isElected, liftInd, logEv, noContest, tilt } from './regime.ts';
 import { EXPIRED, LEFT, directHead, eligible, headOf, hogOf, renominate, tell, lifeExit, syncElite } from './elite.ts';
 
@@ -72,7 +73,7 @@ const tilted = (c: Country): number => { const s = clamp(supGov(c), 0.02, 0.98),
 export function conOf(w: World, c: Country): Constitution {
   const P = c.pol!; if (P.con) return P.con;
   const C: Constitution = (P.con = { at: w.day, sf: [P.form, c.inst.system], s0: c.inst.system, h: [] });
-  if (P.form === 'monarchy') seedCrown(w, c, C, rngOf(w, 'constitution'));
+  if (P.form === 'monarchy') seedCrown(w, c, C, rngOf(w, streamOf(c, 'constitution')));
   return C;
 }
 
@@ -170,16 +171,30 @@ function drop(w: World, c: Country, C: Constitution, pr: ConProcess, q: string, 
 }
 
 // ---- az államfő választása a rétegben létrejött tisztségnél ----
+/** parlamentnek felelős kormány: a kormányfő címe, a beiktatás és a bizalmatlanság szabálya */
+const govSpec = (c: Country): void => { c.inst.pmTitle = 'miniszterelnök'; c.inst.investiture = 'all'; c.inst.noConfidence = 'simple'; };
+/** parlament által választott köztársasági elnök: a tisztség, és országmodulnál a helyben igazított szabály */
+const headSpec = (c: Country): void => { c.inst.head = { title: 'köztársasági elnök', by: 'parliament', termMonths: 60, veto: 'suspensive', maxTerms: HEAD_MAX }; };
+const headRules = (c: Country): void => { const R = c.inst.rules; if (R) c.inst.rules = { ...clone(R), head: { by: 'assembly', body: 'a parlament', lead: 30, runoff: 0, weekday: R.cal.weekday, maxTerms: 2, neutral: true }, gov: { ...clone(R.gov), appoint: 'a köztársasági elnök', cohab: false } }; };
+/** Megváltozott-e az államfő választásának módja, illetve a kormány felelőssége a [államforma, kormányforma] előző állapotához képest (népmozgalom, illetve megnyitás után). */
+const formShift = (c: Country, [f0, s0]: [string, string]): 'form' | 'gov' | null => (c.pol!.form !== 'republic' ? null : f0 !== 'republic' ? 'form' : c.inst.system === 'parliamentary' && s0 !== 'parliamentary' ? 'gov' : null);
+/**
+ * Az intézményi mezők igazítása, miután más folyamat (népmozgalom, megnyitás, alkotmányreform) megváltoztatta az államformát vagy a kormányformát: a játszott országban a lezárás hívja (`form` tett, politics/turning.ts).
+ * Ugyanazok a sorok, amelyeket a többi országban az `observe` használ; a személyeket (ideiglenes államfő) ott a réteg, itt a teljes modell adja. A kormány felelősségének mezőit itt akkor is beállítja, ha az államformával együtt
+ * változott, vagy alkotmányos monarchia jött létre: a többi országban ezeket a mezőket semmi nem olvassa, a teljes modell kormányalakítása igen. `was`: az előző [államforma, kormányforma].
+ */
+export function alignForm(c: Country, was: [string, string]): void {
+  const k = formShift(c, was), s = c.inst.system; if (s !== was[1] && (s === 'parliamentary' || s === 'monarchy')) govSpec(c); if (k) { headSpec(c); headRules(c); }
+}
 /** Parlament által választott köztársasági elnök. Országmodulnál a szabály helyben igazodik (választógyűlés: a meglévő államfőválasztási kód viszi tovább);
  *  modul nélkül a réteg maga választat (headElection). `until`: ha meg van adva, a hivatalban lévő államfő (ha van) addig marad, csak a választás módja változik;
  *  különben a parlament azonnal új (kitalált) államfőt választ. */
 function headByParliament(w: World, c: Country, C: Constitution, r: Rng, until?: number, how = 'az új alkotmány szerinti első államfő: a parlament választotta'): void {
-  const R = c.inst.rules, top = [...c.parties].filter((p) => p.inGov).sort((a, b) => b.seats - a.seats)[0];
-  c.inst.head = { title: 'köztársasági elnök', by: 'parliament', termMonths: 60, veto: 'suspensive', maxTerms: HEAD_MAX };
+  const top = [...c.parties].filter((p) => p.inGov).sort((a, b) => b.seats - a.seats)[0]; headSpec(c);
   if (until !== undefined) { if (c.headUntil == null || c.headUntil < w.day) c.headUntil = until; }
   else { c.head = freshName(r, c); delete c.headQ; delete c.headActing; delete c.headDoubt; if (top) c.headParty = top.id; else delete c.headParty; c.headTerms = 1; c.headUntil = addMonths(w.day, 60);
     record(w, c.id, { day: w.day, kind: 'head', sim: true, leader: c.head, note: how }); }
-  if (R) c.inst.rules = { ...clone(R), head: { by: 'assembly', body: 'a parlament', lead: 30, runoff: 0, weekday: R.cal.weekday, maxTerms: 2, neutral: true }, gov: { ...clone(R.gov), appoint: 'a köztársasági elnök', cohab: false } };
+  headRules(c);
 }
 /**
  * Az államfő egymást követő megbízatásainak megengedett száma (0: nincs korlát). Sorrend: az ország saját, a szimulációban megváltozott szabálya (`inst.head.maxTerms`); az országonkénti lista (institutions/derive.ts: listed –
@@ -481,13 +496,13 @@ function resolve(w: World, c: Country, C: Constitution, r: Rng, g: Gov, K: numbe
 /** Más kód által végrehajtott államforma- vagy kormányformaváltás (népmozgalom, alkotmányreform) rögzítése; ahol a régi államfői tisztség megszűnt, a réteg pótolja az újat. */
 function observe(w: World, c: Country, C: Constitution, r: Rng): void {
   const P = c.pol!, [f0, s0] = C.sf; if (f0 === P.form && s0 === c.inst.system) return;
-  const ev = [...P.log].reverse().find((e) => e.d > C.at && ['revolt', 'reform', 'opening', 'pressed', 'restore'].includes(e.k)), fx = [...(ev?.fx ?? [])];
-  if (f0 !== P.form && P.form === 'republic' && !isNation(w, c.id)) { // népmozgalom döntötte meg az uralkodói vagy vallási rendet: ideiglenes (kitalált) államfő, akit az alapító választás után a parlament választ újra vagy vált le
+  const ev = [...P.log].reverse().find((e) => e.d > C.at && ['revolt', 'reform', 'opening', 'pressed', 'restore'].includes(e.k)), fx = [...(ev?.fx ?? [])], shift = isNation(w, c.id) ? null : formShift(c, C.sf);
+  if (shift === 'form') { // népmozgalom döntötte meg az uralkodói vagy vallási rendet: ideiglenes (kitalált) államfő, akit az alapító választás után a parlament választ újra vagy vált le
     if (f0 === 'monarchy') { C.old = { cl: r2(C.cl ?? 0.3), d: w.day, ...(C.seat ? { sh: 1 as const } : {}) }; dropCrown(C); }
     headByParliament(w, c, C, r, undefined, 'az átmenet ideiglenes államfője'); c.headUntil = Math.max(w.day + 200, c.nextElection + 60); fx.push(`az államfő ezentúl a parlament által választott köztársasági elnök; az átmenet ideiglenes államfője (kitalált szereplő): ${c.head}`); }
   else if (f0 === 'monarchy' && P.form !== 'monarchy') dropCrown(C);
   // a megnyitás parlamentáris kormányformát hozott létre ott, ahol addig nem választott vagy elnöki végrehajtó hatalom volt: az államfőt az első szabad választás után a parlament választja
-  else if (f0 === P.form && P.form === 'republic' && c.inst.system === 'parliamentary' && s0 !== 'parliamentary' && !isNation(w, c.id)) { c.inst.pmTitle = 'miniszterelnök'; c.inst.investiture = 'all'; c.inst.noConfidence = 'simple';
+  else if (shift === 'gov') { govSpec(c);
     headByParliament(w, c, C, r, Math.max(w.day + 200, c.nextElection + 60)); fx.push('a kormány a parlamentnek felel; az államfőt az első szabad választás után a parlament választja'); }
   push(C, { d: w.day, k: 'ext', r: 'ext', t: ev?.t ?? `Alkotmányos változás ${inCountry(NM(c.id))}`, why: ev?.why.length ? ev.why : ['a változást a politikai rendszer más folyamata hajtotta végre'], fx: fx.length ? fx : [`államforma: ${FORMS[P.form]}, kormányforma: ${SYSTEMS[c.inst.system] ?? c.inst.system}`], f: [f0, P.form], s: [s0, c.inst.system] });
 }
@@ -495,7 +510,7 @@ function observe(w: World, c: Country, C: Constitution, r: Rng): void {
 /** Havi lépés egy országra (a stepCountry hívja a fordulópontok után). A játszott országban csak figyel. */
 export function stepConstitution(w: World, c: Country): void {
   if (!inScope(c)) return;
-  const P = c.pol!, C = conOf(w, c), r = rngOf(w, 'constitution'), g = govOf(w, c), K = crisisOf(c), focus = isNation(w, c.id) || (c.id === 'USA' && usOn(w)); // mély modell: az alkotmányos változásokat a src/usa/evolution.ts viszi, itt csak a megfigyelés fut
+  const P = c.pol!, C = conOf(w, c), r = rngOf(w, streamOf(c, 'constitution')), g = govOf(w, c), K = crisisOf(c), focus = isNation(w, c.id) || (c.id === 'USA' && usOn(w)); // mély modell: az alkotmányos változásokat a src/usa/evolution.ts viszi, itt csak a megfigyelés fut
   observe(w, c, C, r);
   if (P.form === 'monarchy') crown(w, c, C, r, g); else if (C.cl !== undefined) dropCrown(C);
   if (!focus) {

@@ -63,11 +63,11 @@ function reasons(w: World, c: Country, x: Record<Key, number>, gap: number): str
 }
 
 /**
- * Havi lépés egy nem játszott országban. Minden hónapban pontosan két véletlenszámot használ a saját folyamából (esély, mélység), így egy ország állapota nem tolja el a többiekét.
+ * Havi lépés egy országban (a játszottban csak nyitott varratnál: polity/host.ts). Minden hónapban pontosan két véletlenszámot használ a saját folyamából (esély, mélység), így egy ország állapota nem tolja el a többiekét.
  * A folyamatban lévő visszaesés alatt új nem indul: akkor ér véget, amikor a növekedés ismét pozitív, és a megrázkódtatás nagyja lecsengett.
  */
-export function stepRecession(w: World, c: Country, gap: number): void {
-  const r = rngOf(w, 'recession'), u = r.f(), v = r.f(), S = (c.rec ??= { h: 0 }), e = c.eco;
+export function stepRecession(w: World, c: Country, gap: number, /** a véletlenfolyam: a játszott országé külön (polity/host.ts: ownStream) */ stream = 'recession'): void {
+  const r = rngOf(w, stream), u = r.f(), v = r.f(), S = (c.rec ??= { h: 0 }), e = c.eco;
   // a visszaesések emléke: a nulla alatti növekedés halmozott nagysága, négyéves felezési idővel (az intézményi bizalom olvassa: economy/trust.ts)
   S.h = Math.round(1e6 * (S.h * 0.9857 + Math.max(0, -e.growth) / 12)) / 1e6;
   if (S.on !== undefined) { if (w.day - S.on > 270 && e.growth > 0.005) { delete S.on; delete S.s; } return; }

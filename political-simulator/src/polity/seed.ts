@@ -14,6 +14,7 @@ import { AXES, D, I, INDS, ND, NI, classify, extreme, label, scores } from './di
 import { ensureElite } from './elite.ts';
 import { seedHeadTerms } from './constitution.ts';
 import { WORLD } from '../people/db.ts';
+import { hostOf } from './host.ts';
 
 const c01 = (x: number): number => clamp(x, 0.02, 0.98);
 /** névből származó, ismételhető szórás −1…1 (nem fogyasztja a szimuláció véletlenszám-folyamait) */
@@ -232,6 +233,7 @@ export function ensurePolity(w: World): void {
     }
   }
   w.sus0 = 1;
+  if (!w.sus1 && hostOf(w)) { if (isNation(w, w.focus)) seedSuspended(w.countries[w.focus], w.start); w.sus1 = 1; } // a játszott ország dokumentált felfüggesztett rendje (polity/host.ts): egyszer dől el, a megváltozott országot a seedSuspended kihagyja
   const n = w.nation, c = w.countries[n.id], hu = n.id === 'HUN', seats = Math.max(1, n.mps.length), gov = new Set(n.government?.parties ?? []), long = w.start - (n.effect.leadSince ?? n.government?.since ?? w.start) > 1100;
   for (const P of n.parties) {
     if (isResidual(P)) continue;

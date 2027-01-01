@@ -9,6 +9,7 @@
 import type { Country, CountryId, Dossier, Sanction, World } from '../world/types.ts';
 import { relation } from '../world/diplomacy.ts';
 import { noContest } from '../polity/regime.ts';
+import { hostOf } from '../polity/host.ts';
 import { addShock, isPlayerPm } from '../game/context.ts';
 import { clamp, dexp } from '../core/dmath.ts';
 import type { Rng } from '../core/rng.ts';
@@ -27,7 +28,7 @@ const warOf = (w: World, s: Sanction) => w.wars.find((x) => x.intensity > 0 && x
  * látszatválasztáskor megszűntek. Régi mentésben a verseny napja még hiányzik: ott a legutóbbi választás számít, ha az országban most van valódi verseny.
  */
 function votedAgain(w: World, T: Country, day: number): boolean {
-  return (isNation(w, T.id) ? T.lastElection : T.lastContest ?? (noContest(T) || T.pol?.tr ? -1e9 : T.lastElection)) > day;
+  return (isNation(w, T.id) && !hostOf(w) /* nyitott varratnál itt is csak a valódi versennyel tartott választás számít */ ? T.lastElection : T.lastContest ?? (noContest(T) || T.pol?.tr ? -1e9 : T.lastElection)) > day;
 }
 const civilAgain = (w: World, T: Country, day: number): boolean => votedAgain(w, T, day) || (T.pol?.last?.restore ?? -1e9) > day;
 /** Fennáll-e még a szankció oka. */

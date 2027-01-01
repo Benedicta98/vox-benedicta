@@ -188,7 +188,7 @@ export interface Budget { year: number; spend: Record<string, number>; adopted: 
 export interface Minister { post: string; actor: ActorId; since: number; delegated: boolean; output: number; party: PartyId | null; title?: string }
 export interface Government { no: number; pm: ActorId; parties: PartyId[]; since: number; ministers: Minister[]; agreement: { policy: string; target: number; party: PartyId }[]; coherence: number; caretaker: boolean; political: number }
 
-export interface Effect { t: 'shock' | 'issue' | 'support' | 'rel' | 'mem' | 'party' | 'approval' | 'thread' | 'cost' | 'foreign' | 'policy' | 'pledge' | 'resign' | 'capital' | 'flag'; [k: string]: unknown }
+export interface Effect { t: 'shock' | 'issue' | 'support' | 'rel' | 'mem' | 'party' | 'approval' | 'thread' | 'cost' | 'foreign' | 'policy' | 'pledge' | 'resign' | 'capital' | 'flag' | 'regime'; [k: string]: unknown }
 export interface Option { id: string; label: string; detail: string; fx: Effect[]; by?: string; lean: Partial<Record<Trait, number>>; cost?: number }
 export interface Situation { id: string; thread: string; day: number; due: number; office: string; actor: ActorId | null; title: string; body: string; options: Option[]; cause?: string; mine: boolean; issue: IssueId }
 
@@ -425,8 +425,8 @@ export interface Cause { u: number; w: string[] }
  * (log-támogatottság, a kampány szinthatása, csoportonkénti kötődés, vezetői vonzerő).
  */
 export interface Ledger { d: number; el?: 1; s0: Record<PartyId, number>; n0?: Record<PartyId, number>; a: Record<PartyId, number[]>; c: Record<PartyId, number[]>; p: { s: Record<PartyId, number>; c: Record<PartyId, number>; g: Record<PartyId, number[]>; l: Record<PartyId, number> } }
-/** Egy párt választási okbontása: támogatottság a mérleg kezdetén (`a`) és a választás előtt (`b`), a listás eredmény (`r`), a modell tagjai százalékpontban (`t`, a sorrend: LEDGER_TERMS) és a választás napi tagok (`e`: félidős szavazás, választásnapi ingadozás, levélszavazat és kerekítés). */
-export interface PartyCauses { a: number; b: number; r: number; t: number[]; e: [number, number, number]; n0?: number }
+/** Egy párt választási okbontása: támogatottság a mérleg kezdetén (`a`) és a választás előtt (`b`), a listás eredmény (`r`), a modell tagjai százalékpontban (`t`, a sorrend: LEDGER_TERMS) és a választás napi tagok (`e`: félidős szavazás, választásnapi ingadozás, levélszavazat és kerekítés, végül – ha volt – a hivatalban lévők előnye az egyenlőtlen feltételekből). */
+export interface PartyCauses { a: number; b: number; r: number; t: number[]; e: [number, number, number] | [number, number, number, number]; n0?: number }
 /** Az ElectionRecord kiegészítése: a parlamenti választás okbontása pártonként (`from`: a mérleg kezdőnapja, `el`: az előző választás napján indult-e, `lead`: a kormányt vezető párt, `sat`, `yrs`: elégedettség és a vezető kormánypárt hatalmi ideje a választáskor). */
 export interface ElectionRecord { causes?: { from: number; el?: 1; lead?: PartyId; sat: number; yrs: number; p: Record<PartyId, PartyCauses> } }
 export interface Nation { /** okjegyzék és választási okmérleg; régebbi mentésben hiányoznak, az első lépés pótolja */ because?: Record<string, Cause>; ledger?: Ledger }
@@ -472,3 +472,31 @@ export interface Polity { gl?: { gn: number; n: string; dn: number; up: number }
 export interface World { us?: UsState }
 /** A játékos amerikai pályája (helyi, tagállami vagy szövetségi szinten); lásd src/usa/career.ts. */
 export interface Player { us?: UsCareer }
+// --- A játszott ország rendszerváltásai (src/polity/host.ts, src/politics/{order,turning}.ts, src/career/regime.ts). Minden mező választható: ha hiányzik, a rendes alkotmányos működés érvényes. ---
+/**
+ * A hatalom birtoklásának sorszáma a játszott országban: `no` csak akkor nő, ha a kormány vezető pártja változik, vagy egy törés a hatalom birtokosát cseréli le (nem minden kormányalakításkor, mint a `Country.govNo`);
+ * `since`: a kezdete; `lead`: a vezető párt ('' = párt nélküli vezetés); `brk`: az első törés napja és fajtája (soha nem törlődik: utána dokumentált személy nem tölthet be csúcstisztséget).
+ */
+export interface Power { no: number; since: number; lead: PartyId; brk?: { day: number; k: BreakKind } }
+export type BreakKind = 'coup' | 'annul' | 'emergency' | 'revolt';
+/** Megszámolt, de még le nem zárt választási eredmény: egy éjszakát vár a játékos válaszára. `rec`: a jegyzőkönyv, `nat`: az országos szavazatok, `seats`, `winners`: a mandátumok és a körzetek győztesei, `pres`: az aznapi elnökválasztás sorsolt eredménye, `gov`: a távozó kormány pártjai. */
+export interface VoteCount { day: number; rec: ElectionRecord; nat: Record<PartyId, number>; seats: Record<PartyId, number>; winners: Record<string, PartyId>; pres?: { win: PartyId; shares: [PartyId, number][] }; gov: PartyId[] }
+/** A választás előtti állapot a kormány megalakulásáig: a nap, a hatalom régi sorszáma, a régi kormánypártok, a pártok támogatottsága, a közhangulat, a hivatalban lévők szorzója és a nélküle számolt győztes. */
+export interface VoteMemo { day: number; no: number; gov: PartyId[]; before: Record<PartyId, number>; sat: number; f: number; fair?: PartyId }
+export interface Nation { power?: Power; /** a hatalmi kör személyei: a tömbök (kitalált) vezetői és a két csúcstisztség betöltőjének tükörképe; nem a `Country.elite`, hogy annak egyik olvasója se találkozzon második szereplőgárdával */ circle?: Elite;
+  count?: VoteCount; memo?: VoteMemo; /** a játékos elutasított lépései: a legutóbbi elutasítás napja lépésenként (kulcs: career/regime.ts: stepKey), és a futó szakasz nyitott kérdése („phase”) */ offers?: Record<string, number> }
+/** közhangulat az országok közös mércéjén (a játszott országban a `satisfaction` a saját választói modell elégedettsége): world/diplomacy.ts: stepWorld */
+export interface Country { mood?: number }
+/** A játszott ország dokumentált felfüggesztett rendjéről is döntés született (seed.ts: ensurePolity; a `sus0` a játszott országot kihagyta). */
+export interface World { sus1?: 1 }
+/** párt nélküli kormány: katonai vezetés, ideiglenes vezetés az alapító választásig, illetve berendezkedett (polgári formát öltött) vezetés; ilyenkor a `parties` üres lehet */
+export interface Government { kind?: 'junta' | 'interim' | 'state' }
+/** A hatalom birtokosának egy lépése adatként: `k` a lépés, `a` a terület sorszáma (contest.ts: AREAS), `day` a felajánlás napja. */
+export type PowerStep = 'drive' | 'reform' | 'phase' | 'postpone' | 'annul' | 'protest' | 'purge' | 'harden' | 'liberal' | 'restore' | 'pressed' | 'opening';
+export interface RegimeStep { k: PowerStep; a?: number; day: number }
+/** `def`: a válasz nélkül érvényesülő lehetőség azonosítója; `reg`: a kártya mögötti hatalmi lépés */
+export interface Situation { def?: string; reg?: RegimeStep }
+/** Kitalált kormányfő vagy államfő személyes elkötelezettsége és hangja: [demokratikus, jogállami, radikalizmus, populizmus]; egyszer számolódik (polity/elite.ts: mirrorOf). Valós személynek és a játékos szereplőjének nincs. */
+export interface Actor { cm?: number[] }
+/** a hivatalban lévők választásnapi előnye: `f` a szavazataik szorzója, `fair` az előny nélkül számolt győztes */
+export interface ElectionRecord { adv?: { f: number; fair?: PartyId } }
