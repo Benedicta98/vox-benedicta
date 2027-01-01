@@ -18,6 +18,7 @@ import { CAT, esc, figure, hideTip, hover, lineChart, REG, type Ser, showTip, st
 import { origin } from './s-intl.ts';
 import { recKind, recText } from './s-world.ts';
 import { archiveOf, govEstimated } from '../world/archive.ts';
+import { isResidual, isRulingBloc } from '../world/residual.ts';
 import { fmtDate, ymd } from '../core/calendar.ts';
 import { ROW, SOVEREIGN } from '../world/data.ts';
 import { cap } from '../i18n/hungarian.ts';
@@ -160,6 +161,8 @@ function mapTab(a: App): Child {
     nar ? toggle('Nagyítás a pártokra', a.v('ideo.fit', false), (v) => a.set('ideo.fit', v), 'Kikapcsolva a teljes 0–100 skála látszik.') : null,
     h('div', { style: 'margin-top:10px' }, seg([['sum', sel ? 'Kijelölt párt' : 'Pártok'], ['tbl', `Táblázat (${ps.length})`]] as [string, string][], view, (v) => a.set('ideo.view', v), 'A panel tartalma')),
     view === 'tbl' ? partyTable(ps) : sel ? partyDetail(a, sel) : partyList(a, ps),
+    /* pártadat nélküli ország: a két helykitöltő sor egyike sem valós párt, és a gyűjtősor a pártok között nem látszik; ezt ki kell mondani */
+    c !== w.focus && w.countries[c]?.parties.some(isRulingBloc) ? note(`Ehhez az országhoz nincs betöltött pártadat (a forrás nem közöl pártokat, vagy a törvényhozás nem pártelvű). A „Kormányzó erők” helykitöltő tömb: a kormányoldal képviselőit jelöli, nem valós párt. A ház többi tagja (${num(w.countries[c].parties.filter(isResidual).reduce((x, p) => x + p.seats, 0))} képviselő) gyűjtősorban szerepel, amely nem párt, ezért itt nem látszik. A szimulációban később megjelenő pártok kitaláltak.`) : null,
     c !== w.focus && w.countries[c] && govEstimated(w, w.countries[c]) ? note('A „kormányon” jelölés ebben az országban becslés: dokumentált kormányösszetétel nincs betöltve, a kormányoldal a legnagyobb pártokból levezetett többség. Az első szimulált választás vagy kormányváltás után a szimuláció eredménye áll itt.') : null,
     note('A profil 11 dimenziója 0 és 100 közötti modellskála. A dokumentált pártok kiinduló helyét, ahol van adat, a V-Party szakértői felmérése adja; minden későbbi elmozdulás a szimuláció eredménye: választási eredményekből, válságokból, vezetőváltásból, belső áramlatokból és a kormányzati vagy ellenzéki szerepből következik.')];
 }
