@@ -846,6 +846,54 @@ kerül, mint korábban; gyenge eszközön ezt a minőségszabályzónak kell kez
 Komáromnál átlépi a határvonalat). A textúrák az induláskor érvényes minőségi fokozaton készülnek. Valódi grafikus
 kártyán, telefonon és az Android-alkalmazásban semmi nem lett mérve. A csomag 12,6 KB-tal növelte az oldalt.
 
+### Felület: javítások, mozgás- és szövegméret-beállítás, kis képernyő és nagyítás
+
+**Javítások a felmérés hibalistájáról.** A színpad a képernyő tartalmához igazodik (saját ország térképe a
+választások, a politikusok, a gazdaság és a társadalom képernyőjén a hozzájuk illő réteggel; világtérkép a
+diplomácia és az ideológia képernyőjén; semleges Föld ott, ahol nincs hozzá tartozó térkép; a játékos saját
+rétegválasztása megmarad). Minden menüpont elfér 1440×860-on és 1024×768-on, a felső sáv mutatói nem vágódnak le. A
+kijelölt menüpont jól látszik világos témán is. A piros jelvény csak azt jelenti, hogy valami a játékosra vár. A
+kormányok listáján a kezdő kormány „dokumentált”, a többi „szimuláció” jelölést kap. A százéves diagramok 300 havi
+pont fölött éves átlagot rajzolnak (egy-két sorozatnál az év legkisebb és legnagyobb hónapjának sávjával), és ezt
+a diagram alatt kiírják. Külön talált hiba: a listák jobb oldali értékei egy hálózati stílus miatt 2,99 (világos),
+illetve 4,0 (sötét) kontraszttal látszottak; most 7,55 és 8,48.
+
+**Új beállítások.** *Mozgás* (automatikus / teljes / kevesebb / kikapcsolva; a rendszer beállítását élőben követi),
+*Szövegméret* (100 / 115 / 130%), külön *3D-nézet* kapcsoló (3D nélkül indult oldalon is bekapcsolható újratöltés
+nélkül), *Termek és alakok* kapcsoló, billentyűparancsok listája. A panelek, fülek és ablakok váltása 150–220
+ezredmásodperces átmenetet kapott; számpörgés nincs, mert a köztes érték nem volna szimulációs adat.
+
+**Kis képernyő és nagyítás.** Új elrendezés alacsony ablakra (200%-os nagyítás, fekvő telefon): színpad és panel
+egymás mellett. Telefonon összecsukható jelmagyarázat, a kabinetfőnök beviteli sora gomb mögött, 40 képpontos
+vezérlők. Kihagyó hivatkozás a tartalomhoz, nyílbillentyűk a füleken.
+
+**Közös építőelemek a további csomagokhoz** (`src/ui/blocks.ts`): eredetjelölés (dokumentált: folytonos; szimulált:
+szaggatott és felirat), párbeszédlap, összecsukható jelmagyarázat, idősávok, kétoszlopos összevetés.
+
+| Mérés (a felmérő módszerével) | Előtte | Utána |
+|---|---|---|
+| 4,5:1 alatti szöveg (találatok a képernyőkön összesen) | világos asztali 132, világos telefon 85, sötét tablet 1 | 0 mind a nyolc futásban |
+| 40 képpontnál alacsonyabb vezérlő telefonon | 1 140 / 1 726 | 73 / 1 682 (a maradék szövegközi hivatkozás, illetve térkép- és hálózatpont) |
+| A tartalom magassága telefonon (390×844) | kb. 300 képpont | 395 |
+| A tartalom magassága 150%-os nagyításnál | 286 | 364–449 |
+| A tartalom magassága 200%-os nagyításnál (720×430) | 64 (a színpad 26) | 299 (a színpad 257×384) |
+| Vízszintes túlcsordulás 1440 / 1024 / 390 képponton | 0 | 0, 130%-os szövegnél is |
+| Futó animáció kikapcsolt mozgásnál | nem volt beállítás | 0 |
+
+| Ellenőrzés | Eredmény |
+|---|---|
+| `tests/ui-blocks.test.ts` (10 teszt, új: színkontraszt, töréspontok, építőelemek) | átmegy |
+| A vezető futása az összefésült fán (13 fájl: `ui-*`, `usa-ui*`, `globe`, `chronicle`, `media`, `reveal`, `usa-reveal`, `net`) | 153 teszt, mind átmegy |
+| Az ügynök böngészős menetei | 26 képernyő mindkét témában három méretben, 130%-os szöveg telefonon és asztalon; a három új képernyő (krónika, választási központ, amerikai választási éjszaka) az átállás után 100 és 130%-on; 720×430; 0 konzolhiba |
+| A vezető saját menetei az összefésült oldalon | valódi kattintások és billentyűk, 100 éves világ: asztali 1440×860 világos – 54 billentyűzet-megálló, mindegyiken látszik a fókusz; a színpad képernyőnként vált; mozgás kikapcsolva 0 animáció, a földgömb kameraútja 1 képkocka; 130%-os szövegnél a törzsbetű 18,2 képpont; párbeszédlap (fókusz, Esc); 3D ki és be, 3D nélkül indult oldal bekapcsolása; telefon 390×844 sötét és 720×430 (200%-os nagyítás) ugyanígy; 0 konzolhiba |
+
+**Ismert korlátok.** A vászonra rajzolt szöveg (földgömb, amerikai és helyi térkép, adásgrafika) nem követi a
+szövegméretet; a beállítás ezt ki is írja. A kapcsolati háló pontjai telefonon 22–38 képpontosak. 130%-os szövegnél
+1440 képpontos ablakban a „Következő választás” mutató kiesik a felső sávból, és a menü ikonokra vált. Nyitott
+jelmagyarázatnál telefonon a térkép vezérlőihez görgetni kell. Lassú megjelenítőn a földgömb díszítő mozgása
+(sodródó felhők) magától szünetel; ezt valódi grafikus kártyán nem lehetett megnézni. Képernyőolvasóval, valódi
+telefonon és Safarival semmi nem lett kipróbálva.
+
 ## Kimenetelek szórása
 
 `node tools/montecarlo.ts HUN 30 12`, a 2027. januári kiindulópontból, játékos nélkül.

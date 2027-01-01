@@ -49,19 +49,35 @@ async function main(): Promise<void> {
   app.onScreen = () => {
     lmap.show(app.screen === 'local' && !!app.w?.local && !stage.tv); if (lmap.visible) { syncLocalMap(app); const i = app.v('loc.sel', -1); if (i >= 0) lmap.focusRow(i); }
     const w = app.w; if (!w) { void stage.go('globe', null); stage.globe?.select(null); paintGlobe(app, true); return; } const n = w.nation, s = app.screen; if (stage.tv && s === 'tv') return; app.logAir();
-    const homey = s === 'country' || s === 'elections' || s === 'society'; if (!homey && app.v('autoHome', false)) { app.ui.autoHome = false; app.ui.mapHome = false; }
+    /* A színpad a képernyő tartalmához illő nézetet kapja, a játékos saját térképválasztása pedig megmarad: a program által beállított érték mellett külön tároljuk, mit választott ő. */
+    const own = (key: string, def: unknown, want?: unknown, fits: (v: unknown) => boolean = (v) => v === want): void => { const cur = app.v<unknown>(key, def); if (cur !== app.ui['auto.' + key]) app.ui['my.' + key] = cur; const mine = app.v<unknown>('my.' + key, def); app.ui[key] = app.ui['auto.' + key] = want === undefined || fits(mine) ? mine : want; };
+    const tb = s === 'ideo' ? ideoTab(app) : app.v<string>('tab.' + s, ''), at = [s, tb, s === 'ideo' ? ideoCountry(app) : '', s === 'people' ? app.v('actor', '') : ''].join('|'), again = app.ui['stage.at'] === at && stage.place === 'globe'; app.ui['stage.at'] = at;
+    /* földgömb: a `to` ország fölé áll, null: a teljes Föld, undefined: marad, ahol volt; ugyanarra a képernyőre visszatérve nem nyúl a nézethez */
+    const earth = (theme?: string, to?: string | null, ok?: (v: unknown) => boolean): void => { if (again) { void globe(); return; } own('mapHome', false, theme === undefined ? undefined : false); own('theme', 'relief', theme, ok); void globe().then(() => { if (to !== undefined) flyTo(app, to); }); };
+    const calmView = (to?: string | null): void => earth('relief', to);
+    /* a saját ország térképe: `want` az a téma, amely a képernyőhöz illik, `ok`: melyik másik felel meg */
+    const homeMap = (want?: string, ok?: string[]): void => { if (again) { void globe(); return; } own('mapHome', false, true); own('homeTheme', 'winner', want, (v) => v === want || !!ok?.includes(String(v))); void globe().then(() => flyTo(app, w.focus)); };
+    const seats = (): void => homeMap('winner', ['party']), rooms = app.settings.rooms;
     switch (s) {
-      case 'country': case 'archive': case 'elections': case 'society': if (homey) { if (!app.v('mapHome', false)) { app.ui.mapHome = true; app.ui.autoHome = true; } const th = app.v<string>('homeTheme', 'winner'), pol = th === 'winner' || th === 'party'; if (s === 'elections' && !pol) app.ui.homeTheme = 'winner'; if (s === 'society' && pol) app.ui.homeTheme = 'old'; } void globe().then(() => { if (homey) flyTo(app, w.focus); }); break;
-      case 'dipl': app.ui.theme = 'rel'; void globe().then(() => flyTo(app, null)); break;
-      case 'ideo': { const tb = ideoTab(app), nar = narrowNow(); if (tb !== 'map' || nar) { app.ui.theme = 'regime'; app.ui.mapHome = false; } void globe().then(() => { if (tb === 'sys' || (tb === 'map' && nar)) flyTo(app, ideoCountry(app)); else if (tb === 'world') flyTo(app, null); }); break; } // keskeny képernyőn a pártok térképe a panelen van, a színpadon a földgömb marad
-      case 'office': { if (!w.player) { void globe(); break; } const r = app.v<{ issue: string } | null>('rally', null); if (r && w.player) { app.ui.rally = null; const P = n.parties.find((p) => p.id === w.player!.party); void stage.go('square', w, { actors: [w.player.actor], color: P?.color, title: wallOf(P, r.issue) }); break; } const c = Object.values(n.actors).find((x) => x.active && x.role === 'kabinetfőnök'), q = n.situations.find((x) => x.mine && x.actor && x.actor !== w.player?.actor)?.actor; void stage.go('office', w, { actors: w.player.party ? [c?.id, q].filter((x): x is string => !!x) : [w.player.actor] }); break; }
-      case 'party': { const P = n.parties.find((p) => p.id === app.v('partySel', w.player?.party ?? n.parties[0].id)); void stage.go('hq', w, { actors: P ? [P.leader] : [], color: P?.color, title: wallOf(P), crowd: 40 }); break; }
+      case 'country': homeMap(); break;
+      case 'elections': seats(); break;
+      case 'society': homeMap('old', ['unemp', 'gdp']); break;
+      case 'eco': if (tb === 'live') homeMap('unemp', ['gdp']); else homeMap('gdp', ['unemp']); break;
+      case 'archive': if (tb === '' || tb === 'el') seats(); else calmView(null); break;
+      case 'world': if (app.v('mapHome', false) !== app.ui['auto.mapHome'] ? app.v('mapHome', false) : app.v('my.mapHome', false)) homeMap(); else { earth(); if (!again) void globe().then(() => flyTo(app, app.v('sel', '') || null)); } break;
+      case 'dipl': earth('rel', null); break;
+      case 'ideo': { const nar = narrowNow(); if (tb === 'map' && !nar) { void globe(); break; } earth('regime', tb === 'world' ? null : ideoCountry(app), (v) => v === 'regime' || v === 'demidx'); break; } // keskeny képernyőn a pártok térképe a panelen van, a színpadon a földgömb marad
+      case 'office': { if (!w.player || !rooms) { homeMap(); break; } const r = app.v<{ issue: string } | null>('rally', null); if (r && w.player) { app.ui.rally = null; const P = n.parties.find((p) => p.id === w.player!.party); void stage.go('square', w, { actors: [w.player.actor], color: P?.color, title: wallOf(P, r.issue) }); break; } const c = Object.values(n.actors).find((x) => x.active && x.role === 'kabinetfőnök'), q = n.situations.find((x) => x.mine && x.actor && x.actor !== w.player?.actor)?.actor; void stage.go('office', w, { actors: w.player.party ? [c?.id, q].filter((x): x is string => !!x) : [w.player.actor] }); break; }
+      case 'party': { if (!rooms) { seats(); break; } const P = n.parties.find((p) => p.id === app.v('partySel', w.player?.party ?? n.parties[0].id)); void stage.go('hq', w, { actors: P ? [P.leader] : [], color: P?.color, title: wallOf(P), crowd: 40 }); break; }
       case 'local': void globe(); break;
-      case 'usa': app.ui.mapHome = false; app.ui.theme = 'relief'; void globe(); break; // a földgömböt az Egyesült Államok térképe eltakarja: nem repül oda, mert a láthatatlan mozgás csak a képkockákat lassítaná
-      case 'house': void stage.go('parliament', w, { title: chamberGfx(w) }); break;
-      case 'gov': { const g = n.government; void stage.go('meeting', w, { actors: g ? [g.pm, ...g.ministers.map((m) => m.actor)].filter((x, i, l) => l.indexOf(x) === i).slice(0, 4) : [] }); break; }
-      case 'people': { const id = app.v('actor', ''); if (id && n.actors[id]) void stage.go('portrait', w, { actors: [id] }); else void globe(); break; }
-      default: void globe();
+      case 'usa': own('mapHome', false, false); own('theme', 'relief', 'relief'); void globe(); break; // a földgömböt az Egyesült Államok térképe eltakarja: nem repül oda, mert a láthatatlan mozgás csak a képkockákat lassítaná
+      case 'house': if (!rooms) seats(); else void stage.go('parliament', w, { title: chamberGfx(w) }); break;
+      case 'gov': { if (!rooms) { seats(); break; } const g = n.government; void stage.go('meeting', w, { actors: g ? [g.pm, ...g.ministers.map((m) => m.actor)].filter((x, i, l) => l.indexOf(x) === i).slice(0, 4) : [] }); break; }
+      case 'people': { const id = app.v('actor', ''); if (id && n.actors[id] && rooms) void stage.go('portrait', w, { actors: [id] }); else seats(); break; }
+      case 'more': break; // a menü alatt az előző képernyő nézete marad
+      case 'net': case 'chronicle': void globe(); break; // mindkettő maga rendezi a színpadát
+      case 'sandbox': seats(); break;
+      default: calmView(null);
     }
   };
   // a kiválasztott szereplő és párt váltásakor a helyszín is vált

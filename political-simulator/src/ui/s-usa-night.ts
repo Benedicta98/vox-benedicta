@@ -5,6 +5,7 @@
 import type { App } from '../app/app.ts';
 import * as V from '../usa/view.ts';
 import type { PartyTag, PersonRef } from '../usa/view.ts';
+import { isNarrow } from './layout.ts';
 import { add, board, margins, nightOf, nights, ordered, orderIn, ordersOf, reached, type Board, type ChamberRow, type Mark, type Night, type Order, type Phase, type PhaseId, type Tally, type Unit } from '../usa/reveal.ts';
 import { calm, still } from '../app/motion.ts';
 import { getLang, L } from '../i18n/ui.ts';
@@ -32,7 +33,7 @@ function orderText(ph: Phase, o: Order): string {
   if (o === 'size') return ph.id === 'P' ? L('a legtöbb elektort adó tagállamok a végén', 'states with the most electors last') : L('a legtöbb helyet adó tagállamok a végén', 'states with the most seats last');
   return o === 'abc' ? L('betűrend', 'alphabetical') : L('népszámlálási régiónként: Északkelet, Középnyugat, Dél, Nyugat', 'by census region: Northeast, Midwest, South, West');
 }
-const narrow = (): boolean => innerWidth <= 760 || innerWidth / innerHeight <= 0.9;
+const narrow = isNarrow;
 
 // ================================================================ lejátszás
 const phase = (s: Show): Phase => s.N.phases[s.i];

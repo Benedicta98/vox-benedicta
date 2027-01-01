@@ -4,6 +4,7 @@
  * Az útvonalak alakzatonként és részletességenként egyszer épülnek fel; színenként egyetlen kitöltés készül. Mozgatás közben, ha a réteg sok pontból áll, a legutóbbi kép mozog, és megálláskor készül új.
  * Koordináták: vászon-km (pack-geo.ts), `k` = képpont egy kilométerre.
  */
+import { calm } from '../app/motion.ts';
 import { geoBounds, insets, labelPoint, pieceAt, pieceBoxes, pieceUnits, stateFips, stateLabel } from '../usa/data.ts';
 import type { MapShapes, PlacePoints } from '../usa/view.ts';
 import { BUDGET, closes, COLORS, detail, geometry, national, nearest, neighbour, tolFor, unitAtPiece, type Fill, type Geometry, type Theme } from './usmap-core.ts';
@@ -97,7 +98,7 @@ export class UsMap {
   }
   invalidate(): void { if (!this.visible || this.raf) return; this.raf = requestAnimationFrame((t) => { this.raf = 0; this.frame(t); }); }
   private frame(t: number): void {
-    if (!this.scene || this.W < 20 || this.H < 20) return; const dt = Math.min(100, t - (this.last || t)); this.last = t; const v = this.view, g = this.goal, still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, a = still ? 1 : 1 - Math.exp(-Math.max(dt, 8) / 90), far = Math.abs(Math.log(g.k / v.k)) > 0.003 || Math.abs(g.x - v.x) * v.k > 0.4 || Math.abs(g.y - v.y) * v.k > 0.4;
+    if (!this.scene || this.W < 20 || this.H < 20) return; const dt = Math.min(100, t - (this.last || t)); this.last = t; const v = this.view, g = this.goal, still = calm(), a = still ? 1 : 1 - Math.exp(-Math.max(dt, 8) / 90), far = Math.abs(Math.log(g.k / v.k)) > 0.003 || Math.abs(g.x - v.x) * v.k > 0.4 || Math.abs(g.y - v.y) * v.k > 0.4;
     if (far) { v.k = Math.exp(Math.log(v.k) + (Math.log(g.k) - Math.log(v.k)) * a); v.x += (g.x - v.x) * a; v.y += (g.y - v.y) * a; } else this.view = { ...g };
     const move = far || this.moving; if (move && this.drawn && this.stats.points > HEAVY && this.gap() < 0.3) this.blit(); else this.draw(!move);
     if (far) this.invalidate(); else { this.last = 0; this.onView(); if (this.moving) { clearTimeout(this.settle); this.settle = window.setTimeout(() => { this.moving = false; this.invalidate(); }, 140); } }

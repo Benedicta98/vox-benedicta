@@ -7,4 +7,5 @@ import person from './person.css';
 import scenes from './scenes.css';
 import usnight from './usnight.css';
 import modules from './modules.css';
-export const extraCss: string = [globe, elect, chron, tv, person, scenes, usnight, modules].join('\n');
+import { scaleType } from '../layout.ts';
+export const extraCss: string = scaleType([globe, elect, chron, tv, person, scenes, usnight, modules].join('\n'));

@@ -8,6 +8,7 @@ import * as US from '../usa/view.ts';
 import { nameT } from '../usa/view.ts';
 import type { LogFilter, LogRow } from '../usa/view.ts';
 import { btn, iconBtn, note, num, select } from './kit.ts';
+import { isNarrow } from './layout.ts';
 import { dayL, part, party, stateOpts, usec, why, year } from './s-usa-bits.ts';
 import { person } from './s-usa-kit.ts';
 import { openUnit } from './s-usa-unit.ts';
@@ -15,7 +16,7 @@ import { type Child, h, type V } from './vdom.ts';
 
 const STEP = 50, WT = 0.6;
 /** Keskeny felületen a szűrők összecsukva kezdenek, hogy a napló látszódjon (ugyanaz a feltétel, mint shell.ts: isNarrow; böngésző nélkül széles). */
-const narrow = (): boolean => typeof innerWidth === 'number' && (innerWidth <= 760 || innerWidth / innerHeight <= 0.9);
+const narrow = isNarrow;
 const LEVELS: [string, string][] = [['', 'Minden szint'], ['F', 'Szövetségi'], ['S', 'Tagállami'], ['L', 'Helyi']];
 const GROUPS: [string, string][] = [['', 'Minden esemény'], ['elect', 'Szövetségi választások (mind)'], ['st', 'Tagállami események (mind)'], ['lo', 'Helyi események (mind)']];
 const KINDS: [string, string][] = [...GROUPS, ...US.LOG_KINDS.map((k): [string, string] => [k.k, k.hu])];

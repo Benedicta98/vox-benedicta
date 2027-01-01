@@ -43,7 +43,7 @@ function govDetail(a: App, i: number): Child {
       Object.keys(g.done).length ? h('p', { class: 'note', style: 'margin-top:8px' }, 'Elkészült: ', Object.entries(g.done).sort((x, y) => y[1] - x[1]).map(([id, y]) => `${PROJECT.get(id)?.name ?? id} (${y})`).join(', '), '.') : null,
       mine ? newProject(a, key, g) : null),
     mine ? budgetForm(a, g, sup) : note('A település döntéseit a játék hozza meg a polgármester és a testület nevében: évente költségvetést készít, és időnként beruházást indít.'),
-    sec('Helyi események a játékban', g.log.length ? h('ul', { style: 'margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px' }, g.log.slice().reverse().map((l, k) => h('li', { key: k }, `${fmtDate(l.day, 'hu', true)}: ${l.text}`))) : empty('Még nem történt említésre méltó helyi esemény.'), note('Kitalált, a játék által generált események.')),
+    sec('Helyi események a játékban', g.log.length ? h('ul', { style: 'margin:0;padding-left:18px;display:grid;gap:4px;font-size:calc(13px*var(--ts))' }, g.log.slice().reverse().map((l, k) => h('li', { key: k }, `${fmtDate(l.day, 'hu', true)}: ${l.text}`))) : empty('Még nem történt említésre méltó helyi esemény.'), note('Kitalált, a játék által generált események.')),
   ];
 }
 function newProject(a: App, key: string, g: TownGov): V {
@@ -90,7 +90,7 @@ export function localCareer(a: App): Child {
       on ? h('div', { class: 'fr', style: 'margin:8px 0 12px' }, d.area ? select(String(area), AREAS.slice(0, NQ).map((x, k) => [String(k), x.name] as [string, string]), (v) => a.set('la.area', +v), 'Terület') : null, btn('Megcsinálom', () => a.do({ k: 'lact', id: d.id, area }), { kind: 'pri', small: true, off })) : null); })),
     natFirst ? null : seatPanel(a),
     national(a),
-    sec('Napló', h('ul', { style: 'margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px' }, p.log.slice(-8).reverse().map((l, k) => h('li', { key: k }, `${fmtDate(l.day, 'hu', true)}: ${l.text}`)))),
+    sec('Napló', h('ul', { style: 'margin:0;padding-left:18px;display:grid;gap:4px;font-size:calc(13px*var(--ts))' }, p.log.slice(-8).reverse().map((l, k) => h('li', { key: k }, `${fmtDate(l.day, 'hu', true)}: ${l.text}`)))),
   ];
 }
 const bar = (l: string, v: number, max: number, s: string): V => h('div', { class: 'stat' }, h('span', { class: 'l' }, l), h('span', { class: 'v' }, num(v)), h('div', { style: 'margin:5px 0 3px' }, meter(v / max)), h('span', { class: 's' }, s));

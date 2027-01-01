@@ -6,6 +6,7 @@
  */
 import type { App } from '../app/app.ts';
 import type { Page } from './shell.ts';
+import { isNarrow } from './layout.ts';
 import { h, render, type V } from './vdom.ts';
 import { dot, iconBtn, select, seg, tabs } from './kit.ts';
 import { esc, gradient, hideTip, rgb, showTip } from './charts.ts';
@@ -22,7 +23,7 @@ import { panelBody, type Ctx, TABS } from './s-chron-panel.ts';
 
 interface State { a: App; hud: HTMLElement | null; box: HTMLElement; zoom: HTMLElement; scrub: Scrub | null; flat: FlatMap | null; year: number; world: string; model: string; painted: string; panel: HTMLElement | null; drawn: string; rev: number; due: number; at: number; wrapped: unknown }
 const S: State = { a: null as never, hud: null, box: null as never, zoom: null as never, scrub: null, flat: null, year: 0, world: '', model: '', painted: '', panel: null, drawn: '', rev: 0, due: 0, at: 0, wrapped: null };
-const narrow = (): boolean => innerWidth <= 760 || innerWidth / innerHeight <= 0.9;
+const narrow = isNarrow;
 const noGlobe = (a: App): boolean => !!a.stage.failed || a.stage.quality === 'off' || !a.stage.globe;
 const isFlat = (a: App): boolean => noGlobe(a) || a.v('ch.flat', false);
 const layerId = (a: App): string => a.v<string>('ch.layer', 'regime');

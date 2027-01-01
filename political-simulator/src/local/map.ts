@@ -2,6 +2,7 @@
  * Nagyítható, kattintható településtérkép (Canvas 2D). A 3177 település határa a hivatalos határból egyszerűsített;
  * a színezést a hívó adja. A térkép a 3D-nézettől független, ezért kikapcsolt vagy nem elérhető 3D mellett is működik.
  */
+import { still } from '../app/motion.ts';
 import { ROWS, borders, center, ring, shortName } from './data.ts';
 
 const LON0 = 19.5, LAT0 = 47.2, COS = Math.cos((LAT0 * Math.PI) / 180), BOUNDS = [16.05, 45.7, 22.95, 48.62];
@@ -64,7 +65,7 @@ export class LocalMap {
     return -1;
   }
   private frame(t: number): void {
-    const dt = Math.min(100, t - (this.last || t)); this.last = t; const v = this.view, g = this.goal, a = 1 - Math.exp(-dt / 110), far = Math.abs(Math.log(g.k / v.k)) > 0.002 || Math.abs(g.lon - v.lon) * v.k > 0.3 || Math.abs(g.lat - v.lat) * v.k > 0.3;
+    const dt = Math.min(100, t - (this.last || t)); this.last = t; const v = this.view, g = this.goal, a = still() ? 1 : 1 - Math.exp(-dt / 110), far = Math.abs(Math.log(g.k / v.k)) > 0.002 || Math.abs(g.lon - v.lon) * v.k > 0.3 || Math.abs(g.lat - v.lat) * v.k > 0.3;
     if (far && dt > 0) { v.k = Math.exp(Math.log(v.k) + (Math.log(g.k) - Math.log(v.k)) * a); v.lon += (g.lon - v.lon) * a; v.lat += (g.lat - v.lat) * a; } else if (far) { /* első képkocka: a következőben lép */ } else this.view = { ...g };
     this.draw(); if (far) { this.onView(); this.invalidate(); } else this.last = 0;
   }

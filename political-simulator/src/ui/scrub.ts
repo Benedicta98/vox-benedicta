@@ -5,6 +5,7 @@
  */
 import { esc, hideTip, showTip } from './charts.ts';
 import { L } from '../i18n/ui.ts';
+import { textScale } from './layout.ts';
 
 export type Shape = 'tri' | 'sq' | 'dia' | 'bar';
 export interface ScrubMark { y: number; lane: number; text: string; color?: string }
@@ -24,7 +25,7 @@ const ic = (n: string): string => `<svg viewBox="0 0 24 24" width="20" height="2
 const PAD = 18;
 
 export class Scrub {
-  readonly el: HTMLElement; private m: ScrubModel; private o: ScrubO; year: number; playing = false; pace = 2; private timer = 0; private track: HTMLElement; private svg: HTMLElement; private thumb: HTMLElement; private big: HTMLElement; private badge: HTMLElement; private bt: Record<string, HTMLButtonElement> = {}; private paceEl: HTMLElement; private W = 0; private ro: ResizeObserver; private by = new Map<number, ScrubMark[]>();
+  readonly el: HTMLElement; private m: ScrubModel; private o: ScrubO; year: number; playing = false; pace = 2; private timer = 0; private track: HTMLElement; private svg: HTMLElement; private thumb: HTMLElement; private big: HTMLElement; private badge: HTMLElement; private bt: Record<string, HTMLButtonElement> = {}; private paceEl: HTMLElement; private W = 0; private H = 0; private ro: ResizeObserver; private by = new Map<number, ScrubMark[]>();
   constructor(m: ScrubModel, year: number, o: ScrubO) {
     this.m = m; this.o = o; this.year = this.clip(year); const el = (this.el = document.createElement('div')); el.className = 'scr'; el.setAttribute('role', 'group');
     const mk = (c: string, p: HTMLElement, t = 'div'): HTMLElement => { const d = document.createElement(t); d.className = c; p.append(d); return d; }, top = mk('scr-t', el), b = (k: string, f: () => void, c = 'ib'): void => { const x = document.createElement('button'); x.type = 'button'; x.className = c; x.onclick = f; x.innerHTML = ic(k); top.append(x); this.bt[k] = x; };
@@ -36,7 +37,7 @@ export class Scrub {
     t.onpointerdown = (e) => { if (e.button) return; drag = true; t.setPointerCapture(e.pointerId); this.pause(); this.to(at(e)); };
     t.onpointermove = (e) => { const y = at(e); if (drag) this.to(y); this.hint(y, e); }; t.onpointerup = t.onpointercancel = () => { drag = false; hideTip(); }; t.onpointerleave = () => hideTip();
     t.onkeydown = (e) => { const s: Record<string, () => void> = { ArrowRight: () => this.to(this.year + 1), ArrowUp: () => this.to(this.year + 1), ArrowLeft: () => this.to(this.year - 1), ArrowDown: () => this.to(this.year - 1), PageUp: () => this.to(this.year + 10), PageDown: () => this.to(this.year - 10), Home: () => this.to(this.m.first), End: () => this.to(this.m.last), ' ': () => this.toggle(), Enter: () => this.toggle() }; const f = s[e.key]; if (!f || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); if (e.key !== ' ' && e.key !== 'Enter') this.pause(); f(); };
-    this.ro = new ResizeObserver(() => { if (Math.abs(t.clientWidth - this.W) > 1) this.draw(); }); this.ro.observe(t); this.index(); this.draw(); this.chrome();
+    this.ro = new ResizeObserver(() => { if (Math.abs(t.clientWidth - this.W) > 1 || t.clientHeight !== this.H) this.draw(); }); this.ro.observe(t); this.index(); this.draw(); this.chrome();
   }
   private clip(y: number): number { return Math.max(this.m.first, Math.min(this.m.last, y)); }
   private X(y: number): number { return PAD + ((this.W - 2 * PAD) * (y - this.m.first)) / Math.max(1, this.m.last - this.m.first); }
@@ -65,8 +66,8 @@ export class Scrub {
     this.bt.prev.disabled = y <= this.m.first; this.bt.next.disabled = y >= this.m.last; this.bt.pm.disabled = nextMarked(this.m.marks, y, -1) === null; this.bt.nm.disabled = nextMarked(this.m.marks, y, 1) === null;
   }
   private draw(): void {
-    const W = (this.W = this.track.clientWidth), m = this.m, H = this.track.clientHeight || 64; if (W < 40) return; const n = m.last - m.first + 1, base = H - 17, step = tickStep(n, W - 2 * PAD), yw = (W - 2 * PAD) / Math.max(1, n - 1), lh = Math.min(13, (base - 4) / Math.max(1, m.lanes.length + (m.bars ? 1 : 0))), o: string[] = [];
-    for (let y = Math.ceil(m.first / step) * step; y <= m.last; y += step) { const x = this.X(y); o.push(`<line class="g" x1="${x}" x2="${x}" y1="2" y2="${base + 3}"/><text class="tk" x="${Math.max(13, Math.min(W - 13, x))}" y="${H - 3}" text-anchor="middle">${y}</text>`); }
+    const W = (this.W = this.track.clientWidth), m = this.m, H = (this.H = this.track.clientHeight) || 64; if (W < 40) return; const n = m.last - m.first + 1, z = textScale(), base = H - 17 * z, step = tickStep(n, W - 2 * PAD, 38 * z), yw = (W - 2 * PAD) / Math.max(1, n - 1), lh = Math.min(13, (base - 4) / Math.max(1, m.lanes.length + (m.bars ? 1 : 0))), o: string[] = [];
+    for (let y = Math.ceil(m.first / step) * step; y <= m.last; y += step) { const x = this.X(y); o.push(`<line class="g" x1="${x}" x2="${x}" y1="2" y2="${base + 3}"/><text class="tk" x="${Math.max(13 * z, Math.min(W - 13 * z, x))}" y="${H - 3}" text-anchor="middle">${y}</text>`); }
     const xs = this.X(m.start) - Math.min(yw / 2, 6); if (m.start > m.first) o.push(`<line class="doc" x1="${PAD}" x2="${xs}" y1="${base}" y2="${base}"/><line class="st" x1="${xs}" x2="${xs}" y1="2" y2="${base + 4}"/>`); o.push(`<line class="sim" x1="${m.start > m.first ? xs : PAD}" x2="${W - PAD}" y1="${base}" y2="${base}"/>`);
     if (m.bars?.size) { const mx = Math.max(...m.bars.values()), bw = Math.max(1, Math.min(7, yw * 0.7)), bh = lh * 1.5; for (const [y, k] of m.bars) o.push(`<rect class="bar" x="${(this.X(y) - bw / 2).toFixed(1)}" y="${(base - 2 - (k / mx) * bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${((k / mx) * bh).toFixed(1)}"/>`); }
     const seen = new Set<string>(); for (const k of m.marks) { const id = k.lane + '|' + k.y; if (seen.has(id)) continue; seen.add(id); const x = this.X(k.y), y = 2 + lh * (k.lane + 0.5), r = Math.min(4.2, Math.max(2.4, yw * 0.62)), f = k.color ? ` style="fill:${k.color}"` : '', s = m.lanes[k.lane]?.shape; o.push(s === 'tri' ? `<path class="mk" d="M${x} ${y - r}l${r} ${r * 1.8}h${-2 * r}z"${f}/>` : s === 'dia' ? `<path class="mk" d="M${x} ${y - r * 1.25}l${r * 1.25} ${r * 1.25}l${-r * 1.25} ${r * 1.25}l${-r * 1.25} ${-r * 1.25}z"${f}/>` : s === 'bar' ? `<rect class="mk" x="${x - 1}" y="${y - r}" width="2" height="${2 * r}"${f}/>` : `<rect class="mk" x="${x - r * 0.85}" y="${y - r * 0.85}" width="${r * 1.7}" height="${r * 1.7}"${f}/>`); }

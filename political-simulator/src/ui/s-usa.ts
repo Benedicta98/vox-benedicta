@@ -59,7 +59,7 @@ export function usa(a: App): Page {
   return {
     title: 'Egyesült Államok',
     sub: [w.day > d0 ? `Dokumentált kezdőállapot: ${day(d0)}; minden későbbi esemény szimuláció` : `Dokumentált kezdőállapot: ${day(d0)}`, o.sandbox ? [' ', h('span', { class: 'ub me', key: 'sb' }, 'Homokozóban módosított világ')] : null],
-    tabs: tabs(usTabs(w).map((t): [string, string, number | undefined] => [t.id, tabLabel(t, w), t.count?.(w) || undefined]), cur.id, (id) => a.set('tab.usa', id)),
+    tabs: tabs(usTabs(w).map((t): [string, string, number | undefined, boolean] => [t.id, tabLabel(t, w), t.count?.(w) || undefined, true]), cur.id, (id) => a.set('tab.usa', id)),
     body: [stopCard(a, w), o.on ? null : note('A szövetségi rend most nem az alkotmányos rendben működik, ezért a részletes modell áll; az adatok az utolsó működő napjáról valók.'), h('div', { key: 't-' + cur.id, class: 'usa', ref: wideTables }, cur.render(a))],
   };
 }

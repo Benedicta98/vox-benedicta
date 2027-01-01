@@ -8,8 +8,10 @@ import type { App } from '../app/app.ts';
 import type { Actor, Chron, ChronKind, Nation, Party } from '../world/types.ts';
 import { type Child, h, type V } from './vdom.ts';
 import { dot, empty, kv, note, pct, sec, select } from './kit.ts';
-import { esc, hover } from './charts.ts';
-import { dayOf, fmtDate, ymd } from '../core/calendar.ts';
+import { esc } from './charts.ts';
+import { type Lane, type LaneO, lanes, prov } from './blocks.ts';
+import { FENCE } from './series.ts';
+import { fmtDate, ymd } from '../core/calendar.ts';
 
 const KIND: Record<ChronKind, string> = {
   election: 'Választás', gov: 'Új kormány', govfall: 'Kormánybukás', confidence: 'Bizalmi szavazás', pm: 'Kormányfőváltás', coalition: 'Koalíció', minister: 'Minisztercsere', reshuffle: 'Kormányátalakítás',
@@ -39,24 +41,17 @@ function partyLanes(a: App): Child {
   for (const c of ch) if ((c.kind === 'founded' || c.kind === 'split') && c.party && !born.has(c.party)) born.set(c.party, c.day);
   const rows = n.parties.filter((p) => !isResidual(p) && (p.active || p.ended !== undefined)).map((p) => ({ p, from: born.get(p.id) ?? t0, to: p.active ? t1 : p.ended ?? t1 })).sort((x, y) => x.from - y.from || (n.support[y.p.id] ?? 0) - (n.support[x.p.id] ?? 0));
   if (rows.length < 2) return null;
-  const W = 460, L = 118, R = 10, rh = 22, top = 22, H = top + rows.length * rh + 6, X = (d: number): number => L + ((W - L - R) * (Math.max(t0, d) - t0)) / (t1 - t0), yOf = (id: string): number => top + rows.findIndex((r) => r.p.id === id) * rh + rh / 2;
-  const y0 = ymd(t0).y, y1 = ymd(t1).y, step = Math.max(1, Math.ceil((y1 - y0) / 6)), ticks: number[] = []; for (let y = y0 + 1; y <= y1; y += step) ticks.push(y);
-  const el = n.elections.filter((e) => e.kind === 'parliament' && e.day >= t0 && e.simulated);
-  return sec('A pártrendszer alakulása', h('div', { style: 'overflow-x:auto' }, h('svg', { viewBox: `0 0 ${W} ${H}`, style: 'width:100%;min-width:320px;max-width:620px;display:block', role: 'img', 'aria-label': 'A pártok életútja a játék kezdete óta' },
-    ticks.map((y) => { const x = X(dayOf(y, 1, 1)); return h('g', { key: 'y' + y }, h('line', { x1: x, x2: x, y1: top - 4, y2: H - 4, stroke: 'var(--ln)', 'stroke-width': 1 }), h('text', { x, y: 11, 'text-anchor': 'middle', 'font-size': 10, fill: 'var(--dim)' }, String(y))); }),
-    el.map((e) => h('line', { key: e.id, x1: X(e.day), x2: X(e.day), y1: top - 4, y2: H - 4, stroke: 'var(--dim)', 'stroke-width': 1, 'stroke-dasharray': '2 3', opacity: 0.7 })),
-    rows.map((r, i) => {
-      const y = top + i * rh + rh / 2, x1 = X(r.from), x2 = Math.max(x1 + 3, X(r.to)), P = r.p, par = P.from ? rows.find((q) => q.p.id === P.from) : undefined, tgt = !P.active && P.into ? rows.find((q) => q.p.id === P.into) : undefined;
-      const how = `${esc(P.name)}<br>${born.has(P.id) ? `${par ? `kivált: ${esc(par.p.short)}, ` : 'alakult: '}${fmtDate(r.from, 'hu', true)}` : `alapítva: ${P.founded}`}${P.active ? `<br>támogatottság: ${pct(n.support[P.id] ?? 0)}` : `<br>${tgt ? `beolvadt: ${esc(tgt.p.short)}` : 'megszűnt'}, ${fmtDate(r.to, 'hu', true)}`}`;
-      return h('g', { key: P.id, style: 'cursor:pointer', onclick: () => a.go('party', { partySel: P.id }), ...hover(() => how) },
-        h('rect', { x: 0, y: y - rh / 2, width: W, height: rh, fill: 'transparent' }),
-        h('text', { x: L - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 11, fill: P.active ? 'var(--ink)' : 'var(--dim)' }, P.short.length > 18 ? P.short.slice(0, 17) + '…' : P.short),
-        par ? h('line', { x1, x2: x1, y1: yOf(par.p.id), y2: y, stroke: P.color, 'stroke-width': 2, opacity: 0.55 }) : null,
-        tgt ? h('line', { x1: x2, x2, y1: y, y2: yOf(tgt.p.id), stroke: P.color, 'stroke-width': 2, opacity: 0.55, 'stroke-dasharray': '3 2' }) : null,
-        h('rect', { x: x1, y: y - 4, width: x2 - x1, height: 8, rx: 4, fill: P.color, opacity: P.active ? 1 : 0.55 }),
-        !P.active && !tgt ? h('line', { x1: x2, x2, y1: y - 7, y2: y + 7, stroke: P.color, 'stroke-width': 2 }) : null);
-    }))),
-    note('Egy sáv egy párt a játék kezdetétől máig. A függőleges összekötés kiválást, a szaggatott összekötés beolvadást jelöl, a sáv végén a keresztvonal megszűnést. A szaggatott függőleges vonalak a parlamenti választások. Kattintásra a párt adatlapja nyílik meg.'));
+  const row = (id?: string): number => (id ? rows.findIndex((q) => q.p.id === id) : -1);
+  const el = n.elections.filter((e) => e.kind === 'parliament' && e.day >= t0 && e.simulated), links: NonNullable<LaneO['links']> = [];
+  const list = rows.map((r, i): Lane => {
+    const P = r.p, par = row(P.from), tgt = !P.active ? row(P.into) : -1;
+    if (par >= 0) links.push({ at: r.from, a: par, b: i, color: P.color });
+    if (tgt >= 0) links.push({ at: r.to, a: i, b: tgt, color: P.color, dash: true });
+    const how = `${esc(P.name)}<br>${born.has(P.id) ? `${par >= 0 ? `kivált: ${esc(rows[par].p.short)}, ` : 'alakult: '}${fmtDate(r.from, 'hu', true)}` : `alapítva: ${P.founded}`}${P.active ? `<br>támogatottság: ${pct(n.support[P.id] ?? 0)}` : `<br>${tgt >= 0 ? `beolvadt: ${esc(rows[tgt].p.short)}` : 'megszűnt'}, ${fmtDate(r.to, 'hu', true)}`}`;
+    return { key: P.id, name: P.short, off: !P.active, tip: how, on: () => a.go('party', { partySel: P.id }), segs: [{ from: r.from, to: r.to, color: P.color, past: !P.active, end: !P.active && tgt < 0 }] };
+  });
+  return sec(['A pártrendszer alakulása', prov('sim')], lanes(list, { from: t0, to: t1, label: 'A pártok életútja a játék kezdete óta', marks: el.map((e) => ({ day: e.day, label: 'választás' })), links }),
+    note(`Egy sáv egy párt a játék kezdetétől máig. A függőleges összekötés kiválást, a szaggatott összekötés beolvadást jelöl, a sáv végén a keresztvonal megszűnést. ${el.length > FENCE ? `A parlamenti választásokat (${el.length}) rövid jelek mutatják a tengelyen.` : 'A szaggatott függőleges vonalak a parlamenti választások.'} Kattintásra a párt adatlapja nyílik meg.`));
 }
 
 function byElections(a: App): Child {

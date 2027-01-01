@@ -13,6 +13,7 @@ import type { App } from '../app/app.ts';
 import type { Page } from './shell.ts';
 import type { IdeoEvent, PolityEvent } from '../world/types.ts';
 import { type Child, h, type V } from './vdom.ts';
+import { isNarrow, textScale } from './layout.ts';
 import { btn, dot, empty, icon, iconBtn, kv, note, num, pct, row, sec, seg, select, stat, tabs, toggle } from './kit.ts';
 import { CAT, esc, figure, hideTip, hover, lineChart, REG, type Ser, showTip, stack, table } from './charts.ts';
 import { origin } from './s-intl.ts';
@@ -35,7 +36,7 @@ import type { ConEvent } from '../world/types.ts';
 
 type Tab = 'map' | 'sys' | 'world';
 const TABS: [Tab, string][] = [['map', 'Pártok'], ['sys', 'Intézmények'], ['world', 'Világ']];
-export const narrowNow = (): boolean => innerWidth <= 760 || innerWidth / innerHeight <= 0.9;
+export const narrowNow = isNarrow;
 export const ideoTab = (a: App): Tab => { const v = a.v<Tab>('tab.ideo', 'map'); return TABS.some((x) => x[0] === v) ? v : 'map'; };
 /** a nézett ország (alapértelmezés: a játszott ország) */
 export const ideoCountry = (a: App): string => { const w = a.w!, c = a.v<string>('ideo.c', w.focus); return w.countries[c]?.pol ? c : w.focus; };
@@ -67,7 +68,7 @@ function measureTop(a: App): void {
 export function ideoHud(a: App): Child { return !a.w || ideoTab(a) !== 'map' || narrowNow() ? null : mapView(a, false); }
 function mapView(a: App, inl: boolean): V {
   const w = a.w!; if (!inl) measureTop(a);
-  const st = document.getElementById('stage'), iw = Math.max(260, Math.min(innerWidth, 760) - 32), W = inl ? iw : Math.max(240, st?.clientWidth ?? 800), H = inl ? Math.round(Math.min(400, iw * 1.02)) : Math.max(220, st?.clientHeight ?? 600), narrow = inl;
+  const st = document.getElementById('stage'), iw = Math.max(260, Math.min(document.getElementById('panel')?.clientWidth || innerWidth, 760) - 32), W = inl ? iw : Math.max(240, st?.clientWidth ?? 800), H = inl ? Math.round(Math.min(400, iw * 1.02)) : Math.max(220, st?.clientHeight ?? 600), narrow = inl;
   const c = ideoCountry(a), ps = partiesOf(w, c), xk = axisOf(a, 'x'), yk = axisOf(a, 'y'), X = D[xk], Y = D[yk], trails = a.v('ideo.trail', true), fit = a.v('ideo.fit', false);
   const selId = a.v<string>('ideo.sel', ''), hov = a.v<string>('ideo.hov', ''), hot = ps.some((p) => p.id === hov) ? hov : '', focus = hot || (ps.some((p) => p.id === selId) ? selId : '');
   const pad = inl ? [46, 14, 14, 44] : [78, (topH || 84) + 38, 34, 84], pw = Math.max(60, W - pad[0] - pad[2]), ph = Math.max(60, H - pad[1] - pad[3]);
@@ -83,7 +84,7 @@ function mapView(a: App, inl: boolean): V {
   // feliratok: jobbra, balra, fölé, alá; ami sehová sem fér, csak rámutatáskor vagy kijelölve látszik
   const used: Box[] = at.map((q) => ({ x0: q.x - q.r - 2, y0: q.y - q.r - 2, x1: q.x + q.r + 2, y1: q.y + q.r + 2 })), lab = new Map<string, { x: number; y: number; w: number; cls: string }>();
   for (const q of at) {
-    const tw = Math.min(170, q.p.short.length * 6.7 + 8), cand: [number, number, string][] = [[q.x + q.r + 5, q.y - 8, 'r'], [q.x - q.r - 5 - tw, q.y - 8, 'l'], [q.x - tw / 2, q.y - q.r - 19, ''], [q.x - tw / 2, q.y + q.r + 3, '']];
+    const tw = Math.min(170, q.p.short.length * 6.7 + 8) * textScale(), cand: [number, number, string][] = [[q.x + q.r + 5, q.y - 8, 'r'], [q.x - q.r - 5 - tw, q.y - 8, 'l'], [q.x - tw / 2, q.y - q.r - 19, ''], [q.x - tw / 2, q.y + q.r + 3, '']];
     const ok = cand.find(([lx, ly]) => { const b = { x0: lx, y0: ly, x1: lx + tw, y1: ly + 16 }; return lx >= 4 && lx + tw <= W - 4 && ly >= pad[1] - 16 && ly + 16 <= pad[1] + ph + 16 && !used.some((u) => hits(u, b)); });
     if (ok) { used.push({ x0: ok[0], y0: ok[1], x1: ok[0] + tw, y1: ok[1] + 16 }); lab.set(q.p.id, { x: ok[0], y: ok[1], w: tw, cls: ok[2] }); }
     else if (q.p.id === focus) lab.set(q.p.id, { x: Math.max(4, Math.min(W - tw - 4, q.x - tw / 2)), y: Math.max(pad[1] - 16, q.y - q.r - 19), w: tw, cls: 'o' });

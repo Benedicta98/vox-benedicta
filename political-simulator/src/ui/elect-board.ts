@@ -4,6 +4,7 @@
  * a szimulációt nem érinti.
  */
 import type { App } from '../app/app.ts';
+import { isNarrow } from './layout.ts';
 import { still } from '../app/motion.ts';
 import { fmtDate } from '../core/calendar.ts';
 import { num } from '../i18n/hungarian.ts';
@@ -23,7 +24,7 @@ export const KINDS = (k: ElectionRecord['kind']): string => ({ parliament: L('Pa
 export const sortedOf = (o: Record<string, number>): [string, number][] => Object.entries(o).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
 export const points = (x: number): string => num(x * 100, 1);
 export const share = (x: number, d = 1): string => `${num(x * 100, d)}%`;
-export const narrowNow = (): boolean => innerWidth <= 760 || innerWidth / innerHeight <= 0.9;
+export const narrowNow = isNarrow;
 
 /** Az adat eredete ugyanazzal a jelöléssel mindenütt: dokumentált = folytonos keret, szimulált = szaggatott keret és felirat. */
 export const estimated = (e: ElectionRecord): boolean => !e.simulated && /becslések, nem dokumentált/.test(e.note ?? '');
@@ -164,7 +165,7 @@ export const permanentLabel = (C: Ctx): string => `${C.e.simulated ? L('SZIMULÁ
 
 /** A teljes tábla; `inl`: a panelben, keskeny képernyőn. */
 export function board(a: App, inl = false): V | null {
-  const e = electionOf(a); if (!e) return null; const C = ctxOf(a, e), { R } = C, el = document.getElementById('stage'), W = inl ? Math.min(innerWidth - 32, 620) : el?.clientWidth ?? 760, H = inl ? 0 : (el?.clientHeight ?? 760), two = !inl && W > 480 && R.units.length > 0, mw = Math.round(inl ? W : two ? (W - 62) * (W > 620 ? 0.58 : 0.64) : W - 40), mh = inl ? Math.round(W * (R.units.length > 400 ? 1.15 : 0.82)) : two ? Math.max(200, H - (W > 1000 ? 400 : 455)) : Math.max(230, H - 560);
+  const e = electionOf(a); if (!e) return null; const C = ctxOf(a, e), { R } = C, el = document.getElementById('stage'), W = inl ? Math.min((document.getElementById('panel')?.clientWidth || innerWidth) - 32, 620) : el?.clientWidth ?? 760, H = inl ? 0 : (el?.clientHeight ?? 760), two = !inl && W > 480 && R.units.length > 0, mw = Math.round(inl ? W : two ? (W - 62) * (W > 620 ? 0.58 : 0.64) : W - 40), mh = inl ? Math.round(W * (R.units.length > 400 ? 1.15 : 0.82)) : two ? Math.max(200, H - (W > 1000 ? 400 : 455)) : Math.max(230, H - 560);
   const visual = R.total ? seatsView(C) : shareBars(C);
   return h('div', { class: `els${inl ? ' inl' : ''}${two ? ' two' : ''}`, key: 'els', role: 'region', 'aria-label': L('Választási központ', 'Election centre') },
     h('header', null, inl ? null : h('div', { class: 't' }, h('b', null, `${KINDS(e.kind)}, ${fmtDate(e.day, getLang())}`), origin(e), h('span', { class: 'sp' }), iconBtn('globe', L('Földgömb: a mostani térkép', 'Globe: the current map'), () => { stopPlay(a); a.ui['el.globe'] = true; a.ui.mapHome = true; a.ui.homeTheme = 'winner'; a.onScreen(); a.redraw(); })), h('p', { class: `lab ${e.simulated ? 'sim' : 'doc'}` }, permanentLabel(C))),

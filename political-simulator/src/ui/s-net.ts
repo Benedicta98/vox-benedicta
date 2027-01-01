@@ -7,6 +7,7 @@ import type { App } from '../app/app.ts';
 import type { World } from '../world/types.ts';
 import type { Page } from './shell.ts';
 import { type Child, h, type V } from './vdom.ts';
+import { isNarrow, textScale } from './layout.ts';
 import { btn, empty, iconBtn, note, sec, seg, select, stat, tabs, toggle } from './kit.ts';
 import { esc, hideTip, showTip } from './charts.ts';
 import { origin } from './s-intl.ts';
@@ -16,7 +17,7 @@ import { atlasStyle, portraitOf } from '../people/portraits.ts';
 import { type EdgeKind, type Graph, graphOf, KINDS, labelsFor, layout, type Level, LEVEL_KINDS, type NEdge, type NNode, place, type Placed, type Pos, relWord, SCOPES, signOf, tiesOf } from '../net/graph.ts';
 
 const LV: [Level, string][] = [['ppl', 'Politikusok'], ['party', 'Pártok'], ['world', 'Országok']];
-const narrowNow = (): boolean => innerWidth <= 760 || innerWidth / innerHeight <= 0.9;
+const narrowNow = isNarrow;
 /** Amerikai játszmában csak az országok hálója érhető el: a politikusok és a pártok hálója a motor nemzeti rétegéből (`w.nation`) készül, amely ott alszik. */
 const levels = (a: App): [Level, string][] => (a.w && usPlay(a.w) ? LV.filter((x) => x[0] === 'world') : LV);
 const level = (a: App): Level => { const L = levels(a), v = a.v<Level>('tab.net', L[0][0]); return L.some((x) => x[0] === v) ? v : L[0][0]; };
@@ -138,7 +139,7 @@ export function netHud(a: App): Child {
       K.dir ? h('path', { class: `ah ${cl}`, d: `M${hx.toFixed(1)} ${hy.toFixed(1)}L${(x1 - ay * 4).toFixed(1)} ${(y1 + ax * 4).toFixed(1)}L${(x1 + ay * 4).toFixed(1)} ${(y1 - ax * 4).toFixed(1)}Z` }) : null,
       h('path', { class: 'hit', d: path, onpointermove: (ev: PointerEvent) => showTip(ev.clientX, ev.clientY, edgeTip(e, nA, nB)), onpointerleave: hideTip, onclick: (ev: Event) => { ev.stopPropagation(); if (!swallow) a.set(`net.sel.${lv}`, selId === e.a ? e.b : e.a); } }));
   });
-  const force = focus ? [focus, ...(near.size <= 16 ? [...near].filter((x) => x !== focus) : [])] : selId ? [selId] : [], labs = labelsFor(g, P, W, H, { force, maxW: narrow ? 110 : 150, cw: narrow ? 5.9 : 6.3, avoid }); measureBoxes(a);
+  const force = focus ? [focus, ...(near.size <= 16 ? [...near].filter((x) => x !== focus) : [])] : selId ? [selId] : [], labs = labelsFor(g, P, W, H, { force, maxW: (narrow ? 110 : 150) * textScale(), cw: (narrow ? 5.9 : 6.3) * textScale(), avoid }); measureBoxes(a);
   const nodes = g.nodes.map((n): V | null => {
     const p = P[n.id]; if (!p || p.x < -40 || p.x > W + 40 || p.y < -40 || p.y > H + 40) return null;
     const pic = n.kind === 'person' ? portraitOf(n.q) : undefined, col = n.kind === 'country' ? (n.you ? 'var(--ink)' : relColor(n.rel ?? 0, light)) : n.color ?? 'var(--neu)', dim = !!focus && !near.has(n.id);
