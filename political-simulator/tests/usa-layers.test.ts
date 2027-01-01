@@ -12,7 +12,8 @@ const imports = (f: string): string[] => [...src(f).matchAll(/from '\.\/([a-z0-9
 const BASE = new Set(['types', 'util', 'cols', 'plan', 'hooks', 'log', 'guard', 'namekey', 'office', 'data', 'pack', 'realkeys', 'check', 'todo']);
 const isBase = (n: string): boolean => BASE.has(n) || n.startsWith('pack-');
 /** Felső fájlok: bármit importálhatnak, de modul és alapfájl nem importálhatja őket. */
-const TOP = new Set(['index', 'wire', 'init', 'view', 'lab', 'fiction-view', 'fiction-cmd']);
+/* `reveal`: a választási éjszaka megnyitási sora; csak olvas, a nézetrétegre (`view`) épül, és motormodul nem importálhatja */
+const TOP = new Set(['index', 'wire', 'init', 'view', 'lab', 'fiction-view', 'fiction-cmd', 'reveal']);
 /** A fiktív világmodul fájljai: a `fiction-*.ts` a `fiction` modulhoz tartozik, ugyanazzal az importszabállyal (egymást is importálhatják); a nézet és a parancsok felső fájlok. */
 const isFic = (n: string): boolean => n === 'fiction' || n.startsWith('fiction-');
 const rank = (n: string): number => (MODS as readonly string[]).indexOf(isFic(n) && !TOP.has(n) ? 'fiction' : n);
