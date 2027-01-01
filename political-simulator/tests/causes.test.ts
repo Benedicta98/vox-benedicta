@@ -1,16 +1,26 @@
 /** Okok a krónikában: minden politikai esemény visszakövethető az azt előidéző tényezőkre; a parlamenti választás okmérlege pontosan összeadódik. */
 import { test, type TestContext } from 'node:test'; import assert from 'node:assert/strict';
 import { newGame, type NewGame } from '../src/game/newgame.ts'; import { tick } from '../src/game/tick.ts'; import { exec } from '../src/game/commands.ts';
-import { NO_WHY, because, chron, forget, isPlayerPm, politicians, whyOf } from '../src/game/context.ts';
+import { NO_WHY, SIM, because, chron, forget, isPlayerPm, party, politicians, realMp, whyOf } from '../src/game/context.ts';
 import { LEDGER_PARTS, LEDGER_TERMS, TERM_LABEL, electionCauses, electionWhyHome, ledgerShares } from '../src/society/ledger.ts';
 import { activeParties, partyPull, stepSociety, tally } from '../src/society/model.ts'; import { Rng } from '../src/core/rng.ts';
+import { KINDS } from '../src/events/kinds.ts'; import { resolveSituation, startThread } from '../src/events/threads.ts'; import { holdDebate, openCampaign } from '../src/politics/campaign.ts';
 import { mergeable } from '../src/politics/merge.ts'; import { snapElection } from '../src/politics/formation.ts';
 import { fictionalWorld } from '../src/tv/studio.ts';
 import type { Chron, ChronKind, ElectionRecord, World } from '../src/world/types.ts';
 
-/** A futás közben megjelent hírek világonként (a hírlista a játékban rövidül, ezért a teszt menet közben gyűjti őket). */
-const NEWS = new WeakMap<World, { title: string; body: string; actors: string[] }[]>(), SEEN = new WeakSet<object>();
-const YEARS = 12, run = (w: World, days: number): World => { const L = NEWS.get(w) ?? []; NEWS.set(w, L); for (let i = 0; i < days; i++) { tick(w); const N = w.nation.news; for (let j = N.length - 1; j >= 0 && !SEEN.has(N[j]); j--) { SEEN.add(N[j]); L.push({ title: N[j].title, body: N[j].body ?? '', actors: N[j].actors ?? [] }); } } return w; };
+/** A futás közben megjelent hírek és döntési helyzetek világonként (mindkét lista rövidül a játékban, ezért a teszt menet közben gyűjti őket), és a kezdőnap valós személyei. */
+interface Text { title: string; body: string; actors: string[] }
+const NEWS = new WeakMap<World, Text[]>(), SITS = new WeakMap<World, (Text & { options: string[] })[]>(), REAL = new WeakMap<World, { ids: Set<string>; names: string[] }>(), SEEN = new WeakSet<object>(), YEARS = 12;
+function run(w: World, days: number): World {
+  const n = w.nation, L = NEWS.get(w) ?? [], S = SITS.get(w) ?? []; NEWS.set(w, L); SITS.set(w, S);
+  if (!REAL.has(w)) { const q = Object.values(n.actors).filter((a) => a.q); REAL.set(w, { ids: new Set(q.map((a) => a.id)), names: [...new Set([...q.map((a) => a.name), ...n.mps.filter((m) => realMp(n, m)).map((m) => m.name)])] }); }
+  for (let i = 0; i < days; i++) {
+    tick(w); const N = n.news; for (let j = N.length - 1; j >= 0 && !SEEN.has(N[j]); j--) { SEEN.add(N[j]); L.push({ title: N[j].title, body: N[j].body ?? '', actors: N[j].actors ?? [] }); }
+    for (const s of n.situations) if (!SEEN.has(s)) { SEEN.add(s); S.push({ title: s.title, body: s.body, actors: s.actor ? [s.actor] : [], options: s.options.map((o) => `${o.label}. ${o.detail}`) }); }
+  }
+  return w;
+}
 const observer = (o: Partial<NewGame>): World => run(newGame({ seed: 'okok', mode: 'observer', country: 'HUN', ...o } as NewGame), Math.round(YEARS * 365.25));
 // közös futások: Magyarország valós szereplőkkel és egy ország valós személyek adatai nélkül
 let HU: World | undefined, BR: World | undefined;
@@ -134,6 +144,47 @@ test('valós személy távozásáról a hír is semleges: nincs megnevezett indo
   assert.ok(gone >= 3, `valós személy távozásáról legalább néhány hírnek lennie kell a 12 évben (${gone})`);
 });
 
+/** Idézet, közvetett beszéd, vélemény, szándék, indok, minősítés: valós személyt megnevező mondatban egyik sem állhat. */
+const SPEECH = /[„”"]|szerint|kijelent|jelentette|nyilatkoz|üzen|mondta|mondott|beszélt|fogalmaz|bírál|emleget|ígért[ea]|ígéri|indokol|hangsúly|kifogásol|követel|többet kér|próbál|akarja|szeretné|megbuktat|kihív|összecsap|háttérbe|rendreutas|menesz|nézeteltér|vállalta a felelősséget|otthagyta|teljesítmény|szereplés|legjobb|leggyeng|uralta|vitagyőztes|hajszál|megvédte|megállta|elbukott|megbukott|fő feladat|kiegyensúlyozott|terhelt|\d+ éves\b/i;
+/** A valós személyről szóló szövegek szabálya; visszaadja, hány szöveg nevez meg valós személyt, és hány döntés címe szól valós tisztségviselőről. */
+function voiceless(l: (Text & { options?: string[] })[], R: { ids: Set<string>; names: string[] }, label: string): { named: number; decided: number } {
+  let named = 0, decided = 0; const has = (t: string): boolean => R.names.some((m) => t.includes(m));
+  for (const x of l) {
+    const all = [x.title, x.body, ...(x.options ?? [])], txt = `${label}: ${all.join(' — ')}`, dec = /^(.*?) döntése: /.exec(x.title), mine = x.actors.some((id) => R.ids.has(id));
+    for (const s of all.flatMap((t) => t.split(/(?<=[.!?”])\s+/))) if (has(s)) assert.ok(!SPEECH.test(s), `valós személyről szóló mondat idézettel, véleménnyel vagy minősítéssel: „${s}” (${txt})`);
+    if (all.some(has)) { named++; assert.ok(x.body.endsWith(SIM) && x.body.split(SIM).length === 2, `a jelölés nem pontosan egyszer, a szöveg végén áll: ${txt}`); }
+    if (!dec || !mine) continue; decided++;
+    assert.match(dec[1], /^Az? .*(miniszter|miniszterelnök|elnökének)$/, `a döntés nem a tisztségé: ${txt}`); assert.ok(!has(dec[1]), txt); assert.ok(x.body.endsWith(SIM), txt); assert.ok(!/[„”]|szerint|emleget|sajtótájékoztat/.test(x.body), `valós tisztségviselő döntésének szövegében állítás áll: ${txt}`);
+  }
+  return { named, decided };
+}
+
+test('valós személy a hírekben és a döntési helyzetekben sem szólal meg: nincs idézet, vélemény, szándék, minősítés, életkor; a döntés a tisztségé', (t) => {
+  const w = hu(), R = REAL.get(w)!, a = voiceless(NEWS.get(w)!, R, 'hír'), b = voiceless(SITS.get(w)!, R, 'helyzet');
+  t.diagnostic(`12 év: ${NEWS.get(w)!.length} hír, ebből ${a.named} nevez meg valós személyt, ${a.decided} valós tisztségviselő döntése; ${SITS.get(w)!.length} döntési helyzet, ebből ${b.named} nevez meg valós személyt`);
+  assert.ok(R.names.length > 150 && a.named >= 15 && a.decided >= 20, `kevés vizsgált szöveg: ${R.names.length} név, ${a.named} hír, ${a.decided} döntés`);
+  // kitalált szereplőnél a döntés továbbra is név szerinti, és az ő szavai idézhetők
+  const F = NEWS.get(br())!, n = br().nation; assert.ok(F.some((x) => x.actors.some((id) => n.actors[id] && x.title.startsWith(`${n.actors[id].name} döntése: `))), 'kitalált szereplő döntése név szerint'); assert.ok(F.some((x) => x.body.includes('„')), 'kitalált szereplő idézete');
+});
+
+test('a ritka szálak is a tisztségről és az intézményről szólnak, ha valós személy a szereplőjük', () => {
+  // a közös világban nem minden ág fordul elő: itt minden fajta közvetlenül, a kezdőnap valós szereplőivel fut végig, minden döntési lehetőséggel
+  const base = newGame({ seed: 'valós-szálak', mode: 'observer', country: 'HUN', scenario: 'hu-2026-12' }), q = Object.values(base.nation.actors).filter((a) => a.q), R = { ids: new Set(q.map((a) => a.id)), names: [...new Set([...q.map((a) => a.name), ...base.nation.mps.filter((m) => m.q).map((m) => m.name)])] };
+  let named = 0, decided = 0; const kinds = new Set<string>();
+  for (const id of ['leadership', 'coalition', 'confidence', 'newparty', 'ministerrow', 'rating', 'protest', 'scandal', 'alliance', 'courtcase']) for (let k = 0; k < 4; k++) {
+    const w = structuredClone(base), n = w.nation, g = n.government!, r = new Rng([k + 1, 7, 11, 13]), L: Text[] = [], S: (Text & { options: string[] })[] = [], other = n.parties.find((p) => p.active && !g.parties.includes(p.id) && R.ids.has(p.leader))!;
+    if (id === 'coalition') { g.parties.push(other.id); g.coherence = k < 2 ? 0.2 : 0.9; n.actors[other.leader].rel[g.pm] = -80; for (const m of g.ministers.slice(-3)) n.actors[m.actor].party = other.id; }
+    n.bills.push({ id: 'próba', title: 'Próbatörvény', by: g.parties[0], actor: null, day: w.day - 9, stage: 'law', next: w.day, changes: [{ policy: 'vat', from: 27, to: 26 }], rule: 'present', lines: {}, support: 0 });
+    const t = startThread(w, id, id === 'newparty' ? { actors: [n.parties[0].leader] } : {})!; if (!KINDS[id].start({ w, t, r })) continue; t.data.started = 1; n.news.length = 0;
+    for (let i = 0; i < 6 && !t.over; i++) { KINDS[id].step({ w, t, r }); t.stage++; for (const s of [...n.situations]) { S.push({ title: s.title, body: s.body, actors: [s.actor!], options: s.options.map((o) => `${o.label}. ${o.detail}`) }); resolveSituation(w, s.id, s.options[(k + i) % s.options.length].id, 'ai'); } }
+    if (id === 'scandal') assert.ok(!R.ids.has(t.actors[0]), 'visszaélési ügy alanya csak kitalált szereplő lehet');
+    for (const x of n.news) L.push({ title: x.title, body: x.body, actors: x.actors }); const a = voiceless(L, R, id), b = voiceless(S, R, id + ' helyzet'); named += a.named + b.named; decided += a.decided; if (L.length) kinds.add(id);
+  }
+  assert.ok(named >= 10 && decided >= 15 && kinds.size >= 8, `${named} megnevezés, ${decided} döntés, ${[...kinds].join(', ')}`);
+  // pártelnökök vitája: rangsor és minősítés nélkül
+  const w = structuredClone(base); openCampaign(w, 'parliament', w.day + 50); w.nation.news.length = 0; holdDebate(w); const d = w.nation.news.at(-1)!; assert.ok(d.data?.debate); assert.ok(!/legjobb|leggyeng|vitagyőztes|hajszál|uralta/.test(d.title + d.body), `${d.title} — ${d.body}`); assert.ok(d.body.endsWith(SIM));
+});
+
 test('az okjegyzék: érvényességi idő, átvétel, törlés; a krónika soha nem készül ok nélkül', () => {
   const w = newGame({ seed: 'jegyzék', mode: 'observer', country: 'HUN', scenario: 'hu-2026-12' }), n = w.nation;
   because(w, 'pm', ['első ok', '', false, 'első ok', 'a tényező értéke 0,42']); assert.deepEqual(n.because!.pm.w, ['első ok', 'a tényező értéke 0,42'], 'az üres és az ismétlődő elemek kimaradnak');
@@ -155,6 +206,14 @@ test('az okjegyzék: érvényességi idő, átvétel, törlés; a krónika soha 
 const cfg = (o: Partial<NewGame> = {}): NewGame => ({ seed: 'okok-játékos', mode: 'real', country: 'HUN', scenario: 'hu-2026-12', character: { name: 'Próba Anna', sex: 1, age: 44, focus: 'orator', issue: 'health' }, party: { id: 'TISZA' }, ...o });
 const PLAYER = /^a játékos döntése/;
 
+test('a játékos lépéseire valós pártelnök nem válaszol személyesen: a hír, a napló és a visszajelzés a pártról szól', () => {
+  const w = newGame(cfg({ seed: 'válasz' })), n = w.nation, p = w.player!, q = Object.values(n.actors).filter((a) => a.q), R = { ids: new Set(q.map((a) => a.id)), names: q.map((a) => a.name) }, rivals = n.parties.filter((x) => x.active && x.id !== p.party && R.ids.has(x.leader)), out: string[] = []; assert.ok(rivals.length >= 2); run(w, 3);
+  for (let i = 0; i < 24; i++) { const T = rivals[i % rivals.length]; p.actions = 9; p.capital = p.influence = 90; w.day += 40; for (const c of [{ id: 'attack', party: T.id }, { id: 'meet', actor: T.leader }, { id: 'promise', actor: T.leader, policy: 'vat', dir: 1 }]) out.push(exec(w, { k: 'act', a: c, ...c } as never).text); out.push(exec(w, { k: 'invite', party: T.id }).text); }
+  const b = n.bills.find((x) => !['law', 'rejected', 'withdrawn'].includes(x.stage)); if (b) for (const T of rivals) out.push(exec(w, { k: 'deal', bill: b.id, party: T.id }).text);
+  assert.ok(n.news.some((x) => /utasította vissza a bírálatot/.test(x.body)), 'a bírálatra a párt válaszol'); assert.ok(out.some((x) => x.startsWith('Találkozó: ') && x.endsWith(SIM)));
+  voiceless(n.news.map((x) => ({ title: x.title, body: x.body, actors: x.actors })), R, 'játékos'); for (const x of [...out, ...p.log.map((l) => l.text)]) for (const s of x.split(/(?<=[.!?”])\s+/)) if (R.names.some((m) => s.includes(m))) assert.ok(!SPEECH.test(s) && !/közelebb|távolságtartó|számon/.test(s), x);
+});
+
 test('a játékos által előidézett események oka: a játékos döntése', () => {
   // kormányfőként: minisztercsere, előrehozott választás, utódlás
   const w = newGame(cfg()), n = w.nation, me = w.player!.actor; assert.ok(isPlayerPm(w), 'a játékos a kormányfő'); run(w, 40);
@@ -165,7 +224,10 @@ test('a játékos által előidézett események oka: a játékos döntése', ()
   const el = n.elections.length; while (n.elections.filter((e) => e.kind === 'parliament').length === n.elections.slice(0, el).filter((e) => e.kind === 'parliament').length) tick(w);
   const er = rows(w).filter((c) => c.kind === 'election' && /mandátum/.test(c.text)).at(-1)!; assert.match(er.why![1], /^előrehozott választás \(kiírva: .*\): a játékos döntése/, er.why![1]);
   // utódlás: a pártelnöki és (ha a játékos még kormányfő) a kormányfői sor is a játékos döntését nevezi meg
-  const v = newGame(cfg({ seed: 'okok-utód' })); run(v, 20); const heir = politicians(v.nation, 'TISZA').find((a) => a.active && a.id !== v.player!.actor)!; assert.ok(exec(v, { k: 'successor', actor: heir.id }).ok); tick(v);
+  const v = newGame(cfg({ seed: 'okok-utód' })); run(v, 20); const heir = politicians(v.nation, 'TISZA').find((a) => a.active && a.id !== v.player!.actor)!;
+  // a játékos szereplője mindig kitalált: valós párttárs szerepét nem veheti át, a párt új, kitalált politikusáét igen; a valós elnök helyére lépve a mandátumán sem marad valós azonosító
+  assert.ok(heir.q, 'a Tisza párttársai a kezdőnapon dokumentált személyek'); { const r0 = exec(v, { k: 'successor', actor: heir.id }); assert.equal(r0.ok, false); assert.match(r0.text, /Valós személy szerepét nem veheted át/); assert.equal(v.nation.mps.find((x) => x.actor === v.player!.actor)?.q, undefined); }
+  assert.ok(exec(v, { k: 'successor', actor: 'new' }).ok); assert.equal(v.nation.actors[v.player!.actor].q, undefined, 'az utód kitalált szereplő'); assert.equal(party(v.nation, 'TISZA')!.leader, v.player!.actor); tick(v);
   const lr = rows(v).filter((c) => c.kind === 'leader').at(-1)!, pr = rows(v).filter((c) => c.kind === 'pm').at(-1)!; assert.match(lr.why![0], PLAYER); assert.match(pr.why![0], PLAYER);
   // ellenzékből: bizalmatlansági indítvány; a szavazás sora megnevezi a kezdeményezőt és a szavazatokat
   const o = newGame(cfg({ seed: 'okok-ellenzék', party: { id: 'FIDESZ' } })); run(o, 30); o.player!.influence = 60; assert.ok(exec(o, { k: 'noconf' }).ok); run(o, 7);

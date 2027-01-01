@@ -1,6 +1,6 @@
 /** Kampány: alkalmazkodó pártstratégiák, költés, megszólalások, viták. A hatás területenként és csökkenő hozadékkal érvényesül. */
 import type { CampaignPlan, IssueId, Nation, Party, PartyId, World } from '../world/types.ts';
-import { actor, inGov, isPlayerParty, mediaPush, news, party, rngOf, seatsOf, shiftSupport } from '../game/context.ts';
+import { SIM, actor, inGov, isPlayerParty, mediaPush, news, party, rngOf, seatsOf, shiftSupport } from '../game/context.ts';
 import { clamp, dexp, dlog } from '../core/dmath.ts';
 import { ISSUE_IDS } from '../society/model.ts';
 import { ISSUES, POLICIES, POLICY } from '../gov/policies.ts';
@@ -73,7 +73,10 @@ export function holdDebate(w: World, playerScore?: number): void {
   const mean = res.reduce((a, x) => a + x.s, 0) / res.length;
   for (const x of res) { const d = clamp((x.s - mean) * 0.42, -0.08, 0.08); for (const rg of n.regions) C.boost[rg.id][x.p.id] = (C.boost[rg.id][x.p.id] ?? 0) + d; x.L.approval = clamp(x.L.approval + d * 60, 5, 95); shiftSupport(n, x.p.id, d * 0.3); }
   const gapPts = res[0].s - res[1].s; const a = res[0], z = res[res.length - 1];
-  news(w, { topic: 'election', w: 0.8, title: say(n, r, gapPts > 0.09 ? [`${a.L.name} uralta a vitát`, `Egyértelmű vitagyőztes: ${a.L.name}`] : [`Szoros vita: hajszállal ${a.L.name} volt a jobb`, `Kiélezett vita a pártvezetők között`]), body: `A témák: ${topics.map((i) => ISSUES[i]).join(', ')}. A gyorsfelmérés szerint a nézők ${Math.round(clamp(34 + gapPts * 160, 30, 62))}%-a ${a.L.name} teljesítményét tartotta a legjobbnak, a leggyengébbnek ${z.L.name} szereplését ítélték.`, actors: res.map((x) => x.L.id), data: { debate: res.map((x) => [x.p.id, x.L.id, Math.round(x.s * 100) / 100]), topics, issue: topics[0] } });
+  // valós pártelnök szereplését a hír nem rangsorolja és nem minősíti; a kitalált szereplőről szóló tagmondat megmarad
+  const plain = ['Lezajlott a pártok tévévitája', `Tévévita ${res.length} párt részvételével`], ps2 = res.map((x) => x.p.short).join(', ');
+  const verdict = a.L.q ? ` A résztvevő pártok: ${ps2}. ${SIM}` : ` A gyorsfelmérés szerint a nézők ${Math.round(clamp(34 + gapPts * 160, 30, 62))}%-a ${a.L.name} teljesítményét tartotta a legjobbnak${z.L.q ? `. A résztvevő pártok: ${ps2}. ${SIM}` : `, a leggyengébbnek ${z.L.name} szereplését ítélték.`}`;
+  news(w, { topic: 'election', w: 0.8, title: say(n, r, a.L.q ? plain : gapPts > 0.09 ? [`${a.L.name} uralta a vitát`, `Egyértelmű vitagyőztes: ${a.L.name}`] : [`Szoros vita: hajszállal ${a.L.name} volt a jobb`, `Kiélezett vita a pártvezetők között`]), body: `A témák: ${topics.map((i) => ISSUES[i]).join(', ')}.${verdict}`, actors: res.map((x) => x.L.id), data: { debate: res.map((x) => [x.p.id, x.L.id, Math.round(x.s * 100) / 100]), topics, issue: topics[0] } });
 }
 export function maybeDebate(w: World): void {
   const n = w.nation, C = n.campaign; if (!C || C.debate !== w.day) return;

@@ -219,7 +219,7 @@ Hiányzik vagy közelítés: az amerikai elektori testület becsült területi m
 
 - Új műsorok a böngészős stúdióban: Mérleg (gazdasági jelentés), Világtükör (külpolitikai összefoglaló), Évkönyv (politikai évértékelő a krónikából). A meglévők: választási éjszaka, önkormányzati választási éjszaka, híradó, rendkívüli adás, vita, Súlypont, sajtótájékoztató, parlamenti közvetítés.
 - Egységes műsorgeneráló: minden műsor ugyanabból a szerkezetből áll (megszólalások, grafikák, szereplők), a szimuláció adataiból, kézi szöveg nélkül.
-- Valós személy nem szólal meg: a sajtótájékoztatón és az interjúban a kitalált szóvivő beszél.
+- Valós személy nem szólal meg: a sajtótájékoztatón és az interjúban a kitalált szóvivő beszél. A hírekben és a döntési helyzetekben sem: ott a döntés a tisztségé („A pénzügyminiszter döntése: …”), idézet, vélemény, szándék, minősítés és életkor nélkül, „(Szimulált esemény.)” jelöléssel.
 - Stúdiókiadás (Tévé → Stúdiókiadás): egy JSON-fájl a külső stúdiónak, időzített megszólalásokkal, felolvasható szöveggel, hangbeállítással, kameraállásokkal és grafikai adatokkal. Két névváltozat: valós nevekkel (játékon belüli műsor, állandó SZIMULÁCIÓ felirattal) és fiktív szereplőkkel (nyilvános videóhoz; a pártok, a személyek és a párthoz köthető nevek mind kitaláltak, a számok változatlanok).
 - Hang: a böngészőben a gép beszédhangja olvassa fel a szöveget; hangklónozás nincs.
 

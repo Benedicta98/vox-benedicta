@@ -1,7 +1,7 @@
 /** Törvényhozás: benyújtás → bizottság → vita → képviselőnkénti szavazás → államfő / alkotmánybíróság → hatály. */
 import type { Bill, Nation, Party, PartyId, World } from '../world/types.ts';
 import { billLean } from '../polity/ideology.ts';
-import { actor, addShock, inGov, isPlayerParty, news, party, remember, rngOf, seatsOf, shiftSupport, uid } from '../game/context.ts';
+import { SIM, actor, addShock, inGov, isPlayerParty, news, party, remember, rngOf, seatsOf, shiftSupport, uid } from '../game/context.ts';
 import { clamp, dexp, dtanh } from '../core/dmath.ts';
 import { BUDGET_LINES, POLICY, POLICIES } from './policies.ts';
 import { balance, norm } from './effects.ts';
@@ -113,8 +113,8 @@ export function stepBills(w: World): void {
         const p = b.payload?.returned || b.special === 'constitution' || spec.head.veto === 'none' ? 0 : clamp(0.025 + (sens ? 0.55 * (pres?.traits.integrity ?? 0.5) : 0) + (b.support < 0 ? 0.05 : 0) + (spec.head.veto === 'strong' && !inGov(n, b.by) ? 0.35 : 0), 0, 0.7);
         const x = r.f();
         if (b.special === 'budget' || x >= p) { enact(w, b); break; }
-        if (hu && x < p * 0.45) { b.stage = 'court'; b.next = w.day + 30; news(w, { topic: 'parliament', w: 0.5, title: `Alkotmánybírósághoz küldte az elnök: ${b.title}`, body: `${pres?.name ?? 'Az államfő'} szerint a törvény alaptörvény-ellenes lehet. A testületnek harminc napja van dönteni.`, actors: pres ? [pres.id] : [], tone: -0.2, data: { bill: b.id } }); }
-        else { b.payload = { ...b.payload, returned: 1 }; b.stage = 'vote'; if (spec.head.veto === 'strong') b.rule = 'twothirds_all'; b.next = nextSitting(w.day + r.int(8, 20)); news(w, { topic: 'parliament', w: 0.5, title: say(n, r, [`Visszaküldte az elnök a törvényt: ${b.title}`, `Politikai vétó: ${b.title}`]), body: `${pres?.name ?? 'Az államfő'} megfontolásra visszaadta a törvényt${spec.head.veto === 'strong' ? '; a felülbíráláshoz kétharmad kell' : ', amelyről a képviselők újra szavaznak'}.`, actors: pres ? [pres.id] : [], tone: -0.2, data: { bill: b.id } }); }
+        if (hu && x < p * 0.45) { b.stage = 'court'; b.next = w.day + 30; news(w, { topic: 'parliament', w: 0.5, title: `Alkotmánybírósághoz küldte az elnök: ${b.title}`, body: pres?.q ? `${TheW(spec.head.title)} az Alkotmánybíróságtól kérte a törvény vizsgálatát. A testületnek harminc napja van dönteni. ${SIM}` : `${pres?.name ?? 'Az államfő'} szerint a törvény alaptörvény-ellenes lehet. A testületnek harminc napja van dönteni.`, actors: pres ? [pres.id] : [], tone: -0.2, data: { bill: b.id } }); }
+        else { b.payload = { ...b.payload, returned: 1 }; b.stage = 'vote'; if (spec.head.veto === 'strong') b.rule = 'twothirds_all'; b.next = nextSitting(w.day + r.int(8, 20)); news(w, { topic: 'parliament', w: 0.5, title: say(n, r, [`Visszaküldte az elnök a törvényt: ${b.title}`, pres?.q ? `Újra a képviselők elé kerül a törvény: ${b.title}` : `Politikai vétó: ${b.title}`]), body: `${pres?.q ? TheW(spec.head.title) : pres?.name ?? 'Az államfő'} megfontolásra visszaadta a törvényt${spec.head.veto === 'strong' ? '; a felülbíráláshoz kétharmad kell' : ', amelyről a képviselők újra szavaznak'}.${pres?.q ? ` ${SIM}` : ''}`, actors: pres ? [pres.id] : [], tone: -0.2, data: { bill: b.id } }); }
         break;
       }
       case 'court': if (r.bool(0.45)) { b.stage = 'rejected'; b.note = 'alaptörvény-ellenes'; news(w, { topic: 'parliament', w: 0.55, title: `Alaptörvény-ellenes: ${b.title}`, body: 'A törvény nem léphet hatályba, a kormány átdolgozást ígér.', actors: [], tone: -0.4, data: { bill: b.id } }); } else enact(w, b); break;

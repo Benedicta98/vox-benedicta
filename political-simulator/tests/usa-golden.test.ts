@@ -8,17 +8,19 @@ import { newGame, type NewGame } from '../src/game/newgame.ts'; import { tick } 
 // azon a motoron újraszámoltuk. Az újraszámolt értékek a mély modell fájljai nélküli fán (a javítás munkapéldányán) és a teljes fán azonosak.
 // A magyar világok mintái ezután még egyszer változtak: a valós személyek távozásáról szóló hírszövegek semlegesek lettek (indok, életkor, „lemondott”, „menesztették” nélkül);
 // ez csak szöveget érint, a világ menete (támogatottság, mandátumok, kormány, választások, a többi ország) bitre azonos maradt, a többi minta nem változott.
+// Ugyanez történt, amikor a szabály minden hírre és helyzetre kiterjedt (valós személyről nincs idézet, kijelentés, szándék, minősítés; a döntés a tisztségé), és amikor a valós pártelnök
+// helyére lépő játékos mandátumáról lekerült az előd azonosítója: a magyar világok mintái változtak, a többi országéi nem.
 // Ha egy szándékos motorváltozás miatt módosulnak, a változást indokolni kell, és a tárolt mintákat (Unreal-minták, mérések) is újra kell készíteni.
 const GOLD: Record<string, string[]> = {
-  'obs:HUN:arany-1': ['0c9098e932dd3046', '049b90af76ce23fa', 'faaa64ea14bc2b87'],
-  'obs:HUN:arany-2': ['1a5d782af3e462b1', 'e89bfc7fdf1880ce'],
+  'obs:HUN:arany-1': ['0c9098e932dd3046', '997af069fec28edb', 'bf8fd157e4cd7262'],
+  'obs:HUN:arany-2': ['1a5d782af3e462b1', 'fb16c9e7fbaaae33'],
   'obs:USA:arany-1': ['2827a1564a372a78', '25b08cbe1c0f2eb6', '07e598333333e1cb'],
   'obs:USA:arany-2': ['751dbc624ed193a7', 'b8eb52af3a5771e2'],
   'obs:DEU:arany-1': ['81dce90777c958d3', '01305d7b1aeb6b4d', '6b3465fa36cf8977'],
   'obs:DEU:arany-2': ['d307e49e958eafb3', 'bec9966b7eeba2d3'],
-  'real:HUN:arany-3': ['bd67bbc83dd11a9e', '9a9e5963fa190a98'],
+  'real:HUN:arany-3': ['20a4398189cf29bb', '8ed353ef4eb6dd4f'],
   'real:USA:arany-4': ['b2bd57b3444e1f7c', '0f7110fa40c7b098'],
-  'obs:HUN:hu-2018-05:arany-5': ['88972eace7cae930', '8b9f14f80bbe5448'],
+  'obs:HUN:hu-2018-05:arany-5': ['88972eace7cae930', 'f245b728b3d440b3'],
 };
 type Play = (w: World, d: number) => void;
 const run = (cfg: NewGame, marks: number[], play?: Play): string[] => { const w = newGame(cfg), h: string[] = []; let d = 0; for (const m of marks) { for (; d < m; d++) { tick(w); if (play) play(w, d); } h.push(stateHash(w)); } return h; };

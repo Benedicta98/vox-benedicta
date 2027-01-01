@@ -83,7 +83,8 @@ export const consName = (c: { name: string }): string => c.name.replace(/(\d+)\.
 const tidy = (l: Line[]): Line[] => l.map((x) => ({ ...x, text: x.text.replace(/\s{2,}/g, ' ').trim() })).filter((x) => x.text);
 /** a szavazás érvényes küszöbe főben */
 const neededFor = (n: Nation, b: Bill): number => { const v = b.votes!, all = n.mps.length, here = v.yes + v.no + v.abstain; return b.rule === 'fourfifths_all' ? Math.ceil(all * 0.8) : b.rule === 'twothirds_all' ? Math.ceil((all * 2) / 3) : b.rule === 'all' ? Math.floor(all / 2) + 1 : b.rule === 'twothirds_present' ? Math.ceil((here * 2) / 3) : Math.floor(here / 2) + 1; };
-const quoted = (t: string): string => t.replace(/[„”]/g, '');
+/** Felolvasható szöveg idézőjel és a hírlista jelölése nélkül; az adásban a „szimuláció” felirat végig látszik. */
+const quoted = (t: string): string => t.replace(/[„”]/g, '').replace(/\s*\(Szimulált esemény\.\)\s*/g, ' ').trim();
 
 /** Napi híradó: a legfontosabb friss történetek, előzményekkel és mért adatokkal; a felépítés a hírhelyzettől függ.
  *  `before`: a korábbi adásokban elhangzott mondatok; ami már lement, helyette új vagy háttéranyag kerül be. */

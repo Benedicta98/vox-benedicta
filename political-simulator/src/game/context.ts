@@ -1,5 +1,5 @@
 /** Közös segédek: véletlenfolyamok, hírek, emlékek, sokkok, politikai tőke. */
-import type { Actor, ActorId, Chron, ChronKind, Effect, Memory, Nation, News, NewsTopic, Party, PartyId, Shock, ShockKey, World } from '../world/types.ts';
+import type { Actor, ActorId, Chron, ChronKind, Effect, Memory, Mp, Nation, News, NewsTopic, Party, PartyId, Shock, ShockKey, World } from '../world/types.ts';
 import { Rng, hashString, seedState } from '../core/rng.ts';
 import { clamp } from '../core/dmath.ts';
 import { cap, fixArt } from '../i18n/hungarian.ts';
@@ -17,8 +17,21 @@ export const isPlayerParty = (w: World, p: PartyId | null | undefined): boolean 
 export const isPlayerPm = (w: World): boolean => !!w.player && w.nation.government?.pm === w.player.actor && !w.nation.government.caretaker;
 export const playerInGov = (w: World): boolean => !!w.player && inGov(w.nation, w.player.party);
 
+/** A valós személyt érintő szimulált szövegek jelölése. */
+export const SIM = '(Szimulált esemény.)';
+/** A szöveg a végén, pontosan egyszer viseli a jelölést. */
+export const simmed = (t: string): string => `${t.split(SIM).join('').replace(/ {2,}/g, ' ').trim()} ${SIM}`;
+/** Valós személy-e a képviselő. Ha a helyen egy szereplő ül, ő dönt: a valós pártelnök helyére lépő játékos mandátumán rajta marad az előd azonosítója. */
+export const realMp = (n: Nation, m: Mp): boolean => !!m.q && !(m.actor && n.actors[m.actor] && !n.actors[m.actor].q);
+/** Megnevez-e a szöveg valós személyt (szereplőt vagy szereplőként nem szimulált képviselőt). */
+export const namesReal = (n: Nation, t: string): boolean => Object.values(n.actors).some((a) => a.q && t.includes(a.name)) || n.mps.some((m) => t.includes(m.name) && realMp(n, m));
+/**
+ * Hír felvétele. Valós személy a hírekben sem szólal meg: róla a szöveg nem közöl idézetet, véleményt, szándékot, minősítést és életkort, a döntés a tisztségé, nem a névé
+ * (a hívó a semleges változatot az `Actor.q` alapján választja, a véletlenhúzások száma ugyanaz). A jelölést a valós nevet tartalmazó hírre ez a függvény teszi rá.
+ */
 export function news(w: World, x: { topic: NewsTopic; title: string; body: string; w: number; actors?: ActorId[]; country?: string; region?: string; cause?: string; thread?: string; tone?: number; data?: Record<string, unknown> }): News {
   const n = w.nation, item: News = { id: uid(n, 'n'), day: w.day, tone: 0, actors: [], ...x }; item.title = cap(fixArt(item.title)); item.body = fixArt(item.body).replace(/([.!?])\.(?!\.)/g, '$1');
+  if (namesReal(n, item.title + ' ' + item.body)) item.body = simmed(item.body);
   n.news.push(item);
   n.used.push(hashString(item.title.replace(/\d+/g, '#')) >>> 0); if (n.used.length > 900) n.used.splice(0, 200);
   return item;
@@ -63,9 +76,12 @@ export function trimNews(w: World): void {
   const n = w.nation, cut = w.day - 540;
   if (n.news.length > 900) n.news = n.news.filter((x) => x.w >= 0.62 || x.day > cut);
 }
+/** Az emlék megnevezése valós személynél az eseményt írja le, nem az érzést vagy a minősítést. */
+const PLAIN_MEM: Record<string, string> = { megaláztatás: 'változás a párt vezetésében', 'nem állt mellém': 'kormányülési döntés', támogatott: 'kormányülési döntés', felülbírált: 'kormányülési döntés', menesztés: 'távozás a tisztségből', kizárás: 'a párttagság megszűnése', 'nyilvános támadás': 'nyilvános bírálat' };
+export const memKind = (a: Actor, kind: string): string => (a.q ? PLAIN_MEM[kind] ?? kind : kind);
 export function remember(n: Nation, a: Actor | undefined, m: Omit<Memory, 'w'> & { w?: number }): void {
   if (!a) return;
-  a.mem.push({ w: 1, ...m });
+  a.mem.push({ w: 1, ...m, kind: memKind(a, m.kind) });
   const o = n.actors[m.who as string]; if (o && o.id !== a.id) shiftRel(a, o, m.v * 14);
   if (a.mem.length > 36) { let k = 0; for (let i = 1; i < a.mem.length; i++) if (Math.abs(a.mem[i].v * a.mem[i].w) < Math.abs(a.mem[k].v * a.mem[k].w)) k = i; a.mem.splice(k, 1); }
 }

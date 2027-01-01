@@ -1,9 +1,9 @@
 /** Választások lebonyolítása: szavazatszámok, mandátumkiosztás a választási rendszer szerint, archív jegyzőkönyv. */
 import { affinity, runoff } from './runoff.ts';
-import { runLocal } from '../local/sim.ts';
+import { capitalIsDocumented, runLocal } from '../local/sim.ts';
 import { BLOC_HU } from '../local/data.ts';
 import type { ElectionRecord, Nation, PartyId, World } from '../world/types.ts';
-import { actor, because, forget, isPlayerParty, news, party, politicians, rngOf, seatsOf, shiftSupport, uid, unseatParty } from '../game/context.ts';
+import { SIM, actor, because, forget, isPlayerParty, news, party, politicians, rngOf, seatsOf, shiftSupport, uid, unseatParty } from '../game/context.ts';
 import { tally, activeParties, partyPull, type Tally } from '../society/model.ts';
 import { ledgerElection } from '../society/ledger.ts';
 import { allocate, applyThreshold, countPlurality, hungarian, hungarian89, largestRemainder, mmp, type ConstituencyResult, type Formula } from '../institutions/electoral.ts';
@@ -222,7 +222,7 @@ export function localElection(w: World): void {
   n.elections.push({ id: uid(n, 'e'), day: w.day, country: n.id, kind: 'local', simulated: true, turnout: ct.turnout, list: Object.fromEntries(ids.map((p) => [p, sh[p]])), seats: won, winners, names: names(n, ids), valid: ct.valid }); closeCampaign(w);
   because(w, 'election:local', ['a választási naptár szerint esedékes önkormányzati választás', 'a modell a parlamenti választásnál alacsonyabb részvétellel számol, a helyi vezetésnél a pártok szervezettsége és a hivatalban lévő vezetés előnye is számít', `a régiók élén: ${o.slice(0, 4).map(([p, k]) => `${party(n, p)?.short ?? p} ${k}`).join(', ')}${flips.length ? `; ${flips.length} régió vezetése cserélt gazdát` : '; egyetlen régió vezetése sem cserélt gazdát'}`]);
   for (const [p, k] of o) { const P = party(n, p)!; P.org = clamp(P.org + 0.04 * (k / n.regions.length), 0.05, 0.97); shiftSupport(n, p, 0.015); }
-  if (det) { const S = det.summary, nm = (b: string): string => party(n, b)?.short ?? BLOC_HU[b] ?? b, ls = (o: Record<string, number>, k = 3): string => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, k).map(([b, c]) => `${nm(b)} ${num(c)}`).join(', '); n.elections.at(-1)!.local = S; news(w, { topic: 'election', w: 0.86, title: say(n, r, [`Önkormányzati választás: a nagyobb városok élén ${ls(S.towns)}`, `Döntöttek a települések: ${num(S.flips)} polgármesteri szék cserélt gazdát`]), body: `Polgármesterek jelölő szervezet szerint: ${ls(S.mayors, 4)}. A főpolgármester ${S.capital.name} (${nm(S.capital.bloc)}). Vármegyei közgyűlési helyek: ${ls(S.county, 4)}. A részvétel ${pct(ct.turnout)}.`, data: { election: n.elections.at(-1)!.id } }); return; }
+  if (det) { const S = det.summary, nm = (b: string): string => party(n, b)?.short ?? BLOC_HU[b] ?? b, ls = (o: Record<string, number>, k = 3): string => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, k).map(([b, c]) => `${nm(b)} ${num(c)}`).join(', '); n.elections.at(-1)!.local = S; news(w, { topic: 'election', w: 0.86, title: say(n, r, [`Önkormányzati választás: a nagyobb városok élén ${ls(S.towns)}`, `Döntöttek a települések: ${num(S.flips)} polgármesteri szék cserélt gazdát`]), body: `Polgármesterek jelölő szervezet szerint: ${ls(S.mayors, 4)}. A főpolgármester ${S.capital.name} (${nm(S.capital.bloc)}). Vármegyei közgyűlési helyek: ${ls(S.county, 4)}. A részvétel ${pct(ct.turnout)}.${w.local && capitalIsDocumented(w.local) ? ` ${SIM}` : ''}`, data: { election: n.elections.at(-1)!.id } }); return; }
   news(w, { topic: 'election', w: 0.82, title: say(n, r, [`Önkormányzati választás: ${o.map(([p, k]) => `${party(n, p)?.short} ${k}`).slice(0, 3).join(', ')} régió`, `Döntöttek a helyi vezetőkről: ${party(n, o[0][0])?.short} az élen`]), body: `${flips.length ? `${flips.length} régió vezetése cserélt gazdát: ${flips.slice(0, 4).map((k) => n.regions.find((x) => x.id === k)?.name).join(', ')}.` : 'Egyetlen régió vezetése sem cserélt gazdát.'} A részvétel ${pct(ct.turnout)}.`, data: { election: n.elections.at(-1)!.id } });
 }
 /** Európai parlamenti választás: országos lista, d'Hondt, 5%. */

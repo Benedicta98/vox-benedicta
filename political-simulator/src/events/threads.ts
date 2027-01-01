@@ -8,8 +8,8 @@ import type { Actor, IssueId, NewsTopic, Option, Situation, Thread, World } from
 import { Rng } from '../core/rng.ts';
 import { clamp, clamp01, dexp } from '../core/dmath.ts';
 import { ymd } from '../core/calendar.ts';
-import { because, actor, inGov, isPlayerPm, minister, news, party, politicians, rngOf, seatsOf, uid } from '../game/context.ts';
-import { backRef, region, say } from './text.ts';
+import { SIM, because, actor, inGov, isPlayerPm, minister, namesReal, news, simmed, party, politicians, rngOf, seatsOf, uid } from '../game/context.ts';
+import { backRef, decider, plainOption, region, say } from './text.ts';
 import { decide } from '../actors/decide.ts';
 import { apply } from './apply.ts';
 import { KINDS } from './kinds.ts';
@@ -54,8 +54,8 @@ export function stepThreads(w: World): void {
 /** Hír a szálból, automatikus előzmény-hivatkozással. */
 export function tell(c: Ctx, title: string[], body: string[][], weight: number, tone = 0, extra: Record<string, unknown> = {}, ref = false): string {
   const { w, t, r } = c, n = w.nation, k = KINDS[t.kind], issue = (t.data.issue as IssueId) ?? k.issue;
-  const b = ref ? backRef(w, r, issue, k.topic) : { text: '' as string, id: undefined };
-  const text = [...body.map((v) => say(n, r, v)), b.text].filter(Boolean).join(' ');
+  const b = ref ? backRef(w, r, issue, k.topic) : { text: '' as string, id: undefined, sim: false };
+  const raw = [...body.map((v) => say(n, r, v)), b.text].filter(Boolean).join(' '), text = b.sim || t.actors.some((id) => actor(n, id)?.q) ? simmed(raw) : raw; // valós szereplőjű szál híre név nélkül is jelölt
   const x = news(w, { topic: k.topic, title: say(n, r, title), body: text, w: weight, tone, actors: [...t.actors], region: t.region, country: t.country, cause: (t.data.last as string) ?? t.cause ?? b.id, thread: t.id, data: { issue, kind: t.kind, ...extra } });
   t.data.last = x.id;
   return x.id;
@@ -68,7 +68,9 @@ export function ask(c: Ctx, office: string, title: string, body: string, options
   const holder = isParty ? actor(n, party(n, pid)?.leader) : office === 'pm' ? actor(n, n.government?.pm) : (minister(n, office) ?? actor(n, n.government?.pm));
   const pl = w.player, m = n.government?.ministers.find((x) => x.post === office);
   const mine = !!pl && (holder?.id === pl.actor || (isPlayerPm(w) && !isParty && (big || office === 'pm' || !m?.delegated)) || (isParty && pl.party === pid && holder?.id === pl.actor));
-  const s: Situation = { id: uid(n, 's'), thread: t.id, day: w.day, due: w.day + (mine ? days : 2), office, actor: holder?.id ?? null, title: fixArt(title), body: fixArt(body), options, cause: t.data.last as string, mine, issue };
+  // valós döntéshozónál a lehetőségek szövege intézményi (events/text.ts); a valós személyt érintő helyzet jelölést kap
+  const opts = holder?.q ? options.map((o) => plainOption(t.kind, o)) : options, real = !!holder?.q || t.actors.some((id) => actor(n, id)?.q) || namesReal(n, [title, body, ...opts.map((o) => o.label + ' ' + o.detail)].join(' '));
+  const s: Situation = { id: uid(n, 's'), thread: t.id, day: w.day, due: w.day + (mine ? days : 2), office, actor: holder?.id ?? null, title: fixArt(title), body: real ? simmed(fixArt(body)) : fixArt(body), options: opts, cause: t.data.last as string, mine, issue };
   delete t.data.choice;
   n.situations.push(s); t.next = s.due + 1;
   return s;
@@ -86,8 +88,8 @@ export function resolveSituation(w: World, id: string, opt: string, by: 'player'
   if (by === 'player' && w.player) w.player.log.push({ day: w.day, text: `${s.title} – ${o.label}` });
   n.effect['resolved'] = (n.effect['resolved'] ?? 0) + 1;
   if (s.mine || KINDS[t?.kind ?? '']?.topic !== undefined) {
-    const lead = a ? `${a.name} döntése: ${o.label.charAt(0).toLowerCase() + o.label.slice(1)}` : o.label;
-    const x = news(w, { topic: t ? KINDS[t.kind].topic : 'politics', title: `${lead} – ${s.title}`, body: o.detail, w: s.mine ? 0.5 : 0.34, actors: a ? [a.id] : [], cause: s.cause, thread: s.thread, data: { issue: s.issue, decision: o.id } });
+    const lead = a ? `${decider(w, a, s.office)} döntése: ${o.label.charAt(0).toLowerCase() + o.label.slice(1)}` : o.label;
+    const x = news(w, { topic: t ? KINDS[t.kind].topic : 'politics', title: `${lead} – ${s.title}`, body: a?.q || s.body.includes(SIM) ? simmed(o.detail) : o.detail, w: s.mine ? 0.5 : 0.34, actors: a ? [a.id] : [], cause: s.cause, thread: s.thread, data: { issue: s.issue, decision: o.id } });
     if (t) t.data.last = x.id;
   }
   return true;

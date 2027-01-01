@@ -50,7 +50,7 @@ export function mpPanel(a: App): V | null {
 /** A miniszterelnök függő felkérése: a lap tetején jelenik meg. */
 export function offerCard(a: App): V | null {
   const w = a.w!, n = w.nation, o = w.player?.nat?.offer; if (!o) return null;
-  return h('div', { class: 'card hot', key: 'of' }, h('h4', null, o.kind === 'minister' ? 'Miniszteri felkérés' : 'Államtitkári felkérés'), h('p', null, `${actor(n, n.government?.pm)?.name ?? 'A miniszterelnök'} felkért: ${POSTS[o.post as PostId]}. Válaszolhatsz ${fmtDate(o.due, 'hu', true).replace(/\.$/, '')}-ig.`), h('p', null, h('small', null, 'Szimulált esemény.')), h('div', { class: 'acts' }, btn('Elfogadom', () => a.do({ k: 'noffer', ok: true }), { small: true, kind: 'pri' }), btn('Elhárítom', () => a.do({ k: 'noffer', ok: false }), { small: true, kind: 'ghost' })));
+  return h('div', { class: 'card hot', key: 'of' }, h('h4', null, o.kind === 'minister' ? 'Miniszteri felkérés' : 'Államtitkári felkérés'), h('p', null, `${actor(n, n.government?.pm)?.q ? 'A miniszterelnök' : actor(n, n.government?.pm)?.name ?? 'A miniszterelnök'} felkért: ${POSTS[o.post as PostId]}. Válaszolhatsz ${fmtDate(o.due, 'hu', true).replace(/\.$/, '')}-ig.`), h('p', null, h('small', null, 'Szimulált esemény.')), h('div', { class: 'acts' }, btn('Elfogadom', () => a.do({ k: 'noffer', ok: true }), { small: true, kind: 'pri' }), btn('Elhárítom', () => a.do({ k: 'noffer', ok: false }), { small: true, kind: 'ghost' })));
 }
 /** Kormányzati tisztség: kérés, megbízatás, miniszteri javaslat. */
 export function postPanel(a: App): V | null {
