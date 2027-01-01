@@ -4,7 +4,7 @@
 
 - **A világ egyetlen egyszerű JSON-állapot** (`src/world/types.ts`). Menthető, elágaztatható, összehasonlítható.
 - **Az állapotot két belépési pont módosítja**: `tick(w)` egy napot léptet, `exec(w, parancs)` a játékos döntését hajtja végre. A parancsok naplóba kerülnek, így a játszma a véletlenmagból és a naplóból pontosan visszajátszható.
-- **Megismételhetőség**: minden alrendszer saját véletlenfolyamot kap (`core/rng.ts`), a hatvány-, logaritmus- és szögfüggvények saját megvalósításúak (`core/dmath.ts`), ezért a böngésző és a Node eredménye megegyezik.
+- **Megismételhetőség**: minden alrendszer saját véletlenfolyamot kap (`core/rng.ts`), a hatvány-, logaritmus- és szögfüggvények saját megvalósításúak (`core/dmath.ts`). **Ismert hiány:** tíz motorfájlban maradt beépített `Math`-hívás, és ezek eredménye a Node és a böngésző között az utolsó jegyekben eltérhet, ezért ugyanaz a mag a két környezetben hosszabb távon eltérő világot adhat (lásd `LATVANY_FELMERES.md`, „Ismert motorhiba”). Egy környezeten belül a futás megismételhető.
 - **A szimuláció nem tud a megjelenítésről.** A `core`–`game` mappák felület nélkül, parancssorból is futnak; a tesztek így dolgoznak.
 
 ## Rétegek
