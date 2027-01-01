@@ -6,9 +6,9 @@ import { tick } from '../src/game/tick.ts';
 import { dayOf, iso, parseDay, weekday, ymd } from '../src/core/calendar.ts';
 import { MODULES, MODULE_IDS } from '../src/institutions/modules/index.ts';
 import { addMonths, blockedKinds, canCitizenReferendum, canDissolve, canJudicialReview, canNoConfidence, formationRule, headTermEnds, headVoteDay, localize, nextRegular, snapDay, term } from '../src/institutions/rules.ts';
-import { archiveOf } from '../src/world/archive.ts';
-import { overdueVote } from '../src/world/build.ts';
-import { NEWER } from '../src/world/known.ts';
+import { archiveOf, govEstimated } from '../src/world/archive.ts';
+import { govDerived, overdueVote } from '../src/world/build.ts';
+import { GOVERNING, NEWER } from '../src/world/known.ts';
 import { blockedCommand, collegeElection } from '../src/institutions/country.ts';
 import { exec } from '../src/game/commands.ts';
 import { upcoming } from '../src/politics/calendar.ts';
@@ -224,4 +224,17 @@ test('elavult lehet: ahol a betöltött adat saját menetrendje szerint a kezdő
   // Magyarország sora a 2026-os választás eredménye: nem elavult; korábbi kezdőnapnál a később esedékes választás nem számít; a szöveg nem állítja, hogy a választást megtartották
   assert.equal(archiveOf(w, 'HUN')[0].note, VALID); assert.equal(archiveOf(w, 'HUN')[0].est, undefined); assert.equal(overdueVote('CHL', parseDay('2025-06-01')), null); assert.notEqual(overdueVote('CHL', start), null);
   for (const id of Object.keys(w.countries)) { const note = archiveOf(w, id)[0].note ?? ''; if (/^elavult lehet/.test(note)) assert.doesNotMatch(note, /választást tartottak|megtartották/, id); }
+});
+test('a levezetett kormányoldal becslésként jelölt: kézzel rögzített vagy keltezett kormányösszetétel nélkül a kezdő sor nem állít dokumentált kormányt', () => {
+  const w = newGame({ seed: 'becsles', mode: 'observer', country: 'DEU' }); let est = 0, doc = 0;
+  for (const id of Object.keys(w.countries)) {
+    const c = w.countries[id], x = archiveOf(w, id)[0], rec = !!GOVERNING[id] && c.parties.some((p) => GOVERNING[id].test(p.short) || GOVERNING[id].test(p.name));
+    assert.equal(!!x.govEst, govDerived(c), id); assert.equal(govEstimated(w, c), !!x.govEst, id); if (rec) assert.equal(x.govEst, undefined, `${id}: kézzel rögzített kormányösszetétel`);
+    if (x.govEst) est++; else doc++;
+  }
+  assert.ok(est > 100 && doc >= 40, `becsült: ${est}, rögzített: ${doc}`);
+  // Magyarország sora a keltezett kezdőpont kormányát hordozza; az Egyesült Államoké és Oroszországé kézzel rögzített
+  for (const id of ['HUN', 'USA', 'RUS']) assert.equal(archiveOf(w, id)[0].govEst, undefined, id);
+  // a jelölés addig áll, amíg a kezdőnapi kormány van hivatalban, és nem volt szimulált választás
+  const c = w.countries.CHL; assert.equal(govEstimated(w, c), true); const no = c.govNo; c.govNo = no + 1; assert.equal(govEstimated(w, c), false); c.govNo = no; const le = c.lastElection; c.lastElection = w.start + 10; assert.equal(govEstimated(w, c), false); c.lastElection = le;
 });

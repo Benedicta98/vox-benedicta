@@ -83,6 +83,14 @@ export function overdueVote(id: CountryId, day: number): number | null {
   return next !== null && next < day - 14 ? next : null;
 }
 /**
+ * A kezdőnapi kormányoldal levezetett-e: nincs hozzá kézzel rögzített kormányösszetétel (known.ts: GOVERNING) és nem keltezett országadatból épült, ezért a sor kormánypártjai
+ * a legnagyobb pártokból összeadott többség – modellbecslés, nem dokumentált kormány. (A keltezett országadat pártjai a saját azonosítójukat viselik, nem az ország sorszámozott azonosítóit.)
+ */
+export function govDerived(c: Country): boolean {
+  const gov = GOVERNING[c.id]; if (gov && c.parties.some((p) => gov.test(p.short) || gov.test(p.name))) return false;
+  return !c.parties.some((p) => p.documented && !/^(?:[A-Z]{3}-\d+|EGYEB|NEMZ)$/.test(p.id));
+}
+/**
  * Keltezett parlamenti és kormányadat egy országhoz (a saját országmodulból, a kezdőnapra érvényes kezdőpontból): ahol van ilyen, ott a pártok, a mandátumok, a szavazatarányok,
  * a kormánypártok és a választási napok ebből jönnek az általános országadat helyett. Minden más mező (gazdaság, népesség, választási rendszer) az általános úton készül.
  */
