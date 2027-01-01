@@ -12,6 +12,7 @@
 import type { App } from '../app/app.ts';
 import type { Page } from './shell.ts';
 import type { IdeoEvent, PolityEvent } from '../world/types.ts';
+import { goForeign } from './s-person.ts';
 import { type Child, h, type V } from './vdom.ts';
 import { isNarrow, textScale } from './layout.ts';
 import { btn, dot, empty, icon, iconBtn, kv, note, num, pct, row, sec, seg, select, stat, tabs, toggle } from './kit.ts';
@@ -256,7 +257,7 @@ function courtSec(a: App, c: string): Child {
 function eliteSec(a: App, c: string): Child {
   const w = a.w!, rows = elitesOf(w, c); if (!rows.length) return null; const more = a.v('ideo.elitemore', false), act = rows.filter((x) => x.role !== 'X'), gone = rows.length - act.length, log = eliteLog(w, c), names = (q: Stance): string => q.src.map((e) => e.hu).join(', ');
   const one = (x: EliteRow): V => { const own = x.q ? stanceOfReal(x.q) : undefined, ctx = x.q ? partyStanceOfReal(x.q) : undefined, car = careerOf(w, c, x.id);
-    return h('div', { key: x.id, class: 'nw' }, h('b', null, x.name), h('small', null, [x.roleName, x.partyShort, x.age !== null ? `${x.age} éves` : '', x.real ? (x.role === 'X' ? 'valós személy; a szimulációban távozott hivatalából' : 'valós személy; a kezdőnapon hivatalban (dokumentált)') : 'kitalált szereplő'].filter(Boolean).join(' · ')),
+    return h('div', { key: x.id, class: 'nw' }, h('button', { type: 'button', class: 'plk', onclick: () => goForeign(a, c, x.id) }, h('b', null, x.name)), h('small', null, [x.roleName, x.partyShort, x.age !== null ? `${x.age} éves` : '', x.real ? (x.role === 'X' ? 'valós személy; a szimulációban távozott hivatalából' : 'valós személy; a kezdőnapon hivatalban (dokumentált)') : 'kitalált szereplő'].filter(Boolean).join(' · ')),
       x.real ? [own ? h('p', null, h('b', null, 'Dokumentált besorolása: '), cap(names(own)), ' (forrás: Wikidata)') : null, ctx ? h('p', null, h('b', null, ctx.party.former ? 'Legutóbbi pártjának besorolása: ' : 'Pártjának dokumentált besorolása: '), cap(names(ctx)), ` (${ctx.party.name}; forrás: Wikidata; a párt besorolása, nem a személy saját álláspontja)`) : null]
         : [x.pos ? h('p', null, h('b', null, 'Álláspontja: '), AXES.map((k, j) => `${DIM[k].name.toLowerCase()} ${p100(x.pos![j])}`).join(', ')) : null,
           x.traits.length ? h('p', null, h('b', null, 'Jellemzői: '), [...x.traits].sort((p, q) => q.v - p.v).slice(0, 3).map((t) => `${t.name.toLowerCase()} ${p100(t.v)}`).join(', ')) : null, x.faction ? h('p', null, h('b', null, 'Áramlata: '), x.faction) : null],

@@ -1,7 +1,8 @@
 /** Virtuális rendező: díszlet, szereplők, beszéd és szájmozgás, gesztusok, kameravágások, videofal. */
 import type { Camera, Renderer, Scene } from '../render/pipeline.ts';
 import type { V3 } from '../render/math.ts';
-import { Crowd, Human, lookRegion, makeLook } from '../characters/human.ts';
+import { Crowd, Human, lookRegion } from '../characters/human.ts';
+import { figureKey, figureLook } from '../characters/figure.ts';
 import { studio, type Studio } from '../scenes/studio.ts';
 import { headquarters, pressRoom, type Room } from '../scenes/rooms.ts';
 import { house, type House } from '../scenes/house.ts';
@@ -20,8 +21,8 @@ const wave = (t: number, k: number): number => Math.sin(t * 0.9 + k * 1.7) * 0.5
 /** az alakok építése drága, ezért megőrizzük a legutóbbiakat */
 export class Troupe {
   private l = new Map<string, Human>(); private r: Renderer; max = 9; constructor(r: Renderer) { this.r = r; }
-  has(c: Cast, reg: string): boolean { return this.l.has(this.key(c, reg)); } private key(c: Cast, reg: string): string { return `${c.look}|${c.sex}|${Math.round(c.age / 6)}|${reg}|${c.color ?? ''}`; }
-  get(c: Cast, reg: ReturnType<typeof lookRegion>, keep: Human[] = []): Human { const k = this.key(c, reg); let h = this.l.get(k); if (h) { this.l.delete(k); this.l.set(k, h); return h; } while (this.l.size >= this.max) { const o = [...this.l].find(([, q]) => !keep.includes(q)); if (!o) break; o[1].dispose(); this.l.delete(o[0]); } h = new Human(this.r, makeLook(c.look, c.sex, Math.round(c.age / 6) * 6, reg), c.color); this.l.set(k, h); return h; }
+  has(c: Cast, reg: string): boolean { return this.l.has(this.key(c, reg)); } private key(c: Cast, reg: string): string { return figureKey(c, reg); }
+  get(c: Cast, reg: ReturnType<typeof lookRegion>, keep: Human[] = []): Human { const k = this.key(c, reg); let h = this.l.get(k); if (h) { this.l.delete(k); this.l.set(k, h); return h; } while (this.l.size >= this.max) { const o = [...this.l].find(([, q]) => !keep.includes(q)); if (!o) break; o[1].dispose(); this.l.delete(o[0]); } h = new Human(this.r, figureLook(c, reg), c.color); this.l.set(k, h); return h; }
   /** a társulathoz tartozó hálók: díszlet bontásakor ezek nem szabadíthatók fel */
   owns(): Set<unknown> { return new Set([...this.l.values()].flatMap((h) => h.meshes)); }
   clear(): void { for (const h of this.l.values()) h.dispose(); this.l.clear(); }

@@ -5,13 +5,15 @@
  */
 import { isResidual } from '../world/residual.ts';
 import type { App } from '../app/app.ts';
-import type { Actor, Chron, ChronKind, Nation, Party } from '../world/types.ts';
+import type { Chron, ChronKind, Nation, Party } from '../world/types.ts';
 import { type Child, h, type V } from './vdom.ts';
 import { dot, empty, kv, note, pct, sec, select } from './kit.ts';
 import { esc } from './charts.ts';
 import { type Lane, type LaneO, lanes, prov } from './blocks.ts';
 import { FENCE } from './series.ts';
 import { fmtDate, ymd } from '../core/calendar.ts';
+import { goneIn } from '../people/life.ts';
+import { L } from '../i18n/ui.ts';
 
 const KIND: Record<ChronKind, string> = {
   election: 'Választás', gov: 'Új kormány', govfall: 'Kormánybukás', confidence: 'Bizalmi szavazás', pm: 'Kormányfőváltás', coalition: 'Koalíció', minister: 'Minisztercsere', reshuffle: 'Kormányátalakítás',
@@ -31,8 +33,8 @@ const whyLine = (c: Chron): V | null => (!c.why?.length ? null : c.why.length > 
 const color = (n: Nation, id?: string): string => n.parties.find((p) => p.id === id)?.color ?? 'var(--dim)';
 
 function entry(a: App, c: Chron, i: number): V {
-  const n = a.w!.nation, who = (c.actors ?? []).map((id) => n.actors[id]).find((x) => x), go = who ? () => a.go('people', { actor: who.id }) : c.party && n.parties.some((p) => p.id === c.party) ? () => a.go('party', { partySel: c.party }) : undefined;
-  return h(go ? 'button' : 'div', { key: `${c.day}-${i}`, type: go ? 'button' : undefined, class: 'li', onclick: go }, h('span', { class: 'm' }, h('b', null, c.text), h('small', null, c.party ? dot(color(n, c.party)) : null, ` ${KIND[c.kind]} · ${fmtDate(c.day, 'hu', true)}`), whyLine(c)));
+  const n = a.w!.nation, who = n.actors[c.actors?.[0] ?? ''], go = who ? () => a.go('people', { actor: who.id, pq: '', fl: '' }) : c.party && n.parties.some((p) => p.id === c.party) ? () => a.go('party', { partySel: c.party }) : undefined;
+  return h(go ? 'button' : 'div', { key: `${c.day}-${i}`, type: go ? 'button' : undefined, class: 'li', onclick: go }, h('span', { class: 'm' }, h('b', null, c.text), h('small', null, c.party ? dot(color(n, c.party)) : null, ` ${KIND[c.kind]} · ${fmtDate(c.day, 'hu', true)}`), goneLine(a, c), whyLine(c)));
 }
 
 /** A pártok életútja a játék kezdete óta: sávonként egy párt, a kiválás és a beolvadás összekötő vonallal, a parlamenti választások függőleges jelöléssel. */
@@ -70,12 +72,9 @@ export function timeline(a: App): Child {
     [...by].map(([y, x]) => sec(String(y), h('div', { class: 'list' }, x.map(([c, i]) => entry(a, c, i))))), l.length ? null : empty(all.length ? 'Ebben a csoportban még nem történt semmi.' : 'A játék kezdete óta még nem történt szerkezeti változás.')];
 }
 
-/** Egy szereplő játékbeli pályája: a krónika őt érintő bejegyzései. Valós személynél a dokumentált pályától elkülönítve jelenik meg. */
-export function simCareer(a: App, x: Actor): Child {
-  const n = a.w!.nation, l = (n.chron ?? []).filter((c) => c.actors?.includes(x.id)).reverse();
-  return [note(x.q ? 'Szimulált események a játékban. Nem a valós személy életrajzi adatai.' : 'A szereplő pályája a játék kezdete óta.'), l.length ? h('div', { class: 'list' }, l.slice(0, 60).map((c, i) => h('div', { key: i, class: 'li' }, h('span', { class: 'm' }, h('b', null, c.text), h('small', null, `${KIND[c.kind]} · ${fmtDate(c.day, 'hu', true)}`), whyLine(c))))) : empty('A játék kezdete óta nem történt vele feljegyzett változás.')];
-}
-export const simCareerCount = (n: Nation, x: Actor): number => (n.chron ?? []).filter((c) => c.actors?.includes(x.id)).length;
+/** Krónikabejegyzések listája okokkal. Akinek az adatlapját a motor már törölte, annak a neve sima szöveg, és ezt a sor kimondja. */
+export const chronRows = (a: App, l: Chron[], why = true): V => h('div', { class: 'list' }, l.map((c, i) => h('div', { key: `${c.day}-${i}`, class: 'li' }, h('span', { class: 'm' }, h('b', null, c.text), h('small', null, `${KIND[c.kind]} · ${fmtDate(c.day, 'hu', true)}`), goneLine(a, c), why ? whyLine(c) : null))));
+const goneLine = (a: App, c: Chron): V | null => { const g = goneIn(a.w!, c); return g.length ? h('small', { class: 'gone' }, L(`${g.join(', ')}: a részletes adatlap már nem érhető el.`, `${g.join(', ')}: the detailed profile is no longer available.`)) : null; };
 
 /** Egy párt története a játékban: eredete, sorsa és a krónika őt érintő bejegyzései. */
 export function partyHistory(a: App, P: Party): Child {

@@ -11,8 +11,14 @@ import * as US from '../usa/view.ts';
 import { nameT } from '../usa/view.ts';
 import { links } from '../usa/fiction-view.ts';
 import { ridOf } from './s-usa-fic-logic.ts';
+import * as D from '../usa/data.ts';
+import type { World } from '../world/types.ts';
+import type { Station } from '../people/life.ts';
+import { careerView, decade, personHead, personTab, personTabs, photoCredit } from './s-person.ts';
+import { openNet } from './s-net.ts';
+import { pct } from '../i18n/hungarian.ts';
 import type { CareerStep, OfficeRow, PersonCard } from '../usa/view.ts';
-import { axisRow, AXIS_ENDS, badge, bar1, day, fig, goState, goUs, hbadge, n2, NODATA_HU, officeLi, p0, person, ptagOf, ptg, sbLink, subnav, titled, topOf, vkv } from './s-usa-kit.ts';
+import { axisRow, AXIS_ENDS, badge, bar1, day, fig, goState, goUs, hbadge, n2, NODATA_HU, officeLi, p0, person, ptg, sbLink, subnav, titled, topOf, vkv } from './s-usa-kit.ts';
 
 export function tabPeople(a: App): V {
   const id = a.v<string>('usa.person', ''), cur = a.v<string>('usa.pp', 'list') === 'gen' ? 'gen' : 'list';
@@ -39,48 +45,64 @@ function browse(a: App): Child {
 
 // ================================================================ személykártya
 const TRAIT_NOTE = 'A tulajdonságok 0–1 skálán a kitalált személy modellbeli jellemzői.';
+/** A kártya ugyanaz a lap, mint a többi politikusé (s-person.ts): fejléc, négy fül, az elsőn az áttekintés. */
 function card(a: App, id: string): Child {
-  const w = a.w!, c = US.personCard(w, id); if (!c) return empty('Ez a személy már nem szerepel a nyilvántartásban.'); const real = c.tag === 'valós', row = c.of ? US.officeRow(w, c.of) : null, path = US.careerPath(w, id);
-  return [
-    h('div', { class: 'uhead', style: 'margin-top:10px' }, h('div', null, h('h3', null, c.n), h('div', { class: 'pr' }, ptagOf(c), ptg(a, c.p)), h('small', null, c.label + '.'))),
+  const w = a.w!, c = US.personCard(w, id); if (!c) return empty('Ez a személy már nem szerepel a nyilvántartásban.'); const real = c.tag === 'valós', row = c.of ? US.officeRow(w, c.of) : null, path = US.careerPath(w, id), cur = personTab(a, 'u|' + c.id), q = real ? D.realAt(D.realByKey(c.id.slice(1)))?.wikidata : undefined;
+  const head = personHead({ name: c.n, q, real, color: c.p.col, title: nameT(c) + (c.me ? ' (te)' : ''), role: c.of ? c.title : 'Jelenleg nem tölt be tisztséget', party: ptg(a, c.p), label: c.label + '.', born: c.b ? [`született: ${c.b}`, c.age !== undefined ? ` (${c.age} éves)` : ''] : 'születési év: nincs adat' });
+  const res = US.results(w, { n: 9999 }).filter((r) => r.w.id === c.id), body = (): Child => cur === 'car' ? careerTab(a, c, path, real) : cur === 'pol' ? politTab(a, c, res, real) : cur === 'rel' ? tiesTab(a, c, real) : [
     c.dead !== undefined ? kv('Elhunyt', day(c.dead), badge('sim')) : null,
-    c.of ? sec('Jelenlegi tisztség', real || c.me ? null : sbLink(a, 'seat', { 'sb.s.of': c.of, 'sb.s.pid': '' }), kv(c.title, '', hbadge(c.hb)), kv('Megbízatás', c.until ? `${c.since ? day(c.since) + ' – ' : ''}${day(c.until)}` : c.since ? `${day(c.since)} óta` : NODATA_HU), row?.m ? vkv('A legutóbbi választás különbsége', row.m, (v) => `${num(Math.abs(v) * 100, 1)} pont`) : null, row?.nextEl ? kv('Következő választás', day(row.nextEl), badge(US.DATE_BASIS)) : null, c.next ? kv('Megválasztott utód', person(a, c.next.h), [day(c.next.d), ' ', hbadge(c.next.hb)]) : null, c.origin ? kv('Honnan érkezett', c.origin, badge('sim')) : null) : kv('Jelenlegi tisztség', 'nincs'),
+    c.of ? sec('Jelenlegi tisztség', real || c.me ? null : sbLink(a, 'seat', { 'sb.s.of': c.of, 'sb.s.pid': '' }), kv(c.title, '', hbadge(c.hb)), kv('Megbízatás', c.until ? `${c.since ? day(c.since) + ' – ' : ''}${day(c.until)}` : c.since ? `${day(c.since)} óta` : NODATA_HU), row?.m ? vkv('A legutóbbi választás különbsége', row.m, (v) => `${num(Math.abs(v) * 100, 1)} pont`) : null, row?.nextEl ? kv('Következő választás', day(row.nextEl), badge(US.DATE_BASIS)) : null, c.next ? kv('Megválasztott utód', person(a, c.next.h), [day(c.next.d), ' ', hbadge(c.next.hb)]) : null) : kv('Jelenlegi tisztség', 'nincs'),
     c.st >= 0 ? kv('Tagállam', h('button', { type: 'button', class: 'plk', onclick: () => goState(a, c.st) }, c.stHu)) : null,
-    real ? null : [kv('Születési év', c.b ? String(c.b) : NODATA_HU, c.age !== undefined ? `${c.age} éves` : undefined), c.bg ? kv('A személy pártkötődése', ptg(a, c.bg), ['a tisztségétől független háttér ', badge('sim')]) : null, c.cu ? kv(c.bg ? 'Áramlata ebben a pártban' : 'Áramlat', c.cu, badge('sim')) : null, c.out !== undefined ? kv('Visszavonult', day(c.out), badge('sim')) : null],
+    real ? null : [c.cu ? kv(c.bg ? 'Áramlata ebben a pártban' : 'Áramlat', c.cu, badge('sim')) : null, c.out !== undefined ? kv('Visszavonult', day(c.out), badge('sim')) : null],
     real && c.out !== undefined ? kv('Távozott hivatalából', day(c.out), badge('sim')) : null,
     c.fic ? ficBtn(a, id) : null,
     c.race ? h('div', { class: 'acts' }, btn('Folyamatban lévő versenye', () => goUs(a, 'elect', { 'usa.el': 'race', 'usa.race': c.race }), { small: true })) : null,
-    sec('Pályaív', ladder(a, path, c, w.day), path.length ? h('div', { class: 'upath' }, path.map((s, i) => h('div', { key: i, class: s.b === 'doc' ? 'doc' : '' }, h('b', null, s.t), h('small', null, `${s.d === null ? 'kezdete nem dokumentált' : s.yr ? String(ymd(s.d).y) : day(s.d)}${s.to ? ` – ${day(s.to)}` : ''} · ${s.lvHu} szint `, hbadge(s.b))))) : empty(real ? NODATA_HU : 'Még nincs nyilvántartott állomása.'), c.lat ? note('Ennek a kitalált tisztségviselőnek a részletes pályáját a modell akkor rögzíti, amikor egy követett versenyben vagy tisztségben szerepel.') : null),
-    real ? sec(titled('Dokumentált adatok', badge('doc')), h('div', { class: 'list' }, c.doc.map((d, i) => h('div', { key: i, class: 'li' }, h('span', { class: 'm' }, h('b', null, d.t), d.src ? h('small', null, `forrás: ${d.src}${d.g ? ` (${US.GRADE_LABEL[d.g]})` : ''}`) : null))))) : profile(a, c),
-    c.committees.length || c.committeeNote ? sec('Bizottságok', c.committees.length ? c.committees.map((x) => kv(x.hu, x.post ?? (x.side === 0 ? 'a többség tagja' : 'a kisebbség tagja'), x.byHu)) : note(c.committeeNote!.charAt(0).toUpperCase() + c.committeeNote!.slice(1) + '.')) : null,
-    c.caucuses?.length ? sec(titled('Képviselőcsoport-tagság', badge('doc')), h('div', { class: 'list' }, c.caucuses.map((x) => h('div', { key: x.en, class: 'li' }, h('span', { class: 'm' }, h('b', null, x.hu), h('small', null, x.en), h('small', null, `${x.note}; forrás: ${x.src}`)))))) : null,
-    c.voteview ? sec('Voteview-becslés', vkv('DW-NOMINATE, első dimenzió (−1 … +1)', c.voteview.x, (v) => num(v, 3)), note(c.voteview.label + '.'), c.voteview.series.length > 1 ? table({ head: ['Kongresszus', 'Érték'], rows: [...c.voteview.series].reverse().map((s) => [`${s.congress}.`, num(s.x, 3)]) }) : null, note(`Hivatkozás: ${c.voteview.cite}`)) : null,
+    real ? null : numbers(c), careerView(w, usStations(w, c, path), undefined, (_k, lane) => RUNGS[Number(lane)] ?? ''),
+    c.voteview ? sec('Voteview-becslés', vkv('DW-NOMINATE, első dimenzió (−1 … +1)', c.voteview.x, (v) => num(v, 3)), note(`${c.voteview.label}. Hivatkozás: ${c.voteview.cite}`)) : null, photoCredit(q),
   ];
+  return [head, h('div', { class: 'ptabs' }, personTabs(a, cur)), h('div', { key: cur }, body())];
+}
+/** A pálya állomásai a közös idővonalhoz: a dokumentált megbízatás a kezdőnapig tart, a folytatása és a szimulált állomás szimuláció. Sávonként a pályalépcső egy foka. */
+function usStations(w: World, c: PersonCard, P: readonly CareerStep[]): Station[] {
+  /* ugyanaz a hivatalba lépés kétszer is szerepelhet: dokumentált megbízatásként és megválasztásként */
+  const I = P.filter((s) => s.ev === 'in' && s.d !== null).filter((s, i, A) => !A.slice(0, i).some((q) => q.rung === s.rung && Math.abs(q.d! - s.d!) < 30)), o: Station[] = [];
+  I.forEach((s, i) => {
+    const e = s.to ?? P.find((q) => q.d !== null && q.d > s.d! && (q.ev === 'out' || q.ev === 'in'))?.d ?? (c.of && i === I.length - 1 ? w.day : null), now = (e === null || e >= w.day) && !!c.of && i === I.length - 1, end = e === null ? null : Math.min(e, w.day), B = { k: 'oth' as const, lane: String(s.rung), t: s.t, ...(s.yr ? { y: true } : {}) };
+    if (s.b !== 'sim' && s.d! < w.start) { const cut = end === null || end > w.start; o.push({ ...B, from: s.d, to: cut ? w.start : end, now: false, src: 'doc', ...(cut ? { open: true } : {}) }); if (cut && end !== null) o.push({ ...B, from: w.start, held: true, to: now ? null : end, now, src: 'sim' }); } else if (s.d! <= w.day) o.push({ ...B, from: s.d, to: now ? null : end, now, src: 'sim' });
+  }); return o;
+}
+function careerTab(a: App, c: PersonCard, path: readonly CareerStep[], real: boolean): Child {
+  return [sec('Tisztségek és pályaállomások', path.length ? h('div', { class: 'upath' }, [...path].reverse().map((s, i) => h('div', { key: i, class: s.b === 'doc' ? 'doc' : '' }, h('b', null, s.t), h('small', null, `${s.d === null ? 'kezdete nem dokumentált' : s.yr ? String(ymd(s.d).y) : day(s.d)}${s.to ? ` – ${day(s.to)}` : ''} · ${s.lvHu} szint `, hbadge(s.b))))) : empty(real ? NODATA_HU : 'Még nincs nyilvántartott állomása.'), c.lat ? note('Ennek a kitalált tisztségviselőnek a részletes pályáját a modell akkor rögzíti, amikor egy követett versenyben vagy tisztségben szerepel.') : null),
+    c.origin ? kv('Honnan érkezett', c.origin, badge('sim')) : null, sec('Nemzedék', c.b ? kv('Születési évtizede', decade(Math.floor(c.b / 10) * 10)) : empty(NODATA_HU), h('div', { class: 'acts' }, btn('A tisztségviselők nemzedékei', () => goUs(a, 'ppl', { 'usa.person': '', 'usa.pp': 'gen' }), { small: true }))),
+    real ? sec(titled('Dokumentált adatok', badge('doc')), h('div', { class: 'list' }, c.doc.map((d, i) => h('div', { key: i, class: 'li' }, h('span', { class: 'm' }, h('b', null, d.t), d.src ? h('small', null, `forrás: ${d.src}${d.g ? ` (${US.GRADE_LABEL[d.g]})` : ''}`) : null))))) : null];
+}
+function politTab(a: App, c: PersonCard, res: US.ResultRow[], real: boolean): Child {
+  return [sec(titled('Választási eredmények', res.length ? badge('sim') : null), res.length ? h('div', { class: 'pof' }, res.map((r, i) => h('div', { key: i, class: 'pvl sim' }, h('div', null, h('b', null, r.title), h('small', null, `${day(r.d)}${r.incHu ? ` · ${r.incHu}` : ''}${r.special ? ' · időközi' : ''}`), h('small', null, r.sh.slice(0, 2).map((x) => `${nameT(x.p)} ${x.x.v === null ? NODATA_HU : pct(x.x.v)}`).join(' · '))), h('span', { class: 'e' }, h('b', null, r.m.v === null ? NODATA_HU : `${num(Math.abs(r.m.v) * 100, 1)} pont`), h('small', null, 'különbség'))))) : empty('Nincs megőrzött, a szimulációban megnyert választása: nincs adat.'),
+      c.won !== undefined ? kv('Megnyert és elvesztett választás', `${num(c.won)} / ${num(c.lost ?? 0)}`, badge('sim')) : null, note('A modell a fontosabb lezárt eredményeket őrzi, mindig a győztes nevével; a vesztes jelöltek nevét és a kezdőnap előtti eredményeket személyhez kötve nem tárolja.')),
+    sec('Párt és irány', kv('Pártja', ptg(a, c.p)), !real && c.bg ? kv('A személy pártkötődése', ptg(a, c.bg), ['a tisztségétől független háttér ', badge('sim')]) : null, !real && c.cu ? kv('Pártjának áramlata, amelyhez tartozik', c.cu, badge('sim')) : null, note(real ? 'Valós személyhez a modell nem rendel áramlatot, álláspontot és jellemvonást.' : 'A személy saját iránya mai érték; a korábbi értékeket a modell nem őrzi: nincs adat.')),
+    real ? null : profile(c),
+    c.voteview ? sec('Voteview-becslés', vkv('DW-NOMINATE, első dimenzió (−1 … +1)', c.voteview.x, (v) => num(v, 3)), c.voteview.series.length > 1 ? table({ head: ['Kongresszus', 'Érték'], rows: [...c.voteview.series].reverse().map((s) => [`${s.congress}.`, num(s.x, 3)]) }) : null, note(`${c.voteview.label}. Hivatkozás: ${c.voteview.cite}`)) : null];
+}
+function tiesTab(a: App, c: PersonCard, real: boolean): Child {
+  void real; return [c.committees.length || c.committeeNote ? sec('Bizottságok', c.committees.length ? c.committees.map((x) => kv(x.hu, x.post ?? (x.side === 0 ? 'a többség tagja' : 'a kisebbség tagja'), x.byHu)) : note(c.committeeNote!.charAt(0).toUpperCase() + c.committeeNote!.slice(1) + '.')) : null,
+    c.caucuses?.length ? sec(titled('Képviselőcsoport-tagság', badge('doc')), h('div', { class: 'list' }, c.caucuses.map((x) => h('div', { key: x.en, class: 'li' }, h('span', { class: 'm' }, h('b', null, x.hu), h('small', null, x.en), h('small', null, `${x.note}; forrás: ${x.src}`)))))) : null,
+    c.next ? sec('Utódlás', kv('Megválasztott utód', person(a, c.next.h), [day(c.next.d), ' ', hbadge(c.next.hb)])) : null,
+    sec('Személyes viszonyok', empty('A részletes amerikai modell személyek közötti viszonyt nem tárol: nincs adat.'), h('div', { class: 'acts' }, btn('Az Egyesült Államok a kapcsolati hálóban', () => openNet(a, 'world', 'USA'), { small: true, ico: 'net' })))];
 }
 /** A fiktív város lakójának saját lapjára vezető gomb. */
 const ficBtn = (a: App, pid: string): Child => { const L = links(a.w!), i = ridOf(a.w!, pid); return L && i ? h('div', { class: 'acts' }, btn(`Lakói lapja: ${nameT({ n: L.n, fic: 1 })}`, () => goUs(a, 'fic', { 'fic.tab': 'res', 'fic.who': i }), { ico: 'town' })) : null; };
+/** A kitalált személy szimulált mutatói csempéken. */
+const numbers = (c: PersonCard): Child => (c.fame !== undefined || c.ap !== undefined || c.q !== undefined ? sec(titled('A szimulációban', badge('sim')), h('div', { class: 'stats duo' }, c.fame !== undefined ? stat('Ismertség', p0(c.fame)) : null, c.ap !== undefined ? stat('Megítélés', `${num(c.ap, 0)} pont`) : null, c.q !== undefined ? stat('Jelölti erő', num(c.q, 2), '0: átlagos') : null, c.won !== undefined ? stat('Megnyert választás', num(c.won), `elvesztett: ${num(c.lost ?? 0)}`) : null), c.wc !== undefined ? kv('Kampánykassza (viszonyszám)', num(c.wc, 2)) : null, c.sc ? kv('Folyamatban lévő botrány súlya', num(c.sc, 2)) : null) : null);
 /** Kitalált személy modellbeli jellemzői. */
-function profile(a: App, c: PersonCard): Child {
-  const S = (v: number): US.Val => ({ v, b: 'sim' }); void a; return [
-    c.fame !== undefined || c.ap !== undefined || c.q !== undefined ? sec(titled('A szimulációban', badge('sim')), h('div', { class: 'stats duo' }, c.fame !== undefined ? stat('Ismertség', p0(c.fame)) : null, c.ap !== undefined ? stat('Megítélés', `${num(c.ap, 0)} pont`) : null, c.q !== undefined ? stat('Jelölti erő', num(c.q, 2), '0: átlagos') : null, c.won !== undefined ? stat('Megnyert választás', num(c.won), `elvesztett: ${num(c.lost ?? 0)}`) : null), c.wc !== undefined ? kv('Kampánykassza (viszonyszám)', num(c.wc, 2)) : null, c.sc ? kv('Folyamatban lévő botrány súlya', num(c.sc, 2)) : null) : null,
-    c.pos ? sec(titled('Saját irány', badge('sim')), c.pos.map((v, i) => axisRow(US.AXES_HU[i], AXIS_ENDS[i], S(v), undefined, '', false))) : null,
+function profile(c: PersonCard): Child {
+  const S = (v: number): US.Val => ({ v, b: 'sim' }); return [
+    c.pos ? sec(titled('Saját irány ma', badge('sim')), c.pos.map((v, i) => axisRow(US.AXES_HU[i], AXIS_ENDS[i], S(v), undefined, '', false))) : null,
     c.sty ? sec(titled('Politikai stílus', badge('sim')), c.sty.map((v, i) => h('div', { key: i }, bar1(US.STYLES_HU[i], S(v), 1, n2, false)))) : null,
     c.traits?.length ? sec(titled('Tulajdonságok', badge('sim')), c.traits.map((v, i) => h('div', { key: i }, bar1(US.TRAITS_HU[i], S(v), 1, n2, false))), note(TRAIT_NOTE)) : null,
   ];
 }
-/** A pályalépcső fokai (office.ts: RUNG). */
-const RUNGS: readonly string[] = ['helyi testület', 'helyi vezető', 'tagállami törvényhozó', 'tagállami tisztség', 'Képviselőház, kormány, bíróság', 'kormányzó, szenátor', 'elnök, alelnök'];
-/** A hosszú lépcsőfoknév két sorba tördelve, hogy keskeny képernyőn se lógjon ki. */
-const two = (s: string): string[] => { const i = s.indexOf(', '); return s.length > 22 && i > 0 ? [s.slice(0, i + 1), s.slice(i + 2)] : [s]; };
-/** A pályaív rajza: vízszintesen az idő, függőlegesen a lépcsőfok; csak akkor, ha legalább két, ismert kezdetű hivatal van. A pontos adatok alatta, a listában állnak. */
-function ladder(a: App, P: readonly CareerStep[], c: PersonCard, now: number): Child {
-  const I = P.filter((s) => s.ev === 'in' && s.d !== null); if (I.length < 2) return null; void a;
-  const used = [...new Set(I.map((s) => s.rung))].sort((x, y) => y - x), end = (s: CareerStep, i: number): number => s.to ?? P.find((q) => q.d !== null && q.d > s.d! && (q.ev === 'out' || q.ev === 'in'))?.d ?? (c.of && i === I.length - 1 ? now : s.d!), t0 = I[0].d!, t1 = Math.max(t0 + 366, ...I.map(end)), L = 172, W = 470, R = 32, X = (d: number): number => L + 6 + ((d - t0) / (t1 - t0)) * (W - L - 16), Y = (r: number): number => 18 + used.indexOf(r) * R, H = used.length * R + 20, y0 = ymd(t0).y, y1 = ymd(t1).y, k = Math.max(1, Math.ceil((y1 - y0) / 5)), ticks: number[] = []; for (let y = y0 + 1; y <= y1; y += k) ticks.push(y);
-  return h('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ustep', role: 'img', 'aria-label': I.map((s) => `${ymd(s.d!).y}: ${s.t}`).join('; ') },
-    used.map((r) => h('g', { key: 'r' + r }, h('line', { x1: L, x2: W, y1: Y(r), y2: Y(r), class: 'gr' }), two(RUNGS[r] ?? '').map((s, i, A) => h('text', { key: i, x: L - 8, y: Y(r) + (A.length > 1 ? (i ? 12 : -3) : 4), 'text-anchor': 'end', class: 'tk' }, s)))),
-    ticks.map((y) => h('text', { key: 't' + y, x: Math.min(W - 18, X(Date.UTC(y, 0, 1) / 864e5)), y: H - 3, 'text-anchor': 'middle', class: 'tk' }, String(y))),
-    I.map((s, i) => h('g', { key: i }, h('title', null, `${s.t}, ${day(s.d!)}`), end(s, i) > s.d! ? h('line', { x1: X(s.d!), x2: X(end(s, i)), y1: Y(s.rung), y2: Y(s.rung), stroke: 'var(--fill)', 'stroke-width': 4, 'stroke-linecap': 'round' }) : null, h('circle', { cx: X(s.d!), cy: Y(s.rung), r: 4.5, class: s.b === 'doc' ? 'd' : 's' }))));
-}
+/** A pályalépcső fokai (office.ts: RUNG), rövid sávnévként; a pontos tisztség a buborékban és a Pálya fül listájában áll. */
+const RUNGS: readonly string[] = ['helyi testület', 'helyi vezető', 'tagállami ház', 'tagállami tisztség', 'szövetségi tisztség', 'kormányzó, szenátor', 'elnök, alelnök'];
 
 // ================================================================ nemzedékek
 function gens(a: App): Child {
@@ -88,7 +110,7 @@ function gens(a: App): Child {
   return [
     note(G.note), kv('Valós betöltők a követett tisztségekben', num(G.realTotal), 'a szimuláció előrehaladtával fogy'),
     sec('Tisztségenként', h('div', { class: 'utight' }, table({ head: ['Tisztség', 'Hely', 'Valós', 'Üres', 'Születési év', 'Nincs adat'], rows: G.kinds.map((k) => [k.hu, num(k.n), num(k.real), num(k.vac), k.born.v === null ? '–' : `${Math.round(k.born.v)}${k.born.b === 'sim' ? ' (sz)' : ' (d)'}`, num(k.unknown)]) })), note('Születési év: az ismert adatok átlaga; (d) dokumentált adatokból, (sz) kitalált betöltők szimulált adataival együtt.')),
-    G.decades.length ? sec('', fig(a, 'dec', h('span', null, 'Tisztségviselők születési évtized szerint ', badge(G.kinds.every((k) => k.born.b === 'doc' || k.born.b === 'none') ? 'doc' : 'sim')), { chart: h('div', { class: 'bars' }, bars(G.decades.map((d) => ({ name: `${d.dec}-es évek`, color: 'var(--fill)', v: d.n, val: num(d.n) })), mx)), table: () => ({ head: ['Évtized', 'Fő'], rows: G.decades.map((d) => [`${d.dec}-es évek`, num(d.n)]) }) })) : null,
+    G.decades.length ? sec('', fig(a, 'dec', h('span', null, 'Tisztségviselők születési évtized szerint ', badge(G.kinds.every((k) => k.born.b === 'doc' || k.born.b === 'none') ? 'doc' : 'sim')), { chart: h('div', { class: 'bars' }, bars(G.decades.map((d) => ({ name: decade(d.dec), color: 'var(--fill)', v: d.n, val: num(d.n) })), mx)), table: () => ({ head: ['Évtized', 'Fő'], rows: G.decades.map((d) => [decade(d.dec), num(d.n)]) }) })) : null,
     one('prior', h('span', null, 'A kitalált tisztségviselők legutóbbi korábbi tisztsége ', badge('sim')), G.prior), one('lorg', h('span', null, 'A szimulált tagállami törvényhozók eredete ', badge('sim')), G.legOrigin),
     G.prior.length ? null : note('A korábbi tisztségek összesítése az első szimulált választások után jelenik meg.'),
   ];

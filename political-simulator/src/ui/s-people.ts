@@ -1,5 +1,5 @@
 /** Szereplők: lista, adatlap (jellem, célok, emlékezet, kapcsolatok) és beszélgetés. */
-import { netLink } from './s-net.ts';
+import { netLink, openNet } from './s-net.ts';
 import { ideoLink } from './s-ideo.ts';
 import { deviation, docDeviation, influence, partyLabel, PERSONA, PERSONA_HU, persona, posOf } from '../polity/ideology.ts';
 import { partyStanceOfReal, type Stance, STANCE_NOTE, stanceOfReal } from '../polity/stances.ts';
@@ -8,11 +8,16 @@ import type { App } from '../app/app.ts';
 import type { Page } from './shell.ts';
 import type { Actor, IssueId, World } from '../world/types.ts';
 import { type Child, h, type V } from './vdom.ts';
-import { avatar, btn, empty, face, kv, note, num, portrait, ptag, relWord, row, sec, select, tabs } from './kit.ts';
-import { simCareer, simCareerCount } from './s-timeline.ts';
+import { avatar, btn, empty, face, kv, note, num, ptag, relWord, row, sec, select, stat } from './kit.ts';
+import { chronRows } from './s-timeline.ts';
+import { prov } from './blocks.ts';
+import { isNarrow } from './layout.ts';
+import { careerView, cohortView, currentsView, foreignPage, GONE, ledView, none, officeList, pathView, personHead, personTab, personTabs, photoCredit, tallyStats, whoName } from './s-person.ts';
+import { chronOf, cohortOf, docStations, homeLife, join, ledElections, nameOf, simStations, type Station, tally } from '../people/life.ts';
+import { factionHead } from '../polity/view.ts';
 import { actor, inGov, isPlayerPm, politicians } from '../game/context.ts';
 import { describe, relate, SKILL_HU, TRAIT_HU } from '../actors/create.ts';
-import { ageOn, describeRec, HU, recordsUntil, type Person } from '../people/db.ts';
+import { ageOn, HU, type Person } from '../people/db.ts';
 import { personIn } from '../people/seed.ts';
 import { isHistoric } from '../institutions/modules/hu-history.ts';
 import { iso } from '../core/calendar.ts';
@@ -23,7 +28,7 @@ import { cap, fixArt, theW } from '../i18n/hungarian.ts';
 import { ISSUES, POLICY } from '../gov/policies.ts';
 import { partyLine } from '../gov/parliament.ts';
 import { compat } from '../politics/formation.ts';
-import { t } from '../i18n/ui.ts';
+import { L, t } from '../i18n/ui.ts';
 import { interviewProgram, pressProgram } from '../tv/rundown.ts';
 import { ask } from './s-gov.ts';
 import { findIssue, findParty, findPolicy, fold } from './match.ts';
@@ -50,9 +55,11 @@ function mayors(a: App, q: string, search: V): Child {
     hits.length > 160 ? note(`A lista a ${num(160)} legnagyobb települést mutatja a ${num(hits.length)} találatból. Szűkítsd a keresést névvel vagy településnévvel.`) : null, hits.length || cap1 ? null : empty('Nincs találat.')];
 }
 export function people(a: App): Page {
-  const w = a.w!, n = w.nation, id = a.v('actor', ''), A = actor(n, id), pq = a.v('pq', ''), back = btn('Lista', () => { a.ui.actor = ''; a.ui.pq = ''; a.onScreen(); a.redraw(); }, { small: true, kind: 'quiet', ico: 'left' });
-  if (A) return { title: A.name, sub: `${cap(A.role)}${A.party ? ` · ${n.parties.find((p) => p.id === A.party)?.short ?? ''}` : ''}`, right: back, body: card(a, A) };
-  const D = personIn(w.scenario, pq); if (D) { const m = n.mps.find((x) => x.q === D.q), P = n.parties.find((p) => p.id === m?.party); return { title: D.n, sub: m ? `Országgyűlési képviselő${P ? ` · ${P.short}` : ''}` : 'Valós személy', right: back, body: [portrait(D.n, D.q), h('p', { style: 'margin:0 0 12px' }, origin(true), bornLine(D, w.day), P ? [' ', ptag(P, () => a.go('party', { partySel: P.id }))] : null), career(D, w), note('Ez a személy a játékban képviselőként szerepel, saját döntések nélkül. Ami a játék indulása után történik vele, az szimuláció.')] }; }
+  const w = a.w!, n = w.nation, id = a.v('actor', ''), A = actor(n, id), pq = a.v('pq', ''), fl = a.v('fl', ''), back = btn('Lista', () => { a.ui.actor = ''; a.ui.pq = ''; a.ui.fl = ''; a.onScreen(); a.redraw(); }, { small: true, kind: 'quiet', ico: 'left' });
+  if (A) return { ...card(a, A), right: back };
+  if (id) return { title: nameOf(w, id)?.name ?? L('Korábbi szereplő', 'Former figure'), right: back, body: ghost(a, id) };
+  const D = personIn(w.scenario, pq); if (D) return { ...mpCard(a, D), right: back };
+  const F = fl && !pq ? foreignPage(a, fl) : null; if (F) return F;
   const hasLocal = !!w.local && w.local.kind !== 'none', k0 = a.v<string>('ppl.k', 'all'), k = k0 === 'mayor' && !hasLocal ? 'all' : k0, pt = a.v<string>('ppl.p', ''), q = fold(a.v('ppl.q', '')), some = Object.values(n.actors).some((x) => x.q);
   const search = h('label', { class: 'field' }, h('input', { type: 'text', value: a.v('ppl.q', ''), placeholder: k === 'mayor' ? 'Név vagy település' : 'Név vagy tisztség', 'aria-label': 'Keresés', oninput: (e: Event) => a.set('ppl.q', (e.target as HTMLInputElement).value) })), filt = h('div', { class: 'fr' }, select(k, (some ? KIND : KIND.filter((x) => x[0] !== 'real' && x[0] !== 'fict')).filter((x) => x[0] !== 'mayor' || hasLocal), (v) => a.set('ppl.k', v), 'Fajta'), select(pt, [['', 'Minden párt'], ...n.parties.filter((p) => p.active).map((p) => [p.id, p.short] as [string, string])], (v) => a.set('ppl.p', v), 'Párt'));
   const sub = some ? 'Valós személyek dokumentált tisztségekkel és kitalált szereplők. Ami a játékban történik, szimuláció.' : 'Kitalált emberek saját jellemmel, célokkal és emlékezettel.';
@@ -64,19 +71,55 @@ export function people(a: App): Page {
   const l = Object.values(n.actors).filter((x) => x.active && (k === 'all' || (k === 'real' ? !!x.q : k === 'fict' ? !x.q : x.kind === k)) && (!pt || x.party === pt) && (!q || fold(x.name + ' ' + x.role).includes(q))).sort((x, y) => y.fame - x.fame);
   return { title: t('Szereplők'), sub, body: [search, filt, h('div', { class: 'list', style: 'margin-top:10px' }, l.slice(0, 90).map((x) => person(a, x))), l.length ? null : empty('Nincs találat.')] };
 }
-export const person = (a: App, x: Actor, extra?: Child): V => { const n = a.w!.nation, P = n.parties.find((p) => p.id === x.party), mixed = !!x.q || Object.values(n.actors).some((y) => y.q); return h('button', { key: x.id, type: 'button', class: 'li', onclick: () => a.go('people', { actor: x.id, pq: '' }) }, avatar(x, P?.color), h('span', { class: 'm' }, h('b', null, x.name), h('small', null, `${cap(x.role)}${P ? ` · ${P.short}` : ''}`)), h('span', { class: 'e' }, extra ?? [mixed ? origin(!!x.q) : null, ` ${num(x.fame * 100)} ismertség`])); };
-const bornLine = (p: Person, day: number): string => (p.b ? ` Született: ${p.b.replace(/-/g, '. ')}. (${ageOn(p, iso(day))} éves)` : ' A születési dátuma nincs az adatbázisban.');
-/** Dokumentált pálya: csak forrásból származó tisztségek, időrendben visszafelé. */
-function career(p: Person, w?: World): Child {
-  const hist = !!w && isHistoric(w.scenario), l = [...(hist ? recordsUntil(p, iso(w!.start)) : p.o)].sort((x, y) => (x[1] < y[1] ? 1 : -1));
-  return [sec('Dokumentált pálya', l.length ? h('div', { class: 'list' }, l.map((r, i) => { const [what, when, src] = describeRec(r); return h('div', { key: i, class: 'li' }, h('span', { class: 'm' }, h('b', null, cap(what)), h('small', null, when)), h('span', { class: 'e' }, h('small', null, src))); })) : empty('Nincs időponthoz kötött tisztség az adatbázisban.')),
-    note('Forrás: ', /^Q\d+$/.test(p.q) ? h('a', { href: `https://www.wikidata.org/wiki/${p.q}`, target: '_blank', rel: 'noopener' }, 'Wikidata') : 'hivatalos választási adat vagy sajtóforrás', p.wiki ? [', ', h('a', { href: `https://hu.wikipedia.org/wiki/${encodeURIComponent(p.wiki)}`, target: '_blank', rel: 'noopener' }, 'Wikipédia')] : null, `. Az adatok lekérdezésének napja: ${HU.retrieved.replace(/-/g, '. ')}. A lista nem teljes életrajz: csak az szerepel benne, amihez a forrás időpontot ad.${hist ? ' Történelmi kezdőpont: a lista a játék kezdőnapjáig tart; ami utána történik, az a játékban szimuláció. A fénykép, ha van, mai felvétel, nem korabeli.' : ''}`)];
+export const person = (a: App, x: Actor, extra?: Child): V => { const n = a.w!.nation, P = n.parties.find((p) => p.id === x.party), mixed = !!x.q || Object.values(n.actors).some((y) => y.q); return h('button', { key: x.id, type: 'button', class: 'li', onclick: () => a.go('people', { actor: x.id, pq: '', fl: '' }) }, avatar(x, P?.color), h('span', { class: 'm' }, h('b', null, x.name), h('small', null, `${cap(x.role)}${P ? ` · ${P.short}` : ''}`)), h('span', { class: 'e' }, extra ?? [mixed ? origin(!!x.q) : null, ` ${num(x.fame * 100)} ismertség`])); };
+/** A dokumentált pálya forrása és a lista határai. */
+function docNote(p: Person, w: World): Child {
+  return note(L('A dokumentált tisztségek forrása: ', 'Source of the documented offices: '), /^Q\d+$/.test(p.q) ? h('a', { href: `https://www.wikidata.org/wiki/${p.q}`, target: '_blank', rel: 'noopener' }, 'Wikidata') : L('hivatalos választási adat vagy sajtóforrás', 'official election data or press'), p.wiki ? [', ', h('a', { href: `https://hu.wikipedia.org/wiki/${encodeURIComponent(p.wiki)}`, target: '_blank', rel: 'noopener' }, 'Wikipédia')] : null,
+    L(`. Az adatok lekérdezésének napja: ${HU.retrieved.replace(/-/g, '. ')}. A lista nem teljes életrajz: csak az szerepel benne, amihez a forrás időpontot ad, és a játék kezdőnapjáig tart; ami utána történik, az szimuláció.`, `. Retrieved: ${HU.retrieved}. Not a full biography: only offices with a dated source, up to the start day; what follows is simulation.`), isHistoric(w.scenario) ? L(' A fénykép, ha van, mai felvétel, nem korabeli.', ' The photo, if any, is recent, not from the period.') : '');
 }
-function card(a: App, x: Actor): Child {
-  const w = a.w!, n = w.nation, me = actor(n, w.player?.actor), self = me?.id === x.id, P = n.parties.find((p) => p.id === x.party), D = personIn(w.scenario, x.q), tab = a.v<string>('ppl.tab', D ? 'doc' : 'talk'), age = ymd(w.day).y - x.born, R = me && !self ? relate(x, me) : 0, cur = !D && tab === 'doc' ? 'talk' : tab;
-  const head = D ? h('p', { style: 'margin:0 0 12px' }, origin(true), bornLine(D, w.day), P ? [' ', ptag(P, () => a.go('party', { partySel: P.id }))] : null) : h('p', { style: 'margin:0 0 12px' }, Object.values(n.actors).some((y) => y.q) ? [origin(false), ' '] : null, `${age} éves. ${cap(describe(x))}.`, P ? [' ', ptag(P, () => a.go('party', { partySel: P.id }))] : null);
-  return [D ? portrait(D.n, D.q) : null, head, x.active ? h('p', { style: 'margin:-6px 0 12px' }, netLink(a, 'ppl', x.id)) : null, D ? note('A játék 3D-s jeleneteiben látható alak stilizált játékfigura, nem a személy képmása.') : null, me && !self ? row('Viszonya hozzád', (R + 100) / 200, `${relWord(R)} (${num(R)})`, undefined, 0.5) : null, row('Népszerűség a játékban', x.approval / 100, num(x.approval)), row('Ismertség a játékban', x.fame, num(x.fame * 100)), h('div', { style: 'height:14px' }), tabs([...(D ? [['doc', 'Pálya'] as [string, string]] : []), ['talk', self ? 'Megszólalás' : 'Beszélgetés'], ['who', D ? 'Játékbeli adatok' : 'Jellem'], ['sim', 'A játékban', simCareerCount(n, x) || undefined], ['mem', 'Emlékei', x.mem.length || undefined], ['net', 'Kapcsolatok']], cur, (v) => a.set('ppl.tab', v)), h('div', { style: 'height:14px' }), cur === 'doc' && D ? career(D, w) : cur === 'sim' ? simCareer(a, x) : cur === 'who' ? [D ? params(x) : who(x), stance(a, x)] : cur === 'mem' ? memory(w, x) : cur === 'net' ? network(a, x) : [D ? note('Szimulált beszélgetés. A válaszokat a játék állítja elő a játékbeli helyzetből; nem a valós személy nyilatkozatai.') : null, talk(a, x, me, self)]];
+/** Születési adat; életkor csak annál áll, aki ma is szerepel a közéletben (a visszavonultak további sorsát a játék nem követi). */
+const bornOf = (x: Actor, D: Person | undefined, w: World): string => { if (x.q ? !D?.b : false) return L('születési dátum: nincs adat', 'date of birth: no data'); const b = D?.b ? D.b.replace(/-/g, '. ') + '.' : String(x.born), y = D?.b ? ageOn(D, iso(w.day)) : ymd(w.day).y - x.born; return `${L('született', 'born')}: ${b}${x.active ? L(` (${y} éves)`, ` (aged ${y})`) : ''}`; };
+const partyTag = (a: App, id?: string | null): Child => { const P = a.w!.nation.parties.find((p) => p.id === id); return P ? ptag(P, () => a.go('party', { partySel: P.id })) : null; };
+/** A játszott ország szereplőjének lapja: négy fül, az elsőn az áttekintés. */
+function card(a: App, x: Actor): Page {
+  const w = a.w!, n = w.nation, me = actor(n, w.player?.actor), self = me?.id === x.id, P = n.parties.find((p) => p.id === x.party), D = personIn(w.scenario, x.q), cur = personTab<'sum' | 'talk'>(a, 'a|' + x.id), tab = (t: string) => (): void => a.set('ppl.tab', t), R = me && !self ? relate(x, me) : 0;
+  const st = homeLife(w, x), color = (s: Station): string | undefined => (s.k === 'lead' ? n.parties.find((p) => p.id === s.party || p.short === s.party)?.color : undefined), ch = chronOf(n, x.id), led = ledElections(w, x);
+  const head = personHead({ name: x.name, q: x.q, real: !!x.q, color: P?.color, role: cap(x.role), party: partyTag(a, x.party), born: bornOf(x, D, w), label: D ? L('a kezdőnap utáni események szimuláció', 'events after the start day are simulation') : cap(describe(x)),
+    acts: cur !== 'sum' && cur !== 'talk' ? null : cur === 'talk' ? btn(L('Vissza az adatlapra', 'Back to the profile'), tab('sum'), { small: true, ico: 'left' }) : [btn(self ? L('Megszólalás', 'Speak') : x.q ? L('Kérdés a szóvivőhöz', 'Ask the spokesperson') : L('Beszélgetés', 'Conversation'), tab('talk'), { small: true, ico: 'chat' }), x.active ? btn(L('Kapcsolati háló', 'Network'), () => openNet(a, 'ppl', x.id), { small: true, ico: 'net' }) : null] });
+  const gap = st.some((s) => s.k === 'min' && s.src === 'sim') || (D && st.some((s) => s.k === 'min' && s.open)) ? note(L('A kormányalakításkor kinevezett miniszterek névsorát a játék csak a hivatalban lévő kormánynál őrzi, ezért a miniszteri sorban hézag lehet.', 'The list of ministers appointed when a government is formed is kept only for the current one, so ministerial terms may have gaps.')) : null;
+  const body = (): Child => {
+    if (cur === 'talk') return [x.q ? note('Szimulált beszélgetés. A válaszokat a játék állítja elő a játékbeli helyzetből; nem a valós személy nyilatkozatai.') : null, talk(a, x, me, self)];
+    if (cur === 'car') return [officeList(a, st, [gap, D ? docNote(D, w) : null]), cohortView(cohortOf(w, x.ageEst ? null : x.born), true), lifeStory(a, x)];
+    if (cur === 'pol') {
+      const lead = st.filter((s) => s.k === 'lead' && s.src === 'sim' && s.from !== null), last = lead.at(-1), LP = last ? n.parties.find((p) => p.id === last.party) : undefined, same = lead.filter((s) => s.party === last?.party);
+      return [ledView(led, st.some((s) => s.k === 'lead')), P ? currentsView(L(`Áramlatok a pártjában (${P.short})`, `Currents in the party (${P.short})`), P.factions.map((f) => ({ name: f.name, share: f.share, loyalty: f.loyalty, own: !x.q && (f.head === x.id || f.by === x.id), head: (() => { const q = factionHead(n, P, f); return q ? [L('vezetője: ', 'led by '), whoName(a, { id: q.id, name: q.name, gone: false })] : null; })() })), x.q ? L('Valós személyhez a játék nem rendel áramlatot.', 'The game never assigns a real person to a current.') : L('A súly az áramlat aránya a párton belül.', 'The weight is the current’s share within the party.')) : sec(L('Párt és áramlatok', 'Party and currents'), empty(L('Nincs pártja.', 'No party.'))),
+        pathView(w, LP, last ? (same[0].from ?? null) : null, last ? last.to : null), stance(a, x), x.q ? params(x) : who(x)];
+    }
+    if (cur === 'rel') return [network(a, x), sec([L('Emlékei a játékban', 'Memories in the game'), x.mem.length ? prov('sim') : null], memory(w, x))];
+    const top = led.filter((e) => e.first).length;
+    return [me && !self ? row('Viszonya hozzád', (R + 100) / 200, `${relWord(R)} (${num(R)})`, undefined, 0.5) : null,
+      h('div', { class: 'stats duo' }, tallyStats(tally(st, w.day)), stat(L('Választás pártelnökként', 'Elections as party leader'), led.length ? num(led.length) : none(), led.length ? L(`${top} első hely; országos listák`, `${top} first places; national lists`) : undefined), stat(L('Népszerűség a játékban', 'Approval in the game'), num(x.approval), L('0–100, szimuláció', '0–100, simulation')), stat(L('Ismertség a játékban', 'Recognition in the game'), num(x.fame * 100), L('0–100, szimuláció', '0–100, simulation'))),
+      careerView(w, st, color), sec([L('Legutóbbi események', 'Latest events'), ch.length ? prov('sim') : null], ch.length ? chronRows(a, ch.slice(0, 3), false) : empty('A játék kezdete óta nem történt vele feljegyzett változás.'), ch.length ? h('div', { class: 'acts' }, btn(L('Az események okokkal', 'The events with their causes'), tab('car'), { small: true })) : null), photoCredit(x.q)];
+  };
+  return { title: x.name, ...(isNarrow() ? {} : { sub: `${cap(x.role)}${P ? ` · ${P.short}` : ''}` }), tabs: personTabs(a, cur), body: [head, h('div', { key: cur }, body())] };
 }
+/** A teljes szimulált élettörténet a krónikából, okokkal. */
+function lifeStory(a: App, x: Actor): Child { const l = chronOf(a.w!.nation, x.id); return sec([L('Szimulált élettörténet', 'Simulated life story'), prov('sim')], note(x.q ? 'Szimulált események a játékban. Nem a valós személy életrajzi adatai.' : 'A szereplő pályája a játék kezdete óta.'), l.length ? chronRows(a, l.slice(0, 80)) : empty('A játék kezdete óta nem történt vele feljegyzett változás.')); }
+/** Képviselő, aki a játékban nem önálló szereplő: dokumentált pálya és a mostani mandátuma. */
+function mpCard(a: App, D: Person): Page {
+  const w = a.w!, n = w.nation, m = n.mps.find((x) => x.q === D.q), P = n.parties.find((p) => p.id === m?.party), cur = personTab(a, 'q|' + D.q), voted = n.elections.some((e) => e.kind === 'parliament' && e.day > w.start), st: Station[] = join(docStations(w, D), m ? [{ k: 'mp' as const, lane: 'mp', t: 'országgyűlési képviselő', from: voted ? null : w.start, to: null, now: true, src: 'sim' as const, ...(voted ? {} : { held: true }) }] : [], w.day);
+  const body = (): Child => cur === 'car' ? [officeList(a, st, docNote(D, w)), cohortView(cohortOf(w, D.b ? +D.b.slice(0, 4) : null), true)]
+    : cur === 'pol' ? [ledView([], st.some((s) => s.k === 'lead')), docStance(a, D.q)]
+    : cur === 'rel' ? [sec(L('Kapcsolatai', 'Relations'), empty(L('A játékban nem önálló szereplő: nincs adat.', 'Not an individual figure in the game: no data.')))]
+    : [tally(st, w.day).some((t) => t.k !== 'oth' && t.k !== 'mp') ? h('div', { class: 'stats duo' }, tallyStats(tally(st, w.day))) : null, careerView(w, st), photoCredit(D.q), note('Ez a személy a játékban képviselőként szerepel, saját döntések nélkül. Ami a játék indulása után történik vele, az szimuláció.')];
+  return { title: D.n, ...(isNarrow() ? {} : { sub: m ? `Országgyűlési képviselő${P ? ` · ${P.short}` : ''}` : 'Valós személy' }), tabs: personTabs(a, cur), body: [personHead({ name: D.n, q: D.q, real: true, color: P?.color, role: m ? 'Országgyűlési képviselő' : L('Nem tölt be tisztséget a játékban', 'Holds no office in the game'), party: partyTag(a, P?.id), born: D.b ? `${L('született', 'born')}: ${D.b.replace(/-/g, '. ')}. (${ageOn(D, iso(w.day))} ${L('éves', 'years old')})` : L('születési dátum: nincs adat', 'date of birth: no data') }), h('div', { key: cur }, body())] };
+}
+/** Törölt szereplő: a motor az adatlapját már nem őrzi, csak a krónika bejegyzései maradtak meg róla. */
+function ghost(a: App, id: string): Child {
+  const w = a.w!, l = chronOf(w.nation, id); return [note(`${cap(GONE())}. ${L('A régen visszavonult szereplőket a játék törli; ami a krónikában megmaradt róluk, itt olvasható.', 'Long-retired figures are removed from the game; what the chronicle still says about them is listed here.')}`), careerView(w, simStations(w, id)), sec([L('A krónika bejegyzései', 'Chronicle entries'), l.length ? prov('sim') : null], l.length ? chronRows(a, l.slice(0, 60)) : empty(none()))];
+}
+/** Valós képviselő dokumentált besorolása. */
+function docStance(a: App, q: string): Child { void a; const own = stanceOfReal(q), ctx = partyStanceOfReal(q), nm = (s: Stance): string => cap(s.src.map((e) => e.hu).join(', ')); return sec([L('Dokumentált besorolás', 'Documented classification'), own || ctx ? prov('doc') : null], own ? kv('Dokumentált besorolása', nm(own), ' forrás: Wikidata') : null, ctx ? kv(ctx.party.former ? 'Legutóbbi pártjának besorolása' : 'Pártjának dokumentált besorolása', nm(ctx), ` ${ctx.party.name}; forrás: Wikidata`) : null, own || ctx ? null : empty(none()), note(L('Valós személyhez a játék nem rendel jellemvonást és egyéni álláspontot.', 'The game assigns no traits or personal position to a real person.'))); }
 /** Politikai profil: kitalált szereplőnél személyiségjegyek és saját álláspont; valós személynél a pártja irányvonala és a forrásban dokumentált ideológiai besorolás (jellemvonást a program nem rendel hozzá). */
 function stance(a: App, x: Actor): Child {
   const w = a.w!, n = w.nation, P = n.parties.find((p) => p.id === x.party), pr = persona(n, x), pos = posOf(n, x), dv = deviation(n, x), link = P?.ideo && P.active ? h('p', { style: 'margin:8px 0 0' }, ideoLink(a, 'map', 'A párt profilja az ideológiai térképen', w.focus, P.id)) : null;
@@ -97,7 +140,8 @@ function stance(a: App, x: Actor): Child {
 const params = (x: Actor): Child => [sec('Készségek a játékban', (Object.keys(SKILL_HU) as (keyof typeof SKILL_HU)[]).map((k) => row(cap(SKILL_HU[k]), x.skills[k], num(x.skills[k] * 100)))), note('Ezek szimulációs paraméterek, nem tények és nem értékelések a személyről. A kiinduló értékek kizárólag a dokumentált tisztségekből készülnek, mindenkire ugyanazzal a szabállyal: például a pénzügyminiszteri múlt a gazdasági készséget, a parlamentben töltött évek a szakpolitikai készséget emelik. Valós személyhez a játék nem rendel jellemvonást; a döntéseit a játékbeli helyzet, a pártja és a játék során szerzett emlékei alakítják.')];
 const who = (x: Actor): Child => [sec('Célok', x.goals.length ? x.goals.map((g, i) => h('p', { key: i, style: 'margin:0 0 6px' }, cap(GOAL[g.kind] ?? g.kind) + (g.kind === 'policy' && g.target ? `: ${ISSUES[g.target as IssueId] ?? ''}` : '') + '.')) : empty('Nincsenek kiolvasható céljai.'), kv('Szívügye', cap(ISSUES[x.issue]))), sec('Jellem', (Object.keys(TRAIT_HU) as (keyof typeof TRAIT_HU)[]).map((k) => { const v = x.traits[k], [lo, hi] = TRAIT_HU[k]; return row(cap(v >= 0.5 ? hi : lo), Math.abs(v - 0.5) * 2, v > 0.85 || v < 0.15 ? 'nagyon' : Math.abs(v - 0.5) > 0.2 ? 'eléggé' : 'kissé'); })), sec('Képességek', (Object.keys(SKILL_HU) as (keyof typeof SKILL_HU)[]).map((k) => row(cap(SKILL_HU[k]), x.skills[k], num(x.skills[k] * 100)))), note('A jellem és a tapasztalat határozza meg, mit dönt. A sikeres és kudarcos lépéseiből tanul.')];
 function memory(w: World, x: Actor): Child { const n = w.nation, l = [...x.mem].sort((p, q) => q.day - p.day).slice(0, 30); return l.length ? h('div', { class: 'list' }, l.map((m, i) => { const o = n.actors[m.who as string]?.name ?? n.parties.find((p) => p.id === m.who)?.short ?? ''; return h('div', { key: i, class: 'li' }, h('span', { class: 'm' }, h('b', null, cap(m.kind)), h('small', null, `${fmtDate(m.day, 'hu', true)}${o ? ` · ${o}` : ''}`)), h('span', { class: 'e' }, x.q ? (m.v > 0 ? 'kedvező' : m.v < 0 ? 'kedvezőtlen' : 'semleges') : m.v > 0.5 ? 'hálás érte' : m.v > 0 ? 'jó emlék' : m.v < -0.5 ? 'nem bocsátotta meg' : m.v < 0 ? 'neheztel' : 'semleges')); })) : empty('Még nincs említésre méltó emléke. A tárgyalások, ígéretek és viták nyomot hagynak benne.'); }
-function network(a: App, x: Actor): Child { const n = a.w!.nation, l = Object.entries(x.rel).map(([id, v]) => [n.actors[id], v] as const).filter(([o]) => o?.active && o.id !== x.id).sort((p, q) => q[1] - p[1]), up = l.filter((q) => q[1] > 0).slice(0, 6), dn = l.filter((q) => q[1] < 0).slice(-6).reverse(); return [sec('Szövetségesei', up.length ? up.map(([o, v]) => person(a, o, h('b', null, num(v)))) : empty('Nincs közeli szövetségese.')), sec('Riválisai', dn.length ? dn.map(([o, v]) => person(a, o, h('b', null, num(v)))) : empty('Nincs nyílt riválisa.'))]; }
+/** Személyes viszonyok a játékban. Két valós személy között a játék viszonyt nem mutat: az a valós személyekről szóló állításnak hatna. */
+function network(a: App, x: Actor): Child { const n = a.w!.nation, l = Object.entries(x.rel).map(([id, v]) => [n.actors[id], v] as const).filter(([o]) => o?.active && o.id !== x.id && !(x.q && o.q)).sort((p, q) => q[1] - p[1]), up = l.filter((q) => q[1] > 0).slice(0, 6), dn = l.filter((q) => q[1] < 0).slice(-6).reverse(); return [x.q ? note(L('Szimulált viszonyok kitalált szereplőkkel. Két valós személy között a játék nem állít személyes viszonyt.', 'Simulated relations with fictional figures. The game states no personal relation between two real persons.')) : null, h('p', { style: 'margin:0 0 12px' }, netLink(a, 'ppl', x.id, L('Megnyitás a kapcsolati hálóban', 'Open in the network'))), sec([L('Szövetségesei', 'Allies'), prov('sim')], up.length ? up.map(([o, v]) => person(a, o, h('b', null, num(v)))) : empty('Nincs közeli szövetségese.')), sec([L('Riválisai', 'Rivals'), prov('sim')], dn.length ? dn.map(([o, v]) => person(a, o, h('b', null, num(v)))) : empty('Nincs nyílt riválisa.'))]; }
 type Line = { me: boolean; text: string };
 /** Beszélgetés: a válasz a szereplő jelleméből, emlékeiből és a világ adataiból áll össze. */
 function talk(a: App, x: Actor, me: Actor | undefined, self: boolean): Child {

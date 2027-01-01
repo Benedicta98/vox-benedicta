@@ -3,7 +3,7 @@ import { Bits, type Sdf, type Skin, S01, axis, cone, curve, ell, polygonize, sph
 import { gfxRng, type V3, unit } from '../render/math.ts';
 import { BONE } from './rig.ts';
 
-export interface Look { sex: 0 | 1; age: number; seed: number; skin: number; hair: number; style: number; jaw: number; len: number; nose: number; noseW: number; brow: number; cheek: number; lip: number; eye: number; fat: number; beard: number; eyeCol: number; glasses: boolean; outfit: number; height: number }
+export interface Look { sex: 0 | 1; age: number; seed: number; skin: number; hair: number; style: number; jaw: number; len: number; nose: number; noseW: number; brow: number; cheek: number; lip: number; eye: number; fat: number; beard: number; eyeCol: number; glasses: boolean; outfit: number; height: number; /** semleges alak valós személyhez (figure.ts) */ plain?: boolean }
 export const HAIR_STYLES = { m: ['short', 'side', 'recede', 'bald', 'crop', 'curly'], f: ['bob', 'long', 'bun', 'short', 'wavy'] } as const;
 export function makeLook(seed: number, sex: 0 | 1, age: number, region: 'eu' | 'af' | 'as' | 'me' | 'la' | 'sa' = 'eu'): Look {
   const r = gfxRng(seed * 7919 + 13), g = () => (r() + r() + r()) / 1.5 - 1; for (let i = 0; i < 5; i++) r();

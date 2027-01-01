@@ -338,7 +338,7 @@ szimuláció tényleges állapotából táplálkozik; ahol a motornak nincs adat
 | Felület: mozgás- és szövegméret-beállítás, külön 3D-kapcsoló, kis képernyő és nagyítás, kontraszt | Kész |
 | Teljesítmény: rejtett rajzolás leállítása, ritkább automatikus mentés, minőségszabályzó, elveszett 3D-környezet | Folyamatban |
 | Meridián TV: képkivágás, kormányváltás-műsor, rendkívüli sáv, filmszerű világösszefoglaló, évösszefoglaló | Folyamatban |
-| Személyi adatlapok: egységes lap karrier-idővonallal; valós személyek semleges alakja | Folyamatban |
+| Személyi adatlapok: egységes lap karrier-idővonallal, külföldi vezetőknek is; valós személyek semleges alakja | Kész; a név nélküli statiszták semleges változata hátravan |
 | Intézményi 3D-jelenetek: valódi szavazást lejátszó ülésterem, kormányülés, csúcstalálkozó, tárgyalás, önkormányzati ülés, eseményjelenetek | Hiányzik (következő csomag) |
 | Betölthető csomagok, gyorsítósáv külön szálon, általános modulnyilvántartás | Hiányzik; a térképréteg- és eseménykapocs (`registerLayer`, `registerMapModule`) megvan |
 | Teljes angol lokalizáció | Hiányzik: az új képernyők kétnyelvűek, a régi felület és a motor mondatai magyarok |

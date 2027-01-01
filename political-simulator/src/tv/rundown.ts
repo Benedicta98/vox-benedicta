@@ -26,7 +26,7 @@ export type Gfx =
   | { k: 'cards'; title: string; rows: [string, string, string][] }
   | { k: 'vote'; title: string; yes: number; no: number; abstain: number; need: number; total: number; ok: boolean }
   | { k: 'live'; mode: 'map' | 'seats' | 'bars' };
-export interface Cast { name: string; role: string; sex: 0 | 1; age: number; look: number; actor?: string; color?: string; host?: boolean }
+export interface Cast { name: string; role: string; sex: 0 | 1; age: number; look: number; /** valós személy: az alakja semleges, a magja nem jut el a rajzolásig (characters/figure.ts) */ real?: true; actor?: string; color?: string; host?: boolean }
 export interface Line { who: number; text: string; g?: Gfx; full?: boolean; to?: number; set?: SetId; lower?: [string, string]; cheer?: boolean }
 export interface Program { id: string; kind: ProgramKind; title: string; day: number; set: SetId; cast: Cast[]; lines: Line[]; ticker: string[]; election?: string; dur?: number; refs: string[] }
 export const CHANNEL = 'Meridián';
@@ -51,7 +51,7 @@ export function speaker(w: World, a: Actor, as: 'office' | 'party' | 'house' = '
 }
 /** A megszólaló megnevezése a műsorvezető mondatában: »a Tisza szóvivője«, kitalált szereplőnél a tisztsége. */
 export const roleText = (w: World, a: Actor, of?: Actor): string => { const P = party(w.nation, a.party); return !isStandIn(a) ? a.role : a.id === 'szv:kormany' ? 'a kormány szóvivője' : `${P ? theW(P.short) : of ? theW(of.role) : 'a hivatal'} ${a.id.startsWith('szv:haz/') ? 'vezérszónoka' : 'szóvivője'}`; };
-export const castOf = (w: World, a: Actor): Cast => { const P = party(w.nation, a.party); return { name: a.name, role: a.role + (P ? ` · ${P.short}` : ''), sex: a.sex, age: ymd(w.day).y - a.born, look: a.look, ...(isStandIn(a) ? {} : { actor: a.id }), color: P?.color }; };
+export const castOf = (w: World, a: Actor): Cast => { const P = party(w.nation, a.party); return { name: a.name, role: a.role + (P ? ` · ${P.short}` : ''), sex: a.sex, age: ymd(w.day).y - a.born, look: a.q ? 0 : a.look, ...(a.q ? { real: true as const } : {}), ...(isStandIn(a) ? {} : { actor: a.id }), color: P?.color }; };
 const partyRows = (n: Nation, s: Record<string, number>, min = 0): Bar[] => Object.entries(s).filter((x) => x[1] > min).sort((a, b) => b[1] - a[1]).map(([p, v]) => [party(n, p)?.short ?? p, party(n, p)?.color ?? '#8a8a8a', v]);
 /** a parlament összetétele; a betöltetlen (időközi választásra váró) helyek külön sorban, hogy az összeg a teljes létszám legyen */
 export const seatRows = (n: Nation): [string, string, number][] => { const rows = partyRows(n, Object.fromEntries(n.parties.map((p) => [p.id, seatsOf(n, p.id)]))) as [string, string, number][], vac = n.mps.filter((m) => m.vacant).length, ind = n.mps.filter((m) => !m.vacant && !n.parties.some((p) => p.id === m.party)).length; return [...rows, ...(ind ? [['független', '#8d8f96', ind] as [string, string, number]] : []), ...(vac ? [['betöltetlen', '#5a5f66', vac] as [string, string, number]] : [])]; };

@@ -956,6 +956,34 @@ jelennek meg. A földgömbön alakkal nem szereplő amerikai területek (példá
 számban vannak. Telefonon és 720×430-on a térkép vezérlői a kis színpad egy részét takarják. A csomag 42 KB-tal
 növelte az oldalt.
 
+### Személyi adatlapok; valós személyek semleges alakja
+
+- **Egy elrendezés minden politikusnak** (magyar valós és kitalált, külföldi vezető, amerikai valós és kitalált):
+  fejléc arcképpel vagy monogrammal és eredetjelöléssel, négy füllel (*Áttekintés*, *Pálya*, *Politika*,
+  *Kapcsolatok*). Karrier-idővonal sávokkal (dokumentált: telt; szimulált: szaggatott keret), betöltött tisztségek
+  előddel és utóddal, a pártvezetőként vitt választások eredménye, a párt ideológiai útja a vezetése alatt (a pártéként
+  jelölve, mert egy személy saját útját a játék nem őrzi), áramlatok, nemzedék, szimulált élettörténet. Ahol nincs
+  tárolt érték, „nincs adat” áll. **Külföldi vezetőnek eddig nem volt oldala**; most van.
+- **Valós személy soha nem kap generált arcot.** Az adatlapján a licencelt arckép vagy a monogram áll; minden
+  3D-teremben és a stúdióban ugyanaz a szürke, arc nélküli alak jelenik meg a neve táblájával és a pártja színű
+  kitűzővel. Az arcgenerátornak egyetlen kapuja van (`src/characters/figure.ts`), és teszt bukik el, ha más hívja.
+- **A dokumentált pálya a játék kezdőnapjáig tart** minden kezdőponton. Korábban a 2018-as, 2022-es és 2026. januári
+  kezdőpont a későbbi valós tisztségeket is tényként mutatta a szimuláció mellett.
+- **Kihalt hivatkozások:** az évszázados krónika azon szereplőinek, akiket a motor már törölt, a neve sima szöveg „a
+  részletes adatlap már nem érhető el” jelzéssel; a krónika sora már nem az előd lapját nyitja meg.
+
+| Ellenőrzés | Eredmény |
+|---|---|
+| `tests/person.test.ts` (12 teszt, új) | átmegy: pályaszakaszok, átfedő tisztségek, hézagok, „nincs adat” esetek; minden valós szereplő a semleges alakot kapja; a sajtótájékoztató, az interjú, a vita és a híradó szereposztása is |
+| A vezető futása az összefésült fán (12 fájl, köztük `people`, `portraits`, `media`, `studio`, `usa-ui*`, `usa-golden`) | 101 teszt, mind átmegy; az aranyminták változatlanok |
+| Az ügynök böngészős menetei | 1440×860, 1024×768, 390×844, 720×430; mindkét téma; 100 éves világ hosszú pályái; kormányülés, iroda, sajtóterem; 4,5:1 alatti szöveg 0, 40 képpontnál kisebb telefonos vezérlő 0; 0 konzolhiba |
+
+**Ismert korlátok.** A kormányülés **név nélküli** székfoglalói és az ülésterem képviselői még generált külsejű
+statiszták (nincs névtáblájuk, de egy részük valós tisztségviselő helyén ül); ezt a jelenetek csomagja javítja. Külföldi
+szereplőnél a motor az utolsó öt pályaállomást őrzi. A kormányalakításkor kinevezett, majd leváltott kormányok
+miniszterei hiányozhatnak a pályákról. Az amerikai kártya és a motor szövegei angol felületen is magyarok. A csomag
+43 KB-tal növelte az oldalt.
+
 ## Kimenetelek szórása
 
 `node tools/montecarlo.ts HUN 30 12`, a 2027. januári kiindulópontból, játékos nélkül.

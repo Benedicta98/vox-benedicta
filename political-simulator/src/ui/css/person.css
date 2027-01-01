@@ -1,1 +1,56 @@
-/* A(z) „person” csomag saját stílusai. A közös szabályok a style.css-ben vannak; ide csak ennek a csomagnak az új szabályai kerülnek. */
+/* A(z) „person” csomag saját stílusai: a politikusi adatlap fejléce, a tisztségek listája, a párt irányának rajza, a nemzedékek és a színpad kártyája. */
+.phd{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin:0 0 16px}
+.phd>.av{width:76px;height:76px;border-radius:12px;font-size:24px}
+.phd>div:not(.acts){flex:1;min-width:0}
+.phd h3{font-size:19px;line-height:1.25;margin:0 0 2px}
+.phd .ro{font-weight:600;line-height:1.35}
+.phd .li2{display:flex;flex-wrap:wrap;gap:3px 12px;align-items:center;margin-top:4px;font-size:13px;color:var(--dim)}
+.phd .li2 small{flex-basis:100%;line-height:1.4}
+.phd>.acts{flex:1 0 100%;margin:0}
+.ptabs{margin:0 0 14px}
+.sec h3>.pv{margin-left:8px;vertical-align:2px}
+.pof{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.pof>div{display:flex;gap:12px;align-items:flex-start}
+.pof>div>div{flex:1;min-width:0}
+.pof b{line-height:1.35}
+.pof small{display:block;line-height:1.45;margin-top:1px}
+.pof .e{text-align:right;flex:none}
+.pof .e small{white-space:nowrap}
+.pof>div>.pv{flex:none;margin-top:1px}
+.pof .e .pv{margin-top:4px}
+.pax>div{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,8fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}
+.pax small{display:block;line-height:1.35}
+.pax svg{width:100%;height:44px;display:block}
+.pax .gr{stroke:var(--grid)}
+.pax path{fill:none;stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
+.pax .e{text-align:right;white-space:nowrap}
+.pco{display:flex;gap:4px;align-items:flex-end;margin:12px 0 8px}
+.pco>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.pco b{font-size:12px;font-weight:500;color:var(--dim)}
+.pco i{width:100%;max-width:36px;background:var(--track);border-radius:3px 3px 0 0}
+.pco small{font-size:11px}
+.pco .on i{background:var(--ink)}
+.pco .on b,.pco .on small{color:var(--ink);font-weight:700}
+.pcu{margin-bottom:8px}
+.pcu>small{display:block;margin-top:-4px}
+.pcd{position:absolute;inset:0;display:grid;place-items:center;padding:16px;pointer-events:none!important}
+.pcd>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;width:min(380px,100%);padding:30px 26px 22px;background:var(--glass);border:1px solid var(--ln);border-radius:12px;box-shadow:var(--shade);pointer-events:auto}
+.pcd .av{width:168px;height:168px;border-radius:14px;font-size:54px;box-shadow:inset 0 0 0 3px var(--c)}
+.pcd .av.pic{box-shadow:0 0 0 3px var(--c)}
+.pcd h3{font-size:24px;font-stretch:112%;font-weight:720;line-height:1.2}
+.pcd p{margin-top:6px}
+.pcd small{display:block;margin-top:12px;line-height:1.45}
+.li small.gone{display:block;font-style:italic}
+@media (max-width:760px),(max-aspect-ratio:9/10),(max-height:560px){
+  .pcd{padding:10px 10px 48px}
+  .pcd>div{flex-direction:row;text-align:left;padding:12px;gap:12px;width:auto;max-width:100%}
+  .pcd>div>div{min-width:0}
+  .pcd .av{width:92px;height:92px;flex:none;font-size:30px}
+  .pcd h3{font-size:17px}
+  .pcd p{margin-top:3px}
+  .pcd small{margin-top:5px;font-size:11px}
+  .phd>.av{width:60px;height:60px;font-size:19px}
+  .phd .acts .btn,.pof .plk{min-height:40px}
+  .pax>div{gap:9px}
+}
+@media (max-height:560px){.pcd>div{flex-direction:column;text-align:center}.pcd .av{width:72px;height:72px}}
