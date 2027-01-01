@@ -689,6 +689,52 @@ A fejlesztő ügynök ezeken felül négy témakombinációban végigjátszotta 
 
 **Ismert korlátok.** A régebbi, közös vezérlők egy része mobilon 40 képpontnál alacsonyabb (felső sáv gombjai 36, fejlécmutatók 37, fülek 38, szűrőgombok 32 képpont). A külföldi pártok neve a világ képernyőin angolul szerepel. A böngészőben nem fordult elő, ezért nem látott eset: győztes nélküli elnökválasztási nap, felfüggesztett szövetségi rend.
 
+## Látványfejlesztés (2027. január 1-jétől)
+
+A „AAA Visual & Experience Upgrade” csomagjai. A kiindulást és a döntéseket a `LATVANY_FELMERES.md` írja le. Minden
+csomag külön munkapéldányban készült, és összefésülés előtt a vezető a saját tesztjeivel és böngészős menetével
+ellenőrizte. **Közös korlát:** a gépen szoftveres megjelenítő fut, valódi grafikus kártyán, telefonon és az
+Android-alkalmazásban semmi nem lett mérve.
+
+### Közös alap és azonnali javítások
+
+- A választási éjszaka töltelékmondata valós pártelnök neve alatt idézetnek látszó kártyát mutathatott, és róla szóló
+  mondatot mondott („… is a képernyő előtt ül”). Most a pártról szól, adatkártyával; a `tests/media.test.ts` új
+  tesztje a régi kódon elbukik („idézetkártya valós személy neve alatt”), az újon átmegy.
+- A pártrendszer idővonalán a pártnevek nem létező színváltozót használtak (sötét témán olvashatatlanok voltak).
+- Új párt rövid neve nem végződhet kötőszóra („Bér és” helyett „Bér és Nyugdíj”); teszt a `tests/events.test.ts`-ben.
+- `L(magyar, angol)` kétnyelvű szöveg a hívás helyén, és a mozgás-beállítás közös kapcsolója (`src/app/motion.ts`);
+  teszt: `tests/ui-base.test.ts` (2).
+
+### Amerikai választási éjszaka
+
+A részletes amerikai modell választási napja eddig szövegdoboz és álló táblák voltak. Az új, teljes képernyős
+**Választási éjszaka** a motor lezárt, előzetes eredményét nyitja meg egységenként: tagállamonként kiszíneződő térkép,
+a megnyitott tagállam megyéi, elektori sáv a 270-es vonallal, külön szakasz a Szenátusnak, a kormányzóknak, a
+Képviselőháznak és a tagállami kamaráknak, összevetés a dokumentált évekkel (tagállamonként 1976-tól, megyénként
+2000-től). **Bemutató, nem számlálás:** nincs „feldolgozottság”, nincs számlálási óra, nincs futó országos arány és
+nincs becslés; a 270 elérését csak a megnyitott tagállamok alapján jelzi; a vitatott tagállam, az újraszámlálás és a
+második forduló előtti állás jelölést kap, és a bemutató nem dönti el.
+
+| Ellenőrzés | Eredmény |
+|---|---|
+| `tests/usa-reveal.test.ts` (9 teszt, új) | átmegy: két mag, 2028 választási napja, 2029 februárja, 2030 választási napja; minden szakasz összege minden sorrendben egyezik a motor összesítésével; a bemutató mélyen befagyasztott világon fut, a világ nem változik |
+| `tests/usa-view.test.ts`, `tests/usa-ui-modes.test.ts`, `tests/usa-ui-career.test.ts` | 30 + 11 + 11, mind átmegy |
+| `tests/usa-golden.test.ts` | 9/9, változatlan minták (a csomag csak olvas) |
+| Típusellenőrzés, build | tiszta; a build 11 409 629 bájt (a csomag előtt 11 351 823), `__usDev` nincs benne |
+| Az ügynök böngészős menetei | valódi megfigyelő játszma 2028. november 7-ig, a megállító ablakból megnyitva (1440×860 sötét és világos, 390×844 sötét); mentett játszmából a 2028-as és a 2030-as éjszaka három méretben; végigjátszás angol nyelven; mozgás kikapcsolva (nincs automatikus lejátszás, 0 animáció); vitatott tagállamok (2028) és szenátusi újraszámlálás (2030) a képernyőn |
+| A vezető saját menetei az összefésült oldalon | asztali 1440×860 világos és telefon 390×844 sötét, mindkettő új játszma a valódi kezdőképernyőről 2028. november 7-ig: a megállító ablak nem tartalmaz számot; az éjszaka elején 0 / 51, a végén 51 / 51 tagállam; a végösszeg egyezik a motor elektori eredményével (az egyik világban 303–235, a másikban 225–313); 0 konzolhiba |
+
+**A vezető módosítása az összefésüléskor:** a megállító ablak eddig előre közölte a győztest és a számokat. Most
+semleges szöveget mutat, az összefoglaló asztali méretben az „Az eredmény röviden” sorra kattintva, telefonon az
+„Eredmények” gombbal érhető el (`UsPause.tease`; teszt: a semleges szövegben nincs szám, pártnév, győztes).
+
+**Ismert korlátok.** Régebbi éjszakák csak részben játszhatók vissza, mert a motor a régi részleteket nem őrzi (a
+képernyő kiírja). Angol nyelven a pártnevek magyarok maradnak. Keskeny képernyőn néhány táblázat vízszintesen görgethető.
+Nem lett kipróbálva: képviselőházi elnökválasztás (elektori többség híján), közvetlen elnökválasztás, életbe lépett
+országos népszavazati megállapodás. A csomag 56 KB-tal növelte az oldalt (a tervezett 45 helyett; a többlet nagyrészt a
+kétnyelvű szöveg). Az amerikai teljes tesztkészlet ezzel a csomaggal együtt a kör végén fut le.
+
 ## Kimenetelek szórása
 
 `node tools/montecarlo.ts HUN 30 12`, a 2027. januári kiindulópontból, játékos nélkül.

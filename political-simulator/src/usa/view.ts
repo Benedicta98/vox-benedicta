@@ -1160,6 +1160,15 @@ export function cycles(w: World): { sim: CycleRow[]; doc: CycleRow[]; midterm?: 
 }
 /** Egy szimulált ciklus részletei: összesítés, a nap megőrzött eredményei, tagállamonkénti elnöki különbség. */
 export function cycleSheet(w: World, y: number): { c: CycleRow; res: ResultRow[]; st: { st: number; hu: string; m: Val }[] } | null { return slowly(w, 'cycle|' + y, (us) => { const c = cycleOf(us, y); if (!c) return null; const a = c.stm ? decQ('cyc.stm', c.stm) : null; return { c: simCycle(us, c), res: results(w, { y }), st: a ? [...a].map((m, st) => ({ st, hu: stateName(st), m: val(m, 'sim', { note: 'a két nagy tömb különbsége' }) })) : [] }; }); }
+/** A szimulációban megválasztott, de még hivatalba nem lépett tisztségviselők a megadott fajtákból (`H`, `S`, `G`), tisztségkulcs szerint. Az újraszámlálásra vagy második fordulóra váró helyek nincsenek köztük: azok a `races` soraiban állnak. */
+export interface ElectRow { of: OfficeKey; k: string; st: number; /** a körzet, illetve az osztály száma; egyszemélyes tisztségnél 0 */ i: number; d: number; h: PersonRef; p: PartyTag; m: Val }
+export function winnersElect(w: World, kinds: readonly string[] = ['H', 'S', 'G']): ElectRow[] {
+  return slowly(w, 'elected|' + kinds.join(), (us) => us.nx.filter((e) => e.by === 'el' && e.src === 'sim' && !isBody(e.of) && kinds.includes(kindOf(e.of))).map((e) => { const r = parseOffice(e.of); return { of: e.of, k: r.k, st: r.st, i: Math.max(0, r.i), d: e.d, h: personRef(us, e.h), p: partyTag(us, e.p), m: val(e.m, 'sim') }; }).sort((a, b) => (a.k < b.k ? -1 : a.k > b.k ? 1 : a.st - b.st || a.i - b.i)));
+}
+/** A megőrzött (legfeljebb két) képviselőházi választás különbségei helyenként, a választás napján érvényes helysorrendben (tagállam, körzetszám); előjelesen, a legnagyobb két párt közül az elsőnek (`partySystem().top[0]`) a javára. */
+export function houseMargins(w: World): { y: number; m: Float64Array }[] { return slowly(w, 'hm', (us) => (us.el.hm ?? []).map((h) => ({ y: h.y, m: decQ('el.hm', h.m) }))); }
+/** Egy tagállam népszámlálási régiója (1 Északkelet, 2 Középnyugat, 3 Dél, 4 Nyugat; 0: terület) és angol neve: dokumentált adat. */
+export function stateRegion(st: number): { k: number; hu: string; en: string } { const u = D.stateUnits()[st]; return { k: u?.region ?? 0, hu: D.REGION_HU[u?.region ?? 0], en: u?.name ?? '' }; }
 /** A 2026-os dokumentált (harmadlagos, előzetes) eredmények versenyenként és a félidős választások mérlege 1946-tól. */
 export function documented2026(): { senate: { st: number; hu: string; cls: number; special: boolean; winner: string; party: string; x: Val; m: Val; flip: boolean }[]; governors: { st: number; hu: string; winner: string; party: string; x: Val; m: Val; flip: boolean }[]; midterms: { y: number; party: string; h: Val; s: Val }[] } {
   const hu = (c: string): string => D.partyCode(c)?.hu ?? 'nincs dokumentált adat', S = (v: number, t: string): Val => packVal(v, 'elections', t, { y: 2026, neg: 1 }), M = D.midterms();

@@ -90,6 +90,9 @@ test('megállás: csak a két szövetségi választási nap, a szöveg a szimul�
   assert.equal(m.title, '2030. évi félidős kongresszusi választás'); assert.ok(!/lnökválasztás|Elektorok/.test(m.body)); assert.match(m.body, /Képviselőház: .* Szenátus: /);
   assert.ok(p.brief!.body.includes(c28.win!.n) && p.brief!.body.length < 130, p.brief!.body); assert.match(m.brief!.body, /^Szimulált, előzetes eredmény\. Képviselőház: /);
   for (const q of [p, m, p.brief!, m.brief!, usPause(play, 'decision', play.day), usPause(play, 'election', 1)]) assert.ok(!/Parlament|Országgyűlés|önkormányzat|undefined|NaN/.test(q.title + q.body));
+  /* a választási megállás semleges szövege (a választási éjszaka elé) nem árulja el az eredményt: nincs benne szám, pártnév, győztes; az összefoglaló a `body`-ban marad */
+  for (const q of [p, m, p.brief!, m.brief!]) { assert.ok(q.tease && q.tease.length > 40, 'van semleges szöveg'); assert.ok(!/\d/.test(q.tease), q.tease); assert.ok(!q.tease.includes(c28.win!.n) && !/Párt|Elektor|Képviselőház|Szenátus|győz/.test(q.tease), q.tease); assert.notEqual(q.tease, q.body); }
+  assert.equal(usPause(play, 'decision', play.day).tease, undefined); assert.equal(usPause(play, 'election', 1).tease, undefined);
 });
 test('parancssegéd: az elutasítás magyar oka visszatérési érték és értesítés is, a világ nem változik; siker esetén null', () => {
   const w = copy(day0), a = app(w), before = JSON.stringify(w), why = a.us({ c: 'sb-env', party: w.us!.env.top[0], shift: 0.2 }); assert.equal(why, 'Csak homokozó módban érhető el.'); assert.deepEqual(a.toasts.map((t) => [t.text, t.ok]), [[why, false]]); assert.equal(JSON.stringify(w), before);

@@ -11,6 +11,7 @@ import { nameT } from '../usa/view.ts';
 import type { CollegeRow, CycleRow, PartyTag, RaceView, SeatCount, Val } from '../usa/view.ts';
 import { badge, common, day, fig, fold, goState, mix, NODATA_HU, ordered, p1, partyLegend, pcol, person, points, ptg, seatBar, hbadge, minor, pbg, subnav, titled, topOf, vbadge, vkv, vt, whys, windowed } from './s-usa-kit.ts';
 import { leanText } from './s-usa-bits.ts';
+import { nightBtn } from './s-usa-night.ts';
 
 type Sub = 'cal' | 'race' | 'nom' | 'ec' | 'res' | 'doc' | 'bal';
 const SUBS: readonly [Sub, string][] = [['cal', 'Naptár'], ['race', 'Versenyek'], ['nom', 'Elnökjelölés'], ['ec', 'Elektorok'], ['bal', 'Népszavazások'], ['res', 'Szimulált eredmények'], ['doc', 'Dokumentált eredmények']];
@@ -155,9 +156,9 @@ function houseChart(a: App, id: string, L: readonly CycleRow[], b: 'doc' | 'sim'
 }
 function res(a: App): Child {
   const w = a.w!, C = US.cycles(w), y = a.v<number>('usa.cy', 0), cur = C.sim.find((c) => c.y === y); if (!C.sim.length) return [empty('A szimulációban még nem volt választás.'), h('div', { class: 'acts' }, btn('Dokumentált eredmények', () => a.set('usa.el', 'doc'), { small: true }), btn('Naptár', () => a.set('usa.el', 'cal'), { small: true }))];
-  if (cur) return [btn('Összes szimulált választás', () => a.set('usa.cy', 0), { small: true, kind: 'quiet', ico: 'left' }), h('div', { class: 'simb', style: 'margin-top:10px' }, h('div', { class: 'uhead' }, h('div', null, h('h3', null, `${cur.y}: ${cur.kHu}`), h('small', null, day(cur.d), ' ', badge('sim')))), cycleBody(a, cur)), cur.k === 'pres' ? presStates(a, cur.y) : null, resList(a, cur.y)];
+  if (cur) return [btn('Összes szimulált választás', () => a.set('usa.cy', 0), { small: true, kind: 'quiet', ico: 'left' }), h('div', { class: 'simb', style: 'margin-top:10px' }, h('div', { class: 'uhead' }, h('div', null, h('h3', null, `${cur.y}: ${cur.kHu}`), h('small', null, day(cur.d), ' ', badge('sim')))), h('div', { class: 'acts' }, nightBtn(a, cur.y)), cycleBody(a, cur)), cur.k === 'pres' ? presStates(a, cur.y) : null, resList(a, cur.y)];
   return [
-    h('div', { class: 'simb' }, h('p', { class: 'note' }, badge('sim'), ' Minden itt látható eredmény a szimulációban született. A dokumentált eredmények külön alfülön állnak.'), houseChart(a, 'cysim', C.sim, 'sim'),
+    h('div', { class: 'simb' }, h('p', { class: 'note' }, badge('sim'), ' Minden itt látható eredmény a szimulációban született. A dokumentált eredmények külön alfülön állnak.'), h('div', { class: 'acts' }, nightBtn(a, C.sim.find((c) => c.k === 'pres' || c.k === 'mid')?.y)), houseChart(a, 'cysim', C.sim, 'sim'),
       h('div', { class: 'list' }, windowed(a, 'cyc', C.sim, 14, (c) => h('button', { key: `${c.y}-${c.d}`, type: 'button', class: 'li', onclick: () => a.set('usa.cy', c.y) }, h('span', { class: 'm' }, h('b', null, `${c.y}: ${c.kHu}`), h('small', null, [c.h ? `Ház ${cnt(c.h)}` : '', c.s ? `Szenátus ${cnt(c.s)}` : '', !c.h && c.gov ? `kormányzók ${cnt(c.gov)}` : ''].filter((x) => x).join(' | ')), c.win ? h('small', null, `megválasztott elnök: ${nameT(c.win)} (${c.win.tag})`) : null), h('span', { class: 'e' }, c.to ? ['részvétel', h('b', null, vt(c.to, p1))] : '')))), C.midterm !== undefined ? kv('Az elnök pártjának átlagos félidős helyváltozása a Képviselőházban', `${C.midterm > 0 ? '+' : ''}${num(C.midterm, 1)} hely`, badge('sim')) : null),
     resList(a)];
 }

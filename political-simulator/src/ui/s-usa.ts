@@ -19,8 +19,10 @@ import { tabPeople } from './s-usa-people.ts';
 import { tabInst } from './s-usa-inst.ts';
 import { tabLog } from './s-usa-log.ts';
 import { tabData } from './s-usa-data.ts';
-import { usPause } from './s-usa-pause.ts';
+import { pauseSum, usPause } from './s-usa-pause.ts';
 import { tabCareer } from './s-usa-career.ts';
+import { nightBtn } from './s-usa-night.ts';
+import { L } from '../i18n/ui.ts';
 import { tabSandbox } from './s-usa-sandbox.ts';
 import { playerView } from '../usa/view.ts';
 import { usPlay } from '../usa/util.ts';
@@ -48,8 +50,8 @@ export function usTab(a: App, w: World): UsTab { const L = usTabs(w), id = a.v<s
 
 /** Telefonon a teljes képernyőre nyitott panel eltakarja a megállás dobozát: ilyenkor a szövege a lap tetején olvasható (saját pályánál; a nyitott kérdések lapján a kérdés maga áll ott). */
 function stopCard(a: App, w: World): V | null {
-  if (a.panel !== 'full' || !a.paused || !careerOn(w) || (a.paused.why === 'decision' && usTab(a, w).id === 'me' && playerView(w)?.pend.length)) return null; const u = usPause(w, a.paused.why, a.paused.day), x = u.brief ?? u, me = u.me && usTab(a, w).id !== 'me', shut = (): void => { a.paused = null; };
-  return h('div', { class: 'card hot ustop', key: 'stop', role: 'status' }, h('h4', null, `Az idő megállt: ${x.title}`), h('p', null, x.body), h('div', { class: 'acts usact' }, me ? btn('Saját pálya', () => { a.ui['me.jump'] = a.paused?.day ?? 0; shut(); a.set('tab.usa', 'me'); }, { kind: 'pri' }) : null, u.y !== undefined ? btn('Eredmények', () => { shut(); goUs(a, 'elect', { 'usa.el': 'res', 'usa.cy': u.y }); }, { kind: me ? 'ghost' : 'pri' }) : null, btn('Tovább', () => { shut(); a.setSpeed(a.lastSpeed); }, { kind: 'quiet' })));
+  if (a.panel !== 'full' || !a.paused || !careerOn(w) || (a.paused.why === 'decision' && usTab(a, w).id === 'me' && playerView(w)?.pend.length)) return null; const u = usPause(w, a.paused.why, a.paused.day), x = u.brief ?? u, me = u.me && usTab(a, w).id !== 'me', shut = (): void => { a.paused = null; }, nb = nightBtn(a, u.y, { kind: me ? 'ghost' : 'pri' });
+  return h('div', { class: 'card hot ustop', key: 'stop', role: 'status' }, h('h4', null, `Az idő megállt: ${x.title}`), nb && x.tease ? [h('p', { key: 'tz' }, x.tease), h('details', { class: 'spoil', key: 'sp' }, h('summary', null, L('Az eredmény röviden', 'The result in brief')), h('p', null, pauseSum(x)))] : h('p', null, x.body), h('div', { class: 'acts usact' }, me ? btn('Saját pálya', () => { a.ui['me.jump'] = a.paused?.day ?? 0; shut(); a.set('tab.usa', 'me'); }, { kind: 'pri' }) : null, nb, u.y !== undefined ? btn('Eredmények', () => { shut(); goUs(a, 'elect', { 'usa.el': 'res', 'usa.cy': u.y }); }, { kind: 'ghost' }) : null, btn('Tovább', () => { shut(); a.setSpeed(a.lastSpeed); }, { kind: 'quiet' })));
 }
 export function usa(a: App): Page {
   const w = a.w!; if (!hasView(w)) return { title: 'Egyesült Államok', body: empty('Ebben a világban nem fut az Egyesült Államok részletes modellje.') };

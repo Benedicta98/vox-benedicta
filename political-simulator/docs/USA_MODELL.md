@@ -105,6 +105,19 @@ A mutatók négy csoportban állnak: **Választások és pártok** (például p�
 
 Nem minden mutató értelmezett minden szinten. A korábbi elnökválasztások dokumentált eredménye tagállamonként 1976-tól, megyénként 2000-től nézhető meg. Körzetre és településre nincs ilyen réteg.
 
+### Választási éjszaka
+
+A szövetségi választás napján a játék megáll, és a megállító ablak felkínálja a **Választási éjszaka** nézetet; később a **Választások** fül **Szimulált eredmények** részéről is megnyitható. Ez **bemutató, nem szavazatszámlálás**: a motor lezárt, előzetes eredményét nyitja meg egységenként, a képernyőre kiírt sorrendben (alapból a legszorosabb tagállamok a végén; választható a méret, a betűrend és a népszámlálási régió szerinti sorrend is). Nincs „feldolgozottság”, nincs számlálási óra és nincs becslés.
+
+- Öt szakasza van: **Elnök**, **Szenátus**, **Kormányzók**, **Képviselőház**, **Tagállami kamarák**. Félidős évben az elnöki szakasz elmarad.
+- Az elektori sáv csak a megnyitott tagállamokból áll össze, és a 270 elérését is csak ezek alapján jelzi. A még meg nem nyitott tagállam semleges színű („még nem nyitottuk meg”).
+- A megnyitott tagállam megyéi a tárolt különbségük szerint színeződnek. A vitatott tagállam, az újraszámlálás és a második forduló előtti állás külön jelölést kap; ezeket a bemutató nem dönti el.
+- Az **Összevetés** rész a tagállam korábbi elnökválasztásait mutatja 1976-tól: a dokumentált eredmény folytonos, a szimulált szaggatott vonallal és „szimuláció” felirattal.
+- Lejátszható, megállítható, lépésenként léptethető és a végére ugrasztható; mozgás nélkül is teljes értékű, és mindenről van táblázat.
+- A megállító ablak az eredményt nem árulja el előre: az **Az eredmény röviden** sor egy kattintásra megmutatja, az **Eredmények** gomb pedig a szokásos eredményoldalra visz.
+
+Régebbi választási éjszakák csak részben játszhatók vissza, mert a motor a régi részleteket nem őrzi meg (a hivatalba lépés után a szenátusi és kormányzói versenyekből csak a megmaradt eredmények, egy későbbi választás után a Képviselőházból csak az összesítés). A képernyő ezt minden ilyen helyen kiírja.
+
 ### Mit jelentenek a jelölések
 
 Az adatok mellett vagy a szakasz fejlécében jelölés mutatja az eredetet.
@@ -254,7 +267,7 @@ A mérések terhelt gépen készültek; üres gépen mért időadat nincs. Hátt
 ### Ismert korlátok
 
 - **Egyetlen kezdőnap.** Történelmi amerikai kezdőév még nem indítható.
-- **Nincs televíziós műsor, 3D-jelenet és választási éjszaka** a részletes modellhez. Az eredményeket táblázatok, ábrák és a térkép mutatja.
+- **Nincs televíziós műsor és 3D-jelenet** a részletes modellhez. A választási éjszaka saját, kétdimenziós bemutató (lásd a 3. szakaszt); régebbi választásoknál csak részben játszható vissza.
 - **Két államadósság-adat van:** a részletes modell szövetségi költségvetéséé és az általános gazdasági modellé. A kettő nincs egyesítve.
 - **Két népességadat van:** az országlapon 341,8, az amerikai képernyőn 345,8 millió, mert az utóbbi a lakott területeket is tartalmazza. A két adat külön változik.
 - **A kongresszusi vezetők** nem szerepelnek a világ politikuslistájában, csak az elnök.

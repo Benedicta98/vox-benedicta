@@ -65,7 +65,7 @@ export class App {
   }
   frame = (now: number): void => {
     const dt = Math.min(0.5, (now - this.lastT) / 1000 || 0.016); this.lastT = now; this.sim(dt, now); if (this.dirty && now - this.lastDraw > (this.speed > 2 ? 260 : this.speed ? 180 : 0)) { this.dirty = false; this.lastDraw = now; if (this.speed) this.onTick(); this.draw(); }
-    this.stage?.frame(now, dt, !document.hidden && this.panel !== 'full'); requestAnimationFrame(this.frame);
+    this.stage?.frame(now, dt, !document.hidden && this.panel !== 'full' && !this.ui.cover /* teljes képernyős réteg takarja */); requestAnimationFrame(this.frame);
   };
   // --- játszma ---
   start(o: NewGame): void { const w = newGame(o); w.dataVersion = versionOf(this.packs); this.open(w, { name: this.nameOf(w), created: Date.now(), shows: [], notes: [] }); void this.autosave('kezdés'); }
