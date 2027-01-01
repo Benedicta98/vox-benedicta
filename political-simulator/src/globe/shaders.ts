@@ -40,19 +40,19 @@ void main(){
 #endif
  bool data=uTheme>.995; vec4 t=data?vec4(0.):smp(uCol,u),g=smp(uGeo,u); /* adatréteg alatt a felszínkép és a hullámzás nem látszik: nem is számoljuk */
  if(uKind<.5){
-  float sh=g.a*2.; if(data) c=vec3(.007,.035,.062); else { c=mix(vec3(.0055,.0230,.050),vec3(.009,.056,.088),smoothstep(.01,.80,sh)); c=mix(c,vec3(.026,.125,.145),smoothstep(.35,1.05,t.a*2.)*.75*smoothstep(.45,.9,sh)); c=mix(c,t.rgb,uImg*.75);
+  float sh=g.a*2.; if(data) c=vec3(.007,.035,.062); else { c=mix(vec3(.0055,.0230,.050),vec3(.009,.056,.088),smoothstep(.01,.80,sh)); c=mix(c,vec3(.026,.125,.145),smoothstep(.35,1.05,t.a*2.)*.75*smoothstep(.45,.9,sh)); c=mix(c,t.rgb,uImg);
 #ifdef LOW
   float w=n3(N*90.); c*=.92+.16*w; vec3 nn=N;
 #else
   float w=n3(N*64.+uTime*.05)*.5+n3(N*210.-uTime*.09)*.5,w2=n3(N*120.+7.+uTime*.06); c*=.93+.14*w; vec3 nn=normalize(N+((w-.5)*E+(w2-.5)*T)*mix(.11,.012,smoothstep(.3,1.3,uAlt)));
 #endif
-  vec3 H=normalize(uSun+V); float nh=max(0.,dot(nn,H)); spec=(pow(nh,16.)*.07+pow(nh,70.)*.11+pow(nh,420.)*.12)*smoothstep(0.,.14,mu)*uNight*(1.-uMap);
+  vec3 H=normalize(uSun+V); float nh=max(0.,dot(nn,H)); spec=(pow(nh,16.)*.07+pow(nh,70.)*.11+pow(nh,420.)*.12)*smoothstep(0.,.14,mu)*uNight*(1.-uMap)*(1.-uImg*smoothstep(.06,.2,t.r));
   c=mix(c,vec3(.0125,.027,.042)+vec3(.010,.026,.033)*smoothstep(.10,.95,t.a*2.),uMap); }
   c=mix(c,vec3(.035,.045,.058)*(.9+.35*sh),uTheme*.85);
  } else {
   if(uMap>.01) g=mix(g,soft(uGeo,u),min(1.,uMap*2.)); vec2 s=(g.gb-.50196)*2.; s*=abs(s)*.4; vec3 rgb=t.rgb;
 #ifndef LOW
-  if(uDet>.01){ float rough=clamp(length(s)*9.+g.r*.7,0.,1.); vec3 q=N*190.; float a=.5,k=0.; vec2 d=vec2(0.); for(int i=0;i<OCT;i++){ float n0=ridge(n3(q)),nx=ridge(n3(q+E*.3)),ny=ridge(n3(q+T*.3)); d+=vec2(nx-n0,ny-n0)*a; k+=a*n0; q=q*2.17+11.; a*=.62; } s+=d*(.006+.22*rough)*uDet; rgb*=1.+(k-.50)*(.16+.55*rough)*uDet; }
+  if(uDet>.01){ float rough=clamp(length(s)*9.+g.r*.7,0.,1.); vec3 q=N*190.; float a=.5,k=0.; vec2 d=vec2(0.); for(int i=0;i<OCT;i++){ float n0=ridge(n3(q)),nx=ridge(n3(q+E*.3)),ny=ridge(n3(q+T*.3)); d+=vec2(nx-n0,ny-n0)*a; k+=a*n0; q=q*2.17+11.; a*=.62; } s+=d*(.006+.22*rough)*uDet; rgb*=1.+(k-.50)*(.16+.10*uImg+.55*rough)*uDet; }
 #endif
   vec3 n=normalize(N-(E*s.x+T*s.y)*mix(mix(5.5,9.,uNight),mix(5.,8.,uMap),max(uTheme,uMap))),L0=normalize(N-E*.60+T*.60),L=normalize(mix(L0,normalize(uSun+N*.35-E*.22+T*.22),uNight)); float d=max(.18,dot(n,L))/max(.35,dot(N,L));
   c=mix(vec3(dot(rgb,vec3(.3,.55,.15))),rgb,1.06)*(.30+.84*d);
@@ -112,7 +112,17 @@ export const GEO_BAKE = `in vec2 vUv; out vec4 o; uniform sampler2D uH,uCoast; `
 /** Felszínszín éghajlati közelítésből, vagy (uImg=1) a beágyazott felvételből; az alfa a keskeny partsáv */
 export const COLOR_BAKE = NOISE + MAPPING + `in vec2 vUv; out vec4 o; uniform sampler2D uH,uCoast,uDry,uDay; uniform float uImg; ` + HEIGHT + `
 vec3 S(float r,float g,float b){ return pow(vec3(r,g,b)/255.,vec3(2.2)); }
-void main(){ float co=texture(uCoast,vUv).g; if(uImg>.5){ o=vec4(texture(uDay,vUv).rgb,co); return; }
+/* a felvétel partvonala néhány képponttal eltér a térképétől: a szárazföld és a tenger külön képet kap, és a part menti, idegen képpontok helyére a legközelebbi saját kerül */
+float snowy(vec3 c){ return smoothstep(.72,.88,min(c.r,c.b)/max(.001,max(c.r,max(c.g,c.b))))*smoothstep(.22,.45,c.r); }
+bool own(vec3 c,bool sea,float cold){ if(c.r>.15&&c.b>.55*c.r) return cold>.5&&snowy(c)>.5; return sea?c.b>1.6*c.r+.004&&c.b>.9*c.g:c.b<.8*max(c.r,c.g); }
+vec4 photo(vec2 u,bool sea,bool any){ vec3 c=texture(uDay,u).rgb; float al=abs(u.y-.5)*180.;
+ if(sea&&min(u.x,1.-u.x)<.05){ float w=(fb(vec3(u.y*130.,u.x<.5?u.x*60.:(1.-u.x)*60.,3.),4)-.5)*16.+10.,d=min(u.x,1.-u.x)*360./max(2.,w); if(d<1.) c=mix(c,texture(uDay,vec2(1.-u.x,u.y)).rgb,.5*(1.-d)); } /* a forrásképen a tengeri jég széle a ±180°-os varraton lépcsősen elugrik: itt egymásba simul */
+ if(any||own(c,sea,smoothstep(28.,46.,al))) return vec4(c,1.); vec2 e=1./vec2(textureSize(uDay,0)); for(int k=1;k<=7;k++){ vec4 s=vec4(0.); for(int i=0;i<12;i++){ float a=(float(i)+.5*float(k&1))*.5236; vec2 q=vec2(u.x+cos(a)*float(k)*e.x,clamp(u.y+sin(a)*float(k)*e.y,.5*e.y,1.-.5*e.y)); vec3 d=textureLod(uDay,q,0.).rgb; if(own(d,sea,smoothstep(28.,46.,al))) s+=vec4(d,1.); } if(s.a>1.5) return vec4(s.rgb/s.a,1.); } return vec4(0.); }
+/* a felvétel erdői nagyon sötétek, sivatagai majdnem fehérek: a fényesség közelebb kerül a középhez, a hó és a jég fehér marad */
+vec3 landTone(vec3 c,float cold){ float l=max(.001,dot(c,vec3(.3,.55,.15))),w=snowy(c)*cold; vec3 q=mix(vec3(l),c,.80); q=mix(q,l*vec3(1.22,.98,.66),.55*smoothstep(.12,.45,l)); q*=.47*(1.-exp(-1.9*pow(l,.88)))/l; return mix(q,c*.80,w); }
+vec3 seaTone(vec3 c,vec2 cf){ float ice=snowy(c),k=1.-exp(-c.g*7.); vec3 s=mix(vec3(.0058,.0225,.049),vec3(.022,.118,.145),k); s=mix(s,vec3(.016,.078,.102),smoothstep(.55,1.05,cf.g*2.)*.45); return mix(s,c*.80,ice); }
+void main(){ vec2 cf=texture(uCoast,vUv).rg; float co=cf.g;
+ if(uImg>.5){ bool sea=uImg>1.5; /* nyílt tenger a szárazföld képén, illetve szárazföld belseje a tenger képén: nem látszik, nem keresünk bele mintát */ if(sea?co>.985&&!own(texture(uDay,vUv).rgb,true,1.):co<.015){ o=vec4(sea?seaTone(vec3(0.,0.,.03),cf):vec3(.075,.085,.045),co); return; } vec4 p=photo(vUv,sea,!sea&&co>.97); if(p.a>.5){ o=vec4(sea?seaTone(p.rgb,cf):landTone(p.rgb,max(smoothstep(28.,36.,abs(vUv.y-.5)*180.),smoothstep(.40,.58,hgt(vUv).x))),co); return; } if(sea){ o=vec4(seaTone(vec3(0.,0.,.03),cf),co); return; } }
  vec3 n=dirOf(vec2(vUv.x,1.-vUv.y)); float lat=(.5-vUv.y)*180.,lon=(vUv.x-.5)*360.,al=abs(lat),h=hgt(vUv).x,E=h*6250.,n1=fb(n*9.,6),n2=fb(n*38.+5.,5); float a=texture(uDry,vUv).r*3.-1.2+(n1-.48)*.55+(n2-.48)*.22;
  vec3 q=mix(S(36.,62.,26.),S(58.,78.,36.),smoothstep(12.,32.,al)); q=mix(q,S(44.,58.,42.),smoothstep(47.,60.,al)); q=mix(q,S(104.,108.,64.),smoothstep(.0,.40,a+.14)); q=mix(q,S(150.,134.,92.),smoothstep(.25,.60,a));
  float red=exp(-pow((lon-133.)/15.,2.)-pow((lat+25.)/9.,2.)); vec3 des=mix(S(208.,182.,136.),S(190.,160.,112.),smoothstep(.40,.60,n1)); des=mix(des,S(176.,112.,72.),red*.85); q=mix(q,des,smoothstep(.45,.95,a));

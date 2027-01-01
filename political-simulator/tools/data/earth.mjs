@@ -1,6 +1,6 @@
 /**
  * A földgömb képei a buildben. A src/globe/earth-assets.ts helyére azt a modult teszi, amely a data/geo mappában meglévő képeket ágyazza be; a hiányzó helyén null áll, és a játék ott az eljárásos felszínt rajzolja.
- *   earth-day.webp     nappali felszín, négyzetes hengervetület (2:1, bal szél −180°, felső szél +90°), sRGB
+ *   earth-day.webp     nappali felszín, négyzetes hengervetület (2:1, bal szél −180°, felső szél +90°), sRGB; most: NASA, The Blue Marble (2002), 2048×1024
  *   earth-night.webp   éjszakai fények, szürkeárnyalatos, ugyanebben a vetületben
  *   earth-height.png   magasság, 8 bites szürke: 0 = tengerszint, 255 ≈ 6250 m (mint a relief.png, amelyet ilyenkor kivált)
  * Ellenőrzés: node tools/data/earth.mjs – kiírja, mi van meg, és mekkora.

@@ -328,8 +328,8 @@ szimuláció tényleges állapotából táplálkozik; ahol a motornak nincs adat
 
 | Terület | Állapot |
 |---|---|
-| Földgömb: dátumot követő fény, éjszakai oldal városfényekkel, légkör, mozgó felhők, új felszín | Kész (valódi műholdkép: lásd lent) |
-| Valódi műholdkép a felszínen | Részben: egy 2048×1024-es NASA-kép beépítése folyamatban; nagyobb felbontású, éjszakai és felhőkép nincs |
+| Földgömb: dátumot követő fény, éjszakai oldal városfényekkel, légkör, mozgó felhők, új felszín | Kész |
+| Valódi műholdkép a felszínen | Kész bolygó- és kontinensnézetben (NASA, 2048×1024); nagyobb felbontású, éjszakai és felhőkép nincs |
 | Élő világ: a szimuláció eseményei a térképen, ívek, kameraút, felvillanó határok, adatoszlopok | Kész |
 | Folyamatos kamera a bolygótól a településekig (megyék, körzetek, települések a gömbön) | Hiányzik: a magyar és az amerikai részletes térkép ma külön síktérkép |
 | Világkrónika: időcsúszkás visszajátszás akár 100 évre, rétegek évszámmal, idővonalak összevetése | Kész; a külföldi gazdasági múlt csak az éves világrekord bevezetése utáni évekre van meg |

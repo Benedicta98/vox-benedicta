@@ -88,9 +88,9 @@ export class Globe extends GlobeCamera {
     gl.disable(gl.BLEND); gl.depthMask(true); r.resolve(); r.post({ eye: F.eye, to: [0, 0, 0], fov: this.fov }, { exp: 1, bloom: 0.55 * (1 - 0.8 * F.theme), vig: 0.12, near: 0.01, far: 5, t: F.t, grain: 0.008, tone: 0 });
   }
   private frameOf(t: number, tier: number): Frame {
-    const alt = this.view.dist - 1, theme = this.themeK, c1 = (x: number): number => Math.max(0, Math.min(1, x)), map = 1 - smooth(0.13, 0.42, alt);
+    const alt = this.view.dist - 1, theme = this.themeK, c1 = (x: number): number => Math.max(0, Math.min(1, x)), photo = this.surface.photo, /* a felvétel egy képpontja kb. 20 km: közelebbről a térképstílus veszi át a helyét, mielőtt elmosódna */ map = photo ? 1 - (tier ? smooth(0.46, 1.25, alt) : smooth(0.55, 1.4, alt)) : 1 - smooth(0.13, 0.42, alt);
     return { vp: this.vp, ivp: this.ivp, eye: this.eye, sun: sph(this.light.lon, this.light.dec) as V3, t, w: this.w, h: this.h, tier, alt, px: this.h / 900, theme, night: this.nightK(), map, lamps: (1 - theme) * (0.95 + 0.75 * smooth(0.3, 1.4, alt)),
       cl: this.clouds && tier ? smooth(1.0, 2.0, alt) * Math.max(0, 1 - 1.15 * theme) : 0, drift: [1.75 - ((this.air * 0.00011) % 1), 1.67 - ((this.air * 0.00019) % 1)], wave: this.air,
-      lod: Math.max(0, Math.min(7, Math.log2(((alt * 2 * Math.tan((this.fov * Math.PI) / 360)) / this.h) * (this.surface.width / 6.283)))), det: c1((1.5 - alt) / 0.7) * (1 - 0.35 * map) * (1 - theme) };
+      lod: Math.max(0, Math.min(7, Math.log2(((alt * 2 * Math.tan((this.fov * Math.PI) / 360)) / this.h) * (this.surface.width / 6.283)))), det: c1(photo ? (2.1 - alt) / 0.9 : (1.5 - alt) / 0.7) * (1 - 0.35 * map) * (1 - theme) };
   }
 }

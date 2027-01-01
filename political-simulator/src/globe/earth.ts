@@ -52,7 +52,7 @@ function dryGrid(): { d: Uint8Array; w: number; h: number } {
   return { d, w, h };
 }
 
-export interface Earth { /** sRGB szín, alfa: keskeny partsáv */ col: WebGLTexture; /** magasság, lejtő, parttávolság */ geo: WebGLTexture; /** éjszakai fények felvétele, ha van */ lamp: WebGLTexture | null; /** valódi felvétel-e a szín */ photo: boolean; /** a színkép szélessége */ width: number }
+export interface Earth { /** sRGB szín, alfa: keskeny partsáv */ col: WebGLTexture; /** a tenger saját színképe (felvételnél külön, a szárazföld partsávja nélkül; különben ugyanaz, mint a col) */ sea: WebGLTexture; /** magasság, lejtő, parttávolság */ geo: WebGLTexture; /** éjszakai fények felvétele, ha van */ lamp: WebGLTexture | null; /** valódi felvétel-e a szín */ photo: boolean; /** a színkép szélessége */ width: number }
 export class EarthBaker {
   private gl: GL; private P: Record<'coast' | 'geo' | 'col', Prog>;
   constructor(gl: GL) { this.gl = gl; this.P = { coast: new Prog(gl, 'part', QUAD_VS, COAST_FS), geo: new Prog(gl, 'domborzat', QUAD_VS, GEO_BAKE), col: new Prog(gl, 'éghajlat', QUAD_VS, COLOR_BAKE) }; }
@@ -61,9 +61,9 @@ export class EarthBaker {
     const gl = this.gl, T = gl.TEXTURE_2D, get = (u: string | null): Promise<ImageBitmap | null> => (u ? decode(u).catch(() => null) : Promise.resolve(null)), [H, D, N] = await Promise.all([decode(height), get(day), get(night)]);
     const hT = upload(gl, H, gl.R8, gl.RED), mask = upload(gl, landMask(), gl.RG8, gl.RG, true), dg = dryGrid(); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); const dry = texture(gl, dg.w, dg.h, gl.R8, gl.RED, gl.UNSIGNED_BYTE, { data: dg.d }); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
     const c1 = bake(gl, this.P.coast, 1440, 720, gl.RG8, (p) => p.tex('uA', 0, T, mask).v2('uDir', 1, 0), true), coast = bake(gl, this.P.coast, 1440, 720, gl.RG8, (p) => p.tex('uA', 0, T, c1).v2('uDir', 0, 1), false);
-    const max = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE) as number), gw = Math.min(max, Math.max(low ? 1440 : EW, H.width)), cw = D ? Math.min(low ? 2048 : max, D.width) : low ? 1440 : EW, dT = D ? upload(gl, D, gl.SRGB8_ALPHA8, gl.RGBA, true) : dry;
+    const max = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE) as number), gw = Math.min(max, Math.max(low ? 1440 : EW, H.width)), cw = D ? Math.min(low ? 2048 : max, D.width) : low ? 1440 : EW, dT = D ? upload(gl, D, gl.SRGB8_ALPHA8, gl.RGBA, D.width > cw) : dry;
     const geo = bake(gl, this.P.geo, gw, gw / 2, gl.RGBA8, (p) => p.tex('uH', 0, T, hT).tex('uCoast', 1, T, coast), true);
-    const col = bake(gl, this.P.col, cw, cw / 2, gl.SRGB8_ALPHA8, (p) => p.tex('uH', 0, T, hT).tex('uCoast', 1, T, coast).tex('uDry', 2, T, dry).tex('uDay', 3, T, dT).f('uImg', D ? 1 : 0), true);
-    const lamp = N ? upload(gl, N, gl.R8, gl.RED, true) : null; for (const t of new Set([hT, mask, dry, c1, coast, dT])) gl.deleteTexture(t); for (const p of Object.values(this.P)) gl.deleteProgram(p.p); H.close(); D?.close(); N?.close(); return { col, geo, lamp, photo: !!D, width: cw };
+    const paint = (w: number, img: number): WebGLTexture => bake(gl, this.P.col, w, w / 2, gl.SRGB8_ALPHA8, (p) => p.tex('uH', 0, T, hT).tex('uCoast', 1, T, coast).tex('uDry', 2, T, dry).tex('uDay', 3, T, dT).f('uImg', img), true), col = paint(cw, D ? 1 : 0), sea = D ? paint(cw, 2) : col;
+    const lamp = N ? upload(gl, N, gl.R8, gl.RED, true) : null; for (const t of new Set([hT, mask, dry, c1, coast, dT])) gl.deleteTexture(t); for (const p of Object.values(this.P)) gl.deleteProgram(p.p); H.close(); D?.close(); N?.close(); return { col, sea, geo, lamp, photo: !!D, width: cw };
   }
 }

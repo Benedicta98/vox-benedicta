@@ -24,6 +24,8 @@ export class Surface {
   get width(): number { return this.earth.width; }
   /** van-e beágyazott éjszakai felvétel */
   get lampPhoto(): boolean { return !!this.earth.lamp; }
+  /** felvétel-e a felszín színe (különben eljárásos) */
+  get photo(): boolean { return this.earth.photo; }
   private prog(k: number): Prog { return (this.progs[k] ??= new Prog(this.gl, 'felszín', SURF_VS, SURF_FS, DEFS[k])); }
 
   async textures(): Promise<void> { this.earth = await this.baker.run(this.low); }
@@ -51,8 +53,9 @@ export class Surface {
       .f('uLod', F.lod).f('uTheme', F.theme).f('uTime', F.wave).f('uDet', F.det).f('uCl', cloud ? F.cl : 0).f('uNight', F.night).f('uMap', F.map).f('uAlt', F.alt).f('uImg', E.photo ? 1 : 0).f('uLampK', E.lamp ? 1.4 * F.lamps : 0).f('uDim', dat ? o.dim : 1 - 0.46 * F.map).v2('uDr', ...F.drift);
     const surf = (b: Buf, R: number, kind: number, hov: [number, number], sel: [number, number], off = 0): void => { S.f('uR', R).f('uKind', kind).f('uOff', off).v2('uHov', ...hov).v2('uSel', ...sel); gl.bindVertexArray(b.vao); gl.drawElements(gl.TRIANGLES, b.n, gl.UNSIGNED_INT, 0); };
     // a szárazföld előbb: a tenger takart képpontjait így nem kell kiszámolni
-    surf(this.land, 1, 1, o.oevk ? no : o.hover, sr); surf(this.sea, 0.9992, 0, no, no);
+    const col = (t: WebGLTexture): void => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(T, t); };
+    surf(this.land, 1, 1, o.oevk ? no : o.hover, sr); col(E.sea); surf(this.sea, 0.9992, 0, no, no);
     // a gömb domború, ezért a rásimuló rétegekhez elég a hátlapok elhagyása: mélységeltolás nélkül, pontosan a felszínen fekszenek
-    gl.disable(gl.DEPTH_TEST); if (o.oevk && F.theme > 0.02) surf(this.okm, 1, 1, o.hover, no, NREG); surf(this.lakes, 1, 0, no, no); gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.DEPTH_TEST); if (o.oevk && F.theme > 0.02) { col(E.col); surf(this.okm, 1, 1, o.hover, no, NREG); col(E.sea); } surf(this.lakes, 1, 0, no, no); gl.enable(gl.DEPTH_TEST);
   }
 }

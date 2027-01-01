@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Daylight, declination, lampOf, restOffset, smooth, sunHeight, wrap } from '../src/globe/light.ts';
 import { GlobeCamera } from '../src/globe/camera.ts';
-import { curve } from '../src/globe/mesh.ts';
+import { borderLines, curve } from '../src/globe/mesh.ts';
 // @ts-expect-error a build segédje sima JavaScript
 import { earthFiles } from '../tools/data/earth.mjs';
 
@@ -38,6 +38,11 @@ test('vetítés és visszavetítés egymás inverze minden távolságon', () => 
 });
 test('az országnézet: az Egyesült Államok a törzsterületére áll, nem Alaszkára; Magyarország kitölti a képet', () => {
   const c = new GlobeCamera(), u = c.frame('USA'), h = c.frame('HUN'); assert.ok(u.lon > -105 && u.lon < -88 && u.lat > 33 && u.lat < 44, JSON.stringify(u)); near(h.lon, 19.5, 0.5); near(h.lat, 47.2, 0.3); assert.ok(h.dist < 1.25 && u.dist < 2.3);
+});
+test('a ±180°-os varrat és a sarki vágóél nem partvonal, de a varratnál kettévágott partok megvannak', () => {
+  const d = borderLines().d; let east = 0;
+  for (let i = 0; i < d.length; i += 7) { const lon = (k: number): number => (Math.atan2(d[i + k], d[i + k + 2]) * 180) / Math.PI, a = lon(0), b = lon(3); assert.ok(!(Math.abs(a) > 179.995 && Math.abs(b) > 179.995 && Math.abs(d[i + 1] - d[i + 4]) > 1e-4), 'varratmenti szakasz'); if (d[i + 6] === 0 && a < -170 && a > -179.9 && d[i + 1] > 0.89 && d[i + 1] < 0.95) east++; }
+  assert.ok(east > 8, `Csukcsföld keleti partja: ${east}`);
 });
 test('a simított folyóvonal átmegy az adatpontokon', () => {
   const p = [0, 0, 10, 0, 10, 10, 20, 12], q = curve(p, 6); for (let i = 0; i < 4; i++) { near(q[i * 12], p[2 * i], 1e-9); near(q[i * 12 + 1], p[2 * i + 1], 1e-9); } assert.deepEqual(curve([1, 2, 3, 4]), [1, 2, 3, 4]);

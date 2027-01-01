@@ -894,6 +894,27 @@ jelmagyarázatnál telefonon a térkép vezérlőihez görgetni kell. Lassú meg
 (sodródó felhők) magától szünetel; ezt valódi grafikus kártyán nem lehetett megnézni. Képernyőolvasóval, valódi
 telefonon és Safarival semmi nem lett kipróbálva.
 
+### Műholdkép a földgömbön
+
+A bolygó- és a kontinensnézet felszíne mostantól a NASA *The Blue Marble* (2002) képe, minden minőségi fokozaton. A kép
+partvonala egy-két képponttal eltér a játék vektoros partjától, ezért a megjelenítő induláskor külön szárazföldi és
+tengeri képet készít belőle. Országközelben (a Föld sugarának 1,25-szöröse és 0,46-szorosa közti magasságban
+fokozatosan) a tervezett térképstílus váltja fel, mert a kép képpontja kb. 20 km. Ha a kép hiányzik vagy sérült, a
+számított felszín marad.
+
+| Ellenőrzés | Eredmény |
+|---|---|
+| `tests/globe.test.ts`, `tests/mapfeed.test.ts`, `tests/chronicle.test.ts` | 48 teszt, mind átmegy (egy új: a 180°-os varrat partvonala) |
+| Adatrétegek | távolról képpontra azonosak a korábbival; közelről a képpontok 0,4%-a tér el, legfeljebb 6/255 fokozattal |
+| Oldalméret | +267 KB |
+| Képkockaköltség az előzőhöz képest (felváltva, szoftveres megjelenítőn, erősen terhelt gépen) | 0,78–1,35; a szórás nagy része zaj, alacsony minőségen kontinenstávolságban valószínű egy kis többlet |
+| Indulási idő | 1,01-szeres (a mérések szórásán belül) |
+| Elveszett 3D-környezet után | a kép újratöltődik, a visszaállított látvány képpontra azonos |
+
+**Ismert korlátok.** Az Egyesült Államok teljes nézetében a nyugati hegyvidék még lágy, mert a magasságtérkép
+pontja 28 km. A hó és a tengeri jég nem követi az évszakot. A kép varratánál (180°) a jég széle el van simítva.
+Javítva lett egy hamis partvonal Csukotkán is.
+
 ### Élő világ a földgömbön: események, kameraút, felvillanó határok
 
 A földgömb eddig csak színezett országokat mutatott. Az új réteg a szimuláció **tényleges** eseményeit teszi a térképre:
