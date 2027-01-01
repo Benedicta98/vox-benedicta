@@ -281,7 +281,9 @@ function cabinet(w: World, r: Rng, ev: number, left: number): void {
       because(w, 'minister:' + m.post, [a.q ? 'az előző miniszter távozott a tisztségből' : 'az előző miniszter lemondott: nézeteltérése támadt a kormányfővel (kitalált szereplő)', `${Math.round((w.day - m.since) / 30.4)} hónapig vezette a tárcát`, 'az utódot a kormányfő nevezte ki']);
       const b = actor(n, g.ministers.find((x) => x.post === m.post)?.actor), other = !!m.party && m.party !== g.parties[0];
       g.coherence = clamp(g.coherence - (other ? 0.06 : 0.03), 0.05, 0.98); pm.approval = clamp(pm.approval - 1.5, 5, 95);
-      news(w, { topic: 'politics', w: 0.55, title: say(n, r, [`Lemondott ${a.name} miniszter`, `Távozik a kormányból ${a.name}`]), body: `${POSTS[m.post as PostId]}: ${a.name} ${Math.round((w.day - m.since) / 30.4)} hónap után távozik; a döntését a kormányfővel kialakult nézeteltéréssel indokolta.${b ? ` Az utódja ${b.name}.` : ''}${a.q ? ' (Szimulált esemény.)' : ''}`, actors: [a.id, b?.id ?? ''].filter(Boolean), tone: -0.3 });
+      // valós személyről a hír csak a távozás tényét közli (nincs megnevezett indok, nincs „lemondott”); a hírcím sorsolása mindkét ágon egy húzás
+      { const t = say(n, r, [`Lemondott ${a.name} miniszter`, `Távozik a kormányból ${a.name}`]), mo = Math.round((w.day - m.since) / 30.4);
+        news(w, { topic: 'politics', w: 0.55, title: a.q ? `${a.name} távozott a tisztségből` : t, body: a.q ? `${POSTS[m.post as PostId]}: ${a.name} ${mo} hónap után távozott a tisztségből.${b ? ` Az utódja ${b.name}.` : ''} (Szimulált esemény.)` : `${POSTS[m.post as PostId]}: ${a.name} ${mo} hónap után távozik; a döntését a kormányfővel kialakult nézeteltéréssel indokolta.${b ? ` Az utódja ${b.name}.` : ''}`, actors: [a.id, b?.id ?? ''].filter(Boolean), tone: -0.3 }); }
       break;
     }
   }

@@ -88,7 +88,7 @@ test('országos pályára lépés: pártalapítás helyi bázissal, illetve a sa
   w.nation.government!.pm = p.actor; tick(w); assert.equal(lc.office, ''); assert.equal(w.local!.gov![keyOf(i)].you, undefined); assert.notEqual(w.local!.names[i], 'Próba Anna');
   // pártelnökség: a tisztújítás kimenetele bizonytalan, de következetes, és évente egyszer próbálható
   const m = newGame(cfg('Szeged', 'TISZA', 'career-l')), mp = m.player!, ml = mp.local!; mp.influence = 60; ml.office = 'mayor'; ml.chapter = 1; m.nation.actors[mp.actor].fame = 0.95; const T = party(m.nation, 'TISZA')!, old = T.leader, r = exec(m, { k: 'lnational', how: 'lead' }); assert.ok(r.ok, r.text);
-  if (mp.party) { assert.equal(mp.party, 'TISZA'); assert.equal(T.leader, mp.actor); assert.equal(m.nation.actors[old].role, 'alelnök'); } else { assert.equal(T.leader, old); assert.match(r.text, /alulmaradtál/); assert.equal(exec(m, { k: 'lnational', how: 'lead' }).ok, false, 'egy éven belül nem ismételhető'); }
+  if (mp.party) { assert.equal(mp.party, 'TISZA'); assert.equal(T.leader, mp.actor); assert.equal(m.nation.actors[old].role, m.nation.actors[old].q ? 'volt pártelnök' : 'alelnök'); /* valós elődnek a program nem ad új párttisztséget */ } else { assert.equal(T.leader, old); assert.match(r.text, /alulmaradtál/); assert.equal(exec(m, { k: 'lnational', how: 'lead' }).ok, false, 'egy éven belül nem ismételhető'); }
   assert.equal(mp.influence, 45);
 });
 

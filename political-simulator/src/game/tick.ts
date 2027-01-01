@@ -82,7 +82,7 @@ function runScheduled(w: World, what: string, d: Record<string, unknown>): void 
     case 'referendum': referendum(w, d as never); break;
     case 'noconfidence': noConfidence(w, String(d.by), String(d.candidate)); break;
     case 'stepdown': { const p = party(n, String(d.party)); const L = actor(n, p?.leader); if (p?.active && L && L.id !== w.player?.actor && !(n.government?.pm === L.id && !n.government.caretaker)) { { const y = whyOf(w, 'leader:' + p.id); because(w, 'leader:' + p.id, y.length ? y : ['a pártelnök lemondott a párt éléről'], 240); } // az ok a tisztújításig érvényes
-      news(w, { topic: 'party', w: 0.66, title: `Lemond a pártelnökségről ${L.name}`, body: `${L.name} vállalta a felelősséget a ${p.short} eredményéért. Az utódról a párt kongresszusa dönt.`, actors: [L.id], tone: -0.2 }); startThread(w, 'leadership', { actors: ['', L.id], data: { party: p.id, child: 1, forced: 1 }, delay: 12 }); } break; }
+      news(w, { topic: 'party', w: 0.66, title: L.q ? `${L.name} távozott a ${p.short} éléről` : `Lemond a pártelnökségről ${L.name}`, body: L.q ? `${L.name} távozott a tisztségből. Az utódról a párt kongresszusa dönt. (Szimulált esemény.)` : `${L.name} vállalta a felelősséget a ${p.short} eredményéért. Az utódról a párt kongresszusa dönt.`, actors: [L.id], tone: -0.2 }); /* valós személynél nincs megnevezett indok */ startThread(w, 'leadership', { actors: ['', L.id], data: { party: p.id, child: 1, forced: 1 }, delay: 12 }); } break; }
     case 'formation': startFormation(w); break;
   }
 }

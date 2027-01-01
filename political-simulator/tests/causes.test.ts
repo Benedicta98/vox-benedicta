@@ -8,7 +8,9 @@ import { mergeable } from '../src/politics/merge.ts'; import { snapElection } fr
 import { fictionalWorld } from '../src/tv/studio.ts';
 import type { Chron, ChronKind, ElectionRecord, World } from '../src/world/types.ts';
 
-const YEARS = 12, run = (w: World, days: number): World => { for (let i = 0; i < days; i++) tick(w); return w; };
+/** A futás közben megjelent hírek világonként (a hírlista a játékban rövidül, ezért a teszt menet közben gyűjti őket). */
+const NEWS = new WeakMap<World, { title: string; body: string; actors: string[] }[]>(), SEEN = new WeakSet<object>();
+const YEARS = 12, run = (w: World, days: number): World => { const L = NEWS.get(w) ?? []; NEWS.set(w, L); for (let i = 0; i < days; i++) { tick(w); const N = w.nation.news; for (let j = N.length - 1; j >= 0 && !SEEN.has(N[j]); j--) { SEEN.add(N[j]); L.push({ title: N[j].title, body: N[j].body ?? '', actors: N[j].actors ?? [] }); } } return w; };
 const observer = (o: Partial<NewGame>): World => run(newGame({ seed: 'okok', mode: 'observer', country: 'HUN', ...o } as NewGame), Math.round(YEARS * 365.25));
 // közös futások: Magyarország valós szereplőkkel és egy ország valós személyek adatai nélkül
 let HU: World | undefined, BR: World | undefined;
@@ -115,6 +117,21 @@ test('valós személyről szóló ok semleges: nincs személyiség, egészség, 
   for (const c of rows(w)) for (const x of c.why!) { if (/kitalált szereplő/.test(x)) assert.ok(!names.some((nm) => x.includes(`(${nm})`)), `valós név kitalált szereplőként: ${x}`); const m = /az előző \S+ \(([^)]+)\) (.*)$/.exec(x); if (m && names.includes(m[1])) assert.match(m[2], /^(távozott a tisztségből|államfő lett|megbízatása lejárt)$/, x); }
   // a kitalált nevű kiadásban az okok szövege sem tartalmaz valós nevet
   const f = fictionalWorld(w).world, txt = (f.nation.chron ?? []).flatMap((c) => c.why ?? []).join('\n'); for (const nm of names) assert.ok(!txt.includes(nm), `valós név maradt a kitalált nevű kiadás okai között: ${nm}`);
+});
+
+test('valós személy távozásáról a hír is semleges: nincs megnevezett indok, életkor, „lemondott” vagy „menesztették”', () => {
+  const w = hu(), n = w.nation, real = new Map(Object.values(n.actors).filter((a) => a.q).map((a) => [a.id, a.name])), L = NEWS.get(w)!; assert.ok(L.length > 500, `kevés összegyűjtött hír: ${L.length}`);
+  const BAD = /nézeteltérés|vállalta a felelősséget|\d+ éves volt|[Bb]ejelentette a döntést|[Mm]enesztett|[Ll]emondott|Lemond a |Visszavonul|lezárja közéleti pályáját|helyreállítása lesz/;
+  // minisztercserénél a cím az elődöt és az utódot is megnevezi: a távozó az, akiről a szövegtörzs a távozást állítja
+  const leaves = (body: string, nm: string): boolean => { const i = body.indexOf(nm); return i >= 0 && /^ (\d+ hónap után )?(távoz|lemond)/.test(body.slice(i + nm.length, i + nm.length + 40)); };
+  let gone = 0;
+  for (const x of L) for (const id of x.actors) {
+    const nm = real.get(id); if (!nm || !x.title.includes(nm)) continue; // a hír alanya az, akinek a neve a címben áll
+    if (/helyére/.test(x.title) && !leaves(x.body, nm)) continue; // a cím az utódként nevezi meg
+    const all = x.title + ' ' + x.body; if (/távozott a tisztségből|távozott a .* éléről/.test(all)) gone++;
+    assert.ok(!BAD.test(all), `valós személy távozásáról szóló hír nem semleges: ${x.title} — ${x.body}`);
+  }
+  assert.ok(gone >= 3, `valós személy távozásáról legalább néhány hírnek lennie kell a 12 évben (${gone})`);
 });
 
 test('az okjegyzék: érvényességi idő, átvétel, törlés; a krónika soha nem készül ok nélkül', () => {

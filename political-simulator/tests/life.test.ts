@@ -89,6 +89,8 @@ test('valós személyek: a lemondás, a frakcióváltás és a kormányátalakí
     if (!/^(Kilépett a|.* otthagyta a|Lemondott .* miniszter|Távozik a kormányból|Kormányátalakítás:|.* átalakítja a kormányát)/.test(x.title) || !/frakció|miniszter|kormány/.test(x.title)) continue;
     if (x.actors.some((id) => n.actors[id]?.q)) { seen++; if (/távozik|kilép|függetlenként|csatlakozott|Távozik:/.test(x.body)) assert.ok(x.body.includes('(Szimulált esemény.)'), `${x.title} — ${x.body}`); }
   }
+  // valós személy távozásáról a hír csak a tényt közli (indok, életkor, „lemondott”, „menesztették” nélkül), szimulált eseményként jelölve
+  for (const x of n.news) if (/ távozott a tisztségből$| távozott a .+ éléről$/.test(x.title) && x.actors.some((id) => n.actors[id]?.q)) { assert.ok(x.body.includes('(Szimulált esemény.)'), `${x.title} — ${x.body}`); assert.ok(!/nézeteltérés|vállalta a felelősséget|éves volt|bejelentette/.test(x.body), x.body); }
   for (const c of n.chron!) assert.ok(!/elhunyt|meghalt|beteg|vádat|letartózt|őrizet|korrup|botrány/i.test(c.text), c.text);
   for (const a of Object.values(n.actors)) if (a.q) assert.ok(!(a as { dead?: number }).dead, `${a.name}: valós személy halálát a játék nem állítja`);
   assert.ok(seen >= 0);

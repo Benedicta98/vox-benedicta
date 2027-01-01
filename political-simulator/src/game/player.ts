@@ -34,8 +34,8 @@ export function createPlayer(w: World, ch: CharacterSpec, ps: PartySpec): void {
   const a = createActor(n, r, pool, 'politician', 'pártelnök', null, y, { born: y - ch.age, fame: 0.4, approval: 50 }); a.name = ch.name.trim().slice(0, 40) || a.name; a.sex = ch.sex; a.issue = ch.issue; a.look = ch.look ?? a.look;
   Object.assign(a.skills, FOCUS[ch.focus]); a.traits.ambition = Math.max(0.6, a.traits.ambition); Object.assign(a.traits, ch.traits ?? {}); a.exposure = 0.15; a.goals = [{ kind: 'leadership', w: 1 }];
   let pid = ps.id;
-  if (pid && party(n, pid)) { // meglévő párt élére lép: a korábbi (kitalált) elnök alelnök lesz
-    const P = party(n, pid)!, old = actor(n, P.leader); if (old) { old.role = 'alelnök'; old.fame = clamp01(old.fame - 0.1); } a.party = pid; a.fame = Math.max(0.62, (old?.fame ?? 0.6)); P.leader = a.id; because(w, 'leader:' + pid, ['a játékos döntése: a játékos szereplője lépett a párt élére; a korábbi (kitalált) elnök alelnök lett'], 2);
+  if (pid && party(n, pid)) { // meglévő párt élére lép: a korábbi kitalált elnök alelnök lesz; a valós elnök távozik a tisztségből (róla a program mást nem állít)
+    const P = party(n, pid)!, old = actor(n, P.leader); if (old) { old.role = old.q ? 'volt pártelnök' : 'alelnök'; old.fame = clamp01(old.fame - 0.1); } a.party = pid; a.fame = Math.max(0.62, (old?.fame ?? 0.6)); P.leader = a.id; because(w, 'leader:' + pid, [old?.q ? 'a játékos döntése: a játékos szereplője lépett a párt élére; a korábbi elnök távozott a tisztségből' : 'a játékos döntése: a játékos szereplője lépett a párt élére; a korábbi (kitalált) elnök alelnök lett'], 2);
     if (n.government?.pm === old?.id && n.government) { n.government.pm = a.id; a.role = w.countries[n.id].inst.pmTitle; w.countries[n.id].leader = a.name; delete w.countries[n.id].leaderQ; delete w.countries[n.id].leaderActing; delete w.countries[n.id].leaderDoubt; }
     const m = n.mps.find((x) => x.actor === old?.id) ?? n.mps.find((x) => x.party === pid && !x.actor); if (m) { m.actor = a.id; m.name = a.name; }
   } else { pid = foundParty(w, a, ps, r); w.player = null; }
