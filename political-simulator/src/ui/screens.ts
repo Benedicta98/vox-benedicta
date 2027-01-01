@@ -9,3 +9,4 @@ export { local } from './s-local.ts';
 export { elections, society } from './s-elect.ts';
 export { net, netHud } from './s-net.ts';
 export { ideo, ideoHud, ideoTab } from './s-ideo.ts';
+export { usa } from './s-usa.ts';

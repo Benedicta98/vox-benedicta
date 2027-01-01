@@ -64,10 +64,10 @@ export const VOTE_NOTE = 'A szavazatok csoportonkénti szimulált összesítése
 /** Az elnöki és kormányzói megítélés mellé írandó magyarázat. */
 export const APPROVAL_NOTE = 'A hivatal megítélése a szimulációban, nem a betöltő személyé.';
 /** A körzetszintű pártadatok mellé írandó magyarázat. */
-export const DISTRICT_NOTE = 'A körzetek pártállása modellbecslés: a népszámlálási tömbökből összegzett becsült eredmény, nem hivatalos körzeti eredmény.';
+export const DISTRICT_NOTE = 'A körzetek pártállása nem hivatalos körzeti eredmény: a kiindulása a népszámlálási tömbökből összegzett becslés.';
 
 /** A párt megjelenítési jelölése; `fic`: a fiktív világmodul pártja, `end`: megszűnt. */
-export interface PartyTag { id: string; n: string; s: string; col: string; fic?: 1; end?: 1 }
+export interface PartyTag { id: string; n: string; s: string; col: string; fic?: 1; end?: 1; /** a két nagy tömb egyike: teli színjelet kap; minden más párt jele csíkozott, mert a színe közel eshet a nagyokéhoz */ big?: 1 }
 /** Személy megjelenítése listákban. `tag` üres betöltetlen vagy nem dokumentált helyen; `lat`: a hely adataiból számolt (nem tárolt) kitalált személy; `fic`: a fiktív világmodul szereplője, `me`: a játékos. */
 export interface PersonRef { id: Pid; n: string; tag: 'valós' | 'kitalált' | ''; lat?: 1; fic?: 1; me?: 1 }
 
@@ -90,7 +90,15 @@ const snap = (us: UsState, x: Val, y: number, when: string): Val => (x.v === nul
 const profYear = (x: Val): number => ((x.src ?? []).some((q) => /:ia20$/.test(q)) && !(x.src ?? []).some((q) => /:acs5$/.test(q)) ? 2020 : 2024);
 const dated = (us: UsState, x: Val): Val => { const y = profYear(x); return snap(us, x, y, y === 2020 ? 'a 2020-as népszámlálás adata' : 'a 2020–2024-es adatfelvétel adata'); };
 /** Egy forrás leírása az értékek `src` azonosítójából. */
-export function sourceInfo(id: string): D.DataSource | undefined { return D.sourceById(id); }
+export function sourceInfo(id: string): D.DataSource | undefined { const s = D.sourceById(id); return s ? srcView(s) : undefined; }
+/** Az adatcsomag belső munkajegyzetekre hivatkozó forrásainak érthető megnevezése: a jegyzetek mögötti nyilvános kiadók. */
+const SRC_NAMES: Readonly<Record<string, readonly [string, string]>> = {
+  'people-fed:research': ['Wikipédia és sajtójelentések (összeállítás)', 'szövetségi tisztségek és határidők 2026 végén: Wikipédia-változatok és hírek, 2026. 12. 30-i olvasat'],
+  'people-state:res': ['Wikipédia és sajtójelentések (összeállítás)', 'a 2026-os tagállami eredmények és beiktatási napok'],
+  'rules:rs26': ['Wikipédia, Ballotpedia, AP, NCSL (összeállítás)', 'a 2025–2026-os szabályváltozások'],
+};
+const SRC_MEMO = new Map<D.DataSource, D.DataSource>();
+function srcView(s: D.DataSource): D.DataSource { let o = SRC_MEMO.get(s); if (!o) { const q = SRC_NAMES[s.id]; SRC_MEMO.set(s, (o = q ? { ...s, pub: q[0], title: q[1] } : /^web search summaries$/i.test(s.pub) ? { ...s, pub: 'webes keresési összefoglalók' } : s)); } return o; }
 
 /** A szimuláció első havi, illetve éves lépése megtörtént-e: addig a mező a kezdőnapi réteg jelölését viseli. */
 const stepped = (us: UsState, k: 'w' | 'm' | 'y'): boolean => us.at[k] > us.d0;
@@ -129,7 +137,7 @@ export function refresh(w: World): void { if (w.us) CACHE.delete(w.us); }
 // ================================================================ nevek és megnevezések
 export function partyTag(us: UsState, id: PartyId | ''): PartyTag {
   const l = PA.label(us, id), p = us.par.find((x) => x.id === id);
-  return { id, n: l.n, s: l.s, col: l.col, ...(p?.fic ? { fic: 1 as const } : {}), ...(p?.end !== undefined ? { end: 1 as const } : {}) };
+  return { id, n: l.n, s: l.s, col: l.col, ...(p?.fic ? { fic: 1 as const } : {}), ...(p?.end !== undefined ? { end: 1 as const } : {}), ...(p && us.env.top.includes(id) ? { big: 1 as const } : {}) };
 }
 /** Egy tömörített oszlop pártkódjának jelölése; az `A`, `B` tömbjel a pártonkívüli testület két országos tömb felé húzó tagja (csak összesítve jelenik meg). */
 function chTag(us: UsState, ch: string): PartyTag {
@@ -278,8 +286,12 @@ const stationBasis = (us: UsState, s: UsStation): HolderBasis => ((s[1] === 'E' 
 /** A valós, már nem a kezdőnapi megbízatását töltő betöltő: a kezdőnap előtt eldőlt változással lépett be, vagy a szimulációban szerzett újabb ciklust, illetve utódlással jutott a tisztségbe. */
 function realBasis(us: UsState, pid: Pid, of: OfficeKey): HolderBasis { let b: HolderBasis = 'sim'; for (const s of SE.stations(us, pid)) if (s[2] === of && 'ERS'.includes(s[1])) b = stationBasis(us, s); return b; }
 const holderBasis = (us: UsState, h: SE.Holder): HolderBasis => (!h.h || h.h === UNKNOWN ? 'none' : h.doc ? 'doc' : PE.isReal(h.h) ? realBasis(us, h.h, h.of) : 'sim');
+/** Egy áramlat állandó sorszáma a pártján belül (a tárolt sorrend: új áramlat mindig a lista végére kerül, a megszűnt a helyén marad); −1: nincs ilyen. A felület ehhez köti az áramlat színlépcsőjét, hogy minden szinten és napon ugyanaz legyen. */
+export const currentIndex = (us: UsState, p: PartyId | '', cu: string): number => us.par.find((x) => x.id === p)?.cur.findIndex((c) => c.id === cu) ?? -1;
 /** Az áramlat neve, vagy `undefined`. */
 const curName = (us: UsState, p: PartyId | '', cu: string | undefined): string | undefined => (cu && cu !== '.' && p ? PA.currentNow(us, p, cu)?.n ?? PA.current(us, p, cu)?.n : undefined);
+/** A korábbi pálya felirata: ahol a törvényhozás egykamarás, ott alsóházi (a fővárosban felsőházi) múlt nem létezhet, ezért a motor ilyen jele semleges szöveget kap. */
+const originHu = (st: number, g: string): string => (st >= 0 && unicameral(st) && (g === 'l' || (g === 'u' && st === DC)) ? 'korábban más választott tisztséget töltött be' : ORIGIN_HU[g]);
 const chamberSeat = (us: UsState, st: number, k: 'SU' | 'SL'): UsChamber | undefined => SE.chamber(us, st, k === 'SU' ? 'U' : 'L');
 /** Egy tisztség rövid sora; `null`, ha a tisztség nem létezik. */
 export function officeBrief(us: UsState, of: OfficeKey): OfficeBrief | null {
@@ -293,7 +305,7 @@ export function officeBrief(us: UsState, of: OfficeKey): OfficeBrief | null {
     const s = PE.isLatent(h.h) ? undefined : PE.person(us, h.h); let cu = s?.cu; if (!cu && (r.k === 'SU' || r.k === 'SL')) cu = chamberSeat(us, r.st, r.k)?.c[r.i];
     const c = curName(us, h.p, cu); if (c) o.cu = c;
     const g = r.k === 'SU' || r.k === 'SL' ? chamberSeat(us, r.st, r.k)?.o[r.i] : r.k === 'CC' ? us.loc.city[r.i]?.cs.o[r.seat!] : r.k === 'CB' ? us.cty.bs[r.i]?.o[r.seat!] : r.k === 'SB' ? us.loc.sb.o[SE.schoolOffset(r.i) + r.seat!] : r.k === 'CE' ? us.cty.o.ex[r.i] : r.k === 'SH' ? us.cty.o.sh[r.i] : r.k === 'DA' ? us.cty.o.da[r.i] : undefined;
-    if (g && g !== '?') o.origin = ORIGIN_HU[g];
+    if (g && g !== '?') o.origin = originHu(PE.stOfOffice(h.of), g);
   }
   return o;
 }
@@ -327,6 +339,22 @@ function limitVal(w: World, of: OfficeKey): Val {
   if (officeKind(w, of) !== 'el') return val<number>(null, 'none', { note: NO_TERM }); const r = parseOffice(of), v = termLimit(w, of);
   switch (r.k) { case 'P': return cellVal(w, v, -1, 'pres.limit'); case 'H': return cellVal(w, v, -1, 'cong.limit.h'); case 'S': return cellVal(w, v, -1, 'cong.limit.s'); case 'G': return cellVal(w, v, r.st, 'gov.limit'); case 'SU': return cellVal(w, v, r.st, 'leg.limit.u'); case 'SL': return cellVal(w, v, r.st, 'leg.limit.l'); default: return val(v, 'asm', { note: NO_LIMIT }); }
 }
+/** Számolható-e egy valós személy szolgált ciklusa: csak akkor, ha az ilyen tisztségének van dokumentált kezdőnapja, vagy a szimulációban lépett be. Ismeretlen kezdetnél a motor alapértékéből számolt ciklusszám nem tény, ezért nem jelenik meg. */
+/** A valós személy korábbi, a mostani megszakítás nélküli szolgálatától különálló, dokumentált megbízatásai ugyanebben a tisztségben, ciklusokban számolva (a motor csak a megszakítás nélküli ciklusokat számolja).
+ *  0: nincs ilyen; −1: van, de a kezdete vagy a vége nem dokumentált, ezért a ciklusok sorszáma nem mondható meg. Az egyezés a tisztség fajtájára és a tagállamra szól, polgármesternél és megyei vezetőnél a településre, megyére is. */
+const earlierTerms = (w: World, pid: Pid, of: OfficeKey, k: OfficeKind): number => {
+  /* a képviselőházi helyek és a küldöttek száma az adatcsomag dokumentált összes ciklusa (start.ts), ott nincs mit hozzáadni */
+  if (k === 'H' || k === 'D') return 0;
+  const gi = PE.giOf(pid); if (gi < 0) return 0; const r = parseOffice(of), Y = Math.max(1, termYears(w, of)) * 365.25, GAP = 45;
+  const unit = (x: D.RealTerm): boolean => { const id = x.code.split(':')[1] ?? ''; return k === 'P' || k === 'VP' || k === 'S' ? true : k === 'M' ? D.placeIndexByGeoid(id) === r.i : k === 'CE' ? D.ctyIdx(id) === r.i : x.st === r.st; };
+  const own = D.realTerms(gi).filter((x) => PACK_KIND[x.code.split(':')[0]] === k && unit(x));
+  const dated = own.filter((x) => x.start !== null).sort((x, y) => x.start! - y.start!); let i = dated.length - 1; while (i >= 0 && dated[i].start! > w.day) i--; if (i < 0) return own.some((x) => x.start === null && x.endStatus !== 'open') ? -1 : 0;
+  /* a mostani lánc eleje: visszafelé addig, amíg az előző megbízatás vége legfeljebb GAP nappal előzi meg a következő kezdetét */
+  while (i > 0 && dated[i - 1].end !== null && dated[i - 1].end! >= dated[i].start! - GAP) i--;
+  let n = 0; for (let j = 0; j < i; j++) { const x = dated[j]; if (x.end === null) return -1; n += Math.max(1, Math.round((x.end - x.start!) / Y)); }
+  return n;
+};
+const termsKnown = (us: UsState, pid: Pid, k: OfficeKind): boolean => { const gi = PE.giOf(pid); if (gi < 0) return false; const T = D.realTerms(gi).filter((t) => PACK_KIND[t.code.split(':')[0]] === k); return ((T.some((t) => t.start !== null) && !T.some((t) => t.start === null && t.endStatus === 'open')) || SE.stations(us, pid).some((x) => x[1] === 'E' && kindOf(x[2]) === k)); };
 /** Egy tisztség teljes sora: a rövid sor, a megbízatás és a választás rendje, a rá váró megválasztott, a folyamatban lévő verseny. */
 export interface OfficeRow extends OfficeBrief {
   sel: 'el' | 'app' | 'none'; /** a megbízatás hossza években (0: határozatlan) és a cikluskorlát (0: nincs), az eredetükkel */ term: Val; limit: Val; until?: number; served?: number; nextEl?: number;
@@ -337,7 +365,7 @@ export interface OfficeRow extends OfficeBrief {
 export function officeRow(w: World, of0: OfficeKey): OfficeRow | null {
   return daily(w, 'of|' + of0, (us) => {
     const b = officeBrief(us, of0); if (!b) return null; const of = b.of, sel = officeKind(w, of), e = SE.electOf(us, of), ra = RA.raceOf(us, of), o: OfficeRow = { ...b, sel, term: termVal(w, of), limit: limitVal(w, of) };
-    const t = b.h.id ? SE.termEnd(w, of) : 0; if (t > 0) o.until = t; const n = SE.termsServed(w, of); if (n > 0 && b.hb !== 'none') o.served = n;
+    const t = b.h.id ? SE.termEnd(w, of) : 0; if (t > 0) o.until = t; const n = SE.termsServed(w, of), ear = b.h.id && PE.isReal(b.h.id) ? earlierTerms(w, b.h.id, of, b.k) : 0; if (n > 0 && ear >= 0 && b.hb !== 'none' && !(PE.isReal(b.h.id) && !termsKnown(us, b.h.id, b.k))) o.served = n + ear;
     if (sel === 'el' && b.k !== 'VP') { const d = nextRegular(w, of, w.day); if (d > 0) o.nextEl = d; o.rules = raceRules(w, of); o.rulesB = rulesBasis(w, of); }
     if (b.k === 'H' || b.k === 'S' || b.k === 'D') { const r = parseOffice(of), s = b.k === 'H' ? us.fed.hou[SE.houseIdx(us, r.st, r.i)] : b.k === 'S' ? us.fed.sen[SE.senIdx(us, r.st, r.i)] : us.fed.del.find((x) => x.st === r.st); if (s?.m !== undefined && s.h) o.m = val(s.m, b.hb === 'sim' ? 'sim' : 'doc', b.hb === 'sim' ? undefined : { g: 't' }); if (s?.sp !== undefined) o.special = s.sp; }
     if (e) o.next = { d: e.d, h: personRef(us, e.h), p: partyTag(us, e.p), hb: e.h === UNKNOWN ? 'none' : e.src === 'pend' ? 'pend' : 'sim' };
@@ -347,26 +375,28 @@ export function officeRow(w: World, of0: OfficeKey): OfficeRow | null {
 
 // ================================================================ térképrétegek
 /** Kategória a jelmagyarázatban. */
-export interface LayerCat { k: string; hu: string; col?: string; n: number }
+export interface LayerCat { k: string; hu: string; col?: string; n: number; /** áramlatnál a pártján belüli állandó sorszáma (`currentIndex`): a színlépcső ehhez kötött, nem a gyakorisághoz */ i?: number }
 /**
  * Térképréteg. `ix`: a réteg sorai (a szint sorszámai: `unitKey(w, lv, ix[k])`), `v`: az értékek ugyanebben a sorrendben (`NaN` = nincs adat; kategóriánál a `cats` sorszáma), `bs`: soronként az eredet (`LAYER_BASES` sorszáma),
  * `m`: kategóriás rétegnél a különbség (a szűk győzelem világosabb árnyalatához), `cuts`: osztályhatárok (növekvő), `pos`, `neg`: a két pólus felirata széttartó skálánál. `b`: a réteg egészének legjellemzőbb eredete.
  */
 export interface Layer {
   lv: Lv; metric: string; hu: string; unit: string; kind: 'cat' | 'div' | 'seq'; b: VBasis; label: string; ix: Int32Array; v: Float64Array; bs: Uint8Array;
-  parent?: number; m?: Float64Array; cats?: LayerCat[]; cuts?: number[]; pos?: PartyTag; neg?: PartyTag; lo?: number; hi?: number; y?: number; plan?: PlanSel; note?: string; none: number;
+  parent?: number; m?: Float64Array; /** a nulla értékű sorok külön osztályának felirata: az osztályhatárok ilyenkor csak a nullánál nagyobb értékekből készülnek */ zero?: string; cats?: LayerCat[]; cuts?: number[]; pos?: PartyTag; neg?: PartyTag; lo?: number; hi?: number; y?: number; plan?: PlanSel; note?: string; none: number;
 }
 export const LAYER_BASES: readonly VBasis[] = ['none', 'doc', 'est', 'asm', 'sim'];
 /** A széttartó skála osztályhatárai arányban: 5, 15 és 30 pont (megjelenítési megállapodás, nem modellállandó; mérce nincs dokumentálva). */
 const DIV_CUTS = [-0.3, -0.15, -0.05, 0.05, 0.15, 0.3];
-interface Raw { v: Float64Array; bs: Uint8Array | VBasis; m?: Float64Array; cats?: Omit<LayerCat, 'n'>[]; y?: number; plan?: PlanSel; note?: string }
+/** Két választás közötti elmozdulás osztályhatárai: 1, 3 és 6 pont; az elmozdulás nagyságrendje kisebb a különbségekénél (megjelenítési megállapodás). */
+const SWING_CUTS = [-0.06, -0.03, -0.01, 0.01, 0.03, 0.06];
+interface Raw { v: Float64Array; bs: Uint8Array | VBasis; m?: Float64Array; cats?: Omit<LayerCat, 'n'>[]; y?: number; plan?: PlanSel; note?: string; zero?: string }
 export interface LayerOpts { /** párt a `support` és a `current` réteghez */ party?: PartyId; /** választási év a `pres` réteghez */ year?: number; /** terület sorszáma a `pol`, `mood` réteghez */ dom?: number }
-interface Metric { hu: string; unit: string; kind: Layer['kind']; lv: readonly Lv[]; run: (w: World, us: UsState, lv: Lv, ix: Int32Array, o: LayerOpts) => Raw }
+interface Metric { /** saját osztályhatárok a széttartó skálához */ cuts?: number[]; hu: string; unit: string; kind: Layer['kind']; lv: readonly Lv[]; run: (w: World, us: UsState, lv: Lv, ix: Int32Array, o: LayerOpts) => Raw }
 const F64 = (ix: ArrayLike<number>, f: (i: number, k: number) => number): Float64Array => { const o = new Float64Array(ix.length); for (let k = 0; k < ix.length; k++) o[k] = f(ix[k], k); return o; };
 const BCODE = (b: VBasis): number => LAYER_BASES.indexOf(b);
 /** Pártkategóriák gyűjtője: a kulcs a párt azonosítója vagy egy jel. */
-function catter(us: UsState): { cats: Omit<LayerCat, 'n'>[]; of: (id: string) => number; add: (k: string, hu: string, col?: string) => number } {
-  const cats: Omit<LayerCat, 'n'>[] = [], at = new Map<string, number>(), add = (k: string, hu: string, col?: string): number => { let i = at.get(k); if (i === undefined) { at.set(k, (i = cats.length)); cats.push(col ? { k, hu, col } : { k, hu }); } return i; };
+function catter(us: UsState): { cats: Omit<LayerCat, 'n'>[]; of: (id: string) => number; add: (k: string, hu: string, col?: string, ci?: number) => number } {
+  const cats: Omit<LayerCat, 'n'>[] = [], at = new Map<string, number>(), add = (k: string, hu: string, col?: string, ci?: number): number => { let i = at.get(k); if (i === undefined) { at.set(k, (i = cats.length)); cats.push({ k, hu, ...(col ? { col } : {}), ...(ci !== undefined ? { i: ci } : {}) }); } return i; };
   return { cats, add, of: (id) => at.get(id) ?? (id === EMPTY || id === ABSENT ? add(id, chTag(us, id).n, '#b9bcc2') : ((t) => add(id, t.n, t.col))(partyTag(us, id))) };
 }
 /** A pártkód-oszlop egy jelének kategóriakulcsa; a pártonkívüli tisztség `A`, `B` jele egyetlen semleges kategória. */
@@ -377,7 +407,7 @@ const lastPres = (us: UsState): UsCycle | undefined => { for (let i = us.el.hist
 function presMargin(us: UsState, lv: Lv, ix: Int32Array, year?: number): Raw {
   const c = year === undefined ? lastPres(us) : us.el.hist.find((x) => x.y === year && x.stm), none = new Uint8Array(ix.length);
   if (c?.stm && lv === 'st') { const a = decQ('cyc.stm', c.stm); return { v: F64(ix, (i) => a[i] ?? NaN), bs: 'sim', y: c.y }; }
-  if (c && lv === 'cty') { const l = lastPres(us); if (l && l.y === c.y && us.el.cm) { const a = decQ('el.cm', us.el.cm), n = D.leanCountyCount(); return { v: F64(ix, (i) => (i < n ? a[i] ?? NaN : NaN)), bs: 'sim', y: c.y }; } return { v: F64(ix, () => NaN), bs: none, y: c.y, note: 'Megyei eredmény csak a legutóbbi elnökválasztásról van tárolva.' }; }
+  if (c && lv === 'cty') { const l = lastPres(us); if (l && l.y === c.y && us.el.cm) { const a = decQ('el.cm', us.el.cm), n = D.leanCountyCount(), s = decQ('cyc.stm', l.stm!), cs = D.countyCols().st; return { v: F64(ix, (i) => (i < n && s[cs[i]] >= -1 ? a[i] ?? NaN : NaN)), bs: 'sim', y: c.y }; /* ahol az állami eredmény hiányzik (területek), ott elnökválasztás sem volt */ } return { v: F64(ix, () => NaN), bs: none, y: c.y, note: 'Megyei eredmény csak a legutóbbi elnökválasztásról van tárolva.' }; }
   const y = c ? c.y : year ?? 2024, sg = PA.party(us, us.env.top[0]).code === 'R' || PA.party(us, us.env.top[1]).code === 'D' ? -1 : 1, bs = new Uint8Array(ix.length);
   if (lv === 'cty') { const ok = D.leanYears().includes(y), a = ok ? D.leanCountyShare(y) : null; const v = F64(ix, (i, k) => { const s = a ? D.leanCountyStatus(i, y) : 'none'; if (s === 'none') return NaN; bs[k] = BCODE(s); return sg * (2 * a![i] - 1); }); return { v, bs, y }; }
   const v = F64(ix, (i, k) => { const r = D.presYears().includes(y) ? D.presState(y, i) : undefined; if (!r) return NaN; bs[k] = 1; return (sg * (r.d - r.r)) / (r.d + r.r); }); return { v, bs, y };
@@ -417,24 +447,24 @@ const METRICS: Record<string, Metric> = {
     const a = slowly(w, 'lean|' + lv, () => VO.leanLayer(w, lv as 'st')); return { v: F64(ix, (i) => a[i]), bs: leanBasis(us), ...(lv === 'cd' ? { plan: 'run' as const } : {}), ...(lv === 'st' || lv === 'cty' ? {} : { note: DISTRICT_NOTE }) }; } },
   winner: { hu: 'a legutóbbi győztes pártja', unit: '', kind: 'cat', lv: ALL_LV, run: (w, us, lv, ix) => {
     if (lv === 'su' || lv === 'sl') return districtParty(us, lv, ix); if (lv === 'pl') return { ...partyLayer(us, ix, (i) => offParty(us, 'M:' + i)), note: 'Településeknél a polgármester pártja; a legtöbb településen a tisztség jogilag pártonkívüli.' };
-    if (lv === 'cd') { const H = us.fed.hou, m = F64(ix, (i) => H[i]?.m ?? NaN); return { ...partyLayer(us, ix, (i) => (H[i] ? offParty(us, OF.house(H[i].st, H[i].d)) : null)), m, plan: 'cur', note: 'Kongresszusi körzetnél a képviselői hely pártja, az ülésező Kongresszus beosztásában.' }; }
-    const r = presMargin(us, lv, ix), C = catter(us), ec = lv === 'st' && us.el.ec && us.el.ec.y === r.y ? us.el.ec.stv : null; return { v: F64(ix, (i, k) => (r.v[k] === r.v[k] ? C.of(ec?.[i]?.[0] || us.env.top[r.v[k] >= 0 ? 0 : 1]) : NaN)), bs: r.bs, m: F64(ix, (_i, k) => Math.abs(r.v[k])), cats: C.cats, y: r.y, note: 'Tagállamnál és megyénél a legutóbbi elnökválasztás győztese.' }; } },
+    if (lv === 'cd') { const H = us.fed.hou, m = F64(ix, (i) => H[i]?.m ?? NaN); return { ...partyLayer(us, ix, (i) => (H[i] ? offParty(us, OF.house(H[i].st, H[i].d)) : null)), m, plan: 'cur', note: 'Kongresszusi körzetnél a képviselői hely pártja, az ülésező Kongresszus beosztásában. A különbség a hely legutóbbi választásáé: új beosztás elfogadása után azt már az új körzethatárok között tartották (így volt ez 2026-ban is).' }; }
+    const r = presMargin(us, lv, ix), C = catter(us), ec = lv === 'st' && us.el.ec && us.el.ec.y === r.y ? us.el.ec.stv : null; return { v: F64(ix, (i, k) => (r.v[k] === r.v[k] ? C.of(ec?.[i]?.[0] || us.env.top[r.v[k] >= 0 ? 0 : 1]) : NaN)), bs: r.bs, m: F64(ix, (_i, k) => Math.abs(r.v[k])), cats: C.cats, y: r.y, note: 'Tagállamnál és megyénél a legutóbbi elnökválasztás győztese. A területek lakói nem szavaznak az elnökválasztáson, ott nincs adat.' }; } },
   pres: { hu: 'elnökválasztási különbség a két nagy párt között', unit: 'különbség', kind: 'div', lv: ['st', 'cty'], run: (_w, us, lv, ix, o) => presMargin(us, lv, ix, o.year) },
-  swing: { hu: 'elmozdulás az előző elnökválasztáshoz képest', unit: 'különbség', kind: 'div', lv: ['st'], run: (_w, us, lv, ix) => { const ys = [...D.presYears().filter((y) => y < yearOf(us.d0)), ...us.el.hist.filter((c) => c.stm).map((c) => c.y)], a = ys[ys.length - 1], b = ys[ys.length - 2], A = presMargin(us, lv, ix, a), B = presMargin(us, lv, ix, b); return { v: F64(ix, (_i, k) => A.v[k] - B.v[k]), bs: A.bs, y: a }; } },
+  swing: { cuts: SWING_CUTS, hu: 'elmozdulás az előző elnökválasztáshoz képest', unit: 'különbség', kind: 'div', lv: ['st'], run: (_w, us, lv, ix) => { const ys = [...D.presYears().filter((y) => y < yearOf(us.d0)), ...us.el.hist.filter((c) => c.stm).map((c) => c.y)], a = ys[ys.length - 1], b = ys[ys.length - 2], A = presMargin(us, lv, ix, a), B = presMargin(us, lv, ix, b); return { v: F64(ix, (_i, k) => A.v[k] - B.v[k]), bs: A.bs, y: a }; } },
   support: { hu: 'egy párt várható támogatottsága (névtelen jelöltekkel)', unit: 'arány', kind: 'seq', lv: ALL_LV, run: (w, us, lv, ix, o) => {
     const p = o.party ?? us.env.top[0], t = us.env.top.indexOf(p), pl = lv === 'cd' ? { plan: 'run' as const } : {}, n = D.placeProfiledCount();
     if (t >= 0) { const a = lv === 'pl' ? null : slowly(w, 'lean|' + lv, () => VO.leanLayer(w, lv as 'st')); return { v: F64(ix, (i) => { const x = a ? a[i] : i < n ? VO.lean(w, 'pl:' + i) : NaN; return (1 + (t ? -x : x)) / 2; }), bs: leanBasis(us), ...pl, note: 'A két nagy párt együttes szavazatából várható arány; a többi párttal együtt számolt megoszlás az egység lapján áll.' }; }
     const P = us.par.find((x) => x.id === p && x.end === undefined), ids = P ? PA.live(us).map((x) => x.id) : [], j = ids.indexOf(p); if (j < 0) return { v: F64(ix, () => NaN), bs: 'none' };
-    return { v: F64(ix, (i) => { if (lv === 'pl' && i >= n) return NaN; const k = unitKey(w, lv, i); return k ? VO.baseShare(w, k, ids, 'pres')[j] : NaN; }), bs: leanBasis(us), ...pl, note: 'Az összes párt közötti várható arány.' }; } },
+    return { v: F64(ix, (i) => { if (lv === 'pl' && i >= n) return NaN; const k = unitKey(w, lv, i); return k ? VO.baseShare(w, k, ids, 'pres')[j] : NaN; }), bs: leanBasis(us), ...pl, note: 'Az összes párt közötti várható arány.', zero: 'nincs támogatottsága (itt nem indul)' }; } },
   current: { hu: 'a párt választói között legerősebb áramlat', unit: '', kind: 'cat', lv: ALL_LV, run: (w, us, lv, ix, o) => {
     const C = catter(us), L = o.party ? null : slowly(w, 'lean|' + (lv === 'pl' ? 'cty' : lv), () => VO.leanLayer(w, (lv === 'pl' ? 'cty' : lv) as 'st')), pc = D.placeCol('cty');
-    return { v: F64(ix, (i) => { const id = o.party ?? us.env.top[L![lv === 'pl' ? pc[i] : i] >= 0 ? 0 : 1], k = unitKey(w, lv, i), p = PA.party(us, id); if (!k || !p.cur.length) return NaN; const m = VO.primaryMix(w, k, id); let b = 0; for (let q = 1; q < m.length; q++) if (m[q] > m[b]) b = q; return C.add(`${id}/${p.cur[b].id}`, `${p.s}: ${p.cur[b].n}`); }), bs: leanBasis(us), cats: C.cats, ...(lv === 'cd' ? { plan: 'run' as const } : {}), note: o.party ? 'A párt előválasztói között legnagyobb súlyú áramlat (modellbecslés).' : 'Az egységben erősebb párt előválasztói között legnagyobb súlyú áramlat (modellbecslés).' }; } },
+    return { v: F64(ix, (i) => { const id = o.party ?? us.env.top[L![lv === 'pl' ? pc[i] : i] >= 0 ? 0 : 1], k = unitKey(w, lv, i), p = PA.party(us, id); if (!k || !p.cur.length) return NaN; if (p.only !== undefined && unitRef(w, k)?.st !== p.only) return C.add(ABSENT, `${p.s}: itt nem működik`); const m = VO.primaryMix(w, k, id); let b = 0; for (let q = 1; q < m.length; q++) if (m[q] > m[b]) b = q; return C.add(`${id}/${p.cur[b].id}`, `${p.s}: ${p.cur[b].n}`, undefined, b); }), bs: leanBasis(us), cats: C.cats, ...(lv === 'cd' ? { plan: 'run' as const } : {}), note: o.party ? 'A párt előválasztói között legnagyobb súlyú áramlat.' : 'Az egységben erősebb párt előválasztói között legnagyobb súlyú áramlat.' }; } },
   axis: { hu: 'a választók eszménypontja a bal–jobb tengelyen', unit: 'skála 0–1', kind: 'seq', lv: ['st'], run: (_w, us, _lv, ix) => ({ v: F64(ix, (i) => PA.mainAxis(VO.stateIdeal(us, i))), bs: after(us, 'm', 'asm'), note: 'Az eszménypontok a dokumentált 2024-es keresztmetszethez illesztett modellfeltevések.' }) },
   gov: { hu: 'a kormányzó pártja', unit: '', kind: 'cat', lv: ['st'], run: (_w, us, _lv, ix) => partyLayer(us, ix, (i) => offParty(us, OF.st('G', i))) },
   upper: { hu: 'a felsőház többsége', unit: '', kind: 'cat', lv: ['st'], run: (_w, us, _lv, ix) => ctlLayer(us, ix, 'U') },
   lower: { hu: 'az alsóház többsége', unit: '', kind: 'cat', lv: ['st'], run: (_w, us, _lv, ix) => ctlLayer(us, ix, 'L') },
-  tri: { hu: 'egységes vagy megosztott tagállami kormányzás', unit: '', kind: 'cat', lv: ['st'], run: (_w, us, _lv, ix) => { const C = catter(us), bs = new Uint8Array(ix.length), v = F64(ix, (i, k) => { if (!isSt(us, i)) return NaN; const t = us.st[i].tri; bs[k] = BCODE((['U', 'L'] as const).every((q) => ['doc', 'none'].includes(chamberBasis(us, i, q))) && SE.holder(us, OF.st('G', i))?.doc ? 'doc' : 'sim'); return t ? C.of(t) : C.add('div', 'megosztott vagy nem értelmezhető', '#8a8f98'); }); return { v, bs, cats: C.cats }; } },
-  sen: { hu: 'a két szenátor pártja', unit: '', kind: 'cat', lv: ['st'], run: (_w, us, _lv, ix) => { const C = catter(us), bs = new Uint8Array(ix.length), v = F64(ix, (i, k) => { const S = us.fed.sen.filter((s) => s.st === i); if (!S.length) return NaN; bs[k] = BCODE(S.every((s) => s.doc) ? 'doc' : 'sim'); return S.every((s) => s.h && s.p === S[0].p) ? C.of(S[0].p) : C.add('mix', 'különböző pártok vagy betöltetlen hely', '#8a8f98'); }); return { v, bs, cats: C.cats }; } },
+  tri: { hu: 'egységes vagy megosztott tagállami kormányzás', unit: '', kind: 'cat', lv: ['st'], run: (_w, us, _lv, ix) => { const C = catter(us), bs = new Uint8Array(ix.length), v = F64(ix, (i, k) => { if (!isSt(us, i)) { bs[k] = BCODE('doc'); return C.add(ABSENT, 'nem tagállam: nem értelmezhető'); } const t = us.st[i].tri; bs[k] = BCODE((['U', 'L'] as const).every((q) => ['doc', 'none'].includes(chamberBasis(us, i, q))) && SE.holder(us, OF.st('G', i))?.doc ? 'doc' : 'sim'); return t ? C.of(t) : C.add('div', 'megosztott', '#8a8f98'); }); return { v, bs, cats: C.cats }; } },
+  sen: { hu: 'a két szenátor pártja', unit: '', kind: 'cat', lv: ['st'], run: (_w, us, _lv, ix) => { const C = catter(us), bs = new Uint8Array(ix.length), v = F64(ix, (i, k) => { const S = us.fed.sen.filter((s) => s.st === i); if (!S.length) { bs[k] = BCODE('doc'); return C.add(ABSENT, 'nincs szenátora: nem tagállam'); } bs[k] = BCODE(S.every((s) => s.doc) ? 'doc' : 'sim'); return S.every((s) => s.h && s.p === S[0].p) ? C.of(S[0].p) : C.add('mix', 'különböző pártok vagy betöltetlen hely', '#8a8f98'); }); return { v, bs, cats: C.cats }; } },
   ex: { hu: 'a megyei vezető pártja', unit: '', kind: 'cat', lv: ['cty'], run: (_w, us, _lv, ix) => colParty(us, 'ex', ix) },
   sheriff: { hu: 'a seriff pártja', unit: '', kind: 'cat', lv: ['cty'], run: (_w, us, _lv, ix) => colParty(us, 'sh', ix) },
   da: { hu: 'az ügyész pártja', unit: '', kind: 'cat', lv: ['cty'], run: (_w, us, _lv, ix) => colParty(us, 'da', ix) },
@@ -454,11 +484,11 @@ const METRICS: Record<string, Metric> = {
   income: { hu: 'jövedelemszint (az ország átlaga = 1)', unit: 'arány', kind: 'seq', lv: ['st'], run: stVal((us, i) => us.st[i].eco.inc, (us) => after(us, 'm', layerOf('tagállami gazdaság, jövedelem és vándorlás'))) },
   mig: { hu: 'nettó belföldi vándorlás', unit: 'ezrelék/év', kind: 'seq', lv: ['st'], run: stVal((us, i) => us.st[i].eco.mig, (us) => after(us, 'm', layerOf('tagállami gazdaság, jövedelem és vándorlás'))) },
   fiscal: { hu: 'költségvetési helyzet', unit: 'skála −1…+1', kind: 'seq', lv: ['cty'], run: (_w, us, _lv, ix) => { const a = decQ('cty.fis', us.cty.fis), bs = new Uint8Array(ix.length); return { v: F64(ix, (i, k) => { if (D.countyCols().gov[i] !== 1) return NaN; bs[k] = BCODE(LO.colBasis(us, 'cty.fis', i)); return a[i]; }), bs }; } },
-  seats: { hu: 'képviselőházi helyek száma', unit: 'hely', kind: 'seq', lv: ['st'], run: stVal((us, i) => us.st[i].hs, (us, i) => (isSt(us, i) ? (us.geo.cen > 2020 ? 'sim' : 'doc') : 'none')) },
-  skew: { hu: 'a kongresszusi térkép torzítása', unit: 'különbség', kind: 'div', lv: ['st'], run: (w, us, _lv, ix) => { const p = us.geo.cd, bs = new Uint8Array(ix.length), v = F64(ix, (i, k) => { if ((p.n[i] ?? 0) < 2 || !isSt(us, i)) return NaN; bs[k] = BCODE(leanBasis(us)); return skew(w, p, i); }); return { v, bs, plan: 'cur', note: 'A helyek várható megoszlásának eltérése a szavazataránnyal arányos megoszlástól (modellbecslés).' }; } },
+  seats: { hu: 'képviselőházi helyek száma', unit: 'hely', kind: 'seq', lv: ['st'], run: (_w, us, _lv, ix) => ({ v: F64(ix, (i) => us.st[i].hs), bs: Uint8Array.from(ix, (i) => BCODE(isSt(us, i) && us.geo.cen > 2020 ? 'sim' : 'doc')), note: 'A fővárosnak és a területeknek nincs szavazati jogú képviselője (0 hely).' }) },
+  skew: { hu: 'a kongresszusi térkép torzítása', unit: 'különbség', kind: 'div', lv: ['st'], run: (w, us, _lv, ix) => { const p = us.geo.cd, bs = new Uint8Array(ix.length), v = F64(ix, (i, k) => { if ((p.n[i] ?? 0) < 2 || !isSt(us, i)) return NaN; bs[k] = BCODE(leanBasis(us)); return skew(w, p, i); }); return { v, bs, plan: 'cur', note: 'A helyek várható megoszlásának eltérése a szavazataránnyal arányos megoszlástól.' }; } },
 };
 const placePop = (us: UsState, i: number): number => { const n1 = us.loc.city.length, g = i < n1 ? us.loc.city[i].pg : getQ('t2.pg', us.loc.t2.pg, i - n1), p = D.placeCol('p25')[i]; return grown(p, g); };
-function ctlLayer(us: UsState, ix: Int32Array, k: 'U' | 'L'): Raw { const C = catter(us), bs = new Uint8Array(ix.length), v = F64(ix, (i, q) => { const x = chamberCtl(us, i, k); if (!x || x[1] === 'none') return NaN; bs[q] = BCODE(x[1]); return x[0] === '-' ? C.add('div', 'nincs többség', '#8a8f98') : C.of(x[0]); }); return { v, bs, cats: C.cats }; }
+function ctlLayer(us: UsState, ix: Int32Array, k: 'U' | 'L'): Raw { const C = catter(us), bs = new Uint8Array(ix.length), v = F64(ix, (i, q) => { const x = chamberCtl(us, i, k); if (!SE.chamber(us, i, k)) { bs[q] = BCODE('doc'); return C.add(ABSENT, k === 'L' && unicameral(i) ? 'nincs alsóház (egykamarás testület)' : 'nincs ilyen kamara'); } if (!x || x[1] === 'none') return NaN; bs[q] = BCODE(x[1]); return x[0] === '-' ? C.add('div', 'nincs többség', '#8a8f98') : C.of(x[0]); }); return { v, bs, cats: C.cats }; }
 /** A dokumentált társadalmi profil mutatói `x:<kulcs>` néven. */
 function profileMetric(key: string): Metric | null {
   const P = D.profileKeys().find((p) => p.key === key); if (!P) return null;
@@ -496,8 +526,8 @@ export function layer(w: World, lv: Lv, metric: string, parent?: number, o: Laye
     let b = 1; for (let k = 2; k < 5; k++) if (cnt[k] > cnt[b]) b = k; const B = cnt[b] ? LAYER_BASES[b] : 'none';
     const out: Layer = { lv, metric, hu: M.hu, unit: M.unit, kind: M.kind, b: B, label: BASIS_LABEL[B], ix, v: r.v, bs, none }; if (parent !== undefined) out.parent = parent; if (r.m) out.m = r.m; if (r.y) out.y = r.y; if (r.plan) out.plan = r.plan; if (r.note) out.note = r.note;
     if (M.kind === 'cat') { const c = new Array<number>(r.cats!.length).fill(0); for (const x of r.v) if (x === x) c[x]++; out.cats = r.cats!.map((x, i) => ({ ...x, n: c[i] })); }
-    else if (M.kind === 'div') { out.cuts = DIV_CUTS; out.pos = partyTag(us, us.env.top[0]); out.neg = partyTag(us, us.env.top[1]); }
-    else { const s = Float64Array.from(r.v.filter((x) => x === x)).sort(), q: number[] = []; if (s.length) { out.lo = s[0]; out.hi = s[s.length - 1]; for (let k = 1; k < 5; k++) { const x = s[Math.floor((k * s.length) / 5)]; if (!q.length || x > q[q.length - 1]) q.push(x); } } out.cuts = q; }
+    else if (M.kind === 'div') { out.cuts = M.cuts ?? DIV_CUTS; out.pos = partyTag(us, us.env.top[0]); out.neg = partyTag(us, us.env.top[1]); }
+    else { if (r.zero && r.v.some((x) => x === 0)) out.zero = r.zero; const s = Float64Array.from(r.v.filter((x) => x === x && !(out.zero && x === 0))).sort(), q: number[] = []; if (s.length) { out.lo = s[0]; out.hi = s[s.length - 1]; for (let k = 1; k < 5; k++) { const x = s[Math.floor((k * s.length) / 5)]; if (!q.length || x > q[q.length - 1]) q.push(x); } } out.cuts = q; }
     return out;
   });
 }
@@ -505,6 +535,47 @@ export function layer(w: World, lv: Lv, metric: string, parent?: number, o: Laye
 const sitting = (us: UsState, st?: number): Int32Array => { const o: number[] = []; us.fed.hou.forEach((s, i) => { if (st === undefined || s.st === st) o.push(i); }); return Int32Array.from(o); };
 /** Az ülésező Kongresszus egy helyének egységkulcsa a `winner` réteg sorából (a beosztás: `cur`). */
 export const houseUnit = (us: UsState, i: number): string => { const s = us.fed.hou[i]; return s ? `cd:${USPS[s.st]}-${s.d}` : ''; };
+
+// ---------------------------------------------------------------- alakzatok a térképhez
+/** Egy térképréteg sorainak egységkulcsai (`ix` sorrendjében), a réteg saját beosztása szerint: a `winner` körzeti rétegében az ülésező Kongresszus helyei, máshol a `unitKey`. A réteggel együtt megmarad. */
+const KEYS = new WeakMap<Layer, string[]>();
+export function layerKeys(w: World, l: Layer): string[] { let k = KEYS.get(l); if (!k) { const us = usOf(w); KEYS.set(l, (k = Array.from(l.ix, (i) => (l.lv === 'cd' && l.metric === 'winner' ? houseUnit(us, i) : unitKey(w, l.lv, i))))); } return k; }
+/** A térképen rajzolható szintek (a településnek pontja van: `placePoints`; az iskolakörzetnek nincs alakzata). */
+export type ShapeLv = 'st' | 'cty' | 'cd' | 'su' | 'sl';
+/**
+ * Egy szint kirajzolható egységei az egész országban vagy egy tagállamban: `keys` az egységkulcsok, `n` a megnevezések, `short` a térképi feliratok, `st` a tagállamok, `pieces` egységenként a rajzolható darabok,
+ * `at` darabonként az egység sorszáma ebben a listában (−1: nincs itt egysége). `b`: a határok eredete (`doc` hivatalos beosztás, `sim` szimulált újrarajzolás). Az egység határa: `outline(pieces[k])`.
+ * Ugyanaz a tárgy jön vissza, amíg a beosztás nem változik: a felület ehhez kötheti a kész útvonalakat.
+ */
+export interface MapShapes { lv: ShapeLv; parent?: number; keys: string[]; n: string[]; short: string[]; st: Uint8Array; pieces: Int32Array[]; at: Int32Array; b: VBasis }
+const FIXED = new Map<string, MapShapes>(), CDMAPS = new WeakMap<UsState, Map<string, { parts: DistrictShapes[]; out: MapShapes }>>();
+function shapesOf(lv: ShapeLv, parent: number | undefined, L: { key: string; n: string; short: string; st: number; pc: Int32Array }[], b: VBasis): MapShapes {
+  const at = new Int32Array(D.pieceCount()).fill(-1); L.forEach((x, k) => { for (const p of x.pc) at[p] = k; });
+  return { lv, ...(parent === undefined ? {} : { parent }), keys: L.map((x) => x.key), n: L.map((x) => x.n), short: L.map((x) => x.short), st: Uint8Array.from(L, (x) => x.st), pieces: L.map((x) => x.pc), at, b };
+}
+export function mapShapes(w: World, lv: ShapeLv, parent?: number, plan: PlanSel = 'run'): MapShapes {
+  const us = usOf(w), id = `${lv}|${parent ?? ''}`;
+  if (lv !== 'cd') {
+    let o = FIXED.get(id); if (o) return o; const g = ({ st: 'st', cty: 'cty', su: 'sldu', sl: 'sldl' } as const)[lv], lab = lv === 'su' || lv === 'sl' ? D.districtCols(lv).label : null;
+    const L = [...rowsOf(us, w, lv, parent)].map((i) => { const key = unitKey(w, lv, i), u = key ? unitRef(w, key) : null; return u ? { key, n: u.n, short: lv === 'st' ? USPS[i] : lab ? lab[i].slice(3) : D.countyCols().short[i], st: u.st, pc: D.unitPieces(g, i) } : null; }).filter((x) => !!x);
+    FIXED.set(id, (o = shapesOf(lv, parent, L, 'doc'))); return o;
+  }
+  return slowly(w, `shapes|${plan}|${parent ?? ''}`, () => {
+    const sts = parent === undefined ? Array.from({ length: 56 }, (_, s) => s) : [parent], parts = sts.map((s) => districtShapes(w, s, plan)); let m = CDMAPS.get(us); if (!m) CDMAPS.set(us, (m = new Map()));
+    const hit = m.get(`${plan}|${id}`); if (hit && hit.parts.every((p, i) => p === parts[i] || (!p.n && !parts[i].n))) return hit.out;
+    const L = parts.flatMap((p, i) => p.pieces.map((pc, d) => ({ key: `cd:${USPS[sts[i]]}-${d + 1}`, n: p.n === 1 ? `${stateName(sts[i])} egyetlen körzete` : `${stateName(sts[i])} ${d + 1}. körzete`, short: p.n === 1 ? USPS[sts[i]] : String(d + 1), st: sts[i], pc }))), sim = parts.some((p) => p.n && p.b === 'sim');
+    const out = shapesOf(lv, parent, L, sim ? 'sim' : L.length ? 'doc' : 'none'); m.set(`${plan}|${id}`, { parts, out }); return out;
+  });
+}
+/** A település vagy az iskolakörzet fő megyéjének kulcsa a táblázatból (nem a pont helyéből); más egységnél üres. Rögzített adat. */
+export function homeCounty(w: World, key: string): string { const u = unitRef(w, key); return u?.lv === 'pl' ? 'cty:' + D.placeCol('cty')[u.i] : u?.lv === 'sd' ? 'cty:' + D.schoolCol('cty')[u.i] : ''; }
+/** A települések térképi pontjai a `pl` réteg soraival (az ország: a nagyvárosok; egy tagállam: minden település), népesség szerint csökkenő sorrendben. `x`, `y`: vászon-km a hivatalos belső pontból; `cty`: a táblázat szerinti fő megye. Rögzített adat. */
+export interface PlacePoints { ix: Int32Array; keys: string[]; n: string[]; x: Float64Array; y: Float64Array; cty: Int32Array; pop: Float64Array }
+const POINTS = new Map<number, PlacePoints>();
+export function placePoints(w: World, st?: number): PlacePoints {
+  let o = POINTS.get(st ?? -1); if (o) return o; const q = D.placeXY(), c = D.placeCol('cty'), p = D.placeCol('p25'), ix = rowsOf(usOf(w), w, 'pl', st).slice().sort((a, b) => p[b] - p[a] || a - b);
+  POINTS.set(st ?? -1, (o = { ix, keys: Array.from(ix, (i) => 'pl:' + i), n: Array.from(ix, placeName), x: Float64Array.from(ix, (i) => q.x[i]), y: Float64Array.from(ix, (i) => q.y[i]), cty: Int32Array.from(ix, (i) => c[i]), pop: Float64Array.from(ix, (i) => p[i]) })); return o;
+}
 
 // ================================================================ egységlap
 /** Egy párt súlya az egységben: várható szavazatarány, és a párt előválasztói között az áramlatok megoszlása. */
@@ -532,14 +603,14 @@ function socialRows(us: UsState, u: UnitRef, plan: UsPlan): Row[] {
 }
 const NOW: readonly [D.NowKey, string, string, number, number][] = [
   ['gq', 'folyó áras GDP (évesített)', 'millió dollár', 1, 2026], ['mhi', 'a háztartások mediánjövedelme', 'dollár', 1, 2025], ['une', 'munkanélküliségi ráta (ACS)', 'arány', 0.001, 2025], ['lfp', 'munkaerő-piaci részvétel', 'arány', 0.001, 2025], ['pov', 'szegénységi ráta', 'arány', 0.001, 2025],
-  ['gini', 'Gini-együttható', 'skála 0–1', 0.001, 2025], ['mhv', 'a saját tulajdonú lakások mediánértéke', 'dollár', 1, 2025], ['rent', 'a bruttó lakbér mediánja', 'dollár/hó', 1, 2025], ['unins', 'egészségbiztosítás nélküliek aránya', 'arány', 0.001, 2025], ['rpp', 'árszint (az ország = 1)', 'arány', 0.001, 2025],
+  ['gini', 'Gini-együttható', 'skála 0–1', 0.001, 2025], ['mhv', 'a saját tulajdonú lakások mediánértéke', 'dollár', 1, 2025], ['rent', 'a bruttó lakbér mediánja', 'dollár/hó', 1, 2025], ['unins', 'egészségbiztosítás nélküliek aránya', 'arány', 0.001, 2025], ['rpp', 'árszint (az ország = 1)', 'viszonyszám', 0.001, 2025],
   ['og', 'az olaj- és gázkitermelés aránya a GDP-ben', 'arány', 0.0001, 2025], ['fg', 'a szövetségi kormányzat aránya a GDP-ben', 'arány', 0.0001, 2025],
 ];
 function stateEcon(us: UsState, st: number): Row[] {
   const e = us.st[st].eco, B = after(us, 'm', layerOf('tagállami gazdaság, jövedelem és vándorlás')), o: Row[] = [
-    { k: 'g', hu: 'növekedési többlet az országoshoz képest', unit: 'arány/év', x: val(e.g, B) }, { k: 'u', hu: 'a munkanélküliség eltérése az országostól', unit: 'arány', x: val(e.u, B) }, { k: 'inc', hu: 'jövedelemszint (az ország átlaga = 1)', unit: 'arány', x: val(e.inc, B) }, { k: 'mig', hu: 'nettó belföldi vándorlás', unit: 'ezrelék/év', x: val(e.mig, B) }];
+    { k: 'g', hu: 'növekedési többlet az országoshoz képest', unit: 'arány/év', x: val(e.g, B) }, { k: 'u', hu: 'a munkanélküliség eltérése az országostól', unit: 'arány', x: val(e.u, B) }, { k: 'inc', hu: 'jövedelemszint (az ország átlaga = 1)', unit: 'viszonyszám', x: val(e.inc, B) }, { k: 'mig', hu: 'nettó belföldi vándorlás', unit: 'ezrelék/év', x: val(e.mig, B) }];
   for (const [k, hu, unit, m, y] of NOW) o.push({ k: 'now.' + k, hu, unit, x: packVal(D.stNow(k)[st], 'economy', 'now.' + k, { k: m, y }) });
-  const sy = D.sectorYears('g'), y = sy.y0 + sy.n - 1; D.ECON_SECTORS.forEach((s, i) => o.push({ k: 'sec.' + s, hu: `a GDP megoszlása: ${D.ECON_SECTOR_HU[s]}`, unit: 'arány', x: packVal(D.gdpShare(st, i, y), 'economy', 'sec.g', { y }) })); return o;
+  const sy = D.sectorYears('g'), y = sy.y0 + sy.n - 1; D.ECON_SECTORS.forEach((s, i) => o.push({ k: 'sec.' + s, hu: `a GDP megoszlása: ${D.ECON_SECTOR_HU[s]}`, unit: 'arány', x: packVal(D.gdpShare(st, i, y), 'economy', 'sec.g', { y, k: 0.001 }) })); return o;
 }
 function localEcon(us: UsState, u: UnitRef): Row[] {
   const o: Row[] = [];
@@ -583,20 +654,20 @@ export function unitSheet(w: World, key: string): UnitSheet | null {
       results: unitResults(us, u), history: u.lv === 'st' || u.lv === 'cty' ? presYears(us).filter((y) => u.lv === 'st' || y.cty).map(({ y }) => { const r = presMargin(us, u.lv, Int32Array.of(u.i), y); return { y, x: val(r.v[0], typeof r.bs === 'string' ? r.bs : LAYER_BASES[r.bs[0]], { y }) }; }) : [],
       rules: u.lv === 'st' ? ruleList(w, u.i, { diff: true }) : [], next: nextElections(w, u.lv === 'us' ? undefined : key),
     };
-    if (u.lv === 'cd' || u.lv === 'su' || u.lv === 'sl') out.note = u.lv === 'cd' && plan !== us.geo.cd ? `${DISTRICT_NOTE} A profil a következő Kongresszustól hatályos beosztásra vonatkozik, a betöltő az ülésező Kongresszus azonos számú körzetéé.` : DISTRICT_NOTE; else if (small) out.note = 'A 25 000 főnél kisebb településekre nincs pártállás-becslés.'; else if (u.lv === 'sd') out.note = 'Az iskolakörzet politikai képe a megyéjéé (modellbecslés).'; return out;
+    if (u.lv === 'cd' || u.lv === 'su' || u.lv === 'sl') out.note = u.lv === 'cd' && plan !== us.geo.cd ? `${DISTRICT_NOTE} A profil a következő Kongresszustól hatályos beosztásra vonatkozik, a betöltő az ülésező Kongresszus azonos számú körzetéé.` : DISTRICT_NOTE; else if (small) out.note = 'A 25 000 főnél kisebb településekre nincs pártállás-becslés.'; else if (u.lv === 'sd') out.note = 'Az iskolakörzet politikai képe a megyéjéé.'; return out;
   });
 }
 const cdPop = (w: World, u: UnitRef): { v: Float64Array; bs: Uint8Array; y?: number } | null => { const l = layer(w, 'cd', 'pop', u.st); if (!l) return null; const k = l.ix.indexOf(u.i); return k < 0 ? null : { v: l.v.subarray(k, k + 1), bs: l.bs.subarray(k, k + 1), ...(l.y ? { y: l.y } : {}) }; };
 
 // ================================================================ szabályok
 /** Egy szabály: megnevezés, érték felirattal, eredet. `was`: a kezdőnapi érték, ha a szimuláció megváltoztatta; `lock`: eddig a napig alkotmányba foglalt; `diff`: eltér a kezdőnapi értéktől. */
-export interface RuleRow { /** a változtatás naplózott okai és forrása, amíg a bejegyzés a naplóban megvan (`ruleDiffs`) */ why?: string[]; by?: string; k: string; hu: string; grp: string; x: Val<string>; raw: number | string; day?: number; was?: string; lock?: number; diff?: 1 }
+export interface RuleRow { /** a változtatás naplózott okai és forrása, amíg a bejegyzés a naplóban megvan (`ruleDiffs`) */ why?: string[]; by?: string; /** a közös döntés másik szabályának neve vagy a kiváltó esemény, ha az ok onnan való */ via?: string; k: string; hu: string; grp: string; x: Val<string>; raw: number | string; day?: number; was?: string; lock?: number; /** a zárolás szövege: alkotmányba foglalt szabály (törvénnyel nem írható felül) vagy népszavazással elfogadott törvény (két évig védett) */ lockHu?: string; diff?: 1 }
 /** A szabály kezdőnapi értéke (a szimulált reformok nélkül). */
 function baseRule(us: UsState, scope: number, key: string): number | string { const s = (SIM_RULES as Record<string, { def: number | string }>)[key]; if (s) return s.def; if (us.d0 >= D.AS_OF_DAY) return scope < 0 ? D.fedRuleValue(key as D.FedRuleKey) : D.stRuleValue(scope, key as D.StRuleKey); return D.ruleAt(scope, key, us.d0)!.v; }
 function ruleRow(w: World, us: UsState, scope: number, key: string): RuleRow {
   const k = key as StKey & FedKey, i = ruleInfo(w, scope, k), l = ruleLabelOf(scope, k, i.v), sim = i.src === 'sim', lock = scope >= 0 ? us.st[scope].lock?.[key] : undefined, grp = Object.hasOwn(SIM_RULES, key) ? 'sim' : D.ruleKeyDef(scope, key)?.grp ?? '';
   const o: RuleRow = { k: key, hu: l.hu, grp, x: val(l.v ?? String(i.v), cellBasis(w, scope, key), sim ? undefined : { g: i.grade, ...(i.sid ? { src: [i.sid] } : {}) }), raw: i.v };
-  if (i.day !== undefined) o.day = i.day; if (lock !== undefined) o.lock = lock; if (sim) { o.diff = 1; o.was = ruleLabelOf(scope, k, baseRule(us, scope, key)).v ?? ''; } return o;
+  if (i.day !== undefined) o.day = i.day; if (lock !== undefined) { o.lock = lock; o.lockHu = lock - w.day > 3653 ? 'alkotmányba foglalva: törvénnyel nem, csak új alkotmánymódosítással változtatható' : `népszavazással elfogadva: törvénnyel ${isoHu(lock)} előtt nem módosítható`; } if (sim) { o.diff = 1; o.was = ruleLabelOf(scope, k, baseRule(us, scope, key)).v ?? ''; } return o;
 }
 /** A szabálycsoportok felirata. */
 export const RULE_GROUP_HU: Readonly<Record<string, string>> = { ...D.RULE_GROUPS, sim: 'csak a szimulációban értelmezett szabályok (modellfeltevések)' };
@@ -606,9 +677,13 @@ export function ruleList(w: World, scope: number, o: { diff?: boolean } = {}): R
 }
 /** A szabályváltozás naplóbejegyzése: azonos nap, hatókör és megnevezés. */
 function ruleCause(us: UsState, scope: number, r: RuleRow): { why?: string[]; by?: string } { if (r.day === undefined) return {}; const e = us.log.e.find((x) => x.d === r.day && (scope < 0 ? x.k === 'reform' : x.k === 'st.rule' && x.u === USPS[scope]) && x.t.includes(r.hu)) , h = e ? undefined : us.evo.h.find((x) => x.d === r.day && x.k === 'rule' && (x.st ?? -1) === scope && x.t.includes(r.hu)); return e ? { why: entryText(us, e).why, by: SRC_HU[e.src] } : h ? { why: h.why, by: SRC_HU.sim } : {}; }
+/** Az egyetlen döntéssel, közös bejegyzéssel változó szabálypárok (a states.ts együtt módosítja őket): a pár második tagjának oka az elsőé. */
+const RULE_TWIN: Readonly<Record<string, string>> = { 'prim.type.sen': 'prim.type', 'prim.type.house': 'prim.type', 'leg.limit.u': 'leg.limit.l', 'red.cong': 'red.leg' };
 /** Minden szabály, amely a szimulációban eltér a kezdőnapi értékétől, hatókörönként (szövetségi: `st` = −1), a legfrissebb elöl. */
 export function ruleDiffs(w: World): (RuleRow & { st: number; stHu: string })[] {
-  return slowly(w, 'rulediff', (us) => { const o: (RuleRow & { st: number; stHu: string })[] = []; for (let s = -1; s < 56; s++) for (const r of ruleList(w, s, { diff: true })) if (r.diff) o.push({ ...r, ...ruleCause(us, s, r), st: s, stHu: s < 0 ? 'szövetségi' : stateName(s) }); return o.sort((a, b) => (b.day ?? 0) - (a.day ?? 0) || a.st - b.st || (a.k < b.k ? -1 : 1)); });
+  return slowly(w, 'rulediff', (us) => { const o: (RuleRow & { st: number; stHu: string })[] = []; for (let s = -1; s < 56; s++) for (const r of ruleList(w, s, { diff: true })) if (r.diff) o.push({ ...r, ...ruleCause(us, s, r), st: s, stHu: s < 0 ? 'szövetségi' : stateName(s) });
+    for (const r of o) if (!r.why && r.day !== undefined) { const t = o.find((x) => x.st === r.st && x.day === r.day && x.k === RULE_TWIN[r.k] && x.why), e = t ? undefined : r.k === 'states' || r.k === 'ec.dc' || r.k === 'status.cong' ? us.evo.h.find((x) => x.d === r.day && x.k === 'admit' && (r.st < 0 || x.st === undefined || x.st === r.st)) : undefined; if (t) { r.why = t.why; r.by = t.by; r.via = t.hu; } else if (e) { r.why = e.why; r.by = SRC_HU.sim; r.via = e.t; } }
+    return o.sort((a, b) => (b.day ?? 0) - (a.day ?? 0) || a.st - b.st || (a.k < b.k ? -1 : 1)); });
 }
 
 // ================================================================ szövetségi szint
@@ -695,21 +770,25 @@ export function congress(w: World): { no: number; from: number; next: number; h:
 export interface PresidencyView {
   pres: OfficeRow; vp: OfficeRow; state: 'full' | 'acting' | 'vacant'; stateHu: string; term: { from: number; until: number; no: number }; adm?: { p: PartyTag; d: number };
   approval: Val; approvalNote: string; parts: Row[]; history: { d: number; lead: number; ap: number }[];
-  succession: { of: OfficeKey; title: string; h: PersonRef }[]; cabinet: CabinetRow[]; cabinetN: [number, number, number];
+  succession: { of: OfficeKey; /** a tisztség, amelynek jogán a sorban áll (a két kongresszusi vezetőnél a vezetői tisztség) */ title: string; /** a kongresszusi vezető saját helye */ seat?: string; h: PersonRef; hb: HolderBasis }[]; cabinet: CabinetRow[]; cabinetN: [number, number, number]; /** a posztok száma a betöltés módja szerint */ cabinetHu: string;
   programme: { axis: string; x: Val }[] | null; blockage: Val; orders: { n: number; d: number; domHu: string; from: number; to: number; p: PartyTag; note: string; b: 'sim' }[];
 }
-export interface CabinetRow { k: string; of: OfficeKey; hu: string; h: PersonRef; stt: 'conf' | 'act' | 'vac'; sttHu: string; since: number; hb: HolderBasis; p: PartyTag; doc?: string; rejected?: number }
+export interface CabinetRow { k: string; of: OfficeKey; hu: string; h: PersonRef; stt: 'conf' | 'act' | 'vac'; sttHu: string; /** szenátusi megerősítés nélkül kinevezett (`app`), illetve dokumentált betöltő ismeretlen megerősítési nappal (`in`) külön jelölve */ kind: 'conf' | 'app' | 'in' | 'act' | 'vac'; since: number; hb: HolderBasis; p: PartyTag; doc?: string; rejected?: number }
 export const AXES_HU: readonly string[] = ['gazdaság', 'társadalmi kérdések', 'rend', 'nemzet és nyitottság'];
 export const STYLES_HU: readonly string[] = ['demokratikus elkötelezettség', 'populizmus', 'radikalizmus', 'jogállami elkötelezettség'];
+const LEAD_TITLE = { spk: 'a Képviselőház elnöke', ppt: 'a Szenátus ideiglenes elnöke' } as const;
 const AP_PARTS: readonly string[] = ['gazdaság', 'közhangulat', 'kezdeti bizalom', 'a kormányzás kopása', 'összezárás', 'leállás és válság', 'szakpolitikai túllövés', 'egyéb ingadozás'];
 const STT_HU = { conf: 'megerősített', act: 'megbízott', vac: 'betöltetlen' } as const;
+/** A szenátusi megerősítés nélkül betölthető posztok és a dokumentált betöltők megerősítésének jelzése az adatcsomagból (`basis`: 0 dokumentált megerősítés, 1 hivatalban, a megerősítés napja nincs a forrásokban, 2 nem kell megerősítés). */
+type CabStt = 'conf' | 'app' | 'in' | 'act' | 'vac';
+const CAB_HU: Readonly<Record<CabStt, [string, string]>> = { conf: [STT_HU.conf, 'megerősített'], app: ['kinevezett', 'szenátusi megerősítés nélkül kinevezett'], in: ['hivatalban', 'hivatalban lévő, a megerősítés napja nem dokumentált'], act: [STT_HU.act, 'megbízott'], vac: [STT_HU.vac, 'betöltetlen'] };
 export function presidency(w: World): PresidencyView {
   return daily(w, 'pres', (us) => {
     const F = us.fed, s = EX.presidency(us), adm = us.x?.executive?.adm, B = after(us, 'w', 'asm'), prog = EX.programme(us), rej = us.x?.executive?.rej ?? {};
-    const cabinet = F.cab.map((c): CabinetRow => { const of = OF.cab(c.k), b = officeBrief(us, of)!, d = c.doc ? D.cabinetSeats().find((x) => x.post.code === c.k) : undefined, o: CabinetRow = { k: c.k, of, hu: postHu(c.k), h: b.h, stt: c.stt, sttHu: STT_HU[c.stt], since: c.since, hb: b.hb, p: b.p }; if (d && d.confirmed !== null) o.doc = `a Szenátus megerősítette: ${isoHu(d.confirmed)}${d.yeas >= 0 ? ` (${d.yeas} igen, ${d.nays} nem)` : ''}`; if (rej[of]) o.rejected = rej[of]; return o; });
+    const cabinet = F.cab.map((c): CabinetRow => { const of = OF.cab(c.k), b = officeBrief(us, of)!, d = c.doc ? D.cabinetSeats().find((x) => x.post.code === c.k) : undefined, kd: CabStt = c.stt !== 'conf' ? c.stt : D.cabinetSeats().find((x) => x.post.code === c.k)?.basis === 2 ? 'app' : d && d.confirmed === null ? 'in' : 'conf', o: CabinetRow = { k: c.k, of, hu: postHu(c.k), h: b.h, stt: c.stt, sttHu: CAB_HU[kd][0], kind: kd, since: c.since, hb: b.hb, p: b.p }; if (d && d.confirmed !== null) o.doc = `a Szenátus megerősítette: ${isoHu(d.confirmed)}${d.yeas >= 0 ? ` (${d.yeas} igen, ${d.nays} nem)` : ''}`; else if (kd === 'app') o.doc = 'a poszthoz nem kell szenátusi megerősítés'; else if (kd === 'in') o.doc = 'a szenátusi megerősítés napja: nincs dokumentált adat'; if (rej[of]) o.rejected = rej[of]; return o; });
     const o: PresidencyView = {
       pres: officeRow(w, 'P')!, vp: officeRow(w, 'VP')!, state: s, stateHu: s === 'full' ? 'hivatalban lévő elnök' : s === 'acting' ? 'ügyvezető elnök az utódlási rend alapján' : 'az elnöki tisztség betöltetlen', term: { ...F.term }, approval: val(us.env.ap, B), approvalNote: APPROVAL_NOTE, parts: AP_PARTS.map((hu, i) => ({ k: 'ap' + i, hu, unit: 'pont', x: val(us.env.apd[i], B) })),
-      history: us.env.h.map(([d, lead, ap]) => ({ d, lead, ap })), succession: EX.succession(us).map((of) => ({ of, title: titleOf(us, of), h: personRef(us, SE.holder(us, of)?.h ?? '') })), cabinet, cabinetN: EX.cabinetState(us),
+      history: us.env.h.map(([d, lead, ap]) => ({ d, lead, ap })), succession: EX.succession(us).map((of) => { const h = SE.holder(us, of)?.h ?? '', k = (['spk', 'ppt'] as const).find((q) => h && F.lead[q] === h && of.startsWith(q === 'spk' ? 'H:' : 'S:')); return { of, title: k ? LEAD_TITLE[k] : titleOf(us, of), ...(k ? { seat: titleOf(us, of) } : {}), h: personRef(us, h), hb: k ? ((b): HolderBasis => (b === 'cont' ? 'sim' : b ?? 'none'))(CG.leadInfo(us, k)?.s) : officeBrief(us, of)?.hb ?? 'none' }; }), cabinet, cabinetN: EX.cabinetState(us), cabinetHu: (Object.keys(CAB_HU) as CabStt[]).map((k) => [cabinet.filter((c) => c.kind === k).length, CAB_HU[k][1]] as const).filter(([n, t], i) => n > 0 || i > 2).map(([n, t]) => `${n} ${t}`).join(', '),
       programme: prog ? prog.map((x, i) => ({ axis: AXES_HU[i], x: val(x, after(us, 'm', 'asm'), { note: PE.isReal(F.pres.h) ? 'a hivatalt betöltő párt programja, nem személyes álláspont' : 'a párt és az áramlat programja' }) })) : null, blockage: val(EX.blockage(w), after(us, 'w', 'est')),
       orders: EX.orders(us).map((e) => ({ n: e.n, d: e.d, domHu: SS.DOMAIN_HU[e.dom].hu, from: e.from, to: e.to, p: partyTag(us, e.p), note: e.ok ? 'a bíróság helybenhagyta' : e.c ? 'bíróság előtt megtámadva' : 'hatályban', b: 'sim' as const })),
     };
@@ -762,7 +841,7 @@ export interface FedStateView { power: { dom: number; hu: string; x: Val }[]; co
 export function fedState(w: World): FedStateView {
   return slowly(w, 'fedstate', (us) => {
     const X = us.x?.federalism, B = after(us, 'm', 'asm'), o: FedStateView = { power: DOMAINS.map((_, d) => ({ dom: d, hu: SS.DOMAIN_HU[d].hu, x: val(FS.power(us, d), FS.pwSrc(us, d)) })), conflicts: FS.conflicts(us, 15).filter((c) => c[1] > 0).map(([st, x]) => ({ st, hu: stateName(st), x: val(x, B) })),
-      disputes: (X?.d ?? []).map((d) => ({ st: d.st, hu: `${stateName(d.st)} megtagadta a közreműködést`, domHu: SS.DOMAIN_HU[d.dom].hu, d0: d.d0, ...(d.con !== undefined ? { cond: d.con } : {}) })), suits: (X?.s ?? []).map((s) => ({ t: s.by === 'st' ? `tagállami kereset a szövetségi kormány ellen (vezető egység: ${stateName(s.st)})` : `szövetségi kereset, a perelt egység: ${stateName(s.st)}`, st: s.st, domHu: SS.DOMAIN_HU[s.dom].hu, n: s.n, d0: s.d0, due: s.due, ...(s.c ? { caseId: s.c } : {}) })) };
+      disputes: (X?.d ?? []).map((d) => ({ st: d.st, hu: `${stateName(d.st)} megtagadta a közreműködést`, domHu: SS.DOMAIN_HU[d.dom].hu, d0: d.d0, ...(d.con !== undefined ? { cond: d.con } : {}) })), suits: (X?.s ?? []).map((s) => ({ t: s.by === 'st' ? `tagállami kereset a szövetségi kormány ellen (vezető egység: ${stateName(s.st)})` : `szövetségi kereset, a perelt egység: ${stateName(s.st)}`, st: s.st, domHu: SS.DOMAIN_HU[s.dom].hu, n: s.n, d0: s.d0, due: (s.c && us.fed.sc.doc.find((c) => c.id === s.c)?.due) || s.due /* a Legfelsőbb Bíróság elé került ügyben az ottani döntés napja számít, nem a lezárult alsóbb foké */, ...(s.c ? { caseId: s.c } : {}) })) };
     const f = X?.df; if (f) o.defiance = { hu: 'egy ítélet nyílt megtagadása', of: f.of, title: titleOf(us, f.of), h: personRef(us, f.h), domHu: SS.DOMAIN_HU[f.dom].hu, sev: f.sev, d0: f.d0, why: f.why }; return o;
   });
 }
@@ -773,11 +852,13 @@ export function impeachment(w: World): { of: OfficeKey; title: string; h: Person
 /** Egy tagállami kamara: helyek, pártok, többség, vezetők. `est`: becsült pártú helyek száma; `docTotals`: a dokumentált összesítés, amíg a névsor nem naprakész. */
 export interface StateChamberView {
   st: number; k: 'U' | 'L'; hu: string; n: number; np: boolean; seats: (HemiSeat & { d: string; pb: VBasis })[]; by: SeatCount[]; vac: number; unknown: number; est: number; real: number; cur: { p: PartyTag; cu: string; n: number }[]; ctl: PartyTag[]; ctlHu: string; b: VBasis;
-  docTotals?: { by: { hu: string; n: number }[]; vacant: number; g: D.Grade; note: string }; up: number; upN: number; term: Val; limit: Val; leaders: { k: string; hu: string; h: PersonRef }[]; origins: { hu: string; n: number }[]; next?: { d: number; by: SeatCount[] };
+  docTotals?: { by: { hu: string; n: number }[]; vacant: number; g: D.Grade; note: string }; up: number; upN: number; term: Val; limit: Val; leaders: { k: string; hu: string; h: PersonRef; hb: HolderBasis }[]; origins: { hu: string; n: number }[]; next?: { d: number; by: SeatCount[] };
 }
 const LEADER_ROLE_HU: Readonly<Record<string, string>> = { spk: 'a kamara elnöke', ppt: 'ideiglenes elnök', maj: 'többségi vezető', min: 'kisebbségi vezető' };
 const chamberHu = (st: number, k: 'U' | 'L'): string => (st === DC ? 'városi tanács' : unicameral(st) ? 'egykamarás törvényhozás' : k === 'U' ? 'felsőház' : 'alsóház');
 const colCount = (us: UsState, col: string, b: VBasis): SeatCount[] => { const t = tally(us, col), o = countRows(us, t.seats, b); if (t.ind) o.push({ p: partyTag(us, ''), n: t.ind, b }); if (t.np) o.push({ p: partyTag(us, NONPART), n: t.np, b }); return o.sort((a, b) => b.n - a.n || (a.p.id < b.p.id ? -1 : 1)); };
+/** Egy kamarai vezető eredete: a valós személy a kezdőnapon is hivatalban lévő vezető, vagy a kezdőnap előtt eldőlt változással lépett be; a kitalált a szimulációé. */
+const leaderBasis = (us: UsState, row: number, h: Pid): HolderBasis => (!h || h === UNKNOWN ? 'none' : !PE.isReal(h) ? 'sim' : D.legLeaders().some((l) => l.chamber === row && l.start <= D.HOLDERS_DAY && l.gi === PE.giOf(h)) ? 'doc' : 'pend');
 export function stateChamber(w: World, st: number, k: 'U' | 'L'): StateChamberView | null {
   return slowly(w, `sch|${st}|${k}`, (us) => {
     const c = SE.chamber(us, st, k); if (!c) return null; const ds = seatDistricts(st, k), cur = new Map<string, number>(), org = new Map<string, number>(); let est = 0, real = 0;
@@ -789,9 +870,9 @@ export function stateChamber(w: World, st: number, k: 'U' | 'L'): StateChamberVi
     const t = tally(us, c.p), of = OF.leg(st, k, 0), row = D.stateChamberRow(st, k), ci = row >= 0 ? D.chamberInfo()[row] : undefined, B = chamberBasis(us, st, k), yr = c.up > 0 ? yearOf(c.up) : 0;
     const o: StateChamberView = {
       st, k, hu: chamberHu(st, k), n: c.n, np: c.ctl[0] === NONPART, seats, by: colCount(us, c.p, B), vac: t.vacant, unknown: t.unknown, est, real, cur: [...cur].map(([q, n]) => { const [p, x] = q.split('|'); return { p: partyTag(us, p), cu: curName(us, p, x) ?? 'megszűnt áramlat', n }; }).sort((a, b) => b.n - a.n || (a.cu < b.cu ? -1 : 1)),
-      ctl: c.ctl.map((p) => partyTag(us, p)), ctlHu: c.ctl[0] === NONPART ? 'pártonkívüli kamara' : ctlText(us, c.ctl), b: B, up: c.up, upN: yr ? seatsUp(w, st, k, yr).length : 0, term: termVal(w, of), limit: limitVal(w, of), leaders: keys(c.lead ?? {}).map((q) => ({ k: q, hu: LEADER_ROLE_HU[q] ?? 'vezető', h: personRef(us, c.lead![q]) })), origins: [...org].map(([g, n]) => ({ hu: ORIGIN_HU[g], n })).sort((a, b) => b.n - a.n || (a.hu < b.hu ? -1 : 1)),
+      ctl: c.ctl.map((p) => partyTag(us, p)), ctlHu: c.ctl[0] === NONPART ? 'pártonkívüli kamara' : ctlText(us, c.ctl), b: B, up: c.up, upN: yr ? seatsUp(w, st, k, yr).length : 0, term: termVal(w, of), limit: limitVal(w, of), leaders: keys(c.lead ?? {}).map((q) => ({ k: q, hu: LEADER_ROLE_HU[q] ?? 'vezető', h: personRef(us, c.lead![q]), hb: leaderBasis(us, row, c.lead![q]) })), origins: [...[...org].reduce((m, [g, n]) => { const t = originHu(st, g); return m.set(t, (m.get(t) ?? 0) + n); }, new Map<string, number>())].map(([t, n]) => ({ hu: t, n })).sort((a, b) => b.n - a.n || (a.hu < b.hu ? -1 : 1)),
     };
-    if (est > 0 && ci?.totals2027) o.docTotals = { by: keys(ci.totals2027.by).map((q) => ({ hu: D.partyCode(q)?.hu ?? 'nincs dokumentált adat', n: ci.totals2027!.by[q] })).sort((a, b) => b.n - a.n), vacant: ci.totals2027.vacant, g: ci.totals2027.grade, note: 'A kamara névsora a legutóbbi választása előtti: csak az összesített pártösszetétel dokumentált, az egyes helyek pártja ehhez igazított modellbecslés.' };
+    if (est > 0 && B === 'doc' && ci?.totals2027) o.docTotals = { by: keys(ci.totals2027.by).map((q) => ({ hu: D.partyCode(q)?.hu ?? 'nincs dokumentált adat', n: ci.totals2027!.by[q] })).sort((a, b) => b.n - a.n), vacant: ci.totals2027.vacant, g: ci.totals2027.grade, note: 'A kamara névsora a legutóbbi választása előtti: csak az összesített pártösszetétel dokumentált, az egyes helyek pártja ehhez igazított modellbecslés.' };
     if (c.nx) o.next = { d: c.nx.d, by: colCount(us, c.nx.p, /^A*$/.test(c.nx.y) ? 'est' : 'sim') }; return o;
   });
 }
@@ -821,7 +902,7 @@ const TOPIC_HU: Readonly<Record<string, string>> = { gov: 'intézmények', fin: 
 /** Tagállami adatlap. */
 export interface StateSheet {
   st: number; id: string; hu: string; en: string; k: 'state' | 'dc' | 'terr'; kHu: string; cap: Val<string>; adm: number; unit: UnitSheet; hs: number; ev: number; hsB: VBasis; hsN?: number; evN?: number;
-  gov: { party: PartyTag; u: PartyTag[]; l: PartyTag[]; tri: PartyTag | null; triHu: string; override: boolean; overrideHu: string }; officers: OfficeRow[]; chambers: StateChamberView[]; house: OfficeBrief[]; senate: OfficeBrief[];
+  gov: { party: PartyTag; u: PartyTag[]; l: PartyTag[]; tri: PartyTag | null; triHu: string; /** a kormányzó pártjának és a két kamara többségének közös eredete (a leggyengébb) */ triB: VBasis; override: boolean; overrideHu: string }; officers: OfficeRow[]; chambers: StateChamberView[]; house: OfficeBrief[]; senate: OfficeBrief[];
   approval: Val; approvalNote: string; policy: { dom: number; hu: string; lo: string; hi: string; x: Val; basis: string; pub: Val; mood: Val; fed: Val }[]; overshoot: Val;
   budget: { fy: number; rows: Row[]; late?: 1; cut?: Val; doc: Row[] }; court: { lean: Val; courts: { name: string; seats: Val; d: Val; r: Val; ind: Val; selHu: string; term: Val }[] };
   rules: RuleRow[]; orgs: StateOrg[]; ballots: ReturnType<typeof ballots>; amendments: number; conflict: Val; disputes: FedStateView['disputes']; map: MapState; session: boolean; county: { fis: Val; pol: Val; n: number };
@@ -834,10 +915,11 @@ export function stateSheet(w: World, st: number): StateSheet | null {
     const u = us.st[st]; if (!u) return null; const I = D.stInfo(st), g = SS.stateGov(us, st), tags = (a: readonly string[]): PartyTag[] => a.map((p) => partyTag(us, p)), P = after(us, 'm', layerOf('tagállami szakpolitikai állás')), fs = D.stateCourts().filter((c) => c.st === st), b = u.bud, y = D.finYear();
     const doc = (k: D.FinStateKey, hu: string): Row => ({ k: 'fin.' + k, hu, unit: 'millió dollár', x: packVal(D.stFinState(k)[st], 'economy', 'fin.s.' + k, { y }) }), C = LO.countySummary(us, st), CB = after(us, 'y', 'est'), ty = D.taxYears()[D.taxYears().length - 1];
     const cap = D.gradeAt('units', 'st.cap', st), courtDoc = (v: number): Val => snap(us, packVal(v, 'people-state', 'ct.bd'), ymd(D.AS_OF_DAY).y, `az adatcsomag állapotnapján (${isoHu(D.AS_OF_DAY)}) érvényes összetétel és rend`);
+    const CH = (['U', 'L'] as const).map((k) => stateChamber(w, st, k)).filter((c): c is StateChamberView => !!c), TB: VBasis[] = [...(u.off.G ? [officeBrief(us, OF.st('G', st))?.pb ?? 'none'] : []), ...CH.map((c) => c.b)], triB = (['none', 'sim', 'asm', 'est', 'doc'] as const).find((b) => TB.includes(b)) ?? 'none';
     const o: StateSheet = {
       st, id: u.id, hu: I.hu, en: I.en, k: u.k, kHu: KIND_HU[u.k], cap: I.cap && cap ? val(I.cap, 'doc', { g: cap }) : val<string>(null, 'none'), adm: u.adm, unit: unitSheet(w, 'st:' + st)!, hs: u.hs, ev: u.ev, hsB: apB(us),
-      gov: { party: partyTag(us, u.off.G?.h ? u.off.G.p : UNKNOWN), u: tags(g.u), l: tags(g.l), tri: u.tri ? partyTag(us, u.tri) : null, triHu: u.k !== 'state' ? 'nem értelmezhető' : u.tri ? 'egységes kormányzás' : 'megosztott kormányzás', override: g.override, overrideHu: g.override ? 'a jelenlegi többség a kormányzói vétót felülbírálhatja' : 'a jelenlegi többség a kormányzói vétót nem bírálhatja felül' },
-      officers: unitOffices(us, ref(w, 'st:' + st)).filter((of) => levelOf(of) === 'S').map((of) => officeRow(w, of)!), chambers: (['U', 'L'] as const).map((k) => stateChamber(w, st, k)).filter((c): c is StateChamberView => !!c), house: SE.officesOf(us, 'H', st).map((of) => officeBrief(us, of)!), senate: [...SE.officesOf(us, 'S', st), ...SE.officesOf(us, 'D', st)].map((of) => officeBrief(us, of)!),
+      gov: { party: partyTag(us, u.off.G?.h ? u.off.G.p : UNKNOWN), u: tags(g.u), l: tags(g.l), tri: u.tri ? partyTag(us, u.tri) : null, triHu: u.k !== 'state' ? 'nem értelmezhető' : u.tri ? 'egységes kormányzás' : 'megosztott kormányzás', triB, override: g.override, overrideHu: g.override ? 'a jelenlegi többség a kormányzói vétót felülbírálhatja' : 'a jelenlegi többség a kormányzói vétót nem bírálhatja felül' },
+      officers: unitOffices(us, ref(w, 'st:' + st)).filter((of) => levelOf(of) === 'S').map((of) => officeRow(w, of)!), chambers: CH, house: SE.officesOf(us, 'H', st).map((of) => officeBrief(us, of)!), senate: [...SE.officesOf(us, 'S', st), ...SE.officesOf(us, 'D', st)].map((of) => officeBrief(us, of)!),
       approval: val(u.ap, u.off.G ? after(us, 'm', 'asm') : 'none'), approvalNote: APPROVAL_NOTE, policy: DOMAINS.map((_, d) => ({ dom: d, ...SS.DOMAIN_HU[d], x: val(u.pol[d], P), basis: POLB_HU[SS.polBasis(us, st, d)], pub: val(SS.publicPos(us, st, d), after(us, 'y', 'est')), mood: val(u.mood[d], after(us, 'm', 'est')), fed: val(us.fed.pol[d], CG.polSrc(us, d)) })), overshoot: val(SS.overshoot(us, st), after(us, 'm', 'est')),
       budget: { fy: b.fy, rows: [{ k: 'rev', hu: 'bevétel', unit: 'GDP-arány', x: val(b.rev, SS.budBasis(us, st, 'rev')) }, { k: 'exp', hu: 'kiadás', unit: 'GDP-arány', x: val(b.exp, SS.budBasis(us, st, 'exp')) }, { k: 'res', hu: 'tartalék a kiadás arányában', unit: 'arány', x: val(b.res, SS.budBasis(us, st, 'res')) },
         ...['jövedelemadó', 'forgalmi adó', 'társasági adó', 'egyéb adók'].map((hu, i) => ({ k: 'tax' + i, hu, unit: 'GDP-arány', x: val(b.tax[i], SS.budBasis(us, st, 'tax')) })), ...['oktatás', 'egészségügy', 'egyéb kiadás'].map((hu, i) => ({ k: 'sh' + i, hu: `a kiadás megoszlása: ${hu}`, unit: 'arány', x: val(b.sh[i], SS.budBasis(us, st, 'sh')) }))],
@@ -899,14 +981,15 @@ export function localList(w: World, lv: 'cty' | 'pl' | 'sd', st?: number): { key
 }
 /** Ékezet- és kis-nagybetűérzéketlen alak a kereséshez. */
 const fold = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-let UNAMES: { key: string; f: string; n: string; st: number; w: number; lv: Lv }[] | null = null;
-/** Területi egységek keresése név szerint (tagállam, megye, település, iskolakörzet); a találatok: névkezdet, szint, népesség szerint. */
-export function searchUnits(q: string, n = 30): { key: string; n: string; lv: Lv; lvHu: string; st: number; stHu: string }[] {
+let UNAMES: { key: string; /** a keresett nevek: a rövid és a felületen látható teljes név */ f: string[]; n: string; st: number; w: number; lv: Lv }[] | null = null;
+/** Területi egységek keresése név szerint (tagállam, megye, település, iskolakörzet), a teljes és a rövid néven is; a találatok: pontos név, névkezdet, szint, népesség szerint. `st`: csak egy tagállam egységei (a darabszám vágása előtt szűr). */
+export function searchUnits(q: string, n = 30, st?: number): { key: string; n: string; lv: Lv; lvHu: string; st: number; stHu: string }[] {
   if (!UNAMES) {
-    UNAMES = D.stAll().map((s) => ({ key: 'st:' + s.i, f: fold(`${s.hu} ${s.en} ${s.usps}`), n: s.hu, st: s.i, w: 1e12, lv: 'st' as const })); const C = D.countyCols(), pn = D.placeNames(), ps = D.placeCol('st'), pp = D.placeCol('p25'), sn = D.schoolNames(), ss = D.schoolCol('st'), se = D.schoolCol('enr');
-    C.short.forEach((x, i) => UNAMES!.push({ key: 'cty:' + i, f: fold(x), n: countyName(i), st: C.st[i], w: C.pop20[i], lv: 'cty' })); pn.forEach((x, i) => { if (!D.placeIsOverlay(i)) UNAMES!.push({ key: 'pl:' + i, f: fold(x), n: x, st: ps[i], w: 1e9 + pp[i], lv: 'pl' }); }); sn.forEach((x, i) => UNAMES!.push({ key: 'sd:' + i, f: fold(x), n: x, st: ss[i], w: se[i], lv: 'sd' }));
+    UNAMES = D.stAll().map((s) => ({ key: 'st:' + s.i, f: [fold(s.hu), fold(s.en), fold(s.usps)], n: s.hu, st: s.i, w: 1e12, lv: 'st' as const })); const C = D.countyCols(), pn = D.placeNames(), ps = D.placeCol('st'), pp = D.placeCol('p25'), sn = D.schoolNames(), ss = D.schoolCol('st'), se = D.schoolCol('enr');
+    C.short.forEach((x, i) => UNAMES!.push({ key: 'cty:' + i, f: [fold(x), fold(countyName(i))], n: countyName(i), st: C.st[i], w: C.pop20[i], lv: 'cty' })); pn.forEach((x, i) => { if (!D.placeIsOverlay(i)) UNAMES!.push({ key: 'pl:' + i, f: [fold(x)], n: x, st: ps[i], w: 1e9 + pp[i], lv: 'pl' }); }); sn.forEach((x, i) => UNAMES!.push({ key: 'sd:' + i, f: [fold(x)], n: x, st: ss[i], w: se[i], lv: 'sd' }));
   }
-  const f = fold(q.trim()); if (f.length < 2) return []; return UNAMES.filter((u) => u.f.includes(f)).sort((a, b) => Number(b.f.startsWith(f)) - Number(a.f.startsWith(f)) || b.w - a.w).slice(0, n).map((u) => ({ key: u.key, n: u.n, lv: u.lv, lvHu: LV_HU[u.lv], st: u.st, stHu: stateName(u.st) }));
+  const f = fold(q.trim()); if (f.length < 2) return []; const rank = (L: readonly string[]): number => { let b = 3; for (const x of L) b = Math.min(b, x === f ? 0 : x.startsWith(f) ? 1 : x.includes(f) ? 2 : 3); return b; };
+  return UNAMES.flatMap((u) => { if (st !== undefined && u.st !== st) return []; const r = rank(u.f); return r < 3 ? [{ u, r }] : []; }).sort((a, b) => a.r - b.r || b.u.w - a.u.w).slice(0, n).map(({ u }) => ({ key: u.key, n: u.n, lv: u.lv, lvHu: LV_HU[u.lv], st: u.st, stHu: stateName(u.st) }));
 }
 
 // ================================================================ választások
@@ -914,23 +997,30 @@ export const DUE_HU: Readonly<Record<DueKind, string>> = {
   plan: 'új kongresszusi körzetbeosztás hatályba lépése', pend: 'a kezdőnap előtt eldőlt változás', term: 'hivatalba lépés', sess: 'az új törvényhozás megalakulása', pprim: 'elnöki előválasztás', prim: 'tagállami és kongresszusi előválasztás', prun: 'az előválasztás második fordulója', conv: 'elnökjelölő konvenció', gen: 'általános választás', runoff: 'második forduló', special: 'időközi vagy eltérő napú választás', local: 'helyi választás', cert: 'az eredmény hitelesítése', recount: 'újraszámlálás lezárása',
   ecmeet: 'az elektorok szavazása', eccount: 'az elektori szavazatok kongresszusi összeszámlálása', contingent: 'kongresszusi döntés az elnökről', inaug: 'elnöki beiktatás', fund: 'a szövetségi finanszírozás határideje', debt: 'az adósságplafon elérésének számított napja', census: 'népszámlálás', apport: 'a képviselőházi helyek újraelosztása', redist: 'körzetrajzolás', scterm: 'a Legfelsőbb Bíróság ülésszakának vége', rat: 'az alkotmánymódosítás megerősítési határideje', ballot: 'népszavazás',
 };
-export interface CalRow { d: number; k: DueKind; hu: string; t: string; lv: UsLevel; st: number; key: string }
+/** `t`: az esemény vagy az érintett egység, `hu`: a tétel fajtája (azonos a címmel, ha nincs külön mondanivalója), `b`: a nap eredete (`pend`: a kezdőnap előtt eldőlt változás napja). */
+export interface CalRow { d: number; k: DueKind; hu: string; t: string; lv: UsLevel; st: number; key: string; b: VBasis | 'pend' }
+/** A finanszírozás és az adósságplafon napirendi tételei a kulcs végződése szerint; végződés nélkül maga a határidő áll. */
+const STEP_DUE_HU: Readonly<Record<string, string>> = { 'fund:a': 'a következő szövetségi finanszírozás tárgyalásának kezdete', 'fund:c': 'az átmeneti szövetségi finanszírozás tárgyalása', 'fund:s': 'egyeztetés a kormányzati leállás lezárásáról', 'debt:p': 'az adósságplafon rendezésének tárgyalása', 'debt:b': 'egyeztetés az adósságplafon-válságról' };
 /** Egy naptári kulcs szintje, tagállama és szövege. */
 function calRow(us: UsState, w: World, [d, k, key]: readonly [number, DueKind, string]): CalRow {
-  let lv: UsLevel = 'F', st = -1, t = '';
-  if (k === 'prim' || k === 'prun' || k === 'sess' || k === 'local') { if (key.startsWith('pl:')) { const u = unitRef(w, key); lv = 'L'; st = u?.st ?? -1; t = u?.n ?? ''; } else { st = stOf(key.slice(0, 2)); lv = k === 'local' ? 'L' : 'S'; t = st >= 0 ? stateName(st) : ''; } }
-  else if (k === 'pprim') { st = stOf(key.slice(5)); t = st >= 0 ? stateName(st) : ''; } else if (k === 'conv') t = partyTag(us, key.slice(5)).n; else if (k === 'redist') { st = stOf(key.slice(0, 2)); lv = 'S'; t = `${stateName(st)}, ${key.endsWith(':cd') ? 'kongresszusi körzetek' : key.endsWith(':su') ? 'felsőházi körzetek' : 'alsóházi körzetek'}`; }
-  else if (k === 'special') { t = titleOf(us, key); lv = levelOf(key); st = PE.stOfOffice(key); } else if (k === 'runoff' || k === 'recount' || k === 'cert') { const of = key.startsWith('ec:') ? 'P' : key.slice(0, Math.max(0, key.lastIndexOf('@'))); if (of) { t = titleOf(us, of); lv = levelOf(of); st = PE.stOfOffice(of); } }
-  else if (k === 'term') { if (key.startsWith('app:')) { st = stOf(key.slice(4)); lv = 'S'; t = `${stateName(st)}: a kinevezett tisztségviselők új megbízatása`; } else { const L = us.nx.filter((e) => e.d === d); t = L.length === 1 ? titleOf(us, L[0].of) : L.length ? `${L.length} tisztség` : ''; if (L.length && L.every((e) => !isBody(e.of) && levelOf(e.of) !== 'F')) lv = L.every((e) => levelOf(e.of) === 'L') ? 'L' : 'S'; } }
+  let lv: UsLevel = 'F', st = -1, t = '', hu = DUE_HU[k], b: CalRow['b'] = DATE_BASIS;
+  if (k === 'prim' || k === 'prun' || k === 'sess' || k === 'local') { if (key.startsWith('pl:')) { const u = unitRef(w, key); lv = 'L'; st = u?.st ?? -1; t = u?.n ?? ''; } else { st = stOf(key.slice(0, 2)); lv = k === 'local' ? 'L' : 'S'; t = st >= 0 ? stateName(st) : ''; if (k === 'prim' && yearOf(d) % 2) hu = 'tagállami előválasztás'; } }
+  else if (k === 'gen') { const y = yearOf(d); if (isPresYear(w, y)) hu = t = `elnökválasztás és általános választás (${y})`; else if (y % 2) { hu = t = `páratlan évi tagállami és helyi választások (${y})`; lv = 'S'; } else hu = t = `félidős általános választás (${y})`; }
+  else if (k === 'pprim') { // a két párt külön napon is szavazhat; a jelölőgyűlés (caucus) nem előválasztás
+    st = stOf(key.slice(5)); const L = us.el.nom.flatMap((n) => n.cal.filter((c) => c[0] === d && c[1] === st).map((c) => ({ p: partyTag(us, n.pa), c: c[3] === 'C' }))); t = `${stateName(st)}${L.length ? `: ${L.map((x) => x.p.n).join(' és ')}` : ''}`; if (L.length) hu = L.every((x) => x.c) ? 'elnökjelölési gyűlés (caucus)' : L.some((x) => x.c) ? L.map((x) => `${x.p.s}: ${x.c ? 'jelölőgyűlés (caucus)' : 'elnöki előválasztás'}`).join(', ') : 'elnöki előválasztás'; } else if (k === 'conv') t = partyTag(us, key.slice(5)).n; else if (k === 'redist') { st = stOf(key.slice(0, 2)); lv = 'S'; t = `${stateName(st)}, ${key.endsWith(':cd') ? 'kongresszusi körzetek' : key.endsWith(':su') ? 'felsőházi körzetek' : 'alsóházi körzetek'}`; }
+  else if (k === 'special') { t = titleOf(us, key); lv = levelOf(key); st = PE.stOfOffice(key); if (D.fedSpecialElections().some((s) => s.key === key && s.day === d)) b = 'doc'; } else if (k === 'runoff' || k === 'recount' || k === 'cert') { const of = key.startsWith('ec:') ? 'P' : key.slice(0, Math.max(0, key.lastIndexOf('@'))); if (of) { t = titleOf(us, of); lv = levelOf(of); st = PE.stOfOffice(of); } }
+  else if (k === 'term') { if (key.startsWith('app:')) { st = stOf(key.slice(4)); lv = 'S'; t = `${stateName(st)}: a kinevezett tisztségviselők új megbízatása`; } else { const L = us.nx.filter((e) => e.d === d); t = L.length === 1 ? titleOf(us, L[0].of) : L.length ? `${L.length} tisztség` : ''; if (L.length && L.every((e) => e.src === 'pend')) b = 'pend'; if (L.length && L.every((e) => !isBody(e.of) && levelOf(e.of) !== 'F')) lv = L.every((e) => levelOf(e.of) === 'L') ? 'L' : 'S'; } }
   else if (k === 'ballot') { const m = /^([A-Z]{2}):(.*)$/.exec(key), u = m ? null : unitRef(w, key.slice(0, key.lastIndexOf(':'))); if (m) { st = stOf(m[1]); lv = 'S'; t = `${stateName(st)}: ${us.st[st]?.bm.find((b) => b.id === m[2])?.t ?? 'tagállami népszavazás'}`; } else { lv = 'L'; st = u?.st ?? -1; t = `${u?.n ?? 'helyi egység'}: ${LO.pending(us).find((r) => key.endsWith(':' + r.id))?.t ?? 'helyi népszavazás'}`; } }
-  else if (k === 'rat') t = us.evo.am.find((a) => a.id === key)?.t ?? ''; else if (k === 'pend') { const m = /^(out|lead):(?:([A-Z]+):)?([A-Z]{2}|\d+)/.exec(key), kd = m?.[2] ? PACK_KIND[m[2]] : undefined; if (m && /^\d/.test(m[3])) { const i = m[2] === 'M' ? D.placeIndexByGeoid(m[3]) : D.ctyIdx(m[3]); st = i < 0 ? -1 : (m[2] === 'M' ? D.placeCol('st') : D.countyCols().st)[i]; } else st = m ? stOf(m[3]) : -1; if (kd) lv = levelOf(kd === 'P' || kd === 'VP' ? kd : kd + ':x'); else if (st >= 0) lv = 'S'; t = m?.[1] === 'lead' ? `${stateName(st)}: a törvényhozás bejelentett vezetője` : `${kd ? OFFICE_KIND_HU[kd] : 'tisztség'}${inSt(st)}: megüresedés, a betöltő másik tisztségbe lép`; } else if (/^\d{4}/.test(key)) t = key.slice(0, 4);
-  return { d, k, hu: DUE_HU[k], t: t || DUE_HU[k], lv, st, key };
+  else if (k === 'rat') t = us.evo.am.find((a) => a.id === key)?.t ?? ''; else if (k === 'pend') { b = 'pend'; const m = /^(out|lead):(?:([A-Z]+):)?([A-Z]{2}|\d+)/.exec(key), kd = m?.[2] ? PACK_KIND[m[2]] : undefined; if (m && /^\d/.test(m[3])) { const i = m[2] === 'M' ? D.placeIndexByGeoid(m[3]) : D.ctyIdx(m[3]); st = i < 0 ? -1 : (m[2] === 'M' ? D.placeCol('st') : D.countyCols().st)[i]; } else st = m ? stOf(m[3]) : -1; if (kd) lv = levelOf(kd === 'P' || kd === 'VP' ? kd : kd + ':x'); else if (st >= 0) lv = 'S'; t = m?.[1] === 'lead' ? `${stateName(st)}: a törvényhozás bejelentett vezetője` : `${kd ? OFFICE_KIND_HU[kd] : 'tisztség'}${inSt(st)}: megüresedés, a betöltő másik tisztségbe lép`; } else if (/^\d{4}/.test(key)) { if ((k === 'fund' || k === 'debt') && key[4] === ':') hu = STEP_DUE_HU[k + key.slice(4, 6)] ?? hu; else if (k === 'fund' && CG.budSrc(w, 'until') === 'doc') b = 'doc'; hu = t = `${hu} (${key.slice(0, 4)}${k === 'fund' || k === 'debt' ? '. pénzügyi év' : ''})`; }
+  return { d, k, hu, t: t || hu, lv, st, key, b };
 }
 /** A modell naptára (legfeljebb 26 hónapra előre), szűrve; a hatályos szabályokból számolt napok. */
 export function calendar(w: World, o: { from?: number; to?: number; k?: readonly DueKind[]; lv?: UsLevel; st?: number; n?: number } = {}): CalRow[] {
   return daily(w, `cal|${o.from ?? ''}|${o.to ?? ''}|${o.k?.join() ?? ''}|${o.lv ?? ''}|${o.st ?? ''}|${o.n ?? ''}`, (us) => dueList(us, o.from ?? w.day, o.to ?? Infinity, o.k).map((d) => calRow(us, w, d)).filter((r) => (!o.lv || r.lv === o.lv) && (o.st === undefined || r.st === o.st || r.st < 0)).slice(0, o.n ?? 400));
 }
 /** A következő rendes választások szintenként. `est`: az éves naptáron túli, a szabályból számolt nap. */
+/** A modell naptárában kiszámolt napok eredete: a hatályos szabályból számolt becslés (a következő választások napja, a törvényhozás ülésszaka). */
+export const DATE_BASIS: VBasis = 'est';
 export interface NextRow { d: number; k: string; hu: string; lv: UsLevel; n?: number }
 export function nextElections(w: World, key?: string): NextRow[] {
   return daily(w, 'next|' + (key ?? ''), (us) => {
@@ -953,19 +1043,27 @@ const RATE_HU: Readonly<Record<string, string>> = { safe: 'biztos', likely: 'val
  * Jelölt. Valós jelöltnél csak a hivatalban lét és a választási eredmény áll. Ha a mezőnyben valós jelölt is van, a többi jelölt állása, ereje és kasszája (`s`, `q`, `m`) sem jelenik meg, és a verseny kilátása (`exp`, `rating`, `ratingP`) az egység
  * névtelen jelöltekkel várható különbsége (`nameless`), nem a mezőnyből számolt becslés: ebből valós személyről szóló előrejelzés nem olvasható ki.
  */
-export interface CandView { h: PersonRef; p: PartyTag; also: PartyTag[]; inc?: 1; through?: 1; out?: number; cu?: string; q?: Val; m?: Val; s?: Val; pr?: Val; g?: Val }
+export interface CandView { h: PersonRef; p: PartyTag; also: PartyTag[]; inc?: 1; through?: 1; out?: number; cu?: string; q?: Val; m?: Val; /** állás a saját pártja jelöltjei között, csak az előválasztás végéig és legalább két induló mellett (elnökjelölésnél az országos állás) */ s?: Val; pr?: Val; g?: Val }
 export interface RaceView { id: string; of: OfficeKey; title: string; lv: UsLevel; st: number; u: string; unit: string; day: number; pd?: number; prd?: number; rd?: number; stg: UsRace['stg']; stgHu: string; special?: 1; open?: 1; me?: 1; exp: Val; /** a kilátás az egység alapértéke, mert a mezőnyben valós jelölt is van */ nameless?: 1; rating: string; ratingHu: string; ratingP: PartyTag | null; rules: RaceRules; rulesB: RuleBases; c: CandView[]; rc?: { hu: string; from: number; due: number; m: number }; why: string[] }
-function candView(us: UsState, c: UsCand, hide: boolean): CandView {
-  const real = PE.isReal(c.p), o: CandView = { h: personRef(us, c.p), p: partyTag(us, c.pa), also: (c.fu ?? []).map((f) => partyTag(us, f)) }; if (c.inc) o.inc = 1; if (c.w) o.through = 1; if (c.pr !== undefined) o.pr = val(c.pr, 'sim'); if (c.g !== undefined) o.g = val(c.g, 'sim');
-  if (!real) { const cu = curName(us, c.pa, c.cu); if (cu) o.cu = cu; if (c.out !== undefined) o.out = c.out; if (!hide) { o.q = val(c.q, 'sim'); o.m = val(c.m, 'sim'); if (c.s !== undefined) o.s = val(c.s, 'sim'); } } return o;
+function candView(us: UsState, c: UsCand, hide: boolean, np = false, stand = true): CandView {
+  const real = PE.isReal(c.p), o: CandView = { h: personRef(us, c.p), p: partyTag(us, np ? NONPART : c.pa), also: (np ? [] : c.fu ?? []).map((f) => partyTag(us, f)) }; if (c.inc) o.inc = 1; if (c.w) o.through = 1; if (c.pr !== undefined) o.pr = val(c.pr, 'sim'); if (c.g !== undefined) o.g = val(c.g, 'sim');
+  if (!real) { const cu = np ? undefined : curName(us, c.pa, c.cu); if (cu) o.cu = cu; if (c.out !== undefined) o.out = c.out; if (!hide) { o.q = val(c.q, 'sim'); o.m = val(c.m, 'sim'); if (stand && c.s !== undefined) o.s = val(c.s, 'sim'); } } return o;
 }
 const hasReal = (r: UsRace): boolean => r.c.some((c) => PE.isReal(c.p));
 /** A verseny megjeleníthető kilátása (a `top[0]` javára): valós jelölt mellett az egység névtelen alapértéke. A szűrés és a sorrend is ezt használja. */
 const outlookOf = (w: World, r: UsRace): number | undefined => (r.exp === undefined ? undefined : hasReal(r) ? Math.round(1e4 * VO.lean(w, r.u)) / 1e4 : r.exp);
+/** Az állás pártonként adódik: csak az előválasztás végéig értelmes, és csak ott, ahol a pártnak több jelöltje van versenyben. Pártonkívüli versenyben a jelöltek rejtett pártköre szerint adódna, ezért ott sem jelenik meg. */
+const standing = (r: UsRace, c: UsCand, np: boolean): boolean => !np && (r.stg === 'field' || r.stg === 'prim' || r.stg === 'prun') && c.out === undefined && r.c.filter((x) => x.pa === c.pa && x.out === undefined).length > 1;
+/** A mezőny okai. Valós hivatalban lévőnél a motor távozási esélye nem jelenhet meg (valós személyről szóló előrejelzés volna), a ciklusszám pedig csak akkor, ha a megbízatásainak kezdete dokumentált. */
+function raceWhy(w: World, us: UsState, r: UsRace): string[] {
+  /* a motor száma a megszakítás nélküli ciklusoké: valós személynél csak akkor áll meg, ha a kezdetek dokumentáltak, és nincs korábbi, különálló megbízatása ugyanebben a tisztségben */
+  const inc = r.c.find((c) => c.inc), hide = !!inc && PE.isReal(inc.p) && (!termsKnown(us, inc.p, kindOf(r.of)) || earlierTerms(w, inc.p, r.of, kindOf(r.of)) !== 0);
+  return (r.why ?? []).map((x) => (/^semleges ciklusvégi távozás/.test(x) ? 'nyitott hely: a hivatalban lévő megbízatása a ciklus végén lejár' : /^\d+ ciklus után újra indul/.test(x) && hide ? 'a hivatalban lévő újra indul' : x));
+}
 const NAMELESS = 'Az egység várható különbsége névtelen jelöltekkel; a mezőnyben dokumentált valós személy is van, ezért a jelöltekhez kötött kilátás nem jelenik meg.';
 function raceView(w: World, us: UsState, r: UsRace): RaceView {
-  const hide = hasReal(r), exp = outlookOf(w, r), rt = exp === undefined ? '' : RA.rating(exp), side = rt.endsWith('0') ? 0 : rt.endsWith('1') ? 1 : -1, key = r.u.startsWith('cd0:') ? 'cd:' + r.u.slice(4) : r.u;
-  const o: RaceView = { id: r.id, of: r.of, title: titleOf(us, r.of), lv: r.lv, st: r.st, u: key, unit: key === 'us' ? 'Egyesült Államok' : unitRef(w, key)?.n ?? titleOf(us, r.of), day: r.day, stg: r.stg, stgHu: RACE_STAGE_HU[r.stg], exp: val(exp, leanBasis(us), hide ? { note: NAMELESS } : undefined), ...(hide ? { nameless: 1 as const } : {}), rating: rt, ratingHu: rt ? RATE_HU[rt.replace(/[01]$/, '')] : 'nincs besorolás', ratingP: side < 0 ? null : partyTag(us, us.env.top[side === 0 ? 0 : 1]), rules: raceRules(w, r.of), rulesB: rulesBasis(w, r.of), c: r.c.map((c) => candView(us, c, hide)), why: r.why ?? [] };
+  const hide = hasReal(r), rules = raceRules(w, r.of), np = !rules.partisan, exp = outlookOf(w, r), rt = exp === undefined ? '' : RA.rating(exp), side = rt.endsWith('0') ? 0 : rt.endsWith('1') ? 1 : -1, key = r.u.startsWith('cd0:') ? 'cd:' + r.u.slice(4) : r.u;
+  const o: RaceView = { id: r.id, of: r.of, title: titleOf(us, r.of), lv: r.lv, st: r.st, u: key, unit: key === 'us' ? 'Egyesült Államok' : unitRef(w, key)?.n ?? titleOf(us, r.of), day: r.day, stg: r.stg, stgHu: RACE_STAGE_HU[r.stg], exp: val(exp, leanBasis(us), hide ? { note: NAMELESS } : undefined), ...(hide ? { nameless: 1 as const } : {}), rating: rt, ratingHu: rt ? RATE_HU[rt.replace(/[01]$/, '')] : 'nincs besorolás', ratingP: side < 0 ? null : partyTag(us, us.env.top[side === 0 ? 0 : 1]), rules, rulesB: rulesBasis(w, r.of), c: r.c.map((c) => candView(us, c, hide, np, standing(r, c, np))), why: raceWhy(w, us, r) };
   if (r.pd) o.pd = r.pd; if (r.prd) o.prd = r.prd; if (r.rd) o.rd = r.rd; if (r.sp) o.special = 1; if (r.open) o.open = 1; if (r.me) o.me = 1; if (r.rc) o.rc = { hu: { auto: 'kötelező újraszámlálás', req: 'kért újraszámlálás', suit: 'választási jogvita' }[r.rc.k], from: r.rc.from, due: r.rc.due, m: r.rc.m }; return o;
 }
 /** Névvel követett versenyek, szűrve; a legközelebbi szavazás elöl, azon belül a szorosabb. */
@@ -982,7 +1080,7 @@ export function nominations(w: World): NominationView[] {
 /** Az Elektori Kollégium térképe és táblája. `exp`: a mai várakozás névtelen jelöltekkel; `last`: a legutóbbi szimulált elnökválasztás eljárása; `doc`: a legutóbbi dokumentált választás. */
 export interface CollegeRow { st: number; hu: string; ev: number; p: PartyTag; m: Val; split?: { p: PartyTag; n: number }[]; disp?: 1 }
 export interface CollegeView {
-  n: number; need: number; compact: { ev: number; on: boolean; st: string[] }; mode: RuleRow; exp: { rows: CollegeRow[]; ev: SeatCount[]; b: VBasis };
+  n: number; need: number; compact: { ev: number; on: boolean; st: string[]; /** a tagság eredete: a tagállami szabálycellák, illetve a szimulációban elfogadott csatlakozás vagy kilépés */ b: VBasis }; mode: RuleRow; exp: { rows: CollegeRow[]; ev: SeatCount[]; b: VBasis };
   last?: { y: number; d: number; stg: string; stgHu: string; rows: CollegeRow[]; ev: SeatCount[]; pv: { p: PartyTag; x: Val }[]; tickets: { p: PartyTag; pres: PersonRef; vp: PersonRef }[]; win: PartyTag | null; faithless: number; objections: number; why: string[]; b: 'sim' };
 }
 const EC_STAGE_HU: Readonly<Record<string, string>> = { count: 'összesítés', cert: 'hitelesítés', meet: 'az elektorok szavazása előtt', jan6: 'a kongresszusi összeszámlálás előtt', cont: 'kongresszusi döntés', done: 'lezárva' };
@@ -992,7 +1090,7 @@ export function electoralCollege(w: World): CollegeView {
   return slowly(w, 'college', (us) => {
     const c = college(w), q = compact(w), top = us.env.top, L = layer(w, 'st', 'lean')!, CD = layer(w, 'cd', 'lean')!, off = cdOff(planAt(us, w.day)), B = leanBasis(us), sum: Record<string, number> = {}, rows: CollegeRow[] = [];
     us.st.forEach((_u, st) => { const ev = evAt(w, us, st, w.day); if (!(ev > 0)) return; const l = L.v[st], s = [(1 + l) / 2, (1 - l) / 2], cds: number[][] = []; for (let i = off[st]; i < off[st + 1]; i++) cds.push([(1 + CD.v[i]) / 2, (1 - CD.v[i]) / 2]); const a = allotElectors(String(stRule(w, st, 'ec.alloc')), ev, s, cds), r: CollegeRow = { st, hu: stateName(st), ev, p: partyTag(us, top[l >= 0 ? 0 : 1]), m: val(Math.abs(l), B) }; a.forEach((n, i) => { if (n) sum[top[i]] = (sum[top[i]] ?? 0) + n; }); if (a[0] && a[1]) r.split = a.map((n, i) => ({ p: partyTag(us, top[i]), n })); rows.push(r); });
-    const o: CollegeView = { n: c.n, need: c.need, compact: { ev: q.ev, on: q.on, st: q.st.map(stateName) }, mode: ruleRow(w, us, -1, 'ec.mode'), exp: { rows, ev: countRows(us, sum, B), b: B } }, e = us.el.ec;
+    const o: CollegeView = { n: c.n, need: c.need, compact: { ev: q.ev, on: q.on, st: q.st.map(stateName), b: us.st.map((u, i) => (u.k === 'terr' ? 'doc' : cellBasis(w, i, 'npv'))).reduce<VBasis>(worst, 'doc') }, mode: ruleRow(w, us, -1, 'ec.mode'), exp: { rows, ev: countRows(us, sum, B), b: B } }, e = us.el.ec;
     if (e) { const rs: CollegeRow[] = []; e.stv.forEach(([p, m], st) => { if (!p) return; const sp = e.sev?.[st], r: CollegeRow = { st, hu: stateName(st), ev: evAt(w, us, st, e.d), p: partyTag(us, p), m: val(m, 'sim') }; if (sp) { r.split = keys(sp).map((k) => ({ p: partyTag(us, k), n: sp[k] })); r.ev = r.split.reduce((s, x) => s + x.n, 0); } if (e.disp?.includes(st)) r.disp = 1; rs.push(r); }); o.last = { y: e.y, d: e.d, stg: e.stg, stgHu: EC_STAGE_HU[e.stg], rows: rs, ev: countRows(us, e.ev, 'sim'), pv: keys(e.pv).map((p) => ({ p: partyTag(us, p), x: val(e.pv[p], 'sim') })).sort((a, b) => (b.x.v ?? 0) - (a.x.v ?? 0)), tickets: e.tk.map((t) => ({ p: partyTag(us, t.pa), pres: personRef(us, t.p), vp: personRef(us, t.vp) })), win: e.win ? partyTag(us, e.win) : null, faithless: e.faith ?? 0, objections: e.obj ?? 0, why: e.why, b: 'sim' }; }
     return o;
   });
@@ -1087,7 +1185,7 @@ export function entryText(us: UsState, e: UsEntry): { t: string; why: string[]; 
 const STATION_HU: Readonly<Record<string, string>> = { E: 'megválasztották', R: 'újraválasztották', A: 'kinevezték', C: 'megerősítették a tisztségében', D: 'alulmaradt az általános választáson', P: 'alulmaradt az előválasztáson', N: 'jelölt lett', T: 'megbízatása lejárt', X: 'távozott hivatalából', S: 'utódlás útján hivatalba lépett', W: 'pártot váltott', V: 'elmozdították', Z: 'elhunyt', Q: 'lemondott', F: 'pártot alapított' };
 /** Valós személynél megjeleníthető állomások (types.ts: UsStation). */
 const REAL_ST = 'ERDPTXS';
-function stationText(us: UsState, s: UsStation): string { const x = s[3], t = STATION_HU[s[1]] ?? 'pályaállomás'; return `${t}${s[2] ? ': ' + titleOf(us, s[2]) : ''}${s[1] === 'E' && typeof x === 'number' ? ` (különbség: ${num(x / 10)} pont)` : s[1] === 'R' && typeof x === 'number' && x > 1 ? ` (${x} alkalommal)` : s[1] === 'W' && typeof x === 'string' ? ` (új pártja: ${partyTag(us, x).n})` : ''}`; }
+function stationText(us: UsState, s: UsStation): string { const x = s[3], t = s[1] === 'C' && D.cabinetSeats().some((c) => c.basis === 2 && s[2] === OF.cab(c.post.code)) ? STATION_HU.A : STATION_HU[s[1]] ?? 'pályaállomás'; /* a megerősítés nélkül betölthető posztra kinevezik */ return `${t}${s[2] ? ': ' + titleOf(us, s[2]) : ''}${s[1] === 'E' && typeof x === 'number' ? ` (különbség: ${num(x / 10)} pont)` : s[1] === 'R' && typeof x === 'number' && x > 1 ? ` (${x} alkalommal)` : s[1] === 'W' && typeof x === 'string' ? ` (új pártja: ${partyTag(us, x).n})` : ''}`; }
 /** Egy pályaállomás eredetének felirata. */
 const STEP_HU: Readonly<Record<HolderBasis, string>> = { ...HOLDER_LABEL, doc: 'dokumentált állomás', sim: 'szimulált állomás' };
 export const TRAITS_HU: readonly string[] = ['ambíció', 'lojalitás', 'karizma', 'szakmai felkészültség', 'feddhetetlenség', 'tárgyalókészség', 'vezetői képesség'];
@@ -1100,9 +1198,9 @@ export const voteviewCitation = (): string => D.fedVoteviewCitation();
  * `b`: születési év (hiányzik: nincs dokumentált adat); életkor csak kitalált személynél áll. `lat`: a hely adataiból számolt személy: ismertsége, ereje és kasszája csak a tárolttá válásakor lesz.
  */
 export interface PersonCard {
-  id: Pid; n: string; tag: 'valós' | 'kitalált'; party: string; st: number; of: OfficeKey | ''; title: string;
+  id: Pid; n: string; tag: 'valós' | 'kitalált'; party: string; st: number; of: OfficeKey | ''; title: string; /** a betöltött tisztség jogilag pártonkívüli: a fő jel a semleges; a kitalált személy pártköre (`bg`) csak a profilban áll */ np?: 1; bg?: PartyTag;
   b?: number; sx?: 0 | 1; age?: number;
-  doc: { t: string; src: string; g?: D.Grade }[];
+  doc: { t: string; /** üres, ha az adat hiányzik: hiányzó adatnak nincs forrása és minősége */ src: string; g?: D.Grade }[];
   /** az állomások az eredetükkel: valós személynél `pend` a kezdőnap előtt eldőlt változás vetítése, `sim` a szimulált választási esemény */
   sim: { d: number; t: string; yr?: 1; b: HolderBasis; bHu: string }[];
   car: UsStation[];
@@ -1117,12 +1215,12 @@ export interface PersonCard {
   voteview?: { x: Val; label: string; cite: string; series: { congress: number; x: number }[] };
 }
 /** Forráslista rövid felirata. */
-const srcHu = (ids: readonly string[]): string => [...new Set(ids.map((i) => D.sourceById(i)?.pub ?? '').filter((s) => s))].join('; ') || 'az adatcsomag összeállítása';
+const srcHu = (ids: readonly string[]): string => [...new Set(ids.map((i) => sourceInfo(i)?.pub ?? '').filter((s) => s))].join('; ') || 'az adatcsomag összeállítása';
 const REALDOC = new Map<number, PersonCard['doc']>();
 /** A valós személy dokumentált adatai (csak az adatcsomag függvénye). */
 function realDoc(gi: number): PersonCard['doc'] {
   let o = REALDOC.get(gi); if (o) return o; const r = D.realAt(gi), id = r.fed >= 0 ? srcHu(D.sourceOf('people-fed', 'P.n', r.fed)) : srcHu(D.sourceOf('people-state', 'ppl.n'));
-  o = [{ t: `születési év: ${r.born > 0 ? r.born : 'nincs dokumentált adat'}`, src: r.born > 0 ? (r.fed >= 0 ? srcHu(D.sourceOf('people-fed', 'P.b', r.fed)) : srcHu(D.sourceOf('people-state', 'ppl.b'))) : 'nincs dokumentált adat', g: r.grade }];
+  o = [r.born > 0 ? { t: `születési év: ${r.born}`, src: r.fed >= 0 ? srcHu(D.sourceOf('people-fed', 'P.b', r.fed)) : srcHu(D.sourceOf('people-state', 'ppl.b')), g: r.grade } : { t: 'születési év: nincs dokumentált adat', src: '' }];
   if (r.bioguide || r.wikidata) o.push({ t: `azonosítók: ${[r.bioguide && 'Bioguide ' + r.bioguide, r.wikidata && 'Wikidata ' + r.wikidata].filter((x) => x).join(', ')}`, src: id, g: r.grade });
   for (const t of D.realTerms(gi)) { const p = t.party ? D.partyCode(t.party)?.hu : undefined, a = t.start === null ? t.since ?? 'kezdete nem dokumentált' : isoHu(t.start), z = t.endStatus === 'unknown' ? 'vége nem dokumentált' : t.end === null ? 'a csomag állapotnapján betöltött' : `${isoHu(t.end)}${t.endStatus === 'est' ? ' (becsült vég)' : ''}`; o.push({ t: `${t.hu}: ${a} – ${z}${p ? `, ${p}` : ''}${t.projected ? ' (a kezdőnap előtt eldőlt, később kezdődő megbízatás)' : ''}`, src: srcHu(t.src), g: t.grade }); }
   if (REALDOC.size > 2000) REALDOC.clear(); REALDOC.set(gi, o); return o;
@@ -1133,10 +1231,11 @@ export function personCard(w: World, pid0: Pid): PersonCard | null {
     let L: PE.LatentInfo | undefined; if (!s && !real) { try { L = PE.latent(us, pid); } catch { return null; } }
     const of = SE.officeOf(us, pid), b = of ? officeBrief(us, of) : null, row = of ? officeRow(w, of) : null, pa = PE.partyOf(us, pid), pt = partyTag(us, !s && L && b ? b.p.id : pa), st = PE.stateOf(us, pid), car = SE.stations(us, pid).filter((x) => !real || REAL_ST.includes(x[1]));
     const o: PersonCard = { id: pid, n: nameOr(us, pid), tag: real ? 'valós' : 'kitalált', party: pt.n, st, of, title: of ? titleOf(us, of) : '', doc: [], sim: car.map((x) => { const q: HolderBasis = real ? stationBasis(us, x) : 'sim'; return { d: x[0], t: stationText(us, x), b: q, bHu: STEP_HU[q] }; }), car: [...car], p: pt, stHu: st >= 0 ? stateName(st) : '', hb: b?.hb ?? 'none', label: real ? 'valós személy: csak dokumentált adatok, a kezdőnap előtt eldőlt változások vetítése és a szimulált választási események' : 'kitalált személy: minden adata a szimuláció eredménye', committees: CG.committeesOf(us, pid).map((c) => ({ k: c.k, hu: c.hu, side: c.side, n: c.n, byHu: CG.SEATBY_HU[c.by], ...(c.post ? { post: c.post === 'chair' ? 'elnök' : 'a kisebbség rangidős tagja' } : {}) })) };
+    if (b?.p.id === NONPART) { o.np = 1; o.p = b.p; o.party = b.p.n; if (!real && pt.id !== NONPART && pt.id !== UNKNOWN) o.bg = pt; }
     if (row?.since) o.since = row.since; if (row?.until) o.until = row.until; if (row?.next) o.next = row.next; const ra = us.el.races.find((r) => r.stg !== 'done' && r.c.some((c) => c.p === pid && c.out === undefined)); if (ra) o.race = ra.id;
     if (!o.committees.length && of && (b!.k === 'H' || b!.k === 'S')) o.committeeNote = real ? CG.NO_SEAT_HU : 'nem ül követett bizottságban';
     if (real) {
-      const r = D.realAt(gi); if (r.born > 0) o.b = r.born; if (r.sex >= 0) o.sx = r.sex as 0 | 1; o.doc = [{ t: `dokumentált párt a kezdőnapon: ${pt.n}`, src: 'az adatcsomag tisztségtáblái' }, ...realDoc(gi)]; const out = us.ppl.r[pid]?.out; if (out !== undefined) o.out = out;
+      const r = D.realAt(gi); if (r.born > 0) o.b = r.born; if (r.sex >= 0) o.sx = r.sex as 0 | 1; o.doc = [{ t: `dokumentált párt a kezdőnapon: ${pt.n}`, src: pt.id === UNKNOWN ? '' : 'az adatcsomag tisztségtáblái' }, ...realDoc(gi)]; const out = us.ppl.r[pid]?.out; if (out !== undefined) o.out = out;
       if (r.fed >= 0) {
         const cs = D.fedCaucusesOf(r.fed), all = D.fedCaucuses(), g = colSrc('people-fed', 'CA'); if (cs.length) o.caucuses = cs.map((q) => { const c = all.find((x) => x.code === q)!; return { hu: c.hu, en: c.en, note: `a taglista napja: ${D.asOfIso}; ${c.listPublic ? 'a csoport maga közzéteszi a taglistáját' : 'sajtóból összeállított lista'} (Wikipédia-változat: ${c.rev})`, src: srcHu(g.src) }; });
         const v = D.nominateOf(gi); if (v) o.voteview = { x: val(v[0], 'est', { g: 'x', src: D.sourceOf('people-fed', 'P.d1') }), label: VOTEVIEW_LABEL, cite: D.fedVoteviewCitation(), series: D.fedNokkenPoole(r.fed).map((q) => ({ congress: q.congress, x: q.score })) };
@@ -1152,15 +1251,15 @@ export function personCard(w: World, pid0: Pid): PersonCard | null {
 }
 const A64S = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const A64I = (c: string): number => Math.max(0, A64S.indexOf(c));
-/** Egy pályaállomás az idővonalon; `rung`: a pályalépcső foka (0 helyi testület … 6 elnök). A dokumentált megbízatásoknál `to` a vége, ha ismert. */
-export interface CareerStep { d: number | null; to?: number; t: string; of?: OfficeKey; lvHu: string; rung: number; b: HolderBasis; bHu: string; yr?: 1 }
+/** Egy pályaállomás az idővonalon; `rung`: a pályalépcső foka (0 helyi testület … 6 elnök). A dokumentált megbízatásoknál `to` a vége, ha ismert; `ev`: `in` hivatalba lépés (vagy dokumentált megbízatás), `out` hivatal vége, hiányzik: jelöltség vagy vereség. */
+export interface CareerStep { d: number | null; to?: number; t: string; of?: OfficeKey; lvHu: string; rung: number; b: HolderBasis; bHu: string; yr?: 1; ev?: 'in' | 'out' }
 /** A személy pályája időrendben: valósnál a dokumentált megbízatások és külön jelölve a szimulált állomások, kitaláltnál a szimulált pálya. Ismeretlen személyre üres. */
 export function careerPath(w: World, pid: Pid): CareerStep[] {
   const c = personCard(w, pid); if (!c) return []; return daily(w, 'career|' + c.id, () => {
     const o: CareerStep[] = [], gi = PE.giOf(c.id); if (gi >= 0) for (const t of D.realTerms(gi)) { const q = t.code.split(':')[0]; if (q === 'X' || q === 'CJ') { o.push({ d: t.start, ...(t.end !== null ? { to: t.end } : {}), t: t.hu, lvHu: q === 'X' ? LEVEL_HU.F : LEVEL_HU.S, rung: q === 'X' ? RUNG.H : RUNG.AG, b: t.projected ? 'pend' : 'doc', bHu: HOLDER_LABEL[t.projected ? 'pend' : 'doc'] }); continue; } const k = PACK_KIND[q]; if (!k) continue; o.push({ d: t.start, ...(t.end !== null ? { to: t.end } : {}), t: t.hu, lvHu: LEVEL_HU[levelOf(k === 'P' || k === 'VP' ? k : k + ':x')], rung: RUNG[k], b: t.projected ? 'pend' : 'doc', bHu: HOLDER_LABEL[t.projected ? 'pend' : 'doc'] }); }
     const us = usOf(w), k0 = c.sim.length - c.car.length; // a kártya az első, csak évre ismert megválasztást a tárolt állomások elé teheti
-    c.sim.forEach((s, i) => { const st = c.car[i - k0], of = st ? st[2] : c.of, k = of ? kindOf(of) : 'CC'; o.push({ d: s.d, t: s.t, ...(st && of ? { of } : {}), lvHu: LEVEL_HU[of ? levelOf(of) : 'L'], rung: RUNG[k], b: gi >= 0 && st ? stationBasis(us, st) : 'sim', bHu: '', ...(s.yr ? { yr: 1 as const } : {}) }); });
-    for (const x of o) x.bHu = HOLDER_LABEL[x.b]; return o.sort((a, b) => (a.d ?? -1e9) - (b.d ?? -1e9));
+    c.sim.forEach((s, i) => { const st = c.car[i - k0], of = st ? st[2] : c.of, k = of ? kindOf(of) : 'CC'; o.push({ d: s.d, t: s.t, ...(st && of ? { of } : {}), lvHu: LEVEL_HU[of ? levelOf(of) : 'L'], rung: RUNG[k], b: gi >= 0 && st ? stationBasis(us, st) : 'sim', bHu: '', ...(s.yr ? { yr: 1 as const } : {}), ...(!st || 'ERAS'.includes(st[1]) ? { ev: 'in' as const } : 'TXVQZ'.includes(st[1]) ? { ev: 'out' as const } : {}) }); });
+    for (const x of o) { x.bHu = HOLDER_LABEL[x.b]; if (x.b === 'doc' || x.b === 'pend') x.ev ??= 'in'; } return o.sort((a, b) => (a.d ?? -1e9) - (b.d ?? -1e9));
   });
 }
 
@@ -1196,7 +1295,7 @@ export function searchPeople(w: World, q: string, n = 30): { h: PersonRef; of: O
   const f = fold(q.trim()); if (f.length < 2) return [];
   return slowly(w, `sp|${f}|${n}`, (us) => {
     const I = slowly(w, 'spidx', () => { const s = new Set<Pid>(), F = us.fed, add = (h: Pid | undefined): void => { if (h && h !== UNKNOWN && !PE.isLatent(h)) s.add(h); }; for (const p of PE.persons(us)) s.add(p.id); for (const p of Object.keys(us.ppl.r)) s.add(p); add(F.pres.h); add(F.vp.h); F.cab.forEach((c) => add(c.h)); F.sc.j.forEach((j) => add(j.h)); F.hou.forEach((x) => add(x.h)); F.del.forEach((x) => add(x.h)); F.sen.forEach((x) => add(x.h)); for (const u of us.st) { for (const k of keys(u.off)) add(u.off[k].h); for (const c of u.leg) for (const k of Object.keys(c.h)) add(c.h[Number(k)]); } us.loc.city.forEach((c) => add(c.m.h)); for (const k of Object.keys(us.loc.h)) add(us.loc.h[k]); for (const k of Object.keys(us.cty.h)) for (const j of Object.keys(us.cty.h[Number(k)])) add(us.cty.h[Number(k)][j]); for (const k of Object.keys(us.x?.seats?.so ?? {})) add(us.x!.seats!.so![k]); return [...s].map((id): [Pid, string] => [id, fold(PE.nameOf(us, id))]); });
-    return I.filter(([, x]) => x.includes(f)).map(([id, x]): [Pid, number] => [id, (x.startsWith(f) ? 2 : 0) + (SE.officeOf(us, id) ? 1 : 0)]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, n).map(([id]) => { const of = SE.officeOf(us, id); return { h: personRef(us, id), of, title: of ? titleOf(us, of) : 'jelenleg nem tölt be tisztséget', p: partyTag(us, PE.partyOf(us, id)) }; });
+    return I.filter(([, x]) => x.includes(f)).map(([id, x]): [Pid, number] => [id, (x.startsWith(f) ? 2 : 0) + (SE.officeOf(us, id) ? 1 : 0)]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, n).map(([id]) => { const of = SE.officeOf(us, id); return { h: personRef(us, id), of, title: of ? titleOf(us, of) : 'jelenleg nem tölt be tisztséget', p: partyTag(us, of && SE.holder(us, of)?.p === NONPART ? NONPART : PE.partyOf(us, id)) }; });
   });
 }
 /** Nemzedéki összesítés a névvel követett tisztségekről: valós betöltők aránya, születési évtizedek (valós személyeknél csak a dokumentált születési évek), a kitalált betöltők korábbi tisztségei, a törvényhozók eredete. */
@@ -1204,7 +1303,7 @@ export function generations(w: World): { kinds: { k: OfficeKind; hu: string; n: 
   return slowly(w, 'gens', (us) => {
     const dec = new Map<number, number>(), prior = new Map<string, number>(), leg = new Map<string, number>(); let realTotal = 0; const inc = (m: Map<string, number>, k: string): void => { m.set(k, (m.get(k) ?? 0) + 1); };
     const kinds = (['H', 'S', 'G', 'LG', 'AG', 'SS', 'M', 'C', 'J'] as const).map((k) => { let real = 0, vac = 0, unk = 0, s = 0, c = 0, sim = false; const L = SE.officesOf(us, k); for (const of of L) { const h = SE.holder(us, of)!; if (!h.h) { vac++; continue; } if (h.h === UNKNOWN) { unk++; continue; } const r = PE.isReal(h.h), b = PE.birthOf(us, h.h); if (r) real++; else { sim = true; const car = PE.person(us, h.h)?.car ?? []; let q = ''; for (const x of car) if ('ERAS'.includes(x[1]) && x[2] !== of) { q = OFFICE_KIND_HU[kindOf(x[2])]; } inc(prior, q || 'nincs korábbi nyilvántartott tisztsége'); } if (b > 0) { s += b; c++; const d = 10 * Math.floor(b / 10); dec.set(d, (dec.get(d) ?? 0) + 1); } else unk++; } realTotal += real; return { k, hu: OFFICE_KIND_HU[k], n: L.length, real, vac, born: val(c ? Math.round((10 * s) / c) / 10 : null, sim ? 'sim' : 'doc', { note: 'átlagos születési év az ismert adatokból' }), unknown: unk }; });
-    for (const u of us.st) for (const c of u.leg) for (let i = 0; i < c.n; i++) if (c.r[i] === '0' && c.o[i] !== '?') inc(leg, ORIGIN_HU[c.o[i]]); const list = (m: Map<string, number>): { hu: string; n: number }[] => [...m].map(([hu, n]) => ({ hu, n })).sort((a, b) => b.n - a.n || (a.hu < b.hu ? -1 : 1));
+    us.st.forEach((u, st) => { for (const c of u.leg) for (let i = 0; i < c.n; i++) if (c.r[i] === '0' && c.o[i] !== '?') inc(leg, originHu(st, c.o[i])); }); const list = (m: Map<string, number>): { hu: string; n: number }[] => [...m].map(([hu, n]) => ({ hu, n })).sort((a, b) => b.n - a.n || (a.hu < b.hu ? -1 : 1));
     return { kinds, decades: [...dec].map(([d, n]) => ({ dec: d, n })).sort((a, b) => a.dec - b.dec), prior: list(prior), legOrigin: list(leg), realTotal, note: 'Összesített adatok. Valós személynél csak a dokumentált születési év számít.' };
   });
 }
@@ -1326,8 +1425,16 @@ export const LIMITS: readonly string[] = [
 ];
 /** Az „Adatok” lap: a jelölések jelentése, a források, a kezdőnap rétegei, az adatcsomag azonosítója. */
 export interface DataView { bases: { k: VBasis; hu: string }[]; grades: { k: D.Grade; hu: string }[]; holders: { k: HolderBasis; hu: string }[]; entrySrc: { k: UsEntry['src']; hu: string }[]; sources: readonly D.DataSource[]; files: { k: D.PackFile; asOf: string; notes: string[] }[]; start: StartInfo | null; layers: { hu: string; b: VBasis; bHu: string }[]; summary: { doc: number; est: number; pend: { d: number; t: string }[] }; pack: { v: number; dig: string; n: number[] }; seed: string; d0: number; assumptions: readonly string[]; limits: readonly string[]; cite: string }
+/** Egy függő változás szövegében az adatcsomag vagy a motor tisztségkulcsa helyett a tisztség magyar megnevezése áll. */
+function pendHu(us: UsState, s: string): string {
+  const i = s.indexOf(': '), key = i < 0 ? '' : s.slice(0, i), rest = s.slice(i + 2); if (!key || /\s/.test(key)) return s; const up = (x: string): string => `${x[0].toUpperCase()}${x.slice(1)}: ${rest}`;
+  if (/^[A-Z]{2}$/.test(key)) return up(`${stateName(stOf(key))} törvényhozása`); const c = /^([A-Z]{2})\/([UL])$/.exec(key); if (c) return up(`${stateName(stOf(c[1]))}, ${chamberHu(stOf(c[1]), c[2] as 'U' | 'L')}`);
+  const m = /^([A-Z]+):(.+)$/.exec(key); if (!m) return s; const k = PACK_KIND[m[1]] ?? (m[1] as OfficeKind), d = /^([A-Z]{2})-(\w+)$/.exec(m[2]);
+  if ((m[1] === 'U' || m[1] === 'L') && d) { const st = stOf(d[1]); return up(`${st === DC ? 'városi tanácstag' : unicameral(st) ? 'törvényhozó' : m[1] === 'U' ? 'tagállami szenátor' : 'tagállami képviselő'}, ${stateName(st)}, ${d[2]}. körzet`); }
+  if (k === 'M') { const q = m[2].length === 7 ? D.placeIndexByGeoid(m[2]) : Number(m[2]); return q >= 0 ? up(titleOf(us, OF.mayor(q))) : up('polgármester'); } return up(titleOf(us, `${k}:${m[2]}`));
+}
 export function dataView(w: World): DataView {
-  return daily(w, 'data', (us) => { const S = startDays(), s = S.find((x) => x.day === us.d0) ?? null, h = <K extends string>(o: Readonly<Record<K, string>>): { k: K; hu: string }[] => (Object.keys(o) as K[]).map((k) => ({ k, hu: o[k] })); return { bases: h(BASIS_LABEL), grades: h(GRADE_LABEL), holders: h(HOLDER_LABEL), entrySrc: h(SRC_HU), sources: D.sources(), files: D.PACK_FILES.map((k) => { const m = D.packMeta(k); return { k, asOf: m.asOf, notes: m.notes }; }), start: s, layers: s ? Object.keys(s.layers).map((hu) => ({ hu, b: s.layers[hu], bHu: BASIS_LABEL[s.layers[hu]] })) : [], summary: startSummary(w), pack: { v: us.pk.v, dig: us.pk.dig, n: us.pk.n }, seed: us.seed, d0: us.d0, assumptions: ASSUMPTIONS, limits: LIMITS, cite: D.fedVoteviewCitation() }; });
+  return daily(w, 'data', (us) => { const S = startDays(), s = S.find((x) => x.day === us.d0) ?? null, h = <K extends string>(o: Readonly<Record<K, string>>): { k: K; hu: string }[] => (Object.keys(o) as K[]).map((k) => ({ k, hu: o[k] })); return { bases: h(BASIS_LABEL), grades: h(GRADE_LABEL), holders: h(HOLDER_LABEL), entrySrc: h(SRC_HU), sources: D.sources().map(srcView), files: D.PACK_FILES.map((k) => { const m = D.packMeta(k); return { k, asOf: m.asOf, notes: m.notes }; }), start: s, layers: s ? Object.keys(s.layers).map((hu) => ({ hu, b: s.layers[hu], bHu: BASIS_LABEL[s.layers[hu]] })) : [], summary: ((S0) => ({ ...S0, pend: S0.pend.map((p) => ({ d: p.d, t: pendHu(us, p.t) })) }))(startSummary(w)), pack: { v: us.pk.v, dig: us.pk.dig, n: us.pk.n }, seed: us.seed, d0: us.d0, assumptions: ASSUMPTIONS, limits: LIMITS, cite: D.fedVoteviewCitation() }; });
 }
 /** Van-e a világban részletes amerikai modell (enélkül a többi függvény nem hívható). */
 export const hasView = (w: World): boolean => usHas(w);

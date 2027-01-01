@@ -11,12 +11,14 @@ import { type Meta, prune, type SaveHead, Store, kv } from '../save/store.ts';
 import { Stage, type Quality } from './stage.ts';
 import { ymd } from '../core/calendar.ts';
 import { ROW } from '../world/data.ts';
+import { usPlay } from '../usa/util.ts';
+import { usScreen } from '../ui/s-usa-nav.ts';
 import type { Program } from '../tv/rundown.ts';
 import { applyAll, type Installed, versionOf } from '../data/packages.ts';
 import { setLang, type Lang } from '../i18n/ui.ts';
 import type { AiConfig } from '../ai/adapter.ts';
 
-export type ScreenId = 'start' | 'world' | 'country' | 'local' | 'office' | 'party' | 'house' | 'gov' | 'eco' | 'dipl' | 'people' | 'tv' | 'archive' | 'settings' | 'sandbox' | 'more' | 'elections' | 'society' | 'net' | 'ideo';
+export type ScreenId = 'start' | 'world' | 'country' | 'local' | 'office' | 'party' | 'house' | 'gov' | 'eco' | 'dipl' | 'people' | 'tv' | 'archive' | 'settings' | 'sandbox' | 'more' | 'elections' | 'society' | 'net' | 'ideo' | 'usa';
 export interface Settings { lang: Lang; quality: Quality; volume: number; voice: VoiceMode; music: boolean; subs: boolean; pace: 'live' | 'turn'; stops: Record<'decision' | 'election' | 'government' | 'debate', boolean>; autosave: number; autoData: boolean; nightLen: number; ai: AiConfig; /** megjelenés: a rendszer beállítása szerint, sötét vagy világos */ theme: 'auto' | 'dark' | 'light'; /** széles, feliratos oldalmenü; null: a képernyő szélessége dönt */ navWide: boolean | null }
 const DEF: Settings = { lang: 'hu', quality: 'auto', volume: 0.7, voice: 'auto', music: true, subs: true, pace: 'live', stops: { decision: true, election: true, government: true, debate: true }, autosave: 3, autoData: true, nightLen: 150, ai: { kind: 'none', url: '', model: '', key: '', keep: false }, theme: 'auto', navWide: null };
 /** nap/másodperc az öt sebességfokozatban; az utolsó annyi, amennyit a gép bír */
@@ -38,7 +40,7 @@ export class App {
   toast(text: string, ok = true): void { if (!text) return; const id = this.tid++; this.toasts.push({ id, text, ok }); if (this.toasts.length > 3) this.toasts.shift(); setTimeout(() => { this.toasts = this.toasts.filter((t) => t.id !== id); this.redraw(); }, 3800 + text.length * 28); this.redraw(); }
   /** egy játékosi parancs: végrehajtás, visszajelzés */
   do(c: Command, quiet = false): Outcome { if (!this.w) return { ok: false, text: '' }; const r = exec(this.w, c); if (!quiet || !r.ok) this.toast(r.text, r.ok); this.onTick(); this.redraw(); return r; }
-  go(s: ScreenId, sub?: Record<string, unknown>): void { if (sub) Object.assign(this.ui, sub); const ch = s !== this.screen; this.screen = s; if (this.panel === 'closed' && ch) this.panel = 'open'; if (ch) this.onScreen(); this.redraw(); }
+  go(to: ScreenId, sub?: Record<string, unknown>): void { const s = usScreen(this.w, to); if (sub) Object.assign(this.ui, sub); const ch = s !== this.screen; this.screen = s; if (this.panel === 'closed' && ch) this.panel = 'open'; if (ch) this.onScreen(); this.redraw(); }
   // --- idő ---
   setSpeed(s: number): void { if (!this.w) return; this.target = null; this.speed = s; if (s) { this.lastSpeed = s; this.paused = null; } this.redraw(); }
   toggle(): void { this.setSpeed(this.speed ? 0 : this.lastSpeed); }
@@ -61,7 +63,7 @@ export class App {
   // --- játszma ---
   start(o: NewGame): void { const w = newGame(o); w.dataVersion = versionOf(this.packs); this.open(w, { name: this.nameOf(w), created: Date.now(), shows: [], notes: [] }); void this.autosave('kezdés'); }
   nameOf(w: World): string { const p = w.player && w.nation.actors[w.player.actor]; return `${ROW.get(w.focus)?.hu ?? w.focus}${p ? ` – ${p.name}` : w.mode === 'observer' ? ' – megfigyelő' : ''}`; }
-  open(w: World, meta: Meta): void { this.stage?.reset(); ensureLocal(w); this.w = w; this.meta = meta; this.speed = 0; this.target = null; this.paused = null; this.acc = 0; this.chat = []; this.lastAuto = w.day; this.ui = {}; this.panel = 'open'; this.screen = 'start'; this.go(w.player ? 'office' : 'country'); }
+  open(w: World, meta: Meta): void { this.stage?.reset(); ensureLocal(w); this.w = w; this.meta = meta; this.speed = 0; this.target = null; this.paused = null; this.acc = 0; this.chat = []; this.lastAuto = w.day; this.ui = {}; this.panel = 'open'; this.screen = 'start'; this.go(usPlay(w) ? 'usa' : w.player ? 'office' : 'country'); }
   leave(): void { if (this.w) void this.autosave('kilépés'); this.stage?.reset(); this.w = null; this.speed = 0; this.go('start'); }
   private maybeAuto(_p: Pause): void { if (!this.w || !this.settings.autosave) return; if (this.w.day - this.lastAuto < this.settings.autosave * 30 - 5) return; void this.autosave('időszakos'); }
   async autosave(reason: string): Promise<void> { const w = this.w; if (!w || !this.settings.autosave) return; this.lastAuto = w.day; await this.save(`${this.meta.name}`, true, reason); const gone = prune(this.saves, w.id); for (const id of gone) await this.store.del(id).catch(() => {}); if (gone.length) await this.refreshSaves(); }
