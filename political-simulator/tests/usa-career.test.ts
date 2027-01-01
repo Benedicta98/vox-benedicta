@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame } from '../src/game/newgame.ts';
 import type { World } from '../src/world/types.ts';
-import { iso, ymd } from '../src/core/calendar.ts';
+import { dayOf, iso, ymd } from '../src/core/calendar.ts';
 import { initUs, usExec, usLoad, validate } from '../src/usa/index.ts';
 import { labStep } from '../src/usa/lab.ts';
 import { setStrict } from '../src/usa/guard.ts';
@@ -231,4 +231,16 @@ test('játékos elnök: a választás előtt nincs eredmény a pályanaplóban, 
 test('a saját helyéért előválasztás nélkül induló tag magasabb tisztségért is indulhat: a saját versenyéből kiszáll, a helyére más lép', () => {
   const w = world('k1'); run(w, { ...START, st: PA, party: D, of: 'CC:5-0' }); const own = raceById(w.us!, car(w).race!)!; assert.equal(own.stg, 'gen'); assert.equal(canRun(w, 'M:5').ok, true, canRun(w, 'M:5').why); run(w, { c: 'run', of: 'M:5' }); ok(w);
   assert.equal(own.c.some((x) => x.p === car(w).p && x.out === undefined), false); assert.ok(own.c.some((x) => x.out === undefined)); assert.equal(raceOf(w.us!, 'M:5')!.c.some((x) => x.p === car(w).p), true); go(w, 330); ok(w);
+});
+
+test('más tisztségért induló törvényhozó a saját helyét nem tartja meg, ha a másik versenyből kiesik vagy visszalép (a tömeges választás nem választja újra)', () => {
+  /* Megépített helyzet, nem a mag pályájának részlete: a tag képviselőházi jelöltként indul, és ha szeptemberig nem esett ki, akkor lép vissza, amikor a saját helyéért már nem nevezhet. Mért előzmény: az előválasztáson
+     kiesett tagot a tagállami törvényhozás tömeges választása csendben újraválasztotta a régi helyére. */
+  const w = world('k1'), o = startOptions(w, TX).find((x) => x.k === 'seat' && x.of.startsWith('SL:') && (x.p === undefined || x.p === R))!; assert.ok(o, 'nincs átvehető texasi alsóházi hely');
+  run(w, { ...START, st: TX, party: R, of: o.of }); const seat = me(w).of!, pid = car(w).p; assert.equal(seat, o.of); assert.equal(ymd(nextRegular(w, seat, w.day)).y, 2028, 'a hely 2028-ban kerül sorra');
+  while (w.day < dayOf(2027, 10, 5)) labStep(w); const of = Array.from({ length: 38 }, (_, i) => 'H:TX-' + (i + 1)).find((x) => canRun(w, x).ok); assert.ok(of, 'nincs nyitott képviselőházi nevezés'); run(w, { c: 'run', of });
+  while (w.day < dayOf(2028, 9, 20) && car(w).race !== undefined) { labStep(w); if (car(w).pend?.k === 'run' && car(w).pend!.ref.startsWith('r:')) assert.ok(!car(w).pend!.t.includes(officeHu(seat)), 'a saját hely újraválasztási kérdése a másik jelöltség alatt nem tehető fel'); }
+  if (car(w).race !== undefined) run(w, { c: 'withdraw' }); assert.equal(raceOf(w.us!, seat), undefined, 'a saját helynek nincs követett versenye');
+  while (w.day < dayOf(2029, 2, 1)) labStep(w); ok(w, '2029 februárja');
+  assert.notEqual(holder(w.us!, seat)?.h, pid, 'a tag a régi helyén maradt'); assert.notEqual(me(w).of, seat); const S = stations(w.us!, pid).filter((x) => x[2] === seat && ymd(x[0]).y >= 2028); assert.deepEqual(S.map((x) => x[1]), ['T'], 'a régi helyen 2028 után csak a megbízatás vége szerepel, újraválasztás nem'); assert.ok(car(w).log.some((x) => /Véget ért a megbízatása/.test(x.t) && ymd(x.d).y === 2029), 'a pálya naplója rögzíti a megbízatás végét');
 });

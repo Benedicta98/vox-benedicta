@@ -369,8 +369,10 @@ export function pending(us: UsState, w: World): UsChoice | undefined { return w.
 const asked = (c: UsCareer, ref: string): boolean => c.ask.includes(ref);
 /** Új ügy felvétele; egy kérdés egyszer tehető fel, betelt várólistánál elmarad (ekkor a testület a játékos nélkül, a hivatal a szokásos rend szerint dönt). */
 function put(w: World, c: UsCareer, x: Omit<UsChoice, 'd'>): boolean {
-  if (asked(c, x.ref) || full(c)) return false; c.ask.push(x.ref); if (c.ask.length > ASKED) c.ask.splice(0, c.ask.length - ASKED);
-  const ch: UsChoice = { d: w.day, ...x, why: x.why.slice(0, CAPS.why) }; if (!c.pend) c.pend = ch; else (c.more ??= []).push(ch); return true;
+  if (asked(c, x.ref) || full(c)) return false; const ch: UsChoice = { d: w.day, ...x, why: x.why.slice(0, CAPS.why) };
+  /* Ami már a felvétel pillanatában okafogyott (például a tisztség utolsó napján feltett kérdés), nem kerül a listára: a játék ne álljon meg olyan kérdés miatt, amelyre nem lehet válaszolni. */
+  if (moot(w, c, ch)) return false; c.ask.push(x.ref); if (c.ask.length > ASKED) c.ask.splice(0, c.ask.length - ASKED);
+  if (!c.pend) c.pend = ch; else (c.more ??= []).push(ch); return true;
 }
 function take(c: UsCareer, x: UsChoice): void { if (c.pend === x) { const n = c.more?.shift(); if (n) c.pend = n; else delete c.pend; } else if (c.more) c.more = c.more.filter((q) => q !== x); if (c.more && !c.more.length) delete c.more; }
 const all = (c: UsCareer): UsChoice[] => [...(c.pend ? [c.pend] : []), ...(c.more ?? [])];
@@ -654,6 +656,11 @@ on('year', 'career', (w) => { const m = mine(w); if (m && m.p.out === undefined)
 
 // ================================================================ parancsok
 /** A pályaparancsok végrehajtása. Visszatérés: `null` siker esetén, különben a hiba magyar szövege. Valós személyt célzó vagy kiszorító parancs mindig hiba. */
+/**
+ * A nap végi rendezés (index.ts: usDay, a naptári tételek után): ami a nap folyamán okafogyottá vált (a tisztséget betöltötték, a javaslat lekerült a napirendről, a megbízatás véget ért), lekerül a játékos listájáról.
+ * Enélkül a játék megállhatna egy olyan kérdésnél, amelyre már nem lehet válaszolni (a `choose` az okafogyott ügyet elutasítja).
+ */
+export function careerTidy(w: World): void { const k = career(w); if (k && !k.end) tidy(w, k); }
 export function careerExec(w: World, c: UsCommand): string | null { const e = command(w, c), k = career(w); if (e === null && k && !k.end) tidy(w, k); return e; }
 function command(w: World, c: UsCommand): string | null {
   if (!w.us) return 'Ebben a világban nincs részletes amerikai modell.'; if (c.c === 'start') return trial(w, (v) => start(v, c)) ?? start(w, c);

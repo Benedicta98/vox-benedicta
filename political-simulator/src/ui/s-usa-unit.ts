@@ -10,7 +10,7 @@ import { links } from '../usa/fiction-view.ts';
 import { table } from './charts.ts';
 import { btn, note, num, pct } from './kit.ts';
 import { basisHu, divBars, dayL, dayS, fmt, groupBadge, leanText, leanVal, officeLi, pageOf, part, party, partyBg, row1, rowsV, shares, txt, usec, why } from './s-usa-bits.ts';
-import { badge, common, fig, goState, goUs, person, ptg, vbadge } from './s-usa-kit.ts';
+import { badge, common, fig, goState, goUs, person, ptg, sbLink, vbadge } from './s-usa-kit.ts';
 import { usMapSelect, usMapShow } from './usmap-hud.ts';
 import { type Child, h, type V } from './vdom.ts';
 
@@ -39,7 +39,7 @@ export function politics(a: App, s: UnitSheet): Child {
       common([s.lean, s.turnout]) ? null : h('p', { class: 'uza' }, 'Pártállás: ', vbadge(s.lean), ' Részvétel: ', vbadge(s.turnout)),
       Math.abs(d) >= 0.005 ? row1(`elmozdulás a kezdőnap óta (${s.top[d > 0 ? 0 : 1].n} felé)`, s.drift, '', `${num(Math.abs(d), 2)} logit`) : null]
       : [row1('pártállás', s.lean), row1('népesség', s.pop, 'fő'), s.pop.note ? note(s.pop.note) : null], row1('szavazókorú állampolgárok', s.vap, 'fő'), s.vap.note ? note(s.vap.note) : null, s.note ? note(s.note) : null),
-  has && big.length ? h('section', { class: 'sec', key: 's-sup' }, fig(a, 'sup', ['Pártok várható aránya elnökválasztáson ', vbadge(big[0].x)], {
+  s.u.lv === 'st' && s.u.st < 51 ? sbLink(a, 'mood', { 'sb.l.st': s.u.st }) : null, has && big.length ? h('section', { class: 'sec', key: 's-sup' }, fig(a, 'sup', ['Pártok várható aránya elnökválasztáson ', vbadge(big[0].x)], {
     chart: shares(big.map((p) => ({ k: p.p.id, n: ptg(a, p.p), v: p.x.v!, val: pct(p.x.v!), col: partyBg(a, p.p) }))),
     table: () => ({ head: ['Párt', 'Arány', 'Eredet'], rows: s.parties.map((p) => [nameT(p.p), p.x.v === null ? '–' : pct(p.x.v, 2), basisHu(p.x.b)]) }), note: [`Névtelen jelöltekkel számolva.`, small.length ? ` 1% alatt (a táblázatban): ${small.map((p) => p.p.s).join(', ')}.` : ''] })) : null,
   s.parties.some((p) => p.cur.length) ? part(a, 'cur', 'Áramlatok a pártok választói között', () => [s.parties.filter((p) => p.cur.length && (p.x.v ?? 0) >= 0.01).map((p) => h('div', { key: p.p.id, class: 'uzq' }, h('h4', null, ptg(a, p.p), ' ', vbadge(p.cur[0].x)), shares(p.cur.map((c) => ({ k: c.id, n: c.n, v: c.x.v ?? 0, val: pct(c.x.v ?? 0) })), 1))), note('Az áramlatok súlya a párt előválasztási szavazói között. Az áramlatok neve általános modellnév.')]) : null,

@@ -1100,6 +1100,16 @@ const LEFT = new WeakMap<UsState, { d: number; sv: number; n: number; r: number;
 type Left = Map<OfficeKey, true | Pid[]>;
 const isLeft = (us: UsState, L: Left, of: OfficeKey): boolean => { const x = L.get(of); if (x === undefined) return false; if (x === true) return true; const h = holder(us, of)?.h; return h !== undefined && x.includes(h); };
 const noteLeft = (L: Left, p: UsPerson, of: OfficeKey): void => { if (p.of !== undefined && p.of !== of) L.set(p.of, true); const at = seatOf(p); if (!at || at === of) return; const x = L.get(at); if (x === undefined) L.set(at, [p.lk!]); else if (x !== true) x.push(p.lk!); };
+/**
+ * A hely betöltője más tisztségért indult (akkor is, ha ott már kiesett vagy visszalépett), vagy máshová megválasztva hivatalba lépésre vár: a saját helyéért nem jelöltette magát, ezért a hely nyitott.
+ * A követett versenyek és a Képviselőház tömeges helyei ezt a `standAt` útján kérdezik; a tagállami törvényhozások és az egész tagállamra szóló tisztségek tömeges döntése (elect-state.ts) ezzel a függvénnyel.
+ */
+export const seatLeft = (w: World, of: OfficeKey): boolean => { const us = usOf(w), m = DAY_LEFT.get(us); return isLeft(us, left(w, us), of) || (!!m && m.d === w.day && isLeft(us, m.s, of)); };
+/**
+ * A választás napjának elején rögzített kép arról, mely helyek betöltői indultak más tisztségért. A nap folyamán lezárt versenyekből az előválasztás kiesettjei lekerülnek (`conclude`), ezért a később sorra kerülő
+ * tömeges döntés a reggeli képből is kérdez: enélkül a máshol kiesett tagot a saját helyén csendben újraválasztaná. Nem része az állapotnak: a napi lépésen belül keletkezik, és csak aznap érvényes.
+ */
+const DAY_LEFT = new WeakMap<UsState, { d: number; s: Left }>();
 const leftNow = (w: World, us: UsState): boolean => { const o = LEFT.get(us); return !!o && o.d === w.day && o.sv === us.sv && o.n === us.ppl.n && o.r === us.el.races.length; };
 function left(w: World, us: UsState): Left {
   if (leftNow(w, us)) return LEFT.get(us)!.s;
@@ -1238,6 +1248,7 @@ on('load', 'race', (w) => { const us = usOf(w); (us.x ??= {}).race ??= { to: {} 
 on('year', 'race', (w) => { openAll(w); });
 on('week', 'race', week);
 on('day', 'race', day);
+on('due:gen', 'race', (w) => { const us = usOf(w); if (DAY_LEFT.get(us)?.d !== w.day) DAY_LEFT.set(us, { d: w.day, s: new Map(left(w, us)) }); });
 on('due:runoff', 'race', (w, id) => { const r = raceById(usOf(w), id); if (!r || r.stg !== 'run') return; const x = decide(w, r, 'run'); if (x) conclude(w, r, x); });
 on('due:recount', 'race', (w, id) => { const r = raceById(usOf(w), id); if (r && r.stg === 'rec') conclude(w, r, recounted(w, r)); });
 on('due:cert', 'race', (w, id) => { const us = usOf(w); const R = us.el.races, i = R.findIndex((r) => r.id === id); if (i >= 0 && R[i].stg === 'done') us.el.races = R.slice(0, i).concat(R.slice(i + 1)); });

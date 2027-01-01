@@ -15,7 +15,7 @@ import { supported } from './start.ts';
 import { refresh } from './view.ts';
 import { buildRoot } from './init.ts';
 import { buildFiction, ficBad, type FicOpts } from './fiction.ts';
-import { careerExec } from './career.ts';
+import { careerExec, careerTidy } from './career.ts';
 import { sandboxExec } from './sandbox.ts';
 import { effortMonth, fictionExec, type FicCommand } from './fiction-cmd.ts';
 import './wire.ts';
@@ -81,6 +81,7 @@ export function usDay(w: World): void {
   if (weekday(w.day) === 0) { run('week', w); us.at.w = w.day; flushDue(w); }
   const t = ymd(w.day);
   if (t.m === 1 && t.d === 1) { run('year', w); us.at.y = w.day; flushDue(w); }
+  careerTidy(w); // a nap folyamán okafogyottá vált kérdések lekerülnek a játékos listájáról
   if (afterDay(w)) run('sync', w); // szövetségi tisztségváltás vagy választás napján az országsor még aznap frissül
   forwardDay(w); // a nap kiemelt szövetségi eseményei a világ hírei közé, még aznap
 }

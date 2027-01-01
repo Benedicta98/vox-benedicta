@@ -12,7 +12,7 @@ import { nameT } from '../usa/view.ts';
 import { links } from '../usa/fiction-view.ts';
 import { ridOf } from './s-usa-fic-logic.ts';
 import type { CareerStep, OfficeRow, PersonCard } from '../usa/view.ts';
-import { axisRow, AXIS_ENDS, badge, bar1, day, fig, goState, goUs, hbadge, n2, NODATA_HU, officeLi, p0, person, ptagOf, ptg, subnav, titled, topOf, vkv } from './s-usa-kit.ts';
+import { axisRow, AXIS_ENDS, badge, bar1, day, fig, goState, goUs, hbadge, n2, NODATA_HU, officeLi, p0, person, ptagOf, ptg, sbLink, subnav, titled, topOf, vkv } from './s-usa-kit.ts';
 
 export function tabPeople(a: App): V {
   const id = a.v<string>('usa.person', ''), cur = a.v<string>('usa.pp', 'list') === 'gen' ? 'gen' : 'list';
@@ -44,7 +44,7 @@ function card(a: App, id: string): Child {
   return [
     h('div', { class: 'uhead', style: 'margin-top:10px' }, h('div', null, h('h3', null, c.n), h('div', { class: 'pr' }, ptagOf(c), ptg(a, c.p)), h('small', null, c.label + '.'))),
     c.dead !== undefined ? kv('Elhunyt', day(c.dead), badge('sim')) : null,
-    c.of ? sec('Jelenlegi tisztség', kv(c.title, '', hbadge(c.hb)), kv('Megbízatás', c.until ? `${c.since ? day(c.since) + ' – ' : ''}${day(c.until)}` : c.since ? `${day(c.since)} óta` : NODATA_HU), row?.m ? vkv('A legutóbbi választás különbsége', row.m, (v) => `${num(Math.abs(v) * 100, 1)} pont`) : null, row?.nextEl ? kv('Következő választás', day(row.nextEl), badge(US.DATE_BASIS)) : null, c.next ? kv('Megválasztott utód', person(a, c.next.h), [day(c.next.d), ' ', hbadge(c.next.hb)]) : null, c.origin ? kv('Honnan érkezett', c.origin, badge('sim')) : null) : kv('Jelenlegi tisztség', 'nincs'),
+    c.of ? sec('Jelenlegi tisztség', real || c.me ? null : sbLink(a, 'seat', { 'sb.s.of': c.of, 'sb.s.pid': '' }), kv(c.title, '', hbadge(c.hb)), kv('Megbízatás', c.until ? `${c.since ? day(c.since) + ' – ' : ''}${day(c.until)}` : c.since ? `${day(c.since)} óta` : NODATA_HU), row?.m ? vkv('A legutóbbi választás különbsége', row.m, (v) => `${num(Math.abs(v) * 100, 1)} pont`) : null, row?.nextEl ? kv('Következő választás', day(row.nextEl), badge(US.DATE_BASIS)) : null, c.next ? kv('Megválasztott utód', person(a, c.next.h), [day(c.next.d), ' ', hbadge(c.next.hb)]) : null, c.origin ? kv('Honnan érkezett', c.origin, badge('sim')) : null) : kv('Jelenlegi tisztség', 'nincs'),
     c.st >= 0 ? kv('Tagállam', h('button', { type: 'button', class: 'plk', onclick: () => goState(a, c.st) }, c.stHu)) : null,
     real ? null : [kv('Születési év', c.b ? String(c.b) : NODATA_HU, c.age !== undefined ? `${c.age} éves` : undefined), c.bg ? kv('A személy pártkötődése', ptg(a, c.bg), ['a tisztségétől független háttér ', badge('sim')]) : null, c.cu ? kv(c.bg ? 'Áramlata ebben a pártban' : 'Áramlat', c.cu, badge('sim')) : null, c.out !== undefined ? kv('Visszavonult', day(c.out), badge('sim')) : null],
     real && c.out !== undefined ? kv('Távozott hivatalából', day(c.out), badge('sim')) : null,

@@ -81,7 +81,7 @@ A település mérete miatt ez ritka: nagyobb választókerületben drágább a 
 ### A három mód
 
 1. **Megfigyelő.** A település magától él; a krónika minden bejegyzése megadja az okait számokkal.
-2. **Saját lakó.** Egy nagykorú lakót választasz, vagy újat hozol létre (18–75 év). Ő csak a te döntésedre indul tisztségért.
+2. **Saját lakó.** Egy nagykorú lakót választasz, vagy újat hozol létre (18–75 év). Ő csak a te döntésedre indul tisztségért. Egy játszmában egyszerre egy saját szereplő lehet: futó országos pálya mellett saját lakó nem választható, élő saját lakó mellett pedig országos pálya nem indítható (a felület mindkét helyen kiírja az okot).
 3. **Homokozó.** Közvetlenül beavatkozol. Ilyenkor a modul minden képernyőjén jelölés áll.
 
 | Parancs | Mit tesz |
@@ -140,6 +140,8 @@ A mérés: 24 önálló futás településenként, összesen 1100–1100 szimul�
 **Futásidő.** A modul egy szimulált évhez 15–17 ezredmásodpercet ad hozzá (négy éves mérés, két és fél–ötös gépterhelés mellett). A világ létrehozása eltolás nélkül 0,1 másodperccel, −60 évnél bemelegített programmal 0,6, első indításkor 1,3 másodperccel hosszabb.
 
 ## 7. A modell korlátai
+
+- **Az állapot mérete.** A település állapota legfeljebb 54 000 bájt. Januárban a krónika és az archívum legkisebb értékű sorai 51 000 bájtig ritkulnak; 2027. január 1-je óta a hónap első napján is lefut a ritkítás (52 500 bájtig), mert egy 100 éves világmotoros futás 91. évében az év közben újra megtelő krónika három hónapra 54 014–54 174 bájtra vitte az állapotot. A ritkítás csak megjelenített sorokat érint, a település pályáját nem.
 
 - **Minden sáv, súly és küszöb feltevés.** A helyi választásokhoz, az indulási döntésekhez és a helyi listákhoz nem állt rendelkezésre dokumentált mérce. Dokumentált adathoz mérve csak a cégek megszűnési aránya készült (Census Bureau, Business Dynamics Statistics), és az azonos nemű párok aránya ered ilyen forrásból.
 - A hosszú futások az alapértelmezett megyével készültek. A másik két megyét a tesztek rövidebb futásokkal ellenőrzik.

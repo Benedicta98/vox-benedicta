@@ -21,20 +21,23 @@ export interface Draft { mode: Mode; country: string; scenario: string; seed: st
 /** A vázlat kezdőnapja: Magyarországnál a kiválasztott kezdőpont napja, más országnál 2027. január 1. (ugyanaz a szabály, mint a game/newgame.ts-ben). */
 export function startDayOf(d: Pick<Draft, 'country' | 'scenario'>): number { const sc = d.country === 'HUN' ? [...SCENARIOS, ...HIST_SCENARIOS].find((s) => s.id === d.scenario) ?? SCENARIOS[0] : null; return parseDay(sc ? sc.start : '2027-01-01'); }
 
-export const US_LATER = 'A részletes modell karrier- és homokozó-felülete a következő körben készül el; addig megfigyelőként érhető el.';
-/** Kapcsolható-e a részletes amerikai modell; ha nem, `why` a játékosnak szóló ok. Játszott országként egyelőre csak megfigyelőként. */
+export const US_ALT = 'A részletes modell mindig a 2027. január 1-jei dokumentált állapotból indul, ezért alternatív történelmi kiindulópontja nincs. Az Egyesült Államok részletes modellje valóságalapú, homokozó és megfigyelő módban választható.';
+export const US_ENTRY = 'A szereplődet az Egyesült Államok képernyőjének „Saját pálya” fülén hozod létre, ezért itt a karakter és a párt lépése elmarad.';
+/** Kapcsolható-e a részletes amerikai modell; ha nem, `why` a játékosnak szóló ok. Játszott országként alternatív történelemben nem, mert csak egyetlen dokumentált kezdőállapota van. */
 export function usOffer(d: Pick<Draft, 'mode' | 'country' | 'scenario'>): { ok: boolean; why: string } {
   const day = startDayOf(d); if (!supported(day)) return { ok: false, why: `A részletes modell dokumentált kezdőállapota csak erre a napra készült el: ${startDays().map((s) => s.label).join(', ').replace(/\.$/, '')}. A kiválasztott kezdőpont napja ${fmtDate(day)}, ezért itt nem kapcsolható be.` };
-  return d.country === 'USA' && d.mode !== 'observer' ? { ok: false, why: US_LATER } : { ok: true, why: '' };
+  return d.country === 'USA' && d.mode === 'alt' ? { ok: false, why: US_ALT } : { ok: true, why: '' };
 }
 /** Be van-e kapcsolva: a játékos választása, ennek hiányában a játszott Egyesült Államoknál igen, másnál nem. */
 export const usOn = (d: Pick<Draft, 'mode' | 'country' | 'scenario' | 'us'>): boolean => usOffer(d).ok && (d.country === 'USA' ? d.us.own ?? true : d.us.bg ?? false);
+/** Játszott Egyesült Államok a részletes modellel: a játékos a modell saját képernyőjén lép be, a kezdőképernyő karakter- és pártlépése elmarad. */
+export const usOwn = (d: Pick<Draft, 'mode' | 'country' | 'scenario' | 'us'>): boolean => d.country === 'USA' && usOn(d);
 /** A kapcsoló új állása a vázlatba. */
 export const usPick = (d: Pick<Draft, 'country' | 'us'>, on: boolean): Pick<Draft, 'us'> => ({ us: d.country === 'USA' ? { ...d.us, own: on } : { ...d.us, bg: on } });
 
 /** A vázlatból az indítási beállítás. Amerikai játszmában (`us`, a játszott ország az USA) sem karakter, sem párt nem kerül bele: a játékos ott a részletes modell parancsával lép be. */
 export function toNewGame(d: Draft): NewGame {
-  const us = usOn(d), none = d.mode === 'observer' || (us && d.country === 'USA');
+  const us = usOn(d), none = d.mode === 'observer' || usOwn(d);
   return { seed: d.seed, mode: d.mode, country: d.country, scenario: d.scenario, events: d.events, sandbox: d.mode === 'sandbox' ? { eco: d.eco ?? undefined, events: d.events, drift: d.drift } : undefined, character: none ? undefined : { name: d.name, sex: d.sex, age: d.age, focus: d.focus, issue: d.issue, look: d.look }, local: !none && d.local && d.country === 'HUN' && d.town >= 0 ? { town: d.town, bloc: d.bloc } : undefined, party: none ? undefined : d.own ? { name: d.pname || 'Új Lendület', short: d.pshort || (d.pname ? d.pname.slice(0, 12) : 'Lendület'), color: d.color, issue: d.issue, pledges: d.pledges, urban: d.urban } : { id: d.party }, ...(us ? { us: true } : {}), ...ficGame(d) };
 }
 

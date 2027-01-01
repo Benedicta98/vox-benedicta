@@ -35,7 +35,7 @@ import * as PE from './people.ts';
 import { districtPops, faceMap, planAt, type FaceMap } from './plan.ts';
 import { nomineeOf } from './primaries.ts';
 import * as RA from './race.ts';
-import { cellBasis, raceRulesBasis, SIM_RULES, electionDay, fedNum, fedRule, officeKind, nextRegular, raceRules, ruleInfo, ruleLabelOf, stRule, termLimit, termYears, type FedKey, type RaceRules, type StKey } from './rules.ts';
+import { cellBasis, raceRulesBasis, SIM_RULES, electionDay, fedNum, fedRule, officeKind, nextRegular, raceRules, ruleInfo, ruleLabelOf, ruleOk, stRule, termLimit, termYears, type FedKey, type RaceRules, type StKey } from './rules.ts';
 import * as SC from './scotus.ts';
 import * as SE from './seats.ts';
 import * as SS from './states.ts';
@@ -678,6 +678,42 @@ export function ruleDiffs(w: World): (RuleRow & { st: number; stHu: string })[] 
     return o.sort((a, b) => (b.day ?? 0) - (a.day ?? 0) || a.st - b.st || (a.k < b.k ? -1 : 1)); });
 }
 
+/**
+ * Egy szabály szerkesztésének leírása: `b` igen/nem (1/0), `e` választható kódok felirattal, `n` szám (`lo`, `hi`: a megengedett tartomány, a hiányzó `hi` felső korlát nélküli; `int`: csak egész), `d` nap (hh-nn), `x` kódolt szöveg,
+ * amelynek az értékét a modell nem ellenőrzi. A tartomány a szabálykönyv saját ellenőrzéséből (rules.ts: `ruleOk`) adódik, itt nincs külön táblázat; a homokozó ennél szűkebb korlátait a parancs elutasítása közli.
+ */
+export interface RuleEdit { t: 'b' | 'e' | 'n' | 'd' | 'x'; opts?: [string, string][]; lo?: number; hi?: number; int?: 1; unit?: string }
+export function ruleEdit(scope: number, key: string): RuleEdit | null {
+  const k = key as StKey & FedKey, s = Object.hasOwn(SIM_RULES, key), d = s ? undefined : D.ruleKeyDef(scope, key), ok = (v: number | string): boolean => ruleOk(scope, key, v); if (!s && !d) return null;
+  if (d?.t === 'x') return { t: ok('01-15') && !ok('x') ? 'd' : 'x' };
+  if (ok(0) && ok(1) && !ok(0.5) && !ok(2)) return { t: 'b', opts: [['1', 'igen'], ['0', 'nem']] };
+  const codes = s ? Object.keys((SIM_RULES as Record<string, { vals?: Record<string, string> }>)[key].vals ?? {}) : [...new Set([...Object.keys(d!.dom ?? {}), ...(d!.t === 'e' ? 'abcdefghijklmnopqrstuvwxyz' : '')])];
+  if (codes.length) return { t: 'e', opts: codes.filter(ok).map((c) => [c, ruleLabelOf(scope, k, c).v ?? c]) };
+  const o: RuleEdit = { t: 'n', ...(d?.unit ? { unit: d.unit } : {}) }, int = !ok(0.5) && !ok(1.5) && !ok(50.5); if (int) o.int = 1;
+  let lo = 0; while (lo < 2000 && !ok(lo)) lo++; o.lo = lo; if (!ok(1e6)) { let hi = lo; while (ok(hi + 1)) hi++; o.hi = hi; } return o;
+}
+
+// ================================================================ nevezés
+/** A nevezés zárása előválasztás nélküli rendes, illetve időközi választásnál, napokban a szavazás előtt: a career.ts `FILE_DAYS` és `FILE_SP` állandójának tükre (ott nem nyilvános; az egyezést a tests/usa-ui-career.test.ts a `canRun` válaszával veti össze). */
+const FILE_END = { gen: 45, sp: 30 } as const;
+/** Egy választott tisztség következő választása és a nevezés utolsó napja a hatályos szabályok szerint; az elnöki tisztségnél, a kinevezéssel betöltött és a nem létező tisztségnél `null`. */
+export function filing(w: World, of: OfficeKey): { day: number; until: number; prim: boolean } | null {
+  return daily(w, 'filing|' + of, (us) => { if (kindOf(of) === 'P' || officeKind(w, of) !== 'el') return null; const r = RA.raceOf(us, of), day = r ? r.day : nextRegular(w, of, w.day); if (!(day > 0)) return null; const prim = raceRules(w, of).prim !== 'none'; return { day, prim, until: prim ? (r?.pd ?? RA.nominationDay(w, PE.stOfOffice(of), day)) - 1 : day - (r?.sp ? FILE_END.sp : FILE_END.gen) }; });
+}
+/** Azok a választott tisztségek, amelyek egy tagállam lakosa számára szóba jöhetnek: a szövetségi, a tagállami és a törvényhozási helyek, a lakóhely megyéjének (`cty`) helyi tisztségei. Testületeknél minden hely szerepel; hogy most indulhat-e valaki, azt a career.ts `canRun` dönti el. */
+export function electiveOffices(w: World, st: number, cty = -1): OfficeKey[] {
+  return daily(w, `elective|${st}|${cty}`, (us) => {
+    const u = us.st[st], o: OfficeKey[] = []; if (!u) return o; const add = (of: OfficeKey): void => { if (SE.exists(us, of) && officeKind(w, of) === 'el') o.push(of); }, U = USPS[st];
+    o.push('P'); for (const s of us.fed.sen) if (s.st === st) add(OF.sen(st, s.cl)); const hd = nextRegular(w, `H:${U}-1`, w.day), n = hd > 0 && u.k === 'state' ? planAt(us, hd).n[st] ?? 0 : 0; for (let d = 1; d <= n; d++) o.push(OF.house(st, d)); if (us.fed.del.some((d) => d.st === st)) add(OF.del(st));
+    for (const k of [...STATEWIDE, ...STATEWIDE_SO]) add(OF.st(k, st)); for (const c of u.leg) for (let i = 0; i < c.n; i++) add(OF.leg(st, c.k, i));
+    if (cty >= 0 && D.countyCols().st[cty] === st) {
+      for (const k of ['CE', 'SH', 'DA'] as const) add(OF.cty(k, cty)); if (us.cty.bs[cty]) for (let i = 0; i < SE.bodySeats('CB', cty).n; i++) add(OF.board(cty, i));
+      const pc = D.placeCol('cty'), sc = D.schoolCol('cty'); for (let p = 0; p < pc.length; p++) if (pc[p] === cty) { add(OF.mayor(p)); if (p < us.loc.city.length) for (let i = 0; i < SE.bodySeats('CC', p).n; i++) add(OF.council(p, i)); }
+      for (let s = 0; s < D.schoolCount(); s++) if (sc[s] === cty) for (let i = 0; i < SE.bodySeats('SB', s).n; i++) add(OF.school(s, i));
+    } return o;
+  });
+}
+
 // ================================================================ szövetségi szint
 /** Egy hely a kamara rajzához: `real`: valós tag (áramlathoz nem sorolva), `vac`: betöltetlen. */
 export interface HemiSeat { of: OfficeKey; p: string; cu?: string; real?: 1; vac?: 1; h: Pid }
@@ -1202,6 +1238,7 @@ export interface PersonCard {
   /** saját irány (négy tengely), stílus (három elem), folyamatban lévő botrány súlya, kampánykassza, megnyert és elvesztett választások: csak tárolt kitalált személynél */
   pos?: number[]; sty?: number[]; sc?: number; wc?: number; won?: number; lost?: number;
   origin?: string; lat?: 1; fic?: 1; me?: 1;
+  /** a tárolt kitalált személy lakóhelye: a megye kulcsa és neve */ home?: string; homeHu?: string;
   committees: { k: string; hu: string; side: 0 | 1; n: number; post?: string; byHu: string }[]; committeeNote?: string;
   caucuses?: { hu: string; en: string; note: string; src: string }[];
   voteview?: { x: Val; label: string; cite: string; series: { congress: number; x: number }[] };
@@ -1236,6 +1273,7 @@ export function personCard(w: World, pid0: Pid): PersonCard | null {
     }
     if (s) {
       o.b = s.b; o.sx = s.sx; o.age = yearOf(s.dead ?? w.day) - s.b; o.fame = s.fame; if (s.ap !== undefined) o.ap = s.ap; o.q = s.q; o.traits = PE.traits(s); o.pos = PE.ownPos(s); o.sty = PE.ownSty(s); if (s.sc) o.sc = s.sc; if (s.wc !== undefined) o.wc = s.wc; o.won = s.w ?? 0; o.lost = s.l ?? 0; if (s.out !== undefined) o.out = s.out; if (s.dead !== undefined) o.dead = s.dead; if (s.fic) o.fic = 1; if (s.me) o.me = 1;
+      if (s.home !== undefined && s.home >= 0) { o.home = 'cty:' + s.home; o.homeHu = unitRef(w, o.home)?.n ?? ''; }
       const c = curName(us, s.p, s.cu); if (c) o.cu = c; if (s.lk) { const y = Number(s.lk.slice(s.lk.lastIndexOf('@') + 1)), k = s.lk.slice(1, s.lk.lastIndexOf('@')); if (y > 1900 && y < 4000 && !s.lk.startsWith('~c:') && !car.some((x) => x[2] === k && (x[1] === 'E' || x[1] === 'R') && yearOf(x[0]) <= y)) o.sim.unshift({ d: dayOf(y, 1, 1), t: `${STATION_HU.E}: ${titleOf(us, k)}`, yr: 1, b: 'sim', bHu: STEP_HU.sim }); }
     } else if (L) { o.lat = 1; o.b = L.b; o.sx = L.sx; o.age = yearOf(w.day) - L.b; o.traits = [...L.g].slice(0, 7).map((c) => A64I(c) / 63); if (b?.cu) o.cu = b.cu; if (L.of && L.y0) o.sim = [{ d: dayOf(L.y0, 1, 1), t: `${pid.startsWith('~c:') ? STATION_HU.N : STATION_HU.E}: ${titleOf(us, L.of)}`, yr: 1, b: 'sim', bHu: STEP_HU.sim }]; }
     if (b?.origin) o.origin = b.origin; return o;

@@ -542,6 +542,117 @@ A processzoridő aránya eredetileg 1,25-ös korláttal szerepelt a tervben, és
 - A részletes modellt a közzétett oldalon még nem lehet bekapcsolni: a kezdőképernyő kapcsolója és a megfigyelő mód teljes útja a felület következő lépése.
 - Üres gépen mért időadat nincs.
 
+## Amerikai karrier- és homokozó mód, a fiktív város a játékban (2027. január 1.)
+
+Ettől a lépéstől az Egyesült Államok a részletes modellel **karrier- és homokozó módban** is indítható a kezdőképernyőről („Saját pálya” és „Homokozó” fül), és a kezdőképernyőn bekapcsolható a **fiktív város** modulja (Riverdale, a sorozat nyomán készült rajongói modul, vagy Kestrel Ford, a játékhoz írt kitalált kisváros), amely az amerikai képernyőn saját fület kap. Az alternatív kezdőpont a részletes modellel továbbra sem választható: a modell mindig a 2027. január 1-jei dokumentált állapotból indul, és a kapcsoló ezt kiírja.
+
+**Tesztek az összefésült fán** (a két felületi csomag, a rezsimmotor előkészítő csomagja és a vezető javításai együtt): a korábbi készlet 493 tesztjéből 492, az amerikai készlet 1 080 tesztjéből (85 fájl) 1 076 ment át a teljes futásban; a rezsimmotor új tesztfájlja (`tests/host.test.ts`, 16 teszt) külön futott, hibátlanul. A típusellenőrzés hibátlan. A négy jelzés és a sorsuk:
+- **Egy aranyminta** (USA, második mag, 400. nap; mindkét készletben szerepel): egyetlen szöveg változott a névelő javításától („megjelent az R7-légúti vírus”, korábban „a R7-légúti vírus”). A fő ágon a névelő egysoros módosítása önmagában ugyanezt az új mintát adja; a mintát ezzel az indoklással újrarögzítettem.
+- **A fiktív város eredménylapja és krónikája** ugyanarra a megyei arányra egy tizeddel eltérő számot írt (63,1% és 63,2%: az egyik a tárolt, négy tizedesre kerekített értékből, a másik a kerekítés előttiből számolt). A motor most mindkét helyre ugyanazt a kerekített értéket írja.
+- **A fiktív város két felületi tesztje** a „Homokozóban módosított világ” jelölést a lap törzsében kereste, a karriercsomag viszont a fejlécbe tette (ott minden amerikai fülön látszik); a teszt most a fejlécet nézi.
+
+A javítások után az érintett fájlok külön futtatva átmennek: usa-golden 9, usa-ui-fic 22, a fiktív város mind a 17 tesztfájlja 238 teszttel (köztük usa-fiction-view 13), usa-career 23, events 4.
+
+**Saját böngészős ellenőrzés az összefésült oldalon** (valódi oldal, valódi gombok; a két csomag ütközéseit kézzel fésültem össze, ezért a közös buildet külön végigjártam):
+
+| Menet | Eredmény |
+|---|---|
+| USA, karrier, a fiktív várossal; világos asztali és világos mobil | A kezdőképernyőről indul; a belépő űrlap valós közszereplő nevét elutasítja („Ez a név nem használható: valós közszereplő neve”); a pálya tagállami képviselőként elindul; a törvényjavaslatok kérdéseinél a játék megáll, a doboz a kérdés saját címét, határidejét és az alapértelmezett választ mutatja; a város „Saját lakó” füle kiírja, hogy futó országos pálya mellett nem választható lakó. Konzolhiba nincs. |
+| USA, homokozó, a fiktív várossal; sötét asztali | Szabály és hangulat átírása életbe lép, a fejlécben megjelenik a „Homokozóban módosított világ” jelölés; saját lakó valódi gombokkal létrehozható (a valós név itt is elutasítva); ezután az országos pálya indítógombja le van tiltva, az ok olvasható. Konzolhiba nincs. |
+| USA, megfigyelő, Riverdale; világos asztali (a város csomagjának saját buildjén, az összefésülés előtt) | Minden alfül a kezdőnapon és 2029 márciusában; a modul tájékoztatója a kapcsolónál és a város első fülén olvasható; az elnökválasztás helyi eredménye a megyéével együtt szerepel. Konzolhiba nincs. |
+| USA, megfigyelő, Kestrel Ford; sötét mobil | Minden alfül a kezdőnapon, 2029-ben és 2033-ban; egy 18 év alatti lakó lapja csak a születési évet, az iskolát, a lakóhelyet, a családot és a jó viszonyokat mutatja. Konzolhiba nincs. |
+| Magyarország, megfigyelő, a modell és a város a háttérben; világos asztali | Nincs „Saját pálya”, „Homokozó” és „Saját lakó” fül; 16 hónap alatt nincs amerikai megállás; a magyar képernyők működnek. Konzolhiba nincs. |
+
+A jelzett méretek mind a régi, közös vezérlőké (felső sáv 36, fejlécmutatók 37, fülek 38, hírszalag 28 képpont); az új vezérlők között 40 képpontnál alacsonyabb nincs. A fejlesztő ügynökök ezeken felül összesen tizennégy menetet játszottak végig (hat évnyi pálya képviselőházi jelöltséggel, visszavonulás és visszatérés, elnöki kérdések, a homokozó minden parancscsaládja, mentés és visszatöltés, a város minden alfüle mindkét szereposztással); ezek eredményét nem ismételtem meg.
+
+**Motorhibák, amelyeket a felület és a hosszú futások hoztak elő, és javítva vannak** (mindegyikhez teszt tartozik, amely a javítás nélkül megbukik):
+
+| Hiba | Javítás |
+|---|---|
+| A más tisztségért induló tagállami törvényhozót, ha a másik versenyben az előválasztáson kiesett, a tagállami törvényhozás tömeges választása csendben újraválasztotta a régi helyére (a pálya naplójában nyom nélkül). Ok: a választás napján előbb a szövetségi versenyek zárulnak le, és a kiesett jelölt lekerül a listáról, mire a tagállami helyek sorra kerülnek. | A más tisztségért indult tag helye nyitott, akkor is, ha a másik versenyből kiesett vagy visszalépett (ugyanaz a szabály, amelyet a követett versenyek és a Képviselőház helyei eddig is használtak); a választás napjának elején rögzített kép a nap sorrendjétől függetlenné teszi. A megbízatás vége a pálya naplójába kerül. |
+| A játék megállhatott olyan kérdésnél, amelyre már nem lehetett válaszolni (a kérdés a nap folyamán okafogyottá vált, például a tisztséget közben betöltötték). | Az okafogyott kérdések a nap végén lekerülnek a listáról, és ami már a felvételkor okafogyott, fel sem kerül. |
+| Egyszerre két saját szereplő jöhetett létre (országos pálya és saját lakó), pedig a motorban egy személy lehet a játékosé: a második választás elvette volna a jelölést az elsőtől. | A két irány kölcsönösen kizárja egymást a parancsok szintjén; a felület az okot kiírja. |
+| A fiktív város állapota egy 100 éves futás 91. évében három hónapra 54 014–54 174 bájt volt (korlát: 54 000). | A januári ritkítás a hónap első napján is lefut (lásd lejjebb, a hosszú futásoknál). |
+| „a R7-légúti vírus”, „a R jelölt”: a betűvel jelölt nevek névelője hibás volt. | A névelő a betű neve szerint áll („az R”, „az S”, „az M1”). |
+| A magyar fejléc mutatósora 1440 képpontnál néhány képponttal túlnyúlt, ha minden mutató mellett változásjel állt. | A mutatók térköze ebben a szélességben kisebb. |
+
+**Ismert korlátok** (a fejlesztő ügynökök jelentéséből; nincsenek javítva):
+- A homokozó beavatkozásai mintegy két év után kiritkulhatnak az amerikai naplóból (a „Homokozóban módosított világ” jelölés megmarad).
+- Egy napon a játék egyetlen okból áll meg: a választás napján érkező új kérdésről a megállás doboza szól, de kikapcsolt választási megállásnál a kérdés észrevétlen maradhat a határidejéig (ekkor az alapértelmezett válasz érvényesül, és a napló rögzíti). Elvesztett előválasztásnál és helyi választási eredménynél nincs megállás.
+- A dátumot tároló szabályok (például a választás napja) a homokozóban zárolva vannak, mert a motor a szövegüket nem ellenőrzi.
+- Egy már létező kitalált személy pályájának átvételére és új homokozópárt stílusának megadására nincs vezérlő.
+- A város öt környezeti csatornájának nincs rögzített kezdőértéke; a lap ezt kiírja.
+- Böngészőben nem látott esetek: költségvetési kérdés, a saját szereplő halála, végigvitt elnökjelöltség, magasabb tisztség megnyerése, pártváltás és pártalapítás a pályán, sikeres visszahívás és népszámlálási esemény a homokozóból; a városnál a saját lakó szavazása tisztségviselőként, cégeladás, költözés, helyi lista (ezeket Node-tesztek fedik le ugyanazokon a felületi függvényeken át). Mentés és visszatöltés a várossal böngészőben nem volt kipróbálva.
+- A külföldi pártok, az iskolakörzetek és a városi cégek neve angol tulajdonnév.
+
+Az oldal 11 349 810 bájt (a korlát 16 777 216).
+
+## Az amerikai részletes modell és a fiktív város hosszú futásai a valódi világmotoron (2027. január 1.)
+
+A részletes amerikai modell hosszú futásai eddig a mérőkörnyezetben készültek (álló világgal). Ezek a futások a **világmotor valódi napi lépésével** mentek, kétféleképpen: a modell a háttérben (magyar szemszög), illetve amerikai megfigyelő játszmaként. A mérőeszközök ehhez kaptak új kapcsolókat (`tools/usa-longrun.ts --motor --fokusz <ország>`, `tools/usa-montecarlo.ts`, `tools/fic-lab.ts vilag`); a magok korábban soha nem futottak (val…, rv…, ru…, ks…, ku…). Összesen 46 futás, mintegy 2025 szimulált év, magonként külön folyamatban.
+
+**Az amerikai modell mutatói** (25 futás, 1075 szimulált év; a sávok a mérőkörnyezet 100 éves sorozatára készültek):
+
+| Mutató | 6 × 25 év, háttér | 6 × 25 év, amerikai játszma | 3 × 50 év, háttér | 3 × 50 év, amerikai játszma | 2 × 100 év, háttér | 2 × 100 év, amerikai játszma | 3 × 25 év, amerikai játszma a fiktív várossal |
+|---|---|---|---|---|---|---|---|
+| Kimaradt törvényes szövetségi választás / összes | 0 / 72 | 0 / 72 | 0 / 75 | 0 / 75 | 0 / 100 | 0 / 100 | 0 / 36 |
+| Lejárt megbízatással betöltött tisztség; nap elnök és ügyvezető elnök nélkül; a Képviselőház elnöke nélküli nap | 0; 0; 0 | 0; 0; 0 | 0; 0; 0 | 0; 0; 0 | 0; 0; 0 | 0; 0; 0 | 0; 0; 0 |
+| Megsértett állapotszabály (hibafajta) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Ok nélküli naplóbejegyzés; a tartalmi őr által visszatartott bejegyzés | 0; 0 | 0; 0 | 0; 0 | 0; 0 | 0; 0 | 0; 0 | 0; 0 |
+| Valós személyek aránya a követett tisztségekben 2043-ban | 0,0% | 0,0% | 0,0% | 0,0% | 0,0% | 0,0% | 0,0% |
+| Képviselők újraválasztása (indulók; sáv 90–97%) | 93,2% | 92,8% | 92,5% | 93,2% | 92,9% | 92,4% | 93,1% |
+| Nyitott képviselőházi helyek (sáv 8–14%) | 15,2% | 15,5% | 13,8% | 13,8% | 13,1% | 13,0% | 15,6% |
+| Szenátorok újraválasztása (indulók; sáv 80–90%) | 84,5% | 85,7% | 83,9% | 83,4% | 84,9% | 84,1% | 85,6% |
+| Az elnöki tisztség pártváltása (választásonként) | 57% | 50% | 45% | 48% | 44% | 42% | 80% |
+| Tagállamok közti szórás az elnökválasztáson (pont; sáv 7,5–13) | 11,4 | 11,7 | 11,2 | 11,0 | 11,3 | 11,2 | 12,2 |
+| Pártok effektív száma a Képviselőházban: szavazatok / helyek | 2,05 / 1,96 | 2,05 / 1,98 | 2,08 / 1,90 | 2,08 / 1,94 | 2,14 / 1,96 | 2,19 / 1,97 | 2,06 / 1,98 |
+| Teljes létszámú hónapok aránya a Legfelsőbb Bíróságon (sáv ≥ 85%) | 84,7% | 85,1% | 86,0% | 83,3% | 85,9% | 89,0% | 86,8% |
+| Alkotmányos válság: nyílt / lezárult / leghosszabb (nap) | 6 / 6 / 93 | 5 / 5 / 30 | 5 / 5 / 196 | 5 / 5 / 32 | 2 / 2 / 32 | 6 / 6 / 532 | 1 / 1 / 1 |
+| A modell legnagyobb állapota január 1-jén (bájt; korlát 1 600 000) | 1 519 000 | 1 528 059 | 1 534 671 | 1 528 151 | 1 554 694 | 1 592 356 | 1 573 887 |
+
+Olvasat. A folytonosság minden sorozatban hibátlan: egyetlen törvényes szövetségi választás sem maradt ki (530-ból 0), nincs lejárt megbízatással betöltött tisztség, nincs nap elnök vagy házelnök nélkül, minden naplóbejegyzésnek van oka, és 2043-ra a követett tisztségekben nem marad dokumentált személy. A sávon kívüli értékek:
+- **Nyitott képviselőházi helyek a 25 éves sorozatokban** (15,2–15,6%; sáv 8–14%): az első 12–16 évben a dokumentált képviselők szabály szerint távoznak, ez megemeli az arányt; az 50 és a 100 éves sorozatokban 13,0–13,8%, a sávon belül.
+- **A Legfelsőbb Bíróság teljes létszámú hónapjai** két sorozatban kevéssel a 85%-os határ alatt vannak (83,3% és 84,7%).
+- A két 100 éves sorozat mindegyikében a két világ egyikében megerősítettek egy alkotmánymódosítást (a sáv a magok legfeljebb 35%-a); két mag ennek megítéléséhez kevés.
+- Az állapot mérete egy amerikai játszmában a korlát 99,5%-áig jutott (1 592 356 bájt): a korlát tart, de tartalék alig van.
+- Az óraidő-mutató itt az egész világ lépését méri terhelt gépen (a futások alatt 8–15-ös terhelés négy magon), ezért a modell 300 ms-os évi mércéjével nem vethető össze; a világ a modellel együtt szimulált évenként 1,2–1,7 másodperc processzoridőt használt.
+
+**A fiktív város mutatói** (21 futás, 950 szimulált év; R = Riverdale, K = Kestrel Ford; H = háttér, magyar szemszög; A = amerikai játszma):
+
+| Mutató | R 3 × 25 H | R 3 × 25 A | R 2 × 50 H | R 2 × 50 A | R 1 × 100 H | R 1 × 100 A | K 2 × 25 H | K 2 × 25 A | K 1 × 50 H | K 1 × 50 A | K 1 × 100 H | K 1 × 100 A |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Nemzedékváltás: a nyitó helyzet felnőttjei a tisztségek ennyi részét töltik be a végén, % | 40 | 53 | 0 | 10 | 0 | 0 | 53 | 40 | 7 | 0 | 0 | 0 |
+| – a nyitó helyzet után születettek, % | 0 | 0 | 47 | 50 | 100 | 100 | 0 | 3 | 40 | 47 | 100 | 100 |
+| Helyi választás évente | 3,36 | 3,36 | 3,24 | 3,24 | 3,25 | 3,25 | 3,36 | 3,36 | 3,24 | 3,24 | 3,25 | 3,25 |
+| Polgármesterváltás évtizedenként | 1,6 | 0,8 | 1,2 | 1,2 | 1,7 | 1,0 | 1,4 | 0,8 | 2,2 | 2,2 | 1,8 | 1,0 |
+| Belépés a közéletbe évente | 1,48 | 1,96 | 1,54 | 1,11 | 1,35 | 1,22 | 1,50 | 0,90 | 1,30 | 1,04 | 0,96 | 1,03 |
+| A településen túli tisztséget viselt lakók futásonként | 1 | 1 | 2 | 3 | 2 | 2 | 2 | 2 | 3 | 1 | 5 | 0 |
+| – közülük tagállami, illetve szövetségi szintig jutott | 1; 0 | 0; 0 | 2; 0 | 2; 1 | 1; 0 | 1; 1 | 2; 0 | 2; 0 | 3; 0 | 0; 0 | 4; 0 | 0; 0 |
+| Reáljövedelem növekedése, % évente (sáv −1…+3) | 1,68 | 1,73 | 1,82 | 1,37 | 1,65 | 1,56 | 1,87 | 1,02 | 2,01 | 1,84 | 1,92 | 1,44 |
+| Cégmegszűnés, a cégek %-a évente (sáv 5–12) | 6,9 | 7,1 | 7,5 | 6,8 | 6,9 | 7,5 | 8,3 | 6,8 | 7,8 | 9,4 | 8,2 | 8,8 |
+| Elnökválasztás: a település eltérése a megyétől, pont (átlag) | −5,3 | 2,1 | −0,2 | 3,6 | −7,8 | 0,0 | 4,6 | −1,3 | −6,3 | 3,3 | −5,9 | 4,0 |
+| Megsértett havi szabály | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Olvasat. A nemzedékváltás végbemegy (50 év után a tisztségek 40–50%-át, 100 év után mindet a nyitó helyzet után születettek töltik be), a helyi választások a naptár szerint zajlanak, a gazdaság a sávban marad, a lakók a településen túli tisztségekig is eljutnak (két sorozatban szövetségi szintig), és a település elnökválasztási eredménye a megyéétől mindkét irányban eltér. Egy-egy magos oszlopokban a többjelöltes versenyek aránya néhol a sávon kívül van (például 12 polgármester-választásból 4 volt többjelöltes); a sávok sok mag összevont sorozatára készültek, ezek az eltérések egy-két választáson múlnak.
+
+**Amit a futások találtak.** Az egyik 100 éves Riverdale-futás (amerikai játszma) 91. évében a település állapota három egymást követő hónap elején 54 014–54 174 bájt volt, a 54 000 bájtos korlát fölött. Ok: januárban a krónika és az archívum 51 000 bájtig ritkul, de év közben a krónika újra megtelik; amikor minden részlista (lakók, archívum, kapcsolatok, cégek, évi sorok) egyszerre a korlátján áll, az összeg néhány száz bájttal meghaladja a keretet. Javítás: ugyanaz a ritkítás a hónap első napján is lefut (52 500 bájtig). A ritkítás csak megjelenített sorokat érint (krónika, archívum), a település pályáját nem.
+
+**Megismétlés a végső kódon.** A fenti futások a felületi csomagok beolvasztása előtti kódon készültek. A beolvasztáskor javított motorhibák (a más tisztségért induló tag helye, az okafogyott kérdések, a havi ritkítás) után a futások egy részét megismételtem: hat világ, 250 szimulált év (2 × 25 év a háttérben, 2 × 25 év és 1 × 50 év amerikai játszmaként, 1 × 100 év a háttérben): megsértett állapotszabály 0, kimaradt törvényes szövetségi választás 0 / 123, lejárt megbízatással betöltött tisztség 0, ok nélküli naplóbejegyzés 0; a képviselők újraválasztása 92,0–93,7%, a nyitott képviselőházi helyek aránya a 25 éves sorozatokban 15,6% és 15,2%, az 50 évesben 14,0%, a 100 évesben 12,6%. A fiktív városnál: három futás (Riverdale 100 év amerikai játszmaként – ugyanaz a mag, amely korábban a korlátot túllépte –, Riverdale 50 év és Kestrel Ford 25 év a háttérben): megsértett havi szabály 0; a település legnagyobb állapota január 1-jén 52 839 bájt, a 100 éves futásban a ritkítás (a januárival együtt) 152 sort vett ki a krónikából és az archívumból.
+
+## A rezsimmotor a játszott ország nézetén: előkészítés zárt kapcsolóval (2027. január 1.)
+
+A játszott ország rezsimváltásához (hogy ugyanazok a szabályok vonatkozzanak rá, mint a többi 196 országra) elkészült a motoroldal első csomagja: a játszott ország élő nézete, a motor által rögzített tettek és a kapcsoló, amely egyelőre minden világban zárva van (a működés leírása: ARCHITEKTURA.md). A felhasználó számára ez a lépés még semmit nem változtat; a törések politikai következményei (elhalasztott vagy megsemmisített választás, junta, megnyitás), a játékos saját lépései és a felület a következő csomagokban készülnek.
+
+**Változatlanság zárt kapcsolóval.**
+- A kilenc rögzített világ aranymintája a csomagtól nem változott (a fenti, névelő miatti egyetlen eltérés ettől független).
+- A fejlesztő ügynök mérése: a teljes világ ujjlenyomata (a teljes állapot SHA-256 lenyomata) az 5., a 15. és a 25. év végén azonos a csomag előtti és utáni kódon, két világban (a1 mag Magyarország, a2 mag Németország).
+- Saját, független próba más maggal és országgal (lead-e1, Brazília): az 5. és a 15. év végén a két ujjlenyomat azonos (53cd46dd…, 24eda93c…).
+- A csomag 16 új tesztje nyitott kapcsolóval futtatja a motort a nézeten (a motor nem írhat a nézet nem követett mezőjébe; tíz játszott ország öt állapotában húsz számított esély kilenc tizedesre egyezik az azonos adatokból épített országsoréval); mind átmegy.
+- Sebesség: a havi rezsimlépés mediánja az ügynök mérésében 26,59 ms helyett 26,58 ms (terhelt gépen, hat-hat futás); a teljes tízéves világ mérése a terhelés miatt nem volt megbízható, csendes gépen meg kell ismételni.
+
+**Nyitott kapcsolóval, első kép** (nem elfogadási mérés; egy-egy világ, 12 év): a bizalom és a stabilitás a játszott országban a közös szabály szerint alacsonyabb (Magyarország: bizalom 0,59 → 0,55, stabilitás 0,66 → 0,60; Németország: 0,90 → 0,77 és 0,87 → 0,78). A kapcsoló bekapcsolása előtt a tervben előírt páros összehasonlítás (ugyanaz az ország játszottként és nem játszottként) még hátravan.
+
+
 ## Az amerikai részletes modell a játékban: kezdőképernyő és megfigyelő mód (2027. január 1.)
 
 A részletes amerikai modell ettől a lépéstől a közzétett oldalon is bekapcsolható: a kezdőképernyő „Ország és kiindulópont” lépésén külön kapcsolója van (a játszott Egyesült Államoknál alapból be, más országnál ki). Játszott országként egyelőre megfigyelőként érhető el; a karrier és a homokozó felülete a következő lépés, a kapcsoló ezt ki is írja.

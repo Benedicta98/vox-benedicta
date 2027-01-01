@@ -14,6 +14,7 @@ import { Stage, type Quality } from './stage.ts';
 import { ymd } from '../core/calendar.ts';
 import { ROW } from '../world/data.ts';
 import { usPlay } from '../usa/util.ts';
+import { personRef } from '../usa/view.ts';
 import { usScreen } from '../ui/s-usa-nav.ts';
 import type { Program } from '../tv/rundown.ts';
 import { applyAll, type Installed, versionOf } from '../data/packages.ts';
@@ -56,7 +57,7 @@ export class App {
   private sim(dt: number, now: number): void {
     const w = this.w; if (!w || !this.speed) return; const max = this.speed === 5, bud = max ? (this.stage?.quality === 'off' ? 60 : 26) : 14, t0 = performance.now(); this.acc = max ? 1e9 : Math.min(this.acc + dt * SPEEDS[this.speed], 40); let k = 0;
     while (this.acc >= 1 && performance.now() - t0 < bud) {
-      const p = tick(w); k++; this.acc--; const stop = !!p && (this.settings.stops[p] || (p === 'decision' && !!w.player)) && (!this.target || this.target.stop) && !(w.mode === 'observer' && p !== 'election'); if (w.day - this.lastAuto >= 30 && ymd(w.day).d === 1) this.maybeAuto(p); else if (p === 'election') void this.autosave('választás után');
+      const p = tick(w); k++; this.acc--; const stop = !!p && (this.settings.stops[p] || (p === 'decision' && !!w.player && !usPlay(w) /* az amerikai pálya kérdéseinek van alapértelmezett válasza: ott a megállás kikapcsolható */)) && (!this.target || this.target.stop) && !(w.mode === 'observer' && p !== 'election'); if (w.day - this.lastAuto >= 30 && ymd(w.day).d === 1) this.maybeAuto(p); else if (p === 'election') void this.autosave('választás után');
       if (stop) { this.speed = 0; this.target = null; this.acc = 0; this.paused = { why: p!, day: w.day }; this.onScreen(); break; } if (this.target && w.day >= this.target.day) { this.speed = 0; this.target = null; this.acc = 0; break; }
     }
     if (max) this.acc = 0; if (k) { this.simAcc += k; this.dirty = true; if (now - this.simT > 1000) { this.simRate = (this.simAcc * 1000) / (now - this.simT); this.simAcc = 0; this.simT = now; } }
@@ -72,7 +73,7 @@ export class App {
   leave(): void { if (this.w) void this.autosave('kilépés'); this.stage?.reset(); this.w = null; this.speed = 0; this.go('start'); }
   private maybeAuto(_p: Pause): void { if (!this.w || !this.settings.autosave) return; if (this.w.day - this.lastAuto < this.settings.autosave * 30 - 5) return; void this.autosave('időszakos'); }
   async autosave(reason: string): Promise<void> { const w = this.w; if (!w || !this.settings.autosave) return; this.lastAuto = w.day; await this.save(`${this.meta.name}`, true, reason); const gone = prune(this.saves, w.id); for (const id of gone) await this.store.del(id).catch(() => {}); if (gone.length) await this.refreshSaves(); }
-  async save(name: string, auto = false, reason = 'kézi'): Promise<boolean> { const w = this.w; if (!w) return false; try { const day = w.day, h = await this.store.put({ id: auto ? `${w.id}-${day}` : `k-${w.id}-${Date.now().toString(36)}`, branch: w.id, parent: w.parent, name, day, at: Date.now(), auto, country: w.focus, mode: w.mode, who: w.player ? w.nation.actors[w.player.actor]?.name ?? '' : '', reason, dataVersion: w.dataVersion }, w, this.meta); this.saves = [h, ...this.saves.filter((s) => s.id !== h.id)]; this.redraw(); if (!auto) this.toast(this.store.persistent ? 'Mentve.' : 'Mentve erre a munkamenetre. Itt a böngésző nem enged tartós tárolást; a kódot kimásolva megőrizheted.'); return true; } catch (e) { this.toast(`A mentés nem sikerült: ${(e as Error).message ?? e}`, false); return false; } }
+  async save(name: string, auto = false, reason = 'kézi'): Promise<boolean> { const w = this.w; if (!w) return false; try { const day = w.day, h = await this.store.put({ id: auto ? `${w.id}-${day}` : `k-${w.id}-${Date.now().toString(36)}`, branch: w.id, parent: w.parent, name, day, at: Date.now(), auto, country: w.focus, mode: w.mode, who: w.player ? w.nation.actors[w.player.actor]?.name ?? (w.us && w.player.us ? personRef(w.us, w.player.us.p).n : '') : '', reason, dataVersion: w.dataVersion }, w, this.meta); this.saves = [h, ...this.saves.filter((s) => s.id !== h.id)]; this.redraw(); if (!auto) this.toast(this.store.persistent ? 'Mentve.' : 'Mentve erre a munkamenetre. Itt a böngésző nem enged tartós tárolást; a kódot kimásolva megőrizheted.'); return true; } catch (e) { this.toast(`A mentés nem sikerült: ${(e as Error).message ?? e}`, false); return false; } }
   async refreshSaves(): Promise<void> { try { this.saves = await this.store.list(); } catch { this.saves = []; } this.redraw(); }
   async load(id: string): Promise<void> { this.busy = 'Betöltés'; this.redraw(); try { const { world, meta } = await this.store.get(id); this.open(world, meta); this.toast('Betöltve.'); } catch (e) { this.toast((e as Error).message, false); } this.busy = ''; this.redraw(); }
   /** új ág egy korábbi állapotból: az eredeti történet mentései érintetlenek */

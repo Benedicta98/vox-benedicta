@@ -55,7 +55,8 @@ function race(a: App): Child {
   ];
 }
 const PRIM_HU: Readonly<Record<string, string>> = { none: 'nincs', open: 'nyílt', closed: 'zárt', semi: 'félig zárt', top2: 'közös: az első kettő jut tovább', top4: 'közös: az első négy jut tovább' }, GEN_HU: Readonly<Record<string, string>> = { plur: 'relatív többség', runoff: 'második forduló, ha senki sem éri el a küszöböt', rcv: 'rangsoroló szavazás', top2: 'a közös előválasztás első kettője között', top4: 'a közös előválasztás első négyese között, rangsorolással', jungle: 'közös első forduló, többség híján második forduló', pr: 'arányos, többmandátumos körzetben' };
-function raceCard(a: App, r: RaceView): Child {
+/** Egy verseny lapja; a játékos saját versenyét a „Saját pálya” fül is ezzel mutatja. */
+export function raceCard(a: App, r: RaceView): Child {
   const np = !r.rules.partisan, top = US.overview(a.w!).top, live = r.c.filter((c) => c.out === undefined || c.g), withG = live.some((c) => c.g), withQ = live.some((c) => c.q);
   const rowsV = live.filter((c) => c.g), stand = withG ? [] : [...new Map(live.filter((c) => c.s).map((c) => [c.p.id, c.p])).values()].map((p) => ({ p, c: live.filter((c) => c.s && c.p.id === p.id) })), rb = [...new Set(Object.values(r.rulesB))];
   return [
@@ -76,11 +77,14 @@ function raceCard(a: App, r: RaceView): Child {
 // ================================================================ elnökjelölés
 function nom(a: App): Child {
   const L = US.nominations(a.w!); if (!L.length) return [empty('Most nem folyik elnökjelölési folyamat.'), note('A következő folyamat az elnökválasztás előtt nagyjából két évvel indul a pártok előkészületeivel.')];
-  return L.map((n) => { const by = n.c.filter((c) => c.del > 0), rest = n.total - by.reduce((s, c) => s + c.del, 0), next = n.cal.filter((c) => c.d >= a.w!.day); return h('section', { class: 'sec', key: n.p.id + n.y }, h('h3', null, `${n.y}: `, ptg(a, n.p), badge('sim')),
+  return L.map((n) => nomCard(a, n));
+}
+/** Egy párt elnökjelölési küzdelme (a „Saját pálya” fülön is, ha a játékos részt vesz benne). */
+export function nomCard(a: App, n: US.NominationView): V { const by = n.c.filter((c) => c.del > 0), rest = n.total - by.reduce((s, c) => s + c.del, 0), next = n.cal.filter((c) => c.d >= a.w!.day); return h('section', { class: 'sec', key: n.p.id + n.y }, h('h3', null, `${n.y}: `, ptg(a, n.p), badge('sim')),
     kv('Szakasz', n.stgHu), kv('A jelöléshez szükséges küldött', `${num(n.need)} a ${num(n.total)} küldöttből`), kv('Konvenció', day(n.conv)), n.nom ? kv('Hivatalos jelölt', person(a, n.nom), n.ballots && n.ballots > 1 ? `${n.ballots}. szavazási kör` : undefined) : null, n.vp ? kv('Alelnökjelölt', person(a, n.vp)) : null,
     by.length ? fig(a, 'nom' + n.p.id + n.y, 'Küldöttek jelöltenként', { chart: h('div', { class: 'bars' }, bars([...by.slice(0, 7).map((c) => ({ name: nameT(c.h), color: 'var(--fill)', v: c.del, val: num(c.del) })), ...(rest > 0 ? [{ name: 'még nem kiosztott', color: 'var(--track)', v: rest, val: num(rest) }] : [])], Math.max(n.need, rest, ...by.map((c) => c.del)), n.need)), table: () => ({ head: ['Jelölt', 'Küldött', 'Megnyert tagállam'], rows: n.c.map((c) => [nameT(c.h), num(c.del), num(c.won)]) }), note: 'A függőleges jel a jelöléshez szükséges számot mutatja.' }) : null,
     n.c.length ? h('div', { class: 'list' }, windowed(a, 'nomc' + n.p.id, n.c, 8, (c) => h('div', { key: c.h.id, class: 'cand' }, h('b', null, person(a, c.h)), h('div', { class: 'kvs' }, c.cu ? h('span', null, c.cu) : null, c.inc ? h('span', null, 'hivatalban lévő elnök') : null, c.s ? h('span', null, 'országos állás', h('b', null, vt(c.s, p1))) : null, h('span', null, 'küldött', h('b', null, num(c.del))), h('span', null, 'megnyert tagállam', h('b', null, num(c.won))), c.out !== undefined ? h('span', null, `visszalépett: ${day(c.out)}`) : null)))) : h('p', { class: 'empty' }, 'Még nincs bejelentett jelölt.'),
-    whys(n.why), next.length ? fold(a, 'nomcal' + n.p.id, h('b', null, `A jelölési naptár (${next.length} hátralévő szavazás)`), () => table({ head: ['Nap', 'Tagállam', 'Mód', 'Küldött', 'Elosztás'], rows: next.map((c) => [day(c.d), c.hu, c.kHu, num(c.del), c.alHu]) })) : null); });
+    whys(n.why), next.length ? fold(a, 'nomcal' + n.p.id, h('b', null, `A jelölési naptár (${next.length} hátralévő szavazás)`), () => table({ head: ['Nap', 'Tagállam', 'Mód', 'Küldött', 'Elosztás'], rows: next.map((c) => [day(c.d), c.hu, c.kHu, num(c.del), c.alHu]) })) : null);
 }
 
 // ================================================================ Elektori Kollégium

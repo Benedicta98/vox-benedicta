@@ -13,7 +13,7 @@ export function harmony(w: string): 'back' | 'front' | 'round' {
   return 'front';
 }
 /** Betűnként kiejtett betűszó, amelynek első betűje magánhangzóval kezdődik kimondva (az MSZP, az LMP, az MTA); a szóként ejtettek (a NATO, a MÁV) nem ilyenek. */
-const SPELLED = (w: string): boolean => { const m = /^[FLMNRSXY][A-ZÁÉÍÓÖŐÚÜŰ]+(?![a-záéíóöőúüű])/.exec(w); return !!m && !/[AÁEÉIÍOÓÖŐUÚÜŰ]/.test(m[0].slice(0, -1)); };
+const SPELLED = (w: string): boolean => { const m = /^[FLMNRSXY][A-ZÁÉÍÓÖŐÚÜŰ]*(?![a-záéíóöőúüű])/.exec(w); return !!m && !/[AÁEÉIÍOÓÖŐUÚÜŰ]/.test(m[0].slice(0, -1)); };
 export const the = (w: string): string => (SPELLED(w) || /^[aáeéiíoóöőuúüű15]/i.test(w) && !/^1\d(?!\d{3})/.test(w) || /^(1|5)(\s|\.|$|\d{3}\s)/.test(w) ? 'az' : 'a');
 export const The = (w: string): string => { const t = the(w); return t[0].toUpperCase() + t.slice(1); };
 export const theW = (w: string): string => `${the(w)} ${w}`;

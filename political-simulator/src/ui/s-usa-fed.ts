@@ -9,7 +9,7 @@ import { bars, lineChart, seriesTable, table } from './charts.ts';
 import * as US from '../usa/view.ts';
 import { nameT } from '../usa/view.ts';
 import type { ChamberBody, MeasureView, PartyTag } from '../usa/view.ts';
-import { axisRow, AXIS_ENDS, badge, bar1, common, curFill, fillBg, minor, pbg, topOf, day, fig, fold, goState, goUs, hbadge, hemi, mix, n0, n2, NODATA_HU, officeLi, ordered, p0, p1, partyLegend, pcol, person, ptg, rankOf, seatBar, type SeatMark, subnav, titled, vbadge, vkv, vt, whys, windowed, worst } from './s-usa-kit.ts';
+import { axisRow, AXIS_ENDS, badge, bar1, common, curFill, fillBg, minor, pbg, topOf, day, fig, fold, goState, goUs, hbadge, hemi, mix, n0, n2, NODATA_HU, officeLi, ordered, p0, p1, partyLegend, pcol, person, ptg, rankOf, sbLink, seatBar, type SeatMark, subnav, titled, vbadge, vkv, vt, whys, windowed, worst } from './s-usa-kit.ts';
 
 type Sub = 'main' | 'pres' | 'cong' | 'msr' | 'bud' | 'pol' | 'court' | 'rel';
 const SUBS: readonly [Sub, string][] = [['main', 'Áttekintés'], ['pres', 'Elnök'], ['cong', 'Kongresszus'], ['msr', 'Ügyek'], ['bud', 'Költségvetés'], ['pol', 'Szakpolitika'], ['court', 'Bíróság'], ['rel', 'Tagállami viszony']];
@@ -39,7 +39,7 @@ function pres(a: App): Child {
   return [
     sec('Elnök', off(P.pres, P.pres.title), kv('A hivatal állapota', P.stateHu, hbadge(P.pres.hb)), P.adm ? kv('A kormányzat kezdete', day(P.adm.d), ptg(a, P.adm.p)) : null, vkv('Egy ciklus hossza', P.pres.term, (v) => `${n0(v)} év`), vkv('Cikluskorlát', P.pres.limit, (v) => (v ? `${n0(v)} ciklus` : 'nincs')), P.pres.nextEl ? kv('Következő elnökválasztás', day(P.pres.nextEl), badge(US.DATE_BASIS)) : null),
     sec('Alelnök', off(P.vp, P.vp.title)),
-    sec('Az elnöki hivatal megítélése a szimulációban', h('div', { class: 'stats' }, stat('Megítélés', P.approval.v === null ? '–' : `${num(P.approval.v, 1)} pont`, vbadge(P.approval)), stat('A törvényhozási út akadályozottsága', vt(P.blockage, p0), vbadge(P.blockage))), note(P.approvalNote),
+    sec('Az elnöki hivatal megítélése a szimulációban', h('div', { class: 'stats' }, stat('Megítélés', P.approval.v === null ? '–' : `${num(P.approval.v, 1)} pont`, vbadge(P.approval)), stat('A törvényhozási út akadályozottsága', vt(P.blockage, p0), vbadge(P.blockage))), note(P.approvalNote), sbLink(a, 'mood'),
       H.length > 2 ? fig(a, 'ap', titled('A megítélés havonta', badge('sim')), { chart: lineChart({ series: S, from: t0, unit: ' pont' }), table: seriesTable(S, t0, 1, ' pont') }) : note('A megítélés idősora az első szimulált hónapok után jelenik meg.'),
       h('h4', { class: 'uh4' }, 'Miből áll össze ', badge(worst(P.parts.map((x) => x.x)))), h('div', null, P.parts.map((r) => deltaRow(r.hu, r.x.v ?? 0, 20))), note('A tényezők hatása pontban; a sáv a nullától balra csökkenti, jobbra növeli a megítélést.')),
     P.programme ? sec(titled('Az elnöki hivatal programja', badge(worst(P.programme.map((x) => x.x)))), P.programme.map((x, i) => axisRow(x.axis, AXIS_ENDS[i], x.x, undefined, '', false)), note(`0–1 skála. ${P.programme[0]?.x.note ? P.programme[0].x.note.charAt(0).toUpperCase() + P.programme[0].x.note.slice(1) + '.' : ''}`)) : null,

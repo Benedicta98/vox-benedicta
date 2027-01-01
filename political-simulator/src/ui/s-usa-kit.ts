@@ -16,7 +16,7 @@ import type * as VW from '../usa/view.ts';
 
 // ---------------------------------------------------------------- füljegyzék
 /** Egy fül: `render` tiszta függvény, `visible` dönti el, hogy a világban megjelenik-e; `order` a sorrend (a beépített fülek 10-esével követik egymást). */
-export interface UsTab { id: string; label: string | ((w: World) => string); render: (a: App) => Child; visible: (w: World) => boolean; order: number }
+export interface UsTab { id: string; label: string | ((w: World) => string); render: (a: App) => Child; visible: (w: World) => boolean; order: number; /** a fül felirata melletti szám (elintézetlen tételek); nulla vagy hiányzó: nincs */ count?: (w: World) => number }
 const TABS: UsTab[] = [];
 /** Fül bejegyzése (azonos azonosítónál a későbbi felülírja a korábbit); a fiktív világmodul és a játékmódok is ezzel vesznek fel füleket. */
 export function registerUsTab(...l: UsTab[]): void { for (const t of l) { const i = TABS.findIndex((x) => x.id === t.id); if (i >= 0) TABS[i] = t; else TABS.push(t); } TABS.sort((x, y) => x.order - y.order); }
@@ -29,6 +29,9 @@ export const goUs = (a: App, tab: string, ui: Record<string, unknown> = {}): voi
 export const goPerson = (a: App, pid: string): void => goUs(a, 'ppl', { 'usa.person': pid });
 /** Egy tagállam adatlapja a Tagállamok fülön. */
 export const goState = (a: App, st: number): void => goUs(a, 'states', { 'usa.st': st });
+
+/** Ugrás a homokozó egy részére, a szerkesztendő tétellel előre kiválasztva; homokozó módon kívül nem jelenik meg. */
+export const sbLink = (a: App, part: string, ui: Record<string, unknown> = {}): V | null => (a.w?.mode === 'sandbox' ? h('button', { type: 'button', class: 'lnk sblk', onclick: (e: Event) => { e.stopPropagation(); a.ui['usa.err'] = null; goUs(a, 'sbx', { 'sb.sec': part, ...ui }); } }, 'Szerkesztés a homokozóban') : null);
 
 // ---------------------------------------------------------------- eredetjelölések
 export const NODATA_HU = 'nincs dokumentált adat';

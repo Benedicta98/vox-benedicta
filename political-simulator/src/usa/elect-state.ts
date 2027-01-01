@@ -31,7 +31,7 @@ import { chamber, elect, electChamber, electOf, exists, holder, nextInLine, offi
 import { create, isFict, isLatent, latentKey, partyOf, person, persons, promote } from './people.ts';
 import { drawCurrent, label, live, majors, orgOf, statePos } from './parties.ts';
 import { lean, questionYes } from './voters.ts';
-import { batch, conclude, decide, defeat, emerge, incumbentRuns, originSign, raceOf, settle, type BatchOut, type BatchSeat } from './race.ts';
+import { batch, conclude, decide, defeat, emerge, incumbentRuns, originSign, raceOf, settle, type BatchOut, type BatchSeat, seatLeft } from './race.ts';
 import { cycleFor, isPresYear } from './elect-federal.ts';
 
 /** Kiírt visszahívási szavazás: a kezdeményezés és a szavazás napja, az érintett kitalált tisztségviselő, az okok. */
@@ -213,7 +213,7 @@ function voteOffices(w: World, list: readonly OfficeKey[], day: number): void {
   const no = busy(us), kind = voteKind(w, y, day), par = rest.map((of) => raceRules(w, of).partisan);
   for (const part of [true, false]) {
     const own = rest.filter((_, i) => par[i] === part); if (!own.length) continue;
-    const S = own.map((of) => { const h = holder(us, of)!; return batchSeat(us, of, h, !h.h || no.has(h.h)); }), out = batch(w, S, { day, kind, partisan: part });
+    const S = own.map((of) => { const h = holder(us, of)!; return batchSeat(us, of, h, !h.h || no.has(h.h) || (isFict(h.h) && seatLeft(w, of))); }), out = batch(w, S, { day, kind, partisan: part });
     S.forEach((x, i) => applyOffice(w, x, out[i], day));
   }
 }
@@ -272,9 +272,10 @@ const unitKey = (st: number, k: Ch, i: number): string => `${k === 'U' ? 'su' : 
 const KEYS = new Map<string, { of: OfficeKey[]; u: string[] }>();
 function keysOf(st: number, k: Ch, n: number): { of: OfficeKey[]; u: string[] } { const id = k + st; let o = KEYS.get(id); if (!o) KEYS.set(id, (o = { of: [], u: [] })); for (let i = o.of.length; i < n; i++) { o.of.push(OF.leg(st, k, i)); o.u.push(unitKey(st, k, i)); } return o; }
 /** A törvényhozási helyek mai tartalma tömeges bemenetként. Nyitott a hely, ha betöltetlen, vagy a névvel nyilvántartott (kitalált) tagja más tisztségre választott vagy ott döntés előtt áll. */
-function legSeat(st: number, c: UsChamber, i: number, no: ReadonlySet<Pid>): BatchSeat {
+function legSeat(w: World, st: number, c: UsChamber, i: number, no: ReadonlySet<Pid>): BatchSeat {
   const q = keysOf(st, c.k, c.n), h = c.h[i], ch = c.p[i];
-  return { of: q.of[i], u: q.u[i], ch, y: yearAt(c.y, i), o: c.o[i], open: ch === EMPTY || (h !== undefined && isFict(h) && no.has(h)) ? true : undefined };
+  /* a más tisztségért indult tag a saját helyéért nem jelölt, akkor sem, ha a másik versenyből már kiesett (race.ts: seatLeft) */
+  return { of: q.of[i], u: q.u[i], ch, y: yearAt(c.y, i), o: c.o[i], open: ch === EMPTY || (h !== undefined && isFict(h) && (no.has(h) || seatLeft(w, q.of[i]))) ? true : undefined };
 }
 /** Az új tag jele a pártonkívüli kamarában mindig `~` (a tömbjel csak összesített becslésben használatos). */
 const legCh = (np: boolean, x: BatchOut): string => (np || x.ch === 'A' || x.ch === 'B' ? NONPART : x.ch);
@@ -322,7 +323,7 @@ function voteLegislatures(w: World, day: number): { flips: number; seats: number
   const seats: [BatchSeat[], BatchSeat[]] = [[], []]; // a pártalapú és a pártonkívüli kamarák helyei
   us.st.forEach((u, st) => { for (const c of u.leg) { const up = upAt(w, st, c.k, y); if (up.day !== day || !up.seats.length) continue; const np = stNum(w, st, 'leg.np') === 1, S = seats[np ? 1 : 0], T: [number, UsRace][] = []; let rest = up.seats;
     if (own) { rest = []; for (const i of up.seats) { const r = own.get(OF.leg(st, c.k, i)); if (r) T.push([i, r]); else rest.push(i); } }
-    jobs.push({ st, c, up: rest, own: T, d: termStart(w, OF.leg(st, c.k, up.seats[0]), day), np, at: S.length }); for (const i of rest) S.push(legSeat(st, c, i, no)); } });
+    jobs.push({ st, c, up: rest, own: T, d: termStart(w, OF.leg(st, c.k, up.seats[0]), day), np, at: S.length }); for (const i of rest) S.push(legSeat(w, st, c, i, no)); } });
   const res = seats.map((S, q): BatchOut[] => (S.length ? batch(w, S, { day, kind, partisan: q === 0 }) : []));
   const sum = { flips: 0, seats: 0, up: 0 }, net: Record<PartyId, number> = {}, yc = encYear(y), Y0 = yc.charCodeAt(0), Y1 = yc.charCodeAt(1), ZERO = 48; // 48: a `0` jel kódja
   for (const j of jobs) {

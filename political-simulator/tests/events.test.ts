@@ -12,5 +12,6 @@ for (const seed of ['var', 'var2', 'var3']) test(`eseményváltozatosság (${see
   const near = titles.filter((t, i) => titles.slice(Math.max(0, i - 12), i).includes(t)).length / titles.length; assert.ok(near < 0.03, `közeli ismétlés ${near}`);
 });
 test('magyar toldalékok', () => {
+  /* betűzve ejtett jelek és rövidítések névelője a betű neve szerint */ for (const [x, t] of [['R', 'az'], ['R jelölt', 'az'], ['S', 'az'], ['M1', 'az'], ['D', 'a'], ['MSZP', 'az'], ['NATO', 'a'], ['Fidesz', 'a'], ['Mi Hazánk', 'a'], ['Nemzeti Párt', 'a'], ['Republikánus Párt', 'a']] as const) assert.equal(the(x), t, x);
   assert.equal(rag('Debrecen', 'ban'), 'Debrecenben'); assert.equal(rag('Franciaország', 'val'), 'Franciaországgal'); assert.equal(rag('Fidesz', 'val'), 'Fidesszel'); assert.equal(rag('Tisza', 't'), 'Tiszát'); assert.equal(translative('miniszterelnök'), 'miniszterelnökké'); assert.equal(translative('kancellár'), 'kancellárrá'); assert.equal(the('5'), 'az'); assert.equal(the('informatika'), 'az'); assert.equal(inCountry('Fülöp-szigetek'), 'a Fülöp-szigeteken'); assert.equal(inCountry('Egyesült Államok'), 'az Egyesült Államokban'); assert.equal(fixArt('Ez a informatikai munka'), 'Ez az informatikai munka');
 });

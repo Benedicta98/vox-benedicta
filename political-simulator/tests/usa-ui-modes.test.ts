@@ -16,7 +16,7 @@ import * as US from '../src/usa/view.ts';
 import { SCENARIOS } from '../src/institutions/modules/hungary.ts';
 import { HIST_SCENARIOS } from '../src/institutions/modules/hu-history.ts';
 import { dayOf } from '../src/core/calendar.ts';
-import { type Draft, startDayOf, toNewGame, US_LATER, usOffer, usOn, usPick } from '../src/ui/start-opts.ts';
+import { type Draft, startDayOf, toNewGame, US_ALT, usOffer, usOn, usPick } from '../src/ui/start-opts.ts';
 import { usPause } from '../src/ui/s-usa-pause.ts';
 // a böngészős csomagoló képként és betűként kezelt fájljai itt üres modulok
 registerHooks({ load: (url, ctx, next) => (/\.(png|webp|woff2|css)$/.test(url) ? { format: 'module', source: 'export default ""', shortCircuit: true } : next(url, ctx)) });
@@ -44,8 +44,8 @@ test('a kapcsoló elérhetősége és alapállása minden módban és országban
   for (const mode of MODES) {
     const bg = draft({ mode }), us = draft({ mode, country: 'USA' }), other = draft({ mode, country: 'DEU' });
     for (const d of [bg, other]) { assert.equal(usOffer(d).ok, true, mode); assert.equal(usOn(d), false); assert.equal(toNewGame(d).us, undefined); assert.equal('us' in toNewGame(d), false); const on = { ...d, ...usPick(d, true) }; assert.equal(usOn(on), true); assert.equal(toNewGame(on).us, true); }
-    if (mode === 'observer') { assert.deepEqual(usOffer(us), { ok: true, why: '' }); assert.equal(toNewGame(us).us, true); assert.equal(toNewGame({ ...us, ...usPick(us, false) }).us, undefined); }
-    else { assert.deepEqual(usOffer(us), { ok: false, why: US_LATER }); assert.equal(usOn({ ...us, us: { own: true, bg: true } }), false); assert.equal(toNewGame({ ...us, us: { own: true } }).us, undefined); }
+    if (mode !== 'alt') { assert.deepEqual(usOffer(us), { ok: true, why: '' }); assert.equal(toNewGame(us).us, true); assert.equal(toNewGame({ ...us, ...usPick(us, false) }).us, undefined); }
+    else { assert.deepEqual(usOffer(us), { ok: false, why: US_ALT }); assert.equal(usOn({ ...us, us: { own: true, bg: true } }), false); assert.equal(toNewGame({ ...us, us: { own: true } }).us, undefined); }
   }
   // a választás megmarad, és a játszott USA alapállását a háttérre adott választás nem írja át
   let d = draft({ mode: 'observer' }); d = { ...d, ...usPick(d, true) }; d = { ...d, ...usPick(d, false) }; assert.equal(usOn({ ...d, country: 'USA' }), true); d = { ...d, country: 'USA' }; d = { ...d, ...usPick(d, false) }; assert.equal(usOn(d), false); assert.equal(usOn({ ...d, mode: 'real' }), false); assert.equal(usOn({ ...d, country: 'FRA' }), false);
@@ -57,7 +57,8 @@ test('nem támogatott kezdőnapon a kapcsoló nem érhető el, és az ok a két 
 test('a vázlat többi mezője: amerikai játszmában nincs karakter és párt; magyar játszmában minden a helyén marad', () => {
   const us = toNewGame(draft({ mode: 'observer', country: 'USA' })); assert.equal(us.character, undefined); assert.equal(us.party, undefined); assert.equal(us.local, undefined); assert.equal(us.fic, undefined);
   const g = toNewGame(draft({ us: { bg: true }, pname: 'Próbapárt' })); assert.equal(g.us, true); assert.equal(g.character?.name, 'Próba Anna'); assert.deepEqual([g.party && 'name' in g.party && g.party.name, g.party && 'short' in g.party && g.party.short], ['Próbapárt', 'Próbapárt']);
-  const gen = toNewGame(draft({ country: 'USA' })); assert.equal(gen.us, undefined); assert.ok(gen.character && gen.party, 'a részletes modell nélküli amerikai karrier változatlan');
+  for (const mode of ['real', 'sandbox'] as const) { const own = toNewGame(draft({ mode, country: 'USA', local: true, town: 3 })); assert.equal(own.us, true, mode); assert.equal(own.mode, mode); assert.equal(own.character, undefined, mode); assert.equal(own.party, undefined, mode); assert.equal(own.local, undefined, mode); }
+  const gen = toNewGame(draft({ country: 'USA', us: { own: false } })); assert.equal(gen.us, undefined); assert.ok(gen.character && gen.party, 'a részletes modell nélküli amerikai karrier változatlan');
   assert.deepEqual(toNewGame(draft({ own: false, party: 'TISZA' })).party, { id: 'TISZA' }); assert.deepEqual(toNewGame(draft({ local: true, town: 3 })).local, { town: 3, bloc: 'FUGG' }); assert.equal(toNewGame(draft({ local: true, town: 3, mode: 'observer' })).local, undefined);
   assert.deepEqual(toNewGame(draft({ mode: 'sandbox', drift: 2, events: 0.5 })).sandbox, { eco: undefined, events: 0.5, drift: 2 });
 });

@@ -7,7 +7,7 @@ import * as US from '../usa/view.ts';
 import type { AmendmentView, RuleRow } from '../usa/view.ts';
 import { btn, note, num, seg, select } from './kit.ts';
 import { basisHu, columns, dayL, dayS, groupBadge, leanText, pageOf, part, row1, rowsV, rowT, shares, topOf, txt, usec, why } from './s-usa-bits.ts';
-import { badge, common, fig, goState, goUs, subnav, vbadge } from './s-usa-kit.ts';
+import { badge, common, fig, goState, goUs, sbLink, subnav, vbadge } from './s-usa-kit.ts';
 import { usMapShow } from './usmap-hud.ts';
 import { type Child, h, type V } from './vdom.ts';
 
@@ -34,7 +34,7 @@ function rulesPage(a: App): Child {
   const w = a.w!, I = US.institutions(w), D = US.ruleDiffs(w), sc = a.v('usa.in.sc', ''), L = D.filter((r) => sc === '' || (sc === 'F' ? r.st < 0 : r.st >= 0)), grps = [...new Set(I.fed.map((r) => r.grp))];
   return [usec('d', `Eltérések a kezdőállapottól: ${num(D.length)}`, badge('sim'), h('div', { class: 'uzsg' }, seg([['', 'Mind'], ['F', 'Szövetségi'], ['S', 'Tagállami']], sc, (v) => { delete a.ui['usa.p.rd']; a.set('usa.in.sc', v); }, 'Szint')), L.length ? h('div', { class: 'list' }, pageOf(a, 'rd', L, 30, (r) => diffLi(a, r))) : note('Ezen a szinten egyetlen szabály sem tér el a kezdőnapitól.')),
     I.pending.length ? usec('pn', 'Elfogadott, de még nem hatályos szabályok', badge('sim'), h('div', { class: 'list' }, I.pending.map((p) => li(p.hu + p.d, `hatályos: ${dayL(p.d)}`, `${p.hu}: ${p.v}`, why(p.why))))) : null,
-    h('h3', { class: 'uzg3', key: 'fh' }, 'A szövetségi szint hatályos szabályai'), grps.map((g) => { const R = I.fed.filter((r) => r.grp === g); return part(a, 'fg.' + g, `${cap(US.RULE_GROUP_HU[g] ?? g)} (${num(R.length)})`, () => rowsV(R.map((r) => ({ k: r.k, hu: r.hu, unit: '', x: r.x }))), false, groupBadge(R.map((r) => r.x))); }), note('A tagállamok szabályai a Tagállamok fülön, a tagállam adatlapján állnak.')];
+    h('h3', { class: 'uzg3', key: 'fh' }, 'A szövetségi szint hatályos szabályai'), sbLink(a, 'rule', { 'sb.r.sc': -1, 'sb.r.k': '' }), grps.map((g) => { const R = I.fed.filter((r) => r.grp === g); return part(a, 'fg.' + g, `${cap(US.RULE_GROUP_HU[g] ?? g)} (${num(R.length)})`, () => rowsV(R.map((r) => ({ k: r.k, hu: r.hu, unit: '', x: r.x }))), false, groupBadge(R.map((r) => r.x))); }), note('A tagállamok szabályai a Tagállamok fülön, a tagállam adatlapján állnak.')];
 }
 
 // ---------------------------------------------------------------- alkotmánymódosítás, felvétel

@@ -27,12 +27,14 @@ import { newGame, type NewGame } from '../src/game/newgame.ts'; import { tick } 
 // tisztségek (uralkodók, zárt rendszerek vezetői) megüresedése az életkorból és a hivatali időből következik. A kezdőnapi minták is változtak: a határidők a kezdőnapon kerülnek az állapotba.
 // Adatváltozás, minden minta változott: a parlamentek összetétele és a választások napja az IPU Parline hivatalos nyilvántartásából (data/world/parline.json), az országadatok forrásolt javításai
 // (data/world/corrections.json: felcserélt kamaradátumok, megváltozott kamarák, hivatalosan várható következő választás), frissített kormányoldalak és tisztségviselők.
+// Szövegváltozás, egyetlen minta változott (USA, második mag, 400. nap): a betűvel jelölt nevek névelője a betű neve szerint áll (i18n/hungarian.ts: „megjelent az R7-légúti vírus”, korábban „a R7-légúti
+// vírus”). A két világ minden 12 betűnél hosszabb szövegét összevetve ez az egyetlen eltérés; a fő ágon a névelő egysoros módosítása önmagában ugyanezt az új mintát adja.
 // Ha egy szándékos motorváltozás miatt módosulnak, a változást indokolni kell, és a tárolt mintákat (Unreal-minták, mérések) is újra kell készíteni.
 const GOLD: Record<string, string[]> = {
   'obs:HUN:arany-1': ['ddfa17427363a86e', '17b7514178b44732', '808d7f77a6984424'],
   'obs:HUN:arany-2': ['53f46aa5d0596cf4', '4cb65685101825d9'],
   'obs:USA:arany-1': ['87c40acf08cd64b5', 'fea3c32cd56b06a8', '5700e5989d5da60e'],
-  'obs:USA:arany-2': ['3c3ba8b87e3dc68b', '20a9e2841f4a4e22'],
+  'obs:USA:arany-2': ['3c3ba8b87e3dc68b', '8ae5252294ce00d8'],
   'obs:DEU:arany-1': ['bded999e757a9d51', 'dc9229847e3a223c', 'd666f452ad6c69da'],
   'obs:DEU:arany-2': ['7bdef0aa5aef1855', '75faa34cba713659'],
   'real:HUN:arany-3': ['4b95919dd84848f5', '8958d059e35c8c06'],

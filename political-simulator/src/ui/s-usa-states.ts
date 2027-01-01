@@ -8,7 +8,7 @@ import { nameT } from '../usa/view.ts';
 import type { BallotRow, PartyTag, StateChamberView, StateRow, StateSheet, VBasis } from '../usa/view.ts';
 import { btn, note, num } from './kit.ts';
 import { B_ABBR, B_KEY, basisHu, dayL, dayS, groupBadge, leanText, leanVal, markKey, officeLi, pageOf, part, party, partyBg, partyCol, partyKey, row1, rowsV, rowT, scaleRows, seatBar, shares, topOf, txt, usec, why } from './s-usa-bits.ts';
-import { badge, common, fig, goState, goUs, hbadge, hemi, minor, person, subnav, vbadge, type SeatMark } from './s-usa-kit.ts';
+import { badge, common, fig, goState, goUs, hbadge, hemi, minor, person, sbLink, subnav, vbadge, type SeatMark } from './s-usa-kit.ts';
 import { changedRules, nextSec, politics, resultsSec } from './s-usa-unit.ts';
 import { usMapShow } from './usmap-hud.ts';
 import { type Child, h, type V } from './vdom.ts';
@@ -75,7 +75,7 @@ function rulesPage(a: App, s: StateSheet): Child {
   return [usec('rch', 'Változások a kezdőnap óta', badge('sim'), rowT('elfogadott tagállami alkotmánymódosítások a szimulációban', num(s.amendments)), diff.length || locked.length ? h('div', { class: 'list' }, changedRules([...diff, ...locked])) : note('A szimulációban ennek az egységnek a szabályai nem változtak.')),
     B.open.length || B.closed.length ? usec('bm', 'Népszavazások a szimulációban', badge('sim'), h('div', { class: 'list' }, B.open.map(ballotLi), pageOf(a, 'bm.' + s.st, B.closed, 15, ballotLi))) : null,
     B.doc2026.length ? part(a, 'bmd', `Dokumentált népszavazások, 2026 (${num(B.doc2026.length)})`, () => h('div', { class: 'list' }, B.doc2026.map(ballotLi)), false, badge('doc')) : null,
-    h('h3', { class: 'uzg3', key: 'rh' }, 'Alkotmány és szabályok'), grps.map((g) => { const L = s.rules.filter((r) => r.grp === g), hu = US.RULE_GROUP_HU[g] ?? g; return part(a, 'rg.' + g, `${hu[0].toUpperCase()}${hu.slice(1)} (${num(L.length)})`, () => rowsV(L.map((r) => ({ k: r.k, hu: r.hu, unit: '', x: r.x }))), false, groupBadge(L.map((r) => r.x))); })];
+    h('h3', { class: 'uzg3', key: 'rh' }, 'Alkotmány és szabályok'), sbLink(a, 'rule', { 'sb.r.sc': s.st, 'sb.r.k': '' }), grps.map((g) => { const L = s.rules.filter((r) => r.grp === g), hu = US.RULE_GROUP_HU[g] ?? g; return part(a, 'rg.' + g, `${hu[0].toUpperCase()}${hu.slice(1)} (${num(L.length)})`, () => rowsV(L.map((r) => ({ k: r.k, hu: r.hu, unit: '', x: r.x }))), false, groupBadge(L.map((r) => r.x))); })];
 }
 
 // ---------------------------------------------------------------- közpolitika, pártok

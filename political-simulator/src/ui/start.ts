@@ -10,7 +10,7 @@ import { GRADE_HU, GRADE_NOTE, gradeOf } from '../institutions/status.ts';
 import { SCENARIOS } from '../institutions/modules/hungary.ts';
 import { HIST_SCENARIOS } from '../institutions/modules/hu-history.ts';
 import { newGame } from '../game/newgame.ts';
-import { type Draft, toNewGame, usOffer, usOn, usPick } from './start-opts.ts';
+import { type Draft, toNewGame, US_ENTRY, usOffer, usOn, usOwn, usPick } from './start-opts.ts';
 import { FIC_IDS, ficHost, ficHosts, ficHu, ficId, ficOffer, ficOn, ficPick } from './start-opts.ts';
 import { ficOf } from '../usa/fiction-data.ts';
 import { ficAbout } from '../usa/fiction.ts';
@@ -37,7 +37,7 @@ const probe = new Map<string, World>(); const base = (d: Draft): World => { cons
 export function startScreen(a: App): V {
   if (a.v('fc.open', false)) return forecastScreen(a); // elemző üzemmód: külön képernyő, játékvilág nélkül
   const step = a.v<Step>('st', 'menu'), d = a.v<Draft | null>('draft', null) ?? fresh(); a.ui.draft = d; const up = (x: Partial<Draft>): void => { Object.assign(d, x); a.redraw(); }, go = (s: Step): void => { a.ui['st.pick'] = s === 'where'; if (s === 'who' || s === 'party') preview(a, d); else if (a.stage.place !== 'globe') void a.stage.go('globe', null); if (s === 'where') { flyTo(a, d.country); a.stage.globe?.select(d.country); } else if (s === 'menu' || s === 'mode') { a.stage.globe?.select(null); if (a.stage.globe) { a.stage.globe.goal.dist = 3.4; a.stage.globe.spin = 2.2; } } a.set('st', s); };
-  const order: Step[] = d.mode === 'observer' ? ['mode', 'where'] : ['mode', 'where', 'who', 'party'], i = order.indexOf(step), bar = i >= 0 ? h('div', { class: 'steps', 'aria-label': `${i + 1}. lépés, összesen ${order.length}` }, order.map((s, k) => h('i', { key: s, class: k <= i ? 'on' : '' }))) : null;
+  const order: Step[] = d.mode === 'observer' || usOwn(d) ? ['mode', 'where'] : ['mode', 'where', 'who', 'party'], i = order.indexOf(step), bar = i >= 0 ? h('div', { class: 'steps', 'aria-label': `${i + 1}. lépés, összesen ${order.length}` }, order.map((s, k) => h('i', { key: s, class: k <= i ? 'on' : '' }))) : null;
   const body = step === 'menu' ? menu(a, go) : step === 'mode' ? mode(d, up) : step === 'where' ? where(a, d, up) : step === 'who' ? who(a, d, up) : step === 'party' ? party(d, up) : step === 'load' ? [h('h2', null, t('Betöltés')), savesList(a)] : [h('h2', null, t('Adatok és források')), dataPage(a)];
   if (step === 'menu') (body as unknown[]).splice(-1, 0, forecastEntry(a));
   const lastStep = i === order.length - 1; return h('div', { class: 'st', key: 'st' }, h('div', null, h('div', { class: 'in', key: step }, bar, body), step === 'menu' ? null : h('div', { class: 'ft' }, btn(t('Vissza'), () => go(i > 0 ? order[i - 1] : 'menu'), { kind: 'ghost' }), i >= 0 ? btn(lastStep ? t('Indítás') : t('Tovább'), () => (lastStep ? launch(a, d) : go(order[i + 1])), { kind: 'pri', off: !!a.busy }) : null)));
@@ -58,13 +58,13 @@ function where(a: App, d: Draft, up: (x: Partial<Draft>) => void): (V | null)[] 
     sec(r.hu, kv('Indulás', fmtDate(w.day)), kv('Kormányforma', SYSTEM[c.inst.system] ?? c.inst.system), kv('Törvényhozás', `${c.inst.lower.name}, ${num(c.inst.lower.seats)} hely`), kv('Népesség', `${num(c.demo.pop, 1)} millió`), kv('Növekedés, infláció', `${pct(c.eco.growth)}, ${pct(c.eco.infl)}`), c.inst.lower.elected ? kv('Következő választás', fmtDate(c.nextElection)) : note('Ebben az országban a törvényhozást jelenleg nem versengő választás tölti fel; megfigyelőként vagy homokozóban érdemes indítani.')),
     usSec(d, up),
     ficSec(a, d, up),
-    d.mode === 'sandbox' ? sec('Homokozó', d.eco ? [slider('Növekedés', d.eco.growth * 100, -8, 10, 0.5, (v) => up({ eco: { ...d.eco!, growth: v / 100 } }), (v) => `${num(v, 1)}%`), slider('Infláció', d.eco.infl * 100, -2, 30, 0.5, (v) => up({ eco: { ...d.eco!, infl: v / 100 } }), (v) => `${num(v, 1)}%`), slider('Munkanélküliség', d.eco.unemp * 100, 1, 25, 0.5, (v) => up({ eco: { ...d.eco!, unemp: v / 100 } }), (v) => `${num(v, 1)}%`), slider('Államadósság', d.eco.debt * 100, 0, 200, 5, (v) => up({ eco: { ...d.eco!, debt: v / 100 } }), (v) => `${num(v)}%`)] : btn('Gazdaság átírása', () => up({ eco: { growth: c.eco.growth, infl: c.eco.infl, unemp: c.eco.unemp, debt: c.eco.debt } }), { small: true, kind: 'ghost' }), slider('Események gyakorisága', d.events, 0, 3, 0.25, (v) => up({ events: v }), (v) => `${num(v, 2)}×`), slider('Politikai hullámzás', d.drift, 0, 3, 0.25, (v) => up({ drift: v }), (v) => `${num(v, 2)}×`), note('A pártokat, a választási rendszert és az eseményeket indulás után a Homokozó panelen módosíthatod.')) : null];
+    d.mode === 'sandbox' ? sec('Homokozó', d.eco ? [slider('Növekedés', d.eco.growth * 100, -8, 10, 0.5, (v) => up({ eco: { ...d.eco!, growth: v / 100 } }), (v) => `${num(v, 1)}%`), slider('Infláció', d.eco.infl * 100, -2, 30, 0.5, (v) => up({ eco: { ...d.eco!, infl: v / 100 } }), (v) => `${num(v, 1)}%`), slider('Munkanélküliség', d.eco.unemp * 100, 1, 25, 0.5, (v) => up({ eco: { ...d.eco!, unemp: v / 100 } }), (v) => `${num(v, 1)}%`), slider('Államadósság', d.eco.debt * 100, 0, 200, 5, (v) => up({ eco: { ...d.eco!, debt: v / 100 } }), (v) => `${num(v)}%`)] : btn('Gazdaság átírása', () => up({ eco: { growth: c.eco.growth, infl: c.eco.infl, unemp: c.eco.unemp, debt: c.eco.debt } }), { small: true, kind: 'ghost' }), usOwn(d) ? null : slider('Események gyakorisága', d.events, 0, 3, 0.25, (v) => up({ events: v }), (v) => `${num(v, 2)}×`), usOwn(d) ? null : slider('Politikai hullámzás', d.drift, 0, 3, 0.25, (v) => up({ drift: v }), (v) => `${num(v, 2)}×`), note(usOwn(d) ? 'A szabályokat, a tisztségeket, a pártokat és az eseményeket indulás után az Egyesült Államok képernyőjének Homokozó fülén módosíthatod.' : 'A pártokat, a választási rendszert és az eseményeket indulás után a Homokozó panelen módosíthatod.')) : null];
 }
 /** A részletes amerikai modell kapcsolója: mi ez, mibe kerül, és ha most nem érhető el, miért. */
 function usSec(d: Draft, up: (x: Partial<Draft>) => void): V {
   const o = usOffer(d), on = usOn(d), play = d.country === 'USA';
   return sec('Egyesült Államok – részletes modell', toggle(play ? 'Részletes modell bekapcsolása' : 'Részletes modell a háttérben', on, (v) => up(usPick(d, v)), undefined, !o.ok),
-    o.ok ? null : h('p', { class: 'note uswhy' }, o.why),
+    o.ok ? null : h('p', { class: 'note uswhy' }, o.why), usOwn(d) && d.mode !== 'observer' ? h('p', { class: 'note' }, US_ENTRY) : null,
     note('50 tagállam, megyék, választókerületek, Kongresszus és választások minden szinten, a 2027. január 1-jei dokumentált állapotból indulva; minden későbbi esemény szimuláció. Több számítást kér: a világ léptetése nagyjából másfélszer annyi ideig tart, és a mentés is nagyobb.'));
 }
 /** A szereposztások egysoros jellemzése a választógombon. */
@@ -103,7 +103,7 @@ function localStart(d: Draft, up: (x: Partial<Draft>) => void, ps: World['nation
     sec('Hovatartozás', select(d.bloc, [['FUGG', 'Független'], ...ps.map((p) => [p.id, `${p.name} tagja`] as [string, string])], (v) => up({ bloc: v }), 'Hovatartozás'), note('Párttagként a párt jelöltje lehetsz, és a párt országos népszerűsége rád is hat. Függetlenként csak a saját ismertségedre számíthatsz, de senkihez nem kötődsz.')));
 }
 function launch(a: App, d: Draft): void {
-  if (a.busy) return; if (d.mode !== 'observer') named(d); a.busy = 'Világ felépítése'; a.stage.loading = { what: 'Világ felépítése', k: 0.3 }; a.redraw();
+  if (a.busy) return; if (d.mode !== 'observer' && !usOwn(d)) named(d); a.busy = 'Világ felépítése'; a.stage.loading = { what: 'Világ felépítése', k: 0.3 }; a.redraw();
   const o = toNewGame(d);
   setTimeout(() => { try { a.stage.loading = null; a.start(o); } catch (e) { a.toast(`Nem sikerült elindítani: ${(e as Error).message}`, false); } a.busy = ''; a.redraw(); }, 40);
 }
