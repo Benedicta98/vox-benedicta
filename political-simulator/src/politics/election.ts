@@ -248,23 +248,4 @@ export function referendum(w: World, d: { policy: string; dir: number; by: strin
   news(w, { topic: 'election', w: 0.88, title: say(n, r, !valid ? [`Érvénytelen a népszavazás: ${d.title}`, 'Kevesen mentek el: érvénytelen a népszavazás'] : ok ? [`Az igenek győztek: ${d.title}`, `Érvényes és eredményes népszavazás: ${d.title}`] : [`A nemek győztek: ${d.title}`]), body: `A részvétel ${pct(T)}, az igenek aránya ${pct(Y)}. ${ok ? `Az eredmény kötelező: ${theW(p.name.toLowerCase())} ${num(to, 1)} ${p.unit} lesz.` : valid ? 'A jelenlegi szabályozás marad.' : `Az érvényességhez ${pct(spec.referendumQuorum, 0)}-os részvétel kellett volna.`}`, cause: d.cause, data: { election: n.elections.at(-1)!.id, issue: p.issue } });
 }
 
-/**
- * Választási éjszaka: a végeredmény determinisztikus „feldolgozása”. A kisebb településű körzetek gyorsabban készülnek el,
- * ezért a részeredmény eleinte torz – ahogyan a valóságban is.
- */
-export function nightState(n: Nation, e: ElectionRecord, t: number): { counted: number; list: Record<PartyId, number>; seats: Record<PartyId, number>; called: Record<string, PartyId>; progress: Record<string, number> } {
-  const list: Record<string, number> = {}, called: Record<string, string> = {}, progress: Record<string, number> = {}; let done = 0, tot = 0;
-  n.cons.forEach((c, i) => {
-    const h = ((i * 2654435761) >>> 0) / 4294967296, start = 0.03 + 0.18 * c.groups[3] / 0.4 + 0.10 * h, len = 0.35 + 0.45 * h, x = clamp((t - start) / len, 0, 1), pr = x * x * (3 - 2 * x); progress[c.id] = pr; tot += c.electors; done += pr * c.electors;
-    const sh = e.shares?.[c.id]; if (!sh) return; const o = Object.entries(sh).sort((a, b) => b[1] - a[1]); for (const [p, v] of o) list[p] = (list[p] ?? 0) + v * c.electors * pr;
-    const margin = (o[0]?.[1] ?? 0) - (o[1]?.[1] ?? 0); if (o.length && pr > clamp(1.02 - margin * 4.2, 0.12, 0.985)) called[c.id] = e.winners?.[c.id] ?? o[0][0];
-  });
-  const s = Object.values(list).reduce((a, b) => a + b, 0), counted = done / tot, L = s ? Object.fromEntries(Object.entries(list).map(([k, v]) => [k, v / s])) : {}, mix = clamp((counted - 0.55) / 0.42, 0, 1);
-  const out: Record<string, number> = {}; for (const k of new Set([...Object.keys(L), ...Object.keys(e.list)])) out[k] = (L[k] ?? 0) * (1 - mix) + (e.list[k] ?? 0) * mix;
-  // becsült mandátum: eldőlt körzetek + a listás helyek arányos részének fokozatos beállása
-  const seats: Record<string, number> = {}; for (const p of Object.values(called)) seats[p] = (seats[p] ?? 0) + 1; const total = Object.values(e.seats).reduce((a, b) => a + b, 0);
-  const frac = Math.floor(total * clamp(counted * 1.02, 0, 1)); if (counted > 0.985) return { counted: Math.min(1, counted), list: { ...e.list }, seats: { ...e.seats }, called: Object.fromEntries(Object.entries(e.winners ?? called)), progress };
-  const cur = Object.values(seats).reduce((a, b) => a + b, 0), rest = Math.max(0, frac - cur), w = Object.entries(e.seats).map(([p, v]) => [p, Math.max(0, v - (seats[p] ?? 0)) * (0.7 + 0.6 * (out[p] ?? 0))] as const), ws = w.reduce((a, x) => a + x[1], 0) || 1; for (const [p, v] of w) seats[p] = (seats[p] ?? 0) + Math.floor((rest * v) / ws);
-  return { counted, list: out, seats, called, progress };
-}
 export { translative };

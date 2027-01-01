@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
-import { newGame } from '../src/game/newgame.ts'; import { tick } from '../src/game/tick.ts'; import { exec } from '../src/game/commands.ts'; import { nightState } from '../src/politics/election.ts'; import { demands } from '../src/politics/formation.ts';
+import { newGame } from '../src/game/newgame.ts'; import { tick } from '../src/game/tick.ts'; import { exec } from '../src/game/commands.ts'; import { buildReveal, revealAt } from '../src/politics/reveal.ts'; import { demands } from '../src/politics/formation.ts';
 import type { World } from '../src/world/types.ts';
 const until = (w: World, f: () => boolean, max: number) => { let k = 0; while (!f() && k++ < max) tick(w); assert.ok(f(), 'a várt állapot nem állt be ' + max + ' nap alatt'); };
 
@@ -8,7 +8,7 @@ test('teljes ciklus: kampány → választás → kormányalakítás → költs�
   assert.equal(n.government!.pm, w.player!.actor); assert.ok(exec(w, { k: 'bill', changes: [{ policy: 'hospitals', to: n.policy.hospitals + 0.3 }] }).ok); const b = n.bills.at(-1)!; until(w, () => ['law', 'rejected'].includes(b.stage), 160); assert.ok(b.votes && b.votes.yes + b.votes.no + b.votes.abstain <= 199); assert.equal(b.votes!.seats!.length, 199);
   until(w, () => n.campaign?.kind === 'parliament', 1400); assert.ok(exec(w, { k: 'plan', plan: { message: 'health', ground: 0.6, media: 0.3, digital: 0.1 } }).ok);
   until(w, () => n.elections.some((e) => e.kind === 'parliament' && e.simulated), 90); const e = n.elections.at(-1)!; assert.equal(Object.values(e.seats).reduce((a, x) => a + x, 0), 199); assert.equal(n.mps.length, 199);
-  const half = nightState(n, e, 0.5), full = nightState(n, e, 1); assert.ok(half.counted > 0.1 && half.counted < 0.98); assert.deepEqual(full.seats, e.seats);
+  const R = buildReveal(n, e), half = revealAt(R, 53), full = revealAt(R, R.steps); assert.equal(half.opened, 53); assert.equal(half.seatsOpen, 53); assert.deepEqual(full.seats, e.seats);
   const no = n.government!.no; until(w, () => n.government!.no > no && !n.government!.caretaker, 220); assert.equal(n.government!.ministers.length, 13); until(w, () => n.budget.year === new Date(w.day * 864e5).getUTCFullYear() && n.budget.day > e.day, 420);
 });
 test('új párt alapítása, kampányolás, megmérettetés', () => {

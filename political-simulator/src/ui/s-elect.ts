@@ -8,7 +8,8 @@ import { bars, CAT, figure, lineChart, seriesTable, type Ser } from './charts.ts
 import { fmtDate } from '../core/calendar.ts';
 import { upcoming, type Upcoming } from '../politics/calendar.ts';
 import { seatsOf } from '../game/context.ts';
-import { electionResults, KIND } from './s-media.ts';
+import { KIND } from './s-media.ts';
+import { electionCentre, openElection } from './s-election.ts';
 import { electoralSec, pollChart } from './s-world.ts';
 import { last, len, overYear } from '../tv/talk.ts';
 import { GROUPS, ISSUES } from '../gov/policies.ts';
@@ -25,7 +26,7 @@ function calendar(a: App): Child {
   if (!up.length) return empty('Ebben az országban nincs versengő választás.');
   return [h('div', { class: 'stats' }, stat('Következő választás', fmtDate(up[0].day, 'hu', true), `${KIND_OF[up[0].kind].toLowerCase()} · ${until(up[0].day - w.day)}`), stat('Kampány', cam ? 'zajlik' : 'nincs', cam ? `${KIND[cam.kind].toLowerCase()}, ${until(cam.election - w.day)}` : 'a választás előtt nyolc, illetve hat héttel indul')),
     sec('Kitűzött választások', h('div', { class: 'list' }, up.map((u) => h(u.kind === 'local' && hun ? 'button' : 'div', { key: u.kind, class: 'li', type: u.kind === 'local' && hun ? 'button' : undefined, onclick: u.kind === 'local' && hun ? () => a.go('local', { 'tab.local': 'ov' }) : undefined }, h('span', { class: 'm' }, h('b', null, KIND_OF[u.kind]), h('small', null, what(u))), h('span', { class: 'e' }, h('b', null, fmtDate(u.day, 'hu', true)), until(u.day - w.day)))), note('A napok ugyanabból a szabályból származnak, amely szerint a játék a választást megtartja. A parlamenti választás napja előrehozott választáskor megváltozik.'))),
-    sec('Legutóbbi választások', done.length ? h('div', { class: 'list' }, done.map((e) => { const ev = e.kind === 'president' && Object.keys(e.seats).length ? Object.entries(e.seats).sort((p, q) => q[1] - p[1])[0] : null, top = ev ?? Object.entries(e.list).sort((p, q) => q[1] - p[1])[0], P = top && (e.names?.[top[0]] ?? [n.parties.find((x) => x.id === top[0])?.short ?? top[0], '']); return h('button', { key: e.id, type: 'button', class: 'li', onclick: () => a.go('elections', { 'tab.elections': 'res', elId: e.id }) }, h('span', { class: 'm' }, h('b', null, `${KIND[e.kind]}, ${fmtDate(e.day, 'hu', true)}`), h('small', null, `${e.simulated ? 'szimulált eredmény' : 'dokumentált eredmény'} · részvétel ${pct(e.turnout, 0)}`)), P ? h('span', { class: 'e' }, h('b', null, P[0]), ev ? `${ev[1]} elektor` : pct(top[1])) : null); })) : empty('Ebben a játszmában még nem volt választás.'))];
+    sec('Legutóbbi választások', done.length ? h('div', { class: 'list' }, done.map((e) => { const ev = e.kind === 'president' && Object.keys(e.seats).length ? Object.entries(e.seats).sort((p, q) => q[1] - p[1])[0] : null, top = ev ?? Object.entries(e.list).sort((p, q) => q[1] - p[1])[0], P = top && (e.names?.[top[0]] ?? [n.parties.find((x) => x.id === top[0])?.short ?? top[0], '']); return h('button', { key: e.id, type: 'button', class: 'li', onclick: () => openElection(a, e) }, h('span', { class: 'm' }, h('b', null, `${KIND[e.kind]}, ${fmtDate(e.day, 'hu', true)}`), h('small', null, `${e.simulated ? 'szimulált eredmény' : 'dokumentált eredmény'} · részvétel ${pct(e.turnout, 0)}`)), P ? h('span', { class: 'e' }, h('b', null, P[0]), ev ? `${ev[1]} elektor` : pct(top[1])) : null); })) : empty('Ebben a játszmában még nem volt választás.'))];
 }
 function standing(a: App): Child {
   const w = a.w!, n = w.nation, poll = n.polls[n.polls.length - 1], rows = poll ? Object.entries(poll.shares).filter(([p, v]) => v > 0.012 && !residualId(n.parties, p)).sort((x, y) => y[1] - x[1]).slice(0, 8) : [];
@@ -38,7 +39,7 @@ function partyList(a: App): Child {
 export function elections(a: App): Page {
   const w = a.w!, tab = a.v<string>('tab.elections', 'cal'), up = upcoming(w)[0];
   return { title: 'Választások', sub: up ? `Következő: ${KIND_OF[up.kind].toLowerCase()}, ${fmtDate(up.day, 'hu', true)}` : 'Nincs kitűzött választás', tabs: tabs([['cal', 'Naptár'], ['poll', 'Állás'], ['par', 'Pártok'], ['res', 'Eredmények'], ['sys', 'Rendszer']], tab, (x) => a.set('tab.elections', x)),
-    body: tab === 'poll' ? standing(a) : tab === 'par' ? partyList(a) : tab === 'res' ? electionResults(a) : tab === 'sys' ? [electoralSec(a), w.nation.id === 'HUN' ? sec('Önkormányzati választás', note('Ötévente, 2024 óta az európai parlamenti választással egy napon. A szabályok a hivatalos eredmények újraszámolásával ellenőrzöttek.'), h('div', { class: 'acts' }, btn('Az önkormányzati szabályok', () => a.go('local', { 'tab.local': 'rule' }), { small: true, ico: 'town' }))) : null] : calendar(a) };
+    body: tab === 'poll' ? standing(a) : tab === 'par' ? partyList(a) : tab === 'res' ? electionCentre(a) : tab === 'sys' ? [electoralSec(a), w.nation.id === 'HUN' ? sec('Önkormányzati választás', note('Ötévente, 2024 óta az európai parlamenti választással egy napon. A szabályok a hivatalos eredmények újraszámolásával ellenőrzöttek.'), h('div', { class: 'acts' }, btn('Az önkormányzati szabályok', () => a.go('local', { 'tab.local': 'rule' }), { small: true, ico: 'town' }))) : null] : calendar(a) };
 }
 
 // ---------- társadalom ----------

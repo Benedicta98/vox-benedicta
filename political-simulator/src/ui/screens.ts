@@ -7,6 +7,7 @@ export { tv, archive, nightOf } from './s-media.ts';
 export { settings, sandbox, more, career } from './s-system.ts';
 export { local } from './s-local.ts';
 export { elections, society } from './s-elect.ts';
+export { electStage, electStageOn, openElection } from './s-election.ts';
 export { net, netHud } from './s-net.ts';
 export { ideo, ideoHud, ideoTab } from './s-ideo.ts';
 export { chronicle, chronHud } from './s-chronicle.ts';

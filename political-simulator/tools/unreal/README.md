@@ -13,21 +13,28 @@ Alapértelmezés: `onk-este` mag, `hu-2026-12` forgatókönyv (a játék 2027. j
 2029. június 10.), kimenet `show_local_night.json`. A `sample/show_local_night.json` ennek a futásnak az eredménye.
 Egy korábbi idővonal: `npm run unreal:local -- regi hu-2018-05 show_2019.json` (a 2019. októberi, szimulált választás).
 
-A fájl a stúdióhíd szerződését követi (`format: gps-studio`, `version: 1`), `kind: local-election-night`. A mezők neve és
+A fájl a stúdióhíd szerződését követi (`format: gps-studio`, `version: 2`), `kind: local-election-night`.
+
+**2. változat (2027. január).** Az 1. változat képkockái egy kitalált számlálás részeredményeit hordozták (`counted`, `count`, `finalAt`, a
+főpolgármester-választás köztes arányai). Ezek megszűntek: a képkockák a végeredmény megnyitásának lépéseit írják le, minden szám a
+végleges eredmény vagy a megnyitott végleges eredmények összege. Új mezők: `versionNote`, `label` (állandó képernyőfelirat), `order`
+(a megnyitás sorrendje), `reveal`, `steps`, `frames[].step`, `frames[].phase`, `frames[].countiesOpen`, `cues[].step`, `counties[].openAt`.
+
+ A mezők neve és
 egysége megegyezik az országgyűlési választási műsoréval (`show_night.json`), a jelentésük:
 
 | Mező | Jelentés az önkormányzati műsorban |
 |---|---|
 | `source` | mindig `simulated`, felirat: SZIMULÁCIÓ; ezt a képernyőn ki kell írni |
-| `count` | a számlálás hossza másodpercben; a `t` időponthoz a `t / count` feldolgozottsági állás tartozik |
+| `reveal`, `steps` | a bemutató hossza másodpercben és a megnyitási lépések száma (kis települések vármegyénként, 166 nagyobb település, 19 közgyűlés, főpolgármester, Fővárosi Közgyűlés) |
 | `parties` | jelölő szervezetek és tömbök, a független és a helyi szervezet is |
 | `constituencies` | a tízezer lakos fölötti települések és a fővárosi kerületek (166), földrajzi koordinátával és az előző polgármester jelölőjével |
 | `seatsTotal` | a megválasztandó polgármesterek száma; `seatsMajority`, `seatsTwoThirds`, `threshold` itt 0 |
 | `units` | a grafikák feliratai (`polgármester`, `jelölő szervezet`, `település`) |
-| `frames[]` | pillanatkép másodpercenként: `counted`, `rows` (megválasztott polgármesterek jelölő szerint: `seats` = darab, `share` = az eldőlt székek aránya), `mayorsDone`, `townsDone`, `districtsDone`, `flips`, `countiesFinal`, `capital` (a főpolgármester-választás részeredménye és a közgyűlés becsült helyei) |
-| `calls[]` | a nagyobb települések eldőlt polgármester-választásai: időpont, település, jelölő, különbség, `flip` (más tömb nyert), `kept` (maradt a polgármester), `shown` (a képernyőre írható név) |
-| `cues[]` | megszólalások: szöveg, beszélő, ajánlott kamera, képernyő (`screen`), cím, alcím, kártyák; `counted` = a feldolgozottság a megszólalás pillanatában |
-| `capital`, `counties` | a főváros és a tizenkilenc vármegyei közgyűlés végeredménye; a vármegyéknél `finalAt` az az időpont (mp), amelytől a közgyűlés összetétele végleges (a térkép ettől kezdve színezhető), `tied` pedig azt jelzi, hogy az élen holtverseny van (az első két lista ugyanannyi helyet szerzett: ilyenkor a vármegye egyik lista színét sem kapja) |
+| `frames[]` | pillanatkép másodpercenként: `step`, `phase`, `rows` (megválasztott polgármesterek jelölő szerint: `seats` = darab, `share` = a megnyitott székek aránya), `mayorsDone`, `townsDone`, `districtsDone`, `flips`, `countiesOpen`, `capital` (`null` a megnyitásig, utána a főpolgármester-választás végeredménye; `assembly`: megnyílt-e a közgyűlés, `seats`: a végleges helyek) |
+| `calls[]` | a nagyobb települések polgármester-választásai a megnyitás sorrendjében, végleges eredménnyel: időpont, település, jelölő, különbség, `flip` (más tömb nyert), `kept` (maradt a polgármester), `shown` (a képernyőre írható név) |
+| `cues[]` | megszólalások: szöveg, beszélő, ajánlott kamera, képernyő (`screen`), cím, alcím, kártyák; `step` = a megnyitott lépések száma a megszólalás pillanatában |
+| `capital`, `counties` | a főváros és a tizenkilenc vármegyei közgyűlés végeredménye; a vármegyéknél `openAt` az az időpont (mp), amikor a közgyűlés megnyílik (a térkép ettől kezdve színezhető), `tied` pedig azt jelzi, hogy az élen holtverseny van (az első két lista ugyanannyi helyet szerzett: ilyenkor a vármegye egyik lista színét sem kapja) |
 | `previous` | az előző választás: ha az is a játékban zajlott, a megoszlással; különben csak a hivatalos részvétel |
 
 ### Valós személyek neve a kiadásban
@@ -98,8 +105,8 @@ mindkettőt teszt őrzi (`tests/studio.test.ts`).
 ## Amit a kiadás garantál (tesztek: `tests/unrealshow.test.ts`, `tests/studio.test.ts`)
 
 - A mondatokat és a grafikák adatait ugyanaz a kód adja, amely a böngészős adást: a kártyákon ugyanaz a szám áll, mint a
-  mondatban, és mindkettő a megszólalás pillanatának feldolgozottságához tartozik.
-- A számlálás 0-ról 100 százalékra jut; az utolsó képkocka megegyezik a játék állapotával.
+  mondatban, és mindkettő a megszólalás pillanatának megnyitott állásához tartozik.
+- A bemutató nulláról az utolsó lépésig jut; minden képkocka a végleges eredmény megnyitott része, az utolsó megegyezik a játék állapotával.
 - Politikus nem szólal meg: a szereplők a csatorna két kitalált munkatársa.
 - A hivatalban maradt valós polgármester neve csak akkor szerepel, ha adat igazolja, hogy a játék kezdőnapján is ő volt
   hivatalban; különben a `shown` mező és a szöveg „a hivatalban lévő polgármester”.

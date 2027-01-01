@@ -28,6 +28,15 @@ test('a választási éjszaka töltelékmondatai valós személyről semmit nem 
     /* pártról szóló töltelékmondatban valós személy neve nem szerepel */ if (/vágott neki a választásnak/.test(l.text)) for (const nm of real) assert.ok(!l.text.includes(nm), `${nm}: ${l.text}`); }
   assert.ok(party >= 2, `pártról szóló töltelékmondatok: ${party}`);
 });
+test('a választási éjszaka teljes műsorában valós személy nem szólal meg, nincs idézetkártya, és a neve csak tényközlésben áll', () => {
+  const w = newGame({ seed: 'ej-valos', mode: 'observer', country: 'HUN', scenario: 'hu-2026-01' } as NewGame), day = w.countries.HUN.nextElection; while (w.day <= day) tick(w);
+  const e = w.nation.elections.filter((x) => x.kind === 'parliament').at(-1)!, D = new NightDesk(w, e), real = Object.values(w.nation.actors).filter((a) => a.q).map((a) => a.name), headlines = w.nation.news.map((x) => x.title); let t = 0, n = 0;
+  for (const c of [...D.prog.cast, D.winner()]) if (c) assert.ok(!real.includes(c.name), c.name);
+  for (let i = 0; i < 120; i++) { const l = D.next(Math.min(1, t)); if (!l) break; n++; t += 0.004; assert.notEqual(l.g?.k, 'quote'); if (l.lower) assert.ok(!real.includes(l.lower[0]), l.lower[0]);
+    /* megengedett: a leköszönő kormány megnevezése és a kampányhírek címe; eredmény-, reakció- vagy jellemzésmondatban nem állhat */
+    if (!l.text.startsWith('A választásig hivatalban lévő kormány:') && !headlines.some((h) => h.length > 8 && l.text.includes(h.slice(0, 20)))) for (const nm of real) assert.ok(!l.text.includes(nm), `${nm}: ${l.text}`); }
+  assert.ok(n > 30);
+});
 test('beszédszintézis: véges, nem torzít, a száj a hanggal együtt mozog', () => {
   const s = synth('Jó estét kívánok! A kormánypártok többsége tizenkét fő.', voiceOf(7, 1, 44)); let mx = 0, e = 0; for (const x of s.pcm) { assert.ok(Number.isFinite(x)); mx = Math.max(mx, Math.abs(x)); e += x * x; } assert.ok(mx <= 1 && mx > 0.15); assert.ok(Math.sqrt(e / s.pcm.length) > 0.02); assert.ok(s.dur > 2 && s.dur < 9); assert.ok(Math.abs(s.pcm.length / s.rate - s.dur) < 0.6);
   const o = new Float32Array(4); let open = 0; for (let t = 0; t < s.dur; t += 0.05) { mouthAt(s, t, o); open = Math.max(open, o[0]); } assert.ok(open > 0.3); const q = silent('Jó estét kívánok!'); assert.ok(q.dur > 0.6 && q.dur < 4);

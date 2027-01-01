@@ -767,6 +767,49 @@ magyarok maradnak (a képernyő jelzi). A kormányfő cikluson belüli cseréjé
 ki, mert a régi szereplőket a motor törli; ha ezek a mondatok változnak, az olvasónak követnie kell (teszt őrzi az
 időrend hézagmentességét). A csomag 84 KB-tal növelte az oldalt (a tervezett 60 helyett).
 
+### Választási élmény: bemutató a kitalált számlálás helyett, választási központ
+
+**A hiba, amelyet a csomag megszüntet.** A parlamenti választási éjszaka (`nightState`) kitalált számlálási görbét,
+országos részarányokat és „mandátumbecslést” mutatott; az önkormányzati éjszaka (`LocalNight.partial`) zajt adott a
+végeredményhez, ezért a részállások egy részében hamis vezető látszott; a „Listás szavazatok” ábra a számlálás alatt
+egyéni jelöltekre leadott szavazatokból készült. Mindkét modell megszűnt.
+
+**Az új elv: bemutató.** A `src/politics/reveal.ts` a választás tárolt végeredményéből megnyitási sort épít, a
+választási rendszer családja szerint (egyéni körzetes; kétfordulós és rangsoroló: az első forduló arányai és a
+mandátum nyertese két külön tényként; vegyes; területi listás; csak országos). A sorrend a képernyőn áll (alapból a
+legszorosabb a végén; választható a térség, a betűrend és a méret). Futó összeg csak a megnyitott egységek végleges
+mandátumaiból készül; többséget csak akkor jelez, amikor ezek elérik; az országos arány az összes egység megnyitása
+után látszik. Ahol a játék nem őriz körzeti bontást, ott megmondja az okát (nincs adat; a körzethatárok azóta
+változtak; a nyertesek nem adják ki a mandátumokat).
+
+- **Tévé** (`NightDesk`, önkormányzati `LocalDesk`): „BEMUTATÓ” jelvény az „ÉLŐ” helyett, állandó felirat
+  („SZIMULÁCIÓ · a végeredmény bemutatása, nem szavazatszámlálás” és a sorrend), „megnyitva: 28 / 106 körzet”. A
+  számlálási órára utaló mondatok és a vesztes gratulációjáról szóló kitalált mondat megszűntek. Az önkormányzati
+  éjszaka 206 lépésben nyit (kis települések vármegyénként csak a győztessel, a 166 nagyobb település egyenként,
+  19 vármegyei közgyűlés, főpolgármester, Fővárosi Közgyűlés).
+- **Választási központ** (új, minden játszott országban): mandátumábra, amely a megnyitott egységekkel töltődik,
+  térkép (Magyarországon a 106 körzet; másutt térségtérkép vagy térségenként csoportosított mozaik, mert
+  körzethatár csak Magyarországra van), a legutóbb megnyitott egység arányai, lejátszás, léptetés, csúszka, sorrend,
+  ütem; a panelen összkép, egységlista szűrőkkel és elmozdulással, összevetés bármely korábbi azonos fajtájú
+  választással (dokumentált és szimulált jelöléssel), és **koalíciószámoló**: a minimális többségi kombinációk a
+  végleges mandátumokból. Az összeg tény; ahol a lista a modell páronkénti összeillési értéke szerint rendez, ott ez
+  a neve, és kormányalakítási esélyt a nézet nem állít.
+- **Unreal-műsorexport** (`tools/unreal/local-show.ts`): a formátum neve maradt, a változata 2; a kitalált
+  részállások mezői helyett megnyitási lépéseket visz. A két tárolt minta újra lett generálva.
+
+| Ellenőrzés | Eredmény |
+|---|---|
+| `tests/reveal.test.ts` (új) | minden lépés minden száma egyezik a tárolt eredménnyel mind a négy sorrendben: Magyarország (alapkezdés, 2022-es kezdés, 1990-es törvény), Franciaország, Hollandia, Németország, Egyesült Királyság, Lengyelország, Ausztrália; a teljes tévéműsor esetenként; a koalíciós összegek nyers kiszámítással egyeznek |
+| A vezető futása az összefésült fán | `reveal` + `localnight` + `unrealshow`: 26; `media` + `studio` + `merge`: 19; `play` + `chronicle`: 29; `usa-golden`: 9 – mind átmegy. A műsor előtt és után a világ sorosított állapota azonos (a csomag csak olvas) |
+| Az ügynök böngészős menetei | választási központ 1440×860 sötét (HUN, GBR, NLD) és világos (HUN), 1024×768 világos (FRA, önkormányzati), 390×844 világos (HUN, DEU) és sötét (HUN); tévé három méretben; mozgás nélkül (a végállapotnál nyit, 0 animáció); régi választások, EP-választás, angol nyelv; 0 konzolhiba |
+| A vezető saját menetei az összefésült oldalon | mentett világból a valódi indítógombbal a választásig, a megállító ablakból megnyitva: választási központ asztali 1440×860 világos és telefon 390×844 sötét (lejátszás közben „megnyitva: 28 / 106 körzet”, a panel szerint „az országos eredmény az összes körzet megnyitása után látható”; nincs vízszintes túlcsordulás); a tévés választási éjszaka rendes ütemben, beavatkozás nélkül; 0 konzolhiba |
+
+**Ismert korlátok.** Körzeti arányokat a játék csak a legutóbbi választásokra őriz, a régebbieknél csak a győztes
+vagy az országos eredmény látszik. A külföldi kezdőállapotok választásainál nincs szavazatarány („nincs adat”). A tévé
+mindig a „legszorosabb a végén” sorrendet használja. A műsorvezetők mögötti falgrafikák kivágása még a régi (a tévés
+képkivágási csomag javítja). A tévé mondatai csak magyarul vannak. A földgömb a mai mandátumbirtokosokat mutatja, nem
+a kiválasztott régi választásét. A csomag 60 KB-tal növelte az oldalt (a tervezett 50 helyett).
+
 ## Kimenetelek szórása
 
 `node tools/montecarlo.ts HUN 30 12`, a 2027. januári kiindulópontból, játékos nélkül.
