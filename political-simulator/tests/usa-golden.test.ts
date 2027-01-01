@@ -42,7 +42,13 @@ const GOLD: Record<string, string[]> = {
   'obs:HUN:hu-2018-05:arany-5': ['4bf1a4373c0c0f57', 'e3760f88f5665db3'],
 };
 type Play = (w: World, d: number) => void;
-const run = (cfg: NewGame, marks: number[], play?: Play): string[] => { const w = newGame(cfg), h: string[] = []; let d = 0; for (const m of marks) { for (; d < m; d++) { tick(w); if (play) play(w, d); } h.push(stateHash(w)); } return h; };
+/**
+ * A világévkönyv (`World.yb`, world/yearbook.ts) passzív archívum: csak olvas, véletlent nem húz, és a szimuláció egyetlen része sem olvassa.
+ * A rögzített minták ezért nélküle készülnek: így a bevezetése előtti minták változatlanul érvényesek, és azt is bizonyítják, hogy az évkönyv a
+ * világ többi részén semmit nem változtatott. Magát az évkönyvet a tests/chronicle.test.ts ellenőrzi.
+ */
+const noYearbook = (w: World): World => { const { yb: _yb, ...rest } = w; return rest as World; };
+const run = (cfg: NewGame, marks: number[], play?: Play): string[] => { const w = newGame(cfg), h: string[] = []; let d = 0; for (const m of marks) { for (; d < m; d++) { tick(w); if (play) play(w, d); } h.push(stateHash(noYearbook(w))); } return h; };
 const play: Play = (w, d) => { if (d % 9 === 0) exec(w, { k: 'act', id: 'speech', issue: 'health', region: 'HU-PE' }); if (d % 31 === 5) exec(w, { k: 'act', id: 'fundraise' }); const s = w.nation.situations.find((x) => x.mine); if (s) exec(w, { k: 'decide', id: s.id, opt: s.options[d % s.options.length].id }); };
 
 for (const c of ['HUN', 'USA', 'DEU']) {

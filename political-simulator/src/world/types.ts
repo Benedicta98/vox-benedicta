@@ -500,3 +500,5 @@ export interface Situation { def?: string; reg?: RegimeStep }
 export interface Actor { cm?: number[] }
 /** a hivatalban lévők választásnapi előnye: `f` a szavazataik szorzója, `fair` az előny nélkül számolt győztes */
 export interface ElectionRecord { adv?: { f: number; fair?: PartyId } }
+/** Világévkönyv (src/world/yearbook.ts): évente egy tömör sor minden országról, csak megjelenítéshez; a szimuláció nem olvassa. Régi mentésben hiányzik. */
+export interface World { yb?: import('./yearbook.ts').Yearbook }

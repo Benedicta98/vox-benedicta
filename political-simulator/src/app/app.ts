@@ -22,7 +22,7 @@ import { setLang, type Lang } from '../i18n/ui.ts';
 import { setMotion, type Motion } from './motion.ts';
 import type { AiConfig } from '../ai/adapter.ts';
 
-export type ScreenId = 'start' | 'world' | 'country' | 'local' | 'office' | 'party' | 'house' | 'gov' | 'eco' | 'dipl' | 'people' | 'tv' | 'archive' | 'settings' | 'sandbox' | 'more' | 'elections' | 'society' | 'net' | 'ideo' | 'usa';
+export type ScreenId = 'start' | 'world' | 'country' | 'local' | 'office' | 'party' | 'house' | 'gov' | 'eco' | 'dipl' | 'people' | 'tv' | 'archive' | 'settings' | 'sandbox' | 'more' | 'elections' | 'society' | 'net' | 'ideo' | 'usa' | 'chronicle';
 export interface Settings { lang: Lang; quality: Quality; volume: number; voice: VoiceMode; music: boolean; subs: boolean; pace: 'live' | 'turn'; stops: Record<'decision' | 'election' | 'government' | 'debate', boolean>; autosave: number; autoData: boolean; nightLen: number; ai: AiConfig; /** megjelenés: a rendszer beállítása szerint, sötét vagy világos */ theme: 'auto' | 'dark' | 'light'; /** széles, feliratos oldalmenü; null: a képernyő szélessége dönt */ navWide: boolean | null; /** mozgás a képernyőn (animációk, kameramozgás): a szimulációt nem érinti */ motion: Motion }
 const DEF: Settings = { lang: 'hu', quality: 'auto', volume: 0.7, voice: 'auto', music: true, subs: true, pace: 'live', stops: { decision: true, election: true, government: true, debate: true }, autosave: 3, autoData: true, nightLen: 150, ai: { kind: 'none', url: '', model: '', key: '', keep: false }, theme: 'auto', navWide: null, motion: 'auto' };
 /** nap/másodperc az öt sebességfokozatban; az utolsó annyi, amennyit a gép bír */

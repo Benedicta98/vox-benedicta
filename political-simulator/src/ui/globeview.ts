@@ -33,8 +33,10 @@ let geoIx: Map<string, number> | null = null; const regIndex = (w: World): Map<s
 export const lastElection = (w: World): ElectionRecord | undefined => [...w.nation.elections].reverse().find((e) => e.kind === 'parliament' && e.winners);
 const shade = (c: C3, k: number): C3 => [0, 1, 2].map((i) => Math.round(38 + (c[i] - 38) * k)) as C3;
 let last = '';
+/** más képernyő átveheti a földgömb színezését (világkrónika: egy múltbeli év); igaz válasznál a közös kifestés elmarad */ export const past: { on: ((app: App) => boolean) | null } = { on: null };
 /** a kiválasztott nézet kifestése; csak változáskor fut */
 export function paintGlobe(app: App, force = false): void {
+  if (past.on?.(app)) { last = ''; return; }
   const G = app.stage?.globe, w = app.w; if (!G?.ready) return; const home = app.v('mapHome', false) && !!w, id = home ? app.v<string>('homeTheme', 'winner') : app.v<string>('theme', 'relief'), hu = w?.focus === 'HUN', sig = `${w?.id}|${home}|${id}|${app.v('homeParty', '')}|${w ? Math.floor(w.day / 28) : 0}|${w?.nation.elections.length}`; G.oevk = home && hu && (id === 'winner' || id === 'party') && w!.nation.cons.length === OEVK.length; /* a 2011 előtti 176 körzet határa nincs betöltve: ott vármegyei bontás látszik */ if (sig === last && !force) return; last = sig;
   if (!w || (!home && id === 'relief')) { G.paint(null); return; }
   if (!home) { const t = THEMES.find((x) => x.id === id) ?? THEMES[0]; const by = new Map<string, C3 | null>(); G.paint((i, o) => { if (o) return null; const c = GEO.regions[i].c; if (!by.has(c)) by.set(c, t.color(c, w)); return by.get(c)!; }); return; }

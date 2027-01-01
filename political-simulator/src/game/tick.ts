@@ -25,6 +25,7 @@ import { dayEnd, dayStart, headTakesOffice, throneVacant } from '../institutions
 import { dayIntl, stepIntl } from '../diplomacy/index.ts';
 import { stepElections } from '../world/diplomacy.ts';
 import { nameScope, usPlay, usPort } from '../usa/util.ts';
+import { stepYearbook } from '../world/yearbook.ts';
 
 export type Pause = 'election' | 'decision' | 'government' | 'debate' | null;
 /**
@@ -35,6 +36,7 @@ function tickUs(w: World): Pause {
   const U = usPort(); w.day++; const c0 = w.player?.us, ask = (): string => { const c = w.player?.us; return c ? [c.pend, ...(c.more ?? [])].map((p) => p?.k + ':' + p?.ref).join('|') : ''; }, known = new Set(ask().split('|')), end0 = !!c0?.end;
   dayIntl(w);
   if (ymd(w.day).d === 1) {
+    stepYearbook(w); // világévkönyv: csak olvas
     stepWorld(w);
     stepIntl(w); trimNews(w); U.usMonth(w); stepPolity(w);
   }
@@ -84,6 +86,7 @@ export function tick(w: World): Pause {
 }
 function monthly(w: World): void {
   const n = w.nation, e0 = w.countries[w.focus].eco, k = 'wage12:', t = ymd(w.day); void k;
+  stepYearbook(w); // világévkönyv: január 1-jén az előző év végi állapot rögzítése; csak olvas
   stepWorld(w); stepIntl(w); stepCabinet(w); stepParties(w); stepActors(w); stepLife(w); if (n.id === 'HUN') stepLocalGov(w, rngOf(w, 'localgov'));
   // 12 hónappal korábbi reálbér a megélhetési mutatóhoz
   const S = n.series; if (!S.from) S.from = w.day; const push = (key: string, v: number) => { (S.v[key] ??= []).push(Math.round(v * 1e5) / 1e5); };

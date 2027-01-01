@@ -735,6 +735,38 @@ Nem lett kipróbálva: képviselőházi elnökválasztás (elektori többség h�
 országos népszavazati megállapodás. A csomag 56 KB-tal növelte az oldalt (a tervezett 45 helyett; a többlet nagyrészt a
 kétnyelvű szöveg). Az amerikai teljes tesztkészlet ezzel a csomaggal együtt a kör végén fut le.
 
+### Világkrónika és éves világrekord
+
+Az archívum mellé új képernyő került: a **Világkrónika**. A színpad a kiválasztott év térképét mutatja (földgömbön vagy
+síktérképen), alatta időcsúszka lejátszással, sebességgel, évenkénti léptetéssel és a választások, kormányváltások,
+rezsimváltások jelölőivel; a panel öt füle: *Az év*, *Időrend*, *Folyamatok*, *Világ*, *Összevetés* (két elágazott
+idővonal egymás mellett az első eltéréstől). Tizenegy térképréteg közül lehet választani. Minden érték mellett látszik,
+hogy dokumentált vagy szimulált; ahol a játék nem tárol értéket, ott „nincs adat” áll (például a rezsimtípus a kezdőnap
+előtt: a képernyő ilyenkor a dokumentált demokráciaindexet ajánlja fel).
+
+**Az egyetlen motorkiegészítés: az éves világrekord** (`World.yb`, `src/world/yearbook.ts`). Minden január 1-jén
+országonként egy tömör, 17 karakteres sort ment a már kiszámolt értékekből (rezsimtípus, demokráciaindex, elégedettség,
+stabilitás, növekedés, munkanélküliség, infláció, adósság, egy főre jutó GDP, népesség); a vezető és a vezető
+kormánypárt csak változáskor kap bejegyzést; a megszűnt külföldi pártok listába kerülnek. Véletlent nem húz, és a
+szimuláció egyetlen része sem olvassa.
+
+| Ellenőrzés | Eredmény |
+|---|---|
+| A rekord nem változtat a szimuláción (az ügynök mérése) | négy 10 éves futás (Magyarország; Németország; Magyarország az amerikai modellel; játszott Egyesült Államok): a rekord törlése után az állapot mintája azonos a csomag előtti kódéval |
+| Ugyanez a vezető mérésével | a `tests/usa-golden.test.ts` a mintákat a rekord nélkül képezi: a kilenc rögzített világ mintái **változatlanok** (9/9), újrarögzítés nem kellett |
+| `tests/chronicle.test.ts` (16 teszt, új) | átmegy: csomagolás pontossága, évente egy sor, régi mentés (a betöltés utáni első január 1-jétől), a rezsimszámok egyezése a meglévő visszajátszóval, a demokráciaindex egyezése a dokumentált sorral, kifejezett „nincs adat” esetek, a krónika minden bejegyzése pontosan egyszer érhető el, hézag nélküli kormány-időrend, elágazások első eltérése |
+| Mentésméret | 10 évnél 6,48 → 6,57 MB (tömörítve 1,80 → 1,84); 100 évnél 17,75 → 18,32 MB (tömörítve 4,58 → 4,91). A rekord 100 évre 568 KB (a cél kb. 500 volt; ebből kb. 120 a megszűnt külföldi pártok listája) |
+| Az éves lépés ára | medián 6 ms, legfeljebb 49 ms (erősen terhelt gépen mérve) |
+| Az ügynök böngészős menetei | 45 és 100 éves világ; lejátszás 1990-től 2127-ig telefonon és táblagépen mindkét témában, asztali méretben sötétben (mozgás nélkül) és világosban (síktérképpel végig, földgömbbel 2122-ig jutott a mérési ablakban); rekord nélküli régi mentés; kikapcsolt 3D; angol nyelv amerikai játszmával; elágazott idővonalak; 0 konzolhiba |
+| A vezető saját menetei az összefésült oldalon | 45 éves világ, valódi kattintás a menüből; asztali 1440×860 világos: 2005 (dokumentált év: a rezsimréteg „nincs adat”, a demokráciaindex 89/100) és 2037, mind az öt fül; telefon 390×844 sötét: 2001 és 2030, mind az öt fül; a csúszka és a panel éve egyezik; 0 konzolhiba |
+
+**Ismert korlátok.** A kezdőnap előtt nincs rezsimtípus, külföldi vezető és gazdasági adat. A két január közé eső
+külföldi vezető nem kerül a rekordba. A pártréteg a párt saját színét használja, pártcsalád szerinti besorolás nincs.
+A régi választások körzeti térképe nincs megépítve, bár az adat megvan. Angol nyelven a krónika bejegyzései és okai
+magyarok maradnak (a képernyő jelzi). A kormányfő cikluson belüli cseréjét a krónika a motor saját mondatából olvassa
+ki, mert a régi szereplőket a motor törli; ha ezek a mondatok változnak, az olvasónak követnie kell (teszt őrzi az
+időrend hézagmentességét). A csomag 84 KB-tal növelte az oldalt (a tervezett 60 helyett).
+
 ## Kimenetelek szórása
 
 `node tools/montecarlo.ts HUN 30 12`, a 2027. januári kiindulópontból, játékos nélkül.

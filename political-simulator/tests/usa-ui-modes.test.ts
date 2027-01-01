@@ -65,7 +65,7 @@ test('a vázlat többi mezője: amerikai játszmában nincs karakter és párt; 
 test('menü és képernyők: amerikai játszma, háttér, modell nélkül', () => {
   const bg = newGame(toNewGame(draft({ mode: 'observer', us: { bg: true } }))), plain = newGame(toNewGame(draft({ mode: 'observer' })));
   assert.ok(bg.us && !plain.us); assert.ok(!ids(plain).includes('usa')); assert.deepEqual(ids(bg).filter((x) => x !== 'usa'), ids(plain)); assert.ok(ids(bg).includes('usa'));
-  assert.deepEqual(new Set(ids(play)), new Set(['usa', 'world', 'dipl', 'net', 'ideo', 'settings'])); assert.equal(ids(play)[0], 'usa');
+  assert.deepEqual(new Set(ids(play)), new Set(['chronicle', 'usa', 'world', 'dipl', 'net', 'ideo', 'settings'])); assert.equal(ids(play)[0], 'usa');
   for (const s of US_DORMANT) { assert.equal(usScreen(play, s), 'usa', s); assert.equal(usScreen(bg, s), s); assert.equal(usScreen(plain, s), s); const a = app(play); a.go(s); assert.equal(a.screen, 'usa', s); }
 });
 test('amerikai játszmában a megmaradó képernyők az országsorból dolgoznak: az alvó nemzeti réteg egyetlen szereplője és pártja sem látszik', () => {
