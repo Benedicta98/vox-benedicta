@@ -1065,6 +1065,13 @@ fontosabbak:
   el, és a panel teljes képernyőn maradt; képernyőváltás után a földgömb idegen országot jelölt ki; a billentyűzet
   fókusza elveszett a bemutató indításakor.
 
+**Teljes tesztkészlet a javítások után** (a teljesítménycsomaggal együtt): a régi készlet 667 tesztjéből 666, az
+amerikai készlet mind az 1092 tesztje (86 fájl) átment. Az egy jelzés két javítás összeérése volt: a kitalált nevű
+műsorkiadásban a magyar kezdő kormány hivatali ideje a kezdőnaptól számolódott a dokumentált hivatalba lépés helyett;
+javítva, az érintett hét tesztfájl (94 teszt) utána átmegy. **Füstpróba a valódi oldalon:** 72 képernyő asztali és
+telefonos méretben (megfigyelő Magyarország, homokozó Franciaország, részletes Egyesült Államok, angol nyelv),
+konzolhiba, túlcsordulás és értelmetlen szöveg nélkül.
+
 ## Kimenetelek szórása
 
 `node tools/montecarlo.ts HUN 30 12`, a 2027. januári kiindulópontból, játékos nélkül.

@@ -129,7 +129,7 @@ export function docGov(w: Pick<World, 'focus' | 'scenario' | 'start'>, no: numbe
   return no === 1 && !!pm && since <= w.start && w.focus === 'HUN' && (HISTORIC[w.scenario]?.people ?? HU.people).some((p) => p.n === pm);
 }
 /** A kezdőnapon hivatalban lévő: dokumentált, ha valós személy, különben a játék kezdő állapota (a kitalált személyhez nem tartozik dokumentált hivatalba lépés). */
-const atDay0 = (w: World, h: Omit<Holder, 'src' | 'seed'>, doc: boolean): Holder => (doc ? { ...h, src: 'doc' } : { ...h, since: Math.max(h.since, w.start), src: 'sim', seed: true });
+const atDay0 = (w: World, h: Omit<Holder, 'src' | 'seed'>, doc: boolean): Holder => (doc ? { ...h, src: 'doc' } : w.focus === 'HUN' ? { ...h, src: 'sim' } /* a magyar kezdő kormány napjai dokumentáltak akkor is, ha a nevek a kitalált nevű műsorkiadásban cserélve vannak */ : { ...h, since: Math.max(h.since, w.start), src: 'sim', seed: true });
 /** A kormányfők időrendje a krónikából. A lezárt kormányok sora (`nation.govs`) csak az utolsó kormányfőt őrzi, a ciklus közbeni váltást a krónika. */
 export function pmList(w: World): Holder[] {
   if (!isNation(w, w.focus)) return []; const n = w.nation, o: Holder[] = [], g0 = n.govs?.[0] ?? (n.government ? { no: n.government.no, pm: n.actors[n.government.pm]?.name ?? '', actor: n.government.pm, since: n.government.since } : null);
