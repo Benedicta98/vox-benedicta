@@ -1,6 +1,6 @@
 /** Kiinduló világ felépítése az adatcsomagokból. Hiányzó adatnál a becslés képlete itt, egy helyen olvasható. */
 import type { Country, CountryId, Demography, Economy, LightParty } from './types.ts';
-import { COUNTRIES, SOVEREIGN, countryByEnglish, type CountryRow } from './data.ts';
+import { COUNTRIES, ROW, SOVEREIGN, countryByEnglish, type CountryRow } from './data.ts';
 import { deriveInstitutions, seatPower } from '../institutions/derive.ts';
 import { clamp, dlog, dpow } from '../core/dmath.ts';
 import { dayOf, iso, parseDay } from '../core/calendar.ts';
@@ -72,6 +72,16 @@ const shortOf = (c: string, name: string, ab: string): string => { const x = sho
 const shortRaw = (c: string, name: string, ab: string): string => (/^(Other|Independent)/.test(name) ? (name.startsWith('Ind') ? 'Függetlenek' : 'Egyéb') : HU_SHORT[c]?.find(([q]) => q.test(name))?.[1] ?? name.match(/\(([A-ZČŠŽ][A-Za-zČŠŽ/-]{1,8})\)/)?.[1] ?? (ab && !/^[A-Z][a-z]+ [a-z]/.test(ab) ? ab : shortName(name)));
 /** az adatforrás több „egyéb” vagy „független” sora egyetlen gyűjtősorrá vonva */
 const joinRest = (l: [string, string, number][]): [string, string, number][] => { const o: [string, string, number][] = []; for (const x of l) { const k = /^(Other|Independent)/.exec(x[0])?.[1], y = k && o.find((q) => q[0].startsWith(k)); if (y) y[2] += x[2]; else o.push([...x]); } return o; };
+/**
+ * A betöltött alsóházi adat saját menetrendje szerint a megadott nap előtt esedékes következő választás napja, ha volt ilyen; különben null.
+ * A forrásadat kitűzött napjából, ennek híján a legutóbbi dokumentált választás napjából és a megbízatás hosszából számol (ugyanúgy, mint az ország felépítése), hónap pontossággal.
+ * Nem állítja, hogy a választást megtartották: csak azt, hogy az adat szerint a napig esedékes volt. Ahol a betöltött összetétel ennél újabb választásé, azt a hívó dönti el.
+ */
+export function overdueVote(id: CountryId, day: number): number | null {
+  const r = ROW.get(id); if (!r) return null; const ch = r.lower, known = KNOWN[id];
+  const next = known?.date ? Math.round(parseDay(known.date) + deriveInstitutions(r).lower.termMonths * 30.44) : ch?.next ? parseNext(ch.next) : null;
+  return next !== null && next < day - 14 ? next : null;
+}
 /**
  * Keltezett parlamenti és kormányadat egy országhoz (a saját országmodulból, a kezdőnapra érvényes kezdőpontból): ahol van ilyen, ott a pártok, a mandátumok, a szavazatarányok,
  * a kormánypártok és a választási napok ebből jönnek az általános országadat helyett. Minden más mező (gazdaság, népesség, választási rendszer) az általános úton készül.

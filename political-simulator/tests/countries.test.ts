@@ -7,6 +7,8 @@ import { dayOf, iso, parseDay, weekday, ymd } from '../src/core/calendar.ts';
 import { MODULES, MODULE_IDS } from '../src/institutions/modules/index.ts';
 import { addMonths, blockedKinds, canCitizenReferendum, canDissolve, canJudicialReview, canNoConfidence, formationRule, headTermEnds, headVoteDay, localize, nextRegular, snapDay, term } from '../src/institutions/rules.ts';
 import { archiveOf } from '../src/world/archive.ts';
+import { overdueVote } from '../src/world/build.ts';
+import { NEWER } from '../src/world/known.ts';
 import { blockedCommand, collegeElection } from '../src/institutions/country.ts';
 import { exec } from '../src/game/commands.ts';
 import { upcoming } from '../src/politics/calendar.ts';
@@ -206,4 +208,20 @@ test('Magyarország nem játszott sora a kezdőnapon hivatalban lévő kormányt
   const y25 = row('2025-06-01'), y26 = row('2026-02-01'); assert.equal(gov(y25), 'FIDESZ'); assert.equal(gov(y26), 'FIDESZ'); assert.ok(y25.parties.every((p) => p.bias !== undefined), 'a 2022-es kezdőpont választási eredményből indul'); assert.ok(y26.parties.every((p) => p.bias === undefined), 'a 2026. januári közvélemény-kutatásból');
   // kormányváltás cikluson belül nincs a kezdőpontok között; a megnevezett kormányfő a sor kormányához tartozó, a kezdőnapra dokumentált személy
   for (const c of [may, apr, y25]) if (c.leaderQ) assert.ok(c.leader.length > 0);
+});
+test('elavult lehet: ahol a betöltött adat saját menetrendje szerint a kezdőnap előtt újabb választás volt esedékes, a kezdő sor nem a kezdőnapon érvényes összetétel', () => {
+  const w = newGame({ seed: 'elavult', mode: 'observer', country: 'DEU' }), start = w.start, VALID = 'a kezdőnapon érvényes, dokumentált összetétel'; let n = 0;
+  for (const id of Object.keys(w.countries)) {
+    const c = w.countries[id], x = archiveOf(w, id)[0], due = overdueVote(id, start), stale = due !== null && c.lastElection < due - 45;
+    if (!stale) continue;
+    assert.notEqual(x.note, VALID, id); assert.equal(x.est, true, id);
+    if (c.parties.some((p) => p.documented) && !NEWER[id]) {
+      n++; assert.match(x.note!, /^elavult lehet: a betöltött adat szerint \d{4}\. [a-záéíóöőúüű]+ táján újabb választás volt esedékes; annak megtartásáról és eredményéről nincs betöltött adat/, id);
+      const st = moduleStatus(id, iso(start)).items.find((i) => i.k === 'result')!; assert.match(st.text, /^Elavult lehet: /, id);
+    }
+  }
+  assert.ok(n >= 20, `jelölt országok: ${n}`);
+  // Magyarország sora a 2026-os választás eredménye: nem elavult; korábbi kezdőnapnál a később esedékes választás nem számít; a szöveg nem állítja, hogy a választást megtartották
+  assert.equal(archiveOf(w, 'HUN')[0].note, VALID); assert.equal(archiveOf(w, 'HUN')[0].est, undefined); assert.equal(overdueVote('CHL', parseDay('2025-06-01')), null); assert.notEqual(overdueVote('CHL', start), null);
+  for (const id of Object.keys(w.countries)) { const note = archiveOf(w, id)[0].note ?? ''; if (/^elavult lehet/.test(note)) assert.doesNotMatch(note, /választást tartottak|megtartották/, id); }
 });

@@ -6,6 +6,8 @@
 import { RULES } from './derive.ts';
 import { GOVERNING, KNOWN, NEWER } from '../world/known.ts';
 import { ROW } from '../world/data.ts';
+import { overdueVote } from '../world/build.ts';
+import { HU_MONTHS, parseDay, ymd } from '../core/calendar.ts';
 import { leadersAt } from '../people/db.ts';
 import { MODULES } from './modules/index.ts';
 import { the } from '../i18n/hungarian.ts';
@@ -56,6 +58,8 @@ export function moduleStatus(id: string, startIso: string): ModuleStatus {
   else if (kn?.doc) add('result', 'Legutóbbi választási eredmény', 'part', `Kézi rögzítés hivatkozás nélkül, ellenőrizendő (${kn.src}).`);
   else if (kn) add('result', 'Legutóbbi választási eredmény', 'part', `Nincs versengő választás; a megoszlás becslés (${kn.src}).`);
   else add('result', 'Legutóbbi választási eredmény', 'none', 'A World Factbook 2026. februári kiadásából; elavult lehet, a szavazatarány becsült.');
+  /* a betöltött adat saját menetrendje szerint a kezdőnap előtt újabb választás volt esedékes: az eredmény elavult lehet (azt nem állítja, hogy a választást megtartották); a tétel szintje marad, mert az adat megvan, csak a kora bizonytalan */
+  if (!hu && !newer) { const d = overdueVote(id, parseDay(startIso)), it = items.find((x) => x.k === 'result'); if (d !== null && it) { const q = ymd(d); it.text = `Elavult lehet: a betöltött adat szerint ${q.y}. ${HU_MONTHS[q.m - 1]} táján újabb választás volt esedékes; annak megtartásáról és eredményéről nincs betöltött adat. ${it.text}`; } }
   add('history', 'Korábbi kezdőnapok', hu ? 'ok' : 'none', hu ? 'Négy kezdőnap (2018, 2022, 2026 januárja és 2026 vége), mindegyik a saját napjának dokumentált állapotával.' : 'Csak a jelenlegi állapotból indítható; korábbi, időhű kezdőállapot nincs.');
   // elnöki rendszerben az elnök egyben kormányfő: ott egyetlen betöltött tisztség is teljes adat
   const pres = row?.sys === 'presidential', one = !!L.hos || !!L.hog, both = (!!L.hos && !!L.hog) || (pres && one && !(L.hos && L.hog));
