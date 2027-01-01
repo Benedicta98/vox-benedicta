@@ -4,11 +4,13 @@ import type { GL } from '../render/gl.ts';
 import type { V3 } from '../render/math.ts';
 import type { Renderer } from '../render/pipeline.ts';
 import { GEO } from '../world/data.ts';
+import { type Column, ColumnLayer } from './columns.ts';
 import { GlobeCamera } from './camera.ts';
 import type { Frame } from './frame.ts';
 import { Daylight, smooth, wrap } from './light.ts';
 import { LineLayer } from './lines.ts';
-import { type Link, Markers, type Ping } from './markers.ts';
+import { type Arc, ArcLayer } from './arcs.ts';
+import { Markers, PING, type Ping } from './markers.ts';
 import { sph } from './mesh.ts';
 import { oevkAt, rangeOf, regionAt } from './pick.ts';
 import { Sky } from './sky.ts';
@@ -24,11 +26,11 @@ const IDLE_MS = 31;
 const SLOW_MS = 110, SLOW_REST = 60000;
 
 export class Globe extends GlobeCamera {
-  readonly r: Renderer; private gl: GL; private surface: Surface; private lines: LineLayer; private sky: Sky; private markers: Markers; ready = false;
+  readonly r: Renderer; private gl: GL; private surface: Surface; private lines: LineLayer; private sky: Sky; private markers: Markers; private arcs: ArcLayer; private columns: ColumnLayer; ready = false;
   themeK = 0; themeGoal = 0; clouds = true; oevk = false; hoverRange: [number, number] = [-9, -9]; selCountry: string | null = null;
-  pings: Ping[] = []; links: Link[] = []; /** lassú forgás, fok másodpercenként (csak teljes mozgásbeállításnál érvényesül) */ spin = 0; dim = 0.62; /** a játszma országa: térképstílusban ez a kiemelt terület, ha nincs más kijelölve */ home: string | null = null;
+  pings: Ping[] = []; /** a színpad képkocka-feltétele olvassa; az ívek állók, ezért mindig üres */ readonly links: never[] = []; /** lassú forgás, fok másodpercenként (csak teljes mozgásbeállításnál érvényesül) */ spin = 0; dim = 0.62; /** a játszma országa: térképstílusban ez a kiemelt terület, ha nincs más kijelölve */ home: string | null = null;
   readonly light = new Daylight(); private day = NaN; private flag = true; private idle = false; private seen = 0; private acc = 0; private gap = 30; private slowTill = 0; private air = 0; private tierWas = -1;
-  constructor(r: Renderer) { super(); this.r = r; const gl = (this.gl = r.gl); this.surface = new Surface(gl, this.tier); this.lines = new LineLayer(gl); this.markers = new Markers(gl); this.sky = new Sky(gl); this.setDay(Date.now() / 864e5); }
+  constructor(r: Renderer) { super(); this.r = r; const gl = (this.gl = r.gl); this.surface = new Surface(gl, this.tier); this.lines = new LineLayer(gl); this.markers = new Markers(gl); this.arcs = new ArcLayer(gl); this.columns = new ColumnLayer(gl); this.sky = new Sky(gl); this.setDay(Date.now() / 864e5); }
   private get tier(): number { const q = this.r.q; return !q.ao ? 0 : q.msaa > 2 ? 2 : 1; }
 
   /** Kell-e új kép: kérésre, vagy ha esedékes a díszítő mozgás következő képkockája. */
@@ -51,7 +53,15 @@ export class Globe extends GlobeCamera {
     let r: [number, number] = [-9, -9]; if (i >= 0) r = this.oevk ? [i, i] : whole ? rangeOf(GEO.regions[i].c) : [i, i]; if (r[0] === this.hoverRange[0] && r[1] === this.hoverRange[1]) return;
     this.hoverRange = r; this.lines.hover(i >= 0 && !this.oevk && !whole ? i : -1); this.dirty = true;
   }
-  fly(lon: number, lat: number, dist: number): void { this.goal = { lon: this.view.lon + wrap(lon - this.view.lon), lat: Math.max(-85, Math.min(85, lat)), dist }; this.light.aim(lon, lat); this.spin = 0; this.dirty = true; }
+  fly(lon: number, lat: number, dist: number): void { this.goal = { lon: this.view.lon + wrap(lon - this.view.lon), lat: Math.max(-85, Math.min(85, lat)), dist }; if (calm()) this.land(); else this.takeoff(); this.light.aim(lon, lat); this.spin = 0; this.dirty = true; }
+  /** adatoszlopok (a teljes új készlet; üres: nincs) */
+  setColumns(l: Column[]): void { this.columns.set(l); this.dirty = true; }
+  /** eseményívek (a teljes új készlet) */
+  setArcs(l: Arc[]): void { this.arcs.set(l); this.dirty = true; }
+  /** egy ország határának egyszeri felvillanása */
+  flash(c: string, color: V3): void { this.lines.flash(c, color); this.dirty = true; }
+  /** egyszeri hullám egy friss esemény helyén */
+  pulse(lon: number, lat: number, color: V3, size = 1): void { if (calm() || this.pings.length > 11) return; this.pings.push({ lon, lat, color, born: NaN, size }); this.dirty = true; }
   pick(x: number, y: number): number { const p = this.unproject(x, y); return p ? (this.oevk ? oevkAt(p[0], p[1]) : regionAt(p[0], p[1])) : -1; }
 
   /** az éjszakai sötétedés mértéke az adott magasságban és színezésnél */
@@ -64,17 +74,17 @@ export class Globe extends GlobeCamera {
     this.acc += dt; if (this.spin && !this.flag && (quiet || since < IDLE_MS)) return false; dt = this.acc; this.acc = 0;
     const real = Math.min(0.1, since / 1000), wasIdle = this.idle && !this.flag; this.seen = now; if (wasIdle && since < 2000) { this.gap += (since - this.gap) * 0.1; if (this.gap > SLOW_MS) { this.slowTill = now + SLOW_REST; this.gap = 30; } }
     const k = off ? 1 : 1 - Math.exp(-dt * (quiet ? 9 : 3.4)); this.w = r.w; this.h = r.h; g.lon += spin * dt;
-    const mv = Math.max(0, Math.abs(g.lon - v.lon) - (spin ? 2 : 0)) + Math.abs(g.lat - v.lat) > 0.0004 * v.dist || Math.abs(g.dist / v.dist - 1) > 0.0004; v.lon += (g.lon - v.lon) * k; v.lat += (g.lat - v.lat) * k; v.dist = 1 + (v.dist - 1) * Math.exp(Math.log((g.dist - 1) / (v.dist - 1)) * k);
+    const fl = this.step(dt), mv = fl || Math.max(0, Math.abs(g.lon - v.lon) - (spin ? 2 : 0)) + Math.abs(g.lat - v.lat) > 0.0004 * v.dist || Math.abs(g.dist / v.dist - 1) > 0.0004; if (!fl) { const g = this.goal; v.lon += (g.lon - v.lon) * k; v.lat += (g.lat - v.lat) * k; v.dist = 1 + (v.dist - 1) * Math.exp(Math.log((g.dist - 1) / (v.dist - 1)) * k); }
     for (const i of [0, 1]) this.sh[i] += (this.shift[i] - this.sh[i]) * k; this.themeK += (this.themeGoal - this.themeK) * (off ? 1 : Math.min(1, dt * (quiet ? 12 : 5))); if (Math.abs(this.themeGoal - this.themeK) < 0.004) this.themeK = this.themeGoal; this.camera();
     const tier = this.tier, roll = !quiet && tier > 0 && now > this.slowTill; if (roll) this.air += real;
     const turn = this.light.step(dt, { day: this.day, view: g, spin, ease: k, drift: roll, still: off }) && this.nightK() > 0.02, F = this.frameOf(t, tier), cloud = this.sky.clouds(F);
     this.idle = roll && F.theme < 0.5 && (F.cl > 0.02 || (F.night > 0.05 && this.light.drifts(g.lon))); this.render(F, cloud); this.flag = this.tierWas !== tier; this.tierWas = tier;
-    return mv || turn || Math.abs(this.themeGoal - this.themeK) > 0.004 || Math.abs(this.shift[0] - this.sh[0]) > 0.002 || this.pings.length > 0 || this.links.length > 0;
+    return mv || turn || Math.abs(this.themeGoal - this.themeK) > 0.004 || Math.abs(this.shift[0] - this.sh[0]) > 0.002 || this.pings.length > 0 || this.lines.busy || this.arcs.busy(t);
   }
   private render(F: Frame, cloud: WebGLTexture | null): void {
     const gl = this.gl, r = this.r; r.beginHdr([0, 0, 0]); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); this.surface.draw(F, cloud, { sel: this.selCountry ?? (F.theme < 0.5 ? this.home : null), hover: this.hoverRange, oevk: this.oevk, dim: this.dim });
     gl.disable(gl.CULL_FACE); gl.depthMask(false); this.sky.drawAir(F); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    this.lines.draw(F, this.oevk && F.theme > 0.02); this.sky.drawClouds(F, this.surface.sea, cloud); this.markers.drawLamps(F, cloud, this.light.nightIn(this.view.lon, this.view.lat, this.view.dist), this.surface.lampPhoto); this.pings = this.pings.filter((p) => F.t - p.born < 9); this.markers.draw(F, this.pings, this.links);
+    this.lines.draw(F, this.oevk && F.theme > 0.02); this.sky.drawClouds(F, this.surface.sea, cloud); this.markers.drawLamps(F, cloud, this.light.nightIn(this.view.lon, this.view.lat, this.view.dist), this.surface.lampPhoto); for (const p of this.pings) if (Number.isNaN(p.born)) p.born = F.t; this.pings = this.pings.filter((p) => F.t - p.born < PING && !calm()); this.markers.draw(F, this.pings); this.columns.draw(F, [0.72, 0.4, 0.08]); this.arcs.draw(F);
     gl.disable(gl.BLEND); gl.depthMask(true); r.resolve(); r.post({ eye: F.eye, to: [0, 0, 0], fov: this.fov }, { exp: 1, bloom: 0.55 * (1 - 0.8 * F.theme), vig: 0.12, near: 0.01, far: 5, t: F.t, grain: 0.008, tone: 0 });
   }
   private frameOf(t: number, tier: number): Frame {

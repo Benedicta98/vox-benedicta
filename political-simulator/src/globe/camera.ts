@@ -2,6 +2,7 @@
 import { invert, lookAt, type M4, mmul, perspective, type V3 } from '../render/math.ts';
 import { regionsOf, ring } from '../geo/topology.ts';
 import { ROW } from '../world/data.ts';
+import { type Flight, planFlight } from './flight.ts';
 import { RAD, sph } from './mesh.ts';
 
 export interface GlobeView { lon: number; lat: number; dist: number }
@@ -44,6 +45,22 @@ export class GlobeCamera {
     return { lon: (x0 + x1) / 2, lat: la, dist: 1 + Math.min(2.2, ext * 2.35) };
   }
 
+  /** folyamatban lévő repülés: a pálya, az eltelt idő, és a cél, ahogy induláskor állt */
+  private trip: { f: Flight; t: number; goal: GlobeView; to: GlobeView } | null = null;
+  /** Repülés indul a mostani célhoz, ha az elég messze van; közelre marad a csillapított mozgás. */
+  protected takeoff(): void { const f = planFlight(this.view, this.goal); this.trip = f.len > 0.8 ? { f, t: 0, goal: this.goal, to: { ...this.goal } } : null; }
+  protected land(): void { this.trip = null; }
+  get flying(): boolean { return !!this.trip; }
+  /**
+   * A repülés egy lépése; hamis, ha nincs repülés. Bármely beavatkozás (húzás, görgő, nagyítógomb, másik cél) a célt írja át: ekkor a repülés azonnal véget ér,
+   * a nézet ott marad, ahol tart, és csak a kért nagyítás érvényesül.
+   */
+  protected step(dt: number): boolean {
+    const T = this.trip; if (!T) return false; const g = this.goal;
+    if (g !== T.goal || g.dist !== T.to.dist || g.lon !== T.to.lon || g.lat !== T.to.lat) { this.trip = null; if (g === T.goal) this.goal = { ...this.view, dist: 1 + Math.max(0.028, Math.min(4.2, ((this.view.dist - 1) * (g.dist - 1)) / (T.to.dist - 1))) }; return false; }
+    T.t += dt; const k = T.t / T.f.ms; Object.assign(this.view, T.f.at(k)); if (k >= 1) { this.trip = null; this.goal = { ...this.view }; } return true;
+  }
+
   protected camera(): void {
     const v = this.view, alt = v.dist - 1, tilt = 0.62 * Math.max(0, 1 - alt / 0.75) ** 1.5, T = sph(v.lon, v.lat) as V3, la = v.lat * RAD, lo = v.lon * RAD;
     const nr: V3 = [-Math.sin(la) * Math.sin(lo), Math.cos(la), -Math.sin(la) * Math.cos(lo)], c = Math.cos(tilt) * alt, s = Math.sin(tilt) * alt;
@@ -60,6 +77,13 @@ export class GlobeCamera {
     return [x * 0.5 + 0.5, 0.5 - y * 0.5, w > 0 && f > 0.02 * (this.view.dist - 1) + 0.0005 && Math.abs(x) < 1.05 && Math.abs(y) < 1.05];
   }
 
+  /** a felszín fölé emelt pont (egységgömb-koordináta) helye a képen; takarásban van, ha a Föld eltakarja */
+  lift(p: V3): [number, number, boolean] {
+    const m = this.vp, w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15], x = (m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w, y = (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w, E = this.eye;
+    const d: V3 = [p[0] - E[0], p[1] - E[1], p[2] - E[2]], a = d[0] ** 2 + d[1] ** 2 + d[2] ** 2, b = E[0] * d[0] + E[1] * d[1] + E[2] * d[2], D = b * b - a * (E[0] ** 2 + E[1] ** 2 + E[2] ** 2 - 1), t = D > 0 ? (-b - Math.sqrt(D)) / a : 9;
+    return [x * 0.5 + 0.5, 0.5 - y * 0.5, w > 0 && !(t > 0 && t < 0.999) && Math.abs(x) < 1.05 && Math.abs(y) < 1.05];
+  }
+
   /** a képernyőpont alatti földrajzi hely */
   unproject(x: number, y: number): [number, number] | null {
     const m = this.ivp, X = x * 2 - 1, Y = 1 - y * 2, q = [0, 1, 2, 3].map((i) => m[i] * X + m[4 + i] * Y + m[8 + i] + m[12 + i]), E = this.eye;
@@ -70,5 +94,5 @@ export class GlobeCamera {
     return [Math.atan2(p[0], p[2]) / RAD, Math.asin(Math.max(-1, Math.min(1, p[1]))) / RAD];
   }
 
-  get moving(): boolean { return Math.abs(this.goal.dist - this.view.dist) > 0.002 || Math.abs(this.goal.lon - this.view.lon) > 0.02; }
+  get moving(): boolean { return !!this.trip || Math.abs(this.goal.dist - this.view.dist) > 0.002 || Math.abs(this.goal.lon - this.view.lon) > 0.02; }
 }

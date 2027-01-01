@@ -894,6 +894,47 @@ jelmagyarázatnál telefonon a térkép vezérlőihez görgetni kell. Lassú meg
 (sodródó felhők) magától szünetel; ezt valódi grafikus kártyán nem lehetett megnézni. Képernyőolvasóval, valódi
 telefonon és Safarival semmi nem lett kipróbálva.
 
+### Élő világ a földgömbön: események, kameraút, felvillanó határok
+
+A földgömb eddig csak színezett országokat mutatott. Az új réteg a szimuláció **tényleges** eseményeit teszi a térképre:
+
+- **Eseményfolyam** (`src/world/mapfeed.ts`, csak olvas): nyolc fajta (gazdaság, kormány, mozgalom, reform, katasztrófa,
+  infrastruktúra, együttműködés, konfliktus) a motor rekordjaiból: a játszott ország hírei, a krónika, az országok
+  politikai és elitnaplói, a nemzetközi napló és a csúcstalálkozók, a települési naplók, amerikai játszmában a
+  szövetségi és tagállami napló. Minden esemény a rekord saját címét viseli, és pontosan olyan helyre kerül, amilyet
+  a rekord megad (ország, a játszott ország térsége, magyar település, amerikai tagállam, országpár); kitalált
+  epicentrum nincs. Ami a motorban hely vagy cím nélkül áll (világméretű recesszió, házigazda nélküli csúcs,
+  vándorlás, járvány), az nem kerül a térképre.
+- **Jelek és ívek:** fajtánként más alak (nem csak szín), a súly a méret, a kor a halványulás; országpárok között
+  szaggatott ív. Egyszerre legfeljebb 42 jel látszik (telefonon 14), a többit „+N további” számolja, amely a teljes
+  listát nyitja. Az ország jele a fővárosnál áll és az egész országra vonatkozik.
+- **Vezérlő, kártya, lista:** a Világ képernyőn kapcsolható, fajtára és időszakra (30 / 90 / 365 nap) szűrhető; a jelre
+  kattintva kártya nyílik a címmel, a dátummal, a „szimuláció” jelöléssel és hivatkozással a hírre vagy az országra;
+  az „Események” fül ugyanezt billentyűzettel elérhető listában adja. Telefonon a réteg alapból ki van kapcsolva,
+  mert ott a színpad kicsi.
+- **Kameraút:** távoli célhoz a kamera hátrahúzódik, odautazik és leereszkedik; bármely bevitel megállítja;
+  kikapcsolt mozgásnál ugrás. **Felvillanó határ:** kormány- vagy rezsimváltáskor az ország határa egyszer
+  kirajzolódik (határ nem mozdul: a motor nem szimulál határváltozást).
+- **Adatoszlopok** (asztali méret, bolygótávolság): a 14 legnagyobb ország GDP-je vagy népessége kiírt értékkel.
+- **Modulkapocs** (`registerMapModule`): az amerikai modell ezen át adja a tagállami eseményeit, a bekapcsolt fiktív
+  város pedig „fiktív” jelvényű jelként áll a befogadó megyéjén. A későbbi modulok ugyanide csatlakoznak.
+- 3D nélkül a Világ képernyő mostantól síktérképet mutat ugyanezekkel a jelekkel (korábban üres volt).
+
+| Ellenőrzés | Eredmény |
+|---|---|
+| `tests/mapfeed.test.ts` (22 teszt, új) | három világ (Magyarország 1200 nap, Lengyelország 1200 nap, Egyesült Államok 760 nap): **minden esemény azonos napú és című motorrekordra oldódik fel**; a folyam a világ állapotán semmit nem változtat |
+| Események száma fajtánként (Magyarország, 1200 nap) | kormány 203, reform 172, gazdaság 78, mozgalom 19, infrastruktúra 72, együttműködés 63, konfliktus 80, katasztrófa 2 |
+| A vezető futása az összefésült fán | `mapfeed` + `globe` + `chronicle`: 47; `usa-golden`: 9 (változatlan minták) – mind átmegy |
+| Rajzolási költség (régi és új felváltva, szoftveres megjelenítő) | a réteggel egy rajzolási hívással több; képkockaköltség réteggel / nélküle 0,89–1,10 (a gép zaján belül); nyugalomban, bekapcsolt réteggel 0 rajzolás másodpercenként |
+| Az ügynök böngészős menetei | 1440×860, 390×844 és 720×430, mindkét téma, 100 és 130%-os szöveg; kártya egérrel és érintéssel, lista billentyűzettel, kameraút indítása és megszakítása, mozgás kikapcsolva; 4,5:1 alatti szöveg 0, 40 képpontnál kisebb telefonos vezérlő 0, túlcsordulás 0; 0 konzolhiba |
+
+**Ismert korlátok.** Az események címe angol felületen is magyar. Tizenkét főváros (főleg szigeteken és partokon)
+kevéssel az egyszerűsített országhatáron kívülre esik. A jelek a vezérlők és a kártya alá kerülhetnek; a síktérképen
+Európa zsúfolt, az ütköző jelek kis alakra zsugorodnak. Az események és az oszlopok a krónika visszajátszásában nem
+jelennek meg. A földgömbön alakkal nem szereplő amerikai területek (például Guam) eseményei csak a „+N további”
+számban vannak. Telefonon és 720×430-on a térkép vezérlői a kis színpad egy részét takarják. A csomag 42 KB-tal
+növelte az oldalt.
+
 ## Kimenetelek szórása
 
 `node tools/montecarlo.ts HUN 30 12`, a 2027. januári kiindulópontból, játékos nélkül.

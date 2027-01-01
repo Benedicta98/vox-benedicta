@@ -1,4 +1,4 @@
-/** Pontszerű jelek: városi fények, városjelek, hírjelek (pings) és ívek (links). */
+/** Pontszerű jelek: városi fények, városjelek és a friss események egyszeri hulláma (pings). */
 import { type GL, Prog } from '../render/gl.ts';
 import type { V3 } from '../render/math.ts';
 import { CITIES } from '../world/data.ts';
@@ -10,8 +10,10 @@ import { lampOf } from './light.ts';
 import { sph } from './mesh.ts';
 import { DOT_FS, DOT_VS, LAMP_FS, LAMP_VS } from './shaders.ts';
 
+/** egy táguló gyűrű; `born` a színpad ideje szerint; az első rajzoláskor kap értéket (addig NaN) */
 export interface Ping { lon: number; lat: number; color: V3; born: number; size?: number }
-export interface Link { a: [number, number]; b: [number, number]; color: V3 }
+/** egy hullám hossza másodpercben */
+export const PING = 2.6;
 
 /** Dokumentált települések fényei: a világ városai, Magyarországon minden település a KSH-népességgel (a fővárosi kerületek helyett Budapest egy pontként). */
 function lampPoints(): [lon: number, lat: number, pop: number][] {
@@ -39,24 +41,14 @@ export class Markers {
     gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(this.night.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, F.alt < 0.75 ? this.night.n : this.world); gl.enable(gl.DEPTH_TEST);
   }
 
-  draw(F: Frame, pings: Ping[], links: Link[]): void {
-    const gl = this.gl, { alt, px, t } = F; if (alt >= 0.42 && !pings.length && !links.length) return; const P = this.prog.use().m4('uVP', F.vp).v2('uPx', 2 / F.w, 2 / F.h).v3('uEye', F.eye).f('uR', 1);
+  draw(F: Frame, pings: Ping[]): void {
+    const gl = this.gl, { alt, px, t } = F; if (alt >= 0.42 && !pings.length) return; const P = this.prog.use().m4('uVP', F.vp).v2('uPx', 2 / F.w, 2 / F.h).v3('uEye', F.eye).f('uR', 1);
     const dd = (b: Buf, n: number, mode: number, K: number): void => { P.f('uMode', mode).f('uK', K); gl.bindVertexArray(b.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); };
-    if (alt < 0.42) { gl.disable(gl.DEPTH_TEST); dd(this.cities, Math.min(this.cities.n, alt < 0.2 ? this.cities.n : 1600), 1, px * Math.min(1, (0.42 - alt) * 6)); gl.enable(gl.DEPTH_TEST); }
-    P.f('uR', 1.0012);
-    const D: number[] = [];
-    for (const p of pings) { const q = sph(p.lon, p.lat), a = ((t - p.born) % 3) / 3; D.push(...q, ...p.color, (1 - a) * Math.min(1, 9 - (t - p.born)), (6 + 26 * a) * (p.size ?? 1)); }
-    for (const l of links) {
-      const a = sph(...l.a), b = sph(...l.b), w = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))), m = Math.max(12, Math.ceil(w * 46)); if (w < 0.01) continue;
-      for (let i = 0; i <= m; i++) {
-        const u = (i + ((t * 0.7) % 1)) / (m + 1), s1 = Math.sin((1 - u) * w) / Math.sin(w), s2 = Math.sin(u * w) / Math.sin(w), h = 1 + 0.16 * w * Math.sin(Math.PI * u);
-        D.push((a[0] * s1 + b[0] * s2) * h, (a[1] * s1 + b[1] * s2) * h, (a[2] * s1 + b[2] * s2) * h, ...l.color, 0.85 * Math.min(1, 6 * u, 6 * (1 - u)), 1.7);
-      }
+    gl.disable(gl.DEPTH_TEST); if (alt < 0.42) dd(this.cities, Math.min(this.cities.n, alt < 0.2 ? this.cities.n : 1600), 1, px * Math.min(1, (0.42 - alt) * 6));
+    if (pings.length) {
+      const D: number[] = []; for (const p of pings) { const a = Math.min(1, (t - p.born) / PING); D.push(...sph(p.lon, p.lat), ...p.color, 1 - a, (5 + 30 * a) * (p.size ?? 1)); }
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.dyn.bufs[0]); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(D), gl.DYNAMIC_DRAW); dd(this.dyn, pings.length, 2, px);
     }
-    if (!D.length) return; gl.bindBuffer(gl.ARRAY_BUFFER, this.dyn.bufs[0]); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(D), gl.DYNAMIC_DRAW); const np = pings.length, nl = D.length / 8 - np; if (np) dd(this.dyn, np, 2, px);
-    if (nl) {
-      const at = (o: number): void => { gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, o); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, o + 12); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 32, o + 28); };
-      gl.bindVertexArray(this.dyn.vao); at(np * 32); dd(this.dyn, nl, 1, px); gl.bindBuffer(gl.ARRAY_BUFFER, this.dyn.bufs[0]); at(0);
-    }
+    gl.enable(gl.DEPTH_TEST);
   }
 }

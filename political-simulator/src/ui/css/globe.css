@@ -1,1 +1,17 @@
 /* A(z) „globe” csomag saját stílusai. A közös szabályok a style.css-ben vannak; ide csak ennek a csomagnak az új szabályai kerülnek. */
+/* események a térképen: kezelő, szűrő */
+.mev{padding:6px 8px;max-width:calc(330px*var(--ts))}.mevh{display:flex;align-items:center;gap:6px}.mevh .ib{width:32px;height:30px}.mevh .lnk{margin-left:4px;padding:6px 2px}.mevh .btn.on{box-shadow:none;background:var(--on);color:var(--on-ink)}.mn{font-style:normal;font-variant-numeric:tabular-nums;font-weight:680;margin-left:2px}
+.mic{flex:none;display:block}.mevf{margin-top:8px;display:grid;gap:8px}.mevf .note{margin:0;font-size:12px;line-height:1.4}.mcats{display:grid;grid-template-columns:minmax(0,1fr);gap:1px}
+.mcat{display:flex;align-items:center;gap:9px;min-height:30px;padding:0 6px;border-radius:5px;font-size:13px;color:var(--dim)}.mcat span{flex:1;min-width:0}.mcat i{font-style:normal;font-variant-numeric:tabular-nums}.mcat:not(.on){opacity:.75}.mcat:not(.on) .mic{filter:grayscale(1);opacity:.6}.mcat:not(.on) span{text-decoration:line-through}.mcat.on{color:var(--ink)}.mcat:hover{background:var(--p3)}
+/* kártya */
+.mcard{position:absolute;right:14px;bottom:46px;width:min(calc(360px*var(--ts)),calc(100% - 28px));max-height:calc(100% - 110px);overflow-y:auto;background:var(--glass);border:1px solid var(--ln2);border-radius:9px;padding:10px 14px 13px;box-shadow:var(--shade)}.mcard h4{font-size:15.5px;font-weight:660;font-stretch:104%;line-height:1.32;margin:6px 0 3px}
+.mch{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--dim)}.mch>span:first-of-type{flex:1;min-width:0}.mch .ib{width:30px;height:30px}.mpg{display:inline-flex;align-items:center;font-variant-numeric:tabular-nums}.mmeta .pv{margin-left:4px;padding:1px 6px}.mbody{margin-top:8px;font-size:13px;line-height:1.5}.mtip{display:block;color:var(--dim);white-space:normal}#tip .mtip+b{display:block;margin:6px 0 0;padding:0}
+/* lista a panelen */
+.mlh{font-size:12px;font-weight:660;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin:20px 0 4px;display:flex;gap:8px;align-items:baseline}.mli>.li{text-align:left}.mli.on>.li{background:var(--p2);box-shadow:inset 3px 0 var(--on);padding-left:10px}.mld{padding:2px 0 14px 13px;border-bottom:1px solid var(--ln)}
+/* síktérkép kikapcsolt 3D mellett */
+.mflat{position:absolute;inset:0}.mflat canvas{position:absolute;inset:0;width:100%;height:100%}#hud>.mflat~.hl{z-index:1}
+@media (max-width:760px),(max-aspect-ratio:9/10),(max-height:560px){.mev{padding:3px}.mevh .btn span{display:none}.mevh .btn,.mevh .ib,.mcat,.mcard .btn,.mld .btn,.mevf .seg button{min-height:40px}.mevh .ib{width:40px;height:40px}.mcard .ib{width:40px;height:40px}.mcard{left:8px;right:8px;width:auto;bottom:46px}.mevh .lnk{min-height:40px;padding:0 8px 0 2px;margin:0}}
+.mcol{margin-top:8px;max-width:300px}.mcol small{display:block;margin-top:6px;line-height:1.35}.mcol i{display:inline-block;width:8px;height:12px;background:#f2a53c;border-radius:1px;margin-right:6px;vertical-align:-2px}
+.mcol .selw{display:flex}
+@media (max-width:760px) and (min-height:560.02px),(max-aspect-ratio:9/10) and (min-height:560.02px){.hl:has(>.mev){flex-flow:row wrap}}
+@media (max-height:560px) and (min-width:520px){.nopanel .mcard{right:64px}} /* a panelnyitó gomb szabadon marad */

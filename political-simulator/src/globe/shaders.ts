@@ -120,3 +120,8 @@ void main(){ float co=texture(uCoast,vUv).g; if(uImg>.5){ o=vec4(texture(uDay,vU
  float sl=al<30.?5400.:al<46.?5400.-(al-30.)*156.:al<62.?2900.-(al-46.)*100.:max(0.,1300.-(al-62.)*72.); sl=sl*.88*(1.+.36*clamp(a,0.,1.)); float ice=smoothstep(-420.,420.,E-sl+(n2-.48)*1500.+(n1-.48)*500.);
  float gr=smoothstep(-76.,-70.,lon+(80.-lat)*.4)*smoothstep(-9.,-14.,lon)*smoothstep(59.,61.,lat); ice=max(ice,gr*smoothstep(120.,620.,E+(n2-.48)*700.)); if(lat<-60.) ice=1.;
  q*=.80+.42*n2; q=mix(q,S(236.,241.,246.)*(.90+.14*n2),clamp(ice,0.,1.)); o=vec4(q,co); }`;
+
+/** Ív: aC szín és erő, aU: [hossz a szakasz elején, a végén, a végpont helye 0…1, megjelenés ideje], aW vastagság. A szaggatás képpontban állandó; uK: szaggatási egység / földsugár. */
+export const ARC_VS = `layout(location=0) in vec3 aA; layout(location=1) in vec3 aB; layout(location=2) in vec4 aC; layout(location=3) in vec4 aU; layout(location=4) in float aW; uniform mat4 uVP; uniform vec2 uPx; uniform float uS,uT,uD; out vec4 vC; out float vS,vL; flat out float vW;
+void main(){ vec4 a=uVP*vec4(aA,1.),b=uVP*vec4(aB,1.); vec2 d=(b.xy/b.w-a.xy/a.w)/uPx; float l=length(d); d=l>1e-5?d/l:vec2(1.,0.); float s=float(gl_VertexID&1)*2.-1.,e=float(gl_VertexID>>1),W=aW*uS+1.; vec4 c=e<.5?a:b; c.xy+=vec2(-d.y,d.x)*s*W*uPx*c.w*.5; if(a.w<=0.||b.w<=0.||aU.z>(uT-aU.w)/uD) c=vec4(2.,2.,2.,1.); gl_Position=c; vC=aC; vS=s*W; vL=e<.5?aU.x:aU.y; vW=W; }`;
+export const ARC_FS = `in vec4 vC; in float vS,vL; flat in float vW; out vec4 o; uniform float uK; void main(){ float f=fract(vL*uK),w=fwidth(vL*uK)+.04,a=clamp((vW-abs(vS))*.5+.25,0.,1.)*smoothstep(0.,w,f)*smoothstep(.66+w,.66,f)*vC.a; if(a<.01) discard; o=vec4(vC.rgb*a,a); }`;

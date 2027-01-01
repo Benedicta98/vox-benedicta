@@ -4,6 +4,7 @@
  * Ahol a világállapot nem tárol értéket, a réteg null értéket ad: a térkép ezt „nincs adat” színnel mutatja, becslés nem kerül rá.
  */
 import type { World } from '../world/types.ts';
+import { type MapEvent, mapEvents, type Place, recordOf, tidy } from '../world/mapfeed.ts';
 import { type EcoKey, historyOf, type Src, worldAt } from '../world/chronicle.ts';
 import { REGIMES } from '../polity/dims.ts';
 import { num } from '../i18n/hungarian.ts';
@@ -71,3 +72,18 @@ for (const k of ['growth', 'gdppc', 'infl', 'unemp', 'debt', 'sat', 'stab', 'pop
     value: (w, c, y) => { const r = at(w, c, y)?.eco[k]; return r ? { v: r.v, text: ecoText(k, r.v), color: ecoColor(d, r.v), src: r.src } : null; },
   });
 }
+
+/**
+ * Térképmodul: egy világmodul (részletes amerikai modell, fiktív település, későbbi modulok) eseményeket és állandó úti célokat ad a térképekhez ugyanabban az alakban,
+ * mint a közös eseményfolyam. A modul csak olvas; az általa adott esemény `record` függvényével visszakereshető a saját naplójában.
+ */
+export interface MapTarget { id: string; label: string; /** jelvény a név mellett, például „fiktív” */ badge?: string; /** mire vonatkozik a hely: a jel sosem mutat pontosabbat, mint amit a modul tud */ note?: string; place: Place; /** a hozzá tartozó képernyő megnyitása */ open?: [screen: string, sub?: Record<string, unknown>] }
+export interface MapModule { id: string; /** a modul eseményei a [from, to] napokból; az azonosítók előtagja a modul azonosítója */ events?: (w: World, from: number, to: number) => MapEvent[]; record?: (w: World, id: string) => unknown; targets?: (w: World) => MapTarget[] }
+const MODULES = new Map<string, MapModule>();
+export const registerMapModule = (m: MapModule): void => { MODULES.set(m.id, m); };
+export const mapModules = (): MapModule[] => [...MODULES.values()];
+/** a közös eseményfolyam és a modulok eseményei együtt */
+export const allMapEvents = (w: World, from: number, to: number): MapEvent[] => tidy([...mapEvents(w, from, to), ...mapModules().flatMap((m) => m.events?.(w, from, to) ?? [])]);
+export const mapTargets = (w: World): MapTarget[] => mapModules().flatMap((m) => m.targets?.(w) ?? []);
+/** az esemény bejegyzése a motor vagy a modul naplójában */
+export const mapRecord = (w: World, id: string): unknown => { const m = MODULES.get(id.slice(0, id.indexOf(':'))); return m ? m.record?.(w, id) ?? null : recordOf(w, id); };
