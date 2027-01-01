@@ -12,7 +12,9 @@ const NAME = 'benedekkis-elonezet';
 const LIVE = 'https://benedekkis.pages.dev';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dir = await mkdtemp(join(tmpdir(), 'preview-'));
-for (const part of ['out', 'functions', 'server', 'src/lib']) await cp(join(root, part), join(dir, part), { recursive: true });
+// The pages, and everything the functions are made of (tests/site.test.mjs bundles them from this copy).
+for (const part of ['out', 'functions', 'server', 'src/lib', 'src/i18n', 'src/content'])
+  await cp(join(root, part), join(dir, part), { recursive: true });
 await rm(join(dir, 'functions/irz'), { recursive: true, force: true });
 await rm(join(dir, 'out/irz'), { recursive: true, force: true });
 

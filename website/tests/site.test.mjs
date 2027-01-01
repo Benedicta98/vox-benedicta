@@ -1,9 +1,11 @@
 // What must hold for the finished site: node --test tests/  (after npm run portal)
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
 import { dayPath } from '../src/lib/dayPath.js';
 
 const out = fileURLToPath(new URL('../out', import.meta.url));
@@ -107,4 +109,22 @@ test('the path of the day fits into the time', () => {
       assert.ok(steps.length > 0);
       assert.ok(steps.reduce((n, s) => n + s.minutes, 0) <= time, `${time} ${strength}`);
     }
+});
+
+// The preview is put together from a copy of some folders (scripts/preview.mjs): a module left out of it is only
+// noticed when the preview is published, so the same bundle is made here.
+test('the preview carries everything its functions are made of', async () => {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const made = spawnSync(process.execPath, ['scripts/preview.mjs', '--dry'], { cwd: root, encoding: 'utf8' });
+  assert.equal(made.status, 0, made.stderr);
+  const dir = made.stdout.trim().split('\n').at(-1);
+  try {
+    const entries = readdirSync(join(dir, 'functions'), { recursive: true, withFileTypes: true })
+      .filter((f) => f.isFile())
+      .map((f) => join(f.parentPath, f.name));
+    assert.ok(entries.length >= 2);
+    await build({ entryPoints: entries, bundle: true, write: false, format: 'esm', platform: 'neutral', outdir: 'bundle', logLevel: 'silent' });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
