@@ -8,7 +8,8 @@ import { portraitSet } from '../scenes/portrait.ts';
 import { Crowd, type CrowdSeat, type Human, lookRegion } from '../characters/human.ts';
 import { Broadcast, Troupe } from '../tv/director.ts';
 import { castOf, type Cast, type Program, type Gfx } from '../tv/rundown.ts';
-import { draw, partyWall, type PartyGfx, wall } from '../tv/gfx.ts';
+import { partyWall, type PartyGfx, wall } from '../tv/gfx.ts';
+import { overlay } from '../tv/overlay.ts';
 import type { Studio } from '../scenes/studio.ts';
 import type { Sound } from '../audio/sound.ts';
 import type { World } from '../world/types.ts';
@@ -27,7 +28,6 @@ const wave = (t: number, k: number): number => Math.sin(t * 0.9 + k * 1.7) * 0.5
 
 /** 16:9-re tervezett beállítás keskenyebb ablakban: a vízszintes kivágás nagyjából megmarad */
 const widen = (fov: number, a: number): number => (a > 1.6 ? fov : Math.min(76, (360 / Math.PI) * Math.atan(Math.tan((fov * Math.PI) / 360) * Math.min(1.5, 1.6 / a))));
-function frameTv(c: Camera, f: V3 | null, a: number): Camera { if (a > 1.6) return c; if (!f || c.fov > 31) return { ...c, fov: widen(c.fov, a) }; const k = Math.min(1, (1.65 - a) / 0.55) * 0.9; return { ...c, to: [c.to[0] + (f[0] - c.to[0]) * k, c.to[1], c.to[2] + (f[2] - c.to[2]) * k], fov: c.fov * (1 + 0.22 * k) }; }
 export class Stage {
   readonly gl: HTMLCanvasElement; readonly ov: HTMLCanvasElement; r!: Renderer; globe!: Globe; troupe!: Troupe; snd: Sound; place: Place = 'globe'; tv: Broadcast | null = null; loading: { what: string; k: number } | null = null; failed = ''; onChange: () => void = () => {}; onPick: (x: number, y: number) => void = () => {}; onHover: (x: number, y: number, e: PointerEvent | null) => void = () => {}; onTag: (id: string) => void = () => {}; labels: ((x: CanvasRenderingContext2D, W: number, H: number, px: number) => void) | null = null;
   quality: Quality = 'auto'; tier = 1; scale = 1; ema = 16; walking = false; time = 0; private x2: CanvasRenderingContext2D; private studio: Studio | null = null; private sets: Set3[] = []; cur: Set3 | null = null; private token = 0; private last = 0; private next = 0; private lastDrew = false; private still = 0; private cam: Camera = { eye: [0, 1.6, 4], to: [0, 1.2, 0], fov: 40 }; private free: { p: V3; yaw: number; pitch: number } | null = null; private vi = 0; private vt = 0; private keys = new Set<string>(); pad: [number, number] = [0, 0]; private W = 1; private H = 1; private dpr = 1; private up = 0; screenGfx: Gfx | PartyGfx = { k: 'title', title: 'Sajtótájékoztató' };
@@ -93,7 +93,7 @@ export class Stage {
     if (this.tv?.ready && this.place === 'tv') { let q = Math.min(1, dt); while (q > 0) { this.tv.update(Math.min(0.1, q)); q -= 0.1; } }
     if (now < this.next) { this.lastDrew = false; return; } const t0 = performance.now(); let drew = false; this.r.resize(this.gl.width, this.gl.height);
     if (this.place === 'globe') { if (this.globe.dirty || this.globe.moving || this.globe.spin || this.globe.pings.length || this.globe.links.length || this.still < 3) { const mv = this.globe.draw(this.time, Math.min(0.25, dt)); this.still = mv ? 0 : this.still + 1; if (mv) this.globe.dirty = true; this.over(); drew = true; } }
-    else if (this.place === 'tv') { const B = this.tv; if (B?.ready) { this.r.render(B.scene, frameTv(B.cam, B.focusAt, this.W / this.H), B.time); this.overTv(B); drew = true; } else this.clear(); }
+    else if (this.place === 'tv') { const B = this.tv; if (B?.ready) { if (!B.film(this.globe, this.time, dt)) this.r.render(B.scene, B.cam, B.time); this.overTv(B); drew = true; } else this.clear(); }
     else if (this.cur) { this.room(this.cur, Math.min(0.1, dt)); drew = true; } else this.clear();
     if (drew) { const c = performance.now() - t0; this.next = c > 90 ? performance.now() + Math.min(2600, c * 2.2) : 0; } this.lastDrew = drew && !this.next;
     if (drew && this.next && this.quality === 'auto' && (this.tier > 0 || this.scale > 0.55)) { this.tier = 0; this.scale = 0.55; this.applyQ(); this.resize(); }
@@ -111,7 +111,7 @@ export class Stage {
   private scrKey: Gfx | PartyGfx | null = null; private hoverTag: string | null = null; private tagBox: { x: number; y: number; w: number; h: number; id: string }[] = [];
   private tags(s: Set3): void { const x = this.x2; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; const k = this.ov.width / this.W, m = this.r.vp; this.tagBox = []; for (const { tag: g } of s.people) { const w = m[3] * g.p[0] + m[7] * g.p[1] + m[11] * g.p[2] + m[15]; if (w <= 0.3) continue; const X = ((m[0] * g.p[0] + m[4] * g.p[1] + m[8] * g.p[2] + m[12]) / w * 0.5 + 0.5) * this.ov.width, Y = (0.5 - (m[1] * g.p[0] + m[5] * g.p[1] + m[9] * g.p[2] + m[13]) / w * 0.5) * this.ov.height; if (X < 0 || Y < 0 || X > this.ov.width || Y > this.ov.height) continue; x.font = `640 ${13 * k}px Archivo, sans-serif`; const a = x.measureText(g.name).width; x.font = `440 ${11.5 * k}px Archivo, sans-serif`; const b = x.measureText(g.sub).width, W = Math.max(a, b) + 16 * k, H = 36 * k, side = s.place === 'square' || s.place === 'hq' || s.place === 'press', x0 = Math.max(4 * k, Math.min(this.ov.width - W - 4 * k, side ? X + 24 * k : X - W / 2)), yy = side ? Y - 6 * k : Y - H; let y0 = yy; for (let q = 0; q < 6; q++) { const o = this.tagBox.find((b) => x0 / k < b.x + b.w + 3 && x0 / k + W / k + 3 > b.x && y0 / k < b.y + b.h + 3 && y0 / k + H / k + 3 > b.y); if (!o) break; y0 = (o.y - 3) * k - H; } x.fillStyle = this.hoverTag === g.id ? '#f1ece1' : 'rgba(20,20,21,.8)'; x.beginPath(); x.roundRect(x0, y0, W, H, 3 * k); x.fill(); x.fillStyle = this.hoverTag === g.id ? '#171717' : '#f1ece1'; x.font = `640 ${13 * k}px Archivo, sans-serif`; x.fillText(g.name, x0 + 8 * k, y0 + 15 * k); x.globalAlpha = 0.75; x.font = `440 ${11.5 * k}px Archivo, sans-serif`; x.fillText(g.sub, x0 + 8 * k, y0 + 29 * k); x.globalAlpha = 1; if (g.id) this.tagBox.push({ x: x0 / k, y: y0 / k, w: W / k, h: H / k, id: g.id }); } }
   private over(): void { this.clear(); this.labels?.(this.x2, this.ov.width, this.ov.height, this.ov.width / this.W); }
-  private overTv(B: Broadcast): void { this.clear(); if (!B.full || !B.g) return; const W = this.ov.width, H = this.ov.height, x = this.x2, a = Math.min(1, B.gT / 0.35); x.globalAlpha = a; x.fillStyle = '#1b1b1d'; x.fillRect(0, 0, W, H); /* a kép szélén a csatorna feliratai állnak: fent az élő jelzés és az óra, lent a felirat és a hírcsík */ const k = W / Math.max(1, this.W), top = Math.max(H * 0.14, 50 * k), bot = Math.max(H * 0.2, 100 * k); draw(x, W * 0.07, top, W * 0.86, Math.max(40 * k, H - top - bot), B.g, B.gT, B.liveInfo()); x.globalAlpha = 1; }
+  private overTv(B: Broadcast): void { this.clear(); overlay(this.x2, this.ov.width, this.ov.height, this.ov.width / Math.max(1, this.W), B); }
 
   // ---------- bemenet ----------
   private input(): void {

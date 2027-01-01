@@ -264,24 +264,24 @@
    "lowerName": "Kuthy Levente",
    "lowerRole": "műsorvezető",
    "screen": "line",
-   "title": "Infláció, éves",
-   "sub": "",
+   "title": "Infláció és alapkamat",
+   "sub": "havi adatok",
    "cards": [
     {
-     "label": "Most",
+     "label": "Infláció",
      "value": "2,3%",
      "note": ""
     },
     {
-     "label": "Az időszak elején",
-     "value": "2,0%",
-     "note": "2027-01-01"
+     "label": "Alapkamat",
+     "value": "3,9%",
+     "note": ""
     }
    ],
    "chart": {
     "kind": "line",
-    "title": "Infláció, éves",
-    "note": "",
+    "title": "Infláció és alapkamat",
+    "note": "Infláció (és Alapkamat) · havi adatok",
     "unit": "%",
     "points": [
      2.038,
@@ -334,7 +334,64 @@
      2.338,
      2.327
     ],
-    "from": "2027-01-01"
+    "from": "2027-01-01",
+    "series": [
+     {
+      "label": "Alapkamat",
+      "color": "#338ced",
+      "points": [
+       5.076,
+       4.696,
+       4.428,
+       4.162,
+       4.001,
+       3.779,
+       3.504,
+       3.355,
+       3.213,
+       3.178,
+       3.139,
+       3.023,
+       2.936,
+       2.877,
+       2.835,
+       2.814,
+       2.857,
+       2.859,
+       2.796,
+       2.745,
+       2.739,
+       2.717,
+       2.77,
+       2.781,
+       2.756,
+       2.699,
+       2.618,
+       2.638,
+       2.655,
+       2.692,
+       2.669,
+       2.684,
+       2.632,
+       2.605,
+       2.556,
+       2.664,
+       2.787,
+       2.902,
+       3.015,
+       3.08,
+       3.126,
+       3.249,
+       3.321,
+       3.323,
+       3.382,
+       3.412,
+       3.596,
+       3.787,
+       3.947
+      ]
+     }
+    ]
    },
    "fullscreen": false,
    "camera": "CAM_TWO",
@@ -349,24 +406,24 @@
    "lowerName": "Vadász Erika",
    "lowerRole": "gazdasági elemző",
    "screen": "line",
-   "title": "Infláció, éves",
-   "sub": "",
+   "title": "Infláció és alapkamat",
+   "sub": "havi adatok",
    "cards": [
     {
-     "label": "Most",
+     "label": "Infláció",
      "value": "2,3%",
      "note": ""
     },
     {
-     "label": "Az időszak elején",
-     "value": "2,0%",
-     "note": "2027-01-01"
+     "label": "Alapkamat",
+     "value": "3,9%",
+     "note": ""
     }
    ],
    "chart": {
     "kind": "line",
-    "title": "Infláció, éves",
-    "note": "",
+    "title": "Infláció és alapkamat",
+    "note": "Infláció (és Alapkamat) · havi adatok",
     "unit": "%",
     "points": [
      2.038,
@@ -419,7 +476,64 @@
      2.338,
      2.327
     ],
-    "from": "2027-01-01"
+    "from": "2027-01-01",
+    "series": [
+     {
+      "label": "Alapkamat",
+      "color": "#338ced",
+      "points": [
+       5.076,
+       4.696,
+       4.428,
+       4.162,
+       4.001,
+       3.779,
+       3.504,
+       3.355,
+       3.213,
+       3.178,
+       3.139,
+       3.023,
+       2.936,
+       2.877,
+       2.835,
+       2.814,
+       2.857,
+       2.859,
+       2.796,
+       2.745,
+       2.739,
+       2.717,
+       2.77,
+       2.781,
+       2.756,
+       2.699,
+       2.618,
+       2.638,
+       2.655,
+       2.692,
+       2.669,
+       2.684,
+       2.632,
+       2.605,
+       2.556,
+       2.664,
+       2.787,
+       2.902,
+       3.015,
+       3.08,
+       3.126,
+       3.249,
+       3.321,
+       3.323,
+       3.382,
+       3.412,
+       3.596,
+       3.787,
+       3.947
+      ]
+     }
+    ]
    },
    "fullscreen": true,
    "camera": "CAM_WALL",
@@ -984,12 +1098,64 @@
    "lowerName": "Kuthy Levente",
    "lowerRole": "műsorvezető",
    "screen": "bars",
-   "title": "",
-   "sub": "",
-   "cards": [],
-   "chart": null,
-   "fullscreen": false,
-   "camera": "CAM_TWO",
+   "title": "A gazdaság mutatói akkor és most",
+   "sub": "a legutóbbi mérés; változás ehhez képest: egy éve",
+   "cards": [
+    {
+     "label": "Infláció",
+     "value": "2,3%",
+     "note": "egy éve: 1,9%"
+    },
+    {
+     "label": "Alapkamat",
+     "value": "3,9%",
+     "note": "egy éve: 2,8%"
+    },
+    {
+     "label": "Munkanélküliség",
+     "value": "4,1%",
+     "note": "egy éve: 4,8%"
+    },
+    {
+     "label": "Hiány, GDP-arányos",
+     "value": "3,7%",
+     "note": "egy éve: 3,6%"
+    }
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "A gazdaság mutatói akkor és most",
+    "note": "a legutóbbi mérés; változás ehhez képest: egy éve",
+    "unit": "%",
+    "rows": [
+     {
+      "label": "Infláció",
+      "color": "#e76624",
+      "value": 2.33,
+      "delta": 0.4
+     },
+     {
+      "label": "Alapkamat",
+      "color": "#338ced",
+      "value": 3.95,
+      "delta": 1.16
+     },
+     {
+      "label": "Munkanélküliség",
+      "color": "#00a888",
+      "value": 4.06,
+      "delta": -0.76
+     },
+     {
+      "label": "Hiány, GDP-arányos",
+      "color": "#d28e05",
+      "value": 3.73,
+      "delta": 0.12
+     }
+    ]
+   },
+   "fullscreen": true,
+   "camera": "CAM_WIDE",
    "place": "studio"
   },
   {
@@ -1032,7 +1198,7 @@
    ],
    "chart": null,
    "fullscreen": false,
-   "camera": "CAM_ANCHOR",
+   "camera": "CAM_TWO",
    "place": "studio"
   },
   {

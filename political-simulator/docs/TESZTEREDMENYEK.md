@@ -984,6 +984,34 @@ szereplőnél a motor az utolsó öt pályaállomást őrzi. A kormányalakítá
 miniszterei hiányozhatnak a pályákról. Az amerikai kártya és a motor szövegei angol felületen is magyarok. A csomag
 43 KB-tal növelte az oldalt.
 
+### Meridián TV: képkivágás, jelölések, új műsorok
+
+- **Semmi nem vágódik le.** A műsorvezetők mögötti falgrafika eddig oldalpanellel és telefonon kilógott a képből. Az
+  új rendező (`src/tv/framing.ts`) csak olyan beállítást választ, amelyben az ábra teljes egészében látszik; ha nincs
+  ilyen, az ábra teljes képernyőre kerül. A névtábla, a felirat és a futószalag egymás alatt áll, nem takarhatják
+  egymást. **Színház mód:** a panel az adás idejére becsukódik, utána visszajön.
+- **Jelölés minden ábrán** („SZIMULÁCIÓ”, dokumentált adatnál ezt is kiírva). Az „ÉLŐ” jelvény és a kitalált 19:30-as
+  óra megszűnt: a csatornajelzés a szimulált dátumot mutatja. A termek állandó „SZIMULÁCIÓ · stilizált helyszín”
+  feliratot kaptak.
+- **Új műsorok:** *Kormányváltás és kinevezések* (ki, melyik pártból, mikortól; ok csak ott, ahol a krónika tárol
+  ilyet); a *Világtükör* rövid földgömbrepülésekkel; az *Évkönyv* idősávval, görbékkel és kormányváltozásokkal. A három
+  műsor minden mondata motorrekordra hivatkozik. **Rendkívüli sáv:** a súlyos friss hír magától megjelenik a hírsávban,
+  nem állítja meg az időt, bezárható, teljes műsorként megnyitható, és a beállításokban kikapcsolható; választási
+  eredményt nem közöl, hogy ne lője le a bemutatót.
+- A nyers modellszámok („78/100”) nem hangzanak el, ábrára kerültek. Összehasonlító ábrák: akkor és most, két vonal.
+
+| Ellenőrzés | Eredmény |
+|---|---|
+| `tests/tvframe.test.ts` (új) | minden ábrafajta (az élő körzeti térkép kivételével) nyolc színpadméretben, 100 és 130%-os szöveggel: nincs kilógó vagy egymásra írt szöveg, nincs olvashatatlanul kicsi betű, megvan a jelölés (becsült betűszélességgel) |
+| `tests/tvshows.test.ts` (új) | az új műsorok minden mondata létező rekordra hivatkozik; a világ állapota nem változik; valós személy nem szólal meg; a sáv időzítése |
+| A vezető futása az összefésült fán (11 fájl, köztük `media`, `studio`, `person`, `localnight`, `unrealshow`, `reveal`, `usa-golden`) | 84 teszt, mind átmegy; az aranyminták változatlanok |
+| Az ügynök böngészős menetei | 1440×860 panellel és színház módban, 1024×768, 390×844, 720×430; a rendkívüli sáv magától megjelent futó játék közben; 0 konzolhiba. Nem minden műsor minden méretben; a kész térkép, a szavazás és az idézet ábrája csak mérővel ellenőrzött |
+
+**Ismert korlátok.** Az adás mondatai és a legtöbb ábracím angol felületen is magyar. Kis színpadon a hosszú lista
+rövidül („és további 6 tárca”). Az évkönyv idősávján az egymáshoz közeli események jele néhány nappal arrébb kerülhet
+(a listában a pontos dátum áll). Hang, valódi grafikus kártya és telefon nem lett kipróbálva. A csomag 45 KB-tal
+növelte az oldalt (a tervezett 40 helyett).
+
 ## Kimenetelek szórása
 
 `node tools/montecarlo.ts HUN 30 12`, a 2027. januári kiindulópontból, játékos nélkül.

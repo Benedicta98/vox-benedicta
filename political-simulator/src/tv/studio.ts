@@ -43,6 +43,7 @@ export interface Chart {
   kind: 'line' | 'bars' | 'seats' | 'vote' | 'map'; title: string; note: string; unit: string;
   /** vonaldiagram: havi értékek és az első pont dátuma */ points?: number[]; from?: string;
   rows?: ChartRow[]; total?: number; majority?: number;
+  /** több vonal: a többi sor neve, színe és havi értékei (az első a `points`) */ series?: { label: string; color: string; points: number[] }[];
   vote?: { yes: number; no: number; abstain: number; need: number; total: number; passed: boolean };
   /** térkép: régió → szín, jelmagyarázattal */ fill?: Record<string, string>; legend?: { label: string; color: string; count: number }[];
 }
@@ -65,6 +66,8 @@ const pc = (v: number): string => `${(v * 100).toFixed(1).replace('.', ',')}%`, 
 function chartOf(g: Gfx): Chart | null {
   switch (g.k) {
     case 'line': return { kind: 'line', title: g.title, note: g.note ?? '', unit: g.unit, points: g.v.map((x) => r4(x * g.scale)), from: iso(g.from) };
+    case 'lines': { const [a, ...b] = g.series, P = (v: number[]): number[] => v.map((x) => r4(x * g.scale)); return { kind: 'line', title: g.title, note: [`${a.name}${b.length ? ` (és ${b.map((q) => q.name).join(', ')})` : ''}`, g.note].filter(Boolean).join(' · '), unit: g.unit, points: P(a.v), from: iso(g.from), series: b.map((q) => ({ label: q.name, color: q.color, points: P(q.v) })) }; }
+    case 'cmp': return { kind: 'bars', title: g.title, note: `${g.b}; változás ehhez képest: ${g.a}${g.note ? ` · ${g.note}` : ''}`, unit: g.unit, rows: g.rows.filter((r) => r[3] !== null).map(([label, color, a, b]) => ({ label, color, value: g.unit === '%' ? r2(b! * 100) : r4(b!), delta: a === null ? null : g.unit === '%' ? r2((b! - a) * 100) : r4(b! - a) })) };
     case 'bars': return { kind: 'bars', title: g.title, note: g.note ?? '', unit: g.unit, rows: g.rows.map(([label, color, v, d]) => ({ label, color, value: g.unit === '%' ? r2(v * 100) : r4(v), delta: d === undefined ? null : g.unit === '%' ? r2(d * 100) : r4(d) })) };
     case 'seats': return { kind: 'seats', title: g.title, note: g.note ?? '', unit: 'mandátum', rows: g.rows.map(([label, color, v]) => ({ label, color, value: v, delta: null })), total: g.total, majority: g.maj };
     case 'vote': return { kind: 'vote', title: g.title, note: '', unit: 'szavazat', vote: { yes: g.yes, no: g.no, abstain: g.abstain, need: g.need, total: g.total, passed: g.ok } };
@@ -82,6 +85,10 @@ function screenOf(g: Gfx | undefined, last: Screen): { screen: Screen; title: st
     case 'quote': return { screen: 'quote', title: g.name, sub: g.role, cards: [{ label: g.name, value: g.text, note: g.role }], chart };
     case 'bars': return { screen: 'bars', title: g.title, sub: g.note ?? '', cards: g.rows.slice(0, 6).map(([a, , v, d]) => ({ label: a, value: g.unit === '%' ? pc(v) : String(Math.round(v * 100) / 100).replace('.', ','), note: d === undefined ? (g.unit === '%' ? '' : g.unit) : `${sgn(d)} pont` })), chart };
     case 'seats': return { screen: 'seats', title: g.title, sub: g.note ?? '', cards: g.rows.slice(0, 8).map(([a, , v]) => ({ label: a, value: String(v), note: 'mandátum' })), chart };
+    case 'lines': return { screen: 'line', title: g.title, sub: g.note ?? '', cards: g.series.map((s) => ({ label: s.name, value: `${(s.v.at(-1)! * g.scale).toFixed(1).replace('.', ',')}${g.unit === '%' ? '%' : ''}`, note: g.unit === '%' ? '' : g.unit })), chart };
+    case 'cmp': return { screen: 'bars', title: g.title, sub: chart!.note, cards: g.rows.filter((r) => r[3] !== null).slice(0, 6).map(([a, , x, v]) => ({ label: a, value: g.unit === '%' ? pc(v!) : String(Math.round(v! * 10) / 10).replace('.', ','), note: x === null ? '' : `${g.a}: ${g.unit === '%' ? pc(x) : String(Math.round(x * 10) / 10).replace('.', ',')}` })), chart };
+    case 'cabinet': return { screen: 'cards', title: g.title, sub: g.note ?? '', cards: [{ label: g.pm.post, value: g.pm.name, note: `${g.pm.party} · ${g.pm.since}` }, ...g.posts.map((p) => ({ label: p[0], value: p[1], note: `${p[2]} · ${p[4]}${p[5] ? ' · új' : ''}` }))], chart };
+    case 'year': return { screen: 'cards', title: g.title, sub: g.note ?? '', cards: g.rows.map((r) => ({ label: iso(r[0]), value: r[2], note: g.lanes[r[1]] })), chart };
     case 'map': return { screen: 'map', title: g.title, sub: g.note ?? '', cards: g.legend.slice(0, 8).map(([label, , k]) => ({ label, value: String(k), note: '' })), chart };
     case 'line': { const p = chart?.points ?? [], a = p[0], b = p[p.length - 1], f = (x: number): string => (g.unit === '%' ? x.toFixed(1) : String(Math.round(x * 10) / 10)).replace('.', ','); return { screen: 'line', title: g.title, sub: g.note ?? '', cards: p.length ? [{ label: 'Most', value: `${f(b)}${g.unit === '%' ? '%' : ''}`, note: g.unit === '%' ? '' : g.unit }, { label: 'Az időszak elején', value: `${f(a)}${g.unit === '%' ? '%' : ''}`, note: chart?.from ?? '' }] : [], chart }; }
     case 'vote': return { screen: 'vote', title: g.title, sub: g.ok ? 'elfogadva' : 'elutasítva', cards: [{ label: 'Igen', value: String(g.yes), note: `szükséges: ${g.need}` }, { label: 'Nem', value: String(g.no), note: '' }, { label: 'Tartózkodott', value: String(g.abstain), note: '' }], chart };
