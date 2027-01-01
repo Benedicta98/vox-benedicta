@@ -97,6 +97,10 @@ function commonSetup(n: Nation, c: Country, r: Rng, pool: string, year: number, 
 }
 
 function setBudget(n: Nation, c: Country, year: number, revPct: number, deficit: number): void {
+  // A kezdőnapi kamatkiadás becslés (a várt inflációból számolt kamat × adósság), az összes kiadás viszont az országadat (bevétel + hiány), és a kamat ennek a része: nem lehet nagyobb nála.
+  // Ahol mégis annyi vagy több lenne (magas infláció, a kiadási adat korábbi évből való), ott a becslés ellentmond az adatnak, és nem maradna elsődleges kiadás. Modellfeltevés: ilyenkor a kezdőnapi
+  // kamat az infláció nélküli finanszírozási költséggel (semleges reálkamat + felár) számol, mert az infláció miatti kamatrész az adósság értékvesztését pótolja; innen a havi modell viszi tovább.
+  if (revPct + deficit <= c.eco.interest) { c.eco.costOfDebt = c.eco.neutral + c.eco.premium; c.eco.interest = c.eco.costOfDebt * c.eco.debt; }
   const e = c.eco, primary = (revPct + deficit - e.interest) * 100, sum = Object.values(BUDGET_LINES).reduce((a, b) => a + b.base, 0);
   n.effect.rev0 = revPct * 100;
   for (const [k, l] of Object.entries(BUDGET_LINES)) { const v = (l.base * primary) / sum; n.budget.spend[k] = v; n.effect['base:' + k] = v; }

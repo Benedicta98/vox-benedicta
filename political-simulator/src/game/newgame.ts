@@ -7,7 +7,7 @@ import { createLocalPlayer, type LocalSpec } from '../local/career.ts';
 import { leadersAt } from '../people/db.ts';
 import { Rng, seedState } from '../core/rng.ts';
 import { SCENARIOS } from '../institutions/modules/hungary.ts';
-import { applyHistoricRelations, applyHistoricWorld, withHistoric } from '../institutions/modules/hu-history.ts';
+import { applyHistoricRelations, applyHistoricWorld, datedChambers, withHistoric } from '../institutions/modules/hu-history.ts';
 import { buildCountries } from '../world/build.ts';
 import { buildGenericNation, buildHungary, initialPerf } from '../world/nation.ts';
 import { iso, parseDay } from '../core/calendar.ts';
@@ -34,7 +34,8 @@ const LEAD_SINCE: Record<string, [string, string]> = { 'hu-2006-06': ['MSZP', '2
 export function newGame(o: NewGame): World {
   { const h = withHistoric(o.country === 'HUN' ? o.scenario : undefined, () => newGame(o)); if (h) return h; } // történelmi kezdőpont (1990–2014): ugyanez az út, a kezdőpont a hívás idejére kerül a listába
   const sc = o.country === 'HUN' ? SCENARIOS.find((s) => s.id === o.scenario) ?? SCENARIOS[0] : null, start = sc ? parseDay(sc.start) : o.startDay ?? parseDay('2027-01-01');
-  const b = new Rng(seedState(o.seed + '/build')); const countries = buildCountries(b, start), c = countries[o.country]; if (!c) throw new Error('Ismeretlen ország: ' + o.country);
+  // ha nem a magyar kezdőpont a játszott világ, Magyarország sora a kezdőnapra érvényes magyar kezdőpont választásából és kormányából épül (a játszott Magyarországot a buildHungary építi ugyanebből)
+  const b = new Rng(seedState(o.seed + '/build')); const countries = buildCountries(b, start, sc ? {} : datedChambers(iso(start))), c = countries[o.country]; if (!c) throw new Error('Ismeretlen ország: ' + o.country);
   const nation = sc ? buildHungary(c, sc, b, start) : buildGenericNation(c, b, start);
   // a világ dokumentált állam- és kormányfői a kezdőnapon (a saját ország általános modulja még kitalált szereplőkkel indul)
   for (const x of Object.values(countries)) if (x.id !== o.country || sc) { const L = leadersAt(x.id, iso(start)), p = L.hog ?? L.hos; if (p && !(x.id === o.country && x.leader)) { x.leader = p.n; x.leaderQ = p.q; const act = L.hog ? L.hogActing : L.hosActing; if (act) x.leaderActing = act; if (L.hog ? L.hogDoubt : L.hosDoubt) x.leaderDoubt = true; } if (L.hos && L.hos !== p) { x.head = L.hos.n; x.headQ = L.hos.q; if (L.hosActing) x.headActing = L.hosActing; if (L.hosDoubt) x.headDoubt = true; } }

@@ -12,6 +12,9 @@ import { exec } from '../src/game/commands.ts';
 import { upcoming } from '../src/politics/calendar.ts';
 import { moduleStatus } from '../src/institutions/status.ts';
 import { SCENARIOS } from '../src/institutions/modules/hungary.ts';
+import { HIST_SCENARIOS } from '../src/institutions/modules/hu-history.ts';
+import { govOf } from '../src/polity/regime.ts';
+import { D } from '../src/polity/dims.ts';
 import type { Country, ElectionRecord, World } from '../src/world/types.ts';
 
 /** A jogszabályokból kézzel felvett elvárások (a modulfájloktól függetlenül leírva): a legutóbbi dokumentált választás utáni rendes választás napja és hétnapja, a választási rendszer, a házak létszáma, a kormányalakítás és -buktatás szabálya. */
@@ -170,4 +173,37 @@ test('régi mentés: a modul nélküli állapot betölthető, a szabályok az el
     for (const m of MODULE_IDS) { assert.ok(w.countries[m].inst.rules, `${id}: ${m} szabályai nem pótlódtak`); assert.equal(weekday(w.countries[m].nextElection), WANT[m].wd, `${id}: ${m} következő választása`); }
     assert.equal(w.countries.HUN.inst.rules, undefined);
   }
+});
+
+test('Magyarország nem játszott sora ugyanabból a kezdőpontból épül, mint a játszott: azonos pártok, mandátumok, kormánypártok és napok minden magyar kezdőnapon', () => {
+  for (const sc of [...SCENARIOS, ...HIST_SCENARIOS]) {
+    const own = newGame({ seed: 'sor', mode: 'observer', country: 'HUN', scenario: sc.id }), far = newGame({ seed: 'sor', mode: 'observer', country: 'DEU', startDay: parseDay(sc.start) }), a = own.countries.HUN, b = far.countries.HUN;
+    const rows = (c: Country): [string, string, number, boolean][] => c.parties.map((p) => [p.id, p.short, p.seats, p.inGov]);
+    assert.deepEqual(rows(b), rows(a), sc.id); assert.deepEqual(b.parties.filter((p) => p.inGov).map((p) => p.id).sort(), [...own.nation.government!.parties].sort(), `${sc.id}: kormánypártok`);
+    assert.equal(b.parties.reduce((s, p) => s + p.seats, 0), b.inst.lower.seats, `${sc.id}: a mandátumok összege a ház létszáma`); assert.equal(b.inst.lower.seats, a.inst.lower.seats, sc.id); assert.equal(b.inst.electoral.smcSeats + b.inst.electoral.listSeats, b.inst.lower.seats, sc.id);
+    assert.equal(iso(b.lastElection), sc.lastElection, sc.id); assert.equal(iso(b.nextElection), sc.electionDay, sc.id); assert.equal(iso(b.govSince), sc.govSince, sc.id); assert.ok(Math.abs(b.parties.reduce((s, p) => s + p.support, 0) - 1) < 1e-9, sc.id);
+    // a kormánypártok elkötelezettsége ugyanabból a profilból jön; a dokumentált intézményi mutatók a két világban azonosak
+    for (const p of b.parties.filter((q) => q.inGov)) { const q = own.nation.parties.find((x) => x.id === p.id)!; assert.equal(p.ideo!.v[D.dem], q.ideo!.v[D.dem], `${sc.id}: ${p.short}`); assert.equal(p.ideo!.v[D.law], q.ideo!.v[D.law], `${sc.id}: ${p.short}`); }
+    assert.deepEqual(b.pol!.i, a.pol!.i, sc.id); if (b.leaderQ) assert.equal(b.leader, a.leader, `${sc.id}: a megnevezett kormányfő`);
+  }
+});
+test('Magyarország nem játszott sora a 2027-es kezdőnapon: a 2026-os választás eredménye, és a rezsimmodell a tényleges kormányoldal elkötelezettségét olvassa', () => {
+  const obs = (id: string): World => newGame({ seed: 'sor27', mode: 'observer', country: id }), w = obs('BRA'), c = w.countries.HUN, h = obs('HUN'), G = govOf(w, c), H = govOf(h, h.countries.HUN);
+  assert.deepEqual(c.parties.map((p) => [p.id, p.seats]), [['TISZA', 141], ['FIDESZ', 52], ['MH', 6], ['DK', 0], ['MKKP', 0]]); assert.deepEqual(c.parties.filter((p) => p.inGov).map((p) => p.id), ['TISZA']);
+  assert.equal(G.names, H.names); assert.equal(G.dem, H.dem); assert.equal(G.law, H.law); assert.equal(G.share, H.share); assert.equal(G.tenure, H.tenure);
+  const x = archiveOf(w, 'HUN')[0]; assert.equal(iso(x.day), '2026-04-12'); assert.equal(x.gov, 'Tisza'); assert.equal(x.leader, c.leader); assert.equal(x.est, undefined);
+  // az első magyar kezdőpont előtt az általános országadat marad; közvélemény-kutatásból induló támogatottsághoz nem tartozik mandátumszorzó
+  const old = newGame({ seed: 'sor', mode: 'observer', country: 'DEU', startDay: parseDay('1989-01-01') }).countries.HUN; assert.ok(old.parties.every((p) => /^(HUN-\d+|EGYEB)$/.test(p.id)));
+  const poll = newGame({ seed: 'sor', mode: 'observer', country: 'DEU', startDay: parseDay('2026-01-05') }).countries.HUN; assert.ok(poll.parties.every((p) => p.bias === undefined));
+});
+test('Magyarország nem játszott sora a kezdőnapon hivatalban lévő kormányt írja le, a kezdőpontok napjai között is', () => {
+  const row = (day: string): Country => newGame({ seed: 'sor', mode: 'observer', country: 'DEU', startDay: parseDay(day) }).countries.HUN, gov = (c: Country): string => c.parties.filter((p) => p.inGov).map((p) => p.id).join('+');
+  // a 2026-os kormány 2026. május 12-én lépett hivatalba: onnantól a sor ezt írja le, noha a kezdőpontja 2027. január 1-jei
+  const may = row('2026-06-01'); assert.equal(gov(may), 'TISZA'); assert.equal(iso(may.lastElection), '2026-04-12'); assert.equal(iso(may.govSince), '2026-05-12'); assert.equal(may.parties.reduce((s, p) => s + p.seats, 0), may.inst.lower.seats);
+  // a választás és a kormányalakítás között még az előző kormány van hivatalban
+  const apr = row('2026-05-01'); assert.equal(gov(apr), 'FIDESZ'); assert.equal(iso(apr.govSince), '2022-05-24');
+  // ugyanazt a kormányt két kezdőpont is leírja: a kezdőnapnál nem későbbiek közül a legkésőbbi számít
+  const y25 = row('2025-06-01'), y26 = row('2026-02-01'); assert.equal(gov(y25), 'FIDESZ'); assert.equal(gov(y26), 'FIDESZ'); assert.ok(y25.parties.every((p) => p.bias !== undefined), 'a 2022-es kezdőpont választási eredményből indul'); assert.ok(y26.parties.every((p) => p.bias === undefined), 'a 2026. januári közvélemény-kutatásból');
+  // kormányváltás cikluson belül nincs a kezdőpontok között; a megnevezett kormányfő a sor kormányához tartozó, a kezdőnapra dokumentált személy
+  for (const c of [may, apr, y25]) if (c.leaderQ) assert.ok(c.leader.length > 0);
 });

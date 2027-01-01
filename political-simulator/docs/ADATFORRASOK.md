@@ -156,6 +156,8 @@ Becslés és feltevés ezen a területen:
 
 A többi ország parlamenti összetétele a CIA World Factbook utolsó kiadásából való (2026. február), ezért elavult lehet.
 
+**Magyarország, ha nem ez a játszott ország.** A világ más országából nézve Magyarország sora (pártok, mandátumok, támogatottság, kormánypárt, választási napok, a kormány hivatalba lépése) ugyanabból a keltezett magyar kezdőpontból épül, mint a játszott Magyarországé: abból, amelyik a játék kezdőnapján hivatalban lévő kormányt írja le (`hu-history.ts: datedChambers`, `world/build.ts`). A 2027. januári kezdőnapon ez a 2026. áprilisi választás hivatalos eredménye. A gazdasági adatok, a választási rendszer egyszerűsített leírása és a mandátumszorzók továbbra is az általános úton készülnek; az első kezdőpont előtti kezdőnapnál a Factbook adata marad.
+
 **Elavult, jelölve:** Spanyolországban 2026. november 29-én előrehozott választást tartottak. A fellelt források (Wikipedia, LSE European Politics) a mandátumszámokban eltérnek, a külföldi szavazatok összesítése még folyt, ezért a végleges eredmény nincs betöltve: a játék a 2023-as összetétellel számol, és ezt az ország moduljánál „Elavult” jelzéssel kimondja (`NEWER`, `src/world/known.ts`).
 
 **Az országmodulok állapota a játékban.** A Saját ország menü Modul füle és a Világ menü Modulok füle területenként megmutatja, mi kész, mi részleges és mi hiányzik (`src/institutions/status.ts`). A besorolás nem kézi címke: abból következik, hogy az országra van-e kézzel rögzített választási alapszabály, forrásolt legutóbbi eredmény, a kezdőnapra dokumentált állam- és kormányfő, kormánypárt-lista.
@@ -166,6 +168,7 @@ A többi ország parlamenti összetétele a CIA World Factbook utolsó kiadásá
 - az Egyesült Államok 2026-os országos szavazataránya és az olasz kisebb pártok aránya becslés;
 - a thaiföldi győztes mandátumszáma nem hivatalos összesítés; a bolgár Vazrazsdane 12 vagy 13 helye a forrásokban eltér;
 - Kína, Kuba, Észak-Korea és Eritrea frakciómegoszlása becslés;
+- a játszott ország kezdőnapi kamatkiadása becslés; ahol elérné vagy meghaladná a dokumentált összes kiadást (Szudán, Szíria, Venezuela, Zimbabwe), ott az infláció nélküli finanszírozási költséggel számol (modellfeltevés);
 - a kormánypártok listája (`GOVERNING`) és az elnöki ciklusok dátumai (`GOV_SINCE`, `HEAD_UNTIL`) nagyrészt általános ismeretből származnak. Külön ellenőrizve: Szlovénia, Svédország, Dánia, Bulgária, Szerbia, Románia, Új-Zéland, Izrael, Lettország, Brazília.
 
 ## Világadatok és térkép

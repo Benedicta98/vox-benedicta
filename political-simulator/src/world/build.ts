@@ -72,30 +72,40 @@ const shortOf = (c: string, name: string, ab: string): string => { const x = sho
 const shortRaw = (c: string, name: string, ab: string): string => (/^(Other|Independent)/.test(name) ? (name.startsWith('Ind') ? 'Függetlenek' : 'Egyéb') : HU_SHORT[c]?.find(([q]) => q.test(name))?.[1] ?? name.match(/\(([A-ZČŠŽ][A-Za-zČŠŽ/-]{1,8})\)/)?.[1] ?? (ab && !/^[A-Z][a-z]+ [a-z]/.test(ab) ? ab : shortName(name)));
 /** az adatforrás több „egyéb” vagy „független” sora egyetlen gyűjtősorrá vonva */
 const joinRest = (l: [string, string, number][]): [string, string, number][] => { const o: [string, string, number][] = []; for (const x of l) { const k = /^(Other|Independent)/.exec(x[0])?.[1], y = k && o.find((q) => q[0].startsWith(k)); if (y) y[2] += x[2]; else o.push([...x]); } return o; };
-export function buildCountry(r: CountryRow, rng: Rng, startDay: number): Country {
+/**
+ * Keltezett parlamenti és kormányadat egy országhoz (a saját országmodulból, a kezdőnapra érvényes kezdőpontból): ahol van ilyen, ott a pártok, a mandátumok, a szavazatarányok,
+ * a kormánypártok és a választási napok ebből jönnek az általános országadat helyett. Minden más mező (gazdaság, népesség, választási rendszer) az általános úton készül.
+ */
+export interface DatedChamber { seats: number; lastElection: string; electionDay: string; govSince: string; gov: string[]; /** a szavazatarányok közvélemény-kutatásból valók, nem a mandátumokat adó választásból: ilyenkor a kettő hányadosából nem számítható mandátumszorzó */ polled?: boolean; parties: { id: string; name: string; short: string; color: string; list: number; seats: number }[] }
+export function buildCountry(r: CountryRow, rng: Rng, startDay: number, dated?: DatedChamber): Country {
   const inst = deriveInstitutions(r);
+  // ha a keltezett adat más létszámú házra vonatkozik (korábbi választási törvény), a ház mérete azt követi, az egyéni és a listás helyek aránya az általános levezetésé marad
+  if (dated && dated.seats !== inst.lower.seats) { const e = inst.electoral; e.smcSeats = Math.round((e.smcSeats * dated.seats) / inst.lower.seats); e.listSeats = dated.seats - e.smcSeats; inst.lower.seats = dated.seats; }
   const ch = r.lower, total = ch?.parties.reduce((a, p) => a + p[2], 0) || 1;
   const known = KNOWN[r.id], rows: [string, string, number, number?][] = known ? known.rows : joinRest( (ch?.parties ?? []).filter((p) => p[2] > 0).slice(0, 10) as [string, string, number][]), sum = known ? rows.reduce((a, p) => a + p[2], 0) : total, cols = partyColors(r.id, rows.map((p) => p[0]));
   let parties: LightParty[] = rows.map((p, i) => ({ id: /^Other(?!: nemz)/.test(p[0]) ? 'EGYEB' : /^(Independent|Other: nemz)/.test(p[0]) ? 'NEMZ' : `${r.id}-${i}`, name: p[0].slice(0, 70), short: known ? p[1] : shortOf(r.id, p[0], p[1]), color: cols[i], seats: known && !known.doc ? Math.round((p[2] / sum) * inst.lower.seats) : p[2], support: p[2] / sum, inGov: false, documented: known?.doc ?? true }));
+  if (dated) parties = dated.parties.map((p) => ({ id: p.id, name: p.name.slice(0, 70), short: p.short, color: p.color, seats: p.seats, support: p.list / 100, inGov: dated.gov.includes(p.id), documented: true }));
   if (!parties.length) parties = [{ id: r.id + '-0', name: 'Kormányzó erők', short: 'Kormány', color: PARTY_COLORS[0], seats: Math.ceil(inst.lower.seats * 0.6), support: 0.6, inGov: true, documented: false }, { id: r.id + '-1', name: 'Egyéb erők', short: 'Egyéb', color: PARTY_COLORS[10], seats: Math.floor(inst.lower.seats * 0.4), support: 0.4, inGov: false, documented: false }];
   // szavazatarány: dokumentált, vagy a mandátumokból becsült; a mandátumfegyelem eltérését a párt saját szorzója őrzi
   const k = seatPower(inst.electoral.kind), all = parties.reduce((a, p) => a + p.seats, 0) || 1, rest = 100 - rows.reduce((a, p) => a + (p[3] ?? 0), 0), open = parties.reduce((a, p, i) => a + (rows[i]?.[3] ? 0 : p.seats), 0), hasVotes = rows.some((p) => p[3]), perSeat = known?.open === 'seats' && all > open ? (100 - rest) / (all - open) : 0;
-  parties.forEach((p, i) => { const s = p.seats / all; p.support = hasVotes ? (rows[i]?.[3] ?? (perSeat ? perSeat * p.seats : (Math.max(1.5, rest) * p.seats) / Math.max(1, open))) / 100 : dpow(Math.max(0.0005, s), 1 / k); });
-  const sSum = parties.reduce((a, p) => a + p.support, 0); for (const p of parties) { p.support /= sSum; if (inst.lower.elected) p.bias = dlog(Math.max(0.3, p.seats) / all) - k * dlog(p.support); }
+  if (!dated) parties.forEach((p, i) => { const s = p.seats / all; p.support = hasVotes ? (rows[i]?.[3] ?? (perSeat ? perSeat * p.seats : (Math.max(1.5, rest) * p.seats) / Math.max(1, open))) / 100 : dpow(Math.max(0.0005, s), 1 / k); });
+  const sSum = parties.reduce((a, p) => a + p.support, 0); for (const p of parties) { p.support /= sSum; if (inst.lower.elected && !dated?.polled) p.bias = dlog(Math.max(0.3, p.seats) / all) - k * dlog(p.support); }
   // kormánytöbbség: ismert összetétel, ennek híján a legnagyobb párttól haladva
   let acc = 0; const need = parties.reduce((a, p) => a + p.seats, 0) / 2;
-  const gov = GOVERNING[r.id]; if (gov && parties.some((p) => gov.test(p.short) || gov.test(p.name))) for (const p of parties) p.inGov = gov.test(p.short) || gov.test(p.name);
+  const gov = GOVERNING[r.id]; if (dated) { /* a kormánypártok a keltezett adatból ismertek */ } else if (gov && parties.some((p) => gov.test(p.short) || gov.test(p.name))) for (const p of parties) p.inGov = gov.test(p.short) || gov.test(p.name);
   else for (const p of [...parties].sort((a, b) => b.seats - a.seats)) { if (acc > need) break; if (/^(Other|Independent)/i.test(p.name)) continue; p.inGov = true; acc += p.seats; }
-  const term = inst.lower.termMonths * 30.44, last = known?.date ? parseDay(known.date) : ch?.last ? parseNext(ch.last) : null;
-  let next = known?.date ? Math.round(parseDay(known.date) + term) : ch?.next ? parseNext(ch.next) : null;
+  const term = inst.lower.termMonths * 30.44, last = dated ? parseDay(dated.lastElection) : known?.date ? parseDay(known.date) : ch?.last ? parseNext(ch.last) : null;
+  let next = dated ? parseDay(dated.electionDay) : known?.date ? Math.round(parseDay(known.date) + term) : ch?.next ? parseNext(ch.next) : null;
   if (next == null) next = last != null ? Math.round(last + term) : startDay + Math.round(rng.range(120, term));
   while (next < startDay + 14) next = Math.round(next + term);
   while (next - term > startDay + 14) next = Math.round(next - term); // korábbi kiindulópontnál a ciklus visszafelé is illeszkedik
+  // a kormány hivatalba lépése: a keltezett adatból, ennek híján a legutóbbi választás napja
+  const voted = last === null ? startDay - 400 : Math.min(last, Math.round(next - term), startDay), since = dated ? Math.min(parseDay(dated.govSince), startDay) : voted;
   const eco = buildEconomy(r), demo = buildDemography(r);
   const partners: [CountryId, number][] = r.partners.map(([n, w]) => [countryByEnglish(n), w / 100] as [string | undefined, number]).filter((x): x is [string, number] => !!x[0] && x[0] !== r.id);
   const c: Country = {
-    id: r.id, inst, eco, demo, shocks: [], parties, satisfaction: clamp(49 + 150 * (eco.growth - 0.019) - 130 * Math.max(0, eco.infl - Math.max(eco.target, 0.5 * eco.target + 0.5 * eco.infl) - 0.012) - 120 * (eco.unemp - eco.nairu) + rng.range(-6, 6) - 9 * clamp((startDay - (last === null ? startDay - 400 : Math.min(last, Math.round(next - term), startDay))) / 2200, 0, 1), 15, 75) /* a kezdőnapi érték a havi képlet (diplomacy.ts) kezdőnapi célértéke: a megszokott infláció és növekedés a kezdőnapi állapot, a munkanélküliség a tartós szintjéhez mérve számít, és a kormányzás idejével járó fáradás is; korábban külön képlet adta, amely a tartósan magas inflációjú országokat a saját modellje szerinti szintnél 10–18 ponttal lejjebbről indította */, stability: 0,
-    nextElection: next, lastElection: last === null ? startDay - 400 : Math.min(last, Math.round(next - term), startDay), govSince: last === null ? startDay - 400 : Math.min(last, Math.round(next - term), startDay), govNo: 1, leader: '', orgs: [...r.orgs], partners, lever: { rev0: eco.rev }, policyStance: { fiscal: rng.range(-1, 1), reform: rng.range(-1, 1) },
+    id: r.id, inst, eco, demo, shocks: [], parties, satisfaction: clamp(49 + 150 * (eco.growth - 0.019) - 130 * Math.max(0, eco.infl - Math.max(eco.target, 0.5 * eco.target + 0.5 * eco.infl) - 0.012) - 120 * (eco.unemp - eco.nairu) + rng.range(-6, 6) - 9 * clamp((startDay - since) / 2200, 0, 1), 15, 75) /* a kezdőnapi érték a havi képlet (diplomacy.ts) kezdőnapi célértéke: a megszokott infláció és növekedés a kezdőnapi állapot, a munkanélküliség a tartós szintjéhez mérve számít, és a kormányzás idejével járó fáradás is; korábban külön képlet adta, amely a tartósan magas inflációjú országokat a saját modellje szerinti szintnél 10–18 ponttal lejjebbről indította */, stability: 0,
+    nextElection: next, lastElection: dated && last !== null ? Math.min(last, startDay) : voted, govSince: since, govNo: 1, leader: '', orgs: [...r.orgs], partners, lever: { rev0: eco.rev }, policyStance: { fiscal: rng.range(-1, 1), reform: rng.range(-1, 1) },
   };
   // A stabilitás kezdőnapi értéke a havi képlet (diplomacy.ts) kezdőnapi célértéke, ugyanúgy, mint az elégedettségé. Korábban külön képlet adta (0,25 + 0,8 × bizalom), amely a modell saját
   // egyensúlyánál jellemzően 9 ponttal (a magas inflációjú országokban több mint 20 ponttal) magasabbról indított: a játék első két-három évében emiatt minden ország stabilitása lecsúszott.
@@ -121,9 +131,10 @@ export function applyModule(c: Country, startDay: number): Country {
   initUpper(c, startDay);
   return c;
 }
-export function buildCountries(rng: Rng, startDay: number): Record<CountryId, Country> {
+/** `dated`: országonként a kezdőnapra érvényes keltezett parlamenti adat (ahol a program rendelkezik ilyennel) */
+export function buildCountries(rng: Rng, startDay: number, dated: Record<CountryId, DatedChamber> = {}): Record<CountryId, Country> {
   const out: Record<CountryId, Country> = {};
-  for (const r of SOVEREIGN) out[r.id] = applyModule(buildCountry(r, rng, startDay), startDay);
+  for (const r of SOVEREIGN) out[r.id] = applyModule(buildCountry(r, rng, startDay, dated[r.id]), startDay);
   return out;
 }
 

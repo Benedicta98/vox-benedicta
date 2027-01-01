@@ -12,6 +12,7 @@ import y2010 from '../../../data/hu/history/2010.json' with { type: 'json' };
 import y2014 from '../../../data/hu/history/2014.json' with { type: 'json' };
 import worldJson from '../../../data/hu/history/world.json' with { type: 'json' };
 import type { Country, InstitutionSpec } from '../../world/types.ts';
+import type { DatedChamber } from '../../world/build.ts';
 import { HU, HIST_PEOPLE } from '../../people/db.ts';
 import { GROUPS, HISTORIC } from '../../people/seed.ts';
 import { HU_INST, SCENARIOS, type MacroSeed, type PartySeed, type Scenario } from './hungary.ts';
@@ -70,6 +71,19 @@ function make(f: HistFile): HistScenario {
 }
 export const HIST_SCENARIOS: HistScenario[] = FILES.map(make);
 export const histScenario = (id?: string | null): HistScenario | undefined => HIST_SCENARIOS.find((s) => s.id === id);
+/**
+ * A magyar kezdőpontok közül az, amelyik a megadott napon hivatalban lévő kormányt írja le; parlamenti és kormányadata országazonosító szerint: ebből épül az ország sora akkor,
+ * amikor nem ez a játszott ország. Így a játszott és a nem játszott Magyarország ugyanabból a választásból és ugyanazzal a kormánnyal indul.
+ * A kiválasztás: azok a kezdőpontok jönnek szóba, amelyeknek a kormánya a napig hivatalba lépett; közülük a legkésőbbi választásé és kormányalakításé számít. Ha ugyanazt a kormányt
+ * több kezdőpont is leírja, a legkésőbbi, amelyik nem későbbi a napnál; ha ilyen nincs (a kormány a kezdőpont napja előtt alakult, és addig nem változott), a legkorábbi későbbi.
+ * Az első kormány hivatalba lépése előtt üres: ott az általános országadat marad.
+ */
+export function datedChambers(day: string): Record<string, DatedChamber> {
+  const C = [...SCENARIOS, ...HIST_SCENARIOS].filter((s) => s.govSince <= day); if (!C.length) return {};
+  const top = C.reduce((a, s) => (s.lastElection > a.lastElection || (s.lastElection === a.lastElection && s.govSince > a.govSince) ? s : a)), same = C.filter((s) => s.lastElection === top.lastElection && s.govSince === top.govSince);
+  const sc = same.filter((s) => s.start <= day).sort((x, y) => (x.start < y.start ? 1 : -1))[0] ?? same.sort((x, y) => (x.start < y.start ? -1 : 1))[0];
+  return { HUN: { seats: histScenario(sc.id)?.hist.rules.seats ?? HU_INST.lower.seats, lastElection: sc.lastElection, electionDay: sc.electionDay, govSince: sc.govSince, gov: sc.gov, polled: sc.id === 'hu-2026-01', parties: sc.parties } };
+}
 export const isHistoric = (id?: string | null): boolean => !!histScenario(id);
 // a dokumentált személyek és a frakció → párt megfeleltetés bejegyzése (az 1990–2010-es kezdőpontok saját személylistát használnak)
 for (const s of HIST_SCENARIOS) { GROUPS[s.id] = s.hist.scenario.groups; HISTORIC[s.id] = { people: s.hist.scenario.cons === 'h89' ? HIST_PEOPLE : HU.people, old: true }; }

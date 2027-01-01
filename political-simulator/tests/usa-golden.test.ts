@@ -10,16 +10,18 @@ import { newGame, type NewGame } from '../src/game/newgame.ts'; import { tick } 
 // ez csak szöveget érint, a világ menete (támogatottság, mandátumok, kormány, választások, a többi ország) bitre azonos maradt, a többi minta nem változott.
 // Ugyanez történt, amikor a szabály minden hírre és helyzetre kiterjedt (valós személyről nincs idézet, kijelentés, szándék, minősítés; a döntés a tisztségé), és amikor a valós pártelnök
 // helyére lépő játékos mandátumáról lekerült az előd azonosítója: a magyar világok mintái változtak, a többi országéi nem.
+// A nem magyar világok mintái 2027. január 1-jén változtak: Magyarország sora, amikor nem az a játszott ország, a kezdőnapon hivatalban lévő kormányt leíró magyar kezdőpontból épül
+// (addig a 2022-es parlament és kormány állt a kezdőnapra dokumentált kormányfő mellett). Ez a világ egy országának kezdőállapotát érinti; a magyar világok mintái nem változtak.
 // Ha egy szándékos motorváltozás miatt módosulnak, a változást indokolni kell, és a tárolt mintákat (Unreal-minták, mérések) is újra kell készíteni.
 const GOLD: Record<string, string[]> = {
   'obs:HUN:arany-1': ['0c9098e932dd3046', '997af069fec28edb', 'bf8fd157e4cd7262'],
   'obs:HUN:arany-2': ['1a5d782af3e462b1', 'fb16c9e7fbaaae33'],
-  'obs:USA:arany-1': ['2827a1564a372a78', '25b08cbe1c0f2eb6', '07e598333333e1cb'],
-  'obs:USA:arany-2': ['751dbc624ed193a7', 'b8eb52af3a5771e2'],
-  'obs:DEU:arany-1': ['81dce90777c958d3', '01305d7b1aeb6b4d', '6b3465fa36cf8977'],
-  'obs:DEU:arany-2': ['d307e49e958eafb3', 'bec9966b7eeba2d3'],
+  'obs:USA:arany-1': ['fe001b5207ae1426', '18da5229b4cffa4d', '57eb7339854c229a'],
+  'obs:USA:arany-2': ['f671ae0eb77a4761', 'ddf109661a2b48e0'],
+  'obs:DEU:arany-1': ['97a76fdbc5055ab9', 'b40783fe7afd4392', 'a686b18a3976b14d'],
+  'obs:DEU:arany-2': ['43329f3c573a1c56', 'f6230daed4e63496'],
   'real:HUN:arany-3': ['20a4398189cf29bb', '8ed353ef4eb6dd4f'],
-  'real:USA:arany-4': ['b2bd57b3444e1f7c', '0f7110fa40c7b098'],
+  'real:USA:arany-4': ['8c3bf73224e2e201', '2574f9bdcbb1e3d1'],
   'obs:HUN:hu-2018-05:arany-5': ['88972eace7cae930', 'f245b728b3d440b3'],
 };
 type Play = (w: World, d: number) => void;

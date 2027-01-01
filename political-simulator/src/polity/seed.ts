@@ -223,8 +223,10 @@ export function ensurePolity(w: World): void {
     if (!w.sus0 && c.id !== w.focus) seedSuspended(c, w.start); // egyszer dől el: a kezdőnapon, illetve régi mentés első lépésében (a dokumentált idősor később nem hat vissza a szimulációra)
     const all = c.parties.reduce((a, p) => a + p.seats, 0) || 1, long = w.start - c.govSince > 1100;
     for (const p of c.parties) if (!p.ideo && !isLumpName(p.id, p.name)) {
+      // a keltezett kezdőpontból épült sor (build.ts: DatedChamber) pártjai a saját azonosítójukat viselik: a profiljuk ugyanazzal a kulccsal és ugyanabból a táblából jön, mint amikor az ország a játszott
+      const own = c.id !== w.focus && p.documented && !p.id.startsWith(c.id + '-');
       const born = !fresh && !p.documented && /-(n|s|d)\d+$/.test(p.id);
-      p.ideo = makeIdeo(born ? bornLight(c, p) : seedFor(c, { key: p.name, name: p.name, id: p.id, seatShare: p.seats / all, inGov: p.inGov, long, year, fict: !p.documented && /^(Új Mozgalom|Kormányzó erők|Egyéb erők)/.test(p.name) }), born ? w.day : w.start);
+      p.ideo = makeIdeo(born ? bornLight(c, p) : seedFor(c, { key: own ? p.id : p.name, name: p.name, id: p.id, seatShare: p.seats / all, inGov: p.inGov, long, year, hu: own, fict: !p.documented && /^(Új Mozgalom|Kormányzó erők|Egyéb erők)/.test(p.name) }), born ? w.day : w.start);
     }
   }
   w.sus0 = 1;

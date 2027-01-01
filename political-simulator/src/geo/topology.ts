@@ -40,11 +40,14 @@ export function pointInRing(x: number, y: number, r: number[]): boolean {
   return c;
 }
 export const regionsOf = (c: string): GeoRegion[] => GEO.regions.filter((r) => r.c === c);
-/** négyzetkilométerben, közelítőleg */
+/**
+ * Négyzetkilométerben, közelítőleg. A fél négyzetkilométernél kisebb (vagy a térkép felbontásán egyetlen ponttá zsugorodó) terület nem nulla, hanem 1 km²: ez modellfeltevés,
+ * a kerekítés legkisebb egysége. Nulla területből a népesség becslése nulla osztva nullával lenne (Vatikán, a Seychelle- és a Maldív-szigetek, Antigua és Barbuda, Venezuela egy-egy szigete).
+ */
 export function regionArea(g: GeoRegion): number {
   let s = 0;
   for (const poly of g.a) { const r = ring(poly[0]); const lat = ringCentroid(r)[1]; s += Math.abs(ringArea(r)) * 12364 * Math.cos((lat * Math.PI) / 180); }
-  return Math.round(s); // kerekítve, hogy a kezdőállapot gépfüggetlen legyen
+  return Math.max(1, Math.round(s)); // kerekítve, hogy a kezdőállapot gépfüggetlen legyen
 }
 export function regionCenter(g: GeoRegion): [number, number] {
   let best: number[] = [], ba = -1;
