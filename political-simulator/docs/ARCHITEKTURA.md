@@ -93,3 +93,11 @@ Részletes modul nélkül az ország a levezetett intézményi szabályokkal és
 ## Mentések és adatváltozatok
 
 A mentés tartalmazza a teljes világot, a parancsnaplót és az adatcsomag azonosítóját. Az adatcsomag telepítése csak az új játszmákra hat, és egy lépésben visszavonható.
+
+## A kész oldal: egyetlen fájl, tömörítve beágyazott adatokkal
+
+A `npm run build` (`tools/build.mjs`) egyetlen önálló HTML-fájlt készít: a program, a stílusok, a képek és az összes adat benne van, hálózatra nincs szükség. A fájl mérete legfeljebb 16 MiB lehet; a kiadási build e fölött hibával megáll.
+
+A nagyobb JSON-adatfájlok (32 KB fölött) tömörítve kerülnek az oldalba: nyers DEFLATE (RFC 1951) és base64, fájlonként ellenőrző összeggel. Induláskor a `src/core/unpack.ts` saját, szinkron kibontója állítja vissza őket, külső függőség nélkül; ha az adat sérült, a program hibával megáll, részleges adatot nem használ. Egy fájl csak akkor kerül be tömörítve, ha így legalább ötödével kisebb: a már tömör bináris csomagok (például az amerikai térkép) változatlanul maradnak. A forráskód, a fejlesztői build és a tesztek a JSON-fájlokat közvetlenül olvassák.
+
+Mért hatás (2027. január 1.): 37 adatfájl 7,48 MB helyett 3,28 MB; a kész oldal 14,65 MB-ról 10,75 MB-ra csökkent, az indulás ideje nem változott mérhetően (a két változat felváltva, háromszor mérve: 5,1–5,4, illetve 4,9–5,3 másodperc a terhelt fejlesztői gépen, a világ felépítésével együtt). A kibontót a `tests/unpack.test.ts` ellenőrzi: minden adatfájl bájtra pontosan visszaáll, mindhárom blokkfajta és a tömörítő minden beállítása mellett, és a sérült adat soha nem marad észrevétlen.
