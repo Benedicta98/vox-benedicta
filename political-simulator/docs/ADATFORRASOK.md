@@ -306,3 +306,13 @@ Részletek: [POLITIKAI_RENDSZER.md](POLITIKAI_RENDSZER.md).
 - **Újraépítés:** `python3 -I tools/data/vdem.py <pyreadr mappa> <vdem.RData> <vparty.RData> data/world`; a két `.RData` fájlt a csomag `data` mappájából kell letölteni, a tárolóban nincsenek benne. A kimenet azonos bemenetre bájtra azonos.
 - **Becslések (nem adatok):** a felmérésben nem szereplő pártok profilja (pártcsalád szerint vagy középérték körül, a felületen „becslés” jelöléssel); minden párt pragmatizmusa és kormányzati ambíciója; a hatfokozatú rezsimbesorolás küszöbei; az intézményi változás sebességei és a fordulópontok esélyei.
 - **Valós személyek:** a program valós személyről nem tárol sem jellemvonást, sem egyéni ideológiai értéket.
+
+## Az Egyesült Államok részletes modelljének adatcsomagja
+
+A részletes amerikai modell (`data/usa/*`, állapotnap: 2026. december 30.) forrásait a játék maga sorolja fel: az
+**Egyesült Államok** képernyő **Adatok** füle 306 forrástételt mutat kiadóval, licenccel és letöltési nappal, és
+minden adatfájl a saját fejlécében hordozza a forrásait. A fő források (U.S. Census Bureau, U.S. Bureau of Economic
+Analysis, Office of Management and Budget, MIT Election Data and Science Lab, Federal Election Commission, a
+Képviselőház hivatala, National Archives, unitedstates/congress-legislators, Open States, National Governors
+Association, The Council of State Governments; részben Wikipédia és Wikidata) összefoglalását és azt, hogy mi nincs
+az adatokban, a [USA_MODELL.md](USA_MODELL.md) 5. szakasza írja le.

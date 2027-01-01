@@ -74,6 +74,8 @@ A `dist/index.html` szerver nélkül, dupla kattintással is megnyitható. WebGL
 - [Helyi és országos pálya, önkormányzati élet](docs/HELYI_ES_ORSZAGOS_PALYA.md)
 - [Történelmi kezdőpontok – Magyarország, 1990–2014](docs/TORTENELMI_KEZDOPONTOK.md)
 - [Választási elemző üzemmód](docs/ELEMZO_UZEMMOD.md)
+- [Az Egyesült Államok részletes modellje – leírás játékosoknak](docs/USA_MODELL.md)
+- [Látványfejlesztés: a meglévő rendszer felmérése és az építési terv](docs/LATVANY_FELMERES.md)
 - [Riverdale – kitalált településmodul az Egyesült Államok részletes modelljéhez (nem hivatalos rajongói modul; alapból kikapcsolva)](docs/RIVERDALE_MODUL.md)
 - [Teszteredmények](docs/TESZTEREDMENYEK.md)
 - [Fejlesztési terv](docs/FEJLESZTESI_TERV.md)

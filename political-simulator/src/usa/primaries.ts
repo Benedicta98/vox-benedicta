@@ -2,7 +2,7 @@
  * Jelölési folyamatok: az elnökjelölés (láthatatlan előválasztás, tagállami előválasztások és jelölőgyűlések küldöttekkel, konvenció, alelnökjelölt),
  * és a tagállami előválasztási napok a követett versenyek számára.
  *
- * Az elnökjelöltek mindig kitalált személyek; kivétel a hivatalban lévő elnök, ha a kezdőnapi szabályok szerint újraindulhat. A mezőny az áramlatok vezető alakjaiból és a
+ * Az elnökjelöltek mindig kitalált személyek: valós személy sem elnöknek, sem alelnöknek nem indul (people.ts: realCanRun). A hivatalban lévő kitalált elnök újraindulhat, ha a szabályok engedik. A mezőny az áramlatok vezető alakjaiból és a
  * pályalépcső felső fokairól érkező kitalált szereplőkből áll; az áramlatok az előválasztói súlyuk (voters.ts: primaryMix) szerint versengenek, az eredmény visszahat a lendületükre.
  * A tagállami előválasztási naptár, a küldöttszámok és az elosztási szabályok az adatcsomagból jönnek (ahol nincs adat: jelölt modellfeltevés), és a szimulációban változhatnak.
  *
