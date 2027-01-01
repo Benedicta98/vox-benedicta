@@ -1,4 +1,5 @@
 /** Országmodul előállítása az országadatokból; a kézzel ellenőrzött választási szabályok felülírják a levezetettet. */
+import HEAD_LIST from '../../data/world/head-terms.json' with { type: 'json' };
 import type { ElectoralKind, InstitutionSpec, SystemKind } from '../world/types.ts';
 import type { CountryRow } from '../world/data.ts';
 import { KNOWN } from '../world/known.ts';
@@ -20,6 +21,8 @@ export const RULES: Record<string, Rule> = {
 const HOUSE: Record<string, string> = { HUN: 'Országgyűlés', DEU: 'Bundestag', AUT: 'Nemzeti Tanács', CHE: 'Nemzeti Tanács', SVK: 'Nemzeti Tanács', POL: 'Szejm', RUS: 'Állami Duma', DNK: 'Folketing', SWE: 'Riksdag', NOR: 'Storting', ISL: 'Althing', ISR: 'Kneszet', IND: 'Lok Szabha', IRL: 'Dáil', GBR: 'Alsóház', CAN: 'Alsóház', FRA: 'Nemzetgyűlés', KOR: 'Nemzetgyűlés', VNM: 'Nemzetgyűlés', BGR: 'Nemzetgyűlés', SRB: 'Nemzetgyűlés', SVN: 'Nemzetgyűlés', NLD: 'Második Kamara', UKR: 'Legfelsőbb Rada', TUR: 'Nagy Nemzetgyűlés', HRV: 'Szábor', LVA: 'Saeima', LTU: 'Szejmasz', EST: 'Riigikogu', PRT: 'Köztársasági Gyűlés', CHN: 'Országos Népi Gyűlés', PRK: 'Legfelsőbb Népi Gyűlés', CUB: 'Nemzetgyűlés', IRN: 'Medzslisz' };
 export const houseName = (id: string, en: string): string => HOUSE[id] ?? (/National Assembly|National People|Assembly of People/.test(en) ? 'Nemzetgyűlés' : /National Council/.test(en) ? 'Nemzeti Tanács' : /Shura/.test(en) ? 'Súra Tanács' : /Legislative Assembly/.test(en) ? 'Törvényhozó Gyűlés' : /Representatives|Deputies|House of|Legislative Chamber|Delegates/.test(en) ? 'Képviselőház' : 'Parlament');
 /** államfői megbízatás hónapban, ahol nem öt év */
+/** az államfői megbízatás hossza és a megbízatások megengedett száma országonként (másodlagos forrás: data/world/head-terms.json, készíti a tools/data/head-terms.mjs); ahol nincs adat, a játék általános szabálya érvényes (5 év, két megbízatás: modellfeltevés) */
+export const listed = (id: string): { max: number; years?: number; text: string } | undefined => (HEAD_LIST.rows as Record<string, { max: number; years?: number; text: string }>)[id];
 const HEAD_TERM: Record<string, number> = { USA: 48, BRA: 48, ARG: 48, CHL: 48, COL: 48, NGA: 48, GHA: 48, HND: 48, GTM: 48, ECU: 48, CRI: 48, DOM: 48, TWN: 48, MEX: 72, PHL: 72, FIN: 72, AUT: 72, VEN: 72, LBN: 72, RUS: 72, EGY: 72, IRL: 84, ITA: 84, ISR: 84, KAZ: 84, ISL: 48, IRN: 48, ROU: 60, LVA: 48 };
 /** Országmodul ráépítése a levezetett alapra: a kézzel rögzített szabályok felülírják a levezetettet. A mandátumszám a dokumentált eredményből marad, ha van. */
 function withModule(spec: InstitutionSpec, id: string): InstitutionSpec {
@@ -57,7 +60,7 @@ function deriveBase(r: CountryRow): InstitutionSpec {
     lower: { name: houseName(r.id, r.lower?.name ?? ''), seats, termMonths: term, elected },
     upper: r.upper ? { name: r.upper.name || 'Felsőház', seats: r.upper.seats ?? 50, termMonths: (r.upper.term ?? 6) * 12, elected: /elected/.test(r.upper.how ?? '') } : null,
     electoral: { kind: rule[0], threshold: rule[1], formula: rule[2], smcSeats: smc, listSeats: seats - smc, winnerCompensation: false },
-    head: { title: crown ? 'uralkodó' : 'elnök', by: crown ? 'hereditary' : presidential ? 'people' : 'parliament', termMonths: crown ? 1200 : HEAD_TERM[r.id] ?? 60, veto: sys === 'presidential' ? 'strong' : crown ? 'none' : 'suspensive' },
+    head: { title: crown ? 'uralkodó' : 'elnök', by: crown ? 'hereditary' : presidential ? 'people' : 'parliament', termMonths: crown ? 1200 : HEAD_TERM[r.id] ?? (listed(r.id)?.years ?? 5) * 12, veto: sys === 'presidential' ? 'strong' : crown ? 'none' : 'suspensive' },
     pmTitle: sys === 'presidential' ? 'elnök' : r.id === 'DEU' || r.id === 'AUT' ? 'kancellár' : 'miniszterelnök',
     investiture: sys === 'presidential' ? 'none' : 'all', noConfidence: sys === 'presidential' ? 'none' : ['DEU', 'ESP', 'BEL', 'POL', 'SVN'].includes(r.id) ? 'constructive' : 'simple',
     amendment: 'twothirds_all', referendumQuorum: 0.5, localTermMonths: 48,

@@ -23,7 +23,7 @@ import { incomeGrowth } from '../economy/trust.ts';
 import { ensurePolity, jit, snapIdeo, vdemPast, vdemTrend } from './seed.ts';
 import { isNation, usOn } from '../usa/util.ts';
 import { adoptParties, eliteAfterElection, flushT, hogBlend, initParty, logCap, splitWing, stepAside, stepElite } from './elite.ts';
-import { stepConstitution } from './constitution.ts';
+import { headElection, stepConstitution } from './constitution.ts';
 import { accepts, contest, FIRM, idleOut, ownLoss, SOFT, YIELD_REST, yieldOf, type ContestOut } from './contest.ts';
 import { courtAfterOpen, courtElection, seatOf, stepCourt } from './court.ts';
 
@@ -774,7 +774,8 @@ export function dropResidual(w: World, c: Country): void {
 /** Havi lépés: minden ország intézményei és (a játszott országon kívül) pártprofiljai. */
 export function stepPolity(w: World): void {
   ensurePolity(w); noteWorld(w); const r = rngOf(w, 'polity');
-  for (const c of Object.values(w.countries)) { const nat = isNation(w, c.id); if (!nat) stepLight(w, c, r); stepCountry(w, c, r); if (!nat && !(c.id === 'USA' && usOn(w))) adoptParties(w, c); }
+  // a lejárt államfői megbízatásokról a hónap elején dönt a választás: a hatalmi kör (court.ts) már az új betöltővel számol
+  for (const c of Object.values(w.countries)) { const nat = isNation(w, c.id); if (!nat) { headElection(w, c); stepLight(w, c, r); } stepCountry(w, c, r); if (!nat && !(c.id === 'USA' && usOn(w))) adoptParties(w, c); }
   if (isNation(w, w.focus)) w.nation.democracy = scores(w.countries[w.focus].pol!.i).dem;
 }
 /** Összesítés a felületnek és a teszteknek: országok száma rezsimtípusonként. */

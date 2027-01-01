@@ -396,6 +396,60 @@ A pártadat nélküli országokban a megújulás addig azért nem indulhatott el
 
 **Ismert korlátok.** A nem pártelvű törvényhozású országokban a modell pártokat alakít ki (lásd a leírásban). Zárt rendszerű játszott országban az új mozgalmak a meglévő eseményfolyamaton át továbbra is megjelenhetnek. Az „egyéb” sor a játszott országban egyéni körzetet nem nyer. A korábbi szakasz „Független ellenőrzés fenntartott magokon” táblázata e javítás előtt készült; a mérést a javítócsomagok lezárása után megismétlem.
 
+## A dokumentált kormányfők hivatali ideje és az államfői megbízatások vége (2027. január 1.)
+
+Hat játékos nélküli világ, egyenként 30 év (magyar szemszög kétszer, német, brazil, indiai, lengyel szemszög egyszer), ugyanazokkal a magokkal a javítás előtt és után. Az „utána” adatok a végleges szabályokkal készültek: a megbízatások megengedett száma és hossza forrásból, zárt rendszerben a naptár nem vált vezetőt, a határidő nélküli tisztségek megüresedése az életkorból és a hivatali időből következik.
+
+**1. tábla: évi kilépési ráta a hivatali idő szerint (%).** *Mért:* a játék keltezett tisztségtáblája (`data/people/world.json`), 2017. január 1. – 2026. december 28. A tábla azokat sorolja fel, akik 2017-ben vagy később hivatalban voltak; a korábban távozottak hiányoznak belőle. Ezért csak a 2017 utáni évek számítanak, és mindenki a 2017-ben már betöltött hivatali idejével lép a számításba. Ha a korábbi éveket is beleszámítanánk, a régóta hivatalban lévők felülreprezentáltak volnának, és a ráta hamisan csökkenne a hivatali idővel. *Szimulált, szabály nélkül:* a javítás előtti világokban a valós kormányfők kilépései választás, pártelnökváltás és hatalmi fordulat miatt, a régi tisztségi szabály kilépései nélkül. 0–2-es rezsimtípus; a kötőjelnél három évnél kevesebb a megfigyelés.
+
+| Kormányforma | | 0–2 év | 2–4 | 4–6 | 6–8 | 8–12 | 12 felett | összesen |
+|---|---|---|---|---|---|---|---|---|
+| parlamentáris (köztársaság és monarchia) | mért | 21,7 | 22,0 | 27,0 | 20,1 | 22,1 | 21,9 | **22,4** (139 kilépés, 622 év) |
+| | szimulált, szabály nélkül | 1,0 | 9,4 | 7,1 | 9,5 | 10,0 | 8,4 | **8,6** (275 / 3186) |
+| | régi szabály | 1,9 | 2,8 | 2,2 | 3,2 | 4,0 | 6,6 | 4,1 |
+| félelnöki | mért | 45,1 | 27,8 | 103 | – | – | – | **44,0** (39 / 89) |
+| | szimulált, szabály nélkül | 13,7 | 25,4 | 13,2 | 24,9 | 14,2 | 10,1 | **17,3** (52 / 300) |
+| | régi szabály | 5,5 | 1,5 | 4,4 | 2,5 | 4,1 | 10,1 | 4,3 |
+| elnöki, külön kormányfővel | mért | 19,7 | 32,4 | 0 | 0 | 14,9 | – | **17,7** (10 / 56) |
+| | szimulált, szabály nélkül | 8,8 | 2,5 | 13,8 | 9,1 | 9,6 | 8,0 | **8,8** (23 / 261) |
+| | régi szabály | 0 | 0 | 5,9 | 0 | 6,4 | 22,3 | 8,1 |
+
+*A szabály.* A mért ráta a hivatali idővel nem csökken kimutathatóan (parlamentáris rendszerben hat év alatt 23%, felette 21%), ezért a maradék állandó: 22,4 − 8,6 = **13,7 ± 2,0**, 44,0 − 17,3 = **26,7 ± 7,4**, 17,7 − 8,8 = **8,9 ± 5,9** százalék évente (a hiba egy szórás). Ahol az elnök maga a kormányfő, a maradék 3,3 ± 3,1, vagyis nem különbözik kimutathatóan a nullától: ott csak a megbízatás vége számít. Az utolsó érték kevés esetből származik. A javítás után a valós kormányfők teljes kilépési rátája: parlamentáris 24,8% (mért 22,4%), félelnöki 35,6% (44,0%), elnöki külön kormányfővel 18,9% (17,7%). A hat világ véletlen ingadozása ekkora eltérést megenged: ugyanez a mutató ugyanezzel a tisztségi szabállyal, a csomag egy korábbi állapotában 22,4%, 46,1% és 20,9% volt.
+
+**2. tábla: hány év után távoznak a dokumentált kormányfők (a távozók megoszlása, %).** A mért sor és a szimulált sorok nem ugyanazt a kört fedik: a mért sorban minden 2017 utáni kilépő szerepel, a szimulációban csak a kezdőnapon hivatalban lévők, akik a kezdőnapig már átlagosan több évet letöltöttek. A két sor összehasonlítására az 1. tábla rátái valók.
+
+| Kormányforma | | kilépés | medián | 90%-os érték | 0–2 | 2–4 | 4–6 | 6–8 | 8–12 | 12 felett |
+|---|---|---|---|---|---|---|---|---|---|---|
+| parlamentáris | mért | 157 | 2,7 év | 8,8 | 41 | 25 | 15 | 7 | 6 | 6 |
+| | előtte | 522 | 10,0 | 21,0 | 1 | 9 | 12 | 16 | 25 | 38 |
+| | utána | 530 | 7,8 | 16,1 | 2 | 16 | 19 | 18 | 25 | 20 |
+| félelnöki | mért | 57 | 1,3 | 4,0 | 72 | 16 | 9 | 2 | 2 | 0 |
+| | előtte | 96 | 6,3 | 14,3 | 7 | 25 | 13 | 15 | 26 | 15 |
+| | utána | 96 | 5,0 | 10,3 | 14 | 25 | 21 | 19 | 16 | 6 |
+| elnöki, külön kormányfővel | mért | 41 | 2,1 | 4,8 | 49 | 37 | 5 | 5 | 5 | 0 |
+| | előtte | 162 | 9,4 | 15,6 | 1 | 3 | 20 | 13 | 35 | 29 |
+| | utána | 163 | 9,0 | 15,2 | 1 | 5 | 20 | 13 | 34 | 28 |
+| az elnök a kormányfő | mért | 36 | 4,0 | 8,0 | 0 | 14 | 67 | 0 | 17 | 3 |
+| | előtte | 244 | 8,8 | 22,0 | 2 | 11 | 25 | 8 | 25 | 28 |
+| | utána | 249 | 7,2 | 14,0 | 0 | 10 | 34 | 9 | 31 | 16 |
+
+A kezdőnap 1136 valós kormányfője (hat világ együtt) közül hivatalban van még 10 év után 233 helyett 96, 15 év után 115 helyett 28, 20 év után 58 helyett 11.
+
+**Államfők.** A hat világban a kezdőnapon 1014 dokumentált államfő van hivatalban: 804 választott vagy kinevezett, 210 örökletes. Hivatalban van még közülük (a javítás előtt → utána):
+
+| | 10 év múlva | 20 év múlva | 30 év múlva |
+|---|---|---|---|
+| választott vagy kinevezett államfő (804) | 402 → 54 | 299 → 8 | 263 → 3 |
+| örökletes államfő (210) | 175 → 62 | 143 → 25 | 105 → 15 |
+
+A 30 év múlva is hivatalban lévők a végleges szabályokkal a kezdőnapon fiatal uralkodók és vezetők (a három nem örökletes eset: Türkmenisztán két világban, Mali egyben; mindkét országban a kezdőnapon ötven évnél fiatalabb a vezető). A nem örökletes dokumentált államfők távozásainak oka: 493 megbízatás vége, 164 utódlás a hatalmi körben, 106 országos választás, 21 puccs, 8 palotaforradalom, 9 egyéb. A megbízatások vége 2027 és 2031 között évente 99–146 távozással oszlik el (hat világ együtt), egy világban egy hónapra legfeljebb öt esik. Versengő rendszerben a megengedett számon túl senki nem kap újabb megbízatást (ez a szabályból következik); zárt rendszerben a megbízatások száma nem korlát, ott a távozás a hatalmi kör folyamataiból következik. A hat világ minden hírében, krónikasorában és országnaplójában (8581 valós személyt érintő szöveg) a távozások oka kizárólag a három megengedett mondat egyike (1340 „távozott a tisztségből”, 554 „megbízatása lejárt”, 3 „államfő lett”), a hírek viselik a „(Szimulált esemény.)” jelölést, életkor és esély egyik szövegben sem szerepel, és az utód egyetlen más országban sem valós személy.
+
+*A csomag két köztes állapota is le van mérve,* mert megmutatja, mit tesz az egyes szabály. Amikor a megbízatási korlát a zárt rendszerekben is kötött, 30 év múlva 2 nem örökletes dokumentált államfő maradt, de a zárt rendszerek vezetőit a naptár váltotta le (Oroszország, Belarusz, Egyiptom és társaik 2027 és 2032 között), a 210 örökletes államfőből pedig 93 még hivatalban volt. Amikor a zárt rendszerekben a korlát már nem kötött, de a határidő nélküli tisztségek megüresedése csak a hivatali időből következett, 30 év múlva 7 nem örökletes és 120 örökletes dokumentált államfő volt hivatalban, köztük egy 77 éve kormányzó elnök. A végleges szabály (a megüresedés az életkorból és a hivatali időből) ezt a két hibát együtt szünteti meg.
+
+**A rezsimek mozgása a dokumentált sávokon belül maradt** (ugyanaz a hat világ, előtte → utána): besorolásváltás országonként és évtizedenként 0,559 → 0,582 (dokumentált sáv: 0,56–0,72); demokrácia 10 év múlva demokrácia 94% → 93%; zárt rendszer 10 év múlva zárt 73% → 73%; belépés a zárt típusba 297 → 322, kilépés 372 → 382; javuló szakaszok országonként és évtizedenként 0,217 → 0,221, romló szakaszok 0,184 → 0,190; demokráciaindex a 30. évben 0,606 → 0,602. Az eltérések a hat világ véletlen ingadozásán belül vannak; a határidő nélküli tisztségek új szabálya a zárt rendszerekben valamivel több korai vezetőváltást hoz (a ma idős dokumentált vezetők miatt), ezt a fenntartott magokon végzett teljes ellenőrzés is méri.
+
+**Automatikus tesztek** (`tests/terms.test.ts`, 11): határidő minden érintett országban a keltezett hivatalba lépésből; távozás a korlát elérésekor hét különböző alkotmányos helyzetben; újraválasztás csak a korlátig; a választás elmaradása választott ház nélkül, zárt rendszerben a megbízatás folytatódása a korláton túl, az ügyvezető államfő megbízatásának vége versengő rendszerben; a megengedett megbízatásszám forrásainak sorrendje és a megbízatás hossza a listából; a megkezdett megbízatások számolása (korábbi miniszterelnökség nem elnöki ciklus); a törés utáni államfő adatai; a kormányfői szabály csak a kormányformától függ; a magyar kormányfő távozása; régi mentés egyszeri pótlása; húszéves világ: a ma idős dokumentált uralkodók és vezetők átadják a helyüket, a közös korona országai a székhelyet követik, a szövegek semlegesek.
+
 ## Riverdale-modul, 3. kör (2027. január 1.)
 
 A modul leírása és mért adatai: `docs/RIVERDALE_MODUL.md` (a 6. szakasz táblázatai a fejlesztőügynökök mérései: településenként 24 futás, 1100 szimulált év). A beolvasztáskor a saját ellenőrzésem:

@@ -51,7 +51,7 @@ import { seatPower } from '../institutions/derive.ts';
 import { ensurePolity, makeIdeo } from '../polity/seed.ts';
 import { addI, addInd } from '../polity/regime.ts';
 import { I, ND } from '../polity/dims.ts';
-import { adoptParties, initParty, leavePol, noteElite, prunePols, realPol } from '../polity/elite.ts';
+import { EXPIRED, LEFT, adoptParties, initParty, leavePol, noteElite, prunePols, realPol } from '../polity/elite.ts';
 
 // ================================================================ állandók
 /** Ennyi országos szavazataránytól, illetve egyetlen szövetségi helytől kerül egy párt a motor pártjai közé; ez alatt (hely nélkül) kikerül onnan (modellfeltevés; csak a tükrözést érinti, mérce nincs). */
@@ -213,7 +213,7 @@ function president(w: World, us: UsState, c: Country, x: LinkExt): void {
   if (gov) c.headParty = gov; else delete c.headParty;
   if (P.h !== x.pr || (a && E.hog !== a.id) || (!a && E.hog)) {
     const e = us.el.ec, why = P.by === 'succ' ? ['a tisztséget az alkotmányos utódlási rend töltötte be'] : e?.win && P.by === 'el' ? [`elnökválasztás ${e.y}: ${us.par.find((p) => p.id === e.win)?.s ?? ''} jelöltje ${Object.keys(e.ev).length ? `${e.ev[e.win] ?? 0} elektori szavazattal` : 'az országos szavazáson'} nyert`] : ['változás az elnöki tisztségben'];
-    if (old && old !== a) { leavePol(w, c, old, 'g', ['a hivatali ideje a tisztség betöltésének rendje szerint véget ért'], !a); drop(w, old); }
+    if (old && old !== a) { leavePol(w, c, old, 'g', old.q ? EXPIRED : LEFT /* valós személynél csak a megengedett ok: megbízatása lejárt */, !a); drop(w, old); }
     if (a) { E.hog = a.id; E.hos = a.id; if (!start) { c.govNo++; noteElite(w, c, 'hog', `Egyesült Államok: az új elnök ${fictional(a)}`, why, a.party, old && old !== a ? [a.id, old.id] : [a.id]); } } else { delete E.hog; delete E.hos; }
     if (!start) c.headTerms = 1; x.pr = P.h; x.tn = us.fed.term.no; prunePols(E); tidy(E.p, x);
   } else if (x.tn !== us.fed.term.no) { x.tn = us.fed.term.no; c.headTerms = (c.headTerms ?? 1) + 1; }
@@ -415,7 +415,7 @@ function handOver(w: World, us: UsState, c: Country): string[] {
   c.headUntil = addMonths(old, c.inst.head.termMonths);
   if (same) c.headTerms = (c.headTerms ?? 1) + 1;
   else {
-    if (was && was !== a) { leavePol(w, c, was, 'g', ['a hivatali ideje a tisztség betöltésének rendje szerint véget ért'], false); drop(w, was); }
+    if (was && was !== a) { leavePol(w, c, was, 'g', was.q ? EXPIRED : LEFT, false); drop(w, was); }
     E.hog = a.id; E.hos = a.id; c.govNo++; c.headTerms = 1; noteElite(w, c, 'hog', `Egyesült Államok: az új elnök ${fictional(a)}`, [`a ${e?.y ?? yearOf(old) - 1}. évi elnökválasztáson szerzett többséget`], a.party, was && was !== a ? [a.id, was.id] : [a.id]);
     c.leader = a.name; c.head = a.name; delete c.leaderQ; delete c.headQ; delete c.leaderActing; delete c.leaderDoubt; delete c.headActing; delete c.headDoubt;
     if (reg) c.headParty = reg; else delete c.headParty; for (const p of c.parties) p.inGov = p.id === reg; if (reg !== gov) { c.govSince = old; turnoverOf(w, us, c, pa); }

@@ -50,8 +50,7 @@ test('25 év: öt játék öt különböző történet; van kormányváltás és
   // a hibát a választói modellben javítottam, az elvárás azóta: legalább egy játszmában többször (legalább kétszer) vált a győztes.
   assert.ok(R.some((r) => r.flips >= 2), 'van, ahol többször vált a győztes\n' + all); assert.ok(R.some((r) => r.streak >= 3), 'van, ahol ugyanaz a párt háromszor nyer egymás után\n' + all); assert.ok(R.some((r) => r.flips < r.elections.length - 1), 'a győztes nem vált minden választáson\n' + all);
   assert.ok(R.some((r) => r.oldShare < 0.9 || r.newLed), 'van, ahol a kezdőnap után alakult pártok a mandátumok legalább tizedét megszerzik\n' + all);
-  // (a pártszakadás ritka esemény, ezért nem ezen az öt játszmán, hanem a fájl végén, az összes játszmán együtt követelmény)
-  assert.ok(R.some((r) => (r.chron.defect ?? 0) >= 3) && R.some((r) => (r.chron.reshuffle ?? 0) >= 1), all);
+  // (a pártszakadás, a kormányátalakítás és a frakcióváltás ritka esemény, ezért nem ezen az öt játszmán, hanem a fájl végén, az összes játszmán együtt követelmény)
 });
 
 test('50 év: a világ fél évszázad után is működik, a pártrendszer átrendeződött, a gazdaság nem szaladt el', () => {
@@ -76,7 +75,7 @@ test('más alkotmányos rendszerben is: 25 német év koalíciós kormányokkal,
   const r = longRun('DEU', 25, 'vilag1'); sane(r); assert.ok(r.elections.every((e) => e.seats < 0.75), describe(r)); assert.ok(r.govs >= 5, describe(r));
 });
 
-test('pártszakadás: ritka esemény, ezért a fájl összes játszmájában együtt követelmény', () => {
+test('ritka események (pártszakadás, kormányátalakítás, frakcióváltás): a fájl összes játszmájában együtt követelmény', () => {
   // Mért gyakoriság 22 magyar játszmán (vilag1…vilag22, 25 év): 16 szakadás 550 játékévre; legalább egy szakadás a játszmák 41–50%-ában volt (11, illetve 9 játszmában a gyűjtősor
   // egységes meghatározása előtt és után). Öt 25 éves játszmában ezért mintegy 7% eséllyel egy sincs: a követelmény korábban ezen az öt játszmán állt, és egy olyan motorváltozás
   // után bukott meg, amely a szakadások gyakoriságát nem változtatta meg, csak a véletlenfolyamokat tolta el (az öt mag és az 50 éves játszma most egyet sem tartalmaz, a további
@@ -85,4 +84,10 @@ test('pártszakadás: ritka esemény, ezért a fájl összes játszmájában egy
   const R = [...['vilag1', 'vilag3', 'vilag4', 'vilag7'].map((s) => longRun('HUN', 25, s)), longRun('HUN', 50, 'vilag2'), longRun('DEU', 25, 'vilag1')];
   const n = R.reduce((a, r) => a + (r.chron.split ?? 0), 0), years = R.reduce((a, r) => a + r.years, 0);
   assert.equal(years, 175); assert.ok(n >= 1, `egyetlen pártszakadás sem volt ${years} játékév alatt\n` + R.map(describe).join('\n'));
+  // Kormányátalakítás: 13 magyar játszmából (25 év) 6-ban volt legalább egy, a dokumentált tisztségviselők megbízatási szabályai előtt és után egyaránt; öt játszmában ezért mintegy 5% eséllyel egy sincs
+  // (a követelmény korábban azon az öt játszmán állt, és a véletlenfolyamok eltolódása után bukott meg). Itt is a fájl minden játszmája számít.
+  const m = R.reduce((a, r) => a + (r.chron.reshuffle ?? 0), 0); assert.ok(m >= 1, `egyetlen kormányátalakítás sem volt ${years} játékév alatt\n` + R.map(describe).join('\n'));
+  // Frakcióváltás: húsz 25 éves magyar játszmában (tíz-tíz a megbízatási szabályok előtt és után) 19, illetve 48 eset volt; a játszmák 40%-ában egy sem, 35%-ában legalább három (az eloszlás ferde:
+  // egy-egy játszmában 13 és 20). A korábbi követelmény (az öt játszma egyikében legalább három) ezért mintegy 12% eséllyel a véletlenen bukik; itt az összes játszma együtt számít.
+  const f = R.reduce((a, r) => a + (r.chron.defect ?? 0), 0); assert.ok(f >= 3, `${f} frakcióváltás ${years} játékév alatt\n` + R.map(describe).join('\n'));
 });

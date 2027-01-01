@@ -3,7 +3,7 @@ import { isResidual } from './residual.ts';
 import { seatPower } from '../institutions/derive.ts';
 import { dropResidual, afterElection, annul, blame, coupFactor, FRAGILE_MAX, fragile, noteXr, stabBase, govOf, lightAppeal, lightCoalition, logEv, noContest, openOneParty, presidentialVote, tilt, wear } from '../polity/regime.ts';
 import { armyFactor, militaryCoup, palaceGov } from '../polity/court.ts';
-import { headOf, hogOf, nomineeAppeal, renominate } from '../polity/elite.ts';
+import { EXPIRED, directHead, headOf, hogOf, renominate } from '../polity/elite.ts';
 import { afterElectionRenewal, stepRenewal } from '../polity/renewal.ts';
 import type { Country, CountryId, World } from './types.ts';
 import { addMonths, headDay, nextRegular, nextUpper, snapDay } from '../institutions/rules.ts';
@@ -287,7 +287,8 @@ function electCollege(w: World, c: Country, r: Rng, wt: number, o: Country['part
   const cand = o.filter((p) => !isResidual(p)).map((p) => ({ p, v: p.support * dexp(r.n(0, 0.06)) })).sort((a, b) => b.v - a.v), win = cand[0]?.p ?? o[0], sum = cand.reduce((a, x) => a + x.v, 0) || 1;
   const canRun = R.head.maxTerms === 0 || (c.headTerms ?? 1) < R.head.maxTerms, same = win.id === inc.id && canRun && r.bool(renominate(c, inc)), old = c.headUntil!;
   win.inGov = true; c.headParty = win.id; c.headTerms = same ? (c.headTerms ?? 1) + 1 : 1; c.headUntil = addMonths(old, c.inst.head.termMonths);
-  if (!same) { c.govSince = old; c.govNo++; delete c.leaderQ; delete c.leaderActing; delete c.leaderDoubt; delete c.headQ; delete c.headActing; delete c.headDoubt; c.leader = hogOf(w, c, win.id, [win.id !== inc.id ? `elnökválasztás: ${win.short} jelöltje nyert` : canRun ? `elnökválasztás: ${win.short} új jelölttel nyert, a hivatalban lévő elnök nem indult újra` : `elnökválasztás: ${win.short} új jelölttel nyert, a hivatalban lévő elnök a megbízatások korlátja miatt nem indulhatott`], true); c.head = c.leader; if (win.id !== inc.id) { c.policyStance = { fiscal: clamp(c.policyStance.fiscal * 0.2 + r.n(0, 0.6), -1, 1), reform: clamp(c.policyStance.reform * 0.2 + r.n(0, 0.6), -1, 1) }; c.satisfaction = clamp(c.satisfaction + 7, 5, 90); const kk = relKey(w.focus, c.id); if (c.id !== w.focus) w.rel[kk] = clamp((w.rel[kk] ?? 0) * 0.5 + r.n(0, 12), -100, 100); spill(w, c, r); } }
+  const real = !!c.leaderQ;
+  if (!same) { c.govSince = old; c.govNo++; delete c.leaderQ; delete c.leaderActing; delete c.leaderDoubt; delete c.headQ; delete c.headActing; delete c.headDoubt; c.leader = hogOf(w, c, win.id, [win.id !== inc.id || real ? `elnökválasztás: ${win.short} jelöltje nyert` : canRun ? `elnökválasztás: ${win.short} új jelölttel nyert, a hivatalban lévő elnök nem indult újra` : `elnökválasztás: ${win.short} új jelölttel nyert, a hivatalban lévő elnök a megbízatások korlátja miatt nem indulhatott`], true, EXPIRED); c.head = c.leader; if (win.id !== inc.id) { c.policyStance = { fiscal: clamp(c.policyStance.fiscal * 0.2 + r.n(0, 0.6), -1, 1), reform: clamp(c.policyStance.reform * 0.2 + r.n(0, 0.6), -1, 1) }; c.satisfaction = clamp(c.satisfaction + 7, 5, 90); const kk = relKey(w.focus, c.id); if (c.id !== w.focus) w.rel[kk] = clamp((w.rel[kk] ?? 0) * 0.5 + r.n(0, 12), -100, 100); spill(w, c, r); } }
   const up = upperAfterLower(c, shares), t = ymd(old);
   record(w, c.id, { day: w.day, kind: 'lower', sim: true, seats: seatRows(c), gov: win.short, leader: c.leader, ...(pendingWhy ? { why: pendingWhy } : {}) }); delete c.acc;
   record(w, c.id, { day: w.day, kind: 'head', sim: true, shares: cand.slice(0, 4).map((x) => [x.p.short, x.v / sum]), leader: c.leader, note: `${win.short} jelöltje; hivatalba lép: ${t.y}. ${t.m}. ${t.d}.` });
@@ -299,9 +300,9 @@ function electHead(w: World, c: Country, r: Rng, wt: number): void {
   const eligible = H.maxTerms === 0 || (c.headTerms ?? 1) < H.maxTerms, stay = eligible && !!c.head && r.bool(clamp(0.4 + (c.satisfaction - 50) / 70, 0.12, 0.75));
   let party = c.headParty ?? '', note = '', sh: [string, number][] = [];
   if (!stay) {
-    if (H.by === 'direct') { const l = cand.map((p) => ({ p, v: p.support * dexp(r.n(0, 0.12) + nomineeAppeal(c, p)) })).sort((a, b) => b.v - a.v), sum = l.reduce((a, x) => a + x.v, 0) || 1; sh = l.slice(0, 5).map((x) => [x.p.short, x.v / sum]); let win = l[0]?.p; if (l.length > 1 && l[0].v / sum <= 0.5) { let a = l[0].v, b = l[1].v; for (const x of l.slice(2)) { const k = x.p.inGov === l[0].p.inGov ? 0.68 : 0.32; a += x.v * 0.8 * k; b += x.v * 0.8 * (1 - k); } const t = a / (a + b) + r.n(0, 0.012); win = t >= 0.5 ? l[0].p : l[1].p; note = `második forduló: ${pct(Math.max(t, 1 - t))}`; } else note = 'az első fordulóban eldőlt'; party = win?.id ?? ''; }
+    if (H.by === 'direct') { const v = directHead(c, r); sh = v.shares; note = v.note; party = v.win?.id ?? ''; }
     else { const g = [...gov].sort((a, b) => b.seats - a.seats)[0] ?? cand[0]; party = g?.id ?? ''; note = `${H.body ?? 'a választógyűlés'} választotta`; }
-    delete c.headQ; delete c.headActing; delete c.headDoubt; c.head = headOf(w, c, party, H.neutral, [`${title}választás: ${note}`, eligible ? `a hivatalban lévő ${title} nem kapott újabb megbízatást (elégedettség: ${Math.round(c.satisfaction)}/100)` : `a hivatalban lévő ${title} a megbízatások korlátja miatt nem indulhatott`]); c.headParty = party; c.headTerms = 1;
+    const real = !!c.headQ; delete c.headQ; delete c.headActing; delete c.headDoubt; c.head = headOf(w, c, party, H.neutral, real ? [`${title}választás: ${note}`] : [`${title}választás: ${note}`, eligible ? `a hivatalban lévő ${title} nem kapott újabb megbízatást (elégedettség: ${Math.round(c.satisfaction)}/100)` : `a hivatalban lévő ${title} a megbízatások korlátja miatt nem indulhatott`], EXPIRED); c.headParty = party; c.headTerms = 1;
   } else { c.headTerms = (c.headTerms ?? 1) + 1; note = 'újraválasztották'; }
   c.headUntil = addMonths(old, c.inst.head.termMonths);
   const P = c.parties.find((p) => p.id === party), t = ymd(old);

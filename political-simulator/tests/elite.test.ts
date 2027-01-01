@@ -158,7 +158,7 @@ test('kormányváltás: a győztes párt elnöke lesz a kormányfő, ugyanaz a s
   delete c.leaderQ; c.leader = hogOf(w, c, opp.id, ['próba: kormányváltás a választás után']);
   assert.equal(c.leader, L.name); assert.equal(E.hog, L.id); assert.equal(opp.leader, L.id); assert.equal(L.role, 'L'); assert.equal(c.leaderQ, undefined);
   assert.equal(old.q, q); assert.equal(old.role, 'X'); assert.ok(!old.t && !old.pos);
-  const ev = eliteLog(w, 'GBR')[0]; assert.equal(ev.k, 'hog'); assert.ok(ev.t.includes(L.name) && ev.t.includes('kitalált szereplő') && ev.t.includes(`${old.name} távozott hivatalából (szimulált esemény)`)); assert.deepEqual(ev.why, ['próba: kormányváltás a választás után']);
+  const ev = eliteLog(w, 'GBR')[0]; assert.equal(ev.k, 'hog'); assert.ok(ev.t.includes(L.name) && ev.t.includes('kitalált szereplő') && ev.t.includes(`${old.name} távozott hivatalából (szimulált esemény)`)); assert.deepEqual(ev.why, ['az előző kormányfő távozott a tisztségből', 'próba: kormányváltás a választás után']);
   assert.ok(!/beteg|halál|elhunyt|botrány|bűn|lemond/i.test(ev.t)); assert.deepEqual(careerOf(w, 'GBR', old.id).map((s) => s.code), ['g']); assert.ok(careerOf(w, 'GBR', L.id).some((s) => s.code === 'G'));
   // teljes futás: a választáson kormányra kerülő párt elnöke lesz a kormányfő (nem új, véletlen név)
   const v = game('elit-k2', 'DEU'); run(v, 8); invariants(v, '8 év'); let changes = 0, byLeader = 0;

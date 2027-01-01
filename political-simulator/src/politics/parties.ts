@@ -1,7 +1,7 @@
 /** Pártok és szereplők havi élete: pénz, szervezet, témaválasztás, viszonyok, ambíciók, generációváltás. */
 import { isResidual } from '../world/residual.ts';
-import type { Actor, World } from '../world/types.ts';
-import { actor, because, inGov, isPlayerParty, news, party, politicians, remember, rngOf, seatsOf, shiftSupport } from '../game/context.ts';
+import type { Actor, Party, World } from '../world/types.ts';
+import { SIM, actor, because, inGov, isPlayerParty, news, party, politicians, remember, rngOf, seatsOf, shiftSupport } from '../game/context.ts';
 import { clamp, clamp01, dexp } from '../core/dmath.ts';
 import { bestIssue, pledgesFor } from './campaign.ts';
 import { ISSUES, POLICY } from '../gov/policies.ts';
@@ -12,6 +12,7 @@ import { ROW } from '../world/data.ts';
 import { ymd } from '../core/calendar.ts';
 import { say } from '../events/text.ts';
 import { startThread } from '../events/threads.ts';
+import { exitChance, officeExit } from '../polity/elite.ts';
 import { headTakesOffice } from '../institutions/country.ts';
 
 export function stepParties(w: World): void {
@@ -54,7 +55,7 @@ export function stepActors(w: World): void {
     for (const m of a.mem) m.w *= 0.985; // az emlék halványul, de a súlyosak megmaradnak
     if (a.mem.length > 24) a.mem = a.mem.filter((m) => Math.abs(m.v * m.w) > 0.08);
     for (const k in a.rel) { const o = n.actors[k]; if (!o || !o.active) { delete a.rel[k]; continue; } a.rel[k] *= 0.992; }
-    const age = y - a.born, me = w.player?.actor === a.id; const top = !!lead || n.government?.pm === a.id || n.president.actor === a.id, quit = dexp((age - 80) * 0.22) * 0.05 * (top ? 0.5 : 1), dead = a.q ? 0 : dexp((age - 92) * 0.09) * 0.03;
+    const age = y - a.born, me = w.player?.actor === a.id; const top = !!lead || n.government?.pm === a.id || n.president.actor === a.id, pm = !!a.q && n.government?.pm === a.id, quit = pm ? pmExit(w) : dexp((age - 80) * 0.22) * 0.05 * (top ? 0.5 : 1), dead = a.q ? 0 : dexp((age - 92) * 0.09) * 0.03;
     if (!me && r.f() < quit + dead) retire(w, a, r.f() < dead / (quit + dead));
     else if (!a.party && a.kind === 'politician' && a.role === 'volt miniszter' && r.bool(0.03)) a.active = false;
   }
@@ -66,16 +67,29 @@ export function stepActors(w: World): void {
   const keep = new Set([n.president.actor, n.government?.pm, w.player?.actor, ...n.parties.map((p) => p.leader), ...(n.government?.ministers.map((m) => m.actor) ?? [])]);
   if (Object.keys(n.actors).length > 260) for (const a of Object.values(n.actors)) if (!a.active && a.fame < 0.5 && !keep.has(a.id)) delete n.actors[a.id];
 }
+/**
+ * A dokumentált kormányfői tisztség havi kérdése a játszott országban: ugyanaz a tisztségi szabály, mint a többi országban (polity/elite.ts: officeExit), ugyanazzal az évi rátával. Ahol a kormányfő valós személy, ez a szabály
+ * lép az életkorhoz kötött visszavonulás helyére: a távozás esélye a kormányformából következik, a személyről semmit nem mond. Ügyvezető kormánynál és kormányalakítás közben nincs kérdés: ott a tisztség sorsa már folyamatban van.
+ */
+function pmExit(w: World): number { const n = w.nation; return !n.government || n.government.caretaker || n.formation ? 0 : exitChance(officeExit(w.countries[n.id], { same: n.president.actor === n.government.pm }), 1); }
+/**
+ * A kormányfői tisztséget átvevő politikus: mindig kitalált szereplő – a kormányt vezető párt legismertebb aktív kitalált politikusa; ha a pártnak nincs ilyen (a mai Magyarországon kezdetben minden pártpolitikus valós személy), új szereplő.
+ * A játékos karaktere csak akkor jön szóba, ha ő a párt elnöke: különben kérdés nélkül kerülne a kormány élére.
+ */
+function standIn(w: World, P: Party, gone: Actor): Actor {
+  const n = w.nation, c = politicians(n, P.id).filter((x) => x.id !== gone.id && !x.q && (x.id !== w.player?.actor || P.leader === x.id)).sort((x, z) => z.fame - x.fame)[0]; if (c) return c;
+  const r = rngOf(w, 'standin'), y = ymd(w.day).y; return createActor(n, r, poolOf(n.id, ROW.get(n.id)?.sub), 'politician', 'képviselő', P.id, y, { fame: 0.45, born: y - r.int(42, 60) });
+}
 const ROLES: [string, Actor['kind']][] = [['jegybankelnök', 'institution'], ['legfőbb ügyész', 'institution'], ['az alkotmánybíróság elnöke', 'institution'], ['számvevőszéki elnök', 'institution'], ['szakszervezeti vezető', 'institution'], ['egyetemi rektor', 'institution'], ['civil szervezet vezetője', 'institution'], ['EU-főtárgyaló', 'diplomat'], ['nagykövet', 'diplomat'], ['műsorvezető', 'journalist'], ['oknyomozó újságíró', 'journalist'], ['főszerkesztő', 'journalist'], ['politikai elemző', 'journalist'], ['kabinetfőnök', 'adviser'], ['kommunikációs tanácsadó', 'adviser'], ['gazdasági tanácsadó', 'adviser'], ['jogi tanácsadó', 'adviser'], ['kamarai elnök', 'institution']];
 /**
- * A közéletből távozó szereplő tisztségeinek utódlása: miniszteri poszt, kormányfői tisztség (a kormányt vezető párt legismertebb aktív politikusa veszi át, és ha a távozó
+ * A közéletből távozó szereplő tisztségeinek utódlása: miniszteri poszt, kormányfői tisztség (a kormányt vezető párt legismertebb aktív, kitalált politikusa veszi át: standIn; és ha a távozó
  * a párt elnöke is volt, a pártot is), államfői tisztség (öröklésnél azonnal, másutt a megüresedés szabálya szerint). `out` a távozás oka a krónikához.
  * A visszavonulás és a halál mellett a botrányszál lemondása is ezt használja: enélkül a botrányban lemondó kormányfő vagy elnök „volt politikusként” a tisztségében maradt.
  */
 export function vacateOffices(w: World, a: Actor, out: string): void {
   const n = w.nation;
-  const g = n.government; if (g) { g.ministers = g.ministers.filter((m) => m.actor !== a.id); if (g.pm === a.id) { const P = party(n, g.parties[0])!; const c = politicians(n, P.id).filter((x) => x.id !== a.id).sort((x, z) => z.fame - x.fame)[0]; if (c) { const y = [`az előző kormányfő ${out}`, `a kormányfői tisztséget a kormányt vezető ${P.short} legismertebb aktív politikusa vette át (a modell utódlási szabálya)`]; because(w, 'pm', y, 2); if (P.leader === a.id) because(w, 'leader:' + P.id, [`az előző elnök ${out}`, 'a párt élére az új kormányfő került'], 2);
-      g.pm = c.id; c.role = w.countries[n.id].inst.pmTitle; c.since = w.day; if (P.leader === a.id) P.leader = c.id; news(w, { topic: 'politics', w: 0.85, title: `${c.name} veszi át a kormány vezetését`, body: a.q || c.q ? `${a.name} távozott ${a.q ? 'a tisztségből' : 'a kormány éléről'}. Az új kormányfő ${c.name}, jelölő pártja: ${P.short}.` : `${a.name} távozása után a ${P.short} ${c.name} mellett döntött.`, actors: [c.id] }); } } }
+  const g = n.government; if (g) { g.ministers = g.ministers.filter((m) => m.actor !== a.id); if (g.pm === a.id) { const P = party(n, g.parties[0])!; { const c = standIn(w, P, a), y = [`az előző kormányfő ${out}`, a.q ? 'a kormányfői tisztséget a kormányoldal politikusa vette át (kitalált szereplő; a modell utódlási szabálya)' : `a kormányfői tisztséget a kormányt vezető ${P.short} legismertebb aktív politikusa vette át (a modell utódlási szabálya)`]; because(w, 'pm', y, 2); if (P.leader === a.id) because(w, 'leader:' + P.id, [`az előző elnök ${out}`, 'a párt élére az új kormányfő került'], 2);
+      g.pm = c.id; c.role = w.countries[n.id].inst.pmTitle; c.since = w.day; { const C = w.countries[n.id]; C.leader = c.name; delete C.leaderQ; delete C.leaderActing; delete C.leaderDoubt; } if (P.leader === a.id) P.leader = c.id; news(w, { topic: 'politics', w: 0.85, title: `${c.name} veszi át a kormány vezetését`, body: a.q ? `${a.name} távozott a tisztségből. Az új kormányfő ${c.name} (kitalált szereplő), a kormányoldal politikusa. ${SIM}` : `${a.name} távozása után a ${P.short} ${c.name} mellett döntött.`, actors: [c.id] }); } } }
   // az államfő távozása: öröklésnél az utód azonnal trónra lép, másutt 45 napon belül új államfőt választanak
   if (n.president.actor === a.id) { if (w.countries[n.id].inst.head.by === 'hereditary') { n.president.until = w.day; headTakesOffice(w); } else n.president.until = Math.min(n.president.until, w.day + 45); }
 }

@@ -3,7 +3,8 @@
  *
  * Alapelvek:
  *  – Valós személy (Wikidata-azonosítóval) csak a kezdőnapon dokumentált kormány- és államfő. Jellemvonása, saját álláspontja, stílusa és elkötelezettsége nincs,
- *    pártállását a forrás nem tartalmazza, ezért párt nélkül szerepel. Vele csak semleges szimulált esemény történhet: távozott hivatalából.
+ *    pártállását a forrás nem tartalmazza, ezért párt nélkül szerepel. Vele csak semleges szimulált esemény történhet: távozott hivatalából;
+ *    a távozás oka a megengedett három mondat egyike (itt: „távozott a tisztségből” vagy „megbízatása lejárt”), más ok valós személy mellett nem állhat.
  *  – Minden más szereplő kitalált, és a szövegek így is jelölik. A pártok elnökei, vezető politikusai és áramlatvezetői a világ magjából következnek:
  *    ugyanaz a mag ugyanazokat a szereplőket adja, más mag másokat.
  *  – Semmi sincs előre megírva: az elnökválasztás, a szakadás, az átlépés, a visszavonulás esélye mindig az állapotból (vereség, visszaesés, hűség, távolság, életkor) számolt érték;
@@ -14,11 +15,12 @@ import { isResidual, isRulingBloc } from '../world/residual.ts';
 import type { Country, Elite, EliteEvent, EliteKind, Ideo, LightFaction, LightParty, Pol, World } from '../world/types.ts';
 import type { Gov } from './regime.ts';
 import { Rng, hashString } from '../core/rng.ts';
-import { clamp } from '../core/dmath.ts';
+import { clamp, dexp } from '../core/dmath.ts';
 import { iso, parseDay, ymd } from '../core/calendar.ts';
+import { addMonths } from '../institutions/rules.ts';
 import { ROW } from '../world/data.ts';
 import { NM } from '../diplomacy/state.ts';
-import { cap, inCountry } from '../i18n/hungarian.ts';
+import { cap, inCountry, pct } from '../i18n/hungarian.ts';
 import { makeName, poolOf } from '../actors/names.ts';
 import { isNation } from '../usa/util.ts';
 import { WORLD, person } from '../people/db.ts';
@@ -53,7 +55,7 @@ export const eligible = (p: LightParty): boolean => !isResidual(p) && !isRulingB
 const sysPres = (c: Country): boolean => c.inst.system === 'presidential' || c.inst.rules?.head.by === 'college';
 const elected = (c: Country): boolean => c.inst.lower.elected && c.inst.electoral.kind !== 'none' && c.inst.system !== 'oneparty';
 const leadGov = (c: Country): LightParty | undefined => { let b: LightParty | undefined; for (const p of c.parties) if (p.inGov && (!b || p.seats > b.seats || (p.seats === b.seats && p.support > b.support))) b = p; return b; };
-const wt = (c: Country): number => clamp(0.1 + 0.07 * Math.log(1 + c.eco.gdp / 60), 0.1, 0.9);
+export const wt = (c: Country): number => clamp(0.1 + 0.07 * Math.log(1 + c.eco.gdp / 60), 0.1, 0.9);
 const fict = (a: Pol): string => `${a.name}${a.q ? '' : ' (kitalált szereplő)'}`;
 /** a pálya egy állomása; a párt csak ott szerepel külön, ahol az esemény pártváltás vagy pártalapítás */
 const car = (a: Pol, day: number, code: string, party?: string | null): void => { (a.car ??= []).push(party ? [day, code, party] : [day, code]); if (a.car.length > 5) a.car.shift(); };
@@ -74,7 +76,7 @@ function logE(w: World, c: Country, k: EliteKind, t: string, why: string[], p?: 
   E.s[k] = (E.s[k] ?? 0) + 1; E.s.ev = (E.s.ev ?? 0) + 1; if (why.length && why.every((x) => !!x)) E.s.evw = (E.s.evw ?? 0) + 1;
   if (quiet) return; E.log.push(e); if (E.log.length > 8) E.log.splice(0, E.log.length - 8);
 }
-const tell = (w: World, c: Country, min: number, title: string, why: string[]): void => { const x = wt(c); if (x >= min) news(w, { topic: 'world', w: clamp(x - 0.08, 0.3, 0.7), title, body: `Okok: ${why.join('; ')}. (Szimulált esemény.)`, country: c.id, tone: 0 }); };
+export const tell = (w: World, c: Country, min: number, title: string, why: string[]): void => { const x = wt(c); if (x >= min) news(w, { topic: 'world', w: clamp(x - 0.08, 0.3, 0.7), title, body: `Okok: ${why.join('; ')}. (Szimulált esemény.)`, country: c.id, tone: 0 }); };
 
 function freshName(E: Elite, c: Country, r: Rng, sex: 0 | 1, taken?: Set<string>): string {
   const pool = poolOf(c.id, ROW.get(c.id)?.sub); if (!taken) { taken = new Set<string>([c.leader, c.head ?? '']); for (const a of Object.values(E.p)) taken.add(a.name); }
@@ -168,32 +170,47 @@ function ensureLeader(w: World, c: Country, p: LightParty, r: Rng): Pol {
   return a;
 }
 
-/** A kormányfő vagy az államfő távozása. Valós személynél semleges, szimulációként jelölt esemény (a visszaadott szöveg az utód bejegyzésébe kerül); a párt nélküli kitalált vezető visszavonul. */
-function vacate(w: World, c: Country, old: Pol, code: string, why: string[], solo = false): string {
+/** Valós személy távozásának oka, szó szerint (a harmadik megengedett ok, az „államfő lett”, ezen a rétegen nem fordul elő: itt az új államfő mindig kitalált szereplő). */
+export const LEFT = 'távozott a tisztségből', EXPIRED = 'megbízatása lejárt';
+export type LeaveReason = typeof LEFT | typeof EXPIRED;
+/** Az utód bejegyzésének okai: ha az előd valós személy, az első ok a távozásának megengedett oka, utána csak az országról és az intézményekről szóló okok következnek (a hivatali ideje nem ok). */
+const after = (old: Pol | undefined, office: string, reason: LeaveReason, why: string[]): string[] => (old?.q ? [`az előző ${office} ${reason}`, ...why.filter((x) => !x.includes(LEFT) && !/^\d+ éve? /.test(x))] : why);
+/** A kormányfő vagy az államfő távozása. Valós személynél semleges, szimulációként jelölt esemény, amelynek egyetlen oka a három megengedett mondat egyike (a visszaadott szöveg az utód bejegyzésébe kerül); a párt nélküli kitalált vezető visszavonul. */
+function vacate(w: World, c: Country, old: Pol, code: string, reason: LeaveReason, solo = false): string {
   car(old, w.day, code); if (old.q || !old.party || old.role === 'G' || old.role === 'H') { old.role = 'X'; old.out = w.day; }
   if (!old.q) return ''; const t = `${old.name} távozott hivatalából (szimulált esemény)`;
-  logE(w, c, 'exit', `${cap(NM(c.id))}: ${t}`, why, null, [old.id], !solo); return `; ${t}`;
+  logE(w, c, 'exit', `${cap(NM(c.id))}: ${t}`, [reason], null, [old.id], !solo); return `; ${t}`;
+}
+/**
+ * Új személy az államfői tisztségben a rendes választáson kívül (vagy az elnökválasztás győzteseként): a megbízatások számlálója egyről indul, a jelölő párt az utódé. Ahol az országnak nincs saját szabálykészlete,
+ * az utód teljes megbízatást kap; `keep`: a megkezdett megbízatás vége marad (személycsere a cikluson belül). Országmodulnál a naptárt a szabály adja, a vége ott mindig marad. Határidő nélküli tisztségnél nincs teendő.
+ */
+export function freshTerm(w: World, c: Country, partyId: string | null | undefined, keep = false): void {
+  if (c.headUntil == null) return; c.headTerms = 1; if (partyId) c.headParty = partyId; else delete c.headParty;
+  if (!keep && !c.inst.rules) c.headUntil = addMonths(w.day, c.inst.head.termMonths || 60);
 }
 /** A kormányfői tisztség betöltése: az ország `leader` neve és a tisztséget viselő szereplő mindig együtt változik. */
-function seatHog(w: World, c: Country, a: Pol, why: string[]): void {
+function seatHog(w: World, c: Country, a: Pol, why: string[], reason: LeaveReason = LEFT): void {
   const E = c.elite!, old = E.hog ? E.p[E.hog] : undefined; if (old === a) { c.leader = a.name; return; }
-  const both = !!old && E.hos === old.id, gone = old ? vacate(w, c, old, 'g', why) : '';
+  const both = !!old && E.hos === old.id, gone = old ? vacate(w, c, old, 'g', reason) : '';
   E.hog = a.id; c.leader = a.name; if (a.q) c.leaderQ = a.q; else delete c.leaderQ; delete c.leaderActing; delete c.leaderDoubt; car(a, w.day, 'G'); if (a.role !== 'L') { a.role = 'G'; a.since = w.day; }
   if (both || (!E.hos && sysPres(c) && !c.head)) E.hos = a.id;
-  logE(w, c, 'hog', `${cap(NM(c.id))}: az új ${sysPres(c) ? 'elnök' : 'kormányfő'} ${fict(a)}${gone}`, why, a.party, old ? [a.id, old.id] : [a.id]);
+  // ahol a kormány élén álló személy az államfő is (elnöki rendszer, vagy a parlament által választott, kormányzó elnök), az új személlyel az államfői megbízatás is újraindul
+  if (both || (!c.head && !c.inst.rules)) freshTerm(w, c, a.party);
+  logE(w, c, 'hog', `${cap(NM(c.id))}: az új ${sysPres(c) ? 'elnök' : 'kormányfő'} ${fict(a)}${gone}`, after(old, sysPres(c) ? 'elnök' : 'kormányfő', reason, why), a.party, old ? [a.id, old.id] : [a.id]);
 }
 /**
  * Kormányváltás: a győztes párt elnöke lesz a kormányfő – nem új, véletlen név. Ha a pártnak nincsenek szereplői (gyűjtőpárt vagy helykitöltő tömb),
  * új kitalált szereplő lép hivatalba. A visszaadott név kerül az ország `leader` mezőjébe.
  */
-export function hogOf(w: World, c: Country, partyId: string | undefined, why: string[], fresh = false): string {
+export function hogOf(w: World, c: Country, partyId: string | undefined, why: string[], fresh = false, reason: LeaveReason = LEFT): string {
   if (!c.elite) seedElite(w, c);
   const E = c.elite!, r = rngOf(w, 'elite'), p = c.parties.find((q) => q.id === partyId); let a: Pol | undefined;
   if (p && eligible(p)) { a = (p.leader && E.p[p.leader]?.party === p.id ? E.p[p.leader] : undefined) ?? ensureLeader(w, c, p, r);
     // `fresh`: a tisztséget más személynek kell betöltenie (az elnök nem indult újra): ha eddig a párt elnöke volt a kormányfő, a párt új elnököt választ
     if (fresh && E.hog === a.id) { contest(w, c, p, r, { why, resign: true, centre: centreOf(c.parties) }); a = E.p[p.leader!]; } }
   a ??= mkPol(E, c, r, { party: null, role: 'G', day: w.day, lead: true });
-  seatHog(w, c, a, why); return a.name;
+  seatHog(w, c, a, why, reason); return a.name;
 }
 /** A párt államfőjelöltje: a legismertebb, leginkább megbecsült vezető politikusa (nem a pártelnök). */
 export function nominee(c: Country, p: LightParty): Pol | undefined {
@@ -202,26 +219,35 @@ export function nominee(c: Country, p: LightParty): Pol | undefined {
 }
 /** az államfőjelölt személyéből eredő, korlátos többlet a közvetlen választáson (log-skálán, legfeljebb ±0,2) */
 export function nomineeAppeal(c: Country, p: LightParty): number { const a = nominee(c, p); return a ? clamp(0.25 * (a.t![T.cha] - 0.5) + 0.15 * (a.t![T.com] - 0.5), -0.2, 0.2) : 0; }
+/** Közvetlen államfőválasztás (két forduló) a pártok támogatottságából és a jelöltek személyes többletéből, kis szórással; a gyűjtősor nem állít jelöltet. */
+export function directHead(c: Country, r: Rng): { win?: LightParty; shares: [string, number][]; note: string } {
+  const l = c.parties.filter((p) => !isResidual(p)).map((p) => ({ p, v: p.support * dexp(r.n(0, 0.12) + nomineeAppeal(c, p)) })).sort((a, b) => b.v - a.v), sum = l.reduce((a, x) => a + x.v, 0) || 1, shares = l.slice(0, 5).map((x) => [x.p.short, x.v / sum] as [string, number]);
+  if (l.length < 2 || l[0].v / sum > 0.5) return { win: l[0]?.p, shares, note: 'az első fordulóban eldőlt' };
+  let a = l[0].v, b = l[1].v; for (const x of l.slice(2)) { const k = x.p.inGov === l[0].p.inGov ? 0.68 : 0.32; a += x.v * 0.8 * k; b += x.v * 0.8 * (1 - k); }
+  const t = a / (a + b) + r.n(0, 0.012); return { win: t >= 0.5 ? l[0].p : l[1].p, shares, note: `második forduló: ${pct(Math.max(t, 1 - t))}` };
+}
 /** Államfőválasztás után: a győztes párt jelöltje lép hivatalba (pártsemleges tisztségnél kilép a pártpolitikából). A visszaadott név kerül az ország `head` mezőjébe. */
-export function headOf(w: World, c: Country, partyId: string, neutral: boolean, why: string[]): string {
+export function headOf(w: World, c: Country, partyId: string, neutral: boolean, why: string[], reason: LeaveReason = LEFT): string {
   if (!c.elite) seedElite(w, c);
   const E = c.elite!, r = rngOf(w, 'elite'), p = c.parties.find((q) => q.id === partyId), old = E.hos ? E.p[E.hos] : undefined;
   const a = (p && eligible(p) ? nominee(c, p) : undefined) ?? mkPol(E, c, r, { party: null, role: 'H', day: w.day, lead: true });
-  const gone = old && old.id !== E.hog ? vacate(w, c, old, 'h', why) : '';
+  const off = old && old.id !== E.hog ? old : undefined, gone = off ? vacate(w, c, off, 'h', reason) : '';
   if (p && a.party === p.id) { for (const f of p.fac ?? []) if (f.head === a.id) rehead(w, c, p, f, r); if (neutral) a.party = null; }
   a.role = 'H'; a.since = w.day; car(a, w.day, 'H'); E.hos = a.id;
-  logE(w, c, 'head', `${cap(NM(c.id))}: az új ${c.inst.head.title} ${fict(a)}${gone}`, why, partyId, [a.id]);
+  logE(w, c, 'head', `${cap(NM(c.id))}: az új ${c.inst.head.title} ${fict(a)}${gone}`, after(off, 'államfő', reason, why), partyId, [a.id]);
   return a.name;
 }
 /** Az elnöki rendszer hivatalban lévő elnökének újraindulása: az esély a közhangulatból és a pártja támogatottságának változásából adódik. */
 export function renominate(c: Country, inc: LightParty): number { return clamp(0.55 + 0.012 * (c.satisfaction - 45) + 1.5 * (inc.support - (inc.ideo?.e?.[1] ?? inc.support)), 0.3, 0.95); }
 
 /** A kormányfő és az államfő neve a szereplőkön kívül is változhat (katonai hatalomátvétel, utódlás a zárt rendszerben): a tisztséget ilyenkor a név szerinti szereplő viseli. */
+/** Az ország vezetőinek (kormányfő, államfő) egyeztetése a szereplőkkel, azonnal: olyan változás után, amely a nevet a rétegen kívül írta át (például trónváltás). */
+export function syncElite(w: World, c: Country): void { if (c.elite) sync(w, c, c.elite); }
 function sync(w: World, c: Country, E: Elite): void {
   const g = E.hog ? E.p[E.hog] : undefined;
   if ((g?.name ?? '') !== (c.leader || '')) {
     const P = c.pol, why = P?.junta && w.day - P.junta < 45 ? ['katonai hatalomátvétel', `összeomlott stabilitás (${p100(c.stability)}/100)`] : P?.last?.succ !== undefined && w.day - P.last.succ < 45 ? ['utódlás a vezetés élén hosszú uralom után'] : ['változás a kormány élén'];
-    if (!c.leader) { if (g) vacate(w, c, g, 'g', why, true); delete E.hog; }
+    if (!c.leader) { if (g) vacate(w, c, g, 'g', LEFT, true); delete E.hog; }
     else { let a: Pol | undefined; for (const id in E.p) if (E.p[id].name === c.leader && E.p[id].role !== 'X') a = E.p[id];
       a ??= c.leaderQ ? real(E, c, c.leader, c.leaderQ, 'G', w) : mkPol(E, c, rngOf(w, 'elite'), { party: null, role: 'G', day: w.day, lead: true, name: c.leader });
       const q = c.leaderQ; seatHog(w, c, a, why); if (q && a.q) c.leaderQ = q; }
@@ -231,8 +257,10 @@ function sync(w: World, c: Country, E: Elite): void {
     if (c.head === c.leader) { if (E.hog) E.hos = E.hog; else delete E.hos; }
     else { let a: Pol | undefined; for (const id in E.p) if (E.p[id].name === c.head && E.p[id].role !== 'X') a = E.p[id];
       a ??= c.headQ ? real(E, c, c.head, c.headQ, 'H', w) : mkPol(E, c, rngOf(w, 'elite'), { party: null, role: 'H', day: w.day, lead: true, name: c.head });
-      if (h && h.id !== E.hog) vacate(w, c, h, 'h', ['változás az államfői tisztségben'], true); a.role = 'H'; E.hos = a.id; }
+      if (h && h.id !== E.hog) vacate(w, c, h, 'h', LEFT, true); a.role = 'H'; E.hos = a.id; }
   }
+  // megszűnt vagy a kormányfőivel egyesült államfői tisztség (például áttérés elnöki rendszerre): a korábbi betöltő nem marad a tisztség birtokosaként nyilvántartva; régi mentésben is itt rendeződik
+  else if (!c.head && h && h.id !== E.hog) { vacate(w, c, h, 'h', LEFT, true); delete E.hos; }
 }
 
 // ---- a hatalmi kör (court.ts) eszközei: a tömbök vezetői és a hatalom birtokosa ennek a rétegnek a (kitalált) szereplői ----
@@ -242,35 +270,38 @@ export function figure(w: World, c: Country, r: Rng, role: 'B' | 'G' | 'H', code
 }
 /**
  * Tisztség betöltése adott szereplővel a választáson kívül (utódlás, hatalomátvétel, kinevezés): G a kormány, H az állam élére. A név és a tisztséget viselő személy együtt változik;
- * a távozó valós személyről csak semleges, szimulációként jelölt bejegyzés készül (távozott hivatalából), az ok megnevezése nélkül.
+ * a távozó valós személyről csak semleges, szimulációként jelölt bejegyzés készül, a megengedett okkal (távozott a tisztségből).
  */
 export function seatRuler(w: World, c: Country, a: Pol, seat: 'G' | 'H', why: string[]): void {
   if (!c.elite) seedElite(w, c); const E = c.elite!;
   if (seat === 'G') { const both = !!c.head && c.head === c.leader; seatHog(w, c, a, why); if (both) { c.head = a.name; delete c.headQ; delete c.headActing; delete c.headDoubt; } return; }
   const old = E.hos ? E.p[E.hos] : undefined; if (old === a) { c.head = a.name; return; }
-  const gone = old && old.id !== E.hog ? vacate(w, c, old, 'h', why) : '';
+  const off = old && old.id !== E.hog ? old : undefined, gone = off ? vacate(w, c, off, 'h', LEFT) : '';
   E.hos = a.id; c.head = a.name; delete c.headQ; delete c.headActing; delete c.headDoubt; car(a, w.day, 'H'); if (a.role !== 'L') { a.role = 'H'; a.since = w.day; }
-  logE(w, c, 'head', `${cap(NM(c.id))}: az új ${c.inst.head.title} ${fict(a)}${gone}`, why, a.party, old ? [a.id, old.id] : [a.id]);
+  freshTerm(w, c, a.party);
+  logE(w, c, 'head', `${cap(NM(c.id))}: az új ${c.inst.head.title} ${fict(a)}${gone}`, after(off, 'államfő', LEFT, why), a.party, old ? [a.id, old.id] : [a.id]);
 }
 /**
  * Törés (megsemmisített választás, rendkívüli jogrend) a hivatalban lévő kormányoldal alatt: az új rendet a program soha nem köti valós személyhez. Ha a hatalom birtokosa a kezdőnapról ismert valós személy,
  * semleges bejegyzéssel távozik, és a kormányoldal egy kitalált politikusa veszi át a tisztséget; a kormány ugyanaz marad. `seat`: a hatalom birtokosa az államfő (H, ilyenkor a kormányfő is) vagy a kormányfő (G).
- * A választott (nem örökletes) államfői tisztség valós betöltője mindkét esetben távozik; ha a tisztség nem a hatalomé (G), az utód pártsemleges.
+ * A választott (nem örökletes) államfői tisztség valós betöltője mindkét esetben távozik; ha a tisztség nem a hatalomé (G), az utód pártsemleges. Az államfői megbízatás vége marad,
+ * de az új személy első megbízatását tölti, és a jelölő pártja az utódé (a kormányoldal vezető pártja): enélkül az utód az előd megkezdett ciklusait és jelölő pártját örökölte.
  */
 export function stepAside(w: World, c: Country, seat: 'H' | 'G'): void {
   const E = c.elite; if (!E || isNation(w, c.id)) return; const r = rngOf(w, 'elite'), why = ['személycsere a kormányoldalon belül (szimulált esemény)'];
-  const p = [...c.parties].filter((q) => q.inGov && eligible(q)).sort((a, b) => b.seats - a.seats || (a.id < b.id ? -1 : 1))[0];
+  const p = [...c.parties].filter((q) => q.inGov && eligible(q)).sort((a, b) => b.seats - a.seats || (a.id < b.id ? -1 : 1))[0], until = c.headUntil, holder = E.hos ?? E.hog;
   // A nem örökletes államfői tisztség valós betöltője akkor is távozik, ha a hatalom a kormányfőnél van (seat = G): a törés utáni rend egyik csúcstisztségét sem köti a program valós személyhez.
   // Az uralkodó marad: a trónváltás nem a kormányoldal döntése, és a program nem talál ki lemondást.
   if (E.hos && E.hos !== E.hog && E.p[E.hos]?.q && c.inst.head.by !== 'hereditary') { const hw = seat === 'H' ? why : ['változás az államfői tisztségben (szimulált esemény)'];
     if (p) { c.head = headOf(w, c, p.id, seat === 'G', hw); delete c.headQ; delete c.headActing; delete c.headDoubt; } else seatRuler(w, c, figure(w, c, r, 'H'), 'H', hw); }
   if (E.hog && E.p[E.hog]?.q) seatRuler(w, c, p ? ensured(w, c, p, r) : figure(w, c, r, 'G'), 'G', why);
+  if (until != null && (E.hos ?? E.hog) !== holder) { freshTerm(w, c, p?.id, true); c.headUntil = until; }
 }
 const ensured = (w: World, c: Country, p: LightParty, r: Rng): Pol => (p.leader && c.elite!.p[p.leader]?.party === p.id ? c.elite!.p[p.leader] : ensureLeader(w, c, p, r));
 /** Az államfői tisztség megszűnése vagy megüresedése (például az uralkodó távozása köztársaság kikiáltásakor): a név törlődik, a személy semleges bejegyzéssel távozik. */
-export function unseatHead(w: World, c: Country, why: string[]): void {
-  const E = c.elite, old = E?.hos ? E.p[E.hos] : undefined; if (E && old && old.id !== E.hog) vacate(w, c, old, 'h', why, true);
-  if (E) delete E.hos; delete c.head; delete c.headQ; delete c.headActing; delete c.headDoubt;
+export function unseatHead(w: World, c: Country): void {
+  const E = c.elite, old = E?.hos ? E.p[E.hos] : undefined; if (E && old && old.id !== E.hog) vacate(w, c, old, 'h', LEFT, true);
+  if (E) delete E.hos; delete c.head; delete c.headQ; delete c.headActing; delete c.headDoubt; if (!c.inst.rules) { delete c.headUntil; delete c.headTerms; delete c.headParty; } // a betöltetlen tisztségnek nincs megbízatása
 }
 /** Kitalált szereplő kikerül a hatalmi körből (leváltás, bukás): visszavonultként marad a krónikában. */
 export function dismiss(w: World, c: Country, a: Pol, why: string[], quiet = false): void {
@@ -450,17 +481,31 @@ export function eliteAfterElection(w: World, c: Country, p: LightParty, o: { was
 }
 
 /**
- * Valós kormányfő semleges távozása választott rendszerben: az esély a hivatali időből és a kormány vezető pártjának visszaeséséből adódik. Az utód a párt elnöke.
- * Elnöki rendszerben a megbízatás a választásig szól: ott a kérdés csak a választás utáni fél évben dől el (a hosszabb ideje hivatalban lévő elnök nagyobb eséllyel nem folytatja).
+ * A dokumentált kormányfői tisztség rendes forgása: évi esély rendszertípusonként, a választáson, a pártelnökváltáson és a hatalmi fordulatokon kívül. TISZTSÉGI szabály, nem a személyről szól: egyetlen bemenete az ország
+ * kormányformája (sem a személy, sem a hivatali ideje, sem a párt támogatottsága nem számít bele). Levezetés (docs/TESZTEREDMENYEK.md, „A dokumentált kormányfők hivatali ideje”): a játék keltezett tisztségtáblájában
+ * (data/people/world.json, 2017–2026) a kormányfők évi kilépési rátája mínusz az, amit a szimuláció a többi úton már előállít. Parlamentáris: 22,4% − 8,6%; félelnöki: 44,0% − 17,3%; elnöki, külön kormányfővel: 17,7% − 8,8%.
+ * A mért ráta a hivatali idővel nem változik kimutathatóan (0–6 év: 23%, 6 év felett: 21%), ezért az esély állandó. Ahol az elnök maga a kormányfő, a megbízatás a határidejéig szól (constitution.ts: headElection);
+ * a 2-nél magasabb rezsimtípusokban a kormányfő sorsáról a hatalmi kör modellje dönt (court.ts).
  */
+export const OFFICE_EXIT = { parl: 0.137, semi: 0.267, pres: 0.089 };
+export function officeExit(c: Country, /** a játszott országban az államfő a teljes modell szereplője, ezért a hívó mondja meg, hogy az elnök maga a kormányfő-e; a hatalmi kör modellje ott nem fut, ezért a szabály a versengő rendszerre (3) is érvényes (a mért és a szimulált ráta különbsége ott is ekkora: 12,9%) */ home?: { same: boolean }): number {
+  const P = c.pol, s = c.inst.system; if (!P || P.junta || P.unel || P.regime > (home ? 3 : 2) || !elected(c) || c.inst.rules?.head.by === 'college') return 0;
+  return s === 'semipresidential' ? OFFICE_EXIT.semi : s === 'presidential' ? ((home ? home.same : !c.head || c.head === c.leader) ? 0 : OFFICE_EXIT.pres) : OFFICE_EXIT.parl;
+}
+/**
+ * Határidő nélküli (élethossziglani vagy meg nem szabott idejű) tisztség megüresedésének évi esélye a betöltő életkorából és a hivatalban töltött éveiből: 60 éves korig alacsony, utána gyorsan nő, 89 éves kor felett évi 26%
+ * (plusz évi 0,2 százalékpont a hivatalban töltött évenként). Kitalált és dokumentált személyre ugyanaz a szabály: a dokumentált személy születési éve adat (Wikidata), a szöveg az életkorát soha nem említi, a távozás
+ * oka nála mindig a megengedett semleges mondat, és a modell az okot (visszavonulás, lemondás, halál) nem állítja. Ismeretlen születési évnél (`age` = 0) csak a hivatali idő számít, évi 9%-os felső korláttal.
+ */
+export const lifeExit = (age: number, T: number): number => (age > 0 ? 0.004 + 0.1 * clamp((age - 60) / 18, 0, 1.6) ** 2 + 0.002 * T : Math.min(0.09, 0.008 + 0.003 * T));
+/** a fenti évi ráta esélye `months` hónapra */
+export const exitChance = (rate: number, months: number): number => 1 - dexp((-rate * months) / 12);
+/** A dokumentált kormányfői tisztség féléves kérdése (officeExit). Az utód a kormány vezető pártjának elnöke, ennek híján párt nélküli kitalált szereplő. */
 function realExit(w: World, c: Country, E: Elite, r: Rng): void {
-  const g = E.hog ? E.p[E.hog] : undefined, P = c.pol; if (!g?.q || !P || P.junta || P.unel || P.regime > 3 || !elected(c) || c.inst.rules?.head.by === 'college' || (P.rc?.own && P.rc.r === g.id)) return; // ahol a hatalom birtokosának távozásáról a hatalmi kör modellje dönt, ott nem ez a szabály érvényes
-  const lead = leadGov(c), pres = sysPres(c); if (!lead?.ideo || !eligible(lead) || (pres && w.day - c.lastElection > 200)) return;
-  const yrs = (w.day - g.since) / 365, decl = clamp(1 - lead.support / (lead.pk ?? lead.support) - 0.1, 0, 0.5), h = (pres ? 0.1 + 0.35 * clamp((yrs - 3) / 5, 0, 2) : 0.008 + 0.03 * clamp((yrs - 6) / 6, 0, 2) + 0.12 * decl) * (P.regime <= 1 ? 1 : P.regime === 2 ? 0.6 : 0.3);
-  if (r.f() >= h) return;
-  const why = [`${Math.max(1, Math.round(yrs))} éve hivatalban`, ...(decl > 0.05 ? [`a kormány vezető pártjának (${lead.short}) támogatottsága a csúcsáról ${pc(lead.pk ?? lead.support)} → ${pc(lead.support)}`] : []), pres ? 'a választás után a tisztséget a kormány vezető pártjának elnöke vette át' : 'a tisztséget a kormány vezető pártjának elnöke veszi át'];
-  const a = (lead.leader && E.p[lead.leader]?.party === lead.id ? E.p[lead.leader] : undefined) ?? ensureLeader(w, c, lead, r), name = g.name;
-  seatHog(w, c, a, why); tell(w, c, 0.4, `${cap(NM(c.id))}: ${name} távozott hivatalából, az új ${pres ? 'elnök' : 'kormányfő'} ${fict(a)}`, why);
+  const g = E.hog ? E.p[E.hog] : undefined, rate = officeExit(c); if (!g?.q || !rate || (c.pol!.rc?.own && c.pol!.rc.r === g.id)) return; // ahol a hatalom birtokosának távozásáról a hatalmi kör modellje dönt, ott nem ez a szabály érvényes
+  if (r.f() >= exitChance(rate, 6)) return;
+  const why = ['a tisztséget a kormányoldal politikusa veszi át'], name = g.name; c.leader = hogOf(w, c, leadGov(c)?.id, why);
+  tell(w, c, 0.4, `${cap(NM(c.id))}: ${name} távozott a tisztségből, az új kormányfő ${fict(E.p[E.hog!])}`, after(g, 'kormányfő', LEFT, why));
 }
 
 /** Féléves lépés országonként: visszavonulás, utánpótlás, kihívás tartós visszaesés után, új áramlat, szakadás, átlépés. Minden esély az állapotból számolt. */

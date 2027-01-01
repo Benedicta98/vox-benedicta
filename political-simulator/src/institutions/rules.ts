@@ -66,16 +66,19 @@ export function headTermEnd(inst: InstitutionSpec, since: number): number {
 }
 /**
  * A kezdőnapon hivatalban lévő államfő megbízatásának vége és megkezdett ciklusainak száma a dokumentált hivatalba lépésből (data/people/world.json):
- * a megbízatás a legutóbbi hivatalba lépés évfordulóin újul meg. Ha nincs dokumentált adat, null.
+ * a megbízatás a legutóbbi hivatalba lépés évfordulóin újul meg. Ha nincs dokumentált adat, null. `q`: csak ennek a személynek a sorai számítanak (ahol a forrás több, egymást átfedő bejegyzést ad a tisztségre).
  */
-export function headTermAt(id: string, inst: InstitutionSpec, startIso: string, startDay: number, parse: (s: string) => number): { until: number; terms: number } | null {
+export function headTermAt(id: string, inst: InstitutionSpec, startIso: string, startDay: number, parse: (s: string) => number, q?: string): { until: number; terms: number } | null {
   // elnöki rendszerben az államfő egyben kormányfő: ha az államfői sor hiányzik (korábbi kezdőnap), a kormányfői sor adja a megbízatást
-  const at = (k: string) => (WORLD.offices[id] ?? []).filter((r) => r[0] === k && r[2] <= startIso && (!r[3] || r[3] > startIso)).sort((a, b) => (a[2] < b[2] ? 1 : -1))[0];
+  const at = (k: string) => (WORLD.offices[id] ?? []).filter((r) => r[0] === k && (!q || r[1] === q) && r[2] <= startIso && (!r[3] || r[3] > startIso)).sort((a, b) => (a[2] < b[2] ? 1 : -1))[0];
   const cur = at('hos') ?? (inst.system === 'presidential' ? at('hog') : undefined); if (!cur) return null;
   const term = inst.head.termMonths, from = parse(cur[2] as string); let until = addMonths(from, term), k = 1; while (until <= startDay) { until = addMonths(until, term); k++; }
-  // ugyanannak a személynek a korábbi, megszakított hivatali időszakai is ciklusnak számítanak; elnöki rendszerben az államfő egyben kormányfő, ott a kormányfői sorok is ezt mutatják
-  const seen = new Set<string>([cur[2] as string]), pres = inst.system === 'presidential';
-  for (const r of WORLD.offices[id] ?? []) if ((r[0] === 'hos' || (pres && r[0] === 'hog')) && r[1] === cur[1] && r[3] && (r[3] as string) <= (cur[2] as string) && !seen.has(r[2] as string)) { seen.add(r[2] as string); k += Math.max(1, Math.round((parse(r[3] as string) - parse(r[2] as string)) / (term * 30.44))); }
+  // Ugyanannak a személynek a korábbi, megszakított hivatali időszakai is ciklusnak számítanak. A kormányfői sorok csak ott, ahol az elnök maga a kormányfő (a mostani kormányfői sor is az övé, vagy a forrás az elnökséget
+  // csak kormányfői sorként adja meg): egy korábbi miniszterelnökség más elnök alatt nem elnöki ciklus. Ugyanaz az időszak a kétféle sorban (akár eltérő kezdőnappal) egyszer számít.
+  const hog = inst.system === 'presidential' && (cur[0] === 'hog' || at('hog')?.[1] === cur[1]), spans: [string, string][] = [];
+  for (const r of WORLD.offices[id] ?? []) { const a = r[2] as string, b = r[3] as string | null;
+    if ((r[0] !== 'hos' && !(hog && r[0] === 'hog')) || r[1] !== cur[1] || !b || b > (cur[2] as string) || spans.some(([x, y]) => a < y && x < b)) continue;
+    spans.push([a, b]); k += Math.max(1, Math.round((parse(b) - parse(a)) / (term * 30.44))); }
   return { until, terms: k };
 }
 /** a felsőház saját naptárú (az alsóháztól független) választásának következő napja */

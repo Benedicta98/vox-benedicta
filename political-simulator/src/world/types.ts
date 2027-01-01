@@ -21,7 +21,7 @@ export interface InstitutionSpec {
   lower: ChamberSpec; upper: ChamberSpec | null;
   electoral: { kind: ElectoralKind; formula: 'dhondt' | 'saintelague' | 'hare' | 'droop'; threshold: number; smcSeats: number; listSeats: number; winnerCompensation: boolean };
   /** az államfő választása */
-  head: { title: string; by: 'people' | 'parliament' | 'hereditary' | 'appointed'; termMonths: number; veto: 'none' | 'suspensive' | 'strong' };
+  head: { title: string; by: 'people' | 'parliament' | 'hereditary' | 'appointed'; termMonths: number; veto: 'none' | 'suspensive' | 'strong'; /** az egymást követő megbízatások száma, ha eltér az általános kettőtől (modul nélküli ország) */ maxTerms?: number };
   pmTitle: string;
   /** kormányalakítás többsége, bizalmatlansági indítvány típusa */
   investiture: 'all' | 'present' | 'none'; noConfidence: 'constructive' | 'simple' | 'none';
@@ -463,6 +463,8 @@ export interface Court { hot?: number }
 export interface World { demo3?: number[] }
 /** K11 – a dokumentált felfüggesztett rendek beállítása megtörtént (seed.ts: ensurePolity). Régi mentésben hiányzik: az első lépés pótolja. */
 export interface World { sus0?: 1 }
+/** A modul nélküli országok hivatalban lévő államfőinek megbízatási határideje beállt (constitution.ts: seedHeadTerms). Régi mentésben hiányzik: az első lépés egyszer pótolja. */
+export interface World { hdt?: 1 }
 /** A kormányoldal intézményi hatása a legutóbbi besorolásváltás óta kormányonként (gn: a kormány sorszáma, n: a pártjai, dn és up: a leépített, illetve helyreállított összeg): a besorolásváltás oka azt a kormányt nevezi meg, amelyik alatt
  *  a változás történt (regime.ts: whoDid). Régi mentésben hiányzik. */
 export interface Polity { gl?: { gn: number; n: string; dn: number; up: number }[] }

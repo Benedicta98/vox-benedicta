@@ -1,0 +1,1128 @@
+{
+ "meta": {
+  "source": "Wikipedia (English): List of political term limits",
+  "url": "https://en.wikipedia.org/w/index.php?title=List_of_political_term_limits&oldid=1390978808",
+  "revid": 1390978808,
+  "revised": "2026-12-11T19:24:09Z",
+  "licence": "CC BY-SA 4.0",
+  "note": "Másodlagos forrás. A `max` az egymást követő megbízatások megengedett száma (0: nincs korlát vagy nincs megbízatási idő); a `text` a szócikk eredeti szövege."
+ },
+ "rows": {
+  "AFG": {
+   "max": 0,
+   "title": "Supreme Leader",
+   "text": "No set terms (life tenure)"
+  },
+  "AGO": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 2021 constitutional reform"
+  },
+  "ALB": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "ARE": {
+   "max": 0,
+   "years": 5,
+   "title": "President",
+   "text": "Unlimited 5-year terms"
+  },
+  "ARG": {
+   "max": 2,
+   "years": 4,
+   "title": "President",
+   "text": "Two consecutive 4-year terms"
+  },
+  "ARM": {
+   "max": 1,
+   "years": 7,
+   "title": "President",
+   "text": "One 7-year term"
+  },
+  "ATG": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "AUS": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "AUT": {
+   "max": 2,
+   "years": 6,
+   "title": "President",
+   "text": "Two consecutive 6-year terms"
+  },
+  "AZE": {
+   "max": 0,
+   "years": 7,
+   "title": "President",
+   "text": "Unlimited 7-year terms"
+  },
+  "BDI": {
+   "max": 2,
+   "years": 7,
+   "title": "President",
+   "text": "Two 7-year terms, since 2018 constitutional reform"
+  },
+  "BEL": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "BEN": {
+   "max": 2,
+   "years": 7,
+   "title": "President",
+   "text": "Two 7-year terms, since 2025 constitutional reform"
+  },
+  "BFA": {
+   "max": 0,
+   "title": "President",
+   "text": "No set terms (transitional)"
+  },
+  "BGD": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "BGR": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "BHR": {
+   "max": 0,
+   "title": "King",
+   "text": "No set terms (hereditary succession)"
+  },
+  "BHS": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "BIH": {
+   "max": 2,
+   "years": 4,
+   "title": "Presidency members",
+   "text": "Two 4-year terms, reeligible after four years"
+  },
+  "BLR": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms (since 2022)"
+  },
+  "BLZ": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "BOL": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "BRA": {
+   "max": 2,
+   "years": 4,
+   "title": "President",
+   "text": "Two consecutive 4-year terms"
+  },
+  "BRB": {
+   "max": 2,
+   "years": 4,
+   "title": "President",
+   "text": "Two 4-year terms"
+  },
+  "BRN": {
+   "max": 0,
+   "title": "Sultan",
+   "text": "No set terms (hereditary succession)"
+  },
+  "BTN": {
+   "max": 0,
+   "title": "King",
+   "text": "No set terms (hereditary succession)"
+  },
+  "BWA": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 1998 constitutional reform"
+  },
+  "CAF": {
+   "max": 0,
+   "years": 7,
+   "title": "President",
+   "text": "Unlimited 7-year terms, since 2023 constitutional referendum"
+  },
+  "CAN": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "CHE": {
+   "max": 1,
+   "years": 1,
+   "title": "President of the Confederation",
+   "text": "Unlimited non-consecutive 1-year terms"
+  },
+  "CHL": {
+   "max": 1,
+   "years": 4,
+   "title": "President",
+   "text": "Unlimited non-consecutive 4-year terms"
+  },
+  "CHN": {
+   "max": 0,
+   "years": 5,
+   "title": "General Secretary",
+   "text": "Unlimited 5-year terms"
+  },
+  "CIV": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 2016 constitutional reform"
+  },
+  "CMR": {
+   "max": 0,
+   "years": 7,
+   "title": "President",
+   "text": "Unlimited 7-year terms, since 2008 constitutional reform"
+  },
+  "COD": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 2005 constitutional referendum"
+  },
+  "COG": {
+   "max": 3,
+   "years": 5,
+   "title": "President",
+   "text": "Three 5-year terms, since 2015 constitutional referendum"
+  },
+  "COL": {
+   "max": 1,
+   "years": 4,
+   "title": "President",
+   "text": "One 4-year term"
+  },
+  "COM": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 2019 constitutional reform"
+  },
+  "CPV": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "CRI": {
+   "max": 1,
+   "years": 4,
+   "title": "President",
+   "text": "Unlimited non-consecutive 4-year terms, since 2005 constitutional reform"
+  },
+  "CUB": {
+   "max": 2,
+   "years": 5,
+   "title": "First Secretary",
+   "text": "Two 5-year terms"
+  },
+  "CYP": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two consecutive 5-year terms, since 2019 constitutional reform"
+  },
+  "CZE": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two consecutive 5-year terms"
+  },
+  "DEU": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two consecutive 5-year terms"
+  },
+  "DJI": {
+   "max": 0,
+   "years": 5,
+   "title": "President",
+   "text": "Unlimited 5-year terms, since 2010 constitutional reform"
+  },
+  "DMA": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "DNK": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "DOM": {
+   "max": 2,
+   "years": 4,
+   "title": "President",
+   "text": "Two 4-year terms"
+  },
+  "DZA": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 2016 constitutional reform"
+  },
+  "ECU": {
+   "max": 2,
+   "years": 4,
+   "title": "President",
+   "text": "Two 4-year terms"
+  },
+  "EGY": {
+   "max": 2,
+   "years": 6,
+   "title": "President",
+   "text": "Two 6-year terms, since 2019 constitutional referendum"
+  },
+  "ERI": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, as per unenforced constitution (no set terms in practice)"
+  },
+  "ESP": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "EST": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "ETH": {
+   "max": 2,
+   "years": 6,
+   "title": "President",
+   "text": "Two 6-year terms, since 1987 constitutional reform"
+  },
+  "FIN": {
+   "max": 2,
+   "years": 6,
+   "title": "President",
+   "text": "Two consecutive 6-year terms"
+  },
+  "FJI": {
+   "max": 2,
+   "years": 3,
+   "title": "President",
+   "text": "Two 3-year terms"
+  },
+  "FRA": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two consecutive 5-year terms (since 2008 constitutional reform)"
+  },
+  "FSM": {
+   "max": 2,
+   "years": 4,
+   "title": "President",
+   "text": "Two 4-year terms"
+  },
+  "GAB": {
+   "max": 2,
+   "years": 7,
+   "title": "President",
+   "text": "Two 7-year terms, since 2024 constitutional referendum"
+  },
+  "GBR": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "GEO": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "GHA": {
+   "max": 2,
+   "years": 4,
+   "title": "President",
+   "text": "Two 4-year terms, since 1992 constitutional referendum"
+  },
+  "GIN": {
+   "max": 2,
+   "years": 7,
+   "title": "President",
+   "text": "Two 7-years terms, since 2025 constitutional referendum"
+  },
+  "GMB": {
+   "max": 0,
+   "years": 5,
+   "title": "President",
+   "text": "Unlimited 5-year terms, since 1996 constitutional reform"
+  },
+  "GNB": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 1996 constitutional reform"
+  },
+  "GNQ": {
+   "max": 2,
+   "years": 7,
+   "title": "President",
+   "text": "Two 7-year terms, since 2011 constitutional reform"
+  },
+  "GRC": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "GRD": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "GTM": {
+   "max": 1,
+   "years": 4,
+   "title": "President",
+   "text": "One 4-year term"
+  },
+  "GUY": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "HND": {
+   "max": 2,
+   "years": 4,
+   "title": "President",
+   "text": "Two 4-year terms"
+  },
+  "HRV": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "HTI": {
+   "max": 1,
+   "years": 5,
+   "title": "President",
+   "text": "Two non-consecutive 5-year terms"
+  },
+  "HUN": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "IDN": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "IND": {
+   "max": 0,
+   "years": 5,
+   "title": "President",
+   "text": "Unlimited 5-year terms"
+  },
+  "IRL": {
+   "max": 2,
+   "years": 7,
+   "title": "President",
+   "text": "Two 7-year terms"
+  },
+  "IRN": {
+   "max": 0,
+   "title": "Supreme Leader",
+   "text": "No set terms (life tenure)"
+  },
+  "IRQ": {
+   "max": 2,
+   "years": 4,
+   "title": "President",
+   "text": "Two 4-year terms"
+  },
+  "ISL": {
+   "max": 0,
+   "years": 4,
+   "title": "President",
+   "text": "Unlimited 4-year terms"
+  },
+  "ISR": {
+   "max": 1,
+   "years": 7,
+   "title": "President",
+   "text": "One 7-year term"
+  },
+  "ITA": {
+   "max": 0,
+   "years": 7,
+   "title": "President",
+   "text": "Unlimited 7-year terms"
+  },
+  "JAM": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "JOR": {
+   "max": 0,
+   "title": "King",
+   "text": "No set terms (hereditary succession)"
+  },
+  "JPN": {
+   "max": 0,
+   "title": "Emperor",
+   "text": "No set terms (hereditary succession)"
+  },
+  "KAZ": {
+   "max": 1,
+   "years": 7,
+   "title": "President",
+   "text": "One 7-year term"
+  },
+  "KEN": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 2010 constitutional reform"
+  },
+  "KGZ": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "KHM": {
+   "max": 0,
+   "title": "King",
+   "text": "No set terms (elected for life)"
+  },
+  "KIR": {
+   "max": 3,
+   "years": 4,
+   "title": "President",
+   "text": "Three 4-year terms"
+  },
+  "KNA": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "KOR": {
+   "max": 1,
+   "years": 5,
+   "title": "President",
+   "text": "One 5-year term"
+  },
+  "KOS": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "KWT": {
+   "max": 0,
+   "title": "Emir",
+   "text": "No set terms (hereditary succession)"
+  },
+  "LAO": {
+   "max": 0,
+   "years": 5,
+   "title": "General Secretary",
+   "text": "Unlimited 5-year terms"
+  },
+  "LBN": {
+   "max": 1,
+   "years": 6,
+   "title": "President",
+   "text": "Unlimited non-consecutive 6-year terms"
+  },
+  "LBR": {
+   "max": 2,
+   "years": 6,
+   "title": "President",
+   "text": "Two 6-year terms, since 1986 constitutional referendum"
+  },
+  "LBY": {
+   "max": 0,
+   "title": "Chairman of the Presidential Council",
+   "text": "No set terms (transitional)"
+  },
+  "LCA": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "LIE": {
+   "max": 0,
+   "title": "Prince",
+   "text": "No set terms (hereditary succession)"
+  },
+  "LKA": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "LSO": {
+   "max": 0,
+   "title": "King",
+   "text": "No set terms (hereditary succession)"
+  },
+  "LTU": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "LUX": {
+   "max": 0,
+   "title": "Grand Duke / Grand Duchess",
+   "text": "No set terms (hereditary succession)"
+  },
+  "LVA": {
+   "max": 2,
+   "years": 4,
+   "title": "President",
+   "text": "Two 4-year terms"
+  },
+  "MAR": {
+   "max": 0,
+   "title": "King",
+   "text": "No set terms (hereditary succession)"
+  },
+  "MCO": {
+   "max": 0,
+   "title": "Prince / Princess",
+   "text": "No set terms (hereditary succession)"
+  },
+  "MDA": {
+   "max": 2,
+   "years": 4,
+   "title": "President",
+   "text": "Two consecutive 4-year terms"
+  },
+  "MDG": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 1992 constitutional referendum"
+  },
+  "MDV": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 1998"
+  },
+  "MEX": {
+   "max": 1,
+   "years": 6,
+   "title": "President",
+   "text": "One 6-year term"
+  },
+  "MHL": {
+   "max": 2,
+   "years": 4,
+   "title": "President",
+   "text": "Two 4-year terms"
+  },
+  "MKD": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "MLI": {
+   "max": 0,
+   "title": "President",
+   "text": "No set terms (transitional)"
+  },
+  "MLT": {
+   "max": 1,
+   "years": 5,
+   "title": "President",
+   "text": "One 5-year term"
+  },
+  "MMR": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "MNE": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "MNG": {
+   "max": 1,
+   "years": 6,
+   "title": "President",
+   "text": "One 6-year term (Two 4-year terms until 2021)"
+  },
+  "MOZ": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 2004 constitutional reform"
+  },
+  "MRT": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 1991 constitutional referendum"
+  },
+  "MUS": {
+   "max": 0,
+   "years": 5,
+   "title": "President",
+   "text": "Unlimited 5-year terms, since 1991 constitutional reform"
+  },
+  "MWI": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 1995 constitutional referendum"
+  },
+  "MYS": {
+   "max": 1,
+   "years": 5,
+   "title": "King",
+   "text": "Unlimited non-consecutive 5-year terms"
+  },
+  "NAM": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 1999 constitutional reform"
+  },
+  "NER": {
+   "max": 0,
+   "title": "President",
+   "text": "No set terms (transitional)"
+  },
+  "NGA": {
+   "max": 2,
+   "years": 4,
+   "title": "President",
+   "text": "Two 4-year terms, since 1999 constitutional reform"
+  },
+  "NIC": {
+   "max": 0,
+   "years": 5,
+   "title": "President",
+   "text": "Unlimited 5-year terms"
+  },
+  "NLD": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "NOR": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "NPL": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "NRU": {
+   "max": 2,
+   "years": 3,
+   "title": "President",
+   "text": "Two 3-year terms"
+  },
+  "NZL": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "OMN": {
+   "max": 0,
+   "title": "Sultan",
+   "text": "No set terms (hereditary succession)"
+  },
+  "PAK": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "PAN": {
+   "max": 1,
+   "years": 5,
+   "title": "President",
+   "text": "Two non-consecutive 5-year terms"
+  },
+  "PER": {
+   "max": 1,
+   "years": 5,
+   "title": "President",
+   "text": "Unlimited non-consecutive 5-year terms"
+  },
+  "PHL": {
+   "max": 1,
+   "years": 6,
+   "title": "President",
+   "text": "One 6-year term"
+  },
+  "PLW": {
+   "max": 2,
+   "years": 4,
+   "title": "President",
+   "text": "Two 4-year terms"
+  },
+  "PNG": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "POL": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "PRK": {
+   "max": 0,
+   "years": 5,
+   "title": "General Secretary",
+   "text": "Unlimited 5-year terms"
+  },
+  "PRT": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two consecutive 5-year terms"
+  },
+  "PRY": {
+   "max": 1,
+   "years": 5,
+   "title": "President",
+   "text": "One 5-year term"
+  },
+  "QAT": {
+   "max": 0,
+   "title": "Emir",
+   "text": "No set terms (hereditary succession)"
+  },
+  "ROU": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "RUS": {
+   "max": 2,
+   "years": 6,
+   "title": "President",
+   "text": "Two 6-year terms"
+  },
+  "RWA": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 2015 constitutional reform"
+  },
+  "SAU": {
+   "max": 0,
+   "title": "King",
+   "text": "No set terms (hereditary succession)"
+  },
+  "SDN": {
+   "max": 0,
+   "title": "President",
+   "text": "No set terms (transitional)"
+  },
+  "SDS": {
+   "max": 0,
+   "years": 4,
+   "title": "President",
+   "text": "Unlimited 4-year terms"
+  },
+  "SEN": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 2016 constitutional reform"
+  },
+  "SGP": {
+   "max": 0,
+   "years": 6,
+   "title": "President",
+   "text": "Unlimited 6-year terms"
+  },
+  "SLB": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "SLE": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 1991 constitutional referendum"
+  },
+  "SLV": {
+   "max": 0,
+   "years": 6,
+   "title": "President",
+   "text": "Unlimited 6-year terms"
+  },
+  "SMR": {
+   "max": 1,
+   "years": 0.5,
+   "title": "Captains Regent",
+   "text": "Unlimited non-consecutive 6-month terms, but an outgoing Captain Regent cannot be re-elected for three years."
+  },
+  "SOM": {
+   "max": 2,
+   "years": 4,
+   "title": "President",
+   "text": "Two 4-year terms, since 1991 constitutional referendum"
+  },
+  "SRB": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "STP": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 2003 constitution reform"
+  },
+  "SUR": {
+   "max": 0,
+   "years": 5,
+   "title": "President",
+   "text": "Unlimited 5-year terms"
+  },
+  "SVK": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two consecutive 5-year terms"
+  },
+  "SVN": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "SWE": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "SWZ": {
+   "max": 0,
+   "title": "King",
+   "text": "No set terms (hereditary succession)"
+  },
+  "SYC": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 2016 constitutional reform"
+  },
+  "SYR": {
+   "max": 0,
+   "title": "President",
+   "text": "No set terms (transitional)"
+  },
+  "TCD": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 2023 constitutional reform"
+  },
+  "TGO": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 2019 constitutional reform"
+  },
+  "THA": {
+   "max": 0,
+   "title": "King",
+   "text": "No set terms (hereditary succession)"
+  },
+  "TJK": {
+   "max": 2,
+   "years": 7,
+   "title": "President",
+   "text": "Two 7-year terms"
+  },
+  "TKM": {
+   "max": 0,
+   "years": 7,
+   "title": "President",
+   "text": "Unlimited 7-year terms"
+  },
+  "TLS": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "TON": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "TTO": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "TUN": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 2014 constitutional referendum"
+  },
+  "TUR": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms"
+  },
+  "TUV": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "TWN": {
+   "max": 2,
+   "years": 4,
+   "title": "President",
+   "text": "Two consecutive 4-year terms, since 1994"
+  },
+  "TZA": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 1977 constitutional reform"
+  },
+  "UGA": {
+   "max": 0,
+   "years": 5,
+   "title": "President",
+   "text": "Unlimited 5-year terms, since 2005 constitutional reform"
+  },
+  "UKR": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two consecutive 5-year terms"
+  },
+  "URY": {
+   "max": 1,
+   "years": 5,
+   "title": "President",
+   "text": "Unlimited non-consecutive 5-year terms"
+  },
+  "USA": {
+   "max": 2,
+   "years": 4,
+   "title": "President",
+   "text": "Two 4-year terms, except after succeeding to the Presidency and serving more than two years, in which case only one subsequent four-year term is permitted (see Twenty-second Amendment)."
+  },
+  "UZB": {
+   "max": 2,
+   "years": 7,
+   "title": "President",
+   "text": "Two 7-year terms, since 2023 constitutional reform"
+  },
+  "VCT": {
+   "max": 0,
+   "title": "King / Queen",
+   "text": "No set terms (hereditary succession)"
+  },
+  "VEN": {
+   "max": 0,
+   "years": 6,
+   "title": "President",
+   "text": "Unlimited 6-year terms, since 2009 constitutional referendum"
+  },
+  "VNM": {
+   "max": 0,
+   "years": 5,
+   "title": "General Secretary",
+   "text": "Unlimited 5-year terms (in practice two 5-years terms)"
+  },
+  "VUT": {
+   "max": 1,
+   "years": 5,
+   "title": "President",
+   "text": "One 5-year term"
+  },
+  "WSM": {
+   "max": 2,
+   "years": 5,
+   "title": "Chief of State",
+   "text": "Two 5-year terms"
+  },
+  "YEM": {
+   "max": 0,
+   "title": "Chairman of the Presidential Leadership Council",
+   "text": "No set terms (transitional)"
+  },
+  "ZAF": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 1996 constitutional referendum"
+  },
+  "ZMB": {
+   "max": 2,
+   "years": 5,
+   "title": "President",
+   "text": "Two 5-year terms, since 2006 constitutional reform"
+  },
+  "ZWE": {
+   "max": 2,
+   "years": 7,
+   "title": "President",
+   "text": "Two 7-year terms, since 2026 constitutional amendment"
+  }
+ }
+}

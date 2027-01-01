@@ -64,9 +64,10 @@ test('ismételhetőség és változatosság: azonos mag azonos hatalmi kört ad,
   const a = game('udvar-b'), b = game('udvar-b'), c = game('udvar-c'), snap = (w: World): string => JSON.stringify(others(w).map((x) => [x.id, x.pol!.rc]));
   assert.equal(snap(a), snap(b)); run(a, 2); run(b, 2); assert.equal(snap(a), snap(b), 'két év után is azonos');
   const a0 = game('udvar-b'); let diff = 0, n = 0;
-  for (const x of others(a0)) { const p = x.pol!.rc, q = c.countries[x.id].pol!.rc; if (!p || !q) continue; n++; assert.deepEqual(p.b.map((y) => y.k), q.b.map((y) => y.k), `${x.id}: a tömbszerkezet a rendszer jellegéből következik, nem a magból`);
+  /* csak azonos jellegű rendszerek vethetők össze: ha az egyik világban az első hónapban katonai hatalomátvétel történt (a jelleg megváltozott), a tömbszerkezet is más */
+  for (const x of others(a0)) { const p = x.pol!.rc, q = c.countries[x.id].pol!.rc; if (!p || !q || p.sig !== q.sig || p.seat !== q.seat) continue; n++; assert.deepEqual(p.b.map((y) => y.k), q.b.map((y) => y.k), `${x.id}: a tömbszerkezet a rendszer jellegéből következik, nem a magból`);
     if (p.b.some((y, i) => Math.abs(y.w - q.b[i].w) > 0.01 || Math.abs(y.loy - q.b[i].loy) > 0.02 || Math.abs(y.st - q.b[i].st) > 0.02)) diff++; }
-  assert.ok(n >= 80 && diff / n > 0.95, `más magnál eltérő hatalmi kör: ${diff}/${n}`);
+  assert.ok(n >= 76 && diff / n > 0.95, `más magnál eltérő hatalmi kör: ${diff}/${n}`);
 });
 
 test('hű tömbök és jó gazdaság mellett a rendszer és a vezetés húsz évig többnyire megmarad', () => {

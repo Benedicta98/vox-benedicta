@@ -20,19 +20,21 @@
  */
 import { isResidual } from '../world/residual.ts';
 import { isNation, usOn } from '../usa/util.ts';
-import type { ConEvent, ConKind, ConProcess, Constitution, Country, LightParty, Polity, World } from '../world/types.ts';
+import type { ConEvent, ConKind, ConProcess, Constitution, Country, LightParty, Pol, Polity, World } from '../world/types.ts';
 import type { Rng } from '../core/rng.ts';
 import { actor, rngOf, seatsOf } from '../game/context.ts';
 import { clamp } from '../core/dmath.ts';
-import { parseDay, ymd } from '../core/calendar.ts';
+import { iso, parseDay, ymd } from '../core/calendar.ts';
 import { ROW } from '../world/data.ts';
 import { NM, atWar } from '../diplomacy/state.ts';
 import { cap, inCountry, pct } from '../i18n/hungarian.ts';
 import { WORLD } from '../people/db.ts';
-import { addMonths, snapDay } from '../institutions/rules.ts';
+import { addMonths, headTermAt, snapDay } from '../institutions/rules.ts';
+import { listed } from '../institutions/derive.ts';
 import { record } from '../world/archive.ts';
 import { D, FORMS, I, SYSTEMS, scores } from './dims.ts';
-import { type Gov, addInd, crisisOf, cutInd, freshName, govOf, isElected, liftInd, logEv, tilt } from './regime.ts';
+import { type Gov, addInd, crisisOf, cutInd, freshName, govOf, isElected, liftInd, logEv, noContest, tilt } from './regime.ts';
+import { EXPIRED, LEFT, directHead, eligible, headOf, hogOf, renominate, tell, lifeExit, syncElite } from './elite.ts';
 
 const yr = (days: number): number => days / 365.25, p100 = (x: number): string => `${Math.round(x * 100)}/100`, r2 = (x: number): number => Math.round(x * 100) / 100;
 const pts = (d: number): string => `${d >= 0 ? '+' : '−'}${Math.abs(Math.round(d * 100))}`;
@@ -129,22 +131,27 @@ function crown(w: World, c: Country, C: Constitution, r: Rng, g: Gov): void {
   co[1] = 0.998 * co[1] - (g.party ? 0.0004 * (L[0] - 0.5) : 0); co[2] = 0.997 * co[2] + r.n(0, 0.005); co[3] *= 0.997; co[4] *= 0.995; co[5] *= 0.998;
   C.b0![0] += (c.stability - C.b0![0]) / 180;
   if (ruler(c) && !isNation(w, c.id)) { if (newEv(P, C, 'succ')) { const e = [...P.log].reverse().find((x) => x.d === P.last!.succ && (x.k === 'succ' || x.k === 'thaw' || x.k === 'purge')); C.rs = w.day; co[3] += clamp(r.n(0, 0.03), -0.06, 0.06); push(C, { d: w.day, k: 'throne', r: 'throne', t: e?.t ?? `Trónváltás ${inCountry(NM(c.id))}`, why: e?.why ?? ['utódlás az uralkodói kormányzásban'], fx: e?.fx ?? ['új uralkodó'] }); } }
-  // alkotmányos monarchiában a trónváltás esélye az uralkodás hosszából jön (az okát a modell nem állítja); közös koronánál a székhelyen dől el, és minden érintett országra érvényes
-  else if (!isNation(w, c.id) && (!C.seat || C.seat === c.id)) { const T = yr(w.day - (C.rs ?? w.day)), h = 0.0008 + 0.0045 * clamp((T - 20) / 35, 0, 1); if (r.f() < h) throne(w, c, C, r, T, h); }
+  // alkotmányos monarchiában a trónváltás esélye az uralkodó életkorából és az uralkodás hosszából jön (elite.ts: lifeExit; az okát a modell nem állítja); ismeretlen születési évnél csak az uralkodás hosszából.
+  // Közös koronánál a székhelyen dől el, és minden érintett országra érvényes.
+  else if (!isNation(w, c.id) && (!C.seat || C.seat === c.id)) { const T = yr(w.day - (C.rs ?? w.day)), a = headHolder(c), age = a?.born ? ymd(w.day).y - a.born : 0, h = age ? lifeExit(age, T) / 12 : 0.0008 + 0.0045 * clamp((T - 20) / 35, 0, 1); if (r.f() < h) throne(w, c, C, r, T, h, undefined, age > 0); }
   // (uralkodói kormányzásban is: a hatalmi kör modellje a játszott országban nem fut, ezért utódlást sem jegyez fel)
   // a játszott országban a trónöröklést a saját intézményi kódja végzi (kitalált örökös): a réteg észleli, és a hatását itt, valamint a közös korona többi országában is érvényesíti
   else if (isNation(w, c.id) && (!C.seat || C.seat === c.id) && w.nation.president && w.nation.president.since > C.at && w.nation.president.since > (C.rs ?? -1e9)) { const a = actor(w.nation, w.nation.president.actor); if (a) throne(w, c, C, r, yr(w.day - (C.rs ?? w.day)), 0, a.name); }
   C.cl = crownNow(w, c, C);
 }
-function throne(w: World, c: Country, C: Constitution, r: Rng, T: number, h: number, given?: string): void {
+function throne(w: World, c: Country, C: Constitution, r: Rng, T: number, h: number, given?: string, aged = false): void {
   const oldQ = c.headQ ?? (c.head ? undefined : c.leaderQ), oldName = c.head ?? c.leader, name = given ?? freshName(r, c), d = clamp(r.n(0, 0.035), -0.08, 0.08), bond = 0.05 * clamp(T / 25, 0, 1);
   const realms = C.seat === c.id ? Object.values(w.countries).filter((x) => x.id !== c.id && x.pol?.form === 'monarchy' && x.pol.con?.seat === c.id) : [];
+  // az utód egy nemzedékkel fiatalabb az elődjénél (22–38 évvel, de nagykorú: modellfeltevés, ugyanaz, mint a játszott országban); a játszott székhely uralkodójánál az ő születési éve
+  const prev = isNation(w, c.id) ? undefined : headHolder(c), y = ymd(w.day).y, born = given ? (actor(w.nation, w.nation.president.actor)?.born ?? 0) : prev?.born ? clamp(prev.born + r.int(22, 38), y - 75, y - 18) : 0;
   for (const x of [c, ...realms]) { const X = x.pol!.con!, dd = d - (x === c ? 0 : 0.02); if (!X.co) continue; const was = X.cl ?? 0.5; X.co[3] += dd; X.rs = w.day; X.cl = crownNow(w, x, X);
     if (!isNation(w, x.id)) { // a játszott ország uralkodója saját (kitalált) szereplő: ott csak az elfogadottság változik
       if ((oldQ && x.leaderQ === oldQ) || (!oldQ && !x.leaderQ && !x.head && x.leader === oldName)) { x.leader = name; delete x.leaderQ; delete x.leaderActing; delete x.leaderDoubt; }
-      else { x.head = name; delete x.headQ; delete x.headActing; delete x.headDoubt; } }
+      else { x.head = name; delete x.headQ; delete x.headActing; delete x.headDoubt; }
+      // a szereplők között azonnal az új uralkodó áll (a réteg havi egyeztetése egy hónapot késne); ugyanaz a személy a közös korona minden országában ugyanazzal a születési évvel
+      syncElite(w, x); const a = headHolder(x); if (a && !a.q && a.name === name && born) a.born = born; }
     const ev: Omit<ConEvent, 'd'> = { k: 'throne', r: 'throne', t: `Trónváltás ${inCountry(NM(x.id))}: új uralkodó lépett trónra`,
-      why: [given ? `${Math.round(T)} éve tartó uralkodás után utódlás a trónöröklés rendje szerint (az okát a modell nem állítja)` : `${Math.round(T)} éve tartó uralkodás után utódlás (a modell az uralkodás hosszából számol esélyt, most havi ${pct(h, 2)}; az okát nem állítja)`, ...(x === c ? [] : [`a közös korona székhelyén (${NM(c.id)}) történt trónváltás itt is érvényes`])],
+      why: [oldQ && !given ? `az előző uralkodó ${LEFT}; utódlás a trónöröklés rendje szerint (szimulált esemény)` : given ? `${Math.round(T)} éve tartó uralkodás után utódlás a trónöröklés rendje szerint (az okát a modell nem állítja)` : `${Math.round(T)} éve tartó uralkodás után utódlás (a modell ${aged ? 'az uralkodó életkorából és az uralkodás hosszából' : 'az uralkodás hosszából'} számol esélyt, most havi ${pct(h, 2)}; az okát nem állítja)`, ...(x === c ? [] : [`a közös korona székhelyén (${NM(c.id)}) történt trónváltás itt is érvényes`])],
       fx: [`az új uralkodó (kitalált szereplő): ${name}`, `a korona elfogadottsága a modellben ${pts(X.cl - was)} ponttal változott, most ${p100(X.cl)} (ebből a hosszú uralkodással járó személyes kötődés elvesztése ${pts(-bond)} pont; ez az új uralkodó alatt újra felépülhet)`] };
     if (isNation(w, x.id)) push(X, { d: w.day, ...ev }); else note(w, x, X, ev, 'throne', x === c ? 0.6 : 0.3, 0); } // a játszott országban a hírt a saját intézményi kódja adja
 }
@@ -168,22 +175,72 @@ function drop(w: World, c: Country, C: Constitution, pr: ConProcess, q: string, 
  *  különben a parlament azonnal új (kitalált) államfőt választ. */
 function headByParliament(w: World, c: Country, C: Constitution, r: Rng, until?: number, how = 'az új alkotmány szerinti első államfő: a parlament választotta'): void {
   const R = c.inst.rules, top = [...c.parties].filter((p) => p.inGov).sort((a, b) => b.seats - a.seats)[0];
-  c.inst.head = { title: 'köztársasági elnök', by: 'parliament', termMonths: 60, veto: 'suspensive' };
+  c.inst.head = { title: 'köztársasági elnök', by: 'parliament', termMonths: 60, veto: 'suspensive', maxTerms: HEAD_MAX };
   if (until !== undefined) { if (c.headUntil == null || c.headUntil < w.day) c.headUntil = until; }
   else { c.head = freshName(r, c); delete c.headQ; delete c.headActing; delete c.headDoubt; if (top) c.headParty = top.id; else delete c.headParty; c.headTerms = 1; c.headUntil = addMonths(w.day, 60);
     record(w, c.id, { day: w.day, kind: 'head', sim: true, leader: c.head, note: how }); }
   if (R) c.inst.rules = { ...clone(R), head: { by: 'assembly', body: 'a parlament', lead: 30, runoff: 0, weekday: R.cal.weekday, maxTerms: 2, neutral: true }, gov: { ...clone(R.gov), appoint: 'a köztársasági elnök', cohab: false } };
 }
-/** Modul nélküli országban: a megbízatás végén a parlament új államfőt választ (vagy újraválasztja a hivatalban lévőt); a hivatalba lépő új államfő kitalált szereplő.
- *  Modul nélküli országban államfői megbízatási határidő (headUntil) csak a rétegben létrejött tisztségnél van: ebből tudja a réteg, hogy az ő dolga (külön jelző nélkül, így mentésből is folytatható). */
-function headElection(w: World, c: Country, r: Rng): void {
-  if (c.inst.rules || c.headUntil == null || w.day < c.headUntil) return;
-  const P = c.pol!; if (c.inst.head.by !== 'parliament' || P.form !== 'republic') return;
-  if (P.junta || !isElected(c)) { c.headUntil = w.day + 365; return; } // felfüggesztett parlament: a választás elmarad
-  const stay = (c.headTerms ?? 1) < 2 && !!c.head && r.bool(clamp(0.4 + (c.satisfaction - 50) / 70, 0.12, 0.75)), top = [...c.parties].filter((p) => p.inGov).sort((a, b) => b.seats - a.seats)[0];
-  if (stay) c.headTerms = (c.headTerms ?? 1) + 1; else { c.head = freshName(r, c); delete c.headQ; delete c.headActing; delete c.headDoubt; if (top) c.headParty = top.id; c.headTerms = 1; }
-  c.headUntil = addMonths(c.headUntil, c.inst.head.termMonths || 60);
-  record(w, c.id, { day: w.day, kind: 'head', sim: true, leader: c.head, note: stay ? 'a parlament újraválasztotta' : `a parlament választotta${top ? `; ${top.short} jelöltje` : ''}` });
+/**
+ * Az államfő egymást követő megbízatásainak megengedett száma (0: nincs korlát). Sorrend: az ország saját, a szimulációban megváltozott szabálya (`inst.head.maxTerms`); az országonkénti lista (institutions/derive.ts: listed –
+ * másodlagos forrás, a szócikk változatával hivatkozva); ahol a lista nem közöl használható adatot, a játék általános szabálya: kettő (modellfeltevés, ugyanaz, mint a rétegben létrejött tisztségnél).
+ */
+const HEAD_MAX = 2;
+export const headMax = (c: Country): number => c.inst.head.maxTerms ?? listed(c.id)?.max ?? HEAD_MAX;
+/** kaphat-e újabb megbízatást az, aki `terms` megbízatást már megkezdett */
+const mayStay = (c: Country, terms: number): boolean => { const m = headMax(c); return m === 0 || terms < m; };
+/** az államfőt a parlament vagy a nép választja-e (örökletes, kinevezett tisztségnél és vallási vezetésű államban nincs államfőválasztás) */
+const electsHead = (c: Country): boolean => !c.inst.rules && (c.inst.head.by === 'parliament' || c.inst.head.by === 'people') && c.pol?.form === 'republic';
+/** az államfői tisztség betöltője: külön személy, vagy – ahol nincs külön államfő – a kormány élén álló */
+const headHolder = (c: Country): Pol | undefined => { const E = c.elite, id = c.head && c.head !== c.leader ? E?.hos : E?.hog; return id ? E!.p[id] : undefined; };
+/**
+ * A hivatalban lévő államfők megkezdett megbízatása a modul nélküli országokban, egyszer: az új játék kezdőnapján, illetve régi mentés első lépésében. A dokumentált államfő megbízatása a hivatalba lépésének évfordulóin
+ * újul meg (rules.ts: headTermAt, ugyanaz a számítás, mint az országmoduloknál): a vége és a megkezdett ciklusok száma a keltezett tisztségtáblából számított BECSLÉS (a valódi választási naptár ettől eltérhet, és a korlátot
+ * újraindító alkotmánymódosításokat a számítás nem ismeri). Az ügyvezető államfő megbízatása a hivatalba lépésétől három hónapra szól; ha ez a kezdőnapig letelt (a forrás szerint mégis hivatalban van), a kezdőnaptól számított három hónapra. Versengő rendszerben nem újul meg (headElection). Régi mentésben a szimulációban hivatalba lépett (kitalált) államfő a hivatalba lépésétől számol; a kezdőnap óta eltelt, a korábbi motorban meg nem tartott választások ciklusként számítanak.
+ */
+export function seedHeadTerms(w: World): void {
+  if (w.hdt) return; w.hdt = 1;
+  for (const c of Object.values(w.countries)) {
+    if (isNation(w, c.id) || c.headUntil != null || !electsHead(c)) continue;
+    const a = headHolder(c), own = !!c.head && c.head !== c.leader, term = c.inst.head.termMonths || 60; if (!a) continue; let h: { until: number; terms: number } | null = null;
+    if (a.q) { h = headTermAt(c.id, c.inst, iso(w.start), w.start, parseDay, a.q); if (!h) continue; // a kormány élén álló személy nem államfő, vagy nincs keltezett hivatalba lépés
+      const row = (WORLD.offices[c.id] ?? []).find((o) => o[0] === 'hos' && o[1] === a.q && o[3] == null && o[2] <= iso(w.start) && o[4]?.act); if (row) { h = { until: addMonths(parseDay(row[2]), 3), terms: 1 }; if (h.until <= w.start) h.until = w.start + 90; } }
+    else if (a.since > w.start && (own || c.inst.system === 'presidential')) h = { until: addMonths(a.since, term), terms: 1 };
+    if (!h) continue; while (h.until <= w.day) { h.until = addMonths(h.until, term); h.terms++; }
+    c.headUntil = h.until; c.headTerms = h.terms;
+  }
+}
+/**
+ * Modul nélküli országban: az államfői megbízatás végén a parlament, illetve (közvetlenül választott államfőnél) a nép új államfőt választ, vagy a megbízatások korlátján belül újabb megbízatást ad a hivatalban lévőnek.
+ * Az új államfő mindig kitalált szereplő; a távozó valós személy megbízatása lejárt, más ok nem szerepel. A határidő (headUntil) a dokumentált kezdetből (seedHeadTerms) vagy a tisztség létrejöttéből ered.
+ *  – Parlament: a kormányoldal vezető pártjának jelöltje. Félelnöki rendszerben közvetlen választás (elite.ts: directHead).
+ *  – Elnöki rendszerben a végrehajtó hatalomról továbbra is az országos választás dönt (world/diplomacy.ts: elect): a megbízatás végén ugyanannak a kormányoldalnak az új jelöltje lép hivatalba; ha az elnök a kormányfő is, vele a kormányfő is változik.
+ *  – Zárt rendszerben, ahol van választott ház, a szavazásnak nincs tétje: a megbízatás folytatódik, a megbízatások száma itt nem korlát, és a hivatalban lévő sorsáról a hatalmi kör modellje dönt (court.ts). A naptár tehát
+ *    zárt rendszerben nem vált vezetőt: az a rendszer állapotából következik. Ahol nincs választott ház (vagy katonai vezetés kormányoz), a választás elmarad, a megbízatás meghosszabbodik.
+ *  – A dokumentált ügyvezető államfő megbízatása versengő rendszerben nem újul meg: a végén a tisztséget rendesen betöltik. Zárt rendszerben róla is a hatalmi kör dönt.
+ * A megbízatások megengedett száma: headMax (országonkénti lista, ennek híján a játék általános szabálya). A megkezdett megbízatások száma a keltezett tisztségtáblából számított becslés (rules.ts: headTermAt).
+ */
+export function headElection(w: World, c: Country): void {
+  if (c.headUntil == null || w.day < c.headUntil || !electsHead(c)) return;
+  const P = c.pol!, H = c.inst.head; if (P.junta || !isElected(c)) { c.headUntil = w.day + 365; return; }
+  const r = rngOf(w, 'headterm'); // saját véletlenfolyam: az államfőválasztások nem tolják el az alkotmányos eljárások húzásait
+  const own = !!c.head && c.head !== c.leader, people = H.by === 'people', closed = noContest(c), fixed = closed || c.inst.system === 'presidential', name = own ? c.head : c.leader, place = inCountry(NM(c.id));
+  let top: LightParty | undefined = [...c.parties].filter((p) => p.inGov && eligible(p)).sort((x, y) => y.seats - x.seats || (x.id < y.id ? -1 : 1))[0], how = people ? 'közvetlen választás' : 'a parlament választotta', shares: [string, number][] | undefined;
+  // elnöki rendszerben arról, hogy a kormányoldal marad-e, az országos választás már döntött: itt csak az a kérdés, hogy ugyanazt az elnököt jelöli-e újra (ugyanaz a szabály, mint az elektori rendszerben)
+  const again = c.inst.system === 'presidential' && top ? renominate(c, top) : clamp(0.4 + (c.satisfaction - 50) / 70, 0.12, 0.75), can = mayStay(c, c.headTerms ?? 1), until = c.headUntil, real = !!(own ? c.headQ : c.leaderQ), acting = real && !!(own ? c.headActing : c.leaderActing); /* a dokumentált ügyvezető; a szimulációban hivatalba lépett ideiglenes vezető sorsa a hatalmi kör modelljéé */
+  const stay = !!name && (closed || (!acting && can && r.bool(again)));
+  if (stay) { c.headTerms = (c.headTerms ?? 1) + 1; how = closed ? 'a választásnak nem volt tétje (zárt rendszer): a megbízatás folytatódik' : people ? 'a választók újabb megbízatást adtak' : 'a parlament újraválasztotta'; }
+  else {
+    if (people && !fixed) { const v = directHead(c, r); top = v.win; shares = v.shares; how = `közvetlen választás: ${v.note}`; } else if (people) how = 'elnökválasztás: a kormányoldal új jelöltje lépett hivatalba';
+    const why = [how, ...(real || !top ? [] : [`az új ${H.title} jelölő pártja: ${top.short}`])];
+    if (own || !c.elite?.hog) { c.head = headOf(w, c, top?.id ?? '', !people, why, EXPIRED); delete c.headQ; delete c.headActing; delete c.headDoubt; }
+    else { c.leader = hogOf(w, c, top?.id, why, true, EXPIRED); if (c.head) { c.head = c.leader; delete c.headQ; delete c.headActing; delete c.headDoubt; } }
+    c.headTerms = 1; if (top) c.headParty = top.id; else delete c.headParty;
+  }
+  c.headUntil = addMonths(until, H.termMonths || 60); while (c.headUntil <= w.day) c.headUntil = addMonths(c.headUntil, H.termMonths || 60);
+  // a valós személyt követő államfő jegyzőkönyvi sora pártsemleges
+  record(w, c.id, { day: w.day, kind: 'head', sim: true, shares, leader: own ? c.head : c.leader, note: `${how}${!stay && !real && top ? `; ${top.short} jelöltje` : ''}` });
+  tell(w, c, 0.36, stay ? (closed ? `Folytatódik az államfő megbízatása ${place}` : `Újabb megbízatást kapott az államfő ${place}`) : `Új államfő ${place}: ${own ? c.head : c.leader} (kitalált szereplő)`, stay ? [how] : [...(real ? [`az előző államfő ${EXPIRED}`] : ['az államfői megbízatás lejárt']), how]);
 }
 
 // ---- az átalakulások végrehajtása (a következmények egy helyen) ----
@@ -213,7 +270,7 @@ function toMonarchy(w: World, c: Country, C: Constitution, r: Rng, absolute: boo
 }
 function toPresidential(w: World, c: Country, C: Constitution, r: Rng): string[] {
   const P = c.pol!, R = c.inst.rules;
-  c.inst.system = 'presidential'; c.inst.head = { title: 'elnök', by: 'people', termMonths: c.inst.lower.termMonths || 60, veto: 'strong' }; c.inst.pmTitle = 'elnök'; c.inst.investiture = 'none'; c.inst.noConfidence = 'none';
+  c.inst.system = 'presidential'; c.inst.head = { title: 'elnök', by: 'people', termMonths: c.inst.lower.termMonths || 60, veto: 'strong', maxTerms: HEAD_MAX }; c.inst.pmTitle = 'elnök'; c.inst.investiture = 'none'; c.inst.noConfidence = 'none';
   delete c.head; delete c.headQ; delete c.headActing; delete c.headDoubt; delete c.headUntil; delete c.headParty; delete c.headTerms;
   // országmodul: nincs külön államfőválasztás és előrehozott választás; a végrehajtó hatalmat a választáson győztes párt jelöltje egyedül gyakorolja
   if (R) { const head = { ...clone(R.head), by: 'direct' as const, dissolves: false }; delete head.rep; c.inst.rules = { ...clone(R), cal: { ...clone(R.cal), early: 'none' }, head, gov: { ...clone(R.gov), appoint: 'a megválasztott elnök maga vezeti a kormányt', cohab: false, minority: true } }; }
@@ -445,7 +502,7 @@ export function stepConstitution(w: World, c: Country): void {
     theocracyQ(w, c, C, r, g);
     if (C.pr) { if (w.day >= C.pr.due) resolve(w, c, C, r, govOf(w, c), K); }
     else { republicQ(w, c, C, r, g); restoreQ(w, c, C, r, g, K); dynastyQ(w, c, C, r, g); secularQ(w, c, C, r, g); presidentQ(w, c, C, r, g); if (!C.pr) parliamentQ(w, c, C, r, g); }
-    headElection(w, c, r);
+    headElection(w, c); // rendes esetben a hónap elején már megtörtént (regime.ts: stepPolity); itt az a tisztség kerül sorra, amelynek a határidejét ez a lépés állította be
   }
   C.at = w.day; C.sf = [P.form, c.inst.system];
 }

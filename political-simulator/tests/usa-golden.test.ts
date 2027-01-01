@@ -22,17 +22,20 @@ import { newGame, type NewGame } from '../src/game/newgame.ts'; import { tick } 
 // Szándékos motorváltozás, minden minta változott: a gyűjtősor („egyéb”, függetlenek, a pártadat nélküli országok „Egyéb erők” sora) egyetlen meghatározást kapott (world/residual.ts),
 // és egyik modellben sem kormányozhat, nem nyerhet választást, nincs elnöke; a nagyra nőtt gyűjtősorból a meglévő megújulási folyamat alapít valódi pártot (35 pártadat nélküli országban
 // ez addig soha nem történhetett meg). A játszott monarchiákban a távozó uralkodót országmodul nélkül is kitalált utód követi; ez az itteni világokat nem érinti.
+// Szándékos motorváltozás, minden minta változott: a dokumentált tisztségviselők megbízatásának vége. A modul nélküli országok választott államfőinek megbízatási határideje és ciklusszáma van
+// (a megbízatás hossza és a megengedett ciklusszám országonként forrásból: data/world/head-terms.json), a dokumentált kormányfői tisztség rendszertípusonként mért rátával forog, a határidő nélküli
+// tisztségek (uralkodók, zárt rendszerek vezetői) megüresedése az életkorból és a hivatali időből következik. A kezdőnapi minták is változtak: a határidők a kezdőnapon kerülnek az állapotba.
 // Ha egy szándékos motorváltozás miatt módosulnak, a változást indokolni kell, és a tárolt mintákat (Unreal-minták, mérések) is újra kell készíteni.
 const GOLD: Record<string, string[]> = {
-  'obs:HUN:arany-1': ['656dd40aad6d5cf9', 'd9f0ad41ee5be1d1', '5a37b75dad2cd88a'],
-  'obs:HUN:arany-2': ['9638939179ef339c', '0f4da4ebf028bba3'],
-  'obs:USA:arany-1': ['24a49426dffea9ac', '09378c931a977dc4', 'c7605a8d672dc1f9'],
-  'obs:USA:arany-2': ['ab48e3c869cdd98e', 'a77bc9d97a67d486'],
-  'obs:DEU:arany-1': ['f663965b9fed0044', '828652f89555563e', 'd7783ae24c665c5f'],
-  'obs:DEU:arany-2': ['c3d6173ce5833a08', 'd6f3a3aceed8b72e'],
-  'real:HUN:arany-3': ['aeb4da09164a5d0d', 'bdf9c220b0cabfc0'],
-  'real:USA:arany-4': ['6cf863c5a69bd2e9', 'f0a29d1aeeb2de3a'],
-  'obs:HUN:hu-2018-05:arany-5': ['c8fe1663a1d2c108', '5ba4758cac1b6de0'],
+  'obs:HUN:arany-1': ['75821e7fd574781a', 'bb6bd380f92584fa', '57808bb0fe740174'],
+  'obs:HUN:arany-2': ['7d1c90064b584b0d', '50a208a142495761'],
+  'obs:USA:arany-1': ['09533e4595f76f3b', 'be8a22838291712f', 'e37ab1484114d8f2'],
+  'obs:USA:arany-2': ['aa935d69b4acea05', '976d1bd587cd25df'],
+  'obs:DEU:arany-1': ['40efec9ec053853d', '4f1b823741895d4f', 'd64d6d716c29b86b'],
+  'obs:DEU:arany-2': ['ecc10367ab7dec34', '3d8a516273f2dc18'],
+  'real:HUN:arany-3': ['b2efda60cb9775f6', '10f989bd872b342f'],
+  'real:USA:arany-4': ['76138cac6926f77d', 'd5056178875700ad'],
+  'obs:HUN:hu-2018-05:arany-5': ['efa65c48b2d72526', 'fc8855bddfdff24d'],
 };
 type Play = (w: World, d: number) => void;
 const run = (cfg: NewGame, marks: number[], play?: Play): string[] => { const w = newGame(cfg), h: string[] = []; let d = 0; for (const m of marks) { for (; d < m; d++) { tick(w); if (play) play(w, d); } h.push(stateHash(w)); } return h; };

@@ -100,10 +100,14 @@ test('Áttérés elnöki rendszerre: csak a feltételek együttállásakor indul
 });
 
 test('Áttérés parlamentáris rendszerre: az egy kézben összpontosuló hatalmi rendszer vége utáni években, elkötelezett többséggel; a váltás után a parlament választ államfőt', () => {
-  const w = world('parlamentáris-a'), fall = (c: Country): void => { (c.pol!.last ??= {}).breakthrough = w.day - 100; c.govSince = w.day - 100; }; // az új többség a korábbi rendszer vége után alakított kormányt
-  const runs = repeat(w, 'TUR', 30, 150, (c) => { fall(c); gov(c, { share: 0.58, sup: 0.5, dem: 0.85, law: 0.8 }); });
+  // az előkészített állapotban ugyanaz az elnök vezeti végig a kormányoldalt: a dokumentált elnök megbízatásának lejárta (2029) új, saját elkötelezettségű elnököt hozna, és a kérdés feltétele (az elkötelezett vezetés) változna meg
+  // (az új többség a korábbi rendszer vége után alakított kormányt)
+  const w = world('parlamentáris-a'), fall = (c: Country): void => { (c.pol!.last ??= {}).breakthrough = w.day - 100; c.govSince = w.day - 100; delete c.headUntil; };
+  // Négy világ × 30 ismétlés. Egy világban a kudarcok száma a 30-ból 2 és 12 között ingadozik (nyolc világ mérése, átlag 6,6; a parlamenti adatok frissítése előtt és után ugyanennyi),
+  // ezért a követelmény az összesített arányra vonatkozik: a korábbi, egyetlen világon álló küszöb (legalább 4 kudarc) a világok negyedében a véletlenen bukott meg.
+  const runs = ['parlamentáris-a', 'parlamentáris-b', 'parlamentáris-c', 'parlamentáris-d'].flatMap((s) => repeat(s === 'parlamentáris-a' ? w : world(s), 'TUR', 30, 150, (c) => { fall(c); gov(c, { share: 0.58, sup: 0.5, dem: 0.85, law: 0.8 }); }));
   const started = count(runs, 'parliamentary', 'start'), ok = count(runs, 'parliamentary', 'ok'), fail = count(runs, 'parliamentary', 'fail');
-  assert.ok(started >= 24, `30 ismétlésből ${started} kezdeményezés`); assert.ok(ok >= 4 && fail >= 4, `siker ${ok}, kudarc ${fail}`);
+  assert.ok(started >= 100, `120 ismétlésből ${started} kezdeményezés`); assert.ok(ok >= 40 && fail >= 12, `siker ${ok}, kudarc ${fail}`);
   for (const x of runs) { reasoned(x.h); if (!kinds(x.h, 'parliamentary', 'ok').length) { assert.equal(x.c.inst.system, 'presidential'); continue; }
     assert.equal(x.c.inst.system, 'parliamentary'); assert.equal(x.c.inst.head.by, 'parliament'); assert.equal(x.c.inst.noConfidence, 'simple'); assert.equal(x.c.inst.pmTitle, 'miniszterelnök');
     assert.ok(x.c.head && !x.c.headQ && x.c.headUntil! > w.day + 150 * 30 - 40, 'kitalált, a parlament által választott államfő, akinek a megbízatása megújul'); assert.ok(x.c.pol!.i[I.parl] > x.c.pol!.i0[I.parl]); }
@@ -156,7 +160,8 @@ test('Monarchia visszaállítása: csak ott, ahol a játszma során szűnt meg, 
 });
 
 test('Monarchia kikiáltása: csak kitalált vezetőjű, megszilárdult, személyhez kötött önkényuralomban; meghiúsulhat', () => {
-  const w = world('dinasztia-a'), prep = (real: boolean) => (c: Country): void => { assert.ok(c.pol!.regime >= 4 && c.leaderQ); if (!real) { delete c.leaderQ; c.leader = 'Kitalált Vezető'; } c.govSince = w.day - 25 * 365; c.stability = 0.85; c.pol!.i[I.parl] = 0.05; c.pol!.mob = 0; };
+  // a vezető személye végig ugyanaz: a dokumentált államfő megbízatása lejárna, és a helyére lépő kitalált vezetővel a kérdés már nem a valós személyről szólna
+  const w = world('dinasztia-a'), prep = (real: boolean) => (c: Country): void => { assert.ok(c.pol!.regime >= 4 && c.leaderQ); delete c.headUntil; if (!real) { delete c.leaderQ; c.leader = 'Kitalált Vezető'; } c.govSince = w.day - 25 * 365; c.stability = 0.85; c.pol!.i[I.parl] = 0.05; c.pol!.mob = 0; };
   // nagyon ritka lépés: ötven évnyi tartós, teljes erejű feltétel mellett is csak az ismétlések egy részében történik kísérlet
   const runs = repeat(w, 'TKM', 80, 600, prep(false)), ok = count(runs, 'dynasty', 'ok'), fail = count(runs, 'dynasty', 'fail');
   assert.ok(ok + fail >= 15 && ok + fail <= 65, `80 ismétlésből ${ok + fail} kísérlet 50 év alatt`); assert.ok(ok >= 4 && fail >= 4, `siker ${ok}, kudarc ${fail}`);

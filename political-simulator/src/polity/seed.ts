@@ -12,6 +12,7 @@ import { hashString } from '../core/rng.ts';
 import { dayOf, parseDay, ymd } from '../core/calendar.ts';
 import { AXES, D, I, INDS, ND, NI, classify, extreme, label, scores } from './dims.ts';
 import { ensureElite } from './elite.ts';
+import { seedHeadTerms } from './constitution.ts';
 import { WORLD } from '../people/db.ts';
 
 const c01 = (x: number): number => clamp(x, 0.02, 0.98);
@@ -245,6 +246,7 @@ export function ensurePolity(w: World): void {
   }
   for (const a of Object.values(n.actors)) if (a.kind === 'politician' && a.active && !a.q && !a.pos && a.party) { const P = n.parties.find((x) => x.id === a.party); if (P?.ideo) a.pos = personalPos(P, a); }
   ensureElite(w); // a többi ország szereplői (elnökök, vezető politikusok, áramlatok, kormány- és államfő): elite.ts
+  seedHeadTerms(w); // az államfői megbízatások vége a keltezett tisztségtáblából (egyszer): constitution.ts
 }
 /** A szimulációban alakult párt (játszott ország): a kiváló áramlat, illetve az alapító saját álláspontja adja az irányt. */
 function bornParty(n: Nation, P: Party, c: Country): Seed {
