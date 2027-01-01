@@ -90,13 +90,17 @@ export function direct(canvas) {
   };
 
   function draw(time, dt) {
-    if (!stage || !w) return;
+    // Covered by something that fills the window: nothing of this canvas can be seen, so nothing is drawn.
+    if (!stage || !w || device.held) return;
     const still = !moving();
     const seen = [];
     let best = null;
     let waiting = false;
     for (const part of cast) {
       const r = part.section.getBoundingClientRect();
+      // What was drawn counts only for the frame it was drawn in: a part that has left the window leaves no picture
+      // behind when its page is left later.
+      part.last = null;
       if (!r.height) continue;
       part.cover = (Math.min(r.bottom, h) - Math.max(r.top, 0)) / Math.min(h, r.height);
       if (part.img && device.tier > 0 && r.top < h * 2 && r.bottom > -h * 0.5) {
@@ -107,7 +111,9 @@ export function direct(canvas) {
           if (pic?.failed) waiting = false;
           else if (!pic?.ready || (deep && !deep.ready && !deep.failed)) waiting = true;
           else {
-            part.life = still ? 1 : Math.min(1, (part.life ?? 0) + dt / 1.5);
+            // The same picture arriving again (a chapter opened from its own scene on the home page) carries on from
+            // where its fading copy stands, so it does not dip to dark on the way.
+            part.life = still ? 1 : Math.min(1, (part.life ?? ghosts.find((g) => g.src === src)?.show ?? 0) + dt / 1.5);
             const top = r.top;
             const show = part.life * (still ? 1 : smooth(0, 0.3, (Math.min(r.bottom, h) - Math.max(top, 0)) / Math.min(h, r.height)));
             seen.push(

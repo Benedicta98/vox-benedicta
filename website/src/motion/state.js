@@ -22,12 +22,14 @@ export function setMoving(on) {
   changed();
 }
 
-/** 2: everything · 1: fewer pixels, fewer pictures at once · 0: the lines only. Found out from the frames themselves. */
-export const device = { tier: 2, fixed: false };
+/** 2: everything · 1: fewer pixels, fewer pictures at once · 0: the lines only. Found out from the frames themselves.
+ * held: the stage is covered and rests (components/Voyage.jsx). */
+export const device = { tier: 2, fixed: false, held: false };
 const slow = { since: 0, frames: 0, warm: 0 };
 function judge(gap) {
   // The first second belongs to loading; a gap of a quarter second is a hidden tab, not a slow device.
-  if (device.fixed || gap > 0.25 || ++slow.warm < 50) return;
+  // While something else has the whole window (the organ in three dimensions), its frames are not this stage's to judge.
+  if (device.fixed || device.held || gap > 0.25 || ++slow.warm < 50) return;
   slow.since += gap;
   if (++slow.frames < 80) return;
   if (slow.since / slow.frames > 1 / 42 && device.tier > 0) {

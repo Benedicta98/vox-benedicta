@@ -1,0 +1,370 @@
+/* The journey into the instrument (components/Voyage.jsx). Told three ways: as three pictures with their words, set
+   like a printed spread (no scripts, motion off, paper); as one window in which the pictures pass into each other
+   while the visitor scrolls; and, where the device can draw it, as the organ itself in three dimensions. */
+.voyage {
+  position: relative;
+  isolation: isolate;
+  background: var(--bg);
+  --p: 0;
+}
+.voyage-canvas,
+.voyage-marks,
+.voyage-loading {
+  display: none;
+}
+
+/* ---- 1. The spread: a picture and its words side by side, the sides changing over from act to act, as the pages
+   of a book of photographs do. The words stand at the foot of the picture, on its base line. */
+.voyage-acts {
+  list-style: none;
+  margin: 0;
+  padding: clamp(72px, 10vw, 152px) 0;
+  display: grid;
+  gap: clamp(72px, 10vw, 160px);
+}
+.voyage-act {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: end;
+  gap: clamp(28px, 4.6vw, 88px);
+  width: calc(100% - var(--gutter) * 2);
+  max-width: 1580px;
+  margin-inline: auto;
+}
+.voyage-act:nth-child(even) {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.voyage-act:nth-child(even) picture {
+  order: 2;
+}
+.voyage-act picture {
+  display: block;
+  position: relative;
+  background: #07090b;
+}
+/* A hairline round the picture, inside it: the edge of a print. */
+.voyage-act picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(230, 189, 128, 0.16);
+  pointer-events: none;
+}
+.voyage-act img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.voyage-words {
+  /* (it carries .site-width for the window below; on the spread it is a cell of the grid) */
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding-bottom: clamp(2px, 0.6vw, 10px);
+}
+.voyage-words .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  letter-spacing: 0.235em;
+  color: #e0c393;
+}
+.voyage-words .eyebrow i {
+  width: 34px;
+  height: 1px;
+  background: currentColor;
+}
+.voyage-words h2 {
+  font: 400 clamp(34px, 3.9vw, 68px) / 1.04 var(--serif);
+  letter-spacing: -0.03em;
+  color: #f7f5ef;
+  margin: 18px 0 14px;
+  max-width: 13em;
+  text-wrap: balance;
+}
+.voyage-text {
+  font: 400 clamp(16px, 1.32vw, 22px) / 1.55 var(--sans);
+  color: #e2dfd8;
+  max-width: 30em;
+  margin: 0 0 22px;
+  text-wrap: pretty;
+}
+@media (max-width: 860px) {
+  /* One column: the picture from edge to edge, its words under it. */
+  .voyage-act,
+  .voyage-act:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    gap: 26px;
+  }
+  .voyage-act:nth-child(even) picture {
+    order: 0;
+  }
+  .voyage-act picture::after {
+    border-width: 1px 0;
+  }
+  .voyage-words {
+    width: calc(100% - var(--gutter) * 2);
+    margin-inline: auto;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  /* An upright window gets the upright pictures (the <source> in the markup changes over at the same place). */
+  .voyage-act img {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+@media screen {
+  /* ---- 2. With motion: one window that stays while the page moves under it. */
+  html[data-motion='on'] .voyage {
+    /* (the first line is for browsers that do not know the small viewport unit: without a height there would be
+       no way to scroll through the journey, only one dark window) */
+    height: 480vh;
+    height: 480svh;
+  }
+  html[data-motion='on'] .voyage-pin {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100lvh;
+    overflow: hidden;
+  }
+  html[data-motion='on'] .voyage-acts {
+    display: block;
+    padding: 0;
+    height: 100%;
+  }
+  html[data-motion='on'] .voyage-act {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: auto;
+    max-width: none;
+    margin: 0;
+  }
+  html[data-motion='on'] .voyage-act picture {
+    position: absolute;
+    inset: 0;
+    background: none;
+    /* When the organ itself arrives, its likeness lets go slowly; see 3. */
+    transition: opacity 1.3s ease;
+  }
+  html[data-motion='on'] .voyage-act picture::after {
+    content: none;
+  }
+  html[data-motion='on'] .voyage-act img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
+    object-position: 50% 50%;
+    /* Each picture is the view from where its act rests (0.14, 0.50 and 0.94 of the way: --at): there, and before,
+       it is exactly the frame the scene draws, so that the organ takes over from a likeness that fits it. Past
+       that place it comes a little closer as the journey goes on. */
+    transform: scale(max(1, calc(1 + (var(--p) - var(--at)) * 0.22)));
+    will-change: opacity, transform;
+  }
+  /* Where the acts meet (0.37 and 0.715 of the way, as CUT in Voyage.jsx) one picture goes out into the dark and
+     the next comes up out of it. They are never mixed: pipes standing on a keyboard are nobody's picture. */
+  html[data-motion='on'] .voyage-act:nth-child(1) img {
+    --at: 0.14;
+    opacity: clamp(0, calc((0.37 - var(--p)) / 0.045), 1);
+  }
+  html[data-motion='on'] .voyage-act:nth-child(2) img {
+    --at: 0.5;
+    opacity: min(clamp(0, calc((var(--p) - 0.37) / 0.045), 1), clamp(0, calc((0.715 - var(--p)) / 0.045), 1));
+  }
+  html[data-motion='on'] .voyage-act:nth-child(3) img {
+    --at: 0.94;
+    opacity: clamp(0, calc((var(--p) - 0.715) / 0.045), 1);
+  }
+
+  /* ---- 3. The organ itself. Its canvas lies under the pictures, already drawn where the visitor is, before they
+     are asked to let go: the hand-over is a picture fading from in front of its own subject, never a gap. */
+  html[data-motion='on'] .voyage-canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    visibility: hidden;
+  }
+  html[data-motion='on'] .voyage[data-live] .voyage-canvas {
+    visibility: visible;
+  }
+  html[data-motion='on'] .voyage[data-live] .voyage-act picture {
+    opacity: 0;
+    visibility: hidden;
+    /* hidden only once it has faded; coming back (the scene gave up), it is there at once and fades in */
+    transition:
+      opacity 1.3s ease,
+      visibility 0s linear 1.3s;
+  }
+
+  /* Darkness at both ends, so that the journey begins and ends in the night of the page; and shade under the words. */
+  html[data-motion='on'] .voyage-pin::before,
+  html[data-motion='on'] .voyage-pin::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  html[data-motion='on'] .voyage-pin::before {
+    background: var(--bg);
+    opacity: max(clamp(0, calc(1 - var(--p) / 0.05), 1), clamp(0, calc((var(--p) - 0.96) / 0.04), 1));
+  }
+  html[data-motion='on'] .voyage-pin::after {
+    background:
+      linear-gradient(90deg, rgba(7, 9, 11, 0.8), rgba(7, 9, 11, 0.4) 32%, transparent 58%),
+      linear-gradient(0deg, rgba(7, 9, 11, 0.8), transparent 40%), linear-gradient(180deg, rgba(7, 9, 11, 0.5), transparent 15%);
+  }
+  html[data-motion='on'] .voyage-words {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    width: calc(100% - var(--gutter) * 2);
+    max-width: 1580px;
+    margin-inline: auto;
+    /* Measured from the part of the window that is always in sight, whatever the address bar does. */
+    bottom: clamp(84px, 13vh, 150px);
+    bottom: calc(100lvh - 100svh + clamp(84px, 13vh, 150px));
+    padding: 0;
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.6s ease,
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+    pointer-events: none;
+  }
+  html[data-motion='on'] .voyage-words h2 {
+    font-size: clamp(38px, 5.2vw, 92px);
+    line-height: 1.02;
+  }
+  @media (min-width: 900px) {
+    /* In a wide window the organ stands to the right and the words have the dark third on the left: the headline
+       is set in short lines there, never across the pipes. */
+    html[data-motion='on'] .voyage-words h2 {
+      max-inline-size: min(9.5em, 40vw);
+    }
+    html[data-motion='on'] .voyage-text {
+      max-inline-size: min(30em, 36vw);
+    }
+  }
+  html[data-motion='on'] .voyage-act[data-on] .voyage-words {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition-delay: 0.12s;
+  }
+  /* Reached with the keyboard while its act is elsewhere: shown at once, and the page follows (Voyage.jsx). */
+  html[data-motion='on'] .voyage-words:focus-within {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  html[data-motion='on'] .voyage-marks {
+    display: flex;
+    position: absolute;
+    z-index: 2;
+    right: max(calc(var(--gutter) - 8px), calc((100vw - 1580px) / 2 - 8px));
+    bottom: 30px;
+    bottom: calc(100lvh - 100svh + 30px);
+  }
+  .voyage-marks button {
+    display: grid;
+    place-items: center;
+    height: 34px;
+    padding: 0 6px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .voyage-marks i {
+    display: block;
+    width: 26px;
+    height: 1px;
+    background: rgba(247, 245, 239, 0.32);
+    transition:
+      width 0.6s ease,
+      background 0.6s ease;
+  }
+  .voyage-marks button:hover i {
+    background: rgba(247, 245, 239, 0.7);
+  }
+  .voyage-marks button[data-on] i {
+    width: 56px;
+    background: #e6bd80;
+  }
+  /* The note that the scene is on its way: small, under the middle of the window, and gone the moment it is there. */
+  html[data-motion='on'] .voyage-loading {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: 40px;
+    bottom: calc(100lvh - 100svh + 40px);
+    transform: translateX(-50%);
+    margin: 0;
+    font: 400 11px/1 var(--sans);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: rgba(226, 223, 216, 0.62);
+    animation: voyage-wait 2.4s ease-in-out infinite;
+  }
+  html[data-motion='on'] .voyage-loading:empty {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    html[data-motion='on'] .voyage {
+      height: 420vh;
+      height: 420svh;
+    }
+    html[data-motion='on'] .voyage-pin::after {
+      background:
+        linear-gradient(0deg, rgba(7, 9, 11, 0.94) 8%, rgba(7, 9, 11, 0.62) 34%, transparent 58%),
+        linear-gradient(180deg, rgba(7, 9, 11, 0.55), transparent 16%);
+    }
+    html[data-motion='on'] .voyage-words {
+      bottom: 96px;
+      bottom: calc(100lvh - 100svh + 96px);
+    }
+    html[data-motion='on'] .voyage-marks {
+      right: calc(var(--gutter) - 6px);
+      bottom: 26px;
+      bottom: calc(100lvh - 100svh + 26px);
+    }
+    /* (above the marks: in a narrow window the two would meet on one line) */
+    html[data-motion='on'] .voyage-loading {
+      left: var(--gutter);
+      transform: none;
+      bottom: 62px;
+      bottom: calc(100lvh - 100svh + 62px);
+    }
+  }
+  /* A low, wide window (a phone on its side): the words take less of it. */
+  @media (max-height: 520px) {
+    html[data-motion='on'] .voyage-words {
+      bottom: 44px;
+      bottom: calc(100lvh - 100svh + 44px);
+    }
+    html[data-motion='on'] .voyage-words h2 {
+      font-size: clamp(28px, 4.4vw, 44px);
+      margin: 10px 0 8px;
+    }
+    html[data-motion='on'] .voyage-text {
+      margin-bottom: 10px;
+    }
+  }
+}
+@keyframes voyage-wait {
+  50% {
+    opacity: 0.45;
+  }
+}
