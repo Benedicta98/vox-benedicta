@@ -41,7 +41,7 @@ function GalleryPage({ lang }) {
   let failed = a === null || (a === undefined && asking);
   return (
     <article className="pg-page">
-      <header className={`mast pg-mast${r.length ? '' : ' pg-mast-empty'}`}>
+      <header className={`mast pg-mast${r.length || (a === undefined && !asking) ? '' : ' pg-mast-empty'}`}>
         <Scene
           name={d ? undefined : 'organ'}
           photo={
@@ -106,6 +106,8 @@ function GalleryPage({ lang }) {
           )}
         </div>
       </header>
+      {/* While the answer is on its way the room below is kept, so that nothing has to move when the photographs come. */}
+      {a === undefined && !asking && <div className="pg-gallery-wait" aria-hidden="true" />}
       {r.length > 0 && (
         <div className="chapter-wrap pg-gallery-body" ref={body}>
           <Lightbox lang={lang} photos={r} mode="gallery" />

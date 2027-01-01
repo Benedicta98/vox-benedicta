@@ -146,12 +146,19 @@
 .cc-page .ap-has-event[aria-pressed='true']::after {
   background: #101113;
 }
-.cc-page .ap-cal-jump input,
+/* On a narrow calendar the words stand above, so that year and month stay side by side. */
+@media (max-width: 600px) {
+  .cc-page .ap-cal-when > span {
+    flex-basis: 100%;
+  }
+}
+.cc-page .ap-cal-jump select,
 .cc-page .ap-kind select {
   min-height: 44px;
   padding-inline: 10px;
 }
 /* The arrow of the list, drawn in the site's gold as on the contact page. */
+.cc-page .ap-cal-jump select,
 .cc-page .ap-kind select {
   appearance: none;
   -webkit-appearance: none;

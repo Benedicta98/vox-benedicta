@@ -6,6 +6,8 @@ const MONTHS = {
   hu: ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'],
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
 };
+/** The twelve months by name. */
+export const months = (lang) => MONTHS[lang];
 const parts = (iso) => String(iso).split('-').map(Number);
 
 /** '2025', '2025-11' or '2025-11-03' → 2025. / 2025. november / 2025. november 3. · 2025 / November 2025 / 3 November 2025 */

@@ -298,6 +298,9 @@ function ConcertCalendar({ lang, today, repertoireIds }) {
   let S = z.getUTCMonth();
   let A = N + '-' + d(S + 1);
   let y = /^\d{4}-\d{2}-\d{2}$/.test(G) && G.startsWith(A) ? G : '';
+  // The years to choose from: those of the evenings, this one with three more, and the one on view.
+  let seen = [...l.map((e) => Number(e.date.slice(0, 4))), Number(today.slice(0, 4)), Number(today.slice(0, 4)) + 3, N];
+  let years = Array.from({ length: Math.max(...seen) - Math.min(...seen) + 1 }, (_, i) => Math.min(...seen) + i);
   let T = format.date(lang, A);
   let E = (z.getUTCDay() + 6) % 7;
   let M = p(N, S + 1, 0).getUTCDate();
@@ -484,22 +487,31 @@ function ConcertCalendar({ lang, today, repertoireIds }) {
                   },
                 )}
               </div>
+              {/* Two lists of our own: the browser's month field would speak the browser's language, not the page's. */}
               <div className="ap-cal-jump">
-                <label>
-                  {q.a11y.jumpToMonth}
-                  <input
-                    type="month"
-                    min="1000-01"
-                    max="9998-12"
-                    value={A}
-                    onChange={(e) => {
-                      let t = e.target.value;
-                      if (/^\d{4}-(0[1-9]|1[0-2])$/.test(t)) {
-                        W(p(Number(t.slice(0, 4)), Number(t.slice(5)) - 1));
-                      }
-                    }}
-                  />
-                </label>
+                <div role="group" aria-label={q.a11y.jumpToMonth} className="ap-cal-when">
+                  <span aria-hidden="true">{q.a11y.jumpToMonth}</span>
+                  {(s ? ['year', 'month'] : ['month', 'year']).map((part) => (
+                    <select
+                      key={part}
+                      aria-label={q.date[part]}
+                      value={part === 'year' ? N : S}
+                      onChange={(e) => W(part === 'year' ? p(Number(e.target.value), S) : p(N, Number(e.target.value)))}
+                    >
+                      {part === 'year'
+                        ? years.map((year) => (
+                            <option key={year} value={year}>
+                              {format.date(lang, year)}
+                            </option>
+                          ))
+                        : format.months(lang).map((month, i) => (
+                            <option key={month} value={i}>
+                              {month}
+                            </option>
+                          ))}
+                    </select>
+                  ))}
+                </div>
                 <button
                   type="button"
                   onClick={() => {

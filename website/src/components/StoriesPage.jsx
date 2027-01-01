@@ -33,7 +33,7 @@ export default function StoriesPage({ lang }) {
         <div className="ap-frame st-opening">
           <div className="ap-mast-copy" data-parallax="-0.1">
             {/* Numbered like the other four chapters; the dictionary has the other four, this one stands here until it has five. */}
-            <p className="ap-overline">{w.nav.chapter.stories.eyebrow ?? t('02 / Írás', '02 / Stories')}</p>
+            <p className="ap-overline">{w.nav.chapter.stories.eyebrow}</p>
             <Title text={w.pages.stories} letters />
           </div>
           <a className="st-cue" href="#sentence">

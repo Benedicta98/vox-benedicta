@@ -135,6 +135,68 @@ const troubles = [];
       await s.locator('input[type=password]').waitFor();
     }),
 
+    step('the other language: the same page, the same place, the same search', async () => {
+      const p = await open('/hu/about/');
+      await p.waitForLoadState('networkidle');
+      const at = () =>
+        p.evaluate(() => {
+          const marks = [...document.querySelectorAll('main h2, main h3, main p')];
+          const i = marks.findIndex((m) => m.getBoundingClientRect().top > 90);
+          return { i, y: Math.round(marks[i].getBoundingClientRect().top) };
+        });
+      const turn = async (lang) => {
+        // A plain click where the link stands: Playwright's own would first scroll the page.
+        const r = await p.locator(`.languages a[hreflang=${lang}]`).boundingBox();
+        await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+        await p.waitForURL(new RegExp(`/${lang}/`));
+        await p.waitForTimeout(1800);
+      };
+      await p.evaluate(() => document.querySelector('#juilliard').scrollIntoView({ behavior: 'instant' }));
+      // Back up a little, as a reader does to get the header again; measured once the page has come to rest.
+      const from = await p.evaluate(() => scrollY);
+      await p.mouse.move(600, 400);
+      await p.mouse.wheel(0, -160);
+      await p.waitForFunction((y) => scrollY < y - 100, from);
+      await p.waitForTimeout(600);
+      const before = await at();
+      await turn('en');
+      const after = await at();
+      assert.equal(after.i, before.i);
+      assert.ok(Math.abs(after.y - before.y) < 60, `the place moved from ${before.y} to ${after.y}`);
+      assert.match(await p.locator('h1').innerText(), /^Benedek\s+Kis$/);
+
+      await p.goto(B + '/en/philosophy/');
+      const search = p.locator('main input[type=search]');
+      await search.fill('quiet');
+      await p.mouse.move(600, 400);
+      await p.mouse.wheel(0, -200);
+      await p.locator('html:not([data-away])').waitFor();
+      await p.waitForTimeout(600);
+      await turn('hu');
+      assert.match(p.url(), /\/hu\/philosophy\/\?q=quiet$/);
+      assert.equal(await search.inputValue(), 'quiet');
+    }),
+
+    step('a programme goes from the repertoire to the enquiry, and stays', async () => {
+      const p = await open('/hu/contact/?topic=concert&programme=bach-bwv-542,gigout-toccata');
+      const works = p.locator('.kb-programme ol li');
+      await works.nth(1).waitFor();
+      assert.equal(await works.count(), 2);
+      await p.goto(B + '/hu/contact/');
+      await works.nth(1).waitFor();
+      assert.match(await p.locator('form').first().innerText(), /BWV 542/);
+    }),
+
+    step('Back closes the photograph, not the page', async () => {
+      const p = await open('/en/gallery/');
+      await p.locator('.pg-open').first().click();
+      await p.locator('dialog[open]').waitFor();
+      assert.match(p.url(), /\?photo=/);
+      await p.goBack();
+      await p.locator('dialog[open]').waitFor({ state: 'detached' });
+      assert.equal(p.url(), B + '/en/gallery/');
+    }),
+
     step('the platform asks who is there', async () => {
       const p = await open('/irz/belepes?lang=en');
       // The sign-in, or the word that its server is just waking up.

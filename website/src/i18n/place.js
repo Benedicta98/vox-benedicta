@@ -54,7 +54,8 @@ export function findPlace() {
     kept = JSON.parse(sessionStorage.getItem(KEY));
     sessionStorage.removeItem(KEY);
   } catch {}
-  if (!kept || kept.page !== page() || Date.now() - kept.time > 15_000 || location.hash) return () => {};
+  if (!kept || kept.page !== page() || Date.now() - kept.time > 15_000) return () => {};
+  // (A #part in the address does not matter here: the reader has long read on from where it once led.)
   let own = true;
   const stop = () => (own = false);
   const go = () => {
@@ -65,7 +66,7 @@ export function findPlace() {
     const top = mark ? scrollY + mark.getBoundingClientRect().top - TOP - kept.dy : kept.share * room();
     scrollTo({ top: Math.max(0, top), behavior: 'instant' });
   };
-  const timers = [0, 120, 400, 900, 1600].map((ms) => setTimeout(go, ms));
+  const timers = [0, 120, 400, 900, 1600, 3000].map((ms) => setTimeout(go, ms));
   // After the click that brought the reader here has ended: that one is not a sign of wanting to be elsewhere.
   const listen = setTimeout(() => {
     for (const e of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(e, stop, { once: true, passive: true });

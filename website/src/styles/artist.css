@@ -498,7 +498,7 @@
   padding-top: 14px;
   border-top: 1px solid var(--ap-line);
 }
-.ap-cal-jump label {
+.ap-cal-when {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -506,7 +506,7 @@
   font-size: 11px;
   color: var(--ap-muted);
 }
-.ap-cal-jump input,
+.ap-cal-jump select,
 .ap-kind select {
   background: #17191c;
   color: #e7e5df;
@@ -515,10 +515,6 @@
   border-radius: 0;
   min-height: 33px;
   font-size: 12px;
-}
-.ap-cal-jump input {
-  min-width: 0;
-  max-width: 168px;
 }
 .ap-cal-jump button {
   font-size: 12px;

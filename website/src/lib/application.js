@@ -1,7 +1,7 @@
 /** The choices on the application form for mentorship; shared by the form, the server and the teacher's list. */
 export const experiences = {
   new: ['Most kezdenék orgonálni', 'I am new to the organ'],
-  keyboard: ['Zongorázom vagy más billentyűs hangszeren játszom', 'I play the piano or another keyboard instrument'],
+  keyboard: ['Zongorázom, vagy más billentyűs hangszeren játszom', 'I play the piano or another keyboard instrument'],
   years: ['Néhány éve orgonálok', 'I have been playing the organ for a few years'],
   advanced: ['Felsőfokú tanulmányok vagy rendszeres koncertezés', 'Degree-level study or regular concert performance'],
 };

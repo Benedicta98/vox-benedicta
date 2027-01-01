@@ -877,14 +877,22 @@ body::before {
   translate: 0 34px;
 }
 @media print {
-  [data-risen='wait'],
-  [data-reveal][data-seen='wait'] {
-    opacity: 1;
-    translate: none;
+  /* On paper nothing waits to come into sight. (Said with !important: the rules that hide are more exact than these.) */
+  [data-risen],
+  [data-reveal],
+  [data-reveal] :is(img, video) {
+    opacity: 1 !important;
+    translate: none !important;
+    clip-path: none !important;
+    animation: none !important;
+  }
+  [data-split] {
+    -webkit-text-fill-color: currentcolor !important;
   }
   .stage,
+  .unveil-words,
   body::before {
-    display: none;
+    display: none !important;
   }
 }
 @keyframes speak {

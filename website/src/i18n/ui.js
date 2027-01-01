@@ -46,6 +46,7 @@ export const UI = {
         title: tr('Írás', 'Stories'),
         page: tr('Írói világ', 'Stories'),
         subtitle: tr('Irodalom és történetmesélés', 'Literature and storytelling'),
+        eyebrow: tr('02 / Írás', '02 / Stories'),
       },
       innovation: {
         title: tr('Innováció', 'Innovation'),
@@ -139,7 +140,7 @@ export const UI = {
     somethingElse: tr('Mást kérek', 'Something else'),
     originalSuggestions: tr('Vissza az eredeti javaslatokhoz', 'Back to the original suggestions'),
     anotherQuestion: tr('Másik kérdés', 'Another question'),
-    markStepDone: tr('Lépés kész', 'Mark step done'),
+    markStepDone: tr('Lépés kész', 'Mark step as done'),
     leaveForLater: tr('Későbbre hagyom', 'Leave for later'),
     previousStep: tr('Előző lépés', 'Previous step'),
     logEntry: tr('Bejegyzés rögzítése', 'Log entry'),
@@ -161,7 +162,7 @@ export const UI = {
     syncNow: tr('Szinkronizálás most', 'Sync now'),
     checkConnectionAgain: tr('Kapcsolat újbóli ellenőrzése', 'Check connection again'),
     completeDeferredStep: tr('Későbbre hagyott lépés kész', 'Complete deferred step'),
-    exploreIrz: tr('Az IRZ megismerése', 'Explore IRZ'),
+    exploreIrz: tr('Ismerd meg az IRZ-t', 'Explore IRZ'),
   },
   label: {
     search: tr('Keresés', 'Search'),
@@ -249,7 +250,7 @@ export const UI = {
     journal: {
       eyebrow: tr('Digitális folyóirat', 'Digital journal'),
       heading: tr('Olvasótér', 'Reading room'),
-      search: tr('Keresés az írásokban', 'Search the journal'),
+      search: tr('Keresés a témák között', 'Search the topics'),
       caseStudies: tr('Esettanulmányok', 'Case studies'),
       topicBrief: tr('Témafelvetés', 'Topic brief'),
       sampleText: tr('Mintaszöveg', 'Sample text'),
@@ -280,7 +281,7 @@ export const UI = {
       thePlatform: tr('A platform', 'The platform'),
       perspectivePlayLong: tr('Hangszeres előadás és technika', 'Performance and technique'),
       perspectiveWriteLong: tr('Zeneszerzés, harmonizálás, ellenpont', 'Composition, harmonisation, counterpoint'),
-      perspectiveImproviseLong: tr('Improvizáció és kreatív alkalmazás', 'Improvisation and creative use'),
+      perspectiveImproviseLong: tr('Improvizáció és kreatív felhasználás', 'Improvisation and creative use'),
       perspectiveHearLong: tr('Hallásfejlesztés és zenei elemzés', 'Ear training and musical analysis'),
       student: tr('Tanítvány', 'Student'),
       teacher: tr('Tanár', 'Teacher'),
@@ -608,6 +609,8 @@ export const UI = {
   },
   date: {
     today: tr('Ma', 'Today'),
+    year: tr('Év', 'Year'),
+    month: tr('Hónap', 'Month'),
     long: tr('{year}. {month} {day}.', '{day} {month} {year}'),
     monthYear: tr('{year}. {month}', '{month} {year}'),
     range: tr('{year}. {month} {from}–{to}.', '{from}–{to} {month} {year}'),

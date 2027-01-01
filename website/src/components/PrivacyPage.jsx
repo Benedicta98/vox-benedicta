@@ -43,8 +43,8 @@ const parts = [
   [
     ['Sütik és mérés', 'Cookies and analytics'],
     [
-      'A honlap nem használ sem követő sütiket, sem látogatottságmérést. A videótár csak akkor kapcsolódik a YouTube-hoz, ha elindítasz egy videót. Az űrlapok túlterhelés elleni védelméhez az IP-címedből képzett, visszafejthetetlen kódot rövid ideig tárolom.',
-      'The website uses no tracking cookies and no visitor analytics. The video library connects to YouTube only when you start a video. To protect the forms from overload, a one-way code derived from your IP address is kept for a short time.',
+      'A honlap nem használ sem követő sütiket, sem látogatottságmérést. A videótár csak akkor kapcsolódik a YouTube-hoz, ha elindítasz egy videót. Az űrlapok túlterhelés elleni védelméhez az IP-címedből képzett, visszafejthetetlen kódot rövid ideig tárolom. Amit az oldalakon beállítasz vagy félig megírsz (űrlapvázlat, összeállított műsor, megnyitott témák, nemrég megnézett felvételek, a mozgás kikapcsolása), azt a saját böngésződ jegyzi meg. Ez nem jut el hozzám, amíg el nem küldöd, és a böngésződ adatainak törlésével eltűnik.',
+      'The website uses no tracking cookies and no visitor analytics. The video library connects to YouTube only when you start a video. To protect the forms from overload, a one-way code derived from your IP address is kept for a short time. What you set or leave half-written on these pages (a draft message, a programme you have put together, topics you have opened, recordings you have watched lately, motion switched off) is remembered by your own browser. None of it reaches me unless you send it, and it is gone when you clear your browser’s data.',
     ],
   ],
   [

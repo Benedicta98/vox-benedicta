@@ -196,7 +196,7 @@ function Journey({ lang }) {
                   loading="lazy"
                   decoding="async"
                   width={1020}
-                  height={518}
+                  height={609}
                   data-reveal="zoom"
                 />
               </figure>
@@ -397,7 +397,8 @@ const sceneAt = (n, photos) => {
 };
 
 function HomePage({ lang, portraits }) {
-  const photos = usePhotos('home')?.photos ?? portraits;
+  const answer = usePhotos('home');
+  const photos = answer?.photos ?? portraits;
   // The scene lives in the address (?scene=2), so the other language opens on the same one.
   const [kept, setSlide] = useAddress('scene', '0');
   const [turned, setTurned] = useState(false);
@@ -422,8 +423,9 @@ function HomePage({ lang, portraits }) {
   const text = texts(lang)[world];
   const [scene, form, rise] = slides[world];
   // A portrait keeps its face free: the head stays whole, the five lines pass below the chin, and on a phone the words begin under it.
-  const face = photo?.category === 'portrait';
-  const wide = face && photo.width > photo.height;
+  // Until the photographs have answered, the opening is laid out as for a portrait, so that the words do not move when it comes.
+  const face = photo ? photo.category === 'portrait' : world === 0 && answer === undefined;
+  const wide = !!photo && face && photo.width > photo.height;
   const lift = face ? -0.58 : rise;
   const held = useRef(null);
   const turn = (by) => {

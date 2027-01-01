@@ -24,13 +24,16 @@
   margin-top: 24px;
 }
 /* What the page says while there are no photographs to show: nothing, as long as there is nothing to say. While
-   the answer is on its way the line keeps its room, so that the word of waiting moves nothing when it comes. */
+   the answer is on its way it stands in the margin below, so that the word of waiting moves nothing when it comes or goes. */
 .pg-mast-word:empty {
   display: none;
 }
-.pg-mast-word[data-waiting]:empty {
-  display: block;
-  min-height: 1.7em;
+.pg-mast:not(.pg-mast-empty) .pg-mast-word[data-waiting] {
+  position: absolute;
+  margin-top: 8px;
+}
+.pg-gallery-wait {
+  min-height: 60svh;
 }
 .pg-mast-ways {
   display: flex;

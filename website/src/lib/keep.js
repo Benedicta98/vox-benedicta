@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 /**
  * What a visitor has chosen on a page and should find again: after a reload, from a link, and above all in the
@@ -14,12 +14,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  */
 export function useAddress(key, start = '', { steps = false } = {}) {
   const [value, set] = useState(start);
-  const stepped = useRef(false);
   useEffect(() => {
     const read = () => {
-      const kept = new URLSearchParams(location.search).get(key);
-      if (kept === null) stepped.current = false;
-      set(kept ?? start);
+      set(new URLSearchParams(location.search).get(key) ?? start);
     };
     if (new URLSearchParams(location.search).get(key) !== null) read();
     addEventListener('popstate', read);
@@ -30,7 +27,8 @@ export function useAddress(key, start = '', { steps = false } = {}) {
       set(next);
       const q = new URLSearchParams(location.search);
       const opens = steps && q.get(key) === null && next && next !== start;
-      const closes = steps && stepped.current && (!next || next === start);
+      // (the entry itself remembers that it was a step, so this holds after Forward and after a reload too)
+      const closes = steps && history.state?.step === key && (!next || next === start);
       if (next && next !== start) q.set(key, next);
       else q.delete(key);
       const rest = q.toString();
@@ -38,13 +36,9 @@ export function useAddress(key, start = '', { steps = false } = {}) {
       // A browser may refuse when the address is rewritten very often (a search field typed into quickly): the
       // state itself is already set, only the address lags behind until the next change.
       try {
-        if (closes) {
-          stepped.current = false;
-          history.back();
-        } else if (opens) {
-          history.pushState(history.state, '', address);
-          stepped.current = true;
-        } else history.replaceState(history.state, '', address);
+        if (closes) history.back();
+        else if (opens) history.pushState({ ...history.state, step: key }, '', address);
+        else history.replaceState(history.state, '', address);
       } catch {}
     },
     [key, start, steps],

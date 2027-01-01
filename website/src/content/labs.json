@@ -43,7 +43,7 @@
         "Creative use of the musical material"
       ]
     },
-    "captureHeight": 518,
+    "captureHeight": 609,
     "picture": "score",
     "more": {
       "path": "education/irz",
@@ -105,7 +105,7 @@
         "Badges"
       ]
     },
-    "captureHeight": 524
+    "captureHeight": 531
   },
   {
     "slug": "repertoire-tracker",
@@ -157,7 +157,7 @@
         "Shareable result cards"
       ]
     },
-    "captureHeight": 408
+    "captureHeight": 416
   },
   {
     "slug": "orgonaujjrend",
@@ -189,7 +189,7 @@
       "hu": ["Személyre szabható ujjrend", "Jobb és bal kéz", "Saját megoldás szerkesztése"],
       "en": ["Personalised fingering", "Right and left hand", "Editing your own solution"]
     },
-    "captureHeight": 456
+    "captureHeight": 464
   },
   {
     "slug": "antiscroll",
@@ -221,7 +221,7 @@
       "hu": ["Tudatos szünet", "Állítható fókuszidő", "Vizuális visszajelzés"],
       "en": ["Intentional pauses", "Adjustable focus time", "Visual feedback"]
     },
-    "captureHeight": 419
+    "captureHeight": 425
   },
   {
     "slug": "cognitive-accessibility",
@@ -271,6 +271,6 @@
         "Autonomy and quality of life"
       ]
     },
-    "captureHeight": 342
+    "captureHeight": 348
   }
 ]

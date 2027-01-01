@@ -303,7 +303,8 @@ function split(list) {
     const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let node; words.length <= MOST && (node = walk.nextNode());) {
       if (node.parentElement.closest('.unveil-words')) continue;
-      for (const m of node.data.matchAll(/\S+/g)) {
+      // A hyphen is a place where a line may break, so what stands before and after it are words of their own here.
+      for (const m of node.data.matchAll(/[^\s-]*-+|[^\s-]+/g)) {
         const r = word(node, m.index, m.index + m[0].length);
         if (r?.width) words.push({ node, text: m[0], r });
       }

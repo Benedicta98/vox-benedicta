@@ -47,8 +47,8 @@ function shots(g) {
   // prettier-ignore
   return [
     // --- Act 1: the front, from the aisle
-    { p: 0.0, pos: [0.15, 0.42, 19.2], at: [-0.5, 4.4, 0], fov: 26, focus: 19, f: 2.8, ev: 0.9, air: 1.2, tall: { pos: [0.1, 0.5, 17.5], at: [0, 4.2, 0], fov: 44 } },
-    { p: 0.14, pos: [-1.0, 1.0, 14.6], at: [-1.3, 4.68, 0], fov: 30, focus: 14.5, f: 2.8, ev: 0.92, air: 1.2, tall: { pos: [0.0, 1.1, 13.4], at: [0, 4.35, 0], fov: 44 } },
+    { p: 0.0, pos: [0.15, 0.42, 19.2], at: [-0.5, 4.4, 0], fov: 26, focus: 19, f: 2.8, ev: 0.9, air: 1.2, tall: { pos: [0.1, 0.5, 19.6], at: [0, 3.7, 0], fov: 46 } },
+    { p: 0.14, pos: [-1.0, 1.0, 14.6], at: [-1.3, 4.68, 0], fov: 30, focus: 14.5, f: 2.8, ev: 0.92, air: 1.2, tall: { pos: [0.0, 1.1, 15.8], at: [0, 3.55, 0], fov: 47.5 } },
     { p: 0.24, pos: [-1.0, 2.25, 8.8], at: [-1.0, 4.7, 0], fov: 33, focus: 8.8, f: 2.8, ev: 0.92, air: 1.1, tall: { pos: [-0.4, 2.3, 8.4], at: [-0.5, 4.7, 0], fov: 48 } },
     { p: 0.315, pos: [-1.05, 3.42, 3.5], at: [-1.2, 3.86, 0], fov: 35, focus: 3.5, f: 2.4, ev: 0.92, air: 1.0, tall: { pos: [-1.2, 3.5, 3.6], at: [-1.25, 4.3, 0], fov: 54 } },
     // --- Act 2: in between two feet of the left flat, onto the passage board, turning right: the
