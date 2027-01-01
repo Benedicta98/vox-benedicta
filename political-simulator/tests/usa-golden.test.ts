@@ -17,16 +17,18 @@ import { newGame, type NewGame } from '../src/game/newgame.ts'; import { tick } 
 // három világban (DEU és HUN 500 nap, CHL 400 nap) bitre azonos a változtatás előtt és után. A kezdőnapi minták és a 2018-as világé nem változtak.
 // Ugyanígy, szöveg miatt változtak a kezdőnap utáni minták, amikor a kezdő sor jelzőt kapott arról, hogy a kormányoldal a mandátumokból levezetett becslés (145 ország: nincs kézzel
 // rögzített vagy keltezett kormányösszetétel); a világ állapota a jelző nélkül ugyanabban a három világban bitre azonos maradt. Ez a 2018-as világ kezdő sorait is érinti.
+// Végül a nem magyar világok mintái változtak egy név miatt: a magyar törvényhozás az általános országsorban „Nemzetgyűlés” helyett „Országgyűlés” (institutions/derive.ts). A világ állapota a név
+// egységesítése után három világban (DEU 500, HUN 400, AUT 400 nap) bitre azonos a változtatás előtt és után.
 // Ha egy szándékos motorváltozás miatt módosulnak, a változást indokolni kell, és a tárolt mintákat (Unreal-minták, mérések) is újra kell készíteni.
 const GOLD: Record<string, string[]> = {
   'obs:HUN:arany-1': ['0c9098e932dd3046', '8d9756a9cdf519e9', '553216eb74e10c72'],
   'obs:HUN:arany-2': ['1a5d782af3e462b1', 'f08e87814a6cc8c8'],
-  'obs:USA:arany-1': ['fe001b5207ae1426', 'a63767a11636d81a', '8b83bef72ad0e664'],
-  'obs:USA:arany-2': ['f671ae0eb77a4761', '0c7a8c1ae2404580'],
-  'obs:DEU:arany-1': ['97a76fdbc5055ab9', 'a48db0c86a9f04fd', '85da182e6d5c4f71'],
-  'obs:DEU:arany-2': ['43329f3c573a1c56', 'da1b0f28fc8b1c12'],
+  'obs:USA:arany-1': ['88891627f97e585e', '9820429edaa34f35', '7016b9a4f0ee1b78'],
+  'obs:USA:arany-2': ['0c53d1fba3f8f9db', 'ea7c5a876c9231a4'],
+  'obs:DEU:arany-1': ['4d94db6e738b4c08', '9fbfa6956f854b70', '62b0bf6b58e4b1c2'],
+  'obs:DEU:arany-2': ['c329228153f85241', 'f81ab8b5ddee1212'],
   'real:HUN:arany-3': ['20a4398189cf29bb', '46879ad5be06117a'],
-  'real:USA:arany-4': ['8c3bf73224e2e201', '7b6ff7a52c4726ec'],
+  'real:USA:arany-4': ['39b03fd514e7de9e', '4182a42a0e1fd504'],
   'obs:HUN:hu-2018-05:arany-5': ['88972eace7cae930', '0ec06ef64bc364f0'],
 };
 type Play = (w: World, d: number) => void;
