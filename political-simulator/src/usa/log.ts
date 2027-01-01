@@ -12,6 +12,7 @@
  *
  * A motor híreibe a link.ts ad tovább bejegyzéseket (évi keret: `fw`, `fy`), így ez a modul nem függ a motor többi részétől.
  */
+import { art } from '../i18n/hungarian.ts';
 import type { PartyId, World } from '../world/types.ts';
 import { CAPS, type OfficeKey, type Pid, type UsEntry, type UsLevel, type UsLog, type UsState } from './types.ts';
 import { badInAll, isStrict } from './guard.ts';
@@ -154,7 +155,7 @@ const SEG = new Map<string, string | null>();
 function segment(x: string): string | null { let r = SEG.get(x); if (r === undefined) { r = realNameIn(x); if (SEG.size >= 4096) SEG.clear(); SEG.set(x, r); } return r; }
 const firstNamed = (a: readonly string[]): string | null => { for (const s of a) { const n = named(s); if (n) return n; } return null; };
 /** A nem üres szövegek, legfeljebb `max`, a megengedett hosszra vágva. */
-const texts = (a: readonly string[] | undefined, max: number): string[] => { const o: string[] = []; if (a) for (const s of a) { if (o.length >= max) break; if (s) o.push(cut(s)); } return o; };
+const texts = (a: readonly string[] | undefined, max: number): string[] => { const o: string[] = []; if (a) for (const s of a) { if (o.length >= max) break; if (s) o.push(cut(art(s))); } return o; };
 /** Az első olyan szöveg, amely sem számot nem tartalmaz, sem a rögzített okok egyike. */
 function unfixed(a: readonly string[]): string | undefined {
   for (const s of a) { if (FIXED.has(s)) continue; let i = 0; for (; i < s.length; i++) { const c = s.charCodeAt(i); if (c >= 48 && c <= 57) break; } if (i === s.length) return s; }
@@ -163,7 +164,7 @@ function unfixed(a: readonly string[]): string | undefined {
 function push(w: World, x: LogIn, helper: boolean): UsEntry | null {
   const us = w.us; if (!us) return null;
   const L = us.log, kd = KINDS[x.k];
-  let a: Pid[] = [], t = x.t, why = texts(x.why, CAPS.why), fx = texts(x.fx, CAPS.fx); if (x.a) for (const s of x.a) if (s) a.push(s);
+  let a: Pid[] = [], t = art(x.t), why = texts(x.why, CAPS.why), fx = texts(x.fx, CAPS.fx); if (x.a) for (const s of x.a) if (s) a.push(s);
   let real = false; for (let i = 0; i < a.length; i++) if (isReal(a[i])) { real = true; break; }
   if (real && !helper) {
     // szabad szövegű bejegyzés nem nevezhet meg valós személyt: a személy kimarad, a helyőrző semleges megnevezést kap
@@ -270,7 +271,7 @@ export function entries(us: UsState, o: { lv?: UsLevel; k?: string; u?: string; 
 
 /** Egy tárolt szöveg megjelenítése: a helyőrzők helyére a nevek és a tisztségek megnevezése kerül (a két függvényt a hívó adja: people.ts nameOf, view.ts titleOf). */
 export function render(text: string, e: Pick<UsEntry, 'a' | 'o'>, nameOf: (pid: Pid) => string, titleOf: (of: OfficeKey) => string): string {
-  return text.replace(/\{([po])(\d+)\}/g, (_m, k: string, i: string) => { const n = Number(i); return k === 'p' ? (e.a?.[n] ? nameOf(e.a[n]) : 'a tisztségviselő') : e.o?.[n] ? titleOf(e.o[n]) : 'a tisztség'; });
+  return art(text.replace(/\{([po])(\d+)\}/g, (_m, k: string, i: string) => { const n = Number(i); return k === 'p' ? (e.a?.[n] ? nameOf(e.a[n]) : 'a tisztségviselő') : e.o?.[n] ? titleOf(e.o[n]) : 'a tisztség'; }));
 }
 /** A bejegyzés forrásjelölése a felületen. */
 export const SRC_HU: Record<UsEntry['src'], string> = { doc: 'dokumentált kezdőállapot', pend: 'a kezdőnap előtt eldőlt változás (dokumentált eredményből következő vetítés)', sim: 'szimulált esemény', user: 'a játékos beavatkozása' };

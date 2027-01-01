@@ -69,8 +69,10 @@ const ART = /(államok|királyság|emírségek|köztársaság|szigetek|fülöp)/
 export const inCountry = (c: string): string => { const a = ART.test(c) && !/^(cook)/i.test(c) ? theW(c) : c; return ON.has(c) || /szigetek$/.test(c) ? rag(a, 'n') : rag(a, 'ban'); };
 export const withCountry = (c: string): string => rag(ART.test(c) ? theW(c) : c, 'val');
 export const theCountry = (c: string): string => (ART.test(c) ? theW(c) : c);
+/** Az „a(z)” helyőrző feloldása a következő szó (szám, rövidítés) kiejtése szerint; személy- vagy tisztséghelyőrző ({p0}, {o0}) előtt változatlan marad, azt a megjelenítés oldja fel. */
+export const art = (t: string): string => t.replace(/([Aa])\(z\) („?)(?=([^\s{]\S*))/g, (_m, a: string, q: string, w: string) => `${the(w) === 'az' ? a + 'z' : a} ${q}`);
 /** A sablonokból adódó „a” névelő igazítása magánhangzós szó előtt. */
-export const fixArt = (t: string): string => t.replace(/(^|[\s„(–])([Aa]) („?)(?=(\S+))/g, (m, p, a, q, w) => (the(w) === 'az' ? `${p}${a}z ${q}` : m));
+export const fixArt = (t: string): string => art(t).replace(/(^|[\s„(–])([Aa]) („?)(?=(\S+))/g, (m, p, a, q, w) => (the(w) === 'az' ? `${p}${a}z ${q}` : m));
 /** napok ragozva: „30-án”, „1-jén” */
 export const onDay = (d: number): string => (d === 1 ? '1-jén' : d + (/[4579]$|1$|10$/.test(String(d)) || d === 10 ? '-én' : '-án'));
 /** Évszám -ban/-ben raggal a kiejtés szerint: 2016-ban, 2017-ben, 2020-ban, 2024-ben. */

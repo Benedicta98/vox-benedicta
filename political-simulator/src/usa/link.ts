@@ -152,7 +152,7 @@ function home(us: UsState, reg: ReadonlySet<PartyId>, s: UsSeat | UsSenSeat): Pa
 function newParty(w: World, us: UsState, id: PartyId): LightParty {
   if (id === LUMP) return { id, name: 'Egyéb és független', short: 'Egyéb', color: '#8a8f98', seats: 0, support: 0, inGov: false, documented: false, rest: 1 /* gyűjtősor, nem párt: world/residual.ts */ };
   const p = us.par.find((x) => x.id === id)!, d = DOC_NAMES[id], v = profileOf(p.pos, p.sty);
-  const mk = p.fic ? FIC_MARK : '', L: LightParty = { id, name: d?.[0] ?? p.n.slice(0, 60) + mk, short: d?.[1] ?? p.s + mk, color: p.col, seats: 0, support: r4(Math.max(0.004, p.v)), inGov: false, documented: p.real === 1, bias: 0, ideo: makeIdeo({ v, s: 'e'.repeat(ND), ref: 'az amerikai mély modell pártja: a belső áramlatok befolyással súlyozott átlaga' }, w.day) };
+  const mk = p.fic ? FIC_MARK : '', L: LightParty = { id, name: p.n.slice(0, 60) + mk /* a részletes modell magyar neve; a rövid név a megszokott magyar alak */, short: d?.[1] ?? p.s + mk, color: p.col, seats: 0, support: r4(Math.max(0.004, p.v)), inGov: false, documented: p.real === 1, bias: 0, ideo: makeIdeo({ v, s: 'e'.repeat(ND), ref: 'az amerikai mély modell pártja: a belső áramlatok befolyással súlyozott átlaga' }, w.day) };
   initParty(L); L.dc = r4(p.dis); L.low = 0; L.born = p.real ? 0 : w.day; return L;
 }
 /** A 11 dimenziós profil a mély modell irányából [gazdaság, társadalom, rend, nemzet] és stílusából [demokratikus, népre hivatkozó, radikális, jogállami]; a maradék három dimenzió közepes alapértékről a stílussal mozdul (`styleRest`). */
@@ -178,6 +178,8 @@ function offices(w: World, us: UsState, c: Country, x: LinkExt): void {
   if (gone.length) { c.parties = c.parties.filter((p) => ids.includes(p.id)); for (const g of gone) for (const a of Object.values(c.elite?.p ?? {})) if (a.party === g.id) { if (a.id === c.elite!.hog) a.party = null; else drop(w, a); } }
   for (const id of ids) if (!c.parties.some((p) => p.id === id)) c.parties.push(newParty(w, us, id));
   const gov = F.pres.h ? F.pres.p : ''; for (const p of c.parties) { p.seats = H[p.id] ?? 0; p.inGov = p.id === gov; }
+  // a sor a részletes modell magyar pártnevét viseli (az országadat angol neve helyett), hogy ugyanabban a játszmában a párt mindenütt ugyanazon a néven szerepeljen
+  for (const p of c.parties) { const P = p.id === LUMP ? undefined : us.par.find((q) => q.id === p.id); if (P) { const nm = P.n.slice(0, 60) + (P.fic ? FIC_MARK : ''); if (p.name !== nm) p.name = nm; } }
   c.inst.lower.seats = F.hou.length; if (c.inst.upper) c.inst.upper.seats = F.sen.length; if (c.inst.rules) { c.inst.rules.head.size = college(w).n; c.inst.rules.head.maxTerms = fedNum(w, 'pres.limit'); }
   const sorted = (o: Record<PartyId, number>): Record<PartyId, number> => Object.fromEntries(c.parties.filter((p) => o[p.id]).map((p) => [p.id, o[p.id]]));
   const up = { seats: sorted(S), classes: by.sort((a, b) => a[0] - b[0]).map((q) => sorted(q[1])) }; if (!same(c.upper, up)) c.upper = up; // a dokumentált, illetve szimulált összetétel nem becslés; saját választási napja nincs
@@ -439,15 +441,20 @@ function title(of: string): string {
 }
 /** A motor intézményi krónikája (legfeljebb 40 bejegyzés; a besorolásváltások maradnak meg legtovább, mint a polity/regime.ts `logEv` függvényében). */
 function pushLog(c: Country, e: PolityEvent): void { const L = c.pol!.log; L.push(e); while (L.length > 40) L.splice(Math.max(0, L.findIndex((q) => q.k !== 'up' && q.k !== 'down')), 1); }
-/** Az előző nap kiemelt szövetségi bejegyzései a világ hírei közé, az intézményi események a motor krónikájába. */
-function forward(w: World, us: UsState): void {
-  const L = us.log, play = usPlay(w), day = w.day - 1, out = []; for (let i = L.e.length - 1; i >= 0 && L.e[i].d >= day; i--) { const e = L.e[i]; if (e.d === day && e.lv === 'F' && e.src !== 'user' && e.wt >= (play ? NEWS_PLAY : NEWS_BG)) out.push(e); }
+/**
+ * A nap kiemelt szövetségi bejegyzései a világ hírei közé, az esemény napjával keltezve, az intézményi események a motor krónikájába. A nap végén fut (index.ts: usDay), ezért a választás
+ * eredménye már a választás napján olvasható. `L.fd`: az utolsó nap, amelynek a bejegyzései már átkerültek; régi mentésben az előző napiak is most kerülnek át (addig egy nap késéssel jártak).
+ */
+export function forwardDay(w: World): void {
+  const us = w.us; if (!us) return;
+  const L = us.log, play = usPlay(w), from = (L.fd ?? w.day - 2) + 1, out = []; for (let i = L.e.length - 1; i >= 0 && L.e[i].d >= from; i--) { const e = L.e[i]; if (e.d <= w.day && e.lv === 'F' && e.src !== 'user' && e.wt >= (play ? NEWS_PLAY : NEWS_BG)) out.push(e); }
   for (const e of out.reverse()) {
-    const y = yearOf(w.day); if (L.fy !== y) { L.fy = y; L.fw = 0; }
+    const y = yearOf(e.d); if (L.fy !== y) { L.fy = y; L.fw = 0; }
     const show = (t: string): string => render(t, e, (p) => rowName(us, p), title), head = show(e.t).replace(/\.$/, ''), keep = L.fw < (play ? KEEP_PLAY : KEEP_BG) && e.wt >= (play ? KEEP_WP : KEEP_W), wt = keep ? 0.62 + 0.3 * clamp(e.wt - 0.6, 0, 0.4) : Math.min(0.6, 0.3 + 0.3 * e.wt); if (keep) L.fw++;
-    news(w, { topic: play ? 'politics' : 'world', w: wt, title: `${play || /Egyesült Államok/.test(head) ? '' : 'Egyesült Államok: '}${head}`, body: `${e.why.length ? `Okok: ${e.why.map(show).join('; ')}. ` : ''}${e.fx?.length ? `Következmények: ${e.fx.map(show).join('; ')}. ` : ''}${e.src === 'pend' ? '(A kezdőnap előtt eldőlt változás.)' : '(Szimulált esemény.)'}`, country: 'USA', tone: 0 });
+    const item = news(w, { topic: play ? 'politics' : 'world', w: wt, title: `${play || /Egyesült Államok/.test(head) ? '' : 'Egyesült Államok: '}${head}`, body: `${e.why.length ? `Okok: ${e.why.map(show).join('; ')}. ` : ''}${e.fx?.length ? `Következmények: ${e.fx.map(show).join('; ')}. ` : ''}${e.src === 'pend' ? '(A kezdőnap előtt eldőlt változás.)' : '(Szimulált esemény.)'}`, country: 'USA', tone: 0 }); item.day = e.d;
   }
-  const c = w.countries.USA; if (c?.pol) for (const e of us.evo.h) if (e.d === day && e.lv === 'F' && e.k !== 'party') pushLog(c, { d: day, k: 'us', t: `Egyesült Államok: ${e.t}`, why: [...e.why], fx: [...e.fx] });
+  const c = w.countries.USA; if (c?.pol) for (const e of us.evo.h) if (e.d >= from && e.d <= w.day && e.lv === 'F' && e.k !== 'party') pushLog(c, { d: e.d, k: 'us', t: `Egyesült Államok: ${e.t}`, why: [...e.why], fx: [...e.fx] });
+  L.fd = w.day;
 }
 
 // ================================================================ események
@@ -457,7 +464,7 @@ on('init', 'link', (w) => {
   if (!w.archive?.USA) (w.archive ??= {}).USA = [{ ...startRow(c, w.start), ...(w.start < congressStart(w, yearOf(w.start)) ? { note: `a ${yearOf(c.lastElection)}. novemberi választás dokumentált eredménye; az új összetétel hivatalba lépésének napja: ${huDay(congressStart(w, yearOf(w.start)))}` } : {}) }]; newGov(w, us, c); ext(us).fe = r4(structural(us)); sync(w);
 });
 on('load', 'link', (w) => { const us = usOf(w); if (w.countries.USA && !us.x?.link) { ext(us); sync(w); } });
-on('day', 'link', (w) => { transition(w); const us = usOf(w), s = us.fed.bud.shut; if (s && us.on === 1) { const x = ext(us); x.sh = (x.sh ?? 0) + (s.k === 'full' ? 1 : 0.5); } forward(w, us); });
+on('day', 'link', (w) => { transition(w); const us = usOf(w), s = us.fed.bud.shut; if (s && us.on === 1) { const x = ext(us); x.sh = (x.sh ?? 0) + (s.k === 'full' ? 1 : 0.5); } });
 on('month', 'link', (w) => { const us = usOf(w), c = w.countries.USA; if (!c || !usOn(w)) return; const x = ext(us); newGov(w, us, c); fiscalLine(us, c, x); shocks(w, us, x); });
 on('sync', 'link', sync);
 

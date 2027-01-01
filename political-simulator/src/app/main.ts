@@ -71,7 +71,7 @@ async function main(): Promise<void> {
   addEventListener('pointerdown', () => app.snd.unlock(), { once: true }); addEventListener('pagehide', () => { if (app.w) void app.autosave('kilépés'); }); setInterval(() => { app.fps = stage.ema > 0 ? 1000 / stage.ema : 0; }, 1000); setInterval(() => { if (app.w || stage.tv) app.redraw(); }, 1000);
   if (stage.quality !== 'off') await stage.start(async (s, k) => { app.boot = { what: s, k }; app.draw(); await new Promise((r) => setTimeout(r, 0)); }); stage.setQuality(app.settings.quality); app.boot = null; if (stage.globe) { stage.globe.goal.dist = 3.4; stage.globe.spin = 2.2; } app.redraw(); requestAnimationFrame(app.frame);
   installPortraits();
-  if (__USDEV__) (await import('./usdev.ts')).installUsDev(app, usmap);
+  if (__USDEV__) (await import('./usdev.ts')).installUsDev(usmap);
   void autoCheck(app);
 }
 void main();

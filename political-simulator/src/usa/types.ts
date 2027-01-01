@@ -599,6 +599,8 @@ export interface UsLog {
   s: Record<string, number>;
   /** a motor hírei közé idén továbbadott kiemelt tételek száma és az év; a tartalmi őr által visszatartott szövegek száma */
   fw: number; fy: number; bad: number;
+  /** az utolsó nap, amelynek kiemelt bejegyzései már a motor hírei közé kerültek (régi mentésben hiányzik) */
+  fd?: number;
 }
 
 // ---------------------------------------------------------------- játékos

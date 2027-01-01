@@ -104,7 +104,7 @@ Az amerikai részletes modell (`src/usa/`, állapota a mentésben: `w.us`) vála
 - **Betöltés.** `usLoad(w)` a mentés beolvasása után (az `App.open` hívja). Ha a mentés más adatcsomaggal készült: háttérben a részletes modell leválik, és az általános amerikai modell megy tovább ugyanazzal a választási naptárral; amerikai játékban a betöltés magyar nyelvű hibaüzenettel megáll.
 - **A modult használó kódnak** be kell töltenie a `src/usa/index.ts` fájlt (az alkalmazás megteszi); enélkül az első hívás magyar nyelvű hibát dob. Modell nélküli világ a modul kódját nem hívja.
 
-A kezdőképernyő kapcsolója a felület következő lépésében készül el. Addig a részletes modell a tesztekben és a fejlesztői oldalon (`node tools/build.mjs --usdev`) indítható; a közzétett oldalon a modell nem fut.
+**A felületen.** A kezdőképernyő „Ország és kiindulópont” lépésén kapcsolható be (`src/ui/start-opts.ts`: `usOffer`, `usOn`, `toNewGame`): a játszott Egyesült Államoknál alapból be, más országnál ki van kapcsolva; nem támogatott kezdőnapon a szakasz az okot írja ki. Játszott országként egyelőre megfigyelőként érhető el; a karrier és a homokozó felülete később készül el. Amerikai játékban az alvó `w.nation` képernyői helyett az amerikai képernyő nyílik (`src/ui/s-usa-nav.ts`), a megállás szövegét a `src/ui/s-usa-pause.ts` adja. A képernyők parancsot csak az `App.us(parancs)` segéden át adhatnak ki.
 
 ## Mentések és adatváltozatok
 

@@ -329,9 +329,27 @@ A sávon kívül maradt mutatók listája a POLITIKAI_RENDSZER.md „Ismert korl
 
 Olvasat: a demokratizálódás és a demokráciák autoriter fordulata is nagyjából a dokumentált gyakorisággal történik (az előbbi 1,6-szer, az utóbbi 2,2-szer gyakoribb, mint a javítás előtt), a hibrid rendszerek a dokumentált ütemben zárulnak be. Három mutató a sáv alsó széle alatt maradt: a demokráciák ritkán jutnak el egészen a zárt rendszerig (a demokráciák összeomlása jellemzően versengő autoriter rendszerben áll meg), a váltások összesített üteme és a zárt rendszerekből való kilépés kissé elmarad. A világ átlagos indexe száz év alatt továbbra is emelkedik. A táblázat a végleges motoron készült (a beolvasztáskor hozzáadott szabállyal együtt: törésnél a választott, valós államfő is távozik). A beolvasztás előtti változaton ugyanezek a világok néhány századdal eltérő, de ugyanilyen képet adtak (például D → C vagy Z: 0,86 / 0,80 / 0,90).
 
-A táblázat a Magyarország nem játszott sorát érintő későbbi javítás (a kezdőnapon hivatalban lévő kormány; lásd `docs/ADATFORRASOK.md`) előtt készült. Az a javítás a tizenhárom világból tizenegyben egyetlen ország kezdőállapotát változtatja meg; a mérést a játszott országra kiterjesztő szakasz végén ismételjük meg.
+A táblázat a rezsimdinamika javításakor készült; a későbbi változások (a kezdőnapi magyar kormány, a gyűjtősorok, a megbízatási szabályok, a parlamenti adatok) utáni, ugyanezeken a világokon megismételt mérés lejjebb, „A mérés megismétlése” bekezdésben áll.
 
-Ugyanezeken a világokon mérve a javítás egy mellékhatása: az országok első évtizede kevésbé változatos, mint korábban. A nyolc 25 éves világ mindegyikében öt éven belül romlik hat ország besorolása (Elefántcsontpart, Mexikó, Paraguay, Togo, Tanzánia, Zimbabwe; a javítás előtt csak Togóé), tíz éven belül további négyé (Indonézia, India, Tunézia, Uganda). Közös bennük, hogy a dokumentált idősor a kezdőnap előtti években leépítést mutat, és a kormányoldal jogállami elkötelezettsége gyenge: a szabály a megkezdett leépítést folytatja. Ez ismert, javítandó korlát.
+Ugyanezeken a világokon mérve a javítás egy mellékhatása: az országok első évtizede kevésbé változatos, mint korábban. A nyolc 25 éves világ mindegyikében öt éven belül romlik hat ország besorolása (Elefántcsontpart, Mexikó, Paraguay, Togo, Tanzánia, Zimbabwe; a javítás előtt csak Togóé), tíz éven belül további négyé (Indonézia, India, Tunézia, Uganda). Közös bennük, hogy a dokumentált idősor a kezdőnap előtti években leépítést mutat, és a kormányoldal jogállami elkötelezettsége gyenge: a szabály a megkezdett leépítést folytatja. Ez ismert, javítandó korlát. A megismételt mérésben (2027. január 1.) a jelenség megmaradt: a nyolc 25 éves világ mindegyikében öt éven belül romlik nyolc ország besorolása (Elefántcsontpart, Grúzia, Indonézia, Mexikó, Paraguay, Togo, Tunézia, Tanzánia), tíz éven belül további négyé (Közép-afrikai Köztársaság, Irak, Uganda, Zimbabwe).
+
+**A mérés megismétlése (2027. január 1.).** A fenti táblázat óta változott a Magyarország nem játszott sorát érintő kezdőállapot, a gyűjtősorok kezelése, a dokumentált tisztségviselők megbízatásának vége (megbízatási határidők, tisztségi forgás, trónutódlás) és a parlamenti adatok. A mérést ezért ugyanazon a tizenhárom fenntartott világon, ugyanazzal a számítással megismételtem; a „korábbi” érték a fenti táblázat „most” értéke.
+
+| Mutató (összevont) | Dokumentált sáv | 8 × 25 év: korábbi → mostani | 3 × 50 év | 2 × 100 év |
+|---|---|---|---|---|
+| C vagy Z → D, 100 kiinduló országévre | 1,6–2,7 | 1,77 → 2,09 | 2,14 → 2,53 | 2,67 → 3,11 |
+| D → C vagy Z, 100 kiinduló országévre | 0,8–1,0 | 0,81 → 0,93 | 0,81 → 1,05 | 0,82 → 0,91 |
+| D → Z, 100 kiinduló országévre | 0,3–0,6 | 0,26 → 0,23 | 0,25 → 0,38 | 0,36 → 0,42 |
+| H → Z, 100 kiinduló országévre | 3,1–4,3 | 3,67 → 3,72 | 3,69 → 4,90 | 4,24 → 5,64 |
+| Besorolásváltás országonként, évtizedenként | 0,56–0,72 | 0,537 → 0,586 | 0,509 → 0,561 | 0,463 → 0,497 |
+| Kilépés a zárt rendszerből, zárt évtizedenként | 0,50–0,90 | 0,45 → 0,51 | 0,48 → 0,48 | 0,47 → 0,53 |
+| Demokráciából vagy hibrid rendszerből zárttá váló országok egy 25 éves világban | 19–25 | 19,4 → 17,9 | – | – |
+| Belépés a zárt osztályba (darab a nyolc világban; ebből demokráciából / hibridből / versengő autoriterből) | – | 326 (14 / 65 / 247) → 337 (11 / 50 / 276) | – | – |
+| Javuló / romló szakaszok országonként, évtizedenként (mostani) | 0,19–0,30 / 0,16–0,21 | 0,221 / 0,195 | 0,207 / 0,173 | 0,186 / 0,153 |
+| A világ átlagos demokráciaindexe a 100. évben (kezdet: 0,566) | – | – | – | 0,694 → 0,713 |
+| D / H / C / Z aránya a 100. évben, % | 45–74 / 11–14 / 8–14 / 7–27 | – | – | 72,4 / 9,2 / 7,9 / 10,5 → 75,8 / 7,9 / 6,1 / 10,2 |
+
+Olvasat: a vezetőváltások szabályaival a világ élénkebb lett, mindkét irányban több az átmenet. A 25 éves sorozatban a váltások összesített üteme és a zárt rendszerekből való kilépés most először van a dokumentált sávon belül, a demokratizálódás és a demokráciák autoriter fordulata a sáv belsejében maradt. A sáv alatt van két mutató: a demokráciák ritkán jutnak el egészen a zárt rendszerig (0,23; a sáv alsó széle 0,3), és egy 25 éves világban valamivel kevesebb ország zárul be, mint a sáv alsó széle (17,9; 19). A hosszú futásokban a hibrid rendszerek bezáródása egy hibrid országévre számítva a sáv fölé került (50 év: 4,90; 100 év: 5,64): az esetek száma alig változott (a két százéves világban 178 helyett 182), de a hibrid rendszerek rövidebb ideig maradnak hibridek, ezért kevesebb a hibrid országév. A 100. évben a demokráciák aránya (75,8%) kevéssel a sáv felső széle (74%) fölött, a hibrid és a versengő autoriter rendszereké a sáv alatt van; a világ hosszú távú demokratizálódása tehát erősödött (az index a 100. évben 0,694 helyett 0,713). A hosszú sorozatok két-három világból állnak, ezek a számok tájékoztatók; a sávok a nyolc 25 éves világ összevont sorozatára készültek.
 
 **Új tesztfájlok.**
 
@@ -523,6 +541,33 @@ A processzoridő aránya eredetileg 1,25-ös korláttal szerepelt a tervben, és
 - A kongresszusi vezetők nem jelennek meg a világ politikuslistájában, csak az elnök.
 - A részletes modellt a közzétett oldalon még nem lehet bekapcsolni: a kezdőképernyő kapcsolója és a megfigyelő mód teljes útja a felület következő lépése.
 - Üres gépen mért időadat nincs.
+
+## Az amerikai részletes modell a játékban: kezdőképernyő és megfigyelő mód (2027. január 1.)
+
+A részletes amerikai modell ettől a lépéstől a közzétett oldalon is bekapcsolható: a kezdőképernyő „Ország és kiindulópont” lépésén külön kapcsolója van (a játszott Egyesült Államoknál alapból be, más országnál ki). Játszott országként egyelőre megfigyelőként érhető el; a karrier és a homokozó felülete a következő lépés, a kapcsoló ezt ki is írja.
+
+**Böngészős ellenőrzés a végső kódon** (valódi oldal, valódi gombok; 1440×860 és 390×844 képpont):
+
+| Menet | Eredmény |
+|---|---|
+| Egyesült Államok, megfigyelő, világos asztali | A kapcsoló alapból be van kapcsolva. Az idő a legnagyobb sebességgel 2028. november 7-ig futott, ott megállt; a megállás szövege az amerikai eredményt írja le (győztes, elektorok, a két ház). A választás hírei aznapi keltezéssel olvashatók. Az országlap a részletes modell megnyitására hív, a pártok magyar néven szerepelnek. Konzolhiba nincs. |
+| Egyesült Államok, megfigyelő, sötét mobil | Ugyanez a menet; a megállás rövid változata kifér a képernyőre, az alsó menüsor az amerikai játszma öt pontját mutatja. Konzolhiba nincs. |
+| Magyarország, megfigyelő, a modell a háttérben, sötét asztali | A menüben megjelenik az „Egyesült Államok” pont, a fülei működnek, a magyar képernyők változatlanok. Mentés, az oldal újratöltése és „Folytatás” után az állapot azonos (nap, az amerikai napló hossza, a képviselőházi helyek, a hírek száma). Konzolhiba nincs. |
+
+A fejlesztő ügynök ezeken felül négy témakombinációban végigjátszotta az amerikai megfigyelő menetet 2029 nyaráig (mind a tíz fül megnyitásával, három időpontban), a karriermódú magyar játszmát bekapcsolt háttérmodellel (13–14 hónap, 16 magyar képernyő), a modell nélküli magyar játszmát (nincs amerikai menüpont) és a letiltott kapcsoló szövegeit; a teljes futásokban konzolhibát és vízszintes túllógást nem talált.
+
+**Teljes tesztkészlet a végső kódon.** A régi készlet 477 tesztjéből 475, az amerikai készlet 1038 tesztjéből (82 fájl) 1036 ment át a teljes futásban; a négy jelző tesztet a parlamenti adatok frissítése okozta (lásd ott), a javításuk után külön futtattam újra őket, mind átmegy. A típusellenőrzés hibátlan.
+
+**Mért adatok.** Az oldal 11 181 809 bájt (a korlát 16 777 216). Az óra költsége a legnagyobb sebességen, szimulált naponként, a fejlesztő ügynök mérése szerint (három mag, két év, felváltva a modellel és nélküle, 3–4-es gépterhelés mellett): magyar játszma 1,68 → 2,46 ms (1,46-szoros), amerikai játszma 1,58 → 1,76 ms (a modell nélküli érték itt az általános amerikai modell; a részletes modellnél az alvó nemzeti réteg nem lép).
+
+**Motorhibák, amelyeket a felület ellenőrzése hozott elő, és javítva vannak.**
+- Az amerikai hírek egy nappal később keltek, mint az esemény (a választás híre november 8-án jelent meg, a megállásnál még nem volt olvasható). A hírek most a nap végén, az esemény napjával kerülnek a világ hírei közé.
+- Az Egyesült Államok sora az általános országadat angol pártneveit viselte; bekapcsolt modellnél a részletes modell magyar nevei szerepelnek.
+- Feloldatlan névelő („a(z) 61. elnöki ciklus”): a helyőrzőt a naplóbejegyzés készítése és megjelenítése is feloldja.
+- Az országlap és az amerikai képernyő népességadata eltér (341,8, illetve 345,8 millió): az előbbi az 50 tagállam és a főváros általános országadata, az utóbbi a lakott területeket is tartalmazza. A két adat egyelőre külön változik; az országlap ezt kiírja.
+- A magyar fejléc hat mutatója 1440 képpont szélességnél 14 képponttal túllógott, az utolsó felirat vége lemaradt (régi hiba): a mutatók térköze ebben a szélességben kisebb.
+
+**Ismert korlátok.** A régebbi, közös vezérlők egy része mobilon 40 képpontnál alacsonyabb (felső sáv gombjai 36, fejlécmutatók 37, fülek 38, szűrőgombok 32 képpont). A külföldi pártok neve a világ képernyőin angolul szerepel. A böngészőben nem fordult elő, ezért nem látott eset: győztes nélküli elnökválasztási nap, felfüggesztett szövetségi rend.
 
 ## Kimenetelek szórása
 

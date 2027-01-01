@@ -6,6 +6,7 @@ import { cityName } from '../world/citynames.ts';
 import { CITIES, GEO, ROW, SOVEREIGN } from '../world/data.ts';
 import { regionCenter } from '../geo/topology.ts';
 import { relation } from '../world/diplomacy.ts';
+import { isNation } from '../usa/util.ts';
 import { div, esc, gradient, hexRgb, hideTip, REG, seq, showTip } from './charts.ts';
 import { REGIMES, scores } from '../polity/dims.ts';
 import { num, pct } from '../i18n/hungarian.ts';
@@ -16,7 +17,7 @@ type C3 = [number, number, number];
 export interface Theme { id: string; name: string; group: 'world' | 'home'; color: (c: string, w: World) => C3 | null; val?: (c: string, w: World) => string; scale?: { f: (k: number) => C3; a: string; b: string; m?: string; div?: boolean }; keys?: (w: World) => [string, string][] }
 const cat = (s: string): C3 => hexRgb(s); const K = (v: number, a: number, b: number): number => Math.max(0, Math.min(1, (v - a) / (b - a)));
 const SYS: Record<string, [string, string]> = { parliamentary: ['parlamentáris köztársaság', '#338ced'], monarchy: ['alkotmányos monarchia', '#d28e05'], presidential: ['elnöki rendszer', '#e76624'], semipresidential: ['félelnöki rendszer', '#00a888'] }; const OTH: [string, string] = ['egyéb berendezkedés', '#8a857b'];
-export const lead = (w: World, c: string): { short: string; color: string; name: string } | null => { if (c === w.focus) { const p = w.nation.parties.find((x) => x.id === w.nation.government?.parties[0]); return p ? { short: p.short, color: p.color, name: p.name } : null; } const l = w.countries[c]?.parties.filter((p) => p.inGov).sort((a, b) => b.seats - a.seats)[0]; return l ? { short: l.short, color: l.color, name: l.name } : null; };
+export const lead = (w: World, c: string): { short: string; color: string; name: string } | null => { if (isNation(w, c)) { const p = w.nation.parties.find((x) => x.id === w.nation.government?.parties[0]); return p ? { short: p.short, color: p.color, name: p.name } : null; } const l = w.countries[c]?.parties.filter((p) => p.inGov).sort((a, b) => b.seats - a.seats)[0]; return l ? { short: l.short, color: l.color, name: l.name } : null; };
 const eco = (id: string, name: string, f: (w: World, c: string) => number, a: number, b: number, o: { dv?: boolean; dg?: number; unit?: string; la?: string; lb?: string; log?: boolean } = {}): Theme => ({ id, name, group: 'world', color: (c, w) => { if (!w.countries[c]) return null; const v = f(w, c); return o.dv ? div(Math.max(-1, Math.min(1, v / b))) : seq(o.log ? K(Math.log(Math.max(v, 1e-6)), Math.log(a), Math.log(b)) : K(v, a, b)); }, val: (c, w) => (w.countries[c] ? `${num(f(w, c), o.dg ?? 1)}${o.unit ?? '%'}` : 'nincs adat'), scale: { f: o.dv ? div : seq, a: o.la ?? num(a, o.dg ?? 1) + (o.unit ?? '%'), b: o.lb ?? num(b, o.dg ?? 1) + (o.unit ?? '%'), m: o.dv ? '0' : undefined, div: o.dv } });
 export const THEMES: Theme[] = [
   { id: 'relief', name: 'Domborzat', group: 'world', color: () => null },

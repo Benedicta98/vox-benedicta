@@ -137,6 +137,6 @@ test('amerikai játszmában az USA a nemzetközi modul számára is háttérorsz
 });
 
 test('az illesztő csak tükröz: a mély modell tizenegy éven át ugyanazt a pályát járja be nélküle is', () => {
-  const plain = (w: World): string => { const u = copy(w.us!); delete u.x!.link; delete (u.log as Partial<typeof u.log>).fw; delete (u.log as Partial<typeof u.log>).fy; return JSON.stringify(u); }, at = (mods: readonly Mod[] | null): string[] => { const w = world('t2'), out: string[] = []; isolate(mods === null ? null : [...mods]); try { for (let i = 1; i <= 365 * 11; i++) { labStep(w); if (i % 365 === 0) out.push(plain(w)); } } finally { isolate(null); } return out; };
+  const plain = (w: World): string => { const u = copy(w.us!); delete u.x!.link; delete (u.log as Partial<typeof u.log>).fw; delete (u.log as Partial<typeof u.log>).fy; delete u.log.fd; return JSON.stringify(u); }, at = (mods: readonly Mod[] | null): string[] => { const w = world('t2'), out: string[] = []; isolate(mods === null ? null : [...mods]); try { for (let i = 1; i <= 365 * 11; i++) { labStep(w); if (i % 365 === 0) out.push(plain(w)); } } finally { isolate(null); } return out; };
   const a = at(null), b = at(MODS.filter((m) => m !== 'link')); a.forEach((x, i) => assert.ok(x === b[i], `${i + 1}. év: a tükrözés visszahatott a mély modellre`));
 });

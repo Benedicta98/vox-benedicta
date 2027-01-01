@@ -11,12 +11,15 @@ import { btn, empty, iconBtn, note, sec, seg, select, stat, tabs, toggle } from 
 import { esc, hideTip, showTip } from './charts.ts';
 import { origin } from './s-intl.ts';
 import { fmtDate } from '../core/calendar.ts';
+import { usPlay } from '../usa/util.ts';
 import { atlasStyle, portraitOf } from '../people/portraits.ts';
 import { type EdgeKind, type Graph, graphOf, KINDS, labelsFor, layout, type Level, LEVEL_KINDS, type NEdge, type NNode, place, type Placed, type Pos, relWord, SCOPES, signOf, tiesOf } from '../net/graph.ts';
 
 const LV: [Level, string][] = [['ppl', 'Politikusok'], ['party', 'Pártok'], ['world', 'Országok']];
 const narrowNow = (): boolean => innerWidth <= 760 || innerWidth / innerHeight <= 0.9;
-const level = (a: App): Level => { const v = a.v<Level>('tab.net', 'ppl'); return LV.some((x) => x[0] === v) ? v : 'ppl'; };
+/** Amerikai játszmában csak az országok hálója érhető el: a politikusok és a pártok hálója a motor nemzeti rétegéből (`w.nation`) készül, amely ott alszik. */
+const levels = (a: App): [Level, string][] => (a.w && usPlay(a.w) ? LV.filter((x) => x[0] === 'world') : LV);
+const level = (a: App): Level => { const L = levels(a), v = a.v<Level>('tab.net', L[0][0]); return L.some((x) => x[0] === v) ? v : L[0][0]; };
 const scopesOf = (a: App, lv: Level): [string, string][] => SCOPES[lv].filter(([k]) => !(lv === 'ppl' && k === 'me' && !a.w?.player));
 const scopeOf = (a: App, lv: Level): string => { const l = scopesOf(a, lv), v = a.v<string>(`net.sc.${lv}`, l[0][0]); return l.some((x) => x[0] === v) ? v : l[0][0]; };
 const kindsOf = (a: App, lv: Level): EdgeKind[] => a.v<EdgeKind[]>(`net.k.${lv}`, LEVEL_KINDS[lv].filter((k) => KINDS[k].def));
@@ -239,5 +242,5 @@ export function net(a: App): Page {
         : 'A szervezeti tagság, a hatályos megállapodások és az érvényben lévő szankciók közül a kezdőnapon is fennállók dokumentált tények; a viszonyszám és a játék során keletkezett kapcsolatok a szimuláció eredményei.'),
     note('A hálón görgővel vagy a gombokkal nagyíthatsz, nagyítva húzással mozgathatod. Kattintás egy csomópontra: a kapcsolatai; kattintás egy vonalra: a másik végpontja.'),
   ];
-  return { title: 'Kapcsolati háló', sub: `Állapot: ${fmtDate(w.day).replace(/\.$/, '')}. A folytonos vonal a kezdőnapon dokumentált tény, a szaggatott a szimulációban keletkezett kapcsolat.`, tabs: tabs(LV as [Level, string][], lv, (v) => a.set('tab.net', v)), body };
+  return { title: 'Kapcsolati háló', sub: `Állapot: ${fmtDate(w.day).replace(/\.$/, '')}. A folytonos vonal a kezdőnapon dokumentált tény, a szaggatott a szimulációban keletkezett kapcsolat.`, tabs: tabs(levels(a), lv, (v) => a.set('tab.net', v)), body };
 }

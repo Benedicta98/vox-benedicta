@@ -7,6 +7,7 @@ import { exec } from '../game/commands.ts';
 import { newGame, type NewGame } from '../game/newgame.ts';
 import type { Outcome } from '../game/player.ts';
 import { usLoad } from '../usa/index.ts';
+import type { UsCommand } from '../usa/types.ts';
 import { Sound, type VoiceMode } from '../audio/sound.ts';
 import { type Meta, prune, type SaveHead, Store, kv } from '../save/store.ts';
 import { Stage, type Quality } from './stage.ts';
@@ -41,6 +42,8 @@ export class App {
   toast(text: string, ok = true): void { if (!text) return; const id = this.tid++; this.toasts.push({ id, text, ok }); if (this.toasts.length > 3) this.toasts.shift(); setTimeout(() => { this.toasts = this.toasts.filter((t) => t.id !== id); this.redraw(); }, 3800 + text.length * 28); this.redraw(); }
   /** egy játékosi parancs: végrehajtás, visszajelzés */
   do(c: Command, quiet = false): Outcome { if (!this.w) return { ok: false, text: '' }; const r = exec(this.w, c); if (!quiet || !r.ok) this.toast(r.text, r.ok); this.onTick(); this.redraw(); return r; }
+  /** A részletes amerikai modell parancsa: az amerikai képernyők egyetlen útja a motorhoz. Siker esetén `null`, elutasításkor a magyar ok, amely értesítésként is megjelenik. */
+  us(c: UsCommand): string | null { if (!this.w) return 'Nincs futó játszma.'; const r = exec(this.w, { k: 'us', c }); if (!r.ok) this.toast(r.text, false); this.onTick(); this.redraw(); return r.ok ? null : r.text; }
   go(to: ScreenId, sub?: Record<string, unknown>): void { const s = usScreen(this.w, to); if (sub) Object.assign(this.ui, sub); const ch = s !== this.screen; this.screen = s; if (this.panel === 'closed' && ch) this.panel = 'open'; if (ch) this.onScreen(); this.redraw(); }
   // --- idő ---
   setSpeed(s: number): void { if (!this.w) return; this.target = null; this.speed = s; if (s) { this.lastSpeed = s; this.paused = null; } this.redraw(); }
@@ -48,7 +51,8 @@ export class App {
   /** adott napig halad, közben a beállított eseményeknél megáll */
   runTo(day: number, stop = true): void { if (!this.w) return; this.target = { day, stop }; this.speed = 5; this.paused = null; this.redraw(); }
   week(): void { if (!this.w) return; const d = this.w.day, wd = (((d + 4) % 7) + 7) % 7; this.runTo(d + ((8 - wd) % 7 || 7)); }
-  nextEvent(): void { if (this.w) this.runTo(this.w.day + 400); }
+  /** A következő megállásig, de legfeljebb 400 napig; amerikai játszmában legalább a következő szövetségi választásig. */
+  nextEvent(): void { const w = this.w; if (w) this.runTo(Math.max(w.day + 400, usPlay(w) ? w.countries.USA.nextElection : 0)); }
   private sim(dt: number, now: number): void {
     const w = this.w; if (!w || !this.speed) return; const max = this.speed === 5, bud = max ? (this.stage?.quality === 'off' ? 60 : 26) : 14, t0 = performance.now(); this.acc = max ? 1e9 : Math.min(this.acc + dt * SPEEDS[this.speed], 40); let k = 0;
     while (this.acc >= 1 && performance.now() - t0 < bud) {
@@ -64,7 +68,7 @@ export class App {
   // --- játszma ---
   start(o: NewGame): void { const w = newGame(o); w.dataVersion = versionOf(this.packs); this.open(w, { name: this.nameOf(w), created: Date.now(), shows: [], notes: [] }); void this.autosave('kezdés'); }
   nameOf(w: World): string { const p = w.player && w.nation.actors[w.player.actor]; return `${ROW.get(w.focus)?.hu ?? w.focus}${p ? ` – ${p.name}` : w.mode === 'observer' ? ' – megfigyelő' : ''}`; }
-  open(w: World, meta: Meta): void { usLoad(w); /* hibát dob, ha az amerikai játszma más adatcsomaggal készült */ this.stage?.reset(); ensureLocal(w); this.w = w; this.meta = meta; this.speed = 0; this.target = null; this.paused = null; this.acc = 0; this.chat = []; this.lastAuto = w.day; this.ui = {}; this.panel = 'open'; this.screen = 'start'; this.go(usPlay(w) ? 'usa' : w.player ? 'office' : 'country'); }
+  open(w: World, meta: Meta): void { const deep = !!w.us; usLoad(w); /* hibát dob, ha az amerikai játszma más adatcsomaggal készült */ if (deep && !w.us) this.toast('A mentés az amerikai adatcsomag másik változatával készült: az Egyesült Államokat innen az általános országmodell viszi tovább, a választási naptár változatlan.', false); this.stage?.reset(); ensureLocal(w); this.w = w; this.meta = meta; this.speed = 0; this.target = null; this.paused = null; this.acc = 0; this.chat = []; this.lastAuto = w.day; this.ui = {}; this.panel = 'open'; this.screen = 'start'; this.go(usPlay(w) ? 'usa' : w.player ? 'office' : 'country'); }
   leave(): void { if (this.w) void this.autosave('kilépés'); this.stage?.reset(); this.w = null; this.speed = 0; this.go('start'); }
   private maybeAuto(_p: Pause): void { if (!this.w || !this.settings.autosave) return; if (this.w.day - this.lastAuto < this.settings.autosave * 30 - 5) return; void this.autosave('időszakos'); }
   async autosave(reason: string): Promise<void> { const w = this.w; if (!w || !this.settings.autosave) return; this.lastAuto = w.day; await this.save(`${this.meta.name}`, true, reason); const gone = prune(this.saves, w.id); for (const id of gone) await this.store.del(id).catch(() => {}); if (gone.length) await this.refreshSaves(); }
@@ -72,7 +76,8 @@ export class App {
   async refreshSaves(): Promise<void> { try { this.saves = await this.store.list(); } catch { this.saves = []; } this.redraw(); }
   async load(id: string): Promise<void> { this.busy = 'Betöltés'; this.redraw(); try { const { world, meta } = await this.store.get(id); this.open(world, meta); this.toast('Betöltve.'); } catch (e) { this.toast((e as Error).message, false); } this.busy = ''; this.redraw(); }
   /** új ág egy korábbi állapotból: az eredeti történet mentései érintetlenek */
-  async branch(id: string | null, fresh: boolean, sandbox = false): Promise<void> { const src = id ? await this.store.get(id) : { world: structuredClone(this.w!), meta: structuredClone(this.meta) }, w = src.world, old = w.id; w.parent = old; w.id = 'v' + Math.floor(Math.random() * 2 ** 40).toString(36); if (fresh) { w.seed += '~' + w.id; w.rng = {}; } if (sandbox) w.mode = 'sandbox'; this.open(w, { ...src.meta, name: `${src.meta.name.replace(/ \((homokozó-)?ág.*\)$/, '')} (${sandbox ? 'homokozó-ág' : 'ág'}, ${ymd(w.day).y})` }); await this.autosave('új ág'); this.toast(sandbox ? 'Homokozó-ág indult. Az eredeti játszma változatlan maradt.' : 'Új ág indult. Az eredeti játszma változatlan maradt.'); }
+  async branch(id: string | null, fresh: boolean, sandbox = false): Promise<void> { try { await this.fork(id, fresh, sandbox); } catch (e) { this.toast((e as Error).message, false); } }
+  private async fork(id: string | null, fresh: boolean, sandbox: boolean): Promise<void> { const src = id ? await this.store.get(id) : { world: structuredClone(this.w!), meta: structuredClone(this.meta) }, w = src.world, old = w.id; w.parent = old; w.id = 'v' + Math.floor(Math.random() * 2 ** 40).toString(36); if (fresh) { w.seed += '~' + w.id; w.rng = {}; } if (sandbox) w.mode = 'sandbox'; this.open(w, { ...src.meta, name: `${src.meta.name.replace(/ \((homokozó-)?ág.*\)$/, '')} (${sandbox ? 'homokozó-ág' : 'ág'}, ${ymd(w.day).y})` }); await this.autosave('új ág'); this.toast(sandbox ? 'Homokozó-ág indult. Az eredeti játszma változatlan maradt.' : 'Új ág indult. Az eredeti játszma változatlan maradt.'); }
   // --- adás ---
   async air(p: Program): Promise<void> {
     if (!this.w) return; this.setSpeed(0); this.snd.unlock(); this.ui.tvq = p.title; this.go('tv'); const B = await this.stage.broadcast(this.w, p); if (!B) { this.toast(this.stage.failed || 'Az adás nem indult el.', false); return; } B.speed = 150 / this.settings.nightLen; B.onLine = () => this.redraw(); this.onScreen(); this.redraw();

@@ -9,7 +9,7 @@ import type { DueKind, UsCommand } from './types.ts';
 import { weekday, ymd } from '../core/calendar.ts';
 import { DUE_ORDER } from './calendar.ts';
 import { resetQueue, run } from './hooks.ts';
-import { afterDay, packOk, renameReal, seedRow, sync, useNames, usDetach } from './link.ts';
+import { afterDay, forwardDay, packOk, renameReal, seedRow, sync, useNames, usDetach } from './link.ts';
 import { plugUs, usPlay } from './util.ts';
 import { supported } from './start.ts';
 import { refresh } from './view.ts';
@@ -82,6 +82,7 @@ export function usDay(w: World): void {
   const t = ymd(w.day);
   if (t.m === 1 && t.d === 1) { run('year', w); us.at.y = w.day; flushDue(w); }
   if (afterDay(w)) run('sync', w); // szövetségi tisztségváltás vagy választás napján az országsor még aznap frissül
+  forwardDay(w); // a nap kiemelt szövetségi eseményei a világ hírei közé, még aznap
 }
 
 /** A motor kapuja (util.ts: usPort): a `src/game` ezeken a függvényeken át hívja a mély modellt. */
