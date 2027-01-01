@@ -98,14 +98,14 @@
 ### Meridián TV: az önkormányzati választás éjszakája
 
 - **Honnan indul:** a játékban tartott önkormányzati választás utáni értesítésből („Az önkormányzati választás éjszakája élőben”) és a Meridián TV menüből. Mindig a legutóbbi szimulált helyi választásról szól; hivatalos (2014-es, 2019-es, 2024-es) eredményről nem készül „élő” adás.
-- **Miből készül:** a települési szimuláció tényleges végeredményéből (3177 polgármester, a 166 nagyobb település és kerület versenyei, 19 vármegyei közgyűlés, főpolgármester, Fővárosi Közgyűlés). A műsor csak azt adja hozzá, milyen sorrendben érkeznek be az eredmények: a kis községek korán, a városok később, Budapest a végén.
-- **Szöveg és grafika együtt:** minden mondat és a mellé kerülő ábra ugyanabból a pillanatfelvételből készül, a képernyő sarkában kiírt feldolgozottság is ehhez tartozik. Ezt automatikus teszt őrzi. Ugyanez a szabály mostantól a parlamenti választás éjszakájára is érvényes.
-- **Amit mutat:** részvétel (az első szimulált választáson a kiinduló hivatalos adathoz, később az előző szimulált választáshoz mérve), megválasztott polgármesterek szervezet szerint, megyei jogú városok eredménye (marad, új polgármester, fordulat), nyitott versenyek, a főpolgármester-választás részeredményei és kimondása, kerületi polgármesterek, vármegyei közgyűlések egyenként és térképen, mandátumbecslés a listákból, végeredmény.
+- **Miből készül:** a települési szimuláció tényleges végeredményéből (3177 polgármester, a 166 nagyobb település és kerület versenyei, 19 vármegyei közgyűlés, főpolgármester, Fővárosi Közgyűlés). **Bemutató, nem számlálás** (2027. januártól): a műsor a végeredményt egységenként nyitja meg, mindegyiket a végleges adataival, a képernyőre kiírt sorrendben (kis települések vármegyénként, a nagyobbak egyenként, a legszorosabbak a végén, utána a vármegyék és a főváros).
+- **Szöveg és grafika együtt:** minden mondat és a mellé kerülő ábra ugyanahhoz a megnyitási lépéshez tartozik, a képernyő sarkában a megnyitott egységek száma áll („megnyitva: 408 / 3177 település”). Ezt automatikus teszt őrzi. Ugyanez a szabály érvényes a parlamenti választás éjszakájára is.
+- **Amit mutat:** részvétel (az első szimulált választáson a kiinduló hivatalos adathoz, később az előző szimulált választáshoz mérve), megválasztott polgármesterek szervezet szerint, megyei jogú városok eredménye (marad, új polgármester, fordulat), a főpolgármester-választás eredménye, kerületi polgármesterek, vármegyei közgyűlések egyenként és térképen, végeredmény. Részeredményt és becslést nem mutat.
 - **Szabályok időben:** 2019-es játékbeli választásnál a Fővárosi Közgyűlés a kerületi polgármesterekből áll össze, 2024-től listáról; a műsor a napon hatályos szabályt mondja.
 - **Valós személyek:** a műsorban csak a csatorna kitalált munkatársai beszélnek, politikus nem szólal meg. Az Unreal-stúdiónak szánt kiadásnak van olyan változata is, amelyben egyetlen valós személy neve sem szerepel. Dokumentált polgármester neve csak akkor hangzik el, ha a szimulált választáson marad, és adat igazolja, hogy a játék kezdőnapján hivatalban volt (időközi választás eredménye vagy a Wikidata); igazolás nélkül a műsor annyit mond: „marad a hivatalban lévő polgármester”. Minden adatot mutató ábrán és az élő jelzés mellett ott a „szimuláció” felirat.
-- **Főváros:** ha a főpolgármester-választás csak a számlálás végén dől el, az eredménye a záró blokkban hangzik el, a saját ábrájával.
+- **Főváros:** a főpolgármester-választás eredménye a záró blokkban hangzik el, a saját ábrájával.
 - **Mobilon:** adás közben nagyobb a kép, a vezérlők a panelbe kerülnek, az ábra nem csúszik a feliratok alá.
-- **Korlát:** a részeredmények a végeredmény körüli, a feldolgozottsággal eltűnő ingadozásból készülnek, nem szavazókörönkénti számlálásból. A jelöltek közül csak a győztesnek van neve.
+- **Korlát:** a jelöltek közül csak a győztesnek van neve. A korábbi változat a végeredmény köré kitalált, ingadozó részállásokat mutatott; ez 2027 januárjában megszűnt (lásd TESZTEREDMENYEK.md, „Választási élmény”).
 
 ### Önkormányzatok: mi működik
 
@@ -319,3 +319,27 @@ Részletek, mércék és mérések: [POLITIKAI_RENDSZER.md](POLITIKAI_RENDSZER.m
 | A dokumentált korlátok javítása (előző kör) | a polgári kormányzás hirtelen összeomlása választási demokráciákban és hibrid rendszerekben, a dokumentált kereszttáblához mérve (jövedelem × ellensúlyok); a stabilitás kezdőértéke a havi képlet célértéke; a választási csatorna kiterjesztése a megnyitásra és a megegyezésre; az ellenzéki választási győzelem hatása a dokumentált középértékek szerint, a tényleges okokkal; ritkább ismétlődő hírcímek. Új mércék: a rezsimek sorsa 10 és 25 év múlva, a választási hatalomváltás gyakorisága és következménye |
 
 Ismert korlátok (részletesen a POLITIKAI_RENDSZER.md végén): a besorolásváltások összesített üteme a dokumentált sávban van (0,57 országonként és évtizedenként), de a választási demokráciáké alatta (0,46 a 0,49–0,71 helyett), a hibrid rendszerek viszont a dokumentáltnál többször romlanak; húsz-harminc éves távon a nagy elmozdulások ritkábbak a dokumentáltnál; az emelkedések gyakrabban fordulnak vissza; a pártrendszerek lassabban újulnak meg; hosszú távon (50–100 év) a világ átlagos demokráciaindexe emelkedik (0,566-ról 50 év alatt 0,631-ra, 100 év alatt 0,695-re), ezt a javítás nem szüntette meg; a zárt rendszerekből közvetlenül demokráciába vezető út ritkább a dokumentáltnál; a játszott ország egyéni körzeteiben a győztes jutalma a javítás után is nagyobb a dokumentáltnál; a játszott ország intézményi mutatói a régi, folyamatos képlettel változnak, és ott nincs hatalmi kör, konszolidáció, hatalmi lépés, gazdasági visszaesés-modell és felfüggesztett rend (a játszott ország a világ változásait a külkapcsolatokon és a kereskedelmen át érzi); az Unreal-oldal ebben a körben nem változott.
+
+## 2.0: látványfejlesztés (2027. január)
+
+A kiindulást és a döntéseket a [LATVANY_FELMERES.md](LATVANY_FELMERES.md), az ellenőrzéseket a
+[TESZTEREDMENYEK.md](TESZTEREDMENYEK.md) „Látványfejlesztés” szakasza írja le. Alapelv: a látvány minden eleme a
+szimuláció tényleges állapotából táplálkozik; ahol a motornak nincs adata, a felület ezt mondja.
+
+| Terület | Állapot |
+|---|---|
+| Földgömb: dátumot követő fény, éjszakai oldal városfényekkel, légkör, mozgó felhők, új felszín | Kész (valódi műholdkép: lásd lent) |
+| Valódi műholdkép a felszínen | Részben: egy 2048×1024-es NASA-kép beépítése folyamatban; nagyobb felbontású, éjszakai és felhőkép nincs |
+| Élő világ: a szimuláció eseményei a térképen, ívek, kameraút, felvillanó határok, adatoszlopok | Kész |
+| Folyamatos kamera a bolygótól a településekig (megyék, körzetek, települések a gömbön) | Hiányzik: a magyar és az amerikai részletes térkép ma külön síktérkép |
+| Világkrónika: időcsúszkás visszajátszás akár 100 évre, rétegek évszámmal, idővonalak összevetése | Kész; a külföldi gazdasági múlt csak az éves világrekord bevezetése utáni évekre van meg |
+| Választási élmény: a végeredmény egységenkénti bemutatása, választási központ, koalíciószámoló | Kész, minden játszott országban |
+| Amerikai választási éjszaka (tagállamok, megyék, elektori sáv, kamarák, összevetés a dokumentált évekkel) | Kész; régebbi éjszakák csak részben játszhatók vissza |
+| Felület: mozgás- és szövegméret-beállítás, külön 3D-kapcsoló, kis képernyő és nagyítás, kontraszt | Kész |
+| Teljesítmény: rejtett rajzolás leállítása, ritkább automatikus mentés, minőségszabályzó, elveszett 3D-környezet | Folyamatban |
+| Meridián TV: képkivágás, kormányváltás-műsor, rendkívüli sáv, filmszerű világösszefoglaló, évösszefoglaló | Folyamatban |
+| Személyi adatlapok: egységes lap karrier-idővonallal; valós személyek semleges alakja | Folyamatban |
+| Intézményi 3D-jelenetek: valódi szavazást lejátszó ülésterem, kormányülés, csúcstalálkozó, tárgyalás, önkormányzati ülés, eseményjelenetek | Hiányzik (következő csomag) |
+| Betölthető csomagok, gyorsítósáv külön szálon, általános modulnyilvántartás | Hiányzik; a térképréteg- és eseménykapocs (`registerLayer`, `registerMapModule`) megvan |
+| Teljes angol lokalizáció | Hiányzik: az új képernyők kétnyelvűek, a régi felület és a motor mondatai magyarok |
+
