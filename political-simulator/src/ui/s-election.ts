@@ -4,9 +4,8 @@
  */
 import type { App } from '../app/app.ts';
 import { still } from '../app/motion.ts';
-import { fmtDate } from '../core/calendar.ts';
 import { num, pct, theW } from '../i18n/hungarian.ts';
-import { getLang, L } from '../i18n/ui.ts';
+import { L } from '../i18n/ui.ts';
 import { center, ROWS } from '../local/data.ts';
 import { mayorIsConfirmed, mayorIsDocumented, mayorName } from '../local/sim.ts';
 import { majorityOf, minimalWinning, sumOf } from '../politics/coalitions.ts';
@@ -15,8 +14,10 @@ import { counted, together } from '../politics/merge.ts';
 import { majorityStep, previousOf, type RevUnit } from '../politics/reveal.ts';
 import { closedText, noUnitsText } from '../tv/reveal-text.ts';
 import type { ElectionRecord } from '../world/types.ts';
+import { startNote } from '../world/chronicle.ts';
+import { estimatedSeats, turnoutKnown } from '../world/election-src.ts';
 import { residualId } from '../world/residual.ts';
-import { BINS, board, type Ctx, ctxOf, electionOf, estimated, inBin, KINDS, lastWinner, matches, narrowNow, origin, pickUnit, points, setTownAt, share, sortedOf, startPlay, stopPlay } from './elect-board.ts';
+import { BINS, board, type Ctx, ctxOf, electionOf, inBin, KINDS, lastWinner, matches, narrowNow, origin, originWord, pickUnit, points, setTownAt, share, sortedOf, startPlay, stopPlay, voteDay } from './elect-board.ts';
 import { table } from './charts.ts';
 import { btn, dot, empty, icon, note, sec, seg, select, stat, tabs, toggle } from './kit.ts';
 import { firstOf, refocus } from './refocus.ts';
@@ -28,7 +29,6 @@ setTownAt((u) => center(+u.id.slice(1)));
 type Tab = 'sum' | 'list' | 'cmp' | 'coal';
 /** az éppen nyitott lap füle: ide kerül a fókusz, ha a megnyomott vezérlő a lap átváltásával eltűnik */
 const toTab = (): void => refocus(() => firstOf('.elp .tabs [aria-selected=true]'));
-const day = (d: number, short = false): string => fmtDate(d, getLang(), short);
 
 /**
  * Egy választás megnyitása a központban. `show`: a döntés utáni megállásból érkezve a bemutató az elejéről indul (kikapcsolt mozgásnál a végeredmény látszik).
@@ -45,28 +45,26 @@ function close(a: App): void { const id = a.v('elId', ''); stopPlay(a); a.shrink
 /** Az összes választás listája, a legutóbbi elöl. */
 function history(a: App): Child {
   const n = a.w!.nation, l = [...n.elections].reverse(); if (!l.length) return empty(L('Még nem volt választás.', 'No election yet.'));
-  return h('div', { class: 'list ellist' }, l.map((x) => { const ev = x.kind === 'president' && Object.keys(x.seats).length, top = sortedOf(ev ? x.seats : Object.keys(x.list).length ? x.list : x.seats)[0], seat = ev || !Object.keys(x.list).length; return h('button', { key: x.id, type: 'button', class: 'li', 'data-e': x.id, onclick: () => openElection(a, x) }, h('span', { class: 'm' }, h('b', null, `${KINDS(x.kind)}, ${day(x.day, true)}`), h('small', null, origin(x), ` ${turnoutKnown(x) ? `${L('részvétel', 'turnout')} ${pct(x.turnout, 0)}` : ''}`)), top ? h('span', { class: 'e' }, h('b', null, x.names?.[top[0]]?.[0] ?? top[0]), seat ? `${num(top[1])} ${ev ? L('elektor', 'electors') : L('hely', 'seats')}` : share(top[1])) : null); }));
+  return h('div', { class: 'list ellist' }, l.map((x) => { const ev = x.kind === 'president' && Object.keys(x.seats).length, top = sortedOf(ev ? x.seats : Object.keys(x.list).length ? x.list : x.seats)[0], seat = ev || !Object.keys(x.list).length; return h('button', { key: x.id, type: 'button', class: 'li', 'data-e': x.id, onclick: () => openElection(a, x) }, h('span', { class: 'm' }, h('b', null, `${KINDS(x.kind)}, ${voteDay(a.w!, x, true)}`), h('small', null, origin(x), ` ${turnoutKnown(x) ? `${L('részvétel', 'turnout')} ${pct(x.turnout, 0)}` : L('részvétel: nincs adat', 'turnout: no data')}`)), top ? h('span', { class: 'e' }, h('b', null, x.names?.[top[0]]?.[0] ?? top[0]), seat ? `${num(top[1])} ${ev ? L('elektor', 'electors') : L('hely', 'seats')}` : share(top[1])) : null); }));
 }
-/** a külföldi kezdőállapot jegyzőkönyvében a részvétel nem dokumentált adat (érvényes szavazatszám sincs mellette) */
-const turnoutKnown = (e: ElectionRecord): boolean => e.turnout > 0 && (e.simulated || e.valid > 0);
 
 // ---------- összkép ----------
 function summary(a: App, C: Ctx): Child {
-  const { e, R, S, n } = C, B = previousOf(n, e), V = sortedOf(R.list).filter((x) => x[1] > 0.004), lists = R.family === 'mixed' || R.family === 'regional' || e.kind === 'ep', thr = lists && e.kind === 'parliament' ? n.electoral.threshold : 0, sum = e.local;
+  const { e, R, S, n } = C, B = previousOf(n, e), V = sortedOf(R.list).filter((x) => x[1] > 0.004), lists = R.family === 'mixed' || R.family === 'regional' || e.kind === 'ep', thr = lists && e.kind === 'parliament' ? n.electoral.threshold : 0, sum = e.local, warn = startNote(a.w!, e);
   const head = h('div', { class: 'stats' }, stat(L('Részvétel', 'Turnout'), turnoutKnown(e) ? pct(e.turnout) : L('nincs adat', 'no data')), e.valid ? stat(L('Érvényes szavazat', 'Valid votes'), num(e.valid)) : null, R.maj > 1 && e.kind === 'parliament' ? stat(L('Többség', 'Majority'), num(R.maj), `${num(R.total)} ${L('hely', 'seats')}`) : null);
   return [head,
     R.units.length ? unitStats(a, C) : null,
     R.tail.includes('national') ? sec(lists ? L('Országos listás szavazatok', 'National list votes') : e.kind === 'referendum' ? L('A szavazatok megoszlása', 'Votes') : L('Országos szavazatarány', 'National vote share'), S.national ? shareTable(C, V, B, thr) : note(L(`Az országos eredmény ${C.all} megnyitása után látható.`, `The national result appears after ${C.all} are opened.`)), S.national && !lists && e.kind === 'parliament' ? note(L('Országos pártszavazatok. A körzeti arányok a jelöltekre adott szavazatokból származnak, ezért a kettő eltérhet.', 'National party vote. Constituency shares are candidate votes, so the two can differ.')) : null) : e.kind === 'parliament' ? note(L('Az országos szavazatarányról nincs adat.', 'No data on national vote shares.')) : null,
     S.done && R.total && e.kind !== 'referendum' && e.kind !== 'local' ? sec(seatTitle(C), table({ head: [L('Párt', 'Party'), ...(R.family === 'mixed' ? [L('Egyéni', 'Constituency'), L('Listás', 'List')] : []), L('Összes', 'Total'), L('Arány', 'Share')], rows: sortedOf(R.seats).map(([p, k]) => [h('span', { class: 'pt' }, dot(C.color(p)), C.name(p)), ...(R.family === 'mixed' ? [num(R.unitSeats[p] ?? 0), num(R.rest[p] ?? 0)] : []), num(k), pct(k / R.total)]) }), majorityNote(C), R.family === 'mixed' && e.fragments ? note(L('A listás ágon a kerületi vesztes szavazatok és a győztes fölös szavazatai is számítanak (töredékszavazatok).', 'List seats also use surplus and losing constituency votes.')) : null) : null,
     sum && S.done ? localSummary(a, C) : null,
-    e.note ? note(e.note) : null, note(e.simulated ? L('Szimulált eredmény, nem előrejelzés.', 'Simulated result, not a forecast.') : `${estimated(e) ? L('Becsült kiinduló adat.', 'Estimated starting data.') : L('Dokumentált eredmény.', 'Documented result.')} ${L('Forrás', 'Source')}: ${e.source ?? L('lásd Adatok és források', 'see Data and sources')}`)];
+    e.note ? note(e.note) : null, warn ? note(warn) : null, note(e.simulated ? L('Szimulált eredmény, nem előrejelzés.', 'Simulated result, not a forecast.') : `${estimatedSeats(e) ? L('Becsült kiinduló adat.', 'Estimated starting data.') : L('Dokumentált eredmény.', 'Documented result.')} ${L('Forrás', 'Source')}: ${e.source ?? L('lásd Adatok és források', 'see Data and sources')}`)];
 }
 const seatTitle = (C: Ctx): string => (C.e.kind === 'president' ? L('Elektori szavazatok', 'Electoral votes') : L('Végleges mandátumok', 'Final seats'));
 function majorityNote(C: Ctx): Child { const k = C.R.units.length ? majorityStep(C.R) : -1; return k > 0 && k <= C.R.units.length && C.e.kind === 'parliament' ? note(L(`A választott sorrendben ${num(k)} körzet megnyitása után volt meg a többség.`, `In the chosen order the majority was reached after ${num(k)} constituencies.`)) : null; }
 function shareTable(C: Ctx, V: [string, number][], B: ElectionRecord | null, thr: number): Child {
   const mx = Math.max(V[0]?.[1] ?? 0.1, 0.1), has = !!B && Object.keys(B.list).length > 0;
   return [h('div', { class: 'bars elbars' }, V.map(([p, v]) => { const was = has ? together(B!.list, counted(C.n, C.e, B!, p)) : undefined; return h('div', { key: p, class: 'b' }, h('span', { class: 'n' }, C.name(p)), h('span', { class: 'tr' }, h('i', { style: `width:${(v / mx) * 100}%;background:${C.color(p)}` }), thr > 0.001 && thr < mx ? h('em', { style: `left:${(thr / mx) * 100}%` }) : null), h('b', null, share(v, 2), was !== undefined ? delta(v - was) : null)); })),
-    has ? note(L(`A változás a legutóbbi választáshoz (${day(B!.day, true)}, ${B!.simulated ? 'szimuláció' : 'dokumentált'}) képest, százalékpontban.`, `Change from the previous election (${day(B!.day, true)}, ${B!.simulated ? 'simulation' : 'documented'}), percentage points.`), thr > 0.001 ? ` ${L('A jel a bejutási küszöb.', 'The mark is the threshold.')}` : '') : null, has ? mergedNote(C, B!, [B!.list], V.map((x) => x[0])) : null];
+    has ? note(L(`A változás a legutóbbi választáshoz (${C.day(B!, true)}, ${originWord(B!)}) képest, százalékpontban.`, `Change from the previous election (${C.day(B!, true)}, ${originWord(B!)}), percentage points.`), thr > 0.001 ? ` ${L('A jel a bejutási küszöb.', 'The mark is the threshold.')}` : '') : null, has ? mergedNote(C, B!, [B!.list], V.map((x) => x[0])) : null];
 }
 /**
  * Az időközben egyesült pártok: a korábbi érték a tagpártok együttes eredménye. Ott áll, valahányszor egy felsorolt párt korábbi értéke nem egyszerűen a saját eredménye, és megnevezi, kiké.
@@ -116,7 +114,7 @@ function unitCard(a: App, C: Ctx, u: RevUnit): V {
     h('div', { class: 'elres' }, h('div', null, h('small', null, town ? L('A megválasztott polgármester jelölője', 'Mayor nominated by') : e.kind === 'local' ? L('Az első helyen végzett párt', 'The party that came first') : u.winner ? L('A mandátum nyertese', 'Seat won by') : C.R.family === 'regional' ? L('A legtöbb szavazatot kapta', 'Most votes') : L('A legtöbb szavazatot kapta; a listás arány miatt nem jár érte mandátum', 'Most votes; no seat because of the list share')), h('b', null, dot(C.color(u.winner ?? u.top ?? '')), C.name(u.winner ?? u.top ?? ''))), u.margin !== null ? h('div', null, h('small', null, `${L('Különbség', 'Margin')} (${C.word})`), h('b', null, `${points(u.margin)} ${L('pont', 'pts')}`)) : null, u.prev ? h('div', null, h('small', null, L('Legutóbbi győztes', 'Previous winner')), h('b', null, dot(C.color(u.prev)), C.name(u.prev)), u.heir ? h('small', null, L(`azóta ${theW(C.name(u.heir))} része`, `since merged into ${C.name(u.heir)}`)) : null) : null),
     rows.length ? h('div', { class: 'bars elbars' }, rows.map(([p, v]) => { const was = old ? together(old, counted(n, e, B!, p)) : undefined; return h('div', { key: p, class: 'b' }, h('span', { class: 'n' }, C.name(p)), h('span', { class: 'tr' }, h('i', { style: `width:${(v / mx) * 100}%;background:${C.color(p)}` }), was !== undefined ? h('em', { class: B!.simulated ? 'was sim' : 'was', style: `left:${Math.min(100, (was / mx) * 100)}%` }) : null), h('b', null, share(v), was !== undefined ? delta(v - was) : null)); })) : note(L('A szavazatarányok ehhez a választáshoz nincsenek megőrizve.', 'Vote shares are not kept for this election.')),
     rows.length && C.two ? note(L('A szavazatarányok az első fordulóé; a mandátum nyertese a végleges eredmény. A második forduló arányait a játék nem tárolja.', 'Shares are from the first round; the seat winner is the final result. Second-round shares are not stored.')) : null,
-    old ? note(h('span', null, L(`A jel a legutóbbi (${day(B!.day, true)}) arány: `, `The mark is the previous share (${day(B!.day, true)}): `)), origin(B!)) : null, old ? mergedNote(C, B!, [old], rows.map((x) => x[0])) : null,
+    old ? note(h('span', null, L(`A jel a legutóbbi (${C.day(B!, true)}) arány: `, `The mark is the previous share (${C.day(B!, true)}): `)), origin(B!)) : null, old ? mergedNote(C, B!, [old], rows.map((x) => x[0])) : null,
     town && a.w!.local && ROWS[i] ? note(`${L('Polgármester', 'Mayor')}: ${mayorIsDocumented(a.w!.local, i) && !mayorIsConfirmed(a.w!.local, i) ? L('a hivatalban lévő polgármester', 'the incumbent mayor') : mayorName(a.w!.local, i) || L('nincs adat', 'no data')}`) : null,
     h('div', { class: 'acts' }, btn(L('Bezárás', 'Close'), () => { a.set('el.unit', ''); refocus(() => unitRow(u.id)); }, { small: true })));
 }
@@ -129,10 +127,10 @@ function compare(a: App, C: Ctx): Child {
   const nameB = (p: string): string => B.names?.[p]?.[0] ?? C.name(p), colB = (p: string): string => B.names?.[p]?.[1] ?? C.color(p), cls = B.simulated ? 'sim' : 'doc';
   const pair = (title: string, now: Record<string, number>, was: Record<string, number>, f: (v: number) => string, d: (v: number) => Child, min: number, scaleB = 1): V => {
     const rows = [...sortedOf(now).filter((x) => x[1] > min || (val(was, x[0]) ?? 0) > min).map(([p, v]) => ({ k: p, name: C.name(p), c: C.color(p), v, w: val(was, p) })), ...gone(was, now).filter((x) => x[1] > min).map(([p, v]) => ({ k: 'x' + p, name: nameB(p), c: colB(p), v: undefined as number | undefined, w: v as number | undefined }))], mx = Math.max(...rows.map((r) => Math.max(r.v ?? 0, (r.w ?? 0) * scaleB)), 1e-6);
-    if (tb) return sec(title, table({ head: [L('Párt', 'Party'), day(B.day, true), day(e.day, true), L('Változás', 'Change')], rows: rows.map((r) => [r.name, r.w === undefined ? '–' : f(r.w), r.v === undefined ? '–' : f(r.v), r.w === undefined || r.v === undefined ? '–' : h('span', null, d(r.v - r.w))]) }));
+    if (tb) return sec(title, table({ head: [L('Párt', 'Party'), C.day(B, true), C.day(e, true), L('Változás', 'Change')], rows: rows.map((r) => [r.name, r.w === undefined ? '–' : f(r.w), r.v === undefined ? '–' : f(r.v), r.w === undefined || r.v === undefined ? '–' : h('span', null, d(r.v - r.w))]) }));
     return sec(title, h('div', { class: 'elcmp' }, rows.map((r) => h('div', { key: r.k, class: 'r' }, h('span', { class: 'pn' }, r.name), h('div', { class: 'p' }, h('i', { class: 'now' }, r.v === undefined ? null : h('i', { style: `width:${(r.v / mx) * 100}%;background:${r.c}` })), h('i', { class: 'old' }, r.w === undefined ? null : h('i', { class: cls, style: `width:${((r.w * scaleB) / mx) * 100}%;--c:${r.c}` }))), h('div', { class: 'q' }, h('b', null, r.v === undefined ? '–' : f(r.v)), h('small', null, r.w === undefined ? '–' : f(r.w))), h('span', { class: 'd' }, r.v === undefined ? L('nem indult', 'did not run') : r.w === undefined ? L('nincs korábbi adat', 'no earlier data') : d(r.v - r.w)))))); };
-  return [h('div', { class: 'fr' }, h('div', { class: 'elsel' }, h('small', null, L('Összehasonlítás ezzel', 'Compare with')), select(B.id, past.map((q) => [q.id, `${day(q.day)} · ${q.simulated ? L('szimuláció', 'simulation') : L('dokumentált', 'documented')}`]), (v) => a.set('el.cmp', v), L('Korábbi választás', 'Earlier election'))), btn(tb ? L('Diagram', 'Chart') : L('Táblázat', 'Table'), () => a.set('el.cmpT', !tb), { small: true })),
-    h('p', { class: 'elkey' }, h('span', null, h('i', { class: 'now' }), `${day(e.day, true)} `, origin(e)), h('span', null, h('i', { class: cls }), `${day(B.day, true)} `, origin(B))),
+  return [h('div', { class: 'fr' }, h('div', { class: 'elsel' }, h('small', null, L('Összehasonlítás ezzel', 'Compare with')), select(B.id, past.map((q) => [q.id, `${C.day(q)} · ${originWord(q)}`]), (v) => a.set('el.cmp', v), L('Korábbi választás', 'Earlier election'))), btn(tb ? L('Diagram', 'Chart') : L('Táblázat', 'Table'), () => a.set('el.cmpT', !tb), { small: true })),
+    h('p', { class: 'elkey' }, h('span', null, h('i', { class: 'now' }), `${C.day(e, true)} `, origin(e)), h('span', null, h('i', { class: cls }), `${C.day(B, true)} `, origin(B))),
     B.note ? note(B.note) : null,
     lists ? pair(L('Országos szavazatarány', 'National vote share'), e.list, B.list, (v) => share(v), delta, 0.004) : note(L('Az országos szavazatarány az egyik választáshoz nem áll rendelkezésre.', 'National shares are missing for one of the elections.')),
     seats ? pair(C.e.kind === 'local' ? L('Térségek vezető pártja', 'Regions led') : L('Mandátumok', 'Seats'), e.seats, B.seats, (v) => num(v), (v) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${num(Math.abs(v))}`, 0) : null,
@@ -167,6 +165,6 @@ export function electionCentre(a: App): Child {
   const C = ctxOf(a, e), nar = narrowNow(), tab = a.v<Tab>('el.tab', 'sum'), globe = a.v('el.globe', false) && !nar, night = !a.stage.failed && a.stage.quality !== 'off' && (e.kind === 'parliament' && e.shares && e.simulated || e.kind === 'local' && !!a.w!.local?.last && a.w!.local.day === e.day); /* a stúdió a 3D-nézetben van */
   const list: [Tab, string][] = [['sum', L('Összkép', 'Overview')], ...(C.R.units.length ? [['list', C.town ? L('Települések', 'Towns') : C.R.family === 'regional' || e.kind === 'local' ? L('Térségek', 'Regions') : L('Körzetek', 'Constituencies')] as [Tab, string]] : []), ['cmp', L('Összehasonlítás', 'Compare')], ...(e.kind === 'parliament' ? [['coal', L('Többségek', 'Majorities')] as [Tab, string]] : [])];
   return h('div', { class: 'elp', key: 'elp' }, h('div', { class: 'elph' }, btn(L('Összes választás', 'All elections'), () => close(a), { small: true, kind: 'quiet', ico: 'left' }), night ? btn(L('A tévéműsor', 'TV show'), () => { stopPlay(a); nightOf(a, e); }, { small: true, ico: 'tv' }) : null, globe ? btn(L('Eredménytábla', 'Result board'), () => { a.set('el.globe', false); refocus(() => firstOf('.els header .ib', '.elph .btn')); }, { small: true }) : null),
-    h('h3', null, `${KINDS(e.kind)}, ${day(e.day)} `, origin(e)), C.R.reason && (e.kind === 'parliament') ? note(noUnitsText(C.R.reason)) : null,
+    h('h3', null, `${KINDS(e.kind)}, ${C.day(e)} `, origin(e)), C.R.reason && (e.kind === 'parliament') ? note(noUnitsText(C.R.reason)) : null,
     nar ? board(a, true) : null, tabs(list, tab, (x) => a.set('el.tab', x)), h('div', { class: 'elbody', key: tab }, tab === 'list' ? unitList(a, C) : tab === 'cmp' ? compare(a, C) : tab === 'coal' ? coalition(a, C) : summary(a, C)));
 }

@@ -3,7 +3,7 @@ import { registerHooks } from 'node:module';
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 registerHooks({ load: (url, ctx, next) => (/\.(png|webp|woff2|css)$/.test(url) ? { format: 'module', source: 'export default ""', shortCircuit: true } : next(url, ctx)) });
 const { FENCE, yearly, yearTicks } = await import('../src/ui/series.ts');
-const { compare, lanes, prov } = await import('../src/ui/blocks.ts');
+const { compare, lanes, prov, spokenTip } = await import('../src/ui/blocks.ts');
 const { scaleType } = await import('../src/ui/layout.ts');
 const { tabs } = await import('../src/ui/kit.ts');
 const { lineChart } = await import('../src/ui/charts.ts');
@@ -33,8 +33,13 @@ test('tengely: kerek évek, legfeljebb hat felirat, mind az időszakon belül', 
 });
 test('sávok: a szimulált sáv szaggatott osztályt kap, a megszűnés keresztvonalat; a kattintható sáv gomb', () => {
   const v = lanes([{ key: 'a', name: 'A', on: () => {}, tip: 'x<br>y', segs: [{ from: 0, to: 50, kind: 'doc' }, { from: 50, to: 100, kind: 'sim', end: true }] }, { key: 'b', name: 'B', segs: [] }], { from: 0, to: 100, label: 'próba', marks: Array.from({ length: FENCE + 1 }, (_, i) => ({ day: i, label: '' })) });
-  const L = cls(v, 'lane'); assert.deepEqual(L.map((x) => x.t), ['button', 'div']); assert.equal(L[0].p['aria-label'], 'x, y');
+  const L = cls(v, 'lane'); assert.deepEqual(L.map((x) => x.t), ['button', 'div']); assert.equal(L[0].p['aria-label'], 'A: x; y'); assert.equal(L[0].p.role, undefined); assert.equal(L[1].p['aria-label'], undefined);
   const s = all(L[0]).filter((n) => n.t === 'i'); assert.deepEqual(s.map((n) => String(n.p.class).trim()), ['', 'sim end']); assert.match(String(s[1].p.style), /left:50\.00%;width:50\.00%/); assert.equal(cls(v, 's').length, FENCE + 1);
+});
+test('sávok: a nem kattintható, buborékos sor is megnevezett kép; a felolvasott szöveg nem kezdődik írásjellel', () => {
+  const [r] = cls(lanes([{ key: 'a', name: 'miniszter', tip: '<b>Pénzügyminiszter</b>2027. 01. 01. – ma is · szimuláció<br><b>Külügyminiszter</b>2030 – 2031<br>Kiss &amp; Tsa &lt;x&gt;', segs: [] }], { from: 0, to: 100, label: 'próba' }), 'lane');
+  assert.equal(r.t, 'div'); assert.equal(r.p.role, 'img'); assert.equal(r.p['aria-label'], 'miniszter: Pénzügyminiszter, 2027. 01. 01. – ma is · szimuláció; Külügyminiszter, 2030 – 2031; Kiss & Tsa <x>');
+  assert.equal(spokenTip('<b>Tisza Párt</b><br>alapítva: 2020<br>támogatottság: 44%'), 'Tisza Párt; alapítva: 2020; támogatottság: 44%');
 });
 test('eredetjelölés és összehasonlítás: a szimuláció szava mindig kiírva, az eltérés szóval is jelölve', () => {
   assert.equal(text(prov('sim', 'más')), 'szimuláció'); assert.equal(text(prov('doc')), 'dokumentált'); assert.notEqual(prov('sim').p.class, prov('doc').p.class);

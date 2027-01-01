@@ -28,6 +28,7 @@ import { cap, fixArt, theW } from '../i18n/hungarian.ts';
 import { ISSUES, POLICY } from '../gov/policies.ts';
 import { partyLine } from '../gov/parliament.ts';
 import { compat } from '../politics/formation.ts';
+import { many } from '../i18n/plural.ts';
 import { L, t } from '../i18n/ui.ts';
 import { interviewProgram, pressProgram } from '../tv/rundown.ts';
 import { ask } from './s-gov.ts';
@@ -84,7 +85,7 @@ const partyTag = (a: App, id?: string | null): Child => { const P = a.w!.nation.
 function card(a: App, x: Actor): Page {
   const w = a.w!, n = w.nation, me = actor(n, w.player?.actor), self = me?.id === x.id, P = n.parties.find((p) => p.id === x.party), D = personIn(w.scenario, x.q), cur = personTab<'sum' | 'talk'>(a, 'a|' + x.id), tab = (t: string) => (): void => a.set('ppl.tab', t), R = me && !self ? relate(x, me) : 0;
   const st = homeLife(w, x), color = (s: Station): string | undefined => (s.k === 'lead' ? n.parties.find((p) => p.id === s.party || p.short === s.party)?.color : undefined), ch = chronOf(n, x.id), led = ledElections(w, x);
-  const head = personHead({ name: x.name, q: x.q, real: !!x.q, color: P?.color, role: cap(x.role), party: partyTag(a, x.party), born: bornOf(x, D, w), label: D ? L('a kezdőnap utáni események szimuláció', 'events after the start day are simulation') : cap(describe(x)),
+  const head = personHead({ name: x.name, q: x.q, real: !!x.q, color: P?.color, role: cap(x.role), party: partyTag(a, x.party), born: bornOf(x, D, w), label: D ? L('a kezdőnap utáni események szimuláltak', 'events after the start day are simulated') : cap(describe(x)),
     acts: cur !== 'sum' && cur !== 'talk' ? null : cur === 'talk' ? btn(L('Vissza az adatlapra', 'Back to the profile'), tab('sum'), { small: true, ico: 'left' }) : [btn(self ? L('Megszólalás', 'Speak') : x.q ? L('Kérdés a szóvivőhöz', 'Ask the spokesperson') : L('Beszélgetés', 'Conversation'), tab('talk'), { small: true, ico: 'chat' }), x.active ? btn(L('Kapcsolati háló', 'Network'), () => openNet(a, 'ppl', x.id), { small: true, ico: 'net' }) : null] });
   const gap = st.some((s) => s.k === 'min' && s.src === 'sim') || (D && st.some((s) => s.k === 'min' && s.open)) ? note(L('A kormányalakításkor kinevezett miniszterek névsorát a játék csak a hivatalban lévő kormánynál őrzi, ezért a miniszteri sorban hézag lehet.', 'The list of ministers appointed when a government is formed is kept only for the current one, so ministerial terms may have gaps.')) : null;
   const body = (): Child => {
@@ -98,7 +99,7 @@ function card(a: App, x: Actor): Page {
     if (cur === 'rel') return [network(a, x), sec([L('Emlékei a játékban', 'Memories in the game'), x.mem.length ? prov('sim') : null], memory(w, x))];
     const top = led.filter((e) => e.first).length;
     return [me && !self ? row('Viszonya hozzád', (R + 100) / 200, `${relWord(R)} (${num(R)})`, undefined, 0.5) : null,
-      h('div', { class: 'stats duo' }, tallyStats(tally(st, w.day)), stat(L('Választás pártelnökként', 'Elections as party leader'), led.length ? num(led.length) : none(), led.length ? L(`${top} első hely; országos listák`, `${top} first places; national lists`) : undefined), stat(L('Népszerűség a játékban', 'Approval in the game'), num(x.approval), L('0–100, szimuláció', '0–100, simulation')), stat(L('Ismertség a játékban', 'Recognition in the game'), num(x.fame * 100), L('0–100, szimuláció', '0–100, simulation'))),
+      h('div', { class: 'stats duo' }, tallyStats(tally(st, w.day)), stat(L('Választás pártelnökként', 'Elections as party leader'), led.length ? num(led.length) : none(), led.length ? L(`${top} első hely; országos listák`, `${top} first ${many(top, 'place')}; national lists`) : undefined), stat(L('Népszerűség a játékban', 'Approval in the game'), num(x.approval), L('0–100, szimuláció', '0–100, simulation')), stat(L('Ismertség a játékban', 'Recognition in the game'), num(x.fame * 100), L('0–100, szimuláció', '0–100, simulation'))),
       careerView(w, st, color), sec([L('Legutóbbi események', 'Latest events'), ch.length ? prov('sim') : null], ch.length ? chronRows(a, ch.slice(0, 3), false) : empty('A játék kezdete óta nem történt vele feljegyzett változás.'), ch.length ? h('div', { class: 'acts' }, btn(L('Az események okokkal', 'The events with their causes'), tab('car'), { small: true })) : null), photoCredit(x.q)];
   };
   return { title: x.name, ...(isNarrow() ? {} : { sub: `${cap(x.role)}${P ? ` · ${P.short}` : ''}` }), tabs: personTabs(a, cur), body: [head, h('div', { key: cur }, body())] };

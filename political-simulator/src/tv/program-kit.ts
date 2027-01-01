@@ -6,7 +6,7 @@ import { num, onDay } from '../i18n/hungarian.ts';
 import { ROW } from '../world/data.ts';
 import type { Chron, ChronKind, Nation, World } from '../world/types.ts';
 import { type Cast, type GSer, hosts, type Line } from './rundown.ts';
-import { at, sampleDay, sampleIx } from './talk.ts';
+import { at, sampleDay, sampleIx } from '../world/series.ts';
 
 export const tidy = (l: Line[]): Line[] => l.map((x) => ({ ...x, text: x.text.replace(/\s{2,}/g, ' ').trim() })).filter((x) => x.text);
 export const NM = (id: string): string => ROW.get(id)?.hu ?? id;

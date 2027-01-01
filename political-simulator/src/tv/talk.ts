@@ -7,20 +7,12 @@ import type { Rng } from '../core/rng.ts';
 import { actor, inGov, party } from '../game/context.ts';
 import { cap, fixArt, num, pct, rag, theW, TheW } from '../i18n/hungarian.ts';
 import { ISSUES, POLICY } from '../gov/policies.ts';
-import { dayOf, ymd } from '../core/calendar.ts';
+import { ymd } from '../core/calendar.ts';
 
 /** a 12 havi visszatekintés megnevezése; egy évnél rövidebb játszmában a kezdetet mondja */
 export const overYear = (n: Nation): string => ((n.series.v.sat?.length ?? 0) > 12 ? 'egy év alatt' : 'a kezdet óta');
 export const last = (n: Nation, k: string, back = 0): number => { const v = n.series.v[k]; return v?.length ? v[Math.max(0, v.length - 1 - back)] : 0; };
 export const len = (n: Nation, k: string): number => n.series.v[k]?.length ?? 0;
-/* A havi idősorok naptára. A motor minden hónap első napján rögzít egy mintát, a kezdőnap hónapja után először (game/tick.ts: monthly), ezért a v[i] minta napja az `series.from` hónapja utáni (i+1). hónap elseje. */
-const monthNo = (d: number): number => { const t = ymd(d); return t.y * 12 + t.m - 1; };
-/** az adott napon már meglévő utolsó minta sorszáma; −1: a kezdés hónapjában még nincs minta, −2 és kisebb: a nap a kezdés előtti hónapokba esik */
-export const sampleIx = (n: Nation, day: number): number => monthNo(day) - monthNo(n.series.from) - 1;
-/** az i. minta napja */
-export const sampleDay = (n: Nation, i: number): number => { const m = monthNo(n.series.from) + 1 + i; return dayOf(Math.floor(m / 12), (m % 12) + 1, 1); };
-/** Az idősor értéke egy adott napon: az utolsó minta, amely nem későbbi a napnál. `undefined`: a napra nincs adat (az első minta előtt, vagy a sor addigra véget ért). */
-export const at = (n: Nation, k: string, day: number): number | undefined => { const i = sampleIx(n, day); return i < 0 ? undefined : n.series.v[k]?.[i]; };
 export interface Fact { text: string; good: boolean; series?: string }
 const dir = (d: number, up: string, down: string, flat: string, eps: number): string => (d > eps ? up : d < -eps ? down : flat);
 /** Mért tények egy ügyről, mindig a legfrissebb havi adatból és az egy évvel korábbi összevetésből. */

@@ -10,6 +10,7 @@ import { table } from './charts.ts';
 import { note, num, select } from './kit.ts';
 import { ptg } from './s-usa-kit.ts';
 import { getLang, L } from '../i18n/ui.ts';
+import { ofYear, theW } from '../i18n/hungarian.ts';
 
 /** Szám a felület nyelvén. */
 export const n1 = (v: number, d = 1): string => (getLang() === 'en' ? v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : num(v, d));
@@ -51,5 +52,11 @@ const HU: Record<Exclude<PhaseId, 'P'>, [string, string]> = { S: ['A Szenátus �
 export function bodyCompare(a: App, id: Exclude<PhaseId, 'P'>, y: number, done: boolean): Child {
   const C = V.cycles(a.w!), k = { S: 's', G: 'gov', H: 'h', L: 'ch' }[id] as 's' | 'gov' | 'h' | 'ch', R = [...C.sim, ...C.doc].filter((c) => c[k]?.length && (c.y !== y || done));
   return [h('h4', null, L(...HU[id])), R.length ? table({ head: [L('Év', 'Year'), L('Összetétel', 'Composition'), L('Eredet', 'Basis')], rows: R.map((c) => [String(c.y), h('span', { class: 'un-seq' }, c[k]!.map((x) => h('span', { key: x.p.id }, ptg(a, x.p, true), ' ', h('b', null, String(x.n))))), tagB(c.b === 'sim' ? 'sim' : c.b === 'doc' ? 'doc' : 'est')]) }) : h('p', { class: 'note' }, L('nincs adat', 'no data')),
-    id === 'S' || id === 'G' ? note(L('Az adatcsomag ebből a testületből a 2026-os választás utáni összetételt tartalmazza, vagy azt sem; a korábbi évekről itt nincs adat.', 'The data pack holds this body only after the 2026 election, if at all; earlier years have no data here.')) : id === 'L' ? note(L('Korábbi, dokumentált választásokról kamaránkénti összesítés nincs az adatcsomagban.', 'The data pack has no chamber totals for earlier, documented elections.')) : null];
+    docNote(id, C.doc.filter((c) => c[k]?.length).map((c) => c.y))];
+}
+/** Mely dokumentált választások összetétele van az adatcsomagban; a Képviselőházé 1976-tól évenként a táblázatban áll, ott nem kell megjegyzés. */
+export function docNote(id: Exclude<PhaseId, 'P'>, years: readonly number[]): Child {
+  if (id === 'H') return null; const l = [...years].sort((p, q) => p - q);
+  return note(!l.length ? L('Az adatcsomagban egyetlen dokumentált választás utánról sincs adat erről a testületről; itt csak a szimulált választások összetétele látható.', 'The data pack has no documented composition of this body after any election; only simulated elections are shown here.')
+    : L(`Erről a testületről az adatcsomagban csak ${theW(l.map(ofYear).join(', '))} választás utáni összetétel szerepel; a többi évről nincs dokumentált adat.`, `The data pack has the documented composition of this body only after the ${l.join(', ')} election; there is no documented data for other years.`));
 }

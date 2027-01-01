@@ -8,7 +8,10 @@ import { BUDGET_LINES, ISSUES, ISSUE_POST, POLICY, POSTS } from '../gov/policies
 import { fmtDate, HU_DAYS, weekday, ymd } from '../core/calendar.ts';
 import { makeName, poolOf } from '../actors/names.ts';
 import { ROW } from '../world/data.ts';
-import { argue, at, facts, last, len, Pen, personal, pledgeText, sampleDay, style } from './talk.ts';
+import { argue, facts, last, len, Pen, personal, pledgeText, style } from './talk.ts';
+import { at, sampleDay } from '../world/series.ts';
+import { electionDay } from '../world/chronicle.ts';
+import { basisOf, turnoutKnown } from '../world/election-src.ts';
 import { Aired, softItems, voteText } from './soft.ts';
 import { brief } from './spoken.ts';
 import { topIssues } from '../politics/campaign.ts';
@@ -85,16 +88,19 @@ const TOP: Record<string, string> = { politics: 'Belpolitika', economy: 'Gazdas�
 export const topicName = (t: string): string => TOP[t] ?? t;
 function gfxFor(w: World, x: News): Gfx | undefined {
   const n = w.nation, d = x.data ?? {}; if (d.votes && Array.isArray(d.votes)) { const [y, no, ab] = d.votes as number[], b = n.bills.find((q) => q.id === d.bill); return { k: 'vote', title: b?.title ?? x.title, yes: y, no, abstain: ab, need: b && /twothirds_all/.test(b.rule) ? Math.ceil((n.mps.length * 2) / 3) : Math.floor((y + no + ab) / 2) + 1, total: n.mps.length, ok: b ? b.stage !== 'rejected' : y > no }; }
-  if (typeof d.election === 'string') { const e = n.elections.find((q) => q.id === d.election); if (e) return resultGfx(n, e); }
+  if (typeof d.election === 'string') { const e = n.elections.find((q) => q.id === d.election); if (e) return resultGfx(n, e, electionDay(w, e)); }
   if (typeof d.series === 'string') { const g = seriesGfx(n, d.series); if (g) return g; }
   if (x.topic === 'economy') return seriesGfx(n, x.data?.kind === 'rating' ? 'debt' : /infl|ár/i.test(x.title) ? 'infl' : /munkan|állás|létszám/i.test(x.title) ? 'unemp' : 'growth');
   if (d.bill) { const b = n.bills.find((q) => q.id === d.bill); if (b?.changes.length) return { k: 'cards', title: b.title, rows: b.changes.slice(0, 3).map((c) => { const p = POLICY.get(c.policy)!; return [p.name, `${num(c.from, p.step < 1 ? 1 : 0)} → ${num(c.to, p.step < 1 ? 1 : 0)}`, p.unit]; }) }; }
   return undefined;
 }
-export function resultGfx(n: Nation, e: ElectionRecord): Gfx {
+/** a választási táblák megjegyzése: a külföldi kezdőállapot helykitöltő részvétele nem adat, a becsült mandátumok nem hivatalosak */
+const resultNote = (e: ElectionRecord, basis: boolean): string => `${turnoutKnown(e) ? `Részvétel ${pct(e.turnout)}` : 'Részvétel: nincs adat'}${basis ? ` · ${{ sim: 'szimulált eredmény', est: 'becsült kiinduló adat', doc: 'hivatalos eredmény' }[basisOf(e)]}` : ''}`;
+/** `day`: a választás kiírható napja (world/chronicle.ts: electionDay); ha nincs betöltve (`null`), a táblán évszám sem áll */
+export function resultGfx(n: Nation, e: ElectionRecord, day: number | null = e.day): Gfx {
   const col = (p: string) => e.names[p]?.[1] ?? party(n, p)?.color ?? '#8a8a8a', nm = (p: string) => e.names[p]?.[0] ?? party(n, p)?.short ?? p, tot = Object.values(e.seats).reduce((a, b) => a + b, 0);
-  if (e.kind === 'parliament' && tot) return { k: 'seats', title: `Mandátumok, ${ymd(e.day).y}`, rows: ordered(n, Object.entries(e.seats).filter((x) => x[1])).map(([p, v]) => [nm(p), col(p), v]), total: tot, maj: Math.floor(tot / 2) + 1, note: `Részvétel ${pct(e.turnout)}${e.simulated ? ' · szimulált eredmény' : ' · hivatalos eredmény'}`, ...(e.simulated ? {} : { doc: true }) };
-  return { k: 'bars', title: { local: 'Önkormányzati választás', ep: 'EP-választás', president: 'Elnökválasztás', referendum: 'Népszavazás', parliament: 'Listás eredmény' }[e.kind], rows: ordered(n, Object.entries(e.list).filter((x) => x[1] > 0.01)).slice(0, 6).map(([p, v]) => [nm(p), col(p), v]), unit: '%', note: `Részvétel ${pct(e.turnout)}`, ...(e.simulated ? {} : { doc: true }) };
+  if (e.kind === 'parliament' && tot) return { k: 'seats', title: day === null ? 'Mandátumok a legutóbbi választáson' : `Mandátumok, ${ymd(day).y}`, rows: ordered(n, Object.entries(e.seats).filter((x) => x[1])).map(([p, v]) => [nm(p), col(p), v]), total: tot, maj: Math.floor(tot / 2) + 1, note: resultNote(e, true), ...(basisOf(e) === 'doc' ? { doc: true } : {}) };
+  return { k: 'bars', title: { local: 'Önkormányzati választás', ep: 'EP-választás', president: 'Elnökválasztás', referendum: 'Népszavazás', parliament: 'Listás eredmény' }[e.kind], rows: ordered(n, Object.entries(e.list).filter((x) => x[1] > 0.01)).slice(0, 6).map(([p, v]) => [nm(p), col(p), v]), unit: '%', note: resultNote(e, basisOf(e) === 'est'), ...(basisOf(e) === 'doc' ? { doc: true } : {}) };
 }
 export const consName = (c: { name: string }): string => c.name.replace(/(\d+)\.$/, '$1. számú választókerület');
 /** kettős szóköz és üres mondat ne kerüljön a súgógépre */
@@ -177,7 +183,8 @@ function sinceElection(w: World): Line[] {
   const n = w.nation, e = n.elections.filter((x) => x.kind === 'parliament' && Object.keys(x.seats).length).at(-1), now = Object.fromEntries(n.parties.map((p) => [p.id, seatsOf(n, p.id)])); if (!e || !n.mps.length) return [];
   const ids = [...new Set([...Object.keys(e.seats), ...Object.keys(now)])].filter((p) => (e.seats[p] ?? 0) + (now[p] ?? 0) > 0).sort((a, b) => (now[b] ?? 0) - (now[a] ?? 0)), moved = ids.reduce((a, p) => a + Math.max(0, (now[p] ?? 0) - (e.seats[p] ?? 0)), 0); if (!moved) return [];
   const rows = ids.slice(0, 7).map((p): [string, string, number, number] => [e.names[p]?.[0] ?? party(n, p)?.short ?? p, e.names[p]?.[1] ?? party(n, p)?.color ?? '#8a8a8a', e.seats[p] ?? 0, now[p] ?? 0]);
-  return [{ who: 1, to: 0, text: `A választás óta ${moved} mandátum került más párthoz: időközi választáson, átüléssel vagy pártok egyesülésével.`, g: { k: 'cmp', title: 'Mandátumok a választáskor és ma', a: `${fmtDate(e.day)} választás`, b: `ma, ${fmtDate(w.day, 'hu', true)}`, rows, unit: 'mandátum', docA: !e.simulated }, full: true, refs: ['election/' + e.id, ...ids.map((p) => 'party/' + p)] }];
+  const day = electionDay(w, e), B = basisOf(e), note = { sim: 'a választás eredménye is szimulált', est: 'a választáskori mandátumok becsült kiinduló adatok, a maiak szimuláltak', doc: 'a választáskori mandátumok dokumentáltak, a maiak szimuláltak' }[B];
+  return [{ who: 1, to: 0, text: `${B === 'est' ? 'A játék kezdőnapja' : 'A választás'} óta ${moved} mandátum került más párthoz: időközi választáson, átüléssel vagy pártok egyesülésével.`, g: { k: 'cmp', title: 'Mandátumok a választáskor és ma', a: day === null ? 'a legutóbbi választás' : `${fmtDate(day)} választás`, b: `ma, ${fmtDate(w.day, 'hu', true)}`, rows, unit: 'mandátum', note, docA: B === 'doc' }, full: true, refs: ['election/' + e.id, ...ids.map((p) => 'party/' + p)] }];
 }
 /** Elemzés: a vezető kormánypárt és a legerősebb ellenzéki párt támogatottsága egy ábrán. */
 function rivals(w: World): Line[] {

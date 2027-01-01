@@ -1,6 +1,17 @@
 /** Hosszú havi sorok összevonása a rajzhoz: éves átlag, mellette az év legkisebb és legnagyobb havi értéke. Semmit nem simít és nem pótol. */
 import { dayOf, ymd } from '../core/calendar.ts';
 
+/** egy hónap átlagos hossza napban: a havi sorok lépésköze a tengelyen */
+export const MON = 30.4375;
+/**
+ * Az i. pont napja. A havi minták mindig a hónap elsején készülnek (world/series.ts), ezért elsején kezdődő havi sornál a naptár szerinti nap áll itt,
+ * nem az átlagos hónaphosszal számolt: az egy-két nappal eltérne, és a januári minta az előző évhez kerülhetne.
+ */
+export function pointDay(from: number, i: number, step: number): number {
+  const t = ymd(from); if (step !== MON || t.d !== 1 || !Number.isInteger(i)) return Math.round(from + i * step);
+  const m = t.y * 12 + t.m - 1 + i; return dayOf(Math.floor(m / 12), (((m % 12) + 12) % 12) + 1, 1);
+}
+
 export interface YearPoint { y: number; /** hányadik havi pont körül van a közepe (a sor indexében) */ at: number; avg: number; lo: number; hi: number; /** ennyi havi adat van az évben */ n: number }
 /** Ennél több pontot a diagram már éves átlagként rajzol (25 évnyi havi adat). */
 export const LONG = 300;
@@ -10,7 +21,7 @@ export function yearly(v: readonly (number | null | undefined)[], from: number, 
   const close = (): void => { if (c) { c.avg = s / c.n; c.at = p / c.n; out.push(c); } };
   for (let i = 0; i < v.length; i++) {
     const x = v[i]; if (typeof x !== 'number' || !Number.isFinite(x)) continue;
-    const y = ymd(Math.round(from + i * step)).y;
+    const y = ymd(pointDay(from, i, step)).y;
     if (!c || c.y !== y) { close(); c = { y, at: 0, avg: 0, lo: x, hi: x, n: 0 }; s = 0; p = 0; }
     c.n++; s += x; p += i; if (x < c.lo) c.lo = x; if (x > c.hi) c.hi = x;
   }

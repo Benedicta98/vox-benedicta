@@ -65,7 +65,7 @@ const campRow = (a: App, name: Child, c: LocalCamp | undefined, town: number): V
 /** Helyi kampány a karrierlapon: a szavazás előtti hetekben. */
 export function campPanel(a: App): V | null {
   const w = a.w!, p = w.player, lc = p?.local, st = w.local; if (!p || !lc || !st) return null; const left = campLeft(w), E = nextLocalDay(w.day);
-  if (!left) return lc.run ? sec('Kampány', note(`A helyi kampány a szavazás előtti ${CAMP_DAYS} napban zajlik (a játék modellje): ${fmtDate(E - CAMP_DAYS, 'hu', true).replace(/\.$/, '')}-tól.`)) : null;
+  if (!left) return lc.run ? sec('Kampány', note(`A helyi kampány a szavazás előtti ${CAMP_DAYS} napban zajlik (a játék modellje), kezdete: ${fmtDate(E - CAMP_DAYS, 'hu', true)}`)) : null;
   if (!lc.run) return sec('Kampány', note('Folyik a kampány, de nem vagy jelölt.'));
   const c = campOf(w, lc), riv = st.rivals?.town === lc.town && st.rivals.year === c.year ? st.rivals.c : {}, fit = msgFit(w, lc.town, c.msg), s = campScore(w, lc.town, c);
   return sec('Kampány', h('div', { class: 'stats', style: 'margin-bottom:8px' }, stat('A szavazásig', `${left} nap`, fmtDate(E, 'hu', true)), stat('Kampánykassza', `${num(c.fund)} e Ft`, 'modellérték'), h('div', { class: 'stat' }, h('span', { class: 'l' }, 'A kampányod ereje'), h('span', { class: 'v' }, `${num(s * 100)}`), h('div', { style: 'margin:5px 0 3px' }, meter(s)), h('span', { class: 's' }, `szorzó: ×${num(campMult(s), 2)}`))),

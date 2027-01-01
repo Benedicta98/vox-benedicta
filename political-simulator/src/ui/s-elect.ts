@@ -12,10 +12,11 @@ import { KIND } from './s-media.ts';
 import { electionCentre, openElection } from './s-election.ts';
 import { electoralSec, pollChart } from './s-world.ts';
 import { last, len, overYear } from '../tv/talk.ts';
+import { sampleDay } from '../world/series.ts';
 import { GROUPS, ISSUES } from '../gov/policies.ts';
 import { topIssues } from '../politics/campaign.ts';
 import { ROW } from '../world/data.ts';
-import { datedElections } from '../world/chronicle.ts';
+import { voteDay } from './elect-board.ts';
 import { estimatedSeats, turnoutKnown } from '../world/election-src.ts';
 import { L } from '../i18n/ui.ts';
 
@@ -24,12 +25,12 @@ export const until = (left: number): string => (left <= 0 ? 'ma' : left === 1 ? 
 const KIND_OF: Record<Upcoming['kind'], string> = { parliament: KIND.parliament, ep: 'Európai parlamenti választás', local: KIND.local, president: KIND.president, upper: 'Felsőházi választás' };
 
 function calendar(a: App): Child {
-  const w = a.w!, n = w.nation, c = w.countries[n.id], up = upcoming(w), cam = n.campaign, done = [...n.elections].reverse().slice(0, 4), hun = n.id === 'HUN', dated = new Set(datedElections(w));
+  const w = a.w!, n = w.nation, c = w.countries[n.id], up = upcoming(w), cam = n.campaign, done = [...n.elections].reverse().slice(0, 4), hun = n.id === 'HUN';
   const what = (u: Upcoming): string => (u.kind === 'parliament' ? `${c.inst.lower.name}: ${num(c.inst.lower.seats)} hely${u.withHead ? '; az elnökről is ekkor döntenek' : ''}${!hun && c.inst.upper && (c.inst.rules?.upper?.mode === 'with_lower' || c.inst.rules?.upper?.mode === 'staggered') ? `; ${c.inst.upper.name}${c.inst.rules.upper.mode === 'staggered' ? ' egy része' : ''} is` : ''}` : u.kind === 'ep' ? 'az ország európai parlamenti képviselői' : u.kind === 'local' ? (hun ? '3177 település, a vármegyei közgyűlések és a főváros' : 'a térségek vezetése') : u.kind === 'upper' ? `${c.inst.upper?.name ?? 'felsőház'}: a helyek egy részének megújítása` : u.by === 'people' ? `${c.inst.head.title}: közvetlen választás${c.inst.rules?.head.runoff ? `, szükség esetén második forduló ${c.inst.rules.head.runoff} nappal később` : ''}` : `${c.inst.head.title}: ${c.inst.rules?.head.body ? `${c.inst.rules.head.body} választja` : 'a parlament választja'}`);
   if (!up.length) return empty('Ebben az országban nincs versengő választás.');
   return [h('div', { class: 'stats' }, stat('Következő választás', fmtDate(up[0].day, 'hu', true), `${KIND_OF[up[0].kind].toLowerCase()} · ${until(up[0].day - w.day)}`), stat('Kampány', cam ? 'zajlik' : 'nincs', cam ? `${KIND[cam.kind].toLowerCase()}, ${until(cam.election - w.day)}` : 'a választás előtt nyolc, illetve hat héttel indul')),
     sec('Kitűzött választások', h('div', { class: 'list' }, up.map((u) => h(u.kind === 'local' && hun ? 'button' : 'div', { key: u.kind, class: 'li', type: u.kind === 'local' && hun ? 'button' : undefined, onclick: u.kind === 'local' && hun ? () => a.go('local', { 'tab.local': 'ov' }) : undefined }, h('span', { class: 'm' }, h('b', null, KIND_OF[u.kind]), h('small', null, what(u))), h('span', { class: 'e' }, h('b', null, fmtDate(u.day, 'hu', true)), until(u.day - w.day)))), note('A napok ugyanabból a szabályból származnak, amely szerint a játék a választást megtartja. A parlamenti választás napja előrehozott választáskor megváltozik.'))),
-    sec('Legutóbbi választások', done.length ? h('div', { class: 'list' }, done.map((e) => { const ev = e.kind === 'president' && Object.keys(e.seats).length ? Object.entries(e.seats).sort((p, q) => q[1] - p[1])[0] : null, top = ev ?? Object.entries(e.list).sort((p, q) => q[1] - p[1])[0], P = top && (e.names?.[top[0]] ?? [n.parties.find((x) => x.id === top[0])?.short ?? top[0], '']); return h('button', { key: e.id, type: 'button', class: 'li', onclick: () => openElection(a, e) }, h('span', { class: 'm' }, h('b', null, `${KIND[e.kind]}, ${dated.has(e) ? fmtDate(e.day, 'hu', true) : L('a napja nincs betöltve', 'date not loaded')}`), h('small', null, `${e.simulated ? L('szimulált eredmény', 'simulated result') : estimatedSeats(e) ? L('becsült kiinduló adat', 'estimated starting data') : L('dokumentált eredmény', 'documented result')} · ${turnoutKnown(e) ? `${L('részvétel', 'turnout')} ${pct(e.turnout, 0)}` : L('részvétel: nincs adat', 'turnout: no data')}`)), P ? h('span', { class: 'e' }, h('b', null, P[0]), ev ? `${ev[1]} elektor` : pct(top[1])) : null); })) : empty('Ebben a játszmában még nem volt választás.'))];
+    sec('Legutóbbi választások', done.length ? h('div', { class: 'list' }, done.map((e) => { const ev = e.kind === 'president' && Object.keys(e.seats).length ? Object.entries(e.seats).sort((p, q) => q[1] - p[1])[0] : null, top = ev ?? Object.entries(e.list).sort((p, q) => q[1] - p[1])[0], P = top && (e.names?.[top[0]] ?? [n.parties.find((x) => x.id === top[0])?.short ?? top[0], '']); return h('button', { key: e.id, type: 'button', class: 'li', onclick: () => openElection(a, e) }, h('span', { class: 'm' }, h('b', null, `${KIND[e.kind]}, ${voteDay(w, e, true)}`), h('small', null, `${e.simulated ? L('szimulált eredmény', 'simulated result') : estimatedSeats(e) ? L('becsült kiinduló adat', 'estimated starting data') : L('dokumentált eredmény', 'documented result')} · ${turnoutKnown(e) ? `${L('részvétel', 'turnout')} ${pct(e.turnout, 0)}` : L('részvétel: nincs adat', 'turnout: no data')}`)), P ? h('span', { class: 'e' }, h('b', null, P[0]), ev ? `${ev[1]} elektor` : pct(top[1])) : null); })) : empty('Ebben a játszmában még nem volt választás.'))];
 }
 function standing(a: App): Child {
   const w = a.w!, n = w.nation, poll = n.polls[n.polls.length - 1], rows = poll ? Object.entries(poll.shares).filter(([p, v]) => v > 0.012 && !residualId(n.parties, p)).sort((x, y) => y[1] - x[1]).slice(0, 8) : [];
@@ -52,7 +53,7 @@ function groups(a: App): Child {
 function mood(a: App): Child {
   const w = a.w!, n = w.nation, c = w.countries[w.focus], S = n.series, ser: Ser[] = [{ name: 'Elégedettség', color: CAT[0], v: S.v.sat ?? [] }, { name: 'A kormány elfogadottsága', color: CAT[1], v: S.v.approval ?? [] }, { name: 'Intézményi bizalom', color: CAT[2], v: (S.v.trust ?? []).map((x) => x * 100) }], d = (k: string, sc = 1): V => trend((last(n, k) - last(n, k, 12)) * sc, 1, `${num((last(n, k) - last(n, k, 12)) * sc, 1)} ${overYear(n)}`, 0.5);
   return [h('div', { class: 'stats' }, stat('Elégedettség', num(n.satisfaction), d('sat')), stat('A kormány elfogadottsága', num(n.approval), d('approval')), stat('Intézményi bizalom', num(c.eco.trust * 100), d('trust', 100))),
-    len(n, 'sat') > 2 ? sec('', figure('Közérzet százas skálán', { legend: ser.map((s) => [s.name, s.color]), chart: lineChart({ series: ser, from: S.from, unit: '', h: 180, marks: n.elections.filter((e) => e.kind === 'parliament').map((e) => ({ day: e.day, label: 'választás' })) }), table: seriesTable(ser, S.from, 1, ''), open: a.v('t.mood', false), toggle: () => a.set('t.mood', !a.v('t.mood', false)) })) : null,
+    len(n, 'sat') > 2 ? sec('', figure('Közérzet százas skálán', { legend: ser.map((s) => [s.name, s.color]), chart: lineChart({ series: ser, from: sampleDay(n, 0), unit: '', h: 180, marks: n.elections.filter((e) => e.kind === 'parliament').map((e) => ({ day: e.day, label: 'választás' })) }), table: seriesTable(ser, sampleDay(n, 0), 1, ''), open: a.v('t.mood', false), toggle: () => a.set('t.mood', !a.v('t.mood', false)) })) : null,
     sec('Ami a választókat most foglalkoztatja', topIssues(n).slice(0, 6).map((i) => { const s = n.groups.reduce((x, y) => x + y.size * y.salience[i], 0); return row(ISSUES[i], s * 4, num(n.perf[i] * 100)); }), note('A sáv a téma súlyát, a szám a terület állapotát mutatja százas skálán.')),
     sec('Területek állapota', topIssues(n).map((i) => row(ISSUES[i], n.perf[i], num(n.perf[i] * 100))))];
 }
@@ -60,7 +61,7 @@ function demography(a: App): Child {
   const w = a.w!, n = w.nation, d = w.countries[w.focus].demo, S = n.series, ser: Ser[] = [{ name: 'Népesség', color: CAT[0], v: S.v.pop ?? [] }];
   return [h('div', { class: 'stats' }, stat('Népesség', `${num(d.pop, 2)} M`), stat('Termékenység', num(d.tfr, 2), 'gyermek egy nőre'), stat('Várható élettartam', `${num(d.life, 1)} év`)),
     sec('Korösszetétel', row('Fiatalok', d.y, pct(d.y, 0)), row('Dolgozó korúak', d.w, pct(d.w, 0)), row('Idősek', d.o, pct(d.o, 0))), sec('Mozgás', kv('Vándorlási egyenleg', `${num(d.migr * d.pop * 1000, 1)} ezer fő évente`)),
-    len(n, 'pop') > 2 ? sec('', figure('Népesség, millió fő', { chart: lineChart({ series: ser, from: S.from, unit: ' M', dg: 2, h: 160 }), table: seriesTable(ser, S.from, 1, ' M'), open: a.v('t.pop', false), toggle: () => a.set('t.pop', !a.v('t.pop', false)) })) : null,
+    len(n, 'pop') > 2 ? sec('', figure('Népesség, millió fő', { chart: lineChart({ series: ser, from: sampleDay(n, 0), unit: ' M', dg: 2, h: 160 }), table: seriesTable(ser, sampleDay(n, 0), 1, ' M'), open: a.v('t.pop', false), toggle: () => a.set('t.pop', !a.v('t.pop', false)) })) : null,
     note('A kiinduló népesedési adatok forrása a Világbank és a KSH; a folytatás szimuláció.')];
 }
 export function society(a: App): Page {

@@ -13,8 +13,10 @@
 import type { Actor, Nation, Party, World } from '../world/types.ts';
 import { relate } from '../actors/create.ts';
 import { relation } from '../world/diplomacy.ts';
+import { officeDay } from '../world/chronicle.ts';
 import { ROW } from '../world/data.ts';
 import { iso, ymd } from '../core/calendar.ts';
+import { inYear } from '../i18n/hungarian.ts';
 import { personIn } from '../people/seed.ts';
 import { recordsUntil } from '../people/db.ts';
 import { SEED } from '../diplomacy/seed.ts';
@@ -131,7 +133,7 @@ function peopleGraph(w: World, scope: string): Graph {
       edges.push({ a: a.id, b: pid(P.id), kind: leads ? 'lead' : 'member', v: leads ? 1 : 0.5, why: leads ? (doc ? 'a párt vezetője a kezdőnapon is' : 'a párt vezetője') : doc ? 'a párt politikusa a kezdőnapon is' : fac && !a.q ? `a(z) „${fac.name}” platform vezetője` : 'a párt politikusa', doc });
     }
   }
-  if (g && inSet.has(g.pm)) for (const m of g.ministers) if (m.actor !== g.pm && inSet.has(m.actor)) edges.push({ a: g.pm, b: m.actor, kind: 'gov', v: 0.6, why: `${m.title ?? 'miniszter'}, ${year(m.since)} óta`, doc: g.since <= w.start && m.since <= w.start && !!n.actors[g.pm]?.q && !!n.actors[m.actor]?.q });
+  if (g && inSet.has(g.pm)) for (const m of g.ministers) if (m.actor !== g.pm && inSet.has(m.actor)) edges.push({ a: g.pm, b: m.actor, kind: 'gov', v: 0.6, why: `${m.title ?? 'miniszter'}, ${officeDay(w, m.since) === null ? 'már a kezdőnapon is' : `${year(m.since)} óta`}`, doc: g.since <= w.start && m.since <= w.start && !!n.actors[g.pm]?.q && !!n.actors[m.actor]?.q });
   // dokumentált közös múlt: csak a kezdőnap előtti, forrásból ismert tisztségekből
   const day0 = iso(w.start), recs = new Map(pick.filter((a) => a.q).map((a) => [a.id, recordsUntil(personIn(w.scenario, a.q) ?? { q: '', n: '', o: [] }, day0)])), nowGov = new Set(edges.filter((e) => e.kind === 'gov').map((e) => e.a + '|' + e.b));
   for (const pm of pick) for (const r of recs.get(pm.id) ?? []) {
@@ -141,7 +143,7 @@ function peopleGraph(w: World, scope: string): Graph {
       for (const x of recs.get(m.id) ?? []) {
         if (x[0] !== 'min' && x[0] !== 'dpm') continue; const a0 = x[1] > p0 ? x[1] : p0, x1 = x[2] && x[2] < day0 ? x[2] : day0, a1 = x1 < p1 ? x1 : p1;
         if (daysBetween(a0, a1) < PAST_MIN) continue; // néhány napos átfedés (ügyvezető kormány az átadásig) nem közös kormányzás
-        const open = !x[2] && !r[2], span = open ? `${a0.slice(0, 4)} óta (a játék kezdőnapján is)` : a0.slice(0, 4) === a1.slice(0, 4) ? `${a0.slice(0, 4)}-ben` : `${a0.slice(0, 4)}–${a1.slice(0, 4)} között`;
+        const open = !x[2] && !r[2], span = open ? `${a0.slice(0, 4)} óta (a játék kezdőnapján is)` : a0.slice(0, 4) === a1.slice(0, 4) ? inYear(+a0.slice(0, 4)) : `${a0.slice(0, 4)}–${a1.slice(0, 4)} között`;
         if (!best || a1.localeCompare(best[0]) > 0) best = [a1, `${String(x[3] ?? (x[0] === 'dpm' ? 'miniszterelnök-helyettes' : 'miniszter'))} ${span}, ${pm.name} miniszterelnöksége idején`];
       }
       if (best && !edges.some((e) => e.kind === 'past' && e.a === pm.id && e.b === m.id)) edges.push({ a: pm.id, b: m.id, kind: 'past', v: 0.4, why: best[1], doc: true });
@@ -176,8 +178,8 @@ function partyGraph(w: World, scope: string): Graph {
   // megszűnt párt csak akkor kerül a hálóba, ha leszármazási szál köti egy működőhöz (vagy a nézet kéri)
   const gone = n.parties.filter((p) => !p.active && (scope === 'hist' || (p.into && ids.has(p.into)) || active.some((q) => q.from === p.id)));
   const nodes: NNode[] = [], edges: NEdge[] = [], y0 = year(w.start);
-  for (const P of [...active, ...gone]) nodes.push({ id: pid(P.id), kind: 'party', label: P.short, sub: P.name, size: P.active ? clamp(0.3 + Math.sqrt(seats(P.id) / total) * 0.9, 0.3, 1) : 0.28, ref: P.id, group: P.active ? (g?.parties.includes(P.id) ? 'gov' : 'opp') : 'gone', color: P.color, gov: !!g?.parties.includes(P.id), gone: !P.active, real: P.active ? asAtStart(w, P) : !P.from && P.founded <= y0, stat: P.active ? `${seats(P.id)} mandátum, ${(100 * (n.support[P.id] ?? 0)).toFixed(0)}% támogatottság` : `megszűnt${P.ended ? ` ${year(P.ended)}-ben` : ''}` });
-  if (g) for (let i = 0; i < g.parties.length; i++) for (let j = i + 1; j < g.parties.length; j++) if (ids.has(g.parties[i]) && ids.has(g.parties[j])) edges.push({ a: pid(g.parties[i]), b: pid(g.parties[j]), kind: 'coal', v: 1, why: `a(z) ${g.no}. kormány koalíciós partnerei ${year(g.since)} óta`, doc: g.since <= w.start });
+  for (const P of [...active, ...gone]) nodes.push({ id: pid(P.id), kind: 'party', label: P.short, sub: P.name, size: P.active ? clamp(0.3 + Math.sqrt(seats(P.id) / total) * 0.9, 0.3, 1) : 0.28, ref: P.id, group: P.active ? (g?.parties.includes(P.id) ? 'gov' : 'opp') : 'gone', color: P.color, gov: !!g?.parties.includes(P.id), gone: !P.active, real: P.active ? asAtStart(w, P) : !P.from && P.founded <= y0, stat: P.active ? `${seats(P.id)} mandátum, ${(100 * (n.support[P.id] ?? 0)).toFixed(0)}% támogatottság` : `megszűnt${P.ended ? ` ${inYear(year(P.ended))}` : ''}` });
+  if (g) for (let i = 0; i < g.parties.length; i++) for (let j = i + 1; j < g.parties.length; j++) if (ids.has(g.parties[i]) && ids.has(g.parties[j])) edges.push({ a: pid(g.parties[i]), b: pid(g.parties[j]), kind: 'coal', v: 1, why: `a(z) ${g.no}. kormány koalíciós partnerei${officeDay(w, g.since) === null ? ', már a kezdőnapon is' : ` ${year(g.since)} óta`}`, doc: g.since <= w.start });
   for (let i = 0; i < active.length; i++) for (let j = i + 1; j < active.length; j++) {
     const A = active[i], B = active[j], v = ((A.relations[B.id] ?? 0) + (B.relations[A.id] ?? 0)) / 2;
     if (Math.abs(v) >= 8) edges.push({ a: pid(A.id), b: pid(B.id), kind: 'prel', v: clamp(v / 100, -1, 1), why: `${relWord(v)} (${Math.round(v)})` });
@@ -185,8 +187,8 @@ function partyGraph(w: World, scope: string): Graph {
   }
   const has = new Set(nodes.map((x) => x.id));
   for (const P of n.parties) {
-    if (P.from && has.has(pid(P.from)) && has.has(pid(P.id))) edges.push({ a: pid(P.from), b: pid(P.id), kind: 'line', v: 0.6, why: `kivált belőle${P.founded ? ` ${P.founded}-ben` : ''}` });
-    if (P.into && has.has(pid(P.into)) && has.has(pid(P.id))) edges.push({ a: pid(P.id), b: pid(P.into), kind: 'line', v: 0.6, why: `beolvadt${P.ended ? ` ${year(P.ended)}-ben` : ''}` });
+    if (P.from && has.has(pid(P.from)) && has.has(pid(P.id))) edges.push({ a: pid(P.from), b: pid(P.id), kind: 'line', v: 0.6, why: `kivált belőle${P.founded ? ` ${inYear(P.founded)}` : ''}` });
+    if (P.into && has.has(pid(P.into)) && has.has(pid(P.id))) edges.push({ a: pid(P.id), b: pid(P.into), kind: 'line', v: 0.6, why: `beolvadt${P.ended ? ` ${inYear(year(P.ended))}` : ''}` });
   }
   return { level: 'party', scope, nodes, edges };
 }

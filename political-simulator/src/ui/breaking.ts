@@ -10,6 +10,8 @@ import { topicName, breakingProgram } from '../tv/rundown.ts';
 import { usPlay } from '../usa/util.ts';
 import { iconBtn } from './kit.ts';
 import { isNarrow } from './layout.ts';
+import { noAir } from '../app/on-air.ts';
+import { firstOf, refocus } from './refocus.ts';
 import { h, type V } from './vdom.ts';
 
 /** ennél súlyosabb hír kerül a sávba (ugyanaz a küszöb, mint a tévéműsor rendkívüli adásánál) */
@@ -60,6 +62,10 @@ function noteOpened(a: App, w: World): void {
   const e = lastVote(w); if (!e || st.open.has(e.id)) return;
   if (!e.us) opened(a, e.id); else if ('us' + a.v('usa.cy', 0) === e.id || !!document.getElementById('usnight')) st.open.add(e.id);
 }
+/** A játékos az eredményt a sávon és a műsoron kívül, a megállás dobozában olvasta el. */
+export function markOpened(a: App, id: string): void { if (a.w) { sync(st, a.w); st.open.add(id); } }
+/** Megnyitotta-e már a játékos ezt a választást; az amerikai szövetségi nap azonosítója `us` és az év (sealed.ts ezt kérdezi a térképhez). */
+export function voteOpened(a: App, id: string): boolean { const w = a.w; if (!w) return false; sync(st, w); noteOpened(a, w); return opened(a, id); }
 /**
  * Ugyanez a szabály a színpad rendes hírsorának (shell.ts), amely a sáv helyén áll: a hír egy még meg nem nyitott eredményt árulna el. A megnyitás után
  * itt az eredményhír is megjelenik; az a szavazás, amelynek nincs bemutatója (EP-választás, népszavazás, államfőválasztás), nem takar el semmit.
@@ -74,7 +80,8 @@ export function stripOn(a: App): boolean {
   if (!a.settings.strip || a.screen === 'chronicle' || a.stage.place === 'tv' || a.stage.loading || (a.paused && isNarrow())) return false; return !!step(st, a.w, performance.now(), a.speed > 0) && !!item(a);
 }
 export function strip(a: App): V | null {
-  const w = a.w!, x = item(a); if (!x) return null; const close = (): void => { st.id = ''; a.redraw(); }, tv = !usPlay(w) && !a.stage.failed && a.stage.quality !== 'off';
-  const open = (): void => { close(); if (tv) void a.air(breakingProgram(w, x)); else a.go(usPlay(w) ? 'world' : 'archive', usPlay(w) ? { 'tab.world': 'news' } : { 'tab.archive': 'ev' }); };
-  return h('div', { class: 'brk', role: 'status', key: 'brk' + x.id }, h('b', null, L('RENDKÍVÜLI', 'BREAKING')), h('span', { class: 'tg' }, h('em', null, L('szimuláció', 'simulation')), h('time', null, fmtDate(x.day, getLang(), true))), h('button', { type: 'button', class: 'bt', onclick: open, title: tv ? L('Megnyitás teljes adásként', 'Open as a full broadcast') : L('Megnyitás', 'Open') }, h('small', null, topicName(x.topic)), h('span', null, x.title), h('i', null, tv ? L('Adás', 'Watch') : L('Megnyitás', 'Open'))), iconBtn('x', L('Hírsáv bezárása', 'Close the news strip'), close));
+  const w = a.w!, x = item(a); if (!x) return null; const close = (): void => { st.id = ''; a.redraw(); }, tv = !usPlay(w) && !noAir(a.stage);
+  const open = (): void => { close(); if (tv) void a.air(breakingProgram(w, x)); else a.go(usPlay(w) ? 'world' : 'archive', usPlay(w) ? { 'tab.world': 'news' } : { 'tab.archive': 'ev' }); refocus(() => firstOf('#panel .pb')); };
+  /* a sáv helyére a rendes hírcsík lép: bezárás után a fókusz oda kerül, hír híján a panel tartalmára */ const shut = (): void => { close(); refocus(() => firstOf('#hud .tick', '#panel .pb')); };
+  return h('div', { class: 'brk', role: 'status', key: 'brk' + x.id }, h('b', null, L('RENDKÍVÜLI', 'BREAKING')), h('span', { class: 'tg' }, h('em', null, L('szimuláció', 'simulation')), h('time', null, fmtDate(x.day, getLang(), true))), h('button', { type: 'button', class: 'bt', onclick: open, title: tv ? L('Megnyitás teljes adásként', 'Open as a full broadcast') : L('Megnyitás', 'Open') }, h('small', null, topicName(x.topic)), h('span', null, x.title), h('i', null, tv ? L('Adás', 'Watch') : L('Megnyitás', 'Open'))), iconBtn('x', L('Hírsáv bezárása', 'Close the news strip'), shut));
 }

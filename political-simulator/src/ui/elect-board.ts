@@ -15,7 +15,9 @@ import { buildReveal, clearTop, firstPreference, firstRound, regionTally, type O
 import { electGeo, mosaic, ringPath } from '../tv/elect-geo.ts';
 import { closedText, noUnitsText, orderName, orderText } from '../tv/reveal-text.ts';
 import { usPlay } from '../usa/util.ts';
-import type { ElectionRecord, Nation } from '../world/types.ts';
+import { electionDay } from '../world/chronicle.ts';
+import { basisOf } from '../world/election-src.ts';
+import type { ElectionRecord, Nation, World } from '../world/types.ts';
 import { esc, hideTip, seatPlan, showTip } from './charts.ts';
 import { btn, dot, iconBtn, seg, select } from './kit.ts';
 import { firstOf, refocus } from './refocus.ts';
@@ -28,11 +30,13 @@ export const share = (x: number, d = 1): string => `${num(x * 100, d)}%`;
 export const narrowNow = isNarrow;
 
 /** Az adat eredete ugyanazzal a jelöléssel mindenütt: dokumentált = folytonos keret, szimulált = szaggatott keret és felirat. */
-export const estimated = (e: ElectionRecord): boolean => !e.simulated && /becslések, nem dokumentált/.test(e.note ?? '');
-export const origin = (e: ElectionRecord): V => h('span', { class: `prv ${e.simulated ? 'sim' : estimated(e) ? 'est' : 'doc'}` }, e.simulated ? L('szimuláció', 'simulation') : estimated(e) ? L('becslés', 'estimate') : L('dokumentált', 'documented'));
+export const originWord = (e: ElectionRecord): string => ({ sim: L('szimuláció', 'simulation'), est: L('becslés', 'estimate'), doc: L('dokumentált', 'documented') })[basisOf(e)];
+export const origin = (e: ElectionRecord): V => h('span', { class: `prv ${basisOf(e)}` }, originWord(e));
+/** A választás napja; ahol a kezdőállapoté nincs betöltve, ez áll helyette. */
+export const voteDay = (w: World, e: ElectionRecord, short = false): string => { const d = electionDay(w, e); return d === null ? L('a napja nincs betöltve', 'date not loaded') : fmtDate(d, getLang(), short); };
 
 /** A megnyitott választás: a jegyzőkönyv, a bemutató és a megnevezések. */
-export interface Ctx { e: ElectionRecord; R: Reveal; S: RevState; n: Nation; name(p: string): string; color(p: string): string; /** egy egység neve; számnév után a magyarban ez áll */ unit: string; /** számnév után az angolban */ units: string; /** az egységek mondatban: „a települések”, illetve „az összes település” */ the: string; all: string; /** a térképük neve */ map: string; /** mit jelent az egységenkénti arány */ word: string; /** az egységek települések */ town: boolean; /** az arányok az első fordulóéi */ two: boolean }
+export interface Ctx { e: ElectionRecord; R: Reveal; S: RevState; n: Nation; name(p: string): string; color(p: string): string; /** egy választás napja vagy a hiánya (voteDay) */ day(e: ElectionRecord, short?: boolean): string; /** egy egység neve; számnév után a magyarban ez áll */ unit: string; /** számnév után az angolban */ units: string; /** az egységek mondatban: „a települések”, illetve „az összes település” */ the: string; all: string; /** a térképük neve */ map: string; /** mit jelent az egységenkénti arány */ word: string; /** az egységek települések */ town: boolean; /** az arányok az első fordulóéi */ two: boolean }
 /** Az egységek neve: egyes szám; angol egyes és többes szám; magyar többes szám névelővel; a térkép neve magyarul és angolul. */
 const WORD = {
   town: ['település', 'town', 'towns', 'a települések', 'Települések', 'Towns'], region: ['térség', 'region', 'regions', 'a térségek', 'Térségek', 'Regions'], con: ['körzet', 'constituency', 'constituencies', 'a körzetek', 'Választókerületek', 'Constituencies'],
@@ -44,7 +48,7 @@ export function ctxOf(a: App, e: ElectionRecord): Ctx {
   if (memo?.key !== key) memo = { key, R: (e.kind === 'local' ? townReveal(w, e, order) : null) ?? buildReveal(n, e, order) };
   const R = memo.R, S = revealAt(R, Math.min(a.v('el.step', R.steps), R.steps)), town = e.kind === 'local' && !!R.units[0]?.id.startsWith('t'), W = WORD[town ? 'town' : R.family === 'regional' || e.kind === 'local' ? 'region' : 'con'];
   return {
-    town, two: !town && firstRound(n, e), e, R, S, n, name: (p) => e.names?.[p]?.[0] ?? blocName(n, p), color: (p) => e.names?.[p]?.[1] ?? blocColor(n, p),
+    town, two: !town && firstRound(n, e), e, R, S, n, name: (p) => e.names?.[p]?.[0] ?? blocName(n, p), color: (p) => e.names?.[p]?.[1] ?? blocColor(n, p), day: (x, short) => voteDay(w, x, short),
     unit: L(W[0], W[1]), units: L(W[0], W[2]), the: L(W[3], W[2]), all: L(`az összes ${W[0]}`, `all ${W[2]}`), map: L(W[4], W[5]),
     word: town ? L('végeredmény', 'final result') : firstRound(n, e) ? L('első forduló', 'first round') : firstPreference(n, e) ? L('első helyek', 'first preferences') : L('végeredmény', 'final result'),
   };
@@ -180,14 +184,14 @@ export function spoken(C: Ctx, playing: boolean): string {
   if (!playing && u && S.opened === S.step) return `${at(S.opened)}. ${u.name}: ${u.winner ?? u.top ? C.name((u.winner ?? u.top)!) : L('nincs adat', 'no data')}`;
   const q = Math.floor((S.opened / all) * 4), maj = R.maj > 1 && C.e.kind === 'parliament' && S.majority ? ` ${L('Megvan a többség', 'Majority reached')}: ${C.name(S.majority)}.` : ''; return `${q ? `${at(Math.ceil((all * q) / 4))}.` : ''}${maj}`.trim();
 }
-export const permanentLabel = (C: Ctx): string => `${C.e.simulated ? L('SZIMULÁCIÓ', 'SIMULATION') : estimated(C.e) ? L('BECSLÉS', 'ESTIMATE') : L('DOKUMENTÁLT EREDMÉNY', 'DOCUMENTED RESULT')} · ${L('a végeredmény bemutatása, nem szavazatszámlálás', 'presenting the final result, not a vote count')}${C.R.units.length ? ` · ${L('sorrend', 'order')}: ${orderText(C.R.order, C.R)}` : ''}`;
+export const permanentLabel = (C: Ctx): string => `${{ sim: L('SZIMULÁCIÓ', 'SIMULATION'), est: L('BECSLÉS', 'ESTIMATE'), doc: L('DOKUMENTÁLT EREDMÉNY', 'DOCUMENTED RESULT') }[basisOf(C.e)]} · ${L('a végeredmény bemutatása, nem szavazatszámlálás', 'presenting the final result, not a vote count')}${C.R.units.length ? ` · ${L('sorrend', 'order')}: ${orderText(C.R.order, C.R)}` : ''}`;
 
 /** A teljes tábla; `inl`: a panelben, keskeny képernyőn. */
 export function board(a: App, inl = false): V | null {
   const e = electionOf(a); if (!e) return null; const C = ctxOf(a, e), { R } = C, el = document.getElementById('stage'), W = inl ? Math.min((document.getElementById('panel')?.clientWidth || innerWidth) - 32, 620) : el?.clientWidth ?? 760, H = inl ? 0 : (el?.clientHeight ?? 760), two = !inl && W > 480 && R.units.length > 0, mw = Math.round(inl ? W : two ? (W - 62) * (W > 620 ? 0.58 : 0.64) : W - 40), mh = inl ? Math.round(W * (R.units.length > 400 ? 1.15 : 0.82)) : two ? Math.max(200, H - (W > 1000 ? 400 : 455)) : Math.max(230, H - 560);
   const visual = R.total ? seatsView(C) : shareBars(C);
   return h('div', { class: `els${inl ? ' inl' : ''}${two ? ' two' : ''}`, key: 'els', 'data-cover': inl ? null : '', role: 'region', 'aria-label': L('Választási központ', 'Election centre') },
-    h('header', null, inl ? null : h('div', { class: 't' }, h('b', null, `${KINDS(e.kind)}, ${fmtDate(e.day, getLang())}`), origin(e), h('span', { class: 'sp' }), iconBtn('globe', L('Földgömb: a mostani térkép', 'Globe: the current map'), () => { stopPlay(a); a.ui['el.globe'] = true; a.ui.mapHome = true; a.ui.homeTheme = 'winner'; a.onScreen(); a.redraw(); refocus(() => firstOf('.elph .btn:last-child')); })), h('p', { class: `lab ${e.simulated ? 'sim' : 'doc'}` }, permanentLabel(C))),
+    h('header', null, inl ? null : h('div', { class: 't' }, h('b', null, `${KINDS(e.kind)}, ${C.day(e)}`), origin(e), h('span', { class: 'sp' }), iconBtn('globe', L('Földgömb: a mostani térkép', 'Globe: the current map'), () => { stopPlay(a); a.ui['el.globe'] = true; a.ui.mapHome = true; a.ui.homeTheme = 'winner'; a.onScreen(); a.redraw(); refocus(() => firstOf('.elph .btn:last-child')); })), h('p', { class: `lab ${e.simulated ? 'sim' : 'doc'}` }, permanentLabel(C))),
     h('div', { class: 'elg' }, h('section', { class: 'se', key: 'se' }, visual), R.units.length ? h('section', { class: 'ma', key: 'ma' }, unitsView(a, C, mw, mh)) : null),
     spotlight(a, C), R.units.length ? transport(a, C) : null, h('p', { class: 'elsr', key: 'sr', 'aria-live': 'polite' }, spoken(C, !!a.v('el.play', false))));
 }

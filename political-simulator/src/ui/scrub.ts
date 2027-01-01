@@ -4,6 +4,7 @@
  * Közös jelrendszer: a dokumentált szakasz folytonos, a szimulált szaggatott vonal; a jelölők fajtánként eltérő alakúak, nem csak színűek.
  */
 import { esc, hideTip, showTip } from './charts.ts';
+import { many } from '../i18n/plural.ts';
 import { L } from '../i18n/ui.ts';
 import { textScale } from './layout.ts';
 
@@ -58,7 +59,7 @@ export class Scrub {
   private chrome(): void {
     const T: Record<string, string> = { pm: L('Előző jelölt év', 'Previous marked year'), prev: L('Egy évvel vissza', 'One year back'), play: this.playing ? L('Szünet', 'Pause') : L('Lejátszás', 'Play'), next: L('Egy évvel előre', 'One year on'), nm: L('Következő jelölt év', 'Next marked year') };
     for (const k in T) { this.bt[k].title = T[k]; this.bt[k].setAttribute('aria-label', T[k]); } const pl = ic(this.playing ? 'pause' : 'play'); if (this.bt.play.dataset.k !== String(this.playing)) { this.bt.play.dataset.k = String(this.playing); this.bt.play.innerHTML = pl; }
-    this.el.setAttribute('aria-label', this.m.label); this.paceEl.setAttribute('aria-label', L('Sebesség, év másodpercenként', 'Speed, years per second')); [...this.paceEl.children].forEach((x, i) => { const on = PACES[i] === this.pace; x.className = on ? 'on' : ''; x.setAttribute('aria-pressed', String(on)); (x as HTMLElement).title = L(`${PACES[i]} év másodpercenként`, `${PACES[i]} years per second`); }); this.move();
+    this.el.setAttribute('aria-label', this.m.label); this.paceEl.setAttribute('aria-label', L('Sebesség, év másodpercenként', 'Speed, years per second')); [...this.paceEl.children].forEach((x, i) => { const on = PACES[i] === this.pace; x.className = on ? 'on' : ''; x.setAttribute('aria-pressed', String(on)); (x as HTMLElement).title = L(`${PACES[i]} év másodpercenként`, `${PACES[i]} ${many(PACES[i], 'year')} per second`); }); this.move();
   }
   private move(): void {
     const y = this.year, b = this.m.badge(y), t = this.track; this.big.textContent = String(y); this.badge.textContent = b.text; this.badge.className = `scr-b${b.doc ? ' doc' : ''}`; this.thumb.style.transform = `translateX(${this.X(y).toFixed(1)}px)`;

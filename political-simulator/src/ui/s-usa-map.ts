@@ -6,7 +6,8 @@ import { officeLi, seatBar, topOf, usec } from './s-usa-bits.ts';
 import { badge } from './s-usa-kit.ts';
 import { localBody, localKind } from './s-usa-local.ts';
 import { nextSec, officesSec, plainUnit, politics, profile, resultsSec, unitHead } from './s-usa-unit.ts';
-import { usMapKey, usMapTable, usMapValue } from './usmap-hud.ts';
+import { sealText } from './sealed.ts';
+import { usMapKey, usMapShut, usMapTable, usMapValue } from './usmap-hud.ts';
 import { type Child, h, type V } from './vdom.ts';
 
 /** A tagállam rövid lapja a térkép mellett: a teljes adatlap a Tagállamok fülön nyílik. */
@@ -17,6 +18,6 @@ function stateBrief(a: App, st: number, s: US.UnitSheet): Child {
 }
 export function tabMap(a: App): V {
   const w = a.w!, key = usMapKey(a), s = US.unitSheet(w, key) ?? US.unitSheet(w, 'us')!, u = s.u, now = usMapValue(a, u.key), local = u.lv === 'cty' || u.lv === 'pl' || u.lv === 'sd';
-  return h('div', { key: 'm' + u.key, ref: topOf(u.key) }, u.lv === 'us' ? h('p', { class: 'uza' }, 'Jelölj ki egy egységet a térképen: itt nyílik meg az adatlapja.') : null, unitHead(a, s, 'map', local ? localKind(a, u.key) : s.lvHu), now ? h('p', { class: 'uza', key: 'now' }, 'A térkép mai rétegén: ', h('b', null, now.value), ` (${now.status})`) : null,
+  return h('div', { key: 'm' + u.key, ref: topOf(u.key) }, u.lv === 'us' ? h('p', { class: 'uza' }, 'Jelölj ki egy egységet a térképen: itt nyílik meg az adatlapja.') : null, unitHead(a, s, 'map', local ? localKind(a, u.key) : s.lvHu), now && usMapShut(a, u.lv) ? h('p', { class: 'uza', key: 'now' }, `A térkép mai rétegén: ${sealText().replace(/^A/, 'a')}.`) : now ? h('p', { class: 'uza', key: 'now' }, 'A térkép mai rétegén: ', h('b', null, now.value), ` (${now.status})`) : null,
     h('div', { key: 'tbl', class: 'uztb' }, usMapTable(a)), local ? localBody(a, u.key) : u.lv === 'st' ? stateBrief(a, u.i, s) : u.lv === 'us' ? [politics(a, s), officesSec(a, s.offices), nextSec(s)] : plainUnit(a, s));
 }

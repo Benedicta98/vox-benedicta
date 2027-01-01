@@ -56,6 +56,8 @@ export interface LaneSeg { from: number; to: number; color?: string; /** sim: sz
 export interface LaneMark { at: number; kind?: Prov }
 export interface Lane { key: string; name: string; segs: LaneSeg[]; marks?: LaneMark[]; /** buborék HTML-je: a hívó felel a nevek védett alakjáért (charts.ts: esc) */ tip?: string; on?: () => void; off?: boolean }
 export interface LaneO { from: number; to: number; label: string; /** függőleges jelölések, például választások */ marks?: { day: number; label: string }[]; /** összekötés két sáv között */ links?: { at: number; a: number; b: number; color: string; dash?: boolean }[]; /** a lejátszófej napja */ cursor?: number; ticks?: number }
+/** A buborék HTML-je felolvasható szövegként: a sortörésből pontosvessző, a kiemelés végéből vessző lesz, a szöveg elején és végén nem marad írásjel. */
+export const spokenTip = (html: string): string => html.replace(/<br\s*\/?>/g, '; ').replace(/<\/b>(?=\s*[^\s;<])/g, ', ').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+([,;])/g, '$1').replace(/\s+/g, ' ').replace(/^[\s,;]+|[\s,;]+$/g, '');
 export function lanes(rows: Lane[], o: LaneO): V {
   const span = Math.max(1, o.to - o.from), X = (d: number): string => (Math.max(0, Math.min(1, (d - o.from) / span)) * 100).toFixed(2) + '%', fence = (o.marks?.length ?? 0) > FENCE;
   const mid = (i: number): string => `calc(var(--lh)*${i + 0.5})`;
@@ -65,7 +67,7 @@ export function lanes(rows: Lane[], o: LaneO): V {
       (o.marks ?? []).map((m, i) => h('u', { key: 'm' + i, class: fence ? 's' : '', style: `left:${X(m.day)}` })),
       (o.links ?? []).map((l, i) => h('b', { key: 'l' + i, class: l.dash ? 'dash' : '', style: `left:${X(l.at)};top:${mid(Math.min(l.a, l.b))};height:calc(var(--lh)*${Math.abs(l.a - l.b)});--c:${l.color}` })),
       o.cursor === undefined ? null : h('em', { style: `left:${X(o.cursor)}` })),
-    rows.map((r) => h(r.on ? 'button' : 'div', { key: r.key, type: r.on ? 'button' : undefined, class: `lane${r.off ? ' off' : ''}`, onclick: r.on, 'aria-label': r.tip ? r.tip.replace(/<[^>]+>/g, ', ').replace(/&amp;/g, '&') : undefined, ...(r.tip ? hover(() => r.tip!) : {}) },
+    rows.map((r) => h(r.on ? 'button' : 'div', { key: r.key, type: r.on ? 'button' : undefined, class: `lane${r.off ? ' off' : ''}`, onclick: r.on, role: r.tip && !r.on ? 'img' : undefined, 'aria-label': r.tip ? `${r.name}: ${spokenTip(r.tip)}` : undefined, ...(r.tip ? hover(() => r.tip!) : {}) },
       h('span', { class: 'nm' }, r.name),
       h('span', { class: 'tr' }, r.segs.map((s, i) => h('i', { key: i, class: `${s.kind === 'sim' ? 'sim ' : ''}${s.past ? 'past ' : ''}${s.end ? 'end' : ''}`, style: `left:${X(s.from)};width:${(Math.max(0, Math.min(s.to, o.to) - Math.max(s.from, o.from)) / span * 100).toFixed(2)}%;${s.color ? `--c:${s.color}` : ''}` })),
         (r.marks ?? []).map((m, i) => h('s', { key: 'k' + i, class: m.kind === 'sim' ? 'sim' : '', style: `left:${X(m.at)}` }))))));

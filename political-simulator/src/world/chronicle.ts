@@ -8,13 +8,15 @@
  */
 import type { Chron, Country, ElectionRecord, ElectRec, Nation, Party, World } from './types.ts';
 import { ROW } from './data.ts';
-import { dayOf, ymd } from '../core/calendar.ts';
+import { dayOf, iso, ymd } from '../core/calendar.ts';
 import { isResidual } from './residual.ts';
 import { isNation } from '../usa/util.ts';
 import { REGIMES, scores } from '../polity/dims.ts';
 import { type Change, changesOf } from '../polity/view.ts';
 import { vdemSeries } from '../polity/seed.ts';
 import { archiveOf } from './archive.ts';
+import { voteDay } from './official.ts';
+import { GOV_SINCE } from './known.ts';
 import { estimatedSeats } from './election-src.ts';
 import { HU } from '../people/db.ts';
 import { HISTORIC } from '../people/seed.ts';
@@ -147,8 +149,32 @@ export function headList(w: World): Holder[] {
   if (name0) { const real = realOf(n, id) ?? !!c0.headQ; o.push(atDay0(w, { name: name0, real, since: C.length ? w.start : Math.min(n.president.since, w.day), until: null }, real)); }
   for (const c of C) { const l = o[o.length - 1], name = HEAD_TEXT.exec(c.text)![1]; if (l?.name === name) continue; if (l) l.until = c.day; o.push({ name, real: realOf(n, c.actors?.[0]), since: c.day, until: null, src: 'sim' }); } return o;
 }
-/** A játszott ország jegyzőkönyvei, amelyeknek ismert a napja: ahol a kezdőállapot választásának napja nincs betöltve, ott évhez sem köthető. */
-export const datedElections = (w: World): ElectionRecord[] => (archiveOf(w, w.focus)[0]?.noday ? w.nation.elections.filter((e) => e.simulated) : w.nation.elections);
+/**
+ * Egy jegyzőkönyv választásának kiírható napja; `null`, ha nincs betöltve. A kezdőállapot jegyzőkönyvének `day` mezője a motoré: állhat benne egy újabb választás napja, amelynek az
+ * eredménye nincs betöltve (Spanyolország), vagy számított horgony (world/build.ts). Kiírni csak a betöltött összetétel választásának napját szabad: ezt az archívum kezdő sora adja, régi
+ * mentésnél (ahol a kezdő sor a betöltéskori állapot) a hivatalos nyilvántartás. A magyar kezdőpontok jegyzőkönyve a saját, keltezett napját hordozza.
+ */
+export function electionDay(w: World, e: ElectionRecord): number | null {
+  const c = w.countries[w.focus], r = e.simulated || w.focus === 'HUN' || !c ? undefined : archiveOf(w, w.focus)[0];
+  return !r ? e.day : r.sim ? voteDay(c, w.start) : r.noday ? null : r.day;
+}
+/** A kezdőállapot jegyzőkönyvéhez tartozó figyelmeztetés az archívum kezdő sorából: elavult, nem korhű vagy felfüggesztett ház; `null`, ha nincs mit hozzátenni. */
+export function startNote(w: World, e: ElectionRecord): string | null {
+  const r = e.simulated || w.focus === 'HUN' ? undefined : archiveOf(w, w.focus)[0], s = r && !r.sim && r.est ? r.note ?? '' : '';
+  return !s || s === 'a kezdőnapi összetétel becslés' ? null : s[0].toUpperCase() + s.slice(1) + (s.endsWith('.') ? '' : '.');
+}
+/** A játszott ország jegyzőkönyvei a választásuk napjával; amelyiké nincs betöltve, az évhez sem köthető, ezért kimarad. */
+export const datedElections = (w: World): { e: ElectionRecord; day: number }[] => w.nation.elections.flatMap((e) => { const day = electionDay(w, e); return day === null ? [] : [{ e, day }]; });
+/**
+ * Egy kormány vagy egy miniszter hivatalba lépésének kiírható napja; `null`, ha csak annyi tudható, hogy a kezdőnapon már hivatalban volt. A kezdőnap előtti nap a magyar kezdőpontokon
+ * dokumentált; másutt a motor a legutóbbi választás napját vagy egy számított horgonyt tárol (world/build.ts), a kabinet pedig a játék kezdő állapota, kitalált kormányfővel (`seed`).
+ */
+export const officeDay = (w: World, since: number): number | null => (since > w.start || (w.focus === 'HUN' && !govList(w)[0]?.seed) ? since : null);
+/** Igaz, ha egy ország kezdőnapi kormányának kezdete a motor számított horgonya: sem rögzített adat, sem a betöltött választás napja. Az ebből számolt hivatali idő nem írható ki. */
+export function govAnchored(w: World, id: string): boolean {
+  const c = w.countries[id], r = archiveOf(w, id)[0]; if (!c || !r || r.sim || id === 'HUN' || c.govNo !== 1 || c.govSince > w.start || iso(c.govSince) === GOV_SINCE[id]) return false;
+  return !!r.noday || r.day !== c.govSince;
+}
 /** ki töltötte be a tisztséget egy év végén (a folyó évben: ma) */
 export const holderAt = (w: World, l: Holder[], y: number): Holder | null => { const d = Math.min(w.day, dayOf(y, 12, 31)); return l.find((x) => x.since <= d && (x.until === null || x.until > d)) ?? null; };
 /**
@@ -165,7 +191,7 @@ export function govList(w: World): GovYear[] {
   return o.sort((a, b) => a.since - b.since);
 }
 /** Egy kormány kormányfői egymás után: „Magyar Péter → Nemesi Ernő”; a lezárt kormányok sora csak az utolsót őrzi, ezért a név innen való. */
-export const pmNames = (g: Pick<GovYear, 'pms'>): string => [...new Set(g.pms.map((p) => p.name))].join(' → ');
+export const pmNames = (g: { pms: readonly { name: string }[] }): string => [...new Set(g.pms.map((p) => p.name))].join(' → ');
 export interface PartySpan { p: Party; /** a játékban alakult párt napja; null: a kezdőnapon már működött */ born: number | null; ended: number | null }
 /** A játszott ország pártjainak életútja; a gyűjtősorok kimaradnak. */
 export function partySpans(w: World): PartySpan[] {
@@ -205,7 +231,7 @@ export function homeAt(w: World, y: number): HomeYear | null {
     pm: holderAt(w, pmList(w), y), head: holderAt(w, headList(w), y),
     parties: S.filter((s) => (s.born === null || yr(s.born) <= y) && (s.ended === null || yr(s.ended) > y)).map(row).sort((a, b) => (b.support?.v ?? 0) - (a.support?.v ?? 0)),
     rose: S.filter((s) => s.born !== null && yr(s.born) === y).map(row), gone: S.filter((s) => s.ended !== null && yr(s.ended) === y).map(row),
-    elections: datedElections(w).filter((e) => yr(e.day) === y), chron: (n.chron ?? []).filter((c) => yr(c.day) === y), series,
+    elections: datedElections(w).filter((x) => yr(x.day) === y).map((x) => x.e), chron: (n.chron ?? []).filter((c) => yr(c.day) === y), series,
   };
 }
 
@@ -250,7 +276,7 @@ export function marksOf(w: World, hu = true): Mark[] {
   const o: Mark[] = [], add = (k: MarkKind, d: number, t: string, color?: string, src: Src = d < w.start ? 'doc' : 'sim'): void => { o.push({ k, d, y: yr(d), t, src, ...(color ? { color } : {}) }); };
   for (const x of changesOf(w, w.focus)) add('reg', x.d, `${REGIMES[x.from].short} → ${REGIMES[x.to].short}`);
   if (isNation(w, w.focus)) {
-    for (const e of datedElections(w)) if (e.kind === 'parliament' || e.kind === 'president') add('el', e.day, (e.kind === 'parliament' ? (hu ? 'parlamenti választás' : 'parliamentary election') : hu ? 'államfőválasztás' : 'presidential election') + (estimatedSeats(e) ? (hu ? ' (becsült adat)' : ' (estimate)') : ''));
+    for (const { e, day } of datedElections(w)) if (e.kind === 'parliament' || e.kind === 'president') add('el', day, (e.kind === 'parliament' ? (hu ? 'parlamenti választás' : 'parliamentary election') : hu ? 'államfőválasztás' : 'presidential election') + (estimatedSeats(e) ? (hu ? ' (becsült adat)' : ' (estimate)') : ''));
     // a játék kezdő állapotához tartozó kormány nem a kezdőnapon alakult, és az igazi kezdete nem tárolt adat: nincs hova jelölőt tenni
     for (const g of govList(w)) if (!g.seed) add('gov', g.since, g.pms[0].name + (hu ? ' kormánya' : ' government') + (g.parties.length ? ': ' + g.parties.map((p) => p.short).join(', ') : ''), g.parties[0]?.color, g.src);
     for (const s of partySpans(w)) { if (s.born !== null) add('party', s.born, (hu ? 'megalakult: ' : 'founded: ') + s.p.short, s.p.color); if (s.ended !== null) add('party', s.ended, (hu ? 'megszűnt: ' : 'ended: ') + s.p.short, s.p.color); }

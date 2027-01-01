@@ -36,7 +36,7 @@ const at = (w: World, c: string, y: number) => worldAt(w, y)?.countries[c] ?? nu
 const K = (v: number, a: number, b: number): number => Math.max(0, Math.min(1, (v - a) / (b - a)));
 
 registerLayer({
-  id: 'regime', unit: 'country', label: () => L('Rezsimtípus', 'Regime type'), note: () => L('A hatfokú besorolás a modellé, ezért a kezdőnap előttre nincs adat; a dokumentált múltat a demokráciaindex mutatja.', 'The six-step classification is the model’s own, so there is none before the start day; the democracy index shows the documented past.'),
+  id: 'regime', unit: 'country', label: () => L('Rezsimtípus', 'Regime type'), note: () => L('A hatfokú besorolás a modellé, ezért a kezdőnap előtti időről nincs adat; a dokumentált múltat a demokráciaindex mutatja.', 'The six-step classification is the model’s own, so there is none before the start day; the democracy index shows the documented past.'),
   years: (w) => ys(w, 'regime'), legend: () => ({ keys: REGIMES.map((_, i): [string, string] => [regimeName(i), REG.light[i]]) }),
   value: (w, c, y) => { const r = at(w, c, y)?.regime; return r ? { v: r.v, text: regimeName(r.v), color: hexRgb(REG.light[r.v]), src: r.src } : null; },
 });

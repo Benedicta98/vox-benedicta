@@ -5,12 +5,14 @@
 import type { App } from '../app/app.ts';
 import type { World } from '../world/types.ts';
 import { num } from '../i18n/hungarian.ts';
+import { L } from '../i18n/ui.ts';
 import { type PlanSel, LV_HU, federalPolicy, hasView, homeCounty, layer, mapShapes, metrics, nameT, parties, placePoints, presYears, stateName, unitRef, unitsAt, type Layer, type PlacePoints, type UnitRef } from '../usa/view.ts';
 import { geoBounds, pieceAt } from '../usa/data.ts';
 import { links } from '../usa/fiction-view.ts';
 import { esc, hideTip, showTip } from './charts.ts';
 import { btn, icon, iconBtn, select, seg } from './kit.ts';
 import { isNarrow, scaleType } from './layout.ts';
+import { sealNote, sealText, usSealed } from './sealed.ts';
 import { type Child, h, type V } from './vdom.ts';
 import { UsMap, type Hit, type Scene } from './usmap.ts';
 import * as C from './usmap-core.ts';
@@ -93,6 +95,16 @@ function paintOf(a: App): Paint | null {
   } else if (id !== v.id || !v.l || !a.speed || now - v.t > (late ? 3000 : 600)) { v.wait = false; v.old = ''; const l = get(); if (l) { v.l = l; v.id = id; v.t = now; } }
   if (!v.l) return null; if (v.pl !== v.l || v.pth !== th || !v.paint) { const party = v.l.metric === 'support' ? parties(w).find((p) => p.p.id === (s.party || big[0]))?.p.col : undefined; v.paint = C.paint(w, v.l, th, big, party); v.pl = v.l; v.pth = th; } return v.paint;
 }
+/** A választás napján, a meg nem nyitott eredmény dobozánál a réteg az új eredményt árulná el (sealed.ts). */
+const hush = (a: App, lv: string, metric: string): boolean => usSealed(a, lv, metric, metric === 'pres' ? yearAt(a.w!, lv, usMapState(a)) : undefined);
+/** Ugyanez egy egységre: a buborék, a kártya és a panel „a térkép mai rétegén” sora azt mondja, amit a térkép mutat. */
+export const usMapShut = (a: App, lv: string): boolean => !!a.w && hush(a, lv, live(a).paint?.l.metric ?? usMapState(a).metric);
+const HUSH = new WeakMap<Paint, Paint>();
+/** A színpadra kerülő festés: lezárt eredménynél minden egység ugyanolyan semleges színű. A panel táblázata mindig a valódi réteget mutatja. */
+function shownPaint(a: App): Paint | null {
+  const p = paintOf(a); if (!p || !hush(a, p.l.lv, p.l.metric)) return p; let q = HUSH.get(p);
+  if (!q) { const f: C.Fill = { c: C.COLORS[a.theme].weak, pat: 'flat' }; HUSH.set(p, (q = { ...p, fills: p.fills.map(() => f), rows: [], tight: false })); } return q;
+}
 /** Egy egység értéke a mostani mutatóval, akkor is, ha a térkép más szintet színez. */
 export function usMapValue(a: App, key: string): { value: string; status: string; margin?: string } | null {
   const w = a.w; if (!w) return null; const p = paintOf(a), hit = p && C.valueOf(p, key); if (hit) return hit; const u = unitRef(w, key), s = usMapState(a), metric = p?.l.metric ?? s.metric; if (!u || u.lv === 'us' || u.lv === 'sd' || !metrics(u.lv).some((m) => m.k === metric)) return null;
@@ -114,10 +126,10 @@ export function syncUsMap(a: App): void {
   if (first) { v.fitW = w; v.ptsId = ''; v.ptsS = null; HELD.id = ''; } margins(m, s); if (first) focus(a, C.focusOf(s), true); m.parentBox = s.path.length > 1 ? boxOf(w, s.path[s.path.length - 2], planOf(a)) ?? geoBounds() : null;
   // újrarajzolt beosztás vagy másik beosztású réteg: a nyitott körzet új helyére igazodik a nézet
   const ar = C.areaOf(s); if (!first && ar.startsWith('cd:') && ar === v.area && s.path.length === 3) { const b = boxOf(w, ar, planOf(a))?.join() ?? ''; if (b && v.areaBox && b !== v.areaBox) focus(a, ar); }
-  const p = paintOf(a); if (!p) return; const pl = p.l.lv === 'pl', st = Number(p.l.parent ?? -1), lv = (pl ? 'cty' : p.l.lv) as C.ShapeLv, states = mapShapes(w, 'st'), S = lv === 'st' ? states : mapShapes(w, lv, st < 0 ? undefined : st, p.l.plan ?? 'run');
+  const p = shownPaint(a); if (!p) return; const pl = p.l.lv === 'pl', st = Number(p.l.parent ?? -1), lv = (pl ? 'cty' : p.l.lv) as C.ShapeLv, states = mapShapes(w, 'st'), S = lv === 'st' ? states : mapShapes(w, lv, st < 0 ? undefined : st, p.l.plan ?? 'run');
   if (v.fillsOf !== p || v.fills.length !== S.keys.length) { v.fillsOf = p; const none = C.voidFill(a.theme), land = { c: C.COLORS[a.theme].land, pat: 'flat' as const }; v.fills = keep(v.fills, pl ? S.keys.map(() => land) : S.keys.map((k) => { const i = p.index.get(k); return i === undefined ? none : p.fills[i]; }))!; }
   const P = st >= 0 ? placePoints(w, st) : null, pts = P && C.stateOf(s) === st ? pointsFor(a, w, s, P, p.l.lv === 'cd' ? p.l.plan ?? 'run' : 'run') : NO_PTS; if (v.pfOf !== p) { v.pfOf = p; v.pf = keep(v.pf, pl && P ? P.keys.map((k) => { const i = p.index.get(k); return i === undefined ? C.voidFill(a.theme) : p.fills[i]; }) : null); }
-  const area = C.areaOf(s), last = C.focusOf(s), sc: Scene = { S, states, parent: st, fills: v.fills, area: area && !area.startsWith('pl:') ? S.keys.indexOf(area) : -1, P, pts, pf: v.pf, pickPts: pts.length > 0, sel: s.sel || (last.startsWith('pl:') ? last : ''), narrow: narrow(), th: a.theme, aria: C.summary(p, st < 0 ? 'Egyesült Államok' : stateName(st), C.LEVEL_NAMES[p.l.lv as MapLv]) }; m.setScene(sc);
+  const area = C.areaOf(s), last = C.focusOf(s), sc: Scene = { S, states, parent: st, fills: v.fills, area: area && !area.startsWith('pl:') ? S.keys.indexOf(area) : -1, P, pts, pf: v.pf, pickPts: pts.length > 0, sel: s.sel || (last.startsWith('pl:') ? last : ''), narrow: narrow(), th: a.theme, aria: hush(a, p.l.lv, p.l.metric) ? `${L('Térkép', 'Map')}: ${sealText()}` : C.summary(p, st < 0 ? 'Egyesült Államok' : stateName(st), C.LEVEL_NAMES[p.l.lv as MapLv]) }; m.setScene(sc);
 }
 /** A vezérlők által takart sáv: fent a doboz teljes magassága, ha a színpad magas, különben oldalt a szélessége. Amíg a megnyitott egység nem változik, a legnagyobb eddigi magasság számít: a mutató cseréje nem mozdítja el a térképet. */
 const HELD = { id: '', h: 0 };
@@ -145,7 +157,7 @@ function tapped(a: App, hit: Hit, touch: boolean): void {
 function done(a: App, touch: boolean): void { const k = usMapKey(a); if (listener) { listener(a, k); return; } if (narrow()) { a.redraw(); return; } void touch; a.ui['tab.usa'] = 'map'; if (a.panel === 'closed') a.panel = 'open'; a.redraw(); }
 function tipHtml(a: App, hit: Hit): string {
   const w = a.w!, s = usMapState(a), st = C.stateOf(s), at = hit.piece >= 0 ? unitsAt(w, hit.piece).st : undefined; if (at && st >= 0 && at !== 'st:' + st) return `<b>${esc(unitRef(w, at)?.n ?? '')}</b>kattintásra megnyílik`; if (!hit.key) return '';
-  const u = unitRef(w, hit.key), x = usMapValue(a, hit.key); if (!u) return ''; return `<b>${esc(u.n)}</b><span style="color:var(--dim)">${esc(placeOf(w, u))}</span>${x ? `<br><strong>${esc(x.value)}</strong>${x.margin ? ` · ${esc(x.margin)}` : ''}<br><span style="color:var(--dim)">${esc(x.status)}</span>` : ''}`;
+  const u = unitRef(w, hit.key), x = usMapValue(a, hit.key); if (!u) return ''; if (usMapShut(a, u.lv)) return `<b>${esc(u.n)}</b><span style="color:var(--dim)">${esc(placeOf(w, u))}</span><br>${esc(sealText())}`; return `<b>${esc(u.n)}</b><span style="color:var(--dim)">${esc(placeOf(w, u))}</span>${x ? `<br><strong>${esc(x.value)}</strong>${x.margin ? ` · ${esc(x.margin)}` : ''}<br><span style="color:var(--dim)">${esc(x.status)}</span>` : ''}`;
 }
 /** Létrehozás: egyszer, induláskor (main.ts). */
 export function mountUsMap(a: App, host: HTMLElement, before: Element | null): UsMap {
@@ -183,12 +195,12 @@ function legend(p: Paint): V {
 /** A réteg állapota: az adatok eredete darabszámmal és az adat éve (csak ha van adat). */
 const status = (p: Paint, n: boolean): Child => p.b.every(([b]) => b === 'none') ? h('b', null, C.STATUS.none) : [p.b.filter(([b]) => b !== 'none').map(([b, k], i) => [i ? ', ' : '', h('b', { key: b }, C.STATUS[b]), n && p.b.length > 1 ? ` (${num(k)})` : '']), p.l.y ? `, ${p.l.y}. évi adat` : ''];
 /** Összecsukott vezérlőknél is látszik, mit mutat a térkép: mutató, állapot, év, és legfeljebb négy osztálynál a színek neve. */
-function idLine(p: Paint, low: boolean): V { const name = h('b', null, SHORT[p.l.metric] ?? cap(p.l.hu)), st = status(p, false); return h('div', { class: 'idl', key: 'id' }, low ? h('small', null, name, ' · ', st) : [name, h('small', null, st)], p.rows.length <= 4 ? h('small', { class: 'lg' }, p.rows.map((r, i) => h('span', { key: i + r.hu }, swatch(r.f), ' ', r.hu))) : null); }
+function idLine(p: Paint, low: boolean, shut: boolean): V { const name = h('b', null, SHORT[p.l.metric] ?? cap(p.l.hu)), st = shut ? sealText() : status(p, false); return h('div', { class: 'idl', key: 'id' }, low ? h('small', null, name, ' · ', st) : [name, h('small', null, st)], p.rows.length && p.rows.length <= 4 ? h('small', { class: 'lg' }, p.rows.map((r, i) => h('span', { key: i + r.hu }, swatch(r.f), ' ', r.hu))) : null); }
 /** A településpontok méretének magyarázata, amíg pontok látszanak. */
 const sizes = (a: App): V => { void a; return h('p', { class: 'st psz', key: 'psz' }, 'A pont mérete a népesség: ', ([[3.5, '25 ezer alatt'], [5.5, '100–300 ezer'], [8, '1 millió fölött']] as const).map(([r, t]) => h('span', { key: t }, h('i', { style: `width:${2 * r}px;height:${2 * r}px` }), t))); };
 /** A térkép vezérlői: útvonal, szint, mutató, jelmagyarázat, nagyítás, a kijelölés kártyája. A shell.ts `hud()` függvénye hívja, amikor `usMapOn(a)`. */
 export function usMapHud(a: App): Child {
-  const w = a.w!, v = live(a), s = usMapState(a), p = paintOf(a), m = v.m, nar = narrow(), open = a.v('us.map.leg', !nar), L = C.levelsAt(w, s), sel = s.sel ? unitRef(w, s.sel) : null, last = C.focusOf(s), low = (m?.H ?? 999) < 400; if (!p) return null;
+  const w = a.w!, v = live(a), s = usMapState(a), p = shownPaint(a), m = v.m, nar = narrow(), shut = !!p && hush(a, p.l.lv, p.l.metric), open = a.v('us.map.leg', !nar), L = C.levelsAt(w, s), sel = s.sel ? unitRef(w, s.sel) : null, last = C.focusOf(s), low = (m?.H ?? 999) < 400; if (!p) return null;
   const crumb = h('nav', { class: 'bc', 'aria-label': 'Területi szint', ref: (e: HTMLElement) => { if (nar && e.dataset.at !== last) { e.dataset.at = last; requestAnimationFrame(() => { e.scrollLeft = e.scrollWidth; }); } } }, nar ? iconBtn(open ? 'up' : 'gear', open ? 'Vezérlők és jelmagyarázat elrejtése' : 'Réteg, mutató és jelmagyarázat', () => a.set('us.map.leg', !open), open) : null, s.path.flatMap((k, i) => nar && !i && s.path.length > 3 ? [] : [i > (nar && s.path.length > 3 ? 1 : 0) ? h('span', { key: 's' + k, 'aria-hidden': 'true' }, icon('right', 12)) : null, h('button', { key: k, type: 'button', 'aria-current': k === last ? 'location' : undefined, title: unitRef(w, k)?.n, onclick: () => { let n = s; while (n.path.length > i + 1) n = C.up(n); put(a, { ...n, sel: i + 1 < s.path.length ? n.sel : '' }); focus(a, k); } }, nar && k === 'us' && s.path.length > 1 ? 'USA' : crumbName(w, k))]));
   const card = nar && open ? null : sel ? cardOf(a, w, sel, nar) : last === 'us' || !nar ? null : cardOf(a, w, unitRef(w, last)!, nar);
   const say: Child = [v.wait ? h('p', { class: 'hint', key: 'w', role: 'status' }, 'A választott réteg számítása folyik; addig az előző látszik.') : null, v.far ? h('p', { class: 'hint', key: 'far' }, `Ebből a távolságból a tagállamok látszanak. A ${s.lv === 'cty' ? 'megyékhez' : 'kongresszusi körzetekhez'} nagyíts rá a térképre, vagy nyiss meg egy tagállamot.`) : null];
@@ -196,13 +208,13 @@ export function usMapHud(a: App): Child {
     seg(L.map((x): [MapLv, string] => [x, C.LEVEL_SHORT[x]]), s.lv, (x) => usMapSetLayer(a, x), 'Kirajzolt egységek'),
     h('div', { class: 'fr' }, grouped(s.metric, menu(s.lv), (k) => usMapSetMetric(a, k), 'Mutató')), ((o) => (o ? h('div', { class: 'fr', style: 'margin-top:6px', key: 'opt' }, o) : null))(options(a, w, s)),
     say,
-    legend(p), m?.scene?.pts.length && p.l.lv !== 'st' ? sizes(a) : null, h('p', { class: 'st', key: 'st' }, 'Állapot: ', status(p, true)),
-    p.l.note ? h('details', { key: 'n' + p.l.metric }, h('summary', null, 'Megjegyzés'), h('p', null, p.l.note)) : null) : [low ? null : idLine(p, false), say])), nar && !open && low && !card ? h('div', { class: 'box usi', key: 'usi' }, idLine(p, true)) : null,
+    shut ? sealNote() : legend(p), m?.scene?.pts.length && p.l.lv !== 'st' ? sizes(a) : null, shut ? null : h('p', { class: 'st', key: 'st' }, 'Állapot: ', status(p, true)),
+    p.l.note ? h('details', { key: 'n' + p.l.metric }, h('summary', null, 'Megjegyzés'), h('p', null, p.l.note)) : null) : [low ? null : idLine(p, false, shut), say])), nar && !open && low && !card ? h('div', { class: 'box usi', key: 'usi' }, idLine(p, true, shut)) : null,
     m ? h('div', { class: 'hr uhr', key: 'uhr' }, iconBtn('plus', 'Nagyítás', () => m.zoomBy(1.7)), iconBtn('flat', 'Kicsinyítés', () => m.zoomBy(1 / 1.7)), iconBtn('expand', s.path.length > 1 ? 'A megnyitott egység illesztése' : 'Egész ország', () => focus(a, last)), s.path.length > 1 ? iconBtn('left', 'Egy szinttel följebb', () => usMapBack(a)) : null) : null, card];
 }
 const crumbName = (w: World, k: string): string => { const u = unitRef(w, k); if (!u) return k; const p = u.st >= 0 && u.lv !== 'st' ? stateName(u.st) : ''; return cap(p && u.n.startsWith(p) ? u.n.slice(p.length).replace(/^[,\s]+/, '') : u.n); };
 function cardOf(a: App, w: World, u: UnitRef, nar: boolean): V {
-  const x = usMapValue(a, u.key), s = usMapState(a), can = C.focusOf(s) !== u.key, L = u.lv === 'cty' ? links(w) : null, fic = L && L.key === u.key && !(nar && a.panel === 'open') /* telefonon a nyitott lap ugyanezt a gombot mutatja, a kártyán nem férne el */ ? L : null; return h('div', { class: `box usc${!nar && (live(a).m?.W ?? 0) >= 690 ? ' side' : ''}`, key: 'usc', role: 'status' }, h('b', null, u.n), h('small', null, placeOf(w, u)), x ? h('small', { class: 'v' }, nar ? `${SHORT[s.metric] ?? cap(metrics(u.lv).find((q) => q.k === s.metric)?.hu ?? '')}: ` : '', x.value, x.margin ? ` · ${x.margin}` : '') : null, x && x.status === x.value ? null : h('small', null, x ? x.status : 'ez a mutató ezen a szinten nem értelmezett'),
+  const s = usMapState(a), shut = usMapShut(a, u.lv), x = shut ? null : usMapValue(a, u.key), can = C.focusOf(s) !== u.key, L = u.lv === 'cty' ? links(w) : null, fic = L && L.key === u.key && !(nar && a.panel === 'open') /* telefonon a nyitott lap ugyanezt a gombot mutatja, a kártyán nem férne el */ ? L : null; return h('div', { class: `box usc${!nar && (live(a).m?.W ?? 0) >= 690 ? ' side' : ''}`, key: 'usc', role: 'status' }, h('b', null, u.n), h('small', null, placeOf(w, u)), x ? h('small', { class: 'v' }, nar ? `${SHORT[s.metric] ?? cap(metrics(u.lv).find((q) => q.k === s.metric)?.hu ?? '')}: ` : '', x.value, x.margin ? ` · ${x.margin}` : '') : null, x && x.status === x.value ? null : h('small', null, x ? x.status : shut ? sealText() : 'ez a mutató ezen a szinten nem értelmezett'),
     fic ? h('div', { class: 'acts' }, btn(nameT({ n: fic.n, fic: 1 }), () => { a.panel = 'open'; a.go('usa', { 'tab.usa': 'fic', 'fic.tab': 'over' }); }, { ico: 'town' })) : null,
     can || nar ? h('div', { class: 'acts' }, can ? btn('Megnyitás', () => usMapDrill(a, u.key), { small: !nar, ico: 'search' }) : null, nar ? btn('Adatlap', () => { a.ui['tab.usa'] = 'map'; a.panel = 'open'; a.redraw(); }, { kind: 'ghost' }) : null) : null);
 }

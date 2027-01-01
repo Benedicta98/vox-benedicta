@@ -8,3 +8,5 @@ import type { ElectionRecord } from './types.ts';
 export const turnoutKnown = (e: Pick<ElectionRecord, 'turnout' | 'simulated' | 'valid'>): boolean => e.turnout > 0 && (e.simulated || e.valid > 0);
 /** Igaz, ha a kezdőállapot mandátumai sem dokumentáltak. */
 export const estimatedSeats = (e: Pick<ElectionRecord, 'simulated' | 'note'>): boolean => !e.simulated && /becslések, nem dokumentált/.test(e.note ?? '');
+/** Az eredmény eredete: szimulált, becsült kiinduló adat vagy dokumentált. */
+export const basisOf = (e: Pick<ElectionRecord, 'simulated' | 'note'>): 'sim' | 'est' | 'doc' => (e.simulated ? 'sim' : estimatedSeats(e) ? 'est' : 'doc');
