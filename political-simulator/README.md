@@ -57,6 +57,10 @@ A `dist/index.html` szerver nélkül, dupla kattintással is megnyitható. WebGL
 | `npm run data` | a beépített térkép- és országadatok újraépítése a forrásokból |
 | `node tools/ui.mjs lepesek.mjs 1440 860 kimenet` | böngészős ellenőrzés képernyőképekkel (Playwright kell hozzá) |
 
+## Android-csomag
+
+`npm run build`, majd `APK_KEYSTORE=<kulcstár> npm run apk`: a kész oldalból közvetlenül telepíthető Android-csomag készül (`dist/GlobalPoliticalSimulator-2.0.apk`), Gradle és hálózat nélkül. Részletek, korlátok és az aláírókulcs szerepe: [android/README.md](android/README.md).
+
 ## Dokumentáció
 
 - [Architektúra](docs/ARCHITEKTURA.md)

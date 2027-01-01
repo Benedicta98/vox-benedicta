@@ -17,7 +17,8 @@
     "polity": "node tools/polity.ts",
     "unreal:local": "node tools/unreal/local-show.ts",
     "unreal:show": "node tools/unreal/show.ts",
-    "data": "node tools/data/geo.mjs && node tools/data/countries.mjs && node tools/data/worldbank.mjs"
+    "data": "node tools/data/geo.mjs && node tools/data/countries.mjs && node tools/data/worldbank.mjs",
+    "apk": "bash android/build-apk.sh dist/index.html dist/GlobalPoliticalSimulator-2.0.apk \"2.0-$(git rev-parse --short HEAD)\" \"${APK_KEYSTORE:-android/sideload.jks}\""
   },
   "devDependencies": {
     "@fontsource-variable/archivo": "^6.0.1",

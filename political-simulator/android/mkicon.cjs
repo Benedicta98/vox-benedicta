@@ -1,0 +1,7 @@
+// Az alkalmazásikon rajzolása (saját, egyszerű rajz: földgömb hosszúsági és szélességi körökkel) PNG-be: node mkicon.cjs <res mappa>
+const { chromium } = require('playwright'); const path = require('path');
+const globe = (c, r, w, ink, dot) => `<g fill="none" stroke="${ink}" stroke-width="${w}" stroke-linecap="round"><circle cx="${c}" cy="${c}" r="${r}"/><ellipse cx="${c}" cy="${c}" rx="${r * 0.42}" ry="${r}"/><path d="M${c - r} ${c}H${c + r}"/><path d="M${c - r * 0.86} ${c - r * 0.5}Q${c} ${c - r * 0.3} ${c + r * 0.86} ${c - r * 0.5}"/><path d="M${c - r * 0.86} ${c + r * 0.5}Q${c} ${c + r * 0.3} ${c + r * 0.86} ${c + r * 0.5}"/></g><circle cx="${c + r * 0.3}" cy="${c - r * 0.18}" r="${w * 1.15}" fill="${dot}"/>`;
+(async () => { const out = process.argv[2], b = await chromium.launch(), shot = async (file, size, svg, bg) => { const p = await b.newPage({ viewport: { width: size, height: size }, deviceScaleFactor: 1 }); await p.setContent(`<html><body style="margin:0;background:${bg ?? 'transparent'}"><svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${svg}</svg></body></html>`); await p.screenshot({ path: path.join(out, file), omitBackground: !bg }); await p.close(); };
+  await shot('drawable-xxxhdpi/ic_fg.png', 432, globe(216, 104, 13, '#f2f5f9', '#5b9dff'));
+  await shot('mipmap-xxxhdpi/ic_launcher.png', 192, `<rect width="192" height="192" rx="40" fill="#07090d"/>${globe(96, 58, 8, '#f2f5f9', '#5b9dff')}`);
+  await b.close(); console.log('ikonok kész'); })();

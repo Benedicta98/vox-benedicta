@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GPS 2.0</string>
+    <string name="exit_hint">A kilépéshez nyomd meg újra a Vissza gombot.</string>
+    <string name="load_error">A játék oldala nem tölthető be.</string>
+</resources>

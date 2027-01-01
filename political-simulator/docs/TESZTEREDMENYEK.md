@@ -587,6 +587,15 @@ A jelzett méretek mind a régi, közös vezérlőké (felső sáv 36, fejlécmu
 
 Az oldal 11 349 810 bájt (a korlát 16 777 216).
 
+## Android-csomag (2027. január 1.)
+
+A kész oldalból közvetlenül telepíthető Android-csomag készül (`android/`, `npm run apk`): egy teljes képernyős WebView tölti be a játékot a csomagból, hálózati engedély nélkül.
+
+- **Ellenőrizve:** a csomag aláírása érvényes (APK Signature Scheme v2 és v3); a benne lévő oldal bájtra azonos a `dist/index.html` fájllal; legalább Android 8.0 (API 26) kell hozzá, a célzott szint 35; engedélyt nem kér; a csomag 7,07 MB.
+- **A betöltés módja Chromiumban kipróbálva** (telefonméret, érintés, minden külső kérés elutasítva; fájlból és saját címről is): a játék elindul, 40 nap után ment, újratöltés után a mentés megvan, a WebGL2 elérhető. Az egyetlen külső kérés a népességadatok nem kötelező frissítése volt; ezt a csomag elutasítja, a játék enélkül működik.
+- **Nem ellenőrizve:** valódi készüléken vagy emulátoron a csomag ebben a környezetben nem volt futtatható (nincs emulátor). A WebView-specifikus viselkedés (a Vissza gomb, az elforgatás, a háttérbe tétel utáni visszatérés, a billentyűzet megjelenése) ezért kipróbálatlan.
+- **Ismert korlát:** fájl letöltése az alkalmazásból (a stúdió műsorexportja) nem működik, a másolás igen. Az újabb csomag csak akkor frissíti a telepítettet, ha ugyanazzal a kulcstárral készült (lásd android/README.md).
+
 ## Az amerikai részletes modell és a fiktív város hosszú futásai a valódi világmotoron (2027. január 1.)
 
 A részletes amerikai modell hosszú futásai eddig a mérőkörnyezetben készültek (álló világgal). Ezek a futások a **világmotor valódi napi lépésével** mentek, kétféleképpen: a modell a háttérben (magyar szemszög), illetve amerikai megfigyelő játszmaként. A mérőeszközök ehhez kaptak új kapcsolókat (`tools/usa-longrun.ts --motor --fokusz <ország>`, `tools/usa-montecarlo.ts`, `tools/fic-lab.ts vilag`); a magok korábban soha nem futottak (val…, rv…, ru…, ks…, ku…). Összesen 46 futás, mintegy 2025 szimulált év, magonként külön folyamatban.
