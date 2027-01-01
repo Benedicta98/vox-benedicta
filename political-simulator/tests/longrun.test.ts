@@ -4,7 +4,11 @@
  * és a rendszer nem kerül ismétlődő vagy értelmetlen állapotba (választási hurok, kormány nélküli hónapok, árva hivatkozások).
  */
 import { test } from 'node:test'; import assert from 'node:assert/strict';
-import { longRun, describe, type LongRun } from '../tools/longrun.ts';
+import { longRun as play, describe, type LongRun } from '../tools/longrun.ts';
+
+/** A fájl játszmái egyszer futnak le (a játszmát az ország, a hossz és a mag egyértelműen meghatározza): a több játszmát együtt néző elvárás ugyanezekből az eredményekből számol. */
+const RUNS = new Map<string, LongRun>();
+const longRun = (country: string, years: number, seed: string): LongRun => { const k = `${country}/${years}/${seed}`; let r = RUNS.get(k); if (!r) RUNS.set(k, (r = play(country, years, seed))); return r; };
 
 /** Minden játékra érvényes szabályok. */
 function sane(r: LongRun): void {
@@ -18,7 +22,9 @@ function sane(r: LongRun): void {
   // A korlát a növekedés elszabadulását figyeli, nem tárhelyi határ (a mentés tömörítve, a böngésző adatbázisába kerül). Minden napló és előzmény felső korlátos.
   // A korlát története: 6 MB a többi ország szereplői nélkül; 8 MB a 196 másik ország szereplőivel; 12 MB azóta, hogy minden országnak teljes pártrendszer-megújulása,
   // alkotmányos rétege és okokkal naplózott intézményi átalakításai vannak (mért értékek: 25 év után 7–8 MB, 50 év után 11,3–11,6 MB, 100 év után 14,7 MB).
-  assert.ok(r.saveMb < 12, 'a mentés mérete elszabadult' + info);
+  // 14 MB azóta, hogy a pártadat nélküli és az egyetlen párttal induló 52 országban is születhetnek valódi pártok, elnökkel és profillal (HUN/vilag2, 50 év: 11,9 → 12,9 MB; a többlet
+  // 72%-a ezekből az országokból jön, ahol a pártok száma 208-ról 371-re nőtt).
+  assert.ok(r.saveMb < 14, 'a mentés mérete elszabadult' + info);
   // A pártok társadalmi bázisa és a körzetek közti különbség nem olvadhat el: a hivatalos 2014., 2018. és 2022. évi körzeti eredményekben a pártok listás arányának
   // körzeti logit-szórása 0,23–0,51 (docs/VALASZTOI_MODELL.md, „Területi különbségek"). A javítás előtt ez a mutató a vizsgált játszmában (HUN, vilag2) 24 év után
   // 0,51, 48 év után 0,43 volt: a legerősebb párt a szavazatok 26–32%-ával az egyéni körzetek 90–100%-át vitte el. A mostani modellben az itt futó hét játszma
@@ -30,7 +36,7 @@ test('10 év: két játék rendben lefut, a mutatók a tartományukban maradnak'
   for (const s of ['vilag1', 'vilag2']) { const r = longRun('HUN', 10, s); sane(r); assert.ok(Object.keys(r.chron).length >= 6); assert.ok(r.elections.length >= 2); }
 });
 
-test('25 év: öt játék öt különböző történet; van kormányváltás és újraválasztás, pártszakadás és megszűnés, és az új pártok súlyt szereznek', () => {
+test('25 év: öt játék öt különböző történet; van kormányváltás és újraválasztás, pártalapítás és megszűnés, és az új pártok súlyt szereznek', () => {
   // Öt véletlenmag. Tizenkét kipróbált játszmában (vilag1…vilag12) a győztes öt választásból 1–4 alkalommal váltott (átlagosan 2,5), a leghosszabb
   // győzelmi sor 2–5 választás volt. A teljes átrendeződés (új párt ad kormányfőt, vagy a kezdő pártok kisebbségbe kerülnek) 25 év alatt a játszmák
   // nagyjából harmadában következik be (tizenkettőből négyben), ezért az nem itt, hanem az 50 éves tesztben követelmény: öt mag közül bármelyik motorváltozás
@@ -44,7 +50,8 @@ test('25 év: öt játék öt különböző történet; van kormányváltás és
   // a hibát a választói modellben javítottam, az elvárás azóta: legalább egy játszmában többször (legalább kétszer) vált a győztes.
   assert.ok(R.some((r) => r.flips >= 2), 'van, ahol többször vált a győztes\n' + all); assert.ok(R.some((r) => r.streak >= 3), 'van, ahol ugyanaz a párt háromszor nyer egymás után\n' + all); assert.ok(R.some((r) => r.flips < r.elections.length - 1), 'a győztes nem vált minden választáson\n' + all);
   assert.ok(R.some((r) => r.oldShare < 0.9 || r.newLed), 'van, ahol a kezdőnap után alakult pártok a mandátumok legalább tizedét megszerzik\n' + all);
-  assert.ok(R.some((r) => (r.chron.split ?? 0) >= 1) && R.some((r) => (r.chron.defect ?? 0) >= 3) && R.some((r) => (r.chron.reshuffle ?? 0) >= 1), all);
+  // (a pártszakadás ritka esemény, ezért nem ezen az öt játszmán, hanem a fájl végén, az összes játszmán együtt követelmény)
+  assert.ok(R.some((r) => (r.chron.defect ?? 0) >= 3) && R.some((r) => (r.chron.reshuffle ?? 0) >= 1), all);
 });
 
 test('50 év: a világ fél évszázad után is működik, a pártrendszer átrendeződött, a gazdaság nem szaladt el', () => {
@@ -67,4 +74,15 @@ test('50 év: a világ fél évszázad után is működik, a pártrendszer átre
 
 test('más alkotmányos rendszerben is: 25 német év koalíciós kormányokkal, hibátlan szerkezettel', () => {
   const r = longRun('DEU', 25, 'vilag1'); sane(r); assert.ok(r.elections.every((e) => e.seats < 0.75), describe(r)); assert.ok(r.govs >= 5, describe(r));
+});
+
+test('pártszakadás: ritka esemény, ezért a fájl összes játszmájában együtt követelmény', () => {
+  // Mért gyakoriság 22 magyar játszmán (vilag1…vilag22, 25 év): 16 szakadás 550 játékévre; legalább egy szakadás a játszmák 41–50%-ában volt (11, illetve 9 játszmában a gyűjtősor
+  // egységes meghatározása előtt és után). Öt 25 éves játszmában ezért mintegy 7% eséllyel egy sincs: a követelmény korábban ezen az öt játszmán állt, és egy olyan motorváltozás
+  // után bukott meg, amely a szakadások gyakoriságát nem változtatta meg, csak a véletlenfolyamokat tolta el (az öt mag és az 50 éves játszma most egyet sem tartalmaz, a további
+  // tizenhárom magból kilenc igen). A szakadás a játszott ország modelljének országtól független folyamata, ezért itt a fájl minden játszmája számít, a német is:
+  // egymástól független játszmából (magonként a leghosszabb futás) 175 játékév.
+  const R = [...['vilag1', 'vilag3', 'vilag4', 'vilag7'].map((s) => longRun('HUN', 25, s)), longRun('HUN', 50, 'vilag2'), longRun('DEU', 25, 'vilag1')];
+  const n = R.reduce((a, r) => a + (r.chron.split ?? 0), 0), years = R.reduce((a, r) => a + r.years, 0);
+  assert.equal(years, 175); assert.ok(n >= 1, `egyetlen pártszakadás sem volt ${years} játékév alatt\n` + R.map(describe).join('\n'));
 });

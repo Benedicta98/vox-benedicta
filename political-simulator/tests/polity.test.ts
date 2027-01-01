@@ -14,12 +14,12 @@ import { POLICY } from '../src/gov/policies.ts';
 import { polityRun } from '../tools/polity.ts';
 import { changesOf, countryRows, dimTrail, factionHead, partiesOf, regimeYears, track, worldChanges } from '../src/polity/view.ts'; import { ymd } from '../src/core/calendar.ts';
 import type { Country, Party, World } from '../src/world/types.ts';
+import { isResidual } from '../src/world/residual.ts';
 
 const hun = (seed = 'rend'): World => newGame({ seed, mode: 'observer', country: 'HUN', scenario: 'hu-2026-12' });
 const world = (seed = 'rend', country = 'DEU'): World => newGame({ seed, mode: 'observer', country });
 const run = (w: World, days: number): World => { const end = w.day + days; while (w.day < end) tick(w); return w; };
 const sov = (w: World): Country[] => Object.values(w.countries).filter((c) => ROW.get(c.id)?.sov);
-const lump = (name: string): boolean => /^(Other|Independent|Egyéb)/i.test(name);
 let R12: ReturnType<typeof polityRun> | undefined; const run12 = (): ReturnType<typeof polityRun> => (R12 ??= polityRun('HUN', 12, 'tizenkét', 'hu-2026-12')); // egy közös 12 éves futás két teszthez
 
 test('a forrásadatok épek: intézményi idősorok 0–100 között, pártprofilok a megadott dimenziókkal', () => {
@@ -97,7 +97,7 @@ test('uralkodói kormányzásból alkotmányos monarchia: a reformot a nyomás h
 });
 test('minden pártnak van tizenegy dimenziós profilja, és az értékek eredete jelölt', () => {
   const w = hun(); let doc = 0, est = 0;
-  for (const c of sov(w)) for (const p of c.parties) { if (lump(p.name) || c.id === w.focus) continue; assert.ok(validIdeo(p.ideo), `${c.id}/${p.name}`); const x = p.ideo!; assert.ok(x.ref && x.ref.length > 5, `${c.id}/${p.name}: nincs forrásmegjelölés`);
+  for (const c of sov(w)) for (const p of c.parties) { if (isResidual(p) || c.id === w.focus) continue; assert.ok(validIdeo(p.ideo), `${c.id}/${p.name}`); const x = p.ideo!; assert.ok(x.ref && x.ref.length > 5, `${c.id}/${p.name}: nincs forrásmegjelölés`);
     for (const v of x.v) assert.ok(v >= 0 && v <= 1); assert.match(x.s, /^[dce]{11}$/); if (/^V-Party/.test(x.ref)) { doc++; assert.ok(x.s.includes('d')); } else { est++; assert.ok(!x.s.includes('d'), `${c.id}/${p.name}: becsült profil nem jelölhető dokumentáltnak`); } }
   assert.ok(doc >= 300, `dokumentált: ${doc}`); assert.ok(est >= 100);
   const P = (id: string): Party => w.nation.parties.find((p) => p.id === id)!;
@@ -294,7 +294,7 @@ test('a felület nézetrétege: a dokumentált múlt és a szimuláció külön 
   const w = run12().w, all = sov(w), y0 = ymd(w.start).y;
   // pártok: csak profillal rendelkező, nem gyűjtő tételek, támogatottság szerint; a játszott országé teljes értékű
   const hp = partiesOf(w, 'HUN'), dp = partiesOf(w, 'DEU'); assert.ok(hp.length >= 2 && dp.length >= 4);
-  assert.ok(hp.every((p) => p.full && !lump(p.name)) && dp.every((p) => !p.full && !lump(p.name)));
+  assert.ok(hp.every((p) => p.full && !isResidual(p)) && dp.every((p) => !p.full && !isResidual(p)));
   for (const l of [hp, dp]) for (let i = 1; i < l.length; i++) assert.ok(l[i - 1].support >= l[i].support);
   // útvonal: időrendben, a vége a mostani érték (a pillanatképek egész százalékra kerekítettek)
   for (const p of [...hp, ...dp]) for (const k of [D.econ, D.rad, D.dem]) { const t = dimTrail(p.ideo, k, w.day); assert.ok(t.length >= 1); for (let i = 1; i < t.length; i++) assert.ok(t[i][0] >= t[i - 1][0]); assert.ok(Math.abs(t[t.length - 1][1] - p.ideo.v[k]) < 0.011, `${p.short}: ${t[t.length - 1][1]} / ${p.ideo.v[k]}`); assert.ok(t[t.length - 1][0] <= w.day); }

@@ -18,6 +18,7 @@
  * A játszott országban a réteg csak figyel (a korona elfogadottságát vezeti, a más úton történt változást rögzíti, a trónváltás hatását átvezeti): eljárást ott nem indít.
  * Az országmodulok szabályait (inst.rules) a váltás helyben igazítja: lásd headByParliament(), toPresidential(), toMonarchy().
  */
+import { isResidual } from '../world/residual.ts';
 import type { ConEvent, ConKind, ConProcess, Constitution, Country, LightParty, Polity, World } from '../world/types.ts';
 import type { Rng } from '../core/rng.ts';
 import { actor, rngOf, seatsOf } from '../game/context.ts';
@@ -35,7 +36,6 @@ import { type Gov, addInd, crisisOf, cutInd, freshName, govOf, isElected, liftIn
 const yr = (days: number): number => days / 365.25, p100 = (x: number): string => `${Math.round(x * 100)}/100`, r2 = (x: number): number => Math.round(x * 100) / 100;
 const pts = (d: number): string => `${d >= 0 ? '+' : '−'}${Math.abs(Math.round(d * 100))}`;
 const when = (day: number): string => { const t = ymd(day); return `${t.y}. ${t.m}. hó`; };
-const lump = (p: LightParty): boolean => p.id === 'EGYEB' || p.id === 'NEMZ' || /^(Other|Independent)/i.test(p.name);
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 /** a korona elfogadottságának állandó része és a közös (más országban székelő) korona hátránya */
 const BASE = 0.46, SHARED = 0.13;
@@ -127,9 +127,10 @@ function crown(w: World, c: Country, C: Constitution, r: Rng, g: Gov): void {
   // a tartós eltolások: a kormányoldal a közbeszédet lassan a saját irányába viszi (korlátos hatás); a közvélemény lassú, saját ingadozása; a korábbi események hatása halványul
   co[1] = 0.998 * co[1] - (g.party ? 0.0004 * (L[0] - 0.5) : 0); co[2] = 0.997 * co[2] + r.n(0, 0.005); co[3] *= 0.997; co[4] *= 0.995; co[5] *= 0.998;
   C.b0![0] += (c.stability - C.b0![0]) / 180;
-  if (ruler(c)) { if (newEv(P, C, 'succ')) { const e = [...P.log].reverse().find((x) => x.d === P.last!.succ && (x.k === 'succ' || x.k === 'thaw' || x.k === 'purge')); C.rs = w.day; co[3] += clamp(r.n(0, 0.03), -0.06, 0.06); push(C, { d: w.day, k: 'throne', r: 'throne', t: e?.t ?? `Trónváltás ${inCountry(NM(c.id))}`, why: e?.why ?? ['utódlás az uralkodói kormányzásban'], fx: e?.fx ?? ['új uralkodó'] }); } }
+  if (ruler(c) && c.id !== w.focus) { if (newEv(P, C, 'succ')) { const e = [...P.log].reverse().find((x) => x.d === P.last!.succ && (x.k === 'succ' || x.k === 'thaw' || x.k === 'purge')); C.rs = w.day; co[3] += clamp(r.n(0, 0.03), -0.06, 0.06); push(C, { d: w.day, k: 'throne', r: 'throne', t: e?.t ?? `Trónváltás ${inCountry(NM(c.id))}`, why: e?.why ?? ['utódlás az uralkodói kormányzásban'], fx: e?.fx ?? ['új uralkodó'] }); } }
   // alkotmányos monarchiában a trónváltás esélye az uralkodás hosszából jön (az okát a modell nem állítja); közös koronánál a székhelyen dől el, és minden érintett országra érvényes
   else if (c.id !== w.focus && (!C.seat || C.seat === c.id)) { const T = yr(w.day - (C.rs ?? w.day)), h = 0.0008 + 0.0045 * clamp((T - 20) / 35, 0, 1); if (r.f() < h) throne(w, c, C, r, T, h); }
+  // (uralkodói kormányzásban is: a hatalmi kör modellje a játszott országban nem fut, ezért utódlást sem jegyez fel)
   // a játszott országban a trónöröklést a saját intézményi kódja végzi (kitalált örökös): a réteg észleli, és a hatását itt, valamint a közös korona többi országában is érvényesíti
   else if (c.id === w.focus && (!C.seat || C.seat === c.id) && w.nation.president && w.nation.president.since > C.at && w.nation.president.since > (C.rs ?? -1e9)) { const a = actor(w.nation, w.nation.president.actor); if (a) throne(w, c, C, r, yr(w.day - (C.rs ?? w.day)), 0, a.name); }
   C.cl = crownNow(w, c, C);
@@ -296,7 +297,7 @@ export const religious = (p: LightParty): boolean => !!p.ideo && p.ideo.v[D.soc]
 function theocracyQ(w: World, c: Country, C: Constitution, r: Rng, g: Gov): void {
   const P = c.pol!, rev = newEv(P, C, 'revolt'), coup = newEv(P, C, 'coup'); if (P.form === 'theocracy' || (!rev && !coup)) return;
   // a legerősebb mozgósító erő: a megdöntött hatalom pártján (a legtöbb mandátumú párton) kívüli legtámogatottabb párt
-  const old = [...c.parties].filter((p) => !lump(p)).sort((a, b) => b.seats - a.seats)[0], cand = c.parties.filter((p) => p.ideo && !lump(p) && p !== old).sort((a, b) => b.support - a.support), lead = cand[0];
+  const old = [...c.parties].filter((p) => !isResidual(p)).sort((a, b) => b.seats - a.seats)[0], cand = c.parties.filter((p) => p.ideo && !isResidual(p) && p !== old).sort((a, b) => b.support - a.support), lead = cand[0];
   if (!lead || !religious(lead)) return;
   const v = lead.ideo!.v, p = clamp((0.15 + 0.8 * (lead.support - 0.2) + (v[D.soc] - 0.8) + 0.3 * (0.5 - v[D.dem]) - 0.3 * P.i[I.civil]) * (rev ? 1 : 0.6), 0.03, 0.7); if (p < 0.1) return;
   const ok = r.f() < p;

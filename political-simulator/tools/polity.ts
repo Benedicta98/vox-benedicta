@@ -4,6 +4,7 @@
  * A kimenet rövid összefoglaló: rendszerváltások mindkét irányban okokkal, a világ megoszlása rezsimtípusonként, a játszott ország pártjainak
  * elmozdulása és a kormányváltások ritmusa. A teszt (tests/polity.test.ts) ugyanezt a mérést használja.
  */
+import { isResidual } from '../src/world/residual.ts';
 import { newGame } from '../src/game/newgame.ts';
 import { tick } from '../src/game/tick.ts';
 import { ymd } from '../src/core/calendar.ts';
@@ -42,7 +43,7 @@ export function polityRun(country: string, years: number, seed: string, scenario
   const els = n.elections.filter((e) => e.kind === 'parliament' && e.simulated), win = els.map((e) => Object.entries(e.seats).sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''); let flips = 0, longest = 1, run = 1;
   for (let i = 1; i < win.length; i++) { if (win[i] !== win[i - 1]) { flips++; run = 1; } else run++; longest = Math.max(longest, run); }
   const leads = (n.govs ?? []).map((g) => g.parties?.[0] ?? '').filter(Boolean); let leadChanges = 0; for (let i = 1; i < leads.length; i++) if (leads[i] !== leads[i - 1]) leadChanges++;
-  const parties = n.parties.filter((p) => p.ideo && p.id !== 'EGYEB' && p.id !== 'NEMZ').map((p) => { const a = p0.get(p.id) ?? p.ideo!.v0, b = p.ideo!.v, ev: Record<string, number> = {}; for (const e of p.ideo!.log) ev[e.k] = (ev[e.k] ?? 0) + 1;
+  const parties = n.parties.filter((p) => p.ideo && !isResidual(p)).map((p) => { const a = p0.get(p.id) ?? p.ideo!.v0, b = p.ideo!.v, ev: Record<string, number> = {}; for (const e of p.ideo!.log) ev[e.k] = (ev[e.k] ?? 0) + 1;
     return { id: p.id, short: p.short, real: p.real, from: label(a), to: label(b), move: dist(a, b), d: Object.fromEntries(DIMS.map((k, i) => [k, Math.round((b[i] - a[i]) * 100)])), events: ev, alive: p.active }; });
   let ln = 0, lm = 0, radUp = 0, radDown = 0, popUp = 0, popDown = 0, demUp = 0, demDown = 0, born = 0;
   for (const x of Object.values(w.countries)) if (x.id !== country) for (const p of x.parties) if (p.ideo) { const a = l0.get(x.id + '/' + p.id); if (!a) { born++; continue; } const b = p.ideo.v; ln++; lm += dist(a, b); const dr = b[D.rad] - a[D.rad], dp = b[D.pop] - a[D.pop], dd = b[D.dem] - a[D.dem]; if (dr > 0.08) radUp++; if (dr < -0.08) radDown++; if (dp > 0.08) popUp++; if (dp < -0.08) popDown++; if (dd > 0.08) demUp++; if (dd < -0.08) demDown++; }

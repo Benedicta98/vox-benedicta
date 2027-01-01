@@ -10,6 +10,7 @@
  * A `program()` az egységes belépő: műfaj → kész műsor (vagy null, ha az adott pillanatban nincs miből összeállítani).
  * A műsor mindig a világ pillanatnyi állapotából és a magból következik: ugyanabból az állapotból ugyanaz a műsor készül.
  */
+import { isResidual } from '../world/residual.ts';
 import type { Actor, Chron, ChronKind, Country, ElectionRecord, Nation, News, World } from '../world/types.ts';
 import { Rng, seedState } from '../core/rng.ts';
 import { actor, party, seatsOf } from '../game/context.ts';
@@ -95,7 +96,7 @@ export function worldProgram(w: World, days = 120): Program {
   if (!pool.length) lines.push({ who: 1, to: 0, text: 'Az elmúlt hónapokban nem történt olyan nemzetközi esemény, amely a hazai politikára közvetlenül hatott volna.', lower: [ed.name, ed.role] });
   // választások a világban: a közelmúlt és a következő hetek
   const all = Object.values(w.countries).filter((c) => c.id !== w.focus && c.inst.system !== 'oneparty' && c.inst.system !== 'absolute'), big = (c: Country): boolean => weight(w, c) > 0.11;
-  const topOf = (c: Country) => [...c.parties].sort((a, b) => b.seats - a.seats).find((p) => p.documented && !/^(Egyéb|Other)$/i.test(p.short)), seatsAll = (c: Country): number => c.parties.reduce((a, p) => a + p.seats, 0);
+  const topOf = (c: Country) => [...c.parties].sort((a, b) => b.seats - a.seats).find((p) => p.documented && !isResidual(p)), seatsAll = (c: Country): number => c.parties.reduce((a, p) => a + p.seats, 0);
   const done = all.filter((c) => w.day - c.lastElection >= 0 && w.day - c.lastElection <= days && big(c)).sort((a, b) => weight(w, b) - weight(w, a)).slice(0, 4), soon = all.filter((c) => c.nextElection > w.day && c.nextElection - w.day <= 180 && big(c)).sort((a, b) => weight(w, b) - weight(w, a)).slice(0, 5).sort((a, b) => a.nextElection - b.nextElection);
   if (done.length) { const rows = done.map((c): [string, string, string] => [NM(c.id), topOf(c)?.short ?? 'nincs egyértelmű első', fmtDate(c.lastElection, 'hu', true)]);
     lines.push({ who: 0, to: 1, text: pen.pick(['Hol tartottak választást az elmúlt hetekben?', 'Nézzük a friss választási eredményeket a világból.']), g: { k: 'cards', title: 'Választások a világban', rows } });

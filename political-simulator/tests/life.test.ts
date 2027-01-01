@@ -3,7 +3,8 @@ import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { newGame } from '../src/game/newgame.ts'; import { tick } from '../src/game/tick.ts';
 import { dayOf, weekday } from '../src/core/calendar.ts';
 import { party, politicians, seatsOf } from '../src/game/context.ts';
-import { blackout, crisis, isLump, stepLife, vacate, watchPolitics } from '../src/politics/life.ts';
+import { blackout, crisis, stepLife, vacate, watchPolitics } from '../src/politics/life.ts';
+import { isResidual } from '../src/world/residual.ts';
 import { mergeInto } from '../src/events/kinds.ts';
 import { kindred } from '../src/politics/formation.ts';
 import type { World } from '../src/world/types.ts';
@@ -51,7 +52,7 @@ test('időközi választás nem tartható az általános választást megelőző
   w.day = dayOf(y - 1, 3, 31); assert.equal(blackout(w), false); w.day = dayOf(y - 1, 4, 1); assert.equal(blackout(w), true); w.day = el; assert.equal(blackout(w), true);
   w.day = dayOf(y - 1, 6, 1); const m = n.mps.find((x) => x.cid && !x.actor)!, cid = m.cid!, p = m.party; vacate(w, m, 'lemondott a mandátumáról');
   assert.equal(n.vacant?.length ?? 0, 0); const s = n.mps.find((x) => x.cid === cid)!; assert.equal(s.party, p); assert.notEqual(s.name, m.name); assert.ok(!s.vacant); assert.ok(n.news.at(-1)!.title.startsWith('Listáról töltik be'));
-  const w2 = game('lista'), n2 = w2.nation, l = n2.mps.find((x) => !x.cid && !x.actor && !isLump(party(n2, x.party)!))!, i = n2.mps.indexOf(l); vacate(w2, l, 'lemondott a mandátumáról');
+  const w2 = game('lista'), n2 = w2.nation, l = n2.mps.find((x) => !x.cid && !x.actor && !isResidual(party(n2, x.party)!))!, i = n2.mps.indexOf(l); vacate(w2, l, 'lemondott a mandátumáról');
   assert.equal(n2.vacant?.length ?? 0, 0); assert.equal(n2.mps[i].party, l.party); assert.notEqual(n2.mps[i].name, l.name); assert.equal(n2.mps.length, 199);
 });
 

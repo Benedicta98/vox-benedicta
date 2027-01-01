@@ -3,6 +3,7 @@
  * a beiktatási szavazás nélküli kinevezést, az előrehozott választást, a felsőház megújulását és a hírszövegek intézményneveit.
  * A napi léptetés két ponton hívja (dayStart, dayEnd); modul nélküli országban és Magyarországon semmit sem tesz.
  */
+import { isResidual } from '../world/residual.ts';
 import type { Actor, Country, CountryRules, ElectionRecord, Nation, PartyId, World } from '../world/types.ts';
 import { actor, because, forget, isPlayerPm, news, party, politicians, rngOf, seatsOf, uid } from '../game/context.ts';
 import { formGovernment, snapElection } from '../politics/formation.ts';
@@ -101,7 +102,7 @@ function fixElectionDay(w: World, n: Nation, c: Country, R: CountryRules): void 
 function appointing(w: World, n: Nation, c: Country, R: CountryRules): void {
   const f = n.formation; if (!f) return;
   const alone = seatsOf(n, f.formateur) * 2 > n.mps.length;
-  if (R.gov.minority && !f.done && !alone && w.day - f.day >= 3 && seatsOf(n, f.formateur) === Math.max(...n.parties.filter((p) => p.active).map((p) => seatsOf(n, p.id)))) { forget(w, 'gov'); because(w, 'gov', [`egyik párt sem szerzett többséget: a legnagyobb párt, ${theW(short(n, f.formateur))} (${seatsOf(n, f.formateur)} mandátum a ${n.mps.length}-ból) az ország szokása szerint egyedül alakít kisebbségi kormányt, és törvényenként keres támogatást`], 200);
+  if (R.gov.minority && !f.done && !alone && w.day - f.day >= 3 && seatsOf(n, f.formateur) === Math.max(...n.parties.filter((p) => p.active && !isResidual(p)).map((p) => seatsOf(n, p.id)))) { forget(w, 'gov'); because(w, 'gov', [`egyik párt sem szerzett többséget: a legnagyobb párt, ${theW(short(n, f.formateur))} (${seatsOf(n, f.formateur)} mandátum a ${n.mps.length}-ból) az ország szokása szerint egyedül alakít kisebbségi kormányt, és törvényenként keres támogatást`], 200);
     f.done = true; f.partners = []; f.offers = {}; f.deadline = w.day + 2; news(w, { topic: 'politics', w: 0.6, title: `Kisebbségi kormányra készül ${theW(short(n, f.formateur))}`, body: 'Egyik párt sem szerzett többséget; a legnagyobb párt a szokás szerint egyedül alakít kormányt, és törvényenként keres támogatást.', actors: [party(n, f.formateur)?.leader ?? ''] }); }
   // egyedül többséget szerző párt vezetőjét tárgyalás nélkül, a választás után két nappal nevezik ki (a játékos maga dönt)
   if (c.inst.investiture === 'none' && alone && f.round === 0 && f.day === w.day - 1 && f.deadline > w.day + 1 && !(w.player?.party === f.formateur && party(n, f.formateur)?.leader === w.player.actor)) { f.done = true; f.partners = []; f.offers = {}; f.deadline = w.day + 1; }
@@ -117,7 +118,7 @@ function appointing(w: World, n: Nation, c: Country, R: CountryRules): void {
 function defeated(w: World, n: Nation, c: Country, R: CountryRules): void {
   const f = n.formation, g = n.government; if (R.gov.onDefeat !== 'dissolve_or_resign' || !f || !g || f.day !== w.day || f.round !== 0 || n.effect.cmDefeat === w.day) return;
   if (!n.bills.some((b) => b.special === 'noconfidence' && b.day === w.day)) return; n.effect.cmDefeat = w.day;
-  const lead = g.parties[0], best = Math.max(0, ...n.parties.filter((p) => p.active && !g.parties.includes(p.id)).map((p) => n.support[p.id] ?? 0));
+  const lead = g.parties[0], best = Math.max(0, ...n.parties.filter((p) => p.active && !isResidual(p) && !g.parties.includes(p.id)).map((p) => n.support[p.id] ?? 0));
   if (isPlayerPm(w) || (n.support[lead] ?? 0) < best * 0.9 || c.nextElection - w.day < 120 || !rngOf(w, 'country').bool(0.65)) return;
   because(w, 'snap', ['a kormány bizalmi szavazást vesztett; a kormányfő a lemondás helyett feloszlatást kért (az ország szabályai ezt megengedik)', `a kormányt vezető ${short(n, lead)} támogatottsága ${pct(n.support[lead] ?? 0)}, a legerősebb ellenzéki párté ${pct(best)}`]);
   n.formation = null; snapElection(w, `${R.gov.dissolveText ?? 'A kormányfő feloszlatást kért.'} A kormányfő a bizalmi vereség után nem mondott le, hanem a választókhoz fordult.`, R.cal.snap[0]);
@@ -201,7 +202,7 @@ function headRecord(w: World, n: Nation, c: Country, e: NonNullable<Country['hea
  */
 export function collegeElection(w: World, rec: ElectionRecord): boolean {
   const n = w.nation, c = w.countries[n.id], R = c.inst.rules; if (R?.head.by !== 'college' || !n.government || headTermEnds(w) - w.day >= 270) return false;
-  const r = rngOf(w, 'election'), ids = n.parties.filter((p) => p.active && p.id !== 'EGYEB' && p.id !== 'NEMZ').map((p) => p.id);
+  const r = rngOf(w, 'election'), ids = n.parties.filter((p) => p.active && !isResidual(p)).map((p) => p.id);
   // a jelölt hatása a pártja képviselőházi szavazataira (modell): az elnöki arány legfeljebb néhány százalékponttal tér el a képviselőházitól
   const pull = Object.fromEntries(ids.map((p) => { const L = actor(n, party(n, p)!.leader); return [p, dexp(clamp(((L?.approval ?? 45) - 48) * 0.006 + 0.12 * ((L?.traits.charisma ?? 0.5) - 0.5) + r.n(0, 0.03), -0.1, 0.1))]; }));
   const ev: Record<string, number> = {}, pop: Record<string, number> = {}; let all = 0;
@@ -223,17 +224,33 @@ export function collegeElection(w: World, rec: ElectionRecord): boolean {
   return true;
 }
 
+/** Örökletes-e a játszott ország államfői tisztsége. Az ország intézményi adata dönti el, nem az, hogy van-e saját országmodulja. */
+const inherits = (w: World): boolean => w.countries[w.nation.id]?.inst.head.by === 'hereditary';
+/** Megüresedett-e az örökletes államfői tisztség: a viselője már nem tagja a közéletnek. Régi mentésben fordulhat elő: a korábbi motor országmodul nélkül nem ültetett utódot a trónra. */
+export const throneVacant = (w: World): boolean => inherits(w) && !actor(w.nation, w.nation.president.actor)?.active;
+/**
+ * Trónöröklés: a megbízatásnak nincs vége, megüresedéskor pedig a (kitalált) utód azonnal trónra lép. Minden örökletes államfőjű országban ugyanez a szabály érvényes, országmodullal és
+ * anélkül is. Az elődről itt nem áll semmi: a távozása okát a krónika az előd saját feljegyzéséből veszi (parties.ts: retire), valós személynél semlegesen.
+ */
+function succeed(w: World): void {
+  const n = w.nation, title = w.countries[n.id].inst.head.title; n.president.until = w.day + 99999;
+  if (!throneVacant(w)) return;
+  // az országmodulok tisztségnevei (király, császár) férfi uralkodót írnak le, másutt a tisztségnév semleges: ugyanaz a szabály, mint a kezdőnapi uralkodónál (world/nation.ts)
+  // az utód a következő nemzedék tagja: az elődjénél 22–38 évvel fiatalabb, de nagykorú (modellfeltevés; az utódlás rendjét és az uralkodóház tagjait a modell nem ismeri)
+  const old = actor(n, n.president.actor), y = ymd(w.day).y, r = rngOf(w, 'country'), born = old && old.born > 0 ? { born: clamp(old.born + r.int(22, 38), y - 75, y - 18) } : {};
+  const heir = createActor(n, r, poolOf(n.id, ROW.get(n.id)?.sub), 'institution', title, null, y, { fame: 0.7, ...(w.countries[n.id].inst.rules ? { sex: 0 as const } : {}), ...born });
+  // ahol az államforma nem monarchia (vallási vezetés, vagy ahol az adat csak a tisztség betöltésének módját írja le), trónról nem beszélünk
+  const crown = w.countries[n.id].pol?.form === 'monarchy' || !w.countries[n.id].pol, rule = crown ? 'a trónutódlás rendje szerint az utód lépett trónra' : 'a tisztség utódlási rendje szerint az utód lépett hivatalba';
+  n.president = { actor: heir.id, since: w.day, until: w.day + 99999 }; because(w, 'head', [`${rule} (kitalált szereplő)`]);
+  news(w, { topic: 'politics', w: 0.8, title: `${crown ? 'Trónra' : 'Hivatalba'} lépett az új ${title}: ${heir.name}`, body: `${cap(rule)}. (Kitalált szereplő.)`, actors: [heir.id], tone: 0 });
+}
 /**
  * Az államfő megbízatásának lejárta a modul szabálya szerint: öröklésnél nincs teendő, egyébként a megválasztott államfő hivatalba lép
  * (elnöki rendszerben kormányt is alakít). Igaz, ha a modul kezelte az esetet; hamis esetén az általános szabály fut.
  */
 export function headTakesOffice(w: World): boolean {
+  if (inherits(w)) { succeed(w); return true; }
   const x = ctx(w); if (!x) return false; const { n, c, R } = x;
-  if (R.head.by === 'hereditary') { // öröklés: megüresedéskor a (kitalált) örökös lép trónra
-    const old = actor(n, n.president.actor); n.president.until = w.day + 99999;
-    if (old && !old.active) { const heir = createActor(n, rngOf(w, 'country'), poolOf(n.id, ROW.get(n.id)?.sub), 'institution', c.inst.head.title, null, ymd(w.day).y, { fame: 0.7, sex: 0 }); n.president = { actor: heir.id, since: w.day, until: w.day + 99999 }; because(w, 'head', ['a trónöröklés rendje szerint az örökös lépett trónra (kitalált szereplő)']); news(w, { topic: 'politics', w: 0.8, title: `Trónra lépett az új ${c.inst.head.title}: ${heir.name}`, body: 'A trónöröklés rendje szerint az örökös vette át az államfői tisztséget. (Kitalált szereplő.)', actors: [heir.id], tone: 0 }); }
-    return true;
-  }
   if (!c.headElect && R.head.by !== 'college') headSteps(w, n, c, R);
   const e = c.headElect;
   if (!e) {

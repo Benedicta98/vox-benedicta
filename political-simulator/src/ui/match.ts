@@ -1,4 +1,5 @@
 /** Ékezet- és ragtűrő felismerés magyar szövegben: ügyek, pártok, eszközök, országok, térségek, dátumok. */
+import { isResidual } from '../world/residual.ts';
 import type { IssueId, Nation, Party } from '../world/types.ts';
 import { POLICIES } from '../gov/policies.ts';
 import { CITIES, SOVEREIGN } from '../world/data.ts';
@@ -9,7 +10,7 @@ export const findIssue = (f: string): IssueId | null => ISS.find(([, r]) => r.te
 const words = (f: string): string[] => f.split(/[\s–-]+/).filter(Boolean);
 /** a szó töve egyezik-e: 'fidesznek' ~ 'fidesz' */
 const stem = (w: string, k: string): boolean => (k.length <= 3 ? w === k || (w.startsWith(k) && /^(t|nak|nek|val|vel|rol|ban|ben|hoz|es|os|sel|sal|vel)$/.test(w.slice(k.length))) : w.startsWith(k.length > 6 ? k.slice(0, -1) : k) && w.length - k.length <= 6);
-export function findParty(n: Nation, f: string): Party | undefined { const W = words(f); return n.parties.filter((p) => p.active && !['EGYEB', 'NEMZ'].includes(p.id)).find((p) => { const s = fold(p.short), k = words(s).filter((x) => x.length > 1 && !['part', 'kdnp', 'uj', 'a'].includes(x)); return k.length > 0 && (f.includes(s) || (k[0].length > 1 && W.some((x) => stem(x, k[0])) && (k.length < 2 || W.some((x) => stem(x, k[1])) || k[0].length > 4))); }); }
+export function findParty(n: Nation, f: string): Party | undefined { const W = words(f); return n.parties.filter((p) => p.active && !isResidual(p)).find((p) => { const s = fold(p.short), k = words(s).filter((x) => x.length > 1 && !['part', 'kdnp', 'uj', 'a'].includes(x)); return k.length > 0 && (f.includes(s) || (k[0].length > 1 && W.some((x) => stem(x, k[0])) && (k.length < 2 || W.some((x) => stem(x, k[1])) || k[0].length > 4))); }); }
 const POL: [string, RegExp][] = POLICIES.map((p) => [p.id, new RegExp(fold(p.name).split(' ').filter((x) => x.length > 3).slice(0, 2).map((x) => x.slice(0, Math.max(4, x.length - 2))).join('.*') || 'zzzz')]);
 const EXTRA: [string, RegExp][] = [];
 export function findPolicy(f: string): string | null { const hit = [...EXTRA, ...POL].filter(([, r]) => r.test(f)); return hit[0]?.[0] ?? null; }

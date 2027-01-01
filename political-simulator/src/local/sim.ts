@@ -6,6 +6,7 @@
  * Modellfeltevések (nem tények): a hivatalban lévő polgármester előnye, a függetlenek aránya településméret szerint
  * (a kiinduló eredményből számítva), a kis pártok szavazóinak átszavazása.
  */
+import { isResidual } from '../world/residual.ts';
 import type { LocalLast, LocalState, LocalSummary, Nation, PartyId, World } from '../world/types.ts';
 import type { Rng } from '../core/rng.ts';
 import { clamp, dexp, logit, sigmoid } from '../core/dmath.ts';
@@ -133,7 +134,7 @@ export interface LocalResult { summary: LocalSummary; /** régióazonosító →
  */
 export function runLocal(w: World, r: Rng, listCons: Record<PartyId, number>[], turnout: number): LocalResult | null {
   const n = w.nation, st = w.local; if (!st || n.id !== 'HUN') return null;
-  const S = struct(structDoc(w)), D = S.doc, ids = n.parties.filter((p) => p.active && !['EGYEB', 'NEMZ'].includes(p.id)).map((p) => p.id), fi = ids.indexOf('FIDESZ'), org = ids.map((id) => 0.3 + (n.parties.find((p) => p.id === id)?.org ?? 0.3)), year = ymd(w.day).y, pool = poolOf('HUN'), gov = new Set(n.government?.parties ?? []);
+  const S = struct(structDoc(w)), D = S.doc, ids = n.parties.filter((p) => p.active && !isResidual(p)).map((p) => p.id), fi = ids.indexOf('FIDESZ'), org = ids.map((id) => 0.3 + (n.parties.find((p) => p.id === id)?.org ?? 0.3)), year = ymd(w.day).y, pool = poolOf('HUN'), gov = new Set(n.government?.parties ?? []);
   const camp = ids.map((id) => (gov.has(id) ? 0 : 1) as 0 | 1), tot = ids.map((id) => listCons.reduce((a, lv) => a + (lv[id] ?? 0), 0)), all = tot.reduce((a, x) => a + x, 0) || 1;
   const base = listCons.map((lv) => { const t = ids.reduce((s, p) => s + (lv[p] ?? 0), 0) || 1; return ids.map((p) => (lv[p] ?? 0) / t); });
   /** A tömb mai pártja: csak ha a párt országosan számottevő; különben a tisztségviselő személyes (helyi) jelöltként indul. */
@@ -266,7 +267,7 @@ export interface ByOut { win: string; share: number; race: [string, number][]; m
  * az utód hovatartozása a méretosztály arányait követi. prev: a megüresedett hely előző tömbje (szervezeti előnye modellfeltevés).
  */
 export function byContest(w: World, r: Rng, listCons: Record<PartyId, number>[], i: number, ward: number, prev: string, me?: ByMe): ByOut {
-  const n = w.nation, S = struct(structDoc(w)), ids = n.parties.filter((p) => p.active && !['EGYEB', 'NEMZ'].includes(p.id)).map((p) => p.id), fi = ids.indexOf('FIDESZ'), gov = new Set(n.government?.parties ?? []), camp = ids.map((id) => (gov.has(id) ? 0 : 1) as 0 | 1);
+  const n = w.nation, S = struct(structDoc(w)), ids = n.parties.filter((p) => p.active && !isResidual(p)).map((p) => p.id), fi = ids.indexOf('FIDESZ'), gov = new Set(n.government?.parties ?? []), camp = ids.map((id) => (gov.has(id) ? 0 : 1) as 0 | 1);
   const lv: Record<string, number> = {}; if (i < 0) n.cons.forEach((c, k) => { if (c.region === 'HU-BU') for (const [p, v] of Object.entries(listCons[k] ?? {})) lv[p] = (lv[p] ?? 0) + v; }); else Object.assign(lv, listCons[ROWS[i].o] ?? listCons[0]);
   const t = ids.reduce((a, p) => a + (lv[p] ?? 0), 0) || 1, base = ids.map((p) => (lv[p] ?? 0) / t), s = i < 0 ? base : localShares(S, i, base, fi), y = me as unknown as PlayerRun;
   if (i >= 0 && !isMixed(ROWS[i]) && !me) { const [pf, pc] = S.free[S.cls[i]], u = r.f(), wt = s.map((x) => x ** 1.5), k = r.weighted(wt.map((_, j) => j), (j) => wt[j]), win = u < pf ? 'FUGG' : u < pf + pc ? 'CIV' : k === undefined ? 'FUGG' : ids[k], share = r.bool(0.22) ? 1000 : Math.round((0.36 + 0.5 * r.f() ** 1.4) * 1000); return { win, share, race: [[win, share]], frag: {} }; }

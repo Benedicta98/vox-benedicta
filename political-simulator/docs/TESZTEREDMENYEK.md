@@ -352,7 +352,49 @@ Ugyanezeken a világokon mérve a javítás egy mellékhatása: az országok els
 | Alkotmányos réteg: elnöki rendszerben egyetlen kormánypárt | legalább egy, a partnerek az elnök pártjánál kisebbek | a játék kezdőnapi adataiban a 39 elnöki demokrácia és hibrid rendszer közül 20-at koalíció kormányoz |
 | Politikai napló: megtartott kisebb bejegyzések (új teszt, ebben a körben módosult) | 14 helyett 10, a gazdasági bejegyzésekből 4 helyett 3 | a mentés 12 MB-os korlátja maradjon érvényben |
 
-A felülvizsgálat két korábban lazított elvárást fölöslegesnek talált (a török kormányoldal végig rögzített elkötelezettsége, a változatlan országok 15%-os alsó határa), egy harmadikat pedig a modellben javítottam (az újonnan alakult pártok hiányzó hiteltelenségi értéke): mindháromnál az eredeti elvárás érvényes, és teljesül. A mentés 12 MB-os korlátja is az eredeti.
+A felülvizsgálat két korábban lazított elvárást fölöslegesnek talált (a török kormányoldal végig rögzített elkötelezettsége, a változatlan országok 15%-os alsó határa), egy harmadikat pedig a modellben javítottam (az újonnan alakult pártok hiányzó hiteltelenségi értéke): mindháromnál az eredeti elvárás érvényes, és teljesül. A mentés 12 MB-os korlátja ebben a körben az eredeti maradt (a későbbi, 14 MB-ra emelt korlátot lásd a „Gyűjtősor és trónutódlás” szakaszban).
+
+## Gyűjtősor és trónutódlás (2027. január 1.)
+
+Két hiba javítása, amelyet a játszott ország rezsimdinamikájának előkészítése tárt fel (leírás: `docs/POLITIKAI_RENDSZER.md`, „Gyűjtősor: ami nem párt” és „Trónutódlás a játszott országban”).
+
+- **Gyűjtősor a kormányban.** Az „egyéb”, a „függetlenek” és a pártadat nélküli országok „Egyéb erők” sora nem párt, mégis kormányozhatott, és választást is nyerhetett. Egységes meghatározást kapott (`src/world/residual.ts`), és egyik modellben sem kormányozhat.
+- **Trónutódlás.** A játszott monarchiákban országmodul nélkül a távozó uralkodót senki sem követte: a tisztség a visszavonult vagy elhunyt (kitalált) személyen maradt.
+
+**Mérés a javítás előtt és után** (17 világ, 30 év, magok: `q17-<ország>`, játszott ország: HUN, DEU, USA, BRA, IND, TUN, JOR, KIR, IRQ, FSM, TON, VEN, SWE, POL, NGA, IDN, TUR; a javítást végző fejlesztőügynök mérése, a kimenetek a munkamappában maradtak):
+
+| Mutató | Előtte | Utána |
+|---|---|---|
+| Nem játszott ország-napok gyűjtősorral a kormányban | 1 284 138 (34 országban) | 0 |
+| Játszott napok gyűjtősorral a kormányban | 24 744 | 0 |
+| Választás, amely után gyűjtősor kormányzott (nem játszott országok) | 1 020 | 0 |
+| A 35 pártadat nélküli ország esetei (588), ahol 30 év alatt valódi új párt jelent meg | 214 | 413 |
+| – ebből az első új párt a megújulási folyamatból született | 0 | 222 |
+| Az első új párt megjelenésének középértéke | 10,1. év | 3,2. év |
+| Besorolásváltás országonként, évtizedenként: mind | 0,527 | 0,569 |
+| – a 35 pártadat nélküli országban | 0,715 | 0,863 (különbség 0,147 ± 0,041) |
+| – a többi országban | 0,479 | 0,498 (különbség 0,020 ± 0,013) |
+
+A pártadat nélküli országokban a megújulás addig azért nem indulhatott el, mert a szabály két ismert pártot követelt meg. A 175 eset közül, ahol 30 év alatt sem született új párt, 172-ben legfeljebb egy évig volt valódi verseny (zárt rendszer, felfüggesztett alkotmányos rend, nem választott ház).
+
+**Saját, független ellenőrzés az összefésült fán** (más magokkal):
+
+- Nyolc világ, 20 év (`lead-p1…p8`; játszott ország: KIR, STP, BLR, SWE, SAU, THA, FSM, JOR), minden napon ellenőrizve: gyűjtősor sehol nem volt kormányon (sem a 196 nem játszott országban, sem a játszottban), gyűjtősor nem nyert választást, nem véges szám nincs az állapotban. A négy játszott monarchiában 20 év alatt 1, 1, 1 és 0 trónutódlás történt, a tisztség egyetlen napig sem maradt betöltetlen; a 35 pártadat nélküli országból világonként 17–22-ben született új párt.
+- Régi mentések: a javítás előtti motorral készített négy mentés (KIR és FSM 6 év, SWE 2 év, HUN 4 év) az új motorral 400 napig futott, kivétel és hibás érték nélkül. Mind a 162 gyűjtősort felismeri a program a jelölés nélküli mentésben is; a mentésekben 1–7 nem játszott országban kormányzott gyűjtősor, ez egy hónapon belül megszűnt. A kézzel előállított esetek: a játszott országban kormányzó gyűjtősor 44, illetve 74 nap alatt került ki a kormányból (elnökválasztással, illetve kormányalakítással); az üresen hagyott svéd trónra a következő napon utód lépett.
+- Az összefésülés hűsége: három világ (DEU 500, HUN 400, AUT 400 nap) teljes állapotának lenyomata a javító munkapéldányon és az összefésült fán azonos (az időközben hozzáadott jelölések és a magyar törvényhozás nevének egységesítése után).
+- Sebesség: a napi lépés processzorideje magyar világban 500 napon mérve 5,2 → 5,1 ms (nincs lassulás).
+
+**Megváltoztatott elvárások**
+
+| Teszt | Mi változott | Miért |
+|---|---|---|
+| Hosszú futások: pártszakadás | az öt 25 éves játszma helyett a fájl összes játszmájában (175 játékév) együtt követelmény | a szakadás ritka: 22 magyar játszmán 16 szakadás 550 játékévre a javítás előtt és után is (legalább egy szakadás 11, illetve 9 játszmában), öt játszmában tehát 7% eséllyel egy sincs. A javítás a gyakoriságot nem változtatta meg, de a véletlenfolyamokat eltolta, és a teszt öt magja most egyet sem tartalmaz. A mérést nyolc magon mindkét fán megismételtem, az értékek egyeznek. |
+| Hosszú futások: a mentés mérete | 12 MB helyett 14 MB | 52 országban (pártadat nélküliek és egyetlen párttal indulók) most születhetnek valódi pártok, elnökkel és profillal; a magyar 50 éves játszma mentése 11,9 → 12,9 MB, a többlet 72%-a ezekből az országokból jön. A korlát a növekedés elszabadulását figyeli, nem tárhelyi határ. |
+| Megújulás: országok, ahol 15 év alatt nem marad meg új párt | 30% helyett legalább 15% | a korábbi 67 ilyen országból 45-öt a javított hiba tartott vissza |
+| Megújulás: az új pártok neve egyedi | a valós pártok és a saját ország pártjai között egyedi | ez a program szabálya (két ország kitalált pártja viselhet azonos nevet); a teszt eddig szigorúbb volt a szabálynál, és véletlenül teljesült |
+| Megújulás: legfeljebb 12 párt országonként | az elvárás újra él | egy megjegyzés mögé került, ezért korábban nem futott le; most fut, és teljesül |
+
+**Ismert korlátok.** A nem pártelvű törvényhozású országokban a modell pártokat alakít ki (lásd a leírásban). Zárt rendszerű játszott országban az új mozgalmak a meglévő eseményfolyamaton át továbbra is megjelenhetnek. Az „egyéb” sor a játszott országban egyéni körzetet nem nyer. A korábbi szakasz „Független ellenőrzés fenntartott magokon” táblázata e javítás előtt készült; a mérést a javítócsomagok lezárása után megismétlem.
 
 ## Kimenetelek szórása
 

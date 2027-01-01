@@ -3,10 +3,10 @@
  * Minden körzetben pontosan összeadódik a tagpártok szavazótábora, a többi párt aránya nem változik.
  * A korábbi választások eredményei érintetlenek; az `allianceOf` alapján az összehasonlítások a tagpártok együttes számaihoz mérnek.
  */
+import { isResidual } from '../world/residual.ts';
 import type { Nation, Party, PartyId, World } from '../world/types.ts';
 import { renameBloc } from '../local/sim.ts';
 import { actor, because, inGov, isPlayerParty, news, party, seatsOf } from '../game/context.ts';
-import { lumped } from '../events/kinds.ts';
 import { activeParties, calibrate, looseness, refreshSupport, tally } from '../society/model.ts';
 import { clamp, dexp, dlog } from '../core/dmath.ts';
 import { ymd } from '../core/calendar.ts';
@@ -15,7 +15,7 @@ import { pct, TheW, theW } from '../i18n/hungarian.ts';
 export interface MergeSpec { ids: PartyId[]; /** ennek az elnöke vezeti az új pártot; a játékos pártja mindig elsőbbséget kap */ lead?: PartyId; name?: string; short?: string; color?: string }
 
 /** Az összevonható pártok; a gyűjtősorok (egyéb, függetlenek, nemzetiségek) nem szervezetek. */
-export const mergeable = (n: Nation): Party[] => n.parties.filter((p) => p.active && !['EGYEB', 'NEMZ'].includes(p.id) && !lumped(p.name));
+export const mergeable = (n: Nation): Party[] => n.parties.filter((p) => p.active && !isResidual(p));
 
 export function mergeParties(w: World, s: MergeSpec): { ok: boolean; text: string } {
   const n = w.nation, free = mergeable(n), ps = free.filter((p) => (s.ids ?? []).includes(p.id)).sort((a, b) => (n.support[b.id] ?? 0) - (n.support[a.id] ?? 0));

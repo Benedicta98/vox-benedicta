@@ -3,6 +3,7 @@
  * frakcióváltások, időközi választások), a pártrendszer alakulásának ábrája, a szereplők és a pártok játékbeli története.
  * Minden itt látható bejegyzés szimulált esemény; a dokumentált, valós adatok külön nézetben szerepelnek.
  */
+import { isResidual } from '../world/residual.ts';
 import type { App } from '../app/app.ts';
 import type { Actor, Chron, ChronKind, Nation, Party } from '../world/types.ts';
 import { type Child, h, type V } from './vdom.ts';
@@ -25,7 +26,6 @@ const GROUPS: [string, string, ChronKind[]][] = [
  * (például a választás okmérlege) tételenként külön sorban jelenik meg; régi mentés sorainál nincs ok, ott a rész elmarad.
  */
 const whyLine = (c: Chron): V | null => (!c.why?.length ? null : c.why.length > 3 ? h('small', { class: 'why' }, 'Okok:', c.why.map((x, i) => h('span', { key: i }, `– ${x}`))) : h('small', { class: 'why' }, `Okok: ${c.why.join('; ')}.`));
-const lump = (p: Party): boolean => p.id === 'EGYEB' || p.id === 'NEMZ' || /^(Other|Independent)/.test(p.name);
 const color = (n: Nation, id?: string): string => n.parties.find((p) => p.id === id)?.color ?? 'var(--dim)';
 
 function entry(a: App, c: Chron, i: number): V {
@@ -37,7 +37,7 @@ function entry(a: App, c: Chron, i: number): V {
 function partyLanes(a: App): Child {
   const w = a.w!, n = w.nation, ch = n.chron ?? [], t0 = w.start, t1 = Math.max(w.day, t0 + 30), born = new Map<string, number>();
   for (const c of ch) if ((c.kind === 'founded' || c.kind === 'split') && c.party && !born.has(c.party)) born.set(c.party, c.day);
-  const rows = n.parties.filter((p) => !lump(p) && (p.active || p.ended !== undefined)).map((p) => ({ p, from: born.get(p.id) ?? t0, to: p.active ? t1 : p.ended ?? t1 })).sort((x, y) => x.from - y.from || (n.support[y.p.id] ?? 0) - (n.support[x.p.id] ?? 0));
+  const rows = n.parties.filter((p) => !isResidual(p) && (p.active || p.ended !== undefined)).map((p) => ({ p, from: born.get(p.id) ?? t0, to: p.active ? t1 : p.ended ?? t1 })).sort((x, y) => x.from - y.from || (n.support[y.p.id] ?? 0) - (n.support[x.p.id] ?? 0));
   if (rows.length < 2) return null;
   const W = 460, L = 118, R = 10, rh = 22, top = 22, H = top + rows.length * rh + 6, X = (d: number): number => L + ((W - L - R) * (Math.max(t0, d) - t0)) / (t1 - t0), yOf = (id: string): number => top + rows.findIndex((r) => r.p.id === id) * rh + rh / 2;
   const y0 = ymd(t0).y, y1 = ymd(t1).y, step = Math.max(1, Math.ceil((y1 - y0) / 6)), ticks: number[] = []; for (let y = y0 + 1; y <= y1; y += step) ticks.push(y);

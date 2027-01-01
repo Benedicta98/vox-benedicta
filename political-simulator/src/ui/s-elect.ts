@@ -1,4 +1,5 @@
 /** Választások: naptár, állás, pártok, eredmények, rendszer. Társadalom: csoportok, közérzet, népesedés. */
+import { isResidual, residualId } from '../world/residual.ts';
 import type { App } from '../app/app.ts';
 import type { Page } from './shell.ts';
 import { type Child, h, type V } from './vdom.ts';
@@ -27,11 +28,11 @@ function calendar(a: App): Child {
     sec('Legutóbbi választások', done.length ? h('div', { class: 'list' }, done.map((e) => { const ev = e.kind === 'president' && Object.keys(e.seats).length ? Object.entries(e.seats).sort((p, q) => q[1] - p[1])[0] : null, top = ev ?? Object.entries(e.list).sort((p, q) => q[1] - p[1])[0], P = top && (e.names?.[top[0]] ?? [n.parties.find((x) => x.id === top[0])?.short ?? top[0], '']); return h('button', { key: e.id, type: 'button', class: 'li', onclick: () => a.go('elections', { 'tab.elections': 'res', elId: e.id }) }, h('span', { class: 'm' }, h('b', null, `${KIND[e.kind]}, ${fmtDate(e.day, 'hu', true)}`), h('small', null, `${e.simulated ? 'szimulált eredmény' : 'dokumentált eredmény'} · részvétel ${pct(e.turnout, 0)}`)), P ? h('span', { class: 'e' }, h('b', null, P[0]), ev ? `${ev[1]} elektor` : pct(top[1])) : null); })) : empty('Ebben a játszmában még nem volt választás.'))];
 }
 function standing(a: App): Child {
-  const w = a.w!, n = w.nation, poll = n.polls[n.polls.length - 1], rows = poll ? Object.entries(poll.shares).filter(([p, v]) => v > 0.012 && p !== 'EGYEB').sort((x, y) => y[1] - x[1]).slice(0, 8) : [];
+  const w = a.w!, n = w.nation, poll = n.polls[n.polls.length - 1], rows = poll ? Object.entries(poll.shares).filter(([p, v]) => v > 0.012 && !residualId(n.parties, p)).sort((x, y) => y[1] - x[1]).slice(0, 8) : [];
   return [poll ? sec('Friss közvélemény-kutatás', bars(rows.map(([p, v]) => { const P = n.parties.find((x) => x.id === p); return { name: P?.short ?? p, color: P?.color ?? '#777', v, val: pct(v), on: () => a.go('party', { partySel: p }) }; }), Math.max(...rows.map((r) => r[1]), 0.4), n.electoral.threshold || undefined), note(`${poll.house}, ${fmtDate(poll.day, 'hu', true)}, ${num(poll.n)} fő, biztos szavazó pártválasztók. A bizonytalanok aránya ${pct(poll.undecided, 0)}. A jel a bejutási küszöböt mutatja. A játék kutatása szimuláció, nem valós felmérés és nem előrejelzés.`)) : empty('Még nem készült közvélemény-kutatás.'), len(n, 'gdp') > 2 ? sec('', pollChart(a)) : null];
 }
 function partyList(a: App): Child {
-  const w = a.w!, n = w.nation, ps = n.parties.filter((p) => p.active && !['EGYEB', 'NEMZ'].includes(p.id)).sort((x, y) => (n.support[y.id] ?? 0) - (n.support[x.id] ?? 0)), gov = new Set(n.government?.parties ?? []), tot = n.mps.length;
+  const w = a.w!, n = w.nation, ps = n.parties.filter((p) => p.active && !isResidual(p)).sort((x, y) => (n.support[y.id] ?? 0) - (n.support[x.id] ?? 0)), gov = new Set(n.government?.parties ?? []), tot = n.mps.length;
   return [h('div', { class: 'list' }, ps.map((p) => h('button', { key: p.id, type: 'button', class: 'li', onclick: () => a.go('party', { partySel: p.id }) }, dot(p.color), h('span', { class: 'm' }, h('b', null, p.name), h('small', null, `${n.actors[p.leader]?.name ?? 'nincs elnöke'}${gov.has(p.id) ? ' · kormányon' : ''}${w.player?.party === p.id ? ' · a te pártod' : ''}`)), h('span', { class: 'e' }, h('b', null, pct(n.support[p.id] ?? 0)), `${seatsOf(n, p.id)} hely`)))), note(`A parlamentben ${num(tot)} hely van. A támogatottság a pártválasztók körében értendő.`)];
 }
 export function elections(a: App): Page {

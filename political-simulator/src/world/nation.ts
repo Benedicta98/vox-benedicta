@@ -1,4 +1,5 @@
 /** A részletesen szimulált fókuszország felépítése: Magyarország saját modulból, a többi az országadatokból. */
+import { isResidual } from './residual.ts';
 import type { Constituency, Country, Mp, Nation, Party, PartyId, Region } from './types.ts';
 import { govReal, hasRealPeople, officialsReal, POSTS_ALL, seatReal, staffReal } from '../people/seed.ts';
 import { chairs, person, realNames } from '../people/db.ts';
@@ -62,7 +63,7 @@ function blank(id: string, currency: string, fxUsd: number): Nation {
 }
 
 export function makeParty(p: { id: string; name: string; short: string; color: string; founded: number; threshold?: number }, real: boolean, r: Rng): Party {
-  return { id: p.id, name: p.name, short: p.short, color: p.color, founded: p.founded, real, active: true, threshold: p.threshold ?? 0.05, leader: '', members: 2000, funds: 200, org: 0.5, cohesion: clamp(r.n(0.68, 0.08), 0.4, 0.92), credibility: clamp(r.n(0.5, 0.06), 0.3, 0.7), pledges: [], learn: {}, strategy: 'ground', focusIssue: r.pick(ISSUE_IDS), stanceGov: 0, relations: {}, pollMemory: [], factions: [] };
+  return { id: p.id, name: p.name, short: p.short, color: p.color, founded: p.founded, real, active: true, threshold: p.threshold ?? 0.05, leader: '', members: 2000, funds: 200, org: 0.5, cohesion: clamp(r.n(0.68, 0.08), 0.4, 0.92), credibility: clamp(r.n(0.5, 0.06), 0.3, 0.7), pledges: [], learn: {}, strategy: 'ground', focusIssue: r.pick(ISSUE_IDS), stanceGov: 0, relations: {}, pollMemory: [], factions: [], ...(isResidual(p) ? { rest: 1 as const } : {}) };
 }
 
 /** Pártvezetés: elnök, alelnökök, frakcióvezető, szakpolitikusok. */
@@ -162,7 +163,7 @@ export function buildHungary(c: Country, sc: Scenario, r: Rng, startDay: number)
   n.parties = sc.parties.map((p) => makeParty(p, true, r));
   commonSetup(n, c, r, pool, year, startDay);
   const people = hasRealPeople(sc.id);
-  for (const p of sc.parties) { const P = n.parties.find((q) => q.id === p.id)!, size = p.seats > 40 ? 14 : p.seats > 5 ? 9 : 5; if (!people || !staffReal(n, P, sc.id, r, sc.start, startDay, size)) staffParty(n, P, r, pool, year, size); }
+  for (const p of sc.parties) { const P = n.parties.find((q) => q.id === p.id)!, size = p.seats > 40 ? 14 : p.seats > 5 ? 9 : 5; if ((!people || !staffReal(n, P, sc.id, r, sc.start, startDay, size)) && !isResidual(P)) staffParty(n, P, r, pool, year, size); if (isResidual(P)) { P.leader = ''; P.factions = []; } /* a független képviselőknek nincs közös elnökük */ }
   // a pártkötődés ereje a kezdő pártrendszer koncentráltságából, ahogy minden más országban (e nélkül Magyarországon a választói mozgás zaja és érzékenysége a sokpárti rendszerekének felelt meg, két nagy tábor mellett is);
   // a kezdő támogatottság illesztése előtt kell beállítani, mert az illesztés már ezzel számol
   { const t = sc.parties.reduce((a, p) => a + p.list, 0) || 1; n.effect.loose = looseness(sc.parties.map((p) => p.list / t)); }
@@ -254,8 +255,8 @@ function buildHungaryHistoric(c: Country, sc: HistScenario, r: Rng, startDay: nu
   for (const p of s.parties) {
     const P = n.parties.find((q) => q.id === p.id)!, size = p.seats > 0.2 * f.rules.seats ? 14 : p.seats > 5 ? 9 : 5, doc = chairs(p.id, sc.start, L).length > 0;
     // dokumentált pártelnök híján a párt élén kitalált szereplők állnak; a valós képviselők mellettük, a saját dokumentált tisztségükkel szerepelnek
-    if (!doc) staffParty(n, P, r, pool, year, p.seats ? 3 : size);
-    staffReal(n, P, sc.id, r, sc.start, startDay, size, !doc);
+    if (!doc && !isResidual(P)) staffParty(n, P, r, pool, year, p.seats ? 3 : size);
+    staffReal(n, P, sc.id, r, sc.start, startDay, size, !doc); if (isResidual(P)) { P.leader = ''; P.factions = []; }
   }
   { const t = s.parties.reduce((a, p) => a + p.list, 0) || 1; n.effect.loose = looseness(s.parties.map((p) => p.list / t)); }
   seedSupport(n, s.parties.map((p) => ({ ...p, seats: (p.seats * 199) / f.rules.seats })), r, perCons);
@@ -364,7 +365,7 @@ export function buildGenericNation(c: Country, r: Rng, startDay: number): Nation
   const diff = c.inst.lower.seats - seeds.reduce((a, p) => a + p.seats, 0); seeds[0].seats += diff;
   n.parties = seeds.map((p) => ({ ...makeParty(p, c.parties.find((q) => q.id === p.id)!.documented, r), threshold: el.threshold }));
   commonSetup(n, c, r, pool, year, startDay);
-  for (const p of seeds) staffParty(n, n.parties.find((q) => q.id === p.id)!, r, pool, year, p.seats > 0.15 * c.inst.lower.seats ? 14 : 6);
+  for (const p of seeds) if (!isResidual(p)) staffParty(n, n.parties.find((q) => q.id === p.id)!, r, pool, year, p.seats > 0.15 * c.inst.lower.seats ? 14 : 6);
   seedSupport(n, seeds, r, null, n.cons.length > 60 ? 4.2 : 2);
   n.effect.loose = looseness(c.parties.map((p) => p.support));
   const home = HOME[c.id]; if (home) { for (const p of c.parties) if (home[p.short]) for (const q of n.cons) if (!home[p.short].includes(q.region)) q.base[p.id] = -14; else q.base[p.id] += 1; calibrate(n, Object.fromEntries(seeds.map((p) => [p.id, p.list / 100]))); }

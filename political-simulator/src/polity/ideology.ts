@@ -7,6 +7,7 @@
  * Valós személy a pártja dokumentált vonalán áll. Egyéni eltérése csak akkor van, ha a forrás (Wikidata) róla magáról is közöl ideológiai besorolást,
  * és az eltér a pártja ugyanott dokumentált besorolásától (lásd docDeviation); jellemvonást a program valós személyhez nem rendel.
  */
+import { isResidual } from '../world/residual.ts';
 import type { Actor, Bill, Ideo, Nation, Party, World } from '../world/types.ts';
 import type { PolicyDef } from '../gov/policies.ts';
 import { chron, isPlayerParty, news, politicians, rngOf, seatsOf } from '../game/context.ts';
@@ -19,7 +20,6 @@ import { ensurePolity, jit, personalPos, snapIdeo } from './seed.ts';
 import { addI, centreOf, climate, crisisOf, evI, flankOf, flushI, momentum, respond } from './regime.ts';
 
 const c01 = (x: number): number => clamp(x, 0.02, 0.98);
-const lumpId = (id: string): boolean => id === 'EGYEB' || id === 'NEMZ';
 /** A választói csoportok helye a gazdasági, értékrendi és nemzeti tengelyen. Modellfeltevés; a hatása csak a pártok elmozdulásán keresztül érvényesül. */
 export const GPOS: Record<string, [number, number, number]> = { young: [0.45, 0.3, 0.38], families: [0.5, 0.55, 0.55], workers: [0.36, 0.56, 0.6], graduates: [0.56, 0.3, 0.3], rural: [0.46, 0.7, 0.7], elderly: [0.4, 0.7, 0.6] };
 const gfit = (g: string, v: number[]): number => { const q = GPOS[g]; if (!q) return 0; return -Math.sqrt(((v[D.econ] - q[0]) ** 2 + (v[D.soc] - q[1]) ** 2 + (v[D.nat] - q[2]) ** 2) / 3); };
@@ -91,7 +91,7 @@ function facShares(P: Party): void { const s = P.factions.reduce((a, f) => a + f
 export function stepIdeology(w: World): void {
   ensurePolity(w);
   const n = w.nation, c = w.countries[n.id], r = rngOf(w, 'ideo'), K = crisisOf(c), pol = c.pol!, t = ymd(w.day), ev = w.settings.events ?? 1;
-  const live = n.parties.filter((p) => p.active && p.ideo && !lumpId(p.id)), centre = voterCentre(n), gov = new Set(n.government?.parties ?? []);
+  const live = n.parties.filter((p) => p.active && p.ideo && !isResidual(p)), centre = voterCentre(n), gov = new Set(n.government?.parties ?? []);
   const R = (pol.i[I.courts] + pol.i[I.parl] + pol.i[I.checks] + pol.i[I.press] + pol.i[I.civil]) / 5, gs = (n.government?.parties ?? []).reduce((a, p) => a + seatsOf(n, p), 0) / Math.max(1, n.mps.length), tenure = n.government ? (w.day - (n.effect.leadSince ?? n.government.since)) / 365 : 0;
   const tension = clamp(w.global.tension - 0.3, 0, 0.5) + (w.wars.some((x) => x.a === c.id || x.b === c.id) ? 0.3 : 0);
   // a legutóbbi országgyűlési választás: mindenki a saját eredményére válaszol

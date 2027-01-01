@@ -8,6 +8,7 @@
  * A leépülés és a helyreállás egyaránt lehetséges, egyik sem kötelező: az elkötelezett kormány helyreállít, a hatalmát féltő gyengít,
  * az erős intézmények lassítanak. A rezsimtípus a mutatókból számolt besorolás (dims.ts), tehetetlenséggel.
  */
+import { isResidual } from '../world/residual.ts';
 import type { Country, Ideo, IdeoEvent, LightParty, Polity, PolityEvent, World } from '../world/types.ts';
 import type { Rng } from '../core/rng.ts';
 import { addShock, news, relKey, rngOf } from '../game/context.ts';
@@ -90,7 +91,6 @@ export const DRIVERS: Record<string, string> = {
 /** válságmutató 0…1 az elégedettségből, a munkanélküliségből és az inflációból */
 export const crisisOf = (c: Country): number => clamp(0.6 * clamp((46 - c.satisfaction) / 22, 0, 1) + 0.25 * clamp((c.eco.unemp - 0.07) / 0.1, 0, 1) + 0.15 * clamp((c.eco.infl - 0.06) / 0.14, 0, 1), 0, 1);
 export const elected = (c: Country): boolean => c.inst.lower.elected && c.inst.electoral.kind !== 'none' && c.inst.system !== 'oneparty';
-const lump = (p: LightParty): boolean => p.id === 'EGYEB' || p.id === 'NEMZ' || /^(Other|Independent)/i.test(p.name);
 
 export interface Gov { dem: number; law: number; pop: number; share: number; tenure: number; names: string; party: boolean; /** a kitalált kormányfő személyéből eredő eltérés szöveges oka és előjeles nagysága (elite.ts: hogBlend) */ hog?: string; hd?: number }
 /** A kormányoldal elkötelezettsége (mandátumokkal súlyozva), mandátumaránya és megszakítás nélküli hivatali ideje években. */
@@ -104,7 +104,7 @@ export function govOf(w: World, c: Country): Gov {
   if (c.id === w.focus) {
     const n = w.nation, g = n.government; if (!g) return self;
     const seats: Record<string, number> = {}; for (const m of n.mps) if (!m.vacant) { seats[m.party] = (seats[m.party] ?? 0) + 1; tot++; }
-    for (const id of g.parties) { const q = n.parties.find((x) => x.id === id), k = seats[id] ?? 0; if (!q?.ideo) continue; s += k; d += k * q.ideo.v[D.dem]; l += k * q.ideo.v[D.law]; p += k * q.ideo.v[D.pop]; if (q.short.trim()) nm.push(q.short); }
+    for (const id of g.parties) { const q = n.parties.find((x) => x.id === id), k = Math.max(1, seats[id] ?? 0); if (!q?.ideo) continue; s += k; d += k * q.ideo.v[D.dem]; l += k * q.ideo.v[D.law]; p += k * q.ideo.v[D.pop]; if (q.short.trim()) nm.push(q.short); }
     if (!s) return self; return { dem: d / s, law: l / s, pop: p / s, share: s / Math.max(1, tot), tenure: (w.day - (n.effect.leadSince ?? g.since)) / 365, names: nm.join(', '), party: true };
   }
   for (const q of c.parties) { tot += q.seats; if (!q.inGov || !q.ideo) continue; const k = Math.max(1, q.seats); s += k; d += k * q.ideo.v[D.dem]; l += k * q.ideo.v[D.law]; p += k * q.ideo.v[D.pop]; if (q.short.trim()) nm.push(q.short); /* a forrásban név nélkül szereplő mandátumok pártja a felsorolásból kimarad */ }
@@ -279,7 +279,7 @@ export function openUp(w: World, c: Country, r: Rng, kind: 'opening' | 'restore'
     if (!c.inst.lower.termMonths) c.inst.lower.termMonths = 48;
   }
   // a régi hatalom pártja megmarad, mellé demokratikus ellenzék szerveződik (kitalált pártok)
-  const key = c.id + '/open' + c.govNo, old = [...c.parties].filter((p) => !lump(p)).sort((a, b) => b.seats - a.seats)[0];
+  const key = c.id + '/open' + c.govNo, old = [...c.parties].filter((p) => !isResidual(p)).sort((a, b) => b.seats - a.seats)[0];
   for (const p of c.parties) p.inGov = p === old && (kind === 'opening' || kind === 'pact' || low || (kind === 'restore' && sus?.k === 'annul'));
   if (old) P.og = [old.id]; else delete P.og; // a régi hatalom pártja: ha az alapító választást is ő nyeri, nincs „új többség” (constitution.ts: parliamentQ)
   if (old?.ideo && (wasParty || kind !== 'restore')) { const s = low ? 0.35 : 1; old.ideo.v[D.dem] = c01(old.ideo.v[D.dem] + 0.15 * s); old.ideo.v[D.comp] = c01(old.ideo.v[D.comp] + 0.1 * s); }
@@ -695,7 +695,7 @@ function stepLight(w: World, c: Country, r: Rng): void {
 function lightAfterElection(w: World, c: Country, r: Rng, o: { before: Record<string, number>; wasGov: string[] }): void {
   // mindenki a saját eredményére válaszol: a viszonyítási alap az előző választáskori támogatottság
   const K = crisisOf(c), centre = centreOf(c.parties), y = ymd(w.day).y, gains = c.parties.map((p) => ({ id: p.id, ideo: p.ideo, gain: p.support - (p.ideo?.e?.[1] ?? p.support) }));
-  for (const p of [...c.parties]) { const x = p.ideo; if (!x || lump(p)) continue; const was = x.e?.[1]; x.e = [w.day, p.support]; if (was === undefined) continue;
+  for (const p of [...c.parties]) { const x = p.ideo; if (!x || isResidual(p)) continue; const was = x.e?.[1]; x.e = [w.day, p.support]; if (was === undefined) continue;
     // ha a vereség után elnököt választ a párt, az irányváltás az új elnök személyéből következik (elite.ts); elnökválasztás nélkül a párt személytelen válasza érvényes
     const rel = (p.support - was) / Math.max(0.01, was), led = eliteAfterElection(w, c, p, { was, rel, lostGov: o.wasGov.includes(p.id) && !p.inGov, gains, centre, year: y });
     const res = led ? { kind: null, ev: undefined } : respond(x, { rel, inGov: p.inGov, flank: flankOf(p, gains), K, centre, year: y, was, now: p.support }, r);
@@ -732,17 +732,17 @@ const RIVAL = 0.22;
  * egy megosztott ellenzékkel szemben a régi hatalom pártja ötödnyi támogatással is megtarthatta az elnökséget.
  */
 export function presidentialVote(c: Country, votes: Map<string, number>): { win: LightParty; from: LightParty[]; share: number; round2: boolean } | undefined {
-  const v = (p: LightParty): number => votes.get(p.id) ?? 0, ok = c.parties.filter((p) => !lump(p) && v(p) > 0).sort((a, b) => v(b) - v(a)); if (!ok.length) return undefined;
+  const v = (p: LightParty): number => votes.get(p.id) ?? 0, ok = c.parties.filter((p) => !isResidual(p) && v(p) > 0).sort((a, b) => v(b) - v(a)); if (!ok.length) return undefined;
   const tot = c.parties.reduce((s, p) => s + v(p), 0) || 1, A = ok[0], B = ok[1];
   if (!B || v(A) * 2 > tot) return { win: A, from: [], share: v(A) / tot, round2: false };
   let a = v(A), b = v(B); const fa: LightParty[] = [], fb: LightParty[] = [], r0 = a / (a + b), far = (p: LightParty, q: LightParty): number => dist(p.ideo!.v, q.ideo!.v) + 0.5 * Math.abs(p.ideo!.v[D.dem] - q.ideo!.v[D.dem]);
   for (const p of c.parties) { if (p === A || p === B || !(v(p) > 0)) continue;
-    const s = p.ideo && A.ideo && B.ideo && !lump(p) ? 1 / (1 + dexp((far(p, A) - far(p, B)) / 0.06)) : r0;
-    a += v(p) * s; b += v(p) * (1 - s); if (!lump(p) && v(p) / tot > 0.03 && Math.abs(s - 0.5) > 0.1) (s > 0.5 ? fa : fb).push(p); }
+    const s = p.ideo && A.ideo && B.ideo && !isResidual(p) ? 1 / (1 + dexp((far(p, A) - far(p, B)) / 0.06)) : r0;
+    a += v(p) * s; b += v(p) * (1 - s); if (!isResidual(p) && v(p) / tot > 0.03 && Math.abs(s - 0.5) > 0.1) (s > 0.5 ? fa : fb).push(p); }
   return a >= b ? { win: A, from: fa, share: a / (a + b), round2: true } : { win: B, from: fb, share: b / (a + b), round2: true };
 }
 export function lightCoalition(c: Country, order: LightParty[], seats: number, single: boolean, /** az elnökválasztás győztesének pártja: ő alakít kormányt; a nála több képviselővel bíró párt az ellenzéke, nem a partnere */ winner?: LightParty): Set<string> {
-  const ok = order.filter((p) => !lump(p));
+  const ok = order.filter((p) => !isResidual(p));
   const tryWith = (f: LightParty): { ids: Set<string>; n: number } => {
     const ids = new Set([f.id]); let n = f.seats; if (single || n * 2 > seats || !f.ideo) return { ids, n };
     const cand = ok.filter((p) => p !== f && p.seats > 0 && (!winner || p.seats < f.seats)).map((p) => { if (!p.ideo) return { p, s: -0.2 }; const lo = Math.min(p.ideo.v[D.dem], f.ideo!.v[D.dem]), hi = Math.max(p.ideo.v[D.dem], f.ideo!.v[D.dem]), hiP = p.ideo.v[D.dem] >= f.ideo!.v[D.dem] ? p.ideo : f.ideo!;
@@ -756,6 +756,13 @@ export function lightCoalition(c: Country, order: LightParty[], seats: number, s
   let best: { ids: Set<string>; n: number } | null = null;
   for (const f of ok.slice(0, 3)) { const t = tryWith(f); if (t.n * 2 > seats) return t.ids; if (!best) best = t; }
   return best?.ids ?? new Set(ok[0] ? [ok[0].id] : []);
+}
+
+/** Régi mentés: a korábbi motorban gyűjtősor is kormányozhatott. Kikerül a kormányból; ha nélküle nem marad kormánypárt, a pártok a választás utáni szabály szerint alakítanak kormányt. */
+export function dropResidual(w: World, c: Country): void {
+  let any = false; for (const p of c.parties) if (p.inGov && isResidual(p)) { p.inGov = false; any = true; }
+  if (!any || c.parties.some((p) => p.inGov) || !elected(c) || c.pol?.junta) return;
+  const ids = lightCoalition(c, [...c.parties].sort((a, b) => b.seats - a.seats), c.inst.lower.seats, c.inst.system === 'presidential'); for (const p of c.parties) p.inGov = ids.has(p.id); c.govSince = w.day; c.govNo++;
 }
 
 /** Havi lépés: minden ország intézményei és (a játszott országon kívül) pártprofiljai. */

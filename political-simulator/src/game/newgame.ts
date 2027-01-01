@@ -1,4 +1,5 @@
 /** Új játék: világ felépítése forgatókönyvből vagy országválasztásból, játékossal vagy megfigyelőként. */
+import { isResidual } from '../world/residual.ts';
 import { applyMembership } from '../world/membership.ts';
 import type { Mode, World } from '../world/types.ts';
 import { initLocal } from '../local/sim.ts';
@@ -57,7 +58,7 @@ export function newGame(o: NewGame): World {
   initialPerf(c, n); const r = rngOf(w, 'setup'), pull = new Map(n.parties.map((p) => [p.id, partyPull(n, p.id)]));
   for (const p of n.parties) { p.focusIssue = bestIssue(w, p, r); n.effect['sup0:' + p.id] = Math.max(0.01, n.support[p.id] ?? 0.01); for (const q of n.parties) if (q !== p) p.relations[q.id] = r.n(0, 10); const L = n.actors[p.leader]; if (L) L.approval = 34 + 34 * Math.min(1, (n.support[p.id] ?? 0) * 1.3) + r.n(0, 4); }
   applyHistoricRelations(n.parties, sc?.id);
-  for (const p of n.parties) if (!['EGYEB', 'NEMZ'].includes(p.id)) pledgesFor(w, p, r, n.government?.parties.includes(p.id) ? 4 : 3);
+  for (const p of n.parties) if (!isResidual(p)) pledgesFor(w, p, r, n.government?.parties.includes(p.id) ? 4 : 3);
   // a vezetők kezdő népszerűsége ne mozdítsa el a dokumentált kiinduló arányokat
   for (const p of n.parties) { const d = partyPull(n, p.id) - pull.get(p.id)!; for (const x of n.cons) if (x.base[p.id] !== undefined) x.base[p.id] -= d; }
   ensurePolity(w); n.democracy = scores(c.pol!.i).dem; // intézményi mutatók és pártprofilok a kezdőnapon (dokumentált adatból, ahol van)

@@ -1,4 +1,5 @@
 /** Kormányzati napirend: a kabinet és a miniszterek törvényjavaslatai, éves költségvetés, politikai tőke, átalakítás. */
+import { isResidual } from '../world/residual.ts';
 import type { Bill, Budget, Nation, World } from '../world/types.ts';
 import { policyLean } from '../polity/ideology.ts';
 import { actor, addShock, because, inGov, isPlayerPm, news, party, rngOf, seatsOf } from '../game/context.ts';
@@ -69,7 +70,7 @@ export function stepAgenda(w: World): void {
   }
   // ellenzéki javaslatok: napirenden tartják a gyenge pontot
   if (r.bool(0.28)) {
-    const opp = n.parties.filter((p) => p.active && !inGov(n, p.id) && seatsOf(n, p.id) > 0 && w.player?.party !== p.id); const P = r.weighted(opp, (p) => seatsOf(n, p.id) ** 0.7);
+    const opp = n.parties.filter((p) => p.active && !isResidual(p) && !inGov(n, p.id) && seatsOf(n, p.id) > 0 && w.player?.party !== p.id); const P = r.weighted(opp, (p) => seatsOf(n, p.id) ** 0.7);
     if (P) { const c = P.pledges.filter((x) => x.state === 'open' && Math.abs(n.policy[x.policy] - x.target) > 1e-9); const x = c.length ? r.pick(c) : null, l = POLICIES.filter((d) => d.issue === P.focusIssue), d = x ? POLICY.get(x.policy)! : l.length ? r.pick(l) : null; if (d) { const from = n.policy[d.id], to = snap(d, x ? x.target : from + r.int(1, 2) * d.step * (helps(d) > 0 ? 1 : -1)); if ((to - from) * helps(d) > 0 && !n.bills.some((b) => b.changes[0]?.policy === d.id && w.day - b.day < 120)) { const ch = [{ policy: d.id, from, to }]; createBill(w, { by: P.id, actor: P.leader, changes: ch, support: popular(n, ch) }); } } }
   }
 }

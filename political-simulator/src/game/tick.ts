@@ -8,7 +8,7 @@ import { stepSociety, makePoll } from '../society/model.ts';
 import { stepWorld } from '../world/diplomacy.ts';
 import { stepBills } from '../gov/parliament.ts';
 import { stepAgenda, stepBudget, stepCabinet } from '../gov/agenda.ts';
-import { noConfidence, snapElection, startFormation, stepFormation } from '../politics/formation.ts';
+import { dropResidualGov, noConfidence, snapElection, startFormation, stepFormation } from '../politics/formation.ts';
 import { maybeDebate, openCampaign, stepCampaign } from '../politics/campaign.ts';
 import { epElection, headElection, localElection, parliamentaryElection, referendum, sundayIn } from '../politics/election.ts';
 import { stepActors, stepParties } from '../politics/parties.ts';
@@ -21,7 +21,7 @@ import { stepLife, stepVacancies, watchPolitics } from '../politics/life.ts';
 import { stepIdeology } from '../polity/ideology.ts';
 import { stepPolity } from '../polity/regime.ts';
 import { stepLocalLife } from '../local/life.ts';
-import { dayEnd, dayStart } from '../institutions/country.ts';
+import { dayEnd, dayStart, headTakesOffice, throneVacant } from '../institutions/country.ts';
 import { dayIntl, stepIntl } from '../diplomacy/index.ts';
 
 export type Pause = 'election' | 'decision' | 'government' | 'debate' | null;
@@ -30,7 +30,9 @@ export function tick(w: World): Pause {
   dayStart(w); // országmodul: a nap eleji szabályok (választás napja, kinevezés, államfőválasztás)
   // --- ütemezett ügyek ---
   if (n.schedule.length) { const due = n.schedule.filter((x) => x.day <= w.day); if (due.length) { n.schedule = n.schedule.filter((x) => x.day > w.day); for (const x of due) runScheduled(w, x.what, x.data ?? {}); } }
+  dropResidualGov(w); // régi mentés: gyűjtősor nem kormányozhat
   // --- választási naptár ---
+  if (throneVacant(w)) headTakesOffice(w); // örökletes államfői tisztség viselő nélkül: az utód trónra lép (a megüresedés napján ez a vacateOffices dolga; régi mentésben itt pótlódik)
   const elected = c.inst.lower.elected && n.electoral.kind !== 'none';
   if (elected) {
     const left = c.nextElection - w.day;

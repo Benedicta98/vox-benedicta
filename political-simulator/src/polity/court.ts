@@ -14,7 +14,8 @@
  *    az eseményszövegek országról és intézményekről szólnak, nem a személyről. A hatalmi tömbök élén soha nem áll valós személy.
  *  – A tíz mutatót ez a modell csak az `add` függvénnyel mozgatja (regime.ts), megnevezett okkal; a rezsimbesorolás továbbra is a mutatókból következik.
  */
-import type { Bloc, Country, Court, LightParty, Pol, PolityEvent, World } from '../world/types.ts';
+import { isResidual } from '../world/residual.ts';
+import type { Bloc, Country, Court, Pol, PolityEvent, World } from '../world/types.ts';
 import type { Gov } from './regime.ts';
 import { Rng } from '../core/rng.ts';
 import { clamp, dexp, dlog, dpow } from '../core/dmath.ts';
@@ -68,7 +69,6 @@ export const COURT_KINDS = new Set(['pressed', 'resume', 'protest', 'crack', 'co
 export const blocName = (k: string): string => NAMES[k] ?? k;
 const bn = (b: Bloc): string => theW(NAMES[b.k]);
 const bump = (rc: Court, k: string): void => { rc.s[k] = (rc.s[k] ?? 0) + 1; };
-const lump = (p: LightParty): boolean => p.id === 'EGYEB' || p.id === 'NEMZ' || /^(Other|Independent)/i.test(p.name);
 
 /** a felfüggesztett rend mint ok: a dokumentált törésnél a szöveg csak annyit állít, amennyit az adatsor tartalmaz (a mutató értéke az utolsó adatévig), és megjelöli, hol kezdődik a szimuláció */
 const susWhy = (P: { y?: number }, s: { k: string; y?: number }, jy: number): string => (s.k === 'doc' ? `a választások tisztasága a V-Dem szerint ${s.y} óta nulla közelében volt (utolsó adat: ${P.y ?? '–'}), és a szimulációban azóta sem tartottak versengő választást` : `${s.k === 'annul' ? 'a megsemmisített választás óta' : 'az alkotmányos rend felfüggesztése óta'} ${jy < 1 ? `${Math.round(12 * jy)} hónap` : `${Math.round(jy)} év`} telt el`);
@@ -192,7 +192,7 @@ function seedCourt(w: World, c: Country, K: number): Court {
 // ---- segédek az eseményekhez ----
 /** a kormányoldal pártjainak (állampárti rendszerben az állampártnak) demokratikus és jogállami elkötelezettsége az irányvonallal együtt mozdul: enélkül a mutatók visszarendeződnének */
 function tiltParty(c: Country, d: number): void {
-  const P = c.pol!, E = c.elite; let ps = c.parties.filter((p) => p.inGov && p.ideo && !lump(p));
+  const P = c.pol!, E = c.elite; let ps = c.parties.filter((p) => p.inGov && p.ideo && !isResidual(p));
   if (P.junta) return; if (!elected(c)) { if (c.inst.system !== 'oneparty') return; const rp = [...c.parties].filter((p) => p.ideo).sort((a, b) => b.seats - a.seats)[0]; ps = rp ? [rp] : []; }
   for (const p of ps) { addI(p.ideo!, 'course', D.dem, d); addI(p.ideo!, 'course', D.law, 0.6 * d); const L = p.leader ? E?.p[p.leader] : undefined; if (L?.cm) { L.cm[0] = r4(c01(L.cm[0] + d)); L.cm[1] = r4(c01(L.cm[1] + 0.6 * d)); } }
 }

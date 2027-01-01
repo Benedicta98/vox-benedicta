@@ -1,3 +1,4 @@
+import { residualName } from './residual.ts';
 /** A pártok saját, közismert arculati színe (azonosításra, nem minősítésre). Ami nincs a listában, semleges sorszínt kap. */
 const OWN: Record<string, [RegExp, string][]> = {
   USA: [[/Republican/, '#d9434a'], [/Democratic/, '#3f7fd6']], GBR: [[/^Labour/, '#d9434a'], [/Conservative/, '#2f86d1'], [/Liberal Dem/, '#eba63a'], [/Reform/, '#3bb7c9'], [/Scottish/, '#e8d65a']], IRL: [[/Fianna/, '#4aa564'], [/Fine Gael/, '#5b7fd0'], [/Sinn/, '#2f8a78']],
@@ -15,6 +16,6 @@ const OWN: Record<string, [RegExp, string][]> = {
 const SLOTS = ['#5b8ff0', '#e2703a', '#3fae8e', '#c9a227', '#c86aa8', '#7b6be0', '#d9534f', '#7f9b3f', '#4aa8c9', '#a0785a', '#8d8f96', '#b4b0a4'];
 const rgb = (s: string): number[] => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)); const far = (a: string, l: string[]): number => Math.min(999, ...l.map((b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]))));
 export function partyColors(c: string, names: string[]): string[] {
-  const own = names.map((n) => (/^(Other|Independent)/.test(n) ? '#8d8f96' : OWN[c]?.find(([r]) => r.test(n))?.[1] ?? (/^Communist Party$|Workers. Party of Korea|Koreai Munkapárt|Kubai Kommunista|Lao People/i.test(n) ? '#cf3a34' : ''))), used = own.filter(Boolean); let k = 0;
+  const own = names.map((n) => (residualName(n) ? '#8d8f96' : OWN[c]?.find(([r]) => r.test(n))?.[1] ?? (/^Communist Party$|Workers. Party of Korea|Koreai Munkapárt|Kubai Kommunista|Lao People/i.test(n) ? '#cf3a34' : ''))), used = own.filter(Boolean); let k = 0;
   return own.map((x) => { if (x) return x; if (!OWN[c]) return SLOTS[k++ % SLOTS.length]; const q = SLOTS.find((s) => far(s, used) > 70) ?? SLOTS[k++ % SLOTS.length]; used.push(q); return q; });
 }

@@ -1,4 +1,5 @@
 /** Kampány: alkalmazkodó pártstratégiák, költés, megszólalások, viták. A hatás területenként és csökkenő hozadékkal érvényesül. */
+import { isResidual } from '../world/residual.ts';
 import type { CampaignPlan, IssueId, Nation, Party, PartyId, World } from '../world/types.ts';
 import { SIM, actor, inGov, isPlayerParty, mediaPush, news, party, rngOf, seatsOf, shiftSupport } from '../game/context.ts';
 import { clamp, dexp, dlog } from '../core/dmath.ts';
@@ -17,7 +18,7 @@ export const STRATEGIES: Record<string, { name: string; mix: [number, number, nu
 };
 export const openCampaign = (w: World, kind: 'parliament' | 'ep' | 'local', election: number): void => {
   const n = w.nation, plans: Record<PartyId, CampaignPlan> = {}; const r = rngOf(w, 'campaign');
-  for (const p of n.parties) if (p.active && !['EGYEB', 'NEMZ'].includes(p.id)) { plans[p.id] = plan(w, p, r); pledgesFor(w, p, r, kind === 'parliament' ? 5 : 2); }
+  for (const p of n.parties) if (p.active && !isResidual(p)) { plans[p.id] = plan(w, p, r); pledgesFor(w, p, r, kind === 'parliament' ? 5 : 2); }
   n.campaign = { election, kind, plans, spent: {}, debate: kind === 'parliament' ? election - 9 : null, boost: Object.fromEntries(n.regions.map((x) => [x.id, {}])) };
   news(w, { topic: 'election', w: 0.6, title: say(n, r, ['Elkezdődött a kampány', 'Rajtol a választási kampány', `${Math.round((election - w.day) / 7)} hét a szavazásig`]), body: `${Object.keys(plans).length} párt vág neki a versenynek. A legtöbbet emlegetett témák: ${topIssues(n).slice(0, 3).map((i) => ISSUES[i]).join(', ')}.`, data: { issue: topIssues(n)[0] } });
 };

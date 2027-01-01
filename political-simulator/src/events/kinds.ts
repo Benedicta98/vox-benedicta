@@ -1,5 +1,7 @@
 /** Szálfajták. A gyakoriságok évi várható értékek; a kiváltó feltételek a szimuláció valódi állapotváltozói. */
+import { isResidual, partyless } from '../world/residual.ts';
 import { permeability } from '../polity/renewal.ts';
+import { noContest } from '../polity/regime.ts';
 import { HOME } from '../world/known.ts';
 import type { Actor, Effect, IssueId, Nation, Option, Party, Trait, World } from '../world/types.ts';
 import { appr, capital, cost, foreign, issue, mem, pty, rel, resign, shock, support, thread } from './apply.ts';
@@ -8,7 +10,7 @@ import { actor, addShock, because, forget, inGov, isPlayerParty, mediaPush, part
 import { at, cap, from, rag, the } from './text.ts';
 import { TheW } from '../i18n/hungarian.ts';
 import { inCountry, num, pct, theCountry, theW, withCountry } from '../i18n/hungarian.ts';
-import { clamp, clamp01, dlog } from '../core/dmath.ts';
+import { clamp, clamp01, dexp, dlog } from '../core/dmath.ts';
 import { ROW, COUNTRIES } from '../world/data.ts';
 import { distKm } from '../world/build.ts';
 import { relate, createActor } from '../actors/create.ts';
@@ -45,7 +47,7 @@ const DATA = { sector: ['autóipari beszállító', 'elektronikai összeszerelő
  */
 function fictional(c: Ctx): Actor[] {
   const n = c.w.nation, l = politicians(n).filter((x) => !x.q && x.role !== 'politikai elemző' && x.id !== c.w.player?.actor); if (l.length >= 8 || !politicians(n).some((x) => x.q)) return politicians(n).filter((x) => !x.q && x.role !== 'politikai elemző');
-  const P = c.r.weighted(n.parties.filter((p) => p.active && seatsOf(n, p.id) > 0), (p) => (inGov(n, p.id) ? 2 : 1) * (0.2 + (n.support[p.id] ?? 0)));
+  const P = c.r.weighted(n.parties.filter((p) => p.active && !isResidual(p) && seatsOf(n, p.id) > 0), (p) => (inGov(n, p.id) ? 2 : 1) * (0.2 + (n.support[p.id] ?? 0)));
   if (P) { const a = createActor(n, c.r, poolOf(n.id, ROW.get(n.id)?.sub), 'politician', inGov(n, P.id) ? 'államtitkár' : 'szakpolitikus', P.id, ymd(c.w.day).y); a.fame = c.r.range(0.2, 0.45); l.push(a); }
   return l;
 }
@@ -279,7 +281,7 @@ export const KINDS: Record<string, Kind> = {
   },
   leadership: {
     topic: 'party', issue: 'integrity', cool: 0.9, hazard: (w) => { let h = 0; for (const p of w.nation.parties) if (p.active && seatsOf(w.nation, p.id) > 0) h += (0.25 + 1.3 * (w.nation.support[p.id] ?? 0)) * Math.max(0, 0.58 - p.cohesion) * 1.7 + 0.03; return clamp(h, 0, 0.7); },
-    start: (c) => { const { w, t, r } = c, n = w.nation; if (!t.data.party) { const p = r.weighted(n.parties.filter((x) => x.active && politicians(n, x.id).length > 2), (x) => 0.05 + Math.max(0, 0.62 - x.cohesion) + (actor(n, x.leader)!.approval < 40 ? 0.2 : 0)); if (!p) return false; t.data.party = p.id; } const P = party(n, String(t.data.party)); if (!P) return false; if (!t.data.forced && w.day - (n.effect['lead:' + P.id] ?? -9999) < 800) return false; n.effect['lead:' + P.id] = w.day; const l = politicians(n, P.id).filter((a) => a.id !== P.leader); if (!l.length) return false; const L = actor(n, P.leader); const a = pickActor(r, l, (x) => (0.1 + x.traits.ambition ** 2) * (0.2 + x.fame) * (L ? clamp(0.6 - relate(x, L) / 90, 0.1, 1.8) : 1) * (1.2 - x.traits.loyalty)); if (!a) return false; t.actors = [a.id, P.leader]; return true; },
+    start: (c) => { const { w, t, r } = c, n = w.nation; if (!t.data.party) { const p = r.weighted(n.parties.filter((x) => x.active && !isResidual(x) && politicians(n, x.id).length > 2), (x) => 0.05 + Math.max(0, 0.62 - x.cohesion) + (actor(n, x.leader)!.approval < 40 ? 0.2 : 0)); if (!p) return false; t.data.party = p.id; } const P = party(n, String(t.data.party)); if (!P) return false; if (!t.data.forced && w.day - (n.effect['lead:' + P.id] ?? -9999) < 800) return false; n.effect['lead:' + P.id] = w.day; const l = politicians(n, P.id).filter((a) => a.id !== P.leader); if (!l.length) return false; const L = actor(n, P.leader); const a = pickActor(r, l, (x) => (0.1 + x.traits.ambition ** 2) * (0.2 + x.fame) * (L ? clamp(0.6 - relate(x, L) / 90, 0.1, 1.8) : 1) * (1.2 - x.traits.loyalty)); if (!a) return false; t.actors = [a.id, P.leader]; return true; },
     step: (c) => {
       const { w, t, r } = c, n = w.nation, P = party(n, String(t.data.party)), a = actor(n, t.actors[0]), L = actor(n, t.actors[1]); if (!P || !a) return end(c);
       const forced = !!t.data.forced || !L?.active;
@@ -306,7 +308,7 @@ export const KINDS: Record<string, Kind> = {
   newparty: {
     topic: 'party', issue: 'integrity', cool: 1.8, // az új párt esélye a pártrendszer átjárhatóságán múlik (dokumentált választási ingadozás és választási rendszer: polity/renewal.ts), nem a zaj mértékén (effect.loose):
     // két nagy párt pillanatnyi fölénye egy képlékeny pártrendszerben nem zárja el az utat az új belépő elől
-    hazard: (w) => { const n = w.nation, k = n.parties.filter((p) => p.active).length; const open = permeability(w.countries[n.id]); return clamp((52 - n.satisfaction) * 0.03 + (k < 5 && open > 0.8 ? 0.35 : 0.08) - 0.05 * Math.max(0, k - 7), 0, 1.1) * open; },
+    hazard: (w) => { const n = w.nation, k = n.parties.filter((p) => p.active).length; const open = permeability(w.countries[n.id]); return clamp((52 - n.satisfaction) * 0.03 + (k < 5 && open > 0.8 ? 0.35 : 0.08) - 0.05 * Math.max(0, k - 7) + (noContest(w.countries[n.id]) ? 0 : 0.6 * loners(n)), 0, 1.1) * open; }, // a párt nélküli („egyéb”) szavazók új mozgalommal megszólíthatók, ahol van valódi politikai verseny: ugyanaz a tag, mint a többi ország modelljében (polity/renewal.ts: entryChance)
     start: (c) => { const { w, t, r } = c, n = w.nation; if (n.parties.filter((p) => p.active).length > 10) return false; if (!t.data.issue) t.data.issue = worst(w, r.shuffle(['living', 'housing', 'integrity', 'energy', 'rural', 'health', 'education', 'europe', 'jobs', 'family'] as IssueId[]).slice(0, 5)); const k = String(t.data.issue) as IssueId; const N: Record<string, string[]> = { living: ['Tisztes Megélhetés', 'Bér és Kenyér', 'Szolidaritás Népe'], housing: ['Otthont Mindenkinek', 'Lakhatási Fordulat', 'Új Falak'], integrity: ['Tiszta Lap', 'Átlátszó Állam', 'Számadás'], energy: ['Zöld Horizont', 'Élő Folyók', 'Holnap Föld'], rural: ['Falvak Szövetsége', 'Tanyavilág', 'Vidék Hangja'], health: ['Gyógyuló Ország', 'Egészség Pártja'], education: ['Tudás Köre', 'Nyitott Iskola'], europe: ['Közös Európa', 'Európai Középút'], jobs: ['Munka Pártja 21', 'Dolgozók Fóruma'], family: ['Családok Ligája', 'Három Nemzedék'], safety: ['Rend és Biztonság'], pensions: ['Idősek Szava'], taxes: ['Könnyebb Teher'] }; const free = (N[k] ?? N.integrity).filter((x) => !n.parties.some((p) => p.name.startsWith(x))); t.data.name = free.length ? r.pick(free) : r.pick(['Megújulás', 'Fordulat', 'Közép', 'Remény', 'Egyensúly', 'Nemzedék', 'Kapocs']) + ' ' + ymd(w.day).y; const own = actor(n, t.actors[0]); if (!own) { const f = createActor(n, r, poolOf(n.id), 'politician', 'mozgalomvezető', null, ymd(w.day).y, { fame: r.range(0.2, 0.5) }); f.traits.ambition = Math.max(0.6, f.traits.ambition); f.issue = k; t.actors = [f.id]; } return true; },
     step: (c) => {
       const { w, t, r } = c, n = w.nation, a = actor(n, t.actors[0]), nm = String(t.data.name), i = t.data.issue as IssueId; if (!a) return end(c);
@@ -320,8 +322,11 @@ export const KINDS: Record<string, Kind> = {
           let M = 0, E = 0, pm = 0, pe = 0; for (const x of n.cons) { M += top(x) * x.electors; E += x.electors; const b = old ? x.base[old.id] ?? -9 : -9; if (b > -9) { pm += b * x.electors; pe += x.electors; } } M /= E || 1; pm /= pe || 1;
           const lvl = M - 3.3 - 1.8 * (1 - permeability(w.countries[n.id])) + s0 * 20;
           for (const x of n.cons) { const b = old ? x.base[old.id] ?? -9 : -9; x.base[id] = lvl + (b > -9 ? b - pm : 0.15 * (reg[x.region] ??= r.n(0, 1))) + r.n(0, 0.16); } }
+        // az önálló mozgalomhoz a gyűjtősor szavazóinak egy része is csatlakozik (az alapító karizmája szerint): körzetenként annyi kerül át, amennyi onnan hiányzik
+        const un = old ? 0 : loners(n), j = un > 0 ? 0.15 + 0.3 * a.traits.charisma : 0;
+        if (j > 0) for (const q of n.parties) if (q.active && isResidual(q)) for (const x of n.cons) { const b = x.base[q.id]; if (b === undefined || b <= -9) continue; const k = j * partyless(q, n.support[q.id] ?? 0); x.base[id] = dlog(dexp(x.base[id]) + k * dexp(b)); x.base[q.id] = b + dlog(1 - k); }
         for (const g of n.groups) g.aff[id] = (g.salience[i] - 0.08) * 4 + r.n(0, 0.12);
-        because(w, 'party:' + id, [`a mozgalom fő ügye: ${ISSUES[i]} (az ügy megítélése ${num(n.perf[i], 2)}, az ország elégedettsége ${num(Math.round(n.satisfaction))}/100)`, old ? `a ${old.short} soraiból vált ki${sp ? `: a kiváló áramlat súlya a pártban ${num(Math.round(sp * 100))}%` : ''}; a ${old.short} támogatottsága ekkor ${pct(n.support[old.id] ?? 0)}` : `az országban ${n.parties.filter((p) => p.active).length - 1} párt működött; a pártrendszer átjárhatósága ${num(permeability(w.countries[n.id]), 2)}`, `a mozgalom párttá alakulásának esélyét az elégedetlenség és az alapító ismertsége növeli (véletlen taggal); a párt induló támogatottsága a modellben ${pct(s0)}`]);
+        because(w, 'party:' + id, [`a mozgalom fő ügye: ${ISSUES[i]} (az ügy megítélése ${num(n.perf[i], 2)}, az ország elégedettsége ${num(Math.round(n.satisfaction))}/100)`, old ? `a ${old.short} soraiból vált ki${sp ? `: a kiváló áramlat súlya a pártban ${num(Math.round(sp * 100))}%` : ''}; a ${old.short} támogatottsága ekkor ${pct(n.support[old.id] ?? 0)}` : `az országban ${n.parties.filter((p) => p.active).length - 1} párt működött; a pártrendszer átjárhatósága ${num(permeability(w.countries[n.id]), 2)}`, `a mozgalom párttá alakulásának esélyét az elégedetlenség és az alapító ismertsége növeli (véletlen taggal); a párt induló támogatottsága a modellben ${pct(s0)}`, un > 0.05 && `a választók ${pct(un)}-a egyik szervezett párthoz sem tartozott („egyéb”): közülük minden ${num(Math.max(2, Math.round(1 / j)))}. az új párthoz csatlakozott`]);
         if (old) { shiftSupport(n, old.id, -(0.12 + 0.9 * sp)); old.cohesion = clamp(old.cohesion + (sp ? 0.06 : -0.04), 0.2, 0.95); if (sp) for (const f of old.factions) if (f.issue === i) f.loyalty = 0.6; let k = 0; const max = Math.round(seatsOf(n, old.id) * (sp ? sp * r.range(0.5, 0.9) : r.range(0.04, 0.16))); for (const m of [...n.mps].sort((x, y) => x.loyalty - y.loyalty)) if (k < max && m.party === old.id && m.loyalty < 0.62 + sp && m.actor !== old.leader && m.actor !== n.government?.pm && m.actor !== w.player?.actor) { m.party = id; k++; const cc = n.cons.find((x) => x.id === m.cid); if (cc?.mp) cc.mp.party = id; } if (k) t.data.mps = k; }
         tell(c, [`Megalakult a ${nm}`, `Új párt a színen: ${nm}`], [[`Az alakuló kongresszus ${rag(a.name, 't')} választotta elnöknek.`], [t.data.mps ? `${t.data.mps} országgyűlési képviselő is átült az új párt soraiba.` : `A párt a következő választáson országos listát állítana.`]], 0.6, 0.2); end(c); }
     },
@@ -474,7 +479,7 @@ export const KINDS: Record<string, Kind> = {
   debate: {
     topic: 'election', issue: 'living', cool: 1, hazard: () => 0, start: (c) => !!c.w.nation.campaign,
     step: (c) => {
-      const { w, t, r } = c, n = w.nation, P = party(n, w.player?.party); if (!n.campaign || !P) return end(c); const me = actor(n, P.leader)!, rv = party(n, String(t.data.rival ?? '')) ?? n.parties.filter((p) => p.active && p.id !== P.id).sort((a, b) => (n.support[b.id] ?? 0) - (n.support[a.id] ?? 0))[0], R = actor(n, rv.leader)!, op = real(R) ? `${the(rv.short)} ${rv.short} szóvivője` : R.name; t.data.rival = rv.id; // valós pártelnök helyett a pártja kitalált szóvivője vitázik, ahogy a műsorban is
+      const { w, t, r } = c, n = w.nation, P = party(n, w.player?.party); if (!n.campaign || !P) return end(c); const me = actor(n, P.leader)!, rv = party(n, String(t.data.rival ?? '')) ?? n.parties.filter((p) => p.active && p.id !== P.id && !isResidual(p)).sort((a, b) => (n.support[b.id] ?? 0) - (n.support[a.id] ?? 0))[0], R = actor(n, rv?.leader); if (!rv || !R) return end(c); /* gyűjtősorral nincs vita: ahol nincs más párt, a vita elmarad */ const op = real(R) ? `${the(rv.short)} ${rv.short} szóvivője` : R.name; t.data.rival = rv.id; // valós pártelnök helyett a pártja kitalált szóvivője vitázik, ahogy a műsorban is
       t.actors = [me.id, R.id];
       const list = topIssues(n).slice(0, 3), x = ch(c);
       if (x) { // kő–papír–olló jellegű, de az ellenfél személyiségéből következtethető válasz
@@ -491,9 +496,9 @@ export const KINDS: Record<string, Kind> = {
   },
 };
 
-/** adatforrásban összevont maradék (egyéb, függetlenek, nemzetiségek): nem szervezet, nem egyesülhet */
-export const lumped = (name: string): boolean => /^(Other|Independent)/.test(name);
-function small(w: World) { const n = w.nation, th = n.electoral.threshold; return n.parties.filter((p) => p.active && !['EGYEB', 'NEMZ'].includes(p.id) && !lumped(p.name) && !HOME[n.id]?.[p.short] && (n.support[p.id] ?? 0) < Math.max(0.05, th * 1.5) && (n.support[p.id] ?? 0) > 0.008).sort((a, b) => (n.support[b.id] ?? 0) - (n.support[a.id] ?? 0)); }
+/** a párt nélküli szavazók aránya: a gyűjtősorok támogatottságából az a rész, amely mögött nincs párt (world/residual.ts: partyless) */
+const loners = (n: Nation): number => n.parties.reduce((a, p) => a + (p.active ? (n.support[p.id] ?? 0) * partyless(p, n.support[p.id] ?? 0) : 0), 0);
+function small(w: World) { const n = w.nation, th = n.electoral.threshold; return n.parties.filter((p) => p.active && !isResidual(p) && !HOME[n.id]?.[p.short] && (n.support[p.id] ?? 0) < Math.max(0.05, th * 1.5) && (n.support[p.id] ?? 0) > 0.008).sort((a, b) => (n.support[b.id] ?? 0) - (n.support[a.id] ?? 0)); }
 /** Két párt elég közel áll-e egy összefogáshoz: rokon pártok, vagy a táboruk és a vezetőik viszonya ezt megengedi; ellenséges viszonyban soha. */
 const close = (n: Nation, a: Party, b: Party): boolean => (a.relations[b.id] ?? 0) + (b.relations[a.id] ?? 0) > -20 && (kindred(n, a, b) || compat(n, a, b) > 0.15);
 /** A küszöb körüli pártok közül az egymáshoz legközelebb álló pár (ha van ilyen). */

@@ -10,6 +10,7 @@
  *    a véletlen csak e kimenetek között dönt. Minden esemény okai (`why`) ugyanebből az állapotból származnak.
  *  – A kormányfő személye számít: a kitalált kormányfő saját elkötelezettsége és stílusa beleszámít a kormányoldaléba (hogBlend); valós kormányfőnél csak a pártok értékei számítanak.
  */
+import { isResidual, isRulingBloc } from '../world/residual.ts';
 import type { Country, Elite, EliteEvent, EliteKind, Ideo, LightFaction, LightParty, Pol, World } from '../world/types.ts';
 import type { Gov } from './regime.ts';
 import { Rng, hashString } from '../core/rng.ts';
@@ -44,13 +45,10 @@ const pc = (x: number): string => `${(x * 100).toFixed(1).replace('.', ',')}%`, 
 const HALF = [0.5, 0.5, 0.5, 0.5];
 /** az `a` pont eltérése a `v` ponttól a `from` → `v` irány mentén (pozitív: távolodik a `from` ponttól) */
 const along = (a: number[], v: number[], from: number[]): number => { let s = 0, n2 = 0; for (let j = 0; j < 4; j++) { const u = v[j] - from[j]; s += (a[j] - v[j]) * u; n2 += u * u; } return s / (Math.sqrt(n2) + 0.05); };
-const lump = (p: LightParty): boolean => p.id === 'EGYEB' || p.id === 'NEMZ' || /^(Other|Independent|Egyéb)/i.test(p.name);
-/** helykitöltő tömb ott, ahol a pártrendszerről nincs adat: nem valódi párt, ezért nincs elnöke és áramlata */
-const placeholder = (p: LightParty): boolean => !p.documented && /^(Kormányzó erők|Egyéb erők)/.test(p.name);
 /** a párt változásnaplójának hossza: a jelentősebb pártoké hosszabb (az állapot mérete miatt) */
 export const logCap = (p: LightParty): number => (p.support >= 0.1 ? 8 : 5);
-/** a pártnak lehetnek szereplői */
-export const eligible = (p: LightParty): boolean => !lump(p) && !placeholder(p);
+/** a pártnak lehetnek szereplői: nem gyűjtősor, és nem a pártadat nélküli országok helykitöltő kormányzó tömbje (a meghatározások: residual.ts) */
+export const eligible = (p: LightParty): boolean => !isResidual(p) && !isRulingBloc(p);
 const sysPres = (c: Country): boolean => c.inst.system === 'presidential' || c.inst.rules?.head.by === 'college';
 const elected = (c: Country): boolean => c.inst.lower.elected && c.inst.electoral.kind !== 'none' && c.inst.system !== 'oneparty';
 const leadGov = (c: Country): LightParty | undefined => { let b: LightParty | undefined; for (const p of c.parties) if (p.inGov && (!b || p.seats > b.seats || (p.seats === b.seats && p.support > b.support))) b = p; return b; };

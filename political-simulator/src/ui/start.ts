@@ -1,4 +1,5 @@
 /** Kezdőlap és új játszma: mód, kiindulópont, ország, karakter, párt. */
+import { isResidual } from '../world/residual.ts';
 import type { App } from '../app/app.ts';
 import type { IssueId, Mode, World } from '../world/types.ts';
 import { h, type V } from './vdom.ts';
@@ -62,7 +63,7 @@ function who(a: App, d: Draft, up: (x: Partial<Draft>) => void): (V | null)[] {
 }
 let ageT = 0;
 function party(d: Draft, up: (x: Partial<Draft>) => void): (V | null)[] {
-  const w = base(d), n = w.nation, ps = n.parties.filter((p) => p.active && !['EGYEB', 'NEMZ'].includes(p.id)).sort((a, b) => (n.support[b.id] ?? 0) - (n.support[a.id] ?? 0)); if (!d.own && !d.party) d.party = ps[0]?.id ?? '';
+  const w = base(d), n = w.nation, ps = n.parties.filter((p) => p.active && !isResidual(p)).sort((a, b) => (n.support[b.id] ?? 0) - (n.support[a.id] ?? 0)); if (!d.own && !d.party) d.party = ps[0]?.id ?? '';
   const hu = d.country === 'HUN' && !!w.local && w.local.kind !== 'none'; if (!hu) d.local = false;
   return [h('h2', null, hu ? 'Pálya és párt' : t('Párt')), h('div', { style: 'height:12px' }), seg([['1', 'Saját párt'], ['0', 'Meglévő párt élén'], ...(hu ? [['2', 'Helyi pálya'] as [string, string]] : [])], d.local ? '2' : d.own ? '1' : '0', (v) => up({ own: v === '1', local: v === '2' }), 'Pálya'),
     d.local ? localStart(d, up, ps) : d.own ? h('div', { style: 'margin-top:16px' }, field('A párt neve', d.pname, (v) => up({ pname: v }), { max: 50, ph: 'például Új Lendület Mozgalom' }), field('Rövid név', d.pshort, (v) => up({ pshort: v }), { max: 16, ph: 'például Lendület' }), h('div', { class: 'field' }, h('span', null, 'Szín'), h('div', { class: 'sw' }, COLORS.map((c) => h('button', { key: c, type: 'button', class: c === d.color ? 'on' : '', style: `background:${c}`, 'aria-label': `Szín ${c}`, onclick: () => up({ color: c }) })))), slider('Hol épít bázist?', d.urban, -1, 1, 0.1, (v) => up({ urban: v }), (v) => (v < -0.35 ? 'vidéken' : v > 0.35 ? 'nagyvárosban' : 'mindenütt')),

@@ -20,6 +20,7 @@
  * Ez könyvelés: a szimuláció állapotából csak olvas, véletlent nem használ, a kimenetelt nem befolyásolja. A mérleg az `n.ledger` mezőben él
  * (régi mentésben hiányzik: az első heti lépés elindítja, és a következő választás okbontása a követés kezdetétől számol).
  */
+import { residualId } from '../world/residual.ts';
 import type { ElectionRecord, Ledger, Nation, PartyCauses, PartyId, World } from '../world/types.ts';
 import { clamp, dexp, dlog } from '../core/dmath.ts';
 import { fmtDate } from '../core/calendar.ts';
@@ -208,7 +209,7 @@ function lines(l: CauseLine[], total: number, min = 0.5, max = 12): string[] {
  */
 export function electionWhyHome(w: World, e: ElectionRecord): string[] {
   const C = e.causes; if (!C) return [];
-  const top = Object.entries(e.list).filter(([p]) => p !== 'EGYEB' && p !== 'NEMZ' && C.p[p]).sort((a, b) => b[1] - a[1])[0]?.[0], x = electionCauses(w, e, C.lead ?? top); if (!x) return [];
+  const top = Object.entries(e.list).filter(([p]) => !residualId(w.nation.parties, p) && C.p[p]).sort((a, b) => b[1] - a[1])[0]?.[0], x = electionCauses(w, e, C.lead ?? top); if (!x) return [];
   const start = x.since ? `az első mérésekor (${fmtDate(x.since, 'hu', true)}; a párt a ciklus közben alakult)` : x.el ? `az előző választás előtt (${fmtDate(x.from, 'hu', true)})` : x.from === e.day ? 'a mérleg indulásakor (a választás napján)' : x.from - w.start <= 14 ? 'a szimuláció kezdetén' : `a követés kezdetén (${fmtDate(x.from, 'hu', true)})`;
   const out = [`${x.short} (${x.lead ? 'a kormányt vezető párt' : 'a legtöbb szavazatot szerző párt'}) támogatottsága ${start} ${pc(x.a)}%, e választás előtt ${pc(x.b)}%: ${pts(100 * (x.b - x.a))}`];
   const l = lines(x.terms, 100 * (x.b - x.a)); out.push(...(l.length ? l : ['a ciklus alatt érdemi elmozdulás nem volt']));

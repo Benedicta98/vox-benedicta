@@ -3,6 +3,7 @@
  * Ahol nincs forrásadat, a program jelölt modellbecslést ad (pártcsalád a név alapján, vagy középérték), és ezt minden dimenziónál nyilvántartja.
  * Valós személyhez a program nem rendel sem ideológiai eltérést, sem jellemvonást: a valós politikus a pártja irányvonalán áll.
  */
+import { isResidual } from '../world/residual.ts';
 import type { Actor, Country, Ideo, LightParty, Nation, Party, Polity, World } from '../world/types.ts';
 import { ROW, VDEM, VPARTY } from '../world/data.ts';
 import { clamp } from '../core/dmath.ts';
@@ -214,7 +215,6 @@ function seedFor(c: Country, o: { key: string; name: string; id: string; seatSha
 export const makeIdeo = (x: Seed, day: number): Ideo => ({ v: [...x.v], s: x.s, ref: x.ref, v0: [...x.v], hist: [snap(day, x.v)], log: [], lab: label(x.v) });
 export const snapIdeo = snap;
 
-const isLumpName = (id: string, name: string): boolean => id === 'EGYEB' || id === 'NEMZ' || /^(Other|Independent|Egyéb)/i.test(name);
 /** Kezdőnap: minden ország rendszere és minden párt profilja. Régi mentésnél (ahol ezek hiányoznak) ugyanez pótol, a mentés kezdőnapjának adataiból. */
 export function ensurePolity(w: World): void {
   const year = ymd(w.start).y, fresh = w.day - w.start < 45;
@@ -222,7 +222,7 @@ export function ensurePolity(w: World): void {
     if (!c.pol) c.pol = seedPolity(c, w.start);
     if (!w.sus0 && c.id !== w.focus) seedSuspended(c, w.start); // egyszer dől el: a kezdőnapon, illetve régi mentés első lépésében (a dokumentált idősor később nem hat vissza a szimulációra)
     const all = c.parties.reduce((a, p) => a + p.seats, 0) || 1, long = w.start - c.govSince > 1100;
-    for (const p of c.parties) if (!p.ideo && !isLumpName(p.id, p.name)) {
+    for (const p of c.parties) if (!p.ideo && !isResidual(p)) {
       // a keltezett kezdőpontból épült sor (build.ts: DatedChamber) pártjai a saját azonosítójukat viselik: a profiljuk ugyanazzal a kulccsal és ugyanabból a táblából jön, mint amikor az ország a játszott
       const own = c.id !== w.focus && p.documented && !p.id.startsWith(c.id + '-');
       const born = !fresh && !p.documented && /-(n|s|d)\d+$/.test(p.id);
@@ -232,7 +232,7 @@ export function ensurePolity(w: World): void {
   w.sus0 = 1;
   const n = w.nation, c = w.countries[n.id], hu = n.id === 'HUN', seats = Math.max(1, n.mps.length), gov = new Set(n.government?.parties ?? []), long = w.start - (n.effect.leadSince ?? n.government?.since ?? w.start) > 1100;
   for (const P of n.parties) {
-    if (isLumpName(P.id, P.name)) continue;
+    if (isResidual(P)) continue;
     if (!P.ideo) {
       const light = c.parties.find((q) => q.id === P.id && q.ideo), mine = n.mps.reduce((a, m) => a + (m.party === P.id ? 1 : 0), 0);
       if (light?.ideo && !hu && (P.real || fresh)) P.ideo = { ...makeIdeo({ v: light.ideo.v0, s: light.ideo.s, ref: light.ideo.ref ?? '' }, w.start) };

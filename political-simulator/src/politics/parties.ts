@@ -1,4 +1,5 @@
 /** Pártok és szereplők havi élete: pénz, szervezet, témaválasztás, viszonyok, ambíciók, generációváltás. */
+import { isResidual } from '../world/residual.ts';
 import type { Actor, World } from '../world/types.ts';
 import { actor, because, inGov, isPlayerParty, news, party, politicians, remember, rngOf, seatsOf, shiftSupport } from '../game/context.ts';
 import { clamp, clamp01, dexp } from '../core/dmath.ts';
@@ -25,6 +26,8 @@ export function stepParties(w: World): void {
     p.cohesion = clamp(p.cohesion + 0.05 * (0.63 + 0.12 * ((L?.approval ?? 45) - 45) / 20 + 0.9 * clamp(s - prev, -0.05, 0.05) - 0.10 * Math.max(0, seats / Math.max(1, n.mps.length) - 0.55) - p.cohesion) + r.n(0, 0.008), 0.15, 0.95);
     p.credibility = clamp(p.credibility + 0.018 * (0.5 - p.credibility), 0.08, 0.95);
     for (const q of n.parties) if (q !== p && q.active) p.relations[q.id] = clamp((p.relations[q.id] ?? 0) * 0.975 + (inGov(n, p.id) === inGov(n, q.id) ? (inGov(n, p.id) ? 1.2 : 0.35) : -0.7) + r.n(0, 0.9), -100, 100);
+    // a gyűjtősor nem párt: nincs elnöke, áramlata, vállalása (régi mentésben ami volt, itt marad el), ezért témát és vezetőt sem választ
+    if (isResidual(p)) { if (!isPlayerParty(w, p.id) && (p.leader || p.factions.length || p.pledges.length)) { p.leader = ''; p.factions = []; p.pledges = []; } continue; }
     // témaválasztás tanulással: ha a téma nem hoz szavazót, vált
     if (!isPlayerParty(w, p.id) && ymd(w.day).m % 3 === (p.id.charCodeAt(0) % 3)) {
       const back = p.pollMemory.at(-4) ?? s, l = (p.learn['issue:' + p.focusIssue] ??= { n: 0, v: 0 }); l.n = Math.min(20, l.n + 1); l.v += (clamp((s - back) * 25, -1, 1) - l.v) / Math.min(6, l.n + 1);
@@ -56,7 +59,7 @@ export function stepActors(w: World): void {
     else if (!a.party && a.kind === 'politician' && a.role === 'volt miniszter' && r.bool(0.03)) a.active = false;
   }
   // utánpótlás
-  for (const p of n.parties) if (p.active) { const k = politicians(n, p.id).length, want = Math.round(4 + 12 * clamp01((n.support[p.id] ?? 0) * 2)); if (k < want && r.bool(0.5)) { const a = createActor(n, r, poolOf(n.id, ROW.get(n.id)?.sub), 'politician', 'szakpolitikus', p.id, y, { born: y - r.int(28, 48) }); if (r.bool(0.08)) { a.fame = 0.45; a.traits.charisma = Math.max(a.traits.charisma, 0.75); news(w, { topic: 'party', w: 0.36, title: say(n, r, [`Feltörekvő arc a ${p.short} soraiban: ${a.name}`, `${a.name}: egy új nemzedék hangja`]), body: `${y - a.born} éves, szakterülete ${a.issue === p.focusIssue ? 'a párt fő témája' : 'eltér a párt fő témájától'}.`, actors: [a.id], tone: 0.2 }); } } }
+  for (const p of n.parties) if (p.active && !isResidual(p)) { const k = politicians(n, p.id).length, want = Math.round(4 + 12 * clamp01((n.support[p.id] ?? 0) * 2)); if (k < want && r.bool(0.5)) { const a = createActor(n, r, poolOf(n.id, ROW.get(n.id)?.sub), 'politician', 'szakpolitikus', p.id, y, { born: y - r.int(28, 48) }); if (r.bool(0.08)) { a.fame = 0.45; a.traits.charisma = Math.max(a.traits.charisma, 0.75); news(w, { topic: 'party', w: 0.36, title: say(n, r, [`Feltörekvő arc a ${p.short} soraiban: ${a.name}`, `${a.name}: egy új nemzedék hangja`]), body: `${y - a.born} éves, szakterülete ${a.issue === p.focusIssue ? 'a párt fő témája' : 'eltér a párt fő témájától'}.`, actors: [a.id], tone: 0.2 }); } } }
   for (const [role, kind] of ROLES) if (!Object.values(n.actors).some((a) => a.active && a.role === role)) createActor(n, r, poolOf(n.id, ROW.get(n.id)?.sub), kind, role, null, y);
   const l = Object.values(n.actors).filter((a) => a.active); for (let i = 0; i < 6; i++) { const a = r.pick(l), b = r.pick(l); if (a !== b) shiftRel(a, b, r.n(0, 5) + 0.03 * (relate(b, a) - relate(a, b))); }
   // régen kilépett szereplők törlése, ha senki sem hivatkozik rájuk
@@ -76,7 +79,8 @@ export function vacateOffices(w: World, a: Actor, out: string): void {
   // az államfő távozása: öröklésnél az utód azonnal trónra lép, másutt 45 napon belül új államfőt választanak
   if (n.president.actor === a.id) { if (w.countries[n.id].inst.head.by === 'hereditary') { n.president.until = w.day; headTakesOffice(w); } else n.president.until = Math.min(n.president.until, w.day + 45); }
 }
-function retire(w: World, a: Actor, dead: boolean): void {
+/** A szereplő kilép a közéletből (visszavonulás vagy, csak kitalált szereplőnél, halál): hír, a távozás oka a krónikához, és a tisztségei utódlása. */
+export function retire(w: World, a: Actor, dead: boolean): void {
   const n = w.nation, r = rngOf(w, 'actors'), age = ymd(w.day).y - a.born; a.active = false;
   // a távozás ténye okként a betöltött tisztségek utódlásához; valós személyről indok nélkül, semlegesen
   const out = a.q ? 'távozott a tisztségből' : dead ? 'elhunyt (kitalált szereplő)' : 'visszavonult a közélettől (kitalált szereplő; a modellben a visszavonulás esélye az életkorral nő)'; because(w, 'out:' + a.id, [out], 240);

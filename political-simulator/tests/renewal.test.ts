@@ -69,7 +69,7 @@ test('a megjelenés esélye az állapotból következik: hitelvesztés növeli, 
 test('új párt: kitalált alapítóval, okokkal és következményekkel jelenik meg, a szavazóit a hitelüket vesztett, hozzá közel álló pártoktól veszi', () => {
   const w = game('megujul-e'); run(w, 0.1); const c = w.countries.ITA; for (const p of [...c.parties]) if (p.born) { c.parties.splice(c.parties.indexOf(p), 1); delete c.base![p.id]; } // a mérés előtt esetleg megjelent új párt nélkül
   { const t = sum(c); for (const p of c.parties) p.support /= t; } const n0 = c.parties.length, lead = leadOf(c)!; for (const p of c.parties) if (eligible(p)) p.dc = p.inGov ? 0.7 : 0.1;
-  const before = new Map(c.parties.map((p) => [p.id, p.support])), known = new Set<string>(); for (const k of Object.values(w.countries)) for (const p of k.parties) known.add(p.name);
+  const before = new Map(c.parties.map((p) => [p.id, p.support])), known = new Set<string>(); for (const k of Object.values(w.countries)) for (const p of k.parties) if (k === c || p.documented) known.add(p.name); // ugyanaz a kör, mint a névadásban: valós párt nevét egyik új párt sem kapja, két ország kitalált pártja viszont viselhet azonos nevet
   c.acc = [0, 0, 0, 0, 0, 0, lead.support, c.govNo, 0, 0]; stepRenewal(w, c, sure); assert.equal(c.parties.length, n0 + 1, 'a párt megjelent');
   const p = c.parties[c.parties.length - 1], E = c.elite!, L = E.p[p.leader!];
   assert.ok(!p.documented && p.born === w.day && p.dc === 0 && p.seats === 0 && !p.inGov && p.support >= 0.01); assert.ok(!known.has(p.name), `a név nem egyezik egyetlen ismert pártéval sem: ${p.name}`);
@@ -118,13 +118,15 @@ test('tizenöt év: az új pártok megjelenése nem menetrend szerinti, minden e
   const w = game('megujul-g'); for (const c of Object.values(w.countries)) for (const p of c.parties) { delete p.dc; delete p.low; delete p.born; } // régi mentés: a mezők hiányoznak
   run(w, 15); let born = 0, alive = 0, with5 = 0; const per: number[] = [], years = new Map<number, number>();
   for (const c of Object.values(w.countries)) { if (c.id === w.focus) continue; let n = 0;
-    assert.ok(Math.abs(sum(c) - 1) < 0.035, `${c.id}: a támogatottságok összege ${sum(c)}`); // a hónap közben megszűnt törpepárt szavazói a következő havi lépésben oszlanak szét assert.ok(c.parties.length <= 12, `${c.id}: ${c.parties.length} párt`);
+    // a hónap közben megszűnt törpepárt szavazói a következő havi lépésben oszlanak szét
+    assert.ok(Math.abs(sum(c) - 1) < 0.035, `${c.id}: a támogatottságok összege ${sum(c)}`); assert.ok(c.parties.length <= 12, `${c.id}: ${c.parties.length} párt`);
     for (const p of c.parties) { if (eligible(p) && c.elite && c.pol) assert.ok(p.dc !== undefined && p.dc >= 0 && p.dc <= 1, `${c.id}/${p.short}: hiteltelenség ${p.dc}`); if (p.born) { alive++; n++; if (p.support >= 0.05) with5++; } }
     for (const e of c.pol?.log ?? []) if (e.k === 'inparl') assert.ok(e.why.length >= 2 && e.fx.length >= 2, `${c.id}: ${e.t}`);
     for (const e of c.pol?.log ?? []) if (e.k === 'newparty') { born++; assert.ok(e.why.length >= 3 && e.fx.length >= 1, `${c.id}: ${e.t}`); const y = Math.floor((e.d - w.start) / 365.25); years.set(y, (years.get(y) ?? 0) + 1); }
     per.push(n); }
   assert.ok(born > 20, `tizenöt év alatt a világban megjelent új pártok (a naplókban még látható): ${born}`); assert.ok(alive > 10 && with5 >= 3, `él: ${alive}, legalább 5%-os: ${with5}`);
-  assert.ok(per.filter((n) => n === 0).length > per.length * 0.3, 'sok országban egyetlen új párt sem marad meg: a megújulás nem kötelező'); assert.ok(years.size >= 8, 'az új pártok nem egy-egy évben, hullámban jelennek meg');
+  // (a mérce 30% volt, amíg a pártadat nélküli és az egyetlen párttal induló országokban soha nem születhetett új párt: a párt nélkül maradó 67 országból 45 ilyen volt)
+  assert.ok(per.filter((n) => n === 0).length > per.length * 0.15, 'sok országban egyetlen új párt sem marad meg: a megújulás nem kötelező'); assert.ok(years.size >= 8, 'az új pártok nem egy-egy évben, hullámban jelennek meg');
   // a rögzült kétpártrendszerben a két nagy párt együttes súlya megmarad
   const u = w.countries.USA, two = [...u.parties].sort((a, b) => b.seats - a.seats).slice(0, 2); assert.ok(two.every((p: LightParty) => p.documented) && two[0].seats + two[1].seats > 0.9 * u.inst.lower.seats, 'USA: a két nagy párt a helyén');
 });

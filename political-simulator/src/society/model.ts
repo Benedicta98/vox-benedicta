@@ -8,6 +8,7 @@
  * A csoportok elvárása alkalmazkodik: a tartós javulást megszokják, a romlást megjegyzik. Emiatt nincs
  * örökké működő optimális politika.
  */
+import { isResidual } from '../world/residual.ts';
 import type { Constituency, Country, GroupId, IssueId, Nation, PartyId, World } from '../world/types.ts';
 import { fitShift, voterShift } from '../polity/ideology.ts';
 import { approach, clamp, clamp01, dexp, dlog, dtanh } from '../core/dmath.ts';
@@ -150,7 +151,7 @@ export const HABIT = 0.1;
  * választási ingadozás szerint képlékeny (data/world/partysys.json). A gyűjtősorok nem táborok.
  */
 export function twoCamps(n: Nation, loose = n.effect.loose ?? 1): { w: number; ids: PartyId[]; mid: number } {
-  const top = n.parties.filter((p) => p.active && p.id !== 'EGYEB' && p.id !== 'NEMZ').map((p) => [p.id, n.support[p.id] ?? 0] as [PartyId, number]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 2);
+  const top = n.parties.filter((p) => p.active && !isResidual(p)).map((p) => [p.id, n.support[p.id] ?? 0] as [PartyId, number]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 2);
   if (top.length < 2) return { w: 0, ids: [], mid: 0 };
   const duo = top[0][1] + top[1][1];
   // A szabály a régóta rögzült kétpártrendszerek sajátja: ahol a dokumentált választási ingadozás nagy (a pártok cserélődnek, a szavazók vándorolnak), ott két nagy párt
@@ -172,7 +173,7 @@ export function setHome(n: Nation, id: PartyId): number[] {
 export function stepSociety(w: World, rng: Rng, weeks = 1): void {
   const n = w.nation, c = w.countries[n.id], dt = weeks / 52;
   // társadalmi bázis: amelyik pártnak még nincs (új játék, új párt, régi mentés), annak a pillanatnyi kötődéséből rögzül; a mérleg összetevői ehhez igazodnak
-  for (const p of n.parties) if (p.active && p.id !== 'EGYEB' && p.id !== 'NEMZ' && n.groups.some((g) => g.home?.[p.id] === undefined)) ledgerHome(n, p.id, setHome(n, p.id));
+  for (const p of n.parties) if (p.active && !isResidual(p) && n.groups.some((g) => g.home?.[p.id] === undefined)) ledgerHome(n, p.id, setHome(n, p.id));
   const K = weeks >= 0.5 ? ledgerStep(w, partyPull, 0.62 * dt) : null; // választási okmérleg: melyik tag mennyit mozdít a pártok arányán (csak könyvelés, a kimenetelt nem érinti)
   const target = performance(c, n);
   for (const i of ISSUE_IDS) n.perf[i] = approach(n.perf[i], target[i], 0.22, dt);
@@ -188,11 +189,11 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
   const live = n.parties.filter((p) => p.active);
   // pártkötődés ereje: kevés nagy párt mellett a választók ritkábban váltanak tábort (1 = laza, sokpárti rendszer)
   // régi mentés, amelyben a pártkötődés ereje még nem volt beállítva (a magyar országmodul korábbi hibája): a pillanatnyi pártrendszerből pótlódik
-  if (n.effect.loose === undefined) n.effect.loose = looseness(live.filter((p) => p.id !== 'EGYEB' && p.id !== 'NEMZ').map((p) => n.support[p.id] ?? 0));
+  if (n.effect.loose === undefined) n.effect.loose = looseness(live.filter((p) => !isResidual(p)).map((p) => n.support[p.id] ?? 0));
   const loose = n.effect.loose ?? 1, wide = loose < 1 ? 0.52 : 0.44, near = Math.sqrt(loose);
   let satN = 0, satW = 0;
   // többségi elemű rendszerben az ellenzéki szavazók az esélyes kihívó felé húznak (átszavazás az országos erőviszony láttán)
-  const mj = majoritarian(n), oppTop = Math.max(0, ...live.filter((p) => !gov.has(p.id) && p.id !== 'EGYEB' && p.id !== 'NEMZ').map((p) => n.support[p.id] ?? 0));
+  const mj = majoritarian(n), oppTop = Math.max(0, ...live.filter((p) => !gov.has(p.id) && !isResidual(p)).map((p) => n.support[p.id] ?? 0));
   // országos hangulati hullám: minden csoportot együtt mozdít
   const wave: Record<PartyId, number> = {}; for (const p of live) wave[p.id] = rng.n(0, 0.030) * near * Math.sqrt(weeks);
   n.effect.turnout0 = approach(n.effect.turnout0, 0.665, 9, dt); // a részvétel hosszú távon a sokéves átlag felé tér vissza
@@ -216,7 +217,7 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
     let fa = 0, fs = 0; for (const p of live) { const sh = n.support[p.id] ?? 0; fa += sh * fitShift(p, g.id, gi); fs += sh; } const favg = fs > 0 ? fa / fs : 0;
     for (const p of live) {
       // gyűjtősorok (egyéb, független, nemzetiségi): sok önálló szereplő, nem mozognak egy táborként
-      if (p.id === 'EGYEB' || p.id === 'NEMZ') { const a = g.aff[p.id] ?? 0; g.aff[p.id] = clamp(a * dexp(-0.62 * dt) + rng.n(0, 0.012) * Math.sqrt(weeks), -4, 4); K?.put(gi, p.id, [], 1 - dexp(-0.62 * dt)); continue; }
+      if (isResidual(p)) { const a = g.aff[p.id] ?? 0; g.aff[p.id] = clamp(a * dexp(-0.62 * dt) + rng.n(0, 0.012) * Math.sqrt(weeks), -4, 4); K?.put(gi, p.id, [], 1 - dexp(-0.62 * dt)); continue; }
       // `push`: a pártok közti verseny tagjai, ezeket az erős pártkötődés tompítja; `acc`: az elszámoltatás (a kormány teljesítményének megítélése és
       // a kormányzás kopása), amelyet nem tompít. Kevés nagy párt mellett a felelősség a legvilágosabb: ha ott az elégedetlenség is csak a `loose`
       // arányában hatna, a kétpárti rendszerben a kormány sorsa szinte csak a véletlenen múlna (a zaj ugyanis a `loose` gyökével skálázódik).
@@ -263,7 +264,7 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
   // addig erősödik vagy gyengül, amíg a szórás a kezdőnapi szintre nem áll: az új párt erősségei kirajzolódnak, a zsugorodó párt a bázisára szorul vissza.
   const amp: Record<PartyId, number> = {};
   if (n.cons.length > 3 && weeks >= 0.5) {
-    const ids = live.filter((p) => p.id !== 'EGYEB' && p.id !== 'NEMZ').map((p) => p.id), G = geoSpread(n, ids);
+    const ids = live.filter((p) => !isResidual(p)).map((p) => p.id), G = geoSpread(n, ids);
     if (n.effect.geo0 === undefined) { let a = 0, b = 0; ids.forEach((_, i) => { if (G.nat[i] >= 0.03 && G.sd[i] > 0) { a += G.nat[i] * G.sd[i] / geoSize(G.nat[i]); b += G.nat[i]; } }); n.effect.geo0 = Math.max(GEO_MIN, b > 0 ? a / b : GEO_MIN); }
     ids.forEach((p, i) => { if (G.sd[i] > 0.01) amp[p] = dexp(GEO_RATE * dt * dlog(clamp((n.effect.geo0! * geoSize(G.nat[i])) / G.sd[i], 0.5, 2))); });
   }
@@ -287,7 +288,7 @@ export function stepSociety(w: World, rng: Rng, weeks = 1): void {
   // kikopik belőle. Az átírás a pillanatnyi támogatottságot nem változtatja meg (amennyivel a körzeti alap nő, annyival csökken a csoportok kötődése),
   // csak azt, hogy a kötődés hová tér vissza. Így a hosszú kormányzás kopása és a tartós ellenzéki előny évtizedek alatt felhalmozódik, rögzített
   // célarány és küszöb nélkül: a tartós fölény lehetséges, amíg a párt megítélése nem rosszabb a többiekénél, de nincs beépítve.
-  { const org = live.filter((p) => p.id !== 'EGYEB' && p.id !== 'NEMZ'), size = n.groups.reduce((a, g) => a + g.size, 0) || 1, av: Record<PartyId, number> = {}; let m = 0, ws = 0;
+  { const org = live.filter((p) => !isResidual(p)), size = n.groups.reduce((a, g) => a + g.size, 0) || 1, av: Record<PartyId, number> = {}; let m = 0, ws = 0;
     for (const p of org) { let a = 0; for (const g of n.groups) a += (g.aff[p.id] ?? 0) * g.size; av[p.id] = a / size; const sh = n.support[p.id] ?? 0; m += sh * av[p.id]; ws += sh; }
     if (ws > 0) for (const p of org) { const v = HABIT * (av[p.id] - m / ws) * dt; for (const x of n.cons) if (x.base[p.id] !== undefined) x.base[p.id] += v; for (const g of n.groups) g.aff[p.id] = clamp((g.aff[p.id] ?? 0) - v, -4, 4); K?.hab(p.id, v); } }
   K?.at('habit');
@@ -304,7 +305,7 @@ export const looseness = (shares: number[]): number => clamp(0.2 + 0.27 * (1 / s
 export function refreshSupport(w: World): void {
   const n = w.nation, c = w.countries[n.id], gov = new Set(n.government?.parties ?? []), t = tally(n, activeParties(n), 'list', n.campaign?.boost);
   n.support = t.national; n.turnout = t.votes / t.electors;
-  c.parties = n.parties.filter((p) => p.active).map((p) => ({ id: p.id, name: p.name, short: p.short, color: p.color, seats: n.mps.filter((m) => m.party === p.id).length, support: n.support[p.id] ?? 0, inGov: gov.has(p.id), documented: p.real }));
+  c.parties = n.parties.filter((p) => p.active).map((p) => ({ id: p.id, name: p.name, short: p.short, color: p.color, seats: n.mps.filter((m) => m.party === p.id).length, support: n.support[p.id] ?? 0, inGov: gov.has(p.id), documented: p.real, ...(p.rest ? { rest: 1 as const } : {}) }));
 }
 
 /** Közvélemény-kutatás: mintavételi hiba és intézetenként állandó torzítás. */

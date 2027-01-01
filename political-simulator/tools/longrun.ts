@@ -4,6 +4,7 @@
  *   node tools/longrun.ts [ország] [évek] [magok száma] [forgatókönyv]
  * A teszt (tests/longrun.test.ts) ugyanezt a mérést használja. Hibakóddal áll le, ha egy játék megsért egy szabályt.
  */
+import { isResidual } from '../src/world/residual.ts';
 import { newGame, type NewGame } from '../src/game/newgame.ts';
 import { tick } from '../src/game/tick.ts';
 import { iso } from '../src/core/calendar.ts';
@@ -39,7 +40,7 @@ export function audit(w: World, size: number): string[] {
   const n = w.nation, out: string[] = [], act = new Set(n.parties.filter((p) => p.active).map((p) => p.id));
   if (n.mps.length !== size) out.push(`a képviselők száma ${n.mps.length}, nem ${size}`);
   for (const m of n.mps) { if (m.vacant ? m.party !== '' : !act.has(m.party)) { out.push(`képviselő megszűnt vagy ismeretlen pártban: ${m.name} (${m.party})`); break; } }
-  for (const p of n.parties) if (p.active && !(p.id === 'EGYEB' || p.id === 'NEMZ') && !n.actors[p.leader]) { out.push(`a ${p.short} elnöke nem létező szereplő`); break; }
+  for (const p of n.parties) if (p.active && !isResidual(p) && !n.actors[p.leader]) { out.push(`a ${p.short} elnöke nem létező szereplő`); break; }
   const g = n.government;
   if (g) { for (const p of g.parties) if (!act.has(p)) out.push(`megszűnt párt a kormányban: ${p}`); if (!g.caretaker && !n.actors[g.pm]) out.push('a kormányfő nem létező szereplő'); if (new Set(g.ministers.map((m) => m.post)).size !== g.ministers.length) out.push('egy tárcának két minisztere van'); }
   for (const [p, s] of Object.entries(n.support)) if (!Number.isFinite(s) || s < 0 || s > 1) out.push(`a ${p} támogatottsága értelmetlen: ${s}`);
@@ -98,7 +99,7 @@ export function longRun(country: string, years: number, seed: string, scenario?:
     country, years, seed, secs: (performance.now() - t0) / 1000, saveMb: JSON.stringify(w).length / 1048576, range, faults, elections, flips, streak, leadChanges, govs: n.government?.no ?? 0,
     oldShare: n.mps.filter((m) => start.has(m.party)).length / Math.max(1, n.mps.length), oldVotes: ((): number => { const e = [...n.elections].reverse().find((x) => x.kind === 'parliament' && x.simulated); if (!e) return 1; let o = 0, t = 0; for (const k in e.list) { t += e.list[k]; if (start.has(k)) o += e.list[k]; } return t > 0 ? o / t : 1; })(), newLed, chron, titles: new Set(n.news.map((x) => x.title)).size / Math.max(1, n.news.length), topTitle: (1000 * Math.max(0, ...cnt.values())) / Math.max(1, pat.length),
     noGov, maxPerYear: Math.max(0, ...Object.values(perYear)), activeParties: n.parties.filter((p) => p.active).length, allParties: n.parties.length,
-    geo: ((): number => { const ids = n.parties.filter((p) => p.active && p.id !== 'EGYEB' && p.id !== 'NEMZ').map((p) => p.id); if (n.cons.length <= 3 || !ids.length) return 1;
+    geo: ((): number => { const ids = n.parties.filter((p) => p.active && !isResidual(p)).map((p) => p.id); if (n.cons.length <= 3 || !ids.length) return 1;
       const G = geoSpread(n, ids), g0 = n.effect.geo0 ?? GEO_MIN; let a = 0, b = 0; ids.forEach((_, i) => { if (G.nat[i] >= 0.05 && G.sd[i] > 0) { a += G.nat[i] * G.sd[i] / (g0 * geoSize(G.nat[i])); b += G.nat[i]; } }); return b > 0 ? a / b : 1; })(),
     ...(intl ? { intl } : {}),
   };

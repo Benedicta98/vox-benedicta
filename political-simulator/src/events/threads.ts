@@ -4,6 +4,7 @@
  *   hazard(w)  évi gyakoriság az aktuális állapotból (0, ha a kiváltó feltétel nem teljesül)
  *   step(w,t)  a szál következő állomása: hír, döntési helyzet, sokk, gyerekszál
  */
+import { isResidual } from '../world/residual.ts';
 import type { Actor, IssueId, NewsTopic, Option, Situation, Thread, World } from '../world/types.ts';
 import { Rng } from '../core/rng.ts';
 import { clamp, clamp01, dexp } from '../core/dmath.ts';
@@ -105,7 +106,7 @@ export function stepSituations(w: World): void {
 // ---------- közös segédek a szálfajtákhoz ----------
 export const gov = (w: World) => w.nation.government;
 export const mainParty = (w: World) => gov(w)?.parties[0] ?? '';
-export const opposition = (w: World): string | undefined => w.nation.parties.filter((p) => p.active && !inGov(w.nation, p.id) && p.id !== 'NEMZ' && p.id !== 'EGYEB').sort((a, b) => seatsOf(w.nation, b.id) - seatsOf(w.nation, a.id) || (w.nation.support[b.id] ?? 0) - (w.nation.support[a.id] ?? 0))[0]?.id;
+export const opposition = (w: World): string | undefined => w.nation.parties.filter((p) => p.active && !inGov(w.nation, p.id) && !isResidual(p)).sort((a, b) => seatsOf(w.nation, b.id) - seatsOf(w.nation, a.id) || (w.nation.support[b.id] ?? 0) - (w.nation.support[a.id] ?? 0))[0]?.id;
 export const pickActor = (r: Rng, l: Actor[], f: (a: Actor) => number): Actor | undefined => r.weighted(l, f);
 export const press = (w: World, r: Rng): Actor | undefined => pickActor(r, Object.values(w.nation.actors).filter((a) => a.active && a.kind === 'journalist'), (a) => 0.2 + a.fame + a.traits.integrity);
 export const inst = (w: World, role: string): Actor | undefined => Object.values(w.nation.actors).find((a) => a.active && a.role === role);
