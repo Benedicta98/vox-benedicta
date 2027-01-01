@@ -16,7 +16,7 @@ export const perspectives = {
     color: '#ee7046',
     turn: 90,
     name: word('perspectiveImprovise'),
-    long: tr('Improvizáció és kreatív alkalmazás', 'Improvisation and creative use'),
+    long: tr('Improvizáció és kreatív felhasználás', 'Improvisation and creative use'),
   },
   LISTEN: {
     color: '#25a797',

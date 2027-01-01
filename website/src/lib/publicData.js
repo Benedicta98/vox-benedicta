@@ -13,7 +13,9 @@ function usePublicAnswer(e) {
       return;
     }
     let t = null;
-    let n = async () => {
+    let said = null;
+    let n = async (anew) => {
+      if (anew === true) said = null;
       t?.abort();
       let n = new AbortController();
       t = n;
@@ -25,19 +27,19 @@ function usePublicAnswer(e) {
         if (!t.ok) {
           throw Error('Public data unavailable');
         }
-        let a = await t.json();
-        if (!n.signal.aborted) {
+        let a = await t.text();
+        // The same answer again (asked anew when the tab comes back) changes nothing on the page.
+        if (!n.signal.aborted && a !== said) {
+          said = a;
           r({
             path: e,
-            data: a,
+            data: JSON.parse(a),
           });
         }
       } catch {
+        // An answer already on the page is worth more than a refresh that failed: it stays.
         if (!n.signal.aborted) {
-          r({
-            path: e,
-            data: null,
-          });
+          r((before) => (before && before.path === e && before.data ? before : { path: e, data: null }));
         }
       }
     };
@@ -62,7 +64,7 @@ function usePublicAnswer(e) {
   let again = useCallback(() => {
     if (s.current) {
       r(null);
-      s.current();
+      s.current(true);
     }
   }, []);
   return [t && t.path === e ? t.data : undefined, again];

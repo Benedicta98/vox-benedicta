@@ -19,6 +19,16 @@
 .bio-page section[id] {
   scroll-margin-top: 1.3rem;
 }
+/* Said to those who listen to the page, not shown. */
+.bio-unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .bio-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
@@ -45,6 +55,19 @@
   max-width: 46ch;
   margin-top: 1.6rem;
 }
+/* The words under the name follow it one after the other, as they do on the opening page. */
+[data-motion='on'] .bio-hero-copy > :is(.eyebrow, .bio-roles, .chapter-lead, .bio-local-nav) {
+  animation: rise 1.3s var(--arrive) both;
+}
+[data-motion='on'] .bio-hero-copy > .bio-roles {
+  animation-delay: 0.75s;
+}
+[data-motion='on'] .bio-hero-copy > .chapter-lead {
+  animation-delay: 0.95s;
+}
+[data-motion='on'] .bio-hero-copy > .bio-local-nav {
+  animation-delay: 1.15s;
+}
 .bio-local-nav {
   display: flex;
   flex-wrap: wrap;
@@ -70,30 +93,144 @@
 .bio-page a:hover {
   text-decoration-color: currentColor;
 }
-.bio-portrait {
+/* The arrow of a link shows the way it leads. */
+.bio-link > span,
+.bio-local-nav a::after {
+  transition: transform 0.5s var(--arrive);
+}
+.bio-local-nav a::after {
+  content: '↓';
+  opacity: 0.6;
+}
+.bio-link:hover > span,
+.bio-local-nav a:hover::after {
+  transform: translateY(3px);
+}
+.bio-link[href^='/']:hover > span {
+  transform: translate(3px, -3px);
+}
+.bio-back:hover > span {
+  transform: translateY(-3px);
+}
+
+/* The portrait: a still from a film. The frame stands from the first moment; the picture comes into it. */
+.bio-page .bio-portrait {
   margin: 0;
   min-width: 0;
 }
-.bio-portrait img {
-  width: 100%;
+.bio-still {
+  --glow: 0.2;
+  --glow-size: 520px;
+  position: relative;
+  overflow: hidden;
   height: clamp(24rem, 34vw, 36rem);
-  object-fit: cover;
-  object-position: 72% center;
-  background: #181711;
+  background: #14130f;
   border: 1px solid #73614652;
 }
 /* A standing portrait keeps its head: the frame grows with it and looks at its upper part. */
-.bio-portrait.tall img {
+.bio-portrait.tall .bio-still {
   height: auto;
   aspect-ratio: 4 / 5;
+}
+/* Taller than the frame, so that the picture can drift behind it while the page moves. It is also what settles
+   when the picture arrives: the picture itself is never hidden or moved, so it counts as painted once it is there. */
+.bio-still-move {
+  position: absolute;
+  inset: -7% 0;
+  transition: transform 2.2s var(--arrive);
+}
+.bio-still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% center;
+}
+.bio-portrait.tall .bio-still img {
   object-position: center 18%;
 }
-.bio-portrait figcaption {
+.bio-still-curtain {
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(#14130f, #0d0d0c);
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform 1.5s var(--arrive);
+  pointer-events: none;
+}
+/* The marks a cameraman frames the picture by. */
+.bio-still-marks {
+  position: absolute;
+  inset: clamp(0.7rem, 1.4vw, 1.15rem);
+  pointer-events: none;
+}
+.bio-still-marks i {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border: 0 solid rgba(228, 197, 148, 0.72);
+}
+.bio-still-marks i:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-width: 1px 0 0 1px;
+}
+.bio-still-marks i:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-width: 1px 1px 0 0;
+}
+.bio-still-marks i:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 1px 1px;
+}
+.bio-still-marks i:nth-child(4) {
+  right: 0;
+  bottom: 0;
+  border-width: 0 1px 1px 0;
+}
+.bio-page .bio-portrait figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 1.5rem;
+  /* A line's height even while it is empty, so that the caption's arrival moves nothing. */
+  min-height: 1.6em;
+  margin-top: 0.8rem;
+  padding-left: 2.1rem;
+  background: linear-gradient(var(--gold), var(--gold)) 0 0.62em / 1.4rem 1px no-repeat;
   color: #dcd9d3;
   font-size: 0.73rem;
   line-height: 1.6;
-  margin-top: 0.7rem;
+  transition: opacity 0.9s 0.5s var(--settle);
 }
+.bio-portrait figcaption small {
+  color: #b9b4aa;
+  font-size: inherit;
+}
+/* Waiting for the picture: the curtain is down in front of it, with or without movement. Only where scripts run
+   (they are what sets data-motion): without them the picture is simply there. */
+html[data-motion] .bio-portrait[data-arrival='wait'] .bio-still-curtain {
+  transform: scaleY(1);
+  /* Coming down again before another picture takes its place, it is quicker than in rising. */
+  transition-duration: 0.6s;
+}
+html[data-motion] .bio-portrait[data-arrival='wait'] figcaption {
+  opacity: 0;
+  transition-delay: 0s;
+  transition-duration: 0.3s;
+}
+html[data-motion='on'] .bio-portrait[data-arrival='wait'] .bio-still-move {
+  transform: scale(1.1);
+}
+html[data-motion='on'] .bio-portrait[data-arrival='wait'] .bio-still-marks {
+  opacity: 0;
+}
+html[data-motion='on'] .bio-still-marks {
+  transition: opacity 1.2s 0.9s var(--settle);
+}
+
 .bio-future-grid,
 .bio-text-band,
 .bio-timeline,
@@ -113,23 +250,208 @@
   font-size: clamp(2.6rem, 4.2vw, 4.6rem);
   line-height: 1.02;
 }
+
+/* The practice, in the rhythm of reading: four movements, each with its number, the heading staying beside them. */
+.bio-text-head {
+  position: sticky;
+  top: 6.5rem;
+}
+/* Taking the biography along: as plain text, or with the press kit. */
+.bio-take {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.6rem;
+  margin-top: 1.5rem;
+}
+.bio-page button.bio-link {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.bio-page button.bio-link:hover {
+  text-decoration-color: currentColor;
+}
+.bio-page .bio-take .bio-link:focus-visible {
+  outline-offset: 2px;
+}
+.bio-page .bio-take p {
+  flex-basis: 100%;
+  min-height: 1.5em;
+  margin-top: 0.35rem;
+  color: var(--bio-light);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
 .bio-prose {
-  max-width: 67ch;
+  max-width: 64ch;
 }
-.bio-prose p + p {
-  margin-top: 1.05rem;
+.bio-prose p {
+  position: relative;
+  padding: 1.5rem 0 1.5rem 3.6rem;
+  border-top: 1px solid rgba(198, 164, 108, 0.16);
+  font-size: clamp(1rem, 1.14vw, 1.09rem);
 }
+.bio-prose p:first-child {
+  padding-top: 0.25rem;
+  border-top: 0;
+}
+.bio-prose p:last-child {
+  padding-bottom: 0;
+}
+.bio-prose-no {
+  position: absolute;
+  user-select: none;
+  top: 1.38rem;
+  left: 0;
+  color: var(--gold);
+  font: 400 1.3rem/1.5 var(--serif);
+  letter-spacing: 0.06em;
+}
+.bio-prose p:first-child .bio-prose-no {
+  top: 0.13rem;
+}
+
+/* The timeline */
 .bio-timeline {
   --bio-node-top: 11px;
+  --read-progress: 0;
 }
 .bio-timeline-rail {
   position: sticky;
   top: 6.5rem;
 }
+/* The ruler: every year a stroke, every decade a number; the stations stand where they began, and the one being read lies on it in gold. */
+.bio-axis {
+  margin-top: 1.9rem;
+}
+.bio-page .bio-axis-now {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--gold);
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.105em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.bio-axis-now span:last-child {
+  flex: none;
+  color: #a9a59c;
+  font-weight: 400;
+}
+[data-motion='on'] .bio-axis-now span:first-child {
+  animation: bio-now 0.7s var(--arrive) both;
+}
+@keyframes bio-now {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+  }
+}
+.bio-axis-rule {
+  position: relative;
+  height: 2.1rem;
+  margin-top: 0.85rem;
+}
+.bio-axis-rule::before,
+.bio-axis-rule::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 0;
+  left: 0;
+}
+.bio-axis-rule::before {
+  height: 1px;
+  background: linear-gradient(90deg, var(--bio-line) 88%, transparent);
+}
+.bio-axis-rule::after {
+  height: 4px;
+  background: repeating-linear-gradient(90deg, rgba(198, 164, 108, 0.4) 0 1px, transparent 1px calc(100% / var(--years)));
+}
+.bio-axis-rule b {
+  position: absolute;
+  top: 6px;
+  left: calc(var(--at) * 100%);
+  padding-top: 0.8rem;
+  color: #a9a59c;
+  font: 400 0.68rem/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  transform: translateX(-50%);
+}
+.bio-axis-rule b::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 9px;
+  background: rgba(198, 164, 108, 0.75);
+}
+.bio-axis-start {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  left: calc(var(--at) * 100%);
+  width: 5px;
+  height: 5px;
+  margin: -2px 0 0 -2px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.bio-axis-start[data-past] {
+  background: #dec79e;
+}
+/* What moves on the ruler is as wide as the ruler and moves by shares of its own width; the window cuts off what would reach past the end. */
+.bio-axis-view {
+  position: absolute;
+  z-index: 2;
+  inset: -10px -8px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bio-axis-view i {
+  position: absolute;
+  top: 16px;
+  right: 8px;
+  left: 8px;
+  transform: translateX(calc(var(--at) * 100%));
+  transform-origin: 0 50%;
+  transition: transform 0.9s var(--arrive);
+}
+.bio-axis-view .bio-axis-span {
+  height: 2px;
+  margin-top: -0.5px;
+  background: linear-gradient(90deg, #ecd3a4, #c6a46c);
+  transform: translateX(calc(var(--at) * 100%)) scaleX(var(--len));
+}
+.bio-axis-span[data-open] {
+  background: linear-gradient(90deg, #ecd3a4, rgba(198, 164, 108, 0.5) 55%, transparent);
+}
+.bio-axis-here::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -4.5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ecd3a4;
+  box-shadow: 0 0 0 4px rgba(198, 164, 108, 0.2);
+}
+
 .bio-timeline-nav {
+  --glow: 0.16;
+  --glow-size: 300px;
   display: grid;
   gap: 0.1rem;
-  margin-top: 2rem;
+  margin-top: 1.5rem;
   border-left: 1px solid var(--bio-line);
 }
 :is(.bio-timeline-nav, .bio-timeline-options) a {
@@ -138,7 +460,7 @@
   align-items: center;
   gap: 0.35rem 1rem;
   margin-left: -1px;
-  min-height: 43px;
+  min-height: 44px;
   padding: 0.55rem 0.9rem;
   border-left: 2px solid transparent;
   color: #cbc8c2;
@@ -151,22 +473,114 @@
   font-feature-settings: 'tnum';
   font-variant-numeric: tabular-nums;
 }
+/* Behind the reader: the stretch of the rail already walked stays drawn. */
+:is(.bio-timeline-nav, .bio-timeline-options) a[data-past] {
+  border-color: rgba(198, 164, 108, 0.5);
+}
 :is(.bio-timeline-nav, .bio-timeline-options) a[aria-current] {
   color: #faedda;
-  border-color: var(--gold);
-  background: linear-gradient(90deg, rgba(198, 164, 108, 0.12), transparent);
+  border-color: var(--gold-light);
+  background: linear-gradient(90deg, rgba(198, 164, 108, 0.14), transparent);
 }
 :is(.bio-timeline-nav, .bio-timeline-options) a:hover {
-  background: #c6a46c0d;
+  background-color: #c6a46c0d;
 }
-.bio-timeline-picker {
+.bio-timeline-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.1rem;
+  margin-top: 1.1rem;
+}
+.bio-stepper {
+  display: flex;
+  flex: none;
+  gap: 0.45rem;
+}
+.bio-stepper button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(198, 164, 108, 0.42);
+  border-radius: 50%;
+  background: rgba(20, 21, 22, 0.24);
+  color: var(--bio-light);
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+.bio-stepper button svg {
+  transition: transform 0.5s var(--arrive);
+}
+.bio-stepper button:not([aria-disabled]):hover {
+  border-color: var(--gold-light);
+  background: rgba(209, 182, 132, 0.12);
+}
+.bio-stepper button:not([aria-disabled]):hover:first-child svg {
+  transform: translateY(-2px);
+}
+.bio-stepper button:not([aria-disabled]):hover:last-child svg {
+  transform: translateY(2px);
+}
+.bio-stepper button:not([aria-disabled]):active {
+  background: rgba(209, 182, 132, 0.24);
+}
+.bio-stepper button[aria-disabled] {
+  border-color: rgba(198, 164, 108, 0.2);
+  color: #7d766a;
+  cursor: default;
+}
+.bio-stepper button:focus-visible {
+  outline-offset: 3px;
+}
+.bio-page .bio-timeline-keys p {
+  display: none;
+  visibility: hidden;
+  opacity: 0;
+  color: #a9a59c;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+.bio-timeline-keys kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  margin-inline: 0.05rem;
+  padding-inline: 0.3rem;
+  border: 1px solid #6f6451;
+  border-radius: 3px;
+  color: #d9d3c7;
+  font: 500 0.68rem/1 var(--sans);
+}
+/* Keys are named only where there is likely to be a keyboard, and only while they work: with the focus in the
+   timeline. The arrows step for those who came with the keyboard (the script says so); J and K for everyone. */
+@media (hover: hover) and (pointer: fine) {
+  .bio-page .bio-timeline-keys p {
+    display: block;
+  }
+}
+.bio-page .bio-timeline:focus-within .bio-timeline-keys p {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+.bio-timeline:not([data-by-keys]) .bio-keys-arrows {
+  display: none;
+}
+.bio-timeline-bar {
   display: none;
 }
 .bio-timeline-list {
-  --read-progress: 0;
   position: relative;
   list-style: none;
-  padding: 0 0 0 2rem;
+  /* --bio-room: what the rail needs below the last station to stay beside it until it has been read. */
+  padding: 0 0 max(1.2rem, var(--bio-room, 0px)) 2rem;
   margin: 0;
 }
 .bio-timeline-list:after,
@@ -187,13 +601,14 @@
   background: linear-gradient(180deg, #ac8a56, #dfc597 80%, transparent);
   transform: scaleY(var(--read-progress));
 }
+/* The space between two stations is theirs to keep apart, not a part of either: the ring of the one in focus closes around its own words. */
 .bio-timeline-list li {
-  scroll-margin-top: 1.5rem;
   position: relative;
-  padding: 0 0 clamp(2.6rem, 6vw, 5.25rem);
+  isolation: isolate;
+  margin-bottom: clamp(2.6rem, 6vw, 5.25rem);
 }
 .bio-timeline-list li:last-child {
-  padding-bottom: 1.2rem;
+  margin-bottom: 0;
 }
 .bio-timeline-list li:before {
   content: '';
@@ -210,12 +625,37 @@
     background 0.3s,
     box-shadow 0.3s;
 }
-.bio-timeline-list li[data-active]:before {
-  background: #dec79e;
-  box-shadow: 0 0 0 5px #c6a46c19;
+.bio-timeline-list li[data-past]:before {
+  background: #b39663;
 }
-.bio-timeline-list li:focus-visible {
-  outline-offset: 0.45rem;
+.bio-timeline-list li[data-active]:before {
+  background: #ecd3a4;
+  box-shadow:
+    0 0 0 5px #c6a46c24,
+    0 0 18px 2px #c6a46c40;
+}
+/* The station being read stands in a light of its own, like the place of the reader on the rail. */
+.bio-timeline-list li:after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -2.6rem 0 -2.6rem -1.7rem;
+  background: radial-gradient(72% 50% at 0 48%, rgba(198, 164, 108, 0.15), rgba(198, 164, 108, 0.05) 48%, transparent);
+  opacity: 0;
+  transition: opacity 0.7s var(--settle);
+  pointer-events: none;
+}
+.bio-timeline-list li[data-active]:after {
+  opacity: 1;
+}
+/* A station wears the ring when the keyboard or a step brought the focus to it, never after a click into its text
+   (any key pressed later would otherwise draw it). */
+.bio-timeline-list li:focus {
+  outline: none;
+}
+.bio-timeline-list li[data-by-keys]:focus {
+  outline: 2px solid #e6c181;
+  outline-offset: 0.8rem;
 }
 .bio-page .bio-date {
   margin-bottom: 0.55rem;
@@ -238,7 +678,11 @@
 .bio-timeline-list .bio-link {
   margin-top: 0.15rem;
 }
+
+/* The visit: a hall with its own light. */
 .bio-visit {
+  --glow: 0.17;
+  --glow-size: 760px;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -281,7 +725,6 @@
 .bio-visit dl {
   margin: 1.75rem 0 0;
 }
-.bio-future dl > div + div,
 .bio-visit dl > div + div {
   margin-top: 1.3rem;
 }
@@ -296,9 +739,14 @@
   font: 400 clamp(1.35rem, 1.9vw, 2rem)/1.15 var(--serif);
   color: var(--text);
 }
+.bio-visit .bio-back {
+  margin-top: 1.2rem;
+}
+
+/* Teachers and colleagues: names, set like the cast at the end of a film. */
 .bio-connections {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
   gap: clamp(2.5rem, 8vw, 8rem);
   border-top: 0;
 }
@@ -310,21 +758,48 @@
   margin-bottom: 0.25rem;
 }
 .bio-contact-list ul {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(1.5rem, 3vw, 3rem);
   list-style: none;
-  gap: 0.75rem 1.35rem;
   margin: 0;
   padding: 0;
 }
 .bio-contact-list li {
-  color: var(--bio-text);
-  font-size: 1.04rem;
-  line-height: 1.55;
+  padding: 0.8rem 0 0.85rem;
+  border-top: 1px solid rgba(198, 164, 108, 0.2);
+  color: #e6e3dd;
+  font: 400 clamp(1.3rem, 1.75vw, 1.7rem)/1.25 var(--serif);
+  letter-spacing: -0.01em;
 }
+
+/* The plans: the last chapter, where the single line of the first opens again. */
 .bio-future {
-  border-top: 1px solid var(--bio-line);
+  position: relative;
+  isolation: isolate;
   background: linear-gradient(rgba(18, 19, 25, 0.86), transparent 70%);
+}
+.bio-opening {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: clamp(2.4rem, 5vw, 4.4rem);
+  overflow: visible;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1;
+  transform-origin: 0 0;
+  -webkit-mask-image: linear-gradient(90deg, #000 30%, rgba(0, 0, 0, 0.3));
+  mask-image: linear-gradient(90deg, #000 30%, rgba(0, 0, 0, 0.3));
+  pointer-events: none;
+}
+.bio-opening path {
+  vector-effect: non-scaling-stroke;
+}
+.bio-opening path:first-child {
+  stroke: rgba(198, 164, 108, 0.6);
 }
 .bio-future-grid {
   padding-block: clamp(3.8rem, 7vw, 7rem);
@@ -335,18 +810,52 @@
 .bio-future dl {
   margin: 0;
 }
-.bio-future dl > div + div {
+.bio-future dl > div {
+  --glow: 0.17;
+  position: relative;
+  padding: 1.5rem 1.2rem 1.6rem 4.1rem;
   border-top: 1px solid var(--bio-line);
-  padding-top: 1.3rem;
+}
+.bio-future dl > div:last-child {
+  border-bottom: 1px solid var(--bio-line);
+}
+.bio-plan-no {
+  position: absolute;
+  top: 2.05rem;
+  left: 1.1rem;
+  color: var(--gold);
+  font: 500 0.72rem/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.14em;
 }
 .bio-future dd {
   margin: 0.6rem 0 0;
+  max-width: 60ch;
 }
-.bio-future .bio-link {
-  margin-top: 1.1rem;
+.bio-future-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.8rem;
+  margin-top: 1.9rem;
 }
-@media (min-width: 761px) and (max-height: 620px) {
-  .bio-timeline-rail {
+.bio-page .bio-future-ways a:hover {
+  text-decoration-color: transparent;
+}
+.bio-page .bio-future-ways .bio-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Where the rail stays beside the stations, the room it needs is about this much; the script measures it exactly. */
+@media (min-width: 761px) and (min-height: 671px) {
+  .bio-timeline-list {
+    --bio-room: 21rem;
+  }
+}
+/* A low window cannot hold the whole rail: it then goes with the page. */
+@media (min-width: 761px) and (max-height: 670px) {
+  .bio-timeline-rail,
+  .bio-text-head {
     position: static;
   }
 }
@@ -366,44 +875,144 @@
   .bio-hero .chapter-title {
     font-size: clamp(3.65rem, 13vw, 6rem);
   }
-  .bio-portrait img {
+  .bio-still {
     height: clamp(14.5rem, 48vw, 25rem);
   }
   .bio-local-nav {
     margin-top: 1.4rem;
   }
+  /* Three links stay in one row here, so they go without their arrows. */
+  .bio-local-nav a::after {
+    content: none;
+  }
+  .bio-text-head {
+    position: static;
+  }
+  .bio-prose p {
+    padding-left: 2.6rem;
+  }
+  .bio-timeline {
+    gap: 1.5rem;
+  }
   .bio-timeline-rail {
     position: static;
   }
-  .bio-timeline-nav {
+  .bio-timeline-nav,
+  .bio-timeline-keys {
     display: none;
   }
+  .bio-axis {
+    margin-top: 1.4rem;
+  }
+  /* The bar that goes along with the reader: where they are, the way to any station, and a step up or down. */
+  .bio-timeline-bar {
+    position: sticky;
+    z-index: 6;
+    top: var(--bar);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 0.3rem var(--gutter);
+    border-block: 1px solid var(--bio-line);
+    background: #0c0d11;
+  }
+  /* The header draws back while the page is read downwards (base.css): the bar then stands at the very top. */
+  html[data-away]:not([data-menu]) .bio-timeline-bar {
+    top: 0;
+  }
   .bio-timeline-picker {
-    display: block;
-    margin-top: 1.15rem;
-    font-size: 0.88rem;
-    color: var(--text);
-    background: #15171b;
-    border: 1px solid #766950;
-    border-radius: 2px;
+    flex: 1;
+    min-width: 0;
   }
   .bio-timeline-picker summary {
+    position: relative;
+    display: grid;
+    align-content: center;
+    min-height: 48px;
+    padding-right: 1.6rem;
     cursor: pointer;
-    min-height: 46px;
-    padding: 0.7rem 0.85rem;
+    list-style: none;
+  }
+  .bio-timeline-picker summary::-webkit-details-marker {
+    display: none;
+  }
+  .bio-timeline-picker summary::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 0.35rem;
+    width: 7px;
+    height: 7px;
+    margin-top: -6px;
+    border: solid var(--bio-light);
+    border-width: 0 1px 1px 0;
+    transform: rotate(45deg);
+    transition: transform 0.4s var(--arrive);
+  }
+  .bio-timeline-picker[open] summary::after {
+    transform: translateY(4px) rotate(225deg);
+  }
+  .bio-timeline-picker summary:focus-visible {
+    outline-offset: 2px;
+  }
+  .bio-bar-date {
+    color: var(--gold);
+    font-size: 0.66rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.105em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+  .bio-bar-title {
+    overflow: hidden;
+    color: var(--text);
+    font-size: 0.92rem;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .bio-timeline-options {
-    border-top: 1px solid var(--bio-line);
-    padding-block: 0.25rem;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    max-height: calc(100svh - var(--bar) - 5rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    margin-top: 1px;
+    padding: 0.3rem var(--gutter) 0.6rem;
+    border-bottom: 1px solid var(--bio-line);
+    background: #0e0f13;
+    box-shadow: 0 34px 60px rgba(0, 0, 0, 0.7);
   }
   .bio-timeline-options a {
-    min-height: 45px;
+    min-height: 46px;
+    margin-left: 0;
+  }
+  .bio-bar-read {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, #ac8a56, #ecd3a4);
+    transform: scaleX(var(--read-progress));
+    transform-origin: 0 50%;
   }
   .bio-timeline-list {
     padding-left: 1.6rem;
   }
+  /* A station that is gone to must come to rest below the header and the bar, and still above the reading line. */
+  .bio-page .bio-timeline-list li {
+    scroll-margin-top: 2.6rem;
+  }
   .bio-timeline-list li:before {
     left: calc(-1.3rem - 4px);
+  }
+  .bio-timeline-list li:after {
+    left: -1.3rem;
   }
   .bio-visit h2 {
     max-width: 13ch;
@@ -422,12 +1031,35 @@
   .bio-visit dl > div + div {
     margin: 0;
   }
+  .bio-contact-list ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bio-future dl > div {
+    padding: 1.3rem 0 1.4rem 2.6rem;
+  }
+  .bio-plan-no {
+    top: 1.75rem;
+    left: 0;
+  }
 }
-@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+/* The light of the hall moves a little with the page. The visitor's own switch decides, not the system's. */
+@media (min-width: 761px) {
   @supports (animation-timeline: view()) {
-    .bio-visit-light {
+    [data-motion='on'] .bio-visit-light {
       animation: bio-hall-light linear both;
       animation-timeline: view();
+    }
+    /* The lines of the last chapter open as it comes up the window. */
+    [data-motion='on'] .bio-opening {
+      animation: bio-open linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 260%;
+    }
+    @keyframes bio-open {
+      from {
+        opacity: 0.2;
+        transform: scaleY(0.04);
+      }
     }
     @keyframes bio-hall-light {
       0% {
@@ -439,5 +1071,36 @@
         transform: translateX(1.6%);
       }
     }
+  }
+}
+/* On paper everything is there, whether or not it had come into sight on the screen (the biography is what gets
+   printed for programme booklets), and nothing of the screen's own furniture. */
+@media print {
+  .bio-timeline-bar,
+  .bio-timeline-keys,
+  .bio-still-curtain,
+  .bio-take {
+    display: none;
+  }
+  .bio-page :is([data-reveal], [data-risen]),
+  .bio-page :is([data-reveal], [data-risen]) :is(img, .title-part),
+  .bio-page .bio-portrait figcaption,
+  .bio-page .bio-still-move {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    animation: none !important;
+    transition: none !important;
+    -webkit-text-fill-color: currentcolor !important;
+  }
+  /* A rule of its own: written beside `transform`, the build folds the two into one and the shift stays. */
+  .bio-page :is([data-reveal], [data-risen]) {
+    translate: 0 0 !important;
+  }
+  .bio-page .unveil-words {
+    display: none;
+  }
+  .bio-timeline-list {
+    --bio-room: 0px !important;
   }
 }

@@ -1,18 +1,12 @@
 import Link from 'next/link';
 import method from '@/content/method';
-import { pick, tr, ui } from '@/i18n';
+import { pick, ui } from '@/i18n';
 import Doors from './Doors';
 import Intro, { Section } from './Intro';
 import Models from './Models';
-import { Rosette, order, perspectives } from './Rosette';
+import Principle from './Principle';
 import { Shot } from './Screens';
-
-const SAYS = {
-  PLAY: tr('Megszólaltatom, és a kezemben is megértem.', 'I make it sound, and come to understand it through my hands as well.'),
-  COMPOSE: tr('Továbbírom a gondolatait, másként harmonizálom.', 'I take its ideas further and harmonise it differently.'),
-  IMPROVISE: tr('A saját nyelvén szólalok meg, abban a pillanatban.', 'I speak in its own language, in the moment.'),
-  LISTEN: tr('Meghallom, miből épül fel, és merre tart.', 'I hear what it is made of and where it is going.'),
-};
+import { Onward } from './Way';
 
 export default function EducationPage({ lang }) {
   const t = pick(lang);
@@ -21,6 +15,7 @@ export default function EducationPage({ lang }) {
     <article className="chapter ed-chapter edu">
       <Intro
         lang={lang}
+        here="overview"
         title={w.pages.education}
         lead={t(
           'Orgonát és zenei gondolkodást tanítok, mindig egy konkrét művön keresztül. Itt mutatom be a szemléletemet, az IRZ-módszert és a hozzá készült tanulási platformot.',
@@ -30,20 +25,7 @@ export default function EducationPage({ lang }) {
       <div className="chapter-wrap ed-inner">
         <Doors lang={lang} label={w.a11y.signInAndApply} />
         <Section id="four" eyebrow={t('Az alapelv', 'The principle')} title={t('Egy mű – négy nézőpont', 'One work, four perspectives')}>
-          <div className="edu-principle">
-            <Rosette size={300} lights={[1, 0.92, 0.82, 1]} />
-            <dl>
-              {order.map((p) => (
-                <div key={p} style={{ '--p': perspectives[p].color }}>
-                  <dt>
-                    {perspectives[p].name[lang]}
-                    <small>{perspectives[p].long[lang]}</small>
-                  </dt>
-                  <dd>{SAYS[p][lang]}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+          <Principle lang={lang} />
         </Section>
         <Section id="method" eyebrow={t('A módszer', 'The method')} title={t('Kilenc gondolat a tanításról', 'Nine thoughts on teaching')}>
           <ol className="edu-topics">
@@ -65,7 +47,7 @@ export default function EducationPage({ lang }) {
             <p className="edu-text">
               {t(
                 'A módszerhez saját alkalmazást készítettem. A tanítvány itt találja a kottáit, a mai lépéseit és a naplóját, én pedig itt követem a munkáját, és válaszolok a kérdéseire.',
-                'I have built a dedicated application for the method. Students find their scores, today’s steps and their journal here, and this is where I follow their work and answer their questions.',
+                'I have built a dedicated learning platform for the method. Students find their scores, today’s steps and their journal there, and it is where I follow their work and answer their questions.',
               )}
             </p>
             <p className="edu-text">
@@ -91,6 +73,7 @@ export default function EducationPage({ lang }) {
         <Section id="learning" eyebrow={t('Tanulás', 'Learning')} title={t('Két út', 'Two ways to learn')}>
           <Models lang={lang} />
         </Section>
+        <Onward lang={lang} here="overview" />
       </div>
     </article>
   );

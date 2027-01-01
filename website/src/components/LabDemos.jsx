@@ -1,7 +1,10 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Play, Square } from 'lucide-react';
 import { say, tr, ui } from '@/i18n';
 import { useDraft } from '@/lib/keep';
+import { Organ } from '@/lib/organ';
+import { sound } from '@/motion/state';
 
 // What a visitor has chosen or entered in a demo is kept in this tab (useDraft), so a change of language continues it.
 let n = [
@@ -17,7 +20,7 @@ function AccessibilityDemo({ lang }) {
   let c = t.filter((e) => e === 'done').length;
   let d = o - c;
   return (
-    <div className="lab-demo-screen">
+    <div className="lab-demo-screen" data-glow="open">
       <div className="lab-displayline">
         <span>{tr('Példafeladat · próba egyeztetése', 'Example task · scheduling a rehearsal')[lang]}</span>
         <span>{say(w.label.position, { n: Math.min(o + 1, n.length), total: n.length })}</span>
@@ -121,64 +124,89 @@ let o = [
     ],
   },
 ];
-function ReductionScore({ level, lang }) {
+// The steps of the example are the white keys from middle C upwards; the score draws them, the organ sounds them.
+const STEPS = [60, 62, 64, 65, 67, 69, 71, 72, 74];
+const CROTCHET = 60 / 72;
+/**
+ * The two bars of the example. Side by side they share one staff; in a narrow window (`stacked`) the second bar
+ * stands under the first on a staff of its own, so that notes, chord names and the mark of the sounding note stay
+ * large enough to follow. Both are drawn and the stylesheet shows the one that fits.
+ */
+function ReductionScore({ level, lang, sounding, stacked = false }) {
+  // Where the second bar is moved to when it stands under the first, and how far the staff then reaches.
+  const under = stacked ? 'translate(-281 168)' : undefined;
+  const reach = stacked ? 340 : 620;
   return (
     <svg
-      viewBox="0 0 640 160"
-      className="lab-score"
+      viewBox={stacked ? '0 0 358 328' : '0 0 640 160'}
+      className={stacked ? 'lab-score lab-score-narrow' : 'lab-score lab-score-wide'}
       role="img"
       aria-label={
         tr('Kétütemes kottapélda: C-dúr, majd G-dúr. ', 'Two-bar music example: C major, then G major. ')[lang] + o[level].description[lang]
       }
     >
-      <g stroke="currentColor" opacity=".37" strokeWidth="1">
-        {[62, 72, 82, 92, 102].map((e) => (
-          <path d={`M18 ${e} H620`} key={e} />
-        ))}
-      </g>
-      <text x="16" y="100" fill="currentColor" fontFamily="Noto Music, Apple Symbols, Segoe UI Symbol, serif" fontSize="46">
-        𝄞
-      </text>
-      <g fill="currentColor" fontFamily="Georgia, serif" fontSize="24" fontWeight="bold" textAnchor="middle">
-        <text x="62" y="81">
-          4
-        </text>
-        <text x="62" y="102">
-          4
-        </text>
-      </g>
+      {(stacked ? [0, 168] : [0]).map((y) => (
+        <g transform={y ? `translate(0 ${y})` : undefined} key={y}>
+          <g stroke="currentColor" opacity=".37" strokeWidth="1">
+            {[62, 72, 82, 92, 102].map((e) => (
+              <path d={`M18 ${e} H${reach}`} key={e} />
+            ))}
+          </g>
+          <text x="16" y="100" fill="currentColor" fontFamily="Noto Music, Apple Symbols, Segoe UI Symbol, serif" fontSize="46">
+            𝄞
+          </text>
+          {!y && (
+            <g fill="currentColor" fontFamily="Georgia, serif" fontSize="24" fontWeight="bold" textAnchor="middle">
+              <text x="62" y="81">
+                4
+              </text>
+              <text x="62" y="102">
+                4
+              </text>
+            </g>
+          )}
+        </g>
+      ))}
       <g stroke="currentColor">
-        <path d="M336 62v40 M616 62v40" />
-        <path d="M621 62v40" strokeWidth="3" />
+        <path d={stacked ? 'M339.5 62v40' : 'M336 62v40'} />
+        <g transform={under}>
+          <path d="M616 62v40" />
+          <path d="M621 62v40" strokeWidth="3" />
+        </g>
       </g>
       {o[level].bars.map((e, t) => (
-        <g key={t}>
+        <g key={t} data-on={sounding?.bar === t || undefined} transform={t ? under : undefined}>
           {e.map((a, r) => {
             let l = (t ? 347 : 66) + ((r + 0.5) / e.length) * 257;
             let n = Math.floor(r / 4) * 4;
             let i = e.slice(n, n + 4).flat();
             let o = 112 - Math.max(...(e.length === 8 ? i : a)) * 5 - 28;
             let c = 112 - Math.min(...a) * 5;
+            let on = sounding?.bar === t && sounding.event === r;
             return (
               <g stroke="currentColor" strokeWidth="1.6" key={r}>
-                {a.includes(0) && <path d={`M${l - 10} 112h20`} />}
-                {e.length > 1 && <path d={`M${l + 5} ${c}V${o}`} />}
                 {e.length === 8 && r % 4 == 0 && <path d={`M${l + 4.2} ${o}h${771 / e.length + 1.6}`} strokeWidth="4" />}
-                {a.map((t) => (
-                  <ellipse
-                    cx={l}
-                    cy={112 - t * 5}
-                    rx={e.length === 1 ? 7 : 5.7}
-                    ry="3.9"
-                    transform={`rotate(-16 ${l} ${112 - t * 5})`}
-                    fill={e.length <= 2 ? '#15191b' : 'currentColor'}
-                    key={t}
-                  />
-                ))}
+                <g className="lab-note" data-on={on || undefined}>
+                  {/* What sounds is also pointed at, so that the colour is not the only sign of it. */}
+                  {on && <path className="lab-caret" d={`M${l - 4.5} 36h9l-4.5 7z`} stroke="none" />}
+                  {a.includes(0) && <path d={`M${l - 10} 112h20`} />}
+                  {e.length > 1 && <path d={`M${l + 5} ${c}V${o}`} />}
+                  {a.map((t) => (
+                    <ellipse
+                      cx={l}
+                      cy={112 - t * 5}
+                      rx={e.length === 1 ? 7 : 5.7}
+                      ry="3.9"
+                      transform={`rotate(-16 ${l} ${112 - t * 5})`}
+                      fill={e.length <= 2 ? '#15191b' : 'currentColor'}
+                      key={t}
+                    />
+                  ))}
+                </g>
               </g>
             );
           })}
-          <text x={t ? 475 : 200} y="148" textAnchor="middle" fill="#c6a46c" fontFamily="Georgia, serif" fontSize="18">
+          <text className="lab-chord" x={t ? 475 : 200} y="148" textAnchor="middle" fill="#c6a46c" fontFamily="Georgia, serif" fontSize="18">
             {t ? 'G · V' : 'C · I'}
           </text>
         </g>
@@ -186,25 +214,127 @@ function ReductionScore({ level, lang }) {
     </svg>
   );
 }
+// While the example sounds, the five lines behind the page hear it: every note that begins stirs them a little.
+const heard = { at: -1e6 };
+const listen = () => 0.5 * Math.exp(-(performance.now() - heard.at) / 380);
+/**
+ * Sounds the two bars on the small organ, one level or all of them from the chosen one upwards, and tells which
+ * note is sounding. Nothing is loaded and nothing sounds before the visitor asks for it.
+ */
+function useExample(onLevel) {
+  const organ = useRef(null);
+  const timers = useRef([]);
+  const [sounding, setSounding] = useState(null);
+  const stop = useCallback(() => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    organ.current?.silence();
+    if (sound.read === listen) sound.read = () => 0;
+    setSounding(null);
+  }, []);
+  const play = useCallback(
+    (first, last = first) => {
+      stop();
+      try {
+        organ.current ??= new Organ();
+        let at = organ.current.start() + 0.09;
+        const begin = at;
+        const later = (when, what) => timers.current.push(setTimeout(what, (when - begin) * 1000 + 90));
+        sound.read = listen;
+        // The button answers at once; the first note follows a moment later.
+        setSounding({ level: first, bar: -1, event: -1 });
+        for (let l = first; l <= last; l++) {
+          const here = l;
+          if (l > first) later(at, () => onLevel(here));
+          o[l].bars.forEach((bar, b) => {
+            const length = (4 / bar.length) * CROTCHET;
+            bar.forEach((notes, e) => {
+              for (const step of notes) organ.current.pipe(STEPS[step], at, length, notes.length > 1 ? 0.15 : 0.2);
+              later(at, () => {
+                heard.at = performance.now();
+                setSounding({ level: here, bar: b, event: e });
+              });
+              at += length;
+            });
+          });
+          // A breath between two levels.
+          if (l < last) at += CROTCHET;
+        }
+        later(at + 0.1, stop);
+      } catch {
+        // No Web Audio here: the example stays silent and readable.
+        stop();
+      }
+    },
+    [stop, onLevel],
+  );
+  useEffect(
+    () => () => {
+      stop();
+      organ.current?.close();
+      organ.current = null;
+    },
+    [stop],
+  );
+  useEffect(() => {
+    // A page put away (another tab, a locked phone) falls silent.
+    const hide = () => document.hidden && stop();
+    document.addEventListener('visibilitychange', hide);
+    return () => document.removeEventListener('visibilitychange', hide);
+  }, [stop]);
+  return { sounding, play, stop };
+}
 function Reduction({ lang }) {
   const w = ui(lang);
   let [q, a] = useDraft('lab-reduction', 0);
   let t = o[q] ? q : 0;
+  const { sounding, play, stop } = useExample(a);
+  const playing = sounding !== null;
   return (
-    <div className="lab-demo-screen">
+    <div className="lab-demo-screen lab-reduction" data-playing={playing || undefined} data-glow="open">
       <div className="lab-displayline">
-        <span>{w.label.music.musicExample}</span>
+        <span>{playing ? w.status.nowPlaying : w.label.music.musicExample}</span>
         <span>
           {say(w.label.music.levelOf, { n: t + 1, total: o.length })} · {w.label.music.keyCMajor} · 4/4
         </span>
       </div>
-      <ReductionScore level={t} lang={lang} />
-      <div className="lab-switches" role="group" aria-label={w.label.music.reductionLevel}>
-        {o.map((r, l) => (
-          <button type="button" aria-pressed={l === t} onClick={() => a(l)} key={l}>
-            {r.word ? w.label.music[r.word] : r.name[lang]}
-          </button>
-        ))}
+      <ReductionScore level={t} lang={lang} sounding={sounding?.level === t ? sounding : null} />
+      <ReductionScore level={t} lang={lang} sounding={sounding?.level === t ? sounding : null} stacked />
+      <div className="lab-transport">
+        <button type="button" className="lab-button lab-play" onClick={() => (playing ? stop() : play(t))}>
+          {playing ? <Square size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+          {playing ? w.action.stop : w.action.listen}
+        </button>
+        <div className="lab-switches" role="group" aria-label={w.label.music.reductionLevel}>
+          {o.map((r, l) => (
+            <button
+              type="button"
+              aria-pressed={l === t}
+              onClick={() => {
+                a(l);
+                // Whoever is listening goes on listening, on the level just chosen.
+                if (playing) play(l);
+              }}
+              key={l}
+            >
+              {r.word ? w.label.music[r.word] : r.name[lang]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="lab-transport-more">
+        <button
+          type="button"
+          className="lab-text-button lab-through"
+          onClick={() => {
+            // From the outline up to the melody; whoever stands on the last level hears the whole way from the first.
+            const from = t < o.length - 1 ? t : 0;
+            if (from !== t) a(from);
+            play(from, o.length - 1);
+          }}
+        >
+          {tr('Végig a négy szinten', 'Through all four levels')[lang]} <span aria-hidden="true">→</span>
+        </button>
       </div>
       <p className="lab-feedback" aria-live="polite">
         {o[t].description[lang]}
@@ -245,7 +375,7 @@ function LifeQuestDemo({ lang }) {
   let t = h[q] ? q : 0;
   let n = Array.isArray(k) ? k : [];
   return (
-    <div className="lab-demo-screen">
+    <div className="lab-demo-screen" data-glow="open">
       <div className="lab-displayline">
         <span>{tr('Mai cél', 'Today’s goal')[lang]}</span>
         <span>
@@ -320,7 +450,7 @@ function PracticeJournalDemo({ lang }) {
     }
   };
   return (
-    <div className="lab-demo-screen">
+    <div className="lab-demo-screen" data-glow="open">
       <div className="lab-displayline">
         <span>{tr('Saját repertoár', 'My repertoire')[lang]}</span>
         <span>{say(w.label.position, { n: t.length, total: 20 })}</span>
@@ -416,7 +546,7 @@ function FingeringDemo({ lang }) {
   let t = q === 1 ? 1 : 0;
   let n = Array.isArray(k) && k.length === 2 && k.every((e) => Array.isArray(e) && e.length === 8) ? k : g;
   return (
-    <div className="lab-demo-screen">
+    <div className="lab-demo-screen" data-glow="open">
       <div className="lab-displayline">
         <span>{tr('Manuál', 'Manual')[lang]}</span>
         <span>{w.label.music.keyCMajor}</span>
@@ -433,7 +563,7 @@ function FingeringDemo({ lang }) {
           <button
             type="button"
             data-black={[0, 1, 3, 4, 5].includes(r)}
-            aria-label={n[t][r] + a + ' · ' + a + (r === 7 ? '5' : '4') + ' · ' + say(w.label.music.finger, { n: n[t][r] })}
+            aria-label={a + (r === 7 ? '5' : '4') + ' · ' + say(w.label.music.finger, { n: n[t][r] })}
             onClick={() => i(n.map((e, a) => (a === t ? e.map((e, t) => (t === r ? (e % 5) + 1 : e)) : e)))}
             key={r}
           >
@@ -476,7 +606,7 @@ function FocusDemo({ lang }) {
   }, [o, k.until, t, s]);
   let h = (e) => s({ total: e, left: e, until: 0 });
   return (
-    <div className="lab-demo-screen lab-timer">
+    <div className="lab-demo-screen lab-timer" data-glow="open">
       <div className="lab-displayline">
         <span>{tr('Fókuszidő', 'Focus time')[lang]}</span>
         <span>{o ? w.status.inProgress : tr('Csendes mód', 'Silent mode')[lang]}</span>
@@ -538,5 +668,5 @@ function LabDemo({ id: e, lang }) {
   }
 }
 
-export { Reduction };
+export { Reduction, ReductionScore };
 export default LabDemo;

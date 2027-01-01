@@ -1,4 +1,5 @@
 import '@/styles/artist.css';
+import '@/styles/concerts.css';
 import ConcertsPage from '@/components/ConcertsPage';
 import { metadataFor } from '@/lib/page';
 

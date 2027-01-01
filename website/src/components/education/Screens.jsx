@@ -1,14 +1,14 @@
 'use client';
-import { useState } from 'react';
 import { pick, ui } from '@/i18n';
+import { useAddress } from '@/lib/keep';
 
 export function Shot({ name, lang, alt, phone, caption }) {
   const src = `/images/education/irz-${name}-${lang}.webp`;
   const [w, h] = phone ? [768, 1600] : [1920, 1200];
   return (
-    <figure className={phone ? 'edu-shot phone' : 'edu-shot'}>
-      <a href={src} target="_blank" rel="noopener" aria-label={`${alt} (${ui(lang).a11y.fullSizeNewTab})`}>
-        <img src={src} width={w} height={h} alt={alt} loading="lazy" decoding="async" />
+    <figure className={phone ? 'edu-shot phone' : 'edu-shot'} data-reveal={phone ? undefined : 'mask'}>
+      <a href={src} target="_blank" rel="noopener" aria-label={`${alt} (${ui(lang).a11y.fullSizeNewTab})`} data-tilt={phone ? 5 : 2.5} data-glow="">
+        <img src={src} width={w} height={h} alt={alt} loading="lazy" decoding="async" data-reveal={phone ? 'zoom' : undefined} />
       </a>
       {caption && <figcaption>{caption}</figcaption>}
     </figure>
@@ -63,8 +63,10 @@ export default function Screens({ lang }) {
       ],
     },
   ];
-  const [id, setId] = useState('student');
-  const view = views.find((v) => v.id === id);
+  // Which view is open stays in the address, so the other language shows the same one.
+  const [kept, setId] = useAddress('view', 'student');
+  const view = views.find((v) => v.id === kept) ?? views[0];
+  const id = view.id;
   return (
     <div>
       <div className="lab-switches" role="group" aria-label={t('Melyik nézetet mutassam?', 'Which view would you like to see?')}>

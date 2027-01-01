@@ -280,6 +280,21 @@
   color: #e7e2d7;
   margin-bottom: 1.2rem;
 }
+/* Side by side the two bars would be too small to follow on a phone: there the second stands under the first. */
+.lab-score-narrow {
+  display: none;
+}
+@media (max-width: 620px) {
+  .lab-score-wide {
+    display: none;
+  }
+  .lab-score-narrow {
+    display: block;
+    max-width: 24rem;
+    max-height: none;
+    margin-inline: auto;
+  }
+}
 .lab-switches {
   display: flex;
   flex-wrap: wrap;
@@ -671,9 +686,682 @@
     justify-self: start;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .ed-article-row h3,
-  .ed-project-row h3 {
-    transition: none;
+/* At rest (the visitor's own switch, html[data-motion]): a row answers with its colour and its line, and nothing slides. */
+[data-motion='off'] :is(.ed-article-row, .ed-project-row):is(:hover, :focus-visible) :is(h3, .ed-row-arrow),
+[data-motion='off'] .ed-onward-step:is(:hover, :focus-visible) strong {
+  transform: none;
+}
+
+/* The way onwards at the foot of a page: the one before and the one after, side by side. */
+.ed-onward {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: clamp(3rem, 6vw, 5.5rem);
+  border-block: 1px solid var(--ed-rule);
+}
+.ed-onward-step {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 0.4rem;
+  min-height: 7.5rem;
+  padding: clamp(1.3rem, 2.6vw, 2.4rem) clamp(0.9rem, 2.4vw, 2.4rem) clamp(1.3rem, 2.6vw, 2.4rem) 0;
+}
+.ed-onward-next {
+  padding-inline: clamp(0.9rem, 2.4vw, 2.4rem) 0;
+  border-left: 1px solid var(--ed-rule);
+  text-align: right;
+}
+.ed-onward-way {
+  color: var(--ed-gold);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.ed-onward-step strong {
+  display: block;
+  font: 500 clamp(1.5rem, 2.6vw, 2.5rem) / 1.12 var(--ed-serif);
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  transition:
+    color 0.4s,
+    transform 0.8s var(--arrive);
+}
+.ed-onward-step small {
+  color: var(--ed-dim);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.ed-onward-step:is(:hover, :focus-visible) strong {
+  color: var(--gold-light);
+  transform: translateX(-10px);
+}
+.ed-onward-next:is(:hover, :focus-visible) strong {
+  transform: translateX(10px);
+}
+.ed-onward-step:focus-visible {
+  outline-offset: -2px;
+}
+.ed-onward-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.1rem;
+}
+.ed-onward-foot .ed-index-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0;
+}
+.ed-onward-count {
+  color: var(--ed-dim);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 620px) {
+  .ed-onward {
+    grid-template-columns: minmax(0, 1fr);
   }
+  .ed-onward-step {
+    min-height: 0;
+    padding-inline: 0;
+  }
+  .ed-onward-next {
+    border-left: 0;
+    border-top: 1px solid var(--ed-rule);
+  }
+}
+/* Under a finger every control is at least 44 px high. */
+@media (pointer: coarse) {
+  .lab-switches button,
+  .lab-button {
+    min-height: 44px;
+  }
+  .lab-text-button,
+  .ed-back,
+  .ed-index-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+  }
+  .ed-search input,
+  .lab-steps label {
+    min-height: 44px;
+  }
+  .lab-log button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .ed-capture summary,
+  .lab-deferred summary {
+    padding-block: 0.65rem;
+  }
+}
+
+/* The map of ideas: a sky of stars for whoever looks, a list of links for whoever reads or listens. */
+.ed-map {
+  /* The foot below takes its own height out of the space under the map. */
+  margin-bottom: max(0px, clamp(4.5rem, 9vw, 9rem) - 8.5rem);
+}
+.ed-map-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+  gap: clamp(1.5rem, 5vw, 6rem);
+  align-items: end;
+}
+.ed-map-head h2.section-title {
+  margin-bottom: 0;
+}
+.ed-map-caption {
+  display: grid;
+  align-content: end;
+  min-height: 7.4rem;
+}
+.ed-map-caption .ed-type {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+.ed-map-caption p {
+  margin: 0;
+  color: #eadfca;
+  font: italic 400 clamp(1.15rem, 1.5vw, 1.42rem) / 1.32 var(--ed-serif);
+}
+.ed-map-caption p.ed-map-hint {
+  color: var(--ed-dim);
+  font: 400 0.9rem/1.65 var(--sans);
+}
+.ed-map-caption > div {
+  animation: ed-said 0.5s var(--settle) backwards;
+}
+@keyframes ed-said {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.ed-map-field {
+  --column: 0;
+  --ring: 7px;
+  position: relative;
+  margin-top: clamp(1rem, 2.4vw, 2.4rem);
+}
+.ed-map-field ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ed-map-sky,
+.ed-map-thread {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+.ed-map-sky line,
+.ed-map-thread path {
+  fill: none;
+  stroke: #c6a46c;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.36;
+  transition: opacity 0.5s;
+}
+.ed-map-field[data-active] :is(.ed-map-sky line, .ed-map-thread path) {
+  opacity: 0.12;
+}
+.ed-map-field :is(.ed-map-sky line, .ed-map-thread path)[data-lit] {
+  stroke: #f3dcb0;
+  opacity: 1;
+}
+.ed-map-field li {
+  transition: opacity 0.5s;
+}
+.ed-map-field[data-active] li:not([data-lit]) {
+  opacity: 0.36;
+}
+.ed-map-field a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: #f1f1f3;
+}
+.ed-map-field a:focus-visible {
+  outline-offset: 1px;
+}
+.ed-map-star {
+  position: absolute;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #fff4dc, #e4c594 46%, #b28c55);
+  box-shadow: 0 0 calc(var(--d) * 1.5) rgba(228, 197, 148, 0.5);
+  transition: transform 0.7s var(--arrive);
+}
+/* The ring of the star that is looked at. */
+.ed-map-star::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border: 1px solid rgba(243, 220, 176, 0.85);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.55);
+  transition:
+    opacity 0.4s,
+    transform 0.7s var(--arrive);
+}
+li[data-lit] > a > .ed-map-star {
+  transform: scale(1.22);
+}
+li[data-lit='self'] > a > .ed-map-star::after {
+  opacity: 1;
+  transform: none;
+}
+/* A topic already opened is a double star: told by its shape, and in words to a screen reader. */
+li[data-read] > a > .ed-map-star {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 3px rgba(228, 197, 148, 0.75),
+    0 0 calc(var(--d) * 1.5) rgba(228, 197, 148, 0.5);
+}
+.ed-map-name {
+  display: block;
+  font: 500 1.3rem/1.14 var(--ed-serif);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  transition: color 0.4s;
+}
+.ed-map-theme {
+  display: block;
+  margin-top: 0.32em;
+  color: var(--ed-gold);
+  font-size: 0.62rem;
+  line-height: 1.4;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.ed-map-field :is(a:hover, li[data-lit='self'] > a) .ed-map-name {
+  color: var(--gold-light);
+}
+/* Only a pointer can rest on a star, and only keys have a focus to answer: under a finger that part of the hint
+   and the foot are left out. */
+@media (hover: none), (pointer: coarse) {
+  .ed-map-rest,
+  .ed-map-foot {
+    display: none;
+  }
+  .ed-map {
+    margin-bottom: clamp(4.5rem, 9vw, 9rem);
+  }
+}
+/* What the star under the keyboard's focus asks, and how to walk on. It is said at the foot of the map and stays at
+   the lower edge of the window while that foot is still below it, so it is in sight wherever the star stands. */
+.ed-map-foot {
+  position: sticky;
+  bottom: 0.9rem;
+  z-index: 3;
+  height: 8.5rem;
+  pointer-events: none;
+}
+/* A star that takes the focus stops above the place where the foot may stand. */
+.ed-map-field a {
+  scroll-margin-bottom: 10.5rem;
+}
+.ed-map-foot > div {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: max-content;
+  max-width: min(100%, 44rem);
+  padding: 0.85rem 1.2rem 0.8rem;
+  border: 1px solid var(--ed-rule);
+  border-left: 2px solid var(--ed-gold);
+  background: rgba(12, 14, 17, 0.94);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+  animation: ed-said 0.4s var(--settle) backwards;
+}
+.ed-map-foot p {
+  margin: 0;
+}
+.ed-map-asked {
+  color: #eadfca;
+  font: italic 400 clamp(1.08rem, 1.4vw, 1.3rem) / 1.32 var(--ed-serif);
+}
+.ed-map-asked .ed-type {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-style: normal;
+}
+.ed-map-foot .ed-map-keys {
+  margin-top: 0.5rem;
+  color: var(--ed-dim);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+/* Seen for the first time, the stars come out one after the other and the lines follow them. */
+html:not([data-motion='off']) .ed-map-field[data-sky='wait'] :is(a, line, path) {
+  opacity: 0;
+}
+.ed-map-field[data-sky='in'] a {
+  animation: ed-star-name 1s calc(var(--n) * 70ms) var(--settle) backwards;
+}
+.ed-map-field[data-sky='in'] .ed-map-star {
+  animation: ed-star 1.3s calc(var(--n) * 70ms) var(--arrive) backwards;
+}
+.ed-map-field[data-sky='in'] :is(line, path) {
+  animation: ed-star-name 1.4s calc(0.55s + var(--n, 0) * 45ms) var(--settle) backwards;
+}
+@keyframes ed-star-name {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ed-star {
+  from {
+    transform: scale(0);
+  }
+}
+
+@media (min-width: 1100px) {
+  /* The sky: every star at its place, its name on the side the layout found free. */
+  .ed-map-field {
+    container-type: inline-size;
+    aspect-ratio: var(--ratio);
+  }
+  .ed-map-field::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(42% 52% at 50% 48%, rgba(198, 164, 108, 0.075), transparent);
+    pointer-events: none;
+  }
+  .ed-map-sky {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .ed-map-thread {
+    display: none;
+  }
+  .ed-map-field li {
+    --d: max(7px, calc(var(--star) * 0.2cqw));
+    --gap: 0.85cqw;
+    position: absolute;
+    left: calc(var(--x) * 0.1%);
+    top: calc(var(--y) / var(--h) * 100%);
+  }
+  .ed-map-field a {
+    position: absolute;
+    width: max-content;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .ed-map-name {
+    max-width: calc(var(--wide) * 0.1cqw + 6px);
+    font-size: clamp(0.94rem, 1.62cqw, 1.45rem);
+  }
+  /* In a field so narrow that the small line has reached its smallest size, it may break rather than push its name out. */
+  .ed-map-theme {
+    max-width: calc(var(--wide) * 0.1cqw + 6px);
+    font-size: clamp(0.56rem, 0.76cqw, 0.66rem);
+    text-wrap: balance;
+  }
+  li[data-place='e'] > a {
+    left: calc(var(--d) / -2 - var(--ring));
+    top: 0;
+    padding: var(--ring) var(--ring) var(--ring) calc(var(--d) + var(--ring) + var(--gap));
+    transform: translateY(-50%);
+  }
+  li[data-place='e'] .ed-map-star {
+    left: var(--ring);
+    top: calc(50% - var(--d) / 2);
+  }
+  li[data-place='w'] > a {
+    right: calc(var(--d) / -2 - var(--ring));
+    top: 0;
+    align-items: flex-end;
+    padding: var(--ring) calc(var(--d) + var(--ring) + var(--gap)) var(--ring) var(--ring);
+    text-align: right;
+    transform: translateY(-50%);
+  }
+  li[data-place='w'] .ed-map-star {
+    right: var(--ring);
+    top: calc(50% - var(--d) / 2);
+  }
+  li[data-place='s'] > a {
+    left: 0;
+    top: calc(var(--d) / -2 - var(--ring));
+    justify-content: flex-start;
+    align-items: center;
+    padding: calc(var(--d) + var(--ring) + var(--gap) * 0.8) var(--ring) var(--ring);
+    text-align: center;
+    transform: translateX(-50%);
+  }
+  li[data-place='s'] .ed-map-star {
+    left: calc(50% - var(--d) / 2);
+    top: var(--ring);
+  }
+  li[data-place='n'] > a {
+    left: 0;
+    bottom: calc(var(--d) / -2 - var(--ring));
+    justify-content: flex-end;
+    align-items: center;
+    padding: var(--ring) var(--ring) calc(var(--d) + var(--ring) + var(--gap) * 0.8);
+    text-align: center;
+    transform: translateX(-50%);
+  }
+  li[data-place='n'] .ed-map-star {
+    left: calc(50% - var(--d) / 2);
+    bottom: var(--ring);
+  }
+  /* Under or over its star, but begun (…-e) or ended (…-w) just past it instead of centred. */
+  li:is([data-place='s-e'], [data-place='s-w'], [data-place='n-e'], [data-place='n-w']) > a {
+    --in: calc(1.4cqw + var(--ring));
+  }
+  li:is([data-place='s-e'], [data-place='s-w']) > a {
+    top: calc(var(--d) / -2 - var(--ring));
+    justify-content: flex-start;
+    padding: calc(var(--d) + var(--ring) + var(--gap) * 0.8) var(--ring) var(--ring);
+  }
+  li:is([data-place='n-e'], [data-place='n-w']) > a {
+    bottom: calc(var(--d) / -2 - var(--ring));
+    justify-content: flex-end;
+    padding: var(--ring) var(--ring) calc(var(--d) + var(--ring) + var(--gap) * 0.8);
+  }
+  li:is([data-place='s-e'], [data-place='n-e']) > a {
+    left: calc(var(--in) * -1);
+  }
+  li:is([data-place='s-w'], [data-place='n-w']) > a {
+    right: calc(var(--in) * -1);
+    align-items: flex-end;
+    text-align: right;
+  }
+  li:is([data-place='s-e'], [data-place='n-e']) .ed-map-star {
+    left: calc(var(--in) - var(--d) / 2);
+  }
+  li:is([data-place='s-w'], [data-place='n-w']) .ed-map-star {
+    right: calc(var(--in) - var(--d) / 2);
+  }
+  li:is([data-place='s-e'], [data-place='s-w']) .ed-map-star {
+    top: var(--ring);
+  }
+  li:is([data-place='n-e'], [data-place='n-w']) .ed-map-star {
+    bottom: var(--ring);
+  }
+  /* At a corner the name begins a little way off the middle of the star, downwards or upwards and to one side. */
+  li:is([data-place='se'], [data-place='sw'], [data-place='ne'], [data-place='nw']) > a {
+    --off: calc(var(--d) / 2 + var(--ring) + 0.9cqw);
+  }
+  li[data-place='se'] > a {
+    left: calc(var(--d) / -2 - var(--ring));
+    top: calc(var(--d) / -2 - var(--ring));
+    justify-content: flex-start;
+    padding: var(--off) var(--ring) var(--ring) var(--off);
+  }
+  li[data-place='se'] .ed-map-star {
+    left: var(--ring);
+    top: var(--ring);
+  }
+  li[data-place='sw'] > a {
+    right: calc(var(--d) / -2 - var(--ring));
+    top: calc(var(--d) / -2 - var(--ring));
+    justify-content: flex-start;
+    align-items: flex-end;
+    padding: var(--off) var(--off) var(--ring) var(--ring);
+    text-align: right;
+  }
+  li[data-place='sw'] .ed-map-star {
+    right: var(--ring);
+    top: var(--ring);
+  }
+  li[data-place='ne'] > a {
+    left: calc(var(--d) / -2 - var(--ring));
+    bottom: calc(var(--d) / -2 - var(--ring));
+    justify-content: flex-end;
+    padding: var(--ring) var(--ring) var(--off) var(--off);
+  }
+  li[data-place='ne'] .ed-map-star {
+    left: var(--ring);
+    bottom: var(--ring);
+  }
+  li[data-place='nw'] > a {
+    right: calc(var(--d) / -2 - var(--ring));
+    bottom: calc(var(--d) / -2 - var(--ring));
+    justify-content: flex-end;
+    align-items: flex-end;
+    padding: var(--ring) var(--off) var(--off) var(--ring);
+    text-align: right;
+  }
+  li[data-place='nw'] .ed-map-star {
+    right: var(--ring);
+    bottom: var(--ring);
+  }
+}
+@media (max-width: 1099.98px) {
+  /* The column: the same stars one under the other, related ones close together, and arcs for the lines. */
+  .ed-map-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .ed-map-caption {
+    min-height: 0;
+  }
+  .ed-map-field {
+    --column: 1;
+    --line: 4.5rem;
+    padding-left: 4rem;
+  }
+  .ed-map-sky {
+    display: none;
+  }
+  .ed-map-thread {
+    left: 0;
+    top: 0;
+    width: 4rem;
+    height: calc(var(--rows) * var(--line));
+  }
+  .ed-map-field li {
+    --d: calc(var(--star) * 1.9px + 2px);
+    position: relative;
+    height: var(--line);
+  }
+  .ed-map-field a {
+    height: 100%;
+    padding-left: 0.35rem;
+  }
+  .ed-map-star {
+    left: calc(-1.25rem - var(--d) / 2);
+    top: calc(50% - var(--d) / 2);
+  }
+  .ed-map-name {
+    font-size: clamp(1.12rem, 4.6vw, 1.3rem);
+  }
+}
+
+/* The journal remembers what has been opened, and shows where a search has found its word. */
+.ed-read {
+  margin-left: 0.9em;
+  padding-left: 0.9em;
+  border-left: 1px solid var(--ed-rule);
+  color: var(--ed-dim);
+}
+.ed-chapter mark {
+  background: rgba(228, 197, 148, 0.2);
+  box-shadow: 0 1px 0 var(--gold-light);
+  color: inherit;
+}
+.ed-article-row p.ed-found {
+  margin-top: 0.55rem;
+  padding-left: 0.9rem;
+  border-left: 1px solid var(--ed-gold);
+  color: #e1d7c2;
+  font: italic 400 1.12rem/1.4 var(--ed-serif);
+}
+.ed-search {
+  position: relative;
+}
+.ed-key,
+.ed-onward-keys kbd {
+  display: grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding-inline: 0.3rem;
+  border: 1px solid #5f5c54;
+  border-radius: 3px;
+  color: var(--ed-dim);
+  font: 500 0.7rem/1 var(--sans);
+}
+.ed-key {
+  pointer-events: none;
+}
+/* Under a topic: the two keys that turn the page, with the word that says so. A hint, not a pair of buttons. */
+.ed-onward-keys {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--ed-dim);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.ed-onward-keys span {
+  margin-right: 0.35rem;
+}
+/* A key to press is shown only where there are keys. */
+@media (hover: none), (pointer: coarse) {
+  .ed-key,
+  .ed-onward-keys {
+    display: none;
+  }
+}
+.ed-search:focus-within .ed-key {
+  display: none;
+}
+.ed-read-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 1.2rem;
+  min-height: 2.75rem;
+  margin: 1.1rem 0 0;
+  color: var(--ed-dim);
+  font-size: 0.83rem;
+  line-height: 1.6;
+}
+
+/* A topic's page: where it stands among the ten, then its question, large and alone. */
+.ed-reading-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+.ed-reading-head p {
+  margin: 0;
+}
+.ed-trail {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 10px;
+  margin: 0.8rem 0 clamp(2rem, 4vw, 3.4rem);
+}
+.ed-trail i {
+  flex: 1 1 0;
+  height: 1px;
+  background: rgba(205, 195, 174, 0.3);
+}
+.ed-trail i[data-read] {
+  height: 3px;
+  background: rgba(208, 177, 129, 0.62);
+}
+/* This one stands up from the line, so that it is told apart by its shape as well. */
+.ed-trail i[data-here] {
+  height: 7px;
+  background: linear-gradient(var(--gold-light), var(--ed-gold));
+}
+.ed-prose.ed-question {
+  color: #f0e3ca;
+  font: italic 400 clamp(1.75rem, 3.3vw, 3.1rem) / 1.2 var(--ed-serif);
+  letter-spacing: -0.015em;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.ed-question p {
+  margin: 0;
+}
+/* A word with a hyphen in it („jut-e”) is not broken at the hyphen. */
+.ed-question .reading span {
+  display: inline-block;
+}
+.ed-next .eyebrow {
+  margin-bottom: 0.9rem;
+}
+.ed-next h2.section-title {
+  margin-bottom: 0.7em;
 }

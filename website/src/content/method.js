@@ -15,7 +15,7 @@ const method = [
       hu: [
         'A legtöbben egy-egy darab miatt kezdünk hangszeren tanulni. Hallunk valamit, ami megérint, és szeretnénk, ha egyszer a mi kezünk alatt szólalna meg. A tanítás egyik legfontosabb feladatának azt tartom, hogy ez az első vonzódás ne vesszen el a gyakorlatok, a szabályok és a kötelező darabok között.',
         'Ezért a repertoár nálam a kiindulópont, és nem jutalom a tanulás végén. A műből nőnek ki a technikai feladatok, rajta keresztül értjük meg a harmóniát, az anyagából kezdünk rögtönözni és írni, és rajta tanulunk meg figyelmesebben hallani. Így minden gyakorlatnak van helye és oka: a tanítvány tudja, melyik zenéért dolgozik vele.',
-        'A tanárt útitársnak látom. Ismeri a terepet, pontosan megnevezi, amit hall, és szól, ha egy út kerülő. Arról, hogy merre és milyen tempóban megyünk tovább, továbbra is közösen döntünk.',
+        'A tanárt útitársnak látom. Ismeri a terepet, pontosan megnevezi, amit hall, és szól, ha egy út kerülő. Arról viszont, hogy merre és milyen tempóban megyünk tovább, közösen döntünk.',
         'A fejlődést zenei kérdésekkel mérem. Mit hall meg a tanítvány abból, ami fölött korábban elsiklott? Meg tudja-e mondani, miért feszül meg egy hang? Végig tudja-e vinni a művet megállás nélkül? Hozzá mer-e nyúlni ahhoz, amit megtanult? Az órák száma ezek közül egyikre sem felel.',
       ],
       en: [
@@ -96,7 +96,7 @@ const method = [
             'Hogyan készült? Megkeressük, milyen döntések vannak a hangok mögött, aztán mi is döntünk: más harmóniát teszünk a dallam alá, új szólamot írunk, befejezünk egy félbehagyott gondolatot.',
           ],
           [
-            'Improvizáció és kreatív alkalmazás',
+            'Improvizáció és kreatív felhasználás',
             'Mit tudok kezdeni vele? A mű akkordmenetéből, motívumából vagy figurájából rögtönzés, átmenet, előjáték lesz. Ami a kottában kész, az a kéz alatt újra anyaggá válik.',
           ],
           [
@@ -119,14 +119,14 @@ const method = [
           ],
           [
             'Improvisation and creative use',
-            'What can I do with it? The chord progression, a motif or a figure of the piece turns into an improvisation, a transition, a prelude. What is finished on the page becomes raw material again under the hands.',
+            'What can I do with it? The chord progression, a motif or a figure from the piece turns into an improvisation, a transition, a prelude. What is finished on the page becomes raw material again under the hands.',
           ],
           [
             'Ear training and musical analysis',
             'What do I hear in it? We listen for harmonic functions, cadences, voice entries and formal boundaries, first in the piece we are playing and only then in the score.',
           ],
         ],
-        'Take a single cadence. I play it and look for a good fingering. I understand which note creates the tension and where it resolves. I transpose it to another key and write it out differently. I improvise a four-bar idea that ends in the same way. In the end I recognise it by ear in another piece. The same few notes have taught me something four times, and by the fourth they are mine.',
+        'Take a single cadence. I play it and look for a good fingering. I understand which note creates the tension and where it resolves. I transpose it to another key and write it out differently. I improvise a four-bar idea that ends in the same way. Finally, I recognise it by ear in another piece. The same few notes have taught me something four times, and by the fourth they are mine.',
         'The balance of the four perspectives changes from piece to piece and from one period to the next. In some weeks a performance puts playing first; in others improvisation carries the lesson. I aim for balance over the longer term. On any given day, one good question is enough.',
       ],
     },
@@ -147,7 +147,7 @@ const method = [
       ],
       en: [
         'Someone learning to speak tries to make a sentence with their second word. In music we often spend years repeating the sentences of others. I would like students to say something of their own as early as possible, with whatever notes they happen to know, even if it is only two bars long.',
-        'For me, freedom begins to work within limits. A blank page seldom helps; a chord progression, a rhythm or a constraint helps a great deal. Improvisation tasks therefore set out from the piece at hand: the same bass with another melody, the same theme in the minor, the same opening with a different ending.',
+        'For me, freedom starts to work only within limits. A blank page seldom helps; a chord progression, a rhythm or a constraint helps a great deal. Improvisation tasks therefore set out from the piece at hand: the same bass with another melody, the same theme in the minor, the same opening with a different ending.',
         'There is freedom in performance too. A tempo, a registration or a phrasing becomes our own once we have tried at least two others. In lessons I often ask for the same phrase in several ways, and afterwards we talk about what each of them said.',
         'Sketches, half-finished ideas and mistakes are part of the work. We record improvisations and keep them, without marks. What matters is being able to return to them.',
       ],
@@ -164,7 +164,7 @@ const method = [
       hu: [
         'Két ember ugyanazt a fúgát egészen másképp tanulja meg. Az egyik a kezében érzi először, a másik a fülével vagy a szerkezet felől talál bele. A személyre szabás ezért nálam a belépési ponttal kezdődik: hol nyílik ki ez a mű éppen ennek az embernek?',
         'A második kérdés a nap. Mennyi idő van, mennyi az energia, mi foglalkoztat most? Tíz fáradt percre más feladat való, mint egy kipihent szombat délelőttre. Mindkettőből lehet értelmes zenei találkozás, ha a feladat hozzájuk igazodik.',
-        'Az IRZ-platform ebben azzal segít, hogy a megadott idő, energia és kedv, valamint a művek állapota alapján néhány lépést ajánl. Mindegyik mellett ott áll, miért éppen azt javasolja. Az ajánlás elfogadható, kicserélhető vagy figyelmen kívül hagyható: a rendszer egyiket sem rója fel, és nem számolja a kihagyott napokat.',
+        'Az IRZ-platform ebben azzal segít, hogy a megadott idő, energia és kedv, valamint a művek állapota alapján néhány lépést ajánl. Mindegyik mellett ott áll, miért éppen azt javasolja. A javaslat elfogadható, kicserélhető vagy figyelmen kívül hagyható: a rendszer egyiket sem rója fel, és nem számolja a kihagyott napokat.',
         'A haladást több irányban nézzük: technikai biztonság, folyamatosság, interpretáció, harmóniai megértés, hallási felismerés, felhasználhatóság a rögtönzésben és a zeneszerzésben, memória, hosszú távú stabilitás. Külön látszik, mi a tanítvány saját értékelése, mit mutat egy felvétel, és mi csupán a rendszer becslése. Egyetlen összesített pontszám eltakarná azt, amiről beszélni érdemes.',
       ],
       en: [
@@ -179,7 +179,7 @@ const method = [
     id: 'ai',
     title: { hu: 'A mesterséges intelligencia szerepe a zenepedagógiában', en: 'The role of artificial intelligence in music teaching' },
     lead: {
-      hu: 'A mesterséges intelligenciát segédeszköznek tekintem a tanulás körül. A zenei ítélet az embereké marad.',
+      hu: 'A mesterséges intelligenciát a tanulás segédeszközének tekintem. A zenei ítélet az embereké marad.',
       en: 'I regard artificial intelligence as an aid to learning. Musical judgement stays with people.',
     },
     body: {
@@ -200,7 +200,7 @@ const method = [
   {
     id: 'lifequest',
     title: { hu: 'A LifeQuest-elv', en: 'The LifeQuest principle' },
-    quote: { hu: 'Ne a motivációt erőltesd, alakítsd át a környezetet!', en: 'Don’t force motivation. Reshape the environment.' },
+    quote: { hu: 'Ne a motivációt erőltesd: alakítsd át a környezetet!', en: 'Don’t force motivation. Reshape the environment.' },
     lead: {
       hu: 'Ha nehéz elkezdeni a gyakorlást, először a körülményeket nézem meg, és csak azután a szorgalmat.',
       en: 'When it is hard to begin practising, I look at the circumstances first and at diligence only afterwards.',
@@ -272,7 +272,7 @@ const method = [
       en: [
         'Dividing music into subjects makes sense. It creates order and allows each area to be studied in depth. The difficulty begins where students are left to put the parts together by themselves. They know the rule for the Neapolitan sixth but do not notice it in their own piece. They play a fugue beautifully but have never tried to write two voices side by side.',
         'Integrated thinking changes where the question arises. A concept comes up when the piece shows it, and we try it at once: at the instrument, by ear and on paper. Systematic order comes afterwards: what has appeared in three pieces is given a name and a place.',
-        'In this way students slowly draw a map of their own. They see that the cadence of a Bach chorale, the middle section of a Romantic toccata and their own improvisation are built from the same building block. To me this is one of the finest forms of musical culture: knowledge that connects.',
+        'In this way students slowly draw a map of their own. They see that the cadence of a Bach chorale, the middle section of a Romantic toccata and their own improvisation are made from the same building block. To me this is one of the finest forms of musical culture: knowledge that connects.',
         'This work sits comfortably alongside formal studies. For those who attend a music school or conservatoire, it can help to bring together, within a single piece, what they learn in separate subjects.',
       ],
     },

@@ -1,0 +1,444 @@
+/* What the music chapter and the page of the composition add to the shared look (artist.css). */
+
+/* The composition: one sky for the whole story. The storm stays in the window while the words pass in front of it. */
+.storm-film {
+  position: relative;
+  isolation: isolate;
+  margin-top: calc(var(--bar) * -1);
+}
+.storm-film > .mast {
+  margin-top: 0;
+}
+/* Where the canvas cannot show the picture, the picture itself stays in the window, as the stage would hold it. */
+.storm-film > .scene img {
+  position: sticky;
+  inset: 0 auto auto 0;
+  height: 100vh;
+  height: 100lvh;
+  -webkit-mask-image: linear-gradient(#000 64%, transparent);
+  mask-image: linear-gradient(#000 64%, transparent);
+}
+.storm-film > .scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* Nothing at the lower end: there the picture goes out by itself, and the lines in the margin must not be cut. */
+  background:
+    linear-gradient(180deg, rgba(8, 9, 12, 0.55), transparent 22svh),
+    linear-gradient(90deg, rgba(8, 9, 12, 0.84), rgba(8, 9, 12, 0.56) 38%, transparent 76%);
+}
+.storm-hint {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: #d7cdbb;
+  font: 500 10px/1.4 var(--sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: color 0.3s;
+}
+.storm-hint:hover {
+  color: var(--gold-light);
+}
+.storm-hint > span:first-child {
+  width: 24px;
+  height: 1px;
+  background: var(--gold);
+  opacity: 0.72;
+}
+[data-motion='on'] .storm-hint svg {
+  animation: storm-fall 2.6s var(--settle) infinite;
+}
+.storm-beat {
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  padding-block: 14svh;
+  /* The film has no band at its top to keep clear of: a beat that is asked for fills the window from its very edge,
+     so the room every page leaves above a target (scroll-padding-top in base.css) is taken back here. */
+  scroll-margin-top: -90px;
+}
+.storm-beat-after {
+  min-height: 84svh;
+  padding-bottom: 26svh;
+}
+.storm-copy {
+  max-width: min(100%, 660px);
+  text-shadow: 0 1px 26px rgba(8, 9, 12, 0.8);
+}
+/* A heading whose words come up one after the other does so as a copy laid over it: the copy keeps its place until it has gone. */
+.ap-page h2[data-reveal='words'] {
+  position: relative;
+}
+.storm-copy h2 {
+  margin: 0 0 clamp(20px, 2.4vw, 34px);
+  color: #faf6ef;
+  font-size: clamp(42px, 4.65vw, 76px);
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+}
+.storm-lead .reading {
+  margin: 0;
+  color: #f1ece2;
+  font: 400 clamp(27px, 2.9vw, 44px)/1.25 var(--serif);
+}
+.storm-beat-after .storm-copy {
+  max-width: 540px;
+  margin-left: clamp(0px, 13vw, 210px);
+}
+.storm-rule {
+  display: block;
+  width: 64px;
+  height: 1px;
+  margin-bottom: 28px;
+  background: var(--gold);
+  transform-origin: 0 50%;
+}
+.storm-prose {
+  margin: 0;
+  color: #e2dccf;
+  font-size: clamp(16px, 1.35vw, 20px);
+  line-height: 1.75;
+}
+/* The line before the second thought draws itself as it comes up the window. */
+@supports (animation-timeline: view()) {
+  [data-motion='on'] .storm-rule {
+    animation: storm-draw linear both;
+    animation-timeline: view();
+    animation-range: entry 60% cover 42%;
+  }
+}
+@keyframes storm-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes storm-fall {
+  0%,
+  35% {
+    transform: none;
+    opacity: 1;
+  }
+  65% {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  66% {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+}
+
+/* After the film: what belongs to the project, and two quiet ways onwards. */
+.storm-body {
+  padding-top: clamp(24px, 3vw, 48px);
+}
+.storm-materials .ap-prose {
+  margin-bottom: 0;
+}
+.ap-interest-list.storm-kinds {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 26px 0 0;
+}
+.storm-recordings {
+  display: grid;
+  gap: 18px;
+  margin-top: clamp(34px, 4.4vw, 64px);
+}
+.storm-onward {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 28px);
+  margin-top: clamp(50px, 6vw, 94px);
+  padding-top: clamp(42px, 5vw, 66px);
+  border-top: 1px solid var(--ap-line);
+}
+.storm-door {
+  position: relative;
+  display: grid;
+  align-content: end;
+  min-height: clamp(180px, 17vw, 250px);
+  padding: clamp(22px, 2.6vw, 38px);
+  background: linear-gradient(140deg, rgba(23, 25, 24, 0.72), rgba(14, 16, 20, 0.5));
+  border: 1px solid var(--ap-line);
+}
+.storm-door:hover {
+  border-color: rgba(198, 164, 108, 0.62);
+}
+.storm-door h2 {
+  margin: 0 0 10px;
+  color: #f5f2eb;
+  font-size: clamp(34px, 3.5vw, 58px);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+}
+.storm-key {
+  margin: 0 0 14px;
+  color: #dec293;
+  font: 600 10px/1.5 var(--sans);
+  letter-spacing: 0.21em;
+  text-transform: uppercase;
+}
+.storm-door p:not(.storm-key) {
+  margin: 0;
+  color: var(--ap-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.storm-door p a {
+  color: #e5c595;
+}
+/* The whole door leads where its link leads, and shows the focus of the link as its own. */
+.storm-door a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.storm-door a:focus-visible {
+  outline: none;
+}
+.storm-door:has(a:focus-visible) {
+  outline: 2px solid #e7c68c;
+  outline-offset: 4px;
+}
+.storm-door > svg {
+  position: absolute;
+  top: clamp(22px, 2.6vw, 38px);
+  right: clamp(22px, 2.6vw, 38px);
+  color: var(--ap-gold);
+  transition: transform 0.6s var(--arrive);
+}
+.storm-door:hover > svg {
+  transform: translate(4px, -4px);
+}
+
+@media (max-aspect-ratio: 4/5) {
+  /* Upright, the words run across the whole picture: each thought brings its own dusk, and between them the sky is clear. */
+  .storm-film > .scene::after {
+    background: linear-gradient(
+      180deg,
+      rgba(8, 9, 12, 0.6),
+      rgba(8, 9, 12, 0.05) 17svh,
+      rgba(8, 9, 12, 0.05) 32svh,
+      rgba(8, 9, 12, 0.7) 58svh,
+      transparent 112svh
+    );
+  }
+  .storm-copy {
+    max-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 15svh var(--gutter);
+    background: linear-gradient(180deg, transparent, rgba(8, 9, 12, 0.7) 24%, rgba(8, 9, 12, 0.7) 76%, transparent);
+  }
+  .storm-beat {
+    padding-block: 0;
+  }
+  .storm-beat-after {
+    padding-bottom: 14svh;
+  }
+  .storm-beat-after .storm-copy {
+    max-width: none;
+    margin-left: calc(var(--gutter) * -1);
+  }
+}
+@media (max-width: 670px) {
+  .storm-onward {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .storm-door {
+    min-height: 170px;
+  }
+  .storm-hint {
+    bottom: 6px;
+  }
+}
+
+/* The player: where the recording stands is a line that can be taken and moved; the time under the pointer shows above it. */
+.ap-player {
+  transition: border-color 0.6s;
+}
+.ap-player.is-playing {
+  border-color: rgba(198, 164, 108, 0.55);
+}
+.ap-player-state {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.ap-player-live {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+.ap-player-live i {
+  width: 2px;
+  height: 100%;
+  background: currentColor;
+  transform-origin: 50% 100%;
+  transform: scaleY(0.7);
+}
+[data-motion='on'] .ap-player-live i {
+  animation: bars 0.7s ease-in-out infinite alternate;
+}
+.ap-player-live i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.ap-player-live i:nth-child(3) {
+  animation-delay: -0.55s;
+}
+.ap-play[data-busy] svg {
+  opacity: 0.45;
+}
+.ap-wave-wrap {
+  touch-action: pan-y;
+}
+/* The hand gets more to hold than the eye sees: the slider is as tall as a finger needs. */
+.ap-wave-seek {
+  top: -5px;
+  height: 44px;
+}
+.ap-wave-head,
+.ap-wave-aim {
+  position: absolute;
+  inset: -4px 0 auto;
+  height: 42px;
+  pointer-events: none;
+  transform: translateX(calc(var(--at) * 100%));
+}
+.ap-wave-head::before,
+.ap-wave-aim::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -0.5px;
+  width: 1px;
+  background: #f6e3bd;
+}
+.ap-player.is-playing .ap-wave-head {
+  transition: transform 0.3s linear;
+}
+.ap-wave-aim {
+  opacity: 0;
+  transform: translateX(calc(var(--aim, 0) * 100%));
+  transition: opacity 0.25s;
+}
+.ap-wave-wrap[data-aim] .ap-wave-aim {
+  opacity: 1;
+}
+.ap-wave-aim::before {
+  background: rgba(246, 227, 189, 0.4);
+}
+.ap-wave-aim b {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 5px);
+  padding: 2px 7px;
+  color: #f1eee8;
+  font: 500 10px/1.5 var(--sans);
+  font-variant-numeric: tabular-nums;
+  background: #1c1e22;
+  border: 1px solid var(--ap-line);
+  transform: translateX(-50%);
+}
+/* A recording that brings no picture of its sound gets a plain line to be moved along. */
+.ap-wave-plain {
+  position: relative;
+}
+.ap-wave-plain span,
+.ap-wave-plain::after {
+  flex: 1;
+  height: 2px;
+  min-height: 2px;
+  background: #5a574e;
+}
+.ap-wave-plain::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  margin-top: -1px;
+  background: #d3b47d;
+  transform: scaleX(var(--at));
+  transform-origin: 0 50%;
+}
+.ap-wave-wrap:focus-within {
+  outline: none;
+}
+.ap-wave-wrap:has(:focus-visible) {
+  outline: 2px solid #dbbd8c;
+  outline-offset: 5px;
+}
+.ap-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.ap-audio-icon {
+  min-width: 44px;
+  min-height: 44px;
+}
+.ap-volume {
+  padding-bottom: 0;
+  margin-bottom: 13px;
+}
+.ap-player-controls {
+  align-items: flex-start;
+}
+.ap-play {
+  margin-top: -5px;
+}
+@media (max-width: 670px) {
+  .ap-play {
+    width: 44px;
+    height: 44px;
+  }
+}
+/* On a phone the keys on its side set the volume: the line of the recording gets the room instead. */
+@media (max-width: 480px) {
+  .ap-volume input {
+    display: none;
+  }
+}
+
+/* The music chapter. What a row of the accordion holds does not jump into place: it comes, as everything here does.
+   Only for whoever lets things move: the rule that stills the site (base.css) does not reach ::details-content, so at
+   rest the row has no way of coming at all and simply stands there, open or shut. */
+[data-motion='on'] .ap-accordions details::details-content {
+  opacity: 0;
+  translate: 0 -8px;
+  transition:
+    opacity 0.5s var(--settle),
+    translate 0.7s var(--arrive),
+    content-visibility 0.7s allow-discrete;
+}
+[data-motion='on'] .ap-accordions details[open]::details-content {
+  opacity: 1;
+  translate: none;
+}
+.ap-accordions summary {
+  transition: color 0.3s;
+}
+.ap-accordions summary:hover,
+.ap-accordions details[open] summary {
+  color: #f5ecd9;
+}
+.ap-storm-feature .ap-text-link {
+  min-height: 44px;
+}
+/* The links of the chapter keep their look and give the finger the room it needs. */
+:is(.ap-music-links, .ap-split, .ap-callout) > .ap-text-link,
+.ap-split > div > .ap-text-link {
+  position: relative;
+}
+:is(.ap-music-links, .ap-split, .ap-callout) > .ap-text-link::after,
+.ap-split > div > .ap-text-link::after {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
+}

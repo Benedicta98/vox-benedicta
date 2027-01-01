@@ -1,23 +1,78 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { pick, ui } from '@/i18n';
+import { pick, tr, ui } from '@/i18n';
 import { APPLICATION_CONSENT, experiences, instruments } from '@/lib/application';
 import { useDraft } from '@/lib/keep';
 import { ADDRESS, ManualCopy } from '@/components/ContactForm';
 import Scene from '@/motion/Scene';
 import Title from '@/motion/Title';
 import { models } from './Models';
+import { Rail } from './Way';
 
 /** What is typed into the form. It is kept in this tab, so a change of language does not empty a half-written application. */
-const EMPTY = { name: '', email: '', experience: '', organ: '', message: '' };
+const EMPTY = { name: '', email: '', experience: '', organ: '', message: '', consent: false };
+/** The same rule as the server's (server/messages.js): what passes here is not sent back from there. */
+const EMAIL = /^[^\s@<>"',;:]+@[^\s@<>"',;:]+\.[^\s@<>"',;:]{2,}$/;
+const FIELDS = ['name', 'email', 'experience', 'organ', 'message', 'consent'];
+const wrong = (f) => {
+  const is = {
+    name: f.name.trim().length < 2,
+    email: !EMAIL.test(f.email.trim()),
+    experience: !Object.hasOwn(experiences, f.experience),
+    organ: !Object.hasOwn(instruments, f.organ),
+    message: f.message.trim().length < 10,
+    consent: !f.consent,
+  };
+  return FIELDS.filter((id) => is[id]);
+};
+/** What is missing, said beside the field it belongs to. */
+const MISSING = {
+  name: tr('Írd be a neved, legalább két betűvel.', 'Please enter your name, at least two letters.'),
+  email: tr(
+    'Ez nem tűnik teljes e-mail-címnek. Erre a címre fogok válaszolni.',
+    'This does not look like a complete email address. It is where I will reply.',
+  ),
+  experience: tr('Válaszd ki, hol tartasz most.', 'Please choose where you are in your playing.'),
+  organ: tr('Válaszd ki, min tudsz gyakorolni.', 'Please choose what you can practise on.'),
+  message: tr(
+    'Írj legalább egy-két mondatot arról, mit szeretnél tanulni.',
+    'Please write at least a sentence or two about what you would like to learn.',
+  ),
+  consent: tr('A jelentkezésedet csak a hozzájárulásoddal tudom fogadni.', 'I can only accept your application with your agreement.'),
+};
+/*
+ * An application on its way belongs to the tab, not to the page in one language: whoever changes language while
+ * the answer is awaited finds the form still sending there, and the answer goes to the page that is open when it
+ * comes. The number of the attempt is kept with the draft (useDraft), so a second try in either language, or after
+ * a reload, carries the same number and the server knows it for the same application.
+ */
+const flight = { on: false, pages: new Set(), heard: new Set(), missed: null };
+const watch = (f) => {
+  flight.pages.add(f);
+  return () => flight.pages.delete(f);
+};
+const fly = (on) => {
+  flight.on = on;
+  flight.pages.forEach((f) => f());
+};
+/** How long an answer is waited for before the form can be sent again. */
+const PATIENCE = 30_000;
 
-function Received({ t, lang, reference }) {
-  const w = ui(lang);
+/** A receipt that has just arrived takes the focus; one found again in the other language leaves the reader where they are. */
+function useArrival(arrived) {
   const head = useRef(null);
-  useEffect(() => head.current?.focus(), []);
+  useEffect(() => {
+    if (arrived) head.current?.focus();
+  }, [arrived]);
+  return head;
+}
+
+function Received({ t, lang, reference, arrived, onAgain }) {
+  const w = ui(lang);
+  const head = useArrival(arrived);
   return (
-    <section className="kb-confirmation" aria-labelledby="apply-result">
+    <section className="kb-confirmation edu-receipt" aria-labelledby="apply-result">
       <span className="kb-confirm-mark" aria-hidden="true">
         ✓
       </span>
@@ -33,18 +88,22 @@ function Received({ t, lang, reference }) {
       <p className="kb-receipt">
         {w.label.reference} <strong>{reference}</strong>
       </p>
-      <Link prefetch={false} className="outline-button" href={`/${lang}/education/irz`}>
-        {w.action.tryIrzMeanwhile}
-      </Link>
+      <div className="edu-receipt-ways">
+        <Link prefetch={false} className="outline-button" href={`/${lang}/education/irz`}>
+          {w.action.tryIrzMeanwhile}
+        </Link>
+        <button type="button" className="lab-text-button" onClick={onAgain}>
+          {t('Másik jelentkezés írása', 'Write another application')}
+        </button>
+      </div>
     </section>
   );
 }
 
 /** When the site cannot keep the application itself, the visitor sends it from their own email app. */
-function Draft({ t, lang, reference, form, onEdit }) {
+function Draft({ t, lang, reference, form, arrived, onEdit }) {
   const w = ui(lang);
-  const head = useRef(null);
-  useEffect(() => head.current?.focus(), []);
+  const head = useArrival(arrived);
   const subject = `${t('Jelentkezés a személyes mentorprogramra', 'Application for personal mentorship')} · ${reference}`;
   const body = [
     form.message,
@@ -58,7 +117,7 @@ function Draft({ t, lang, reference, form, onEdit }) {
     .join('\n')
     .replace(/\r?\n/g, '\r\n');
   return (
-    <section className="kb-confirmation" aria-labelledby="apply-result">
+    <section className="kb-confirmation edu-receipt" aria-labelledby="apply-result">
       <span className="kb-confirm-mark" aria-hidden="true">
         ↗
       </span>
@@ -82,62 +141,128 @@ function Draft({ t, lang, reference, form, onEdit }) {
   );
 }
 
+/** A receipt found again in the tab is shown only if it is still whole: the choices of the form may have been renamed since. */
+const whole = (r) =>
+  !!r &&
+  typeof r.reference === 'string' &&
+  (r.delivery === 'accepted' ||
+    (r.delivery === 'email_draft' && Object.hasOwn(experiences, r.form?.experience) && Object.hasOwn(instruments, r.form?.organ)));
+
 export default function ApplyPage({ lang }) {
   const t = pick(lang);
   const w = ui(lang);
-  const [busy, setBusy] = useState(false);
+  const busy = useSyncExternalStore(
+    watch,
+    () => flight.on,
+    () => false,
+  );
+  // Which of the three things that can go wrong has happened: it is said in the language of the page that shows it.
   const [error, setError] = useState('');
-  const [reference, setReference] = useState('');
-  const [draft, setDraft] = useState(null);
+  // Which fields have been left, and whether sending has been tried: only then does a field say what it misses.
+  const [left, setLeft] = useState([]);
+  const [tried, setTried] = useState(false);
+  const [arrived, setArrived] = useState(false);
+  // The answer stays in this tab like the draft: the other language finds the same receipt, not an empty form.
+  const [keptReceipt, keepReceipt] = useDraft('apply-receipt', null);
+  const receipt = whole(keptReceipt) ? keptReceipt : null;
   const [kept, keep] = useDraft('apply', EMPTY);
   const typed = { ...EMPTY, ...kept };
   // Several fields may change before the page is drawn again (a password manager fills them at once), so the newest is held here.
   const newest = useRef(typed);
   newest.current = typed;
-  const field = (id) => ({
+  const form = useRef(null);
+  // Until the page answers to what is typed, the browser's own checks stand in for it.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  const missing = wrong(typed);
+  const says = (id) => ((tried || left.includes(id)) && missing.includes(id) ? MISSING[id][lang] : '');
+  const change = (id, value) => {
+    newest.current = { ...newest.current, [id]: value };
+    keep(newest.current);
+  };
+  const field = (id, hint) => ({
     id,
     name: id,
     value: typed[id],
-    onChange: (e) => {
-      newest.current = { ...newest.current, [id]: e.target.value };
-      keep(newest.current);
-    },
+    onChange: (e) => change(id, e.target.value),
+    onBlur: () => setLeft((seen) => (seen.includes(id) ? seen : [...seen, id])),
+    'aria-invalid': says(id) ? true : undefined,
+    'aria-describedby': [says(id) && `${id}-error`, hint].filter(Boolean).join(' ') || undefined,
   });
+  /** Always there, so that what appears in it is read out; empty while the field is in order. */
+  const problem = (id) => (
+    <span className="edu-field-error" id={`${id}-error`} aria-live="polite">
+      {says(id)}
+    </span>
+  );
   // The same number goes with every attempt at sending the same form, so a second try cannot arrive twice.
-  const request = useRef(null);
-  const texts = { invalid: w.error.form.applicationInvalid, busy: w.error.rateLimit, fail: w.error.form.applicationNotSent };
+  const [request, keepRequest] = useDraft('apply-request', null);
+  const texts = { busy: w.error.rateLimit, invalid: w.error.form.applicationInvalid, fail: w.error.form.applicationNotSent };
+  // What a send has brought, taken by whichever page is open at that moment (this one, or the other language's).
+  const settle = useRef(null);
+  settle.current = (outcome) => {
+    if (outcome.receipt) {
+      // It has arrived: nothing is left in the tab to be sent a second time.
+      if (outcome.receipt.delivery === 'accepted') {
+        keep(null);
+        keepRequest(null);
+        setTried(false);
+        setLeft([]);
+      }
+      setArrived(true);
+      return keepReceipt(outcome.receipt);
+    }
+    if (outcome.again) keepRequest(null);
+    setError(outcome.error);
+  };
+  useEffect(() => {
+    const hear = (outcome) => settle.current(outcome);
+    flight.heard.add(hear);
+    // An answer that came while no page of the form was open has waited here.
+    if (flight.missed) hear(flight.missed);
+    flight.missed = null;
+    return () => flight.heard.delete(hear);
+  }, []);
   async function send(e) {
     e.preventDefault();
-    if (busy) return;
+    if (flight.on) return;
     const f = Object.fromEntries(new FormData(e.currentTarget).entries());
-    if (f.name.trim().length < 2 || f.message.trim().length < 10) return setError(texts.invalid);
+    const open = wrong({ ...EMPTY, ...f, consent: !!f.consent });
+    setTried(true);
     setError('');
-    setBusy(true);
-    request.current ??= globalThis.crypto?.randomUUID?.() ?? null;
+    // The first field that misses something takes the focus: its own words say what.
+    if (open.length) return e.currentTarget.elements[open[0]]?.focus();
+    fly(true);
+    const id = request ?? globalThis.crypto?.randomUUID?.() ?? null;
+    if (id !== request) keepRequest(id);
+    let outcome = { error: 'fail' };
     try {
       const r = await fetch('/api/apply', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...f, consent: f.consent ? APPLICATION_CONSENT : 0, lang, requestId: request.current }),
+        body: JSON.stringify({ ...f, consent: f.consent ? APPLICATION_CONSENT : 0, lang, requestId: id }),
+        signal: AbortSignal.timeout?.(PATIENCE),
       });
       const answer = await r.json();
-      if (r.ok && answer.delivery === 'email_draft') return setDraft({ ...f, reference: answer.reference });
-      if (r.ok && answer.ok) {
-        // It has arrived: nothing is left in the tab to be sent a second time.
-        keep(null);
-        return setReference(answer.reference);
-      }
-      if (r.status === 409) request.current = null;
-      setError(r.status === 429 ? texts.busy : r.status === 400 ? texts.invalid : texts.fail);
+      if (r.ok && answer.delivery === 'email_draft') outcome = { receipt: { reference: answer.reference, delivery: 'email_draft', form: f } };
+      else if (r.ok && answer.ok) outcome = { receipt: { reference: answer.reference, delivery: 'accepted' } };
+      // 409: this number has already carried another text, so the next try gets a new one.
+      else outcome = { error: r.status === 429 ? 'busy' : r.status === 400 ? 'invalid' : 'fail', again: r.status === 409 };
     } catch {
-      setError(texts.fail);
-    } finally {
-      setBusy(false);
+      // No connection, no answer in time, or an answer that cannot be read: the form stays as it is.
     }
+    fly(false);
+    if (flight.heard.size) flight.heard.forEach((hear) => hear(outcome));
+    else flight.missed = outcome;
   }
+  const back = () => {
+    keepReceipt(null);
+    // Back at the form the reader stands at its beginning again.
+    requestAnimationFrame(() => form.current?.elements.name?.focus());
+  };
   const select = (id, label, options) => (
-    <label htmlFor={id}>
-      {label}
+    <div className="edu-field">
+      <label htmlFor={id}>{label}</label>
       <select {...field(id)} required disabled={busy}>
         <option value="" disabled>
           {w.form.choose}
@@ -148,10 +273,12 @@ export default function ApplyPage({ lang }) {
           </option>
         ))}
       </select>
-    </label>
+      {problem(id)}
+    </div>
   );
+  const sent = receipt?.delivery === 'accepted';
   return (
-    <article className="chapter ed-chapter edu kb-contact">
+    <article className="chapter ed-chapter edu kb-contact edu-apply">
       <div className="mast kb-contact-mast">
         <Scene name="console" form="voices" lift={-0.6} first />
         <div className="chapter-wrap kb-contact-layout">
@@ -167,97 +294,132 @@ export default function ApplyPage({ lang }) {
                 'Write a few sentences about yourself. There is nothing to prove: I would like to know what music draws you, where you are in your playing and what you would like to learn.',
               )}
             </p>
+            {/* Once the application has arrived, the first step is the one that is happening. */}
             <ol className="edu-way">
-              <li>{t('Elolvasom a jelentkezésedet, és e-mailben válaszolok.', 'I read your application and reply by email.')}</li>
+              <li aria-current={sent ? 'step' : undefined}>
+                {t('Elolvasom a jelentkezésedet, és e-mailben válaszolok.', 'I read your application and reply by email.')}
+              </li>
               <li>
                 {t('Beszélgetünk a céljaidról, az időbeosztásról és a feltételekről.', 'We talk about your goals, the schedule and the terms.')}
               </li>
               <li>{t('Ha közösen elindulunk, meghívót küldök az IRZ-be.', 'If we begin working together, I send you an invitation to IRZ.')}</li>
             </ol>
           </section>
-          <div className="kb-form-wrap">
-            {reference ? (
-              <Received t={t} lang={lang} reference={reference} />
+          <div className="kb-form-wrap" data-glow="open">
+            {sent ? (
+              <Received t={t} lang={lang} reference={receipt.reference} arrived={arrived} onAgain={back} />
             ) : (
               <>
-                {draft && <Draft t={t} lang={lang} reference={draft.reference} form={draft} onEdit={() => setDraft(null)} />}
+                {receipt && <Draft t={t} lang={lang} reference={receipt.reference} form={receipt.form} arrived={arrived} onEdit={back} />}
                 <form
-                  hidden={!!draft}
+                  hidden={!!receipt}
+                  ref={form}
                   className="kb-enquiry-form"
                   method="post"
                   action="/api/apply"
                   aria-labelledby="apply-heading"
                   aria-busy={busy}
+                  noValidate={ready}
                   onSubmit={send}
                   onChange={() => {
-                    request.current = null;
+                    // A form that has changed is another application: it gets a number of its own.
+                    if (request) keepRequest(null);
                   }}
                 >
                   <h2 id="apply-heading">{t('Mesélj magadról', 'Tell me about yourself')}</h2>
                   <div className="kb-fields-together">
-                    <label htmlFor="name">
-                      {w.form.name}
+                    <div className="edu-field">
+                      <label htmlFor="name">{w.form.name}</label>
                       <input {...field('name')} autoComplete="name" required minLength={2} maxLength={100} readOnly={busy} />
-                    </label>
-                    <label htmlFor="email">
-                      {w.form.email}
-                      <input {...field('email')} type="email" autoComplete="email" required maxLength={254} readOnly={busy} />
-                    </label>
+                      {problem('name')}
+                    </div>
+                    <div className="edu-field">
+                      <label htmlFor="email">{w.form.email}</label>
+                      <input
+                        {...field('email')}
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        required
+                        maxLength={254}
+                        readOnly={busy}
+                      />
+                      {problem('email')}
+                    </div>
                   </div>
                   {select('experience', t('Hol tartasz most?', 'Where are you in your playing?'), experiences)}
                   {select('organ', t('Min tudsz gyakorolni?', 'What can you practise on?'), instruments)}
-                  <label htmlFor="message">
-                    {t('Mit szeretnél tanulni?', 'What would you like to learn?')}
-                    <textarea
-                      {...field('message')}
-                      rows={7}
-                      required
-                      minLength={10}
-                      maxLength={5000}
-                      readOnly={busy}
-                      aria-describedby="message-hint"
-                    />
+                  <div className="edu-field">
+                    <label htmlFor="message">{t('Mit szeretnél tanulni?', 'What would you like to learn?')}</label>
+                    <textarea {...field('message', 'message-hint')} rows={7} required minLength={10} maxLength={5000} readOnly={busy} />
+                    {problem('message')}
                     <span className="kb-input-hint" id="message-hint">
                       {t(
                         'Egy-két mű, amely foglalkoztat, már sokat elárul.',
-                        'One or two pieces that are on your mind will already tell me a great deal.',
+                        'Even one or two pieces that are on your mind will tell me a great deal.',
                       )}
                     </span>
-                  </label>
+                  </div>
                   <div className="kb-form-trap" aria-hidden="true">
                     <label htmlFor="website">{t('Honlap', 'Website')}</label>
                     <input id="website" name="website" autoComplete="off" tabIndex={-1} />
                   </div>
-                  <label className="edu-consent">
-                    <input type="checkbox" name="consent" value="1" required disabled={busy} />
-                    <span>
-                      {t(
-                        'Hozzájárulok, hogy a megadott adataimat a jelentkezésem elbírálásához kezeld. ',
-                        'I agree that you may use the details I have given to consider my application. ',
-                      )}
-                      <Link prefetch={false} href={`/${lang}/privacy`} target="_blank">
-                        {w.nav.privacyNotice} {w.a11y.opensInNewTab}
-                      </Link>
-                    </span>
-                  </label>
+                  <div className="edu-field">
+                    <label className="edu-consent">
+                      <input
+                        type="checkbox"
+                        name="consent"
+                        value="1"
+                        required
+                        disabled={busy}
+                        checked={!!typed.consent}
+                        onChange={(e) => change('consent', e.target.checked)}
+                        aria-invalid={says('consent') ? true : undefined}
+                        aria-describedby={says('consent') ? 'consent-error' : undefined}
+                      />
+                      <span>
+                        {t(
+                          'Hozzájárulok, hogy a megadott adataimat a jelentkezésem elbírálásához kezeld. ',
+                          'I agree that you may use the details I have given to consider my application. ',
+                        )}
+                        <Link prefetch={false} href={`/${lang}/privacy`} target="_blank">
+                          {w.nav.privacyNotice} {w.a11y.opensInNewTab}
+                        </Link>
+                      </span>
+                    </label>
+                    {problem('consent')}
+                  </div>
                   <p className="kb-privacy-note">
                     {t(
                       '16 év alatti tanuló nevében szülő vagy gondviselő jelentkezhet.',
                       'An application for a student under 16 must be made by a parent or guardian.',
                     )}
                   </p>
-                  {error && (
+                  {(error || (tried && missing.length > 0)) && (
                     <p className="kb-form-error" role="alert">
-                      {error}
+                      {texts[error] ?? w.error.invalid}
                     </p>
                   )}
-                  <button type="submit" className="gold-button" disabled={busy}>
-                    {busy ? w.status.sending : w.action.sendApplication} <span aria-hidden="true">↗</span>
-                  </button>
+                  <div className="edu-send">
+                    <button type="submit" className="gold-button" disabled={busy} data-busy={busy || undefined}>
+                      {busy && <i className="edu-wait" aria-hidden="true" />}
+                      {busy ? w.status.sending : w.action.sendApplication}
+                      {!busy && <span aria-hidden="true">↗</span>}
+                    </button>
+                    <p className="kb-privacy-note">
+                      {t(
+                        'Amit ide írsz, ebben a böngészőlapban megmarad, amíg el nem küldöd, akkor is, ha közben nyelvet váltasz.',
+                        'What you write here stays in this browser tab until you send it, even if you change language on the way.',
+                      )}
+                    </p>
+                  </div>
                 </form>
               </>
             )}
           </div>
+          <Rail lang={lang} here="apply" />
         </div>
       </div>
     </article>

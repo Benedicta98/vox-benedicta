@@ -3,6 +3,8 @@
   min-height: max(100svh, 600px);
   align-items: stretch;
   padding-top: 0;
+  /* A stroke to the side turns the scenes (HomePage.jsx); up and down stays the page's. */
+  touch-action: pan-y pinch-zoom;
 }
 .home-hero > .scene::after {
   background:
@@ -60,6 +62,21 @@
 .hero-roles a:is(:focus-visible, :hover) {
   background-size: 100% 1px;
 }
+/* Under a fingertip each of the four is as tall as one, and reaches half-way to its neighbours. They keep their
+   place: what is added around them is taken back, and the line and the focus ring stay where they were. */
+@media (pointer: coarse) {
+  .hero-roles a {
+    --pad: max(12px, calc((44px - 1.5em) / 2));
+    position: relative;
+    padding: var(--pad) 0.45em;
+    margin: calc(6px - var(--pad)) -0.45em;
+    background-origin: content-box;
+    background-position: 0 calc(100% + 1px);
+  }
+  .hero-roles a:focus-visible {
+    outline-offset: -1px;
+  }
+}
 .hero-roles b {
   display: inline-block;
   color: var(--gold);
@@ -103,6 +120,45 @@
   from {
     transform: scaleX(0);
   }
+}
+/* The words let go: while they leave through the top of the window they lift a little and fade, and they come back
+   the same way. Tied to the scroll itself where the browser can do that; elsewhere HomePage.jsx says how far they are. */
+@supports (animation-timeline: view()) {
+  [data-motion='on'] .hero-copy {
+    animation: let-go linear both;
+    animation-timeline: view();
+    animation-range: exit;
+  }
+}
+@supports not (animation-timeline: view()) {
+  [data-motion='on'] .hero-copy {
+    opacity: calc(1 - var(--gone, 0));
+    transform: translateY(calc(var(--gone, 0) * -6svh));
+  }
+}
+@keyframes let-go {
+  to {
+    opacity: 0;
+    transform: translateY(-6svh);
+  }
+}
+@keyframes let-fade {
+  to {
+    opacity: 0;
+  }
+}
+/* Under a portrait the picture is measured from where the words begin (motion/Scene.jsx): there they only fade. */
+@media (max-aspect-ratio: 4/5) {
+  [data-motion='on'] .hero-copy {
+    animation-name: let-fade;
+    transform: none;
+  }
+}
+/* Whoever stands on one of their links with the keyboard must see it, however far the page has moved. */
+[data-motion='on'] .hero-copy:has(:focus-visible) {
+  animation: none;
+  opacity: 1;
+  transform: none;
 }
 .hero-console {
   position: absolute;
@@ -214,16 +270,32 @@
   color: #e3ddd2;
   transition:
     background 0.3s,
-    border-color 0.3s;
+    border-color 0.3s,
+    transform 0.5s var(--arrive);
 }
 .scene-controls button:hover {
   background: #75624288;
   border-color: #dcc298;
 }
+/* They lean towards the hand like the main buttons (data-lean, by translate), and give a little under it. */
+.scene-controls button:active {
+  transform: scale(0.93);
+  transition-duration: 0.3s, 0.3s, 0.12s;
+}
+.scene-controls button svg {
+  transition: transform 0.5s var(--arrive);
+}
+.scene-controls [aria-keyshortcuts='ArrowLeft']:hover svg {
+  transform: translateX(-2px);
+}
+.scene-controls [aria-keyshortcuts='ArrowRight']:hover svg {
+  transform: translateX(2px);
+}
+/* As wide as a fingertip, and no further from its neighbours than before. */
 .scene-controls .expand-view {
   border: 0;
   background: transparent;
-  width: 34px;
+  margin-inline: -5px;
   color: #d9cebb;
 }
 .scene-controls .expand-view:hover {
@@ -241,6 +313,16 @@
   text-shadow: 0 1px 5px #000;
 }
 
+/* The seam into the organ. Its journey begins in the dark, and its first picture stands 0.14 of the way in (AT in
+   components/Voyage.jsx; the way is the section's 480svh less the window that stays, styles/voyage.css). Whoever is
+   sent to #organ arrives there: by the hint under the hero, with a hand or the keyboard, by an address, a reload,
+   Back or the other language. The 90px are the room the page keeps for the header above every anchor. */
+@media screen {
+  [data-motion='on'] .home > .voyage {
+    scroll-margin-top: calc((480svh - 100lvh) * -0.14 - 90px);
+  }
+}
+
 /* The five worlds as the front of an organ: pipes of different height on one line; the one you turn to opens. */
 .universe-section {
   position: relative;
@@ -253,6 +335,12 @@
   justify-content: space-between;
   align-items: flex-end;
   margin-bottom: clamp(20px, 2vw, 34px);
+}
+/* Headings that speak word by word (data-reveal="words") carry the sheet of their words themselves, from the first
+   word to the last moment of the hand-over. */
+.universe-heading h2,
+.journey-copy h2 {
+  position: relative;
 }
 .universe-heading h2 {
   font-size: clamp(46px, 5.6vw, 104px);
@@ -273,9 +361,30 @@
   margin-bottom: 6px;
   gap: 13px;
 }
-.chapter-count i {
+.chapter-count > i {
   background: #6e6048;
   width: 42px;
+}
+/* While the soundscape is on, the front says that it can be played. Only where a pointer or a keyboard can do so. */
+.pipes-live {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold-light);
+}
+.pipes-live .sound-bars {
+  height: 14px;
+}
+.pipes-live .sound-bars i {
+  animation: bars 0.9s ease-in-out infinite alternate;
+}
+@media (hover: hover) and (min-width: 761px) {
+  .pipes-live {
+    display: inline-flex;
+  }
+  [data-motion='on'] .pipes-live {
+    animation: rise 1.1s var(--arrive) both;
+  }
 }
 .universe-grid {
   display: flex;
@@ -313,9 +422,15 @@
 .world-tile:nth-child(4) {
   --tall: 0.9;
 }
-.world-tile > img {
+/* The picture lies on a plane of its own: under the hand it alone leans (data-tilt-plane), behind words that stay
+   flat and sharp. It is a little larger than the pipe, so no edge of it shows while it turns. */
+.tile-picture {
   position: absolute;
   z-index: -3;
+  inset: 0;
+}
+.tile-picture > img {
+  position: absolute;
   top: 0;
   left: 50%;
   width: max(112%, 34vw);
@@ -333,6 +448,34 @@
   z-index: -2;
   inset: 0;
   background: linear-gradient(0deg, rgba(5, 7, 10, 0.94), rgba(5, 7, 10, 0.55) 24%, rgba(5, 7, 10, 0) 58%, rgba(5, 7, 10, 0.45));
+}
+/* While one pipe speaks the others step back into the dark, and a line of light is drawn along its upper lip. */
+.tile-shade::before,
+.tile-shade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.tile-shade::before {
+  bottom: auto;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold-light), var(--gold) 55%, transparent);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform 1.1s var(--arrive);
+}
+.tile-shade::after {
+  background: #05070a;
+  opacity: 0;
+  transition: opacity 0.9s var(--settle);
+}
+/* The light under the pointer (data-glow) falls on a picture here: it lifts what is already bright in it, as light
+   does on metal and stone, and leaves the dark parts dark instead of laying a haze over them. */
+.world-tile {
+  --glow: 0.5;
+}
+[data-motion='on'] .world-tile[data-glow]::after {
+  mix-blend-mode: soft-light;
 }
 /* The light that passes over the metal */
 .world-tile::before {
@@ -376,6 +519,9 @@
   margin-top: 8px;
   color: #dedbd4;
 }
+.tile-text > * {
+  transition: transform 1s var(--arrive);
+}
 .tile-arrow {
   position: absolute;
   top: clamp(8px, 1vw, 18px);
@@ -403,16 +549,65 @@
   }
 }
 @media (min-width: 761px) {
+  /* Room for two lines under every title: the titles then stand on one line across the front, and stay there when a
+     pipe makes room for its neighbour and its own words have to break. */
+  .tile-text > span {
+    min-height: 3em;
+  }
   .world-tile:is(:hover, :focus-visible) {
     flex-grow: 1.75;
   }
-  .world-tile:is(:hover, :focus-visible) > img {
+  .world-tile:is(:hover, :focus-visible) .tile-picture > img {
     transform: translateX(-50%) scale(1.07);
     filter: saturate(1.05);
+  }
+  .universe-grid:has(.world-tile:is(:hover, :focus-visible)) .world-tile:not(:hover, :focus-visible) .tile-shade::after {
+    opacity: 0.46;
+  }
+  .world-tile:is(:hover, :focus-visible) .tile-text > h3 {
+    transform: translateY(-5px);
+  }
+  .world-tile:is(:hover, :focus-visible) .tile-text > span {
+    transform: translateY(-3px);
+  }
+}
+/* Between a phone and a small laptop the pipes are narrow, and a description takes three lines: the first one at
+   rest, others while a neighbour opens. Room for three there keeps the titles on their line. */
+@media (min-width: 761px) and (max-width: 959px) {
+  .tile-text > span {
+    min-height: 4.5em;
   }
 }
 .world-tile:is(:hover, :focus-visible)::before {
   background-position: -70% 0;
+}
+.world-tile:is(:hover, :focus-visible) .tile-shade::before {
+  transform: none;
+}
+/* The focus ring would be cut by the neighbours: it is drawn inside the pipe. */
+.world-tile:focus-visible {
+  outline-offset: -5px;
+}
+/* Going in: the words make room at once, and when the pages change places the picture is taken along by itself: it
+   opens towards the visitor and dissolves into the chapter's own picture, under the words that arrive. */
+[data-motion='on'] .world-tile[data-opening] {
+  view-transition-name: world-open;
+}
+[data-motion='on'] .world-tile[data-opening] :is(.tile-key, .tile-text, .tile-arrow) {
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+[data-motion='on'] .world-tile[data-opening] .tile-picture > img {
+  filter: saturate(1.05);
+}
+::view-transition-old(world-open) {
+  animation: open-world 0.85s var(--arrive) both;
+}
+@keyframes open-world {
+  to {
+    opacity: 0;
+    transform: scale(1.32);
+  }
 }
 .world-tile:is(:hover, :focus-visible) .tile-key i {
   width: 34px;
@@ -514,11 +709,8 @@
 }
 .journey-score {
   grid-area: 1 / 8 / auto / -1;
-  transform: perspective(1400px) rotateY(-11deg) rotateX(3deg);
-  transition: transform 1.4s var(--arrive);
-}
-.journey-score:hover {
-  transform: perspective(1400px) rotateY(-3deg) rotateX(1deg);
+  perspective: 1400px;
+  cursor: pointer;
 }
 .journey-score img {
   width: 100%;
@@ -526,9 +718,16 @@
   box-shadow:
     0 40px 90px #000b,
     0 0 0 1px #6e6a5477;
+  /* Turned a little away, as a sheet lies on a desk; it turns towards whoever reaches for it. (By rotate: the
+     figure drifts by translate and the picture arrives by scale, data-parallax and data-reveal.) */
+  rotate: 3 -11 0 11.4deg;
+  transition: rotate 1.4s var(--arrive);
+}
+.journey-score:hover img {
+  rotate: 1 -3 0 3.2deg;
 }
 
-/* The small staff at the edge */
+/* The small staff at the edge: the note lies on the line of the chapter in sight, and the chapter's name runs down the margin. */
 .staff {
   position: fixed;
   z-index: 5;
@@ -558,7 +757,13 @@
   content: '';
   width: 100%;
   height: 1px;
-  background: #cdb78d80;
+  background: #cdb78d;
+  opacity: 0.4;
+  transition: opacity 0.8s;
+}
+/* The lines already passed stay lit. */
+.staff a:is([data-past], [aria-current])::after {
+  opacity: 0.85;
 }
 .staff a span {
   position: absolute;
@@ -566,6 +771,7 @@
   padding: 3px 9px;
   font: 400 17px/1.3 var(--serif);
   color: #f3ead9;
+  white-space: nowrap;
   background: rgba(8, 9, 12, 0.8);
   opacity: 0;
   translate: 8px 0;
@@ -592,9 +798,80 @@
   transition: translate 1s var(--arrive);
   pointer-events: none;
 }
+.staff-name {
+  position: absolute;
+  top: calc(100% + 16px);
+  right: 11px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  font: 500 9px/1.4 var(--sans);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #d5cdbd;
+  text-shadow: 0 0 6px #08090c;
+  pointer-events: none;
+}
+.staff-name > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.1em;
+  color: var(--gold-light);
+}
+/* A short line between the number and the name, along the writing. */
+.staff-name > span::after {
+  content: '';
+  inline-size: 18px;
+  block-size: 1px;
+  background: #a58a5c;
+}
+[data-motion='on'] .staff-name {
+  animation: named 0.9s 0.25s var(--arrive) both;
+}
+@keyframes named {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+/* Where a finger works a wide window, every line has the room of a fingertip. */
+@media (pointer: coarse) and (min-width: 1031px) {
+  .staff a {
+    width: 44px;
+    height: 44px;
+  }
+  .staff a::after {
+    width: 34px;
+  }
+  .staff > i {
+    left: 21px;
+    top: 17.5px;
+    translate: 0 calc(var(--here) * 44px);
+  }
+}
 
+/* On a narrow window the same staff, as small as a bookmark: it shows the place and is not in the way of a thumb. */
 @media (max-width: 1030px) {
   .staff {
+    right: 5px;
+    pointer-events: none;
+  }
+  .staff a {
+    width: 10px;
+    height: 13px;
+  }
+  .staff > i {
+    left: 2px;
+    top: 4px;
+    width: 7px;
+    height: 5px;
+    box-shadow: 0 0 8px 1px #e4c59480;
+    translate: 0 calc(var(--here) * 13px);
+  }
+  .staff-name {
     display: none;
   }
 }
@@ -690,7 +967,7 @@
   .world-tile:nth-child(5) {
     --tall: 1;
   }
-  .world-tile > img {
+  .tile-picture > img {
     width: 100%;
     height: 134%;
     top: -17%;
@@ -701,16 +978,21 @@
   .tile-text h3 {
     font-size: 36px;
   }
+  /* Centred by its place, not by translate: that one belongs to the lean of the tile (data-depth). */
   .tile-arrow {
-    top: 50%;
+    top: calc(50% - 17px);
     right: 14px;
-    translate: 0 -50%;
   }
   .chapter-count {
     white-space: nowrap;
   }
-  .chapter-count i {
+  .chapter-count > i {
     display: none;
+  }
+  /* The name of the archive on a line of its own, its two doors side by side under it, in either language. */
+  .archive-links-title {
+    flex: 0 0 100%;
+    margin-right: 0;
   }
   .chapter-scene {
     min-height: 118svh;
@@ -738,22 +1020,72 @@
   .journey-copy blockquote {
     margin: 20px 0 14px;
   }
+  /* One above the other the two layers would drift into each other: the picture stays with the page. */
   .journey-score {
-    transform: none;
     order: -1;
+    animation: none !important;
+    translate: none !important;
+  }
+  .journey-score img,
+  .journey-score:hover img {
+    rotate: none;
+  }
+}
+/* The narrowest windows: the console and the archive's two doors keep inside the margins of the page in either
+   language (“Soundscape off” is the longest it has to say). The buttons stay as large as a fingertip. */
+@media (max-width: 379px) {
+  .hero-console {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    letter-spacing: 0.07em;
+  }
+  .sound-toggle {
+    gap: 7px;
+    max-width: 100%;
+  }
+  /* Should a word still be too long (larger type, a narrower window), it is cut short; it never pushes the buttons out. */
+  .sound-toggle > span:nth-child(2) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .scene-controls {
+    gap: 6px;
+  }
+  .scene-index {
+    gap: 5px;
+    margin-right: 2px;
+  }
+  .scene-index i {
+    width: 6px;
+  }
+  .archive-links {
+    column-gap: 18px;
+  }
+  .archive-links a {
+    gap: 8px;
+  }
+}
+@media (max-width: 339px) {
+  .hero-console {
+    letter-spacing: 0.05em;
+  }
+  .sound-bars i:nth-child(n + 6) {
+    display: none;
+  }
+  .scene-controls {
+    gap: 4px;
   }
 }
 /* Where the browser can tie movement to the scroll itself, the pictures drift inside their frames without any script. */
 @supports (animation-timeline: view()) {
-  [data-motion='on'] .world-tile > img {
-    animation: drift linear both;
+  [data-motion='on'] .tile-picture > img {
+    animation: tile-drift linear both;
     animation-timeline: view();
   }
-  [data-motion='on'] .journey-copy {
-    animation: pass linear both;
-    animation-timeline: view();
-  }
-  @keyframes drift {
+  /* (Not `drift`: that name is the toolkit's, for data-parallax.) */
+  @keyframes tile-drift {
     from {
       object-position: 50% 30%;
       translate: 0 -4%;
@@ -761,14 +1093,6 @@
     to {
       object-position: 50% 70%;
       translate: 0 4%;
-    }
-  }
-  @keyframes pass {
-    from {
-      translate: 0 7svh;
-    }
-    to {
-      translate: 0 -7svh;
     }
   }
 }

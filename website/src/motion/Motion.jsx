@@ -1,7 +1,8 @@
 'use client';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { eye, moving, setMoving, start, watch } from './state';
+import { toolkit } from './toolkit';
 import { ui } from '@/i18n';
 import { findPlace } from '@/i18n/place';
 
@@ -67,7 +68,8 @@ function rise() {
     for (const el of document.querySelectorAll(RISING)) {
       if (met.has(el)) continue;
       met.add(el);
-      if (el.closest('[data-still]') || el.parentElement.closest('[data-risen="wait"]')) continue;
+      // What asks to be unveiled (data-reveal) is the toolkit's; it would only rise twice.
+      if (el.hasAttribute('data-reveal') || el.closest('[data-still]') || el.parentElement.closest('[data-risen="wait"]')) continue;
       if (el.getBoundingClientRect().top < innerHeight * 0.95) continue;
       el.setAttribute('data-risen', 'wait');
       seen.observe(el);
@@ -115,13 +117,30 @@ function keepTitle() {
   };
 }
 
+/**
+ * Rest or movement is written on <html> before the first paint (BOOT in ./state). A change of language renders the
+ * frame of the document anew and the attribute is gone: it is put back, from the visitor's own choice or else the
+ * system's setting, before anything asks whether things may move. Without it a visitor at rest would be moved again.
+ */
+function keepChoice() {
+  const html = document.documentElement;
+  if (html.dataset.motion) return;
+  let own = null;
+  try {
+    own = localStorage.getItem('motion');
+  } catch {}
+  html.dataset.motion = own || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on');
+}
+
 const useMoving = () => useSyncExternalStore(watch, moving, () => true);
 
-/** The behaviour every page shares: things rise into sight, buttons lean towards the hand, the header knows the way. */
+/** The behaviour every page shares: things rise into sight, the toolkit answers pointer and scrolling, the header knows the way. */
 export default function Motion() {
   const path = usePathname();
   const on = useMoving();
+  useLayoutEffect(keepChoice, [path]);
   useEffect(() => rise(), [path, on]);
+  useEffect(() => toolkit(), [path, on]);
   useEffect(() => findPlace(), [path]);
   useEffect(keepTitle, []);
   useEffect(() => {
@@ -145,28 +164,12 @@ export default function Motion() {
       }
     };
     const scroll = () => (asked ||= requestAnimationFrame(measure));
-    const lean = (e) => {
-      const el = e.pointerType === 'mouse' && moving() ? e.target.closest?.('.gold-button, .outline-button, [data-lean]') : null;
-      if (leaning && leaning !== el) {
-        leaning.style.removeProperty('--mag-x');
-        leaning.style.removeProperty('--mag-y');
-      }
-      leaning = el;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const far = +el.dataset.lean || 6;
-      el.style.setProperty('--mag-x', `${(((e.clientX - r.left) / r.width - 0.5) * far * 2).toFixed(2)}px`);
-      el.style.setProperty('--mag-y', `${(((e.clientY - r.top) / r.height - 0.5) * far * 1.4).toFixed(2)}px`);
-    };
-    let leaning = null;
     measure();
     addEventListener('scroll', scroll, { passive: true });
     addEventListener('resize', scroll);
-    addEventListener('pointermove', lean, { passive: true });
     return () => {
       removeEventListener('scroll', scroll);
       removeEventListener('resize', scroll);
-      removeEventListener('pointermove', lean);
     };
   }, []);
   return null;

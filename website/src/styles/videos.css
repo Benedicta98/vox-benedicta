@@ -41,6 +41,20 @@
 .vl-link:hover {
   color: #fff3dc;
 }
+.vl-link svg {
+  flex-shrink: 0;
+  transition: transform 0.5s var(--arrive);
+}
+/* Each arrow goes the way it points. */
+.vl-link:hover .lucide-arrow-right {
+  transform: translateX(3px);
+}
+.vl-link:hover .lucide-arrow-up-right {
+  transform: translate(2px, -2px);
+}
+.vl-link:hover .lucide-arrow-down {
+  transform: translateY(3px);
+}
 .vl-empty-state {
   padding-top: clamp(42px, 5vw, 82px);
   display: flex;
@@ -66,9 +80,19 @@
   flex-wrap: wrap;
   gap: 10px 24px;
 }
+.vl-unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .vl-spotlight {
   isolation: isolate;
   position: relative;
+  /* Up and down the page scrolls; a push sideways is the spotlight's own. */
+  touch-action: pan-y;
   min-height: clamp(335px, 33vw, 540px);
   overflow: hidden;
   display: flex;
@@ -81,6 +105,11 @@
   position: absolute;
   inset: 0;
   z-index: -2;
+}
+.vl-spot-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .vl-spot-image img {
   width: 100%;
@@ -125,13 +154,16 @@
 }
 .vl-spot-nav button,
 .vt-icon {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border: 1px solid #c6bda260;
   background: #0b0c0fbf;
   border-radius: 50%;
   display: grid;
   place-items: center;
+  transition:
+    border-color 0.3s,
+    color 0.3s;
 }
 .vl-spot-nav button:hover,
 .vt-icon:hover {
@@ -222,6 +254,67 @@
   font-size: 11px;
   letter-spacing: 0.03em;
   line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+/* Said in a word as well as shown: this one has been watched on this device. */
+.vl-seen {
+  position: absolute;
+  inset: 7px auto auto 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px 2px 5px;
+  color: var(--gold-light);
+  background: #08090ceb;
+  font: 500 10px/1.5 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* The visitor's own list stands more quietly than the artist's shelves: a small heading, smaller pictures, one row. */
+.vl-recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  /* The same height with and without the button, so emptying the list moves nothing. */
+  min-height: 44px;
+}
+.vl-recent h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--gold);
+  font: 500 10px/1.4 var(--sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.vl-recent h2 i {
+  display: block;
+  width: 29px;
+  height: 1px;
+  background: var(--gold);
+}
+.vl-recent h2:focus {
+  outline: none;
+}
+.vl-recent-note {
+  max-width: 78ch;
+  margin-bottom: clamp(15px, 1.6vw, 22px);
+  color: #bbb6ac;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.vl-recent-note:empty {
+  display: none;
+}
+.vl-recent-row {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.vl-recent-row > :nth-child(n + 7) {
+  display: none;
+}
+.vl-recent-row .vl-tile-title {
+  font-size: 14px;
 }
 .vl-tile-title {
   font: 500 clamp(15px, 1.25vw, 19px)/1.4 var(--sans);
@@ -287,6 +380,11 @@
 .vl-index {
   scroll-margin: 20px;
 }
+/* "View all" brings the focus here as a place to go on from, not as a control: it wears no ring (any key pressed
+   afterwards would otherwise draw one around the whole list). */
+.vl-index:focus {
+  outline: none;
+}
 .vl-index > .section-kicker {
   margin-bottom: 13px;
 }
@@ -315,7 +413,8 @@
   color: #e8e5de;
   background: #131419;
   font: 400 13px/1.4 var(--sans);
-  min-height: 41px;
+  min-height: 44px;
+  transition: border-color 0.3s;
   border-radius: 2px;
   border: 1px solid #45423c;
   max-width: 100%;
@@ -337,8 +436,33 @@
   transform: translateY(-50%);
   color: var(--gold);
 }
+.vl-filters :is(input, select):hover {
+  border-color: #6d624e;
+}
 .vl-search input {
   padding-left: 34px;
+}
+/* The key that brings the search from anywhere in the library: shown where there is a keyboard and while the key
+   works (the focus is in the library, on anything but the field itself). */
+.vl-key {
+  display: none;
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  min-width: 22px;
+  padding: 2px 6px;
+  border: 1px solid #5b554a;
+  border-radius: 3px;
+  color: #bbb6ac;
+  font: 500 11px/1.5 var(--sans);
+  text-align: center;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .vl-index:focus-within .vl-search input:placeholder-shown:not(:focus) + .vl-key {
+    display: block;
+  }
 }
 .vl-search input::placeholder {
   color: #ada9a3;
@@ -359,6 +483,11 @@
 }
 .vl-grid {
   row-gap: 32px;
+  transition: opacity 0.3s;
+}
+/* While the list is being asked for again, what is there steps back. */
+.vl-grid[aria-busy='true'] {
+  opacity: 0.55;
 }
 .vl-load {
   margin-top: 27px;
@@ -395,12 +524,14 @@
   box-shadow: 0 24px 96px #000b;
   border-radius: 3px;
   overflow: hidden;
+  /* It grows out of a picture on the page and shrinks back into it: measured from its own corner. */
+  transform-origin: 0 0;
 }
 .video-theater::backdrop {
-  background: #050608db;
+  background: #050608e6;
 }
-.video-theater[open] {
-  animation: vl-enter 0.22s ease-out;
+.video-theater[data-closing] {
+  pointer-events: none;
 }
 .vt-panel {
   width: 100%;
@@ -435,10 +566,6 @@
 .vt-bar > div {
   display: flex;
   gap: 7px;
-}
-.vt-icon {
-  width: 34px;
-  height: 34px;
 }
 .vt-screen {
   aspect-ratio: 16/9;
@@ -506,6 +633,36 @@
 .vt-lists > a {
   margin-right: 16px;
 }
+.vt-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 4px 28px;
+}
+.vt-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  color: #bbb6ac;
+  font-size: 12px;
+}
+.vt-share label {
+  display: flex;
+  flex-direction: column;
+  flex-basis: 100%;
+  gap: 6px;
+}
+.vt-share input {
+  width: min(100%, 34rem);
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #45423c;
+  border-radius: 2px;
+  background: #131419;
+  color: #e8e5de;
+  font: 400 13px/1.4 var(--sans);
+}
 .vt-related > div {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -539,19 +696,69 @@
     transform: none;
   }
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .vl-tile:focus-visible img,
-  .vl-tile:hover img {
+/* Movement. Only where the visitor has left it on. */
+@media (hover: hover) {
+  html[data-motion='on'] .vl-tile:focus-visible img,
+  html[data-motion='on'] .vl-tile:hover img {
     transform: perspective(900px) scale(1.045);
     filter: brightness(0.85);
   }
-  .vl-tile:focus-visible .vl-circle,
-  .vl-tile:hover .vl-circle {
+  html[data-motion='on'] .vl-tile:focus-visible .vl-circle,
+  html[data-motion='on'] .vl-tile:hover .vl-circle {
     opacity: 1;
     transform: translate(-50%, -50%);
   }
-  .vt-related button:hover img {
+  html[data-motion='on'] .vt-related button:hover img {
     transform: scale(1.045);
+  }
+}
+/* The theatre opens as a cinema does: the lights go down, the screen arrives, then the words. */
+html[data-motion='on'] .video-theater[open]::backdrop {
+  animation: vt-dim 0.7s ease both;
+}
+html[data-motion='on'] .video-theater[open]:not([data-flown]) {
+  animation: vt-rise 0.6s var(--arrive) both;
+}
+html[data-motion='on'] .video-theater[open] :is(.vt-bar, .vt-copy) {
+  animation: vt-words 0.7s 0.2s ease both;
+}
+html[data-motion='on'] .video-theater[open] .vt-consent {
+  animation: vt-words 0.6s 0.25s ease both;
+}
+html[data-motion='on'] .video-theater[data-closing]::backdrop {
+  animation: vt-light 0.4s ease both;
+}
+html[data-motion='on'] .video-theater[data-closing] :is(.vt-bar, .vt-copy, .vt-consent) {
+  animation: vt-hush 0.18s ease both;
+}
+/* Another featured recording comes up out of the dark. */
+html[data-motion='on'] .vl-spot-frame {
+  animation: vt-words 0.8s ease both;
+}
+@keyframes vt-dim {
+  0% {
+    opacity: 0;
+  }
+}
+@keyframes vt-light {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+}
+@keyframes vt-words {
+  0% {
+    opacity: 0;
+  }
+}
+@keyframes vt-hush {
+  to {
+    opacity: 0;
   }
 }
 @media (max-width: 900px) {
@@ -559,8 +766,12 @@
   .vl-row {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .vl-short-row {
+  .vl-short-row,
+  .vl-recent-row {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .vl-recent-row > :nth-child(n + 5) {
+    display: none;
   }
   .vl-spot-copy {
     width: 85%;
@@ -595,6 +806,13 @@
   }
   .vl-short-row > .vl-tile {
     flex-basis: min(53%, 172px);
+  }
+  /* On a phone the row runs sideways like the others, so nothing has to be left out of it. */
+  .vl-recent-row > .vl-tile {
+    flex-basis: min(58%, 200px);
+  }
+  .vl-recent-row > :nth-child(n + 5) {
+    display: flex;
   }
   .vl-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -684,17 +902,38 @@
     font-size: 30px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .video-theater,
-  .video-theater *,
-  .vl-page * {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
+/* At rest: the visitor's own switch decides (html[data-motion]); the sideways rows do not glide either. */
+html[data-motion='off'] :is(.video-theater, .video-theater *, .vl-page *) {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (pointer: coarse) {
+  .vl-link {
+    min-height: 44px;
   }
 }
 .vl-channel-source {
   margin-top: 30px;
   border-top: 1px solid var(--line);
   padding-top: 12px;
+}
+/* On paper every recording of the list is there, whether or not it had come into sight on the screen. */
+@media print {
+  .vl-page :is([data-reveal], [data-risen]),
+  .vl-page [data-reveal] :is(img, .title-part) {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    animation: none !important;
+    transition: none !important;
+    -webkit-text-fill-color: currentcolor !important;
+  }
+  /* A rule of its own: written beside `transform`, the build folds the two into one and the shift stays. */
+  .vl-page :is([data-reveal], [data-risen]) {
+    translate: 0 0 !important;
+  }
+  .vl-page .unveil-words {
+    display: none;
+  }
 }

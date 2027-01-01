@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import MusicAnchor from '@/components/MusicAnchor';
 import PhotoStrip from '@/components/PhotoStrip';
 import Repertoire from '@/components/Repertoire';
 import Scene from '@/motion/Scene';
@@ -11,6 +12,7 @@ export default function MusicPage({ lang }) {
   const w = ui(lang);
   return (
     <article className="ap-page">
+      <MusicAnchor />
       <header className="mast ap-mast">
         <Scene name="desk" form="overtones" lift={0.14} first />
         <div className="ap-frame ap-mast-copy">
@@ -38,7 +40,7 @@ export default function MusicPage({ lang }) {
         <section className="ap-section ap-split">
           <div>
             <p className="ap-overline">{t('Előadóművészet', 'Performance')}</p>
-            <h2>{t('Az orgonánál', 'At the organ')}</h2>
+            <h2 data-reveal="words">{t('Az orgonánál', 'At the organ')}</h2>
             <p className="ap-prose">
               {t(
                 'Kis Benedek budapesti orgonista és zeneszerző. Zenészi munkájában a szólójáték, az egyházzenei szolgálat és a közös muzsikálás egyaránt jelen van.',
@@ -50,7 +52,7 @@ export default function MusicPage({ lang }) {
             </Link>
           </div>
           <div className="ap-accordions">
-            <details>
+            <details data-glow="open">
               <summary>
                 {t('Szólóorgona', 'Solo organ')}
                 <span aria-hidden="true" />
@@ -58,11 +60,11 @@ export default function MusicPage({ lang }) {
               <p>
                 {t(
                   'Kis Benedek orgonatanulmányait és művészi fejlődését Pálúr János mentorként kísérte. Repertoárján Bach fúgái mellett francia orgonaművek és Kodály Epigrammái is szerepelnek.',
-                  'Benedek’s organ studies and artistic development were guided by János Pálúr. His repertoire includes Bach fugues, French organ works and Kodály’s Epigrams.',
+                  'Benedek pursued his organ studies and artistic development under the guidance of János Pálúr. His repertoire includes Bach fugues, French organ works and Kodály’s Epigrams.',
                 )}
               </p>
             </details>
-            <details>
+            <details data-glow="open">
               <summary>
                 {t('Egyházzene', 'Church music')}
                 <span aria-hidden="true" />
@@ -74,7 +76,7 @@ export default function MusicPage({ lang }) {
                 )}
               </p>
             </details>
-            <details>
+            <details data-glow="open">
               <summary>
                 {t('Kamarazene és kórus', 'Chamber and choral music')}
                 <span aria-hidden="true" />
@@ -86,7 +88,7 @@ export default function MusicPage({ lang }) {
                 )}
               </p>
             </details>
-            <details>
+            <details data-glow="open">
               <summary>
                 {t('Szakmai kapcsolatok', 'Professional connections')}
                 <span aria-hidden="true" />
@@ -108,7 +110,7 @@ export default function MusicPage({ lang }) {
       <section className="ap-composition-section" id="composition">
         <div className="ap-frame">
           <p className="ap-overline">{w.nav.composition}</p>
-          <h2>{t('Zene és történet', 'Music and storytelling')}</h2>
+          <h2 data-reveal="words">{t('Zene és történet', 'Music and storytelling')}</h2>
           <p className="ap-prose">
             {t(
               'Az orgona és a zenekar hangszínei, a kamarazene intimitása és a filmzenei történetmesélés egyaránt foglalkoztatják Kis Benedeket. Zeneszerzői gondolkodásában a hagyományos technikák mellett a kortárs alkotói eszközöknek is helyük van.',
@@ -129,7 +131,7 @@ export default function MusicPage({ lang }) {
         <div className="chapter-scene ap-storm-scene">
           <Scene name="storm" form="sea" lift={0.05} />
           <Link href={`/${lang}/music/vihar-es-tornado-szuletese`} className="ap-storm-feature ap-frame">
-            <div>
+            <div data-parallax="-0.06">
               <p className="ap-overline">{t('Kiemelt saját projekt', 'Featured original project')}</p>
               <h3>{t('Vihar és tornádó születése', 'The Storm and the Birth of a Tornado')}</h3>
               <span className="ap-text-link">
@@ -143,7 +145,7 @@ export default function MusicPage({ lang }) {
         <section className="ap-section ap-callout">
           <div>
             <p className="ap-overline">{t('Közös alkotás', 'Collaboration')}</p>
-            <h2>{t('Zeneszerzői felkérések', 'Composition enquiries')}</h2>
+            <h2 data-reveal="words">{t('Zeneszerzői felkérések', 'Composition enquiries')}</h2>
             <p className="ap-prose">
               {t(
                 'Zeneszerzői megbízások, filmzenei projektek és műfajközi együttműködések.',

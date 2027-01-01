@@ -70,6 +70,47 @@ A kotta öt vonala végigkíséri az egész oldalt, és fejezetenként alakot v�
 
 A nyitóképek a honlap korábbi illusztrációiból készültek. A nagyítás a Real-ESRGAN (BSD-3), a mélységtérkép a MiDaS (MIT) nyílt modellel történt. A valódi fényképeket egyik sem érintette, azok csak kivágást és sötétítést kaptak.
 
+## Mozgáskészlet
+
+Bármelyik elem egyetlen attribútummal kérhet mozgást, bármelyik oldalon, mindkét nyelven (`motion/toolkit.js`, a megjelenése a `styles/base.css` „The toolkit” részében). Új komponenshez ezért nem kell saját egérkövető vagy görgetésfigyelő kódot írni.
+
+| Attribútum | Mit tesz |
+|---|---|
+| `data-glow` | meleg fény követi a mutatót az elemen (kártyák, csempék, sorok, képek) |
+| `data-tilt="5"`, benne `data-depth="18"` | az elem térben a mutató felé dől; a mélységet kapó belső elemek előrébb lebegnek |
+| `data-lean="8"` | néhány képpontnyit a mutató felé hajol, mint a fő gombok |
+| `data-reveal="rise \| mask \| zoom \| words"` | látótérbe érve megjelenik: felemelkedik, a kép felülről kinyílik, a kép nagyobbról megnyugszik, vagy a cím soronként érkezik. Visszagörgetve visszafelé is lejátszódik |
+| `data-parallax="0.12"` | a görgetéssel szemben mozdul, mintha távolabb volna |
+
+Mindez megáll, ha a látogató kikapcsolta a mozgást (`html[data-motion='off']`: a saját kapcsolója dönt, nem a rendszerbeállítás), a fény és a dőlés pedig csak egérrel vagy tollal él. Szkriptek nélkül semmi nincs elrejtve. A pontos leírás példákkal a `motion/toolkit.js` elején olvasható.
+
+## Utazás az orgonában
+
+A kezdőlapon a nyitókép és az öt világ között egy görgetéssel vezérelt út visz az orgona homlokzatától a sípok között a játszóasztalig (`components/Voyage.jsx`, `styles/voyage.css`). Háromféleképpen mondja el ugyanazt:
+
+1. **Mozgás nélkül vagy szkriptek nélkül:** három kép a szövegével, egymás alatt.
+2. **Mozgással:** egyetlen álló ablak, amelyben a három kép a görgetésre egymásba úszik.
+3. **Ahol a készülék bírja:** a képek helyét maga a hangszer veszi át három dimenzióban, valós időben (`src/organ3d`, three.js). A kamera a görgetést követi, ezért visszafelé is lejátszható.
+
+A térbeli jelenet teljes egészében kódból épül: nincs letöltött modell vagy textúra. Csak akkor töltődik be, amikor a látogató a közelébe ér, és csak olyan készüléken, amely az oldal saját hátterét is gond nélkül rajzolja. Három minőségi szintje van (asztali gép, laptop és táblagép, telefon), a felbontását menet közben a képkockák idejéhez igazítja, és ha a készülék így is lassú, visszaadja a helyet a képeknek. Amíg az út kitölti az ablakot, az oldal háttere pihen.
+
+A három állókép a kész jelenetből készül, ugyanott, ahol a három felvonás megpihen, így a képből a jelenetbe váltás nem látszik. Újrakészítésük (Playwright kell hozzá): `node scripts/voyage-pictures.cjs`.
+
+## Amit az oldalak tudnak
+
+- **Kezdőlap:** a nyitó jelenetek nyílbillentyűvel és ujjal is lapozhatók; az öt világ sípjai a mutató felé fordulnak, és ha a hangkép be van kapcsolva, mindegyik megszólal.
+- **Zenei világ:** a repertoárból műsor állítható össze (sorrend, eltávolítás, billentyűzettel is), amely egy gombbal a kapcsolati oldal koncertmegkereséséhez csatolható; zeneszerzők szerinti ugrólista; a saját kompozíció oldala görgetéssel vezetett jelenet.
+- **Koncertek:** közelgő és korábbi alkalmak külön, kinyitható műsorral; a közelgő esemény naptárfájlként letölthető (a böngészőben készül).
+- **Kapcsolat:** koncertmegkeresésnél vezetett kérdések (alkalom, helyszín és hangszer, időpont, műsor), amelyekből olvasható, szerkeszthető üzenet áll össze. A szerver ugyanazt kapja, mint eddig.
+- **Bemutatkozás:** léptethető idővonal (billentyűzettel és az évskáláról), a hely a címben is megmarad.
+- **Fotógaléria:** a nagyító kis mozi: nagyítás és mozgatás (görgő, csípés, dupla koppintás, + és −), filmcsík, lapozás húzással.
+- **Videótár:** „nemrég megnézett” sor (csak azonosítók, csak ezen az eszközön, törölhető), keresés a `/` billentyűvel.
+- **Gondolatok és esszék:** a tíz téma gondolattérképe a témák saját kapcsolataiból; a megnyitott témákat az eszköz megjegyzi.
+- **Innovációs labor:** a harmóniai redukció bemutatója meg is szólal (csak gombnyomásra).
+- **Oktatás:** a műhelyben a játszott ütem kijelölve halad a kottában, és a háttér öt vonala a menüettre figyel.
+
+Amit a látogató egy oldalon kiválasztott (keresés, szűrő, megnyitott kép vagy felvétel, félig megírt üzenet, összeállított műsor), az nyelvváltáskor megmarad: a címben (`useAddress`) vagy a lapon belüli vázlatban (`useDraft`) él.
+
 ## Előnézet, élesítés, visszaállítás
 
 | Ág | Hova kerül |

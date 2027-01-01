@@ -1,0 +1,536 @@
+/* What the concerts page adds to the shared look (artist.css). */
+
+/* A link in words alone is still as tall as a finger needs. */
+.cc-page .ap-text-link {
+  min-height: 44px;
+}
+
+/* Heard, not seen: what a screen reader is told when the list changes. */
+.cc-unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The next evening, at the foot of the opening picture. Its place is a line of no height right under the picture:
+   in a wide window the card stands up from it onto the picture, beside the words; in a narrow one it hangs from it,
+   so that kicker, title and lead keep the dark foot of the picture to themselves. */
+.cc-next-place {
+  position: relative;
+  z-index: 1;
+  margin-top: -18px;
+}
+.cc-next {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 18px;
+  width: min(100%, 430px);
+  padding: 16px 20px 18px;
+  border: 1px solid rgba(198, 164, 108, 0.3);
+  border-top-color: var(--ap-gold);
+  background: linear-gradient(160deg, rgba(20, 21, 25, 0.9), rgba(9, 10, 13, 0.86));
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #f1f1f3;
+}
+.cc-next-label {
+  grid-column: 1 / -1;
+  color: #dec293;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.cc-next-day {
+  font: 400 clamp(46px, 4.2vw, 62px) / 0.9 var(--ap-serif);
+  letter-spacing: -0.04em;
+  color: #f1d8ae;
+  font-variant-numeric: lining-nums;
+}
+.cc-next-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.cc-next-text strong {
+  font: 400 clamp(19px, 1.5vw, 23px) / 1.18 var(--ap-serif);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.cc-next-text time {
+  color: var(--ap-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.cc-next svg {
+  color: var(--ap-gold);
+  transition: transform 0.5s var(--arrive);
+}
+.cc-next:hover svg {
+  transform: translateY(4px);
+}
+@media (min-width: 960px) {
+  .cc-next-place {
+    height: 0;
+    margin-top: 0;
+  }
+  .cc-next {
+    position: absolute;
+    right: 0;
+    bottom: clamp(56px, 9vh, 120px);
+  }
+}
+@media (max-width: 959px) {
+  /* The card has taken the first steps of the way down: what follows it needs less room above. */
+  .cc-next-place + .ap-body {
+    padding-top: clamp(40px, 6vw, 56px);
+  }
+}
+
+/* The calendar stays beside the list while the list is read; where there is no room for both, it stands above it. */
+@media (min-width: 941px) {
+  .cc-page .ap-calendar {
+    position: sticky;
+    top: calc(var(--bar) + 26px);
+  }
+}
+@media (max-width: 940px) {
+  .cc-page .ap-calendar-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cc-page .ap-calendar {
+    max-width: 560px;
+  }
+}
+/* An evening is laid out by the room its own column has, not by the window. */
+.cc-page .ap-cal-list {
+  container: evenings / inline-size;
+}
+.cc-page :is(.ap-cal-header button, .ap-cal-jump button) {
+  min-width: 44px;
+  min-height: 44px;
+  transition:
+    color 0.25s,
+    box-shadow 0.25s;
+}
+.cc-page .ap-cal-grid button {
+  min-height: 44px;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+.cc-page .ap-cal-grid button:active {
+  transform: scale(0.94);
+}
+.cc-page .ap-cal-grid .ap-has-event {
+  color: #f1d8ae;
+}
+.cc-page .ap-cal-grid .ap-has-event[aria-pressed='true'] {
+  color: #101113;
+}
+.cc-page .ap-has-event::after {
+  bottom: 6px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  background: var(--ap-gold);
+}
+.cc-page .ap-has-event[aria-pressed='true']::after {
+  background: #101113;
+}
+.cc-page .ap-cal-jump input,
+.cc-page .ap-kind select {
+  min-height: 44px;
+  padding-inline: 10px;
+}
+/* The arrow of the list, drawn in the site's gold as on the contact page. */
+.cc-page .ap-kind select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.2rem;
+  background-image: linear-gradient(45deg, #0000 50%, #d0b181 50%), linear-gradient(135deg, #d0b181 50%, #0000 50%);
+  background-position:
+    right 0.95rem top 50%,
+    right 0.6rem top 50%;
+  background-size:
+    0.36rem 0.36rem,
+    0.36rem 0.36rem;
+  background-repeat: no-repeat;
+}
+.cc-page .ap-events {
+  scroll-margin-top: 100px;
+}
+.cc-page .ap-filter-row button {
+  min-height: 44px;
+  transition:
+    color 0.25s,
+    border-color 0.25s;
+}
+.cc-found {
+  display: inline-block;
+  margin-left: 4px;
+  color: var(--ap-gold);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  vertical-align: 0.5em;
+}
+@media (max-width: 480px) {
+  .cc-page .ap-calendar {
+    padding: 12px 10px 14px;
+  }
+  .cc-page .ap-cal-grid {
+    gap: 2px;
+  }
+}
+
+/* One evening. */
+.cc-group + .cc-group {
+  margin-top: 34px;
+}
+.cc-group-name {
+  margin: 0 0 12px;
+  color: #dec293;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.ap-events .cc-event {
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(76px, 7vw, 104px) minmax(0, 1fr);
+  gap: clamp(18px, 2.2vw, 30px);
+  margin-top: 14px;
+  padding: clamp(20px, 2.2vw, 30px) clamp(18px, 2.2vw, 30px) clamp(20px, 2.2vw, 28px);
+  border: 1px solid var(--ap-line);
+  border-top-color: var(--ap-gold);
+  /* As closed as the calendar beside it: the lines of the stage pass behind the card, not through its words. */
+  background: linear-gradient(155deg, rgba(23, 25, 29, 0.95), rgba(13, 14, 17, 0.92));
+  scroll-margin-top: 110px;
+}
+.ap-events .cc-event[data-when='past'] {
+  border-top-color: var(--ap-line);
+  background: rgba(10, 11, 14, 0.9);
+}
+/* Arrived at from a link: the evening that was asked for says so. */
+.ap-events .cc-event:target {
+  border-color: rgba(198, 164, 108, 0.55);
+  border-top-color: #e7c68c;
+}
+.ap-events .cc-event .cc-date {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  margin: 0;
+  padding-right: clamp(12px, 1.6vw, 22px);
+  border-right: 1px solid var(--ap-line);
+  line-height: 1;
+}
+.cc-day {
+  font: 400 clamp(56px, 5.2vw, 84px) / 0.82 var(--ap-serif);
+  letter-spacing: -0.05em;
+  color: #f1d8ae;
+  font-variant-numeric: lining-nums;
+}
+.cc-month {
+  color: #cfc9bb;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.cc-event[data-when='past'] .cc-day {
+  color: #a9a496;
+}
+.cc-body {
+  min-width: 0;
+}
+.ap-events .cc-event .ap-overline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 2px 0 12px;
+}
+.ap-events .cc-event .ap-overline span {
+  margin: 0;
+  opacity: 1;
+}
+.cc-soon {
+  padding: 3px 9px 2px;
+  border: 1px solid rgba(198, 164, 108, 0.5);
+  border-radius: 20px;
+  color: #f1d8ae;
+  letter-spacing: 0.12em;
+}
+.ap-events .cc-event .cc-over {
+  border-color: rgba(209, 192, 159, 0.34);
+  color: #cfc9bb;
+}
+.ap-events .cc-event h4 {
+  margin: 0 0 10px;
+}
+.ap-events .cc-event .cc-venue {
+  margin: 0;
+  color: #dcd8cf;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.ap-events .cc-event .ap-event-status {
+  margin: 4px 0 0;
+}
+.cc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 20px;
+}
+.cc-page .cc-toggle,
+.cc-page .cc-keep {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1px solid rgba(209, 192, 159, 0.34);
+  border-radius: 2px;
+  background: rgba(8, 9, 12, 0.3);
+  color: #ece6da;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  transition:
+    border-color 0.3s,
+    background-color 0.3s,
+    color 0.3s;
+}
+.cc-toggle:hover,
+.cc-keep:hover,
+.cc-toggle[aria-expanded='true'] {
+  border-color: #b79c6d;
+  background: rgba(198, 164, 108, 0.1);
+  color: #fff8ea;
+}
+.cc-toggle:active,
+.cc-keep:active {
+  transform: scale(0.98);
+}
+.cc-toggle svg,
+.cc-keep svg {
+  color: var(--ap-gold);
+}
+.cc-toggle svg {
+  transition: transform 0.5s var(--arrive);
+}
+.cc-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.cc-count {
+  color: var(--ap-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.cc-count::before {
+  content: '·';
+  margin-right: 10px;
+  color: #8d8779;
+}
+.ap-events .cc-said {
+  margin: 0;
+  color: #d9c9ad;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.ap-events .cc-said:not(:empty) {
+  margin-top: 10px;
+}
+
+/* What is played: the works come in one after the other, as they will be heard. */
+.cc-programme {
+  margin-top: 18px;
+}
+.cc-programme[hidden] {
+  display: none;
+}
+.cc-programme h5 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.cc-programme .ap-event-programme {
+  margin: 0;
+  counter-reset: work;
+}
+.cc-programme .ap-event-programme li {
+  display: grid;
+  grid-template-columns: 2.6em minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 0 14px;
+  min-height: 46px;
+  padding: 0;
+  counter-increment: work;
+}
+.cc-programme .ap-event-programme li > span {
+  padding: 6px 0;
+}
+/* A title that leads to its work is as tall as a finger needs. */
+.cc-programme .ap-event-programme li a {
+  min-height: 44px;
+  padding: 4px 0;
+}
+.cc-programme .ap-event-programme li::before {
+  content: counter(work, decimal-leading-zero);
+  color: var(--ap-gold);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+}
+.cc-programme .ap-event-programme li > :last-child {
+  justify-self: end;
+  text-align: right;
+}
+.cc-programme .ap-event-programme li > span:last-child {
+  color: #ece6da;
+}
+.cc-programme .ap-event-programme li a {
+  color: #e8cfa2;
+  text-decoration: underline transparent;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 0.3s;
+}
+.cc-programme .ap-event-programme li a:hover {
+  text-decoration-color: currentColor;
+}
+.cc-programme .ap-event-programme li a svg {
+  transition: transform 0.5s var(--arrive);
+}
+.cc-programme .ap-event-programme li a:hover svg {
+  transform: translate(2px, -2px);
+}
+.cc-programme .ap-event-programme li:last-child {
+  border-bottom: 1px solid var(--ap-line);
+}
+[data-motion='on'] .cc-programme:not([hidden]) li {
+  animation: cc-line 0.8s calc(0.06s + var(--i, 0) * 0.07s) var(--arrive) both;
+}
+[data-motion='on'] .cc-programme:not([hidden]) .cc-ask {
+  animation: cc-line 0.8s 0.4s var(--arrive) both;
+}
+@keyframes cc-line {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.cc-ask {
+  margin-top: 16px;
+}
+
+/* Nothing in sight: a bar of rest, and a way to change that. */
+.cc-empty {
+  margin-top: 14px;
+  padding: clamp(24px, 3vw, 40px) clamp(20px, 2.6vw, 36px);
+  border: 1px solid var(--ap-line);
+  background: linear-gradient(155deg, rgba(23, 25, 29, 0.6), rgba(11, 12, 15, 0.4));
+}
+.cc-rest {
+  display: block;
+  width: 160px;
+  height: auto;
+  margin-bottom: 24px;
+  color: var(--ap-gold);
+}
+.ap-events .cc-empty-lead {
+  margin: 0 0 10px;
+  color: #f1ede4;
+  font: 400 clamp(23px, 2.1vw, 31px) / 1.2 var(--ap-serif);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.ap-events .cc-empty p:not(.cc-empty-lead) {
+  max-width: 52ch;
+  margin: 0;
+}
+.cc-empty .gold-button {
+  margin-top: 24px;
+}
+.ap-cal-list > .ap-text-link {
+  margin-top: 26px;
+}
+
+/* A discipline to begin with: the whole row answers the hand. */
+.cc-page .ap-partner-links a {
+  padding-inline: 14px;
+  transition:
+    color 0.3s,
+    background-color 0.3s;
+}
+.cc-page .ap-partner-links a:hover {
+  color: #fff8ea;
+  background-color: rgba(198, 164, 108, 0.06);
+}
+
+@container evenings (max-width: 620px) {
+  .ap-events .cc-event {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .ap-events .cc-event .cc-date {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 0 0 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--ap-line);
+  }
+}
+@container evenings (max-width: 440px) {
+  .cc-page .cc-toggle,
+  .cc-page .cc-keep {
+    flex: 1 1 100%;
+  }
+  .cc-toggle svg {
+    margin-left: auto;
+  }
+}
+/* The narrowest window: the button draws its words together, so that "Planned programme · 4 works" stays one line. */
+@container evenings (max-width: 300px) {
+  .cc-page .cc-toggle {
+    gap: 7px;
+    padding-inline: 12px;
+  }
+  .cc-count::before {
+    margin-right: 7px;
+  }
+}
+@container evenings (max-width: 540px) {
+  .cc-programme .ap-event-programme li {
+    grid-template-columns: 2.6em minmax(0, 1fr);
+  }
+  .cc-programme .ap-event-programme li > :last-child {
+    grid-column: 2;
+    justify-self: start;
+    text-align: left;
+  }
+}
+@media print {
+  .cc-programme[hidden] {
+    display: block;
+  }
+  .cc-actions {
+    display: none;
+  }
+}

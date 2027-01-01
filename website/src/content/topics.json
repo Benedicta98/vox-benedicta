@@ -45,7 +45,7 @@
     },
     "body": {
       "hu": "Hogyan jelezheti egy felület, hol maradt félbe egy feladat, és melyik lépés következik?",
-      "en": "How can an interface show where a task was left off and which step comes next?"
+      "en": "How can an interface show where a task was broken off and which step comes next?"
     },
     "related": ["sajat-ritmus", "a-teljesitmeny-ara"]
   },
@@ -145,7 +145,7 @@
     },
     "body": {
       "hu": "Mit mutat a gyakorlás eredményéről az eltöltött idő, és mit árulhat el egy korábban nehéz frázis könnyebbé válása?",
-      "en": "What do hours of practice reveal about progress, and what might be learned from a once difficult phrase becoming easier?"
+      "en": "What do hours of practice reveal about progress, and what might be learnt from a once-difficult phrase becoming easier?"
     },
     "related": ["olvashato-kornyezet", "sajat-ritmus"]
   },
@@ -169,7 +169,7 @@
       "en": "Topic brief"
     },
     "body": {
-      "hu": "Hogyan kapcsolódhat össze ugyanabban a repertoárdarabban a technika, a harmóniai redukció, az elemzés és a kreatív alkalmazás?",
+      "hu": "Hogyan kapcsolódhat össze ugyanabban a repertoárdarabban a technika, a harmóniai redukció, az elemzés és a zenei anyag kreatív felhasználása?",
       "en": "How could technique, harmonic reduction, analysis and creative use come together within a single repertoire piece?"
     },
     "related": ["alkototars-a-muhelyben", "a-szabadsag-merteke"]

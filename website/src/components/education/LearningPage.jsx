@@ -3,6 +3,8 @@ import { pick, tr, ui } from '@/i18n';
 import { doors, DoorLink } from './Doors';
 import Intro from './Intro';
 import { models, stateOf } from './Models';
+import { spoken } from './spoken';
+import { Onward } from './Way';
 
 const more = {
   mentorship: {
@@ -96,6 +98,7 @@ export default function LearningPage({ lang }) {
       <Intro
         lang={lang}
         inner
+        here="learning"
         title={w.nav.education.learning}
         lead={t(
           'A módszer és a platform mindkét úton ugyanaz. A különbség az, hogy velem együtt dolgozol-e, vagy önállóan haladsz.',
@@ -107,8 +110,8 @@ export default function LearningPage({ lang }) {
           <section className="edu-offer" id={id} key={id} aria-labelledby={`${id}-title`}>
             <div className="edu-offer-head">
               <p className="ed-type">{stateOf(m, lang)}</p>
-              <h2 className="section-title" id={`${id}-title`}>
-                {m.name[lang]}
+              <h2 className="section-title" id={`${id}-title`} data-reveal="words">
+                {spoken(m.name[lang])}
               </h2>
               <p className="ed-lede">{m.text[lang]}</p>
               <p className="edu-text">{more[id].note[lang]}</p>
@@ -131,7 +134,7 @@ export default function LearningPage({ lang }) {
             </div>
             <div className="edu-offer-lists">
               {more[id].lists.map(([name, items]) => (
-                <div key={name.hu}>
+                <div key={name.hu} data-rise="">
                   <h3>{name[lang]}</h3>
                   <ul>
                     {items.map((x) => (
@@ -149,6 +152,7 @@ export default function LearningPage({ lang }) {
             {open.name}
           </DoorLink>
         </p>
+        <Onward lang={lang} here="learning" />
       </div>
     </article>
   );

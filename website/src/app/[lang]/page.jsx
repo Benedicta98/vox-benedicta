@@ -1,4 +1,5 @@
 import '@/styles/home.css';
+import '@/styles/voyage.css';
 import HomePage from '@/components/HomePage';
 import { metadataFor } from '@/lib/page';
 

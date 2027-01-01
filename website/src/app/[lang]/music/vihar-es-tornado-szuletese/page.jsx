@@ -1,4 +1,5 @@
 import '@/styles/artist.css';
+import '@/styles/music.css';
 import StormPage from '@/components/StormPage';
 import { metadataFor } from '@/lib/page';
 

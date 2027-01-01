@@ -5,6 +5,7 @@ import Intro, { Section } from './Intro';
 import Models from './Models';
 import RepertoireMap from './RepertoireMap';
 import Screens, { Shot } from './Screens';
+import { Onward } from './Way';
 import Workshop from './Workshop';
 
 export default function IrzPage({ lang }) {
@@ -16,12 +17,13 @@ export default function IrzPage({ lang }) {
       <Intro
         lang={lang}
         inner
+        here="irz"
         eyebrow={`${w.nav.chapter.education.eyebrow} · ${t('A platform', 'The platform')}`}
         title="IRZ"
         quote={t('Egy mű – négy nézőpont.', 'One work, four perspectives.')}
         lead={t(
           'Az Integrált Repertoáralapú Zenetanulás digitális tere. Ami ezen az oldalon szól és mozog, azt bejelentkezés nélkül kipróbálhatod.',
-          'The digital home of Integrated Repertoire-Based Music Learning. You can try everything on this page that sounds or moves without signing in.',
+          'The digital home of Integrated Repertoire-Based Music Learning. Everything on this page that sounds or moves can be tried without signing in.',
         )}
       />
       <div className="chapter-wrap ed-inner">
@@ -157,7 +159,7 @@ export default function IrzPage({ lang }) {
           />
         </Section>
         <p className="edu-small edu-samples">
-          {t('A képernyőképek a működő alkalmazásból származnak.', 'The screenshots are taken from the live application.')}{' '}
+          {t('A képernyőképek a működő alkalmazásból származnak.', 'The screenshots are taken from the live platform.')}{' '}
           {w.label.education.fictionalData}
         </p>
         <Section
@@ -170,6 +172,7 @@ export default function IrzPage({ lang }) {
         <Section id="enter" eyebrow={t('Belépés', 'Ways in')} title={t('Merre tovább?', 'Where next?')}>
           <Doors lang={lang} label={w.a11y.signInAndApply} />
         </Section>
+        <Onward lang={lang} here="irz" />
       </div>
     </article>
   );

@@ -552,7 +552,8 @@
 .ap-events article p {
   margin: 2px 0;
 }
-@media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
+/* The visitor's own switch decides about movement (base.css stills every animation when it is off). */
+@media (min-width: 769px) {
   .ap-player.is-playing .ap-wave-bars span {
     animation: ap-pulse 0.62s ease-in-out infinite alternate;
     animation-delay: calc(var(--bar-index) * -88ms);
@@ -671,13 +672,15 @@
   font-size: 14px;
   color: #ddd8ce;
 }
+/* As tall as a finger needs; the margins give back what that adds, so the line stands where it stood. */
 .ap-backline {
   display: inline-flex;
   align-items: center;
   gap: 11px;
+  min-height: 44px;
   color: #eee4d0;
   font-size: 13px;
-  margin: 0 0 clamp(58px, 8vw, 110px);
+  margin: -12px 0 calc(clamp(58px, 8vw, 110px) - 11px);
 }
 .ap-storm-lead {
   font: 400 clamp(27px, 2.9vw, 44px)/1.25 var(--ap-serif);

@@ -1,3 +1,5 @@
+import IdeaMap from '@/components/IdeaMap';
+import { layIdeas } from '@/components/ideaMapLayout';
 import { JournalLibrary } from '@/components/Journal';
 import topics from '@/content/topics.json';
 import { pick, ui } from '@/i18n';
@@ -31,6 +33,22 @@ export default function PhilosophyPage({ lang }) {
             )}
           />
         </blockquote>
+        {/* The map is worked out here, while the page is built: the browser gets the places of the stars, not the sums. */}
+        <IdeaMap
+          lang={lang}
+          base={`/${lang}/philosophy`}
+          map={layIdeas(
+            topics,
+            topics.map((topic) => topic.title[lang]),
+            topics.map((topic) => topic.theme[lang]),
+          )}
+          items={topics.map((topic) => ({
+            title: topic.title[lang],
+            theme: topic.theme[lang],
+            lead: topic.lead[lang],
+            body: topic.body[lang],
+          }))}
+        />
         <JournalLibrary
           lang={lang}
           rows={topics.map((topic) => ({

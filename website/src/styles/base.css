@@ -105,6 +105,18 @@ main:focus {
 .skip-link:focus {
   top: 12px;
 }
+/* For the ear only: read out, never seen. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 /* The stage: one canvas behind everything, and in front of it the pictures of the page until it can show them itself. */
 .stage {
@@ -402,6 +414,26 @@ main:focus {
 .text-link:hover {
   color: white;
 }
+/* Pressed: one shade deeper and a hair smaller, at once; the release takes its time. */
+.gold-button:active {
+  background: #bd9e69;
+  border-color: #c9aa74;
+}
+.outline-button:active {
+  background: rgba(209, 182, 132, 0.22);
+  border-color: #dfc28b;
+}
+.text-link:active {
+  color: var(--gold);
+}
+[data-motion='on'] :is(.gold-button, .outline-button):active {
+  transform: translate(var(--mag-x, 0), var(--mag-y, 0)) scale(0.975);
+  transition-duration: 0.12s;
+}
+[data-motion='on'] .text-link:active svg {
+  transform: translate(1px, -1px) scale(0.9);
+  transition-duration: 0.12s;
+}
 
 /* The header */
 .site-header {
@@ -425,22 +457,50 @@ main:focus {
 .site-header.is-busy::before {
   opacity: 1;
 }
-/* How much of the page has been read */
-.site-header::after {
+/* How much of the page has been read: a hairline under the header, and, once the header has stepped aside, the
+   same line alone at the upper edge of the window. Barely there. */
+.site-header::after,
+body::before {
   content: '';
   position: absolute;
   left: 0;
   bottom: 0;
   width: 100%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold) 85%, var(--gold-light));
+  background: linear-gradient(90deg, transparent, rgba(198, 164, 108, 0.7) 80%, var(--gold-light));
   transform: scaleX(var(--read, 0));
   transform-origin: 0 0;
   opacity: 0;
-  transition: opacity 0.5s;
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+body::before {
+  position: fixed;
+  top: 0;
+  bottom: auto;
+  z-index: 19;
 }
 [data-scrolled] .site-header::after {
-  opacity: 0.8;
+  opacity: 0.62;
+}
+[data-away]:not([data-menu]) body::before {
+  opacity: 0.5;
+}
+/* Where the browser can, the line follows the scrolling itself and not a script one frame behind it. */
+@supports (animation-timeline: scroll()) {
+  [data-motion='on'] .site-header::after,
+  [data-motion='on'] body::before {
+    animation: read linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes read {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 [data-away]:not([data-menu]) .site-header:not(:focus-within, .is-busy) {
   transform: translateY(-101%);
@@ -707,6 +767,29 @@ main:focus {
   display: none;
 }
 
+/* Pressed, in the header: the same answer as the buttons give. */
+.nav-item:active,
+.languages a:active,
+.chapter-menu > a:active,
+.brand-link:active .identity > span {
+  color: var(--gold);
+}
+.irz-button:active {
+  background: rgba(209, 182, 132, 0.26);
+  border-color: #ecd3a2;
+}
+.motion-switch:active,
+.mobile-toggle:active {
+  color: var(--gold-light);
+}
+[data-motion='on'] :is(.irz-button, .motion-switch, .mobile-toggle):active {
+  scale: 0.96;
+}
+[data-motion='on'] .nav-item:active::after {
+  transform: scaleX(0.86);
+  transition-duration: 0.12s;
+}
+
 /* The end of every page: the five lines come together. */
 .site-footer {
   position: relative;
@@ -754,6 +837,9 @@ main:focus {
 .footer-inner nav a:hover {
   color: var(--gold-light);
 }
+.footer-inner nav a:active {
+  color: var(--gold);
+}
 .footer-end {
   display: flex;
   align-items: center;
@@ -791,11 +877,13 @@ main:focus {
   translate: 0 34px;
 }
 @media print {
-  [data-risen='wait'] {
+  [data-risen='wait'],
+  [data-reveal][data-seen='wait'] {
     opacity: 1;
     translate: none;
   }
-  .stage {
+  .stage,
+  body::before {
     display: none;
   }
 }
@@ -835,6 +923,202 @@ main:focus {
 }
 .chapter-menu {
   animation: open-menu 0.4s var(--arrive);
+}
+
+/* The toolkit (motion/toolkit.js): what any element can ask for with an attribute. */
+
+/* data-glow: a warm light under the pointer. It lies over the element, so it falls on pictures too, and is faint
+   enough to leave the words as they are. Only where there is a pointer that can hover. */
+@media (any-hover: hover) and (any-pointer: fine) {
+  :where([data-glow]) {
+    position: relative;
+  }
+  /* The light reaches a little beyond the element and fades out there, so that a row or a tile without a surface
+     of its own shows no hard line; an element that clips its content ends the light at its own edge. Never further
+     than the margin of the page: on a narrow window it would make the page a pixel or two wider than the window. */
+  [data-motion='on'] [data-glow]::after {
+    --reach: min(22px, var(--gutter));
+    content: '';
+    position: absolute;
+    inset: calc(var(--reach) * -1);
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      circle var(--glow-size, 380px) at calc(var(--gx, 50%) + var(--reach)) calc(var(--gy, 50%) + var(--reach)),
+      rgb(var(--glow-tint, 228 197 148) / var(--glow, 0.13)),
+      rgb(var(--glow-tint, 228 197 148) / calc(var(--glow, 0.13) * 0.5)) 30%,
+      rgb(var(--glow-tint, 228 197 148) / calc(var(--glow, 0.13) * 0.14)) 62%,
+      transparent
+    );
+    -webkit-mask-image:
+      linear-gradient(transparent, #000 var(--reach), #000 calc(100% - var(--reach)), transparent),
+      linear-gradient(90deg, transparent, #000 var(--reach), #000 calc(100% - var(--reach)), transparent);
+    mask-image:
+      linear-gradient(transparent, #000 var(--reach), #000 calc(100% - var(--reach)), transparent),
+      linear-gradient(90deg, transparent, #000 var(--reach), #000 calc(100% - var(--reach)), transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+    transition: opacity 0.9s var(--settle);
+  }
+  [data-motion='on'] [data-glow][data-glowing]::after {
+    opacity: 1;
+    transition-duration: 0.45s;
+  }
+}
+
+/* data-tilt, data-depth: the script turns the element (an inline transform, only while it leans), or the plane inside
+   it that it has named (data-tilt-plane; the element then says data-tilting="plane"); what floats above shifts
+   with the lean. */
+[data-tilting=''],
+[data-tilting] [data-tilt-plane] {
+  will-change: transform;
+}
+[data-tilting] [data-depth] {
+  translate: calc(var(--tilt-x, 0) * var(--depth, 12) * 0.22px) calc(var(--tilt-y, 0) * var(--depth, 12) * 0.22px);
+}
+
+/* data-lean: a few pixels towards the pointer (the main buttons do the same with their transform). */
+:where([data-lean]:not(.gold-button, .outline-button)) {
+  translate: var(--mag-x, 0) var(--mag-y, 0);
+}
+
+/* data-reveal: hidden only while it waits below the window (the script says so), never without scripts, never
+   while the keyboard is inside it. */
+[data-reveal][data-seen='wait']:not(:focus-within) {
+  opacity: 0;
+}
+[data-motion='on'] [data-seen='in'] {
+  animation:
+    unveil-fade 1s calc(var(--n, 0) * 0.075s) var(--settle) backwards,
+    unveil-lift 1.3s calc(var(--n, 0) * 0.075s) var(--arrive) backwards;
+}
+/* A picture wipes open from above while it settles into its frame. */
+[data-motion='on'] [data-reveal='mask'][data-seen='in'] {
+  animation: unveil-mask 1.6s calc(var(--n, 0) * 0.075s) var(--arrive) backwards;
+}
+[data-motion='on'] [data-reveal='mask'][data-seen='in'] :is(img, video) {
+  animation: unveil-settle 2.2s calc(var(--n, 0) * 0.075s) var(--arrive) backwards;
+}
+/* A frame fades in; the picture in it comes to rest from slightly larger. */
+:where([data-reveal='zoom']:not(img, video, canvas)) {
+  overflow: hidden;
+  overflow: clip;
+}
+[data-motion='on'] [data-reveal='zoom'][data-seen='in'] {
+  animation: unveil-fade 1.2s calc(var(--n, 0) * 0.075s) var(--settle) backwards;
+}
+[data-motion='on'] :is(img, video, canvas)[data-reveal='zoom'][data-seen='in'] {
+  animation:
+    unveil-fade 1.2s calc(var(--n, 0) * 0.075s) var(--settle) backwards,
+    unveil-near 1.9s calc(var(--n, 0) * 0.075s) var(--arrive) backwards;
+}
+/* The picture in the frame: in step with the scrolling itself where the browser can and the frame stands free
+   (the script marks it data-scrub), so that it has come to rest in the middle of the window; otherwise in time. */
+[data-motion='on'] [data-reveal='zoom'][data-seen='in']:not([data-scrub]) :is(img, video) {
+  animation: unveil-settle 2.4s calc(var(--n, 0) * 0.075s) var(--arrive) backwards;
+}
+@supports (animation-timeline: view()) {
+  [data-motion='on'] [data-reveal='zoom'][data-scrub] {
+    view-timeline: --unveil block;
+  }
+  [data-motion='on'] [data-reveal='zoom'][data-scrub] :is(img, video) {
+    animation: unveil-settle linear both;
+    animation-timeline: --unveil;
+    animation-range: entry 0% cover 50%;
+  }
+  /* data-parallax: --plx is the share, set by the script from the attribute; where the element does not stand
+     free the script moves it itself (an inline translate). */
+  [data-motion='on'] [data-parallax][data-scrub] {
+    animation: drift linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+}
+/* A heading speaks word by word. Its own text only turns transparent while the copy over it plays. */
+[data-motion='on'] [data-reveal='words'][data-seen='in']:not([data-plain]) {
+  animation: none;
+}
+:where([data-split]) {
+  position: relative;
+}
+[data-split='play'] {
+  -webkit-text-fill-color: transparent;
+}
+[data-split='done'] {
+  transition: -webkit-text-fill-color 0.3s linear;
+}
+.unveil-words {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-text-fill-color: currentcolor;
+  transition: opacity 0.45s 0.3s linear;
+}
+.unveil-words[data-done] {
+  opacity: 0;
+}
+.unveil-word {
+  position: absolute;
+  overflow: hidden;
+  white-space: nowrap;
+  text-indent: 0;
+  padding: 0.1em 0.06em 0.24em;
+  margin: -0.1em -0.06em -0.24em;
+}
+.unveil-part {
+  display: inline-block;
+}
+[data-motion='on'] [data-seen='in'] > .unveil-words .unveil-part {
+  animation: speak 1.25s calc(var(--n, 0) * 0.075s + var(--d, 0s)) var(--arrive) both;
+}
+[data-motion='on'] [data-reveal='words'][data-seen='wait'] .title-part {
+  animation: none;
+}
+[data-motion='on'] [data-reveal='words'][data-seen='in'] .title-part {
+  animation-name: speak-again;
+}
+@keyframes unveil-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes unveil-lift {
+  from {
+    translate: 0 34px;
+  }
+}
+@keyframes unveil-mask {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes unveil-settle {
+  from {
+    scale: 1.14;
+  }
+}
+@keyframes unveil-near {
+  from {
+    scale: 1.07;
+  }
+}
+@keyframes speak-again {
+  from {
+    transform: translateY(105%) rotate(3deg);
+    opacity: 0;
+  }
+}
+@keyframes drift {
+  from {
+    translate: 0 calc(var(--plx, 0) * (-50vh - 50%));
+  }
+  to {
+    translate: 0 calc(var(--plx, 0) * (50vh + 50%));
+  }
 }
 
 /* From page to page: the old words leave upwards, the new ones arrive from below; stage and header stay. */
@@ -1006,6 +1290,10 @@ main:focus {
   [data-motion='on'] :is(.mobile-chapters, .mobile-pages) a {
     animation: rise 0.9s calc(0.06s + var(--n) * 0.055s) var(--arrive) both;
   }
+  :is(.mobile-chapters, .mobile-pages) a:active,
+  .mobile-overview:active {
+    color: var(--gold);
+  }
 }
 @media (min-width: 1031px) and (max-width: 1240px) {
   .header-inner {
@@ -1078,7 +1366,12 @@ main:focus {
 [data-motion='off'] {
   scroll-behavior: auto;
 }
-[data-motion='off'] :is(*, ::before, ::after) {
+/* Each written out: inside :is() a pseudo-element does not count, and the lines and lights drawn with ::before and
+   ::after would go on moving. */
+[data-motion='off'] *,
+[data-motion='off'] *::before,
+[data-motion='off'] *::after,
+[data-motion='off'] *::backdrop {
   animation: none !important;
   transition: none !important;
 }

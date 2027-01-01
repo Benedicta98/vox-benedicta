@@ -1,0 +1,180 @@
+/* What the stories page adds to the shared look (artist.css): one scene of the sea, two windows high. */
+.st-stage {
+  display: block;
+  min-height: 0;
+  padding-top: 0;
+}
+/* Without the living canvas the picture itself stays in the window while the two parts pass over it. */
+.st-stage > .scene img {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+}
+.st-stage > .scene::after {
+  background:
+    linear-gradient(90deg, rgba(8, 9, 12, 0.8), rgba(8, 9, 12, 0.46) 42%, transparent 78%),
+    linear-gradient(180deg, rgba(8, 9, 12, 0.55), transparent 12%);
+  -webkit-mask-image: linear-gradient(#000 82%, transparent);
+  mask-image: linear-gradient(#000 82%, transparent);
+}
+.st-opening {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 100svh;
+  padding-top: calc(var(--bar) + 40px);
+}
+.st-opening .ap-mast-copy {
+  padding-bottom: clamp(96px, 15vh, 170px);
+}
+/* The way down to the sentence: a word, an arrow, and a line the arrow follows. */
+.st-cue {
+  position: absolute;
+  left: 0;
+  bottom: clamp(20px, 4vh, 40px);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  color: #d7cdbb;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.st-cue::before {
+  content: '';
+  width: 29px;
+  height: 1px;
+  background: var(--gold);
+}
+.st-cue svg {
+  color: var(--gold-light);
+  animation: st-fall 2.6s var(--settle) infinite;
+}
+.st-cue:is(:hover, :focus-visible) {
+  color: #fff;
+}
+@keyframes st-fall {
+  0%,
+  35% {
+    transform: none;
+    opacity: 1;
+  }
+  65% {
+    transform: translateY(9px);
+    opacity: 0;
+  }
+  66% {
+    transform: translateY(-9px);
+    opacity: 0;
+  }
+}
+.st-sentence {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: clamp(28px, 5vh, 56px);
+  min-height: 100svh;
+  padding-block: clamp(70px, 12vh, 150px) clamp(110px, 22vh, 260px);
+  scroll-margin-top: 0;
+}
+.st-line {
+  max-width: 19ch;
+  color: #f4ead6;
+  font: italic 400 clamp(2.2rem, 5.3vw, 5.9rem) / 1.08 var(--ap-serif);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.st-line p {
+  margin: 0;
+}
+/* A word is never cut in two by the light that reads it. */
+.st-line .reading span {
+  display: inline-block;
+}
+
+/* The ways onwards: wide rows, as the music page lists its partners, only larger. */
+.st-ways {
+  padding-block: clamp(20px, 4vw, 60px) clamp(70px, 9vw, 140px);
+}
+.st-ways ul {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--ap-line);
+}
+.st-ways li {
+  border-bottom: 1px solid var(--ap-line);
+}
+.st-ways a {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px clamp(18px, 4vw, 70px);
+  min-height: 84px;
+  padding: clamp(22px, 3vw, 40px) 0;
+  color: #f1ede4;
+}
+.st-ways a::before {
+  content: '';
+  position: absolute;
+  inset: -1px auto auto 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold-light), transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.8s var(--arrive);
+}
+.st-ways a:is(:hover, :focus-visible)::before {
+  transform: none;
+}
+.st-way-over {
+  color: #dec293;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.21em;
+  text-transform: uppercase;
+}
+.st-way-title {
+  font: 400 clamp(1.9rem, 3.6vw, 3.6rem) / 1.06 var(--ap-serif);
+  letter-spacing: -0.035em;
+  transition:
+    color 0.4s,
+    transform 0.8s var(--arrive);
+}
+.st-ways a:is(:hover, :focus-visible) .st-way-title {
+  color: var(--gold-light);
+  transform: translateX(12px);
+}
+.st-ways svg {
+  align-self: center;
+  color: var(--ap-gold);
+  transition: transform 0.8s var(--arrive);
+}
+.st-ways a:is(:hover, :focus-visible) svg {
+  transform: translate(4px, -4px);
+}
+@media (max-width: 700px) {
+  .st-ways a {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .st-way-over {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .st-stage > .scene::after {
+    background: linear-gradient(180deg, rgba(8, 9, 12, 0.6), rgba(8, 9, 12, 0.1) 10%, rgba(8, 9, 12, 0.5) 30%, rgba(8, 9, 12, 0.62));
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 120px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 120px), transparent);
+  }
+}
+/* At rest the arrow stands still and the rows keep their place. */
+[data-motion='off'] .st-ways a:is(:hover, :focus-visible) :is(.st-way-title, svg) {
+  transform: none;
+}

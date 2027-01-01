@@ -13,7 +13,7 @@ export const models = {
     ),
   },
   self: {
-    name: tr('IRZ Önálló tanulás', 'IRZ Self-directed Learning'),
+    name: tr('IRZ Önálló tanulás', 'IRZ Self-Directed Learning'),
     state: 'comingLater',
     text: tr(
       'Digitálisan támogatott önálló tanulás egyéni órák nélkül. A saját műveiddel, a saját tempódban dolgozol, a platform pedig segít megtalálni a következő lépést.',
@@ -28,7 +28,7 @@ export default function Models({ lang }) {
   return (
     <div className="edu-models">
       {Object.entries(models).map(([id, m]) => (
-        <Link prefetch={false} href={`/${lang}/education/learning#${id}`} className="edu-model" key={id}>
+        <Link prefetch={false} href={`/${lang}/education/learning#${id}`} className="edu-model" key={id} data-glow="" data-tilt="2.5">
           <span className="ed-type">{stateOf(m, lang)}</span>
           <h3>{m.name[lang]}</h3>
           <p>{m.text[lang]}</p>

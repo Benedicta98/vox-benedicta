@@ -24,8 +24,9 @@
   }
 }
 .kb-form-wrap {
+  --kb-pad: clamp(1.4rem, 2.6vw, 2.6rem);
   min-width: 0;
-  padding: clamp(1.4rem, 2.6vw, 2.6rem);
+  padding: var(--kb-pad);
   border: 1px solid rgba(198, 164, 108, 0.3);
   border-top-color: var(--profile-gold);
   background: linear-gradient(160deg, rgba(20, 21, 25, 0.93), rgba(9, 10, 13, 0.9));
@@ -160,7 +161,9 @@
   justify-self: start;
   cursor: pointer;
 }
-.kb-enquiry-form .gold-button:disabled {
+/* On its way. The contact form's button is not switched off meanwhile, it only says so: the keyboard stays on it. */
+.kb-enquiry-form .gold-button:disabled,
+.kb-enquiry-form .gold-button[aria-disabled='true'] {
   opacity: 0.7;
   cursor: progress;
 }
@@ -170,6 +173,20 @@
   padding: 0.75rem 1rem;
   margin: 0;
   color: #f1c0ae;
+}
+.kb-form-error p {
+  margin: 0;
+  line-height: 1.6;
+}
+.kb-form-error p + p {
+  margin-top: 0.45rem;
+  color: #e6d3c8;
+  font-size: 0.88rem;
+}
+.kb-form-error a {
+  color: #f1d8ae;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
 }
 .kb-confirm-mark {
   display: grid;
@@ -269,7 +286,7 @@
 .kb-contact-direct a {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 44px;
   font-size: clamp(1rem, 1.3vw, 1.25rem);
   text-decoration: underline;
   overflow-wrap: anywhere;
@@ -343,4 +360,562 @@
   color: var(--gold-light);
   text-decoration: underline;
   text-underline-offset: 0.25em;
+}
+
+/* The press kit: the whole row answers the hand. */
+.kb-press .kb-press-note {
+  margin-top: 0.9rem;
+}
+.kb-press-download {
+  padding-inline: 1.1rem;
+  transition:
+    color 0.3s,
+    background-color 0.3s;
+}
+.kb-press-download:hover {
+  color: #fff8ea;
+  background-color: rgba(198, 164, 108, 0.06);
+}
+
+/* The contact page's own form. The long one: the words beside it stay in sight while it is filled in. */
+@media (min-width: 861px) {
+  .kb-contact-long {
+    align-items: start;
+  }
+  .kb-contact-long .kb-contact-intro {
+    position: sticky;
+    top: calc(var(--bar) + 4vh);
+    padding-top: clamp(0px, 11vh, 150px);
+  }
+}
+
+/* A field: its name, what is written into it, and the word said beside it. */
+.kb-field {
+  position: relative;
+  min-width: 0;
+}
+.kb-enquiry-form .kb-field > label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: color 0.3s;
+}
+.kb-enquiry-form .kb-field:focus-within > label,
+.kb-enquiry-form label:focus-within {
+  color: #f1d8ae;
+}
+.kb-enquiry-form :is(input, textarea, select):focus {
+  border-color: #b79c6d;
+  background-color: #16171a;
+}
+.kb-enquiry-form ::placeholder {
+  color: #8f8b84;
+  opacity: 1;
+}
+.kb-fine {
+  color: var(--profile-gold);
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity 0.3s,
+    transform 0.6s var(--arrive);
+}
+.kb-field[data-state='fine'] .kb-fine {
+  opacity: 1;
+  transform: none;
+}
+.kb-field-error {
+  display: flex;
+  align-items: start;
+  gap: 0.5rem;
+  color: #f1c0ae;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.kb-field-error:not(:empty) {
+  margin-top: 0.5rem;
+}
+/* Not by colour alone: the mark says it too. */
+.kb-field-error > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-top: 0.12rem;
+  border-radius: 50%;
+  background: #dc9a82;
+  color: #1c1514;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.kb-field[data-state='wrong'] :is(input, textarea, select),
+.kb-field[data-state='wrong'] .kb-letter {
+  border-color: #dc9a82;
+  background-color: #1c1514;
+}
+.kb-field[data-state='wrong'] .kb-letter textarea {
+  background: none;
+}
+/* The arrow of a list, drawn in the site's gold instead of the browser's own. */
+.kb-contact-form select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.4rem;
+  background-image: linear-gradient(45deg, #0000 50%, #d0b181 50%), linear-gradient(135deg, #d0b181 50%, #0000 50%);
+  background-position:
+    right 1.05rem top 50%,
+    right 0.7rem top 50%;
+  background-size:
+    0.36rem 0.36rem,
+    0.36rem 0.36rem;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+.kb-contact-form select:has(option[value='']:checked) {
+  color: #b8b5b1;
+}
+[data-motion='on'] .kb-field-error:not(:empty),
+[data-motion='on'] .kb-form-error {
+  animation: kb-word 0.5s var(--arrive) both;
+}
+@keyframes kb-word {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+.kb-length {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* What is known of the concert, asked line by line. */
+.kb-guide {
+  display: grid;
+  gap: 1.15rem;
+  min-width: 0;
+  margin: 0.2rem 0 0;
+  padding: 0.9rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--profile-line);
+}
+.kb-guide legend {
+  padding: 0 0.9rem 0 0;
+  color: #dec293;
+  font-size: 0.66rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.kb-contact .kb-guide-note {
+  margin: -0.35rem 0 0;
+  color: #b8b5b1;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+[data-motion='on'] .kb-guide {
+  animation: kb-unfold 0.8s var(--arrive) both;
+}
+@keyframes kb-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.kb-enquiry-form .kb-guide textarea {
+  min-height: 4.6rem;
+}
+
+/* The works brought from the repertoire: a small programme that can still be changed. */
+.kb-programme {
+  min-width: 0;
+  padding: 0.95rem 1rem 0.8rem;
+  border: 1px solid var(--profile-line);
+  border-top-color: rgba(198, 164, 108, 0.6);
+  background: rgba(198, 164, 108, 0.045);
+}
+.kb-contact .kb-programme-name {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  color: #dec293;
+  font-size: 0.66rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.kb-programme-name span {
+  color: #b8b5b1;
+  letter-spacing: 0.08em;
+}
+.kb-contact .kb-programme-note {
+  margin: 0.5rem 0 0;
+  color: #b8b5b1;
+  font-size: 0.82rem;
+}
+.kb-programme ol {
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: work;
+}
+.kb-programme li {
+  display: grid;
+  grid-template-columns: 2.1em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 0.6rem;
+  padding: 0.3rem 0;
+  border-top: 1px solid var(--profile-line);
+  counter-increment: work;
+}
+.kb-programme li::before {
+  content: counter(work, decimal-leading-zero);
+  color: var(--profile-gold);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+}
+.kb-work {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+  padding: 0.35rem 0;
+}
+.kb-work span {
+  color: #b8b5b1;
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+.kb-work strong {
+  color: #f1ede4;
+  font: 400 1.16rem/1.22 var(--profile-serif);
+  overflow-wrap: anywhere;
+}
+.kb-work .kb-work-id {
+  color: #d8d2c4;
+  font-size: 0.86rem;
+  letter-spacing: 0.02em;
+}
+.kb-work-tools {
+  display: flex;
+}
+.kb-work-tools button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: #cbc3b2;
+  transition:
+    color 0.25s,
+    background-color 0.25s;
+}
+.kb-work-tools button:hover:not(:disabled) {
+  color: #f1d8ae;
+  background-color: rgba(198, 164, 108, 0.12);
+}
+.kb-work-tools button:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.kb-work-tools button:disabled {
+  opacity: 0.28;
+}
+.kb-contact .kb-programme-said {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.8rem;
+  margin: 0;
+  border-top: 1px solid var(--profile-line);
+  color: #d9c9ad;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.kb-programme-said:not(:has(button)) span:empty {
+  display: none;
+}
+.kb-programme-said span:not(:empty) {
+  padding: 0.55rem 0;
+}
+.kb-programme-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-top: 0.1rem;
+  color: #dfc18d;
+  font-size: 0.82rem;
+}
+.kb-programme-more svg {
+  transition: transform 0.5s var(--arrive);
+}
+.kb-programme-more:hover svg {
+  transform: translate(2px, -2px);
+}
+[data-motion='on'] .kb-programme li {
+  animation: kb-unfold 0.7s calc(0.1s + var(--i, 0) * 0.06s) var(--arrive) both;
+}
+
+/* The message as it will be sent: first what the lines above have written, then the visitor's own words. */
+.kb-letter {
+  margin-top: 0.48rem;
+  border: 1px solid #47433d;
+  border-radius: 2px;
+  background: #131416;
+  transition: border-color 0.2s;
+}
+.kb-letter:hover {
+  border-color: #80705a;
+}
+.kb-letter:focus-within {
+  border-color: #b79c6d;
+}
+.kb-enquiry-form .kb-letter textarea {
+  margin: 0;
+  border: 0;
+  background: none;
+}
+.kb-letter:has(textarea:focus-visible) {
+  outline: 2px solid #e7c68c;
+  outline-offset: 3px;
+}
+@supports selector(:has(a)) {
+  .kb-enquiry-form .kb-letter textarea:focus-visible {
+    outline: 0;
+  }
+}
+.kb-letter-head {
+  padding: 0.6rem 0.75rem 0.8rem;
+  border-bottom: 1px dashed #4d483f;
+}
+.kb-contact .kb-letter-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 0.2rem;
+  color: #a9a59d;
+  font-size: 0.64rem;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.kb-letter-note .kb-copy {
+  margin: -0.4rem 0;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+.kb-contact .kb-letter-text {
+  margin: 0;
+  color: #e9e4d8;
+  font-size: 0.92rem;
+  line-height: 1.62;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.kb-copy {
+  min-height: 44px;
+}
+.kb-copy:disabled {
+  opacity: 0.5;
+}
+
+/* On its way: the pipes of the button speak, the form holds still, and a line runs along its top.
+   (Only the contact page's own form: the application form has its own way of waiting, in education.css.) */
+.kb-contact-form > :is(.kb-field, .kb-fields-together, .kb-guide, .kb-privacy-note) {
+  transition: opacity 0.4s;
+}
+.kb-contact-form[aria-busy='true'] > :is(.kb-field, .kb-fields-together, .kb-guide, .kb-privacy-note) {
+  opacity: 0.55;
+}
+.kb-contact-form[aria-busy='true']::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--kb-pad) * -1 - 1px) calc(var(--kb-pad) * -1) auto;
+  height: 2px;
+  background: linear-gradient(90deg, #0000, var(--gold-light), #0000);
+  transform-origin: left;
+}
+[data-motion='on'] .kb-contact-form[aria-busy='true']::before {
+  animation: kb-carry 1.7s var(--settle) infinite;
+}
+@keyframes kb-carry {
+  from {
+    transform: scaleX(0);
+  }
+  70% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+.kb-pipes {
+  display: inline-flex;
+  align-items: end;
+  gap: 2px;
+  height: 13px;
+}
+.kb-pipes i {
+  width: 2px;
+  height: 100%;
+  background: currentColor;
+  transform: scaleY(0.5);
+  transform-origin: bottom;
+}
+.kb-pipes i:nth-child(2) {
+  transform: scaleY(1);
+}
+[data-motion='on'] .kb-pipes i {
+  animation: kb-pipe 0.7s ease-in-out infinite alternate;
+}
+[data-motion='on'] .kb-pipes i:nth-child(2) {
+  animation-delay: -0.45s;
+}
+[data-motion='on'] .kb-pipes i:nth-child(3) {
+  animation-delay: -0.2s;
+}
+@keyframes kb-pipe {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* The receipt: a slip to keep, with the five lines it was written on. */
+.kb-ticket-staff {
+  position: relative;
+  display: grid;
+  align-content: space-between;
+  height: 3rem;
+  margin: 0.2rem 0 1.7rem;
+  padding-block: 0.42rem;
+}
+.kb-ticket-staff i {
+  display: block;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(198, 164, 108, 0.6), rgba(198, 164, 108, 0.16) 72%, transparent);
+  transform-origin: left;
+}
+.kb-ticket-staff .kb-confirm-mark {
+  position: absolute;
+  top: 0;
+  left: 1.1rem;
+  margin: 0;
+  background: #15161a;
+  box-shadow: 0 0 0 5px #15161a;
+}
+.kb-ticket-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0 1.4rem;
+  margin: 1.5rem 0 1.9rem;
+  border-block: 1px dashed rgba(198, 164, 108, 0.42);
+}
+.kb-ticket-facts > div,
+.kb-confirmation .kb-ticket-facts .kb-receipt {
+  margin: 0;
+  padding: 0.95rem 0 0.9rem;
+  font-size: inherit;
+}
+.kb-ticket-facts dt {
+  color: #a9a59d;
+  font-size: 0.64rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.kb-ticket-facts dd {
+  margin: 0.35rem 0 0;
+  color: #f1ede4;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+.kb-confirmation .kb-ticket-facts .kb-receipt strong {
+  margin: 0;
+  color: #f1d8ae;
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+}
+.kb-contact .kb-sent-text {
+  margin: 0.9rem 0 0.4rem;
+  color: #d8d4cb;
+}
+/* Just arrived: the lines are drawn, the mark lands on them, and what it says follows. */
+[data-motion='on'] .kb-ticket[data-arrived] .kb-ticket-staff i {
+  animation: kb-rule 1s var(--arrive) both;
+}
+[data-motion='on'] .kb-ticket[data-arrived] .kb-ticket-staff i:nth-child(2) {
+  animation-delay: 0.06s;
+}
+[data-motion='on'] .kb-ticket[data-arrived] .kb-ticket-staff i:nth-child(3) {
+  animation-delay: 0.12s;
+}
+[data-motion='on'] .kb-ticket[data-arrived] .kb-ticket-staff i:nth-child(4) {
+  animation-delay: 0.18s;
+}
+[data-motion='on'] .kb-ticket[data-arrived] .kb-ticket-staff i:nth-child(5) {
+  animation-delay: 0.24s;
+}
+[data-motion='on'] .kb-ticket[data-arrived] .kb-confirm-mark {
+  animation: kb-land 0.9s 0.3s var(--arrive) both;
+}
+[data-motion='on'] .kb-ticket[data-arrived] > :not(.kb-ticket-staff) {
+  animation: kb-unfold 0.9s 0.45s var(--arrive) both;
+}
+[data-motion='on'] .kb-ticket[data-arrived] > .kb-ticket-facts {
+  animation-delay: 0.58s;
+}
+[data-motion='on'] .kb-ticket[data-arrived] > .kb-ticket-facts ~ * {
+  animation-delay: 0.7s;
+}
+@keyframes kb-rule {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes kb-land {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.7);
+  }
+}
+
+@media (max-width: 520px) {
+  /* On a narrow window a work is a small card: its number and its buttons on one line, its name below, at full width. */
+  .kb-programme li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 0 0 0.55rem;
+  }
+  .kb-work {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding: 0;
+  }
+  .kb-work-tools {
+    margin-right: -0.6rem;
+  }
+  .kb-ticket-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kb-ticket-facts .kb-receipt {
+    grid-column: 1 / -1;
+    border-bottom: 1px dashed rgba(198, 164, 108, 0.25);
+  }
 }

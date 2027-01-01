@@ -6,18 +6,34 @@
   hyphens: manual;
   -webkit-hyphens: manual;
 }
+
+/* One breath between the parts of a page: a rule, the same space above and below it, and the heading on it. */
 .edu-section {
-  margin-top: clamp(4.5rem, 9vw, 9rem);
-  scroll-margin-top: 90px;
+  margin-top: clamp(3.4rem, 6vw, 6rem);
+  padding-top: clamp(2.8rem, 4.6vw, 4.6rem);
+  border-top: 1px solid var(--ed-rule);
 }
 .edu-section:first-child {
   margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.edu-section > .section-title {
+  margin-bottom: 0.5em;
+}
+/* A heading that speaks word by word (data-reveal="words") carries its copy for a moment after it has finished:
+   it stays the frame of that copy throughout, so the copy cannot slip away from over it. */
+.edu [data-reveal='words'] {
+  position: relative;
 }
 .edu-text {
   max-width: 62ch;
   margin: 0 0 1.5rem;
   color: var(--ed-dim);
   line-height: 1.75;
+}
+.edu-section > .edu-text:has(+ :not(.edu-text)) {
+  margin-bottom: clamp(1.8rem, 2.6vw, 2.6rem);
 }
 .edu-small {
   margin: 0.35rem 0 0;
@@ -32,14 +48,14 @@
   display: grid;
   grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.3fr);
   column-gap: clamp(2rem, 5vw, 6rem);
-  align-items: center;
+  align-items: start;
 }
 .edu-split > .eyebrow,
 .edu-split > .section-title {
   grid-column: 1 / -1;
 }
 .edu-split > .section-title {
-  margin-bottom: 0.8em;
+  margin-bottom: 0.7em;
 }
 .edu-one {
   grid-template-columns: 1fr;
@@ -52,6 +68,158 @@
   flex-wrap: wrap;
   gap: 0.8rem;
   margin: 2.2rem 0 0;
+}
+
+/* The way through the chapter: where this page stands among the five, and the next one at its end. */
+.edu-rail {
+  margin-top: clamp(1.8rem, 3.4vw, 3rem);
+}
+.edu-rail ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(1.2rem, 2.4vw, 2.4rem);
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ed-rule);
+  list-style: none;
+}
+.edu-rail a {
+  position: relative;
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  min-height: 44px;
+  padding: 0.95rem 0 0.5rem;
+  color: #d3d2cf;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  transition: color 0.3s;
+}
+.edu-rail a::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: var(--gold-light);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s var(--arrive);
+}
+.edu-rail a:is(:hover, :focus-visible, [aria-current])::before {
+  transform: none;
+}
+.edu-rail a:is(:hover, [aria-current]) {
+  color: #fff6e6;
+}
+.edu-rail a[aria-current] {
+  font-weight: 500;
+}
+/* Under the form it closes the page: both columns wide, and after the form on a narrow screen. */
+.edu-apply .edu-rail {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+.edu-after {
+  padding-bottom: clamp(3rem, 6.5vw, 6.5rem);
+}
+.edu-onward-way {
+  display: grid;
+  gap: 1.1rem;
+  margin-top: clamp(3.4rem, 6vw, 6rem);
+  padding-top: clamp(2.8rem, 4.6vw, 4.6rem);
+  border-top: 1px solid var(--ed-rule);
+}
+.edu-after .edu-onward-way {
+  margin-top: 0;
+}
+.edu-next-page {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: clamp(1.2rem, 4vw, 4rem);
+  align-items: center;
+  padding: clamp(1.5rem, 3.2vw, 2.8rem) clamp(1.4rem, 3.4vw, 3rem);
+  border: 1px solid #424342;
+  background: linear-gradient(135deg, #1a1e20, #111416 70%);
+  color: var(--ed-dim);
+  transition: border-color 0.35s;
+}
+.edu-next-page:is(:hover, :focus-visible) {
+  border-color: #b0915e;
+}
+.edu-next-page > :not(.edu-next-arrow) {
+  grid-column: 1;
+}
+.edu-next-page .ed-type {
+  color: var(--ed-gold);
+}
+.edu-next-page strong {
+  margin: 0.45rem 0 0.35rem;
+  color: #f3efe6;
+  font: 500 clamp(2rem, 4.4vw, 4.1rem)/1.06 var(--ed-serif);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.edu-next-says {
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.edu-next-arrow {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  display: grid;
+  place-items: center;
+  width: clamp(3.2rem, 5vw, 4.4rem);
+  aspect-ratio: 1;
+  border: 1px solid #b0915e;
+  border-radius: 50%;
+  color: var(--gold-light);
+}
+.edu-next-arrow svg {
+  transition: transform 0.6s var(--arrive);
+}
+.edu-next-page:is(:hover, :focus-visible) .edu-next-arrow svg {
+  transform: translateX(5px);
+}
+.edu-other-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 2rem;
+  justify-content: space-between;
+}
+.edu-other-page {
+  display: inline-flex;
+  gap: 0.7rem;
+  align-items: center;
+  min-height: 44px;
+  color: #d3d2cf;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  transition: color 0.3s;
+}
+.edu-other-page.later {
+  margin-left: auto;
+  text-align: right;
+}
+.edu-other-page small {
+  display: block;
+  color: #a9adb1;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.edu-other-page svg {
+  color: var(--ed-gold);
+  transition: transform 0.6s var(--arrive);
+}
+.edu-other-page:is(:hover, :focus-visible) {
+  color: #fff6e6;
+}
+.edu-other-page:is(:hover, :focus-visible) svg {
+  transform: translateX(-4px);
+}
+.edu-other-page.later:is(:hover, :focus-visible) svg {
+  transform: translateX(4px);
 }
 
 /* Ways in */
@@ -76,7 +244,7 @@
     border-color 0.25s,
     background 0.25s;
 }
-.edu-door:hover {
+.edu-door:is(:hover, :focus-visible) {
   border-color: #b0915e;
 }
 .edu-door > svg:first-child {
@@ -93,6 +261,10 @@
   top: 1.35rem;
   right: 1.2rem;
   color: var(--ed-gold);
+  transition: transform 0.6s var(--arrive);
+}
+.edu-door:is(:hover, :focus-visible) .edu-door-arrow {
+  transform: translate(3px, -3px);
 }
 .edu-door.main {
   border-color: #b0915e;
@@ -112,23 +284,35 @@
   height: auto;
   justify-self: center;
 }
-.edu-principle dl {
-  margin: 0;
+[data-motion='on'] .edu-principle > svg g {
+  transition: opacity 0.45s var(--settle);
 }
-.edu-principle dl > div {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: baseline;
-  padding: 1.15rem 0 1.15rem 1.3rem;
+.edu-principle ul {
+  margin: 0 0 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+.edu-principle li {
   border-top: 1px solid var(--ed-rule);
-  box-shadow: inset 3px 0 0 var(--p);
 }
-.edu-principle dl > div:last-child {
+.edu-principle li:last-child {
   border-bottom: 1px solid var(--ed-rule);
 }
-.edu-principle dt {
+.edu-principle a {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) auto;
+  gap: 1.5rem;
+  align-items: baseline;
+  padding: 1.15rem 0.6rem 1.15rem 1.3rem;
+  box-shadow: inset 3px 0 0 var(--p);
+}
+.edu-principle-name {
   font: 500 clamp(1.5rem, 2.4vw, 2.1rem)/1.15 var(--ed-serif);
+  transition: color 0.3s;
+}
+.edu-principle a:is(:hover, :focus-visible) .edu-principle-name {
+  color: var(--gold-light);
 }
 .edu-principle small {
   display: block;
@@ -136,10 +320,24 @@
   color: #a9adb1;
   font: 400 0.8rem/1.5 var(--sans);
 }
-.edu-principle dd {
-  margin: 0;
+.edu-principle-says {
   color: var(--ed-dim);
   line-height: 1.65;
+}
+.edu-principle-arrow {
+  align-self: center;
+  color: var(--ed-gold);
+  opacity: 0.55;
+  transition:
+    transform 0.6s var(--arrive),
+    opacity 0.3s;
+}
+.edu-principle a:is(:hover, :focus-visible) .edu-principle-arrow {
+  opacity: 1;
+  transform: translate(3px, -3px);
+}
+.edu-principle a:focus-visible {
+  outline-offset: -3px;
 }
 .edu-dot {
   display: inline-block;
@@ -159,7 +357,22 @@
   list-style: none;
 }
 .edu-topics li {
+  position: relative;
   border-top: 1px solid var(--ed-rule);
+}
+/* Under the pointer the rule of a topic is drawn again in gold, from the left, as on the lists of the other chapters. */
+.edu-topics li::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, var(--ed-gold), transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.8s var(--arrive);
+}
+.edu-topics li:is(:hover, :focus-within)::before {
+  transform: none;
 }
 .edu-topics a {
   display: flex;
@@ -178,9 +391,9 @@
   margin-bottom: 0.4rem;
   color: #f1eee7;
   font: 500 1.4rem/1.18 var(--ed-serif);
-  transition: color 0.2s;
+  transition: color 0.3s;
 }
-.edu-topics a:hover strong {
+.edu-topics a:is(:hover, :focus-visible) strong {
   color: var(--ed-gold);
 }
 
@@ -201,7 +414,7 @@
   line-height: 1.7;
   transition: border-color 0.25s;
 }
-.edu-model:hover {
+.edu-model:is(:hover, :focus-visible) {
   border-color: #b0915e;
 }
 .edu-model h3 {
@@ -216,12 +429,15 @@
 .edu-model .ed-link {
   margin-top: auto;
 }
+.edu-model:is(:hover, :focus-visible) .ed-link {
+  background-size: 100% 1px;
+}
 .edu-offer {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
   gap: clamp(2rem, 6vw, 7rem);
-  padding-bottom: clamp(3.5rem, 7vw, 7rem);
-  margin-bottom: clamp(3.5rem, 7vw, 7rem);
+  padding-bottom: clamp(3.4rem, 6vw, 6rem);
+  margin-bottom: clamp(2.8rem, 4.6vw, 4.6rem);
   border-bottom: 1px solid var(--ed-rule);
   scroll-margin-top: 100px;
 }
@@ -251,6 +467,12 @@
   font-size: 0.94rem;
   line-height: 1.6;
 }
+.edu-offer + .edu-text {
+  margin-bottom: 0;
+}
+.edu-offer ~ .edu-onward-way {
+  margin-top: clamp(2.8rem, 4.6vw, 4.6rem);
+}
 
 /* The method */
 .edu-method {
@@ -264,6 +486,7 @@
   align-self: start;
 }
 .edu-toc p {
+  margin-bottom: 0.75rem;
   color: var(--ed-gold);
 }
 .edu-toc ol {
@@ -272,22 +495,48 @@
   list-style: none;
 }
 .edu-toc a {
-  display: block;
-  padding: 0.6rem 0;
+  position: relative;
+  display: flex;
+  gap: 0.85rem;
+  align-items: baseline;
+  padding: 0.62rem 0 0.62rem 0.9rem;
   border-top: 1px solid var(--ed-rule);
   color: var(--ed-dim);
   font-size: 0.86rem;
   line-height: 1.5;
+  transition: color 0.3s;
 }
 .edu-toc a:hover {
   color: var(--ed-gold);
+}
+/* The part that is being read: said to a screen reader by aria-current, shown by a stroke and a stronger hand. */
+.edu-toc a::before {
+  content: '';
+  position: absolute;
+  inset: 0.55rem auto 0.55rem 0;
+  width: 2px;
+  background: var(--gold-light);
+  transform: scaleY(0);
+  transition: transform 0.5s var(--arrive);
+}
+.edu-toc a[aria-current] {
+  color: #fff6e6;
+  font-weight: 500;
+}
+.edu-toc a[aria-current]::before {
+  transform: none;
+}
+.edu-toc a:focus-visible {
+  outline-offset: -2px;
 }
 .edu-chapters > section {
   max-width: 44rem;
   scroll-margin-top: 100px;
 }
 .edu-chapters > section + section {
-  margin-top: clamp(4rem, 8vw, 7rem);
+  margin-top: clamp(3.4rem, 6vw, 6rem);
+  padding-top: clamp(2.8rem, 4.6vw, 4.6rem);
+  border-top: 1px solid var(--ed-rule);
 }
 .edu-chapters .section-title {
   font-size: clamp(2.1rem, 4vw, 3.5rem);
@@ -334,6 +583,19 @@
 .edu .lab-displayline > span + span {
   flex: none;
 }
+.edu .lab-displayline > [data-now] {
+  color: #e9c98f;
+}
+.edu .lab-displayline > [data-now]::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 0.6em;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 0.08em;
+}
 .edu-tabs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -343,6 +605,7 @@
   border-bottom: 0;
 }
 .edu-tabs button {
+  position: relative;
   display: flex;
   gap: 0.75rem;
   align-items: baseline;
@@ -353,6 +616,20 @@
   font: 500 1.4rem/1.2 var(--ed-serif);
   text-align: left;
   cursor: pointer;
+}
+/* Each perspective is opened under its own colour, the one it has in the sign and on the map. */
+.edu-tabs button::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--p);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--arrive);
+}
+.edu-tabs button[aria-selected='true']::before {
+  transform: none;
 }
 .edu-tabs small {
   display: block;
@@ -366,7 +643,9 @@
 .edu-tabs button[aria-selected='true'] {
   background: #1d2224;
   color: #fff9ef;
-  box-shadow: inset 0 2px 0 var(--ed-gold);
+}
+.edu-tabs button:focus-visible {
+  outline-offset: -4px;
 }
 .edu-panel {
   min-height: 34rem;
@@ -392,8 +671,26 @@
 .edu-narrow {
   display: none;
 }
+/* The bar that is sounding, the notes that are held, and the line that travels from one note to the next. */
 .edu-now {
-  fill: #c98f2430;
+  fill: #c98f2426;
+}
+.edu-now-edge {
+  fill: none;
+  stroke: #a5650c;
+  stroke-width: 1.5;
+  opacity: 0.5;
+}
+.edu-now-bar {
+  animation: edu-appear 0.4s var(--settle) both;
+}
+.edu-sound {
+  fill: #e0a52652;
+  stroke: #a5650c;
+  stroke-width: 1.25;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: edu-strike 0.24s var(--arrive) both;
 }
 .edu-zone {
   fill: #25a79738;
@@ -401,6 +698,23 @@
 .edu-line {
   stroke: #a5650c;
   stroke-width: 2;
+  animation: edu-glide var(--time, 0.5s) linear both;
+}
+@keyframes edu-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes edu-strike {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+@keyframes edu-glide {
+  to {
+    transform: translateX(calc(var(--dx, 0) * 1px));
+  }
 }
 .edu-finger {
   fill: #7a4b06;
@@ -432,6 +746,49 @@
   outline: 2px solid #8a5410;
   outline-offset: -2px;
 }
+/* The manual under the sheet: it answers to what sounds. */
+.edu-manual {
+  display: block;
+  width: 100%;
+  max-width: 1040px;
+  height: auto;
+  margin: 0 auto;
+  pointer-events: none;
+}
+.edu-manual-narrow {
+  display: none;
+}
+.edu-manual-bed {
+  fill: #0b0d0e;
+}
+.edu-manual-key rect {
+  fill: #e9e4d6;
+  stroke: #0b0d0e;
+  stroke-width: 1.5;
+}
+.edu-manual-key.black rect {
+  fill: #1c1d1d;
+}
+.edu-manual-key .edu-manual-lit {
+  fill: #dba43f;
+  opacity: 0;
+}
+.edu-manual-key[data-on] {
+  transform: translateY(2.5px);
+}
+.edu-manual-key[data-on] .edu-manual-lit {
+  opacity: 1;
+}
+.edu-manual-shade {
+  fill: #0b0d0e;
+  opacity: 0.55;
+}
+[data-motion='on'] .edu-manual-key {
+  transition: transform 0.09s var(--settle);
+}
+[data-motion='on'] .edu-manual-lit {
+  transition: opacity 0.14s;
+}
 .edu-tools {
   display: flex;
   flex-wrap: wrap;
@@ -443,6 +800,10 @@
   display: inline-flex;
   gap: 0.6rem;
   align-items: center;
+}
+.edu .lab-button:active,
+.edu .lab-switches button:active {
+  transform: translateY(1px);
 }
 .edu-choice > span {
   display: block;
@@ -463,16 +824,27 @@
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
+/* What only a keyboard under the hands can use. */
+.edu-desk {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .edu-desk {
+    display: inline;
+  }
+}
 .edu-keys {
   display: grid;
   grid-template-columns: repeat(11, minmax(0, 1fr));
   gap: 3px;
   margin-top: 1.2rem;
+  padding-bottom: 4px;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 .edu-keys button {
+  position: relative;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -481,16 +853,50 @@
   border: 0;
   border-radius: 0 0 4px 4px;
   background: linear-gradient(#d3cfc5, #f4f0e5);
+  box-shadow: 0 4px 0 #8f8a7c;
   color: #292821;
   font: 600 0.82rem var(--sans);
   cursor: pointer;
   touch-action: none;
 }
+/* A key that belongs to the chord carries a mark as well as a colour. */
 .edu-keys button[data-fits] {
   background: linear-gradient(#e3b48f, #f7d9c0);
+  box-shadow: 0 4px 0 #a9784f;
 }
-.edu-keys button[data-held] {
+.edu-keys button[data-fits]::before {
+  content: '';
+  position: absolute;
+  top: 0.7rem;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: #a03d12;
+}
+/* Pressed: the key goes down by its own travel, and the shadow under its front edge closes. */
+.edu-keys button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(#0000004d, #0000 55%);
+  opacity: 0;
+}
+.edu-keys button:is(:active, [data-held]) {
   background: linear-gradient(#d9793f, #ee9a63);
+  box-shadow: 0 1px 0 #8a4a22;
+  transform: translateY(3px);
+}
+.edu-keys button:is(:active, [data-held])::after {
+  opacity: 1;
+}
+[data-motion='on'] .edu-keys button {
+  transition: transform 0.07s var(--settle);
+}
+[data-motion='on'] .edu-keys button::after {
+  transition: opacity 0.07s;
 }
 .edu-keys button:focus-visible {
   outline: 2px solid var(--ed-gold);
@@ -543,17 +949,39 @@
   stroke: #121517;
   stroke-width: 5px;
 }
+.edu-reach {
+  fill: none;
+  pointer-events: all;
+}
 .edu-halo {
   fill: #14181a;
   stroke: #6b665a;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 .edu-world:hover .edu-halo {
   stroke: #cbb083;
 }
-.edu-world[aria-pressed='true'] .edu-halo,
-.edu-world:focus-visible .edu-halo {
+.edu-world[aria-pressed='true'] .edu-halo {
   stroke: #e3c48d;
   stroke-width: 2.5;
+  transform: scale(1.09);
+}
+/* The work the keyboard stands on wears a second ring, so that it is not taken for the chosen one. */
+.edu-ring {
+  fill: none;
+  stroke: #e6c181;
+  stroke-width: 2;
+  opacity: 0;
+}
+.edu-world:focus-visible .edu-ring {
+  opacity: 1;
+}
+[data-motion='on'] .edu-halo {
+  transition: transform 0.5s var(--arrive);
+}
+[data-motion='on'] .edu-thread {
+  transition: opacity 0.45s var(--settle);
 }
 .edu-map-side {
   display: flex;
@@ -603,21 +1031,40 @@
 .edu-lights dd b {
   display: block;
   height: 100%;
-  transition: width 0.35s;
+  transform: scaleX(var(--v, 0));
+  transform-origin: left;
+}
+[data-motion='on'] .edu-lights dd b {
+  transition: transform 0.6s var(--arrive);
 }
 
 /* Path of the day */
+.edu-budget {
+  display: flex;
+  gap: 3px;
+  height: 5px;
+  margin-top: 1.5rem;
+}
+.edu-budget i {
+  flex: 0 0 0;
+  min-width: 3px;
+  background: var(--p);
+}
+.edu-budget .free {
+  background: repeating-linear-gradient(90deg, #ffffff30 0 2px, #0000 2px 7px);
+}
 .edu-steps {
-  margin: 1.6rem 0 0;
+  margin: 0.9rem 0 0;
   padding: 0;
   list-style: none;
 }
 .edu-steps li {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 1.2rem;
   align-items: center;
-  padding: 1rem 0 1rem 1.2rem;
+  padding: 1rem 0.4rem 1rem 1.2rem;
   border-top: 1px solid var(--ed-rule);
   box-shadow: inset 3px 0 0 var(--p);
 }
@@ -629,6 +1076,9 @@
   color: #d4be98;
   font-size: 0.78rem;
 }
+.edu-steps .lab-text-button {
+  min-height: 44px;
+}
 
 /* Real screens */
 .edu-shot {
@@ -636,8 +1086,14 @@
 }
 .edu-shot a {
   display: block;
+  overflow: hidden;
   border: 1px solid #424342;
   box-shadow: 0 18px 48px #0005;
+  cursor: zoom-in;
+  transition: border-color 0.35s;
+}
+.edu-shot a:is(:hover, :focus-visible) {
+  border-color: #b0915e;
 }
 .edu-shot img {
   display: block;
@@ -656,9 +1112,11 @@
   justify-content: center;
 }
 .edu-phones .edu-shot a {
-  overflow: hidden;
   border: 6px solid #26292b;
   border-radius: 26px;
+}
+.edu-phones .edu-shot a:is(:hover, :focus-visible) {
+  border-color: #3d3a33;
 }
 #views .edu-text {
   margin: 1.2rem 0 1.6rem;
@@ -682,8 +1140,75 @@
 }
 .edu-way li:before {
   content: counter(way);
+  flex: none;
+  width: 1.1rem;
   color: var(--ed-gold);
   font: 500 1.35rem/1.2 var(--ed-serif);
+}
+/* The step that is happening now: a mark before it as well as a brighter hand. */
+.edu-way li[aria-current] {
+  color: #fff6e6;
+  box-shadow: inset 0 1px 0 var(--gold-light);
+}
+.edu-way li[aria-current]:before {
+  content: '●';
+  font: 400 0.7rem/2.3 var(--sans);
+}
+/* While the letter made of it is shown, the form itself steps back (its own display would keep it in sight). */
+.edu-apply .kb-enquiry-form[hidden] {
+  display: none;
+}
+.edu-apply .edu-field {
+  min-width: 0;
+}
+.edu-apply .kb-enquiry-form :is(input, textarea, select)[aria-invalid='true'] {
+  border-color: #dc9a82;
+  background-color: #1c1514;
+}
+/* What a field misses stands right under it; the sign before the words says it without the colour. */
+.edu-field-error {
+  display: block;
+  color: #f1c0ae;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.edu-field-error:not(:empty) {
+  margin-top: 0.45rem;
+  padding-left: 1.35rem;
+  background: radial-gradient(circle at 0.45rem 0.6rem, #dc9a82 0.42rem, #0000 0.45rem);
+}
+.edu-field-error:not(:empty)::before {
+  content: '!';
+  float: left;
+  width: 0.9rem;
+  margin-left: -1.35rem;
+  color: #1c1514;
+  font: 700 0.68rem/1.78 var(--sans);
+  text-align: center;
+}
+[data-motion='on'] .edu-field-error:not(:empty) {
+  animation: edu-appear 0.35s var(--settle) both;
+}
+.edu-apply .kb-enquiry-form select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.4rem;
+  background-image: linear-gradient(45deg, #0000 50%, #d0b181 50%), linear-gradient(135deg, #d0b181 50%, #0000 50%);
+  background-position:
+    right 1.05rem top 50%,
+    right 0.7rem top 50%;
+  background-size:
+    0.36rem 0.36rem,
+    0.36rem 0.36rem;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+.edu-apply .kb-enquiry-form select:has(option[value='']:checked) {
+  color: #b8b5b1;
+}
+.edu-apply .kb-enquiry-form :is(input, textarea)[readonly],
+.edu-apply .kb-enquiry-form select:disabled {
+  opacity: 0.72;
 }
 .kb-enquiry-form .edu-consent {
   display: grid;
@@ -691,18 +1216,96 @@
   gap: 0.8rem;
   align-items: start;
   line-height: 1.6;
+  cursor: pointer;
 }
 .kb-enquiry-form .edu-consent input {
-  width: 1.15rem;
-  height: 1.15rem;
+  width: 1.25rem;
+  height: 1.25rem;
   min-height: 0;
-  margin: 0.2rem 0 0;
+  margin: 0.15rem 0 0;
+  padding: 0;
   accent-color: var(--ed-gold);
+  cursor: pointer;
+}
+.kb-enquiry-form .edu-consent input[aria-invalid='true'] {
+  outline: 2px solid #dc9a82;
+  outline-offset: 2px;
 }
 .edu-consent a {
   color: var(--ed-gold);
   text-decoration: underline;
   text-underline-offset: 0.25em;
+}
+.edu-send {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+}
+.edu-send .gold-button[data-busy] {
+  cursor: progress;
+}
+/* While it is on its way: a small wheel in the button, and a line that runs along the top of the form. */
+.edu-wait {
+  width: 0.95rem;
+  height: 0.95rem;
+  margin-right: -0.3rem;
+  border: 2px solid #17140f55;
+  border-top-color: #17140f;
+  border-radius: 50%;
+}
+[data-motion='on'] .edu-wait {
+  animation: edu-turn 0.8s linear infinite;
+}
+.edu-apply .kb-enquiry-form[aria-busy='true']::before {
+  content: '';
+  position: absolute;
+  inset: calc(clamp(1.4rem, 2.6vw, 2.6rem) * -1 - 1px) calc(clamp(1.4rem, 2.6vw, 2.6rem) * -1) auto;
+  height: 2px;
+  background: linear-gradient(90deg, #0000, var(--gold-light), #0000);
+  transform-origin: left;
+}
+[data-motion='on'] .edu-apply .kb-enquiry-form[aria-busy='true']::before {
+  animation: edu-run 1.3s var(--settle) infinite;
+}
+@keyframes edu-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes edu-run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.edu-receipt-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.6rem;
+  align-items: center;
+}
+.edu-receipt-ways .lab-text-button {
+  min-height: 44px;
+}
+[data-motion='on'] .edu-receipt > * {
+  animation: edu-arrive 0.9s var(--arrive) both;
+}
+[data-motion='on'] .edu-receipt > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+[data-motion='on'] .edu-receipt > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+[data-motion='on'] .edu-receipt > :nth-child(n + 4) {
+  animation-delay: 0.24s;
+}
+@keyframes edu-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
 }
 
 /* Privacy notice */
@@ -757,6 +1360,10 @@
   .edu-toc {
     position: static;
   }
+  .edu-toc a {
+    min-height: 44px;
+    align-items: center;
+  }
   .edu-tabs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -765,11 +1372,35 @@
   }
 }
 @media (max-width: 620px) {
-  .edu-wide {
+  .edu-wide,
+  .edu-manual-wide {
     display: none;
   }
-  .edu-narrow {
+  .edu-narrow,
+  .edu-manual-narrow {
     display: block;
+  }
+  .edu-rail ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+    border-top: 0;
+  }
+  .edu-rail li {
+    border-top: 1px solid var(--ed-rule);
+  }
+  .edu-rail a {
+    display: flex;
+    padding: 0.8rem 0 0.7rem;
+  }
+  /* In two columns a rule over the current page would lie under the entry above it: here the page is marked inside
+     its own cell, with a short stroke before its number. */
+  .edu-rail a::before {
+    display: none;
+  }
+  .edu-rail a[aria-current] {
+    padding-left: 0.8rem;
+    background: linear-gradient(var(--gold-light), var(--gold-light)) left calc(50% + 0.05rem) / 2px 1.05rem no-repeat;
   }
   .edu-tabs button {
     padding: 0.85rem 0.9rem;
@@ -782,12 +1413,39 @@
   .edu-models {
     grid-template-columns: minmax(0, 1fr);
   }
-  .edu-principle dl > div {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.45rem;
+  .edu-principle a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.45rem 1rem;
   }
-  .edu-keys span {
-    font-size: 0.68rem;
+  .edu-principle-says {
+    grid-column: 1;
+  }
+  .edu-principle-arrow {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  /* Eleven keys side by side would be narrower than a fingertip: the lower six stand above the upper five. */
+  .edu-keys {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    row-gap: 10px;
+  }
+  .edu-keys button {
+    height: 4.6rem;
+  }
+  /* On a small screen the sheet is taller than the window: the button that starts and stops the music stays at
+     the lower edge of the window for as long as its own place is still below it. */
+  .edu-tools {
+    display: contents;
+  }
+  .edu-tools > * {
+    margin-top: 1.1rem;
+  }
+  .edu-tools > .edu-play {
+    position: sticky;
+    bottom: 0.8rem;
+    z-index: 3;
+    margin-top: 1.3rem;
+    box-shadow: 0 8px 26px #000c;
   }
   .edu-compass text {
     font-size: 24px;
@@ -814,6 +1472,29 @@
   .edu-phones .edu-shot {
     scroll-snap-align: start;
   }
+  .edu-next-arrow {
+    align-self: start;
+  }
+}
+/* In an upright window the words of the opening, with the rail under them, reach up into the bright part of the
+   picture. The dusk under them begins where they begin, however long they are, not at a fixed height of the picture. */
+@media (max-aspect-ratio: 4/5) {
+  .edu .ed-intro > .scene::after {
+    background: linear-gradient(180deg, rgba(8, 9, 12, 0.6), rgba(8, 9, 12, 0.05) 17%, rgba(8, 9, 12, 0.05));
+  }
+  .edu .ed-intro-content {
+    position: relative;
+  }
+  .edu .ed-intro-content::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -4.5rem calc(var(--gutter) * -1) 0;
+    background: linear-gradient(180deg, transparent, rgba(8, 9, 12, 0.72) 5.5rem, rgba(8, 9, 12, 0.82) 62%);
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 90px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 90px), transparent);
+    pointer-events: none;
+  }
 }
 @media (max-width: 420px) {
   .edu-doors {
@@ -825,10 +1506,5 @@
   }
   .edu-door > svg:first-child {
     margin-bottom: 0.4rem;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .edu-lights dd b {
-    transition: none;
   }
 }

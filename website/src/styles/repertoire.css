@@ -32,6 +32,7 @@
 .rep-search select {
   width: 100%;
   min-width: 0;
+  min-height: 44px;
   padding: 10px 12px;
   color: #f1eee8;
   line-height: 1.5;
@@ -63,33 +64,116 @@
   border: 0;
   padding: 6px 0;
 }
+/* What the repertoire offers besides reading it: a programme of one's own. */
+.rep-invite {
+  max-width: 62ch;
+  margin: -14px 0 0;
+}
+
+/* The index: every composer once, by family name; a small number says how many works stand under it. */
+.rep-index {
+  display: flex;
+  align-items: baseline;
+  gap: 0 clamp(16px, 2.4vw, 34px);
+  margin: -4px 0 6px;
+}
+.rep-index > span {
+  flex: none;
+  color: var(--gold);
+  font: 500 10px/1.4 var(--sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.rep-index ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(14px, 1.7vw, 24px);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rep-index a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: #d3cdc1;
+  font-size: 14px;
+  background: linear-gradient(var(--gold), var(--gold)) 0 calc(50% + 12px) / 0 1px no-repeat;
+  transition:
+    color 0.3s,
+    background-size 0.6s var(--arrive);
+}
+.rep-index a:is(:hover, :focus-visible) {
+  color: var(--gold-light);
+  background-size: 100% 1px;
+}
+.rep-index sup {
+  margin-left: 3px;
+  color: var(--gold);
+  font-size: 10px;
+  line-height: 1;
+}
+
+/* The works, composer by composer: the name stands once and stays in sight while its works pass. */
+.rep-groups {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+.rep-group {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.76fr) minmax(0, 2fr);
+  gap: 0 clamp(16px, 4.5vw, 65px);
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 100px;
+}
+.rep-group:target {
+  border-top-color: var(--gold);
+}
+.rep-composer {
+  position: sticky;
+  top: calc(var(--bar) + 14px);
+  align-self: start;
+  margin: 0;
+  padding: 25px 0 20px;
+  color: #c4bcb0;
+  font: 400 14px/1.5 var(--sans);
+  letter-spacing: 0;
+  text-wrap: wrap;
+}
+.rep-group:target .rep-composer {
+  color: var(--gold-light);
+}
 .rep-works {
   list-style: none;
   padding: 0;
   margin: 0;
 }
-.rep-works li {
+.rep-row {
   display: grid;
-  grid-template-columns: minmax(150px, 0.76fr) minmax(0, 2fr);
-  gap: clamp(16px, 4.5vw, 65px);
-  padding: 17px 0 18px;
-  border-top: 1px solid var(--line);
-  align-items: baseline;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 0 13px;
   scroll-margin-top: 100px;
 }
-.rep-works li:target {
-  border-top-color: var(--gold);
+.rep-row + .rep-row {
+  border-top: 1px solid rgba(207, 200, 182, 0.09);
 }
-.rep-composer {
-  color: #c4bcb0;
-  font: 400 14px/1.5 var(--sans);
-}
-.rep-works li h3 {
+.rep-row h4 {
   margin: 0;
   color: #f0ede7;
   font: 400 clamp(23px, 2.1vw, 36px)/1.2 var(--serif);
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
+  transition: color 0.4s;
+}
+.rep-row:target h4,
+.rep-row[data-chosen] h4 {
+  color: #f3dcb1;
 }
 .rep-stage {
   display: inline-block;
@@ -101,13 +185,295 @@
   display: flex;
   width: fit-content;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
+  min-height: 44px;
   color: var(--gold-light);
   font-size: 13px;
-  margin-top: 9px;
+}
+.rep-recording svg:first-child {
+  fill: currentColor;
 }
 .rep-recording:hover {
   text-decoration: underline;
+}
+
+/* In my programme: a ring with a plus that fills and takes a tick. The state is the tick and the words, not the colour. */
+.rep-row .rep-pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--gold-light);
+  font-size: 12px;
+  background: transparent;
+  border: 0;
+}
+.rep-pick-word {
+  display: none;
+  order: -1;
+}
+.rep-pick[aria-pressed='true'] .rep-pick-word {
+  display: block;
+}
+.rep-pick-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-inline: 9px;
+  color: #14110c;
+  border: 1px solid #756c5c;
+  border-radius: 50%;
+  transition:
+    background 0.35s,
+    border-color 0.35s,
+    transform 0.6s var(--arrive);
+}
+/* The plus is drawn, so that it can turn into nothing while the tick arrives. */
+.rep-pick-mark::before,
+.rep-pick-mark::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 1px;
+  background: #b9ab91;
+  transition:
+    transform 0.5s var(--arrive),
+    opacity 0.3s,
+    background 0.3s;
+}
+.rep-pick-mark::after {
+  transform: rotate(90deg);
+}
+.rep-pick-mark svg {
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 0.3s,
+    transform 0.6s var(--arrive);
+}
+.rep-pick:hover .rep-pick-mark {
+  border-color: var(--gold-light);
+}
+.rep-pick:hover .rep-pick-mark::before,
+.rep-pick:hover .rep-pick-mark::after {
+  background: var(--gold-light);
+}
+.rep-pick:active .rep-pick-mark {
+  transform: scale(0.88);
+}
+.rep-pick[aria-pressed='true'] .rep-pick-mark {
+  background: var(--gold);
+  border-color: var(--gold-light);
+}
+.rep-pick[aria-pressed='true'] .rep-pick-mark::before,
+.rep-pick[aria-pressed='true'] .rep-pick-mark::after {
+  opacity: 0;
+  transform: rotate(45deg) scale(0.3);
+}
+.rep-pick[aria-pressed='true'] .rep-pick-mark svg {
+  opacity: 1;
+  transform: none;
+}
+.rep-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The programme itself: it waits at the lower edge of the window for as long as the repertoire is in sight. */
+.rep-tray {
+  position: sticky;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 6;
+  width: min(100%, 580px);
+  margin: 30px 0 0 auto;
+  background: rgba(17, 19, 22, 0.94);
+  border: 1px solid rgba(198, 164, 108, 0.42);
+  border-radius: 3px;
+  box-shadow:
+    0 22px 60px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(8, 9, 12, 0.6);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  animation: rep-tray-in 0.8s var(--arrive) both;
+}
+.rep-tray-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 7px;
+}
+.rep-tray .rep-tray-head {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 4px 10px 4px 8px;
+  color: #f1eee8;
+  text-align: left;
+  background: transparent;
+  border: 0;
+}
+.rep-tray-head > span:nth-child(2) {
+  display: grid;
+  margin-right: auto;
+  line-height: 1.35;
+}
+.rep-tray-head strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+.rep-tray-head small {
+  color: #b5ada1;
+  font-size: 12px;
+}
+.rep-tray-head svg {
+  color: var(--gold);
+  transition: transform 0.6s var(--arrive);
+}
+.rep-tray[data-open] .rep-tray-head svg {
+  transform: rotate(180deg);
+}
+.rep-tray-count {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: #14110c;
+  font: 600 13px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  background: var(--gold);
+  border-radius: 50%;
+}
+.rep-send {
+  flex: 0 0 auto;
+  gap: 12px;
+  min-height: 46px;
+  padding-block: 10px;
+}
+.rep-tray-body {
+  max-height: min(52svh, 430px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--line);
+  animation: rep-tray-open 0.55s var(--arrive) both;
+}
+.rep-tray-body[hidden] {
+  display: none;
+}
+.rep-tray-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 8px 0 16px;
+}
+.rep-tray-list li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+}
+.rep-tray-list li + li {
+  border-top: 1px solid rgba(207, 200, 182, 0.09);
+}
+.rep-tray-place {
+  color: var(--gold);
+  font: 500 11px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+.rep-tray-list p {
+  margin: 0;
+  color: #f0ede7;
+  font: 400 19px/1.2 var(--serif);
+  overflow-wrap: break-word;
+}
+.rep-tray-list p span {
+  display: block;
+  margin-bottom: 2px;
+  color: #b5ada1;
+  font: 400 11px/1.4 var(--sans);
+}
+.rep-tray-tools {
+  display: flex;
+}
+.rep-tray-tools button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: #d8c49d;
+  background: transparent;
+  border: 0;
+  border-radius: 2px;
+  transition:
+    color 0.25s,
+    background 0.25s;
+}
+.rep-tray-tools button:hover:not(:disabled) {
+  color: #fff;
+  background: rgba(198, 164, 108, 0.14);
+}
+.rep-tray-tools button:disabled {
+  color: #5b564d;
+}
+.rep-tray-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 10px 16px 12px;
+  border-top: 1px solid rgba(207, 200, 182, 0.09);
+}
+.rep-tray-foot p {
+  margin: 0;
+  color: #b5ada1;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.rep-tray .rep-tray-foot button {
+  flex: none;
+  min-height: 44px;
+  gap: 0;
+  font-size: 12px;
+  white-space: nowrap;
+  background-color: transparent;
+  border-width: 0 0 1px;
+}
+.rep-tray :focus-visible {
+  outline-offset: 2px;
+}
+@keyframes rep-tray-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes rep-tray-open {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media print {
+  .rep-tray,
+  .rep-pick,
+  .rep-index {
+    display: none;
+  }
 }
 .rep-none {
   color: #c0bbb2;
@@ -166,15 +532,74 @@
   .rep-search label {
     flex-basis: 100%;
   }
-  .rep-works li {
-    grid-template-columns: 1fr;
-    gap: 4px;
-    padding-block: 15px;
+  /* The index becomes one line that can be pushed sideways; its end fades where more follows. */
+  .rep-index {
+    margin-inline: calc(var(--gutter) * -1);
+    padding-left: var(--gutter);
+  }
+  .rep-index ul {
+    flex-wrap: nowrap;
+    gap: 0 20px;
+    padding-right: calc(var(--gutter) + 24px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent);
+  }
+  .rep-index ul::-webkit-scrollbar {
+    display: none;
+  }
+  .rep-group {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 13px 4px;
   }
   .rep-composer {
+    position: static;
+    padding: 0;
     font-size: 12px;
+  }
+  .rep-row {
+    gap: 8px;
+    padding-block: 7px 8px;
+  }
+  .rep-pick[aria-pressed] .rep-pick-word {
+    display: none;
+  }
+  .rep-pick-mark {
+    width: 28px;
+    height: 28px;
+    margin-right: 0;
+  }
+  .rep-tray-list li {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .rep-tray-list p {
+    font-size: 17px;
+  }
+  .rep-tray {
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .rep-send {
+    flex: 1 1 auto;
+  }
+  .rep-tray-list {
+    padding-left: 12px;
+  }
+  .rep-tray-foot {
+    padding-inline: 12px;
   }
   .studio-rep .studio-collection {
     max-height: 20rem;
+  }
+}
+/* On the narrowest phones the order of the list itself says which work comes when. */
+@media (max-width: 360px) {
+  .rep-tray-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .rep-tray-place {
+    display: none;
   }
 }

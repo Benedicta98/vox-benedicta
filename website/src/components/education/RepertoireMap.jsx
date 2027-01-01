@@ -1,6 +1,6 @@
 'use client';
-import { useState } from 'react';
 import { pick, tr, ui } from '@/i18n';
+import { useAddress } from '@/lib/keep';
 import { Dot, Petals, order, perspectives } from './Rosette';
 
 /* A fictional student's repertoire. Each work stands towards the perspectives it has been explored from, as on the platform's own map. */
@@ -73,13 +73,16 @@ const short = (s) => s.split(',')[0];
 export default function RepertoireMap({ lang }) {
   const t = pick(lang);
   const words = ui(lang);
-  const [id, setId] = useState('menuet');
-  const [idea, setIdea] = useState('cadence');
-  const work = WORKS.find((w) => w.id === id);
+  // The work and the idea that are open stay in the address: a link or the other language opens the same map.
+  const [keptWork, setId] = useAddress('work', 'menuet');
+  const [keptIdea, setIdea] = useAddress('idea', 'cadence');
+  const work = WORKS.find((w) => w.id === keptWork) ?? WORKS[0];
+  const id = work.id;
+  const idea = Object.hasOwn(IDEAS, keptIdea) ? keptIdea : 'cadence';
   const pairs = WORKS.flatMap((a, i) => WORKS.slice(i + 1).flatMap((b) => a.ideas.filter((x) => b.ideas.includes(x)).map((x) => [a, b, x])));
   const far = (v) => (v > 0.75 ? t('otthonos', 'at home') : v > 0.4 ? t('alakul', 'taking shape') : t('első lépések', 'first steps'));
   return (
-    <div className="edu-map">
+    <div className="edu-map" data-reveal="">
       <svg viewBox="0 0 800 520" role="group" aria-label={t('Egy mintatanítvány repertoártérképe', 'A sample student’s repertoire map')}>
         <g className="edu-orbits" aria-hidden="true">
           {[80, 155, 230].map((r) => (
@@ -127,6 +130,9 @@ export default function RepertoireMap({ lang }) {
               }
             }}
           >
+            {/* Room for a fingertip around the flower, however small the map is drawn. */}
+            <circle r="56" className="edu-reach" />
+            <circle r="44" className="edu-ring" />
             <circle r="37" className="edu-halo" />
             <g transform="scale(.6)">
               <Petals lights={w.lights} />
@@ -150,7 +156,7 @@ export default function RepertoireMap({ lang }) {
                 </dt>
                 <dd>
                   <i>
-                    <b style={{ width: `${work.lights[i] * 100}%`, background: perspectives[p].color }} />
+                    <b style={{ '--v': work.lights[i], background: perspectives[p].color }} />
                   </i>
                   {far(work.lights[i])}
                 </dd>

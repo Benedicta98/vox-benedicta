@@ -1,4 +1,5 @@
 import '@/styles/artist.css';
+import '@/styles/stories.css';
 import StoriesPage from '@/components/StoriesPage';
 import { metadataFor } from '@/lib/page';
 

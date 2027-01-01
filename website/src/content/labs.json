@@ -44,6 +44,7 @@
       ]
     },
     "captureHeight": 518,
+    "picture": "score",
     "more": {
       "path": "education/irz",
       "text": {
@@ -56,15 +57,15 @@
     "slug": "lifequest",
     "kind": {
       "hu": "Játékosított életvitel és fejlődés",
-      "en": "Gamified everyday life and personal development"
+      "en": "Gamification for everyday life and personal development"
     },
     "title": {
       "hu": "LifeQuest",
       "en": "LifeQuest"
     },
     "quote": {
-      "hu": "Ne a motivációt erőltesd, alakítsd át a környezetet!",
-      "en": "Shape your environment instead of forcing motivation."
+      "hu": "Ne a motivációt erőltesd: alakítsd át a környezetet!",
+      "en": "Don’t force motivation. Reshape the environment."
     },
     "lede": {
       "hu": "A LifeQuest játékosított életvitel- és fejlődéstámogató alkalmazás. A tervezett képességfa és a küldetések egy hosszabb távú célt kisebb feladatokra bontanak. A minimumfeladat azokon a napokon is kijelölhet egy vállalható lépést, amikor kevesebb idő áll rendelkezésre.",
@@ -169,7 +170,7 @@
       "en": "OrgonaUjjrend"
     },
     "lede": {
-      "hu": "MI-vel támogatott koncepció személyre szabható orgonaujjrendek tervezéséhez. Egy javasolt ujjrend a játékos saját kézhasználatához és zenei döntéseihez igazítható.",
+      "hu": "MI-vel támogatott koncepció személyre szabható orgonaujjrendek tervezéséhez. A javasolt ujjrend a játékos saját kézhasználatához és zenei döntéseihez igazítható.",
       "en": "An AI-assisted concept for personalised organ fingering. A suggested fingering can be adjusted to the player’s hand and musical decisions."
     },
     "status": {

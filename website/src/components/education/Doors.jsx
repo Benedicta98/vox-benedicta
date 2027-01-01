@@ -59,8 +59,8 @@ export default function Doors({ lang, label }) {
   return (
     <nav className="edu-doors" aria-label={label}>
       {doors(lang).map((door) => (
-        <DoorLink door={door} key={door.id} className={door.id === 'apply' ? 'edu-door main' : 'edu-door'}>
-          <door.Icon size={20} strokeWidth={1.4} aria-hidden="true" />
+        <DoorLink door={door} key={door.id} className={door.id === 'apply' ? 'edu-door main' : 'edu-door'} data-glow="" data-tilt="4">
+          <door.Icon size={20} strokeWidth={1.4} aria-hidden="true" data-depth="16" />
           <strong>{door.name}</strong>
           <span>{door.text}</span>
           <ArrowUpRight size={16} strokeWidth={1.4} className="edu-door-arrow" aria-hidden="true" />
