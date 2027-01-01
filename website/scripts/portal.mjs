@@ -1,7 +1,7 @@
 // Builds the whole portal into out/: the website at the root and the learning platform under /irz/.
 //   node scripts/portal.mjs          both, side by side
 import { spawn } from 'node:child_process';
-import { access, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 
@@ -30,7 +30,8 @@ await cp(`${app}/dist-portal`, `${site}/out/irz`, { recursive: true });
 
 // What the site shows before its database is connected (server/start.js): only what is public anyway.
 const db = new DatabaseSync(':memory:');
-for (const f of ['schema', 'seed']) db.exec(await readFile(`${site}/db/${f}.sql`, 'utf8'));
+for (const f of ['schema.sql', 'seed.sql', ...(await readdir(`${site}/db/changes`)).sort().map((c) => `changes/${c}`)])
+  db.exec(await readFile(`${site}/db/${f}`, 'utf8'));
 const all = (sql) => db.prepare(sql).all();
 const rows = {
   photos: all('select * from photos where approved = 1 order by position, id'),

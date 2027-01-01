@@ -81,6 +81,8 @@ if (has('--data') || !movedIn()) {
 console.log('5. Build and publish');
 if (!has('--no-build')) run(process.execPath, ['scripts/portal.mjs']);
 wrangler('pages', 'deploy', 'out', '--project-name', NAME, '--branch', 'main', '--commit-dirty=true');
+// Content that came after the move, once each (db/changes): after the pages that know how to show it.
+run(process.execPath, ['scripts/data.mjs', '--remote', '--changes']);
 await rm(`${root}/.wrangler-photos.json`, { force: true });
 
 const address = String(projects().find(named)['Project Domains'] ?? `${NAME}.pages.dev`).split(',')[0];

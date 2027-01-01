@@ -65,7 +65,17 @@ test('before its database is connected the site shows what it was built with, an
   const request = new Request('https://benedekkis.pages.dev/api/media/photos');
   const env = withStart({ ASSETS }, request);
   const { photos } = await (await publicPhotos(new URL(request.url), env)).json();
-  assert.equal(photos.length, 5);
+  // Three new portraits stand first; the two older pictures of the artist are no longer public (db/changes).
+  assert.equal(photos.length, 6);
+  assert.deepEqual(
+    photos.slice(0, 3).map((p) => [p.category, p.width > p.height, p.placements.includes('home'), p.placements.includes('about')]),
+    [
+      ['portrait', true, true, false],
+      ['portrait', false, false, true],
+      ['portrait', false, false, false],
+    ],
+  );
+  assert.ok(!photos.some((p) => ['ff3c3cf4-27de-4497-9536-85edd79c5ec5', '92b24480-f421-4cbd-b234-e6e1fa6c5d25'].includes(p.id)));
   for (const p of photos) assert.equal((await photoFile(env, p.id, 'large', false)).status, 200);
   await assert.rejects(photoFile(env, 'missing', 'large', false), { status: 404 });
   assert.equal((await (await publicRepertoire(env)).json()).entries.length, 11);

@@ -23,7 +23,7 @@ Az IRZ szervere önmagában senkinek nem válaszol: csak a honlap kapujának, a 
 | `src/motion` | Az élő háttér: vonalrendszer, képek mélysége, átmenetek, mozgáskapcsoló |
 | `public/scenes` | A fejezetek nyitóképei és mélységtérképeik |
 | `functions`, `server` | Ami a honlapon válaszol: űrlapok, stúdió, kapu az IRZ-hez |
-| `db` | Az adatbázis táblái és a korábbi honlapról áthozott művek és fotók. A videótár a YouTube-kulcs beállítása után magától töltődik fel |
+| `db` | Az adatbázis táblái és a korábbi honlapról áthozott művek és fotók. A videótár a YouTube-kulcs beállítása után magától töltődik fel. A `db/changes` mappa a későbbi tartalomcseréket őrzi: mindegyik egyszer fut le az éles oldalon, utána újra a stúdió dönt |
 | `scripts` | Építés (`portal`), egyfájlos csomag (`package`), élesítés (`setup`), adatok betöltése (`data`) |
 | `tests` | A kész oldal ellenőrzése és egy böngészős végigjárás |
 
@@ -76,6 +76,7 @@ Node 22 vagy újabb kell hozzá.
 npm ci
 npm run portal                       # a honlap és az IRZ együtt, az out mappába
 node scripts/data.mjs --local        # egyszer: művek, fotók
+node scripts/data.mjs --local --changes   # ami azóta változott (db/changes)
 printf 'STUDIO_PASSWORD="legalabb tizenket jel"\nIRZ_LINK_KEY="barmi hosszu szoveg"\nIRZ_BACKEND="http://127.0.0.1:8090"\n' > .dev.vars
 npm run preview                      # http://localhost:8788
 ```
