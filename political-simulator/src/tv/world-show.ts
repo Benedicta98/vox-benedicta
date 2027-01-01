@@ -3,10 +3,10 @@
  * repül a földgömbön (Line.geo), névtáblával és ábrával. Minden betét egy hírből, egy választási adatból, egy konfliktusból vagy a nemzetközi
  * napló egy tételéből készül; a mondatok forrása a Line.refs.
  */
-import { isResidual } from '../world/residual.ts';
+import { isResidual, isRulingBloc } from '../world/residual.ts';
 import type { Country, World } from '../world/types.ts';
 import { ymd, fmtDate } from '../core/calendar.ts';
-import { cap, inCountry, num, the } from '../i18n/hungarian.ts';
+import { cap, inCountry, num, the, theW } from '../i18n/hungarian.ts';
 import { type Bar, type Cast, type Gfx, hosts, type Line, penOf, type Program, SHOW, tickerOf, topicName } from './rundown.ts';
 import { NM, onMonthDay, pp, short, staff, tidy } from './program-kit.ts';
 import { brief, plain } from './spoken.ts';
@@ -17,6 +17,12 @@ const weight = (w: World, c: Country): number => Math.log(1 + c.eco.gdp / 60) * 
 const seatsAll = (c: Country): number => c.parties.reduce((a, p) => a + p.seats, 0);
 /** egy ország törvényhozása a pártok mai helyeivel; a gyűjtősor a végére kerül */
 export function houseGfx(c: Country): Gfx | undefined { const tot = seatsAll(c), rows = [...c.parties].filter((p) => p.seats > 0).sort((a, b) => +isResidual(a) - +isResidual(b) || b.seats - a.seats); return tot > 0 && rows.length > 1 ? { k: 'seats', title: `${NM(c.id)}: a törvényhozás pártjai`, rows: rows.map((p): [string, string, number] => [p.short, p.color, p.seats]), total: tot, maj: Math.floor(tot / 2) + 1, note: `legutóbbi választás: ${short(c.lastElection)}` } : undefined; }
+/** A választás élén álló párt egy mondatban, ugyanazokból a helyekből, mint a houseGfx ábrája; a játékban alakult párt ugyanúgy számít, a gyűjtősor nem párt. */
+export function topText(c: Country): string {
+  const tot = seatsAll(c), l = c.parties.filter((p) => p.seats > 0 && !isResidual(p)).sort((a, b) => b.seats - a.seats), o = l[0]; if (!o) return 'A törvényhozás pártjairól nincs adat.';
+  const of = `${the(String(tot))} ${tot} közül`, tie = l.filter((p) => p.seats === o.seats); if (isRulingBloc(o)) return `A pártokról nincs részletes adat; a kormányzó erőké ${o.seats} hely ${of}.`;
+  return tie.length > 1 ? `Az élen holtverseny van: ${tie.slice(0, 3).map((p) => p.short).join(' és ')}, egyaránt ${o.seats} hellyel ${of}.` : `A legerősebb párt ${theW(o.short)}, ${o.seats} hellyel ${of}.`;
+}
 /** egy ország gazdasági és közéleti mutatói, ha a hírhez nincs saját ábra */
 const sheet = (c: Country, title: string): Gfx => ({ k: 'cards', title, rows: [['Gazdasági növekedés', `${num(c.eco.growth * 100, 1)}%`, 'éves'], ['Infláció', `${num(c.eco.infl * 100, 1)}%`, 'éves'], ['Népesség', `${num(c.demo.pop, 1)} millió`, '']] });
 
@@ -32,13 +38,13 @@ export function worldProgram(w: World, days = 120): Program {
     const b = brief(x), c = x.country ? w.countries[x.country] : undefined; if (c) fly(c.id, `${topicName(x.topic)} · ${short(x.day)}`, b.text, b.g ?? (/választás|többség|vezetést/i.test(x.title) ? houseGfx(c) : undefined) ?? { k: 'head', topic: NM(c.id), title: x.title, date: fmtDate(x.day) }, ['news/' + x.id]);
     else lines.push({ who: 1, text: b.text, g: b.g ?? { k: 'head', topic: topicName(x.topic), title: x.title, date: fmtDate(x.day) }, full: !!b.g, refs: ['news/' + x.id] });
   }
-  if (!pool.length) lines.push({ who: 1, to: 0, text: 'Az elmúlt hónapokban nem történt olyan nemzetközi esemény, amely a hazai politikára közvetlenül hatott volna.', lower: [ed.name, ed.role], refs: [] });
+  if (!pool.length) lines.push({ who: 1, to: 0, text: 'Az elmúlt hónapokból nincs külföldi vagy diplomáciai hír a hírarchívumban.', lower: [ed.name, ed.role], refs: [] });
   // választások a világban: a közelmúlt (betétben) és a következő hetek
-  const all = Object.values(w.countries).filter((c) => c.id !== w.focus && c.inst.system !== 'oneparty' && c.inst.system !== 'absolute'), big = (c: Country): boolean => weight(w, c) > 0.11, topOf = (c: Country) => [...c.parties].sort((a, b) => b.seats - a.seats).find((p) => p.documented && !isResidual(p));
+  const all = Object.values(w.countries).filter((c) => c.id !== w.focus && c.inst.system !== 'oneparty' && c.inst.system !== 'absolute'), big = (c: Country): boolean => weight(w, c) > 0.11;
   const done = all.filter((c) => w.day - c.lastElection >= 0 && w.day - c.lastElection <= days && c.lastElection >= w.start && big(c) && !seen.has('c:' + c.id)).sort((a, b) => weight(w, b) - weight(w, a)).slice(0, 2), soon = all.filter((c) => c.nextElection > w.day && c.nextElection - w.day <= 180 && big(c)).sort((a, b) => weight(w, b) - weight(w, a)).slice(0, 5).sort((a, b) => a.nextElection - b.nextElection);
   if (done.length) lines.push({ who: 0, to: 1, text: pen.pick(['Hol tartottak választást az elmúlt hetekben?', 'Nézzük a friss választási eredményeket a világból.']), refs: [] });
-  for (const c of done) { const o = topOf(c), tot = seatsAll(c), g = c.parties.filter((p) => p.inGov); seen.add('c:' + c.id);
-    fly(c.id, `Választás · ${short(c.lastElection)}`, `${cap(inCountry(NM(c.id)))} ${onMonthDay(c.lastElection)} szavaztak. ${o ? `A legerősebb párt ${o.short}, ${o.seats} hellyel ${the(String(tot))} ${tot} közül.` : 'Egyik nagy párt sem került egyértelműen az élre.'}${g.length > 1 ? ` A kormányt ${g.length} párt adja.` : ''}`, houseGfx(c), []); }
+  for (const c of done) { const g = c.parties.filter((p) => p.inGov && !isResidual(p) && !isRulingBloc(p)); seen.add('c:' + c.id);
+    fly(c.id, `Választás · ${short(c.lastElection)}`, `${cap(inCountry(NM(c.id)))} ${onMonthDay(c.lastElection)} szavaztak. ${topText(c)}${g.length > 1 ? ` A kormányt ${g.length} párt adja.` : ''}`, houseGfx(c), []); }
   if (soon.length) { const rows = soon.map((c): [string, string, string] => [NM(c.id), short(c.nextElection), kindName(c)]);
     lines.push({ who: 1, to: 0, text: `A következő hónapokban ${soon.length === 1 ? 'itt' : 'ezekben az országokban'} lesz választás: ${soon.map((c) => `${NM(c.id)}, ${onMonthDay(c.nextElection)}`).join('; ')}.`, g: { k: 'cards', title: 'Közelgő választások', rows }, full: true, refs: soon.map((c) => 'country/' + c.id) }); }
   // fegyveres konfliktusok, majd a világ állapota

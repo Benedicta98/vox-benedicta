@@ -8,15 +8,18 @@ import { newGame } from '../src/game/newgame.ts';
 import type { World } from '../src/world/types.ts';
 import { initUs, usLoad } from '../src/usa/index.ts';
 import { labStep } from '../src/usa/lab.ts';
+import { seatsUp } from '../src/usa/elect-state.ts';
 import * as V from '../src/usa/view.ts';
-import { add, board, closeness, compare, crossing, margins, nightOf, nights, ordered, ordersOf, presYears, reached, stateHistory, type Night, type Phase, type PhaseId, type Tally } from '../src/usa/reveal.ts';
+import { add, board, closeness, compare, crossing, margins, nightOf, nights, ordered, ordersOf, presYears, reached, stateHistory, turns, type Night, type Phase, type PhaseId, type Tally } from '../src/usa/reveal.ts';
 
 const copy = (w: World): World => { const c = JSON.parse(JSON.stringify(w)) as World; usLoad(c); return c; };
 const day = (y: number, m: number, d: number): number => Date.UTC(y, m - 1, d) / 864e5;
 function freeze(x: unknown): void { if (!x || typeof x !== 'object' || Object.isFrozen(x)) return; Object.freeze(x); for (const k of Object.keys(x)) freeze((x as Record<string, unknown>)[k]); }
+/** A 2030-as éjszaka 2031 decemberében: közben a páratlan évi tagállami választások is lezajlottak. */
+let ODD: World;
 /** Két mag: az egyikben vitatott tagállammal éri el a győztes a 270-et, a másikban szenátusi második forduló jön. A 2028-as és a 2030-as választási napon, valamint a beiktatás után. */
 const W = ((): { id: string; y: number; w: World }[] => {
-  const o: { id: string; y: number; w: World }[] = []; for (const seed of ['ej-7', 'ej-10']) { const w = newGame({ seed, mode: 'observer', country: 'HUN' }); initUs(w); const to = (d: number): void => { while (w.day < d) labStep(w); }; to(day(2028, 11, 7)); o.push({ id: seed + ' 2028', y: 2028, w: copy(w) }); to(day(2029, 2, 10)); o.push({ id: seed + ' 2029', y: 2028, w: copy(w) }); to(day(2030, 11, 5)); o.push({ id: seed + ' 2030', y: 2030, w: copy(w) }); } return o;
+  const o: { id: string; y: number; w: World }[] = []; for (const seed of ['ej-7', 'ej-10']) { const w = newGame({ seed, mode: 'observer', country: 'HUN' }); initUs(w); const to = (d: number): void => { while (w.day < d) labStep(w); }; to(day(2028, 11, 7)); o.push({ id: seed + ' 2028', y: 2028, w: copy(w) }); to(day(2029, 2, 10)); o.push({ id: seed + ' 2029', y: 2028, w: copy(w) }); to(day(2030, 11, 5)); o.push({ id: seed + ' 2030', y: 2030, w: copy(w) }); if (seed === 'ej-7') { to(day(2031, 12, 15)); ODD = copy(w); } } return o;
 })();
 const E = W.filter((x) => !x.id.endsWith('2029')), flat = (l: readonly Tally[]): Record<string, number> => Object.fromEntries(l.filter((x) => x.n).map((x) => [x.p.id, x.n]).sort());
 const ph = (N: Night, id: PhaseId): Phase => N.phases.find((p) => p.id === id)!;
@@ -50,6 +53,30 @@ test('szenátusi, kormányzói és képviselőházi egységek a tárolt eredmén
 });
 test('tagállami kamarák: a többség a megválasztott összetételből, a váltások száma a ciklusé', () => {
   for (const { y, w } of E) { const P = ph(nightOf(w, y)!, 'L'); for (const u of P.units) for (const c of u.ch!) { const q = V.stateChamber(w, u.st, c.k)!; assert.deepEqual(c.by, q.next?.by ?? q.by); if (c.ctl) assert.ok(!c.voted || 2 * c.by.find((x) => x.p.id === c.ctl!.id)!.n > c.by.reduce((s, x) => s + x.n, 0)); } }
+});
+/** a megadott évben rendes választást tartó kamarák, tagállamonként */
+const voting = (w: World, y: number): string[] => V.stateList(w).filter((s) => s.k === 'state').flatMap((s) => (['U', 'L'] as const).filter((k) => V.stateChamber(w, s.st, k) && seatsUp(w, s.st, k, y).length > 0).map((k) => s.st + k)).sort();
+const listed = (P: Phase): string[] => P.units.flatMap((u) => u.ch!.filter((c) => c.voted).map((c) => u.st + c.k)).sort();
+test('tagállami kamarák: az éjszakán minden választó kamara szerepel, az is, amelyik azonnal megalakult; a beiktatások után a hiányos lista nem számít teljesnek', () => {
+  for (const { id, y, w } of E) {
+    const P = ph(nightOf(w, y)!, 'L'); assert.deepEqual(listed(P), voting(w, y), id); assert.equal(listed(P).length, y === 2030 ? 88 : listed(P).length);
+    /* Florida, Hawaii és Tennessee kamaráiban a mandátum a választás napján kezdődik: az összetétel ismert, a korábbi többség nem */
+    const in0 = P.units.flatMap((u) => u.ch!.filter((c) => c.sworn).map((c) => ({ u, c }))); assert.ok(in0.length >= 5, id); for (const { u, c } of in0) { assert.equal(V.stateChamber(w, u.st, c.k)!.next, undefined); assert.equal(c.from, undefined); assert.equal(c.flip, undefined); } assert.equal(turns(P.units).blank, in0.filter((x) => !x.c.np).length);
+  }
+  const w = copy(W[2].w), y = 2030; for (let i = 0; i < 6; i++) labStep(w); const a = ph(nightOf(w, y)!, 'L'); assert.ok(a.exact); assert.deepEqual(listed(a), voting(w, y), 'az első napokban megalakult kamarák sem tűnnek el');
+  for (let i = 0; i < 20; i++) labStep(w); const b = ph(nightOf(w, y)!, 'L'); assert.equal(b.exact, false); assert.equal(b.gap, 'seated'); assert.ok(listed(b).length < 88); for (const u of b.units) for (const c of u.ch!) if (c.voted) assert.ok(V.stateChamber(w, u.st, c.k)!.next); else if (seatsUp(w, u.st, c.k, y).length) assert.equal(c.sworn, 1);
+});
+test('a páratlan évi választások nem kerülnek az előző éjszakára: sem a kamaráké, sem egy időközi képviselőé', () => {
+  const w = copy(ODD), next = V.stateList(w).flatMap((s) => (['U', 'L'] as const).filter((k) => s.k === 'state' && V.stateChamber(w, s.st, k)?.next)); assert.ok(next.length >= 4, 'van hivatalba lépésre váró, 2031-ben választott kamara');
+  const N = nightOf(w, 2030)!, P = ph(N, 'L'); assert.equal(N.d, day(2030, 11, 5)); assert.deepEqual(P.units, []); assert.equal(P.gap, 'seated'); assert.equal(P.exact, false); assert.equal(board(P, [], 0).sum, null);
+  const H = ph(N, 'H'), nx = W[2].w.us!.nx.find((e) => e.by === 'el' && e.src === 'sim' && String(e.of).startsWith('H:'))!; assert.ok(nx, 'minta egy megválasztott képviselőhöz'); w.us!.nx.push({ ...nx, d: w.day + 20 }); const q = copy(w); assert.ok(V.winnersElect(q, ['H']).length === 1); const M = nightOf(q, 2030)!; assert.deepEqual(flat(ph(M, 'H').total), flat(H.total)); assert.equal(ph(M, 'H').units.length, H.units.length); assert.equal(M.prelim, false, 'egy később megválasztott képviselő nem teszi újra előzetessé a régi éjszakát');
+});
+test('régi elnökválasztás: a többség a kollégium létszámához mérendő, a hiányzó szavazat hűtlen elektoré', () => {
+  const old = (f: (c: NonNullable<World['us']>['el']['hist'][number]) => void): Night => { const w = copy(W[1].w); delete w.us!.el.ec; f(w.us!.el.hist.find((c) => c.y === 2028)!); return nightOf(copy(w), 2028)!; }, lead = (e: Record<string, number>): string => Object.keys(e).sort((a, b) => e[b] - e[a])[0];
+  const A = old(() => {}), P = ph(A, 'P'); assert.equal(P.gap, 'old'); assert.equal(P.seats, 538); assert.equal(P.need, 270); assert.equal(P.faithless, undefined); assert.ok(A.win);
+  const B = old((c) => { c.ev![lead(c.ev!)]--; }), Q = ph(B, 'P'); assert.equal(Q.seats, 538); assert.equal(Q.need, 270); assert.equal(Q.faithless, 1); assert.equal(Q.total.reduce((s, x) => s + x.n, 0), 537);
+  /* 269 : 268 a leadott szavazatok többsége, de nem a kollégiumé */ const T = old((c) => { const [a, b] = Object.keys(c.ev!).sort((x, y) => c.ev![y] - c.ev![x]); c.ev = { [a]: 269, [b]: 268 }; }); assert.equal(T.win, null);
+  /* ha a Képviselőház mérete azóta megváltozott, a kollégium akkori létszáma nem ismert: nincs többségi vonal */ const C = ph(old((c) => { c.h![lead(c.h!)] += 10; }), 'P'); assert.equal(C.need, 0); assert.equal(C.seats, 538); assert.equal(C.faithless, undefined);
 });
 test('a futó összeg minden lépésben a megnyitott egységeké; a 270 és a többség csak ezekből jelenik meg', () => {
   for (const { y, w } of E) for (const p of nightOf(w, y)!.phases) for (const o of ordersOf(p)) {

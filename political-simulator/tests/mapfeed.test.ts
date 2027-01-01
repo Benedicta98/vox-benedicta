@@ -6,16 +6,16 @@ import { newGame } from '../src/game/newgame.ts';
 import { tick } from '../src/game/tick.ts';
 import '../src/usa/index.ts';
 import { stateHash } from '../src/core/hash.ts';
-import { MAP_CATS, type MapEvent, newsOf, placeKey, tidy } from '../src/world/mapfeed.ts';
+import { MAP_CATS, mapEvents, type MapEvent, newsOf, placeKey, tidy } from '../src/world/mapfeed.ts';
 import { allMapEvents, mapRecord, mapTargets, registerMapModule } from '../src/maplayers/registry.ts';
 import '../src/maplayers/us-module.ts';
-import { anchorOf, CAT_DEF, marksOf, topOf } from '../src/maplayers/marks.ts';
+import { anchorOf, areaOf, CAT_DEF, marksOf, topOf } from '../src/maplayers/marks.ts';
 import { planFlight } from '../src/globe/flight.ts';
 import { orderedOutline } from '../src/globe/outline.ts';
 import { countryOutline } from '../src/globe/mesh.ts';
 import { arcPoint } from '../src/globe/arcs.ts';
 import { GlobeCamera } from '../src/globe/camera.ts';
-import { CITIES, GEO, SOVEREIGN } from '../src/world/data.ts';
+import { CITIES, GEO, ROW, SOVEREIGN } from '../src/world/data.ts';
 import { regionAt } from '../src/globe/pick.ts';
 
 const run = (o: Parameters<typeof newGame>[0], days: number): World => { const w = newGame(o); for (let i = 0; i < days; i++) tick(w); return w; };
@@ -41,7 +41,7 @@ for (const [name, w] of WORLDS) {
       const p = e.place, r = mapRecord(w, e.id) as Record<string, unknown>, n = w.nation;
       if (p.k === 'region') { assert.equal(r.region, p.r); assert.deepEqual(p.geo, n.regions.find((x) => x.id === p.r)!.geo); } else if (e.id.startsWith('news:')) assert.ok(!r.region, `régiós hír régió nélkül: ${e.id}`);
       if (p.k === 'town') assert.ok(w.local!.gov![p.key].log.includes(r as never)); if (p.k === 'state') assert.equal(r.u, p.st); if (p.k === 'pair' && e.id.startsWith('intl:')) assert.deepEqual([...new Set(r.c as string[])].sort(), [p.a, p.b].sort());
-      if (p.k !== 'pair' && p.k !== 'group' && !(p.k === 'state' && ['PR', 'GU', 'VI', 'AS', 'MP'].includes(p.st))) { const a = anchorOf(p); assert.ok(a && Math.abs(a[0]) <= 180 && Math.abs(a[1]) <= 90, placeKey(p)); }
+      if (p.k !== 'pair' && p.k !== 'group') { const a = anchorOf(p); assert.ok(a && Math.abs(a[0]) <= 180 && Math.abs(a[1]) <= 90, placeKey(p)); }
     }
   });
   test(`${name}: a folyam semmit nem ír a világba, és kétszer ugyanazt adja`, () => { const h = stateHash(w), a = allMapEvents(w, w.day - 365, w.day), b = allMapEvents(w, w.day - 365, w.day); mapTargets(w); assert.deepEqual(a, b); assert.equal(stateHash(w), h); });
@@ -53,6 +53,17 @@ test('a magyar világban a hazai szálak és a települési beruházások is a t
 });
 test('az amerikai modul tagállami eseményt ad; a fiktív település a befogadó megyéjén áll, jelvénnyel', () => {
   const w = WORLDS[2][1], l = allMapEvents(w, w.start, w.day).filter((e) => e.place.k === 'state'); assert.ok(l.length > 0); const t = mapTargets(w); assert.equal(t.length, 1); assert.equal(t[0].badge, 'fiktív'); assert.equal(t[0].place.k, 'county'); assert.ok(anchorOf(t[0].place)![0] < -66); assert.equal(mapTargets(WORLDS[0][1]).length, 0);
+});
+test('háború és fegyverszünet: minden országpárnál a cím két országa áll, akkor is, ha az egyik neve egy harmadikét tartalmazza (Dél-Szudán, Egyenlítői-Guinea)', () => {
+  const w = run({ seed: 'mf-war', mode: 'observer', country: 'HUN' }, 3), n = w.nation, hu = (c: string): string => ROW.get(c)!.hu, ids = SOVEREIGN.map((r) => r.id).filter((c) => w.countries[c] && c !== w.focus); w.intl = undefined; for (const c of Object.values(w.countries)) { c.pol = undefined; c.elite = undefined; } n.chron = []; w.archive = {};
+  /* a 8 ismert hibás pár, mindkét irányból */ for (const [a, b] of [['SDS', 'UGA'], ['SDS', 'KEN'], ['GNB', 'GMB'], ['GNQ', 'GAB'], ['SDN', 'SDS']].filter((p) => p.every((c) => w.countries[c]))) for (const [p, q] of [[a, b], [b, a]]) { n.news = [{ id: 'h', day: w.day, topic: 'world', w: 0.6, title: `Fegyverszünet: ${hu(p)} és ${hu(q)}`, body: '', country: p, actors: [], tone: 0 } as never]; const e = mapEvents(w, w.day, w.day); assert.deepEqual(e.map((x) => x.place), [{ k: 'pair', a: p, b: q }], `${hu(p)}–${hu(q)}`); }
+  const names = ids.filter((c) => ids.some((o) => o !== c && (hu(o).includes(hu(c)) || hu(c).includes(hu(o))))), bad: string[] = []; assert.ok(names.length >= 6);
+  n.news = names.flatMap((a) => ids.flatMap((b) => (a === b ? [] : [[a, b], [b, a]]))).map(([a, b], i) => ({ id: 'h' + i, day: w.day, topic: 'world', w: 0.6, title: i % 2 ? `Fegyveres konfliktus tört ki: ${hu(a)} és ${hu(b)}` : `Elhallgattak a fegyverek ${hu(a)} és ${hu(b)} között`, body: `${a}|${b}`, country: a, actors: [], tone: 0 }) as never);
+  for (const e of mapEvents(w, w.day, w.day)) { const x = newsOf(w, e)!; if (placeKey(e.place) !== x.body.split('|').sort().join('|')) bad.push(x.title + ' → ' + placeKey(e.place)); } assert.deepEqual(bad.slice(0, 5), []); assert.ok(mapEvents(w, w.day, w.day).length > 500);
+});
+test('a lakott amerikai területeknek is van helyük a térképen: közepük, területük és nevük van', () => {
+  for (const [st, c] of [['GU', 'GUM'], ['MP', 'MNP'], ['VI', 'VIR'], ['AS', 'ASM'], ['PR', 'PRI']]) { const a = anchorOf({ k: 'state', st }), g = areaOf({ k: 'state', st }); assert.ok(a && Math.abs(a[1]) < 30, st); assert.ok(g.length > 0 && g.every((x) => x.c === c), `${st}: ${g.map((x) => x.c)}`); }
+  assert.equal(anchorOf({ k: 'state', st: 'XX' }), null); assert.deepEqual(areaOf({ k: 'state', st: 'XX' }), []);
 });
 test('új modul ugyanúgy csatlakozik; a modul eseménye a saját naplójából keresődik vissza', () => {
   const w = WORLDS[1][1], rec = { day: w.day, t: 'próba' }; registerMapModule({ id: 'proba', events: () => [{ id: 'proba:1', day: w.day, cat: 'movement', kind: 'x', place: { k: 'country', c: 'FRA' }, w: 0.5, title: 'próba' }], record: (_, id) => (id === 'proba:1' ? rec : null), targets: () => [{ id: 'p', label: 'P', place: { k: 'country', c: 'FRA' } }] });

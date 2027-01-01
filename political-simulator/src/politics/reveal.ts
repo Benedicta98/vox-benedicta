@@ -6,7 +6,7 @@
  * Tiszta függvények: az állapotot csak olvassák, véletlent nem használnak.
  */
 import type { ElectionRecord, Nation, PartyId } from '../world/types.ts';
-import { members } from './merge.ts';
+import { heirs } from './merge.ts';
 
 /**
  * fptp: egy forduló, egyéni körzetek; tworound: kétfordulós; irv: rangsorolásos; mixed: egyéni körzetek és lista;
@@ -23,7 +23,8 @@ export interface RevUnit {
   /** végleges szavazatarányok csökkenő sorrendben; null, ha nincsenek megőrizve */ shares: [PartyId, number][] | null;
   /** a legtöbb szavazatot kapott párt (kétfordulós és rangsorolásos rendszerben az első fordulóban, illetve az első helyeken) */ top: PartyId | null;
   /** az első két helyezett különbsége */ margin: number | null;
-  /** a legutóbbi összevethető választás győztese ugyanebben a körzetben */ prev: PartyId | null; flip: boolean;
+  /** a legutóbbi összevethető választás valódi győztese ugyanebben a körzetben */ prev: PartyId | null;
+  /** ha ez a győztes azóta beolvadt: melyik pártba */ heir?: PartyId; /** más párté lett; a beolvadással átvett körzet nem gazdacsere */ flip: boolean;
 }
 export type StepKind = 'unit' | 'national' | 'list';
 export interface Reveal {
@@ -49,12 +50,8 @@ const byVotes = (o: Record<PartyId, number>): [PartyId, number][] => Object.entr
 /** A legutóbbi korábbi, azonos fajtájú választás. */
 export const previousOf = (n: Nation, e: ElectionRecord): ElectionRecord | null => n.elections.filter((q) => q.kind === e.kind && q.day < e.day).pop() ?? null;
 
-/** Körzeti győztesek a legutóbbi választáson; az azóta összevont pártok a mai párt neve alatt szerepelnek. */
-export function previousWinners(n: Nation, e: ElectionRecord): Record<string, PartyId> {
-  const B = n.elections.filter((q) => q.kind === e.kind && q.day < e.day && q.winners && Object.keys(q.winners).length).pop(), out: Record<string, PartyId> = { ...B?.winners };
-  for (const p of n.parties) if (p.allianceOf) { const m = new Set(members(n, e, p.id)); for (const k of Object.keys(out)) if (m.has(out[k])) out[k] = p.id; }
-  return out;
-}
+/** Körzeti győztesek a legutóbbi választáson, ahogyan a jegyzőkönyvben állnak. */
+export const previousWinners = (n: Nation, e: ElectionRecord): Record<string, PartyId> => n.elections.filter((q) => q.kind === e.kind && q.day < e.day && q.winners && Object.keys(q.winners).length).pop()?.winners ?? {};
 
 const KIND: Record<string, Family> = { hu: 'mixed', mmp: 'mixed', parallel: 'mixed', hu89: 'mixed', fptp: 'fptp', irv: 'irv', tworound: 'tworound', pr: 'regional', pr_regional: 'regional' };
 /** A jegyzőkönyvhöz tartozó kétfordulós-e: a szavazatarány az első forduló, a győztes a végleges eredmény. */
@@ -76,14 +73,16 @@ export function sortUnits(ids: string[], u: RevUnit[], o: Order): RevUnit[] {
 export function buildReveal(n: Nation, e: ElectionRecord, want: Order = 'margin'): Reveal {
   const win = e.winners ?? {}, sh = e.shares ?? {}, seats = Object.fromEntries(Object.entries(e.seats).filter((x) => x[1] > 0)), tot = total(seats), cons = new Map(n.cons.map((c) => [c.id, c])), regs = new Map(n.regions.map((r) => [r.id, r.name]));
   const base = e.kind === 'parliament' ? KIND[n.electoral.kind] ?? 'national' : e.kind === 'local' ? 'fptp' : 'national';
-  const ids = [...new Set([...Object.keys(win), ...Object.keys(sh)])], before = previousWinners(n, e);
+  const ids = [...new Set([...Object.keys(win), ...Object.keys(sh)])], before = previousWinners(n, e), into = heirs(n, e);
+  /** a korábbi győztes a saját nevén; a gazdacserét ahhoz a párthoz méri, amelyhez ma tartozik */
+  const past = (id: string, w: PartyId | null): Pick<RevUnit, 'prev' | 'heir' | 'flip'> => { const prev = before[id] ?? null, heir = prev ? into.get(prev) : undefined; return { prev, ...(heir ? { heir } : {}), flip: !!w && !!prev && w !== (heir ?? prev) }; };
   let family: Family = base, reason: NoUnits | null = null, units: RevUnit[] = [], unitSeats: Record<PartyId, number> = {};
   if (!ids.length || base === 'national') { family = 'national'; reason = 'none'; }
-  else if (e.kind === 'local') units = ids.filter((id) => regs.has(id)).map((id) => ({ id, name: regs.get(id)!, seat: '', region: id, regionName: regs.get(id)!, electors: n.regions.find((r) => r.id === id)!.pop, winner: win[id] ?? null, shares: null, top: null, margin: null, prev: before[id] ?? null, flip: !!before[id] && !!win[id] && before[id] !== win[id] }));
+  else if (e.kind === 'local') units = ids.filter((id) => regs.has(id)).map((id) => ({ id, name: regs.get(id)!, seat: '', region: id, regionName: regs.get(id)!, electors: n.regions.find((r) => r.id === id)!.pop, winner: win[id] ?? null, shares: null, top: null, margin: null, ...past(id, win[id] ?? null) }));
   else if (ids.some((id) => !cons.has(id))) { family = 'national'; reason = 'redrawn'; }
   else units = n.cons.filter((c) => win[c.id] || sh[c.id]).map((c) => {
-    const s = sh[c.id] ? byVotes(sh[c.id]) : null, w = win[c.id] ?? null, prev = before[c.id] ?? null;
-    return { id: c.id, name: c.name, seat: c.seat, region: c.region, regionName: regs.get(c.region) ?? c.region, electors: c.electors, winner: w, shares: s, top: s?.[0]?.[0] ?? null, margin: s && s.length ? s[0][1] - (s[1]?.[1] ?? 0) : null, prev, flip: !!w && !!prev && w !== prev };
+    const s = sh[c.id] ? byVotes(sh[c.id]) : null, w = win[c.id] ?? null;
+    return { id: c.id, name: c.name, seat: c.seat, region: c.region, regionName: regs.get(c.region) ?? c.region, electors: c.electors, winner: w, shares: s, top: s?.[0]?.[0] ?? null, margin: s && s.length ? s[0][1] - (s[1]?.[1] ?? 0) : null, ...past(c.id, w) };
   });
   if (units.length && family !== 'regional') {
     for (const u of units) if (u.winner) add(unitSeats, u.winner);

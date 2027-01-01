@@ -17,8 +17,8 @@ export type Prov = 'doc' | 'sim' | 'none';
 export const provWord = (k: Prov): string => (k === 'doc' ? L('dokumentált', 'documented') : k === 'sim' ? L('szimuláció', 'simulation') : L('nincs adat', 'no data'));
 /** Jelvény: telt = dokumentált, szaggatott körvonal = szimuláció. A `text` a dokumentált jelvény szavát pontosíthatja; a szimulációé állandó. */
 export const prov = (k: Prov, text?: string): V => h('span', { class: `pv ${k}` }, k === 'sim' ? provWord(k) : text ?? provWord(k));
-/** A hozzá tartozó bal oldali vonal osztálya egy blokkhoz: folytonos vagy szaggatott. */
-export const provLine = (k: Prov): string => `pvl${k === 'sim' ? ' sim' : ''}`;
+/** A hozzá tartozó bal oldali vonal osztálya egy blokkhoz: folytonos csak a dokumentált adaté, a szimulált szaggatott, a `none` (nincs adat, becslés) pontozott (css/person.css). */
+export const provLine = (k: Prov): string => (k === 'doc' ? 'pvl' : `pvl ${k}`);
 
 // ---------- párbeszédlap ----------
 export interface Sheet { title: string; body: () => Child; foot?: () => Child; wide?: boolean }

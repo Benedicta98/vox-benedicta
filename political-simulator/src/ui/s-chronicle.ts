@@ -5,6 +5,7 @@
  * Adatforrás: world/chronicle.ts és maplayers/registry.ts; a panel lapjai: s-chron-panel.ts.
  */
 import type { App } from '../app/app.ts';
+import type { World } from '../world/types.ts';
 import type { Page } from './shell.ts';
 import { isNarrow } from './layout.ts';
 import { h, render, type V } from './vdom.ts';
@@ -14,15 +15,18 @@ import { flyTo, past } from './globeview.ts';
 import { GEO, ROW } from '../world/data.ts';
 import { ymd } from '../core/calendar.ts';
 import { getLang, L } from '../i18n/ui.ts';
-import { changesPerYear, historyOf, type History, marksOf, worldAt } from '../world/chronicle.ts';
+import { changesPerYear, historyOf, type History, marksOf, revOf, worldAt } from '../world/chronicle.ts';
 import { layerOf, layers, NODATA } from '../maplayers/registry.ts';
 import { colorsAt, Painter, type Target } from '../maplayers/paint.ts';
 import { FlatMap } from '../maplayers/flat.ts';
 import { Scrub, type ScrubModel } from './scrub.ts';
 import { panelBody, type Ctx, TABS } from './s-chron-panel.ts';
 
-interface State { a: App; hud: HTMLElement | null; box: HTMLElement; zoom: HTMLElement; scrub: Scrub | null; flat: FlatMap | null; year: number; world: string; model: string; painted: string; panel: HTMLElement | null; drawn: string; rev: number; due: number; at: number; wrapped: unknown }
-const S: State = { a: null as never, hud: null, box: null as never, zoom: null as never, scrub: null, flat: null, year: 0, world: '', model: '', painted: '', panel: null, drawn: '', rev: 0, due: 0, at: 0, wrapped: null };
+interface State { a: App; hud: HTMLElement | null; box: HTMLElement; zoom: HTMLElement; scrub: Scrub | null; flat: FlatMap | null; year: number; /** a megnyitott világ sorszáma (worldNo) */ world: number; model: string; painted: string; panel: HTMLElement | null; drawn: string; rev: number; due: number; at: number; wrapped: unknown }
+const S: State = { a: null as never, hud: null, box: null as never, zoom: null as never, scrub: null, flat: null, year: 0, world: 0, model: '', painted: '', panel: null, drawn: '', rev: 0, due: 0, at: 0, wrapped: null };
+/** Betöltéskor új világobjektum jön létre, akkor is, ha ugyanannak a játszmának egy másik mentése: a sorszám ezt mutatja, a régi világot pedig nem tartja a memóriában. */
+const numbers = new WeakMap<World, number>(); let count = 0;
+const worldNo = (w: World): number => { let k = numbers.get(w); if (!k) numbers.set(w, (k = ++count)); return k; };
 const narrow = isNarrow;
 const noGlobe = (a: App): boolean => !!a.stage.failed || a.stage.quality === 'off' || !a.stage.globe;
 const isFlat = (a: App): boolean => noGlobe(a) || a.v('ch.flat', false);
@@ -51,12 +55,14 @@ function model(a: App): ScrubModel {
 }
 
 // ---------- színpad ----------
+/** a térkép és az idősáv tartalmának változatszáma: havonta, és minden végrehajtott parancs után új (a homokozó nap közben is átírja a mai értékeket, a pártok nevét és színét) */
+const edition = (w: World): string => `${w.id}|${Math.floor(w.day / 28)}|${w.commands.length}`;
 /** az év beállítása: innen frissül a térkép, a jelmagyarázat és a panel */
 function setYear(y: number, o: { playing?: boolean; ms?: number; from?: 'scrub' } = {}): void {
   const a = S.a, w = a.w; if (!w) return; S.year = y; a.ui['ch.y'] = y; if (o.from !== 'scrub') S.scrub?.to(y, true);
   paintYear(o.ms ?? 420); drawBox(); if (o.playing && narrow()) { schedule(480); return; } schedule(o.playing ? 220 : 0);
 }
-function paintYear(ms: number): void { const a = S.a, w = a.w!, id = layerId(a); S.painted = `${w.id}|${Math.floor(w.day / 28)}|${S.year}|${id}|${isFlat(a)}`; painter.set(colorsAt(w, layerOf(id), S.year), ms); }
+function paintYear(ms: number): void { const a = S.a, w = a.w!, id = layerId(a); S.painted = `${edition(w)}|${S.year}|${id}|${isFlat(a)}`; painter.set(colorsAt(w, layerOf(id), S.year), ms); }
 /** a panel belsejének frissítése legalább `gap` ezredmásodpercenként egyszer, a legutolsó évvel */
 function schedule(gap: number): void { if (S.due) return; const t = Math.max(0, S.at + gap - performance.now()); S.due = window.setTimeout(() => { S.due = 0; drawPanel(); }, t); }
 
@@ -66,7 +72,7 @@ const wholeEarth = (a: App): void => { flyTo(a, null); const G = a.stage?.globe;
 function drawBox(): void {
   const a = S.a, w = a.w!, l = layerOf(layerId(a)), g = l.legend(w, S.year), W = worldAt(w, S.year), ys = l.years(w), has = ys.includes(S.year), nar = narrow(), open = !nar || a.v('ch.leg', false), cnt = l.id === 'regime' ? W?.counts : null;
   const miss = has ? null : h('p', { class: 'chm', role: 'status' }, !ys.length ? L('Ehhez a réteghez ebben a mentésben még nincs adat.', 'This save has no data for this layer yet.') : S.year < ys[0] ? L(`${S.year}: nincs adat. A réteg első éve: ${ys[0]}.`, `${S.year}: no data. First year of this layer: ${ys[0]}.`) : L(`${S.year}: nincs adat ebben a rétegben.`, `${S.year}: no data in this layer.`), l.id === 'regime' && S.year < historyOf(w).start ? h('button', { type: 'button', class: 'lnk', onclick: () => setLayer('dem') }, L('Váltás a demokráciaindexre', 'Switch to the democracy index')) : null);
-  const first = ys.length && l.id !== 'dem' && l.id !== 'regime' && ys[0] > historyOf(w).start ? h('p', { class: 'chn' }, L(`A világévkönyv ebben a mentésben ${ys[0]}-${[1, 2, 4, 5, 7, 9].includes(ys[0] % 10) || ys[0] % 100 === 10 ? 'től' : 'tól'} vezet sorokat; a korábbi évekről nincs adat.`, `In this save the world yearbook starts in ${ys[0]}; there is no data for earlier years.`)) : null;
+  const first = ys.length && l.id !== 'dem' && l.id !== 'regime' && ys[0] > historyOf(w).start ? h('p', { class: 'chn' }, L(`A világévkönyv első éve ebben a mentésben: ${ys[0]}; a korábbi évekről nincs adat.`, `In this save the world yearbook starts in ${ys[0]}; there is no data for earlier years.`)) : null;
   render(S.box, h('div', { class: 'box' }, h('div', { class: 'fr' }, select(l.id, layers().map((x) => [x.id, x.label()]), (v) => { setLayer(v); }, L('Térképréteg', 'Map layer')), nar ? iconBtn(open ? 'up' : 'down', L('Jelmagyarázat', 'Legend'), () => { a.ui['ch.leg'] = !open; drawBox(); }) : null),
     noGlobe(a) || nar ? null : h('div', { class: 'chv' }, seg([['g', L('Földgömb', 'Globe')], ['f', L('Síktérkép', 'Flat map')]], isFlat(a) ? 'f' : 'g', (k) => setFlat(a, k === 'f'), L('Térkép', 'Map'))),
     miss, open && has ? h('div', null, g.keys ? h('div', { class: 'leg sq' }, g.keys.map(([n, c], i) => h('span', { key: i }, dot(c), n, cnt ? h('b', null, String(cnt[i])) : null)), h('span', { key: 'nd' }, dot(rgb(NODATA)), L('nincs adat', 'no data')))
@@ -83,6 +89,7 @@ function syncFlat(a: App): void {
   const on = isFlat(a), el = S.hud!; if (!on) { if (S.flat) { S.flat.cv.style.display = 'none'; delete S.flat.cv.dataset.cover; } return; }
   if (!S.flat) { const F = (S.flat = new FlatMap(L('A világ síktérképe a választott évben; az országok listája a Világ lapon', 'Flat map of the world in the chosen year; the list of countries is on the World tab'))); F.onPick = (c) => pick(c); F.onHover = (c, e) => tipOf(c, e); }
   const F = S.flat; F.cv.style.display = ''; F.cv.dataset.cover = ''; if (F.cv.parentElement !== el) el.prepend(F.cv); const cs = getComputedStyle(document.documentElement), v = (k: string, d: string): string => cs.getPropertyValue(k).trim() || d; F.sea = v('--stage', '#07090d'); F.ink = v('--ink', '#fff'); F.line = v('--p1', '#12161d');
+  /* a kijelölés a képernyőé, nem a térképé: a rajzvászon egy másik játszma betöltése után is megmarad */ F.select(a.v<string>('ch.c', '') || null);
   const r = el.getBoundingClientRect(); const foot = (S.scrub?.el.offsetHeight ?? 100) + 6, head = narrow() ? 4 : Math.max(10, r.height - foot - r.width * 0.44 - 12); /* széles színpadon a térkép alulra igazodik, a jelmagyarázat fölötte marad */
   if (!F.fit(r.width, r.height, [head, foot])) F.draw();
 }
@@ -99,25 +106,25 @@ function wrap(a: App): void {
 }
 /** A krónika vezérlői a színpad fölött. A keret minden rajzoláskor meghívja; a felépítés csak egyszer történik. */
 function mountHud(a: App, el: HTMLElement): void {
-  const w = a.w!, H = historyOf(w), fresh = S.hud !== el || !S.scrub; S.a = a; if (S.world !== w.id) { S.world = w.id; S.model = ''; S.painted = ''; S.year = a.v('ch.y', H.last); painter.stop(); }
+  const w = a.w!, H = historyOf(w), fresh = S.hud !== el || !S.scrub; S.a = a; if (S.world !== worldNo(w)) { S.world = worldNo(w); S.model = ''; S.painted = ''; S.year = a.v('ch.y', H.last); painter.stop(); }
   if (fresh) {
     S.scrub?.destroy(); S.hud = el; el.textContent = ''; S.box = document.createElement('div'); S.box.className = 'hl'; S.zoom = document.createElement('div'); S.scrub = new Scrub(model(a), S.year, { onYear: (y, o) => setYear(y, { ...o, from: 'scrub' }), onPlay: (on) => { if (on && a.speed) a.setSpeed(0); if (!on) schedule(0); } });
     el.append(S.box, S.zoom, S.scrub.el); wrap(a); S.painted = ''; if (!noGlobe(a)) wholeEarth(a); new ResizeObserver(() => { if (S.hud === el && el.isConnected && here(a)) { syncFlat(a); drawBox(); drawZoom(); } }).observe(el);
   }
-  const key = `${w.id}|${Math.floor(w.day / 28)}|${H.last}|${w.nation.chron?.length ?? 0}|${w.nation.elections.length}|${getLang()}|${a.v('ch.marks', 'all')}`; if (key !== S.model) { const was = S.year; S.model = key; if (!fresh) S.scrub!.update(model(a)); S.year = S.scrub!.year; a.ui['ch.y'] = S.year; if (was !== S.year) S.painted = ''; }
-  syncFlat(a); if (S.painted !== `${w.id}|${Math.floor(w.day / 28)}|${S.year}|${layerId(a)}|${isFlat(a)}` || !painter.paints) paintYear(420); drawBox(); drawZoom();
+  const key = `${edition(w)}|${H.last}|${w.nation.chron?.length ?? 0}|${w.nation.elections.length}|${getLang()}|${a.v('ch.marks', 'all')}`; if (key !== S.model) { const was = S.year; S.model = key; if (!fresh) S.scrub!.update(model(a)); S.year = S.scrub!.year; a.ui['ch.y'] = S.year; if (was !== S.year) S.painted = ''; }
+  syncFlat(a); if (S.painted !== `${edition(w)}|${S.year}|${layerId(a)}|${isFlat(a)}` || !painter.paints) paintYear(420); drawBox(); drawZoom();
 }
 export const chronHud = (a: App): V => h('div', { class: 'chh', key: 'chr', ref: (e: HTMLElement) => mountHud(a, e) });
 
 // ---------- panel ----------
-const ctx = (a: App): Ctx => ({ a, w: a.w!, H: historyOf(a.w!), y: S.year, tab: a.v<string>('tab.chronicle', 'year'), go: (y) => { S.scrub?.pause(); setYear(y); drawPanel(); }, set: (k, v) => { a.ui[k] = v; S.rev++; if (k === 'ch.marks') { S.model = ''; a.redraw(); } if (k === 'ch.c') { S.flat?.select(v as string); a.stage.globe?.select?.(v as string); } drawPanel(); } });
+const ctx = (a: App): Ctx => ({ a, w: a.w!, H: historyOf(a.w!), y: S.year, tab: a.v<string>('tab.chronicle', 'year'), go: (y) => { S.scrub?.pause(); setYear(y); drawPanel(); }, set: (k, v) => { a.ui[k] = v; S.rev++; if (k === 'ch.marks') { S.model = ''; a.redraw(); } if (k === 'ch.c') { S.flat?.select((v as string) || null); a.stage.globe?.select?.((v as string) || null); } drawPanel(); } });
 /** `mount`: a keret éppen most illeszti be az elemet (a hivatkozás a beillesztés előtt fut le) */
 function drawPanel(mount = false): void {
   const a = S.a, el = S.panel; if (!a?.w || !el || !(mount || el.isConnected) || !here(a)) return; S.at = performance.now();
-  const sig = `${a.w.id}|${a.w.day}|${S.year}|${a.v('tab.chronicle', 'year')}|${getLang()}|${a.theme}|${S.rev}|${a.v('ch.c', '')}|${a.saves.length}`; if (sig === S.drawn) return; S.drawn = sig; render(el, panelBody(ctx(a)));
+  const sig = `${revOf(a.w)}|${S.year}|${a.v('tab.chronicle', 'year')}|${getLang()}|${a.theme}|${S.rev}|${a.v('ch.c', '')}|${a.saves.length}`; if (sig === S.drawn) return; S.drawn = sig; render(el, panelBody(ctx(a)));
 }
 export function chronicle(a: App): Page {
-  const w = a.w!, H = historyOf(w); S.a = a; if (S.world !== w.id) { S.world = w.id; S.model = ''; S.painted = ''; S.year = a.v('ch.y', H.last); painter.stop(); S.drawn = ''; } const tab = a.v<string>('tab.chronicle', 'year');
+  const w = a.w!, H = historyOf(w); S.a = a; if (S.world !== worldNo(w)) { S.world = worldNo(w); S.model = ''; S.painted = ''; S.year = a.v('ch.y', H.last); painter.stop(); S.drawn = ''; } const tab = a.v<string>('tab.chronicle', 'year');
   return {
     title: L('Világkrónika', 'World chronicle'),
     sub: L(`${H.first}–${H.last}, szimuláció ${ymd(H.startDay).y} óta`, `${H.first}–${H.last}, simulation since ${ymd(H.startDay).y}`),

@@ -66,7 +66,7 @@ export function mapEvents(w: World, from: number, to: number): MapEvent[] {
   }
   // háború kezdete és vége
   for (const x of n.news) if (on(x.day) && x.topic === 'world' && x.country && WAR.test(x.title)) {
-    const other = Object.keys(w.countries).filter((c) => c !== x.country && x.title.includes(ROW.get(c)?.hu ?? '\0')).sort((a, b) => ROW.get(b)!.hu.length - ROW.get(a)!.hu.length)[0], p = among(w, [x.country, other], true);
+    /* a motor a hír országát írja előre; az ő neve előbb kikerül, mert egy másik ország nevét is tartalmazhatja (Dél-Szudán, Egyenlítői-Guinea) */ const rest = x.title.replace(ROW.get(x.country)?.hu ?? '\0', ''), other = Object.keys(w.countries).filter((c) => c !== x.country && rest.includes(ROW.get(c)?.hu ?? '\0')).sort((a, b) => ROW.get(b)!.hu.length - ROW.get(a)!.hu.length)[0], p = among(w, [x.country, other], true);
     if (p) put({ id: 'news:' + x.id, day: x.day, cat: 'conflict', kind: 'war', place: p, w: x.w, title: x.title }, x);
   }
   // a játszott ország politikai krónikája

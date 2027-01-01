@@ -35,7 +35,7 @@ export class Broadcast {
   hud = { top: 48, bottom: 104, lower: 56, ts: 1 };
   /** filmszerű betét: az ország, amely fölött a kamera most jár; null: a stúdió látszik */
   geo: string | null = null;
-  private spot: WallSpot | null = null; private spotKey = ''; private want = 0; /* mennyi idő után kerül az ábra teljes képernyőre (−1: nem kerül) */ private flown = ''; private back: { g: Globe; c: string | null } | null = null;
+  private spot: WallSpot | null = null; private spotKey = ''; private want = 0; /* mennyi idő után kerül az ábra teljes képernyőre (−1: nem kerül) */ private flown = ''; /** a földgömb állása a betétek előtt: kijelölés, kamera, térképréteg */ private back: { g: Globe; c: string | null; goal: Globe['goal']; theme: number; oevk: boolean } | null = null;
   prog: Program; line: Line | null = null; idx = -1; time = 0; paused = false; done = false; ready = false; night: Desk | null = null; nt = 0; /* nt: a bemutató műsorideje 0…1 */ speed = 1; lineT = 0; g: Gfx | null = null; gT = 0; full = false; cam: Camera = { eye: [0, 2, 6], to: [0, 1, 0], fov: 40 }; log: { who: string; text: string }[] = []; onLine: ((l: Line) => void) | null = null;
   private r: Renderer; private snd: Sound; private w: World; private sets: Partial<Record<SetId, Scene>> = {}; private studio: Studio | null = null; private people: Human[] = []; private spots: Spot[] = []; private set: SetId; private shot: Shot | null = null; private shotT = 0; private play: Playing | null = null; private gap = 0; private wallT = 0; private energy = new Float32Array(8); private yaw = new Float32Array(8); private crowd: Crowd | null = null; private hqCrowd: Crowd | null = null; private winner: Cast | null = null; private T0 = 0; private lastShots: string[] = []; private live: LiveInfo | null = null;
   constructor(r: Renderer, snd: Sound, w: World, prog: Program, kit: { troupe: Troupe; studio: Studio | null }) { this.r = r; this.snd = snd; this.w = w; this.prog = prog; this.set = prog.set; this.troupe = kit.troupe; this.studio = kit.studio; if (prog.kind === 'election') { const e = w.nation.elections.find((q) => q.id === prog.election); if (e) { this.night = e.kind === 'local' ? new LocalDesk(w, e) : new NightDesk(w, e); this.prog = this.night.prog; this.winner = this.night.winner(); } } }
@@ -92,13 +92,16 @@ export class Broadcast {
   private implied(l: Line): number { if (!l.g || l.geo || this.set === 'news' || l.g.k === 'title') return -1; const n = this.night ? null : this.prog.lines[this.idx + 1]; return n?.full && JSON.stringify(n.g) === JSON.stringify(l.g) ? -1 : this.set === 'parliament' ? 3 : 1.8; }
   /**
    * A földgömbös betét egy képkockája: az ország fölé repül és kirajzolja a gömböt. Hamis, ha most a stúdió van adásban.
-   * Csak a gömb nyilvános kameráját (`fly`) és kijelölését használja; az adás végén visszaáll a korábbi kijelölés.
+   * Csak a gömb nyilvános kameráját (`fly`), kijelölését és rétegét használja. A betét mindig a domborzati képet mutatja: a játékos által választott
+   * réteghez az adásban nincs jelmagyarázat. Az adás végén (`release`) a kijelölés, a kamera és a réteg is visszaáll.
    */
   film(G: Globe | undefined, t: number, dt: number): boolean {
     if (!this.geo || !G?.ready) return false; const a = this.view().a, key = `${this.geo}|${a > 1.15}|${this.idx}`;
-    if (key !== this.flown) { this.back ??= { g: G, c: G.selCountry }; if (!this.flown.startsWith(this.geo + '|')) G.select(this.geo); this.flown = key; const f = G.frame(this.geo), d = 1 + Math.min(2.1, Math.max(0.16, (f.dist - 1) * 1.55)), half = (d - 1) * Math.tan((G.fov * Math.PI) / 360) * 57.3, cap = (x: number): number => Math.max(-28, Math.min(28, x)); if (a > 1.15) G.fly(f.lon + cap((0.42 * half * a) / Math.cos((f.lat * Math.PI) / 180)), f.lat, d); else G.fly(f.lon, f.lat - cap(0.4 * half), d); }
+    if (key !== this.flown) { if (!this.back) { this.back = { g: G, c: G.selCountry, goal: { ...G.goal }, theme: G.themeGoal, oevk: G.oevk }; G.paint(null); G.oevk = false; } if (!this.flown.startsWith(this.geo + '|')) G.select(this.geo); this.flown = key; const f = G.frame(this.geo), d = 1 + Math.min(2.1, Math.max(0.16, (f.dist - 1) * 1.55)), half = (d - 1) * Math.tan((G.fov * Math.PI) / 360) * 57.3, cap = (x: number): number => Math.max(-28, Math.min(28, x)); if (a > 1.15) G.fly(f.lon + cap((0.42 * half * a) / Math.cos((f.lat * Math.PI) / 180)), f.lat, d); else G.fly(f.lon, f.lat - cap(0.4 * half), d); }
     G.draw(t, Math.min(0.25, dt)); return true;
   }
+  /** A földgömb visszaadása a betétek előtti állásban. Az új célobjektum a folyamatban lévő repülést is megállítja (globe/camera.ts: step). */
+  private release(): void { const b = this.back; if (!b) return; this.back = null; b.g.select(b.c); b.g.goal = { ...b.goal }; b.g.light.aim(b.goal.lon, b.goal.lat); b.g.themeGoal = b.theme; b.g.oevk = b.oevk; b.g.dirty = true; }
   next(): void { this.play?.stop(); this.idx++; const l = this.night ? this.night.next(this.nt) : this.prog.lines[this.idx] ?? null; if (!l) { this.done = true; this.line = null; this.play = null; return; } this.begin(l); }
   jump(i: number): void { if (this.night) return; this.idx = i - 1; this.done = false; this.T0 = 0; this.next(); }
   setPaused(p: boolean): void { if (p === this.paused) return; this.paused = p; if (p) this.play?.stop(); else if (this.line) { const l = this.line; this.begin(l); } }
@@ -138,5 +141,5 @@ export class Broadcast {
   }
   private sideT = 0; private topic = ''; private clap = 0;
   liveInfo(): LiveInfo | undefined { return this.live ?? undefined; }
-  dispose(): void { if (this.back) { this.back.g.select(this.back.c); this.back = null; } this.play?.stop(); this.snd.ambience(''); const own = this.troupe.owns(); for (const q of Object.values(this.sets)) { q.meshes = q.meshes.filter((m) => !own.has(m)); if (q !== (this.studio as unknown as Scene)) this.r.dispose(q); } this.people.length = 0; this.ready = false; }
+  dispose(): void { this.release(); this.play?.stop(); this.snd.ambience(''); const own = this.troupe.owns(); for (const q of Object.values(this.sets)) { q.meshes = q.meshes.filter((m) => !own.has(m)); if (q !== (this.studio as unknown as Scene)) this.r.dispose(q); } this.people.length = 0; this.ready = false; }
 }

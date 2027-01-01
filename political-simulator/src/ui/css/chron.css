@@ -29,7 +29,7 @@ html[data-motion=full] .scr-h{transition:transform .12s linear}
 .chyr{display:grid;grid-template-columns:calc(52px*var(--ts)) minmax(0,1fr)}.chyr>*{grid-column:2}.chyr>.chyh{grid-column:1;grid-row:1/99;align-self:start;position:sticky;top:0;padding:9px 0;font-weight:680;font-variant-numeric:tabular-nums}.chyh.on{color:var(--ink);box-shadow:inset 0 -2px var(--air);padding-bottom:3px;width:max-content}.chyh:hover{text-decoration:underline}
 .chgn{display:grid;gap:0}.chgn>div{padding:6px 0;border-bottom:1px solid var(--ln)}.chgn b,.chgn small{display:block;line-height:1.35}
 .ch2{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;padding:8px 0;border-bottom:1px solid var(--ln)}.ch2 h4{grid-column:1/-1;font-size:12.5px;font-weight:500;color:var(--dim)}.ch2>div{min-width:0;overflow-wrap:anywhere}.ch2 b{display:block}.ch2 small{display:block}.chk{display:block;width:26px;height:3px;margin-bottom:5px}.chdv{margin-bottom:4px}
-.chgt{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}
+.li .gvt{max-width:50%}.chgt{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}
 @media (max-width:760px),(max-aspect-ratio:9/10),(max-height:560px){
   #app:has(.chh){--sheet:46%}.chln{font-size:12px}.chart.chc .tk{font-size:12.5px}
   .chh>.hl{left:8px;top:8px;max-width:calc(100% - 64px);max-height:calc(100% - 104px)}.chh>.hl .box{padding:5px 6px;width:auto}.chh>.hl .fr{flex-wrap:nowrap;gap:4px}.chh>.hl select{min-height:40px;font-size:13px}.chh .hr{right:8px;top:8px}.chh .ib,.scr .ib{width:40px;height:40px}.chh .leg{font-size:12px;gap:1px}

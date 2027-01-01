@@ -2,7 +2,8 @@ import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { newGame } from '../src/game/newgame.ts'; import { tick } from '../src/game/tick.ts'; import { stateHash } from '../src/core/hash.ts'; import type { World } from '../src/world/types.ts';
 import { dayOf, ymd } from '../src/core/calendar.ts'; import { ROW, VDEM } from '../src/world/data.ts'; import { regimeYears, track, worldChanges } from '../src/polity/view.ts'; import { scores } from '../src/polity/dims.ts';
 import { CH, packRow, rowOf, stepYearbook, unpackRow, ybRow, ybYears, type YbRow } from '../src/world/yearbook.ts';
-import { changesPerYear, countryAt, demAt, endedAbroad, govList, headList, historyOf, homeLine, marksOf, monthIx, partySpans, pmList, regimeAt, worldAt, yearLine } from '../src/world/chronicle.ts';
+import { exec } from '../src/game/commands.ts';
+import { changesPerYear, countryAt, demAt, endedAbroad, govList, headList, historyOf, homeAt, homeLine, marksOf, monthIx, partySpans, pmList, regimeAt, worldAt, yearLine } from '../src/world/chronicle.ts';
 import { layerOf, layers } from '../src/maplayers/registry.ts'; import { colorsAt, mix } from '../src/maplayers/paint.ts'; import { project } from '../src/maplayers/flat.ts';
 import { nextMarked, tickStep } from '../src/ui/scrub.ts'; import { digestOf, divergence, related } from '../src/save/digest.ts';
 
@@ -41,12 +42,23 @@ test('worldAt: a rezsimtípusok száma és a váltások egyeznek a regimeYears �
   const R = regimeYears(W); R.years.forEach((y, i) => { assert.deepEqual(worldAt(W, y)!.counts, R.n.map((r) => r[i]), String(y)); }); const ch = worldChanges(W); for (const y of R.years) { const l = worldAt(W, y)!.changes; assert.equal(l.length, ch.filter((c) => ymd(c.d).y === y).length); assert.equal(l.length, changesPerYear(W).get(y) ?? 0); }
   for (const [y, e] of ends) for (const c of Object.values(e.countries)) if (c.pol) assert.equal(regimeAt(W, c.id, y)!.v, c.pol.regime, `${c.id} ${y}`);
 });
-test('demokráciaindex: ugyanaz, mint a track(); a dokumentált és a szimulált szakasz külön', () => {
+/* A track() a január 1-jei pillanatképet rajzolja a saját napjára; a lezárt év értéke viszont az év végi állapot, ezért az évkönyv sorával egyezik (0,005-ös lépésköz), nem a pillanatképpel. */
+test('demokráciaindex: a dokumentált szakasz a track()-é, a lezárt év az évkönyv év végi értéke; a kettő külön', () => {
   for (const id of ['HUN', 'FRA', 'CHN', 'BRA']) {
     const t = track(W, id, 'dem'); for (const [y, v] of t.doc) if (y < 2027) assert.deepEqual(demAt(W, id, y), { v, src: 'doc' });
-    for (const [x, v] of t.sim) if (Number.isInteger(x) && x > 2027) assert.deepEqual(demAt(W, id, x - 1), { v, src: 'sim' }, `${id} ${x}`); assert.deepEqual(demAt(W, id, 2032), { v: scores(W.countries[id].pol!.i).dem, src: 'sim' });
+    for (const [y, e] of ends) { assert.deepEqual(demAt(W, id, y), { v: ybRow(W, id, y)!.dem, src: 'sim' }, `${id} ${y}`); assert.ok(Math.abs(demAt(W, id, y)!.v - scores(e.countries[id].pol!.i).dem) < 0.0026); } assert.deepEqual(demAt(W, id, 2032), { v: scores(W.countries[id].pol!.i).dem, src: 'sim' });
     const l = yearLine(W, id, 'dem'); assert.ok(l.doc.every(([y]) => y < 2027) && l.sim.every(([y]) => y >= 2027)); assert.equal(l.sim.length, 6);
   }
+});
+test('demokráciaindex: a január 1-jei váltás a következő évé, nem az előzőé; évkönyv nélkül a pillanatkép marad', () => {
+  const w = clone(W), P = w.countries.FRA.pol!, i = P.ser.findIndex((r) => r[0] === dayOf(2030, 1, 1)), book = ybRow(w, 'FRA', 2029)!.dem; assert.ok(i > 0); P.ser[i] = [P.ser[i][0], ...P.ser[i].slice(1).map((x) => Math.round(x * 0.5))]; assert.equal(demAt(w, 'FRA', 2029)!.v, book);
+  delete w.yb; assert.ok(demAt(w, 'FRA', 2029)!.v < book! - 0.1);
+});
+test('homokozó: az összevont párt nem a kezdőnapon alakult, és a tagpárt támogatottsága egyszer számít', () => {
+  const w = clone(ends.get(2029)!); w.mode = 'sandbox'; const n = w.nation, l = n.parties.filter((p) => p.active && !p.rest && p.id !== 'EGYEB').sort((a, b) => (n.support[b.id] ?? 0) - (n.support[a.id] ?? 0)), sum = (y: number): number => homeAt(w, y)!.parties.reduce((a, p) => a + (p.support?.v ?? 0), 0), was = new Map(homeAt(w, 2028)!.parties.map((p) => [p.id, p.support?.v])), s0 = sum(2028);
+  assert.ok(l.length >= 4); assert.ok(exec(w, { k: 'merge', ids: [l[2].id, l[3].id], lead: l[2].id }).ok); const k2 = l[2].active ? l[2].id : l[3].id, out2 = k2 === l[2].id ? l[3].id : l[2].id; run(w, dayOf(2030, 2, 3)); assert.ok(exec(w, { k: 'merge', ids: [l[1].id, k2], lead: l[1].id }).ok); run(w, dayOf(2031, 2, 3)); // egymásba ágyazott összevonás
+  const K = n.parties.find((p) => p.active && p.allianceOf?.includes(out2))!, span = partySpans(w).find((s) => s.p.id === K.id)!; assert.equal(span.born, null); assert.ok(!homeAt(w, 2027)!.rose.some((p) => p.id === K.id)); assert.ok(!marksOf(w).some((m) => m.d === w.start && m.k === 'party'));
+  for (const p of homeAt(w, 2028)!.parties) assert.ok(Math.abs((p.support?.v ?? 0) - (was.get(p.id) ?? 0)) < 3e-4, `${p.short}: ${p.support?.v} / ${was.get(p.id)}`); assert.ok(Math.abs(sum(2028) - s0) < 5e-4); assert.ok(sum(2029) < 1.02); assert.ok(sum(2030) < 1.02);
 });
 test('a mutatósorból kiesett évet az évkönyv adja, annak híján nincs adat', () => { const w = clone(W), P = w.countries.FRA.pol!, a = demAt(w, 'FRA', 2028)!.v; P.ser = P.ser.slice(-2); assert.ok(Math.abs(demAt(w, 'FRA', 2028)!.v - a) < 0.02); delete w.yb; assert.equal(demAt(w, 'FRA', 2028), null); });
 test('ahol nincs tárolt érték, ott kifejezetten nincs adat', () => {
@@ -61,6 +73,7 @@ test('a játszott ország: kormányfő, pártok, idősorok az évzáró állapot
     for (const p of m.parties) if (p.support) assert.equal(p.support.v, n.series.v['p:' + p.id].at(-1));
   }
   assert.equal(monthIx(W, 2032), W.nation.series.v.gdp.length - 1); assert.equal(homeLine(W, 'infl').length, 6);
+  const w = clone(W); w.mode = 'sandbox'; worldAt(w, 2032); assert.ok(exec(w, { k: 'sandbox', s: { eco: { growth: 0.09, infl: 0.2 } } }).ok); const s = worldAt(w, 2032)!.home!.series; assert.equal(s.growth.v, w.countries.HUN.eco.growth, 'a folyó év a mai állapot, nem a hónap elsejéé'); assert.equal(s.infl.v, 0.2); assert.equal(homeLine(w, 'growth').at(-1)![1], s.growth.v); assert.equal(worldAt(w, 2031)!.home!.series.growth.v, worldAt(W, 2031)!.home!.series.growth.v);
 });
 test('a krónika minden bejegyzése elérhető az évek valamelyikén, pontosan egyszer', () => { const H = historyOf(W), all = H.years.flatMap((y) => worldAt(W, y.y)!.home!.chron); assert.equal(all.length, W.nation.chron!.length); });
 test('kormányok, tisztségviselők, pártok: hézag nélküli időrend, a kezdőnapi dokumentált', () => {

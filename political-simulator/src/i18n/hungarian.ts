@@ -75,10 +75,15 @@ export const theCountry = (c: string): string => (ART.test(c) ? theW(c) : c);
 export const art = (t: string): string => t.replace(/([Aa])\(z\) („?)(?=([^\s{]\S*))/g, (_m, a: string, q: string, w: string) => `${the(w) === 'az' ? a + 'z' : a} ${q}`);
 /** A sablonokból adódó „a” névelő igazítása magánhangzós szó előtt. */
 export const fixArt = (t: string): string => art(t).replace(/(^|[\s„(–])([Aa]) („?)(?=(\S+))/g, (m, p, a, q, w) => (the(w) === 'az' ? `${p}${a}z ${q}` : m));
-/** napok ragozva: „30-án”, „1-jén” */
-export const onDay = (d: number): string => (d === 1 ? '1-jén' : d + (/[4579]$|1$|10$/.test(String(d)) || d === 10 ? '-én' : '-án'));
-/** Évszám -ban/-ben raggal a kiejtés szerint: 2016-ban, 2017-ben, 2020-ban, 2024-ben. */
-export function inYear(y: number): string {
-  const u = y % 10, t = Math.floor(y / 10) % 10, back = u ? [3, 6, 8].includes(u) : t ? [2, 3, 6, 8].includes(t) : false;
-  return `${y}-${back ? 'ban' : 'ben'}`;
-}
+/** napok ragozva a sorszámnév szerint: „1-jén”, „12-én” (tizenkettedikén), „30-án” (harmincadikán) */
+export const onDay = (d: number): string => (d === 1 ? '1-jén' : `${d}-${[1, 4, 5, 7, 9].includes(d % 10) || d === 10 || d === 12 || d === 22 ? 'én' : 'án'}`);
+/** Számjeggyel írt évszám utolsó kimondott tagja: az egyes, a kerek tízes (100-zal nem osztható), a százas vagy az ezres helyi érték dönt a toldalékról. */
+const yearTail = (y: number): { one: number; ten: number; thousand: boolean } => ({ one: y % 10, ten: Math.floor(y / 10) % 10, thousand: y % 1000 === 0 });
+/** az évszám mély hangrendű toldalékot kap-e: hárommal, hattal, nyolccal, húsz-, harminc-, hatvan-, nyolcvannal és a kerek százasokkal (2100: kétezer-egyszáz); az ezresek magasak (2000: kétezer) */
+const yearBack = (y: number): boolean => { const t = yearTail(y); return t.one ? [3, 6, 8].includes(t.one) : t.ten ? [2, 3, 6, 8].includes(t.ten) : !t.thousand; };
+/** Évszám -ban/-ben raggal a kiejtés szerint: 2016-ban, 2017-ben, 2020-ban, 2024-ben, 2100-ban. */
+export const inYear = (y: number): string => `${y}-${yearBack(y) ? 'ban' : 'ben'}`;
+/** Évszám -tól/-től raggal: 2026-tól, 2040-től. */
+export const sinceYear = (y: number): string => `${y}-${yearBack(y) ? 'tól' : 'től'}`;
+/** Évszámból képzett jelző: 2024-es, 2023-as, 2025-ös, 2026-os, 2030-as, 2040-es, 2100-as. */
+export const ofYear = (y: number): string => { const t = yearTail(y); return `${y}-${t.one === 5 ? 'ös' : t.one === 6 ? 'os' : yearBack(y) ? 'as' : 'es'}`; };

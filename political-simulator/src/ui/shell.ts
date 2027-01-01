@@ -23,7 +23,7 @@ import { usScreen } from './s-usa-nav.ts';
 import { usMapHud, usMapOn } from './usmap-hud.ts';
 import { roomTag, tvHud, tvSync } from './tv-hud.ts';
 import { personStage } from './s-person.ts';
-import { strip, stripOn } from './breaking.ts';
+import { spoils, strip, stripOn } from './breaking.ts';
 import { overview, playerView } from '../usa/view.ts';
 import { pauseSum, usPause } from './s-usa-pause.ts';
 import { goUs } from './s-usa-kit.ts';
@@ -102,7 +102,7 @@ function alertBox(a: App): V | null {
 function hud(a: App): Child {
   const s = a.stage; if (a.boot) return h('div', { class: 'load', key: 'boot' }, h('div', null, h('b', null, 'Global Political Simulator'), h('div', { class: 'meter' }, h('i', { style: `width:${a.boot.k * 100}%` })), h('small', null, a.boot.what)));
   const L = s.loading ? h('div', { class: 'load', key: 'ld' }, h('div', null, h('b', null, 'Helyszín előkészítése'), h('div', { class: 'meter' }, h('i', { style: `width:${s.loading.k * 100}%` })), h('small', null, s.loading.what))) : null, ts = h('div', { class: 'toasts', role: 'status', key: 'ts' }, a.toasts.map((x) => h('div', { key: x.id, class: `toast${x.ok ? '' : ' no'}` }, x.text))); if (!a.w) return [startScreen(a), ts]; const w = a.w, off = s.failed || s.quality === 'off';
-  const news = w.nation.news, tk = news.length ? [...news.slice(-30)].filter((x) => w.day - x.day < 30).sort((x, y) => y.w - (w.day - y.day) * 0.03 - (x.w - (w.day - x.day) * 0.03)).slice(0, 6) : [], cur = tk[still() ? 0 : Math.floor(performance.now() / 6500) % Math.max(1, tk.length)];
+  const news = w.nation.news, tk = news.length ? [...news.slice(-30)].filter((x) => w.day - x.day < 30 && !spoils(a, x)).sort((x, y) => y.w - (w.day - y.day) * 0.03 - (x.w - (w.day - x.day) * 0.03)).slice(0, 6) : [], cur = tk[still() ? 0 : Math.floor(performance.now() / 6500) % Math.max(1, tk.length)];
   return [a.screen === 'chronicle' && s.place !== 'tv' ? S.chronHud(a) : usMapOn(a) ? usMapHud(a) : S.electStageOn(a) ? S.electStage(a) : a.screen === 'net' ? S.netHud(a) : a.screen === 'ideo' && S.ideoTab(a) === 'map' && !isNarrow() ? S.ideoHud(a) : off && a.lmap?.visible ? localHud(a) : off ? worldFlat(a, () => mapHud(a)) ?? h('div', { class: 'load', key: 'off' }, h('div', null, h('b', null, s.failed ? 'A 3D-nézet nem érhető el' : 'A 3D-nézet ki van kapcsolva'), h('small', null, s.failed || 'A játék panelei teljes értékűen működnek. A nézetet a beállításokban kapcsolhatod vissza.'))) : L ?? (a.lmap?.visible && s.place !== 'tv' ? localHud(a) : s.place !== 'tv' && personStage(a) ? personStage(a) : s.place === 'globe' ? mapHud(a) : s.place === 'tv' ? tvHud(a) : roomHud(a)), a.panel === 'closed' && s.place !== 'tv' && (!isNarrow() || isShort()) ? h('div', { class: 'hr', style: 'top:50%', key: 'op' }, iconBtn('left', 'Panel megnyitása', () => { a.panel = 'open'; a.redraw(); })) : null, alertBox(a), stripOn(a) ? strip(a) : s.place !== 'tv' && cur ? h('button', { type: 'button', class: 'tick', key: 'tk', onclick: () => (usPlay(w) ? a.go('world', { 'tab.world': 'news' }) : a.go(w.player ? 'office' : 'archive', w.player ? { 'tab.office': 'news' } : { 'tab.archive': 'ev' })) }, h('small', null, fmtDate(cur.day, getLang(), true)), h('span', { key: cur.id }, cur.title)) : null, ts];
 }
 let seen = '';

@@ -36,8 +36,14 @@ export const lastElection = (w: World): ElectionRecord | undefined => [...w.nati
 const shade = (c: C3, k: number): C3 => [0, 1, 2].map((i) => Math.round(38 + (c[i] - 38) * k)) as C3;
 let last = '';
 /** más képernyő átveheti a földgömb színezését (világkrónika: egy múltbeli év); igaz válasznál a közös kifestés elmarad */ export const past: { on: ((app: App) => boolean) | null } = { on: null };
+/**
+ * A látható képernyő kijelölt országa. A földgömb kijelölése (körvonal, a többi ország halványítása) mindig ebből következik, ezért képernyőváltás és másik játszma
+ * betöltése után sem maradhat rajta az előzőé. `undefined`: a menü alatt az előző képernyő nézete marad.
+ */
+export const shownCountry = (app: App): string | null | undefined => (app.screen === 'more' ? undefined : (app.screen === 'world' ? app.v('sel', '') : app.screen === 'chronicle' ? app.v('ch.c', '') : '') || null);
 /** a kiválasztott nézet kifestése; csak változáskor fut */
 export function paintGlobe(app: App, force = false): void {
+  { const s = app.stage, c = shownCountry(app); if (app.w && c !== undefined && s?.place === 'globe' && s.globe?.ready) s.globe.select(c); /* adás közben a műsor filmje választ országot */ }
   syncMapEvents(app); syncColumns(app); if (past.on?.(app)) { last = ''; return; }
   const G = app.stage?.globe, w = app.w; if (!G?.ready) return; G.home = w?.focus ?? null; if (w) { G.setDay(w.day); if (G.spin) G.spin = 0; /* a kezdőképernyő forgása játszma közben nem folytatódik */ } const home = app.v('mapHome', false) && !!w, id = home ? app.v<string>('homeTheme', 'winner') : app.v<string>('theme', 'relief'), hu = w?.focus === 'HUN', sig = `${w?.id}|${home}|${id}|${app.v('homeParty', '')}|${w && (home || id !== 'relief') ? Math.floor(w.day / 28) : 0}|${w?.nation.elections.length}`; G.oevk = home && hu && (id === 'winner' || id === 'party') && w!.nation.cons.length === OEVK.length; /* a 2011 előtti 176 körzet határa nincs betöltve: ott vármegyei bontás látszik */ if (sig === last && !force) return; last = sig;
   if (!w || (!home && id === 'relief')) { G.paint(null); return; }

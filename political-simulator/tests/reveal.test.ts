@@ -2,7 +2,8 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { newGame, type NewGame } from '../src/game/newgame.ts'; import { tick } from '../src/game/tick.ts';
 import { majorityOf, minimalWinning, sumOf } from '../src/politics/coalitions.ts';
-import { buildReveal, majorityStep, type Order, type Reveal, revealAt } from '../src/politics/reveal.ts';
+import { buildReveal, majorityStep, type Order, previousWinners, type Reveal, revealAt } from '../src/politics/reveal.ts';
+import { counted, heirs, members, together } from '../src/politics/merge.ts'; import { mergeInto } from '../src/events/kinds.ts';
 import { electGeo, mosaic } from '../src/tv/elect-geo.ts'; import { liveChart, stepNow } from '../src/tv/live-gfx.ts';
 import { NightDesk } from '../src/tv/rundown.ts';
 import type { ElectionRecord, World } from '../src/world/types.ts';
@@ -48,6 +49,41 @@ test('régi választás: körzeti arányok nélkül csak a győztesek, körzeti 
   const bare = buildReveal(n, { ...old, winners: {} }); assert.equal(bare.family, 'national'); assert.equal(bare.reason, 'none'); assert.equal(bare.units.length, 0); assert.deepEqual(clean(revealAt(bare, bare.steps).seats), clean(e.seats));
   const moved = buildReveal(n, { ...e, winners: { ...e.winners, xx99: 'FIDESZ' } }); assert.equal(moved.reason, 'redrawn'); const P = Object.keys(e.seats)[0], odd = buildReveal(n, { ...e, seats: { ...e.seats, [P]: 1 } }); assert.equal(odd.reason, 'mismatch');
   const F = newGame({ seed: 'x', mode: 'observer', country: 'FRA' } as NewGame), d = buildReveal(F.nation, F.nation.elections[0]); assert.equal(d.reason, 'none'); assert.deepEqual(d.tail, ['list'], 'hiányzó országos arány nem jelenik meg');
+});
+test('a szimuláció saját egyesülése: a befogadó korábbi eredménye a tagpártok összege, a már birtokolt körzet nem gazdacsere', () => {
+  const { w, e } = play({ seed: 'nyit-1' }), n = w.nation, B = n.elections.filter((q) => q.kind === 'parliament' && q.day < e.day).pop()!, [A, G] = Object.entries(B.seats).sort((a, b) => b[1] - a[1]).map((x) => x[0]), win = Object.fromEntries(Object.entries(B.winners!)); assert.ok(Object.values(win).includes(G), 'a kisebbik párt is nyert körzetet');
+  /* a motor egyesülése a két választás között; a későbbi jegyzőkönyvben már csak a befogadó szerepel */
+  const day = Math.round((B.day + e.day) / 2); mergeInto(w, A, G, false); n.parties.find((p) => p.id === G)!.ended = day; const P = n.parties.find((p) => p.id === A)!; assert.equal(P.allianceOf, undefined);
+  const now = { ...e, list: { ...e.list, [A]: (e.list[A] ?? 0) + (e.list[G] ?? 0) }, seats: { ...e.seats, [A]: (e.seats[A] ?? 0) + (e.seats[G] ?? 0) }, winners: Object.fromEntries(Object.keys(win).map((k) => [k, A])) } as ElectionRecord; delete now.list[G]; delete now.seats[G];
+  assert.deepEqual(members(n, now, A).sort(), [A, G].sort()); assert.equal(together(B.list, members(n, now, A)), B.list[A] + B.list[G]); assert.equal(together(B.seats, members(n, now, A)), B.seats[A] + B.seats[G]);
+  assert.deepEqual(previousWinners(n, now), B.winners, 'a korábbi győztes a jegyzőkönyv szerinti párt'); assert.deepEqual([...heirs(n, now)], [[G, A]]);
+  for (const u of buildReveal(n, { ...now, seats: { [A]: 199 }, shares: undefined } as ElectionRecord, 'region').units) { assert.equal(u.prev, win[u.id]); assert.equal(u.heir, win[u.id] === G ? A : undefined); assert.equal(u.flip, ![A, G].includes(win[u.id]), u.id); }
+  /* láncban: ha a befogadót később egy harmadik párt olvasztja be, mindkettő korábbi eredménye az övé */
+  const C = Object.keys(now.seats).find((p) => p !== A && n.parties.some((q) => q.id === p && q.active))!; mergeInto(w, C, A, false); P.ended = e.day - 5; const last = { ...now, list: { [C]: 1 }, seats: { [C]: 199 } } as ElectionRecord; assert.deepEqual(members(n, last, C).sort(), [A, C, G].sort()); assert.deepEqual(new Map([...heirs(n, last)].sort()), new Map([[A, C], [G, C]].sort() as [string, string][]), 'láncban a végső befogadó');
+  /* a beolvadás előtti választásnál még mind önálló, a helyi választásnál (nincs hozzá szavazatarány) is a nap dönt */
+  assert.deepEqual(members(n, { day: day - 1, list: {} }, A), [A]); assert.deepEqual(members(n, { day: day, list: {} }, A).sort(), [A, G].sort()); assert.deepEqual(members(n, { ...now, list: { ...now.list, [G]: 0.1 } }, A), [A], 'aki önállóan indult, az nem tag');
+});
+test('egyesülés olyan pártba, amely a korábbi választáson még nem indult: a beolvadt párt eredménye nem kerül az új párt neve alá', () => {
+  const { w, e } = play({ seed: 'nyit-1' }), n = w.nation, B = n.elections.filter((q) => q.kind === 'parliament' && q.day < e.day).pop()!, [, G, K] = Object.entries(B.seats).sort((a, b) => b[1] - a[1]).map((x) => x[0]), P = n.parties.find((p) => p.id === K)!;
+  /* K a két választás között alakult: a korábbi jegyzőkönyvben nem szerepel; G ebbe olvadt be */
+  for (const o of [B.list, B.seats, ...Object.values(B.shares ?? {})]) delete o[K]; mergeInto(w, K, G, false); n.parties.find((p) => p.id === G)!.ended = e.day - 200; const now = { ...e, list: { ...e.list }, seats: { ...e.seats, [K]: e.seats[K] ?? 1 } }; delete now.list[G]; delete now.seats[G];
+  assert.deepEqual(members(n, now, K).sort(), [G, K].sort()); assert.deepEqual(counted(n, now, B, K), []); assert.equal(together(B.list, counted(n, now, B, K)), undefined); assert.deepEqual([...heirs(n, now)], [[G, K]], 'a körzeteit ettől még a befogadó vitte tovább');
+  /* ha a befogadó maga is indult, a két eredmény összeadódik; aki mellett nincs beolvadt párt, ahhoz csak a saját eredménye számít */
+  const ran = { ...B, list: { ...B.list, [K]: 0.03 } }; assert.deepEqual(counted(n, now, ran, K).sort(), [G, K].sort()); const T = Object.keys(B.list).find((p) => p !== G)!; assert.deepEqual(counted(n, now, B, T), [T]); assert.deepEqual(counted(n, now, B, 'nincs'), []);
+  /* a homokozó közös pártja a tagpártok uniója: az új azonosító alatt is az ő együttes eredményükhöz mér */
+  delete n.parties.find((p) => p.id === G)!.into; P.allianceOf = [G]; assert.deepEqual(counted(n, now, B, K), [G]);
+});
+test('az éjszakai műsor az összevont korábbi eredménynél megmondja, kiké számít bele, és a körzet valódi korábbi győztesét nevezi meg', () => {
+  const lines = (w: World, e: ElectionRecord): string[] => { const D = new NightDesk(w, e), o: string[] = []; let t = 0; for (let l = D.next(0); l && t < 4; l = D.next(Math.min(1, t))) { o.push(l.text); t += 0.004; } return o; };
+  const { w, e } = play({ seed: 'nyit-1' }), n = w.nation, B = n.elections.filter((q) => q.kind === 'parliament' && q.day < e.day).pop()!, by = Object.entries(e.seats).sort((a, b) => b[1] - a[1]).map((x) => x[0]), [X, Y] = by, G = 'PROBA', nm = (p: string): string => e.names[p]?.[0] ?? n.parties.find((q) => q.id === p)!.short;
+  n.parties.push({ ...n.parties.find((p) => p.id === Y)!, id: G, short: 'Próbapárt', name: 'Próbapárt', allianceOf: undefined, active: false, into: Y, ended: e.day - 200 }); B.names[G] = ['Próbapárt', '#888888'];
+  /* G korábban 30 ponttal és húsz hellyel szerepelt, és a mostani győztes egyik körzetét is ő birtokolta */
+  B.list[G] = 0.3; B.seats[G] = 20; const c = Object.keys(e.winners!).find((k) => e.winners![k] === X)!; for (const k of Object.keys(B.winners!)) B.winners![k] = e.winners![k] ?? X; B.winners![c] = G;
+  const both = lines(w, e), swing = both.find((s) => s.startsWith('A legnagyobb változás')), second = both.find((s) => s.startsWith('A második helyen'));
+  assert.match(swing ?? '', new RegExp(`${nm(Y)}.*Ebbe beleszámít az azóta beolvadt pártok akkori eredménye is: Próbapárt\\.$`)); assert.match(second ?? '', new RegExp(`${(B.seats[Y] ?? 0) + 20} helyet szerzett\\. Ebbe beleszámít .*: Próbapárt\\.$`));
+  const flip = both.find((s) => s.includes('jelöltje nyert, most')); assert.ok(flip?.includes('legutóbb a Próbapárt jelöltje nyert'), flip);
+  /* ha Y akkor nem indult, a műsor nem tulajdonítja neki a beolvadt párt eredményét */
+  delete B.list[Y]; delete B.seats[Y]; const alone = lines(w, e); assert.ok(!alone.some((s) => /Ebbe beleszámít/.test(s))); assert.ok(alone.some((s) => s.startsWith('A második helyen') && !s.includes('legutóbbi választáson')));
 });
 test('koalíciós számtan: az összegek a mandátumok összegei, minden kombináció minimális, és egy sem hiányzik', () => {
   for (const o of [{ country: 'NLD' }, { country: 'DEU' }, { country: 'FRA' }, { seed: 'nyit-1' }] as Partial<NewGame>[]) {

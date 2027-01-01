@@ -20,6 +20,7 @@ import type { Program } from '../tv/rundown.ts';
 import { applyAll, type Installed, versionOf } from '../data/packages.ts';
 import { setLang, type Lang } from '../i18n/ui.ts';
 import { setMotion, type Motion } from './motion.ts';
+import { noAir } from './on-air.ts';
 import { AutoSave } from './autosave.ts';
 import type { AiConfig } from '../ai/adapter.ts';
 import type { TextSize } from '../ui/layout.ts';
@@ -48,7 +49,9 @@ export class App {
   do(c: Command, quiet = false): Outcome { if (!this.w) return { ok: false, text: '' }; const r = exec(this.w, c); if (!quiet || !r.ok) this.toast(r.text, r.ok); this.onTick(); this.redraw(); return r; }
   /** A részletes amerikai modell parancsa: az amerikai képernyők egyetlen útja a motorhoz. Siker esetén `null`, elutasításkor a magyar ok, amely értesítésként is megjelenik. */
   us(c: UsCmd): string | null { if (!this.w) return 'Nincs futó játszma.'; const r = exec(this.w, { k: 'us', c }); if (!r.ok) this.toast(r.text, false); this.onTick(); this.redraw(); return r.ok ? null : r.text; }
-  go(to: ScreenId, sub?: Record<string, unknown>): void { const s = usScreen(this.w, to); if (sub) Object.assign(this.ui, sub); const ch = s !== this.screen; this.screen = s; if (this.panel === 'closed' && ch) this.panel = 'open'; if (ch) this.onScreen(); this.redraw(); }
+  go(to: ScreenId, sub?: Record<string, unknown>): void { const s = usScreen(this.w, to); if (sub) Object.assign(this.ui, sub); const ch = s !== this.screen; this.screen = s; if (this.panel === 'closed' && ch) this.panel = 'open'; if (ch) { this.shrink(); this.onScreen(); } this.redraw(); }
+  /** A választási központ telefonon a panelt teljes magasságúra nyitja (s-election.ts: openElection); a központ becsukása és a képernyőváltás ezt visszaveszi, mert teljes panel mögött a színpad nem fut. A játékos saját nagyítását nem érinti. */
+  shrink(): void { if (!this.ui['el.full']) return; delete this.ui['el.full']; if (this.panel === 'full') this.panel = 'open'; }
   // --- idő ---
   setSpeed(s: number): void { if (!this.w) return; this.target = null; this.speed = s; if (s) { this.lastSpeed = s; this.paused = null; } this.redraw(); }
   toggle(): void { this.setSpeed(this.speed ? 0 : this.lastSpeed); }
@@ -85,6 +88,9 @@ export class App {
   private async fork(id: string | null, fresh: boolean, sandbox: boolean): Promise<void> { const src = id ? await this.store.get(id) : { world: structuredClone(this.w!), meta: structuredClone(this.meta) }, w = src.world, old = w.id; w.parent = old; w.id = 'v' + Math.floor(Math.random() * 2 ** 40).toString(36); if (fresh) { w.seed += '~' + w.id; w.rng = {}; } if (sandbox) w.mode = 'sandbox'; this.open(w, { ...src.meta, name: `${src.meta.name.replace(/ \((homokozó-)?ág.*\)$/, '')} (${sandbox ? 'homokozó-ág' : 'ág'}, ${ymd(w.day).y})` }); await this.autosave('új ág'); this.toast(sandbox ? 'Homokozó-ág indult. Az eredeti játszma változatlan maradt.' : 'Új ág indult. Az eredeti játszma változatlan maradt.'); }
   // --- adás ---
   async air(p: Program): Promise<void> {
+    const no = noAir(this.stage); if (no) { this.toast(no, false); return; }
+    // teljes magasságú panelnél a színpad visszakapja a helyét
+    if (this.panel === 'full') this.panel = 'open';
     if (!this.w) return; this.setSpeed(0); this.snd.unlock(); this.ui.tvq = p.title; this.go('tv'); const B = await this.stage.broadcast(this.w, p); if (!B) { this.toast(this.stage.failed || 'Az adás nem indult el.', false); return; } B.speed = 150 / this.settings.nightLen; B.onLine = () => this.redraw(); this.onScreen(); this.redraw();
   }
   /** a megnézett adás leirata bekerül a játszma archívumába */

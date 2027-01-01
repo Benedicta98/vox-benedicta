@@ -1045,6 +1045,26 @@ A fedetlen domborzati földgömb a legnagyobb sebességen tovább rajzol, mert a
 minőségen induló oldal a földfelszín kisebb textúráját az újratöltésig megtartja. Valódi grafikus kártyán és telefonon
 semmi nem lett mérve.
 
+### Független átnézés és javítások
+
+Az összefésült csomagokat öt független bíráló nézte át (valódiság, logika, felület, földgömb, szövegek), a találatokat
+külön ellenőrök próbálták megcáfolni. **57 jelzésből 56 bizonyult valós hibának**; mind javítva, a legtöbb új,
+a régi kódon elbukó regressziós teszttel (`tests/tvtruth.test.ts`, `tests/past.test.ts`, kiegészített tesztfájlok). A
+fontosabbak:
+
+- **Tévé:** a Világtükör csak a kezdőnapon dokumentált pártok közül választotta ki a „legerősebbet”; az első évben
+  évkönyv készült a kezdőnap előtti évről „csendes évként”; a választási éjszaka a leköszönő helyett az előző kormányt
+  írta le; régi választás ismétlése a mai gazdasági adatokat mondta; a rövidített okok értelmetlen vagy fordított
+  mondatokat adtak; a rendkívüli sáv elárulta a választás eredményét; hibás toldalékok az évszámok után.
+- **Múlt és adatlapok:** a kezdő kormány kitalált vezetője külföldön „dokumentált” jelölést kapott; a külföldi
+  kezdőállapotok 64%-os helykitöltő részvétele tényként jelent meg; a forrásban lezáratlan tisztség „a kezdőnapon is
+  tartott”; a miniszterek és a külföldi vezetők pályáján kitalált dátumok álltak; egy párt irányváltása elnökváltásnak
+  számított; a demokráciaindex egy évvel korábbra tett egy január 1-jei változást.
+- **Választás, USA, térkép:** a szimuláció saját pártegyesülései hibásan szerepeltek az összehasonlításban; az amerikai
+  éjszaka későbbi évben választott kamarákat is felsorolt; telefonon a választási központból indított adás nem indult
+  el, és a panel teljes képernyőn maradt; képernyőváltás után a földgömb idegen országot jelölt ki; a billentyűzet
+  fókusza elveszett a bemutató indításakor.
+
 ## Kimenetelek szórása
 
 `node tools/montecarlo.ts HUN 30 12`, a 2027. januári kiindulópontból, játékos nélkül.

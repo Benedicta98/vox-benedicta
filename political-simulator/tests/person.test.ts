@@ -20,7 +20,7 @@ function staged(): { w: World; ids: string[] } {
     { day: s + 100, kind: 'minister', text: `Pénzügyminisztérium: ${nm(a)} váltja ${nm(b)} minisztert`, actors: [a, b] },
     { day: s + 400, kind: 'leader', text: `${P.short}: ${nm(a)} az új pártelnök, elődje ${nm(P.leader)}`, party: P.id, actors: [a, P.leader] },
     { day: s + 500, kind: 'pm', text: `${nm(a)} az új kormányfő, elődje ${nm(pm0)}`, actors: [a, pm0] },
-    { day: s + 900, kind: 'gov', text: `Megalakult Régi Elemér kormánya: ${P.short}`, actors: ['a-torolt'], party: P.id },
+    { day: s + 900, kind: 'gov', text: `Megalakult Régi Elemér kormánya: ${P.short}`, actors: ['a-torolt'], party: n.government!.parties[0] }, // ugyanaz a vezető párt: a motor megtarthatta a minisztereit
     { day: s + 1000, kind: 'reshuffle', text: 'Kormányátalakítás: 3 tárca élén csere (Belügyminisztérium, Agrárminisztérium, Kulturális minisztérium)', actors: [b, c, a] },
   ];
   n.chron = C; w.day = s + 1500; n.government!.pm = 'a-torolt'; n.government!.ministers = []; P.leader = a; return { w, ids };
@@ -28,7 +28,8 @@ function staged(): { w: World; ids: string[] } {
 
 test('a krónikából: kormányfő, pártelnök és miniszter kezdettel, véggel, elődökkel; az átfedő tisztségek megmaradnak', () => {
   const { w, ids: [a, b, c] } = staged(), s = w.start, A = L.simStations(w, a);
-  assert.deepEqual(A.map((x) => [x.k, x.from! - s, x.to === null ? null : x.to - s, x.now]), [['min', 100, 900, false], ['lead', 400, null, true], ['pm', 500, 900, false], ['min', 1000, 1500, false]]);
+  assert.deepEqual(A.map((x) => [x.k, x.from! - s, x.to === null ? null : x.to - s, x.now]), [['min', 100, 1500, false], ['lead', 400, null, true], ['pm', 500, 900, false], ['min', 1000, 1500, false]]);
+  assert.equal(A[0].late, true, 'azonos vezető pártú újraalakításkor a miniszter maradhatott: a vége csak a legkésőbbi lehetséges nap');
   assert.equal(A[3].late, true, 'a mai kormányban nem szereplő miniszter vége csak legkésőbbi nap'); assert.equal(A[2].next?.name, 'Régi Elemér'); assert.equal(A[2].next?.gone, true); assert.equal(A[2].prev?.gone, false);
   const B = L.simStations(w, b); assert.deepEqual(B.map((x) => [x.from! - s, x.to! - s, !!x.held]), [[0, 100, true], [1000, 1500, false]], 'a leváltott miniszter a kezdőnapon már hivatalban volt');
   assert.equal(L.simStations(w, c)[0].t, 'miniszter: Agrárminisztérium'); assert.ok(A.every((x) => x.src === 'sim'));

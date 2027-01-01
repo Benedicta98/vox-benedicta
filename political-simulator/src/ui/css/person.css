@@ -9,6 +9,8 @@
 .phd>.acts{flex:1 0 100%;margin:0}
 .ptabs{margin:0 0 14px}
 .sec h3>.pv{margin-left:8px;vertical-align:2px}
+/* becslés vagy hiányzó adat: se nem dokumentum (folytonos), se nem szimuláció (szaggatott) */
+.pvl.none{border-left:3px dotted var(--dim);padding-left:12px}
 .pof{display:flex;flex-direction:column;gap:12px;margin-top:4px}
 .pof>div{display:flex;gap:12px;align-items:flex-start}
 .pof>div>div{flex:1;min-width:0}
@@ -52,5 +54,8 @@
   .phd>.av{width:60px;height:60px;font-size:19px}
   .phd .acts .btn,.pof .plk{min-height:40px}
   .pax>div{gap:9px}
+  /* érintési méret: a rövid feliratú fülek („Pálya”, „Világ”, „Az év”) és a jegyzetek külső hivatkozásai is legalább 40 képpontosak; a negatív margó miatt a sorköz nem nő */
+  .tabs button{flex-shrink:0;min-width:40px;justify-content:center} /* az alapértelmezett min-width:auto helyett a flex-shrink tartja meg a hosszabb feliratok szélességét */
+  .note a[target=_blank]{display:inline-flex;align-items:center;min-width:40px;min-height:40px;margin:-11px 0}
 }
 @media (max-height:560px){.pcd>div{flex-direction:column;text-align:center}.pcd .av{width:72px;height:72px}}

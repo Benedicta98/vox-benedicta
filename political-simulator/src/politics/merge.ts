@@ -91,5 +91,25 @@ export function mergeParties(w: World, s: MergeSpec): { ok: boolean; text: strin
 export const kin = (n: Nation, id: PartyId): PartyId[] => [id, ...(party(n, id)?.allianceOf ?? [])];
 /** A felsorolt pártok együttes értéke; ha egyikük sem szerepel, `undefined`. */
 export const together = (o: Record<PartyId, number>, ids: PartyId[]): number | undefined => { const l = ids.filter((q) => o[q] !== undefined); return l.length ? l.reduce((s, q) => s + o[q], 0) : undefined; };
+/** A párt és akik a megadott napig beleolvadtak, a beolvadtak korábbi beolvadtjaival együtt: a homokozó összevonásai (`allianceOf`) és a szimuláció saját egyesülései (`into`, events/kinds.ts: mergeInto). */
+function joined(n: Nation, id: PartyId, day: number, o: Set<PartyId> = new Set([id])): Set<PartyId> {
+  for (const q of [...(party(n, id)?.allianceOf ?? []), ...n.parties.flatMap((p) => (p.into === id && !p.active && p.ended !== undefined && p.ended <= day ? [p.id] : []))]) if (!o.has(q)) { o.add(q); joined(n, q, day, o); }
+  return o;
+}
 /** Akik a `now` választásra már a párt részei voltak: aki ott még önállóan indult, az nem számít ide. */
-export const members = (n: Nation, now: { list: Record<PartyId, number> }, id: PartyId): PartyId[] => kin(n, id).filter((q) => q === id || now.list[q] === undefined);
+export const members = (n: Nation, now: { day: number; list: Record<PartyId, number>; seats?: Record<PartyId, number> }, id: PartyId): PartyId[] => [...joined(n, id, now.day)].filter((q) => q === id || (now.list[q] === undefined && !now.seats?.[q] && (party(n, q)?.ended ?? now.day) <= now.day));
+type Past = { list: Record<PartyId, number>; seats: Record<PartyId, number> };
+/**
+ * Mely pártok akkori eredménye adja együtt a párt korábbi értékét a `was` jegyzőkönyvben. Üres, ha nincs mihez mérni: a befogadó párt akkor még nem indult, ezért a beolvadt párt
+ * (sokszor dokumentált) eredménye nem kerülhet az ő neve alá; az a saját nevén, külön sorban marad. A homokozó közös pártja kivétel: az maga a tagpártok uniója, akármelyikük azonosítóját viszi tovább.
+ */
+export function counted(n: Nation, now: Parameters<typeof members>[1], was: Past, id: PartyId): PartyId[] {
+  const l = members(n, now, id).filter((q) => was.list[q] !== undefined || !!was.seats[q]);
+  return l.includes(id) || (party(n, id)?.allianceOf ?? []).some((q) => l.includes(q)) ? l : [];
+}
+/** A `now` választásig beolvadt pártok, és hogy most melyik párt része mindegyik. Láncban a végső befogadó. */
+export function heirs(n: Nation, now: Parameters<typeof members>[1]): Map<PartyId, PartyId> {
+  const o = new Map<PartyId, PartyId>(), into = new Set(n.parties.flatMap((p) => p.into ?? []));
+  for (const p of n.parties) if (p.allianceOf || into.has(p.id)) { const m = members(n, now, p.id); for (const q of m) if (q !== p.id && (!o.has(q) || m.includes(o.get(q)!))) o.set(q, p.id); }
+  return o;
+}

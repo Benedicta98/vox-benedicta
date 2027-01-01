@@ -16,7 +16,7 @@ import { actor, seatsOf } from '../game/context.ts';
 import { cap, num, pct } from '../i18n/hungarian.ts';
 import { BUDGET_LINES } from '../gov/policies.ts';
 import { fmtDate } from '../core/calendar.ts';
-import { facts, last, len } from './talk.ts';
+import { facts, last, len, sampleDay } from './talk.ts';
 import { analysisProgram, breakingProgram, CHANNEL, debateProgram, type Gfx, hosts, interviewProgram, newsProgram, penOf, pressProgram, seriesGfx, SHOW, tickerOf, type Bar, type Cast, type Line, type Program, type ProgramKind } from './rundown.ts';
 import { NM, pp, seriesOf, staff, tidy } from './program-kit.ts';
 import { worldProgram } from './world-show.ts';
@@ -39,7 +39,7 @@ export function economyProgram(w: World): Program {
   lines.push({ who: 0, to: 1, text: pen.pick(['Kezdjük a legfontosabbal: nő-e a gazdaság?', 'Az első kérdés mindig ugyanaz: merre tart a növekedés?']), g: gG });
   lines.push({ who: 1, to: 0, text: `A gazdaság éves növekedése ${pct(e.growth)}. ${b > 0 ? (Math.abs(d('growth')) < 0.003 ? `Ez lényegében megegyezik azzal, amit ${span} mértünk.` : `${cap(span)} ${pct(last(n, 'growth', b))} volt, vagyis a lendület ${d('growth') > 0 ? 'erősödött' : 'gyengült'}.`) : ''} ${gap > 0.012 ? 'A termelés a kapacitások fölött jár, ez túlfűtöttségre utal.' : gap < -0.012 ? 'A gazdaság a lehetőségei alatt teljesít, vannak kihasználatlan kapacitások.' : 'A kibocsátás nagyjából a gazdaság teherbírásának megfelelő szinten áll.'}`, g: gG, full: !!gG, lower: [ex.name, ex.role] });
   // árak és kamat
-  const infl5 = n.series.v.infl?.length ?? 0, two = seriesOf(n, [['infl', 'Infláció', '#e76624'], ['rate', 'Alapkamat', '#338ced']], n.series.from + Math.max(0, infl5 - 60) * 30.4375, w.day), gI: Gfx | undefined = two.series.length === 2 ? { k: 'lines', title: 'Infláció és alapkamat', series: two.series, from: two.from, unit: '%', scale: 100, note: 'havi adatok' } : seriesGfx(n, 'infl'), over = e.infl - e.target;
+  const infl5 = n.series.v.infl?.length ?? 0, two = seriesOf(n, [['infl', 'Infláció', '#e76624'], ['rate', 'Alapkamat', '#338ced']], sampleDay(n, Math.max(0, infl5 - 60)), w.day), gI: Gfx | undefined = two.series.length === 2 ? { k: 'lines', title: 'Infláció és alapkamat', series: two.series, from: two.from, unit: '%', scale: 100, note: 'havi adatok' } : seriesGfx(n, 'infl'), over = e.infl - e.target;
   lines.push({ who: 0, to: 1, text: pen.pick(['És az árak?', 'Mit érzünk ebből a boltban?', 'Nézzük az inflációt.']), g: gI });
   lines.push({ who: 1, to: 0, text: `Az infláció ${pct(e.infl)}, a jegybank célja ${pct(e.target)}. ${Math.abs(over) < 0.006 ? 'Az áremelkedés a cél közelében van.' : over > 0 ? `Ez ${pp(over)} százalékponttal a cél fölött van${over > 0.03 ? ', és ez már a megtakarításokat is érezhetően apasztja' : ''}.` : `Ez ${pp(over)} százalékponttal a cél alatt van.`} Az alapkamat ${pct(e.rate, 2)}${b > 0 && Math.abs(d('rate')) > 0.002 ? `, ${span} ${pct(last(n, 'rate', b), 2)} volt` : ''}. ${e.rate - e.infl > 0.015 ? 'A reálkamat pozitív, a hitel drága, a megtakarítás megéri.' : e.rate - e.infl < -0.005 ? 'A reálkamat negatív: a betét értéke kopik, a hitelfelvétel olcsó.' : 'A kamat nagyjából az infláció szintjén áll.'}`, g: gI, full: !!gI });
   // munka és bér

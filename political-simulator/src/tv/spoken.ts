@@ -16,11 +16,24 @@ function delta(s: string): [string, [string, number][]] | null {
   const m = /^(.*?)(?:\s*\([^()]*\))?:\s*(\p{L}.*?[+−-]\d+)(?: pont)?$/u.exec(s); if (!m) return null;
   const l = [...m[2].matchAll(/(?:^|, )(\p{L}[\p{L} ,]*?) ([+−-])(\d+)(?=, |$)/gu)]; return l.length && l.reduce((a, q) => a + q[0].length, 0) >= m[2].length - 1 ? [m[1].trim(), l.map((q) => [cap(q[1]), (q[2] === '+' ? 1 : -1) * +q[3]])] : null;
 }
-/** egy tényező kimondható alakja; üres, ha csak számot közöl */
+/** birtokos szerkezet vagy visszautalás, amely a birtokosa nélkül nem mond semmit („súlya 20%”: mié?) */
+const ORPHAN = /^(súlya|(a )?mandátumaránya|együttes (súlyuk|mandátumarányuk)|irányvonala|hűsége|támogatottsága|egysége|ami |amely )/;
+/** puszta megnevezés az érték nélkül: nem ok, mert nem derül ki belőle, hogy alacsony vagy magas volt-e („elégedettség”, „a kormány megítélése”, „Belügyminisztérium”) */
+const BARE = /^(?:az? )?(?:elégedettség|stabilitás|válságmutató|intézményi bizalom|intézményi ellenállás|tiltakozó mozgósítás mértéke|kormány megítélése|ország elégedettsége|.*minisztérium|.* (?:szárny|áramlat))$/i;
+/** a megnevezést közvetlenül a mérőszáma követi („az irányvonal elmozdulása: 50/100 → 41/100”): a szám nélkül csak a címke maradna */
+const TAGGED = /^[^:]+:\s*[+−-]?(?:\d+(?:,\d+)?\/100|\d,\d\d\b)/;
+/** egy tényező kimondható alakja; üres, ha csak számot közöl, vagy a szám nélkül nem maradna önmagában érthető állítás */
 export function sayClause(s: string): string {
-  const d = delta(s); if (d) return /^eddig/.test(d[0]) ? `${d[0]}: ${d[1].map((x) => x[0].toLowerCase()).join('; ')}` : d[0]; if (/^(súlya|mandátumaránya)|ütemének|^\d+ éves$/.test(s)) return '';
-  let t = s.replace(/ → /g, ' után '); for (let i = 0; i < 3; i++) t = t.replace(/\s*\([^()]*\)/g, ''); if (!SCORE.test(t) && !IDX.test(t)) return t.trim();
-  const keep: string[] = []; for (const q of t.split(/:\s+/)) { const ok = pieces(q, ',').filter((x) => !SCORE.test(x) && !IDX.test(x)); if (ok.length) keep.push(ok.join(', ')); } return keep.join(': ').trim();
+  const d = delta(s); if (d) return /^eddig/.test(d[0]) ? `${d[0]}: ${d[1].map((x) => x[0].toLowerCase()).join('; ')}` : d[0]; if (ORPHAN.test(s) || /ütemének|^\d+ éves$|[+−]0 ponttal változott/.test(s)) return '';
+  let t = s.replace(/ → /g, ' után '); for (let i = 0; i < 3; i++) t = t.replace(/\s*\([^()]*\)/g, ''); t = t.trim();
+  const numeric = (x: string): boolean => SCORE.test(x) || IDX.test(x); if (!numeric(t)) return t !== s.trim() && BARE.test(t) ? '' : t;
+  if (TAGGED.test(t)) return '';
+  const keep: string[] = [];
+  for (const q of t.split(/:\s+/)) {
+    const p = pieces(q, ','); if (!p.length || numeric(p[0])) continue; // az első tag a szakasz alanya: ha a mérőszámával együtt kimarad, a folytatása („súlya 23%”, „irányvonala középutas”) gazdátlan
+    keep.push(p.filter((x, i) => !i || !numeric(x)).join(', '));
+  }
+  const o = keep.join(': ').trim(); return ORPHAN.test(o) || BARE.test(o) || / közül a leg\S+$/.test(o) ? '' : o;
 }
 const LABEL: [RegExp, string][] = [[/elkötelezett/, 'Elkötelezettség a hatalmi korlátok iránt'], [/korlátok átlagos szintje|intézmények átlagos szintje/, 'A korlátok átlagos szintje'], [/is beéri/, 'Ennyivel is beéri'], [/terület mostani szintje/, 'A terület mostani szintje'], [/ellenállás|megakasztotta/, 'Az intézmények ellenállása'], [/szorítása/, 'A vezetés szorítása'], [/mozgósítás/, 'Tiltakozó mozgósítás'], [/választások tisztasága/, 'A választások tisztasága'], [/ellenzéki/, 'Az ellenzék jogai'], [/személyhez köt/, 'Személyhez kötött hatalom'], [/elégedett?/, 'Elégedettség'], [/stabilitás/, 'Stabilitás'], [/bizalom/, 'Intézményi bizalom'], [/ellensúly/, 'Fékek és ellensúlyok'], [/hűsége/, 'A hatalmi tömbök hűsége'], [/válság/, 'Válságmutató'], [/sajtó/, 'Sajtószabadság'], [/egység/, 'A párt egysége']];
 /** a hírben közölt 0–100-as mutatók, névvel */
@@ -36,8 +49,11 @@ export function brief(x: Pick<News, 'title' | 'body'>, k = 2): { text: string; g
   const eu = /(\d+) tagállam igennel, (\d+) nemmel szavazott, (\d+) tartózkodott/.exec(body);
   const g: Gfx | undefined = eu ? { k: 'bars', title, rows: [['Igen', '#00a888', +eu[1]], ['Nem', '#e76624', +eu[2]], ['Tartózkodott', '#8b867d', +eu[3]]], unit: 'pont', note: 'tagállamok szavazata a Tanácsban' } : ch ? { k: 'bars', title, rows: ch[1].map(([a, v]) => [a, v < 0 ? '#e76624' : '#338ced', v]), unit: 'pont', note: `${cap(ch[0])}: a mutatók változása pontban` } : sc.length > 1 ? { k: 'bars', title, rows: sc.slice(0, 5).map(([a, v]) => [a, '#8fa3bd', v]), unit: 'pont', max: 100, note: 'a modell mutatói, 0 és 100 között' } : undefined;
   if (!m) return { text: `${title}. ${body.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÖŐÚÜŰ])/).slice(0, k).map((s) => s.replace(/\s*\([^()]*\/100[^()]*\)/g, '')).filter((s) => !SCORE.test(s)).join(' ')}`.trim(), g };
-  const why = pieces(m[1], ';').map(sayClause).filter((s) => s.length > 3), then = pieces(m[2] ?? '', ';').map(sayClause).filter((s) => s.length > 3), two = then[1] && then[0].length + then[1].length < 110 ? `; ${then[1]}` : '';
-  return { text: [`${title}.`, why[0] ? `Az ok: ${why[0]}.` : '', why[1] && why[1].length < 110 ? `Közrejátszott: ${why[1]}.` : '', then[0] ? `A következmény: ${then[0]}${two}.` : ''].filter(Boolean).join(' '), g };
+  const said = (l: string[]): string[] => l.map(sayClause).filter((q) => q.length > 3), raw = pieces(m[1], ';'), then = said(pieces(m[2] ?? '', ';')), two = then[1] && then[0].length + then[1].length < 110 ? `; ${then[1]}` : '';
+  /* „Elakadt …”: a felsorolás eleje azt mondja meg, miért próbálkoztak, és csak az utolsó tétel azt, hogy mi akasztotta meg (polity/contest.ts: why: [...why, cause]) */
+  /* népszavazásnál a tárolt lista ugyanaz, akár átment a kérdés, akár nem (polity/constitution.ts): tényezők, nem a döntés oka */
+  const stuck = /^Elakadt /.test(title), lead = /népszavazáson/.test(title) ? 'A szavazásra hatott' : 'Az ok', why = said(stuck ? raw.slice(-1) : raw), goal = stuck ? said(raw.slice(0, -1))[0] : undefined;
+  return { text: [`${title}.`, why[0] ? `${lead}: ${why[0]}.` : '', why[1] && why[1].length < 110 ? `Közrejátszott: ${why[1]}.` : '', goal ? `A kezdeményezés háttere: ${goal}.` : '', then[0] ? `A következmény: ${then[0]}${two}.` : ''].filter(Boolean).join(' '), g };
 }
 /** krónikai ok kimondható alakja: zárójelek, mértékek és mutatószámok nélkül; üres, ha csak mutatót közölt */
 export function sayWhy(s: string): string { return pieces(s, ';').map(sayClause).filter(Boolean)[0]?.replace(/: a sajtóban felmerült gyanú.*$/, '').trim() ?? ''; }

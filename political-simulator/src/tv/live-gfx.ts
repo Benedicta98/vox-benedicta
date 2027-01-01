@@ -6,6 +6,7 @@ import { still } from '../app/motion.ts';
 import { num, pct } from '../i18n/hungarian.ts';
 import { L as T } from '../i18n/ui.ts';
 import { revealAt, type Reveal, type RevState } from '../politics/reveal.ts';
+import { residualId } from '../world/residual.ts';
 import type { ElectionRecord, Nation } from '../world/types.ts';
 import { electGeo, mosaic, type Mosaic } from './elect-geo.ts';
 import { BG, type Ctx, DIM, F, INK, oneLine, wrap } from './gfx.ts';
@@ -22,11 +23,12 @@ const simText = (e: ElectionRecord): string => (e.simulated ? T('szimulált ered
 export const openedOf = (R: Reveal, S: RevState): string => openedText(S.opened, R.units.length, R.family === 'regional');
 
 /** Mandátum- és szavazatábra a megnyitott állásból. Az országos szavazatarány csak a megnyitása után kerül képernyőre. */
-export function liveChart(mode: 'seats' | 'bars', v: Live, t: number): Gfx {
+export function liveChart(mode: 'seats' | 'bars', v: Live, t: number, n?: Nation): Gfx {
+  const ordered = (l: [string, number][]): [string, number][] => l.sort((a, b) => +residualId(n?.parties ?? [], a[0]) - +residualId(n?.parties ?? [], b[0]) || b[1] - a[1]); /* a gyűjtősor nem párt: mindig az utolsó sor */
   const { R, e } = v, S = revealAt(R, mode === 'bars' ? v.step : stepNow(v, t)), list = R.family === 'mixed' || R.family === 'regional';
-  if (mode === 'bars' && S.national) return { k: 'bars', title: list ? T('Listás szavazatok, végeredmény', 'List votes, final result') : T('Országos szavazatarány, végeredmény', 'National vote share, final result'), rows: Object.entries(R.list).filter((x) => x[1] > 0.008).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([p, x]) => [...named(e, p), x]), unit: '%', note: `${T('részvétel', 'turnout')} ${pct(e.turnout)} · ${simText(e)}` };
+  if (mode === 'bars' && S.national) return { k: 'bars', title: list ? T('Listás szavazatok, végeredmény', 'List votes, final result') : T('Országos szavazatarány, végeredmény', 'National vote share, final result'), rows: ordered(Object.entries(R.list).filter((x) => x[1] > 0.008)).slice(0, 6).map(([p, x]) => [...named(e, p), x]), unit: '%', note: `${T('részvétel', 'turnout')} ${pct(e.turnout)} · ${simText(e)}` };
   const open = S.seatsOpen === R.total;
-  return { k: 'seats', title: open ? T('Végleges mandátumok', 'Final seats') : T('Megnyitott mandátumok', 'Seats opened so far'), rows: Object.entries(S.seats).sort((a, b) => b[1] - a[1]).map(([p, k]) => [...named(e, p), k]), total: R.total, maj: R.maj, note: `${open ? '' : `${num(S.seatsOpen)} / ${num(R.total)} ${T('hely', 'seats')}; ${openedOf(R, S)} · `}${simText(e)}` };
+  return { k: 'seats', title: open ? T('Végleges mandátumok', 'Final seats') : T('Megnyitott mandátumok', 'Seats opened so far'), rows: ordered(Object.entries(S.seats)).map(([p, k]) => [...named(e, p), k]), total: R.total, maj: R.maj, note: `${open ? '' : `${num(S.seatsOpen)} / ${num(R.total)} ${T('hely', 'seats')}; ${openedOf(R, S)} · `}${simText(e)}` };
 }
 
 let layKey = '', lay: Mosaic | null = null; const paths = new Map<string, Path2D>();

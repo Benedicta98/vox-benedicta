@@ -16,6 +16,11 @@ test('kabinetfőnök: magyar mondatból a megfelelő művelet lesz', () => {
   for (const [s, re] of cases) { const { a, log } = fake(pm()), r = interpret(a, s); assert.ok(r, 'nem értette: ' + s); const t = typeof r === 'string' ? r : r.text; assert.ok(!/undefined|NaN/.test(t), t); if (re.source !== '^$') assert.match(log.join(' '), re, s); }
   const { a } = fake(pm()), r = interpret(a, 'emeld a kórházak pénzét 5,5 százalékra'); assert.match(typeof r === 'string' ? r : r!.text, /5,50/); assert.equal(interpret(a, 'xyzzy plugh'), null);
 });
+test('kabinetfőnök kikapcsolt vagy hibás 3D-nézetnél: nem állítja, hogy elindította a műsort, hanem megmondja, miért nem indulhat', () => {
+  const w = pm(), who = Object.values(w.nation.actors).find((x) => x.active && x.id !== w.player!.actor)!.name, cmds = ['kapcsold be a híradót', 'kérek egy elemző műsort', 'legyen tévévita', 'tarts sajtótájékoztatót', `interjú vele: ${who}`];
+  for (const [st, re] of [[{ quality: 'off' }, /a Beállításokban kapcsolható be/], [{ quality: 'high', failed: 'hiba' }, /most nem működik/]] as const) for (const s of cmds) { const { a, log } = fake(w); Object.assign(a, { stage: st }); const r = interpret(a, s); assert.match(typeof r === 'string' ? r : r?.text ?? '', re, s); assert.ok(!log.some((x) => x.startsWith('air:')), s); }
+  for (const s of cmds) { const { a, log } = fake(w); assert.ok(!/3D-nézet/.test(String(interpret(a, s)))); assert.ok(log.some((x) => x.startsWith('air:')), s); } const { a, log } = fake(w); Object.assign(a, { stage: { quality: 'off' } }); interpret(a, 'adj interjút az egészségügyről'); assert.match(log.join(' '), /do:act:true/, 'a saját interjú nem tévéműsor, az 3D nélkül is megy');
+});
 test('nyelvi csatoló: csak szöveghű átfogalmazást fogad el, hiba esetén az eredeti marad', async () => {
   assert.ok(faithful('A hiány 3,2 százalék.', 'Magyarán 3,2 százalék a hiány.')); assert.ok(!faithful('A hiány 3,2 százalék.', 'A hiány 4 százalék.')); assert.ok(!faithful('A hiány 3,2 százalék.', 'A hiány nőtt.'));
   const c = { kind: 'openai' as const, url: 'http://x', model: 'm', key: '', keep: false }, ans = (s: string) => async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: s } }] }) }), bad = async () => { throw new TypeError('x'); };

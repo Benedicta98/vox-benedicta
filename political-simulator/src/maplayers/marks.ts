@@ -26,6 +26,12 @@ export const catName = (c: MapCat): string => L(CAT_DEF[c].hu, CAT_DEF[c].en);
 export const rgb = (s: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16) / 255) as [number, number, number];
 
 // ---------- helyek ----------
+/** Amerikai területek, amelyek a térképadatban külön országként szerepelnek, nem az Egyesült Államok régiójaként (Puerto Rico mindkettő). */
+const TERR: Record<string, string> = { GU: 'GUM', MP: 'MNP', VI: 'VIR', AS: 'ASM' };
+/** egy amerikai tagállam vagy terület régiói a térképadatban */
+export const stateAreas = (st: string): GeoRegion[] => { const l = GEO.regions.filter((g) => g.id === 'US-' + st); return l.length ? l : TERR[st] ? regionsOf(TERR[st]) : []; };
+/** a terület országkódja a térképadatban, ha ott nem az Egyesült Államok régiója */
+export const terrOf = (st: string): string | undefined => TERR[st];
 let cam: GlobeCamera | null = null; const memo = new Map<string, P2 | null>();
 const biggest = (l: GeoRegion[]): P2 | null => { let b: P2 | null = null, A = -1; for (const g of l) { let s = 0; for (const p of g.a) for (let r = ring(p[0]), i = 0, j = r.length - 2; i < r.length; j = i, i += 2) s += r[j] * r[i + 1] - r[i] * r[j + 1]; if (Math.abs(s) > A) { A = Math.abs(s); b = regionCenter(g); } } return b; };
 /** egy amerikai megye belső pontja földrajzi koordinátában */
@@ -35,13 +41,13 @@ export function anchorOf(p: Place): P2 | null {
   const k = placeKey(p), m = memo.get(k); if (m !== undefined) return m; let o: P2 | null = null;
   if (p.k === 'country') { const q = CITIES.find((x) => x[0] === p.c && x[5]); if (q) o = [q[2], q[3]]; else { const f = (cam ??= new GlobeCamera()).frame(p.c); o = [f.lon, f.lat]; } }
   else if (p.k === 'region') o = biggest(GEO.regions.filter((g) => p.geo.includes(g.id)));
-  else if (p.k === 'state') o = biggest(GEO.regions.filter((g) => g.id === 'US-' + p.st)) ?? (regionsOf(p.st === 'PR' ? 'PRI' : '').length ? anchorOf({ k: 'country', c: 'PRI' }) : null);
+  else if (p.k === 'state') o = biggest(stateAreas(p.st));
   else if (p.k === 'town') { const c = p.key === 'bp' ? CITIES.find((x) => x[0] === 'HUN' && x[5]) : null; o = c ? [c[2], c[3]] : LOCAL.rows[+p.key] ? center(+p.key) : null; }
   else if (p.k === 'county') o = county(p.i);
   memo.set(k, o); return o;
 }
 /** a terület, amelyre a bejegyzés vonatkozik (régió, tagállam): halvány kitöltéssel jelenik meg, mert ezen belüli pontot a motor nem ismer */
-export const areaOf = (p: Place): GeoRegion[] => (p.k === 'region' ? GEO.regions.filter((g) => p.geo.includes(g.id)) : p.k === 'state' ? GEO.regions.filter((g) => g.id === 'US-' + p.st) : []);
+export const areaOf = (p: Place): GeoRegion[] => (p.k === 'region' ? GEO.regions.filter((g) => p.geo.includes(g.id)) : p.k === 'state' ? stateAreas(p.st) : []);
 
 // ---------- jelek ----------
 export interface Mark { key: string; at: P2 | null; /** két ország közti ügy két végpontja */ arc?: [P2, P2]; items: MapEvent[]; /** 0…1: a legsúlyosabb esemény súlya és a legfrissebb kora az időszakhoz képest */ w: number; age: number }

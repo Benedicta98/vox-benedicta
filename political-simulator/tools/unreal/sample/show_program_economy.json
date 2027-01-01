@@ -105,7 +105,7 @@
     {
      "label": "Az időszak elején",
      "value": "1,7%",
-     "note": "2027-01-01"
+     "note": "2027-02-01"
     }
    ],
    "chart": {
@@ -164,7 +164,7 @@
      4.877,
      4.532
     ],
-    "from": "2027-01-01"
+    "from": "2027-02-01"
    },
    "fullscreen": false,
    "camera": "CAM_TWO",
@@ -190,7 +190,7 @@
     {
      "label": "Az időszak elején",
      "value": "1,7%",
-     "note": "2027-01-01"
+     "note": "2027-02-01"
     }
    ],
    "chart": {
@@ -249,7 +249,7 @@
      4.877,
      4.532
     ],
-    "from": "2027-01-01"
+    "from": "2027-02-01"
    },
    "fullscreen": true,
    "camera": "CAM_WALL",
@@ -334,7 +334,7 @@
      2.338,
      2.327
     ],
-    "from": "2027-01-01",
+    "from": "2027-02-01",
     "series": [
      {
       "label": "Alapkamat",
@@ -476,7 +476,7 @@
      2.338,
      2.327
     ],
-    "from": "2027-01-01",
+    "from": "2027-02-01",
     "series": [
      {
       "label": "Alapkamat",
@@ -559,7 +559,7 @@
     {
      "label": "Az időszak elején",
      "value": "4,4%",
-     "note": "2027-01-01"
+     "note": "2027-02-01"
     }
    ],
    "chart": {
@@ -618,7 +618,7 @@
      4.143,
      4.06
     ],
-    "from": "2027-01-01"
+    "from": "2027-02-01"
    },
    "fullscreen": false,
    "camera": "CAM_TWO",
@@ -644,7 +644,7 @@
     {
      "label": "Az időszak elején",
      "value": "100,1",
-     "note": "2027-01-01"
+     "note": "2027-02-01"
     }
    ],
    "chart": {
@@ -703,7 +703,7 @@
      106.983,
      107.252
     ],
-    "from": "2027-01-01"
+    "from": "2027-02-01"
    },
    "fullscreen": true,
    "camera": "CAM_WALL",
@@ -762,7 +762,7 @@
     {
      "label": "Az időszak elején",
      "value": "77,7%",
-     "note": "2027-01-01"
+     "note": "2027-02-01"
     }
    ],
    "chart": {
@@ -821,7 +821,7 @@
      78.336,
      78.323
     ],
-    "from": "2027-01-01"
+    "from": "2027-02-01"
    },
    "fullscreen": true,
    "camera": "CAM_WALL",
@@ -864,7 +864,7 @@
     {
      "label": "Az időszak elején",
      "value": "100,1",
-     "note": "2027-01-01"
+     "note": "2027-02-01"
     }
    ],
    "chart": {
@@ -923,7 +923,7 @@
      106.983,
      107.252
     ],
-    "from": "2027-01-01"
+    "from": "2027-02-01"
    },
    "fullscreen": true,
    "camera": "CAM_WALL",

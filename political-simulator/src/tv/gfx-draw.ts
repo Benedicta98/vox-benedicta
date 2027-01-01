@@ -71,13 +71,25 @@ function quote(b: Box, g: Extract<Gfx, { k: 'quote' }>): void {
   const q = fit(c, `„${g.text}”`, w - u * 0.8, room, Math.max(b.mn * 1.2, u * 1.3), Math.max(b.mn, u * 0.6), 550); c.fillStyle = INK; q.lines.forEach((s, i) => { c.globalAlpha = E(t * 2 - i * 0.2); oneLine(c, s, l, Y + q.px * (i * 1.1 + 0.85), w - u * 0.8, q.px, 550); });
   c.globalAlpha = 1; oneLine(c, g.name, l, y + h - rp * 1.7, w - u * 0.8, np, 700); c.fillStyle = DIM; oneLine(c, g.role, l, y + h - rp * 0.3, w - u * 0.8, rp, 450);
 }
+/**
+ * Sávdiagram felirata: a hosszú név több sorba törik. Ami így sem fér ki, abból a „A → B → C, 2122” alakú sornál (egy kabinet kormányfői, a hivatalba
+ * lépés évével) a közbülső nevek rövidülnek „…”-ra; az évszám mindig megmarad, mert az különbözteti meg a sorokat.
+ */
+function rowLabel(c: Ctx, s: string, w: number, h: number, px: number): { px: number; lines: string[] } {
+  c.font = F(px, 600); if (c.measureText(s).width * 0.76 <= w) return { px, lines: [s] };
+  const m = /^(.+)(, \d{4})$/.exec(s), N = (m?.[1] ?? s).split(' → '), y = m?.[2] ?? '', first = fit(c, s, w, h, px, px * 0.76, 600);
+  for (const v of [s, ...(N.length > 2 ? [`${N[0]} → … → ${N[N.length - 1]}${y}`] : []), ...(N.length > 1 ? [`${N[0]} → …${y}`] : [])]) {
+    const q = fit(c, v, w, h, px, px * 0.76, 600); c.font = F(q.px, 600); if (q.lines.join(' ') === v && q.lines.every((l) => c.measureText(l).width <= w)) return q;
+  }
+  if (!y) return first; let z = N[0]; c.font = F(first.px, 600); while (z.length > 2 && c.measureText(`${z}…${y}`).width > w) z = z.slice(0, -1).trimEnd(); return { px: first.px, lines: [`${z}…${y}`] };
+}
 function bars(b: Box, g: Extract<Gfx, { k: 'bars' }>): void {
   const { c, x, w, u, t, mn } = b, Y = header(b, g.title, g.doc), F0 = foot(b, g.note), n = g.rows.length || 1, rh = Math.min((b.y + b.h - Y - F0) / n, Math.max(u * 1.75, mn * 2.2)), np = Math.max(mn, rh * 0.36), vp = Math.max(mn, rh * 0.44), dp = Math.max(mn * 0.95, rh * 0.32), k = g.unit === '%' ? 100 : 1;
   const val = (v: number): string => (g.unit === '%' ? num(v * k, 1) + '%' : num(v, g.unit === 'év' ? 1 : 0)), dl = (d: number | undefined): string => (d === undefined ? '' : `${d * k > 0.05 ? '▲' : d * k < -0.05 ? '▼' : '='} ${num(Math.abs(d * k), 1)}`), vals = g.rows.map((r) => r[2]), lo = Math.min(0, ...vals), mx = g.max ?? Math.max(0.0001, ...vals, 0) * 1.02;
   c.font = F(np, 600); const lw = Math.min(w * 0.38, Math.max(...g.rows.map((r) => c.measureText(r[0]).width)) + np * 0.8); c.font = F(vp, 700); const vw = Math.max(...g.rows.map((r) => c.measureText(val(r[2])).width)); c.font = F(dp, 500); const dw = Math.max(0, ...g.rows.map((r) => (r[3] === undefined ? 0 : c.measureText(dl(r[3])).width + dp * 0.9)));
   const W = Math.max(u, w - lw - vw - dw - vp * 0.5), zero = x + lw + (W * -lo) / (mx - lo);
   g.rows.forEach((r, i) => {
-    const yy = Y + i * rh, a = E(t * 1.5 - i * 0.12), bw = ((W * Math.abs(r[2])) / (mx - lo)) * a, neg = r[2] < 0; c.fillStyle = INK; oneLine(c, r[0], x, yy + rh * 0.5 + np * 0.35, lw - np * 0.6, np);
+    const yy = Y + i * rh, a = E(t * 1.5 - i * 0.12), bw = ((W * Math.abs(r[2])) / (mx - lo)) * a, neg = r[2] < 0; c.fillStyle = INK; const two = rowLabel(c, r[0], lw - np * 0.6, rh * 0.92, np); two.lines.forEach((q, j) => oneLine(c, q, x, yy + rh * 0.5 + two.px * (0.35 + (j - (two.lines.length - 1) / 2) * 1.08), lw - np * 0.6, two.px));
     c.fillStyle = r[1]; c.beginPath(); c.roundRect(neg ? zero - bw : zero, yy + rh * 0.22, Math.max(2, bw), rh * 0.56, neg ? [3, 0, 0, 3] : [0, 3, 3, 0]); c.fill();
     c.fillStyle = INK; c.font = F(vp, 700); const X = zero + (neg ? 0 : bw) + vp * 0.3, v = val(r[2]); c.fillText(v, X, yy + rh * 0.5 + vp * 0.35); if (r[3] !== undefined) { const q = c.measureText(v).width; c.fillStyle = DIM; c.font = F(dp, 500); c.fillText(dl(r[3]), X + q + dp * 0.7, yy + rh * 0.5 + dp * 0.35); }
   }); c.fillStyle = DIM; c.fillRect(zero - 1, Y, 2, rh * n);
@@ -107,7 +119,7 @@ function map(b: Box, g: Extract<Gfx, { k: 'map' }>, info?: LiveInfo): void {
 /** Rajzol egy ábrát a megadott téglalapba. t: másodperc a megjelenés óta. */
 export function draw(c: Ctx, x: number, y: number, w: number, h: number, g0: Gfx, t0: number, info?: LiveInfo, mn = 0): void {
   c.save(); c.textBaseline = 'alphabetic'; c.textAlign = 'left';
-  const t = still() ? 99 : calm() ? t0 * 3 : t0, u = Math.min(h / 11.5, w / 13), b: Box = { c, x, y, w, h, u, mn: mn ? Math.max(mn, Math.min(u * 0.4, mn * 1.25)) : u * 0.4, t }, g = g0.k === 'live' && info?.v && g0.mode !== 'map' ? liveChart(g0.mode, info.v, t0) : g0;
+  const t = still() ? 99 : calm() ? t0 * 3 : t0, u = Math.min(h / 11.5, w / 13), b: Box = { c, x, y, w, h, u, mn: mn ? Math.max(mn, Math.min(u * 0.4, mn * 1.25)) : u * 0.4, t }, g = g0.k === 'live' && info?.v && g0.mode !== 'map' ? liveChart(g0.mode, info.v, t0, info.n) : g0;
   switch (g.k) {
     case 'title': title({ ...b, t: calm() ? 9 : t }, g); break;
     case 'head': head(b, g); break;

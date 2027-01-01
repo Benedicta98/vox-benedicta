@@ -7,9 +7,10 @@ import type { App, ScreenId } from '../app/app.ts';
 import { calm } from '../app/motion.ts';
 import { fmtDate } from '../core/calendar.ts';
 import { arcPoint } from '../globe/arcs.ts';
+import { many } from '../i18n/plural.ts';
 import { getLang, L } from '../i18n/ui.ts';
 import { townName } from '../local/gov.ts';
-import { anchorOf, areaOf, CAT_DEF, catName, catsOf, drawMarks, type Hit, hitAt, type Mark, marksOf, rgb, shapePath, topOf } from '../maplayers/marks.ts';
+import { anchorOf, areaOf, CAT_DEF, catName, catsOf, drawMarks, type Hit, hitAt, type Mark, marksOf, rgb, shapePath, terrOf, topOf } from '../maplayers/marks.ts';
 import { allMapEvents, type MapTarget, mapTargets } from '../maplayers/registry.ts';
 import { FlatMap } from '../maplayers/flat.ts';
 import { ring } from '../geo/topology.ts';
@@ -21,6 +22,7 @@ import { flyTo, THEMES } from './globeview.ts';
 import { prov, provWord } from './blocks.ts';
 import { isNarrow } from './layout.ts';
 import { btn, empty, icon, iconBtn, note, seg } from './kit.ts';
+import { firstOf, refocus } from './refocus.ts';
 import { type Child, h, type V } from './vdom.ts';
 
 /** a rétegen egyszerre látható események: a kisebb színpadon kevesebb */
@@ -37,10 +39,12 @@ const sel = (a: App): MapEvent | undefined => { const id = a.v<string>('mev.id',
 const markOf = (e: MapEvent): Mark | undefined => S.marks.find((m) => m.items.some((x) => x.id === e.id));
 const no3d = (a: App): boolean => !!a.stage.failed || a.stage.quality === 'off';
 
+/** ország neve a felület nyelvén */
+const country = (id: string): string => { const r = ROW.get(id); return (getLang() === 'en' ? r?.en : r?.hu) ?? id; };
 /** hely neve, a bejegyzés részletességével */
 export function placeText(w: World, p: Place): string {
-  const c = (id: string): string => { const r = ROW.get(id); return (getLang() === 'en' ? r?.en : r?.hu) ?? id; };
-  return p.k === 'country' ? c(p.c) : p.k === 'region' ? `${w.nation.regions.find((r) => r.id === p.r)?.name ?? p.r}` : p.k === 'town' ? townName(p.key) : p.k === 'state' ? `${GEO.regions.find((g) => g.id === 'US-' + p.st)?.n ?? p.st}, ${c('USA')}` : p.k === 'pair' ? `${c(p.a)} – ${c(p.b)}` : p.k === 'group' ? p.c.map(c).join(', ') : c('USA');
+  const c = country;
+  return p.k === 'country' ? c(p.c) : p.k === 'region' ? `${w.nation.regions.find((r) => r.id === p.r)?.name ?? p.r}` : p.k === 'town' ? townName(p.key) : p.k === 'state' ? `${GEO.regions.find((g) => g.id === 'US-' + p.st)?.n ?? c(terrOf(p.st) ?? p.st)}, ${c('USA')}` : p.k === 'pair' ? `${c(p.a)} – ${c(p.b)}` : p.k === 'group' ? p.c.map(c).join(', ') : c('USA');
 }
 const dateOf = (d: number): string => fmtDate(d, getLang(), true);
 
@@ -65,7 +69,8 @@ export function syncMapEvents(a: App): void {
 /** Jelek a földgömb feliratvásznán. A lefoglalt helyekre a feliratok nem kerülnek (`take`). */
 export function paintMarks(a: App, x: CanvasRenderingContext2D, W: number, H: number, px: number, take: (X: number, Y: number, w: number, h: number) => boolean): void {
   if (!S.drawn || !here(a)) { S.hits = []; S.tbox = []; return; } const G = a.stage.globe, alt = G.view.dist - 1, at = (p: [number, number]): [number, number, boolean] => { const [u, v, ok] = G.project(p[0], p[1]); return [u * W, v * H, ok]; };
-  if (S.after && !G.moving) { const e = S.after; S.after = null; if (e.place.k === 'country') G.flash(e.place.c, rgb(CAT_DEF[e.cat].color)); }
+  // az „Odarepülés” végén a határ csak akkor villan fel, ha még mindig az az esemény van nyitva: közben választott másik esemény, becsukott kártya vagy másik játszma mellett nem lenne, ami megmagyarázza
+  if (S.after && !G.moving) { const e = S.after; S.after = null; if (e.place.k === 'country' && sel(a)?.id === e.id) G.flash(e.place.c, rgb(CAT_DEF[e.cat].color)); }
   if (range(a)) { setArcs(a); a.redraw(); } const e = sel(a), on = S.over ?? (e ? markOf(e)?.key : null) ?? null;
   for (const m of S.marks) if (m.at) { const g = [...new Set(m.items.flatMap((e) => areaOf(e.place)))]; if (g.length && at(m.at)[2] && alt < 0.6) area(x, g, at, CAT_DEF[catsOf(m)[0]].color, px, m.key === on); }
   S.hits = drawMarks(x, S.marks, at, { px, size: isNarrow() ? 0.9 : 1, rise: alt < 1.6 ? 19 : 12, on, mid: (m) => { const [u, v, ok] = G.lift(arcPoint(m.arc![0], m.arc![1], 0.5)); return [u * W, v * H, ok]; } }); for (const q of S.hits) take(q.x, q.y, q.w, q.h);
@@ -115,8 +120,10 @@ export function flyToPlace(a: App, p: Place): void {
 
 // ---------- felületi elemek ----------
 const ico = (c: MapCat, size = 20): V => h('svg', { viewBox: '0 0 24 24', width: size, height: size, class: 'mic', 'aria-hidden': 'true' }, h('path', { d: shapePath(c), fill: '#0b0f16', stroke: CAT_DEF[c].color, 'stroke-width': 2, 'stroke-linejoin': 'round' }), h('path', { d: CAT_DEF[c].d, transform: 'translate(3 3.4) scale(.75)', fill: 'none', stroke: '#f4f6fa', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+/** az esemény sora a listában; ha a lista nincs nyitva, a térképi réteg gombja, amelyről a kártya billentyűzettel elérhető */
+const rowOf = (id: string): HTMLElement | null => document.querySelector<HTMLElement>(`.mlist [data-e="${CSS.escape(id)}"]`) ?? firstOf('.mev .btn');
 const setOn = (a: App, v: boolean): void => { a.settings.mapEvents = v; a.saveSettings(); syncMapEvents(a); };
-const openList = (a: App): void => { a.ui.sel = ''; a.ui['mev.open'] = false; if (a.panel === 'closed') a.panel = 'open'; a.set('tab.world', 'ev'); };
+const openList = (a: App): void => { a.ui.sel = ''; a.ui['mev.open'] = false; if (a.panel === 'closed') a.panel = 'open'; a.set('tab.world', 'ev'); refocus(() => firstOf('.mlist .li', '.mev .btn')); };
 /** időszak és csoportok: ugyanaz a szűrő a térkép fölött és a panelen */
 function filters(a: App): Child {
   const off = hidden(a), n = new Map<MapCat, number>(); for (const e of S.all) n.set(e.cat, (n.get(e.cat) ?? 0) + 1);
@@ -133,14 +140,14 @@ export function mapEventsBox(a: App): Child {
 /** az esemény részletei: cím, dátum, hely, a hír szövege, műveletek */
 function detail(a: App, e: MapEvent): Child {
   const w = a.w!, x = newsOf(w, e), p = e.place, c = p.k === 'country' || p.k === 'region' ? p.c : p.k === 'state' ? 'USA' : p.k === 'town' ? 'HUN' : null, cs = p.k === 'pair' ? [p.a, p.b] : p.k === 'group' ? p.c.slice(0, 4) : c ? [c] : [], rd = a.v('mev.read', '') === e.id;
-  const go = (id: string): void => { a.ui.sel = id; a.ui['mev.id'] = ''; if (a.panel === 'closed') a.panel = 'open'; a.stage.globe?.select(id); S.flat?.select(id); a.redraw(); };
+  const go = (id: string): void => { a.ui.sel = id; a.ui['mev.id'] = ''; if (a.panel === 'closed') a.panel = 'open'; a.stage.globe?.select(id); S.flat?.select(id); a.redraw(); refocus(() => firstOf('#panel .pb')); };
   return [p.k === 'region' || p.k === 'state' ? h('p', { class: 'note' }, L('A bejegyzés a terület egészére szól; pontosabb helyet a szimuláció nem tárol.', 'The record covers the whole area; the simulation stores no finer location.')) : null, rd && x ? h('p', { class: 'mbody' }, x.body) : null,
-    h('div', { class: 'acts' }, x ? btn(rd ? L('A hír becsukása', 'Hide the news') : L('A hír szövege', 'Read the news'), () => a.set('mev.read', rd ? '' : e.id), { small: true }) : null, no3d(a) ? null : btn(L('Odarepülés', 'Fly there'), () => { if (e.turn) S.after = e; flyToPlace(a, p); }, { small: true }), cs.map((id) => btn(L(`${ROW.get(id)?.hu ?? id} adatlapja`, `${ROW.get(id)?.en ?? id}: country page`), () => go(id), { small: true, kind: 'ghost', key: id })))];
+    h('div', { class: 'acts' }, x ? btn(rd ? L('A hír becsukása', 'Hide the news') : L('A hír szövege', 'Read the news'), () => a.set('mev.read', rd ? '' : e.id), { small: true }) : null, no3d(a) ? null : btn(L('Odarepülés', 'Fly there'), () => { if (e.turn) S.after = e; flyToPlace(a, p); }, { small: true }), cs.map((id) => btn(L(`${country(id)} adatlapja`, `${country(id)}: country page`), () => go(id), { small: true, kind: 'ghost', key: id })))];
 }
 const head = (w: World, e: MapEvent): Child => h('small', { class: 'mmeta' }, `${dateOf(e.day)} · ${placeText(w, e.place)} `, prov('sim'));
 /** Az eseménykártya a színpadon; több esemény esetén lapozható. */
 export function mapEventCard(a: App): Child {
-  if (!here(a) || !layerOn(a) || inline(a) || (a.paused && innerWidth < 1280)) return null; const e = sel(a); if (!e) return null; const l = markOf(e)?.items ?? [e], i = Math.max(0, l.findIndex((x) => x.id === e.id)), step = (d: number): void => a.set('mev.id', l[(i + d + l.length) % l.length].id), close = (): void => { a.set('mev.id', ''); if (a.stage.globe) a.stage.globe.dirty = true; };
+  if (!here(a) || !layerOn(a) || inline(a) || (a.paused && innerWidth < 1280)) return null; const e = sel(a); if (!e) return null; const l = markOf(e)?.items ?? [e], i = Math.max(0, l.findIndex((x) => x.id === e.id)), step = (d: number): void => a.set('mev.id', l[(i + d + l.length) % l.length].id), close = (): void => { a.set('mev.id', ''); if (a.stage.globe) a.stage.globe.dirty = true; refocus(() => rowOf(e.id)); };
   return h('div', { class: 'mcard', key: 'mcard', role: 'region', 'aria-label': L('Esemény', 'Event'), onkeydown: (q: KeyboardEvent) => { if (q.key === 'Escape') close(); } }, h('div', { class: 'mch' }, ico(e.cat, 22), h('span', null, catName(e.cat)), l.length > 1 ? h('span', { class: 'mpg' }, iconBtn('left', L('Előző esemény itt', 'Previous event here'), () => step(-1)), `${i + 1}/${l.length}`, iconBtn('right', L('Következő esemény itt', 'Next event here'), () => step(1))) : null, iconBtn('x', L('Bezárás', 'Close'), close)), h('h4', null, e.title), head(a.w!, e), detail(a, e));
 }
 /** „Események” lap a Világ panelen: a térképi réteg teljes, billentyűzettel bejárható listája. */
@@ -148,8 +155,8 @@ export function eventsTab(a: App): Child {
   const w = a.w!, on = layerOn(a); if (!on || !S.drawn) { S.all = allMapEvents(w, w.day - period(a), w.day); S.list = S.all.filter((e) => !hidden(a).includes(e.cat)); } const n = a.v('mev.n', 60), cur = a.v<string>('mev.id', ''), at = S.list.findIndex((e) => e.id === cur), top = Math.max(n, at + 1);
   return [h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: on, onchange: () => setOn(a, !on) }), h('span', null, L('Események a térképen', 'Events on the map'), h('small', null, L('A lista a réteg nélkül is teljes.', 'The list is complete without the layer, too.')))), h('div', { class: 'mevf' }, filters(a)),
     h('h3', { class: 'mlh' }, L('Események listája', 'List of events'), h('small', null, `${S.list.length}`)), S.list.length ? h('div', { class: 'list mlist' }, S.list.slice(0, top).map((e) => { const o = e.id === cur; return h('div', { key: e.id, class: `mli${o ? ' on' : ''}`, ref: o && a.v('mev.show', false) ? (q: HTMLElement) => { a.ui['mev.show'] = false; requestAnimationFrame(() => q.scrollIntoView({ block: 'nearest' })); } : undefined },
-      h('button', { type: 'button', class: 'li', 'aria-expanded': o ? 'true' : 'false', onclick: () => { a.ui['mev.id'] = o ? '' : e.id; if (!o && on) flyToPlace(a, e.place); if (a.stage.globe) a.stage.globe.dirty = true; a.redraw(); } }, ico(e.cat, 24), h('span', { class: 'm' }, h('b', null, e.title), h('small', null, `${dateOf(e.day)} · ${placeText(w, e.place)} · ${catName(e.cat)}`))), o && (inline(a) || !on) ? h('div', { class: 'mld' }, head(w, e), detail(a, e)) : null); })) : empty(L('Ebben az időszakban nincs a szűrőnek megfelelő esemény.', 'No event in this period matches the filter.')),
-    S.list.length > top ? btn(L(`További ${S.list.length - top} esemény`, `${S.list.length - top} more events`), () => a.set('mev.n', top + 60), { small: true }) : null, note(L('Az események a motor naplóiból, híreiből és krónikáiból valók, a saját címükkel. Ami a naplókból már kiesett, itt sem szerepel.', 'The events come from the engine’s logs, news and chronicles, under their own titles. What the logs no longer hold is absent here, too.'))];
+      h('button', { type: 'button', class: 'li', 'data-e': e.id, 'aria-expanded': o ? 'true' : 'false', onclick: () => { a.ui['mev.id'] = o ? '' : e.id; if (!o && on) flyToPlace(a, e.place); if (a.stage.globe) a.stage.globe.dirty = true; a.redraw(); } }, ico(e.cat, 24), h('span', { class: 'm' }, h('b', null, e.title), h('small', null, `${dateOf(e.day)} · ${placeText(w, e.place)} · ${catName(e.cat)}`))), o && (inline(a) || !on) ? h('div', { class: 'mld' }, head(w, e), detail(a, e)) : null); })) : empty(L('Ebben az időszakban nincs a szűrőnek megfelelő esemény.', 'No event in this period matches the filter.')),
+    S.list.length > top ? btn(L(`További ${S.list.length - top} esemény`, `${S.list.length - top} more ${many(S.list.length - top, 'event')}`), () => { a.set('mev.n', top + 60); const next = S.list[top].id; refocus(() => rowOf(next)); }, { small: true }) : null, note(L('Az események a motor naplóiból, híreiből és krónikáiból valók, a saját címükkel. Ami a naplókból már kiesett, itt sem szerepel.', 'The events come from the engine’s logs, news and chronicles, under their own titles. What the logs no longer hold is absent here, too.'))];
 }
 
 // ---------- síktérkép kikapcsolt 3D mellett ----------
@@ -165,7 +172,7 @@ function mount(a: App): void {
     F.over = (c, at, px) => { S.hits = []; S.tbox = []; if (!S.drawn) return; const E = sel(a), on = S.over ?? (E ? markOf(E)?.key : null) ?? null, mid = (m: Mark): [number, number, boolean] => { const A = at(m.arc![0]), B = at(m.arc![1]), d = Math.hypot(A[0] - B[0], A[1] - B[1]); return [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2 - 0.16 * d, true]; };
       for (const m of S.marks) if (m.arc) { const A = at(m.arc[0]), B = at(m.arc[1]), M = mid(m); c.globalAlpha = 0.95 - 0.5 * m.age; c.strokeStyle = CAT_DEF[catsOf(m)[0]].color; c.lineWidth = (1.3 + m.w) * px; c.setLineDash([6 * px, 4 * px]); c.beginPath(); c.moveTo(A[0], A[1]); c.quadraticCurveTo(M[0], 2 * M[1] - (A[1] + B[1]) / 2, B[0], B[1]); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
       S.hits = drawMarks(c, S.marks, at, { px, size: isNarrow() ? 0.72 : 0.82, rise: 5, on, mid }); S.tbox = drawTargets(c, at, px); };
-    F.onHover = (c, q) => { if (!c) { hideTip(); return; } const t = THEMES.find((x) => x.id === a.v<string>('theme', 'relief')); showTip(q.clientX, q.clientY, `<b>${esc(ROW.get(c)?.hu ?? c)}</b>${t?.val ? `<div>${esc(t.name)}<b>${esc(t.val(c, a.w!))}</b></div>` : ''}`); };
+    F.onHover = (c, q) => { if (!c) { hideTip(); return; } const t = THEMES.find((x) => x.id === a.v<string>('theme', 'relief')); showTip(q.clientX, q.clientY, `<b>${esc(country(c))}</b>${t?.val ? `<div>${esc(t.name)}<b>${esc(t.val(c, a.w!))}</b></div>` : ''}`); };
     F.onPick = (c) => { if (!a.w?.countries[c]) return; a.ui.sel = c; F.select(c); a.redraw(); };
   }
   const F = S.flat; if (F.cv.parentElement !== e) e.prepend(F.cv); const cs = getComputedStyle(document.documentElement), v = (k: string, d: string): string => cs.getPropertyValue(k).trim() || d, th = a.v<string>('theme', 'relief'), sig = `${a.theme}|${th}|${Math.floor(w.day / 28)}|${w.id}|${S.sig}|${a.v('mev.id', '')}|${S.drawn}`;

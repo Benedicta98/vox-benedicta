@@ -1,18 +1,18 @@
 /**
  * Egy politikus életútja az állapotból: tisztségek kezdettel és véggel, elődök és utódok, a vezetése alatti választások, a pártja iránya, nemzedéke.
  * Tiszta olvasófüggvények, DOM nélkül. Két forrás van, és minden állomásnál ott áll, melyikből való:
- *   doc – a kezdőnap előtti, forrásból vett tisztség (people/db.ts); a kezdőnapon véget ér, mert ami utána van, az már nem dokumentum;
+ *   doc – a kezdőnap előtti, forrásból vett tisztség (people/db.ts); ha igazoltan tartott a kezdőnapon, ott ér véget, mert ami utána van, az már nem dokumentum;
  *   sim – a politikai krónikából, a kormány és a pártok állapotából kiolvasott megbízatás.
  * Amit az állapot nem őriz, ott `null` áll; a modul nem becsül. Régen kilépett szereplőket a motor töröl: a nevük a krónika szövegéből olvasható ki.
  */
 import type { Actor, Chron, ElectRec, ElectionRecord, Nation, Party, World } from '../world/types.ts';
 import { dayOf, iso, parseDay } from '../core/calendar.ts';
 import { POSTS, type PostId } from '../gov/policies.ts';
-import { describeRec, GROUP_HU, meta, type Person, type Rec, recordsUntil, WORLD } from './db.ts';
-import { GROUPS, personIn } from './seed.ts';
+import { chairs, describeRec, GROUP_HU, holders, HU, leadersAt, meta, type Person, type Rec, recordsUntil, WORLD } from './db.ts';
+import { GROUPS, HISTORIC, personIn } from './seed.ts';
 import { CAREER } from '../polity/elite.ts';
 import { archiveOf } from '../world/archive.ts';
-import { leadersOf } from '../world/chronicle.ts';
+import { leadersOf, revOf } from '../world/chronicle.ts';
 
 export type Src = 'doc' | 'sim';
 export type Office = 'head' | 'pm' | 'min' | 'lead' | 'mp' | 'oth';
@@ -23,7 +23,7 @@ export interface Station {
   /** a kezdőnapon már folyamatban volt: a `from` a kezdőnap, nem a hivatalba lépés */ held?: boolean;
   /** a `to` a legkésőbbi lehetséges nap: a pontos vége nincs tárolva */ late?: boolean;
   /** a forrás csak évre pontos */ y?: boolean;
-  /** dokumentált megbízatás, amely a kezdőnapon még tartott: a `to` a kezdőnap, nem a vége */ open?: boolean;
+  /** dokumentált megbízatás, amely igazoltan tartott a kezdőnapon: a `to` a kezdőnap, nem a vége. A forrásban lezáratlan, de nem igazolt sor vége ismeretlen (`to` null) */ open?: boolean;
   party?: string; /** dokumentált sornál a forrás neve */ source?: string;
   prev?: Who; next?: Who;
 }
@@ -41,9 +41,51 @@ const PAT: Partial<Record<Chron['kind'], RegExp>> = {
 interface Offices { key: string; names: Map<string, Who>; pm: Spell[]; head: Spell[]; lead: Map<string, Spell[]>; min: (Spell & { post: string })[] }
 const memo = new WeakMap<World, Offices>();
 
+type Post = Offices['min'][0];
+/**
+ * A miniszterek megbízatásai. A krónika a tárcák élén történt cseréket írja le, a kormányalakításkor kinevezettek névsorát nem. Ha ugyanaz a párt alakít újra
+ * kormányt, a motor a jól teljesítő minisztereit megtartja, a többit bejegyzés nélkül lecseréli (formation.ts: formGovernment). Az ilyen napok a `same` listába
+ * kerülnek, és csak későbbi adat (a következő csere megnevezett elődje, a hivatalban lévők névsora) dönti el, ki maradt; ami nem dönthető el, annak a napja nincs megadva.
+ */
+function ministersOf(w: World, C: Chron[], first: number): Post[] {
+  const n = w.nation, out: Post[] = [], open = new Map<string, Post>(), heir = (id: string | undefined, d: number): string | undefined => { for (let p = n.parties.find((x) => x.id === id); p; p = n.parties.find((x) => x.id === p!.into)) if (p.active || (p.ended ?? Infinity) > d) return p.id; return undefined; };
+  // a kormányt vezető párt: a lezárt kormányok sora rövid nevet őriz; ha az már nem azonosítható, `null` áll, és a folytonosság nem ismert
+  const s0 = n.govs?.length ? n.govs[0].parties[0] : undefined; let lead: string | null | undefined = n.govs?.length ? (s0 ? n.parties.find((p) => p.short === s0)?.id ?? null : undefined) : n.government?.parties[0], since = first, same: number[] = [];
+  const shut = (post: string, d: number, late: boolean): void => { const s = open.get(post); if (s) { s.to = d; s.now = false; if (late) s.late = true; open.delete(post); } };
+  const start = (post: string, id: string, d: number | null): Post => { const s: Post = { post, id, from: d === null ? null : Math.max(d, w.start), to: null, now: false, ...(d !== null && d < w.start ? { held: true } : {}) }; open.set(post, s); out.push(s); return s; };
+  /** az újraalakítások napjai, amelyeken a tárca élén bejegyzés nélkül változhatott a személy */
+  const quiet = (post: string, d: number): number[] => { const s = open.get(post); return same.filter((x) => x <= d && (!s || s.from === null || x > s.from)); };
+  /** a tárcát a `d` napon már bejegyzés nélkül érkezett utód vezette: a nyitott megbízatás legkésőbb az utolsó szóba jövő újraalakításkor véget ért */
+  const lost = (post: string, d: number): void => { const q = quiet(post, d); shut(post, q.length ? q[q.length - 1] : d, true); };
+  for (const c of C) {
+    if (c.kind === 'gov' && c.day !== since) {
+      // ha a korábbi vezető párt már nem azonosítható, a folytonosság sem zárható ki: a nap ilyenkor is csak egy lehetséges csere napja
+      const was = lead ? heir(lead, c.day) : undefined, kept = lead === null || (!!lead && (!was || was === c.party));
+      if (kept) same.push(c.day); else { for (const k of [...open.keys()]) shut(k, c.day, quiet(k, c.day).length > 0); same = []; }
+      since = c.day; lead = c.party;
+    } else if (c.kind === 'minister' && c.actors?.[0]) {
+      const post = c.text.slice(0, c.text.indexOf(': ')), old = / váltja /.test(c.text) ? c.actors[1] : undefined, cur = open.get(post);
+      if (old && cur?.id !== old) { // az előd bejegyzés nélkül, kormányalakításkor került a tárca élére: ha csak egy ilyen nap jöhet szóba, az a kezdete
+        const q = quiet(post, c.day), d = cur ? (q.length === 1 ? q[0] : null) : same.length ? null : since; lost(post, c.day); start(post, old, d);
+      }
+      shut(post, c.day, !old); start(post, c.actors[0], c.day);
+    } else if (c.kind === 'reshuffle') {
+      const P = /\((.+)\)$/.exec(c.text)?.[1].split(', ') ?? []; if (P.length !== c.actors?.length) continue;
+      P.forEach((post, i) => { const q = post.charAt(0).toUpperCase() + post.slice(1); shut(q, c.day, true); start(q, c.actors![i], c.day); });
+    }
+  }
+  for (const m of n.government?.ministers ?? []) {
+    const post = POSTS[m.post as PostId] ?? m.post, s = open.get(post), on = !!s && s.id === m.actor && !(s.from !== null && m.since > s.from && same.includes(m.since));
+    if (!on) { if (same.includes(m.since)) lost(post, m.since); else shut(post, m.since, true); }
+    const q = on ? s! : start(post, m.actor, m.since); q.now = true; q.to = null; open.delete(post);
+  }
+  for (const k of [...open.keys()]) shut(k, w.day, true); // ma betöltetlen tárca: a legutóbbi ismert vezetője valamikor máig távozott
+  return out;
+}
+
 /** A játszott ország tisztségeinek betöltői időrendben, azonosítóval. */
 export function officesOf(w: World): Offices {
-  const n = w.nation, C = n.chron ?? [], key = `${w.id}|${w.day}|${C.length}|${n.seq}`, hit = memo.get(w); if (hit?.key === key) return hit;
+  const n = w.nation, C = n.chron ?? [], key = `${revOf(w)}|${C.length}`, hit = memo.get(w); if (hit?.key === key) return hit;
   const names = new Map<string, Who>(), learn = (id: string | undefined, name: string | undefined): void => { if (id && name && !names.has(id)) names.set(id, { id, name: n.actors[id]?.name ?? name, gone: !n.actors[id] }); };
   for (const g of n.govs ?? []) learn(g.actor, g.pm);
   for (const c of C) { const m = PAT[c.kind]?.exec(c.text); if (m) { learn(c.actors?.[0], m[1]); learn(c.actors?.[1], m[2]); } }
@@ -56,27 +98,14 @@ export function officesOf(w: World): Offices {
   const last = o.pm[o.pm.length - 1]; if (last && last.id !== n.government?.pm) { last.now = false; last.to = null; }
   // államfő
   const H = C.filter((c) => c.kind === 'head'); put(o.head, H.length ? H[0].actors?.[1] : n.president.actor, H.length ? w.start : n.president.since); for (const c of H) put(o.head, c.actors?.[0], c.day);
-  // pártelnökök
+  // pártelnökök; a párt irányváltásának bejegyzése (polity/ideology.ts) is `leader` fajtájú, de nem nevez meg személyt: az nem vezetőváltás
   for (const p of n.parties) {
-    const l: Spell[] = [], E = C.filter((c) => c.party === p.id && (c.kind === 'leader' || c.kind === 'founded' || c.kind === 'split')), a = E[0];
+    const l: Spell[] = [], E = C.filter((c) => c.party === p.id && ((c.kind === 'leader' && !!c.actors?.length) || c.kind === 'founded' || c.kind === 'split')), a = E[0];
     if (!a || a.kind === 'leader') put(l, a ? a.actors?.[1] : p.leader, w.start);
     for (const c of E) put(l, c.actors?.[0], c.day);
     const z = l[l.length - 1]; if (z && !p.active) { z.now = false; z.to = p.ended ?? null; } if (l.length) o.lead.set(p.id, l);
   }
-  // miniszterek: a krónika a cseréket írja le, a kormány alakulásakor kinevezetteket nem; a leváltott miniszter ezért a kormány megalakulása óta volt hivatalban
-  const open = new Map<string, Spell & { post: string }>(); let since = g0?.since ?? w.start;
-  const shut = (post: string, d: number, late = false): void => { const s = open.get(post); if (s) { s.to = d; s.now = false; if (late) s.late = true; open.delete(post); } };
-  const start = (post: string, id: string, d: number): void => { const s = { post, id, from: Math.max(d, w.start), to: null, now: false, ...(d < w.start ? { held: true } : {}) }; open.set(post, s); o.min.push(s); };
-  for (const c of C) {
-    if (c.kind === 'gov' && c.day !== since) { for (const k of [...open.keys()]) shut(k, c.day); since = c.day; }
-    else if (c.kind === 'minister' && c.actors?.[0]) {
-      const post = c.text.slice(0, c.text.indexOf(': ')), old = / váltja /.test(c.text) ? c.actors[1] : undefined;
-      if (old) { if (open.get(post)?.id !== old) { shut(post, c.day, true); start(post, old, since); } shut(post, c.day); } else shut(post, c.day, true);
-      start(post, c.actors[0], c.day);
-    } else if (c.kind === 'reshuffle') { const P = /\((.+)\)$/.exec(c.text)?.[1].split(', ') ?? []; if (P.length === c.actors?.length) P.forEach((post, i) => { const q = post.charAt(0).toUpperCase() + post.slice(1); shut(q, c.day, true); start(q, c.actors![i], c.day); }); }
-  }
-  for (const m of n.government?.ministers ?? []) { const post = POSTS[m.post as PostId] ?? m.post, s = open.get(post); if (s?.id === m.actor) { s.now = true; open.delete(post); } else { shut(post, w.day, true); start(post, m.actor, m.since); const q = open.get(post)!; q.now = true; open.delete(post); } }
-  for (const k of [...open.keys()]) shut(k, w.day, true);
+  o.min = ministersOf(w, C, g0?.since ?? w.start);
   memo.set(w, o); return o;
 }
 /** Egy szereplő neve, akkor is, ha az adatlapja már törlődött; null, ha a krónika szövege sem őrzi. */
@@ -86,17 +115,34 @@ export function goneIn(w: World, c: Chron): string[] { return [...new Set((c.act
 
 // ---------- dokumentált állomások ----------
 const DOC: Record<string, [Office, string]> = { mp: ['mp', 'mp'], lead: ['lead', 'lead'], pm: ['pm', 'pm'], pres: ['head', 'head'], min: ['min', 'min'], dpm: ['min', 'dpm'] };
-/** A forrásból vett tisztségek a kezdőnapig; ami a kezdőnapon is tartott, ott ér véget, `held` jelöléssel a szimulált folytatásnál. */
+/** közjogi tisztségek, amelyeknek egyszerre egy betöltőjük van: a kezdőnapi állapot ezeket ugyanebből a sorból tölti fel (people/seed.ts) */
+const SOLE = new Set(['pm', 'pres', 'spk', 'cb', 'pg', 'cc', 'sao']);
+/**
+ * Igazoltan tartott-e a tisztség a kezdőnapon. A forrás sok régi megbízatást nem zár le, ezért a hiányzó vég önmagában nem bizonyíték: igazolt az a sor, amelynek a
+ * vége a kezdőnap utáni, vagy amelyből a kezdőnapi állapot felépült (ülésező Országgyűlés tagja, kormánytag, közjogi tisztségviselő, a játékban szereplő párt elnöke).
+ */
+export function heldAtStart(w: World, p: Person, r: Rec): boolean {
+  if (r[2]) return parseDay(r[2]) > w.start; const d = iso(w.start), L = HISTORIC[w.scenario]?.people ?? HU.people, term = HU.terms[String(r[3])], g = String(r[3]);
+  if (r[0] === 'min' || r[0] === 'dpm') return true;
+  if (r[0] === 'mp') return !!term && term[0] <= d && (!term[1] || term[1] > d);
+  if (r[0] === 'lead') return g !== 'FUGG' && !!GROUPS[w.scenario]?.[g] && chairs(g, d, L).some((x) => x.p.q === p.q && x.r[1] === r[1]);
+  const h = SOLE.has(r[0]) ? holders(r[0], d, L) : []; return h.length === 1 && h[0].p.q === p.q && h[0].r[1] === r[1];
+}
+/** A forrásból vett tisztségek a kezdőnapig; ami a kezdőnapon igazoltan tartott, ott ér véget (`open`), a forrásban lezáratlan, nem igazolt sor vége ismeretlen. */
 export function docStations(w: World, p: Person): Station[] {
   return recordsUntil(p, iso(w.start)).map((r: Rec): Station => {
-    const [t, , source] = describeRec(r), [k, lane] = DOC[r[0]] ?? ['oth', r[0] === 'oth' ? 'oth:' + t : r[0]], to = r[2] ? parseDay(r[2]) : null;
-    return { k, lane: k === 'lead' ? 'lead:' + String(r[3]) : lane, t, from: parseDay(r[1]), to: to === null || to > w.start ? w.start : to, now: false, src: 'doc', source, ...(to === null || to > w.start ? { open: true } : {}), ...(meta(r).y || (r[1].endsWith('-01-01') && (!r[2] || r[2].endsWith('-01-01'))) ? { y: true } : {}), ...(k === 'lead' ? { party: GROUP_HU[r[3] as string] ?? String(r[3]) } : {}) };
+    const [t, , source] = describeRec(r), [k, lane] = DOC[r[0]] ?? ['oth', r[0] === 'oth' ? 'oth:' + t : r[0]], open = heldAtStart(w, p, r), to = open ? w.start : r[2] ? parseDay(r[2]) : null;
+    return { k, lane: k === 'lead' ? 'lead:' + String(r[3]) : lane, t, from: parseDay(r[1]), to, now: false, src: 'doc', source, ...(open ? { open: true } : {}), ...(meta(r).y || (r[1].endsWith('-01-01') && (!r[2] || r[2].endsWith('-01-01'))) ? { y: true } : {}), ...(k === 'lead' ? { party: GROUP_HU[r[3] as string] ?? String(r[3]) } : {}) };
   }).sort((a, b) => a.from! - b.from!);
 }
-/** A világ állam- és kormányfőinek dokumentált megbízatásai egy országban. */
+/** A világ állam- és kormányfőinek dokumentált megbízatásai egy országban. A lezáratlan sor csak akkor tartott igazoltan a kezdőnapon, ha a kezdőnapi tisztségviselő (leadersAt) ez a személy. */
 function docWorld(w: World, c: string, q: string): Station[] {
-  return (WORLD.offices[c] ?? []).filter((x) => x[1] === q && parseDay(x[2]) <= w.start).map((x): Station => { const to = x[3] ? parseDay(x[3]) : null, k: Office = x[0] === 'hos' ? 'head' : 'pm';
-    return { k, lane: k, t: k === 'head' ? 'államfő' : 'kormányfő', from: parseDay(x[2]), to: to === null || to > w.start ? w.start : to, now: false, src: 'doc', source: 'Wikidata', ...(to === null || to > w.start ? { open: true } : {}) }; }).sort((a, b) => a.from! - b.from!);
+  const at = leadersAt(c, iso(w.start)), l = (WORLD.offices[c] ?? []).filter((x) => x[1] === q && parseDay(x[2]) <= w.start);
+  return l.map((x): Station => {
+    const k: Office = x[0] === 'hos' ? 'head' : 'pm', last = !l.some((y) => y !== x && y[0] === x[0] && (y[2] > x[2] || (!!y[3] && parseDay(y[3]) > w.start)));
+    const open = x[3] ? parseDay(x[3]) > w.start : last && (x[0] === 'hos' ? at.hos : at.hog)?.q === q;
+    return { k, lane: k, t: k === 'head' ? 'államfő' : 'kormányfő', from: parseDay(x[2]), to: open ? w.start : x[3] ? parseDay(x[3]) : null, now: false, src: 'doc', source: 'Wikidata', ...(open ? { open: true } : {}) };
+  }).sort((a, b) => a.from! - b.from!);
 }
 
 // ---------- a játszott ország szereplője ----------
@@ -127,7 +173,7 @@ export interface Led { day: number; kind: ElectionRecord['kind']; party: string;
 /** A pártja eredményei azokon az országos választásokon, amelyeken ő volt a pártelnök. Személyre szóló szavazatszámot az állapot nem tárol. */
 export function ledElections(w: World, a: Actor): Led[] {
   const n = w.nation, G = GROUPS[w.scenario ?? ''] ?? {}, S: { p: string; from: number; to: number }[] = [], D = personIn(w.scenario, a.q);
-  if (D) for (const r of recordsUntil(D, iso(w.start))) if (r[0] === 'lead') { const p = G[String(r[3])]; if (p && p === String(r[3])) S.push({ p, from: parseDay(r[1]), to: Math.min(w.start, r[2] ? parseDay(r[2]) : w.start) }); }
+  if (D) for (const r of recordsUntil(D, iso(w.start))) if (r[0] === 'lead') { const p = G[String(r[3])]; if (p && p === String(r[3])) S.push({ p, from: parseDay(r[1]), to: heldAtStart(w, D, r) ? w.start : parseDay(r[2] ?? r[1]) }); }
   for (const s of simStations(w, a.id)) if (s.k === 'lead' && s.from !== null) S.push({ p: s.party!, from: s.from, to: s.to ?? w.day });
   const o: Led[] = [];
   for (const e of n.elections) { if (e.kind !== 'parliament' && e.kind !== 'ep') continue;
@@ -155,6 +201,8 @@ export function cohortOf(w: World, born: number | null): Cohort | null {
 }
 
 // ---------- külföldi vezető ----------
+/** Trónváltáskor és az államforma változásakor az új államfőt az ország alkotmánytörténete nevezi meg, a pályanaplója nem: az esemény napja; null, ha ilyen bejegyzés nincs. */
+const crowned = (c: World['countries'][string], name: string): number | null => c.pol?.con?.h.filter((e) => e.r !== 'start' && e.fx.some((x) => /\(kitalált szereplők?\): /.test(x) && x.includes(name))).at(-1)?.d ?? null;
 const KODE: Record<string, Office> = { L: 'lead', N: 'lead', S: 'lead', G: 'pm', H: 'head' }, END: Record<string, Office> = { l: 'lead', g: 'pm', h: 'head' };
 /**
  * A világ egy szereplőjének pályája. A motor szereplőnként az utolsó öt állomást őrzi: ahol a kezdet kiesett, ott `from` null.
@@ -164,14 +212,18 @@ export function foreignLife(w: World, cid: string, id: string): Station[] {
   const c = w.countries[cid], E = c?.elite, a = E?.p[id]; if (!c || !E || !a) return []; const D = a.q ? docWorld(w, cid, a.q) : [], car = a.car ?? [], full = car.length < 5, o: Station[] = [], open = new Map<Office, Station>();
   const nm = (k: Office, pid?: string | null): string => { const p = k === 'lead' ? c.parties.find((x) => x.id === pid)?.short : ''; return k === 'head' ? c.inst.head.title || 'államfő' : k === 'pm' ? 'kormányfő' : `pártelnök${p ? ` (${p})` : ''}`; };
   const mk = (k: Office, from: number | null, pid?: string | null): Station => { const s: Station = { k, lane: k, t: nm(k, pid), from: from === null ? null : Math.max(from, w.start), to: null, now: false, src: 'sim', ...(from !== null && from <= w.start ? { held: true } : {}), ...(k === 'lead' && pid ? { party: pid } : {}) }; o.push(s); return s; };
-  // ha minden állomás megvan, a nyitó sor nélküli lezárás a kezdőnapon már betöltött tisztséget zárja (a játszma közben belépők első állomása mindig szerepel)
-  const atStart = (k: Office): boolean => D.some((x) => x.k === k && x.to === w.start) || (full && !!a.born && a.since <= w.start);
-  for (const [d, code, pid] of car) {
+  // Hivatalba lépéskor a motor mindig ír állomást. Ha tehát minden állomás megvan, és az `i`-edik előtt nincs a tisztségről szó, akkor a személy a kezdőnap óta viseli; az
+  // `a.since` ehhez csak azt igazolja, hogy a szereplő a kezdőnapon már létezett. Államfőnél van napló nélküli út is (trónváltás, új államforma): ott a kezdőnapi betöltő `since` napja a kezdőnap.
+  const atStart = (k: Office, i = car.length): boolean => D.some((x) => x.k === k && x.open) || (full && !!a.born && !car.slice(0, i).some(([, q]) => KODE[q] === k || END[q] === k) && (k === 'head' ? a.since === w.start : a.since <= w.start));
+  car.forEach(([d, code, pid], i) => {
     const k = KODE[code]; if (k) { const s = open.get(k); if (s) s.to = d; open.set(k, mk(k, d, pid ?? a.party)); }
-    for (const q of END[code] ? [END[code]] : code === 'X' ? [...open.keys()] : []) { const s = open.get(q) ?? mk(q, atStart(q) ? w.start : null, pid ?? a.party); s.to = d; open.delete(q); }
-  }
-  const now: Office[] = [...(E.hos === id ? ['head' as const] : []), ...(E.hog === id ? ['pm' as const] : []), ...(a.role === 'L' && c.parties.some((p) => p.leader === id) ? ['lead' as const] : [])];
-  for (const k of now) { const own = (k === 'lead' && a.role === 'L') || (k === 'pm' && a.role === 'G') || (k === 'head' && a.role === 'H'), s = open.get(k) ?? mk(k, own ? a.since : atStart(k) ? w.start : null, a.party); s.now = true; s.to = null; open.delete(k); }
+    // a visszavonulás (X) csak a pártelnökséget zárja: a kormányfői és az államfői tisztség átadásának saját állomása van, ami ugyanaznap vagy később következik
+    const q = code === 'X' ? (open.has('lead') ? 'lead' : undefined) : END[code]; if (q) { const s = open.get(q) ?? mk(q, atStart(q, i) ? w.start : null, pid ?? a.party); s.to = d; open.delete(q); }
+  });
+  // a kormányfői tisztség előbb: ahol az államfő vezeti a kormányt, a motor csak a kormányfői állomást naplózza, a két tisztség kezdete közös
+  const hog = E.hog === id, now: Office[] = [...(hog ? ['pm' as const] : []), ...(E.hos === id ? ['head' as const] : []), ...(a.role === 'L' && c.parties.some((p) => p.leader === id) ? ['lead' as const] : [])];
+  const headFrom = (): number | null => { const g = hog ? o.find((x) => x.k === 'pm' && x.now) : undefined; return atStart('head') || (!!a.q && a.since <= w.start) ? w.start : g ? g.from : crowned(c, a.name); };
+  for (const k of now) { const own = (k === 'lead' && a.role === 'L') || (k === 'pm' && a.role === 'G'), s = open.get(k) ?? mk(k, k === 'head' ? headFrom() : own ? a.since : atStart(k) ? w.start : null, a.party); s.now = true; s.to = null; open.delete(k); }
   for (const s of open.values()) s.late = true; // kiesett a tisztségből, de a napja nincs meg
   return join(D, o.sort((x, y) => (x.from ?? x.to ?? w.day) - (y.from ?? y.to ?? w.day)), w.day);
 }
@@ -203,17 +255,17 @@ const NAME: Record<Office, string> = { head: 'államfő', pm: 'kormányfő', min
 /** Egy sáv egy tisztségfajta; az egymást fedő azonos fajtájú megbízatások külön sávba kerülnek. Kezdet és vég nélküli állomás nem rajzolható: azt a lista mondja el. */
 export function careerLine(st: Station[], today: number, name: (k: Office, lane: string) => string = (k) => NAME[k], /** sávonként a `lane` kulcsa szerint (csökkenő sorrendben), nem tisztségfajtánként */ byLane = false): CareerLineData | null {
   const A = st.filter((s) => s.from !== null || s.to !== null), F = A.filter((s) => s.from !== null); if (!F.length) return null;
-  const end = (s: Station): number => s.to ?? today, from = Math.min(...F.map((s) => s.from!)), L: CareerLane[] = [];
+  const end = (s: Station): number => s.to ?? (s.now ? today : s.from!), from = Math.min(...F.map((s) => s.from!)), L: CareerLane[] = [];
   for (const k of byLane ? [...new Set(F.map((s) => s.lane))].sort((a, b) => (a < b ? 1 : -1)) : ORDER) { const rows: Station[][] = [];
     for (const s of F.filter((x) => (byLane ? x.lane : x.k) === k).sort((a, b) => a.from! - b.from!)) { const r = rows.find((l) => end(l[l.length - 1]) <= s.from!); if (r) r.push(s); else rows.push([s]); }
     rows.forEach((l, i) => L.push({ key: k + i, name: name(l[0].k, l[0].lane), st: l })); }
   return { from, to: Math.max(today, from + 30), lanes: L, hidden: st.length - F.length };
 }
-export interface Tally { k: Office; /** ahány külön megbízatás; a kezdőnapon átnyúló egynek számít */ n: number; /** ismert kezdetű és végű napok */ doc: number; sim: number; /** van olyan megbízatás, amelynek a kezdete vagy a vége nincs tárolva */ gap: boolean }
+export interface Tally { k: Office; /** ahány külön megbízatás; a kezdőnapon átnyúló egynek számít */ n: number; /** az ismert kezdetű és végű megbízatások napjai (a legkésőbbi lehetséges nap nem ismert vég) */ doc: number; sim: number; /** van olyan megbízatás, amelynek a kezdete vagy a vége nincs tárolva */ gap: boolean }
 /** Tisztségfajtánként a megbízatások száma és az ismert idő, a dokumentált és a szimulált rész külön; az egymást fedő napok egyszer számítanak. */
 export function tally(st: Station[], today: number): Tally[] {
   return ORDER.map((k): Tally => {
-    const A = st.filter((s) => s.k === k), cont = A.some((s) => s.src === 'doc' && s.to !== null), days = (src: Src): number => { let t = 0, at = -Infinity; for (const [a, b] of A.filter((s) => s.src === src && s.from !== null && (s.now || s.to !== null)).map((s) => [s.from!, s.to ?? today]).sort((x, y) => x[0] - y[0])) { if (b > at) { t += b - Math.max(a, at); at = b; } } return t; };
+    const A = st.filter((s) => s.k === k), cont = A.some((s) => s.src === 'doc' && s.open), days = (src: Src): number => { let t = 0, at = -Infinity; for (const [a, b] of A.filter((s) => s.src === src && s.from !== null && !s.late && (s.now || s.to !== null)).map((s) => [s.from!, s.to ?? today]).sort((x, y) => x[0] - y[0])) { if (b > at) { t += b - Math.max(a, at); at = b; } } return t; };
     return { k, n: A.filter((s) => !(s.src === 'sim' && s.held && cont)).length, doc: days('doc'), sim: days('sim'), gap: A.some((s) => s.from === null || s.late || (s.to === null && !s.now)) };
   }).filter((x) => x.n > 0);
 }

@@ -14,6 +14,10 @@ import { isNation } from '../usa/util.ts';
 import { REGIMES, scores } from '../polity/dims.ts';
 import { type Change, changesOf } from '../polity/view.ts';
 import { vdemSeries } from '../polity/seed.ts';
+import { archiveOf } from './archive.ts';
+import { estimatedSeats } from './election-src.ts';
+import { HU } from '../people/db.ts';
+import { HISTORIC } from '../people/seed.ts';
 import { leaderName, leadParty, rowOf, ybAt, ybYears, type Yearbook, type YbRow, CH, unpackRow } from './yearbook.ts';
 
 export type Src = 'doc' | 'sim';
@@ -30,6 +34,8 @@ export interface History {
   years: YearInfo[];
 }
 const yr = (day: number): number => ymd(day).y;
+/** A világállapot változatszáma az olvasómodellek gyorsítótáraihoz: nap közben a parancsok (homokozó, kinevezés, pártösszevonás) is módosítják az állapotot, ezért a végrehajtott parancsok száma is benne van. */
+export const revOf = (w: World): string => `${w.id}|${w.day}|${w.nation.seq}|${w.commands?.length ?? 0}|${w.commands?.at(-1)?.day ?? 0}`;
 /** egy pillanatkép napja január első napjaiban készült: az előző évet zárja */
 const closes = (day: number): number => { const t = ymd(day); return t.m === 1 ? t.y - 1 : t.y; };
 const docDem = new Map<string, Map<number, number>>();
@@ -48,13 +54,17 @@ export interface CountryYear {
   eco: Record<EcoKey, Val<number> | null>;
   /** az ország választási archívumának az évre eső sorai; az archívum országonként 30 sort őriz, a régebbiek kieshettek */ elect: ElectRec[];
 }
-/** A demokráciaindex egy évben: a kezdőév előtt a dokumentált érték, utána a szimuláció évzáró értéke. */
+/**
+ * A demokráciaindex egy évben: a kezdőév előtt a dokumentált érték, utána a szimuláció évzáró értéke. Az évzáró értéket az évkönyv adja: az a január 1-jei események előtt
+ * készül, akárcsak a besorolás és a vezető sora. A `Polity.ser` pillanatképe ugyanazon a napon, de már az események után: az csak évkönyv nélküli évnél (régi mentés) pótolja.
+ */
 export function demAt(w: World, id: string, y: number): Val<number> | null {
   const P = w.countries[id]?.pol; if (!P) return null; const y0 = yr(w.start);
   if (y < y0) { const v = P.src === 'vdem' && y <= (P.y ?? y0) ? docOf(id).get(y) : undefined; return v === undefined ? null : { v, src: 'doc' }; }
   if (y > yr(w.day)) return null; if (y === yr(w.day)) return { v: scores(P.i).dem, src: 'sim' };
+  const b = bookRow(w, id, y); if (b?.dem != null) return { v: b.dem, src: 'sim' };
   for (let i = P.ser.length - 1; i >= 0; i--) { const d = P.ser[i][0]; if (d <= w.start) break; const c = closes(d); if (c === y) return { v: scores(P.ser[i].slice(1).map((x) => x / 100)).dem, src: 'sim' }; if (c < y) break; }
-  const r = bookRow(w, id, y); return r?.dem == null ? null : { v: r.dem, src: 'sim' }; // a mutatósor 90 évet őriz: a régebbi éveket az évkönyv adja
+  return null;
 }
 /** A rezsimtípus egy év végén, a kezdő besorolásból és a váltások naplójából; a kezdőnap előttre nincs (a hatfokú besorolás a modellé). */
 export function regimeAt(w: World, id: string, y: number): Val<number> | null {
@@ -98,9 +108,13 @@ export function endedAbroad(w: World, y: number): { c: string; name: string; bor
 }
 
 // ---------- a játszott ország ----------
-/** egy tisztség viselője egy időszakban; `real`: valós személy (undefined: a személy már nincs a nyilvántartásban); `until` null: hivatalban van */
-export interface Holder { name: string; real?: boolean; since: number; until: number | null; src: Src }
-export interface GovYear { no: number; /** a kormány utolsó miniszterelnöke */ pm: string; /** a kormány miniszterelnökei időrendben (a ciklus közbeni váltásokkal) */ pms: Holder[]; parties: { short: string; color: string }[]; since: number; /** null: hivatalban van */ until: number | null; /** a kormány a kezdőnap előtt alakult: dokumentált */ src: Src; kind?: string }
+/**
+ * Egy tisztség viselője egy időszakban; `real`: valós személy (undefined: a személy már nincs a nyilvántartásban); `until` null: hivatalban van. `seed`: a játék kezdő állapota
+ * kitalált személlyel töltötte be a tisztséget. Az ilyen sor nem dokumentum, és a hivatalba lépésének nincs napja: a `since` a kezdőnap. A `src` a hivatalba lépés forrása: a
+ * pmList és a headList folyamatos sora a szimulált években is `doc`, ha a viselője a kezdőnap óta megszakítás nélkül hivatalban van; kormányonként a govList sorai mondják ki.
+ */
+export interface Holder { name: string; real?: boolean; since: number; until: number | null; src: Src; seed?: true }
+export interface GovYear { no: number; /** a kormány utolsó miniszterelnöke */ pm: string; /** a kormány miniszterelnökei időrendben (a ciklus közbeni váltásokkal) */ pms: Holder[]; parties: { short: string; color: string }[]; since: number; /** null: hivatalban van */ until: number | null; /** `doc`: a kezdőnapon valóban hivatalban lévő kormány, valós kormányfővel */ src: Src; /** a kezdőnapi kormány kitalált kormányfővel: a játék kezdő állapota, a `since` a kezdőnap */ seed?: true; kind?: string }
 export interface PartyYear { id: string; name: string; short: string; color: string; src: Src; /** a játékban alakult: a megalakulás napja */ born: number | null; ended: number | null; from?: string; into?: string; support: Val<number> | null; /** profil az év végén (11 dimenzió, 0…1) és a változása az előző év végéhez képest */ ideo: number[] | null; move: number[] | null }
 export interface HomeYear {
   govs: GovYear[]; /** a kormányfő és az államfő az év végén; null: nincs tárolt név */ pm: Holder | null; head: Holder | null; /** az év végén élő pártok, támogatottság szerint */ parties: PartyYear[]; /** az év során alakult, illetve megszűnt pártok */ rose: PartyYear[]; gone: PartyYear[];
@@ -110,43 +124,67 @@ const tint = (n: Nation, short: string): string => n.parties.find((p) => p.short
 /** a krónika saját mondatainak nevei (politics/life.ts): a régen kilépett szereplők törlődnek, a nevük csak a bejegyzés szövegében marad meg */
 const GOV_TEXT = /^Megalakult (.+?) kormánya(?:: |$)/, PM_TEXT = /^(.+?) az új kormányfő(?:, elődje (.+))?$/, HEAD_TEXT = /^(.+?) az új (?!kormányfő)/;
 const realOf = (n: Nation, id?: string): boolean | undefined => (id && n.actors[id] ? !!n.actors[id].q : undefined);
+/** Igaz, ha a kormány a játszma első kabinetje, már a kezdőnapon működött, és a kormányfő (`pm`: a kabinet első kormányfője) személye a forrásolt adatbázisban szerepel. */
+export function docGov(w: Pick<World, 'focus' | 'scenario' | 'start'>, no: number, pm: string | undefined, since: number): boolean {
+  return no === 1 && !!pm && since <= w.start && w.focus === 'HUN' && (HISTORIC[w.scenario]?.people ?? HU.people).some((p) => p.n === pm);
+}
+/** A kezdőnapon hivatalban lévő: dokumentált, ha valós személy, különben a játék kezdő állapota (a kitalált személyhez nem tartozik dokumentált hivatalba lépés). */
+const atDay0 = (w: World, h: Omit<Holder, 'src' | 'seed'>, doc: boolean): Holder => (doc ? { ...h, src: 'doc' } : { ...h, since: Math.max(h.since, w.start), src: 'sim', seed: true });
 /** A kormányfők időrendje a krónikából. A lezárt kormányok sora (`nation.govs`) csak az utolsó kormányfőt őrzi, a ciklus közbeni váltást a krónika. */
 export function pmList(w: World): Holder[] {
-  if (!isNation(w, w.focus)) return []; const n = w.nation, o: Holder[] = [], g0 = n.govs?.[0] ?? (n.government ? { pm: n.actors[n.government.pm]?.name ?? '', actor: n.government.pm, since: n.government.since } : null);
-  const put = (name: string, actor: string | undefined, d: number): void => { const l = o[o.length - 1]; if (l?.name === name) return; if (l) l.until = d; o.push({ name, real: realOf(n, actor), since: d, until: null, src: d < w.start ? 'doc' : 'sim' }); };
+  if (!isNation(w, w.focus)) return []; const n = w.nation, o: Holder[] = [], g0 = n.govs?.[0] ?? (n.government ? { no: n.government.no, pm: n.actors[n.government.pm]?.name ?? '', actor: n.government.pm, since: n.government.since } : null);
+  const put = (name: string, actor: string | undefined, d: number): void => {
+    const l = o[o.length - 1], h = { name, real: realOf(n, actor), since: d, until: null }; if (l?.name === name) return; if (l) l.until = d;
+    o.push(l || d > w.start ? { ...h, src: 'sim' } : atDay0(w, h, h.real ?? docGov(w, g0!.no, name, d)));
+  };
   const C = (n.chron ?? []).filter((c) => c.kind === 'gov' || c.kind === 'pm'), e0 = C.find((c) => c.kind === 'pm' || c.day !== g0?.since);
   if (g0) { const old = e0?.kind === 'pm' ? PM_TEXT.exec(e0.text)?.[2] : undefined; put(old ?? g0.pm, old ? e0!.actors?.[1] : g0.actor, g0.since); }
   for (const c of C) { const name = (c.kind === 'gov' ? GOV_TEXT : PM_TEXT).exec(c.text)?.[1]; if (name) put(name, c.actors?.[0], c.day); } return o;
 }
 /** Az államfők időrendje a krónikából; az első a kezdőnapon hivatalban lévő. */
 export function headList(w: World): Holder[] {
-  if (!isNation(w, w.focus)) return []; const n = w.nation, c0 = w.countries[w.focus], C = (n.chron ?? []).filter((c) => c.kind === 'head' && HEAD_TEXT.test(c.text)), o: Holder[] = [], first = C.length ? (C[0].actors?.[1] && n.actors[C[0].actors[1]]?.name) || (c0.headQ ? c0.head : undefined) : n.actors[n.president.actor]?.name;
-  if (first) o.push({ name: first, real: C.length ? realOf(n, C[0].actors?.[1]) ?? !!c0.headQ : realOf(n, n.president.actor), since: C.length ? w.start : Math.min(n.president.since, w.day), until: null, src: 'doc' });
+  if (!isNation(w, w.focus)) return []; const n = w.nation, c0 = w.countries[w.focus], C = (n.chron ?? []).filter((c) => c.kind === 'head' && HEAD_TEXT.test(c.text)), o: Holder[] = [], id = C.length ? C[0].actors?.[1] : n.president.actor, name0 = (id && n.actors[id]?.name) || (C.length && c0.headQ ? c0.head : undefined);
+  if (name0) { const real = realOf(n, id) ?? !!c0.headQ; o.push(atDay0(w, { name: name0, real, since: C.length ? w.start : Math.min(n.president.since, w.day), until: null }, real)); }
   for (const c of C) { const l = o[o.length - 1], name = HEAD_TEXT.exec(c.text)![1]; if (l?.name === name) continue; if (l) l.until = c.day; o.push({ name, real: realOf(n, c.actors?.[0]), since: c.day, until: null, src: 'sim' }); } return o;
 }
+/** A játszott ország jegyzőkönyvei, amelyeknek ismert a napja: ahol a kezdőállapot választásának napja nincs betöltve, ott évhez sem köthető. */
+export const datedElections = (w: World): ElectionRecord[] => (archiveOf(w, w.focus)[0]?.noday ? w.nation.elections.filter((e) => e.simulated) : w.nation.elections);
 /** ki töltötte be a tisztséget egy év végén (a folyó évben: ma) */
 export const holderAt = (w: World, l: Holder[], y: number): Holder | null => { const d = Math.min(w.day, dayOf(y, 12, 31)); return l.find((x) => x.since <= d && (x.until === null || x.until > d)) ?? null; };
-/** A játszott ország összes kormánya időrendben; az első a kezdőnapon hivatalban lévő, dokumentált kormány. Amerikai játszmában üres: ott a kormányzást a részletes modell viszi. */
+/**
+ * A játszott ország összes kormánya időrendben. Az első a kezdőnapon hivatalban lévő kormány: dokumentált, ha a kormányfője valós személy (ilyen ma csak a magyar kezdőpontokon van);
+ * máshol a kormányfő kitalált, ezért a kormány a játék kezdő állapota (`seed`). Amerikai játszmában üres: ott a kormányzást a részletes modell viszi.
+ * A `doc` és a `seed` a kormányfőinél is csak ebben az első kormányban állhat: ha ugyanaz a személy a játékban újra kormányt alakít, az a megbízatása már a szimulációé.
+ */
 export function govList(w: World): GovYear[] {
-  if (!isNation(w, w.focus)) return []; const n = w.nation, g = n.government, src = (since: number): Src => (since < w.start ? 'doc' : 'sim'), L = pmList(w), pms = (a: number, b: number | null, name: string): Holder[] => { const l = L.filter((x) => (b === null || x.since < b) && (x.until === null || x.until > a)).map((x) => ({ ...x, since: Math.max(x.since, a), until: b === null ? x.until : Math.min(x.until ?? b, b) })); return l.length ? l : [{ name, since: a, until: b, src: src(a) }]; };
-  const o: GovYear[] = (n.govs ?? []).map((x) => ({ no: x.no, pm: x.pm, pms: pms(x.since, x.until, x.pm), parties: x.parties.map((s) => ({ short: s, color: tint(n, s) })), since: x.since, until: x.until, src: src(x.since) }));
-  if (g) o.push({ no: g.no, pm: n.actors[g.pm]?.name ?? '', pms: pms(g.since, null, n.actors[g.pm]?.name ?? ''), parties: g.parties.map((id) => n.parties.find((p) => p.id === id)).filter((p): p is Party => !!p).map((p) => ({ short: p.short, color: p.color })), since: g.since, until: null, src: src(g.since), ...(g.kind ? { kind: g.kind } : {}) });
+  if (!isNation(w, w.focus)) return []; const n = w.nation, g = n.government, L = pmList(w);
+  const pms = (a: number, b: number | null, name: string, day0: boolean): Holder[] => { const l = L.filter((x) => (b === null || x.since < b) && (x.until === null || x.until > a)).map((x): Holder => { const h: Holder = { ...x, since: Math.max(x.since, a), until: b === null ? x.until : Math.min(x.until ?? b, b) }; if (!day0) { h.src = 'sim'; delete h.seed; } return h; }); return l.length ? l : [{ name, since: a, until: b, src: 'sim' }]; };
+  const row = (x: Pick<GovYear, 'no' | 'pm' | 'parties' | 'since' | 'until' | 'kind'>): GovYear => { const day0 = x.no === 1 && x.since <= w.start, P = pms(x.since, x.until, x.pm, day0), seed = !!P[0].seed; return { ...x, pms: P, since: seed ? w.start : x.since, src: P[0].src, ...(seed ? { seed: true } : {}) }; };
+  const o = (n.govs ?? []).map((x) => row({ no: x.no, pm: x.pm, parties: x.parties.map((s) => ({ short: s, color: tint(n, s) })), since: x.since, until: x.until }));
+  if (g) o.push(row({ no: g.no, pm: n.actors[g.pm]?.name ?? '', parties: g.parties.map((id) => n.parties.find((p) => p.id === id)).filter((p): p is Party => !!p).map((p) => ({ short: p.short, color: p.color })), since: g.since, until: null, ...(g.kind ? { kind: g.kind } : {}) }));
   return o.sort((a, b) => a.since - b.since);
 }
+/** Egy kormány kormányfői egymás után: „Magyar Péter → Nemesi Ernő”; a lezárt kormányok sora csak az utolsót őrzi, ezért a név innen való. */
+export const pmNames = (g: Pick<GovYear, 'pms'>): string => [...new Set(g.pms.map((p) => p.name))].join(' → ');
 export interface PartySpan { p: Party; /** a játékban alakult párt napja; null: a kezdőnapon már működött */ born: number | null; ended: number | null }
 /** A játszott ország pártjainak életútja; a gyűjtősorok kimaradnak. */
 export function partySpans(w: World): PartySpan[] {
   if (!isNation(w, w.focus)) return []; const n = w.nation, born = new Map<string, number>(), y0 = yr(w.start);
   for (const c of n.chron ?? []) if ((c.kind === 'founded' || c.kind === 'split') && c.party && !born.has(c.party)) born.set(c.party, c.day);
-  return n.parties.filter((p) => !isResidual(p) && (p.active || p.ended !== undefined)).map((p) => ({ p, born: born.get(p.id) ?? (p.ideo && p.ideo.hist.length && p.founded > y0 ? p.ideo.hist[0][0] : null), ended: p.active ? null : p.ended ?? null }));
+  // a homokozóban összevont párt `founded` éve az összevonásé, a profiljának első pillanatképe viszont a kezdőnapi: az nem megalakulás
+  return n.parties.filter((p) => !isResidual(p) && (p.active || p.ended !== undefined)).map((p) => ({ p, born: born.get(p.id) ?? (p.ideo && p.ideo.hist.length && p.founded > y0 && p.ideo.hist[0][0] > w.start ? p.ideo.hist[0][0] : null), ended: p.active ? null : p.ended ?? null }));
 }
 /** a havi idősor sorszáma egy év utolsó tárolt hónapjához; −1, ha az évre nincs havi adat. A sorok végét a folyó hónap elseje rögzíti. */
 export function monthIx(w: World, y: number): number {
   const len = w.nation.series.v.gdp?.length ?? 0; if (!len) return -1; const t = ymd(w.day), back = y === t.y ? 0 : (t.y - y) * 12 + (t.m - 12), i = len - 1 - back; if (back < 0 || i < 0) return -1;
   return i;
 }
-/** Egy havi sor évzáró értékei: [év, érték]. */
-export function homeLine(w: World, key: string): [number, number][] { const o: [number, number][] = [], v = w.nation.series.v[key]; if (!v || !isNation(w, w.focus)) return o; for (let y = yr(w.start); y <= yr(w.day); y++) { const i = monthIx(w, y); if (i >= 0 && v[i] !== undefined) o.push([y, v[i]]); } return o; }
+/** A havi sorok mai értéke ugyanabból a mezőből, amelyikből a hónap elsejei rögzítés készül (game/tick.ts: monthly): a folyó év a mai állapot, nem a hónap elsejéé. */
+function todayOf(w: World, key: string): number | undefined {
+  const c = w.countries[w.focus], n = w.nation; return ({ growth: c.eco.growth, infl: c.eco.infl, unemp: c.eco.unemp, debt: c.eco.debt, sat: n.satisfaction, approval: n.approval, pop: c.demo.pop } as Record<string, number | undefined>)[key];
+}
+/** Egy havi sor évzáró értékei: [év, érték]; a folyó évé a mai érték. */
+export function homeLine(w: World, key: string): [number, number][] { const o: [number, number][] = [], v = w.nation.series.v[key]; if (!v || !isNation(w, w.focus)) return o; for (let y = yr(w.start); y <= yr(w.day); y++) { const i = monthIx(w, y); if (i >= 0 && v[i] !== undefined) o.push([y, (y === yr(w.day) ? todayOf(w, key) : undefined) ?? v[i]]); } return o; }
 /** egy párt profilja az év végén: a januári pillanatképből, a folyó évben a mai állapotból; null, ha nincs megőrzött pillanatkép */
 function ideoAt(w: World, p: Party, y: number): number[] | null {
   const X = p.ideo; if (!X) return null; if (y === yr(w.day) && p.active) return X.v.slice();
@@ -154,18 +192,20 @@ function ideoAt(w: World, p: Party, y: number): number[] | null {
 }
 export function homeAt(w: World, y: number): HomeYear | null {
   if (!isNation(w, w.focus)) return null; const n = w.nation, y0 = yr(w.start), sim = y >= y0 && y <= yr(w.day), mi = sim ? monthIx(w, y) : -1;
+  // az összevont párt havi sorát az összevonás visszamenőleg a tagpártok összegére írja át (politics/merge.ts): amíg egy tagpárt külön létezett, a saját értéke levonandó
+  const own = (p: Party): number | undefined => { const v = mi >= 0 ? n.series.v['p:' + p.id]?.[mi] : undefined; return v === undefined || !p.allianceOf?.length ? v : Math.max(0, Math.round((v - n.parties.filter((q) => p.allianceOf!.includes(q.id) && !q.active && q.ended !== undefined && yr(q.ended) > y).reduce((t, q) => t + (own(q) ?? 0), 0)) * 1e4) / 1e4); };
   const row = (s: PartySpan): PartyYear => {
-    const v = mi >= 0 ? n.series.v['p:' + s.p.id]?.[mi] : undefined, a = ideoAt(w, s.p, y), b = a ? ideoAt(w, s.p, y - 1) : null, up = s.born === null || yr(s.born) <= y, on = up && (s.ended === null || yr(s.ended) > y);
+    const v = own(s.p), a = ideoAt(w, s.p, y), b = a ? ideoAt(w, s.p, y - 1) : null, up = s.born === null || yr(s.born) <= y, on = up && (s.ended === null || yr(s.ended) > y);
     return { id: s.p.id, name: s.p.name, short: s.p.short, color: s.p.color, src: s.born === null ? 'doc' : 'sim', born: s.born, ended: s.ended, ...(s.p.from ? { from: s.p.from } : {}), ...(s.p.into ? { into: s.p.into } : {}), support: on && v !== undefined ? { v, src: 'sim' } : null, ideo: a, move: a && b ? a.map((x, i) => x - b[i]) : null };
   };
   const S = sim ? partySpans(w) : [], series: HomeYear['series'] = {};
-  if (mi >= 0) for (const k in n.series.v) if (!k.startsWith('p:') && n.series.v[k][mi] !== undefined) series[k] = { v: n.series.v[k][mi], src: 'sim' };
+  if (mi >= 0) for (const k in n.series.v) if (!k.startsWith('p:') && n.series.v[k][mi] !== undefined) series[k] = { v: (y === yr(w.day) ? todayOf(w, k) : undefined) ?? n.series.v[k][mi], src: 'sim' };
   return {
-    govs: govList(w).filter((g) => yr(g.since) <= y && (g.until === null ? y <= yr(w.day) : yr(g.until) >= y)),
+    govs: govList(w).filter((g) => (sim || g.src === 'doc') && yr(g.since) <= y && (g.until === null ? y <= yr(w.day) : yr(g.until) >= y)),
     pm: holderAt(w, pmList(w), y), head: holderAt(w, headList(w), y),
     parties: S.filter((s) => (s.born === null || yr(s.born) <= y) && (s.ended === null || yr(s.ended) > y)).map(row).sort((a, b) => (b.support?.v ?? 0) - (a.support?.v ?? 0)),
     rose: S.filter((s) => s.born !== null && yr(s.born) === y).map(row), gone: S.filter((s) => s.ended !== null && yr(s.ended) === y).map(row),
-    elections: n.elections.filter((e) => yr(e.day) === y), chron: (n.chron ?? []).filter((c) => yr(c.day) === y), series,
+    elections: datedElections(w).filter((e) => yr(e.day) === y), chron: (n.chron ?? []).filter((c) => yr(c.day) === y), series,
   };
 }
 
@@ -178,7 +218,7 @@ export interface WorldYear {
 const memo = new WeakMap<World, { key: string; m: Map<number, WorldYear> }>();
 /** A világ egy évben; null, ha az évről semmilyen adat nincs. Az eredmény a világ változásáig gyorsítótárból jön: a hívó nem módosíthatja. */
 export function worldAt(w: World, y: number): WorldYear | null {
-  const H = historyOf(w); if (y < H.first || y > H.last) return null; const key = `${w.id}|${w.day}|${w.nation.seq}`; let c = memo.get(w); if (!c || c.key !== key) { c = { key, m: new Map() }; memo.set(w, c); }
+  const H = historyOf(w); if (y < H.first || y > H.last) return null; const key = revOf(w); let c = memo.get(w); if (!c || c.key !== key) { c = { key, m: new Map() }; memo.set(w, c); }
   const hit = c.m.get(y); if (hit) return hit;
   const countries: Record<string, CountryYear> = {}, counts = REGIMES.map(() => 0), changes: Change[] = [];
   for (const id of Object.keys(w.countries)) { const q = countryAt(w, id, y)!; countries[id] = q; if (!ROW.get(id)?.sov) continue; if (q.regime) counts[q.regime.v]++; changes.push(...q.changes); }
@@ -188,10 +228,10 @@ export function worldAt(w: World, y: number): WorldYear | null {
 const hist = new WeakMap<World, { key: string; h: History }>();
 /** Mely évek vannak meg, milyen fajta adatokkal és honnan. */
 export function historyOf(w: World): History {
-  const key = `${w.id}|${w.day}|${w.yb?.r.length ?? 0}|${w.nation.seq}`, c = hist.get(w); if (c?.key === key) return c.h;
+  const key = `${revOf(w)}|${w.yb?.r.length ?? 0}`, c = hist.get(w); if (c?.key === key) return c.h;
   const start = yr(w.start), last = yr(w.day); let a = Infinity, b = -Infinity;
   for (const x of Object.values(w.countries)) if (x.pol?.src === 'vdem') for (const y of docOf(x.id).keys()) if (y < start && y <= (x.pol.y ?? start)) { if (y < a) a = y; if (y > b) b = y; }
-  const doc: [number, number] | null = b >= a ? [a, b] : null, book = ybYears(w), N = isNation(w, w.focus), n = w.nation, G = govList(w), elect = new Set(N ? n.elections.map((e) => yr(e.day)) : []), ch = new Set(N ? (n.chron ?? []).map((e) => yr(e.day)) : []), ideo = new Set<number>();
+  const doc: [number, number] | null = b >= a ? [a, b] : null, book = ybYears(w), N = isNation(w, w.focus), n = w.nation, G = govList(w), elect = new Set(N ? datedElections(w).map((e) => yr(e.day)) : []), ch = new Set(N ? (n.chron ?? []).map((e) => yr(e.day)) : []), ideo = new Set<number>();
   if (N) for (const p of n.parties) for (const r of p.ideo?.hist ?? []) ideo.add(closes(r[0])); if (N) ideo.add(last);
   const first = Math.min(doc?.[0] ?? start, start), years: YearInfo[] = [];
   for (let y = first; y <= last; y++) {
@@ -207,11 +247,12 @@ export type MarkKind = 'el' | 'gov' | 'reg' | 'party';
 export interface Mark { k: MarkKind; d: number; y: number; t: string; color?: string; src: Src }
 /** Az időrend kiemelt pontjai: a játszott ország parlamenti és államfőválasztásai, kormányváltásai, pártalakulásai és -megszűnései, valamint a saját rezsimváltásai. */
 export function marksOf(w: World, hu = true): Mark[] {
-  const o: Mark[] = [], src = (d: number): Src => (d < w.start ? 'doc' : 'sim'), add = (k: MarkKind, d: number, t: string, color?: string): void => { o.push({ k, d, y: yr(d), t, src: src(d), ...(color ? { color } : {}) }); };
+  const o: Mark[] = [], add = (k: MarkKind, d: number, t: string, color?: string, src: Src = d < w.start ? 'doc' : 'sim'): void => { o.push({ k, d, y: yr(d), t, src, ...(color ? { color } : {}) }); };
   for (const x of changesOf(w, w.focus)) add('reg', x.d, `${REGIMES[x.from].short} → ${REGIMES[x.to].short}`);
   if (isNation(w, w.focus)) {
-    const n = w.nation; for (const e of n.elections) if (e.kind === 'parliament' || e.kind === 'president') add('el', e.day, e.kind === 'parliament' ? (hu ? 'parlamenti választás' : 'parliamentary election') : hu ? 'államfőválasztás' : 'presidential election');
-    for (const g of govList(w)) { add('gov', g.since, g.pms[0].name + (hu ? ' kormánya' : ' government') + (g.parties.length ? ': ' + g.parties.map((p) => p.short).join(', ') : ''), g.parties[0]?.color); }
+    for (const e of datedElections(w)) if (e.kind === 'parliament' || e.kind === 'president') add('el', e.day, (e.kind === 'parliament' ? (hu ? 'parlamenti választás' : 'parliamentary election') : hu ? 'államfőválasztás' : 'presidential election') + (estimatedSeats(e) ? (hu ? ' (becsült adat)' : ' (estimate)') : ''));
+    // a játék kezdő állapotához tartozó kormány nem a kezdőnapon alakult, és az igazi kezdete nem tárolt adat: nincs hova jelölőt tenni
+    for (const g of govList(w)) if (!g.seed) add('gov', g.since, g.pms[0].name + (hu ? ' kormánya' : ' government') + (g.parties.length ? ': ' + g.parties.map((p) => p.short).join(', ') : ''), g.parties[0]?.color, g.src);
     for (const s of partySpans(w)) { if (s.born !== null) add('party', s.born, (hu ? 'megalakult: ' : 'founded: ') + s.p.short, s.p.color); if (s.ended !== null) add('party', s.ended, (hu ? 'megszűnt: ' : 'ended: ') + s.p.short, s.p.color); }
   } else if (w.us) for (const h of w.us.el.hist) if (h.k === 'pres' || h.k === 'mid') add('el', h.d, h.k === 'pres' ? (hu ? 'elnökválasztás' : 'presidential election') : hu ? 'félidős választás' : 'midterm election');
   return o.sort((a, b) => a.d - b.d);

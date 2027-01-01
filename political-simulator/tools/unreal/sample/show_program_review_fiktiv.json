@@ -17,7 +17,7 @@
  "channel": "Meridián",
  "title": "Évkönyv 2030",
  "date": "2030-12-31",
- "duration": 133,
+ "duration": 144,
  "set": "interview",
  "parties": [
   {
@@ -225,8 +225,8 @@
    "t": 36.93,
    "dur": 10.91,
    "speaker": 1,
-   "text": "Az előző, 2026-es választáshoz képest a legtöbbet ez a párt nyert: Akác, 31 mandátumot. A legtöbbet ez a párt veszített: Menta Fórum, 25 mandátumot.",
-   "say": "Az előző, kétezer-huszonhat-es választáshoz képest a legtöbbet ez a párt nyert: Akác, harmincegy mandátumot. A legtöbbet ez a párt veszített: Menta Fórum, huszonöt mandátumot.",
+   "text": "Az előző, 2026-os választáshoz képest a legtöbbet ez a párt nyert: Akác, 31 mandátumot. A legtöbbet ez a párt veszített: Menta Fórum, 25 mandátumot.",
+   "say": "Az előző, kétezer-huszonhat-os választáshoz képest a legtöbbet ez a párt nyert: Akác, harmincegy mandátumot. A legtöbbet ez a párt veszített: Menta Fórum, huszonöt mandátumot.",
    "lowerName": "Torday Kristóf",
    "lowerRole": "politikai elemző",
    "screen": "bars",
@@ -534,48 +534,48 @@
    "lowerName": "Hernádi Beáta",
    "lowerRole": "műsorvezető",
    "screen": "bars",
-   "title": "A pártok támogatottsága 2030 elején és végén",
-   "sub": "az év végén; változás ehhez képest: az év elején",
+   "title": "A pártok támogatottsága, 2030",
+   "sub": "2030. december 1.; változás ehhez képest: 2030. január 1. · havi adatok",
    "cards": [
     {
      "label": "Akác",
-     "value": "67,3%",
-     "note": "az év elején: 66,8%"
+     "value": "63,9%",
+     "note": "2030. január 1.: 67,4%"
     },
     {
      "label": "Menta Fórum",
-     "value": "26,3%",
-     "note": "az év elején: 26,0%"
+     "value": "30,0%",
+     "note": "2030. január 1.: 25,5%"
     },
     {
      "label": "Nyír",
-     "value": "6,3%",
-     "note": "az év elején: 7,1%"
+     "value": "6,0%",
+     "note": "2030. január 1.: 7,1%"
     }
    ],
    "chart": {
     "kind": "bars",
-    "title": "A pártok támogatottsága 2030 elején és végén",
-    "note": "az év végén; változás ehhez képest: az év elején",
+    "title": "A pártok támogatottsága, 2030",
+    "note": "2030. december 1.; változás ehhez képest: 2030. január 1. · havi adatok",
     "unit": "%",
     "rows": [
      {
       "label": "Akác",
       "color": "#8fae4a",
-      "value": 67.32,
-      "delta": 0.47
+      "value": 63.92,
+      "delta": -3.44
      },
      {
       "label": "Menta Fórum",
       "color": "#6d8fe8",
-      "value": 26.33,
-      "delta": 0.32
+      "value": 30.05,
+      "delta": 4.56
      },
      {
       "label": "Nyír",
       "color": "#9a6fd0",
-      "value": 6.35,
-      "delta": -0.79
+      "value": 6.03,
+      "delta": -1.12
      }
     ]
    },
@@ -585,55 +585,55 @@
   },
   {
    "t": 77.75,
-   "dur": 9.25,
+   "dur": 14.22,
    "speaker": 1,
-   "text": "Egyik párt sem erősödött számottevően. Komoly visszaesést egyik pártnál sem mértünk. Az év végén az élen Akác áll 67,3%-kal.",
-   "say": "Egyik párt sem erősödött számottevően. Komoly visszaesést egyik pártnál sem mértünk. Az év végén az élen Akác áll hatvanhét egész három tized százalékkal.",
+   "text": "A legtöbbet ez a párt erősödött: Menta Fórum, 4,6 százalékponttal, 30,0%-ra. A legnagyobb vesztes Akác: 3,4 százalékpontot veszített, és 63,9%-on állt. December elején az élen Akác állt 63,9%-kal.",
+   "say": "A legtöbbet ez a párt erősödött: Menta Fórum, négy egész hat tized százalékponttal, harminc egész nulla tized százalékra. A legnagyobb vesztes Akác: három egész négy tized százalékpontot veszített, és hatvanhárom egész kilenc tized százalékon állt. December elején az élen Akác állt hatvanhárom egész kilenc tized százalékkal.",
    "lowerName": "Torday Kristóf",
    "lowerRole": "politikai elemző",
    "screen": "bars",
-   "title": "A pártok támogatottsága 2030 elején és végén",
-   "sub": "az év végén; változás ehhez képest: az év elején",
+   "title": "A pártok támogatottsága, 2030",
+   "sub": "2030. december 1.; változás ehhez képest: 2030. január 1. · havi adatok",
    "cards": [
     {
      "label": "Akác",
-     "value": "67,3%",
-     "note": "az év elején: 66,8%"
+     "value": "63,9%",
+     "note": "2030. január 1.: 67,4%"
     },
     {
      "label": "Menta Fórum",
-     "value": "26,3%",
-     "note": "az év elején: 26,0%"
+     "value": "30,0%",
+     "note": "2030. január 1.: 25,5%"
     },
     {
      "label": "Nyír",
-     "value": "6,3%",
-     "note": "az év elején: 7,1%"
+     "value": "6,0%",
+     "note": "2030. január 1.: 7,1%"
     }
    ],
    "chart": {
     "kind": "bars",
-    "title": "A pártok támogatottsága 2030 elején és végén",
-    "note": "az év végén; változás ehhez képest: az év elején",
+    "title": "A pártok támogatottsága, 2030",
+    "note": "2030. december 1.; változás ehhez képest: 2030. január 1. · havi adatok",
     "unit": "%",
     "rows": [
      {
       "label": "Akác",
       "color": "#8fae4a",
-      "value": 67.32,
-      "delta": 0.47
+      "value": 63.92,
+      "delta": -3.44
      },
      {
       "label": "Menta Fórum",
       "color": "#6d8fe8",
-      "value": 26.33,
-      "delta": 0.32
+      "value": 30.05,
+      "delta": 4.56
      },
      {
       "label": "Nyír",
       "color": "#9a6fd0",
-      "value": 6.35,
-      "delta": -0.79
+      "value": 6.03,
+      "delta": -1.12
      }
     ]
    },
@@ -642,11 +642,11 @@
    "place": "studio"
   },
   {
-   "t": 87,
-   "dur": 8.56,
+   "t": 91.97,
+   "dur": 11.32,
    "speaker": 0,
-   "text": "A két legerősebb párt görbéje hónapról hónapra: az évet 66,8% és 26,0% körül kezdték, 67,3% és 26,3% körül zárták.",
-   "say": "A két legerősebb párt görbéje hónapról hónapra: az évet hatvanhat egész nyolc tized százalék és huszonhat egész nulla tized százalék körül kezdték, hatvanhét egész három tized százalék és huszonhat egész három tized százalék körül zárták.",
+   "text": "A két legerősebb párt görbéje hónapról hónapra. Akác, január elején 67,4%, december elején 63,9%. Menta Fórum, január elején 25,5%, december elején 30,0%.",
+   "say": "A két legerősebb párt görbéje hónapról hónapra. Akác, január elején hatvanhét egész négy tized százalék, december elején hatvanhárom egész kilenc tized százalék. Menta Fórum, január elején huszonöt egész öt tized százalék, december elején harminc egész nulla tized százalék.",
    "lowerName": "Hernádi Beáta",
    "lowerRole": "műsorvezető",
    "screen": "line",
@@ -655,12 +655,12 @@
    "cards": [
     {
      "label": "Akác",
-     "value": "67,3%",
+     "value": "63,9%",
      "note": ""
     },
     {
      "label": "Menta Fórum",
-     "value": "26,3%",
+     "value": "30,0%",
      "note": ""
     }
    ],
@@ -670,6 +670,7 @@
     "note": "Akác (és Menta Fórum) · támogatottság, havi adatok",
     "unit": "%",
     "points": [
+     67.36,
      66.85,
      69.3,
      70.12,
@@ -680,9 +681,7 @@
      66.09,
      65.15,
      64.45,
-     63.92,
-     66.06,
-     67.32
+     63.92
     ],
     "from": "2030-01-01",
     "series": [
@@ -690,6 +689,7 @@
       "label": "Menta Fórum",
       "color": "#6d8fe8",
       "points": [
+       25.49,
        26.01,
        24.71,
        25.6,
@@ -700,9 +700,7 @@
        28.04,
        29.17,
        29.81,
-       30.05,
-       27.81,
-       26.33
+       30.05
       ]
      }
     ]
@@ -712,7 +710,7 @@
    "place": "studio"
   },
   {
-   "t": 95.56,
+   "t": 103.29,
    "dur": 2.77,
    "speaker": 0,
    "text": "Milyen éve volt a gazdaságnak?",
@@ -720,61 +718,31 @@
    "lowerName": "Hernádi Beáta",
    "lowerRole": "műsorvezető",
    "screen": "line",
-   "title": "Gazdasági növekedés, éves",
-   "sub": "",
+   "title": "2030 gazdasága",
+   "sub": "havi adatok",
    "cards": [
     {
-     "label": "Most",
-     "value": "4,5%",
+     "label": "Növekedés",
+     "value": "4,0%",
      "note": ""
     },
     {
-     "label": "Az időszak elején",
-     "value": "1,7%",
-     "note": "2027-01-01"
+     "label": "Infláció",
+     "value": "2,4%",
+     "note": ""
+    },
+    {
+     "label": "Munkanélküliség",
+     "value": "4,2%",
+     "note": ""
     }
    ],
    "chart": {
     "kind": "line",
-    "title": "Gazdasági növekedés, éves",
-    "note": "",
+    "title": "2030 gazdasága",
+    "note": "Növekedés (és Infláció, Munkanélküliség) · havi adatok",
     "unit": "%",
     "points": [
-     1.652,
-     1.235,
-     2.114,
-     2.038,
-     2.022,
-     1.514,
-     0.579,
-     0.673,
-     0.571,
-     1.54,
-     1.227,
-     0.075,
-     0.249,
-     0.152,
-     0.831,
-     1.104,
-     1.295,
-     1.407,
-     0.813,
-     0.544,
-     0.547,
-     0.229,
-     0.946,
-     0.293,
-     0.477,
-     1.107,
-     2.177,
-     3.13,
-     3.286,
-     3.284,
-     2.893,
-     2.779,
-     3.016,
-     3.36,
-     3.122,
      4.453,
      4.635,
      4.573,
@@ -786,63 +754,7 @@
      2.639,
      3.147,
      2.887,
-     4.047,
-     4.877,
-     4.532
-    ],
-    "from": "2027-01-01"
-   },
-   "fullscreen": false,
-   "camera": "CAM_TWO",
-   "place": "studio"
-  },
-  {
-   "t": 98.33,
-   "dur": 10.01,
-   "speaker": 1,
-   "text": "A növekedés az év elején 4,6%, a végén 4,5% volt. Az infláció 1,9%-ról 2,3%-ra emelkedett, a munkanélküliség 4,8%-ról 4,1%-ra csökkent.",
-   "say": "A növekedés az év elején négy egész hat tized százalék, a végén négy egész öt tized százalék volt. Az infláció egy egész kilenc tized százalékról kettő egész három tized százalékra emelkedett, a munkanélküliség négy egész nyolc tized százalékról négy egész egy tized százalékra csökkent.",
-   "lowerName": "Torday Kristóf",
-   "lowerRole": "politikai elemző",
-   "screen": "line",
-   "title": "2030 gazdasága",
-   "sub": "havi adatok",
-   "cards": [
-    {
-     "label": "Növekedés",
-     "value": "4,5%",
-     "note": ""
-    },
-    {
-     "label": "Infláció",
-     "value": "2,3%",
-     "note": ""
-    },
-    {
-     "label": "Munkanélküliség",
-     "value": "4,1%",
-     "note": ""
-    }
-   ],
-   "chart": {
-    "kind": "line",
-    "title": "2030 gazdasága",
-    "note": "Növekedés (és Infláció, Munkanélküliség) · havi adatok",
-    "unit": "%",
-    "points": [
-     4.635,
-     4.573,
-     4.353,
-     4.104,
-     3.926,
-     4.042,
-     3.396,
-     2.639,
-     3.147,
-     2.887,
-     4.047,
-     4.877,
-     4.532
+     4.047
     ],
     "from": "2030-01-01",
     "series": [
@@ -850,6 +762,7 @@
       "label": "Infláció",
       "color": "#e76624",
       "points": [
+       1.89,
        1.927,
        1.922,
        1.965,
@@ -860,15 +773,14 @@
        1.864,
        1.996,
        1.948,
-       2.364,
-       2.338,
-       2.327
+       2.364
       ]
      },
      {
       "label": "Munkanélküliség",
       "color": "#338ced",
       "points": [
+       4.913,
        4.822,
        4.732,
        4.649,
@@ -879,9 +791,98 @@
        4.364,
        4.328,
        4.303,
-       4.238,
-       4.143,
-       4.06
+       4.238
+      ]
+     }
+    ]
+   },
+   "fullscreen": false,
+   "camera": "CAM_TWO",
+   "place": "studio"
+  },
+  {
+   "t": 106.06,
+   "dur": 10.63,
+   "speaker": 1,
+   "text": "A növekedés január elején 4,5%, december elején 4,0% volt. Az infláció 1,9%-ról 2,4%-ra emelkedett, a munkanélküliség 4,9%-ról 4,2%-ra csökkent.",
+   "say": "A növekedés január elején négy egész öt tized százalék, december elején négy egész nulla tized százalék volt. Az infláció egy egész kilenc tized százalékról kettő egész négy tized százalékra emelkedett, a munkanélküliség négy egész kilenc tized százalékról négy egész kettő tized százalékra csökkent.",
+   "lowerName": "Torday Kristóf",
+   "lowerRole": "politikai elemző",
+   "screen": "line",
+   "title": "2030 gazdasága",
+   "sub": "havi adatok",
+   "cards": [
+    {
+     "label": "Növekedés",
+     "value": "4,0%",
+     "note": ""
+    },
+    {
+     "label": "Infláció",
+     "value": "2,4%",
+     "note": ""
+    },
+    {
+     "label": "Munkanélküliség",
+     "value": "4,2%",
+     "note": ""
+    }
+   ],
+   "chart": {
+    "kind": "line",
+    "title": "2030 gazdasága",
+    "note": "Növekedés (és Infláció, Munkanélküliség) · havi adatok",
+    "unit": "%",
+    "points": [
+     4.453,
+     4.635,
+     4.573,
+     4.353,
+     4.104,
+     3.926,
+     4.042,
+     3.396,
+     2.639,
+     3.147,
+     2.887,
+     4.047
+    ],
+    "from": "2030-01-01",
+    "series": [
+     {
+      "label": "Infláció",
+      "color": "#e76624",
+      "points": [
+       1.89,
+       1.927,
+       1.922,
+       1.965,
+       1.838,
+       1.782,
+       2.056,
+       1.993,
+       1.864,
+       1.996,
+       1.948,
+       2.364
+      ]
+     },
+     {
+      "label": "Munkanélküliség",
+      "color": "#338ced",
+      "points": [
+       4.913,
+       4.822,
+       4.732,
+       4.649,
+       4.574,
+       4.505,
+       4.432,
+       4.384,
+       4.364,
+       4.328,
+       4.303,
+       4.238
       ]
      }
     ]
@@ -891,11 +892,11 @@
    "place": "studio"
   },
   {
-   "t": 108.34,
-   "dur": 5.11,
+   "t": 116.69,
+   "dur": 7.04,
    "speaker": 1,
-   "text": "A kormány elfogadottsága 64 százalékról 64 százalékra változott.",
-   "say": "A kormány elfogadottsága hatvannégy százalékról hatvannégy százalékra változott.",
+   "text": "A kormány elfogadottsága január elején 65, december elején 63 százalék volt, vagyis romlott.",
+   "say": "A kormány elfogadottsága január elején hatvanöt, december elején hatvanhárom százalék volt, vagyis romlott.",
    "lowerName": "Torday Kristóf",
    "lowerRole": "politikai elemző",
    "screen": "line",
@@ -904,12 +905,12 @@
    "cards": [
     {
      "label": "Most",
-     "value": "63,8%",
+     "value": "63,2%",
      "note": ""
     },
     {
      "label": "Az időszak elején",
-     "value": "64,4%",
+     "value": "64,7%",
      "note": "2030-01-01"
     }
    ],
@@ -919,6 +920,7 @@
     "note": "havi adatok",
     "unit": "%",
     "points": [
+     64.7179,
      64.3917,
      64.7994,
      65.6297,
@@ -929,9 +931,7 @@
      65.0663,
      64.374,
      63.8836,
-     63.1798,
-     63.2739,
-     63.8069
+     63.1798
     ],
     "from": "2030-01-01"
    },
@@ -940,7 +940,7 @@
    "place": "studio"
   },
   {
-   "t": 113.45,
+   "t": 123.73,
    "dur": 3.73,
    "speaker": 0,
    "text": "Hogyan foglalná össze egy mondatban az évet?",
@@ -957,7 +957,7 @@
    "place": "studio"
   },
   {
-   "t": 117.18,
+   "t": 127.46,
    "dur": 8.63,
    "speaker": 1,
    "text": "A választás éve volt: a szavazók újraosztották a lapokat. A következő országgyűlési választásig 1155 nap van hátra.",
@@ -1015,7 +1015,7 @@
    "place": "studio"
   },
   {
-   "t": 125.81,
+   "t": 136.09,
    "dur": 5.11,
    "speaker": 0,
    "text": "Köszönöm az elemzést, önöknek pedig a figyelmet. Viszontlátásra!",
