@@ -1,20 +1,22 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
 import { pageNames, chapters } from '../lib/chapters';
 import { MotionSwitch } from '@/motion/Motion';
 import { doors, DoorLink } from './education/Doors';
+import { name, ui } from '@/i18n';
+import { keepPlace } from '@/i18n/place';
 
-function Monogram() {
+function Monogram({ lang }) {
   return (
     <span className="identity" aria-hidden="true">
       <svg className="monogram" viewBox="0 0 52 43" fill="none">
         <path d="M4 3h12M9 3v36M4 39h12M9 25 31 3m-7 0h12M16 19l17 20m-7 0h13" />
         <path d="M26 4h9c13 0 14 15 2 17 16 0 15 18 0 18h-4M30 7v11m0 7v5" />
       </svg>
-      <span>KIS BENEDEK</span>
+      <span>{name(lang).toUpperCase()}</span>
     </span>
   );
 }
@@ -27,7 +29,8 @@ function SiteHeader({ lang }) {
   let b = useRef(null);
   let j = useRef(null);
   let g = useRef(null);
-  let w = lang === 'hu';
+  let words = ui(lang);
+  let router = useRouter();
   useEffect(() => {
     o(false);
     u(false);
@@ -79,10 +82,10 @@ function SiteHeader({ lang }) {
       }}
     >
       <div className="header-inner site-width">
-        <Link prefetch={false} href={`/${lang}`} className="brand-link" aria-label={w ? 'Kis Benedek – kezdőlap' : 'Kis Benedek – home'} onClick={x}>
-          <Monogram />
+        <Link prefetch={false} href={`/${lang}`} className="brand-link" aria-label={`${name(lang)} – ${words.nav.homeOf}`} onClick={x}>
+          <Monogram lang={lang} />
         </Link>
-        <nav className="desktop-nav" aria-label={w ? 'Fő navigáció' : 'Main navigation'}>
+        <nav className="desktop-nav" aria-label={words.nav.main}>
           <div className="universe-nav">
             <button
               type="button"
@@ -101,14 +104,14 @@ function SiteHeader({ lang }) {
                   <Link prefetch={false} href={`/${lang}/${t.id}`} onClick={x} key={t.id}>
                     <span className="menu-number">0{n + 1}</span>
                     <span>
-                      {t.title}
+                      {t.title[lang]}
                       <small>{t[lang]}</small>
                     </span>
                     <ArrowUpRight size={15} />
                   </Link>
                 ))}
                 <Link prefetch={false} href={`/${lang}#universe`} className="menu-overview" onClick={x}>
-                  {w ? 'Összes fejezet' : 'All chapters'}
+                  {words.nav.allChapters}
                   <span aria-hidden="true">↗</span>
                 </Link>
               </div>
@@ -132,7 +135,7 @@ function SiteHeader({ lang }) {
               aria-controls="irz-menu"
             >
               <span>
-                IRZ<span className="irz-word"> · {w ? 'Belépés' : 'Sign in'}</span>
+                IRZ<span className="irz-word"> · {words.nav.signIn}</span>
               </span>
               <ChevronDown size={12} aria-hidden="true" />
             </button>
@@ -145,13 +148,13 @@ function SiteHeader({ lang }) {
                   </DoorLink>
                 ))}
                 <Link prefetch={false} href={`/${lang}/education/irz`} className="menu-overview" onClick={x}>
-                  {w ? 'Mi az IRZ? Kipróbálom' : 'What is IRZ? Try it'}
+                  {words.nav.whatIsIrz}
                   <span aria-hidden="true">↗</span>
                 </Link>
               </div>
             )}
           </div>
-          <div className="languages" aria-label={w ? 'Nyelvválasztás' : 'Choose language'}>
+          <div className="languages" role="group" aria-label={words.language.choose}>
             {['hu', 'en'].map((n, s) => (
               <span key={n}>
                 {s === 1 && (
@@ -161,6 +164,7 @@ function SiteHeader({ lang }) {
                 )}
                 <Link
                   prefetch={false}
+                  scroll={false}
                   className={lang === n ? 'active' : ''}
                   lang={n}
                   hrefLang={n}
@@ -168,10 +172,13 @@ function SiteHeader({ lang }) {
                   aria-label={n === 'hu' ? 'HU – Magyar' : 'EN – English'}
                   aria-current={n === lang ? 'true' : undefined}
                   onClick={(e) => {
-                    if (location.search || location.hash) {
-                      e.preventDefault();
-                      location.assign((t || '/hu').replace(/^\/(hu|en)(?=\/|$)/, `/${n}`) + location.search + location.hash);
-                    }
+                    // The same page in the other language, with everything the address says (what is open, what
+                    // is searched for) and at the same place: see i18n/place.js. A new tab is the visitor's own choice.
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+                    e.preventDefault();
+                    if (n === lang) return;
+                    keepPlace();
+                    router.push((t || '/hu').replace(/^\/(hu|en)(?=\/|$)/, `/${n}`) + '/' + location.search + location.hash, { scroll: false });
                   }}
                 >
                   {n.toUpperCase()}
@@ -185,7 +192,7 @@ function SiteHeader({ lang }) {
             ref={j}
             aria-expanded={l}
             aria-controls="mobile-nav"
-            aria-label={l ? (w ? 'Menü bezárása' : 'Close menu') : w ? 'Menü megnyitása' : 'Open menu'}
+            aria-label={l ? words.nav.closeMenu : words.nav.openMenu}
             onClick={() => (x(), u(!l))}
           >
             {l ? <X /> : <Menu />}
@@ -193,7 +200,7 @@ function SiteHeader({ lang }) {
         </div>
       </div>
       {l && (
-        <nav id="mobile-nav" className="mobile-nav" aria-label={w ? 'Mobil navigáció' : 'Mobile navigation'}>
+        <nav id="mobile-nav" className="mobile-nav" aria-label={words.nav.menu}>
           <Link prefetch={false} className="mobile-overview" href={`/${lang}#universe`} onClick={x}>
             {pageNames[lang].home}
             <ArrowUpRight size={16} />
@@ -202,7 +209,7 @@ function SiteHeader({ lang }) {
             {chapters.map((t, n) => (
               <Link prefetch={false} href={`/${lang}/${t.id}`} onClick={x} style={{ '--n': n }} key={t.id}>
                 <small>0{n + 1}</small>
-                {t.title}
+                {t.title[lang]}
               </Link>
             ))}
           </div>

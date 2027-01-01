@@ -25,6 +25,11 @@ await Promise.all([
   run(site, 'npx', ['next', 'build']),
   run(app, 'npx', ['vite', 'build', '--outDir', 'dist-portal', '--emptyOutDir'], { IRZ_BASE: '/irz/', VITE_SITE: '/' }),
 ]);
+// An unknown address under /hu/ or /en/ gets that language's own page: the host shows the nearest 404.html.
+for (const lang of ['hu', 'en']) {
+  await cp(`${site}/out/${lang}/lost/index.html`, `${site}/out/${lang}/404.html`);
+  await rm(`${site}/out/${lang}/lost`, { recursive: true });
+}
 await rm(`${site}/out/irz`, { recursive: true, force: true });
 await cp(`${app}/dist-portal`, `${site}/out/irz`, { recursive: true });
 

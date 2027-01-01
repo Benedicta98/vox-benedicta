@@ -1,12 +1,10 @@
 import minuet from '@/content/minuet.json';
+import { pick, say, ui } from '@/i18n';
 
-const LEVELS = {
-  frame: ['Harmóniaváz', 'Harmonic frame'],
-  tune: ['Dallam és basszus', 'Melody and bass'],
-  full: ['Eredeti kotta', 'Original score'],
-};
+/* The three levels of the demo, from the harmonic outline to the original; their names are words of the interface. */
+const LEVELS = { frame: 'levelOutline', tune: 'levelTune', full: 'levelFull' };
 export const levels = Object.keys(LEVELS);
-export const levelName = (k, l) => LEVELS[k][l === 'hu' ? 0 : 1];
+export const levelName = (k, lang) => ui(lang).label.music[LEVELS[k]];
 export const notesOf = (level) => minuet.wide[level].notes;
 
 /**
@@ -15,6 +13,7 @@ export const notesOf = (level) => minuet.wide[level].notes;
  */
 export default function Score({ level, lang, beat = null, marks = [], fingers = [], zone = null, onBar, barLabel }) {
   const bar = beat === null ? -1 : Math.floor(beat / 3);
+  const work = `Christian Petzold: ${pick(lang)('G-dúr menüett', 'Minuet in G major')}, ${say(ui(lang).label.music.bars, { a: 1, b: 8 })}`;
   return ['wide', 'narrow'].map((size) => {
     const s = minuet[size][level];
     const [x0, , ,] = s.bars[0];
@@ -26,11 +25,7 @@ export default function Score({ level, lang, beat = null, marks = [], fingers = 
           width={s.w}
           height={Math.round(s.h)}
           loading="lazy"
-          alt={
-            lang === 'hu'
-              ? `Christian Petzold: G-dúr menüett, 1–8. ütem. ${levelName(level, lang)}.`
-              : `Christian Petzold: Minuet in G major, bars 1–8. ${levelName(level, lang)}.`
-          }
+          alt={`${work}. ${levelName(level, lang)}.`}
         />
         <svg viewBox={`0 0 ${s.w} ${s.h}`} aria-hidden="true">
           {zone &&

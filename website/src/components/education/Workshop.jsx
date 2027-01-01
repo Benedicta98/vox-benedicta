@@ -1,12 +1,14 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Play, Square } from 'lucide-react';
-import { pick } from '@/lib/site';
+import { pick, say, ui } from '@/i18n';
+import { useAddress } from '@/lib/keep';
 import { Dot, order, perspectives } from './Rosette';
 import Score, { levelName, levels, notesOf } from './Score';
 import { usePlayer } from './usePlayer';
 
 /* The same eight bars from four sides. The harmony of each bar is the one the platform's sample score uses. */
+const COMPOSER = 'Christian Petzold';
 const HARMONY = ['G', 'G', 'C', 'G', 'D7', 'G', 'D', 'D7'];
 const ROLE = { G: 'T', C: 'S', D: 'D', D7: 'D', Am: 'S', 'F♯ø': 'D' };
 const VOICES = { G: [55, 59, 62], C: [48, 55, 64], D: [50, 57, 66], D7: [50, 60, 66], Am: [57, 60, 64], 'F♯ø': [54, 57, 60, 64] };
@@ -31,11 +33,16 @@ const FINGERS = [
   [11, 1],
 ];
 
-function PlayButton({ playing, onPlay, onStop, t, label }) {
+/** A label at the head of a button or a line; inside a sentence it stands in lower case. */
+const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const small = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+
+function PlayButton({ playing, onPlay, onStop, lang, label }) {
+  const w = ui(lang);
   return (
     <button type="button" className="lab-button edu-play" onClick={playing ? onStop : onPlay}>
       {playing ? <Square size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-      {playing ? t('Megállítom', 'Stop') : (label ?? t('Meghallgatom', 'Listen'))}
+      {playing ? w.action.stop : (label ?? w.action.listen)}
     </button>
   );
 }
@@ -55,8 +62,8 @@ function Switch({ label, options, value, onChange }) {
   );
 }
 
-function PlayView({ lang, t }) {
-  const [level, setLevel] = useState('tune');
+function PlayView({ lang, t, level, setLevel }) {
+  const w = ui(lang);
   const [bpm, setBpm] = useState(80);
   const { beat, playing, play, stop } = usePlayer();
   const from = (bar) => play(notesOf(level), { bpm, from: bar * 3 });
@@ -68,12 +75,12 @@ function PlayView({ lang, t }) {
         beat={beat}
         fingers={level === 'frame' ? [] : FINGERS}
         onBar={from}
-        barLabel={(i) => t(`Lejátszás a(z) ${i + 1}. ütemtől`, `Play from bar ${i + 1}`)}
+        barLabel={(i) => say(w.a11y.playFromBar, { n: i + 1 })}
       />
       <div className="edu-tools">
-        <PlayButton playing={playing} onPlay={() => from(0)} onStop={stop} t={t} />
+        <PlayButton playing={playing} onPlay={() => from(0)} onStop={stop} lang={lang} />
         <Switch
-          label={t('Szint', 'Level')}
+          label={w.label.music.level}
           value={level}
           options={levels.map((k) => [k, levelName(k, lang)])}
           onChange={(k) => {
@@ -82,12 +89,12 @@ function PlayView({ lang, t }) {
           }}
         />
         <Switch
-          label={t('Tempó', 'Tempo')}
+          label={w.label.music.tempo}
           value={bpm}
           options={[
             [58, t('Lassan', 'Slow')],
             [80, t('Nyugodtan', 'Relaxed')],
-            [120, t('Tempóban', 'In tempo')],
+            [120, t('Tempóban', 'At tempo')],
           ]}
           onChange={(v) => {
             stop();
@@ -99,20 +106,20 @@ function PlayView({ lang, t }) {
         {
           {
             frame: t(
-              'A mű csontváza: ütemenként egyetlen hangzat. Már ez is játszható, és megmutatja, hová tart a zene.',
-              'The skeleton of the piece: a single chord in each bar. It can already be played, and it shows where the music is heading.',
+              'A mű csontváza: ütemenként egyetlen akkord. Már ez is játszható, és megmutatja, hová tart a zene.',
+              'The skeleton of the piece: a single chord in each bar. Even this can be played, and it shows where the music is heading.',
             ),
             tune: t(
               'A dallam már teljes, a bal kéz ütemenként egy hangot játszik. A számok egy lehetséges ujjrendet mutatnak az első négy ütemben.',
               'The melody is complete, while the left hand plays one note in each bar. The numbers show one possible fingering for the first four bars.',
             ),
             full: t(
-              'Az eredeti nyolc ütem. Bármikor vissza lehet lépni egy egyszerűbb szintre.',
+              'Az eredeti nyolc ütem. Bármikor visszaléphetsz egy egyszerűbb szintre.',
               'The original eight bars. You can go back to a simpler level at any time.',
             ),
           }[level]
         }{' '}
-        {t('Egy ütemre kattintva onnan indul.', 'Choose a bar to start from there.')}
+        {t('Kattints egy ütemre, és onnan indul a lejátszás.', 'Select a bar to start playing from there.')}
       </p>
     </>
   );
@@ -130,7 +137,7 @@ function ComposeView({ lang, t }) {
     <>
       <Score lang={lang} level="tune" beat={beat} marks={harmony.map((c, i) => ({ bar: i, text: symbol(c), sub: ROLE[c], strong: i === 4 }))} />
       <div className="edu-tools">
-        <PlayButton playing={playing} onPlay={() => listen(fifth, 0, 24)} onStop={stop} t={t} />
+        <PlayButton playing={playing} onPlay={() => listen(fifth, 0, 24)} onStop={stop} lang={lang} />
         <Switch
           label={t('Az 5. ütem harmóniája', 'Harmony of bar 5')}
           value={fifth}
@@ -145,16 +152,16 @@ function ComposeView({ lang, t }) {
         {
           {
             D7: t(
-              'Domináns szeptimakkord: a C és a Fisz feszültsége egyenesen a G-dúr felé húz.',
+              'Domináns szeptimakkord: a c és a fisz feszültsége egyenesen a G-dúr felé húz.',
               'A dominant seventh: the tension between C and F sharp pulls straight towards G major.',
             ),
             Am: t(
               'Szubdomináns színezetű a-moll: lágyabb út ugyanahhoz a tonikához, feszítő vezetőhang nélkül.',
-              'A minor with a subdominant colour: a softer way to the same tonic, without the pull of the leading note.',
+              'A minor, subdominant in colour: a gentler route to the same tonic, without the pull of the leading note.',
             ),
             'F♯ø': t(
               'Fiszre épülő félszűkített szeptim: a domináns alaphangja hiányzik, a vonzása megmarad.',
-              'A half-diminished seventh on F sharp: the root of the dominant is missing, its pull remains.',
+              'A half-diminished seventh on F sharp: the root of the dominant is missing, but its pull remains.',
             ),
           }[fifth]
         }{' '}
@@ -167,8 +174,11 @@ function ComposeView({ lang, t }) {
 const WHITE = [62, 64, 66, 67, 69, 71, 72, 74, 76, 78, 79];
 const NAMES = { hu: ['D', 'E', 'Fisz', 'G', 'A', 'H', 'C', 'D', 'E', 'Fisz', 'G'], en: ['D', 'E', 'F♯', 'G', 'A', 'B', 'C', 'D', 'E', 'F♯', 'G'] };
 const KEYS = 'asdfghjklé'.split('');
+/** Read aloud, a sharp sign is often skipped: the key is named in words. */
+const spoken = (name) => name.replace('♯', ' sharp');
 
 function ImproviseView({ lang, t }) {
+  const w = ui(lang);
   const { beat, playing, play, stop, press } = usePlayer();
   const [held, setHeld] = useState([]);
   const down = useRef(new Map());
@@ -211,19 +221,19 @@ function ImproviseView({ lang, t }) {
             )
           }
           onStop={stop}
-          t={t}
-          label={t('Kísérő indítása', 'Start the accompaniment')}
+          lang={lang}
+          label={w.action.startAccompaniment}
         />
         <p className="edu-hint">
-          {t('Most szól', 'Now sounding')}: <strong>{symbol(HARMONY[bar])}</strong>.{' '}
-          {t('A jelölt billentyűk az akkord hangjai.', 'The marked keys belong to the chord.')}
+          {w.status.nowPlaying}: <strong>{symbol(HARMONY[bar])}</strong>.{' '}
+          {t('A kiemelt billentyűk az akkord hangjai.', 'The highlighted keys belong to the chord.')}
         </p>
       </div>
       {/* The letters A–L play too, once a key has the focus. */}
       <div
         className="edu-keys"
         role="group"
-        aria-label={t('Billentyűk a rögtönzéshez, G-dúr hangok', 'Keys to improvise with, notes of G major')}
+        aria-label={t('Billentyűk a rögtönzéshez: a G-dúr skála hangjai', 'Keys for improvising: the notes of the G major scale')}
         onKeyDown={(e) => keyed(e, lower)}
         onKeyUp={(e) => keyed(e, lift)}
       >
@@ -233,7 +243,7 @@ function ImproviseView({ lang, t }) {
             key={m}
             data-fits={tones.includes(m % 12) || undefined}
             data-held={held.includes(m) || undefined}
-            aria-label={NAMES[lang][i] + (i > 6 ? t(' (felső)', ' (upper)') : '')}
+            aria-label={spoken(NAMES[lang][i]) + (i > 6 ? ` ${w.a11y.upperOctave}` : '')}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
               lower('p' + e.pointerId, m);
@@ -251,7 +261,7 @@ function ImproviseView({ lang, t }) {
       <p className="lab-feedback">
         {t(
           'A menüett harmóniái ismétlődnek alattad. Kezdd egyetlen hanggal ütemenként, aztán lépj tovább a szomszédos hangokra. Rossz hang itt nincs, legfeljebb olyan, amelyik tovább szeretne menni.',
-          'The harmonies of the minuet repeat beneath you. Begin with one note in each bar, then move to the notes next to it. There are no wrong notes here, only ones that would like to go on.',
+          'The harmonies of the minuet repeat beneath you. Begin with one note in each bar, then move to the notes next to it. There are no wrong notes here, only notes that want to move on.',
         )}
       </p>
     </>
@@ -266,6 +276,7 @@ const PARTS = [
 ];
 
 function ListenView({ lang, t }) {
+  const w = ui(lang);
   const { beat, play } = usePlayer();
   // The first question is the same for everybody; later ones are drawn by lot.
   const [asked, setAsked] = useState({ kind: 'where', right: 1 });
@@ -276,7 +287,9 @@ function ListenView({ lang, t }) {
     if (kind === 'where') play(notesOf('full'), { bpm: 88, from: PARTS[i][0] * 3, to: PARTS[i][1] * 3 });
     else play(notesOf(levels[i]), { bpm: 96, from: 0, to: 12 });
   };
-  const options = kind === 'where' ? PARTS.map(([a, b]) => t(`${a + 1}–${b}. ütem`, `Bars ${a + 1}–${b}`)) : levels.map((k) => levelName(k, lang));
+  const options = kind === 'where' ? PARTS.map(([a, b]) => capital(say(w.label.music.bars, { a: a + 1, b }))) : levels.map((k) => levelName(k, lang));
+  // The same answer inside a sentence: “bars 3–4”, “the harmonic outline”.
+  const named = (i) => (kind === 'where' ? small(options[i]) : t(small(options[i]), `the ${small(options[i])}`));
   const next = () => {
     const kind = asked.kind === 'where' ? 'layer' : 'where';
     setAsked({ kind, right: Math.floor(Math.random() * (kind === 'where' ? 4 : 3)) });
@@ -289,15 +302,15 @@ function ListenView({ lang, t }) {
       <div className="edu-tools">
         <PlayButton
           playing={false}
-          t={t}
-          label={heard ? t('Újra meghallgatom', 'Listen again') : undefined}
+          lang={lang}
+          label={heard ? w.action.listenAgain : undefined}
           onPlay={() => {
             setHeard(true);
             sound(right);
           }}
         />
         <Switch
-          label={kind === 'where' ? t('Melyik részlet szólt?', 'Which part did you hear?') : t('Melyik szint szólt?', 'Which level did you hear?')}
+          label={kind === 'where' ? t('Melyik részlet szólt?', 'Which excerpt was it?') : t('Melyik szint szólt?', 'Which level was it?')}
           value={given}
           options={options.map((name, i) => [i, name])}
           onChange={(i) => {
@@ -313,14 +326,14 @@ function ListenView({ lang, t }) {
               'Listen to the excerpt without following the score, then find its place. The questions always come from the piece you are learning.',
             )
           : given === right
-            ? t(`Igen, ez volt az: ${options[right]}.`, `Yes, that was it: ${options[right]}.`)
+            ? t(`Igen, ez volt az: ${named(right)}.`, `Yes, that was it: ${named(right)}.`)
             : t(
-                `Most ezt hallod: ${options[given]}. A kérdésben ez szólt: ${options[right]}. Hasonlítsd össze a kettőt.`,
-                `You are now hearing: ${options[given]}. The question was: ${options[right]}. Compare the two.`,
+                `Most ezt hallod: ${named(given)}. A kérdésben ez szólt: ${named(right)}. Hasonlítsd össze a kettőt.`,
+                `You are now hearing ${named(given)}; the question played ${named(right)}. Compare the two.`,
               )}{' '}
         {given !== null && (
           <button type="button" className="lab-text-button edu-next" onClick={next}>
-            {t('Másik kérdés', 'Another question')}
+            {w.action.anotherQuestion}
           </button>
         )}
       </p>
@@ -332,7 +345,12 @@ const VIEWS = { PLAY: PlayView, COMPOSE: ComposeView, IMPROVISE: ImproviseView, 
 
 export default function Workshop({ lang }) {
   const t = pick(lang);
-  const [p, setP] = useState('PLAY');
+  const w = ui(lang);
+  // The perspective and the level are kept in the address: the other language, a reload or a link opens the same.
+  const [keptView, setP] = useAddress('perspective', 'PLAY');
+  const [keptLevel, setLevel] = useAddress('level', 'tune');
+  const p = order.includes(keptView) ? keptView : 'PLAY';
+  const level = levels.includes(keptLevel) ? keptLevel : 'tune';
   const View = VIEWS[p];
   const tabs = useRef({});
   const move = (e) => {
@@ -362,18 +380,18 @@ export default function Workshop({ lang }) {
           >
             <Dot p={k} />
             <span>
-              {t(...perspectives[k].name)}
-              <small>{t(...perspectives[k].long)}</small>
+              {perspectives[k].name[lang]}
+              <small>{perspectives[k].long[lang]}</small>
             </span>
           </button>
         ))}
       </div>
       <div className="lab-demo-screen edu-panel" role="tabpanel" id="workshop-panel" aria-labelledby={`tab-${p}`}>
         <div className="lab-displayline">
-          <span>Christian Petzold · {t('G-dúr menüett', 'Minuet in G major')}</span>
-          <span>{t('1–8. ütem', 'Bars 1–8')}</span>
+          <span>{`${COMPOSER} · ${t('G-dúr menüett', 'Minuet in G major')}`}</span>
+          <span>{capital(say(w.label.music.bars, { a: 1, b: 8 }))}</span>
         </div>
-        <View lang={lang} t={t} key={p} />
+        <View lang={lang} t={t} key={p} level={level} setLevel={setLevel} />
       </div>
     </div>
   );

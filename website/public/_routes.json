@@ -1,5 +1,17 @@
 {
   "version": 1,
-  "include": ["/api/*", "/irz/*"],
-  "exclude": ["/irz/assets/*", "/irz/pdf/*", "/irz/licenses/*", "/irz/robots.txt", "/irz/icon*", "/irz/sw.js", "/irz/manifest.webmanifest"]
+  "include": [
+    "/",
+    "/api/*",
+    "/irz/*"
+  ],
+  "exclude": [
+    "/irz/assets/*",
+    "/irz/pdf/*",
+    "/irz/licenses/*",
+    "/irz/robots.txt",
+    "/irz/icon*",
+    "/irz/sw.js",
+    "/irz/manifest.webmanifest"
+  ]
 }

@@ -1,19 +1,19 @@
 import Link from 'next/link';
 import { ShareArticle } from '@/components/Journal';
 import topics from '@/content/topics.json';
-import { pick } from '@/lib/site';
+import { ui } from '@/i18n';
 import Scene from '@/motion/Scene';
 import Title from '@/motion/Title';
 
 export default function TopicPage({ lang, topic }) {
-  const t = pick(lang);
+  const w = ui(lang);
   return (
     <article className="chapter ed-chapter">
       <header className="mast ed-intro">
         <Scene name="library" form="vault" first />
         <div className="chapter-wrap ed-intro-content">
           <Link className="ed-back" href={`/${lang}/philosophy`}>
-            ← {t('Gondolatok és esszék', 'Thoughts & essays')}
+            ← {w.pages.philosophy}
           </Link>
           <p className="eyebrow">{topic.theme[lang]}</p>
           <Title className="chapter-title" text={topic.title[lang]} />
@@ -29,7 +29,7 @@ export default function TopicPage({ lang, topic }) {
           <ShareArticle lang={lang} title={topic.title[lang]} />
         </div>
         <section className="ed-next">
-          <h2 className="section-title">{t('Kapcsolódó témák', 'Related topics')}</h2>
+          <h2 className="section-title">{w.label.journal.relatedTopics}</h2>
           {topic.related.map((slug) => {
             const other = topics.find((x) => x.slug === slug);
             return (

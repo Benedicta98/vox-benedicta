@@ -1,13 +1,15 @@
 'use client';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import { ArrowDown, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Film, ListVideo, Maximize, Minimize, Play, Search, X } from 'lucide-react';
 import { videoCategories } from '../lib/videoCategories';
-import { usePublicData } from '../lib/publicData';
+import { usePublicAnswer, usePublicData } from '../lib/publicData';
+import { useAddress } from '../lib/keep';
 import Scene from '@/motion/Scene';
 import Title from '@/motion/Title';
+import { LOCALE, NAME, count, format, name, pick, say, ui } from '@/i18n';
 
+/** The filters as they stand when nothing is chosen. Each lives in the address under its own name (?search=…&category=…). */
 let k = {
   search: '',
   category: '',
@@ -15,6 +17,8 @@ let k = {
   view: 'all',
   sort: 'newest',
 };
+/** YouTube's own name for its short vertical videos: the same in both languages. */
+const SHORTS = 'Shorts';
 function A(e) {
   if (!Number.isFinite(e) || e <= 0) {
     return '';
@@ -30,17 +34,34 @@ function A(e) {
 }
 function S(e, t, l = false) {
   let i = new Date(e);
-  if (Number.isFinite(i.getTime())) {
-    return new Intl.DateTimeFormat(t === 'hu' ? 'hu-HU' : 'en-GB', {
-      year: 'numeric',
-      month: l ? 'short' : 'long',
-      day: 'numeric',
-      timeZone: 'UTC',
-    }).format(i);
-  } else {
+  if (!Number.isFinite(i.getTime())) {
     return '';
   }
+  // The whole date is written by the site's own rules; only the short month is asked of the browser.
+  if (!l) {
+    return format.date(t, i.toISOString().slice(0, 10));
+  }
+  return new Intl.DateTimeFormat(LOCALE[t], {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(i);
 }
+/** "1,234 views", or "1.2k views" on a tile: the word goes by the number, the number is written as the language writes it. */
+function views(e, t, l = false) {
+  let i = ui(e).label.count.views;
+  return say(t === 1 ? i.one : i.other, {
+    n: l
+      ? new Intl.NumberFormat(LOCALE[e], {
+          notation: 'compact',
+          compactDisplay: e === 'hu' ? 'long' : 'short',
+        }).format(t)
+      : format.number(e, t),
+  });
+}
+/** What a link that opens in a new tab is called: its own words, then the warning. */
+let away = (e, t) => `${t} ${ui(e).a11y.opensInNewTab}`;
 function C({ id: e, priority = false }) {
   let [l, a] = useState(false);
   if (l) {
@@ -63,7 +84,8 @@ function C({ id: e, priority = false }) {
   }
 }
 function M({ lang, film, onClose, onSelect }) {
-  let r = lang === 'hu';
+  let r = pick(lang);
+  let words = ui(lang);
   let n = useRef(null);
   let o = useRef(null);
   let c = useRef(null);
@@ -146,7 +168,7 @@ function M({ lang, film, onClose, onSelect }) {
     >
       <div className="vt-panel" ref={o}>
         <div className="vt-bar">
-          <span>{r ? 'Videókönyvtár' : 'Video library'}</span>
+          <span>{words.nav.videos}</span>
           <div>
             {b && (
               <button
@@ -163,12 +185,12 @@ function M({ lang, film, onClose, onSelect }) {
                     k(false);
                   }
                 }}
-                aria-label={x ? (r ? 'Teljes képernyő bezárása' : 'Exit full screen') : r ? 'Teljes képernyő' : 'Full screen'}
+                aria-label={x ? words.scene.fullscreen.exit : words.scene.fullscreen.enter}
               >
                 {x ? <Minimize size={17} /> : <Maximize size={17} />}
               </button>
             )}
-            <button type="button" className="vt-icon" onClick={onClose} aria-label={r ? 'Videónézet bezárása' : 'Close video'}>
+            <button type="button" className="vt-icon" onClick={onClose} aria-label={words.media.video.close}>
               <X size={21} />
             </button>
           </div>
@@ -188,29 +210,36 @@ function M({ lang, film, onClose, onSelect }) {
               <C id={film.id} priority={true} key={film.id} />
               <div className="vt-consent">
                 {j ? (
-                  <p role="status">{r ? 'A felvétel jelenleg nem elérhető.' : 'This recording is currently unavailable.'}</p>
+                  <p role="status">{words.status.recordingUnavailable}</p>
                 ) : E?.embeddable ? (
                   <>
                     <button className="gold-button" onClick={() => p(film.id)}>
                       <Play size={16} />
-                      {r ? 'Lejátszás a YouTube-bal' : 'Play with YouTube'}
+                      {words.media.youtube.playVia}
                     </button>
                     <p>
-                      {r
-                        ? 'Indításkor betöltődik a YouTube adatvédelmi szempontból továbbfejlesztett lejátszója. A böngésződ ekkor kapcsolódik a YouTube-hoz.'
-                        : 'Playing connects your browser to YouTube and loads its privacy-enhanced player.'}
+                      {r(
+                        'Indításkor a YouTube lejátszója fokozott adatvédelmi módban töltődik be, és a böngésződ ekkor kapcsolódik a YouTube-hoz.',
+                        'Pressing play connects your browser to YouTube and loads its privacy-enhanced player.',
+                      )}
                     </p>
                   </>
                 ) : E ? (
                   <>
-                    <a className="gold-button" href={E.url} target="_blank" rel="noopener noreferrer">
-                      {r ? 'Megtekintés a YouTube-on' : 'Watch on YouTube'}
+                    <a
+                      className="gold-button"
+                      href={E.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={away(lang, words.media.youtube.watchOn)}
+                    >
+                      {words.media.youtube.watchOn}
                       <ArrowUpRight size={16} />
                     </a>
-                    <p>{r ? 'A felvétel az eredeti YouTube-oldalon játszható le.' : 'Playback is available on the original YouTube page.'}</p>
+                    <p>{r('A felvétel az eredeti YouTube-oldalon játszható le.', 'This recording can be played on its YouTube page.')}</p>
                   </>
                 ) : (
-                  <p role="status">{r ? 'Felvétel betöltése…' : 'Loading recording…'}</p>
+                  <p role="status">{words.status.loadingRecording}</p>
                 )}
               </div>
             </>
@@ -224,9 +253,9 @@ function M({ lang, film, onClose, onSelect }) {
             {[
               S(film.publishedAt, lang),
               A(film.duration),
-              film.viewCount != null ? `${new Intl.NumberFormat(r ? 'hu-HU' : 'en-GB').format(film.viewCount)} ${r ? 'megtekintés' : 'views'}` : '',
+              film.viewCount != null ? views(lang, film.viewCount) : '',
               T?.label[lang],
-              film.isReplay ? (r ? 'Élő közvetítés felvétele' : 'Livestream replay') : film.format === 'short' ? 'Shorts' : '',
+              film.isReplay ? words.media.video.livestreamReplay : film.format === 'short' ? SHORTS : '',
             ]
               .filter(Boolean)
               .join(' · ')}
@@ -236,18 +265,22 @@ function M({ lang, film, onClose, onSelect }) {
               <p className="vt-description" dir="auto">
                 {E.description}
               </p>
-              {E.needsReview && (
-                <p className="vl-meta">{r ? 'A felvétel besorolása felülvizsgálatra vár.' : 'Classification is awaiting editorial review.'}</p>
-              )}
-              <a className="vl-link" href={E.url} rel="noopener noreferrer" target="_blank">
-                {r ? 'Eredeti YouTube-videó' : 'Original video on YouTube'}
+              {E.needsReview && <p className="vl-meta">{words.status.categoryAwaitingReview}</p>}
+              <a
+                className="vl-link"
+                href={E.url}
+                rel="noopener noreferrer"
+                target="_blank"
+                aria-label={away(lang, words.media.youtube.originalVideo)}
+              >
+                {words.media.youtube.originalVideo}
                 <ArrowUpRight size={14} />
               </a>
               {E.playlists.length > 0 && (
                 <div className="vt-lists">
-                  <h3>{r ? 'Lejátszási listák' : 'Playlists'}</h3>
+                  <h3>{words.label.playlists}</h3>
                   {E.playlists.map((e) => (
-                    <a className="vl-link" href={e.url} target="_blank" rel="noopener noreferrer" key={e.id}>
+                    <a className="vl-link" href={e.url} target="_blank" rel="noopener noreferrer" aria-label={away(lang, e.title)} key={e.id}>
                       {e.title}
                       <ArrowUpRight size={13} />
                     </a>
@@ -256,7 +289,7 @@ function M({ lang, film, onClose, onSelect }) {
               )}
               {!!E.related.length && (
                 <section className="vt-related">
-                  <h3>{r ? 'Kapcsolódó felvételek' : 'Related recordings'}</h3>
+                  <h3>{words.media.video.related}</h3>
                   <div>
                     {E.related.map((e) => (
                       <button type="button" onClick={() => onSelect(e)} data-video-id={e.id} key={e.id}>
@@ -289,17 +322,7 @@ function E({ film, lang, onOpen, vertical = false }) {
       </span>
       <span className="vl-tile-title">{film.title}</span>
       <span className="vl-meta">
-        {S(film.publishedAt, lang, true)}
-        {film.viewCount != null && (
-          <>
-            {' '}
-            ·{' '}
-            {new Intl.NumberFormat(lang === 'hu' ? 'hu-HU' : 'en-GB', {
-              notation: 'compact',
-            }).format(film.viewCount)}{' '}
-            {lang === 'hu' ? 'megtekintés' : 'views'}
-          </>
-        )}
+        {[S(film.publishedAt, lang, true), film.viewCount != null ? views(lang, film.viewCount, true) : ''].filter(Boolean).join(' · ')}
       </span>
     </button>
   );
@@ -309,8 +332,8 @@ function T({ id: e, title, items, lang, vertical = false, onOpen, onAll }) {
     <section id={e} className="vl-strip">
       <div className="vl-section-title">
         <h2>{title}</h2>
-        <button className="vl-link" onClick={onAll}>
-          {lang === 'hu' ? 'Összes' : 'View all'}
+        <button className="vl-link" onClick={onAll} aria-label={say(ui(lang).a11y.viewAllOf, { title })}>
+          {ui(lang).action.viewAll}
           <ArrowRight size={14} />
         </button>
       </div>
@@ -322,8 +345,9 @@ function T({ id: e, title, items, lang, vertical = false, onOpen, onAll }) {
     </section>
   );
 }
-function L({ lang, data }) {
-  let l = lang === 'hu';
+function L({ lang, data, state, again }) {
+  let l = pick(lang);
+  let words = ui(lang);
   return (
     <article className="vl-page">
       <header className="mast vl-mast">
@@ -331,58 +355,94 @@ function L({ lang, data }) {
         <div className="chapter-wrap">
           <div className="section-kicker">
             <i />
-            {l ? 'Médiaarchívum' : 'Media archive'}
+            {words.nav.mediaArchive}
           </div>
-          <Title text={l ? 'Videókönyvtár' : 'Video library'} />
+          <Title text={words.nav.videos} />
           <p>
-            {l
-              ? 'Koncertfelvételek, zenei művek és alkotói projektek mozgóképes gyűjteménye.'
-              : 'The moving-image collection of performances, music and creative projects.'}
+            {l(
+              'Koncertfelvételek, zenei művek és alkotói projektek mozgóképes gyűjteménye.',
+              'Concert recordings, musical works and creative projects on video.',
+            )}
           </p>
         </div>
       </header>
       <section className="chapter-wrap vl-empty-state">
         <Film size={28} strokeWidth={1} />
         <div>
-          <h2>{l ? 'A felvételek helye' : 'The screening room'}</h2>
-          <p>
-            {l
-              ? 'A könyvtárban jelenleg nincs közzétett videó. A hivatalos csatorna nyilvános felvételei itt lesznek böngészhetők.'
-              : 'There are currently no videos published in the library. Public recordings from the official channel will be available here.'}
-          </p>
-          <div className="vl-empty-links">
-            {data.channelUrl && (
-              <a className="gold-button" href={data.channelUrl} target="_blank" rel="noopener noreferrer">
-                {l ? 'Hivatalos YouTube-csatorna' : 'Official YouTube channel'}
+          <h2>{l('A vetítőterem', 'The screening room')}</h2>
+          {/* Nothing published is said only when the library has answered so: not while it is on its way, and not when it did not come. */}
+          {state === 'ready' ? (
+            <p>
+              {l(
+                'A videótárban jelenleg nincs közzétett felvétel. A hivatalos YouTube-csatorna nyilvános felvételei itt lesznek böngészhetők.',
+                'There are currently no recordings published in the video library. Public recordings from the official YouTube channel will be available to browse here.',
+              )}
+            </p>
+          ) : (
+            <p role="status">{state === 'loading' ? words.status.loadingVideoLibrary : words.error.videoLibraryLoad}</p>
+          )}
+          {state !== 'loading' && (
+            <div className="vl-empty-links">
+              {state === 'failed' && (
+                <button type="button" className="outline-button" onClick={again}>
+                  {words.action.tryAgain}
+                </button>
+              )}
+              {data.channelUrl && (
+                <a
+                  className="gold-button"
+                  href={data.channelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={away(lang, words.media.youtube.officialChannel)}
+                >
+                  {words.media.youtube.officialChannel}
+                  <ArrowUpRight size={14} />
+                </a>
+              )}
+              <Link className="vl-link" href={`/${lang}/music`}>
+                {l('A zenei világ', 'Explore Music')}
                 <ArrowUpRight size={14} />
-              </a>
-            )}
-            <Link className="vl-link" href={`/${lang}/music`}>
-              {l ? 'A zenei világ' : 'Explore music'}
-              <ArrowUpRight size={14} />
-            </Link>
-            <Link className="vl-link" href={`/${lang}/gallery`}>
-              {l ? 'Fotógaléria' : 'Photo gallery'}
-              <ArrowUpRight size={14} />
-            </Link>
-          </div>
+              </Link>
+              <Link className="vl-link" href={`/${lang}/gallery`}>
+                {words.nav.gallery}
+                <ArrowUpRight size={14} />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
     </article>
   );
 }
-function F({ lang, data, initialFilm }) {
+function F({ lang, data, state, again, onOpen }) {
   if (data.count) {
-    return <P lang={lang} data={data} initialFilm={initialFilm} />;
+    return <P lang={lang} data={data} onOpen={onOpen} />;
   } else {
-    return <L lang={lang} data={data} />;
+    return <L lang={lang} data={data} state={state} again={again} />;
   }
 }
-function P({ lang, data, initialFilm }) {
-  let a = lang === 'hu';
+function P({ lang, data, onOpen: c }) {
+  let words = ui(lang);
+  // The list of everything, and the link at the top of the page that leads to it.
+  let a = pick(lang)('A teljes videótár', 'The complete video library');
   let [r, n] = useState(0);
-  let [o, c] = useState(initialFilm);
-  let [u, v] = useState(k);
+  // The filters live in the address, so a link, a reload and the other language all show the same list.
+  let [search, setSearch] = useAddress('search', k.search);
+  let [category, setCategory] = useAddress('category', k.category);
+  let [playlist, setPlaylist] = useAddress('playlist', k.playlist);
+  let [view, setView] = useAddress('view', k.view);
+  let [sort, setSort] = useAddress('sort', k.sort);
+  let kept = { search, category, playlist, view, sort };
+  let set = { search: setSearch, category: setCategory, playlist: setPlaylist, view: setView, sort: setSort };
+  // What the address asks for counts only while the library knows it.
+  let u = {
+    search,
+    category: data.categories.includes(category) ? category : k.category,
+    playlist: data.playlists.some((e) => e.id === playlist) ? playlist : k.playlist,
+    view: ['shorts', 'replays', 'featured'].includes(view) ? view : k.view,
+    sort: ['oldest', 'popular'].includes(sort) ? sort : k.sort,
+  };
   let [x, w] = useState(data.initial);
   let [z, N] = useState(false);
   let [L, F] = useState(false);
@@ -391,11 +451,15 @@ function P({ lang, data, initialFilm }) {
   let Y = useRef(true);
   let U = useRef(null);
   let _ = data.featured[r];
-  let H = (e, t) =>
-    v((l) => ({
-      ...l,
-      [e]: t,
-    }));
+  let H = (e, t) => set[e](t);
+  // Only what really changes is written, so the address is touched as little as possible.
+  let v = (e) => {
+    for (let t in k) {
+      if (kept[t] !== e[t]) {
+        set[t](e[t]);
+      }
+    }
+  };
   let I = !!u.search || !!u.category || !!u.playlist || u.view !== 'all' || u.sort !== 'newest';
   let W = (e) => {
     v({
@@ -407,7 +471,7 @@ function P({ lang, data, initialFilm }) {
     });
     U.current?.scrollIntoView();
   };
-  let K = (t) => videoCategories.find((e) => e.id === t)?.label[lang] ?? (a ? 'Egyéb videók' : 'Other videos');
+  let K = (t) => videoCategories.find((e) => e.id === t)?.label[lang] ?? words.media.video.otherRecordings;
   useEffect(() => {
     if (Y.current) {
       Y.current = false;
@@ -446,7 +510,7 @@ function P({ lang, data, initialFilm }) {
       e.abort();
       $.current?.abort();
     };
-  }, [u, O]);
+  }, [u.search, u.category, u.playlist, u.view, u.sort, O]);
   let V = data.playlists.find((e) => e.id === u.playlist);
   return (
     <article className="vl-page">
@@ -455,17 +519,17 @@ function P({ lang, data, initialFilm }) {
         <div>
           <div className="section-kicker">
             <i />
-            {a ? 'Médiaarchívum' : 'Media archive'}
+            {words.nav.mediaArchive}
           </div>
-          <Title text={a ? 'Videókönyvtár' : 'Video library'} />
+          <Title text={words.nav.videos} />
         </div>
         <a className="vl-link" href="#video-index">
-          {a ? 'Teljes archívum' : 'Full archive'}
+          {a}
           <ArrowDown size={15} />
         </a>
       </header>
       <div className="chapter-wrap">
-        <section className="vl-spotlight" aria-label={a ? 'Nagyvászon' : 'Spotlight'}>
+        <section className="vl-spotlight" aria-label={data.hasFeatured ? words.media.video.featured : words.media.video.latest}>
           <div className="vl-spot-image">
             <C id={_.id} priority={true} key={_.id} />
           </div>
@@ -473,7 +537,7 @@ function P({ lang, data, initialFilm }) {
           <div className="vl-spot-copy" key={_.id}>
             <div className="section-kicker">
               <i />
-              {data.hasFeatured ? (a ? 'Kiemelt felvétel' : 'Featured recording') : a ? 'Legfrissebb felvétel' : 'Latest recording'}
+              {data.hasFeatured ? words.media.video.featured : words.media.video.latest}
             </div>
             <h2>{_.title}</h2>
             <p>
@@ -482,21 +546,16 @@ function P({ lang, data, initialFilm }) {
             </p>
             <button className="gold-button" data-video-id={_.id} onClick={() => c(_)}>
               <Play size={15} />
-              {a ? 'Megtekintés' : 'Watch recording'}
+              {words.media.video.watch}
             </button>
           </div>
           {data.featured.length > 1 && (
             <div className="vl-spot-nav">
-              <button
-                aria-label={a ? 'Előző kiemelt videó' : 'Previous featured video'}
-                onClick={() => n((r + data.featured.length - 1) % data.featured.length)}
-              >
+              <button aria-label={words.media.video.previousFeatured} onClick={() => n((r + data.featured.length - 1) % data.featured.length)}>
                 <ChevronLeft size={17} />
               </button>
-              <span>
-                {r + 1} / {data.featured.length}
-              </span>
-              <button aria-label={a ? 'Következő kiemelt videó' : 'Next featured video'} onClick={() => n((r + 1) % data.featured.length)}>
+              <span>{say(words.label.position, { n: r + 1, total: data.featured.length })}</span>
+              <button aria-label={words.media.video.nextFeatured} onClick={() => n((r + 1) % data.featured.length)}>
                 <ChevronRight size={17} />
               </button>
             </div>
@@ -519,7 +578,7 @@ function P({ lang, data, initialFilm }) {
         {data.replays.length > 0 && (
           <T
             id="library-replays"
-            title={a ? 'Élő közvetítések visszanézhető felvételei' : 'Livestream replays'}
+            title={words.label.option.livestreamReplays}
             items={data.replays}
             lang={lang}
             onOpen={c}
@@ -533,7 +592,7 @@ function P({ lang, data, initialFilm }) {
         {data.shorts.length > 0 && (
           <T
             id="library-shorts"
-            title="Shorts"
+            title={SHORTS}
             items={data.shorts}
             lang={lang}
             vertical={true}
@@ -548,7 +607,7 @@ function P({ lang, data, initialFilm }) {
         {data.playlists.length > 0 && (
           <section className="vl-strip">
             <div className="vl-section-title">
-              <h2>{a ? 'Lejátszási listák' : 'Playlists'}</h2>
+              <h2>{words.label.playlists}</h2>
             </div>
             <div className="vl-playlists">
               {data.playlists.map((e) => (
@@ -563,9 +622,7 @@ function P({ lang, data, initialFilm }) {
                   <ListVideo size={20} />
                   <span>
                     {e.title}
-                    <small>
-                      {e.count} {a ? 'felvétel' : e.count === 1 ? 'recording' : 'recordings'}
-                    </small>
+                    <small>{count(words.label.count.recordings, e.count)}</small>
                   </span>
                   <ArrowRight size={15} />
                 </button>
@@ -576,29 +633,30 @@ function P({ lang, data, initialFilm }) {
         <section id="video-index" ref={U} tabIndex={-1} className="vl-index">
           <div className="section-kicker">
             <i />
-            {data.channelTitle || 'YouTube'}
+            {/* The channel is called what YouTube calls it; where that is the artist's name, it stands in the order of the language. */}
+            {Object.values(NAME).includes(data.channelTitle) ? name(lang) : data.channelTitle || 'YouTube'}
           </div>
           <div className="vl-section-title">
-            <h2>{a ? 'Teljes videóarchívum' : 'Complete video archive'}</h2>
+            <h2>{a}</h2>
           </div>
           <div className="vl-filters">
             <label className="vl-search">
-              <span>{a ? 'Keresés' : 'Search'}</span>
+              <span>{words.label.search}</span>
               <span className="vl-search-field">
                 <Search size={16} />
                 <input
                   type="search"
                   value={u.search}
                   maxLength={200}
-                  placeholder={a ? 'Cím, leírás vagy kulcsszó' : 'Title, description or keyword'}
+                  placeholder={words.media.video.searchPlaceholder}
                   onChange={(e) => H('search', e.target.value)}
                 />
               </span>
             </label>
             <label>
-              <span>{a ? 'Kategória' : 'Category'}</span>
+              <span>{words.label.category}</span>
               <select id="video-category" value={u.category} onChange={(e) => H('category', e.target.value)}>
-                <option value="">{a ? 'Minden kategória' : 'All categories'}</option>
+                <option value="">{words.label.option.allCategories}</option>
                 {data.categories.map((e) => (
                   <option value={e} key={e}>
                     {K(e)}
@@ -607,19 +665,19 @@ function P({ lang, data, initialFilm }) {
               </select>
             </label>
             <label>
-              <span>{a ? 'Felvételtípus' : 'Recording type'}</span>
+              <span>{words.label.recordingType}</span>
               <select id="video-type" value={u.view} onChange={(e) => H('view', e.target.value)}>
-                <option value="all">{a ? 'Minden típus' : 'All types'}</option>
-                <option value="shorts">Shorts</option>
-                <option value="replays">{a ? 'Élő közvetítések' : 'Livestream replays'}</option>
-                <option value="featured">{a ? 'Kiemelt videók' : 'Featured videos'}</option>
+                <option value="all">{words.label.option.allTypes}</option>
+                <option value="shorts">{SHORTS}</option>
+                <option value="replays">{words.label.option.livestreamReplays}</option>
+                <option value="featured">{words.label.option.featuredRecordings}</option>
               </select>
             </label>
             {!!data.playlists.length && (
               <label>
-                <span>{a ? 'Lejátszási lista' : 'Playlist'}</span>
+                <span>{words.label.playlist}</span>
                 <select id="video-playlist" value={u.playlist} onChange={(e) => H('playlist', e.target.value)}>
-                  <option value="">{a ? 'Minden lista' : 'All playlists'}</option>
+                  <option value="">{words.label.option.allPlaylists}</option>
                   {data.playlists.map((e) => (
                     <option value={e.id} key={e.id}>
                       {e.title}
@@ -629,11 +687,11 @@ function P({ lang, data, initialFilm }) {
               </label>
             )}
             <label>
-              <span>{a ? 'Rendezés' : 'Sort by'}</span>
+              <span>{words.label.sortBy}</span>
               <select id="video-sort" value={u.sort} onChange={(e) => H('sort', e.target.value)}>
-                <option value="newest">{a ? 'Legújabb elöl' : 'Newest first'}</option>
-                <option value="oldest">{a ? 'Legrégebbi elöl' : 'Oldest first'}</option>
-                <option value="popular">{a ? 'Nézettség' : 'Most viewed'}</option>
+                <option value="newest">{words.label.sort.newestFirst}</option>
+                <option value="oldest">{words.label.sort.oldestFirst}</option>
+                <option value="popular">{words.label.sort.mostViewedFirst}</option>
               </select>
             </label>
           </div>
@@ -641,39 +699,22 @@ function P({ lang, data, initialFilm }) {
             <div className="vl-playlist-detail">
               <h3>{V.title}</h3>
               {V.description && <p>{V.description}</p>}
-              <a className="vl-link" href={V.url} rel="noopener noreferrer" target="_blank">
-                {a ? 'Lista a YouTube-on' : 'Playlist on YouTube'}
+              <a className="vl-link" href={V.url} rel="noopener noreferrer" target="_blank" aria-label={away(lang, words.media.youtube.playlistOn)}>
+                {words.media.youtube.playlistOn}
                 <ArrowUpRight size={13} />
               </a>
             </div>
           )}
           <div className="vl-results-line">
-            <span role="status">
-              {z
-                ? a
-                  ? 'Keresés…'
-                  : 'Searching…'
-                : L
-                  ? a
-                    ? 'A lista frissítése nem sikerült.'
-                    : 'The list could not be refreshed.'
-                  : `${x.count} ${a ? 'felvétel' : x.count === 1 ? 'recording' : 'recordings'}`}
-            </span>
+            <span role="status">{z ? words.status.loading : L ? words.error.listRefresh : count(words.label.count.recordings, x.count)}</span>
             {L && (
               <button className="vl-link" onClick={() => R((e) => e + 1)}>
-                {a ? 'Újrapróbálás' : 'Retry'}
+                {words.action.tryAgain}
               </button>
             )}
             {I && (
-              <button
-                className="vl-link"
-                onClick={() =>
-                  v({
-                    ...k,
-                  })
-                }
-              >
-                {a ? 'Szűrők alaphelyzetbe' : 'Reset filters'}
+              <button className="vl-link" onClick={() => v(k)}>
+                {words.action.clearFilters}
               </button>
             )}
           </div>
@@ -682,9 +723,7 @@ function P({ lang, data, initialFilm }) {
               <E film={t} lang={lang} onOpen={c} key={t.id} />
             ))}
           </div>
-          {!x.items.length && !z && !L && (
-            <p className="vl-no-results">{a ? 'Nincs a keresésnek megfelelő felvétel.' : 'No recordings match your search.'}</p>
-          )}
+          {!x.items.length && !z && !L && <p className="vl-no-results">{words.status.empty.noRecordingsMatch}</p>}
           {x.nextOffset != null && !L && (
             <button
               className="outline-button vl-load"
@@ -729,38 +768,55 @@ function P({ lang, data, initialFilm }) {
               }}
               disabled={z}
             >
-              {a ? 'További felvételek' : 'More recordings'}
+              {words.action.moreRecordings}
               <ArrowDown size={14} />
             </button>
           )}
           {data.channelUrl && (
             <p className="vl-channel-source">
-              <a className="vl-link" href={data.channelUrl} target="_blank" rel="noopener noreferrer">
-                {a ? 'Hivatalos YouTube-csatorna' : 'Official YouTube channel'}
+              <a
+                className="vl-link"
+                href={data.channelUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={away(lang, words.media.youtube.officialChannel)}
+              >
+                {words.media.youtube.officialChannel}
                 <ArrowUpRight size={14} />
               </a>
             </p>
           )}
         </section>
       </div>
-      {o && <M lang={lang} film={o} onClose={() => c(null)} onSelect={c} />}
     </article>
   );
 }
 function R({ lang, initial }) {
-  let l = usePublicData('/api/video-library?overview=1');
-  let s = useSearchParams().get('watch');
-  let r = usePublicData(s && /^[a-zA-Z0-9_-]{11}$/.test(s) ? '/api/video-library?id=' + s : null);
+  // Undefined while the library is on its way, null when it did not come: neither means that it is empty.
+  let [l, again] = usePublicAnswer('/api/video-library?overview=1');
+  // The open recording lives in the address as ?watch=ID, so a link, a reload and the other language all open it.
+  let [s, watch] = useAddress('watch');
+  // One opened here is known by its tile already; one that came with the address is asked for.
+  let [chosen, choose] = useState(null);
+  let known = chosen?.id === s ? chosen : null;
+  let r = usePublicData(!known && /^[a-zA-Z0-9_-]{11}$/.test(s) ? '/api/video-library?id=' + s : null);
+  let film = known ?? r ?? null;
+  let open = (e) => {
+    choose(e);
+    watch(e?.id ?? '');
+  };
   let n = l ?? initial;
   let o = JSON.stringify([n.updatedAt, n.count, n.featured.map((e) => e.id), n.initial, n.playlists, n.themes]);
-  return <F lang={lang} data={n} initialFilm={r ?? null} key={o + (r?.id ?? '')} />;
+  return (
+    <>
+      <F lang={lang} data={n} state={l ? 'ready' : l === undefined ? 'loading' : 'failed'} again={again} onOpen={open} key={o} />
+      {/* Outside the library, which is built anew whenever its contents change: a recording being watched stays open. */}
+      {film && <M lang={lang} film={film} onClose={() => open(null)} onSelect={open} />}
+    </>
+  );
 }
 function VideosPage(e) {
-  return (
-    <Suspense fallback={<F lang={e.lang} data={e.initial} initialFilm={null} />}>
-      <R {...e} />
-    </Suspense>
-  );
+  return <R {...e} />;
 }
 
 export default VideosPage;

@@ -1,41 +1,23 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Download, Maximize2, X } from 'lucide-react';
+import { count, pick, say, ui } from '@/i18n';
+import { useAddress } from '@/lib/keep';
 
-let g = {
-  portrait: {
-    hu: 'Portrék',
-    en: 'Portraits',
-  },
-  concert: {
-    hu: 'Koncertek',
-    en: 'Concerts',
-  },
-  studio: {
-    hu: 'Stúdió',
-    en: 'Studio',
-  },
-  instrument: {
-    hu: 'Hangszerrészletek',
-    en: 'Instrument details',
-  },
-  architecture: {
-    hu: 'Terek és hangszerek',
-    en: 'Spaces and instruments',
-  },
-  backstage: {
-    hu: 'Kulisszák mögött',
-    en: 'Backstage',
-  },
-  press: {
-    hu: 'Sajtó',
-    en: 'Press',
-  },
-  other: {
-    hu: 'Egyéb',
-    en: 'Other',
-  },
-};
+/** What the categories are called, in the order of the filter row. */
+function g(lang) {
+  let t = pick(lang);
+  return {
+    portrait: t('Portrék', 'Portraits'),
+    concert: t('Koncertek', 'Concerts'),
+    studio: t('Stúdió', 'Studio'),
+    instrument: t('Hangszerrészletek', 'Instrument details'),
+    architecture: t('Terek és hangszerek', 'Spaces and instruments'),
+    backstage: ui(lang).media.gallery.behindTheScenes,
+    press: t('Sajtó', 'Press'),
+    other: t('Egyéb', 'Other'),
+  };
+}
 function m(e, t) {
   return e.caption[t] || e.alt[t];
 }
@@ -43,7 +25,7 @@ function PressDownload({ photo, lang }) {
   if (!photo.pressUrl) {
     return null;
   }
-  let r = lang === 'hu' ? 'Nagy felbontású letöltés' : 'High-resolution download';
+  let r = ui(lang).media.gallery.downloadHighRes;
   return (
     <a className="pg-download" href={photo.pressUrl} download={true} aria-label={r + ' – ' + m(photo, lang)}>
       <Download size={15} aria-hidden="true" />
@@ -63,7 +45,7 @@ function v(e) {
   t.style.setProperty('--pg-y', `${a * 100}%`);
   t.style.setProperty('--pg-turn', `${(n - 0.5) * 1.6}deg`);
 }
-function LightboxDialog({ photos, initialId, lang, close }) {
+function LightboxDialog({ photos, initialId, lang, close, show }) {
   let i = useRef(null);
   let l = useRef(null);
   let o = useRef(null);
@@ -75,8 +57,12 @@ function LightboxDialog({ photos, initialId, lang, close }) {
   );
   let g = Math.min(h, photos.length - 1);
   let v = photos[g];
-  let y = lang === 'hu';
+  let y = ui(lang);
   let b = (t) => u((r) => (r + t + photos.length) % photos.length);
+  useEffect(() => {
+    // The address follows the photograph on show, so the other language opens the same one.
+    show(v.id);
+  }, [show, v.id]);
   useEffect(() => {
     let e = i.current;
     if (!e) {
@@ -103,7 +89,7 @@ function LightboxDialog({ photos, initialId, lang, close }) {
     <dialog
       ref={i}
       className="pg-lightbox"
-      aria-label={y ? 'Képnézegető' : 'Image viewer'}
+      aria-label={y.media.gallery.imageViewer}
       onCancel={(e) => {
         e.preventDefault();
         close();
@@ -141,8 +127,8 @@ function LightboxDialog({ photos, initialId, lang, close }) {
       }}
     >
       <div className="pg-view-top">
-        <span>{y ? 'Képnézegető' : 'Image viewer'}</span>
-        <button type="button" ref={l} className="pg-icon" aria-label={y ? 'Képnézegető bezárása' : 'Close image viewer'} onClick={close}>
+        <span>{y.media.gallery.imageViewer}</span>
+        <button type="button" ref={l} className="pg-icon" aria-label={y.media.gallery.close} onClick={close}>
           <X size={21} />
         </button>
       </div>
@@ -194,23 +180,17 @@ function LightboxDialog({ photos, initialId, lang, close }) {
       <div className="pg-view-foot">
         <div aria-live="polite" aria-atomic="true" className="pg-view-description">
           <p>{m(v, lang)}</p>
-          {v.credit && (
-            <small>
-              {y ? 'Fotó' : 'Photograph'} · {v.credit}
-            </small>
-          )}
+          {v.credit && <small>{say(y.media.gallery.credit, { name: v.credit })}</small>}
         </div>
         <div className="pg-view-controls">
           {v.pressUrl && <PressDownload photo={v} lang={lang} />}
-          <span className="pg-counter">
-            {g + 1} / {photos.length}
-          </span>
+          <span className="pg-counter">{say(y.label.position, { n: g + 1, total: photos.length })}</span>
           {photos.length > 1 && (
             <>
-              <button type="button" className="pg-icon" onClick={() => b(-1)} aria-label={y ? 'Előző fénykép' : 'Previous photograph'}>
+              <button type="button" className="pg-icon" onClick={() => b(-1)} aria-label={y.media.gallery.previous}>
                 <ArrowLeft size={18} />
               </button>
-              <button type="button" className="pg-icon" onClick={() => b(1)} aria-label={y ? 'Következő fénykép' : 'Next photograph'}>
+              <button type="button" className="pg-icon" onClick={() => b(1)} aria-label={y.media.gallery.next}>
                 <ArrowRight size={18} />
               </button>
             </>
@@ -221,30 +201,39 @@ function LightboxDialog({ photos, initialId, lang, close }) {
   );
 }
 function Lightbox({ photos, lang, mode }) {
-  let [a, i] = useState('all');
-  let [l, s] = useState('');
-  let [o, c] = useState(null);
+  // Kept in the address, so a link, a reload and the other language all find the same album, category and open
+  // photograph: ?album=…&category=…&photo=… in the gallery. A strip of photographs has no filters, and several of
+  // them may share a page, so each keeps its open photograph under its own name (?music-photo=…).
+  let own = mode === 'gallery' ? '' : mode + '-';
+  let [keptCategory, i] = useAddress(own + 'category', 'all');
+  let [keptAlbum, s] = useAddress(own + 'album');
+  let [keptPhoto, c] = useAddress(own + 'photo');
   let d = useRef(null);
+  let n = g(lang);
+  let j = ui(lang);
   let h = [...new Set(photos.map((e) => e.gallery).filter(Boolean))];
+  // What the address asks for counts only while it is there among the photographs.
+  let l = mode === 'gallery' && h.includes(keptAlbum) ? keptAlbum : '';
   let b = l ? photos.filter((e) => e.gallery === l) : photos;
+  let x = Object.keys(n).filter((e) => b.some((t) => t.category === e));
+  let a = mode === 'gallery' && x.includes(keptCategory) ? keptCategory : 'all';
   let k = a === 'all' ? b : b.filter((e) => e.category === a);
-  let x = Object.keys(g).filter((e) => b.some((t) => t.category === e));
-  let j = lang === 'hu';
+  let o = k.some((e) => e.id === keptPhoto) ? keptPhoto : '';
   let z = useCallback(() => {
-    c(null);
+    c('');
     requestAnimationFrame(() =>
       d.current?.focus({
         preventScroll: true,
       }),
     );
-  }, []);
+  }, [c]);
   return (
     <div className={`pg-collection pg-mode-${mode}`}>
       {mode === 'gallery' && (
         <div className="pg-index-bar">
           {h.length > 0 && (
             <label className="pg-albums">
-              Album
+              {j.label.album}
               <select
                 value={l}
                 onChange={(e) => {
@@ -252,7 +241,7 @@ function Lightbox({ photos, lang, mode }) {
                   i('all');
                 }}
               >
-                <option value="">{j ? 'Minden album' : 'All albums'}</option>
+                <option value="">{j.label.option.allAlbums}</option>
                 {h.map((e) => (
                   <option value={e} key={e}>
                     {e}
@@ -261,18 +250,18 @@ function Lightbox({ photos, lang, mode }) {
               </select>
             </label>
           )}
-          <div className="pg-filters" role="group" aria-label={j ? 'Fényképek kategóriái' : 'Photograph categories'}>
+          <div className="pg-filters" role="group" aria-label={j.media.gallery.categories}>
             <button type="button" aria-pressed={a === 'all'} onClick={() => i('all')}>
-              {j ? 'Összes fénykép' : 'All photographs'}
+              {j.label.option.allPhotographs}
             </button>
             {x.map((e) => (
               <button type="button" aria-pressed={a === e} onClick={() => i(e)} key={e}>
-                {g[e][lang]}
+                {n[e]}
               </button>
             ))}
           </div>
           <span className="pg-result" role="status">
-            {k.length} {j ? 'fénykép' : k.length === 1 ? 'photograph' : 'photographs'}
+            {count(j.label.count.photographs, k.length)}
           </span>
         </div>
       )}
@@ -284,7 +273,7 @@ function Lightbox({ photos, lang, mode }) {
               className="pg-open"
               data-portrait={e.category === 'portrait'}
               aria-haspopup="dialog"
-              aria-label={(j ? 'Fénykép megnyitása: ' : 'Open photograph: ') + m(e, lang)}
+              aria-label={say(j.media.gallery.open, { caption: m(e, lang) })}
               onPointerMove={e.category === 'portrait' ? v : undefined}
               onPointerLeave={(e) => {
                 e.currentTarget.style.removeProperty('--pg-turn');
@@ -310,17 +299,13 @@ function Lightbox({ photos, lang, mode }) {
             </button>
             <figcaption className="pg-caption">
               <span>{m(e, lang)}</span>
-              {e.credit && (
-                <small>
-                  {j ? 'Fotó' : 'Photograph'} · {e.credit}
-                </small>
-              )}
+              {e.credit && <small>{say(j.media.gallery.credit, { name: e.credit })}</small>}
               {mode === 'press' && <PressDownload photo={e} lang={lang} />}
             </figcaption>
           </figure>
         ))}
       </div>
-      {o && k.length > 0 && <LightboxDialog photos={k} initialId={o} lang={lang} close={z} />}
+      {o && <LightboxDialog photos={k} initialId={o} lang={lang} close={z} show={c} />}
     </div>
   );
 }

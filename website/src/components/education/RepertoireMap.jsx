@@ -1,21 +1,23 @@
 'use client';
 import { useState } from 'react';
-import { pick } from '@/lib/site';
+import { pick, tr, ui } from '@/i18n';
 import { Dot, Petals, order, perspectives } from './Rosette';
 
-/* An invented student's repertoire. Each work stands towards the perspectives it has been explored from, as on the platform's own map. */
+/* A fictional student's repertoire. Each work stands towards the perspectives it has been explored from, as on the platform's own map. */
 const IDEAS = {
-  cadence: ['Barokk záradék (IV–V–I)', 'Baroque cadence (IV–V–I)'],
-  bass: ['Lépésenként ereszkedő basszus', 'Bass descending by step'],
-  waiting: ['Késleltetéslánc', 'Chain of suspensions'],
+  cadence: tr('Barokk zárlat (IV–V–I)', 'Baroque cadence (IV–V–I)'),
+  bass: tr('Lépésenként ereszkedő basszus', 'Stepwise descending bass'),
+  waiting: tr('Késleltetéslánc', 'Chain of suspensions'),
 };
+/** A catalogue number is written the same in both languages; an opus number is not. */
+const same = (s) => tr(s, s);
 const WORKS = [
   {
     id: 'menuet',
     at: [215, 300],
     by: 'Christian Petzold',
-    name: ['G-dúr menüett', 'Minuet in G major'],
-    more: 'BWV Anh. 114',
+    name: tr('G-dúr menüett', 'Minuet in G major'),
+    more: same('BWV Anh. 114'),
     lights: [0.8, 0.5, 0.35, 0.6],
     ideas: ['cadence'],
   },
@@ -23,8 +25,8 @@ const WORKS = [
     id: 'ruf',
     at: [290, 150],
     by: 'Johann Sebastian Bach',
-    name: ['Ich ruf zu dir, Herr Jesu Christ', 'Ich ruf zu dir, Herr Jesu Christ'],
-    more: 'BWV 639',
+    name: same('Ich ruf zu dir, Herr Jesu Christ'),
+    more: same('BWV 639'),
     lights: [0.9, 0.2, 0.55, 0.95],
     ideas: ['cadence', 'waiting'],
   },
@@ -32,8 +34,8 @@ const WORKS = [
     id: 'prelude',
     at: [565, 180],
     by: 'Johann Sebastian Bach',
-    name: ['C-dúr prelúdium', 'Prelude in C major'],
-    more: 'BWV 846',
+    name: tr('C-dúr prelúdium', 'Prelude in C major'),
+    more: same('BWV 846'),
     lights: [0.35, 0.1, 0.85, 0.6],
     ideas: ['cadence', 'bass', 'waiting'],
   },
@@ -41,8 +43,8 @@ const WORKS = [
     id: 'chopin',
     at: [445, 268],
     by: 'Frédéric Chopin',
-    name: ['c-moll prelűd', 'Prelude in C minor'],
-    more: 'Op. 28/20',
+    name: tr('c-moll prelűd', 'Prelude in C minor'),
+    more: tr('op. 28/20', 'Op. 28 No. 20'),
     lights: [0.45, 0.35, 0.4, 0.4],
     ideas: ['bass'],
   },
@@ -50,8 +52,8 @@ const WORKS = [
     id: 'wachet',
     at: [385, 400],
     by: 'Johann Sebastian Bach',
-    name: ['Wachet auf, ruft uns die Stimme', 'Wachet auf, ruft uns die Stimme'],
-    more: 'BWV 645',
+    name: same('Wachet auf, ruft uns die Stimme'),
+    more: same('BWV 645'),
     lights: [0.5, 0.75, 0.15, 0.3],
     ideas: ['cadence'],
   },
@@ -59,8 +61,8 @@ const WORKS = [
     id: 'loss',
     at: [600, 365],
     by: 'Robert Schumann',
-    name: ['Az első veszteség', 'First Loss'],
-    more: 'Op. 68/16',
+    name: tr('Első veszteség', 'First Loss'),
+    more: tr('op. 68/16', 'Op. 68 No. 16'),
     lights: [0.7, 0.3, 0.75, 0.15],
     ideas: [],
   },
@@ -70,6 +72,7 @@ const short = (s) => s.split(',')[0];
 
 export default function RepertoireMap({ lang }) {
   const t = pick(lang);
+  const words = ui(lang);
   const [id, setId] = useState('menuet');
   const [idea, setIdea] = useState('cadence');
   const work = WORKS.find((w) => w.id === id);
@@ -77,7 +80,7 @@ export default function RepertoireMap({ lang }) {
   const far = (v) => (v > 0.75 ? t('otthonos', 'at home') : v > 0.4 ? t('alakul', 'taking shape') : t('első lépések', 'first steps'));
   return (
     <div className="edu-map">
-      <svg viewBox="0 0 800 520" role="group" aria-label={t('Egy mintatanítvány repertoártérképe', 'Repertoire map of a sample student')}>
+      <svg viewBox="0 0 800 520" role="group" aria-label={t('Egy mintatanítvány repertoártérképe', 'A sample student’s repertoire map')}>
         <g className="edu-orbits" aria-hidden="true">
           {[80, 155, 230].map((r) => (
             <circle key={r} cx="400" cy="265" r={r} />
@@ -86,16 +89,16 @@ export default function RepertoireMap({ lang }) {
         </g>
         <g className="edu-compass" aria-hidden="true">
           <text x="400" y="22" textAnchor="middle">
-            {t(...perspectives.LISTEN.name)}
+            {perspectives.LISTEN.name[lang]}
           </text>
           <text x="400" y="515" textAnchor="middle">
-            {t(...perspectives.COMPOSE.name)}
+            {perspectives.COMPOSE.name[lang]}
           </text>
           <text x="138" y="270" textAnchor="end">
-            {t(...perspectives.PLAY.name)}
+            {perspectives.PLAY.name[lang]}
           </text>
           <text x="662" y="270">
-            {t(...perspectives.IMPROVISE.name)}
+            {perspectives.IMPROVISE.name[lang]}
           </text>
         </g>
         <g aria-hidden="true">
@@ -115,7 +118,7 @@ export default function RepertoireMap({ lang }) {
             role="button"
             tabIndex={0}
             aria-pressed={w.id === id}
-            aria-label={`${w.by}: ${t(...w.name)}`}
+            aria-label={`${w.by}: ${w.name[lang]}`}
             onClick={() => setId(w.id)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -129,7 +132,7 @@ export default function RepertoireMap({ lang }) {
               <Petals lights={w.lights} />
             </g>
             <text y="54" textAnchor="middle" aria-hidden="true">
-              {short(t(...w.name))}
+              {short(w.name[lang])}
             </text>
           </g>
         ))}
@@ -137,13 +140,13 @@ export default function RepertoireMap({ lang }) {
       <div className="edu-map-side">
         <div aria-live="polite">
           <p className="ed-type">{work.by}</p>
-          <h3>{t(...work.name)}</h3>
-          <p className="edu-small">{work.more}</p>
+          <h3>{work.name[lang]}</h3>
+          <p className="edu-small">{work.more[lang]}</p>
           <dl className="edu-lights">
             {order.map((p, i) => (
               <div key={p}>
                 <dt>
-                  <Dot p={p} /> {t(...perspectives[p].name)}
+                  <Dot p={p} /> {perspectives[p].name[lang]}
                 </dt>
                 <dd>
                   <i>
@@ -156,19 +159,19 @@ export default function RepertoireMap({ lang }) {
           </dl>
         </div>
         <div className="edu-choice">
-          <span>{t('Közös zenei gondolat', 'Shared musical idea')}</span>
-          <div className="lab-switches" role="group" aria-label={t('Közös zenei gondolat', 'Shared musical idea')}>
+          <span>{words.label.education.sharedIdea}</span>
+          <div className="lab-switches" role="group" aria-label={words.label.education.sharedIdea}>
             {Object.entries(IDEAS).map(([k, name]) => (
               <button type="button" key={k} aria-pressed={k === idea} onClick={() => setIdea(k)}>
-                {t(...name)}
+                {name[lang]}
               </button>
             ))}
           </div>
         </div>
         <p className="lab-feedback" aria-live="polite">
-          {t('Itt is megtalálható:', 'Also found in:')}{' '}
+          {t('Ezekben a művekben található meg:', 'Found in:')}{' '}
           {WORKS.filter((w) => w.ideas.includes(idea))
-            .map((w) => t(...w.name))
+            .map((w) => w.name[lang])
             .join(' · ')}
         </p>
       </div>

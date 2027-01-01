@@ -2,29 +2,77 @@
 import { useEffect, useRef, useState } from 'react';
 import { Or, Yq } from '../lib/repertoire';
 import { videoCategories } from '../lib/videoCategories';
-import { tr } from '../lib/tr';
+import { useAddress } from '../lib/keep';
+import { LOCALE, count, name, pick, say, tr, ui } from '@/i18n';
 
+/**
+ * The server answers with codes (server/*.js, functions/api); the words for them are chosen here. These are the
+ * codes only the studio meets, and what the browser itself refuses before anything is sent (invalid_image, too_large).
+ */
 let l = {
-  unauthorized: tr('A jelszó hibás, vagy a munkamenet lejárt.', 'The password is incorrect or the session has expired.'),
-  not_configured: tr('A szolgáltatás beállítása még hiányzik.', 'The service has not been configured.'),
-  invalid: tr('Ellenőrizd a megadott mezőket.', 'Check the values in the form.'),
   approval_required: tr(
-    'A jóváhagyáshoz mindkét nyelven képleírás és a két nyilatkozat szükséges.',
-    'Approval requires both image descriptions and both publication confirmations.',
+    'A jóváhagyáshoz mindkét nyelven kell alternatív szöveg, és mindkét nyilatkozatot be kell jelölni.',
+    'To approve a photo, add alt text in both languages and tick both declarations.',
   ),
-  rate_limit: tr('Túl sok kérés érkezett. Várj egy kicsit, majd próbáld újra.', 'Too many requests. Wait a little before trying again.'),
-  too_large: tr('A kiválasztott fájl túl nagy.', 'The selected file is too large.'),
-  invalid_image: tr('A szerver nem tudta feldolgozni ezt a képet.', 'The server could not process this image.'),
-  conflict: tr(
+  invalid_image: tr(
+    'Ezt a képet nem sikerült feldolgozni. Legfeljebb 40 megapixeles JPG-, PNG- vagy WebP-fájlt válassz.',
+    'This image could not be processed. Choose a JPG, PNG or WebP file of no more than 40 megapixels.',
+  ),
+  stale_order: tr(
     'A gyűjtemény közben megváltozott. Frissítsd a listát, majd rendezd újra.',
-    'The collection changed. Refresh the list and try reordering again.',
+    'The collection has changed in the meantime. Refresh the list, then reorder it again.',
   ),
-  network: tr('A művelet nem sikerült. Próbáld újra.', 'The operation could not be completed. Please try again.'),
+  recording_unavailable: tr(
+    'A kijelölt felvételek egyike már nem érhető el. Frissítsd a listát.',
+    'One of the selected recordings is no longer available. Refresh the list.',
+  ),
+  not_connected: tr(
+    'A honlap adatbázisa még nincs csatlakoztatva, ezért itt most semmi sem módosítható.',
+    'The website’s database is not connected yet, so nothing can be changed here for now.',
+  ),
+  invalid_key: tr('Ellenőrizd a beillesztett API-kulcsot, majd add meg újra.', 'Check the API key you pasted and enter it again.'),
+  youtube_key_rejected: tr(
+    'A Google elutasította ezt a kulcsot. Nézd meg, hogy a projektben engedélyezve van-e a YouTube Data API v3, és ellenőrizd a kulcs korlátozásait.',
+    'Google rejected this key. Check that the YouTube Data API v3 is enabled in the project and review the key’s restrictions.',
+  ),
+  youtube_channel_mismatch: tr(
+    'A YouTube ezzel a kulccsal nem találja a honlaphoz beállított csatornát. Ellenőrizd a szerver csatornabeállítását.',
+    'With this key, YouTube could not find the channel set for this website. Check the channel setting on the server.',
+  ),
+  youtube_quota: tr(
+    'A projekt YouTube-kvótája elfogyott. A kvóta megújulása után próbáld újra.',
+    'The project’s YouTube quota has been used up. Please try again once it resets.',
+  ),
+  environment_managed: tr(
+    'A kulcs a szerver beállításai között van megadva, itt nem módosítható.',
+    'The key is set in the server configuration and cannot be changed here.',
+  ),
 };
+/** The codes whose sentence the whole site shares (ui(lang).error). */
+let shared = {
+  unauthorized: 'unauthorized',
+  not_configured: 'notConfigured',
+  invalid: 'invalid',
+  rate_limit: 'rateLimit',
+  too_large: 'tooLarge',
+  not_found: 'notFound',
+  forbidden: 'forbidden',
+  server_error: 'serverError',
+  conflict: 'conflict',
+  youtube_unavailable: 'youtubeUnavailable',
+};
+/** The sentence for what went wrong; anything without one of its own gets the general sentence. */
 function n(e, t) {
   let s = e instanceof Error ? e.message : 'network';
-  return (Object.hasOwn(l, s) ? l[s] : l.network)[t];
+  if (Object.hasOwn(l, s)) {
+    return l[s][t];
+  }
+  return ui(t).error[Object.hasOwn(shared, s) ? shared[s] : 'generic'];
 }
+/** The same under a second name: inside YouTubeConnection `n` is the state of the connection. */
+let z = n;
+/** Set when a session runs out in the middle of work, so that the login form after the reload can say why it is there. */
+let EXPIRED = 'studio:expired';
 async function o(e, t = 'GET', s) {
   let i = s instanceof FormData;
   let a = await fetch(e, {
@@ -42,20 +90,37 @@ async function o(e, t = 'GET', s) {
   let r = await a.json().catch(() => ({}));
   if (!a.ok) {
     if (a.status === 401 && e !== '/api/admin/session') {
+      try {
+        sessionStorage.setItem(EXPIRED, '1');
+      } catch {}
       window.location.reload();
     }
-    throw Error(a.status !== 409 || (r.error && r.error !== 'stale_order') ? (typeof r.error == 'string' ? r.error : 'network') : 'conflict');
+    throw Error(typeof r.error == 'string' ? r.error : a.status === 409 ? 'conflict' : 'network');
   }
   return r;
 }
-function StudioLogin({ lang, configured }) {
+function StudioLogin({ lang, session, expired, onAgain }) {
+  let words = ui(lang);
   let [s, l] = useState(false);
   let [c, u] = useState('');
   return (
     <section className="studio chapter-wrap studio-login">
-      <p className="eyebrow">{tr('Kis Benedek · Szerkesztőség', 'Kis Benedek · Editorial')[lang]}</p>
-      <h1 className="chapter-title">{tr('Privát médiakezelő', 'Private media studio')[lang]}</h1>
-      {configured ? (
+      <p className="eyebrow">{name(lang)}</p>
+      <h1 className="chapter-title">{words.studio.title}</h1>
+      {!session ? (
+        <p className="chapter-lead" role="status">
+          {words.status.loading}
+        </p>
+      ) : session.failed ? (
+        <>
+          <p role="alert" className="studio-error">
+            {tr('A médiakezelő most nem érhető el.', 'The media studio cannot be reached at the moment.')[lang]}
+          </p>
+          <button className="outline-button" type="button" onClick={onAgain}>
+            {words.action.tryAgain}
+          </button>
+        </>
+      ) : session.configured ? (
         <form
           className="studio-login-form"
           method="post"
@@ -78,12 +143,17 @@ function StudioLogin({ lang, configured }) {
             }
           }}
         >
+          {expired && !c && (
+            <p role="status" className="studio-notice">
+              {words.error.sessionExpired}
+            </p>
+          )}
           <label>
-            {tr('Adminisztrátori jelszó', 'Administrator password')[lang]}
+            {words.label.studio.password}
             <input name="password" type="password" autoComplete="current-password" required={true} />
           </label>
           <button className="gold-button" disabled={s}>
-            {s ? tr('Belépés…', 'Signing in…')[lang] : tr('Belépés', 'Sign in')[lang]}
+            {s ? words.status.signingIn : words.action.signIn}
           </button>
           {c && (
             <p role="alert" className="studio-error">
@@ -92,19 +162,22 @@ function StudioLogin({ lang, configured }) {
           )}
         </form>
       ) : (
-        <p className="chapter-lead">{tr('A médiakezelő beállításra vár.', 'The media studio is awaiting configuration.')[lang]}</p>
+        <p className="chapter-lead">{tr('A médiakezelő még nincs beállítva.', 'The media studio has not been set up yet.')[lang]}</p>
       )}
     </section>
   );
 }
 let u = '/api/admin/repertoire';
 function RepertoireStudio({ lang }) {
-  let t = lang === 'hu';
+  let t = pick(lang);
+  let words = ui(lang);
   let [s, r] = useState(null);
-  let [l, d] = useState(null);
+  // Which work is open, what is searched for and whether only the unconfirmed ones show: kept in the address,
+  // so they are still there in the other language. No work open means a new one.
+  let [l, d] = useAddress('work');
   let [m, g] = useState(0);
-  let [v, b] = useState('');
-  let [j, x] = useState(false);
+  let [v, b] = useAddress('q');
+  let [j, x] = useAddress('awaiting');
   let [y, k] = useState('');
   let [f, z] = useState('');
   useEffect(() => {
@@ -114,7 +187,6 @@ function RepertoireStudio({ lang }) {
       .then((e) => {
         if (t) {
           r(e);
-          d((t) => (t === null ? null : e.entries.some((e) => e.id === t) ? t : null));
         }
       })
       .catch((s) => {
@@ -132,7 +204,7 @@ function RepertoireStudio({ lang }) {
   return (
     <section className="studio-rep" aria-labelledby="rep-studio-title">
       <h2 id="rep-studio-title" className="section-title">
-        {t ? 'Orgonarepertoár' : 'Organ repertoire'}
+        {words.label.repertoire.heading}
       </h2>
       <p className="studio-notice" role="status">
         {f}
@@ -144,18 +216,18 @@ function RepertoireStudio({ lang }) {
       )}
       <div className="studio-filter">
         <label>
-          {t ? 'Mű keresése' : 'Find a work'}
+          {words.label.repertoire.searchWorks}
           <input type="search" value={v} onChange={(e) => b(e.target.value)} />
         </label>
         <label className="studio-checkbox">
-          <input type="checkbox" checked={j} onChange={(e) => x(e.target.checked)} />
-          {t ? 'Státuszellenőrzésre vár' : 'Awaiting status review'}
+          <input type="checkbox" checked={!!j} onChange={(e) => x(e.target.checked ? '1' : '')} />
+          {t('Csak a megerősítésre váró művek', 'Only works awaiting confirmation')}
         </label>
-        <button className="outline-button" type="button" onClick={() => void (z(''), d(null))}>
-          {t ? 'Új mű' : 'New work'}
+        <button className="outline-button" type="button" onClick={() => void (z(''), d(''))}>
+          {t('Új mű', 'New work')}
         </button>
         <button className="outline-button" type="button" onClick={() => g((e) => e + 1)}>
-          {t ? 'Lista frissítése' : 'Refresh list'}
+          {words.action.refreshList}
         </button>
       </div>
       {s ? (
@@ -175,21 +247,21 @@ function RepertoireStudio({ lang }) {
                 >
                   <strong>{s.title[lang]}</strong>
                   <small>
-                    {s.composer[lang]} · {s.status ? Yq[s.status][lang] : t ? 'Státusz megerősítésre vár' : 'Status awaiting confirmation'}
-                    {!s.published && (t ? ' · Rejtett' : ' · Hidden')}
+                    {s.composer[lang]} · {s.status ? Yq[s.status][lang] : words.status.awaitingConfirmation}
+                    {!s.published && ' · ' + words.status.hidden}
                   </small>
                 </button>
               </li>
             ))}
-            {w.length === 0 && <li className="rep-summary">{t ? 'Nincs találat.' : 'No matching works.'}</li>}
+            {w.length === 0 && <li className="rep-summary">{words.status.empty.noResults}</li>}
           </ul>
           <WorkEditor
             lang={lang}
             data={s}
             work={N}
             onSaved={(e) => {
-              d(e);
-              z(t ? 'Változtatások mentve.' : 'Changes saved.');
+              d(e ?? '');
+              z(e ? words.status.changesSaved : t('A mű törölve.', 'Work deleted.'));
               g((e) => e + 1);
             }}
             key={`${N?.id ?? 'new'}:${N?.revision ?? 0}:${m}`}
@@ -197,14 +269,15 @@ function RepertoireStudio({ lang }) {
         </div>
       ) : (
         <p className="rep-summary" role="status">
-          {y ? '' : t ? 'Repertoár betöltése…' : 'Loading repertoire…'}
+          {y ? '' : words.status.loadingRepertoire}
         </p>
       )}
     </section>
   );
 }
 function WorkEditor({ work, data, lang, onSaved }) {
-  let l = lang === 'hu';
+  let l = pick(lang);
+  let words = ui(lang);
   let [d, h] = useState(
     work?.composer ?? {
       hu: '',
@@ -225,7 +298,8 @@ function WorkEditor({ work, data, lang, onSaved }) {
   let [C, S] = useState('');
   let [A, P] = useState(false);
   let [T, E] = useState(false);
-  function VideoStudio(e) {
+  /** Links a recording to the work, or takes it off. */
+  function F(e) {
     z(true);
     k((t) => (t.includes(e) ? t.filter((t) => t !== e) : [...t, e]));
   }
@@ -234,7 +308,7 @@ function WorkEditor({ work, data, lang, onSaved }) {
   let M = N.trim() ? data.videos.filter((e) => !y.includes(e.id) && !I.some((t) => t.id === e.id) && Or(e.title + ' ' + e.id).includes(Or(N))) : [];
   return (
     <div className="studio-editor">
-      <h3>{work ? work.title[lang] : l ? 'Új mű felvétele' : 'Add a work'}</h3>
+      <h3>{work ? work.title[lang] : l('Új mű hozzáadása', 'Add a work')}</h3>
       <form
         onSubmit={async function (i) {
           i.preventDefault();
@@ -257,15 +331,12 @@ function WorkEditor({ work, data, lang, onSaved }) {
             onSaved(s.id);
           } catch (e) {
             S(
-              e instanceof Error && e.message === 'recording_unavailable'
-                ? l
-                  ? 'A videólista megváltozott. Frissítsd a listát.'
-                  : 'Video availability changed. Refresh the list.'
-                : e instanceof Error && e.message === 'conflict'
-                  ? l
-                    ? 'A mű közben megváltozott. Frissítsd a listát szerkesztés előtt.'
-                    : 'This work has changed. Refresh the list before editing.'
-                  : n(e, lang),
+              e instanceof Error && e.message === 'conflict'
+                ? l(
+                    'A mű közben megváltozott. Frissítsd a listát szerkesztés előtt.',
+                    'This work has been changed in the meantime. Refresh the list before editing it.',
+                  )
+                : n(e, lang),
             );
           } finally {
             P(false);
@@ -273,11 +344,11 @@ function WorkEditor({ work, data, lang, onSaved }) {
         }}
       >
         <fieldset className="studio-fields">
-          <legend>{l ? 'Szerző és cím' : 'Composer and title'}</legend>
+          <legend>{l('Szerző és cím', 'Composer and title')}</legend>
           {['hu', 'en'].map((e) => (
             <div key={e}>
               <label>
-                {e === 'hu' ? (l ? 'Szerző magyarul' : 'Composer in Hungarian') : l ? 'Szerző angolul' : 'Composer in English'}
+                {e === 'hu' ? l('Szerző magyarul', 'Composer in Hungarian') : l('Szerző angolul', 'Composer in English')}
                 <input
                   lang={e}
                   required={true}
@@ -292,7 +363,7 @@ function WorkEditor({ work, data, lang, onSaved }) {
                 />
               </label>
               <label>
-                {e === 'hu' ? (l ? 'Műcím magyarul' : 'Title in Hungarian') : l ? 'Műcím angolul' : 'Title in English'}
+                {e === 'hu' ? l('Műcím magyarul', 'Title in Hungarian') : l('Műcím angolul', 'Title in English')}
                 <input
                   lang={e}
                   required={true}
@@ -310,9 +381,9 @@ function WorkEditor({ work, data, lang, onSaved }) {
           ))}
         </fieldset>
         <label>
-          {l ? 'Megerősített státusz' : 'Confirmed status'}
+          {l('Megerősített állapot', 'Confirmed status')}
           <select value={v} onChange={(e) => b(e.target.value)}>
-            <option value="">{l ? 'Megerősítésre vár · nyilvánosan nincs jelölve' : 'Awaiting confirmation · unpublished status'}</option>
+            <option value="">{l('Megerősítésre vár · nyilvánosan nincs jelölve', 'Awaiting confirmation · not shown publicly')}</option>
             {Object.entries(Yq).map(([e, t]) => (
               <option value={e} key={e}>
                 {t[lang]}
@@ -322,10 +393,10 @@ function WorkEditor({ work, data, lang, onSaved }) {
         </label>
         <label className="studio-checkbox">
           <input type="checkbox" checked={j} onChange={(e) => x(e.target.checked)} />
-          {l ? 'Megjelenhet a nyilvános repertoárban' : 'Publish in the repertoire catalogue'}
+          {l('Megjelenhet a nyilvános repertoárban', 'Show in the public repertoire')}
         </label>
         <fieldset className="studio-checks">
-          <legend>{l ? 'A műhöz kapcsolt felvételek' : 'Linked recordings'}</legend>
+          <legend>{l('A műhöz kapcsolt felvételek', 'Recordings linked to this work')}</legend>
           {K.map((e) => (
             <label className="studio-checkbox" key={e.id}>
               <input type="checkbox" checked={true} onChange={() => F(e.id)} />
@@ -335,13 +406,13 @@ function WorkEditor({ work, data, lang, onSaved }) {
           {I.filter((e) => !y.includes(e.id)).map((e) => (
             <label className="studio-checkbox" key={e.id}>
               <input type="checkbox" checked={false} onChange={() => F(e.id)} />
-              {l ? 'Egyezési javaslat' : 'Suggested match'} · {e.title}
+              {l('Javasolt felvétel', 'Suggested match')}: {e.title}
             </label>
           ))}
           {data.videos.length > 0 ? (
             <>
               <label>
-                {l ? 'Keresés a csatorna nyilvános videói között' : 'Search public channel recordings'}
+                {l('Keresés a csatorna nyilvános videói között', 'Search the channel’s public videos')}
                 <input type="search" value={N} onChange={(e) => w(e.target.value)} />
               </label>
               <div className="rep-video-pool">
@@ -355,14 +426,13 @@ function WorkEditor({ work, data, lang, onSaved }) {
             </>
           ) : (
             <p className="rep-summary">
-              {l
-                ? 'A csatorna videóarchívumában jelenleg nincs kapcsolható nyilvános felvétel.'
-                : 'There are currently no public channel recordings available to link.'}
+              {l('A csatornán jelenleg nincs a műhöz kapcsolható nyilvános felvétel.', 'The channel has no public recordings to link at the moment.')}
             </p>
           )}
           {!!work?.unavailable && !f && (
             <p className="rep-summary">
-              {l ? 'Jelenleg elérhetetlen korábbi hivatkozások' : 'Previously linked recordings currently unavailable'} · {work.unavailable}
+              {l('Korábban kapcsolt, jelenleg nem elérhető felvételek', 'Previously linked recordings that are currently unavailable')}:{' '}
+              {work.unavailable}
             </p>
           )}
           {(K.length > 0 || !!work?.unavailable) && (
@@ -374,7 +444,7 @@ function WorkEditor({ work, data, lang, onSaved }) {
                 z(true);
               }}
             >
-              {l ? 'Minden videókapcsolat törlése' : 'Clear all recording links'}
+              {l('Minden felvétel leválasztása a műről', 'Unlink all recordings from this work')}
             </button>
           )}
         </fieldset>
@@ -385,20 +455,21 @@ function WorkEditor({ work, data, lang, onSaved }) {
         )}
         <div className="rep-actions">
           <button className="gold-button" type="submit" disabled={A}>
-            {l ? 'Mű mentése' : 'Save work'}
+            {l('Mű mentése', 'Save work')}
           </button>
           {work && !T && (
             <button className="outline-button" type="button" onClick={() => E(true)} disabled={A}>
-              {l ? 'Mű törlése' : 'Delete work'}
+              {l('Mű törlése', 'Delete work')}
             </button>
           )}
         </div>
         {T && (
           <div className="rep-confirm">
             <p>
-              {l
-                ? 'Törlöd a művet és a hozzá kapcsolt felvételek hivatkozásait a katalógusból?'
-                : 'Remove this work and its recording links from the catalogue?'}
+              {l(
+                'Törlöd a művet a repertoárból, a hozzá kapcsolt felvételek hivatkozásaival együtt?',
+                'Delete this work and its recording links from the repertoire?',
+              )}
             </p>
             <div className="rep-actions">
               <button
@@ -415,17 +486,24 @@ function WorkEditor({ work, data, lang, onSaved }) {
                       });
                       onSaved(null);
                     } catch (e) {
-                      S(n(e, lang));
+                      S(
+                        e instanceof Error && e.message === 'conflict'
+                          ? l(
+                              'A mű közben megváltozott. Frissítsd a listát, majd töröld újra.',
+                              'This work has been changed in the meantime. Refresh the list, then delete it again.',
+                            )
+                          : n(e, lang),
+                      );
                     } finally {
                       P(false);
                     }
                   }
                 }}
               >
-                {l ? 'Törlés megerősítése' : 'Confirm removal'}
+                {words.action.confirmDelete}
               </button>
               <button type="button" className="outline-button" disabled={A} onClick={() => E(false)}>
-                {l ? 'Mégse' : 'Cancel'}
+                {words.action.cancel}
               </button>
             </div>
           </div>
@@ -436,28 +514,37 @@ function WorkEditor({ work, data, lang, onSaved }) {
 }
 let m = ['portrait', 'concert', 'studio', 'instrument', 'architecture', 'backstage', 'press', 'other'];
 let g = ['home', 'about', 'music', 'timeline', 'press', 'gallery'];
-let v = {
-  portrait: tr('Portré', 'Portrait'),
-  concert: tr('Koncert', 'Concert'),
-  studio: tr('Stúdió', 'Studio'),
-  instrument: tr('Hangszerrészletek', 'Instrument details'),
-  architecture: tr('Terek és hangszerek', 'Spaces and instruments'),
-  backstage: tr('Színfalak mögött', 'Backstage'),
-  press: tr('Sajtó', 'Press'),
-  other: tr('Egyéb', 'Other'),
+/** The categories of a photo, named as the public gallery names them. */
+let v = (e) => {
+  let t = ui(e);
+  return {
+    portrait: tr('Portré', 'Portrait')[e],
+    concert: tr('Koncert', 'Concert')[e],
+    studio: tr('Stúdió', 'Studio')[e],
+    instrument: tr('Hangszerrészletek', 'Instrument details')[e],
+    architecture: tr('Terek és hangszerek', 'Spaces and instruments')[e],
+    backstage: t.media.gallery.behindTheScenes,
+    press: t.nav.press,
+    other: tr('Egyéb', 'Other')[e],
+  };
 };
-let b = {
-  home: tr('Nyitóoldal', 'Homepage'),
-  about: tr('Bemutatkozás', 'About'),
-  music: tr('Zene', 'Music'),
-  timeline: tr('Idővonal', 'Timeline'),
-  press: tr('Sajtócsomag', 'Press kit'),
-  gallery: tr('Galéria', 'Gallery'),
+/** Where a photo may appear, named as the pages and their parts are named everywhere else. */
+let b = (e) => {
+  let t = ui(e);
+  return {
+    home: t.nav.home,
+    about: t.nav.about,
+    music: t.nav.chapter.music.title,
+    timeline: t.label.about.timeline,
+    press: tr('Sajtóanyag', 'Press kit')[e],
+    gallery: t.nav.gallery,
+  };
 };
 function j(e, t) {
   return e.caption[t] || e.alt[t] || tr('Fotó', 'Photo')[t] + ' ' + e.id.slice(0, 8);
 }
 function PhotoEditor({ photo, lang, onChange }) {
+  let words = ui(lang);
   let [l, d] = useState(() => ({
     caption: {
       ...photo.caption,
@@ -502,9 +589,11 @@ function PhotoEditor({ photo, lang, onChange }) {
       );
       onChange(n.photo);
       f(
-        i
-          ? tr('A jóváhagyott beállítások mentve.', 'Approved settings saved.')[lang]
-          : tr('A kép privát. A módosítások mentve.', 'The photo is private. Changes saved.')[lang],
+        a
+          ? tr('A jóváhagyás visszavonva. A fotó újra privát.', 'Approval revoked. The photo is private again.')[lang]
+          : i
+            ? tr('A fotó jóváhagyva. A módosítások mentve.', 'The photo is approved. Changes saved.')[lang]
+            : tr('A fotó privát. A módosítások mentve.', 'The photo is private. Changes saved.')[lang],
       );
     } catch (e) {
       y(n(e, lang));
@@ -515,9 +604,9 @@ function PhotoEditor({ photo, lang, onChange }) {
   return (
     <section className="studio-editor" aria-label={tr('Kijelölt fotó szerkesztése', 'Edit selected photo')[lang]}>
       <div className="studio-section-heading">
-        <h3>{tr('Képszerkesztő', 'Photo editor')[lang]}</h3>
+        <h3>{words.label.studio.photoDetails}</h3>
         <span className={photo.approved ? 'studio-approved' : 'studio-private'}>
-          {photo.approved ? tr('Jóváhagyva', 'Approved')[lang] : tr('Privát előnézet', 'Private preview')[lang]}
+          {photo.approved ? words.status.approved : tr('Privát előnézet', 'Private preview')[lang]}
         </span>
       </div>
       <div className="studio-preview">
@@ -529,9 +618,7 @@ function PhotoEditor({ photo, lang, onChange }) {
           onError={() => u(false)}
         />
       </div>
-      <p className="studio-image-meta">
-        {photo.width} × {photo.height} px
-      </p>
+      <p className="studio-image-meta">{say(words.label.unit.pixels, { w: photo.width, h: photo.height })}</p>
       <form
         onSubmit={(t) => {
           t.preventDefault();
@@ -541,11 +628,12 @@ function PhotoEditor({ photo, lang, onChange }) {
         <div className="studio-fields">
           {['hu', 'en'].map((e) => (
             <fieldset key={e}>
-              <legend>{e === 'hu' ? tr('Magyar szöveg', 'Hungarian text')[lang] : tr('Angol szöveg', 'English text')[lang]}</legend>
+              <legend>{e === 'hu' ? words.label.studio.hungarianText : words.label.studio.englishText}</legend>
               <label>
-                {tr('Képaláírás', 'Caption')[lang]} ({e.toUpperCase()})
+                {words.label.studio.caption}
                 <input
-                  maxLength={1500}
+                  lang={e}
+                  maxLength={500}
                   value={l.caption[e]}
                   onChange={(t) =>
                     d((s) => ({
@@ -559,8 +647,9 @@ function PhotoEditor({ photo, lang, onChange }) {
                 />
               </label>
               <label>
-                {tr('Alternatív képleírás', 'Alt description')[lang]} ({e.toUpperCase()})
+                {words.label.studio.altText}
                 <textarea
+                  lang={e}
                   rows={2}
                   maxLength={500}
                   value={l.alt[e]}
@@ -580,7 +669,7 @@ function PhotoEditor({ photo, lang, onChange }) {
         </div>
         <div className="studio-fields">
           <label>
-            {tr('Fotókategória', 'Photo category')[lang]}
+            {words.label.category}
             <select
               value={l.category}
               onChange={(e) =>
@@ -592,15 +681,15 @@ function PhotoEditor({ photo, lang, onChange }) {
             >
               {m.map((e) => (
                 <option value={e} key={e}>
-                  {v[e][lang]}
+                  {v(lang)[e]}
                 </option>
               ))}
             </select>
           </label>
           <label>
-            {tr('Galéria neve', 'Gallery name')[lang]}
+            {words.label.album}
             <input
-              maxLength={120}
+              maxLength={100}
               value={l.gallery}
               onChange={(e) =>
                 d((t) => ({
@@ -612,9 +701,9 @@ function PhotoEditor({ photo, lang, onChange }) {
           </label>
         </div>
         <label>
-          {tr('Fotós / képkredit', 'Photographer / credit')[lang]}
+          {tr('Fotós / a kép forrása', 'Photographer / credit')[lang]}
           <input
-            maxLength={300}
+            maxLength={200}
             value={l.credit}
             onChange={(e) =>
               d((t) => ({
@@ -625,7 +714,7 @@ function PhotoEditor({ photo, lang, onChange }) {
           />
         </label>
         <fieldset>
-          <legend>{tr('Megjelenési helyek', 'Display locations')[lang]}</legend>
+          <legend>{words.label.studio.placement}</legend>
           <div className="studio-checks">
             {g.map((e) => (
               <label key={e}>
@@ -639,7 +728,7 @@ function PhotoEditor({ photo, lang, onChange }) {
                     }));
                   }}
                 />
-                {b[e][lang]}
+                {b(lang)[e]}
               </label>
             ))}
           </div>
@@ -680,15 +769,15 @@ function PhotoEditor({ photo, lang, onChange }) {
           <p className="studio-help">
             {
               tr(
-                'A jóváhagyáshoz tekintsd meg a képet, töltsd ki mindkét képleírást, válassz megjelenési helyet és jelöld be a két nyilatkozatot.',
-                'To approve, review the photo, fill in both alt descriptions, choose a display location and confirm both statements.',
+                'A jóváhagyáshoz nézd meg a fotót, írd meg mindkét nyelven az alternatív szöveget, válassz megjelenési helyet, és jelöld be mindkét nyilatkozatot.',
+                'To approve a photo, look at it, write alt text in both languages, choose where it appears and tick both declarations.',
               )[lang]
             }
           </p>
         </fieldset>
         <div className="studio-actions">
           <button className="outline-button" type="submit" disabled={h || (photo.approved && !N)}>
-            {photo.approved ? tr('Módosítások mentése', 'Save changes')[lang] : tr('Privát mentés', 'Save privately')[lang]}
+            {photo.approved ? words.action.saveChanges : tr('Mentés közzététel nélkül', 'Save privately')[lang]}
           </button>
           {photo.approved ? (
             <button type="button" className="studio-revoke" disabled={h} onClick={() => void w(false, true)}>
@@ -696,7 +785,7 @@ function PhotoEditor({ photo, lang, onChange }) {
             </button>
           ) : (
             <button type="button" className="gold-button" disabled={h || !N} onClick={() => void w(true)}>
-              {tr('Kép jóváhagyása', 'Approve photo')[lang]}
+              {tr('Fotó jóváhagyása', 'Approve photo')[lang]}
             </button>
           )}
         </div>
@@ -715,9 +804,11 @@ function PhotoEditor({ photo, lang, onChange }) {
   );
 }
 function PhotoStudio({ lang }) {
+  let words = ui(lang);
   let [t, s] = useState([]);
-  let [l, d] = useState('');
-  let [c, u] = useState('all');
+  // Which photo is open and which ones are listed: kept in the address, so they are still there in the other language.
+  let [l, d] = useAddress('photo');
+  let [c, u] = useAddress('show', 'all');
   let [h, p] = useState(false);
   let [m, g] = useState(true);
   let [v, b] = useState('');
@@ -730,7 +821,6 @@ function PhotoStudio({ lang }) {
     try {
       let e = await o('/api/admin/photos');
       s(e.photos);
-      d((t) => (e.photos.some((e) => e.id === t) ? t : e.photos[0]?.id || ''));
       N((e) => e + 1);
     } catch (t) {
       b(n(t, lang));
@@ -769,20 +859,20 @@ function PhotoStudio({ lang }) {
     <section aria-labelledby="photo-library-heading">
       <div className="studio-section-heading">
         <h2 id="photo-library-heading" className="section-title">
-          {tr('Fotók kurálása', 'Photo curation')[lang]}
+          {tr('Fotók válogatása', 'Photo curation')[lang]}
         </h2>
         <button type="button" className="studio-text" disabled={h || m} onClick={() => void C()}>
-          {tr('Lista frissítése', 'Refresh list')[lang]}
+          {words.action.refreshList}
         </button>
       </div>
       <div className="studio-import">
         <div>
-          <h3>{tr('Képek feltöltése', 'Upload photos')[lang]}</h3>
+          <h3>{tr('Fotók feltöltése', 'Upload photos')[lang]}</h3>
           <p className="studio-help">
             {
               tr(
-                'A JPG, PNG és állókép WebP fájlok privát előnézetbe kerülnek. Legfeljebb 20 MiB és 40 megapixel képenként.',
-                'JPG, PNG and still WebP uploads start as private previews. Up to 20 MiB and 40 megapixels per image.',
+                'A JPG-, PNG- és nem animált WebP-fájlok privát előnézetként kerülnek fel. Képenként legfeljebb 20 MB és 40 megapixel.',
+                'JPG, PNG and non-animated WebP files are uploaded as private previews. Up to 20 MB and 40 megapixels per image.',
               )[lang]
             }
           </p>
@@ -862,7 +952,15 @@ function PhotoStudio({ lang }) {
                   b(n(t, lang));
                 } finally {
                   if (i) {
-                    f(tr('Privát előnézetbe feltöltött képek', 'Photos uploaded for private review')[lang] + ': ' + i);
+                    f(
+                      count(
+                        {
+                          one: tr('{n} fotó került privát előnézetbe.', '{n} photo uploaded as a private preview.')[lang],
+                          other: tr('{n} fotó került privát előnézetbe.', '{n} photos uploaded as private previews.')[lang],
+                        },
+                        i,
+                      ),
+                    );
                   }
                   if (w.current) {
                     w.current.value = '';
@@ -878,14 +976,12 @@ function PhotoStudio({ lang }) {
         <label>
           {tr('Jóváhagyási állapot', 'Approval status')[lang]}
           <select value={c} onChange={(e) => u(e.target.value)}>
-            <option value="all">{tr('Minden kép', 'All photos')[lang]}</option>
-            <option value="pending">{tr('Privát képek', 'Private photos')[lang]}</option>
-            <option value="approved">{tr('Jóváhagyott képek', 'Approved photos')[lang]}</option>
+            <option value="all">{tr('Minden fotó', 'All photos')[lang]}</option>
+            <option value="pending">{tr('Privát fotók', 'Private photos')[lang]}</option>
+            <option value="approved">{tr('Jóváhagyott fotók', 'Approved photos')[lang]}</option>
           </select>
         </label>
-        <span>
-          {S.length} {tr('kép', S.length === 1 ? 'photo' : 'photos')[lang]}
-        </span>
+        <span>{count(words.label.count.photos, S.length)}</span>
       </div>
       {v && (
         <p role="alert" className="studio-error">
@@ -899,7 +995,7 @@ function PhotoStudio({ lang }) {
       )}
       {m ? (
         <p className="studio-help" role="status">
-          {tr('Betöltés…', 'Loading…')[lang]}
+          {words.status.loading}
         </p>
       ) : A ? (
         <div className="studio-workspace">
@@ -910,14 +1006,14 @@ function PhotoStudio({ lang }) {
                   <img alt="" src={t.thumb} width="66" height="66" loading="lazy" />
                   <span>
                     <strong>{j(t, lang)}</strong>
-                    <small>{t.approved ? tr('Jóváhagyva', 'Approved')[lang] : tr('Privát', 'Private')[lang]}</small>
+                    <small>{t.approved ? words.status.approved : words.status.private}</small>
                   </span>
                 </button>
                 <div className="studio-order">
                   <button
                     type="button"
                     disabled={h || s === 0}
-                    aria-label={tr('Előrébb', 'Move earlier')[lang] + ' · ' + j(t, lang)}
+                    aria-label={say(words.a11y.moveUp, { name: j(t, lang) })}
                     onClick={() => void P(t.id, S[s - 1].id)}
                   >
                     ↑
@@ -925,7 +1021,7 @@ function PhotoStudio({ lang }) {
                   <button
                     type="button"
                     disabled={h || s === S.length - 1}
-                    aria-label={tr('Hátrébb', 'Move later')[lang] + ' · ' + j(t, lang)}
+                    aria-label={say(words.a11y.moveDown, { name: j(t, lang) })}
                     onClick={() => void P(t.id, S[s + 1].id)}
                   >
                     ↓
@@ -948,42 +1044,16 @@ function PhotoStudio({ lang }) {
           />
         </div>
       ) : (
-        <p className="studio-empty">{tr('Ebben a nézetben még nincs fotó.', 'No photos in this view yet.')[lang]}</p>
+        <p className="studio-empty">{words.status.empty.nothingInView}</p>
       )}
     </section>
   );
 }
 let k = '/api/admin/youtube/connection';
-let f = {
-  invalid_key: tr('Ellenőrizd a bemásolt API-kulcsot, majd add meg újra.', 'Check the copied API key and enter it again.'),
-  youtube_key_rejected: tr(
-    'A Google elutasította ezt a kulcsot. Ellenőrizd a projektben a YouTube Data API v3 engedélyezését és a kulcs korlátozásait.',
-    'Google rejected the key. Check that YouTube Data API v3 is enabled in the project and review the key restrictions.',
-  ),
-  youtube_channel_mismatch: tr(
-    'A csatorna azonosítója eltér a beállított csatornától. Ellenőrizd a szerver csatornabeállítását.',
-    'The channel identity differs from the configured channel. Check the channel setting on the server.',
-  ),
-  youtube_quota: tr(
-    'A projekt YouTube-kvótája elfogyott. A kvóta megújulása után próbáld újra.',
-    "The project's YouTube quota has been reached. Try again after the quota resets.",
-  ),
-  youtube_unavailable: tr(
-    'A YouTube-ellenőrzés most nem elérhető. Próbáld újra később.',
-    'YouTube verification is currently unavailable. Try again later.',
-  ),
-  environment_managed: tr('A kulcsot a szerver környezeti beállítása kezeli.', 'The key is managed in the server configuration.'),
-  sync_busy: tr('Egy import már folyamatban van. A befejezése után próbáld újra.', 'An import is already running. Try again when it finishes.'),
-};
-function z(e, t) {
-  let s = e instanceof Error ? e.message : '';
-  if (Object.hasOwn(f, s)) {
-    return f[s][t];
-  } else {
-    return n(e, t);
-  }
-}
+/** Google's own name for the service, the same in both languages. */
+let YOUTUBE_API = 'YouTube Data API v3';
 function YouTubeConnection({ lang, importing, onSaving, onSaved }) {
+  let words = ui(lang);
   let [n, d] = useState(null);
   let [c, u] = useState(true);
   let [h, p] = useState(0);
@@ -1023,14 +1093,14 @@ function YouTubeConnection({ lang, importing, onSaving, onSaved }) {
       <h3 id="youtube-connection-title">{tr('YouTube-kapcsolat', 'YouTube connection')[lang]}</h3>
       {c ? (
         <p className="studio-help" role="status">
-          {tr('Kapcsolat ellenőrzése…', 'Checking connection…')[lang]}
+          {words.status.checkingConnection}
         </p>
       ) : (
         <>
-          {n === 'environment' && <p className="studio-help">{f.environment_managed[lang]}</p>}
+          {n === 'environment' && <p className="studio-help">{l.environment_managed[lang]}</p>}
           {n === 'saved' && !m && (
             <div className="studio-key-state">
-              <p className="studio-help">{tr('Ellenőrzött kulcs beállítva.', 'Verified key configured.')[lang]}</p>
+              <p className="studio-help">{tr('A kulcs ellenőrizve és beállítva.', 'A verified key is in place.')[lang]}</p>
               <button
                 className="studio-text"
                 type="button"
@@ -1062,7 +1132,7 @@ function YouTubeConnection({ lang, importing, onSaving, onSaved }) {
                 w('');
                 x(null);
                 if (!n) {
-                  w(f.invalid_key[lang]);
+                  w(tr('Írd be az API-kulcsot.', 'Enter the API key.')[lang]);
                   r.focus();
                   return;
                 }
@@ -1072,11 +1142,11 @@ function YouTubeConnection({ lang, importing, onSaving, onSaved }) {
                   let e = await o(k, 'POST', {
                     apiKey: n,
                   });
+                  // A key that is saved while its first import has not finished ('pending') comes without counts: not a failure.
                   if (
                     e.saved !== true ||
                     !['updated', 'pending'].includes(e.sync) ||
-                    !Number.isInteger(e.videoCount) ||
-                    !Number.isInteger(e.playlistCount)
+                    (e.sync === 'updated' && (!Number.isInteger(e.videoCount) || !Number.isInteger(e.playlistCount)))
                   ) {
                     throw Error('network');
                   }
@@ -1115,30 +1185,40 @@ function YouTubeConnection({ lang, importing, onSaving, onSaved }) {
                 <li>
                   {
                     tr(
-                      'A Google Cloud felső projektválasztójában válassz vagy hozz létre egy projektet. Nyisd meg a szolgáltatást, majd kattints az Engedélyezés (Enable) gombra.',
-                      'Choose or create a project in the Google Cloud project selector. Open the API and click Enable.',
+                      'A Google Cloud felső projektválasztójában válassz vagy hozz létre egy projektet. Nyisd meg a szolgáltatás oldalát, majd kattints az „Engedélyezés” (Enable) gombra.',
+                      'In the project selector at the top of Google Cloud, choose or create a project. Open the API’s page and click “Enable”.',
                     )[lang]
                   }{' '}
-                  <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener noreferrer">
-                    YouTube Data API v3 ↗
+                  <a
+                    href="https://console.cloud.google.com/apis/library/youtube.googleapis.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${YOUTUBE_API} ${words.a11y.opensInNewTab}`}
+                  >
+                    {YOUTUBE_API} ↗
                   </a>
                 </li>
                 <li>
                   {
                     tr(
-                      'A Hitelesítési adatok oldalon válaszd a Create credentials → API key lehetőséget.',
-                      'On the Credentials page, choose Create credentials → API key.',
+                      'A „Hitelesítési adatok” (Credentials) oldalon válaszd a „Create credentials” → „API key” lehetőséget.',
+                      'On the “Credentials” page, choose “Create credentials” → “API key”.',
                     )[lang]
                   }{' '}
-                  <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">
+                  <a
+                    href="https://console.cloud.google.com/apis/credentials"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${tr('Hitelesítési adatok', 'Credentials')[lang]} ${words.a11y.opensInNewTab}`}
+                  >
                     {tr('Hitelesítési adatok', 'Credentials')[lang]} ↗
                   </a>
                 </li>
                 <li>
                   {
                     tr(
-                      'Az API restrictions alatt válaszd a Restrict key lehetőséget, engedélyezd a YouTube Data API v3-at, majd mentsd a beállítást. Másold ide a kulcsot.',
-                      'Under API restrictions, choose Restrict key, select YouTube Data API v3 and save. Paste the key below.',
+                      'Az „API restrictions” alatt válaszd a „Restrict key” lehetőséget, jelöld ki a YouTube Data API v3-at, majd mentsd a beállítást. Illeszd be alább a kulcsot.',
+                      'Under “API restrictions”, choose “Restrict key”, select YouTube Data API v3 and save. Paste the key below.',
                     )[lang]
                   }
                 </li>
@@ -1159,8 +1239,8 @@ function YouTubeConnection({ lang, importing, onSaving, onSaved }) {
               <div className="studio-actions">
                 <button type="submit" className="gold-button" disabled={v || importing}>
                   {v
-                    ? tr('Ellenőrzés és import…', 'Verifying and importing…')[lang]
-                    : tr('Kulcs mentése és import indítása', 'Save key and start import')[lang]}
+                    ? tr('Ellenőrzés és importálás…', 'Verifying and importing…')[lang]
+                    : tr('Kulcs mentése és az importálás indítása', 'Save key and start import')[lang]}
                 </button>
                 {n === 'saved' && (
                   <button
@@ -1172,7 +1252,7 @@ function YouTubeConnection({ lang, importing, onSaving, onSaved }) {
                       w('');
                     }}
                   >
-                    {tr('Mégse', 'Cancel')[lang]}
+                    {words.action.cancel}
                   </button>
                 )}
               </div>
@@ -1181,13 +1261,20 @@ function YouTubeConnection({ lang, importing, onSaving, onSaved }) {
           {j && (
             <p className="studio-notice" role="status">
               {j.sync === 'pending'
-                ? tr(
-                    'A kulcsot mentettük. Az import most nem fejeződött be. A Szinkronizálás most gombbal újraindíthatod.',
-                    'Your key was saved. The import could not finish. Choose Sync now to retry.',
-                  )[lang]
-                : lang === 'hu'
-                  ? `Kulcs mentve. Az import elk\xe9sz\xfclt (${j.videoCount} vide\xf3, ${j.playlistCount} lej\xe1tsz\xe1si lista).`
-                  : `Key saved. Import complete (${j.videoCount} ${j.videoCount === 1 ? 'video' : 'videos'}, ${j.playlistCount} ${j.playlistCount === 1 ? 'playlist' : 'playlists'}).`}
+                ? say(
+                    tr(
+                      'A kulcs mentve, de az importálás most nem fejeződött be. A „{button}” gombbal újraindíthatod.',
+                      'Your key has been saved, but the import did not finish. Choose “{button}” to try again.',
+                    )[lang],
+                    { button: words.action.syncNow },
+                  )
+                : say(
+                    tr(
+                      'A kulcs mentve, az importálás elkészült ({videos}, {playlists}).',
+                      'Your key has been saved and the import is complete ({videos}, {playlists}).',
+                    )[lang],
+                    { videos: count(words.label.count.videos, j.videoCount), playlists: count(words.label.count.playlists, j.playlistCount) },
+                  )}
             </p>
           )}
           {y && (
@@ -1197,7 +1284,7 @@ function YouTubeConnection({ lang, importing, onSaving, onSaved }) {
           )}
           {!n && (
             <button type="button" className="studio-text" onClick={() => p((e) => e + 1)}>
-              {tr('Kapcsolat újbóli ellenőrzése', 'Check connection again')[lang]}
+              {words.action.checkConnectionAgain}
             </button>
           )}
         </>
@@ -1205,12 +1292,13 @@ function YouTubeConnection({ lang, importing, onSaving, onSaved }) {
     </section>
   );
 }
-let C = {
-  updated: tr('A szinkronizálás elkészült.', 'Synchronisation complete.'),
-  fresh: tr('Az archívum naprakész.', 'The archive is up to date.'),
-  busy: tr('Egy szinkronizálás már fut. Később frissítsd a listát.', 'A sync is already running. Refresh the list shortly.'),
-  unconfigured: tr('A YouTube-kapcsolat beállításra vár.', 'The YouTube connection is awaiting configuration.'),
-};
+/** What a synchronisation answers when it is not an error (server/videos.js: syncNow). */
+let C = (e) => ({
+  updated: ui(e).status.syncDone,
+  fresh: tr('A videótár naprakész.', 'The video library is up to date.')[e],
+  busy: tr('Már fut egy szinkronizálás. Kicsit később frissítsd a listát.', 'A synchronisation is already running. Refresh the list in a moment.')[e],
+  unconfigured: tr('A YouTube-kapcsolat még nincs beállítva.', 'The YouTube connection has not been set up yet.')[e],
+});
 let S = {
   short: tr('Shorts', 'Shorts'),
   video: tr('Videó', 'Video'),
@@ -1220,21 +1308,24 @@ function A(e, t) {
   return (!e.category && !t.category) || (e.format === 'unknown' && typeof t.short != 'boolean');
 }
 let P = (e) => e.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').trim();
+/** A day, with the time if asked for, as the language writes it. YouTube gives a day as text, the server its own times as a number. */
 function T(e, t, s = false) {
-  if (e && Number.isFinite(Date.parse(e))) {
-    return new Intl.DateTimeFormat(t === 'hu' ? 'hu-HU' : 'en-GB', {
+  let i = e ? new Date(e) : null;
+  if (i && Number.isFinite(i.getTime())) {
+    return new Intl.DateTimeFormat(LOCALE[t], {
       dateStyle: 'medium',
       ...(s
         ? {
             timeStyle: 'short',
           }
         : {}),
-    }).format(new Date(e));
+    }).format(i);
   } else {
     return '—';
   }
 }
 function VideoEditor({ video, initial, lang, onChange }) {
+  let words = ui(lang);
   let [d, c] = useState({
     ...initial,
   });
@@ -1245,27 +1336,33 @@ function VideoEditor({ video, initial, lang, onChange }) {
   let x = videoCategories.find((t) => t.id === video.category);
   return (
     <section className="studio-editor" aria-label={tr('Kijelölt videó szerkesztése', 'Edit selected video')[lang]}>
-      <p className="eyebrow">{tr('Videó szerkesztése', 'Video editor')[lang]}</p>
+      <p className="eyebrow">{tr('A videó beállításai', 'Video settings')[lang]}</p>
       <h3 className="studio-video-title">{video.title}</h3>
       <p className="studio-video-meta">
-        {T(video.publishedAt, lang)} · {S[video.format][lang]} · {x?.label[lang] ?? tr('Besorolás nélkül', 'Unclassified')[lang]}
+        {T(video.publishedAt, lang)} · {S[video.format][lang]} · {x?.label[lang] ?? words.label.studio.uncategorised}
       </p>
       {A(video, initial) && (
         <p className="studio-notice">
           {
             tr(
-              'A forrás alapján a besorolás vagy a formátum bizonytalan. Ellenőrizd a felvételt, majd válaszd ki a megfelelő értéket.',
-              'The source leaves the category or format uncertain. Review the recording and select the appropriate value.',
+              'A YouTube adataiból nem derül ki biztosan a kategória vagy a formátum. Nézd meg a felvételt, és válaszd ki a megfelelőt.',
+              'YouTube’s data does not make the category or format clear. Check the recording and choose the right one.',
             )[lang]
           }
         </p>
       )}
-      <a className="studio-text" href={'https://www.youtube.com/watch?v=' + encodeURIComponent(video.id)} target="_blank" rel="noopener noreferrer">
-        {tr('Megtekintés a YouTube-on', 'View on YouTube')[lang]} ↗
+      <a
+        className="studio-text"
+        href={'https://www.youtube.com/watch?v=' + encodeURIComponent(video.id)}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${words.media.youtube.watchOn} ${words.a11y.opensInNewTab}`}
+      >
+        {words.media.youtube.watchOn} ↗
       </a>
       {video.description && (
         <details className="studio-source">
-          <summary>{tr('Forrásleírás', 'Source description')[lang]}</summary>
+          <summary>{words.label.studio.descriptionOnYouTube}</summary>
           <p>{video.description}</p>
         </details>
       )}
@@ -1289,7 +1386,7 @@ function VideoEditor({ video, initial, lang, onChange }) {
                 order: t.order ?? null,
               });
               onChange(t);
-              j(tr('A videóbeállítások mentve.', 'Video settings saved.')[lang]);
+              j(words.status.changesSaved);
             } catch (e) {
               v(n(e, lang));
             } finally {
@@ -1310,7 +1407,7 @@ function VideoEditor({ video, initial, lang, onChange }) {
                 }))
               }
             >
-              <option value="">{tr('Automatikus besorolás', 'Automatic classification')[lang]}</option>
+              <option value="">{tr('Automatikus kategória', 'Automatic category')[lang]}</option>
               {videoCategories.map((e) => (
                 <option value={e.id} key={e.id}>
                   {e.label[lang]}
@@ -1331,12 +1428,12 @@ function VideoEditor({ video, initial, lang, onChange }) {
             >
               <option value="">{tr('Automatikus felismerés', 'Automatic detection')[lang]}</option>
               <option value="video">{tr('Normál videó', 'Standard video')[lang]}</option>
-              <option value="short">Shorts</option>
+              <option value="short">{S.short[lang]}</option>
             </select>
           </label>
         </div>
         <label>
-          {tr('Kiemelési sorrend', 'Featured order')[lang]}
+          {words.label.studio.positionAmongFeatured}
           <input type="number" min={0} step={1} value={u} onChange={(e) => h(e.target.value)} />
         </label>
         <fieldset>
@@ -1365,11 +1462,11 @@ function VideoEditor({ video, initial, lang, onChange }) {
                 }))
               }
             />
-            {tr('Elrejtés a nyilvános videótárból', 'Hide from public video library')[lang]}
+            {tr('Elrejtés a nyilvános videótárból', 'Hide from the public video library')[lang]}
           </label>
         </fieldset>
         <button className="gold-button" disabled={p}>
-          {tr('Videóbeállítások mentése', 'Save video settings')[lang]}
+          {words.action.saveChanges}
         </button>
         {b && (
           <p role="status" className="studio-notice">
@@ -1386,6 +1483,7 @@ function VideoEditor({ video, initial, lang, onChange }) {
   );
 }
 function VideoStudio({ lang }) {
+  let words = ui(lang);
   let [t, s] = useState(null);
   let [l, d] = useState(true);
   let [c, u] = useState(false);
@@ -1393,10 +1491,12 @@ function VideoStudio({ lang }) {
   let [m, g] = useState(0);
   let [v, b] = useState(null);
   let [j, x] = useState('');
-  let [y, k] = useState('');
-  let [f, z] = useState('all');
-  let [S, I] = useState('');
-  let [K, M] = useState('');
+  // What is searched for, which filters are on and which video is open: kept in the address, so they are still
+  // there in the other language.
+  let [y, k] = useAddress('q');
+  let [f, z] = useAddress('filter', 'all');
+  let [S, I] = useAddress('category');
+  let [K, M] = useAddress('video');
   let [_, O] = useState(24);
   let [V, B] = useState(0);
   async function L() {
@@ -1430,10 +1530,10 @@ function VideoStudio({ lang }) {
     <section aria-labelledby="video-admin-heading">
       <div className="studio-section-heading">
         <h2 className="section-title" id="video-admin-heading">
-          {tr('Videók kurálása', 'Video curation')[lang]}
+          {tr('Videók válogatása', 'Video curation')[lang]}
         </h2>
         <button className="studio-text" type="button" disabled={l || c} onClick={() => void L()}>
-          {tr('Lista frissítése', 'Refresh list')[lang]}
+          {words.action.refreshList}
         </button>
       </div>
       <YouTubeConnection
@@ -1450,11 +1550,11 @@ function VideoStudio({ lang }) {
         <div>
           <h3>{tr('YouTube-szinkronizálás', 'YouTube synchronisation')[lang]}</h3>
           <p className="studio-help">
-            {tr('Utolsó sikeres frissítés', 'Last successful update')[lang]} · {T(t?.updatedAt || null, lang, true)}
+            {tr('Utolsó sikeres szinkronizálás', 'Last successful synchronisation')[lang]}: {T(t?.updatedAt || null, lang, true)}
           </p>
           {t && (
             <p className="studio-help">
-              {t.videos.length} {tr('videó', 'videos')[lang]} · {t.playlists.length} {tr('lejátszási lista', 'playlists')[lang]}
+              {count(words.label.count.videos, t.videos.length)} · {count(words.label.count.playlists, t.playlists.length)}
             </p>
           )}
         </div>
@@ -1482,12 +1582,12 @@ function VideoStudio({ lang }) {
             })()
           }
         >
-          {c ? tr('Szinkronizálás…', 'Synchronising…')[lang] : tr('Szinkronizálás most', 'Sync now')[lang]}
+          {c ? words.status.synchronising : words.action.syncNow}
         </button>
       </div>
       {v && (
         <p className="studio-notice" role="status">
-          {C[v.status][lang]}
+          {C(lang)[v.status]}
         </p>
       )}
       {j && (
@@ -1508,7 +1608,7 @@ function VideoStudio({ lang }) {
           />
         </label>
         <label>
-          {tr('Videószűrő', 'Video filter')[lang]}
+          {words.label.filter}
           <select
             value={f}
             onChange={(e) => {
@@ -1517,20 +1617,20 @@ function VideoStudio({ lang }) {
             }}
           >
             {[
-              ['all', tr('Minden videó', 'All videos')],
-              ['review', tr('Ellenőrzésre vár', 'Needs review')],
-              ['hidden', tr('Elrejtve', 'Hidden')],
-              ['featured', tr('Kiemelt', 'Featured')],
-              ['shorts', tr('Shorts', 'Shorts')],
+              ['all', tr('Minden videó', 'All videos')[lang]],
+              ['review', words.status.needsReview],
+              ['hidden', words.status.hidden],
+              ['featured', words.status.featured],
+              ['shorts', tr('Shorts', 'Shorts')[lang]],
             ].map(([t, s]) => (
-              <option value={String(t)} key={String(t)}>
-                {typeof s == 'string' ? s : s[lang]}
+              <option value={t} key={t}>
+                {s}
               </option>
             ))}
           </select>
         </label>
         <label>
-          {tr('Kategóriaszűrő', 'Category filter')[lang]}
+          {words.label.category}
           <select
             value={S}
             onChange={(e) => {
@@ -1538,7 +1638,7 @@ function VideoStudio({ lang }) {
               O(24);
             }}
           >
-            <option value="">{tr('Minden kategória', 'All categories')[lang]}</option>
+            <option value="">{words.label.option.allCategories}</option>
             {videoCategories.map((t) => (
               <option value={t.id} key={t.id}>
                 {t.label[lang]}
@@ -1546,13 +1646,11 @@ function VideoStudio({ lang }) {
             ))}
           </select>
         </label>
-        <span role="status">
-          {R.length} {tr('találat', R.length === 1 ? 'result' : 'results')[lang]}
-        </span>
+        <span role="status">{count(words.label.count.results, R.length)}</span>
       </div>
       {l ? (
         <p className="studio-help" role="status">
-          {tr('Betöltés…', 'Loading…')[lang]}
+          {words.status.loading}
         </p>
       ) : Y ? (
         <div className="studio-workspace">
@@ -1567,9 +1665,9 @@ function VideoStudio({ lang }) {
                         <strong>{s.title}</strong>
                         <small>
                           {T(s.publishedAt, lang)}
-                          {a.hidden ? ' · ' + tr('Elrejtve', 'Hidden')[lang] : ''}
-                          {a.featured ? ' · ' + tr('Kiemelt', 'Featured')[lang] : ''}
-                          {A(s, a) ? ' · ' + tr('Ellenőrzésre vár', 'Needs review')[lang] : ''}
+                          {a.hidden ? ' · ' + words.status.hidden : ''}
+                          {a.featured ? ' · ' + words.status.featured : ''}
+                          {A(s, a) ? ' · ' + words.status.needsReview : ''}
                         </small>
                       </span>
                     </button>
@@ -1579,7 +1677,7 @@ function VideoStudio({ lang }) {
             </ol>
             {R.length > _ && (
               <button type="button" className="studio-text" onClick={() => O((e) => e + 24)}>
-                {tr('További videók', 'More videos')[lang]} ↓
+                {words.action.moreVideos} ↓
               </button>
             )}
           </div>
@@ -1604,23 +1702,35 @@ function VideoStudio({ lang }) {
           />
         </div>
       ) : (
-        <p className="studio-empty">{tr('Ebben a nézetben nincs videó.', 'No videos in this view.')[lang]}</p>
+        <p className="studio-empty">{words.status.empty.nothingInView}</p>
       )}
     </section>
   );
 }
+/** The subject of a reply, in the language the sender wrote in: an enquiry is answered as an enquiry, an application as an application. */
+const replySubject = (r) => {
+  const words = ui(r.lang === 'en' ? 'en' : 'hu').label.studio;
+  return say(r.kind === 'application' ? words.replySubjectApplication : words.replySubjectEnquiry, { reference: r.reference });
+};
 /** Contact messages and applications. Applications are answered with an invitation from the learning platform. */
 function MessageStudio({ lang }) {
-  const t = (hu, en) => (lang === 'hu' ? hu : en);
+  const t = pick(lang);
+  const words = ui(lang);
   const [rows, setRows] = useState(null);
-  const [view, setView] = useState('new');
+  // Which ones are listed: kept in the address, so it is still the same list in the other language.
+  const [view, setView] = useAddress('view', 'new');
   const [error, setError] = useState('');
+  const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState('');
-  const load = () =>
-    o('/api/admin/messages').then(setRows, (e) => {
-      setRows([]);
+  // A list that did not arrive is not an empty list: the error stands alone, with a way to ask again.
+  const load = () => {
+    setError('');
+    setFailed(false);
+    return o('/api/admin/messages').then(setRows, (e) => {
+      setFailed(true);
       setError(n(e, lang));
     });
+  };
   useEffect(() => {
     load();
   }, []);
@@ -1641,7 +1751,11 @@ function MessageStudio({ lang }) {
       return rows.map((r) => (r.id === now.id ? now : r));
     });
   const remove = (row) =>
-    window.confirm(t(`Végleg törlöd ${row.name} üzenetét?`, `Delete the message from ${row.name} for good?`)) &&
+    window.confirm(
+      row.kind === 'application'
+        ? t(`Végleg törlöd ${row.name} jelentkezését?`, `Permanently delete the application from ${row.name}?`)
+        : t(`Végleg törlöd ${row.name} üzenetét?`, `Permanently delete the message from ${row.name}?`),
+    ) &&
     act(row.id, async () => {
       await o(`/api/admin/messages/${row.id}`, 'DELETE');
       return rows.filter((r) => r.id !== row.id);
@@ -1653,12 +1767,12 @@ function MessageStudio({ lang }) {
     all: () => true,
   };
   const names = {
-    new: t('Válaszra vár', 'Waiting'),
+    new: words.status.awaitingReply,
     application: t('Jelentkezések', 'Applications'),
-    contact: t('Üzenetek', 'Messages'),
-    all: t('Mind', 'All'),
+    contact: words.nav.studio.messages,
+    all: words.label.all,
   };
-  const shown = rows?.filter(fits[view]) ?? [];
+  const shown = rows?.filter(fits[view] ?? fits.new) ?? [];
   return (
     <section aria-labelledby="studio-messages">
       <div className="studio-section-heading">
@@ -1669,11 +1783,11 @@ function MessageStudio({ lang }) {
       <p className="studio-text">
         {t(
           'Egy év után minden üzenet automatikusan törlődik. A jelentkezőt az IRZ tanári felületén tudod meghívni.',
-          'Every message is deleted automatically after one year. You can invite an applicant from the teacher’s side of IRZ.',
+          'Messages are deleted automatically after one year. You can invite an applicant from the teacher’s view in IRZ.',
         )}{' '}
-        <a href={`/irz/?lang=${lang}`}>{t('IRZ megnyitása', 'Open IRZ')}</a>
+        <a href={`/irz/?lang=${lang}`}>{words.nav.irz.open}</a>
       </p>
-      <div className="studio-navigation" role="group" aria-label={t('Szűrés', 'Filter')}>
+      <div className="studio-navigation" role="group" aria-label={words.label.filter}>
         {Object.entries(names).map(([k, name]) => (
           <button type="button" key={k} aria-pressed={k === view} onClick={() => setView(k)}>
             {name} ({rows?.filter(fits[k]).length ?? 0})
@@ -1685,26 +1799,27 @@ function MessageStudio({ lang }) {
           {error}
         </p>
       )}
-      {!rows ? (
-        <p className="studio-empty">{t('Betöltés…', 'Loading…')}</p>
+      {failed ? (
+        <button type="button" className="outline-button" onClick={load}>
+          {words.action.tryAgain}
+        </button>
+      ) : !rows ? (
+        <p className="studio-empty" role="status">
+          {words.status.loading}
+        </p>
       ) : !shown.length ? (
-        <p className="studio-empty">{t('Itt most nincs üzenet.', 'There are no messages here.')}</p>
+        <p className="studio-empty">{words.status.empty.nothingInView}</p>
       ) : (
         <ul className="studio-messages">
           {shown.map((r) => (
             <li key={r.id} aria-busy={busy === r.id}>
               <p className="studio-message-meta">
                 {r.kind === 'application' ? t('Jelentkezés', 'Application') : r.topic[lang]} ·{' '}
-                {new Date(r.at).toLocaleString(lang === 'hu' ? 'hu-HU' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })} · {r.reference} ·{' '}
-                {r.lang.toUpperCase()}
+                {new Date(r.at).toLocaleString(LOCALE[lang], { dateStyle: 'medium', timeStyle: 'short' })} · {r.reference} · {r.lang.toUpperCase()}
               </p>
               <h3>{r.name}</h3>
               <p>
-                <a
-                  href={`mailto:${r.email}?subject=${encodeURIComponent(`${r.lang === 'hu' ? 'Válasz a megkeresésedre' : 'Reply to your enquiry'} · ${r.reference}`)}`}
-                >
-                  {r.email}
-                </a>
+                <a href={`mailto:${r.email}?subject=${encodeURIComponent(replySubject(r))}`}>{r.email}</a>
               </p>
               {r.kind === 'application' && (
                 <p className="studio-message-meta">
@@ -1715,13 +1830,13 @@ function MessageStudio({ lang }) {
               <p className="studio-message-body">{r.message}</p>
               <div className="studio-actions">
                 <span className={r.status === 'new' ? 'studio-private' : 'studio-approved'}>
-                  {{ new: t('Válaszra vár', 'Waiting'), invited: t('Meghívva', 'Invited'), closed: t('Lezárva', 'Closed') }[r.status]}
+                  {{ new: words.status.awaitingReply, invited: words.status.invited, closed: words.status.closed }[r.status]}
                 </span>
                 <button type="button" className="outline-button" disabled={!!busy} onClick={() => mark(r, r.status === 'new' ? 'closed' : 'new')}>
-                  {r.status === 'new' ? t('Lezárom', 'Close') : t('Újranyitom', 'Reopen')}
+                  {r.status === 'new' ? words.action.markClosed : words.action.reopen}
                 </button>
                 <button type="button" className="studio-revoke" disabled={!!busy} onClick={() => remove(r)}>
-                  {t('Törlés', 'Delete')}
+                  {words.action.delete}
                 </button>
               </div>
             </li>
@@ -1732,13 +1847,20 @@ function MessageStudio({ lang }) {
   );
 }
 const areas = { videos: 'video', repertoire: 'repertoire', messages: 'messages' };
+/** What the areas themselves keep in the address (useAddress); it goes when another area is opened. */
+const kept = ['photo', 'show', 'video', 'q', 'filter', 'category', 'work', 'awaiting', 'view'];
 function Studio({ lang, initialArea }) {
+  let words = ui(lang);
   let [s, l] = useState(initialArea);
   let [d, c] = useState(false);
   let [u, p] = useState('');
   function m(e) {
+    if (e === s) {
+      return;
+    }
     l(e);
     let t = new URL(window.location.href);
+    kept.forEach((e) => t.searchParams.delete(e));
     if (e === 'video') {
       t.searchParams.set('tab', 'videos');
     } else {
@@ -1757,8 +1879,8 @@ function Studio({ lang, initialArea }) {
     <section className="studio chapter-wrap">
       <div className="studio-mast">
         <div>
-          <p className="eyebrow">{tr('Privát szerkesztőség', 'Private editorial workspace')[lang]}</p>
-          <h1 className="chapter-title">{tr('Médiakezelő', 'Media studio')[lang]}</h1>
+          <p className="eyebrow">{name(lang)}</p>
+          <h1 className="chapter-title">{words.studio.title}</h1>
         </div>
         <button
           className="outline-button"
@@ -1776,7 +1898,7 @@ function Studio({ lang, initialArea }) {
             }
           }}
         >
-          {tr('Kilépés', 'Sign out')[lang]}
+          {words.action.signOut}
         </button>
       </div>
       {u && (
@@ -1784,18 +1906,18 @@ function Studio({ lang, initialArea }) {
           {u}
         </p>
       )}
-      <div className="studio-navigation" role="group" aria-label={tr('Szerkesztési terület', 'Editing area')[lang]}>
+      <div className="studio-navigation" role="group" aria-label={words.a11y.editingArea}>
         <button type="button" aria-pressed={s === 'photo'} onClick={() => m('photo')}>
-          {tr('Fotótár', 'Photo library')[lang]}
+          {words.nav.studio.photos}
         </button>
         <button type="button" aria-pressed={s === 'video'} onClick={() => m('video')}>
-          {tr('Videótár', 'Video library')[lang]}
+          {words.nav.videos}
         </button>
         <button type="button" aria-pressed={s === 'repertoire'} onClick={() => m('repertoire')}>
-          {tr('Repertoár', 'Repertoire')[lang]}
+          {words.nav.studio.repertoire}
         </button>
         <button type="button" aria-pressed={s === 'messages'} onClick={() => m('messages')}>
-          {tr('Üzenetek', 'Messages')[lang]}
+          {words.nav.studio.messages}
         </button>
       </div>
       {s === 'messages' ? (
@@ -1811,22 +1933,33 @@ function Studio({ lang, initialArea }) {
   );
 }
 function AdminPage({ lang }) {
+  // Nothing yet while the session is being asked about; { failed: true } when no answer came.
   let [t, s] = useState(null);
   let [r, l] = useState('photo');
+  let [i, a] = useState(false);
+  function c() {
+    s(null);
+    o('/api/admin/session').then(s, () =>
+      s({
+        failed: true,
+      }),
+    );
+  }
   useEffect(() => {
     let e = new URLSearchParams(location.search).get('tab');
     l(areas[e] ?? 'photo');
-    o('/api/admin/session').then(s, () =>
-      s({
-        configured: false,
-        authenticated: false,
-      }),
-    );
+    try {
+      if (sessionStorage.getItem(EXPIRED)) {
+        sessionStorage.removeItem(EXPIRED);
+        a(true);
+      }
+    } catch {}
+    c();
   }, []);
   if (t?.authenticated) {
     return <Studio lang={lang} initialArea={r} />;
   } else {
-    return <StudioLogin lang={lang} configured={t?.configured ?? false} />;
+    return <StudioLogin lang={lang} session={t} expired={i} onAgain={c} />;
   }
 }
 

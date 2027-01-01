@@ -1,9 +1,11 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { tr } from '../lib/tr';
+import { count, tr, ui } from '@/i18n';
+import { useAddress } from '@/lib/keep';
 
 function ShareArticle({ lang, title }) {
+  const w = ui(lang);
   let [t, r] = useState('');
   let [l, c] = useState('');
   return (
@@ -24,7 +26,7 @@ function ShareArticle({ lang, title }) {
             }
             if (navigator.clipboard) {
               await navigator.clipboard.writeText(window.location.href);
-              r(tr('Hivatkozás kimásolva.', 'Link copied.')[lang]);
+              r(w.status.linkCopied);
               return;
             }
           } catch (e) {
@@ -35,12 +37,12 @@ function ShareArticle({ lang, title }) {
           c(window.location.href);
         }}
       >
-        {tr('Megosztás', 'Share')[lang]} <span aria-hidden="true">↗</span>
+        {w.action.share} <span aria-hidden="true">↗</span>
       </button>
       <span role="status">{t}</span>
       {l && (
         <label>
-          {tr('Másolható hivatkozás', 'Link to copy')[lang]}
+          {w.label.journal.linkToCopy}
           <input readOnly={true} value={l} onFocus={(e) => e.target.select()} />
         </label>
       )}
@@ -54,22 +56,26 @@ let c = (e) =>
     .toLowerCase()
     .trim();
 function JournalLibrary({ lang, rows, topics }) {
-  let [r, o] = useState('');
-  let [h, u] = useState('all');
+  const w = ui(lang);
+  // What is searched for and which topic is chosen live in the address (?q=…&topic=…): a reload, a link and the other language find them again.
+  let [r, o] = useAddress('q', '');
+  let [f, u] = useAddress('topic', 'all');
   let m = `/${lang}/philosophy`;
   let p = c(r);
-  let j = rows.filter((e) => (h === 'all' || e.topic === h) && c([e.title, e.lead, e.type, e.searchText].join(' ')).includes(p));
   let x = [
     {
       key: 'all',
-      text: tr('Mind', 'All')[lang],
+      text: w.label.all,
     },
     ...topics,
     {
       key: 'cases',
-      text: tr('Esettanulmányok', 'Case studies')[lang],
+      text: w.label.journal.caseStudies,
     },
   ];
+  // An address may name a topic that does not exist: then everything is shown.
+  let h = x.some((e) => e.key === f) ? f : 'all';
+  let j = rows.filter((e) => (h === 'all' || e.topic === h) && c([e.title, e.lead, e.type, e.searchText].join(' ')).includes(p));
   let b = rows.some((e) => e.format === 'topic');
   let y = b && rows.some((e) => e.format !== 'topic');
   let k = rows.some((e) => e.format === 'sample');
@@ -78,25 +84,19 @@ function JournalLibrary({ lang, rows, topics }) {
     <section className="ed-library" aria-labelledby="journal-library">
       <div className="ed-library-heading">
         <div>
-          <p className="eyebrow">{tr('Digitális folyóirat', 'Digital journal')[lang]}</p>
+          <p className="eyebrow">{w.label.journal.eyebrow}</p>
           <h2 id="journal-library" className="section-title">
-            {tr('Olvasótér', 'Reading room')[lang]}
+            {w.label.journal.heading}
           </h2>
         </div>
         <form className="ed-search" role="search" onSubmit={(e) => e.preventDefault()}>
           <label htmlFor="journal-search">
-            <span aria-hidden="true">⌕</span> <span className="ed-sr">{tr('Keresés az írásokban', 'Search the journal')[lang]}</span>
+            <span aria-hidden="true">⌕</span> <span className="ed-sr">{w.label.journal.search}</span>
           </label>
-          <input
-            id="journal-search"
-            type="search"
-            value={r}
-            onChange={(e) => o(e.target.value)}
-            placeholder={tr('Keresés az írásokban', 'Search the journal')[lang]}
-          />
+          <input id="journal-search" type="search" value={r} onChange={(e) => o(e.target.value)} placeholder={w.label.journal.search} />
         </form>
       </div>
-      <div className="lab-switches ed-filters" role="group" aria-label={tr('Írások szűrése', 'Filter articles')[lang]}>
+      <div className="lab-switches ed-filters" role="group" aria-label={w.a11y.filterArticles}>
         {x.map((e) => (
           <button type="button" aria-pressed={h === e.key} onClick={() => u(e.key)} key={e.key}>
             {e.text}
@@ -106,19 +106,14 @@ function JournalLibrary({ lang, rows, topics }) {
       <div className="ed-results-info">
         <span>
           {h === 'cases'
-            ? tr('Első személyű tapasztalati beszámolók', 'First-person experiential accounts')[lang]
+            ? tr('Személyes, saját tapasztalatból írt beszámolók.', 'First-person accounts drawn from experience.')[lang]
             : b
-              ? tr(
-                  'Rövid szerkesztőségi témaleírások, mindegyikhez egy kiinduló kérdéssel.',
-                  'Short editorial topic briefs, each with a question to explore.',
-                )[lang]
+              ? tr('Rövid témafelvetések egy-egy kiinduló kérdéssel.', 'Short topic briefs, each with a question to explore.')[lang]
               : k
-                ? tr('Az esszévázlatok szerkesztőségi mintaszövegek.', 'The essay sketches are editorial samples.')[lang]
+                ? tr('Az esszévázlatok mintaszövegek.', 'The essay outlines are sample texts.')[lang]
                 : ''}
         </span>
-        <span role="status">
-          {j.length} {tr('találat', j.length === 1 ? 'result' : 'results')[lang]}
-        </span>
+        <span role="status">{count(w.label.count.results, j.length)}</span>
       </div>
       {j.length > 0 ? (
         <div>
@@ -127,8 +122,8 @@ function JournalLibrary({ lang, rows, topics }) {
               <div>
                 <span className="ed-type">
                   {s.type}
-                  {y && s.format === 'topic' && ' · ' + tr('Témaleírás', 'Topic brief')[lang]}
-                  {v && s.format === 'sample' && ' · ' + tr('Mintaszöveg', 'Sample')[lang]}
+                  {y && s.format === 'topic' && ' · ' + w.label.journal.topicBrief}
+                  {v && s.format === 'sample' && ' · ' + w.label.journal.sampleText}
                 </span>
                 <h3>{s.title}</h3>
                 <p>{s.lead}</p>
@@ -141,11 +136,7 @@ function JournalLibrary({ lang, rows, topics }) {
         </div>
       ) : (
         <div className="ed-empty">
-          <p>
-            {h !== 'cases' || rows.some((e) => e.topic === 'cases')
-              ? tr('Ehhez a kereséshez nincs találat.', 'No articles match this search.')[lang]
-              : tr('Személyes esettanulmány még nem jelent meg.', 'No personal case study has been published yet.')[lang]}
-          </p>
+          <p>{h !== 'cases' || rows.some((e) => e.topic === 'cases') ? w.status.empty.noArticlesMatch : w.status.empty.noCaseStudies}</p>
           <button
             className="lab-text-button"
             type="button"
@@ -154,7 +145,7 @@ function JournalLibrary({ lang, rows, topics }) {
               o('');
             }}
           >
-            {tr('Minden írás megjelenítése', 'Show all articles')[lang]} →
+            {w.action.showAllArticles} →
           </button>
         </div>
       )}

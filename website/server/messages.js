@@ -75,7 +75,7 @@ export async function contact(request, env, later) {
   m.partner = b.topic === 'collaboration' && Object.hasOwn(partners, b.partner ?? '') ? b.partner : '';
   if (robot) return json({ ok: true, reference: '00000000', delivery: 'accepted' });
   const { reference, again } = await store(env, 'contact', m);
-  if (!again) later(tell(env, 'Új üzenet érkezett a honlapon.'));
+  if (!again) later(tell(env, 'Új üzenet érkezett a honlapról.'));
   // The site itself sends no mail: it keeps the message and helps the visitor to send it.
   return json({ ok: true, reference, delivery: 'email_draft' });
 }
@@ -87,7 +87,7 @@ export async function apply(request, env, later) {
   Object.assign(m, { experience: b.experience, organ: b.organ });
   if (robot) return json({ ok: true, reference: '00000000', delivery: 'accepted' });
   const { reference, again } = await store(env, 'application', m);
-  if (!again) later(tell(env, 'Új jelentkezés érkezett személyes mentorálásra.'));
+  if (!again) later(tell(env, 'Új jelentkezés érkezett a személyes mentorprogramra.'));
   return json({ ok: true, reference, delivery: env.unconnected ? 'email_draft' : 'accepted' });
 }
 

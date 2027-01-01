@@ -1,113 +1,117 @@
 import Link from 'next/link';
-import { pick } from '@/lib/site';
+import { pick, tr, ui } from '@/i18n';
 import { doors, DoorLink } from './Doors';
 import Intro from './Intro';
-import { models } from './Models';
+import { models, stateOf } from './Models';
 
 const more = {
   mentorship: {
     lists: [
       [
-        ['Hogyan dolgozunk?', 'How we work'],
+        tr('Hogyan dolgozunk?', 'How we work'),
         [
-          ['Online találkozunk, élő órákon.', 'We meet online, in live lessons.'],
-          ['A műveket közösen választjuk ki, a céljaidhoz.', 'We choose the pieces together, to suit your aims.'],
-          [
+          tr('Online találkozunk, élő órákon.', 'We meet online, in live lessons.'),
+          tr('A műveket közösen választjuk ki, a céljaidhoz igazítva.', 'We choose the pieces together, to suit your goals.'),
+          tr(
             'Két óra között az IRZ-ben kísérem a munkádat, és ott válaszolok a kérdéseidre, felvételeidre.',
             'Between lessons I follow your work in IRZ and reply there to your questions and recordings.',
-          ],
-          [
-            'Az előadás mellett a rögtönzés, a zeneszerzés és a hallás is a tanulás része.',
-            'Alongside performance, improvisation, composition and hearing are part of the learning.',
-          ],
+          ),
+          tr(
+            'Az előadás mellett a rögtönzés, a zeneszerzés és a hallásfejlesztés is a tanulás része.',
+            'Improvisation, composition and ear training are part of the learning too, alongside performance.',
+          ),
         ],
       ],
       [
-        ['A saját digitális tered', 'Your own digital space'],
+        tr('A saját digitális tered', 'Your own digital space'),
         [
-          ['Személyes repertoártérkép és kottatár', 'A personal repertoire map and score library'],
-          ['Hozzád igazított lépések, több nehézségi szinten', 'Steps adapted to you, at several levels'],
-          ['Privát napló: te döntöd el, mit látok belőle', 'A private journal: you decide what I can see'],
-          ['Az adataidat bármikor letöltheted', 'Your data can be downloaded at any time'],
+          tr('Személyes repertoártérkép és kottatár', 'A personal repertoire map and score library'),
+          tr('Hozzád igazított lépések, több nehézségi szinten', 'Steps tailored to you, at several levels of difficulty'),
+          tr('Privát napló: te döntöd el, mit látok belőle', 'A private journal: you decide what I can see'),
+          tr('Az adataidat bármikor letöltheted', 'You can download your data at any time'),
         ],
       ],
       [
-        ['Mire lesz szükséged?', 'What you will need'],
+        tr('Mire lesz szükséged?', 'What you will need'),
         [
-          [
+          tr(
             'Hangszerre, amelyen gyakorolni tudsz. Ha nincs a közeledben orgona, írd meg a jelentkezésben, min játszol.',
-            'An instrument to practise on. If there is no organ near you, tell me in your application what you play.',
-          ],
-          [
+            'An instrument to practise on. If there is no organ near you, tell me in your application what you play on.',
+          ),
+          tr(
             'Kamerás telefonra, tabletre vagy számítógépre és internetkapcsolatra.',
             'A phone, tablet or computer with a camera, and an internet connection.',
-          ],
+          ),
         ],
       ],
     ],
-    note: [
-      'A jelentkezés nem kötelez semmire. Elolvasom, és személyesen válaszolok; a menetrendet, a feltételeket és a díjazást ezután beszéljük meg.',
-      'Applying does not commit you to anything. I read every application and reply personally; we then discuss the schedule, the terms and the fee.',
-    ],
+    note: tr(
+      'A jelentkezés nem kötelez semmire. Minden jelentkezést magam olvasok el, és e-mailben válaszolok rá; az időbeosztást, a feltételeket és a díjat ezután beszéljük meg.',
+      'Applying does not commit you to anything. I read every application myself and reply by email; we then discuss the schedule, the terms and the fee.',
+    ),
   },
   self: {
     lists: [
       [
-        ['Kinek szól?', 'Who it is for'],
+        tr('Kinek szól?', 'Who it is for'),
         [
-          ['Annak, aki szívesen tanul a saját tempójában.', 'Those who like to learn at their own pace.'],
-          [
+          tr('Annak, aki szívesen tanul a saját tempójában.', 'Those who like to learn at their own pace.'),
+          tr(
             'Annak, aki már játszik, és mélyebben szeretné érteni a műveit.',
             'Those who already play and would like to understand their pieces more deeply.',
-          ],
+          ),
         ],
       ],
       [
-        ['Miben segít a platform?', 'How the platform helps'],
+        tr('Miben segít a platform?', 'How the platform helps'),
         [
-          [
+          tr(
             'Kottanézet, szintek, repertoártérkép és hallásjáték a saját műveidhez',
-            'Score view, levels, repertoire map and listening game for your own pieces',
-          ],
-          ['Javaslatok a rendelkezésre álló időhöz, mindig szabadon cserélhetően', 'Suggestions for the time you have, always yours to exchange'],
-          [
-            'Választható mesterségesintelligencia-segítség; nélküle is teljes értékűen használható',
+            'A score view, levels, a repertoire map and a listening game for your own pieces',
+          ),
+          tr(
+            'Az idődhöz igazodó javaslatok, amelyeket bármikor szabadon kicserélhetsz',
+            'Suggestions to fit the time you have, always yours to swap',
+          ),
+          tr(
+            'Választható segítség a mesterséges intelligenciától; a platform nélküle is teljes értékű',
             'Optional help from artificial intelligence; everything works without it as well',
-          ],
+          ),
         ],
       ],
     ],
-    note: [
-      'Ez a szolgáltatás még nem indult el, és személyes órákat nem tartalmaz. Az indulásáról ezen az oldalon adok hírt.',
-      'This service has not started yet, and it does not include personal lessons. I will announce its start on this page.',
-    ],
+    note: tr(
+      'Ez a szolgáltatás még nem indult el, és egyéni órákat nem tartalmaz. Az indulásáról ezen az oldalon adok hírt.',
+      'This service has not launched yet, and it does not include one-to-one lessons. I will announce its launch on this page.',
+    ),
   },
 };
 
 export default function LearningPage({ lang }) {
   const t = pick(lang);
+  const w = ui(lang);
   const [open, , invitation, apply] = doors(lang);
   return (
     <article className="chapter ed-chapter edu">
       <Intro
         lang={lang}
         inner
-        title={t('Tanulási lehetőségek', 'Ways to learn')}
+        title={w.nav.education.learning}
         lead={t(
-          'A módszer és a platform mindkét úton ugyanaz. A különbség az, hogy velem dolgozol-e személyesen, vagy önállóan haladsz.',
-          'The method and the platform are the same on both paths. What differs is whether you work with me in person or make your own way.',
+          'A módszer és a platform mindkét úton ugyanaz. A különbség az, hogy velem együtt dolgozol-e, vagy önállóan haladsz.',
+          'The method and the platform are the same on both paths. What differs is whether you work with me one-to-one or make your own way.',
         )}
       />
       <div className="chapter-wrap ed-inner">
         {Object.entries(models).map(([id, m]) => (
           <section className="edu-offer" id={id} key={id} aria-labelledby={`${id}-title`}>
             <div className="edu-offer-head">
-              <p className="ed-type">{t(...m.state)}</p>
+              <p className="ed-type">{stateOf(m, lang)}</p>
               <h2 className="section-title" id={`${id}-title`}>
-                {t(...m.name)}
+                {m.name[lang]}
               </h2>
-              <p className="ed-lede">{t(...m.text)}</p>
-              <p className="edu-text">{t(...more[id].note)}</p>
+              <p className="ed-lede">{m.text[lang]}</p>
+              <p className="edu-text">{more[id].note[lang]}</p>
               {id === 'mentorship' ? (
                 <p className="edu-onward">
                   <DoorLink door={apply} className="gold-button">
@@ -120,18 +124,18 @@ export default function LearningPage({ lang }) {
               ) : (
                 <p className="edu-onward">
                   <Link prefetch={false} className="outline-button" href={`/${lang}/education/irz`}>
-                    {t('Addig is: az IRZ kipróbálása', 'In the meantime: try IRZ')}
+                    {w.action.tryIrzMeanwhile}
                   </Link>
                 </p>
               )}
             </div>
             <div className="edu-offer-lists">
               {more[id].lists.map(([name, items]) => (
-                <div key={name[0]}>
-                  <h3>{t(...name)}</h3>
+                <div key={name.hu}>
+                  <h3>{name[lang]}</h3>
                   <ul>
                     {items.map((x) => (
-                      <li key={x[0]}>{t(...x)}</li>
+                      <li key={x.hu}>{x[lang]}</li>
                     ))}
                   </ul>
                 </div>

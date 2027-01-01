@@ -2,6 +2,8 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { eye, moving, setMoving, start, watch } from './state';
+import { ui } from '@/i18n';
+import { findPlace } from '@/i18n/place';
 
 /** What rises into place when it comes into sight. Only what lies below the window when the page opens; nothing waits without scripts. */
 const RISING = [
@@ -120,6 +122,7 @@ export default function Motion() {
   const path = usePathname();
   const on = useMoving();
   useEffect(() => rise(), [path, on]);
+  useEffect(() => findPlace(), [path]);
   useEffect(keepTitle, []);
   useEffect(() => {
     // The lines feel every change of page.
@@ -172,21 +175,17 @@ export default function Motion() {
 /** Switches every movement of the site on or off; the choice is remembered on this device. */
 export function MotionSwitch({ lang, className = '' }) {
   const on = useMoving();
-  const hu = lang === 'hu';
+  const t = ui(lang).motion;
   return (
-    <button
-      type="button"
-      className={`motion-switch ${className}`}
-      aria-pressed={on}
-      onClick={() => setMoving(!on)}
-      title={hu ? 'Az oldal mozgásának be- és kikapcsolása' : 'Turn the movement of the site on or off'}
-    >
+    <button type="button" className={`motion-switch ${className}`} aria-pressed={on} onClick={() => setMoving(!on)} title={t.hint}>
       <svg viewBox="0 0 28 12" width="28" height="12" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
         <path className="wave" d="M0 6C3.5 6 3.5 1 7 1s3.5 10 7 10 3.5-10 7-10 3.5 5 7 5" />
         <path className="rest" d="M0 6h28" />
       </svg>
-      <span>{hu ? 'Mozgás' : 'Motion'}</span>
-      <span className="switch-state">{on ? (hu ? 'BE' : 'ON') : hu ? 'KI' : 'OFF'}</span>
+      <span>{t.label}</span>
+      <span className="switch-state" aria-hidden="true">
+        {on ? t.on : t.off}
+      </span>
     </button>
   );
 }

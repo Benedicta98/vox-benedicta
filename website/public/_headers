@@ -10,6 +10,12 @@
 /images/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+/share/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/voyage/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
 /hu/admin/*
   X-Robots-Tag: noindex, nofollow
 

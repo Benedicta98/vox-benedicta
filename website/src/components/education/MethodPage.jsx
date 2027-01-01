@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import method from '@/content/method';
-import { pick } from '@/lib/site';
+import { pick, ui } from '@/i18n';
 import Intro from './Intro';
 
 export default function MethodPage({ lang }) {
   const t = pick(lang);
+  const w = ui(lang);
   return (
     <article className="chapter ed-chapter edu">
       <Intro
@@ -13,12 +14,12 @@ export default function MethodPage({ lang }) {
         title={t('A módszer', 'The method')}
         lead={t(
           'Így gondolkodom a zenetanulásról, és így dolgozom a tanítványaimmal. Élő módszer: a tanítás tapasztalataiból formálódik tovább.',
-          'This is how I think about learning music and how I work with my students. The method is alive, and teaching keeps shaping it.',
+          'This is how I think about learning music and how I work with my students. It is a living method: the experience of teaching keeps shaping it.',
         )}
       />
       <div className="chapter-wrap ed-inner edu-method">
-        <nav className="edu-toc" aria-label={t('Tartalom', 'Contents')}>
-          <p className="ed-type">{t('Tartalom', 'Contents')}</p>
+        <nav className="edu-toc" aria-label={w.nav.education.contents}>
+          <p className="ed-type">{w.nav.education.contents}</p>
           <ol>
             {method.map((s) => (
               <li key={s.id}>
@@ -54,10 +55,10 @@ export default function MethodPage({ lang }) {
           ))}
           <p className="edu-onward">
             <Link prefetch={false} className="gold-button" href={`/${lang}/education/irz`}>
-              {t('Az IRZ kipróbálása', 'Try IRZ')} <span aria-hidden="true">→</span>
+              {w.action.tryIrz} <span aria-hidden="true">→</span>
             </Link>
             <Link prefetch={false} className="outline-button" href={`/${lang}/education/learning`}>
-              {t('Tanulási lehetőségek', 'Ways to learn')}
+              {w.nav.education.learning}
             </Link>
           </p>
         </div>

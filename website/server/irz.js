@@ -23,7 +23,8 @@ export const APP_HEADERS = {
 export async function app(request, env) {
   const url = new URL(request.url);
   if (request.method !== 'GET' && request.method !== 'HEAD') throw new Refusal(405, 'invalid');
-  if (url.pathname.split('/').pop().includes('.')) return new Response('Not found', { status: 404, headers: { 'X-Robots-Tag': 'noindex' } });
+  if (url.pathname.split('/').pop().includes('.'))
+    return new Response('Nem található · Not found', { status: 404, headers: { 'X-Robots-Tag': 'noindex' } });
   const page = await env.ASSETS.fetch(new URL(`${ROOT}/`, url));
   const headers = new Headers(page.headers);
   for (const [k, v] of Object.entries(APP_HEADERS)) headers.set(k, v);

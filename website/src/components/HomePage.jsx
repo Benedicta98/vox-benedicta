@@ -17,16 +17,22 @@ import {
   Minimize,
   Orbit,
 } from 'lucide-react';
+import { name, pick, say, tr, ui } from '@/i18n';
 import { pageNames, chapters } from '@/lib/chapters';
+import { useAddress } from '@/lib/keep';
 import { usePhotos } from '@/lib/publicData';
 import Scene from '@/motion/Scene';
 import { hear } from '@/motion/sound';
 import Title from '@/motion/Title';
 
+/** The short name of a chapter, as the menus say it. */
+const chapterName = (id, lang) => chapters.find((t) => t.id === id).title[lang];
+/** A word of the interface as a pair, for the lists below. */
+const word = (find) => tr(find(ui('hu')), find(ui('en')));
+
 const passages = [
   {
     id: 'music',
-    section: 'Music',
     subject: {
       hu: 'Zeneszerzés',
       en: 'Composition',
@@ -37,11 +43,11 @@ const passages = [
     },
     passage: {
       hu: 'Kis Benedek saját zenei projektje. A szimfonikus hangzás és a filmzenére jellemző történetmesélés egyaránt foglalkoztatja zeneszerzőként.',
-      en: 'An original music project by Kis Benedek. His work as a composer draws on his interests in symphonic sound and the storytelling possibilities of film music.',
+      en: 'An original music project by Benedek Kis. As a composer, he is drawn equally to symphonic sound and to the storytelling of film music.',
     },
     link: {
       hu: 'A zeneszerzői projekt',
-      en: 'Explore the composition',
+      en: 'Explore the composition project',
     },
     path: 'music/vihar-es-tornado-szuletese',
     scene: 'storm',
@@ -52,7 +58,6 @@ const passages = [
   },
   {
     id: 'stories',
-    section: 'Stories',
     subject: {
       hu: 'Irodalom',
       en: 'Literature',
@@ -63,11 +68,11 @@ const passages = [
     },
     passage: {
       hu: 'Az írás és a zeneszerzés közös kérdése, hogyan bontakozik ki egy történet. A mondatok ritmusa éppúgy teret adhat a várakozásnak, mint egy zenei szünet.',
-      en: 'Writing and composition share a concern with how a story unfolds. The rhythm of a sentence can leave room for anticipation, much like a rest in music.',
+      en: 'Writing and composition share one question: how does a story unfold? The rhythm of a sentence can leave room for anticipation, just as a rest does in music.',
     },
     link: {
-      hu: 'Az írói fejezet',
-      en: 'Explore the writing chapter',
+      hu: 'Az írói világ',
+      en: 'Explore Stories',
     },
     path: 'stories',
     scene: 'sea',
@@ -78,18 +83,17 @@ const passages = [
   },
   {
     id: 'innovation',
-    section: 'Innovation',
     subject: {
       hu: 'IRZ',
       en: 'IRZ',
     },
     title: {
-      hu: 'Egy mű – négy nézőpont.',
-      en: 'One work, four perspectives.',
+      hu: 'Egy mű – négy nézőpont',
+      en: 'One work, four perspectives',
     },
     passage: {
-      hu: 'Hogyan épül a dallam néhány akkordra? Az IRZ interaktív bemutatójában a harmóniai váztól lépésenként juthatsz el a díszített dallamig.',
-      en: 'How does a melody grow from a few chords? In the interactive IRZ study, begin with a harmonic outline and build up to an ornamented melody, one layer at a time.',
+      hu: 'Hogyan épül a dallam néhány akkordra? Az IRZ interaktív bemutatójában a harmóniaváztól lépésenként juthatsz el a díszített dallamig.',
+      en: 'How does a melody grow from a few chords? In the interactive IRZ demo, you start from the harmonic outline and build up, step by step, to the ornamented melody.',
     },
     link: {
       hu: 'A harmóniai redukció kipróbálása',
@@ -99,19 +103,15 @@ const passages = [
     scene: 'circuit',
     alt: {
       hu: 'Az IRZ harmóniai redukciót bemutató kottaképe',
-      en: 'The score in the IRZ harmonic reduction demonstration',
+      en: 'The score in the IRZ harmonic reduction demo',
     },
   },
   {
     id: 'philosophy',
-    section: 'Philosophy',
-    subject: {
-      hu: 'Ember és MI',
-      en: 'Human & AI',
-    },
+    subject: word((w) => w.label.theme.humansAndAi),
     title: {
       hu: 'A szabadság mértéke',
-      en: 'A measure of freedom',
+      en: 'The measure of freedom',
     },
     passage: {
       hu: '„A technológiai fejlődés valódi sikere nem az, hogy az ember mennyivel többet képes dolgozni, hanem az, hogy mennyivel szabadabban képes élni.”',
@@ -130,27 +130,26 @@ const passages = [
   },
   {
     id: 'education',
-    section: 'Education',
     subject: {
       hu: 'Zenepedagógia',
       en: 'Music pedagogy',
     },
     title: {
       hu: 'Ugyanaz a mű, négy irányból',
-      en: 'The same work, from four directions',
+      en: 'The same work, from four angles',
     },
     passage: {
-      hu: 'Tanítványaimmal egyetlen műből indulunk ki. Ugyanazt a zenét játsszuk, halljuk, továbbírjuk és rögtönözve is megszólaltatjuk. Ehhez készült az IRZ, a saját oktatási platformom.',
-      en: 'With my students I begin from a single work. We play it, hear it, continue it on paper and improvise with it. IRZ, my own learning platform, was made for this.',
+      hu: 'Tanítványaimmal egyetlen műből indulunk ki. Ugyanazt a zenét játsszuk, halljuk, továbbírjuk és rögtönözve is megszólaltatjuk. Ehhez készült az IRZ, a saját tanulási platformom.',
+      en: 'My students and I start from a single work. We play it, listen to it, continue it on paper and improvise on it. IRZ, my own learning platform, was built for this.',
     },
     link: {
       hu: 'Az oktatási fejezet',
-      en: 'Explore the education chapter',
+      en: 'Explore Education',
     },
     path: 'education',
     scene: 'console',
     alt: {
-      hu: 'Négymanuálos orgona játszóasztala, a pulton nyitott kottával',
+      hu: 'Négymanuálos orgona játszóasztala, a kottatartón nyitott kottával',
       en: 'A four-manual organ console with an open score on the music desk',
     },
   },
@@ -167,7 +166,7 @@ function Journey({ lang }) {
           <div className="site-width journey-frame">
             <div className="journey-copy">
               <div className="journey-types" data-rise>
-                <span>{t.section}</span>
+                <span>{chapterName(t.id, lang)}</span>
                 <i aria-hidden="true" />
                 {t.subject[lang]}
               </div>
@@ -212,15 +211,10 @@ function Staff({ lang }) {
     return () => seen.disconnect();
   }, []);
   return (
-    <nav
-      className="staff"
-      data-here={here >= 0 ? '' : undefined}
-      aria-label={lang === 'hu' ? 'Öt fejezet' : 'Five chapters'}
-      style={{ '--here': Math.max(here, 0) }}
-    >
+    <nav className="staff" data-here={here >= 0 ? '' : undefined} aria-label={ui(lang).a11y.chaptersOnPage} style={{ '--here': Math.max(here, 0) }}>
       {passages.map((t, i) => (
         <a href={`#journey-${t.id}`} aria-current={i === here ? 'location' : undefined} tabIndex={here >= 0 ? undefined : -1} key={t.id}>
-          <span>{t.section}</span>
+          <span>{chapterName(t.id, lang)}</span>
         </a>
       ))}
       <i aria-hidden="true" />
@@ -228,7 +222,7 @@ function Staff({ lang }) {
   );
 }
 function ArchiveLinks({ lang }) {
-  let t = lang === 'hu' ? 'Médiaarchívum' : 'Media archive';
+  let t = ui(lang).nav.mediaArchive;
   return (
     <nav className="archive-links" aria-label={t}>
       <span className="archive-links-title">{t}</span>
@@ -254,86 +248,53 @@ const slides = [
 ];
 const roles = ['music#repertoire', 'music/vihar-es-tornado-szuletese', 'stories', 'innovation'];
 const icons = [Music2, Feather, Orbit, Compass, GraduationCap];
-const texts = {
-  hu: [
+/** What the hero says on each of its five scenes: the artist first, then the four other worlds under their own names. */
+const texts = (lang) => {
+  const t = pick(lang);
+  const w = ui(lang);
+  return [
     {
-      eyebrow: 'Személyes alkotói portfólió',
-      title: 'Kis Benedek',
-      subtitle: 'Orgonista · Zeneszerző · Író · Innovátor',
-      quote: '„Az alkotásnak nincsenek műfaji határai.”',
-      action: 'Fedezd fel az alkotói világomat',
+      eyebrow: t('Személyes alkotói portfólió', 'Personal creative portfolio'),
+      title: name(lang),
+      subtitle: w.meta.roles,
+      quote: t('„Az alkotásnak nincsenek műfaji határai.”', '“Creativity knows no boundaries of genre.”'),
+      action: t('Fedezd fel az alkotói univerzumot', 'Explore my creative universe'),
     },
     {
-      eyebrow: 'Kis Benedek / Stories',
-      title: 'Írói világ',
-      subtitle: 'Irodalom · Zenei dramaturgia',
-      quote: 'A történetmesélés összeköti az írást és a zeneszerzést.',
-      action: 'Fedezd fel az írói világot',
+      eyebrow: `${name(lang)} / ${chapterName('stories', lang)}`,
+      title: w.nav.chapter.stories.page,
+      subtitle: t('Irodalom · zenei dramaturgia', 'Literature · Musical dramaturgy'),
+      quote: t('A történetmesélés összeköti az írást és a zeneszerzést.', 'Storytelling connects writing and composition.'),
+      action: t('Fedezd fel az írói világot', 'Explore Stories'),
     },
     {
-      eyebrow: 'Innovation / Alkotói labor',
-      title: 'Innovation Lab',
-      subtitle: 'Zene · Technológia · Mesterséges intelligencia',
-      quote: '„Egy mű – négy nézőpont.”',
-      action: 'Fedezd fel a projekteket',
+      eyebrow: `${chapterName('innovation', lang)} / ${t('Alkotói labor', 'Creative lab')}`,
+      title: w.nav.chapter.innovation.page,
+      subtitle: t('Zene · technológia · mesterséges intelligencia', 'Music · Technology · Artificial intelligence'),
+      quote: t('„Egy mű – négy nézőpont.”', '“One work, four perspectives.”'),
+      action: t('Fedezd fel a projekteket', 'Explore the projects'),
     },
     {
-      eyebrow: 'Philosophy / Gondolatok',
-      title: 'Philosophy',
-      subtitle: 'Esszék · Kreativitás · Életminőség',
-      quote: 'Hogyan segíthet a technológia szabadabban élni?',
-      action: 'Fedezd fel a témákat',
+      eyebrow: `${chapterName('philosophy', lang)} / ${t('Gondolatok', 'Ideas')}`,
+      title: chapterName('philosophy', lang),
+      subtitle: t('Esszék · kreativitás · életminőség', 'Essays · Creativity · Quality of life'),
+      quote: t('Hogyan segíthet a technológia szabadabban élni?', 'How can technology help us live more freely?'),
+      action: t('Fedezd fel a témákat', 'Explore the topics'),
     },
     {
-      eyebrow: 'Education / Zenepedagógia',
-      title: 'Education',
-      subtitle: 'Orgonaoktatás · IRZ-módszer · Digitális tanulás',
-      quote: 'Ne a motivációt erőltesd, alakítsd át a környezetet!',
-      action: 'Fedezd fel a módszeremet',
+      eyebrow: `${chapterName('education', lang)} / ${t('Zenepedagógia', 'Music pedagogy')}`,
+      title: chapterName('education', lang),
+      subtitle: t('Orgonaoktatás · IRZ-módszer · digitális tanulás', 'Organ teaching · The IRZ method · Digital learning'),
+      quote: t('Ne a motivációt erőltesd, alakítsd át a környezetet!', 'Don’t force motivation – reshape the environment.'),
+      action: t('Fedezd fel a módszeremet', 'Explore my method'),
     },
-  ],
-  en: [
-    {
-      eyebrow: 'Personal creative portfolio',
-      title: 'Kis Benedek',
-      subtitle: 'Organist · Composer · Author · Innovator',
-      quote: '“Creativity knows no boundaries of genre.”',
-      action: 'Explore my creative universe',
-    },
-    {
-      eyebrow: 'Kis Benedek / Stories',
-      title: 'Writing',
-      subtitle: 'Literature · Musical dramaturgy',
-      quote: 'Storytelling connects writing and composition.',
-      action: 'Explore the writing chapter',
-    },
-    {
-      eyebrow: 'Innovation / Creative lab',
-      title: 'Innovation Lab',
-      subtitle: 'Music · Technology · Artificial intelligence',
-      quote: '“One piece – four perspectives.”',
-      action: 'Explore the projects',
-    },
-    {
-      eyebrow: 'Philosophy / Ideas',
-      title: 'Philosophy',
-      subtitle: 'Essays · Creativity · Quality of life',
-      quote: 'How can technology help us live more freely?',
-      action: 'Explore the topics',
-    },
-    {
-      eyebrow: 'Education / Music pedagogy',
-      title: 'Education',
-      subtitle: 'Organ teaching · The IRZ method · Digital learning',
-      quote: 'Don’t force motivation. Reshape the environment!',
-      action: 'Explore my method',
-    },
-  ],
+  ];
 };
 
 function HomePage({ lang, portraits }) {
   const photos = usePhotos('home')?.photos ?? portraits;
-  const [slide, setSlide] = useState(0);
+  // The scene lives in the address (?scene=2), so the other language opens on the same one.
+  const [kept, setSlide] = useAddress('scene', '0');
   const [turned, setTurned] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [silent, setSilent] = useState(false);
@@ -341,18 +302,20 @@ function HomePage({ lang, portraits }) {
   const [canFill, setCanFill] = useState(false);
   const audio = useRef(null);
   const hero = useRef(null);
-  const hu = lang === 'hu';
+  const w = ui(lang);
   useEffect(() => {
     setCanFill(!!document.fullscreenEnabled);
     const change = () => setFull(!!document.fullscreenElement);
     document.addEventListener('fullscreenchange', change);
     return () => document.removeEventListener('fullscreenchange', change);
   }, []);
+  const count = slides.length + Math.max(0, photos.length - 1);
+  // A number the hero does not have (or does not have yet, while the photographs arrive) shows the first scene.
+  const slide = /^\d+$/.test(kept) && +kept < count ? +kept : 0;
   // The first scene belongs to the artist's own photographs; further ones follow after the five worlds.
   const world = slide < slides.length ? slide : 0;
   const photo = world === 0 ? photos[slide === 0 ? 0 : slide - slides.length + 1] : undefined;
-  const count = slides.length + Math.max(0, photos.length - 1);
-  const text = texts[lang][world];
+  const text = texts(lang)[world];
   const [scene, form, rise] = slides[world];
   // A portrait keeps its face free: the head stays whole, the five lines pass below the chin, and on a phone the words begin under it.
   const face = photo?.category === 'portrait';
@@ -360,15 +323,15 @@ function HomePage({ lang, portraits }) {
   const lift = face ? -0.58 : rise;
   const turn = (by) => {
     setTurned(true);
-    setSlide((slide + by + count) % count);
+    setSlide(String((slide + by + count) % count));
   };
   return (
     <div className="home">
       <section
         className={face ? 'home-hero mast face' : 'home-hero mast'}
         ref={hero}
-        aria-roledescription={hu ? 'Lapozható bemutató' : 'Carousel'}
-        aria-label={hu ? 'Kiemelt alkotói területek' : 'Featured creative disciplines'}
+        aria-roledescription={w.scene.carousel.role}
+        aria-label={w.scene.carousel.label}
       >
         <Scene
           name={photo ? undefined : scene}
@@ -430,12 +393,16 @@ function HomePage({ lang, portraits }) {
                 <ArrowRight size={17} strokeWidth={1.6} />
               </Link>
               <Link prefetch={false} className="outline-button" href={`/${lang}/contact`}>
-                {hu ? 'Kapcsolat' : 'Contact'}
+                {w.nav.contact}
                 <ArrowUpRight size={15} strokeWidth={1.5} />
               </Link>
             </div>
           </div>
-          {photo && <p className="hero-photo-credit">{[photo.caption[lang], photo.credit].filter(Boolean).join(' · ')}</p>}
+          {photo && (
+            <p className="hero-photo-credit">
+              {[photo.caption[lang], photo.credit && say(w.media.gallery.credit, { name: photo.credit })].filter(Boolean).join(' · ')}
+            </p>
+          )}
           <div className="hero-console">
             <button
               type="button"
@@ -456,28 +423,25 @@ function HomePage({ lang, portraits }) {
                 }
               }}
               aria-pressed={playing}
-              title={
-                playing
-                  ? hu
-                    ? 'Hangkép BE – kikapcsolás'
-                    : 'Soundscape ON – turn off'
-                  : hu
-                    ? 'Hangkép KI – bekapcsolás'
-                    : 'Soundscape OFF – turn on'
-              }
+              title={playing ? w.scene.sound.turnOff : w.scene.sound.turnOn}
             >
               <span className="sound-bars" aria-hidden="true">
                 {[5, 10, 16, 8, 13, 6, 9].map((height, i) => (
                   <i style={{ height, animationDelay: `${-(i * 0.21)}s` }} key={i} />
                 ))}
               </span>
-              <span>{silent ? (hu ? 'Újrapróbálás' : 'Retry') : hu ? 'Hangkép' : 'Soundscape'}</span>
-              <span className="sound-state">{playing ? (hu ? 'BE' : 'ON') : hu ? 'KI' : 'OFF'}</span>
+              <span>{silent ? w.action.tryAgain : w.scene.sound.label}</span>
+              {/* The state is for the eye (the ear has aria-pressed); beside “Try again” it would say the wrong thing. */}
+              {!silent && (
+                <span className="sound-state" aria-hidden="true">
+                  {playing ? w.status.on : w.status.off}
+                </span>
+              )}
             </button>
             <audio ref={audio} src="/audio/organ-study.mp3" preload="none" loop onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
             <a className="scroll-hint" href="#universe">
               <span />
-              {hu ? 'Görgess' : 'Scroll'}
+              {w.action.scroll}
               <ArrowDown size={12} />
             </a>
             <div className="scene-controls">
@@ -485,8 +449,8 @@ function HomePage({ lang, portraits }) {
                 <button
                   className="expand-view"
                   type="button"
-                  title={full ? (hu ? 'Teljes képernyő bezárása' : 'Exit full screen') : hu ? 'Teljes képernyő' : 'Full screen'}
-                  aria-label={full ? (hu ? 'Teljes képernyő bezárása' : 'Exit full screen') : hu ? 'Teljes képernyő' : 'Full screen'}
+                  title={full ? w.scene.fullscreen.exit : w.scene.fullscreen.enter}
+                  aria-label={full ? w.scene.fullscreen.exit : w.scene.fullscreen.enter}
                   onClick={async () => {
                     try {
                       if (document.fullscreenElement) await document.exitFullscreen();
@@ -499,15 +463,15 @@ function HomePage({ lang, portraits }) {
                   {full ? <Minimize size={13} /> : <Maximize size={13} />}
                 </button>
               )}
-              <span className="scene-index">
+              <span className="scene-index" role="img" aria-label={say(w.scene.carousel.position, { n: slide + 1, total: count })}>
                 <strong>{String(slide + 1).padStart(2, '0')}</strong>
                 <i />
                 {String(count).padStart(2, '0')}
               </span>
-              <button type="button" aria-label={hu ? 'Előző jelenet' : 'Previous scene'} onClick={() => turn(-1)}>
+              <button type="button" aria-label={w.scene.carousel.previous} onClick={() => turn(-1)}>
                 <ChevronLeft size={16} />
               </button>
-              <button type="button" aria-label={hu ? 'Következő jelenet' : 'Next scene'} onClick={() => turn(1)}>
+              <button type="button" aria-label={w.scene.carousel.next} onClick={() => turn(1)}>
                 <ChevronRight size={16} />
               </button>
             </div>
@@ -520,15 +484,15 @@ function HomePage({ lang, portraits }) {
           <div>
             <div className="section-kicker">
               <i />
-              {hu ? 'Felfedezés' : 'Explore'}
+              {w.action.explore}
             </div>
             <h2 id="universe-title" data-rise>
-              {hu ? 'Alkotói univerzum' : 'Creative universe'}
+              {w.nav.universe}
             </h2>
           </div>
           <div className="chapter-count">
             <i />
-            {hu ? 'Öt fejezet' : 'Five chapters'}
+            {w.nav.fiveChapters}
           </div>
         </header>
         <div className="universe-grid">
@@ -552,7 +516,7 @@ function HomePage({ lang, portraits }) {
                   <Icon size={16} strokeWidth={1.35} />
                 </div>
                 <div className="tile-text">
-                  <h3>{t.title}</h3>
+                  <h3>{t.title[lang]}</h3>
                   <span>{t[lang]}</span>
                 </div>
                 <span className="tile-arrow">

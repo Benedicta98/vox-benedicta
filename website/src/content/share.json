@@ -1,0 +1,65 @@
+{
+  "/images/hero-organ.webp": {
+    "width": 1942,
+    "height": 809,
+    "alt": {
+      "hu": "Barokk orgona aranyozott faragásokkal és fényes ónsípokkal, félhomályban.",
+      "en": "A Baroque organ with gilded carvings and bright tin pipes in half-light."
+    },
+    "card": "/share/hero-organ.jpg"
+  },
+  "/images/music.webp": {
+    "width": 768,
+    "height": 512,
+    "alt": {
+      "hu": "Régi orgona manuáljai regiszterhúzókkal és nyitott kottával, gyertyafényben.",
+      "en": "The manuals of an old organ with drawstops and an open score, by candlelight."
+    },
+    "card": "/share/music.jpg"
+  },
+  "/images/stories.webp": {
+    "width": 768,
+    "height": 512,
+    "alt": {
+      "hu": "Viharos tenger hullámai alkonyatkor, sötét felhők alatt.",
+      "en": "Waves of a stormy sea at dusk beneath dark clouds."
+    },
+    "card": "/share/stories.jpg"
+  },
+  "/images/innovation.webp": {
+    "width": 768,
+    "height": 512,
+    "alt": {
+      "hu": "Áramköri lap forgatógombokkal és csatlakozókábelekkel, közelről.",
+      "en": "Close-up of a circuit board with control knobs and patch cables."
+    },
+    "card": "/share/innovation.jpg"
+  },
+  "/images/philosophy.webp": {
+    "width": 768,
+    "height": 512,
+    "alt": {
+      "hu": "Napsugarak egy boltíves könyvtárban, az ablak előtt íróasztal könyvekkel és tollal.",
+      "en": "Shafts of sunlight in a vaulted library, with a writing desk, books and a quill by the window."
+    },
+    "card": "/share/philosophy.jpg"
+  },
+  "/images/education.webp": {
+    "width": 768,
+    "height": 512,
+    "alt": {
+      "hu": "Négymanuálos orgona játszóasztala nyitott kottával, meleg fényben.",
+      "en": "The console of a four-manual organ with an open score, in warm light."
+    },
+    "card": "/share/education.jpg"
+  },
+  "/images/storm.webp": {
+    "width": 1750,
+    "height": 734,
+    "alt": {
+      "hu": "Forgószél formálódik a síkság fölött, sötét viharfelhők alatt.",
+      "en": "A tornado forming over a plain beneath dark storm clouds."
+    },
+    "card": "/share/storm.jpg"
+  }
+}

@@ -1,19 +1,29 @@
+import { tr, ui } from '@/i18n';
+
+/** The name of a perspective is a word of the interface: the same here, in the map and in the platform. */
+const word = (key) => tr(ui('hu').label.education[key], ui('en').label.education[key]);
+
 /** The sign of the four perspectives, the same as in the platform: hearing above, improvising to the right, writing below, playing to the left. */
 export const perspectives = {
-  PLAY: { color: '#e0a526', turn: 270, name: ['Játszom', 'I play'], long: ['Hangszeres előadás és technika', 'Performance and technique'] },
+  PLAY: { color: '#e0a526', turn: 270, name: word('perspectivePlay'), long: tr('Hangszeres előadás és technika', 'Performance and technique') },
   COMPOSE: {
     color: '#8b67dd',
     turn: 180,
-    name: ['Megírom', 'I write'],
-    long: ['Zeneszerzés, harmonizálás, ellenpont', 'Composition, harmonisation, counterpoint'],
+    name: word('perspectiveWrite'),
+    long: tr('Zeneszerzés, harmonizálás, ellenpont', 'Composition, harmonisation, counterpoint'),
   },
   IMPROVISE: {
     color: '#ee7046',
     turn: 90,
-    name: ['Rögtönzöm', 'I improvise'],
-    long: ['Improvizáció és kreatív alkalmazás', 'Improvisation and creative use'],
+    name: word('perspectiveImprovise'),
+    long: tr('Improvizáció és kreatív alkalmazás', 'Improvisation and creative use'),
   },
-  LISTEN: { color: '#25a797', turn: 0, name: ['Hallom', 'I hear'], long: ['Hallásfejlesztés és zenei elemzés', 'Aural skills and musical analysis'] },
+  LISTEN: {
+    color: '#25a797',
+    turn: 0,
+    name: word('perspectiveHear'),
+    long: tr('Hallásfejlesztés és zenei elemzés', 'Ear training and musical analysis'),
+  },
 };
 export const order = ['PLAY', 'COMPOSE', 'IMPROVISE', 'LISTEN'];
 const PETAL = 'M0 0C15 -11 19 -31 0 -47C-19 -31 -15 -11 0 0Z';

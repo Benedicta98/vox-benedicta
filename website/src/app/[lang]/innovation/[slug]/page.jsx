@@ -11,10 +11,9 @@ export async function generateMetadata({ params }) {
   const { lang, slug } = await params;
   const lab = labs.find((x) => x.slug === slug);
   return pageMetadata(lang, `/innovation/${slug}`, {
-    title: `${lab.title[lang]} — Kis Benedek`,
+    title: `${lab.title[lang]}: ${lab.kind[lang]}`,
     description: lab.lede[lang],
     image: '/images/innovation.webp',
-    imageAlt: lab.title[lang],
   });
 }
 

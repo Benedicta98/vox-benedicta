@@ -19,6 +19,7 @@ Az IRZ szervere önmagában senkinek nem válaszol: csak a honlap kapujának, a 
 |---|---|
 | `src/app`, `src/components` | A lapok. Az oktatási fejezet: `components/education` |
 | `src/content` | A szövegek két nyelven. A módszertani írás: `method.js` |
+| `src/i18n` | A két nyelv egy helyen: névsorrend, dátum- és számformák, a felület szavai (lásd „Két nyelv”) |
 | `src/styles` | A megjelenés; az oktatási fejezeté: `education.css` |
 | `src/motion` | Az élő háttér: vonalrendszer, képek mélysége, átmenetek, mozgáskapcsoló |
 | `public/scenes` | A fejezetek nyitóképei és mélységtérképeik |
@@ -26,6 +27,20 @@ Az IRZ szervere önmagában senkinek nem válaszol: csak a honlap kapujának, a 
 | `db` | Az adatbázis táblái és a korábbi honlapról áthozott művek és fotók. A videótár a YouTube-kulcs beállítása után magától töltődik fel. A `db/changes` mappa a későbbi tartalomcseréket őrzi: mindegyik egyszer fut le az éles oldalon, utána újra a stúdió dönt |
 | `scripts` | Építés (`portal`), egyfájlos csomag (`package`), élesítés (`setup`), adatok betöltése (`data`) |
 | `tests` | A kész oldal ellenőrzése és egy böngészős végigjárás |
+
+## Két nyelv
+
+A magyar és az angol változat ugyanabból a kódból készül, és mindkettőnek úgy kell szólnia, mintha eredetileg azon a nyelven írták volna. Ezt a `src/i18n` tartja egy kézben:
+
+- **Minden szöveg pár.** `tr('magyarul', 'in English')`: így semmi sem létezhet csak az egyik nyelven.
+- **A név** a nyelv szerinti sorrendben áll: `name(lang)` magyarul „Kis Benedek”, angolul „Benedek Kis”. Az oldalcímeket, a megosztási kártyákat és a keresőknek szóló adatokat a `src/lib/site.js` ebből rakja össze.
+- **A felület szavai** (menü, gombok, címkék, állapotok, hibaüzenetek, képernyőolvasónak szóló szövegek) a `src/i18n/ui.js` szótárában vannak, `ui(lang)` adja őket. Ugyanazt a dolgot így mindenhol ugyanúgy hívjuk. Ami csak egy oldalé, az az oldal mellett marad, szintén párként.
+- **Dátum, szám, felsorolás, idézőjel**: `format.date`, `format.range`, `format.number`, `format.list`, `format.quote` írja mindkét nyelv szokása szerint (2025. november 3–6. · 3–6 November 2025). Az angol brit helyesírású.
+- **Nyelvváltás.** A fejléc kapcsolója ugyanarra az oldalra visz a másik nyelven, a cím minden részével (mi van nyitva, mire keresel), és ugyanoda görget vissza, ahol tartottál (`src/i18n/place.js`). Amit egy oldal meg akar őrizni, azt a címben tartja (`useAddress`) vagy a lapon belüli vázlatban (`useDraft`, `src/lib/keep.js`).
+- **Nyelv nélküli cím.** A puszta kezdőcím a böngésző nyelve szerint választ (`functions/index.js`); az ismeretlen cím a saját nyelvén kap „nem található” oldalt.
+- **Ami eredeti nyelven marad**: nevek, műcímek, márkajelek. Ezek listája: `tests/lib/allowed.mjs`. Az oldalak címe (`/en/philosophy/a-szabadsag-merteke/`) szándékosan közös a két nyelven, hogy a meglévő hivatkozások éljenek.
+
+Az `npm test` három oldalról őrzi ezt: a szótár minden szava megvan-e mindkét nyelven; van-e a kódban közvetlenül a lapra írt, egynyelvű szöveg; és a kész oldalakon áll-e magyar mondat az angol változatban, angol a magyarban, vagy a név rossz sorrendben. Új felületi elemnél ezért elég a szótárból vagy párból dolgozni: ha valami kimarad, a teszt megmondja, hol.
 
 ## Az élő háttér
 

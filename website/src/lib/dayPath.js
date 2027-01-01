@@ -1,8 +1,10 @@
+import { tr } from '../i18n/index.js';
+
 /**
  * The website's small stand-in for the platform's daily suggestion: a few steps around one work,
- * within the time and the strength somebody has today. Every step can be exchanged; nothing is required.
+ * within the time and the energy somebody has today. Every step can be swapped; nothing is required.
  */
-const step = (id, p, minutes, effort, hu, en, whyHu, whyEn) => ({ id, p, minutes, effort, text: [hu, en], why: [whyHu, whyEn] });
+const step = (id, p, minutes, effort, hu, en, whyHu, whyEn) => ({ id, p, minutes, effort, text: tr(hu, en), why: tr(whyHu, whyEn) });
 export const steps = [
   step(
     'peak',
@@ -20,7 +22,7 @@ export const steps = [
     8,
     1,
     'Énekeld a dallamot, és közben lépkedj az ütemek súlyára.',
-    'Sing the melody while you step to the weight of the bars.',
+    'Sing the melody, stepping on the first beat of each bar.',
     'Amit a tested ért, azt a kezed is könnyebben megtalálja.',
     'What the body understands, the hands find more easily.',
   ),
@@ -39,10 +41,10 @@ export const steps = [
     'PLAY',
     5,
     1,
-    'Játszd el a harmóniavázat, ütemenként egyetlen hangzattal.',
-    'Play the harmonic frame with a single chord in each bar.',
+    'Játszd el a harmóniavázat, ütemenként egyetlen akkorddal.',
+    'Play the harmonic outline with a single chord in each bar.',
     'Fáradtan is végig lehet menni rajta, és szól a mű.',
-    'It can be done even when you are tired, and the piece still sounds.',
+    'You can get through it even when you are tired, and you still hear the piece.',
   ),
   step(
     'outer',
@@ -52,7 +54,7 @@ export const steps = [
     'Játszd a dallamot az egyszerűsített basszussal, lassan.',
     'Play the melody with the simplified bass, slowly.',
     'A két szélső szólam már az egész zenét hordozza.',
-    'The two outer voices already carry the whole music.',
+    'The two outer parts already carry the whole piece.',
   ),
   step(
     'hands',
@@ -62,7 +64,7 @@ export const steps = [
     'Az eredeti kottában dolgozz a 7–8. ütemen, ahol a bal kéz önállósodik.',
     'Work on bars 7–8 of the original score, where the left hand becomes independent.',
     'Ma van erőd a legnehezebb helyhez.',
-    'You have the strength for the hardest place today.',
+    'Today you have the energy for the hardest passage.',
   ),
   step(
     'one',
@@ -82,7 +84,7 @@ export const steps = [
     'Tartsd meg a nyitó ugrást, és keress három másik utat vissza a kezdőhangra.',
     'Keep the opening leap and find three other ways back to the first note.',
     'A mű saját mozdulatával beszélsz tovább.',
-    'You go on speaking with a gesture of the piece itself.',
+    'You carry on speaking in the piece’s own gesture.',
   ),
   step(
     'swap',
@@ -90,7 +92,7 @@ export const steps = [
     5,
     1,
     'Cserélj ki egyetlen akkordot, és hallgasd meg, mi változott.',
-    'Exchange a single chord and listen to what has changed.',
+    'Swap a single chord and listen for what has changed.',
     'Egy apró döntés is alkotás.',
     'One small decision is already an act of creation.',
   ),

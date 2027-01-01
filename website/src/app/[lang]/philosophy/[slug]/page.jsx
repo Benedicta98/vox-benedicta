@@ -10,10 +10,9 @@ export async function generateMetadata({ params }) {
   const { lang, slug } = await params;
   const topic = topics.find((x) => x.slug === slug);
   return pageMetadata(lang, `/philosophy/${slug}`, {
-    title: `${topic.title[lang]} — Kis Benedek`,
-    description: topic.lead[lang],
+    title: topic.title[lang],
+    description: `${topic.lead[lang]} ${topic.body[lang]}`,
     image: '/images/philosophy.webp',
-    imageAlt: topic.title[lang],
   });
 }
 

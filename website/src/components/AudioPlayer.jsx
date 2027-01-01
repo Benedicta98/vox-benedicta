@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { say, ui } from '@/i18n';
 
 function PlayerIcon({ kind }) {
   return (
@@ -25,7 +26,7 @@ function clock(e) {
   return Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0');
 }
 function AudioPlayer({ recording, lang }) {
-  let r = lang === 'hu';
+  let r = ui(lang).media.audio;
   let o = useRef(null);
   let [c, u] = useState(false);
   let [d, h] = useState(0);
@@ -40,7 +41,7 @@ function AudioPlayer({ recording, lang }) {
     }
   }, [g, v]);
   return (
-    <section className={'ap-player' + (c ? ' is-playing' : '')} aria-label={r ? 'Zenelejátszó' : 'Audio player'}>
+    <section className={'ap-player' + (c ? ' is-playing' : '')} aria-label={say(r.player, { title: recording.title[lang] })}>
       <audio
         ref={o}
         src={recording.audio}
@@ -60,7 +61,7 @@ function AudioPlayer({ recording, lang }) {
         <img src={recording.image} alt="" loading="lazy" />
       </div>
       <div className="ap-player-body">
-        <div className="ap-overline">{r ? 'Hangfelvétel' : 'Recording'}</div>
+        <div className="ap-overline">{r.recording}</div>
         <h3>{recording.title[lang]}</h3>
         <p>{recording.description[lang]}</p>
         <div className="ap-player-controls">
@@ -81,7 +82,7 @@ function AudioPlayer({ recording, lang }) {
               }
             }}
             type="button"
-            aria-label={c ? (r ? 'Szünet' : 'Pause') : r ? 'Lejátszás' : 'Play'}
+            aria-label={c ? r.pause : r.play}
           >
             <PlayerIcon kind={c ? 'pause' : 'play'} />
           </button>
@@ -105,8 +106,8 @@ function AudioPlayer({ recording, lang }) {
               step={0.1}
               max={p}
               value={d}
-              aria-label={r ? 'Lejátszási pozíció' : 'Playback position'}
-              aria-valuetext={clock(d) + ' / ' + clock(p)}
+              aria-label={r.position}
+              aria-valuetext={say(r.positionValue, { time: clock(d), length: clock(p) })}
               onChange={(e) => {
                 let a = Number(e.target.value);
                 if (o.current) {
@@ -121,16 +122,11 @@ function AudioPlayer({ recording, lang }) {
             </div>
           </div>
           <div className="ap-volume">
-            <button
-              type="button"
-              className="ap-audio-icon"
-              aria-label={v ? (r ? 'Hang visszakapcsolása' : 'Unmute') : r ? 'Némítás' : 'Mute'}
-              onClick={() => x(!v)}
-            >
+            <button type="button" className="ap-audio-icon" aria-label={v ? r.unmute : r.mute} onClick={() => x(!v)}>
               <PlayerIcon kind={v || !g ? 'mute' : 'volume'} />
             </button>
             <input
-              aria-label={r ? 'Hangerő' : 'Volume'}
+              aria-label={r.volume}
               type="range"
               min={0}
               max={1}
@@ -143,11 +139,7 @@ function AudioPlayer({ recording, lang }) {
             />
           </div>
         </div>
-        {b && (
-          <p role="status">
-            {r ? 'A hangfájl betöltése sikertelen. Próbáld újra a lejátszást.' : 'The audio could not be loaded. Press play to try again.'}
-          </p>
-        )}
+        {b && <p role="status">{ui(lang).error.audioLoad}</p>}
       </div>
     </section>
   );

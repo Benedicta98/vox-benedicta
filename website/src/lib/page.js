@@ -7,5 +7,5 @@ export const metadataFor =
   async ({ params }) => {
     const { lang } = await params;
     const m = meta[path];
-    return pageMetadata(lang, path, { title: m.title[lang], description: m.description[lang], image: m.image, imageAlt: m.imageAlt[lang] });
+    return pageMetadata(lang, path, { title: m.title[lang], description: m.description[lang], image: m.image });
   };

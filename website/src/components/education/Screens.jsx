@@ -1,13 +1,13 @@
 'use client';
 import { useState } from 'react';
-import { pick } from '@/lib/site';
+import { pick, ui } from '@/i18n';
 
 export function Shot({ name, lang, alt, phone, caption }) {
   const src = `/images/education/irz-${name}-${lang}.webp`;
   const [w, h] = phone ? [768, 1600] : [1920, 1200];
   return (
     <figure className={phone ? 'edu-shot phone' : 'edu-shot'}>
-      <a href={src} target="_blank" rel="noopener" aria-label={`${alt} (${lang === 'hu' ? 'nagy méretben, új lapon' : 'full size, in a new tab'})`}>
+      <a href={src} target="_blank" rel="noopener" aria-label={`${alt} (${ui(lang).a11y.fullSizeNewTab})`}>
         <img src={src} width={w} height={h} alt={alt} loading="lazy" decoding="async" />
       </a>
       {caption && <figcaption>{caption}</figcaption>}
@@ -15,7 +15,7 @@ export function Shot({ name, lang, alt, phone, caption }) {
   );
 }
 
-/** Real screens of the platform, filled with invented people and sample data. */
+/** Real screens of the platform, filled with fictitious people and sample data. */
 export default function Screens({ lang }) {
   const t = pick(lang);
   const views = [
@@ -30,7 +30,7 @@ export default function Screens({ lang }) {
         'today',
         t(
           'A tanítvány mai oldala: időválasztó, a mai szál lépései, a tanár üzenete és a célok',
-          'The student’s page for today: choice of time, the steps of today’s thread, the teacher’s message and goals',
+          'The student’s Today page: a time selector, the steps of today’s thread, the teacher’s message and the goals',
         ),
       ],
     },
@@ -39,13 +39,13 @@ export default function Screens({ lang }) {
       name: t('Tanár', 'Teacher'),
       text: t(
         'Tanárként a várakozó kérdésekkel kezdem, és azzal, ami a tanítványokkal történt. A privátnak jelölt bejegyzéseket én sem látom.',
-        'As the teacher I begin with the questions waiting for me and with what has happened since. Entries marked private are hidden even from me.',
+        'As the teacher I begin with the questions waiting for me and with what has been happening with my students. Entries marked private are hidden even from me.',
       ),
       shot: [
         'teacher',
         t(
           'A tanár áttekintő oldala: várakozó kérdések, friss naplóbejegyzések és a tanítványok listája',
-          'The teacher’s overview: waiting questions, recent journal entries and the list of students',
+          'The teacher’s overview: questions waiting for a reply, recent journal entries and the list of students',
         ),
       ],
     },
@@ -53,13 +53,13 @@ export default function Screens({ lang }) {
       id: 'phone',
       name: t('Telefon', 'Phone'),
       text: t(
-        'Ugyanaz a felület telefonon is használható a hangszernél. Kapcsolat nélkül is lehet naplózni; a bejegyzések később szinkronizálódnak.',
-        'The same interface works on a phone at the instrument. You can keep your journal without a connection; entries are synchronised later.',
+        'Ugyanaz a felület telefonon is használható a hangszernél. Internetkapcsolat nélkül is írhatsz a naplódba; a bejegyzések később szinkronizálódnak.',
+        'The same interface works on a phone at the instrument. You can write in your journal offline; entries are synchronised later.',
       ),
       phones: [
-        ['phone-today', t('A mai oldal telefonon', 'The page for today on a phone')],
+        ['phone-today', t('A mai oldal telefonon', 'The Today page on a phone')],
         ['phone-map', t('A repertoártérkép telefonon', 'The repertoire map on a phone')],
-        ['phone-talk', t('Beszélgetés a tanárral telefonon', 'A conversation with the teacher on a phone')],
+        ['phone-talk', t('Beszélgetés a tanárral, telefonos nézetben', 'A conversation with the teacher, shown on a phone')],
       ],
     },
   ];
@@ -67,7 +67,7 @@ export default function Screens({ lang }) {
   const view = views.find((v) => v.id === id);
   return (
     <div>
-      <div className="lab-switches" role="group" aria-label={t('Melyik felületet mutassam?', 'Which interface would you like to see?')}>
+      <div className="lab-switches" role="group" aria-label={t('Melyik nézetet mutassam?', 'Which view would you like to see?')}>
         {views.map((v) => (
           <button type="button" key={v.id} aria-pressed={v.id === id} onClick={() => setId(v.id)}>
             {v.name}

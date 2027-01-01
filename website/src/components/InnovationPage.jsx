@@ -1,18 +1,23 @@
 import Link from 'next/link';
 import { Reduction } from '@/components/LabDemos';
 import labs from '@/content/labs.json';
+import { pick, ui } from '@/i18n';
 import Scene from '@/motion/Scene';
 import Title from '@/motion/Title';
 
+// The featured project says here what it says on its own page: its motto and the words beside its demo.
+const irz = labs.find((lab) => lab.slug === 'irz');
+
 export default function InnovationPage({ lang }) {
-  const t = (hu, en) => (lang === 'hu' ? hu : en);
+  const t = pick(lang);
+  const w = ui(lang);
   return (
     <article className="chapter ed-chapter">
       <header className="mast ed-intro">
         <Scene name="circuit" form="signal" first />
         <div className="chapter-wrap ed-intro-content">
-          <p className="eyebrow">{'03 / INNOVATION'}</p>
-          <Title className="chapter-title" text={t('Innovációs labor', 'Innovation Lab')} />
+          <p className="eyebrow">{w.nav.chapter.innovation.eyebrow}</p>
+          <Title className="chapter-title" text={w.pages.innovation} />
           <p className="chapter-lead">
             {t(
               'Önálló fejlesztési koncepciók a zenetanulás, a kreatív technológia és a mindennapi figyelem határán.',
@@ -20,22 +25,17 @@ export default function InnovationPage({ lang }) {
             )}
           </p>
         </div>
-        <span className="art-note">{t('Koncepcióillusztráció', 'Concept illustration')}</span>
+        <span className="art-note">{w.label.project.conceptIllustration}</span>
       </header>
       <div className="chapter-wrap ed-inner">
         <section className="ed-demo-layout ed-featured-demo">
           <div className="ed-demo-copy">
             <p className="eyebrow">
-              {t('Kiemelt projekt', 'Featured project')}
+              {w.label.project.featured}
               {' / IRZ'}
             </p>
-            <h2 className="section-title">{t('Egy mű – négy nézőpont.', 'One work, four perspectives.')}</h2>
-            <p>
-              {t(
-                'Ugyanaz a két ütem négy nehézségi szinten. Indulj az akkordváztól, majd építsd vissza a hangközöket, a gerinchangokat és végül a teljes dallamot. A szinteken visszafelé haladva a harmóniai redukciót követheted.',
-                'Explore the same two bars at four levels of difficulty. Start with the chord skeleton, then restore intervals, main notes and the complete melody. Move back through the levels to follow the harmonic reduction.',
-              )}
-            </p>
+            <h2 className="section-title">{irz.quote[lang]}</h2>
+            <p>{irz.demoText[lang]}</p>
             <Link className="ed-link" href={`/${lang}/innovation/irz`}>
               {t('Az IRZ megismerése', 'Explore IRZ')} <span aria-hidden="true">{'↗'}</span>
             </Link>
@@ -43,7 +43,7 @@ export default function InnovationPage({ lang }) {
           <Reduction lang={lang} />
         </section>
         <section className="ed-projects">
-          <p className="eyebrow">{t('Projektek', 'Projects')}</p>
+          <p className="eyebrow">{w.label.project.projects}</p>
           <h2 className="section-title">{t('A labor munkái', 'From the lab')}</h2>
           <div className="ed-project-list">
             {labs.map((lab) => (

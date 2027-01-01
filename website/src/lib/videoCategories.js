@@ -1,3 +1,6 @@
+// Read by the pages and by server/videos.js alike: plain JavaScript only, and the ids never change.
+import { tr, ui } from '../i18n/index.js';
+
 let videoCategories = [
   {
     id: 'organ',
@@ -64,10 +67,8 @@ let videoCategories = [
   },
   {
     id: 'other',
-    label: {
-      hu: 'Egyéb',
-      en: 'Other',
-    },
+    // Also the heading of its strip in the library, and what a category nobody knows falls back on.
+    label: tr(ui('hu').media.video.otherRecordings, ui('en').media.video.otherRecordings),
   },
 ];
 

@@ -1,48 +1,52 @@
 'use client';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { localize, pick, ui } from '@/i18n';
+import { useDraft } from '@/lib/keep';
 import { cI, vp, I8 } from '../lib/programme';
 import Scene from '@/motion/Scene';
 import Title from '@/motion/Title';
 
 export const ADDRESS = 'benedekkis21@gmail.com';
 let l = ADDRESS;
+/** What only this page says, in each language. */
+let own = { hu: localize(cI, 'hu'), en: localize(cI, 'en') };
 export function ManualCopy({ lang, subject, body }) {
-  let r = cI[lang];
+  let r = ui(lang);
   let [c, d] = useState('');
   let m = useRef(null);
   let p = useRef(null);
   async function u(e) {
     try {
       await navigator.clipboard.writeText(e === 'address' ? l : body);
-      d(e === 'address' ? r.addressCopied : r.bodyCopied);
+      d(e === 'address' ? r.status.addressCopied : r.status.messageCopied);
     } catch {
       let a = e === 'address' ? m.current : p.current;
       a?.focus();
       a?.select();
-      d(r.selectCopy);
+      d(r.status.textSelected);
     }
   }
   return (
     <details className="kb-mail-manual">
-      <summary>{r.manual}</summary>
+      <summary>{r.action.copyManually}</summary>
       <div className="kb-manual-fields">
         <label>
-          {r.recipient}
+          {r.label.recipient}
           <input ref={m} readOnly={true} value={l} />
         </label>
         <button type="button" className="kb-copy" onClick={() => void u('address')}>
-          {r.copyAddress}
+          {r.action.copyAddress}
         </button>
         <p className="kb-mail-subject">
-          {r.subject} · {subject}
+          {r.label.subject}: {subject}
         </p>
         <label>
-          {r.message}
+          {r.form.message}
           <textarea ref={p} rows={6} value={body} readOnly={true} />
         </label>
         <button type="button" className="kb-copy" onClick={() => void u('body')}>
-          {r.copyBody}
+          {r.action.copyMessage}
         </button>
         <span className="kb-copy-notice" role="status">
           {c}
@@ -51,25 +55,28 @@ export function ManualCopy({ lang, subject, body }) {
     </details>
   );
 }
-function Receipt({ lang, receipt, onReturn }) {
-  let r = cI[lang];
+function Receipt({ lang, receipt, arrived, onReturn }) {
+  let w = ui(lang);
+  let r = own[lang];
   let d = useRef(null);
   useEffect(() => {
-    d.current?.focus();
-  }, []);
+    // A receipt that has just arrived takes the focus; one found again in the other language leaves the reader where they are.
+    if (arrived) {
+      d.current?.focus();
+    }
+  }, [arrived]);
   let m =
     receipt.delivery === 'email_draft'
       ? (function (e, a) {
           let { enquiry, reference } = e;
-          let r = cI[a];
           let i = +(a !== 'hu');
           let o = vp[enquiry.topic][i];
           let c = o + ' · ' + reference.slice(0, 8).toUpperCase();
-          let d = [enquiry.message, '', r.name + ': ' + enquiry.name, r.email + ': ' + enquiry.email, r.topic + ': ' + o];
-          if (enquiry.topic === 'collaboration' && enquiry.partner) {
-            d.push(r.partner + ': ' + I8[enquiry.partner][i]);
+          let d = [enquiry.message, '', w.form.name + ': ' + enquiry.name, w.form.email + ': ' + enquiry.email, w.form.topic + ': ' + o];
+          if (enquiry.topic === 'collaboration' && Object.hasOwn(I8, enquiry.partner ?? '')) {
+            d.push(w.form.discipline + ': ' + I8[enquiry.partner][i]);
           }
-          d.push(r.ref + ': ' + reference);
+          d.push(w.label.reference + ': ' + reference);
           let m = d.join('\n').replace(/\r\n|\r|\n/g, '\r\n');
           let p = new URLSearchParams({
             subject: c,
@@ -90,22 +97,22 @@ function Receipt({ lang, receipt, onReturn }) {
         {m ? '↗' : '✓'}
       </span>
       <h2 id="contact-result" tabIndex={-1} ref={d}>
-        {m ? r.draft : r.accepted}
+        {m ? w.status.emailDraftReady : w.status.enquirySent}
       </h2>
       <p>{m ? r.draftNote : r.acceptedNote}</p>
       <p className="kb-receipt">
-        {r.ref} <strong>{receipt.reference}</strong>
+        {w.label.reference} <strong>{receipt.reference}</strong>
       </p>
       {m && (
         <>
           <a className="gold-button" href={m.href}>
-            {r.compose} <span aria-hidden="true">↗</span>
+            {w.action.openEmailDraft} <span aria-hidden="true">↗</span>
           </a>
           <ManualCopy lang={lang} subject={m.subject} body={m.body} />
         </>
       )}
       <button className="outline-button" type="button" onClick={onReturn}>
-        {m ? r.edit : r.again}
+        {m ? w.action.backToForm : w.action.newMessage}
       </button>
     </section>
   );
@@ -117,36 +124,74 @@ function DownloadIcon() {
     </svg>
   );
 }
+/** A receipt found again in the tab is shown only if it is still whole: its topic may have been renamed since. */
+function whole(e) {
+  return (
+    !!e && typeof e.reference == 'string' && (e.delivery === 'accepted' || (e.delivery === 'email_draft' && Object.hasOwn(vp, e.enquiry?.topic)))
+  );
+}
 function EnquiryForm({ lang, initialTopic = '', initialPartner = '' }) {
-  let r = cI[lang];
-  let [l, o] = useState(initialTopic);
+  let w = ui(lang);
+  let r = own[lang];
+  let both = pick(lang);
   let [d, p] = useState(false);
   let [u, h] = useState('');
-  let [g, b] = useState(null);
-  let [k, j] = useState(null);
+  // What has been typed and the receipt stay in this tab, so that the other language finds them: k is
+  // { name, email, topic, partner, message, from, request } until it is sent, g is { reference, delivery, enquiry, request }
+  // until it is dismissed.
+  let [g, b] = useDraft('contact-receipt', null);
+  let [k, j] = useDraft('contact', null);
   let f = useRef(null);
   let y = useRef(null);
   let v = useRef(false);
+  let n = useRef(false);
   let x = +(lang !== 'hu');
+  // A link that names a topic is newer than a draft begun under another address; under the same address the draft knows better.
+  let from = initialTopic + '/' + initialPartner;
+  let same = k?.from === from;
+  let topic = same ? k.topic : initialTopic || k?.topic;
+  let partner = same ? k.partner : initialPartner || k?.partner;
+  let typed = {
+    name: String(k?.name ?? ''),
+    email: String(k?.email ?? ''),
+    topic: Object.hasOwn(vp, topic ?? '') ? topic : '',
+    partner: Object.hasOwn(I8, partner ?? '') ? partner : '',
+    message: String(k?.message ?? ''),
+  };
+  // An edited text is a new message for the server, so the draft forgets which request it was.
+  let keep = (field) => (e) =>
+    j({
+      ...typed,
+      [field]: e.target.value,
+      from,
+    });
   useEffect(() => {
     if (!g && v.current) {
       y.current?.focus();
       v.current = false;
     }
   }, [g]);
-  if (g) {
+  if (whole(g)) {
     return (
       <Receipt
         lang={lang}
         receipt={g}
+        arrived={n.current}
         onReturn={() => {
+          // An enquiry still to be sent from the visitor's own mail comes back for editing; one that has been sent leaves nothing behind.
           let e = g.delivery === 'email_draft' ? g.enquiry : null;
-          j(e);
-          o(e?.topic ?? initialTopic);
-          if (!e) {
-            f.current = null;
-          }
+          j(
+            e
+              ? {
+                  ...e,
+                  from,
+                  request: g.request ?? null,
+                }
+              : null,
+          );
+          f.current = e ? (g.request ?? null) : null;
           v.current = true;
+          n.current = false;
           b(null);
         }}
       />
@@ -168,12 +213,12 @@ function EnquiryForm({ lang, initialTopic = '', initialPartner = '' }) {
           }
           let t = Object.fromEntries(new FormData(a.currentTarget).entries());
           if (String(t.name || '').trim().length < 2 || String(t.message || '').trim().length < 10) {
-            h(r.invalid);
+            h(w.error.form.contactInvalid);
             return;
           }
           h('');
           p(true);
-          f.current ??= globalThis.crypto?.randomUUID?.() ?? null;
+          f.current ??= k?.request ?? globalThis.crypto?.randomUUID?.() ?? null;
           try {
             let a = await fetch('/api/contact', {
               method: 'POST',
@@ -202,19 +247,22 @@ function EnquiryForm({ lang, initialTopic = '', initialPartner = '' }) {
                 topic: t.topic,
                 partner: t.topic === 'collaboration' && typeof t.partner == 'string' && Object.hasOwn(I8, t.partner) ? t.partner : '',
               };
+              n.current = true;
+              j(null);
               b({
                 reference: s.reference,
                 delivery: s.delivery,
                 enquiry: e,
+                request: f.current,
               });
             } else {
               if (a.status === 409) {
                 f.current = null;
               }
-              h(a.status === 429 ? r.busy : a.status === 400 ? r.invalid : r.fail);
+              h(a.status === 429 ? w.error.rateLimit : a.status === 400 ? w.error.form.contactInvalid : w.error.form.contactNotSaved);
             }
           } catch {
-            h(r.fail);
+            h(w.error.form.contactNotSaved);
           } finally {
             p(false);
           }
@@ -224,12 +272,13 @@ function EnquiryForm({ lang, initialTopic = '', initialPartner = '' }) {
         <h2 id="contact-form-heading">{r.form}</h2>
         <div className="kb-fields-together">
           <label htmlFor="name">
-            {r.name}
+            {w.form.name}
             <input
               ref={y}
               id="name"
               name="name"
-              defaultValue={k?.name ?? ''}
+              value={typed.name}
+              onChange={keep('name')}
               readOnly={d}
               autoComplete="name"
               required={true}
@@ -238,11 +287,12 @@ function EnquiryForm({ lang, initialTopic = '', initialPartner = '' }) {
             />
           </label>
           <label htmlFor="email">
-            {r.email}
+            {w.form.email}
             <input
               id="email"
               name="email"
-              defaultValue={k?.email ?? ''}
+              value={typed.email}
+              onChange={keep('email')}
               readOnly={d}
               type="email"
               autoComplete="email"
@@ -252,9 +302,9 @@ function EnquiryForm({ lang, initialTopic = '', initialPartner = '' }) {
           </label>
         </div>
         <label htmlFor="topic">
-          {r.topic}
-          <select id="topic" name="topic" disabled={d} value={l} required={true} onChange={(e) => o(e.target.value)}>
-            <option value="">{r.pick}</option>
+          {w.form.topic}
+          <select id="topic" name="topic" disabled={d} value={typed.topic} required={true} onChange={keep('topic')}>
+            <option value="">{w.form.topicPlaceholder}</option>
             {Object.entries(vp).map(([e, a]) => (
               <option value={e} key={e}>
                 {a[x]}
@@ -262,11 +312,11 @@ function EnquiryForm({ lang, initialTopic = '', initialPartner = '' }) {
             ))}
           </select>
         </label>
-        {l === 'collaboration' && (
+        {typed.topic === 'collaboration' && (
           <label htmlFor="partner">
-            {r.partner}
-            <select id="partner" name="partner" disabled={d} defaultValue={k?.partner ?? initialPartner}>
-              <option value="">{r.optional}</option>
+            {w.form.discipline}
+            <select id="partner" name="partner" disabled={d} value={typed.partner} onChange={keep('partner')}>
+              <option value="">{w.form.disciplinePlaceholder}</option>
               {Object.entries(I8).map(([e, a]) => (
                 <option value={e} key={e}>
                   {a[x]}
@@ -276,11 +326,12 @@ function EnquiryForm({ lang, initialTopic = '', initialPartner = '' }) {
           </label>
         )}
         <label htmlFor="message">
-          {r.message}
+          {w.form.message}
           <textarea
             id="message"
             name="message"
-            defaultValue={k?.message ?? ''}
+            value={typed.message}
+            onChange={keep('message')}
             readOnly={d}
             rows={6}
             required={true}
@@ -289,17 +340,17 @@ function EnquiryForm({ lang, initialTopic = '', initialPartner = '' }) {
             aria-describedby="message-length"
           />
           <span className="kb-input-hint" id="message-length">
-            {lang === 'hu' ? '10–5000 karakter' : '10–5000 characters'}
+            {w.form.messageLength}
           </span>
         </label>
         <div className="kb-form-trap" aria-hidden="true">
-          <label htmlFor="website">Website</label>
+          <label htmlFor="website">{both('Honlap', 'Website')}</label>
           <input id="website" name="website" autoComplete="off" tabIndex={-1} />
         </div>
         <p className="kb-privacy-note">
           {r.privacy}{' '}
           <a href={`/${lang}/privacy/`} target="_blank">
-            {lang === 'hu' ? 'Adatkezelési tájékoztató' : 'Privacy notice'}
+            {w.nav.privacyNotice} {w.a11y.opensInNewTab}
           </a>
         </p>
         {u && (
@@ -308,7 +359,7 @@ function EnquiryForm({ lang, initialTopic = '', initialPartner = '' }) {
           </p>
         )}
         <button type="submit" className="gold-button" disabled={d}>
-          {d ? r.sending : r.submit} <span aria-hidden="true">↗</span>
+          {d ? w.status.sending : w.action.sendMessage} <span aria-hidden="true">↗</span>
         </button>
       </form>
     );
@@ -321,7 +372,8 @@ function PrefilledEnquiryForm({ lang }) {
   return <EnquiryForm lang={lang} initialTopic={Object.hasOwn(vp, t) ? t : ''} initialPartner={Object.hasOwn(I8, i) ? i : ''} key={t + '/' + i} />;
 }
 function ContactForm({ lang, pressPhotos }) {
-  let t = cI[lang];
+  let w = ui(lang);
+  let t = own[lang];
   return (
     <article className="chapter kb-contact">
       <div className="mast kb-contact-mast">
@@ -329,10 +381,10 @@ function ContactForm({ lang, pressPhotos }) {
         <div className="chapter-wrap kb-contact-layout">
           <section className="kb-contact-intro">
             <p className="eyebrow">{t.kicker}</p>
-            <Title className="chapter-title" text={t.title} letters />
+            <Title className="chapter-title" text={w.pages.contact} letters />
             <p className="chapter-lead">{t.intro}</p>
             <div className="kb-contact-direct">
-              <span>{t.direct}</span>
+              <span>{w.label.directEmail}</span>
               <a href={'mailto:' + l}>{l}</a>
             </div>
           </section>
@@ -342,7 +394,7 @@ function ContactForm({ lang, pressPhotos }) {
             </Suspense>
           </div>
         </div>
-        <span className="art-note">{t.photoCredit}</span>
+        <span className="art-note">{w.label.about.organDetail}</span>
       </div>
       <section className="chapter-wrap kb-press" id="press">
         <div>
@@ -354,8 +406,8 @@ function ContactForm({ lang, pressPhotos }) {
         <a className="kb-press-download" href="/press/kis-benedek-press-kit.pdf" download={true}>
           <DownloadIcon />
           <span>
-            {t.download}
-            <small>{t.file}</small>
+            {w.action.downloadPressKit}
+            <small>{w.label.press.fileInfo}</small>
           </span>
           <span className="kb-press-arrow" aria-hidden="true">
             ↗

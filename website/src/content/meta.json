@@ -1,257 +1,189 @@
 {
   "/": {
     "title": {
-      "hu": "Kis Benedek — Alkotói univerzum",
-      "en": "Kis Benedek — Creative universe"
+      "hu": "orgonista, zeneszerző, író és innovátor",
+      "en": "organist, composer, author and innovator"
     },
     "description": {
       "hu": "Kis Benedek budapesti orgonista, zeneszerző, író és innovátor. Orgonarepertoár, saját kompozíciók, írói munkásság és kreatív technológia.",
-      "en": "Kis Benedek is a Budapest-based organist, composer, author and innovator. Explore his organ repertoire, original music, writing and creative technology projects."
+      "en": "Benedek Kis is a Budapest-based organist, composer, author and innovator. Explore his organ repertoire, original compositions, writing and creative technology projects."
     },
-    "image": "/images/hero-organ.webp",
-    "imageAlt": {
-      "hu": "Alkotói univerzum",
-      "en": "Creative universe"
-    }
+    "image": "/images/hero-organ.webp"
   },
   "/music": {
     "title": {
-      "hu": "Zenei világ — Kis Benedek",
-      "en": "Music — Kis Benedek"
+      "hu": "Zenei világ",
+      "en": "Music"
     },
     "description": {
       "hu": "Kis Benedek orgonarepertoárja, egyházzenei és kamarazenei munkája, zeneszerzői érdeklődése és saját projektje, a Vihar és tornádó születése.",
-      "en": "Explore Kis Benedek’s organ repertoire, work in church and chamber music and original composition project, The Storm and the Birth of a Tornado."
+      "en": "Benedek Kis’s organ repertoire, his work in church and chamber music, his interests as a composer and his original project, The Storm and the Birth of a Tornado."
     },
-    "image": "/images/music.webp",
-    "imageAlt": {
-      "hu": "Zenei világ",
-      "en": "Music"
-    }
+    "image": "/images/music.webp"
   },
   "/stories": {
     "title": {
-      "hu": "Írói világ — Kis Benedek",
-      "en": "Stories — Kis Benedek"
+      "hu": "Írói világ",
+      "en": "Stories"
     },
     "description": {
       "hu": "Kis Benedek írói világa. Az irodalmi történetmesélés, a zene és a dramaturgia találkozási pontjai.",
-      "en": "Explore the connections between writing, music and dramatic structure in the creative work of Kis Benedek."
+      "en": "Benedek Kis as a writer: where literary storytelling, music and dramaturgy meet."
     },
-    "image": "/images/stories.webp",
-    "imageAlt": {
-      "hu": "Írói világ",
-      "en": "Stories"
-    }
+    "image": "/images/stories.webp"
   },
   "/innovation": {
     "title": {
-      "hu": "Innovációs labor — Kis Benedek",
-      "en": "Innovation Lab — Kis Benedek"
+      "hu": "Innovációs labor",
+      "en": "Innovation Lab"
     },
     "description": {
       "hu": "Kis Benedek hat innovációs projektje a zenetanulástól a digitális kognitív akadálymentesítésig, interaktív koncepcióbemutatókkal.",
-      "en": "Explore six of Kis Benedek’s projects, from music learning to digital cognitive accessibility, through interactive concept demos."
+      "en": "Benedek Kis’s six innovation projects, from music learning to digital cognitive accessibility, with interactive concept demos."
     },
-    "image": "/images/innovation.webp",
-    "imageAlt": {
-      "hu": "Innovációs labor",
-      "en": "Innovation Lab"
-    }
+    "image": "/images/innovation.webp"
   },
   "/philosophy": {
     "title": {
-      "hu": "Gondolatok és esszék — Kis Benedek",
-      "en": "Philosophy — Kis Benedek"
+      "hu": "Gondolatok és esszék",
+      "en": "Philosophy: ideas and essays"
     },
     "description": {
-      "hu": "Kereshető szerkesztőségi témák emberi jólétről, mesterséges intelligenciáról, művészetről, munkáról és szabadidőről.",
-      "en": "A searchable journal of editorial topics on human wellbeing, AI, art, work and leisure."
+      "hu": "Kereshető témák az emberi jóllétről, a mesterséges intelligenciáról, a művészetről, a munkáról és a szabadidőről.",
+      "en": "Searchable topics on human wellbeing, artificial intelligence, art, work and leisure."
     },
-    "image": "/images/philosophy.webp",
-    "imageAlt": {
-      "hu": "Gondolatok és esszék",
-      "en": "Philosophy"
-    }
+    "image": "/images/philosophy.webp"
   },
   "/about": {
     "title": {
-      "hu": "Bemutatkozás — Kis Benedek",
-      "en": "About — Kis Benedek"
+      "hu": "Bemutatkozás",
+      "en": "About {name}"
     },
     "description": {
       "hu": "Kis Benedek budapesti orgonista, zeneszerző, író és innovátor szakmai életrajza. Zenei tanulmányok, csepeli kántori szolgálat, New York-i szakmai látogatás és alkotói tervek.",
-      "en": "A professional biography of Budapest-based organist, composer, author and innovator Kis Benedek. Explore his studies, church music in Csepel, New York visit and future plans."
+      "en": "The biography of Benedek Kis, a Budapest-based organist, composer, author and innovator: musical training, his post as cantor in Csepel, a professional visit to New York and creative plans."
     },
-    "image": "/images/hero-organ.webp",
-    "imageAlt": {
-      "hu": "Bemutatkozás",
-      "en": "About"
-    }
+    "image": "/images/hero-organ.webp"
   },
   "/concerts": {
     "title": {
-      "hu": "Koncertek — Kis Benedek",
-      "en": "Concerts — Kis Benedek"
-    },
-    "description": {
-      "hu": "Koncertnaptár, archívum és együttműködési lehetőségek énekesekkel, hangszeres és filmes alkotókkal.",
-      "en": "Concert calendar, archive and collaboration enquiries for singers, instrumentalists and filmmakers."
-    },
-    "image": "/images/hero-organ.webp",
-    "imageAlt": {
       "hu": "Koncertek",
       "en": "Concerts"
-    }
+    },
+    "description": {
+      "hu": "Koncertnaptár, archívum és együttműködési lehetőségek énekeseknek, hangszereseknek és filmes alkotóknak.",
+      "en": "Concert calendar, archive and collaboration opportunities for singers, instrumentalists and filmmakers."
+    },
+    "image": "/images/hero-organ.webp"
   },
   "/contact": {
     "title": {
-      "hu": "Kapcsolat — Kis Benedek",
-      "en": "Contact — Kis Benedek"
+      "hu": "Kapcsolat",
+      "en": "Contact"
     },
     "description": {
       "hu": "Kapcsolatfelvétel koncertmeghívásokhoz, zenei, filmes és irodalmi együttműködésekhez. Letölthető kétnyelvű sajtóanyag.",
-      "en": "Contact Kis Benedek for concert invitations, music, film and publishing enquiries. Download the bilingual press summary."
+      "en": "Contact Benedek Kis about concert invitations and collaborations in music, film and literature. Download the bilingual press kit."
     },
-    "image": "/images/hero-organ.webp",
-    "imageAlt": {
-      "hu": "Kapcsolat",
-      "en": "Contact"
-    }
+    "image": "/images/hero-organ.webp"
   },
   "/gallery": {
     "title": {
-      "hu": "Fotógaléria — Kis Benedek",
-      "en": "Photo gallery — Kis Benedek"
+      "hu": "Fotógaléria",
+      "en": "Photo gallery"
     },
     "description": {
       "hu": "Kis Benedek személyes és művészeti fotóarchívuma, tematikus képválogatásokkal.",
-      "en": "The personal and artistic photography archive of Kis Benedek, arranged in thematic collections."
+      "en": "Benedek Kis’s personal and artistic photo archive, arranged in themed collections."
     },
-    "image": "/images/hero-organ.webp",
-    "imageAlt": {
-      "hu": "Fotógaléria",
-      "en": "Photo gallery"
-    }
+    "image": "/images/hero-organ.webp"
   },
   "/videos": {
     "title": {
-      "hu": "Videótár — Kis Benedek",
-      "en": "Video library — Kis Benedek"
+      "hu": "Videótár",
+      "en": "Video library"
     },
     "description": {
       "hu": "Kis Benedek nyilvános YouTube-felvételeinek videótára. Keresés, tematikus válogatások és eredeti lejátszási listák.",
-      "en": "Explore the public YouTube recordings of Kis Benedek by theme and original playlist in a searchable video library."
+      "en": "A searchable library of Benedek Kis’s public YouTube recordings, with themed selections and the original playlists."
     },
-    "image": "/images/hero-organ.webp",
-    "imageAlt": {
-      "hu": "Videótár",
-      "en": "Video library"
-    }
+    "image": "/images/hero-organ.webp"
   },
   "/music/vihar-es-tornado-szuletese": {
     "title": {
-      "hu": "Vihar és tornádó születése — Kis Benedek",
-      "en": "The Storm and the Birth of a Tornado — Kis Benedek"
+      "hu": "Vihar és tornádó születése",
+      "en": "The Storm and the Birth of a Tornado"
     },
     "description": {
       "hu": "Kis Benedek saját zeneszerzői projektje, amelynek központi képe egy vihar és egy tornádó születése.",
-      "en": "An original composition project by Kis Benedek, centred on the image of a storm and the birth of a tornado."
+      "en": "An original composition project by Benedek Kis, centred on the image of a storm and the birth of a tornado."
     },
-    "image": "/images/storm.webp",
-    "imageAlt": {
-      "hu": "Vihar és születő tornádó – projektillusztráció",
-      "en": "Storm and forming tornado – project illustration"
-    }
+    "image": "/images/storm.webp"
   },
   "/education": {
     "title": {
-      "hu": "Oktatás és zenepedagógia — Kis Benedek",
-      "en": "Education — Kis Benedek"
+      "hu": "Oktatás és zenepedagógia",
+      "en": "Education"
     },
     "description": {
-      "hu": "Kis Benedek zenepedagógiája: orgonaoktatás és repertoáralapú zenetanulás az IRZ-módszerrel. Egy mű, négy nézőpont, személyre szabott tanulási út.",
-      "en": "The music pedagogy of Kis Benedek: organ teaching and repertoire-based learning with the IRZ method. One work, four perspectives, a personal learning path."
+      "hu": "Kis Benedek zenepedagógiája: orgonaoktatás és repertoáralapú zenetanulás az IRZ-módszerrel. Egy mű – négy nézőpont, személyre szabott tanulási út.",
+      "en": "How Benedek Kis teaches music: organ tuition and repertoire-based learning with the IRZ method. One work, four perspectives, a learning path tailored to you."
     },
-    "image": "/images/education.webp",
-    "imageAlt": {
-      "hu": "Négymanuálos orgona játszóasztala",
-      "en": "The console of a four-manual organ"
-    }
+    "image": "/images/education.webp"
   },
   "/education/method": {
     "title": {
-      "hu": "A módszer — Kis Benedek",
-      "en": "The method — Kis Benedek"
+      "hu": "Az IRZ-módszer",
+      "en": "The IRZ method"
     },
     "description": {
       "hu": "Az Integrált Repertoáralapú Zenetanulás részletesen: a négy nézőpont, az alkotói szabadság, az adaptív tanulás, a mesterséges intelligencia szerepe és a kognitív akadálymentesítés.",
-      "en": "Integrated Repertoire-Based Music Learning in detail: four perspectives, creative freedom, adaptive learning, the role of AI and cognitive accessibility."
+      "en": "Integrated Repertoire-Based Music Learning in detail: the four perspectives, creative freedom, adaptive learning, the role of artificial intelligence and cognitive accessibility."
     },
-    "image": "/images/education.webp",
-    "imageAlt": {
-      "hu": "Négymanuálos orgona játszóasztala",
-      "en": "The console of a four-manual organ"
-    }
+    "image": "/images/education.webp"
   },
   "/education/irz": {
     "title": {
-      "hu": "Az IRZ-platform — Kis Benedek",
-      "en": "The IRZ platform — Kis Benedek"
+      "hu": "Az IRZ-platform",
+      "en": "The IRZ platform"
     },
     "description": {
-      "hu": "Próbáld ki az IRZ-t: játszható kotta négy nézőpontból, személyes repertoártérkép, napi gyakorlási útvonal és hallásfejlesztés a saját műveidből.",
-      "en": "Try IRZ: a playable score from four perspectives, a personal repertoire map, daily practice paths and ear training drawn from your own pieces."
+      "hu": "Próbáld ki az IRZ-t: játszható kotta négy nézőpontból, személyes repertoártérkép, napi gyakorlási út és hallásfejlesztés a saját műveidből.",
+      "en": "Try IRZ: a playable score from four perspectives, a personal repertoire map, a daily practice path and ear training drawn from your own pieces."
     },
-    "image": "/images/education.webp",
-    "imageAlt": {
-      "hu": "Négymanuálos orgona játszóasztala",
-      "en": "The console of a four-manual organ"
-    }
+    "image": "/images/education.webp"
   },
   "/education/learning": {
     "title": {
-      "hu": "Tanulási lehetőségek — Kis Benedek",
-      "en": "Ways to learn — Kis Benedek"
+      "hu": "Tanulási lehetőségek",
+      "en": "Ways to learn"
     },
     "description": {
       "hu": "Két út az IRZ-vel: személyes mentorprogram kevés tanítvánnyal és a később induló, digitálisan támogatott önálló tanulás.",
-      "en": "Two ways to learn with IRZ: a personal mentorship for a small number of students and digitally supported self-directed learning, starting later."
+      "en": "Two ways to learn with IRZ: personal mentorship for a small number of students, and digitally supported self-directed learning, which opens later."
     },
-    "image": "/images/education.webp",
-    "imageAlt": {
-      "hu": "Négymanuálos orgona játszóasztala",
-      "en": "The console of a four-manual organ"
-    }
+    "image": "/images/education.webp"
   },
   "/education/apply": {
     "title": {
-      "hu": "Jelentkezés személyes oktatásra — Kis Benedek",
-      "en": "Apply for personal mentorship — Kis Benedek"
+      "hu": "Jelentkezés a személyes mentorprogramra",
+      "en": "Apply for personal mentorship"
     },
     "description": {
       "hu": "Jelentkezés Kis Benedek személyes, online orgona-mentorprogramjára.",
-      "en": "Apply for the personal online organ mentorship with Kis Benedek."
+      "en": "Apply for personal online organ mentorship with Benedek Kis."
     },
-    "image": "/images/education.webp",
-    "imageAlt": {
-      "hu": "Négymanuálos orgona játszóasztala",
-      "en": "The console of a four-manual organ"
-    }
+    "image": "/images/education.webp"
   },
   "/privacy": {
     "title": {
-      "hu": "Adatkezelési tájékoztató — Kis Benedek",
-      "en": "Privacy notice — Kis Benedek"
+      "hu": "Adatkezelési tájékoztató",
+      "en": "Privacy notice"
     },
     "description": {
-      "hu": "Hogyan kezeli a honlap a kapcsolatfelvételi és jelentkezési űrlapon megadott adatokat.",
+      "hu": "Hogyan kezeli a honlap a kapcsolatfelvételi és a jelentkezési űrlapon megadott adatokat.",
       "en": "How this website handles the details you share through the contact and application forms."
     },
-    "image": "/images/education.webp",
-    "imageAlt": {
-      "hu": "Négymanuálos orgona játszóasztala",
-      "en": "The console of a four-manual organ"
-    }
+    "image": "/images/education.webp"
   }
 }

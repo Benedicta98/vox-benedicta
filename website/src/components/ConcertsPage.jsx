@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
+import { format, pick, ui } from '@/i18n';
+import { useAddress } from '@/lib/keep';
 import { I8 } from '../lib/programme';
 import { useRepertoire } from '../lib/publicData';
 import Scene from '@/motion/Scene';
@@ -13,8 +15,8 @@ let l = [
     date: '2027-01-03',
     status: 'planned',
     title: {
-      hu: 'Orgonajáték a Fasori református templomban',
-      en: 'Organ playing at Fasori Reformed Church',
+      hu: 'Orgonajáték a fasori református templomban',
+      en: 'Organ music at Fasori Reformed Church',
     },
     venue: {
       hu: 'Fasori református templom',
@@ -31,7 +33,10 @@ let l = [
         repertoireId: 'bach-bwv-542',
       },
       {
-        composer: 'Alexander Borodin',
+        composer: {
+          hu: 'Alekszandr Borogyin',
+          en: 'Alexander Borodin',
+        },
         title: {
           hu: 'Au Couvent',
           en: 'Au Couvent',
@@ -57,6 +62,10 @@ let l = [
     ],
   },
 ];
+/** The week as the calendar shows it, by the names the dictionary knows. */
+let DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+/** A composer's name is one word for both languages, or a pair where Hungarian spells it in its own way. */
+let who = (e, lang) => (typeof e == 'string' ? e : e[lang]);
 let d = (e) => String(e).padStart(2, '0');
 function m(e) {
   return e.getUTCFullYear() + '-' + d(e.getUTCMonth() + 1) + '-' + d(e.getUTCDate());
@@ -71,41 +80,36 @@ function h(e) {
 }
 function ConcertCalendar({ lang, initialDate, repertoireIds }) {
   let s = lang === 'hu';
-  let g = s ? 'hu-HU' : 'en-GB';
+  let q = ui(lang);
+  let c = pick(lang);
   let [v, k] = useState(() => new Date(initialDate + 'T12:00:00Z'));
-  let [z, b] = useState(() => h(v));
-  let [y, f] = useState('');
-  let [j, x] = useState('upcoming');
-  let [w, C] = useState('all');
+  // What has been chosen lives in the address (?period=…&type=…&month=…&day=…), so that a link, a reload and the
+  // other language find it again. Whatever an address says that the calendar does not know counts as not chosen.
+  let [O, x] = useAddress('period', 'upcoming');
+  let [R, C] = useAddress('type', 'all');
+  let [B, b] = useAddress('month', '');
+  let [G, f] = useAddress('day', '');
   useEffect(() => {
     let e = new Date();
     let a = p(e.getFullYear(), e.getMonth(), e.getDate());
     if (m(a) !== initialDate) {
       k(a);
-      b(h(a));
     }
   }, [initialDate]);
+  let j = ['month', 'archive'].includes(O) ? O : 'upcoming';
+  let w = ['solo', 'chamber'].includes(R) ? R : 'all';
+  // Without a chosen month the calendar opens at the next event, or at today.
+  let H = h(v);
+  let z = /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(B) && B < '9999' ? p(Number(B.slice(0, 4)), Number(B.slice(5)) - 1) : H;
   let N = z.getUTCFullYear();
   let S = z.getUTCMonth();
   let A = N + '-' + d(S + 1);
-  let T = z.toLocaleDateString(g, {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+  let y = /^\d{4}-\d{2}-\d{2}$/.test(G) && G.startsWith(A) ? G : '';
+  let T = format.date(lang, A);
   let E = (z.getUTCDay() + 6) % 7;
   let M = p(N, S + 1, 0).getUTCDate();
-  let K = s
-    ? ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap']
-    : ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   let F = m(v);
-  let P = (e) =>
-    new Date(e + 'T12:00:00Z').toLocaleDateString(g, {
-      timeZone: 'UTC',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
+  let P = (e) => format.date(lang, e);
   let U = l.filter((e) => w === 'all' || e.kind === w);
   let D = U.filter((e) =>
     j === 'archive'
@@ -118,7 +122,7 @@ function ConcertCalendar({ lang, initialDate, repertoireIds }) {
   ).sort((e, t) => (j === 'archive' ? t.date.localeCompare(e.date) : e.date.localeCompare(t.date)));
   function W(e) {
     if (!(e.getUTCFullYear() < 1000) && !(e.getUTCFullYear() > 9998)) {
-      b(e);
+      b(m(e) === m(H) ? '' : m(e).slice(0, 7));
       f('');
       x('month');
     }
@@ -128,33 +132,33 @@ function ConcertCalendar({ lang, initialDate, repertoireIds }) {
       <header className="mast ap-mast">
         <Scene name="organ" form="pipes" lift={-0.17} first />
         <div className="ap-frame ap-mast-copy">
-          <p className="ap-overline">{s ? 'Élő zene' : 'Live music'}</p>
-          <Title text={s ? 'Koncertek' : 'Concerts'} letters />
-          <p>{s ? 'Szólóestek, kamarazene és művészeti együttműködések.' : 'Recitals, chamber music and artistic collaborations.'}</p>
+          <p className="ap-overline">{c('Élő zene', 'Live music')}</p>
+          <Title text={q.pages.concerts} letters />
+          <p>{c('Szólóestek, kamarazene és művészeti együttműködések.', 'Recitals, chamber music and artistic collaborations.')}</p>
           <a href="#calendar" className="ap-text-link">
-            {s ? 'Eseménynaptár' : 'Concert calendar'} <span aria-hidden="true">↓</span>
+            {q.label.concert.calendar} <span aria-hidden="true">↓</span>
           </a>
         </div>
       </header>
       <div className="ap-frame ap-body">
         <section className="ap-section" id="calendar">
-          <p className="ap-overline">{s ? 'Program' : 'Programme'}</p>
-          <h2>{s ? 'Eseménynaptár' : 'Concert calendar'}</h2>
+          <p className="ap-overline">{c('Program', 'Diary')}</p>
+          <h2>{q.label.concert.calendar}</h2>
           <div className="ap-calendar-layout">
-            <div className="ap-calendar" role="group" aria-label={s ? 'Hónap és nap kiválasztása' : 'Select month and day'}>
+            <div className="ap-calendar" role="group" aria-label={q.a11y.calendarChoose}>
               <div className="ap-cal-header">
-                <button type="button" aria-label={s ? 'Előző hónap' : 'Previous month'} onClick={() => W(p(N, S - 1))}>
+                <button type="button" aria-label={q.a11y.previousMonth} onClick={() => W(p(N, S - 1))}>
                   ←
                 </button>
                 <h3 aria-live="polite">{T}</h3>
-                <button type="button" aria-label={s ? 'Következő hónap' : 'Next month'} onClick={() => W(p(N, S + 1))}>
+                <button type="button" aria-label={q.a11y.nextMonth} onClick={() => W(p(N, S + 1))}>
                   →
                 </button>
               </div>
               <div className="ap-cal-grid">
-                {(s ? ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'] : ['M', 'T', 'W', 'T', 'F', 'S', 'S']).map((e, t) => (
-                  <span className="ap-weekday" key={K[t]}>
-                    <abbr title={K[t]}>{e}</abbr>
+                {DAYS.map((e) => (
+                  <span className="ap-weekday" key={e}>
+                    <abbr title={q.date.weekdayLong[e]}>{q.date.weekdayShort[e]}</abbr>
                   </span>
                 ))}
                 {Array.from(
@@ -175,7 +179,7 @@ function ConcertCalendar({ lang, initialDate, repertoireIds }) {
                     return (
                       <button
                         type="button"
-                        aria-label={P(a) + (i ? (s ? ', eseménnyel' : ', programme listed') : '')}
+                        aria-label={P(a) + (i ? q.a11y.dayHasEvent : '')}
                         aria-current={a === F ? 'date' : undefined}
                         aria-pressed={y === a}
                         className={i ? 'ap-has-event' : ''}
@@ -193,7 +197,7 @@ function ConcertCalendar({ lang, initialDate, repertoireIds }) {
               </div>
               <div className="ap-cal-jump">
                 <label>
-                  {s ? 'Ugrás hónapra' : 'Jump to month'}
+                  {q.a11y.jumpToMonth}
                   <input
                     type="month"
                     min="1000-01"
@@ -214,24 +218,24 @@ function ConcertCalendar({ lang, initialDate, repertoireIds }) {
                     f(F);
                   }}
                 >
-                  {s ? 'Ma' : 'Today'}
+                  {q.date.today}
                 </button>
               </div>
             </div>
             <div className="ap-cal-list">
-              <div className="ap-filter-row" role="group" aria-label={s ? 'Időszak' : 'Time period'}>
+              <div className="ap-filter-row" role="group" aria-label={q.label.concert.period}>
                 {[
                   {
                     id: 'month',
-                    label: s ? 'Kiválasztott hónap' : 'Selected month',
+                    label: q.label.concert.selectedMonth,
                   },
                   {
                     id: 'upcoming',
-                    label: s ? 'Közelgő' : 'Upcoming',
+                    label: q.label.concert.upcoming,
                   },
                   {
                     id: 'archive',
-                    label: s ? 'Archívum' : 'Archive',
+                    label: q.label.concert.archive,
                   },
                 ].map((e) => (
                   <button
@@ -248,27 +252,15 @@ function ConcertCalendar({ lang, initialDate, repertoireIds }) {
                 ))}
               </div>
               <label className="ap-kind">
-                {s ? 'Műsortípus' : 'Programme type'}
+                {q.label.concert.type}
                 <select value={w} onChange={(e) => C(e.target.value)}>
-                  <option value="all">{s ? 'Minden program' : 'All programmes'}</option>
-                  <option value="solo">{s ? 'Szólóorgona' : 'Solo organ'}</option>
-                  <option value="chamber">{s ? 'Kamarazene' : 'Chamber music'}</option>
+                  <option value="all">{q.label.option.allConcerts}</option>
+                  <option value="solo">{q.label.concert.kindSolo}</option>
+                  <option value="chamber">{q.label.concert.kindChamber}</option>
                 </select>
               </label>
               <div aria-live="polite" className="ap-events">
-                <h3>
-                  {j === 'month'
-                    ? y
-                      ? P(y)
-                      : T
-                    : j === 'archive'
-                      ? s
-                        ? 'Korábbi események'
-                        : 'Past events'
-                      : s
-                        ? 'Közelgő fellépések'
-                        : 'Upcoming performances'}
-                </h3>
+                <h3>{j === 'month' ? (y ? P(y) : T) : j === 'archive' ? q.label.concert.pastEvents : q.label.concert.upcomingEvents}</h3>
                 {D.length ? (
                   D.map((t) => (
                     <article id={t.id} className="ap-event-details" key={t.id}>
@@ -278,25 +270,19 @@ function ConcertCalendar({ lang, initialDate, repertoireIds }) {
                       <h4>{t.title[lang]}</h4>
                       <p className="ap-event-status">
                         {t.status === 'planned'
-                          ? s
-                            ? 'Tervezett alkalom'
-                            : 'Planned appearance'
+                          ? q.label.concert.statusPlanned
                           : t.status === 'completed'
-                            ? s
-                              ? 'Megtartott esemény'
-                              : 'Past performance'
-                            : s
-                              ? 'Meghirdetett esemény'
-                              : 'Announced event'}
+                            ? q.label.concert.statusPast
+                            : q.label.concert.statusAnnounced}
                       </p>
                       <p>{t.venue[lang]}</p>
                       {t.programme.length > 0 && (
                         <>
-                          <h5>{t.status === 'planned' ? (s ? 'Tervezett műsor' : 'Planned programme') : s ? 'Műsor' : 'Programme'}</h5>
+                          <h5>{t.status === 'planned' ? q.label.concert.plannedProgramme : q.label.concert.programme}</h5>
                           <ol className="ap-event-programme">
                             {t.programme.map((t) => (
-                              <li key={t.composer + t.title.hu}>
-                                <span className="ap-work-composer">{t.composer}</span>
+                              <li key={who(t.composer, 'en') + t.title.hu}>
+                                <span className="ap-work-composer">{who(t.composer, lang)}</span>
                                 {t.repertoireId && repertoireIds.includes(t.repertoireId) ? (
                                   <Link href={`/${lang}/music#work-${t.repertoireId}`}>
                                     {t.title[lang]} <ArrowUpRight size={13} aria-hidden="true" />
@@ -311,37 +297,30 @@ function ConcertCalendar({ lang, initialDate, repertoireIds }) {
                       )}
                       {t.tickets && t.status === 'announced' && t.date >= F && (
                         <a className="ap-text-link" href={t.tickets}>
-                          {s ? 'Jegyvásárlás' : 'Tickets'} <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
+                          {q.action.tickets} <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
                         </a>
                       )}
                     </article>
                   ))
                 ) : (
-                  <p>
-                    {j === 'archive'
-                      ? s
-                        ? 'Az archívumba később kerülnek fel jóváhagyott koncertprogramok.'
-                        : 'Approved concert programmes will be added to the archive.'
-                      : s
-                        ? 'Erre az időszakra még nincs közzétett koncert.'
-                        : 'Concerts for this period have yet to be announced.'}
-                  </p>
+                  <p>{j === 'archive' ? q.status.empty.concertArchiveLater : q.status.empty.noConcertsInPeriod}</p>
                 )}
               </div>
               <Link className="ap-text-link" href={'/' + lang + '/contact?topic=concert'}>
-                {s ? 'Koncertmeghívás' : 'Send a concert invitation'} <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
+                {q.action.sendConcertInvitation} <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
               </Link>
             </div>
           </div>
         </section>
         <section className="ap-section ap-split" id="collaborations">
           <div>
-            <p className="ap-overline">{s ? 'Közös alkotás' : 'Working together'}</p>
-            <h2>{s ? 'Együttműködések' : 'Collaborations'}</h2>
+            <p className="ap-overline">{c('Közös alkotás', 'Working together')}</p>
+            <h2>{c('Együttműködések', 'Collaborations')}</h2>
             <p className="ap-prose">
-              {s
-                ? 'Közös koncert, kamaraformáció vagy filmes projekt. Válassz művészeti területet a megkereséshez.'
-                : 'A shared concert, a chamber ensemble or a film project. Choose your discipline to start an enquiry.'}
+              {c(
+                'Közös koncert, kamaraformáció vagy filmes projekt. Válaszd ki a művészeti területedet, és írj.',
+                'A joint concert, a chamber ensemble or a film project. Choose your discipline to start an enquiry.',
+              )}
             </p>
           </div>
           <div className="ap-partner-links">

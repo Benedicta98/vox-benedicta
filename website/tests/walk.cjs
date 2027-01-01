@@ -42,7 +42,7 @@ const troubles = [];
       assert.ok(await button.evaluate((e) => e === document.activeElement));
       assert.equal(await p.locator('.world-tile').count(), 5);
       for (let i = 0; i < 4; i++) await p.locator('.scene-controls button').last().click();
-      assert.equal(await p.locator('.hero-copy h1').innerText(), 'Education');
+      assert.equal(await p.locator('.hero-copy h1').innerText(), 'Oktatás');
     }),
 
     step('four perspectives on eight bars', async () => {
@@ -124,7 +124,7 @@ const troubles = [];
       await s.keyboard.press('Enter');
       const row = s.locator('.studio-messages li', { hasText: name });
       await row.getByText(reference).waitFor();
-      await row.getByRole('button', { name: 'Lezárom' }).click();
+      await row.getByRole('button', { name: 'Lezárás' }).click();
       await row.waitFor({ state: 'detached' });
       await s.getByRole('button', { name: /^Mind/ }).click();
       s.once('dialog', (d) => d.accept());

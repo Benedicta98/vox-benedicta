@@ -1,20 +1,12 @@
+import { tr, ui } from '../i18n/index.js';
+
+/** How far a work has got. The words are the dictionary's, so the public page and the studio call each the same. */
+const stage = (key) => tr(ui('hu').label.repertoire[key], ui('en').label.repertoire[key]);
 let Yq = {
-  concert: {
-    hu: 'Koncertrepertoár',
-    en: 'Concert repertoire',
-  },
-  learned: {
-    hu: 'Megtanult mű',
-    en: 'Learned work',
-  },
-  studying: {
-    hu: 'Jelenleg tanult mű',
-    en: 'Currently studying',
-  },
-  planned: {
-    hu: 'Tervezett repertoár',
-    en: 'Planned repertoire',
-  },
+  concert: stage('statusConcert'),
+  learned: stage('statusLearnt'),
+  studying: stage('statusInPreparation'),
+  planned: stage('statusPlanned'),
 };
 let a = 'Johann Sebastian Bach';
 function r(e, t, s, i = s, a = t) {
@@ -42,7 +34,7 @@ r('gigout-toccata', 'Eugène Gigout', 'Toccata');
 r('mendelssohn-a-major', 'Felix Mendelssohn', 'A-dúr orgonaszonáta', 'Organ Sonata in A major');
 r('fletcher-festival-toccata', 'Percy Fletcher', 'Festival Toccata');
 r('messiaen-le-verbe', 'Olivier Messiaen', 'Le Verbe');
-r('borodin-au-couvent', 'Alexander Borodin', 'Au Couvent');
+r('borodin-au-couvent', 'Alekszandr Borogyin', 'Au Couvent', 'Au Couvent', 'Alexander Borodin');
 r('kodaly-epigrammak', 'Kodály Zoltán', 'Epigrammák', 'Epigrams', 'Zoltán Kodály');
 let Or = (e) =>
   e

@@ -1,14 +1,18 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
-import { tr } from '../lib/tr';
+import { useEffect, useState } from 'react';
+import { say, tr, ui } from '@/i18n';
+import { useDraft } from '@/lib/keep';
 
+// What a visitor has chosen or entered in a demo is kept in this tab (useDraft), so a change of language continues it.
 let n = [
   tr('Keress két lehetséges időpontot a próbára a naptáradban.', 'Find two possible rehearsal times in your calendar.'),
-  tr('Nézd meg, melyik időpontban szabad a terem.', 'Check which time the room is available.'),
-  tr('Írd egyetlen egyeztető üzenetbe az időpontot és a helyszínt.', 'Put the time and place together in one scheduling message.'),
+  tr('Nézd meg, melyik időpontban szabad a terem.', 'Check at which of those times the room is free.'),
+  tr('Írd egyetlen egyeztető üzenetbe az időpontot és a helyszínt.', 'Write one message to arrange the time and the place.'),
 ];
 function AccessibilityDemo({ lang }) {
-  let [t, a] = useState([]);
+  const w = ui(lang);
+  let [q, a] = useDraft('lab-schedule', []);
+  let t = Array.isArray(q) ? q.slice(0, n.length) : [];
   let o = t.length;
   let c = t.filter((e) => e === 'done').length;
   let d = o - c;
@@ -16,44 +20,42 @@ function AccessibilityDemo({ lang }) {
     <div className="lab-demo-screen">
       <div className="lab-displayline">
         <span>{tr('Példafeladat · próba egyeztetése', 'Example task · scheduling a rehearsal')[lang]}</span>
-        <span>
-          {Math.min(o + 1, n.length)} / {n.length}
-        </span>
+        <span>{say(w.label.position, { n: Math.min(o + 1, n.length), total: n.length })}</span>
       </div>
       <div className="lab-current-step" aria-live="polite">
-        {o < n.length ? <p>{n[o][lang]}</p> : <p>{tr('A lépések áttekintése kész.', 'Step review complete.')[lang]}</p>}
+        {o < n.length ? <p>{n[o][lang]}</p> : <p>{tr('Minden lépést áttekintettél.', 'You have been through every step.')[lang]}</p>}
         <p className="lab-feedback">
-          {tr('Kész', 'Done')[lang]} · {c}   {tr('Későbbre hagyva', 'Deferred')[lang]} · {d}
+          {w.status.done} · {c} {'\u00a0'} {w.status.leftForLater} · {d}
         </p>
       </div>
       {o < n.length && (
         <div className="lab-step-actions">
-          <button type="button" className="lab-button" onClick={() => a((e) => [...e, 'done'])}>
-            {tr('Lépés kész', 'Mark step done')[lang]}
+          <button type="button" className="lab-button" onClick={() => a([...t, 'done'])}>
+            {w.action.markStepDone}
           </button>
-          <button type="button" className="lab-text-button" onClick={() => a((e) => [...e, 'later'])}>
-            {tr('Későbbre hagyom', 'Leave for later')[lang]}
+          <button type="button" className="lab-text-button" onClick={() => a([...t, 'later'])}>
+            {w.action.leaveForLater}
           </button>
         </div>
       )}
       {d > 0 && (
         <details className="lab-deferred">
           <summary>
-            {tr('Elhalasztott teendők', 'Deferred tasks')[lang]} ({d})
+            {w.status.deferredSteps} ({d})
           </summary>
           <ul>
             {t.map(
-              (t, r) =>
-                t === 'later' && (
+              (s, r) =>
+                s === 'later' && (
                   <li key={n[r].en}>
                     {n[r][lang]}
                     <button
                       type="button"
                       className="lab-text-button"
-                      aria-label={tr('Elhalasztott lépés kész', 'Complete deferred step')[lang] + ' · ' + n[r][lang]}
-                      onClick={() => a((e) => e.map((e, t) => (t === r ? 'done' : e)))}
+                      aria-label={tr('Későbbre hagyott lépés kész', 'Complete deferred step')[lang] + ' · ' + n[r][lang]}
+                      onClick={() => a(t.map((e, i) => (i === r ? 'done' : e)))}
                     >
-                      {tr('Elhalasztott lépés kész', 'Complete deferred step')[lang]}
+                      {tr('Későbbre hagyott lépés kész', 'Complete deferred step')[lang]}
                     </button>
                   </li>
                 ),
@@ -62,8 +64,8 @@ function AccessibilityDemo({ lang }) {
         </details>
       )}
       {o > 0 && (
-        <button type="button" className="lab-text-button" onClick={() => a((e) => e.slice(0, -1))}>
-          {tr('Előző lépés', 'Previous step')[lang]}
+        <button type="button" className="lab-text-button" onClick={() => a(t.slice(0, -1))}>
+          {w.action.previousStep}
         </button>
       )}
     </div>
@@ -71,7 +73,8 @@ function AccessibilityDemo({ lang }) {
 }
 let o = [
   {
-    name: tr('Akkordváz', 'Chord skeleton'),
+    // The first level has one name on the whole site, so it comes from the dictionary (label.music).
+    word: 'levelOutline',
     description: tr(
       'Ütemenként egy akkord szól. A C-dúr hármashangzat a tonika, a G-dúr a domináns.',
       'Each bar holds one chord. The C major triad is the tonic and the G major triad is the dominant.',
@@ -82,7 +85,7 @@ let o = [
     name: tr('Hangközök', 'Intervals'),
     description: tr(
       'Az alaphang félkottákban ismétlődik. Fölötte előbb a terc, majd a kvint emeli ki az akkord hangjait.',
-      'The root repeats in half notes. First a third, then a fifth above it brings out the notes of each chord.',
+      'The root repeats in minims. Above it, first the third and then the fifth bring out the notes of each chord.',
     ),
     bars: [
       [
@@ -96,10 +99,10 @@ let o = [
     ],
   },
   {
-    name: tr('Gerinchangok', 'Main notes'),
+    name: tr('Gerinchangok', 'Structural notes'),
     description: tr(
       'Az akkordhangok most egymás után szólalnak meg. A negyedek kirajzolják a dallam fő irányát.',
-      'The chord tones now sound in succession. Quarter notes trace the main contour of the melody.',
+      'The notes of each chord now sound one after another. Crotchets trace the main contour of the melody.',
     ),
     bars: [
       [[0], [2], [4], [2]],
@@ -110,7 +113,7 @@ let o = [
     name: tr('Dallam', 'Melody'),
     description: tr(
       'A negyedek között is megszólal egy-egy hang. A teljes nyolcadmozgásban végig követhető a C-dúr és a G-dúr harmónia.',
-      'Another note now falls between each pair of beats. The C major and G major harmonies remain audible throughout the eighth-note melody.',
+      'Another note now sounds between the crotchets. The C major and G major harmonies can still be followed throughout the running quavers.',
     ),
     bars: [
       [[0], [1], [2], [3], [4], [3], [2], [0]],
@@ -124,7 +127,9 @@ function ReductionScore({ level, lang }) {
       viewBox="0 0 640 160"
       className="lab-score"
       role="img"
-      aria-label={(lang === 'hu' ? 'Két ütemes C-dúr–G-dúr kottapélda. ' : 'Two-bar C major to G major example. ') + o[level].description[lang]}
+      aria-label={
+        tr('Kétütemes kottapélda: C-dúr, majd G-dúr. ', 'Two-bar music example: C major, then G major. ')[lang] + o[level].description[lang]
+      }
     >
       <g stroke="currentColor" opacity=".37" strokeWidth="1">
         {[62, 72, 82, 92, 102].map((e) => (
@@ -182,20 +187,22 @@ function ReductionScore({ level, lang }) {
   );
 }
 function Reduction({ lang }) {
-  let [t, a] = useState(0);
+  const w = ui(lang);
+  let [q, a] = useDraft('lab-reduction', 0);
+  let t = o[q] ? q : 0;
   return (
     <div className="lab-demo-screen">
       <div className="lab-displayline">
-        <span>{tr('Kottapélda', 'Score example')[lang]}</span>
+        <span>{w.label.music.musicExample}</span>
         <span>
-          {tr('Szint', 'Level')[lang]} {t + 1} / {o.length} · {tr('C-dúr', 'C major')[lang]} · 4/4
+          {say(w.label.music.levelOf, { n: t + 1, total: o.length })} · {w.label.music.keyCMajor} · 4/4
         </span>
       </div>
       <ReductionScore level={t} lang={lang} />
-      <div className="lab-switches" role="group" aria-label={tr('Redukciós réteg', 'Reduction layer')[lang]}>
+      <div className="lab-switches" role="group" aria-label={w.label.music.reductionLevel}>
         {o.map((r, l) => (
-          <button type="button" aria-pressed={l === t} onClick={() => a(l)} key={r.name.hu}>
-            {r.name[lang]}
+          <button type="button" aria-pressed={l === t} onClick={() => a(l)} key={l}>
+            {r.word ? w.label.music[r.word] : r.name[lang]}
           </button>
         ))}
       </div>
@@ -209,37 +216,40 @@ let h = [
   {
     title: tr('Gyakorlás', 'Practice'),
     cues: [
-      tr('A kottát a kezdő ütemnél kinyitom.', 'Open the score at the starting bar.'),
-      tr('A hangszernél helyet készítek.', 'Clear a place at the instrument.'),
+      tr('Kinyitom a kottát a kezdő ütemnél.', 'Open the score at the starting bar.'),
+      tr('Helyet csinálok a hangszernél.', 'Clear a space at the instrument.'),
       tr('Kiválasztom az első frázist.', 'Choose the first phrase.'),
     ],
   },
   {
     title: tr('Olvasás', 'Reading'),
     cues: [
-      tr('A könyvet a székemhez készítem.', 'Place the book beside my chair.'),
+      tr('A székem mellé készítem a könyvet.', 'Place the book beside my chair.'),
       tr('Előkészítem a világítást.', 'Prepare the lighting.'),
-      tr('A telefont csendes helyre teszem.', 'Put my phone somewhere quiet.'),
+      tr('Csendes helyre teszem a telefont.', 'Put my phone where it won’t disturb me.'),
     ],
   },
   {
     title: tr('Alkotás', 'Creating'),
     cues: [
-      tr('Egy ötletet leírok a jegyzetfüzetbe.', 'Write one idea in a notebook.'),
-      tr('A szükséges eszközöket kikészítem.', 'Set out the tools I need.'),
+      tr('Leírok egy ötletet a jegyzetfüzetbe.', 'Write one idea in a notebook.'),
+      tr('Kikészítem a szükséges eszközöket.', 'Set out the tools I need.'),
       tr('Kijelölöm az első tíz percet.', 'Reserve the first ten minutes.'),
     ],
   },
 ];
 function LifeQuestDemo({ lang }) {
-  let [t, a] = useState(0);
-  let [n, i] = useState([]);
+  const w = ui(lang);
+  let [q, a] = useDraft('lab-lifequest-goal', 0);
+  let [k, i] = useDraft('lab-lifequest-done', []);
+  let t = h[q] ? q : 0;
+  let n = Array.isArray(k) ? k : [];
   return (
     <div className="lab-demo-screen">
       <div className="lab-displayline">
-        <span>{tr('Mai cél', "Today's goal")[lang]}</span>
+        <span>{tr('Mai cél', 'Today’s goal')[lang]}</span>
         <span>
-          {n.length} / 3 · {n.length * 10} XP
+          {say(w.label.position, { n: n.length, total: 3 })} · {n.length * 10} {w.label.unit.xp}
         </span>
       </div>
       <div className="lab-switches" role="group" aria-label={tr('Választható célok', 'Available goals')[lang]}>
@@ -262,7 +272,7 @@ function LifeQuestDemo({ lang }) {
       <div className="lab-steps">
         {h[t].cues.map((t, a) => (
           <label key={t.en}>
-            <input type="checkbox" checked={n.includes(a)} onChange={() => i((e) => (e.includes(a) ? e.filter((e) => e !== a) : [...e, a]))} />
+            <input type="checkbox" checked={n.includes(a)} onChange={() => i(n.includes(a) ? n.filter((e) => e !== a) : [...n, a])} />
             <span>
               {t[lang]}
               {a === 0 && <small className="lab-minimum">{tr('Minimumfeladat', 'Minimum task')[lang]}</small>}
@@ -272,8 +282,8 @@ function LifeQuestDemo({ lang }) {
       </div>
       <p className="lab-feedback" aria-live="polite">
         {n.length === 3
-          ? tr('A környezet készen áll a kezdésre.', 'Your surroundings are ready for a start.')[lang]
-          : tr('Az első lépés környezete most alakul.', 'Your preparation for the first step is taking shape.')[lang]}
+          ? tr('A környezet készen áll a kezdésre.', 'Your surroundings are ready: you can begin.')[lang]
+          : tr('Most alakul a környezet az első lépéshez.', 'Your surroundings are taking shape for the first step.')[lang]}
       </p>
     </div>
   );
@@ -286,10 +296,11 @@ let u = [
 ];
 let p = 'kb-repertoire-demo-v1';
 function PracticeJournalDemo({ lang }) {
+  const w = ui(lang);
   let [t, a] = useState([]);
-  let [n, i] = useState('');
-  let [o, c] = useState('72');
-  let [d, h] = useState(0);
+  let [n, i] = useDraft('lab-journal-title', '');
+  let [o, c] = useDraft('lab-journal-tempo', '72');
+  let [d, h] = useDraft('lab-journal-stage', 0);
   let [m, g] = useState('');
   useEffect(() => {
     try {
@@ -312,7 +323,7 @@ function PracticeJournalDemo({ lang }) {
     <div className="lab-demo-screen">
       <div className="lab-displayline">
         <span>{tr('Saját repertoár', 'My repertoire')[lang]}</span>
-        <span>{t.length} / 20</span>
+        <span>{say(w.label.position, { n: t.length, total: 20 })}</span>
       </div>
       <form
         className="lab-journal-form lab-stage-form"
@@ -331,8 +342,8 @@ function PracticeJournalDemo({ lang }) {
                   ...t,
                 ].slice(0, 20),
               )
-                ? tr('Bejegyzés mentve ezen az eszközön.', 'Entry saved on this device.')[lang]
-                : tr('A bejegyzés erre a látogatásra elmentve.', 'Entry saved for this visit.')[lang],
+                ? w.status.entrySaved
+                : w.status.entrySavedForVisit,
             );
             i('');
           }
@@ -343,7 +354,7 @@ function PracticeJournalDemo({ lang }) {
           <input required={true} maxLength={70} value={n} pattern={'.*\\S.*'} onChange={(e) => i(e.target.value)} />
         </label>
         <label>
-          {tr('Tempó (BPM)', 'Tempo (BPM)')[lang]}
+          {w.label.music.tempo} ({w.label.unit.bpm})
           <input required={true} type="number" min="20" max="360" value={o} onChange={(e) => c(e.target.value)} />
         </label>
         <label>
@@ -356,7 +367,7 @@ function PracticeJournalDemo({ lang }) {
             ))}
           </select>
         </label>
-        <button className="lab-button">{tr('Rögzítés', 'Record')[lang]}</button>
+        <button className="lab-button">{w.action.logEntry}</button>
       </form>
       {t.length > 0 && (
         <ol className="lab-log">
@@ -371,13 +382,15 @@ function PracticeJournalDemo({ lang }) {
                   </small>
                 )}
               </span>
-              <span>{a.tempo} BPM</span>
+              <span>
+                {a.tempo} {w.label.unit.bpm}
+              </span>
               <button
                 type="button"
-                aria-label={tr('Bejegyzés törlése', 'Remove entry')[lang] + ' · ' + a.title}
+                aria-label={w.action.removeEntry + ' · ' + a.title}
                 onClick={() => {
                   j(t.filter((e, t) => t !== r));
-                  g(tr('Bejegyzés törölve.', 'Entry removed.')[lang]);
+                  g(w.status.entryRemoved);
                 }}
               >
                 ×
@@ -387,7 +400,7 @@ function PracticeJournalDemo({ lang }) {
         </ol>
       )}
       <p className="lab-feedback" role="status">
-        {m || tr('A napló az utolsó húsz bejegyzést őrzi meg.', 'The journal keeps your twenty most recent entries.')[lang]}
+        {m || tr('A napló a legutóbbi húsz bejegyzést őrzi meg.', 'The journal keeps your twenty most recent entries.')[lang]}
       </p>
     </div>
   );
@@ -397,28 +410,31 @@ let g = [
   [5, 4, 3, 2, 1, 3, 2, 1],
 ];
 function FingeringDemo({ lang }) {
-  let [t, a] = useState(0);
-  let [n, i] = useState(g);
+  const w = ui(lang);
+  let [q, a] = useDraft('lab-fingering-hand', 0);
+  let [k, i] = useDraft('lab-fingering', g);
+  let t = q === 1 ? 1 : 0;
+  let n = Array.isArray(k) && k.length === 2 && k.every((e) => Array.isArray(e) && e.length === 8) ? k : g;
   return (
     <div className="lab-demo-screen">
       <div className="lab-displayline">
         <span>{tr('Manuál', 'Manual')[lang]}</span>
-        <span>{tr('C-dúr', 'C major')[lang]}</span>
+        <span>{w.label.music.keyCMajor}</span>
       </div>
       <div className="lab-switches" role="group" aria-label={tr('Kéz', 'Hand')[lang]}>
-        {[tr('Jobb kéz', 'Right hand'), tr('Bal kéz', 'Left hand')].map((r, l) => (
+        {[w.label.music.rightHand, w.label.music.leftHand].map((r, l) => (
           <button type="button" aria-pressed={t === l} onClick={() => a(l)} key={l}>
-            {r[lang]}
+            {r}
           </button>
         ))}
       </div>
       <div className="lab-keyboard">
-        {['C', 'D', 'E', 'F', 'G', 'A', lang === 'hu' ? 'H' : 'B', 'C'].map((a, r) => (
+        {['C', 'D', 'E', 'F', 'G', 'A', tr('H', 'B')[lang], 'C'].map((a, r) => (
           <button
             type="button"
             data-black={[0, 1, 3, 4, 5].includes(r)}
-            aria-label={n[t][r] + a + ' · ' + a + (r === 7 ? '5' : '4') + ' · ' + tr('ujjszám', 'finger')[lang] + ' ' + n[t][r]}
-            onClick={() => i((e) => e.map((e, a) => (a === t ? e.map((e, t) => (t === r ? (e % 5) + 1 : e)) : e)))}
+            aria-label={n[t][r] + a + ' · ' + a + (r === 7 ? '5' : '4') + ' · ' + say(w.label.music.finger, { n: n[t][r] })}
+            onClick={() => i(n.map((e, a) => (a === t ? e.map((e, t) => (t === r ? (e % 5) + 1 : e)) : e)))}
             key={r}
           >
             <strong>{n[t][r]}</strong>
@@ -427,75 +443,79 @@ function FingeringDemo({ lang }) {
         ))}
       </div>
       <button className="lab-text-button" type="button" onClick={() => i(g)}>
-        {tr('Mintaujjrend visszaállítása', 'Restore sample fingering')[lang]} ↺
+        {w.action.restoreSampleFingering} ↺
       </button>
     </div>
   );
 }
+// The chosen length, the seconds left and, while the timer runs, the moment it ends.
+let f = { total: 60, left: 60, until: 0 };
 function FocusDemo({ lang }) {
-  let [t, a] = useState(60);
-  let [n, i] = useState(60);
-  let [o, c] = useState(false);
-  let d = useRef(0);
+  const w = ui(lang);
+  // Kept as one draft, so a timer that is running goes on running in the other language.
+  let [q, s] = useDraft('lab-focus', f);
+  let k = q && q.total > 0 && q.left >= 0 && q.until >= 0 ? q : f;
+  let [m, x] = useState(0);
+  let t = k.total;
+  let o = k.until > 0;
+  let n = o ? Math.min(t, Math.max(0, Math.ceil((k.until - m) / 1000))) : k.left;
   useEffect(() => {
     if (!o) {
       return;
     }
-    let e = window.setInterval(() => {
-      let e = Math.max(0, Math.ceil((d.current - Date.now()) / 1000));
-      i(e);
-      if (e === 0) {
-        c(false);
+    let e = () => {
+      if (Date.now() >= k.until) {
+        s({ total: t, left: 0, until: 0 });
+      } else {
+        x(Date.now());
       }
-    }, 200);
-    return () => window.clearInterval(e);
-  }, [o]);
-  let h = (e) => {
-    a(e);
-    i(e);
-    c(false);
-  };
+    };
+    e();
+    let i = window.setInterval(e, 200);
+    return () => window.clearInterval(i);
+  }, [o, k.until, t, s]);
+  let h = (e) => s({ total: e, left: e, until: 0 });
   return (
     <div className="lab-demo-screen lab-timer">
       <div className="lab-displayline">
         <span>{tr('Fókuszidő', 'Focus time')[lang]}</span>
-        <span>{o ? tr('Folyamatban', 'In progress')[lang] : tr('Csendes mód', 'Silent mode')[lang]}</span>
+        <span>{o ? w.status.inProgress : tr('Csendes mód', 'Silent mode')[lang]}</span>
       </div>
-      <div className="lab-switches" role="group" aria-label={tr('Időtartam', 'Duration')[lang]}>
+      <div className="lab-switches" role="group" aria-label={w.label.timer.duration}>
         {[60, 180, 300].map((a) => (
           <button type="button" onClick={() => h(a)} aria-pressed={t === a} key={a}>
-            {a / 60} {tr('perc', 'min')[lang]}
+            {say(w.label.unit.minutes, { n: a / 60 })}
           </button>
         ))}
       </div>
-      <p className="lab-clock" role="timer" aria-label={tr('Hátralévő idő', 'Remaining time')[lang]}>
+      <p className="lab-clock" role="timer" aria-label={w.label.timer.remaining}>
         {String(Math.floor(n / 60)).padStart(2, '0')}
         <span>:</span>
         {String(n % 60).padStart(2, '0')}
       </p>
-      <progress max={t} value={t - n} aria-label={tr('Eltelt idő', 'Elapsed time')[lang]} />
+      <progress max={t} value={t - n} aria-label={w.label.timer.elapsed} />
       <div className="lab-timer-actions">
         <button
           type="button"
           className="lab-button"
           onClick={() => {
             if (o) {
-              c(false);
+              s({ total: t, left: n, until: 0 });
             } else {
               let e = n || t;
-              i(e);
-              d.current = Date.now() + e * 1000;
-              c(true);
+              let i = Date.now();
+              x(i);
+              s({ total: t, left: e, until: i + e * 1000 });
             }
           }}
         >
-          {o ? tr('Szünet', 'Pause')[lang] : n < t && n > 0 ? tr('Folytatás', 'Resume')[lang] : tr('Indítás', 'Start')[lang]}
+          {o ? w.action.timerPause : n < t && n > 0 ? w.action.timerResume : w.action.timerStart}
         </button>
         <button type="button" className="lab-text-button" onClick={() => h(t)}>
-          {tr('Visszaállítás', 'Reset')[lang]}
+          {w.action.timerReset}
         </button>
       </div>
-      <span role="status">{n === 0 ? tr('A figyelmi szünet véget ért.', 'Your attention break is complete.')[lang] : ''}</span>
+      <span role="status">{n === 0 ? tr('A csendes szünet véget ért.', 'Your quiet pause is over.')[lang] : ''}</span>
     </div>
   );
 }

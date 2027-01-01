@@ -50,11 +50,15 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
   min-height: 53px;
   color: #b5ada1;
   font-size: 12px;
 }
+/* Beside a sentence that takes two lines on a phone, the button keeps its words on one. */
 .rep-count button {
+  flex: none;
+  white-space: nowrap;
   background: transparent;
   border: 0;
   padding: 6px 0;

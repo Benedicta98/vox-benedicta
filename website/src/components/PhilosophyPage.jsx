@@ -1,17 +1,19 @@
 import { JournalLibrary } from '@/components/Journal';
 import topics from '@/content/topics.json';
+import { pick, ui } from '@/i18n';
 import Scene from '@/motion/Scene';
 import Title, { Reading } from '@/motion/Title';
 
 export default function PhilosophyPage({ lang }) {
-  const t = (hu, en) => (lang === 'hu' ? hu : en);
+  const t = pick(lang);
+  const w = ui(lang);
   return (
     <article className="chapter ed-chapter">
       <header className="mast ed-intro">
         <Scene name="library" form="vault" first />
         <div className="chapter-wrap ed-intro-content">
-          <p className="eyebrow">{'04 / PHILOSOPHY'}</p>
-          <Title className="chapter-title" text={t('Gondolatok és esszék', 'Thoughts & essays')} />
+          <p className="eyebrow">{w.nav.chapter.philosophy.eyebrow}</p>
+          <Title className="chapter-title" text={w.pages.philosophy} />
           <p className="chapter-lead">
             {t(
               'Emberi mozgástér a zene, a technológia és az oktatás találkozásánál.',
@@ -41,10 +43,10 @@ export default function PhilosophyPage({ lang }) {
             type: topic.theme[lang],
           }))}
           topics={[
-            { key: 'mind', text: t('Ember és MI', 'Human & AI') },
-            { key: 'attention', text: t('Digitális figyelem', 'Digital attention') },
-            { key: 'music', text: t('Alkotás és oktatás', 'Art & education') },
-            { key: 'environment', text: t('Élet és környezet', 'Life & environment') },
+            { key: 'mind', text: w.label.theme.humansAndAi },
+            { key: 'attention', text: w.label.theme.digitalAttention },
+            { key: 'music', text: w.label.theme.creativeWorkAndEducation },
+            { key: 'environment', text: w.label.theme.lifeAndEnvironment },
           ]}
         />
       </div>

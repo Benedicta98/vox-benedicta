@@ -20,7 +20,7 @@ const edit = async (file, change) => writeFile(join(dir, 'out', file), change(aw
 await edit('_headers', (s) => s.replace(/^\/\*\n/, '/*\n  X-Robots-Tag: noindex, nofollow\n'));
 // The platform exists once: the preview's doors lead to the real one.
 await edit('_redirects', (s) => `/irz ${LIVE}/irz/ 302\n/irz/* ${LIVE}/irz/:splat 302\n${s}`);
-await edit('_routes.json', () => JSON.stringify({ version: 1, include: ['/api/*'], exclude: [] }));
+await edit('_routes.json', () => JSON.stringify({ version: 1, include: ['/', '/api/*'], exclude: [] }));
 await writeFile(join(dir, 'wrangler.toml'), `name = "${NAME}"\ncompatibility_date = "2026-12-01"\npages_build_output_dir = "out"\n`);
 if (process.argv.includes('--dry')) {
   console.log(dir);

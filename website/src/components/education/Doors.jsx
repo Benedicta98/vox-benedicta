@@ -1,17 +1,18 @@
 import Link from 'next/link';
 import { ArrowUpRight, DoorOpen, KeyRound, LogIn, PenLine } from 'lucide-react';
-import { pick } from '@/lib/site';
+import { pick, ui } from '@/i18n';
 
 /** The four ways in. The platform is an application of its own under /irz, so its addresses are ordinary links. */
 export const doors = (lang) => {
   const t = pick(lang);
+  const nav = ui(lang).nav;
   return [
     {
       id: 'open',
       Icon: DoorOpen,
       href: `/irz/?lang=${lang}`,
       app: true,
-      name: t('IRZ-platform megnyitása', 'Open the IRZ platform'),
+      name: nav.irz.open,
       text: t('Folytasd ott, ahol legutóbb abbahagytad.', 'Continue where you left off.'),
     },
     {
@@ -19,23 +20,26 @@ export const doors = (lang) => {
       Icon: LogIn,
       href: `/irz/belepes?lang=${lang}`,
       app: true,
-      name: t('Tanítványi bejelentkezés', 'Student sign-in'),
-      text: t('E-mail-címmel és jelszóval a saját tanulási teredbe.', 'To your own learning space, with your email and password.'),
+      name: nav.irz.studentSignIn,
+      text: t(
+        'Lépj be a saját tanulási teredbe az e-mail-címeddel és a jelszavaddal.',
+        'Sign in to your own learning space with your email address and password.',
+      ),
     },
     {
       id: 'invitation',
       Icon: KeyRound,
       href: `/irz/csatlakozas?lang=${lang}`,
       app: true,
-      name: t('Meghívó aktiválása', 'Activate an invitation'),
+      name: nav.irz.activateInvitation,
       text: t('Ha tőlem kaptál meghívót, itt hozhatod létre a fiókodat.', 'If you have an invitation from me, create your account here.'),
     },
     {
       id: 'apply',
       Icon: PenLine,
       href: `/${lang}/education/apply`,
-      name: t('Jelentkezés személyes oktatásra', 'Apply for personal mentorship'),
-      text: t('Írd meg, hol tartasz, és mit szeretnél tanulni.', 'Tell me where you are and what you would like to learn.'),
+      name: nav.education.apply,
+      text: t('Írd meg, hol tartasz, és mit szeretnél tanulni.', 'Tell me where you are in your playing and what you would like to learn.'),
     },
   ];
 };
