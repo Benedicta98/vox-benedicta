@@ -4,6 +4,7 @@ import { LocalMap } from '../local/map.ts';
 import { syncLocalMap } from '../ui/s-local.ts';
 import { mountUsMap, syncUsMap } from '../ui/usmap-hud.ts';
 import css from '../ui/style.css';
+import { extraCss } from '../ui/css/index.ts';
 import wght from '@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2';
 import ext from '@fontsource-variable/archivo/files/archivo-latin-ext-standard-normal.woff2';
 import { App } from './app.ts';
@@ -36,7 +37,7 @@ const wallOf = (p?: Party, issue?: string) => (p ? { k: 'party' as const, id: p.
 
 const mk = (id: string): HTMLElement => { const d = document.createElement(id === 'nav' ? 'nav' : id === 'top' ? 'header' : id === 'stage' ? 'main' : 'div'); d.id = id; return d; };
 async function main(): Promise<void> {
-  const st = document.createElement('style'); st.textContent = css; document.head.append(st); const root = document.getElementById('app')!, box = Object.fromEntries(['top', 'kp', 'nav', 'stage', 'panel'].map((k) => [k, mk(k)])); root.append(...Object.values(box)); box.stage.append(mk('hud')); document.body.append(mk('tip')); box.nav.setAttribute('aria-label', 'Képernyők');
+  const st = document.createElement('style'); st.textContent = css + '\n' + extraCss; document.head.append(st); const root = document.getElementById('app')!, box = Object.fromEntries(['top', 'kp', 'nav', 'stage', 'panel'].map((k) => [k, mk(k)])); root.append(...Object.values(box)); box.stage.append(mk('hud')); document.body.append(mk('tip')); box.nav.setAttribute('aria-label', 'Képernyők');
   await Promise.all([[wght, 'U+0000-00FF,U+2000-206F,U+2212'], [ext, 'U+0100-02BA']].map(async ([u, r]) => { try { const f = new FontFace('Archivo', `url(${u})`, { weight: '100 900', stretch: '62% 125%', unicodeRange: r }); await f.load(); document.fonts.add(f); } catch { /* rendszerbetűvel is működik */ } }));
   const app = new App(), stage = new Stage(box.stage, app.snd); app.stage = stage; (window as unknown as Record<string, unknown>).sim = app; stage.quality = app.settings.quality; app.draw = () => { renderAll(app); tabStrip(); syncUsMap(app); }; stage.onChange = () => app.redraw(); app.draw();
   const lmap = new LocalMap(box.stage, document.getElementById('hud')); app.lmap = lmap; lmap.onView = () => {}; const usmap = mountUsMap(app, box.stage, document.getElementById('hud'));
