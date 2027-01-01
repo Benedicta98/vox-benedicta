@@ -8,6 +8,7 @@
  */
 import type { Country, Crisis, Dossier, World } from '../world/types.ts';
 import { addShock } from '../game/context.ts';
+import { isNation } from '../usa/util.ts';
 import { clamp } from '../core/dmath.ts';
 import { pct } from '../i18n/hungarian.ts';
 import { NM, bump, dist, euList, intlOf, isEU, names, share, tellI, uidI } from './state.ts';
@@ -37,14 +38,14 @@ export function onDefault(w: World, c: Country): void {
   }
   hit.sort((a, b) => b[1] - a[1]);
   const rescue = isEU(c) && euList(w).length >= 6 ? openDossier(w, { kind: 'rescue', title: `pénzügyi mentőcsomag: ${NM(c.id)}`, on: c.id, days: 21 }) : null;
-  if (!rescue && c.stability > 0.2 && c.id !== w.focus) { addShock(w, 'premium', -0.003, 30, c.id); c.policyStance = { ...c.policyStance, fiscal: clamp(Math.max(c.policyStance.fiscal, 0.6), -1, 1) }; }
-  tellI(w, 'crisis', `Továbbgyűrűzik az adósságválság: ${NM(c.id)}`, `${hit.length ? `A leginkább érintett országok: ${names(hit.slice(0, 4).map((x) => x[0]))}; náluk a kockázati felár emelkedik, a kivitelük csökken.` : 'A közvetlen átterjedés korlátozott: a partnerek kitettsége kicsi.'} ${rescue ? 'Az uniós tagállamok mentőcsomagról tárgyalnak; a döntéshez egyhangúság kell.' : c.id === w.focus ? '' : 'Az ország a Nemzetközi Valutaalaphoz fordult; a hitelprogram költségvetési kiigazítást ír elő.'}`, { c: [c.id, ...hit.slice(0, 3).map((x) => x[0])], tone: -0.6 });
+  if (!rescue && c.stability > 0.2 && !isNation(w, c.id)) { addShock(w, 'premium', -0.003, 30, c.id); c.policyStance = { ...c.policyStance, fiscal: clamp(Math.max(c.policyStance.fiscal, 0.6), -1, 1) }; }
+  tellI(w, 'crisis', `Továbbgyűrűzik az adósságválság: ${NM(c.id)}`, `${hit.length ? `A leginkább érintett országok: ${names(hit.slice(0, 4).map((x) => x[0]))}; náluk a kockázati felár emelkedik, a kivitelük csökken.` : 'A közvetlen átterjedés korlátozott: a partnerek kitettsége kicsi.'} ${rescue ? 'Az uniós tagállamok mentőcsomagról tárgyalnak; a döntéshez egyhangúság kell.' : isNation(w, c.id) ? '' : 'Az ország a Nemzetközi Valutaalaphoz fordult; a hitelprogram költségvetési kiigazítást ír elő.'}`, { c: [c.id, ...hit.slice(0, 3).map((x) => x[0])], tone: -0.6 });
 }
 /** A Tanács döntése egy tagállam mentőcsomagjáról. */
 export function rescueOutcome(w: World, d: Dossier, t: Tally): void {
   const c = w.countries[d.on!]; if (!c) return; const M = euList(w);
   if (t.ok) {
-    addShock(w, 'premium', -0.006, 30, c.id); addShock(w, 'confidence', 0.05, 9, c.id); if (c.id !== w.focus) c.policyStance = { ...c.policyStance, fiscal: clamp(Math.max(c.policyStance.fiscal, 0.6), -1, 1) };
+    addShock(w, 'premium', -0.006, 30, c.id); addShock(w, 'confidence', 0.05, 9, c.id); if (!isNation(w, c.id)) c.policyStance = { ...c.policyStance, fiscal: clamp(Math.max(c.policyStance.fiscal, 0.6), -1, 1) };
     for (const m of M) if (m.id !== c.id) { addShock(w, 'deficit', 0.0004, 12, m.id); if (m.orgs.includes('EMU') && vulnerable(m) > 0.15) addShock(w, 'premium', -0.001, 12, m.id); }
     tellI(w, 'eu', `Uniós mentőcsomag: ${NM(c.id)}`, `${tallyText(w, d, t)} A hitel fejében az ország költségvetési kiigazítást vállal.`, { c: ['EU', c.id], tone: 0.3 });
   } else {

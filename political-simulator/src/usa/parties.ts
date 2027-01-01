@@ -42,6 +42,8 @@ interface PartyExt {
   fr: Record<PartyId, number[]>;
   /** 1: a párt már megkapta a választói modell kezdőnapi visszajelzését */
   fed: Record<PartyId, 1>;
+  /** a két nagy párt szavazóinak átlagos iránya, az aktivisták többlete ehhez képest, és a másik nagy párttól való kezdőnapi (új nagy pártnál az első visszajelzéskori) távolság [4 + 4 + 1 szám] */
+  vm?: Record<PartyId, number[]>;
   /** megszűnt áramlat utódja (`párt/áramlat` → áramlat) */
   mg: Record<string, string>;
 }
@@ -65,9 +67,14 @@ const M = {
    * a fülkék nemzedéki elmozdulása: a párt közös és az áramlat saját elmozdulásának szórása 25 év alatt tengelyenként. A mozgásnak nincs kitüntetett (kezdőnapi) nyugalmi pontja: a pályát a választók, a másik
    * párt ellenhatása és a versengő áramlatok tartják keretben (mérce: a pártmediánok távolsága 1947 óta 0,50 és 0,93 között mozgott)
    */
-  sdParty: 0.08, sdOwn: 0.06,
-  /** a pártok egymásra hatása: e távolságok fölött a középen elvesző, illetve alatt a lemorzsolódó választók visszatérítenek (indexált távolság; ugyanaz a mérce) */
-  farIdx: 0.95, nearIdx: 0.62, wall: 0.03,
+  sdParty: 0.1, sdOwn: 0.06,
+  /**
+   * a két nagy párt egymástól való távolságára ható két állandó húzás havi mértéke. `base`: a távolság afelé tart, amennyire a két párt mai szavazóinak átlagos iránya (a választói modell visszajelzése) és az aktivisták többlete szétválasztja
+   * őket; `mid`: a középen elvesző választók a távolság négyzetével húzzák össze a két programot, mert a programtól távolodó választó vesztesége a térbeli modellben a távolsággal nő. Az aktivisták többlete az a kezdőnapi érték, amely
+   * mellett a két húzás kiegyenlíti egymást (új nagy pártnál az első visszajelzéskor); utána a szavazók átlaga a népességgel, a pártkötődéssel és a programok különbségével együtt mozog, így nincs rögzített célérték és nincs küszöb. A két
+   * párt közös elmozdulására egyik sem hat: a közösen vallott irány szabadon vándorol. Modellfeltevés; mérce: a pártmediánok távolsága 1947 óta 0,50 és 0,93 között mozgott, évtizedes hullámokban. Mért érték (24 mag, 100-100 év, 2057 után): 0,48–1,08, az évek 92%-a a dokumentált sávban
+   */
+  base: 0.0015, mid: 0.0015,
   /** az azonos fülkében versengő áramlatok elkülönülése: távolság és havi lépés */
   crowd: 0.07, repel: 0.0006,
   /** a lefedetlen választók felé tolódás havi üteme */
@@ -75,13 +82,18 @@ const M = {
   /**
    * a tartós vereség tanulsága (`lesson`): az átlagos választó felé tett havi lépés a távolság arányában, egy cikluson át ellenzékben (`learn`, az idő négyzetével nő), a hatalomban eltöltött második ciklustól a távolodás (`spoil`) és a
    * legradikálisabb áramlat havi lendülete (`spoilMom`), valamint a figyelembe vett ciklusok felső határa. Mérce: 1856 és 2024 között az elnökválasztások 45%-án váltott pártot a tisztség, a leghosszabb sorozat hat győzelem (1860–1880);
-   * közismert (nincs az adatcsomagban): a pártok három egymás utáni vereség után (1980–88, illetve 1932–48) közelítettek középre. Mért érték (8 mag, 100-100 év): 42% váltás, a futások leghosszabb sorozata 2–7 ciklus (egyetlen futásban több hatnál; a tanulás nélkül 14 futásból hétben legalább kilenc)
+   * közismert (nincs az adatcsomagban): a pártok három egymás utáni vereség után (1980–88, illetve 1932–48) közelítettek középre. Mért érték (24 mag, 100-100 év): 39% váltás, a futások leghosszabb sorozata 4–7 ciklus (a tanulás nélkül 14 futásból hétben legalább kilenc)
    */
-  learn: 0.0004, spoil: 0.00025, spoilMom: 0.004, lessonMax: 5,
+  learn: 0.0002, spoil: 0.0004, spoilMom: 0.004, lessonMax: 5,
   /** áramlat megszűnése: befolyás és hónapok */
   dieW: 0.03, dieM: 72,
   /** új áramlat: a lefedetlen választók aránya (a kezdőnapi arányon felüli többlet; mérce: a kapcsolt százéves próbákban a többlet többnyire 10% alatt marad, csak ritka tetőpontjai haladják meg), a legkisebb távolság a meglévőktől, a havi kockázat */
   bornW: 0.12, bornD: 0.08, bornH: 0.02,
+  /**
+   * a túlsúlyos áramlat kettéválása: ekkora előválasztási súly fölött, `domW` és `domW + domK` között növekvő havi kockázattal, ha van az áramlat irányától legalább `bornD` távolságra álló, ismert és becsvágyó tagja; `domS` az új áramlat
+   * induló része a túlsúlyos áramlatból. Modellfeltevés, dokumentált mérce nincs (tervezési sáv: 2–4 érdemi áramlat pártonként)
+   */
+  domW: 0.45, domK: 0.25, domH: 0.03, domS: 0.35,
   /**
    * kiválás: súlytöbblet, jelölési vereségek, programtávolság, saját súly, éves alapkockázat, a követő helyek aránya. Mérce: egyszerű többségi szabályok mellett a két nagy pártból 1860 és 2024 között
    * nagyjából hét országos elnökjelöltet állító kiválás történt (1860, 1872, 1896, 1912, 1924, 1948, 1968), azaz évi kb. 4% a két pártban együtt; a feltételek a nagyjából nyolc élő áramlat közül
@@ -297,9 +309,13 @@ function init(w: World): void {
   for (const p of par) { p.pos = plat(p, 'pos'); p.sty = plat(p, 'sty'); register(us, p); }
   // tagállami szervezetek
   const seats = docSeatShares(), gov = D.governorRows(), votes = D.leanShare('st', 2024);
+  // az országos kis pártok tagállami aránya: az országos arányuk a két nagy párton kívüli 2024-es szavazatok dokumentált tagállami súlyával (becslés); így a szervezet indulóereje és célértéke ugyanabból az arányból következik
+  const V24 = D.presOthers(2024);
+  // (ahol a kis pártok aránya az országosnál kisebb, ott is marad az országos szintű szervezet: a szavazólapra a 2024-es választáson szinte minden tagállamban felkerültek)
+  const rel = (st: number): number => V24.st[st] / V24.us;
   for (const p of par) for (let st = 0; st < D.NST; st++) {
     if (p.only !== undefined && p.only !== st) continue;
-    const L = seats[st][p.code!] ?? 0, G = (gov[st].next?.party ?? gov[st].party) === p.code ? 1 : 0, V = !isState(st) ? 0 : p.id === 'USA-0' ? votes[st] : p.id === 'USA-1' ? 1 - votes[st] : p.v;
+    const L = seats[st][p.code!] ?? 0, G = (gov[st].next?.party ?? gov[st].party) === p.code ? 1 : 0, V = !isState(st) ? 0 : p.id === 'USA-0' ? votes[st] : p.id === 'USA-1' ? 1 - votes[st] : p.only === undefined ? p.v * Math.max(1, rel(st)) : p.v;
     if (p.eng === 0 && L === 0 && G === 0 && V === 0) continue;
     // a saját kisebbségi pártoknál a törvényhozási arány egyben a szavazatarány becslése (Puerto Rico, Vermont)
     us.st[st].org[p.id] = { s: r4(orgTarget(L, G, p.only !== undefined || !isState(st) ? L : V)), c: mix0(p, st) };
@@ -384,10 +400,11 @@ const fixWb = (p: UsParty): void => { const L = currents(p), a = norm(L.map((c) 
 /**
  * A választói modell havi (és kezdőnapi) visszajelzése: az áramlatok súlyának célértéke a párt saját szavazói között – országosan (`nat`, a párt `cur` tömbjének sorrendjében, összege ≤ 1)
  * és tagállamonként (`st[tagállam]`, ugyanabban a sorrendben). A `wb` és a tagállami szervezetek összetétele ehhez igazodik lassan (kb. két választási ciklus időállandóval);
- * a kezdőnapon közvetlenül ezt veszi fel. `free`: a párt szavazóinak az a hányada, amelyhez egyik áramlat sincs közel, és e csoport átlagos iránya (új áramlat keletkezésének feltétele).
+ * a kezdőnapon közvetlenül ezt veszi fel. `free`: a párt szavazóinak az a hányada, amelyhez egyik áramlat sincs közel, és e csoport átlagos iránya (új áramlat keletkezésének feltétele). `mean`: a párt összes szavazójának átlagos iránya (a két nagy program távolságának egyik meghatározója).
  */
-export function feedMix(w: World, id: PartyId, nat: readonly number[], st: readonly (readonly number[])[], free?: { w: number; pos: readonly number[] }): void {
+export function feedMix(w: World, id: PartyId, nat: readonly number[], st: readonly (readonly number[])[], free?: { w: number; pos: readonly number[] }, mean?: readonly number[]): void {
   const us = usOf(w), p = party(us, id), x = ext(us); if (p.end !== undefined) return;
+  if (mean && us.env.top.includes(id)) { const o = x.vm?.[id]; if (o) x.vm![id] = r4s([...mean, ...o.slice(4)]); else { const q = party(us, us.env.top[us.env.top[0] === id ? 1 : 0]).pos, k = M.mid / M.base / 2; (x.vm ??= {})[id] = r4s([...mean, ...p.pos.map((v, a) => v - mean[a] + k * (v - q[a])), Math.max(0.02, dist(p.pos, q))]); } } else if (mean && x.vm?.[id]) delete x.vm[id];
   const first = us.at.m === us.d0 && !x.fed[id], k = first ? 1 : R_MIX, L = p.cur, n = L.length, on: boolean[] = L.map((c) => c.end === undefined), b: number[] = new Array(n).fill(0);
   /** a célarányok a közös `b` munkatömbben (a következő hívásig érvényes) */
   const tgt = (a: readonly number[] | undefined): number[] | null => { if (!a) return null; let s = 0; for (let i = 0; i < n; i++) { const v = on[i] && a[i] > 0 ? a[i] : 0; b[i] = v; s += v; } if (!(s > 0)) return null; for (let i = 0; i < n; i++) b[i] /= s; return b; };
@@ -408,6 +425,14 @@ export function feedMix(w: World, id: PartyId, nat: readonly number[], st: reado
 
 // ---------------------------------------------------------------- események hatása
 
+/**
+ * Egy párt programjának áthelyezése az összes élő áramlatával együtt, ugyanazzal az elmozdulással; `cu` megadásakor csak az az áramlat kerül az új irányba. A havi lépés innen folytatja, a választói modell a párt képét fokozatosan követi.
+ * Gyorsítótár nem érvénytelenül el: az irányt minden olvasó az állapotból veszi.
+ */
+export function setPosition(w: World, id: PartyId, pos: readonly number[], cu?: string): void {
+  const p = usOf(w).par.find((x) => x.id === id && x.end === undefined); if (!p) throw new Error('nem élő párt: ' + id); if (cu !== undefined) { const c = currents(p).find((x) => x.id === cu); if (!c) throw new Error('nem élő áramlat: ' + cu); c.pos = r4s(pos.map(clamp01)); return; }
+  const d = pos.map((x, i) => x - p.pos[i]); for (const c of currents(p)) c.pos = r4s(c.pos.map((x, i) => clamp01(x + d[i]))); p.pos = r4s(pos.map(clamp01));
+}
 /** Egy áramlat lendületének és vereségszámlálójának módosítása (jelölési küzdelmek és választások nyomán). A lendület korlátos (−1…1) és lecseng; a megszűnt áramlat helyett az utódja változik. */
 export function pushCurrent(w: World, id: PartyId, cu: string, d: { mom?: number; lost?: number }): void {
   const c = currentNow(usOf(w), id, cu); if (!c) return;
@@ -503,6 +528,17 @@ function birth(w: World, us: UsState, p: UsParty, r: Rng): void {
   delete x.fr[p.id];
 }
 
+/** A túlsúlyos áramlat kettéválása: a párton belüli verseny hiányában a saját ismert, eltérő irányú tagja köré új áramlat szerveződik. */
+function divide(w: World, us: UsState, p: UsParty, r: Rng): void {
+  const roll = r.f(), L = currents(p); if (!L.length || L.length >= CAPS.currents || p.only !== undefined) return; const top = L.reduce((a, b) => (b.wb > a.wb ? b : a)); if (top.wb <= M.domW || roll >= M.domH * clamp01((top.wb - M.domW) / M.domK)) return;
+  let who: UsPerson | undefined, best = 0; for (const a of persons(us)) { if (a.p !== p.id || a.cu !== top.id || !active(a) || a.me || a.id === top.head || traits(a)[0] < 0.5) continue; const s = (a.of ? RUNG[kindOf(a.of)] : 0) + 3 * a.fame; if (s < 2 || s <= best || dist(ownPos(a), top.pos) < M.bornD) continue; best = s; who = a; }
+  if (!who) return; const own = ownPos(who), at = unit4(top.nb.map((v, a) => v + own[a] - top.pos[a])), near = nearest(L, at)!; if (dist(near.pos, at) < M.bornD || dist(near.nb, at) < M.bornD) return;
+  const was = top.wb, wt = M.domS * was, nm = nameFor(at, p.pos)[0], n = unique(nm, L.map((c) => c.n), (i) => (i === 2 ? 'új ' + nm : `${i}. ${nm}`)), d = dist(top.pos, at), c = addCurrent(us, p, n, at, top.sty, wt, w.day); if (!c) return;
+  count(w, 'par.curSplit'); setCurrent(w, who.id, c.id); c.head = who.id;
+  usLog(w, { k: 'party', lv: 'F', t: `Kettévált a párt legerősebb áramlata: {p0} körül új szárny szerveződött (${n}; ${p.n}).`, a: [who.id], p: [p.id], wt: 0.55,
+    why: [`a(z) ${top.n} az előválasztási szavazók ${pct(was)}-át adta (küszöb: ${pct(M.domW, 0)})`, `az új szárny iránya ${num(d, 2)} távolságra van tőle (küszöb: ${num(M.bornD, 2)})`], fx: [`kezdősúlya a párt előválasztási szavazói között ${pct(wt)}`] });
+}
+
 // ---------------------------------------------------------------- havi lépés
 
 /** Az átlagos választó iránya a négy tengelyen: a kilenc népszámlálási körzet eszménypontja (`env.V`) a tagállamok népességével súlyozva. */
@@ -521,30 +557,29 @@ function lesson(us: UsState, id: PartyId, day: number): number {
 }
 
 /** A fülkék és az áramlatok irányának lassú mozgása egy pártban; `opp`: a másik nagy párt (kis pártnál nincs). */
-function drift(us: UsState, p: UsParty, opp: UsParty | undefined, idx: number, r: Rng, day: number): void {
+function drift(us: UsState, p: UsParty, opp: UsParty | undefined, r: Rng, day: number): void {
   const x = ext(us), L = currents(p), fr = x.fr[p.id];
   const com = [0, 1, 2, 3].map(() => M.sdParty * SQ_NB * r.n()), near = fr && fr[0] > 0.05 ? nearest(L, fr.slice(1)) : undefined;
-  // a két program távolságából eredő visszatérítés: túl nagy távolságnál a közép felé, túl kicsinél a saját oldal felé
-  const wall = opp ? M.wall * (Math.max(0, idx - M.farIdx) - Math.max(0, M.nearIdx - idx)) : 0;
   const les = opp ? lesson(us, p.id, day) : 0, mid = les ? publicIdeal(us) : p.pos, wild = les < 0 ? L.reduce((b, c) => (c.sty[2] > b.sty[2] ? c : b), L[0]) : undefined;
+  // a saját szavazók és az aktivisták szétválasztó, illetve a középső választók összehúzó hatása a két program különbségére (a változás fele ezé a párté)
+  const vm = opp ? x.vm?.[p.id] : undefined, vo = opp ? x.vm?.[opp.id] : undefined, far = vm ? (M.mid * dist(p.pos, opp!.pos)) / vm[8] : 0, pull = vm && vo ? [0, 1, 2, 3].map((a) => { const g = opp!.pos[a] - p.pos[a]; return (far * g - M.base * (vo[a] + vo[a + 4] - vm[a] - vm[a + 4] - g)) / 2; }) : undefined;
   if (wild) wild.mom = r4(clamp(wild.mom - M.spoilMom * (les / M.spoil), -1, 1));
   for (const c of L) {
     for (let a = 0; a < 4; a++) {
-      const go = les ? les * (mid[a] - p.pos[a]) : 0; let d = go + com[a] + M.sdOwn * SQ_NB * r.n();
-      if (wall) d += wall * (opp!.pos[a] - p.pos[a]);
+      const go = (les ? les * (mid[a] - p.pos[a]) : 0) + (pull ? pull[a] : 0); let d = go + com[a] + M.sdOwn * SQ_NB * r.n();
       if (c === near) d += M.adapt * fr[0] * (fr[a + 1] - c.nb[a]);
       for (const o of L) if (o !== c) { const q = dist(o.nb, c.nb); if (q > 1e-6 && q < M.crowd) d += (M.repel * (c.nb[a] - o.nb[a])) / q; }
       c.nb[a] = r4(clamp(c.nb[a] + d, 0.03, 0.97));
-      const e = M.toNiche * (c.nb[a] - c.pos[a]) + go + (wall ? wall * (opp!.pos[a] - p.pos[a]) : 0);
+      const e = M.toNiche * (c.nb[a] - c.pos[a]) + go;
       c.pos[a] = r4(clamp(c.pos[a] + clamp(e, -0.004, 0.004), 0.02, 0.98));
     }
   }
 }
 function month(w: World): void {
-  const us = usOf(w), x = ext(us), r = stream(w), idx = polarisation(us), top = majors(us), cen = census(us);
+  const us = usOf(w), x = ext(us), r = stream(w), top = majors(us), cen = census(us);
   heads(us, ymd(w.day).m % 6 === 1);
   for (const p of live(us)) {
-    drift(us, p, p === top[0] ? top[1] : p === top[1] ? top[0] : undefined, idx, r, w.day);
+    drift(us, p, p === top[0] ? top[1] : p === top[1] ? top[0] : undefined, r, w.day);
     p.dis = r4(p.dis * F_DIS);
     for (const c of currents(p)) { c.mom = r4(c.mom * F_MOM); if (c.lost !== undefined) { c.lost = r4(c.lost * F_LOST); if (c.lost < 0.05) delete c.lost; } }
     weigh(us, p, cen.get(p.id));
@@ -556,7 +591,7 @@ function month(w: World): void {
       const wt = c.w, wb = c.wb, t = endCurrent(w, p, c); count(w, 'par.curEnd');
       usLog(w, { k: 'party', lv: 'F', t: `Megszűnt önálló áramlatként: ${c.n} (${p.n}).`, p: [p.id], wt: 0.5, why: [`befolyása ${M.dieM} hónapon át ${pct(M.dieW, 0)} alatt maradt (utoljára ${pct(wt)})`, `súlya a párt előválasztási szavazói között ${pct(wb)}`], fx: t ? [`támogatói ide kerültek: ${t.n}`] : [] });
     }
-    birth(w, us, p, r);
+    birth(w, us, p, r); divide(w, us, p, r);
   }
 }
 
@@ -725,7 +760,7 @@ export function dissolve(w: World, id: PartyId, o: { into?: PartyId; why: string
   p.end = w.day; if (t) p.into = t.id; for (const c of L) { c.end = w.day; delete c.head; }
   for (const u of us.st) { const q = u.org[id]; if (!q) continue; if (t && (t.only === undefined || t.only === us.st.indexOf(u))) { const z = u.org[t.id]; if (z) z.s = r4(clamp(z.s + 0.4 * q.s, 0.02, 0.95)); } delete u.org[id]; }
   if (t) { t.v = r4(t.v + p.v); t.org = natOrg(us, t); }
-  delete x.w0[id]; delete x.fr[id]; delete x.fed[id]; for (const m of [x.lo, x.mm]) for (const k of keys(m)) if (k.startsWith(id + '/')) delete m[k];
+  delete x.w0[id]; delete x.fr[id]; delete x.fed[id]; if (x.vm) delete x.vm[id]; for (const m of [x.lo, x.mm]) for (const k of keys(m)) if (k.startsWith(id + '/')) delete m[k];
   usLog(w, { k: 'party', lv: p.only !== undefined ? 'S' : 'F', ...(p.only !== undefined ? { u: us.st[p.only].id } : {}), t: t ? `Beolvadás: ${p.n} → ${t.n}.` : p.real ? `Kikerült a követett pártok közül, mert a szimulációban már nincs tisztségviselője: ${p.n}.` : `Megszűnt a párt: ${p.n}.`, p: [id, t?.id], wt: 0.7, why: o.why, fx: [`${nP} nyilvántartott kitalált politikus és ${nS} tömörített hely került ${t ? 'a befogadó párthoz' : 'a függetlenekhez'}`] });
   count(w, t ? 'par.merge' : 'par.end'); note(w, 'party', id);
 }

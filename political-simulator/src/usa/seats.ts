@@ -291,6 +291,7 @@ export function termsServed(w: World, of0: OfficeKey): number {
   if (r.k === 'C' || r.k === 'J') return 1;
   const s = slot(us, r) as UsSeat | undefined; if (s && !isPacked(r) && s.n !== undefined && s.n > 0) return s.n;
   const Y = termYears(w, of); if (!(Y > 0)) return 1;
+  if (!isPacked(r) && !(h.since > 0)) return 1; // a szolgálat kezdete nincs az adatcsomagban: csak a futó ciklus biztos
   if (isPacked(r)) return h.since ? Math.floor((yearOf(w.day) - yearOf(h.since)) / Y) + 1 : 0;
   // a futó ciklus kezdete előtt szolgált idő: a fél ciklusnál hosszabb töredék teljes ciklusnak számít (a cikluskorlátok általános szabálya szerinti egyszerűsítés)
   const end = turnover(w, of, w.day); if (!end) return 1;
@@ -459,7 +460,15 @@ function guardRealStation(w: World, pid: Pid, code: string, of: OfficeKey, day: 
   if (code === 'S') failReal(`az utódlás állomását a hivatalba lépés írja (${of})`);
   if (code === 'P' ? !electedAround(w, of, day, PRIMARY_DAYS) : code === 'T' || code === 'X' ? !atBoundary(w, of, day) : !electedAround(w, of, day)) failReal(`ezen a napon nincs a tisztséghez választás vagy ciklushatár (${code}, ${of})`);
   if (code === 'T' || code === 'X') { if (usOf(w).nx.some((e) => e.h === pid && e.of === of)) failReal(`megválasztott személy megbízatása nem járhat le (${code}, ${of})`); }
-  const s = lastAt(usOf(w), pid, of); if (s && s[0] > day - RECENT && 'RDPTX'.includes(s[1])) failReal(`a ciklusnak már van záró állomása (${s[1]}, ${code}, ${of})`);
+  const s = lastAt(usOf(w), pid, of); if (s && s[0] > day - RECENT && 'RDPTX'.includes(s[1]) && !laterCycle(w, of, s, code, day)) failReal(`a ciklusnak már van záró állomása (${s[1]}, ${code}, ${of})`);
+}
+/**
+ * Újabb választás ciklusához tartozik-e a `day` napi állomás, mint az előző (`s`). Rövid megbízatásnál (pl. egyéves kormányzói ciklus) vagy év eleji előválasztásnál két egymást követő ciklus állomásai `RECENT` napon
+ * belül is lehetnek, ezért nem az eltelt napok, hanem a közöttük tartott választás dönt: az előválasztási vereség a rá következő választáshoz, minden más állomás a napjáig tartott utolsóhoz tartozik.
+ */
+function laterCycle(w: World, of: OfficeKey, s: UsStation, code: string, day: number): boolean {
+  const from = s[1] === 'P' ? nextRegular(w, of, s[0] - 1) : s[0], e = code === 'P' ? nextRegular(w, of, day - 1) : nextRegular(w, of, from);
+  return e > from && (code === 'P' || e <= day);
 }
 /** Pályaállomás felvétele (types.ts: UsStation). Valós személynél csak a megengedett jelek (E, R, D, P, T, X, S) – más jel hibát dob. Az `R` összeolvad az előzővel; `E`/`R` a győzelmek, `D`/`P` a vereségek számát növeli. */
 export function station(w: World, pid: Pid, code: string, of0: OfficeKey, extra?: string | number, day?: number): void {
@@ -1205,6 +1214,6 @@ checker('seats:vacancy', (w, us, bad) => {
   for (const s of [...F.hou, ...F.del, ...F.sen]) {
     if (s.h || s.vac === undefined) continue; const vac = s.vac, id = `${USPS[s.st]}-${'cl' in s ? s.cl : s.d}`;
     if (s.sp !== undefined && s.sp + FILL_DAYS < w.day) bad(`${id}: a kiírt időközi választás után is betöltetlen`);
-    else if (!('cl' in s) && us.el.hist.some((c) => (c.k === 'pres' || c.k === 'mid') && c.d > vac && c.d + FILL_DAYS < w.day)) bad(`${id}: az országos választás után is betöltetlen`);
+    else if (!('cl' in s) && us.el.hist.some((c) => (c.k === 'pres' || c.k === 'mid') && c.h !== undefined && c.d > vac && c.d + FILL_DAYS < w.day)) bad(`${id}: az országos választás után is betöltetlen`);
   }
 });

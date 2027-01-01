@@ -13,6 +13,7 @@ import { relation } from '../world/diplomacy.ts';
 import { clamp, dexp } from '../core/dmath.ts';
 import type { Rng } from '../core/rng.ts';
 import { startThread } from '../events/threads.ts';
+import { isNation } from '../usa/util.ts';
 import { NM, bigOnes, bump, dist, fp, intlOf, isEU, share, sideOf, tellI, uidI } from './state.ts';
 import { ENERGY, FORMATS, landNb, landNbs } from './seed.ts';
 
@@ -84,8 +85,8 @@ export function escalate(w: World, d: Dispute): void {
 export function openDispute(w: World, a: CountryId, b: CountryId, f: Friction, r: Rng): Dispute {
   const I = intlOf(w), d: Dispute = { id: uidI(I, 'di'), a, b, topic: f.topic, what: f.what, st: 1, day: w.day, next: w.day + r.int(25, 50) };
   I.disputes.push(d); bump(w, a, b, -5);
-  tellI(w, 'dispute', `Diplomáciai vita: ${NM(a)} és ${NM(b)}`, `A két kormány jegyzéket váltott; a vita tárgya ${f.what}.`, { c: [a, b], pair: true, tone: -0.3, quiet: a === w.focus || b === w.focus });
-  if (a === w.focus || b === w.focus) { d.wait = true; startThread(w, 'dispute', { data: { id: d.id } }); }
+  tellI(w, 'dispute', `Diplomáciai vita: ${NM(a)} és ${NM(b)}`, `A két kormány jegyzéket váltott; a vita tárgya ${f.what}.`, { c: [a, b], pair: true, tone: -0.3, quiet: isNation(w, a) || isNation(w, b) });
+  if (isNation(w, a) || isNation(w, b)) { d.wait = true; startThread(w, 'dispute', { data: { id: d.id } }); }
   return d;
 }
 

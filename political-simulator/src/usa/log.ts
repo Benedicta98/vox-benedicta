@@ -17,6 +17,8 @@ import { CAPS, type OfficeKey, type Pid, type UsEntry, type UsLevel, type UsLog,
 import { badInAll, isStrict } from './guard.ts';
 import { levelOf } from './office.ts';
 import { realNameIn } from './realkeys.ts';
+/** A fiktív világmodul szereplőinek és pártjainak (types.ts: `fic`) jelölése a modul felületén kívül megjelenő név után. */
+export const FIC_MARK = ' (fiktív)';
 
 /** Eseményfajták: felirat és alapsúly (0…1; a megőrzés és a hírküszöb alapja). Új fajtát ide kell felvenni. */
 export const KINDS = {

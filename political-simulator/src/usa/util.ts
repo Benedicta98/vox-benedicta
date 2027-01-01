@@ -3,7 +3,7 @@ import type { World } from '../world/types.ts';
 import { dexp, dlog } from '../core/dmath.ts';
 import { dayOf, ymd } from '../core/calendar.ts';
 import { Rng, seedState } from '../core/rng.ts';
-import type { UsState } from './types.ts';
+import type { UsCommand, UsState } from './types.ts';
 
 // ---------------------------------------------------------------- az állapot elérése
 /** Van-e mély modell a világban (régi mentésben, a támogatott időszakon kívüli kezdőnapnál és kérésre nincs). */
@@ -13,13 +13,19 @@ export const usHas = (w: World): boolean => !!w.us;
  * (elnöki rendszer, elektori államfőválasztás, választott alsóház, nincs junta, nincs választás nélküli hatalom, nincs rendkívüli állapot).
  * A `us.on` csak az átmenetet rögzíti (link.ts írja); ha a kettő eltér, a link.ts a következő lépésben felfüggeszt vagy újraindít.
  */
-export function usOn(w: World): boolean {
-  const us = w.us; if (!us || us.on !== 1) return false;
+export function usOn(w: World): boolean { const us = w.us; return !!us && us.on === 1 && lawful(w); }
+/** Az országsor intézményei az alkotmányos rendet mutatják-e (a `usOn` feltétele a `us.on` nélkül; a felfüggesztésről és az újraindulásról a link.ts ebből dönt). */
+export function lawful(w: World): boolean {
   const c = w.countries.USA; if (!c) return true; // mérőkörnyezet országsor nélkül
   const I = c.inst, P = c.pol;
   if (I.system !== 'presidential' || I.rules?.head?.by !== 'college' || !I.lower.elected) return false;
   return !(P && (P.junta || P.unel || P.tr?.k === 'emergency'));
 }
+/**
+ * Várakozik-e a felfüggesztett szövetségi réteg az újraindulásra: az alkotmányos rend már helyreállt, de a mély modell csak a következő törvényes szövetségi választással indul újra (link.ts: resume). Ebben az
+ * időszakban a motor általános modellje sem tart országos választást: az alapító választás a mély modellé.
+ */
+export function usIdle(w: World): boolean { const us = w.us; return !!us && us.on === 0 && lawful(w); }
 /** Az állapot elérése; csak ott hívható, ahol a mély modell létezik. */
 export function usOf(w: World): UsState { const u = w.us; if (!u) throw new Error('nincs amerikai modell ebben a világban'); return u; }
 /**
@@ -39,6 +45,25 @@ export function partyByCode(us: UsState, code: string, special?: Readonly<Record
 }
 /** A játszott ország az Egyesült Államok, és a mély modell viszi (ekkor a motor nemzeti rétege nem lép; link.ts). */
 export const usPlay = (w: World): boolean => !!w.us && w.focus === 'USA';
+/**
+ * Az `id` ország-e az, amelyet a motor teljes nemzeti rétege (`w.nation`) visz: a játszott ország, kivéve ha az Egyesült Államokat a mély modell viszi (ekkor a világ kódja háttérországként kezeli).
+ * Mély modell nélküli világban pontosan `id === w.focus`.
+ */
+export const isNation = (w: World, id: string): boolean => id === w.focus && !(id === 'USA' && w.us);
+
+/**
+ * A motor kapuja a mély modellhez. A `src/game` csak ezen át hívja, hogy a mély modell nélküli világok (régi játszmák, eszközök, tesztek) az amerikai modulokat és az adatcsomagot be se töltsék;
+ * az index.ts a betöltésekor köti be magát. Aki mély modellel indít vagy léptet világot, annak az index.ts-t importálnia kell (az alkalmazásban az app.ts teszi): különben az első hívás hibát dob.
+ */
+export interface UsPort {
+  supported(day: number): boolean; initUs(w: World, o?: { fic?: { id: string; host?: string; shift?: number } }): void; usDay(w: World): void; usMonth(w: World): void;
+  /** a parancs végrehajtása és a nézet gyorsítótárának ürítése */ usExec(w: World, c: UsCommand): string | null; useNames(w: World | null): void;
+}
+let PORT: UsPort | null = null;
+export const plugUs = (p: UsPort): void => { PORT = p; };
+export function usPort(): UsPort { if (!PORT) throw new Error('Az amerikai mély modell nincs betöltve: importálni kell a src/usa/index.ts-t.'); return PORT; }
+/** A valós nevek készlete a világhoz igazodik (link.ts: useNames); betöltetlen mély modellnél nincs teendő. */
+export const nameScope = (w: World | null): void => { if (w?.us) usPort().useNames(w); else PORT?.useNames(w); };
 
 /**
  * Egy modul folyamatos sorsolási folyama (`us:<modul>`): a mentett `w.rng` állapotát lépteti, ugyanazzal a kezdőértékkel, mint a game/context.ts `rngOf` függvénye.

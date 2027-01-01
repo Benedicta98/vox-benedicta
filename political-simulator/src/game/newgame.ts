@@ -18,15 +18,18 @@ import { createPlayer, type CharacterSpec, type PartySpec } from './player.ts';
 import { rngOf } from './context.ts';
 import { DATA_VERSION } from '../data/version.ts';
 import { initIntl } from '../diplomacy/index.ts';
+import { seedRivals } from '../diplomacy/seed.ts';
 import { partyPull, stepSociety } from '../society/model.ts';
 import { POLICY } from '../gov/policies.ts';
 import { ensurePolity } from '../polity/seed.ts';
 import { scores } from '../polity/dims.ts';
 import { dlog } from '../core/dmath.ts';
 import { bestIssue, pledgesFor } from '../politics/campaign.ts';
+import { nameScope, usPort } from '../usa/util.ts';
+import type { FicOpts } from '../usa/fiction-types.ts';
 
 export interface Sandbox { startYear?: number; parties?: { id: string; support?: number; color?: string; name?: string; short?: string }[]; eco?: Partial<Record<'growth' | 'infl' | 'unemp' | 'debt' | 'deficit' | 'rate' | 'trust' | 'human' | 'health' | 'infra', number>>; policy?: Record<string, number>; electoral?: Partial<World['nation']['electoral']>; events?: number; drift?: number }
-export interface NewGame { seed: string; mode: Mode; scenario?: string; country: string; startDay?: number; character?: CharacterSpec; party?: PartySpec; /** helyi pálya (Magyarország): a település sorszáma és a jelölő párt vagy 'FUGG' */ local?: LocalSpec; sandbox?: Sandbox; events?: number }
+export interface NewGame { seed: string; mode: Mode; scenario?: string; country: string; startDay?: number; character?: CharacterSpec; party?: PartySpec; /** helyi pálya (Magyarország): a település sorszáma és a jelölő párt vagy 'FUGG' */ local?: LocalSpec; sandbox?: Sandbox; events?: number; /** az Egyesült Államok mély modellje (src/usa); csak támogatott kezdőnapon épül fel, máskor a beállításnak nincs hatása. Amerikai játszmában a `character` mező nem hat: a játékos a `us` parancs `start` műveletével lép be */ us?: boolean; /** választható kitalált település a mély modellben (bekapcsolja a mély modellt is) */ fic?: FicOpts }
 export const FORMAT = 3;
 
 /** A kormányt vezető párt megszakítás nélküli kormányzásának kezdete azokon a kezdőpontokon, ahol ez korábbi, mint a hivatalban lévő kabinet beiktatása:
@@ -37,9 +40,11 @@ export function newGame(o: NewGame): World {
   const sc = o.country === 'HUN' ? SCENARIOS.find((s) => s.id === o.scenario) ?? SCENARIOS[0] : null, start = sc ? parseDay(sc.start) : o.startDay ?? parseDay('2027-01-01');
   // ha nem a magyar kezdőpont a játszott világ, Magyarország sora a kezdőnapra érvényes magyar kezdőpont választásából és kormányából épül (a játszott Magyarországot a buildHungary építi ugyanebből)
   const b = new Rng(seedState(o.seed + '/build')); const countries = buildCountries(b, start, sc ? {} : datedChambers(iso(start))), c = countries[o.country]; if (!c) throw new Error('Ismeretlen ország: ' + o.country);
+  nameScope(null); const deep = !!(o.us || o.fic) && usPort().supported(start), row = deep && o.country === 'USA' ? structuredClone(c) : null; // mély modellel játszott USA: a `w.nation` alvó váz, a világ a sértetlen országsort látja
   const nation = sc ? buildHungary(c, sc, b, start) : buildGenericNation(c, b, start);
   // a világ dokumentált állam- és kormányfői a kezdőnapon (a saját ország általános modulja még kitalált szereplőkkel indul)
-  for (const x of Object.values(countries)) if (x.id !== o.country || sc) { const L = leadersAt(x.id, iso(start)), p = L.hog ?? L.hos; if (p && !(x.id === o.country && x.leader)) { x.leader = p.n; x.leaderQ = p.q; const act = L.hog ? L.hogActing : L.hosActing; if (act) x.leaderActing = act; if (L.hog ? L.hogDoubt : L.hosDoubt) x.leaderDoubt = true; } if (L.hos && L.hos !== p) { x.head = L.hos.n; x.headQ = L.hos.q; if (L.hosActing) x.headActing = L.hosActing; if (L.hosDoubt) x.headDoubt = true; } }
+  const named = (x: World['countries'][string]): void => { const L = leadersAt(x.id, iso(start)), p = L.hog ?? L.hos; if (p && !(x.id === o.country && x.leader)) { x.leader = p.n; x.leaderQ = p.q; const act = L.hog ? L.hogActing : L.hosActing; if (act) x.leaderActing = act; if (L.hog ? L.hogDoubt : L.hosDoubt) x.leaderDoubt = true; } if (L.hos && L.hos !== p) { x.head = L.hos.n; x.headQ = L.hos.q; if (L.hosActing) x.headActing = L.hosActing; if (L.hosDoubt) x.headDoubt = true; } };
+  for (const x of Object.values(countries)) if (x.id !== o.country || sc) named(x);
   applyMembership(countries, iso(start));
   applyHistoricWorld(countries, iso(start));
   const orgs: World['orgs'] = {}; for (const x of Object.values(countries)) for (const g of x.orgs) (orgs[g] ??= []).push(x.id);
@@ -63,7 +68,9 @@ export function newGame(o: NewGame): World {
   for (const p of n.parties) { const d = partyPull(n, p.id) - pull.get(p.id)!; for (const x of n.cons) if (x.base[p.id] !== undefined) x.base[p.id] -= d; }
   ensurePolity(w); n.democracy = scores(c.pol!.i).dem; // intézményi mutatók és pártprofilok a kezdőnapon (dokumentált adatból, ahol van)
   n.series.from = start; stepSociety(w, r, 0.001); ensureGov(w);
-  if (o.character && o.mode !== 'observer') { if (o.local && o.country === 'HUN') createLocalPlayer(w, o.character, o.local); else createPlayer(w, o.character, o.party ?? {}); }
+  if (row) { named(row); applyMembership({ USA: row }, iso(start)); applyHistoricWorld({ USA: row }, iso(start)); for (const s of row.shocks) s.from = start; for (const k of Object.keys(o.sandbox?.eco ?? {}) as (keyof NonNullable<Sandbox['eco']>)[]) row.eco[k] = c.eco[k]; if (o.sandbox?.eco) { row.eco.inflExp = c.eco.inflExp; row.eco.nairu = c.eco.nairu; } countries.USA = row; seedRivals(w, (a, b) => a === 'USA' || b === 'USA'); w.trust0.USA = Math.round(row.eco.trust * 1e4) / 1e4; }
+  if (deep) usPort().initUs(w, o.fic ? { fic: o.fic } : undefined);
+  if (o.character && o.mode !== 'observer' && !row) { if (o.local && o.country === 'HUN') createLocalPlayer(w, o.character, o.local); else createPlayer(w, o.character, o.party ?? {}); }
   return w;
 }
 export function applySandbox(w: World, s: Sandbox): void {

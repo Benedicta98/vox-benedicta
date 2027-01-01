@@ -480,8 +480,9 @@ function pendText(us: UsState, of: string, src: string): string {
   return `${of}: ${src}`;
 }
 /** A kezdőállapot összefoglalója a megadott világra: mi dokumentált, mi becsült, mely függő változások várnak (a felület „Adatok” lapjához és a tesztekhez). */
-export function startSummary(w: World): { doc: number; est: number; pend: { d: number; t: string }[] } {
-  const us = usOf(w), f = us.fed, pend: { d: number; t: string }[] = []; let doc = 0, est = 0;
+export function startSummary(w: World): { doc: number; est: number; pend: { d: number; t: string; of?: OfficeKey; s?: string }[] } {
+  const us = usOf(w), f = us.fed, pend: { d: number; t: string; of?: OfficeKey; s?: string }[] = []; // `of`, `s`: a tisztség és a változás leírása; a megnevezést a megjelenítő réteg adja (view.ts: titleOf)
+  let doc = 0, est = 0;
   const one = (x: { doc?: 1 }): void => { if (x.doc) doc++; };
   one(f.pres); one(f.vp); f.cab.forEach(one); f.sc.j.forEach(one); f.hou.forEach(one); f.del.forEach(one); f.sen.forEach(one);
   for (const u of us.st) {
@@ -493,9 +494,10 @@ export function startSummary(w: World): { doc: number; est: number; pend: { d: n
   for (const k of Object.keys(us.x?.seats?.so ?? {})) if (us.x!.seats!.so![k][0] === 'r') doc++;
   for (const k of Object.keys(us.loc.h)) if (us.loc.h[k][0] === 'r') doc++;
   for (const k of Object.keys(us.cty.h)) for (const o of Object.keys(us.cty.h[Number(k)])) if (us.cty.h[Number(k)][o][0] === 'r') doc++;
-  for (const e of us.nx) if (e.src === 'pend' && (e.key !== 'c120' || e.of === OF.bodyCong)) pend.push({ d: e.d, t: pendText(us, e.of, e.h === UNKNOWN ? 'új ciklus, a betöltő nem dokumentált' : 'hivatalba lépés') });
-  for (const [d, k, key] of us.el.cal) if (k === 'pend') pend.push({ d, t: key.startsWith('out:') ? pendText(us, key.slice(4), 'megüresedés, a betöltő másik tisztségbe lép') : pendText(us, key.slice(5), 'dokumentált kamarai vezető') });
-  us.st.forEach((u) => u.leg.forEach((ch) => { if (ch.nx && ch.nx.r[0] === '?' && ch.nx.d < us.d0 + 366) pend.push({ d: ch.nx.d, t: pendText(us, `${u.id}/${ch.k}`, 'az új törvényhozási kamara megalakulása') }); }));
+  for (const e of us.nx) if (e.src === 'pend' && (e.key !== 'c120' || e.of === OF.bodyCong)) { const s = e.h === UNKNOWN ? 'új ciklus, a betöltő nem dokumentált' : 'hivatalba lépés'; pend.push({ d: e.d, t: pendText(us, e.of, s), ...(e.of === OF.bodyCong ? {} : { of: e.of, s }) }); }
+  const rows = D.pendingTransitions(us.d0).filter((r) => r.act === 'out');
+  for (const [d, k, key] of us.el.cal) if (k === 'pend') { const out = key.startsWith('out:'), row = out ? rows.find((r) => rowKey(r) === key) : undefined, of = row ? officeOfRow(us, row) || '' : key.slice(5), s = out ? 'megüresedés, a betöltő másik tisztségbe lép' : 'dokumentált kamarai vezető'; pend.push({ d, t: pendText(us, out ? 'egy tisztség' : D.stInfo((USPS as readonly string[]).indexOf(of)).hu, s), ...(out && of ? { of, s } : {}) }); }
+  us.st.forEach((u, st) => u.leg.forEach((ch) => { if (ch.nx && ch.nx.r[0] === '?' && ch.nx.d < us.d0 + 366) pend.push({ d: ch.nx.d, t: pendText(us, `${D.stInfo(st).hu}, ${D.stateChamberRow(st, 'L') < 0 ? 'egykamarás törvényhozás' : ch.k === 'U' ? 'felsőház' : 'alsóház'}`, 'az új törvényhozási kamara megalakulása') }); }));
   pend.sort((a, b) => a.d - b.d || (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
   return { doc, est, pend };
 }

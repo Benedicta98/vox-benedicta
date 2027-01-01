@@ -23,9 +23,27 @@ import { stepPolity } from '../polity/regime.ts';
 import { stepLocalLife } from '../local/life.ts';
 import { dayEnd, dayStart, headTakesOffice, throneVacant } from '../institutions/country.ts';
 import { dayIntl, stepIntl } from '../diplomacy/index.ts';
+import { stepElections } from '../world/diplomacy.ts';
+import { nameScope, usPlay, usPort } from '../usa/util.ts';
 
 export type Pause = 'election' | 'decision' | 'government' | 'debate' | null;
+/**
+ * Az Egyesült Államokkal játszott világ napja a mély modellel (src/usa): a `w.nation` alvó váz, a politikai léptetése kimarad. Csak a világszintű lépések futnak (nemzetközi nap és hónap, világgazdaság, a többi ország választásai,
+ * a hírek ritkítása, intézményi lépés), majd a mély modell. A megállás oka a mély modellből következik: szövetségi választási nap, illetve a játékos új döntési helyzete vagy pályájának lezárulása.
+ */
+function tickUs(w: World): Pause {
+  const U = usPort(); w.day++; const c0 = w.player?.us, ask = (): string => { const c = w.player?.us; return c ? [c.pend, ...(c.more ?? [])].map((p) => p?.k + ':' + p?.ref).join('|') : ''; }, known = new Set(ask().split('|')), end0 = !!c0?.end;
+  dayIntl(w);
+  if (ymd(w.day).d === 1) {
+    stepWorld(w);
+    stepIntl(w); trimNews(w); U.usMonth(w); stepPolity(w);
+  }
+  stepElections(w); const voted = w.us!.el.hist.at(-1)?.d; U.usDay(w);
+  const h = w.us!.el.hist.at(-1); if (h && h.d === w.day && h.d !== voted && (h.k === 'pres' || h.k === 'mid')) return 'election';
+  return (!!w.player?.us?.end && !end0) || ask().split('|').some((x) => x && x !== 'undefined:undefined' && !known.has(x)) ? 'decision' : null;
+}
 export function tick(w: World): Pause {
+  nameScope(w); if (usPlay(w)) return tickUs(w);
   w.day++; const n = w.nation, c = w.countries[w.focus], t = ymd(w.day), r = rngOf(w, 'tick'); let pause: Pause = null; const before = n.situations.filter((s) => s.mine).length, gov0 = n.government?.no, el0 = n.elections.length;
   dayStart(w); // országmodul: a nap eleji szabályok (választás napja, kinevezés, államfőválasztás)
   // --- ütemezett ügyek ---
@@ -59,6 +77,7 @@ export function tick(w: World): Pause {
   stepPlayer(w, wd); if (w.player?.local) stepLocalCareer(w, wd);
   stepVacancies(w); stepLocalLife(w);
   dayEnd(w); // országmodul: a nap végi teendők és a világ többi választása
+  if (w.us) usPort().usDay(w); // az Egyesült Államok mély modellje (háttérország)
   watchPolitics(w); // a krónika figyelője a nap minden változása után fut
   if (n.elections.length > el0) pause = 'election'; else if (gov0 !== n.government?.no) pause = 'government'; else if (n.situations.filter((s) => s.mine).length > before || w.player?.local?.pending?.day === w.day) pause = 'decision';
   void r; return pause;
@@ -75,6 +94,7 @@ function monthly(w: World): void {
   if (t.m === 1) { // éves archívum más országokról
     const A = ((w.nation.effect.years ?? 0) as number) + 1; n.effect.years = A;
   }
+  if (w.us) usPort().usMonth(w); // az Egyesült Államok mély modellje: az országsor még az intézményi lépés előtt frissül
   stepIdeology(w); stepPolity(w); // pártprofilok, intézményi mutatók, rezsimbesorolás; a demokráciaindexet is ez számolja
 }
 function runScheduled(w: World, what: string, d: Record<string, unknown>): void {

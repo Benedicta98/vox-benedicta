@@ -4,6 +4,7 @@
  * Valós személyhez a program nem rendel sem ideológiai eltérést, sem jellemvonást: a valós politikus a pártja irányvonalán áll.
  */
 import { isResidual } from '../world/residual.ts';
+import { isNation } from '../usa/util.ts';
 import type { Actor, Country, Ideo, LightParty, Nation, Party, Polity, World } from '../world/types.ts';
 import { ROW, VDEM, VPARTY } from '../world/data.ts';
 import { clamp } from '../core/dmath.ts';
@@ -220,11 +221,11 @@ export function ensurePolity(w: World): void {
   const year = ymd(w.start).y, fresh = w.day - w.start < 45;
   for (const c of Object.values(w.countries)) {
     if (!c.pol) c.pol = seedPolity(c, w.start);
-    if (!w.sus0 && c.id !== w.focus) seedSuspended(c, w.start); // egyszer dől el: a kezdőnapon, illetve régi mentés első lépésében (a dokumentált idősor később nem hat vissza a szimulációra)
+    if (!w.sus0 && !isNation(w, c.id)) seedSuspended(c, w.start); // egyszer dől el: a kezdőnapon, illetve régi mentés első lépésében (a dokumentált idősor később nem hat vissza a szimulációra)
     const all = c.parties.reduce((a, p) => a + p.seats, 0) || 1, long = w.start - c.govSince > 1100;
     for (const p of c.parties) if (!p.ideo && !isResidual(p)) {
       // a keltezett kezdőpontból épült sor (build.ts: DatedChamber) pártjai a saját azonosítójukat viselik: a profiljuk ugyanazzal a kulccsal és ugyanabból a táblából jön, mint amikor az ország a játszott
-      const own = c.id !== w.focus && p.documented && !p.id.startsWith(c.id + '-');
+      const own = !isNation(w, c.id) && p.documented && !p.id.startsWith(c.id + '-');
       const born = !fresh && !p.documented && /-(n|s|d)\d+$/.test(p.id);
       p.ideo = makeIdeo(born ? bornLight(c, p) : seedFor(c, { key: own ? p.id : p.name, name: p.name, id: p.id, seatShare: p.seats / all, inGov: p.inGov, long, year, hu: own, fict: !p.documented && /^(Új Mozgalom|Kormányzó erők|Egyéb erők)/.test(p.name) }), born ? w.day : w.start);
     }

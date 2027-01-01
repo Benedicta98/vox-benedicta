@@ -20,6 +20,7 @@ import { ROW } from '../world/data.ts';
 import { NM } from '../diplomacy/state.ts';
 import { cap, inCountry } from '../i18n/hungarian.ts';
 import { makeName, poolOf } from '../actors/names.ts';
+import { isNation } from '../usa/util.ts';
 import { WORLD, person } from '../people/db.ts';
 import { news, rngOf } from '../game/context.ts';
 import { D, ND, extreme, label } from './dims.ts';
@@ -144,8 +145,10 @@ function seedElite(w: World, c: Country): void {
   else if ((c.head ? c.head === c.leader : sysPres(c)) && E.hog) E.hos = E.hog; // meghatározatlan értékű kulcs nem maradhat: a mentés kihagyja, és a visszatöltött világ kulcssorrendje eltérne
   let left = 34; for (const p of ps) { const n0 = E.n; seedParty(w, c, E, p, r, { k: 0.45, leader: p === govP ? pre : undefined, taken, figs: Math.max(1, left - 1), old: true }); left -= E.n - n0; }
 }
+/** Az amerikai mély modell illesztője (src/usa/link.ts) ugyanezekkel a segédekkel vezeti az ország szereplőit. */
+export { real as realPol, vacate as leavePol, logE as noteElite, prune as prunePols };
 /** Kezdőnap és régi mentés: minden országnak (a játszott kivételével, ott a teljes modell fut) legyenek szereplői. */
-export function ensureElite(w: World): void { for (const c of Object.values(w.countries)) if (!c.elite && c.id !== w.focus) seedElite(w, c); }
+export function ensureElite(w: World): void { for (const c of Object.values(w.countries)) if (!c.elite && !isNation(w, c.id)) seedElite(w, c); }
 
 /** Elnök nélküli párt: a szimulációban frissen megjelent pártnak alapítója lesz, akinek a saját profilja adja a párt irányát; régebbi pártnál a teljes vezető kör pótlódik. */
 function ensureLeader(w: World, c: Country, p: LightParty, r: Rng): Pol {
@@ -255,7 +258,7 @@ export function seatRuler(w: World, c: Country, a: Pol, seat: 'G' | 'H', why: st
  * A választott (nem örökletes) államfői tisztség valós betöltője mindkét esetben távozik; ha a tisztség nem a hatalomé (G), az utód pártsemleges.
  */
 export function stepAside(w: World, c: Country, seat: 'H' | 'G'): void {
-  const E = c.elite; if (!E || c.id === w.focus) return; const r = rngOf(w, 'elite'), why = ['személycsere a kormányoldalon belül (szimulált esemény)'];
+  const E = c.elite; if (!E || isNation(w, c.id)) return; const r = rngOf(w, 'elite'), why = ['személycsere a kormányoldalon belül (szimulált esemény)'];
   const p = [...c.parties].filter((q) => q.inGov && eligible(q)).sort((a, b) => b.seats - a.seats || (a.id < b.id ? -1 : 1))[0];
   // A nem örökletes államfői tisztség valós betöltője akkor is távozik, ha a hatalom a kormányfőnél van (seat = G): a törés utáni rend egyik csúcstisztségét sem köti a program valós személyhez.
   // Az uralkodó marad: a trónváltás nem a kormányoldal döntése, és a program nem talál ki lemondást.

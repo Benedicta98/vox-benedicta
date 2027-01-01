@@ -13,6 +13,7 @@ import { relation } from '../world/diplomacy.ts';
 import { addShock, isPlayerPm, relKey } from '../game/context.ts';
 import { clamp } from '../core/dmath.ts';
 import type { Rng } from '../core/rng.ts';
+import { isNation } from '../usa/util.ts';
 import { fmtDate } from '../core/calendar.ts';
 import { NM, affinity, bigOnes, bump, dist, euList, fp, intlOf, isEU, link, membersOf, relS, share, tellI, uidI } from './state.ts';
 import { ENERGY, SANC_MULT, landNbs } from './seed.ts';
@@ -163,9 +164,9 @@ export function coopTopic(w: World, A: Country, B: Country): { topic: string; fx
 /** Kétoldalú együttműködések: jó viszonyú, hasonló irányú kormányok között, a világ nagyobb gazdaságaiban. A játszott ország megállapodásairól a saját kormánya dönt. */
 function stepCoop(w: World, r: Rng): void {
   const I = intlOf(w); if (!r.bool(0.5)) return;
-  const C = bigOnes(w, 70).filter((c) => c.id !== w.focus), set = new Set(C.map((c) => c.id)), cand: [Country, Country, number][] = [];
+  const C = bigOnes(w, 70).filter((c) => !isNation(w, c.id)), set = new Set(C.map((c) => c.id)), cand: [Country, Country, number][] = [];
   for (const A of C) for (const b of new Set([...landNbs(A.id), ...A.partners.slice(0, 3).map((x) => x[0])])) {
-    const B = w.countries[b]; if (!B || b === w.focus || b === A.id || (set.has(b) && b < A.id)) continue;
+    const B = w.countries[b]; if (!B || isNation(w, b) || b === A.id || (set.has(b) && b < A.id)) continue;
     const R = relation(w, A.id, b); if (R < 32) continue; const aff = affinity(w, A.id, b); if (aff < 0.15) continue;
     if (I.pacts.some((p) => p.kind === 'coop' && w.day - p.day < 2200 && ((p.a === A.id && p.b === b) || (p.a === b && p.b === A.id)))) continue;
     cand.push([A, B, (R - 30) / 50 + aff]);

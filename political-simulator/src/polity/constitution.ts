@@ -19,6 +19,7 @@
  * Az országmodulok szabályait (inst.rules) a váltás helyben igazítja: lásd headByParliament(), toPresidential(), toMonarchy().
  */
 import { isResidual } from '../world/residual.ts';
+import { isNation, usOn } from '../usa/util.ts';
 import type { ConEvent, ConKind, ConProcess, Constitution, Country, LightParty, Polity, World } from '../world/types.ts';
 import type { Rng } from '../core/rng.ts';
 import { actor, rngOf, seatsOf } from '../game/context.ts';
@@ -76,7 +77,7 @@ export function conOf(w: World, c: Country): Constitution {
 // ---- 1. a korona elfogadottsága ----
 /** Közös korona: ugyanaz a dokumentált személy több monarchia államfője. A székhely a közülük legnépesebb ország (modellszabály); a forrás „Commonwealth realm” megjelölése tartalék jel. */
 /** a dokumentált, a kezdőnapon hivatalban lévő államfő azonosítója (a játszott országban az uralkodó a játék saját, kitalált szereplője: ott ez mutatja meg, melyik koronáról van szó) */
-const docQ = (w: World, x: Country): string | undefined => (x.id === w.focus ? (WORLD.offices[x.id] ?? []).find((o) => o[0] === 'hos' && o[3] == null)?.[1] ?? undefined : undefined);
+const docQ = (w: World, x: Country): string | undefined => (isNation(w, x.id) ? (WORLD.offices[x.id] ?? []).find((o) => o[0] === 'hos' && o[3] == null)?.[1] ?? undefined : undefined);
 function seatOf(w: World, c: Country): string | undefined {
   const mon = Object.values(w.countries).filter((x) => x.pol?.form === 'monarchy'), qs = (x: Country): (string | undefined)[] => [x.headQ, x.leaderQ, docQ(w, x)];
   for (const q of qs(c)) { if (!q) continue; const grp = mon.filter((x) => qs(x).includes(q)); if (grp.length > 1) return grp.sort((a, b) => b.demo.pop - a.demo.pop)[0].id; }
@@ -115,7 +116,7 @@ function dropCrown(C: Constitution): void { delete C.cl; delete C.cl0; delete C.
 export function repLean(v: number[], shared: boolean): number { return clamp(0.5 + 0.6 * (0.5 - v[D.soc]) + (shared ? 0.5 * (v[D.nat] - 0.4) : -0.4 * (v[D.nat] - 0.5) + 0.4 * (v[D.rad] - 0.35)), 0.02, 0.98); }
 /** [a kormányoldal mandátumokkal súlyozott köztársasági irányultsága, a köztársaságpárti pártok mandátumaránya a parlamentben] */
 function leanOf(w: World, c: Country, shared: boolean): [number, number] {
-  const n = w.nation, ps = c.id === w.focus ? n.parties.filter((p) => p.active).map((p) => ({ s: seatsOf(n, p.id), g: !!n.government?.parties.includes(p.id), x: p.ideo })) : c.parties.map((p) => ({ s: p.seats, g: p.inGov, x: p.ideo }));
+  const n = w.nation, ps = isNation(w, c.id) ? n.parties.filter((p) => p.active).map((p) => ({ s: seatsOf(n, p.id), g: !!n.government?.parties.includes(p.id), x: p.ideo })) : c.parties.map((p) => ({ s: p.seats, g: p.inGov, x: p.ideo }));
   let sg = 0, G = 0, tot = 0, will = 0;
   for (const p of ps) { tot += p.s; if (!p.x) continue; const L = repLean(p.x.v, shared); if (p.g) { const k = Math.max(1, p.s); sg += k; G += k * L; } if (L >= 0.5) will += p.s; }
   return [sg ? G / sg : 0.5, tot ? will / tot : 0];
@@ -127,25 +128,25 @@ function crown(w: World, c: Country, C: Constitution, r: Rng, g: Gov): void {
   // a tartós eltolások: a kormányoldal a közbeszédet lassan a saját irányába viszi (korlátos hatás); a közvélemény lassú, saját ingadozása; a korábbi események hatása halványul
   co[1] = 0.998 * co[1] - (g.party ? 0.0004 * (L[0] - 0.5) : 0); co[2] = 0.997 * co[2] + r.n(0, 0.005); co[3] *= 0.997; co[4] *= 0.995; co[5] *= 0.998;
   C.b0![0] += (c.stability - C.b0![0]) / 180;
-  if (ruler(c) && c.id !== w.focus) { if (newEv(P, C, 'succ')) { const e = [...P.log].reverse().find((x) => x.d === P.last!.succ && (x.k === 'succ' || x.k === 'thaw' || x.k === 'purge')); C.rs = w.day; co[3] += clamp(r.n(0, 0.03), -0.06, 0.06); push(C, { d: w.day, k: 'throne', r: 'throne', t: e?.t ?? `Trónváltás ${inCountry(NM(c.id))}`, why: e?.why ?? ['utódlás az uralkodói kormányzásban'], fx: e?.fx ?? ['új uralkodó'] }); } }
+  if (ruler(c) && !isNation(w, c.id)) { if (newEv(P, C, 'succ')) { const e = [...P.log].reverse().find((x) => x.d === P.last!.succ && (x.k === 'succ' || x.k === 'thaw' || x.k === 'purge')); C.rs = w.day; co[3] += clamp(r.n(0, 0.03), -0.06, 0.06); push(C, { d: w.day, k: 'throne', r: 'throne', t: e?.t ?? `Trónváltás ${inCountry(NM(c.id))}`, why: e?.why ?? ['utódlás az uralkodói kormányzásban'], fx: e?.fx ?? ['új uralkodó'] }); } }
   // alkotmányos monarchiában a trónváltás esélye az uralkodás hosszából jön (az okát a modell nem állítja); közös koronánál a székhelyen dől el, és minden érintett országra érvényes
-  else if (c.id !== w.focus && (!C.seat || C.seat === c.id)) { const T = yr(w.day - (C.rs ?? w.day)), h = 0.0008 + 0.0045 * clamp((T - 20) / 35, 0, 1); if (r.f() < h) throne(w, c, C, r, T, h); }
+  else if (!isNation(w, c.id) && (!C.seat || C.seat === c.id)) { const T = yr(w.day - (C.rs ?? w.day)), h = 0.0008 + 0.0045 * clamp((T - 20) / 35, 0, 1); if (r.f() < h) throne(w, c, C, r, T, h); }
   // (uralkodói kormányzásban is: a hatalmi kör modellje a játszott országban nem fut, ezért utódlást sem jegyez fel)
   // a játszott országban a trónöröklést a saját intézményi kódja végzi (kitalált örökös): a réteg észleli, és a hatását itt, valamint a közös korona többi országában is érvényesíti
-  else if (c.id === w.focus && (!C.seat || C.seat === c.id) && w.nation.president && w.nation.president.since > C.at && w.nation.president.since > (C.rs ?? -1e9)) { const a = actor(w.nation, w.nation.president.actor); if (a) throne(w, c, C, r, yr(w.day - (C.rs ?? w.day)), 0, a.name); }
+  else if (isNation(w, c.id) && (!C.seat || C.seat === c.id) && w.nation.president && w.nation.president.since > C.at && w.nation.president.since > (C.rs ?? -1e9)) { const a = actor(w.nation, w.nation.president.actor); if (a) throne(w, c, C, r, yr(w.day - (C.rs ?? w.day)), 0, a.name); }
   C.cl = crownNow(w, c, C);
 }
 function throne(w: World, c: Country, C: Constitution, r: Rng, T: number, h: number, given?: string): void {
   const oldQ = c.headQ ?? (c.head ? undefined : c.leaderQ), oldName = c.head ?? c.leader, name = given ?? freshName(r, c), d = clamp(r.n(0, 0.035), -0.08, 0.08), bond = 0.05 * clamp(T / 25, 0, 1);
   const realms = C.seat === c.id ? Object.values(w.countries).filter((x) => x.id !== c.id && x.pol?.form === 'monarchy' && x.pol.con?.seat === c.id) : [];
   for (const x of [c, ...realms]) { const X = x.pol!.con!, dd = d - (x === c ? 0 : 0.02); if (!X.co) continue; const was = X.cl ?? 0.5; X.co[3] += dd; X.rs = w.day; X.cl = crownNow(w, x, X);
-    if (x.id !== w.focus) { // a játszott ország uralkodója saját (kitalált) szereplő: ott csak az elfogadottság változik
+    if (!isNation(w, x.id)) { // a játszott ország uralkodója saját (kitalált) szereplő: ott csak az elfogadottság változik
       if ((oldQ && x.leaderQ === oldQ) || (!oldQ && !x.leaderQ && !x.head && x.leader === oldName)) { x.leader = name; delete x.leaderQ; delete x.leaderActing; delete x.leaderDoubt; }
       else { x.head = name; delete x.headQ; delete x.headActing; delete x.headDoubt; } }
     const ev: Omit<ConEvent, 'd'> = { k: 'throne', r: 'throne', t: `Trónváltás ${inCountry(NM(x.id))}: új uralkodó lépett trónra`,
       why: [given ? `${Math.round(T)} éve tartó uralkodás után utódlás a trónöröklés rendje szerint (az okát a modell nem állítja)` : `${Math.round(T)} éve tartó uralkodás után utódlás (a modell az uralkodás hosszából számol esélyt, most havi ${pct(h, 2)}; az okát nem állítja)`, ...(x === c ? [] : [`a közös korona székhelyén (${NM(c.id)}) történt trónváltás itt is érvényes`])],
       fx: [`az új uralkodó (kitalált szereplő): ${name}`, `a korona elfogadottsága a modellben ${pts(X.cl - was)} ponttal változott, most ${p100(X.cl)} (ebből a hosszú uralkodással járó személyes kötődés elvesztése ${pts(-bond)} pont; ez az új uralkodó alatt újra felépülhet)`] };
-    if (x.id === w.focus) push(X, { d: w.day, ...ev }); else note(w, x, X, ev, 'throne', x === c ? 0.6 : 0.3, 0); } // a játszott országban a hírt a saját intézményi kódja adja
+    if (isNation(w, x.id)) push(X, { d: w.day, ...ev }); else note(w, x, X, ev, 'throne', x === c ? 0.6 : 0.3, 0); } // a játszott országban a hírt a saját intézményi kódja adja
 }
 
 // ---- közös segédek: napló, eljárás indítása, lezárása ----
@@ -424,12 +425,12 @@ function resolve(w: World, c: Country, C: Constitution, r: Rng, g: Gov, K: numbe
 function observe(w: World, c: Country, C: Constitution, r: Rng): void {
   const P = c.pol!, [f0, s0] = C.sf; if (f0 === P.form && s0 === c.inst.system) return;
   const ev = [...P.log].reverse().find((e) => e.d > C.at && ['revolt', 'reform', 'opening', 'pressed', 'restore'].includes(e.k)), fx = [...(ev?.fx ?? [])];
-  if (f0 !== P.form && P.form === 'republic' && c.id !== w.focus) { // népmozgalom döntötte meg az uralkodói vagy vallási rendet: ideiglenes (kitalált) államfő, akit az alapító választás után a parlament választ újra vagy vált le
+  if (f0 !== P.form && P.form === 'republic' && !isNation(w, c.id)) { // népmozgalom döntötte meg az uralkodói vagy vallási rendet: ideiglenes (kitalált) államfő, akit az alapító választás után a parlament választ újra vagy vált le
     if (f0 === 'monarchy') { C.old = { cl: r2(C.cl ?? 0.3), d: w.day, ...(C.seat ? { sh: 1 as const } : {}) }; dropCrown(C); }
     headByParliament(w, c, C, r, undefined, 'az átmenet ideiglenes államfője'); c.headUntil = Math.max(w.day + 200, c.nextElection + 60); fx.push(`az államfő ezentúl a parlament által választott köztársasági elnök; az átmenet ideiglenes államfője (kitalált szereplő): ${c.head}`); }
   else if (f0 === 'monarchy' && P.form !== 'monarchy') dropCrown(C);
   // a megnyitás parlamentáris kormányformát hozott létre ott, ahol addig nem választott vagy elnöki végrehajtó hatalom volt: az államfőt az első szabad választás után a parlament választja
-  else if (f0 === P.form && P.form === 'republic' && c.inst.system === 'parliamentary' && s0 !== 'parliamentary' && c.id !== w.focus) { c.inst.pmTitle = 'miniszterelnök'; c.inst.investiture = 'all'; c.inst.noConfidence = 'simple';
+  else if (f0 === P.form && P.form === 'republic' && c.inst.system === 'parliamentary' && s0 !== 'parliamentary' && !isNation(w, c.id)) { c.inst.pmTitle = 'miniszterelnök'; c.inst.investiture = 'all'; c.inst.noConfidence = 'simple';
     headByParliament(w, c, C, r, Math.max(w.day + 200, c.nextElection + 60)); fx.push('a kormány a parlamentnek felel; az államfőt az első szabad választás után a parlament választja'); }
   push(C, { d: w.day, k: 'ext', r: 'ext', t: ev?.t ?? `Alkotmányos változás ${inCountry(NM(c.id))}`, why: ev?.why.length ? ev.why : ['a változást a politikai rendszer más folyamata hajtotta végre'], fx: fx.length ? fx : [`államforma: ${FORMS[P.form]}, kormányforma: ${SYSTEMS[c.inst.system] ?? c.inst.system}`], f: [f0, P.form], s: [s0, c.inst.system] });
 }
@@ -437,7 +438,7 @@ function observe(w: World, c: Country, C: Constitution, r: Rng): void {
 /** Havi lépés egy országra (a stepCountry hívja a fordulópontok után). A játszott országban csak figyel. */
 export function stepConstitution(w: World, c: Country): void {
   if (!inScope(c)) return;
-  const P = c.pol!, C = conOf(w, c), r = rngOf(w, 'constitution'), g = govOf(w, c), K = crisisOf(c), focus = c.id === w.focus;
+  const P = c.pol!, C = conOf(w, c), r = rngOf(w, 'constitution'), g = govOf(w, c), K = crisisOf(c), focus = isNation(w, c.id) || (c.id === 'USA' && usOn(w)); // mély modell: az alkotmányos változásokat a src/usa/evolution.ts viszi, itt csak a megfigyelés fut
   observe(w, c, C, r);
   if (P.form === 'monarchy') crown(w, c, C, r, g); else if (C.cl !== undefined) dropCrown(C);
   if (!focus) {

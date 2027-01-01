@@ -356,10 +356,10 @@ test('create: a megadott 14 jel változatlanul bekerül, az erő az első hétb�
   assert.deepEqual({ ...b, g: 0, q: 0, fic: 0 }, { ...a, g: 0, q: 0, fic: 0 }); assert.notEqual(a.q, b.q);
   const t = PEOPLE.traits(b), z = PEOPLE.traits(a), s = (x: number[]): number => ((x[2] + x[3] + x[5] + x[6]) / 4 - 0.53) * 2.2; if (Math.abs(b.q) < 1) assert.ok(Math.abs(b.q - a.q - (s(t) - s(z))) < 2e-4);
   assert.equal(create(v, { ...o, key: 'eros', g, q: 0.3 })!.q, 0.3); for (const bad of ['', 'rövid', g + 'A', 'A_-9z0BCDEFGH!']) assert.throws(() => create(v, { ...o, key: 'x' + bad, g: bad }), /vonásjel/);
-  // a megadott jelek nélküli alak a bevezetés előtti programmal azonos személyt ad (a rögzített érték a jelek bevezetése előtti, az intézményi kalibrációt már tartalmazó változatból való)
+  // a megadott jelek nélküli alak a bevezetés előtti programmal azonos személyt ad (a rögzített érték a jelek bevezetése előtti, az intézményi kalibrációt már tartalmazó változatból való; az azonosító sorszáma a 4b hullám kalibrációjával eggyel nőtt, mert a kezdőnapi versenyekben eggyel több személy születik)
   assert.equal(JSON.stringify(a), PIN); ok(v);
 });
-const PIN = '{"id":"f70","n":"Stephen Johnston","sx":0,"b":1993,"g":"qRxdusnaRVb3YS","st":32,"p":"USA-0","car":[],"fame":0.0696,"q":0.2847,"seen":20852}';
+const PIN = '{"id":"f71","n":"Stephen Johnston","sx":0,"b":1993,"g":"qRxdusnaRVb3YS","st":32,"p":"USA-0","car":[],"fame":0.0696,"q":0.2847,"seen":20852}';
 
 test('setHome: csak tisztség és jelöltség nélküli kitalált személyre; a nap közös jelöltforrása követi', () => {
   assert.equal(typeof PEOPLE.setHome, 'function', 'a people.ts nem ad költözést (setHome)');

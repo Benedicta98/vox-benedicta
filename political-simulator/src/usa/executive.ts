@@ -44,6 +44,8 @@ export interface ExecExt {
   rej: Record<OfficeKey, number>;
   /** a játékos elnök napirendi célja: terület, célállás, nap */
   ag?: { dom: number; to: number; d: number };
+  /** a bíróság által megsemmisített saját rendeletek napja (a legutóbbi hat): a hivatal és a többi hatalmi ág vitáinak nyoma (congress.ts: `clash`) */
+  ov?: number[];
   /** az elnöki tisztség betöltetlenségének kezdete, ha a sorrendben nincs alkalmas utód (egy megüresedésről egy bejegyzés készül) */
   vac?: number;
 }
@@ -443,7 +445,7 @@ export function contested(us: UsState): Omit<UsCase, 'id' | 'd0' | 'due'>[] {
 export function orderRuled(w: World, ref: string, struck: boolean, why: string[]): boolean {
   const us = usOf(w), x = ext(us), e = x.eo.find((q) => 'eo:' + q.n === ref); if (!e || e.c !== 1) return false; delete e.c;
   if (!struck) { e.ok = 1; count(w, 'eo.upheld'); return true; }
-  x.eo = x.eo.filter((q) => q !== e); count(w, 'eo.struck');
+  x.eo = x.eo.filter((q) => q !== e); count(w, 'eo.struck'); if (e.d >= x.adm.d && e.p === presParty(us)) x.ov = [...(x.ov ?? []), w.day].slice(-6);
   applyPolicy(w, e.dom, r4(clamp01(us.fed.pol[e.dom] - (e.to - e.from))), 'court', [...why, `a(z) ${yearOf(e.d)}. évi rendelet hatályát vesztette`].slice(0, CAPS.why)); return true;
 }
 

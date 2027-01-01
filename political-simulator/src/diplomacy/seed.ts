@@ -66,6 +66,10 @@ export function mffAt(y: number): [number, number] {
   const k = Math.floor((y - last[1] - 1) / 7); return [last[1] + 1 + 7 * k, last[1] + 7 + 7 * k];
 }
 
+/** A tartós szembenállások hatása a kiinduló viszonyokra; `pick`: mely országpárokra. A játszott ország párjai kimaradnak (a mély modellel játszott Egyesült Államokét a newgame.ts pótolja, mert az a világ számára háttérország). */
+export function seedRivals(w: World, pick: (a: CountryId, b: CountryId) => boolean): void {
+  const d0 = iso(w.start); for (const [a, b, since, v] of SEED.rivals?.list ?? []) if (since <= d0 && w.countries[a] && w.countries[b] && pick(a, b)) { const key = a < b ? a + '|' + b : b + '|' + a; w.rel[key] = clamp((w.rel[key] ?? 0) - v, -100, 100); }
+}
 /** A kezdőnapon érvényes dokumentált tételek betöltése egy frissen létrehozott állapotba. */
 export function seedIntl(w: World, I: Intl): void {
   const d0 = iso(w.start), eu = (id: string): boolean => !!w.countries[id]?.orgs.includes('EU'), nEU = Object.values(w.countries).filter((c) => c.orgs.includes('EU')).length;
@@ -86,7 +90,7 @@ export function seedIntl(w: World, I: Intl): void {
     for (const m of s.by === 'EU' ? Object.keys(w.countries).filter(eu) : [s.by]) { if (m === s.on) continue; const key = m < s.on ? m + '|' + s.on : s.on + '|' + m; w.rel[key] = clamp((w.rel[key] ?? 0) - (s.by === 'EU' ? 8 : 12) * s.lvl, -100, 100); }
   }
   // tartós szembenállások: csak a kiinduló viszonyt állítják be (bizonytalan jelölésű általános ismeret), a folytatás a szimuláció eredménye
-  for (const [a, b, since, v] of SEED.rivals?.list ?? []) if (since <= d0 && w.countries[a] && w.countries[b] && w.focus !== a && w.focus !== b) { const key = a < b ? a + '|' + b : b + '|' + a; w.rel[key] = clamp((w.rel[key] ?? 0) - v, -100, 100); }
+  seedRivals(w, (a, b) => w.focus !== a && w.focus !== b);
   for (const p of SEED.pacts) {
     const day = p.force ?? p.signed; if (!day || day > d0 || (p.until && p.until <= d0)) continue;
     const add = (a: string, b: string, multi?: CountryId[], from = day): void => {

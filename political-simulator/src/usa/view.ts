@@ -35,7 +35,7 @@ import * as PE from './people.ts';
 import { districtPops, faceMap, planAt, type FaceMap } from './plan.ts';
 import { nomineeOf } from './primaries.ts';
 import * as RA from './race.ts';
-import { SIM_RULES, electionDay, fedNum, fedRule, officeKind, nextRegular, raceRules, ruleInfo, ruleLabelOf, stRule, termLimit, termYears, type FedKey, type RaceRules, type StKey } from './rules.ts';
+import { cellBasis, raceRulesBasis, SIM_RULES, electionDay, fedNum, fedRule, officeKind, nextRegular, raceRules, ruleInfo, ruleLabelOf, stRule, termLimit, termYears, type FedKey, type RaceRules, type StKey } from './rules.ts';
 import * as SC from './scotus.ts';
 import * as SE from './seats.ts';
 import * as SS from './states.ts';
@@ -311,19 +311,8 @@ export function officeBrief(us: UsState, of: OfficeKey): OfficeBrief | null {
 }
 /** Az egyes választási szabályok eredete a `RaceRules` mezői szerint (a mezőt meghatározó szabálycellák legbizonytalanabbika). */
 export type RuleBases = Record<keyof RaceRules, VBasis>;
-/** Egy szabálycella eredete: ellenőrizetlen cella és a csak a szimulációban értelmezett szabály alapértéke modellfeltevés. */
-function cellBasis(w: World, scope: number, key: string): VBasis { const i = ruleInfo(w, scope, key as StKey & FedKey); return i.src === 'sim' ? 'sim' : i.grade === 'u' ? 'asm' : i.src === 'est' ? 'est' : 'doc'; }
-const cells = (w: World, scope: number, L: readonly string[]): VBasis => L.reduce<VBasis>((b, k) => worst(b, cellBasis(w, scope, k)), 'doc');
 /** Egy szabálycella értéke az eredetével. */
 const cellVal = (w: World, v: number, scope: number, key: string): Val => { const b = cellBasis(w, scope, key), i = ruleInfo(w, scope, key as StKey & FedKey); return val(v, b, b === 'sim' ? undefined : { g: i.grade, ...(i.sid ? { src: [i.sid] } : {}) }); };
-/** A választás rendjének eredete mezőnként. A pártonkívüli megyei és tanügyi tisztségek köre, az elnökválasztás egysége és a helyi testületek jelölése a rules.ts modellfeltevése. */
-function rulesBasis(w: World, of: OfficeKey): RuleBases {
-  const r = parseOffice(of), st = r.st >= 0 ? r.st : PE.stOfOffice(of); if (r.k === 'P' || r.k === 'VP') return { gen: 'asm', prim: 'asm', primRunoff: 'asm', runoffThr: 'asm', partisan: 'doc', fusion: 'asm', sore: 'asm', seats: 'doc' };
-  const x = raceRules(w, of), local = levelOf(of) === 'L', leg = r.k === 'SU' || r.k === 'SL', prim = r.k === 'S' ? 'prim.type.sen' : r.k === 'H' || r.k === 'D' ? 'prim.type.house' : 'prim.type', sys = r.k === 'H' ? cellBasis(w, -1, 'house.sys') === 'sim' : leg && cellBasis(w, st, 'leg.sys') === 'sim';
-  const partisan: VBasis = r.k === 'M' || r.k === 'CC' ? cells(w, st, ['muni.part']) : r.k === 'SB' ? cells(w, st, ['sb.part']) : leg ? cells(w, st, ['leg.np']) : local || r.k === 'SP' ? 'asm' : 'doc';
-  const G: VBasis = sys ? 'sim' : !x.partisan ? worst(partisan, 'asm') : local ? worst(cells(w, st, [prim]), 'asm') : cells(w, st, ['rcv', 'gen.runoff', 'gen.runoff.scope', prim]), Q: VBasis = !x.partisan ? worst(partisan, 'asm') : r.k === 'SB' || r.k === 'CC' ? 'asm' : cells(w, st, [prim]);
-  return { gen: G, prim: Q, primRunoff: x.prim === 'open' || x.prim === 'closed' || x.prim === 'semi' ? cells(w, st, ['prim.runoff']) : Q, runoffThr: G, partisan, fusion: cells(w, st, ['fusion']), sore: cells(w, st, ['sore']), seats: sys ? 'sim' : local ? 'asm' : 'doc' };
-}
 const NO_TERM = 'Kinevezéssel betöltött tisztség: nincs rögzített ciklusa.', NO_LIMIT = 'Ehhez a tisztséghez a modell nem tart nyilván cikluskorlátot.', FOUR = 'A helyi tisztségek négyéves megbízatása modellfeltevés.';
 /** A megbízatás hossza években (0: határozatlan idejű) az eredetével. */
 function termVal(w: World, of: OfficeKey): Val {
@@ -366,7 +355,7 @@ export function officeRow(w: World, of0: OfficeKey): OfficeRow | null {
   return daily(w, 'of|' + of0, (us) => {
     const b = officeBrief(us, of0); if (!b) return null; const of = b.of, sel = officeKind(w, of), e = SE.electOf(us, of), ra = RA.raceOf(us, of), o: OfficeRow = { ...b, sel, term: termVal(w, of), limit: limitVal(w, of) };
     const t = b.h.id ? SE.termEnd(w, of) : 0; if (t > 0) o.until = t; const n = SE.termsServed(w, of), ear = b.h.id && PE.isReal(b.h.id) ? earlierTerms(w, b.h.id, of, b.k) : 0; if (n > 0 && ear >= 0 && b.hb !== 'none' && !(PE.isReal(b.h.id) && !termsKnown(us, b.h.id, b.k))) o.served = n + ear;
-    if (sel === 'el' && b.k !== 'VP') { const d = nextRegular(w, of, w.day); if (d > 0) o.nextEl = d; o.rules = raceRules(w, of); o.rulesB = rulesBasis(w, of); }
+    if (sel === 'el' && b.k !== 'VP') { const d = nextRegular(w, of, w.day); if (d > 0) o.nextEl = d; o.rules = raceRules(w, of); o.rulesB = raceRulesBasis(w, of); }
     if (b.k === 'H' || b.k === 'S' || b.k === 'D') { const r = parseOffice(of), s = b.k === 'H' ? us.fed.hou[SE.houseIdx(us, r.st, r.i)] : b.k === 'S' ? us.fed.sen[SE.senIdx(us, r.st, r.i)] : us.fed.del.find((x) => x.st === r.st); if (s?.m !== undefined && s.h) o.m = val(s.m, b.hb === 'sim' ? 'sim' : 'doc', b.hb === 'sim' ? undefined : { g: 't' }); if (s?.sp !== undefined) o.special = s.sp; }
     if (e) o.next = { d: e.d, h: personRef(us, e.h), p: partyTag(us, e.p), hb: e.h === UNKNOWN ? 'none' : e.src === 'pend' ? 'pend' : 'sim' };
     if (ra) o.race = ra.id; return o;
@@ -1063,7 +1052,7 @@ function raceWhy(w: World, us: UsState, r: UsRace): string[] {
 const NAMELESS = 'Az egység várható különbsége névtelen jelöltekkel; a mezőnyben dokumentált valós személy is van, ezért a jelöltekhez kötött kilátás nem jelenik meg.';
 function raceView(w: World, us: UsState, r: UsRace): RaceView {
   const hide = hasReal(r), rules = raceRules(w, r.of), np = !rules.partisan, exp = outlookOf(w, r), rt = exp === undefined ? '' : RA.rating(exp), side = rt.endsWith('0') ? 0 : rt.endsWith('1') ? 1 : -1, key = r.u.startsWith('cd0:') ? 'cd:' + r.u.slice(4) : r.u;
-  const o: RaceView = { id: r.id, of: r.of, title: titleOf(us, r.of), lv: r.lv, st: r.st, u: key, unit: key === 'us' ? 'Egyesült Államok' : unitRef(w, key)?.n ?? titleOf(us, r.of), day: r.day, stg: r.stg, stgHu: RACE_STAGE_HU[r.stg], exp: val(exp, leanBasis(us), hide ? { note: NAMELESS } : undefined), ...(hide ? { nameless: 1 as const } : {}), rating: rt, ratingHu: rt ? RATE_HU[rt.replace(/[01]$/, '')] : 'nincs besorolás', ratingP: side < 0 ? null : partyTag(us, us.env.top[side === 0 ? 0 : 1]), rules, rulesB: rulesBasis(w, r.of), c: r.c.map((c) => candView(us, c, hide, np, standing(r, c, np))), why: raceWhy(w, us, r) };
+  const o: RaceView = { id: r.id, of: r.of, title: titleOf(us, r.of), lv: r.lv, st: r.st, u: key, unit: key === 'us' ? 'Egyesült Államok' : unitRef(w, key)?.n ?? titleOf(us, r.of), day: r.day, stg: r.stg, stgHu: RACE_STAGE_HU[r.stg], exp: val(exp, leanBasis(us), hide ? { note: NAMELESS } : undefined), ...(hide ? { nameless: 1 as const } : {}), rating: rt, ratingHu: rt ? RATE_HU[rt.replace(/[01]$/, '')] : 'nincs besorolás', ratingP: side < 0 ? null : partyTag(us, us.env.top[side === 0 ? 0 : 1]), rules, rulesB: raceRulesBasis(w, r.of), c: r.c.map((c) => candView(us, c, hide, np, standing(r, c, np))), why: raceWhy(w, us, r) };
   if (r.pd) o.pd = r.pd; if (r.prd) o.prd = r.prd; if (r.rd) o.rd = r.rd; if (r.sp) o.special = 1; if (r.open) o.open = 1; if (r.me) o.me = 1; if (r.rc) o.rc = { hu: { auto: 'kötelező újraszámlálás', req: 'kért újraszámlálás', suit: 'választási jogvita' }[r.rc.k], from: r.rc.from, due: r.rc.due, m: r.rc.m }; return o;
 }
 /** Névvel követett versenyek, szűrve; a legközelebbi szavazás elöl, azon belül a szorosabb. */
@@ -1434,7 +1423,7 @@ function pendHu(us: UsState, s: string): string {
   if (k === 'M') { const q = m[2].length === 7 ? D.placeIndexByGeoid(m[2]) : Number(m[2]); return q >= 0 ? up(titleOf(us, OF.mayor(q))) : up('polgármester'); } return up(titleOf(us, `${k}:${m[2]}`));
 }
 export function dataView(w: World): DataView {
-  return daily(w, 'data', (us) => { const S = startDays(), s = S.find((x) => x.day === us.d0) ?? null, h = <K extends string>(o: Readonly<Record<K, string>>): { k: K; hu: string }[] => (Object.keys(o) as K[]).map((k) => ({ k, hu: o[k] })); return { bases: h(BASIS_LABEL), grades: h(GRADE_LABEL), holders: h(HOLDER_LABEL), entrySrc: h(SRC_HU), sources: D.sources().map(srcView), files: D.PACK_FILES.map((k) => { const m = D.packMeta(k); return { k, asOf: m.asOf, notes: m.notes }; }), start: s, layers: s ? Object.keys(s.layers).map((hu) => ({ hu, b: s.layers[hu], bHu: BASIS_LABEL[s.layers[hu]] })) : [], summary: ((S0) => ({ ...S0, pend: S0.pend.map((p) => ({ d: p.d, t: pendHu(us, p.t) })) }))(startSummary(w)), pack: { v: us.pk.v, dig: us.pk.dig, n: us.pk.n }, seed: us.seed, d0: us.d0, assumptions: ASSUMPTIONS, limits: LIMITS, cite: D.fedVoteviewCitation() }; });
+  return daily(w, 'data', (us) => { const S = startDays(), s = S.find((x) => x.day === us.d0) ?? null, h = <K extends string>(o: Readonly<Record<K, string>>): { k: K; hu: string }[] => (Object.keys(o) as K[]).map((k) => ({ k, hu: o[k] })); return { bases: h(BASIS_LABEL), grades: h(GRADE_LABEL), holders: h(HOLDER_LABEL), entrySrc: h(SRC_HU), sources: D.sources().map(srcView), files: D.PACK_FILES.map((k) => { const m = D.packMeta(k); return { k, asOf: m.asOf, notes: m.notes }; }), start: s, layers: s ? Object.keys(s.layers).map((hu) => ({ hu, b: s.layers[hu], bHu: BASIS_LABEL[s.layers[hu]] })) : [], summary: ((S0) => ({ ...S0, pend: S0.pend.map((p) => ({ d: p.d, t: p.of ? `${titleOf(us, p.of)}: ${p.s}` : pendHu(us, p.t) })) }))(startSummary(w)), pack: { v: us.pk.v, dig: us.pk.dig, n: us.pk.n }, seed: us.seed, d0: us.d0, assumptions: ASSUMPTIONS, limits: LIMITS, cite: D.fedVoteviewCitation() }; });
 }
 /** Van-e a világban részletes amerikai modell (enélkül a többi függvény nem hívható). */
 export const hasView = (w: World): boolean => usHas(w);

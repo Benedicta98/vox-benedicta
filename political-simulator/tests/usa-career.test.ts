@@ -156,13 +156,18 @@ test('a játékos a kitalált személyek rendje szerint halhat meg; utána új s
 });
 
 test('a játékos kormányzó dönt: tagállami törvény aláírása vagy vétója, szenátori kinevezés a megüresedett helyre, csak kitalált jelölttel', () => {
-  const w = done?.gov; assert.ok(w, 'a teljes pálya kormányzói pillanatfelvétele hiányzik'); const us = w.us!, st = parseOffice(me(w).of!).st, s = us.fed.sen.find((x) => x.st === st && x.h && !isReal(x.h)); let signs = 0; const pol = us.st[st].pol.slice();
+  const w = done?.gov; assert.ok(w, 'a teljes pálya kormányzói pillanatfelvétele hiányzik'); const us = w.us!, st = parseOffice(me(w).of!).st, s = us.fed.sen.find((x) => x.st === st && x.h && !isReal(x.h)); let signs = 0, named = 0; const pol = us.st[st].pol.slice();
   if (s) {
     const of = OF.sen(st, s.cl); vacate(w, of, 'resign', { why: ['próba, 1 hely'] }); assert.equal(holder(us, of)!.h, ''); let x: UsChoice | undefined; for (let i = 0; i < 40 && !x; i++) { labStep(w); x = [car(w).pend, ...(car(w).more ?? [])].find((q) => q?.k === 'nom'); if (holder(us, of)!.h) break; } assert.ok(x, 'a kormányzó nem kapott lehetőséget a kinevezésre'); assert.ok(x.opts.length >= 2);
     run(w, { c: 'choose', opt: x.opts[0][0], ref: x.ref }); const h = holder(us, of)!; assert.equal(h.by, 'app'); assert.ok(!isReal(h.h)); if (x.opts[0][0] !== 'new') assert.equal(h.h, x.opts[0][0]); ok(w, 'szenátori kinevezés');
   }
+  // megüresedett tagállami tisztség, amelyre a kormányzó nevez ki: a hivatal a játékos döntésére vár; válasz nélkül a határidő napján a szokásos rend dönt
+  for (const k of ['AG', 'SS', 'LG'] as const) {
+    const of = OF.st(k, st), h0 = holder(us, of); if (!h0?.h || isReal(h0.h)) continue; for (const pick of [true, false]) { vacate(w, of, 'resign', { why: ['próba, 1 hely'] }); labStep(w); const due = us.x?.['elect-state']?.gv?.[of]; if (due === undefined) { assert.ok(holder(us, of)!.h, of); break; } ok(w, 'kinevezésre váró tisztség'); let x: UsChoice | undefined; for (let i = 0; i < 12 && !x; i++) { x = [car(w).pend, ...(car(w).more ?? [])].find((q) => q?.k === 'nom' && q.ref.startsWith(`n:${of}@`)); if (!x) labStep(w); } assert.ok(x, of); named++;
+      if (pick) { run(w, { c: 'choose', opt: x.opts[0][0], ref: x.ref }); const h = holder(us, of)!; assert.ok(h.h && !isReal(h.h)); if (x.opts[0][0] !== 'new') assert.equal(h.h, x.opts[0][0]); labStep(w); assert.equal(us.x?.['elect-state']?.gv?.[of], undefined); } else { while (w.day < due) labStep(w); assert.ok(holder(us, of)!.h, 'a határidő után a hivatal nem töltötte be a tisztséget'); } ok(w, of); }
+  }
   for (let i = 0; i < 500 && signs < 2; i++) { labStep(w); for (let x = pending(us, w); x; x = pending(us, w)) { if (x.k === 'sign') { signs++; const before = us.st[st].pol[x.dom!]; run(w, { c: 'choose', opt: signs === 1 ? 'yes' : 'no' }); if (signs === 1) assert.notEqual(us.st[st].pol[x.dom!], before, 'az aláírt törvény nem hatott'); } else run(w, { c: 'choose', opt: x.def }); } }
-  ok(w); assert.ok(signs > 0 || us.st[st].leg.length === 0, 'a kormányzó elé nem került törvény'); assert.notDeepEqual(us.st[st].pol, pol);
+  ok(w); assert.ok(named > 0, 'nem volt kormányzói kinevezéssel betöltendő tisztség'); assert.ok(signs > 0 || us.st[st].leg.length === 0, 'a kormányzó elé nem került törvény'); assert.notDeepEqual(us.st[st].pol, pol);
 });
 
 test('játékos nélküli világban a modul nem hagy nyomot, és minden tisztségfajtának van magyar megnevezése', () => {

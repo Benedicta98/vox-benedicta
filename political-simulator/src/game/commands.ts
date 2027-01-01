@@ -28,9 +28,24 @@ import { ROW } from '../world/data.ts';
 import { inCountry, num, pct, theW, TheW, withCountry } from '../i18n/hungarian.ts';
 import { relation } from '../world/diplomacy.ts';
 import { POST_SKILL } from '../world/nation.ts';
+import type { UsCommand } from '../usa/types.ts';
+import { nameScope, usPlay, usPort } from '../usa/util.ts';
 
 const no = (text: string): Outcome => ({ ok: false, text }), yes = (text: string): Outcome => ({ ok: true, text });
+/**
+ * Az amerikai mély modell parancsa: `{ k: 'us', c: UsCommand }` (src/usa/types.ts, src/usa/fiction-cmd.ts). A pályaparancs amerikai játszmát kíván, a homokozó-parancs (`sb-`) homokozó módot.
+ * A végrehajtott parancs ugyanúgy a naplóba kerül, mint a többi, ezért a játszma visszajátszható; a parancs másolata fut, így a napló és az állapot nem osztozik adaton.
+ */
+function execUs(w: World, c: Command): Outcome {
+  const u = c.c as UsCommand | undefined; if (!w.us) return no('Ebben a világban nincs részletes amerikai modell.'); if (!u || typeof u !== 'object' || typeof u.c !== 'string') return no('Hiányos amerikai parancs.');
+  if (u.c.startsWith('sb-')) { if (w.mode !== 'sandbox') return no('Csak homokozó módban érhető el.'); }
+  else if (w.mode === 'observer') return no('Megfigyelő módban nincs beavatkozás.'); else if (!usPlay(w)) return no('Amerikai pálya csak akkor indítható, ha a játszott ország az Egyesült Államok.');
+  const k: Command = { k: 'us', c: JSON.parse(JSON.stringify(u)) as UsCommand }, bad = usPort().usExec(w, JSON.parse(JSON.stringify(u)) as UsCommand); if (bad !== null) return no(bad);
+  w.commands.push({ day: w.day, c: k }); if (w.commands.length > 20000) w.commands.splice(0, 5000); return yes(u.c.startsWith('sb-') ? 'A világ módosítva.' : 'Rendben.');
+}
 export function exec(w: World, c: Command): Outcome {
+  nameScope(w); if (c.k === 'us') return execUs(w, c);
+  if (usPlay(w)) return no('Az amerikai játszmában a politikát a részletes amerikai modell viszi: ez a parancs itt nem érhető el.');
   { const stop = blockedCommand(w, c.k); if (stop) return no(stop); } // országmodul: amit az ország szabálya nem enged meg
   const out = run(w, c); if (out.ok) { w.commands.push({ day: w.day, c }); if (w.commands.length > 20000) w.commands.splice(0, 5000); }
   if (out.ok) afterCommand(w); // országmodul: a parancs híreinek intézménynevei, az előrehozott választás napja

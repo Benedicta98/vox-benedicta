@@ -4,6 +4,7 @@
  * országonként és világszinten. Itt nincs DOM: a függvények tesztből is hívhatók.
  */
 import { isResidual } from '../world/residual.ts';
+import { isNation } from '../usa/util.ts';
 import type { Actor, EliteEvent, Ideo, Nation, Party, PolityEvent, World } from '../world/types.ts';
 import { ROW } from '../world/data.ts';
 import { ymd } from '../core/calendar.ts';
@@ -18,7 +19,7 @@ export interface PView { id: string; name: string; short: string; color: string;
 /** Egy ország pártjai a profiljukkal, támogatottság szerint csökkenő sorban. A gyűjtőtételek („egyéb”, „függetlenek”) kimaradnak. */
 export function partiesOf(w: World, cid: string): PView[] {
   const out: PView[] = [];
-  if (cid === w.focus) { const n = w.nation; for (const p of n.parties) if (p.active && p.ideo && !isResidual(p)) out.push({ id: p.id, name: p.name, short: p.short, color: p.color, support: n.support[p.id] ?? 0, seats: seatsOf(n, p.id), inGov: inGov(n, p.id), ideo: p.ideo, sim: !!p.from || p.founded > ymd(w.start).y, full: true }); }
+  if (isNation(w, cid)) { const n = w.nation; for (const p of n.parties) if (p.active && p.ideo && !isResidual(p)) out.push({ id: p.id, name: p.name, short: p.short, color: p.color, support: n.support[p.id] ?? 0, seats: seatsOf(n, p.id), inGov: inGov(n, p.id), ideo: p.ideo, sim: !!p.from || p.founded > ymd(w.start).y, full: true }); }
   else for (const p of w.countries[cid]?.parties ?? []) if (p.ideo && !isResidual(p)) out.push({ id: p.id, name: p.name, short: p.short, color: p.color, support: p.support, seats: p.seats, inGov: p.inGov, ideo: p.ideo, sim: !p.documented, full: false });
   return out.sort((a, b) => b.support - a.support || (a.id < b.id ? -1 : 1));
 }

@@ -96,17 +96,17 @@ test('lendület és hitelvesztés: korlátos és lecseng', () => {
 function synth(seed: string, years: number): { good: number; ser: number[]; w: World } {
   const { w, us } = world(seed), r = new Rng('választók/' + seed), top = P.majors(us), add = new Map<string, number>();
   const cl = top.map((p) => ({ c: [...p.pos], a: [...p.pos], pts: Array.from({ length: 160 }, () => [0, 1, 2, 3].map(() => r.n(0, 0.11))) }));
-  const mix = (k: number): { o: number[]; f: { w: number; pos: number[] } } => {
+  const mix = (k: number): { o: number[]; f: { w: number; pos: number[] }; mean: number[] } => {
     const L = top[k].cur, o = L.map(() => 0), fp = [0, 0, 0, 0]; let f = 0; const n = cl[k].pts.length;
     for (const q of cl[k].pts) {
       const x = q.map((v, a) => v + cl[k].c[a]); let b = -1, bd = 9, rd = 9;
       L.forEach((c, i) => { if (c.end !== undefined) return; const d = P.dist(c.nb, x), e = d - (add.get(k + c.id) ?? 0); if (e < bd) { bd = e; b = i; } rd = Math.min(rd, d); });
       o[b] += 1 / n; if (rd > 0.16) { f++; x.forEach((v, a) => { fp[a] += v; }); }
     }
-    return { o, f: { w: f / n, pos: fp.map((v) => (f ? v / f : 0)) } };
+    return { o, f: { w: f / n, pos: fp.map((v) => (f ? v / f : 0)) }, mean: cl[k].c.map((v, a) => v + cl[k].pts.reduce((t, q) => t + q[a], 0) / n) }; // a saját szavazók átlaga a választói modell visszajelzésének része
   };
   for (const k of [0, 1]) for (let i = 0; i < 120; i++) { const m = mix(k); top[k].cur.forEach((c, j) => add.set(k + c.id, (add.get(k + c.id) ?? 0) + 0.02 * (c.wb - m.o[j]))); }
-  const feed = (): void => { for (const k of [0, 1]) { const m = mix(k); P.feedMix(w, top[k].id, m.o, us.st.map(() => m.o), m.f); } };
+  const feed = (): void => { for (const k of [0, 1]) { const m = mix(k); P.feedMix(w, top[k].id, m.o, us.st.map(() => m.o), m.f, m.mean); } };
   feed(); let good = 0; const ser: number[] = [];
   for (let y = 0; y < years; y++) {
     for (let m = 0; m < 12; m++) { for (const c of cl) c.c = c.c.map((v, a) => v + 0.0023 * (c.a[a] - v) + r.n(0, 0.004)); month(w); if (m % 3 === 0) feed(); }

@@ -145,6 +145,8 @@ export interface ContestIn { /** a régi képlet szerinti havi elmozdulás mutat
 export interface ContestOut { /** a szándékból mutatónként ennyi érvényesül */ mult: number[]; /** a hatalomféltő átalakítás (≤ 0), illetve a reformlendület (≥ 0) közvetlen havi hatása mutatónként a vezető területen */ extra: number[];
   /** K1: ugyanez a többi területen, amelyet az átalakítás elér */ reach: number[] }
 
+/** Futó átalakítás és kísérlet nélküli hónap: a szándékból csak a szivárgás (`IDLE`) érvényesül, a gyorsan helyreálló területeken a teljes helyreállítás. Az amerikai mély modell idején ez fut a `contest` helyett. */
+export const idleOut = (base: readonly number[]): ContestOut => ({ mult: base.map((d, k) => (SOFT.has(k) && d > 0 ? 1 : IDLE)), extra: ZERO, reach: ZERO });
 /**
  * Havi lépés: a futó átalakítás nyilvántartása, új átalakítás indulása vagy bukása. Visszaadja, hogy a szándékból mutatónként mennyi érvényesül ebben a hónapban,
  * és a hatalomféltő átalakítás közvetlen hatását. `log` a rezsimmodul naplózója (körkörös import nélkül adjuk át).

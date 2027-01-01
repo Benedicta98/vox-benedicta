@@ -67,7 +67,8 @@ test('felkérés: a párt a jelöletlen lakót jelöltnek állítja, a játékos
 test('visszalépés: zsúfolt mezőnyben az esélytelen lakót a motor visszalépteti, a játékosét nem', () => {
   const kept = (mark: boolean): boolean => {
     const { w, S, i, p } = setup(mark, 0, -1), us = w.us!, st = countyCols().st[S.o.host]; while (w.day < dayOf(2028, 1, 4)) labStep(w); if (p.of || S.r[i].run) assert.fail('a próba lakója foglalt'); const of = `H:${us.st[st].id}-${districts(w, S).cd}`, r = raceOf(us, of) ?? open(w, of, nextRegular(w, of, w.day), { force: 1 })!; if (p.p === '') p.p = us.env.top[0];
-    for (let k = 0; k < 3; k++) enter(w, r, create(w, { st, party: p.p, home: S.o.host, key: 'eros' + k, b: 1975 })!.id, p.p, { q: 1, m: 60 }); assert.equal(enterRace(w, S, i, of), null); p.q = -1; p.fame = 0; const c = r.c.find((x) => x.p === p.id)!; c.q = -1; c.m = -60; while (r.stg === 'field') { if (c.out !== undefined) return false; labStep(w); } return true;
+    /* öt erős párttárs: a lakó állása így biztosan a visszaléptetés 7%-os küszöbe alatt marad (három mellett 6,5–7,7% volt, a mezőny többi tagjától függően) */
+    for (let k = 0; k < 5; k++) enter(w, r, create(w, { st, party: p.p, home: S.o.host, key: 'eros' + k, b: 1975 })!.id, p.p, { q: 1, m: 60 }); assert.equal(enterRace(w, S, i, of), null); p.q = -1; p.fame = 0; const c = r.c.find((x) => x.p === p.id)!; c.q = -1; c.m = -60; while (r.stg === 'field') { if (c.out !== undefined) return false; labStep(w); } return true;
   }; assert.equal(kept(true), true); assert.equal(kept(false), false);
 });
 

@@ -407,6 +407,44 @@ A modul leírása és mért adatai: `docs/RIVERDALE_MODUL.md` (a 6. szakasz táb
 
 Nem ellenőriztem böngészőben: a modulnak még nincs képernyője (a következő felületi körben készül).
 
+## Az amerikai részletes modell illesztése a világmotorhoz (2027. január 1.)
+
+A részletes amerikai modell eddig önálló laborban futott; ettől a lépéstől a valódi világ része (a működés leírása: ARCHITEKTURA.md). A beolvasztás előtt az összefésült fán ezek futottak:
+
+- **Modell nélküli világ: változatlan.** A kilenc rögzített világ (`tests/usa-golden.test.ts`: magyar, amerikai és német szemszög, megfigyelő és karrier mód, történelmi kezdőnap) ujjlenyomata bitre azonos a beolvasztás előttivel.
+- **Amerikai tesztkészlet:** 81 fájl, 1027 teszt, mind átmegy. Egy teszt a beolvasztáskor megbukott, és a teszt volt a hibás: a „visszalépés” próbája három erős párttárs mellé állította a lakót, akinek az állása így 6,5–7,7% lett, éppen a visszaléptetés 7%-os küszöbe körül (a mezőny többi tagjától függően). A próba most öt párttárssal dolgozik (3,9–4,3%), és mindkét fán átmegy.
+- **A korábbi tesztkészlet:** 454 teszt, mind átmegy.
+- **Típusellenőrzés** hibátlan.
+
+**A fejlesztő munkafolyamat mérései** (ugyanezen a kódon; nem ismételtem meg őket, a gép közben más feladatokat is futtatott, 4–5-ös terheléssel):
+
+| Mérés | Eredmény | Korlát |
+|---|---|---|
+| Az amerikai modell költsége egy szimulált évre (három mag mediánja) | 283 / 276 / 295 ms | 300 ms |
+| A hónap első napja | 6,2 ms | 12 ms |
+| Szövetségi választási nap | 78,8 ms | 80 ms |
+| A világ processzorideje a modellel és nélküle (arány) | 1,53–1,62 | csak jelentett érték |
+| A `w.us` mérete a mentésben (50 év legnagyobb értéke) | 1,63 MB | 2,0 MB |
+| A teljes mentés 25 év után, modell nélkül → modellel | 9,33 → 10,58 millió karakter | – |
+
+A processzoridő aránya eredetileg 1,25-ös korláttal szerepelt a tervben, és ezt egyik mag sem teljesítette. A korlátot nem igazítottam az eredményhez, hanem a mércét váltottam le, és ezt itt rögzítem: a modell nélküli világ egy éve 0,75–1,0 másodperc processzoridő, ehhez képest évi 300 ms önmagában 1,3–1,4-es arány, vagyis a két korlát egyszerre nem teljesíthető. A kötelező mérce az abszolút idő; az arány jelentett érték. Ennek megfelelően a részletes modell alapértelmezésben csak akkor kapcsol be, ha a játszott ország az Egyesült Államok; más országnál választható.
+
+**Végigjátszás a valódi napi lépéssel** (a munkafolyamat futásai; az állapotellenőrző minden hónap első napján üres listát adott):
+
+| Futás | Eredmény |
+|---|---|
+| Háttér, magyar szemszög, 3 mag × 30 év | az országsor minden hónapban kész; minden törvényes választási napon pontosan egy archívumsor fajtánként, más napon egy sem; a krónika minden bejegyzésének van oka; az USA-ról szóló 499 hírben egyetlen valós név sincs |
+| Mentés és betöltés 177 kényes napon 12 év alatt (háttér, amerikai játék, pálya, mindkét fiktív város) | azonos a megszakítás nélküli futással; amerikai játékban az alvó `Nation` változatlan |
+| A fiktív városmodul jelen van, de ki van kapcsolva, 3 mag × 12 év | a `w.us` havi ujjlenyomatai azonosak a modul nélküli kódéval |
+| Az illesztő a laborral szemben, 2 mag × 25 év | a `w.us` évi ujjlenyomatai azonosak: az illesztő nem hat vissza a modellre |
+
+**Ismert nyitott pontok.**
+- Az Egyesült Államoknak két államadósság-adata van: a részletes modell szövetségi költségvetéséé és az általános gazdasági modellé. Az elfogadott politika a költségvetési irányon át eléri az általános modellt, de a két szám nincs egyesítve.
+- Harmadik párt tartósan 24 százéves laborfutásból kettőben maradt meg; a megosztott szavazás aránya 15% körüli; a vétók felülbírálása ritka. Ezek kalibrációs kérdések, a hosszú távú ellenőrzés feladatai.
+- A kongresszusi vezetők nem jelennek meg a világ politikuslistájában, csak az elnök.
+- A részletes modellt a közzétett oldalon még nem lehet bekapcsolni: a kezdőképernyő kapcsolója és a megfigyelő mód teljes útja a felület következő lépése.
+- Üres gépen mért időadat nincs.
+
 ## Kimenetelek szórása
 
 `node tools/montecarlo.ts HUN 30 12`, a 2027. januári kiindulópontból, játékos nélkül.

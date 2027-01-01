@@ -140,6 +140,8 @@ test('felelősségre vonás: valós személyre hibát dob; kitalált elnöknél 
   const w = made({ h: 260, s: 70, pres: 1 }, 'im1'), us = w.us!; quiet(w); us.ppl.a.f9P.sc = 0.95; assert.equal(impeach(w, 'P', ['az ügy súlya 0,95']), true); assert.equal(impeach(w, 'VP', ['próba 1']), false, 'egyszerre egy eljárás'); assert.equal(us.fed.imp!.stg, 'inq'); assert.deepEqual(own(validate(w)), []);
   const id = us.fed.msr.find((m) => m.k === 'imp')!.id, m = settle(w, measure(us, id)!); assert.equal(m.res, 'ok'); assert.equal(us.fed.imp, undefined); assert.equal(us.fed.pres.h, ''); assert.ok(us.log.e.some((e) => e.k === 'imp' && e.why.some((s) => /igen/.test(s))));
   const z = made({ h: 260, s: 52, pres: 1 }, 'im2'); quiet(z); z.us!.ppl.a.f9P.sc = 0.3; impeach(z, 'P', ['az ügy súlya 0,30']); const y = settle(z, z.us!.fed.msr.find((x) => x.k === 'imp')!); assert.equal(y.res, 'failed'); assert.equal(z.us!.fed.pres.h, 'f9P'); assert.equal(z.us!.fed.imp, undefined);
+  // kétharmados ellenzéki többség sem mozdít el középsúlyos ügyben: a tömb egy része a felmentésre szavaz
+  let out = 0; for (let i = 0; i < 6; i++) { const q = made({ h: 260, s: 71, pres: 1 }, 'im3' + i); quiet(q); q.us!.ppl.a.f9P.sc = 0.4; impeach(q, 'P', ['az ügy súlya 0,40']); settle(q, q.us!.fed.msr.find((x) => x.k === 'imp')!); if (q.us!.fed.pres.h !== 'f9P') out++; } assert.ok(out <= 1, `${out} elmozdítás 6 középsúlyos ügyben`);
 });
 
 test('intézményi szabály: a vitalezárás átírása csak kitalált többségi vezetéssel kerülhet szavazásra; a bíróság létszámát rendes törvény módosítja', () => {

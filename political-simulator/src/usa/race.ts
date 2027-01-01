@@ -38,7 +38,7 @@ import { faceMap, overlap, planAt } from './plan.ts';
 import { congressionalPrimaryDates, countyCols, countyPop2025, faceCols, facesOf, legSeats, placeCol, placeOwnPop, sameWeekdayInYear, schoolCol, stateChamberRow, unitRange } from './data.ts';
 import { nextRegular, officeKind, raceRules, stNum, stRule, termLimit, termStart, termYears, type RaceRules } from './rules.ts';
 import { bodySeats, chamber, elect, exists, holder, holderKey, holdersOf, holds, heldStamps, houseIdx, nameHolder, officesOf, packedCh, setSeatParty, station, termsServed, vacate, caucusOf, type Holder, type HolderList } from './seats.ts';
-import { birthOf, comeback, create, fateStamp, isFict, isLatent, latentBirth, latentKey, documentedLeaver, homeStamp, ownPos, person, persons, promote, prune, realCanRun, realExitRate, realLeaves, setParty, stOfOffice, touch, traits, bump } from './people.ts';
+import { birthOf, comeback, create, fateStamp, isFict, isLatent, latentBirth, latentKey, documentedLeaver, homeStamp, ownPos, person, persons, promote, prune, realCanRun, realLeaves, setParty, stOfOffice, touch, traits, bump } from './people.ts';
 import { caucusWith, currentNow, dist, drawCurrent, live, orgOf, stateMix, viable } from './parties.ts';
 import { baseShare, baseline, demand, desert, fitAt, fitBase, fitShift, leanLayer, primaryMix, ranked, relLean, resolve, resolveMany, secondRound, type FitBase, type UnitKey, type VCand, type VoteKind } from './voters.ts';
 
@@ -145,6 +145,8 @@ const ORIG: Partial<Record<OfficeKind, readonly (readonly [string, number])[]>> 
   SH: [['e', 0.1], ['c', 0.03], ['-', 0.87]], DA: [['c', 0.05], ['l', 0.05], ['-', 0.9]], CB: [['c', 0.2], ['s', 0.12], ['m', 0.08], ['-', 0.6]], CC: [['s', 0.1], ['-', 0.9]], SB: [['-', 1]],
 };
 const ORIG_ST: readonly (readonly [string, number])[] = [['l', 0.3], ['u', 0.28], ['e', 0.12], ['m', 0.05], ['-', 0.25]];
+/** Az eredet csak az egységben létező tisztség lehet: egykamarás törvényhozásnál (Nebraska, a főváros, Guam, Virgin-szigetek) nincs alsóházi előélet; a súlya a többi eredet között oszlik meg. */
+const origAt = (st: number, L: readonly (readonly [string, number])[]): readonly (readonly [string, number])[] => { if (st < 0 || stateChamberRow(st, 'L') >= 0 || !L.some((x) => x[0] === 'l')) return L; const M = L.filter((x) => x[0] !== 'l'), s = L.reduce((n, x) => n + x[1], 0) / M.reduce((n, x) => n + x[1], 0); return M.map(([o, v]) => [o, v * s] as const); };
 const TRACKED = new Set<OfficeKind>(['H', 'D', 'S', 'G', 'LG', 'AG', 'SS', 'M']);
 
 // ================================================================ azonosítók, elérés
@@ -287,7 +289,8 @@ function standAt(w: World, at: OfficeKey | undefined, of: OfficeKey, day: number
   const lim = termLimit(w, at), n = lim > 0 || isReal(h.h) ? termsServed(w, at) : 0, y = yearOf(day);
   if (isReal(h.h)) {
     if (!realCanRun(w, h.h, at)) return { runs: false, why: [lim > 0 && n >= lim ? `a cikluskorlát ${lim} ciklus` : documentedLeaver(us, h.h, at) ? `a hivatalban lévő a ${yearOf(us.d0)}. évi kezdőállapot dokumentált adata alapján nem indul újra` : `a hely a ${yearOf(us.d0)}. évi szabályok és a modell szolgálati horizontja alapján nyitott`] };
-    const end = termStart(w, at, day), p = realExitRate((end - us.d0) / 365.2425); return realLeaves(w, h.h, at, end) ? { runs: false, why: [`semleges ciklusvégi távozás; a modellbeli esélye ${pct(p, 0)}`] } : { runs: true, why: [`${n || 1} ciklus után újra indul`] };
+    const end = termStart(w, at, day); // valós személyről sem esély, sem dokumentálatlan kezdetből számolt ciklusszám nem kerülhet az állapotba (rules.md 3.)
+    return realLeaves(w, h.h, at, end) ? { runs: false, why: [`semleges ciklusvégi távozás a ${yearOf(end)}. évben záruló ciklussal`] } : { runs: true, why: [h.since > 0 && n > 0 ? `${n} ciklus után újra indul` : `a ${y}. évi választáson újra indul`] };
   }
   if (lim > 0 && n >= lim) return { runs: false, why: [`a cikluskorlát ${lim} ciklus`] };
   if (gone(us, h.h)) return { runs: false, why: ['a hivatalban lévő 0 eséllyel indul: visszavonult a közélettől'] };
@@ -496,16 +499,27 @@ function admit(w: World, r: UsRace, pid: Pid, party: PartyId | '', o: { cu?: str
   const cu = real ? undefined : o.cu ?? p!.cu; if (cu && party !== '' && currentNow(us, party, cu)) c.cu = cu;
   if (o.fu?.length && raceRules(w, r.of).fusion) c.fu = o.fu.slice();
   // szerkezeti pénz: hivatalban lét, a párt tagállami szervezete, a verseny szorossága; kitalált jelöltnél az erő is (log-skála, modellfeltevés)
-  c.m = o.m !== undefined ? r4(o.m) : r4(0.7 * (inc ? 1 : 0) + 0.6 * (party ? orgOf(us, r.st, party) : 0) + 0.4 * clamp01(1 - Math.abs(r.exp ?? 0.2) / 0.3) + 0.6 * q + (p?.wc ? 0.2 * Math.min(2, p.wc) : 0));
+  c.m = o.m !== undefined ? r4(o.m) : r4(0.7 * (inc ? 1 : 0) + 0.6 * (party ? orgOf(us, r.st, party) : 0) + 0.4 * clamp01(1 - Math.abs(r.exp ?? 0.2) / 0.3) + M_Q * q + (p?.wc ? M_WC * Math.min(M_CAP, p.wc) : 0));
   r.c.push(c); ENTERED++; if (p?.me) r.me = 1; return c;
 }
-/** Visszalépés (csak kitalált jelölt). */
+/** A jelölti erő és a magával hozott kampánykassza súlya a jelölt pénzében (log-skála; a kassza legfeljebb `M_CAP` értékig számít). Modellfeltevés, dokumentált mérce nincs. */
+const M_Q = 0.6, M_WC = 0.2, M_CAP = 2;
+/**
+ * A kampánymunka élő hatása egy már nevezett kitalált jelöltre: a személy erejének és kasszájának változása a versenyben ugyanazokkal a súlyokkal érvényesül, mint a nevezéskor (`admit`), ezért a hatás ugyanúgy korlátos,
+ * mint a személyé. `q`: az erő változása; `wc`: a [korábbi, mostani] kampánykassza. Lezárt, újraszámlálás alatt álló versenyben és kiesett jelöltnél nincs hatása.
+ */
+export function campaignWork(r: UsRace, pid: Pid, d: { q?: number; wc?: readonly [number, number] }): void {
+  if (!isFict(pid)) throw new Error('kampánymunka csak kitalált jelöltnél számolható: ' + r.id); const c = r.c.find((x) => x.p === pid); if (!c || c.out !== undefined || r.stg === 'done' || r.stg === 'rec') return;
+  const q = r4(clamp(c.q + (d.q ?? 0), -1, 1)), cash = d.wc ? Math.min(M_CAP, d.wc[1]) - Math.min(M_CAP, d.wc[0]) : 0; c.m = r4(c.m + M_Q * (q - c.q) + M_WC * cash); c.q = q;
+}
+/** Visszalépés (csak kitalált jelölt). Ha a mezőnyben (jelölés után: a jelöltek között) más nem maradt, a pártja, ennek híján a két nagy tömb egyike a rendes jelöltforrásból állít mást: jelölt nélküli verseny nem jöhet létre. */
 export function withdraw(w: World, r: UsRace, pid: Pid, why: string[]): void {
   if (isReal(pid)) throw new Error('valós személy jelöltsége csak eredménnyel érhet véget: ' + r.id);
   const c = r.c.find((x) => x.p === pid); if (!c || c.out !== undefined || r.stg === 'done') return;
   c.out = w.day; const won = c.w === 1; delete c.w; if (c.inc) r.open = 1;
   const us = usOf(w); if (RUNG[kindOf(r.of)] >= 5 && person(us, pid)) usLog(w, { k: 'elect.race', lv: r.lv, ...logU(r), t: '{p0} visszalépett a jelöltségtől: {o0}.', why: why.length ? why : ['a verseny állása nem hagyott esélyt'], a: [pid], o: [r.of], p: [c.pa], wt: 0.2 });
   if (won && r.stg === 'gen') replace(w, r, c);
+  for (const id of [c.pa, ...us.env.top]) { if ((r.stg !== 'field' && r.stg !== 'gen') || r.c.some((x) => x.out === undefined && (r.stg === 'field' || x.w === 1))) break; replace(w, r, id === c.pa ? c : { p: c.p, pa: id, q: 0, m: 0 }); }
 }
 /** A kiesett jelölt helyére a pártja a területi szervezet döntésével mást állít (jelöltállítás közben csak akkor, ha más jelöltje nem maradt: késői induló). */
 function replace(w: World, r: UsRace, old: UsCand): UsCand | null {
@@ -595,7 +609,7 @@ function start(w: World, W0: Want, P: Pool, o: { sp?: 1; pd?: number; prd?: numb
     const a = rg.f(), b = rg.f(); if (spare.has(id)) return; const own = inn.has(id); let m = id === T[0] ? base : id === T[1] ? -base : edge(w, u, id); if (W.runs && !own) m += weak - incK(us, kindOf(of)); // a kitalált hivatalban lévő ismert gyengesége is esélyt ad; valósnál csak a tisztségfajta közös többlete számít
     const n = rr.partisan ? fieldSize(w, r, id, m, W, own, a, b) : own ? 0 : 1 + (W.runs ? 0 : a < 0.5 ? 1 : 0); if (n > 0) for (const pid of bring(w, of, id, n, day, P, '', { lure: expit(m / 0.22), sp })) enterNew(w, r, pid, id, P);
   });
-  if (rr.partisan) for (const [id, s] of ids.small) { const k = kindOf(of), x = rg.f(); if (spare.has(id) || inn.has(id) || x >= (k === 'S' || k === 'G' ? MINOR_S : MINOR_H) * finance(us, k).small * s) continue; for (const pid of bring(w, of, id, 1, day, P, '', { sp })) enterNew(w, r, pid, id, P); }
+  if (rr.partisan) for (const [id, s] of ids.small) { const k = kindOf(of), x = rg.f(); if (spare.has(id) || inn.has(id) || x >= (k === 'S' || k === 'G' ? MINOR_S : MINOR_H) * finance(us, k).small * s || crowded(us)) continue; for (const pid of bring(w, of, id, 1, day, P, '', { sp })) enterNew(w, r, pid, id, P); }
   if (rr.partisan && rr.gen !== 'pr' && !r.c.some((c) => c.pa === '')) { const k = kindOf(of), x = IND_P[k === 'H' ? 0 : k === 'S' || k === 'G' ? 1 : 2] * finance(us, k).small * (1.5 - stNum(w, st, 'access')) * dexp(clamp(demand(us), -1.5, 1.5)) * (ids.big.slice(0, 2).every((id) => r.c.some((c) => c.pa === id)) ? 1 : IND_ALONE); if (rg.f() < x) for (const pid of bring(w, of, '', 1, day, P, '', { sp })) enterNew(w, r, pid, '', P); }
   if (!r.c.length) for (const pid of bring(w, of, ids.big[0] ?? T[base >= 0 ? 0 : 1], 1, day, P, 'x', { sp })) enterNew(w, r, pid, ids.big[0] ?? T[base >= 0 ? 0 : 1], P);
   outlook(w, r, W.ex ? W.two : undefined); if (r.pd === undefined && rr.prim !== 'none') { if (o.sp) caucus(w, r); } else if (r.pd === undefined) pass(r);
@@ -626,6 +640,13 @@ function fieldOf(w: World, P: Pool, st: number, u: UnitKey): Field {
 function contenders(w: World, st: number, u: UnitKey): Field {
   const us = usOf(w), v = viable(w, st), T = us.env.top, ids = [...T, ...v.filter((x) => !T.includes(x))], s = baseShare(w, u, ids), a = ids.map((id, i): [PartyId, number] => [id, s[i]]).filter((x) => x[1] > 0 && (v.includes(x[0]) || T.includes(x[0]))).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1));
   const big = a.filter((x, i) => i < 2 || x[1] > 0.15).map((x) => x[0]); return { big, small: a.filter((x) => !big.includes(x[0])) };
+}
+/**
+ * Betelt-e a követett versenyek jelöltkerete (`CAPS.cand`: futó versenyek jelöltjei és hivatalba lépésre várók, akiknek nincs tisztségük). Ekkor az esélytelen kis pártok jelöltje az újonnan megnyíló versenyben nem jelenik meg névvel:
+ * a részletezettség korlátja, nem a modellé. Csak sok (14–16) élő párt mellett fordul elő; a megnyitás elsőbbségi sorrendje szerint a kevésbé fontos versenyek maradnak kis párti jelölt nélkül.
+ */
+function crowded(us: UsState): boolean {
+  let n = 0; const add = (pid: Pid): void => { if (isFict(pid) && person(us, pid)?.of === undefined) n++; }; for (const r of us.el.races) if (r.stg !== 'done') for (const c of r.c) if (!c.inc && c.out === undefined) add(c.p); for (const e of us.nx) add(e.h); return n >= CAPS.cand;
 }
 /** Előválasztás nélküli rendszer: minden jelölt az általános választáson indul. */
 function pass(r: UsRace): void { for (const c of r.c) if (c.out === undefined) c.w = 1; r.stg = 'gen'; }
@@ -843,8 +864,10 @@ function lines(w: World, r: UsRace, rr: Readonly<RaceRules>): void {
     if (us.env.top.includes(id) || r.c.some((c) => c.pa === id && c.out === undefined)) continue; const pos = us.par.find((p) => p.id === id)!.pos; let b: UsCand | undefined, bd = 0.3;
     for (const c of nominees(r)) { if (!isFict(c.p) || !c.pa) continue; const d = dist(ownPos(person(us, c.p)!), pos); if (d < bd) { bd = d; b = c; } } if (b && !(b.fu ?? []).includes(id)) (b.fu ??= []).push(id);
   }
-  if (!rr.sore) for (const c of r.c) { const p = person(us, c.p); if (!p || c.w === 1 || c.out !== undefined || !((c.pr ?? 0) > 0.33) || p.me) continue; if (rngFor(us, 'sertett', `${r.id}|${key(us, c.p)}`, r.day).f() < 0.25 * traits(p)[0] * (1 - traits(p)[1])) c.w = 1; }
+  if (!rr.sore) for (const c of r.c) { const p = person(us, c.p); if (!p || c.w === 1 || c.out !== undefined || !((c.pr ?? 0) > 0.33) || p.me) continue; if (rngFor(us, 'sertett', `${r.id}|${key(us, c.p)}`, r.day).f() < 0.25 * traits(p)[0] * (1 - traits(p)[1])) bolt(w, r, c); }
 }
+/** A sértett vesztes a pártjából kilépve, függetlenként indul tovább; ha hivatalban van, a helye is függetlenné válik, de a frakciójában marad. */
+function bolt(w: World, r: UsRace, c: UsCand): void { const from = c.pa; c.w = 1; c.pa = ''; delete c.cu; delete c.fu; if (from) setParty(w, c.p, '', [`az előválasztáson ${pct(c.pr ?? 0)} szavazott rá`, 'a tagállam szabálya szerint az előválasztás vesztese függetlenként továbbindulhat (1 újabb jelölt)'], from); }
 function general(w: World, r: UsRace): UsResult | null {
   const us = usOf(w), rr = raceRules(w, r.of); let C = runners(r, 'gen');
   if (!C.length) { const id = contenders(w, r.st, r.u).big[0]; for (const pid of bring(w, r.of, id, 1, r.day, poolOf(us, r), 'potlas', { sp: r.sp === 1 })) enter(w, r, pid, id).w = 1; C = runners(r, 'gen'); }
@@ -1006,7 +1029,7 @@ function kindFor(B: Bat, of: OfficeKey, c: number, d: number): Kind {
   const { w, us } = B, k = kindOf(of), local = LOCAL.has(k), st = local ? stLocal(k, unitNo(of, c + 1, d < 0 ? of.length : d)) : stOf(of.slice(c + 1, d < 0 ? undefined : d)); if (last && last.k === k && last.st === st) return last;
   const id = k + st, hit = B.kinds.get(id); B.head = d < 0 ? '!' : of.slice(0, d); if (hit) return (B.last = hit);
   const sys = raceRules(w, of), ch = k === 'SU' ? chamber(us, st, 'U') : k === 'SL' ? chamber(us, st, 'L') : undefined, T = us.env.top;
-  const x: Kind = { k, st, lim: termLimit(w, of), term: Math.max(1, termYears(w, of)), inc: incK(us, k), ch, dist: ch ? seatDist(st, k === 'SU' ? 'U' : 'L') : undefined, from: termStart(w, of, B.day), org: [orgOf(us, st, T[0]), orgOf(us, st, T[1])], orig: ORIG[k] ?? ORIG_ST, pr: sys.gen === 'pr' ? sys.seats : 0, gen: sys.gen, thr: sys.runoffThr / 100, local }; B.kinds.set(id, x); return (B.last = x);
+  const x: Kind = { k, st, lim: termLimit(w, of), term: Math.max(1, termYears(w, of)), inc: incK(us, k), ch, dist: ch ? seatDist(st, k === 'SU' ? 'U' : 'L') : undefined, from: termStart(w, of, B.day), org: [orgOf(us, st, T[0]), orgOf(us, st, T[1])], orig: origAt(st, ORIG[k] ?? ORIG_ST), pr: sys.gen === 'pr' ? sys.seats : 0, gen: sys.gen, thr: sys.runoffThr / 100, local }; B.kinds.set(id, x); return (B.last = x);
 }
 /** Újraindulás és a hivatalban lévők többlete (`v`), a helyek területi egysége (`units`). */
 function prepare(B: Bat, units: UnitKey[], v: Float64Array): void {

@@ -90,6 +90,22 @@ A választási éjszakákat egy-egy szerkesztő (`Desk`) írja: a `t ∈ [0,1]` 
 
 Részletes modul nélkül az ország a levezetett intézményi szabályokkal és a nyilvános országadatokkal játszható.
 
+## Az Egyesült Államok részletes modellje a világban
+
+Az amerikai részletes modell (`src/usa/`, állapota a mentésben: `w.us`) választható réteg a világmotor fölött: 50 tagállam, a megyék, a kongresszusi és a tagállami törvényhozási körzetek, a szövetségi, a tagállami és a helyi intézmények, minden szint választásai. A kezdőállapot a 2027. január 1-jei dokumentált állapot; minden későbbi esemény szimuláció.
+
+- **Bekapcsolás.** `newGame({ …, us: true })`; a fiktív városmodul (`fic: { id }`) magával hozza. Csak támogatott kezdőnapon hat (ma egy ilyen van: 2027. január 1.). Kapcsoló nélkül a világ bitre azonos a modul előttivel; ezt a `tests/usa-golden.test.ts` kilenc rögzített világa őrzi. Ugyanaz a mag a modellel és nélküle két különböző világot ad: az Egyesült Államok általános lépése kimarad, ezért a közös véletlenfolyamok a második hónaptól másképp alakulnak. A két világ statisztikailag hasonló marad.
+- **Két üzem.** *Háttér* (más a játszott ország): a teljes addigi napi lépés fut; az amerikai modell napi lépése (`usDay`) a nap végén, a havi (`usMonth`) a hónap első napján következik. *Amerikai játék* (`usPlay(w)`: a játszott ország az USA, és a modell be van kapcsolva): a nap lépését a `tickUs` adja (nemzetközi nap; a hónap első napján világgazdaság, nemzetközi kapcsolatok, az amerikai havi lépés, rezsimdinamika; a többi ország választásai; amerikai nap). A `w.nation` ilyenkor alvó váz: a motor nem lépteti, a felület nem mutatja. A lépés szövetségi választási napon `election`, a játékosnak szóló új kérdésnél `decision` jelzéssel áll meg.
+- **Melyik a „játszott ország”?** Az `isNation(w, id)` (`src/usa/util.ts`) áll az `id === w.focus` összehasonlítás helyén mindenütt, ahol a `w.nation` által hordozott országról van szó. Modell nélkül ugyanaz az összehasonlítás; amerikai játékban az USA a világgazdaság, a diplomácia és a rezsimdinamika számára ugyanolyan ország, mint a többi.
+- **Illesztő (`src/usa/link.ts`).** Amíg a modell fut, egyedül ez írja a `w.countries.USA` politikai mezőit: a pártokat (legfeljebb hat és az „Egyéb és független” gyűjtősor), az elnököt és a megbízatását, a két ház összetételét, a választási naptárt, a kormányváltást, a költségvetési irányt (az elfogadott szövetségi adó-, jóléti és egészségügyi politikából), az intézményi mutatók mozgatóit, a választási archívum sorait, a kormányzati leállás és az adósságplafon-válság gazdasági hatását, a híreket. Visszafelé nem hat: a részletes modell állapota ugyanaz az illesztővel és nélküle (teszt: 11 év; mérés: 2 mag × 25 év).
+- **Mi marad az általános motoré az USA-ban.** A recessziók, a közbizalom, az adósságválság, a rezsimbesorolás, a szankciók és a teljes diplomácia. Kikapcsol: az általános választás, a pártok támogatottsága és megújulása, az elitréteg, az alkotmányos eljárások.
+- **Felfüggesztés.** Ha az általános motorban megtörik az alkotmányos rend (puccs, összeomlás), a szövetségi tisztségek semleges szöveggel megüresednek, a tagállamok tovább működnek, és a szövetségi szint a következő törvényes választás előestéjén indul újra, csak kitalált szereplőkkel. Amíg valós személy az elnök, ilyen törés nem következhet be.
+- **Parancsok.** `exec(w, { k: 'us', c })`; naplózott és visszajátszható. A homokozó parancsai (`sb-…`) homokozó módot kérnek; a pálya és a városmodul parancsai amerikai játékot és a megfigyelőtől eltérő módot. Amerikai játékban az addigi parancsok nem érvényesek. Az elutasított parancs nem hagy nyomot.
+- **Betöltés.** `usLoad(w)` a mentés beolvasása után (az `App.open` hívja). Ha a mentés más adatcsomaggal készült: háttérben a részletes modell leválik, és az általános amerikai modell megy tovább ugyanazzal a választási naptárral; amerikai játékban a betöltés magyar nyelvű hibaüzenettel megáll.
+- **A modult használó kódnak** be kell töltenie a `src/usa/index.ts` fájlt (az alkalmazás megteszi); enélkül az első hívás magyar nyelvű hibát dob. Modell nélküli világ a modul kódját nem hívja.
+
+A kezdőképernyő kapcsolója a felület következő lépésében készül el. Addig a részletes modell a tesztekben és a fejlesztői oldalon (`node tools/build.mjs --usdev`) indítható; a közzétett oldalon a modell nem fut.
+
 ## Mentések és adatváltozatok
 
 A mentés tartalmazza a teljes világot, a parancsnaplót és az adatcsomag azonosítóját. Az adatcsomag telepítése csak az új játszmákra hat, és egy lépésben visszavonható.

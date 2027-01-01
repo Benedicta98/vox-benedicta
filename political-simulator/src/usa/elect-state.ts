@@ -36,7 +36,7 @@ import { cycleFor, isPresYear } from './elect-federal.ts';
 
 /** Kiírt visszahívási szavazás: a kezdeményezés és a szavazás napja, az érintett kitalált tisztségviselő, az okok. */
 interface Recall { d0: number; due: number; h: Pid; why: string[] }
-declare module './types.ts' { interface UsExt { 'elect-state'?: { rc: Record<OfficeKey, Recall> } } }
+declare module './types.ts' { interface UsExt { 'elect-state'?: { rc: Record<OfficeKey, Recall>; /** a játékos kormányzó kinevezésére váró tisztségek határideje */ gv?: Record<OfficeKey, number> } } }
 
 /** Egy tömörített oszlop jelkódjai, illetve vissza (a tömeges átírás így jelenként nem foglal új szöveget). Az oszlopok minden jele ASCII (cols.ts, types.ts: PCH). */
 const TO = new TextEncoder(), FROM = new TextDecoder();
@@ -49,7 +49,7 @@ const KINDS: readonly StKind[] = [...STATEWIDE, ...STATEWIDE_SO];
 const isPackedKind = (k: string): boolean => (STATEWIDE_SO as readonly string[]).includes(k);
 const isLeg = (k: string): k is 'SU' | 'SL' => k === 'SU' || k === 'SL';
 const chOfKind = (k: string): Ch => (k === 'SU' ? 'U' : 'L');
-const ext = (us: UsState): { rc: Record<OfficeKey, Recall> } => ((us.x ??= {})['elect-state'] ??= { rc: {} });
+const ext = (us: UsState): { rc: Record<OfficeKey, Recall>; gv?: Record<OfficeKey, number> } => ((us.x ??= {})['elect-state'] ??= { rc: {} });
 
 // ---------------------------------------------------------------- modellfeltevések (hangolt állandók)
 /** A naptár legfeljebb ennyi nappal előre készül (26 hónap; types.ts: UsElections.cal). */
@@ -382,6 +382,17 @@ function appointer(w: World, of: OfficeKey): PartyId | '' {
   const g = holder(us, OF.st('G', r.st)); return partyOr(w, r.st, g?.h ? g.p : null);
 }
 function strongest(us: UsState, col: string): PartyId | null { const t = tally(us, col).seats; let best: PartyId | null = null; for (const id of keys(t)) if (best === null || t[id] > t[best]) best = id; return best; }
+/** Ennyi napig vár a hivatal a játékos kormányzó döntésére egy megüresedett, kormányzói kinevezéssel betöltendő tisztségnél; utána a szokásos rendben dönt (modellfeltevés, dokumentált mérce nincs). */
+export const NAME_DAYS = 14;
+/** A tisztségre a kormányzó nevez-e ki (nem a törvényhozás). */
+const byGovernor = (w: World, of: OfficeKey): boolean => { const r = parseOffice(of); return r.k === 'AG' ? stRule(w, r.st, 'exec.ag') !== 'l' : r.k === 'SS' ? stRule(w, r.st, 'exec.sos') !== 'l' : r.k === 'LG' && officeKind(w, of) !== 'app'; };
+/** A játékos kormányzó döntésére vár-e a tisztség: az első kérdezéskor határidőt kap (`x['elect-state'].gv`, naptári tétel), a kérdést a career.ts teszi fel. Más kormányzónál mindig hamis, és nem ír. */
+function asksPlayer(w: World, of: OfficeKey): boolean {
+  const us = usOf(w), r = parseOffice(of); if (r.k === 'G' || isPackedKind(r.k)) return false; const g = holder(us, OF.st('G', r.st)); if (!g?.h || !isFict(g.h) || person(us, g.h)?.me !== 1 || !byGovernor(w, of)) return false;
+  const gv = (ext(us).gv ??= {}); if (gv[of] === undefined) { gv[of] = w.day + NAME_DAYS; schedule(w, gv[of], 'special', of); } return gv[of] > w.day;
+}
+/** A várakozás vége: a tisztség betöltődött, vagy a határidő lejárt. */
+function endAsk(us: UsState, of: OfficeKey, w: World): void { const x = us.x?.['elect-state']; if (x?.gv?.[of] === undefined) return; unschedule(w, 'special', of); delete x.gv[of]; if (!keys(x.gv).length) delete x.gv; }
 /** Kinevezés egy tagállami tisztségre (mindig kitalált vagy lappangó személy) a ciklus hátralévő részére. */
 function appoint(w: World, of: OfficeKey, why: string[]): void {
   const us = usOf(w), r = parseOffice(of), h = holder(us, of), p = h?.p === NONPART && isPackedKind(r.k) ? NONPART : appointer(w, of);
@@ -415,7 +426,7 @@ export function fillVacancy(w: World, of: OfficeKey, why: string[]): void {
     const p = partyOr(w, st, strongest(us, (chamber(us, st, 'U') ?? chamber(us, st, 'L'))?.p ?? '')); seat(w, of, fresh(w, of, p, w.day), p, { by: 'succ', why: why1 }); return;
   }
   if (e && e.d - w.day <= BRIDGE_DAYS) return; // a megválasztott utód hamarosan hivatalba lép
-  appoint(w, of, why.length ? why : [WHY.app]);
+  if (!asksPlayer(w, of)) appoint(w, of, why.length ? why : [WHY.app]);
 }
 /** Egy tagállam betöltetlen helyeinek átnézése. */
 function sweep(w: World, st: number, offices = true): void {
@@ -444,7 +455,7 @@ on('seated', 'elect-state', (w, key) => {
   const k = kindOf(key); if (isLeg(k)) { const r = parseOffice(key); follow(w, r.st, chOfKind(k), r.i); legVacancy(w, key); signed(w, key); return; }
   if (!(KINDS as readonly string[]).includes(k)) return;
   if (k === 'G' && us.x?.['elect-state']?.rc[key] && holder(us, key)?.h !== us.x['elect-state'].rc[key].h) dropRecall(w, key);
-  const h = holder(us, key); if (h && h.h === VACANT) fillVacancy(w, key, []);
+  const h = holder(us, key); if (h && h.h === VACANT) fillVacancy(w, key, []); else endAsk(us, key, w);
 });
 
 /** Az időközi választás követett versenyéből hivatalba lépett tag eredete: a hivatalba léptetés nem ismeri, itt pótlódik. */
@@ -534,6 +545,7 @@ on('due:special', 'elect-state', (w, key, day) => {
   const k = kindOf(key);
   if (isLeg(k)) { fillSeat(w, key, day); return; }
   if (!(KINDS as readonly string[]).includes(k)) return;
+  if (usOf(w).x?.['elect-state']?.gv?.[key] === day) { endAsk(usOf(w), key, w); if (holder(usOf(w), key)?.h === VACANT && !electOf(usOf(w), key)) appoint(w, key, [WHY.app]); return; }
   if (k === 'G' && usOf(w).x?.['elect-state']?.rc[key]?.due === day) { voteRecall(w, key, day); return; }
   if (exists(usOf(w), key) && officeKind(w, key) === 'el' && day !== electionDay(yearOf(day)) && nextRegular(w, key, day - 1) === day) voteOffices(w, [key], day);
 });
@@ -559,7 +571,7 @@ checker('elect-state:cycles', (w, us, bad) => {
     for (const c of u.leg) { const d = nextChamber(w, st, c.k, w.day); if (c.up !== d) bad(`${u.id}/${c.k}: a következő választás napja elavult (${c.up}, a szabályok szerint ${d})`); }
     for (const k of KINDS) {
       const of = OF.st(k, st), h = holder(us, of); if (!h) continue;
-      if (h.h === VACANT && !electOf(us, of)) bad(`${of}: betöltetlen tisztség utód nélkül`);
+      if (h.h === VACANT && !electOf(us, of) && !(nextDue(us, 'special', of) > 0 && nextDue(us, 'special', of) === us.x?.['elect-state']?.gv?.[of])) bad(`${of}: betöltetlen tisztség utód nélkül`);
       if (h.h !== VACANT && h.h !== UNKNOWN && !h.lat && !isPackedKind(k) && isLatent(h.h)) bad(`${of}: lappangó személy követett tisztségben`);
     }
   });

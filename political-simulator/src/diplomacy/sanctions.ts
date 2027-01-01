@@ -12,6 +12,7 @@ import { noContest } from '../polity/regime.ts';
 import { addShock, isPlayerPm } from '../game/context.ts';
 import { clamp, dexp } from '../core/dmath.ts';
 import type { Rng } from '../core/rng.ts';
+import { isNation } from '../usa/util.ts';
 import { NM, bigOnes, bump, dist, euList, fp, intlOf, isEU, link, names, relS, share, tellI, uidI } from './state.ts';
 import { ENERGY } from './seed.ts';
 import { openDossier, positions, tallyText, type Tally } from './council.ts';
@@ -26,7 +27,7 @@ const warOf = (w: World, s: Sanction) => w.wars.find((x) => x.intensity > 0 && x
  * látszatválasztáskor megszűntek. Régi mentésben a verseny napja még hiányzik: ott a legutóbbi választás számít, ha az országban most van valódi verseny.
  */
 function votedAgain(w: World, T: Country, day: number): boolean {
-  return (T.id === w.focus ? T.lastElection : T.lastContest ?? (noContest(T) || T.pol?.tr ? -1e9 : T.lastElection)) > day;
+  return (isNation(w, T.id) ? T.lastElection : T.lastContest ?? (noContest(T) || T.pol?.tr ? -1e9 : T.lastElection)) > day;
 }
 const civilAgain = (w: World, T: Country, day: number): boolean => votedAgain(w, T, day) || (T.pol?.last?.restore ?? -1e9) > day;
 /** Fennáll-e még a szankció oka. */

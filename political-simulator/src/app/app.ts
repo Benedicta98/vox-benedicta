@@ -6,6 +6,7 @@ import { tick, type Pause } from '../game/tick.ts';
 import { exec } from '../game/commands.ts';
 import { newGame, type NewGame } from '../game/newgame.ts';
 import type { Outcome } from '../game/player.ts';
+import { usLoad } from '../usa/index.ts';
 import { Sound, type VoiceMode } from '../audio/sound.ts';
 import { type Meta, prune, type SaveHead, Store, kv } from '../save/store.ts';
 import { Stage, type Quality } from './stage.ts';
@@ -63,7 +64,7 @@ export class App {
   // --- játszma ---
   start(o: NewGame): void { const w = newGame(o); w.dataVersion = versionOf(this.packs); this.open(w, { name: this.nameOf(w), created: Date.now(), shows: [], notes: [] }); void this.autosave('kezdés'); }
   nameOf(w: World): string { const p = w.player && w.nation.actors[w.player.actor]; return `${ROW.get(w.focus)?.hu ?? w.focus}${p ? ` – ${p.name}` : w.mode === 'observer' ? ' – megfigyelő' : ''}`; }
-  open(w: World, meta: Meta): void { this.stage?.reset(); ensureLocal(w); this.w = w; this.meta = meta; this.speed = 0; this.target = null; this.paused = null; this.acc = 0; this.chat = []; this.lastAuto = w.day; this.ui = {}; this.panel = 'open'; this.screen = 'start'; this.go(usPlay(w) ? 'usa' : w.player ? 'office' : 'country'); }
+  open(w: World, meta: Meta): void { usLoad(w); /* hibát dob, ha az amerikai játszma más adatcsomaggal készült */ this.stage?.reset(); ensureLocal(w); this.w = w; this.meta = meta; this.speed = 0; this.target = null; this.paused = null; this.acc = 0; this.chat = []; this.lastAuto = w.day; this.ui = {}; this.panel = 'open'; this.screen = 'start'; this.go(usPlay(w) ? 'usa' : w.player ? 'office' : 'country'); }
   leave(): void { if (this.w) void this.autosave('kilépés'); this.stage?.reset(); this.w = null; this.speed = 0; this.go('start'); }
   private maybeAuto(_p: Pause): void { if (!this.w || !this.settings.autosave) return; if (this.w.day - this.lastAuto < this.settings.autosave * 30 - 5) return; void this.autosave('időszakos'); }
   async autosave(reason: string): Promise<void> { const w = this.w; if (!w || !this.settings.autosave) return; this.lastAuto = w.day; await this.save(`${this.meta.name}`, true, reason); const gone = prune(this.saves, w.id); for (const id of gone) await this.store.del(id).catch(() => {}); if (gone.length) await this.refreshSaves(); }

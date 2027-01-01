@@ -27,8 +27,12 @@ const NICK: Record<string, string> = {
   lynn: 'linda', lindy: 'linda', mel: 'melissa', missy: 'melissa', pam: 'pamela', steph: 'stephanie', val: 'valerie', wendy: 'gwendolyn', gwen: 'gwendolyn',
 };
 /** Ékezetek és nem betű karakterek eltávolítása, kisbetűsítés. */
-const fold = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z\s'-]/g, ' ');
+const fold = (s: string): string => (PLAIN.test(s) ? s.toLowerCase() : s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z\s'-]/g, ' '));
+/** Csak ékezet nélküli latin betűből, szóközből, kötőjelből és aposztrófból álló név: nincs mit eltávolítani belőle (a sorsolt nevek túlnyomó része). */
+const PLAIN = /^[A-Za-z '-]*$/;
 
+/** A név minden szava kisbetűsen, ékezet nélkül, az eredeti sorrendben (a magyar névsorrendű nevek teljes egyezéséhez, ahol az első és az utolsó szó nem a kereszt- és a vezetéknév). */
+export function nameFull(name: string): string { return fold(name).trim().split(/\s+/).join(' '); }
 /** A név összehasonlító kulcsa ('' ha a névből nem képezhető: egyetlen szó, üres). */
 export function nameKey(name: string): string {
   // „Vezetéknév, Keresztnév” alak megfordítása; zárójeles és idézőjeles becenevek elhagyása

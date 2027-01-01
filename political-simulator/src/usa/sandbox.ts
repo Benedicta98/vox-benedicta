@@ -10,12 +10,11 @@
  *
  * Végrehajtás: minden parancs először a világ másolatán fut le (career.ts: trial), és csak akkor a valódi állapoton, ha ott sem hibát, sem sérült állapotot (`validate`) nem hagyott.
  *
- * Írt mezők: `us.sb`; minden más a megfelelő modul függvényein keresztül. Két kivétel, amelyre ma nincs tulajdonosi függvény: egy párt, illetve áramlat irányának áthelyezése (`shiftPos`; kért függvény: parties.setPosition), és a gazdaság pillanatnyi
- * mutatói (`w.countries.USA.eco`: a motor, illetve a mérőkörnyezet állapota, nem a mély modellé).
+ * Írt mezők: `us.sb`; minden más a megfelelő modul függvényein keresztül. Egyetlen kivétel a gazdaság pillanatnyi mutatói (`w.countries.USA.eco`: a motor, illetve a mérőkörnyezet állapota, nem a mély modellé).
  */
 import type { PartyId, World } from '../world/types.ts';
 import { CAPS, UNKNOWN, VACANT, type OfficeKey, type Pid, type UsCommand, type UsLevel, type UsParty, type UsState } from './types.ts';
-import { clamp, clamp01, r4, r4s, rngFor, usOf, yearOf } from './util.ts';
+import { clamp, clamp01, r4, rngFor, usOf, yearOf } from './util.ts';
 import { NONPART } from './cols.ts';
 import { USPS, levelOf, parseOffice } from './office.ts';
 import { nextDue, schedule } from './calendar.ts';
@@ -24,11 +23,12 @@ import { stInfo } from './data.ts';
 import { fedRule, raceRules, ruleLabelOf, ruleOk, setRule, stRule, type FedKey, type StKey } from './rules.ts';
 import { elect, exists, holder, packedCh, putSeat, vacate } from './seats.ts';
 import { create, isFict, ownPos, person, stOfOffice } from './people.ts';
-import { canFound, caucusWith, currents, dist, feedMix, found, label, live, organise, pushCurrent } from './parties.ts';
+import { canFound, caucusWith, currents, dist, feedMix, found, label, live, organise, pushCurrent, setPosition } from './parties.ts';
 import { nudge } from './voters.ts';
 import { originSign } from './race.ts';
 import { partisan } from './elect-local.ts';
 import { referendum } from './local.ts';
+import { hasten } from './congress.ts';
 import { redraw } from './census.ts';
 import { AMENDMENTS, SUBJECTS, admit, crisis, press, startAmendment } from './evolution.ts';
 import { badPartyName, officeHu, shortOf, trial } from './career.ts';
@@ -43,6 +43,7 @@ export const SB_EVENTS: Record<string, string> = {
   movement: 'reformnyomás, amelyből reformmozgalom indulhat',
   amend: 'alkotmánymódosítási javaslat a Kongresszus előtt',
   split: 'pártszakadás (áramlat kiválása)',
+  shutdown: 'a szövetségi finanszírozás határidejének előrehozása (leállás akkor kezdődik, ha a Kongresszus addig nem jut megállapodásra)',
 };
 /** A válságok fajtái, amelyek a homokozóból megnyithatók (a bírósági döntés megtagadása csak kitalált elnök mellett). */
 export const SB_CRISES: Record<string, string> = { ec: 'eldöntetlen elnökválasztás', debt: 'az adósságplafon elérése', succ: 'az elnöki utódlás rendezetlensége', shut: 'elhúzódó kormányzati leállás', court: 'egy bírósági döntés végrehajtásának megtagadása' };
@@ -50,7 +51,7 @@ export const SB_CRISES: Record<string, string> = { ec: 'eldöntetlen elnökvála
 /** Szerkezeti szabályok, amelyek nem önmagukban, hanem egy eljárás részeként változnak (helyszámok, jogállás, a tagállamok száma): ezek átírása a testületek méretével ellentmondó állapotot adna. */
 const FIXED = /^(leg\.(u|l)\.(seats|dist)|leg\.uni|leg\.np|status(\..*)?|states|ec\.dc)$/;
 /** Egyszerre ennyivel tolható el a hangulat (log-esély), a tagállami pártállás, az elnöki megítélés (pont); a válság súlyossága, a reformnyomás. A homokozó beállításai, nem a modell becslései (dokumentált mérce nincs). */
-const LIM = { env: 1, lean: 1.5, ap: 25, crisis: 0.5, press: 0.6 } as const;
+const LIM = { env: 1, lean: 1.5, ap: 25, crisis: 0.5, press: 0.6, fund: 14 } as const;
 /** A Képviselőház legnagyobb létszáma, amelyre a körzetrajzoló a megengedett népességi eltérésen belül marad (census.ts mért határa: egy térképi lap legfeljebb két körzethez tartozhat). */
 const HOUSE_MAX = 600;
 /** A gazdasági mutatók megengedett tartománya (a motor saját korlátai közelében). */
@@ -73,7 +74,7 @@ function shielded(w: World, of: OfficeKey): string | null {
 // ---------------------------------------------------------------- szabályok
 function rule(w: World, scope: number, key: string, v: number | string): Done {
   const us = usOf(w); if (!Number.isInteger(scope) || scope < -1 || scope >= us.st.length) return 'Ismeretlen hatókör.'; let L: { hu: string; v?: string }; try { L = ruleLabelOf(scope, key as StKey); } catch { return 'Ismeretlen szabály ezen a szinten.'; }
-  if (FIXED.test(key)) return `Ez a szabály önmagában nem írható át, mert a testületek méretét vagy az egység jogállását adja meg: ${L.hu}.`; if (scope < 0 && key === 'pres.start') return 'A beiktatás napja nem írható át: a futó megbízatások (köztük a valós kormánytagoké) ehhez a naphoz kötöttek.'; if (scope < 0 && (key === 'house.term' || key === 'senate.term') && !isNum(v, 2, 12)) return 'A kongresszusi megbízatás legalább két évre szól: rövidebb ciklusban két egymást követő választás állomásai összeérnének.'; if (key === 'sore' && v === 0) return 'Az előválasztás vesztesének független indulása egyelőre nem engedélyezhető: a versenyek modulja ilyenkor egy párt két jelöltjét tartaná a szavazólapon.'; if (scope < 0 && key === 'house.size' && !isNum(v, 50, HOUSE_MAX)) return `A Képviselőház létszáma a modellben legfeljebb ${HOUSE_MAX} lehet: efölött a legnépesebb térképi lapok már egy körzetnél többet tennének ki.`; if (!ruleOk(scope, key, v)) return `Érvénytelen érték ehhez a szabályhoz: ${L.hu}.`;
+  if (FIXED.test(key)) return `Ez a szabály önmagában nem írható át, mert a testületek méretét vagy az egység jogállását adja meg: ${L.hu}.`; if (scope < 0 && key === 'pres.start') return 'A beiktatás napja nem írható át: a futó megbízatások (köztük a valós kormánytagoké) ehhez a naphoz kötöttek.'; if (scope < 0 && (key === 'house.term' || key === 'senate.term') && !isNum(v, 2, 12)) return 'A kongresszusi megbízatás legalább két évre szól: rövidebb ciklusban két egymást követő választás állomásai összeérnének.'; if (scope < 0 && key === 'house.size' && !isNum(v, 50, HOUSE_MAX)) return `A Képviselőház létszáma a modellben legfeljebb ${HOUSE_MAX} lehet: efölött a legnépesebb térképi lapok már egy körzetnél többet tennének ki.`; if (!ruleOk(scope, key, v)) return `Érvénytelen érték ehhez a szabályhoz: ${L.hu}.`;
   const was = ruleNow(w, scope, key); if (String(was) === String(v)) return 'A szabály már most is ez.'; const a = ruleLabelOf(scope, key as StKey, was), b = ruleLabelOf(scope, key as StKey, v), name = scope < 0 ? 'Szövetségi szabály' : `Tagállami szabály (${stInfo(scope).hu})`;
   setRule(w, scope, key as StKey | FedKey, v, ['a homokozó beavatkozása, 1 szabály módosult'], { src: 'user', quiet: 1 }); return { t: `${name} – ${a.hu}: ${a.v} helyett ${b.v}.`, lv: scope < 0 ? 'F' : 'S', ...(scope < 0 ? {} : { u: USPS[scope] }) };
 }
@@ -104,14 +105,9 @@ function place(w: World, of: OfficeKey, party: PartyId | '', pid?: Pid): Done {
 }
 
 // ---------------------------------------------------------------- pártok
-/**
- * Egy áramlat irányának áthelyezése, illetve a párt programjáé az összes élő áramlatával együtt. A mezők tulajdonosa a parties.ts, amelynek erre nincs függvénye; a havi lépés innen folytatja (az áramlatok lassú mozgása, a program igazodása),
- * és a választói modell a párt képét csak fokozatosan követi (voters.ts). Gyorsítótár nem érvénytelenül el: az irányt minden olvasó az állapotból veszi.
- */
-function shiftPos(p: UsParty, d: readonly number[], only?: string): void { for (const c of currents(p)) if (only === undefined || c.id === only) c.pos = r4s(c.pos.map((x, i) => clamp01(x + d[i]))); if (only === undefined) p.pos = r4s(p.pos.map((x, i) => clamp01(x + d[i]))); }
 function partySet(w: World, id: PartyId, pos?: number[], org?: number): Done {
   const us = usOf(w), p = alive(us, id); if (!p) return 'Ismeretlen vagy megszűnt párt.'; if (pos === undefined && org === undefined) return 'Meg kell adni az új irányt vagy a szervezettséget.'; if (pos !== undefined && !isVec(pos)) return 'Az irány négy szám 0 és 1 között.'; if (org !== undefined && !isNum(org, 0, 1)) return 'A szervezettség 0 és 1 közötti szám.';
-  const fx: string[] = [], was = p.pos.slice(); if (pos) { shiftPos(p, pos.map((x, i) => x - was[i])); fx.push(`a program elmozdulása ${num(dist(was, p.pos), 2)} (0–1)`); }
+  const fx: string[] = [], was = p.pos.slice(); if (pos) { setPosition(w, p.id, pos); fx.push(`a program elmozdulása ${num(dist(was, p.pos), 2)} (0–1)`); }
   if (org !== undefined) { const d = org - p.org; us.st.forEach((u, st) => { if (u.org[id]) organise(w, st, id, d); }); fx.push(`a tagállami szervezetek ereje ${num(d, 2)} ponttal változott (0–1); az országos mutató az év elején követi`); }
   return { t: `A párt módosult a homokozóban: ${p.n}.`, fx, p: [id] };
 }
@@ -123,7 +119,7 @@ function currentSet(w: World, q: Extract<UsCommand, { c: 'sb-current' }>): Done 
     // a `feedMix` egy hívása csak egy havi lépésnyit közelít a célhoz: a kívánt értéken kissé túli cél felé annyiszor hívjuk, amíg a súly eléri (egy lépés 0,01-nál kisebb); az áramlat nélküli szavazók aránya (`fr`) és a tagállami összetétel közben változatlan
     const f = us.x?.parties?.fr[p.id], none = us.st.map((): number[] => []); for (let i = 0; i < 600 && (q.w - c.wb) * up > 0; i++) feedMix(w, p.id, aim, none, f ? { w: f[0], pos: f.slice(1) } : undefined); fx.push(`súlya a párt előválasztási szavazói között ${pct(was)} → ${pct(c.wb)}`);
   }
-  if (q.mom !== undefined) { pushCurrent(w, p.id, c.id, { mom: q.mom - c.mom }); fx.push(`lendülete ${num(c.mom, 2)} (−1…1)`); } if (q.pos) { const was = c.pos.slice(); shiftPos(p, q.pos.map((x, i) => x - was[i]), c.id); fx.push(`irányának elmozdulása ${num(dist(was, c.pos), 2)} (0–1)`); }
+  if (q.mom !== undefined) { pushCurrent(w, p.id, c.id, { mom: q.mom - c.mom }); fx.push(`lendülete ${num(c.mom, 2)} (−1…1)`); } if (q.pos) { const was = c.pos.slice(); setPosition(w, p.id, q.pos, c.id); fx.push(`irányának elmozdulása ${num(dist(was, c.pos), 2)} (0–1)`); }
   return { t: `Áramlat módosult a homokozóban: ${c.n} (${p.n}).`, fx, p: [p.id] };
 }
 function newParty(w: World, q: Extract<UsCommand, { c: 'sb-found' }>): Done {
@@ -146,6 +142,7 @@ function event(w: World, q: Extract<UsCommand, { c: 'sb-event' }>): Done {
     case 'census': { const y = yearOf(w.day); if (!F()) return 'A szövetségi alkotmányos rend szünetel.'; if (us.geo.cen >= y || nextDue(us, 'census') || nextDue(us, 'apport')) return 'Népszámlálás vagy mandátumelosztás már folyamatban van, vagy az idén már volt.'; schedule(w, w.day + 1, 'census', String(y)); return { t: `Rendkívüli népszámlálást rendeltek el a homokozóból (${y}).`, fx: [`a következő rendes népszámlálás ${y + 10}-ben lesz`] }; }
     case 'redraw': { if (q.st === undefined || !us.st[q.st]) return 'Meg kell adni a tagállamot.'; const k = q.sub === undefined ? 'cd' : q.sub; if (k !== 'cd' && k !== 'su' && k !== 'sl') return 'Ismeretlen körzetfajta (cd, su, sl).'; if (!redraw(w, q.st, k, why)) return 'Az újrarajzolás nem lehetséges: a tagállam szabályai tiltják a népszámlálások között, bizottság rajzol, egyetlen körzet van, vagy már folyamatban van egy eljárás.'; return { t: `Körzethatárok újrarajzolása indult a homokozóból: ${stInfo(q.st).hu}.`, lv: 'S', u: USPS[q.st] }; }
     case 'crisis': { const k = (q.sub ?? 'ec') as 'ec'; if (!Object.hasOwn(SB_CRISES, k)) return 'Ismeretlen válságfajta.'; if (!F()) return 'A szövetségi alkotmányos rend szünetel.'; if (us.evo.cr) return 'Már folyamatban van egy alkotmányos válság.'; crisis(w, k, LIM.crisis, why); if (!us.evo.cr) return 'Ez a válság normaszegő lépést feltételezne egy valós személy által betöltött hivataltól, ezért nem váltható ki.'; return { t: `Alkotmányos válság a homokozóból: ${SB_CRISES[k]}.`, fx: ['a válság addig tart, amíg az oka fennáll; a normák mutatója csökkent (1 lépés)'] }; }
+    case 'shutdown': { if (!F()) return 'A szövetségi alkotmányos rend szünetel.'; const was = us.fed.bud.until; if (!hasten(w, w.day + LIM.fund)) return us.fed.bud.shut ? 'Már kormányzati leállás van.' : `A finanszírozás már ${LIM.fund} napon belül lejár.`; return { t: 'A homokozóból előrehozott határidő: a szövetségi finanszírozás hamarabb jár le.', fx: [`a határidő ${was - w.day} nap helyett ${LIM.fund} nap múlva jár le`, 'leállás csak megállapodás híján kezdődik (0 automatikus lépés)'] }; }
     case 'movement': { const k = q.sub ?? 'ec'; if (!Object.hasOwn(SUBJECTS, k)) return 'Ismeretlen reformtárgy.'; press(w, k, LIM.press, why[0]); return { t: `Reformnyomás a homokozóból: ${SUBJECTS[k]}.`, fx: [`a felgyűlt reformnyomás ${pct(us.evo.q[k], 0)}`] }; }
     case 'amend': { const k = q.sub ?? ''; if (!Object.hasOwn(AMENDMENTS, k)) return 'Ismeretlen alkotmánymódosítás.'; if (!F()) return 'A szövetségi alkotmányos rend szünetel.'; const by = us.fed.ctl.h[0] ?? us.env.top[0]; if (!startAmendment(w, k, 'congress', by, why)) return 'A javaslat most nem terjeszthető elő: hatályos vagy folyamatban lévő azonos tárgyú módosítás van, vagy a napirend megtelt.'; return { t: `Alkotmánymódosítási javaslat a homokozóból: ${AMENDMENTS[k].hu}.`, p: [by] }; }
     default: {

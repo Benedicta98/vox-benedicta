@@ -71,7 +71,8 @@ const AP_Q = 12, AP_SC = 30, AP_RATE = 0.06, AP_NOISE = 2.7;
  * Botrány: éves alapesély 0,4% (modellfeltevés, dokumentált mérce nincs), szorozva a feddhetetlenség és a hivatali kitettség tényezőjével; a súly havi szorzója 0,85 (18 hónap alatt 5%-ra csökken);
  * SC_RESIGN súly fölött havi lemondási esély.
  */
-const SC_BASE = 0.004, SC_INTEG = 2.2, SC_DECAY = 0.85, SC_RESIGN = 0.6, SC_RESIGN_P = 0.1;
+export const SC_BASE = 0.004, SC_INTEG = 2.2;
+const SC_DECAY = 0.85, SC_RESIGN = 0.6, SC_RESIGN_P = 0.1;
 /** Nagyon idős tisztségviselő visszavonulása ciklus közben: 84 éves kortól évi 25% (modellfeltevés); a legfelsőbb bíráknál a scotus.ts dönt. */
 const OLD_AGE = 84, OLD_P = 0.25;
 /** A tisztség és verseny nélküli személy visszavonulása: két év után évi 30% (65 év fölött évente +2 pont), nyolc év után biztos (modellfeltevés; a tár méretkorlátját szolgálja). */
@@ -556,7 +557,7 @@ function referenced(w: World): Set<Pid> {
     else if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) { const v: unknown = o[i]; if (typeof v === 'string') hit(v); else if (typeof v === 'object' && v !== null) scan(v); } }
     else if (typeof o === 'object' && o !== null) for (const k in o) { const v = (o as Record<string, unknown>)[k]; if (v === undefined) continue; hit(k); if (typeof v === 'string') hit(v); else if (typeof v === 'object' && v !== null) scan(v); }
   };
-  const x = us.x as Record<string, unknown> | undefined; if (x) for (const k of Object.keys(x)) if (k !== 'voters') scan(x[k]); // a választói modell saját állapotában nincs személy, és ez a legnagyobb rész
+  const x = us.x as Record<string, unknown> | undefined; if (x) for (const k of Object.keys(x)) if (k !== 'voters' && k !== 'link') scan(x[k]); // a választói modell saját állapotában nincs személy, és ez a legnagyobb rész; az illesztő (link.ts) tükrözése nem tarthat a tárban senkit, különben visszahatna a mély modellre
   // a képviselőházi, szenátusi, küldötti, városvezetői és tagállami tisztségviselői helyeken csak a betöltő azonosítója áll; akinek tisztsége van (`of`), azt a ritkítás eleve nem érinti
   const F = us.fed as unknown as Record<string, unknown>; for (const k of Object.keys(F)) if (k !== 'hou' && k !== 'sen' && k !== 'del') scan(F[k]);
   scan(us.nx); scan(us.par); scan(us.evo); scan(e.races); scan(e.nom); scan(e.ec); scan(us.cty.h); scan(us.loc.h); scan(w.player?.us);

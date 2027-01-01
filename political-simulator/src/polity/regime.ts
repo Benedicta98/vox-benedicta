@@ -21,9 +21,10 @@ import { makeName, poolOf } from '../actors/names.ts';
 import { AXES, D, DIM, DIMS, I, IND, INDS, ND, NI, REGIMES, classify, dist, extreme, fmtDelta, isDem, label, scores } from './dims.ts';
 import { incomeGrowth } from '../economy/trust.ts';
 import { ensurePolity, jit, snapIdeo, vdemPast, vdemTrend } from './seed.ts';
+import { isNation, usOn } from '../usa/util.ts';
 import { adoptParties, eliteAfterElection, flushT, hogBlend, initParty, logCap, splitWing, stepAside, stepElite } from './elite.ts';
 import { stepConstitution } from './constitution.ts';
-import { accepts, contest, FIRM, ownLoss, SOFT, YIELD_REST, yieldOf, type ContestOut } from './contest.ts';
+import { accepts, contest, FIRM, idleOut, ownLoss, SOFT, YIELD_REST, yieldOf, type ContestOut } from './contest.ts';
 import { courtAfterOpen, courtElection, seatOf, stepCourt } from './court.ts';
 
 const c01 = (x: number): number => clamp(x, 0.02, 0.98), ci = (x: number): number => clamp(x, 0.005, 0.99);
@@ -82,6 +83,7 @@ export const DRIVERS: Record<string, string> = {
   // a hatalmi kör (court.ts)
   concede: 'engedmények a tiltakozók nyomására', liberal: 'felülről indított reformfolyamat', harden: 'szigorodó irányvonal, visszavont reformok', personal: 'hatalomkoncentráció a vezetés szűk körében', pact: 'megegyezéses átmenet', course: 'a hatalmi kör irányvonalának változása',
   thaw: 'enyhülés a vezetőváltás után', purge: 'az új vezetés szigorítása', squeeze: 'a verseny szűkítése vitatott választás után', breakthrough: 'ellenzéki győzelem egyenlőtlen feltételek mellett', tenure: 'hosszú, megszakítás nélküli kormányzás', clean: 'korrupcióellenes intézkedések',
+  'us-current': 'a párt belső áramlatainak erőviszonya', 'us-elect': 'az amerikai választási rend állapota', 'us-checks': 'az amerikai fékek és ellensúlyok állapota', 'us-norms': 'az amerikai intézményi normák állapota', // mély modell (src/usa/link.ts)
   // pártprofilok
   gov: 'kormányzati felelősség', opp: 'ellenzéki szerep', power: 'a hatalom kísértése gyenge ellensúlyok mellett', major: 'kényelmes többségű, népre hivatkozó kormányzás', crisis: 'gazdasági válság és elégedetlenség', calm: 'nyugodt, elégedett időszak', unfair: 'egyenlőtlen versenyfeltételek az ellenzékkel szemben',
   extreme: 'szélsőségbe sodródás', norms: 'beilleszkedés a demokratikus verseny szabályaiba', office: 'kormányképesség keresése hosszú ellenzéki lét után', exclusion: 'tartós kirekesztettség', tension: 'nemzetközi feszültség', leader: 'a pártelnök irányvonala', faction: 'a párton belüli áramlatok erőviszonya',
@@ -101,14 +103,16 @@ export function govOf(w: World, c: Country): Gov {
     return rp ? { ...self, dem: rp.ideo!.v[D.dem], law: rp.ideo!.v[D.law], pop: rp.ideo!.v[D.pop], names: rp.short, party: true } : self;
   }
   let s = 0, d = 0, l = 0, p = 0, tot = 0; const nm: string[] = [];
-  if (c.id === w.focus) {
+  if (isNation(w, c.id)) {
     const n = w.nation, g = n.government; if (!g) return self;
     const seats: Record<string, number> = {}; for (const m of n.mps) if (!m.vacant) { seats[m.party] = (seats[m.party] ?? 0) + 1; tot++; }
     for (const id of g.parties) { const q = n.parties.find((x) => x.id === id), k = Math.max(1, seats[id] ?? 0); if (!q?.ideo) continue; s += k; d += k * q.ideo.v[D.dem]; l += k * q.ideo.v[D.law]; p += k * q.ideo.v[D.pop]; if (q.short.trim()) nm.push(q.short); }
     if (!s) return self; return { dem: d / s, law: l / s, pop: p / s, share: s / Math.max(1, tot), tenure: (w.day - (n.effect.leadSince ?? g.since)) / 365, names: nm.join(', '), party: true };
   }
   for (const q of c.parties) { tot += q.seats; if (!q.inGov || !q.ideo) continue; const k = Math.max(1, q.seats); s += k; d += k * q.ideo.v[D.dem]; l += k * q.ideo.v[D.law]; p += k * q.ideo.v[D.pop]; if (q.short.trim()) nm.push(q.short); /* a forrásban név nélkül szereplő mandátumok pártja a felsorolásból kimarad */ }
-  if (!s) return self; return hogBlend(c, { dem: d / s, law: l / s, pop: p / s, share: s / Math.max(1, tot), tenure: self.tenure, names: [...new Set(nm)].slice(0, 3).join(', ') || 'meg nem nevezett pártok', party: true });
+  if (!s) return self; let sh = s / Math.max(1, tot);
+  if (c.id === 'USA' && c.upper && usOn(w)) { let u = 0, v = 0; for (const q of c.parties) { const k = c.upper.seats[q.id] ?? 0; v += k; if (q.inGov) u += k; } if (v) sh = Math.min(sh, u / v); } // mély modell: az elnök pártjának a gyengébbik kamarában mért aránya számít (megosztott Kongresszus)
+  return hogBlend(c, { dem: d / s, law: l / s, pop: p / s, share: sh, tenure: self.tenure, names: [...new Set(nm)].slice(0, 3).join(', ') || 'meg nem nevezett pártok', party: true });
 }
 /** A választási verseny torzulása a hivatalban lévők javára: tisztességes választásnál 1, egyenlőtlen feltételeknél nagyobb szorzó. */
 export function tilt(c: Country): number { const P = c.pol; if (!P || (P.tr?.k === 'opening' && !P.tr.low)) return 1; return dexp(1.5 * clamp(0.62 - P.i[I.elect], 0, 0.62) + 0.6 * clamp(0.5 - P.i[I.press], 0, 0.5) + ownEdge(P, c.govNo)); }
@@ -431,7 +435,7 @@ const RIGHTS = Array.from({ length: NI }, (_, k) => k === I.press || k === I.cou
 export const outrage = (loss: number[]): number => !loss.length ? 0 : MOB_K * MOB_SAT * (1 - dexp(-Math.max(0, ...loss) / MOB_SAT));
 
 function stepCountry(w: World, c: Country, r: Rng): void {
-  const P = c.pol!, x = P.i, g = govOf(w, c), focus = c.id === w.focus, K = crisisOf(c), t = ymd(w.day);
+  const P = c.pol!, x = P.i, g = govOf(w, c), focus = isNation(w, c.id), deep = c.id === 'USA' && usOn(w), K = crisisOf(c), t = ymd(w.day);
   const R = (x[I.courts] + x[I.parl] + x[I.checks] + x[I.press] + x[I.civil]) / 5, cand = w.intl?.eu.cand[c.id], eu = c.orgs.includes('EU') ? 0.12 : cand && cand.st >= 1 ? 0.06 : 0;
   // ellenállás: a működő intézmények, az uniós tagság és a mozgósítás lassítja a leépítést, de nem zárja ki (népszerű kormánnyal szemben gyengébb)
   // kisebbségben lévő kormányoldallal szemben a törvényhozás többsége is vétószereplő: annál erősebb, minél nagyobb az ellenzéki többség és minél több valódi hatásköre van a törvényhozásnak
@@ -463,7 +467,8 @@ function stepCountry(w: World, c: Country, r: Rng): void {
   if (live) { let C: ContestOut | null = null;
     // uralkodó által kinevezett kormány alatt (P.unel) az intézményi rendről nem a kormány pártjai döntenek: ott az irányt a hatalmi kör modellje adja (irányvonal, szigorítás,
     // felülről indított reform), a kormánypártok nem indítanak saját átalakítást
-    if (!focus && g.party && !P.unel) {
+    if (deep) C = idleOut(base); // mély modell: a folyamatos elmozdulás marad, a vitatott átalakításokat és a hatalmi kísérleteket a mély modell intézményi eseményei váltják ki (src/usa/evolution.ts)
+    else if (!focus && g.party && !P.unel) {
       // hatalomféltő átalakítás esélye az állapotból: gyenge elkötelezettség, erő, gyenge ellenállás, fenyegetettség (zuhanó támogatottság, válság), és az, hogy van-e még mit leépíteni
       // (a korlátok iránt erősen elkötelezett kormányoldal – contest.ts: FIRM felett – nem fog bele; alatta az esély az elkötelezettség hiányával arányos)
       const commit = (g.dem + g.law) / 2, u = clamp((FIRM - commit) / FIRM, 0, 1), sup = c.parties.reduce((a, p) => a + (p.inGov ? p.support : 0), 0), threat = clamp((0.44 - sup) / 0.16, 0, 1);
@@ -523,9 +528,9 @@ function stepCountry(w: World, c: Country, r: Rng): void {
   // (a játszott országban a folyamatos képlet marad)
   const attack = focus ? 4 * lost : outrage(hit);
   P.mob = clamp(P.mob + attack * (0.3 + x[I.civil]) + 0.02 * K * (0.3 + x[I.civil]) - 0.07 * P.mob, 0, 1);
-  if (!focus && P.mob > 0.2) for (const p of c.parties) if (p.inGov) p.support *= dexp(-0.012 * P.mob);
+  if (!focus && !deep && P.mob > 0.2) for (const p of c.parties) if (p.inGov) p.support *= dexp(-0.012 * P.mob);
   // 6. fordulópontok: az esélyt az állapot adja
-  if (!focus) turning(w, c, r, g, K, resist);
+  if (!focus && !deep) turning(w, c, r, g, K, resist); // a mély modell idején az USA fordulópontjait a saját eseményei adják
   stepConstitution(w, c); // 7. alkotmányos réteg: államforma és kormányforma (constitution.ts)
   if (P.tr && w.day > P.tr.until) delete P.tr;
   reclass(w, c, g);
@@ -684,9 +689,10 @@ export function climate(x: Ideo, o: { inGov: boolean; K: number; elect: number; 
 function stepLight(w: World, c: Country, r: Rng): void {
   const P = c.pol!, K = crisisOf(c), g = govOf(w, c), R = (P.i[I.courts] + P.i[I.parl] + P.i[I.checks] + P.i[I.press] + P.i[I.civil]) / 5, centre = centreOf(c.parties);
   const tension = clamp(w.global.tension - 0.3, 0, 0.5) + (w.wars.some((x) => x.a === c.id || x.b === c.id) ? 0.3 : 0), jan = ymd(w.day).m === 1, odd = ymd(w.day).y % 2 === 1;
-  stepElite(w, c, centre); // személyek: az elnök húzása, az áramlatok, pályák (elite.ts)
+  const deep = c.id === 'USA' && usOn(w); // mély modell: a személyeket és a pártprofilokat a src/usa/link.ts írja, itt csak a naplózás és a pillanatkép fut
+  if (!deep) stepElite(w, c, centre); // személyek: az elnök húzása, az áramlatok, pályák (elite.ts)
   for (const p of c.parties) { const x = p.ideo; if (!x) continue;
-    momentum(x, 'defeat'); climate(x, { inGov: p.inGov, K, elect: P.i[I.elect], R, E: scores(P.i).E, share: g.share, tenure: g.tenure, tension, centre });
+    if (!deep) momentum(x, 'defeat'); if (!deep) climate(x, { inGov: p.inGov, K, elect: P.i[I.elect], R, E: scores(P.i).E, share: g.share, tenure: g.tenure, tension, centre });
     flushT(x, w.day, logCap(p));
     if (jan && odd) { x.hist.push(snapIdeo(w.day, x.v)); if (x.hist.length > 32) x.hist.shift(); }
   }
@@ -768,8 +774,8 @@ export function dropResidual(w: World, c: Country): void {
 /** Havi lépés: minden ország intézményei és (a játszott országon kívül) pártprofiljai. */
 export function stepPolity(w: World): void {
   ensurePolity(w); noteWorld(w); const r = rngOf(w, 'polity');
-  for (const c of Object.values(w.countries)) { if (c.id !== w.focus) stepLight(w, c, r); stepCountry(w, c, r); if (c.id !== w.focus) adoptParties(w, c); }
-  w.nation.democracy = scores(w.countries[w.focus].pol!.i).dem;
+  for (const c of Object.values(w.countries)) { const nat = isNation(w, c.id); if (!nat) stepLight(w, c, r); stepCountry(w, c, r); if (!nat && !(c.id === 'USA' && usOn(w))) adoptParties(w, c); }
+  if (isNation(w, w.focus)) w.nation.democracy = scores(w.countries[w.focus].pol!.i).dem;
 }
 /** Összesítés a felületnek és a teszteknek: országok száma rezsimtípusonként. */
 export function regimeCounts(w: World): number[] { const out = [0, 0, 0, 0, 0, 0]; for (const c of Object.values(w.countries)) if (c.pol && ROW.get(c.id)?.sov) out[c.pol.regime]++; return out; }

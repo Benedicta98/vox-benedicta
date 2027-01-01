@@ -18,8 +18,8 @@
  */
 import type { PartyId, World } from '../world/types.ts';
 import { CAPS, UNKNOWN, type Pid, type UsCity, type UsState } from './types.ts';
-import { ABSENT, EMPTY, F_AP, F_BAL, F_CF, F_DEBT, NONPART, chOf, cityFin, decQ, encQ, finRead, finText, getQ } from './cols.ts';
-import { type Basis, clamp, clamp01, dec2, enc2, expit, keys, logit, r4, r4s, usOf, usRng, yearOf } from './util.ts';
+import { partyAt, ABSENT, EMPTY, F_AP, F_BAL, F_CF, F_DEBT, NONPART, chOf, cityFin, decQ, encQ, finRead, finText, getQ } from './cols.ts';
+import { rngFor, type Basis, clamp, clamp01, dec2, enc2, expit, keys, logit, r4, r4s, usOf, usRng, yearOf } from './util.ts';
 import { ymd } from '../core/calendar.ts';
 import { dexp, dpow } from '../core/dmath.ts';
 import { DC, OF, USPS } from './office.ts';
@@ -281,6 +281,31 @@ function store(i: number, o: Float64Array): string { const s = finText(o); while
 /** Egy városi rendeleti terület elmozdítása; a tagállami törvénnyel korlátozott területen a megengedett sávon belül. */
 function turn(w: World, i: number, d: number, by: number): void {
   const us = usOf(w), c = us.loc.city[i], f = cityFin(c), s = placeCol('st')[i], v = clamp01(f.pol[d] + by); f.setPol(d, r4(!c.al && preempted(us, s).includes(d) ? within(v, stateDims(us, s)[d], bandOf(homeOf(w, i))) : v));
+}
+/** Egy rendeleti kezdeményezés legnagyobb elmozdulása (0–1 skálán; modellfeltevés, mérce nincs; megegyezik a tagállami javaslatokéval, career.ts: BILL.own) és a még érdemi változás. */
+const STEER = 0.06, STEER_MIN = 0.005;
+/** A párt programjának és a városnak az állása egy rendeleti területen (`id`: '' a városvezetés mai rendelete). */
+export function ordinanceAt(us: UsState, place: number, d: number, id: PartyId | ''): number { return id ? toDims(statePos(us, placeCol('st')[place], id))[d] : cityFin(us.loc.city[place]).pol[d]; }
+/** Ahová a kezdeményezés a rendeletet vinné: a `to` cél felé legfeljebb egy lépéssel, a felülíró tagállami törvény sávján belül. */
+export function ordinanceGoal(w: World, place: number, d: number, to: number): number {
+  const us = usOf(w), a = ordinanceAt(us, place, d, ''), s = placeCol('st')[place], v = clamp01(a + clamp(to - a, -STEER, STEER)); return r4(!us.loc.city[place].al && preempted(us, s).includes(d) ? within(v, stateDims(us, s)[d], bandOf(homeOf(w, place))) : v);
+}
+/** A tanácstag szavazatának érzékenysége arra, hogy a javaslat közelebb viszi-e a rendeletet a tömbje irányához (log-esély; modellfeltevés, mérce nincs; ugyanaz az érték, mint a tagállami kamaráknál, career.ts: VOTE_K). */
+const ORD_K = 30;
+/**
+ * A tanács szavazása egy rendeleti kezdeményezésről: a tagok a tömbjük (pártjuk) tagállami programja szerint döntenek; ahol a hely pártállása nem ismert vagy a tag független, ott a két tömb a város választóinak megoszlása szerinti
+ * eséllyel áll mögötte (mint a `cityView` számításában). Csak az összesített számok jönnek létre.
+ */
+export function ordinanceVote(w: World, place: number, d: number, to: number): { yes: number; no: number; ok: boolean } {
+  const us = usOf(w), a = ordinanceAt(us, place, d, ''), x = ordinanceGoal(w, place, d, to), [t0, t1] = us.env.top, p = dec2(ext(us).p)[place] / 4095, q = (id: PartyId): number => { const y = ordinanceAt(us, place, d, id); return expit(ORD_K * (Math.abs(y - a) - Math.abs(y - x))); }, by = new Map<string, number>(); let yes = 0, n = 0;
+  for (const ch of us.loc.city[place].cs.p) if (ch !== EMPTY && ch !== ABSENT) { n++; by.set(ch, (by.get(ch) ?? 0) + 1); }
+  for (const [ch, m] of [...by].sort((u, v) => (u[0] < v[0] ? -1 : 1))) { const at = partyAt(us, ch), id = ch === 'A' ? t0 : ch === 'B' ? t1 : at.k === 'party' ? at.id : '', z = id ? q(id) : p * q(t0) + (1 - p) * q(t1); yes += clamp(Math.round(m * z + rngFor(us, 'local.rendelet', `${place}/${d}/${ch}`, w.day).n(0, Math.sqrt(m * z * (1 - z)))), 0, m); }
+  return { yes, no: n - yes, ok: n > 0 && 2 * yes > n };
+}
+/** Egy nagyváros rendeletének elmozdítása a városvezetés kezdeményezésére (a tanács szavazatáról a hívó gondoskodik); a negyedéves lépés onnan húzza vissza a városvezetés és a választók szokásos egyensúlya felé. Hamis, ha nincs érdemi változás. */
+export function steer(w: World, place: number, d: number, to: number, why: string[], src?: 'user'): boolean {
+  const us = usOf(w), c = us.loc.city[place]; if (!c || !CITY_DIMS[d] || !(to >= 0 && to <= 1)) return false; const a = ordinanceAt(us, place, d, ''), v = ordinanceGoal(w, place, d, to); if (Math.abs(v - a) < STEER_MIN) return false; turn(w, place, d, v - a); count(w, 'lo.steer');
+  usLog(w, { k: 'lo.ord', lv: 'L', u: 'pl:' + place, t: `Új városi rendelet: ${nameOfDim(d)}.`, why, fx: [`a terület állása ${num(a, 2)} → ${num(v, 2)} (0–1)`], ...(src ? { src } : {}), wt: 0.3 }); return true;
 }
 /** A tanács kiigazítása tartós hiánynál: a városvezetés iránya szerint adóemelés vagy kiadáscsökkentés (adóemelés csak ott, ahol a tagállam nem korlátozza). Visszaadja az egyenleg javulását. */
 function austerity(w: World, i: number, hit: number, bal: number, capped: boolean): number {

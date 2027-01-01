@@ -4,10 +4,11 @@
  * A kitalált nevek sorsolása (people.ts: usName) elveti azt a nevet, amelynek kulcsa itt szerepel. A kulcs a becenevek osztályát és a vezetéknevet tartalmazza,
  * így a „Mike” és a „Michael” alak, a középső név, a kezdőbetű és az utótag nem jelent kibúvót. A halmaz napoktól független: a kezdőnap után hivatalba lépő
  * dokumentált személy nevét sem kaphatja kitalált szereplő.
+ * A csomag neveihez a motor saját névkészlete is társul (`alsoReal`): más ország vezetőinek és a magyar közszereplőknek a neve ugyanígy kizárt.
  * A készlet az első kérdéskor épül fel a csomagból (egyszer folyamatonként); az állapotba semmi nem kerül belőle.
  */
 import { realNames } from './data.ts';
-import { nameKey } from './namekey.ts';
+import { nameFull, nameKey } from './namekey.ts';
 
 /**
  * A 2026-os szövetségi és kormányzóválasztás jelöltjeinek kulcsai a dokumentált eredménylistákból (a kutatási anyag körzetenkénti és tagállami táblái), akiket az adatcsomag nem tartalmaz.
@@ -85,13 +86,32 @@ const CANDIDATES_2026 = (
 const LEGAL_NAMES = ['James Vance', 'Rafael Cruz', 'Addison McConnell', 'Bernard Sanders', 'Dustin Johnson', 'Earl Carter', 'Charles Roy', 'Joseph Arrington', 'James Hill', 'Harold Rogers',
   'Nimarata Haley', 'Robert O\'Rourke', 'Jay Pritzker', 'Glenn Thompson', 'Kashyap Patel', 'Willard Romney', 'Piyush Jindal', 'Richard DeWine', 'John Bush', 'John Ossoff', 'Christopher Sununu'];
 
-let set: Set<string> | null = null;
-function real(): Set<string> {
+/** A motor saját valós névkészlete: a világ vezetői (név szerint, névkulccsal hasonlítva) és a magyar közszereplők (magyar névsorrend: csak a teljes név egyezése számít, mindkét sorrendben). */
+export interface EngineNames { world: Iterable<string>; hu: Iterable<string> }
+let set: Set<string> | null = null, all: Set<string> | null = null, full: Set<string> = new Set(), more: (() => EngineNames) | null = null;
+/**
+ * A motor névkészletének bekötése (link.ts a betöltésekor hívja): kitalált amerikai szereplő más ország valós politikusának nevét sem viselheti. Alapfájl a motor más moduljait nem importálhatja, ezért a készlet függvényként érkezik,
+ * és az első kérdéskor olvassuk ki.
+ */
+export function alsoReal(f: () => EngineNames): void { more = f; all = null; }
+/** Az adatcsomag neveinek, a 2026-os jelölteknek és az anyakönyvi alakoknak a kulcsai. */
+function pack(): Set<string> {
   if (!set) { set = new Set(); for (const n of realNames()) { const k = nameKey(n); if (k) set.add(k); } for (const k of CANDIDATES_2026) if (k) set.add(k); for (const n of LEGAL_NAMES) set.add(nameKey(n)); }
   return set;
 }
-/** Egyezik-e a név (kulcs szerint) az adatcsomag valamelyik valós személyének nevével. Kulcs nélküli (üres, egyetlen szóból álló) névre hamis. */
-export function isRealName(name: string): boolean { const k = nameKey(name); return k !== '' && real().has(k); }
+function real(): Set<string> {
+  if (!all) {
+    all = new Set(pack()); full = new Set(); const E = more?.(); for (const n of E?.world ?? []) { const k = nameKey(n); if (k) all.add(k); }
+    for (const n of E?.hu ?? []) { const f = nameFull(n), i = f.indexOf(' '); if (i > 0) { full.add(f); full.add(f.slice(i + 1) + ' ' + f.slice(0, i)); } }
+  }
+  return all;
+}
+/** Egyezik-e a név (kulcs szerint) az adatcsomag valamelyik valós személyének vagy jelöltjének nevével (a motor általános szereplőinek szűrője: link.ts). */
+export function isPackName(name: string): boolean { const k = nameKey(name); return k !== '' && pack().has(k); }
+/** Egyezik-e a név kulcs szerint az adatcsomag vagy a világ vezetőinek nevével: a szövegrészletek és a szavankénti összevetés (beírt név, naplószöveg) próbája; a gyakori magyar névpárok itt nem számítanak. */
+export function isKeyedName(name: string): boolean { const k = nameKey(name); return k !== '' && real().has(k); }
+/** Egyezik-e a név (kulcs szerint) valós személy nevével: az adatcsomagé, a világ vezetőié vagy a magyar közszereplőké. Kulcs nélküli (üres, egyetlen szóból álló) névre hamis. */
+export function isRealName(name: string): boolean { const k = nameKey(name); return k !== '' && (real().has(k) || full.has(nameFull(name))); }
 /** A szűrő különböző névkulcsainak száma. */
 export function realNameCount(): number { return real().size; }
 const WORD = "[A-ZÀ-ÖØ-ÞŐŰ][\\p{L}'’]*(?:-[A-ZÀ-ÖØ-ÞŐŰ][\\p{L}'’]*)*\\.?";
@@ -107,7 +127,7 @@ export function realNameIn(text: string): string | null {
     const t = m[0].replace(/-\p{Ll}+$/u, '').split(/\s+/);
     for (let i = 0; i < t.length - 1; i++) for (let j = i + 1; j < Math.min(t.length, i + 4); j++) {
       const head = t.slice(i, j).join(' ') + ' ', last = t[j].replace(/\.$/, '');
-      for (let k = 0; k <= SUFFIX_MAX && last.length - k >= 3; k++) { const n = head + last.slice(0, last.length - k); if (isRealName(n)) return n; }
+      for (let k = 0; k <= SUFFIX_MAX && last.length - k >= 3; k++) { const n = head + last.slice(0, last.length - k); if (isKeyedName(n)) return n; }
     }
   }
   return null;

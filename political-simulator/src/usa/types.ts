@@ -630,7 +630,7 @@ export interface UsChoice { d: number; k: 'vote' | 'sign' | 'nom' | 'budget' | '
 /**
  * A játékos és a homokozó parancsai (career.ts, sandbox.ts: usExec). Valós személyt célzó parancs, valós személy más tisztségbe ültetése vagy pártjának módosítása mindig elutasítva.
  * Pálya: `start` (kitalált szereplő létrehozása, vagy `pid` megadásával egy meglévő kitalált személy átvétele; `as`: `seat` egy testületi helyen, `run` jelöltként az `of` tisztség következő választásán; `of` nélkül a szint első betölthető helyén),
- * `effort`, `run` (indulás egy tisztségért), `withdraw`, `choose` (a függő döntés; `ref`: a várakozó ügyek egyike), `sponsor` (javaslat egy területen), `stance` (végrehajtó tisztségben: napirendi cél), `current` (áramlat választása),
+ * `effort`, `run` (indulás egy tisztségért), `withdraw`, `choose` (a függő döntés; `ref`: a várakozó ügyek egyike), `sponsor` (javaslat egy területen), `stance` (végrehajtó tisztségben: napirendi cél; nagyváros polgármesterénél rendeleti kezdeményezés, ott `dom` a rendeleti terület sorszáma, local.ts: CITY_DIMS), `current` (áramlat választása),
  * `switch` (pártváltás), `found` (pártalapítás), `retire`.
  * Homokozó (`sb-`): szabály átírása; kitalált személy ültetése egy helyre (`pid`: meglévő kitalált személy); párt irányának és szervezettségének, áramlat súlyának, lendületének és irányának állítása; országos hangulat és tagállami pártállás
  * eltolása; az elnöki hivatal megítélésének és a gazdaság pillanatnyi állapotának állítása; esemény kiváltása (sandbox.ts: SB_EVENTS; `of`: tisztség, `sub`: az esemény tárgya); új párt; tagállami felvétel kezdeményezése.

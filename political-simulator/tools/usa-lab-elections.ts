@@ -19,21 +19,24 @@ import { RUNG, kindOf } from '../src/usa/office.ts';
 import { holder, officesOf, tallyStates } from '../src/usa/seats.ts';
 import { isReal } from '../src/usa/log.ts';
 import { benchmarks, governorPartyAt } from '../src/usa/data.ts';
+import { compact } from '../src/usa/elect-federal.ts';
+import { fedRule } from '../src/usa/rules.ts';
 import { live, majors, dist } from '../src/usa/parties.ts';
 
 /** Egy választási nap mérése a hivatalba lépések után (a második fordulókkal és az újraszámlálásokkal együtt). */
-interface Cyc {
+export interface Cyc {
   y: number; k: string; pres: string; pid: number; ap: number; two: number; dem: number; h: Record<string, number>; s: Record<string, number>; to: number; inc: number[]; fl: number[]; open: number; unc: number; close: number; enpV: number; enpS: number; oth: number;
   prim: number[]; ev?: Record<string, number>; pv?: Record<string, number>; stm?: number[]; sen?: [number, number][]; gov?: Record<string, number>; tri?: Record<string, number>; ch?: Record<string, number>; third: number;
+  /** elnökválasztás: a kollégium egymaga dönt-e (1), vagy az országos szavazatot előíró szabály, illetve hatályos megállapodás (0) */ col?: 0 | 1;
 }
 /** Új (kitalált) tisztségviselő: év, fajta, a korábban viselt legmagasabb tisztség foka (−1: nem volt), életkora. */
-type Newcomer = [number, string, number, number];
-interface Run { seed: string; years: number; ms: number; cyc: Cyc[]; odd: { y: number; gov: number }[]; real: [number, number][]; news: Newcomer[]; tri: [number, number, number][]; par: [number, number, number, number, number][]; s: Record<string, number>; bad: string[]; bytes: number; jan1: number }
+export type Newcomer = [number, string, number, number];
+export interface Run { seed: string; years: number; ms: number; cyc: Cyc[]; odd: { y: number; gov: number }[]; real: [number, number][]; news: Newcomer[]; tri: [number, number, number][]; par: [number, number, number, number, number][]; s: Record<string, number>; bad: string[]; bytes: number; jan1: number }
 const TRACK = ['H', 'S', 'G', 'LG', 'AG', 'SS', 'M'] as const;
 
-/** Egy mag futása. */
-export function measure(seed: string, years: number): Run {
-  const w: World = newGame({ seed, mode: 'observer', country: 'HUN' }); initUs(w); const us: UsState = w.us!, t0 = performance.now(), y0 = ymd(w.day).y;
+/** Mérő egy már létrehozott világhoz: `day` minden lépés után hívandó, `end` lezárja a mérést. Csak olvas, ezért bármely léptetéshez hozzáköthető. */
+export function electionMeter(w: World, seed: string, years: number): { day: () => void; end: () => Run } {
+  const us: UsState = w.us!, t0 = performance.now();
   const R: Run = { seed, years, ms: 0, cyc: [], odd: [], real: [], news: [], tri: [], par: [], s: {}, bad: [], bytes: 0, jan1: 0 }, seen = new Set<string>(); let prim0 = [0, 0];
   const who = new Map<string, string>(), offices = (): string[] => TRACK.flatMap((k) => officesOf(us, k)), scan = (first: boolean): void => {
     let n = 0, r = 0; for (const of of offices()) {
@@ -42,23 +45,29 @@ export function measure(seed: string, years: number): Run {
     }
     if (ymd(w.day).m === 2) R.real.push([ymd(w.day).y, r / n]);
   };
-  scan(true); const end = w.day + Math.round(years * 365.25);
-  const c: { day: number; pres: string; pid: number; ap: number; sen: [number, number][] }[] = [];
-  while (w.day < end) {
-    labStep(w); const t = ymd(w.day), last = us.el.hist.at(-1), T = us.env.top;
-    if (last && last.d === w.day && last.k !== 'sp') c.push({ day: w.day, pres: us.fed.pres.p, pid: us.env.pid, ap: us.env.ap, sen: us.nx.filter((e) => e.of.startsWith('S:') && e.m !== undefined).map((e) => [us.st.findIndex((u) => u.id === e.of.slice(2, 4)), e.p === T[0] ? e.m! : e.p === T[1] ? -e.m! : 0]) });
-    if (t.d !== 1) continue; const size = JSON.stringify(us).length; R.bytes = Math.max(R.bytes, size); if (t.m === 1) R.jan1 = Math.max(R.jan1, size);
+  scan(true);
+  const c: { day: number; col: 0 | 1; pres: string; pid: number; ap: number; sen: [number, number][] }[] = [];
+  const day = (): void => {
+    const t = ymd(w.day), last = us.el.hist.at(-1), T = us.env.top;
+    if (last && last.d === w.day && last.k !== 'sp') c.push({ day: w.day, col: fedRule(w, 'ec.mode') === 'npv' || compact(w).on ? 0 : 1, pres: us.fed.pres.p, pid: us.env.pid, ap: us.env.ap, sen: us.nx.filter((e) => e.of.startsWith('S:') && e.m !== undefined).map((e) => [us.st.findIndex((u) => u.id === e.of.slice(2, 4)), e.p === T[0] ? e.m! : e.p === T[1] ? -e.m! : 0]) });
+    if (t.d !== 1) return; const size = JSON.stringify(us).length; R.bytes = Math.max(R.bytes, size); if (t.m === 1) R.jan1 = Math.max(R.jan1, size);
     if (t.m === 2) {
       scan(false); const g = tallyStates(us).tri; R.tri.push([t.y, g[T[0]] ?? 0, g[T[1]] ?? 0]); const [a, b] = majors(us), cu = (p: typeof a): number => enp(p.cur.filter((x) => x.end === undefined).map((x) => x.w)); R.par.push([t.y, live(us).length, Math.round(100 * cu(a)) / 100, Math.round(100 * cu(b)) / 100, Math.round(1000 * dist(a.pos, b.pos)) / 1000]);
       for (const m of validate(w)) { const k = m.replace(/\d+/g, '#'); if (!seen.has(k) && R.bad.length < 20) { seen.add(k); R.bad.push(iso(w.day) + ' ' + m); } }
       for (const x of c.splice(0)) {
         const h = us.el.hist.find((q) => q.d === x.day); if (!h) continue; if (h.k === 'odd') { R.odd.push({ y: h.y, gov: h.fl?.[2] ?? 0 }); continue; } const hv = h.hv!, A = hv[T[0]] ?? 0, B = hv[T[1]] ?? 0, S = us.log.s, now = [S['race.prim.H'] ?? 0, S['race.run.H'] ?? 0];
         const o: Cyc = { y: h.y, k: h.k, pres: x.pres, pid: x.pid, ap: x.ap, two: A / (A + B), dem: T[0] === 'USA-0' ? 1 : 0, h: h.h!, s: h.s!, to: h.to!, inc: h.inc!, fl: h.fl!, open: h.open!, unc: h.unc!, close: h.close!, enpV: h.enp!, enpS: enp(Object.values(h.h!)), oth: 1 - A - B, prim: [now[0] - prim0[0], now[1] - prim0[1]], gov: h.gov, tri: h.tri, ch: h.ch, third: Object.keys(h.h!).filter((p) => !T.includes(p)).reduce((n, p) => n + h.h![p], 0), sen: x.sen };
-        prim0 = now; if (h.k === 'pres') { o.pv = h.pv; if (h.ev) o.ev = h.ev; o.stm = Array.from(decQ('cyc.stm', h.stm!), (v) => Math.round(v * 1e4) / 1e4); } R.cyc.push(o);
+        prim0 = now; if (h.k === 'pres') { o.col = x.col; o.pv = h.pv; if (h.ev) o.ev = h.ev; o.stm = Array.from(decQ('cyc.stm', h.stm!), (v) => Math.round(v * 1e4) / 1e4); } R.cyc.push(o);
       }
     }
   }
-  void y0; R.s = us.log.s; R.ms = Math.round(performance.now() - t0); return R;
+  const end = (): Run => { R.s = us.log.s; R.ms = Math.round(performance.now() - t0); return R; };
+  return { day, end };
+}
+/** Egy mag futása a mérőkörnyezetben. */
+export function measure(seed: string, years: number): Run {
+  const w: World = newGame({ seed, mode: 'observer', country: 'HUN' }); initUs(w); const m = electionMeter(w, seed, years), end = w.day + Math.round(years * 365.25);
+  while (w.day < end) { labStep(w); m.day(); } return m.end();
 }
 
 // ---------------------------------------------------------------- összesítés
@@ -67,9 +76,11 @@ const cor = (a: readonly number[], b: readonly number[]): number => { const x = 
 const med = (a: readonly number[]): number => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (s[(n - 1) >> 1] + s[n >> 1]) / 2 : NaN; };
 const pc = (x: number, d = 1): string => (100 * x).toFixed(d) + '%', nm = (x: number, d = 1): string => x.toFixed(d);
 
-export function report(runs: readonly Run[]): string {
+/** Egy mutató sora: a mért érték szövege, a dokumentált mérce, az elfogadási sáv és hogy a sávban van-e (`undefined`: nincs sáv). A tools/usa-montecarlo.ts magonként is kiszámolja. */
+export interface Row { name: string; v: string; doc: string; band: string; ok?: boolean }
+export function report(runs: readonly Run[], rows?: Row[]): string {
   const out: string[] = [], B = benchmarks() as unknown as { house: Record<string, number>; senate: Record<string, number>; midterm: Record<string, number>; presStates: { states_flipped_mean: number; national_swing_abs_mean: number; byYear: { state_swing_sd_around_national: (number | null)[] }; lagCorr: { lag: number[]; mean: number[] } }; senatePresCorr: { period_mean: number[] } };
-  const all = runs.flatMap((r) => r.cyc), sum = (f: (c: Cyc) => number): number => all.reduce((s, c) => s + f(c), 0), row = (name: string, v: string, doc: string, band: string, ok?: boolean): void => { out.push(`${name.padEnd(62)}${v.padStart(24)}${doc.padStart(18)}${band.padStart(16)}${ok === undefined ? '' : ok ? '  rendben' : '  SÁVON KÍVÜL'}`); }, within = (x: number, a: number, b: number): boolean => x >= a && x <= b;
+  const all = runs.flatMap((r) => r.cyc), sum = (f: (c: Cyc) => number): number => all.reduce((s, c) => s + f(c), 0), row = (name: string, v: string, doc: string, band: string, ok?: boolean): void => { rows?.push({ name: name.trim(), v, doc, band, ...(ok === undefined ? {} : { ok }) }); out.push(`${name.padEnd(62)}${v.padStart(24)}${doc.padStart(18)}${band.padStart(16)}${ok === undefined ? '' : ok ? '  rendben' : '  SÁVON KÍVÜL'}`); }, within = (x: number, a: number, b: number): boolean => x >= a && x <= b;
   out.push('mutató'.padEnd(62) + 'mért'.padStart(24) + 'dokumentált'.padStart(18) + 'sáv'.padStart(16));
   const reH = sum((c) => c.inc[1]) / sum((c) => c.inc[0]), reS = sum((c) => c.inc[3]) / sum((c) => c.inc[2]), seats = 435 * all.length, fl = sum((c) => c.fl[0]) / seats, un = sum((c) => c.unc) / seats;
   row('képviselők újraválasztása (indulók)', pc(reH), pc(B.house.inc_reelect_rate_all), '90–97%', within(reH, 0.9, 0.97)); row('nyitott képviselőházi helyek', pc(sum((c) => c.open) / seats), pc(B.house.open_seat_share_mean), '8–14%', within(sum((c) => c.open) / seats, 0.08, 0.14));
@@ -99,7 +110,8 @@ export function report(runs: readonly Run[]): string {
   const ssd = P.flatMap((p) => p.map((x) => 100 * sd(x))); row('tagállamok közti szórás (pont)', `${nm(mean(ssd))} (${nm(Math.min(...ssd))}–${nm(Math.max(...ssd))})`, '7,7–12,7', '7,5–13', within(mean(ssd), 7.5, 13));
   const keep: number[] = [], flips = P.flatMap((p) => p.slice(1).map((x, i) => x.filter((v, s) => v > 0.5 !== p[i][s] > 0.5).length)); for (const p of P) for (let i = 0; i + 12 < p.length; i += 4) { const W = p.slice(i, i + 13); keep.push(W[0].filter((_, s) => W.every((x) => x[s] > 0.5 === W[0][s] > 0.5)).length); }
   if (keep.length) row('48 év alatt változatlan elnökválasztási győztesű tagállam (medián)', nm(med(keep), 0), '–', '≤ 30', med(keep) <= 30); row('pártot váltó tagállamok elnökválasztásonként', nm(mean(flips)), nm(B.presStates.states_flipped_mean), '–');
-  const pr = all.filter((c) => c.pv && c.ev), top = (o: Record<string, number>): string => Object.keys(o).sort((a, b) => o[b] - o[a] || (a < b ? -1 : 1))[0], split = pr.filter((c) => top(c.pv!) !== top(c.ev!)).length; row('elektori és országos győztes eltérése', `${split} / ${pr.length}`, '4 / 50 (1828–)', '–'); row('kongresszusi döntés az elnökről', String(runs.reduce((s, r) => s + (r.s['ec.cont'] ?? 0), 0)), '2 (1800, 1824)', '–');
+  const pr = all.filter((c) => c.pv && c.ev), top = (o: Record<string, number>): string => Object.keys(o).sort((a, b) => o[b] - o[a] || (a < b ? -1 : 1))[0], split = pr.filter((c) => top(c.pv!) !== top(c.ev!)).length; row('elektori és országos győztes eltérése', `${split} / ${pr.length}`, '4 / 50 (1828–)', '–');
+  const own = pr.filter((c) => c.col === 1); if (pr.some((c) => c.col !== undefined)) row('ugyanez a kollégium egyedüli döntésével (országos szavazást előíró szabály vagy megállapodás nélkül)', `${own.filter((c) => top(c.pv!) !== top(c.ev!)).length} / ${own.length}`, '4 / 50 (1828–)', '–'); row('kongresszusi döntés az elnökről', String(runs.reduce((s, r) => s + (r.s['ec.cont'] ?? 0), 0)), '2 (1800, 1824)', '–');
   const wins = pr.filter((c) => top(c.ev!) === 'USA-0').length; row('az első párt elnökválasztási győzelmei', `${wins} / ${pr.length}`, '–', '–');
   const co = all.filter((c) => c.stm && c.sen && c.sen.length > 5).map((c) => { const q = c.sen!.filter((x) => x[0] < 51); return cor(q.map((x) => x[1]), q.map((x) => c.stm![x[0]])); }); row('szenátusi–elnöki tagállami korreláció', nm(mean(co), 3), B.senatePresCorr.period_mean.map((x) => nm(x, 2)).join('–'), '0,3–0,9', within(mean(co), 0.3, 0.9));
   row('pártok effektív száma: szavazatok / helyek (Képviselőház)', `${nm(mean(all.map((c) => c.enpV)), 2)} / ${nm(mean(all.map((c) => c.enpS)), 2)}`, '–', '–'); row('egyéb pártok szavazataránya a képviselőházi választásokon', pc(mean(all.map((c) => c.oth))), nm(B.house.other_party_vote_share_mean, 1) + '%', '–'); row('harmadik pártok és függetlenek képviselőházi helyei ciklusonként', nm(mean(all.map((c) => c.third)), 2), '–', '–');
@@ -108,6 +120,11 @@ export function report(runs: readonly Run[]): string {
   const rl = new Map<number, number[]>(); for (const r of runs) for (const [y, v] of r.real) { const a = rl.get(y); if (a) a.push(v); else rl.set(y, [v]); } out.push('valós személyek aránya a követett tisztségekben: ' + [...rl].filter(([y]) => y < 2048 && (y - 2027) % 2 === 0).map(([y, v]) => `${y}: ${pc(mean(v), 0)}`).join(', '));
   const spl = runs.reduce((s, r) => s + (r.s['par.split'] ?? 0), 0), yrs = runs.reduce((s, r) => s + r.years, 0), top8 = runs.filter((r) => r.cyc.some((c) => c.third >= 0.05 * 435)).length;
   row('kiválások a nagy pártokból (száz évre)', nm((100 * spl) / yrs), '4,3 (1860–2024)', '–'); row('futások, amelyekben harmadik erő a helyek 5%-át elérte', `${top8} / ${runs.length}`, '–', '–');
+  const late = runs.flatMap((r) => r.par.slice(Math.floor(r.par.length / 2)).flatMap((p) => [p[2], p[3]])), spans: number[][] = [[0, 20], [20, 40], [40, 60], [60, 80], [80, 101]], inSpan = (r: Run, [a, b]: number[]): Run['par'] => { const y0 = r.par[0]?.[0] ?? 0; return r.par.filter((p) => p[0] - y0 >= a && p[0] - y0 < b); };
+  row('áramlatok effektív száma a futások második felében', `${nm(med(late), 2)}`, '–', '2–4', within(med(late), 2, 4));
+  row('programtávolság 20 évenként', spans.flatMap((s) => { const v = runs.flatMap((r) => inSpan(r, s).map((p) => p[4])); return v.length ? [nm(mean(v), 3)] : []; }).join(' | '), 'pártmediánok 1947 óta: a mai érték 54–100%-a', '–');
+  const wide = runs.filter((r) => { const q = r.par.filter((p) => p[0] - r.par[0][0] >= 20).map((p) => p[4]); return q.length > 0 && Math.max(...q) >= r.par[0][4]; }).length, grew = runs.filter((r) => { const q = r.par.map((p) => p[4]); let lo = q[0], up = 0; for (const v of q) { lo = Math.min(lo, v); up = Math.max(up, v - lo); } return up >= 0.05; }).length;
+  row('futások, amelyekben a távolság 20 év után újra eléri a kezdőnapit | valamikor legalább 0,05-dal nő', `${wide} | ${grew} / ${runs.length}`, '–', '–');
   const cu = runs.flatMap((r) => r.par.map((p) => [p[2], p[3]])).flat(), pd = runs.flatMap((r) => r.par.map((p) => p[4])); row('áramlatok effektív száma nagy pártonként', `${nm(med(cu), 2)}`, '–', '2–4', within(med(cu), 2, 4)); row('a két nagy párt programtávolsága (legkisebb–legnagyobb)', `${nm(mean(pd), 3)} (${nm(Math.min(...pd), 3)}–${nm(Math.max(...pd), 3)})`, '–', '–');
   out.push(`futások: ${runs.map((r) => `${r.seed} ${r.years} év ${(r.ms / 1000).toFixed(0)} s, ${r.cyc.length} választás, legnagyobb állapot ${r.bytes}, január 1-jén ${r.jan1} bájt, ellenőrzési hibafajta ${r.bad.length}`).join('\n         ')}`); for (const r of runs) for (const b of r.bad) out.push(`  ${r.seed}: ${b}`);
   return out.join('\n');

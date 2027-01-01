@@ -17,7 +17,7 @@ import { checker } from './check.ts';
 import { note, on } from './hooks.ts';
 import { usLog } from './log.ts';
 import { parseOffice, USPS, type OfficeKind, type OfficeRef } from './office.ts';
-import { usOf, yearOf } from './util.ts';
+import { usOf, yearOf, type Basis } from './util.ts';
 
 declare module './types.ts' { interface UsExt { rules?: Record<string, number> } }
 
@@ -537,6 +537,19 @@ export function raceRules(w: World, of: OfficeKey): RaceRules {
 }
 /** Az előválasztás kódja a modell fajtáira: `m` (zárt, de a párt beengedheti a párton kívülieket) és `s` egyaránt félig zárt – a pártonkénti döntést a modell nem követi. */
 const primOf = (c: string): RaceRules['prim'] => (c === 'c' ? 'closed' : c === 'm' || c === 's' ? 'semi' : c === 't2' ? 'top2' : c === 't4' ? 'top4' : c === 'j' ? 'none' : 'open');
+
+/** Egy szabálycella eredete: ellenőrizetlen cella és a csak a szimulációban értelmezett szabály alapértéke modellfeltevés. */
+export function cellBasis(w: World, scope: number, key: string): Basis { const i = ruleInfo(w, scope, key as StKey & FedKey); return i.src === 'sim' ? 'sim' : i.grade === 'u' ? 'asm' : i.src === 'est' ? 'est' : 'doc'; }
+const WEAK: readonly Basis[] = ['doc', 'est', 'asm', 'sim'];
+/** Több eredet közül a leggyengébb. */
+const weakest = (L: readonly Basis[]): Basis => L.reduce((a, b) => (WEAK.indexOf(b) > WEAK.indexOf(a) ? b : a), 'doc' as Basis);
+/** A `raceRules` mezőinek eredete: a mezőt meghatározó szabálycellák legbizonytalanabbika. A pártonkívüli megyei és tanügyi tisztségek köre, az elnökválasztás egysége és a helyi testületek jelölése modellfeltevés. A `raceRules` változásakor ezt is igazítani kell. */
+export function raceRulesBasis(w: World, of: OfficeKey): Record<keyof RaceRules, Basis> {
+  const r = parseOffice(of), st = stateOf(r); if (st < 0) return { gen: 'asm', prim: 'asm', primRunoff: 'asm', runoffThr: 'asm', partisan: 'doc', fusion: 'asm', sore: 'asm', seats: 'doc' };
+  const cells = (...L: string[]): Basis => weakest(L.map((k) => cellBasis(w, st, k))), x = raceRules(w, of), local = LOCAL.has(r.k), leg = r.k === 'SU' || r.k === 'SL', prim = r.k === 'S' ? 'prim.type.sen' : r.k === 'H' || r.k === 'D' ? 'prim.type.house' : 'prim.type', sys = r.k === 'H' ? cellBasis(w, -1, 'house.sys') === 'sim' : leg && cellBasis(w, st, 'leg.sys') === 'sim';
+  const partisan: Basis = r.k === 'M' || r.k === 'CC' ? cells('muni.part') : r.k === 'SB' ? cells('sb.part') : leg ? cells('leg.np') : local || r.k === 'SP' ? 'asm' : 'doc', gen: Basis = sys ? 'sim' : !x.partisan ? weakest([partisan, 'asm']) : local ? weakest([cells(prim), 'asm']) : cells('rcv', 'gen.runoff', 'gen.runoff.scope', prim), Q: Basis = !x.partisan ? weakest([partisan, 'asm']) : r.k === 'SB' || r.k === 'CC' ? 'asm' : cells(prim);
+  return { gen, prim: Q, primRunoff: x.prim === 'open' || x.prim === 'closed' || x.prim === 'semi' ? cells('prim.runoff') : Q, runoffThr: gen, partisan, fusion: cells('fusion'), sore: cells('sore'), seats: sys ? 'sim' : local ? 'asm' : 'doc' };
+}
 
 // ---------------------------------------------------------------- események és ellenőrzők
 on('init', 'rules', (w) => { const us = usOf(w); us.evo.ru = {}; for (const u of us.st) { u.ru = {}; delete u.lock; } });

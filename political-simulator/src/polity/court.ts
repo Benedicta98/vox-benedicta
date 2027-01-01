@@ -15,6 +15,7 @@
  *  – A tíz mutatót ez a modell csak az `add` függvénnyel mozgatja (regime.ts), megnevezett okkal; a rezsimbesorolás továbbra is a mutatókból következik.
  */
 import { isResidual } from '../world/residual.ts';
+import { isNation } from '../usa/util.ts';
 import type { Bloc, Country, Court, Pol, PolityEvent, World } from '../world/types.ts';
 import type { Gov } from './regime.ts';
 import { Rng } from '../core/rng.ts';
@@ -273,7 +274,7 @@ export function courtElection(w: World, c: Country, o: { change: boolean; foundi
  * mint a választás előtt; az ellenzéki többség nyomást jelent (reformkövetelés, kormányátalakítás). Igaz értéknél a hívó nem cserél kormányt.
  */
 export function palaceGov(w: World, c: Country, wasGov: string[]): boolean {
-  const P = c.pol; if (!P?.unel || (P.tr && !P.tr.low) || c.id === w.focus) return false;
+  const P = c.pol; if (!P?.unel || (P.tr && !P.tr.low) || isNation(w, c.id)) return false;
   let opp = 0, tot = 0; for (const p of c.parties) { p.inGov = wasGov.includes(p.id); tot += p.seats; if (!p.inGov) opp += p.seats; }
   const share = tot ? opp / tot : 0, rc = P.rc; if (rc) rc.ch = r4(share);
   if (share > 0.5 && rc) bump(rc, 'chamber');

@@ -16,7 +16,7 @@
  * A `crisis` értesítés kulcsa kívülről `<fajta>:<hivatkozás>` (nyitás), `<fajta>-end:…` vagy `end:<fajta>` (az ok megszűnt); a puszta `<fajta>` ennek a modulnak a saját jelzése.
  */
 import type { PartyId, World } from '../world/types.ts';
-import { CAPS, type UsAdmission, type UsAmendment, type UsChamber, type UsCrisis, type UsCycle, type UsEvoEvent, type UsMeasure, type UsMovement, type UsState } from './types.ts';
+import { CAPS, type UsAdmission, type UsAmendment, type UsChamber, type UsCrisis, type UsCycle, type UsEvoEvent, type UsMeasure, type UsParty, type UsMovement, type UsState } from './types.ts';
 import { dpow } from '../core/dmath.ts';
 import { ymd } from '../core/calendar.ts';
 import { nextDue, schedule, unschedule } from './calendar.ts';
@@ -25,12 +25,12 @@ import { NONPART, decQ, idAt } from './cols.ts';
 import * as D from './data.ts';
 import { note, on } from './hooks.ts';
 import { count, entries, int, num, pct, pp, usLog } from './log.ts';
-import { DC, USPS, stOf } from './office.ts';
+import { DC, USPS, kindOf, stOf } from './office.ts';
 import { clamp, clamp01, expit, keys, logit, r4, rngFor, usOf, usRng, yearOf } from './util.ts';
 import { congressStart, electionDay, fedNum, fedRule, inaugurationDay, ruleLabelOf, ruleOk, setRule, stNum, stRule, type FedKey, type StKey } from './rules.ts';
 import { admitSeats, holder, senIdx } from './seats.ts';
 import { isFict } from './people.ts';
-import { caucusWith, currents, dist, label, live, majors, party as partyRow, permissive, pushCurrent, statePos } from './parties.ts';
+import { caucusWith, currents, dist, label, live, majors, party as partyRow, permissive, polarisation, pushCurrent, statePos } from './parties.ts';
 import { DOMAIN_AXES, baseline, nudge, question, relLean } from './voters.ts';
 import { college, compact, cycleOf, federalControl, isPresYear } from './elect-federal.ts';
 import { stateElectionDay } from './elect-state.ts';
@@ -115,8 +115,14 @@ const ADM_POP = 500_000;
 const MV_THR = 0.36, MV_H = 0.12, MV_K = 0.05, MV_END = 0.12;
 /** Egy mozgalom kezdeményezésének havi esélye teljes erőnél. Modellfeltevés; mérce (közismert, nincs az adatcsomagban): 2018 és 2024 között nagyjából évi egy-két tagállami választási reform-kezdeményezés jutott szavazásig. */
 const MV_BALLOT = 0.05;
-/** A normák állományának visszatérése az alapszintjéhez (felezési idő 10 év) és az alapszint. Modellfeltevés; mérce (a motor saját adatai, nem az amerikai csomag): a motor kezdőnapi intézményi mutatóinak lassú, évtizedes mozgása (V-Dem). */
-const NORM0 = 0.75, NORM_K = 0.0058, HEALTH_K = 0.03;
+/** A normák állományának közeledése a nyugalmi szintjéhez (`NORM_K`, felezési idő 10 év), illetve a két mért mutató havi simítása. Modellfeltevés; mérce (a motor saját adatai, nem az amerikai csomag): a motor kezdőnapi intézményi mutatóinak lassú, évtizedes mozgása (V-Dem). */
+const NORM_K = 0.0058, HEALTH_K = 0.03;
+/**
+ * A normák nyugalmi szintje az állapotból (`normRest`): `commit` a hatalmat gyakorló pártok demokratikus és jogállami elkötelezettségének, `trust` a közbizalomnak a súlya, `polar` a programok távolságának levonása a kezdőnapihoz mérve, `base` az
+ * állandó; `pres` az elnök pártjának súlya a képviselőházi helyarányokkal szemben. A válságok és a szabályváltozások közvetlenül a normákat mozdítják (`shift`). Modellfeltevés, a súlyokhoz dokumentált mérce nincs; az állandó úgy áll, hogy a
+ * kezdőnap 0,75 körül induljon (a többi mutatóval azonos nagyságrend).
+ */
+const NORM = { base: 0.28, commit: 0.6, trust: 0.2, polar: 0.15, pres: 0.4 } as const;
 /** Válság: az elhúzódó leállás napjai, a kiéleződés heti esélye (csak kitalált döntő tisztségviselőnél). A bírósági döntés megtagadása a federalism.ts állapotfüggő esélyével (`complyChance`) ér véget. Modellfeltevés; mérce: a dokumentált leállások 1–43 napja (a leghosszabb 76); a nyílt engedetlenség a Legfelsőbb Bíróság döntésével szemben tagállami szinten ritka (1957; közismert, nincs az adatcsomagban). */
 const SHUT_DAYS = 30, ESCAL = 0.06;
 
@@ -344,12 +350,19 @@ function stateRound(w: World, a: UsAmendment): void {
   if (2 * n0 < need && 2 * n >= need) usLog(w, { k: 'amend', lv: 'F', wt: 0.5, t: `Félúton az alkotmánymódosítás ${app ? 'kérelmezése' : 'megerősítése'}: ${a.t}.`, why: [`${n} tagállam hagyta jóvá, ${a.rej.length} elutasította (szükséges: ${need})`] });
   schedule(w, Math.min(w.day + 30, a.due), 'rat', a.id);
 }
+/**
+ * Az a nap, amikortól a szabály egyetlen félidőben lévő versenyt sem érint: az olyan szövetségi verseny utáni nap, amelyben az előválasztást (vagy az első fordulót) már megtartották, de a `day` napig nem dől el (jellemzően időközi választás vagy
+ * második forduló); ha nincs ilyen, 0. Ugyanaz az elv, mint a tagállami szabályoknál (states.ts: midRace). A választási rendszer a képviselőházi, a kampányfinanszírozás minden szövetségi versenyt érint.
+ */
+function midRace(w: World, key: string, day: number): number {
+  let d = 0; for (const r of usOf(w).el.races) { const k = kindOf(r.of); if (r.stg === 'field' || r.stg === 'done' || !(k === 'H' || (key === 'cfin' && (k === 'S' || k === 'D' || k === 'P'))) || !(r.stg === 'prun' || r.stg === 'run' || r.stg === 'rec' || r.c.some((c) => c.pr !== undefined))) continue; const e = Math.max(r.day, r.rd ?? 0, r.prd ?? 0, r.rc?.due ?? 0); if (e >= day && e + 1 > d) d = e + 1; } return d;
+}
 /** Hatálybalépés napja: futó választási évben a választás (elnöki szabálynál a beiktatás) utáni nap, így sem folyó verseny, sem futó megbízatás feltételei nem változnak közben. */
 export function effectiveDay(w: World, key: string): number {
   const y = yearOf(w.day), pres = key === 'ec.mode' || key === 'pres.limit' || key === 'ec.dc';
   if (pres) { const p = isPresYear(w, y) ? y : isPresYear(w, y - 1) && w.day <= inaugurationDay(w, y) ? y - 1 : 0; return p ? inaugurationDay(w, p + 1) + 1 : w.day; }
   if (key.startsWith('cong.limit')) return electionDay(y % 2 === 0 && electionDay(y) - w.day > 365 ? y : y % 2 === 0 ? y + 2 : y + 1) + 1; // a következő teljes ciklus választásán még a régi rend érvényes
-  if (key === 'house.sys' || key === 'cfin') return y % 2 === 0 && w.day <= electionDay(y) ? electionDay(y) + 60 : w.day;
+  if (key === 'house.sys' || key === 'cfin') { const d = y % 2 === 0 && w.day <= electionDay(y) ? electionDay(y) + 60 : w.day; return Math.max(d, midRace(w, key, d)); }
   return w.day;
 }
 /** Szabály életbe léptetése a hatálybalépés napján: azonnal, vagy naptári tétellel. */
@@ -460,7 +473,7 @@ function passStatute(w: World, m: UsMeasure): void {
   if (key === 'cloture.leg') shift(us, v === '1/2' ? -0.05 : 0.03); else if (key === 'scotus.size') shift(us, wider ? -0.12 : 0.04);
 }
 /** Elfogadott, később hatályos szabály életbe lépése. */
-function effective(w: World, key: string): void { const X = ext(usOf(w)), i = X.in.findIndex((e) => e[0] === key); if (i < 0) return; const [k, v, , ref] = X.in[i], why = X.inw[k] ?? [`a korábban elfogadott döntés (${ref}) hatálybalépése`]; X.in.splice(i, 1); delete X.inw[k]; setRule(w, -1, k as FedKey, v, why); }
+function effective(w: World, key: string): void { const X = ext(usOf(w)), i = X.in.findIndex((e) => e[0] === key); if (i < 0) return; { const late = key === 'house.sys' || key === 'cfin' ? midRace(w, key, w.day) : 0; if (late > w.day) { X.in[i] = [X.in[i][0], X.in[i][1], late, X.in[i][3]]; schedule(w, late, 'rat', 'rule:' + key); return; } } const [k, v, , ref] = X.in[i], why = X.inw[k] ?? [`a korábban elfogadott döntés (${ref}) hatálybalépése`]; X.in.splice(i, 1); delete X.inw[k]; setRule(w, -1, k as FedKey, v, why); }
 
 // ================================================================ a népszavazati megállapodás
 /** A tagállamok saját törvénnyel csatlakoznak a megállapodáshoz vagy lépnek ki belőle; a hatálybalépést az elektorszámok döntik el (elect-federal.ts: compact). Havonta a tagállamok ötöde kerül sorra az ülésszakban. */
@@ -592,7 +605,7 @@ function stepCrisis(w: World): void {
 
 // ================================================================ az intézmények állapota
 /** A demokratikus intézmények állapota a szimulációban 0…1 (a választások tisztasága, a hatalmi ágak egyensúlya, a normák betartása összesítve) – a link.ts ezt tükrözi a motor intézményi mutatóiba. */
-export function health(us: UsState): { v: number; parts: Record<string, number> } { const p = us.x?.evolution?.hp ?? { elect: 0.7, checks: 0.7, norms: NORM0 }; return { v: r4(0.35 * p.elect + 0.3 * p.checks + 0.35 * p.norms), parts: { ...p } }; }
+export function health(us: UsState): { v: number; parts: Record<string, number> } { const p = us.x?.evolution?.hp ?? { elect: 0.7, checks: 0.7, norms: 0.7 }; return { v: r4(0.35 * p.elect + 0.3 * p.checks + 0.35 * p.norms), parts: { ...p } }; }
 /** A részek célértékei a mért állapotból (egyenlő jellegű összetevők súlyozott átlaga; a súlyok modellfeltevések). */
 function healthAim(w: World): Record<string, number> {
   const us = usOf(w), X = ext(us), b = us.fed.bud, y = yearOf(w.day), e = us.el.ec; let days = b.shut ? w.day - b.shut.from : 0; for (const h of b.hist) if (h[0] >= y - 1) days += h[1];
@@ -604,7 +617,13 @@ function healthAim(w: World): Record<string, number> {
     norms: X.np,
   };
 }
-function stepHealth(w: World): void { const us = usOf(w), X = ext(us); X.np = r4(X.np + NORM_K * (NORM0 - X.np)); const a = healthAim(w), o = X.hp; X.hp = {}; for (const k of ['elect', 'checks', 'norms']) X.hp[k] = r4(o[k] + (k === 'norms' ? 1 : HEALTH_K) * (a[k] - o[k])); }
+/** A normák nyugalmi szintje 0…1: a kormányzó és a képviselőházi helyekkel bíró két vezető párt elkötelezettsége, a közbizalom és a programok távolsága szerint. */
+export function normRest(w: World): number {
+  const us = usOf(w), [a, b] = us.env.top.map((id) => us.par.find((p) => p.id === id)!), c = (p: UsParty): number => (p.sty[0] + p.sty[3]) / 2, pp = us.fed.pres.p; let h = 0, n = 0; for (const s of us.fed.hou) { const q = bloc(us, s.p); if (q > 0) h++; if (q) n++; }
+  const house = n ? (h * c(a) + (n - h) * c(b)) / n : (c(a) + c(b)) / 2, gov = us.fed.pres.h && bloc(us, pp) ? c(bloc(us, pp) > 0 ? a : b) : house;
+  return clamp(NORM.base + NORM.commit * (NORM.pres * gov + (1 - NORM.pres) * house) + NORM.trust * (1 - distrust(w)) - NORM.polar * (polarisation(us) / 0.925 - 1), 0.2, 0.95);
+}
+function stepHealth(w: World): void { const us = usOf(w), X = ext(us); X.np = r4(X.np + NORM_K * (normRest(w) - X.np)); const a = healthAim(w), o = X.hp; X.hp = {}; for (const k of ['elect', 'checks', 'norms']) X.hp[k] = r4(o[k] + (k === 'norms' ? 1 : HEALTH_K) * (a[k] - o[k])); }
 
 // ================================================================ események
 /** Az elnökválasztás lezárása után a kollégium mérőszámainak felvétele. */
@@ -617,7 +636,7 @@ function takeElection(w: World): void {
 /** A torzítás felvétele minden nagyobb tagállamra a hatályos beosztás szerint (a páratlan évek elején, az új Kongresszus idejére; census.ts egy menetben számolja). */
 function measureSkew(w: World): void { const us = usOf(w), X = ext(us); X.skp = us.env.top[0]; X.sk = us.st.map((u, st) => (u.k === 'state' && u.hs >= 5 ? r4(clamp(skew(w, us.geo.cd, st), -1, 1)) : 0)); }
 function fresh(w: World): Ext {
-  const us = usOf(w), X: Ext = { why: {}, na: 0, nm: 0, np: NORM0, hp: {}, ec: [], ac: [0.6, 0.15], sk: us.st.map(() => 0), skp: us.env.top[0], mut: {}, in: [], inw: {}, wait: [] }, dem = us.par.find((p) => p.id === us.env.top[0])?.code === 'D' ? 1 : -1;
+  const us = usOf(w), X: Ext = { why: {}, na: 0, nm: 0, np: r4(normRest(w)), hp: {}, ec: [], ac: [0.6, 0.15], sk: us.st.map(() => 0), skp: us.env.top[0], mut: {}, in: [], inw: {}, wait: [] }, dem = us.par.find((p) => p.id === us.env.top[0])?.code === 'D' ? 1 : -1;
   for (const y of D.LEAN_VOTE_YEARS) {
     if (electionDay(y) > us.d0) continue; const v = D.leanStateVotes(y), e = D.ecElection(y)!, nat = 2 * D.leanNationalShare(y) - 1, m = Array.from(v.d, (d, i) => (d + v.r[i] > 0 ? (d - v.r[i]) / (d + v.r[i]) : 0)), ev = (D.electorsByCensus(y >= 2024 ? 2020 : 2010) ?? []).slice(); while (ev.length < m.length) ev.push(0);
     X.ec.push([y, (e.candidates[e.winner].party === 'D') !== nat > 0 ? 1 : 0, r4(dem * tipBias(m, ev, nat)), us.env.top[0]]);

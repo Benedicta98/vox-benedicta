@@ -31,7 +31,7 @@ import { congressStart, electionDay, fedNum, fedRule, inaugurationDay, nextRegul
 import { caucusOf, elect, electOf, holder, seat, setSpecial, station, tallyFed } from './seats.ts';
 import { comeback, create, latentKey, ownPos, person, promote } from './people.ts';
 import { caucusWith, dist, drawCurrent, label, live, party as partyRow, viable } from './parties.ts';
-import { baseline, electorate, resolve, resolveNation, type NatResult, type VCand, type VResult } from './voters.ts';
+import { baseShare, baseline, electorate, resolve, resolveNation, type NatResult, type VCand, type VResult } from './voters.ts';
 import { batch, conclude, decide, emerge, heirAt, incumbentRuns, open, raceById, raceId, raceOf, settle, unitFor, type BatchSeat } from './race.ts';
 import { ticket } from './primaries.ts';
 
@@ -213,11 +213,11 @@ interface PresCount { st: (VResult | null)[]; cd: Record<number, VResult[]>; cty
 /** Az elnöki szavazatok számlálása egységenként; a rangsorolásos tagállamok a saját szabályuk szerint. Az országos arány az első preferenciákból áll. */
 function countPres(w: World, C: readonly VCand[], y: number, day: number): PresCount {
   const us = usOf(w), at = us.st.map((_, i) => i).filter((i) => electors(w, i, day) > 0), ranked = C.length > 2 ? at.filter((i) => stRule(w, i, 'rcv') === 's') : [], plain = at.filter((i) => !ranked.includes(i));
-  const by = at.filter((i) => stRule(w, i, 'ec.alloc') === 'd'), key = 'P@' + y, run = (only: number[], sys: 'plur' | 'rcv'): NatResult => resolveNation(w, C, { kind: 'pres', sys, day, key, only, cdFor: by.filter((i) => only.includes(i)), counties: true });
+  const by = at.filter((i) => stRule(w, i, 'ec.alloc') === 'd'), key = 'P@' + y, nat = C.length > 2 ? baseShare(w, 'us', C.map((c) => c.pa), 'pres') : undefined, run = (only: number[], sys: 'plur' | 'rcv'): NatResult => resolveNation(w, C, { kind: 'pres', sys, day, key, nat, only, cdFor: by.filter((i) => only.includes(i)), counties: true });
   const a = run(plain, 'plur'), b = ranked.length ? run(ranked, 'rcv') : null, st = a.st.slice(), cd = { ...a.cd }, cty = a.cty!;
   if (b) { for (const i of ranked) { st[i] = b.st[i]; if (b.cd?.[i]) cd[i] = b.cd[i]; } for (let i = 0; i < cty.length; i++) if (b.cty![i]) cty[i] = b.cty![i]; }
   // az országos menet a területeket kihagyja: a tagállamként felvett egység a saját számításával szavaz
-  for (const i of at) if (!st[i]) st[i] = resolve(w, 'st:' + i, C, { kind: 'pres', sys: ranked.includes(i) ? 'rcv' : 'plur', day, key: key + ':' + USPS[i] });
+  for (const i of at) if (!st[i]) st[i] = resolve(w, 'st:' + i, C, { kind: 'pres', sys: ranked.includes(i) ? 'rcv' : 'plur', day, nat, key: key + ':' + USPS[i] });
   const tot = C.map(() => 0); let N = 0, E = 0;
   for (const r of st) if (r) { (r.rounds?.[0] ?? r.s).forEach((v, i) => { tot[i] += v * r.n; }); N += r.n; if (r.to > 0) E += r.n / r.to; }
   return { st, cd, cty, pv: tot.map((v) => (N > 0 ? v / N : 0)), to: E > 0 ? N / E : 0 };
@@ -462,7 +462,8 @@ function houseSpecials(w: World, day: number, kind: 'pres' | 'mid'): void {
 
 on('due:gen', 'elect-federal', (w, key, day) => {
   const us = usOf(w), y = yearOf(day); if (key !== String(y)) return;
-  const pres = isPresYear(w, y), cong = congressOn(w, day), cyc = cycleFor(w, y, day, pres ? 'pres' : y % 2 === 0 ? 'mid' : 'odd'), kind = pres ? 'pres' : 'mid'; if (us.on !== 1) return;
+  if (us.on !== 1) return; // felfüggesztett szövetségi rétegnél a választás elmarad, összesítés sem készül róla
+  const pres = isPresYear(w, y), cong = congressOn(w, day), cyc = cycleFor(w, y, day, pres ? 'pres' : y % 2 === 0 ? 'mid' : 'odd'), kind = pres ? 'pres' : 'mid';
   if (cong) delete ext(us).wait;
   if (pres) presidential(w, y, day, cyc);
   if (!cong) return;

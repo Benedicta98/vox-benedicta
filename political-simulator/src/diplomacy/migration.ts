@@ -12,6 +12,7 @@ import { relation } from '../world/diplomacy.ts';
 import { addShock, mediaPush } from '../game/context.ts';
 import { clamp, dexp, dpow } from '../core/dmath.ts';
 import { startThread } from '../events/threads.ts';
+import { isNation } from '../usa/util.ts';
 import { NM, bump, dist, euList, intlOf, isEU, names, pcOf, tellI } from './state.ts';
 import { openDossier, tallyText, type Tally } from './council.ts';
 
@@ -49,7 +50,7 @@ export function destinations(w: World, c: Country, P: Pull = new Map()): [Countr
   for (const q of Object.values(w.countries)) {
     if (q.id === c.id || q.stability < 0.3 || q.demo.pop < 0.05 || (euOnly && !isEU(q)) || foe.has(q.id)) continue;
     let p = P.get(q.id); if (!p) P.set(q.id, p = { size: dpow(q.demo.pop, 0.4), pc: pcOf(q) });
-    const open = q.id === w.focus ? 1 + 0.5 * clamp(w.nation.effect.border ?? 0, -1, 1) : 1;
+    const open = isNation(w, q.id) ? 1 + 0.5 * clamp(w.nation.effect.border ?? 0, -1, 1) : 1;
     l.push([q.id, p.size * dexp(-dist(c.id, q.id) / 1200) * dpow(clamp(p.pc / Math.max(1e-6, pc), 0.3, 6), 0.6) * clamp(1 + relation(w, c.id, q.id) / 150, 0.4, 1.6) * open]);
   }
   l.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)); const top = l.slice(0, 8), s = top.reduce((a, x) => a + x[1], 0);
@@ -60,7 +61,7 @@ export function destinations(w: World, c: Country, P: Pull = new Map()): [Countr
 export function migrationOutcome(w: World, d: Dossier, t: Tally): void {
   const I = intlOf(w), front = frontline(w);
   if (t.ok) { I.eu.solid = w.day + 730; for (const v of t.against) for (const f of front) bump(w, v, f, -4); }
-  else for (const f of front) { const c = w.countries[f]; if (f !== w.focus) c.satisfaction = clamp(c.satisfaction - 2, 5, 90); for (const v of t.against) bump(w, v, f, -5); }
+  else for (const f of front) { const c = w.countries[f]; if (!isNation(w, f)) c.satisfaction = clamp(c.satisfaction - 2, 5, 90); for (const v of t.against) bump(w, v, f, -5); }
   tellI(w, 'eu', t.ok ? 'Elfogadták az uniós szolidaritási mechanizmust' : 'Elbukott az uniós szolidaritási mechanizmus', `${tallyText(w, d, t)} ${t.ok ? 'Két évig a kívülről érkezők egy részét népességarányosan osztják el a tagállamok között.' : `A legtöbb érkezőt fogadó tagállamok (${names(front)}) magukra maradnak.`}`, { c: ['EU', ...front], tone: t.ok ? 0.2 : -0.4 });
 }
 /** Az elmúlt évben kívülről a legtöbb érkezőt fogadó három tagállam. */
@@ -102,7 +103,7 @@ export function stepMigration(w: World): void {
   for (const id of Object.keys(net).sort()) {
     const c = w.countries[id], x = clamp(net[id], -0.02 * c.demo.pop, 0.05 * c.demo.pop), yr = (x * 12) / c.demo.pop; shiftPop(c.demo, x);
     I.migr[id] = Math.round(((I.migr[id] ?? 0) + (yr - (I.migr[id] ?? 0)) * 0.5) * 1e6) / 1e6;
-    if (yr > 0.0005) { addShock(w, 'deficit', 0.0625 * yr, 3, id); addShock(w, 'supply', 0.008 * yr, 60, id); if (id === w.focus) mediaPush(n, 'safety', clamp(8 * yr, 0, 0.05)); else c.satisfaction = clamp(c.satisfaction - clamp(150 * yr / 12, 0, 0.6), 5, 90); }
+    if (yr > 0.0005) { addShock(w, 'deficit', 0.0625 * yr, 3, id); addShock(w, 'supply', 0.008 * yr, 60, id); if (isNation(w, id)) mediaPush(n, 'safety', clamp(8 * yr, 0, 0.05)); else c.satisfaction = clamp(c.satisfaction - clamp(150 * yr / 12, 0, 0.6), 5, 90); }
     else if (yr < -0.0005) addShock(w, 'supply', 0.006 * yr, 60, id);
   }
   for (const id of Object.keys(I.migr)) if (net[id] === undefined) { I.migr[id] = Math.round(I.migr[id] * 0.5 * 1e6) / 1e6; if (Math.abs(I.migr[id]) < 2e-5) delete I.migr[id]; }
@@ -110,7 +111,7 @@ export function stepMigration(w: World): void {
   // 4. a játszott ország: ha az elmúlt évben sokan érkeztek, a kormánynak döntenie kell (a szám a tényleges áramlás)
   let inK = 0, top: [string, number] = ['', 0]; for (const k in I.flow) { const [o, d] = k.split('>'); if (d === w.focus) { inK += I.flow[k]; if (I.flow[k] > top[1]) top = [o, I.flow[k]]; } }
   const me = w.countries[w.focus];
-  if (inK > Math.max(6, 0.8 * me.demo.pop) && w.day - (n.effect['last:refugees'] ?? -9999) > 540 && !n.threads.some((t) => t.kind === 'refugees' && !t.over)) { const t = startThread(w, 'refugees', { data: { n: Math.max(1, Math.round(inK)), from: top[0], real: 1 } }); if (t) t.country = top[0]; }
+  if (isNation(w, w.focus) && inK > Math.max(6, 0.8 * me.demo.pop) && w.day - (n.effect['last:refugees'] ?? -9999) > 540 && !n.threads.some((t) => t.kind === 'refugees' && !t.over)) { const t = startThread(w, 'refugees', { data: { n: Math.max(1, Math.round(inK)), from: top[0], real: 1 } }); if (t) t.country = top[0]; }
   // 5. uniós szolidaritási mechanizmus: ha egy év alatt a népesség 0,2 százalékánál többen érkeznek kívülről
   if (EU.length >= 6 && !solid && w.day - (I.eu.last.migration ?? -9999) > 1095) {
     let ext = 0; for (const k in I.flow) { const [o, d] = k.split('>'); if (isEU(w.countries[d]) && !isEU(w.countries[o])) ext += I.flow[k]; }

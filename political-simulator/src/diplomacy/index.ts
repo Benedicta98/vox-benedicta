@@ -8,6 +8,7 @@
  */
 import type { Intl, World } from '../world/types.ts';
 import { rngOf } from '../game/context.ts';
+import { isNation } from '../usa/util.ts';
 import { clamp } from '../core/dmath.ts';
 import type { Rng } from '../core/rng.ts';
 import { dist, euList, intlOf } from './state.ts';
@@ -39,7 +40,7 @@ export function initIntl(w: World): Intl {
 /** Kormányváltások: az új kormány külpolitikai iránya a szimuláció értéke; a játszott országé az uniós viszonyából adódik. */
 function governments(w: World, I: Intl, r: Rng): void {
   for (const c of Object.values(w.countries)) {
-    if (c.id === w.focus) {
+    if (isNation(w, c.id)) {
       const t = clamp((w.nation.effect.euRel ?? 0) / 40, -1, 1), was = I.fp[c.id] ?? 0, now = Math.round((was + (t - was) * 0.25) * 1000) / 1000;
       if (Math.abs(now) > 0.004) I.fp[c.id] = now; else delete I.fp[c.id]; I.gov[c.id] = c.govNo; continue;
     }

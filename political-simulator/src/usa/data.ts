@@ -46,6 +46,10 @@ export * from './pack-people-fed.ts';
 export * from './pack-people-state.ts';
 export * from './pack-rules.ts';
 export * from './pack-elections.ts';
+/** A két nagy párton kívüli szavazatok aránya tagállamonként (51 egység) és országosan egy elnökválasztáson, az államonkénti hivatalos eredménytáblából (a megyei táblából New York egyéb szavazatai hiányoznak). */
+export function presOthers(year: number): { st: number[]; us: number } {
+  const st: number[] = []; let o = 0, t = 0; for (let s = 0; s < 51; s++) { const r = EL.presState(year, s)!; o += r.other; t += r.t; st.push(r.other / r.t); } return { st, us: o / t };
+}
 export * from './pack-places.ts';
 export * from './pack-economy.ts';
 export * from './pack-names.ts';

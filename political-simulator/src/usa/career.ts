@@ -8,7 +8,7 @@
  * Események: `load` (hiányos állapot pótlása), `day` (tisztség- és versenyváltozás észlelése, döntésre váró ügyek felvétele és lejárata), `week` (a munkamegosztás hatása), `month` (halálozás, botrány, testületi ügyek), `year` (a saját hely újraválasztása),
  * `law` (a játékos elnök bírójelöltjének megerősítése).
  *
- * Mit jelent a kampánymunka: a pénz, az ismertség és a jelölti erő a személyhez tartozik; a verseny a nevezéskor rögzíti a jelölt erejét és pénzét (race.ts: enter), a hivatalban lévők megítélése, a párt szervezettsége és az elnökjelölési
+ * Mit jelent a kampánymunka: a pénz, az ismertség és a jelölti erő a személyhez tartozik; a változásuk a már futó versenyben is hat (race.ts: campaignWork), ahogy a hivatalban lévők megítélése, a párt szervezettsége és az elnökjelölési
  * küzdelemben az ismertség a kampány közben is hat. A játékos vonásait és kezdő jelölti erejét ugyanaz a sorsolás adja, mint bármely más kitalált jelöltét. Egyetlen többlete van: a munkaidejét átcsoportosíthatja (`WORK`), ami a többi szereplőnél
  * nem változik; az egyenletes megosztás semmit nem ad, az eltérés korlátozott, és az elhanyagolt területen veszteséggel jár. Ezt a feltevések jegyzéke (view.ts: ASSUMPTIONS) a játékosnak is kiírja.
  */
@@ -22,23 +22,24 @@ import { DC, OF, USPS, kindOf, levelOf, parseOffice } from './office.ts';
 import { on, resetQueue } from './hooks.ts';
 import { checker, validate } from './check.ts';
 import { isReal, num, pct, usLog } from './log.ts';
-import { isRealName, realNameIn } from './realkeys.ts';
+import { isKeyedName, isRealName, realNameIn } from './realkeys.ts';
 import { nameKey } from './namekey.ts';
 import { planAt, faceMap } from './plan.ts';
 import { countyCols, countyPop2025, faceCols, facesOf, legSeats, partyCodes, placeCol, placeNames, placeOwnPop, schoolCol, schoolCount, schoolNames, stInfo, stateChamberRow } from './data.ts';
 import { electionDay, fedNum, nextRegular, officeKind, raceRules, stNum, stRule, termLimit } from './rules.ts';
 import { bodySeats, chamber, electChamber, electOf, exists, holder, officesOf, packedCh, putCol, putSeat, schoolOffset, seat, station, termsServed } from './seats.ts';
-import { ageOf, bump, comeback, create, die, isFict, nameOf, ownPos, person, persons, retire, scandal, setCurrent, setMe, setParty, stOfOffice, traits, yearRate } from './people.ts';
+import { SC_BASE, SC_INTEG, ageOf, bump, comeback, create, die, isFict, nameOf, ownPos, person, persons, retire, scandal, setCurrent, setMe, setParty, stOfOffice, traits, yearRate } from './people.ts';
 import { canFound, caucusWith, currentNow, currents, dist, found, label, live, organise, statePos } from './parties.ts';
 import { DOMAIN_AXES, lean } from './voters.ts';
-import { emerge, enter, joint, mayRun, nominationDay, open, raceById, raceOf, withdraw } from './race.ts';
+import { campaignWork, enter, joint, mayRun, nominationDay, open, raceById, raceOf, withdraw } from './race.ts';
 import { enterNomination, leaveNomination, nomination } from './primaries.ts';
+import { NAME_DAYS } from './elect-state.ts';
 import { localElectionDay, partisan } from './elect-local.ts';
 import { castPlayer, decidePres, measure, propose } from './congress.ts';
 import { setAgenda } from './executive.ts';
 import { vacancies } from './scotus.ts';
 import { DOMAIN_HU, applyPolicy, inSession, stateGov } from './states.ts';
-import { referendum } from './local.ts';
+import { CITY_DIMS_HU, ordinanceAt, ordinanceGoal, ordinanceVote, referendum, steer } from './local.ts';
 
 // ================================================================ állandók (modellfeltevések)
 /** Életkor a pálya kezdetén: a legkisebb a tisztségek általános korhatára, a legnagyobb megegyezik azzal, amellyel új jelölt még megjelenik (race.ts: MAX_AGE; modellfeltevés, dokumentált mérce nincs). */
@@ -58,10 +59,8 @@ const FILE_SP = 30;
  * `fame`: az ismertség heti változása (a people.ts havi lépése visszahúzza a tisztség szokásos értéke felé); `ap`: a megítélés havi változása pontban; `org`: a tagállami pártszervezet erejének heti változása.
  */
 const WORK = { even: 0.25, q: 0.002, qMedia: 0.001, qFund: 0.0004, qBack: 0.01, wc: 0.0067, wcBack: 0.01, fame: 0.0025, ap: 0.6, org: 0.0006 } as const;
-/**
- * A játékos kitalált botránya: ugyanaz a képlet és ugyanazok az értékek, mint a többi kitalált tisztségviselőnél (people.ts: SC_BASE, SC_INTEG és a kitettség; ott a havi lépés a játékost kihagyja). A miatta való lemondásról a játékos dönt.
- */
-const SC = { base: 0.004, integ: 2.2 } as const, RUNGS: Record<string, number> = { SB: 0, CC: 0, CB: 0, CE: 1, SH: 1, DA: 1, M: 1, SL: 2, SU: 2, TR: 3, AU: 3, SP: 3, SS: 3, AG: 3, LG: 3, H: 4, D: 4, C: 4, J: 4, G: 5, S: 5, VP: 6, P: 6 };
+/** A tisztségek rangja a hivatali kitettséghez és a jelöltek sorrendjéhez. */
+const RUNGS: Record<string, number> = { SB: 0, CC: 0, CB: 0, CE: 1, SH: 1, DA: 1, M: 1, SL: 2, SU: 2, TR: 3, AU: 3, SP: 3, SS: 3, AG: 3, LG: 3, H: 4, D: 4, C: 4, J: 4, G: 5, S: 5, VP: 6, P: 6 };
 /** Szövetségi ügy, amelyben a tag külön dönt: legalább ekkora jelentőségnél, legfeljebb ennyi nappal a szavazás előtt (a felület terhelésének korlátja, nem a modellé: a többi szavazást a frakciófegyelem szabálya adja). */
 const ASK_WT = 0.35, ASK_DAYS = 6;
 /** Egyszerre ennyi további ügy várakozhat a függő mögött, és ennyi feltett kérdés azonosítója marad meg. */
@@ -218,28 +217,20 @@ function run(w: World, c: UsCareer, of: OfficeKey): string | null {
   const us = usOf(w), p = person(us, c.p)!, k = way(w, of, p); if (!k.ok) return k.why;
   if (kindOf(of) === 'P') {
     if (p.out !== undefined) comeback(w, p.id); if (!enterNomination(w, p.p, k.y!, p.id)) return 'A párt jelölési folyamatába nem lehet belépni (korhatár vagy cikluskorlát).';
-    if (k.leave) quit(w, k.leave, p.id, ['1 magasabb tisztségért indul']); c.race = 'P@' + k.y; c.rs = 'inv'; log(w, c, `Indul az elnökjelöltségért (${partyHu(us, p.p)}, ${k.y}).`, true); return null;
+    if (k.leave) withdraw(w, k.leave, p.id, ['1 magasabb tisztségért indul']); c.race = 'P@' + k.y; c.rs = 'inv'; log(w, c, `Indul az elnökjelöltségért (${partyHu(us, p.p)}, ${k.y}).`, true); return null;
   }
   const r = k.r ?? open(w, of, k.day, { force: 1 }); if (!r) return `Az egyszerre követett versenyek száma elérte a korlátot (${CAPS.races}); később újra meg lehet próbálni.`;
-  if (p.out !== undefined) comeback(w, p.id); if (k.leave) quit(w, k.leave, p.id, ['1 másik tisztségért indul']);
+  if (p.out !== undefined) comeback(w, p.id); if (k.leave) withdraw(w, k.leave, p.id, ['1 másik tisztségért indul']);
   if (!r.c.some((x) => x.p === p.id)) { const x = enter(w, r, p.id, p.p); if (primOf(w, of)) x.w = 1; } // előválasztás nélküli tisztségnél a jelölt azonnal az általános választás résztvevője (a race.ts így kéri a hívótól)
   c.race = r.id; c.rs = r.stg; log(w, c, `Indul a választáson: ${officeHu(of)}; a szavazás napja ${huDay(r.day)}`, true);
   usLog(w, { k: 'career', lv: levelOf(of), ...unitOf(of), t: '{p0} indul a választáson: {o0}.', why: [`a játékos döntése; a választás napja ${huDay(r.day)}`, `a mezőny ${r.c.filter((x) => x.out === undefined).length} fős`], a: [p.id], o: [of], p: p.p ? [p.p] : [], src: 'user', wt: 0.4 }); return null;
 }
 const unitOf = (of: OfficeKey): { u?: string } => { const r = parseOffice(of); return r.st >= 0 ? { u: USPS[r.st] } : r.k === 'M' || r.k === 'CC' ? { u: 'pl:' + r.i } : r.k === 'SB' ? { u: 'sd:' + r.i } : r.i >= 0 && levelOf(of) === 'L' ? { u: 'cty:' + r.i } : {}; };
-/**
- * A játékos kiszállása egy versenyből. A race.ts csak a már megszerzett jelölést pótolja; ha a mezőnyben más nem maradt, a pártja (ennek híján a két nagy tömb egyike) a rendes jelöltforrásból (race.ts: emerge) állít helyette mást,
- * mert jelölt nélküli verseny nem jöhet létre.
- */
-function quit(w: World, r: UsRace, pid: Pid, why: string[]): void {
-  const us = usOf(w), pa = r.c.find((x) => x.p === pid)?.pa ?? ''; withdraw(w, r, pid, why);
-  for (const id of [pa, ...us.env.top]) { if (r.c.some((x) => x.out === undefined)) return; if (id && !live(us).some((x) => x.id === id)) continue; for (const q of emerge(w, r.of, id, 1, r.day)) { const x = enter(w, r, q, id); if (r.stg === 'gen') x.w = 1; } }
-}
 /** Visszalépés a futó versenyből vagy a jelölési küzdelemből. */
 function leave(w: World, c: UsCareer): string | null {
   const us = usOf(w), r = running(us, c.p); if (r) {
     if (!stands(r, c.p)) return 'A jelölésért folyó versenyben már alulmaradt, nincs miből kiszállni.';
-    if (r.stg !== 'field' && r.stg !== 'gen') return 'A szavazás már megkezdődött, a versenyből nem lehet kiszállni.'; quit(w, r, c.p, ['a játékos döntése, 1 jelölt kiszállt']); log(w, c, `Kiszállt a versenyből: ${officeHu(r.of)}.`, true); delete c.race; delete c.rs; return null;
+    if (r.stg !== 'field' && r.stg !== 'gen') return 'A szavazás már megkezdődött, a versenyből nem lehet kiszállni.'; withdraw(w, r, c.p, ['a játékos döntése, 1 jelölt kiszállt']); log(w, c, `Kiszállt a versenyből: ${officeHu(r.of)}.`, true); delete c.race; delete c.rs; return null;
   }
   const y = presRun(us, c.p), p = person(us, c.p)!; if (!y) return 'Nincs futó jelöltség.'; if (!leaveNomination(w, p.p, y, c.p)) return 'A párt hivatalos elnökjelöltje már nem léphet vissza.'; log(w, c, `Kiszállt az elnökjelölési küzdelemből (${y}).`, true); delete c.race; delete c.rs; return null;
 }
@@ -322,7 +313,7 @@ const wordsOf = (t: string): string[] => t.toLowerCase().replace(/[øłđðħı�
 /** Az összevetett szóalakok: a szó, a két szomszédos töredék egybeírva, és a szó a lehetséges végződései nélkül. */
 function formsOf(L: readonly string[], end: RegExp): { i: number; j: number; t: string }[] { const o: { i: number; j: number; t: string }[] = []; const add = (i: number, j: number, t: string): void => { o.push({ i, j, t }); for (let n = end === NAME_END ? 2 : 3; n < t.length; n++) if (end.test(t.slice(n))) o.push({ i, j, t: t.slice(0, n) }); }; L.forEach((x, i) => { add(i, i, x); if (i + 1 < L.length) add(i, i + 1, x + L[i + 1]); }); return o; }
 /** Valós személy nevét adja-e a szöveg bármely két szava, tetszőleges sorrendben (a magyar névsorrend, a közbeékelt név, a cím és a végződés sem kibúvó). */
-function hidesReal(t: string, end: RegExp): boolean { const L = wordsOf(t).filter((x) => !TITLES.has(x)).slice(0, 8), F = formsOf(L, end); for (const a of F) if (a.t.length > 1) for (const b of F) if (b.t.length > 1 && (a.j < b.i || b.j < a.i) && isRealName(a.t + ' ' + b.t)) return true; const R = t.split(/[\s,]+/).filter((x) => x).slice(0, 8); return R.some((a, i) => R.some((b, j) => i !== j && isRealName(a + ' ' + b))); } // a szóközzel tagolt alak a kötőjeles nevekhez
+function hidesReal(t: string, end: RegExp): boolean { const L = wordsOf(t).filter((x) => !TITLES.has(x)).slice(0, 8), F = formsOf(L, end); for (const a of F) if (a.t.length > 1) for (const b of F) if (b.t.length > 1 && (a.j < b.i || b.j < a.i) && isKeyedName(a.t + ' ' + b.t)) return true; const R = t.split(/[\s,]+/).filter((x) => x).slice(0, 8); return R.some((a, i) => R.some((b, j) => i !== j && isKeyedName(a + ' ' + b))); } // a szóközzel tagolt alak a kötőjeles nevekhez
 /** Használható-e a szöveg a játékos neveként; `null`, ha igen. */
 export function badPlayerName(n: string): string | null {
   if (typeof n !== 'string') return 'Meg kell adni a szereplő nevét.'; const t = n.trim(); if (!t || t.length > 60 || /[^\p{Script=Latin}\p{M}\s.,'’-]/u.test(t)) return 'Ez a név nem használható: 1–60 latin betű, szóköz, pont, kötőjel és aposztróf állhat benne.';
@@ -403,7 +394,7 @@ function act(w: World, c: UsCareer, x: UsChoice, opt: string): string | null {
     case 'm': if (opt !== 'free') castPlayer(w, id, opt === 'yes'); return null;
     case 's': if (opt !== 'none') decidePres(w, id, opt === 'yes'); return null;
     case 'n': return opt === 'auto' ? null : name(w, p, id.slice(0, id.indexOf('@')), opt);
-    case 'r': { if (opt === 'yes') return null; const r = raceById(us, id)!; quit(w, r, c.p, ['a játékos döntése, 1 hivatalban lévő nem indul újra']); log(w, c, `Nem indul újra: ${officeHu(r.of)}.`, true); if (c.race === r.id) { delete c.race; delete c.rs; } return null; }
+    case 'r': { if (opt === 'yes') return null; const r = raceById(us, id)!; withdraw(w, r, c.p, ['a játékos döntése, 1 hivatalban lévő nem indul újra']); log(w, c, `Nem indul újra: ${officeHu(r.of)}.`, true); if (c.race === r.id) { delete c.race; delete c.rs; } return null; }
     case 'b': return parseOffice(p.of!).k === 'G' ? signBill(w, c, p, x.dom!, x.to!, opt === 'yes') : voteBill(w, c, p, x.dom!, x.to!, opt === 'yes' ? 1 : opt === 'no' ? 0 : -1);
     case 'q': return question(w, c, p, opt); case 'g': return budget(w, c, p, opt); default: return 'Ismeretlen ügy.';
   }
@@ -425,19 +416,21 @@ function federal(w: World, c: UsCareer, p: UsPerson): void {
 }
 
 // ---------------------------------------------------------------- kinevezések (kizárólag kitalált személyek)
-/** Kinevezheti-e a játékos a tisztség új betöltőjét: elnökként kormánytagot és bírót jelölhet (a Szenátus erősíti meg), kormányzóként a megüresedett szenátusi helyre nevez ki; amíg a hivatal a szokásos rendben nem lépett. */
+/** A kormányzói kinevezéssel betölthető, névvel követett tagállami tisztségek (elect-state.ts: a játékos kormányzóra váró helyek). */
+const STATE_APP = new Set<string>(['LG', 'AG', 'SS']);
+/** Kinevezheti-e a játékos a tisztség új betöltőjét: elnökként kormánytagot és bírót jelölhet (a Szenátus erősíti meg), kormányzóként a megüresedett szenátusi helyre és a kormányzói kinevezéssel betöltendő tagállami tisztségekre nevez ki; amíg a hivatal a szokásos rendben nem lépett. */
 function canName(w: World, p: UsPerson, of: OfficeKey): boolean {
-  const us = usOf(w), k = kindOf(of); if (us.on !== 1 || !exists(us, of)) return false; if (k === 'S') return p.of === 'G:' + of.slice(2, 4) && holder(us, of)!.h === VACANT && us.x?.['elect-federal']?.ap[of] !== undefined && !electOf(us, of);
+  const us = usOf(w), k = kindOf(of); if ((us.on !== 1 && !STATE_APP.has(k)) || !exists(us, of)) return false; if (STATE_APP.has(k)) return p.of === 'G:' + of.slice(3, 5) && holder(us, of)!.h === VACANT && us.x?.['elect-state']?.gv?.[of] !== undefined && !electOf(us, of); if (k === 'S') return p.of === 'G:' + of.slice(2, 4) && holder(us, of)!.h === VACANT && us.x?.['elect-federal']?.ap[of] !== undefined && !electOf(us, of);
   if (p.of !== 'P' || !p.p || us.fed.term.until - w.day < LAME || us.fed.msr.some((m) => m.nom?.of === of) || us.fed.msr.length >= CAPS.msr) return false;
   if (k === 'C') { const s = us.fed.cab.find((q) => 'C:' + q.k === of); return !!s && s.stt !== 'conf'; } return k === 'J' && !holder(us, of)!.h && !us.x?.scotus?.nm[of]?.m;
 }
 /** A párt, amelyhez a kinevezettnek tartoznia kell: szenátusi helyen ott, ahol a tagállam szabálya megköti, az előd pártja. */
-function nameParty(w: World, p: UsPerson, of: OfficeKey): PartyId | '' { if (kindOf(of) !== 'S') return p.p; const us = usOf(w), r = parseOffice(of), s = us.fed.sen.find((q) => q.st === r.st && q.cl === r.i)!; return String(stRule(w, r.st, 'sen.vac.party')) !== '0' && (s.p === '' || live(us).some((q) => q.id === s.p)) ? s.p : p.p || us.env.top[0]; }
+function nameParty(w: World, p: UsPerson, of: OfficeKey): PartyId | '' { if (STATE_APP.has(kindOf(of))) return p.p || usOf(w).env.top[0]; if (kindOf(of) !== 'S') return p.p; const us = usOf(w), r = parseOffice(of), s = us.fed.sen.find((q) => q.st === r.st && q.cl === r.i)!; return String(stRule(w, r.st, 'sen.vac.party')) !== '0' && (s.p === '' || live(us).some((q) => q.id === s.p)) ? s.p : p.p || us.env.top[0]; }
 /** Szóba jöhet-e a személy a tisztségre: kitalált, szabad, másutt nem induló, nem jelölt és nem várakozó tagja a pártnak, megfelelő korban; magasabb vagy azonos rangú tisztséget nem hagy el érte. */
 function eligible(w: World, of: OfficeKey, pa: PartyId | ''): (p: UsPerson) => boolean {
-  const us = usOf(w), k = kindOf(of), st = k === 'S' ? parseOffice(of).st : -1, busy = new Set<Pid>(); for (const e of us.nx) busy.add(e.h); for (const r of us.el.races) if (r.stg !== 'done') for (const q of r.c) if (q.out === undefined) busy.add(q.p); for (const m of us.fed.msr) if (m.nom) busy.add(m.nom.p);
+  const us = usOf(w), k = kindOf(of), own = STATE_APP.has(k), st = k === 'S' || own ? parseOffice(of).st : -1, busy = new Set<Pid>(); for (const e of us.nx) busy.add(e.h); for (const r of us.el.races) if (r.stg !== 'done') for (const q of r.c) if (q.out === undefined) busy.add(q.p); for (const m of us.fed.msr) if (m.nom) busy.add(m.nom.p);
   for (const n of us.el.nom) if (n.stg !== 'done' || n.y >= yearOf(w.day)) { for (const q of n.c) if (q.out === undefined) busy.add(q.p); if (n.nom) busy.add(n.nom); if (n.vp) busy.add(n.vp); }
-  return (p) => { if (p.p !== pa || p.dead !== undefined || p.out !== undefined || p.me || busy.has(p.id) || (p.sc ?? 0) > 0.2 || (st >= 0 && p.st !== st) || (p.of !== undefined && /^(P$|VP$|G:|S:|C:|J:)/.test(p.of))) return false; const a = ageOf(us, p.id, w.day); return a >= NOM_AGE[0] && a <= (k === 'J' ? 65 : NOM_AGE[1]); };
+  return (p) => { if (p.p !== pa || p.dead !== undefined || p.out !== undefined || p.me || busy.has(p.id) || (p.sc ?? 0) > 0.2 || (st >= 0 && p.st !== st) || (p.of !== undefined && (own ? /^(P$|VP$|G:|S:|H:|C:|J:|LG:|AG:|SS:)/ : /^(P$|VP$|G:|S:|C:|J:)/).test(p.of))) return false; const a = ageOf(us, p.id, w.day); return a >= NOM_AGE[0] && a <= (k === 'J' ? 65 : NOM_AGE[1]); };
 }
 /** A legerősebb szóba jöhető jelöltek; akit egy másik függő kinevezésnél már felkínált a hivatal, az itt nem szerepel, így a döntések nem zárják ki egymást. */
 function pool(w: World, c: UsCareer, of: OfficeKey, pa: PartyId | ''): UsPerson[] {
@@ -452,11 +445,12 @@ function names(w: World, c: UsCareer, p: UsPerson): void {
     put(w, c, { k: 'nom', ref: `n:${of}@${since}`, t: `${what}: ${officeHu(of)}${kindOf(of) === 'C' ? ` (${of.slice(2)})` : ''}`, opts: [...L.map((q): [string, string] => [q.id, `${last(q)}; kora ${ageOf(us, q.id, w.day)} év, jelölti ereje ${num(q.q, 2)}`]), ['new', 'a közéleten kívülről érkező új jelölt'], ['auto', 'a hivatal szokásos rendje dönt']], due, def: 'auto', why: [`a tisztség ${Math.max(0, w.day - since)} napja vár betöltésre`, `párt: ${partyHu(us, nameParty(w, p, of))}`] });
   };
   if (p.of === 'P') { const sun = w.day + ((7 - weekday(w.day)) % 7 || 7); for (const s of us.fed.cab) if (s.stt !== 'conf') offer('C:' + s.k, sun, 'Kormánytag jelölése', s.since); for (const v of vacancies(w)) if (v.of !== undefined && holder(us, v.of)) offer(v.of, w.day + 13, 'Legfelsőbb bírósági jelölés', w.day - v.days); }
-  else if (p.of?.startsWith('G:')) { const ap = us.x?.['elect-federal']?.ap; if (ap) for (const of of keys(ap)) if (of.slice(2, 4) === p.of.slice(2)) offer(of, ap[of] - 1, 'Szenátori kinevezés', holder(us, of)?.vac ?? w.day); }
+  else if (p.of?.startsWith('G:')) { const ap = us.x?.['elect-federal']?.ap; if (ap) for (const of of keys(ap)) if (of.slice(2, 4) === p.of.slice(2)) offer(of, ap[of] - 1, 'Szenátori kinevezés', holder(us, of)?.vac ?? w.day); const gv = us.x?.['elect-state']?.gv; if (gv) for (const of of keys(gv)) if (of.slice(3, 5) === p.of.slice(2)) offer(of, gv[of] - 1, 'Tagállami kinevezés', gv[of] - NAME_DAYS); }
 }
 function name(w: World, p: UsPerson, of: OfficeKey, opt: string): string | null {
   const us = usOf(w), pa = nameParty(w, p, of), k = kindOf(of); let q = opt === 'new' ? null : person(us, opt);
-  if (opt !== 'new' && (!q || !eligible(w, of, pa)(q))) return 'A jelölt időközben nem elérhető.'; q ??= create(w, { st: k === 'S' ? parseOffice(of).st : p.st, party: pa, key: `${of}@${w.day}/valasztott`, ...(pa ? { cu: p.p === pa && p.cu ? p.cu : nearCu(us, pa, ownPos(p)) } : {}) }); if (!q) return 'Nem sikerült jelöltet találni.';
+  if (opt !== 'new' && (!q || !eligible(w, of, pa)(q))) return 'A jelölt időközben nem elérhető.'; q ??= create(w, { st: k === 'S' || STATE_APP.has(k) ? parseOffice(of).st : p.st, party: pa, key: `${of}@${w.day}/valasztott`, ...(pa ? { cu: p.p === pa && p.cu ? p.cu : nearCu(us, pa, ownPos(p)) } : {}) }); if (!q) return 'Nem sikerült jelöltet találni.';
+  if (STATE_APP.has(k)) { seat(w, of, q.id, pa, { by: 'app', src: 'user', why: ['a kormányzói hivatal kinevezése, 1 megüresedett tisztség', `a jelölt ereje ${num(q.q, 2)}`] }); return null; }
   if (k === 'S') { const h = holder(us, of)!; seat(w, of, q.id, pa, { by: 'app', src: 'user', why: [`a kormányzói hivatal kinevezése ${Math.max(0, w.day - (h.vac ?? w.day))} nappal a megüresedés után`, 'a megbízatás a következő törvényes választásig tart, 1 helyre szól'] }); return null; }
   const m = propose(w, { k: 'nom', ch: 'S', t: k === 'J' ? 'legfelsőbb bírósági jelölés megerősítése' : 'kinevezés megerősítése: kormánytag', by: p.p, ...(q.cu ? { cu: q.cu } : {}), wt: k === 'J' ? 0.8 : 0.35, why: ['az elnöki hivatal jelölése', `a jelölt ereje ${num(q.q, 2)}`], nom: { p: q.id, of } }); return m ? null : 'A Kongresszus napirendje megtelt, a jelölés most nem terjeszthető be.';
 }
@@ -561,9 +555,18 @@ function sponsor(w: World, c: UsCareer, p: UsPerson, dom: number, dir: number): 
   if (k === 'SU' || k === 'SL' || k === 'G') { const st = parseOffice(p.of).st; if (!us.st[st].leg.length) return 'Az egységnek nincs a modellben követett törvényhozása.'; if (!inSession(w, st, w.day)) return 'A törvényhozás most nem ülésezik.'; const from = us.st[st].pol[dom], to = r4(clamp01(from + dir * BILL.own)); if (Math.abs(to - from) < 0.01) return 'A szabályozás ebben az irányban már a skála szélén áll.'; c.at.own = w.day; pass(w, c, p, dom, to, 1, k === 'G' ? 'A kormányzói hivatal javaslata' : 'Saját törvényjavaslat'); return null; }
   if (dir !== -1 || (dom !== 0 && dom !== 3)) return 'Helyi testületben csak adó- (adózás) vagy kötvénykérdés (oktatás, közpénzek növelése) kezdeményezhető népszavazásra.'; if (!localOf(w, p.of)) return 'Ennek a tisztségnek nincs követett helyi költségvetése.'; c.at.own = w.day; return putQuestion(w, c, p.of, dom === 0 ? 'tax' : 'bond', 1);
 }
+/**
+ * A polgármester rendeleti kezdeményezése (`dom`: a négy rendeleti terület sorszáma, local.ts: CITY_DIMS): a tanács szavaz róla (local.ts: ordinanceVote); elfogadás esetén a rendelet egy
+ * lépéssel a cél felé mozdul.
+ */
+function ordinance(w: World, c: UsCareer, p: UsPerson, d: number, to: number): string | null {
+  const us = usOf(w), i = parseOffice(p.of!).i, L = localOf(w, p.of!), e = wait(w, c); if (!CITY_DIMS_HU[d]) return `A városi rendeletek területei: ${CITY_DIMS_HU.join(', ')} (0–3).`; if (e) return e; if (!L) return 'Ennek a városnak nincs követett rendeleti politikája.';
+  const from = ordinanceAt(us, i, d, ''), x = ordinanceGoal(w, i, d, to); if (Math.abs(x - from) < 0.01) return 'A rendelet ebben az irányban nem mozdítható érdemben: a cél közel van, vagy tagállami törvény korlátozza.';
+  c.at.own = w.day; const v = ordinanceVote(w, i, d, to), t = `tanács: ${v.yes} igen, ${v.no} nem`; if (v.ok) steer(w, i, d, to, ['a polgármesteri hivatal kezdeményezése', t], 'user'); log(w, c, `Városi rendelet: ${CITY_DIMS_HU[d]}, cél ${num(to, 2)} (0–1). ${v.ok ? 'Elfogadva' : 'Elbukott'} (${t}).`); return null;
+}
 function stance(w: World, c: UsCareer, p: UsPerson, dom: number, to: number): string | null {
   const us = usOf(w); if (!Number.isInteger(dom) || !DOMAIN_HU[dom] || !(to >= 0 && to <= 1)) return 'Ismeretlen szakpolitikai terület vagy cél.'; if (p.of === 'P') { if (us.on !== 1) return 'A szövetségi alkotmányos rend szünetel.'; const ok = setAgenda(w, dom, r4(to)); log(w, c, `Napirendi cél: ${DOMAIN_HU[dom].hu}, ${num(to, 2)} (0–1); ${ok ? 'a hivatal javaslatot terjesztett elő vagy rendeletet adott ki' : 'most nem született új javaslat, a cél érvényben marad'}.`); return null; }
-  if (!p.of?.startsWith('G:')) return 'Napirendi célt az elnök vagy egy kormányzó tűzhet ki; a városi rendeletek irányát a modell a testület összetételéből számolja.'; const st = parseOffice(p.of).st, from = us.st[st].pol[dom], e = wait(w, c); if (e) return e; if (!us.st[st].leg.length) return 'Az egységnek nincs a modellben követett törvényhozása.'; if (!inSession(w, st, w.day)) return 'A törvényhozás most nem ülésezik.';
+  if (p.of?.startsWith('M:')) return ordinance(w, c, p, dom, to); if (!p.of?.startsWith('G:')) return 'Napirendi célt az elnök, egy kormányzó vagy egy nagyváros polgármestere tűzhet ki.'; const st = parseOffice(p.of).st, from = us.st[st].pol[dom], e = wait(w, c); if (e) return e; if (!us.st[st].leg.length) return 'Az egységnek nincs a modellben követett törvényhozása.'; if (!inSession(w, st, w.day)) return 'A törvényhozás most nem ülésezik.';
   const x = r4(clamp(to, from - BILL.own, from + BILL.own)); if (Math.abs(x - from) < 0.01) return 'A cél megegyezik a mostani állással.'; c.at.own = w.day; pass(w, c, p, dom, x, 1, 'A kormányzói hivatal javaslata'); return null;
 }
 const busyWhy = (us: UsState, pid: Pid): string | null => (engaged(us, pid) ? 'Futó jelöltség vagy hivatalba lépésre várakozás közben ez nem lehetséges.' : null);
@@ -629,8 +632,9 @@ function daily(w: World): void {
 on('load', 'career', (w) => { const c = career(w); if (!c) return; c.at ??= {}; c.ask ??= []; c.q0 ??= person(usOf(w), c.p)?.q ?? 0; c.d0 ??= w.day; if (!(c.eff?.length === 4)) c.eff = [0.25, 0.25, 0.25, 0.25]; });
 on('day', 'career', daily);
 on('week', 'career', (w) => {
-  const m = mine(w); if (!m || m.p.out !== undefined) return; const { c, us, p } = m, [fund, field, media, work] = c.eff.map((x) => x - WORK.even);
+  const m = mine(w); if (!m || m.p.out !== undefined) return; const { c, us, p } = m, [fund, field, media, work] = c.eff.map((x) => x - WORK.even), q0 = p.q, wc0 = p.wc ?? 0;
   bump(w, p.id, { wc: r4(WORK.wc * Math.max(0, fund) - WORK.wcBack * (p.wc ?? 0)), fame: WORK.fame * media * (media > 0 ? 1 - p.fame : p.fame), q: r4(WORK.q * field + WORK.qMedia * media + WORK.qFund * Math.min(0, fund) - WORK.qBack * (p.q - c.q0)) }); if (work !== 0 && p.p) organise(w, p.st, p.p, WORK.org * work);
+  { const r = running(us, p.id); if (r && (p.q !== q0 || (p.wc ?? 0) !== wc0)) campaignWork(r, p.id, { q: p.q - q0, wc: [wc0, p.wc ?? 0] }); } // a futó versenyben is érvényesül, ugyanazzal a súllyal, mint a nevezéskor
   if (c.race === undefined) { const r = running(us, p.id); if (r) { if (stands(r, p.id)) { c.race = r.id; c.rs = r.stg; } } else { const y = presRun(us, p.id); if (y && y !== c.at.pres) { c.race = 'P@' + y; c.rs = us.el.nom.find((n) => n.y === y && n.c.some((x) => x.p === p.id))?.stg ?? 'inv'; } } }
 });
 on('month', 'career', (w) => {
@@ -638,7 +642,7 @@ on('month', 'career', (w) => {
   if (free && rngFor(us, 'career.halal', p.id, w.day).f() < 1 - dexp(-yearRate(p.sx, a, yearOf(w.day)) / 12)) { die(w, p.id); daily(w); return; } if (p.out !== undefined) return;
   if (c.eff[1] !== WORK.even) bump(w, p.id, { ap: WORK.ap * (c.eff[1] - WORK.even) });
   if (free && p.of !== undefined) {
-    const t = traits(p)[4], ten = Math.min(20, Math.max(0, (w.day - (p.since ?? w.day)) / YEAR)), exp = (0.5 + 0.25 * (RUNGS[kindOf(p.of)] ?? 0)) * (1 + 0.03 * ten), h = SC.base * dexp(SC.integ * (0.5 - t)) * exp, r = rngFor(us, 'career.botrany', p.id, w.day);
+    const t = traits(p)[4], ten = Math.min(20, Math.max(0, (w.day - (p.since ?? w.day)) / YEAR)), exp = (0.5 + 0.25 * (RUNGS[kindOf(p.of)] ?? 0)) * (1 + 0.03 * ten), h = SC_BASE * dexp(SC_INTEG * (0.5 - t)) * exp /* ugyanaz a képlet, mint a többi kitalált tisztségviselőnél (people.ts; ott a havi lépés a játékost kihagyja); a miatta való lemondásról a játékos dönt */, r = rngFor(us, 'career.botrany', p.id, w.day);
     if (r.f() < h / 12) { const f = r.f(); scandal(w, p.id, 0.15 + 0.85 * f * f, [`feddhetetlenségi vonása ${num(t, 2)}`, `hivatali kitettsége ${num(exp, 2)}`, `az évi esély ${pct(h, 2)} volt`]); log(w, c, `Kitalált botrány érte; súlya ${num(p.sc ?? 0, 2)} (0–1), a megítélése ${num(p.ap ?? 50)}/100.`, true); }
     const k = kindOf(p.of); if (k === 'G' || k === 'SU' || k === 'SL') stateMonth(w, c, p); else if (levelOf(p.of) === 'L') localMonth(w, c, p);
   }
