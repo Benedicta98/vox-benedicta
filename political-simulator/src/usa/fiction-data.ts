@@ -12,7 +12,7 @@ import riverdale from '../../data/fiction/riverdale.json' with { type: 'json' };
 import { dpow } from '../core/dmath.ts';
 import { hashString } from '../core/rng.ts';
 import { SECTORS, setNameGuard, type Sector } from './fiction-types.ts';
-import { realNameIn } from './realkeys.ts';
+import { isRealName, realNameIn } from './realkeys.ts';
 import { r4 } from './util.ts';
 
 setNameGuard(realNameIn);
@@ -48,7 +48,7 @@ const freeze = <X>(o: X): X => { if (o && typeof o === 'object' && !Object.isFro
 /** Választható modulok. A `get` közös, befagyasztott objektumot ad: módosítani nem lehet. */
 export const FICTIONS: Readonly<Record<string, FicDef>> = {
   riverdale: {
-    hu: 'Riverdale (fiktív település)', badge: 'fiktív – Riverdale', own: 'series', out: [1381463274, 3966208792, 2838706807, 1593594721, 3786014461, 3081799713, 2672614867],
+    hu: 'Riverdale (fiktív település)', badge: 'fiktív – Riverdale', own: 'series', out: [1381463274, 3966208792, 2838706807, 1593594721, 3786014461, 3081799713, 2672614867, 1407094881, 3224217403, 1685509422],
     notice: 'Nem hivatalos rajongói modul. A Riverdale és szereplői a jogtulajdonosok tulajdona; a modul tőlük független, és a sorozat cselekményét nem követi. Minden itteni adat és esemény szimuláció.',
     grade: 'fikció – a Riverdale című sorozat nyomán; nem dokumentált adat', traits: 'jellemrajz a sorozat nyomán (fikció)',
     get: () => freeze(riverdale as unknown as CastFile),
@@ -69,13 +69,31 @@ export function castNames(id: string): ReadonlySet<string> { let s = NAMES.get(i
 
 /** Kizárt szereplő neve-e (lásd `FicDef.out`). */
 export const barredName = (id: string, n: string): boolean => !!ficOf(id).out?.includes(hashString(n.toLowerCase()));
+/** A begépelt szöveg szavai összehasonlításhoz: ékezet és birtokjel nélkül; minden más jel (kötőjel, vessző, pont, `&`) szóhatár. `inner`: a szó belsejében álló nagybetű is új szót kezd („ElsőMásodik”). */
+function typedWords(s: string, inner: boolean): string[] {
+  const t = s.normalize('NFD').replace(/\p{M}+/gu, '').replace(/[łŁøØđĐ]/g, (c) => ({ ł: 'l', Ł: 'L', ø: 'o', Ø: 'O', đ: 'd', Đ: 'D' })[c]!).replace(/['’]s(?!\p{L})/gu, '').replace(/['’]/g, ''); return (inner ? t.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2') : t).split(/[^\p{L}]+/u).filter(Boolean);
+}
+/** Egy névpár legfeljebb ennyi közbeeső szóval is felismerhető (középső név, kezdőbetű, kötőszó). */
+const BETWEEN = 2;
+/**
+ * Személynév egy begépelt névben (cég, lista, új lakó): `real` valós személyé, `out` a szereposztásból kizárt szereplőé, `res` a `who` névsor valamelyik tagjáé; `null`: nincs benne. Két szó számít névnek, mindkét sorrendben (magyarul a
+ * vezetéknév áll elöl), írásjeltől, ékezettől, kis- és nagybetűtől függetlenül, közbeeső szavakkal is; az utolsó szó ragjából legfeljebb négy betű elhagyásával. Csak begépelt szöveghez való: a modul saját szövegeit a krónika próbája szűri.
+ */
+export function typedName(id: string, text: string, who: Iterable<string>): 'real' | 'out' | 'res' | null {
+  const R = new Set<string>(), low = (a: string, b: string): string => (a + ' ' + b).toLowerCase(), cap = (a: string): string => a[0].toUpperCase() + a.slice(1).toLowerCase(), cut = (w: string): string[] => [0, 1, 2, 3, 4].filter((k) => !k || w.length - k >= 3).map((k) => w.slice(0, w.length - k));
+  for (const n of who) { const w = typedWords(n, false); if (w.length > 1) R.add(low(w[0], w[w.length - 1])); } let hit: 'out' | 'res' | null = null;
+  for (const W of [typedWords(text, false), typedWords(text, true)]) for (let i = 0; i < W.length; i++) for (let j = i + 1; j < W.length && j <= i + 1 + BETWEEN; j++) for (const z of cut(W[j])) for (const [a, b] of [[W[i], z], [z, W[i]]]) {
+    if (a.length > 1 && b.length > 1 && isRealName(cap(a) + ' ' + cap(b))) return 'real'; if (barredName(id, low(a, b))) hit = 'out'; else if (!hit && R.has(low(a, b))) hit = 'res';
+  }
+  return hit;
+}
 
 // ---------------------------------------------------------------- eredet
 /** Az oszlopok eredete: `own` = a szereposztásból (sorozat vagy a modulhoz írt), `a` = feltevés. */
 const COLS: Readonly<Record<string, 'own' | 'a'>> = {
   'town.n': 'own', 'town.anchor': 'a', 'town.pop': 'a', 'town.off': 'a', 'town.hosts': 'a', 'quarter.n': 'own', 'quarter.share': 'a', 'quarter.inc': 'a', 'quarter.own': 'a',
   'fam.n': 'own', anc: 'own', 'res.n': 'own', 'res.sx': 'own', 'res.b': 'a', 'res.fam': 'own', 'res.g': 'a', 'res.band': 'a', 'res.edu': 'a', 'res.q': 'a', 'res.place': 'own', 'res.job': 'own', 'res.pa': 'own',
-  pair: 'own', tie: 'own', 'tie.v': 'a', 'firm.n': 'own', 'firm.s': 'own', 'firm.own': 'own', 'firm.e': 'a', 'firm.fin': 'a', 'firm.place': 'own', office: 'own',
+  pair: 'own', tie: 'own', 'tie.v': 'a', 'firm.n': 'own', 'firm.s': 'a', 'firm.own': 'own', 'firm.share': 'a', 'firm.e': 'a', 'firm.fin': 'a', 'firm.place': 'own', office: 'own',
   'school.n': 'own', 'school.share': 'a', 'near.n': 'own', 'near.pop': 'a', 'near.km': 'a',
 };
 /** Oszlopok, amelyek eredete a modulhoz írt szereposztásnál eltér az általánostól: ott a vonásokat is a szereposztás adja. */
@@ -99,6 +117,8 @@ export function provText(id: string, col: string, key?: string): string {
   const base = col === 'res.g' && def.own === 'series' ? 'modellfeltevés: a sorozat leírásainak számszerű olvasata egy közös táblázat szerint' : k === 'series' ? 'a sorozat nyomán' : k === 'cast' ? 'a modulhoz írt, kitalált adat' : 'modellfeltevés';
   return p?.[3] === 'd' ? 'modellfeltevés: ' + PROV_HU.d : p ? `${base}; ${PROV_HU[p[3]]}` : base;
 }
+/** Az olyan vonás eredete, amelyet a sorozat leírásai nem mozdítanak el a semleges középértékről. */
+export const NEUTRAL_HU = 'modellfeltevés: semleges érték, a sorozat leírásaiból erre nem következik eltérés';
 /** A forrásszócikkek: azonosító, cím, változat, a változat címe a hálózaton. Saját szereposztásnál üres. */
 export function sourcesOf(id: string): { id: string; title: string; rev: number; url: string }[] {
   return (castOf(id).src ?? []).map(([i, title, rev]) => ({ id: i, title, rev, url: 'https://en.wikipedia.org/w/index.php?oldid=' + rev }));

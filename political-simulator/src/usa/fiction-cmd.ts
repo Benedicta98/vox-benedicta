@@ -5,8 +5,10 @@
  *  - Minden parancs előbb teljes egészében ellenőrzött: `null` = kész, különben magyar szöveg és változatlan állapot. A csak a települést érintő parancs előbb az állapot másolatán fut le, és csak akkor az igazin,
  *    ha hiba nélkül végigment, és nem sértett állapotszabályt (`townBad`). A motor versenyeibe lépés feltételeit a híd vizsgálja, a verseny megnyitása előtt.
  *  - Célpont csak élő lakó azonosítója (`n<k>`) lehet; a motor személyazonosítója soha. Az engedélyt mindenütt a `mayHold` adja; kiskorúval új kapcsolat nem írható.
- *  - Szabad szöveg (név) csak a valós nevek és a tiltott szótövek próbája után kerül az állapotba.
+ *  - Szabad szöveg (név) csak a valós nevek, a szereposztásból kizárt nevek és a tiltott szótövek próbája után kerül az állapotba.
  *  - A játékos dönt, de az esélyei a szimulációéi: a félévenkénti ablak lehetőségeit és hazárdjait az `optionsOf`, a szavazást a híd, a cégek, a tanulmányok és a hivatal sorsát a havi lépés adja, ugyanúgy, mint bárkinek.
+ *    Ami csak a lakón múlik, az a választáskor biztosan megtörténik; ami máson vagy pénzen is múlik, a szimuláció előre kiírt esélyével (`OWN_ACT`, `chancesOf`).
+ *  - A kiválasztott lakó a motorban is a játékosé (`markMe`): a motor nem dönt helyette.
  *  - A heti öt időegység egyenletes elosztása semleges: vele a havi lépés pontosan a szimulációé.
  * Állapot: `S.me`, `S.my`, `S.sb`, `us.sb`; minden más mező a modul függvényein át vagy azok szabályai szerint változik.
  */
@@ -15,23 +17,22 @@ import { dayOf, ymd } from '../core/calendar.ts';
 import { dexp } from '../core/dmath.ts';
 import { CAPS, type OfficeKey, type Pid, type UsState } from './types.ts';
 import { clamp, clamp01, get1, keys, r4, rngFor, usOf } from './util.ts';
-import { num } from './log.ts';
 import { placeCount, placeIsOverlay, placeNames, placeTierCount } from './data.ts';
-import { exists } from './seats.ts';
+import { bodySeats, exists } from './seats.ts';
+import { parseOffice } from './office.ts';
 import { raceOf } from './race.ts';
 import { fitBase } from './voters.ts';
-import { isRealName, realNameIn } from './realkeys.ts';
+import { isRealName } from './realkeys.ts';
 import {
-  ADULT, FCAPS, FIC_BAD, T, TRAITS, adultDay, ageOf, ficLog, ficLogBad, getTie, hasRole, idsOf, mayHold, numId, pct, posOf, setTie, signOf, station, tieKey, tieKinds, tiesOf, trait,
+  ADULT, FCAPS, FIC_BAD, T, TRAITS, adultDay, ageOf, ficLog, ficLogBad, getTie, hasRole, idsOf, mayHold, num, numId, pct, posOf, setTie, signOf, station, tieKey, tieKinds, tiesOf, trait, within as asHandler,
   type Ctx, type FicState, type Fid, type Hid, type Movement, type Res, type Rid, type Sector, type TownOffice,
 } from './fiction-types.ts';
-import { ENTRY_COST, castNames, castOf } from './fiction-data.ts';
-import * as LIFE from './fiction-life.ts';
-import { homeOf, optionsOf, type LifeIn, type LifeOutX, type Option } from './fiction-life.ts';
+import { ENTRY_COST, castNames, castOf, typedName } from './fiction-data.ts';
+import { homeOf, optionsOf, takeOption, type LifeIn, type Option } from './fiction-life.ts';
 import { MONEY, addFirm, closeFirm, firmName, foundNew, gapsOf } from './fiction-eco.ts';
 import { ELECTED, agenda, declare, officeHu, posDist, setSeat, vacate } from './fiction-town.ts';
 import { lifeLive } from './fiction-env.ts';
-import { enterRace, person } from './fiction-bridge.ts';
+import { askMe, enterRace, markMe, person, quitRace } from './fiction-bridge.ts';
 import { ctxLive, townBad } from './fiction.ts';
 
 /** A saját lakó állapota. `e`: heti időegységek (munka, tanulás, kapcsolatok, települési ügyek, kampány); `l`: a legutóbb felhasznált ablak [kezdőnapja, választás, sikerült-e, esélye]; `t`: a legutóbbi találkozás hónapjának első napja; `v`: előre leadott testületi szavazatok ügyenként. */
@@ -41,7 +42,7 @@ declare module './fiction-types.ts' { interface FicState { my?: Mine } }
 export type FicCommand =
   | { c: 'fic-me'; r: Rid } | { c: 'fic-new'; n: string; sx: 0 | 1; b: number }
   | { c: 'fic-effort'; work: number; study: number; ties: number; town: number; camp: number }
-  | { c: 'fic-run'; of: TownOffice | OfficeKey } | { c: 'fic-vote'; i: string; yes: 0 | 1 } | { c: 'fic-choose'; i: string }
+  | { c: 'fic-run'; of: TownOffice | OfficeKey } | { c: 'fic-quit' } | { c: 'fic-vote'; i: string; yes: 0 | 1 } | { c: 'fic-choose'; i: string }
   | { c: 'fic-found'; s: Sector; n: string; k: number } | { c: 'fic-sell'; b: Fid } | { c: 'fic-meet'; r: Rid } | { c: 'fic-study'; y: 2 | 4 } | { c: 'fic-move'; loc: number }
   | { c: 'fic-list'; n: string }
   | { c: 'sb-fic-seat'; of: TownOffice; r: Rid } | { c: 'sb-fic-tax'; v: number } | { c: 'sb-fic-share'; v: number[] } | { c: 'sb-fic-school'; v: number }
@@ -74,17 +75,22 @@ function safely(c: Ctx, f: (c: Ctx) => string | null): string | null {
   const t: Ctx = { ...c, S: structuredClone(c.S) }, no = f(t); if (no !== null) return no; const was = new Set(townBad(c.S, c.day)), bad = townBad(t.S, c.day).find((m) => !was.has(m)); if (bad !== undefined) return 'A parancs sértené a település szabályait: ' + bad;
   const end = f(c); if (end !== null) throw new Error('a parancs a másolaton sikerült, az állapoton nem: ' + end); return null;
 }
-/** Cég vagy lista neve: 3–40 jel, betű, szám és néhány írásjel; nem lehet benne valós személy vagy lakó neve, tiltott szótő. */
+/** Kizárt név elutasításának szövege: nem mond okot, mert az a név szerepére utalna. */
+const BARRED = 'Ez a név ebben a modulban nem adható; másik név kell.', PERSON = 'Ez a név nem adható: személy nevét tartalmazza.';
+/** Az angol tiltott szótövek begépelt névben (a magyar: `FIC_BAD`): a modul helynevei és cégnevei angolok, ezért a begépelt név is lehet az. */
+const TYPED_BAD = /(?<!\p{L})(?:murder|kill(?:er|ers|ings?|s)?(?!\p{L})|drugs?(?!\p{L})|gangs?(?!\p{L})|gangster|cults?(?!\p{L})|suicid|rap(?:e|ist)s?(?!\p{L})|prison|cocaine|heroin(?!e))/iu;
+/** Mindenki, akinek a neve foglalt: a szereposztás, az élő és az archivált lakók. */
+const taken = (S: FicState): string[] => [...castNames(S.id), ...idsOf(S.r).map((i) => S.r[i].n), ...S.a.map((o) => o.n)];
+/** Cég vagy lista neve: 3–40 jel, betű, szám és néhány írásjel; nem lehet benne valós személy vagy lakó neve, a szereposztásból kizárt név, tiltott szótő. */
 function nameBad(c: Ctx, n: string): string | null {
-  if (!/^[\p{L}\p{N}][\p{L}\p{N} .,'’&-]{2,39}$/u.test(n)) return 'A név 3–40 jel lehet: betű, szám, szóköz és . , \' & - jel.';
-  const bad = ficLogBad(c.S, { d: c.day, k: 'eco', t: n, why: ['1'], wt: 1 }); if (bad !== null) return 'Ez a név nem adható: ' + bad + '.';
-  const cap = n.replace(/(^|[ -])(\p{Ll})/gu, (_, a: string, b: string) => a + b.toUpperCase()); return realNameIn(cap) !== null || idsOf(c.S.r).some((i) => cap.includes(c.S.r[i].n)) ? 'Ez a név nem adható: személy nevét tartalmazza.' : null; // a kisbetűvel írt személynév is név
+  if (!/^[\p{L}\p{N}][\p{L}\p{N} .,'’&-]{2,39}$/u.test(n)) return 'A név 3–40 jel lehet: betű, szám, szóköz és . , \' & - jel.'; const who = typedName(c.S.id, n, taken(c.S)); if (who) return who === 'out' ? BARRED : PERSON; if (TYPED_BAD.test(n)) return 'Ez a név nem adható: tiltott szó van benne.';
+  const bad = ficLogBad(c.S, { d: c.day, k: 'eco', t: n, why: ['1'], wt: 1 }); return bad === null ? null : /valós személy|lakó neve/.test(bad) ? PERSON : 'Ez a név nem adható: ' + bad + '.';
 }
 /** Új lakó neve: legalább két, nagybetűvel kezdődő szó; nem lehet valós személyé, a szereposztásé, élő vagy korábbi lakóé, és nem állhat a település más neveiben. */
 function personBad(S: FicState, n: string): string | null {
   if (n.length < 5 || n.length > 40 || !/^\p{Lu}[\p{L}'’-]+( \p{Lu}[\p{L}'’.-]*)+$/u.test(n)) return 'A név legalább két, nagybetűvel kezdődő szó, legfeljebb 40 jel.';
-  if (isRealName(n) || realNameIn(n) !== null) return 'Ez a név egy valós személyé; másik név kell.'; if (FIC_BAD.test(n) || /\b(?:Street|Road|Lane|Avenue)\b/.test(n)) return 'Ez a név nem adható lakónak.';
-  if (castNames(S.id).has(n) || keys(S.r).some((i) => S.r[i].n === n) || S.a.some((o) => o.n === n)) return 'Már van ilyen nevű lakó.';
+  const who = isRealName(n) ? 'real' : typedName(S.id, n, taken(S)); if (who === 'real') return 'Ez a név egy valós személyé; másik név kell.'; if (who === 'out') return BARRED; if (FIC_BAD.test(n) || TYPED_BAD.test(n) || /\b(?:Street|Road|Lane|Avenue)\b/.test(n)) return 'Ez a név nem adható lakónak.';
+  if (who === 'res') return 'Már van ilyen nevű lakó.';
   return [...keys(S.b).map((b) => S.b[b].n), ...castOf(S.id).firm.map((f) => f[1]), ...S.mv.map((m) => m.n)].some((x) => x.includes(n)) ? 'Ez a név egy cég vagy lista nevében szerepel.' : null;
 }
 /** Nagykorú, élő, névvel követett lakó kell; a szöveg a kérés szerinti. */
@@ -99,28 +105,41 @@ function household(S: FicState, i: Rid, day: number): Rid[] {
 function unseat(c: Ctx, who: readonly Rid[]): void { for (const i of who) for (const of of keys(c.S.of)) if (c.S.of[of].h === i && c.S.r[i]?.loc >= 0) vacate(c, of, ['a tisztséghez helyi lakóhely kell; elköltözött lakó 0 települési tisztséget viselhet']); }
 
 // ---------------------------------------------------------------- a félévenkénti ablak
-/** Egy választható lehetőség: évi hazárd és a félévre szóló esély. `p` pontosan az az esély, amellyel a szimuláció köre ezt a lehetőséget adná. */
-export interface Choice { i: Option; h: number; p: number }
+/**
+ * Kinek a dolga a lépés: 1 = csak a lakón múlik, ezért a választás biztosan megtörténik; 0 = máson vagy pénzen is múlik, ezért a szimuláció esélye dönt. Egyetlen táblázat mindkét szereposztásnak.
+ * (Az indulás, a listaalapítás és a tanulás megkezdése külön parancs, és azok is azonnal teljesülnek, ha a feltételeik állnak.)
+ */
+export const OWN_ACT: Readonly<Record<Option, 0 | 1>> = {
+  public: 1, // belépés a közéletbe vagy visszatérés: jelentkezni bárki maga dönt, tisztséget nem ad
+  move: 1, // elköltözés: a háztartás saját lépése (úti célként a szimuláció városa áll; más célhoz a fic-move parancs való)
+  back: 1, // hazatérés a településre
+  split: 1, // különválás: egyik fél döntése is elég hozzá
+  more: 1, // munka melletti képzés megkezdése: beiratkozás; a fokozat esélyét a képzés végén a havi lépés dönti el
+  retire: 1, // nyugdíjba vonulás: csak a kor feltétele van, és azt a lehetőség megjelenése már teljesíti
+  found: 0, // cégalapítás: a hitelezőkön, a piacon és a tőkén is múlik (saját tőkéből, biztosan: fic-found parancs)
+  pair: 0, // párkapcsolat: a másik félen is múlik
+  marry: 0, // házasság: a másik félen is múlik
+  child: 0, // gyermek: nem csak elhatározás kérdése, és két szülőé
+  again: 0, // középiskola pótlása: a lépés maga a megszerzett végzettség, amelyről az iskola dönt
+};
+/** Egy választható lehetőség: évi hazárd; `sim`: az az esély, amellyel a szimuláció köre ezt a lehetőséget a félévben adná; `own`: csak a lakón múlik; `p`: az esély, amellyel a játékos választása teljesül (saját lépésnél 1, különben `sim`). */
+export interface Choice { i: Option; h: number; p: number; sim: number; own: 0 | 1 }
 /** A lakó köreinek hónapja a szimulációban félévente jön (fiction-life.ts: a sorszám hatos maradéka); az utolsó ilyen hónap első napja. */
 export function slotDay(i: Rid, day: number): number { const t = ymd(day), n = (((t.m - numId(i)) % 6) + 6) % 6, m = t.m - n; return m > 0 ? dayOf(t.y, m, 1) : dayOf(t.y - 1, m + 12, 1); }
 const lifeIn = (w: World, S: FicState): LifeIn => { const mid = fitBase(w, 'cty:' + S.o.host, usOf(w).env.top[0])?.H; return { ...lifeLive(w, S), gap: gapsOf(S), ...(mid ? { pos: mid } : {}) }; };
 /** Egy lakó félévi esélyei: a szimuláció hazárdjaiból, a kör képletével. Állapotot nem módosít. */
 export function chancesOf(w: World, S: FicState, i: Rid): Choice[] {
-  const O = optionsOf(ctxLive(w, S, slotDay(i, w.day)), i, lifeIn(w, S)); let t = 0; for (const o of O) t += o[1]; return O.map(([k, h]) => ({ i: k, h, p: t > 0 ? ((1 - dexp(-t / 2)) * h) / t : 0 }));
+  const O = optionsOf(ctxLive(w, S, slotDay(i, w.day)), i, lifeIn(w, S)); let t = 0; for (const o of O) t += o[1]; return O.map(([k, h]) => { const sim = t > 0 ? ((1 - dexp(-t / 2)) * h) / t : 0; return { i: k, h, sim, own: OWN_ACT[k], p: OWN_ACT[k] ? 1 : sim }; });
 }
 /** A saját lakó ablaka: a félév kezdőnapja, választható-e még, és a lehetőségek. `null`: nincs saját lakó. */
 export function myWindow(w: World): { from: number; open: boolean; list: Choice[] } | null {
   const S = live(w), m = S && mine(S); if (!S || !m || typeof m === 'string') return null; const from = slotDay(m.i, w.day); return { from, open: (S.my?.l?.[0] ?? -Infinity) < from, list: chancesOf(w, S, m.i) };
 }
-/** Egy lehetőség végrehajtása a szimuláció saját kódjával. A fiction-life.ts ezt a függvényt még nem adja ki; amíg hiányzik, a `fic-choose` elutasít (a szükséges változtatás az átadásban). */
-type TakeOption = (c: Ctx, rid: Rid, o: Option, x: LifeIn, at: number) => LifeOutX;
-const takeOption = (LIFE as { takeOption?: TakeOption }).takeOption;
-/** Él-e a félévenkénti választás (a fiction-life.ts kiadja-e a végrehajtást). */
-export const CAN_CHOOSE = takeOption !== undefined;
+/** Egy lehetőség választása: a saját lépés biztosan, a többi a kiírt eséllyel teljesül; a végrehajtás a szimuláció saját kódja. Félévenként egy választás, sikertelenül is. */
 function choose(w: World, S: FicState, opt: string): string | null {
-  const m = mine(S); if (typeof m === 'string') return m; const W = myWindow(w)!, o = W.list.find((x) => x.i === opt); if (!W.open) return 'Ebben a félévben már volt választás.'; if (!o) return 'Ez a lehetőség most nem áll nyitva.'; if (!takeOption) return 'A félévenkénti választás ebben a változatban még nem hajtható végre.';
-  const hit = rngFor(usOf(w), 'fic:choose', m.i + '/' + o.i, W.from).f() < o.p, my = (S.my ??= { e: [...EVEN] }); my.l = [W.from, o.i, hit ? 1 : 0, r4(o.p)]; if (!hit) return null;
-  const c = ctxLive(w, S), out = takeOption(c, m.i, o.i, lifeIn(w, S), W.from); unseat(c, out.moved); for (const i of out.public) if (S.r[i]) person(w, S, i);
+  const m = mine(S); if (typeof m === 'string') return m; const W = myWindow(w)!, o = W.list.find((x) => x.i === opt); if (!W.open) return 'Ebben a félévben már volt választás.'; if (!o) return 'Ez a lehetőség most nem áll nyitva.';
+  const hit = o.own === 1 || rngFor(usOf(w), 'fic:choose', m.i + '/' + o.i, W.from).f() < o.p, my = (S.my ??= { e: [...EVEN] }); my.l = [W.from, o.i, hit ? 1 : 0, r4(o.p)]; if (!hit) return null;
+  const c = ctxLive(w, S), out = takeOption(c, m.i, o.i, lifeIn(w, S), W.from, o.own === 1); unseat(c, out.moved); for (const i of out.public) if (S.r[i]) person(w, S, i);
   for (const f of out.founders) foundNew(c, { s: f.s, k: Math.min(f.k, S.r[f.r].w), key: 'me' }, f.r); return null;
 }
 
@@ -141,14 +160,15 @@ function career(w: World, S: FicState, x: FicCommand): string | null {
   const c = ctxLive(w, S), us = c.us;
   if (x.c === 'fic-me' || x.c === 'fic-new') {
     if (typeof mine(S) !== 'string') return 'Már van saját lakó, és ő még él.';
-    if (x.c === 'fic-me') { const no = grownBad(S, x.r, w.day, 'Saját lakónak csak nagykorú lakó választható.'); if (no) return no; const p = S.r[x.r].pid; if (p !== undefined && us.ppl.a[p]?.dead !== undefined) return 'Nincs ilyen élő, névvel követett lakó.'; S.me = x.r; S.my = { e: [...EVEN], l: [slotDay(x.r, w.day), '', 0, 0] }; return null; } // a félév körét a lakó már megkapta a szimulációtól
+    if (x.c === 'fic-me') { const no = grownBad(S, x.r, w.day, 'Saját lakónak csak nagykorú lakó választható.'); if (no) return no; const p = S.r[x.r].pid; if (p !== undefined && us.ppl.a[p]?.dead !== undefined) return 'Nincs ilyen élő, névvel követett lakó.'; S.me = x.r; S.my = { e: [...EVEN], l: [slotDay(x.r, w.day), '', 0, 0] }; delete S.re; delete S.ask; markMe(w, S); askMe(w, S); return null; } // a félév körét a lakó már megkapta a szimulációtól
     const n = text(x.n); if (x.sx !== 0 && x.sx !== 1) return 'Hibás adat.'; if (!Number.isInteger(x.b) || x.b > w.day || !within(ageOf(x, w.day), NEW_AGE[0], NEW_AGE[1])) return `Új saját lakó ${NEW_AGE[0]} és ${NEW_AGE[1]} éves kor között lehet.`; const no = personBad(S, n); if (no) return no;
-    return safely(c, (c) => { const i = c.town!.newResident!(c, 'me', { b: x.b, sx: x.sx, n, loc: -1, st: 'a' }); if (i === null) return 'A település névsora megtelt; meglévő lakót lehet választani.'; c.S.me = i; c.S.my = { e: [...EVEN] }; return null; });
+    const end = safely(c, (c) => { const i = c.town!.newResident!(c, 'me', { b: x.b, sx: x.sx, n, loc: -1, st: 'a' }); if (i === null) return 'A település névsora megtelt; meglévő lakót lehet választani.'; c.S.me = i; c.S.my = { e: [...EVEN] }; delete c.S.re; delete c.S.ask; return null; }); if (end === null) markMe(w, S); return end;
   }
   const m = mine(S); if (typeof m === 'string') return m; const { i, r } = m;
   switch (x.c) {
-    case 'fic-effort': { const e = [x.work, x.study, x.ties, x.town, x.camp]; if (!e.every((v) => whole(v, 0, UNITS)) || e.reduce((a, b) => a + b, 0) > UNITS) return `Hetente összesen ${UNITS} egész időegység osztható be.`; (S.my ??= { e }).e = e; return null; }
+    case 'fic-effort': { const e = [x.work, x.study, x.ties, x.town, x.camp]; if (!e.every((v) => whole(v, 0, UNITS)) || e.reduce((a, b) => a + b, 0) > UNITS) return `Hetente összesen ${UNITS} egész időegység osztható be.`; (S.my ??= { e }).e = e.map((v) => v + 0); return null; } // a −0 is egész szám: az állapotban 0 áll
     case 'fic-run': return runFor(w, c, i, r, x.of);
+    case 'fic-quit': return quit(w, c, i);
     case 'fic-vote': return vote(c, i, x.i, x.yes);
     case 'fic-choose': return choose(w, S, x.i);
     case 'fic-found': return safely(c, (c) => {
@@ -193,14 +213,20 @@ const listed = (S: FicState, i: Rid): boolean => S.mv.some((m) => m.h === i || m
 /** Kapcsolat írása; a nagykorúvá válás napja megmarad, új kapcsolatnál pótlódik. */
 function tie(S: FicState, a: Rid, b: Rid, v: number): void { setTie(S, a, b, v, undefined, S.t[tieKey(a, b)]?.[2] ?? Math.max(adultDay(S.r[a]), adultDay(S.r[b]))); }
 const firmBad = (c: Ctx, n: string): string | null => nameBad(c, n) ?? (keys(c.S.b).some((b) => c.S.b[b].n === n) || castOf(c.S.id).firm.some((f) => f[1] === n) ? 'Már van ilyen nevű cég.' : null);
-/** Indulás: települési tisztségre a település jelentkezési szabályai, azon túl a híd szerint. A híd néhány elutasítása már az állapotba írna (betelt versenytár, foglalt név), ezért ezeket itt előre kizárjuk. */
-/** A településen túl a motor dönt a személyről (újraindulás, felkérés, visszavonulás), kivéve a játékosét (`UsPerson.me`). A jelölést csak a people.ts írhatja; amíg nincs a személyen, a saját lakó a motor versenyében nem indulhat, különben helyette a motor döntene. */
-export const NOT_MINE = 'A településen túli induláshoz a saját lakónak a játékos személyeként kell szerepelnie; ez most nincs bekötve.';
+/**
+ * Indulás: települési tisztségre a település jelentkezési szabályai, azon túl a híd szerint; a saját, motorbeli tisztségre ugyanez a parancs jelenti be az újraindulást. A híd néhány elutasítása már az állapotba írna
+ * (betelt versenytár, foglalt név), ezért ezeket itt előre kizárjuk.
+ */
 function runFor(w: World, c: Ctx, i: Rid, r: Res, of: string): string | null {
   const S = c.S, us = c.us; if (typeof of !== 'string') return 'Ismeretlen tisztség.'; if (r.st === 's' || r.st === 'u') return 'Tanulmányok mellett nem lehet indulni.'; if (r.pid === undefined && isRealName(r.n)) return 'A lakó nem vállalhat közéleti pályát.';
-  if (Object.hasOwn(S.of, of)) return declare(c, i, of); if (of !== 'P') { let ok = false; try { ok = exists(us, of); } catch { ok = false; } if (!ok) return 'Ismeretlen tisztség.'; if (!raceOf(us, of) && us.el.races.length >= CAPS.races) return 'Ez a verseny most nem követhető.'; }
-  if (r.pid === undefined || us.ppl.a[r.pid]?.me !== 1) return NOT_MINE;
+  // a megyei testület helyeinek nincs külön sora a motorban (csak a versenyüknek és a betöltőjüknek), ezért ezeket a testület mérete igazolja
+  if (Object.hasOwn(S.of, of)) return declare(c, i, of); if (of !== 'P') { let ok = false; try { const o = parseOffice(of); ok = exists(us, of) || (o.k === 'CB' && (o.seat ?? -1) < bodySeats('CB', o.i).n); } catch { ok = false; } if (!ok) return 'Ismeretlen tisztség.'; if (!raceOf(us, of) && us.el.races.length >= CAPS.races) return 'Ez a verseny most nem követhető.'; }
   return enterRace(w, S, i, of);
+}
+/** Visszalépés: települési jelöltségtől a jelentkezés zárásáig, a motor versenyétől és a párt felkérésétől a híd szabályai szerint. */
+function quit(w: World, c: Ctx, i: Rid): string | null {
+  const S = c.S, of = keys(S.cd).find((o) => S.cd[o].some((k) => k.r === i)); if (of === undefined) return quitRace(w, S, i); if (!S.cal.some((x) => x[1] === 'gen' && x[2] === 'P|' + of && x[0] >= c.day)) return 'A jelentkezés már lezárult; visszalépni addig lehetett.';
+  S.cd[of] = S.cd[of].filter((k) => k.r !== i); if (!S.cd[of].length) delete S.cd[of]; ficLog(S, { d: c.day, k: 'run', t: `{r0} visszalépett a jelöltségtől: ${officeHu(of)}.`, why: [`${S.cd[of]?.length ?? 0} jelölt maradt erre a tisztségre`], r: [i], wt: 0.25, src: 'user' }); return null;
 }
 /** Testületi szavazat előre: a tag (tanács, iskolaszék) vagy a polgármester döntése egy napirendi ügyről; a következő ilyen tárgyú szavazáson érvényes. */
 function vote(c: Ctx, i: Rid, k: string, yes: unknown): string | null {
@@ -259,7 +285,7 @@ function boxFirm(c: Ctx, x: Extract<FicCommand, { c: 'sb-fic-firm' }>, box: (t: 
 // ---------------------------------------------------------------- belépési pont
 /** A fiktív település egy parancsa. `null` = kész, különben magyar szöveg és változatlan állapot. */
 export function fictionExec(w: World, c: FicCommand): string | null {
-  const S = live(w); if (!S) return 'Ebben a világban nincs kitalált település.'; if (!c || typeof c.c !== 'string') return 'Ismeretlen parancs.'; return c.c.startsWith('sb-fic-') ? sandbox(w, S, c) : career(w, S, c);
+  const S = live(w); if (!S) return 'Ebben a világban nincs kitalált település.'; if (!c || typeof c.c !== 'string') return 'Ismeretlen parancs.'; return asHandler(() => (c.c.startsWith('sb-fic-') ? sandbox(w, S, c) : career(w, S, c)));
 }
 /** Egy úti cél neve a felülethez. */
 export const placeHu = (loc: number): string => (loc < 0 ? 'a település' : placeNames()[loc]);

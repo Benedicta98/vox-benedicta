@@ -14,10 +14,10 @@ import { setStrict } from '../src/usa/guard.ts';
 import { isolate } from '../src/usa/hooks.ts';
 import { bytes } from '../src/usa/check.ts';
 import { keys } from '../src/usa/util.ts';
-import { OF } from '../src/usa/office.ts';
+import { OF, RUNG } from '../src/usa/office.ts';
 import { DOMAINS } from '../src/usa/types.ts';
 import { countyCols } from '../src/usa/data.ts';
-import { raceOf } from '../src/usa/race.ts';
+import { raceOf, unitFor } from '../src/usa/race.ts';
 import { electionDay } from '../src/usa/rules.ts';
 import { person as personOf } from '../src/usa/people.ts';
 import { live, statePos } from '../src/usa/parties.ts';
@@ -27,7 +27,7 @@ import { barredName, castNames } from '../src/usa/fiction-data.ts';
 import { popOf } from '../src/usa/fiction-eco.ts';
 import { ALONE, ballot, datesYear, townDay } from '../src/usa/fiction-town.ts';
 import { foldPeople, newResident } from '../src/usa/fiction-life.ts';
-import { appeal, chance, choosePart, districts, enterRace, liveVote, person, seekYear, townLink, type Offer } from '../src/usa/fiction-bridge.ts';
+import { appeal, chance, choosePart, districts, enterRace, liveVote, person, seekYear, spanOf, townLink, type Offer } from '../src/usa/fiction-bridge.ts';
 import { ctxLive, ficAbout, sizeOf, stepMonth, stepYear } from '../src/usa/fiction.ts';
 import { ctxOf, miniTown, monthDays, nextStub, openState } from './usa-fiction-kit.ts';
 
@@ -77,7 +77,13 @@ test('indulási döntés: a kihagyott pályafok, a költség és a friss veresé
   assert.ok(at(-1) < 0.35 * at(1) && at(1) <= 1 && at(0) < at(1), `${at(-1)} ${at(0)} ${at(1)}`); assert.ok(chance(w, us, { ...x, inc: D }, D, 0, 1, new Map()) < at(1), 'saját párti hivatalban lévő ellen');
   assert.ok(appeal(us, r, 'FC', 0.5, 0) - appeal(us, r, 'FC', 0.1, 0) > 0.3); assert.ok(appeal(us, r, 'FC', 0.5, 0) - appeal(us, r, 'FC', 0.5, 0, 0, 1) >= 0.3, 'friss vereség'); const poor = { ...r, w: 0 };
   // azonos vonzerejű helyek: a drágább kevésbé vonzó; becsvágy nélkül csak a költség marad
-  assert.ok(appeal(us, poor, 'CE', 0.5, 0) - appeal(us, poor, 'SL', 0.5, 0) > 0.05); const flat = with1(poor, T.amb, 0), cost = (g: string): number => -appeal(us, flat, g, 1, 0); for (const [lo, hi] of [['FS', 'FC'], ['FC', 'FM'], ['FM', 'CB'], ['CB', 'CE'], ['SL', 'SU'], ['SU', 'G'], ['G', 'P']]) assert.ok(cost(hi) > cost(lo), `${lo} ${hi}`); assert.ok(cost('CB') > 0.6);
+  // a költség a tisztség saját részéből és a választókerület méretéből áll (spanOf): itt mindkettő szerepel
+  const sizes: Record<string, number> = { CB: spanOf(w, S, 'cty:' + S.o.host), CE: spanOf(w, S, 'cty:' + S.o.host), SL: spanOf(w, S, unitFor(x.of)), SU: spanOf(w, S, unitFor(OF.leg(st, 'U', 0))), H: spanOf(w, S, unitFor(`H:${us.st[st].id}-${districts(w, S).cd}`)), AG: spanOf(w, S, 'st:' + st), S: spanOf(w, S, 'st:' + st), G: spanOf(w, S, 'st:' + st), P: spanOf(w, S, 'us') }, n = (g: string): number => sizes[g] ?? 0;
+  const flat = with1(poor, T.amb, 0), cost = (g: string): number => -appeal(us, flat, g, 1, 0, 0, 0, n(g)); for (const [lo, hi] of [['FS', 'FC'], ['FC', 'FM'], ['FM', 'CB'], ['CB', 'CE'], ['SL', 'SU'], ['SU', 'H'], ['H', 'AG'], ['AG', 'G'], ['G', 'P']]) assert.ok(cost(hi) > cost(lo), `${lo} ${hi}`); assert.ok(cost('CB') > 0.6);
+  // általános rend: ha egy tisztség szintje és választókerülete sem kisebb a másikénál, és legalább az egyik nagyobb, akkor az összköltsége is nagyobb (egyik tisztség sem kivétel)
+  const L = ['CB', 'CE', 'SL', 'SU', 'H', 'AG', 'G', 'S', 'P']; for (const a of L) for (const b of L) { const ra = RUNG[a as keyof typeof RUNG]!, rb = RUNG[b as keyof typeof RUNG]!; if (rb >= ra && n(b) >= n(a) && (rb > ra || n(b) > n(a) + 0.05)) assert.ok(cost(b) > cost(a), `${a} ${b}`); }
+  // a becsült esély is csökken a választókerület méretével, minden tisztségnél
+  for (const k of ['CB', 'SL', 'H', 'G'] as const) assert.ok(chance(w, us, { ...x, k }, D, 0, 3, new Map(), 4) < 0.9 * chance(w, us, { ...x, k }, D, 0, 3, new Map(), 0), k);
 });
 
 test('pártválasztás: azonos távolságból a helyben nagy pártot sokkal többen választják; a pártváltás évi esély, nem azonnali', () => {

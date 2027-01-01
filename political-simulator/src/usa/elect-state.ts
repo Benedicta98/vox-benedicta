@@ -513,7 +513,8 @@ on('week', 'elect-state', (w) => {
     const pid = holder(us, of)!.h, ap = rating(us, st, pid), sc = person(us, pid)!.sc ?? 0, due = w.day + RC_DAYS;
     const why = [`a kormányzói munka megítélése ${num(ap)}/100`, ...(sc > 0 ? [`a (kitalált) botrány súlya ${num(sc, 2)}`] : []), `a kiírás éves esélye ${pct(h, 2)} volt`];
     ext(us).rc[of] = { d0: w.day, due, h: pid, why }; schedule(w, due, 'special', of); count(w, 'recall.call');
-    usLog(w, { k: 'st.recall', lv: 'S', u: u.id, o: [of], t: '{o0}: a visszahívási kezdeményezés összegyűjtötte a szükséges aláírásokat, a szavazást kiírták.', why, fx: [`a szavazás ${RC_DAYS} nap múlva lesz`] });
+    /* visszahívás csak kitalált tisztségviselő ellen indulhat (recallHazard): a bejegyzés hozzá kötődik, a szövege a tisztségről szól */
+    usLog(w, { k: 'st.recall', lv: 'S', u: u.id, o: [of], a: [pid], t: '{o0}: a visszahívási kezdeményezés összegyűjtötte a szükséges aláírásokat, a szavazást kiírták.', why, fx: [`a szavazás ${RC_DAYS} nap múlva lesz`] });
   });
 });
 function dropRecall(w: World, of: OfficeKey): void { const x = usOf(w).x?.['elect-state']; if (!x?.rc[of]) return; delete x.rc[of]; unschedule(w, 'special', of); }
@@ -522,7 +523,7 @@ function voteRecall(w: World, of: OfficeKey, day: number): void {
   const h = holder(us, of); if (!h || h.h !== rc.h || !isFict(h.h)) return; // közben más lépett a tisztségbe
   const [a, b] = majors(us), opp = a.id === h.p ? b : a, ap = rating(us, st, h.h), sc = person(us, h.h)?.sc ?? 0, base = clamp(RC_BASE + RC_SLOPE * (50 - ap) + RC_SCY * sc, 0.1, 0.9);
   const yes = questionYes(w, 'st:' + st, { pos: statePos(us, st, opp.id), base, key: 'recall:' + of, day }), why = [`a visszahívást a szavazók ${pct(yes)}-a támogatta`, `a kormányzói munka megítélése ${num(ap)}/100`];
-  if (yes <= 0.5) { count(w, 'recall.kept'); usLog(w, { k: 'st.recall', lv: 'S', u: USPS[st], o: [of], p: [h.p], t: '{o0}: a választók a visszahívási szavazáson megtartották a tisztségviselőt.', why }); return; }
+  if (yes <= 0.5) { count(w, 'recall.kept'); usLog(w, { k: 'st.recall', lv: 'S', u: USPS[st], o: [of], a: [h.h], p: [h.p], t: '{o0}: a választók a visszahívási szavazáson megtartották a tisztségviselőt.', why }); return; }
   // az utódról ugyanazon a napon döntenek (modellfeltevés: a leggyakoribb rend; az adatcsomag a tagállamonkénti eltérést nem közli)
   const s = batchSeat(us, of, h, true), x = batch(w, [s], { day, kind: 'sp', partisan: true })[0], p = partyOr(w, st, x.ch === IND ? '' : idAt(us, x.ch));
   count(w, 'recall.out'); vacate(w, of, 'recalled', { why });

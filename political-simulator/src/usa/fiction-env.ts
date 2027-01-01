@@ -49,18 +49,21 @@ export function envBase(w: World, S: FicState): number[] {
 
 // ---------------------------------------------------------------- élő környezet
 /** Az országos népesség évi növekedése az adott évben a hivatalos népesség-előreszámításból (az első és az utolsó évnél a legközelebbi). */
-function natPop(y: number): number { const { y0, n } = projYears(), i = clamp(y - y0, 1, n - 1), P = projCol('pop'); return P[i] / P[i - 1] - 1; }
+function natPop(y: number): number { let v = NAT_POP.get(y); if (v === undefined) NAT_POP.set(y, (v = popGrowth(y))); return v; }
+const NAT_POP = new Map<number, number>();
+function popGrowth(y: number): number { const { y0, n } = projYears(), i = clamp(y - y0, 1, n - 1), P = projCol('pop'); return P[i] / P[i - 1] - 1; }
 /**
  * Az élő szimuláció környezete a mai napra; minden értéke `sim`. `vote`: a települési szavazás (a híd `townVote` függvényére épül).
  * Üres `S.base` (a felépítés vége előtt): a csatornák változása 0.
  */
 export function envLive(w: World, S: FicState, vote: Env['vote']): Env {
   const us = usOf(w), st = hostSt(S), u = us.st[st], y = ymd(w.day).y, e = w.countries.USA?.eco, now = envBase(w, S), d = (i: number): number => now[i] - (S.base[i] ?? now[i]), sim = (v: number): EnvVal => val(v, 'sim');
-  const g = (e?.growth ?? NAT.growth) + u.eco.g, un = (e?.unemp ?? NAT.unemp) + u.eco.u, m = clamp(lean(w, 'cty:' + S.o.host), -0.999, 0.999);
+  const g = (e?.growth ?? NAT.growth) + u.eco.g, un = (e?.unemp ?? NAT.unemp) + u.eco.u; let margin: EnvVal | undefined;
   return {
     y, g: sim(g), u: sim(un), hou: sim(0 - HOU_K * d(8)), rinc: sim(g - natPop(y) - u.eco.mig / 1000),
     taxF: d(0), taxS: d(1), eduF: d(2), eduS: d(3), labF: d(4), welF: d(5), jusS: d(6), cor: d(7), aid: (us.x?.local?.a[st] ?? 0) / 100,
-    late: u.bud.late === 1, capped: preempted(us, st).includes(CAP), shut: inShutdown(us), mig: u.eco.mig, margin: sim(dlog((1 + m) / (1 - m))), top: [us.env.top[0], us.env.top[1]], vote,
+    late: u.bud.late === 1, capped: preempted(us, st).includes(CAP), shut: inShutdown(us), mig: u.eco.mig, top: [us.env.top[0], us.env.top[1]], vote,
+    get margin() { if (!margin) { const m = clamp(lean(w, 'cty:' + S.o.host), -0.999, 0.999); margin = sim(dlog((1 + m) / (1 - m))); } return margin; }, // az egyetlen drága tag, és csak az indulási döntés olvassa: az első olvasáskor számolódik ki (a hívó a lépés elején olvassa, fiction.ts: ctxSeek); a többi mező a hívás pillanatának értéke
   };
 }
 /** A lakók havi lépésének bemenetei a világból: más települések munkanélkülisége és a hatályos adó-, oktatás- és munkaügyi politika (`LifeIn.u`, `LifeIn.pol`). */

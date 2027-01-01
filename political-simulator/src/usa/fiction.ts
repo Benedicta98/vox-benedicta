@@ -16,22 +16,21 @@ import { DOMAINS, type Pid, type UsState } from './types.ts';
 import { getQ } from './cols.ts';
 import { clamp01, keys, r4, rngFor, usOf } from './util.ts';
 import { on } from './hooks.ts';
-import { int, isReal, num, personEvent, usLog } from './log.ts';
+import { int, isReal, personEvent, usLog } from './log.ts';
 import { bytes, checker } from './check.ts';
 import { countyCols, ctyIdx, placeCol } from './data.ts';
 import { fitBase } from './voters.ts';
 import { party } from './parties.ts';
-import { exists, holder } from './seats.ts';
 import {
-  ADULT, CAR_MAX, FCAPS, LOG_TAU, PARTNER_AGE, ageOf, ficLog, ficText, idsOf, kin, mayHold, pct, theHu,
+  ADULT, CAR_MAX, FCAPS, LOG_TAU, PARTNER_AGE, ageOf, ficLog, ficText, idsOf, kin, within, rawOf, mayHold, num, pct, putResult, theHu,
   type Ctx, type Env, type FicOpts, type FicState, type NextTown, type Rid, type ShareOf, type SyncOut,
 } from './fiction-types.ts';
 import { castOf, ficOf } from './fiction-data.ts';
 import { PAIR_RULE_HU, driftYear, foldPeople, homeOf, influenceYear, lifeMonth, newResident, onDeath, rolesOf, tiesMonth, type DeathOut, type LifeIn, type LifeOutX } from './fiction-life.ts';
 import { ecoMonth, foundNew, gapsOf, popMonth, popOf, priceOf, shareTable } from './fiction-eco.ts';
-import { ALONE, council, datesYear, fillStart, officeWeight, opposed, permitsOf, pupilMoney, schoolQ, townDay, townMonth, vacate, yearIncome } from './fiction-town.ts';
+import { ALONE, council, datesYear, fillStart, officeTable, opposed, permitsOf, pupilMoney, schoolQ, townDay, townMonth, vacate, yearIncome } from './fiction-town.ts';
 import { CHANNELS, envBase, envDoc, envLive, lifeDoc, lifeLive } from './fiction-env.ts';
-import { enlist, liveVote, nextTown, person, seekYear, stale, syncPeople, townLink } from './fiction-bridge.ts';
+import { enlist, liveVote, mortal, nextTown, ownSeat, person, seekYear, stale, syncPeople, touches, townLink } from './fiction-bridge.ts';
 import { anchorOf, arrive, hostAt, hostBad, opening } from './fiction-open.ts';
 
 export type { FicOpts } from './fiction-types.ts';
@@ -43,6 +42,8 @@ declare module './fiction-types.ts' {
     may?: Rid; ch?: number[]; redo?: 1;
     /** a legutóbbi szövetségi törvény napja szakpolitikai területenként (`l<terület>`), alkotmányos válság (`cr`) és bejelentett leállás (`sh`) kezdete: a változások okainak szövegéhez */
     nt?: Record<string, number>;
+    /** a kezdőnap élő értékei a megjelenítőhöz: növekedés, munkanélküliség, reáljövedelem növekedése, a megye pártállása (a csatornáké az `S.base`) */
+    e0?: number[];
   }
 }
 
@@ -89,9 +90,9 @@ export function stepMonth(c: Ctx, w?: World, x: StepIn = {}): void {
   popMonth(c); tell?.({ name: 'pop', c }); townMonth(c, { rev: eco.rev }); tell?.({ name: 'town', c }); tiesMonth(c, { clash: (a, b) => VOTE_CLASH * opposed(S, a, b) }); tell?.({ name: 'ties', c }); if (c.m % 3 === 0) { council(c); tell?.({ name: 'council', c }); }
 }
 /** Az évi lépés január 1-jén: befolyás, vonások, a névsor összevonása, évi sor; majd az év választási időpontjai és indulási döntései (ha a hívó megadja őket). */
-export function stepYear(c: Ctx, x: StepIn = {}): void { influenceYear(c, { share: shareTable(c.S), office: officeWeight }); driftYear(c); foldPeople(c); rowOf(c); thin(c); if (x.next) datesYear(c, x.next); x.seek?.(c); x.tell?.({ name: 'year', c }); }
+export function stepYear(c: Ctx, x: StepIn = {}): void { influenceYear(c, { share: shareTable(c.S), office: officeTable(c.S, c.us) }); driftYear(c); foldPeople(c); rowOf(c); thin(c); if (x.next) datesYear(c, x.next); x.seek?.(c); x.tell?.({ name: 'year', c }); }
 /** A nyitó befolyási rangsor (a felépítés és a motor nélküli futások hívják). */
-export const rankOpen = (c: Ctx): void => influenceYear(c, { share: shareTable(c.S) as ShareOf, office: officeWeight });
+export const rankOpen = (c: Ctx): void => influenceYear(c, { share: shareTable(c.S) as ShareOf, office: officeTable(c.S, c.us) });
 /** Az esedékes saját naptári tételek sorban, mindegyik a saját napjának bemenetével. */
 export function dueItems(S: FicState, day: number, make: (day: number) => Ctx, tell?: StepIn['tell']): void { for (let n = 0; S.cal.length && S.cal[0][0] <= day; n++) { if (n > 500) throw new Error('a település naptára nem fogy el: ' + JSON.stringify(S.cal[0])); const [d, k, key] = S.cal[0], c = make(d); townDay(c, k, key); tell?.({ name: 'day', c }); } }
 function rowOf(c: Ctx): void {
@@ -102,7 +103,7 @@ function rowOf(c: Ctx): void {
 export const sizeOf = (S: FicState): number => bytes(JSON.stringify(S));
 /** Januári ritkítás a méretkorlát előtt: előbb a krónika legkisebb értékű, majd az archívum legrégebbi (lehetőleg élő leszármazott nélküli) sorai. */
 function thin(c: Ctx): void {
-  const S = c.S, s = JSON.stringify(S); if (s.length < 0.85 * SOFT) return; let n = bytes(s); if (n <= SOFT) return; const kids = new Set<Rid>(); for (const i in S.r) for (const p of S.r[i].pa ?? []) kids.add(p);
+  const S = c.S, s = JSON.stringify(S); if (s.length < 0.85 * SOFT) return; let n = bytes(s); if (n <= SOFT) return; const kids = new Set<Rid>(); for (const i of rawOf(S.r)) for (const p of S.r[i].pa ?? []) kids.add(p);
   while (n > SOFT && S.L.length > KEEP_LOG) { let at = 0, lo = Infinity; S.L.forEach((l, i) => { const v = l.wt * dexp((l.d - c.day) / (365.25 * LOG_TAU)); if (v < lo) { lo = v; at = i; } }); n -= bytes(JSON.stringify(S.L[at])) + 1; S.L.splice(at, 1); S.c.thin = (S.c.thin ?? 0) + 1; }
   while (n > SOFT && S.a.length > KEEP_OLD) { const at = Math.max(0, S.a.findIndex((o) => !kids.has(o.i))); n -= bytes(JSON.stringify(S.a[at])) + 1; S.a.splice(at, 1); S.c.thin = (S.c.thin ?? 0) + 1; }
 }
@@ -114,10 +115,12 @@ const middle = (w: World, S: FicState): readonly number[] | undefined => fitBase
 export function ctxLive(w: World, S: FicState, day = w.day): Ctx {
   const t = ymd(day); return { us: usOf(w), S, day, y: t.y, m: t.m, pre: false, env: envLive(w, S, liveVote(w, S)), town: { ...townLink(w), newResident: (c, key, o) => newResident(c, key, o, undefined, middle(w, S)) } };
 }
+/** Az indulási döntés bemenete: a megye pártállása a lépés elején érvényes érték, mielőtt a döntések a motorba írnak. */
+const ctxSeek = (w: World, S: FicState): Ctx => { const c = ctxLive(w, S); void c.env.margin; return c; };
 const next = (w: World, S: FicState): NextTown => (of, after) => nextTown(w, S, of, after);
 const unitOf = (S: FicState): string => 'fic:' + S.id;
 /** A motorbeli helyzet átvétele és következményei: halálesetek, a tisztségbe lépések bejegyzése a motor naplójába. */
-function meet(w: World, c: Ctx): SyncOut { const o = syncPeople(w, c); bury(c, o.dead); for (const [i, of] of o.won) seatLog(w, c, i, of); return o; }
+function meet(w: World, c: Ctx, ask: 'now' | 'later' = 'later'): SyncOut { const o = syncPeople(w, c, ask); bury(c, o.dead); for (const [i, of] of o.won) seatLog(w, c, i, of); return o; }
 /** A lakó településen túli tisztségbe lépése a motor naplójában, ha a motor maga nem jegyezte be (a megyei tisztségeket csak pártváltáskor vagy a hivatalban lévő vereségekor naplózza: L8). */
 function seatLog(w: World, c: Ctx, i: Rid, of: string): void {
   const us = c.us, p = c.S.r[i]?.pid; if (p === undefined) return; const E = us.log.e; for (let k = E.length - 1; k >= 0 && E[k].d > c.day - 100; k--) if (E[k].a?.includes(p) && E[k].o?.includes(of) && /megnyerte|hivatalba lépett/.test(E[k].t)) return;
@@ -146,10 +149,11 @@ function policyNews(w: World, c: Ctx): void {
 const LAW_DOM: Readonly<Record<string, number>> = { taxF: DOMAINS.indexOf('tax'), eduF: DOMAINS.indexOf('edu'), labF: DOMAINS.indexOf('labor'), welF: DOMAINS.indexOf('welfare') };
 
 // ---------------------------------------------------------------- felépítés
-/** A település leírása a modul ismertetőjéhez: jelzés, a párkapcsolatok szabálya (L7.4), az előtörténet és a hely feltevései. */
-export function ficAbout(id: string): string[] {
-  const D = ficOf(id), C = D.get(); return [D.notice, PAIR_RULE_HU, `A kezdőnap előtti évek (${theHu(`${ymd(anchorOf(C, 0)).y}. évtől`)}) szimulált előtörténet (fikció): a gazdasági környezet dokumentált tagállami adatokból és jelölt modellbecslésekből áll, a települési események kitaláltak.`,
-    'A település egy valós megyében kap helyet; a megye és a tagállam kiválasztása, a település népessége és belső adatai modellfeltevések.'];
+/** A település leírása a modul ismertetőjéhez: jelzés, a párkapcsolatok szabálya (L7.4), az előtörténet és a hely feltevései. `S`: egy felépített település; enélkül az eltolás nélküli nyitó helyzetről szól. */
+export function ficAbout(id: string, S?: FicState): string[] {
+  const D = ficOf(id), C = D.get(), from = S?.an ?? anchorOf(C, 0); return [D.notice, PAIR_RULE_HU, S && S.an >= S.d0 ? 'A nyitó helyzet napja a kezdőnap: ehhez a kezdéshez nem tartozik előtörténet.' : `A kezdőnap előtti évek (${theHu(`${ymd(from).y}. évtől`)}) szimulált előtörténet (fikció): a gazdasági környezet dokumentált tagállami adatokból és jelölt modellbecslésekből áll, a települési események kitaláltak.`,
+    'A település egy valós megyében kap helyet; a megye és a tagállam kiválasztása, a település népessége és belső adatai modellfeltevések.',
+    'Az a nagykorú lakó, aki közéleti pályára lép, az országos szimulációban ugyanolyan kitalált politikus, mint a többi: a szimuláció általános botrányszabálya őt is elérheti. A botrányt lemondás, visszahívás vagy felelősségre vonási eljárás is követheti, mint bármely kitalált tisztségviselőnél. Konkrét vétséget ezek a bejegyzések sem neveznek meg, és a személyről szóló bejegyzés a modul jelölésével együtt jelenik meg; botrány a játékos saját lakóját nem érinti. 18 év alatti lakónak nincs politikai személye.'];
 }
 /** Valós állapotú világba nem illeszthető beállítás: magyar szöveg, vagy `null`. */
 export function ficBad(w: World, o: FicOpts): string | null {
@@ -173,15 +177,15 @@ export function before(w: World, S: FicState): Before {
 }
 /** Az élő állapot első napja az előtörténet után: személyek a közéletben tevékeny lakóknak, az idei időpontok és indulások, végül a csatornák alapértékei. */
 export function openLive(w: World, S: FicState): void {
-  enlist(w, S); const c = ctxLive(w, S); datesYear(c, next(w, S)); seekYear(w, c); S.may = S.of.FM.h; const m = S.r[S.of.FM.h]; if (m && m.pid === undefined) person(w, S, S.of.FM.h);
-  S.base = envBase(w, S); S.ch = S.base.map(r4); S.nt = {};
+  enlist(w, S); const c = ctxSeek(w, S); datesYear(c, next(w, S)); seekYear(w, c); S.may = S.of.FM.h; const m = S.r[S.of.FM.h]; if (m && m.pid === undefined) person(w, S, S.of.FM.h);
+  S.base = envBase(w, S); S.ch = S.base.map(r4); S.nt = {}; const e = ctxLive(w, S).env; S.e0 = [e.g.v, e.u.v, e.rinc.v, e.margin.v].map(r4);
 }
 /** A nyitó állapot a világhoz illesztve (`us.x.fiction`); hibás beállításnál hibát dob, és az állapot nem változik. */
 export function openTown(w: World, o: FicOpts): FicState {
   const no = ficBad(w, o); if (no) throw new Error(no); const us = usOf(w), C = castOf(o.id), at = hostAt(o.host ?? C.town.hosts[0], [us.env.top[0], us.env.top[1]]), mid = fitBase(w, 'cty:' + at.host, us.env.top[0])?.H; return opening(us, C, at, { shift: o.shift ?? 0, d0: w.day, ...(mid ? { mid } : {}) }).S;
 }
 /** A fiktív település felépítése a kész kezdőállapotra (az index.ts hívja az `init` lépés után): nyitó állapot, előtörténet, az élő állapot első napja. */
-export function buildFiction(w: World, o: FicOpts): void { const S = openTown(w, o), p = before(w, S); openPre(w, p); for (const d of monthsTo(S.an, w.day)) preMonth(w, p, d, d === w.day); dueItems(S, w.day, (d) => ctxPre(p, d)); openLive(w, S); }
+export function buildFiction(w: World, o: FicOpts): void { within(() => { const S = openTown(w, o), p = before(w, S); openPre(w, p); for (const d of monthsTo(S.an, w.day)) preMonth(w, p, d, d === w.day); dueItems(S, w.day, (d) => ctxPre(p, d)); openLive(w, S); }); }
 /** A `from` utáni hónapok első napjai `to` napig (a nap maga is lehet hónap első napja). */
 export function monthsTo(from: number, to: number): number[] { const t = ymd(from), o: number[] = []; for (let i = t.m; ; i++) { const d = dayOf(t.y + Math.floor(i / 12), (i % 12) + 1, 1); if (d > to) return o; o.push(d); } }
 
@@ -190,23 +194,21 @@ const stateOf = (w: World): FicState | undefined => w.us?.x?.fiction;
 /** A felépítés közbeni értesítések még nem a településéi: az alapértékek az utolsó lépésben kerülnek az állapotba. */
 const ready = (w: World): FicState | undefined => { const S = stateOf(w); return S && S.base.length ? S : undefined; };
 on('day', 'fiction', (w) => {
-  const S = ready(w); if (!S) return; if (S.redo) { delete S.redo; const c = ctxLive(w, S); datesYear(c, next(w, S)); seekYear(w, c); }
-  if (S.cal.length && S.cal[0][0] <= w.day) { dueItems(S, w.day, (d) => ctxLive(w, S, d)); mayorLog(w, S); }
+  const S = ready(w); if (!S || (!S.redo && !(S.cal.length && S.cal[0][0] <= w.day) && S.me === undefined)) return; within(() => { if (S.redo) { delete S.redo; const c = ctxSeek(w, S); datesYear(c, next(w, S)); seekYear(w, c); }
+  if (S.cal.length && S.cal[0][0] <= w.day) { dueItems(S, w.day, (d) => ctxLive(w, S, d)); mayorLog(w, S); } ownSeat(w, S); });
 });
-on('month', 'fiction', (w) => {
-  const S = ready(w); if (!S) return; const c = ctxLive(w, S); meet(w, c); dueItems(S, w.day, (d) => ctxLive(w, S, d)); const mid = middle(w, S), prev = ymd(w.day - 1);
-  if (S.an < anchorOf(castOf(S.id), S.o.shift)) arrive(c.us, S, dayOf(prev.y, prev.m, 1), w.day); stepMonth(c, w, { life: { ...lifeLive(w, S), ...(mid ? { pos: mid } : {}) } }); policyNews(w, c); mayorLog(w, S);
-});
-on('year', 'fiction', (w) => { const S = ready(w); if (S) stepYear(ctxLive(w, S), { next: next(w, S), seek: (c) => seekYear(w, c) }); });
-/** Érintheti-e az értesítés valamelyik lakót: a tisztség az övé volt, azért indult, vagy most ő (vagy más fiktív személy) tölti be; testület egészéről szóló értesítés mindig. A motor évente több ezer értesítést küld. */
-function touches(w: World, S: FicState, of: string): boolean { if (of.startsWith('B:')) return true; for (const i in S.r) { const r = S.r[i]; if (r.ek === of || r.run === of) return true; } const us = usOf(w), h = exists(us, of) ? holder(us, of)?.h : undefined; return !!h && us.ppl.a[h]?.fic === 1; }
-const check = (w: World, key: string): void => { const S = ready(w); if (S && touches(w, S, key) && stale(w, S)) meet(w, ctxLive(w, S)); };
+on('month', 'fiction', (w) => within(() => {
+  const S = ready(w); if (!S) return; const c = ctxLive(w, S); mortal(w, c); meet(w, c, 'now'); dueItems(S, w.day, (d) => ctxLive(w, S, d)); const prev = ymd(w.day - 1);
+  if (S.an < anchorOf(castOf(S.id), S.o.shift)) arrive(c.us, S, dayOf(prev.y, prev.m, 1), w.day); stepMonth(c, w, { life: { ...lifeLive(w, S), posAt: () => middle(w, S) } }); policyNews(w, c); mayorLog(w, S);
+}));
+on('year', 'fiction', (w) => { const S = ready(w); if (S) within(() => stepYear(ctxSeek(w, S), { next: next(w, S), seek: (c) => seekYear(w, c) })); });
+const check = (w: World, key: string): void => { const S = ready(w); if (S && touches(w, S, key) && stale(w, S)) within(() => { meet(w, ctxLive(w, S)); }); };
 on('seated', 'fiction', check); on('elected', 'fiction', check);
 /** Szabályváltozás (szövetségi vagy a befogadó tagállamé) és új beosztás: az időpontok és az indulási döntések a következő napi lépésben egyszer újraszámolódnak; a körzeteket a híd mindig a hatályos beosztásból olvassa. */
 on('rule', 'fiction', (w, key) => { const S = ready(w); if (!S) return; const st = Number(key.slice(0, key.indexOf(':'))); if (st === -1 || st === countyCols().st[S.o.host]) S.redo = 1; });
 on('plan', 'fiction', (w, key) => { const S = ready(w); if (S && Number(key) === countyCols().st[S.o.host]) S.redo = 1; });
 /** Megszűnt vagy beolvadt párt: a belőle lett helyi lista ismét pártonkívüli; a jelöltek pártja a motor személyéé. */
-on('party', 'fiction', (w, key) => { const S = ready(w); if (!S || party(usOf(w), key).end === undefined) return; for (const m of S.mv) if (m.pa === key) delete m.pa; meet(w, ctxLive(w, S)); });
+on('party', 'fiction', (w, key) => { const S = ready(w); if (!S || party(usOf(w), key).end === undefined) return; for (const m of S.mv) if (m.pa === key) { delete m.pa; delete m.og; } within(() => { meet(w, ctxLive(w, S)); }); });
 /** Népszámlálás: a megyei arány a hatályos népességekből számolódik újra, és a krónika rögzíti. */
 on('census', 'fiction', (w, key) => {
   const S = ready(w); if (!S) return; const us = usOf(w), n = popOf(S), cty = countyCols().pop25[S.o.host] * (us.cty.pg ? dexp(getQ('cty.pg', us.cty.pg, S.o.host)) : 1), was = S.z.sh; if (!(cty > 0)) return; S.z.sh = r4(n / cty); S.c['eco.pg'] = r4(cty); S.c['eco.cp'] = r4(cty); S.c.census = Number(key);
@@ -218,7 +220,7 @@ on('crisis', 'fiction', (w, key) => { const S = ready(w); if (S && !key.startsWi
 on('cycle', 'fiction', (w) => {
   const S = ready(w), us = w.us; if (!S || !us) return; const e = us.el.ec; if (!e || e.d !== w.day || !us.el.cm) return; const top = us.env.top, q = Math.min(0.998, Math.max(-0.998, getQ('el.cm', us.el.cm, S.o.host))), dl = top[0] === S.z.top[0] ? S.z.dl : top[0] === S.z.top[1] ? -S.z.dl : 0;
   const cty = (1 + q) / 2, p = sigmoid(dlog(cty / (1 - cty)) + dl), won = p >= 0.5 ? 0 : 1, v = won ? 1 - p : p, all = e.ev, nat = keys(all).reduce((a: PartyId, b) => (a === '' || all[b] > all[a] ? b : a), ''), cyc = us.el.hist.find((x) => x.d === e.d);
-  const rows: [string, number][] = [[top[0], r4(p)], [top[1], r4(1 - p)]]; if (won) rows.reverse(); S.el.push({ d: w.day, of: 'P', s: rows, to: r4(cyc?.to ?? 0), m: r4(Math.abs(2 * p - 1)) }); if (S.el.length > FCAPS.el) S.el.splice(0, S.el.length - FCAPS.el);
+  const rows: [string, number][] = [[top[0], r4(p)], [top[1], r4(1 - p)]]; if (won) rows.reverse(); putResult(S, { d: w.day, of: 'P', s: rows, to: r4(cyc?.to ?? 0), m: r4(Math.abs(2 * p - 1)), c: r4(won ? 1 - cty : cty) });
   let n = 0; for (const i of idsOf(S.r)) { const r = S.r[i], x = r.pid === undefined ? undefined : us.ppl.a[r.pid]; if (r.loc < 0 && x && x.p === nat && nat !== '') { r.kn = r4(clamp01(r.kn + KN_WIN)); n++; } }
   ficLog(S, { d: w.day, k: 'vote', t: `Elnökválasztás: a településen ${theHu(party(us, top[won]).n)} jelöltje végzett az élen.`, why: [`a két vezető párt szavazataiból ${pct(v)} jutott neki`, `a megyében ez az arány ${pct(won ? 1 - cty : cty)}`, `${n} helyi tagja van az országosan legtöbb elektort szerző pártnak`], wt: 0.5 });
 });
@@ -258,7 +260,9 @@ export function townBad(S: FicState, day: number): string[] {
 }
 checker('fiction:rules', (w, us, bad) => { const S = us.x?.fiction; if (S?.base.length) for (const m of townBad(S, w.day)) bad(m); });
 checker('fiction:size', (_w, us, bad) => { const S = us.x?.fiction; if (!S) return; const n = sizeOf(S); if (n > FCAPS.bytes) bad(`a település állapota ${n} bájt (korlát: ${FCAPS.bytes})`); });
-checker('fiction:people', (_w, us, bad) => {
+checker('fiction:people', (w, us, bad) => {
   const S = us.x?.fiction; if (!S) return; const seen = new Set<Pid>(), see = (p: Pid | undefined, at: string): void => { if (p === undefined) return; if (isReal(p)) bad(`${at}: valós személy azonosítója`); if (seen.has(p)) bad(`${at}: ismételt személyazonosító ${p}`); seen.add(p); };
-  for (const i in S.r) { const r = S.r[i], p = r.pid === undefined ? undefined : us.ppl.a[r.pid]; see(r.pid, i); if (r.pid !== undefined && !p) bad(`${i}: a motorban nincs ilyen személy (${r.pid})`); if (p && p.fic !== 1) bad(`${i}: a motor személye nem jelölt (${r.pid})`); } for (const o of S.a) see(o.pid, o.i);
+  for (const i of rawOf(S.r)) { const r = S.r[i], p = r.pid === undefined ? undefined : us.ppl.a[r.pid]; see(r.pid, i); if (r.pid !== undefined && !p) bad(`${i}: a motorban nincs ilyen személy (${r.pid})`); if (p && p.fic !== 1) bad(`${i}: a motor személye nem jelölt (${r.pid})`); if (p && ageOf(r, w.day) < ADULT) bad(`${i}: kiskorú lakónak személye van a motorban (${r.pid})`); } for (const o of S.a) see(o.pid, o.i);
+  // a játékos jelölése pontosan a kiválasztott lakó élő személyén áll
+  const mine = S.me === undefined ? undefined : S.r[S.me]?.pid; for (const p in us.ppl.a) { const x = us.ppl.a[p]; if (x.fic === 1 && x.dead === undefined && (x.me === 1) !== (p === mine)) bad(`${p}: a játékos jelölése ${x.me === 1 ? 'nem a kiválasztott lakó személyén áll' : 'hiányzik a kiválasztott lakó személyéről'}`); }
 });

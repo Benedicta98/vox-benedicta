@@ -16,10 +16,10 @@ import type { Rng } from '../core/rng.ts';
 import { clamp, keys, r4, rngFor } from './util.ts';
 import { getQ } from './cols.ts';
 import { countyCols, placeCol, placeCount, placeIsOverlay, placeNames, placeTierCount, placeXY } from './data.ts';
-import { int, num, pp } from './log.ts';
+import { int, pp } from './log.ts';
 import { yearRate } from './people.ts';
 import { realNameIn } from './realkeys.ts';
-import { EST_MARK, FCAPS, T, ageOf, compEff, ficLog, getTie, idsOf, mayHold, pct, setTie, station, tieKinds, trait, type AddFirm, type CloseFirm, type Ctx, type EcoIn, type EcoMonth, type EcoOut, type EnvVal, type FicState, type Fid, type Firm, type Hid, type Rid, type Sector, type ShareOf } from './fiction-types.ts';
+import { EST_MARK, FCAPS, T, ageOf, compEff, ficLog, getTie, idsOf, mayHold, num, pct, setTie, station, tieKinds, touchIds, rawOf, resOf, trait, type AddFirm, type CloseFirm, type Ctx, type EcoIn, type EcoMonth, type EcoOut, type EnvVal, type FicState, type Fid, type Firm, type Hid, type Rid, type Sector, type ShareOf } from './fiction-types.ts';
 import { ENTRY_COST, NEAR_MARK, OUT_BAND, castOf, openingFirm } from './fiction-data.ts';
 
 // ---------------------------------------------------------------- állandók (mind modellfeltevés; amelyiknek dokumentált mércéje van, ott áll)
@@ -74,7 +74,7 @@ const LEAK0 = 0.35, LEAK_G = 3;
 /** Lakásár: az egyensúly tagjainak súlya (iskola, biztonság, környezet, üres lakás, adó, munkanélküliség), alkalmazkodás (hónap), tehetetlenség, havi zaj (modellfeltevés, D 6.5). */
 const HP_Q = 0.35, HP_S = 0.2, HP_A = 0.15, HP_V = 2.5, HP_T = 0.6, HP_U = 3, HP_TAU = 50, HP_AR = 0.4, HP_SD = 0.0015, VAC0 = 0.055;
 /** Lakásépítés évente: alap, ár és üres lakás hatása, felső korlát, bontás (modellfeltevés, D 6.5). */
-const BUILD0 = 0.004, BUILD_P = 0.06, BUILD_V = 0.1, BUILD_MAX = 0.015, SCRAP = 0.002;
+const BUILD0 = 0.005, BUILD_P = 0.06, BUILD_V = 0.1, BUILD_MAX = 0.015, SCRAP = 0.003;
 /** Adóalap: a lakások súlya, a névtelen cégek része a céges vagyonban, a követés ideje (hónap) (modellfeltevés, D 6.7). */
 const AV_HOME = 0.9, AV_FIRM0 = 0.5, AV_TAU = 24;
 /** A helyi bevétel a nyitó települési jövedelem hányadában, évente: a forgalmi adó helyi része és a díjak (modellfeltevés). */
@@ -86,10 +86,12 @@ const CUT_N = 3, CUT_R = 0.06, STEP_P = 0.05, STEP_N = 0.05, STEP_U = 0.015;
 /** A gazdasági bejegyzések súlyának szorzója a krónikában: ezzel egy cég sorsa nagyjából annyit ér, mint egy közéleti belépés vagy egy helyi lista (a többi fájl súlyai 0,1 és 1,3 közé esnek) (modellfeltevés). */
 const LOG_W = 0.35;
 /**
- * Lakosságarány: iskola, ár, munkanélküliség hatása, évi korlát, felső határ (modellfeltevés, D 6.5); a vonzerő megszokásának ideje (hónap): a tartós különbség véges átköltözést okoz, nem örökké tartó növekedést vagy fogyást
+ * Lakosságarány: iskola, ár, munkanélküliség, a települési szolgáltatások minősége és az ingatlanadó terhe, évi korlát, felső határ (modellfeltevés, D 6.5); a vonzerő megszokásának ideje (hónap): a tartós különbség véges átköltözést okoz, nem örökké tartó növekedést vagy fogyást
  * (e nélkül állandó megye mellett is minden százéves futás ugyanabba az irányba sodródott).
+ * Az adó terhe a megszokott kulcshoz (`S.c` `eco.ta`, lassú átlag) mért logaritmussal számít: a friss emelés taszít, a friss csökkentés vonz. A lakásárnak az a része, amely az adót árazza be (`S.c` `eco.tc`, a lakásár késésével), nem vonz: aki odaköltözik, olcsóbban vesz, de magasabb adót fizet.
+ * E nélkül a magasabb adó és a támogatás elvonása vonzóbbá tette a települést.
  */
-const SH_K = 0.4, SH_Q = 0.3, SH_P = 0.5, SH_U = 2, SH_YR = 0.01, SH_MAX = 0.2, SH_TAU = 180;
+const SH_K = 0.4, SH_Q = 0.3, SH_P = 0.5, SH_U = 2, SH_S = 0.2, SH_T = 0.12, SH_YR = 0.01, SH_MAX = 0.2, SH_TAU = 180, TA_TAU = 180;
 /** A térség megfelelői a vonzerőhöz: a térség munkanélkülisége és lakására ugyanazzal a késéssel követi a közös sokkot, mint a településé (a fenti UN_TAU, UB_TAU, HP_TAU, HP_AR, HP_U), ezért az országos vagy tagállami visszaesés önmagában nem teszi vonzóbbá a települést. Tárolva: `S.c` `reg.*`. */
 function regionStep(c: Ctx): { u: number; p: number } {
   const C = c.S.c, R = rngFor(c.us, 'fic:region', 'm', c.day), at = (k: string, x: number): number => (C[k] = slow(x, R.f())); if (C['reg.u'] === undefined) Object.assign(C, { 'reg.u': r4(c.env.u.v), 'reg.ub': r4(c.env.u.v), 'reg.p': 0, 'reg.dp': 0 });
@@ -118,20 +120,27 @@ const local = (f: Firm): boolean => f.loc < 0;
 /** A cég nyers ereje a versenyben. */
 const pullOf = (f: Firm): number => dexp(PULL_Z * (f.z - 0.5)) * Math.sqrt(f.k / ENTRY_COST[f.s]);
 /** A névvel követett helyi cégek és a névtelen versenytársak együttes vonzereje ágazatonként. */
-function rivals(S: FicState): number[] { const A = DEMAND.map(() => UNNAMED); for (const b in S.b) { const f = S.b[b]; if (local(f)) A[f.s] += pullOf(f); } return A; }
+function rivals(S: FicState): number[] { const A = DEMAND.map(() => UNNAMED); for (const b of rawOf(S.b)) { const f = S.b[b]; if (local(f)) A[f.s] += pullOf(f); } return A; }
+/** Egy cég számlálóinak kulcsai (az azonosító tiszta függvénye). */
+const FIRM_KEYS = new Map<Fid, { es: string; gd: string }>();
+function keysOf(b: Fid): { es: string; gd: string } { let o = FIRM_KEYS.get(b); if (!o) { if (FIRM_KEYS.size > 2000) FIRM_KEYS.clear(); FIRM_KEYS.set(b, (o = { es: 'es:' + b, gd: 'gd:' + b })); } return o; }
 /** Kielégítetlen kereslet aránya az ágazatban (0…1): amit nem névvel követett cég szolgál ki. Az alapítási kedv bemenete. */
 export function gapsOf(S: FicState): number[] { return rivals(S).map((a) => r4(UNNAMED / a)); }
 /** A település népessége: a korcsoportok összege. */
 export const popOf = (S: FicState): number => { let n = 0; for (const x of S.z.age) n += x; return n; };
 /** A névvel követett helyi cégek létszáma együtt. */
-export const jobsOf = (S: FicState): number => { let n = 0; for (const b in S.b) if (local(S.b[b])) n += S.b[b].e; return n; };
+export const jobsOf = (S: FicState): number => { let n = 0; for (const b of rawOf(S.b)) if (local(S.b[b])) n += S.b[b].e; return n; };
 /** A lakásár az országos jövedelmi szinthez, és reálértéken a nyitó naphoz képest. (Az `e.P` az ár és a helyi jövedelem aránya.) */
 export const priceOf = (S: FicState): { rel: number; real: number } => ({ rel: r4(S.e.P * S.e.inc), real: r4(S.e.P * S.e.inc * (S.c['eco.ri'] ?? 1)) });
 /** A lakosság tanulólétszámmal súlyozott iskolaminősége. */
 function schoolQ(S: FicState): number { let n = 0, q = 0; for (const s of S.s) if (s.open) { n += s.n; q += s.n * s.q; } return n > 0 ? q / n : 0.5; }
+/** Fokozatos korlát: kis értéknél maga az érték, nagynál ±1 felé simul (éles korlátnál a határon túli különbségek egyáltalán nem hatnának). */
+const soft = (x: number): number => 2 * sigmoid(2 * x) - 1;
+/** A négy települési szolgáltatás átlagos minősége. */
+const serviceQ = (S: FicState): number => { let s = 0; for (const v of S.g.ql) s += v; return S.g.ql.length ? s / S.g.ql.length : 0.5; };
 /** Viszonyítási értékek az első lépéskor (a nyitó helyzet értékei): iskola, biztonság, környezet, adókulcs, népesség, céges tőke, diplomások, politikai eltérés, a megye népessége, reáljövedelem. */
 function refs(S: FicState): void {
-  if (S.c['eco.n0'] !== undefined) return; let k = 0; for (const b in S.b) if (local(S.b[b])) k += S.b[b].k; const n = popOf(S);
+  if (S.c['eco.n0'] !== undefined) return; let k = 0; for (const b of rawOf(S.b)) if (local(S.b[b])) k += S.b[b].k; const n = popOf(S);
   Object.assign(S.c, { 'eco.n0': r4(n), 'eco.q0': r4(schoolQ(S)), 'eco.s0': r4(S.q.q), 'eco.a0': r4(S.g.ql[2] ?? 0.5), 'eco.t0': r4(S.g.tau), 'eco.k0': r4(Math.max(1, k)), 'eco.d0': r4(S.z.grad), 'eco.l0': r4(S.z.dl), 'eco.ri': 1, 'eco.net': 0, 'eco.j': r4(jobsOf(S)), 'eco.lp': r4(S.e.P), 'eco.ln': r4(n), 'eco.lu': r4(S.e.un) });
 }
 
@@ -154,8 +163,8 @@ function around(c: Ctx): { g: number; u: number } {
   if (c.pre || !c.us.st?.length) return { g: 0, u: 0 }; const R = region(c.S.o.host), ps = placeCol('st'), hs = countyCols().st[c.S.o.host]; let g = 0, u = 0, w = 0;
   for (const n of R.near.slice(0, 2)) { const d = ecoGap(c, ps[n.i], hs); g += n.w * d.g; u += n.w * d.u; w += n.w; } return w > 0 ? { g: g / w, u: u / w } : { g: 0, u: 0 };
 }
-/** A megyével közös szolgáltatás árszorzója a megye költségvetési mutatójából (1 = átlagos). */
-export function countyCost(us: UsState, S: FicState): number { const f = us.cty?.fis ? getQ('cty.fis', us.cty.fis, S.o.host) : 0; return r4(1 - COUNTY_COST * (Number.isFinite(f) ? f : 0)); }
+/** A megyével közös szolgáltatás árszorzója a megye költségvetési mutatójából (1 = átlagos); a fiction-town.ts szerződése ezzel számol. Az előtörténetben (`pre`) nincs korabeli megyei adat: 1. */
+export function countyCost(us: UsState, S: FicState, pre = false): number { const f = !pre && us.cty?.fis ? getQ('cty.fis', us.cty.fis, S.o.host) : 0; return r4(1 - COUNTY_COST * (Number.isFinite(f) ? f : 0)); }
 /** Kitalált szomszéd település mutatói egy évben: a mag, a név és az év tiszta függvénye; állapota és szereplője nincs. A név mindig jelöléssel jár. */
 export function nearTown(us: UsState, S: FicState, i: number, y: number): { n: string; km: number; pop: number; P: number; tau: number } {
   const [n, pop, km] = castOf(S.id).near[i], y0 = Number(castOf(S.id).town.anchor.slice(0, 4)) + S.o.shift; let a = 0, p = 0, t = NEAR_T[0];
@@ -196,7 +205,7 @@ export const addFirm: AddFirm = (c, o) => {
   for (const [i, q] of o.own) if (!(q > 0) || (i !== 'x' && (mayHold(S, i, 'firm', c.day) !== null || S.r[i].w < q * o.k - 1e-6))) return null;
   const own = o.own.map(([i, q]): [Rid | 'x', number] => [i, r4(q)]), loan = Math.max(LOAN * ec, ec - o.k), b = 'b' + S.nb++;
   const f: Firm = { n: o.n, s: o.s, o: own, e: 1, k: r4(o.k + loan), d: r4(loan), z: 0.5, m: 0, since: c.day, loc: -1, org: 'g' };
-  f.z = r4(clamp(0.5 + 0.5 * (skill(c, f) - 0.5) + 0.1 * rngFor(c.us, 'fic:newfirm', b, c.day).n(), 0.05, 0.95)); S.b[b] = f;
+  f.z = r4(clamp(0.5 + 0.5 * (skill(c, f) - 0.5) + 0.1 * rngFor(c.us, 'fic:newfirm', b, c.day).n(), 0.05, 0.95)); S.b[b] = f; touchIds(S.b);
   for (const [i, q] of own) if (i === 'x') inc(S, MONEY.xin, q * o.k); else { const r = S.r[i]; r.w = r4(r.w - q * o.k); if (r.loc < 0 && r.st === 'a') r.j = b; station(S.r[i], c.day, 'F', b); }
   const A = rivals(S)[o.s]; f.e = r4(Math.max(1, (0.5 * DEMAND[o.s] * pullOf(f)) / A / PER_WORKER[o.s])); coTies(c, f, true); inc(S, 'eco.open'); return b;
 };
@@ -204,8 +213,8 @@ export const addFirm: AddFirm = (c, o) => {
 export const closeFirm: CloseFirm = (c, b, why) => {
   const S = c.S, f = S.b[b]; if (!f) return; const left = Math.max(0, LIQ * f.k - f.d); let paid = 0;
   for (const [i, q] of f.o) { const r = i === 'x' ? undefined : S.r[i]; if (r) { r.w = r4(r.w + q * left); paid += q * left; station(S.r[i], c.day, 'Z', b); } } for (const [k, i, q] of owedOf(S, b)) { if (S.r[i]) { S.r[i].w = r4(S.r[i].w + q * left); paid += q * left; } delete S.c[k]; } inc(S, MONEY.liq, f.k - f.d - paid);
-  for (const i in S.r) if (S.r[i].j === b) delete S.r[i].j;
-  coTies(c, f, false); delete S.b[b]; delete S.c['es:' + b]; delete S.c['eq:' + b]; delete S.c['gd:' + b]; inc(S, 'eco.close');
+  for (const i of rawOf(S.r)) if (S.r[i].j === b) delete S.r[i].j;
+  coTies(c, f, false); delete S.b[b]; touchIds(S.b); delete S.c['es:' + b]; delete S.c['eq:' + b]; delete S.c['gd:' + b]; inc(S, 'eco.close');
   ficLog(S, { d: c.day, k: 'firm.end', t: 'Megszűnt egy cég: ' + f.n + '.', why: why.length ? why : [`létszáma ${int(f.e)} fő volt`], b: [b], r: owners(f, S), wt: LOG_W * (1 + f.e / 25), ...(c.pre ? { pre: 1 as const } : {}) });
 };
 /** A gazdátlan hányadból kiskorú örököst illető részek: számlálókulcs, lakó, hányad. */
@@ -252,7 +261,7 @@ function estate(c: Ctx, b: Fid, profit: number, r: Rng): boolean {
 /** Fióktelep egy közeli nagyvárosban: a tőkét az anyacég adja, a tulajdonosok ugyanazok. */
 function branch(c: Ctx, b: Fid, r: Rng): void {
   const S = c.S, f = S.b[b], ec = ENTRY_COST[f.s], at = r.weighted(region(S.o.host).near, (x) => Math.sqrt(x.w)); if (!at) return; const k = 0.6 * ec, id = 'b' + S.nb++;
-  f.k = r4(f.k - k); S.b[id] = { n: f.n, s: f.s, o: f.o.map((x): [Rid | 'x', number] => [x[0], x[1]]), e: r4(Math.max(1, (0.5 * DEMAND[f.s]) / (GROW_RIVAL + 1) / PER_WORKER[f.s])), k: ec, d: LOAN * ec, z: f.z, m: 0, since: c.day, loc: at.i, org: 'g' };
+  f.k = r4(f.k - k); S.b[id] = { n: f.n, s: f.s, o: f.o.map((x): [Rid | 'x', number] => [x[0], x[1]]), e: r4(Math.max(1, (0.5 * DEMAND[f.s]) / (GROW_RIVAL + 1) / PER_WORKER[f.s])), k: ec, d: LOAN * ec, z: f.z, m: 0, since: c.day, loc: at.i, org: 'g' }; touchIds(S.b);
   delete S.c['gd:' + b]; inc(S, 'eco.branch');
   ficLog(S, { d: c.day, k: 'firm.grow', t: `Fióktelep nyílt: ${f.n}, ${placeNames()[at.i]}.`, why: [`${GROW_MONTHS} hónapja ${pct(GROW_M, 0)} fölötti eredményhányad`, `eredményhányada ${pct(f.m)}`, `tőkéje ${int(f.k + k)} ezer dollár`], b: [b, id], r: owners(f, S), wt: LOG_W * (2), ...(c.pre ? { pre: 1 as const } : {}) });
 }
@@ -289,7 +298,7 @@ export const ecoMonth: EcoMonth = (c, x) => {
   const leak = clamp(LEAK0 * (1 + LEAK_G * near.g), 0, 0.9), dem = demand(c, permits, leak), A = rivals(S), keep = keepOf(c), list = idsOf(S.b), staff = staffOf(S), C = S.c; let profit = 0, worn = 0, xdiv = 0, used = 0; const mm = DEMAND.map(() => [0, 0]);
   const busy = Math.max(0.2, 1 - EXIT_G * (env.g.v - G0));
   for (const b of list) {
-    const f = S.b[b]; if (!f) continue; const r = rngFor(c.us, 'fic:firm', b, c.day), u = [r.f(), r.f(), r.f(), r.f(), r.f()], zn = r.n(), town = local(f), a = pullOf(f), e0 = f.e;
+    const f = S.b[b]; if (!f) continue; const K = keysOf(b), r = rngFor(c.us, 'fic:firm', b, c.day), u = [r.f(), r.f(), r.f(), r.f(), r.f()], zn = r.n(), town = local(f), a = pullOf(f), e0 = f.e;
     let rev: number; if (town) rev = (dem[f.s] * a) / A[f.s];
     else { const g = ecoGap(c, placeCol('st')[f.loc], countyCols().st[S.o.host] ?? -1), v = ecoGap(c, placeCol('st')[f.loc], -1); rev = (DEMAND[f.s] * Math.max(0, 1 + (3 * OUTSIDE[f.s] + 1) * (env.g.v + g.g - G0)) * (1 - (1 - OUTSIDE[f.s]) * INC_U * v.u) * a) / (GROW_RIVAL + a); }
     f.z = r4(clamp(f.z + (skill(c, f) - f.z) / Z_TAU + Z_SD * zn, 0.02, 0.98)); const p = profitOf(c, f, rev, keep); f.m = r4(p / Math.max(rev, 1)); profit += p / 12;
@@ -300,13 +309,13 @@ export const ecoMonth: EcoMonth = (c, x) => {
     const wear = f.k * WEAR; f.k = r4(Math.max(0.01, f.k - wear)); worn += wear; f.e = r4(Math.max(1, f.e + HIRE * (rev / PER_WORKER[f.s] - f.e)));
     if (f.e < e0) layoff(c, b, f, e0, staff[b]);
     const risk = busy * (EXIT0 + EXIT_DEBT * sigmoid(5 * (f.d / f.k - 0.8)) + EXIT_LOSS * sigmoid(-30 * (f.m + 0.12)));
-    if (C['es:' + b] !== undefined) { if (estate(c, b, p, r)) { out.closed.push(b); out.lost += e0; continue; } }
+    if (C[K.es] !== undefined) { if (estate(c, b, p, r)) { out.closed.push(b); out.lost += e0; continue; } }
     else if (u[0] < 1 - dexp(-risk / 12)) {
       const why: (string | [string, EnvVal])[] = [`eredményhányada ${pct(f.m)}`, `adóssága a tőkéje ${pct(f.d / f.k, 0)}-a`, [`gazdasági növekedés ${pct(env.g.v)}`, env.g]], all = f.o.map((o) => o[0]), price = priceOfFirm(f, p);
       if (u[1] < SALE_P * sigmoid(SALE_M * (f.m - 0.05)) * clamp(1 - f.d / f.k, 0, 1)) { const to = u[2] < SALE_LOCAL ? buyer(c, r, price, all) : undefined; if (to !== undefined || !(all.length === 1 && all[0] === 'x')) sell(c, b, all, to ?? 'x', price, [why[0], why[1]]); }
       else { closeFirm(c, b, [...why.map((w) => (typeof w === 'string' ? w : w[1].k === 'est' ? w[0] + EST_MARK : w[0])), `ilyen adatokkal a megszűnés esélye ${pct(1 - dexp(-risk))} évente`]); out.closed.push(b); if (town) out.lost += e0; continue; }
     } else if (u[3] < BID_P / 12) bid(c, b, p, r);
-    const gd = 'gd:' + b; if (f.m > GROW_M && town) { const n = (C[gd] = (C[gd] ?? 0) + 1), [i] = main(f), t = i === 'x' ? 0 : trait(c.us, S.r[i], T.risk) - 0.5; if (n >= GROW_MONTHS && t > 0 && f.k > 2 * ENTRY_COST[f.s] && Object.keys(S.b).length <= FCAPS.firms - GROW_ROOM && u[4] < (GROW_P * dexp(2 * t)) / 12 && !Object.values(S.b).some((q) => q !== f && q.loc >= 0 && q.n === f.n)) branch(c, b, r); }
+    const gd = K.gd; if (f.m > GROW_M && town) { const n = (C[gd] = (C[gd] ?? 0) + 1), [i] = main(f), t = i === 'x' ? 0 : trait(c.us, S.r[i], T.risk) - 0.5; if (n >= GROW_MONTHS && t > 0 && f.k > 2 * ENTRY_COST[f.s] && Object.keys(S.b).length <= FCAPS.firms - GROW_ROOM && u[4] < (GROW_P * dexp(2 * t)) / 12 && !Object.values(S.b).some((q) => q !== f && q.loc >= 0 && q.n === f.n)) branch(c, b, r); }
     else if (C[gd] !== undefined) delete C[gd];
     if (town) { mm[f.s][0] += f.m; mm[f.s][1]++; if (f.e < e0) out.lost += e0 - f.e; }
   }
@@ -330,7 +339,7 @@ function start(c: Ctx, own: Rid | 'x', s: Sector, k: number): Fid | null {
 /** Az `ecoMonth` által jelzett alapító cége, miután a hívó lakót nevezett meg neki (legalább `k` vagyonnal). Ha nem fért be a névsorba (`null`), a cég külső tulajdonnal indul. */
 export function foundNew(c: Ctx, x: EcoOut['newFounder'][number], rid: Rid | null): Fid | null { return start(c, rid ?? 'x', x.s, x.k); }
 /** A név szerint ismert dolgozók cégenként. */
-function staffOf(S: FicState): Record<Fid, Rid[]> { const o: Record<Fid, Rid[]> = {}; for (const i in S.r) { const j = S.r[i].j; if (j !== undefined && j[0] === 'b') (o[j] ??= []).push(i); } return o; }
+function staffOf(S: FicState): Record<Fid, Rid[]> { const o: Record<Fid, Rid[]> = {}; const ids = idsOf(S.r), R = resOf(S); for (let k = 0; k < R.length; k++) { const j = R[k].j; if (j !== undefined && j[0] === 'b') (o[j] ??= []).push(ids[k]); } return o; }
 /** Csökkenő létszámnál a név szerint ismert dolgozók (nem tulajdonosok) állása az arány szerint szűnik meg; nagyobb leépítés a krónikába kerül. */
 function layoff(c: Ctx, b: Fid, f: Firm, e0: number, staff: readonly Rid[] = []): void {
   const S = c.S, cut = e0 - f.e; for (const i of staff) if (S.r[i]?.j === b && !f.o.some((x) => x[0] === i) && rngFor(c.us, 'fic:layoff', i, c.day).f() < cut / e0) delete S.r[i].j;
@@ -345,7 +354,7 @@ function bid(c: Ctx, b: Fid, profit: number, r: Rng): void {
 }
 /** Nyitott helyek a névvel követett álláskeresőkre: az elhelyezkedési esély a munkanélküliség és a tízéves átlag arányával mozog; az ágazati megoszlás a kereslettel és a cégek felvételével. */
 function posts(c: Ctx, dem: readonly number[]): number[] {
-  const S = c.S; let seek = 0; for (const i in S.r) { const r = S.r[i]; if (r.st === 'a' && r.loc < 0 && !r.j) seek++; }
+  const S = c.S; let seek = 0; for (const r of resOf(S)) { if (r.st === 'a' && r.loc < 0 && !r.j) seek++; }
   const f = clamp((FIND * S.e.ub) / Math.max(0.01, S.e.un), 0.05, 0.6), w = JOB_MIX.map((x, s) => (x * dem[s]) / DEMAND[s]); let t = 0; for (const v of w) t += v; return w.map((v) => r4((Math.max(1, seek) * f * v) / Math.max(1e-6, t)));
 }
 /** Lakásár, állomány, üres lakások, adóalap. */
@@ -354,7 +363,7 @@ function homes(c: Ctx, tau: number, permits: number, noise: number, u1: number, 
   const t = HP_Q * (schoolQ(S) - C['eco.q0']) + HP_S * (S.q.q - C['eco.s0']) + HP_A * ((S.g.ql[2] ?? 0.5) - C['eco.a0']) - HP_V * (E.vac - VAC0) - HP_T * dlog(Math.max(tau, 1e-4) / Math.max(C['eco.t0'], 1e-4)) + c.env.hou.v - HP_U * (E.un - E.ub);
   const v = rngFor(c.us, 'fic:homes', 'm', c.day); E.dp = slow((t - p) / HP_TAU + HP_AR * E.dp + HP_SD * noise, v.f()); E.P = slow(E.P * dexp(E.dp), u1);
   E.H = slow(E.H * (1 + (clamp(BUILD0 + BUILD_P * p + BUILD_V * (VAC0 - E.vac), 0, BUILD_MAX) * permits - SCRAP) / 12), u2);
-  let k = 0; for (const b in S.b) if (local(S.b[b])) k += S.b[b].k;
+  let k = 0; for (const b of rawOf(S.b)) if (local(S.b[b])) k += S.b[b].k;
   const av = AV_HOME * E.P * E.inc * E.H * (1 - VAC0) + (1 - AV_HOME) * (AV_FIRM0 + (1 - AV_FIRM0) * Math.sqrt(k / C['eco.k0'])); E.av = slow(E.av + (av - E.av) / AV_TAU, v.f());
 }
 /** Januárban: a lakásár, a népesség és a munkanélküliség nagyobb elmozdulása a legutóbbi bejegyzés óta. */
@@ -373,13 +382,13 @@ function county(c: Ctx, n: number): { now: number; k: number } {
 }
 /** Népesség havi lépése: korcsoportok (öregedés, halálozás, születés, költözés), a megyén belüli arány, a diplomások aránya és a politikai eltérés. A névvel követett lakók a korcsoportok részei. */
 export function popMonth(c: Ctx): void {
-  const S = c.S, z = S.z, C = S.c, G = z.age.length, r = rngFor(c.us, 'fic:pop', 'm', c.day), n = popOf(S), p = dlog(S.e.P), q = schoolQ(S), hc = county(c, n), reg = regionStep(c); refs(S);
-  const pull = SH_Q * (q - 0.5) - SH_P * (p - reg.p) + SH_U * (reg.u - S.e.un), used = C['eco.pull'] ?? 0, ds = clamp(SH_K * (pull - used), -SH_YR, SH_YR) / 12, a: number[] = new Array(G); let born = 0;
+  const S = c.S, z = S.z, C = S.c, G = z.age.length, r = rngFor(c.us, 'fic:pop', 'm', c.day), n = popOf(S), p = dlog(S.e.P), q = schoolQ(S), hc = county(c, n), reg = (refs(S), regionStep(c));
+  const load = dlog(Math.max(S.g.tau, 1e-4) / Math.max(C['eco.t0'], 1e-4)), tc = C['eco.tc'] ?? 0, ta = C['eco.ta'] ?? load, pull = SH_Q * (q - 0.5) - SH_P * (p - tc - reg.p) + SH_U * (reg.u - S.e.un) + SH_S * (serviceQ(S) - 0.5) - SH_T * (load - ta), used = C['eco.pull'] ?? 0, ds = (SH_YR * soft((SH_K * (pull - used)) / SH_YR)) / 12, a: number[] = new Array(G); let born = 0;
   for (let i = 0; i < G; i++) {
     const age = i === G - 1 ? 89 : 5 * i + 2, die = 0.5 * (yearRate(0, age, c.y) + yearRate(1, age, c.y)); if (i >= 3 && i <= 8) born += z.age[i] * WOMEN * BIRTHS[i - 3];
     a[i] = z.age[i] * (1 - die / 12) * (i === G - 1 ? 1 : 1 - 1 / 60) + (i > 0 ? z.age[i - 1] / 60 : 0);
   }
-  C['eco.pull'] = slow(used + (pull - used) / SH_TAU, r.f()); a[0] += born / 12; let sum = 0; for (const v of a) sum += v; const want = Math.min(n * hc.k * (1 + ds), SH_MAX * hc.now), move = want - sum;
+  C['eco.pull'] = slow(used + (pull - used) / SH_TAU, r.f()); C['eco.tc'] = r4(tc + (-HP_T * (load - ta) - tc) / HP_TAU); C['eco.ta'] = r4(ta + (load - ta) / TA_TAU); a[0] += born / 12; let sum = 0; for (const v of a) sum += v; const want = Math.min(n * hc.k * (1 + ds), SH_MAX * hc.now), move = want - sum;
   for (let i = 0; i < G; i++) z.age[i] = r4(move >= 0 ? a[i] + move * MOVERS[i] : a[i] * (want / sum));
   C['eco.cp'] = r4(hc.now); z.sh = r4(want / hc.now);
   // a megye pártpárjának helycseréje: a tárolt eltérés és a célja is az új első párt felé mutat
@@ -394,7 +403,7 @@ export const shareOf: ShareOf = (S, h) => shareTable(S)(S, h);
 /** Minden család része egyetlen bejárásból: a visszaadott függvény a pillanatnyi állapotra szól (a januári befolyásszámítás minden leszármazást megkérdez). */
 export function shareTable(S: FicState): ShareOf {
   const F = new Map<Hid, number[]>(), of = (h: Hid): number[] => { let v = F.get(h); if (!v) F.set(h, (v = [0, 0, 0])); return v; }; let all = 0, jobs = 0;
-  for (const i in S.r) { const r = S.r[i], w = Math.max(0, r.w); all += w; of(r.fam)[0] += w; }
-  for (const b in S.b) { const f = S.b[b], eq = Math.max(0, f.k - f.d); if (local(f)) jobs += f.e; for (const [i, q] of f.o) { if (i === 'x' || !S.r[i]) continue; const v = of(S.r[i].fam); all += q * eq; v[0] += q * eq; if (local(f)) v[1] += q * f.e; if (b === S.m.f) v[2] += q; } }
+  for (const i of rawOf(S.r)) { const r = S.r[i], w = Math.max(0, r.w); all += w; of(r.fam)[0] += w; } for (const h in S.h) { const g = S.h[h].bg; if (g) { all += g[0]; of(h)[0] += g[0]; } } // a névtelenné vált családtagok vagyona is a családé
+  for (const b of rawOf(S.b)) { const f = S.b[b], eq = Math.max(0, f.k - f.d); if (local(f)) jobs += f.e; for (const [i, q] of f.o) { if (i === 'x' || !S.r[i]) continue; const v = of(S.r[i].fam); all += q * eq; v[0] += q * eq; if (local(f)) v[1] += q * f.e; if (b === S.m.f) v[2] += q; } }
   return (_S, h) => { const v = F.get(h) ?? [0, 0, 0]; return { wealth: r4(all > 0 ? v[0] / all : 0), jobs: r4(jobs > 0 ? v[1] / jobs : 0), media: r4(v[2] * S.m.reach) }; };
 }

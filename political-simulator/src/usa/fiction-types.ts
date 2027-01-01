@@ -20,8 +20,10 @@ import type { OfficeKey, Pid, UsState } from './types.ts';
 
 /** Arány százalékban a modul szövegeihez: valódi mínuszjellel, a nullára kerekített értéknél előjel nélkül (a motor `pct` függvénye kötőjelet ír, és „-0,0%”-ot is ad). */
 export const pct = (x: number, d = 1): string => { const s = Math.abs(x * 100).toFixed(d).replace('.', ','); return (x < 0 && /[1-9]/.test(s) ? '−' : '') + s + '%'; };
-/** Határozott névelő a következő szó hangzása szerint. */
-export const theHu = (s: string): string => (/^[aáeéiíoóöőuúüű]/i.test(s) ? 'az ' : 'a ') + s;
+/** Szám tizedesvesszővel és valódi mínuszjellel; a nullára kerekített értéknél előjel nélkül (a motor `num` függvénye ilyenkor „−0,00”-t ír). A modul minden szövege ezt használja. */
+export const num = (x: number, d = 1): string => { const s = Math.abs(x).toFixed(d).replace('.', ','); return (x < 0 && /[1-9]/.test(s) ? '−' : '') + s; };
+/** Határozott névelő a következő szó vagy szám hangzása szerint (egy, öt, ezer- és ezerkilencszáz- kezdetű számnál „az”). */
+export const theHu = (s: string): string => (/^[aáeéiíoóöőuúüű]/i.test(s) || /^(?:5|1(?:\d{3})?(?!\d))/.test(s) ? 'az ' : 'a ') + s;
 
 // ---------------------------------------------------------------- állandók (modellfeltevés)
 /** Méretkorlátok (modellfeltevés): lakók, az összevonás küszöbe, archívum, kapcsolatok összesen és fejenként, cégek, családok, helyi listák, krónika (ebből előtörténet), eredmények, évi sorok, bájt. */
@@ -94,8 +96,11 @@ export interface Res {
   org: 'c' | 'g';                                    // szereposztásból vagy sorsolva
 }
 export interface Old { i: Rid; n: string; b: number; d?: number; fam: Hid; pa?: Rid[]; pid?: Pid; car: [number, string, string?][] }  // legfeljebb 3 állomás
-/** `pt`: a befolyás öt része: vagyon, munkahelyek, tisztségek, média, kapcsolatok; `pk`: eddigi legnagyobb érték; `low`: a küszöb alá kerülés napja. */
-export interface House { n: string; inf: number; pt: number[]; pk: number; since: number; low?: number }
+/**
+ * `pt`: a befolyás öt része: vagyon, munkahelyek, tisztségek, média, kapcsolatok; `pk`: eddigi legnagyobb érték; `low`: a küszöb alá kerülés napja.
+ * `bg`: a névsorból összevonással kikerült, tehát névtelenül tovább élő családtagok vagyona (ezer dollár) és más családokhoz fűződő kapcsolatainak összege; `hy`: a januári befolyás két jelben évente, az utolsó sor az `S.y` utolsó sorának éve.
+ */
+export interface House { n: string; inf: number; pt: number[]; pk: number; since: number; low?: number; bg?: [number, number]; hy?: string }
 /** `o`: tulajdonosok és hányaduk (összegük 1; `x`: külső tulajdonos); létszám, tőke, adósság (ezer dollár), minőség 0…1, eredményhányad; `loc` −1: a településen. */
 export interface Firm { n: string; s: Sector; o: [Rid | 'x', number][]; e: number; k: number; d: number; z: number; m: number; since: number; loc: number; org: 'c' | 'g' }
 /** `until` 0: határozatlan idejű megbízás; `h` '' : betöltetlen. */
@@ -107,8 +112,9 @@ export interface Eco { inc: number; un: number; ub: number; P: number; H: number
 export interface Media { f: Fid | ''; reach: number; att: number }
 export interface Safety { q: number; load: number }
 export interface Pop { sh: number; age: number[]; grad: number; dl: number; top: [PartyId, PartyId] }
-export interface Movement { i: number; n: string; h: Rid; pos: number[]; m: Rid[]; since: number; w: number; pa?: PartyId }
-export interface TownResult { d: number; of: string; s: [Rid | PartyId | '', number][]; to: number; m: number }
+export interface Movement { i: number; n: string; h: Rid; pos: number[]; m: Rid[]; since: number; w: number; pa?: PartyId; /** a településen kívüli szervezet kiépültsége (0…1); hiányzik, amíg nincs */ og?: number }
+/** `c`: elnökválasztásnál az első helyen álló párt aránya a megyében (a két vezető párt szavazataiból). */
+export interface TownResult { d: number; of: string; s: [Rid | PartyId | '', number][]; to: number; m: number; c?: number }
 export interface FicEntry { d: number; k: string; t: string; why: string[]; r?: Rid[]; b?: Fid[]; wt: number; pre?: 1; src: 'sim' | 'user' }
 
 // ---------------------------------------------------------------- a környezet
@@ -179,8 +185,11 @@ export function station(r: Res | undefined, day: number, ev: string, of?: string
 // ---------------------------------------------------------------- életkor, felkészültség, vonások
 /** Betöltött évek száma az adott napon (a születésnap előtt eggyel kevesebb; születés előtt negatív). */
 export function ageOf(r: Pick<Res, 'b'>, day: number): number {
-  const a = ymd(r.b), d = ymd(day); return d.y - a.y - (d.m < a.m || (d.m === a.m && d.d < a.d) ? 1 : 0);
+  return Math.floor((ymdNo(day) - ymdNo(r.b)) / 10000);
 }
+/** A nap naptári száma (ééééhhnn), a nap tiszta függvénye: a lakók születésnapja minden lépésben újra kell. */
+const DAYS = new Map<number, number>();
+function ymdNo(day: number): number { let v = DAYS.get(day); if (v === undefined) { if (DAYS.size > 4000) DAYS.clear(); const t = ymd(day); DAYS.set(day, (v = t.y * 10000 + t.m * 100 + t.d)); } return v; }
 /** A 18. születésnap. (Február 29-i születésnél a nem szökőévi március 1.) */
 export function adultDay(r: Pick<Res, 'b'>): number { const a = ymd(r.b); return dayOf(a.y + ADULT, a.m, a.d); }
 /** Tényleges szakmai felkészültség: a tárolt hajlam a 25. évig fokozatosan érvényesül; mindenkire ugyanaz a képlet. */
@@ -212,17 +221,48 @@ export function childSigns(rng: Rng, parents: readonly string[]): string {
 // ---------------------------------------------------------------- kapcsolatok
 /** Az azonosító sorszáma (`n12` → 12). */
 export function numId(id: string): number { let v = 0; for (let i = 1; i < id.length; i++) v = v * 10 + id.charCodeAt(i) - 48; return v; }
-/**
- * Egy tár (lakók, cégek) kulcsai a `keys` rendjében. A tár havonta több tucat bejárásából egy-kettő változtat a kulcsokon, ezért a rendezett sort a tárhoz kötve megőrizzük; érvényes, ha a tár nyers kulcssora elemenként azonos.
- * A visszaadott tömb közös: a hívó nem módosíthatja.
- */
-export function idsOf(o: object): readonly string[] {
-  const k = Object.keys(o), h = IDS.get(o); if (h && h.raw.length === k.length) { let i = 0; while (i < k.length && k[i] === h.raw[i]) i++; if (i === k.length) return h.ids; }
-  const ids = keys(o); IDS.set(o, { raw: k, ids }); return ids;
+// Segédadatok a tárakhoz (lakók, cégek, kapcsolatok). Soha nem kerülnek az állapotba: a tárhoz (`S.r`, `S.b`, `S.t`) kötött gyorsítótárak, amelyek betöltött vagy másolt világnál üresen indulnak.
+// Érvényesség: a modul eseménykezelői és parancsai közben (`within`) a tárak kulcsait kizárólag a modul írja, és minden írója jelzi (`touchIds`, `putTie`, `cutTie`), ezért ott az első ellenőrzés a kezelő végéig szól.
+// Kezelőn és parancson kívül (megjelenítő, mérőprogram, teszt) minden kérés újra összeveti a tárat a segédadattal, így a közvetlen írás sem ad elavult eredményt.
+let RUN = 0, DEPTH = 0;
+/** Egy eseménykezelő futtatása: a tárak segédadatai a végéig újbóli összevetés nélkül érvényesek. Egymásba ágyazható. */
+export function within<X>(f: () => X): X { if (DEPTH++ === 0) RUN++; try { return f(); } finally { DEPTH--; } }
+/** Az utoljára lefutott kezelő vagy parancs sorszáma, 0, amíg egy is fut: a modul állapotát csak azok írják, ezért azonos, nem nulla szám mellett az állapot nem változott. */
+export const runNo = (): number => (DEPTH > 0 ? 0 : RUN);
+/** A személyt létrehozó vagy törlő függvények jelzése, ha kezelőn kívül hívták őket (teszt, mérőprogram). */
+export const wrote = (): void => { if (DEPTH === 0) RUN++; };
+interface Ids { raw: readonly string[]; ids: readonly string[]; at: number; res?: Res[] }
+const IDS = new WeakMap<object, Ids>();
+function idsIn(o: object): Ids {
+  const h = IDS.get(o); if (h && DEPTH > 0 && h.at === RUN) return h;
+  const k = Object.keys(o); if (h && h.raw.length === k.length) { let i = 0; while (i < k.length && k[i] === h.raw[i]) i++; if (i === k.length) { h.at = RUN; delete h.res; return h; } }
+  const n: Ids = { raw: k, ids: keys(o), at: RUN }; IDS.set(o, n); return n;
 }
-const IDS = new WeakMap<object, { raw: string[]; ids: readonly string[] }>();
+/** Egy tár kulcsai a `keys` rendjében. A visszaadott tömb közös: a hívó nem módosíthatja; kulcs felvétele vagy törlése után új tömb készül, a régi változatlan marad. */
+export const idsOf = (o: object): readonly string[] => idsIn(o).ids;
+/** Egy tár kulcsai a felvétel sorrendjében (a `for … in` rendje); a tömb közös, mint az `idsOf`-é. */
+export const rawOf = (o: object): readonly string[] => idsIn(o).raw;
+/** A lakók az `idsOf(S.r)` sorrendjében, egyetlen kereséssel: a havi lépés több tucatszor járja be a névsort. A tömb közös, mint a kulcsoké. */
+export function resOf(S: FicState): readonly Res[] {
+  const h = idsIn(S.r); if (h.res) return h.res; const o: Res[] = []; for (const i of h.ids) o.push(S.r[i]); return (h.res = o);
+}
+/** A tár (lakók, cégek) egy kulcsának felvétele vagy törlése után hívandó. */
+export function touchIds(o: object): void { const h = IDS.get(o); if (h) h.at = 0; }
 /** A kapcsolat kulcsa: a kisebb sorszámú lakó áll elöl. */
-export const tieKey = (a: Rid, b: Rid): string => (numId(a) < numId(b) ? a + '|' + b : b + '|' + a);
+export const tieKey = (a: Rid, b: Rid): string => ((a.length === b.length ? a < b : a.length < b.length) ? a + '|' + b : b + '|' + a); // a sorszámok rendje: rövidebb szám kisebb, egyforma hosszúnál a jelek rendje
+/** Egy kapcsolat felbontva: a két lakó és sorszámuk, a kulcs, a tárolt sor. */
+export interface Edge { a: Rid; b: Rid; x: number; y: number; k: string; e: FicState['t'][string] }
+const EDGES = new WeakMap<object, { at: number; m: Map<string, Edge> }>();
+/** A lakó szövege mezőnévként előállítva: így a névsor keresése gyorsabb. */
+const edgeOf = (k: string, e: Edge['e']): Edge => { const i = k.indexOf('|'), [a, b] = Object.keys({ [k.slice(0, i)]: 0, [k.slice(i + 1)]: 0 }); return { a, b, x: numId(a), y: numId(b), k, e }; };
+/** Minden kapcsolat a tár sorrendjében, kulcs szerint. A térkép közös, és a `putTie`, `cutTie` helyben vezeti (bejárás közbeni törlés is szabad); a hívó közvetlenül nem módosíthatja. */
+export function edgesOf(S: FicState): ReadonlyMap<string, Edge> {
+  const t = S.t, h = EDGES.get(t); if (h && DEPTH > 0 && h.at === RUN) return h.m; const ks = Object.keys(t), old = h?.m, m = new Map<string, Edge>();
+  for (const k of ks) { const q = old?.get(k); if (q) { q.e = t[k]; m.set(k, q); } else m.set(k, edgeOf(k, t[k])); } EDGES.set(t, { at: RUN, m }); return m;
+}
+/** Kapcsolat sorának írása, illetve törlése a tárból és a felbontott listából: a modul minden fájlja ezt használja. */
+export function putTie(S: FicState, k: string, e: Edge['e']): void { S.t[k] = e; const m = EDGES.get(S.t)?.m; if (!m) return; const q = m.get(k); if (q) q.e = e; else m.set(k, edgeOf(k, e)); }
+export function cutTie(S: FicState, k: string): void { delete S.t[k]; EDGES.get(S.t)?.m.delete(k); }
 /** Kapcsolat erőssége −1…1; 0, ha nincs. */
 export const getTie = (S: FicState, a: Rid, b: Rid): number => S.t[tieKey(a, b)]?.[1] ?? 0;
 /** Tárolt fajták: `p` pár, `c` társtulajdonos, `s` iskolai barátság; '' ha nincs. */
@@ -230,7 +270,7 @@ export const tieKinds = (S: FicState, a: Rid, b: Rid): string => S.t[tieKey(a, b
 /** A lakó kapcsolatai (a másik fél, a tárolt sor), a kulcsok rendjében. */
 export function tiesOf(S: FicState, a: Rid): [Rid, FicState['t'][string]][] {
   const o: [Rid, FicState['t'][string]][] = [];
-  for (const k of keys(S.t)) { const i = k.indexOf('|'), x = k.slice(0, i), y = k.slice(i + 1); if (x === a) o.push([y, S.t[k]]); else if (y === a) o.push([x, S.t[k]]); }
+  const L: Edge[] = []; for (const q of edgesOf(S).values()) if (q.a === a || q.b === a) L.push(q); L.sort((p, q) => (p.k < q.k ? -1 : 1)); for (const q of L) o.push([q.a === a ? q.b : q.a, q.e]);
   return o;
 }
 /**
@@ -240,16 +280,17 @@ export function tiesOf(S: FicState, a: Rid): [Rid, FicState['t'][string]][] {
  */
 export function setTie(S: FicState, a: Rid, b: Rid, v: number, kind?: string, since?: number): void {
   if (a === b) return; const k = tieKey(a, b), old = S.t[k], x = r4(clamp(v, -1, 1)), kd = kind ?? old?.[0] ?? '', day = since ?? old?.[2];
-  if (x === 0 && kd === '') { delete S.t[k]; return; }
-  if (!old) { const out = [weakest(S, a, x, kd), weakest(S, b, x, kd), weakest(S, '', x, kd)]; if (out.includes(null)) return; if (out[0] || out[1]) out[2] = ''; for (const o of out) if (o) delete S.t[o]; }
-  S.t[k] = day === undefined ? [kd, x] : [kd, x, day];
+  if (x === 0 && kd === '') { cutTie(S, k); return; }
+  if (!old) { const out = [weakest(S, a, x, kd), weakest(S, b, x, kd), weakest(S, '', x, kd)]; if (out.includes(null)) return; if (out[0] || out[1]) out[2] = ''; for (const o of out) if (o) cutTie(S, o); }
+  putTie(S, k, day === undefined ? [kd, x] : [kd, x, day]);
 }
 /** Új kapcsolat helye (`id` '' : a teljes tár): '' = van hely; kulcs = ennek kell törlődnie; `null` = az új nem fér be. */
 function weakest(S: FicState, id: Rid | '', v: number, kd: string): string | null {
   let n = 0, w = Infinity, at = '';
-  for (const k of keys(S.t)) {
-    if (id !== '') { const i = k.indexOf('|'); if (k.slice(0, i) !== id && k.slice(i + 1) !== id) continue; }
-    n++; const e = S.t[k]; if (e[0] === '' && Math.abs(e[1]) < w) { w = Math.abs(e[1]); at = k; }
+  const m = edgesOf(S); if (id === '' && m.size < FCAPS.ties) return '';
+  for (const q of m.values()) {
+    if (id !== '' && q.a !== id && q.b !== id) continue;
+    n++; if (q.e[0] !== '') continue; const d = Math.abs(q.e[1]); if (d < w || (d === w && q.k < at)) { w = d; at = q.k; } // egyenlőségnél a kisebb kulcs
   }
   if (n < (id === '' ? FCAPS.ties : FCAPS.per)) return '';
   return at === '' || (kd === '' && w >= Math.abs(v)) ? null : at;
@@ -263,13 +304,15 @@ function near(S: FicState, i: Rid): Set<Rid> {
   for (const g of S.r[i]?.gp ?? []) o.add(g); return o;
 }
 /** Rokonok-e: közös azonosító két nemzedéken belül, vagy egyikük a másik felmenője (távolabbi felmenőt az ismert szülői láncon keres). */
-export function kin(S: FicState, a: Rid, b: Rid): boolean {
-  if (a === b) return true; const A = near(S, a), B = near(S, b); for (const i of A) if (B.has(i)) return true;
-  return above(S, a, B) || above(S, b, A);
+export const kin = (S: FicState, a: Rid, b: Rid): boolean => a === b || kinTo(S, a)(b);
+/** Ugyanez egy lakóhoz mérve sok másikra: a saját felmenőit egyszer keresi ki. A visszaadott függvény a pillanatnyi állapotra szól. */
+export function kinTo(S: FicState, a: Rid): (b: Rid) => boolean {
+  const A = near(S, a); return (b) => { if (a === b) return true; const B = near(S, b); for (const i of B) if (A.has(i)) return true; return above(S, a, B) || above(S, b, A); };
 }
 /** Eléri-e a felmenői lánc a `who` lakót az `of` halmazból indulva. */
 function above(S: FicState, who: Rid, of: ReadonlySet<Rid>): boolean {
-  const seen = new Set(of), q = [...of]; for (let i = 0; i < q.length; i++) for (const p of [...paOf(S, q[i]), ...(S.r[q[i]]?.gp ?? [])]) { if (p === who) return true; if (!seen.has(p)) { seen.add(p); q.push(p); } }
+  let seen: Set<Rid> | undefined; const q = [...of]; // a halmaz másolata csak az első új felmenőnél készül el
+  for (let i = 0; i < q.length; i++) for (const L of [paOf(S, q[i]), S.r[q[i]]?.gp]) if (L) for (const p of L) { if (p === who) return true; if (!(seen ?? of).has(p)) { (seen ??= new Set(of)).add(p); q.push(p); } }
   return false;
 }
 
@@ -295,28 +338,30 @@ export function hasRole(S: FicState, rid: Rid): boolean {
  * Részt vesz-e a lakó a közéletben, vagyis dönthet-e újabb indulásról: szerepe van, vagy belépett, és azóta nem került ki (`Res.pv`), és a motor személye sem vonult vissza.
  * Aki kikerült, az életpálya `public` eseményével térhet vissza (fiction-life.ts). Az indulási döntés (híd) ezt a függvényt kérdezi.
  */
-export function inPublic(us: UsState, S: FicState, rid: Rid): boolean {
-  const r = S.r[rid]; if (!r) return false; if (hasRole(S, rid)) return true; if (r.pv !== undefined) return false;
+export function inPublic(us: UsState, S: FicState, rid: Rid): boolean { const r = S.r[rid]; return r !== undefined && (hasRole(S, rid) || entered(us, r)); }
+/** Ugyanez a helyi szerepek (tisztség, jelöltség, lista) nélkül: belépett, és azóta nem került ki, vagy a településen túl visel tisztséget. */
+export function entered(us: UsState, r: Res): boolean {
+  if (r.ek !== undefined) return true; if (r.pv !== undefined) return false;
   if (r.pid !== undefined) return us.ppl.a[r.pid] !== undefined && us.ppl.a[r.pid].out === undefined; return r.car.some((x) => x[1] === 'P' || ('KEA'.includes(x[1]) && x[2]?.[0] === 'F'));
 }
 /** Volt-e már közéleti szereplő. */
 export const wasPublic = (r: Res): boolean => r.pv !== undefined || r.pid !== undefined || r.car.some((x) => x[1] === 'P');
 
 // ---------------------------------------------------------------- krónika
-/** A krónika eseményfajtáinak zárt listája; `kid`: 18 év alatti lakó is szerepelhet benne (iskola, család, barátság, költözés). */
+/** A krónika eseményfajtáinak zárt listája; `kid`: 18 év alatti lakó is szerepelhet benne (gyermek érkezése, költözés). Csak olyan fajta áll itt, amelyet valamelyik mechanizmus ír. */
 export const FIC_KINDS: Readonly<Record<string, { hu: string; kid?: 1 }>> = {
-  birth: { hu: 'Gyermek érkezése', kid: 1 }, family: { hu: 'Család', kid: 1 }, friend: { hu: 'Barátság', kid: 1 }, school: { hu: 'Iskola', kid: 1 }, move: { hu: 'Költözés', kid: 1 }, back: { hu: 'Hazatérés', kid: 1 },
-  couple: { hu: 'Élettársi kapcsolat' }, marry: { hu: 'Házasság' }, split: { hu: 'Különválás' }, study: { hu: 'Továbbtanulás' }, degree: { hu: 'Diploma' }, job: { hu: 'Munka' }, retire: { hu: 'Nyugdíj' }, death: { hu: 'Haláleset' }, heir: { hu: 'Öröklés' },
+  birth: { hu: 'Gyermek érkezése', kid: 1 }, move: { hu: 'Költözés', kid: 1 }, back: { hu: 'Hazatérés', kid: 1 },
+  couple: { hu: 'Élettársi kapcsolat' }, marry: { hu: 'Házasság' }, split: { hu: 'Különválás' }, study: { hu: 'Továbbtanulás' }, degree: { hu: 'Diploma' }, retire: { hu: 'Nyugdíj' }, death: { hu: 'Haláleset' }, heir: { hu: 'Öröklés' },
   tie: { hu: 'Kapcsolatok' }, house: { hu: 'Családok befolyása' },
   'firm.new': { hu: 'Cégalapítás' }, 'firm.end': { hu: 'Cég megszűnése' }, 'firm.sale': { hu: 'Cég eladása' }, 'firm.grow': { hu: 'Cég bővülése' }, 'firm.cut': { hu: 'Leépítés' },
   eco: { hu: 'Gazdaság' }, homes: { hu: 'Lakáspiac' }, pop: { hu: 'Népesség' },
   public: { hu: 'Belépés a közéletbe' }, run: { hu: 'Indulás választáson' }, elect: { hu: 'Választás' }, seat: { hu: 'Tisztségváltás' }, vacate: { hu: 'Megüresedett tisztség' }, appoint: { hu: 'Kinevezés' }, career: { hu: 'Tisztség a településen túl' },
   party: { hu: 'Pártválasztás' }, list: { hu: 'Helyi lista' }, council: { hu: 'Tanácsi döntés' }, budget: { hu: 'Költségvetés' }, tax: { hu: 'Helyi adó' }, ref: { hu: 'Helyi népszavazás' },
-  board: { hu: 'Iskolaszéki döntés' }, safety: { hu: 'Közbiztonság' }, service: { hu: 'Közszolgáltatás' }, media: { hu: 'Helyi sajtó' }, vote: { hu: 'Országos választás helyi eredménye' },
+  board: { hu: 'Iskolaszéki döntés' }, vote: { hu: 'Országos választás helyi eredménye' },
   policy: { hu: 'Szövetségi vagy tagállami döntés hatása' }, region: { hu: 'Megye és térség' }, box: { hu: 'Homokozó-beavatkozás' },
 };
 /** Tiltott szótövek (szó eleji egyezés): a modul semmilyen szövege nem érinthet bűncselekményt, erőszakot, egészségi állapotot. */
-export const FIC_BAD = /(?<![a-záéíóöőúüű])(?:gyilk|bűn|drog|kábítószer|bandá|banda|öngyilk|szekt[aá]|terhes|börtön)/i;
+export const FIC_BAD = /(?<![a-záéíóöőúüű])(?:gyilk|bűn|drog(?!éri)|kábítószer|bandá|banda|öngyilk|szekt[aá]|terhes|börtön)/i;
 export interface FicLogIn { d: number; k: string; t: string; why: (string | [string, EnvVal])[]; r?: Rid[]; b?: Fid[]; wt: number; pre?: 1; src?: 'user' }
 
 let nameGuard: ((text: string) => string | null) | null = null;
@@ -324,6 +369,17 @@ let nameGuard: ((text: string) => string | null) | null = null;
 export const setNameGuard = (f: (text: string) => string | null): void => { nameGuard = f; };
 const whyText = (x: string | [string, EnvVal]): string => (typeof x === 'string' ? x : x[1].k === 'est' ? x[0] + EST_MARK : x[0]);
 
+/** Áll-e az összefűzött szövegben élő vagy archivált lakó neve. Az A–Z betűvel kezdődő nevek közül csak azt keresi, amelynek a kezdőbetűje előfordul (a szövegekben kevés a nagybetű). */
+function nameIn(S: FicState, all: string): boolean {
+  const c = all.replace(NOT_CAP, ''), hit = (n: string): boolean => { const k = n.charCodeAt(0); return (!(k >= 65 && k <= 90) || c.includes(n[0])) && all.includes(n); };
+  for (const r of resOf(S)) if (hit(r.n)) return true; for (const o of S.a) if (hit(o.n)) return true; return false;
+}
+const NOT_CAP = /[^A-Z]+/g;
+/** Hibátlan-e a bejegyzés minden szövege: a próbák egyszer futnak a szövegek elválasztójellel összefűzött sorára (az elválasztó sem névnek, sem szótőnek nem része). Hamisnál a szövegenkénti próba mondja meg az okot. */
+function clean(x: FicLogIn, L: readonly string[], s: string): boolean {
+  for (const t of L) if (t.length > LOG_CHARS) return false; if (nameGuard!(s) !== null || FIC_BAD.test(s)) return false;
+  if (s.includes('{')) for (const h of s.matchAll(/\{([^}]*)\}/g)) { const p = /^r(\d+)$/.exec(h[1]); if (!p || x.r?.[Number(p[1])] === undefined) return false; } return true;
+}
 /** Miért nem írható be a bejegyzés; `null`: beírható. */
 export function ficLogBad(S: FicState, x: FicLogIn): string | null {
   if (!nameGuard) throw new Error('ficLog: a valós nevek próbája nincs bekötve (setNameGuard; a fiction-data.ts betöltése beköti)');
@@ -332,14 +388,14 @@ export function ficLogBad(S: FicState, x: FicLogIn): string | null {
   if (x.why.length < 1 || x.why.length > LOG_WHY) return `${x.why.length} ok (1–${LOG_WHY} lehet)`;
   const why = x.why.map(whyText); for (const c of why) if (!/\d/.test(c)) return 'szám nélküli ok: ' + c;
   if (!x.t.trim()) return 'üres szöveg';
-  for (const s of [x.t, ...why]) {
+  const T1 = [x.t, ...why], all = T1.join('\u0001'), named = nameIn(S, all);
+  if (named || !clean(x, T1, all)) for (const s of T1) {
     if (s.length > LOG_CHARS) return `${s.length} jel (legfeljebb ${LOG_CHARS})`;
     const n = nameGuard(s); if (n !== null) return 'valós személy neve: ' + n;
     const m = FIC_BAD.exec(s); if (m) return 'tiltott szótő: ' + m[0];
     // a cégeknek nincs archívuma: a megszűnt cég helyőrzője feloldhatatlan maradna, ezért a cég a nevével áll a szövegben
     for (const h of s.matchAll(/\{([^}]*)\}/g)) { const p = /^r(\d+)$/.exec(h[1]); if (!p || x.r?.[Number(p[1])] === undefined) return 'feloldhatatlan helyőrző: ' + h[0]; }
-    for (const i in S.r) if (s.includes(S.r[i].n)) return 'lakó neve helyőrző helyett';
-    for (const o of S.a) if (s.includes(o.n)) return 'lakó neve helyőrző helyett';
+    if (named) { for (const i of rawOf(S.r)) if (s.includes(S.r[i].n)) return 'lakó neve helyőrző helyett'; for (const o of S.a) if (s.includes(o.n)) return 'lakó neve helyőrző helyett'; }
   }
   if (!FIC_KINDS[x.k].kid) for (const i of x.r ?? []) { const b = S.r[i]?.b ?? S.a.find((o) => o.i === i)?.b; if (b !== undefined && ageOf({ b }, x.d) < ADULT) return '18 év alatti lakó ilyen bejegyzésben nem szerepelhet'; }
   return null;
@@ -356,6 +412,11 @@ export function ficLog(S: FicState, x: FicLogIn): boolean {
   S.L.push(e); if (e.pre && S.L.reduce((n, l) => n + (l.pre ?? 0), 0) > FCAPS.pre) drop(S, x.d, true); if (S.L.length > FCAPS.log) drop(S, x.d, false);
   return S.L.includes(e);
 }
+/** Választási eredmény felvétele. A korlát fölött a legrégebbi sor esik ki, de az utolsó `EL_PRES` elnökválasztás sora megmarad: a helyi választások évente több sort adnak, és különben kiszorítanák. */
+export function putResult(S: FicState, x: TownResult): void {
+  S.el.push(x); if (S.el.length <= FCAPS.el) return; let keep = EL_PRES, at = 0; const pres = new Set<TownResult>(); for (let i = S.el.length - 1; i >= 0 && keep > 0; i--) if (S.el[i].of === 'P') { pres.add(S.el[i]); keep--; } while (pres.has(S.el[at])) at++; S.el.splice(at, 1);
+}
+const EL_PRES = 4;
 /** Egy archívumból is kikerült lakó neve a megjelenítésben. */
 export const OLD_NAME = '(régebbi családtag)';
 /** Egy bejegyzés szövege és okai a helyőrzők feloldásával. */

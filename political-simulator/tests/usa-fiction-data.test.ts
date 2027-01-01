@@ -211,7 +211,7 @@ test('a krónika írója minden tiltott esetet elutasít', () => {
   setStrict(true); for (const [n, x, re] of bad) assert.throws(() => ficLog(S, { ...ok, ...x }), re, n); assert.equal(S.L.length, 1); assert.equal(S.c.logBad, undefined);
   setStrict(false); try { for (const [n, x] of bad) assert.equal(ficLog(S, { ...ok, ...x }), false, n); } finally { setStrict(true); } assert.equal(S.L.length, 1); assert.equal(S.c.logBad, bad.length);
   // kiskorúval csak iskola, család, barátság, költözés
-  for (const k of Object.keys(FIC_KINDS)) assert.equal(ficLogBad(S, { ...ok, k, r: [kid] }) === null, ['birth', 'family', 'friend', 'school', 'move', 'back'].includes(k), k); for (const k of Object.keys(FIC_KINDS)) assert.equal(ficLogBad(S, { ...ok, k, t: FIC_KINDS[k].hu }), null, k);
+  for (const k of Object.keys(FIC_KINDS)) assert.equal(ficLogBad(S, { ...ok, k, r: [kid] }) === null, ['birth', 'move', 'back'].includes(k), k); for (const k of Object.keys(FIC_KINDS)) assert.equal(ficLogBad(S, { ...ok, k, t: FIC_KINDS[k].hu }), null, k);
 });
 
 test('a krónika szövege a megjelenítéshez: élő, archivált és az archívumból is kikerült lakó', () => {

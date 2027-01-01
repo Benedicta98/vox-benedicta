@@ -18,14 +18,14 @@ import { countyCols, legSeats, stateChamberRow } from '../src/usa/data.ts';
 import { CAPS } from '../src/usa/types.ts';
 import { raceOf } from '../src/usa/race.ts';
 import { ADULT, ageOf, getTie, hasRole, kin, mayHold, numId, setTie, tieKey, tieKinds, type FicState, type Rid } from '../src/usa/fiction-types.ts';
-import { ENTRY_COST, FICTIONS } from '../src/usa/fiction-data.ts';
+import { ENTRY_COST, FICTIONS, typedName } from '../src/usa/fiction-data.ts';
 import { homeOf, lifeMonth, optionsOf } from '../src/usa/fiction-life.ts';
 import { gapsOf } from '../src/usa/fiction-eco.ts';
 import { lifeLive } from '../src/usa/fiction-env.ts';
 import { ELECTED, agenda, ballot } from '../src/usa/fiction-town.ts';
-import { districts, person, townVote } from '../src/usa/fiction-bridge.ts';
+import { districts, markMe, townVote } from '../src/usa/fiction-bridge.ts';
 import { buildFiction, ctxLive, dueItems, stepMonth, townBad } from '../src/usa/fiction.ts';
-import { CAN_CHOOSE, UNITS, chancesOf, effect, effortMonth, fictionExec, myWindow, slotDay, type FicCommand } from '../src/usa/fiction-cmd.ts';
+import { OWN_ACT, UNITS, chancesOf, effect, effortMonth, fictionExec, myWindow, slotDay, type FicCommand } from '../src/usa/fiction-cmd.ts';
 
 setStrict(true);
 const ID = Object.keys(FICTIONS).at(-1)!; let plain = '', base = '';
@@ -99,11 +99,11 @@ test('időbeosztás: az egyenletes semleges, a hozadék csökken; a hatás a saj
 
 test('a játékos esélyei a szimulációéi: ugyanaz a függvény, és a havi lépés gyakorisága is ezt adja', () => {
   // a lakó, akinek a legtöbb esemény jöhet szóba; az ablak napja a szimuláció körének napja
-  const w = world(), S = town(w), sum = (i: Rid): number => chancesOf(w, S, i).reduce((a, x) => a + x.p, 0), day = dayOf(2027, 2, 1), at = (i: Rid): boolean => numId(i) % 6 === 2; assert.equal(ymd(slotDay('n2', dayOf(2027, 4, 9))).m, 2); assert.equal(slotDay('n0', dayOf(2027, 3, 9)), dayOf(2026, 12, 1));
+  const w = world(), S = town(w), sum = (i: Rid): number => chancesOf(w, S, i).reduce((a, x) => a + x.sim, 0), day = dayOf(2027, 2, 1), at = (i: Rid): boolean => numId(i) % 6 === 2; assert.equal(ymd(slotDay('n2', dayOf(2027, 4, 9))).m, 2); assert.equal(slotDay('n0', dayOf(2027, 3, 9)), dayOf(2026, 12, 1));
   w.day = day; const i = grown(w, (k) => at(k) && S.r[k].pid === undefined && ageOf(S.r[k], day) < 60).sort((a, b) => sum(b) - sum(a) || numId(a) - numId(b))[0]; assert.ok(i);
   const N = 1500, seed = w.us!.seed, want = new Map<string, number>(), got = new Map<string, number>(), x = { ...lifeLive(w, S), gap: gapsOf(S) }; let all = 0, hits = 0;
   for (let k = 0; k < N; k++) {
-    w.us!.seed = `${seed}/${k}`; for (const o of chancesOf(w, S, i)) { want.set(o.i, (want.get(o.i) ?? 0) + o.p); all += o.p; }
+    w.us!.seed = `${seed}/${k}`; for (const o of chancesOf(w, S, i)) { want.set(o.i, (want.get(o.i) ?? 0) + o.sim); all += o.sim; assert.equal(o.own, OWN_ACT[o.i]); assert.equal(o.p, o.own ? 1 : o.sim); }
     // a havi lépés csak e lakó hónapját és a többiekét futtatja a másolaton; a saját számlálója nélkül az állapotából látszik a választott lehetőség
     const c = ctxLive(w, structuredClone(S), day), r0 = structuredClone(c.S.r[i]), out = lifeMonth(c, [0, 0, 0, 0, 0, 0], x), r = c.S.r[i]; if (!r || out.dead.includes(i)) continue;
     const ev = out.founders.some((f) => f.r === i) ? 'found' : out.public.includes(i) ? 'public' : r0.loc < 0 && r.loc >= 0 && !(r0.pr && c.S.r[r0.pr]?.pr !== i) ? 'move' : r.pr !== undefined && r0.pr === undefined ? 'pair' : r.pk === 2 && r0.pk === 1 ? 'marry' : r0.pr !== undefined && r.pr === undefined ? 'split' : r.st === 'r' && r0.st !== 'r' ? 'retire' : r.until !== undefined && r0.until === undefined ? 'more' : keys(c.S.r).some((q) => c.S.r[q].pa?.includes(i) && !S.r[q]) ? 'child' : r.edu > r0.edu ? 'again' : '';
@@ -120,18 +120,18 @@ test('a szavazás esélye nem függ attól, hogy a jelölt a játékosé', () =>
   const w = world(), S = town(w), L = grown(w, (i) => S.r[i].pid !== undefined).slice(0, 3).map((r) => ({ r, pa: w.us!.ppl.a[S.r[r].pid!].p, m: 0.1 })); assert.ok(L.length >= 2); const a = townVote(w, S, 'FM', L, 'próba', w.day); done(w, { c: 'fic-me', r: L[0].r }); assert.deepEqual(townVote(w, S, 'FM', L, 'próba', w.day), a);
 });
 
-test('félévenkénti választás: a kiírt eséllyel dől el, félévente egyszer; a végrehajtás a szimuláció kódja', { skip: CAN_CHOOSE ? false : 'a fiction-life.ts még nem adja ki a takeOption függvényt' }, (t) => {
-  const w0 = world(), S0 = town(w0), i = grown(w0, (k) => S0.r[k].pr !== undefined && !hasRole(S0, k)).sort((a, b) => chancesOf(w0, S0, b).reduce((s, x) => s + x.p, 0) - chancesOf(w0, S0, a).reduce((s, x) => s + x.p, 0))[0]; assert.ok(i); done(w0, { c: 'fic-me', r: i }); refused(w0, { c: 'fic-choose', i: 'marry' }, /már volt/); delete S0.my!.l; refused(w0, { c: 'fic-choose', i: 'x' }, /nem áll nyitva/);
+test('félévenkénti választás: a lakó saját lépése biztosan, a másokon vagy pénzen is múló a kiírt eséllyel teljesül, félévente egyszer; a végrehajtás a szimuláció kódja', (t) => {
+  const w0 = world(), S0 = town(w0), i = grown(w0, (k) => S0.r[k].pr !== undefined && !hasRole(S0, k)).sort((a, b) => chancesOf(w0, S0, b).reduce((s, x) => s + (x.own ? 0 : x.p), 0) - chancesOf(w0, S0, a).reduce((s, x) => s + (x.own ? 0 : x.p), 0))[0]; assert.ok(i); done(w0, { c: 'fic-me', r: i }); refused(w0, { c: 'fic-choose', i: 'marry' }, /már volt/); delete S0.my!.l; refused(w0, { c: 'fic-choose', i: 'x' }, /nem áll nyitva/);
   // sikertelen választás csak az ablak sorát írja; sikeres után friss másolat kell
   const s = JSON.stringify(w0), kinds = new Set<string>(); let w = load(s), S = town(w), want = 0, hit = 0; const seed = w.us!.seed, still = (X: FicState): string => JSON.stringify({ ...X, my: 0, me: 0 }), s0 = still(S);
   for (const o of myWindow(w0)!.list) for (let k = 0; k < 40; k++) {
-    w.us!.seed = seed + '/' + k; delete S.my!.l; const p = myWindow(w)!.list.find((x) => x.i === o.i)?.p; if (p === undefined) continue; assert.equal(fictionExec(w, { c: 'fic-choose', i: o.i }), null); const l = S.my!.l!; assert.equal(l[1], o.i); assert.ok(Math.abs(l[3] - p) < 1e-4); want += p; hit += l[2];
-    if (l[2]) { refused(w, { c: 'fic-choose', i: o.i }); assert.deepEqual(townBad(S, w.day), [], o.i); kinds.add(o.i); w = load(s); S = town(w); } else assert.equal(still(S), s0);
+    w.us!.seed = seed + '/' + k; delete S.my!.l; const p = myWindow(w)!.list.find((x) => x.i === o.i)?.p; if (p === undefined) continue; assert.equal(fictionExec(w, { c: 'fic-choose', i: o.i }), null); const l = S.my!.l!; assert.equal(l[1], o.i); assert.ok(Math.abs(l[3] - p) < 1e-4); if (OWN_ACT[o.i]) { assert.equal(p, 1); assert.equal(l[2], 1, o.i + ': a saját lépés nem teljesült'); } else { assert.ok(p < 1); want += p; hit += l[2]; }
+    if (l[2]) { refused(w, { c: 'fic-choose', i: o.i }); assert.deepEqual(townBad(S, w.day), [], o.i); kinds.add(o.i); w = load(s); S = town(w); if (OWN_ACT[o.i]) break; } else assert.equal(still(S), s0);
   }
   assert.ok(Math.abs(hit - want) <= 4 * Math.sqrt(Math.max(1, want)), `${hit} a várt ${want.toFixed(1)} helyett`); assert.ok(hit > 0 && kinds.size > 0);
   // minden előforduló lehetőség végrehajtása érvényes állapotot ad; mindegyiket az próbálja, akinél a legesélyesebb
-  const top = new Map<string, [Rid, number]>(); for (const j of keys(S0.r)) if (ageOf(S0.r[j], w0.day) >= ADULT) for (const o of chancesOf(w0, S0, j)) if (o.p > (top.get(o.i)?.[1] ?? 0.002)) top.set(o.i, [j, o.p]); const seen: string[] = [];
-  for (const [o, [j]] of top) { w = load(s); S = town(w); S.me = j; for (let k = 0; k < 2500; k++) { delete S.my!.l; w.us!.seed = 's' + k; if (fictionExec(w, cmd({ c: 'fic-choose', i: o })) === null && S.my!.l![2]) { seen.push(o); assert.deepEqual(validate(w), [], o); break; } } }
+  const top = new Map<string, [Rid, number]>(); for (const j of keys(S0.r)) if (ageOf(S0.r[j], w0.day) >= ADULT) for (const o of chancesOf(w0, S0, j)) if (o.sim > (top.get(o.i)?.[1] ?? 0.002)) top.set(o.i, [j, o.sim]); const seen: string[] = [];
+  for (const [o, [j]] of top) { w = load(s); S = town(w); delete S.me; for (const x of Object.values(w.us!.ppl.a)) delete x.me; S.me = j; markMe(w, S); for (let k = 0; k < 2500; k++) { delete S.my!.l; w.us!.seed = 's' + k; if (fictionExec(w, cmd({ c: 'fic-choose', i: o })) === null && S.my!.l![2]) { if (OWN_ACT[o as keyof typeof OWN_ACT]) assert.equal(k, 0, o); seen.push(o); assert.deepEqual(validate(w), [], o); break; } } }
   t.diagnostic('végrehajtott lehetőségek: ' + seen.join(', ')); assert.ok(seen.length >= Math.min(8, top.size), `${seen.join()} / ${[...top.keys()].join()}`);
 });
 
@@ -166,10 +166,8 @@ test('indulás: települési tisztség nyitott jelentkezésnél, azon túl a mot
   const { w, S, me } = start(), open = ELECTED.filter((o) => o !== 'FJ' && S.cal.some((x) => x[1] === 'gen' && x[2] === 'P|' + o)), shut = ELECTED.find((o) => !open.includes(o) && o !== 'FJ'); assert.ok(open.length); if (shut) refused(w, { c: 'fic-run', of: shut }, /nyitott jelentkezés/); const s = JSON.stringify(w), of = open.find((o) => (S.cd[o]?.length ?? 0) < 6)!;
   done(w, { c: 'fic-run', of }); assert.ok(S.cd[of].some((k) => k.r === me)); assert.notEqual(S.r[me].pid, undefined); refused(w, { c: 'fic-run', of }); assert.deepEqual(validate(w), []); // a jelentkezéshez a motorban is személy tartozik
   // a település körzeteinek szövetségi és tagállami helyei a következő év elején: legalább egy versenybe beléphet, a többi elutasítás változatlan állapotot ad
-  const v = load(s), V = town(v), to = dayOf(2028, 1, 4); while (v.day < to) labStep(v); V.me = idle(v); assert.ok(ageOf(V.r[V.me], v.day) >= 25); const d = districts(v, V), st = countyCols().st[V.o.host], U = v.us!.st[st].id, L = [`H:${U}-${d.cd}`]; for (const k of ['L', 'U'] as const) { const row = stateChamberRow(st, k); if (row >= 0) legSeats(row).forEach((q, i) => { if (q.district === (k === 'U' ? d.su : d.sl)) L.push(OF.leg(st, k, i)); }); }
-  // amíg a motorban nem a játékosé a személy, a motor döntene helyette: a településen túl nem indulhat (a jelölést a people.ts adja majd; itt a próba írja be)
-  for (const o of L) refused(v, { c: 'fic-run', of: o }, /nincs bekötve/); const own = person(v, V, V.me)!; refused(v, { c: 'fic-run', of: L[0] }, /nincs bekötve/); v.us!.ppl.a[own].me = 1; v.us!.sv++;
-  const u = JSON.stringify(v); let ran = ''; for (const o of L) { const no = fictionExec(v, { c: 'fic-run', of: o }); t.diagnostic(`${o}: ${no ?? 'indul'}`); if (no === null) { ran = o; break; } } assert.ok(ran); assert.ok(raceOf(v.us!, ran)!.c.some((c) => c.p === V.r[V.me!].pid)); assert.equal(V.r[V.me].run, ran); assert.deepEqual(validate(v), []); refused(v, { c: 'fic-run', of: ran }); refused(v, { c: 'fic-move', loc: 3 }, /nem költözhet|nem zárult le/);
+  const v = load(s), V = town(v), to = dayOf(2028, 1, 4); while (v.day < to) labStep(v); delete V.me; done(v, { c: 'fic-me', r: idle(v) }); assert.ok(ageOf(V.r[V.me!], v.day) >= 25); const d = districts(v, V), st = countyCols().st[V.o.host], U = v.us!.st[st].id, L = [`H:${U}-${d.cd}`]; for (const k of ['L', 'U'] as const) { const row = stateChamberRow(st, k); if (row >= 0) legSeats(row).forEach((q, i) => { if (q.district === (k === 'U' ? d.su : d.sl)) L.push(OF.leg(st, k, i)); }); }
+  const u = JSON.stringify(v); let ran = ''; for (const o of L) { const no = fictionExec(v, { c: 'fic-run', of: o }); t.diagnostic(`${o}: ${no ?? 'indul'}`); if (no === null) { ran = o; break; } } assert.ok(ran); assert.ok(raceOf(v.us!, ran)!.c.some((c) => c.p === V.r[V.me!].pid)); assert.equal(V.r[V.me!].run, ran); const own = V.r[V.me!].pid!; assert.equal(v.us!.ppl.a[own].me, 1, 'a motorban is a játékosé'); refused(v, { c: 'fic-run', of: `CB:${V.o.host}-99` }, /Ismeretlen/); assert.deepEqual(validate(v), []); refused(v, { c: 'fic-run', of: ran }); refused(v, { c: 'fic-move', loc: 3 }, /nem költözhet|nem zárult le/);
   // betelt versenytár: szöveg, és a híd számlálói sem mozdulnak
   const f = load(u), R = f.us!.el.races; R.splice(0, R.length, ...R.filter((r) => r.of !== ran)); while (R.length < CAPS.races) R.push(R[0]); refused(f, { c: 'fic-run', of: ran }, /nem követhető/);
 });
@@ -203,4 +201,11 @@ test('a rögzített parancssor visszajátszása ugyanazt az állapotot adja, bet
   const list = (w: World): [number, unknown][] => { const S = town(w), a = idle(w), b = grown(w, (i) => i !== a)[0]; return [[0, { c: 'fic-me', r: a }], [0, { c: 'sb-fic-wealth', h: S.r[a].fam, v: 900 }], [1, { c: 'fic-found', s: 3, n: 'Próba Műhely', k: 80 }], [2, { c: 'fic-effort', work: 2, study: 0, ties: 2, town: 1, camp: 0 }], [3, { c: 'fic-meet', r: b }], [4, { c: 'fic-study', y: 2 }], [8, { c: 'sb-fic-tax', v: 0.015 }], [30, { c: 'fic-sell', b: 'b' + S.nb }], [35, { c: 'fic-choose', i: 'marry' }], [36, { c: 'sb-fic-seat', of: 'FC-2', r: b }], [40, { c: 'fic-vote', i: 'tax', yes: 1 }], [50, { c: 'fic-move', loc: 5 }]]; };
   const play = (cut: number): { s: string; o: (string | null)[] } => { let w = world(); const L = list(w), d0 = w.day, o: (string | null)[] = []; for (let k = 0; k <= 65; k++) { if (k === cut) w = load(JSON.stringify(w)); for (const [d, x] of L) if (d === k) o.push(fictionExec(w, cmd(x))); labStep(w); if (ymd(w.day).d === 1) { effortMonth(w); assert.deepEqual(validate(w), []); } } assert.equal(w.day, d0 + 66); return { s: JSON.stringify(w), o }; };
   const a = play(-1), b = play(33); assert.deepEqual(a.o, b.o); assert.ok(a.s === b.s, 'eltérő állapot'); assert.ok(a.o.filter((x) => x === null).length >= 8, JSON.stringify(a.o));
+});
+
+test('a szereposztásból kizárt nevek: minden nevet váró parancs semleges indokkal utasítja el, ragozva és fordított sorrendben is; más név nem akad fenn', () => {
+  const id = keys(FICTIONS).find((k) => FICTIONS[k].out)!, w = load((world(), plain)); buildFiction(w, { id }); const S = town(w), me = idle(w), out = ['Jason ' + 'Blossom', 'geraldine ' + 'grundy', 'Chuck ' + 'Clayton'], why = /^Ez a név ebben a modulban nem adható; másik név kell\.$/, same = whole(w);
+  const cap = (n: string): string => n.replace(/(^| )(\p{Ll})/gu, (_, a: string, b: string) => a + b.toUpperCase()); for (const n of out) refused(w, { c: 'fic-new', n: cap(n), sx: 0, b: dayOf(1990, 5, 5) }, why); same(); done(w, { c: 'fic-me', r: me }); S.r[me].w = 500; const s2 = whole(w);
+  for (const n of out) for (const t of [n, n + ' Műhelye', 'A ' + n + 'é', n + 'nak Bolt', n.split(' ').reverse().join(' ') + ' Köre']) { refused(w, { c: 'fic-found', s: 3, n: t, k: 70 }, why); refused(w, { c: 'sb-fic-firm', do: 'new', s: 3, n: t, k: 70 }, why); refused(w, { c: 'fic-list', n: t }, why); } s2();
+  for (const n of ['Blossom Kör', 'Jason Köre', 'Clayton Műhely']) assert.ok(typedName(id, n, []) !== 'out', n); for (const n of FICTIONS[id].get().res.map((r) => r[1])) assert.ok(typedName(id, n + ' Kör', []) !== 'out', n); while (keys(S.b).length > 22) delete S.b[keys(S.b).at(-1)!]; done(w, { c: 'fic-found', s: 3, n: 'Blossom Próbaműhely', k: 70 });
 });

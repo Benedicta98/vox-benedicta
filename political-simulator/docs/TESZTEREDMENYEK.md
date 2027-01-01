@@ -396,6 +396,17 @@ A pártadat nélküli országokban a megújulás addig azért nem indulhatott el
 
 **Ismert korlátok.** A nem pártelvű törvényhozású országokban a modell pártokat alakít ki (lásd a leírásban). Zárt rendszerű játszott országban az új mozgalmak a meglévő eseményfolyamaton át továbbra is megjelenhetnek. Az „egyéb” sor a játszott országban egyéni körzetet nem nyer. A korábbi szakasz „Független ellenőrzés fenntartott magokon” táblázata e javítás előtt készült; a mérést a javítócsomagok lezárása után megismétlem.
 
+## Riverdale-modul, 3. kör (2027. január 1.)
+
+A modul leírása és mért adatai: `docs/RIVERDALE_MODUL.md` (a 6. szakasz táblázatai a fejlesztőügynökök mérései: településenként 24 futás, 1100 szimulált év). A beolvasztáskor a saját ellenőrzésem:
+
+- **Kikapcsolt modul.** A részletes amerikai modell pályája a modul fájljaival és nélkülük bitre azonos: két világ 10 évig négyféle futtatási módban (folyamatos, mentés–betöltés, két világ felváltva, másolat) és egy világ 24 évig, havi lenyomattal.
+- **Tesztek az összefésült fán.** Mind a 75 amerikai tesztfájl, 978 teszt: hibátlan. (A régi tesztkészlet ugyanezen a fán a gyűjtősor-javítással együtt futott: 451 teszt.)
+- **Tartalom.** Mindkét település 15 éves futása után a nézetréteg összes függvényének kimenetében, minden lakó lapján, a modul krónikájában és az országos napló lakókat érintő bejegyzéseiben (mintegy 20 ezer szöveg településenként) nincs valós személy neve, nincs bűnügyre vagy a sorozat cselekményére utaló szó, és a 18 év alattiak lapján nincs vagyon, vonás, munka, párt vagy tisztség.
+- **Motorjavítás a bírálat nyomán.** A játékos saját szereplőjét, ha visszalépett az elnökjelölési küzdelemtől, a modell többé nem veszi vissza a versenybe akkor sem, ha a pártjának ő volt az egyetlen jelöltje (a párt új indulókat állít). A teszt a javítás nélkül elbukik. A kormányzó visszahívásáról szóló naplóbejegyzések a (mindig kitalált) tisztségviselőhöz kötődnek, így a lapján és a modul jelölésével megjelennek.
+
+Nem ellenőriztem böngészőben: a modulnak még nincs képernyője (a következő felületi körben készül).
+
 ## Kimenetelek szórása
 
 `node tools/montecarlo.ts HUN 30 12`, a 2027. januári kiindulópontból, játékos nélkül.

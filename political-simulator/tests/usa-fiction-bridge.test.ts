@@ -14,19 +14,19 @@ import { labStep } from '../src/usa/lab.ts';
 import { setStrict } from '../src/usa/guard.ts';
 import { CAPS, type OfficeKey, type UsPerson, type UsRace, type UsState } from '../src/usa/types.ts';
 import { keys } from '../src/usa/util.ts';
-import { USPS, kindOf } from '../src/usa/office.ts';
+import { OF, USPS, kindOf } from '../src/usa/office.ts';
 import { nextRegular, officeKind, raceRules, setRule, termStart } from '../src/usa/rules.ts';
 import { exists, holder } from '../src/usa/seats.ts';
 import { create, die, isReal, ownPos, ownSty, person as personOf, prune, retire, traits } from '../src/usa/people.ts';
 import { dist, party, statePos } from '../src/usa/parties.ts';
-import { AP_GEN, enter, open, raceOf, withdraw } from '../src/usa/race.ts';
+import { AP_GEN, enter, open, raceOf, unitFor, withdraw } from '../src/usa/race.ts';
 import { lean } from '../src/usa/voters.ts';
 import { faceMap, planAt } from '../src/usa/plan.ts';
 import { countyCols, faceCols, facesOf, legSeats, placeCol, stateChamberRow } from '../src/usa/data.ts';
-import { ageOf, inPublic, posOf, signOf, styOf, trait, type Cand, type Ctx, type FicState, type Rid } from '../src/usa/fiction-types.ts';
+import { ageOf, inPublic, posOf, signOf, styOf, T, trait, type Cand, type Ctx, type FicState, type Rid } from '../src/usa/fiction-types.ts';
 import { ELECTED, REAL_LINES, datesYear, declare, setSeat, townVotes } from '../src/usa/fiction-town.ts';
 import { newResident } from '../src/usa/fiction-life.ts';
-import { districts, enlist, enterRace, leavePublic, liveVote, nextTown, person, proxyOf, seekYear, stale, syncPeople, townLink, townRule, townVote } from '../src/usa/fiction-bridge.ts';
+import { appeal, districts, enlist, enterRace, leavePublic, listReach, liveVote, nextTown, person, proxyOf, seekYear, spanOf, stale, syncPeople, townLink, townRule, townVote } from '../src/usa/fiction-bridge.ts';
 import { hostAt, miniTown, stubEnv, townBad } from './usa-fiction-kit.ts';
 
 setStrict(true);
@@ -109,7 +109,8 @@ test('települési szavazás: a jelöltlistából és a környezetből azonos er
 
 test('települési szavazás: azonos párt jelöltjei, zárt előválasztás, személy nélküli jelölt, három jelölt többségi rendszerben', () => {
   const { w, us, S } = world(), i1 = adult(S, w.day), i2 = adult(S, w.day, 30, 65, [i1]), i3 = adult(S, w.day, 25, 72, [i1, i2]); joined(w, S, i1, D); joined(w, S, i2, D); const day = nextTown(w, S, 'FM', w.day).day, L: Cand[] = [i1, i2].map((r) => ({ r, pa: D, m: 0 })), sum = (s: number[]): number => s.reduce((x, y) => x + y, 0);
-  personOf(us, S.r[i1].pid!)!.q = 0.8; personOf(us, S.r[i2].pid!)!.q = -0.8; for (const i of [i1, i2]) S.r[i].kn = 0.2; const p = townVote(w, S, 'FM', L, `FM@${day}/p:${D}`, day - 60), g = townVote(w, S, 'FC-0', L, 'FC-0@' + day, day); assert.ok(p.s[0] > 0.5 && p.s[0] - g.s[0] > 0.05, `${p.s[0]} ${g.s[0]}`); assert.ok(Math.abs(sum(p.s) - 1) < 1e-9 && Math.abs(sum(g.s) - 1) < 1e-9); assert.ok(p.to < 0.5);
+  personOf(us, S.r[i1].pid!)!.q = 0.8; personOf(us, S.r[i2].pid!)!.q = -0.8; for (const i of [i1, i2]) S.r[i].kn = 0.2; const p = townVote(w, S, 'FM', L, `FM@${day}/p:${D}`, day - 60), g = townVote(w, S, 'FC-0', L, 'FC-0@' + day, day); // az előválasztáson nagyobb az erősebb jelölt előnye; a kampány személyhez és versenyhez kötött sorsolása miatt tizenkét verseny átlaga
+  let mp = 0, mg = 0; for (let k = 0; k < 12; k++) { mp += townVote(w, S, 'FM', L, `FM@${day + k}/p:${D}`, day - 60).s[0] / 12; mg += townVote(w, S, 'FC-0', L, 'FC-0@' + (day + k), day).s[0] / 12; } assert.ok(p.s[0] > 0.5 && mp - mg > 0.05, `${mp} ${mg}`); assert.ok(Math.abs(sum(p.s) - 1) < 1e-9 && Math.abs(sum(g.s) - 1) < 1e-9); assert.ok(p.to < 0.5);
   const q = townVote(w, S, 'FM', [L[0], { r: i3, pa: '', m: 0 }], 'FM@' + day, day); assert.equal(S.r[i3].pid, undefined); assert.ok(q.s[0] > 0 && q.s[1] > 0);
   // közös első forduló: a harmadik kiesik, az arányok összege 1
   joined(w, S, i3, R); setRule(w, countyCols().st[S.o.host], 'prim.type', 'j', ['1 teszt']); assert.equal(raceRules(w, proxyOf(S, us, 'FM')).gen, 'jungle'); assert.equal(townRule(w, S, 'FM').prim, false); personOf(us, S.r[i2].pid!)!.q = 0.8; const t = townVote(w, S, 'FM', [...L, { r: i3, pa: R, m: 0 }], 'FM@' + day, day); assert.ok(Math.abs(sum(t.s) - 1) < 1e-9); assert.ok(t.s.filter((x) => x === 0).length === 1 || Math.max(...t.s) >= 0.5);
@@ -187,6 +188,25 @@ test('évi döntés: ugyanarra a helyzetre ugyanaz; törekvő lakók indulnak, a
   const me = run({ amb: 0.95, me: true }).S; assert.equal(me.r[me.me!].run, undefined); assert.ok(keys(me.cd).every((o) => me.cd[o].every((k) => k.r !== me.me)));
   // ismételt döntés ugyanazon a napon: ugyanazok a küszöbök, a már eldöntött nem indulók közül csak új lehetőség hozhat új indulót
   const k0 = n(hi.S); seekYear(hi.w, ctx(hi.w)); assert.equal(n(hi.S), k0);
+});
+
+test('felkérés: a motor által felvett lakó az évi döntés mérlegelésével vállalja vagy visszalép; a motor lépése közben a kérdés a következő hónapra marad', () => {
+  const draft = (amb: string): { w: World; S: FicState; i: Rid; of: OfficeKey; r: UsRace; p: UsPerson } => {
+    const { w, us, S } = world(), i = adult(S, w.day), p = joined(w, S, i, D), of = `CB:${S.o.host}-1`, r = open(w, of, dayOf(2027, 11, 2), { force: 1 })!; S.r[i].g = amb + S.r[i].g.slice(1); p.g = amb + p.g.slice(1); us.sv++; S.r[i].w = 200; if (!r.c.some((c) => c.p === p.id)) enter(w, r, p.id, D); r.c = r.c.filter((c) => c.p === p.id || c.pa !== D); delete S.r[i].run; return { w, S, i, of, r, p };
+  };
+  const a = draft(signOf(0.97)); assert.ok(trait(a.w.us!, a.S.r[a.i], T.amb) > 0.9); assert.deepEqual(syncPeople(a.w, ctx(a.w), 'later').drafted, []); assert.equal(a.S.r[a.i].run, undefined, 'a motor lépése közben nincs döntés'); assert.ok(a.r.c.some((c) => c.p === a.p.id && c.out === undefined));
+  // a küszöb évi sorsolás: tíz magon a törekvő lakó gyakrabban vállalja
+  const yes = (amb: string): number => { let n = 0; for (let k = 0; k < 10; k++) { const b = draft(amb); b.w.us!.seed = 'kerik' + k; const d = syncPeople(b.w, ctx(b.w), 'now').drafted.length; n += d; assert.equal(b.S.r[b.i].run, d ? b.of : undefined); assert.equal(b.S.c['br.refuse'] ?? 0, 1 - d); assert.equal(b.r.c.find((c) => c.p === b.p.id)!.out === undefined, d === 1); assert.equal(b.S.L.some((e) => e.k === 'run' && /nem vállalta/.test(e.t)), d === 0); assert.equal(b.p.out, undefined, 'a közéletben marad'); if (k < 2) { ok(b.w); go(b.w, b.w.day + 40); } } return n; };
+  const hi = yes(signOf(0.97)), lo = yes(signOf(0.03)); assert.ok(hi >= 8 && lo <= 6 && hi > lo + 2, `${hi} ${lo}`);
+});
+
+test('az indulás költsége a választókerület méretével nő; a helyi lista pártalapításához településen kívüli támogatottság kell', () => {
+  const { w, us, S } = world(), st = countyCols().st[S.o.host], i = adult(S, w.day), d = districts(w, S), legs = (k: 'L' | 'U'): string => unitFor(OF.leg(st, k, legSeats(stateChamberRow(st, k)).findIndex((x) => x.district === (k === 'U' ? d.su : d.sl))));
+  const n = [legs('L'), legs('U'), 'st:' + st, 'us'].map((u) => spanOf(w, S, u)); assert.ok(n[0] > 1 && n[1] > n[0] && n[2] > n[1] && n[3] > n[2], n.join()); assert.ok(Math.abs(spanOf(w, S, 'cty:' + S.o.host) + dlog(S.z.sh)) < 0.01);
+  const u = n.map((x) => appeal(us, S.r[i], 'SL', 0.3, 0.2, 0, 0, x)); for (let k = 1; k < u.length; k++) assert.ok(u[k] < u[k - 1]);
+  const m = { i: 1, n: 'Két Negyed Listája', h: S.of['FC-0'].h, pos: [0.5, 0.5, 0.5, 0.5], m: [S.of['FC-0'].h, S.of['FC-1'].h, S.of['FS-0'].h], since: w.day, w: 0 }, a = [0, 0.5, 1].map((x) => listReach(w, S, m, x)); assert.ok(a[0].has < a[1].has && a[1].has < a[2].has); assert.ok(a[0].has < a[0].need, 'csak a saját településéből nem elég'); assert.ok(a[2].has > a[2].need, 'kiépült szervezettel a mai szabályok mellett is elérhető');
+  const need = a[0].need; setRule(w, st, 'access', 0.1, ['1 próba']); assert.ok(listReach(w, S, m, 0.5).need < need, 'könnyebb jelöltállítás'); const far = { ...m, pos: [0.02, 0.98, 0.02, 0.98] }; assert.ok(listReach(w, S, far, 1).has < listReach(w, S, m, 1).has, 'a körzet választóitól távoli irány');
+  const q = world(); setRule(q.w, -1, 'house.sys', 'rcv', ['1 próba']); assert.ok(listReach(q.w, q.S, { ...m, h: q.S.of['FC-0'].h }, 1).has > a[2].has, 'megengedőbb választási rend');
 });
 
 test('pártváltás a távolság és a lojalitás szerint; helyi listából tagállami párt', () => {

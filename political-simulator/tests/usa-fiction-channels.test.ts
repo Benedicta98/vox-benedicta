@@ -43,7 +43,7 @@ function built(i: number): World {
 }
 /** Tartott motor: `months` hónap, a havi lépés előtt `each`. A naptári tételek és a várakozó beiktatások állnak. */
 function hold(w: World, months: number, each?: (w: World, m: number) => void, mods: readonly Mod[] = ['fiction']): World {
-  const cal = w.us!.el.cal; w.us!.el.cal = []; isolate(mods); try { for (let m = 0; m < months;) { w.day++; if (ymd(w.day).d === 1) { each?.(w, m); m++; usMonth(w); } usDay(w); } } finally { isolate(null); w.us!.el.cal = cal.filter((x) => x[0] > w.day); } return w;
+  const cal = w.us!.el.cal, C = town(w).c; w.us!.x!.proba0 ??= { 'm.profit': C['m.profit'] ?? 0, 'eco.close': C['eco.close'] ?? 0 }; w.us!.el.cal = []; isolate(mods); try { for (let m = 0; m < months;) { w.day++; if (ymd(w.day).d === 1) { each?.(w, m); m++; usMonth(w); } usDay(w); } } finally { isolate(null); w.us!.el.cal = cal.filter((x) => x[0] > w.day); } return w;
 }
 /** Magonként egy pár: alapvilág és módosított világ; a mért érték különbségei. */
 function pairs(months: number, set: (w: World, m: number) => void, read: (w: World) => number, both?: (w: World, m: number) => void, n = N): { d: number[]; a: number[]; mean: number; plus: number } {
@@ -53,7 +53,7 @@ const host = (w: World): number => town(w).o.host, st = (w: World): number => co
 const say = (t: { diagnostic(m: string): void }, k: string, r: ReturnType<typeof pairs>): void => t.diagnostic(`${k}: átlagos különbség ${f(r.mean)}, növekedés ${r.plus}/${r.d.length} magnál; alapérték ${f(r.a.reduce((p, q) => p + q, 0) / r.a.length)}; magonként ${r.d.map(f).join(' ')}`);
 /** Az irány állítása a tartás első hónapjában a motor törvényi függvényével, hogy a naplóbejegyzése is elkészüljön. */
 const law = (k: (typeof DOMAINS)[number], by: number) => (w: World, m: number): void => { if (m === 0) applyPolicy(w, dom(k), Math.min(1, Math.max(0, w.us!.fed.pol[dom(k)] + by)), 'law', ['1 próba']); };
-const equity = (w: World): number => { const S = town(w); let s = 0; for (const b in S.b) if (S.b[b].loc < 0) s += S.b[b].k - S.b[b].d; return s / 1000; }, profit = (w: World): number => (town(w).c['m.profit'] ?? 0) / 1000, closed = (w: World): number => town(w).c['eco.close'] ?? 0;
+const equity = (w: World): number => { const S = town(w); let s = 0; for (const b in S.b) if (S.b[b].loc < 0) s += S.b[b].k - S.b[b].d; return s / 1000; }, from = (w: World, k: string): number => (town(w).c[k] ?? 0) - w.us!.x!.proba0![k], profit = (w: World): number => from(w, 'm.profit') / 1000, closed = (w: World): number => from(w, 'eco.close'); // a két számláló az előtörténetet is tartalmazza: itt csak a mért időszak számít
 
 test('szövetségi oktatáspolitika: a tanulónkénti pénz azonnal, az iskolai minőség négy év alatt követi', (t) => {
   const money = (w: World): number => pupilMoney(ctxLive(w, town(w))); for (const by of [0.2, -0.2]) {
@@ -77,11 +77,21 @@ test('szövetségi leállás: a tartalék csökken, a kereslet visszaesik, a kr�
 });
 
 test('tagállami támogatás 25%-os csökkentése: rögzített helyi kulcsok mellett rosszabb iskola, szabad kulcsok mellett magasabb adó; késedelmes költségvetésnél apad a tartalék; a helyi adókorlát fékez', (t) => {
-  const cut = (w: World): void => { w.us!.x!.local!.a[st(w)] = -25; }, fix = (w: World): void => { const S = town(w); S.g.tau = 0.012; for (const s of S.s) s.lv = 1; };
+  // az adó saját válasza: a megyei szerződés mindkét tagban zárva van (annak külön próbája van), mert a szerződéskötés más úton fedezi a hiányt
+  const alone = (w: World): void => { const S = town(w); S.g.ord[2] = 0; if (S.g.x) S.g.x.it.deal = w.day; }, cut = (w: World): void => { w.us!.x!.local!.a[st(w)] = -25; }, fix = (w: World): void => { const S = town(w); S.g.tau = 0.012; for (const s of S.s) s.lv = 1; };
   const q = pairs(48, cut, (w) => schoolQ(town(w)), fix); say(t, 'támogatás −25%, rögzített kulcsok → iskolai minőség négy év után', q); assert.ok(q.mean < -0.005 && q.plus === 0);
-  const own = (w: World): number => { const S = town(w); return dlog(S.g.tau) + dlog(S.s[0].lv); }, a = pairs(48, cut, own); say(t, 'támogatás −25%, szabad kulcsok → ln(adókulcs · iskolaadó)', a); assert.ok(a.mean > 0.02 && a.plus === a.d.length);
+  const own = (w: World): number => { const S = town(w); return dlog(S.g.tau) + dlog(S.s[0].lv); }, a = pairs(48, cut, own, alone); say(t, 'támogatás −25%, szabad kulcsok → ln(adókulcs · iskolaadó)', a); assert.ok(a.mean > 0.02 && a.plus === a.d.length);
   const late = pairs(3, (w) => { w.us!.st[st(w)].bud.late = 1; }, (w) => town(w).g.res); say(t, 'három hónapig késedelmes tagállami költségvetés → tartalék', late); assert.ok(late.mean < -0.005 && late.plus === 0);
-  const cap = (w: World): void => { w.us!.x!.local!.pe = [[st(w), CITY_DIMS.indexOf('tax'), w.day, w.us!.env.top[0]]]; }, c = pairs(24, cap, (w) => dlog(town(w).g.tau), (w) => { cut(w); town(w).g.res = 0; town(w).g.ql = town(w).g.ql.map(() => 0.3); }, Math.max(4, N)); say(t, 'helyi adókorlát (támogatáscsökkentés mellett) → ln(adókulcs) két év után', c); assert.ok(c.mean < 0 && c.plus === 0);
+  // közvetlen hatás: a korlát alatt egyetlen testületi döntés sem emel 2%-nál többet, legfeljebb elfogadott népszavazás (a tűrés a kulcs tárolásának kerekítése); korlát nélkül előfordul nagyobb lépés. (A két év végi kulcs magonként mindkét irányba eltérhet, mert a későbbi szavazások mások.)
+  const cap = (w: World): void => { w.us!.x!.local!.pe = [[st(w), CITY_DIMS.indexOf('tax'), w.day, w.us!.env.top[0]]]; }, poor = (w: World): void => { cut(w); alone(w); town(w).g.res = 0; town(w).g.ql = town(w).g.ql.map(() => 0.3); }, yes = (w: World): number => town(w).c['ref.yes'] ?? 0, D: number[] = [];
+  const go = (i: number, on: boolean): { w: World; top: number } => { const w = built(i); let top = 0, was = town(w).g.tau, y = yes(w); hold(w, 24, (q) => { const now = town(q).g.tau; if (yes(q) === y) top = Math.max(top, dlog(now / was)); was = now; y = yes(q); poor(q); if (on) cap(q); }); return { w, top }; }; let free = 0;
+  for (let i = 0; i < Math.max(6, N); i++) { const a0 = go(i, false), b0 = go(i, true); D.push(dlog(town(b0.w).g.tau / town(a0.w).g.tau)); free = Math.max(free, a0.top); assert.ok(b0.top <= 0.0225, `${i}: ${b0.top}`); } assert.ok(free > 0.025, String(free));
+  const c = D.reduce((p, q) => p + q, 0) / D.length; t.diagnostic(`helyi adókorlát (támogatáscsökkentés mellett) → ln(adókulcs) két év után: átlagos különbség ${f(c)}; magonként ${D.map(f).join(' ')}`); assert.ok(c < 0);
+});
+
+test('a magasabb ingatlanadó és a támogatás elvonása nem teszi vonzóbbá a települést: tíz év után kisebb a népesség', (t) => {
+  const people = (w: World): number => dlog(popOf(town(w))), twice = (w: World): void => { const S = town(w); S.g.tau = 2 * (S.g.x?.t0 ?? S.g.tau); }, n = Math.max(6, N), soon = pairs(48, twice, people, undefined, n); say(t, 'kétszeres adókulcs → ln(népesség) négy év után', soon); assert.ok(soon.mean < -0.01 && soon.plus === 0); const tax = pairs(120, twice, people, undefined, n); say(t, 'kétszeres adókulcs → ln(népesség) tíz év után', tax); assert.ok(tax.mean < 0);
+  const aid = pairs(120, (w) => { w.us!.x!.local!.a[st(w)] = -25; }, people, undefined, n); say(t, 'támogatás −25% → ln(népesség) tíz év után', aid); assert.ok(aid.mean < 0);
 });
 
 test('visszaesés: két évig −2% növekedés és magasabb munkanélküliség – több megszűnt cég, alacsonyabb lakásár és bevétel', (t) => {
@@ -133,4 +143,4 @@ test('választási szabályok: a településen a tagállami szabály szerinti p�
   const w = built(0), S = town(w), before = townRule(w, S, 'FC-0').part; w.us!.st[st(w)].ru['muni.part'] = before ? 'n' : 'p'; assert.notEqual(townRule(w, S, 'FC-0').part, before);
   const a = JSON.stringify(town(hold(built(1), 18))), b = JSON.stringify(town(hold(built(1), 18))); assert.equal(a, b); assert.ok(lean(built(1), 'us') < 1);
 });
-declare module '../src/usa/types.ts' { interface UsExt { /** csak ennek a fájlnak a próbaértékei: a visszaesés előtti növekedés és munkanélküliség */ probaG?: number[] } }
+declare module '../src/usa/types.ts' { interface UsExt { /** csak ennek a fájlnak a próbaértékei: a visszaesés előtti növekedés és munkanélküliség */ probaG?: number[]; /** a számlálók állása a mérés kezdetén */ proba0?: Record<string, number> } }

@@ -17,14 +17,13 @@ import type { Rng } from '../core/rng.ts';
 import { countyCols, placeCol, placeIsOverlay, placeTierCount, placeXY } from './data.ts';
 import { ENTRY_COST, barredName, castNames, castOf } from './fiction-data.ts';
 import {
-  ADULT, CAR_OLD, FCAPS, LOG_TAU, PARTNER_AGE, SECTORS, T, TRAITS, adultDay, childSigns, compEff, ficLog, getTie, idsOf, kin, mayHold, numId, inPublic, pct, posOf, setTie, signOf, station, tieKey, trait, wasPublic,
-  type Ctx, type EnvVal, type FicLogIn, type FicState, type Fid, type Hid, type LifeOut, type OfficeWeight, type Old, type Res, type ResidentInit, type Rid, type Sector, type ShareOf,
+  ADULT, CAR_OLD, FCAPS, LOG_TAU, PARTNER_AGE, SECTORS, T, TRAITS, adultDay, ageOf, childSigns, compEff, ficLog, getTie, idsOf, kin, mayHold, num, numId, entered, pct, posOf, setTie, cutTie, putTie, edgesOf, rawOf, resOf, kinTo, touchIds, signOf, station, tieKey, trait, wasPublic,
+  type Ctx, type EnvVal, type FicLogIn, type FicState, type Fid, type Hid, type LifeOut, type OfficeWeight, type Old, type Res, type ResidentInit, type Rid, type Sector, type ShareOf, type Edge,
 } from './fiction-types.ts';
-import { num } from './log.ts';
 import { usName, yearRate } from './people.ts';
 import { isRealName } from './realkeys.ts';
 import type { UsState } from './types.ts';
-import { clamp, clamp01, get1, keys, r4, rngFor } from './util.ts';
+import { A64, clamp, clamp01, get1, keys, r4, rngFor } from './util.ts';
 
 // ---------------------------------------------------------------- állandók (mind modellfeltevés)
 /** Életesemények éves hazárdjai (modellfeltevés; a képletek a terv 6.1 szakaszából). */
@@ -73,6 +72,12 @@ const SET: Readonly<Record<string, [number, number]>> = { home: [1, 1], school: 
 const READ = { friend: 0.35, rival: -0.3, ally: 0.25, mentor: 0.4, gap: 15 };
 /** Befolyás: a vagyon, munkahelyek, tisztségek, média, kapcsolatok súlya; az éves közeledés; bejegyzés és kiesés küszöbe; a kiesés évei; a bejegyzendő cég létszáma; említésre méltó változás (modellfeltevés). */
 const INF_W = [0.30, 0.25, 0.20, 0.10, 0.15], INF_RATE = 0.5, INF_IN = 0.03, INF_OUT = 0.01, INF_YEARS = 5, INF_STAFF = 5, INF_NEWS = 0.05;
+/** A névsorból összevonással kikerült családtagok vagyona és kapcsolatai ekkora időállandóval (év) szóródnak szét: nagyjából a felnőttkor hátralévő hossza (modellfeltevés). */
+const BG_TAU = 30;
+/** A befolyás évi sorának hossza (év), mint az `S.y` korlátja. */
+const HY_MAX = FCAPS.rows;
+/** A befolyás egy januárban a `House.hy` sorából: két jel, 1/4095 pontossággal. */
+export const hyAt = (s: string, k: number): number => (64 * get1(s, 2 * k) + get1(s, 2 * k + 1)) / 4095;
 /** Tisztségek súlya a befolyásban: polgármester, tanács, iskolaszék, bíró (modellfeltevés; a településen túli tisztségeket a P4 `officeWeight` adja). */
 const OFFICE_W: Readonly<Record<string, number>> = { FM: 1, FC: 0.35, FS: 0.2, FJ: 0.4 };
 /** Vonások lassú mozgása: a januári egyjelnyi lépés esélye és a célérték, amely fölött a helyzet már nem mozdít (modellfeltevés). */
@@ -95,6 +100,8 @@ export interface LifeIn {
   pol?: readonly [number, number, number];
   /** a frissen nagykorú és az új lakó irányának középpontja: 4 irány, 3 stílus (P5: a megye választói); alap: 0,5 */
   pos?: readonly number[];
+  /** ugyanez csak kérésre: a legtöbb hónapban nincs sem frissen nagykorú, sem új lakó */
+  posAt?: () => readonly number[] | undefined;
 }
 /** Kapcsolatok, kiegészítő bemenet: tanácsi ellentétes szavazatok aránya és vetélkedő vételi ajánlat 0…1 (P4, P3); alap: 0. */
 export interface TieIn { clash?: (a: Rid, b: Rid) => number }
@@ -108,13 +115,7 @@ export type Option = 'found' | 'public' | 'move' | 'back' | 'pair' | 'marry' | '
 
 // ---------------------------------------------------------------- közös segédek
 const no = numId;
-/** Betöltött évek (azonos az `ageOf`-fal; a naptári bontást a nap tiszta függvényeként megőrzi). */
-const ageAt = (r: Pick<Res, 'b'>, day: number): number => Math.floor((ymdNo(day) - ymdNo(r.b)) / 10000);
-const DAYS = new Map<number, number>();
-function ymdNo(day: number): number { let v = DAYS.get(day); if (v === undefined) { if (DAYS.size > 4000) DAYS.clear(); const t = ymd(day); DAYS.set(day, (v = t.y * 10000 + t.m * 100 + t.d)); } return v; }
-/** A kapcsolat két lakója a kulcsból (a kulcs tiszta függvénye). A mezőnévként előállított szöveggel a névsor keresése gyorsabb. */
-const ENDS = new Map<string, readonly [Rid, Rid]>();
-function ends(k: string): readonly [Rid, Rid] { let v = ENDS.get(k); if (!v) { if (ENDS.size > 4000) ENDS.clear(); const n = k.indexOf('|'); ENDS.set(k, (v = Object.keys({ [k.slice(0, n)]: 0, [k.slice(n + 1)]: 0 }) as [Rid, Rid])); } return v; }
+const ageAt = ageOf;
 const cnt = (S: FicState, k: string, v = 1): void => { S.c[k] = r4((S.c[k] ?? 0) + v); };
 const lnw = (w: number): number => dlog(Math.max(W_MIN, w));
 const add = <K, V>(m: Map<K, V[]>, k: K, v: V): void => { const a = m.get(k); if (a) a.push(v); else m.set(k, [v]); };
@@ -131,36 +132,42 @@ export function rolesOf(S: FicState, rid: Rid): { seats: string[]; cand: string[
 }
 /** Közéletben tevékenyek: tisztségviselők, megválasztott, de még hivatalba nem lépett lakók, jelöltek, listatagok, a motor aktív személyei. */
 function actives(c: Ctx): Set<Rid> {
-  const S = c.S, o = new Set<Rid>(); for (const k in S.of) if (S.of[k].h) o.add(S.of[k].h); for (const x of S.cal) if (x[1] === 'seat') { const i = x[2].split('|')[1]; if (S.r[i]) o.add(i); } for (const k in S.cd) for (const x of S.cd[k]) o.add(x.r);
+  const S = c.S, o = new Set<Rid>(); for (const k of rawOf(S.of)) if (S.of[k].h) o.add(S.of[k].h); for (const x of S.cal) if (x[1] === 'seat') { const i = x[2].split('|')[1]; if (S.r[i]) o.add(i); } for (const k in S.cd) for (const x of S.cd[k]) o.add(x.r);
   for (const m of S.mv) { o.add(m.h); for (const i of m.m) o.add(i); }
-  for (const i in S.r) { const p = S.r[i].pid; if (p !== undefined && (S.r[i].ek !== undefined || (S.r[i].pv === undefined && c.us.ppl.a[p]?.out === undefined))) o.add(i); }
+  const ids = idsOf(S.r), R = resOf(S); for (let k = 0; k < R.length; k++) { const r = R[k], p = r.pid; if (p !== undefined && (r.ek !== undefined || (r.pv === undefined && c.us.ppl.a[p]?.out === undefined))) o.add(ids[k]); }
   return o;
 }
 /** Lépésenként egyszer készülő kimutatás; a lépés közbeni változás után a hívó mindig az élő állapotot is megnézi. */
-interface Ix { ids: readonly Rid[]; age: Map<Rid, number>; tie: Map<Rid, [Rid, number][]>; own: Map<Rid, Fid[]>; readonly kids: Map<Rid, Rid[]>; act: Set<Rid>; readonly med: number; keep: Set<Rid>; dead: Set<Rid> }
-/** `due`: kinek kell a kapcsolati listája (hiányában mindenkinek). A gyermeklista és a vagyon mediánja csak az első kérésnél készül el. */
-function index(c: Ctx, due?: (i: Rid) => boolean): Ix {
-  const S = c.S, ids = idsOf(S.r), age = new Map<Rid, number>(), tie: Ix['tie'] = new Map(), own: Ix['own'] = new Map(); for (const i of ids) age.set(i, ageAt(S.r[i], c.day));
-  for (const k of Object.keys(S.t)) { const [a, b] = ends(k), v = S.t[k][1]; if (!due || due(a)) add(tie, a, [b, v]); if (!due || due(b)) add(tie, b, [a, v]); }
+interface Ix { ids: readonly Rid[]; age: Map<Rid, number>; tie: Map<Rid, [Rid, number][]>; own: Map<Rid, Fid[]>; readonly kids: Map<Rid, Rid[]>; act: Set<Rid>; readonly med: number; keep: Set<Rid>; dead: Set<Rid>; firmKin(rid: Rid, r: Res): boolean }
+/** `due`: kinek (melyik sorszámnak) kell a kapcsolati listája (hiányában mindenkinek). A gyermeklista és a vagyon mediánja csak az első kérésnél készül el. */
+function index(c: Ctx, due?: (n: number) => boolean): Ix {
+  const S = c.S, ids = idsOf(S.r), age = new Map<Rid, number>(), tie: Ix['tie'] = new Map(), own: Ix['own'] = new Map(), Q = resOf(S); for (let k = 0; k < ids.length; k++) age.set(ids[k], ageAt(Q[k], c.day));
+  for (const { a, b, x, y, e } of edgesOf(S).values()) { if (!due || due(x)) add(tie, a, [b, e[1]]); if (!due || due(y)) add(tie, b, [a, e[1]]); }
   for (const b of idsOf(S.b)) for (const [i] of S.b[b].o) if (i !== 'x') add(own, i, b);
-  let kids: Map<Rid, Rid[]> | undefined, med = 0;
+  let kids: Map<Rid, Rid[]> | undefined, med = 0, up: Set<Rid> | undefined; const by = new Map<Rid, Rid>();
   return {
+    // van-e a cégtulajdonosok közt közvetlen családtagja (`nearKin` minden tulajdonossal, a tulajdonosok felmenőinek egyszeri kigyűjtésével); `by`: a szülő egyik tulajdonos gyermeke, '' ha több van
+    firmKin(rid, r) {
+      if (!up) { up = new Set(); for (const i of own.keys()) { const y = S.r[i]; if (!y) continue; if (y.pa) for (const p of y.pa) { up.add(p); by.set(p, by.has(p) ? '' : i); } if (y.gp) for (const p of y.gp) up.add(p); } }
+      const live = (i: Rid): boolean => own.has(i) && S.r[i] !== undefined; if (up.has(rid) || (r.pr !== undefined && live(r.pr))) return true;
+      if (r.pa) for (const p of r.pa) { if (live(p)) return true; const i = by.get(p); if (i !== undefined && i !== rid) return true; } if (r.gp) for (const p of r.gp) if (live(p)) return true; return false;
+    },
     ids, age, tie, own, act: actives(c), keep: new Set(), dead: new Set(),
-    get kids() { if (!kids) { kids = new Map(); for (const i of idsOf(S.r)) for (const p of S.r[i].pa ?? []) add(kids, p, i); for (const o of S.a) for (const p of o.pa ?? []) add(kids, p, o.i); } return kids; },
+    get kids() { if (!kids) { kids = new Map(); const I = idsOf(S.r), R = resOf(S); for (let k = 0; k < R.length; k++) { const L = R[k].pa; if (L) for (const p of L) add(kids, p, I[k]); } for (const o of S.a) if (o.pa) for (const p of o.pa) add(kids, p, o.i); } return kids; },
     get med() { if (!med) { const w: number[] = []; for (const i of ids) if (S.r[i] && age.get(i)! >= ADULT) w.push(S.r[i].w); w.sort((a, b) => a - b); med = Math.max(W_MIN, w.length ? w[w.length >> 1] : W_MIN); } return med; },
   };
 }
 
 // ---------------------------------------------------------------- városok
-const CITY = new Map<string, { i: number[]; cum: number[] }>();
+type Cities = Map<number, { i: number[]; cum: number[] }>; const CITY: Readonly<Record<'study' | 'work', Cities>> = { study: new Map(), work: new Map() };
 /** Úti cél: a nagyvárosok népesség/távolság súllyal; tanuláshoz a tagállam nagyvárosai, ha van ilyen. A lista az adatcsomag tiszta függvénye. */
 function city(S: FicState, kind: 'study' | 'work', u: number): number {
-  const key = kind + S.o.host; let q = CITY.get(key);
+  const M = CITY[kind]; let q = M.get(S.o.host);
   if (!q) {
     const C = countyCols(), h = S.o.host, P = placeCol('p25'), st = placeCol('st'), xy = placeXY(), all: number[] = []; for (let i = 0; i < placeTierCount(1); i++) if (!placeIsOverlay(i)) all.push(i);
     const near = all.filter((i) => st[i] === C.st[h]), use = kind === 'study' && near.length ? near : all; q = { i: use, cum: [] }; let s = 0;
     for (const i of use) { s += P[i] / (Math.sqrt((xy.x[i] - C.x[h]) ** 2 + (xy.y[i] - C.y[h]) ** 2) + DIST0[kind]); q.cum.push(s); }
-    CITY.set(key, q);
+    M.set(S.o.host, q);
   }
   const C = q.cum, x = u * C[C.length - 1]; let a = 0, b = C.length - 1; while (a < b) { const m = (a + b) >> 1; if (C[m] > x) b = m; else a = m + 1; } return q.i[a];
 }
@@ -168,7 +175,7 @@ function city(S: FicState, kind: 'study' | 'work', u: number): number {
 // ---------------------------------------------------------------- nevek, új lakó
 /** Családnév a névből (az utolsó tag; a nemzedékjelölés nem számít). */
 const surname = (n: string): string => { const p = n.split(' ').filter((x) => !/^(?:[JS]r\.?|I{2,3}|IV)$/.test(x)); return p[p.length - 1]; };
-const freeName = (S: FicState, n: string): boolean => { if (isRealName(n) || castNames(S.id).has(n) || barredName(S.id, n)) return false; for (const i in S.r) if (S.r[i].n === n) return false; for (const o of S.a) if (o.n === n) return false; for (const b in S.b) if (S.b[b].n.includes(n)) return false; return true; };
+const freeName = (S: FicState, n: string): boolean => { if (isRealName(n) || castNames(S.id).has(n) || barredName(S.id, n)) return false; for (const i of rawOf(S.r)) if (S.r[i].n === n) return false; for (const o of S.a) if (o.n === n) return false; for (const b of rawOf(S.b)) if (S.b[b].n.includes(n)) return false; return true; };
 /** Teljesen sorsolt név: a foglalt nevek elvetésével. */
 function fullName(c: Ctx, key: string, sx: 0 | 1, b: number): string {
   const st = countyCols().st[c.S.o.host], y = ymd(b).y; let n = ''; for (let k = 0; k < 40; k++) { n = usName(c.us, `fic/${key}/${k}`, { st, sx, b: y }); if (freeName(c.S, n)) return n; }
@@ -205,7 +212,7 @@ export function newResident(c: Ctx, key: string, o: ResidentInit, keep?: Readonl
   if (o.w === undefined && adult) cnt(S, 'newW', r.w);
   if (o.pa?.length) r.pa = [...o.pa]; if (o.gp?.length) r.gp = [...o.gp]; if (o.sc !== undefined) r.sc = o.sc; if (o.until !== undefined) r.until = o.until; if (o.gd) r.gd = o.gd;
   if (adult) { const j = o.j ?? (st === 'a' ? 'x' + sec : undefined); if (j) r.j = j; if (o.own ?? (r.loc < 0 && own < Q[q][3] * clamp((age - 22) / 20, 0.1, 1.2))) r.own = 1; }
-  S.r[rid] = r; cnt(S, 'named'); return rid;
+  S.r[rid] = r; touchIds(S.r); cnt(S, 'named'); return rid;
 }
 /** Felnőtt névtelen lakó vonásai (14 jel): a gyermekképlet hosszú távú szórásával. */
 function grownSigns(R: Rng): string { let s = ''; for (let k = 0; k < TRAITS.length; k++) s += signOf(clamp(R.n(0.5, NEW.sd), 0.05, 0.95)); return s; }
@@ -218,6 +225,8 @@ export function homeOf(S: FicState, child: Rid): Rid | '' {
   const same = P.filter((p) => S.r[p].loc === r.loc), two = same.length === 1 ? same : same.length ? same : P; if (two.length === 1) return two[0];
   const at = (p: Rid): number => (S.r[p].loc < 0 ? 10 : 0) + getTie(S, p, child); return at(two[1]) > at(two[0]) || (at(two[1]) === at(two[0]) && no(two[1]) < no(two[0])) ? two[1] : two[0];
 }
+/** A két szülő, ha mindketten élnek, és egy párként egy helyen laknak: ilyenkor a gyermek háztartása a párjuké, bármelyikük áll közelebb hozzá. */
+function bothOf(S: FicState, r: Res): readonly [Res, Res] | undefined { const P = r.pa; if (P?.length !== 2) return undefined; const a = S.r[P[0]], b = S.r[P[1]]; return a && b && a !== b && a.pr === P[1] && b.pr === P[0] && a.loc === b.loc ? [a, b] : undefined; }
 /** A 18 év alatti lakó gyámja: élő szülő, különben a legközelebbi nagykorú rokon (nagyszülő, testvér, nagynéni vagy nagybácsi), a településen élő előnyben. '' : névtelen rokon háztartása. */
 export function guardianOf(c: Ctx, child: Rid): Rid | '' {
   const S = c.S, r = S.r[child]; if (!r) return ''; if (parentsOf(S, r).length) { const h = homeOf(S, child); if (h) return h; }
@@ -231,10 +240,10 @@ export function guardianOf(c: Ctx, child: Rid): Rid | '' {
 }
 /** Kiskorúak lakóhelye és gyámja a háztartás szerint; aki betölti a 18-at, annak megszűnik a gyámsága. */
 function wards(c: Ctx, only?: readonly Rid[]): void {
-  const S = c.S; for (const i of only ?? idsOf(S.r)) {
-    const r = S.r[i]; if (!r) continue; if (ageAt(r, c.day) >= ADULT) { delete r.gd; continue; }
-    if (parentsOf(S, r).length) delete r.gd; else if (r.gd === undefined || !S.r[r.gd]) { const g = guardianOf(c, i); if (g) { r.gd = g; if (S.r[g].pr !== undefined && S.r[S.r[g].pr!]) stepParents(S, g, S.r[g].pr!); } else delete r.gd; }
-    const h = homeOf(S, i); if (h) { const p = S.r[h]; if (r.loc !== p.loc) { settle(r, p.loc, c.day); delete r.sc; } r.q = p.q; }
+  const S = c.S, L = only ?? idsOf(S.r), R = only ? undefined : resOf(S); for (let k = 0; k < L.length; k++) {
+    const i = L[k], r = R ? R[k] : S.r[i]; if (!r) continue; if (ageAt(r, c.day) >= ADULT) { if (r.gd !== undefined) delete r.gd; continue; }
+    if (r.pa?.some((p) => S.r[p] !== undefined)) { if (r.gd !== undefined) delete r.gd; } else if (r.gd === undefined || !S.r[r.gd]) { const g = guardianOf(c, i); if (g) { r.gd = g; if (S.r[g].pr !== undefined && S.r[S.r[g].pr!]) stepParents(S, g, S.r[g].pr!); } else delete r.gd; }
+    const two = bothOf(S, r), h = two && two[0].q === two[1].q ? r.pa![0] : homeOf(S, i); if (h) { const p = S.r[h]; if (r.loc !== p.loc) { settle(r, p.loc, c.day); delete r.sc; } r.q = p.q; }
   }
 }
 /** Mostohaszülő bejegyzése: a pár egyik felének gyermekeihez (és gyámoltjaihoz) a másik fél, ha nem szülőjük. Minden új pár után, és a nyitó párokra kell hívni. */
@@ -262,29 +271,33 @@ const pairAge = (a: number): number => (a < PARTNER_AGE ? 0 : a <= 45 ? Math.min
 /** A pár közös lépéseit (házasság, gyermek, különválás) egyikük köre viszi: a játékosé, különben a kisebb sorszámúé. */
 const leads = (S: FicState, rid: Rid): boolean => { const p = S.r[rid].pr; return p !== undefined && S.r[p] !== undefined && S.me !== p && (S.me === rid || no(rid) < no(p)); };
 interface Draw { s: Sector | -1; dest: number }
+/** Az ágazatok alapsúlya a hiányzó kínálattal; a havi hiánylista minden körben ugyanaz a tömb, ezért hozzá kötve megőrizhető. */
+const GAPS = new WeakMap<readonly number[], number[]>();
+function tradeBase(gap: readonly number[] = NO_GAP): number[] { let o = GAPS.get(gap); if (!o) GAPS.set(gap, (o = FOUND_W.map((v, s) => v * dexp(1.5 * (gap[s] ?? 0))))); return o; }
+const NO_GAP: readonly number[] = [];
 /** Az ágazat, amelyben a lakó céget alapítana: csak ahol a tőkéje elég; súly a hiányzó kínálat és a saját szakma szerint. */
 function trade(S: FicState, r: Res, u: number, x: LifeIn): Sector | -1 {
-  const mine = r.j === undefined ? -1 : r.j[0] === 'x' ? Number(r.j[1]) : S.b[r.j]?.s ?? -1, W = FOUND_W.map((v, s) => (r.w >= CAP_LO * ENTRY_COST[s] ? v * dexp(1.5 * (x.gap?.[s] ?? 0)) * (s === mine ? OWN_TRADE : 1) : 0));
+  const mine = r.j === undefined ? -1 : r.j[0] === 'x' ? Number(r.j[1]) : S.b[r.j]?.s ?? -1, B = tradeBase(x.gap), W: number[] = []; for (let s = 0; s < B.length; s++) W.push(r.w >= CAP_LO * ENTRY_COST[s] ? B[s] * (s === mine ? OWN_TRADE : 1) : 0);
   let t = 0; for (const v of W) t += v; if (t <= 0) return -1; let z = u * t; for (let s = 0; s < 6; s++) { z -= W[s]; if (z < 0) return s as Sector; } return -1;
 }
 function hazards(c: Ctx, ix: Ix, rid: Rid, x: LifeIn, k: Draw): [Option, number][] {
-  const S = c.S, r = S.r[rid], age = ix.age.get(rid) ?? ageAt(r, c.day), o: [Option, number][] = [], t = (n: number): number => trait(c.us, r, n) - 0.5, put = (n: Option, h: number): void => { if (h > 0) o.push([n, h]); };
+  const S = c.S, r = S.r[rid], age = ix.age.get(rid) ?? ageAt(r, c.day), o: [Option, number][] = [], up = (r.pid !== undefined ? c.us.ppl.a[r.pid] : undefined)?.g ?? r.g, t = (n: number): number => get1(n < 7 ? up : r.g, n) / 63 - 0.5, put = (n: Option, h: number): void => { if (h > 0) o.push([n, h]); };
   if (age < ADULT || r.st === 's') return o;
   const work = r.st === 'a', home = r.loc < 0, u = c.env.u.v, uAt = (l: number): number => x.u?.(l) ?? u, own = ix.own.get(rid) ?? [], T1 = ix.tie.get(rid) ?? [], p = mate(S, r);
   if (home && work && age <= FOUND_TO && k.s >= 0) {
-    let rel = 0; for (const i of ix.own.keys()) if (i !== rid && S.r[i] && closeKin(S, rid, i)) { rel = 1; break; }
+    const rel = ix.firmKin(rid, r) ? 1 : 0;
     put('found', (own.some((b) => S.b[b].loc < 0) ? OWNER_FOUND : 1) * H.found * dexp(2.4 * (t(T.biz) + t(T.risk) + 0.5 * t(T.amb)) + 0.25 * dlog(1 + Math.max(0, r.w) / 60) + 1.5 * (x.gap?.[k.s] ?? 0) + 0.6 * rel - 3 * (u - U0)));
   }
-  if (home && r.st !== 'u' && age >= PUBLIC_FROM && !ix.act.has(rid) && !inPublic(c.us, S, rid)) {
+  if (home && r.st !== 'u' && age >= PUBLIC_FROM && !ix.act.has(rid) && !entered(c.us, r)) { // a helyi szerepet viselők mind benne vannak az `act` halmazban
     let inv = 0; for (const [i, v] of T1) if (v > inv && ix.act.has(i)) inv = v; const urge = 3 * t(T.amb) + 1.6 * t(T.civ) + 0.8 * stake(c, ix, rid, x) + 0.6 * inv;
     if (!wasPublic(r)) put('public', H.public * dexp(urge + 3 * r.kn));
     else if (age <= RET.to) put('public', RET.h * dexp(urge + RET.kn * (r.kn - RET.kn0) + RET.tr * (r.tr - 0.5) + (openSeat(S) ? RET.open : 0)) * (1 - dexp(-(c.day - (r.pv ?? c.day - 365)) / 365.25 / RET.tau)));
   }
-  // a háztartás közösen költözik: párnál mindkét fél a hazárd felével indul, így a háztartás aránya nem kettőződik
+  // a háztartás közösen költözik: párnál mindkét fél a hazárd felével indul, így a háztartás aránya nem kettőződik; a játékossal élő párnál ez a lépés a játékosé (fic-choose, fic-move)
   const both = p && p.loc === r.loc, half = both ? 0.5 : 1, tied = (i: Rid): boolean => ix.act.has(i) || S.r[i].ek !== undefined;
-  if (r.st !== 'u' && !tied(rid) && !(both && tied(r.pr!))) {
+  if (r.st !== 'u' && !tied(rid) && !(both && (tied(r.pr!) || r.pr === S.me))) {
     if (home) {
-      let v = 0, n = 0; for (const [i, w] of T1) if (S.r[i] && S.r[i].loc < 0) { v += w; n++; }
+      let v = 0, n = 0; for (const [i, w] of T1) { const y = S.r[i]; if (y && y.loc < 0) { v += w; n++; } }
       const roots = (n ? v / n : 0) + (r.own ? 0.3 : 0), local = own.some((b) => S.b[b].loc < 0) || (both && (ix.own.get(r.pr!) ?? []).some((b) => S.b[b].loc < 0));
       put('move', half * (local ? OWNER_MOVE : 1) * (H.move * dexp(-0.07 * Math.max(0, age - 22)) + H.moveOld) * dexp(16 * (S.e.un - uAt(k.dest)) + (age < YOUNG ? 1.2 * t(T.amb) : 0) - 1.5 * roots));
     } else put('back', half * H.back * dexp(1.5 * t(T.fam) + 1.2 * (kinHere(S, ix, rid) ? 1 : 0) + 10 * (uAt(r.loc) - S.e.un)));
@@ -301,14 +314,14 @@ function hazards(c: Ctx, ix: Ix, rid: Rid, x: LifeIn, k: Draw): [Option, number]
 const kidsOf = (ix: Ix, a: Rid, b: Rid): Rid[] => { const o = [...(ix.kids.get(a) ?? [])]; for (const i of ix.kids.get(b) ?? []) if (!o.includes(i)) o.push(i); return o; };
 /** Van-e a településen nyitott választott hely: betöltetlen, vagy az idei jelentkezésnél nem indul a hivatalban lévő. */
 function openSeat(S: FicState): boolean {
-  for (const o in S.of) if (OFFICE_W[o.slice(0, 2)] !== undefined && (!S.of[o].h || (!S.cd[o]?.some((k) => k.inc) && S.cal.some((x) => x[1] === 'gen' && x[2] === 'P|' + o)))) return true; return false;
+  for (const o of rawOf(S.of)) if (OFFICE_W[o.slice(0, 2)] !== undefined && (!S.of[o].h || (!S.cd[o]?.some((k) => k.inc) && S.cal.some((x) => x[1] === 'gen' && x[2] === 'P|' + o)))) return true; return false;
 }
 /** Közvetlen család: szülő, gyermek, testvér, pár, nagyszülő. */
-function closeKin(S: FicState, a: Rid, b: Rid): boolean {
-  const x = S.r[a], y = S.r[b]; if (x.pr === b) return true; if (x.pa === undefined && y.pa === undefined) return false;
-  if (x.pa?.includes(b) || y.pa?.includes(a) || x.gp?.includes(b) || y.gp?.includes(a)) return true; if (x.pa && y.pa) for (const p of x.pa) if (y.pa.includes(p)) return true; return false;
+function nearKin(x: Res, a: Rid, y: Res, b: Rid): boolean {
+  if (x.pr === b) return true; const p = x.pa, q = y.pa; if (p === undefined && q === undefined) return false;
+  if (p?.includes(b) || q?.includes(a) || x.gp?.includes(b) || y.gp?.includes(a)) return true; if (p && q) for (const i of p) if (q.includes(i)) return true; return false;
 }
-function kinHere(S: FicState, ix: Ix, rid: Rid): boolean { for (const i of ix.ids) if (i !== rid && S.r[i] && S.r[i].loc < 0 && closeKin(S, rid, i)) return true; return false; }
+function kinHere(S: FicState, ix: Ix, rid: Rid): boolean { const x = S.r[rid]; for (const i of ix.ids) { if (i === rid) continue; const y = S.r[i]; if (y && y.loc < 0 && nearKin(x, rid, y, i)) return true; } return false; }
 /** Érintettség: a saját gazdasági irány és a hatályos politika távolsága abban, ami a lakót érinti (tulajdonos: adó, kiskorú gyermek szülője: oktatás, munkavállaló: munkaügy). */
 function stake(c: Ctx, ix: Ix, rid: Rid, x: LifeIn): number {
   const S = c.S, r = S.r[rid], e = c.env, P = x.pol ?? [clamp01(0.5 + (e.taxF + e.taxS) / 2), clamp01(0.5 + (e.eduF + e.eduS) / 2), clamp01(0.5 + e.labF)], me = posOf(c.us, r)[0]; let d = 0;
@@ -331,14 +344,14 @@ function span(c: Ctx, rid: Rid, r: Res): number { return r.loc < 0 || rid === c.
  * `posts`: nyitott állások ágazatonként az előző hónapból (a 6. elem elhagyható: közszolgálat). A játékos (`S.me`) körét nem sorsolja: azt a parancsok döntik el ugyanezekkel az esélyekkel.
  */
 export function lifeMonth(c: Ctx, posts: number[], x: LifeIn = {}): LifeOutX {
-  const S = c.S; wards(c); const ix = index(c, (i) => no(i) % 6 === c.m % 6), out: LifeOutX = { founders: [], public: [], dead: [], moved: [], spend: 0, retired: [] };
-  let seek = 0, open = 0; for (const i of ix.ids) if (idle(S.r[i], ix.age.get(i)!) && S.r[i].loc < 0) seek++; for (const v of posts) open += Math.max(0, v); const offer = seek ? Math.min(1, open / seek) : 0;
+  const S = c.S; wards(c); const ix = index(c, (n) => n % 6 === c.m % 6), out: LifeOutX = { founders: [], public: [], dead: [], moved: [], spend: 0, retired: [] };
+  let seek = 0, open = 0; { const R = resOf(S); for (let k = 0; k < R.length; k++) { const r = R[k]; if (r.st === 'a' && r.j === undefined && r.loc < 0 && ix.age.get(ix.ids[k])! >= ADULT) seek++; } } for (const v of posts) open += Math.max(0, v); const offer = seek ? Math.min(1, open / seek) : 0;
   for (const rid of ix.ids) {
-    const r = S.r[rid]; if (!r) continue; const age = ix.age.get(rid)!, n = span(c, rid, r), left = r.st === 's' && age >= ADULT && c.m === 7 && adultDay(r) < c.day, ends = r.until !== undefined && r.until <= c.day; if (!n && !left && !ends) { if (age >= ADULT && r.o === '') r.o = drawPos(rngFor(c.us, 'fic:pos', rid), x.pos); continue; }
+    const r = S.r[rid]; if (!r) continue; const age = ix.age.get(rid)!, n = span(c, rid, r), left = r.st === 's' && age >= ADULT && c.m === 7 && adultDay(r) < c.day, ends = r.until !== undefined && r.until <= c.day; if (!n && !left && !ends) { if (age >= ADULT && r.o === '') r.o = drawPos(rngFor(c.us, 'fic:pos', rid), x.pos ?? x.posAt?.()); continue; }
     const R = rngFor(c.us, 'fic:life', rid, c.day), u0 = R.f(), u1 = R.f(), u2 = R.f(), u3 = R.f(); if (n && r.loc >= 0) r.ls = c.day;
     const q = r.pid === undefined ? (yearRate(r.sx, age, c.y) * n) / 12 : 0; if (u0 < q && u0 < 1 - dexp(-q)) { out.dead.push(rid); ix.dead.add(rid); ix.keep.add(rid); continue; }
     if (age < ADULT) { if (r.st !== 's') r.st = 's'; if (r.loc < 0 && age >= HIGH_FROM && r.sc === undefined) r.sc = unit(S, r.q, u1); continue; }
-    if (r.o === '') r.o = drawPos(rngFor(c.us, 'fic:pos', rid), x.pos);
+    if (r.o === '') r.o = drawPos(rngFor(c.us, 'fic:pos', rid), x.pos ?? x.posAt?.());
     if (r.st === 's') { if (left) leaveSchool(c, ix, rid, R, out); continue; }
     if (ends) endStudy(c, ix, rid, R, x, out); if (!n) continue;
     work(c, ix, rid, posts, offer, u1, u2, u3, x, n); out.spend += n * money(c, r, age, n);
@@ -346,7 +359,6 @@ export function lifeMonth(c: Ctx, posts: number[], x: LifeIn = {}): LifeOutX {
   }
   out.moved = [...new Set(out.moved)].filter((i) => S.r[i]); out.spend = r4(out.spend); return out;
 }
-const idle = (r: Res, age: number): boolean => r.st === 'a' && r.j === undefined && age >= ADULT;
 /** Középiskola kijelölése: a tanulók aránya szerint, a második negyedből nagyobb eséllyel a második iskolába; zárt iskolába senki nem kerül. */
 function unit(S: FicState, q: 0 | 1, u: number): 0 | 1 { const a = S.s[0], b = S.s[1]; if (!b?.open) return 0; if (!a.open) return 1; const p = b.n / Math.max(1, a.n + b.n) / (1 + (UNIT_Q - 1) * castOf(S.id).town.quarters[1][1]); return u < (q ? UNIT_Q * p : p) ? 1 : 0; }
 /** Az iskola vége és a továbbtanulás (a 18. születésnap utáni június 30-án). */
@@ -395,10 +407,10 @@ function money(c: Ctx, r: Res, age: number, n = 1): number {
 const wage = (c: Ctx, r: Res, age: number): number => WAGE * (1 + 0.32 * (r.edu - 1)) * dexp(0.5 * (compEff(trait(c.us, r, T.com), age) - 0.5)) * clamp(0.55 + (0.45 * (age - ADULT)) / 20, 0.55, 1);
 
 // ---------------------------------------------------------------- a félévenkénti kör
-/** Egy lehetőség végrehajtása a kör saját kódjával, a bekövetkezés sorsolása nélkül (a játékos választása, fiction-cmd.ts). `at`: a kör napja, amelyből az ágazat és az úti cél sorsolása következik. A kimenetet a hívó viszi tovább, mint a havi lépés. */
-export function takeOption(c: Ctx, rid: Rid, o: Option, x: LifeIn, at: number): LifeOutX {
+/** Egy lehetőség végrehajtása a kör saját kódjával, a bekövetkezés sorsolása nélkül (a játékos választása, fiction-cmd.ts). `at`: a kör napja, amelyből az ágazat és az úti cél sorsolása következik; `own`: a lakó saját lépése, amelyhez nem kellett sorsolás (a krónika okához). A kimenetet a hívó viszi tovább, mint a havi lépés. */
+export function takeOption(c: Ctx, rid: Rid, o: Option, x: LifeIn, at: number, own = false): LifeOutX {
   const S = c.S, ix = index(c), z = slotRng({ ...c, day: at }, rid), k: Draw = { s: trade(S, S.r[rid], z.s, x), dest: city(S, 'work', z.d) }, out: LifeOutX = { founders: [], public: [], dead: [], moved: [], spend: 0, retired: [] };
-  const h = hazards(c, ix, rid, x, k).find((q) => q[0] === o)?.[1] ?? 0; if (o !== 'child') cnt(S, 'ev.' + o); act(c, ix, rid, o, k, z.R, `esélye ${pct(1 - dexp(-h))} évente`, x, out); return out;
+  const h = hazards(c, ix, rid, x, k).find((q) => q[0] === o)?.[1] ?? 0; if (o !== 'child') cnt(S, 'ev.' + o); act(c, ix, rid, o, k, z.R, own ? `saját döntése, amelynek szimulált esélye ${pct(1 - dexp(-h))} volna évente` : `esélye ${pct(1 - dexp(-h))} évente`, x, out); return out;
 }
 /** `yrs`: a kör által lefedett idő években. */
 function slot(c: Ctx, ix: Ix, rid: Rid, x: LifeIn, out: LifeOutX, yrs: number): void {
@@ -433,10 +445,10 @@ const mateSex = (r: Res, u: number): 0 | 1 => (u < SAME_SEX ? r.sx : r.sx ? 0 : 
 /** A partner súlya csak a nagykorúként kialakult kapcsolatot számítja; iskolai kapcsolat soha nem előny. */
 function adultTie(S: FicState, a: Rid, b: Rid): number { const e = S.t[tieKey(a, b)]; return !e || e[2] === undefined || e[0].includes('s') ? 0 : e[1]; }
 function pair(c: Ctx, ix: Ix, rid: Rid, R: Rng, per: string, x: LifeIn): void {
-  const S = c.S, r = S.r[rid]; if (mayHold(S, rid, 'partner', c.day)) return; const u = R.f(), z = R.f(), dy = R.n(0, 4), sx = mateSex(r, R.f()), C: Rid[] = [], W: number[] = []; let hi = 0, t = 0;
-  for (const i of ix.ids) { const p = S.r[i]; if (!p || i === rid || i === S.me || p.sx !== sx || p.pr || p.loc !== r.loc || ix.dead.has(i) || p.st === 's' || mayHold(S, i, 'partner', c.day) || kin(S, rid, i) || stepKin(S, rid, i)) continue; const w = dexp(2 * adultTie(S, rid, i) - Math.abs(p.b - r.b) / 365.25 / 6); C.push(i); W.push(w); t += w; if (w > hi) hi = w; }
+  const S = c.S, r = S.r[rid]; if (mayHold(S, rid, 'partner', c.day)) return; const u = R.f(), z = R.f(), dy = R.n(0, 4), sx = mateSex(r, R.f()), C: Rid[] = [], W: number[] = []; let hi = 0, t = 0, akin: ((b: Rid) => boolean) | undefined;
+  for (const i of ix.ids) { const p = S.r[i]; if (!p || i === rid || i === S.me || p.sx !== sx || p.pr || p.loc !== r.loc || ix.dead.has(i) || p.st === 's' || mayHold(S, i, 'partner', c.day) || (akin ??= kinTo(S, rid))(i) || stepKin(S, rid, i)) continue; const w = dexp(2 * adultTie(S, rid, i) - Math.abs(p.b - r.b) / 365.25 / 6); C.push(i); W.push(w); t += w; if (w > hi) hi = w; }
   let q: Rid | null = null; if (hi > 0 && u < hi / (hi + PAIR_NEW)) { let v = z * t; q = C[C.length - 1]; for (let i = 0; i < C.length; i++) { v -= W[i]; if (v < 0) { q = C[i]; break; } } }
-  else { ix.keep.add(rid); const b = Math.min(r.b + Math.round(dy * 365.25), dayOf(c.y - PARTNER_AGE, c.m, 1) - 1); q = newResident(c, 'par', { b, sx, loc: r.loc, q: r.q, st: ageAt({ b }, c.day) >= 67 ? 'r' : 'a' }, ix.keep, x.pos); if (q !== null) cnt(S, 'arrive'); }
+  else { ix.keep.add(rid); const b = Math.min(r.b + Math.round(dy * 365.25), dayOf(c.y - PARTNER_AGE, c.m, 1) - 1); q = newResident(c, 'par', { b, sx, loc: r.loc, q: r.q, st: ageAt({ b }, c.day) >= 67 ? 'r' : 'a' }, ix.keep, x.pos ?? x.posAt?.()); if (q !== null) cnt(S, 'arrive'); }
   if (q === null) return; const p = S.r[q]; r.pr = q; p.pr = rid; r.pk = p.pk = 1; stepParents(S, rid, q); if (p.own && !r.own) { r.q = p.q; r.own = 1; } else { p.q = r.q; if (r.own) p.own = 1; else delete p.own; }
   bond(S, rid, q, Math.max(TIE0.pair, getTie(S, rid, q)), 'p'); ix.keep.add(rid); ix.keep.add(q);
   say(c, { k: 'couple', t: '{r0} és {r1} élettársi kapcsolatban élnek.', why: [`kapcsolatuk erőssége ${num(getTie(S, rid, q), 2)}`, per], r: [rid, q], wt: 0.2 + Math.max(r.kn, p.kn) });
@@ -444,7 +456,7 @@ function pair(c: Ctx, ix: Ix, rid: Rid, R: Rng, per: string, x: LifeIn): void {
 /** Megkülönböztetett kapcsolat (pár, szülő): ha a fejenkénti korlát kizárná, a leggyengébb nem családi kapcsolat törlődik előbb. */
 function bond(S: FicState, a: Rid, b: Rid, v: number, add1: string): void {
   const k = tieKey(a, b), old = S.t[k]?.[0] ?? '', kd = old.includes(add1) ? old : old + add1, since = Math.max(adultDay(S.r[a]), adultDay(S.r[b])); setTie(S, a, b, v, kd, since); if (S.t[k]) return;
-  for (const i of [a, b]) { let at = '', lo = Infinity, n = 0; for (const q of keys(S.t)) { const [x, y] = ends(q); if (x !== i && y !== i) continue; n++; if (/^[s]?$/.test(S.t[q][0]) && Math.abs(S.t[q][1]) < lo) { lo = Math.abs(S.t[q][1]); at = q; } } if (n >= FCAPS.per && at) delete S.t[at]; }
+  for (const i of [a, b]) { let at = '', lo = Infinity, n = 0; for (const q of edgesOf(S).values()) { if (q.a !== i && q.b !== i) continue; n++; if (q.e[0] !== '' && q.e[0] !== 's') continue; const d = Math.abs(q.e[1]); if (d < lo || (d === lo && q.k < at)) { lo = d; at = q.k; } } if (n >= FCAPS.per && at) cutTie(S, at); }
   setTie(S, a, b, v, kd, since);
 }
 function split(c: Ctx, ix: Ix, rid: Rid, per: string): void {
@@ -474,7 +486,7 @@ export function onDeath(c: Ctx, rid: Rid): DeathOut {
   const w = Math.max(0, r.w), net = r4(w * ESTATE), to = P ? [P] : kids; if (r.w < 0) cnt(S, 'estDebt', r.w); cnt(S, 'estCost', w - net);
   if (to.length) { const part = r4(net / to.length); for (const i of to) S.r[i].w = r4(S.r[i].w + part); cnt(S, 'estRound', net - part * to.length); } else cnt(S, 'estOut', net);
   // a pár és a kapcsolatok
-  if (P) unpair(S, rid); toOld(S, rid, c.day); delete S.r[rid]; for (const k of Object.keys(S.t)) if (ends(k).includes(rid)) delete S.t[k];
+  if (P) unpair(S, rid); toOld(S, rid, c.day); delete S.r[rid]; touchIds(S.r); for (const q of edgesOf(S).values()) if (q.a === rid || q.b === rid) cutTie(S, q.k);
   wards(c, idsOf(S.r).filter((i) => S.r[i].gd === rid || kids.includes(i)));
   for (const b of idsOf(S.b)) {
     const f = S.b[b], own = f.o.find((s) => s[0] === rid); if (!own) continue; let rest = own[1]; const got: [Rid, number][] = [];
@@ -504,7 +516,7 @@ function toOld(S: FicState, rid: Rid, day?: number): void {
   const first = C.findIndex((s) => 'KEAFB'.includes(s[1]) && s[2] !== undefined); if (first >= 0) at.add(first); let top = -1; C.forEach((s, i) => { if (rank(s) > 0 && (top < 0 || rank(s) > rank(C[top]))) top = i; }); if (top >= 0) at.add(top); if (C.length) at.add(C.length - 1);
   const o: Old = { i: rid, n: r.n, b: r.b, fam: r.fam, car: [...at].sort((a, b) => a - b).slice(0, CAR_OLD).map((i) => C[i]) }; if (day !== undefined) o.d = day; if (r.pa) o.pa = [...r.pa]; if (r.pid !== undefined && C.some((s) => 'EA'.includes(s[1]) && s[2] !== undefined && !/^[Fb]/.test(s[2]))) o.pid = r.pid; S.a.push(o); // a motor személyére csak a településen túli tisztség viselőjénél marad hivatkozás: a többit a motor a saját korlátai szerint ritkíthatja
   while (S.a.length > FCAPS.old) {
-    const up = new Set<Rid>(), q: Rid[] = [], M = new Map(S.a.map((a) => [a.i, a.pa ?? []])), push = (i: Rid): void => { if (!up.has(i)) { up.add(i); q.push(i); } }; for (const i in S.r) if (i !== rid) { for (const p of S.r[i].pa ?? []) push(p); for (const p of S.r[i].gp ?? []) push(p); }
+    const up = new Set<Rid>(), q: Rid[] = [], M = new Map(S.a.map((a) => [a.i, a.pa ?? []])), push = (i: Rid): void => { if (!up.has(i)) { up.add(i); q.push(i); } }; for (const i of rawOf(S.r)) if (i !== rid) { for (const p of S.r[i].pa ?? []) push(p); for (const p of S.r[i].gp ?? []) push(p); }
     for (let i = 0; i < q.length; i++) for (const p of M.get(q[i]) ?? S.r[q[i]]?.pa ?? []) push(p); const i = S.a.findIndex((a) => !up.has(a.i)); S.a.splice(i < 0 ? 0 : i, 1);
   }
 }
@@ -518,7 +530,7 @@ export function relationOf(c: Ctx, a: Rid, b: Rid): ('friend' | 'rival' | 'ally'
 }
 /** Versengő cégek tulajdonosai: a helyi létszámarányok szorzatának négyszerese, legfeljebb 1. */
 function rivalry(S: FicState, own: Ix['own'], a: Rid, b: Rid): number {
-  let v = 0; for (const f of own.get(a) ?? []) for (const g of own.get(b) ?? []) { const F = S.b[f], G = S.b[g]; if (f === g || F.s !== G.s || F.loc >= 0 || G.loc >= 0) continue; let t = 0; for (const h in S.b) if (S.b[h].s === F.s && S.b[h].loc < 0) t += S.b[h].e; if (t > 0) v = Math.max(v, (4 * F.e * G.e) / (t * t)); }
+  let v = 0; const X = own.get(a), Y = X && own.get(b); if (!X || !Y) return 0; for (const f of X) for (const g of Y) { const F = S.b[f], G = S.b[g]; if (f === g || F.s !== G.s || F.loc >= 0 || G.loc >= 0) continue; let t = 0; for (const h of rawOf(S.b)) if (S.b[h].s === F.s && S.b[h].loc < 0) t += S.b[h].e; if (t > 0) v = Math.max(v, (4 * F.e * G.e) / (t * t)); }
   return Math.min(1, v);
 }
 /**
@@ -526,61 +538,66 @@ function rivalry(S: FicState, own: Ix['own'], a: Rid, b: Rid): number {
  * Kiskorúak: egymás között csak nem negatív barátság; kiskorú és nagykorú között csak a család mozog, a korábbi iskolai barátság a 18. születésnapig változatlan, új kapcsolat nem jön létre.
  */
 export function tiesMonth(c: Ctx, x: TieIn = {}): void {
-  const S = c.S, ids = idsOf(S.r), age = new Map<Rid, number>(), own: Ix['own'] = new Map(); if (ids.length < 2) return; for (const i of ids) age.set(i, ageAt(S.r[i], c.day));
+  const S = c.S, ids = idsOf(S.r), Q = resOf(S), age = new Map<Rid, number>(), own: Ix['own'] = new Map(); if (ids.length < 2) return; for (let k = 0; k < ids.length; k++) age.set(ids[k], ageAt(Q[k], c.day));
   // színterek: a lakók egy bejárásából; egy lakó színtereit csak akkor állítjuk össze, ha a sorsolás őt adja
   const home = new Map<Rid, Rid[]>(), near: Rid[][] = [[], []], school: Rid[][] = [[], [], []], job = new Map<string, Rid[]>(), rival: Rid[][] = [[], [], [], [], [], []], council: Rid[] = [], board: Rid[] = [];
-  const hearth = (i: Rid): Rid => { const h = age.get(i)! < ADULT ? homeOf(S, i) || i : i, p = S.r[h].pr; return p !== undefined && S.r[p]?.loc === S.r[h].loc && no(p) < no(h) ? p : h; };
-  for (const b of idsOf(S.b)) for (const [i] of S.b[b].o) if (i !== 'x' && S.r[i]) { add(own, i, b); if (S.b[b].loc < 0 && !rival[S.b[b].s].includes(i)) rival[S.b[b].s].push(i); }
-  for (const i of ids) { const r = S.r[i], a = age.get(i)!; if (a < ADULT || r.pr !== undefined || r.pa !== undefined) add(home, hearth(i), i); if (r.loc >= 0) continue; if (r.st === 's') { if (a >= 6) school[a < HIGH_FROM ? 2 : r.sc ?? 0].push(i); } else near[r.q].push(i); if (r.j !== undefined && r.j[0] !== 'x' && a >= ADULT) add(job, r.j, i); }
-  for (const o of keys(S.of)) { const h = S.of[o].h; if (!h || !S.r[h]) continue; if (o === 'FM' || o[1] === 'C') council.push(h); else if (o === 'FH' || o[1] === 'S') board.push(h); }
-  const settings = (i: Rid): Group[] => {
-    const r = S.r[i], o: Group[] = [], put = (kind: string, m?: Rid[]): void => { if (m && m.length > 1 && m.includes(i)) o.push({ kind, m }); }; put('home', home.get(hearth(i)));
+  // a közös lakásban élő szülőpár gyermekénél nem kell eldönteni, melyikükhöz áll közelebb: a háztartás a páré
+  const hearth = (i: Rid, r: Res): Rid => { const h = age.get(i)! < ADULT ? (bothOf(S, r) ? r.pa![0] : homeOf(S, i) || i) : i, q = h === i ? r : S.r[h], p = q.pr; return p !== undefined && S.r[p]?.loc === q.loc && no(p) < no(h) ? p : h; };
+  for (const b of idsOf(S.b)) { const f = S.b[b]; for (const [i] of f.o) if (i !== 'x' && S.r[i]) { add(own, i, b); if (f.loc < 0 && !rival[f.s].includes(i)) rival[f.s].push(i); } }
+  let kidNear = false; // a szomszédságok tagjai nagykorúak, ha a havi életpálya lefutott
+  for (let k = 0; k < ids.length; k++) { const i = ids[k], r = Q[k], a = age.get(i)!; if (a < ADULT || r.pr !== undefined || r.pa !== undefined) add(home, hearth(i, r), i); if (r.loc >= 0) continue; if (r.st === 's') { if (a >= 6) school[a < HIGH_FROM ? 2 : r.sc ?? 0].push(i); } else { near[r.q].push(i); if (a < ADULT) kidNear = true; } if (r.j !== undefined && r.j[0] !== 'x' && a >= ADULT) add(job, r.j, i); }
+  for (const o of idsOf(S.of)) { const h = S.of[o].h; if (!h || !S.r[h]) continue; if (o === 'FM' || o[1] === 'C') council.push(h); else if (o === 'FH' || o[1] === 'S') board.push(h); }
+  const runs = keys(S.cd), settings = (i: Rid, r: Res): Group[] => {
+    const o: Group[] = [], put = (kind: string, m?: Rid[]): void => { if (m && m.length > 1 && (m === near[r.q] || m.includes(i))) o.push({ kind, m }); }; put('home', home.get(hearth(i, r)));
     if (r.loc < 0) { if (r.st === 's') put('school', school[age.get(i)! < HIGH_FROM ? 2 : r.sc ?? 0]); else put('near', near[r.q]); if (r.j !== undefined && r.j[0] !== 'x') put(r.j === 'p' ? 'civil' : 'work', job.get(r.j)); }
-    put('council', council); put('board', board); for (const m of S.mv) put('list', [...new Set([m.h, ...m.m])].filter((q) => S.r[q])); for (const k of keys(S.cd)) put('run', S.cd[k].map((q) => q.r).filter((q) => S.r[q]));
-    for (const b of own.get(i) ?? []) { put('own', S.b[b].o.map((q) => q[0]).filter((q) => S.r[q])); if (S.b[b].loc < 0) put('rival', rival[S.b[b].s]); } return o;
+    put('council', council); put('board', board); for (const m of S.mv) if (m.h === i || m.m.includes(i)) put('list', [...new Set([m.h, ...m.m])].filter((q) => S.r[q])); for (const k of runs) if (S.cd[k].some((q) => q.r === i)) put('run', S.cd[k].map((q) => q.r).filter((q) => S.r[q]));
+    const L = own.get(i); if (L) for (const b of L) { put('own', S.b[b].o.map((q) => q[0]).filter((q) => S.r[q])); if (S.b[b].loc < 0) put('rival', rival[S.b[b].s]); } return o;
   };
   // minden lakó a saját forrásából kezdeményez: egy tőle független lakó felvétele az ő találkozásait nem változtatja meg
-  const met = new Set<string>(); let E: Edge[] | undefined; // a teljes lista csak új kapcsolathoz és a negyedévi rendezéshez készül el
-  for (const a of ids) {
-    const R = rngFor(c.us, 'fic:tie', a, c.day); if (R.f() >= TIE.n / FCAPS.fold) continue; const u = R.f(), z = R.f(), e = R.n(0, TIE.sd), L = settings(a); let t = 0; for (const g of L) t += SET[g.kind][0]; if (t <= 0) continue;
+  const met = new Set<string>();
+  for (let n = 0; n < ids.length; n++) {
+    const a = ids[n], R = rngFor(c.us, 'fic:tie', a, c.day); if (R.f() >= TIE.n / FCAPS.fold) continue; const A = Q[n], u = R.f(), z = R.f(), e = R.n(0, TIE.sd), L = settings(a, A); let t = 0; for (const g of L) t += SET[g.kind][0]; if (t <= 0) continue;
     let v = u * t, g = L[0]; for (const k of L) { g = k; v -= SET[k.kind][0]; if (v < 0) break; }
-    const kind = g.kind, O = g.m.filter((b) => b !== a && mayMeet(S, age, kind, a, b)); if (!O.length) continue; const b = O[Math.min(O.length - 1, Math.floor(z * O.length))], k = tieKey(a, b); if (met.has(k)) continue; met.add(k);
-    const A = S.r[a], B = S.r[b], kids = age.get(a)! < ADULT || age.get(b)! < ADULT, old = S.t[k]; const d = unlike(c.us, A, B);
-    const run = Object.values(S.cd).some((o) => o.some((q) => q.r === a) && o.some((q) => q.r === b)) ? 1 : 0, clash = kids ? 0 : clamp01(rivalry(S, own, a, b) + run + (x.clash?.(a, b) ?? 0));
+    const kind = g.kind; let b: Rid;
+    if (kind === 'near' && !kidNear && age.get(a)! >= ADULT) { const m = g.m, w = m.indexOf(a), k = Math.min(m.length - 2, Math.floor(z * (m.length - 1))); b = m[k < w ? k : k + 1]; } // csupa nagykorú: mindenki más szóba jön
+    else { const O = g.m.filter((b) => b !== a && mayMeet(S, age, kind, a, b)); if (!O.length) continue; b = O[Math.min(O.length - 1, Math.floor(z * O.length))]; }
+    const k = tieKey(a, b); if (met.has(k)) continue; met.add(k);
+    const B = S.r[b], kids = age.get(a)! < ADULT || age.get(b)! < ADULT, old = S.t[k]; const d = unlike(c.us, A, B);
+    let run = 0; for (const o in S.cd) { const C = S.cd[o]; if (C.some((q) => q.r === a) && C.some((q) => q.r === b)) { run = 1; break; } } const clash = kids ? 0 : clamp01(rivalry(S, own, a, b) + run + (x.clash?.(a, b) ?? 0));
     const aim = TIE.a0 + TIE.like * (1 - 2 * d) + TIE.shared * SET[kind][1] + TIE.soc * (trait(c.us, A, T.soc) + trait(c.us, B, T.soc) - 1) - TIE.clash * clash, v0 = old?.[1] ?? 0, v1 = r4(clamp(v0 + TIE.rate * (aim - v0) + e, kids ? 0 : -1, 1));
     if (old) { old[1] = v1; if (!kids && v0 > READ.rival && v1 <= READ.rival) say(c, { k: 'tie', t: '{r0} és {r1} vetélytársak lettek.', why: [`kapcsolatuk erőssége ${num(v1, 2)}`, `érdekellentétük ${num(clash, 2)}`], r: [a, b], wt: 0.2 + Math.max(A.kn, B.kn) }); continue; }
-    if (Math.abs(v1) >= TIE.min) meet(S, (E ??= edges(S)), k, kids ? [kind === 'school' ? 's' : '', v1] : ['', v1, Math.max(adultDay(A), adultDay(B))]);
+    if (Math.abs(v1) >= TIE.min) meet(S, a, b, k, kids ? [kind === 'school' ? 's' : '', v1] : ['', v1, Math.max(adultDay(A), adultDay(B))]);
   }
-  if (c.m % FADE_M === 0) upkeep(c, E ?? edges(S), age, own, met);
+  if (c.m % FADE_M === 0) upkeep(c, [...edgesOf(S).values()], age, own, met);
 }
 interface Group { kind: string; m: Rid[] }
-/** A kapcsolatok tárának egyszeri kiírása (a tár bejárása a drága lépés): a két lakó, a kulcs, a tárolt sor. */
-interface Edge { a: Rid; b: Rid; k: string; e: FicState['t'][string] }
-function edges(S: FicState): Edge[] { const o: Edge[] = [], t = S.t; for (const k of Object.keys(t)) { const z = ends(k); o.push({ a: z[0], b: z[1], k, e: t[k] }); } return o; }
-/** Új kapcsolat a `setTie` korlátaival (fejenként és összesen; a leggyengébb fajta nélküli enged helyet), a lista egyetlen bejárásával. */
-function meet(S: FicState, E: Edge[], k: string, row: Edge['e']): void {
-  const [a, b] = ends(k), at: (Edge | undefined)[] = [undefined, undefined, undefined], n = [0, 0, E.length], out: Edge[] = [];
+/** Új kapcsolat a `setTie` korlátaival (fejenként és összesen; a leggyengébb fajta nélküli enged helyet), a kapcsolatok egyetlen bejárásával. */
+function meet(S: FicState, a: Rid, b: Rid, k: string, row: Edge['e']): void {
+  const E = edgesOf(S), at: (Edge | undefined)[] = [undefined, undefined, undefined], n = [0, 0, E.size], full = E.size >= FCAPS.ties, out: Edge[] = [];
   const less = (x: Edge, y: Edge | undefined): boolean => { if (!y) return true; const v = Math.abs(x.e[1]) - Math.abs(y.e[1]); return v < 0 || (v === 0 && x.k < y.k); };
-  for (const q of E) { const A = q.a === a || q.b === a, B = q.a === b || q.b === b, free = q.e[0] === ''; if (A) { n[0]++; if (free && less(q, at[0])) at[0] = q; } if (B) { n[1]++; if (free && less(q, at[1])) at[1] = q; } if (free && n[2] >= FCAPS.ties && less(q, at[2])) at[2] = q; }
+  for (const q of E.values()) { const A = q.a === a || q.b === a, B = q.a === b || q.b === b; if (!A && !B && !full) continue; const free = q.e[0] === ''; if (A) { n[0]++; if (free && less(q, at[0])) at[0] = q; } if (B) { n[1]++; if (free && less(q, at[1])) at[1] = q; } if (free && full && less(q, at[2])) at[2] = q; }
   const need = (i: number): boolean => { const q = at[i]; if (!q || (row[0] === '' && Math.abs(q.e[1]) >= Math.abs(row[1]))) return false; if (!out.includes(q)) out.push(q); return true; };
-  if ((n[0] >= FCAPS.per && !need(0)) || (n[1] >= FCAPS.per && !need(1)) || (!out.length && n[2] >= FCAPS.ties && !need(2))) return; for (const q of out) { delete S.t[q.k]; E.splice(E.indexOf(q), 1); } S.t[k] = row; E.push({ a, b, k, e: row });
+  if ((n[0] >= FCAPS.per && !need(0)) || (n[1] >= FCAPS.per && !need(1)) || (!out.length && n[2] >= FCAPS.ties && !need(2))) return; for (const q of out) cutTie(S, q.k); putTie(S, k, row);
 }
 /** Átlagos eltérés a 14 vonásban (0…1). */
-function unlike(us: UsState, a: Res, b: Res): number { let d = 0; for (let k = 0; k < TRAITS.length; k++) d += Math.abs(trait(us, a, k) - trait(us, b, k)); return d / TRAITS.length; }
+function unlike(us: UsState, a: Res, b: Res): number {
+  const x = (a.pid !== undefined ? us.ppl.a[a.pid] : undefined)?.g ?? a.g, y = (b.pid !== undefined ? us.ppl.a[b.pid] : undefined)?.g ?? b.g; let d = 0; // az első hét jel a motor személyéé (types: trait)
+  for (let k = 0; k < TRAITS.length; k++) d += Math.abs(get1(k < 7 ? x : a.g, k) / 63 - get1(k < 7 ? y : b.g, k) / 63); return d / TRAITS.length;
+}
 /** Szabad-e két lakónak e színtéren találkoznia: nagykorúak igen; kiskorúak az iskolában egy év korkülönbségig vagy a családban; kiskorú és nagykorú csak rokonként. */
 function mayMeet(S: FicState, age: Map<Rid, number>, kind: string, a: Rid, b: Rid): boolean {
-  const x = age.get(a)! < ADULT, y = age.get(b)! < ADULT; if (!x && !y) return true; if (kind === 'home') return kin(S, a, b); return x && y && kind === 'school' && Math.abs(S.r[a].b - S.r[b].b) <= 550;
+  const x = age.get(a)! < ADULT, y = age.get(b)! < ADULT; if (!x && !y) return true; if (kind === 'home') return S.r[a].pa?.includes(b) || S.r[b].pa?.includes(a) || kin(S, a, b); return x && y && kind === 'school' && Math.abs(S.r[a].b - S.r[b].b) <= 550;
 }
 /** Negyedévente: halványulás, törlés, a nagykorúság napja, a társtulajdonosi jel egyeztetése a cégekkel. */
 function upkeep(c: Ctx, E: readonly Edge[], age: Map<Rid, number>, own: Ix['own'], met: ReadonlySet<string>): void {
   const S = c.S, f = dexp((-TIE.fade * FADE_M) / 12), fk = dexp((-TIE.kin * FADE_M) / 12), co = new Set<string>();
   for (const [a, L] of own) for (const b of L) for (const [i] of S.b[b].o) if (i !== 'x' && S.r[i] && no(a) < no(i)) { const k = tieKey(a, i); if (co.has(k)) continue; co.add(k); const e = S.t[k]; if (!e) setTie(S, a, i, TIE0.own, 'c', Math.max(adultDay(S.r[a]), adultDay(S.r[i]))); else if (!e[0].includes('c')) e[0] += 'c'; }
   for (const { a, b, k, e } of E) {
-    const x = age.get(a), y = age.get(b); if (x === undefined || y === undefined) { delete S.t[k]; continue; }
-    const fam = closeKin(S, a, b), kids = x < ADULT || y < ADULT; if (e[0].includes('c') && !co.has(k)) e[0] = e[0].replace('c', '');
+    const x = age.get(a), y = age.get(b); if (x === undefined || y === undefined) { cutTie(S, k); continue; }
+    const A = S.r[a], B = S.r[b], fam = nearKin(A, a, B, b), kids = x < ADULT || y < ADULT; if (e[0].includes('c') && !co.has(k)) e[0] = e[0].replace('c', '');
     // ami kiskorúként kezdődött, iskolai eredetű marad: párválasztásnál soha nem számít
-    if (!kids && e[2] === undefined) { if (!fam && !e[0].includes('s')) e[0] += 's'; e[2] = Math.max(adultDay(S.r[a]), adultDay(S.r[b])); }
-    if (met.has(k) || (kids && (x >= ADULT || y >= ADULT) && !fam)) continue; e[1] = r4(e[1] * (fam ? fk : f)); if (Math.abs(e[1]) < TIE.min && (e[0] === '' || e[0] === 's')) delete S.t[k];
+    if (!kids && e[2] === undefined) { if (!fam && !e[0].includes('s')) e[0] += 's'; e[2] = Math.max(adultDay(A), adultDay(B)); }
+    if (met.has(k) || (kids && (x >= ADULT || y >= ADULT) && !fam)) continue; e[1] = r4(e[1] * (fam ? fk : f)); if (Math.abs(e[1]) < TIE.min && (e[0] === '' || e[0] === 's')) cutTie(S, k);
   }
 }
 
@@ -589,30 +606,38 @@ export interface Influence { h: Hid; I: number; pt: number[]; w: number; j: numb
 /**
  * Minden élő leszármazás e napi befolyása. A `pt` öt eleme a súlyozott rész (vagyon, munkahelyek, tisztségek, média, kapcsolatok); összegük `I`, és az összes leszármazás `I`-jének összege 1.
  * Ami senkié (külső tulajdonosok munkahelyei, közösségi lap), az nem számít bele: a részek a leszármazások összegéhez igazodnak.
+ * A névsor összevonása könyvelés, nem életesemény: a névtelenné vált családtagok vagyona és kapcsolatai (`House.bg`) továbbra is a családé, ezért a befolyás nem attól függ, kit tart meg név szerint a névsor.
  */
 export function influenceOf(c: Ctx, x: InfluenceIn = {}): Influence[] {
-  const S = c.S, F = new Map<Hid, Influence & { v: number[] }>(); for (const i of idsOf(S.r)) if (!F.has(S.r[i].fam)) F.set(S.r[i].fam, { h: S.r[i].fam, I: 0, pt: [], w: 0, j: 0, o: 0, v: [0, 0, 0, 0, 0] });
+  const S = c.S, F = new Map<Hid, Influence & { v: number[] }>(); const put = (h: Hid): void => { if (!F.has(h)) F.set(h, { h, I: 0, pt: [], w: 0, j: 0, o: 0, v: [0, 0, 0, 0, 0] }); }; for (const i of idsOf(S.r)) put(S.r[i].fam); for (const h in S.h) if (S.h[h].bg) put(h);
   const L = [...F.values()].sort((a, b) => no(a.h) - no(b.h)), at = (i: Rid): Influence & { v: number[] } => F.get(S.r[i].fam)!;
-  for (const i of idsOf(S.r)) at(i).w += Math.max(0, S.r[i].w);
+  for (const i of idsOf(S.r)) at(i).w += Math.max(0, S.r[i].w); for (const h in S.h) { const g = S.h[h].bg; if (g) { const z = F.get(h)!; z.w += g[0]; z.v[4] += g[1]; } }
   for (const b of idsOf(S.b)) { const f = S.b[b]; for (const [i, s] of f.o) if (i !== 'x' && S.r[i]) { const z = at(i); z.w += s * Math.max(0, f.k - f.d); if (f.loc < 0) { z.j = Math.max(z.j, f.e); z.v[1] += s * f.e; } if (b === S.m.f) z.v[3] += s * S.m.reach; } }
-  for (const o of keys(S.of)) { const h = S.of[o].h; if (h && S.r[h]) at(h).o += OFFICE_W[o.slice(0, 2)] ?? 0; }
-  for (const k of keys(S.t)) { const [ka, kb] = ends(k), a = S.r[ka], b = S.r[kb], v = S.t[k][1]; if (!a || !b || a.fam === b.fam || v <= 0 || ageAt(a, c.day) < ADULT || ageAt(b, c.day) < ADULT) continue; F.get(a.fam)!.v[4] += v; F.get(b.fam)!.v[4] += v; }
+  for (const o of idsOf(S.of)) { const h = S.of[o].h; if (h && S.r[h]) at(h).o += OFFICE_W[o.slice(0, 2)] ?? 0; }
+  for (const k of keys(S.t)) { const [ka, kb] = k.split('|'), a = S.r[ka], b = S.r[kb], v = S.t[k][1]; if (!a || !b || a.fam === b.fam || v <= 0 || ageAt(a, c.day) < ADULT || ageAt(b, c.day) < ADULT) continue; F.get(a.fam)!.v[4] += v; F.get(b.fam)!.v[4] += v; }
   for (const z of L) { z.v[0] = z.w; z.v[2] = z.o; if (x.share) { const s = x.share(S, z.h); z.v[0] = s.wealth; z.v[1] = s.jobs; z.v[3] = s.media; } if (x.office) { z.o = x.office(S, c.us, z.h); z.v[2] = z.o; } }
   const sum = [0, 0, 0, 0, 0]; for (const z of L) z.v.forEach((v, k) => { sum[k] += Math.max(0, v); }); let W = 0; INF_W.forEach((w, k) => { if (sum[k] > 0) W += w; });
   return L.map(({ h, v, w, j, o }) => { const pt = v.map((q, k) => (sum[k] > 0 ? (INF_W[k] / W) * Math.max(0, q) / sum[k] : 0)); return { h, I: pt.reduce((a, b) => a + b, 0), pt, w, j, o }; });
+}
+/** Az összevont lakó vagyona és más családokhoz fűződő, nagykorúak közötti pozitív kapcsolatai a rangsorolt családjának névtelen részéhez kerülnek; a kapcsolat a másik fél családjánál is megmarad. */
+function intoBg(S: FicState, i: Rid, day: number): void {
+  const r = S.r[i], H1 = S.h[r.fam]; if (!H1) return; let t = 0; for (const { a, b, e } of edgesOf(S).values()) { const o = a === i ? b : b === i ? a : ''; if (o && e[1] > 0 && S.r[o] && S.r[o].fam !== r.fam && ageAt(S.r[o], day) >= ADULT && ageAt(r, day) >= ADULT) { t += e[1]; const H2 = S.h[S.r[o].fam]; if (H2) H2.bg = [H2.bg?.[0] ?? 0, r4((H2.bg?.[1] ?? 0) + e[1])]; } }
+  H1.bg = [r4((H1.bg?.[0] ?? 0) + Math.max(0, r.w)), r4((H1.bg?.[1] ?? 0) + t)];
 }
 const PART_HU = ['vagyon', 'munkahelyek', 'tisztségek', 'helyi sajtó', 'kapcsolatok'];
 const rankOf = (S: FicState): Hid[] => keys(S.h).sort((a, b) => S.h[b].inf - S.h[a].inf || no(a) - no(b));
 /** Januári befolyás: közeledés a friss értékhez (az öt rész ugyanazzal az ütemmel, így az összegük mindig az `inf`), bejegyzés, kiesés, bejegyzések. A nyitó napon bejegyzett, még nem számolt családok a teljes értéket kapják. */
 export function influenceYear(c: Ctx, x: InfluenceIn = {}): void {
-  const S = c.S, before = rankOf(S), L = influenceOf(c, x), M = new Map(L.map((z) => [z.h, z])), was = new Map(before.map((h) => [h, { inf: S.h[h].inf, pt: S.h[h].pt, pk: S.h[h].pk }]));
+  const S = c.S, yr = c.m === 1, fade = dexp(-1 / BG_TAU); if (yr) for (const h in S.h) { const g = S.h[h].bg; if (!g) continue; g[0] = r4(g[0] * fade); g[1] = r4(g[1] * fade); if (g[0] < 1 && g[1] < TIE.min) delete S.h[h].bg; }
+  const before = rankOf(S), L = influenceOf(c, x), M = new Map(L.map((z) => [z.h, z])), was = new Map(before.map((h) => [h, { inf: S.h[h].inf, pt: S.h[h].pt, pk: S.h[h].pk }]));
   for (const h of before) { const z = M.get(h), H1 = S.h[h], I = z?.I ?? 0, open = H1.pk === 0 && H1.since === S.an; H1.inf = r4(open ? I : H1.inf + INF_RATE * (I - H1.inf)); H1.pt = H1.pt.map((v, k) => { const q = z?.pt[k] ?? 0; return r4(open ? q : v + INF_RATE * (q - v)); }); H1.pk = Math.max(H1.pk, H1.inf); if (I < INF_OUT) { H1.low ??= c.day; if (c.day - H1.low >= INF_YEARS * 365) { delete S.h[h]; cnt(S, 'houseOut'); } } else delete H1.low; }
   for (const z of [...L].sort((a, b) => b.I - a.I || no(a.h) - no(b.h))) {
     if (S.h[z.h] || z.I < INF_OUT || !(z.j >= INF_STAFF || z.o > 0 || z.I >= INF_IN)) continue; const inf = r4(INF_RATE * z.I);
     if (keys(S.h).length >= FCAPS.houses) { const lo = rankOf(S).pop()!; if (S.h[lo].inf >= inf) continue; delete S.h[lo]; cnt(S, 'houseOut'); }
-    let e = ''; for (const i of idsOf(S.r)) if (S.r[i].fam === z.h && (e === '' || S.r[i].b < S.r[e].b)) e = i; S.h[z.h] = { n: surname(S.r[e].n), inf, pt: z.pt.map((v) => r4(INF_RATE * v)), pk: inf, since: c.day }; cnt(S, 'houseIn');
+    let e = ''; for (const i of idsOf(S.r)) if (S.r[i].fam === z.h && (e === '' || S.r[i].b < S.r[e].b)) e = i; if (!e) continue; S.h[z.h] = { n: surname(S.r[e].n), inf, pt: z.pt.map((v) => r4(INF_RATE * v)), pk: inf, since: c.day }; cnt(S, 'houseIn');
   }
-  const after = rankOf(S); for (const h of after) {
+  const after = rankOf(S); if (yr) for (const h of after) { const H1 = S.h[h], v = Math.round(clamp01(H1.inf) * 4095); H1.hy = ((H1.hy ?? '') + A64[v >> 6] + A64[v & 63]).slice(-2 * HY_MAX); }
+  for (const h of after) {
     const w = was.get(h), H1 = S.h[h], ra = after.indexOf(h) + 1, rb = w ? before.indexOf(h) + 1 : 0; if (w && w.pk === 0) continue; const dv = H1.inf - (w?.inf ?? 0); if (!(w && ra < rb && ra <= 5) && Math.abs(dv) < INF_NEWS && !(!w && ra <= 5)) continue;
     let head = ''; for (const i of idsOf(S.r)) if (S.r[i].fam === h && ageAt(S.r[i], c.day) >= ADULT && (head === '' || S.r[i].kn > S.r[head].kn)) head = i; if (!head) continue;
     const ch = H1.pt.map((v, i) => (v - (w?.pt[i] ?? 0)) * (dv < 0 ? -1 : 1)); let k = 0; for (let i = 1; i < 5; i++) if (ch[i] > ch[k]) k = i;
@@ -623,7 +648,7 @@ export function influenceYear(c: Ctx, x: InfluenceIn = {}): void {
 }
 /** Két család viszonya: a nagykorú tagjaik közötti kapcsolatok ismertséggel súlyozott átlaga; 0, ha nincs ilyen. */
 export function houseTie(c: Ctx, a: Hid, b: Hid): number {
-  const S = c.S; let s = 0, t = 0; for (const k of keys(S.t)) { const [ka, kb] = ends(k), x = S.r[ka], y = S.r[kb]; if (!x || !y || !((x.fam === a && y.fam === b) || (x.fam === b && y.fam === a)) || ageAt(x, c.day) < ADULT || ageAt(y, c.day) < ADULT) continue; const w = 0.02 + x.kn + y.kn; s += w * S.t[k][1]; t += w; }
+  const S = c.S; let s = 0, t = 0; for (const k of keys(S.t)) { const [ka, kb] = k.split('|'), x = S.r[ka], y = S.r[kb]; if (!x || !y || !((x.fam === a && y.fam === b) || (x.fam === b && y.fam === a)) || ageAt(x, c.day) < ADULT || ageAt(y, c.day) < ADULT) continue; const w = 0.02 + x.kn + y.kn; s += w * S.t[k][1]; t += w; }
   return t > 0 ? r4(s / t) : 0;
 }
 
@@ -632,7 +657,7 @@ export function houseTie(c: Ctx, a: Hid, b: Hid): number {
 function shift(r: Res, k: number, d: 1 | -1): void { r.g = r.g.slice(0, k) + signOf(clamp(get1(r.g, k) + d, 0, 63) / 63) + r.g.slice(k + 1); }
 /** Januári lépés a nagykorúak élethelyzete felé: tulajdonosnál az üzleti érzék, tisztségviselőnél a közösségi érzék, kiskorú gyermek szülőjénél a családi kötődés; vonásonként legfeljebb egy jel, a célérték fölött nem mozdul. */
 export function driftYear(c: Ctx): void {
-  const S = c.S, own = new Set<Rid>(), seat = new Set<Rid>(), par = new Set<Rid>(), ids = idsOf(S.r); for (const b in S.b) for (const [i] of S.b[b].o) own.add(i); for (const o in S.of) seat.add(S.of[o].h); for (const i of ids) if (ageAt(S.r[i], c.day) < ADULT) for (const p of S.r[i].pa ?? []) par.add(p);
+  const S = c.S, own = new Set<Rid>(), seat = new Set<Rid>(), par = new Set<Rid>(), ids = idsOf(S.r); for (const b of rawOf(S.b)) for (const [i] of S.b[b].o) own.add(i); for (const o of rawOf(S.of)) seat.add(S.of[o].h); for (const i of ids) if (ageAt(S.r[i], c.day) < ADULT) for (const p of S.r[i].pa ?? []) par.add(p);
   for (const i of ids) { const r = S.r[i]; if (ageAt(r, c.day) < ADULT) continue; const R = rngFor(c.us, 'fic:drift', i, c.day); for (const [k, on] of [[T.biz, own], [T.civ, seat], [T.fam, par]] as const) if (R.f() < DRIFT_P && on.has(i) && get1(r.g, k) / 63 < DRIFT_TO) shift(r, k, 1); }
 }
 
@@ -641,7 +666,7 @@ export function driftYear(c: Ctx): void {
 export function foldPeople(c: Ctx): void { fold(c, FCAPS.fold); }
 /** Közszereplő, tulajdonos, nyugdíj előtti ismert lakó vagy a játékos: ő és közvetlen családja (szülő, pár, gyermek) névvel marad. */
 function fold(c: Ctx, to: number, keep?: ReadonlySet<Rid>): void {
-  const S = c.S; let n = Object.keys(S.r).length; if (n <= to) return; const ids = idsOf(S.r), hot = actives(c); for (const b in S.b) for (const [i] of S.b[b].o) if (i !== 'x') hot.add(i); for (const i of ids) if ((S.r[i].kn >= FOLD_KN && S.r[i].st !== 'r') || i === S.me) hot.add(i);
+  const S = c.S; let n = Object.keys(S.r).length; if (n <= to) return; const ids = idsOf(S.r), hot = actives(c); for (const b of rawOf(S.b)) for (const [i] of S.b[b].o) if (i !== 'x') hot.add(i); for (const i of ids) if ((S.r[i].kn >= FOLD_KN && S.r[i].st !== 'r') || i === S.me) hot.add(i);
   const safe = new Set(hot), fam = new Map<Hid, number>(), kn = new Map<Rid, number>(); for (const i of keep ?? []) safe.add(i);
   for (const i of ids) {
     const r = S.r[i], a = ageAt(r, c.day); if (r.org === 'c') { safe.add(i); if (r.pr) safe.add(r.pr); } if (hot.has(i)) { if (r.pr) safe.add(r.pr); for (const p of r.pa ?? []) safe.add(p); } if (r.pa?.some((p) => hot.has(p))) safe.add(i);
@@ -655,7 +680,7 @@ function fold(c: Ctx, to: number, keep?: ReadonlySet<Rid>): void {
       // kiskorú gyermek szülője vagy gyámja nem tűnhet el a névsorból a gyermek előtt
       if (ids.some((k) => S.r[k] && (S.r[k].pa?.some((p) => u.includes(p)) || (S.r[k].gd !== undefined && u.includes(S.r[k].gd!))) && ageAt(S.r[k], c.day) < ADULT)) continue;
       const lose = new Map<Hid, number>(); for (const k of u) if (ageAt(S.r[k], c.day) < FOLD_AGE && fam.has(S.r[k].fam)) lose.set(S.r[k].fam, (lose.get(S.r[k].fam) ?? 0) + 1); if ([...lose].some(([h, x]) => fam.get(h)! - x < FOLD_KEEP)) continue;
-      for (const [h, x] of lose) fam.set(h, fam.get(h)! - x); unpair(S, i); for (const k of u) { cnt(S, 'foldW', S.r[k].w); toOld(S, k); delete S.r[k]; n--; } for (const k of Object.keys(S.t)) if (ends(k).some((e) => u.includes(e))) delete S.t[k]; cnt(S, 'fold', u.length); go = true; break;
+      for (const [h, x] of lose) fam.set(h, fam.get(h)! - x); for (const k of u) intoBg(S, k, c.day); unpair(S, i); for (const k of u) { cnt(S, 'foldW', S.r[k].w); toOld(S, k); delete S.r[k]; touchIds(S.r); n--; } for (const q of edgesOf(S).values()) if (u.includes(q.a) || u.includes(q.b)) cutTie(S, q.k); cnt(S, 'fold', u.length); go = true; break;
     }
   }
 }

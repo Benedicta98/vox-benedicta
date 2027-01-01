@@ -11,7 +11,7 @@ import { dayOf, parseDay, ymd } from '../core/calendar.ts';
 import type { UsState } from './types.ts';
 import { clamp01, r4, rngFor } from './util.ts';
 import { countyCols, ctyIdx, faceCols, facesOf, placeCol, placeCount, placeIsOverlay, placeNames, placeTierCount, placeXY, schoolCol, schoolCount } from './data.ts';
-import { ADULT, FCAPS, PARTNER_AGE, adultDay, ageOf, childSigns, kin, setTie, signOf, tieKinds, type FicState, type Fid, type Firm, type Hid, type Res, type Rid, type Sector, type TownOffice } from './fiction-types.ts';
+import { ADULT, FCAPS, PARTNER_AGE, adultDay, ageOf, childSigns, kin, setTie, signOf, tieKinds, touchIds, type FicState, type Fid, type Firm, type Hid, type Res, type Rid, type Sector, type TownOffice } from './fiction-types.ts';
 import { BAND_WEALTH, OUT_BAND, castOf, openingFirm, sectorOf, type CastFile } from './fiction-data.ts';
 import { stepParents } from './fiction-life.ts';
 
@@ -59,7 +59,7 @@ export function frame(id: string, dv: number, an: number, d0: number, shift: num
 export function own7(us: UsState, rid: Rid, mid?: readonly number[]): string { const r = rngFor(us, 'fic:pos', rid); let s = ''; for (let i = 0; i < 7; i++) s += signOf(clamp01(r.n(mid?.[i] ?? 0.5, POS_SD))); return s; }
 /** Cég hozzáadása a nyitó képlettel; a sáv a legnagyobb (egyenlőségnél az első) tulajdonosé. */
 export function putFirm(S: FicState, n: string, s: Sector, o: Firm['o'], staff: number, band: number, loc: number): Fid {
-  const b = 'b' + S.nb++; S.b[b] = { n, s, o, e: staff, ...openingFirm(s, staff, band), m: 0, since: S.an, loc, org: 'c' }; return b;
+  const b = 'b' + S.nb++; S.b[b] = { n, s, o, e: staff, ...openingFirm(s, staff, band), m: 0, since: S.an, loc, org: 'c' }; touchIds(S.b); return b;
 }
 /** A tisztségekből és cégekből következő nyitó ismertség és pályaállomás; a sajtó cége. */
 export function standing(S: FicState): void {
@@ -88,7 +88,7 @@ export function opening(us: UsState, C: CastFile, at: At, o: OpenOpts = {}): Ope
     if (pa.length) r.pa = pa.map((p) => id[p]); if (gp.length) r.gp = gp; if (job === 's0' || job === 's1') r.sc = job === 's1' ? 1 : 0;
     if (r.st === 'a' && job !== '') { if (job[0] === 's') throw new Error('nagykorú tanuló a szereposztásban: ' + k); r.j = job === 'r' ? 'x3' : fid[job] ?? job; }
     const m = mate.get(k), key = m !== undefined && Number(id[m].slice(1)) < Number(rid.slice(1)) ? id[m] : rid; if (!kid && r.loc < 0 && rngFor(us, 'fic:own', key).f() < C.town.quarters[q][3] * OWN_BAND[w]) r.own = 1;
-    S.r[rid] = r;
+    S.r[rid] = r; touchIds(S.r);
   }
   // leírás nélküli szereplő: a gyermekek képletével, a szülők után (a szülőknek ekkor már van jelsoruk)
   for (const r of C.res) if (!r[5] && S.r[id[r[0]]]) S.r[id[r[0]]].g = childSigns(rngFor(us, 'fic:child', id[r[0]]), r[11].map((p) => S.r[id[p]]?.g ?? ''));
@@ -130,7 +130,7 @@ export function arrive(us: UsState, S: FicState, from: number, day: number): Rid
     const rid = id.get(r[0])!, b = bornOf(us, r[3], S.o.shift, rid); if (!(b > from && b <= day) || S.r[rid]) continue; const pa = r[11].map((p) => id.get(p)!), P = pa.filter((p) => S.r[p]); if ((C.res.some((x) => r[11].includes(x[0])) && !P.length) || Object.keys(S.r).length >= FCAPS.res) continue;
     const at = P.map((p) => S.r[p]).find((p) => p.loc < 0) ?? S.r[P[0]], gp = [...new Set(r[11].flatMap((p) => up.get(p) ?? []))].map((p) => id.get(p)!);
     const x: Res = { n: r[1], sx: r[2], b, g: r[5] || childSigns(rngFor(us, 'fic:child', rid), pa.map((p) => S.r[p]?.g ?? '')), o: '', fam: H.get(r[4]) ?? at?.fam ?? 'h' + S.nh++, loc: at?.loc ?? -1, q: at?.q ?? r[8], st: 's', edu: 0, w: 0, kn: 0, tr: TRUST, car: [], org: 'c' };
-    if (pa.length) x.pa = pa; if (gp.length) x.gp = gp; S.r[rid] = x; o.push(rid); for (const p of P) { setTie(S, p, rid, KIN_TIE.parent); const m = S.r[p].pr; if (m !== undefined && !pa.includes(m)) (x.sp ??= []).push(m); }
+    if (pa.length) x.pa = pa; if (gp.length) x.gp = gp; S.r[rid] = x; touchIds(S.r); o.push(rid); for (const p of P) { setTie(S, p, rid, KIN_TIE.parent); const m = S.r[p].pr; if (m !== undefined && !pa.includes(m)) (x.sp ??= []).push(m); }
     for (const i of Object.keys(S.r)) if (i !== rid && S.r[i].pa?.some((p) => pa.includes(p))) setTie(S, i, rid, KIN_TIE.sib);
   }
   return o;

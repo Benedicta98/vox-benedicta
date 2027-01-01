@@ -20,6 +20,7 @@ import { newGame } from '../src/game/newgame.ts';
 import { dayOf, ymd } from '../src/core/calendar.ts';
 import { r4, keys, rngFor, usOf } from '../src/usa/util.ts';
 import { setStrict } from '../src/usa/guard.ts';
+import { bytes } from '../src/usa/check.ts';
 import { MODS, isolate } from '../src/usa/hooks.ts';
 import { initUs, usDay, usMonth, validate } from '../src/usa/index.ts';
 import { labStep } from '../src/usa/lab.ts';
@@ -47,7 +48,11 @@ interface Year {
 interface Votes { may: number; mayC: number; oth: number; othC: number }
 /** Településen túli tisztséget viselő személyek szintenként (megyei, tagállami, szövetségi): a település lakói, és a megye motor által létrehozott többi kitalált politikusa. */
 interface Above { fic: [number, number, number]; cty: [number, number, number] }
-export interface Run { id: string; seed: string; years: number; kind: 'motor' | 'ciklus' | 'állandó'; y0: number; ms: number; cal: number; load: number; atCap: number; votes: Votes; pub: number; cast2: number; eq0: number; jobs0: number; bad: string[]; resLow: number; pLow: number; pHigh: number; c: Record<string, number>; kinds: Record<string, number>; rows: Year[]; pres: [number, number][]; above?: Above; reach?: string[]; /** tisztségfajtánként: hely-hónapok, amikor lakó töltötte be; összes hely-hónap; a település aránya a körzet népességében */ seat?: Record<string, [number, number, number]> }
+export interface Run { id: string; seed: string; years: number; kind: 'motor' | 'ciklus' | 'állandó'; y0: number; ms: number; cal: number; load: number; atCap: number; votes: Votes; pub: number; cast2: number; eq0: number; jobs0: number; bad: string[]; resLow: number; pLow: number; pHigh: number; c: Record<string, number>; kinds: Record<string, number>; rows: Year[]; pres: [number, number][]; above?: Above; reach?: string[]; /** tisztségfajtánként: hely-hónapok, amikor lakó töltötte be; összes hely-hónap; a település aránya a körzet népességében */ seat?: Record<string, [number, number, number]>;
+  /** minden krónikabejegyzés száma fajta és mondatkezdet szerint (azoké is, amelyek a krónikából már kiszorultak); választások tisztségfajtánként: összes, több jelöltes */
+  ev: Record<string, number>; by: Record<string, [number, number]>;
+  /** helyi listák: alapítás, tagállami párttá válás (0: nem) és megszűnés napja (0: él), legtöbb tag, a településen kívüli szervezet legnagyobb kiépültsége, hónapok a párttá válás helyi feltételeivel (három hely, öt tag) */
+  mv: number[][]; /** január 1-jén: a teljes mély állapot bájtjai; a település és a lakók motorbeli személyei együtt; a személyek száma */ big?: [number, number, number][] }
 
 /** A fő szál CPU-ideje ezredmásodpercben (a szemétgyűjtő és a fordító segédszálai nélkül: azok ideje a gép terhelésétől függően a többszöröse is lehet). */
 const cpu = (): number => { const p = process as unknown as { threadCpuUsage?(): { user: number; system: number } }, u = p.threadCpuUsage ? p.threadCpuUsage() : process.cpuUsage(); return (u.user + u.system) / 1000; };
@@ -67,22 +72,26 @@ function year(S: FicState, day: number, c: Ctx): Year {
 /** Gépsebesség: egy rögzített egészszámos ciklus (20 millió lépés) CPU-ideje ezredmásodpercben. Nagyobb szám = lassabb gép; ehhez mérve olvasható a futás ideje. */
 function calibrate(): number { const a = cpu(); let x = 1; for (let i = 0; i < 2e7; i++) x = (Math.imul(x, 31) + i) | 0; return x === 0.5 ? 0 : cpu() - a; }
 
-/** Egy futás havi megfigyelője; csak olvas. */
+/** Egy krónikabejegyzés fajtája a gyakorisági táblához: a név, a szám és a cégnév nélküli mondatkezdet; indulásnál és településen túli tisztségnél a tisztség is. */
+function evKey(k: string, t: string): string { if (/^(?:firm|heir|media)/.test(k)) return k; const s = t.replace(/(?<!\{r)[−-]?\d+(?:[\u00a0 ,.]\d+)*/g, '#'); return `${k}|${(k === 'run' || k === 'career' || k === 'policy' ? s : s.split(/[:(]/)[0]).trim()}`; }
+/** Egy futás havi megfigyelője; csak olvas. (A krónika tömbjének `push` művelete számlál is: az állapot tartalma ettől nem változik, mentésbe nem kerül.) */
 class Watch {
-  o: Run; c0: Record<string, number>; last: number;
+  o: Run; mv = new Map<number, number[]>(); c0: Record<string, number>; last: number;
   constructor(id: string, seed: string, years: number, kind: Run['kind'], S: FicState, c: Ctx) {
     const y0 = year(S, c.day, c); this.c0 = { ...S.c }; this.last = c.day;
-    this.o = { id, seed, years, kind, y0: c.y, ms: 0, cal: calibrate(), load: 0, atCap: 0, votes: { may: 0, mayC: 0, oth: 0, othC: 0 }, pub: 0, cast2: 0, eq0: y0.eq, jobs0: y0.jobs, bad: [], resLow: 1, pLow: 9, pHigh: 0, c: {}, kinds: {}, rows: [y0], pres: [] };
+    this.o = { id, seed, years, kind, y0: c.y, ms: 0, cal: calibrate(), load: 0, atCap: 0, votes: { may: 0, mayC: 0, oth: 0, othC: 0 }, pub: 0, cast2: 0, eq0: y0.eq, jobs0: y0.jobs, bad: [], resLow: 1, pLow: 9, pHigh: 0, c: {}, kinds: {}, rows: [y0], pres: [], ev: {}, by: {}, mv: [] };
+    const ev = this.o.ev, L = S.L; Object.defineProperty(L, 'push', { configurable: true, enumerable: false, value: (...x: FicState['L']): number => { for (const e of x) { const k = evKey(e.k, e.t); ev[k] = (ev[k] ?? 0) + 1; } return Array.prototype.push.apply(L, x); } });
   }
   month(S: FicState, c: Ctx, day: number): void {
     const o = this.o; for (const b of townBad(S, day)) if (o.bad.length < 20) o.bad.push(b); if (keys(S.b).length >= FCAPS.firms - 1) o.atCap += 1 / (12 * o.years);
     // a választási sorok közül csak a legutóbbiak maradnak meg az állapotban: havonta kell olvasni
-    for (const e of S.el) if (e.d > this.last && e.d <= day && e.of !== 'P') { const v = o.votes, k = e.s.length > 1 ? 1 : 0; if (e.of === 'FM') { v.may++; v.mayC += k; } else { v.oth++; v.othC += k; } }
+    for (const e of S.el) if (e.d > this.last && e.d <= day && e.of !== 'P') { const v = o.votes, k = e.s.length > 1 ? 1 : 0; { const q = (o.by[e.of.slice(0, 2)] ??= [0, 0]); q[0]++; q[1] += k; } if (e.of === 'FM') { v.may++; v.mayC += k; } else { v.oth++; v.othC += k; } }
+    for (const m of S.mv) { const q = this.mv.get(m.i); if (!q) this.mv.set(m.i, [m.since, m.pa ? day : 0, 0, m.m.length, m.og ?? 0, 0]); else { if (m.m.length >= 5 && keys(S.of).filter((o) => o !== 'FP' && o !== 'FH' && m.m.includes(S.of[o].h)).length >= 3) q[5]++; q[4] = Math.max(q[4], m.og ?? 0); if (m.pa && !q[1]) q[1] = day; q[3] = Math.max(q[3], m.m.length); } } for (const [i, q] of this.mv) if (!q[2] && !S.mv.some((m) => m.i === i)) q[2] = day;
     this.last = day; if (S.g.x) o.resLow = Math.min(o.resLow, S.g.res / yearIncome(c)); o.pLow = Math.min(o.pLow, S.e.P); o.pHigh = Math.max(o.pHigh, S.e.P); if (ymd(day).m === 1) o.rows.push(year(S, day, c));
   }
   end(S: FicState, ms: number): Run {
     const o = this.o; o.ms = ms / o.years; o.cal = (o.cal + calibrate()) / 2; o.load = loadavg()[0]; for (const k of keys(S.c)) if (!/^(?:gd|es|eq|ow):|^job\./.test(k)) o.c[k] = r4(S.c[k] - (this.c0[k] ?? 0)); for (const l of S.L) o.kinds[l.k] = (o.kinds[l.k] ?? 0) + 1;
-    const n = o.votes.may + o.votes.oth; if (n !== (o.c.el ?? 0)) o.bad.push(`számláló: ${n} választási sor, ${o.c.el ?? 0} választás`); return o;
+    o.mv = [...this.mv.values()]; delete (S.L as { push?: unknown }).push; const n = o.votes.may + o.votes.oth; if (n !== (o.c.el ?? 0)) o.bad.push(`számláló: ${n} választási sor, ${o.c.el ?? 0} választás`); return o;
   }
 }
 
@@ -115,15 +124,15 @@ function homeSeats(w: World, S: FicState): [string, string, number][] {
 /** Egy futás a teljes motorral. Az `ms` itt a motor és a modul együttes CPU-ideje; a modul saját idejét a `koltseg` méri. */
 export function engineRun(fic: FicOpts, seed: string, years: number, edit?: (w: World, S: FicState) => void): Run {
   const w = newGame({ seed, mode: 'observer', country: 'HUN' }); if (edit) { initUs(w); const S = openTown(w, fic); edit(w, S); const p = before(w, S); openPre(w, p); for (const d of monthsTo(S.an, w.day)) preMonth(w, p, d, d === w.day); openLive(w, S); } else initUs(w, { fic });
-  const us = usOf(w), S = us.x!.fiction!, W = new Watch(fic.id, seed, years, 'motor', S, ctxLive(w, S)), end = dayOf(ymd(w.day).y + years, 1, 2), top = new Map<string, [number, boolean]>(), seats = new Set<string>(), held: NonNullable<Run['seat']> = {}; let ms = 0;
+  const us = usOf(w), S = us.x!.fiction!, W = new Watch(fic.id, seed, years, 'motor', S, ctxLive(w, S)), end = dayOf(ymd(w.day).y + years, 1, 2), top = new Map<string, [number, boolean]>(), seats = new Set<string>(), held: NonNullable<Run['seat']> = {}; const big: [number, number, number][] = []; let ms = 0;
   while (w.day < end) {
     const a = cpu(); labStep(w); ms += cpu() - a; const t = ymd(w.day);
     for (const e of S.el) if (e.of === 'P' && e.d === w.day && us.el.ec) { const q = e.s[0][0] === us.env.top[0] ? e.s[0][1] : e.s[1][1], m = getQ('el.cm', us.el.cm!, S.o.host); W.o.pres.push([q, (1 + m) / 2]); }
     if (t.d !== 1) continue; W.month(S, ctxLive(w, S), w.day); for (const [k, of, q] of homeSeats(w, S)) { const v = (held[k] ??= [0, 0, q]), h = exists(us, of) ? holder(us, of)?.h : undefined; v[1]++; v[2] = q; if (h && us.ppl.a[h]?.fic === 1) v[0]++; }
     for (const i in us.ppl.a) { const p = us.ppl.a[i]; if (p.of === undefined || (p.fic !== 1 && p.home !== S.o.host)) continue; const k = kindOf(p.of); if (k === 'C' || k === 'J') continue; const v = RANGE[levelOf(p.of)] ?? 0, was = top.get(i); if (!was || v > was[0]) top.set(i, [v, p.fic === 1]); if (p.fic === 1) seats.add(p.of); }
-    if (t.m === 1 && (years <= 25 || t.y % 5 === 0)) for (const b of validate(w)) if (W.o.bad.length < 20) W.o.bad.push(b);
+    if (t.m === 1) { const P = Object.values(us.ppl.a).filter((p) => p.fic === 1); big.push([bytes(JSON.stringify(us)), sizeOf(S) + bytes(JSON.stringify(P)), P.length]); } if (t.m === 1) for (const b of validate(w)) if (W.o.bad.length < 20) W.o.bad.push(b);
   }
-  const o = W.end(S, ms), A: Above = { fic: [0, 0, 0], cty: [0, 0, 0] }; for (const [v, f] of top.values()) (f ? A.fic : A.cty)[v]++; o.above = A; o.seat = held; o.reach = [...seats]; return o;
+  const o = W.end(S, ms), A: Above = { fic: [0, 0, 0], cty: [0, 0, 0] }; for (const [v, f] of top.values()) (f ? A.fic : A.cty)[v]++; o.above = A; o.seat = held; o.big = big; o.reach = [...seats]; return o;
 }
 /** A modul saját CPU-ideje: naponta előbb a motor a modul nélkül lép, majd a modul kezelői külön. Az értesítésekre futó ellenőrzés így kimarad, ezért a pálya a rendes futásétól eltér; az idő nagyságát nem érinti. */
 function cost(fic: FicOpts, seed: string, years: number): string {

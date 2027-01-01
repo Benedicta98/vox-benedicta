@@ -338,10 +338,11 @@ function sitting(w: World, n: UsNomination, p: UsParty, fresh: Pid[]): boolean {
 }
 /**
  * Kiürült mezőny (az utolsó jelölt kiesett a közéletből): a legtöbb küldöttel, illetve a legjobb állással kiszállt, még elérhető jelölt visszatér; ha nincs ilyen, a párt új indulókat állít.
+ * A játékos saját szereplője magától nem tér vissza: ha visszalépett, arról csak ő dönthet, a párt ilyenkor új indulókat állít.
  */
 function refill(w: World, n: UsNomination, p: UsParty): void {
   const us = usOf(w); if (active(n).length) return;
-  const back = n.c.filter((c) => { const a = isFict(c.p) ? person(us, c.p) : undefined; return !!a && a.dead === undefined && a.out === undefined && a.p === n.pa; }).sort((a, b) => b.del - a.del || (b.s ?? 0) - (a.s ?? 0) || (a.p < b.p ? -1 : 1))[0];
+  const back = n.c.filter((c) => { const a = isFict(c.p) ? person(us, c.p) : undefined; return !!a && a.me !== 1 && a.dead === undefined && a.out === undefined && a.p === n.pa; }).sort((a, b) => b.del - a.del || (b.s ?? 0) - (a.s ?? 0) || (a.p < b.p ? -1 : 1))[0];
   if (!back) { fill(w, n, p, FIELD_TO, true); return; }
   delete back.out; back.s = 1;
   usLog(w, { k: 'nom', lv: 'F', t: `{p0} visszatért az elnökjelölési küzdelembe (${p.n}).`, a: [back.p], p: [p.id], wt: 0.4, why: ['a mezőnyben 0 jelölt maradt', `korábban ${back.del} küldöttet szerzett`] });

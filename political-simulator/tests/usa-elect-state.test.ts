@@ -119,6 +119,8 @@ test('visszahívás: csak kitalált kormányzó, csak ahol a szabály engedi, al
     assert.ok(validate(v).some((m) => m.includes('naptári tétel nélkül'))); v.day = due; run('due:special', v, G, due);
     const h = holder(u, G)!; assert.equal(h.h !== pid, out, `megítélés ${ap}`); assert.ok(isFict(h.h)); assert.deepEqual(u.x!['elect-state']!.rc, {}); if (out) assert.equal(stations(u, pid).at(-1)![1], 'V');
     assert.ok(u.log.e.some((e) => e.k === 'st.recall'));
+    // a megtartó szavazás bejegyzése is a (kitalált) tisztségviselőhöz kötődik, hogy a személy lapján és a fiktív modul jelölésével megjelenhessen
+    if (!out) assert.ok(u.log.e.some((e) => e.k === 'st.recall' && e.a?.[0] === pid && /megtartották/.test(e.t)));
   }
 });
 
