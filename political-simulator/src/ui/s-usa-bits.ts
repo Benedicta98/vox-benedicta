@@ -6,6 +6,7 @@
 import type { App } from '../app/app.ts';
 import { fmtDate, ymd } from '../core/calendar.ts';
 import * as US from '../usa/view.ts';
+import { nameT } from '../usa/view.ts';
 import type { OfficeBrief, OfficeRow, PartyTag, Row, SeatCount, Val, VBasis } from '../usa/view.ts';
 import { esc, hover } from './charts.ts';
 import { btn, note, num, pct } from './kit.ts';
@@ -75,7 +76,7 @@ export const partyCol = (a: App, p: PartyTag): string => pcol(a, blocs[p.id] ?? 
 /** A párt jelének háttere (kisebb pártnál csíkozott). */
 export const partyBg = (a: App, p: PartyTag): string => pbg(a, blocs[p.id] ? { ...p, col: blocs[p.id] } : p);
 /** A betűjelek kulcsa a táblázatok fölött. */
-export function partyKey(a: App, L: readonly PartyTag[]): V { const m = new Map(L.map((p) => [p.id, p])); return h('div', { class: 'leg sq uzl' }, [...m.values()].map((p) => h('span', { key: p.id }, h('i', { class: 'dot', style: `background:${partyBg(a, p)}` }), `${p.s}: ${p.n}`))); }
+export function partyKey(a: App, L: readonly PartyTag[]): V { const m = new Map(L.map((p) => [p.id, p])); return h('div', { class: 'leg sq uzl' }, [...m.values()].map((p) => h('span', { key: p.id }, h('i', { class: 'dot', style: `background:${partyBg(a, p)}` }), `${p.s}: ${nameT(p)}`))); }
 /** Egy tisztség sora: megnevezés, betöltő, párt, eredet, megbízatás, a rá váró megválasztott. */
 export function officeLi(a: App, o: OfficeBrief | OfficeRow, title = o.title): V {
   const f = 'term' in o ? o : null, L: string[] = [], nx = f?.next, rep = !!nx && nx.h.id === o.h.id && !!nx.h.tag;
@@ -113,8 +114,8 @@ export const markKey = (L: readonly [MarkKind, string][]): V => h('div', { class
 /** Helyek megoszlása egy sávban, alatta a nevek és a darabszámok (a szín sosem áll név nélkül). */
 export function seatBar(a: App, by: readonly SeatCount[], vac = 0): V {
   const N = by.reduce((s, r) => s + r.n, 0) + vac; if (!N) return badge('none');
-  return h('div', { class: 'uzs' }, h('div', { class: 'stack', role: 'img', 'aria-label': by.map((r) => `${r.p.n}: ${r.n}`).join(', ') + (vac ? `, betöltetlen: ${vac}` : '') }, by.map((r) => h('i', { key: r.p.id, style: `flex:${r.n};background:${partyBg(a, r.p)}`, ...hover(() => `${esc(r.p.n)}<b>${num(r.n)}</b>`) })), vac ? h('i', { key: '-', class: 'vac', style: `flex:${vac}`, ...hover(() => `betöltetlen<b>${vac}</b>`) }) : null),
-    h('div', { class: 'leg sq uzl' }, by.map((r) => h('span', { key: r.p.id }, h('i', { class: 'dot', style: `background:${partyBg(a, r.p)}` }), `${r.p.n}: ${num(r.n)}`)), vac ? h('span', { key: '-' }, h('i', { class: 'dot vac' }), `betöltetlen: ${vac}`) : null));
+  return h('div', { class: 'uzs' }, h('div', { class: 'stack', role: 'img', 'aria-label': by.map((r) => `${nameT(r.p)}: ${r.n}`).join(', ') + (vac ? `, betöltetlen: ${vac}` : '') }, by.map((r) => h('i', { key: r.p.id, style: `flex:${r.n};background:${partyBg(a, r.p)}`, ...hover(() => `${esc(nameT(r.p))}<b>${num(r.n)}</b>`) })), vac ? h('i', { key: '-', class: 'vac', style: `flex:${vac}`, ...hover(() => `betöltetlen<b>${vac}</b>`) }) : null),
+    h('div', { class: 'leg sq uzl' }, by.map((r) => h('span', { key: r.p.id }, h('i', { class: 'dot', style: `background:${partyBg(a, r.p)}` }), `${nameT(r.p)}: ${num(r.n)}`)), vac ? h('span', { key: '-' }, h('i', { class: 'dot vac' }), `betöltetlen: ${vac}`) : null));
 }
 /** Arányok vízszintes sávokkal (név, sáv, érték). */
 export const shares = (L: readonly { k: string; n: Child; v: number; val: string; col?: string; tip?: string }[], max = Math.max(0.01, ...L.map((r) => r.v))): V => h('div', { class: 'bars uzb' }, L.map((r) => h('div', { class: 'b', key: r.k, ...(r.tip ? hover(() => r.tip!) : {}) }, h('span', { class: 'nm' }, r.n), h('span', { class: 'tr' }, h('i', { style: `width:${Math.max(0.6, (r.v / max) * 100).toFixed(1)}%;background:${r.col ?? 'var(--fill)'}` })), h('b', null, r.val))));

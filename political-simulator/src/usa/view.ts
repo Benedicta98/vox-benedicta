@@ -28,7 +28,7 @@ import * as EV from './evolution.ts';
 import * as EX from './executive.ts';
 import * as FS from './federalism.ts';
 import * as LO from './local.ts';
-import { KINDS, SRC_HU, entries, num, render, type LogKind } from './log.ts';
+import { FIC_MARK, KINDS, SRC_HU, entries, num, render, type LogKind } from './log.ts';
 import { DC, OF, RUNG, STATEWIDE, STATEWIDE_SO, USPS, isBody, kindOf, levelOf, parseOffice, stOf, type OfficeKind } from './office.ts';
 import * as PA from './parties.ts';
 import * as PE from './people.ts';
@@ -154,10 +154,13 @@ export function personRef(us: UsState, pid: Pid): PersonRef {
   const s = PE.isLatent(pid) ? PE.stored(us, pid) : PE.person(us, pid), o: PersonRef = { id: s?.id ?? pid, n: s?.n ?? nameOr(us, pid), tag: 'kitalált' };
   if (!s && PE.isLatent(pid)) o.lat = 1; if (s?.fic) o.fic = 1; if (s?.me) o.me = 1; return o;
 }
+/** Név egyszerű szövegben (diagram felirata, táblázat, összefoglaló), ahol jelvény nem fér el: a fiktív világmodul szereplője és pártja itt is jelölést visel. */
+export const nameT = (r: { n: string; fic?: 1 }): string => r.n + (r.fic ? FIC_MARK : '');
 /** Tagállam vagy terület magyar neve. */
 export const stateName = (st: number): string => D.stAll()[st]?.hu ?? 'ismeretlen egység';
 const bare = (s: string): string => s.replace(/ \(.*\)$/, '');
-function countyName(i: number): string {
+/** Megye (vagy azzal egyenértékű egység) magyar megnevezése. */
+export function countyName(i: number): string {
   const c = D.countyCols(), n = c.short[i]; if (n === undefined) return 'ismeretlen megye'; const k = D.countyKinds()[c.kind[i]].hu;
   return k.startsWith('megyének megfelelő') ? n : k.startsWith('megyétől független') ? `${n} független város` : `${n} ${bare(k)}`;
 }
@@ -1168,7 +1171,7 @@ export function partySystem(w: World): { enpVotes: Val; enpSeats: Val; polar: Va
 // ================================================================ személyek
 /** Egy naplóbejegyzés megjelenítendő szövege, okai és következményei (a helyőrzők feloldásával), a forrásjelöléssel. */
 export function entryText(us: UsState, e: UsEntry): { t: string; why: string[]; fx: string[]; src: string } {
-  const f = (s: string): string => render(s, e, (p) => nameOr(us, p, 'egy korábbi tisztségviselő'), (of) => titleOf(us, of)); return { t: f(e.t), why: e.why.map(f), fx: (e.fx ?? []).map(f), src: SRC_HU[e.src] };
+  const f = (s: string): string => render(s, e, (p) => nameOr(us, p, 'egy korábbi tisztségviselő') + (PE.person(us, p)?.fic ? FIC_MARK : ''), (of) => titleOf(us, of)); return { t: f(e.t), why: e.why.map(f), fx: (e.fx ?? []).map(f), src: SRC_HU[e.src] };
 }
 /** A pályaállomások jeleinek szövege. */
 const STATION_HU: Readonly<Record<string, string>> = { E: 'megválasztották', R: 'újraválasztották', A: 'kinevezték', C: 'megerősítették a tisztségében', D: 'alulmaradt az általános választáson', P: 'alulmaradt az előválasztáson', N: 'jelölt lett', T: 'megbízatása lejárt', X: 'távozott hivatalából', S: 'utódlás útján hivatalba lépett', W: 'pártot váltott', V: 'elmozdították', Z: 'elhunyt', Q: 'lemondott', F: 'pártot alapított' };

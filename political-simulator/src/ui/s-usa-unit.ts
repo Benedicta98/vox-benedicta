@@ -4,7 +4,9 @@
  */
 import type { App } from '../app/app.ts';
 import * as US from '../usa/view.ts';
+import { nameT } from '../usa/view.ts';
 import type { ResultRow, UnitSheet } from '../usa/view.ts';
+import { links } from '../usa/fiction-view.ts';
 import { table } from './charts.ts';
 import { btn, note, num, pct } from './kit.ts';
 import { basisHu, divBars, dayL, dayS, fmt, groupBadge, leanText, leanVal, officeLi, pageOf, part, party, partyBg, row1, rowsV, shares, txt, usec, why } from './s-usa-bits.ts';
@@ -21,8 +23,10 @@ export function unitHead(a: App, s: UnitSheet, at: 'map' | 'local', kind = s.lvH
   const u = s.u, go = (key: string): void => (at === 'map' ? usMapSelect(a, key) : openUnit(a, key));
   return h('header', { class: 'uzh', key: 'head' }, h('h3', null, u.n), h('small', null, u.lv === 'us' ? 'az egész ország' : kind),
     s.path.length > 1 ? h('nav', { class: 'uzn', 'aria-label': 'Az egység helye' }, s.path.slice(0, -1).map((p) => [h('button', { type: 'button', class: 'plk', key: p.key, onclick: () => go(p.key) }, p.n), h('i', { 'aria-hidden': 'true' }, ' › ')]), h('span', null, u.n)) : null,
-    h('div', { class: 'acts' }, at === 'map' ? (u.lv === 'st' ? btn('Teljes tagállami adatlap', () => goState(a, u.i), { ico: 'right' }) : u.lv === 'cty' || u.lv === 'pl' || u.lv === 'sd' ? btn('Megnyitás a Helyi fülön', () => openUnit(a, u.key), { ico: 'right' }) : null) : btn('Mutasd a térképen', () => usMapShow(a, u.key), { ico: 'globe' }), u.lv !== 'us' ? btn('Naplója', () => goUs(a, 'log', { 'usa.log': logOf(s) }), { kind: 'ghost' }) : null));
+    h('div', { class: 'acts' }, at === 'map' ? (u.lv === 'st' ? btn('Teljes tagállami adatlap', () => goState(a, u.i), { ico: 'right' }) : u.lv === 'cty' || u.lv === 'pl' || u.lv === 'sd' ? btn('Megnyitás a Helyi fülön', () => openUnit(a, u.key), { ico: 'right' }) : null) : btn('Mutasd a térképen', () => usMapShow(a, u.key), { ico: 'globe' }), u.lv === 'cty' ? ficLink(a, u.key) : null, u.lv !== 'us' ? btn('Naplója', () => goUs(a, 'log', { 'usa.log': logOf(s) }), { kind: 'ghost' }) : null));
 }
+/** A fiktív város befogadó megyéjének lapjáról a város fülére vezető gomb; más megyénél és a modul nélkül semmi. */
+const ficLink = (a: App, key: string): Child => { const L = links(a.w!); return L && L.key === key ? btn(nameT({ n: L.n, fic: 1 }), () => goUs(a, 'fic', { 'fic.tab': 'over' }), { ico: 'town' }) : null; };
 /** Az egység naplószűrője: helyi egységnél a kulcsa, tagállamnál és körzetnél a tagállam. */
 const logOf = (s: UnitSheet): US.LogFilter => (/^(cty|pl|sd):/.test(s.u.key) ? { u: s.u.key } : { st: s.u.st });
 
@@ -37,7 +41,7 @@ export function politics(a: App, s: UnitSheet): Child {
       : [row1('pártállás', s.lean), row1('népesség', s.pop, 'fő'), s.pop.note ? note(s.pop.note) : null], row1('szavazókorú állampolgárok', s.vap, 'fő'), s.vap.note ? note(s.vap.note) : null, s.note ? note(s.note) : null),
   has && big.length ? h('section', { class: 'sec', key: 's-sup' }, fig(a, 'sup', ['Pártok várható aránya elnökválasztáson ', vbadge(big[0].x)], {
     chart: shares(big.map((p) => ({ k: p.p.id, n: ptg(a, p.p), v: p.x.v!, val: pct(p.x.v!), col: partyBg(a, p.p) }))),
-    table: () => ({ head: ['Párt', 'Arány', 'Eredet'], rows: s.parties.map((p) => [p.p.n, p.x.v === null ? '–' : pct(p.x.v, 2), basisHu(p.x.b)]) }), note: [`Névtelen jelöltekkel számolva.`, small.length ? ` 1% alatt (a táblázatban): ${small.map((p) => p.p.s).join(', ')}.` : ''] })) : null,
+    table: () => ({ head: ['Párt', 'Arány', 'Eredet'], rows: s.parties.map((p) => [nameT(p.p), p.x.v === null ? '–' : pct(p.x.v, 2), basisHu(p.x.b)]) }), note: [`Névtelen jelöltekkel számolva.`, small.length ? ` 1% alatt (a táblázatban): ${small.map((p) => p.p.s).join(', ')}.` : ''] })) : null,
   s.parties.some((p) => p.cur.length) ? part(a, 'cur', 'Áramlatok a pártok választói között', () => [s.parties.filter((p) => p.cur.length && (p.x.v ?? 0) >= 0.01).map((p) => h('div', { key: p.p.id, class: 'uzq' }, h('h4', null, ptg(a, p.p), ' ', vbadge(p.cur[0].x)), shares(p.cur.map((c) => ({ k: c.id, n: c.n, v: c.x.v ?? 0, val: pct(c.x.v ?? 0) })), 1))), note('Az áramlatok súlya a párt előválasztási szavazói között. Az áramlatok neve általános modellnév.')]) : null,
   s.groups.length ? part(a, 'grp', 'Népességi csoportok', () => [table({ head: ['Ha ez magasabb', ...s.groupParties.map((p) => p.s)], rows: s.groups.map((g) => [g.hu, ...g.x.map((x) => (x.v === null ? '–' : pct(x.v, 0)))]) }), note(`A két nagy párt (${s.groupParties.map((p) => `${p.s}: ${p.n}`).join(', ')}) várható aránya itt, ha a választóközönség egy szórással eltérne az adott irányban; az „átlagos választók” sorok az adott országrész választóinak viselkedését mutatják.`)], false, groupBadge(s.groups.flatMap((g) => g.x))) : null,
   H.length || S.length ? h('section', { class: 'sec', key: 's-hist' }, fig(a, 'hist', 'Elnökválasztási különbség', {
@@ -49,7 +53,7 @@ const scale = (...L: UnitSheet['history'][]): number => Math.max(0.1, ...L.flat(
 /** Egy lezárt szimulált eredmény sora. */
 export function resultLi(a: App, r: ResultRow): V {
   return h('div', { class: 'li uzo', key: r.of + r.d }, h('div', { class: 'm' }, h('small', null, `${dayS(r.d)} · ${r.title}${r.special ? ' · időközi' : ''}${r.runoff ? ' · második fordulóban' : ''}${r.recount ? ' · újraszámlálással' : ''}`), h('b', null, person(a, r.w)),
-    h('small', null, r.sh.map((x) => `${x.p.s} ${x.x.v === null ? '–' : pct(x.x.v)}`).join(' · '), r.m.v !== null ? ` · különbség: ${num(r.m.v * 100, 1)} pont` : '', r.to.v !== null ? ` · részvétel: ${pct(r.to.v)}` : ''), r.flip ? h('small', null, `Pártváltás: ${r.flip.from.n} → ${r.flip.to.n}`) : null, why(r.why)), h('div', { class: 'e uze' }, party(a, r.p), h('small', null, badge('sim'))));
+    h('small', null, r.sh.map((x) => `${x.p.s} ${x.x.v === null ? '–' : pct(x.x.v)}`).join(' · '), r.m.v !== null ? ` · különbség: ${num(r.m.v * 100, 1)} pont` : '', r.to.v !== null ? ` · részvétel: ${pct(r.to.v)}` : ''), r.flip ? h('small', null, `Pártváltás: ${nameT(r.flip.from)} → ${nameT(r.flip.to)}`) : null, why(r.why)), h('div', { class: 'e uze' }, party(a, r.p), h('small', null, badge('sim'))));
 }
 /** Az egység tisztségei. */
 export const officesSec = (a: App, L: readonly US.OfficeRow[], title = 'Tisztségek', extra?: Child): Child => (L.length || extra ? usec('off', title, null, h('div', { class: 'list' }, L.map((o) => officeLi(a, o))), extra) : null);

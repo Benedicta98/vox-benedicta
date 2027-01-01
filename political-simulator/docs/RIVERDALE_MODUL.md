@@ -4,7 +4,7 @@
 
 A modul egy kitalált kisvárost helyez el egy valós amerikai megyében. A lakók élik az életüket: iskolába járnak, dolgoznak, céget alapítanak, családot alapítanak, elköltöznek, tisztségért indulnak – akár a településen, akár a megyében, a tagállamban vagy az országos politikában. A nyitó helyzet a sorozat szereplőiből, családjaiból, intézményeiből és cégeiből áll; minden, ami utána történik, szimuláció. Senkinek nincs előre megírt sorsa.
 
-**A modul jelenlegi állapota.** A szimuláció, a parancsok és a képernyők adatait adó réteg kész. A felület – a képernyők és az új játék kapcsolója – a következő fejlesztési körben készül el; addig a modul programból kapcsolható be.
+**Hol található.** Az új játszma „Ország és kiindulópont” lépésén, az Egyesült Államok részletes modelljének kapcsolója alatt áll a „Fiktív város (választható modul)” szakasz. Alapból ki van kapcsolva, és csak a részletes modellel együtt érhető el, bármelyik játszott országnál. Bekapcsolva az Egyesült Államok képernyőn jelenik meg a település saját füle, a neve mellett a „(fiktív)” jelöléssel: Áttekintés, Lakók, Családok és kapcsolatok, Gazdaság, Város és iskola, Választások, Krónika. Ha a játszott ország az Egyesült Államok, és nem megfigyelőként játszol, a „Saját lakó” lap is ott van. Homokozó módban az egyes lapok alján „Homokozó” szakaszok írják át a települést.
 
 ## 1. Bekapcsolás
 
@@ -16,7 +16,7 @@ A modult egy új világ létrehozásakor lehet bekapcsolni, utólag nem. Kikapcs
 | Befogadó megye | Rockland megye, New York (`36087`); Clinton megye, New York (`36019`); Essex megye, Massachusetts (`25009`) | `36087` |
 | Eltolás | −60 és +60 év között egész szám: ennyivel tolja el a nyitó helyzet napját | 0 |
 
-Programból: `initUs(világ, { fic: { id: 'riverdale', host: '36087', shift: 0 } })`.
+A kezdőképernyőn a szereposztás és a befogadó megye választható; az eltolás egyelőre csak programból adható meg: `initUs(világ, { fic: { id: 'riverdale', host: '36087', shift: 0 } })`.
 
 **A nyitó helyzet és az előtörténet.** A szereplők nyitó helyzete 2016. szeptember 1-jére szól (feltevés: a sorozat nem ad évszámot). A játék kezdőnapjáig terjedő éveket a modul lejátssza: ez a szimulált előtörténet. Mire a játék 2027-ben elkezdődik, a tizenévesek már felnőttek, és a pályájuk minden játékban más. Aki a nyitó helyzethez közelebbi állapotból indulna, pozitív eltolást választhat: +10 évnél a nyitó nap 2026. szeptember 1., +11 évtől pedig maga a kezdőnap, előtörténet nélkül. Negatív eltolásnál hosszabb az előtörténet, és a világ létrehozása tovább tart.
 
@@ -156,5 +156,6 @@ A mérés: 24 önálló futás településenként, összesen 1100–1100 szimul�
 | `data/fiction/riverdale.json`, `data/fiction/kestrel.json` | a két szereposztás |
 | `tools/fiction/` | a szereposztások készítő programjai, a sorozat adatlapja a forrásokkal és a kizárt tartalmak listájával |
 | `src/usa/fiction*.ts` | a modul; a képernyők adatait a `fiction-view.ts` adja |
+| `src/ui/s-usa-fic*.ts` | a település füle az amerikai képernyőn; a kezdőképernyő kapcsolója: `src/ui/start-opts.ts` (`ficOffer`, `ficPick`) |
 | `tools/fic-lab.ts` | a hosszú futások mérőprogramja |
 | `tests/usa-fiction*.test.ts` | a tesztek |

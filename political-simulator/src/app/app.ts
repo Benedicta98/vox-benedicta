@@ -7,7 +7,7 @@ import { exec } from '../game/commands.ts';
 import { newGame, type NewGame } from '../game/newgame.ts';
 import type { Outcome } from '../game/player.ts';
 import { usLoad } from '../usa/index.ts';
-import type { UsCommand } from '../usa/types.ts';
+import type { UsCmd } from '../usa/index.ts';
 import { Sound, type VoiceMode } from '../audio/sound.ts';
 import { type Meta, prune, type SaveHead, Store, kv } from '../save/store.ts';
 import { Stage, type Quality } from './stage.ts';
@@ -43,7 +43,7 @@ export class App {
   /** egy játékosi parancs: végrehajtás, visszajelzés */
   do(c: Command, quiet = false): Outcome { if (!this.w) return { ok: false, text: '' }; const r = exec(this.w, c); if (!quiet || !r.ok) this.toast(r.text, r.ok); this.onTick(); this.redraw(); return r; }
   /** A részletes amerikai modell parancsa: az amerikai képernyők egyetlen útja a motorhoz. Siker esetén `null`, elutasításkor a magyar ok, amely értesítésként is megjelenik. */
-  us(c: UsCommand): string | null { if (!this.w) return 'Nincs futó játszma.'; const r = exec(this.w, { k: 'us', c }); if (!r.ok) this.toast(r.text, false); this.onTick(); this.redraw(); return r.ok ? null : r.text; }
+  us(c: UsCmd): string | null { if (!this.w) return 'Nincs futó játszma.'; const r = exec(this.w, { k: 'us', c }); if (!r.ok) this.toast(r.text, false); this.onTick(); this.redraw(); return r.ok ? null : r.text; }
   go(to: ScreenId, sub?: Record<string, unknown>): void { const s = usScreen(this.w, to); if (sub) Object.assign(this.ui, sub); const ch = s !== this.screen; this.screen = s; if (this.panel === 'closed' && ch) this.panel = 'open'; if (ch) this.onScreen(); this.redraw(); }
   // --- idő ---
   setSpeed(s: number): void { if (!this.w) return; this.target = null; this.speed = s; if (s) { this.lastSpeed = s; this.paused = null; } this.redraw(); }

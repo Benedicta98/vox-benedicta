@@ -8,7 +8,7 @@ import type { World } from '../world/types.ts';
 import { h } from './vdom.ts';
 import { empty, note, tabs } from './kit.ts';
 import { hasView, overview } from '../usa/view.ts';
-import { day, registerUsTab, usTabs, wideTables, type UsTab } from './s-usa-kit.ts';
+import { day, registerUsTab, tabLabel, usTabs, wideTables, type UsTab } from './s-usa-kit.ts';
 import { tabMap } from './s-usa-map.ts';
 import { tabFed } from './s-usa-fed.ts';
 import { tabStates } from './s-usa-states.ts';
@@ -43,7 +43,7 @@ export function usa(a: App): Page {
   return {
     title: 'Egyesült Államok',
     sub: w.day > d0 ? `Dokumentált kezdőállapot: ${day(d0)}; minden későbbi esemény szimuláció` : `Dokumentált kezdőállapot: ${day(d0)}`,
-    tabs: tabs(usTabs(w).map((t): [string, string] => [t.id, t.label]), cur.id, (id) => a.set('tab.usa', id)),
+    tabs: tabs(usTabs(w).map((t): [string, string] => [t.id, tabLabel(t, w)]), cur.id, (id) => a.set('tab.usa', id)),
     body: [o.sandbox ? h('p', { class: 'usb', key: 'sb' }, h('span', { class: 'ub' }, 'Homokozóban módosított világ')) : null, o.on ? null : note('A szövetségi rend most nem az alkotmányos rendben működik, ezért a részletes modell áll; az adatok az utolsó működő napjáról valók.'), h('div', { key: 't-' + cur.id, class: 'usa', ref: wideTables }, cur.render(a))],
   };
 }

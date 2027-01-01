@@ -16,7 +16,7 @@ import type { PartyId, Player, World } from '../world/types.ts';
 import { CAPS, DOMAINS, VACANT, type OfficeKey, type Pid, type UsCareer, type UsChoice, type UsCommand, type UsMeasure, type UsPerson, type UsRace, type UsState } from './types.ts';
 import { weekday, ymd } from '../core/calendar.ts';
 import { dexp } from '../core/dmath.ts';
-import { clamp, clamp01, expit, keys, r4, rngFor, usOf, yearOf } from './util.ts';
+import { ONE_ME, clamp, clamp01, expit, keys, r4, rngFor, usOf, yearOf } from './util.ts';
 import { EMPTY, IND, NODATA, NONPART, chOf, cityFin, getQ, partyAt } from './cols.ts';
 import { DC, OF, USPS, kindOf, levelOf, parseOffice } from './office.ts';
 import { on, resetQueue } from './hooks.ts';
@@ -322,6 +322,8 @@ export function badPlayerName(n: string): string | null {
 }
 function start(w: World, q: Start): string | null {
   const us = usOf(w), old = career(w), op = old ? person(us, old.p) : undefined; if (old && !old.end && op && op.dead === undefined && op.out === undefined) return 'Már fut egy pálya; új kezdéshez előbb vissza kell vonulni.';
+  /* Egyszerre egy személy lehet a játékosé (people.ts: setMe): élő saját lakó mellett az országos pálya elvenné tőle a jelölést. */
+  const F = us.x?.fiction; if (F && F.me !== undefined && Object.hasOwn(F.r, F.me)) return ONE_ME + ' A fiktív városban saját lakód van, ezért országos pálya mellette nem indítható.';
   if (w.player && !old && w.focus !== 'USA') return 'A játékos egy másik ország szereplője.'; if (op && waits(us, op.id) !== undefined) return 'A korábbi játékos még hivatalba lépésre vár.';
   let of = q.of; if (of !== undefined) try { parseOffice(of); } catch { return 'Ismeretlen tisztség.'; }
   const as = q.as ?? (of === undefined || SEATS.has(kindOf(of)) ? 'seat' : 'run'); if (as === 'run' && of === undefined) return 'Jelöltként induláshoz meg kell adni a tisztséget.';

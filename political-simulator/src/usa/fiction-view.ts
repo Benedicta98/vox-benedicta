@@ -12,16 +12,19 @@
 import type { PartyId, World } from '../world/types.ts';
 import { fmtDate, ymd } from '../core/calendar.ts';
 import { dexp, sigmoid } from '../core/dmath.ts';
-import { DOMAINS, type UsState } from './types.ts';
+import { DOMAINS, type OfficeKey, type UsState } from './types.ts';
 import { getQ } from './cols.ts';
-import { countyCols, districtCols, leanCountyStatus, leanShare, leanYears, placeNames, stInfo } from './data.ts';
+import { countyCols, districtCols, leanCountyStatus, leanShare, leanYears, legSeats, placeCol, placeCount, placeIsOverlay, placeNames, placeTierCount, stInfo, stateChamberRow } from './data.ts';
+import { bodySeats } from './seats.ts';
+import { officeKind } from './rules.ts';
 import { int } from './log.ts';
 import { planAt } from './plan.ts';
-import { RUNG, kindOf as officeKindOf } from './office.ts';
+import { OF, RUNG, STATEWIDE, STATEWIDE_SO, kindOf as officeKindOf } from './office.ts';
 import { current, label } from './parties.ts';
 import { raceOf } from './race.ts';
 import { keys, r4, type Basis } from './util.ts';
 import { polSrc } from './congress.ts';
+import { countyName } from './view.ts';
 import { budBasis } from './states.ts';
 import {
   ADULT, FIC_KINDS, OLD_NAME, SECTORS, T, TRAITS, ageOf, ficText, hasRole, idsOf, inPublic, mayHold, num, numId, pct, signOf, posOf, tiesOf, trait,
@@ -131,7 +134,7 @@ export function townSheet(w: World): TownSheet | null {
   const x = begin(w); if (!x) return null; const { S, C } = x, K = countyCols(), h = S.o.host, st = stInfo(K.st[h]), n = popOf(S), cp = K.pop25[h] * (x.us.cty.pg ? dexp(getQ('cty.pg', x.us.cty.pg, h)) : 1), d = districts(w, S), at = S.of.FM?.h;
   const G = S.z.age, ages = G.map((v, i) => { const hu = i === G.length - 1 ? `${5 * i} éves kortól` : `${5 * i}–${5 * i + 4} éves`; return sim(hu, v, `${int(v)} fő`); }), D: Val<string>[] = []; if (d.cd > 0) D.push(val('kongresszusi körzet', `${st.usps}-${d.cd}`, `${st.usps}-${d.cd}`, planAt(x.us, w.day).base === 1 || (planAt(x.us, w.day).by[K.st[h]]?.[2] ?? 0) <= ymd(x.us.d0).y ? 'documented' : 'simulated')); for (const [k, hu, i] of [['su', 'a tagállami felsőház körzete', d.su], ['sl', 'a tagállami alsóház körzete', d.sl]] as const) if (i >= 0) { const l = districtCols(k).label[i]; D.push(val(hu, l, l, 'documented')); }
   return {
-    mod: x.mod, n: own(x, 'település', C.town.n, x.mod.hu, 'town.n'), county: val('befogadó megye', K.name[h], K.name[h], 'documented'), state: val('tagállam', st.hu, st.hu, 'documented'), day: w.day, date: date(w.day), anchor: own(x, 'a nyitó helyzet napja', date(S.an), date(S.an), 'town.anchor'),
+    mod: x.mod, n: own(x, 'település', C.town.n, x.mod.hu, 'town.n'), county: val('befogadó megye', countyName(h), countyName(h), 'documented'), state: val('tagállam', st.hu, st.hu, 'documented'), day: w.day, date: date(w.day), anchor: own(x, 'a nyitó helyzet napja', date(S.an), date(S.an), 'town.anchor'),
     pop: sim('népesség', n, `${int(n)} fő`), share: sim('a megye lakosságának aránya', S.z.sh, pct(S.z.sh, 2)), countyPop: sim('a megye népessége', cp, `${int(cp)} fő`), grad: sim('diplomások aránya', S.z.grad, share(S.z.grad)), ages, quarters: quarterRows(x), near: nearRows(x), ...(at ? { mayor: who(x, at) } : {}),
     districts: D, counts: [sim('névvel követett lakó', keys(S.r).length, `${keys(S.r).length} fő`), sim('névvel követett cég', keys(S.b).length, String(keys(S.b).length)), sim('korábbi lakó az archívumban', S.a.length, `${S.a.length} fő`)],
     about: ficAbout(x.id, S), sources: sourcesOf(x.id).map(({ title, rev, url }) => ({ title, rev, url })),
@@ -485,7 +488,8 @@ export function environment(w: World): EnvView | null {
 }
 
 // ---------------------------------------------------------------- a játékos lakója
-const OPTION_HU: Readonly<Record<Option, string>> = { found: 'cégalapítás', public: 'belépés a közéletbe', move: 'elköltözés egy nagyvárosba', back: 'hazatérés a településre', pair: 'párkapcsolat kezdése', marry: 'házasságkötés', split: 'különválás', child: 'gyermekvállalás', more: 'továbbtanulás munka mellett', again: 'a középiskola befejezése', retire: 'nyugdíjba vonulás' };
+/** A félévenkénti lehetőségek neve (a felület a most nem nyitottakat is ezzel sorolja fel). */
+export const OPTION_HU: Readonly<Record<Option, string>> = { found: 'cégalapítás', public: 'belépés a közéletbe', move: 'elköltözés egy nagyvárosba', back: 'hazatérés a településre', pair: 'párkapcsolat kezdése', marry: 'házasságkötés', split: 'különválás', child: 'gyermekvállalás', more: 'továbbtanulás munka mellett', again: 'a középiskola befejezése', retire: 'nyugdíjba vonulás' };
 const EFFORT_HU = ['munka', 'tanulás', 'kapcsolatok', 'települési ügyek', 'kampány'];
 export interface MyView extends View { alive: boolean; who: Who; card?: AdultCard; window?: { from: string; open: boolean; list: { i: Option; hu: string; own?: 1; p: Val; sim: Val; year: Val }[] }; last?: { date: string; hu: string; ok: boolean; p: Val }; effort: { total: number; free: number; rows: { hu: string; n: number; fx: Val }[] }; seat?: Office; /** településen túli tisztség, és hogy a játékos bejelentette-e az újraindulást */ above?: { office: Office; again: boolean }; /** a párt megválaszolatlan felkérése: `fic-run` vállalja, `fic-quit` vagy a hallgatás visszautasítja */ asked?: { office: Office; until?: string }; votes: (AgendaRow & { said?: 'igen' | 'nem' })[]; filings: { office: Office; until: string; cands: number }[]; met?: string }
 /** A párt megválaszolatlan felkérése: a tisztség és a válasz utolsó napja. */
@@ -503,4 +507,23 @@ export function mine(w: World): MyView | null {
     effort: { total: UNITS, free: UNITS - used, rows: EFFORT_HU.map((h, k) => ({ hu: h, n: e[k], fx: sim('hatás a semlegeshez képest', effect(e[k]), num(effect(e[k]), 2)) })) }, ...(seat ? { seat: officeRef(seat) } : {}), ...(r?.ek ? { above: { office: officeRef(r.ek), again: S.re !== undefined } } : {}), ...opt('asked', r && askedOf(x, i)), votes: body ? [...bill, ...agendaRows(x, body)].map((a) => ({ ...a, ...said(a.k) })) : [],
     filings: r && mayHold(S, i, 'office', w.day) === null ? S.cal.filter((q) => q[1] === 'gen' && q[2].startsWith('P|')).map((q) => { const of = q[2].slice(2); return { office: officeRef(of), until: date(q[0]), cands: S.cd[of]?.length ?? 0 }; }) : [], ...(my?.t !== undefined ? { met: date(my.t) } : {}),
   };
+}
+
+// ---------------------------------------------------------------- hivatkozások a felülethez
+/** A település neve és a befogadó megye a térképi kulcsával. */
+export interface LinkView extends View { n: string; county: Val<string>; key: string }
+export function links(w: World): LinkView | null {
+  const x = begin(w); if (!x) return null; const h = x.S.o.host, n = countyName(h); return { mod: x.mod, n: x.C.town.n, county: val('befogadó megye', n, n, 'documented'), key: 'cty:' + h };
+}
+/** Elköltözéskor választható nagyvárosok a tagállamukkal, népesség szerinti sorrendben (a `fic-move` parancs szabálya szerint). */
+export function cities(w: World): (View & { rows: { loc: number; n: string; st: string }[] }) | null {
+  const x = begin(w); if (!x) return null; const N = placeNames(), st = placeCol('st'), rows: { loc: number; n: string; st: string }[] = []; for (let i = 0, n = Math.min(placeCount(), placeTierCount(1)); i < n; i++) if (!placeIsOverlay(i)) rows.push({ loc: i, n: N[i], st: stInfo(st[i]).hu }); return { mod: x.mod, rows };
+}
+/** A játékos lakójának lakóhelyén szóba jövő, településen túli, választott tisztségek; hogy egyikért most indulhat-e, azt a parancs dönti el. Máshol élő lakónál a választókerülethez kötött helyek nélkül; saját lakó nélkül üres. */
+export function reach(w: World): (View & { rows: Office[] }) | null {
+  const x = begin(w), i = x?.S.me, r = i === undefined ? undefined : x?.S.r[i]; if (!x) return null; if (!r) return { mod: x.mod, rows: [] }; const here = r.loc < 0, cty = here ? x.S.o.host : placeCol('cty')[r.loc], st = here ? countyCols().st[cty] : placeCol('st')[r.loc], o: OfficeKey[] = [];
+  for (let k = 0, n = bodySeats('CB', cty).n; k < n; k++) o.push(OF.board(cty, k)); for (const k of ['CE', 'DA', 'SH'] as const) o.push(OF.cty(k, cty));
+  if (here) { const d = districts(w, x.S); for (const [k, at] of [['L', d.sl], ['U', d.su]] as const) { const row = stateChamberRow(st, k); if (row >= 0 && at >= 0) legSeats(row).forEach((s, n) => { if (s.district === at) o.push(OF.leg(st, k, n)); }); } if (d.cd > 0) o.push(OF.house(st, d.cd)); }
+  for (const k of [...STATEWIDE, ...STATEWIDE_SO]) o.push(OF.st(k, st)); for (const s of x.us.fed.sen) if (s.st === st) o.push(OF.sen(st, s.cl));
+  return { mod: x.mod, rows: [...o.filter((of) => officeKind(w, of) === 'el'), OF.P].map(officeRef) };
 }

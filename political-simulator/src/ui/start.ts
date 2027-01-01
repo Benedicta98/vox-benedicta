@@ -11,6 +11,9 @@ import { SCENARIOS } from '../institutions/modules/hungary.ts';
 import { HIST_SCENARIOS } from '../institutions/modules/hu-history.ts';
 import { newGame } from '../game/newgame.ts';
 import { type Draft, toNewGame, usOffer, usOn, usPick } from './start-opts.ts';
+import { FIC_IDS, ficHost, ficHosts, ficHu, ficId, ficOffer, ficOn, ficPick } from './start-opts.ts';
+import { ficOf } from '../usa/fiction-data.ts';
+import { ficAbout } from '../usa/fiction.ts';
 import { ISSUES, POLICIES, POLICY } from '../gov/policies.ts';
 import { fmtDate, parseDay } from '../core/calendar.ts';
 import { flyTo } from './globeview.ts';
@@ -54,6 +57,7 @@ function where(a: App, d: Draft, up: (x: Partial<Draft>) => void): (V | null)[] 
     d.country === 'HUN' && d.mode !== 'real' ? histPick(d, up) : null,
     sec(r.hu, kv('Indulás', fmtDate(w.day)), kv('Kormányforma', SYSTEM[c.inst.system] ?? c.inst.system), kv('Törvényhozás', `${c.inst.lower.name}, ${num(c.inst.lower.seats)} hely`), kv('Népesség', `${num(c.demo.pop, 1)} millió`), kv('Növekedés, infláció', `${pct(c.eco.growth)}, ${pct(c.eco.infl)}`), c.inst.lower.elected ? kv('Következő választás', fmtDate(c.nextElection)) : note('Ebben az országban a törvényhozást jelenleg nem versengő választás tölti fel; megfigyelőként vagy homokozóban érdemes indítani.')),
     usSec(d, up),
+    ficSec(a, d, up),
     d.mode === 'sandbox' ? sec('Homokozó', d.eco ? [slider('Növekedés', d.eco.growth * 100, -8, 10, 0.5, (v) => up({ eco: { ...d.eco!, growth: v / 100 } }), (v) => `${num(v, 1)}%`), slider('Infláció', d.eco.infl * 100, -2, 30, 0.5, (v) => up({ eco: { ...d.eco!, infl: v / 100 } }), (v) => `${num(v, 1)}%`), slider('Munkanélküliség', d.eco.unemp * 100, 1, 25, 0.5, (v) => up({ eco: { ...d.eco!, unemp: v / 100 } }), (v) => `${num(v, 1)}%`), slider('Államadósság', d.eco.debt * 100, 0, 200, 5, (v) => up({ eco: { ...d.eco!, debt: v / 100 } }), (v) => `${num(v)}%`)] : btn('Gazdaság átírása', () => up({ eco: { growth: c.eco.growth, infl: c.eco.infl, unemp: c.eco.unemp, debt: c.eco.debt } }), { small: true, kind: 'ghost' }), slider('Események gyakorisága', d.events, 0, 3, 0.25, (v) => up({ events: v }), (v) => `${num(v, 2)}×`), slider('Politikai hullámzás', d.drift, 0, 3, 0.25, (v) => up({ drift: v }), (v) => `${num(v, 2)}×`), note('A pártokat, a választási rendszert és az eseményeket indulás után a Homokozó panelen módosíthatod.')) : null];
 }
 /** A részletes amerikai modell kapcsolója: mi ez, mibe kerül, és ha most nem érhető el, miért. */
@@ -62,6 +66,19 @@ function usSec(d: Draft, up: (x: Partial<Draft>) => void): V {
   return sec('Egyesült Államok – részletes modell', toggle(play ? 'Részletes modell bekapcsolása' : 'Részletes modell a háttérben', on, (v) => up(usPick(d, v)), undefined, !o.ok),
     o.ok ? null : h('p', { class: 'note uswhy' }, o.why),
     note('50 tagállam, megyék, választókerületek, Kongresszus és választások minden szinten, a 2027. január 1-jei dokumentált állapotból indulva; minden későbbi esemény szimuláció. Több számítást kér: a világ léptetése nagyjából másfélszer annyi ideig tart, és a mentés is nagyobb.'));
+}
+/** A szereposztások egysoros jellemzése a választógombon. */
+const FIC_KIND: Readonly<Record<string, string>> = { riverdale: 'nem hivatalos rajongói modul: egy sorozat kitalált városa és szereplői mint nyitó helyzet', kestrel: 'a játékhoz írt, önálló kitalált kisváros, ugyanazokkal a szabályokkal' };
+/** A fiktív város moduljának kapcsolója: kikapcsolt alapállás, szereposztás, befogadó megye, a modul tájékoztatója és ismertetője. */
+function ficSec(a: App, d: Draft, up: (x: Partial<Draft>) => void): V {
+  const o = ficOffer(d), on = ficOn(d), id = ficId(d), D = ficOf(id), more = a.v('st.ficab', false);
+  return h('div', { class: 'ficst', key: 'ficst' }, sec('Fiktív város (választható modul)', toggle('Fiktív város bekapcsolása', on, (v) => up(ficPick(d, { on: v })), undefined, !o.ok),
+    o.ok ? null : h('p', { class: 'note ficwhy' }, o.why),
+    on ? [h('div', { class: 'pick', key: 'ids' }, FIC_IDS.map((x) => h('button', { key: x, type: 'button', class: x === id ? 'on' : '', 'aria-pressed': x === id ? 'true' : 'false', onclick: () => up(ficPick(d, { id: x })) }, h('b', null, ficHu(x)), h('small', null, FIC_KIND[x] ?? '')))),
+      h('p', { class: 'ficnt', key: 'nt' }, h('span', { class: 'ub fic' }, D.badge), ' ', D.notice),
+      h('div', { class: 'field', key: 'host' }, h('span', null, 'Befogadó megye (modellfeltevés)'), select(ficHost(d), ficHosts(id).filter((x) => x.bad === null).map((x): [string, string] => [x.h, x.hu]), (v) => up(ficPick(d, { host: v })), 'Befogadó megye')),
+      h('button', { type: 'button', class: 'lnk ficab', key: 'ab', 'aria-expanded': more ? 'true' : 'false', onclick: () => a.set('st.ficab', !more) }, more ? 'Ismertető elrejtése' : 'Ismertető a modulról'), more ? h('ul', { class: 'ul', key: 'abl' }, ficAbout(id).filter((t) => t !== D.notice).map((t, i) => h('li', { key: i }, t))) : null] : null,
+    note('Egy kitalált amerikai kisváros lakókkal, családokkal, cégekkel, iskolákkal és helyi választásokkal egy valós megyében. Kitalált adatai a dokumentált amerikai adatoktól mindenütt jelöléssel elkülönítve jelennek meg. Csak az új játszma indításakor kapcsolható be.')));
 }
 export const SYSTEM: Record<string, string> = { parliamentary: 'parlamentáris köztársaság', monarchy: 'alkotmányos monarchia', presidential: 'elnöki köztársaság', semipresidential: 'félelnöki köztársaság', directorial: 'testületi kormányzás', oneparty: 'egypártrendszer', absolute: 'abszolút monarchia', theocratic: 'teokratikus köztársaság', transitional: 'átmeneti kormányzás' };
 const named = (d: Draft): void => { if (d.name) return; const r = ROW.get(d.country)!; d.name = makeName(new Rng(seedState(d.seed + d.sex + d.look)), poolOf(d.country, r.sub), d.sex); };

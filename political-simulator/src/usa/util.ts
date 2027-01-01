@@ -45,6 +45,8 @@ export function partyByCode(us: UsState, code: string, special?: Readonly<Record
 }
 /** A játszott ország az Egyesült Államok, és a mély modell viszi (ekkor a motor nemzeti rétege nem lép; link.ts). */
 export const usPlay = (w: World): boolean => !!w.us && w.focus === 'USA';
+/** A két saját szereplő (országos pálya: career.ts; a fiktív város saját lakója: fiction-cmd.ts) kölcsönös kizárásának közös mondata. */
+export const ONE_ME = 'Egy játszmában egyszerre egy saját szereplő lehet.';
 /**
  * Az `id` ország-e az, amelyet a motor teljes nemzeti rétege (`w.nation`) visz: a játszott ország, kivéve ha az Egyesült Államokat a mély modell viszi (ekkor a világ kódja háttérországként kezeli).
  * Mély modell nélküli világban pontosan `id === w.focus`.

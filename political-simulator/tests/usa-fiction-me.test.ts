@@ -81,3 +81,15 @@ test('a jelölés a lakó halálával megszűnik, új lakó választásakor átk
   delete personOf(us, id)!.me; assert.ok(validate(w).some((m) => /jelölése hiányzik/.test(m))); personOf(us, S.r[j].pid!)!.me = 1; assert.ok(validate(w).some((m) => /nem a kiválasztott lakó/.test(m)));
   const v = world(), V = town(v); for (const x of keys(V.r).filter((k) => V.r[k].org === 'g' && !hasRole(V, k) && V.r[k].pid === undefined && !V.r[k].pr).slice(0, 2)) delete V.r[x]; assert.equal(usExec(v, { c: 'fic-new', n: 'Próba Lakó', sx: 1, b: dayOf(1990, 5, 5) }), null); const n = person(v, V, V.me!)!; assert.deepEqual(marks(v).map((x) => x.id), [n]); assert.equal(personOf(v.us!, n)!.n, 'Próba Lakó');
 });
+
+test('egyszerre egy saját szereplő: futó országos pálya mellett nincs saját lakó, élő saját lakó mellett nem indul országos pálya', () => {
+  const START = (x: World) => ({ c: 'start', lv: 'L', st: countyCols().st[town(x).o.host], party: x.us!.env.top[0], name: 'Teszt Elek', sx: 0, b: 1985 }) as const;
+  /* 1. országos pálya fut: a lakó választása és létrehozása elutasítva, a világ változatlan, a jelölés az országos szereplőnél marad */
+  const w = world(), i = pick(w); assert.equal(usExec(w, START(w)), null); const me = marks(w); assert.equal(me.length, 1); const snap = JSON.stringify(w);
+  for (const c of [{ c: 'fic-me', r: i }, { c: 'fic-new', n: 'Próba Anna', sx: 1, b: dayOf(1990, 5, 5) }] as const) { assert.match(usExec(w, c) ?? '', /egyszerre egy saját szereplő/); assert.equal(JSON.stringify(w), snap); }
+  assert.deepEqual(marks(w).map((p) => p.id), me.map((p) => p.id)); assert.deepEqual(validate(w), []);
+  /* 2. él a saját lakó: országos pálya nem indul, a világ változatlan */
+  const v = world(), j = pick(v); assert.equal(usExec(v, { c: 'fic-me', r: j }), null); const s2 = JSON.stringify(v); assert.match(usExec(v, START(v)) ?? '', /egyszerre egy saját szereplő/); assert.equal(JSON.stringify(v), s2); assert.equal(v.player?.us, undefined);
+  /* 3. saját lakó nélkül az országos pálya a modul mellett is elindul */
+  const u = world(); assert.equal(usExec(u, START(u)), null); assert.deepEqual(validate(u), []);
+});

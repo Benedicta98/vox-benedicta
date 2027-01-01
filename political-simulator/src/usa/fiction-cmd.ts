@@ -16,7 +16,7 @@ import type { World } from '../world/types.ts';
 import { dayOf, ymd } from '../core/calendar.ts';
 import { dexp } from '../core/dmath.ts';
 import { CAPS, type OfficeKey, type Pid, type UsState } from './types.ts';
-import { clamp, clamp01, get1, keys, r4, rngFor, usOf } from './util.ts';
+import { ONE_ME, clamp, clamp01, get1, keys, r4, rngFor, usOf } from './util.ts';
 import { placeCount, placeIsOverlay, placeNames, placeTierCount } from './data.ts';
 import { bodySeats, exists } from './seats.ts';
 import { parseOffice } from './office.ts';
@@ -160,6 +160,8 @@ function career(w: World, S: FicState, x: FicCommand): string | null {
   const c = ctxLive(w, S), us = c.us;
   if (x.c === 'fic-me' || x.c === 'fic-new') {
     if (typeof mine(S) !== 'string') return 'Már van saját lakó, és ő még él.';
+    /* A motorban egyszerre egy személy lehet a játékosé (people.ts: setMe): futó országos pálya mellett a lakó választása elvenné a jelölést az országos szereplőtől. */
+    const nat = w.player?.us, np = nat && !nat.end ? us.ppl.a[nat.p] : undefined; if (np && np.dead === undefined && np.out === undefined) return ONE_ME + ' Saját lakó akkor választható, ha az országos pálya véget ért.';
     if (x.c === 'fic-me') { const no = grownBad(S, x.r, w.day, 'Saját lakónak csak nagykorú lakó választható.'); if (no) return no; const p = S.r[x.r].pid; if (p !== undefined && us.ppl.a[p]?.dead !== undefined) return 'Nincs ilyen élő, névvel követett lakó.'; S.me = x.r; S.my = { e: [...EVEN], l: [slotDay(x.r, w.day), '', 0, 0] }; delete S.re; delete S.ask; markMe(w, S); askMe(w, S); return null; } // a félév körét a lakó már megkapta a szimulációtól
     const n = text(x.n); if (x.sx !== 0 && x.sx !== 1) return 'Hibás adat.'; if (!Number.isInteger(x.b) || x.b > w.day || !within(ageOf(x, w.day), NEW_AGE[0], NEW_AGE[1])) return `Új saját lakó ${NEW_AGE[0]} és ${NEW_AGE[1]} éves kor között lehet.`; const no = personBad(S, n); if (no) return no;
     const end = safely(c, (c) => { const i = c.town!.newResident!(c, 'me', { b: x.b, sx: x.sx, n, loc: -1, st: 'a' }); if (i === null) return 'A település névsora megtelt; meglévő lakót lehet választani.'; c.S.me = i; c.S.my = { e: [...EVEN] }; delete c.S.re; delete c.S.ask; return null; }); if (end === null) markMe(w, S); return end;

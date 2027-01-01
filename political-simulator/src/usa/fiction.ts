@@ -58,6 +58,11 @@ const KN_WIN = 0.01;
 const NEWS_POL = 0.05, NEWS_COR = 0.002, NEWS_DAYS = 200;
 /** A legnagyobb eltolás években; méret, amely fölött a januári lépés ritkít, és a ritkítás után megmaradó legkevesebb krónika- és archív sor (modellfeltevés). */
 const SHIFT_MAX = 60, SOFT = 51000, KEEP_LOG = 24, KEEP_OLD = 30;
+/**
+ * A havi ritkítás tartaléka a kemény korlát alatt: ennyi bájtot egy hónap eseményei (néhány krónikabejegyzés, archívumsor, új lakó) biztosan nem töltenek fel, így az állapot a hónap közben sem lépi át a korlátot.
+ * Mért előzmény: egy 100 éves világmotoros futás 91. évében a januári ritkítás (51 000 bájtig) után a krónika újra megtelt, és az állapot három hónapig 54 014–54 174 bájt volt.
+ */
+const MONTH_ROOM = 1500;
 
 // ---------------------------------------------------------------- a közös havi és évi lépés
 /** Az évi sor oszlopai (terv 9.3): az `S.y` sorainak jelentése. */
@@ -101,9 +106,12 @@ function rowOf(c: Ctx): void {
 }
 /** Állapotméret bájtban (UTF-8). */
 export const sizeOf = (S: FicState): number => bytes(JSON.stringify(S));
-/** Januári ritkítás a méretkorlát előtt: előbb a krónika legkisebb értékű, majd az archívum legrégebbi (lehetőleg élő leszármazott nélküli) sorai. */
-function thin(c: Ctx): void {
-  const S = c.S, s = JSON.stringify(S); if (s.length < 0.85 * SOFT) return; let n = bytes(s); if (n <= SOFT) return; const kids = new Set<Rid>(); for (const i of rawOf(S.r)) for (const p of S.r[i].pa ?? []) kids.add(p);
+/**
+ * Ritkítás a méretkorlát előtt: előbb a krónika legkisebb értékű, majd az archívum legrégebbi (lehetőleg élő leszármazott nélküli) sorai. Januárban a puha korlátig (`SOFT`) fut; a hónap első napján a kemény korlát
+ * alatti tartalékig (`FCAPS.bytes − MONTH_ROOM`), mert a krónika év közben újra megtelhet. A krónika és az archívum csak megjelenítésre szolgál, a település pályáját a ritkítás nem változtatja meg.
+ */
+function thin(c: Ctx, SOFT_AT: number = SOFT): void {
+  const SOFT = SOFT_AT, S = c.S, s = JSON.stringify(S); if (s.length < 0.85 * SOFT) return; let n = bytes(s); if (n <= SOFT) return; const kids = new Set<Rid>(); for (const i of rawOf(S.r)) for (const p of S.r[i].pa ?? []) kids.add(p);
   while (n > SOFT && S.L.length > KEEP_LOG) { let at = 0, lo = Infinity; S.L.forEach((l, i) => { const v = l.wt * dexp((l.d - c.day) / (365.25 * LOG_TAU)); if (v < lo) { lo = v; at = i; } }); n -= bytes(JSON.stringify(S.L[at])) + 1; S.L.splice(at, 1); S.c.thin = (S.c.thin ?? 0) + 1; }
   while (n > SOFT && S.a.length > KEEP_OLD) { const at = Math.max(0, S.a.findIndex((o) => !kids.has(o.i))); n -= bytes(JSON.stringify(S.a[at])) + 1; S.a.splice(at, 1); S.c.thin = (S.c.thin ?? 0) + 1; }
 }
@@ -199,7 +207,7 @@ on('day', 'fiction', (w) => {
 });
 on('month', 'fiction', (w) => within(() => {
   const S = ready(w); if (!S) return; const c = ctxLive(w, S); mortal(w, c); meet(w, c, 'now'); dueItems(S, w.day, (d) => ctxLive(w, S, d)); const prev = ymd(w.day - 1);
-  if (S.an < anchorOf(castOf(S.id), S.o.shift)) arrive(c.us, S, dayOf(prev.y, prev.m, 1), w.day); stepMonth(c, w, { life: { ...lifeLive(w, S), posAt: () => middle(w, S) } }); policyNews(w, c); mayorLog(w, S);
+  if (S.an < anchorOf(castOf(S.id), S.o.shift)) arrive(c.us, S, dayOf(prev.y, prev.m, 1), w.day); stepMonth(c, w, { life: { ...lifeLive(w, S), posAt: () => middle(w, S) } }); policyNews(w, c); mayorLog(w, S); thin(c, FCAPS.bytes - MONTH_ROOM);
 }));
 on('year', 'fiction', (w) => { const S = ready(w); if (S) within(() => stepYear(ctxSeek(w, S), { next: next(w, S), seek: (c) => seekYear(w, c) })); });
 const check = (w: World, key: string): void => { const S = ready(w); if (S && touches(w, S, key) && stale(w, S)) within(() => { meet(w, ctxLive(w, S)); }); };

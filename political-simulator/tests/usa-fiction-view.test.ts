@@ -43,7 +43,7 @@ function played(c: Case): World { const w = load(c.s), S = town(w), i = keys(S.o
 const VIEWS: Readonly<Record<string, (w: World) => unknown>> = {
   townSheet: V.townSheet, residents: V.residents, known: (w) => V.residents(w, { by: 'known' }), wealth: (w) => V.residents(w, { by: 'wealth', at: 'town' }), office: (w) => V.residents(w, { role: 'office', by: 'age' }), kids: (w) => V.residents(w, { group: 'kid' }), archive: V.archive,
   families: V.families, relations: V.relations, firms: V.firms, shops: (w) => V.firms(w, { s: 2 }), housing: V.housing, budget: V.budget, schools: V.schools, safety: V.safety, press: V.press, offices: V.offices, electionCalendar: V.electionCalendar, candidates: V.candidates, results: V.results, parties: V.parties,
-  chronicle: V.chronicle, pre: (w) => V.chronicle(w, { pre: true }), yearSeries: V.yearSeries, environment: V.environment, mine: V.mine,
+  chronicle: V.chronicle, pre: (w) => V.chronicle(w, { pre: true }), yearSeries: V.yearSeries, environment: V.environment, mine: V.mine, links: V.links, cities: V.cities, reach: V.reach,
 };
 const cards = (w: World): V.ResidentCard[] => { const S = town(w); return [...keys(S.r), ...S.a.map((o) => o.i)].map((i) => V.residentCard(w, i)!); };
 const all = (w: World): [string, unknown][] => [...Object.keys(VIEWS).map((k): [string, unknown] => [k, VIEWS[k](w)]), ['cards', cards(w)]];

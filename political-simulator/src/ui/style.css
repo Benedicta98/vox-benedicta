@@ -237,3 +237,14 @@ button,input,select,textarea{font:inherit;color:inherit;font-stretch:inherit}but
 .uh4 .ub,.simb b>.ub,.docb b>.ub,.usa .e small>.ub,.usa .kv>b>small>.ub{margin-left:5px}.usa .kv+.fig{margin-top:14px}.uecb .b{grid-template-columns:minmax(84px,30%) 1fr 128px}.uecb b{white-space:normal}
 @media (max-width:760px),(max-aspect-ratio:9/10){.uecb .b{grid-template-columns:30% 1fr 104px}}
 .uax .ends span:last-child{text-align:right}
+/* fiktív város: kezdőképernyő szakasza és az amerikai képernyő települési füle */
+.ficnt{border:1px solid var(--ln2);border-radius:var(--r);background:var(--p2);padding:11px 13px;margin:12px 0;line-height:1.5;max-width:66ch}.ficnt p{margin:0}.ficst .ficab{min-height:40px;padding:0}.ficst .field .selw{display:flex}
+.ficmk{margin-bottom:14px}.ficsm{display:block;font-weight:440;color:var(--dim)}.ficbl{display:block}.ficws{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:flex-end}.fic .pr{max-width:100%}.fic .ubr>span>.ub{margin-left:4px}
+.ficvs{display:flex;flex-wrap:wrap;gap:3px 14px;margin:4px 0;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}.ficvs b{display:inline!important;color:var(--ink);font-weight:600}.ficev .m>small{display:block;line-height:1.45}
+.ficerr{border-left:3px solid var(--bad,#c94f3d);padding:7px 11px;margin:10px 0;background:var(--p2);max-width:66ch}.ficask{align-self:center;max-width:44ch;line-height:1.4}.ficno{color:var(--dim)}.ficno .m small{display:block;line-height:1.45}
+.ficbx{margin-top:22px;border:1px dashed var(--ln2);border-radius:var(--r);padding:0 12px}.ficbx .uzf{border:0}.ficyn{display:flex;gap:6px}.fic .acts{flex-wrap:wrap}.ficff{margin-bottom:10px}.ficrs{border-bottom:1px solid var(--ln);padding-bottom:10px}.fic .av{--c:var(--ln2)}.fic .kv .plk{text-align:inherit}
+@media (max-width:760px),(max-aspect-ratio:9/10){.ficst select,.ficst .pick>button{min-height:40px}.ficws{gap:0 12px}.fic .slider input[type=range]{height:40px}.fic .ficyn .btn{min-width:48px}}
+.fic .acts+.stats,.fic .kv+.fig,.fic .kv+div>.fig,.fic div+div>.fig,.fic .uza+div>.fig{margin-top:16px}.fic .tblw+.uza,.fic .stats+.uza{margin-top:8px}.fic .why>span{display:block;line-height:1.45}.fic .uzf>button .ubs:empty{display:none}
+@media (max-width:760px),(max-aspect-ratio:9/10){.fic .kv.uzk{align-items:center}}
+.fic .note+.slider,.fic .acts+.fld,.fic .uzff+.slider{margin-top:14px}
+.ficst{margin-top:24px}

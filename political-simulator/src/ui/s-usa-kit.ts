@@ -8,17 +8,21 @@ import { type Child, h, type V } from './vdom.ts';
 import { btn, kv, num, pct } from './kit.ts';
 import { figure, hideTip, seatPlan, showTip, esc } from './charts.ts';
 import { fmtDate } from '../core/calendar.ts';
+import { FIC_MARK } from '../usa/log.ts';
+import { nameT } from '../usa/view.ts';
 import { currentFill, SAFE, type Fill } from './usmap-core.ts';
 import * as US from '../usa/view.ts';
 import type * as VW from '../usa/view.ts';
 
 // ---------------------------------------------------------------- füljegyzék
 /** Egy fül: `render` tiszta függvény, `visible` dönti el, hogy a világban megjelenik-e; `order` a sorrend (a beépített fülek 10-esével követik egymást). */
-export interface UsTab { id: string; label: string; render: (a: App) => Child; visible: (w: World) => boolean; order: number }
+export interface UsTab { id: string; label: string | ((w: World) => string); render: (a: App) => Child; visible: (w: World) => boolean; order: number }
 const TABS: UsTab[] = [];
 /** Fül bejegyzése (azonos azonosítónál a későbbi felülírja a korábbit); a fiktív világmodul és a játékmódok is ezzel vesznek fel füleket. */
 export function registerUsTab(...l: UsTab[]): void { for (const t of l) { const i = TABS.findIndex((x) => x.id === t.id); if (i >= 0) TABS[i] = t; else TABS.push(t); } TABS.sort((x, y) => x.order - y.order); }
 export const usTabs = (w: World): UsTab[] => TABS.filter((t) => t.visible(w));
+/** A fül felirata a világban (a kitalált település füle a település nevét viseli). */
+export const tabLabel = (t: UsTab, w: World): string => (typeof t.label === 'string' ? t.label : t.label(w));
 /** Ugrás az amerikai képernyő egy fülére; `ui` további felületi állapot. */
 export const goUs = (a: App, tab: string, ui: Record<string, unknown> = {}): void => a.go('usa', { 'tab.usa': tab, ...ui });
 /** Egy személy kártyája a Politikusok fülön. */
@@ -127,8 +131,8 @@ export function partyLegend(a: App, l: readonly VW.PartyTag[]): V { const s = ne
 export function seatBar(a: App, label: Child, l: readonly VW.SeatCount[], o: { vac?: number; need?: number; total?: number; unit?: string } = {}): V {
   const L = ordered(a.w!, l), sum = L.reduce((s, x) => s + x.n, 0) + (o.vac ?? 0), T = Math.max(o.total ?? sum, 1);
   return h('div', { class: 'usr' }, h('div', { class: 'ush' }, h('span', null, label), l.length ? badge(worst(l)) : null),
-    h('div', { class: 'stack uth', role: 'img', 'aria-label': L.map((x) => `${x.p.n}: ${x.n}`).join(', ') }, L.map((x) => h('i', { key: x.p.id, style: `flex:${x.n};background:${pbg(a, x.p)}` })), T > sum - (o.vac ?? 0) ? h('i', { key: '_', class: 'rest', style: `flex:${T - sum + (o.vac ?? 0)}` }) : null, o.need ? h('em', { style: `left:${(o.need / T) * 100}%` }) : null),
-    h('div', { class: 'usl' }, l.map((x) => h('span', { key: x.p.id, title: x.p.n }, h('i', { class: 'dot', style: `background:${pbg(a, x.p)}` }), x.p.s, h('b', null, num(x.n)))), o.vac ? h('span', { key: 'v' }, 'betöltetlen', h('b', null, num(o.vac))) : null, o.need ? h('span', { key: 'n', class: 'nd' }, `${o.unit ?? 'többség'}: ${num(o.need)}`) : null));
+    h('div', { class: 'stack uth', role: 'img', 'aria-label': L.map((x) => `${nameT(x.p)}: ${x.n}`).join(', ') }, L.map((x) => h('i', { key: x.p.id, style: `flex:${x.n};background:${pbg(a, x.p)}` })), T > sum - (o.vac ?? 0) ? h('i', { key: '_', class: 'rest', style: `flex:${T - sum + (o.vac ?? 0)}` }) : null, o.need ? h('em', { style: `left:${(o.need / T) * 100}%` }) : null),
+    h('div', { class: 'usl' }, l.map((x) => h('span', { key: x.p.id, title: nameT(x.p) }, h('i', { class: 'dot', style: `background:${pbg(a, x.p)}` }), x.p.s, x.p.fic ? FIC_MARK : null, h('b', null, num(x.n)))), o.vac ? h('span', { key: 'v' }, 'betöltetlen', h('b', null, num(o.vac))) : null, o.need ? h('span', { key: 'n', class: 'nd' }, `${o.unit ?? 'többség'}: ${num(o.need)}`) : null));
 }
 /** Az iránytengelyek két vége (0: bal, 1: jobb oldal; types.ts). */
 export const AXIS_ENDS: readonly [string, string][] = [['nagyobb állami szerep', 'szabadabb piac'], ['szabadelvűbb', 'hagyománykövetőbb'], ['enyhébb', 'szigorúbb'], ['nyitottabb', 'nemzeti elvűbb']];

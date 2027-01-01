@@ -118,6 +118,17 @@ test('januári ritkítás: a puha méretkorlát fölött a krónika legkisebb é
   const { w, S } = world(), c = ctxLive(w, S, dayOf(2028, 1, 1)); for (let k = 0; S.L.length < 40; k++) S.L.push({ d: w.day - k, k: 'eco', t: 'Próba bejegyzés a ritkításhoz.', why: ['1 ok'], wt: 0.05 + k / 1000, src: 'sim' }); S.L.sort((a, b) => a.d - b.d); let n = 0; while (sizeOf(S) < 53600) S.c['tolt.' + n++] = 0.1234; const top = [...S.L].sort((a, b) => b.wt - a.wt)[0], was = S.L.length; stepYear(c); assert.ok((S.c.thin ?? 0) > 0 && S.L.length < was && S.L.length >= 24); assert.ok(S.L.includes(top)); assert.ok(bytes(JSON.stringify(S)) <= 54000);
 });
 
+test('havi ritkítás: év közben sem marad a település állapota a kemény méretkorlát fölött', () => {
+  /* Megépített helyzet (nem a mag pályájának véletlen részlete): tele krónika és a korlát fölé töltött állapot. Mért előzmény: egy 100 éves világmotoros futás 91. évében a januári ritkítás után újra megtelő krónika
+     három hónapra 54 014–54 174 bájtra vitte az állapotot (korlát: 54 000). */
+  const { w, S } = world(); for (let k = 0; S.L.length < 40; k++) S.L.push({ d: w.day - k, k: 'eco', t: 'Próba bejegyzés a ritkításhoz.', why: ['1 ok'], wt: 0.05 + k / 1000, src: 'sim' }); S.L.sort((a, b) => a.d - b.d); let n = 0; while (sizeOf(S) < 54300) S.c['tolt.' + n++] = 0.1234;
+  const top = [...S.L].sort((a, b) => b.wt - a.wt)[0]; assert.ok(validate(w).some((b) => /bájt/.test(b)), 'a próba állapota a korlát fölött van');
+  do labStep(w); while (ymd(w.day).d !== 1);
+  assert.equal(ymd(w.day).m, 2, 'a következő hónap első napja februári (januárban az évi ritkítás is fut)'); assert.ok(sizeOf(S) <= 54000, String(sizeOf(S))); assert.ok(S.L.length >= 24 && S.L.includes(top)); assert.ok((S.c.thin ?? 0) > 0); assert.deepEqual(validate(w).filter((b) => /bájt/.test(b)), []);
+  /* a korlát alatti állapothoz a havi lépés nem nyúl */
+  const v = world().w, V = town(v), was = V.L.length; do labStep(v); while (ymd(v.day).d !== 1); assert.ok(V.L.length >= was && !(V.c.thin ?? 0));
+});
+
 test('tanácsi ellentét: az egymás ellen szavazók kapcsolata gyengébb lesz, mint az együtt szavazóké', () => {
   const run = (split: boolean): number => { let s = 0, n = 0; for (let k = 0; k < 6; k++) { const { w, S } = world(); w.us!.seed = 'ell' + k; const V = keys(S.of).filter((o) => o.startsWith('FC')).map((o) => S.of[o].h).filter((h) => h); for (const d of monthDays(w.day, 30)) { S.g.x!.vt = Object.fromEntries(V.map((h, i) => [h, split ? ((i % 2) as 0 | 1) : 1])); stepMonth({ ...ctxLive(w, S, d), pre: true }); S.cal = S.cal.filter((x) => x[0] > d); } V.forEach((a, i) => V.slice(i + 1).forEach((b, j) => { if ((j + 1) % 2 && S.r[a] && S.r[b]) { s += getTie(S, a, b); n++; } })); } return s / n; }, same = run(false), opp = run(true); assert.ok(same - opp > 0.008, `${same} ${opp}`);
 });

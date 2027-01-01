@@ -5,8 +5,9 @@
 import type { App } from '../app/app.ts';
 import type { World } from '../world/types.ts';
 import { num } from '../i18n/hungarian.ts';
-import { type PlanSel, LV_HU, federalPolicy, hasView, homeCounty, layer, mapShapes, metrics, parties, placePoints, presYears, stateName, unitRef, unitsAt, type Layer, type PlacePoints, type UnitRef } from '../usa/view.ts';
+import { type PlanSel, LV_HU, federalPolicy, hasView, homeCounty, layer, mapShapes, metrics, nameT, parties, placePoints, presYears, stateName, unitRef, unitsAt, type Layer, type PlacePoints, type UnitRef } from '../usa/view.ts';
 import { geoBounds, pieceAt } from '../usa/data.ts';
+import { links } from '../usa/fiction-view.ts';
 import { esc, hideTip, showTip } from './charts.ts';
 import { btn, icon, iconBtn, select, seg } from './kit.ts';
 import { type Child, h, type V } from './vdom.ts';
@@ -170,7 +171,7 @@ function menu(lv: MapLv): [string, [string, string][]][] {
 }
 function options(a: App, w: World, s: MapState): Child {
   const M = metrics(s.lv).find((m) => m.k === s.metric); if (!M?.opt) return null;
-  if (M.opt === 'party') { const L = parties(w).filter((p) => !p.p.end && !p.end && (s.metric !== 'current' || p.main.v !== null || tops(w).includes(p.p.id))), top = tops(w); return select(s.party || (s.metric === 'support' ? top[0] : ''), [...(s.metric === 'current' ? [['', 'A helyben erősebb párt'] as [string, string]] : []), ...L.map((p): [string, string] => [p.p.id, p.p.n])], (v) => usMapSetMetric(a, s.metric, { party: v }), 'Párt'); }
+  if (M.opt === 'party') { const L = parties(w).filter((p) => !p.p.end && !p.end && (s.metric !== 'current' || p.main.v !== null || tops(w).includes(p.p.id))), top = tops(w); return select(s.party || (s.metric === 'support' ? top[0] : ''), [...(s.metric === 'current' ? [['', 'A helyben erősebb párt'] as [string, string]] : []), ...L.map((p): [string, string] => [p.p.id, nameT(p.p)])], (v) => usMapSetMetric(a, s.metric, { party: v }), 'Párt'); }
   if (M.opt === 'dom') return select(String(s.dom), federalPolicy(w).map((r): [string, string] => [String(r.dom), cap(r.hu)]), (v) => usMapSetMetric(a, s.metric, { dom: +v }), 'Szakpolitikai terület');
   const Y = presYears(w.us!).filter((y) => s.lv === 'st' || y.cty).sort((p, q) => q.y - p.y), at = Y.find((y) => y.y === yearAt(w, s.lv, s)); if (!at) return null; return grouped(String(at.y), [['Szimulált választások', Y.filter((y) => y.b === 'sim').map((y) => [String(y.y), `${y.y} – szimuláció`])], ['Dokumentált eredmények', Y.filter((y) => y.b === 'doc').map((y) => [String(y.y), `${y.y} – dokumentált`])]], (v) => usMapSetMetric(a, s.metric, { year: +v }), 'Választás éve');
 }
@@ -200,7 +201,8 @@ export function usMapHud(a: App): Child {
 }
 const crumbName = (w: World, k: string): string => { const u = unitRef(w, k); if (!u) return k; const p = u.st >= 0 && u.lv !== 'st' ? stateName(u.st) : ''; return cap(p && u.n.startsWith(p) ? u.n.slice(p.length).replace(/^[,\s]+/, '') : u.n); };
 function cardOf(a: App, w: World, u: UnitRef, nar: boolean): V {
-  const x = usMapValue(a, u.key), s = usMapState(a), can = C.focusOf(s) !== u.key; return h('div', { class: `box usc${!nar && (live(a).m?.W ?? 0) >= 690 ? ' side' : ''}`, key: 'usc', role: 'status' }, h('b', null, u.n), h('small', null, placeOf(w, u)), x ? h('small', { class: 'v' }, nar ? `${SHORT[s.metric] ?? cap(metrics(u.lv).find((q) => q.k === s.metric)?.hu ?? '')}: ` : '', x.value, x.margin ? ` · ${x.margin}` : '') : null, x && x.status === x.value ? null : h('small', null, x ? x.status : 'ez a mutató ezen a szinten nem értelmezett'),
+  const x = usMapValue(a, u.key), s = usMapState(a), can = C.focusOf(s) !== u.key, L = u.lv === 'cty' ? links(w) : null, fic = L && L.key === u.key && !(nar && a.panel === 'open') /* telefonon a nyitott lap ugyanezt a gombot mutatja, a kártyán nem férne el */ ? L : null; return h('div', { class: `box usc${!nar && (live(a).m?.W ?? 0) >= 690 ? ' side' : ''}`, key: 'usc', role: 'status' }, h('b', null, u.n), h('small', null, placeOf(w, u)), x ? h('small', { class: 'v' }, nar ? `${SHORT[s.metric] ?? cap(metrics(u.lv).find((q) => q.k === s.metric)?.hu ?? '')}: ` : '', x.value, x.margin ? ` · ${x.margin}` : '') : null, x && x.status === x.value ? null : h('small', null, x ? x.status : 'ez a mutató ezen a szinten nem értelmezett'),
+    fic ? h('div', { class: 'acts' }, btn(nameT({ n: fic.n, fic: 1 }), () => { a.panel = 'open'; a.go('usa', { 'tab.usa': 'fic', 'fic.tab': 'over' }); }, { ico: 'town' })) : null,
     can || nar ? h('div', { class: 'acts' }, can ? btn('Megnyitás', () => usMapDrill(a, u.key), { small: !nar, ico: 'search' }) : null, nar ? btn('Adatlap', () => { a.ui['tab.usa'] = 'map'; a.panel = 'open'; a.redraw(); }, { kind: 'ghost' }) : null) : null);
 }
 

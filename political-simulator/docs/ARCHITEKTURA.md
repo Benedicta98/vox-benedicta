@@ -106,6 +106,8 @@ Az amerikai részletes modell (`src/usa/`, állapota a mentésben: `w.us`) vála
 
 **A felületen.** A kezdőképernyő „Ország és kiindulópont” lépésén kapcsolható be (`src/ui/start-opts.ts`: `usOffer`, `usOn`, `toNewGame`): a játszott Egyesült Államoknál alapból be, más országnál ki van kapcsolva; nem támogatott kezdőnapon a szakasz az okot írja ki. Játszott országként egyelőre megfigyelőként érhető el; a karrier és a homokozó felülete később készül el. Amerikai játékban az alvó `w.nation` képernyői helyett az amerikai képernyő nyílik (`src/ui/s-usa-nav.ts`), a megállás szövegét a `src/ui/s-usa-pause.ts` adja. A képernyők parancsot csak az `App.us(parancs)` segéden át adhatnak ki.
 
+**A fiktív város füle.** A választható modul kapcsolója a kezdőképernyőn a részletes modell alatt áll (`start-opts.ts`: `ficOffer`, `ficOn`, `ficPick`). A fül (`src/ui/s-usa-fic.ts`, a lapjai: `s-usa-fic-people.ts`, `s-usa-fic-town.ts`, `s-usa-fic-me.ts`, a homokozó-vezérlők: `s-usa-fic-box.ts`) csak akkor látszik, ha a világban fut a modul, és csak a `src/usa/fiction-view.ts` nézeteit olvassa. Ami a saját lakóval most nem tehető meg, annak okát a parancs próbája adja a világ másolatán (`s-usa-fic-logic.ts`: `tryFic`); a feltételeket a felület nem írja le újra. A modul lapjain kívül minden lakó és párt neve jelölést visel: jelvényt (`person`, `ptg`) vagy egyszerű szövegben „(fiktív)” végződést (`src/usa/view.ts`: `nameT`).
+
 ## Mentések és adatváltozatok
 
 A mentés tartalmazza a teljes világot, a parancsnaplót és az adatcsomag azonosítóját. Az adatcsomag telepítése csak az új játszmákra hat, és egy lépésben visszavonható.
